@@ -1,0 +1,26 @@
+## 1. 고정과 증거
+
+- [ ] 1.1 `capture_change_base.py` 로 base commit 을 고정한다.
+- [ ] 1.2 본문을 고칠 함수(옵션을 읽는 실행 함수, `selectionRuleFor`, `validateRunFlags` 중 실제로 고치는 것)의 편집 전 AST 로 Function Logic Map·Branch Test Map 번들을 만든다. `probe.cycle` 본문은 고치지 않는다(D1) — 고쳐야 하면 멈추고 보고한다.
+- [ ] 1.3 `rankingType`·`selectionRuleFor`·선택 규칙 문자열을 읽는 자리를 저장소 전체에서 다시 세어 기록한다(다른 브랜치의 a184 신호 도구 포함).
+
+## 2. 구현 (RED → GREEN)
+
+- [ ] 2.1 실패 시험을 먼저 쓴다: 기본 실행의 랭킹 요청 type·규칙 이름(풀 30, 45)·입력 상태 `ranking_type` 불변, `TOP_GAINERS` 실행의 요청 type·규칙 이름·`ranking_type`, 모르는 값·소문자·빈 값 거절과 요청 0회.
+- [ ] 2.2 `--ranking` 옵션과 검사, 순위 변수, 규칙 이름을 구현한다. 값을 바꾸는 시험은 병렬로 돌리지 않고 끝에 되돌린다.
+- [ ] 2.3 편집 뒤 Function Logic Map 재생성과 `check_analysis.py --change a188-us-gainers-ranking-exploration` 통과.
+
+## 3. 검증
+
+- [ ] 3.1 사본 변이(무변이 대조군 GREEN 먼저): 기본 이름이 바뀜, 급상승 이름이 기본과 같아짐, 옵션 검사 삭제, 기본값이 급상승으로 바뀜. 원문을 `analysis/` 에 남긴다.
+- [ ] 3.2 `go test ./tools/a128-jev-shadow-probe/...`, vet, gofmt, strict validate, PM check 원문을 기록한다. 이 패키지의 base 기존 실패 2건(`TestImportsStayInsideTheAllowlist`, `TestNoMutatingOrAccountSurfaceIsNamed`)은 그대로 두고 그 외 FAIL 0 을 확인한다. 전체 gate 는 사용자가 요청할 때만 실행한다.
+- [ ] 3.3 다른 계열 모델 리뷰를 받고 처리 결과를 `review.md` 에 기록한다. 변이 원장·다중 적대 리뷰의 전면 적용은 비례 원칙에 따라 하지 않는다(주문·사이징·Guardian 경로가 아닌 측정 도구) — a184 입력 보호에 해당하는 기본 경로 불변만 변이로 본다.
+- [ ] 3.4 Manager 가 diff 와 시험 원문을 재검증한다.
+
+## 4. 5세션 탐색 (사람 승인 뒤)
+
+- [ ] 4.1 급상승 단위 파일 초안과 가동·종료 절차를 문서로 쓴다. 해당 5세션의 미국 달력(휴장·조기 폐장)을 확인한다.
+- [ ] 4.2 사람 승인 뒤 main 에 반영하고 두 미국 타이머를 켠다. 한국 단위는 건드리지 않는다.
+- [ ] 4.3 첫 세션 뒤 엔진 로그의 429·401, 두 원장의 회차 수·규칙 이름·수집 시간, 급상승 상위 100 의 주가 분포를 기록한다. 엔진 쪽 새 429·401 이 늘면 급상승 인스턴스를 끄고 보고한다.
+- [ ] 4.4 5세션 뒤 두 타이머를 끄고 탐색 보고서를 1회 쓴다(design D5). 수익성 결론은 기억에 저장하지 않는다.
+- [ ] 4.5 PM check, strict validate, archive 와 Story 경로 동기화.

@@ -1,0 +1,38 @@
+{
+  "file": "tools/a128-jev-shadow-probe/selection.go",
+  "source_sha256": "2dfef4e992820034273cc6ec88e12dff3d7b07248dd074c52fa9a4eee31aa8de",
+  "package": "main",
+  "function": "selectionRuleFor",
+  "signature": "selectionRuleFor(params=2, results=1)",
+  "start": {
+    "line": 229,
+    "column": 1
+  },
+  "end": {
+    "line": 231,
+    "column": 2
+  },
+  "branches": null,
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 230,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 230,
+        "column": 9
+      },
+      "text": "fmt.Sprintf"
+    }
+  ],
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}

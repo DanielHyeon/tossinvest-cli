@@ -161,6 +161,7 @@
     - STORY-TOS-a147 — Validate Jev MFI trend on separately registered shadow sessions [archived] → `a147-validate-jev-mfi-trend`
     - STORY-TOS-a152 — Volume Profile 데이터 적합성 평가 [archived] → `a152-qualify-volume-profile-evidence`
     - STORY-TOS-a179 — Compare initial data fields and current Jev input on identical snapshots [archived] → `a179-compare-jev-input-profiles`
+    - STORY-TOS-a188 — 미국 프로브가 급상승 순위로도 판단 종목을 뽑아 추세 추종 조건 두 가지를 5세션 탐색한다 [in_progress] → `a188-us-gainers-ranking-exploration`
   - FEAT-TOS-010 — Strategy entry and market-aware scheduling [active]
     - STORY-TOS-a047 — Add the strategy entry engine [archived] → `a047-add-strategy-engine`
     - STORY-TOS-a048 — Add market-aware strategy scheduling [archived] → `a048-add-market-aware-scheduler`

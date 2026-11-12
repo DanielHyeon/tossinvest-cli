@@ -1,0 +1,22 @@
+{
+  "id": "STORY-TOS-a188",
+  "title": "미국 프로브가 급상승 순위로도 판단 종목을 뽑아 추세 추종 조건 두 가지를 5세션 탐색한다",
+  "feature": "FEAT-TOS-006",
+  "intent": "active",
+  "openspec": {
+    "change_id": "a188-us-gainers-ranking-exploration",
+    "path": "openspec/changes/a188-us-gainers-ranking-exploration"
+  },
+  "found_by": {
+    "date": "2026-11-13",
+    "how": "While reviewing separate US and KR strategies with the user, the US shadow sample (trading-amount top 100, median price 110 USD) turned out to contain zero symbol-days matching a low-priced high-relative-volume gainer screen, so that hypothesis had never been measured. The official ranking read offers TOP_GAINERS. The user asked for a one-week look rather than a five-week verdict.",
+    "record": "openspec/changes/a188-us-gainers-ranking-exploration/proposal.md"
+  },
+  "acceptance": [
+    "The probe accepts a ranking option limited to MARKET_TRADING_AMOUNT and TOP_GAINERS and refuses any other value before sending a request.",
+    "A default run keeps the same ranking request, ledger rows and selection rule identifier as before, including the identifier the a184 signal tool pins.",
+    "A TOP_GAINERS run writes a selection rule identifier that differs from every default identifier and records the ranking in each input state.",
+    "After human approval two US probe instances run five sessions staggered by five minutes, engine-side rate-limit lines are checked after the first session, and both timers are turned off afterwards.",
+    "One exploratory report with predeclared conditions and stated limits is written; it gives no verdict and the sample is not used in any preregistered verdict."
+  ]
+}
