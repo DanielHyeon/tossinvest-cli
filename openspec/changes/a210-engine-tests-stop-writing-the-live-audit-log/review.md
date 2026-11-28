@@ -48,6 +48,38 @@
 - 편집은 `a210CheckInheritedBox` 의 검사 한 줄(+ 주석)과 새 하위 시험뿐 → 고친 두 패키지 전체 재실행은 생략하고 `-run '^TestA210'` 를 두 패키지 × 두 태그로 상자 안에서 돌림(사유: 상자 생성 · env 설정 갈래 무변경, 바뀐 것은 자식 갈래 검증 함수뿐이고 그 갈래는 이 하위 시험들과 기존 자식 재실행 시험만 탐). 직전 전체 회귀는 GREEN 3 회차(`analysis/green/`).
 - `make lint` rc 0(`analysis/verify/make-lint.log`), `check_analysis.py` evidence complete.
 
-## 3.3 gstack review
+## 3.3 gstack review (2026-11-28)
 
-- (미실행 — Manager 가 별도로 붙임)
+- 보이스: gstack review 1 회(구현자와 별도 컨텍스트). 결과 blocker 0 · should-fix 3 · nit 7 · advisory 1. 처분: Manager. 아래 「처분」은 Manager 처분 요지.
+- 대상: HEAD `fa0e0dca8` 까지의 브랜치 diff.
+
+| # | 발견(요지) | 심각도 | 처분 | 구현 · 증거 |
+|---|---|---|---|---|
+| S1 | 부모 상자 쪽을 고정하는 시험이 없음 — `git archive fa0e0dca8` 사본에서 `a210BoxedPaths` 의 `TOSSOS_DATA_DIR` · `XDG_DATA_HOME` 두 항목을 지우면 `-run '^(TestA210.*\|TestA166EngineDecoratorCannotRemoveRequiredBudget)$' ./cmd/tossctl` 이 전부 PASS 인데 가짜 HOME 에 `.local/share/tossos/audit.log` 가 생김 | should-fix | 수리: 두 패키지에 시험 하나씩 — `journal.DataDir()` · `candidate.DataDir()` · `config.DefaultPaths()`(토큰 캐시 포함)가 상자 아래이고 실제 HOME 아래가 아님을 단언. RED 는 변이 대조(같은 두 항목 삭제 사본, git archive, 측정 뒤 삭제) → `analysis/gstack-s1/` | 새 시험 `TestA210DefaultPathsResolveInsideTheBox`(`a210_boxed_defaults_test.go`, 두 패키지): DataDir 둘 + DefaultPaths 의 ConfigDir · CacheDir · TokenFile · CredentialsFile · SessionFile 이 `os.Getenv(a210BoxMarker)` 아래이고 `~/.local/share` · `~/.config` · `~/.cache` 아래가 아님. 현재 코드 PASS(`gstack-s1/head/`). 변이 대조(`git archive 9ef9e58b9` 사본, 두 사본의 두 항목 삭제 — `gstack-s1/mutation.diff`, 사본은 측정 뒤 삭제): 두 패키지 모두 새 시험 FAIL — `journal.DataDir = "<가짜HOME>/.local/share/tossos" 가 상자 … 밖임` · `… 가 HOME 기본 자리 … 아래임`, candidate 도 같음(`gstack-s1/mutant/`). 같은 사본에서 새 시험만 `-skip` 하면 rc 0 인데 상자에 `.local/share/tossos/audit.log` 1(`gstack-s1/mutant-without-new-test/`) — 리뷰어 재현과 같은 구멍을 새 시험이 닫음. |
+| S2 | Story 수락 조건 · title · found_by.how 가 엔진 귀속이라 측정과 모순(수락 1 · 수락 3) | should-fix | design §6 기준으로 고침: 수락 1 = cmd/tossctl RED 1 → GREEN 0(두 태그, 출처 6 시험), 엔진은 대조 시험 1 → 0; 수락 3 = 기존 함수 1(cmd/tossctl TestMain) FLM 번들; title 「시험 바이너리가 운영 audit 에 쓰지 않는다」 류. PM `--check` · generated 재생성 | `docs/pm/portfolio/stories/STORY-TOS-a210.yaml` 의 title · found_by.how · acceptance 6 항목을 고침. tracker 재생성, `generate_master_tracker.py --check` 통과. |
+| S3 | 두 사본의 「같은 내용」 주석이 거짓(TestMain 유무 · MkdirTemp 접두사 · 머리 주석이 다름) | should-fix | 다른 자리를 이름으로 적을 것 | 두 사본 머리 주석: 「상자 갈래 코드는 같고, package 줄 말고 다른 곳은 넷: 머리 주석, TestMain 자리, MkdirTemp 접두사, 자식 재실행 · go 하위 프로세스 예시」. |
+| N-a | 표지 문자열 `"A210_TEST_HOME_BOX"` 와 env 넷을 시험에서 손으로 베낌 | nit | 수리: 상수 `a210BoxMarker`, `a210BoxedPaths` 순회 | `a210_box_marker_test.go` 두 사본. |
+| N-b | `exec.Command(os.Args[0], …)` + `cmd.Dir` 는 상대경로 실행(`./engine.test`)에서 거짓 FAIL | nit | 수리: `os.Executable()` | 두 사본. |
+| N-c | HOME · XDG_CONFIG_HOME 둘 다 없으면 rc 1 | nit | 수리 안 함(한계 기록) — fail-closed, 실사용 환경 없음 | 아래 「3.3 한계」. |
+| N-d | 주석 사실 오류 셋 | nit | 수리: 「testenv.Isolate 와 같은 규칙」(Isolate 는 TOSSCTL_LANG 안 건드림), 「a135 · a166 · mcp」를 패키지별로, 「go list · go env」→ 엔진 go list(a087) · cmd go build(system_update_wiring) | 두 사본 주석. 엔진은 a087 `go list` 와 a112 구조 시험이 부르는 testenv `go env GOROOT` 둘, cmd/tossctl 은 `system_update_wiring` `go build`(rg 로 확인). 자식 재실행은 엔진 a135, cmd/tossctl a166 `TestA166MonitorMainExitOne` · mcp. |
+| N-e | `help_convention_test.go` 영어 doc 주석에 상자 가두기가 없음 | nit | 수리: doc 주석에 한 구(본문은 더 고치지 말 것), FLM 필요 여부는 check_analysis 로 | doc 주석 두 줄 추가. `check_analysis` 가 AST hash stale 로 거절 → `ast.json` · `risk-pattern-report.md` 재생성, FLM Calls 표 줄 번호를 :19 · :21 로 맞춤 → evidence complete. TestMain 본문 무변경. |
+| N-f | 부모 상자 root 가 TMPDIR 상대경로면 상대경로 | nit | 수리: `filepath.Abs`(실패 시 rc 1) | 두 사본: `MkdirTemp` 결과를 `filepath.Abs`, 실패면 만든 디렉터리를 지우고 `a210: 시험 상자 경로 절대화 실패:` + rc 1. |
+| N-g | darwin · Windows 에선 UserConfigDir 가 XDG 를 무시 | nit | 수리 안 함(한계 기록) — CI · 운영 Linux 뿐. 주석에 「Linux 기준」 명시만 | 두 사본 `a210BoxedPaths` 주석. 아래 「3.3 한계」. |
+| ADV | testenv 로 통합 | advisory | 이번 범위 밖 | 후속 후보: 두 사본의 상자 갈래를 `internal/testenv` 의 TestMain 용 함수로 합치기(비시험 Go 변경이라 별도 change). |
+
+### 3.3 한계
+
+- N-c: `HOME` 과 `XDG_CONFIG_HOME`(또는 `XDG_CACHE_HOME`)이 둘 다 없으면 `a210PinGoDirs` 의 `os.UserCacheDir` · `UserConfigDir` 가 실패해 시험을 돌리지 않고 rc 1(fail-closed). 그런 실사용 환경 없음.
+- N-g: 경로 해석은 Linux 기준 — darwin · Windows 의 `os.UserConfigDir` · `UserCacheDir` 는 XDG 를 안 읽어 상자가 설정 · 캐시 경로를 못 돌림. CI · 운영은 Linux 뿐.
+- 새 S1 시험은 상자가 `~/.local/share` · `~/.config` · `~/.cache` 아래(예: `TMPDIR` 을 그 아래로 둔 환경)이면 거짓 FAIL 함 — 그런 설정은 지금 없음.
+
+### 3.3 처분 뒤 검증
+
+- 회귀(상자 생성 갈래 N-f 편집 + 시험 추가라 고친 두 패키지 전체 × 두 태그, 가짜 HOME 상자): `analysis/green/`(4 회차) — 네 실행 모두 rc 0 · 상자 파일 0(cmd/tossctl 무태그 68.407s · 태그 70.325s, 엔진 무태그 747.243s · 태그 838.009s), 실행 뒤 `/tmp` 의 `a210-` 0(`green/tmp-leftovers.txt`).
+- `make lint` · `check_analysis` · `openspec validate --strict` · PM `--check`: `make lint` rc 0(`verify/make-lint.log`), `check_analysis` evidence complete, strict validate 통과, PM `--check` 통과.
+
+### 비례 원칙 `not-applicable` 사유
+
+- **변이 원장**: `not-applicable` — 생산 diff 0 · High-risk 경로 아님(시험 전용 change, design §4). S1 의 변이 대조 1 건은 리뷰 처분으로 한 것이고 원장은 아님.
+- **다중 적대 리뷰**: `not-applicable` — 같은 사유. 적대적 리뷰 1(재리뷰 포함) + gstack 1 은 사용자 지시로 수행.
+- **Function Logic Map**: 기존 함수 1(`cmd/tossctl` `TestMain`) 번들 있음(N-e 로 재생성), 그 밖은 새 함수 · 새 파일이라 대상 아님.

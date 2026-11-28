@@ -33,7 +33,8 @@
   자식의 TestMain 이 상자를 새로 만들고 panic · `os.Exit` 로 끝나 `defer os.RemoveAll` 이 안 돔. 남은 것은 빈 디렉터리(파일 0)였고 정확한 경로로 지움.
   수리: 부모가 `A210_TEST_HOME_BOX` 표지를 env 로 남기고, 표지를 물려받은 자식은 부모 상자를 그대로 씀.
 - 2 회차(`green-r2/`): 그 판으로 네 줄 0 · rc 0, 실행 뒤 `/tmp` 의 `a210-` 0.
-- 3 회차(`green/`, 위 표의 GREEN 열): 적대적 리뷰 F1 · F5 수리 판(표지 검증 · `testenv.Env` 사용 — `review.md`). 결과는 표와 `green/summary.txt`.
+- 3 회차(`green-r3/`): 적대적 리뷰 F1 · F5 수리 판(표지 검증 · `testenv.Env` 사용 — `review.md`).
+- 4 회차(`green/`, 위 표의 GREEN 열): gstack 리뷰 처분 판(부모 상자 고정 시험 S1, 상자 경로 절대화 N-f 등 — `review.md` 3.3). 결과는 표와 `green/summary.txt`.
 
 ### 잔여물 주장의 범위 (리뷰 F2)
 
