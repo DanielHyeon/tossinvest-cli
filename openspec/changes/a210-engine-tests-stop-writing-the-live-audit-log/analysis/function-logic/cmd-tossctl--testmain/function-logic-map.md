@@ -2,7 +2,7 @@
 
 - Source: `cmd/tossctl/help_convention_test.go`
 - AST evidence: `ast.json`(편집 뒤 `revision: current` 로 다시 뽑음). 편집 전 AST 는 같은 도구로 먼저 뽑아 아래 열거의 근거로 씀
-  — 분기 `null` · return `null` · 호출 3 개(`i18n.SetLang` :17, `os.Exit` :18, `m.Run` :18). 편집 뒤 `ast.json`(revision current)은 주석 한 줄이 끼어 `i18n.SetLang` :17, `os.Exit` :19, `a210RunBoxed` :19.
+  — 분기 `null` · return `null` · 호출 3 개(`i18n.SetLang` :17, `os.Exit` :18, `m.Run` :18). 편집 뒤 `ast.json`(revision current)은 doc 주석 두 줄(gstack N-e)과 본문 주석 한 줄이 끼어 `i18n.SetLang` :19, `os.Exit` :21, `a210RunBoxed` :21.
 - Risk scan: `risk-pattern-report.md`(일치 0)
 
 ## Inputs and invariants
@@ -25,9 +25,9 @@
 
 | Callee | Why called | Error/timeout/retry contract | Evidence |
 |---|---|---|---|
-| `i18n.SetLang` | 도움말 규약 시험이 영어 문구를 단언 | 반환값 없음 | AST :17 |
-| `m.Run` → (편집 뒤) `a210RunBoxed(m)` | 시험 실행 → 상자 안에서 시험 실행 | 상자 준비 실패는 rc 1, 그 밖은 `m.Run` 의 rc 그대로 | 편집 전 AST :18(`m.Run`) → 편집 뒤 `ast.json` :19(`a210RunBoxed`), 새 파일 |
-| `os.Exit` | rc 전달 | — | 편집 전 AST :18 → 편집 뒤 `ast.json` :19 |
+| `i18n.SetLang` | 도움말 규약 시험이 영어 문구를 단언 | 반환값 없음 | 편집 전 AST :17 → 편집 뒤 `ast.json` :19 |
+| `m.Run` → (편집 뒤) `a210RunBoxed(m)` | 시험 실행 → 상자 안에서 시험 실행 | 상자 준비 실패는 rc 1, 그 밖은 `m.Run` 의 rc 그대로 | 편집 전 AST :18(`m.Run`) → 편집 뒤 `ast.json` :21(`a210RunBoxed`), 새 파일 |
+| `os.Exit` | rc 전달 | — | 편집 전 AST :18 → 편집 뒤 `ast.json` :21 |
 
 ## State mutations and fallbacks
 

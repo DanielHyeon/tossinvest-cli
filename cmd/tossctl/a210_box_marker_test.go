@@ -1,6 +1,6 @@
 package main
 
-// a210 리뷰 F1 — 상자 표지(A210_TEST_HOME_BOX)를 물려받은 자식이 그 표지를 믿기 전에 검증하는지 잼.
+// a210 리뷰 F1 — 상자 표지(a210BoxMarker)를 물려받은 자식이 그 표지를 믿기 전에 검증하는지 잼.
 // 위조 · 잔류 표지를 그대로 믿으면 경로 env 가 상자를 가리키지 않은 채 시험이 돌아 기본 경로가 실제 HOME 으로 떨어짐.
 
 import (
@@ -56,17 +56,23 @@ func TestA210ForgedBoxMarkerIsRefused(t *testing.T) {
 			if err := os.Mkdir(filepath.Join(dir, "rel5"), 0o700); err != nil {
 				t.Fatal(err)
 			}
-			return a210ChildCase{marker: "rel5", dir: dir, env: []string{
-				"TOSSOS_DATA_DIR=" + filepath.Join("rel5", "tossos"), "XDG_DATA_HOME=" + filepath.Join("rel5", "data"),
-				"XDG_CONFIG_HOME=" + filepath.Join("rel5", "config"), "XDG_CACHE_HOME=" + filepath.Join("rel5", "cache"),
-			}}
+			c := a210ChildCase{marker: "rel5", dir: dir}
+			for name, sub := range a210BoxedPaths {
+				c.env = append(c.env, name+"="+filepath.Join("rel5", sub))
+			}
+			return c
 		},
 	}
 	for name, build := range cases {
 		t.Run(name, func(t *testing.T) {
 			c := build(t)
 			home := t.TempDir()
-			cmd := exec.Command(os.Args[0], "-test.run=^TestA210BoxChildProbe$", "-test.count=1")
+			// os.Args[0] 는 상대경로 실행(./engine.test)이면 cmd.Dir 를 바꾼 자식에서 못 찾으므로 실행 파일의 절대경로를 씀.
+			self, err := os.Executable()
+			if err != nil {
+				t.Fatal(err)
+			}
+			cmd := exec.Command(self, "-test.run=^TestA210BoxChildProbe$", "-test.count=1")
 			cmd.Env = append(a210ChildEnv(home, c.marker), c.env...)
 			cmd.Dir = c.dir
 			out, err := cmd.CombinedOutput()
@@ -92,13 +98,15 @@ func TestA210ForgedBoxMarkerIsRefused(t *testing.T) {
 
 // a210ChildEnv 는 지금 env 에서 경로 env · 표지를 빼고 HOME · 표지 · 탐침 스위치를 새로 준 자식 env.
 func a210ChildEnv(home, marker string) []string {
-	drop := map[string]bool{"HOME": true, a210ChildProbeEnv: true, "A210_TEST_HOME_BOX": true,
-		"TOSSOS_DATA_DIR": true, "XDG_DATA_HOME": true, "XDG_CONFIG_HOME": true, "XDG_CACHE_HOME": true}
+	drop := map[string]bool{"HOME": true, a210ChildProbeEnv: true, a210BoxMarker: true}
+	for name := range a210BoxedPaths {
+		drop[name] = true
+	}
 	var env []string
 	for _, kv := range os.Environ() {
 		if name, _, _ := strings.Cut(kv, "="); !drop[name] {
 			env = append(env, kv)
 		}
 	}
-	return append(env, "HOME="+home, "A210_TEST_HOME_BOX="+marker, a210ChildProbeEnv+"=1")
+	return append(env, "HOME="+home, a210BoxMarker+"="+marker, a210ChildProbeEnv+"=1")
 }

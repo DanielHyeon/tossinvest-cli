@@ -1,0 +1,4 @@
+# head=fa0e0dca8b90f76f3586e33a35d46cfa3db26050 dirty=7 repo=/home/daniel/tossos-work/a210 tags=none at=2026-11-28T19:28:45Z
+cmd/tossctl	tags=none	rc=0	files=8	files_tossos=0
+# head=fa0e0dca8b90f76f3586e33a35d46cfa3db26050 dirty=7 repo=/home/daniel/tossos-work/a210 tags=none at=2026-11-28T19:28:49Z
+internal/app/engine	tags=none	rc=0	files=8	files_tossos=0

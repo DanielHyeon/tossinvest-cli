@@ -10,11 +10,12 @@
 # files_tossos 는 go 툴체인 자신이 쓰는 .config/go/telemetry/ 를 뺀 파일 수 — 시험 코드가 만든 파일만 셈.
 set -euo pipefail
 out=$1; tags=$2; shift 2
-repo=$(git rev-parse --show-toplevel)
+# A210_REPO 를 주면 그 디렉터리(git 저장소가 아닌 git archive 사본 포함 — 변이 대조용)에서 잼.
+repo=${A210_REPO:-$(git rev-parse --show-toplevel)}
 gocache=$(go env GOCACHE); gomod=$(go env GOMODCACHE); gopath=$(go env GOPATH)
 parent=${A210_BOX_PARENT:?A210_BOX_PARENT 가 필요함}
 mkdir -p "$out"
-echo "# head=$(git -C "$repo" rev-parse HEAD) dirty=$(git -C "$repo" status --porcelain -- '*.go' | wc -l) tags=${tags:-none} at=$(date -u +%FT%TZ)" >> "$out/summary.txt"
+echo "# head=$(git -C "$repo" rev-parse HEAD 2>/dev/null || echo not-a-git-checkout) dirty=$(git -C "$repo" status --porcelain -- '*.go' 2>/dev/null | wc -l) repo=$repo tags=${tags:-none} at=$(date -u +%FT%TZ)" >> "$out/summary.txt"
 for pkg in "$@"; do
   name=$(printf '%s' "$pkg" | tr / _)${tags:+.$tags}
   box=$(mktemp -d "$parent/a210-box-$name-XXXXXX")
