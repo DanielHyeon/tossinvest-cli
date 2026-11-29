@@ -65,9 +65,11 @@
 
 - **3.1 이행됨.** 착지 `0a56034fb` 는 main 의 조상. 2026-11-28 저녁 `tossos:a209-console-exit-evidence-counts-arming-rows-only-8db0463b7` 로 교체,
   롤백 핀 `a207-baeddfe31`(Manager 확인). 2026-11-29 `docker ps`/`docker inspect` 읽기로 `tossos-tossos-1` · `tossos-httpapi-1` 둘 다 image
-  `0c4c813eb033`(= 위 태그), 기동 2026-11-28T11:17:55Z · 11:18:09Z 확인.
+  `0c4c813eb033`(= 위 태그), 기동 `tossos-tossos-1` 2026-11-28T11:18:09Z · `tossos-httpapi-1` 11:17:55Z 확인.
 - **3.2 화면 확인(규칙 13)** — 2026-11-29 검증 에이전트, headless Chrome(gstack Playwright 1.58.2), https://127.0.0.1:37085, 클릭 0.
   - 본 페이지: `/orders`(104 행) · `/orders?side=SELL&state=closed`(42 행).
+  - 42 행 분해: 엔진 체결 매도 28 + 엔진 취소 매도 1(근거 연결, 모호 아님) + 엔진 외 매도 13(체결 10 · 취소 3). 28 은 SELL · closed 페이지에서 셈.
+  - 스크립트 `analysis/screen/check.js` · `check2.js`, 집계 요약 `analysis/screen/summary.md`(수치만). 스크린샷은 계좌 데이터라 커밋하지 않음.
   - 판정 1 통과: 엔진이 낸 체결 매도 28 건 모두 근거 연결 · 「평가 완료」 · 경고 사유 줄 0. `ambiguous_exit_evidence` DOM 출현 0, 해당 한글 문구 0.
     근거 없는 매도 13 건은 모두 발주 주체 「그 밖」.
   - 판정 2 통과: console.error/pageerror 0, 실패 요청 0.
@@ -76,4 +78,4 @@
 - **3.3 결정(사용자 2026-11-29 「1·1·1」)**: 질문 1 = 기본안(바꾸지 않음), 질문 2 = (가). (가)의 a207 델타 정정은 `7fa7718a5` 에 이미 있고, 현재 코드 ·
   시험과 대조해 그대로 둠 — design §5 「결정」. 두 델타의 Requirement 이름 5 개는 main spec 에 0 건, capability 도 다름(exit-policy · operator-console).
 - **not-applicable**: 이 단계는 생산 · 시험 Go diff 0(문서만)이라 Function Logic Map · 변이 원장 · 다중 적대 리뷰는 not-applicable.
-- 남은 것: 3.4 `make gate CHANGE=a209-…` → archive(2단계, 사용자 명시 요청 시). archive 순서는 a207 → a209(3.3 의 조건 「2 는 a207 archive 전에」는 이미 충족).
+- 남은 것: 3.4 `make gate CHANGE=a209-…` → archive(2단계, 사용자 명시 요청 시). 질문 1 문구의 화면 판정은 후속 관측 — `docs/ROADMAP.md` 「a209 이월」. archive 순서는 a207 → a209(3.3 의 조건 「2 는 a207 archive 전에」는 이미 충족).

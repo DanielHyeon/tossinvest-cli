@@ -28,12 +28,14 @@
   - 결과(2026-11-29 종결 1단계 기록): 착지 `0a56034fb` 는 main(`7a315e301`)의 조상(`git merge-base --is-ancestor` rc 0).
     2026-11-28 저녁 `tossos:a209-console-exit-evidence-counts-arming-rows-only-8db0463b7` 로 교체, 롤백 핀 `a207-baeddfe31`(Manager 확인).
     `docker ps`/`docker inspect` 읽기 재확인(2026-11-29): `tossos-tossos-1` · `tossos-httpapi-1` 둘 다 image `0c4c813eb033`
-    = 위 a209 태그, 기동 2026-11-28T11:17:55Z · 11:18:09Z.
+    = 위 a209 태그, 기동 `tossos-tossos-1` 2026-11-28T11:18:09Z · `tossos-httpapi-1` 11:17:55Z.
 - [x] 3.2 화면 확인(규칙 13): 콘솔 `/orders` 를 브라우저로 띄워 체결된 청산 주문이 `ambiguous_exit_evidence` 가 아니고 근거를 보이는지,
       콘솔 에러 · 실패 요청 0 인지 확인. 주문 · 토글 · 승인 버튼은 누르지 않음
   - 결과(2026-11-29 검증 에이전트, headless Chrome — gstack Playwright 1.58.2, https://127.0.0.1:37085, 클릭 0):
-    `/orders`(104 행) · `/orders?side=SELL&state=closed`(42 행). 판정 1 통과 — 엔진이 낸 체결 매도 28 건 모두 근거 연결 · 「평가 완료」 ·
+    `/orders`(104 행) · `/orders?side=SELL&state=closed`(42 행 = 엔진 체결 매도 28 + 엔진 취소 매도 1(근거 연결, 모호 아님) + 엔진 외 매도 13
+    (체결 10 · 취소 3); 28 은 이 SELL · closed 페이지에서 센 값). 판정 1 통과 — 엔진 체결 매도 28 건 모두 근거 연결 · 「평가 완료」 ·
     경고 사유 줄 0, `ambiguous_exit_evidence` DOM 출현 0, 해당 한글 문구 0, 근거 없는 매도 13 건은 모두 발주 주체 「그 밖」.
+    스크립트 · 집계 요약: `analysis/screen/`.
     판정 2 통과 — console.error/pageerror 0, 실패 요청 0. 한계는 review.md 「종결 기록」(목록 104 건 잘림 — 원장 체결 청산 134 건 중 28 건만 봄,
     압축 무장 행에 연결된 체결 주문 0 건이라 열린 질문 1 문구는 화면 판정 불가, 페이지당 약 3 초만 에러 수집).
 - [x] 3.3 design §5 열린 질문 1 · 2 결정(2 는 a207 archive 전에)
