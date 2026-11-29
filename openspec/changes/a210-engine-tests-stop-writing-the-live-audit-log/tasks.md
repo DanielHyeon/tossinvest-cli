@@ -34,4 +34,5 @@
 
 - [x] 4.1 Manager 독립 검증.
   - 결과(Manager, 2026-11-29, HEAD `85b279cbd`): 두 태그 상자 측정 0 · base 양성 대조 21 행 · 생산 Go diff 0 · 운영 audit stat 불변.
-- [ ] 4.2 착지 기록 → origin/main merge → 완료 게이트(사용자 명시 요청 시) → archive → Story 경로 · PM sync.
+- [x] 4.2 착지 기록 → origin/main merge → 완료 게이트(사용자 명시 요청 시) → archive → Story 경로 · PM sync.
+  - 사용자 「a210 게이트 승인」(2026-11-29). 착지 `9ef9e58b9`(커밋 `469a7f312`) → `git merge origin/main` = Already up to date(origin/main = base `8db0463b7`) → 이 체크 · tracker 재생성 → sdd-sync → gate → archive. gate 결과는 `review.md` 「완료 게이트」.
