@@ -24,8 +24,19 @@
 
 ## 3. 사람 승인 뒤(이 change 밖에서 사람이 시작)
 
-- [ ] 3.1 main 병합 · `make image CHANGE=a209-console-exit-evidence-counts-arming-rows-only` · 콘솔 교체
-- [ ] 3.2 화면 확인(규칙 13): 콘솔 `/orders` 를 브라우저로 띄워 체결된 청산 주문이 `ambiguous_exit_evidence` 가 아니고 근거를 보이는지,
+- [x] 3.1 main 병합 · `make image CHANGE=a209-console-exit-evidence-counts-arming-rows-only` · 콘솔 교체
+  - 결과(2026-11-29 종결 1단계 기록): 착지 `0a56034fb` 는 main(`7a315e301`)의 조상(`git merge-base --is-ancestor` rc 0).
+    2026-11-28 저녁 `tossos:a209-console-exit-evidence-counts-arming-rows-only-8db0463b7` 로 교체, 롤백 핀 `a207-baeddfe31`(Manager 확인).
+    `docker ps`/`docker inspect` 읽기 재확인(2026-11-29): `tossos-tossos-1` · `tossos-httpapi-1` 둘 다 image `0c4c813eb033`
+    = 위 a209 태그, 기동 2026-11-28T11:17:55Z · 11:18:09Z.
+- [x] 3.2 화면 확인(규칙 13): 콘솔 `/orders` 를 브라우저로 띄워 체결된 청산 주문이 `ambiguous_exit_evidence` 가 아니고 근거를 보이는지,
       콘솔 에러 · 실패 요청 0 인지 확인. 주문 · 토글 · 승인 버튼은 누르지 않음
-- [ ] 3.3 design §5 열린 질문 1 · 2 결정(2 는 a207 archive 전에)
+  - 결과(2026-11-29 검증 에이전트, headless Chrome — gstack Playwright 1.58.2, https://127.0.0.1:37085, 클릭 0):
+    `/orders`(104 행) · `/orders?side=SELL&state=closed`(42 행). 판정 1 통과 — 엔진이 낸 체결 매도 28 건 모두 근거 연결 · 「평가 완료」 ·
+    경고 사유 줄 0, `ambiguous_exit_evidence` DOM 출현 0, 해당 한글 문구 0, 근거 없는 매도 13 건은 모두 발주 주체 「그 밖」.
+    판정 2 통과 — console.error/pageerror 0, 실패 요청 0. 한계는 review.md 「종결 기록」(목록 104 건 잘림 — 원장 체결 청산 134 건 중 28 건만 봄,
+    압축 무장 행에 연결된 체결 주문 0 건이라 열린 질문 1 문구는 화면 판정 불가, 페이지당 약 3 초만 에러 수집).
+- [x] 3.3 design §5 열린 질문 1 · 2 결정(2 는 a207 archive 전에)
+  - 사용자 결정(2026-11-29 「1·1·1」): 질문 1 = 기본안(바꾸지 않음), 질문 2 = (가). (가)의 a207 델타 정정은 이미 `7fa7718a5`(2026-11-28)에 들어가
+    있음 — 현재 문장 · Scenario 를 `ReadOnly.BrokerOrderExitLinks` 와 시험으로 대조해 그대로 둠(design §5 「결정」).
 - [ ] 3.4 `make gate CHANGE=a209-console-exit-evidence-counts-arming-rows-only` → archive

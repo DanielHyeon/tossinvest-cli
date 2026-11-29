@@ -129,3 +129,22 @@ Pre-Edit Gate:
 - 미실행: 전체 시험(`make test` · `make test-seams` 전 범위 · `make test-race`) · `make gate` · `make sdd-sync`/`sdd-check` — 요청 없음.
   engine 패키지는 위 -run 밖 시험을 돌리지 않았음. a206 쪽 시험은 a206 에 생산 코드가 없어 해당 없음.
 - RED/GREEN 증거: `analysis/tdd/red-journal.txt` · `red-engine.txt` · `red-operatorview.txt` · `green-journal.txt` · `green-engine.txt`.
+
+## 종결 기록 (2026-11-29 — 종결 1단계, 문서 정리만)
+
+브랜치 `docs/close-a207-a209`(base main `7a315e301`). 이 단계는 tasks 3.1 · 3.2 체크와 이 절만 더함. 게이트 · archive(3.3) · main 병합은 하지 않음 — 2단계.
+
+- **3.1 이행됨.** 착지 `857394ff4` 는 main 의 조상. a207 이미지 `tossos:a207-blocked-exit-retry-dedupe-baeddfe31`(`ec3b4aaa9117`)이 먼저 릴리스로
+  배포됐고 2026-11-28 저녁 a209 이미지 `tossos:a209-console-exit-evidence-counts-arming-rows-only-8db0463b7`(`0c4c813eb033`)로 교체, 롤백 핀은 a207
+  (Manager 확인). 2026-11-29 `docker ps`/`docker inspect` 읽기로 `tossos-tossos-1` · `tossos-httpapi-1` 이 `0c4c813eb033` 임을 다시 확인.
+  a209 이미지 커밋 `8db0463b7` 은 a207 착지를 포함함(`merge-base --is-ancestor` rc 0).
+- **3.2 미측정 — 운영 표본 0, 사용자 결정으로 미측정 종결**(2026-11-29 「1·1·1」 중 1번). Manager 의 운영 저널 읽기 전용 집계(2026-11-29 17:3x KST):
+  `exit_events` 마지막 행 2026-11-27T05:23:29Z, a209 교체 뒤 0 행. 그 시각은 a207 이미지 생성(2026-11-28T01:00:40Z)보다 앞서므로 a207 배포 뒤
+  막힌 청산 재시도가 한 번도 없었음 — 압축 행 · 해소 알림의 운영 동작은 **확인되지 않음**. 시험 증거(review.md 「2단계 시험 기록」 · 변이 16/16)만 있음.
+  후속: 2026-11-30(월) 이후 다음 막힘에서 `exit_events` 압축 표지 행 · 해소 알림을 읽기 전용으로 잼.
+- **spec 델타 정정(a209 design §5 질문 2 (가))**: 「리더는 압축 증거 행을 오류 없이 읽는다」의 orders 연결 문장 · Scenario 는 `7fa7718a5`(2026-11-28)에서
+  이미 「무장 행 수」 기준으로 바뀌어 있음. 종결 1단계에서 현재 `ReadOnly.BrokerOrderExitLinks`(두 서브쿼리 `coalesce(action,'') NOT IN (a207HookActions)`)와
+  `TestA207ReadersReadACompactRowAsARepeat`(압축 행 하나 → 모호 아님 · repeat 사유) · a209 시험 4 개로 대조해 더 고치지 않음.
+  압축 행 + 훅 행 조합을 한 번에 심은 시험은 없음 — 연결 판정은 action 하나로만 거르고 `effective_source` 를 보지 않으므로 같은 술어임(코드 읽음).
+- **not-applicable**: 이 단계는 생산 · 시험 Go diff 0(문서만)이라 Function Logic Map · 변이 원장 · 다중 적대 리뷰는 not-applicable.
+- 남은 것: 3.3 archive(2단계 — 완료 게이트는 사용자 명시 요청 시), 3.2 의 운영 실측(후속 관측).

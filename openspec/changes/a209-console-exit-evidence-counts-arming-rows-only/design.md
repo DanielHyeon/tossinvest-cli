@@ -67,6 +67,17 @@ source_sha256 26032b49…). 줄 번호는 편집 전 `internal/journal/account_v
    a207 은 다른 writer 의 change 라 여기서 고치지 않음. 선택지: (가) a207 archive 전에 a207 소유자가 그 문장 · Scenario 를 「무장 행 수」로 고침,
    (나) a207 archive 뒤 a209 가 exit-policy MODIFIED 델타를 더함. 권장 (가) — 문장 둘, archive 순서와 무관.
 
+### 결정(사용자, 2026-11-29 「1·1·1」)
+
+1. 질문 1 → **기본안: 바꾸지 않음.** 압축 무장 행에 연결된 체결 주문은 `repeat_of_refused_proposal`(스냅숏 없음)로 보이고 앵커 조회는 더하지 않음.
+   운영 화면 확인(2026-11-29, tasks 3.2)에서 그 모양의 체결 주문은 0 건이라 문구 오독 위험은 화면으로 판정하지 못함 — 후속 관측 대상.
+2. 질문 2 → **(가).** a207 델타 정정은 `7fa7718a5`(2026-11-28)로 이미 들어가 있음: 「orders 연결의 연결 행 수 판정은 바뀌어서는 안 된다(SHALL NOT)」 →
+   「orders 연결은 압축 행을 무장 행 하나로 세야 한다(SHALL) — 훅 행을 세지 않는 규칙은 a209 「주문 화면의 청산 근거 연결은 무장 행만 센다」가 정한다」,
+   Scenario 「연결 행이 둘 이상이다」 → 「무장 행이 둘 이상이다」. 종결 1단계(2026-11-29)에서 현재 `ReadOnly.BrokerOrderExitLinks`
+   (`internal/journal/account_views.go` — 두 서브쿼리가 `coalesce(action,'') NOT IN (a207HookActions)`)와 시험
+   (`a209_exit_links_hook_rows_test.go` 4 개 · `TestA207ReadersReadACompactRowAsARepeat` 의 orders 연결 단언)으로 대조해 문장을 더 고치지 않음.
+   두 델타는 다른 capability(exit-policy · operator-console)에 ADDED 로 들어가고 main spec 에 같은 Requirement 이름이 없어 archive 순서와 무관하게 충돌 · 중복 0.
+
 ## 6. 롤백
 
 커밋 되돌리기 + `make image` 재빌드. 스키마 · 데이터 변경 0, 설정 0.
