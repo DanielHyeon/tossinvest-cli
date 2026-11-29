@@ -5,12 +5,12 @@
   "intent": "active",
   "openspec": {
     "change_id": "a210-engine-tests-stop-writing-the-live-audit-log",
-    "path": "openspec/changes/a210-engine-tests-stop-writing-the-live-audit-log"
+    "path": "openspec/changes/archive/2026-11-29-a210-engine-tests-stop-writing-the-live-audit-log"
   },
   "found_by": {
     "date": "2026-11-28",
     "how": "a209 배포 뒤 Manager 가 운영 audit 를 읽기 전용으로 확인하다 호스트 사용자 subject 로 기동 설정 행 묶음(켜짐 → 꺼짐)이 반복 기록된 것을 발견. 처음엔 internal/app/engine 시험(engineOptions 가 AuditFile 을 비움)으로 보았으나, 구현 실측(가짜 HOME 상자)으로 HEAD 의 출처는 cmd/tossctl 시험 6 개 — TestA166EngineDecoratorCannotRemoveRequiredBudget(두 태그) + tossos_testseams 전용 engine_account_seq_recovery_test.go 5 — 로 확인(design §6). 엔진 패키지는 base 누수 0. 사용자 지시 2026-11-28 로 착수(시험 코드만, 생산 코드 변경 없음).",
-    "record": "openspec/changes/a210-engine-tests-stop-writing-the-live-audit-log/proposal.md"
+    "record": "openspec/changes/archive/2026-11-29-a210-engine-tests-stop-writing-the-live-audit-log/proposal.md"
   },
   "acceptance": [
     "가짜 HOME 상자 측정에서 cmd/tossctl 시험이 base 에서 상자에 audit.log 1 개를 만들고(무태그 · tossos_testseams 각 1, 출처 6 시험) 수리 뒤 0 이 된다.",
