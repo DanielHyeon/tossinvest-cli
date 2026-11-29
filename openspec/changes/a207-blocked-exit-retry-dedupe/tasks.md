@@ -35,4 +35,7 @@
     근거: Manager 가 운영 저널 `exit_events` 를 python sqlite 읽기 전용으로 집계(2026-11-29 17:3x KST) — 마지막 행 2026-11-27T05:23:29Z,
     a209 교체 뒤 0 행. 마지막 행이 a207 이미지 생성 시각보다 앞서므로 a207 · a209 배포 뒤 막힌 청산 재시도 표본이 0 이고,
     압축 행 · 해소 알림은 운영에서 한 번도 관측되지 않음. 실측은 후속 관측(2026-11-30 월 이후)으로 넘김 — 담당 자리 `docs/ROADMAP.md` 「a207 이월」.
-- [ ] 3.3 `make gate CHANGE=a207-blocked-exit-retry-dedupe` → archive
+- [x] 3.3 `make gate CHANGE=a207-blocked-exit-retry-dedupe` → archive
+  - 사용자 「a207·a209 게이트 승인」(2026-11-29). 착지 `857394ff4`(기존 `landed-commit.txt` — `check_analysis` required 6 evidence complete, 재기록 불필요)
+    → `git merge origin/main` 불필요(origin/main = 브랜치 base `7a315e301`, rebase 아님) → 이 체크 · tracker 재생성 → sdd-sync → gate → archive.
+    gate 결과는 `review.md` 「완료 게이트」.
