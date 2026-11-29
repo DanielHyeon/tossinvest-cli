@@ -83,3 +83,32 @@
 - **변이 원장**: `not-applicable` — 생산 diff 0 · High-risk 경로 아님(시험 전용 change, design §4). S1 의 변이 대조 1 건은 리뷰 처분으로 한 것이고 원장은 아님.
 - **다중 적대 리뷰**: `not-applicable` — 같은 사유. 적대적 리뷰 1(재리뷰 포함) + gstack 1 은 사용자 지시로 수행.
 - **Function Logic Map**: 기존 함수 1(`cmd/tossctl` `TestMain`) 번들 있음(N-e 로 재생성), 그 밖은 새 함수 · 새 파일이라 대상 아님.
+
+## 완료 게이트 (2026-11-29, 사용자 「a210 게이트 승인」)
+
+- 선행: 4.1 체크(`70c59a8aa`) → `--record-landing` = `9ef9e58b9`(커밋 `469a7f312`) → `git merge origin/main` = Already up to date
+  (origin/main = base `8db0463b7`, rebase 아님) → 4.2 체크 · tracker 재생성(`b9c763ef7`) → `UV_OFFLINE=1 make sdd-infra` rc 0(워크트리 venv 없음).
+- `make sdd-sync` 1 회차 rc 2(advisory 둘: codegraphcontext · GBrain 1800s 시한 초과, CodeGraph 는 이 워크트리에 새로 init)인데 그 뒤
+  `make sdd-check` rc 2 — `[index-freshness] FAIL: CodeGraph hard-evidence index is missing or stale`. 원인: 지문(`git ls-files --others` 포함)에
+  이 change 안에 두던 미추적 로그(`analysis/gate/`)가 들어가 sync 뒤에도 바뀜. 로그를 워크트리 밖으로 옮기고 다시 잼(원문 `analysis/gate/round1-precheck/`).
+- `make sdd-sync` 2 회차 rc 2(advisory 둘 시한 초과: codegraphcontext update 300s · GBrain 1800s — a208 선례와 같음), HEAD `b9c763ef7` 무변(전진 없음,
+  `head-before-sync2.txt` · `head-after-sync2.txt`), `make sdd-check` rc 0(`CodeGraph hard-evidence index matches the worktree`, advisory 둘 stale WARN).
+  codegraph status 워밍업 0.39s · 0.45s.
+- **1 회차 — HEAD `b9c763ef7`, rc 0, `GATE PASS`(11/11)** — 원문 `analysis/gate/gate-1.log` · `gate-1.rc`(01:44:42Z → 02:28:24Z, 끝난 뒤 HEAD 무변 · 미커밋 0):
+
+| 단계 | 결과 |
+|---|---|
+| ① tasks.md | OK |
+| ② 미완료 태스크 | OK(0건) |
+| ③ 짝 change | OK(선언 없음) |
+| ④ review.md | OK |
+| ⑤ Function Logic Map | OK — base `8db0463b711a` → landed `9ef9e58b9` required 1, evidence complete or diff-proven exempt |
+| ⑥ make sdd-check | OK(codegraphcontext · gbrain advisory stale WARN — 판정 아님) |
+| ⑦ make test | OK |
+| ⑧ make test-seams | OK |
+| ⑨ make test-race | OK(engine 이름 목록 244.8s) |
+| ⑩ make vet | OK |
+| ⑪ openspec validate | OK — (가) a210 strict valid · (나) 저장소 전체 오류 0; advisory 저장소 strict 8 passed / 49 failed(57) |
+
+- 게이트 로그의 `ok` 패키지 줄 254, `FAIL` 줄 0. 게이트는 ⑦ · ⑧ 을 실제 HOME 에서 돌림(사용자 승인 범위) — 끝난 뒤 운영 audit stat 은 그대로
+  (size=256524, mtime 2026-11-28 20:18:12 +0900, 파일은 안 엶).
