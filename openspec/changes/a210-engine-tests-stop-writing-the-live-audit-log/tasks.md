@@ -32,5 +32,6 @@
 
 ## 4. 종결 (Manager · 사용자 지시 대기)
 
-- [ ] 4.1 Manager 독립 검증.
+- [x] 4.1 Manager 독립 검증.
+  - 결과(Manager, 2026-11-29, HEAD `85b279cbd`): 두 태그 상자 측정 0 · base 양성 대조 21 행 · 생산 Go diff 0 · 운영 audit stat 불변.
 - [ ] 4.2 착지 기록 → origin/main merge → 완료 게이트(사용자 명시 요청 시) → archive → Story 경로 · PM sync.
