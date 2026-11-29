@@ -145,6 +145,7 @@ Pre-Edit Gate:
 - **spec 델타 정정(a209 design §5 질문 2 (가))**: 「리더는 압축 증거 행을 오류 없이 읽는다」의 orders 연결 문장 · Scenario 는 `7fa7718a5`(2026-11-28)에서
   이미 「무장 행 수」 기준으로 바뀌어 있음. 종결 1단계에서 현재 `ReadOnly.BrokerOrderExitLinks`(두 서브쿼리 `coalesce(action,'') NOT IN (a207HookActions)`)와
   `TestA207ReadersReadACompactRowAsARepeat`(압축 행 하나 → 모호 아님 · repeat 사유) · a209 시험 4 개로 대조해 더 고치지 않음.
-  압축 행 + 훅 행 조합을 한 번에 심은 시험은 없음 — 연결 판정은 action 하나로만 거르고 `effective_source` 를 보지 않으므로 같은 술어임(코드 읽음).
+  압축 행 + 훅 행 조합을 한 번에 심은 시험은 없음 — 연결 판정은 action 하나로만 거르고 `effective_source` 를 보지 않으므로 같은 술어임(코드 읽음 — a209 FLM 번들 `openspec/changes/a209-console-exit-evidence-counts-arming-rows-only/analysis/function-logic/internal-journal--readonly.brokerorderexitlinks/`).
+  한계: 대상이 SQL 문자열 안의 술어라 logic-map AST(`ast.json`)는 Go 분기만 열거하고 `NOT IN (a207HookActions)` 술어 자체는 열거하지 않음(ast.json 에 `NOT IN` 0 건) — 이 근거는 SQL 원문 읽기임.
 - **not-applicable**: 이 단계는 생산 · 시험 Go diff 0(문서만)이라 Function Logic Map · 변이 원장 · 다중 적대 리뷰는 not-applicable.
 - 남은 것: 3.3 `make gate CHANGE=a207-blocked-exit-retry-dedupe` → archive(2단계 — 사용자 명시 요청 시), 3.2 의 운영 실측(후속 관측 — `docs/ROADMAP.md` 「a207 이월」).
