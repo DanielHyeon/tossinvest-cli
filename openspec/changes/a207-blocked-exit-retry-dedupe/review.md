@@ -149,3 +149,29 @@ Pre-Edit Gate:
   한계: 대상이 SQL 문자열 안의 술어라 logic-map AST(`ast.json`)는 Go 분기만 열거하고 `NOT IN (a207HookActions)` 술어 자체는 열거하지 않음(ast.json 에 `NOT IN` 0 건) — 이 근거는 SQL 원문 읽기임.
 - **not-applicable**: 이 단계는 생산 · 시험 Go diff 0(문서만)이라 Function Logic Map · 변이 원장 · 다중 적대 리뷰는 not-applicable.
 - 남은 것: 3.3 `make gate CHANGE=a207-blocked-exit-retry-dedupe` → archive(2단계 — 사용자 명시 요청 시), 3.2 의 운영 실측(후속 관측 — `docs/ROADMAP.md` 「a207 이월」).
+
+## 완료 게이트 (2026-11-30 KST · 게이트 시각은 UTC, 사용자 「a207·a209 게이트 승인」)
+
+- 선행: 착지 `857394ff4`(기존 `landed-commit.txt`, 재기록 불필요 — ⑤ required 6 이 1단계 측정과 같음) → origin/main = 브랜치 base `7a315e301` 라
+  merge 불필요(rebase 아님) → 3.3 체크 · tracker 재생성(`90eb33166`, a207 `in_progress` → `implemented`) → `UV_OFFLINE=1 make sdd-infra` rc 0(워크트리 venv 없음).
+- `make sdd-sync` rc 2 — advisory 둘 시한 초과(`codegraphcontext update` 300s · GBrain sync, a208 · a210 선례와 같음, 판정 아님). HEAD `90eb33166` 무변
+  (`head-before-sync.txt` · `head-after-sync.txt`), 미커밋 0. `make sdd-check` rc 0(`CodeGraph hard-evidence index matches the worktree`, advisory 둘 stale WARN).
+  `codegraph status` 워밍업 1.37s · 1.32s · 1.20s(모두 `up to date`). 로그는 지문을 깨지 않게 워크트리 밖에 두었다가 게이트 뒤 `analysis/gate/` 로 옮김.
+- **1 회차 — HEAD `90eb33166`, rc 0, `GATE PASS`(11/11)** — 원문 `analysis/gate/gate-1.log` · `gate-1.rc`(2026-11-29T22:51:31Z → 23:35:31Z, 끝난 뒤 HEAD 무변 · 미커밋 0):
+
+| 단계 | 결과 |
+|---|---|
+| ① tasks.md | OK |
+| ② 미완료 태스크 | OK(0건) |
+| ③ 짝 change | OK(선언 없음) |
+| ④ review.md | OK |
+| ⑤ Function Logic Map | OK — base `9d694ffb3092` → landed `857394ff4` required 6, evidence complete or diff-proven exempt |
+| ⑥ make sdd-check | OK(codegraphcontext · gbrain advisory stale WARN — 판정 아님) |
+| ⑦ make test | OK |
+| ⑧ make test-seams | OK |
+| ⑨ make test-race | OK(engine 이름 목록 242.2s) |
+| ⑩ make vet | OK |
+| ⑪ openspec validate | OK — (가) a207 strict valid · (나) 저장소 전체 오류 0; advisory 저장소 strict 7 passed / 49 failed(56) |
+
+- 게이트 로그의 `ok` 패키지 줄 254, `FAIL` 줄 0. 운영 audit `~/.local/share/tossos/audit.log` stat 은 게이트 전후 같음(size=256524, mtime 2026-11-28 20:18:12 +0900,
+  파일은 안 엶 — `analysis/gate/audit-stat.txt`).
