@@ -24,6 +24,18 @@
 
 ## 3. 사람 승인 뒤(이 change 밖에서 사람이 시작)
 
-- [ ] 3.1 main 병합 · `make image` · 엔진 교체(두 시장 닫힌 창)
-- [ ] 3.2 운영 저널 읽기 전용 확인: 다음 막힘에서 압축 행 · 해소 알림 실측
-- [ ] 3.3 archive
+- [x] 3.1 main 병합 · `make image` · 엔진 교체(두 시장 닫힌 창)
+  - 결과(2026-11-29 종결 1단계 기록): 착지 `857394ff4` 는 main(`7a315e301`)의 조상(`git merge-base --is-ancestor` rc 0).
+    a207 이미지 `tossos:a207-blocked-exit-retry-dedupe-baeddfe31`(image `ec3b4aaa9117`, 생성 2026-11-28T01:00:40Z)이 먼저 릴리스로 배포됐고,
+    2026-11-28 저녁 a209 이미지로 교체되며 롤백 핀으로 남음(Manager 확인). 교체 창은 이 기록에서 다시 재지 않음.
+    `docker ps`/`docker inspect` 읽기 재확인(2026-11-29): `tossos-tossos-1` · `tossos-httpapi-1` 둘 다 image `0c4c813eb033`
+    = `tossos:a209-console-exit-evidence-counts-arming-rows-only-8db0463b7`, 기동 `tossos-tossos-1` 2026-11-28T11:18:09Z · `tossos-httpapi-1` 11:17:55Z. a209 는 a207 을 포함함(조상).
+- [x] 3.2 **[처분 2026-11-29] 미측정 이월 — 사용자 결정(2026-11-29 「1·1·1」 1번). 운영 표본 0 이라 실측은 실행하지 않았다. `docs/ROADMAP.md` 「a207 이월」.** 운영 저널 읽기 전용 확인: 다음 막힘에서 압축 행 · 해소 알림 실측
+  - **미측정 — 운영 표본 0, 사용자 결정으로 미측정 종결**(2026-11-29 「1·1·1」 중 1번). PASS · 확인이 아님.
+    근거: Manager 가 운영 저널 `exit_events` 를 python sqlite 읽기 전용으로 집계(2026-11-29 17:3x KST) — 마지막 행 2026-11-27T05:23:29Z,
+    a209 교체 뒤 0 행. 마지막 행이 a207 이미지 생성 시각보다 앞서므로 a207 · a209 배포 뒤 막힌 청산 재시도 표본이 0 이고,
+    압축 행 · 해소 알림은 운영에서 한 번도 관측되지 않음. 실측은 후속 관측(2026-11-30 월 이후)으로 넘김 — 담당 자리 `docs/ROADMAP.md` 「a207 이월」.
+- [x] 3.3 `make gate CHANGE=a207-blocked-exit-retry-dedupe` → archive
+  - 사용자 「a207·a209 게이트 승인」(2026-11-29). 착지 `857394ff4`(기존 `landed-commit.txt` — `check_analysis` required 6 evidence complete, 재기록 불필요)
+    → `git merge origin/main` 불필요(origin/main = 브랜치 base `7a315e301`, rebase 아님) → 이 체크 · tracker 재생성 → sdd-sync → gate → archive.
+    gate 결과는 `review.md` 「완료 게이트」.

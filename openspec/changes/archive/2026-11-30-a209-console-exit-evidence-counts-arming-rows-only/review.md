@@ -58,3 +58,50 @@
 - 30 분 journal 실행은 리뷰 r1 시험 함수 추가 **전** 트리에서 시작함(생산 코드는 같음). 추가한 시험은 위 `-run TestA209` 로 따로 돌았고 lint 는 추가 뒤 트리에서 돎.
 - 선택 이유: 바뀐 생산 함수는 journal 하나, 생산 호출자는 console 하나(CodeGraph callers). a166 census 에 account_views.go 없음 → `internal/accountbudgetruntime` 불필요.
 - 실행하지 않은 범위: `make test`(전체) · `make test-seams` · `make test-race` · `make gate`(배포 뒤 · 사용자 요청 시). 화면 확인(규칙 13)은 배포 뒤 tasks 3.2.
+
+## 종결 기록 (2026-11-29 — 종결 1단계, 문서 정리만)
+
+브랜치 `docs/close-a207-a209`(base main `7a315e301`). 이 단계는 tasks 3.1 ~ 3.3 체크 · design §5 「결정」 · 이 절만 더함. 3.4(`make gate` → archive)는 2단계.
+
+- **3.1 이행됨.** 착지 `0a56034fb` 는 main 의 조상. 2026-11-28 저녁 `tossos:a209-console-exit-evidence-counts-arming-rows-only-8db0463b7` 로 교체,
+  롤백 핀 `a207-baeddfe31`(Manager 확인). 2026-11-29 `docker ps`/`docker inspect` 읽기로 `tossos-tossos-1` · `tossos-httpapi-1` 둘 다 image
+  `0c4c813eb033`(= 위 태그), 기동 `tossos-tossos-1` 2026-11-28T11:18:09Z · `tossos-httpapi-1` 11:17:55Z 확인.
+- **3.2 화면 확인(규칙 13)** — 2026-11-29 검증 에이전트, headless Chrome(gstack Playwright 1.58.2), https://127.0.0.1:37085, 클릭 0.
+  - 본 페이지: `/orders`(104 행) · `/orders?side=SELL&state=closed`(42 행).
+  - 42 행 분해: 엔진 체결 매도 28 + 엔진 취소 매도 1(근거 연결, 모호 아님) + 엔진 외 매도 13(체결 10 · 취소 3). 28 은 SELL · closed 페이지에서 셈.
+  - 스크립트 `analysis/screen/check.js` · `check2.js`, 집계 요약 `analysis/screen/summary.md`(수치만). 스크린샷은 계좌 데이터라 커밋하지 않음.
+  - 판정 1 통과: 엔진이 낸 체결 매도 28 건 모두 근거 연결 · 「평가 완료」 · 경고 사유 줄 0. `ambiguous_exit_evidence` DOM 출현 0, 해당 한글 문구 0.
+    근거 없는 매도 13 건은 모두 발주 주체 「그 밖」.
+  - 판정 2 통과: console.error/pageerror 0, 실패 요청 0.
+  - 한계: 목록이 104 건에서 잘려 원장의 체결 청산 134 건 중 28 건만 봄. a207 압축 무장 행에 연결된 체결 주문 0 건이라 열린 질문 1 의 문구는 화면으로
+    판정 불가. 페이지당 약 3 초만 에러를 수집함.
+- **3.3 결정(사용자 2026-11-29 「1·1·1」)**: 질문 1 = 기본안(바꾸지 않음), 질문 2 = (가). (가)의 a207 델타 정정은 `7fa7718a5` 에 이미 있고, 현재 코드 ·
+  시험과 대조해 그대로 둠 — design §5 「결정」. 두 델타의 Requirement 이름 5 개는 main spec 에 0 건, capability 도 다름(exit-policy · operator-console).
+- **not-applicable**: 이 단계는 생산 · 시험 Go diff 0(문서만)이라 Function Logic Map · 변이 원장 · 다중 적대 리뷰는 not-applicable.
+- 남은 것: 3.4 `make gate CHANGE=a209-…` → archive(2단계, 사용자 명시 요청 시). 질문 1 문구의 화면 판정은 후속 관측 — `docs/ROADMAP.md` 「a209 이월」. archive 순서는 a207 → a209(3.3 의 조건 「2 는 a207 archive 전에」는 이미 충족).
+
+## 완료 게이트 (2026-11-30 KST · 게이트 시각은 UTC, 사용자 「a207·a209 게이트 승인」)
+
+- 선행: 착지 `0a56034fb`(기존 `landed-commit.txt`, 재기록 불필요 — ⑤ required 1 이 구현 때와 같음) → origin/main = 브랜치 base `7a315e301` 라 merge 불필요
+  (rebase 아님) → a207 archive(`7cdaa0f96`) 뒤 3.4 체크 · tracker 재생성(`bea3ee08e`, a209 `in_progress` → `implemented`).
+- `make sdd-sync` rc 2 — advisory GBrain sync 시한 초과(a207 · a208 · a210 선례와 같음, 판정 아님). HEAD `bea3ee08e` 무변(`head-before-sync.txt` ·
+  `head-after-sync.txt`), 미커밋 0. `make sdd-check` rc 0(`CodeGraph hard-evidence index matches the worktree`, advisory 둘 stale WARN).
+  `codegraph status` 워밍업 0.37s · 0.37s(모두 `up to date`). 로그는 워크트리 밖에 두었다가 게이트 뒤 `analysis/gate/` 로 옮김.
+- **1 회차 — HEAD `bea3ee08e`, rc 0, `GATE PASS`(11/11)** — 원문 `analysis/gate/gate-1.log` · `gate-1.rc`(2026-11-30T00:44:53Z → 01:26:04Z, 끝난 뒤 HEAD 무변 · 미커밋 0):
+
+| 단계 | 결과 |
+|---|---|
+| ① tasks.md | OK |
+| ② 미완료 태스크 | OK(0건) |
+| ③ 짝 change | OK(선언 없음) |
+| ④ review.md | OK |
+| ⑤ Function Logic Map | OK — base `baeddfe31c0d` → landed `0a56034fb` required 1, evidence complete or diff-proven exempt |
+| ⑥ make sdd-check | OK(codegraphcontext · gbrain advisory stale WARN — 판정 아님) |
+| ⑦ make test | OK |
+| ⑧ make test-seams | OK |
+| ⑨ make test-race | OK(engine 이름 목록 235.9s) |
+| ⑩ make vet | OK |
+| ⑪ openspec validate | OK — (가) a209 strict valid · (나) 저장소 전체 오류 0; advisory 저장소 strict 6 passed / 49 failed(55) |
+
+- 게이트 로그의 `ok` 패키지 줄 254, `FAIL` 줄 0. 운영 audit `~/.local/share/tossos/audit.log` stat 은 두 게이트 전후 같음(size=256524, mtime 2026-11-28 20:18:12 +0900,
+  파일은 안 엶 — `analysis/gate/audit-stat.txt`).

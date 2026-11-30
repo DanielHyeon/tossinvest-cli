@@ -5,12 +5,12 @@
   "intent": "active",
   "openspec": {
     "change_id": "a207-blocked-exit-retry-dedupe",
-    "path": "openspec/changes/a207-blocked-exit-retry-dedupe"
+    "path": "openspec/changes/archive/2026-11-30-a207-blocked-exit-retry-dedupe"
   },
   "found_by": {
     "date": "2026-11-27",
     "how": "a206 조사(exit_events 54.9k 행의 93.7% 가 상위 3 포지션의 거절 → 해제 → 재무장 반복)를 이어 Manager 가 배정. 팀메이트가 반복 경로 AST 열거 · 운영 저널 읽기 전용 사본 집계(같은 키 반복 무장 25,000 행, 막힘 에피소드 11 개) · 선택지 비교를 함.",
-    "record": "openspec/changes/a207-blocked-exit-retry-dedupe/proposal.md"
+    "record": "openspec/changes/archive/2026-11-30-a207-blocked-exit-retry-dedupe/proposal.md"
   },
   "acceptance": [
     "같은 포지션의 직전 무장이 같은 세대 · action · 수준이고 해제됐을 때의 무장 행은 스냅숏 JSON 없이 decision id 를 포함한 평탄화 증거와 압축 표지로 기록되고, 그 밖의 행은 지금과 바이트가 같다",
