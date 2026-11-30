@@ -117,3 +117,30 @@ not-applicable — 1단계는 문서 · 측정 하네스뿐(비례 원칙). 2단
 - 백업의 exit_events `id` 전부가 운영에 있음 — missing 0(정비는 행을 지우지 않고 증거 열만 비웠다는 design D1 · D2 와 맞음).
 - 컨테이너 `tossos-tossos-1` · `tossos-httpapi-1` — 11-28 실행 뒤 Up 2 days(healthy), 이미지 `0c4c813eb033`.
 - 처분: 사용자 승인(삭제는 앞서 승인, 2026-12-01 게이트 · 종결 「승인」)으로 Manager 가 백업 삭제. 남은 `pre-a206` 파일 0. 「남은 위험」의 디스크 증가 항목 해소.
+
+## 완료 게이트 (2026-12-01, 사용자 「승인」 — a206 게이트 · 종결)
+
+- 선행: 3.2 기록(`ed5d15e48`) → `--record-landing` = `4d4f37a77`(커밋 `992ccd469`) → `git merge origin/main`(`ac3281535`, rebase 아님 — 충돌 3:
+  `docs/pm/portfolio/_registry.yaml` Story 목록 합집합, `docs/pm/generated/*` 재생성, 커밋 `573cd04d6`) → merge 뒤 `check_analysis` rc 0 · strict valid 재확인 →
+  3.3 체크 · tracker 재생성(`07ffe058a`) → `UV_OFFLINE=1 make sdd-infra` rc 0(워크트리 venv 없음).
+- 로그는 워크트리 밖(`/home/daniel/tossos-work/close-a206-gatelogs/`)에 쓰고 gate 뒤 이 change 의 `analysis/gate/` 로 옮김(a210 의 미추적 로그 지문 사고 회피).
+- `make sdd-sync` rc 2(advisory 둘 시한 초과: codegraphcontext index 300s · GBrain sync 1800s — a208 · a210 선례와 같음, CodeGraph sync 는 성공), HEAD `07ffe058a` 무변
+  (전진 없음, `head-before-sync.txt` · `head-after-sync.txt`), `make sdd-check` rc 0(`CodeGraph hard-evidence index matches the worktree`, advisory 둘 stale WARN).
+  codegraph status 워밍업 0.41s · 0.74s.
+- **1 회차 — HEAD `07ffe058a`, rc 0, `GATE PASS`(11/11)** — 원문 `analysis/gate/gate-1.log` · `gate-1.rc`(21:00:13Z → 21:44:07Z, 끝난 뒤 HEAD 무변 · 미커밋 0):
+
+| 단계 | 결과 |
+|---|---|
+| ① tasks.md | OK |
+| ② 미완료 태스크 | OK(0건) |
+| ③ 짝 change | OK(선언 없음) |
+| ④ review.md | OK |
+| ⑤ Function Logic Map | OK — base `657141baa0dc` → landed `4d4f37a77` required 3, evidence complete or diff-proven exempt |
+| ⑥ make sdd-check | OK(codegraphcontext · gbrain advisory stale WARN — 판정 아님) |
+| ⑦ make test | OK |
+| ⑧ make test-seams | OK |
+| ⑨ make test-race | OK(engine 이름 목록 266.3s) |
+| ⑩ make vet | OK |
+| ⑪ openspec validate | OK — (가) a206 strict valid · (나) 저장소 전체 오류 0; advisory 저장소 strict 5 passed / 49 failed(54) |
+
+- 게이트 로그의 `ok` 패키지 줄 254, `FAIL` 줄 0. 운영 audit 은 stat 만(파일 안 엶) — size=671, mtime 2026-11-28 10:01:58 +0900(3.1 정비 줄 시각 그대로, 게이트가 쓰지 않음).
