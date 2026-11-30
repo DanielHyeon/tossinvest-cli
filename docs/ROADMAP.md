@@ -272,7 +272,7 @@ typed-confirmation을 유지한다 — 이 결정은 UI 표면에만 적용한�
 
 | 항목 | 사유 | 행선 |
 |---|---|---|
-| 해소 알림의 남은 두 실측(tasks 3.2 의 나머지) — (가) relay 원격 전달: `RecordOnly.Notify`(`internal/obs/record_only.go:45`)는 로그(:51) 뒤 `Relay.Offer`(:57)라 engine.log 줄이 전달을 증명하지 않음 · (나) 포지션별 「해소당 한 번」 매핑: 로그 줄은 `withoutFields`(`record_only.go:106-109`)로 `Fields`(`position_id` 등)가 빠져 로그로는 잴 수 없음 | 2026-11-30 표본 생김(a205 종결 1단계 읽기 전용 집계 — a205 `review.md` 「종결 기록」 · `analysis/a205_measure.growth.out.txt` · `a205_unblock_log.out.txt`): 압축 행 531(LADDER_PARTIAL 528 · STOP_LOSS_LADDER 3)이 a207 design D2 전체 술어와 531/531 일치(같은 조건 연속 구간에만), LADDER_PARTIAL 압축 행은 그 행이 낸 PLACE(자기 `proposed_intent_id`)의 사유가 `opposite_pending_order_exists`, STOP_LOSS_LADDER 압축 행 3 은 `broker_accepted`; engine.log `exit.proposal_unblocked` 이벤트 줄 3건(전 기간 3, 2026-11-29T23:18:54Z · 11-30T00:05:21Z · 00:05:47Z — 건수 · 시각만). 압축 행 · 로그 이벤트는 관측됨, (가) · (나) 만 미측정으로 남음 | 사람 항목 — (가) 원격 수신처(알림 채널)에서 해소 알림 도착을 읽기 전용 확인 · (나) 지금 저장되는 기록으로는 잴 수단이 없음 — 측정 방법을 새로 정할지, 측정 불가로 종결할지 사람 결정 |
+| 해소 알림의 원격 수신 실측(a207 tasks 3.2 의 남은 하나) — (가) 원격 수신처(알림 채널)에 해소 알림이 도착했는지. 로그 줄은 `RecordOnly.Notify` 가 `internal/obs/record_only.go:51` 에서 찍고 `:57` 에서 `Relay.Offer` 로 넘기기 전이라 전달을 증명하지 않음 | 2026-11-30 표본(a205 종결 1단계 읽기 전용 집계 — a205 `review.md` 「종결 기록」 · `analysis/a205_measure.growth.out.txt` · `a205_unblock_log.out.txt`)으로 나머지는 관측됨: 압축 행 531(LADDER_PARTIAL 528 · STOP_LOSS_LADDER 3)이 생산 술어(`internal/journal/a207_compact_evidence.go:27-47`)를 압축 행의 저장값에 대어 531/531 참, 압축 안 된 무장 행 12 는 0/12 참; engine.log `exit.proposal_unblocked` 3건(23:18:54Z · 00:05:21Z · 00:05:47Z)의 본문 거절 횟수 80 · 454 · 1(합 535 = 원장 거절 훅 535)이 각각 원장의 한 포지션 거절 구간과 맞고(세 포지션), 수용된 무장 행 중 직전 무장이 거절된 것 3 = 이벤트 3(놓침 0 · 중복 0 — (나) 「해소당 한 번」은 이 표본에서 측정됨). `engine.normal_alert_dropped` 줄 0(로그 파일 1 개, 회전 없음)이라 Publish 는 오류 없이 돌았음 — 원격 수신만 미확인 | 사람 항목 — 다음 해소 알림 때 알림 채널에서 도착을 읽기 전용 확인 |
 
 ## a209 이월 · 미배정 후속 (a209 archive 뒤에도 남는 의무 — 2026-11-29)
 
@@ -280,4 +280,15 @@ typed-confirmation을 유지한다 — 이 결정은 UI 표면에만 적용한�
 
 | 항목 | 사유 | 행선 |
 |---|---|---|
-| 압축 무장 행에 연결된 체결 주문의 `/orders` 표시 문구(`repeat_of_refused_proposal` — 「반복 거절(요약) — …」)가 운영자에게 오독되지 않는지 화면 확인 | 질문 1 은 기본안(바꾸지 않음)으로 결정. 2026-11-29 화면 확인에서 그 모양의 체결 주문이 0 건이라 판정 불가. 매매 영향 0, 문구 오독 위험만 | 사람 항목 — a207 이월 항목의 첫 압축 행이 체결로 이어진 뒤 `/orders` 읽기 전용 확인. 오독이면 a207 design D8 앵커 표시를 새 change 후보로 |
+| 압축 무장 행에 연결된 체결 주문의 `/orders` 표시 문구(`repeat_of_refused_proposal` — 「반복 거절(요약) — …」)가 운영자에게 오독되지 않는지 화면 확인 | 질문 1 은 기본안(바꾸지 않음)으로 결정. 2026-11-29 화면 확인에서 그 모양의 체결 주문이 0 건이라 판정 불가. 매매 영향 0, 문구 오독 위험만 | 사람 항목 — a207 이월 항목의 첫 압축 행이 체결로 이어진 뒤 `/orders` 읽기 전용 확인. 오독이면 a207 design D8 앵커 표시를 새 change 후보로 메모(2026-11-30, a205 종결 1단계): 자기 PLACE 가 `broker_accepted` 인 압축 행 3(STOP_LOSS_LADDER) 관측됨 — 그 주문의 체결 연결 · `/orders` 표시는 미측정 |
+
+## a205 이월 · 미배정 후속 (a205 archive 뒤에도 남는 의무 — 2026-11-30)
+
+`a205-exit-observation-2s` 가 넘긴 것. 근거는 a205 `design.md` 「남은 위험」(R1 · R1b · R2 · R3)과 `review.md` 구현 리뷰 r1 · r2(사람 결정으로 넘긴 것) · 「종결 기록」.
+
+| 항목 | 사유 | 행선 |
+|---|---|---|
+| R1 하한가 갱신기 읽기 시한 1s 에서 `/price-limits` 실패율 — 활성화 전 지연 분포 측정, 필요하면 시한 재배분(design D2 (다)) | 생산 갱신기는 admission `nil` 이라 꺼져 있음 — a166 admission 배선 뒤에만 생기는 조건부 위험. 지연 분포 미측정 | 사람 결정 — 하한가 admission 활성화 change 의 선행 조건 |
+| R1b 토큰 수신 지연 시 하한가 GET 이 다음 `/prices` 와 겹칠 수 있음 — 비중첩 강제 여부 | 5s 에도 있던 틈이 2s 에서 여유만 줄어듦. 강제는 새 가드라 a205 범위 밖 | 사람 결정 — R1 과 같은 change 에서 |
+| R2 막힌 손절 재제출 빈도 2.5배 + 표 밖 호출 · 버스트가 계좌 3 req/s(운영 예산 OFF)에 닿는 경계 — 감쇠 · admission 여부 | 2026-11-30 KST(20:05 까지 부분일) PLACE 543 중 거절 535(`opposite_pending_order_exists` 534 · `dispatch_rejected_by_broker` 1), 08:15:50~09:05:44 KST 의 거절 반복 구간(세 포지션)에서 생김 — 2s 주기의 재제출 빈도가 실제로 나타난 표본이지만 초당 요청률 · 3 req/s 경계는 재지 않음(a205 `analysis/a205_measure.places.out.txt`) | 사람 결정 — 감쇠 · admission 은 새 가드라 별도 change |
+| R3 미국 세션 몫 저널 성장 — journal.db 크기 · WAL checkpoint 관찰 | 2026-11-30 측정은 KR 정규 · NXT 구간뿐(두 checkpoint 08:16:02 · 18:34:02 사이 db +4,366,336 B). 미국 세션 · 같은 조건 5s 기준선 없음. 판정 기준이 없는 관찰 과제 | 사람 항목 — 미국 세션 뒤 `a205_measure.py growth` · `wal` 로 읽기 전용 재측정(a205 archive 뒤 경로는 archive 폴더) |

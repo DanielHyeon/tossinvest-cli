@@ -1,4 +1,5 @@
 old_concat_with_injection=WRITE_OK
-fixed_connect_with_injection=refused(OperationalError: unable to open database file)
-fixed_connect_plain_path=refused(OperationalError: attempt to write a readonly database)
+fixed_connect_with_injection(opens the literal file, read-only)=ok
+fixed_connect_plain_path(read-only, same db)=ok
+mutant_connect_opening_another_db=write refused for another reason: no such table: t
 ok
