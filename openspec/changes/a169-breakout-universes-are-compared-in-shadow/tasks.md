@@ -31,6 +31,7 @@
   — 2026-10-29 **재리뷰 FAIL → 보완 완료(Manager 결정: 토큰 동등 판정 · `--profile-preflight` · 엔진 로그 감시기 · `ENGINE_CONFIG_DIR`), 재리뷰 대기**:
   위치 `review.md` §9, 남긴 것 `issues.md` §5, 새 AST 6(합계 26). `openspec validate --strict` rc=0.
   — 2026-10-29 **§10 재리뷰 FAIL(P1-8~10) — a166 착지까지 보류(사람 결정 2026-10-29)**. 리허설 · 측정 보류, 재개 조건 `issues.md` §6, 처분 `review.md` §11.
+  — 2026-11-30 **Manager 판정: 보류 유지**(`review.md` §12). a166 은 코드만 착지(4.2 미체크 — B3 처분 · 재실측 대기, 예산 활성화 전), P1-9 는 a166 이 닫음, P1-8 부분(fence 미배선), P1-10 열림. 다음은 design 재작성 → 독립 재리뷰. 사용자 「미루기」(2026-11-30): design 재작성은 a166 4.2 처분 뒤.
 
 ## 2. 구현 (RED → GREEN → REFACTOR → VERIFY)
 
