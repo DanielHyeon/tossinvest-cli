@@ -51,4 +51,7 @@
   - a207 이월 관측(같은 읽기에서 얻음 — 이 change 의 판정 아님, 정본 `review.md` 「종결 기록」 · `docs/ROADMAP.md` 「a207 이월」):
     압축 행 531/531 이 생산 압축 술어를 만족, 압축 안 된 무장 행 12 는 0/12. engine.log `exit.proposal_unblocked` 3건이 원장의 해소 3건과 하나씩 맞음
     (`analysis/a205_unblock_log.out.txt`). 원격 수신만 미측정.
-- [ ] 4.3 `make gate CHANGE=a205-exit-observation-2s` → archive
+- [x] 4.3 `make gate CHANGE=a205-exit-observation-2s` → archive
+  - 사용자 「네 돌리세요」(2026-11-30 — a205 종결 · 게이트 진행). 착지 `ae025f919`(기존 `landed-commit.txt` — `check_analysis` required 3 evidence complete,
+    재기록 불필요) → `git merge origin/main` 불필요(origin/main = 브랜치 base `9443af467`, rebase 아님) → 이 체크 · tracker 재생성 → sdd-sync → gate → archive.
+    gate 결과는 `review.md` 「완료 게이트」.
