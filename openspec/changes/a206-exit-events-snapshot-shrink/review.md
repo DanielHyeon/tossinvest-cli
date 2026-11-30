@@ -107,3 +107,13 @@ not-applicable — 1단계는 문서 · 측정 하네스뿐(비례 원칙). 2단
   (`journalFileBytes`), (2) 백업이 그보다 작은 것(290.6 MB)은 `VACUUM INTO` 사본이라 WAL · 빈 페이지가 빠지기 때문. 사본 실측(2.5)
   293,183,488 → 68,947,968 B 와 끝 크기가 같음. 행 수 불변(54,883 → 54,883 — 행을 지우지 않고 증거 열만 비움, design D1 · D2).
 - 남은 것: 3.2 백업 처분(사용자 결정 「월요일 실측 뒤 삭제」 — 아직 안 함), 3.3 main 병합 · archive.
+
+## 3.2 백업 검증 · 처분 (2026-12-01)
+
+- 측정자: Manager, 읽기 전용, 건수 · 크기만(계좌 · 종목 · 수량 · 가격 · 주문 id 출력 없음). 팀메이트(이 기록 작성자)는 운영 파일을 다시 열지 않음.
+- 백업 `journal.db.pre-a206-20261128T010155Z.bak` 290,603,008 B — `PRAGMA integrity_check` = ok, `user_version` 36, exit_events 54,883 행
+  (3.1 audit 의 `rows=54883` 와 같음).
+- 운영 `~/.config/tossctl/journal.db` 73,314,304 B + WAL — integrity ok, `user_version` 36, exit_events 56,087 행(3.1 뒤 엔진이 쌓은 1,204 행).
+- 백업의 exit_events `id` 전부가 운영에 있음 — missing 0(정비는 행을 지우지 않고 증거 열만 비웠다는 design D1 · D2 와 맞음).
+- 컨테이너 `tossos-tossos-1` · `tossos-httpapi-1` — 11-28 실행 뒤 Up 2 days(healthy), 이미지 `0c4c813eb033`.
+- 처분: 사용자 승인(삭제는 앞서 승인, 2026-12-01 게이트 · 종결 「승인」)으로 Manager 가 백업 삭제. 남은 `pre-a206` 파일 0. 「남은 위험」의 디스크 증가 항목 해소.
