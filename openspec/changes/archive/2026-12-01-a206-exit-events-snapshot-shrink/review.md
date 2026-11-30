@@ -157,13 +157,14 @@ not-applicable — 1단계는 문서 · 측정 하네스뿐(비례 원칙). 2단
 ### gstack review — 7건, INCOMPLETE(Codex outside pass · specialist 4 · QA probe 미실행)
 
 1. **CRITICAL(수용 · 후속 change)** — 대상 술어(`internal/journal/a206_exit_evidence_compact.go:53-54`)가 `broker_order_id` 가 빈 attempt 를 전부
-   「미연결」로 봄. 그런데 전이 표(`lifecycle.go:45-46`)에는 IN_DOUBT · UNRESOLVED_IN_DOUBT → CONFIRMED 가 있어, 나중에 확정될 attempt 의 판정 행도 비워짐.
+   「미연결」로 봄. 그런데 전이 표(`lifecycle.go:46-47`)에는 IN_DOUBT · UNRESOLVED_IN_DOUBT → CONFIRMED 가 있어, 나중에 확정될 attempt 의 판정 행도 비워짐.
    - Manager 실측(2026-12-01, 운영 journal 읽기 전용, 개수만): mutation_attempts 상태별 CONFIRMED 147 · FAILED_CONFIRMED 13,560 · UNRESOLVED_IN_DOUBT 6.
      CLOSED · completed 포지션의 exit_events 중 `broker_order_id` 없는 UNRESOLVED_IN_DOUBT attempt 에 묶인 행 7(attempt 기록 시각 2026-08-06 ~ 2026-10-29),
      7행 모두 지금 증거 20열 NULL.
    - 이 7행이 11-28 정비로 비워졌는지, 원래 NULL 이었는지는 **판별 불가** — a206 백업은 이 리뷰 전에 3.2 에서 삭제됐고 다른 journal 사본 없음(find 0).
    - 교훈: 되돌릴 수 없는 백업 처분은 종결 리뷰 **뒤**에 할 것.
    - 처분: 후속 change 로 술어 수리. **수리 전에는 `tossctl engine exit-evidence-compact --apply` 재실행 금지.** `docs/ROADMAP.md` 「a206 이월」.
+   - 수리 방향(재리뷰 보완): 허용 목록 — 해소로 보는 것은 종결 상태 CONFIRMED · NOT_DISPATCHED · FAILED_CONFIRMED 뿐이고, 그 밖의 상태(RECORDED 와 미래 상태 포함)가 하나라도 있으면 제외. RECORDED 가 지금 안전한 것은 엔진 잠금 중 엔진이 안 돌고 다음 기동의 RecoverPending 이 닫기 때문인 우연(`recovery.go:95-101`).
 2. 수용(후속): audit summary 값과 `outcome` 을 시험이 단언하지 않음.
 3. 수용(후속): 실패 경로 audit 줄과 `errors.Join` 경로에 시험 없음.
 4. 수용(후속): 커밋 뒤 VACUUM 중 프로세스가 죽으면 audit 0줄 → `outcome=started` 선기록 후보. 실패 경로 summary 의 미측정 0 값도 함께.
