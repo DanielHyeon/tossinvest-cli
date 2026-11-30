@@ -41,4 +41,7 @@
 - [x] 3.3 design §5 열린 질문 1 · 2 결정(2 는 a207 archive 전에)
   - 사용자 결정(2026-11-29 「1·1·1」): 질문 1 = 기본안(바꾸지 않음), 질문 2 = (가). (가)의 a207 델타 정정은 이미 `7fa7718a5`(2026-11-28)에 들어가
     있음 — 현재 문장 · Scenario 를 `ReadOnly.BrokerOrderExitLinks` 와 시험으로 대조해 그대로 둠(design §5 「결정」).
-- [ ] 3.4 `make gate CHANGE=a209-console-exit-evidence-counts-arming-rows-only` → archive
+- [x] 3.4 `make gate CHANGE=a209-console-exit-evidence-counts-arming-rows-only` → archive
+  - 사용자 「a207·a209 게이트 승인」(2026-11-29). 착지 `0a56034fb`(기존 `landed-commit.txt` — `check_analysis` required 1 evidence complete, 재기록 불필요)
+    → `git merge origin/main` 불필요(origin/main = 브랜치 base `7a315e301`, rebase 아님) → a207 archive(`7cdaa0f96`) 뒤 이 체크 · tracker 재생성 → sdd-sync → gate → archive.
+    gate 결과는 `review.md` 「완료 게이트」.
