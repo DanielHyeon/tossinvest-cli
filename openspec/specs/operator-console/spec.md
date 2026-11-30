@@ -2,7 +2,9 @@
 
 ## Purpose
 로컬 웹 콘솔의 안전 불변식(루프백 리스너·2경로 인증·CSRF·프로세스 재기동 외 상태변경 부재·무주문)과 read-only 운영 가시성(포지션·exit 라인·거래 이력·rate budget 보호) 계약.
+
 ## Requirements
+
 ### Requirement: 콘솔 안전 불변식
 
 운영 콘솔은 두 mode 중 하나로만 서비스해야 한다 (SHALL): ① 기본 native local mode는
@@ -2068,3 +2070,21 @@ Guardian 한도 프리셋은 통화(KR/US)별 비교표 하나로 렌더해야 �
 - **WHEN** 상태 톤(ok·warn·bad)별 배경 틴트를 라이트·다크에서 재면
 - **THEN** 톤 쌍의 ΔE76 은 12 이상이고 그 위 글자 대비는 4.5:1 이상이며, 자동 재로드 화면과 reduced-motion 에서는 움직임이 멈춘다
 
+### Requirement: 주문 화면의 청산 근거 연결은 무장 행만 센다
+주문 화면이 브로커 주문을 청산 근거에 잇는 원장 리더는 intent 하나에 묶인 `exit_events` 행 가운데 무장 행만 세고 연결해야 한다(SHALL).
+종결 훅 행(OPENED · READOPTED · PROPOSAL_REFUSED · PROPOSAL_CANCELLED · PROPOSAL_FILLED · COMPLETED · ADJUSTMENT_CLOSED)은 증거가 없는
+수명주기 표지이므로 그 행 때문에 연결이 모호해져서는 안 된다(SHALL NOT). 훅 action 목록은 원장 패키지의 한 정의를 써야 한다(SHALL).
+한 intent 에 무장 행이 둘 이상이면 훅 행 유무와 무관하게 지금처럼 `ambiguous_exit_evidence` 로 표시해야 한다(SHALL — fail-closed).
+이 리더는 표시 전용이며 원장 쓰기 · 주문 · 손절 · 대사 판정을 바꾸어서는 안 된다(SHALL NOT).
+
+#### Scenario: 체결된 청산 주문
+- **WHEN** 청산 발의가 무장 행 하나를 쓰고 그 intent 의 매도 주문이 종결 체결되어 PROPOSAL_FILLED 훅 행이 더해진다
+- **THEN** 주문 화면의 그 주문은 모호가 아니고 무장 행의 청산 근거(decision)를 보여 준다
+
+#### Scenario: 거절 · 취소로 해제된 청산 주문
+- **WHEN** 청산 발의의 무장 행 하나에 PROPOSAL_REFUSED 또는 PROPOSAL_CANCELLED 훅 행이 더해진다
+- **THEN** 그 intent 의 주문은 모호가 아니고 무장 행의 청산 근거를 보여 준다
+
+#### Scenario: 무장 행이 둘이다
+- **WHEN** 한 intent 에 무장 행이 둘 있고 체결 훅 행도 있다
+- **THEN** 그 주문은 지금처럼 `ambiguous_exit_evidence` 로 표시되고 근거 행을 고르지 않는다

@@ -1,0 +1,4 @@
+# head=not-a-git-checkout dirty=0 repo=/home/daniel/tossos-work/a210-s1-mut tags=none at=2026-11-28T19:29:22Z
+cmd/tossctl	tags=none	rc=1	files=9	files_tossos=1
+# head=not-a-git-checkout dirty=0 repo=/home/daniel/tossos-work/a210-s1-mut tags=none at=2026-11-28T19:29:32Z
+internal/app/engine	tags=none	rc=1	files=8	files_tossos=0
