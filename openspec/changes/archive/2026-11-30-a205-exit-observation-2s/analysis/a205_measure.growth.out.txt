@@ -1,0 +1,34 @@
+measured_at=2026-11-30T20:05:03+09:00
+db_bytes=73314304 wal_bytes=4564992 page_count=17899 page_size=4096 freelist=0
+## exit_events rows per KST day (0 행인 날 포함; 저널 최대 날짜 2026-11-30 는 measured_at 까지의 부분일)
+2026-11-24 5
+2026-11-25 244
+2026-11-26 79
+2026-11-27 239
+2026-11-28 0
+2026-11-29 0
+2026-11-30 1204
+## max_day 2026-11-30 (KST, 부분일) action x effective_source: rows · json_bytes · first~last KST
+PROPOSAL_REFUSED - 535 0 08:15:50~09:05:44
+LADDER_PARTIAL recomputed_repeat 528 0 08:15:52~08:43:14
+(none) recomputed 100 624625 08:05:31~12:22:04
+OPENED - 9 0 08:05:30~09:14:12
+COMPLETED - 8 0 08:18:57~09:51:05
+PROPOSAL_FILLED - 8 0 08:18:57~09:51:05
+STOP_LOSS_LADDER recomputed 8 51739 08:18:51~09:51:03
+LADDER_PARTIAL recomputed 4 25964 08:15:50~08:32:05
+STOP_LOSS_LADDER recomputed_repeat 3 0 08:18:54~09:05:46
+ADJUSTMENT_CLOSED - 1 0 13:46:46~13:46:46
+## compressed rows (recomputed_repeat) by action x reason_code of the row's own PLACE (its proposed_intent_id, last attempt)
+LADDER_PARTIAL opposite_pending_order_exists 528
+STOP_LOSS_LADDER broker_accepted 3
+compressed_positions LADDER_PARTIAL 2
+compressed_positions STOP_LOSS_LADDER 3
+## compressed rows by action x reason_code of the previous arming row's own PLACE (the refusal it repeats)
+LADDER_PARTIAL opposite_pending_order_exists 528
+STOP_LOSS_LADDER opposite_pending_order_exists 2
+STOP_LOSS_LADDER dispatch_rejected_by_broker 1
+times_kst STOP_LOSS_LADDER 08:18:54 09:05:21 09:05:46
+d2_forward compressed_rows=531 predicate_holds=531
+d2_reverse uncompressed_arming_rows=12 predicate_holds=0
+latest_100_uncompressed_recomputed_rows json_bytes=631384 per_row=6314
