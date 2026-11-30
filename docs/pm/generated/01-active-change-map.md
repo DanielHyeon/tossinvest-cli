@@ -191,7 +191,7 @@
 | `a201-a-quantity-comparison-outrun-by-a-fill-does-not-block` | STORY-TOS-a201 | archived |
 | `a202-two-gate-tests-stop-racing-their-subject` | STORY-TOS-a202 | archived |
 | `a203-breakout-kr-is-replayed-on-past-sessions` | STORY-TOS-a203 | archived |
-| `a205-exit-observation-2s` | STORY-TOS-a205 | implemented |
+| `a205-exit-observation-2s` | STORY-TOS-a205 | archived |
 | `a207-blocked-exit-retry-dedupe` | STORY-TOS-a207 | archived |
 | `a208-adoption-floor-only-exit` | STORY-TOS-a208 | archived |
 | `a209-console-exit-evidence-counts-arming-rows-only` | STORY-TOS-a209 | archived |
