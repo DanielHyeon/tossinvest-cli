@@ -342,3 +342,41 @@
 - §10 **P1-8 · P1-10 은 지금 처분하지 않는다** — a166 의 admission · 429 이벤트 계약을 본 뒤 함께 처분한다(감시기 · 취소 사슬과 엔진 경로 권한이 그 계약에 따라 바뀔 수 있음).
 - design 의 그룹별 10/s · 5/s 기준 문장에는 「3 req/s 계좌 공유로 재계산 필요 — 보류」 표시만 달았다(본문 재계산은 재개 때).
 - 소스 · 시험 편집 0, 실행은 `openspec validate --strict` 뿐.
+
+## §12 Manager 1.3 판정 (2026-11-30) · **보류 유지 — freeze 불가**
+
+기준 main `0ee6897ce`. 사용자 「2번 진행」(2026-11-30, a169 1.3 검토). 소스·시험 편집 0, 실행은 `git`·`rg` 조회뿐.
+
+### 재개 조건(issues §6) 대조
+
+| 조건 | 상태 | 근거 |
+|---|---|---|
+| 1. a166 main 착지 | **코드만 착지.** change 는 active — 4.2 미체크 · 4.4 archive 미완. 11-25 실측 미충족 B1·B2·B3 중 B1 은 코드 수리(4.1.1 `33e4074cf`), B2 는 11-26 cutover 5단계에서 컨테이너 쪽 identity 일치(체크리스트 5 미확인), B3 는 6단계 대기(추정 2026-12-10). 4.2 재실측은 아직 없음. 예산 required 활성화는 cutover 7단계라 운영 예산은 아직 켜지지 않음 | a166 `tasks.md:53-55` · `analysis/host-binding-evidence-2026-11-25.md` · `analysis/b2-b3-disposition/step5-receipt-2026-11-26.md:67-76,94-102`, `internal/accountbudget` 생산 코드 최신 `2764aa701` |
+| 2. 도구가 a166 wire admission 을 탐 | **코드 충족** — `tools/a140-breakout-signal-shadow/main.go:144-159` `accountbudgetruntime.Open` → `WithPriority(Auxiliary)` (`78d777cfe`) | 운영 결속은 조건 1 과 같이 미충족 |
+| 3. 모든 429 가 정규 이벤트 | **코드 충족** — a166 3.3 [x](429-store · observed-transport · engine-poll 로트, a166 `analysis/development-status.md:11`) | 소비자(a169 event 독자)는 미구현 — a166 3.4 인계 문장 |
+
+### §10 blocker 현재 상태
+
+| ID | 상태 | 근거 |
+|---|---|---|
+| P1-8 취소 ↔ `call` 경합 | **부분** — 내부 prewire fence `2764aa701`(P7·P8) 구현, a169 측정 caller 미배선 | `analysis/prewire-fence-lot/manager-verification.md` |
+| P1-9 재시도에 삼켜진 429 | **a166 이 코드로 닫음**(3.3). 그러나 design §7.5 는 여전히 `engine.log` 감시기 기준이라 본문 재작성 필요 | design §7.5 · §14-5 |
+| P1-10 활성 엔진 신원 | **열림** — lock · marker · 파일 존재 어느 것도 「활성 엔진 = 검증 프로필 = 같은 manifest」를 증명하지 못하고, 최소 근거를 정한 설계 결정이 없음 | `analysis/abort-engine-research.md`, `analysis/a166-bridge-independent-review.md` 「P1: 활성 엔진/프로필 증명은 별도」 |
+
+그 밖에 열린 것: design §7 예산 · §4.5 U2 마감 용량의 3 req/s 계좌 공유 재계산(§11 은 표시만), 당일 abort 영속의 측정 caller 결속(shadowsession P10·P11 은 미배선 storage), U2 두 랭킹 가격의 단일 `last_price` 투영(`analysis/next-stage-status.md`).
+
+### Manager 결정
+
+- bridge 독립 리뷰 P1 「그룹 전체 429 즉시 abort」: **채택.** 같은 budget group 의 어느 참여자 429 든 그 세션을 abort 하고 측정에서 뺀다. 사용자 요구(엔진 429 = 0 인 세션만 측정)의 상위 집합이라 보수 방향이고, 비용은 버리는 세션뿐이다.
+
+### 판정
+
+1.3 은 체크하지 않는다. design 본문이 a166 계약과 P1~P11 로트를 아직 반영하지 않아 **동결할 대상 문서가 없다**. 다음 순서:
+
+1. design 재작성 — §4.5 · §7 · §7.5 · §14 를 a166 이벤트 · prewire fence · shadowsession 기준으로 바꾸고, P1-10 의 최소 신원 근거 후보를 제안(사람 결정 필요 여부 표시).
+2. 다른 보이스의 독립 재리뷰 → Manager 판정 → 1.3 체크.
+3. 리허설(3.1)은 1.3 과 별개로 a166 4.2 충족과 운영 예산 ON(사람 승인) 전에는 불가.
+
+### 사용자 결정 (2026-11-30)
+
+- 「미루기」: 위 다음 순서 1(design 재작성)은 a166 4.2 처분(B3 6~8단계 · 4.2 재실측) 뒤로 미룬다. 지금 다시 쓰면 그 처분에 따라 계약이 다시 낡고, 리허설은 어차피 4.2 와 운영 예산 활성화 전에는 불가하다.

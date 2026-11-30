@@ -292,3 +292,10 @@ typed-confirmation을 유지한다 — 이 결정은 UI 표면에만 적용한�
 | R1b 토큰 수신 지연 시 하한가 GET 이 다음 `/prices` 와 겹칠 수 있음 — 비중첩 강제 여부 | 5s 에도 있던 틈이 2s 에서 여유만 줄어듦. 강제는 새 가드라 a205 범위 밖 | 사람 결정 — R1 과 같은 change 에서 |
 | R2 막힌 손절 재제출 빈도 2.5배 + 표 밖 호출 · 버스트가 계좌 3 req/s(운영 예산 OFF)에 닿는 경계 — 감쇠 · admission 여부 | 2026-11-30 KST(20:05 까지 부분일) PLACE 543 중 거절 535(`opposite_pending_order_exists` 534 · `dispatch_rejected_by_broker` 1), 08:15:50~09:05:44 KST 의 거절 반복 구간(세 포지션)에서 생김 — 2s 주기의 재제출 빈도가 실제로 나타난 표본이지만 초당 요청률 · 3 req/s 경계는 재지 않음(a205 `analysis/a205_measure.places.out.txt`) | 사람 결정 — 감쇠 · admission 은 새 가드라 별도 change |
 | R3 미국 세션 몫 저널 성장 — journal.db 크기 · WAL checkpoint 관찰 | 2026-11-30 측정은 KR 정규 · NXT 구간뿐(두 checkpoint 08:16:02 · 18:34:02 사이 db +4,366,336 B). 미국 세션 · 같은 조건 5s 기준선 없음. 판정 기준이 없는 관찰 과제 | 사람 항목 — 미국 세션 뒤 `a205_measure.py growth` · `wal` 로 읽기 전용 재측정(a205 archive 뒤 경로는 archive 폴더) |
+
+## 미배정 아이디어 — OBV 전고점 돌파 신호 (2026-11-30 보류)
+
+- 출처: 사용자가 붙여 준 외부 문서 2건(BTC 1시간봉 「모멘텀 OBV」 SOP · 백테스트 보고서). 문서의 성과 수치는 검증되지 않은 주장이라 여기에 옮기지 않는다.
+- 쓸 수 있는 부분: OBV 가 lookback 안 전고점을 넘을 때의 진입 신호 하나. 계단식 추적 손절 · 50% 반익절은 기존 `internal/exitpolicy` ratchet · ladder 계열과 겹친다.
+- 보류 사유(Manager 검토, 사용자 「1」): OOS 구간 성과 · 거래 수 미제시, 「모멘텀 강도」 · 「원통 수렴」 · 「별표」 정의 없음(재현 불가), 체결 가정 모순(다음 봉 시가 vs `process_orders_on_close`), Short 절반은 TossOS 경로 없음, 100% equity 사이징 · 스윙 저점 손절은 안전 불변식 6 과 충돌, 계좌 공유 3 req/s 예산을 a169 측정과 다툼.
+- 다시 꺼낼 조건: a169 측정이 재개된 뒤, KR long-only 일봉 OBV 돌파 신호만의 주문 0 shadow 측정 proposal 로(칸별 n ≥ 30 · 평균 순 R > 0 기준, a169 Q8 과 같음).
