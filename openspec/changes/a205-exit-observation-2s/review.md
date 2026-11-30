@@ -73,3 +73,42 @@ Pre-Edit Gate:
 - 실행 순서 주의: green.txt 뒤에 바뀐 것은 주석뿐(a197 주석 한 줄 · 새 시험 주석 — r2 P3). seams · race(둘째 명령) · sdd-checks 는 최종 트리에서 돎.
 - 안 돌린 것: 저장소 전체 `make test` · `make test-seams` · `make test-race` 첫 줄(전략 7 패키지 — 이 change 와 무관), `make sdd-check`(이 worktree 에 CodeGraph 색인 없음), `make gate`.
   `cmd/tossctl` 은 첫 GREEN 의 통과 결과(생산 상수는 최종과 같음, 그 뒤 생산 코드는 주석만 바뀜).
+
+## 종결 기록 (2026-11-30 — 종결 1단계, 문서 정리만)
+
+브랜치 `docs/close-a205`(base main `9443af467`). 이 단계는 tasks 4.1 · 4.2 체크, 4.3 을 「`make gate` → archive」 한 task 로 고침, 이 절,
+읽기 전용 측정 하네스(`analysis/a205_measure.py`)와 그 집계 출력만 더함. 4.3(`make gate` → archive) · main 병합은 하지 않음 — 2단계.
+
+- **4.1 이행됨 — a205 전용 `make image` 없음.** 착지 `ae025f919` 는 a207 이미지 커밋 `baeddfe31`(image `ec3b4aaa9117`, 생성 2026-11-28T01:00:40Z,
+  먼저 릴리스)과 현재 릴리스 a209 이미지 커밋 `8db0463b7`(image `0c4c813eb033`)의 조상(`merge-base --is-ancestor` 둘 다 rc 0).
+  2026-11-30 18:54 KST `docker ps` · `docker image inspect` 읽기: `tossos-tossos-1` · `tossos-httpapi-1` 둘 다 `0c4c813eb033`
+  = `tossos:a209-console-exit-evidence-counts-arming-rows-only-8db0463b7`.
+- **4.2 주기 — 예측보다 p50 +0.13s, 원인 미측정.** 운영 저널 `exit_states.last_observed_at` 을 `?mode=ro` 로 0.25s 폴링.
+
+| 측정 | 시각(KST) | 바뀐 행 | 간격 수 | min | p50 | p90 | max |
+|---|---|---|---|---|---|---|---|
+| Manager | 2026-11-30 08:15~08:16 | 4 | 66 | 2.12 | 2.29 | 2.35 | 2.37 |
+| 재측정(`a205_measure.py cadence 40`) | 2026-11-30 18:56 | 1 | 19 | 2.07 | 2.08 | 2.09 | 2.15 |
+| 참고: design F1(5s 때, US 1종목) | 2026-11-27 | 1 | 106 | 5.067 | 5.083 | — | 5.158 |
+
+  design F1 예측 ≈2.07~2.16s. 4행일 때 p50 이 약 0.13s 길고 1행일 때는 예측 안 — 처리시간이 행 수와 함께 는다는 추정에 맞지만 두 표본뿐이고
+  처리시간 자체는 재지 않음(원인 미측정). 손절 · 익절 트리거를 늦게 볼 수 있는 최대 표본 간격은 약 5.1s → 약 2.4s(최악 관측값).
+- **4.2 R3 — 판정 기준 없는 관찰 과제.** design R3 은 「성장률 미측정, 관찰」로만 남겼고 상한을 정하지 않음 — PASS · FAIL 판정이 아님.
+  journal.db 08:16 KST 68,947,968 B → 18:34 KST 73,314,304 B(+4,366,336 B, KR 정규 · NXT 하루, Manager). 18:55 재측정: db 73,314,304 B · WAL 4,564,992 B
+  · page_count 17,899 × page_size 4,096 = db 크기 · freelist 0. WAL 크기가 일정해 checkpoint 는 돌고 있음.
+  `exit_events` KST 일별 행(재측정): 11-24 5 · 11-25 244 · 11-26 79 · 11-27 239 · 11-30 1,204.
+  11-30 의 1,204 중 거절 반복(`PROPOSAL_REFUSED`) 535 + 압축 행(`recomputed_repeat`) 531(스냅숏 JSON 0 B). 압축되지 않은 recomputed 행의 스냅숏 JSON 은
+  행당 약 6.2 KB(11-30 action 없는 recomputed 100 행 624,625 B · 최신 recomputed 100 행 631,384 B) — a207 압축이 없었다면 531 행 × 약 6.2 KB ≈ 3.3 MB 가
+  더 쌓였을 것(**추정**, 행 크기 평균을 곱한 값). 미국 세션 몫은 재지 않음(18:55 기준).
+- **Manager 수치와 다른 점(재측정이 맞다고 보는 것)**: `exit_events` 일별 행의 날짜 표지 — Manager 「11-24 244 · 11-25 79 · 11-26 239」는 KST 로 세면
+  11-25 244 · 11-26 79 · 11-27 239 임(KST 11-24 는 5 행, `date(created_at,'+9 hours')`). 압축 LADDER_PARTIAL 첫 행은 08:15:52 — 08:15:50 은 같은 에피소드의
+  첫 비압축 LADDER_PARTIAL 행(에피소드 시작). 그 밖의 수치(535 · 528 · 3 · 1,204 · db · WAL · page 수 · 624,625 B)는 같음.
+- **a207 이월 관측(→ `docs/ROADMAP.md` 「a207 이월」 갱신)**: 11-30 08:15:50~08:43:14 KST 두 포지션에서 LADDER_PARTIAL 이 직전 PLACE 사유
+  `opposite_pending_order_exists` 로 막혀 압축 행 528. 압축 행 바로 앞의 같은 포지션 무장 행(훅 행 제외)이 다른 action 인 경우 0 — 같은 조건 연속 구간에만
+  생김(근사 대조: action 일치만 보고 정책 상태 동일성은 보지 않음). STOP_LOSS_LADDER 압축 행 3(3 포지션)은 직전 PLACE 사유가 `broker_accepted` —
+  수용된 재시도도 압축되는 design 의 예상 경우. 해소 알림(a207 D6)은 재지 않음 — 남음.
+- **측정 방법 · 한계**: 하네스는 `?mode=ro` URI 로만 열고 사본 · 쓰기 0, 출력은 건수 · 바이트 · 시각 · 사유 코드 · 분포만(행 키 · id · 종목 · 가격 출력 0).
+  cadence 는 운영 중인 저널을 직접 폴링하므로 재현 시각의 포지션 수에 따라 값이 달라짐. growth 는 실행 순간의 스냅숏.
+- **not-applicable**: 이 단계는 생산 · 시험 Go diff 0(문서 · 측정 스크립트만)이라 Function Logic Map · 변이 원장 · 다중 적대 리뷰는 not-applicable.
+  측정 스크립트는 Python 이고 기존 함수 편집 0(새 파일).
+- 남은 것: 4.3 `make gate CHANGE=a205-exit-observation-2s` → archive(2단계 — 사용자 명시 요청 시), 미국 세션 몫 저널 성장(관찰), a207 해소 알림 실측(ROADMAP).

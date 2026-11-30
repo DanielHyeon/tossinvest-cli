@@ -28,6 +28,21 @@
 
 ## 4. 사람 승인 뒤 (이 change 범위 밖에서 사람이 시작)
 
-- [ ] 4.1 `make image CHANGE=a205-exit-observation-2s` · 닫힌 창에서 엔진 교체(design 「배포」)
-- [ ] 4.2 교체 뒤 `exit_states.last_observed_at` 간격이 ≈2.1s 인지 읽기 전용으로 확인, journal.db 성장 관찰(R3)
-- [ ] 4.3 main 병합 · archive
+- [x] 4.1 `make image CHANGE=a205-exit-observation-2s` · 닫힌 창에서 엔진 교체(design 「배포」)
+  - 결과(2026-11-30 종결 1단계 기록): **a205 전용 `make image` 없이 a207 · a209 이미지로 배포됨.** 착지 `ae025f919` 는
+    a207 이미지 커밋 `baeddfe31`(`tossos:a207-blocked-exit-retry-dedupe-baeddfe31`, image `ec3b4aaa9117`, 생성 2026-11-28T01:00:40Z — 먼저 릴리스)과
+    현재 릴리스 a209 이미지 커밋 `8db0463b7` 의 조상(`git merge-base --is-ancestor` 둘 다 rc 0).
+    `docker ps` · `docker image inspect` 읽기(2026-11-30 18:54 KST): `tossos-tossos-1` · `tossos-httpapi-1` 둘 다 image `0c4c813eb033`
+    = `tossos:a209-console-exit-evidence-counts-arming-rows-only-8db0463b7`(47시간 가동). 교체 창은 이 기록에서 다시 재지 않음.
+- [x] 4.2 교체 뒤 `exit_states.last_observed_at` 간격이 ≈2.1s 인지 읽기 전용으로 확인, journal.db 성장 관찰(R3)
+  - **주기 확인 — 예측보다 p50 +0.13s, 원인 미측정.** Manager 2026-11-30 08:15~08:16 KST, 0.25s 폴링 40초: 값이 바뀐 행 4, 간격 66 —
+    min 2.12 · p50 2.29 · p90 2.35 · max 2.37 s. design F1 예측(≈2.07~2.16s, US 1종목 근거)보다 p50 이 약 0.13s 김 — 4행이라 처리시간이 늘었다는
+    추정이고 원인은 재지 않음. 5s 때 중앙 5.083s, 최대 표본 간격 약 5.1s → 약 2.4s. 재측정(같은 방법을 커밋한 `analysis/a205_measure.py cadence`,
+    2026-11-30 18:56 KST, 바뀐 행 1, 간격 19): min 2.07 · p50 2.08 · p90 2.09 · max 2.15 s — 1행일 때는 F1 예측 범위 안
+    (`analysis/a205_measure.cadence.out.txt`). 행 수와 처리시간의 관계는 두 표본뿐이라 원인 증명 아님.
+  - **R3 관찰 — 판정 기준 없는 관찰 과제**(design R3 은 성장률 상한을 정하지 않았음 — PASS · FAIL 아님). journal.db 08:16 KST 68,947,968 B →
+    18:34 KST 73,314,304 B(+4,366,336 B, KR 정규 · NXT 하루 — Manager), 18:55 재측정 같은 값 · page_count 17,899 · page_size 4,096 · freelist 0,
+    WAL 4,564,992 B 일정(checkpoint 동작). 11-30 KST `exit_events` 1,204 행 중 막힘 에피소드가 거절 반복 535 + 압축 행 531(JSON 0 B).
+    압축되지 않은 recomputed 행 스냅숏 JSON 은 행당 약 6.2~6.3 KB 라 a207 압축이 없었다면 약 3.3 MB 가 더 쌓였을 것(추정).
+    미국 세션 몫은 재지 않음(18:55 기준). 원문 `analysis/a205_measure.growth.out.txt`.
+- [ ] 4.3 `make gate CHANGE=a205-exit-observation-2s` → archive
