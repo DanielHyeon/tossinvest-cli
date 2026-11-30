@@ -175,3 +175,29 @@ design R3 은 「성장률 미측정, 관찰」로만 남겼고 상한을 정하
   not-applicable(경량 적대 리뷰 r1 · gstack 리뷰를 받음 — 지적 전부 이 절과 ROADMAP 에 반영).
 - 남은 것: 4.3 `make gate CHANGE=a205-exit-observation-2s` → archive(2단계 — 사용자 명시 요청 시), `docs/ROADMAP.md` 「a205 이월」(R1 · R1b · R2 · 미국 세션 R3),
   「a207 이월」 (가) 원격 수신.
+
+## 완료 게이트 (2026-11-30 KST · 게이트 시각은 UTC, 사용자 「네 돌리세요」)
+
+- 선행: 착지 `ae025f919`(기존 `landed-commit.txt`, 재기록 불필요 — ⑤ required 3 이 종결 1단계 측정과 같음) → origin/main = 브랜치 base `9443af467` 라
+  merge 불필요(rebase 아님) → 4.3 체크 · tracker 재생성(`27d67dbfb`, a205 `in_progress` → `implemented`) → `UV_OFFLINE=1 make sdd-infra` rc 0(워크트리 venv 없음).
+- `make sdd-sync` rc 2 — advisory 둘 시한 초과(`codegraphcontext update` 300s · GBrain project sync 1800s, a207 선례와 같음, 판정 아님). HEAD `27d67dbfb` 무변
+  (`head-before-sync.txt` · `head-after-sync.txt`), 미커밋 0. `make sdd-check` rc 0(`CodeGraph hard-evidence index matches the worktree`, advisory 둘 stale WARN).
+  `codegraph status` 워밍업 0.46s · 0.37s · 0.41s. 로그는 지문을 깨지 않게 워크트리 밖에 두었다가 게이트 뒤 `analysis/gate/` 로 옮김.
+- **1 회차 — HEAD `27d67dbfb`, rc 0, `GATE PASS`(11/11)** — 원문 `analysis/gate/gate-1.log` · `gate-1.rc`(2026-11-30T12:41:08Z → 13:25:03Z, 끝난 뒤 HEAD 무변 · 미커밋 0):
+
+| 단계 | 결과 |
+|---|---|
+| ① tasks.md | OK |
+| ② 미완료 태스크 | OK(0건) |
+| ③ 짝 change | OK(선언 없음) |
+| ④ review.md | OK |
+| ⑤ Function Logic Map | OK — base `e2921fc00813` → landed `ae025f919` required 3, evidence complete or diff-proven exempt |
+| ⑥ make sdd-check | OK |
+| ⑦ make test | OK |
+| ⑧ make test-seams | OK |
+| ⑨ make test-race | OK(engine 이름 목록 240.2s) |
+| ⑩ make vet | OK |
+| ⑪ openspec validate | OK — (가) a205 strict valid · (나) 저장소 전체 오류 0; advisory 저장소 strict 5 passed / 49 failed(54) |
+
+- 게이트 로그의 `ok` 패키지 줄 254, `FAIL` 줄 0. 운영 audit `~/.local/share/tossos/audit.log` · `~/.config/tossctl/audit.log` stat 은 게이트 전후 같음
+  (size=256524 · 671, mtime 2026-11-28 20:18:12 · 10:01:58 +0900, 파일은 안 엶 — `analysis/gate/audit-stat.txt`).
