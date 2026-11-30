@@ -1,0 +1,40 @@
+# a205_measure.py wal — 읽기 전용(open rb, 앞 136·32 바이트). 앞 두 줄은 같은 날 앞선 읽기.
+# stat 2026-11-30T19:08 KST: db mtime 2026-11-30 18:34:02.987865673 +0900 db_bytes 73314304 wal_bytes 4564992
+# wal 2 5 (19:09:01·19:09:06) 표본은 아래 형식과 같음 — 19:09:01 db_mtime=19:08:52 wal_ckpt_seq=112 mxFrame=4 nBackfill=0
+# python3 -I a205_measure.py wal 50 60 (19:09:17 시작, 19:44:17 표본까지 옮김)
+at=2026-11-30T19:09:17+09:00 db_mtime=2026-11-30T19:08:52+09:00 db_bytes=73314304 wal_bytes=4564992 wal_ckpt_seq=112 shm_iChange=98459 mxFrame=11 nBackfill=0 nBackfillAttempted=0
+at=2026-11-30T19:10:17+09:00 db_mtime=2026-11-30T19:08:52+09:00 db_bytes=73314304 wal_bytes=4564992 wal_ckpt_seq=112 shm_iChange=98488 mxFrame=40 nBackfill=0 nBackfillAttempted=0
+at=2026-11-30T19:11:17+09:00 db_mtime=2026-11-30T19:08:52+09:00 db_bytes=73314304 wal_bytes=4564992 wal_ckpt_seq=112 shm_iChange=98516 mxFrame=68 nBackfill=0 nBackfillAttempted=0
+at=2026-11-30T19:12:17+09:00 db_mtime=2026-11-30T19:08:52+09:00 db_bytes=73314304 wal_bytes=4564992 wal_ckpt_seq=112 shm_iChange=98545 mxFrame=97 nBackfill=0 nBackfillAttempted=0
+at=2026-11-30T19:13:17+09:00 db_mtime=2026-11-30T19:08:52+09:00 db_bytes=73314304 wal_bytes=4564992 wal_ckpt_seq=112 shm_iChange=98574 mxFrame=126 nBackfill=0 nBackfillAttempted=0
+at=2026-11-30T19:14:17+09:00 db_mtime=2026-11-30T19:08:52+09:00 db_bytes=73314304 wal_bytes=4564992 wal_ckpt_seq=112 shm_iChange=98602 mxFrame=154 nBackfill=0 nBackfillAttempted=0
+at=2026-11-30T19:15:17+09:00 db_mtime=2026-11-30T19:08:52+09:00 db_bytes=73314304 wal_bytes=4564992 wal_ckpt_seq=112 shm_iChange=98631 mxFrame=183 nBackfill=0 nBackfillAttempted=0
+at=2026-11-30T19:16:17+09:00 db_mtime=2026-11-30T19:08:52+09:00 db_bytes=73314304 wal_bytes=4564992 wal_ckpt_seq=112 shm_iChange=98660 mxFrame=212 nBackfill=0 nBackfillAttempted=0
+at=2026-11-30T19:17:17+09:00 db_mtime=2026-11-30T19:08:52+09:00 db_bytes=73314304 wal_bytes=4564992 wal_ckpt_seq=112 shm_iChange=98688 mxFrame=240 nBackfill=0 nBackfillAttempted=0
+at=2026-11-30T19:18:17+09:00 db_mtime=2026-11-30T19:08:52+09:00 db_bytes=73314304 wal_bytes=4564992 wal_ckpt_seq=112 shm_iChange=98717 mxFrame=269 nBackfill=0 nBackfillAttempted=0
+at=2026-11-30T19:19:17+09:00 db_mtime=2026-11-30T19:08:52+09:00 db_bytes=73314304 wal_bytes=4564992 wal_ckpt_seq=112 shm_iChange=98745 mxFrame=297 nBackfill=0 nBackfillAttempted=0
+at=2026-11-30T19:20:17+09:00 db_mtime=2026-11-30T19:08:52+09:00 db_bytes=73314304 wal_bytes=4564992 wal_ckpt_seq=112 shm_iChange=98774 mxFrame=326 nBackfill=0 nBackfillAttempted=0
+at=2026-11-30T19:21:17+09:00 db_mtime=2026-11-30T19:08:52+09:00 db_bytes=73314304 wal_bytes=4564992 wal_ckpt_seq=112 shm_iChange=98803 mxFrame=355 nBackfill=0 nBackfillAttempted=0
+at=2026-11-30T19:22:17+09:00 db_mtime=2026-11-30T19:08:52+09:00 db_bytes=73314304 wal_bytes=4564992 wal_ckpt_seq=112 shm_iChange=98832 mxFrame=384 nBackfill=0 nBackfillAttempted=0
+at=2026-11-30T19:23:17+09:00 db_mtime=2026-11-30T19:08:52+09:00 db_bytes=73314304 wal_bytes=4564992 wal_ckpt_seq=112 shm_iChange=98860 mxFrame=412 nBackfill=0 nBackfillAttempted=0
+at=2026-11-30T19:24:17+09:00 db_mtime=2026-11-30T19:08:52+09:00 db_bytes=73314304 wal_bytes=4564992 wal_ckpt_seq=112 shm_iChange=98889 mxFrame=441 nBackfill=0 nBackfillAttempted=0
+at=2026-11-30T19:25:17+09:00 db_mtime=2026-11-30T19:08:52+09:00 db_bytes=73314304 wal_bytes=4564992 wal_ckpt_seq=112 shm_iChange=98917 mxFrame=469 nBackfill=0 nBackfillAttempted=0
+at=2026-11-30T19:26:17+09:00 db_mtime=2026-11-30T19:08:52+09:00 db_bytes=73314304 wal_bytes=4564992 wal_ckpt_seq=112 shm_iChange=98946 mxFrame=498 nBackfill=0 nBackfillAttempted=0
+at=2026-11-30T19:27:17+09:00 db_mtime=2026-11-30T19:08:52+09:00 db_bytes=73314304 wal_bytes=4564992 wal_ckpt_seq=112 shm_iChange=98975 mxFrame=527 nBackfill=0 nBackfillAttempted=0
+at=2026-11-30T19:28:17+09:00 db_mtime=2026-11-30T19:08:52+09:00 db_bytes=73314304 wal_bytes=4564992 wal_ckpt_seq=112 shm_iChange=99003 mxFrame=555 nBackfill=0 nBackfillAttempted=0
+at=2026-11-30T19:29:17+09:00 db_mtime=2026-11-30T19:08:52+09:00 db_bytes=73314304 wal_bytes=4564992 wal_ckpt_seq=112 shm_iChange=99032 mxFrame=584 nBackfill=0 nBackfillAttempted=0
+at=2026-11-30T19:30:17+09:00 db_mtime=2026-11-30T19:08:52+09:00 db_bytes=73314304 wal_bytes=4564992 wal_ckpt_seq=112 shm_iChange=99061 mxFrame=613 nBackfill=0 nBackfillAttempted=0
+at=2026-11-30T19:31:17+09:00 db_mtime=2026-11-30T19:08:52+09:00 db_bytes=73314304 wal_bytes=4564992 wal_ckpt_seq=112 shm_iChange=99089 mxFrame=641 nBackfill=0 nBackfillAttempted=0
+at=2026-11-30T19:32:17+09:00 db_mtime=2026-11-30T19:08:52+09:00 db_bytes=73314304 wal_bytes=4564992 wal_ckpt_seq=112 shm_iChange=99118 mxFrame=670 nBackfill=0 nBackfillAttempted=0
+at=2026-11-30T19:33:17+09:00 db_mtime=2026-11-30T19:08:52+09:00 db_bytes=73314304 wal_bytes=4564992 wal_ckpt_seq=112 shm_iChange=99147 mxFrame=699 nBackfill=0 nBackfillAttempted=0
+at=2026-11-30T19:34:17+09:00 db_mtime=2026-11-30T19:08:52+09:00 db_bytes=73314304 wal_bytes=4564992 wal_ckpt_seq=112 shm_iChange=99175 mxFrame=727 nBackfill=0 nBackfillAttempted=0
+at=2026-11-30T19:35:17+09:00 db_mtime=2026-11-30T19:08:52+09:00 db_bytes=73314304 wal_bytes=4564992 wal_ckpt_seq=112 shm_iChange=99203 mxFrame=755 nBackfill=0 nBackfillAttempted=0
+at=2026-11-30T19:36:17+09:00 db_mtime=2026-11-30T19:08:52+09:00 db_bytes=73314304 wal_bytes=4564992 wal_ckpt_seq=112 shm_iChange=99231 mxFrame=783 nBackfill=0 nBackfillAttempted=0
+at=2026-11-30T19:37:17+09:00 db_mtime=2026-11-30T19:08:52+09:00 db_bytes=73314304 wal_bytes=4564992 wal_ckpt_seq=112 shm_iChange=99260 mxFrame=812 nBackfill=0 nBackfillAttempted=0
+at=2026-11-30T19:38:17+09:00 db_mtime=2026-11-30T19:08:52+09:00 db_bytes=73314304 wal_bytes=4564992 wal_ckpt_seq=112 shm_iChange=99288 mxFrame=840 nBackfill=0 nBackfillAttempted=0
+at=2026-11-30T19:39:17+09:00 db_mtime=2026-11-30T19:08:52+09:00 db_bytes=73314304 wal_bytes=4564992 wal_ckpt_seq=112 shm_iChange=99317 mxFrame=869 nBackfill=0 nBackfillAttempted=0
+at=2026-11-30T19:40:17+09:00 db_mtime=2026-11-30T19:08:52+09:00 db_bytes=73314304 wal_bytes=4564992 wal_ckpt_seq=112 shm_iChange=99346 mxFrame=898 nBackfill=0 nBackfillAttempted=0
+at=2026-11-30T19:41:17+09:00 db_mtime=2026-11-30T19:08:52+09:00 db_bytes=73314304 wal_bytes=4564992 wal_ckpt_seq=112 shm_iChange=99374 mxFrame=926 nBackfill=0 nBackfillAttempted=0
+at=2026-11-30T19:42:17+09:00 db_mtime=2026-11-30T19:08:52+09:00 db_bytes=73314304 wal_bytes=4564992 wal_ckpt_seq=112 shm_iChange=99403 mxFrame=955 nBackfill=0 nBackfillAttempted=0
+at=2026-11-30T19:43:17+09:00 db_mtime=2026-11-30T19:08:52+09:00 db_bytes=73314304 wal_bytes=4564992 wal_ckpt_seq=112 shm_iChange=99432 mxFrame=984 nBackfill=0 nBackfillAttempted=0
+at=2026-11-30T19:44:17+09:00 db_mtime=2026-11-30T19:43:50+09:00 db_bytes=73314304 wal_bytes=4564992 wal_ckpt_seq=113 shm_iChange=99460 mxFrame=12 nBackfill=0 nBackfillAttempted=0

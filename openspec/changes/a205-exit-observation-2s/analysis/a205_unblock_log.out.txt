@@ -1,0 +1,7 @@
+# engine.log (~/.config/tossctl/engine.log) — grep -c 와 시각 필드만(원문 출력 0), 2026-11-30T19:09:40+09:00
+lines_containing_exit.proposal_unblocked=3
+lines_msg_eq_exit.proposal_unblocked=3
+"time":"2026-11-29T23:18:54.296519152Z"
+"time":"2026-11-30T00:05:21.537113457Z"
+"time":"2026-11-30T00:05:47.074472251Z"
+first_json_time="time":"2026-10-13T17:27:11.522384158Z"

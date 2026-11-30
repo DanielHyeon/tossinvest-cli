@@ -272,7 +272,7 @@ typed-confirmation을 유지한다 — 이 결정은 UI 표면에만 적용한�
 
 | 항목 | 사유 | 행선 |
 |---|---|---|
-| 다음 막힌 청산 재시도에서 압축 행 · 해소 알림 실측(tasks 3.2) — `exit_events` 의 압축 표지 행(`effective_source='recomputed_repeat'`)이 같은 조건 연속 구간에만 생기는지, 수용 확정 뒤 해소 알림이 한 번 나가는지 읽기 전용으로 대조 | 운영 표본 0 — 마지막 `exit_events` 행 2026-11-27T05:23:29Z 가 a207 배포보다 앞섬. 막힘을 만들어 내려면 반대 미체결을 걸어야 하므로 하지 않는다. 미측정 종결. **2026-11-30 압축 행 관측됨**(a205 종결 1단계, 읽기 전용 집계 — a205 `review.md` 「종결 기록」 · `analysis/a205_measure.growth.out.txt`): 08:15:50~08:43:14 KST 두 포지션의 LADDER_PARTIAL 이 `opposite_pending_order_exists` 로 막혀 압축 행 528, 압축 행 앞 무장 행이 다른 action 인 경우 0(같은 조건 연속 구간에만); STOP_LOSS_LADDER 압축 행 3 은 직전 PLACE 가 `broker_accepted`(design 예상 경우). **해소 알림은 미측정 — 남음** | 사람 항목 — 다음 자연 막힘 해소 때 해소 알림이 한 번 나가는지 읽기 전용 확인 |
+| 해소 알림의 남은 두 실측(tasks 3.2 의 나머지) — (가) relay 원격 전달: `RecordOnly.Notify`(`internal/obs/record_only.go:45`)는 로그(:51) 뒤 `Relay.Offer`(:57)라 engine.log 줄이 전달을 증명하지 않음 · (나) 포지션별 「해소당 한 번」 매핑: 로그 줄은 `withoutFields`(`record_only.go:106-109`)로 `Fields`(`position_id` 등)가 빠져 로그로는 잴 수 없음 | 2026-11-30 표본 생김(a205 종결 1단계 읽기 전용 집계 — a205 `review.md` 「종결 기록」 · `analysis/a205_measure.growth.out.txt` · `a205_unblock_log.out.txt`): 압축 행 531(LADDER_PARTIAL 528 · STOP_LOSS_LADDER 3)이 a207 design D2 전체 술어와 531/531 일치(같은 조건 연속 구간에만), LADDER_PARTIAL 압축 행은 그 행이 낸 PLACE(자기 `proposed_intent_id`)의 사유가 `opposite_pending_order_exists`, STOP_LOSS_LADDER 압축 행 3 은 `broker_accepted`; engine.log `exit.proposal_unblocked` 이벤트 줄 3건(전 기간 3, 2026-11-29T23:18:54Z · 11-30T00:05:21Z · 00:05:47Z — 건수 · 시각만). 압축 행 · 로그 이벤트는 관측됨, (가) · (나) 만 미측정으로 남음 | 사람 항목 — (가) 원격 수신처(알림 채널)에서 해소 알림 도착을 읽기 전용 확인 · (나) 지금 저장되는 기록으로는 잴 수단이 없음 — 측정 방법을 새로 정할지, 측정 불가로 종결할지 사람 결정 |
 
 ## a209 이월 · 미배정 후속 (a209 archive 뒤에도 남는 의무 — 2026-11-29)
 
