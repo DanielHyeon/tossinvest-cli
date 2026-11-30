@@ -293,6 +293,19 @@ typed-confirmation을 유지한다 — 이 결정은 UI 표면에만 적용한�
 | R2 막힌 손절 재제출 빈도 2.5배 + 표 밖 호출 · 버스트가 계좌 3 req/s(운영 예산 OFF)에 닿는 경계 — 감쇠 · admission 여부 | 2026-11-30 KST(20:05 까지 부분일) PLACE 543 중 거절 535(`opposite_pending_order_exists` 534 · `dispatch_rejected_by_broker` 1), 08:15:50~09:05:44 KST 의 거절 반복 구간(세 포지션)에서 생김 — 2s 주기의 재제출 빈도가 실제로 나타난 표본이지만 초당 요청률 · 3 req/s 경계는 재지 않음(a205 `analysis/a205_measure.places.out.txt`) | 사람 결정 — 감쇠 · admission 은 새 가드라 별도 change |
 | R3 미국 세션 몫 저널 성장 — journal.db 크기 · WAL checkpoint 관찰 | 2026-11-30 측정은 KR 정규 · NXT 구간뿐(두 checkpoint 08:16:02 · 18:34:02 사이 db +4,366,336 B). 미국 세션 · 같은 조건 5s 기준선 없음. 판정 기준이 없는 관찰 과제 | 사람 항목 — 미국 세션 뒤 `a205_measure.py growth` · `wal` 로 읽기 전용 재측정(a205 archive 뒤 경로는 archive 폴더) |
 
+## a206 이월 (2026-12-01)
+
+`a206-exit-events-snapshot-shrink` 가 넘긴 것. 근거는 a206 `review.md` 「종결 리뷰」(gstack 1~7 · 적대적 P3 2)와 「남은 위험」(archive 폴더).
+
+| 항목 | 사유 | 행선 |
+|---|---|---|
+| **(필수, 다음 `--apply` 전)** 대상 술어 수리 — intent 의 attempt 중 하나라도 DISPATCH_STARTED · ACKED · IN_DOUBT · UNRESOLVED_IN_DOUBT 이면 제외, 그 상태들의 RED 시험을 함께 넣음 | 술어(`internal/journal/a206_exit_evidence_compact.go:53-54`)가 `broker_order_id` 빈 attempt 를 「미연결」로 봐서 나중에 확정될(IN_DOUBT · UNRESOLVED_IN_DOUBT → CONFIRMED, `lifecycle.go:45-46`) attempt 의 판정 행도 비움. 2026-12-01 실측 영향 후보 7행(전부 증거 NULL — 11-28 정비 탓인지 원래 NULL 인지 백업 삭제로 판별 불가). 수리 전 `exit-evidence-compact --apply` 재실행 금지 | 새 change(High-risk 원장) |
+| 시험 보강 — audit summary 값 · `outcome` 단언, 실패 경로 audit 줄 · `errors.Join` 경로 | gstack 2 · 3 — 지금 시험은 성공 경로 audit 내용을 단언하지 않음 | 술어 수리 change 와 함께 |
+| audit 선기록 · 실패 summary — `outcome=started` 를 먼저 쓰고, 실패 경로 summary 의 미측정 0 값 정리 | gstack 4 — 커밋 뒤 VACUUM 중 프로세스가 죽으면 audit 0줄 | 술어 수리 change 와 함께 |
+| migrate 가 백업보다 먼저 도는 문제 — `journal.Open` 의 migrate 뒤 백업 | gstack 5 — 호스트 바이너리 스키마가 운영보다 새것이면 `user_version` 이 올라 옛 엔진이 기동 거절. `reconcile-resolve` 와 공통 패턴 | 사람 결정 — 두 명령 공통 change |
+| runbook — `docs/operations.md` 에 정비 명령 절차(닫힌 창 · 엔진 · 콘솔 정지 · 백업 · 검증 · 처분 순서, 백업 처분은 종결 리뷰 뒤) | gstack 7 | 술어 수리 change 와 함께 |
+| 성장 속도 재측정(a207 배포 뒤) · checkpoint busy 갈래 시험 공백 | a206 `review.md` 「남은 위험」(R-c 재발 성장 · 콘솔이 열려 있을 때의 checkpoint busy 한 줄 분기에 직접 시험 없음) | 사람 항목 — 읽기 전용 재측정, 시험은 술어 수리 change 에서 |
+
 ## 미배정 아이디어 — OBV 전고점 돌파 신호 (2026-11-30 보류)
 
 - 출처: 사용자가 붙여 준 외부 문서 2건(BTC 1시간봉 「모멘텀 OBV」 SOP · 백테스트 보고서). 문서의 성과 수치는 검증되지 않은 주장이라 여기에 옮기지 않는다.

@@ -121,7 +121,8 @@ not-applicable — 1단계는 문서 · 측정 하네스뿐(비례 원칙). 2단
 ## 완료 게이트 (2026-12-01, 사용자 「승인」 — a206 게이트 · 종결)
 
 - 선행: 3.2 기록(`ed5d15e48`) → `--record-landing` = `4d4f37a77`(커밋 `992ccd469`) → `git merge origin/main`(`ac3281535`, rebase 아님 — 충돌 3:
-  `docs/pm/portfolio/_registry.yaml` Story 목록 합집합, `docs/pm/generated/*` 재생성, 커밋 `573cd04d6`) → merge 뒤 `check_analysis` rc 0 · strict valid 재확인 →
+  `docs/pm/portfolio/_registry.yaml` Story 목록 합집합, `docs/pm/generated/*` 재생성, 커밋 `573cd04d6`) → merge 뒤 `check_analysis` rc 0 · strict valid 재확인
+  (영수증 미커밋 — 같은 내용을 게이트 ⑤ · ⑪ 이 `07ffe058a` 에서 재판정) →
   3.3 체크 · tracker 재생성(`07ffe058a`) → `UV_OFFLINE=1 make sdd-infra` rc 0(워크트리 venv 없음).
 - 로그는 워크트리 밖(`/home/daniel/tossos-work/close-a206-gatelogs/`)에 쓰고 gate 뒤 이 change 의 `analysis/gate/` 로 옮김(a210 의 미추적 로그 지문 사고 회피).
 - `make sdd-sync` rc 2(advisory 둘 시한 초과: codegraphcontext index 300s · GBrain sync 1800s — a208 · a210 선례와 같음, CodeGraph sync 는 성공), HEAD `07ffe058a` 무변
@@ -144,3 +145,29 @@ not-applicable — 1단계는 문서 · 측정 하네스뿐(비례 원칙). 2단
 | ⑪ openspec validate | OK — (가) a206 strict valid · (나) 저장소 전체 오류 0; advisory 저장소 strict 5 passed / 49 failed(54) |
 
 - 게이트 로그의 `ok` 패키지 줄 254, `FAIL` 줄 0. 운영 audit 은 stat 만(파일 안 엶) — size=671, mtime 2026-11-28 10:01:58 +0900(3.1 정비 줄 시각 그대로, 게이트가 쓰지 않음).
+
+## 종결 리뷰 (2026-12-01)
+
+### 적대적 리뷰 — P1 0 · P2 0 · P3 2, 병합 가능
+
+- P3-1 수용: `tasks.md` 3.2 에 한 줄 더함(복원 시험 안 함 · 대상 행 증거 열의 백업 보존 미측정 · 삭제로 design §5 되돌리기 경로 소멸, 판정 스냅숏 영구 손실(사용자 승인) · 술어 결함 영향 7행은 이 절).
+- P3-2 수용: 「완료 게이트」 선행 줄의 「merge 뒤 `check_analysis` rc 0 · strict valid 재확인」에는 커밋된 영수증이 없음 —
+  「영수증 미커밋 — 같은 내용을 게이트 ⑤ · ⑪ 이 `07ffe058a` 에서 재판정」으로 정정함.
+
+### gstack review — 7건, INCOMPLETE(Codex outside pass · specialist 4 · QA probe 미실행)
+
+1. **CRITICAL(수용 · 후속 change)** — 대상 술어(`internal/journal/a206_exit_evidence_compact.go:53-54`)가 `broker_order_id` 가 빈 attempt 를 전부
+   「미연결」로 봄. 그런데 전이 표(`lifecycle.go:45-46`)에는 IN_DOUBT · UNRESOLVED_IN_DOUBT → CONFIRMED 가 있어, 나중에 확정될 attempt 의 판정 행도 비워짐.
+   - Manager 실측(2026-12-01, 운영 journal 읽기 전용, 개수만): mutation_attempts 상태별 CONFIRMED 147 · FAILED_CONFIRMED 13,560 · UNRESOLVED_IN_DOUBT 6.
+     CLOSED · completed 포지션의 exit_events 중 `broker_order_id` 없는 UNRESOLVED_IN_DOUBT attempt 에 묶인 행 7(attempt 기록 시각 2026-08-06 ~ 2026-10-29),
+     7행 모두 지금 증거 20열 NULL.
+   - 이 7행이 11-28 정비로 비워졌는지, 원래 NULL 이었는지는 **판별 불가** — a206 백업은 이 리뷰 전에 3.2 에서 삭제됐고 다른 journal 사본 없음(find 0).
+   - 교훈: 되돌릴 수 없는 백업 처분은 종결 리뷰 **뒤**에 할 것.
+   - 처분: 후속 change 로 술어 수리. **수리 전에는 `tossctl engine exit-evidence-compact --apply` 재실행 금지.** `docs/ROADMAP.md` 「a206 이월」.
+2. 수용(후속): audit summary 값과 `outcome` 을 시험이 단언하지 않음.
+3. 수용(후속): 실패 경로 audit 줄과 `errors.Join` 경로에 시험 없음.
+4. 수용(후속): 커밋 뒤 VACUUM 중 프로세스가 죽으면 audit 0줄 → `outcome=started` 선기록 후보. 실패 경로 summary 의 미측정 0 값도 함께.
+5. 기록(기존 패턴, `reconcile-resolve` 와 같음): `journal.Open` 의 migrate 가 백업보다 먼저 돎 — 호스트 바이너리 스키마가 운영보다 새것이면
+   `user_version` 이 올라 옛 엔진이 기동을 거절할 위험.
+6. 수용: 후속 작업을 `docs/ROADMAP.md` 「a206 이월 (2026-12-01)」에 이월.
+7. 수용(후속): `docs/operations.md` 에 runbook 없음.

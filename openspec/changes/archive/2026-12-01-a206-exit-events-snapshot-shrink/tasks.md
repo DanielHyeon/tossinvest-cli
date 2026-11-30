@@ -38,6 +38,8 @@
   user_version 36 · exit_events 54,883 행, 운영 `~/.config/tossctl/journal.db`(73,314,304 B + WAL) integrity ok · user_version 36 · exit_events 56,087 행,
   백업의 exit_events `id` 전부가 운영에 있음(missing 0). 컨테이너 `tossos-tossos-1` · `tossos-httpapi-1` 은 11-28 실행 뒤 Up 2 days(healthy), 이미지
   `0c4c813eb033`. 그 뒤 사용자 승인으로 Manager 가 백업 삭제 — 남은 `pre-a206` 파일 0. 기록은 `review.md` 「3.2 백업 검증 · 처분」.
+  복원 시험 안 함 · 대상 행 증거 열이 백업에 보존됐는지 미측정 · 삭제로 design §5 의 되돌리기 경로가 사라졌고 판정 스냅숏은 영구 손실(사용자 승인) ·
+  종결 리뷰가 찾은 술어 결함 영향 7행은 `review.md` 「종결 리뷰」 참조.
 - [x] 3.3 main 병합 · archive
   — 사용자 「승인」(2026-12-01 — a206 게이트 · 종결). 착지 `4d4f37a77`(커밋 `992ccd469`, `check_analysis` required 3 evidence complete) →
   `git merge origin/main`(`ac3281535`, rebase 아님 — 충돌 3: `_registry.yaml` 합집합 · PM generated 재생성, 커밋 `573cd04d6`) → 이 체크 · tracker 재생성 →
