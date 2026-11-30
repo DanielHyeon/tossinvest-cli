@@ -79,3 +79,29 @@
   시험과 대조해 그대로 둠 — design §5 「결정」. 두 델타의 Requirement 이름 5 개는 main spec 에 0 건, capability 도 다름(exit-policy · operator-console).
 - **not-applicable**: 이 단계는 생산 · 시험 Go diff 0(문서만)이라 Function Logic Map · 변이 원장 · 다중 적대 리뷰는 not-applicable.
 - 남은 것: 3.4 `make gate CHANGE=a209-…` → archive(2단계, 사용자 명시 요청 시). 질문 1 문구의 화면 판정은 후속 관측 — `docs/ROADMAP.md` 「a209 이월」. archive 순서는 a207 → a209(3.3 의 조건 「2 는 a207 archive 전에」는 이미 충족).
+
+## 완료 게이트 (2026-11-30 KST · 게이트 시각은 UTC, 사용자 「a207·a209 게이트 승인」)
+
+- 선행: 착지 `0a56034fb`(기존 `landed-commit.txt`, 재기록 불필요 — ⑤ required 1 이 구현 때와 같음) → origin/main = 브랜치 base `7a315e301` 라 merge 불필요
+  (rebase 아님) → a207 archive(`7cdaa0f96`) 뒤 3.4 체크 · tracker 재생성(`bea3ee08e`, a209 `in_progress` → `implemented`).
+- `make sdd-sync` rc 2 — advisory GBrain sync 시한 초과(a207 · a208 · a210 선례와 같음, 판정 아님). HEAD `bea3ee08e` 무변(`head-before-sync.txt` ·
+  `head-after-sync.txt`), 미커밋 0. `make sdd-check` rc 0(`CodeGraph hard-evidence index matches the worktree`, advisory 둘 stale WARN).
+  `codegraph status` 워밍업 0.37s · 0.37s(모두 `up to date`). 로그는 워크트리 밖에 두었다가 게이트 뒤 `analysis/gate/` 로 옮김.
+- **1 회차 — HEAD `bea3ee08e`, rc 0, `GATE PASS`(11/11)** — 원문 `analysis/gate/gate-1.log` · `gate-1.rc`(2026-11-30T00:44:53Z → 01:26:04Z, 끝난 뒤 HEAD 무변 · 미커밋 0):
+
+| 단계 | 결과 |
+|---|---|
+| ① tasks.md | OK |
+| ② 미완료 태스크 | OK(0건) |
+| ③ 짝 change | OK(선언 없음) |
+| ④ review.md | OK |
+| ⑤ Function Logic Map | OK — base `baeddfe31c0d` → landed `0a56034fb` required 1, evidence complete or diff-proven exempt |
+| ⑥ make sdd-check | OK(codegraphcontext · gbrain advisory stale WARN — 판정 아님) |
+| ⑦ make test | OK |
+| ⑧ make test-seams | OK |
+| ⑨ make test-race | OK(engine 이름 목록 235.9s) |
+| ⑩ make vet | OK |
+| ⑪ openspec validate | OK — (가) a209 strict valid · (나) 저장소 전체 오류 0; advisory 저장소 strict 6 passed / 49 failed(55) |
+
+- 게이트 로그의 `ok` 패키지 줄 254, `FAIL` 줄 0. 운영 audit `~/.local/share/tossos/audit.log` stat 은 두 게이트 전후 같음(size=256524, mtime 2026-11-28 20:18:12 +0900,
+  파일은 안 엶 — `analysis/gate/audit-stat.txt`).
