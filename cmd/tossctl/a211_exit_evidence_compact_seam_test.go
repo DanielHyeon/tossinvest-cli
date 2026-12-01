@@ -80,8 +80,9 @@ func TestA211ApplyRefusesWhenTheStartLineCannotBeWritten(t *testing.T) {
 	before := a211DirState(t, dir)
 	opens := 0
 	out, err := a211Run(t, dir, a211CountingOpen(&opens), a206ApplyArgs...)
-	if err == nil || !strings.Contains(err.Error(), "refused, nothing was changed") {
-		t.Fatalf("apply with an unwritable audit log: err = %v\n%s — want a refusal that changed nothing", err, out)
+	if err == nil || !strings.Contains(err.Error(), "refused, nothing was changed") ||
+		!strings.Contains(err.Error(), "recording the start audit line") {
+		t.Fatalf("apply with an unwritable audit log: err = %v\n%s — want the start-line refusal that changed nothing", err, out)
 	}
 	if opens != 0 {
 		t.Fatalf("the journal was opened %d time(s) before the start line was written", opens)

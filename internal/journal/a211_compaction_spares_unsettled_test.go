@@ -25,7 +25,8 @@ type a211Case struct {
 	tag    string
 	intent bool
 	states []string
-	target bool // 정비가 비워야 하면 true(손으로 정한 정답 — 술어 SQL 을 쓰지 않음)
+	order  string // 비어 있지 않으면 attempt 마다 이 브로커 주문 번호를 씀(번호 끝에 attempt 순번을 붙임)
+	target bool   // 정비가 비워야 하면 true(손으로 정한 정답 — 술어 SQL 을 쓰지 않음)
 }
 
 type a211Fixture struct {
@@ -49,7 +50,14 @@ func newA211Fixture(t *testing.T, cases []a211Case) a211Fixture {
 		if c.intent {
 			insertIntent(t, j, intentID)
 			for n, state := range c.states {
-				a211InsertAttempt(t, j, fmt.Sprintf("attempt-a211-%s-%d", c.tag, n+1), intentID, state, n+1)
+				attemptID := fmt.Sprintf("attempt-a211-%s-%d", c.tag, n+1)
+				a211InsertAttempt(t, j, attemptID, intentID, state, n+1)
+				if c.order != "" {
+					if _, err := j.db.Exec(`UPDATE mutation_attempts SET broker_order_id=? WHERE id=?`,
+						fmt.Sprintf("%s-%d", c.order, n+1), attemptID); err != nil {
+						t.Fatal(err)
+					}
+				}
 			}
 		}
 		a206Close(t, j, pos)
@@ -197,4 +205,19 @@ func TestA211SettledStateLiteralsMatchTheTransitionTable(t *testing.T) {
 	if literals[string(StateUnresolvedInDoubt)] {
 		t.Fatal("UNRESOLVED_IN_DOUBT can still become CONFIRMED and must not be listed as settled")
 	}
+}
+
+// 브로커 절 — 해소 상태라도 주문 번호를 가진 attempt 가 **하나만** 있는 intent 의 행은 콘솔 orders 가 연결하므로 남김.
+// a206 L 픽스처는 같은 intent 에 RECORDED attempt 를 함께 두어 상태 절이 먼저 걸리므로, 브로커 절 하나만 지키는 시험이 따로 필요함
+// (gstack 1회차 지적 1 — 그 절을 지워도 다른 시험이 모두 통과했음).
+func TestA211ASettledAttemptWithABrokerOrderKeepsItsEvidence(t *testing.T) {
+	f := newA211Fixture(t, []a211Case{a211Control,
+		{tag: "confirmed-order", intent: true, states: []string{string(StateConfirmed)}, order: "broker-a211-c"},
+		{tag: "failed-order", intent: true, states: []string{string(StateFailedConfirmed)}, order: "broker-a211-f"},
+		{tag: "not-dispatched-order", intent: true, states: []string{string(StateNotDispatched)}, order: "broker-a211-n"},
+	})
+	if plan := a211Plan(t, f.j); plan.Targets != 1 {
+		t.Fatalf("dry-run targets = %d, want 1 (the control row only — rows with a broker order are linked)", plan.Targets)
+	}
+	a211CompactAndCheck(t, f)
 }
