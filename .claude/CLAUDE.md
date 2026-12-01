@@ -206,11 +206,24 @@ TossOS는 실제 돈을 다루는 자동매매 제품이다. 아래 규칙은 �
   (`sync` 아님 — 1.6.3 릴리스 노트). 정본은 이 명령이다 — `make sdd-sync-full` 보다 가볍고, 그쪽의
   GBrain 단계는 worktree HEAD 를 fast-forward 할 수 있다. 색인은 체크아웃마다(`<repo>/.codegraph/`,
   연결 worktree 도 각자)이고 바이너리와 `~/.codegraph/daemons/*.json` 등록부만 전역이다.
-  재색인 뒤 MCP 서버를 새 버전으로 바꾼다. 실측은 하나뿐이다 — VS Code 확장 세션에서는
-  `/mcp reconnect codegraph` 를 쓸 수 없다(2026-12-02 「Reconnect, enable, and disable aren't available
-  in this session.」). 터미널 CLI 세션의 `/mcp reconnect codegraph`, 새 Claude Code 세션,
-  VS Code 「Developer: Reload Window」 는 **미실측**이다(근거는 논리뿐: `.mcp.json` 의
-  `command: "codegraph"` 가 PATH 로 새 버전을 찾는다).
+  재색인 뒤 MCP 서버를 새 버전으로 바꾼다. **새 Claude Code 세션을 연다**(실측 2026-12-02):
+  primary checkout 에서 띄운 headless `claude -p` 가 `codegraph serve --mcp` 둘을 띄웠고 둘 다 exe 가
+  `~/.codegraph/versions/v1.6.7/node` 였으며, `mcp__codegraph__codegraph_explore` 가 바르게 답했다
+  (`recordExitJudgementTx` → `internal/journal/exit_state.go` 397행). 직접 띄운
+  `codegraph serve --mcp --path . --no-watch` 도 serverInfo version 1.6.7 · tools [`codegraph_explore`] 를
+  알렸고 explore 가 「No CodeGraph project is loaded」 없이 결과를 돌려줬다.
+  VS Code 확장 세션에서는 `/mcp reconnect codegraph` 를 쓸 수 없다(실측 2026-12-02 「Reconnect, enable,
+  and disable aren't available in this session.」). 터미널 CLI 세션의 `/mcp reconnect codegraph` 와
+  VS Code 「Developer: Reload Window」 는 **미실측**이다(Reload Window 는 새 세션을 띄우므로 위와 같으리라
+  예상하지만 관찰하지 않았다).
+  ⚠ **설치 · 업그레이드는 실행한 디렉터리를 쓴다**(실측) — 설치기
+  `~/.codegraph/versions/v1.6.7/lib/dist/installer/targets/claude.js:55-77` 은 로컬 대상이면 cwd 의
+  `.mcp.json` · `.claude/CLAUDE.md` · `.claude/settings.json`, 전역 대상이면 `~/.claude.json` ·
+  `~/.claude/settings.json` · `~/.claude/CLAUDE.md` 를 쓴다. 2026-12-02 ArkOS 에서 실행한 업그레이드는
+  ArkOS 의 `.claude/CLAUDE.md` · `.mcp.json`(01:41) · `.codex/config.toml`(01:42) 수정 시각을 바꿨다
+  (내용은 그대로 — `git status` 깨끗, 이후 커밋 없음); TossOS 파일은 바뀌지 않았다.
+  → **TossOS 디렉터리에서 codegraph 설치 · 업그레이드를 실행하지 않는다**(`.claude/CLAUDE.md` 는 안전
+  부트스트랩 정본) — 실행했다면 `git status` · `git diff` 로 확인하고 되돌린다.
   ⚠ 1.6.0 → 1.6.7 에서는 설치기가 `versions/v1.6.0` 을 지워, 업그레이드 전에 뜬 `serve --mcp` 는
   옛 버전으로 답하지 않고 실패했다 — `codegraph_explore` 가 「No CodeGraph project is loaded …
   run 'codegraph init'」(projectPath 를 주면 「Cannot find module '../index'」)를 냈고, TossOS 데몬은
