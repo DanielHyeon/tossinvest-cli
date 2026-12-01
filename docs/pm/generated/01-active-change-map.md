@@ -198,3 +198,4 @@
 | `a209-console-exit-evidence-counts-arming-rows-only` | STORY-TOS-a209 | archived |
 | `a210-engine-tests-stop-writing-the-live-audit-log` | STORY-TOS-a210 | archived |
 | `a211-compaction-spares-unsettled-attempts` | STORY-TOS-a211 | archived |
+| `a212-cgc-writes-off` | STORY-TOS-a212 | in_progress |

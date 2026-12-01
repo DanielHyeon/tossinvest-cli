@@ -18,6 +18,7 @@
     - STORY-TOS-a190 — 완료 게이트 11단계가 닫는 change 는 strict 로, 저장소 전체는 오류만 보고 판정할 수 없는 validate 는 실패로 친다 [archived] → `a190-the-completion-gate-validates-the-closing-change-strictly`
     - STORY-TOS-a202 — 완료 게이트를 흔드는 기존 시험 2건(TestChildLockAndCrash · TestTheReplacedReaderIsClosed)이 자기 대상과 경합하지 않는다 [archived] → `a202-two-gate-tests-stop-racing-their-subject`
     - STORY-TOS-a210 — 시험 바이너리가 운영 audit(~/.local/share/tossos/audit.log)에 쓰지 않는다 — cmd/tossctl · 엔진 시험의 데이터 · 설정 기본 경로는 상자 안에 갇힌다 [archived] → `a210-engine-tests-stop-writing-the-live-audit-log`
+    - STORY-TOS-a212 — TossOS 도구가 공유 CodeGraphContext DB 에 쓰지 않는다 — cgc 명령은 TOSSOS_CGC_ENABLED=1 일 때만, CGC 는 선택 계층 [in_progress] → `a212-cgc-writes-off`
 - EPIC-TOS-005 — Secure delivery and engineering operations [active]
   - FEAT-TOS-007 — Secure remote access and signed releases [active]
     - STORY-TOS-031 — Enable trusted-network VPN console access [archived] → `enable-vpn-console-access`
