@@ -139,3 +139,16 @@ gstack 은 INCOMPLETE 로 끝남: QA probe · Codex 를 돌리지 않았고 spec
 
 검증(이 처분 뒤): `go test ./internal/journal/ ./cmd/tossctl/ -run 'A206|A211' -count=1` ok · `go vet ./internal/journal/ ./cmd/tossctl/` rc 0 ·
 `check_analysis.py --change a211-…` rc 0 · `openspec validate --strict` valid · PM `--check` current. journal 패키지 전체는 다시 돌리지 않음(시험 파일만 추가).
+
+### gstack review 2회차 (2026-12-01) — merge-ready yes, 지적 3 처분
+
+| # | 지적 | 처분 |
+|---|---|---|
+| 1 | 살아남은 변이 — 브로커 절을 집계형(모든 attempt 가 번호를 가질 때만)으로 바꿔도 통과. `a211Case.order` 가 모든 attempt 에 번호를 붙여 섞인 intent 를 못 만듦 | **수리.** 번호를 attempt 별(`orders []string`)로 주게 a211 시험 파일만 고치고 섞인 case(`mixed-order`: 번호 있는 CONFIRMED + 번호 없는 NOT_DISPATCHED — 증거 바이트 그대로 · dry-run 미집계)를 `TestA211ASettledAttemptWithABrokerOrderKeepsItsEvidence` 에 넣음. 변이 M12 추가 → CAUGHT, M11 재확인 CAUGHT(대조군 GREEN 먼저, HEAD `0fa078e94`) |
+| 2 | 1회차 4번 사유가 틀림 — 지적은 동시 실행이 아니라 **순차 재실행**(고아 시작 줄 뒤 재실행이면 「시작, 시작, 끝」) | **수리.** 1회차 표 4번 사유 정정. runbook 4 · 5: 적용 직전 audit 줄 수(`wc -l`)를 적고 그 뒤의 이 action 줄 **전부**를 봄(`tail -2` 폐기, 명령은 임시 파일로 동작 확인) |
+| 3 | 1회차 6번 사유가 틀림 — 빈 원장이면 끝 줄이 `rows=0 … outcome=ok` 라 스스로 드러나지 않음 | **수리.** 1회차 표 6번 사유를 「dry-run rows 와 끝 줄 rows 를 대조해야 보임」으로 정정, runbook 5 에 「끝 줄 `rows=` 가 dry-run `rows=` 와 같은지 확인」 추가 |
+
+기록: 2회차 review-log 기록은 실패함(`--fix-range` 토큰, rc 1) — 판정과 지적은 Manager 전달 내용으로 이 표에 적음.
+
+검증(이 처분 뒤): `go test ./internal/journal/ ./cmd/tossctl/ -run 'A206|A211' -count=1` ok · `go vet ./internal/journal/ ./cmd/tossctl/` rc 0 ·
+`check_analysis.py --change a211-…` rc 0 · `openspec validate --strict` valid · PM `--check` current.

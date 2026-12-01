@@ -9,7 +9,7 @@
 - **무변이 대조군 먼저**: `./internal/journal/` rc=0 · `./cmd/tossctl/` rc=0(GREEN) — 그 뒤에만 변이를 돌림.
 - 판정: rc 0 = SURVIVED, `--- FAIL` 이 있으면 CAUGHT, 빌드 실패는 BUILD(CAUGHT 로 세지 않음). 이번 판에 BUILD 0.
 
-## 결과 — 12 변이, CAUGHT 12 · SURVIVED 0 · BUILD 0 (M1~M10 첫 판, M11 은 gstack 1회차 뒤 추가 판)
+## 결과 — 13 변이, CAUGHT 13 · SURVIVED 0 · BUILD 0 (M1~M10 첫 판, M11 은 gstack 1회차 뒤, M11 재확인 · M12 는 gstack 2회차 뒤 추가 판)
 
 | 변이 | 내용 | 판정 | 실패한 시험 |
 |---|---|---|---|
@@ -25,6 +25,7 @@
 | M9 | (나) 삭제 | CAUGHT | `TestA211AnIntentWithoutAttemptsIsKept` · `TestA211DryRunDoesNotCountSparedRows` |
 | M10 | 배선 검사에서 deps.open == nil 삭제 | CAUGHT | `TestA211IncompleteWiringWithoutOpenIsRefused` |
 | M11 | (가)의 브로커 절 삭제(gstack 1회차 지적 1) | CAUGHT | `TestA211ASettledAttemptWithABrokerOrderKeepsItsEvidence` |
+| M12 | 브로커 절을 집계형 `(SELECT min(coalesce(m3.broker_order_id,'')) … WHERE m3.intent_id = m.intent_id) <> ''` 으로(gstack 2회차) | CAUGHT | `TestA211ASettledAttemptWithABrokerOrderKeepsItsEvidence`(섞인 행 `mixed-order` — 「dry-run targets = 2, want 1」) |
 
 ## 비고
 
@@ -41,3 +42,7 @@
   (리뷰어가 사본에서 재현 — a206 L 픽스처의 같은 intent 에 RECORDED attempt `l1b` 가 있어 상태 절이 먼저 걸림). 새 시험
   `TestA211ASettledAttemptWithABrokerOrderKeepsItsEvidence`(해소 상태 CONFIRMED · FAILED_CONFIRMED · NOT_DISPATCHED 에 주문 번호 하나씩)를
   더한 뒤 추가 판(HEAD `6e1402088`, 무변이 대조군 두 패키지 rc 0 먼저)에서 CAUGHT — 그 시험 **하나만** 잡음. 원문은 `mutation.out.txt` 끝.
+- **M12**(브로커 절을 「모든 attempt 가 번호를 가질 때만」 집계형으로)는 gstack 2회차가 찾은 빈자리임: 1회차 뒤의 시험은 번호를 case 의 모든
+  attempt 에 붙여 「번호 있는 CONFIRMED + 번호 없는 해소 attempt」 섞인 intent 를 만들 수 없었음. 번호를 attempt 별로 주게 고치고 섞인 case
+  (`mixed-order`: CONFIRMED + 번호 · NOT_DISPATCHED 무번호)를 같은 시험에 넣은 뒤, 추가 판(HEAD `0fa078e94`, 무변이 대조군 두 패키지 rc 0 먼저)에서
+  M12 CAUGHT(대상 2 = 대조 행 + 섞인 행), M11 도 다시 CAUGHT(대상 5). 원문은 `mutation.out.txt` 끝.
