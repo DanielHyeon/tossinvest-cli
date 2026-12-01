@@ -1,0 +1,29 @@
+{
+  "file": "tools/a112-mb-us-source/go_distribution_snapshot_unix.go",
+  "source_sha256": "82fafa607720155d4df4c87964b8a63c37f68fa31647357146386fb6a210b0cf",
+  "package": "main",
+  "function": "safeSourceGoDirectory",
+  "signature": "safeSourceGoDirectory(params=1, results=1)",
+  "start": {
+    "line": 518,
+    "column": 1
+  },
+  "end": {
+    "line": 520,
+    "column": 2
+  },
+  "branches": null,
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 519,
+        "column": 2
+      }
+    }
+  ],
+  "calls": null,
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}
