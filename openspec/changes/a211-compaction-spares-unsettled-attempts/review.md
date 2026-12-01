@@ -152,3 +152,31 @@ gstack 은 INCOMPLETE 로 끝남: QA probe · Codex 를 돌리지 않았고 spec
 
 검증(이 처분 뒤): `go test ./internal/journal/ ./cmd/tossctl/ -run 'A206|A211' -count=1` ok · `go vet ./internal/journal/ ./cmd/tossctl/` rc 0 ·
 `check_analysis.py --change a211-…` rc 0 · `openspec validate --strict` valid · PM `--check` current.
+
+## 완료 게이트 (2026-12-01, 사용자 「게이트 승인」 — a211)
+
+- 선행: 2.8 · 2.9 체크(`956279aa5`) → `--record-landing` = `62a76889f`(커밋 `de8d41a31`, `check_analysis` required 5 evidence complete) →
+  `git fetch origin && git merge origin/main` = Already up to date(origin/main = base `26c0603c7`, rebase 아님) →
+  3.1 · 3.2 체크 · tracker 재생성(`b288e0860`, Story 파생 상태 in_progress → implemented; 게이트 2단계가 자기 change 의 미완료 줄도 세므로 gate 전 체크 — a206 3.3 선례)
+  → `UV_OFFLINE=1 make sdd-infra` rc 0(워크트리 venv 없음).
+- 로그는 워크트리 밖(`/home/daniel/tossos-work/close-a211-gatelogs/`)에 쓰고 gate 뒤 이 change 의 `analysis/gate/` 로 옮김(a206 선례).
+- `make sdd-sync` rc 2(advisory 둘 시한 초과: codegraphcontext update 300s · GBrain sync 1800s — a206 · a208 · a210 선례와 같음, CodeGraph 단계는 실패 목록에 없음),
+  HEAD `b288e0860` 무변(전진 없음, `head-before-sync.txt` · `head-after-sync.txt`), `make sdd-check` rc 0(`CodeGraph hard-evidence index matches the worktree`,
+  advisory 둘 stale WARN). codegraph status 워밍업 1.39s · 1.39s.
+- **1 회차 — HEAD `b288e0860`, rc 0, `GATE PASS`(11/11)** — 원문 `analysis/gate/gate-1.log` · `gate-1.rc`(11:00:33Z → 11:44:55Z, 끝난 뒤 HEAD 무변 · 미커밋 0):
+
+| 단계 | 결과 |
+|---|---|
+| ① tasks.md | OK |
+| ② 미완료 태스크 | OK(0건) |
+| ③ 짝 change | OK(선언 없음) |
+| ④ review.md | OK |
+| ⑤ Function Logic Map | OK — base `26c0603c742e` → landed `62a76889f` required 5, evidence complete or diff-proven exempt |
+| ⑥ make sdd-check | OK(codegraphcontext · gbrain advisory stale WARN — 판정 아님) |
+| ⑦ make test | OK(internal/app/engine 886.0s) |
+| ⑧ make test-seams | OK(internal/app/engine 1084.4s) |
+| ⑨ make test-race | OK(engine 이름 목록 231.2s) |
+| ⑩ make vet | OK |
+| ⑪ openspec validate | OK — (가) a211 strict valid · (나) 저장소 전체 오류 0; advisory 저장소 strict 5 passed / 49 failed(54) |
+
+- 게이트 로그의 `ok` 패키지 줄 254, `FAIL` 줄 0. 운영 저널 · audit · 컨테이너는 이 종결에서 열거나 만지지 않음.
