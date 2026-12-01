@@ -99,6 +99,9 @@ TypeDB database, Neo4j source는 TossOS namespace로 분리한다. Python AST �
    `analysis/code-context/codegraph-baseline.md`,
    `codegraphcontext-context.md`, `evidence-reconciliation.md`에 기록한다.
    불일치는 현재 HEAD와 테스트로 해소하기 전까지 편집을 차단한다.
+   CGC 미가동 동안(「CodeGraphContext 현재 상태」) `codegraphcontext-context.md` 는 만들지 않고
+   `evidence-reconciliation.md` 의 CodeGraphContext 행에 `not-applicable: CGC 미가동(2026-12-02)` 한 줄을
+   적는다 — CodeGraph 와 현재 HEAD 대조는 그대로 한다.
 6. **함수 내부 증거**: 기존 함수 내부 편집이면 Go AST·ast-grep·Function Logic Map·
    Branch Test Map을 먼저 작성한다. High-risk 함수는 면제할 수 없다.
 7. **Pre-Edit Gate**: 대상 심볼, 호출부, 기존 테스트, 불변식, 실패 테스트, rollback과
