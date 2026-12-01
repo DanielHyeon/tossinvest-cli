@@ -1,0 +1,9 @@
+# 2026-12-02T02:36:23+09:00 HEAD c261edb76 — tools/logic-map/risk_pattern_report.py py_compile
+$ /home/daniel/.local/share/uv/python/cpython-3.11-linux-x86_64-gnu/bin/python3.11 -m py_compile tools/logic-map/risk_pattern_report.py   (Python 3.11.15)
+  File "tools/logic-map/risk_pattern_report.py", line 45
+    )
+    ^
+SyntaxError: f-string expression part cannot include a backslash
+rc=1
+$ /usr/bin/python3.12 -m py_compile tools/logic-map/risk_pattern_report.py   (Python 3.12.3)
+rc=0

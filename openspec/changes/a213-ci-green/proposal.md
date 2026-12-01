@@ -1,0 +1,54 @@
+# a213 — main CI 를 초록으로
+
+## Why
+
+`DanielHyeon/tossinvest-cli` 의 CI workflow(`.github/workflows/ci.yml`)가 main 에서 최근 100 run(2026-10-27 ~ 2026-12-01) 연속 failure 다.
+마지막 success 는 2026-08-16(run 31918155768)이다. 그동안 CI 는 아무것도 막지 못했다 — 빨강이 기본값이면 새 실패가 섞여도 보이지 않는다.
+사용자 승인 2026-12-02 「1 진행」(Manager 계약 a213).
+
+원인은 둘이다(`analysis/ci-root-cause.md`, CI 원문 `analysis/ci-logs/run-46699863759-excerpt.txt`).
+
+1. **`sdd-checks`**: CI 가 Python 3.11 인데 `tools/logic-map/risk_pattern_report.py:44` 의 f-string 식 안 백슬래시는 3.12(PEP 701)부터 문법이다.
+   `make sdd-check-ci` 의 `compileall` 이 SyntaxError 로 멈춘다. 워크스테이션 · 게이트 인터프리터는 3.12 하나다.
+2. **`test-and-build` · `seam-tagged-tests`**: a112 시험 3 개
+   (`TestRealGoExecutionSnapshotRunsUnderSanitizedEnvironment` · `TestTrimpathBuiltCollectorCompletesOfflineIdentityPreflightBeforeReader` ·
+   `TestTrimpathBuiltCollectorProcessHoldsBeforeExternalReadOnMissingCache`)가 `selected Go distribution root is unsafe` 로 실패한다.
+   시험은 PATH 첫 `go` 의 배포 루트를 고르고, `safeSourceGoDirectory`(AST: 분기 0, return 1 — 줄 519)는 그 디렉터리에 그룹 · 기타 쓰기 비트가 있으면 거절한다.
+   setup-go 가 둔 `/opt/hostedtoolcache/go/1.25.0/x64` 가 그 조건을 못 맞춘다(정확한 모드는 **추정** — 다음 run 의 진단 줄이 찍는다).
+   로컬에서 같은 배포의 루트에 `g+w` 만 주면 CI 와 같은 세 문구 · 같은 줄 번호로 실패하고 `chmod -R go-w` 뒤 통과함을 확인했다(`analysis/verify/mode-bit-experiment.txt`).
+
+## What Changes
+
+`.github/workflows/ci.yml` 만 바꾼다.
+
+- `actions/setup-python` 의 `python-version` 을 `"3.11"` → `"3.12"`(두 job: `test-and-build` · `sdd-checks`).
+- `go test ./...` 를 도는 두 job(`test-and-build` · `seam-tagged-tests`)에서 setup-go 바로 뒤에:
+  - 같은 Go 배포를 `/usr/local/go-ci` 로 `sudo cp -a` → `chown -R root:root` → `chmod -R go-w` → `$GITHUB_PATH` 로 PATH 앞에 둠(로컬 `/usr/local/go` 와 같은 모양).
+    그 전에 setup-go 배포 루트의 소유자 · 모드를 한 줄 찍는다(전제 확인).
+  - 진단 단계 하나: `command -v go` · `go env GOROOT GOTOOLCHAIN` · 사본 루트의 `stat`.
+- 나머지 단계 · 순서 · 명령은 그대로.
+
+## Non-goals
+
+- `safeSourceGoDirectory` · `safeSourceGoFile` · a112 생산 코드 · a112 시험을 바꾸는 것, 시험을 skip 하는 것(Manager 결정).
+- `risk_pattern_report.py` 의 f-string 을 3.11 문법으로 되돌리는 것.
+- 다른 workflow(Repository Metadata · Stats 등)의 실패, upstream 저장소.
+- CI 가 브랜치 push 에도 돌게 하는 트리거 변경(지금은 main push · pull_request 만).
+
+## Capabilities
+
+### Modified Capabilities
+
+- 없음 — 생산 동작 · 요구사항 불변. CI 설정만 바꾼다(`skip_specs: true`, 선례 a202 · a210).
+
+## Impact
+
+- 위험 등급: CI 설정 — 비 High-risk. 주문 · 손절 · 익절 · 사이징 · Guardian · 원장 · 대사 · 인증 · 체결 경로와 게이트 판정 로직을 바꾸지 않는다.
+- 영향 파일: `.github/workflows/ci.yml` 하나(+ 이 change 문서 · PM 등록).
+- Go diff 0(생산 · 시험 모두). gate ⑤ 대상 기존 함수 0.
+- 효과(다음 CI run 으로 증명해야 함): 세 job 의 위 두 원인이 사라진다. 그 뒤에 가려져 있던 다른 실패가 나올 수 있다 — 첫 실패는 수리 범위가 아니다.
+
+## not-applicable / 적용
+
+- Function Logic Map: not-applicable — 기존 Go 함수 본문 변경 0. 원인 주장은 `tools/logic-map` AST(`analysis/ast-evidence/`)를 먼저 뽑아 근거로 썼다.
+- 변이 원장 · 다중 적대 리뷰: not-applicable — `docs/WORKFLOW.md` 「비례 원칙」(CI 설정, High-risk 경로 · 게이트 판정 불변). 대신 로컬 권한 비트 대조 실험(그대로 PASS · `g+w` FAIL · `go-w` PASS · 하위 `o+w` FAIL)이 그 자리를 맡는다.

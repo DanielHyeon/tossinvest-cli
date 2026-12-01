@@ -1,0 +1,21 @@
+{
+  "id": "STORY-TOS-a213",
+  "title": "main CI 가 초록이 된다 — sdd-checks 는 Python 3.12, a112 시험은 root 소유 · 쓰기 금지 Go 사본으로 돈다(가드 · 시험 불변)",
+  "feature": "FEAT-TOS-001",
+  "intent": "active",
+  "openspec": {
+    "change_id": "a213-ci-green",
+    "path": "openspec/changes/a213-ci-green"
+  },
+  "found_by": {
+    "date": "2026-12-02",
+    "how": "Manager 가 DanielHyeon/tossinvest-cli 의 CI workflow 가 main 에서 최근 100 run 연속 failure(마지막 success 2026-08-16)임을 확인. 원인 둘 — sdd-checks 는 CI Python 3.11 이 tools/logic-map/risk_pattern_report.py:44 의 f-string 식 안 백슬래시(PEP 701)를 거절, test-and-build · seam-tagged-tests 는 a112 시험 3 개가 setup-go tool cache 배포 루트를 safeSourceGoDirectory 로 거절. 사용자 승인 2026-12-02 「1 진행」(가드 · a112 생산 코드 · 시험 변경 금지, CI 환경을 맞춤).",
+    "record": "openspec/changes/a213-ci-green/analysis/ci-root-cause.md"
+  },
+  "acceptance": [
+    "실제 CI run(PR 또는 main push)에서 test-and-build · seam-tagged-tests · sdd-checks 세 job 이 success 이고, run 링크와 진단 줄(setup-go 배포 루트 모드 · 사본 루트 소유자 · 모드)이 analysis/ci-logs/ 에 남는다.",
+    "변경 파일은 .github/workflows/ci.yml 과 이 change · PM 문서뿐이다. Go diff 0(생산 · 시험), safeSourceGoDirectory · a112 시험 불변, skip 추가 0.",
+    "로컬에서 같은 Go 배포 사본의 권한 비트만으로 a112 세 시험이 갈린다 — 그대로 PASS, 루트 g+w 면 CI 와 같은 문구 · 줄 번호로 FAIL, chmod -R go-w 뒤 PASS.",
+    "로컬에서 a112 세 시험이 무태그 · tossos_testseams 로 통과하고, Python 3.12 로 make sdd-check-ci 가 rc 0 이다."
+  ]
+}
