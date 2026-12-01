@@ -13,10 +13,12 @@
 
 - [x] 2.1 `.github/workflows/ci.yml`: Python `3.11` → `3.12`(두 곳), `test-and-build` · `seam-tagged-tests` 에 root 소유 · `go-w` Go 사본을 PATH 앞에 두는 단계와 진단 단계. YAML 파싱 확인.
 
+- [x] 2.2 적대적 리뷰 수리(2026-12-02): P1 `fetch-depth: 0`(두 job) · P3-1 진단 단계를 fail-fast 검사로 · P2-1 원인 3 과 「CI 초록은 병합 뒤 main run 으로만 증명」 문서화. origin/main(`bb3a0dd9c`) merge.
+
 ## 3. 검증
 
 - [x] 3.1 로컬: a112 세 시험(무태그 · `tossos_testseams`), `make sdd-check-ci`(Python 3.12), `make lint`, 생산 · 시험 Go diff 0 → `analysis/verify/`.
-- [ ] 3.2 실제 CI run: PR 또는 main push 로 세 job 초록, 진단 줄(setup-go 루트 모드 · 사본 루트 `root 755`)을 `analysis/ci-logs/` 에 남기고 `ci-root-cause.md` 의 추정을 확인/정정한다. (브랜치 push 만으로는 CI 가 돌지 않는다 — 트리거가 main push · pull_request.)
+- [ ] 3.2 실제 CI run(사용자 선택 「병합 뒤 확인」 — main 병합 뒤 그 push run): 세 job 초록, 진단 줄(setup-go 루트 모드 · 사본 루트 `root 755`)을 `analysis/ci-logs/` 에 남기고 `ci-root-cause.md` 의 추정을 확인/정정한다. (브랜치 push 만으로는 CI 가 돌지 않는다 — 트리거가 main push · pull_request.)
 
 ## 4. 리뷰 · 종결 (Manager · 사용자 지시 대기)
 

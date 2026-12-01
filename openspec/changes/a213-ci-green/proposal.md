@@ -6,7 +6,7 @@
 마지막 success 는 2026-08-16(run 31918155768)이다. 그동안 CI 는 아무것도 막지 못했다 — 빨강이 기본값이면 새 실패가 섞여도 보이지 않는다.
 사용자 승인 2026-12-02 「1 진행」(Manager 계약 a213).
 
-원인은 둘이다(`analysis/ci-root-cause.md`, CI 원문 `analysis/ci-logs/run-46699863759-excerpt.txt`).
+원인은 셋이다(`analysis/ci-root-cause.md`, CI 원문 `analysis/ci-logs/run-46699863759-excerpt.txt`).
 
 1. **`sdd-checks`**: CI 가 Python 3.11 인데 `tools/logic-map/risk_pattern_report.py:44` 의 f-string 식 안 백슬래시는 3.12(PEP 701)부터 문법이다.
    `make sdd-check-ci` 의 `compileall` 이 SyntaxError 로 멈춘다. 워크스테이션 · 게이트 인터프리터는 3.12 하나다.
@@ -16,6 +16,8 @@
    시험은 PATH 첫 `go` 의 배포 루트를 고르고, `safeSourceGoDirectory`(AST: 분기 0, return 1 — 줄 519)는 그 디렉터리에 그룹 · 기타 쓰기 비트가 있으면 거절한다.
    setup-go 가 둔 `/opt/hostedtoolcache/go/1.25.0/x64` 가 그 조건을 못 맞춘다(정확한 모드는 **추정** — 다음 run 의 진단 줄이 찍는다).
    로컬에서 같은 배포의 루트에 `g+w` 만 주면 CI 와 같은 세 문구 · 같은 줄 번호로 실패하고 `chmod -R go-w` 뒤 통과함을 확인했다(`analysis/verify/mode-bit-experiment.txt`).
+3. **같은 두 job, 2 뒤에 숨은 둘째 실패**: a112 시험 둘이 보관된 a112 base 커밋이 HEAD 의 조상인지 git 으로 확인하는데(`identity.go` `validateFrozenBaseWith`),
+   `actions/checkout` 기본 depth 1 클론에는 그 커밋이 없어 `frozen base commit does not exist` 로 실패한다(적대적 리뷰어 재현, git 호출은 `analysis/verify/shallow-frozen-base.txt` 에서 확인).
 
 ## What Changes
 
@@ -25,7 +27,8 @@
 - `go test ./...` 를 도는 두 job(`test-and-build` · `seam-tagged-tests`)에서 setup-go 바로 뒤에:
   - 같은 Go 배포를 `/usr/local/go-ci` 로 `sudo cp -a` → `chown -R root:root` → `chmod -R go-w` → `$GITHUB_PATH` 로 PATH 앞에 둠(로컬 `/usr/local/go` 와 같은 모양).
     그 전에 setup-go 배포 루트의 소유자 · 모드를 한 줄 찍는다(전제 확인).
-  - 진단 단계 하나: `command -v go` · `go env GOROOT GOTOOLCHAIN` · 사본 루트의 `stat`.
+  - 진단 단계 하나: `command -v go` · `go env GOROOT GOTOOLCHAIN` · 사본 루트의 `stat` 을 찍고, go 경로 · GOROOT 가 사본이 아니면 그 자리에서 실패.
+- 같은 두 job 의 `actions/checkout` 에 `fetch-depth: 0`(a112 frozen base 커밋을 클론에 둠).
 - 나머지 단계 · 순서 · 명령은 그대로.
 
 ## Non-goals
@@ -46,7 +49,7 @@
 - 위험 등급: CI 설정 — 비 High-risk. 주문 · 손절 · 익절 · 사이징 · Guardian · 원장 · 대사 · 인증 · 체결 경로와 게이트 판정 로직을 바꾸지 않는다.
 - 영향 파일: `.github/workflows/ci.yml` 하나(+ 이 change 문서 · PM 등록).
 - Go diff 0(생산 · 시험 모두). gate ⑤ 대상 기존 함수 0.
-- 효과(다음 CI run 으로 증명해야 함): 세 job 의 위 두 원인이 사라진다. 그 뒤에 가려져 있던 다른 실패가 나올 수 있다 — 첫 실패는 수리 범위가 아니다.
+- 효과(병합 뒤 main CI run 으로만 증명됨): 세 job 의 위 세 원인이 사라진다. 그 뒤에 가려져 있던 다른 실패가 나올 수 있다 — 첫 실패는 수리 범위가 아니다.
 
 ## not-applicable / 적용
 

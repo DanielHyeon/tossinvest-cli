@@ -3,7 +3,8 @@
 조사 시점 2026-12-02, base `c261edb76`. CI 원문 발췌: `ci-logs/run-46699863759-excerpt.txt`
 (run 46699863759 = main `c261edb76`). 최근 100 run(2026-10-27 ~ 2026-12-01)이 모두 failure 이고, 마지막 success 는 run 31918155768(2026-08-16)이다.
 
-세 job 이 서로 다른 두 원인으로 실패한다.
+세 job 이 서로 다른 원인으로 실패한다. 1 · 2 는 main CI 로그에 보이는 첫 실패이고, 3 은 2 를 고친 뒤에야 드러나는 둘째 실패다(적대적 리뷰가 찾음).
+**첫 실패는 수리 범위가 아니다** — 순서대로 선 가드는 첫 실패만 보여 준다. 3 뒤에 또 다른 실패가 없다는 것은 실제 CI run 전에는 모른다.
 
 ## 1. `sdd-checks` — Python 3.11 에서 f-string 안 백슬래시
 
@@ -41,10 +42,25 @@
   그대로면 세 시험 PASS, 루트에 `g+w`(775)만 주면 CI 와 **같은 세 문구 · 같은 줄 번호(717 · 1023 · 1070)** 로 FAIL,
   `chmod -R go-w` 뒤 다시 PASS, 루트 아래 `src` 하나만 `o+w` 면 FAIL(문구는 하위 디렉터리 쪽). 소유자가 root 가 아니어도 통과하므로 판정은 모드 비트만 본다.
 
+## 3. `test-and-build` · `seam-tagged-tests` — 얕은 checkout 에 a112 frozen base 커밋이 없음 (2 뒤에 숨어 있던 둘째 실패)
+
+- 2 를 고친(쓰기 금지 go1.25.0 사본을 PATH 앞에 둔) 상태에서, 적대적 리뷰어가 얕은 클론 · detached HEAD · `env -i` 로 재현:
+  `TestRealGoExecutionSnapshotRunsUnderSanitizedEnvironment` 는 PASS 이고 나머지 둘이
+  `a112 m-b1 measurement HOLD: pre-request identity: frozen base commit does not exist`(main_test.go:1045 · 1080)로 FAIL, 무태그 · `tossos_testseams` 둘 다
+  (`ci-logs/reviewer-shallow-sim-a112.txt`). 리뷰어 보고로는 `git fetch --unshallow` 뒤 PASS(그 실행 원문은 남지 않음).
+- 문구의 출처: `tools/a112-mb-us-source/identity.go:591-596` 이 보관된 a112 `base-commit.txt`(`1e25b3a31…`)를 읽고
+  `validateFrozenBaseWith`(identity.go:520-537)가 `git rev-parse --verify <base>^{commit}`(530) · `git merge-base --is-ancestor <base> HEAD`(533)를 요구.
+  `actions/checkout` 기본은 `fetch-depth: 1` 이라 그 커밋이 클론에 없다.
+- **확인함(git 호출 직접 실행, `verify/shallow-frozen-base.txt`)**: depth 1 · detached 사본에서 530 의 호출 rc 1 · 533 의 호출 rc 128,
+  `fetch --unshallow` 뒤 둘 다 rc 0. 시험 자체를 얕은 사본에서 다시 돌리지는 않았다(리뷰어 원문으로 갈음).
+- 수리: `test-and-build` · `seam-tagged-tests` 의 checkout 에 `fetch-depth: 0`. `sdd-checks` 는 a112 시험을 돌지 않으므로 그대로.
+
 ## 수리 방향 (Manager 계약)
 
 - 가드 · a112 생산 코드 · 시험을 바꾸지 않는다. 시험을 skip 하지 않는다.
 - CI 환경을 맞춘다: setup-go 뒤 같은 배포를 `/usr/local/go-ci` 로 `sudo cp -a` → `chown -R root:root` → `chmod -R go-w` → `$GITHUB_PATH` 로 PATH 앞에.
   `go` 는 `GOROOT` 가 export 되지 않았으므로 자기 위치에서 GOROOT 를 유도한다(`/usr/local/go-ci`). `GOTOOLCHAIN=local` 이라 다른 툴체인으로 갈아타지 않는다.
+- 진단 단계는 `command -v go` = `/usr/local/go-ci/bin/go`, `go env GOROOT` = `/usr/local/go-ci` 를 `test` 로 확인해 다르면 그 단계에서 실패한다
+  (PATH 실수가 a112 가드 실패로 위장하지 않게, `verify/diag-fail-fast.txt`).
 - 적용 job: `go test ./...` 를 도는 `test-and-build`(`make test`) · `seam-tagged-tests`(`make test-seams`). `sdd-checks` 는 `go test ./tools/logic-map` 만 돌아
   a112 시험에 닿지 않으므로 Python 판본만 바꾼다.

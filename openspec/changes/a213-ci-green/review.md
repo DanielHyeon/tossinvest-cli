@@ -29,10 +29,22 @@
 | `make sdd-check-ci`(Python 3.12) | `analysis/verify/make-sdd-check-ci.txt` | rc 0 (Python 3.12.3 — CI job `sdd-checks` 와 같은 타깃) |
 | `make lint` | `analysis/verify/make-lint.txt` | rc 0 |
 | Go diff | `analysis/verify/go-diff.txt` | 빈 출력(Go diff 0) — 바뀐 파일은 ci.yml · PM · 이 change 뿐 |
+| 얕은 checkout vs frozen base(git 호출) | `analysis/verify/shallow-frozen-base.txt` | depth 1 · detached: `rev-parse --verify` rc 1 · `merge-base --is-ancestor` rc 128 → `fetch --unshallow` 뒤 둘 다 rc 0 |
+| 리뷰어 얕은 클론 재현 | `analysis/ci-logs/reviewer-shallow-sim-a112.txt` | 1차 수리 상태에서 두 시험 FAIL 「frozen base commit does not exist」(두 태그) |
+| 진단 fail-fast | `analysis/verify/diag-fail-fast.txt` | go 가 사본이 아니면 `::error::` 와 rc 1 |
 | ci.yml YAML 파싱 | `python3 -c 'import yaml…'`(pyyaml 있음) | 세 job · 단계 순서 확인. actionlint 는 로컬에 없음 — 미실행 |
 
-## 남은 것 — 실제 CI run 으로만 증명됨
+**이 표의 로컬 결과는 CI 초록의 증거가 아니다.** 로컬 a112 실행은 전체 이력 · 개발자 HOME · 로컬 Go 판본에서 돌았고, 1차 수리에서 그 차이(얕은 checkout)를
+놓쳤다 — 적대적 리뷰가 찾았다. 표는 각 원인의 기전과 수리 방향을 보일 뿐이다.
 
-- 세 job 의 초록. 브랜치 `ci/a213-ci-green` push 만으로는 CI 가 돌지 않는다(트리거 `push: main` · `pull_request`).
+## 적대적 리뷰 처분 (2026-12-02, Manager 전달)
+
+- **P1 수용**: 얕은 checkout 에 a112 frozen base 커밋 없음 → 두 job `fetch-depth: 0`. 기전은 git 호출로 재확인(`verify/shallow-frozen-base.txt`).
+- **P3-1 수용**: 진단 단계가 찍기만 하던 것을 `test` 검사로 — PATH 실수가 a112 가드 실패로 위장하지 않음.
+- **P2-1 수용**: 원인 3 · 「첫 실패는 수리 범위가 아니다」를 `ci-root-cause.md` 에, 이 절과 Story 수락 조건에서 「로컬 통과 = CI 초록」 함의를 걷어냄.
+
+## 남은 것 — 병합 뒤 main CI run 으로만 증명됨 (사용자 선택 「병합 뒤 확인」)
+
+- 세 job 의 초록. 브랜치 push 로는 CI 가 돌지 않고(트리거 `push: main` · `pull_request`), PR 은 열지 않으므로 증명 시점은 main 병합 뒤 그 push run 이다.
 - setup-go 배포 루트의 실제 소유자 · 모드(`ci-root-cause.md` 의 **추정**) — 새 단계 첫 줄이 찍는다.
-- 두 원인 뒤에 가려진 다른 실패가 있는지.
+- 세 원인 뒤에 가려진 다른 실패가 있는지 — 3 이 2 뒤에 숨어 있었듯이.
