@@ -96,3 +96,16 @@ a207 압축의 같은 결함 여부(1회차 미확인): 적대적 2회차가 확
 4. cmd T7 · T8(백업 전)의 RED 는 컴파일 실패뿐이다(§3 「RED 기록의 한계」). 변이 M5 · M6 · M7b 가 GREEN 에서 대신 잰다.
 5. `runEngineExitEvidenceCompact` 의 시험 없는 갈래: B5(ctx nil) · B6 · B9~B11(a206 이래, a211 무변경) · B17(정비 성공 뒤 Close 오류 — 주입 seam 없음).
 6. 비목표 그대로: `journal.Open` 의 마이그레이션이 백업보다 먼저 돎(runbook 2 의 SchemaVersion 대조가 완화), 실패 경로 summary 의 미측정 0 값.
+
+### 2.6 검증 결과 (2026-12-01, HEAD b25a86efd 의 워킹트리)
+
+| 명령 | 결과 |
+|---|---|
+| `go test ./internal/journal/ ./cmd/tossctl/ -run 'A206\|A211' -count=1 -v` | rc 0 — `--- PASS` 22 · `--- FAIL` 0 |
+| `go test ./internal/journal/ ./cmd/tossctl/ -count=1`(기본 10 분 시한) | cmd/tossctl ok 77.5s · internal/journal **FAIL — 시한 초과**(`panic: test timed out after 10m0s`, 실행 중 `TestDispatchStrategyVerifiedRequiresOfficialVerifierBeforeMutationPairedKRUS/KR`, 단언 실패 0 — 부하 평균 ~9) |
+| `go test -timeout 30m ./internal/journal/ -count=1`(`make test` 와 같은 시한) | ok 688.5s, rc 0 |
+| `make lint`(gofmt -l · `go vet ./...` · `go vet -tags tossos_testseams ./...`) | rc 0 |
+| `go test -timeout 45m -tags tossos_testseams ./internal/journal/ ./cmd/tossctl/ -count=1`(`make test-seams` 의 두 패키지) | journal ok 709.5s · cmd/tossctl ok 77.1s, rc 0 |
+| `python3 tools/logic-map/check_analysis.py --change a211-…` | rc 0(「evidence complete」) |
+
+실행 안 함: `make test`(전체) · `make test-seams`(전체) · `make test-race` · `make gate` · `make sdd-sync` · `make sdd-check` — 지시 범위 밖.
