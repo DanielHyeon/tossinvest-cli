@@ -73,6 +73,9 @@ MUTANTS = [
      [(" || deps.clock == nil || deps.open == nil {", " || deps.clock == nil {")]),
     ("M11", "(가)의 브로커 절 삭제(gstack 1회차 지적 1)", JFILE, JPKG,
      [("AND (coalesce(m.broker_order_id, '') <> ''\n\t                           OR m.state", "AND (m.state")]),
+    ("M12", "브로커 절을 집계형(모든 attempt 가 번호를 가질 때만)으로(gstack 2회차)", JFILE, JPKG,
+     [("AND (coalesce(m.broker_order_id, '') <> ''\n",
+       "AND ((SELECT min(coalesce(m3.broker_order_id,'')) FROM mutation_attempts m3 WHERE m3.intent_id = m.intent_id) <> ''\n")]),
 ]
 
 
