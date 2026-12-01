@@ -71,6 +71,8 @@ MUTANTS = [
        "\t            AND NOT EXISTS (SELECT 1 FROM mutation_attempts m2 WHERE m2.intent_id = e.proposed_intent_id))", "")]),
     ("M10", "배선 검사에서 deps.open == nil 삭제", CFILE, CPKG,
      [(" || deps.clock == nil || deps.open == nil {", " || deps.clock == nil {")]),
+    ("M11", "(가)의 브로커 절 삭제(gstack 1회차 지적 1)", JFILE, JPKG,
+     [("AND (coalesce(m.broker_order_id, '') <> ''\n\t                           OR m.state", "AND (m.state")]),
 ]
 
 
