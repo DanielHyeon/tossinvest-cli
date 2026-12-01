@@ -100,7 +100,7 @@ TypeDB database, Neo4j source는 TossOS namespace로 분리한다. Python AST �
    `codegraphcontext-context.md`, `evidence-reconciliation.md`에 기록한다.
    불일치는 현재 HEAD와 테스트로 해소하기 전까지 편집을 차단한다.
    CGC 미가동 동안(「CodeGraphContext 현재 상태」) `codegraphcontext-context.md` 는 만들지 않고
-   `evidence-reconciliation.md` 에 CodeGraphContext 에 대한 한 줄로 `not-applicable: CGC 미가동(2026-12-02)` 한 줄을
+   `evidence-reconciliation.md` 에 CodeGraphContext 몫으로 `not-applicable: CGC 미가동(2026-12-02)` 한 줄을
    적는다 — CodeGraph 와 현재 HEAD 대조는 그대로 한다.
 6. **함수 내부 증거**: 기존 함수 내부 편집이면 Go AST·ast-grep·Function Logic Map·
    Branch Test Map을 먼저 작성한다. High-risk 함수는 면제할 수 없다.
@@ -149,7 +149,7 @@ codegraphcontext update . --quiet
 codegraphcontext report .
 ```
 
-CGC 미가동 동안 위 `codegraphcontext` 명령은 실행 · 설치하지 않는다(「CodeGraphContext 현재 상태」).
+CGC 미가동 동안 위 `codegraphcontext` 명령은 직접 실행 · 설치하지 않는다(「CodeGraphContext 현재 상태」).
 `codegraph affected` 는 시험 선택에 쓰지 않는다 — 근거 `.claude/CLAUDE.md` 하네스 주석.
 
 CodeGraph와 현재 HEAD가 다르면 인덱스를 갱신하고 파일을 직접 읽는다. CodeGraphContext 결과만으로
@@ -465,6 +465,8 @@ TossOS SDD 계층에서 CodeGraphContext 는 **현재 미가동**이다. TossOS 
   Kùzu 잠금이 풀리면 이 명령들이 공유 kuzudb 에 쓰고, 그동안 다른 프로젝트를 잠가 막을 수 있다.
   이 호출을 끄는 것은 별도 change · 사람 결정이다(Manager 가 사용자에게 올림).
 - 그동안 SDD 4단계는 change 마다 `not-applicable: CGC 미가동(2026-12-02)` 한 줄로 갈음한다.
+- `codegraphcontext` 명령은 직접 실행 · 설치하지 않는다 — `make sdd-sync` 가 내부에서 부르는 것은
+  a212(cgc 쓰기 끄기) 착지 전까지의 예외이고 `sdd-sync` 는 계속 돌린다(CodeGraph 신선도 기록이 필요).
 - 복구는 **사람 결정**이다 — 공유 DB 라 redis · 잠금 · cgc 프로세스를 건드리면 다른 프로젝트에
   영향을 준다. redis 를 재시작할 때는 TossOS 훅을 포함한 모든 cgc 호출자를 먼저 멈춘다
   (LOADING 중 health check 가 소켓을 다시 지울 수 있다). 에이전트는 `~/.codegraphcontext` · redis ·
@@ -511,6 +513,8 @@ CodeGraphContext는 TossOS 워크스테이션에서 `uv` 격리 도구로 설치
 uv tool install codegraphcontext
 ```
 
+CGC 미가동 동안 신규 설치도 하지 않는다(「CodeGraphContext 현재 상태」).
+
 설치 후 새 셸에서 경로와 진단을 다시 확인한다.
 
 ```bash
@@ -546,7 +550,7 @@ codegraph init .
 codegraphcontext index .
 ```
 
-CGC 미가동 동안 `codegraphcontext index .` 는 실행 · 설치하지 않는다(「CodeGraphContext 현재 상태」).
+CGC 미가동 동안 `codegraphcontext index .` 는 직접 실행 · 설치하지 않는다(「CodeGraphContext 현재 상태」).
 
 TossOS의 표준 진입점은 아래 `make sdd-sync`다. CodeGraph의 `.codegraph/`가 없으면
 초기화하고, 있으면 증분 sync하며, CodeGraphContext와 TossOS 전용 GBrain도 함께
@@ -566,7 +570,7 @@ codegraphcontext report .
 codegraphcontext stats .
 ```
 
-CGC 미가동 동안 위 `codegraphcontext` 질의는 실행 · 설치하지 않는다(「CodeGraphContext 현재 상태」).
+CGC 미가동 동안 위 `codegraphcontext` 질의는 직접 실행 · 설치하지 않는다(「CodeGraphContext 현재 상태」).
 
 기존 함수나 민감 경로를 수정할 때는 최소한 definition/context와 callers, impact를
 확인한다. CodeGraphContext 보고서는 후보 문맥으로만 사용하고 현재 HEAD와
@@ -586,7 +590,7 @@ Function Logic Map으로 교차검증한다.
 
 ```bash
 make sdd-doctor              # 필수 CLI/skill/config 실재 확인
-make sdd-sync                # CodeGraph/CodeGraphContext/GBrain 증분 갱신
+make sdd-sync                # CodeGraph/CodeGraphContext/GBrain 증분 갱신 (CGC 단계는 미가동 — 「현재 상태」)
 make sdd-sync-full           # 전체 재색인
 python3 tools/sdd/sdd_sync.py --full --no-gbrain  # GBrain 단계 없이 전체 재색인(.sdd/index-state.json 기록은 같이 남음)
 make sdd-check               # CodeGraph worktree freshness + memory/config/PM/tests/doctor
@@ -725,7 +729,7 @@ Pre-Edit Gate:
 - change id / task id:
 - 대상 심볼(패키지.함수):
 - CodeGraph definition/callers/callees/impact:
-- CodeGraphContext 후보와 evidence reconciliation:
+- CodeGraphContext 후보와 evidence reconciliation: (CGC: not-applicable(미가동))
 - 기존 동작 파악 근거: (현재 HEAD·기존 테스트·fixture·호출부 목록)
 - Function Logic Map / Branch Test Map: 경로 또는 not-applicable
 - upstream 상속 테스트 영향: yes/no (yes면 회귀 방지 방법)
@@ -748,7 +752,7 @@ High-risk 경로 영향 여부
 영향 범위의 upstream 회귀 검증 결과와 미실행 범위
 Function Logic Map 적용/면제 근거
 agent config sync·PM check 결과
-CodeGraph/CodeGraphContext/GBrain freshness
+CodeGraph/CodeGraphContext/GBrain freshness (CGC: not-applicable(미가동))
 OpenSpec archive 경로와 Story 1:1/파생 상태
 Manager 또는 분리된 리뷰 패스의 판정
 merge 또는 deploy 상태와 memory 승격 근거
@@ -762,7 +766,7 @@ merge 또는 deploy 상태와 memory 승격 근거
 2. memory recall
 3. Delivery Story 선등록 → OpenSpec 계약/READY → base commit/proposal-freeze
 4. CodeGraph hard evidence + 현재 HEAD·기존 테스트 확인
-5. CodeGraphContext/GBrain 보조 문맥 → evidence reconciliation
+5. CodeGraphContext/GBrain 보조 문맥 → evidence reconciliation (CGC: not-applicable(미가동))
 6. 기존 함수 내부 편집이면 Go AST/Function Logic Map/Branch Test Map
 7. Pre-Edit 선언
 8. RED 테스트 → GREEN 최소 구현 → REFACTOR → VERIFY

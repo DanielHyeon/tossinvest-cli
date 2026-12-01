@@ -214,10 +214,14 @@ TossOS는 실제 돈을 다루는 자동매매 제품이다. 아래 규칙은 �
   filter 를 붙인 실행만 보고 「영향 시험 없음」이라 결론내지 않는다.
   affected 는 영향 범위 참고용이고 **시험 선택 도구로 쓰지 않는다** — 실측(2026-12-02 v1.6.7, `go list` 기대값 대조):
   재현율 예 `internal/journal/lifecycle.go` 놓침 191 · 거짓 178, 정밀도 예 main 패키지 `cmd/tossctl/soak.go`
-  1,026 중 맞음 109 · 거짓 917; 추적된 `_test.go` 1,575 중 306 은 어느 변경으로도 미도달, 그중 111 이 소스를 읽는 시험
-  (예: `internal/accountbudgetruntime/a166_wiring_census_test.go`)이라 affected 로는 닿지 않는다(측정).
-  시험은 affected 로 고르지 않는다 — 바뀐 패키지 + `go list` 역의존(importer) 패키지 + 바뀐 파일을 읽는 `_test.go`
-  (`rg` 로 파일명 검색), 또는 게이트의 `./...`.
+  1,026 중 맞음 109 · 거짓 917; 추적된 `_test.go` 1,575 중 측정한 4 변경(depth 50 포화)으로도 미도달 306
+  (그중 `openspec/` 아래 13), 소스 읽기 패턴(`go/parser` · `ReadFile` · `runtime.Caller`) 111.
+  시험은 affected 로 고르지 않는다 — **기본은 게이트와 같은 `go test ./...`**(태그 시험은 `make test-seams`).
+  범위를 좁혀야 할 때만: 바뀐 패키지 + 그 패키지에 **추이(transitive) 의존**하는 패키지(`go list -deps -test` 로
+  계산 — 직접 importer 만으로는 빠진다, 예: `internal/journal` 직접 17 · 추이 21, 2026-12-02 실측) + **소스 ·
+  `testdata/` 를 읽는 census 시험**(디렉터리를 순회하는 `_test.go` 포함 — 리뷰 측정 74, `filepath.Walk` ·
+  `WalkDir` · `os.ReadDir` 기준 92; 예 `internal/accountbudgetruntime/a166_wiring_census_test.go` 는 파일명 `rg` 로
+  안 잡힌다, a192 사고). 확신이 없으면 `./...`. Python(`tools/**`)은 `make sdd-test` 의 해당 discover.
   ※ 이력: 1.6.0 은 CLI 안에 박힌 JS/TS 전용 테스트 정규식을 써서 기본 1건 대 `--filter` 797건이었다
   (2026-09-18). upstream 수정 PR #1803 은 1.6.1 에 들어갔다.
   다음 codegraph 판에서 같은 두 파일(`adoptionsettings.go` · `tools/sdd/sdd_sync.py`)로 재측정해 수치를 갱신한다.
