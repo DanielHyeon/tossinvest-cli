@@ -98,6 +98,7 @@ a207 압축의 같은 결함 여부(1회차 미확인): 적대적 2회차가 확
 6. 비목표 그대로: `journal.Open` 의 마이그레이션이 백업보다 먼저 돎(runbook 2 의 SchemaVersion 대조가 완화), 실패 경로 summary 의 미측정 0 값.
 7. 정본 창 09:00 과 NXT 08:00 불일치 — 사람 결정. `docs/operations.md` 정본 문단(「KR/US 4-가족 활성화」 절, 「두 시장이 모두 닫힌 창(KST 05:00~09:00)」)은
    KR NXT 프리마켓(08:00 KST)보다 늦게 끝남. runbook 3 에 「08:00 전에 끝낼 것」을 적었고 정본 숫자는 고치지 않음.
+8. gstack 1회차 3 · 4 · 6(signal 중단 · 실행 id 없음 · Stat~Open 틈)은 Manager 결정으로 가드 없이 남김 — 아래 「gstack review 1회차」 표.
 
 ### 2.6 검증 결과 (2026-12-01, HEAD b25a86efd 의 워킹트리)
 
@@ -121,3 +122,20 @@ a207 압축의 같은 결함 여부(1회차 미확인): 적대적 2회차가 확
 (`cmd/tossctl/a206_exit_evidence_compact.go:169`, 줄 수 불변). 주석 편집으로 파일 sha 가 바뀌어 같은 파일의 번들 셋
 (`runEngineExitEvidenceCompact` · `productionExitEvidenceCompactDeps` · `newEngineExitEvidenceCompactCmdWithDeps`)의 `ast.json` 을 다시
 만들었고, 분기 · 반환 · 호출은 그대로이며 `source_sha256` 만 바뀜(e73ba74e… → 87b1d7aa…, 지도 문서의 sha 표기도 갱신).
+
+### gstack review 1회차 (2026-12-01) — merge-ready no → 처분
+
+gstack 은 INCOMPLETE 로 끝남: QA probe · Codex 를 돌리지 않았고 specialist 3 을 생략함. 지적 8 건의 처분:
+
+| # | 지적 | 처분 |
+|---|---|---|
+| 1 | 브로커 절을 지키는 시험이 없음 — 절을 지워도 전부 통과(L 픽스처의 RECORDED `l1b` 가 상태 절에 먼저 걸림) | **수리.** `TestA211ASettledAttemptWithABrokerOrderKeepsItsEvidence`(해소 상태 셋 + 주문 번호, 증거 바이트 그대로 · dry-run 미집계). a206 시험 · `newA206Fixture` · 공유 헬퍼 무변경. 변이 M11 추가 → CAUGHT(그 시험 하나만) |
+| 2 | T7 이 거절 사유를 특정하지 않음 | **수리.** `"recording the start audit line"` 단언 추가(a211 새 파일 — base 에 같은 함수 없어 번들 불요, check_analysis rc 0 확인) |
+| 3 | Ctrl-C · signal 로 끝 줄 없이 끝남 | **Manager 결정: 새 가드 없이 남은 위험.** 사유: 엔진 잠금 중 운영자가 혼자 돌리는 명령이고, runbook 5 가 짝 없는 시작 줄을 명령 출력과 함께 보게 함 |
+| 4 | 시작 줄 · 끝 줄을 묶는 실행 id 가 없음 | **Manager 결정: 남은 위험.** 사유: 엔진 잠금이 동시 실행을 막아 한 번에 한 실행뿐이고, 짝은 시각 순서로 읽힘(runbook 5) |
+| 5 | 실패 경로 summary 의 미측정 0 값 | **비목표**(proposal 「비목표」 — 끝 줄 `outcome=failed: …` 가 실패를 말함) |
+| 6 | `os.Stat` ~ `deps.open` 사이 틈(파일이 그 사이 사라지면 Open 이 새 원장을 만듦) — a206 부터 있던 문제 | **Manager 결정: 남은 위험.** 사유: 엔진 잠금 중 운영자 단독 명령이라 그 틈에 저널을 지울 주체가 없고, 그래도 생기면 끝 줄 · 명령 출력에 드러남 |
+| 7 · 8 | 문서 — runbook 정본 창 인용의 절대 줄 번호, ROADMAP 「a206 이월」 의 옛 줄 인용(`:53-54`) | **수리.** runbook 은 문구 앵커만(「2와 3 사이에는…」으로 시작하는 문단), ROADMAP 은 `a206TargetSQL` 심볼 + base `26c0603c7` 줄 + a211 수리 사실 |
+
+검증(이 처분 뒤): `go test ./internal/journal/ ./cmd/tossctl/ -run 'A206|A211' -count=1` ok · `go vet ./internal/journal/ ./cmd/tossctl/` rc 0 ·
+`check_analysis.py --change a211-…` rc 0 · `openspec validate --strict` valid · PM `--check` current. journal 패키지 전체는 다시 돌리지 않음(시험 파일만 추가).

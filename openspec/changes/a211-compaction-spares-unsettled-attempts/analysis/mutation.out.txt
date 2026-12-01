@@ -27,3 +27,14 @@ M10	CAUGHT	TestA211IncompleteWiringWithoutOpenIsRefused
 | M9 | (나) 삭제 | CAUGHT | `TestA211AnIntentWithoutAttemptsIsKept` · `TestA211DryRunDoesNotCountSparedRows` |
 | M10 | 배선 검사에서 deps.open == nil 삭제 | CAUGHT | `TestA211IncompleteWiringWithoutOpenIsRefused` |
 harness rc=0
+
+# --- gstack 1회차 뒤 추가 판(2026-12-01): python3 …/mutation_harness.py --scratch <scratchpad> --only M11
+HEAD 6e140208802463736919b2958cc0144164ddbe42 · copies under /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/a211-impl-mut-2538792
+control ./internal/journal/: rc=0
+control ./cmd/tossctl/: rc=0
+M11	CAUGHT	TestA211ASettledAttemptWithABrokerOrderKeepsItsEvidence
+
+| 변이 | 내용 | 판정 | 실패한 시험 |
+|---|---|---|---|
+| M11 | (가)의 브로커 절 삭제(gstack 1회차 지적 1) | CAUGHT | `TestA211ASettledAttemptWithABrokerOrderKeepsItsEvidence` |
+harness rc=0

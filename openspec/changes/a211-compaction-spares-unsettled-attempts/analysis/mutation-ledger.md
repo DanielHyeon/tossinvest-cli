@@ -9,7 +9,7 @@
 - **무변이 대조군 먼저**: `./internal/journal/` rc=0 · `./cmd/tossctl/` rc=0(GREEN) — 그 뒤에만 변이를 돌림.
 - 판정: rc 0 = SURVIVED, `--- FAIL` 이 있으면 CAUGHT, 빌드 실패는 BUILD(CAUGHT 로 세지 않음). 이번 판에 BUILD 0.
 
-## 결과 — 11 변이, CAUGHT 11 · SURVIVED 0 · BUILD 0
+## 결과 — 12 변이, CAUGHT 12 · SURVIVED 0 · BUILD 0 (M1~M10 첫 판, M11 은 gstack 1회차 뒤 추가 판)
 
 | 변이 | 내용 | 판정 | 실패한 시험 |
 |---|---|---|---|
@@ -24,6 +24,7 @@
 | M8 | (가)의 OR → AND | CAUGHT | `TestA206AnAnchorlessCompactRowDoesNotSwallowTheTargets` · `TestA206CompactionEmptiesOnlyClosedUnlinkedEvidence` · `TestA206ReadersAgreeAfterCompaction` · `TestA211AMixedIntentWithAnUnsettledAttemptIsKept` · `TestA211DryRunDoesNotCountSparedRows` · `TestA211UnknownAttemptStatesAreKept` · `TestA211UnsettledAttemptsKeepTheirEvidence` |
 | M9 | (나) 삭제 | CAUGHT | `TestA211AnIntentWithoutAttemptsIsKept` · `TestA211DryRunDoesNotCountSparedRows` |
 | M10 | 배선 검사에서 deps.open == nil 삭제 | CAUGHT | `TestA211IncompleteWiringWithoutOpenIsRefused` |
+| M11 | (가)의 브로커 절 삭제(gstack 1회차 지적 1) | CAUGHT | `TestA211ASettledAttemptWithABrokerOrderKeepsItsEvidence` |
 
 ## 비고
 
@@ -36,3 +37,7 @@
 - **M10** 은 design 목록 밖의 추가 변이(`deps.open == nil` 배선 검사, D3-5) — `TestA211IncompleteWiringWithoutOpenIsRefused` 가 잡음
   (검사가 없으면 nil 함수 호출 panic 으로 실패).
 - 생존 변이가 없어 「무엇이 대신 막는가」 기록 대상은 없음. 이 원장이 다루지 않은 것: 끝 줄의 summary 형식 · 도움말 문자열 · dry-run 갈래.
+- **M11**(브로커 절 `coalesce(m.broker_order_id,'') <> '' OR` 삭제)은 gstack 1회차가 찾은 빈자리임: 첫 판의 시험 묶음으로는 생존했음
+  (리뷰어가 사본에서 재현 — a206 L 픽스처의 같은 intent 에 RECORDED attempt `l1b` 가 있어 상태 절이 먼저 걸림). 새 시험
+  `TestA211ASettledAttemptWithABrokerOrderKeepsItsEvidence`(해소 상태 CONFIRMED · FAILED_CONFIRMED · NOT_DISPATCHED 에 주문 번호 하나씩)를
+  더한 뒤 추가 판(HEAD `6e1402088`, 무변이 대조군 두 패키지 rc 0 먼저)에서 CAUGHT — 그 시험 **하나만** 잡음. 원문은 `mutation.out.txt` 끝.
