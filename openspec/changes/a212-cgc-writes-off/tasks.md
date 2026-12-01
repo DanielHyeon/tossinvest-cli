@@ -25,7 +25,7 @@
 
 ## 4. 문서
 
-- [ ] 4.1 `docs/WORKFLOW.md` 「CodeGraphContext 현재 상태」 · 4·5단계 포인터 · 표 · 완료 보고 · 실행 순서 문구 갱신. `python3 -m unittest tools.sdd.test_workflow_contract` 통과.
+- [x] 4.1 `docs/WORKFLOW.md` 「CodeGraphContext 현재 상태」 · 4·5단계 포인터 · 표 · 완료 보고 · 실행 순서 문구 갱신. `python3 -m unittest tools.sdd.test_workflow_contract` 통과.
 
 ## 5. 리뷰 · 종결 (Manager · 사용자 지시 대기)
 

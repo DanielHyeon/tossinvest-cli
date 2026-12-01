@@ -27,3 +27,20 @@
 - `python3 -m unittest discover -s tools/sdd-history -p 'test_*.py'` — `refresh_indexes` 시험.
 - `python3 tools/sdd/check_agent_config_sync.py` — 에이전트 설정 정본 동기.
 - 미실행: `make test` · `make sdd-check` · `make sdd-sync`(실제 cgc 를 부르지 않기 위해, 그리고 전체 범위) · `make gate`(사용자 명시 요청 없음) · Go 시험(Go diff 0).
+
+## 구현 · 검증 기록 (2026-12-02, 구현자)
+
+| 항목 | 원문 | 결과 |
+|---|---|---|
+| RED(생산 편집 전, 시험만) | `analysis/red.out.txt` | `tools/sdd` 118 중 FAIL 7(새 off 시험: 미설정 · `0` · 빈 값 · `yes` · `true` · `" 1"` 여섯 subTest + missing CLI 1) rc 1, `tools/sdd-history` 48 중 FAIL 4(refresh off 네 subTest) rc 1. on 시험 · 기존 시험은 그때 이미 통과(이전 동작 보존을 잼) |
+| GREEN | `analysis/green.out.txt` | `tools/sdd` 118 OK rc 0, `tools/sdd-history` 48 OK rc 0, `check_agent_config_sync.py` rc 0. 첫 GREEN 판에서 `test_sdd_doctor.test_sync_reports_all_missing_indexers` 가 FAIL — CGC 를 켠 이전 동작을 재던 시험이라 플래그 `1` 로 고정 후 재실행(기록에 적음) |
+| 호출 자리 전수 | `analysis/call-sites.txt` | 쓰기 자리 둘(refresh_indexes:178, sdd_sync:174-193) 모두 플래그 안. 그 밖은 `sdd_doctor --help`(읽기) · 이름 · 권한 문자열. Makefile · .githooks · .github · scripts 0 |
+| WORKFLOW 문구 | `python3 -m unittest tools.sdd.test_workflow_contract` | 4 OK |
+| Go diff | `git diff --stat bb3a0dd9c -- '*.go'` | 0 |
+
+## 남은 위험 · 판단
+
+- `TOSSOS_CGC_ENABLED` 는 정확히 `"1"` 만 켬이다(`" 1"` · `true` 도 끔, 시험 고정). 기존 `TOSSOS_CONTEXT_GRAPH_SYNC` · `TOSSOS_TYPEDB_SYNC` 관례와 같다.
+- spec delta 는 「Full SDD 단계의 완전한 실행」만 MODIFIED 로 옮겼다. 「Full SDD 권위 계층」(SHALL 순서)은 본문이 길어 통째 옮기지 않고
+  수정된 요구사항에 「이 선택성은 권위 계층의 순서에도 같이 적용된다」로 적었다 — Manager 판단 대상.
+- `.claude/CLAUDE.md` · 루트 `CLAUDE.md` 의 SDD 순서 문장(「CodeGraphContext 보조 문맥」)은 이 change 에서 고치지 않았다(미러 동기 범위 밖, 계약에 없음).
