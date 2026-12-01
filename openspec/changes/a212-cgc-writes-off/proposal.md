@@ -47,6 +47,11 @@ CodeGraphContext(CGC) DB `~/.codegraphcontext/global` 은 모든 프로젝트가
 ## Impact
 
 - 위험 등급: 도구(비 High-risk). 주문 · 손절 · 익절 · 사이징 · Guardian · 원장 · 대사 · 인증 · 체결 경로와 게이트 판정 로직 불변.
-- 영향 파일: `tools/sdd/sdd_sync.py`, `tools/sdd-history/refresh_indexes.py`, 두 시험 파일, `docs/WORKFLOW.md`, 이 change · PM.
+- 영향 파일: `tools/sdd/sdd_sync.py`, `tools/sdd-history/refresh_indexes.py`, `tools/sdd/sdd_doctor.py`, `.claude/settings.json`,
+  시험 세 파일(`tools/sdd/test_sdd_sync.py` · `tools/sdd/test_sdd_doctor.py` · `tools/sdd-history/test_sdd_history.py`), `docs/WORKFLOW.md`, 이 change · PM.
 - Go diff 0 → gate ⑤ 대상 기존 Go 함수 0.
-- 행동 변화: 플래그 없는 워크스테이션에서 `make sdd-sync` 는 CGC 만으로 incomplete 가 되지 않는다. `make sdd-check` 의 CGC advisory 경고는 그대로 남는다.
+- 행동 변화:
+  - 플래그 없는 워크스테이션에서 저장 훅 · post-commit · `make sdd-sync`(`--full` 포함)가 cgc 를 부르지 않고, `make sdd-sync` 는 CGC 만으로 incomplete 가 되지 않는다.
+    `make sdd-check` 의 CGC advisory 경고는 그대로 남는다.
+  - `codegraphcontext` CLI 없음: `sdd-doctor` FAIL rc 1 → WARN rc 0.
+  - `.claude/settings.json` 의 `codegraphcontext stats/report` 자동 허용 제거.

@@ -19,9 +19,10 @@ archive와 PM sync, 검증된 memory 승격 순서로 수행해야 한다(MUST).
 
 ### Requirement: CodeGraphContext 는 선택이고 TossOS 도구는 기본으로 부르지 않는다
 CodeGraphContext 보조 문맥의 선택성은 「Full SDD 단계의 완전한 실행」과 「Full SDD 권위 계층」 두 순서 모두에 적용되어야 한다(MUST).
-쓸 수 없으면 change 마다 `not-applicable` 사유 한 줄로 갈음한다. TossOS 도구(저장 훅 · post-commit 의 색인 갱신,
-`make sdd-sync`)는 `TOSSOS_CGC_ENABLED=1` 일 때만 `codegraphcontext` 를 실행해야 하며(MUST), 다른 값이나 미설정이면
-실행해서는 안 된다(MUST NOT). 그 건너뜀을 실패로도 신선한 갱신으로도 기록해서는 안 된다(MUST NOT).
+쓸 수 없으면 change 마다 `not-applicable` 사유 한 줄로 갈음한다. 색인 갱신 경로(저장 훅 · post-commit · `make sdd-sync`)는
+`TOSSOS_CGC_ENABLED=1` 일 때만 `codegraphcontext` 를 실행해야 하며(MUST), 다른 값이나 미설정이면 실행해서는 안 되고(MUST NOT),
+그 건너뜀을 실패로도 신선한 갱신으로도 기록해서는 안 된다(MUST NOT). `sdd-doctor` 는 `codegraphcontext --help` 로 설치만
+확인하고 없으면 경고만 한다(SHALL) — `--help` 는 DB 에 닿지 않는다.
 
 #### Scenario: CodeGraphContext 를 쓸 수 없는 change
 - **WHEN** CodeGraphContext 를 쓸 수 없는 상태에서 change 가 4·5단계에 이르면

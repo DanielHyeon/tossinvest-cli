@@ -477,6 +477,8 @@ TossOS SDD 계층에서 CodeGraphContext 는 **선택**이다 — 있으면 쓰�
   영향을 준다. redis 를 재시작할 때는 TossOS 훅을 포함한 모든 cgc 호출자를 먼저 멈춘다
   (LOADING 중 health check 가 소켓을 다시 지울 수 있다). 에이전트는 `~/.codegraphcontext` · redis ·
   cgc 프로세스를 건드리지 않는다. 복구 확인 뒤 `TOSSOS_CGC_ENABLED=1` 을 켜는 것도 사람 결정이다.
+  플래그를 켜기 전에: stats 실패가 전체 `index .` 로 넘어가는 갈래(`sdd_sync.py` — 켜면 Kùzu 잠금 오류에도 전체 색인)와
+  doctor/sync 판정 차이(켰는데 CLI 가 없으면 doctor 는 WARN 통과 · sync 는 실패)를 먼저 고친다(후속 change).
 
 ### 설치 상태 확인
 

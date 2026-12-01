@@ -16,7 +16,8 @@
 - 대상: `tools/sdd/sdd_sync.py` `sync()` 의 CGC 블록(줄 162-190), `tools/sdd-history/refresh_indexes.py` `refresh()` 의 cgc 줄(176).
 - 호출자(현재 HEAD `rg`): `sync()` ← `sdd_sync.main()`(`make sdd-sync` · `sdd-sync-full`), `refresh()` ← `refresh_indexes.run_worker()`
   ← `schedule()` ← `agent_save_hook.py` · `git_commit_event.py`(post-commit).
-- 바꾸지 않는 것: `sdd_doctor` 의 `codegraphcontext --help`, `check_index_freshness` 의 CGC advisory 경고, codegraph · GBrain 단계, 훅 등록.
+- 바꾸지 않는 것: `sdd_doctor` 의 `codegraphcontext --help` 탐침 명령 자체, `check_index_freshness` 의 CGC advisory 경고, codegraph · GBrain 단계, 훅 등록.
+  (2차 정정: doctor 의 **판정**은 바뀌었다 — CLI 가 없으면 FAIL rc 1 → WARN rc 0, 아래 수정 라운드 P3-4.)
 - 불변식: 플래그 `1` 이면 이전 명령 · 순서 · 실패 처리 그대로. 플래그 없음이면 cgc 프로세스 0.
 - 설정 · DB · journal 변경: 없음. rollback: 커밋 revert.
 - 안전 불변식 §0: 주문 · 토글 · 계좌 경로 무관 — 통과.
@@ -41,8 +42,8 @@
 ## 남은 위험 · 판단
 
 - `TOSSOS_CGC_ENABLED` 는 정확히 `"1"` 만 켬이다(`" 1"` · `true` 도 끔, 시험 고정). 기존 `TOSSOS_CONTEXT_GRAPH_SYNC` · `TOSSOS_TYPEDB_SYNC` 관례와 같다.
-- spec delta 는 「Full SDD 단계의 완전한 실행」만 MODIFIED 로 옮겼다. 「Full SDD 권위 계층」(SHALL 순서)은 본문이 길어 통째 옮기지 않고
-  수정된 요구사항에 「이 선택성은 권위 계층의 순서에도 같이 적용된다」로 적었다 — Manager 판단 대상.
+- 「Full SDD 권위 계층」(SHALL 순서)은 본문이 길어 MODIFIED 로 옮기지 않았다. 그 순서에도 CGC 선택성이 적용된다는 문장은
+  2차부터 ADDED 요구사항 「CodeGraphContext 는 선택이고 TossOS 도구는 기본으로 부르지 않는다」 본문에 있다(MODIFIED 「완전한 실행」에는 순서 목록 안 「(선택 …)」만).
 - `.claude/CLAUDE.md` · 루트 `CLAUDE.md` 의 SDD 순서 문장(「CodeGraphContext 보조 문맥」)은 이 change 에서 고치지 않았다(미러 동기 범위 밖, 계약에 없음).
 
 ## 적대적 리뷰 수정 라운드 (2026-12-02, 구현자 — Manager 지시 P2-1 · P2-2 · P3-1~5)
@@ -60,3 +61,14 @@
 - 2차 GREEN(`analysis/green-round2.out.txt`): `tools/sdd` 122 OK · `tools/sdd-history` 48 OK · `test_workflow_contract` 4 OK · `check_agent_config_sync` rc 0 · tracker `--check` rc 0 · strict valid.
 - 미실행: 실제 `make sdd-doctor`(내부에서 `codegraphcontext --help` 를 부르므로 cgc 실행 금지 규칙에 따라 돌리지 않음), `make sdd-check` · `make gate` · 전체 시험.
 - doctor 의 gbrain 항목은 건드리지 않음(a214).
+
+## gstack 리뷰 (2026-12-02, 판정 mergeable) — 처분
+
+| # | 지적 | 처분 |
+|---|---|---|
+| 1 | `proposal.md` Impact 의 영향 파일 · 행동 변화가 2차 변경(doctor · settings.json · 시험 세 파일)을 빠뜨림 | 고침(이번 커밋) |
+| 2 | `review.md` 의 「남은 위험」(권위 계층 문장 위치)과 Pre-Edit 「바꾸지 않는 것: sdd_doctor」가 2차 뒤 낡음 | 고침(이번 커밋) |
+| 3 | 플래그를 켜면 stats 의 rc≠0 이면 무엇이든(Kùzu 잠금 오류 포함) 전체 `codegraphcontext index .` 로 넘어감(`sdd_sync.py:185-189`, `test_with_the_flag_a_failed_stats_still_falls_back_to_index` 가 그 동작을 고정) | **플래그를 켜기 전 선행 조건(후속 change, 사용자 결정)** — a212 는 켬 동작을 이전 그대로 둔다는 계약이라 손대지 않음. WORKFLOW 복구 항목에 적음 |
+| 4 | `OPTIONAL_TOOLS` 는 플래그를 보지 않아, 플래그를 켰는데 CLI 가 없으면 doctor 는 통과하고 sdd-sync 는 `codegraphcontext missing` 으로 실패 | **플래그를 켜기 전 선행 조건(후속 change, 사용자 결정)** — WORKFLOW 복구 항목에 적음 |
+| 5 | spec ADDED 의 MUST NOT 주체가 「TossOS 도구」로 넓어 doctor `--help` 와 겹치고, doctor WARN 계약이 시나리오에만 있음 | 고침(이번 커밋) — 주체를 색인 갱신 경로(저장 훅 · post-commit · `make sdd-sync`)로 좁히고 doctor 문장을 본문으로 |
+| 6 | 루트 `CLAUDE.md` · `AGENTS.md` · `.claude/CLAUDE.md` 의 SDD 순서 문구가 CGC 를 필수처럼 적음 | CLAUDE.md 재구성 change 로 넘김(이 change 범위 밖) |
