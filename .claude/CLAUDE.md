@@ -179,22 +179,12 @@ TossOS는 실제 돈을 다루는 자동매매 제품이다. 아래 규칙은 �
 
 이 절은 SDD_SHARED 블록 **바깥**이다(`.codex/agents.md` 미러 대상이 아님).
 
-- **⚠ `codegraph affected` 는 이 저장소에서 Go 테스트를 못 찾는다. 기본값을 믿지 말 것.**
-  `affected` 는 공유 `isTestPath` 대신 CLI 안에 박힌 JS/TS 정규식 6개
-  (`.test.` · `.spec.` · `/__tests__/` · `/tests?/` · `/e2e/` · `/spec/`)로 테스트를 고른다.
-  Go 관례인 `foo_test.go` 는 밑줄 접미사라 **어느 패턴에도 걸리지 않는다**.
-  실측(2026-09-18, v1.6.0, `cmd/tossctl/adoptionsettings.go`):
-
-  ```text
-  기본 판별식          → 의존 1,732개를 탐색하고 테스트 1건
-                         (그마저 Go 가 아닌 auth-helper/tests/test_cli.py 가 /tests/ 로 걸린 것)
-  --filter '*_test.go' → 797건
-  ```
-  797 대 1 이다. **의존 탐색은 도달하고 판별식만 거른다** — 그래프가 빈 게 아니다.
-  → **우회(매번 이렇게)**: `codegraph affected <files> --filter '*_test.go'` 를 쓴다.
-  기본 실행만 보고 「영향받은 테스트 없음/거의 없음」이라 결론내지 않는다.
-  ※ upstream 수정은 issue #1507 → PR #1803(2026-09-08). 최신 릴리스 v1.6.0(2026-08-26)
-  이후라 **아직 어느 릴리스에도 없다.** 버전을 올린 뒤 재측정해 이 항목을 지운다.
+- **`codegraph affected` 는 1.6.7 부터 Go `_test.go` 를 기본값으로 찾는다.**
+  실측(2026-12-02, v1.6.7, 1.6.0 측정과 같은 파일 `cmd/tossctl/adoptionsettings.go`):
+  기본 → `_test.go` 972건, `--filter '*_test.go'` → 972건(같다).
+  `--filter '*_test.go'` 는 이제 필수가 아니지만 붙여도 해롭지 않다.
+  ※ 이력: 1.6.0 은 CLI 안에 박힌 JS/TS 전용 테스트 정규식을 써서 기본 1건 대 `--filter` 797건이었다
+  (2026-09-18). upstream 수정 PR #1803 은 1.6.1 에 들어갔다.
 - **색인 갱신자는 `PostToolUse(Write|Edit) → codegraph sync` 훅 하나다.**
   `.mcp.json` 의 `serve --mcp --path . --no-watch` 는 의도된 선택이고(이 저장소는 `/mnt/D` 위에 있다),
   watcher 를 켜면 갱신자가 둘이 된다. 2026-09-18 이전에는 이 훅이 없어서
@@ -205,3 +195,9 @@ TossOS는 실제 돈을 다루는 자동매매 제품이다. 아래 규칙은 �
   (여기 실측: **8 / 11,329 = 0.1%**). upstream 버그이고(issue #779 / PR #708) 수정은
   **1.0.0**(2026-06-12)부터다. 1.6.0 재색인 후 파일 간 해소 36.7%(go 34.7% · python 88.8% ·
   ts 93.3%), 엣지 123,131 → 143,869. 버전 없는 신뢰도 주장은 도구가 아니라 빌드에 대한 주장이다.
+  1.6.7 전체 재색인(2026-12-02, primary checkout `1713a1d8f`): `codegraph index .` rc 0 · 1분 40초 ·
+  파일 3,417 · 노드 59,142 · 엣지 202,023, `.codegraph/codegraph.db` 1.2 GB → 252 MB.
+  → **codegraph 버전을 올린 뒤에는 기댈 체크아웃마다 `codegraph index .` 전체 재색인**을 한다
+  (`sync` 아님 — 1.6.3 릴리스 노트). 색인은 체크아웃마다(`<repo>/.codegraph/`, 연결 worktree 도 각자)이고
+  바이너리와 `~/.codegraph/daemons/*.json` 등록부만 전역이다. 재색인 뒤 Claude Code 에서
+  `/mcp reconnect codegraph` — 업그레이드 전에 뜬 MCP 서버·데몬은 재연결 전까지 옛 버전으로 계속 응답한다.
