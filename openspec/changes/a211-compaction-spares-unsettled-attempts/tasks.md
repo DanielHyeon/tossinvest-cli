@@ -15,7 +15,7 @@
 
 ## 2. 구현(Opus — 1.6 뒤)
 
-- [ ] 2.1 **전제 P 증명**(design D2): 닫힌 · 완료 포지션의 exit intent 에 새 attempt 가 생기는 경로가 없음을 CodeGraph 호출자(`Prepare` ·
+- [x] 2.1 **전제 P 증명**(design D2): 닫힌 · 완료 포지션의 exit intent 에 새 attempt 가 생기는 경로가 없음을 CodeGraph 호출자(`Prepare` ·
   exit intent 생성 · 기동 따라잡기) + `tools/logic-map` AST 로 보임 → `analysis/ast-evidence/premise-p.md`. **증명 못 하면 멈추고 Manager 에게 돌아옴**
 - [ ] 2.2 RED: design D4 의 T1 · T2 · T3 · T6 · T7 · T8(백업 전) · T9 · T10 이 base 코드에서 실패함을 기록(실패 출력 원문 → `analysis/red.out.txt`)
 - [ ] 2.3 GREEN: D2 술어 변수 · 주석, D3 시작 줄 · 모든 경로 끝 줄 · `open` seam · 도움말, D4 픽스처 U 이동(공유 `insertAttempt` 는 그대로). T4 · T5 · T8(busy) 함께
