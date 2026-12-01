@@ -11,17 +11,17 @@
 
 ## 2. 시험(RED)
 
-- [ ] 2.1 `tools/sdd/test_sdd_sync.py`: 플래그 미설정 · `0` · `yes` → codegraphcontext 명령 0 · 건너뜀 한 줄 · failures/successes 에 CGC 없음,
-  플래그 `1` → stats 뒤 update(정상) / index(stats 실패) 그대로. CGC 를 켠 채 쓰인 기존 시험 5 개는 `TOSSOS_CGC_ENABLED=1` 로 고정.
-- [ ] 2.2 `tools/sdd-history/test_sdd_history.py`: `refresh()` 가 플래그 미설정 · `0` 이면 codegraphcontext 를 안 부르고 codegraph sync 는 부름, `1` 이면 부름.
-- [ ] 2.3 RED 원문 `analysis/red.out.txt`.
+- [x] 2.1 `tools/sdd/test_sdd_sync.py`: 플래그 미설정 · `0` · `yes` → codegraphcontext 명령 0 · 건너뜀 한 줄 · failures/successes 에 CGC 없음,
+  플래그 `1` → stats 뒤 update(정상) / index(stats 실패) 그대로. CGC 를 켠 채 쓰인 기존 시험 — `test_sdd_sync.py` 4 개 · `test_sdd_doctor.py` `test_sync_reports_all_missing_indexers` 1 개 — 는 `TOSSOS_CGC_ENABLED=1` 로 고정.
+- [x] 2.2 `tools/sdd-history/test_sdd_history.py`: `refresh()` 가 플래그 미설정 · `0` 이면 codegraphcontext 를 안 부르고 codegraph sync 는 부름, `1` 이면 부름.
+- [x] 2.3 RED 원문 `analysis/red.out.txt`.
 
 ## 3. 구현(GREEN)
 
-- [ ] 3.1 `refresh_indexes.refresh`: `TOSSOS_CGC_ENABLED == "1"` 일 때만 cgc 줄.
-- [ ] 3.2 `sdd_sync.sync`: 끔이면 CGC 블록 전체를 건너뛰고 한 줄 출력, failures · successes 불변.
-- [ ] 3.3 GREEN 원문 `analysis/green.out.txt` — 두 discover + `check_agent_config_sync.py`.
-- [ ] 3.4 호출 자리 전수 `rg -n 'codegraphcontext|\bcgc\b' tools/ Makefile .githooks/ .github/ scripts/` → `analysis/call-sites.txt`.
+- [x] 3.1 `refresh_indexes.refresh`: `TOSSOS_CGC_ENABLED == "1"` 일 때만 cgc 줄.
+- [x] 3.2 `sdd_sync.sync`: 끔이면 CGC 블록 전체를 건너뛰고 한 줄 출력, failures · successes 불변.
+- [x] 3.3 GREEN 원문 `analysis/green.out.txt` — 두 discover + `check_agent_config_sync.py`.
+- [x] 3.4 호출 자리 전수 `rg -n 'codegraphcontext|\bcgc\b' tools/ Makefile .githooks/ .github/ scripts/` → `analysis/call-sites.txt`.
 
 ## 4. 문서
 

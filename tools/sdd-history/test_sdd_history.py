@@ -275,6 +275,43 @@ class EventTests(unittest.TestCase):
                 self.assertEqual(refresh_indexes.run_worker(), 2)
                 self.assertTrue(refresh_indexes.LOCK.exists())
 
+    def refreshed_commands(self, flag):
+        """a212: 플래그 값 하나로 refresh() 를 돌려 실행하려던 명령 목록을 돌려줌(실제 실행 없음)."""
+        environment = {
+            key: value
+            for key, value in os.environ.items()
+            if key
+            not in {
+                "TOSSOS_CGC_ENABLED",
+                "TOSSOS_CONTEXT_GRAPH_SYNC",
+                "TOSSOS_TYPEDB_SYNC",
+            }
+        }
+        if flag is not None:
+            environment["TOSSOS_CGC_ENABLED"] = flag
+        with mock.patch.dict(os.environ, environment, clear=True), mock.patch.object(
+            refresh_indexes, "run_command"
+        ) as run_command:
+            refresh_indexes.refresh({"agent-saves"})
+        return [call.args[0] for call in run_command.call_args_list]
+
+    def test_refresh_sends_no_codegraphcontext_write_without_the_flag(self):
+        # 저장 훅 · post-commit 이 예약하는 갱신이 공유 CGC DB 에 쓰면 안 됨.
+        for flag in (None, "0", "", "yes"):
+            with self.subTest(flag=flag):
+                commands = self.refreshed_commands(flag)
+                self.assertNotIn("codegraphcontext", [command[0] for command in commands])
+                self.assertIn(["codegraph", "sync", ".", "--quiet"], commands)
+
+    def test_refresh_keeps_the_codegraphcontext_update_with_the_flag(self):
+        self.assertEqual(
+            self.refreshed_commands("1"),
+            [
+                ["codegraph", "sync", ".", "--quiet"],
+                ["codegraphcontext", "update", ".", "--quiet"],
+            ],
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

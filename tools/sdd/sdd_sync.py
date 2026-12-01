@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import shutil
 import subprocess
 import sys
@@ -159,7 +160,15 @@ def sync(full: bool = False, include_gbrain: bool = True) -> list[str]:
     else:
         failures.append("codegraph missing")
 
-    if shutil.which("codegraphcontext"):
+    # CGC DB(~/.codegraphcontext/global)는 모든 프로젝트가 공유하므로 명시적으로 켰을 때만 건드림(a212).
+    # 끔이면 stats 조차 부르지 않음 — stats 실패가 곧 전체 `index .` 쓰기로 이어지기 때문임.
+    # 건너뜀은 실패(incomplete)도 신선한 갱신(index-state 기록)도 아님.
+    if os.environ.get("TOSSOS_CGC_ENABLED") != "1":
+        print(
+            "codegraphcontext: 건너뜀 — TOSSOS_CGC_ENABLED≠1"
+            "(docs/WORKFLOW.md 「CodeGraphContext 현재 상태」)"
+        )
+    elif shutil.which("codegraphcontext"):
         try:
             stats = subprocess.run(
                 ["codegraphcontext", "stats", "."],

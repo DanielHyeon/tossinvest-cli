@@ -1,0 +1,67 @@
+# a212 호출 자리 전수 — 2026-12-02T02:56:38+09:00, 워킹트리(base 1a161bda9 + a212 편집)
+$ rg -n 'codegraphcontext|\bcgc\b' tools/ Makefile .githooks/ .github/ scripts/
+tools/sdd-history/test_sdd_history.py:298:    def test_refresh_sends_no_codegraphcontext_write_without_the_flag(self):
+tools/sdd-history/test_sdd_history.py:303:                self.assertNotIn("codegraphcontext", [command[0] for command in commands])
+tools/sdd-history/test_sdd_history.py:306:    def test_refresh_keeps_the_codegraphcontext_update_with_the_flag(self):
+tools/sdd-history/test_sdd_history.py:311:                ["codegraphcontext", "update", ".", "--quiet"],
+tools/sdd-history/refresh_indexes.py:176:    # 공유 CGC DB(~/.codegraphcontext/global)에 쓰는 명령이라 명시적으로 켰을 때만 실행함(a212).
+tools/sdd-history/refresh_indexes.py:178:        run_command(["codegraphcontext", "update", ".", "--quiet"], 300)
+tools/sdd/test_sdd_doctor.py:271:        self.assertIn("codegraphcontext missing", failures)
+tools/sdd/check_index_freshness.py:17:ADVISORY_INDEXES = ("codegraphcontext", "gbrain")
+tools/sdd/sdd_sync.py:163:    # CGC DB(~/.codegraphcontext/global)는 모든 프로젝트가 공유하므로 명시적으로 켰을 때만 건드림(a212).
+tools/sdd/sdd_sync.py:168:            "codegraphcontext: 건너뜀 — TOSSOS_CGC_ENABLED≠1"
+tools/sdd/sdd_sync.py:171:    elif shutil.which("codegraphcontext"):
+tools/sdd/sdd_sync.py:174:                ["codegraphcontext", "stats", "."],
+tools/sdd/sdd_sync.py:182:            print("  codegraphcontext stats timed out")
+tools/sdd/sdd_sync.py:183:            failures.append("codegraphcontext")
+tools/sdd/sdd_sync.py:189:                command = ["codegraphcontext", "index", "."]
+tools/sdd/sdd_sync.py:191:                command = ["codegraphcontext", "index", ".", "--force"]
+tools/sdd/sdd_sync.py:193:                command = ["codegraphcontext", "update", ".", "--quiet"]
+tools/sdd/sdd_sync.py:195:                failures.append("codegraphcontext")
+tools/sdd/sdd_sync.py:197:                successes.add("codegraphcontext")
+tools/sdd/sdd_sync.py:199:        failures.append("codegraphcontext missing")
+tools/sdd/sdd_doctor.py:19:    "codegraphcontext": ("codegraphcontext", "--help"),
+tools/sdd/check_agent_config_sync.py:111:        "Bash(codegraphcontext *)",
+tools/sdd/test_sdd_sync.py:49:            self.assertIn("codegraphcontext", failures)
+tools/sdd/test_sdd_sync.py:78:        with mock.patch.object(sdd_sync.shutil, "which", lambda name: name != "codegraphcontext"), \
+tools/sdd/test_sdd_sync.py:106:            lambda name: name != "codegraphcontext",
+tools/sdd/test_sdd_sync.py:173:            args=["codegraphcontext", "stats", "."],
+tools/sdd/test_sdd_sync.py:208:        record.assert_called_once_with({"codegraph", "codegraphcontext"})
+tools/sdd/test_sdd_sync.py:212:            args=["codegraphcontext", "stats", "."],
+tools/sdd/test_sdd_sync.py:247:        record.assert_called_once_with({"codegraph", "codegraphcontext"})
+tools/sdd/test_sdd_sync.py:251:            args=["codegraphcontext", "stats", "."],
+tools/sdd/test_sdd_sync.py:294:        record.assert_called_once_with({"codegraph", "codegraphcontext"})
+tools/sdd/test_sdd_sync.py:310:    CGC DB `~/.codegraphcontext/global` 은 모든 프로젝트가 공유하고 지금 고장이다
+tools/sdd/test_sdd_sync.py:321:                args=["codegraphcontext", "stats", "."],
+tools/sdd/test_sdd_sync.py:339:    def test_without_the_flag_no_codegraphcontext_command_runs(self) -> None:
+tools/sdd/test_sdd_sync.py:343:                cgc = [command for command in commands if command[0] == "codegraphcontext"]
+tools/sdd/test_sdd_sync.py:344:                self.assertEqual(cgc, [], "플래그 없이 공유 CGC DB 에 명령이 나갔다")
+tools/sdd/test_sdd_sync.py:350:                    "codegraphcontext: 건너뜀 — TOSSOS_CGC_ENABLED≠1", printed
+tools/sdd/test_sdd_sync.py:357:            None, which=lambda name: None if name == "codegraphcontext" else "/usr/bin/x"
+tools/sdd/test_sdd_sync.py:364:        cgc = [command for command in commands if command[0] == "codegraphcontext"]
+tools/sdd/test_sdd_sync.py:366:            cgc,
+tools/sdd/test_sdd_sync.py:368:                ["codegraphcontext", "stats", "."],
+tools/sdd/test_sdd_sync.py:369:                ["codegraphcontext", "update", ".", "--quiet"],
+tools/sdd/test_sdd_sync.py:373:        self.assertEqual(recorded, {"codegraph", "codegraphcontext"})
+tools/sdd/test_sdd_sync.py:378:            args=["codegraphcontext", "stats", "."],
+tools/sdd/test_sdd_sync.py:384:        cgc = [command for command in commands if command[0] == "codegraphcontext"]
+tools/sdd/test_sdd_sync.py:386:            cgc,
+tools/sdd/test_sdd_sync.py:387:            [["codegraphcontext", "stats", "."], ["codegraphcontext", "index", "."]],
+tools/sdd/test_sdd_sync.py:392:        self.assertIn("codegraphcontext", failures)
+tools/sdd/test_sdd_sync.py:397:            "1", which=lambda name: None if name == "codegraphcontext" else "/usr/bin/x"
+tools/sdd/test_sdd_sync.py:399:        self.assertIn("codegraphcontext missing", failures)
+tools/sdd/test_sdd_sync.py:450:        with mock.patch.object(sdd_sync.shutil, "which", lambda name: name != "codegraphcontext"), \
+tools/sdd/test_sdd_sync.py:474:        with mock.patch.object(sdd_sync.shutil, "which", lambda name: name != "codegraphcontext"), \
+rc=0
+
+# 보조: 훅 · MCP 설정
+$ rg -n 'codegraphcontext|\bcgc\b' .claude/settings.json .codex/hooks.json .codex/config.toml .mcp.json
+.claude/settings.json:14:      "Bash(codegraphcontext stats *)",
+.claude/settings.json:15:      "Bash(codegraphcontext report *)",
+
+# 분류(시험 파일 제외 생산 자리)
+- 실행 · 쓰기: tools/sdd-history/refresh_indexes.py:178 (update) — TOSSOS_CGC_ENABLED=="1" 안에만.
+- 실행 · 쓰기: tools/sdd/sdd_sync.py:174(stats) · 189/191(index) · 193(update) — `elif` 갈래, 플래그 ≠ "1" 이면 닿지 않음.
+- 실행 · 읽기: tools/sdd/sdd_doctor.py:19 `codegraphcontext --help` — 계약상 불변.
+- 호출 아님: tools/sdd/check_index_freshness.py:17 (index-state advisory 이름), tools/sdd/check_agent_config_sync.py:111 · .claude/settings.json:14-15 (권한 허용 문자열).
+- Makefile · .githooks/ · .github/ · scripts/: 0.

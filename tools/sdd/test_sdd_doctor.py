@@ -262,7 +262,10 @@ class SDDDoctorTests(unittest.TestCase):
         self.assertIn("probe unavailable", status["detail"])
 
     def test_sync_reports_all_missing_indexers(self) -> None:
-        with mock.patch("sdd_sync.shutil.which", return_value=None):
+        # CGC 를 켠 경우의 이전 동작을 고정함 — 끔이면 CGC 는 아예 검사하지 않음(a212).
+        with mock.patch.dict(os.environ, {"TOSSOS_CGC_ENABLED": "1"}), mock.patch(
+            "sdd_sync.shutil.which", return_value=None
+        ):
             failures = sdd_sync.sync(include_gbrain=True)
         self.assertIn("codegraph missing", failures)
         self.assertIn("codegraphcontext missing", failures)
