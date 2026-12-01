@@ -1,0 +1,181 @@
+# a212 RED — 생산 코드 편집 전(1a161bda9 + 시험 편집만), 2026-12-02T02:55:06+09:00, Python 3.12.3
+$ python3 -m unittest discover -s tools/sdd -p 'test_*.py'
+...............................................................................................FFFFFFF..........source registration failed
+..[gbrain-project] busy: owner pid=456 command='gbrain serve'
+.schema read failed
+........
+======================================================================
+FAIL: test_without_the_flag_a_missing_cli_is_not_a_failure (test_sdd_sync.CodeGraphContextFlagTest.test_without_the_flag_a_missing_cli_is_not_a_failure)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/daniel/tossos-work/a212/tools/sdd/test_sdd_sync.py", line 359, in test_without_the_flag_a_missing_cli_is_not_a_failure
+    self.assertEqual(failures, [])
+AssertionError: Lists differ: ['codegraphcontext missing'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'codegraphcontext missing'
+
+- ['codegraphcontext missing']
++ []
+
+======================================================================
+FAIL: test_without_the_flag_no_codegraphcontext_command_runs (test_sdd_sync.CodeGraphContextFlagTest.test_without_the_flag_no_codegraphcontext_command_runs) (flag=None)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/daniel/tossos-work/a212/tools/sdd/test_sdd_sync.py", line 344, in test_without_the_flag_no_codegraphcontext_command_runs
+    self.assertEqual(cgc, [], "플래그 없이 공유 CGC DB 에 명령이 나갔다")
+AssertionError: Lists differ: [['codegraphcontext', 'stats', '.'], ['cod[37 chars]et']] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+['codegraphcontext', 'stats', '.']
+
++ []
+- [['codegraphcontext', 'stats', '.'],
+-  ['codegraphcontext', 'update', '.', '--quiet']] : 플래그 없이 공유 CGC DB 에 명령이 나갔다
+
+======================================================================
+FAIL: test_without_the_flag_no_codegraphcontext_command_runs (test_sdd_sync.CodeGraphContextFlagTest.test_without_the_flag_no_codegraphcontext_command_runs) (flag='0')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/daniel/tossos-work/a212/tools/sdd/test_sdd_sync.py", line 344, in test_without_the_flag_no_codegraphcontext_command_runs
+    self.assertEqual(cgc, [], "플래그 없이 공유 CGC DB 에 명령이 나갔다")
+AssertionError: Lists differ: [['codegraphcontext', 'stats', '.'], ['cod[37 chars]et']] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+['codegraphcontext', 'stats', '.']
+
++ []
+- [['codegraphcontext', 'stats', '.'],
+-  ['codegraphcontext', 'update', '.', '--quiet']] : 플래그 없이 공유 CGC DB 에 명령이 나갔다
+
+======================================================================
+FAIL: test_without_the_flag_no_codegraphcontext_command_runs (test_sdd_sync.CodeGraphContextFlagTest.test_without_the_flag_no_codegraphcontext_command_runs) (flag='')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/daniel/tossos-work/a212/tools/sdd/test_sdd_sync.py", line 344, in test_without_the_flag_no_codegraphcontext_command_runs
+    self.assertEqual(cgc, [], "플래그 없이 공유 CGC DB 에 명령이 나갔다")
+AssertionError: Lists differ: [['codegraphcontext', 'stats', '.'], ['cod[37 chars]et']] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+['codegraphcontext', 'stats', '.']
+
++ []
+- [['codegraphcontext', 'stats', '.'],
+-  ['codegraphcontext', 'update', '.', '--quiet']] : 플래그 없이 공유 CGC DB 에 명령이 나갔다
+
+======================================================================
+FAIL: test_without_the_flag_no_codegraphcontext_command_runs (test_sdd_sync.CodeGraphContextFlagTest.test_without_the_flag_no_codegraphcontext_command_runs) (flag='yes')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/daniel/tossos-work/a212/tools/sdd/test_sdd_sync.py", line 344, in test_without_the_flag_no_codegraphcontext_command_runs
+    self.assertEqual(cgc, [], "플래그 없이 공유 CGC DB 에 명령이 나갔다")
+AssertionError: Lists differ: [['codegraphcontext', 'stats', '.'], ['cod[37 chars]et']] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+['codegraphcontext', 'stats', '.']
+
++ []
+- [['codegraphcontext', 'stats', '.'],
+-  ['codegraphcontext', 'update', '.', '--quiet']] : 플래그 없이 공유 CGC DB 에 명령이 나갔다
+
+======================================================================
+FAIL: test_without_the_flag_no_codegraphcontext_command_runs (test_sdd_sync.CodeGraphContextFlagTest.test_without_the_flag_no_codegraphcontext_command_runs) (flag='true')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/daniel/tossos-work/a212/tools/sdd/test_sdd_sync.py", line 344, in test_without_the_flag_no_codegraphcontext_command_runs
+    self.assertEqual(cgc, [], "플래그 없이 공유 CGC DB 에 명령이 나갔다")
+AssertionError: Lists differ: [['codegraphcontext', 'stats', '.'], ['cod[37 chars]et']] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+['codegraphcontext', 'stats', '.']
+
++ []
+- [['codegraphcontext', 'stats', '.'],
+-  ['codegraphcontext', 'update', '.', '--quiet']] : 플래그 없이 공유 CGC DB 에 명령이 나갔다
+
+======================================================================
+FAIL: test_without_the_flag_no_codegraphcontext_command_runs (test_sdd_sync.CodeGraphContextFlagTest.test_without_the_flag_no_codegraphcontext_command_runs) (flag=' 1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/daniel/tossos-work/a212/tools/sdd/test_sdd_sync.py", line 344, in test_without_the_flag_no_codegraphcontext_command_runs
+    self.assertEqual(cgc, [], "플래그 없이 공유 CGC DB 에 명령이 나갔다")
+AssertionError: Lists differ: [['codegraphcontext', 'stats', '.'], ['cod[37 chars]et']] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+['codegraphcontext', 'stats', '.']
+
++ []
+- [['codegraphcontext', 'stats', '.'],
+-  ['codegraphcontext', 'update', '.', '--quiet']] : 플래그 없이 공유 CGC DB 에 명령이 나갔다
+
+----------------------------------------------------------------------
+Ran 118 tests in 11.783s
+
+FAILED (failures=7)
+[sdd-sync] GBrain source 'tossos-x' is registered at /mnt/D/project/axipient/TossOS, not /home/daniel/tossos-work/a212. Sync would read the old path. Repair is destructive (it deletes this source's pages, then re-indexes):
+  python3 /home/daniel/tossos-work/a212/tools/sdd/gbrain_project.py sources remove tossos-x --confirm-destructive
+  python3 /home/daniel/tossos-work/a212/tools/sdd/gbrain_project.py sources add tossos-x --path /home/daniel/tossos-work/a212
++ /usr/bin/python3 /home/daniel/tossos-work/a212/tools/sdd/gbrain_project.py sync --source tossos-x --strategy code --no-embed --yes
+SOURCES
+───────
+  default               federated          0 pages  never synced
+  tossos-x              isolated        4261 pages  never synced
+                        /home/daniel/tossos-work/a212
+[sdd-sync] WARN: GBrain advisory busy; keeping its previous freshness ([gbrain-project] busy: owner pid=123 command='gbrain serve' home=/tmp/project/.sdd/gbrain-home)
+  codegraphcontext stats timed out
+  codegraphcontext stats timed out
++ /usr/bin/python3 /home/daniel/tossos-work/a212/tools/sdd/gbrain_project.py sources add tossos-x --path /home/daniel/tossos-work/a212
+[sdd-sync] GBrain source probe failed: schema read failed
++ /usr/bin/python3 /home/daniel/tossos-work/a212/tools/sdd/gbrain_project.py sync --source tossos-x --strategy code --no-embed --yes
+[sdd-sync] WARN: GBrain advisory busy; keeping its previous freshness ([gbrain-project] busy: owner pid=456 command='gbrain serve')
++ /usr/bin/python3 /tmp/tmpzzyohsr9/repo/tools/sdd/gbrain_project.py sources list
+rc=1
+$ python3 -m unittest discover -s tools/sdd-history -p 'test_*.py'
+...............................[sdd-hook] warning: offline
+...[commit-event] warning: offline
+..[context-graph] CCG adapter failed; its checkpoint was not advanced
+........FFFF...
+======================================================================
+FAIL: test_refresh_sends_no_codegraphcontext_write_without_the_flag (test_sdd_history.EventTests.test_refresh_sends_no_codegraphcontext_write_without_the_flag) (flag=None)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/daniel/tossos-work/a212/tools/sdd-history/test_sdd_history.py", line 303, in test_refresh_sends_no_codegraphcontext_write_without_the_flag
+    self.assertNotIn("codegraphcontext", [command[0] for command in commands])
+AssertionError: 'codegraphcontext' unexpectedly found in ['codegraph', 'codegraphcontext']
+
+======================================================================
+FAIL: test_refresh_sends_no_codegraphcontext_write_without_the_flag (test_sdd_history.EventTests.test_refresh_sends_no_codegraphcontext_write_without_the_flag) (flag='0')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/daniel/tossos-work/a212/tools/sdd-history/test_sdd_history.py", line 303, in test_refresh_sends_no_codegraphcontext_write_without_the_flag
+    self.assertNotIn("codegraphcontext", [command[0] for command in commands])
+AssertionError: 'codegraphcontext' unexpectedly found in ['codegraph', 'codegraphcontext']
+
+======================================================================
+FAIL: test_refresh_sends_no_codegraphcontext_write_without_the_flag (test_sdd_history.EventTests.test_refresh_sends_no_codegraphcontext_write_without_the_flag) (flag='')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/daniel/tossos-work/a212/tools/sdd-history/test_sdd_history.py", line 303, in test_refresh_sends_no_codegraphcontext_write_without_the_flag
+    self.assertNotIn("codegraphcontext", [command[0] for command in commands])
+AssertionError: 'codegraphcontext' unexpectedly found in ['codegraph', 'codegraphcontext']
+
+======================================================================
+FAIL: test_refresh_sends_no_codegraphcontext_write_without_the_flag (test_sdd_history.EventTests.test_refresh_sends_no_codegraphcontext_write_without_the_flag) (flag='yes')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/daniel/tossos-work/a212/tools/sdd-history/test_sdd_history.py", line 303, in test_refresh_sends_no_codegraphcontext_write_without_the_flag
+    self.assertNotIn("codegraphcontext", [command[0] for command in commands])
+AssertionError: 'codegraphcontext' unexpectedly found in ['codegraph', 'codegraphcontext']
+
+----------------------------------------------------------------------
+Ran 48 tests in 5.678s
+
+FAILED (failures=4)
+rc=1

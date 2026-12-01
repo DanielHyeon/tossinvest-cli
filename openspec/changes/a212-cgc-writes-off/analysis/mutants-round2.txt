@@ -1,0 +1,32 @@
+# a212 2차 변이 — 사본(워킹트리 아님, 스크래치패드), 원본 tools 는 HEAD d6884fdd8 + 2차 시험 편집, 2026-12-02T03:07:01+09:00
+# 시험=head 는 d6884fdd8 의 시험 파일(1차), 시험=new 는 2차 시험.
+## control / 시험=new / test_sdd_sync.CodeGraphContextFlagTest
+Ran 7 tests in 0.024s
+OK
+## control / 시험=new / test_sdd_history.EventTests
+Ran 17 tests in 0.021s
+OK
+## M1-full-bypass / 시험=head / test_sdd_sync.CodeGraphContextFlagTest
+Ran 6 tests in 0.013s
+OK
+## M1-full-bypass / 시험=new / test_sdd_sync.CodeGraphContextFlagTest
+FAIL: test_without_the_flag_a_full_sync_sends_no_codegraphcontext_command (test_sdd_sync.CodeGraphContextFlagTest.test_without_the_flag_a_full_sync_sends_no_codegraphcontext_command) (flag=None)
+FAIL: test_without_the_flag_a_full_sync_sends_no_codegraphcontext_command (test_sdd_sync.CodeGraphContextFlagTest.test_without_the_flag_a_full_sync_sends_no_codegraphcontext_command) (flag='0')
+FAIL: test_without_the_flag_a_full_sync_sends_no_codegraphcontext_command (test_sdd_sync.CodeGraphContextFlagTest.test_without_the_flag_a_full_sync_sends_no_codegraphcontext_command) (flag='true')
+Ran 7 tests in 0.018s
+FAILED (failures=3)
+## M2-strip / 시험=head / test_sdd_history.EventTests
+Ran 17 tests in 0.016s
+OK
+## M2-strip / 시험=new / test_sdd_history.EventTests
+FAIL: test_refresh_sends_no_codegraphcontext_write_without_the_flag (test_sdd_history.EventTests.test_refresh_sends_no_codegraphcontext_write_without_the_flag) (flag=' 1')
+FAIL: test_refresh_sends_no_codegraphcontext_write_without_the_flag (test_sdd_history.EventTests.test_refresh_sends_no_codegraphcontext_write_without_the_flag) (flag='1 ')
+Ran 17 tests in 0.035s
+FAILED (failures=2)
+## M3-truthy / 시험=head / test_sdd_history.EventTests
+Ran 17 tests in 0.027s
+OK
+## M3-truthy / 시험=new / test_sdd_history.EventTests
+FAIL: test_refresh_sends_no_codegraphcontext_write_without_the_flag (test_sdd_history.EventTests.test_refresh_sends_no_codegraphcontext_write_without_the_flag) (flag='true')
+Ran 17 tests in 0.019s
+FAILED (failures=1)
