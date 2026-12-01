@@ -54,6 +54,14 @@
 - Go diff 0(생산 · 시험 모두). gate ⑤ 대상 기존 함수 0.
 - 효과(병합 뒤 main CI run 으로만 증명됨): 세 job 의 위 네 원인이 사라진다. 그 뒤에 가려져 있던 다른 실패가 나올 수 있다 — 첫 실패는 수리 범위가 아니다.
 
+## 수락 기준 정정 (2026-12-02, 사용자 「권장대로」)
+
+- ~~원래 기준: 병합 뒤 main CI run 에서 세 job(`test-and-build` · `seam-tagged-tests` · `sdd-checks`) 모두 success.~~
+- **대체 기준**: 네 환경 원인(1 PEP 701 Python · 2 GOROOT 쓰기 비트 · 3 얕은 checkout frozen base · 4 빈 모듈 캐시)이 병합 뒤 run 46744562890(main `d477631e7`)으로
+  해소됨 — `sdd-checks` · `test-and-build` success, `seam-tagged-tests` 는 환경 단계(Go 사본 · 진단 · `go mod download`)를 모두 통과하고 시험 스위트를 끝까지 돈다.
+- seam job 의 남은 실패(`internal/app/engine` `TestTwoFamiliesRacingForOneOwnerScopeLeaveOneTransaction`, 로컬 `-cpu=1` 재현)는 네 원인 뒤에 숨어 있던 시각 의존
+  High-risk 시험이므로 이 change 범위를 넓히지 않고 새 change a215(예정)로 넘긴다. 원문: `analysis/ci-logs/run-46744562890-*.txt` · `analysis/verify/seam-race-test-cpu.txt`.
+
 ## not-applicable / 적용
 
 - Function Logic Map: not-applicable — 기존 Go 함수 본문 변경 0. 원인 주장은 `tools/logic-map` AST(`analysis/ast-evidence/`)를 먼저 뽑아 근거로 썼다.

@@ -53,7 +53,17 @@
 
 ## 남은 것 — 병합 뒤 main CI run 으로만 증명됨 (사용자 선택 「병합 뒤 확인」)
 
+> **병합 뒤 확인(2026-12-02, run 46744562890 = main `d477631e7`, task 3.2)**: 아래 넷 중 셋은 답이 났다.
+> 세 job 초록 — **아님**: `sdd-checks` · `test-and-build` success, `seam-tagged-tests` failure(네 원인 뒤에 숨은 시각 의존 High-risk 시험 하나,
+> `internal/app/engine` `TestTwoFamiliesRacingForOneOwnerScopeLeaveOneTransaction`). 사용자 「권장대로」(2026-12-02)로 수락 기준을 「네 환경 원인 해소」로
+> 대체하고(proposal 「수락 기준 정정」) 그 시험은 a215(예정)로 넘김. setup-go 배포 루트는 `runner 777`(추정 확인). `sdd-checks` 의 `make sdd-test` 는 러너에서
+> 처음 돌아 통과. 원문 `analysis/ci-logs/run-46744562890-{summary,excerpt}.txt`, 로컬 cpu 축 `analysis/verify/seam-race-test-cpu.txt`.
+
 - 세 job 의 초록. 브랜치 push 로는 CI 가 돌지 않고(트리거 `push: main` · `pull_request`), PR 은 열지 않으므로 증명 시점은 main 병합 뒤 그 push run 이다.
 - setup-go 배포 루트의 실제 소유자 · 모드(`ci-root-cause.md` 의 **추정**) — 새 단계 첫 줄이 찍는다.
 - 네 원인 뒤에 가려진 다른 실패가 있는지 — 3 이 2 뒤에, 4 가 3 뒤에 숨어 있었듯이.
 - `sdd-checks` 는 2026-09-02 이후 `compileall` 을 넘은 적이 없다. 그래서 `make sdd-test`(Python 도구 시험 · `go test ./tools/logic-map`)가 러너(얕은 checkout · git 사용자 신원 없음)에서 **처음** 돈다 — 로컬 rc 0 은 전체 이력 · 개발자 git 설정에서 잰 것이라 모르는 실패가 날 수 있다. CI 초록은 여전히 main 병합 뒤 실제 run 으로만 증명된다.
+- **아직 CI 에서 한 번도 안 돈 단계**: `seam-tagged-tests` 의 `Run the race detector on the four-family runtime`(`make test-race`)는 run 46744562890 에서도 skipped —
+  앞 단계(`make test-seams`)가 실패하면 건너뛰므로 a215 가 그 시험을 고치기 전에는 CI 에서 돈 적이 없다. 로컬 게이트 ⑨ 에서만 돈다.
+- **a215(예정)**: `TestTwoFamiliesRacingForOneOwnerScopeLeaveOneTransaction` — 로컬 `-cpu=1` 매번 FAIL(문구 `:194 both families reported success`), CI(문구 `:201 … AUTHORITY_COLLECTION_FAILED … CAS changed`)
+  와 로컬 cpu=1 의 실패 문구가 다르다. High-risk(엔진 진입 승인) 경로라 이 change 는 시험 · 엔진 코드를 건드리지 않았다. 그 전까지 main CI 는 seam job 하나로 빨강이다.
