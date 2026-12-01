@@ -199,5 +199,7 @@ TossOS는 실제 돈을 다루는 자동매매 제품이다. 아래 규칙은 �
   파일 3,417 · 노드 59,142 · 엣지 202,023, `.codegraph/codegraph.db` 1.2 GB → 252 MB.
   → **codegraph 버전을 올린 뒤에는 기댈 체크아웃마다 `codegraph index .` 전체 재색인**을 한다
   (`sync` 아님 — 1.6.3 릴리스 노트). 색인은 체크아웃마다(`<repo>/.codegraph/`, 연결 worktree 도 각자)이고
-  바이너리와 `~/.codegraph/daemons/*.json` 등록부만 전역이다. 재색인 뒤 Claude Code 에서
-  `/mcp reconnect codegraph` — 업그레이드 전에 뜬 MCP 서버·데몬은 재연결 전까지 옛 버전으로 계속 응답한다.
+  바이너리와 `~/.codegraph/daemons/*.json` 등록부만 전역이다. 재색인 뒤 옛 버전 MCP 서버를 바꾸려면
+  터미널 CLI 세션에서는 `/mcp reconnect codegraph`, VS Code 확장 세션에서는 그 명령을 쓸 수 없으므로
+  (2026-12-02 실측) 새 Claude Code 세션을 연다(예: VS Code 「Developer: Reload Window」) — 업그레이드 전에 뜬
+  MCP 서버 · 데몬은 그때까지 옛 버전으로 계속 응답한다.
