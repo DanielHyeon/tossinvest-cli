@@ -37,3 +37,6 @@ test-and-build	Run Go tests	2026-12-01T17:10:06.0283213Z   GOTOOLCHAIN: local
 # 최근 100 run 결론 집계(gh run list --workflow ci.yml -L 100)
 oldest=2026-10-27T23:15:44Z newest=2026-12-01T17:09:47Z failure=100
 # 마지막 success: run 31918155768 (2026-08-16T00:49:48Z, a3671987b) — 그 뒤 조회 가능한 201 run 중 success 는 그 이전뿐
+
+# 같은 job 의 setup-go 캐시 복원 줄
+test-and-build	Set up Go	2026-12-01T17:10:05.6516602Z Cache is not found

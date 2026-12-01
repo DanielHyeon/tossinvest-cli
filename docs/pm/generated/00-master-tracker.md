@@ -19,7 +19,7 @@
     - STORY-TOS-a202 — 완료 게이트를 흔드는 기존 시험 2건(TestChildLockAndCrash · TestTheReplacedReaderIsClosed)이 자기 대상과 경합하지 않는다 [archived] → `a202-two-gate-tests-stop-racing-their-subject`
     - STORY-TOS-a210 — 시험 바이너리가 운영 audit(~/.local/share/tossos/audit.log)에 쓰지 않는다 — cmd/tossctl · 엔진 시험의 데이터 · 설정 기본 경로는 상자 안에 갇힌다 [archived] → `a210-engine-tests-stop-writing-the-live-audit-log`
     - STORY-TOS-a212 — TossOS 도구가 공유 CodeGraphContext DB 에 쓰지 않는다 — cgc 명령은 TOSSOS_CGC_ENABLED=1 일 때만, CGC 는 선택 계층 [in_progress] → `a212-cgc-writes-off`
-    - STORY-TOS-a213 — main CI 가 초록이 된다 — sdd-checks 는 Python 3.12, a112 시험은 전체 이력 checkout 과 root 소유 · 쓰기 금지 Go 사본으로 돈다(가드 · 시험 불변) [in_progress] → `a213-ci-green`
+    - STORY-TOS-a213 — main CI 가 초록이 된다 — sdd-checks 는 Python 3.12, a112 시험은 전체 이력 checkout · 모듈 전부 받은 캐시 · root 소유 쓰기 금지 Go 사본으로 돈다(가드 · 시험 불변) [in_progress] → `a213-ci-green`
 - EPIC-TOS-005 — Secure delivery and engineering operations [active]
   - FEAT-TOS-007 — Secure remote access and signed releases [active]
     - STORY-TOS-031 — Enable trusted-network VPN console access [archived] → `enable-vpn-console-access`

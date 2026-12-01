@@ -3,8 +3,9 @@
 조사 시점 2026-12-02, base `c261edb76`. CI 원문 발췌: `ci-logs/run-46699863759-excerpt.txt`
 (run 46699863759 = main `c261edb76`). 최근 100 run(2026-10-27 ~ 2026-12-01)이 모두 failure 이고, 마지막 success 는 run 31918155768(2026-08-16)이다.
 
-세 job 이 서로 다른 원인으로 실패한다. 1 · 2 는 main CI 로그에 보이는 첫 실패이고, 3 은 2 를 고친 뒤에야 드러나는 둘째 실패다(적대적 리뷰가 찾음).
-**첫 실패는 수리 범위가 아니다** — 순서대로 선 가드는 첫 실패만 보여 준다. 3 뒤에 또 다른 실패가 없다는 것은 실제 CI run 전에는 모른다.
+원인 넷이 job 두 묶음에 걸린다 — `sdd-checks` 에 1, `test-and-build` · `seam-tagged-tests` 에 2 · 3 · 4. 1 · 2 는 main CI 로그에 보이는 첫 실패이고,
+3 은 2 를 고친 뒤 드러나는 둘째 실패(적대적 리뷰), 4 는 그 뒤의 셋째 실패(gstack 리뷰)다.
+**첫 실패는 수리 범위가 아니다** — 순서대로 선 가드는 첫 실패만 보여 준다. 4 뒤에 또 다른 실패가 없다는 것은 실제 CI run 전에는 모른다.
 
 ## 1. `sdd-checks` — Python 3.11 에서 f-string 안 백슬래시
 
@@ -12,7 +13,7 @@
   `SyntaxError: f-string expression part cannot include a backslash` → `make: *** [Makefile:164: sdd-check-ci] Error 1`.
 - 원인 줄: `tools/logic-map/risk_pattern_report.py:44` 의 `f"{str(item.get('message', '')).replace('|', '\\|')} |"`.
   f-string 식 부분 안의 백슬래시는 PEP 701(Python 3.12)부터 허용된다. 3.11 은 그 식 전체(줄 43~44)를 닫는 괄호 줄 45 에서 거절한다.
-- CI 인터프리터: `.github/workflows/ci.yml` 의 `python-version: "3.11"`(base 25 줄 · 117 줄 — job `test-and-build` · `sdd-checks`).
+- CI 인터프리터: `.github/workflows/ci.yml` 의 `python-version: "3.11"`(base 25 줄 · 115 줄 — job `test-and-build` · `sdd-checks`).
   로그 `Successfully set up CPython (3.11.18)`.
 - **확인함**(로컬 재현, `verify/python-fstring.txt`): uv 의 3.11.15 는 같은 SyntaxError(rc 1), 워크스테이션의 유일한 시스템 인터프리터 3.12.3 은 rc 0.
 - 수리: CI 를 3.12 로 맞춘다. 소스는 그대로 둔다 — 개발 · 게이트가 도는 인터프리터가 3.12 이므로 CI 가 그것과 같아야 한다.
@@ -54,6 +55,18 @@
 - **확인함(git 호출 직접 실행, `verify/shallow-frozen-base.txt`)**: depth 1 · detached 사본에서 530 의 호출 rc 1 · 533 의 호출 rc 128,
   `fetch --unshallow` 뒤 둘 다 rc 0. 시험 자체를 얕은 사본에서 다시 돌리지는 않았다(리뷰어 원문으로 갈음).
 - 수리: `test-and-build` · `seam-tagged-tests` 의 checkout 에 `fetch-depth: 0`. `sdd-checks` 는 a112 시험을 돌지 않으므로 그대로.
+
+## 4. `test-and-build` · `seam-tagged-tests` — 빈 모듈 캐시에서 a112 의 오프라인 `go mod verify` 실패 (3 뒤에 숨은 셋째 실패)
+
+- a112 의 `verifyOfflineModuleClosure`(`tools/a112-mb-us-source/identity.go:204-221`)는 `prescribedBuildEnvironment`(`GOPROXY=off` · `GOENV=off` · `GOFLAGS=`)로
+  실제 GOMODCACHE 에 대해 `go mod verify` 를 돌린다. `go mod verify` 는 go.mod 의 **모든** 모듈을 캐시에서 찾는다.
+- `go test ./...` 는 쓰는 패키지의 모듈만 받는다. linux 패키지를 주지 않는 루트 모듈(coninput · mousetrap · go-localereader · go-strftime, go.mod 37 · 68 · 71 · 77 줄)은 받지 않는다.
+- CI 의 캐시: run 46699863759 test-and-build 의 setup-go 단계가 `Cache is not found`(**확인함**, `ci-logs/run-46699863759-excerpt.txt` 끝). setup-go 는 job 이 성공해야 캐시를 저장하고
+  마지막 success 는 2026-08-16 이므로 빈 캐시 러너가 기본값이다(**추정**: 그 사이 캐시 만료 · 키 불일치는 확인 안 함).
+- **확인함(`verify/cold-modcache.{sh,txt}`, 스크래치 캐시)**: go1.26.5 · go1.25.0 둘 다 — 빈 캐시 → `go list -deps -test ./...` rc 0(.mod 103 개) → 오프라인 verify rc 1
+  `github.com/erikgeiser/coninput@…: module lookup disabled by GOPROXY=off`; 빈 캐시 → `go mod download` rc 0(.mod 117 개) → verify rc 0 `all modules verified`.
+  a112 시험 자체를 빈 캐시에서 돌리지는 않았다(gstack 리뷰어 재현 보고로 갈음).
+- 수리: 두 job 에서 진단 단계 뒤 · 시험 단계 전에 `go mod download`.
 
 ## 수리 방향 (Manager 계약)
 

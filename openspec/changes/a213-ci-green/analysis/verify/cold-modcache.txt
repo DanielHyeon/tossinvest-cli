@@ -1,0 +1,19 @@
+# 2026-12-02T03:26:29+09:00 HEAD 704619593 — bash analysis/verify/cold-modcache.sh <scratch>/cold /usr/local/go/bin/go <scratch>/go1.25.0(toolchain 모듈, 스크래치 캐시에서 받음)
+######## /usr/local/go/bin/go — go version go1.26.5 linux/amd64
+== 음성 대조: 빈 캐시 → go list -deps -test ./... (go test 가 받는 만큼만) → 오프라인 verify
+list rc=0  .mod 파일 103
+go: github.com/erikgeiser/coninput@v0.0.0-20211004153227-1c3628e74d0f: module lookup disabled by GOPROXY=off
+verify rc=1
+== 수리: 빈 캐시 → go mod download → 오프라인 verify
+download rc=0  .mod 파일 117
+all modules verified
+verify rc=0
+######## <scratch>/cold/tc/golang.org/toolchain@v0.0.1-go1.25.0.linux-amd64/bin/go — go version go1.25.0 linux/amd64
+== 음성 대조: 빈 캐시 → go list -deps -test ./... (go test 가 받는 만큼만) → 오프라인 verify
+list rc=0  .mod 파일 103
+go: github.com/erikgeiser/coninput@v0.0.0-20211004153227-1c3628e74d0f: module lookup disabled by GOPROXY=off
+verify rc=1
+== 수리: 빈 캐시 → go mod download → 오프라인 verify
+download rc=0  .mod 파일 117
+all modules verified
+verify rc=0

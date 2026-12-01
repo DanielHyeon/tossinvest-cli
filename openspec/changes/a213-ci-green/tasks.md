@@ -14,6 +14,7 @@
 - [x] 2.1 `.github/workflows/ci.yml`: Python `3.11` → `3.12`(두 곳), `test-and-build` · `seam-tagged-tests` 에 root 소유 · `go-w` Go 사본을 PATH 앞에 두는 단계와 진단 단계. YAML 파싱 확인.
 
 - [x] 2.2 적대적 리뷰 수리(2026-12-02): P1 `fetch-depth: 0`(두 job) · P3-1 진단 단계를 fail-fast 검사로 · P2-1 원인 3 과 「CI 초록은 병합 뒤 main run 으로만 증명」 문서화. origin/main(`bb3a0dd9c`) merge.
+- [x] 2.3 gstack 리뷰 수리(2026-12-02): C1 `go mod download`(두 job) · I1 남은 위험 · I3 Pre-Edit 대상 · I4 원인 넷 정합. origin/main(`f44a2eb5b`, a212) merge — registry · FEAT-TOS-001 에 a212 · a213 둘 다, tracker 재생성.
 
 ## 3. 검증
 
