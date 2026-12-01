@@ -30,6 +30,8 @@ type exitEvidenceCompactDeps struct {
 	journalDir func(*rootOptions) (string, error)
 	acquire    func(string) (reconcileResolveLock, error)
 	clock      clock.Clock
+	// open 은 --apply 의 쓰기 연결을 여는 seam 임(a211 D3) — 시험이 「시작 줄 전에는 열지 않음」과 열기 실패 경로를 잼.
+	open func(context.Context, journal.Options) (*journal.Journal, error)
 }
 
 func productionExitEvidenceCompactDeps() exitEvidenceCompactDeps {
@@ -39,6 +41,7 @@ func productionExitEvidenceCompactDeps() exitEvidenceCompactDeps {
 			return enginelock.Acquire(dir)
 		},
 		clock: clock.System(),
+		open:  journal.Open,
 	}
 }
 
@@ -58,16 +61,24 @@ func newEngineExitEvidenceCompactCmdWithDeps(root *rootOptions, deps exitEvidenc
 		Short: "Empty the exit judgement snapshots of closed positions and shrink the journal (audited)",
 		Long: strings.TrimSpace(`
 Empty the twenty judgement-evidence columns of exit_events rows that belong to closed
-positions (CLOSED, exit state completed) and are not linked to a broker order, then
+positions (CLOSED, exit state completed) and can never be linked to a broker order, then
 VACUUM the journal. The rows themselves, their action, intent, prices and times stay;
-the emptied rows read as legacy events. Rows of open positions, rows whose intent has an
-attempt with a broker order number, and repeat-refusal compact rows with their anchors
-are left untouched. A second run changes nothing.
+the emptied rows read as legacy events. A row is emptied only when every attempt of its
+intent is settled (CONFIRMED, NOT_DISPATCHED or FAILED_CONFIRMED) and none carries a broker
+order number, or when its intent was never recorded. Rows of open positions, rows whose
+intent has an attempt with a broker order number or an attempt that is not settled yet
+(including UNRESOLVED_IN_DOUBT and unknown states), rows whose recorded intent has no
+attempt, and repeat-refusal compact rows with their anchors are left untouched. A second
+run changes nothing.
 
 Without --apply the command only prints what it would change and writes nothing.
-With --apply it backs the journal up next to itself (<journal>.pre-a206-<UTC>.bak),
-empties the evidence in one transaction checked by PRAGMA integrity_check, runs VACUUM,
-and records the counts and sizes in the audit log. --operator, --approval and --note
+With --apply it first writes a start line to the audit log (outcome=started) and refuses,
+changing nothing, if it cannot. It then backs the journal up next to itself
+(<journal>.pre-a206-<UTC>.bak), empties the evidence in one transaction checked by
+PRAGMA integrity_check, runs VACUUM, and writes an end line with the counts, sizes,
+backup path and outcome (ok, or failed: <error>) on every return after the start line.
+A start line without an end line means the process died midway or the end line could
+not be written (the command then reports that error). --operator, --approval and --note
 are required with --apply.
 
 The engine must be stopped: the command takes the engine lock before it opens the
@@ -100,7 +111,7 @@ func runEngineExitEvidenceCompact(cmd *cobra.Command, root *rootOptions, deps ex
 			}
 		}
 	}
-	if deps.journalDir == nil || deps.acquire == nil || deps.clock == nil {
+	if deps.journalDir == nil || deps.acquire == nil || deps.clock == nil || deps.open == nil {
 		return errors.New("engine exit-evidence-compact: wiring is incomplete")
 	}
 	ctx := cmd.Context()
@@ -142,36 +153,44 @@ func runEngineExitEvidenceCompact(cmd *cobra.Command, root *rootOptions, deps ex
 	if _, err := os.Stat(path); err != nil {
 		return fmt.Errorf("engine exit-evidence-compact: refused, nothing was changed — no journal at %s: %w", path, err)
 	}
-	j, err := journal.Open(ctx, journal.Options{Path: path, Clock: deps.clock})
-	if err != nil {
-		return fmt.Errorf("engine exit-evidence-compact: opening the journal: %w", err)
+	// 시작 줄은 저널을 열기 전에 씀(a211 D3) — 열기 · 백업 · VACUUM 중 프로세스가 죽어도 「정비를 시작했다」가 audit 에 남아야 함.
+	// 못 쓰면 audit 없이 원장을 바꾸게 되므로 아무것도 열지 않고 거절함.
+	approval, note := strings.TrimSpace(opts.approval), strings.TrimSpace(opts.note)
+	log, err := audit.Open(audit.Options{Path: filepath.Join(dir, audit.FileName), Clock: deps.clock,
+		Subject: strings.TrimSpace(opts.operator)})
+	if err == nil {
+		err = log.RecordAction(auditActionExitEvidenceCompact, "journal.exit_events.evidence", "",
+			fmt.Sprintf("approval=%s; note=%s; outcome=started", approval, note))
 	}
-	report, compactErr := j.CompactClosedExitEvidence(ctx)
-	if closeErr := j.Close(); compactErr == nil && closeErr != nil {
-		compactErr = fmt.Errorf("engine exit-evidence-compact: closing the journal: %w", closeErr)
+	if err != nil {
+		return fmt.Errorf("engine exit-evidence-compact: refused, nothing was changed — recording the start audit line: %w", err)
 	}
 
-	// 백업이 생긴 뒤의 결과는 성공이든 실패든 audit 에 남김 — 백업 파일이 왜 있는지 audit 로 설명할 수 있어야 함.
+	// 이 아래는 돌아가는 모든 경로가 끝 줄을 지나감 — 짝 없는 시작 줄이 「도중에 죽음 또는 끝 줄 쓰기 실패」만 뜻하게 함.
+	var report journal.ExitEvidenceCompaction
+	j, compactErr := deps.open(ctx, journal.Options{Path: path, Clock: deps.clock})
+	if compactErr != nil {
+		compactErr = fmt.Errorf("engine exit-evidence-compact: opening the journal: %w", compactErr)
+	} else {
+		report, compactErr = j.CompactClosedExitEvidence(ctx)
+		if closeErr := j.Close(); compactErr == nil && closeErr != nil {
+			compactErr = fmt.Errorf("engine exit-evidence-compact: closing the journal: %w", closeErr)
+		}
+	}
+
+	// 끝 줄 — 성공이든 실패든 결과를 남김. 백업 경로가 빈 실패(백업 전 실패 · chmod 실패)도 오류 문구가 그 사정을 담음.
 	summary := fmt.Sprintf("rows=%d rows_after=%d targets=%d emptied=%d remaining=%d kept_repeat_rows=%d snapshot_bytes=%d "+
 		"file_bytes=%d file_bytes_after=%d",
 		report.Rows, report.RowsAfter, report.Targets, report.Emptied, report.Remaining, report.Kept, report.SnapshotBytes,
 		report.FileBytes, report.FileBytesAfter)
-	if report.Backup != "" {
-		outcome := "ok"
-		if compactErr != nil {
-			outcome = "failed: " + compactErr.Error()
-		}
-		log, err := audit.Open(audit.Options{Path: filepath.Join(dir, audit.FileName), Clock: deps.clock,
-			Subject: strings.TrimSpace(opts.operator)})
-		if err == nil {
-			err = log.RecordAction(auditActionExitEvidenceCompact, "journal.exit_events.evidence", summary,
-				fmt.Sprintf("approval=%s; note=%s; backup=%s; outcome=%s",
-					strings.TrimSpace(opts.approval), strings.TrimSpace(opts.note), report.Backup, outcome))
-		}
-		if err != nil {
-			return errors.Join(compactErr, fmt.Errorf("engine exit-evidence-compact: recording the audit line: %w "+
-				"(the journal result above stands; backup %s)", err, report.Backup))
-		}
+	outcome := "ok"
+	if compactErr != nil {
+		outcome = "failed: " + compactErr.Error()
+	}
+	if err := log.RecordAction(auditActionExitEvidenceCompact, "journal.exit_events.evidence", summary,
+		fmt.Sprintf("approval=%s; note=%s; backup=%s; outcome=%s", approval, note, report.Backup, outcome)); err != nil {
+		return errors.Join(compactErr, fmt.Errorf("engine exit-evidence-compact: recording the end audit line: %w "+
+			"(the journal result above stands; backup %s)", err, report.Backup))
 	}
 	if compactErr != nil {
 		return compactErr

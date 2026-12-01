@@ -1,0 +1,45 @@
+# a211 RED — base 26c0603c7 생산 코드 + a211 새 시험 파일(2026-12-01)
+
+$ rtk proxy go test ./internal/journal/ -run A211 -count=1
+--- FAIL: TestA211UnsettledAttemptsKeepTheirEvidence (0.55s)
+    a211_compaction_spares_unsettled_test.go:117: row IN_DOUBT: an unsettled, unknown or missing attempt may still become CONFIRMED, but its evidence was emptied
+    a211_compaction_spares_unsettled_test.go:117: row UNRESOLVED_IN_DOUBT: an unsettled, unknown or missing attempt may still become CONFIRMED, but its evidence was emptied
+    a211_compaction_spares_unsettled_test.go:117: row RECORDED: an unsettled, unknown or missing attempt may still become CONFIRMED, but its evidence was emptied
+    a211_compaction_spares_unsettled_test.go:117: row DISPATCH_STARTED: an unsettled, unknown or missing attempt may still become CONFIRMED, but its evidence was emptied
+    a211_compaction_spares_unsettled_test.go:117: row ACKED: an unsettled, unknown or missing attempt may still become CONFIRMED, but its evidence was emptied
+    a211_compaction_spares_unsettled_test.go:117: report targets=6 emptied=6, want 1 (only the rows whose attempts are all settled)
+--- FAIL: TestA211AMixedIntentWithAnUnsettledAttemptIsKept (0.38s)
+    a211_compaction_spares_unsettled_test.go:122: row mixed: an unsettled, unknown or missing attempt may still become CONFIRMED, but its evidence was emptied
+    a211_compaction_spares_unsettled_test.go:122: report targets=2 emptied=2, want 1 (only the rows whose attempts are all settled)
+--- FAIL: TestA211UnknownAttemptStatesAreKept (0.40s)
+    a211_compaction_spares_unsettled_test.go:129: row future: an unsettled, unknown or missing attempt may still become CONFIRMED, but its evidence was emptied
+    a211_compaction_spares_unsettled_test.go:129: row empty: an unsettled, unknown or missing attempt may still become CONFIRMED, but its evidence was emptied
+    a211_compaction_spares_unsettled_test.go:129: report targets=3 emptied=3, want 1 (only the rows whose attempts are all settled)
+--- FAIL: TestA211AnIntentWithoutAttemptsIsKept (0.35s)
+    a211_compaction_spares_unsettled_test.go:138: row no-attempt: an unsettled, unknown or missing attempt may still become CONFIRMED, but its evidence was emptied
+    a211_compaction_spares_unsettled_test.go:138: report targets=2 emptied=2, want 1 (only the rows whose attempts are all settled)
+--- FAIL: TestA211DryRunDoesNotCountSparedRows (0.67s)
+    a211_compaction_spares_unsettled_test.go:156: dry-run targets = 10, want 1 (the control row only)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/journal	2.353s
+FAIL
+rc=1
+
+## cmd 1단계 — seam 시험 파일을 빼고 T6 만(seam 이 없는 base 에서 컴파일되는 범위)
+$ rtk proxy go test ./cmd/tossctl/ -run A211 -count=1
+--- FAIL: TestA211ApplyWritesAStartAndAnEndAuditLine (0.34s)
+    a211_exit_evidence_compact_audit_test.go:51: audit has 1 lines, want 2 (start, end): [{At:2026-11-27 20:00:01 +0000 UTC Subject:op Action:journal.exit_evidence_compact Setting:journal.exit_events.evidence Old: New:rows=1 rows_after=1 targets=1 emptied=1 remaining=0 kept_repeat_rows=0 snapshot_bytes=21 file_bytes=1257472 file_bytes_after=1253376 Detail:approval=ticket-1; note=engine stopped in the closed window; backup=/tmp/TestA211ApplyWritesAStartAndAnEndAuditLine3614316746/001/journal.db.pre-a206-20261127T200001Z.bak; outcome=ok}]
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/cmd/tossctl	0.360s
+FAIL
+rc=1
+
+## cmd 2단계 — T7 · T8(백업 전) 포함: base 에 open seam 이 없어 컴파일 실패
+$ rtk proxy go test ./cmd/tossctl/ -run A211 -count=1
+# github.com/JungHoonGhae/tossinvest-cli/cmd/tossctl [github.com/JungHoonGhae/tossinvest-cli/cmd/tossctl.test]
+cmd/tossctl/a211_exit_evidence_compact_seam_test.go:64:14: d.open undefined (type *exitEvidenceCompactDeps has no field or method open)
+cmd/tossctl/a211_exit_evidence_compact_seam_test.go:65:5: d.open undefined (type *exitEvidenceCompactDeps has no field or method open)
+cmd/tossctl/a211_exit_evidence_compact_seam_test.go:103:5: d.open undefined (type *exitEvidenceCompactDeps has no field or method open)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/cmd/tossctl [build failed]
+FAIL
+rc=1

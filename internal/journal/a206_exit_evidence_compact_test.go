@@ -126,7 +126,8 @@ func newA206Fixture(t *testing.T) a206Fixture {
 		t.Fatal(err)
 	}
 
-	// U: 닫힘. 무장 u1 의 attempt 에 브로커 주문 번호가 없음 — 연결이 아니므로 대상.
+	// U: 닫힘. 무장 u1 의 attempt 는 해소 상태(NOT_DISPATCHED)이고 브로커 주문 번호가 없음 — 앞으로도 연결될 수 없으므로 대상.
+	// (a211: 확정될 수 있는 RECORDED 는 이제 대상이 아님 — a211 T1 로 옮김. 공유 헬퍼 insertAttempt 는 RECORDED 고정이라 안 씀.)
 	// 무장 전에 「작업 주문 때문에 무장 보류」 판정 행도 하나 둠 — arm_suppressed_reason 만 남기면 리더가 손상으로 읽음.
 	u := a206Position(t, j, "u", "035420")
 	held, heldRec := ratchetSnapshotForState(t, exitStateOf(t, j, u), "obs-u0", "67850", "70000", "68000")
@@ -141,7 +142,7 @@ func newA206Fixture(t *testing.T) a206Fixture {
 	}
 	f.targets[a207RowOf(t, j, "exit-a206-u1").id] = true
 	insertIntent(t, j, "exit-a206-u1")
-	insertAttempt(t, j, "attempt-a206-u1", "exit-a206-u1")
+	a211InsertAttempt(t, j, "attempt-a206-u1", "exit-a206-u1", string(StateNotDispatched), 1)
 
 	// O: 열림. 판정 전용 행 · 무장 행 모두 남김.
 	o := a206Position(t, j, "o", "051910")

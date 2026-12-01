@@ -51,3 +51,36 @@ a207 압축의 같은 결함 여부(1회차 미확인): 적대적 2회차가 확
 - gstack 「계약 미충족」 수용: `plan-eng-review` 가 이 세션에 없고 `review` 는 코드 diff · Fix-First 전제라, 계획 문서에는 그 CRITICAL
   체크리스트의 수동 적용이 할 수 있는 최선이었음. 구현 뒤 2.8 의 gstack review 는 코드 diff 가 있으므로 `review` 스킬로 정상 수행한다.
 - 남은 위험: 전제 P 는 미증명 — tasks 2.1 이 RED 전에 증명하고, 못 하면 구현을 멈춘다.
+
+## §3 구현 기록 (Opus 구현자, 2026-12-01)
+
+### Pre-Edit Gate
+
+```text
+- change id / task id: a211-compaction-spares-unsettled-attempts / 2.3
+- 대상 심볼: journal.a206TargetSQL(변수 · 주석), main.runEngineExitEvidenceCompact, main.productionExitEvidenceCompactDeps,
+  main.newEngineExitEvidenceCompactCmdWithDeps(Long), main.exitEvidenceCompactDeps(open 필드); 시험 journal.newA206Fixture,
+  main.TestA206CompactApplyBacksUpEmptiesAndAudits
+- CodeGraph: analysis/code-context/evidence-reconciliation.md(1.2) — 생산 호출 경로는 명령 하나, 자동 경로 0. 전제 P 는
+  analysis/ast-evidence/premise-p.md(2.1, CodeGraph 1.6.0 primary 색인 + AST 10 개)
+- CodeGraphContext: not-applicable(evidence-reconciliation.md 사유 그대로)
+- 기존 동작 근거: analysis/ast-evidence/claims.md C1~C7(base AST), 기존 시험 a206 두 파일
+- Function Logic Map / Branch Test Map: tasks 2.4(analysis/function-logic/)
+- upstream 상속 시험 영향: no — tossctl engine 하위 명령과 journal 정비 질의뿐
+- 실패 시험 선행: yes — analysis/red.out.txt
+- 설정 · DB · journal 변경: 스키마 변경 없음. 정비 대상 술어만 좁힘(대상이 줄기만 함), rollback = 커밋 revert
+- §0 안전 불변식: 통과 — 엔진 · 콘솔 · 주문 · 손절 경로 무변경, 사람이 실행하는 mutating 명령의 대상 축소와 audit 선기록뿐
+```
+
+### RED 기록의 한계
+
+- journal T1 · T2 · T3 · T9 · T10 과 cmd T6 은 base 에서 **단언으로** 실패(red.out.txt).
+- cmd T7 · T8(백업 전)은 base 에서 **컴파일 실패**(`d.open undefined`)로만 RED 다 — 두 시험은 새 계약인 `open` seam 을 통해서만
+  「시작 줄 전 열기 0 회」 · 「열기 실패 경로」를 잴 수 있어, base 동작을 단언 수준으로 보이는 판은 만들지 않았다. 대신 변이 M5 · M6 ·
+  M7b(analysis/mutation-ledger.md)가 GREEN 코드에서 이 두 시험이 그 결함을 잡는지 잰다.
+
+### T8 busy 갈래
+
+재현됨(unsupported 아님): `open` seam 안에서 생산 `journal.Open` 직후 같은 파일에 읽기 트랜잭션을 연 연결을 쥐면 VACUUM 뒤
+`PRAGMA wal_checkpoint(TRUNCATE)` 가 busy=1 을 돌려줌(`BusyTimeout` 50 ms 로 대기만 줄임). 시험
+`TestA211ABusyCheckpointAfterTheBackupStillWritesTheEndLine`, `-count=3` 안정.

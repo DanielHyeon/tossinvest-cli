@@ -197,9 +197,10 @@ func TestA206CompactApplyBacksUpEmptiesAndAudits(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(entries) != 1 || entries[0].Action != auditActionExitEvidenceCompact || entries[0].Subject != "op" ||
-		!strings.Contains(entries[0].Detail, "ticket-1") || !strings.Contains(entries[0].Detail, backups[0]) {
-		t.Fatalf("audit = %+v, want one compaction line by op naming the approval and the backup", entries)
+	// a211 D3: 시작 줄 + 끝 줄 두 줄 — 결과(승인 · 백업)는 끝 줄에 있음. 줄 모양 전체는 a211 T6 가 봄.
+	if len(entries) != 2 || entries[1].Action != auditActionExitEvidenceCompact || entries[1].Subject != "op" ||
+		!strings.Contains(entries[1].Detail, "ticket-1") || !strings.Contains(entries[1].Detail, backups[0]) {
+		t.Fatalf("audit = %+v, want a start line and an end line by op naming the approval and the backup", entries)
 	}
 	// 두 번째 적용은 0 행.
 	if out, err := a206Run(t, dir, a206ApplyArgs...); err != nil || !strings.Contains(out, "emptied=0") {
