@@ -23,7 +23,7 @@
   고친 시험 함수 · `newA206Fixture`), `check_analysis.py --change a211-compaction-spares-unsettled-attempts` rc 0
 - [ ] 2.5 변이 원장 D5(M1~M9) → `analysis/mutation-ledger.md`, 사본 하네스 무변이 대조군 GREEN 확인 후
 - [ ] 2.6 대상 시험(`go test ./internal/journal/ ./cmd/tossctl/` 의 a206 · a211 시험) · `make lint` · `make test-seams` 의 해당 패키지
-- [ ] 2.7 D6 runbook — `docs/operations.md` 의 a206 「실행 금지」 줄을 절로 교체, ROADMAP 「a206 이월」 행 갱신(수리 · 시험 · 시작/끝 줄 · runbook = a211,
+- [x] 2.7 D6 runbook — `docs/operations.md` 의 a206 「실행 금지」 줄을 절로 교체, ROADMAP 「a206 이월」 행 갱신(수리 · 시험 · 시작/끝 줄 · runbook = a211,
   실패 summary 0 값 = a211 비목표)
 - [ ] 2.8 적대적 리뷰(구현자와 다른 에이전트) → gstack review, 최대 2회차, `review.md`
 - [ ] 2.9 Manager 검증(diff · 시험 원문 · 변이 원장)

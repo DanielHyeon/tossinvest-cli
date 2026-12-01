@@ -667,7 +667,50 @@ UNKNOWN_BROKER_STATE, 그 종목의 신규 진입 차단) 손절은 계속 보�
    바꾸므로 이 래치는 그대로다(청산은 막지 않는다). 래치를 풀려면 엔진 재시작이 필요하다 — 재시작은 손절 공백이므로 두 시장이 닫힌 창에서만.
 4. **하지 말 것**: 원장을 손으로 고치지 않는다. 같은 종목에 사람이 새 주문을 내기 전에 park 된 주문의 실재를 먼저 확인한다(두 번째 매도 위험).
 
-- `tossctl engine exit-evidence-compact --apply` — 대상 술어 결함(a206 종결 리뷰, ROADMAP 「a206 이월」)이 수리되기 전에는 실행 금지.
+## 닫힌 포지션 판정 증거 정비 — `tossctl engine exit-evidence-compact` (a206 · a211)
+
+> 닫힌(CLOSED · exit 완료) 포지션의 exit_events 판정 증거 20 열을 비우고 VACUUM 하는 사람 전용 `mutating: true` 명령이다. 원장 행을
+> 고치므로 에이전트가 스스로 실행하지 않는다. a211 이 대상 술어를 좁혔다: intent 의 attempt 가 **모두 해소**(CONFIRMED · NOT_DISPATCHED ·
+> FAILED_CONFIRMED)이고 주문 번호가 없을 때, 또는 intent 행 자체가 없을 때만 비운다 — UNRESOLVED_IN_DOUBT 처럼 나중에 확정될 수 있는
+> attempt 의 행은 남는다. **a211 착지 전 바이너리로는 실행하지 않는다**(a206 술어는 그 행까지 비웠다).
+
+1. **바이너리.** a211 착지 커밋 이후의 main 을 **primary checkout 에서** 빌드한다(연결 worktree 빌드는 `vcs.revision` 스탬프가 빠진다).
+   ```bash
+   cd <primary checkout>            # git worktree list 의 첫 줄
+   git status --short               # 비어 있어야 함
+   go build -o <출력 경로>/tossctl ./cmd/tossctl
+   go version -m <출력 경로>/tossctl | grep -E 'vcs\.(revision|modified)'
+   git merge-base --is-ancestor <a211 착지 커밋> <vcs.revision 값> && echo ok   # ok 여야 함
+   ```
+   `vcs.revision` 줄이 없거나 `vcs.modified=true` 면 실행하지 않는다.
+2. **SchemaVersion 대조.** 바이너리가 아는 스키마와 운영 저널의 `user_version` 이 같아야 한다 — 다르면 실행하지 않는다. `journal.Open` 의
+   마이그레이션이 백업보다 먼저 돌기 때문이다(ROADMAP 「a206 이월」의 미해결 항목, 이 대조가 그때까지의 완화). 바이너리 쪽 값을 출력하는
+   명령은 없으므로 그 커밋의 상수를 읽는다. 저널 쪽은 읽기 전용 연결이다(`-shm` 이 생길 수 있음 — 콘솔과 같은 읽기 전용 동작, 데이터 아님).
+   ```bash
+   git -C <primary checkout> show <vcs.revision 값>:internal/journal/schema.go | grep '^const SchemaVersion'
+   python3 -c "import sqlite3,sys; c=sqlite3.connect('file:'+sys.argv[1]+'?mode=ro', uri=True); print(c.execute('PRAGMA user_version').fetchone()[0])" <config-dir>/journal.db
+   ```
+   `<config-dir>` 는 엔진이 쓰는 저널 디렉터리다(`engine run` 과 같은 `--config-dir` — 기본 경로와 다르면 반드시 넘긴다).
+3. **창 · 정지.** 엔진 잠금을 잡는 작업이므로 이 문서 「KR/US 4-가족 활성화」 절 끝 문단의 「두 시장이 모두 닫힌 창」에서만 한다(숫자는
+   그 절이 정본). 서머타임에 따라 미국 마감 시각이 바뀌므로 **실행 직전에 두 시장이 모두 닫혔는지 직접 확인**한다. 엔진과 콘솔을 멈춘다 —
+   엔진 정지 = 손절 없음, 콘솔이 열려 있으면 마지막 checkpoint 가 busy 로 실패한다.
+4. **dry-run → 적용.**
+   ```bash
+   <출력 경로>/tossctl --config-dir <config-dir> engine exit-evidence-compact          # targets= 확인, 아무것도 쓰지 않음
+   <출력 경로>/tossctl --config-dir <config-dir> engine exit-evidence-compact --apply \
+     --operator <운영자> --approval <승인 참조> --note "<무엇을 확인했는지>"
+   ```
+5. **audit 짝 확인.** `--apply` 는 저널을 열기 전에 시작 줄(`outcome=started`)을 쓰고(못 쓰면 아무것도 바꾸지 않고 거절), 그 뒤 돌아가는
+   모든 경로에서 끝 줄(결과 수치 · `backup=<경로>` · `outcome=ok` 또는 `outcome=failed: <오류>`)을 쓴다.
+   ```bash
+   grep '"journal.exit_evidence_compact"' <config-dir>/audit.log | tail -2
+   ```
+   시작 줄 다음에 끝 줄이 없으면 프로세스가 도중에 죽었거나 끝 줄 쓰기가 실패한 것이다 — 명령 출력(오류)을 함께 본다. `outcome=failed` 면
+   오류 문구가 백업이 있는지 · 비운 증거가 이미 커밋됐는지를 말한다(VACUUM · checkpoint 실패는 다시 실행하면 VACUUM 만 다시 함).
+6. **재기동 · 확인.** 엔진 · 콘솔을 기동하고 읽기 전용으로 확인한다(콘솔 orders · exit 이력에 읽기 오류 0).
+7. **백업 처분은 그 실행을 다룬 change 의 종결 리뷰 뒤에** 한다(a206 교훈 — 리뷰가 술어 결함을 찾았을 때 대조할 사본이 없었다).
+8. 알려진 결과: a206(2026-11-28 실행)이 이미 비운 행 가운데 UNRESOLVED_IN_DOUBT attempt 에 묶인 것(2026-12-01 실측 7 행)은, 그 attempt 를
+   `attempt-resolve` 로 CONFIRMED 로 해소하면 콘솔 orders 가 그 주문을 증거 없는(unknown 근거) 행에 연결한다. 사본이 없어 복구할 수 없다.
 
 ## 엔진 취소의 `already-processing` 뒤 진입이 막힐 때
 
