@@ -72,3 +72,40 @@
 | 4 | `OPTIONAL_TOOLS` 는 플래그를 보지 않아, 플래그를 켰는데 CLI 가 없으면 doctor 는 통과하고 sdd-sync 는 `codegraphcontext missing` 으로 실패 | **플래그를 켜기 전 선행 조건(후속 change, 사용자 결정)** — WORKFLOW 복구 항목에 적음 |
 | 5 | spec ADDED 의 MUST NOT 주체가 「TossOS 도구」로 넓어 doctor `--help` 와 겹치고, doctor WARN 계약이 시나리오에만 있음 | 고침(이번 커밋) — 주체를 색인 갱신 경로(저장 훅 · post-commit · `make sdd-sync`)로 좁히고 doctor 문장을 본문으로 |
 | 6 | 루트 `CLAUDE.md` · `AGENTS.md` · `.claude/CLAUDE.md` 의 SDD 순서 문구가 CGC 를 필수처럼 적음 | CLAUDE.md 재구성 change 로 넘김(이 change 범위 밖) |
+
+## Manager 독립 검증 (2026-12-02, task 5.2)
+
+- `f44a2eb5b`(main 병합) 전에 Manager 가 직접 실행: `tools/sdd` 122 OK · `tools/sdd-history` 48 OK · `check_agent_config_sync.py` rc 0 ·
+  `openspec validate a212-cgc-writes-off --strict` valid · Go diff 0. 이 결과를 근거로 main 병합.
+
+## 완료 게이트 (2026-12-02, 사용자 「a212·a213 게이트 승인」 — a212)
+
+- 선행: `git fetch origin && git merge origin/main` = fast-forward `ae2ee0f28` → `d477631e7`(a213 병합 포함, rebase 아님, 충돌 0) →
+  5.1 · 5.2 · 5.3 체크 · tracker 재생성(게이트 2단계가 자기 change 의 미완료 줄도 세므로 gate 전 체크 — a206 3.3 · a211 3.1 선례).
+- 착지 기록: **not-applicable** — `revision: current` 번들 0(Go 함수 변경 0)이라 `--record-landing` 이 받지 않음(WORKFLOW 「착지 지점」).
+  `check_analysis.py --change a212-cgc-writes-off` = base `bb3a0dd9c996` → working tree required 0, evidence complete or diff-proven exempt, rc 0.
+- 워크트리 venv: `.sdd/.venv`(gitignore 대상)를 `uv venv` + `tools/sdd/requirements.txt` 고정본(`typedb-driver==3.11.5`)으로 만듦 — a207 · a209 선례.
+- 로그는 워크트리 밖(`/home/daniel/tossos-work/logs/a212/`)에 쓰고 gate 뒤 이 change 의 `analysis/gate/` 로 옮김(a206 · a211 선례).
+- `make sdd-sync` rc 2(advisory 하나 시한 초과: GBrain project sync 1800s — 새 worktree 라 `.sdd/gbrain-home` 초기화부터 함, a206 · a211 선례와 같음).
+  CodeGraph 는 `.codegraph/` 가 없어 init(파일 3,421 · 노드 59,164 · 엣지 202,063, 31.5s, codegraph 1.6.7). CGC 는
+  `codegraphcontext: 건너뜀 — TOSSOS_CGC_ENABLED≠1` 한 줄(이 change 의 기대 동작). HEAD `70807688e` 무변(전진 없음).
+- `make sdd-check` rc 0(`CodeGraph hard-evidence index matches the worktree`, codegraphcontext · gbrain advisory stale WARN — 판정 아님).
+  doctor 는 정의대로 `codegraphcontext --help` 탐침을 부름(쓰기 아님). codegraph status 워밍업 1.84s · 0.74s · 0.78s.
+- **1 회차 — HEAD `70807688e`, rc 0, `GATE PASS: a212-cgc-writes-off`(11/11)** — 원문 `analysis/gate/gate-1.log` · `gate-1.rc`
+  (2026-12-01T21:38:15Z → 22:19:59Z, 끝난 뒤 HEAD 무변 · 미커밋 0):
+
+| 단계 | 결과 |
+|---|---|
+| ① tasks.md | OK |
+| ② 미완료 태스크 | OK(0건) |
+| ③ 짝 change | OK(짝 선언 없음) |
+| ④ review.md | OK |
+| ⑤ Function Logic Map | OK — base `bb3a0dd9c996` → working tree required 0, evidence complete or diff-proven exempt |
+| ⑥ make sdd-check | OK(codegraphcontext · gbrain advisory stale WARN — 판정 아님) |
+| ⑦ make test | OK(internal/app/engine 847.7s) |
+| ⑧ make test-seams | OK(internal/app/engine 1035.0s) |
+| ⑨ make test-race | OK(engine 이름 목록 203.7s) |
+| ⑩ make vet | OK |
+| ⑪ openspec validate | OK — (가) a212 strict valid · (나) 저장소 전체 오류 0; advisory 저장소 strict 6 passed / 49 failed(55) |
+
+- 게이트 로그의 `ok` 패키지 줄 254, `FAIL` 줄 0. 운영 저널 · audit · 컨테이너는 이 종결에서 열거나 만지지 않음.

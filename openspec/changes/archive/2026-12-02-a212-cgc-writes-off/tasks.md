@@ -39,6 +39,11 @@
 
 ## 5. 리뷰 · 종결 (Manager · 사용자 지시 대기)
 
-- [ ] 5.1 적대적 리뷰 → gstack 리뷰 → 처분을 `review.md` 에.
-- [ ] 5.2 Manager 독립 검증.
-- [ ] 5.3 착지 기록 → origin/main merge → 완료 게이트(사용자 명시 요청 시) → archive → Story 경로 · PM sync.
+- [x] 5.1 적대적 리뷰 → gstack 리뷰 → 처분을 `review.md` 에.
+  — 적대적 리뷰 P2-1 · P2-2 · P3-1~5 는 4b 수정 라운드, gstack 리뷰(mergeable) 처분 표 6 건은 `review.md`.
+- [x] 5.2 Manager 독립 검증.
+  — `f44a2eb5b` 병합 전 Manager 실행: `tools/sdd` 122 OK · `tools/sdd-history` 48 OK · config sync rc 0 · strict valid · Go diff 0(`review.md`).
+- [x] 5.3 착지 기록 → origin/main merge → 완료 게이트(사용자 명시 요청 시) → archive → Story 경로 · PM sync.
+  — 사용자 「a212·a213 게이트 승인」(2026-12-02). 착지 기록 not-applicable(번들 0) → `git merge origin/main`(fast-forward `d477631e7`) →
+  이 체크 · tracker 재생성 → sdd-sync → sdd-check → `make gate CHANGE=a212-cgc-writes-off` → archive · Story 경로 · push(feature 브랜치), main 병합은 Manager.
+  게이트 2단계가 자기 change 의 미완료 줄도 세므로 gate 전에 체크함(a206 3.3 · a211 3.1 선례). gate 결과는 `review.md` 「완료 게이트」.

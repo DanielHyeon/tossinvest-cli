@@ -5,12 +5,12 @@
   "intent": "active",
   "openspec": {
     "change_id": "a212-cgc-writes-off",
-    "path": "openspec/changes/a212-cgc-writes-off"
+    "path": "openspec/changes/archive/2026-12-02-a212-cgc-writes-off"
   },
   "found_by": {
     "date": "2026-12-02",
     "how": "CGC 미가동 조사(bb3a0dd9c, docs/WORKFLOW.md 「CodeGraphContext 현재 상태」)에서 공유 DB 가 고장(FalkorDB 소켓 삭제 · KùzuDB 잠금)인데도 TossOS 저장 훅 · post-commit(refresh_indexes.py) 과 make sdd-sync(sdd_sync.py) 가 cgc 쓰기 명령을 계속 보냄을 확인. 사용자 승인 2026-12-02 「2 진행」 · 「이대로」(Manager 계약 a212).",
-    "record": "openspec/changes/a212-cgc-writes-off/proposal.md"
+    "record": "openspec/changes/archive/2026-12-02-a212-cgc-writes-off/proposal.md"
   },
   "acceptance": [
     "TOSSOS_CGC_ENABLED 가 미설정이거나 1 이 아니면 refresh_indexes.refresh 와 sdd_sync.sync 가 codegraphcontext 명령을 하나도 실행하지 않는다(시험).",
