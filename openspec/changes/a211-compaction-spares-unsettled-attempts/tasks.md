@@ -25,8 +25,11 @@
 - [x] 2.6 대상 시험(`go test ./internal/journal/ ./cmd/tossctl/` 의 a206 · a211 시험) · `make lint` · `make test-seams` 의 해당 패키지
 - [x] 2.7 D6 runbook — `docs/operations.md` 의 a206 「실행 금지」 줄을 절로 교체, ROADMAP 「a206 이월」 행 갱신(수리 · 시험 · 시작/끝 줄 · runbook = a211,
   실패 summary 0 값 = a211 비목표)
-- [ ] 2.8 적대적 리뷰(구현자와 다른 에이전트) → gstack review, 최대 2회차, `review.md`
-- [ ] 2.9 Manager 검증(diff · 시험 원문 · 변이 원장)
+- [x] 2.8 적대적 리뷰(구현자와 다른 에이전트) → gstack review, 최대 2회차, `review.md`
+  — 적대적 1회차 merge-ready yes(P3 3 반영) · gstack 1회차 no(8건 처분) · 2회차 yes(3건 처분), 기록 `review.md` §3
+- [x] 2.9 Manager 검증(diff · 시험 원문 · 변이 원장)
+  — 2026-12-01 Manager: HEAD `1ddaa1c6f` = remote, gstack 1회차 뒤 production Go 변경 없음, `-run 'A206|A211'` 두 패키지 ok,
+  `check_analysis` evidence complete
 
 ## 3. 종결(Opus — 2.9 뒤, 게이트는 사람 승인)
 
