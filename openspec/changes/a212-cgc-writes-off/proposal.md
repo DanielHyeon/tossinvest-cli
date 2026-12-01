@@ -23,6 +23,8 @@ CodeGraphContext(CGC) DB `~/.codegraphcontext/global` 은 모든 프로젝트가
   `codegraphcontext: 건너뜀 — TOSSOS_CGC_ENABLED≠1(docs/WORKFLOW.md 「CodeGraphContext 현재 상태」)`.
   failures 에도 successes 에도 넣지 않는다 — CGC 만으로 rc 1 · `incomplete` 가 되지 않고, index-state 에 CGC 신선 기록도 생기지 않는다.
 - 켬(`1`)이면 이전 동작 그대로(stats → index/update, 실패는 incomplete).
+- 2차(적대적 리뷰 반영): `sdd_doctor` 는 `codegraphcontext` 를 선택 도구로 표시(`required: False`) — CLI 가 없어도 WARN 만, rc 불변.
+  `.claude/settings.json` 의 `Bash(codegraphcontext stats *)` · `Bash(codegraphcontext report *)` 자동 허용 두 줄 제거.
 - `docs/WORKFLOW.md` 「CodeGraphContext 현재 상태」 · 4·5단계 포인터: 상태 문구를 「선택(있으면 쓰고 없으면 사유 한 줄) — 현재는 공유 DB 고장으로 미가동」으로,
   쓰기 문단을 「a212 부터 기본으로 cgc 를 부르지 않음 — `TOSSOS_CGC_ENABLED=1` 일 때만」으로, 「영향」의 rc 1 문장과 a212 예외 문장을 갱신,
   사람 복구 절차에 「복구 확인 뒤 `TOSSOS_CGC_ENABLED=1`」.
@@ -30,16 +32,17 @@ CodeGraphContext(CGC) DB `~/.codegraphcontext/global` 은 모든 프로젝트가
 ## Non-goals
 
 - cgc · redis · `~/.codegraphcontext` 상태 변경, CGC 복구, 다른 프로젝트 설정.
-- `sdd_doctor` 의 `codegraphcontext --help` 탐침(읽기), `check_index_freshness` 의 CGC advisory 경고(미가동이라는 사실을 보여 줌) — 바꾸지 않음.
+- `check_index_freshness` 의 CGC advisory 경고(미가동이라는 사실을 보여 줌) — 바꾸지 않음. `sdd_doctor` 의 `--help` 탐침 자체도 그대로다
+  (2차: CLI 가 없을 때의 판정만 WARN 으로 — What Changes 참고). doctor 의 gbrain 항목은 a214 몫.
 - `TOSSOS_CGC_ENABLED` 를 `.env` · Makefile · 훅 설정에 심는 것(켜는 것은 복구 뒤 사람 결정).
 
 ## Capabilities
 
 ### Modified Capabilities
 
-- `sdd-workflow` — 「Full SDD 단계의 완전한 실행」이 CodeGraphContext 보조 문맥을 MUST 순서에 넣고 있어, 그것을 **선택**(쓸 수 없으면
-  `not-applicable` 사유 한 줄)으로 바꾸고 도구의 `TOSSOS_CGC_ENABLED` 계약을 시나리오로 더한다.
-  「Full SDD 권위 계층」(SHALL 순서)은 요구사항 본문이 길어 MODIFIED 로 통째 옮기지 않고, 위 요구사항에 「이 선택성은 권위 계층의 순서에도 같이 적용된다」를 적는다.
+- `sdd-workflow` — MODIFIED 「Full SDD 단계의 완전한 실행」: 순서 목록의 CodeGraphContext 에 「(선택 — 있으면 쓰고 없으면 `not-applicable` 한 줄)」.
+  ADDED 「CodeGraphContext 는 선택이고 TossOS 도구는 기본으로 부르지 않는다」: 선택성이 「완전한 실행」과 「Full SDD 권위 계층」 두 순서에 모두 적용됨,
+  `TOSSOS_CGC_ENABLED` 도구 계약, doctor WARN 시나리오. 「권위 계층」은 본문이 길어 MODIFIED 로 옮기지 않는다.
 
 ## Impact
 

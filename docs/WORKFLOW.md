@@ -441,9 +441,9 @@ CodeGraph 결과를 우선한다.
 
 TossOS SDD 계층에서 CodeGraphContext 는 **선택**이다 — 있으면 쓰고 없으면 사유 한 줄(a212). **현재는 공유 DB 고장으로
 미가동**이다. TossOS 는 CGC 를 MCP 서버로
-등록하지 않고(`.mcp.json` · `.codex/config.toml` 은 codegraph · gbrain 만) CLI 로만 쓴다
-(`tools/sdd/sdd_sync.py` 의 stats/index, 에이전트 저장 훅 · post-commit 이 부르는
-`tools/sdd-history/refresh_indexes.py` 의 `codegraphcontext update`).
+등록하지 않고(`.mcp.json` · `.codex/config.toml` 은 codegraph · gbrain 만) CLI 로만 쓰며
+(`tools/sdd/sdd_sync.py` 의 stats/index/update, 에이전트 저장 훅 · post-commit 이 부르는
+`tools/sdd-history/refresh_indexes.py` 의 `codegraphcontext update`), a212 부터는 `TOSSOS_CGC_ENABLED=1` 일 때만 부른다.
 
 - 증상(실측 2026-12-02): `codegraphcontext stats .` 가 rc 1 —
   `IO exception: Could not set lock on file : ~/.codegraphcontext/global/db/kuzudb`.
@@ -464,7 +464,12 @@ TossOS SDD 계층에서 CodeGraphContext 는 **선택**이다 — 있으면 쓰�
   `make sdd-sync`). 에이전트 파일 저장 훅(`tools/sdd-history/agent_save_hook.py`, `.claude/settings.json` ·
   `.codex/hooks.json` 등록)과 post-commit 이 예약하는 `refresh_indexes.refresh` 의 `codegraphcontext update`,
   `make sdd-sync` 의 stats → `index .` / `update` 가 모두 그 플래그 안에 있다. 그 밖의 값(`0` 포함)이나 미설정은 끔이다.
-  `sdd_doctor` 의 `codegraphcontext --help` 탐침(읽기)만 플래그와 무관하다.
+  `sdd_doctor` 의 `codegraphcontext --help` 탐침(읽기)만 플래그와 무관하고, 그 CLI 가 없어도 doctor 는 WARN 만 낸다(선택 도구).
+- 이 기본 끔은 **체크아웃 단위**다: 각 연결 worktree 는 자기 `tools/` 를 쓰므로(post-commit 은 `$REPO/tools/...`,
+  Claude 훅은 `$CLAUDE_PROJECT_DIR`, Codex 훅은 상대경로) a212 이전 코드를 가진 worktree 에서 커밋 · 저장하면 여전히
+  cgc 를 부른다 — 쓰는 worktree 는 origin/main 을 merge 하거나 정리한다.
+- 켠 경우 색인 갱신 worker 는 락을 먼저 잡은 프로세스의 환경으로 큐 전체를 처리한다(`refresh_indexes.py` 의
+  `schedule` → `run_worker` — 뒤에 예약한 세션의 플래그는 그 판에 반영되지 않는다). 켜고 끄는 것은 모든 세션에서 같게 한다.
 - 그동안 SDD 4단계는 change 마다 `not-applicable: CGC 미가동(2026-12-02)` 한 줄로 갈음한다.
 - `codegraphcontext` 명령은 직접 실행 · 설치하지 않고 `TOSSOS_CGC_ENABLED` 도 켜지 않는다. `make sdd-sync` 는 계속 돌린다
   (CodeGraph 신선도 기록이 필요) — a212 부터 플래그 없이는 cgc 를 부르지 않으므로 예외가 필요 없다.

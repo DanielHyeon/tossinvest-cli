@@ -29,13 +29,13 @@
 
 ## 4b. 적대적 리뷰 수정 라운드(Manager 지시 2026-12-02)
 
-- [ ] 4b.1 [P2-1] WORKFLOW: 기본 끔은 체크아웃 단위(옛 worktree 는 여전히 cgc 를 부름) 한 줄.
+- [x] 4b.1 [P2-1] WORKFLOW: 기본 끔은 체크아웃 단위(옛 worktree 는 여전히 cgc 를 부름) 한 줄.
 - [x] 4b.2 [P2-2] `.claude/settings.json` 의 `codegraphcontext stats/report` 자동 허용 두 줄 제거. `check_agent_config_sync.py` rc 0(그 목록은 넓은 자동 허용 **금지** 목록). `.codex/` 동등 규칙 0.
-- [ ] 4b.3 [P3-1] spec: MODIFIED 는 순서 목록 안 「(선택 …)」만, 도구 계약은 ADDED 요구사항으로. 요구사항 본문 403 · 341 자(< 500), strict valid.
+- [x] 4b.3 [P3-1] spec: MODIFIED 는 순서 목록 안 「(선택 …)」만, 도구 계약은 ADDED 요구사항으로. 요구사항 본문 403 · 341 자(< 500), strict valid.
 - [x] 4b.4 [P3-2] 시험: 끔 + `full=True` → cgc 0, refresh 끔 값에 `true` · `" 1"` · `"1 "`. 사본 변이 셋(`analysis/mutants-round2.txt`)이 1차 시험은 통과 · 2차 시험은 FAIL.
-- [ ] 4b.5 [P3-3] WORKFLOW: 켠 경우 worker 는 락을 먼저 잡은 프로세스의 환경으로 큐 전체를 처리 — 모든 세션에서 같게.
+- [x] 4b.5 [P3-3] WORKFLOW: 켠 경우 worker 는 락을 먼저 잡은 프로세스의 환경으로 큐 전체를 처리 — 모든 세션에서 같게.
 - [x] 4b.6 [P3-4] `sdd_doctor`: `codegraphcontext` 선택 도구(WARN, rc 판정 제외). RED `analysis/red-round2.out.txt` → GREEN `analysis/green-round2.out.txt`.
-- [ ] 4b.7 [P3-5] WORKFLOW 「CLI 로만 쓰며, a212 부터는 `TOSSOS_CGC_ENABLED=1` 일 때만 부른다」.
+- [x] 4b.7 [P3-5] WORKFLOW 「CLI 로만 쓰며, a212 부터는 `TOSSOS_CGC_ENABLED=1` 일 때만 부른다」.
 
 ## 5. 리뷰 · 종결 (Manager · 사용자 지시 대기)
 

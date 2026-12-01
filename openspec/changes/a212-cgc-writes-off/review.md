@@ -44,3 +44,19 @@
 - spec delta 는 「Full SDD 단계의 완전한 실행」만 MODIFIED 로 옮겼다. 「Full SDD 권위 계층」(SHALL 순서)은 본문이 길어 통째 옮기지 않고
   수정된 요구사항에 「이 선택성은 권위 계층의 순서에도 같이 적용된다」로 적었다 — Manager 판단 대상.
 - `.claude/CLAUDE.md` · 루트 `CLAUDE.md` 의 SDD 순서 문장(「CodeGraphContext 보조 문맥」)은 이 change 에서 고치지 않았다(미러 동기 범위 밖, 계약에 없음).
+
+## 적대적 리뷰 수정 라운드 (2026-12-02, 구현자 — Manager 지시 P2-1 · P2-2 · P3-1~5)
+
+| 항목 | 전 | 후 | 근거 |
+|---|---|---|---|
+| P2-1 체크아웃 단위 | WORKFLOW 에 없음 | 「기본 끔은 체크아웃 단위 — 옛 worktree 는 여전히 cgc 를 부름, merge 또는 정리」 | worktree 는 지우지 않음(Manager 가 사용자에게) |
+| P2-2 자동 허용 | `.claude/settings.json` 에 `Bash(codegraphcontext stats *)` · `Bash(codegraphcontext report *)` | 두 줄 제거 | `check_agent_config_sync.py:104-113` 은 넓은 자동 허용 **금지** 목록이라 제거와 충돌 없음, rc 0. `.codex/` 에 codegraphcontext 0건 |
+| P3-1 spec | MODIFIED 하나(본문 802 자) | MODIFIED(순서 목록 안 「(선택 …)」, 403 자) + ADDED(도구 계약 · 두 순서 적용 · 시나리오 4, 341 자) | strict valid |
+| P3-2 시험 | 끔 + `--full` 갈래 · `true`/`" 1"`/`"1 "`(refresh) 미시험 | 시험 추가 | `analysis/mutants-round2.txt`: M1(`and not full`) · M2(`.strip()`) · M3(`in ("1","true")`) 셋 모두 1차 시험 OK(생존) · 2차 시험 FAIL(3 · 2 · 1 건), 무변이 대조군 OK |
+| P3-3 worker 환경 | 없음 | 「켠 경우 worker 는 락을 먼저 잡은 프로세스의 환경으로 큐 전체 처리 — 모든 세션에서 같게」 | `schedule` 은 락을 못 잡으면 큐에만 넣고 끝남, `run_worker` 가 남은 큐를 자기 환경으로 처리 |
+| P3-4 doctor | `codegraphcontext` 가 없으면 FAIL, rc 1 | `required: False` → WARN, rc 판정에서 제외(다른 도구는 그대로 필수) | RED: 122 중 FAIL 2(`None is not False` · `1 != 0`) → GREEN 122 OK |
+| P3-5 문구 | 「CLI 로만 쓴다(…)」 | 「CLI 로만 쓰며 …, a212 부터는 `TOSSOS_CGC_ENABLED=1` 일 때만 부른다」 | — |
+
+- 2차 GREEN(`analysis/green-round2.out.txt`): `tools/sdd` 122 OK · `tools/sdd-history` 48 OK · `test_workflow_contract` 4 OK · `check_agent_config_sync` rc 0 · tracker `--check` rc 0 · strict valid.
+- 미실행: 실제 `make sdd-doctor`(내부에서 `codegraphcontext --help` 를 부르므로 cgc 실행 금지 규칙에 따라 돌리지 않음), `make sdd-check` · `make gate` · 전체 시험.
+- doctor 의 gbrain 항목은 건드리지 않음(a214).
