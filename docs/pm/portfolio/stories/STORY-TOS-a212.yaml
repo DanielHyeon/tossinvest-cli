@@ -1,0 +1,22 @@
+{
+  "id": "STORY-TOS-a212",
+  "title": "TossOS 도구가 공유 CodeGraphContext DB 에 쓰지 않는다 — cgc 명령은 TOSSOS_CGC_ENABLED=1 일 때만, CGC 는 선택 계층",
+  "feature": "FEAT-TOS-001",
+  "intent": "active",
+  "openspec": {
+    "change_id": "a212-cgc-writes-off",
+    "path": "openspec/changes/a212-cgc-writes-off"
+  },
+  "found_by": {
+    "date": "2026-12-02",
+    "how": "CGC 미가동 조사(bb3a0dd9c, docs/WORKFLOW.md 「CodeGraphContext 현재 상태」)에서 공유 DB 가 고장(FalkorDB 소켓 삭제 · KùzuDB 잠금)인데도 TossOS 저장 훅 · post-commit(refresh_indexes.py) 과 make sdd-sync(sdd_sync.py) 가 cgc 쓰기 명령을 계속 보냄을 확인. 사용자 승인 2026-12-02 「2 진행」 · 「이대로」(Manager 계약 a212).",
+    "record": "openspec/changes/a212-cgc-writes-off/proposal.md"
+  },
+  "acceptance": [
+    "TOSSOS_CGC_ENABLED 가 미설정이거나 1 이 아니면 refresh_indexes.refresh 와 sdd_sync.sync 가 codegraphcontext 명령을 하나도 실행하지 않는다(시험).",
+    "그때 sdd_sync 는 건너뜀 한 줄을 출력하고 CGC 를 failures · successes 어디에도 넣지 않는다 — CGC 만으로 incomplete 가 되지 않는다(시험).",
+    "TOSSOS_CGC_ENABLED=1 이면 이전 동작(stats → index/update, 실패는 incomplete)이 그대로다(기존 시험 + 새 시험).",
+    "docs/WORKFLOW.md 「CodeGraphContext 현재 상태」와 4·5단계 포인터가 새 기본값 · 켜는 법 · 선택 계층 문구로 갱신되고 tools.sdd.test_workflow_contract 가 통과한다.",
+    "Go diff 0, sdd_doctor 의 --help 탐침과 check_index_freshness 의 CGC advisory 경고는 불변."
+  ]
+}

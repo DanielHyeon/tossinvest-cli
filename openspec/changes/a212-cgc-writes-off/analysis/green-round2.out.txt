@@ -1,0 +1,58 @@
+# a212 2차 GREEN — 워킹트리(HEAD d6884fdd8 + 2차 편집), 2026-12-02T03:08:12+09:00, Python 3.12.3
+$ python3 -m unittest discover -s tools/sdd -p 'test_*.py'
+...............................................................................................................source registration failed
+..[gbrain-project] busy: owner pid=456 command='gbrain serve'
+.schema read failed
+........
+----------------------------------------------------------------------
+Ran 122 tests in 12.639s
+
+OK
+codegraphcontext: 건너뜀 — TOSSOS_CGC_ENABLED≠1(docs/WORKFLOW.md 「CodeGraphContext 현재 상태」)
+[sdd-sync] GBrain source 'tossos-x' is registered at /mnt/D/project/axipient/TossOS, not /home/daniel/tossos-work/a212. Sync would read the old path. Repair is destructive (it deletes this source's pages, then re-indexes):
+  python3 /home/daniel/tossos-work/a212/tools/sdd/gbrain_project.py sources remove tossos-x --confirm-destructive
+  python3 /home/daniel/tossos-work/a212/tools/sdd/gbrain_project.py sources add tossos-x --path /home/daniel/tossos-work/a212
+codegraphcontext: 건너뜀 — TOSSOS_CGC_ENABLED≠1(docs/WORKFLOW.md 「CodeGraphContext 현재 상태」)
++ /usr/bin/python3 /home/daniel/tossos-work/a212/tools/sdd/gbrain_project.py sync --source tossos-x --strategy code --no-embed --yes
+SOURCES
+───────
+  default               federated          0 pages  never synced
+  tossos-x              isolated        4261 pages  never synced
+                        /home/daniel/tossos-work/a212
+[sdd-sync] WARN: GBrain advisory busy; keeping its previous freshness ([gbrain-project] busy: owner pid=123 command='gbrain serve' home=/tmp/project/.sdd/gbrain-home)
+codegraphcontext: 건너뜀 — TOSSOS_CGC_ENABLED≠1(docs/WORKFLOW.md 「CodeGraphContext 현재 상태」)
+  codegraphcontext stats timed out
+  codegraphcontext stats timed out
++ /usr/bin/python3 /home/daniel/tossos-work/a212/tools/sdd/gbrain_project.py sources add tossos-x --path /home/daniel/tossos-work/a212
+codegraphcontext: 건너뜀 — TOSSOS_CGC_ENABLED≠1(docs/WORKFLOW.md 「CodeGraphContext 현재 상태」)
+[sdd-sync] GBrain source probe failed: schema read failed
++ /usr/bin/python3 /home/daniel/tossos-work/a212/tools/sdd/gbrain_project.py sync --source tossos-x --strategy code --no-embed --yes
+[sdd-sync] WARN: GBrain advisory busy; keeping its previous freshness ([gbrain-project] busy: owner pid=456 command='gbrain serve')
++ /usr/bin/python3 /tmp/tmp1jju9ixk/repo/tools/sdd/gbrain_project.py sources list
+rc=0
+$ python3 -m unittest discover -s tools/sdd-history -p 'test_*.py'
+...............................[sdd-hook] warning: offline
+...[commit-event] warning: offline
+..[context-graph] CCG adapter failed; its checkpoint was not advanced
+............
+----------------------------------------------------------------------
+Ran 48 tests in 4.858s
+
+OK
+rc=0
+$ python3 -m unittest tools.sdd.test_workflow_contract
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.014s
+
+OK
+rc=0
+$ python3 tools/sdd/check_agent_config_sync.py
+[agent-config] Claude/Codex safety bootstrap and workflow routing are synchronized
+rc=0
+$ python3 tools/pm/generate_master_tracker.py --check
+[pm] hierarchy and generated trackers are current
+rc=0
+$ openspec validate a212-cgc-writes-off --strict
+Change 'a212-cgc-writes-off' is valid
+rc=0

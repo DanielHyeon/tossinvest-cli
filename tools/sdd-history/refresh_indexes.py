@@ -173,7 +173,9 @@ def run_command(command: list[str], timeout: int) -> None:
 
 def refresh(sources: set[str]) -> None:
     run_command(["codegraph", "sync", ".", "--quiet"], 300)
-    run_command(["codegraphcontext", "update", ".", "--quiet"], 300)
+    # 공유 CGC DB(~/.codegraphcontext/global)에 쓰는 명령이라 명시적으로 켰을 때만 실행함(a212).
+    if os.environ.get("TOSSOS_CGC_ENABLED") == "1":
+        run_command(["codegraphcontext", "update", ".", "--quiet"], 300)
     event_sources = sources & {"agent-saves", "commits"}
     if os.environ.get("TOSSOS_CONTEXT_GRAPH_SYNC") == "1":
         for source in sorted(event_sources):
