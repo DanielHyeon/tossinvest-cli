@@ -100,7 +100,7 @@ TypeDB database, Neo4j source는 TossOS namespace로 분리한다. Python AST �
    `codegraphcontext-context.md`, `evidence-reconciliation.md`에 기록한다.
    불일치는 현재 HEAD와 테스트로 해소하기 전까지 편집을 차단한다.
    CGC 미가동 동안(「CodeGraphContext 현재 상태」) `codegraphcontext-context.md` 는 만들지 않고
-   `evidence-reconciliation.md` 의 CodeGraphContext 행에 `not-applicable: CGC 미가동(2026-12-02)` 한 줄을
+   `evidence-reconciliation.md` 에 CodeGraphContext 에 대한 한 줄로 `not-applicable: CGC 미가동(2026-12-02)` 한 줄을
    적는다 — CodeGraph 와 현재 HEAD 대조는 그대로 한다.
 6. **함수 내부 증거**: 기존 함수 내부 편집이면 Go AST·ast-grep·Function Logic Map·
    Branch Test Map을 먼저 작성한다. High-risk 함수는 면제할 수 없다.
@@ -148,6 +148,9 @@ codegraph impact <symbol>
 codegraphcontext update . --quiet
 codegraphcontext report .
 ```
+
+CGC 미가동 동안 위 `codegraphcontext` 명령은 실행 · 설치하지 않는다(「CodeGraphContext 현재 상태」).
+`codegraph affected` 는 시험 선택에 쓰지 않는다 — 근거 `.claude/CLAUDE.md` 하네스 주석.
 
 CodeGraph와 현재 HEAD가 다르면 인덱스를 갱신하고 파일을 직접 읽는다. CodeGraphContext 결과만으로
 production 편집을 허용하지 않는다. GBrain은 식별자를 모르는 의미 검색과 과거 결정 recall에 쓰며
@@ -438,8 +441,8 @@ CodeGraph 결과를 우선한다.
 
 TossOS SDD 계층에서 CodeGraphContext 는 **현재 미가동**이다. TossOS 는 CGC 를 MCP 서버로
 등록하지 않고(`.mcp.json` · `.codex/config.toml` 은 codegraph · gbrain 만) CLI 로만 쓴다
-(`tools/sdd/sdd_sync.py` 의 stats/index, post-commit `tools/sdd-history/refresh_indexes.py` 의
-`codegraphcontext update`).
+(`tools/sdd/sdd_sync.py` 의 stats/index, 에이전트 저장 훅 · post-commit 이 부르는
+`tools/sdd-history/refresh_indexes.py` 의 `codegraphcontext update`).
 
 - 증상(실측 2026-12-02): `codegraphcontext stats .` 가 rc 1 —
   `IO exception: Could not set lock on file : ~/.codegraphcontext/global/db/kuzudb`.
@@ -448,11 +451,24 @@ TossOS SDD 계층에서 CodeGraphContext 는 **현재 미가동**이다. TossOS 
   KùzuDB 로 넘어간다. ② KùzuDB 의 배타 잠금은 다른 프로젝트의 `cgc mcp start`(측정 시점 ArkOS 세션)가
   쥐고 있다. 소켓을 지운 주체는 **미확인**이다.
 - CGC DB `~/.codegraphcontext/global` 은 모든 프로젝트가 **공유**한다.
-- 영향: `make sdd-sync` · `make sdd-check` 의 CGC advisory 경고와 post-commit 의 CGC 갱신 실패는
-  **예상된 것**이다(차단 아님).
+- 소켓 삭제 기전 후보(미확인): 설치된 cgc 의
+  `~/.local/share/uv/tools/codegraphcontext/lib/python3.14/site-packages/codegraphcontext/core/database_falkordb.py:254-279`
+  (`_ensure_server_running`)는 소켓으로 붙어 `GRAPH.QUERY` health check 가 실패하면 소켓 파일을
+  `os.remove` 한다 — 예: redis 가 큰 RDB(리뷰어 측정 약 1.8 GB)를 LOADING 하는 동안.
+- 영향: `make sdd-sync` 는 CGC 실패만으로도 rc 1 · `[sdd-sync] incomplete` 를 낸다(`sdd_sync.py:305-309`).
+  실패 목록에 `codegraphcontext` 만 있으면 예상된 것이고, codegraph · gbrain 이 함께 있으면 진짜 실패다.
+  `make sdd-check` 의 CGC advisory 경고와 저장 훅 · post-commit 의 CGC 갱신 실패도 예상된 것이다.
+- **TossOS 는 미가동 중에도 cgc 쓰기 명령을 계속 보낸다.** 에이전트 파일 저장 훅
+  (`tools/sdd-history/agent_save_hook.py`, `.claude/settings.json` · `.codex/hooks.json` 등록)이 저장마다
+  `refresh_indexes.py:176` 의 `codegraphcontext update . --quiet` 를 예약하고(post-commit 도 같은 경로),
+  `make sdd-sync` 는 stats 가 실패하면 `codegraphcontext index .` 로 넘어간다(`sdd_sync.py:176-180`).
+  Kùzu 잠금이 풀리면 이 명령들이 공유 kuzudb 에 쓰고, 그동안 다른 프로젝트를 잠가 막을 수 있다.
+  이 호출을 끄는 것은 별도 change · 사람 결정이다(Manager 가 사용자에게 올림).
 - 그동안 SDD 4단계는 change 마다 `not-applicable: CGC 미가동(2026-12-02)` 한 줄로 갈음한다.
 - 복구는 **사람 결정**이다 — 공유 DB 라 redis · 잠금 · cgc 프로세스를 건드리면 다른 프로젝트에
-  영향을 준다. 에이전트는 `~/.codegraphcontext` · redis · cgc 프로세스를 건드리지 않는다.
+  영향을 준다. redis 를 재시작할 때는 TossOS 훅을 포함한 모든 cgc 호출자를 먼저 멈춘다
+  (LOADING 중 health check 가 소켓을 다시 지울 수 있다). 에이전트는 `~/.codegraphcontext` · redis ·
+  cgc 프로세스를 건드리지 않는다.
 
 ### 설치 상태 확인
 
@@ -470,7 +486,9 @@ codegraphcontext stats .
 ```
 
 `command -v`가 실패하거나 doctor/status가 실행되지 않을 때만 설치한다. 이미 정상인
-도구를 작업 도중 재설치·업그레이드하지 않는다.
+도구를 작업 도중 재설치·업그레이드하지 않는다. CGC 미가동 동안 CodeGraphContext 에는 이 규칙을
+적용하지 않는다 — doctor/stats 가 실패해도 재설치하지 않는다(원인은 설치가 아니라 공유 DB,
+「CodeGraphContext 현재 상태」).
 
 ### 미설치 시 설치
 
@@ -528,6 +546,8 @@ codegraph init .
 codegraphcontext index .
 ```
 
+CGC 미가동 동안 `codegraphcontext index .` 는 실행 · 설치하지 않는다(「CodeGraphContext 현재 상태」).
+
 TossOS의 표준 진입점은 아래 `make sdd-sync`다. CodeGraph의 `.codegraph/`가 없으면
 초기화하고, 있으면 증분 sync하며, CodeGraphContext와 TossOS 전용 GBrain도 함께
 갱신한다.
@@ -545,6 +565,8 @@ codegraphcontext update . --quiet
 codegraphcontext report .
 codegraphcontext stats .
 ```
+
+CGC 미가동 동안 위 `codegraphcontext` 질의는 실행 · 설치하지 않는다(「CodeGraphContext 현재 상태」).
 
 기존 함수나 민감 경로를 수정할 때는 최소한 definition/context와 callers, impact를
 확인한다. CodeGraphContext 보고서는 후보 문맥으로만 사용하고 현재 HEAD와
