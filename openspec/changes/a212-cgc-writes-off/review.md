@@ -85,3 +85,27 @@
 - 착지 기록: **not-applicable** — `revision: current` 번들 0(Go 함수 변경 0)이라 `--record-landing` 이 받지 않음(WORKFLOW 「착지 지점」).
   `check_analysis.py --change a212-cgc-writes-off` = base `bb3a0dd9c996` → working tree required 0, evidence complete or diff-proven exempt, rc 0.
 - 워크트리 venv: `.sdd/.venv`(gitignore 대상)를 `uv venv` + `tools/sdd/requirements.txt` 고정본(`typedb-driver==3.11.5`)으로 만듦 — a207 · a209 선례.
+- 로그는 워크트리 밖(`/home/daniel/tossos-work/logs/a212/`)에 쓰고 gate 뒤 이 change 의 `analysis/gate/` 로 옮김(a206 · a211 선례).
+- `make sdd-sync` rc 2(advisory 하나 시한 초과: GBrain project sync 1800s — 새 worktree 라 `.sdd/gbrain-home` 초기화부터 함, a206 · a211 선례와 같음).
+  CodeGraph 는 `.codegraph/` 가 없어 init(파일 3,421 · 노드 59,164 · 엣지 202,063, 31.5s, codegraph 1.6.7). CGC 는
+  `codegraphcontext: 건너뜀 — TOSSOS_CGC_ENABLED≠1` 한 줄(이 change 의 기대 동작). HEAD `70807688e` 무변(전진 없음).
+- `make sdd-check` rc 0(`CodeGraph hard-evidence index matches the worktree`, codegraphcontext · gbrain advisory stale WARN — 판정 아님).
+  doctor 는 정의대로 `codegraphcontext --help` 탐침을 부름(쓰기 아님). codegraph status 워밍업 1.84s · 0.74s · 0.78s.
+- **1 회차 — HEAD `70807688e`, rc 0, `GATE PASS: a212-cgc-writes-off`(11/11)** — 원문 `analysis/gate/gate-1.log` · `gate-1.rc`
+  (2026-12-01T21:38:15Z → 22:19:59Z, 끝난 뒤 HEAD 무변 · 미커밋 0):
+
+| 단계 | 결과 |
+|---|---|
+| ① tasks.md | OK |
+| ② 미완료 태스크 | OK(0건) |
+| ③ 짝 change | OK(짝 선언 없음) |
+| ④ review.md | OK |
+| ⑤ Function Logic Map | OK — base `bb3a0dd9c996` → working tree required 0, evidence complete or diff-proven exempt |
+| ⑥ make sdd-check | OK(codegraphcontext · gbrain advisory stale WARN — 판정 아님) |
+| ⑦ make test | OK(internal/app/engine 847.7s) |
+| ⑧ make test-seams | OK(internal/app/engine 1035.0s) |
+| ⑨ make test-race | OK(engine 이름 목록 203.7s) |
+| ⑩ make vet | OK |
+| ⑪ openspec validate | OK — (가) a212 strict valid · (나) 저장소 전체 오류 0; advisory 저장소 strict 6 passed / 49 failed(55) |
+
+- 게이트 로그의 `ok` 패키지 줄 254, `FAIL` 줄 0. 운영 저널 · audit · 컨테이너는 이 종결에서 열거나 만지지 않음.
