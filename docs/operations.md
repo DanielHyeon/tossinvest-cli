@@ -680,7 +680,7 @@ UNKNOWN_BROKER_STATE, 그 종목의 신규 진입 차단) 손절은 계속 보�
    git status --short               # 비어 있어야 함
    go build -o <출력 경로>/tossctl ./cmd/tossctl
    go version -m <출력 경로>/tossctl | grep -E 'vcs\.(revision|modified)'
-   git merge-base --is-ancestor <a211 착지 커밋> <vcs.revision 값> && echo ok   # ok 여야 함
+   git merge-base --is-ancestor 62a76889fe5473650a105f413a63897f52110397 <vcs.revision 값> && echo ok   # ok 여야 함
    ```
    `vcs.revision` 줄이 없거나 `vcs.modified=true` 면 실행하지 않는다.
 2. **SchemaVersion 대조.** 바이너리가 아는 스키마와 운영 저널의 `user_version` 이 같아야 한다 — 다르면 실행하지 않는다. `journal.Open` 의

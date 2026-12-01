@@ -306,6 +306,15 @@ typed-confirmation을 유지한다 — 이 결정은 UI 표면에만 적용한�
 | runbook — `docs/operations.md` 에 정비 명령 절차(닫힌 창 · 엔진 · 콘솔 정지 · 백업 · 검증 · 처분 순서, 백업 처분은 종결 리뷰 뒤) | gstack 7 | **a211 에서 수리**(`docs/operations.md` 「닫힌 포지션 판정 증거 정비」 — 바이너리 `vcs.revision` · SchemaVersion 대조 · 창 · audit 짝 · 백업 처분은 종결 리뷰 뒤) |
 | 성장 속도 재측정(a207 배포 뒤) · checkpoint busy 갈래 시험 공백 | a206 `review.md` 「남은 위험」(R-c 재발 성장 · 콘솔이 열려 있을 때의 checkpoint busy 한 줄 분기에 직접 시험 없음) | 재측정 = 사람 항목(읽기 전용). checkpoint busy 시험 = **a211 에서 수리**(`TestA211ABusyCheckpointAfterTheBackupStillWritesTheEndLine`) |
 
+## a211 이월 (2026-12-01)
+
+`a211-compaction-spares-unsettled-attempts` 가 넘긴 것. 근거는 a211 `review.md` 「종결 리뷰」(적대적 P3 3 · gstack P3 2, archive 폴더).
+
+| 항목 | 사유 | 행선 |
+|---|---|---|
+| archive 된 변이 하네스 루트 유도 — a211 `analysis/mutation_harness.py` 와 a203 `a140-ledger-quote-stats.py` 를 함께 `git rev-parse --show-toplevel` 유도로 고치고, `analysis/mutation-ledger.md:5` 명령 경로도 archive 경로로. 고친 뒤 실제로 돌려 볼 것 | P3-A — `ROOT = Path(__file__).resolve().parents[4]`(a211 `:25`)가 archive 뒤 `<repo>/openspec` 로 풀려 재실행이 `git archive … go.mod` 에서 rc 128 로 죽음(fail-closed, 거짓 CAUGHT 없음). 기록된 M1–M12 는 archive 전에 잰 것이라 유효. a203 스크립트는 같은 패턴만 확인, 미검증 | 미배정 — 도구 · 문서 change(High-risk 아님) |
+| position-ledger 요구 문구 — 「정비는 닫힌 포지션의 미연결 행…」(583자) 분할 · a206 시나리오 THEN 「나머지 미연결 행만 … NULL」을 「해소된 미연결 행」으로 다듬기 | P3-1 — strict >500자 WARNING +1(base 가 이미 [0] · [10] 으로 strict 실패, gate ⑪ 영향 없음). P3-2 — 오독 위험만, a211 시나리오와 SHALL 본문이 대상을 정의해 규범 충돌 없음 | 다음에 이 요구를 고치는 change 에서 함께 |
+
 ## 미배정 아이디어 — OBV 전고점 돌파 신호 (2026-11-30 보류)
 
 - 출처: 사용자가 붙여 준 외부 문서 2건(BTC 1시간봉 「모멘텀 OBV」 SOP · 백테스트 보고서). 문서의 성과 수치는 검증되지 않은 주장이라 여기에 옮기지 않는다.

@@ -180,3 +180,24 @@ gstack 은 INCOMPLETE 로 끝남: QA probe · Codex 를 돌리지 않았고 spec
 | ⑪ openspec validate | OK — (가) a211 strict valid · (나) 저장소 전체 오류 0; advisory 저장소 strict 5 passed / 49 failed(54) |
 
 - 게이트 로그의 `ok` 패키지 줄 254, `FAIL` 줄 0. 운영 저널 · audit · 컨테이너는 이 종결에서 열거나 만지지 않음.
+
+## 종결 리뷰 (2026-12-01)
+
+### 적대적 리뷰(종결 구간 `1ddaa1c6f..2d1b20833`) — P1 0 · P2 0 · P3 3, 병합 가능
+
+- 확인한 것: 게이트 로그 · rc · HEAD `b288e0860` 일치, 게이트 뒤 Go · tools 변경 없음, MODIFIED 요구 2 가 main spec 에 EXACT 로 반영됨,
+  로그에 시크릿 · 계좌 · 종목 · 주문 번호 없음(홈 경로 개수는 a206 선례와 같음), 착지 `62a76889f` 정당(그 뒤 Go 커밋은 이 change 에서 새로 만든 시험 파일 둘만 만짐).
+
+### gstack review — CRITICAL · HIGH · MEDIUM 0, 새 P3 2, 병합 가능, INCOMPLETE
+
+- INCOMPLETE 사유: Review Army specialist 0, QA · Codex 없음 — 독립 적대적 리뷰(위)로 대신함.
+
+### 처분
+
+| 항목 | 내용 | 처분 |
+|---|---|---|
+| P3-1 | main spec 요구 「정비는 닫힌 포지션의 미연결 행…」 583자 → strict 의 >500자 WARNING +1(base 가 이미 [0] · [10] 으로 strict 실패, gate ⑪ 영향 없음) | 기록만, 이월 — 요구 분할은 다음에 이 요구를 고칠 때. `docs/ROADMAP.md` 「a211 이월」 |
+| P3-2 | a206 시나리오 THEN 「나머지 미연결 행만 … NULL」 오독 위험. a211 시나리오와 SHALL 본문이 대상을 정의하므로 규범 충돌 없음 | 이월 — 다음 수정 때 「해소된 미연결 행」으로 다듬기. `docs/ROADMAP.md` 「a211 이월」 |
+| P3-3 | tasks 3.2 가 main 병합 전인데 체크됨(본문이 그렇다고 밝힘, a206 선례) | 수용(현행 유지) — main 병합은 이 기록 커밋 뒤 Manager |
+| P3-A | archive 된 `analysis/mutation_harness.py:25` 의 `ROOT = Path(__file__).resolve().parents[4]` 가 archive 뒤 `<repo>/openspec` 로 풀림 → 재실행이 `git archive … go.mod` 에서 죽음(rc 128, fail-closed, 거짓 CAUGHT 없음). `analysis/mutation-ledger.md:5` 명령도 archive 전 경로를 인용함. 기록된 M1–M12 결과는 archive 전에 잰 것이라 유효함. 같은 `parents[4]` 패턴이 archive 된 a203 스크립트 `a140-ledger-quote-stats.py` 에도 있음(미검증) | 이월 — `docs/ROADMAP.md` 「a211 이월」: 두 스크립트를 함께 `git rev-parse --show-toplevel` 유도로 고치고, 고친 뒤 실제로 돌려 볼 것 |
+| P3-B | `docs/operations.md` runbook 1단계의 자리표시자 `<a211 착지 커밋>` 에 구체 sha 없음 | 지금 수정 — `landed-commit.txt` 의 `62a76889fe5473650a105f413a63897f52110397`(`62a76889f`) 기입 |
