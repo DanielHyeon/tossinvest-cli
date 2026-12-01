@@ -1,0 +1,78 @@
+{
+  "file": "internal/journal/a206_exit_evidence_compact.go",
+  "source_sha256": "0401503dbe898a96febad023cc1158fb94c3176ef38bac8a622bcca644d56436",
+  "package": "journal",
+  "function": "exitEvidenceCompactionPlanQ",
+  "signature": "exitEvidenceCompactionPlanQ(params=2, results=2)",
+  "start": {
+    "line": 80,
+    "column": 1
+  },
+  "end": {
+    "line": 94,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 90,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 91,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 93,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 82,
+        "column": 9
+      },
+      "text": "Scan"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 82,
+        "column": 9
+      },
+      "text": "q.QueryRowContext"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 91,
+        "column": 36
+      },
+      "text": "fmt.Errorf"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 82,
+        "column": 2
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

@@ -1,0 +1,22 @@
+{
+  "id": "STORY-TOS-a211",
+  "title": "exit_events 정비는 확정되지 않은 주문 시도의 판정 행을 남기고 시작 audit 를 먼저 쓴다",
+  "feature": "FEAT-TOS-009",
+  "intent": "active",
+  "openspec": {
+    "change_id": "a211-compaction-spares-unsettled-attempts",
+    "path": "openspec/changes/a211-compaction-spares-unsettled-attempts"
+  },
+  "found_by": {
+    "date": "2026-12-01",
+    "how": "a206 종결 gstack 리뷰 CRITICAL 1(대상 술어가 broker_order_id 빈 미확정 attempt 의 판정 행도 비움) · 적대적 재리뷰 P3-c(RECORDED 누락 → 허용 목록). Manager 운영 저널 읽기 전용 실측으로 영향 후보 7 행 확인. 사용자 「1번 후속 진행」.",
+    "record": "openspec/changes/a211-compaction-spares-unsettled-attempts/proposal.md"
+  },
+  "acceptance": [
+    "intent 의 attempt 가 하나라도 해소 상태(전이 표에서 나가는 간선이 없는 상태) 밖이면 그 판정 행은 정비 대상이 아니고 dry-run 집계에도 들어가지 않는다",
+    "해소 상태 목록은 전이 표에서 유도되며 UNRESOLVED_IN_DOUBT 를 포함하지 않는다",
+    "--apply 는 저널을 열기 전에 시작 audit 줄을 쓰고, 못 쓰면 저널 · 백업에 아무것도 하지 않고 거절한다",
+    "끝 audit 줄의 summary 값 · outcome 과 실패 경로가 시험으로 단언된다",
+    "docs/operations.md 에 정비 runbook(백업 처분은 종결 리뷰 뒤)이 있고, 운영 저널 실행 · 엔진 정지는 사람 승인 전까지 0 건이다"
+  ]
+}
