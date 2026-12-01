@@ -695,17 +695,22 @@ UNKNOWN_BROKER_STATE, 그 종목의 신규 진입 차단) 손절은 계속 보�
    시작하는 문단)의 「두 시장이 모두 닫힌 창」에서만 한다(숫자는 그 문단이 정본). 서머타임에 따라 미국 마감 시각이 바뀌므로 **실행 직전에 두 시장이 모두 닫혔는지 직접 확인**한다. 엔진과 콘솔을 멈춘다 —
    엔진 정지 = 손절 없음, 콘솔이 열려 있으면 마지막 checkpoint 가 busy 로 실패한다.
    KR 은 NXT 프리마켓이 08:00 KST 에 열린다 — 엔진 정지 작업은 08:00 전에 끝낸다(정본 창의 09:00 보다 앞선다. 정본 숫자는 사람 결정 사항이라 고치지 않았다).
-4. **dry-run → 적용.**
+4. **dry-run → 적용.** dry-run 출력의 `rows=` 값을 적어 두고, 적용 직전에 audit 의 지금 줄 수를 적어 둔다(5 에서 이 실행의 줄만 보려고).
    ```bash
-   <출력 경로>/tossctl --config-dir <config-dir> engine exit-evidence-compact          # targets= 확인, 아무것도 쓰지 않음
+   <출력 경로>/tossctl --config-dir <config-dir> engine exit-evidence-compact          # rows= · targets= 확인, 아무것도 쓰지 않음
+   N=$( [ -f <config-dir>/audit.log ] && wc -l < <config-dir>/audit.log || echo 0 )   # 읽기 전용
    <출력 경로>/tossctl --config-dir <config-dir> engine exit-evidence-compact --apply \
      --operator <운영자> --approval <승인 참조> --note "<무엇을 확인했는지>"
    ```
 5. **audit 짝 확인.** `--apply` 는 저널을 열기 전에 시작 줄(`outcome=started`)을 쓰고(못 쓰면 아무것도 바꾸지 않고 거절), 그 뒤 돌아가는
-   모든 경로에서 끝 줄(결과 수치 · `backup=<경로>` · `outcome=ok` 또는 `outcome=failed: <오류>`)을 쓴다.
+   모든 경로에서 끝 줄(결과 수치 · `backup=<경로>` · `outcome=ok` 또는 `outcome=failed: <오류>`)을 쓴다. `tail -2` 로 보지 않는다 — 앞선
+   실행이 짝 없는 시작 줄을 남겼으면 다시 실행한 뒤의 줄이 「시작, 시작, 끝」이 되어 마지막 두 줄이 다른 실행을 섞는다. 4 에서 적은 줄 수
+   뒤의 이 action 줄을 **전부** 본다(읽기 전용).
    ```bash
-   grep '"journal.exit_evidence_compact"' <config-dir>/audit.log | tail -2
+   tail -n +"$((N + 1))" <config-dir>/audit.log | grep '"journal.exit_evidence_compact"'
    ```
+   이 실행의 줄은 시작 하나 · 끝 하나여야 한다. **끝 줄의 `rows=` 가 4 의 dry-run `rows=` 와 같은지 확인한다** — 다르면(특히 `rows=0` 인데
+   `outcome=ok`) 저널 파일이 그 사이 바뀌었거나 사라져 `journal.Open` 이 빈 원장을 만든 것일 수 있으므로 엔진을 기동하지 말고 저널 경로부터 확인한다.
    시작 줄 다음에 끝 줄이 없으면 프로세스가 도중에 죽었거나, 끝 줄 쓰기가 실패했거나, 시작 줄 write 는 됐지만 fsync 가 실패해 명령이
    거절한 것(이때는 아무것도 바뀌지 않음 — `internal/audit/audit.go` 의 Record 는 write 뒤 fsync 실패를 오류로 돌려줌)이다 — 명령 출력(오류)을 함께 본다. `outcome=failed` 면
    오류 문구가 백업이 있는지 · 비운 증거가 이미 커밋됐는지를 말한다(VACUUM · checkpoint 실패는 다시 실행하면 VACUUM 만 다시 함).

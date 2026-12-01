@@ -132,9 +132,9 @@ gstack 은 INCOMPLETE 로 끝남: QA probe · Codex 를 돌리지 않았고 spec
 | 1 | 브로커 절을 지키는 시험이 없음 — 절을 지워도 전부 통과(L 픽스처의 RECORDED `l1b` 가 상태 절에 먼저 걸림) | **수리.** `TestA211ASettledAttemptWithABrokerOrderKeepsItsEvidence`(해소 상태 셋 + 주문 번호, 증거 바이트 그대로 · dry-run 미집계). a206 시험 · `newA206Fixture` · 공유 헬퍼 무변경. 변이 M11 추가 → CAUGHT(그 시험 하나만) |
 | 2 | T7 이 거절 사유를 특정하지 않음 | **수리.** `"recording the start audit line"` 단언 추가(a211 새 파일 — base 에 같은 함수 없어 번들 불요, check_analysis rc 0 확인) |
 | 3 | Ctrl-C · signal 로 끝 줄 없이 끝남 | **Manager 결정: 새 가드 없이 남은 위험.** 사유: 엔진 잠금 중 운영자가 혼자 돌리는 명령이고, runbook 5 가 짝 없는 시작 줄을 명령 출력과 함께 보게 함 |
-| 4 | 시작 줄 · 끝 줄을 묶는 실행 id 가 없음 | **Manager 결정: 남은 위험.** 사유: 엔진 잠금이 동시 실행을 막아 한 번에 한 실행뿐이고, 짝은 시각 순서로 읽힘(runbook 5) |
+| 4 | 시작 줄 · 끝 줄을 묶는 실행 id 가 없음 — 짝 없는 시작 줄 뒤 **순차 재실행**이면 audit 가 「시작, 시작, 끝」이 됨 | **Manager 결정: 남은 위험.** 사유: 운영자가 엔진 잠금 중 혼자 돌리는 명령이고, runbook 4 · 5 가 적용 직전 audit 줄 수를 적어 그 뒤의 action 줄 **전부**를 보게 함(`tail -2` 아님) — 고아 시작 줄은 이전 실행의 것으로 구분됨. (2회차에서 사유 정정 — 처음엔 동시 실행으로 잘못 적음) |
 | 5 | 실패 경로 summary 의 미측정 0 값 | **비목표**(proposal 「비목표」 — 끝 줄 `outcome=failed: …` 가 실패를 말함) |
-| 6 | `os.Stat` ~ `deps.open` 사이 틈(파일이 그 사이 사라지면 Open 이 새 원장을 만듦) — a206 부터 있던 문제 | **Manager 결정: 남은 위험.** 사유: 엔진 잠금 중 운영자 단독 명령이라 그 틈에 저널을 지울 주체가 없고, 그래도 생기면 끝 줄 · 명령 출력에 드러남 |
+| 6 | `os.Stat` ~ `deps.open` 사이 틈(파일이 그 사이 사라지면 `journal.Open` 이 빈 원장을 만듦) — a206 부터 있던 문제 | **Manager 결정: 남은 위험.** 사유: 엔진 잠금 중 운영자 단독 명령이라 그 틈에 저널을 지울 주체가 없음. 그래도 생기면 끝 줄은 `rows=0 … outcome=ok` 라 **스스로 드러나지 않고**, dry-run 의 `rows=` 와 끝 줄 `rows=` 를 대조해야 보임 — runbook 5 에 그 대조를 넣음. (2회차에서 사유 정정 — 처음엔 「끝 줄 · 명령 출력에 드러남」으로 잘못 적음) |
 | 7 · 8 | 문서 — runbook 정본 창 인용의 절대 줄 번호, ROADMAP 「a206 이월」 의 옛 줄 인용(`:53-54`) | **수리.** runbook 은 문구 앵커만(「2와 3 사이에는…」으로 시작하는 문단), ROADMAP 은 `a206TargetSQL` 심볼 + base `26c0603c7` 줄 + a211 수리 사실 |
 
 검증(이 처분 뒤): `go test ./internal/journal/ ./cmd/tossctl/ -run 'A206|A211' -count=1` ok · `go vet ./internal/journal/ ./cmd/tossctl/` rc 0 ·
