@@ -485,6 +485,15 @@ TossOS는 저장소의 `.mcp.json`, `.codex/config.toml`, `.claude/settings.json
 codegraph install --print-config codex
 ```
 
+**모든 TossOS 체크아웃 · 연결 worktree 에서 codegraph 설치 · 업그레이드(`codegraph upgrade` ·
+`codegraph install` · 설치 스크립트)를 실행하지 않는다.** 다른 디렉터리(예: 홈)에서 실행한다.
+`codegraph upgrade` 는 cwd 에서 `codegraph install --refresh` 를 돌려 `.mcp.json` 의
+`--path . --no-watch` 를 지우고 `.claude/CLAUDE.md` · 루트 `AGENTS.md` · `.codex/config.toml` 과
+전역 Claude 설정을 고칠 수 있다(v1.6.7 코드). 업그레이드 뒤에는 각 체크아웃의 `git status` · `git diff` 와
+git 밖 전역 파일(`~/.claude/settings.json` · `~/.claude.json` · `~/.claude/CLAUDE.md` ·
+`~/.codex/config.toml`)을 점검하고, 각 체크아웃을 아래 `make sdd-sync-full` 로 전체 재색인한다.
+코드 근거 · 실측은 `.claude/CLAUDE.md` 「하네스 주석 (Claude)」.
+
 ### 프로젝트 최초 초기화
 
 새 checkout에 인덱스가 없을 때 한 번 실행한다.
@@ -532,6 +541,7 @@ Function Logic Map으로 교차검증한다.
 make sdd-doctor              # 필수 CLI/skill/config 실재 확인
 make sdd-sync                # CodeGraph/CodeGraphContext/GBrain 증분 갱신
 make sdd-sync-full           # 전체 재색인
+python3 tools/sdd/sdd_sync.py --full --no-gbrain  # GBrain 단계 없이 전체 재색인(.sdd/index-state.json 기록은 같이 남음)
 make sdd-check               # CodeGraph worktree freshness + memory/config/PM/tests/doctor
 make sdd-check-ci            # 위에서 워크스테이션 전용 둘을 뺀 부분집합 (CI가 도는 것)
 ```
