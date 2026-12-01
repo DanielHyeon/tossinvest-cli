@@ -299,12 +299,21 @@ typed-confirmation을 유지한다 — 이 결정은 UI 표면에만 적용한�
 
 | 항목 | 사유 | 행선 |
 |---|---|---|
-| **(필수, 다음 `--apply` 전)** 대상 술어 수리 — 허용 목록 방식: 해소로 보는 것은 종결 상태 CONFIRMED · NOT_DISPATCHED · FAILED_CONFIRMED 뿐임. intent 의 attempt 중 이 셋 밖의 상태(RECORDED · DISPATCH_STARTED · ACKED · IN_DOUBT · UNRESOLVED_IN_DOUBT, 그리고 미래에 생길 상태)가 하나라도 있으면 제외함. RED 시험에 각 비해소 상태(다섯)를 넣음 | 술어(`internal/journal/a206_exit_evidence_compact.go:53-54`)가 `broker_order_id` 빈 attempt 를 「미연결」로 봐서 나중에 확정될 attempt 의 판정 행도 비움. 전이 표(`internal/journal/lifecycle.go:43-47`)에서 RECORDED → DISPATCH_STARTED → ACKED → CONFIRMED, IN_DOUBT · UNRESOLVED_IN_DOUBT → CONFIRMED(`:46-47`) 가 열려 있음. 지금 RECORDED 가 안전한 것은 우연임 — 엔진 잠금 중에는 엔진이 돌지 않고, 다음 기동 때 `RecoverPending` 이 RECORDED 를 NOT_DISPATCHED 로 닫기 때문(`internal/journal/recovery.go:95-101`). 2026-12-01 실측 영향 후보 7행(전부 증거 NULL — 11-28 정비 탓인지 원래 NULL 인지 백업 삭제로 판별 불가). 수리 전 `exit-evidence-compact --apply` 재실행 금지 | 새 change(High-risk 원장) |
-| 시험 보강 — audit summary 값 · `outcome` 단언, 실패 경로 audit 줄 · `errors.Join` 경로 | gstack 2 · 3 — 지금 시험은 성공 경로 audit 내용을 단언하지 않음 | 술어 수리 change 와 함께 |
-| audit 선기록 · 실패 summary — `outcome=started` 를 먼저 쓰고, 실패 경로 summary 의 미측정 0 값 정리 | gstack 4 — 커밋 뒤 VACUUM 중 프로세스가 죽으면 audit 0줄 | 술어 수리 change 와 함께 |
+| **(필수, 다음 `--apply` 전)** 대상 술어 수리 — 허용 목록 방식: 해소로 보는 것은 종결 상태 CONFIRMED · NOT_DISPATCHED · FAILED_CONFIRMED 뿐임. intent 의 attempt 중 이 셋 밖의 상태(RECORDED · DISPATCH_STARTED · ACKED · IN_DOUBT · UNRESOLVED_IN_DOUBT, 그리고 미래에 생길 상태)가 하나라도 있으면 제외함. RED 시험에 각 비해소 상태(다섯)를 넣음 | 술어(`internal/journal/a206_exit_evidence_compact.go` 의 `a206TargetSQL` 첫 NOT EXISTS — base `26c0603c7` 기준 53-54행, a211 이 허용 목록 술어로 고침)가 `broker_order_id` 빈 attempt 를 「미연결」로 봐서 나중에 확정될 attempt 의 판정 행도 비움. 전이 표(`internal/journal/lifecycle.go:43-47`)에서 RECORDED → DISPATCH_STARTED → ACKED → CONFIRMED, IN_DOUBT · UNRESOLVED_IN_DOUBT → CONFIRMED(`:46-47`) 가 열려 있음. 지금 RECORDED 가 안전한 것은 우연임 — 엔진 잠금 중에는 엔진이 돌지 않고, 다음 기동 때 `RecoverPending` 이 RECORDED 를 NOT_DISPATCHED 로 닫기 때문(`internal/journal/recovery.go:95-101`). 2026-12-01 실측 영향 후보 7행(전부 증거 NULL — 11-28 정비 탓인지 원래 NULL 인지 백업 삭제로 판별 불가). 수리 전 `exit-evidence-compact --apply` 재실행 금지 | **a211 에서 수리**(`a211-compaction-spares-unsettled-attempts` — 허용 목록 술어 · intent 행만 있고 attempt 0 인 행 제외 · 전제 P AST 증명, 시험 T1~T5 · T9 · T10). a211 착지 전 바이너리로는 실행 금지 — `docs/operations.md` runbook |
+| 시험 보강 — audit summary 값 · `outcome` 단언, 실패 경로 audit 줄 · `errors.Join` 경로 | gstack 2 · 3 — 지금 시험은 성공 경로 audit 내용을 단언하지 않음 | **a211 에서 수리**(T6 · T7 · T8, 끝 줄 실패 `errors.Join` 시험) |
+| audit 선기록 · 실패 summary — `outcome=started` 를 먼저 쓰고, 실패 경로 summary 의 미측정 0 값 정리 | gstack 4 — 커밋 뒤 VACUUM 중 프로세스가 죽으면 audit 0줄 | 시작 · 끝 줄 = **a211 에서 수리**(열기 전 시작 줄, 못 쓰면 거절 · 시작 줄 뒤 모든 경로 끝 줄). 실패 경로 summary 의 미측정 0 값 = **a211 비목표**(감사·재현성 분류 — 끝 줄의 `outcome=failed: …` 가 실패를 말함), 미배정 |
 | migrate 가 백업보다 먼저 도는 문제 — `journal.Open` 의 migrate 뒤 백업 | gstack 5 — 호스트 바이너리 스키마가 운영보다 새것이면 `user_version` 이 올라 옛 엔진이 기동 거절. `reconcile-resolve` 와 공통 패턴 | 사람 결정 — 두 명령 공통 change |
-| runbook — `docs/operations.md` 에 정비 명령 절차(닫힌 창 · 엔진 · 콘솔 정지 · 백업 · 검증 · 처분 순서, 백업 처분은 종결 리뷰 뒤) | gstack 7 | 술어 수리 change 와 함께 |
-| 성장 속도 재측정(a207 배포 뒤) · checkpoint busy 갈래 시험 공백 | a206 `review.md` 「남은 위험」(R-c 재발 성장 · 콘솔이 열려 있을 때의 checkpoint busy 한 줄 분기에 직접 시험 없음) | 사람 항목 — 읽기 전용 재측정, 시험은 술어 수리 change 에서 |
+| runbook — `docs/operations.md` 에 정비 명령 절차(닫힌 창 · 엔진 · 콘솔 정지 · 백업 · 검증 · 처분 순서, 백업 처분은 종결 리뷰 뒤) | gstack 7 | **a211 에서 수리**(`docs/operations.md` 「닫힌 포지션 판정 증거 정비」 — 바이너리 `vcs.revision` · SchemaVersion 대조 · 창 · audit 짝 · 백업 처분은 종결 리뷰 뒤) |
+| 성장 속도 재측정(a207 배포 뒤) · checkpoint busy 갈래 시험 공백 | a206 `review.md` 「남은 위험」(R-c 재발 성장 · 콘솔이 열려 있을 때의 checkpoint busy 한 줄 분기에 직접 시험 없음) | 재측정 = 사람 항목(읽기 전용). checkpoint busy 시험 = **a211 에서 수리**(`TestA211ABusyCheckpointAfterTheBackupStillWritesTheEndLine`) |
+
+## a211 이월 (2026-12-01)
+
+`a211-compaction-spares-unsettled-attempts` 가 넘긴 것. 근거는 a211 `review.md` 「종결 리뷰」(적대적 P3 3 · gstack P3 2, archive 폴더).
+
+| 항목 | 사유 | 행선 |
+|---|---|---|
+| archive 된 변이 하네스 루트 유도 — a211 `analysis/mutation_harness.py` 와 a203 `a140-ledger-quote-stats.py` 를 함께 `git rev-parse --show-toplevel` 유도로 고치고, `analysis/mutation-ledger.md:5` 명령 경로도 archive 경로로. 고친 뒤 실제로 돌려 볼 것 | P3-A — `ROOT = Path(__file__).resolve().parents[4]`(a211 `:25`)가 archive 뒤 `<repo>/openspec` 로 풀려 재실행이 `git archive … go.mod` 에서 rc 128 로 죽음(fail-closed, 거짓 CAUGHT 없음). 기록된 M1–M12 는 archive 전에 잰 것이라 유효. a203 스크립트는 같은 패턴만 확인, 미검증 | 미배정 — 도구 · 문서 change(High-risk 아님) |
+| position-ledger 요구 문구 — 「정비는 닫힌 포지션의 미연결 행…」(583자) 분할 · a206 시나리오 THEN 「나머지 미연결 행만 … NULL」을 「해소된 미연결 행」으로 다듬기 | P3-1 — strict >500자 WARNING +1(base 가 이미 [0] · [10] 으로 strict 실패, gate ⑪ 영향 없음). P3-2 — 오독 위험만, a211 시나리오와 SHALL 본문이 대상을 정의해 규범 충돌 없음 | 다음에 이 요구를 고치는 change 에서 함께 |
 
 ## 미배정 아이디어 — OBV 전고점 돌파 신호 (2026-11-30 보류)
 

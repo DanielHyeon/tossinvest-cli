@@ -40,9 +40,17 @@ const a206KeepSQL = `
 	           AND coalesce(a.effective_source, '') <> 'recomputed_repeat')
 	  FROM exit_events c WHERE c.effective_source = 'recomputed_repeat'`
 
-// a206TargetSQL 은 비울 행의 id 임(design D1 · D2).
+// a206TargetSQL 은 비울 행의 id 임(a206 design D1 · D2, a211 design D1 · D2). 집계 · UPDATE 대상 · 재집계가 모두 이 변수를 씀.
 //   - CLOSED 이고 exit_states.completed=1 인 포지션의 행만 — 열린 포지션은 엔진이 지금 판정 중임.
-//   - 그 intent 의 attempt 중 broker_order_id 를 가진 것이 하나라도 있으면 제외 — 콘솔 orders 가 연결할 수 있는 행의 상위 집합임.
+//   - (가) 그 intent 의 attempt 중 broker_order_id 를 가졌거나 **해소 상태가 아닌** 것이 하나라도 있으면 제외(허용 목록, a211).
+//     해소 상태 = attempt 전이 표(lifecycle.go)에서 나가는 간선이 없는 상태 셋임. UNRESOLVED_IN_DOUBT 는 IsTerminal() 로는 종결이지만
+//     운영자 해소로 CONFIRMED 가 될 수 있어 해소가 아님 — 지금 주문 번호가 비었어도 나중에 콘솔 orders 가 연결할 수 있음.
+//     모르는 상태 문자열 · 빈 문자열도 NOT IN 이 비해소로 보아 남김. 목록은 저장소 관례대로 리터럴이고(risk_bucket_owner.go 의
+//     같은 셋), 전이 표와 같은지는 시험(T5)이 고정함.
+//   - (나) intent 행은 있는데 attempt 가 0 이면 제외 — 발의 중일 수 있음(risk_bucket_owner.go 선례). 생산 코드는 Prepare 한
+//     트랜잭션에서 둘을 같이 써서 지금은 생길 수 없는 모양이고, 쓰는 곳이 늘어날 때를 대비한 방어 조건임.
+//     intent 행이 없는 행은 대상임 — 닫힌 · 완료 포지션의 exit intent 에 새 intent · attempt 가 생기지 않는다는 전제 P 는
+//     a211 analysis/ast-evidence/premise-p.md 가 증명함.
 //   - a207 압축 행 · 앵커 제외. 앵커가 없는 압축 행의 max() 는 NULL 이고, NOT IN 목록의 NULL 은 모든 비교를 NULL 로 만들어
 //     대상 전체를 지우므로 NULL 을 먼저 걸러냄.
 //   - 이미 20 열이 모두 NULL 인 행(훅 행 · legacy 행 · 앞선 정비 행)은 세지 않음 — 두 번째 실행이 0 행이 되는 근거임.
@@ -51,7 +59,11 @@ var a206TargetSQL = `
 	  JOIN positions p ON p.id = e.position_id AND p.state = 'CLOSED'
 	  JOIN exit_states s ON s.position_id = e.position_id AND s.completed = 1
 	 WHERE NOT EXISTS (SELECT 1 FROM mutation_attempts m
-	                    WHERE m.intent_id = e.proposed_intent_id AND coalesce(m.broker_order_id, '') <> '')
+	                    WHERE m.intent_id = e.proposed_intent_id
+	                      AND (coalesce(m.broker_order_id, '') <> ''
+	                           OR m.state NOT IN ('CONFIRMED','NOT_DISPATCHED','FAILED_CONFIRMED')))
+	   AND NOT (EXISTS (SELECT 1 FROM intents i WHERE i.id = e.proposed_intent_id)
+	            AND NOT EXISTS (SELECT 1 FROM mutation_attempts m2 WHERE m2.intent_id = e.proposed_intent_id))
 	   AND e.id NOT IN (SELECT id FROM (` + a206KeepSQL + `) WHERE id IS NOT NULL)
 	   AND NOT (e.` + strings.Join(a206EvidenceColumns, " IS NULL AND e.") + ` IS NULL)`
 

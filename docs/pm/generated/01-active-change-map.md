@@ -197,3 +197,4 @@
 | `a208-adoption-floor-only-exit` | STORY-TOS-a208 | archived |
 | `a209-console-exit-evidence-counts-arming-rows-only` | STORY-TOS-a209 | archived |
 | `a210-engine-tests-stop-writing-the-live-audit-log` | STORY-TOS-a210 | archived |
+| `a211-compaction-spares-unsettled-attempts` | STORY-TOS-a211 | archived |

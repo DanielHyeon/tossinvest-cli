@@ -1,0 +1,55 @@
+HEAD b259ddeab7b5dc469703d6bd6d05c0c1bdbaf03b · copies under /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/a211-impl-mut-2208993
+control ./internal/journal/: rc=0
+control ./cmd/tossctl/: rc=0
+M1	CAUGHT	TestA211AMixedIntentWithAnUnsettledAttemptIsKept, TestA211DryRunDoesNotCountSparedRows, TestA211SettledStateLiteralsMatchTheTransitionTable, TestA211UnknownAttemptStatesAreKept, TestA211UnsettledAttemptsKeepTheirEvidence
+M2	CAUGHT	TestA206AnAnchorlessCompactRowDoesNotSwallowTheTargets, TestA206CompactionEmptiesOnlyClosedUnlinkedEvidence, TestA206ReadersAgreeAfterCompaction, TestA211DryRunDoesNotCountSparedRows, TestA211SettledAttemptsWithoutAnOrderAreStillCompacted, TestA211SettledStateLiteralsMatchTheTransitionTable, TestA211UnknownAttemptStatesAreKept, TestA211UnsettledAttemptsKeepTheirEvidence
+M3	CAUGHT	TestA211DryRunDoesNotCountSparedRows, TestA211SettledStateLiteralsMatchTheTransitionTable, TestA211UnknownAttemptStatesAreKept
+M4	CAUGHT	TestA211AMixedIntentWithAnUnsettledAttemptIsKept, TestA211DryRunDoesNotCountSparedRows, TestA211SettledStateLiteralsMatchTheTransitionTable, TestA211UnsettledAttemptsKeepTheirEvidence
+M5	CAUGHT	TestA211ApplyRefusesWhenTheStartLineCannotBeWritten
+M6	CAUGHT	TestA211AnUnwritableEndLineIsReportedAsAnError, TestA211ApplyRefusesWhenTheStartLineCannotBeWritten
+M7a	CAUGHT	TestA206CompactApplyBacksUpEmptiesAndAudits, TestA211AnUnwritableEndLineIsReportedAsAnError, TestA211ApplyWritesAStartAndAnEndAuditLine
+M7b	CAUGHT	TestA211APreBackupFailureStillWritesTheEndLine
+M8	CAUGHT	TestA206AnAnchorlessCompactRowDoesNotSwallowTheTargets, TestA206CompactionEmptiesOnlyClosedUnlinkedEvidence, TestA206ReadersAgreeAfterCompaction, TestA211AMixedIntentWithAnUnsettledAttemptIsKept, TestA211DryRunDoesNotCountSparedRows, TestA211UnknownAttemptStatesAreKept, TestA211UnsettledAttemptsKeepTheirEvidence
+M9	CAUGHT	TestA211AnIntentWithoutAttemptsIsKept, TestA211DryRunDoesNotCountSparedRows
+M10	CAUGHT	TestA211IncompleteWiringWithoutOpenIsRefused
+
+| 변이 | 내용 | 판정 | 실패한 시험 |
+|---|---|---|---|
+| M1 | (가) 둘째 절(비해소 상태) 삭제 | CAUGHT | `TestA211AMixedIntentWithAnUnsettledAttemptIsKept` · `TestA211DryRunDoesNotCountSparedRows` · `TestA211SettledStateLiteralsMatchTheTransitionTable` · `TestA211UnknownAttemptStatesAreKept` · `TestA211UnsettledAttemptsKeepTheirEvidence` |
+| M2 | NOT IN → IN | CAUGHT | `TestA206AnAnchorlessCompactRowDoesNotSwallowTheTargets` · `TestA206CompactionEmptiesOnlyClosedUnlinkedEvidence` · `TestA206ReadersAgreeAfterCompaction` · `TestA211DryRunDoesNotCountSparedRows` · `TestA211SettledAttemptsWithoutAnOrderAreStillCompacted` · `TestA211SettledStateLiteralsMatchTheTransitionTable` · `TestA211UnknownAttemptStatesAreKept` · `TestA211UnsettledAttemptsKeepTheirEvidence` |
+| M3 | 둘째 절을 손으로 쓴 비해소 다섯 IN(...) 으로 | CAUGHT | `TestA211DryRunDoesNotCountSparedRows` · `TestA211SettledStateLiteralsMatchTheTransitionTable` · `TestA211UnknownAttemptStatesAreKept` |
+| M4 | 리터럴에 UNRESOLVED_IN_DOUBT 추가 | CAUGHT | `TestA211AMixedIntentWithAnUnsettledAttemptIsKept` · `TestA211DryRunDoesNotCountSparedRows` · `TestA211SettledStateLiteralsMatchTheTransitionTable` · `TestA211UnsettledAttemptsKeepTheirEvidence` |
+| M5 | 시작 줄 실패를 무시하고 진행 | CAUGHT | `TestA211ApplyRefusesWhenTheStartLineCannotBeWritten` |
+| M6 | 시작 줄을 open 뒤로 이동 | CAUGHT | `TestA211AnUnwritableEndLineIsReportedAsAnError` · `TestA211ApplyRefusesWhenTheStartLineCannotBeWritten` |
+| M7a | 성공 경로의 끝 줄 삭제 | CAUGHT | `TestA206CompactApplyBacksUpEmptiesAndAudits` · `TestA211AnUnwritableEndLineIsReportedAsAnError` · `TestA211ApplyWritesAStartAndAnEndAuditLine` |
+| M7b | 백업 전 실패 경로의 끝 줄 삭제(a206 의 「백업 있을 때만」) | CAUGHT | `TestA211APreBackupFailureStillWritesTheEndLine` |
+| M8 | (가)의 OR → AND | CAUGHT | `TestA206AnAnchorlessCompactRowDoesNotSwallowTheTargets` · `TestA206CompactionEmptiesOnlyClosedUnlinkedEvidence` · `TestA206ReadersAgreeAfterCompaction` · `TestA211AMixedIntentWithAnUnsettledAttemptIsKept` · `TestA211DryRunDoesNotCountSparedRows` · `TestA211UnknownAttemptStatesAreKept` · `TestA211UnsettledAttemptsKeepTheirEvidence` |
+| M9 | (나) 삭제 | CAUGHT | `TestA211AnIntentWithoutAttemptsIsKept` · `TestA211DryRunDoesNotCountSparedRows` |
+| M10 | 배선 검사에서 deps.open == nil 삭제 | CAUGHT | `TestA211IncompleteWiringWithoutOpenIsRefused` |
+harness rc=0
+
+# --- gstack 1회차 뒤 추가 판(2026-12-01): python3 …/mutation_harness.py --scratch <scratchpad> --only M11
+HEAD 6e140208802463736919b2958cc0144164ddbe42 · copies under /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/a211-impl-mut-2538792
+control ./internal/journal/: rc=0
+control ./cmd/tossctl/: rc=0
+M11	CAUGHT	TestA211ASettledAttemptWithABrokerOrderKeepsItsEvidence
+
+| 변이 | 내용 | 판정 | 실패한 시험 |
+|---|---|---|---|
+| M11 | (가)의 브로커 절 삭제(gstack 1회차 지적 1) | CAUGHT | `TestA211ASettledAttemptWithABrokerOrderKeepsItsEvidence` |
+harness rc=0
+
+# --- gstack 2회차 뒤 추가 판(2026-12-01): python3 …/mutation_harness.py --scratch <scratchpad> --only M11,M12
+HEAD 0fa078e9481ec7cd7214195f3dda9892b70c5192 · copies under /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/a211-impl-mut-2600888
+control ./internal/journal/: rc=0
+control ./cmd/tossctl/: rc=0
+M11	CAUGHT	TestA211ASettledAttemptWithABrokerOrderKeepsItsEvidence
+M12	CAUGHT	TestA211ASettledAttemptWithABrokerOrderKeepsItsEvidence
+
+| 변이 | 내용 | 판정 | 실패한 시험 |
+|---|---|---|---|
+| M11 | (가)의 브로커 절 삭제(gstack 1회차 지적 1) | CAUGHT | `TestA211ASettledAttemptWithABrokerOrderKeepsItsEvidence` |
+| M12 | 브로커 절을 집계형(모든 attempt 가 번호를 가질 때만)으로(gstack 2회차) | CAUGHT | `TestA211ASettledAttemptWithABrokerOrderKeepsItsEvidence` |
+harness rc=0
+# 실패 단언(logs/M12.log): a211_compaction_spares_unsettled_test.go:225: dry-run targets = 2, want 1 — 섞인 행 mixed-order 만 대상에 들어감
+# 실패 단언(logs/M11.log): a211_compaction_spares_unsettled_test.go:225: dry-run targets = 5, want 1
