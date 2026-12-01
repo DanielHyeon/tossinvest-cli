@@ -35,7 +35,7 @@
 | 함수 내부 분기·side effect | 현재 HEAD + Go AST + Function Logic Map                 |
 | 브로커 실제 동작            | 공식 API 응답 fixture + 사람 승인 실계좌 검증 기록      |
 | 배포·완료 가능 여부        | 범위별 검증 결과 + gstack review + Manager 독립 검증; 전체 gate는 해당 작업에서 명시 요청 시 |
-| 관련 문맥 후보              | CodeGraphContext                                        |
+| 관련 문맥 후보              | CodeGraphContext — **현재 미가동**(「CodeGraphContext 현재 상태」 참고) |
 | 과거 학습·의미 검색        | 파일 memory + GBrain                                    |
 | 에이전트·change 관계       | SDD Control Graph/Create Context Graph — advisory only |
 
@@ -48,7 +48,7 @@
 | ------------------- | -------------------------------------- | --------------------------------------------------- |
 | 계약                | OpenSpec                               | proposal/design/spec delta/tasks/review             |
 | hard evidence       | CodeGraph + 현재 HEAD                  | definition, callers, callees, impact                |
-| supporting evidence | CodeGraphContext                       | 문맥 확장과 누락 후보                               |
+| supporting evidence | CodeGraphContext — **현재 미가동**     | 문맥 확장과 누락 후보(「CodeGraphContext 현재 상태」 참고) |
 | 함수 내부           | Go AST + ast-grep + Function Logic Map | 분기, early return, mutation, side effect, fallback |
 | 실행                | Superpowers                            | RED → GREEN → REFACTOR → VERIFY                  |
 | 게이트              | gstack + Makefile                      | plan/code/security/QA review와 자동 완료 조건       |
@@ -93,6 +93,8 @@ TypeDB database, Neo4j source는 TossOS namespace로 분리한다. Python AST �
    callees, impact, test/config binding을 현재 HEAD와 함께 확인한다.
 4. **CodeGraphContext supporting evidence**: 관련 문맥과 누락 후보를 찾는다. 이 결과는
    코드 변경 권한이 아니며 hard evidence를 대체하지 않는다.
+   **현재 미가동(2026-12-02)** — 그동안 이 단계는 change 마다
+   `not-applicable: CGC 미가동(2026-12-02)` 한 줄로 갈음한다(「CodeGraphContext 현재 상태」).
 5. **증거 조정**: 두 도구와 현재 HEAD의 일치·불일치를
    `analysis/code-context/codegraph-baseline.md`,
    `codegraphcontext-context.md`, `evidence-reconciliation.md`에 기록한다.
@@ -304,7 +306,7 @@ FAIL 이다. **더는 거부하지 않는 것**은 닫는 change 가 아닌 chan
 | 1 Story·계약·READY | Story↔change 1:1은 `generate_master_tracker.py --check`(sdd-check), strict validate는 gate ⑪(닫는 change 만 strict, 저장소 전체는 오류만 — a190). **READY 체크리스트 자체는 없음**. Feature 아래 Story 수와 capability별 change 수는 **세지 않는다** |
 | 2 base commit·proposal-freeze | `base-commit.txt`는 `check_analysis.py`가 fail-closed로 사용, `review.md` 존재는 gate ④ |
 | 3 CodeGraph hard evidence | worktree fingerprint 신선도는 `check_index_freshness.py`(sdd-check). **질의를 실제로 했는지는 없음** |
-| 4 CodeGraphContext | **없음** |
+| 4 CodeGraphContext | **없음** — 현재 미가동(2026-12-02), `not-applicable` 한 줄로 갈음(「CodeGraphContext 현재 상태」) |
 | 5 증거 조정 | **없음** ← 이 구멍이 산출물 0을 만들었다 |
 | 6 함수 내부 증거 | gate ⑤ `check_analysis.py` — 수정된 기존 Go 함수를 직접 계산하고 면제 문구를 요구한다 |
 | 7 Pre-Edit 선언 | **없음** |
@@ -428,6 +430,26 @@ StockOS와 동일하게 CodeGraph는 현재 코드 구조의 **hard evidence**�
 CodeGraphContext는 관련 파일·교차 모듈 문맥을 넓히는 **supporting evidence**다.
 CodeGraphContext 결과만으로 production 코드를 수정하지 않으며, 충돌하면 현재 HEAD와
 CodeGraph 결과를 우선한다.
+
+### CodeGraphContext 현재 상태 — 미가동 (2026-12-02, 사용자 결정 「CGC ②」)
+
+TossOS SDD 계층에서 CodeGraphContext 는 **현재 미가동**이다. TossOS 는 CGC 를 MCP 서버로
+등록하지 않고(`.mcp.json` · `.codex/config.toml` 은 codegraph · gbrain 만) CLI 로만 쓴다
+(`tools/sdd/sdd_sync.py` 의 stats/index, post-commit `tools/sdd-history/refresh_indexes.py` 의
+`codegraphcontext update`).
+
+- 증상(실측 2026-12-02): `codegraphcontext stats .` 가 rc 1 —
+  `IO exception: Could not set lock on file : ~/.codegraphcontext/global/db/kuzudb`.
+- 원인 둘: ① 기본 DB 인 FalkorDB(cgc `.env` 의 `DEFAULT_DATABASE=falkordb`) redis 는 TCP 6379 에서
+  살아 있지만 unix 소켓 파일 `falkordb.sock` 이 디스크에서 지워졌고, cgc 는 소켓으로만 붙으므로
+  KùzuDB 로 넘어간다. ② KùzuDB 의 배타 잠금은 다른 프로젝트의 `cgc mcp start`(측정 시점 ArkOS 세션)가
+  쥐고 있다. 소켓을 지운 주체는 **미확인**이다.
+- CGC DB `~/.codegraphcontext/global` 은 모든 프로젝트가 **공유**한다.
+- 영향: `make sdd-sync` · `make sdd-check` 의 CGC advisory 경고와 post-commit 의 CGC 갱신 실패는
+  **예상된 것**이다(차단 아님).
+- 그동안 SDD 4단계는 change 마다 `not-applicable: CGC 미가동(2026-12-02)` 한 줄로 갈음한다.
+- 복구는 **사람 결정**이다 — 공유 DB 라 redis · 잠금 · cgc 프로세스를 건드리면 다른 프로젝트에
+  영향을 준다. 에이전트는 `~/.codegraphcontext` · redis · cgc 프로세스를 건드리지 않는다.
 
 ### 설치 상태 확인
 

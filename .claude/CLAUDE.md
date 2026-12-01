@@ -212,6 +212,9 @@ TossOS는 실제 돈을 다루는 자동매매 제품이다. 아래 규칙은 �
   경우에만 같은 결과다(실측 2026-12-02, v1.6.7: `tools/sdd/sdd_sync.py` 기본 2건
   `test_sdd_doctor.py` · `test_sdd_sync.py`, filter 0건 「No test files affected」).
   filter 를 붙인 실행만 보고 「영향 시험 없음」이라 결론내지 않는다.
+  affected 는 영향 범위 참고용이고 **시험 선택 도구로 쓰지 않는다** — Go 에서 재현율 · 정밀도가 낮고(실측 2026-12-02 v1.6.7:
+  `lifecycle.go` 놓침 191 · 거짓 178, main 패키지 `soak.go` 거짓 917) 소스를 읽는 census 시험에는 원리상 닿지 않는다
+  (1,575 중 306 미도달); 시험은 패키지 단위(`go test ./pkg`)나 게이트의 `./...` 로 돈다.
   ※ 이력: 1.6.0 은 CLI 안에 박힌 JS/TS 전용 테스트 정규식을 써서 기본 1건 대 `--filter` 797건이었다
   (2026-09-18). upstream 수정 PR #1803 은 1.6.1 에 들어갔다.
   다음 codegraph 판에서 같은 두 파일(`adoptionsettings.go` · `tools/sdd/sdd_sync.py`)로 재측정해 수치를 갱신한다.
