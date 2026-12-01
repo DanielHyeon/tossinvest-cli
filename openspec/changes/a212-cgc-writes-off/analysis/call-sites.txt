@@ -65,3 +65,5 @@ $ rg -n 'codegraphcontext|\bcgc\b' .claude/settings.json .codex/hooks.json .code
 - 실행 · 읽기: tools/sdd/sdd_doctor.py:19 `codegraphcontext --help` — 계약상 불변.
 - 호출 아님: tools/sdd/check_index_freshness.py:17 (index-state advisory 이름), tools/sdd/check_agent_config_sync.py:111 · .claude/settings.json:14-15 (권한 허용 문자열).
 - Makefile · .githooks/ · .github/ · scripts/: 0.
+
+# 2차(적대적 리뷰 수정): `.claude/settings.json:14-15` 의 두 자동 허용 줄은 제거됨. `sdd_doctor.py` 의 codegraphcontext 는 선택 도구(WARN)로 표시됨.

@@ -312,7 +312,9 @@ class CodeGraphContextFlagTest(unittest.TestCase):
     부르지 않아야 한다 — stats 실패는 곧 전체 `index .` 로 이어지기 때문이다.
     """
 
-    def sync_with_flag(self, value: str | None, *, which=None, stats=None, ran=True):
+    def sync_with_flag(
+        self, value: str | None, *, which=None, stats=None, ran=True, full=False
+    ):
         """플래그 값 하나로 sync 를 돌리고 (failures, 나간 명령들, 기록된 successes, stdout) 를 돌려줌."""
         if which is None:
             which = lambda name: f"/usr/bin/{name}"
@@ -331,7 +333,7 @@ class CodeGraphContextFlagTest(unittest.TestCase):
              mock.patch.object(sdd_sync, "record_index_state") as record, \
              mock.patch.object(sdd_sync.Path, "exists", return_value=True), \
              contextlib.redirect_stdout(output):
-            failures = sdd_sync.sync(include_gbrain=False)
+            failures = sdd_sync.sync(full=full, include_gbrain=False)
         commands = [call.args[0] for call in probe.call_args_list + run.call_args_list]
         record.assert_called_once()
         return failures, commands, record.call_args.args[0], output.getvalue()
@@ -351,6 +353,17 @@ class CodeGraphContextFlagTest(unittest.TestCase):
                 )
                 # codegraph hard evidence 단계는 그대로 돈다.
                 self.assertIn(["codegraph", "sync", "."], commands)
+
+    def test_without_the_flag_a_full_sync_sends_no_codegraphcontext_command(self) -> None:
+        # `--full`(make sdd-sync-full)은 `index . --force` 갈래라 끔을 우회하면 가장 큰 쓰기가 나감.
+        for value in (None, "0", "true"):
+            with self.subTest(flag=value):
+                failures, commands, recorded, printed = self.sync_with_flag(value, full=True)
+                cgc = [command for command in commands if command[0] == "codegraphcontext"]
+                self.assertEqual(cgc, [])
+                self.assertEqual(failures, [])
+                self.assertEqual(recorded, {"codegraph"})
+                self.assertIn(["codegraph", "index", "--force", "."], commands)
 
     def test_without_the_flag_a_missing_cli_is_not_a_failure(self) -> None:
         failures, _, recorded, _ = self.sync_with_flag(

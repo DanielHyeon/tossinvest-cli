@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import io
 import os
 import stat
 import subprocess
@@ -260,6 +261,44 @@ class SDDDoctorTests(unittest.TestCase):
         self.assertFalse(status["ok"])
         self.assertFalse(status["required"])
         self.assertIn("probe unavailable", status["detail"])
+
+    def _main_with_tool_statuses(self, statuses: dict[str, dict]) -> int:
+        """도구 상태만 주어진 값으로 바꾼 report 로 main() 의 rc 를 잼(나머지 묶음은 모두 정상)."""
+        tools = {name: {"ok": True, "detail": "available"} for name in sdd_doctor.TOOLS}
+        tools.update(statuses)
+        result = {
+            "tools": tools,
+            "skills": {},
+            "python_modules": {},
+            "files": {},
+            "services": {},
+        }
+        with mock.patch("sdd_doctor.report", return_value=result), mock.patch(
+            "sys.argv", ["sdd_doctor.py"]
+        ), mock.patch("sys.stdout", new_callable=io.StringIO):
+            return sdd_doctor.main()
+
+    def test_missing_codegraphcontext_is_advisory(self) -> None:
+        # a212: CGC 는 선택 계층이라 CLI 가 없어도 sdd-doctor · sdd-check 를 실패시키지 않음.
+        with mock.patch("sdd_doctor.shutil.which", return_value=None), mock.patch(
+            "sdd_doctor.skill_status", return_value={}
+        ), mock.patch(
+            "sdd_doctor.service_status",
+            return_value={"ok": True, "detail": "available", "required": False},
+        ), tempfile.TemporaryDirectory() as directory:
+            result = sdd_doctor.report(self._root(Path(directory)))
+        self.assertFalse(result["tools"]["codegraphcontext"]["ok"])
+        self.assertIs(result["tools"]["codegraphcontext"].get("required"), False)
+        # 다른 필수 CLI 는 계속 필수임.
+        self.assertNotIn("required", result["tools"]["ast-grep"])
+
+    def test_an_optional_tool_failure_does_not_fail_doctor(self) -> None:
+        missing = {"ok": False, "detail": "missing; install codegraphcontext", "required": False}
+        self.assertEqual(self._main_with_tool_statuses({"codegraphcontext": missing}), 0)
+
+    def test_missing_required_cli_still_fails_doctor(self) -> None:
+        missing = {"ok": False, "detail": "missing; install ast-grep"}
+        self.assertEqual(self._main_with_tool_statuses({"ast-grep": missing}), 1)
 
     def test_sync_reports_all_missing_indexers(self) -> None:
         # CGC 를 켠 경우의 이전 동작을 고정함 — 끔이면 CGC 는 아예 검사하지 않음(a212).

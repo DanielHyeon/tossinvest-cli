@@ -297,7 +297,7 @@ class EventTests(unittest.TestCase):
 
     def test_refresh_sends_no_codegraphcontext_write_without_the_flag(self):
         # 저장 훅 · post-commit 이 예약하는 갱신이 공유 CGC DB 에 쓰면 안 됨.
-        for flag in (None, "0", "", "yes"):
+        for flag in (None, "0", "", "yes", "true", " 1", "1 "):
             with self.subTest(flag=flag):
                 commands = self.refreshed_commands(flag)
                 self.assertNotIn("codegraphcontext", [command[0] for command in commands])
