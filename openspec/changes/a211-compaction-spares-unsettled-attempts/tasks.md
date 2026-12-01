@@ -21,7 +21,7 @@
 - [x] 2.3 GREEN: D2 술어 변수 · 주석, D3 시작 줄 · 모든 경로 끝 줄 · `open` seam · 도움말, D4 픽스처 U 이동(공유 `insertAttempt` 는 그대로). T4 · T5 · T8(busy) 함께
 - [x] 2.4 FLM 번들: 본문이 바뀐 기존 함수마다(`runEngineExitEvidenceCompact` · `productionExitEvidenceCompactDeps` · `newEngineExitEvidenceCompactCmdWithDeps` ·
   고친 시험 함수 · `newA206Fixture`), `check_analysis.py --change a211-compaction-spares-unsettled-attempts` rc 0
-- [ ] 2.5 변이 원장 D5(M1~M9) → `analysis/mutation-ledger.md`, 사본 하네스 무변이 대조군 GREEN 확인 후
+- [x] 2.5 변이 원장 D5(M1~M9) → `analysis/mutation-ledger.md`, 사본 하네스 무변이 대조군 GREEN 확인 후
 - [ ] 2.6 대상 시험(`go test ./internal/journal/ ./cmd/tossctl/` 의 a206 · a211 시험) · `make lint` · `make test-seams` 의 해당 패키지
 - [x] 2.7 D6 runbook — `docs/operations.md` 의 a206 「실행 금지」 줄을 절로 교체, ROADMAP 「a206 이월」 행 갱신(수리 · 시험 · 시작/끝 줄 · runbook = a211,
   실패 summary 0 값 = a211 비목표)

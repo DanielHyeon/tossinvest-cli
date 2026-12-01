@@ -84,3 +84,15 @@ a207 압축의 같은 결함 여부(1회차 미확인): 적대적 2회차가 확
 재현됨(unsupported 아님): `open` seam 안에서 생산 `journal.Open` 직후 같은 파일에 읽기 트랜잭션을 연 연결을 쥐면 VACUUM 뒤
 `PRAGMA wal_checkpoint(TRUNCATE)` 가 busy=1 을 돌려줌(`BusyTimeout` 50 ms 로 대기만 줄임). 시험
 `TestA211ABusyCheckpointAfterTheBackupStillWritesTheEndLine`, `-count=3` 안정.
+
+### 남은 위험 (구현자 기록 — 새 가드 · 정책은 만들지 않았음)
+
+1. **전제 P 는 오늘의 코드에 대한 증명이다.** 쓰는 곳 전수(`Prepare` 하나)와 `Prepare` 호출자(`Gateway.submit` 하나)를 고정하는 기계
+   검사는 없다. 새 `INSERT INTO intents|mutation_attempts` 나 새 `Prepare` 호출자가 생기면 premise-p.md 를 다시 해야 하고, 그때 (나)는
+   「intent 행 있고 attempt 0」만 막는다 — intent 행이 **없는** 행(2026-12-01 실측 26,022)의 안전은 P 에만 달려 있다. 고정 시험(census)이
+   필요한지는 Manager 결정 사항으로 남김.
+2. premise-p.md §5(해소 상태 attempt 의 `state` · `broker_order_id` 불변)는 rg + 소스 인용이고 UPDATE 함수들의 AST 번들은 없다(P 본문 근거 아님).
+3. `exitIntentAttemptsQ` 의 Go `switch` 분류와 이 술어의 리터럴 목록은 따로 산다(design D1 기록 그대로). T5 는 리터럴과 전이 표만 묶는다.
+4. cmd T7 · T8(백업 전)의 RED 는 컴파일 실패뿐이다(§3 「RED 기록의 한계」). 변이 M5 · M6 · M7b 가 GREEN 에서 대신 잰다.
+5. `runEngineExitEvidenceCompact` 의 시험 없는 갈래: B5(ctx nil) · B6 · B9~B11(a206 이래, a211 무변경) · B17(정비 성공 뒤 Close 오류 — 주입 seam 없음).
+6. 비목표 그대로: `journal.Open` 의 마이그레이션이 백업보다 먼저 돎(runbook 2 의 SchemaVersion 대조가 완화), 실패 경로 summary 의 미측정 0 값.
