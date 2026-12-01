@@ -11,8 +11,12 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # a112 시험은 보관된 a112 base-commit 이 HEAD 의 조상인지 git 으로 확인함(identity.go
+      # validateFrozenBaseWith). 기본 depth 1 클론에는 그 커밋이 없어 시험이 실패하므로 전체 이력을 받음.
       - name: Checkout
         uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
 
       - name: Set up Go
         uses: actions/setup-go@v6
@@ -37,6 +41,9 @@ jobs:
           command -v go
           go env GOROOT GOTOOLCHAIN
           stat -c '%U %a %n' "$(go env GOROOT)"
+          # PATH 실수가 a112 가드 실패로 위장하지 않도록 여기서 먼저 끊음
+          test "$(command -v go)" = /usr/local/go-ci/bin/go || { echo "::error::PATH 첫 go 가 /usr/local/go-ci/bin/go 가 아님: $(command -v go)"; exit 1; }
+          test "$(go env GOROOT)" = /usr/local/go-ci || { echo "::error::GOROOT 가 /usr/local/go-ci 가 아님: $(go env GOROOT)"; exit 1; }
 
       - name: Set up Python
         uses: actions/setup-python@v6
@@ -74,8 +81,12 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # a112 시험은 보관된 a112 base-commit 이 HEAD 의 조상인지 git 으로 확인함(identity.go
+      # validateFrozenBaseWith). 기본 depth 1 클론에는 그 커밋이 없어 시험이 실패하므로 전체 이력을 받음.
       - name: Checkout
         uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
 
       - name: Set up Go
         uses: actions/setup-go@v6
@@ -100,6 +111,9 @@ jobs:
           command -v go
           go env GOROOT GOTOOLCHAIN
           stat -c '%U %a %n' "$(go env GOROOT)"
+          # PATH 실수가 a112 가드 실패로 위장하지 않도록 여기서 먼저 끊음
+          test "$(command -v go)" = /usr/local/go-ci/bin/go || { echo "::error::PATH 첫 go 가 /usr/local/go-ci/bin/go 가 아님: $(command -v go)"; exit 1; }
+          test "$(go env GOROOT)" = /usr/local/go-ci || { echo "::error::GOROOT 가 /usr/local/go-ci 가 아님: $(go env GOROOT)"; exit 1; }
 
       # `make test-seams`, not a bare `go test -tags …`: 상한은 타깃이 갖는다.
       # 두 곳이 서로 다른 값을 말할 수 있으면 한 곳이 너무 많다 (주 job 과 같은 이유).
