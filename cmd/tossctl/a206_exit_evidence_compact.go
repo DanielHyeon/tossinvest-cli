@@ -166,7 +166,7 @@ func runEngineExitEvidenceCompact(cmd *cobra.Command, root *rootOptions, deps ex
 		return fmt.Errorf("engine exit-evidence-compact: refused, nothing was changed — recording the start audit line: %w", err)
 	}
 
-	// 이 아래는 돌아가는 모든 경로가 끝 줄을 지나감 — 짝 없는 시작 줄이 「도중에 죽음 또는 끝 줄 쓰기 실패」만 뜻하게 함.
+	// 이 아래는 모든 경로가 끝 줄을 지나감 — 짝 없는 시작 줄은 「도중에 죽음 · 끝 줄 쓰기 실패 · 시작 줄 fsync 실패 거절」뿐임.
 	var report journal.ExitEvidenceCompaction
 	j, compactErr := deps.open(ctx, journal.Options{Path: path, Clock: deps.clock})
 	if compactErr != nil {

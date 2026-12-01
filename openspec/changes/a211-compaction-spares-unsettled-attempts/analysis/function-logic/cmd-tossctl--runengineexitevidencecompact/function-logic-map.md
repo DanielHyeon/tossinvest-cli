@@ -2,7 +2,7 @@
 
 - Source: `cmd/tossctl/a206_exit_evidence_compact.go` (101-200, 편집 뒤 — base 90-181)
 - Qualified: `runEngineExitEvidenceCompact`
-- Revision: `current` (편집 뒤, `source_sha256` e73ba74e93281e9f…; base 파일 94865166c21585d6…)
+- Revision: `current` (편집 뒤, `source_sha256` 87b1d7aa1b22eba2…; base 파일 94865166c21585d6…)
 - AST evidence: `ast.json` — AST branches 20 · returns 12. base AST 는 `analysis/ast-evidence/cmd-tossctl--runEngineExitEvidenceCompact.ast.json`(claims C1~C4)
 - Risk scan: `risk-pattern-report.md`(일치 0)
 

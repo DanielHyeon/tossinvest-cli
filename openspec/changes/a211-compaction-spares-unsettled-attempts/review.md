@@ -96,6 +96,8 @@ a207 압축의 같은 결함 여부(1회차 미확인): 적대적 2회차가 확
 4. cmd T7 · T8(백업 전)의 RED 는 컴파일 실패뿐이다(§3 「RED 기록의 한계」). 변이 M5 · M6 · M7b 가 GREEN 에서 대신 잰다.
 5. `runEngineExitEvidenceCompact` 의 시험 없는 갈래: B5(ctx nil) · B6 · B9~B11(a206 이래, a211 무변경) · B17(정비 성공 뒤 Close 오류 — 주입 seam 없음).
 6. 비목표 그대로: `journal.Open` 의 마이그레이션이 백업보다 먼저 돎(runbook 2 의 SchemaVersion 대조가 완화), 실패 경로 summary 의 미측정 0 값.
+7. 정본 창 09:00 과 NXT 08:00 불일치 — 사람 결정. `docs/operations.md` 정본 문단(「KR/US 4-가족 활성화」 절, 「두 시장이 모두 닫힌 창(KST 05:00~09:00)」)은
+   KR NXT 프리마켓(08:00 KST)보다 늦게 끝남. runbook 3 에 「08:00 전에 끝낼 것」을 적었고 정본 숫자는 고치지 않음.
 
 ### 2.6 검증 결과 (2026-12-01, HEAD b25a86efd 의 워킹트리)
 
@@ -109,3 +111,13 @@ a207 압축의 같은 결함 여부(1회차 미확인): 적대적 2회차가 확
 | `python3 tools/logic-map/check_analysis.py --change a211-…` | rc 0(「evidence complete」) |
 
 실행 안 함: `make test`(전체) · `make test-seams`(전체) · `make test-race` · `make gate` · `make sdd-sync` · `make sdd-check` — 지시 범위 밖.
+
+### 구현 적대적 리뷰 1회차: P3 3 반영 (2026-12-01)
+
+판정은 merge-ready yes(P1 · P2 0)이고, 문서 P3 셋을 반영함. (1) runbook 3 이 가리키는 정본 창을 「절 끝 문단」에서 재발급 4단계 목록 바로 뒤
+문단(「2와 3 사이에는…」, 현재 `docs/operations.md:344-345`)으로 바로잡음. (2) 같은 단계에 「KR 은 NXT 프리마켓이 08:00 KST 에 열림 — 엔진
+정지 작업은 08:00 전에 끝냄」 한 줄을 넣고, 정본 숫자는 고치지 않은 채 남은 위험 7 에 기록함. (3) 「짝 없는 시작 줄」의 뜻에 「시작 줄 write
+는 됐지만 fsync 실패로 거절됨(아무것도 안 바뀜, `internal/audit/audit.go:209-220`)」을 더함 — proposal.md · runbook 5 · 코드 주석
+(`cmd/tossctl/a206_exit_evidence_compact.go:169`, 줄 수 불변). 주석 편집으로 파일 sha 가 바뀌어 같은 파일의 번들 셋
+(`runEngineExitEvidenceCompact` · `productionExitEvidenceCompactDeps` · `newEngineExitEvidenceCompactCmdWithDeps`)의 `ast.json` 을 다시
+만들었고, 분기 · 반환 · 호출은 그대로이며 `source_sha256` 만 바뀜(e73ba74e… → 87b1d7aa…, 지도 문서의 sha 표기도 갱신).

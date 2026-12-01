@@ -691,9 +691,10 @@ UNKNOWN_BROKER_STATE, 그 종목의 신규 진입 차단) 손절은 계속 보�
    python3 -c "import sqlite3,sys; c=sqlite3.connect('file:'+sys.argv[1]+'?mode=ro', uri=True); print(c.execute('PRAGMA user_version').fetchone()[0])" <config-dir>/journal.db
    ```
    `<config-dir>` 는 엔진이 쓰는 저널 디렉터리다(`engine run` 과 같은 `--config-dir` — 기본 경로와 다르면 반드시 넘긴다).
-3. **창 · 정지.** 엔진 잠금을 잡는 작업이므로 이 문서 「KR/US 4-가족 활성화」 절 끝 문단의 「두 시장이 모두 닫힌 창」에서만 한다(숫자는
-   그 절이 정본). 서머타임에 따라 미국 마감 시각이 바뀌므로 **실행 직전에 두 시장이 모두 닫혔는지 직접 확인**한다. 엔진과 콘솔을 멈춘다 —
+3. **창 · 정지.** 엔진 잠금을 잡는 작업이므로 이 문서 「KR/US 4-가족 활성화」 절에서 재발급 4단계 목록 바로 뒤 문단(「2와 3 사이에는…」으로
+   시작, 현재 344-345행)의 「두 시장이 모두 닫힌 창」에서만 한다(숫자는 그 문단이 정본). 서머타임에 따라 미국 마감 시각이 바뀌므로 **실행 직전에 두 시장이 모두 닫혔는지 직접 확인**한다. 엔진과 콘솔을 멈춘다 —
    엔진 정지 = 손절 없음, 콘솔이 열려 있으면 마지막 checkpoint 가 busy 로 실패한다.
+   KR 은 NXT 프리마켓이 08:00 KST 에 열린다 — 엔진 정지 작업은 08:00 전에 끝낸다(정본 창의 09:00 보다 앞선다. 정본 숫자는 사람 결정 사항이라 고치지 않았다).
 4. **dry-run → 적용.**
    ```bash
    <출력 경로>/tossctl --config-dir <config-dir> engine exit-evidence-compact          # targets= 확인, 아무것도 쓰지 않음
@@ -705,7 +706,8 @@ UNKNOWN_BROKER_STATE, 그 종목의 신규 진입 차단) 손절은 계속 보�
    ```bash
    grep '"journal.exit_evidence_compact"' <config-dir>/audit.log | tail -2
    ```
-   시작 줄 다음에 끝 줄이 없으면 프로세스가 도중에 죽었거나 끝 줄 쓰기가 실패한 것이다 — 명령 출력(오류)을 함께 본다. `outcome=failed` 면
+   시작 줄 다음에 끝 줄이 없으면 프로세스가 도중에 죽었거나, 끝 줄 쓰기가 실패했거나, 시작 줄 write 는 됐지만 fsync 가 실패해 명령이
+   거절한 것(이때는 아무것도 바뀌지 않음 — `internal/audit/audit.go` 의 Record 는 write 뒤 fsync 실패를 오류로 돌려줌)이다 — 명령 출력(오류)을 함께 본다. `outcome=failed` 면
    오류 문구가 백업이 있는지 · 비운 증거가 이미 커밋됐는지를 말한다(VACUUM · checkpoint 실패는 다시 실행하면 VACUUM 만 다시 함).
 6. **재기동 · 확인.** 엔진 · 콘솔을 기동하고 읽기 전용으로 확인한다(콘솔 orders · exit 이력에 읽기 오류 0).
 7. **백업 처분은 그 실행을 다룬 change 의 종결 리뷰 뒤에** 한다(a206 교훈 — 리뷰가 술어 결함을 찾았을 때 대조할 사본이 없었다).
