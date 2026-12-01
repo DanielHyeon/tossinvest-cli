@@ -168,3 +168,49 @@ func TestA211ABusyCheckpointAfterTheBackupStillWritesTheEndLine(t *testing.T) {
 		t.Fatalf("end line = %+v, want the backup path and outcome=failed naming the busy checkpoint", end)
 	}
 }
+
+// D3-5 — open seam 이 비면 배선 미완으로 거절함(잠금 · 저널 · audit 에 닿기 전).
+func TestA211IncompleteWiringWithoutOpenIsRefused(t *testing.T) {
+	dir := t.TempDir()
+	a206SeedJournal(t, dir)
+	before := a211DirState(t, dir)
+	_, err := a211Run(t, dir, func(d *exitEvidenceCompactDeps) { d.open = nil }, a206ApplyArgs...)
+	if err == nil || !strings.Contains(err.Error(), "wiring is incomplete") {
+		t.Fatalf("err = %v, want the incomplete-wiring refusal", err)
+	}
+	if after := a211DirState(t, dir); !mapsEqual(before, after) {
+		t.Fatal("a refused run changed the directory")
+	}
+}
+
+// 끝 줄을 못 쓰면(시작 줄 뒤 audit 자리가 디렉터리로 바뀜) 정비 결과는 그대로 서고 명령은 그 실패를 오류로 보고함(design D3-4).
+// audit 에는 시작 줄만 남음 — runbook 5 의 「짝 없는 시작 줄 = 도중에 죽음 또는 끝 줄 쓰기 실패」의 뒤쪽 갈래.
+func TestA211AnUnwritableEndLineIsReportedAsAnError(t *testing.T) {
+	dir := t.TempDir()
+	a206SeedJournal(t, dir)
+	auditPath := filepath.Join(dir, audit.FileName)
+	var saved []byte
+	_, err := a211Run(t, dir, func(d *exitEvidenceCompactDeps) {
+		inner := d.open
+		d.open = func(ctx context.Context, o journal.Options) (*journal.Journal, error) {
+			raw, err := os.ReadFile(auditPath) // 시작 줄은 이미 있음
+			if err != nil {
+				t.Fatal(err)
+			}
+			saved = raw
+			if err := os.Remove(auditPath); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.Mkdir(auditPath, 0o700); err != nil {
+				t.Fatal(err)
+			}
+			return inner(ctx, o)
+		}
+	}, a206ApplyArgs...)
+	if err == nil || !strings.Contains(err.Error(), "recording the end audit line") {
+		t.Fatalf("err = %v, want the end-line failure", err)
+	}
+	if !strings.Contains(string(saved), "outcome=started") {
+		t.Fatalf("the start line was not written before the journal was opened: %q", saved)
+	}
+}
