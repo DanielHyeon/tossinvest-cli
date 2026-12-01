@@ -72,3 +72,16 @@
 | 4 | `OPTIONAL_TOOLS` 는 플래그를 보지 않아, 플래그를 켰는데 CLI 가 없으면 doctor 는 통과하고 sdd-sync 는 `codegraphcontext missing` 으로 실패 | **플래그를 켜기 전 선행 조건(후속 change, 사용자 결정)** — WORKFLOW 복구 항목에 적음 |
 | 5 | spec ADDED 의 MUST NOT 주체가 「TossOS 도구」로 넓어 doctor `--help` 와 겹치고, doctor WARN 계약이 시나리오에만 있음 | 고침(이번 커밋) — 주체를 색인 갱신 경로(저장 훅 · post-commit · `make sdd-sync`)로 좁히고 doctor 문장을 본문으로 |
 | 6 | 루트 `CLAUDE.md` · `AGENTS.md` · `.claude/CLAUDE.md` 의 SDD 순서 문구가 CGC 를 필수처럼 적음 | CLAUDE.md 재구성 change 로 넘김(이 change 범위 밖) |
+
+## Manager 독립 검증 (2026-12-02, task 5.2)
+
+- `f44a2eb5b`(main 병합) 전에 Manager 가 직접 실행: `tools/sdd` 122 OK · `tools/sdd-history` 48 OK · `check_agent_config_sync.py` rc 0 ·
+  `openspec validate a212-cgc-writes-off --strict` valid · Go diff 0. 이 결과를 근거로 main 병합.
+
+## 완료 게이트 (2026-12-02, 사용자 「a212·a213 게이트 승인」 — a212)
+
+- 선행: `git fetch origin && git merge origin/main` = fast-forward `ae2ee0f28` → `d477631e7`(a213 병합 포함, rebase 아님, 충돌 0) →
+  5.1 · 5.2 · 5.3 체크 · tracker 재생성(게이트 2단계가 자기 change 의 미완료 줄도 세므로 gate 전 체크 — a206 3.3 · a211 3.1 선례).
+- 착지 기록: **not-applicable** — `revision: current` 번들 0(Go 함수 변경 0)이라 `--record-landing` 이 받지 않음(WORKFLOW 「착지 지점」).
+  `check_analysis.py --change a212-cgc-writes-off` = base `bb3a0dd9c996` → working tree required 0, evidence complete or diff-proven exempt, rc 0.
+- 워크트리 venv: `.sdd/.venv`(gitignore 대상)를 `uv venv` + `tools/sdd/requirements.txt` 고정본(`typedb-driver==3.11.5`)으로 만듦 — a207 · a209 선례.
