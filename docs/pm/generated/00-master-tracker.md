@@ -159,7 +159,7 @@
     - STORY-TOS-a205 — 청산 관측 주기를 KR·US 모두 5초에서 2초로 줄여 손절·익절 트리거를 늦게 보는 폭을 줄인다 [archived] → `a205-exit-observation-2s`
     - STORY-TOS-a206 — 닫힌 포지션의 exit_events 판정 증거를 운영자 정비로 비워 운영 저널 용량을 줄인다 [archived] → `a206-exit-events-snapshot-shrink`
     - STORY-TOS-a207 — 막힌 청산 재시도의 반복 판정은 압축 증거 행으로 기록하고, 막힘 해소를 한 번 알린다 — 재시도 빈도 · 즉시성은 그대로 [archived] → `a207-blocked-exit-retry-dedupe`
-    - STORY-TOS-a211 — exit_events 정비는 확정되지 않은 주문 시도의 판정 행을 남기고 시작 audit 를 먼저 쓴다 [in_progress] → `a211-compaction-spares-unsettled-attempts`
+    - STORY-TOS-a211 — exit_events 정비는 확정되지 않은 주문 시도의 판정 행을 남기고 시작 audit 를 먼저 쓴다 [implemented] → `a211-compaction-spares-unsettled-attempts`
   - FEAT-TOS-012 — Mobile and service API [active]
     - STORY-TOS-a051 — Add a mobile-ready HTTP API daemon [archived] → `a051-add-httpapi-daemon`
     - STORY-TOS-HTTP2-BODYLESS — Accept bodyless HTTP/2 API reads [archived] → `fix-http2-bodyless-reads`

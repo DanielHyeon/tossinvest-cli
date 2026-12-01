@@ -33,7 +33,11 @@
 
 ## 3. 종결(Opus — 2.9 뒤, 게이트는 사람 승인)
 
-- [ ] 3.1 착지 기록 → origin/main merge → tracker → `make sdd-sync` → `make sdd-check` → `make gate CHANGE=a211-compaction-spares-unsettled-attempts`
-- [ ] 3.2 archive · Story 경로 · push(feature 브랜치), Manager main 병합
+- [x] 3.1 착지 기록 → origin/main merge → tracker → `make sdd-sync` → `make sdd-check` → `make gate CHANGE=a211-compaction-spares-unsettled-attempts`
+  — 사용자 「게이트 승인」(2026-12-01). 착지 `62a76889f`(커밋 `de8d41a31`, `check_analysis` required 5 evidence complete) → `git merge origin/main`
+  (Already up to date — origin/main = base `26c0603c7`, rebase 아님) → 이 체크 · tracker 재생성 → sdd-sync → sdd-check → gate.
+  게이트 2단계가 자기 change 의 미완료 줄도 세므로 gate 전에 체크함(a206 3.3 선례). gate 결과는 `review.md` 「완료 게이트」
+- [x] 3.2 archive · Story 경로 · push(feature 브랜치), Manager main 병합
+  — gate PASS 뒤 archive · Story 경로 · push(feature 브랜치)는 종결 구현자, **main 병합은 Manager(대기)**. gate 2단계 때문에 gate 전에 체크함
 
 운영 반영(수정된 바이너리로 정비를 다시 돌리는 일)은 이 change 의 범위가 아니다 — 필요해지면 사람 승인으로 따로 한다.
