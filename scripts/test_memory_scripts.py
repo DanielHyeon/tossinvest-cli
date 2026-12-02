@@ -11,7 +11,8 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 class MemoryScriptTests(unittest.TestCase):
-    def test_recall_routes_gbrain_through_project_wrapper(self) -> None:
+    def test_recall_searches_only_the_file_memory_index(self) -> None:
+        # a214: GBrain 을 제거했으므로 가짜 gbrain 이 PATH 에 있어도 파일 기억 색인 검색만 부름.
         with tempfile.TemporaryDirectory() as tmp:
             directory = Path(tmp)
             log = directory / "calls.log"
@@ -40,8 +41,8 @@ class MemoryScriptTests(unittest.TestCase):
                 capture_output=True,
                 text=True,
             )
-            calls = log.read_text(encoding="utf-8")
-            self.assertIn("tools/sdd/gbrain_project.py search query", calls)
+            calls = log.read_text(encoding="utf-8").splitlines()
+            self.assertEqual(calls, [f"{ROOT}/scripts/memory_index.py search query"])
 
 
 if __name__ == "__main__":
