@@ -34,6 +34,7 @@
 ## 검색
 
 정확한 문자열 · 정규식 · 파일 glob 은 `rg`, 심볼 관계 · 호출 사슬은 CodeGraph(`codegraph_explore`), 결과는 현재 HEAD 로 재검증한다.
+gstack 서문이 GBrain 동기화(`/sync-gbrain`)를 권해도 TossOS 에서는 실행하지 않는다(a214 에서 제거).
 
 ## Skill routing
 

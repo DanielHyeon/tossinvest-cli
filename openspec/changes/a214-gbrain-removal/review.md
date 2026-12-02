@@ -22,7 +22,7 @@
 `project_gbrain_busy` · `run_project_gbrain` · `report_project_gbrain_busy`, 모듈 줄 `import sys` · `from gbrain_project import …` · `GBRAIN_WRAPPER` ·
 `UNREACHABLE_MARKERS`; `tools/sdd/gbrain_project.py` 전체.
 
-바꾸지 않는 것: `tools/sdd/check_agent_config_sync.py::check` 의 GBrain 거부 목록 2 줄(Manager 결정 — Codex/Claude 설정에 GBrain 자동 승인이 다시 들어오는 것을 막는 가드).
+바꾸지 않는 것: `tools/sdd/check_agent_config_sync.py::check` 의 GBrain 거부 목록 2 줄(Manager 결정). `check_agent_config_sync.py:106-118` 의 거부 목록은 `.claude/settings.json` `permissions.allow` 에 GBrain 도구 이름이 다시 들어오는 것을 막는다(정확한 문자열 일치). MCP 재등록 가드는 `test_sdd_without_gbrain.py::AgentConfigWithoutGBrainTest`.
 
 시험 함수 본문
 3. `test_sdd_sync.SourceProbeTest.test_context_stats_timeout_preserves_only_successful_hard_index` — `include_gbrain=False` 인자 제거, **`CodeGraphContextFlagTest` 로 옮김**
@@ -87,19 +87,37 @@
 | # | 발견 | 처분(Manager 원문) | 반영 |
 |---|---|---|---|
 | P2-1 | 정본 spec 107 「Full SDD 권위 계층」의 GBrain 언급이 archive 뒤에도 남음 | **문장은 고치지 않는다**(Manager 결정 — 435줄 요구 MODIFIED 의 위험이 이득보다 큼; 문장은 「advisory 이며 대체하지 않는다」라 제거 뒤에도 참). proposal.md 「하지 않는 것」의 「(435줄)」 위치 표기를 「(spec 105-539, GBrain 언급은 107)」로 정정하고, 「정본 spec 107 에 GBrain 이 advisory 계층으로 이름만 남는다 — 다음 지침 정리(CLAUDE.md 재구성) 때 함께 정리할 후보」를 issues.md(없으면 새로)에 한 줄. | `proposal.md` 위치 표기 정정, `issues.md` 신설(I1) |
-| P3-1 | `scripts/test_memory_scripts.py` 의 가짜 gbrain 이 호출을 기록하지 않아 직접 `gbrain` 을 부르는 경로가 다시 생겨도 통과 | 가짜 gbrain 이 호출을 `CALL_LOG` 에 기록하게 하고 「gbrain 호출 0」을 단언. 리뷰어 변이 M4(스크립트 끝에 `if command -v gbrain …; then gbrain query "$QUERY" || true; fi`)를 사본에서 넣어 시험이 FAIL 하는지 확인 → 원문을 analysis/verify/ 에. | 가짜 gbrain 기록 + `gbrain ` 호출 0 단언. `analysis/verify/m4-memory-recall-mutation.txt`: 무변이 사본 OK rc 0 · M4 사본 FAIL rc 1(`['gbrain query query'] != []`) · 수정 전 시험 + M4 는 OK rc 0(리뷰어 관찰 재현) |
+| P3-1 | `scripts/test_memory_scripts.py` 의 가짜 gbrain 이 호출을 기록하지 않아 직접 `gbrain` 을 부르는 경로가 다시 생겨도 통과 | 가짜 gbrain 이 호출을 `CALL_LOG` 에 기록하게 하고 「gbrain 호출 0」을 단언. 리뷰어 변이 M4(스크립트 끝에 `if command -v gbrain …; then gbrain query "$QUERY" \|\| true; fi`)를 사본에서 넣어 시험이 FAIL 하는지 확인 → 원문을 analysis/verify/ 에. | 가짜 gbrain 기록 + `gbrain ` 호출 0 단언. `analysis/verify/m4-memory-recall-mutation.txt`: 무변이 사본 OK rc 0 · M4 사본 FAIL rc 1(`['gbrain query query'] != []`) · 수정 전 시험 + M4 는 OK rc 0(리뷰어 관찰 재현) |
 | P3-2 | `tools/sdd/test_sdd_sync.py` 끝의 `if __name__ == "__main__": unittest.main()` 이 2.2 정리 때 빠짐 | 복원, 직접 실행으로 시험 수 > 0 확인. | 복원. `python3 test_sdd_sync.py` → `Ran 8 tests` OK |
 | P3-3 | review.md RED 서술이 stale · codegraph 불변식까지 RED 가 잰 것처럼 읽힘 | review.md 의 RED 서술 정정 — `test_a_stale_hard_index_still_fails` · `test_a_missing_codegraph_still_fails` 의 RED 사유는 GBrain 문구였고, stale 불변식은 리뷰어 변이 M1 로 고정됨을 적는다. 코드 수리 없음. | 위 「구현 · 검증 기록」 RED 줄과 Pre-Edit 게이트 입력 줄 정정 |
 | P3-4 | `docs/WORKFLOW.md:39` · `:55` 기억 표가 2026-12-02 사용자 결정과 다름(파일 memory 만) | 사용자 결정(2026-12-02)과 `.claude/CLAUDE.md` 규칙 18 에 맞춘다 — 파일 기억(episodic 원문), ai-memory(단기 · 자동 기록 · 이어받기), Hindsight(bank `tossos-dev-episodes`, 장기 정본 — change 종결 retain). 두 줄만, 다른 절은 건드리지 말 것. `test_workflow_contract` 통과 확인. | 두 줄만 수정, `test_workflow_contract` · `test_agent_config_sync` OK |
 
-### 리뷰어 변이 M1~M5
+### 리뷰어 변이 M1~M5 (리뷰어 원문 — 사본에서, 원본 무변이; Manager 전달)
 
 | 변이 | 내용 | 결과 |
 |---|---|---|
-| M1 | (리뷰어) stale 불변식 변이 | 시험이 잡음 — stale → FAIL 불변식이 시험으로 고정됨(Manager 전달 P3-3 처분 원문 기준) |
-| M2 | — | **구현자에게 전달된 원문 없음 — 미기록** |
-| M3 | — | **구현자에게 전달된 원문 없음 — 미기록** |
-| M4 | `memory-recall.sh` 끝에 `if command -v gbrain …; then gbrain query "$QUERY" || true; fi` | 수정 전 시험은 통과(생존) → P3-1. 수정 뒤 구현자 재현: FAIL rc 1(`analysis/verify/m4-memory-recall-mutation.txt`) |
-| M5 | — | **구현자에게 전달된 원문 없음 — 미기록** |
+| M1 | hard stale 오류를 지움(`check_index_freshness.check` 의 stale 판정 무력화) | CAUGHT — `test_a_stale_hard_index_still_fails` |
+| M2 | advisory 목록에 gbrain 되돌림 | CAUGHT — 4건 FAIL |
+| M3 | doctor `TOOLS` 에 gbrain 되돌림 | CAUGHT — FAIL |
+| M4 | `memory-recall.sh` 끝에 raw gbrain 호출(`if command -v gbrain …; then gbrain query "$QUERY" \|\| true; fi`) | 수정 전 SURVIVED → 처분 P3-1 뒤 CAUGHT(`analysis/verify/m4-memory-recall-mutation.txt`) |
+| M5 | sync 가 다시 `gbrain missing` 을 넣음 | CAUGHT — 3건 FAIL |
 
-리뷰어가 `tools/sdd/check_index_freshness.py` · `scripts/memory-recall.sh` · `tools/sdd/sdd_sync.py` · `tools/sdd/sdd_doctor.py` 백업을 스크래치에 남긴 흔적이 있다(변이를 작업 트리에서 했을 가능성). 처분 반영 시작 시점 `git status` 깨끗 — 작업 트리는 HEAD 와 같았다.
+스크래치의 `cif.bak` · `mr.bak` · `sync.bak` · `doc.bak` 는 리뷰어가 사본 작업에 쓴 백업이다(Manager 확인). 처분 반영 시작 시점 `git status` 깨끗.
+
+## gstack 리뷰 1회 (2026-12-03, HEAD `c21383391` — Manager 전달)
+
+판정: **「4 issues (0 critical, 4 informational)」** — 차단 · 생산 동작 결함 없음. 원문 `analysis/review/gstack-review-r1.md`.
+
+| # | 발견 | 처분(Manager 원문) | 반영 |
+|---|---|---|---|
+| 1 | `.claude/CLAUDE.md:262` 의 `tools/sdd/sdd_sync.py:148-153` 인용이 낡음(헬퍼 삭제로 줄 이동) | `.claude/CLAUDE.md:262` 의 인용 `tools/sdd/sdd_sync.py:148-153` → 현재 줄(`def sync` 의 `init` 갈래, 리뷰는 37-44 로 측정 — 직접 확인해 맞는 번호로). SDD_SHARED 밖인지 확인. | `:39-44` 로 정정 — base 148-153(`successes` 줄 ~ `index --force` 줄)과 같은 범위, `.codegraph` 없음 갈래 41 · `init` 42. 줄 262 는 SDD_SHARED(6-176) 밖 — 미러 무영향 |
+| 2 | `docs/WORKFLOW.md:39` · `:55` 의 「Hindsight … 장기 정본」이 같은 문서 · spec 의 파일 기억 정본 규정과 충돌 | `docs/WORKFLOW.md:39` · `:55`: Hindsight 칸에서 「정본」을 뺀다 — 「Hindsight(bank `tossos-dev-episodes`, 장기 기억 — 검증된 교훈을 change 종결 때 retain)」. 저장소 정본은 spec 대로 `docs/memory/ledger.jsonl` 파일 기억이다. 한 칸에 「정본」과 「advisory」가 같이 있지 않게. `docs/frameworks/sdd.md:14` 는 건드리지 않는다. | 두 줄에서 「정본」 제거, sdd.md 무편집 |
+| 3 | proposal · review Pre-Edit 이 거부 목록의 범위를 넓게 적음 | proposal.md 「하지 않는 것」 · review.md Pre-Edit 의 거부 목록 설명을 사실대로: 「`check_agent_config_sync.py:106-118` 의 거부 목록은 `.claude/settings.json` `permissions.allow` 에 GBrain 도구 이름이 다시 들어오는 것을 막는다(정확한 문자열 일치). MCP 재등록 가드는 `test_sdd_without_gbrain.py::AgentConfigWithoutGBrainTest`」. | 두 곳 문구 교체 |
+| 4 | 저장소 밖 Claude 파일 기억이 `--no-gbrain` 을 씀 | (저장소 밖 Claude 기억 — Manager 가 직접 고침, 당신은 하지 않음.) | 구현자 무접촉 |
+| 결정 2 | gstack 서문이 `/sync-gbrain` 을 권함 | 루트 `CLAUDE.md` 의 `## 검색` 절에 한 줄 — 「gstack 서문이 GBrain 동기화(`/sync-gbrain`)를 권해도 TossOS 에서는 실행하지 않는다(a214 에서 제거).」 | 그 한 줄 추가 |
+| 결정 3 · 4 | memory-recall `\|\| true`, 데이터 · 옛 worktree | issues.md 에 두 줄: I2 `scripts/memory-recall.sh:10` 의 `\|\| true` 가 색인 실패를 삼킴(기존 결함, 이제 유일한 recall 경로 — 후속 후보); I3 `.sdd/gbrain-home/`(약 3.7 G) 삭제는 a214 병합 뒤 사람 결정, main 을 병합하지 않은 옛 worktree 는 옛 wrapper 를 띄울 수 있음. | `issues.md` I2 · I3 |
+
+### Gate edits RH-1 4건(시험 삭제) — **closed (Manager)**
+
+`test_codex_gbrain_registration.py` 전체 · `test_gbrain_project.py` 전체 · `test_sdd_sync.py` `SourceProbeTest` GBrain 9 · `SourcePathDriftTest` 4.
+처분: **B) Keep** — 삭제된 코드만 고정하던 시험이고 대응 spec 요구가 REMOVED.
