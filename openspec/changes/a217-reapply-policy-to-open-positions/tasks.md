@@ -8,7 +8,7 @@
 
 - [x] 1.1 change 디렉터리 · `base-commit.txt`(dace86eac) · 증거 수집(`analysis/evidence.md`, `analysis/ast-evidence/`, 커밋 `2e72e5daa`).
 - [x] 1.1b Manager OpenSpec(proposal · design · specs · tasks) — 사용자 결정 「B 권장대로」(2026-12-03).
-- [ ] 1.2 Story `STORY-TOS-a217`(FEAT-TOS-009) 등록, registry · FEAT 갱신, tracker 재생성.
+- [x] 1.2 Story `STORY-TOS-a217`(FEAT-TOS-009) 등록, registry · FEAT 갱신, tracker 재생성.
 - [ ] 1.3 편집 표면 확정(`analysis/edit-surface.md`) — 각 항목 AST 근거:
   (가) 보호선 계산에 재사용할 `exitpolicy` 함수(rung lock · runner trail) 확정, D3 표의 열 집합이 실제 스키마와 맞는지;
   (나) D5 — 기존 `recordExitJudgementTx` 가드가 정책 identity 불일치 판정을 거부하는지(시험 또는 AST 갈래로);
