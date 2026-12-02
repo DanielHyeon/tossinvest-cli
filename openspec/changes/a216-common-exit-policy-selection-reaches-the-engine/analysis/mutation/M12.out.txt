@@ -1,0 +1,5 @@
+--- FAIL: TestA216RefusedAndReplayedAppliesNeverSave (0.05s)
+    a216_common_policy_test.go:251: replay notice must say nothing was saved again
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/console	0.061s
+FAIL

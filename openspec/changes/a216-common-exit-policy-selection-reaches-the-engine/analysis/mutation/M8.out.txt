@@ -1,0 +1,6 @@
+--- FAIL: TestA216UnknownAndRejectedValuesNeverDriveANotice (0.18s)
+    --- FAIL: TestA216UnknownAndRejectedValuesNeverDriveANotice/old_engine (0.03s)
+        a216_common_policy_test.go:409: an unknown engine or config value produced the restart notice
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/console	0.194s
+FAIL

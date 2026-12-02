@@ -27,7 +27,7 @@
 
 ## 4. 검증
 
-- [ ] 4.1 변이 원장(`analysis/mutation/`) — design §4 변이 전부, 닿음 확인·무변이 대조군 GREEN 뒤.
+- [x] 4.1 변이 원장(`analysis/mutation/`) — design §4 변이 전부, 닿음 확인·무변이 대조군 GREEN 뒤.
 - [ ] 4.2 선택 시험 원문, `make lint`, `openspec validate --strict`, `check_analysis.py --change a216-…`. 미실행 범위 기록.
 - [ ] 4.3 콘솔 실측(규칙 13): `TOSSOS_DATA_DIR`·임시 `--config-dir`·임시 스냅숏 DB 로(운영 audit 파일 mtime 을 전후로 재어 불변 확인 — design §3) 콘솔을 띄워 세 값·안내·버튼 렌더와 콘솔 오류 0 을 브라우저로 확인(주문·토글·승인 버튼 누르지 않음, 운영 콘솔 아님) — 스크린샷·요약 `analysis/verify/`.
 - [ ] 4.4 구현 적대 리뷰(다른 컨텍스트) → gstack review 1회 — `review.md`.

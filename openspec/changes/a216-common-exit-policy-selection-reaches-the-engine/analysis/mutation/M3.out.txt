@@ -1,0 +1,5 @@
+--- FAIL: TestA216SaveFailureFailsTheApplyWith500 (0.04s)
+    a216_common_policy_test.go:274: status=200, want 500 with the save failure and its cause
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/console	0.053s
+FAIL

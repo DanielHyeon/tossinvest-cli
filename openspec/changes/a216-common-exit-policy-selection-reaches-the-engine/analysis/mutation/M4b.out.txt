@@ -1,0 +1,5 @@
+--- FAIL: TestA216HookRunsInsideTheWriteLock (0.05s)
+    a216_before_commit_test.go:163: outer apply err=optimization: settings version conflict hook calls=1
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/optimization	0.048s
+FAIL

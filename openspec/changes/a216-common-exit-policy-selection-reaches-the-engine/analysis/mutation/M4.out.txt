@@ -1,0 +1,5 @@
+--- FAIL: TestA216RefusedAndReplayedAppliesNeverSave (0.04s)
+    a216_common_policy_test.go:243: refused requests saved [ ] / version 1
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/console	0.056s
+FAIL

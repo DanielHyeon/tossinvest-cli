@@ -1,0 +1,169 @@
+#!/usr/bin/env python3
+"""a216 4.1 — 변이 원장 하네스.
+
+워크트리가 아니라 pid 가 붙은 사본(git archive <rev>)에서 돈다. 순서:
+  1) 사본 생성 · 시작 rev 기록  2) 무변이 대조군: 모든 대상 시험 GREEN 이어야 함(아니면 멈춤)
+  3) 변이마다: 원문 조각이 정확히 1 번 있는지(닿음) → 바꿈 → 대상 시험 → 원복 · sha256 대조
+결과는 표준 출력의 Markdown 표와 같은 디렉터리의 ledger.md.
+사용: python3 -I run_mutations.py <worktree> <rev>
+"""
+from __future__ import annotations
+
+import hashlib
+import os
+import shutil
+import subprocess
+import sys
+import tarfile
+import io
+from pathlib import Path
+
+WT = Path(sys.argv[1]).resolve()
+REV = sys.argv[2]
+HERE = Path(__file__).resolve().parent
+COPY = Path.home() / "tossos-work" / f".a216-mut-{os.getpid()}"
+ENV = dict(os.environ, GOFLAGS="-trimpath", GOCACHE=str(COPY.parent / f".a216-mut-gocache-{os.getpid()}"))
+
+OPT = "./internal/optimization"
+CON = "./internal/console"
+ENG = "./internal/app/engine"
+RPC = "./internal/positionpolicyrpc"
+
+# (id, 설계 출처, 파일, 원문, 변이, [(패키지, -run 정규식)], 기대)
+MUTATIONS = [
+    ("M1", "§4 훅 호출 삭제", "internal/optimization/a216_before_commit.go",
+     "if err := beforeCommit(cloneSnapshot(next)); err != nil {",
+     "if err := error(nil); err != nil {",
+     [(OPT, "^TestA216HookRunsOnceWithTheResultSnapshot$"), (CON, "^TestA216ApplySavesTheConfigExactlyOnce$")], "CAUGHT"),
+    ("M2", "§4 훅을 Replayed 갈래 앞으로", "internal/optimization/store.go",
+     "\tif resultVersion.Valid {\n",
+     "\tif req.BeforeCommit != nil {\n\t\t_ = req.BeforeCommit(current)\n\t}\n\treq.BeforeCommit = nil\n\tif resultVersion.Valid {\n",
+     [(OPT, "^TestA216RefusedAndReplayedAppliesNeverReachTheHook$"), (CON, "^TestA216RefusedAndReplayedAppliesNeverSave$")], "CAUGHT"),
+    ("M3", "§4 훅 오류 무시(commit 강행)", "internal/optimization/a216_before_commit.go",
+     "\tif err := beforeCommit(cloneSnapshot(next)); err != nil {\n\t\treturn fmt.Errorf(\"%w: %w\", ErrExternalCommitFailed, err)\n\t}\n",
+     "\t_ = beforeCommit(cloneSnapshot(next))\n",
+     [(OPT, "^TestA216HookErrorRollsBackAsExternalCommitFailed$"), (CON, "^TestA216SaveFailureFailsTheApplyWith500$")], "CAUGHT"),
+    ("M4", "§4 훅을 검사 앞으로", "internal/optimization/store.go",
+     "\tdefer tx.Rollback()\n\trow := tx.QueryRowContext(ctx, `SELECT c.candidate_id",
+     "\tdefer tx.Rollback()\n\tif req.BeforeCommit != nil {\n\t\t_ = req.BeforeCommit(Snapshot{})\n\t}\n\treq.BeforeCommit = nil\n\trow := tx.QueryRowContext(ctx, `SELECT c.candidate_id",
+     [(OPT, "^TestA216RefusedAndReplayedAppliesNeverReachTheHook$"), (CON, "^TestA216RefusedAndReplayedAppliesNeverSave$")], "CAUGHT"),
+    ("M4b", "§4b 훅을 검사 뒤 · CAS UPDATE(첫 쓰기) 앞으로", "internal/optimization/store.go",
+     "\tnext.SettingsDigest = digestSnapshot(next)\n",
+     "\tnext.SettingsDigest = digestSnapshot(next)\n\tif req.BeforeCommit != nil {\n\t\tif err := req.BeforeCommit(cloneSnapshot(next)); err != nil {\n\t\t\treturn ApplyResult{}, err\n\t\t}\n\t}\n\treq.BeforeCommit = nil\n",
+     [(OPT, "^TestA216HookRunsInsideTheWriteLock$")], "CAUGHT"),
+    ("M5a", "§4 trim 삭제(config 읽기)", "internal/console/a216_common_policy.go",
+     "value := commonPolicyValue{ID: strings.TrimSpace(raw.CommonPolicy), Known: true}",
+     "value := commonPolicyValue{ID: raw.CommonPolicy, Known: true}",
+     [(CON, "^TestA216TilesSelectTheConfigAndDisableTheHistoryChoice$")], "CAUGHT"),
+    ("M5b", "§4 trim 삭제(훅 인자)", "internal/console/a216_common_policy.go",
+     "return seam.Save(config.ExitPolicy{CommonPolicy: strings.TrimSpace(next.Desired[commonPolicyKey])})",
+     "return seam.Save(config.ExitPolicy{CommonPolicy: next.Desired[commonPolicyKey]})",
+     [(CON, "^TestA216(ApplySavesTheConfigExactlyOnce|RollbackSavesTheEmptyValue)$")], "SURVIVED-EXPECTED"),
+    ("M6", "§4 선택 표시를 스냅숏 우선으로", "internal/console/a216_common_policy.go",
+     "\tselected := selectedCommonPolicy(cfg)\n",
+     "\tselected := desired.ID\n\tif selected == \"\" {\n\t\tselected = selectedCommonPolicy(cfg)\n\t}\n",
+     [(CON, "^TestA216TilesSelectTheConfigAndDisableTheHistoryChoice$")], "CAUGHT"),
+    ("M7", "§4 버튼 비활성을 config 기준으로", "internal/console/a216_common_policy.go",
+     "disabled := desired.Known && policy.ID == desired.ID",
+     "disabled := isSelected",
+     [(CON, "^TestA216TilesSelectTheConfigAndDisableTheHistoryChoice$")], "CAUGHT"),
+    ("M8", "§4 Known 무시", "internal/console/a216_common_policy.go",
+     "if !runtime.CommonPolicyKnown {",
+     "if false {",
+     [(CON, "^TestA216UnknownAndRejectedValuesNeverDriveANotice$")], "CAUGHT"),
+    ("M8b", "D5 Runtime 의 Known 미채움", "internal/app/engine/position_policy_command.go",
+     "CommonPolicy: s.commonPolicy, CommonPolicyKnown: true,",
+     "CommonPolicy: s.commonPolicy,",
+     [(ENG, "^TestA216RuntimeReportsTheStartupCommonPolicyAsKnown$")], "CAUGHT"),
+    ("M9", "§4 floor-only 표시를 고정값으로", "internal/console/a216_common_policy.go",
+     "if reason := adoption.FloorOnlyIgnoredReason(policy.ID); reason != \"\" {",
+     "if reason := \"\"; reason != \"\" {",
+     [(CON, "^TestA216PreviewShowsTheRealBeforeAndFloorOnly$")], "CAUGHT"),
+    ("M10", "§4b floor-only 를 before 로 판정", "internal/console/a216_common_policy.go",
+     "FloorOnly:       floorOnlyLine(c.adoptionReader(), after)}",
+     "FloorOnly:       floorOnlyLine(c.adoptionReader(), cfg)}",
+     [(CON, "^TestA216PreviewShowsTheRealBeforeAndFloorOnly$")], "CAUGHT"),
+    ("M11", "§4b preview 실제 before 를 스냅숏 값으로", "internal/console/a216_common_policy.go",
+     "\t\tbefore := commonPolicyDisplay(cfg, commonPolicyName(\"\"), nil)\n\t\tif cfg.comparable() && cfg.ID != \"\" {\n\t\t\tbefore = cfg.ID\n\t\t}\n",
+     "\t\tbefore := commonPolicyName(change.BeforeOptionID)\n",
+     [(CON, "^TestA216PreviewShowsTheRealBeforeAndFloorOnly$")], "CAUGHT"),
+    ("M12", "§4b Replayed 안내 문구", "internal/console/a216_common_policy.go",
+     "\tcase result.Replayed:\n\t\treturn notice + \" 이미 적용된 요청 — 다시 저장하지 않음.\"\n",
+     "",
+     [(CON, "^TestA216RefusedAndReplayedAppliesNeverSave$")], "CAUGHT"),
+    ("M13", "D2 seam nil 안내 삭제", "internal/console/a216_common_policy.go",
+     "\tcase c.opts.ExitPolicies == nil:\n\t\treturn notice + \" config seam 미배선 — 엔진에 닿지 않음.\"\n",
+     "",
+     [(CON, "^TestA216UnwiredSeamAppliesAndSaysItDidNotReachTheEngine$")], "CAUGHT"),
+    ("M14", "D2 commit-after 를 hook-failed 와 섞음", "internal/optimization/a216_before_commit.go",
+     "return fmt.Errorf(\"%w: %w\", ErrCommitAfterExternal, err)",
+     "return fmt.Errorf(\"%w: %w\", ErrExternalCommitFailed, err)",
+     [(OPT, "^TestA216CommitFailureAfterTheHookIsCommitAfterExternal$"), (CON, "^TestA216CommitFailureAfterTheSaveSaysTheConfigMayBeSaved$")], "CAUGHT"),
+    ("M15", "D3 쌍 단위 안내 — config≠엔진 비교에서 모름 무시", "internal/console/a216_common_policy.go",
+     "if cfg.comparable() && engine.Known && cfg.ID != engine.ID {",
+     "if cfg.ID != engine.ID {",
+     [(CON, "^TestA216UnknownAndRejectedValuesNeverDriveANotice$")], "CAUGHT"),
+]
+
+
+def run(args, cwd, timeout=900):
+    return subprocess.run(args, cwd=cwd, env=ENV, capture_output=True, text=True, timeout=timeout)
+
+
+def go_test(pkg, pattern):
+    proc = run(["go", "test", "-count=1", "-run", pattern, pkg], COPY)
+    return proc.returncode, (proc.stdout + proc.stderr)
+
+
+def main() -> int:
+    if COPY.exists():
+        raise SystemExit(f"copy already exists: {COPY}")
+    COPY.mkdir(parents=True)
+    archive = subprocess.run(["git", "-C", str(WT), "archive", REV], capture_output=True, check=True).stdout
+    with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
+        tar.extractall(COPY, filter="data")
+    rev = subprocess.run(["git", "-C", str(WT), "rev-parse", REV], capture_output=True, text=True, check=True).stdout.strip()
+    rows = [f"# a216 변이 원장 — rev `{rev}`, 사본 `{COPY}`(pid {os.getpid()}), go `{run(['go', 'version'], COPY).stdout.strip()}`", ""]
+    try:
+        # 무변이 대조군
+        targets = sorted({t for m in MUTATIONS for t in m[5]})
+        control_ok = True
+        rows += ["## 무변이 대조군", "", "| 패키지 | -run | 결과 |", "|---|---|---|"]
+        for pkg, pattern in targets:
+            code, _ = go_test(pkg, pattern)
+            rows.append(f"| `{pkg}` | `{pattern}` | {'GREEN' if code == 0 else 'RED'} |")
+            control_ok &= code == 0
+        if not control_ok:
+            rows.append("\n대조군이 GREEN 이 아니라 멈춤 — 변이 판정 없음.")
+            return 1
+        rows += ["", "## 변이", "", "| ID | 설계 출처 | 파일 | 닿음(원문 1회) | 대상 시험 | 결과 | 기대 | 원복 sha |", "|---|---|---|---|---|---|---|---|"]
+        for mid, source, rel, old, new, tests, expect in MUTATIONS:
+            path = COPY / rel
+            original = path.read_bytes()
+            text = original.decode()
+            count = text.count(old)
+            if count != 1:
+                rows.append(f"| {mid} | {source} | `{rel}` | **아니오({count})** | — | NOT-REACHED | {expect} | — |")
+                continue
+            path.write_text(text.replace(old, new), encoding="utf-8")
+            failed = []
+            for pkg, pattern in tests:
+                code, out = go_test(pkg, pattern)
+                if code != 0:
+                    failed.append(f"{pkg} {pattern}")
+                    (HERE / f"{mid}.out.txt").write_text(out[-6000:], encoding="utf-8")
+            path.write_bytes(original)
+            restored = hashlib.sha256(path.read_bytes()).hexdigest() == hashlib.sha256(original).hexdigest()
+            verdict = "CAUGHT" if failed else "SURVIVED"
+            names = "<br>".join(f"`{p}` `{r}`" for p, r in tests)
+            rows.append(f"| {mid} | {source} | `{rel}` | 예 | {names} | **{verdict}** | {expect} | {'같음' if restored else '**다름**'} |")
+        return 0
+    finally:
+        (HERE / "ledger.md").write_text("\n".join(rows) + "\n", encoding="utf-8")
+        print("\n".join(rows))
+        shutil.rmtree(COPY, ignore_errors=True)
+        shutil.rmtree(ENV["GOCACHE"], ignore_errors=True)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,5 @@
+--- FAIL: TestA216UnwiredSeamAppliesAndSaysItDidNotReachTheEngine (0.05s)
+    a216_common_policy_test.go:329: status=200 version=2, want success with the unwired notice
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/console	0.064s
+FAIL

@@ -1,0 +1,5 @@
+--- FAIL: TestA216PreviewShowsTheRealBeforeAndFloorOnly (0.06s)
+    a216_common_policy_test.go:426: BALANCED preview lacks "floor-only 무시"
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/console	0.076s
+FAIL
