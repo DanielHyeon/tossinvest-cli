@@ -25,6 +25,9 @@
 
 ## 4. 종결
 
-- [ ] 4.1 origin/main merge(rebase 아님) → 완료 게이트(사용자 명시 요청 시) → archive(`retire_capabilities` 로 `openspec/specs/gbrain-codex-mcp-startup/` 삭제 확인) → Story 경로 · PM sync → feature 브랜치 push. main 병합은 Manager.
+- [x] 4.1 origin/main merge(rebase 아님) → 완료 게이트(사용자 명시 요청 시) → archive(`retire_capabilities` 로 `openspec/specs/gbrain-codex-mcp-startup/` 삭제 확인) → Story 경로 · PM sync → feature 브랜치 push. main 병합은 Manager.
+  — 사용자 「실행」(2026-12-03). 착지 기록 not-applicable(번들 0 · required 0, `review.md` 「종결」) → `git merge origin/main`
+    (Already up to date — origin/main = base `dace86eac`, rebase 아님) → 이 체크 · tracker 재생성 → sdd-sync → gate → archive · Story 경로 · push(feature 브랜치),
+    main 병합은 Manager. 게이트 2단계가 자기 change 의 미완료 줄도 세므로 gate 전에 체크함(a216 5.1 선례). gate 결과는 `review.md` 「완료 게이트」, 원문 `analysis/gate/`.
 
 이 change 범위 밖(평문): `.sdd/gbrain-home/` 삭제와 그 뒤 `.gitignore:76` 정리, `.claude/settings.local.json` 정리는 병합 뒤 사람 결정.
