@@ -73,7 +73,7 @@
 7. M2: REAPPLY 전 lifecycle version 으로 읽은 판정이 커밋 뒤 기록되면 거부 — lifecycle 행이 없는(명령을 한 번도 안 받은) 포지션 포함.
 8. 엔진 주기: REAPPLY 커밋 뒤 다음 주기 판정이 새 정책 표를 쓴다(엔진 시험 — evidence 가 없다고 한 주기 단위 시험).
 9. `trade_outcome_refusal`: REAPPLY 한 포지션은 재편입으로 분류되지 않는다.
-10. 스키마 v36 → v37 마이그레이션: 기존 이벤트 행 보존, 새 action 허용.
+10. 스키마 v36 → v37 마이그레이션: 동반 표 `position_policy_reapply_events` 생성, 기존 표 · 행 무변.
 11. 콘솔: 편입 행 REAPPLY 버튼 · 엔진 진입 행 버튼 없음 · OVERRIDE/INHERIT 버튼 없음 · 빈 effective 「저장된 정책 없음」 · 하향 preview 의 위험 확인 영역 · 관측가 이상 경고.
 
 ## 5. 남은 위험 / 열린 질문
@@ -126,3 +126,19 @@
 - B3 거부 규칙 · max 보호선 · M2 가드 등은 사본 대상에도 그대로. 사본은 `FinalTakeFull` 이 없어 B3 거부 대상이 아니다.
 - 시험 §4 에 15. 편입 HYBRID_50 행 → 사본 REAPPLY(이후 부분익절 발의 없음, rung · 보호선은 같은 표라 그대로), 16. 사본 행 → RUNNER 허용 · → BALANCED/HYBRID_50 거부, 17. 엔진 진입 행 → 사본 거부(기존 `adoptedFloorOnlyIdentity` 오류). 변이에 「사본 행 부분익절 대상 거부 제거」.
 - **B2 — 열린 포지션의 손절선만 올리는 기능은 별도 change**(a217 범위 밖, issues.md 후보). 근거 · 하한 · 승인 방식은 그 change 에서 정한다.
+
+## 10. proposal-freeze 적대 리뷰 r2 처분 (Manager 2026-12-03, `review.md` r2) — freeze
+
+앞 절과 다르면 이 절이 우선한다. 문장 정정: D2 · D6 의 `position_policy_events` 기록은 M7 동반 표로, D5 · §4-7 의 identity 가드는 M2 version 가드로, M5 · §7 F9 · F11(a) 의 「사본 행 거부」는 §9 로 대체됐다. REAPPLY 갈래는 기존 `position_policy_events` INSERT(CHECK 4 값)를 타지 않는다.
+
+- **G1(P2) 수용**: `ExitState` 의 lifecycle version 은 int64(행 없음 = 0)로 읽고, `ExitObserver.record` 는 workingSet · `openState` 어느 경로든 **항상** 실어 보낸다(포인터는 실은 값). nil(검사 생략)은 엔진 판정 경로에서 생기지 않는다. `openState` 경로가 version 을 얻으려면 그 읽기(`j.ExitState` → `exitStateSelect` 사용처)에 version 을 더한다 — 편집 함수 · FLM 번들 추가. 시험 18: openState 로 시작한 주기에 REAPPLY(사본 대상 포함)가 끼면 그 판정은 거부되고 옛 부분익절이 arm 되지 않음.
+- **G2(P2) 수용**: 시험 19: preview → 격리 생성 → apply 거부 · 무기록. 격리 읽기는 기존 `activeExitSnapshotQuarantineTx` 를 쓰기 tx 안에서.
+- **G3(P2) 수용**: 시험 20: 유지 capability + confirm → 보호선 유지, 21: 하향 capability + 확인 없음 → `ErrConfirmationRequired` · capability 미소비, 22: 하향 capability 3 초 전 → `ErrCapabilityTooEarly`.
+- **G4(P3) 수용**: B3 거부는 M1 결과로 정의한다 — `NextState.ActivatedRung == 최종 rung && FinalTakeFull`. 시험 14 에 고점 정확히 +6.0%(10600) 거부 추가.
+- **G5(P3) 수용**: 위 문장 정정 · tasks 3.1(1~22) · 4.1 변이 목록 갱신.
+- **G6(P3) 수용**: 격리 거부의 「같은 generation」은 position generation(instance_seq — 격리 키)이다.
+- **G7(P3) 수용**: 쓰기 tx 안 행 읽기에서 손상(Corruption)이 나오면 거부하고 아무것도 안 쓴다.
+- **G8(P3) 수용**: proposal What Changes 1 · 6 · 「하지 않는 것」을 §9 에 맞춤.
+- **G9(P3) 수용**: spec 에 (a) REAPPLY 는 편입 기록의 `exit_policy_id` 를 바꾸지 않으며 열린 포지션의 정본은 exit state 정책이다(운영자 명시 예외) (b) 사본 행의 허용 대상 = 편입 해소 결과의 모든 rung 부분익절이 0 이고 `FinalTakeFull` 이 거짓인 정책.
+- **관찰(사용자 고지)**: 사본으로 바꾼 행은 HYBRID_50 · BALANCED 로 되돌아갈 수 없다(RUNNER 또는 해제 → 재편입만). 콘솔의 재적용 불가 사유 문구가 이 일방향을 말한다.
+- **issues.md 로**: OVERRIDE · INHERIT 를 다시 노출하는 후속 change 는 같은 격리 거부를 붙일 것.

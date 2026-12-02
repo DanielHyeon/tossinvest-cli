@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: 열린 편입 포지션의 정책은 진행 상태를 유지한 채 다시 적용된다
-시스템은 외부 편입 · MANAGED · LADDER 포지션의 exit state 정책 identity 를 운영자 REAPPLY 명령으로 등록 공통 정책 하나 또는 편입 보호선 사본(익절 없음)으로 바꿀 수 있어야 한다 (SHALL). lifecycle · exit state · exit 이벤트 · 감사는 한 트랜잭션에 기록되고 (SHALL) 해제 단계를 거치지 않는다 (MUST NOT). 진입가 · 초기 손절 · high-water · 부분익절 비율 · generation 은 바뀌지 않으며 (MUST NOT), high-water 가 이미 지난 새 rung 은 도달로 기록하되 그 부분익절을 소급하지 않는다 (MUST NOT).
+시스템은 외부 편입 · MANAGED · LADDER 포지션의 exit state 정책 identity 를 운영자 REAPPLY 명령으로 등록 공통 정책 하나 또는 편입 보호선 사본(익절 없음)으로 바꿀 수 있어야 한다 (SHALL). lifecycle · exit state · exit 이벤트 · 감사는 한 트랜잭션에 기록되고 (SHALL) 해제 단계를 거치지 않는다 (MUST NOT). 진입가 · 초기 손절 · high-water · 부분익절 비율 · generation 은 바뀌지 않으며 (MUST NOT), 편입 기록의 정책 ID 도 바꾸지 않는다 (MUST NOT) — 열린 포지션의 정본은 exit state 정책이다, high-water 가 이미 지난 새 rung 은 도달로 기록하되 그 부분익절을 소급하지 않는다 (MUST NOT).
 
 #### Scenario: 진행 상태 유지
 - **WHEN** 진입가 10000, BALANCED rung2 도달, 부분익절 0.4375 인 편입 포지션을 HYBRID_50 으로 REAPPLY 한다
@@ -31,7 +31,7 @@ REAPPLY 뒤 보호선은 현재 값과 새 정책으로 계산한 값 중 큰 �
 - **THEN** 보호선은 10120 이 되고 감사에 하향 승인이 기록된다
 
 ### Requirement: 재적용할 수 없는 포지션은 아무것도 쓰지 않고 거부된다
-엔진 진입 포지션, RATCHET 포지션, 편입 보호선 사본 포지션을 부분익절이 있는 정책으로 바꾸려는 경우(floor_only_exit 토글은 읽지 않는다), 같은 generation 에 활성 exit snapshot 격리가 있는 포지션, RELEASED · 미체결 exit · CLOSING · 완료 포지션, 현재와 같은 정책, 등록 밖 정책, 그리고 대상 정책이 최종 전량 익절을 갖고 high-water 가 그 최종 rung 트리거 이상인 경우의 REAPPLY 는 lifecycle · exit state · 감사를 쓰지 않고 거부해야 한다 (SHALL).
+엔진 진입 포지션, RATCHET 포지션, 편입 보호선 사본 포지션을 편입 해소 결과에 부분익절 rung 이 있거나 최종 전량 익절이 있는 정책으로 바꾸려는 경우(floor_only_exit 토글은 읽지 않는다), 같은 position generation 에 활성 exit snapshot 격리가 있는 포지션, RELEASED · 미체결 exit · CLOSING · 완료 포지션, 현재와 같은 정책, 등록 밖 정책, 그리고 대상 정책이 최종 전량 익절을 갖고 high-water 가 그 최종 rung 트리거 이상인 경우의 REAPPLY 는 lifecycle · exit state · 감사를 쓰지 않고 거부해야 한다 (SHALL).
 
 #### Scenario: 엔진 진입 포지션
 - **WHEN** 엔진이 진입한 포지션에 REAPPLY 를 요청한다

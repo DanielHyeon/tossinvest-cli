@@ -11,15 +11,15 @@
 - [x] 1.2 Story `STORY-TOS-a217`(FEAT-TOS-009) 등록, registry · FEAT 갱신, tracker 재생성.
 - [x] 1.3 편집 표면 확정(`analysis/edit-surface.md`) — 각 항목 AST 근거:
   (가) 보호선 계산에 재사용할 `exitpolicy` 함수(rung lock · runner trail) 확정, D3 표의 열 집합이 실제 스키마와 맞는지;
-  (나) D5 — 기존 `recordExitJudgementTx` 가드가 정책 identity 불일치 판정을 거부하는지(시험 또는 AST 갈래로);
+  (나) D5(→ M2 로 대체) — 기존 `recordExitJudgementTx` 가드가 옛 정책 판정을 거부하는지(시험 또는 AST 갈래로);
   (다) exit 이벤트 이름을 열거하는 곳 전수(`rg` + census 시험)와 `REAPPLIED` 처리;
   (라) 브로커 보호 주문(a100/a105)이 baseline 변경을 따라가는지;
   (마) 엔진이 다음 주기에 새 정책을 읽는다는 전제(캐시 없음);
   (바) 스키마 v37 마이그레이션 관례(CHECK 변경 · 표 재작성)와 SchemaVersion 을 고정한 시험 · census;
   (사) a166 shapes · sites census, 콘솔 렌더 해시 등 편집 함수를 고정한 구조 시험, 뒤집힐 기존 시험 목록(최소 `TestUnsetDesiredAndEffectiveLabelsBothExplainInheritance`, 버튼 노출 시험).
 - [x] 1.4 편집 대상 기존 함수의 FLM/BTM 번들(pre-edit 판) — gate ⑤ 형식.
-- [ ] 1.5 `openspec validate a217-reapply-policy-to-open-positions --strict` 통과, proposal-freeze 적대 리뷰(다른 컨텍스트, 최대 2회) — `review.md`.
-- [ ] 1.6 Manager 1단계 검증 · freeze. B3 사용자 결정 「1」(2026-12-03, design §8) — 3.x 착수 허가는 r2 리뷰 처분 뒤.
+- [x] 1.5 `openspec validate a217-reapply-policy-to-open-positions --strict` 통과, proposal-freeze 적대 리뷰(다른 컨텍스트, 최대 2회) — `review.md`.
+- [x] 1.6 Manager 1단계 검증 · freeze. B3 사용자 결정 「1」(2026-12-03, design §8), A1 · B2(§9). r1 · r2 리뷰 처분(§7 · §10) 뒤 Manager freeze(2026-12-03) — 3.x 착수 허가.
 
 ## 2. Pre-Edit
 
@@ -27,13 +27,13 @@
 
 ## 3. RED → GREEN
 
-- [ ] 3.1 RED: design §4 의 1~11 시험(새 시험 파일 우선) — 현재 HEAD 에서 실패 원문 `analysis/tdd/red.txt`.
+- [ ] 3.1 RED: design §4 의 1~17 시험과 §10 의 추가 시험(새 시험 파일 우선) — 현재 HEAD 에서 실패 원문 `analysis/tdd/red.txt`.
 - [ ] 3.2 GREEN: design D1~D7 최소 구현. 새 함수는 새 파일. 한글 주석(의도 · 핵심 분기, 「~함」 종결).
 - [ ] 3.3 편집 뒤 번들 AST · FLM · BTM 재생성, 기존 journal · engine · positionpolicy · console 시험 통과.
 
 ## 4. 검증
 
-- [ ] 4.1 변이 원장(`analysis/mutation/`) — 최소: max 를 새 값으로(하향 무승인), generation 증가, high-water/taken 초기화, 하향 플래그 capability 결속 제거, preview-before 비교 제거, lifecycle version 판정 가드 제거, 엔진 판정이 version 을 안 싣게(nil), 행 없음을 nil 로 매핑, 격리 거부 제거, provenance 검사 제거. 닿음 확인 · 무변이 대조군 GREEN 뒤.
+- [ ] 4.1 변이 원장(`analysis/mutation/`) — 최소: max 를 새 값으로(하향 무승인), generation 증가, high-water/taken 초기화, 하향 플래그 capability 결속 제거, preview-before 비교 제거, lifecycle version 판정 가드 제거, 엔진 판정이 version 을 안 싣게(nil), 행 없음을 nil 로 매핑, 격리 거부 제거, 격리 검사를 tx 밖(preview)으로 옮김, openState 경로 version 누락, FinalTakeFull 거부 제거, 사본 행 부분익절 대상 거부 제거, SEED→EVALUATED, OVERRIDE 가 사본 ID 를 받음, 기존 `position_policy_events` 로 REAPPLY 기록, provenance 검사 제거. 닿음 확인 · 무변이 대조군 GREEN 뒤.
 - [ ] 4.2 선택 시험 원문, `make lint`, `make test-seams` 해당 패키지, `openspec validate --strict`, `check_analysis.py --change a217-…`. 미실행 범위 기록.
 - [ ] 4.3 콘솔 실측(규칙 13): 임시 `TOSSOS_DATA_DIR` · 임시 `--config-dir` · 합성 저널로 콘솔을 띄워 편입 행 · 엔진 진입 행 · 하향 preview · 경고 렌더와 콘솔 오류 0 을 브라우저로 확인(주문 · 토글 · 승인 버튼 누르지 않음, 운영 콘솔 아님) — `analysis/verify/`.
 - [ ] 4.4 구현 적대 리뷰(다른 컨텍스트) → gstack review 1회 — `review.md`.
