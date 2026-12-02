@@ -33,7 +33,7 @@
 
 ## 4. 검증
 
-- [ ] 4.1 변이 원장(`analysis/mutation/`) — 최소: max 를 새 값으로(하향 무승인), generation 증가, high-water/taken 초기화, 하향 플래그 capability 결속 제거, preview-before 비교 제거, 정책 identity 판정 가드 제거, provenance 검사 제거. 닿음 확인 · 무변이 대조군 GREEN 뒤.
+- [ ] 4.1 변이 원장(`analysis/mutation/`) — 최소: max 를 새 값으로(하향 무승인), generation 증가, high-water/taken 초기화, 하향 플래그 capability 결속 제거, preview-before 비교 제거, lifecycle version 판정 가드 제거, 엔진 판정이 version 을 안 싣게(nil), 행 없음을 nil 로 매핑, 격리 거부 제거, provenance 검사 제거. 닿음 확인 · 무변이 대조군 GREEN 뒤.
 - [ ] 4.2 선택 시험 원문, `make lint`, `make test-seams` 해당 패키지, `openspec validate --strict`, `check_analysis.py --change a217-…`. 미실행 범위 기록.
 - [ ] 4.3 콘솔 실측(규칙 13): 임시 `TOSSOS_DATA_DIR` · 임시 `--config-dir` · 합성 저널로 콘솔을 띄워 편입 행 · 엔진 진입 행 · 하향 preview · 경고 렌더와 콘솔 오류 0 을 브라우저로 확인(주문 · 토글 · 승인 버튼 누르지 않음, 운영 콘솔 아님) — `analysis/verify/`.
 - [ ] 4.4 구현 적대 리뷰(다른 컨텍스트) → gstack review 1회 — `review.md`.

@@ -44,7 +44,7 @@
 - exit 루프가 옛 정책으로 계산한 판정이 REAPPLY 커밋 뒤에 기록되는 창: generation 을 안 올리므로 `recordExitJudgementTx` B20/B24 는 막지 못한다. **1.3 에서 기존 가드(B9 `validateJudgementSnapshot`, B12-B17 floor-state 비교)가 「판정의 정책 identity ≠ 현재 행」을 이미 거부하는지 AST · 시험으로 확인**한다. 거부하면 시험으로 고정만 하고, 아니면 `recordExitJudgementTx` 에 「정책 identity 불일치 판정 거부」 한 갈래를 더한다(Manager 사전 결정 — 거부되는 정상 입력: 없음. 같은 정책으로 계산한 판정은 identity 가 항상 같다. 거부된 판정은 다음 주기에 새 정책으로 다시 계산된다).
 
 ### D6. 감사 · 스키마
-- 스키마 v37: `position_policy_events.action` CHECK 에 `REAPPLY`, `reason` CHECK 에 `OPERATOR_POLICY_REAPPLY`. SQLite 는 CHECK 변경에 표 재작성이 필요하다 — 기존 마이그레이션 관례를 따르고 기존 행을 보존한다.
+- 스키마 v37: ~~CHECK 확장~~ → M7 동반 표(이 줄은 M7 로 대체됨).
 - REAPPLY 행의 before_json/after_json 에 lifecycle State 와 함께 `exit`(policy_id · policy_version · baseline · high_water · active_rung · taken_ratio_total)과 `lower_protection_approved` 를 넣는다.
 - exit 이벤트 `REAPPLIED`(같은 tx). exit 이벤트 이름을 열거하는 곳(`a207_compact_evidence.go:16`, `a166_replay_origin.go:38` 등)을 1.3 에서 전수하고 각자 어떻게 다룰지 정한다.
 
@@ -58,19 +58,19 @@
 ## 3. 안전
 
 - 토글 OFF = upstream: REAPPLY 는 운영자 명령으로만 돈다. 자동 경로 없음.
-- 손절 즉시성: 해제 단계가 없고 tx 하나 — 판정 공백 없음. 보호선 하향은 명시 승인뿐(불변식 6).
+- 손절 즉시성: 해제 단계가 없고 tx 하나 — 판정 대상에서 빠지는 공백 없음. 단 M2 가드로 명령 커밋 순간에 겹친 판정은 한 주기 밀린다(M2 비용). 보호선 하향은 명시 승인뿐(불변식 6).
 - 실계좌 주문을 내는 시험 금지, 합성 값만. 운영 config · 저널 무접근.
 - 브로커 보호 주문(a100/a105)이 baseline 변경을 어떻게 따라가는지 1.3 에서 확인한다(evidence 「확인 못 함」 1). 하향 시 브로커 쪽 트리거가 따라 내려가지 않는다면 Manager 보고.
 
 ## 4. 시험 (RED 먼저, 새 시험 파일 우선)
 
-1. 편입 BALANCED(rung2, baseline 10200, taken 0.5) → HYBRID_50: policy identity 바뀜, entry · initial_stop · high_water · taken · generation 유지, active_rung = high-water 기준 HYBRID_50 rung, baseline 10200 유지(P_new 10120 < 10200, 하향 미승인).
+1. 편입 BALANCED(rung2, baseline 10200, taken 0.4375 — rung1 25% 뒤 잔량의 25%) → HYBRID_50: policy identity 바뀜, entry · initial_stop · high_water · taken · generation 유지, active_rung = high-water 기준 HYBRID_50 rung, baseline 10200 유지(P_new 10120 < 10200, 하향 미승인).
 2. 같은 입력 + `lower_protection=true`(확인 · 3 초 경유): baseline = 10120, 감사에 승인 true.
 3. P_new > 현재 baseline 이면 올라간다.
 4. 거부 각각(D1 목록) — 아무것도 안 씀, capability 미소비 규칙은 기존과 같게.
 5. preview 뒤 exit 행이 바뀌면(engine 판정 기록) apply 거부, 아무것도 안 씀.
 6. 원자성: 주입 crash point 에서 lifecycle · exit state · 두 이벤트가 함께 롤백.
-7. D5: 옛 정책 identity 로 만든 판정이 REAPPLY 뒤 기록되면 거부.
+7. M2: REAPPLY 전 lifecycle version 으로 읽은 판정이 커밋 뒤 기록되면 거부 — lifecycle 행이 없는(명령을 한 번도 안 받은) 포지션 포함.
 8. 엔진 주기: REAPPLY 커밋 뒤 다음 주기 판정이 새 정책 표를 쓴다(엔진 시험 — evidence 가 없다고 한 주기 단위 시험).
 9. `trade_outcome_refusal`: REAPPLY 한 포지션은 재편입으로 분류되지 않는다.
 10. 스키마 v36 → v37 마이그레이션: 기존 이벤트 행 보존, 새 action 허용.
@@ -96,3 +96,18 @@
   - M4 확정 — exit_events 에는 before/after · 정책 identity 를 담을 수 없다(증거 열을 채우면 `hydrateExitEventEvidence` 가 손상으로 읽음). **(c) 동반 표 `position_policy_reapply_events`, 스키마 v37(기존 표 무편집 · 추가만)**. `REAPPLIED` exit 이벤트는 자유 열(high_water · baseline_after · level_after)만 채운다. 롤백 이미지(v36)는 백업 복원 2 단계.
   - M2 확정 — 최소안(ii): `OpenExitStateResults` 가 lifecycle version 을 함께 읽고, `ExitObserver.record` 가 판정에 싣고, `recordExitJudgementTx` 가 B24 옆에서 비교한다. 「안 줌」은 0 이 아니라 별도 표현(포인터)으로 — 안 준 호출은 검사 생략(기존 journal 시험 호환, generation B19 와 같은 규칙). **생산 호출자 `ExitObserver.record` 가 반드시 싣는다는 것을 시험으로 고정**(그 필드를 빼는 변이가 실패해야 함, 4.1 변이 목록에 추가).
   - 남은 위험(받아들임, 완료 보고에 적음): 거부된 손절 · 전량 청산 판정은 기록 전에 `clearTheSymbol`(record B6-B9)이 그 종목의 작동 중 주문을 이미 취소했을 수 있고 되돌리지 않는다 — 기존 generation 거부와 같은 순서이고, 다음 주기가 다시 판정한다. 창은 운영자 정책 명령 커밋 순간뿐.
+
+## 7. proposal-freeze 적대 리뷰 r1 처분 (Manager 2026-12-03, `review.md`) — §6 과 함께 우선
+
+- **F1(P1) 수용**: lifecycle 행 없음 = version 0 으로 정의한다. 엔진 읽기는 `coalesce(version, 0)` 로 항상 값을 싣고, 생산 판정 경로(`openState` 로 시작한 판정 포함)에서 「안 줌(nil)」은 나오지 않는다. 「안 줌 → 검사 생략」은 기존 journal 시험용 호출에만 남는다. 시험 §4-7 에 행 없는 포지션, 변이에 「행 없음 → nil」 추가.
+- **F2(P1) 수용**: 같은 generation 에 활성 exit snapshot 격리가 있으면 쓰기 tx 안에서 REAPPLY 를 거부하고, 콘솔은 그 행에 REAPPLY 버튼을 그리지 않는다(콘솔이 이미 가진 행별 격리 맵 사용). D1 거부 목록 · spec · §4-4 에 추가. 격리는 사람이 먼저 해제한다.
+- **F3(P2)**: B3 비용 — 사용자 결정으로 넘긴다(아래 F3 선택지). 결정 전에는 3.x 착수 금지(1.6).
+- **F4(P2) 수용**: 하향은 preview 단계의 **별도 선택**이다. 하향이 필요한 preview 는 「보호선 유지하고 적용」 · 「보호선 낮춰 적용(위험)」 두 capability 를 따로 발급하고(요청에 `lower_protection` 이 묶임), 위험 쪽만 기존 체크박스 · 3 초를 요구한다. 브라우저의 `confirm` 은 하향 여부를 나르지 않는다.
+- **F5 · F6(P2) 수용**: §4 에 12. heartbeat `RefreshExitObservation` 이 REAPPLY 직후 행(SEED)에 옛 관측을 쓰지 않음, 13. `REAPPLIED` 이벤트가 있어도 `ExitEvents` · 계정 exit 이력 읽기가 깨지지 않음.
+- **F7(P2) 수용**: proposal 4 · D6 · §3 · §4-7 · tasks 4.1 을 M2 · M7 에 맞춤(이 커밋).
+- **F8(P3) 수용**: 픽스처 taken 0.4375.
+- **F9(P3) 수용**: RATCHET · floor-only 사본 · 격리 행에는 REAPPLY 버튼을 그리지 않는다(거부될 버튼 없음). 행에 「재적용 불가 — 사유」 한 줄.
+- **F10(P3) 수용**: 경고 문구 = 「적용하면 다음 관측 주기에 잔량 전량이 손절 매도될 수 있음(기준: 저장된 마지막 관측가)」.
+- **F11(P3) 수용**: spec 에 (a) REAPPLY 는 floor_only_exit 토글을 읽지 않고 사본 행만 거부, (b) 승인된 하향은 exit-policy 단조 요구의 운영자 예외(READOPT 와 같은 위치) 문장 추가. 감사 병합 순서는 생산 읽기 0 이라 범위 밖(issues.md).
+- **F12(P3)**: 남은 위험으로 완료 보고에 적는다.
+- **F13(P3)**: 그대로 둔다(fail-closed, 다시 preview 하면 됨).
