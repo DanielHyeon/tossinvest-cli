@@ -91,8 +91,8 @@ func TestA216NoticesFollowThePairwiseTruthTable(t *testing.T) {
 			if tc.wantText != "" && !strings.Contains(page, tc.wantText) {
 				t.Errorf("page lacks %q", tc.wantText)
 			}
-			if strings.Contains(page, "알 수 없음 —") {
-				t.Error("a known engine value rendered as unknown")
+			if got := fields["실행 중 엔진 값 · Effective"]; got == "" || strings.HasPrefix(got, "알 수 없음") {
+				t.Errorf("engine row = %q, want the known engine value", got)
 			}
 		})
 	}

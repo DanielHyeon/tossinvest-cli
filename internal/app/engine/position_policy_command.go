@@ -126,6 +126,8 @@ func (s *PositionPolicyCommandService) Runtime(context.Context) (positionpolicy.
 		EffectiveKnown: true,
 		BlockSource:    positionpolicy.AdoptionBlockingTrackerProjection,
 		Blocks:         []positionpolicy.ReconcileBlock{},
+		// a216 D5: 기동 때 고정된 공통 정책을 「안다」 표지와 함께 노출함(읽기 전용).
+		CommonPolicy: s.commonPolicy, CommonPolicyKnown: true,
 	}
 	if s.blocks == nil {
 		return runtime, nil

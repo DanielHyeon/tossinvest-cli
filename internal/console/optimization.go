@@ -10,7 +10,6 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy"
 	strategyopt "github.com/JungHoonGhae/tossinvest-cli/internal/optimization"
 	"github.com/JungHoonGhae/tossinvest-cli/internal/performance"
 )
@@ -105,15 +104,8 @@ func (c *Console) handleOptimization(w http.ResponseWriter, r *http.Request) {
 			page.Fields = optimizationFieldViews(view.Registry.Fields(selected), view.Snapshot)
 		}
 	}
-	for _, policy := range exitpolicy.RegisteredCommonPolicies() {
-		selectedPolicy := page.Snapshot.Desired["exit.common-policy"]
-		if selectedPolicy == "" {
-			selectedPolicy = page.LegacyCurrent.CommonPolicy
-		}
-		page.Policies = append(page.Policies, optimizationPolicyView{
-			CommonPolicy: policy, Selected: policy.ID == selectedPolicy,
-		})
-	}
+	// a216 D3: 타일 선택 = config, 버튼 비활성 = 이력 desired, 필드 행의 세 값 · 쌍 단위 안내(a216_common_policy.go).
+	c.fillCommonPolicy(r.Context(), &page)
 	if c.opts.Protections != nil {
 		page.ProtectionWired = true
 		protections, err := c.opts.Protections.List(r.Context())
@@ -199,14 +191,18 @@ func (c *Console) handleOptimizationSave(w http.ResponseWriter, r *http.Request)
 	case "apply":
 		result, err := c.opts.Optimization.Apply(r.Context(), strategyopt.ApplyRequest{
 			Capability: strings.TrimSpace(r.PostFormValue("capability")), Confirmed: r.PostFormValue("confirm") == "yes",
+			// a216 D2: 모든 검사 · 이력 쓰기 뒤 commit 직전에 config 에 한 번 저장하는 훅(seam 미배선이면 nil).
+			BeforeCommit: commonPolicyCommitHook(c.opts.ExitPolicies),
 		})
 		if err != nil {
+			// a216 D2: 훅 실패 · 훅 뒤 commit 실패는 500 으로 따로 말함(기본 문구 「변경 없음」을 쓰지 않음).
+			if c.writeCommonPolicyCommitError(w, err) {
+				return
+			}
 			c.writeOptimizationApplyError(w, r, strings.TrimSpace(r.PostFormValue("capability")), err)
 			return
 		}
-		notice := fmt.Sprintf("적용됨 — desired v%d / effective v%d · audit %s. LIVE·lane·gate·기존 포지션은 그대로다.",
-			result.Snapshot.Version, result.Snapshot.EffectiveVersion, result.Snapshot.AuditID)
-		c.redirectOptimization(w, r, strategyopt.CategoryExitProtection, notice)
+		c.redirectOptimization(w, r, strategyopt.CategoryExitProtection, c.commonPolicyApplyNotice(result))
 	case "rollback-preview":
 		base, baseErr := strconv.ParseUint(r.PostFormValue("base_version"), 10, 64)
 		target, targetErr := strconv.ParseUint(r.PostFormValue("target_version"), 10, 64)

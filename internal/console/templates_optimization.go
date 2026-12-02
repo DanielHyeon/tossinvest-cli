@@ -74,8 +74,9 @@ const optimizationTemplates = `
         {{if .ConfigurationError}}<p class="danger configuration-error" role="alert"><strong>설정 오류 · 읽기 전용</strong><br>{{.ConfigurationError}} owner descriptor를 바로잡기 전에는 preset preview와 apply를 제공하지 않는다.</p>{{end}}
         <dl class="setting-values">
           <div><dt>기본값</dt><dd>{{.Default}}</dd></div>
-          <div><dt>Desired</dt><dd><strong>{{.Desired}}</strong></dd></div>
-          <div><dt>Effective</dt><dd><strong>{{.Effective}}</strong></dd></div>
+          <div><dt>{{if .CommonPolicy}}콘솔 선택 · Desired{{else}}Desired{{end}}</dt><dd><strong>{{.Desired}}</strong></dd></div>
+          {{if .CommonPolicy}}<div><dt>다음 기동 값(config)</dt><dd><strong>{{.NextStart}}</strong></dd></div>{{end}}
+          <div><dt>{{if .CommonPolicy}}실행 중 엔진 값 · Effective{{else}}Effective{{end}}</dt><dd><strong>{{.Effective}}</strong></dd></div>
           <div><dt>단위</dt><dd>{{.Unit}}</dd></div>
           <div><dt>적용</dt><dd>{{.ApplyTiming}}</dd></div>
           <div><dt>안전 방향</dt><dd>{{.Safety}}</dd></div>
@@ -84,20 +85,22 @@ const optimizationTemplates = `
         </dl>
       </fieldset>
       {{end}}
+      {{with .CommonPolicyNotices}}<ul class="notice common-policy-notices" role="status">{{range .}}<li>{{.}}</li>{{end}}</ul>{{end}}
+      {{if .CommonPolicyFloorOnly}}<p class="aside common-policy-floor-only">편입 floor-only(다음 기동 값 기준): {{.CommonPolicyFloorOnly}}</p>{{end}}
 
       {{with .PresetMatrix}}
       <div class="table-scroll" role="region" aria-label="공통 익절 보호 정책 preset 비교" tabindex="0">
         <table class="preset-compare">
-          <thead><tr><th scope="col">단계</th>{{range .Policies}}<th scope="col"><strong>{{.Label}}</strong>{{if .Recommended}}<br><span class="status-pill">추천 · 자동 저장 안 함</span>{{end}}<br><code>{{.ID}}</code>{{if .Selected}} · <strong>현재 desired</strong>{{end}}<br><small>{{.Summary}}</small>{{if eq .ID "COMMON_LADDER_HYBRID_50"}}<br><small>약 50%를 남기고 T4부터 high-water -6.5% 보호를 사용한다.</small>{{end}}</th>{{end}}</tr></thead>
+          <thead><tr><th scope="col">단계</th>{{range .Policies}}<th scope="col"><strong>{{.Label}}</strong>{{if .Recommended}}<br><span class="status-pill">추천 · 자동 저장 안 함</span>{{end}}<br><code>{{.ID}}</code>{{if .Selected}} · <strong>현재 선택(config · 다음 기동 값)</strong>{{end}}<br><small>{{.Summary}}</small>{{if eq .ID "COMMON_LADDER_HYBRID_50"}}<br><small>약 50%를 남기고 T4부터 high-water -6.5% 보호를 사용한다.</small>{{end}}</th>{{end}}</tr></thead>
           <tbody>{{range .Rows}}<tr><th scope="row">{{.Label}}</th>{{range .Cells}}<td><dl><dt>목표 수익률</dt><dd><strong>{{.Target}}</strong></dd><dt>진입가 대비 보호</dt><dd>{{.Stop}}</dd><dt>잔량 기준 익절</dt><dd>{{.Partial}}</dd></dl></td>{{end}}</tr>{{end}}</tbody>
-          <tfoot><tr><th scope="row">선택</th>{{range .Policies}}<td>{{if $.ExitPolicyWritable}}
+          <tfoot><tr><th scope="row">선택</th>{{range $.Policies}}<td>{{if $.ExitPolicyWritable}}
           <form method="post" action="/optimization/exit-policy" class="choice-action">
             <input type="hidden" name="csrf" value="{{$.CSRF}}">
             <input type="hidden" name="base_version" value="{{$.Snapshot.Version}}">
             <input type="hidden" name="category" value="exit-protection">
             <input type="hidden" name="setting_key" value="exit.common-policy">
             <input type="hidden" name="option_id" value="{{.ID}}">
-            <button type="submit" {{if .Selected}}disabled aria-disabled="true"{{end}}>{{if .Selected}}현재 desired · 선택됨{{else}}이 preset 선택 · 미리보기{{end}}</button>
+            <button type="submit" {{if .Disabled}}disabled aria-disabled="true"{{end}}>{{.ButtonLabel}}</button>
           </form>
           {{else}}<p class="muted preset-readonly" role="status">읽기 전용 · owner descriptor 확인 필요</p>
           {{end}}</td>{{end}}</tr></tfoot>
@@ -233,6 +236,8 @@ const optimizationTemplates = `
     <dt>LIVE/lane/gate</dt><dd>{{if .Preview.LiveStateUnchanged}}변경 안 함{{else}}거부{{end}}</dd>
     <dt>재시작</dt><dd>{{if .Preview.RestartRequired}}필요{{else}}불필요{{end}}</dd>
     <dt>effective entry</dt><dd>{{if .Preview.EffectiveEntryAfterApply}}유지{{else}}OFF · manifest 재승인 필요{{end}}</dd>
+    {{with .CommonPolicy}}<dt>다음 기동 값(config) — 실제로 바뀌는 before</dt><dd>{{.Before}}{{if .ConfigUnchanged}} · config 불변 — 이력만 맞춤{{end}}</dd>
+    <dt>편입 floor-only(after 기준)</dt><dd>{{.FloorOnly}}</dd>{{end}}
   </dl>
 </section>
 <section class="sticky-save" aria-labelledby="preview-approval-title" {{if .Preview.RiskConfirmationRequired}}data-risk-preview data-not-before-ms="{{.NotBeforeUnixMilli}}"{{end}}>
@@ -252,6 +257,17 @@ const optimizationTemplates = `
 </section>
 {{if .Preview.RiskConfirmationRequired}}<script>{{optimizationPreviewScript}}</script>{{end}}
 {{template "foot" .}}
+{{end}}
+
+{{define "optimization-commit-after-external"}}<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="same-origin"><title>거부됨 — tossctl console</title>
+<style>{{template "style"}}</style></head><body><main>
+<h1>config 는 저장되었을 수 있음 — 최적화 이력 확정 실패</h1>
+<p class="danger">적용의 config 저장은 끝났지만 최적화 이력 확정이 실패했다. 사유: {{.Detail}}</p>
+<p><a href="/optimization?category=exit-protection">최적화 · 공통 정책의 『다음 기동 값』을 확인하라</a> — 화면의 값이 진실이고, 같은 정책을 다시 적용하면 이력이 맞춰진다.</p>
+</main></body></html>
 {{end}}
 
 {{define "optimization-conflict"}}

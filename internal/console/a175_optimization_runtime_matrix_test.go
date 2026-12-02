@@ -178,7 +178,7 @@ func TestExitPresetsCompareInOneTable(t *testing.T) {
 		`<input type="hidden" name="category" value="exit-protection">`,
 		`<input type="hidden" name="setting_key" value="exit.common-policy">`,
 		`<input type="hidden" name="option_id" value="{{.ID}}">`,
-		`<button type="submit" {{if .Selected}}disabled aria-disabled="true"{{end}}>{{if .Selected}}현재 desired · 선택됨{{else}}이 preset 선택 · 미리보기{{end}}</button>`,
+		`<button type="submit" {{if .Disabled}}disabled aria-disabled="true"{{end}}>{{.ButtonLabel}}</button>`,
 	} {
 		if !strings.Contains(optimizationTemplates, fragment) {
 			t.Errorf("exit-policy form contract changed: %s", fragment)

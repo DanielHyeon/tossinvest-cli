@@ -26,9 +26,8 @@ type OptimizationCommander interface {
 	RecoverConflict(context.Context, string) (strategyopt.ConflictView, error)
 }
 
-// ExitPolicySettings remains a read-only compatibility projection until the
-// engine consumes the canonical optimization snapshot. Save is retained on the
-// legacy adapter type for binary compatibility, but a050 never calls it.
+// ExitPolicySettings 는 엔진이 읽는 config 의 공통 정책 seam 임. 화면은 Load 로 다음 기동 값을 읽고,
+// 최적화 적용만이 commit 직전 훅으로 Save 를 한 번 부름(a216 D2 — a050 이 지웠던 호출의 복원).
 type ExitPolicySettings interface {
 	Load() (config.ExitPolicy, error)
 	Save(config.ExitPolicy) error
@@ -36,8 +35,11 @@ type ExitPolicySettings interface {
 
 type optimizationPolicyView struct {
 	exitpolicy.CommonPolicy
-	Selected bool
-	Token    string
+	// Selected 는 config(다음 기동 값) 기준 선택 표시, Disabled 는 이력 desired 기준 적용 버튼 비활성임(a216 D3 — 둘을 가름).
+	Selected    bool
+	Disabled    bool
+	ButtonLabel string
+	Token       string
 }
 
 type optimizationCategoryView struct {
@@ -55,6 +57,9 @@ type optimizationFieldView struct {
 	ConfigurationError                                            string
 	Control                                                       settingmeta.ControlKind
 	Options                                                       []settingmeta.Option
+	// CommonPolicy 는 공통 정책 필드 행 표지, NextStart 는 그 행의 다음 기동 값(config) 문구임(a216 D3).
+	CommonPolicy bool
+	NextStart    string
 }
 
 type optimizationPage struct {
@@ -73,6 +78,8 @@ type optimizationPage struct {
 	LegacyLoadErr                  string
 	EngineRunning                  bool
 	Policies                       []optimizationPolicyView
+	CommonPolicyNotices            []string
+	CommonPolicyFloorOnly          string
 	ProtectionWired                bool
 	ProtectionLoadErr              string
 	Protections                    []ProtectionStatus
@@ -118,6 +125,7 @@ type optimizationPreviewPage struct {
 	WaitSecs           int
 	Waiting            bool
 	NotBeforeUnixMilli int64
+	CommonPolicy       *commonPolicyPreview
 }
 
 const optimizationPreviewScript = `(function(){
@@ -157,7 +165,10 @@ func (c *Console) previewPage(preview strategyopt.Preview) optimizationPreviewPa
 }
 
 func (c *Console) renderOptimizationPreview(w http.ResponseWriter, preview strategyopt.Preview) {
-	c.renderHTML(w, http.StatusOK, "optimization-preview", c.previewPage(preview), optimizationPreviewCSP)
+	page := c.previewPage(preview)
+	// a216 D4: 공통 정책 preview 에 실제로 바뀌는 before(config)와 after 의 floor-only 를 읽기 전용으로 붙임.
+	page.CommonPolicy = c.commonPolicyPreviewFor(preview)
+	c.renderHTML(w, http.StatusOK, "optimization-preview", page, optimizationPreviewCSP)
 }
 
 type optimizationConflictRow struct {
