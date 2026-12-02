@@ -7,7 +7,7 @@
 
 - [x] 1.1 worktree · base(`dace86eac`) · 증거 수집(`analysis/evidence.md`, 커밋 `2dbe9357d`).
 - [x] 1.2 Story `STORY-TOS-a214`(FEAT-TOS-001) 등록, registry · FEAT 갱신, tracker 재생성. `openspec validate a214-gbrain-removal --strict` 통과.
-- [ ] 1.3 Pre-Edit(`review.md`): 편집하는 기존 Python 함수(`sdd_sync.sync` · `sdd_sync.main` · 시험 함수 5)와 상수(`ADVISORY_INDEXES` · `TOOLS` · `FILES`), 바뀌는 게이트 판정 입력(doctor 필수 도구 · ⑥ advisory 목록), 롤백(이 change revert). FLM · 변이 원장 · 다중 적대 리뷰 not-applicable 사유 한 줄씩.
+- [x] 1.3 Pre-Edit(`review.md`): 편집하는 기존 Python 함수(`sdd_sync.sync` · `sdd_sync.main` · 시험 함수 5)와 상수(`ADVISORY_INDEXES` · `TOOLS` · `FILES`), 바뀌는 게이트 판정 입력(doctor 필수 도구 · ⑥ advisory 목록), 롤백(이 change revert). FLM · 변이 원장 · 다중 적대 리뷰 not-applicable 사유 한 줄씩.
 
 ## 2. RED → GREEN
 
