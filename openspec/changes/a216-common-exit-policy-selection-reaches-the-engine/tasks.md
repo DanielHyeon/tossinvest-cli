@@ -12,8 +12,8 @@
 - [x] 1.4 편집 대상 기존 함수의 FLM/BTM 번들(pre-edit 판) — gate ⑤ 형식.
 - [x] 1.4.1 (Manager 결정 2026-12-02, 1.3 보고 #5) 화면 문구를 고정한 a175 시험 함수 `TestExitPresetsCompareInOneTable` 의 FLM/BTM 번들(pre-edit 판). 검사 도구 경로는 `tools/logic-map/check_analysis.py`.
 - [x] 1.3b (r1, Manager 결정 2026-12-02) 추가 편집 표면과 전제 확인 — `analysis/edit-surface.md` 갱신: (가) `Store.apply`(commit 직전 훅)·`ApplyRequest`·actorCommander 전달 경로, preview 렌더 경로(실제 before·floor-only 표시를 넣을 함수), floor-only 판정 함수(`internal/config/a208_floor_only_ignored.go`)와 콘솔이 adoption 값을 읽는 seam; (나) `BeginTx(ctx, nil)` 의 SQLite 잠금 시점 — 훅이 쓰기 잠금 뒤에서 도는지; (다) 콘솔이 띄우는 엔진 자식 프로세스가 같은 `--config-dir` 를 받는지(spawn 인자, 코드·compose) — 아니면 즉시 Manager 보고; (라) r1 로 `validateOptimizationForm` 편집이 불필요해졌는지(새 action 없음). 새로 편집할 기존 함수의 FLM/BTM pre-edit 번들, 더는 편집하지 않는 함수의 번들은 제거하거나 not-applicable 표시.
-- [ ] 1.5 `openspec validate a216-common-exit-policy-selection-reaches-the-engine --strict` 통과, proposal-freeze 적대 리뷰(다른 컨텍스트, 최대 2회) — `review.md`.
-- [ ] 1.6 Manager 1단계 검증·freeze.
+- [x] 1.5 `openspec validate a216-common-exit-policy-selection-reaches-the-engine --strict` 통과, proposal-freeze 적대 리뷰(다른 컨텍스트, 최대 2회) — `review.md`.
+- [x] 1.6 Manager 1단계 검증·freeze(2026-12-02, review.md §2).
 
 ## 2. Pre-Edit
 
@@ -21,7 +21,7 @@
 
 ## 3. RED → GREEN
 
-- [ ] 3.1 RED: design §4 의 1~10 시험(새 시험 파일 우선 — 뒤집힐 기존 시험은 0, edit-surface §5) — 현재 HEAD 에서 실패 원문 `analysis/tdd/red.txt`.
+- [ ] 3.1 RED: design §4 의 1~10 시험과 §4b 보강(5b·3b 포함)(새 시험 파일 우선 — 뒤집힐 기존 시험은 0, edit-surface §5) — 현재 HEAD 에서 실패 원문 `analysis/tdd/red.txt`.
 - [ ] 3.2 GREEN: design D2~D5 최소 구현. 새 함수는 새 파일. 한글 주석(의도·핵심 분기, 「~함」 종결).
 - [ ] 3.3 편집 뒤 번들 AST·FLM·BTM 재생성, 기존 optimization·console·positionpolicy·engine 시험 통과.
 

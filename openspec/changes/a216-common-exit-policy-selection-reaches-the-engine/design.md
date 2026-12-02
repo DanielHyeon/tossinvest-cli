@@ -49,9 +49,11 @@ config seam (cmd/tossctl/exitpolicysettings.go): validate → flock → splice �
 - 정책 타일의 **선택 표시는 config 값**, 적용 **버튼 비활성은 스냅숏 desired 와 같을 때**(preview 거절 규칙과 같은 기준) — 두 필드로 나눈다(리뷰 P1-1). 그래서 스냅숏 X·config Y 일 때 Y 타일은 「선택됨」이지만 눌러서 적용할 수 있고, 그 적용이 둘을 맞춘다.
 - 설정 요약(`commonPolicySummary` → `selectedCommonPolicy`)도 같은 한 함수로 config 값을 쓴다 — `handleOptimization` 의 인라인 복사를 없앤다. config 를 모르면 요약도 「알 수 없음」.
 - 문구 「현재 desired · 선택됨」(템플릿)은 「현재 선택(config · 다음 기동 값)」으로 — a175 시험 `TestExitPresetsCompareInOneTable` 본문 편집, 번들 1.4.1.
-- 안내(값을 셋 다 알 때만):
+- 안내(비교에 낀 **두 값**을 알 때만 — 리뷰 r2 P1-1, 쌍 단위):
   - config ≠ 엔진 → 「다음 엔진 기동부터 적용 — 사람의 재기동뿐 아니라 자동 재시작·이미지 배포도 기동이다. 엔진 정지 동안 손절 없음, 사람이 재기동한다면 두 시장 닫힌 창에서」(리뷰 P2-6).
-  - 스냅숏 ≠ config → 「콘솔 선택과 다음 기동 값이 다름 — 원하는 정책을 다시 적용하면 맞춰진다」. 버튼을 따로 두지 않는다.
+  - 스냅숏 ≠ config → 「콘솔 선택(X)과 다음 기동 값(Y)이 다름 — X 를 엔진에 넣으려면 먼저 Y 를 적용해 맞춘 뒤 X 를 적용(두 단계)」. Y 가 빈 값이면 첫 단계는 공통 정책 없는 버전으로의 되돌리기. 중간 단계는 config 를 바꾸지 않는다(이미 Y). store 변경 없음(리뷰 r2 P1-2, Manager 결정: 두 단계 수용). 별도 버튼 없음.
+  - 버튼 라벨 2×2(선택 표시 × 비활성): 선택·활성 = 「다음 기동 값 — 콘솔 선택과 맞추기 위해 적용」, 선택·비활성 = 「현재 적용됨」, 비선택·비활성 = 「이미 콘솔 선택 — 엔진에 넣으려면 먼저 다음 기동 값을 적용」, 비선택·활성 = 기존 「이 preset 선택 · 미리보기」.
+  - config 값이 미등록 ID(`LoadRawEngineExitPolicy` 의 `Rejected`, `exit_policy_io.go:28`)면 선택 표시 없이 「거부됨 — 사유」, 엔진 Runtime 이 미등록 ID 를 돌려주면 그 값 그대로 「미등록 정책」 표시(리뷰 r2 P2-6).
   - 어느 값이든 「알 수 없음」이면 그 값이 낀 비교 안내를 내지 않는다.
 
 ### D4. preview 는 실제 before 를 보여 준다
@@ -86,6 +88,20 @@ config seam (cmd/tossctl/exitpolicysettings.go): validate → flock → splice �
 9. `Runtime` 이 Known=true 와 기동 config 값(빈 값 포함)을 돌려준다; 옛 엔진 응답 JSON 리터럴(필드 없음)을 `positionpolicyrpc` 디코더로 풀면 Known=false → 화면 「알 수 없음」, 재기동 안내 없음.
 10. preview 에 실제 before(config)와 floor-only 유효/무시 표시.
 변이: 훅 호출 삭제 · 훅을 Replayed 갈래 앞으로 이동 · 훅 오류 무시(commit 강행) · 훅을 검사 앞으로 이동 · trim 삭제 · 선택 표시를 스냅숏 우선으로 · 버튼 비활성을 config 기준으로 · Known 무시 · floor-only 표시를 고정값으로 — 각각 위 시험이 잡는지.
+
+## 4b. r2 보강 (proposal-freeze 리뷰 2회차, Manager 결정 2026-12-02 — 구현 중 반영)
+
+- 시험 1~6 은 **실제 `*optimization.Store`**(임시 DB)로 돈다 — `fakeOptimizationCommander.Apply` 는 훅을 부르지 않아 공허하다(r2 P2-9).
+- 시험 5b(결정적, r2 P1-3): 훅 안에서 둘째 Store(짧은 busy_timeout)로 다른 capability 를 Apply → `ErrVersionConflict`·그 훅 0 회. 변이 「훅을 검사 뒤·CAS UPDATE(877) 앞으로」를 추가.
+- 시험 3b: 훅 성공 뒤 commit 실패는 **훅 안에서 ctx cancel** 로 주입(생산 seam 불필요). 그 경우의 원인에는 디스크뿐 아니라 요청 취소(탭 닫기 — `BeginTx(r.Context())`)도 있다 — config 만 바뀌고 이력 불변, 카드가 진실을 보여 주고 같은 값 적용으로 맞춘다(수용, r2 P2-1).
+- Replayed 결과 안내는 「config 저장됨」을 말하지 않는다(「이미 적용된 요청 — 다시 저장하지 않음」), 시험으로 고정(r2 P2-3).
+- 최소 권한: D4 의 adoption 읽기는 `Load` 만 가진 지역 인터페이스로(정본 operator-console:1520-1521, r2 P2-4).
+- floor-only 표시: adoption 판정 거부(verdict 비어 있지 않음 — 엔진이 블록을 0 으로 둠, `engine.go:317-318`)면 「편입 설정 거부 — 토글 무효」, `Enabled=false` 면 「편입 꺼짐 — 해당 없음」; after 정책으로 판정(변이 「before 로 판정」 추가)(r2 P2-5).
+- 훅 불변식: 훅은 Save 한 번 뒤 아무것도 하지 않는다(주석 + 시험 — 「훅 오류면 config 불변」은 Save 가 rename 전에만 실패한다는 사실에 기댐, `installBytes` rename 마지막)(r2 P2-7).
+- `ErrCommitAfterExternal` 문구는 「아래」 대신 `/optimization` 링크(r2 P2-8).
+- preview 에서 config 가 이미 after 와 같으면 「config 불변 — 이력만 맞춤」 표시. 변이 추가: preview 실제 before 를 스냅숏 값으로, Replayed 안내 문구(r2 P2-10).
+- 훅 건너뛰기(변경 집합에 키 없음)는 `shortcut:` 주석만, 훅 nil 거절 가드는 넣지 않음(YAGNI — HTTP 403 시험이 고정, r2 P2-11).
+- 훅이 flock 에서 오래 막히면 같은 DB 의 다른 preview·apply 가 busy_timeout 5 초 뒤 실패(조회 GET·엔진·손절 무관) — 수용, issues.
 
 ## 5. 남은 위험 / 열린 질문
 

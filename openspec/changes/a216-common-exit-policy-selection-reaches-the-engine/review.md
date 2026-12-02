@@ -42,3 +42,32 @@
 | 3 | `ErrExternalCommitFailed` 문구·상태 | 둘 다 500, 문구는 design D2 |
 | 4 | typed-nil `*Store` 기존 결함 | 범위 밖 — issues(4.6) |
 | 권고 | 동시 적용 시험은 패자 갈래까지 단언하지 말 것 | 수용 — 「하나만 성공 · Save 1 회」만 단언 |
+
+## 2. Proposal-freeze 적대 리뷰 2회차(마지막) (2026-12-02, 다른 컨텍스트 Opus, HEAD `e25b4f0f1`)
+
+판정: FIX-THEN-FREEZE — P0 0 · P1 3 · P2 11. 훅 위치(모든 검사·Replayed 반환 뒤, 쓰기 잠금 안), 오류 둘의 구분 가능성, 「훅 오류면 config 불변」, 옛/새 엔진·콘솔 조합, MODIFIED 헤더·본문 일치, a166 적중 0 을 리뷰어가 HEAD 코드로 확인.
+
+### Manager 처분 (2026-12-02)
+
+| # | 지적 | 처분 |
+|---|---|---|
+| P1-1 | 안내 억제 범위(세 값 vs 쌍)가 문서 간 불일치 | 수용 — spec·design 쌍 단위로 통일 |
+| P1-2 | 이력 값을 config 로 보내는 한 번짜리 경로 없음 | 두 단계 수용(store 변경 없음) — 안내·버튼 라벨 2×2·spec 시나리오에 경로 명시, 5.2 보고에 포함 |
+| P1-3 | 동시 적용 시험이 타이밍 의존 | 수용 — 결정적 시험 5b, 변이 추가 |
+| P2-1 | ctx 취소도 commit-after 오류 | 수용 — §4b, 시험 3b 주입 방식 |
+| P2-2 | seam nil 과 SHALL 충돌 | 수용 — spec 단서 한 줄 |
+| P2-3 | MODIFIED 와 Replayed | 수용 — 「새로 이루어질 때」, Replayed 안내 시험 |
+| P2-4 | adoption Save 노출 | 수용 — Load 전용 지역 인터페이스 |
+| P2-5 | floor-only verdict·Enabled | 수용 |
+| P2-6 | 미등록 ID 행 | 수용 — spec·design |
+| P2-7 | 훅 불변식 고정 | 수용 |
+| P2-8 | 「아래」 문구 | 수용 — 링크 |
+| P2-9 | 가짜 commander 공허 | 수용 — 실제 Store |
+| P2-10 | 변이·표시 추가 | 수용 |
+| P2-11 | 새 가드 (a)(b) | (a) `shortcut:` 주석만, (b) 기각(YAGNI) |
+
+남은 위험(수용·issues): audit best-effort 와 commit 실패가 겹치면 config 변경 흔적이 optimization_audit 에만 없음, HTTP API 낡은 effective, 훅의 flock 대기 중 다른 쓰기 busy.
+
+### Freeze (Manager, 2026-12-02)
+
+리뷰 2회 상한 도달. P0 0, P1 은 위 처분으로 문서 반영, P2 는 design §4b 로 구현 중 반영. **1단계 freeze** — 구현(2.1 Pre-Edit → 3 RED/GREEN) 착수 허가.
