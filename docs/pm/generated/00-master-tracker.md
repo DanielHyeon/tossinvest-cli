@@ -20,6 +20,7 @@
     - STORY-TOS-a210 — 시험 바이너리가 운영 audit(~/.local/share/tossos/audit.log)에 쓰지 않는다 — cmd/tossctl · 엔진 시험의 데이터 · 설정 기본 경로는 상자 안에 갇힌다 [archived] → `a210-engine-tests-stop-writing-the-live-audit-log`
     - STORY-TOS-a212 — TossOS 도구가 공유 CodeGraphContext DB 에 쓰지 않는다 — cgc 명령은 TOSSOS_CGC_ENABLED=1 일 때만, CGC 는 선택 계층 [archived] → `a212-cgc-writes-off`
     - STORY-TOS-a213 — main CI 가 초록이 된다 — sdd-checks 는 Python 3.12, a112 시험은 전체 이력 checkout · 모듈 전부 받은 캐시 · root 소유 쓰기 금지 Go 사본으로 돈다(가드 · 시험 불변) [archived] → `a213-ci-green`
+    - STORY-TOS-a214 — GBrain 을 TossOS 개발 도구에서 제거한다 — sdd-sync · doctor · sdd-check · 게이트 ⑥ 이 GBrain 을 호출 · 요구 · 경고하지 않는다(데이터 · 전역 설치 무접촉) [archived] → `a214-gbrain-removal`
 - EPIC-TOS-005 — Secure delivery and engineering operations [active]
   - FEAT-TOS-007 — Secure remote access and signed releases [active]
     - STORY-TOS-031 — Enable trusted-network VPN console access [archived] → `enable-vpn-console-access`

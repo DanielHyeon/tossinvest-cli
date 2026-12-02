@@ -1,0 +1,245 @@
+### codegraph 1.6.7 callers sync --file tools/sdd/sdd_sync.py
+
+Callers of "sync" (11):
+
+function sync (python) — tools/sdd/sdd_sync.py:146
+function    main
+  tools/sdd/sdd_sync.py:313
+
+method      test_owner_that_starts_between_probe_and_sync_is_still_advisory
+  tools/sdd/test_sdd_sync.py:244
+
+method      test_nonzero_source_probe_cannot_be_overwritten_by_later_success
+  tools/sdd/test_sdd_sync.py:118
+
+method      test_failed_source_registration_cannot_record_gbrain_freshness
+  tools/sdd/test_sdd_sync.py:291
+
+method      sync_with_flag
+  tools/sdd/test_sdd_sync.py:336
+
+method      test_a_drifted_registration_is_named_and_stops_the_run
+  tools/sdd/test_sdd_sync.py:473
+
+method      test_an_unreachable_engine_names_itself_and_skips_the_add
+  tools/sdd/test_sdd_sync.py:86
+
+method      test_a_registration_that_still_points_here_runs_the_sync
+  tools/sdd/test_sdd_sync.py:495
+
+method      test_sync_reports_all_missing_indexers
+  tools/sdd/test_sdd_doctor.py:308
+
+method      test_active_project_owner_is_advisory_and_skips_all_gbrain_work
+  tools/sdd/test_sdd_sync.py:195
+
+method      test_context_stats_timeout_preserves_only_successful_hard_index
+  tools/sdd/test_sdd_sync.py:48
+
+### codegraph 1.6.7 callers main --file tools/sdd/sdd_sync.py
+
+Callers of "main" (1):
+
+function main (python) — tools/sdd/sdd_sync.py:308
+file        sdd_sync.py
+  tools/sdd/sdd_sync.py:324
+
+### codegraph 1.6.7 callers probe_unreachable --file sdd_sync.py
+
+Callers of "probe_unreachable" (6):
+
+function probe_unreachable (python) — tools/sdd/sdd_sync.py:36
+function    sync
+  tools/sdd/sdd_sync.py:237
+
+function    registered_path
+  tools/sdd/sdd_sync.py:68
+
+function    source_registered
+  tools/sdd/sdd_sync.py:48
+
+method      test_a_real_listing_reports_the_source_it_contains
+  tools/sdd/test_sdd_sync.py:65
+
+method      test_a_reachable_engine_with_no_sources_still_registers
+  tools/sdd/test_sdd_sync.py:71
+
+method      test_a_timed_out_probe_is_not_read_as_a_missing_source
+  tools/sdd/test_sdd_sync.py:57
+
+### codegraph 1.6.7 callers source_registered --file sdd_sync.py
+
+Callers of "source_registered" (4):
+
+function source_registered (python) — tools/sdd/sdd_sync.py:42
+function    sync
+  tools/sdd/sdd_sync.py:252, 264
+
+method      test_a_real_listing_reports_the_source_it_contains
+  tools/sdd/test_sdd_sync.py:66, 67
+
+method      test_a_reachable_engine_with_no_sources_still_registers
+  tools/sdd/test_sdd_sync.py:72
+
+method      test_a_timed_out_probe_is_not_read_as_a_missing_source
+  tools/sdd/test_sdd_sync.py:56
+
+### codegraph 1.6.7 callers registered_path --file sdd_sync.py
+
+Callers of "registered_path" (3):
+
+function registered_path (python) — tools/sdd/sdd_sync.py:53
+function    sync
+  tools/sdd/sdd_sync.py:251
+
+method      test_the_listed_path_is_read_back_for_the_named_source
+  tools/sdd/test_sdd_sync.py:450, 453
+
+method      test_a_listing_without_paths_claims_nothing
+  tools/sdd/test_sdd_sync.py:460
+
+### codegraph 1.6.7 callers project_gbrain_command --file sdd_sync.py
+
+Callers of "project_gbrain_command" (2):
+
+function project_gbrain_command (python) — tools/sdd/sdd_sync.py:82
+function    sync
+  tools/sdd/sdd_sync.py:221
+
+function    run_project_gbrain
+  tools/sdd/sdd_sync.py:96
+
+### codegraph 1.6.7 callers project_gbrain_busy --file sdd_sync.py
+
+Callers of "project_gbrain_busy" (2):
+
+function project_gbrain_busy (python) — tools/sdd/sdd_sync.py:86
+function    sync
+  tools/sdd/sdd_sync.py:211, 233, 270, 294
+
+method      test_project_runner_executes_wrapper_and_preserves_nonbusy_failure
+  tools/sdd/test_sdd_sync.py:160
+
+### codegraph 1.6.7 callers run_project_gbrain --file sdd_sync.py
+
+Callers of "run_project_gbrain" (2):
+
+function run_project_gbrain (python) — tools/sdd/sdd_sync.py:91
+function    sync
+  tools/sdd/sdd_sync.py:206, 265, 289
+
+method      test_project_runner_executes_wrapper_and_preserves_nonbusy_failure
+  tools/sdd/test_sdd_sync.py:152
+
+### codegraph 1.6.7 callers report_project_gbrain_busy --file sdd_sync.py
+
+Callers of "report_project_gbrain_busy" (1):
+
+function report_project_gbrain_busy (python) — tools/sdd/sdd_sync.py:118
+function    sync
+  tools/sdd/sdd_sync.py:212, 234, 271, 295
+
+### codegraph 1.6.7 callers record_index_state --file check_index_freshness.py
+
+Callers of "record_index_state" (3):
+
+function record_index_state (python) — tools/sdd/check_index_freshness.py:52
+function    sync
+  tools/sdd/sdd_sync.py:213, 217, 231, 235, 242, 249, 262, 272, 276, 296, +1 more
+
+file        sdd_sync.py [imports]
+  tools/sdd/sdd_sync.py:13
+
+method      test_recorded_hard_index_passes_with_stale_advisory_warning
+  tools/sdd/test_index_freshness.py:44
+
+### codegraph 1.6.7 callers check --file check_index_freshness.py
+
+Callers of "check" (3):
+
+function check (python) — tools/sdd/check_index_freshness.py:106
+function    main
+  tools/sdd/check_index_freshness.py:128
+
+method      test_recorded_hard_index_passes_with_stale_advisory_warning
+  tools/sdd/test_index_freshness.py:45
+
+method      test_missing_hard_index_fails_and_advisory_only_warns
+  tools/sdd/test_index_freshness.py:25
+
+### codegraph 1.6.7 callers report --file sdd_doctor.py
+
+Callers of "report" (4):
+
+function report (python) — tools/sdd/sdd_doctor.py:203
+function    main
+  tools/sdd/sdd_doctor.py:229
+
+method      test_missing_codegraphcontext_is_advisory
+  tools/sdd/test_sdd_doctor.py:289
+
+method      test_explicit_mode_rejects_missing_and_mismatched_driver
+  tools/sdd/test_sdd_doctor.py:221
+
+method      _report
+  tools/sdd/test_sdd_doctor.py:42
+
+### codegraph 1.6.7 callers check --file check_agent_config_sync.py
+
+Callers of "check" (6):
+
+function check (python) — tools/sdd/check_agent_config_sync.py:65
+function    main
+  tools/sdd/check_agent_config_sync.py:134
+
+method      test_repository_contract_is_synchronized
+  tools/sdd/test_agent_config_sync.py:31
+
+method      test_broad_mutating_or_mcp_permissions_are_rejected
+  tools/sdd/test_agent_config_sync.py:87
+
+method      test_bootstrap_drift_is_detected
+  tools/sdd/test_agent_config_sync.py:43
+
+method      test_required_bootstrap_contract_is_enforced
+  tools/sdd/test_agent_config_sync.py:73
+
+method      test_workflow_pointer_is_required_in_both_entry_files
+  tools/sdd/test_agent_config_sync.py:56
+
+### codegraph 1.6.7 callers acquire_process_lock --file gbrain_project.py
+
+Callers of "acquire_process_lock" (1):
+
+function acquire_process_lock (python) — tools/sdd/gbrain_project.py:103
+function    main
+  tools/sdd/gbrain_project.py:191
+
+### codegraph 1.6.7 callers align_database_path --file gbrain_project.py
+
+Callers of "align_database_path" (1):
+
+function align_database_path (python) — tools/sdd/gbrain_project.py:150
+function    main
+  tools/sdd/gbrain_project.py:195
+
+### codegraph 1.6.7 callers project_environment --file gbrain_project.py
+
+Callers of "project_environment" (5):
+
+function project_environment (python) — tools/sdd/gbrain_project.py:38
+function    main
+  tools/sdd/gbrain_project.py:197
+
+function    sync
+  tools/sdd/sdd_sync.py:203
+
+file        sdd_sync.py [imports]
+  tools/sdd/sdd_sync.py:18
+
+method      test_project_environment_overrides_global_brain_home
+  tools/sdd/test_gbrain_project.py:18
+
+file        test_gbrain_project.py [imports]
+  tools/sdd/test_gbrain_project.py:13
+

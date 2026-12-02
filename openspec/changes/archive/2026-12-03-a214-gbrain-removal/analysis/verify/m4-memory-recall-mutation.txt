@@ -1,0 +1,44 @@
+# P3-1 반증 — 리뷰어 변이 M4 를 사본(/tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/m4-2505838)에서 재현. HEAD e2df85906 + 작업 트리(P3-1 시험 수정 후), 2026-12-03T02:46:33+09:00
+## 대조군(무변이 사본)
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.005s
+
+OK
+rc=0
+
+## 변이 M4 — 사본 memory-recall.sh 끝에 추가:
+
+if command -v gbrain >/dev/null 2>&1; then gbrain query "$QUERY" || true; fi
+F
+======================================================================
+FAIL: test_recall_searches_only_the_file_memory_index (test_memory_scripts.MemoryScriptTests.test_recall_searches_only_the_file_memory_index)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/m4-2505838/scripts/test_memory_scripts.py", line 49, in test_recall_searches_only_the_file_memory_index
+    self.assertEqual([call for call in calls if call.startswith("gbrain ")], [])
+AssertionError: Lists differ: ['gbrain query query'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'gbrain query query'
+
+- ['gbrain query query']
++ []
+
+----------------------------------------------------------------------
+Ran 1 test in 0.007s
+
+FAILED (failures=1)
+rc=1
+
+## 원본 무변이 확인: git diff --stat scripts/memory-recall.sh
+(빈 출력 = 원본 불변)
+
+## 참고 — 수정 전 시험(HEAD e2df85906 판, 가짜 gbrain 이 기록 안 함) + 같은 변이 M4 (사본 /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/m4old-2506350)
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.007s
+
+OK
+rc=0  (← 리뷰어 P3-1: 변이가 살아남음)

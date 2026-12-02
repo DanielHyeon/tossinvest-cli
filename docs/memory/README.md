@@ -1,6 +1,6 @@
 # TossOS SDD memory
 
-파일 기반 memory가 정본이고 GBrain은 보조 검색 계층이다.
+파일 기반 memory가 정본이고 `docs/memory/index.jsonl` · `index.db` 는 그 파생 검색 색인이다.
 
 ```bash
 scripts/memory-recall.sh "키워드"
