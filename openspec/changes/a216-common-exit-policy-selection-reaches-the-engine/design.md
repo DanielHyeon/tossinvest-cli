@@ -93,7 +93,7 @@ config seam (cmd/tossctl/exitpolicysettings.go): validate → flock → splice �
 
 - 시험 1~6 은 **실제 `*optimization.Store`**(임시 DB)로 돈다 — `fakeOptimizationCommander.Apply` 는 훅을 부르지 않아 공허하다(r2 P2-9).
 - 시험 5b(결정적, r2 P1-3): 훅 안에서 둘째 Store(짧은 busy_timeout)로 다른 capability 를 Apply → `ErrVersionConflict`·그 훅 0 회. 변이 「훅을 검사 뒤·CAS UPDATE(877) 앞으로」를 추가.
-- 시험 3b: 훅 성공 뒤 commit 실패는 **훅 안에서 ctx cancel** 로 주입(생산 seam 불필요). 그 경우의 원인에는 디스크뿐 아니라 요청 취소(탭 닫기 — `BeginTx(r.Context())`)도 있다 — config 만 바뀌고 이력 불변, 카드가 진실을 보여 주고 같은 값 적용으로 맞춘다(수용, r2 P2-1).
+- 시험 3b: 훅 성공 뒤 commit 실패는 **훅 안에서 ctx cancel** 로 주입(생산 seam 불필요). 그 경우의 원인에는 디스크뿐 아니라 요청 취소(탭 닫기 — `BeginTx(r.Context())`)도 있다 — config 만 바뀌고 이력 불변, 카드가 진실을 보여 주고 같은 값 적용으로 맞춘다(수용, r2 P2-1). **구현 리뷰 r1 P2-1(2026-12-02, 실측)**: 요청 취소는 tx 를 비동기 rollback 해 잠금을 풀므로 훅이 잠금 밖에서 돌 수 있었다 — 콘솔은 `context.WithoutCancel` 로 Apply 를 불러 이 원인을 없앤다. 남은 원인은 commit 자체의 실패뿐.
 - Replayed 결과 안내는 「config 저장됨」을 말하지 않는다(「이미 적용된 요청 — 다시 저장하지 않음」), 시험으로 고정(r2 P2-3).
 - 최소 권한: D4 의 adoption 읽기는 `Load` 만 가진 지역 인터페이스로(정본 operator-console:1520-1521, r2 P2-4).
 - floor-only 표시: adoption 판정 거부(verdict 비어 있지 않음 — 엔진이 블록을 0 으로 둠, `engine.go:317-318`)면 「편입 설정 거부 — 토글 무효」, `Enabled=false` 면 「편입 꺼짐 — 해당 없음」; after 정책으로 판정(변이 「before 로 판정」 추가)(r2 P2-5).
