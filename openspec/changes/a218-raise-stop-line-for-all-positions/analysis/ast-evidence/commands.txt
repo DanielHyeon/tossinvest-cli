@@ -1,0 +1,21 @@
+# AST 추출 명령 (2026-12-03, worktree a218, HEAD 58d972c38 = base-commit, 무수정 트리)
+# 추출기: GOFLAGS=-trimpath go build -o <scratch>/logicmap ./tools/logic-map (= go run ./tools/logic-map 과 같은 소스)
+logicmap --file internal/exitpolicy/ladder.go --func EvaluateLadder > openspec/changes/a218-raise-stop-line-for-all-positions/analysis/ast-evidence/exitpolicy--EvaluateLadder.ast.json
+logicmap --file internal/exitpolicy/ladder.go --func LadderPolicy.Validate > openspec/changes/a218-raise-stop-line-for-all-positions/analysis/ast-evidence/exitpolicy--LadderPolicy.Validate.ast.json
+logicmap --file internal/exitpolicy/ratchet.go --func EvaluateRatchet > openspec/changes/a218-raise-stop-line-for-all-positions/analysis/ast-evidence/exitpolicy--EvaluateRatchet.ast.json
+logicmap --file internal/exitpolicy/ratchet.go --func ratchetCandidate > openspec/changes/a218-raise-stop-line-for-all-positions/analysis/ast-evidence/exitpolicy--ratchetCandidate.ast.json
+logicmap --file internal/exitpolicy/candidate.go --func ComputeProtectedStop > openspec/changes/a218-raise-stop-line-for-all-positions/analysis/ast-evidence/exitpolicy--ComputeProtectedStop.ast.json
+logicmap --file internal/exitpolicy/recovery.go --func SelectRecoverySnapshot > openspec/changes/a218-raise-stop-line-for-all-positions/analysis/ast-evidence/exitpolicy--SelectRecoverySnapshot.ast.json
+logicmap --file internal/exitpolicy/recovery.go --func ValidateRecoveryDerivation > openspec/changes/a218-raise-stop-line-for-all-positions/analysis/ast-evidence/exitpolicy--ValidateRecoveryDerivation.ast.json
+logicmap --file internal/exitpolicy/common_policy.go --func CommonLadderForPosition > openspec/changes/a218-raise-stop-line-for-all-positions/analysis/ast-evidence/exitpolicy--CommonLadderForPosition.ast.json
+logicmap --file internal/exitpolicy/identity.go --func LadderPolicy.Identity > openspec/changes/a218-raise-stop-line-for-all-positions/analysis/ast-evidence/exitpolicy--LadderPolicy.Identity.ast.json
+logicmap --file internal/app/engine/exitloop.go --func ExitObserver.workingSet > openspec/changes/a218-raise-stop-line-for-all-positions/analysis/ast-evidence/engine--ExitObserver.workingSet.ast.json
+logicmap --file internal/app/engine/exitloop.go --func ExitObserver.judge > openspec/changes/a218-raise-stop-line-for-all-positions/analysis/ast-evidence/engine--ExitObserver.judge.ast.json
+logicmap --file internal/app/engine/exitloop.go --func ExitObserver.judgeLadder > openspec/changes/a218-raise-stop-line-for-all-positions/analysis/ast-evidence/engine--ExitObserver.judgeLadder.ast.json
+logicmap --file internal/app/engine/exitloop.go --func ExitObserver.judgeRatchet > openspec/changes/a218-raise-stop-line-for-all-positions/analysis/ast-evidence/engine--ExitObserver.judgeRatchet.ast.json
+logicmap --file internal/app/engine/exitloop.go --func ExitObserver.ladderFor > openspec/changes/a218-raise-stop-line-for-all-positions/analysis/ast-evidence/engine--ExitObserver.ladderFor.ast.json
+logicmap --file internal/app/engine/exitloop.go --func ExitObserver.checkLadderPolicyStillFits > openspec/changes/a218-raise-stop-line-for-all-positions/analysis/ast-evidence/engine--ExitObserver.checkLadderPolicyStillFits.ast.json
+logicmap --file internal/app/engine/exitloop.go --func ExitObserver.openState > openspec/changes/a218-raise-stop-line-for-all-positions/analysis/ast-evidence/engine--ExitObserver.openState.ast.json
+logicmap --file internal/app/engine/exitloop.go --func ExitObserver.record > openspec/changes/a218-raise-stop-line-for-all-positions/analysis/ast-evidence/engine--ExitObserver.record.ast.json
+logicmap --file internal/app/engine/strategy_protection.go --func strategyProtectionMatchesExit > openspec/changes/a218-raise-stop-line-for-all-positions/analysis/ast-evidence/engine--strategyProtectionMatchesExit.ast.json
+logicmap --file internal/journal/exit_state.go --func Journal.recordExitJudgementTx > openspec/changes/a218-raise-stop-line-for-all-positions/analysis/ast-evidence/journal--Journal.recordExitJudgementTx.ast.json
