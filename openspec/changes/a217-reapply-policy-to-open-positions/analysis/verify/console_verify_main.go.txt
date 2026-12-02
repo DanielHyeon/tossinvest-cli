@@ -108,10 +108,10 @@ func main() {
 	// D: 편입 BALANCED rung2(보호선 10200) — 하이브리드 50 으로 바꾸면 P_new 10120 → 하향 preview(두 선택).
 	d := adopt(ctx, j, "217004", exitpolicy.CommonLadderBalanced)
 	setProgress(d.ID, "10420", "10200", 2)
-	// E: 편입 HYBRID_50 실제 판정 둘(고점 10450 → 관측 10150) — 균형형으로 바꾸면 보호선 10200 ≥ 관측가 10150 경고.
+	// E: 편입 HYBRID_50 실제 판정 둘(고점 10250 = rung0 · 부분익절 없음 → 관측 10050) — 균형형으로 바꾸면 rung1 보호선 10100 ≥ 관측가 10050 경고.
 	e := adopt(ctx, j, "217005", exitpolicy.CommonLadderHybrid50)
-	judge(ctx, j, e.ID, exitpolicy.CommonLadderHybrid50, "obs-e1", "10450")
-	judge(ctx, j, e.ID, exitpolicy.CommonLadderHybrid50, "obs-e2", "10150")
+	judge(ctx, j, e.ID, exitpolicy.CommonLadderHybrid50, "obs-e1", "10250")
+	judge(ctx, j, e.ID, exitpolicy.CommonLadderHybrid50, "obs-e2", "10050")
 	// F: 편입 RATCHET(정책 ID 없음) — 해제 후 재편입 사유.
 	adopt(ctx, j, "217006", "")
 	// G: 엔진 진입 LADDER — 정책 버튼 없음 · 「개시 때 정한 정책으로 끝까지 관리됨」. 결정 행 없이 FK 만 끄고 합성.
