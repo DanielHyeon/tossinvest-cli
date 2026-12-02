@@ -5,12 +5,12 @@
   "intent": "active",
   "openspec": {
     "change_id": "a216-common-exit-policy-selection-reaches-the-engine",
-    "path": "openspec/changes/a216-common-exit-policy-selection-reaches-the-engine"
+    "path": "openspec/changes/archive/2026-12-02-a216-common-exit-policy-selection-reaches-the-engine"
   },
   "found_by": {
     "date": "2026-12-02",
     "how": "Manager 가 StockOS 와 익절 정책 선택 경로를 비교하다 발견 — 콘솔 /optimization 의 공통 정책 적용은 최적화 스냅숏 DB 에만 쓰고 config seam(ExitPolicySettings.Save)을 부르지 않는데, 엔진은 기동 때 config 의 engine.exit_policy.common_policy 만 읽는다. a050(a5c34f235, 2026-08-01)이 seam 호출을 지운 뒤 생산 호출자 0 이고, 시험이 정본(config seam 정확히 한 번)과 반대 방향(저장 0 회)을 고정한다. 운영에서 정책 적용이 엔진에 닿은 적이 없다. 사용자 승인 2026-12-02 「권장대로」 · 「진행하세요」.",
-    "record": "openspec/changes/a216-common-exit-policy-selection-reaches-the-engine/analysis/evidence.md"
+    "record": "openspec/changes/archive/2026-12-02-a216-common-exit-policy-selection-reaches-the-engine/analysis/evidence.md"
   },
   "acceptance": [
     "확인·capability·버전 검사를 통과한 최적화 적용이 성공해 exit.common-policy 의 값이 바뀌면 config 의 engine.exit_policy.common_policy 가 기존 seam(잠금 · 원자 교체 · audit)으로 정확히 한 번 저장되고 변경 전후 값이 audit 에 남는다. 효과는 다음 엔진 기동부터 신규 관리 포지션이다.",
