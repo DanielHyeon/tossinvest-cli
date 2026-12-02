@@ -38,13 +38,18 @@ import (
 // logic-map AST 대조도 분기 18→19(우선순위를 고르는 if 하나)·return 6→6·빠진 항목 0 임. 나머지 아홉 값은 무변경
 // (엔진 생산 파일 전수 렌더).
 // 근거 원문 openspec/changes/a189-shadow-tool-guards-admit-the-account-budget/analysis/render-hash/.
+//
+// a217 갱신 — "record" 하나(이유): design M2 · M7 · G1 이 판정에 읽은 lifecycle version 을 싣게 함(정책 명령 뒤 늦은 판정 거부).
+// 주석 없는 렌더 전·후 diff 는 ExitJudgement 리터럴에 `LifecycleVersion: &m.state.LifecycleVersion` 필드 하나뿐(그 밖 바이트 동일),
+// 이전 값 0a776329…784686d5 는 a217 RED 커밋 51a17ed73 의 렌더임. 나머지 아홉 값 무변경. 근거 원문
+// openspec/changes/a217-reapply-policy-to-open-positions/analysis/render-hash/record-diff.txt.
 var a163JudgementRenderHashes = map[string]string{
 	"judge":                 "a3d5c5625182180a44789e394b3c9a93f0af05e70f37a8f41b004bd1052ab570",
 	"judgeLadder":           "12a3a2b27be71f00697bfc0ea2474419e083dbabbe7dcf8fa58e8ccb884360b2",
 	"judgeRatchet":          "de9209b6f33481e5634bf612b0224dcda3d4e629680d9b35b161b21b7bd37c47",
 	"noteHeldProposal":      "2232f89dc1f62d1e63b83eacae0c9c65d44ecdd626a18d57cdd3f9aca38de015",
 	"quoteUsable":           "54da8fc5f48d567d5f0dba98b99b4e87ed0318d13340c5f0d172f72b846ff49b",
-	"record":                "0a776329cc53083ba44e4b93e5bce0e384ec88b9e540e317c10f4c28784686d5",
+	"record":                "f7077b2d94c926f6290454d3d5abfac2ea53bcf2760adcfee386cd3ff35721cc",
 	"refreshObservation":    "9cf96697467eb3c3d1b15bb6bc496a0bf5d9276b19583884dc2168beeeb2eeaa",
 	"requiresFullJudgement": "a0778e2b9397c7b93ba37dca99ff0ee11a8f92ff1ddca54781e6303f16ff49c6",
 	"snapshotContext":       "72e0ece21373fb4556fff202e5bea7e12e73a720440545f90780901c466aab86",
