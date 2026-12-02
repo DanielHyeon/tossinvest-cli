@@ -33,7 +33,7 @@
 - [ ] 4.4 구현 적대 리뷰(다른 컨텍스트) → gstack review 1회 — `review.md`.
 - [ ] 4.5 Manager 독립 검증.
 
-- [ ] 4.6 `issues.md`: design §5 의 범위 밖 항목(commit 실패 창, HTTP API 의 낡은 effective, fsync, EffectiveEntry 표시, `?notice=`, audit best-effort)을 후속 후보로 기록.
+- [x] 4.6 `issues.md`: design §5 의 범위 밖 항목(commit 실패 창, HTTP API 의 낡은 effective, fsync, EffectiveEntry 표시, `?notice=`, audit best-effort)을 후속 후보로 기록.
 
 ## 5. 종결
 
