@@ -1,0 +1,7 @@
+--- FAIL: TestA216UnknownAndRejectedValuesNeverDriveANotice (0.27s)
+    --- FAIL: TestA216UnknownAndRejectedValuesNeverDriveANotice/config_load_error (0.05s)
+        a216_common_policy_test.go:428: next-start row = "기존 RATCHET 유지", want prefix "알 수 없음 — config:"
+        a216_common_policy_test.go:434: an unknown or rejected value produced a comparison notice
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/console	0.283s
+FAIL

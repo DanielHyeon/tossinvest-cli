@@ -1,0 +1,16 @@
+--- FAIL: TestA216UnknownAndRejectedValuesNeverDriveANotice (0.27s)
+    --- FAIL: TestA216UnknownAndRejectedValuesNeverDriveANotice/engine_unwired (0.05s)
+        a216_common_policy_test.go:431: engine row = "알 수 없음 —", want prefix "알 수 없음 — 엔진 조회 미배선"
+    --- FAIL: TestA216UnknownAndRejectedValuesNeverDriveANotice/old_engine (0.04s)
+        a216_common_policy_test.go:431: engine row = "알 수 없음 —", want prefix "알 수 없음 — 엔진이 공통 정책을 알려 주지 않음(옛 엔진)"
+    --- FAIL: TestA216UnknownAndRejectedValuesNeverDriveANotice/engine_error (0.05s)
+        a216_common_policy_test.go:431: engine row = "알 수 없음 —", want prefix "알 수 없음 — engine socket gone"
+    --- FAIL: TestA216UnknownAndRejectedValuesNeverDriveANotice/config_unwired (0.04s)
+        a216_common_policy_test.go:428: next-start row = "알 수 없음 —", want prefix "알 수 없음 — config seam 미배선"
+    --- FAIL: TestA216UnknownAndRejectedValuesNeverDriveANotice/config_load_error (0.05s)
+        a216_common_policy_test.go:428: next-start row = "알 수 없음 —", want prefix "알 수 없음 — config:"
+    --- FAIL: TestA216UnknownAndRejectedValuesNeverDriveANotice/config_rejected_with_adoption_wired (0.04s)
+        a216_common_policy_test.go:431: engine row = "알 수 없음 —", want prefix "알 수 없음 — 엔진 조회 미배선"
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/console	0.285s
+FAIL

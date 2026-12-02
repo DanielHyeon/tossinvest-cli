@@ -1,5 +1,5 @@
---- FAIL: TestA216PreviewShowsTheRealBeforeAndFloorOnly (0.06s)
-    a216_common_policy_test.go:426: BALANCED preview lacks "COMMON_LADDER_HYBRID_50"
+--- FAIL: TestA216PreviewShowsTheRealBeforeAndFloorOnly (0.07s)
+    a216_common_policy_test.go:532: BALANCED preview lacks "COMMON_LADDER_HYBRID_50"
 FAIL
-FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/console	0.080s
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/console	0.081s
 FAIL

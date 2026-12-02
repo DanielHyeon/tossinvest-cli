@@ -1,0 +1,5 @@
+--- FAIL: TestA216HistoryReadFailureSuppressesOnlyTheHistoryNotice (0.00s)
+    a216_common_policy_test.go:464: an unread history produced the two-step notice
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/console	0.017s
+FAIL

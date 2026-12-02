@@ -1,0 +1,6 @@
+--- FAIL: TestA216UnknownAndRejectedValuesNeverDriveANotice (0.32s)
+    --- FAIL: TestA216UnknownAndRejectedValuesNeverDriveANotice/config_rejected_with_adoption_wired (0.05s)
+        a216_common_policy_test.go:447: settings summary = "공통 익절 정책 미지정", want prefix "거부됨 —"
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/console	0.335s
+FAIL

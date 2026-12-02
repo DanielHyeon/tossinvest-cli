@@ -1,5 +1,5 @@
 --- FAIL: TestA216ApplySavesTheConfigExactlyOnce (0.05s)
-    a216_common_policy_test.go:213: saves=[], want exactly [COMMON_LADDER_HYBRID_50]
+    a216_common_policy_test.go:215: saves=[], want exactly [COMMON_LADDER_HYBRID_50]
 FAIL
-FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/console	0.066s
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/console	0.062s
 FAIL

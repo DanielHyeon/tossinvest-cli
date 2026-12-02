@@ -1,7 +1,7 @@
 --- FAIL: TestA216TilesSelectTheConfigAndDisableTheHistoryChoice (0.08s)
-    a216_common_policy_test.go:347: button COMMON_LADDER_HYBRID_50 = {disabled:false text:이 preset 선택 · 미리보기}, want {disabled:false text:다음 기동 값 — 콘솔 선택과 맞추기 위해 적용}
-    a216_common_policy_test.go:351: selected tile headers=0, want 1
-    a216_common_policy_test.go:358: settings summary does not show the config value
+    a216_common_policy_test.go:349: button COMMON_LADDER_HYBRID_50 = {disabled:false text:이 preset 선택 · 미리보기}, want {disabled:false text:다음 기동 값 — 콘솔 선택과 맞추기 위해 적용}
+    a216_common_policy_test.go:366: selected tile headers=0, want 1
+    a216_common_policy_test.go:373: settings summary does not show the config value
 FAIL
-FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/console	0.091s
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/console	0.097s
 FAIL

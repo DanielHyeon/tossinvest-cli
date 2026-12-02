@@ -1,0 +1,6 @@
+--- FAIL: TestA216UnknownAndRejectedValuesNeverDriveANotice (0.29s)
+    --- FAIL: TestA216UnknownAndRejectedValuesNeverDriveANotice/config_rejected_with_adoption_wired (0.05s)
+        a216_common_policy_test.go:439: floor-only line lacks "floor-only 알 수 없음 — 공통 정책 값을 모름"
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/console	0.307s
+FAIL

@@ -1,5 +1,5 @@
---- FAIL: TestA216CommitFailureAfterTheSaveSaysTheConfigMayBeSaved (0.05s)
+--- FAIL: TestA216CommitFailureAfterTheSaveSaysTheConfigMayBeSaved (0.04s)
     a216_common_policy_engine_test.go:46: status=500, want 500 saying the config may be saved with a link
 FAIL
-FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/console	0.062s
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/console	0.055s
 FAIL
