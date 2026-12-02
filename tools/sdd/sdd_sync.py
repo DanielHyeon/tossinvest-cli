@@ -89,7 +89,6 @@ def sync(full: bool = False) -> list[str]:
     else:
         failures.append("codegraphcontext missing")
 
-    # GBrain 단계는 a214 에서 제거함 — 남은 advisory 색인은 선택 계층인 CGC 뿐임.
     record_index_state(successes)
     return failures
 

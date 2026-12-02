@@ -306,7 +306,7 @@ class SDDDoctorTests(unittest.TestCase):
             "sdd_sync.shutil.which", return_value=None
         ):
             failures = sdd_sync.sync()
-        # a214: GBrain 단계가 없으므로 실패 목록은 codegraph · CGC 둘뿐임.
+        # 색인 단계는 codegraph · CGC 둘뿐이므로 실패 목록도 그 둘뿐임(a214).
         self.assertEqual(failures, ["codegraph missing", "codegraphcontext missing"])
 
 

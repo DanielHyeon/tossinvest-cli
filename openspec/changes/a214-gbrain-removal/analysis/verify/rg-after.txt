@@ -1,0 +1,753 @@
+# a214 2.4 — 남은 GBrain 참조 census
+# 명령: git grep -n -i gbrain -- . ':!openspec/changes/archive' ':!.sdd' ':!.codegraph'
+# HEAD 6f896e55480240d804a42a834ff15e6a9e85de26 + 작업 트리(2.4 커밋 직전), 총 731 줄
+#
+# 분류별 줄 수:
+#    608  이 change 문서
+#     37  C 역사 기록
+#     36  이 change 의 부재 시험(GBrain 이 없음을 단언)
+#     32  정본 spec — archive 때 이 change 의 delta 로 처리(아래 주 참조)
+#      9  이 change 문서(Story)
+#      4  C 역사 기록(PM 생성물 — 아카이브된 Story 034 · a119 제목)
+#      2  PM 생성물 — 이 change 의 Story 제목
+#      2  거부 목록(유지 — Manager 결정)
+#      1  .gitignore(유지 — 데이터 삭제는 사람 결정)
+#
+# 주(정본 spec): openspec/specs/gbrain-codex-mcp-startup/spec.md 는 archive 때 retire_capabilities 로 삭제되고,
+#   openspec/specs/sdd-workflow/spec.md 의 GBrain 요구 셋(REMOVED) · 「두 계층 기억」(MODIFIED)도 archive 때 바뀐다.
+#   sdd-workflow 25 줄 = 107(「Full SDD 권위 계층」) 1 + 564(「두 계층 기억」 MODIFIED) 1 + 605-649(REMOVED 요구 셋) 23.
+#   archive 뒤에도 남는 것은 107 의 「CodeGraphContext·GBrain·기억·관측 그래프는 advisory」 한 줄뿐(Manager 결정 — 손대지 않음).
+# 주(이 change 의 부재 시험): GBrain 이 없음을 단언하려면 그 이름을 써야 함 — tools/sdd/test_sdd_without_gbrain.py ·
+#   scripts/test_memory_scripts.py. 생산 코드(tools/ · scripts/ 의 비시험 파일)에 남은 줄은 거부 목록 2 뿐.
+#
+[.gitignore(유지 — 데이터 삭제는 사람 결정)] .gitignore:76:/.sdd/gbrain-home/
+[C 역사 기록] docs/architecture-evidence/2026-10-15/verification.md:20:CodeGraphContext/GBrain 조회는 not-applicable: 이번 산출물은 새로운 동작·변경 영향 설계가 아니라 현재 소스 구조의 설명이며, 의미 검색 결과를 근거로 추가 채택하지 않았다.
+[C 역사 기록] docs/handoff/2026-10-19-manager-handoff.md:151:  `make sdd-infra` → `python3 tools/sdd/sdd_sync.py --no-gbrain` → `make gate CHANGE=…`.
+[C 역사 기록] docs/memory/episodes/EP-TOS-20260730-004.md:3:change_id: serialize-project-gbrain-serve
+[C 역사 기록] docs/memory/episodes/EP-TOS-20260730-004.md:6:summary: project-local PGLite GBrain은 모든 MCP·CLI 진입을 exec 상속 kernel flock으로 직렬화하고 활성 소유자 contention은 advisory로 격리해야 한다
+[C 역사 기록] docs/memory/episodes/EP-TOS-20260730-004.md:12:`.sdd/gbrain-home`으로 `gbrain serve`를 띄웠다. 두 프로세스는 모두 살아 있었지만
+[C 역사 기록] docs/memory/episodes/EP-TOS-20260730-004.md:18:프로젝트별 `GBRAIN_HOME` 분리는 다른 저장소와의 충돌만 막는다. 같은 저장소의
+[C 역사 기록] docs/memory/episodes/EP-TOS-20260730-004.md:26:두 `gbrain serve`의 command, cwd, `GBRAIN_HOME`, open PGLite files와
+[C 역사 기록] docs/memory/episodes/EP-TOS-20260730-004.md:27:`.gbrain-lock/lock` PID를 교차검증했다. project wrapper가 별도 POSIX flock을
+[C 역사 기록] docs/memory/episodes/EP-TOS-20260730-004.md:29:실제 GBrain 프로세스가 종료되면 커널이 자동으로 소유권을 회수한다. 변경 전부터 살아
+[C 역사 기록] docs/memory/episodes/EP-TOS-20260730-004.md:32:heartbeat가 stale이면 PID 재사용/holder wedge일 수 있으므로 실제 GBrain의 token-checked
+[C 역사 기록] docs/memory/episodes/EP-TOS-20260730-004.md:35:실제 subprocess 회귀는 두 번째 `serve`가 실제 GBrain을 시작하지 않는 것, holder
+[C 역사 기록] docs/memory/episodes/EP-TOS-20260730-004.md:39:전후 어느 시점에 contention이 생겨도 GBrain freshness를 갱신하지 않고 CodeGraph
+[C 역사 기록] docs/memory/episodes/EP-TOS-20260730-004.md:43:busy로 끝났고, lock owner가 아닌 동일 홈의 중복 GBrain 자식만 SIGTERM으로 종료했다.
+[C 역사 기록] docs/memory/episodes/EP-TOS-20260730-004.md:57:에이전트에 동시 GBrain MCP를 제공하지도 않으며, 그 요구는 HTTP broker 또는 local
+[C 역사 기록] docs/memory/episodes/EP-TOS-20260730-004.md:59:부모 프로세스, `.gbrain-lock` 디렉터리를 자동 종료·삭제해도 된다는 승인도 아니다.
+[C 역사 기록] docs/memory/ledger.jsonl:4:{"change_id": "serialize-project-gbrain-serve", "created_at": "2026-07-30", "id": "EP-TOS-20260730-004", "project": "tossos", "promotion_evidence": null, "source_path": "episodes/EP-TOS-20260730-004.md", "status": "episodic", "summary": "project-local PGLite GBrain은 모든 MCP·CLI 진입을 exec 상속 kernel flock으로 직렬화하고 활성 소유자 contention은 advisory로 격리해야 한다"}
+[C 역사 기록(PM 생성물 — 아카이브된 Story 034 · a119 제목)] docs/pm/generated/00-master-tracker.md:11:    - STORY-TOS-a119 — Codex keeps its handoff fresh and starts GBrain once [archived] → `a119-codex-session-handoff-and-gbrain-startup`
+[PM 생성물 — 이 change 의 Story 제목] docs/pm/generated/00-master-tracker.md:23:    - STORY-TOS-a214 — GBrain 을 TossOS 개발 도구에서 제거한다 — sdd-sync · doctor · sdd-check · 게이트 ⑥ 이 GBrain 을 호출 · 요구 · 경고하지 않는다(데이터 · 전역 설치 무접촉) [in_progress] → `a214-gbrain-removal`
+[C 역사 기록(PM 생성물 — 아카이브된 Story 034 · a119 제목)] docs/pm/generated/00-master-tracker.md:35:    - STORY-TOS-034 — Serialize project GBrain service ownership [archived] → `serialize-project-gbrain-serve`
+[C 역사 기록(PM 생성물 — 아카이브된 Story 034 · a119 제목)] docs/pm/generated/01-active-change-map.md:37:| `serialize-project-gbrain-serve` | STORY-TOS-034 | archived |
+[C 역사 기록(PM 생성물 — 아카이브된 Story 034 · a119 제목)] docs/pm/generated/01-active-change-map.md:119:| `a119-codex-session-handoff-and-gbrain-startup` | STORY-TOS-a119 | archived |
+[PM 생성물 — 이 change 의 Story 제목] docs/pm/generated/01-active-change-map.md:203:| `a214-gbrain-removal` | STORY-TOS-a214 | in_progress |
+[C 역사 기록] docs/pm/portfolio/stories/STORY-TOS-034.yaml:3:  "title": "Serialize project GBrain service ownership",
+[C 역사 기록] docs/pm/portfolio/stories/STORY-TOS-034.yaml:7:    "change_id": "serialize-project-gbrain-serve",
+[C 역사 기록] docs/pm/portfolio/stories/STORY-TOS-034.yaml:8:    "path": "openspec/changes/archive/2026-08-08-serialize-project-gbrain-serve"
+[C 역사 기록] docs/pm/portfolio/stories/STORY-TOS-034.yaml:10:  "acceptance": ["The serialize-project-gbrain-serve OpenSpec contract and tasks are satisfied"]
+[C 역사 기록] docs/pm/portfolio/stories/STORY-TOS-a119.yaml:3:  "title": "Codex keeps its handoff fresh and starts GBrain once",
+[C 역사 기록] docs/pm/portfolio/stories/STORY-TOS-a119.yaml:7:    "change_id": "a119-codex-session-handoff-and-gbrain-startup",
+[C 역사 기록] docs/pm/portfolio/stories/STORY-TOS-a119.yaml:8:    "path": "openspec/changes/archive/2026-09-25-a119-codex-session-handoff-and-gbrain-startup"
+[C 역사 기록] docs/pm/portfolio/stories/STORY-TOS-a119.yaml:13:    "record": "openspec/changes/a119-codex-session-handoff-and-gbrain-startup/proposal.md"
+[C 역사 기록] docs/pm/portfolio/stories/STORY-TOS-a119.yaml:18:    "A Codex workspace starts at most one TossOS GBrain MCP process for its project data home, leaving the wrapper's single-writer safety behavior unchanged",
+[C 역사 기록] docs/pm/portfolio/stories/STORY-TOS-a119.yaml:19:    "Regression tests cover the accepted Codex event coverage and the single Codex-owned GBrain registration",
+[이 change 문서(Story)] docs/pm/portfolio/stories/STORY-TOS-a214.yaml:3:  "title": "GBrain 을 TossOS 개발 도구에서 제거한다 — sdd-sync · doctor · sdd-check · 게이트 ⑥ 이 GBrain 을 호출 · 요구 · 경고하지 않는다(데이터 · 전역 설치 무접촉)",
+[이 change 문서(Story)] docs/pm/portfolio/stories/STORY-TOS-a214.yaml:7:    "change_id": "a214-gbrain-removal",
+[이 change 문서(Story)] docs/pm/portfolio/stories/STORY-TOS-a214.yaml:8:    "path": "openspec/changes/a214-gbrain-removal"
+[이 change 문서(Story)] docs/pm/portfolio/stories/STORY-TOS-a214.yaml:12:    "how": "make sdd-sync 의 GBrain 단계가 1800초 시한에 반복 실패(2026-12-02 실측 30분 46초, a216 종결에서도 incomplete rc 2)하고, advisory 인 GBrain 을 sdd_doctor 가 필수 도구로 요구한다. 데이터는 체크아웃마다 쌓여 합계 약 3.7 G. 기억 역할 재정의(ai-memory 단기 · Hindsight 장기 · 파일 episodic)로 GBrain 에 남은 역할이 없다. 사용자 결정 2026-12-02 「이대로」(도구 · 기억 처분), 2026-12-03 「a214 진행」.",
+[이 change 문서(Story)] docs/pm/portfolio/stories/STORY-TOS-a214.yaml:13:    "record": "openspec/changes/a214-gbrain-removal/analysis/evidence.md"
+[이 change 문서(Story)] docs/pm/portfolio/stories/STORY-TOS-a214.yaml:16:    "GBrain 실행 파일이 PATH 에 없고 .gbrain-source 가 없어도 make sdd-doctor · make sdd-check 가 rc 0 이고 GBrain 을 호출 · 요구 · 경고하지 않는다. CodeGraph hard-evidence 색인이 stale 이면 지금처럼 FAIL 한다.",
+[이 change 문서(Story)] docs/pm/portfolio/stories/STORY-TOS-a214.yaml:17:    "make sdd-sync 는 GBrain 단계 없이 CodeGraph(와 TOSSOS_CGC_ENABLED=1 일 때 CodeGraphContext)만 갱신하고, --no-gbrain 은 argparse 오류로 거절된다.",
+[이 change 문서(Story)] docs/pm/portfolio/stories/STORY-TOS-a214.yaml:18:    ".mcp.json · .codex/config.toml · .claude/settings.json 에 GBrain 등록이 없고, 정본 지침(CLAUDE.md · .claude/CLAUDE.md · .codex/agents.md · AGENTS.md · docs/WORKFLOW.md)에 GBrain 사용 안내가 없다. 남은 GBrain 글자는 역사 기록 · 거부 목록 · .gitignore · 이 change 문서뿐이다(analysis/verify/rg-after.txt).",
+[이 change 문서(Story)] docs/pm/portfolio/stories/STORY-TOS-a214.yaml:19:    "gbrain-codex-mcp-startup capability 가 archive 에서 폐기(retire_capabilities)되고 sdd-workflow 의 GBrain 요구 셋이 삭제된다. .sdd/gbrain-home/ · 전역 gbrain · ~/.gbrain 은 그대로다.",
+[C 역사 기록] openspec/changes/a087-a-protective-exit-is-a-market-order/analysis/gate-0.4-codegraph.md:7:  300초 타임아웃**(advisory, 미갱신 — 마지막 성공 2026-10-06 head `5ea91e15`). GBrain 은 `gbrain serve`(pid 23201)
+[C 역사 기록] openspec/changes/a100-wire-fill-to-broker-protection/review.md:329:- `make sdd-sync`는 hard index를 갱신하고 `all indexes current`로 종료(GBrain busy advisory만 유지)
+[C 역사 기록] openspec/changes/a100-wire-fill-to-broker-protection/tasks.md:58:  종료했다(GBrain busy는 advisory previous freshness 유지 경고).
+[C 역사 기록] openspec/changes/a166-account-shared-rate-limit/analysis/time-namespace-lot/review.md:91:2. 남은 gbrain 프로세스(pid 1223578)는 Manager 확인 시점에 이미 스스로 끝났고 HEAD 는 `8406e552f` 그대로 — 조치 없음, 기록만.
+[C 역사 기록] openspec/changes/a169-breakout-universes-are-compared-in-shadow/analysis/code-context/codegraph-baseline.md:14:  DB mtime 2026-10-28 05:46). **`make sdd-sync` 는 돌리지 않았다**(Manager 지시 — GBrain 단계의 `pull --ff-only` 가 worktree 를 전진시킴).
+[C 역사 기록] openspec/changes/a169-breakout-universes-are-compared-in-shadow/analysis/code-context/codegraphcontext-context.md:3:not-applicable: `make sdd-sync` 의 codegraphcontext 단계가 이 worktree 에서 incomplete 로 끝났다(같은 실행에서 gbrain sync 도
+[C 역사 기록] openspec/changes/a169-breakout-universes-are-compared-in-shadow/analysis/code-context/codegraphcontext-context.md:9:(2026-10-12)라 stale 이고 쓰지 않았다. GBrain MCP 는 이 세션에서 연결 실패(CONNECTION_CLOSED)였다 — 그 채널은 **안 봤다**.
+[C 역사 기록] openspec/changes/a169-breakout-universes-are-compared-in-shadow/analysis/daily-session-lot/preedit/preedit.md:9:- 기존 근거: `../../daily-session-research/provenance.md`의 checkedDir/checkedFile 및 probe.startSession AST와 source hash. `runlock`은 배타적이지 않고 `enginelock`은 수명 flock만 제공한다. accountbudget helper는 비공개·전용이며 export 또는 기존 경로 수정 없음. CodeGraphContext/GBrain 신규 색인 미실행, 후보 문맥은 source 및 연구 AST로 확인; 보조 그래프가 hard evidence를 대체하지 않는다.
+[C 역사 기록] openspec/changes/a169-breakout-universes-are-compared-in-shadow/review.md:92:- CodeGraphContext: not-applicable(색인 HEAD `9eea8bc2` stale, 미사용). GBrain: MCP 연결 실패 — 그 채널은 안 봤음.
+[C 역사 기록] openspec/changes/a169-breakout-universes-are-compared-in-shadow/review.md:151:- 안 본 채널: GBrain(MCP 연결 실패), CodeGraphContext(색인 stale — 작성자 기록과 같음). 엔진의 RANKING · STOCK 그룹 사용량은 안 셈.
+[C 역사 기록] openspec/changes/a169-breakout-universes-are-compared-in-shadow/review.md:198:- 기억/조사: ai-memory `a169 OR breakout OR universe`는 결과 0, GBrain은 `No brain configured`. `search-first` quick mode로 현재 저장소 코드·기존 OpenAPI 문서만 확인했다. 새 의존성·외부 구현 채택 없음. `impeccable`: N/A — 웹/콘솔 UI 변경 없음; CLI 보고서 계약은 spec·RED 목록으로만 검토했고, 사용자 지시상 렌더/시험은 실행하지 않았다.
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/ast-evidence/py_branches.py:4:각 노드의 줄 번호와, 그 노드를 감싸는 최상위 if 의 조건 원문을 찍음 — gbrain 갈래 안/밖 판정용.
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/ast-evidence/sdd_sync-branches.txt:1:## tools/sdd/sdd_sync.py:146-305 def sync(full: bool=False, include_gbrain: bool=True)
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/ast-evidence/sdd_sync-branches.txt:14:top 201-303: include_gbrain and shutil.which('gbrain')
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/ast-evidence/sdd_sync-branches.txt:17:    If     233: project_gbrain_busy(listed)
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/ast-evidence/sdd_sync-branches.txt:23:    If     294: synchronized is not None and project_gbrain_busy(synchronized)
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/ast-evidence/sdd_sync-branches.txt:25:    If     302: include_gbrain
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/ast-evidence/sdd_sync-branches.txt:26:    If     211: initialized is not None and project_gbrain_busy(initialized)
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/ast-evidence/sdd_sync-branches.txt:33:    If     270: added is not None and project_gbrain_busy(added)
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/baseline-tests.txt:2:# 명령: (cd tools/sdd && python3 -m unittest -v test_sdd_sync test_sdd_doctor test_index_freshness test_gbrain_project test_codex_gbrain_registration test_agent_config_sync test_ci_runs_portable_sdd_checks test_workflow_contract)
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/baseline-tests.txt:12:옛 gbrain 은 경로를 안 찍는다. 그때는 '표류 아님'이 아니라 '모름'이다. ... ok
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/baseline-tests.txt:19:test_active_project_owner_is_advisory_and_skips_all_gbrain_work (test_sdd_sync.SourceProbeTest.test_active_project_owner_is_advisory_and_skips_all_gbrain_work) ... ok
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/baseline-tests.txt:23:test_failed_source_registration_cannot_record_gbrain_freshness (test_sdd_sync.SourceProbeTest.test_failed_source_registration_cannot_record_gbrain_freshness) ... source registration failed
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/baseline-tests.txt:26:test_owner_that_starts_between_probe_and_sync_is_still_advisory (test_sdd_sync.SourceProbeTest.test_owner_that_starts_between_probe_and_sync_is_still_advisory) ... [gbrain-project] busy: owner pid=456 command='gbrain serve'
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/baseline-tests.txt:52:test_a_config_without_a_brain_path_is_left_alone (test_gbrain_project.GBrainProjectTest.test_a_config_without_a_brain_path_is_left_alone) ... ok
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/baseline-tests.txt:53:test_a_renamed_checkout_repoints_the_brain_at_its_own_home (test_gbrain_project.GBrainProjectTest.test_a_renamed_checkout_repoints_the_brain_at_its_own_home) ... ok
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/baseline-tests.txt:54:test_duplicate_serve_exits_busy_before_starting_second_gbrain (test_gbrain_project.GBrainProjectTest.test_duplicate_serve_exits_busy_before_starting_second_gbrain) ... ok
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/baseline-tests.txt:55:test_live_legacy_pglite_owner_is_busy_and_its_lock_is_preserved (test_gbrain_project.GBrainProjectTest.test_live_legacy_pglite_owner_is_busy_and_its_lock_is_preserved) ... ok
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/baseline-tests.txt:56:test_lock_metadata_does_not_persist_command_arguments (test_gbrain_project.GBrainProjectTest.test_lock_metadata_does_not_persist_command_arguments) ... ok
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/baseline-tests.txt:57:test_process_exit_releases_singleton_without_deleting_lock_file (test_gbrain_project.GBrainProjectTest.test_process_exit_releases_singleton_without_deleting_lock_file) ... ok
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/baseline-tests.txt:58:test_project_environment_overrides_global_brain_home (test_gbrain_project.GBrainProjectTest.test_project_environment_overrides_global_brain_home) ... ok
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/baseline-tests.txt:59:test_stale_legacy_heartbeat_is_left_for_gbrain_recovery (test_gbrain_project.GBrainProjectTest.test_stale_legacy_heartbeat_is_left_for_gbrain_recovery) ... ok
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/baseline-tests.txt:60:test_codex_layer_registers_the_wrapper_exactly_once (test_codex_gbrain_registration.CodexGbrainRegistrationTests.test_codex_layer_registers_the_wrapper_exactly_once) ... ok
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/baseline-tests.txt:61:test_disabled_copy_and_raw_launch_are_classified (test_codex_gbrain_registration.CodexGbrainRegistrationTests.test_disabled_copy_and_raw_launch_are_classified) ... ok
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/baseline-tests.txt:62:test_duplicate_registration_is_rejected (test_codex_gbrain_registration.CodexGbrainRegistrationTests.test_duplicate_registration_is_rejected) ... ok
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/baseline-tests.txt:63:test_no_codex_server_bypasses_the_project_lock (test_codex_gbrain_registration.CodexGbrainRegistrationTests.test_no_codex_server_bypasses_the_project_lock) ... ok
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/baseline-tests.txt:64:test_static_count_matches_recorded_host_loader_evidence (test_codex_gbrain_registration.CodexGbrainRegistrationTests.test_static_count_matches_recorded_host_loader_evidence) ... ok
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/baseline-tests.txt:89:[sdd-sync] GBrain source 'tossos-x' is registered at /mnt/D/project/axipient/TossOS, not /home/daniel/tossos-work/a214. Sync would read the old path. Repair is destructive (it deletes this source's pages, then re-indexes):
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/baseline-tests.txt:90:  python3 /home/daniel/tossos-work/a214/tools/sdd/gbrain_project.py sources remove tossos-x --confirm-destructive
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/baseline-tests.txt:91:  python3 /home/daniel/tossos-work/a214/tools/sdd/gbrain_project.py sources add tossos-x --path /home/daniel/tossos-work/a214
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/baseline-tests.txt:93:+ /usr/bin/python3 /home/daniel/tossos-work/a214/tools/sdd/gbrain_project.py sync --source tossos-x --strategy code --no-embed --yes
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/baseline-tests.txt:99:[sdd-sync] WARN: GBrain advisory busy; keeping its previous freshness ([gbrain-project] busy: owner pid=123 command='gbrain serve' home=/tmp/project/.sdd/gbrain-home)
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/baseline-tests.txt:103:+ /usr/bin/python3 /home/daniel/tossos-work/a214/tools/sdd/gbrain_project.py sources add tossos-x --path /home/daniel/tossos-work/a214
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/baseline-tests.txt:105:[sdd-sync] GBrain source probe failed: schema read failed
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/baseline-tests.txt:106:+ /usr/bin/python3 /home/daniel/tossos-work/a214/tools/sdd/gbrain_project.py sync --source tossos-x --strategy code --no-embed --yes
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/baseline-tests.txt:107:[sdd-sync] WARN: GBrain advisory busy; keeping its previous freshness ([gbrain-project] busy: owner pid=456 command='gbrain serve')
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/baseline-tests.txt:108:+ /usr/bin/python3 /tmp/tmp1c05kxo3/repo/tools/sdd/gbrain_project.py sources list
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/baseline-tests.txt:111:test_recall_routes_gbrain_through_project_wrapper (test_memory_scripts.MemoryScriptTests.test_recall_routes_gbrain_through_project_wrapper) ... ok
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/codegraph-callers.txt:15:method      test_failed_source_registration_cannot_record_gbrain_freshness
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/codegraph-callers.txt:33:method      test_active_project_owner_is_advisory_and_skips_all_gbrain_work
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/codegraph-callers.txt:101:### codegraph 1.6.7 callers project_gbrain_command --file sdd_sync.py
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/codegraph-callers.txt:103:Callers of "project_gbrain_command" (2):
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/codegraph-callers.txt:105:function project_gbrain_command (python) — tools/sdd/sdd_sync.py:82
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/codegraph-callers.txt:109:function    run_project_gbrain
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/codegraph-callers.txt:112:### codegraph 1.6.7 callers project_gbrain_busy --file sdd_sync.py
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/codegraph-callers.txt:114:Callers of "project_gbrain_busy" (2):
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/codegraph-callers.txt:116:function project_gbrain_busy (python) — tools/sdd/sdd_sync.py:86
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/codegraph-callers.txt:123:### codegraph 1.6.7 callers run_project_gbrain --file sdd_sync.py
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/codegraph-callers.txt:125:Callers of "run_project_gbrain" (2):
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/codegraph-callers.txt:127:function run_project_gbrain (python) — tools/sdd/sdd_sync.py:91
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/codegraph-callers.txt:134:### codegraph 1.6.7 callers report_project_gbrain_busy --file sdd_sync.py
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/codegraph-callers.txt:136:Callers of "report_project_gbrain_busy" (1):
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/codegraph-callers.txt:138:function report_project_gbrain_busy (python) — tools/sdd/sdd_sync.py:118
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/codegraph-callers.txt:210:### codegraph 1.6.7 callers acquire_process_lock --file gbrain_project.py
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/codegraph-callers.txt:214:function acquire_process_lock (python) — tools/sdd/gbrain_project.py:103
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/codegraph-callers.txt:216:  tools/sdd/gbrain_project.py:191
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/codegraph-callers.txt:218:### codegraph 1.6.7 callers align_database_path --file gbrain_project.py
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/codegraph-callers.txt:222:function align_database_path (python) — tools/sdd/gbrain_project.py:150
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/codegraph-callers.txt:224:  tools/sdd/gbrain_project.py:195
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/codegraph-callers.txt:226:### codegraph 1.6.7 callers project_environment --file gbrain_project.py
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/codegraph-callers.txt:230:function project_environment (python) — tools/sdd/gbrain_project.py:38
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/codegraph-callers.txt:232:  tools/sdd/gbrain_project.py:197
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/codegraph-callers.txt:241:  tools/sdd/test_gbrain_project.py:18
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/codegraph-callers.txt:243:file        test_gbrain_project.py [imports]
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/codegraph-callers.txt:244:  tools/sdd/test_gbrain_project.py:13
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:1:# a214 증거 — GBrain 제거 (증거 수집 전용, 코드·설정 수정 없음)
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:5:  `/home/daniel/tossos-work/a214`, 브랜치 `chore/a214-gbrain-removal`, `make sdd-infra` rc 0.
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:8:- 도구 판: codegraph 1.6.7(primary checkout 색인, HEAD `dace86eac` 와 같음), openspec 1.16.0, gbrain 0.42.51.0(실행만 `--version`).
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:9:- 쓰지 않은 채널: GBrain(지시로 금지, `make sdd-sync` 도 안 돌림), CodeGraphContext(not-applicable — 미가동,
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:12:  - `rg-gbrain-refs.txt` — `git grep -n -i gbrain -- . ':!openspec/changes/archive' ':!.sdd' ':!.codegraph'` 전체 320줄 · 42 파일.
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:17:## Q1. GBrain 참조 파일 전수와 분류
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:19:내용 일치 42 파일(Manager 의 수와 같다) + 이름만 일치 2(`.gbrain-source`, `tools/sdd/fixtures/codex_gbrain_registration.json` —
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:20:내용에 "gbrain" 글자가 없어 rg 에 안 잡힌다) + **글자 없는 숨은 결합 1**(`tools/sdd/test_index_freshness.py`).
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:27:| `.mcp.json` | 13-19 (`"gbrain"` 서버 → `python3 tools/sdd/gbrain_project.py serve`) | `gbrain` 항목 삭제(codegraph 항목 뒤 쉼표 정리). `check_agent_config_sync.REQUIRED_PATHS` 가 `.mcp.json` 존재를 보므로(41) 파일은 남긴다 |
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:28:| `.codex/config.toml` | 8-10 `[mcp_servers.gbrain]` | 블록 삭제 |
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:29:| `.claude/settings.json` | 14 `"Bash(python3 tools/sdd/gbrain_project.py search *)"` | allow 항목 삭제 |
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:30:| `.gitignore` | 76 `/.sdd/gbrain-home/` | **유지 권장.** 데이터(primary 1.4 G)가 남은 채 이 줄을 지우면 `git ls-files --others --exclude-standard` 에 잡혀 `check_index_freshness.repository_fingerprint`(22-40)가 1.4 G 를 매번 해시하고 실수 커밋 위험. 지우려면 데이터 삭제(사람 결정) 뒤에만 |
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:31:| `.gbrain-source` (이름만) | 내용 `tossos-feat-p0-foundation` | 파일 삭제. **`sdd_doctor.FILES`(34) 와 짝** — 둘 중 하나만 바꾸면 doctor FAIL |
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:32:| `tools/sdd/gbrain_project.py` | 전체(205줄) | 파일 삭제. 가져다 쓰는 곳: `sdd_sync.py:14-19`(import), 시험 둘, 설정 셋, `memory-recall.sh:14` |
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:34:| `tools/sdd/sdd_doctor.py` | 22 (`TOOLS["gbrain"]`), 34-35 (`FILES`) | 모듈 상수만 수정 — 함수 본문 편집 없음 |
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:35:| `tools/sdd/check_index_freshness.py` | 17 `ADVISORY_INDEXES = ("codegraphcontext", "gbrain")` | `("codegraphcontext",)` — 상수만. **gate ⑥ 의 「gbrain advisory index is missing or stale」 WARN 의 출처** |
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:37:| `scripts/memory-recall.sh` | 12-15 (`command -v gbrain` 이면 wrapper search) | 12-15 삭제. 남는 줄 10 은 `|| true` 라 rc 0 유지 |
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:38:| `Makefile` | 170 (주석 「rtk·openspec·codegraph·gbrain 등」) | 주석 문구만. recipe 무관 |
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:44:| `CLAUDE.md` | 30(advisory 목록), 34-39(「GBrain Search Guidance」 절), 50(skill routing `setup-gbrain` · `make sdd-sync` 설명) | 30 에서 GBrain 삭제, 34-39 절 삭제(rg · CodeGraph 안내로 대체), 50 줄 삭제 |
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:45:| `.claude/CLAUDE.md` | 150(**SDD_SHARED 블록 안**, 6-176), 244(블록 밖 하네스 주석 「GBrain 단계를 피하는 변형」) | 150 수정 → **`.codex/agents.md` 는 손으로 고치지 말고 `python3 tools/sdd/check_agent_config_sync.py --generate`** (`test_agent_config_sync.test_repository_contract_is_synchronized` 가 실제 두 파일 동일성을 본다). 244 는 `--no-gbrain` 변형 언급 삭제 |
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:46:| `.codex/agents.md` | 149 (미러) | 위 `--generate` 로만 갱신. 동기 검사 범위: `check_agent_config_sync.check()` 65-119 — SDD_SHARED 블록 동일성(79), `REQUIRED_BOOTSTRAP` 13 문구(16-30, GBrain 없음), 두 파일의 `docs/WORKFLOW.md` 포인터(84-86), `REQUIRED_PATHS` 10 개 실재(31-42, GBrain 없음), 루트 `CLAUDE.md`·`AGENTS.md` 라우팅(91-96), settings allow 거부 목록(106-118) |
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:47:| `AGENTS.md` | 15 「CodeGraphContext, GBrain, memory, SDD Control Graph는 advisory다」 | GBrain 삭제 |
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:48:| `docs/WORKFLOW.md` | 39 · 55(표) · 83(SDD 사이클 0 단계 `gbrain_project.py search`) · 156 · 353(두 계층 기억 「보조」 줄) · 444(「codegraph · gbrain 만」) · 564-566 · 601 · 603(`--no-gbrain` 명령) · 610 · 637 · 654-657(전역 설치 문단) · **659-689 절 「GBrain 단일 프로세스와 busy 복구」 전체** · 763 · 777 | 문구 삭제/수정. `test_workflow_contract` 의 필수 절 19 개 · 필수 문구 7 개(`tools/sdd/test_workflow_contract.py:33-71`)에는 GBrain 관련이 없다 — 「GBrain 단일 프로세스와 busy 복구」 절 삭제 안전 |
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:49:| `docs/frameworks/sdd.md` | 14(표), 26-27 | 표에서 GBrain 삭제, 26-27 문단 삭제 |
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:50:| `docs/memory/README.md` | 3 「GBrain은 보조 검색 계층이다」 | 문구 수정 |
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:51:| `openspec/specs/gbrain-codex-mcp-startup/spec.md` | capability 전체 | Q3 — REMOVED 2 + `retire_capabilities: true` |
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:59:| `docs/handoff/2026-10-19-manager-handoff.md` | 151 (`sdd_sync.py --no-gbrain`) | 역사 — 플래그를 없애면 이 명령은 rc 2 가 되지만 지난 handoff 라 그대로 둔다 |
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:62:| `docs/pm/generated/00-master-tracker.md` | 11 · 34 | 생성물. 줄은 아카이브된 Story 034 · a119 의 제목·change_id 에서 온다 — **재생성해도 남는다**(Story 가 남으므로). a214 Story 제목에 "GBrain" 을 넣으면 줄이 하나 늘 뿐 |
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:75:아카이브(`openspec/changes/archive/`)에도 386 파일이 GBrain 을 말한다 — 범위 밖, 그대로.
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:83:| `tools/sdd/test_gbrain_project.py` (297줄, 8 시험) | wrapper 의 `GBRAIN_HOME` 고정 · flock 단일 프로세스 · busy exit 75 · legacy PGLite 소유자 · lock 메타 · 이름 바뀐 체크아웃의 DB 경로 | **파일 삭제** |
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:84:| `tools/sdd/test_codex_gbrain_registration.py` (90줄, 5 시험) + `tools/sdd/fixtures/codex_gbrain_registration.json`(이름만) | `.codex/config.toml` 에 wrapper 등록 정확히 1 개 · raw gbrain 금지 · 호스트 로더 fixture 와 개수 일치 | **둘 다 삭제**(`fixtures/` 에 다른 파일 없음 → 디렉터리도 빈다) |
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:85:| `tools/sdd/test_sdd_sync.py` (507줄, 21 시험) | `SourceProbeTest` 10(17-295), `CodeGraphContextFlagTest` 7(307-413), `SourcePathDriftTest` 4(415-507) | **삭제 13**: `SourceProbeTest` 의 9(54 · 59 · 69 · 74 · 96 · 129 · 162 · 210 · 249)와 `SourcePathDriftTest` 4(447 · 455 · 462 · 485). **유지 8**: `test_context_stats_timeout_preserves_only_successful_hard_index`(39, 48 줄 `include_gbrain=False` 인자 제거 — 클래스 docstring 이 gbrain 이라 CGC 클래스로 옮기기 권장), `CodeGraphContextFlagTest` 7(헬퍼 `sync_with_flag` 336 줄 인자 제거) |
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:86:| `tools/sdd/test_sdd_doctor.py` | `test_sync_reports_all_missing_indexers`(303-311): `sync(include_gbrain=True)` 와 `"gbrain missing"` 단언 | 308 인자 제거, 311 단언 삭제(또는 `assertNotIn`) |
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:87:| `tools/sdd/test_ci_runs_portable_sdd_checks.py` | 28 은 주석(「rtk·openspec·codegraph·gbrain」) — 단언 아님 | 주석 문구만(선택) |
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:88:| `scripts/test_memory_scripts.py` (시험 1 개뿐) | `memory-recall.sh` 가 PATH 에 gbrain 이 있으면 wrapper search 를 부름 | 다시 쓰기 권장: 가짜 gbrain 이 PATH 에 있어도 `gbrain_project.py` 를 안 부르고 `memory_index.py search` 만 부름. 지우면 `memory-recall.sh` 시험이 0 이 된다 |
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:89:| **`tools/sdd/test_index_freshness.py`** (글자 없는 결합) | 27 · 47 `assertEqual(len(warnings), 2)` — `ADVISORY_INDEXES` 가 2 개라는 사실에 묶임 | **`ADVISORY_INDEXES` 를 바꾸면 두 시험이 깨진다** → 1 로. rg "gbrain" 으로는 안 잡힌다 |
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:97:gbrain if(201-303) · `record_index_state(successes)`(304) · `return failures`(305). **이른 `return failures` 10 개(214 · 218 · 232 ·
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:98:236 · 243 · 250 · 263 · 273 · 277 · 297)는 전부 201-303 gbrain if 안**이고, codegraph · CGC 갈래에는 return 이 없다. 그러므로 201-303
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:101:`probe_unreachable` · `source_registered` · `registered_path` · `project_gbrain_command` · `project_gbrain_busy` · `run_project_gbrain` ·
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:102:`report_project_gbrain_busy` 의 생산 호출자는 `sync`(와 서로)뿐 → 통째 삭제 가능. `import sys`(10)는 이 셋(83 · 114)만 써서 같이 빠진다.
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:103:`gbrain_project.project_environment` 호출자: `gbrain_project.main`(197) · `sdd_sync.sync`(203) · `test_gbrain_project`(18) — 파일 통째 삭제와 함께 사라진다.
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:105:지금 동작과의 차이: gbrain 이 PATH 에 있으면 1800 초 시한 sync(291), 없으면 `"gbrain missing"` 으로 incomplete rc 1(302-303).
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:107:`--no-gbrain`(311): 지우면 argparse 가 rc 2 로 거절한다. 저장소 안 사용처는 `docs/WORKFLOW.md:603`(B, 고침)과 지난 handoff(C)뿐.
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:112:- `sdd-doctor`: 지금 `TOOLS["gbrain"]`(22)이 **필수**(`OPTIONAL_TOOLS` 는 CGC 하나, 26) — 전역 gbrain 을 지우면 a214 가 들어가기 전에는
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:113:  gate ⑥ 이 FAIL 한다. 22 · 34 · 35 를 지우면 gbrain 존재와 무관. `report()`(203-221) · `main()` 본문은 안 바뀐다.
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:115:  `[index-freshness] WARN: gbrain advisory index is missing or stale`. WARN 은 rc 에 안 들어간다(135). 상수만 바꾸면 CGC WARN 하나만 남음.
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:116:  기존 `.sdd/index-state.json` 의 `gbrain` 기록은 아무도 안 읽게 되어 무해.
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:119:- `sdd_sync.py:121` 의 「WARN: GBrain advisory busy」 도 함수와 함께 사라진다.
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:127:GBrain 글자 0. `sdd-checks` job 이 `make sdd-check-ci`(182) — 즉 `sdd-test` 로 gbrain 시험들이 지금 CI 에서 돈다(gbrain 실행 파일 없이).
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:136:`.claude/settings.json` 훅 · `.codex/hooks.json` · `.githooks/*` · `save-session.sh` · `tools/sdd-history/*`(저장 훅 · post-commit 갱신기)에 GBrain 0
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:137:(`git grep -i gbrain` 결과 없음). 영향 없음.
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:146:1. `tools/sdd/sdd_sync.py::sync` — 인자 `include_gbrain` 제거, 201-303 삭제(AST 증거 위).
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:147:2. `tools/sdd/sdd_sync.py::main` — 311 `--no-gbrain` 삭제, 313 `sync(args.full)`.
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:150:함수 통째 삭제(본문 편집 아님): `sdd_sync.py` 의 `probe_unreachable` · `source_registered` · `registered_path` · `project_gbrain_command` ·
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:151:`project_gbrain_busy` · `run_project_gbrain` · `report_project_gbrain_busy`, 모듈 줄 10 · 14-19 · 22 · 24-33; `gbrain_project.py` 전체.
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:160:8. `scripts/test_memory_scripts.MemoryScriptTests.test_recall_routes_gbrain_through_project_wrapper` — 다시 쓰기(또는 삭제).
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:162:권장 RED: (a) `which` 가 모든 이름에 경로를 주는 상태에서 `sync()` 가 내보낸 명령 어디에도 `gbrain` 이 없다,
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:163:(b) `sdd_doctor.TOOLS` · `FILES` 에 gbrain · `.gbrain-source` 없음, (c) `.mcp.json` · `.codex/config.toml` 에 gbrain 서버 없음,
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:164:(d) `memory-recall.sh` 가 가짜 gbrain 이 있어도 wrapper 를 안 부름. 편집 전에는 (a)(b)(c)(d) 모두 실패한다(현재 코드가 gbrain 을 부르고 등록함).
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:168:### `gbrain-codex-mcp-startup` (capability 전체 — 요구 2)
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:176:`retire_capabilities: true` 를 넣자 archive 가 `openspec/specs/gbrain-codex-mcp-startup/spec.md` 를 지우고(「Retiring … all requirements
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:183:GBrain 을 말하는 요구 5(요구 제목 원문):
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:187:| 「프로젝트 GBrain 단일 프로세스 소유권」 | 605-625 | REMOVED |
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:188:| 「GBrain contention의 advisory 격리」 | 627-639 | REMOVED |
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:189:| 「GBrain 중복 복구의 소유자 보존」 | 641-649 | REMOVED |
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:190:| 「두 계층 기억」 | 563-572 | **MODIFIED 필수** — 「GBrain을 의미 검색 보조 계층으로 사용해야 한다(SHALL)」 는 제거 뒤 거짓이 된다. 11 줄 · 시나리오 2 라 복사 비용 작음. 보조 계층 대체 후보: `docs/WORKFLOW.md:351-352` 의 파생 색인 `docs/memory/index.jsonl` · `index.db`(`scripts/memory-recall.sh` → `memory_index.py search`) |
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:191:| 「Full SDD 권위 계층」 | 105-539 | 107 의 「CodeGraphContext·GBrain·기억·관측 그래프는 advisory」 — 제거 뒤에도 **참**(빈 대상). MODIFIED 하려면 435 줄 · 시나리오 약 40 개를 통째로 복사해야 해 표류 위험이 크다. **Manager 결정**(손대지 않음 권장, 또는 MODIFIED) |
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:193:GBrain 을 말하지 않는 요구 중 영향 확인: 「SDD 도구의 실재와 동기 검증」(540-561) · 「Full SDD 단계의 완전한 실행」(673-686) · 「TossOS 프로젝트 특성
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:194:보존」(688-697)에는 GBrain 글자 없음 — 수정 불필요.
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:198:- **TossOS 전용 데이터 홈** `.sdd/gbrain-home/` (체크아웃마다, gitignore):
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:201:- `.gbrain-source`(추적 파일): `tossos-feat-p0-foundation`.
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:202:- **전역 gbrain 실행 파일**: `/home/daniel/.bun/bin/gbrain` → `/home/daniel/gbrain/src/cli.ts`(bun 링크), `gbrain 0.42.51.0`.
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:203:  **다른 프로젝트가 쓴다**: ArkOS `/mnt/D/Axipient/workspace/arkos/.codex/config.toml:11-13` 이 자기 `tools/sdd/gbrain_project.py serve` 를 등록
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:204:  (ArkOS 데이터 홈은 1 K), StockOS `.claude/CLAUDE.md` 가 gbrain 을 말한다(내용은 안 읽음). 전역 brain `~/.gbrain` 43 M(마지막 변경 12-02 02:35).
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:205:  → TossOS change 범위에서 전역 실행 파일 · `~/.gbrain` 는 건드리지 않는다.
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:206:- **MCP 등록**: `~/.claude.json` 전역 `mcpServers`(chrome-devtools · reticle · ai-memory · headroom · hindsight)와 프로젝트별 항목 어디에도 gbrain 없음.
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:207:  `~/.codex/config.toml` 의 `[mcp_servers.*]`(node_repl · reticle · exa · context7 · hindsight · headroom · ai-memory)에 gbrain 없음.
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:209:- 저장소 로컬 비추적 `.claude/settings.local.json`: `enabledMcpjsonServers` 에 `"gbrain"`(80-83), `disabledMcpjsonServers` 에 `"gbrain"`(90-92),
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:210:  skillOverrides `"setup-gbrain": "on"`(78). 이 세션에도 `mcp__gbrain__*` 도구가 없다 — Claude 쪽은 이미 꺼져 있음.
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:211:  전역 `~/.claude/settings.json` 은 `sync-gbrain` · `setup-gbrain` 을 `"off"`(154 · 159).
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:212:- **프로세스**: `pgrep -af gbrain` → 내 셸 1 줄뿐, gbrain 프로세스 0(2026-12-03 수집 시점).
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:216:- `openspec/changes/` 의 비아카이브 change 10 개 중 GBrain 글자가 있는 것은 a087 · a100 · a166 · a169 의 분석 · 리뷰 문서(C, 고치지 않음)뿐.
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:218:  (`base-commit.txt` · `analysis/ast-evidence/*`) — GBrain 글자 0, 겹침 없음.
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:221:  `openspec/changes/a100-…/tasks.md`(docs/a100-ma-prep — GBrain 줄은 안 바꿈, a214 도 안 고침). **충돌할 A · B · D 파일 겹침 0.**
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:226:1. `.sdd/gbrain-home/` 삭제 여부 — primary 1.4 G, a212 · a213 · a216 worktree 각 766 M(그 셋은 이미 종결된 change 의 worktree), 나머지 수십 K.
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:227:   삭제는 되돌릴 수 없다(색인 재생성은 30 분+ 이었음). a214 가 들어간 뒤에 하는 것이 안전(그 전에 지우면 `make sdd-sync` 가 gbrain init 을 다시 시도).
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:229:3. 전역 gbrain 실행 파일 · `~/.gbrain` — ArkOS · StockOS 가 쓰므로 **지우지 않음** 권장. 지우더라도 a214 이후에(그 전에는 sdd-doctor 필수 도구라 gate ⑥ FAIL).
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:230:4. 로컬 `.claude/settings.local.json` 의 `gbrain` enabled/disabled 항목과 `setup-gbrain: on` 정리 여부(비추적 개인 설정).
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:234:1. `sdd_sync.py --no-gbrain` — 지움(argparse rc 2, 권장 · YAGNI) vs 받아서 무시.
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:235:2. `check_agent_config_sync.check()` 의 gbrain 거부 목록 2 줄 — 유지(권장, 함수 편집 0) vs 삭제.
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:239:6. `.claude/CLAUDE.md:244` 등 하네스 주석 · 루트 `CLAUDE.md` 의 skill routing(`setup-gbrain`) 줄 처리.
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/evidence.md:240:7. `test_context_stats_timeout_preserves_only_successful_hard_index` 를 gbrain 클래스에서 CGC 클래스로 옮길지.
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:1:.claude/CLAUDE.md:150:4. CodeGraphContext/GBrain 보조 문맥 교차검증
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:2:.claude/CLAUDE.md:244:  (GBrain 단계를 피하는 변형도 거기 있다). 색인은 체크아웃마다(`<repo>/.codegraph/`, 연결 worktree 도
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:3:.claude/settings.json:14:      "Bash(python3 tools/sdd/gbrain_project.py search *)",
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:4:.codex/agents.md:149:4. CodeGraphContext/GBrain 보조 문맥 교차검증
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:5:.codex/config.toml:8:[mcp_servers.gbrain]
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:6:.codex/config.toml:10:args = ["tools/sdd/gbrain_project.py", "serve"]
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:7:.gitignore:76:/.sdd/gbrain-home/
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:8:.mcp.json:13:    "gbrain": {
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:9:.mcp.json:16:        "tools/sdd/gbrain_project.py",
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:10:AGENTS.md:15:4. CodeGraphContext, GBrain, memory, SDD Control Graph는 advisory다.
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:11:CLAUDE.md:30:- CodeGraphContext, GBrain, SDD Control Graph는 advisory이며 현재 HEAD·OpenSpec·테스트를 대체하지 않는다.
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:12:CLAUDE.md:34:## GBrain Search Guidance
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:13:CLAUDE.md:36:이 worktree는 `.sdd/gbrain-home/`의 TossOS 전용 데이터 홈과 `.gbrain-source` source에 pin한다.
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:14:CLAUDE.md:37:의미나 정확한 식별자를 모를 때 `python3 tools/sdd/gbrain_project.py search/query`, 심볼 관계는
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:15:CLAUDE.md:50:- GBrain 실행 파일 진단: `setup-gbrain`; TossOS 전용 데이터 갱신: `make sdd-sync`
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:16:Makefile:170:#   sdd-doctor               — rtk·openspec·codegraph·gbrain 등 로컬 설치 도구를 본다
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:17:docs/WORKFLOW.md:39:| 과거 학습·의미 검색        | 파일 memory + GBrain                                    |
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:18:docs/WORKFLOW.md:55:| 기억                | 파일 episodic + GBrain                 | 검증 전 episode와 의미 검색                         |
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:19:docs/WORKFLOW.md:83:   `python3 tools/sdd/gbrain_project.py search "<키워드>"`로 과거 학습을 찾고 현재 증거로 재검증한다.
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:20:docs/WORKFLOW.md:156:production 편집을 허용하지 않는다. GBrain은 식별자를 모르는 의미 검색과 과거 결정 recall에 쓰며
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:21:docs/WORKFLOW.md:353:- 보조: `.sdd/gbrain-home/`의 독립 PGLite와 `.gbrain-source`로 pin한 TossOS GBrain source
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:22:docs/WORKFLOW.md:444:등록하지 않고(`.mcp.json` · `.codex/config.toml` 은 codegraph · gbrain 만) CLI 로만 쓰며
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:23:docs/WORKFLOW.md:564:초기화하고, 있으면 증분 sync하며, CodeGraphContext와 TossOS 전용 GBrain도 함께
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:24:docs/WORKFLOW.md:601:make sdd-sync                # CodeGraph/CodeGraphContext/GBrain 증분 갱신 (CGC 는 TOSSOS_CGC_ENABLED=1 일 때만 — 「현재 상태」)
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:25:docs/WORKFLOW.md:603:python3 tools/sdd/sdd_sync.py --full --no-gbrain  # GBrain 단계 없이 전체 재색인(.sdd/index-state.json 기록은 같이 남음)
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:26:docs/WORKFLOW.md:610:CodeGraphContext/GBrain 불일치는 advisory 경고만 출력한다.
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:27:docs/WORKFLOW.md:637:설치한 CLI(rtk·openspec·codegraph·gbrain)를 보고, `check_index_freshness.py`는
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:28:docs/WORKFLOW.md:654:GBrain 실행 파일은 StockOS와 같은 전역 설치를 재사용하지만 데이터 홈은 TossOS 전용이다.
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:29:docs/WORKFLOW.md:655:MCP와 CLI가 모두 `tools/sdd/gbrain_project.py`를 경유하므로 다른 프로젝트의 `gbrain serve`
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:30:docs/WORKFLOW.md:659:### GBrain 단일 프로세스와 busy 복구
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:31:docs/WORKFLOW.md:662:MCP를 초기화해도 `tools/sdd/gbrain_project.py`의
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:32:docs/WORKFLOW.md:663:`.sdd/gbrain-home/.gbrain/tossos-process.lock` kernel flock이 먼저 시작한 GBrain만
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:33:docs/WORKFLOW.md:665:`[gbrain-project] busy:` 진단을 반환한다. flock은 프로세스가 crash/SIGKILL로 종료되어도
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:34:docs/WORKFLOW.md:668:동시에 여러 에이전트가 작업할 때 GBrain MCP는 한 세션만 사용할 수 있다. 다른 세션은
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:35:docs/WORKFLOW.md:669:advisory GBrain 없이 CodeGraph hard evidence와 파일 memory를 사용한다. 활성 MCP 중
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:36:docs/WORKFLOW.md:670:`make sdd-sync`를 실행하면 GBrain은 `advisory busy` warning으로 건너뛰고
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:37:docs/WORKFLOW.md:671:CodeGraph/CodeGraphContext 동기화는 계속한다. GBrain freshness는 소유 세션 종료 후 다음
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:38:docs/WORKFLOW.md:672:`make sdd-sync`에서 갱신된다. 이 예외는 exit 75와 `[gbrain-project] busy:`가 함께
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:39:docs/WORKFLOW.md:674:GBrain freshness를 갱신하지 않고 기존처럼 incomplete로 보고한다.
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:40:docs/WORKFLOW.md:679:pgrep -af 'gbrain serve'
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:41:docs/WORKFLOW.md:680:cat .sdd/gbrain-home/.gbrain/brain.pglite/.gbrain-lock/lock
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:42:docs/WORKFLOW.md:681:tr '\0' '\n' </proc/<pid>/environ | grep '^GBRAIN_HOME='
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:43:docs/WORKFLOW.md:684:같은 `GBRAIN_HOME`의 `gbrain serve` 중 PGLite lock JSON의 `pid`가 살아 있고
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:44:docs/WORKFLOW.md:686:복구가 필요하면 **비소유 GBrain 자식에만** 먼저 `SIGTERM`을 보내고 종료를 확인한다.
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:45:docs/WORKFLOW.md:687:소유자, Codex/Claude 부모 프로세스, `.gbrain-lock` 디렉터리는 자동 종료·삭제하지 않는다.
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:46:docs/WORKFLOW.md:689:stale heartbeat 정리는 GBrain 자체의 token-checked stale-lock recovery에 맡긴다.
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:47:docs/WORKFLOW.md:763:CodeGraph/CodeGraphContext/GBrain freshness (CGC: 선택 — 현재 not-applicable(미가동))
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:48:docs/WORKFLOW.md:777:5. CodeGraphContext/GBrain 보조 문맥 → evidence reconciliation (CGC: 선택 — 현재 not-applicable(미가동))
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:49:docs/architecture-evidence/2026-10-15/verification.md:20:CodeGraphContext/GBrain 조회는 not-applicable: 이번 산출물은 새로운 동작·변경 영향 설계가 아니라 현재 소스 구조의 설명이며, 의미 검색 결과를 근거로 추가 채택하지 않았다.
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:50:docs/frameworks/sdd.md:14:| 과거에 무엇을 배웠는가 | file memory + GBrain |
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:51:docs/frameworks/sdd.md:26:GBrain 명령은 TossOS 전용 데이터 홈을 보장하는
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:52:docs/frameworks/sdd.md:27:`python3 tools/sdd/gbrain_project.py <command...>` 형식으로 실행한다.
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:53:docs/handoff/2026-10-19-manager-handoff.md:151:  `make sdd-infra` → `python3 tools/sdd/sdd_sync.py --no-gbrain` → `make gate CHANGE=…`.
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:54:docs/memory/README.md:3:파일 기반 memory가 정본이고 GBrain은 보조 검색 계층이다.
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:55:docs/memory/episodes/EP-TOS-20260730-004.md:3:change_id: serialize-project-gbrain-serve
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:56:docs/memory/episodes/EP-TOS-20260730-004.md:6:summary: project-local PGLite GBrain은 모든 MCP·CLI 진입을 exec 상속 kernel flock으로 직렬화하고 활성 소유자 contention은 advisory로 격리해야 한다
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:57:docs/memory/episodes/EP-TOS-20260730-004.md:12:`.sdd/gbrain-home`으로 `gbrain serve`를 띄웠다. 두 프로세스는 모두 살아 있었지만
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:58:docs/memory/episodes/EP-TOS-20260730-004.md:18:프로젝트별 `GBRAIN_HOME` 분리는 다른 저장소와의 충돌만 막는다. 같은 저장소의
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:59:docs/memory/episodes/EP-TOS-20260730-004.md:26:두 `gbrain serve`의 command, cwd, `GBRAIN_HOME`, open PGLite files와
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:60:docs/memory/episodes/EP-TOS-20260730-004.md:27:`.gbrain-lock/lock` PID를 교차검증했다. project wrapper가 별도 POSIX flock을
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:61:docs/memory/episodes/EP-TOS-20260730-004.md:29:실제 GBrain 프로세스가 종료되면 커널이 자동으로 소유권을 회수한다. 변경 전부터 살아
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:62:docs/memory/episodes/EP-TOS-20260730-004.md:32:heartbeat가 stale이면 PID 재사용/holder wedge일 수 있으므로 실제 GBrain의 token-checked
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:63:docs/memory/episodes/EP-TOS-20260730-004.md:35:실제 subprocess 회귀는 두 번째 `serve`가 실제 GBrain을 시작하지 않는 것, holder
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:64:docs/memory/episodes/EP-TOS-20260730-004.md:39:전후 어느 시점에 contention이 생겨도 GBrain freshness를 갱신하지 않고 CodeGraph
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:65:docs/memory/episodes/EP-TOS-20260730-004.md:43:busy로 끝났고, lock owner가 아닌 동일 홈의 중복 GBrain 자식만 SIGTERM으로 종료했다.
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:66:docs/memory/episodes/EP-TOS-20260730-004.md:57:에이전트에 동시 GBrain MCP를 제공하지도 않으며, 그 요구는 HTTP broker 또는 local
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:67:docs/memory/episodes/EP-TOS-20260730-004.md:59:부모 프로세스, `.gbrain-lock` 디렉터리를 자동 종료·삭제해도 된다는 승인도 아니다.
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:68:docs/memory/ledger.jsonl:4:{"change_id": "serialize-project-gbrain-serve", "created_at": "2026-07-30", "id": "EP-TOS-20260730-004", "project": "tossos", "promotion_evidence": null, "source_path": "episodes/EP-TOS-20260730-004.md", "status": "episodic", "summary": "project-local PGLite GBrain은 모든 MCP·CLI 진입을 exec 상속 kernel flock으로 직렬화하고 활성 소유자 contention은 advisory로 격리해야 한다"}
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:69:docs/pm/generated/00-master-tracker.md:11:    - STORY-TOS-a119 — Codex keeps its handoff fresh and starts GBrain once [archived] → `a119-codex-session-handoff-and-gbrain-startup`
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:70:docs/pm/generated/00-master-tracker.md:34:    - STORY-TOS-034 — Serialize project GBrain service ownership [archived] → `serialize-project-gbrain-serve`
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:71:docs/pm/generated/01-active-change-map.md:37:| `serialize-project-gbrain-serve` | STORY-TOS-034 | archived |
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:72:docs/pm/generated/01-active-change-map.md:119:| `a119-codex-session-handoff-and-gbrain-startup` | STORY-TOS-a119 | archived |
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:73:docs/pm/portfolio/stories/STORY-TOS-034.yaml:3:  "title": "Serialize project GBrain service ownership",
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:74:docs/pm/portfolio/stories/STORY-TOS-034.yaml:7:    "change_id": "serialize-project-gbrain-serve",
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:75:docs/pm/portfolio/stories/STORY-TOS-034.yaml:8:    "path": "openspec/changes/archive/2026-08-08-serialize-project-gbrain-serve"
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:76:docs/pm/portfolio/stories/STORY-TOS-034.yaml:10:  "acceptance": ["The serialize-project-gbrain-serve OpenSpec contract and tasks are satisfied"]
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:77:docs/pm/portfolio/stories/STORY-TOS-a119.yaml:3:  "title": "Codex keeps its handoff fresh and starts GBrain once",
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:78:docs/pm/portfolio/stories/STORY-TOS-a119.yaml:7:    "change_id": "a119-codex-session-handoff-and-gbrain-startup",
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:79:docs/pm/portfolio/stories/STORY-TOS-a119.yaml:8:    "path": "openspec/changes/archive/2026-09-25-a119-codex-session-handoff-and-gbrain-startup"
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:80:docs/pm/portfolio/stories/STORY-TOS-a119.yaml:13:    "record": "openspec/changes/a119-codex-session-handoff-and-gbrain-startup/proposal.md"
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:81:docs/pm/portfolio/stories/STORY-TOS-a119.yaml:18:    "A Codex workspace starts at most one TossOS GBrain MCP process for its project data home, leaving the wrapper's single-writer safety behavior unchanged",
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:82:docs/pm/portfolio/stories/STORY-TOS-a119.yaml:19:    "Regression tests cover the accepted Codex event coverage and the single Codex-owned GBrain registration",
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:83:openspec/changes/a087-a-protective-exit-is-a-market-order/analysis/gate-0.4-codegraph.md:7:  300초 타임아웃**(advisory, 미갱신 — 마지막 성공 2026-10-06 head `5ea91e15`). GBrain 은 `gbrain serve`(pid 23201)
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:84:openspec/changes/a100-wire-fill-to-broker-protection/review.md:329:- `make sdd-sync`는 hard index를 갱신하고 `all indexes current`로 종료(GBrain busy advisory만 유지)
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:85:openspec/changes/a100-wire-fill-to-broker-protection/tasks.md:58:  종료했다(GBrain busy는 advisory previous freshness 유지 경고).
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:86:openspec/changes/a166-account-shared-rate-limit/analysis/time-namespace-lot/review.md:91:2. 남은 gbrain 프로세스(pid 1223578)는 Manager 확인 시점에 이미 스스로 끝났고 HEAD 는 `8406e552f` 그대로 — 조치 없음, 기록만.
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:87:openspec/changes/a169-breakout-universes-are-compared-in-shadow/analysis/code-context/codegraph-baseline.md:14:  DB mtime 2026-10-28 05:46). **`make sdd-sync` 는 돌리지 않았다**(Manager 지시 — GBrain 단계의 `pull --ff-only` 가 worktree 를 전진시킴).
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:88:openspec/changes/a169-breakout-universes-are-compared-in-shadow/analysis/code-context/codegraphcontext-context.md:3:not-applicable: `make sdd-sync` 의 codegraphcontext 단계가 이 worktree 에서 incomplete 로 끝났다(같은 실행에서 gbrain sync 도
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:89:openspec/changes/a169-breakout-universes-are-compared-in-shadow/analysis/code-context/codegraphcontext-context.md:9:(2026-10-12)라 stale 이고 쓰지 않았다. GBrain MCP 는 이 세션에서 연결 실패(CONNECTION_CLOSED)였다 — 그 채널은 **안 봤다**.
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:90:openspec/changes/a169-breakout-universes-are-compared-in-shadow/analysis/daily-session-lot/preedit/preedit.md:9:- 기존 근거: `../../daily-session-research/provenance.md`의 checkedDir/checkedFile 및 probe.startSession AST와 source hash. `runlock`은 배타적이지 않고 `enginelock`은 수명 flock만 제공한다. accountbudget helper는 비공개·전용이며 export 또는 기존 경로 수정 없음. CodeGraphContext/GBrain 신규 색인 미실행, 후보 문맥은 source 및 연구 AST로 확인; 보조 그래프가 hard evidence를 대체하지 않는다.
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:91:openspec/changes/a169-breakout-universes-are-compared-in-shadow/review.md:92:- CodeGraphContext: not-applicable(색인 HEAD `9eea8bc2` stale, 미사용). GBrain: MCP 연결 실패 — 그 채널은 안 봤음.
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:92:openspec/changes/a169-breakout-universes-are-compared-in-shadow/review.md:151:- 안 본 채널: GBrain(MCP 연결 실패), CodeGraphContext(색인 stale — 작성자 기록과 같음). 엔진의 RANKING · STOCK 그룹 사용량은 안 셈.
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:93:openspec/changes/a169-breakout-universes-are-compared-in-shadow/review.md:198:- 기억/조사: ai-memory `a169 OR breakout OR universe`는 결과 0, GBrain은 `No brain configured`. `search-first` quick mode로 현재 저장소 코드·기존 OpenAPI 문서만 확인했다. 새 의존성·외부 구현 채택 없음. `impeccable`: N/A — 웹/콘솔 UI 변경 없음; CLI 보고서 계약은 spec·RED 목록으로만 검토했고, 사용자 지시상 렌더/시험은 실행하지 않았다.
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:94:openspec/specs/gbrain-codex-mcp-startup/spec.md:1:# gbrain-codex-mcp-startup Specification
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:95:openspec/specs/gbrain-codex-mcp-startup/spec.md:4:TBD - created by archiving change a119-codex-session-handoff-and-gbrain-startup. Update Purpose after archive.
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:96:openspec/specs/gbrain-codex-mcp-startup/spec.md:8:registration that starts the TossOS GBrain project wrapper for its project data
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:97:openspec/specs/gbrain-codex-mcp-startup/spec.md:9:home, and no registration that launches raw `gbrain` (which would bypass the
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:98:openspec/specs/gbrain-codex-mcp-startup/spec.md:16:- **WHEN** the Codex-owned configuration would enable two registrations for the same TossOS GBrain project wrapper and data home
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:99:openspec/specs/gbrain-codex-mcp-startup/spec.md:19:#### Scenario: A registration launches raw gbrain
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:100:openspec/specs/gbrain-codex-mcp-startup/spec.md:20:- **WHEN** a Codex-owned registration would start `gbrain` directly instead of the project wrapper
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:101:openspec/specs/sdd-workflow/spec.md:107:모든 신규 기능·동작 변경은 OpenSpec 계약, 현재 HEAD와 CodeGraph hard evidence, CodeGraphContext 보조 문맥, 기존 함수 내부 변경 시 Go AST·ast-grep Function Logic Map, Superpowers TDD, gstack 게이트 순서로 수행되어야 한다(SHALL). CodeGraphContext·GBrain·기억·관측 그래프는 advisory이며 OpenSpec, 현재 HEAD, 테스트, gstack을 대체해서는 안 된다(SHALL NOT).
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:102:openspec/specs/sdd-workflow/spec.md:564:파일 기반 episodic memory를 primary 정본으로 사용하고 GBrain을 의미 검색 보조 계층으로 사용해야 한다(SHALL). 기억은 검증 전 자동으로 canonical 승격되어서는 안 되며(SHALL NOT), 시크릿·개인정보·검증되지 않은 실거래 수익 결론을 저장해서는 안 된다(SHALL NOT).
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:103:openspec/specs/sdd-workflow/spec.md:605:### Requirement: 프로젝트 GBrain 단일 프로세스 소유권
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:104:openspec/specs/sdd-workflow/spec.md:606:The TossOS project-local GBrain wrapper SHALL serialize MCP and CLI processes
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:105:openspec/specs/sdd-workflow/spec.md:607:entering the same `GBRAIN_HOME` with a kernel-lifetime singleton lock. 살아 있는 소유자가
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:106:openspec/specs/sdd-workflow/spec.md:611:#### Scenario: 두 에이전트가 동시에 GBrain MCP를 시작한다
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:107:openspec/specs/sdd-workflow/spec.md:612:- **WHEN** 첫 번째 `gbrain serve`가 project singleton lock을 보유한 동안 두 번째 세션이 같은 wrapper로 `serve`를 시작하면
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:108:openspec/specs/sdd-workflow/spec.md:613:- **THEN** 두 번째 실행은 실제 GBrain/PGLite를 시작하지 않고 exit 75와 busy 진단을 반환한다
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:109:openspec/specs/sdd-workflow/spec.md:617:- **THEN** 커널은 소유권을 자동 회수하고 다음 wrapper 실행은 stale 파일 삭제 없이 GBrain을 시작할 수 있다
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:110:openspec/specs/sdd-workflow/spec.md:619:#### Scenario: 변경 전 GBrain 소유자가 남아 있다
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:111:openspec/specs/sdd-workflow/spec.md:624:- **WHEN** PGLite lock의 PID가 존재하더라도 `refreshed_at`이 GBrain steal grace보다 오래되었으면
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:112:openspec/specs/sdd-workflow/spec.md:625:- **THEN** wrapper는 lock을 삭제하지 않고 실제 GBrain 실행에 넘겨 upstream stale-lock recovery가 소유권을 판정하게 한다
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:113:openspec/specs/sdd-workflow/spec.md:627:### Requirement: GBrain contention의 advisory 격리
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:114:openspec/specs/sdd-workflow/spec.md:628:SDD synchronization SHALL execute GBrain commands through the project wrapper and
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:115:openspec/specs/sdd-workflow/spec.md:629:treat verified active-owner contention only as a GBrain freshness warning. 해당 contention은
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:116:openspec/specs/sdd-workflow/spec.md:631:contention 이외의 GBrain 오류는 기존 incomplete 진단을 유지해야 한다.
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:117:openspec/specs/sdd-workflow/spec.md:634:- **WHEN** project GBrain MCP가 singleton을 보유한 상태에서 SDD sync의 source probe가 실행되면
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:118:openspec/specs/sdd-workflow/spec.md:637:#### Scenario: GBrain 자체 오류가 발생한다
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:119:openspec/specs/sdd-workflow/spec.md:638:- **WHEN** singleton contention이 아닌 GBrain init, source registration 또는 sync 오류가 발생하면
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:120:openspec/specs/sdd-workflow/spec.md:639:- **THEN** SDD sync는 해당 GBrain 오류를 incomplete failure로 보고하고 GBrain freshness를 갱신하지 않는다
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:121:openspec/specs/sdd-workflow/spec.md:641:### Requirement: GBrain 중복 복구의 소유자 보존
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:122:openspec/specs/sdd-workflow/spec.md:642:Operational recovery SHALL cross-check command line, `GBRAIN_HOME`, and the PGLite
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:123:openspec/specs/sdd-workflow/spec.md:644:자동 복구는 동일 홈의 비소유 중복 `gbrain serve`에만 정상 종료 신호를 보낼 수 있으며,
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:124:openspec/specs/sdd-workflow/spec.md:648:- **WHEN** 동일 홈의 두 `gbrain serve` 중 한 PID만 PGLite lock owner로 확인되면
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:125:openspec/specs/sdd-workflow/spec.md:649:- **THEN** 복구 절차는 비소유 GBrain 자식에만 SIGTERM을 보내고 소유자와 부모 에이전트를 유지한다
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:126:scripts/memory-recall.sh:12:if command -v gbrain >/dev/null 2>&1; then
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:127:scripts/memory-recall.sh:13:  echo "[memory-recall] gbrain advisory: \"$QUERY\""
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:128:scripts/memory-recall.sh:14:  "$PYTHON_BIN" "$ROOT/tools/sdd/gbrain_project.py" search "$QUERY" 2>/dev/null || true
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:129:scripts/test_memory_scripts.py:14:    def test_recall_routes_gbrain_through_project_wrapper(self) -> None:
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:130:scripts/test_memory_scripts.py:23:            fake_gbrain = directory / "gbrain"
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:131:scripts/test_memory_scripts.py:24:            fake_gbrain.write_text("#!/usr/bin/env sh\nexit 0\n", encoding="utf-8")
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:132:scripts/test_memory_scripts.py:26:            fake_gbrain.chmod(0o700)
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:133:scripts/test_memory_scripts.py:44:            self.assertIn("tools/sdd/gbrain_project.py search query", calls)
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:134:tools/sdd/check_agent_config_sync.py:112:        "Bash(python3 tools/sdd/gbrain_project.py *)",
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:135:tools/sdd/check_agent_config_sync.py:114:        "mcp__gbrain__*",
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:136:tools/sdd/check_index_freshness.py:17:ADVISORY_INDEXES = ("codegraphcontext", "gbrain")
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:137:tools/sdd/gbrain_project.py:2:"""Run the shared GBrain CLI against TossOS' project-local data home."""
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:138:tools/sdd/gbrain_project.py:15:GBRAIN_HOME = ROOT / ".sdd" / "gbrain-home"
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:139:tools/sdd/gbrain_project.py:16:PROCESS_LOCK = GBRAIN_HOME / ".gbrain" / "tossos-process.lock"
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:140:tools/sdd/gbrain_project.py:17:CONFIG_FILE = GBRAIN_HOME / ".gbrain" / "config.json"
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:141:tools/sdd/gbrain_project.py:18:BRAIN_PATH = GBRAIN_HOME / ".gbrain" / "brain.pglite"
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:142:tools/sdd/gbrain_project.py:19:PGLITE_LOCK = BRAIN_PATH / ".gbrain-lock" / "lock"
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:143:tools/sdd/gbrain_project.py:21:BUSY_MARKER = "[gbrain-project] busy:"
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:144:tools/sdd/gbrain_project.py:40:    env["GBRAIN_HOME"] = str(GBRAIN_HOME)
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:145:tools/sdd/gbrain_project.py:66:        value = int(os.environ.get("GBRAIN_PGLITE_LOCK_STEAL_GRACE_SECONDS", ""))
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:146:tools/sdd/gbrain_project.py:90:    command = f"gbrain {subcommand}" if subcommand else "gbrain"
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:147:tools/sdd/gbrain_project.py:91:    home = metadata.get("home", str(GBRAIN_HOME))
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:148:tools/sdd/gbrain_project.py:104:    """Acquire the one kernel-owned entry lock for this project GBrain.
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:149:tools/sdd/gbrain_project.py:106:    The descriptor is deliberately inheritable so `execve(gbrain)` retains the
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:150:tools/sdd/gbrain_project.py:129:                    "home": str(GBRAIN_HOME),
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:151:tools/sdd/gbrain_project.py:136:        "command": "gbrain " + arguments[0],
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:152:tools/sdd/gbrain_project.py:137:        "home": str(GBRAIN_HOME),
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:153:tools/sdd/gbrain_project.py:153:    체크아웃 이름이 바뀌면 `GBRAIN_HOME` 은 `__file__` 에서 다시 계산되어 따라오는데,
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:154:tools/sdd/gbrain_project.py:154:    그 홈 **안의** `config.json` 이 쥔 절대경로는 혼자 뒤처진다. 그러면 gbrain 은
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:155:tools/sdd/gbrain_project.py:161:    in-memory 로 떨어져 조용히 휘발한다. gbrain 은 `GBRAIN_HOME` 자체도 절대경로만
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:156:tools/sdd/gbrain_project.py:165:    뜻하고, 그 선택은 이 래퍼가 아니라 `gbrain init` 이 내리는 것이다.
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:157:tools/sdd/gbrain_project.py:183:    executable = shutil.which("gbrain")
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:158:tools/sdd/gbrain_project.py:185:        print("gbrain is not installed; run make sdd-doctor", file=sys.stderr)
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:159:tools/sdd/gbrain_project.py:188:        print("usage: gbrain_project.py <gbrain args...>", file=sys.stderr)
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:160:tools/sdd/gbrain_project.py:199:        print(f"gbrain execution failed: {exc}", file=sys.stderr)
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:161:tools/sdd/sdd_doctor.py:22:    "gbrain": ("gbrain", "--version"),
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:162:tools/sdd/sdd_doctor.py:34:    ".gbrain-source",
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:163:tools/sdd/sdd_doctor.py:35:    "tools/sdd/gbrain_project.py",
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:164:tools/sdd/sdd_sync.py:14:from gbrain_project import (
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:165:tools/sdd/sdd_sync.py:17:    GBRAIN_HOME,
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:166:tools/sdd/sdd_sync.py:22:GBRAIN_WRAPPER = ROOT / "tools" / "sdd" / "gbrain_project.py"
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:167:tools/sdd/sdd_sync.py:24:# `gbrain sources list` answers these on stdout with returncode 0 when it cannot
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:168:tools/sdd/sdd_sync.py:25:# reach the engine at all. Measured 2026-07-28: a wedged `gbrain serve` kept the
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:169:tools/sdd/sdd_sync.py:54:    """`gbrain sources list` 가 이 source 아래에 찍은 로컬 경로를 읽어 돌려준다.
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:170:tools/sdd/sdd_sync.py:63:    호출자는 모름을 표류로 읽지 않는다. 옛 gbrain 이 경로를 안 찍기 때문이고,
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:171:tools/sdd/sdd_sync.py:82:def project_gbrain_command(*arguments: str) -> list[str]:
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:172:tools/sdd/sdd_sync.py:83:    return [sys.executable, str(GBRAIN_WRAPPER), *arguments]
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:173:tools/sdd/sdd_sync.py:86:def project_gbrain_busy(process: subprocess.CompletedProcess) -> bool:
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:174:tools/sdd/sdd_sync.py:91:def run_project_gbrain(
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:175:tools/sdd/sdd_sync.py:96:    command = project_gbrain_command(*arguments)
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:176:tools/sdd/sdd_sync.py:118:def report_project_gbrain_busy(process: subprocess.CompletedProcess) -> None:
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:177:tools/sdd/sdd_sync.py:121:        "[sdd-sync] WARN: GBrain advisory busy; "
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:178:tools/sdd/sdd_sync.py:146:def sync(full: bool = False, include_gbrain: bool = True) -> list[str]:
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:179:tools/sdd/sdd_sync.py:201:    if include_gbrain and shutil.which("gbrain"):
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:180:tools/sdd/sdd_sync.py:202:        source = (ROOT / ".gbrain-source").read_text(encoding="utf-8").strip()
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:181:tools/sdd/sdd_sync.py:203:        gbrain_env = project_environment()
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:182:tools/sdd/sdd_sync.py:204:        config_file = GBRAIN_HOME / ".gbrain" / "config.json"
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:183:tools/sdd/sdd_sync.py:206:            initialized = run_project_gbrain(
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:184:tools/sdd/sdd_sync.py:209:                env=gbrain_env,
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:185:tools/sdd/sdd_sync.py:211:            if initialized is not None and project_gbrain_busy(initialized):
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:186:tools/sdd/sdd_sync.py:212:                report_project_gbrain_busy(initialized)
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:187:tools/sdd/sdd_sync.py:216:                failures.append("gbrain project initialization")
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:188:tools/sdd/sdd_sync.py:221:                project_gbrain_command("sources", "list"),
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:189:tools/sdd/sdd_sync.py:227:                env=gbrain_env,
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:190:tools/sdd/sdd_sync.py:230:            failures.append("gbrain engine locked during source probe")
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:191:tools/sdd/sdd_sync.py:233:        if project_gbrain_busy(listed):
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:192:tools/sdd/sdd_sync.py:234:            report_project_gbrain_busy(listed)
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:193:tools/sdd/sdd_sync.py:241:            failures.append("gbrain engine unreachable")
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:194:tools/sdd/sdd_sync.py:247:                print(f"[sdd-sync] GBrain source probe failed: {detail}")
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:195:tools/sdd/sdd_sync.py:248:            failures.append("gbrain source probe")
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:196:tools/sdd/sdd_sync.py:254:                f"[sdd-sync] GBrain source {source!r} is registered at {drifted},"
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:197:tools/sdd/sdd_sync.py:257:                f"  python3 {GBRAIN_WRAPPER} sources remove {source}"
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:198:tools/sdd/sdd_sync.py:259:                f"  python3 {GBRAIN_WRAPPER} sources add {source} --path {ROOT}"
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:199:tools/sdd/sdd_sync.py:261:            failures.append("gbrain source path drifted")
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:200:tools/sdd/sdd_sync.py:265:            added = run_project_gbrain(
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:201:tools/sdd/sdd_sync.py:268:                env=gbrain_env,
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:202:tools/sdd/sdd_sync.py:270:            if added is not None and project_gbrain_busy(added):
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:203:tools/sdd/sdd_sync.py:271:                report_project_gbrain_busy(added)
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:204:tools/sdd/sdd_sync.py:275:                failures.append("gbrain source registration")
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:205:tools/sdd/sdd_sync.py:289:        synchronized = run_project_gbrain(
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:206:tools/sdd/sdd_sync.py:292:            env=gbrain_env,
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:207:tools/sdd/sdd_sync.py:294:        if synchronized is not None and project_gbrain_busy(synchronized):
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:208:tools/sdd/sdd_sync.py:295:            report_project_gbrain_busy(synchronized)
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:209:tools/sdd/sdd_sync.py:299:            failures.append("gbrain project sync")
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:210:tools/sdd/sdd_sync.py:301:            successes.add("gbrain")
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:211:tools/sdd/sdd_sync.py:302:    elif include_gbrain:
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:212:tools/sdd/sdd_sync.py:303:        failures.append("gbrain missing")
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:213:tools/sdd/sdd_sync.py:311:    parser.add_argument("--no-gbrain", action="store_true")
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:214:tools/sdd/sdd_sync.py:313:    failures = sync(args.full, not args.no_gbrain)
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:215:tools/sdd/test_ci_runs_portable_sdd_checks.py:28:#   sdd-doctor              : rtk·openspec·codegraph·gbrain 등 로컬 설치 도구를 본다
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:216:tools/sdd/test_codex_gbrain_registration.py:1:"""Codex 가 TossOS GBrain wrapper 를 정확히 하나의 등록으로만 띄우는지 고정하는 회귀 시험.
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:217:tools/sdd/test_codex_gbrain_registration.py:3:정적 시험(저장소 `.codex/config.toml`)과 호스트 로더 증거(`fixtures/codex_gbrain_registration.json`,
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:218:tools/sdd/test_codex_gbrain_registration.py:16:FIXTURE = Path(__file__).resolve().parent / "fixtures" / "codex_gbrain_registration.json"
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:219:tools/sdd/test_codex_gbrain_registration.py:17:WRAPPER = "tools/sdd/gbrain_project.py"
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:220:tools/sdd/test_codex_gbrain_registration.py:26:def launches_raw_gbrain(server: dict) -> bool:
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:221:tools/sdd/test_codex_gbrain_registration.py:27:    """wrapper 를 거치지 않고 gbrain 실행 파일을 직접 띄우는지 판정함(프로젝트 flock 우회)."""
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:222:tools/sdd/test_codex_gbrain_registration.py:28:    return Path(server.get("command", "")).name == "gbrain"
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:223:tools/sdd/test_codex_gbrain_registration.py:40:class CodexGbrainRegistrationTests(unittest.TestCase):
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:224:tools/sdd/test_codex_gbrain_registration.py:46:        self.assertEqual(enabled_wrapper_servers(self.config), ["gbrain"])
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:225:tools/sdd/test_codex_gbrain_registration.py:47:        server = self.config["mcp_servers"]["gbrain"]
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:226:tools/sdd/test_codex_gbrain_registration.py:52:        # raw `gbrain serve` 는 wrapper 의 kernel flock·exit 75 busy 계약을 건너뜀.
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:227:tools/sdd/test_codex_gbrain_registration.py:56:            if launches_raw_gbrain(server)
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:228:tools/sdd/test_codex_gbrain_registration.py:74:            + '\n[mcp_servers.gbrain_copy]\ncommand = "python3"\n'
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:229:tools/sdd/test_codex_gbrain_registration.py:77:        self.assertEqual(enabled_wrapper_servers(duplicate), ["gbrain", "gbrain_copy"])
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:230:tools/sdd/test_codex_gbrain_registration.py:83:            '[mcp_servers.raw]\ncommand = "/usr/local/bin/gbrain"\nargs = ["serve"]\n'
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:231:tools/sdd/test_codex_gbrain_registration.py:86:        self.assertTrue(launches_raw_gbrain(disabled["mcp_servers"]["raw"]))
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:232:tools/sdd/test_gbrain_project.py:13:from gbrain_project import GBRAIN_HOME, project_environment
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:233:tools/sdd/test_gbrain_project.py:16:class GBrainProjectTest(unittest.TestCase):
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:234:tools/sdd/test_gbrain_project.py:19:        self.assertEqual(env["GBRAIN_HOME"], str(GBRAIN_HOME))
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:235:tools/sdd/test_gbrain_project.py:21:            GBRAIN_HOME,
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:236:tools/sdd/test_gbrain_project.py:22:            GBRAIN_HOME.parents[1] / ".sdd" / "gbrain-home",
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:237:tools/sdd/test_gbrain_project.py:27:        script = root / "tools" / "sdd" / "gbrain_project.py"
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:238:tools/sdd/test_gbrain_project.py:29:        shutil.copyfile(Path(__file__).with_name("gbrain_project.py"), script)
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:239:tools/sdd/test_gbrain_project.py:31:        binary = Path(temporary) / "bin" / "gbrain"
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:240:tools/sdd/test_gbrain_project.py:36:            "with open(os.environ['GBRAIN_TEST_CALLS'], 'a', encoding='utf-8') as f:\n"
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:241:tools/sdd/test_gbrain_project.py:38:            "ready = os.environ.get('GBRAIN_TEST_READY')\n"
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:242:tools/sdd/test_gbrain_project.py:44:            "    print('fake-gbrain ' + ' '.join(sys.argv[1:]))\n",
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:243:tools/sdd/test_gbrain_project.py:51:        env["GBRAIN_TEST_CALLS"] = str(calls)
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:244:tools/sdd/test_gbrain_project.py:62:    def test_duplicate_serve_exits_busy_before_starting_second_gbrain(self) -> None:
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:245:tools/sdd/test_gbrain_project.py:66:            holder_env = env | {"GBRAIN_TEST_READY": str(ready)}
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:246:tools/sdd/test_gbrain_project.py:86:                self.assertIn("[gbrain-project] busy:", contender.stderr)
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:247:tools/sdd/test_gbrain_project.py:99:                env=env | {"GBRAIN_TEST_READY": str(ready)},
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:248:tools/sdd/test_gbrain_project.py:116:            self.assertIn("fake-gbrain version", completed.stdout)
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:249:tools/sdd/test_gbrain_project.py:124:                / "gbrain-home"
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:250:tools/sdd/test_gbrain_project.py:125:                / ".gbrain"
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:251:tools/sdd/test_gbrain_project.py:127:                / ".gbrain-lock"
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:252:tools/sdd/test_gbrain_project.py:135:                "command": "gbrain --token=must-not-leak serve",
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:253:tools/sdd/test_gbrain_project.py:149:            self.assertIn("command='gbrain serve'", completed.stderr)
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:254:tools/sdd/test_gbrain_project.py:152:            self.assertFalse(calls.exists(), "the real gbrain executable was invoked")
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:255:tools/sdd/test_gbrain_project.py:154:    def test_stale_legacy_heartbeat_is_left_for_gbrain_recovery(self) -> None:
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:256:tools/sdd/test_gbrain_project.py:160:                / "gbrain-home"
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:257:tools/sdd/test_gbrain_project.py:161:                / ".gbrain"
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:258:tools/sdd/test_gbrain_project.py:163:                / ".gbrain-lock"
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:259:tools/sdd/test_gbrain_project.py:171:                "command": "gbrain serve",
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:260:tools/sdd/test_gbrain_project.py:184:            self.assertIn("fake-gbrain version", completed.stdout)
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:261:tools/sdd/test_gbrain_project.py:209:                / "gbrain-home"
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:262:tools/sdd/test_gbrain_project.py:210:                / ".gbrain"
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:263:tools/sdd/test_gbrain_project.py:214:            self.assertIn('"command": "gbrain auth"', metadata)
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:264:tools/sdd/test_gbrain_project.py:219:    # 2026-09-05 에 실제로 그랬다: 워크트리를 옮기자 래퍼는 `GBRAIN_HOME` 을
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:265:tools/sdd/test_gbrain_project.py:221:    # 절대경로를 쥐고 있어서 gbrain 이 저장소 밖에 브레인을 새로 팠다. 42MB 짜리
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:266:tools/sdd/test_gbrain_project.py:227:    # 휘발한다. gbrain 은 `GBRAIN_HOME` 자체도 절대경로만 받는다.
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:267:tools/sdd/test_gbrain_project.py:234:            home = script.parents[2] / ".sdd" / "gbrain-home" / ".gbrain"
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:268:tools/sdd/test_gbrain_project.py:236:            stale = "/mnt/D/project/axipient/TossOS/.sdd/gbrain-home/.gbrain/brain.pglite"
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:269:tools/sdd/test_gbrain_project.py:270:    # (gbrain 의 pglite 엔진이 그렇게 읽는다). 래퍼가 친절하게 채우면 사람이 고른
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:270:tools/sdd/test_gbrain_project.py:277:            home = script.parents[2] / ".sdd" / "gbrain-home" / ".gbrain"
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:271:tools/sdd/test_sdd_doctor.py:308:            failures = sdd_sync.sync(include_gbrain=True)
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:272:tools/sdd/test_sdd_doctor.py:311:        self.assertIn("gbrain missing", failures)
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:273:tools/sdd/test_sdd_sync.py:18:    """`gbrain sources list` can fail while exiting 0.
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:274:tools/sdd/test_sdd_sync.py:20:    Measured 2026-07-28: a wedged `gbrain serve` held the project lock and kept
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:275:tools/sdd/test_sdd_sync.py:22:    answered `gbrain sources: connect timed out.` on stdout with returncode 0.
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:276:tools/sdd/test_sdd_sync.py:25:    `sources add`. That said `gbrain source registration` failed, which is the
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:277:tools/sdd/test_sdd_sync.py:33:            args=["gbrain", "sources", "list"],
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:278:tools/sdd/test_sdd_sync.py:48:                failures = sdd_sync.sync(include_gbrain=False)
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:279:tools/sdd/test_sdd_sync.py:55:        listed = self.completed("gbrain sources: connect timed out.\n")
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:280:tools/sdd/test_sdd_sync.py:84:            probe.return_value = self.completed("gbrain sources: connect timed out.\n")
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:281:tools/sdd/test_sdd_sync.py:88:        self.assertIn("gbrain engine unreachable", failures)
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:282:tools/sdd/test_sdd_sync.py:89:        self.assertNotIn("gbrain source registration", failures)
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:283:tools/sdd/test_sdd_sync.py:90:        self.assertNotIn("gbrain project sync", failures)
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:284:tools/sdd/test_sdd_sync.py:91:        gbrain_calls = [
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:285:tools/sdd/test_sdd_sync.py:92:            call.args[0] for call in run.call_args_list if call.args[0][0] == "gbrain"
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:286:tools/sdd/test_sdd_sync.py:94:        self.assertEqual(gbrain_calls, [], "a command ran against a dead engine")
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:287:tools/sdd/test_sdd_sync.py:98:            args=["gbrain-project", "sources", "list"],
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:288:tools/sdd/test_sdd_sync.py:120:        self.assertIn("gbrain source probe", failures)
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:289:tools/sdd/test_sdd_sync.py:121:        gbrain_calls = [
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:290:tools/sdd/test_sdd_sync.py:124:            if "gbrain" in " ".join(call.args[0])
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:291:tools/sdd/test_sdd_sync.py:126:        self.assertEqual(gbrain_calls, [])
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:292:tools/sdd/test_sdd_sync.py:132:            wrapper = root / "tools" / "sdd" / "gbrain_project.py"
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:293:tools/sdd/test_sdd_sync.py:135:                Path(__file__).with_name("gbrain_project.py"),
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:294:tools/sdd/test_sdd_sync.py:138:            binary = Path(temporary) / "bin" / "gbrain"
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:295:tools/sdd/test_sdd_sync.py:151:            with mock.patch.object(sdd_sync, "GBRAIN_WRAPPER", wrapper):
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:296:tools/sdd/test_sdd_sync.py:152:                completed = sdd_sync.run_project_gbrain(
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:297:tools/sdd/test_sdd_sync.py:160:        self.assertFalse(sdd_sync.project_gbrain_busy(completed))
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:298:tools/sdd/test_sdd_sync.py:162:    def test_active_project_owner_is_advisory_and_skips_all_gbrain_work(self) -> None:
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:299:tools/sdd/test_sdd_sync.py:164:            args=["gbrain-project", "sources", "list"],
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:300:tools/sdd/test_sdd_sync.py:168:                "[gbrain-project] busy: owner pid=123 command='gbrain serve' "
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:301:tools/sdd/test_sdd_sync.py:169:                "home=/tmp/project/.sdd/gbrain-home\n"
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:302:tools/sdd/test_sdd_sync.py:200:        self.assertEqual(probe_command[1], str(sdd_sync.GBRAIN_WRAPPER))
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:303:tools/sdd/test_sdd_sync.py:202:        gbrain_calls = [
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:304:tools/sdd/test_sdd_sync.py:205:            if "gbrain" in " ".join(call.args[0])
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:305:tools/sdd/test_sdd_sync.py:207:        self.assertEqual(gbrain_calls, [])
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:306:tools/sdd/test_sdd_sync.py:222:            args=["gbrain-project", "sync"],
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:307:tools/sdd/test_sdd_sync.py:225:            stderr="[gbrain-project] busy: owner pid=456 command='gbrain serve'\n",
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:308:tools/sdd/test_sdd_sync.py:249:    def test_failed_source_registration_cannot_record_gbrain_freshness(self) -> None:
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:309:tools/sdd/test_sdd_sync.py:258:            args=["gbrain-project", "sources", "add"],
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:310:tools/sdd/test_sdd_sync.py:264:            args=["gbrain-project", "sync"],
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:311:tools/sdd/test_sdd_sync.py:293:        self.assertIn("gbrain source registration", failures)
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:312:tools/sdd/test_sdd_sync.py:336:            failures = sdd_sync.sync(full=full, include_gbrain=False)
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:313:tools/sdd/test_sdd_sync.py:426:    gbrain 이 요구하는 복구가 파괴적(remove 가 페이지까지 지운다)이라 사람의 승인
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:314:tools/sdd/test_sdd_sync.py:432:            args=["gbrain", "sources", "list"],
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:315:tools/sdd/test_sdd_sync.py:456:        """옛 gbrain 은 경로를 안 찍는다. 그때는 '표류 아님'이 아니라 '모름'이다."""
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:316:tools/sdd/test_sdd_sync.py:475:        self.assertIn("gbrain source path drifted", failures)
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:317:tools/sdd/test_sdd_sync.py:476:        gbrain_calls = [
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:318:tools/sdd/test_sdd_sync.py:479:            if "gbrain" in " ".join(call.args[0])
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:319:tools/sdd/test_sdd_sync.py:482:            gbrain_calls, [], "표류한 등록에 대고 add/sync 를 불렀다"
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/rg-gbrain-refs.txt:320:tools/sdd/test_sdd_sync.py:497:        self.assertNotIn("gbrain source path drifted", failures)
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/green.txt:2:$ cd tools/sdd && python3 -m unittest -v test_sdd_without_gbrain test_sdd_sync test_sdd_doctor test_index_freshness
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/green.txt:3:test_claude_mcp_registers_no_gbrain_server (test_sdd_without_gbrain.AgentConfigWithoutGBrainTest.test_claude_mcp_registers_no_gbrain_server) ... ok
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/green.txt:4:test_claude_settings_allow_no_gbrain_command (test_sdd_without_gbrain.AgentConfigWithoutGBrainTest.test_claude_settings_allow_no_gbrain_command) ... ok
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/green.txt:5:test_codex_config_registers_no_gbrain_server (test_sdd_without_gbrain.AgentConfigWithoutGBrainTest.test_codex_config_registers_no_gbrain_server) ... ok
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/green.txt:6:test_doctor_passes_without_gbrain_or_its_source_file (test_sdd_without_gbrain.DoctorWithoutGBrainTest.test_doctor_passes_without_gbrain_or_its_source_file) ... ok
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/green.txt:7:test_a_fresh_hard_index_passes_without_any_gbrain_warning (test_sdd_without_gbrain.FreshnessWithoutGBrainTest.test_a_fresh_hard_index_passes_without_any_gbrain_warning) ... ok
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/green.txt:8:test_a_stale_hard_index_still_fails (test_sdd_without_gbrain.FreshnessWithoutGBrainTest.test_a_stale_hard_index_still_fails) ... ok
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/green.txt:9:test_a_missing_codegraph_still_fails (test_sdd_without_gbrain.SyncWithoutGBrainTest.test_a_missing_codegraph_still_fails) ... ok
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/green.txt:10:test_gbrain_missing_from_path_is_not_a_failure (test_sdd_without_gbrain.SyncWithoutGBrainTest.test_gbrain_missing_from_path_is_not_a_failure) ... ok
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/green.txt:11:test_gbrain_on_path_is_never_called (test_sdd_without_gbrain.SyncWithoutGBrainTest.test_gbrain_on_path_is_never_called) ... ok
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/green.txt:12:test_the_removed_no_gbrain_flag_is_rejected (test_sdd_without_gbrain.SyncWithoutGBrainTest.test_the_removed_no_gbrain_flag_is_rejected) ... ok
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/red.txt:2:$ cd tools/sdd && python3 -m unittest -v test_sdd_without_gbrain
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/red.txt:3:test_claude_mcp_registers_no_gbrain_server (test_sdd_without_gbrain.AgentConfigWithoutGBrainTest.test_claude_mcp_registers_no_gbrain_server) ... FAIL
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/red.txt:4:test_claude_settings_allow_no_gbrain_command (test_sdd_without_gbrain.AgentConfigWithoutGBrainTest.test_claude_settings_allow_no_gbrain_command) ... FAIL
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/red.txt:5:test_codex_config_registers_no_gbrain_server (test_sdd_without_gbrain.AgentConfigWithoutGBrainTest.test_codex_config_registers_no_gbrain_server) ... FAIL
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/red.txt:6:test_doctor_passes_without_gbrain_or_its_source_file (test_sdd_without_gbrain.DoctorWithoutGBrainTest.test_doctor_passes_without_gbrain_or_its_source_file) ... FAIL
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/red.txt:7:test_a_fresh_hard_index_passes_without_any_gbrain_warning (test_sdd_without_gbrain.FreshnessWithoutGBrainTest.test_a_fresh_hard_index_passes_without_any_gbrain_warning) ... FAIL
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/red.txt:8:test_a_stale_hard_index_still_fails (test_sdd_without_gbrain.FreshnessWithoutGBrainTest.test_a_stale_hard_index_still_fails) ... FAIL
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/red.txt:9:test_a_missing_codegraph_still_fails (test_sdd_without_gbrain.SyncWithoutGBrainTest.test_a_missing_codegraph_still_fails) ... FAIL
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/red.txt:10:test_gbrain_missing_from_path_is_not_a_failure (test_sdd_without_gbrain.SyncWithoutGBrainTest.test_gbrain_missing_from_path_is_not_a_failure) ... FAIL
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/red.txt:11:test_gbrain_on_path_is_never_called (test_sdd_without_gbrain.SyncWithoutGBrainTest.test_gbrain_on_path_is_never_called) ... ERROR
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/red.txt:12:test_the_removed_no_gbrain_flag_is_rejected (test_sdd_without_gbrain.SyncWithoutGBrainTest.test_the_removed_no_gbrain_flag_is_rejected) ... FAIL
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/red.txt:15:ERROR: test_gbrain_on_path_is_never_called (test_sdd_without_gbrain.SyncWithoutGBrainTest.test_gbrain_on_path_is_never_called)
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/red.txt:18:  File "/home/daniel/tossos-work/a214/tools/sdd/test_sdd_without_gbrain.py", line 62, in test_gbrain_on_path_is_never_called
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/red.txt:21:  File "/home/daniel/tossos-work/a214/tools/sdd/test_sdd_without_gbrain.py", line 45, in sync_in
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/red.txt:25:    source = (ROOT / ".gbrain-source").read_text(encoding="utf-8").strip()
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/red.txt:33:FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmp20s69dnc/.gbrain-source'
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/red.txt:36:FAIL: test_claude_mcp_registers_no_gbrain_server (test_sdd_without_gbrain.AgentConfigWithoutGBrainTest.test_claude_mcp_registers_no_gbrain_server)
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/red.txt:39:  File "/home/daniel/tossos-work/a214/tools/sdd/test_sdd_without_gbrain.py", line 150, in test_claude_mcp_registers_no_gbrain_server
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/red.txt:40:    self.assertNotIn("gbrain", json.dumps(servers).lower())
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/red.txt:41:AssertionError: 'gbrain' unexpectedly found in '{"codegraph": {"command": "codegraph", "args": ["serve", "--mcp", "--path", ".", "--no-watch"]}, "gbrain": {"command": "python3", "args": ["tools/sdd/gbrain_project.py", "serve"]}}'
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/red.txt:44:FAIL: test_claude_settings_allow_no_gbrain_command (test_sdd_without_gbrain.AgentConfigWithoutGBrainTest.test_claude_settings_allow_no_gbrain_command)
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/red.txt:47:  File "/home/daniel/tossos-work/a214/tools/sdd/test_sdd_without_gbrain.py", line 162, in test_claude_settings_allow_no_gbrain_command
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/red.txt:48:    self.assertEqual([entry for entry in allowed if "gbrain" in entry.lower()], [])
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/red.txt:49:AssertionError: Lists differ: ['Bash(python3 tools/sdd/gbrain_project.py search *)'] != []
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/red.txt:53:'Bash(python3 tools/sdd/gbrain_project.py search *)'
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/red.txt:55:- ['Bash(python3 tools/sdd/gbrain_project.py search *)']
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/red.txt:59:FAIL: test_codex_config_registers_no_gbrain_server (test_sdd_without_gbrain.AgentConfigWithoutGBrainTest.test_codex_config_registers_no_gbrain_server)
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/red.txt:62:  File "/home/daniel/tossos-work/a214/tools/sdd/test_sdd_without_gbrain.py", line 156, in test_codex_config_registers_no_gbrain_server
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/red.txt:63:    self.assertNotIn("gbrain", json.dumps(servers).lower())
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/red.txt:64:AssertionError: 'gbrain' unexpectedly found in '{"codegraph": {"command": "codegraph", "args": ["serve", "--mcp", "--path", ".", "--no-watch"], "tools": {"codegraph_callers": {"approval_mode": "approve"}, "codegraph_impact": {"approval_mode": "approve"}, "codegraph_node": {"approval_mode": "approve"}, "codegraph_context": {"approval_mode": "approve"}, "codegraph_explore": {"approval_mode": "approve"}}}, "gbrain": {"command": "python3", "args": ["tools/sdd/gbrain_project.py", "serve"]}}'
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/red.txt:67:FAIL: test_doctor_passes_without_gbrain_or_its_source_file (test_sdd_without_gbrain.DoctorWithoutGBrainTest.test_doctor_passes_without_gbrain_or_its_source_file)
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/red.txt:70:  File "/home/daniel/tossos-work/a214/tools/sdd/test_sdd_without_gbrain.py", line 113, in test_doctor_passes_without_gbrain_or_its_source_file
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/red.txt:79:  FAIL gbrain: missing; install gbrain
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/red.txt:91:  FAIL .gbrain-source: missing
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/red.txt:92:  FAIL tools/sdd/gbrain_project.py: missing
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/red.txt:100:FAIL: test_a_fresh_hard_index_passes_without_any_gbrain_warning (test_sdd_without_gbrain.FreshnessWithoutGBrainTest.test_a_fresh_hard_index_passes_without_any_gbrain_warning)
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/red.txt:103:  File "/home/daniel/tossos-work/a214/tools/sdd/test_sdd_without_gbrain.py", line 136, in test_a_fresh_hard_index_passes_without_any_gbrain_warning
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/red.txt:104:    self.assertNotIn("gbrain", printed.lower())
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/red.txt:105:AssertionError: 'gbrain' unexpectedly found in '[index-freshness] warn: codegraphcontext advisory index is missing or stale\n[index-freshness] warn: gbrain advisory index is missing or stale\n[index-freshness] codegraph hard-evidence index matches the worktree\n'
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/red.txt:108:FAIL: test_a_stale_hard_index_still_fails (test_sdd_without_gbrain.FreshnessWithoutGBrainTest.test_a_stale_hard_index_still_fails)
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/red.txt:111:  File "/home/daniel/tossos-work/a214/tools/sdd/test_sdd_without_gbrain.py", line 142, in test_a_stale_hard_index_still_fails
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/red.txt:112:    self.assertNotIn("gbrain", printed.lower())
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/red.txt:113:AssertionError: 'gbrain' unexpectedly found in '[index-freshness] warn: codegraphcontext advisory index is missing or stale\n[index-freshness] warn: gbrain advisory index is missing or stale\n[index-freshness] fail: codegraph hard-evidence index is missing or stale; run `make sdd-sync`\n'
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/red.txt:116:FAIL: test_a_missing_codegraph_still_fails (test_sdd_without_gbrain.SyncWithoutGBrainTest.test_a_missing_codegraph_still_fails)
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/red.txt:119:  File "/home/daniel/tossos-work/a214/tools/sdd/test_sdd_without_gbrain.py", line 71, in test_a_missing_codegraph_still_fails
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/red.txt:121:AssertionError: Lists differ: ['codegraph missing', 'gbrain missing'] != ['codegraph missing']
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/red.txt:125:'gbrain missing'
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/red.txt:127:- ['codegraph missing', 'gbrain missing']
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/red.txt:131:FAIL: test_gbrain_missing_from_path_is_not_a_failure (test_sdd_without_gbrain.SyncWithoutGBrainTest.test_gbrain_missing_from_path_is_not_a_failure)
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/red.txt:134:  File "/home/daniel/tossos-work/a214/tools/sdd/test_sdd_without_gbrain.py", line 55, in test_gbrain_missing_from_path_is_not_a_failure
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/red.txt:136:AssertionError: Lists differ: ['gbrain missing'] != []
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/red.txt:140:'gbrain missing'
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/red.txt:142:- ['gbrain missing']
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/red.txt:146:FAIL: test_the_removed_no_gbrain_flag_is_rejected (test_sdd_without_gbrain.SyncWithoutGBrainTest.test_the_removed_no_gbrain_flag_is_rejected)
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/red.txt:149:  File "/home/daniel/tossos-work/a214/tools/sdd/test_sdd_without_gbrain.py", line 80, in test_the_removed_no_gbrain_flag_is_rejected
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/red.txt:172:'/home/daniel/tossos-work/a214/tools/sdd/gbrain_project.py search query'
+[이 change 문서] openspec/changes/a214-gbrain-removal/analysis/tdd/red.txt:180:-  '/home/daniel/tossos-work/a214/tools/sdd/gbrain_project.py search query']
+[이 change 문서] openspec/changes/a214-gbrain-removal/proposal.md:1:# a214 — GBrain 을 TossOS 개발 도구에서 제거한다
+[이 change 문서] openspec/changes/a214-gbrain-removal/proposal.md:4:> 증거: `analysis/evidence.md`(Opus, 커밋 `2dbe9357d`). 사용자 결정: 2026-12-02 「이대로」(도구 · 기억 처분 — GBrain 제거), 2026-12-03 「a214 진행」.
+[이 change 문서] openspec/changes/a214-gbrain-removal/proposal.md:10:| `make sdd-sync` 의 GBrain 단계가 1800초 시한에 반복 실패한다 — 2026-12-02 실측 30분 46초, a216 종결에서도 `incomplete: - gbrain project sync`(rc 2) | evidence §Q2, a216 archive `analysis/gate/sdd-sync.log` |
+[이 change 문서] openspec/changes/a214-gbrain-removal/proposal.md:11:| GBrain 은 advisory 다 — 게이트는 stale WARN 만 내고 rc 에 넣지 않는다. 그런데 `sdd_doctor` 는 `gbrain` 을 **필수 도구**로 요구한다 | `check_index_freshness.check()` 118-120, `sdd_doctor.TOOLS` 22(evidence §Q2) |
+[이 change 문서] openspec/changes/a214-gbrain-removal/proposal.md:13:| 기억 역할은 2026-12-02 에 다시 정했다: ai-memory = 단기, Hindsight = 장기 정본, 파일 기억 = episodic. GBrain 에 남은 역할이 없다 | 전역 지침 「TossOS exception」 |
+[이 change 문서] openspec/changes/a214-gbrain-removal/proposal.md:17:1. **동작 경로에서 GBrain 을 뺀다**: `tools/sdd/gbrain_project.py` 삭제, `sdd_sync.sync` 의 GBrain 블록과 `--no-gbrain`/`include_gbrain` 인자 삭제(옛 플래그는 argparse 오류 — 호환 분기를 두지 않음), `sdd_doctor` 의 필수 도구 · 파일 목록에서 `gbrain` · `.gbrain-source` 삭제, `check_index_freshness.ADVISORY_INDEXES` 에서 GBrain 삭제, `scripts/memory-recall.sh` 의 GBrain 경로 삭제, `.mcp.json` · `.codex/config.toml` · `.claude/settings.json` 의 GBrain 등록 삭제, `.gbrain-source` 삭제, Makefile 주석.
+[이 change 문서] openspec/changes/a214-gbrain-removal/proposal.md:18:2. **시험**: GBrain 전용 시험 파일 둘과 그 fixture 삭제, `test_sdd_sync.py` 의 GBrain 시험 삭제 · 남는 시험 인자 수정, `test_sdd_doctor.py` · `test_index_freshness.py`(27 · 47 의 경고 수 — 파일에 "gbrain" 글자가 없는 숨은 결합) · `scripts/test_memory_scripts.py` 수정. 「GBrain 없이 sync · doctor · freshness 가 통과한다」를 시험으로 고정.
+[이 change 문서] openspec/changes/a214-gbrain-removal/proposal.md:19:3. **정본 지침**: `CLAUDE.md` 「GBrain Search Guidance」 절과 `setup-gbrain` 라우팅 줄 삭제(검색은 `rg` · CodeGraph), `.claude/CLAUDE.md` 의 GBrain 줄(SDD_SHARED 안 150 · 밖 244), `.codex/agents.md` 는 `check_agent_config_sync.py --generate` 로 재생성, `AGENTS.md`, `docs/WORKFLOW.md`(「GBrain 단일 프로세스와 busy 복구」 절 포함), `docs/frameworks/sdd.md`, `docs/memory/README.md`.
+[이 change 문서] openspec/changes/a214-gbrain-removal/proposal.md:20:4. **정본 spec**: `gbrain-codex-mcp-startup` capability 폐기(요구 둘 REMOVED + `retire_capabilities: true` — 없으면 archive 가 「Spec must have at least one requirement」로 멈춤, evidence §Q3 실측), `sdd-workflow` 의 GBrain 요구 셋 REMOVED, 「두 계층 기억」 MODIFIED.
+[이 change 문서] openspec/changes/a214-gbrain-removal/proposal.md:24:- **데이터 삭제**: `.sdd/gbrain-home/`(약 3.7 G)은 지우지 않는다 — 되돌릴 수 없으므로 병합 뒤 사람이 따로 결정. 그래서 `.gitignore:76` 은 남긴다(지우면 데이터가 fingerprint 계산과 실수 커밋에 노출됨).
+[이 change 문서] openspec/changes/a214-gbrain-removal/proposal.md:25:- **전역 gbrain**: `~/.bun/bin/gbrain` · `~/.gbrain` 은 ArkOS · StockOS 가 쓴다 — 건드리지 않는다. 비추적 `.claude/settings.local.json` 정리는 사람 결정.
+[이 change 문서] openspec/changes/a214-gbrain-removal/proposal.md:26:- `check_agent_config_sync` 의 GBrain 거부 목록 2줄은 **유지**(GBrain 등록이 Codex 설정에 다시 들어오는 것을 막는 가드).
+[이 change 문서] openspec/changes/a214-gbrain-removal/proposal.md:27:- 「Full SDD 권위 계층」 요구(435줄)는 고치지 않는다 — 「CodeGraphContext·GBrain·기억·관측 그래프는 advisory」 문장은 제거 뒤에도 참이다.
+[이 change 문서] openspec/changes/a214-gbrain-removal/proposal.md:34:- `gbrain-codex-mcp-startup`: TossOS 가 GBrain MCP 를 등록 · 기동하지 않으므로 폐기.
+[이 change 문서] openspec/changes/a214-gbrain-removal/proposal.md:37:- `sdd-workflow`: GBrain 단일 프로세스 · contention · 중복 복구 요구 삭제, 「두 계층 기억」에서 GBrain 보조 계층 의무 삭제.
+[이 change 문서] openspec/changes/a214-gbrain-removal/proposal.md:42:- **게이트 판정 입력이 바뀐다**: doctor 의 필수 도구 목록과 ⑥ 의 advisory 색인 목록. 그래서 리뷰는 「GBrain 이 없는 기계에서 doctor · sdd-check · gate ⑥ 이 통과하고, CodeGraph stale 은 여전히 FAIL 한다」를 확인해야 한다.
+[이 change 문서] openspec/changes/a214-gbrain-removal/review.md:7:  (`analysis/ast-evidence/sdd_sync-branches.txt` — `sync()` 의 이른 `return failures` 10 개가 전부 GBrain if(201-303) 안).
+[이 change 문서] openspec/changes/a214-gbrain-removal/review.md:18:1. `tools/sdd/sdd_sync.py::sync` — 인자 `include_gbrain` 제거, GBrain if 블록(201-303) 삭제. codegraph · CGC 갈래와 304 `record_index_state(successes)` · 305 `return failures` 는 그대로.
+[이 change 문서] openspec/changes/a214-gbrain-removal/review.md:19:2. `tools/sdd/sdd_sync.py::main` — `--no-gbrain` 인자 삭제, `sync(args.full)`. 옛 플래그는 argparse 오류(rc 2) — 호환 분기 없음(Manager 결정).
+[이 change 문서] openspec/changes/a214-gbrain-removal/review.md:21:통째 삭제(본문 편집 아님): `sdd_sync.py` 의 `probe_unreachable` · `source_registered` · `registered_path` · `project_gbrain_command` ·
+[이 change 문서] openspec/changes/a214-gbrain-removal/review.md:22:`project_gbrain_busy` · `run_project_gbrain` · `report_project_gbrain_busy`, 모듈 줄 `import sys` · `from gbrain_project import …` · `GBRAIN_WRAPPER` ·
+[이 change 문서] openspec/changes/a214-gbrain-removal/review.md:23:`UNREACHABLE_MARKERS`; `tools/sdd/gbrain_project.py` 전체.
+[이 change 문서] openspec/changes/a214-gbrain-removal/review.md:25:바꾸지 않는 것: `tools/sdd/check_agent_config_sync.py::check` 의 GBrain 거부 목록 2 줄(Manager 결정 — Codex/Claude 설정에 GBrain 자동 승인이 다시 들어오는 것을 막는 가드).
+[이 change 문서] openspec/changes/a214-gbrain-removal/review.md:28:3. `test_sdd_sync.SourceProbeTest.test_context_stats_timeout_preserves_only_successful_hard_index` — `include_gbrain=False` 인자 제거, **`CodeGraphContextFlagTest` 로 옮김**
+[이 change 문서] openspec/changes/a214-gbrain-removal/review.md:29:   (이유: `SourceProbeTest` 의 나머지 9 시험이 모두 GBrain 이라 클래스가 통째로 사라지고, 이 시험의 대상은 CGC stats 시한이다).
+[이 change 문서] openspec/changes/a214-gbrain-removal/review.md:30:4. `test_sdd_sync.CodeGraphContextFlagTest.sync_with_flag` — `include_gbrain=False` 인자 제거.
+[이 change 문서] openspec/changes/a214-gbrain-removal/review.md:31:5. `test_sdd_doctor.SDDDoctorTests.test_sync_reports_all_missing_indexers` — `include_gbrain=True` 인자와 `"gbrain missing"` 단언 제거.
+[이 change 문서] openspec/changes/a214-gbrain-removal/review.md:33:   경고 수 2 → 1(`ADVISORY_INDEXES` 길이에 묶인 숨은 결합, 파일에 "gbrain" 글자 없음).
+[이 change 문서] openspec/changes/a214-gbrain-removal/review.md:34:7. `scripts/test_memory_scripts.MemoryScriptTests.test_recall_routes_gbrain_through_project_wrapper` — GBrain 없는 경로로 다시 씀(Manager 결정):
+[이 change 문서] openspec/changes/a214-gbrain-removal/review.md:35:   가짜 gbrain 이 PATH 에 있어도 `memory_index.py search` 만 부르고 `gbrain_project.py` 는 안 부른다.
+[이 change 문서] openspec/changes/a214-gbrain-removal/review.md:37:삭제하는 시험: `tools/sdd/test_gbrain_project.py`(8) · `tools/sdd/test_codex_gbrain_registration.py`(5) + `tools/sdd/fixtures/codex_gbrain_registration.json`,
+[이 change 문서] openspec/changes/a214-gbrain-removal/review.md:38:`test_sdd_sync.py` 의 `SourceProbeTest` GBrain 9 · `SourcePathDriftTest` 4.
+[이 change 문서] openspec/changes/a214-gbrain-removal/review.md:42:- `tools/sdd/sdd_doctor.py::TOOLS` — `"gbrain"` 삭제. `FILES` — `.gbrain-source` · `tools/sdd/gbrain_project.py` 삭제(`.gbrain-source` 파일 삭제와 짝).
+[이 change 문서] openspec/changes/a214-gbrain-removal/review.md:43:- `tools/sdd/check_index_freshness.py::ADVISORY_INDEXES` — `("codegraphcontext", "gbrain")` → `("codegraphcontext",)`.
+[이 change 문서] openspec/changes/a214-gbrain-removal/review.md:47:- **`make sdd-doctor` 필수 도구 · 파일 목록** — gbrain 실행 파일 · `.gbrain-source` · wrapper 가 빠진다. gate ⑥(`make sdd-check`)이 이 doctor 를 먼저 부른다.
+[이 change 문서] openspec/changes/a214-gbrain-removal/review.md:48:  결과: GBrain 이 없는 기계에서 doctor 가 FAIL 하던 것이 통과로 바뀐다(이전엔 필수). 다른 필수 도구(rtk · openspec · codegraph · ast-grep 등)는 그대로.
+[이 change 문서] openspec/changes/a214-gbrain-removal/review.md:49:- **gate ⑥ 의 advisory 색인 목록** — `[index-freshness] WARN: gbrain advisory index is missing or stale` 가 사라진다. WARN 은 원래 rc 에 안 들어가므로 판정 불변.
+[이 change 문서] openspec/changes/a214-gbrain-removal/review.md:51:- **`make sdd-sync` 의 rc** — 이전에는 GBrain 이 없으면 `gbrain missing`, 있으면 1800 초 sync 실패로 incomplete(rc 1). 이제 codegraph(+ `TOSSOS_CGC_ENABLED=1` 일 때 CGC)만 rc 를 정한다.
+[이 change 문서] openspec/changes/a214-gbrain-removal/review.md:52:  `.sdd/index-state.json` 의 옛 `gbrain` 기록은 아무도 읽지 않게 되어 무해(지우지 않음).
+[이 change 문서] openspec/changes/a214-gbrain-removal/review.md:56:- `.sdd/gbrain-home/` · 전역 gbrain · `~/.gbrain` · `.claude/settings.local.json` 무접촉. `.gitignore:76` 유지.
+[이 change 문서] openspec/changes/a214-gbrain-removal/review.md:62:이 change 의 커밋 revert. 데이터를 지우지 않으므로 revert 뒤 `make sdd-sync` 가 옛 GBrain 데이터 홈을 그대로 이어 쓴다.
+[이 change 문서] openspec/changes/a214-gbrain-removal/specs/gbrain-codex-mcp-startup/spec.md:4:**Reason**: TossOS 는 GBrain 을 개발 도구에서 제거한다(사용자 결정 2026-12-02 「이대로」). GBrain MCP 를 등록하지 않으므로 등록 유일성 요구가 대상이 없다.
+[이 change 문서] openspec/changes/a214-gbrain-removal/specs/gbrain-codex-mcp-startup/spec.md:5:**Migration**: 의미 · 식별자 검색은 `rg` 와 CodeGraph(`codegraph_explore`)로 한다. `.mcp.json` · `.codex/config.toml` 의 GBrain 항목은 이 change 가 지운다.
+[이 change 문서] openspec/changes/a214-gbrain-removal/specs/gbrain-codex-mcp-startup/spec.md:8:**Reason**: 위와 같음 — TossOS 가 띄우는 GBrain 프로세스가 없으므로 소유권 · 격리 요구가 대상이 없다.
+[이 change 문서] openspec/changes/a214-gbrain-removal/specs/gbrain-codex-mcp-startup/spec.md:9:**Migration**: 없음. 전역 gbrain 설치는 다른 프로젝트 소유이며 TossOS 는 건드리지 않는다.
+[이 change 문서] openspec/changes/a214-gbrain-removal/specs/sdd-workflow/spec.md:15:- **WHEN** GBrain 이 설치되어 있지 않거나 실행되지 않는 기계에서 `make sdd-sync` · `make sdd-doctor` · `make sdd-check` · 완료 게이트 ⑥ 을 실행하면
+[이 change 문서] openspec/changes/a214-gbrain-removal/specs/sdd-workflow/spec.md:16:- **THEN** 어느 것도 GBrain 을 호출하거나 요구하지 않고 그 부재로 실패 · 경고하지 않는다
+[이 change 문서] openspec/changes/a214-gbrain-removal/specs/sdd-workflow/spec.md:21:### Requirement: 프로젝트 GBrain 단일 프로세스 소유권
+[이 change 문서] openspec/changes/a214-gbrain-removal/specs/sdd-workflow/spec.md:22:**Reason**: TossOS 는 GBrain 을 제거한다(사용자 결정 2026-12-02). 프로젝트 GBrain 프로세스가 없으므로 소유권 요구가 대상이 없다.
+[이 change 문서] openspec/changes/a214-gbrain-removal/specs/sdd-workflow/spec.md:23:**Migration**: 없음. `tools/sdd/gbrain_project.py` 는 삭제된다.
+[이 change 문서] openspec/changes/a214-gbrain-removal/specs/sdd-workflow/spec.md:25:### Requirement: GBrain contention의 advisory 격리
+[이 change 문서] openspec/changes/a214-gbrain-removal/specs/sdd-workflow/spec.md:26:**Reason**: GBrain 단계가 `make sdd-sync` 에서 빠지므로 contention 자체가 없다.
+[이 change 문서] openspec/changes/a214-gbrain-removal/specs/sdd-workflow/spec.md:29:### Requirement: GBrain 중복 복구의 소유자 보존
+[이 change 문서] openspec/changes/a214-gbrain-removal/specs/sdd-workflow/spec.md:30:**Reason**: 복구할 GBrain 프로세스가 없다.
+[이 change 문서] openspec/changes/a214-gbrain-removal/tasks.md:3:> 도구 · 문서 change(High-risk 아님). Go 변경 0. 엔진 · 콘솔 · 운영 파일 무접촉. `.sdd/gbrain-home/` 등 데이터 삭제 금지(사람 결정). 전역 gbrain · `~/.gbrain` · 다른 프로젝트 설정 무접촉.
+[이 change 문서] openspec/changes/a214-gbrain-removal/tasks.md:4:> 전체 시험 · 전체 게이트는 종결 단계에서 사용자 명시 요청 시에만. 리뷰 최대 2회차, 리뷰가 낸 새 가드 · 정책은 Manager 결정 전 구현 금지. GBrain · `make sdd-sync` 를 증거 도구로 쓰지 않는다.
+[이 change 문서] openspec/changes/a214-gbrain-removal/tasks.md:9:- [x] 1.2 Story `STORY-TOS-a214`(FEAT-TOS-001) 등록, registry · FEAT 갱신, tracker 재생성. `openspec validate a214-gbrain-removal --strict` 통과.
+[이 change 문서] openspec/changes/a214-gbrain-removal/tasks.md:14:- [x] 2.1 RED: 「GBrain 이 PATH 에 없고 `.gbrain-source` 가 없어도 `sdd_doctor` · `sdd_sync`(codegraph 대역) · `check_index_freshness` 가 GBrain 을 호출 · 요구 · 경고하지 않는다」 시험(현재 HEAD 에서 실패 원문 `analysis/tdd/red.txt`). CodeGraph stale → FAIL 이 유지됨을 함께 단언.
+[이 change 문서] openspec/changes/a214-gbrain-removal/tasks.md:15:- [x] 2.2 GREEN: proposal 「What Changes」 1 · 2. 삭제 우선, 호환 분기 없음(`--no-gbrain` 은 argparse 오류). `check_agent_config_sync` 거부 목록 유지. `.gitignore:76` 유지.
+[이 change 문서] openspec/changes/a214-gbrain-removal/tasks.md:17:- [ ] 2.4 남은 참조 census: `rg -il gbrain`(archive · .sdd · .codegraph 제외) 결과를 `analysis/verify/rg-after.txt` 에 — 남은 줄마다 분류(역사 기록 C · 거부 목록 · `.gitignore` · 이 change 문서)를 적고 그 밖은 0.
+[이 change 문서] openspec/changes/a214-gbrain-removal/tasks.md:21:- [ ] 3.1 `make sdd-test`(tools · scripts Python 스위트), `make sdd-doctor`, `make sdd-check`(CodeGraph fingerprint 는 sdd-sync 로 갱신 — GBrain 단계가 빠진 sync), `openspec validate --strict`, `openspec validate --all`. 원문 `analysis/verify/`.
+[이 change 문서] openspec/changes/a214-gbrain-removal/tasks.md:22:- [ ] 3.2 GBrain 부재 실측: PATH 에서 gbrain 을 뺀 셸(`env PATH=<gbrain 없는 PATH>`)로 doctor · sdd-check 를 돌려 rc 0 원문.
+[이 change 문서] openspec/changes/a214-gbrain-removal/tasks.md:28:- [ ] 4.1 origin/main merge(rebase 아님) → 완료 게이트(사용자 명시 요청 시) → archive(`retire_capabilities` 로 `openspec/specs/gbrain-codex-mcp-startup/` 삭제 확인) → Story 경로 · PM sync → feature 브랜치 push. main 병합은 Manager.
+[이 change 문서] openspec/changes/a214-gbrain-removal/tasks.md:30:이 change 범위 밖(평문): `.sdd/gbrain-home/` 삭제와 그 뒤 `.gitignore:76` 정리, `.claude/settings.local.json` 정리는 병합 뒤 사람 결정.
+[정본 spec — archive 때 이 change 의 delta 로 처리(아래 주 참조)] openspec/specs/gbrain-codex-mcp-startup/spec.md:1:# gbrain-codex-mcp-startup Specification
+[정본 spec — archive 때 이 change 의 delta 로 처리(아래 주 참조)] openspec/specs/gbrain-codex-mcp-startup/spec.md:4:TBD - created by archiving change a119-codex-session-handoff-and-gbrain-startup. Update Purpose after archive.
+[정본 spec — archive 때 이 change 의 delta 로 처리(아래 주 참조)] openspec/specs/gbrain-codex-mcp-startup/spec.md:8:registration that starts the TossOS GBrain project wrapper for its project data
+[정본 spec — archive 때 이 change 의 delta 로 처리(아래 주 참조)] openspec/specs/gbrain-codex-mcp-startup/spec.md:9:home, and no registration that launches raw `gbrain` (which would bypass the
+[정본 spec — archive 때 이 change 의 delta 로 처리(아래 주 참조)] openspec/specs/gbrain-codex-mcp-startup/spec.md:16:- **WHEN** the Codex-owned configuration would enable two registrations for the same TossOS GBrain project wrapper and data home
+[정본 spec — archive 때 이 change 의 delta 로 처리(아래 주 참조)] openspec/specs/gbrain-codex-mcp-startup/spec.md:19:#### Scenario: A registration launches raw gbrain
+[정본 spec — archive 때 이 change 의 delta 로 처리(아래 주 참조)] openspec/specs/gbrain-codex-mcp-startup/spec.md:20:- **WHEN** a Codex-owned registration would start `gbrain` directly instead of the project wrapper
+[정본 spec — archive 때 이 change 의 delta 로 처리(아래 주 참조)] openspec/specs/sdd-workflow/spec.md:107:모든 신규 기능·동작 변경은 OpenSpec 계약, 현재 HEAD와 CodeGraph hard evidence, CodeGraphContext 보조 문맥, 기존 함수 내부 변경 시 Go AST·ast-grep Function Logic Map, Superpowers TDD, gstack 게이트 순서로 수행되어야 한다(SHALL). CodeGraphContext·GBrain·기억·관측 그래프는 advisory이며 OpenSpec, 현재 HEAD, 테스트, gstack을 대체해서는 안 된다(SHALL NOT).
+[정본 spec — archive 때 이 change 의 delta 로 처리(아래 주 참조)] openspec/specs/sdd-workflow/spec.md:564:파일 기반 episodic memory를 primary 정본으로 사용하고 GBrain을 의미 검색 보조 계층으로 사용해야 한다(SHALL). 기억은 검증 전 자동으로 canonical 승격되어서는 안 되며(SHALL NOT), 시크릿·개인정보·검증되지 않은 실거래 수익 결론을 저장해서는 안 된다(SHALL NOT).
+[정본 spec — archive 때 이 change 의 delta 로 처리(아래 주 참조)] openspec/specs/sdd-workflow/spec.md:605:### Requirement: 프로젝트 GBrain 단일 프로세스 소유권
+[정본 spec — archive 때 이 change 의 delta 로 처리(아래 주 참조)] openspec/specs/sdd-workflow/spec.md:606:The TossOS project-local GBrain wrapper SHALL serialize MCP and CLI processes
+[정본 spec — archive 때 이 change 의 delta 로 처리(아래 주 참조)] openspec/specs/sdd-workflow/spec.md:607:entering the same `GBRAIN_HOME` with a kernel-lifetime singleton lock. 살아 있는 소유자가
+[정본 spec — archive 때 이 change 의 delta 로 처리(아래 주 참조)] openspec/specs/sdd-workflow/spec.md:611:#### Scenario: 두 에이전트가 동시에 GBrain MCP를 시작한다
+[정본 spec — archive 때 이 change 의 delta 로 처리(아래 주 참조)] openspec/specs/sdd-workflow/spec.md:612:- **WHEN** 첫 번째 `gbrain serve`가 project singleton lock을 보유한 동안 두 번째 세션이 같은 wrapper로 `serve`를 시작하면
+[정본 spec — archive 때 이 change 의 delta 로 처리(아래 주 참조)] openspec/specs/sdd-workflow/spec.md:613:- **THEN** 두 번째 실행은 실제 GBrain/PGLite를 시작하지 않고 exit 75와 busy 진단을 반환한다
+[정본 spec — archive 때 이 change 의 delta 로 처리(아래 주 참조)] openspec/specs/sdd-workflow/spec.md:617:- **THEN** 커널은 소유권을 자동 회수하고 다음 wrapper 실행은 stale 파일 삭제 없이 GBrain을 시작할 수 있다
+[정본 spec — archive 때 이 change 의 delta 로 처리(아래 주 참조)] openspec/specs/sdd-workflow/spec.md:619:#### Scenario: 변경 전 GBrain 소유자가 남아 있다
+[정본 spec — archive 때 이 change 의 delta 로 처리(아래 주 참조)] openspec/specs/sdd-workflow/spec.md:624:- **WHEN** PGLite lock의 PID가 존재하더라도 `refreshed_at`이 GBrain steal grace보다 오래되었으면
+[정본 spec — archive 때 이 change 의 delta 로 처리(아래 주 참조)] openspec/specs/sdd-workflow/spec.md:625:- **THEN** wrapper는 lock을 삭제하지 않고 실제 GBrain 실행에 넘겨 upstream stale-lock recovery가 소유권을 판정하게 한다
+[정본 spec — archive 때 이 change 의 delta 로 처리(아래 주 참조)] openspec/specs/sdd-workflow/spec.md:627:### Requirement: GBrain contention의 advisory 격리
+[정본 spec — archive 때 이 change 의 delta 로 처리(아래 주 참조)] openspec/specs/sdd-workflow/spec.md:628:SDD synchronization SHALL execute GBrain commands through the project wrapper and
+[정본 spec — archive 때 이 change 의 delta 로 처리(아래 주 참조)] openspec/specs/sdd-workflow/spec.md:629:treat verified active-owner contention only as a GBrain freshness warning. 해당 contention은
+[정본 spec — archive 때 이 change 의 delta 로 처리(아래 주 참조)] openspec/specs/sdd-workflow/spec.md:631:contention 이외의 GBrain 오류는 기존 incomplete 진단을 유지해야 한다.
+[정본 spec — archive 때 이 change 의 delta 로 처리(아래 주 참조)] openspec/specs/sdd-workflow/spec.md:634:- **WHEN** project GBrain MCP가 singleton을 보유한 상태에서 SDD sync의 source probe가 실행되면
+[정본 spec — archive 때 이 change 의 delta 로 처리(아래 주 참조)] openspec/specs/sdd-workflow/spec.md:637:#### Scenario: GBrain 자체 오류가 발생한다
+[정본 spec — archive 때 이 change 의 delta 로 처리(아래 주 참조)] openspec/specs/sdd-workflow/spec.md:638:- **WHEN** singleton contention이 아닌 GBrain init, source registration 또는 sync 오류가 발생하면
+[정본 spec — archive 때 이 change 의 delta 로 처리(아래 주 참조)] openspec/specs/sdd-workflow/spec.md:639:- **THEN** SDD sync는 해당 GBrain 오류를 incomplete failure로 보고하고 GBrain freshness를 갱신하지 않는다
+[정본 spec — archive 때 이 change 의 delta 로 처리(아래 주 참조)] openspec/specs/sdd-workflow/spec.md:641:### Requirement: GBrain 중복 복구의 소유자 보존
+[정본 spec — archive 때 이 change 의 delta 로 처리(아래 주 참조)] openspec/specs/sdd-workflow/spec.md:642:Operational recovery SHALL cross-check command line, `GBRAIN_HOME`, and the PGLite
+[정본 spec — archive 때 이 change 의 delta 로 처리(아래 주 참조)] openspec/specs/sdd-workflow/spec.md:644:자동 복구는 동일 홈의 비소유 중복 `gbrain serve`에만 정상 종료 신호를 보낼 수 있으며,
+[정본 spec — archive 때 이 change 의 delta 로 처리(아래 주 참조)] openspec/specs/sdd-workflow/spec.md:648:- **WHEN** 동일 홈의 두 `gbrain serve` 중 한 PID만 PGLite lock owner로 확인되면
+[정본 spec — archive 때 이 change 의 delta 로 처리(아래 주 참조)] openspec/specs/sdd-workflow/spec.md:649:- **THEN** 복구 절차는 비소유 GBrain 자식에만 SIGTERM을 보내고 소유자와 부모 에이전트를 유지한다
+[이 change 의 부재 시험(GBrain 이 없음을 단언)] scripts/test_memory_scripts.py:15:        # a214: GBrain 을 제거했으므로 가짜 gbrain 이 PATH 에 있어도 파일 기억 색인 검색만 부름.
+[이 change 의 부재 시험(GBrain 이 없음을 단언)] scripts/test_memory_scripts.py:24:            fake_gbrain = directory / "gbrain"
+[이 change 의 부재 시험(GBrain 이 없음을 단언)] scripts/test_memory_scripts.py:25:            fake_gbrain.write_text("#!/usr/bin/env sh\nexit 0\n", encoding="utf-8")
+[이 change 의 부재 시험(GBrain 이 없음을 단언)] scripts/test_memory_scripts.py:27:            fake_gbrain.chmod(0o700)
+[거부 목록(유지 — Manager 결정)] tools/sdd/check_agent_config_sync.py:112:        "Bash(python3 tools/sdd/gbrain_project.py *)",
+[거부 목록(유지 — Manager 결정)] tools/sdd/check_agent_config_sync.py:114:        "mcp__gbrain__*",
+[이 change 의 부재 시험(GBrain 이 없음을 단언)] tools/sdd/test_sdd_without_gbrain.py:1:"""a214: GBrain 이 없는 기계에서 SDD 도구가 GBrain 을 호출 · 요구 · 경고하지 않음을 고정함.
+[이 change 의 부재 시험(GBrain 이 없음을 단언)] tools/sdd/test_sdd_without_gbrain.py:4:GBrain 실행 파일이 PATH 에 없고 `.gbrain-source` 가 없어도 `make sdd-sync` · `make sdd-doctor` ·
+[이 change 의 부재 시험(GBrain 이 없음을 단언)] tools/sdd/test_sdd_without_gbrain.py:5:`make sdd-check`(= gate ⑥) 가 GBrain 때문에 실패 · 경고하지 않아야 하고, CodeGraph hard-evidence
+[이 change 의 부재 시험(GBrain 이 없음을 단언)] tools/sdd/test_sdd_without_gbrain.py:34:class SyncWithoutGBrainTest(unittest.TestCase):
+[이 change 의 부재 시험(GBrain 이 없음을 단언)] tools/sdd/test_sdd_without_gbrain.py:36:        """`.gbrain-source` 없는 임시 ROOT 에서 sync 를 돌려 (failures, 나간 명령들, 기록된 색인) 을 돌려줌."""
+[이 change 의 부재 시험(GBrain 이 없음을 단언)] tools/sdd/test_sdd_without_gbrain.py:50:    def test_gbrain_missing_from_path_is_not_a_failure(self) -> None:
+[이 change 의 부재 시험(GBrain 이 없음을 단언)] tools/sdd/test_sdd_without_gbrain.py:53:                Path(tmp), lambda name: None if name == "gbrain" else f"/usr/bin/{name}"
+[이 change 의 부재 시험(GBrain 이 없음을 단언)] tools/sdd/test_sdd_without_gbrain.py:59:    def test_gbrain_on_path_is_never_called(self) -> None:
+[이 change 의 부재 시험(GBrain 이 없음을 단언)] tools/sdd/test_sdd_without_gbrain.py:60:        # gbrain 이 PATH 에 있어도 sync 는 그것을 부르지 않음 — `.gbrain-source` 도 읽지 않음.
+[이 change 의 부재 시험(GBrain 이 없음을 단언)] tools/sdd/test_sdd_without_gbrain.py:66:        self.assertNotIn("gbrain", flat)
+[이 change 의 부재 시험(GBrain 이 없음을 단언)] tools/sdd/test_sdd_without_gbrain.py:74:    def test_the_removed_no_gbrain_flag_is_rejected(self) -> None:
+[이 change 의 부재 시험(GBrain 이 없음을 단언)] tools/sdd/test_sdd_without_gbrain.py:76:        with mock.patch("sys.argv", ["sdd_sync.py", "--no-gbrain"]), \
+[이 change 의 부재 시험(GBrain 이 없음을 단언)] tools/sdd/test_sdd_without_gbrain.py:86:class DoctorWithoutGBrainTest(unittest.TestCase):
+[이 change 의 부재 시험(GBrain 이 없음을 단언)] tools/sdd/test_sdd_without_gbrain.py:87:    def test_doctor_passes_without_gbrain_or_its_source_file(self) -> None:
+[이 change 의 부재 시험(GBrain 이 없음을 단언)] tools/sdd/test_sdd_without_gbrain.py:89:            # gbrain 만 없는 기계를 흉내 냄 — 나머지 도구는 모두 있음.
+[이 change 의 부재 시험(GBrain 이 없음을 단언)] tools/sdd/test_sdd_without_gbrain.py:90:            if command[0] == "gbrain":
+[이 change 의 부재 시험(GBrain 이 없음을 단언)] tools/sdd/test_sdd_without_gbrain.py:91:                return {"ok": False, "detail": "missing; install gbrain"}
+[이 change 의 부재 시험(GBrain 이 없음을 단언)] tools/sdd/test_sdd_without_gbrain.py:96:            # GBrain 과 무관한 필수 파일만 만듦 — `.gbrain-source` · wrapper 는 없음.
+[이 change 의 부재 시험(GBrain 이 없음을 단언)] tools/sdd/test_sdd_without_gbrain.py:98:                if "gbrain" in relative:
+[이 change 의 부재 시험(GBrain 이 없음을 단언)] tools/sdd/test_sdd_without_gbrain.py:114:        self.assertNotIn("gbrain", output.getvalue().lower())
+[이 change 의 부재 시험(GBrain 이 없음을 단언)] tools/sdd/test_sdd_without_gbrain.py:117:class FreshnessWithoutGBrainTest(unittest.TestCase):
+[이 change 의 부재 시험(GBrain 이 없음을 단언)] tools/sdd/test_sdd_without_gbrain.py:133:    def test_a_fresh_hard_index_passes_without_any_gbrain_warning(self) -> None:
+[이 change 의 부재 시험(GBrain 이 없음을 단언)] tools/sdd/test_sdd_without_gbrain.py:136:        self.assertNotIn("gbrain", printed.lower())
+[이 change 의 부재 시험(GBrain 이 없음을 단언)] tools/sdd/test_sdd_without_gbrain.py:142:        self.assertNotIn("gbrain", printed.lower())
+[이 change 의 부재 시험(GBrain 이 없음을 단언)] tools/sdd/test_sdd_without_gbrain.py:145:class AgentConfigWithoutGBrainTest(unittest.TestCase):
+[이 change 의 부재 시험(GBrain 이 없음을 단언)] tools/sdd/test_sdd_without_gbrain.py:146:    """저장소의 MCP 등록 · 자동 승인에 GBrain 이 없음 — 지운 등록이 다시 들어오면 실패함."""
+[이 change 의 부재 시험(GBrain 이 없음을 단언)] tools/sdd/test_sdd_without_gbrain.py:148:    def test_claude_mcp_registers_no_gbrain_server(self) -> None:
+[이 change 의 부재 시험(GBrain 이 없음을 단언)] tools/sdd/test_sdd_without_gbrain.py:150:        self.assertNotIn("gbrain", json.dumps(servers).lower())
+[이 change 의 부재 시험(GBrain 이 없음을 단언)] tools/sdd/test_sdd_without_gbrain.py:153:    def test_codex_config_registers_no_gbrain_server(self) -> None:
+[이 change 의 부재 시험(GBrain 이 없음을 단언)] tools/sdd/test_sdd_without_gbrain.py:156:        self.assertNotIn("gbrain", json.dumps(servers).lower())
+[이 change 의 부재 시험(GBrain 이 없음을 단언)] tools/sdd/test_sdd_without_gbrain.py:159:    def test_claude_settings_allow_no_gbrain_command(self) -> None:
+[이 change 의 부재 시험(GBrain 이 없음을 단언)] tools/sdd/test_sdd_without_gbrain.py:162:        self.assertEqual([entry for entry in allowed if "gbrain" in entry.lower()], [])

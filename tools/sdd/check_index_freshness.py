@@ -14,7 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 STATE = ROOT / ".sdd" / "index-state.json"
 HARD_INDEX = "codegraph"
-# GBrain 은 a214 에서 제거함 — 옛 index-state 의 gbrain 기록은 읽지 않음.
+# 여기 없는 이름의 옛 index-state 기록(a214 이전 색인 등)은 읽지 않음.
 ADVISORY_INDEXES = ("codegraphcontext",)
 
 
