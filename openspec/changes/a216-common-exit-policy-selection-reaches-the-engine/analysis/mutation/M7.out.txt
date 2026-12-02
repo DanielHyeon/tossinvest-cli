@@ -1,8 +1,0 @@
---- FAIL: TestA216TilesSelectTheConfigAndDisableTheHistoryChoice (0.08s)
-    a216_common_policy_test.go:349: button COMMON_LADDER_HYBRID_50 = {disabled:true text:현재 적용됨}, want {disabled:false text:다음 기동 값 — 콘솔 선택과 맞추기 위해 적용}
-    a216_common_policy_test.go:349: button COMMON_LADDER_BALANCED = {disabled:false text:이 preset 선택 · 미리보기}, want {disabled:true text:이미 콘솔 선택 — 엔진에 넣으려면 먼저 다음 기동 값을 적용}
-    a216_common_policy_test.go:362: form COMMON_LADDER_BALANCED disabled=true reason paragraphs=0
-    a216_common_policy_test.go:362: form COMMON_LADDER_HYBRID_50 disabled=false reason paragraphs=1
-FAIL
-FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/console	0.094s
-FAIL

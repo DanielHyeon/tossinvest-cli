@@ -1,4 +1,4 @@
-# a216 변이 원장 — rev `5cdeb67129a55ec0a6842ad80c45d98538d26f0c`, 사본 `/home/daniel/tossos-work/.a216-mut-322008`(pid 322008), go `go version go1.26.5 linux/amd64`
+# a216 변이 원장 — rev `f7346787cf4e40d059f569a8b88fbaf8411669d5`, 사본 `/home/daniel/tossos-work/.a216-mut-468711`(pid 468711), go `go version go1.26.5 linux/amd64`
 
 ## 무변이 대조군
 
@@ -7,6 +7,8 @@
 | `./internal/app/engine` | `^TestA216RuntimeReportsTheStartupCommonPolicyAsKnown$` | GREEN |
 | `./internal/console` | `^TestA216(ApplySavesTheConfigExactlyOnce|RollbackSavesTheEmptyValue)$` | GREEN |
 | `./internal/console` | `^TestA216(NoticesFollowThePairwiseTruthTable|UnknownAndRejectedValuesNeverDriveANotice)$` | GREEN |
+| `./internal/console` | `^TestA216(TilesSelectTheConfigAndDisableTheHistoryChoice|AbsentHistoryKeyIsNotAChoice)$` | GREEN |
+| `./internal/console` | `^TestA216AbsentHistoryKeyIsNotAChoice$` | GREEN |
 | `./internal/console` | `^TestA216ApplySavesTheConfigExactlyOnce$` | GREEN |
 | `./internal/console` | `^TestA216CanceledRequestStillCommitsTheSavedApply$` | GREEN |
 | `./internal/console` | `^TestA216CommitFailureAfterTheSaveSaysTheConfigMayBeSaved$` | GREEN |
@@ -56,10 +58,11 @@
 | R8 | 리뷰 P2-1 · WithoutCancel 제거 | `internal/console/optimization.go` | 예 | `./internal/console` `^TestA216CanceledRequestStillCommitsTheSavedApply$` | **CAUGHT** | CAUGHT | 같음 |
 | R9 | 리뷰 P2-4 · 비활성 이유 글 제거 | `internal/console/templates_optimization.go` | 예 | `./internal/console` `^TestA216TilesSelectTheConfigAndDisableTheHistoryChoice$` | **CAUGHT** | CAUGHT | 같음 |
 | R10 | 리뷰 P1-1 · 다음 기동 값 행에 엔진 값 | `internal/console/a216_common_policy.go` | 예 | `./internal/console` `^TestA216NoticesFollowThePairwiseTruthTable$` | **CAUGHT** | CAUGHT | 같음 |
-
-## 판정 요약 (구현자, 2026-12-02 — 구현 적대 리뷰 1회차 처분 뒤 재실행, rev 5cdeb6712)
-
-- 변이 28 개(M 18 + R 10) 중 CAUGHT 27, SURVIVED 1(M5b — 기대대로). 잡힌 27 은 모두 **단언**으로 실패(`*.out.txt` 컴파일 실패 0). 무변이 대조군 GREEN, 원복 sha 전부 「같음」, pid 사본 · 전용 GOCACHE 는 끝에서 지움.
-- **M5b SURVIVED 사유**(앞 판과 같음): 훅 인자의 trim 은 실제 Store 로 닿지 않음 — store desired 는 `ValidateOption` 을 지난 등록 option ID. issues I11.
-- R1~R10 은 구현 적대 리뷰 1회차 처분(review.md §4)을 따라 추가함. 리뷰어의 X 번호 변이 정의는 이 저장소에 없어, 처분 문구가 가리키는 결함을 내는 변이로 다시 정의하고 대응은 「추정」으로 적음: R1 ↔ X1(이력 Read 실패), R6 ↔ X4 · R7 ↔ X5(거부 config + 편입 배선), R2 · R3 · R4 · R5 · R10 ↔ X2 · X7 · X9 · X10(행 값 · 모름 사유 · Load 오류 · 요약), R8 = P2-1(WithoutCancel 제거), R9 = P2-4(비활성 이유 글 제거).
-- 앞 판(rev 17704ecfb)의 M1~M15 결과는 이 판에서 그대로 재현됨.
+| S1a | gstack S1 · 키 부재를 빈 값으로 취급 | `internal/console/a216_common_policy.go` | 예 | `./internal/console` `^TestA216AbsentHistoryKeyIsNotAChoice$` | **CAUGHT** | CAUGHT | 같음 |
+| S1b | gstack S1 · 두 단계 안내가 키 부재를 무시 | `internal/console/a216_common_policy.go` | 예 | `./internal/console` `^TestA216AbsentHistoryKeyIsNotAChoice$` | **CAUGHT** | CAUGHT | 같음 |
+| S2a | gstack S2 · 「floor-only 꺼짐」 갈래 삭제 | `internal/console/a216_common_policy.go` | 예 | `./internal/console` `^TestA216PreviewShowsTheRealBeforeAndFloorOnly$` | **CAUGHT** | CAUGHT | 같음 |
+| S2b | gstack S2 · adoption Load 오류 갈래 삭제 | `internal/console/a216_common_policy.go` | 예 | `./internal/console` `^TestA216PreviewShowsTheRealBeforeAndFloorOnly$` | **CAUGHT** | CAUGHT | 같음 |
+| S3a | gstack S3 · config 빈 값 갈래(되돌리기 먼저) 삭제 | `internal/console/a216_common_policy.go` | 예 | `./internal/console` `^TestA216AbsentHistoryKeyIsNotAChoice$` | **CAUGHT** | CAUGHT | 같음 |
+| S3b | gstack S3 · 안내 문장의 ID 순서 뒤바꿈 | `internal/console/a216_common_policy.go` | 예 | `./internal/console` `^TestA216(TilesSelectTheConfigAndDisableTheHistoryChoice|AbsentHistoryKeyIsNotAChoice)$` | **CAUGHT** | CAUGHT | 같음 |
+| SN2 | gstack N2 · aria-describedby 제거 | `internal/console/templates_optimization.go` | 예 | `./internal/console` `^TestA216TilesSelectTheConfigAndDisableTheHistoryChoice$` | **CAUGHT** | CAUGHT | 같음 |
+| SN4 | gstack N4 · 거부 config 행의 덮어쓰기 안내 제거 | `internal/console/a216_common_policy.go` | 예 | `./internal/console` `^TestA216UnknownAndRejectedValuesNeverDriveANotice$` | **CAUGHT** | CAUGHT | 같음 |

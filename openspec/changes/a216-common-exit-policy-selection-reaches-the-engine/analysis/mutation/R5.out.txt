@@ -1,8 +1,0 @@
---- FAIL: TestA216UnknownAndRejectedValuesNeverDriveANotice (0.33s)
-    --- FAIL: TestA216UnknownAndRejectedValuesNeverDriveANotice/config_unwired (0.06s)
-        a216_common_policy_test.go:447: settings summary = "공통 익절 정책 미지정", want prefix "알 수 없음 — config seam 미배선"
-    --- FAIL: TestA216UnknownAndRejectedValuesNeverDriveANotice/config_load_error (0.05s)
-        a216_common_policy_test.go:447: settings summary = "공통 익절 정책 미지정", want prefix "알 수 없음 — config:"
-FAIL
-FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/console	0.342s
-FAIL

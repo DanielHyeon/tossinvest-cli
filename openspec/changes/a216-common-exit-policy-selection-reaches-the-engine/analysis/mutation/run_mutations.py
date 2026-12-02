@@ -147,7 +147,7 @@ MUTATIONS = [
     # gstack 리뷰 처분(2026-12-02) 뒤 추가.
     ("S1a", "gstack S1 · 키 부재를 빈 값으로 취급", "internal/console/a216_common_policy.go",
      "desired = commonPolicyValue{ID: strings.TrimSpace(id), Known: true, Absent: !ok}",
-     "desired = commonPolicyValue{ID: strings.TrimSpace(id), Known: true, Absent: false}",
+     "desired = commonPolicyValue{ID: strings.TrimSpace(id), Known: true, Absent: !ok && false}",
      [(CON, "^TestA216AbsentHistoryKeyIsNotAChoice$")], "CAUGHT"),
     ("S1b", "gstack S1 · 두 단계 안내가 키 부재를 무시", "internal/console/a216_common_policy.go",
      "if desired.Known && !desired.Absent && cfg.comparable() && desired.ID != cfg.ID {",
@@ -159,7 +159,7 @@ MUTATIONS = [
      [(CON, "^TestA216PreviewShowsTheRealBeforeAndFloorOnly$")], "CAUGHT"),
     ("S2b", "gstack S2 · adoption Load 오류 갈래 삭제", "internal/console/a216_common_policy.go",
      '\tcase err != nil:\n\t\treturn "floor-only 알 수 없음 — " + err.Error()\n',
-     "",
+     '\tcase err != nil && false:\n\t\treturn "floor-only 알 수 없음 — " + err.Error()\n',
      [(CON, "^TestA216PreviewShowsTheRealBeforeAndFloorOnly$")], "CAUGHT"),
     ("S3a", "gstack S3 · config 빈 값 갈래(되돌리기 먼저) 삭제", "internal/console/a216_common_policy.go",
      '\t\tif cfg.ID == "" {\n\t\t\tfirst = "먼저 공통 정책 없는 버전으로 되돌리기를 적용해 맞춘 뒤"\n\t\t}\n',

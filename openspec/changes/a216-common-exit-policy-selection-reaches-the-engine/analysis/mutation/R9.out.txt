@@ -1,5 +1,0 @@
---- FAIL: TestA216TilesSelectTheConfigAndDisableTheHistoryChoice (0.09s)
-    a216_common_policy_test.go:362: form COMMON_LADDER_BALANCED disabled=true reason paragraphs=0
-FAIL
-FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/console	0.103s
-FAIL
