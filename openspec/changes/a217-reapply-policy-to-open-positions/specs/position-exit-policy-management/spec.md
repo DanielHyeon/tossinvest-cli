@@ -1,0 +1,42 @@
+## ADDED Requirements
+
+### Requirement: 열린 편입 포지션의 정책은 진행 상태를 유지한 채 다시 적용된다
+시스템은 외부 편입 · MANAGED · LADDER 포지션의 exit state 정책 identity 를 운영자 REAPPLY 명령으로 등록 공통 정책 하나로 바꿀 수 있어야 한다 (SHALL). lifecycle · exit state · exit 이벤트 · 감사는 한 트랜잭션에 기록되고 (SHALL) 해제 단계를 거치지 않는다 (MUST NOT). 진입가 · 초기 손절 · high-water · 부분익절 비율 · generation 은 바뀌지 않으며 (MUST NOT), high-water 가 이미 지난 새 rung 은 도달로 기록하되 그 부분익절을 소급하지 않는다 (MUST NOT).
+
+#### Scenario: 진행 상태 유지
+- **WHEN** 진입가 10000, BALANCED rung2 도달, 부분익절 0.5 인 편입 포지션을 HYBRID_50 으로 REAPPLY 한다
+- **THEN** 정책은 HYBRID_50 이 되고 진입가 · 초기 손절 · high-water · 부분익절 비율 · generation 은 그대로이며 소급 매도는 없다
+
+#### Scenario: 보호 공백 없음
+- **WHEN** REAPPLY 가 커밋된다
+- **THEN** 그 포지션은 어느 순간에도 exit 관측 대상에서 빠지지 않고 다음 관측 주기에 새 정책 표로 판정된다
+
+#### Scenario: preview 뒤 상태 변화
+- **WHEN** preview 뒤 exit 판정이 보호선 · rung · high-water 중 하나를 바꾼 다음 apply 한다
+- **THEN** 거부하고 아무것도 쓰지 않는다
+
+#### Scenario: 옛 정책으로 계산한 늦은 판정
+- **WHEN** REAPPLY 커밋 전 옛 정책으로 계산된 판정이 커밋 뒤에 기록되려 한다
+- **THEN** 그 판정은 거부되고 다음 주기에 새 정책으로 다시 계산된다
+
+### Requirement: 재적용의 보호선은 명시 승인 없이 내려가지 않는다
+REAPPLY 뒤 보호선은 현재 값과 새 정책으로 계산한 값 중 큰 값이어야 한다 (SHALL). 새 값이 더 낮을 때는 운영자가 그 preview 에서 위험 확인(체크박스와 3 초 대기, 문구 입력 없음)을 한 경우에만 낮출 수 있고 (MAY), 승인 여부는 감사에 남아야 한다 (SHALL).
+
+#### Scenario: 하향 미승인
+- **WHEN** 보호선 10200 인 포지션의 새 정책 보호선이 10120 이고 하향 승인이 없다
+- **THEN** 보호선은 10200 을 유지한다
+
+#### Scenario: 승인된 하향
+- **WHEN** 같은 포지션을 위험 확인과 함께 하향 승인으로 REAPPLY 한다
+- **THEN** 보호선은 10120 이 되고 감사에 하향 승인이 기록된다
+
+### Requirement: 재적용할 수 없는 포지션은 아무것도 쓰지 않고 거부된다
+엔진 진입 포지션, RATCHET 포지션, RELEASED · 미체결 exit · CLOSING · 완료 포지션, 현재와 같은 정책, 등록 밖 정책에 대한 REAPPLY 는 lifecycle · exit state · 감사를 쓰지 않고 거부해야 한다 (SHALL).
+
+#### Scenario: 엔진 진입 포지션
+- **WHEN** 엔진이 진입한 포지션에 REAPPLY 를 요청한다
+- **THEN** 거부하고 아무것도 쓰지 않는다
+
+#### Scenario: 미체결 청산
+- **WHEN** 미체결 exit 가 있는 편입 포지션에 REAPPLY 를 요청한다
+- **THEN** 거부하고 아무것도 쓰지 않는다

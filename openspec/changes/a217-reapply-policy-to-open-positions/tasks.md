@@ -1,0 +1,46 @@
+# a217 Tasks
+
+> **High-risk(손절 · 익절 · 원장 경로).** 실계좌 주문을 내는 자동 시험 금지. 픽스처는 합성 값만. 운영 config · 저널 · 콘솔에 접근하지 않는다.
+> 전체 시험 · 전체 게이트는 종결 단계에서 사용자 명시 요청 시에만. 리뷰는 최대 2회차, 리뷰가 낸 새 가드 · 새 정책은 Manager 결정 전 구현 금지.
+> design 의 전제가 틀리면 문서를 고치지 말고 Manager 에게 보고한다.
+
+## 1. 계약과 증거
+
+- [x] 1.1 change 디렉터리 · `base-commit.txt`(dace86eac) · 증거 수집(`analysis/evidence.md`, `analysis/ast-evidence/`, 커밋 `2e72e5daa`).
+- [x] 1.1b Manager OpenSpec(proposal · design · specs · tasks) — 사용자 결정 「B 권장대로」(2026-12-03).
+- [ ] 1.2 Story `STORY-TOS-a217`(FEAT-TOS-009) 등록, registry · FEAT 갱신, tracker 재생성.
+- [ ] 1.3 편집 표면 확정(`analysis/edit-surface.md`) — 각 항목 AST 근거:
+  (가) 보호선 계산에 재사용할 `exitpolicy` 함수(rung lock · runner trail) 확정, D3 표의 열 집합이 실제 스키마와 맞는지;
+  (나) D5 — 기존 `recordExitJudgementTx` 가드가 정책 identity 불일치 판정을 거부하는지(시험 또는 AST 갈래로);
+  (다) exit 이벤트 이름을 열거하는 곳 전수(`rg` + census 시험)와 `REAPPLIED` 처리;
+  (라) 브로커 보호 주문(a100/a105)이 baseline 변경을 따라가는지;
+  (마) 엔진이 다음 주기에 새 정책을 읽는다는 전제(캐시 없음);
+  (바) 스키마 v37 마이그레이션 관례(CHECK 변경 · 표 재작성)와 SchemaVersion 을 고정한 시험 · census;
+  (사) a166 shapes · sites census, 콘솔 렌더 해시 등 편집 함수를 고정한 구조 시험, 뒤집힐 기존 시험 목록(최소 `TestUnsetDesiredAndEffectiveLabelsBothExplainInheritance`, 버튼 노출 시험).
+- [ ] 1.4 편집 대상 기존 함수의 FLM/BTM 번들(pre-edit 판) — gate ⑤ 형식.
+- [ ] 1.5 `openspec validate a217-reapply-policy-to-open-positions --strict` 통과, proposal-freeze 적대 리뷰(다른 컨텍스트, 최대 2회) — `review.md`.
+- [ ] 1.6 Manager 1단계 검증 · freeze. **design D3 의 B3 해석에 대한 사용자 확인 전에는 3.x 를 시작하지 않는다.**
+
+## 2. Pre-Edit
+
+- [ ] 2.1 Pre-Edit 선언(편집 함수 · 불변식 · 롤백 — 스키마 v37 롤백은 백업 복원)을 `review.md` 에.
+
+## 3. RED → GREEN
+
+- [ ] 3.1 RED: design §4 의 1~11 시험(새 시험 파일 우선) — 현재 HEAD 에서 실패 원문 `analysis/tdd/red.txt`.
+- [ ] 3.2 GREEN: design D1~D7 최소 구현. 새 함수는 새 파일. 한글 주석(의도 · 핵심 분기, 「~함」 종결).
+- [ ] 3.3 편집 뒤 번들 AST · FLM · BTM 재생성, 기존 journal · engine · positionpolicy · console 시험 통과.
+
+## 4. 검증
+
+- [ ] 4.1 변이 원장(`analysis/mutation/`) — 최소: max 를 새 값으로(하향 무승인), generation 증가, high-water/taken 초기화, 하향 플래그 capability 결속 제거, preview-before 비교 제거, 정책 identity 판정 가드 제거, provenance 검사 제거. 닿음 확인 · 무변이 대조군 GREEN 뒤.
+- [ ] 4.2 선택 시험 원문, `make lint`, `make test-seams` 해당 패키지, `openspec validate --strict`, `check_analysis.py --change a217-…`. 미실행 범위 기록.
+- [ ] 4.3 콘솔 실측(규칙 13): 임시 `TOSSOS_DATA_DIR` · 임시 `--config-dir` · 합성 저널로 콘솔을 띄워 편입 행 · 엔진 진입 행 · 하향 preview · 경고 렌더와 콘솔 오류 0 을 브라우저로 확인(주문 · 토글 · 승인 버튼 누르지 않음, 운영 콘솔 아님) — `analysis/verify/`.
+- [ ] 4.4 구현 적대 리뷰(다른 컨텍스트) → gstack review 1회 — `review.md`.
+- [ ] 4.5 Manager 독립 검증.
+- [ ] 4.6 `issues.md`: 범위 밖 후보(엔진 진입 포지션 재적용, RATCHET 재적용, OVERRIDE · INHERIT 명령 삭제, 판 비율 기준 rung 생략) 기록.
+
+## 5. 종결
+
+- [ ] 5.1 착지 기록 → origin/main merge → 완료 게이트(사용자 명시 요청 시) → archive → Story 경로 · PM sync.
+- 5.2 (체크박스 아님) 운영 반영은 별도 사용자 승인: 스키마 v37 이라 롤백 핀은 백업 복원 2 단계임을 배포 전에 보고 → `make image CHANGE=a217-…`.

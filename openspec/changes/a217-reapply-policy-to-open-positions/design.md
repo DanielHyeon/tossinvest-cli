@@ -1,0 +1,83 @@
+# a217 Design — 열린 편입 포지션의 정책 재적용(REAPPLY)
+
+> High-risk. 근거는 `analysis/evidence.md` 와 `analysis/ast-evidence/`(분기 번호 Bn). 아래 「전제」가 틀리면 문서를 고치지 말고 Manager 에게 보고한다.
+
+## 1. 현재 구조 (evidence Q1~Q8 요약)
+
+- 명령: OVERRIDE · INHERIT · RELEASE · READOPT. 콘솔 → 엔진 RPC `PositionPolicyCommandService`(Preview · Apply · 1 회용 capability) → `Journal.ApplyPositionPolicy` 한 tx.
+- exit state 의 정책 열을 다시 쓰는 생산 경로는 `OpenExitState`(개시)와 `resetExitStateForReadoptTx`(READOPT)뿐.
+- 엔진은 주기마다 exit 행을 다시 읽고 `ladderFor` 가 행의 PolicyID 로 표를 해소한다 — 캐시 없음. 그래서 tx 로 행을 바꾸면 다음 주기에 반영된다(추정, 1.3 에서 확인).
+- LADDER 상태: `active_rung` = 정책 표 인덱스(entry 대비 % 트리거 · lock), `taken_ratio_total` 은 LADDER 판정에 쓰이지 않고 검증 · 다이제스트에만 쓰인다(`ladder.go:345`, `snapshot.go:274`; RATCHET 만 `taken>0` 으로 부분익절 억제 — `ratchet.go:440`).
+
+## 2. 결정
+
+### D1. 대상 — 외부 편입 · MANAGED · LADDER · 미체결 exit 없음 · 미완료
+거부 조건(각각 이름 있는 오류): 편입 provenance 아님(기존 `ExternalLifecycleEligible`/`prepare` B3 과 같은 판정 재사용), lifecycle RELEASED, 미체결 exit 또는 CLOSING(`previewPositionPolicy` B2/B3 과 같은 판정), `completed=1`, 현재 kind RATCHET, 대상 정책 = 현재 정책, 대상 정책이 등록 3 개 밖(`Request.Validate` B4/B6 재사용).
+**정상 입력 중 거부되는 것**: RATCHET 으로 열린 legacy 편입 포지션(정책 ID 빈 값) — 화면이 「해제 후 재편입」을 안내한다. 엔진 진입 포지션 전부(사용자 결정 B1).
+
+### D2. 한 트랜잭션, 해제 없음
+`ApplyPositionPolicy` 의 새 갈래 하나(기존 갈래 무편집이 목표): lifecycle CAS(version+1, MANAGED 유지, `desired_policy_id = 대상`) → exit state UPDATE → exit 이벤트 `REAPPLIED` → `position_policy_events` REAPPLY 행 → commit. 어느 단계든 실패하면 전부 롤백.
+**generation 은 올리지 않는다**: `trade_outcome_refusal.go:179-185` 가 `lifecycle_generation > 1` 을 「재편입 — 주당 위험이 다시 쓰였다」로 읽는다. REAPPLY 는 진입가 · 초기 손절을 바꾸지 않으므로 generation 을 올리면 그 판정이 거짓이 된다.
+
+### D3. exit state 에 쓰는 값
+| 열 | 값 |
+|---|---|
+| policy_kind · policy_id · policy_version · policy_digest | 대상 정책 identity — 편입 포지션용 해소(`CommonLadderForPosition(id, adopted=true)` · `seedPolicyIdentity(kind, id, adopted=true)`) 재사용 |
+| entry_price · initial_stop · high_water · taken_ratio_total · lifecycle_generation · ratchet_level | **유지** |
+| active_rung | 새 표에서 `high_water` 가 트리거 이상인 최고 rung(없으면 NoRung) — 그 이하 rung 의 부분익절은 소급하지 않음 |
+| baseline_price | D4 |
+| 평가 스냅숏 · 결정 · next_* · `effective_snapshot_json` | NULL(옛 정책 다이제스트를 담으므로 — READOPT 의 `apply_hook.go:727-737` 과 같은 열 집합). pending 3 열은 D1 로 이미 NULL |
+
+보호선 계산은 `exitpolicy` 의 기존 계산(rung lock · runner trail)을 부른다 — 새 계산식을 만들지 않는다. 그 함수가 무엇인지는 1.3 에서 AST 로 확정한다.
+
+**결정 B3 해석(사용자 확인 요청 — Manager 2026-12-03)**: 「이미 판 비율만큼 앞 단계를 건너뛴다」를 「high-water 로 이미 지난 rung 은 도달 처리」로 구현한다. 판 비율(`taken_ratio_total`)만큼 아직 가격이 닿지 않은 rung 까지 건너뛰려면 「매도만 생략하고 lock 은 올리지 않는」 새 상태 열이 필요하다(rung 을 도달로 두면 그 lock 이 보호선이 되어 현재가 위로 올라갈 수 있다). 그 열은 YAGNI 로 넣지 않는다. 차이가 나는 경우: 옛 정책이 새 정책보다 낮은 트리거에서 팔았고 가격이 아직 새 트리거에 못 닿은 포지션 — 새 rung 에서 잔량 × 비율을 한 번 더 판다(같은 주식을 두 번 팔지는 않는다).
+
+### D4. 보호선 — 기본 max, 하향은 명시 승인
+- `P_new` = D3 의 새 rung · high-water 로 계산한 보호선(rung 미도달이면 `initial_stop`).
+- 기본: `baseline = max(현재 baseline, P_new)`.
+- `P_new < 현재 baseline` 이면 preview 가 두 값과 차이를 보이고, 요청에 `lower_protection=true` 가 있을 때만 `baseline = P_new`. 그 요청은 기존 위험 확인 경로(체크박스 + 3 초, `Apply` B2 · `issueCapability` notBefore)를 쓴다. 타이핑 확인 없음.
+- 하향 플래그는 capability 에 묶는다 — preview 에서 고른 값과 apply 값이 다르면 거부.
+- 바뀐 보호선이 마지막 관측가 이상이면 preview 가 「적용하면 다음 관측 주기에 손절 판정이 날 수 있음」을 보인다(관측가 없으면 「관측가 없음」). 막지는 않는다(보수 방향).
+
+### D5. 경합 — preview 와 apply 사이, exit 루프와
+- preview 의 before 에 exit 진행 값(policy identity · baseline · high_water · active_rung · taken · completed · pending)을 넣고, 쓰기 tx 안에서 현재 행과 같아야 쓴다(다르면 version mismatch 와 같은 거부, 아무것도 안 씀). `Apply` B4 · B6 의 before/after 비교가 이 값까지 덮는다.
+- exit 루프가 옛 정책으로 계산한 판정이 REAPPLY 커밋 뒤에 기록되는 창: generation 을 안 올리므로 `recordExitJudgementTx` B20/B24 는 막지 못한다. **1.3 에서 기존 가드(B9 `validateJudgementSnapshot`, B12-B17 floor-state 비교)가 「판정의 정책 identity ≠ 현재 행」을 이미 거부하는지 AST · 시험으로 확인**한다. 거부하면 시험으로 고정만 하고, 아니면 `recordExitJudgementTx` 에 「정책 identity 불일치 판정 거부」 한 갈래를 더한다(Manager 사전 결정 — 거부되는 정상 입력: 없음. 같은 정책으로 계산한 판정은 identity 가 항상 같다. 거부된 판정은 다음 주기에 새 정책으로 다시 계산된다).
+
+### D6. 감사 · 스키마
+- 스키마 v37: `position_policy_events.action` CHECK 에 `REAPPLY`, `reason` CHECK 에 `OPERATOR_POLICY_REAPPLY`. SQLite 는 CHECK 변경에 표 재작성이 필요하다 — 기존 마이그레이션 관례를 따르고 기존 행을 보존한다.
+- REAPPLY 행의 before_json/after_json 에 lifecycle State 와 함께 `exit`(policy_id · policy_version · baseline · high_water · active_rung · taken_ratio_total)과 `lower_protection_approved` 를 넣는다.
+- exit 이벤트 `REAPPLIED`(같은 tx). exit 이벤트 이름을 열거하는 곳(`a207_compact_evidence.go:16`, `a166_replay_origin.go:38` 등)을 1.3 에서 전수하고 각자 어떻게 다룰지 정한다.
+
+### D7. 콘솔
+- 외부 편입 MANAGED 행: 등록 정책 중 현재 effective 가 아닌 것마다 REAPPLY 버튼. preview 는 현재/새 정책 · 현재/새 보호선 · 도달 rung · 부분익절 비율 · 「진입가 · 고점 · 이미 한 익절은 유지」 · 반영 시점(다음 관측 주기, 재기동 불필요) · LIVE 토글 불변을 보인다. 하향이면 위험 확인 영역.
+- 엔진 진입 행: 정책 버튼 없음, 「개시 때 정한 정책으로 끝까지 관리됨」.
+- OVERRIDE · INHERIT 버튼은 어떤 행에도 그리지 않는다(명령 · journal · 시험은 남긴다 — 삭제는 이 change 범위 밖).
+- `EffectiveLabel` 빈 값 → 「저장된 정책 없음」. desired 빈 값은 「공통 정책 상속」 그대로.
+- UI 규칙 12 · 13 · 20 적용(`internal/console/` 만). 주문 · 토글 · 승인 버튼은 실측 때 누르지 않는다.
+
+## 3. 안전
+
+- 토글 OFF = upstream: REAPPLY 는 운영자 명령으로만 돈다. 자동 경로 없음.
+- 손절 즉시성: 해제 단계가 없고 tx 하나 — 판정 공백 없음. 보호선 하향은 명시 승인뿐(불변식 6).
+- 실계좌 주문을 내는 시험 금지, 합성 값만. 운영 config · 저널 무접근.
+- 브로커 보호 주문(a100/a105)이 baseline 변경을 어떻게 따라가는지 1.3 에서 확인한다(evidence 「확인 못 함」 1). 하향 시 브로커 쪽 트리거가 따라 내려가지 않는다면 Manager 보고.
+
+## 4. 시험 (RED 먼저, 새 시험 파일 우선)
+
+1. 편입 BALANCED(rung2, baseline 10200, taken 0.5) → HYBRID_50: policy identity 바뀜, entry · initial_stop · high_water · taken · generation 유지, active_rung = high-water 기준 HYBRID_50 rung, baseline 10200 유지(P_new 10120 < 10200, 하향 미승인).
+2. 같은 입력 + `lower_protection=true`(확인 · 3 초 경유): baseline = 10120, 감사에 승인 true.
+3. P_new > 현재 baseline 이면 올라간다.
+4. 거부 각각(D1 목록) — 아무것도 안 씀, capability 미소비 규칙은 기존과 같게.
+5. preview 뒤 exit 행이 바뀌면(engine 판정 기록) apply 거부, 아무것도 안 씀.
+6. 원자성: 주입 crash point 에서 lifecycle · exit state · 두 이벤트가 함께 롤백.
+7. D5: 옛 정책 identity 로 만든 판정이 REAPPLY 뒤 기록되면 거부.
+8. 엔진 주기: REAPPLY 커밋 뒤 다음 주기 판정이 새 정책 표를 쓴다(엔진 시험 — evidence 가 없다고 한 주기 단위 시험).
+9. `trade_outcome_refusal`: REAPPLY 한 포지션은 재편입으로 분류되지 않는다.
+10. 스키마 v36 → v37 마이그레이션: 기존 이벤트 행 보존, 새 action 허용.
+11. 콘솔: 편입 행 REAPPLY 버튼 · 엔진 진입 행 버튼 없음 · OVERRIDE/INHERIT 버튼 없음 · 빈 effective 「저장된 정책 없음」 · 하향 preview 의 위험 확인 영역 · 관측가 이상 경고.
+
+## 5. 남은 위험 / 열린 질문
+
+- D3 의 B3 해석(위) — 사용자 확인 전에는 구현(3.x)을 시작하지 않는다.
+- 엔진 진입 포지션은 계속 개시 정책으로 끝까지 간다.
+- 스키마 v37 은 롤백 이미지(v36)를 백업 복원 없이 못 쓰게 한다.
