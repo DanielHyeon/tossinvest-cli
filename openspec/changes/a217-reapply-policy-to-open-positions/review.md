@@ -156,3 +156,86 @@ M3 비교 집합에 `high_water` 가 있어, 새 고점이 주기마다 갱신�
 - 시험 · 실험 실행 없음. F2 (c)의 「도장 뒤 거부 → 영구 미평가」는 소스 · AST 경로 열거로만 확인(추정).
 - a100 문서와의 충돌(M6)은 재검토하지 않음.
 - 콘솔 화면 실측 없음(UI 는 구현 전).
+
+## proposal-freeze 적대 리뷰 r2 (최종 회차)
+
+- 리뷰어: 별도 컨텍스트 적대 리뷰(설계 · r1 작성자 아님), 2026-12-03.
+- 대상: worktree `/home/daniel/tossos-work/a217`, HEAD `a1d59e1a0`(리뷰 도중 `891f3fc38` 에서 전진 — Manager 요청으로 design §9 A1 · B2 와 spec 두 곳 변경을 범위에 포함; Go 소스 = base `dace86eac`). proposal · design(§6 M1–M7 · §7 r1 처분 · §8 B3 · §9 A1/B2) · specs 2 · tasks · r1 · `analysis/evidence.md` · `analysis/edit-surface.md`.
+- 방법: 인용 코드를 현재 HEAD 에서 직접 읽음. 분기 주장은 기존 AST 산출물(`analysis/ast-evidence/branch-lines.txt`, 표기 `함수 Bn`)로 인용 — 이번 회차에 새 AST 추출은 하지 않음(not-applicable: 인용한 분기가 전부 기존 산출물에 있음). `openspec validate a217-… --strict` → valid. 시험 · 실험 · 전체 게이트 미실행, CodeGraph 질의 없음(rg 로 호출자 전수).
+- 판정: **수정 후 freeze** — P0 · P1 없음, P2 3 건(전부 문장 · 시험 추가로 닫힘, 새 기제 · 새 확인 단계 없음), P3 6 건(§9 관련 G8 · G9 포함). 이 회차가 마지막이므로 아래 수리를 반영하면 재리뷰 없이 freeze 가능.
+
+### 요약 표
+
+| # | 심각도 | 주장 | 근거 | 최소 수리 |
+|---|---|---|---|---|
+| G1 | P2 | F1 이 문서상 닫히지 않았다 — `openState` 경로에는 version 원천이 없어 M7 의 「포인터 nil → 검사 생략」으로 떨어진다. 그 주기에 REAPPLY 가 끼면 r1 실험의 정책 복귀 · 보호선 하향(70700→70000)이 승인 없이 재현 | workingSet B14(exitloop.go:655) `!ok → openState` → B17 뒤 `state = opened`(L672); openState B8-B10(L830-835) 이 `OpenExitState` 반환값을 그대로 돌려줌; `OpenExitState` 끝 exit_state.go:200-202 `j.ExitState(ctx,id)` → apply_hook.go:617-619 `exitStateSelect`(version 열 없음); `OpenAdoptedExitState` 도 같은 함수(adoption.go:284); edit-surface §9.2 「workingSet · … 무편집: 필드만 따라간다」 | `ExitState` 의 version 필드는 포인터가 아닌 `int64`(행 없음 · 미적재 = 0)로, `record` 는 늘 그 값을 포인터로 싣는다 — nil 은 journal 시험의 직접 리터럴에서만. §4-7 에 「openState 로 연 첫 주기 판정 사이에 REAPPLY → 거부, 정책 · baseline 불변」, tasks 4.1 에 「openState 경로 version 누락」 변이 |
+| G2 | P2 | F2 의 「preview 뒤 격리가 생기는」 경합을 지키는 시험이 없다 — tx 안 판정을 preview 단계로 옮기는 변이가 §4 전체를 통과 | design §7 F2 는 「쓰기 tx 안」이라 적었지만 §4-4 는 「거부 각각(D1 목록)」뿐(격리는 preview 시점에 이미 있음), tasks 4.1 은 「격리 거부 제거」만; M3 비교 집합(§6 M3)에 격리 없음 → tx 안 검사가 유일한 방어 | §4-4 에 「preview 성공 → `QuarantineExitSnapshot` → apply → 거부 · 무기록 · 격리 그대로」, tasks 4.1 에 「격리 판정을 tx 밖으로」 변이. 읽기는 기존 `activeExitSnapshotQuarantineTx`(exit_snapshot.go:826~) 재사용 |
+| G3 | P2 | F4 가 설계 문장만 닫혔다 — r1 이 요구한 음성 시험 3 개가 §4 에 없어, 하향을 브라우저 `confirm` 에서 읽는 구현이 §4-1 · §4-2 를 통과 | `Apply` B2(position_policy_command.go:188-193)는 `Confirmed` 를 RELEASE/READOPT 에만 씀; 콘솔 apply 는 `confirm` bool 만 보냄(console/position_policy.go:392-394); §4-1(유지 · 확인 없음) · §4-2(하향 · 확인 있음) 둘 다 「confirm=yes 면 하향」 구현에서 초록 | §4 에 (a) 유지 capability + `confirm=yes` → baseline 유지 · 감사 승인 false, (b) 하향 capability + 확인 없음 → `ErrConfirmationRequired` · capability 미소비, (c) 하향 capability 3 초 전 → `ErrCapabilityTooEarly` |
+| G4 | P3 | §8 거부 규칙의 경계(`>=`)는 ladder 와 맞지만 시험이 경계를 못 박지 않는다(+5.9 · +7 만) | `EvaluateLadder` B15(ladder.go:379 `returnPct.Cmp(target) >= 0`, `percentOf` 정확 유리수 L357) — 정확히 +6.0% 면 최종 rung 도달; B29(L458) 전량 익절은 승격 순간에만 → 정확히 +6.0% 를 허용하면 F3 소실이 그대로 남음 | 거부를 별도 비교식이 아니라 M1 결과로 정의: `NextState.ActivatedRung == len(Rungs)-1 && FinalTakeFull`(정책은 `CommonLadderForPosition(대상, adopted=true)`). §4-14 에 고점 10600(정확히 +6.0%) 거부 추가. 콘솔 버튼 감추기도 같은 함수 |
+| G5 | P3 | §6–§8 뒤 문서 표류 — 구현자가 빠뜨릴 수 있음 | design D2 「`position_policy_events` REAPPLY 행」(M7 은 동반 표) · D5 「정책 identity 갈래」(M2 는 version); §4 목록은 11 에서 끝나고 12–14 는 §7 · §8 에만, tasks 3.1 은 「§4 의 1~11」; §4-10 「새 action 허용」(동반 표라 기존 CHECK 무변경이 맞음); tasks 4.1 에 §8 의 「FinalTakeFull 거부 제거」 · r1 F5 의 「SEED→EVALUATED」 변이 없음 | 문장만 고침(새 결정 없음) |
+| G6 | P3 | 격리 거부의 「같은 generation」이 어느 세대인지 안 정해짐 | 격리 유일 키는 `(position_id, position_generation = positions.instance_seq)`(exit_snapshot.go:77-79, workingSet L688); lifecycle `adoption_generation` 은 READOPT 가 올리는 다른 계수(previewPositionPolicy L262) — 이것으로 찾으면 격리를 놓침 | spec · D1 에 「position generation(instance_seq)」로 명시 |
+| G7 | P3 | 손상됐지만 아직 격리 전인 exit 행 위의 REAPPLY 는 SEED · NULL 로 덮어 손상 증거를 지운다 | workingSet B18(L674) 은 주기 시작 읽기의 `Corruption` 으로만 격리; REAPPLY 의 행 읽기가 `scanExitStateResult` 의 Corruption 을 보지 않으면 덮어씀(추정 — 구현 전). 보호 측면은 무해(어차피 격리될 행) | M3 의 tx 안 exit 행 읽기가 Corruption 이 있으면 거부 — 한 줄 |
+| G8 | P3 | §9 가 proposal · design 앞 절과 모순 — 구현자가 사본을 계속 거부할 수 있음 | proposal 「하지 않는 것」 「a208 편입 보호선 사본을 선택지에 넣는 것」 · What Changes 1 「등록 공통 정책 3 개」 · 6 「사본 아님」; design D1 · M5 · §7 F9 「floor-only 사본 행에는 버튼을 그리지 않는다」 · F11(a) | 문장만 고침 — proposal · D1 · M5 · §7 F9 를 §9 로 맞춤 |
+| G9 | P3 | §9 의 spec 정합 두 곳이 비어 있다: (a) exit-policy 「편입 전용 정책은 편입 기록에 고정된다」(openspec/specs/exit-policy/spec.md:1100-1102) 와 REAPPLY 의 관계, (b) 사본 행 대상 판정식 | (a) REAPPLY 는 `position_adoptions.exit_policy_id` 를 안 바꾸고(편입 기록은 개시 · 다이제스트에만 쓰임 — adoption.go:286-287 · :462, 대조하는 코드 0, rg) exit_states 만 바꾼다 → 두 값이 갈라지는 것이 정상이 됨. (b) §9 「해소된 rung 의 PartialRatio 로」 — 표 전체인지 한 rung 인지, `FinalTakeFull` 을 어떻게 볼지 미정(a208 주석이 BALANCED 를 사본 불가로 본 근거가 FinalTakeFull — a208_adopted_floor_only.go:29) | (a) ADDED spec 에 「REAPPLY 는 편입 기록을 바꾸지 않으며 현재 정책의 정본은 exit state 다 — 「고정」 요구는 토글 변경에 대한 것이고 운영자 REAPPLY 는 READOPT 와 같은 명시 예외」 한 문장. (b) 판정식 = 「`CommonLadderForPosition(대상, true)` 의 모든 rung 에 `isPositive(PartialRatio)` 가 없음 **그리고** `FinalTakeFull` 거짓」(현재 등록부에선 RUNNER 만 통과 — 결과 동일, 미래 정책에 대한 정의만 고정) |
+
+토글 OFF = upstream 위반: **찾지 못함**(REAPPLY · M2 가드 모두 운영자 명령이 없으면 무동작 — lifecycle 쓰기는 `ApplyPositionPolicy` 3 곳뿐, position_policy.go:149·154·160).
+새 확인 마찰: **찾지 못함 · 제안하지 않음**(G3 는 기존 체크박스 · 3 초의 시험만 요구).
+
+---
+
+### 질문별 판정
+
+**(1) r1 처분이 실제로 닫았나**
+
+- **F1 — 부분적으로만.** 「행 없음 = version 0」 정의(§7 F1)와 `recordExitJudgementTx` B21(exit_state.go:480 `ErrNoRows`) 쪽은 충분하다: lifecycle `version` 은 `CHECK (version >= 1)`(position_policy.go:28)이라 0 은 행 없음과만 겹치고, 첫 명령은 B9(L153) INSERT 로 1 을 만든다 → 행 없는 포지션의 첫 REAPPLY 뒤 늦은 판정(0)은 1 과 달라 거부된다. 그러나 §7 F1 의 「openState 로 시작한 판정 포함 nil 안 나옴」은 **기제가 없다**(G1). `openState` 경로의 `ExitState` 는 `j.ExitState` 가 `exitStateSelect` 로 읽은 값이고, edit-surface §9.2 는 그 경로를 무편집으로 둔다. 필드를 포인터로 두면 nil → 검사 생략. 창은 「exit 행을 연 직후 첫 판정이 기록되기 전」(가격 조회 · Retrier 대기 포함)뿐이라 좁지만, 결과는 r1 실험과 같은 승인 없는 하향이다(saved 가 둘 다 SEED · NULL 이라 `SelectRecoverySnapshot` 이 늦은 재계산을 그대로 고름 — recordExitJudgementTx B33-B35, edit-surface (나)). G1 수리 뒤 0 은 fail-closed 다: 그 위치에 version ≥ 1 행이 있으면 한 번 거부되고 다음 주기는 `OpenExitStateResults` 경로로 실제 값을 읽는다(openState 는 포지션당 한 번).
+- **F2 — 설계 · spec 은 닫힘, 시험은 아님(G2).** in-tx 검사로 (a)(b)(c) 셋이 다 닫힌다: 격리가 있으면 REAPPLY 거부(c 의 도장 경로 포함 — 도장은 격리를 비활성으로 만들지 않으므로 REAPPLY tx 가 여전히 봄, judge B4-B5 · exitloop.go:1026-1040). 커밋 뒤에 늦은 판정이 B36-B38 로 격리를 새로 쓰는 경로는 M2 가드가 「B24 옆」(B33 앞)이라 먼저 거부한다. 남은 것은 tx 안 위치를 못 박는 시험뿐.
+  - 관찰: F2(c)의 「도장 뒤 version 거부 → 영구 미평가」는 OVERRIDE · INHERIT 에도 같은 모양이다(둘 다 version 을 올리고 격리 검사가 없음). a217 뒤 이 둘을 내는 생산 경로는 콘솔 버튼뿐이고(rg — 명령 발행자는 `cmd/tossctl/position_policy_commander.go` 하나) 버튼을 그리지 않으므로 지금은 닿지 않는다. **OVERRIDE · INHERIT 를 다시 노출하는 후속 change 는 같은 격리 거부를 붙여야 한다** — `issues.md` 한 줄 권고(새 가드 아님).
+- **F4 — 흐름은 닫힘, 시험은 아님(G3).** 두 capability 발급 · `grant.request` 결속(Apply 는 `grant.request` 만 씀, L207)이면 구조적으로 브라우저가 하향을 정할 수 없다. 다만 그 구조를 깨는 구현(Apply 에서 `Confirmed` 로 하향 결정)을 잡을 음성 시험이 §4 에 없다.
+- F3 · F5–F13: 처분대로 반영됨(F5 · F6 은 §7 의 12 · 13 — G5 의 목록 표류만 남음).
+
+**(2) §6–§8 이 만든 새 문제**
+
+- **version 가드가 정상 판정을 영원히 막을 수 있나 → 아니오(확인함).** version 을 올리는 쓰기는 `ApplyPositionPolicy` 하나(OVERRIDE · INHERIT · RELEASE · READOPT · REAPPLY, rg 전수), 명령당 한 번이다. 엔진은 매 주기 `OpenExitStateResults` 로 다시 읽는다(workingSet B1-B3). READOPT 는 `adoption_generation+1` · `version=1`(previewPositionPolicy L262-263)이라 (generation, version) 쌍이 겹치지 않고 기존 generation 검사(B20 · B24)가 먼저 막는다. 영구 거부가 되려면 엔진 읽기와 판정 tx 의 version 이 서로 다른 행을 봐야 하는데, 판정 tx 는 최신 generation 행(exit_state.go:477-479)을 읽고 `currentManagedExitLifecycle`(apply_hook.go:599-609)이 작업 집합을 「최신 · MANAGED · 같은 generation」 행으로 거르므로 관리 중 행에서는 같다. 구현 문장에 「엔진 읽기도 최신 generation 행의 version(없으면 0)」을 적어 두면 미래의 어긋남을 막는다(G1 수리에 포함 권고).
+- **동반 표 v37**: 기존 표 무편집 · FK(lifecycles) · 같은 tx 라 문제 없음. REAPPLY 갈래는 기존 `position_policy_events` INSERT(L184-188, action CHECK 4 값)를 **타지 않아야** 한다 — 타면 CHECK 위반으로 전체 롤백(fail-closed 이지만 REAPPLY 가 영영 안 됨). D2 문장이 아직 그 표를 가리킨다(G5).
+- **FinalTakeFull 거부 규칙**: 의미는 ladder 와 맞다(G4 근거). high_water 가 정확히 트리거면 `EvaluateLadder` 가 최종 rung 을 「도달」로 셈 → M1 이 active_rung = 최종을 주고 전량 익절은 다시 안 남 → 거부가 맞다. 위험은 구현이 별도 비교식(`>` · 부동소수 · 반올림 %)을 쓰는 것뿐 → M1 결과로 정의하면 구조적으로 같아진다.
+
+**(3) 승인 없는 보호 하락 · 한 주기를 넘는 손절 생략의 남은 경로**
+
+| 경로 | 판정 |
+|---|---|
+| 기본 max · 승인 하향의 다음 주기 정합 | 닫힘 — `checkLadderPolicyStillFits` B5(exitloop.go:1305): 새 rung lock ≤ P_new ≤ baseline(r1 확인 전제). 다음 판정은 행 baseline 을 `ComputeProtectedStop` 의 previous 로 받으므로(candidate.go:86-88) 내려가지 않음 |
+| preview → apply 사이 판정 · 발의 · 고점 변화 | 닫힘 — M3 tx 안 비교(pending 포함) + lifecycle CAS |
+| 늦은 옛 정책 판정(A→B, A→B→A) | 닫힘 — M2 version, **단 openState 경로는 G1 수리 전까지 열림** |
+| 늦은 heartbeat(`RefreshExitObservation`) | 닫힘 — 커밋 직후는 B12 · B14(SEED · effective NULL), 그 뒤엔 `sameExitOperationalLine`(exit_observation_refresh.go:161-170)이 정책 · baseline · rung · 고점이 모두 같을 때만 씀 → 운영 의미를 못 바꿈. §7 의 시험 12 가 고정 |
+| 격리 위 REAPPLY · 격리 해제 뒤 느슨한 판정 | 닫힘(설계) — G2 시험 필요 |
+| M2 거부 → 다음 주기 | 한 주기(경보 · 래치 없음, edit-surface §9.2). `clearTheSymbol` 선취소는 §6 M7 남은 위험 그대로 |
+| 손상 · 식별 실패 격리로 인한 무기한 미평가 | REAPPLY 가 쓰는 행이 SEED + 13 NULL(M1)이고 identity 가 `seedPolicyIdentity(LADDER,id,true)` 면 `scanExitStateResult` · `managedPolicyIdentity` 를 통과해야 한다 — §4-8 엔진 주기 시험이 실제 배선으로 「격리 없이 새 표로 판정」을 단언할 것(이미 §4-8 범위, 단언 문구만 명시 권고) |
+
+### 확인한 전제(문제 없음)
+
+- lifecycle `version` 은 행이 있으면 ≥ 1(CHECK, position_policy.go:28) — 「0 = 행 없음」과 충돌 없음.
+- REAPPLY 를 행 없는 포지션에 내면 B9 INSERT 의 `adoption_generation` 은 기본 1(scanPositionPolicyScope 기본값)이고 `currentManagedExitLifecycle` 의 `coalesce(e.lifecycle_generation,1)` 과 같아 작업 집합에서 빠지지 않음.
+- 생산 판정 기록자는 `ExitObserver.record`(exitloop.go:1450) 하나(rg `RecordExitJudgement`), 다른 호출자가 nil 로 가드를 우회할 길 없음 — G1 의 openState 공급원만 예외.
+- `Apply` 의 commit 뒤 `result != grant.after`(L211)는 REAPPLY 에서도 성립 — `ApplyPositionPolicy` 는 tx 안 preview 의 `after` 를 돌려줌(L139-141, L200).
+- lifecycle `observed_at` 은 생산 읽기가 없다(rg) — 첫 명령이 REAPPLY 여도 다른 판정에 영향 없음.
+
+### 리뷰 범위 밖 · 확인 못 함
+
+- 시험 · 실험 실행 없음. G1 의 경로는 AST · 소스 열거(추정 아님: 공급 함수의 SELECT 원문 확인), 결과(하향)는 r1 의 실험 원문을 근거로 함 — openState 경로 자체로 재현하지는 않음.
+- 콘솔 실측 없음(구현 전). a100 충돌(M6) 재검토 안 함.
+
+### §9(A1 · B2) 추가 검토 — Manager 요청(리뷰 도중 a1d59e1a0)
+
+- **사본 ↔ HYBRID_50 같은 rung 표 — 맞음(확인함, 코드).** `adoptedFloorOnlyLadder`(internal/exitpolicy/a208_adopted_floor_only.go:61-81)는 표를 따로 적지 않고 `CommonPolicyByID(HYBRID_50)` 의 복사본에서 rung 마다 `PartialRatio = "0"` 만 바꾼다 — 트리거 · lock · `RunnerTrailPct` 가 같고, 원본 표가 바뀌면 고정 digest 검사(L77)가 판정을 멈춘다. 편입 HYBRID_50 은 `CommonLadderForPosition` 에 편입 변형이 없어(common_policy.go:111-130 — 편입 갈래는 RUNNER 뿐) 등록 표 그대로다. 따라서 HYBRID_50 → 사본 REAPPLY 의 M1 결과(rung · P_new)는 현재 행과 같고 **하향이 생길 수 없다**(§9 시험 15 의 단언과 일치). identity 는 `seedPolicyIdentity(LADDER, 사본, true)` → `LegacyLadderPolicyIdentity` 의 사본 갈래(identity.go:70-72) → `adoptedFloorOnlyIdentity(true)` 로 `adoptedFloorOnlyLadder` 와 같은 값이라 `EvaluateLadder` B2 · B4 · B5 를 통과한다. 엔진 진입 행은 `adoptedFloorOnlyIdentity(false)` 가 오류(L50-53) — §9 시험 17. 사본으로 열린 행은 a208 이후 운영에서 이미 판정되는 모양이라 `ladderFor` · `managedPolicyIdentity` 경로는 새로 생기지 않는다.
+- **사본으로 바꾼 뒤 이미 잡힌 pending · arm 된 부분익절이 남을 수 있나 — 정상 경로에선 아니오, G1 경로에선 예.**
+  - 커밋 시점: D1 이 pending(미체결 exit · CLOSING) 행을 거부하고 M3 가 tx 안에서 pending 3 열을 다시 비교한다 → 커밋되는 행에 arm 된 발의는 없다. park · 종결 증거 대기(`noteHeldProposal`)도 pending 행이라 같은 거부.
+  - 커밋 뒤: arm 은 판정 기록과 같은 tx(`ExitJudgement.Proposal` 주석, exit_state.go:290-293)라, 옛 HYBRID_50 표로 계산한 부분익절 판정은 M2 version 가드에 함께 거부된다. effective 스냅숏을 NULL 로 두므로(D3) 재기동 복구가 옛 발의를 다시 무장할 원천도 없다(`SelectRecoverySnapshot` saved=nil).
+  - **예외 = G1**: `openState` 로 연 첫 주기 판정은 version 이 nil 이면 가드를 건너뛰어, 그 사이 사본으로 REAPPLY 된 행에 옛 HYBRID_50 부분익절을 arm 할 수 있다 → exit-policy spec 「그 포지션에는 부분익절 발의가 생겨서는 안 된다(SHALL NOT)」(spec.md:1062 요구) 위반. G1 수리가 이 경로도 닫는다 — §4-7 의 openState 사례에 「사본 REAPPLY + 옛 부분익절 판정 → 거부, pending 무」 단언을 같이 둘 것.
+  - 이미 브로커에 나가 있다가 pending 이 정리된 뒤 늦게 오는 체결은 `ApplyExitFill` 이 taken · 수량만 옮긴다(새 발의 아님, 노출 감소) — 기존 동작.
+- **exit-policy spec:1062 · 1102 정합.**
+  - 1062(「편입 전용 보호선 정책」 — 사본 보호선이 공통보다 느슨하지 않음 · 부분익절 발의 없음): 사본 행 → 부분익절 대상 거부(§9)로 유지된다. 사본 행 → RUNNER 편입판은 부분 0 · FinalTakeFull 없음이라 「부분익절 발의 없음」은 지키지만 **표는 HYBRID_50 이 아니므로** 「사본의 보호선은 공통 정책보다 느슨해서는 안 된다」의 대상이 아니게 된다 — 그 행은 더 이상 사본이 아니고 운영자가 고른 RUNNER 다. 보호선은 max · 승인 하향 규칙(D4)이 지킨다. 문제 없음.
+  - 1100-1102(「편입 전용 정책은 편입 기록에 고정된다」 · READOPT 는 토글을 따르지 않음): §9 · ADDED spec 이 「토글은 읽지 않는다」를 적어 READOPT 문장과 같은 꼴이다. 다만 「편입 기록의 정책 ID 로 영속」과 REAPPLY 뒤 갈라지는 exit_states 의 관계는 비어 있다 → G9(a).
+  - 1092-1098(「이미 편입된 포지션의 판정은 바뀌지 않는다」 — 기존 ID 해소 불변): REAPPLY 는 해소 함수를 바꾸지 않고 행의 ID 를 바꾼다 — 충돌 없음.
+- **`Request.Validate` 를 REAPPLY 에 한해 사본 허용**: 현재 B4(model.go:163-169)는 PolicyID 를 OVERRIDE 에만, `CommonPolicyByID` 로만 받는다 — REAPPLY 갈래를 새로 두고 OVERRIDE 갈래는 그대로 두면 「OVERRIDE 는 그대로 3 개」가 지켜진다. 변이 목록에 「OVERRIDE 가 사본 ID 를 받음」 하나를 더하면 경계가 못 박힌다(P3, G5 에 묶음).
+- **관찰(결함 아님, 사용자 확인용)**: 편입 HYBRID_50 행을 사본으로 바꾸면 사본 행 규칙 때문에 HYBRID_50 · BALANCED 로는 다시 못 돌아간다(RUNNER 또는 RELEASE → READOPT 만). 콘솔의 「재적용 불가 — 사유」 한 줄이 이 일방향을 말해야 운영자가 놀라지 않는다.
+- **B2(손절선만 올리기)**: 범위 밖 · issues.md 후보로 둔 것에 이견 없음.
