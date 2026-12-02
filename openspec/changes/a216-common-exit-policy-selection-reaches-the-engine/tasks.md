@@ -23,7 +23,7 @@
 
 - [x] 3.1 RED: design §4 의 1~10 시험과 §4b 보강(5b·3b 포함)(새 시험 파일 우선 — 뒤집힐 기존 시험은 0, edit-surface §5) — 현재 HEAD 에서 실패 원문 `analysis/tdd/red.txt`.
 - [x] 3.2 GREEN: design D2~D5 최소 구현. 새 함수는 새 파일. 한글 주석(의도·핵심 분기, 「~함」 종결).
-- [ ] 3.3 편집 뒤 번들 AST·FLM·BTM 재생성, 기존 optimization·console·positionpolicy·engine 시험 통과.
+- [x] 3.3 편집 뒤 번들 AST·FLM·BTM 재생성, 기존 optimization·console·positionpolicy·engine 시험 통과.
 
 ## 4. 검증
 

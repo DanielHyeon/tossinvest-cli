@@ -1,9 +1,8 @@
 # Branch Test Map: `Console.renderOptimizationPreview`
 
-- Source: `internal/console/optimization_view.go` (159-161) — 편집 전 판. AST branches 0.
-- RED observed 는 편집 전이라 해당 없음. GREEN 은 인용 시험을 편집 전 HEAD 에서 시험별로 돌린 결과(`analysis/coverage/runs.txt`), 인용 이름은 그 분기 본문 블록을 실행한 시험(`analysis/coverage/*.json`, `analysis/harness/covmap.py`).
-- a216 의 새 시험(design r1 §4 의 1~10)은 3.1 RED 에서 이 표에 더한다.
+- Source: `internal/console/optimization_view.go` (167-172) — 편집 뒤 판. AST branches 0.
+- RED observed: 인용에 a216 시험이 있으면 그 시험의 편집 전 실패 원문 `analysis/tdd/red.txt`(커밋 29d0e6b32), 아니면 해당 없음(a216 이전 시험). GREEN 은 편집 뒤 시험별 실행(`analysis/coverage-post/runs.txt`), 인용 이름은 그 분기 본문 블록을 실행한 시험(`analysis/coverage-post/*.json`, `analysis/harness/covmap.py`).
 
 | Branch | Anchor | Scenario | Test | RED observed | GREEN observed |
 |---|---|---|---|---|---|
-| B1 | — | 분기 없음 — preview 렌더 | `TestRiskPreviewWaitsThreeSecondsAndAppliesSameCapabilityExactlyOnce` | 해당 없음(편집 전) | PASS(편집 전 HEAD `7b95cf4e4`, 시험별 `-coverprofile` 실행 — `analysis/coverage/runs.txt`) |
+| B1 | — | 분기 없음 — preview 렌더(공통 정책 줄 포함) | `TestA216PreviewShowsTheRealBeforeAndFloorOnly` · `TestRiskPreviewWaitsThreeSecondsAndAppliesSameCapabilityExactlyOnce` | yes — `analysis/tdd/red.txt` | PASS(편집 뒤, 시험별 `-coverprofile` 실행 — `analysis/coverage-post/runs.txt`) |

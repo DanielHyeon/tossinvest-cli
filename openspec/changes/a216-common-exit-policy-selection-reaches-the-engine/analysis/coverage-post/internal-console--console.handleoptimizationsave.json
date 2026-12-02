@@ -1,0 +1,75 @@
+{
+ "B1": [
+  "TestOptimizationRejectsUnexpectedAndDuplicateFields"
+ ],
+ "B2": [
+  "TestOptimizationLifecycleUnwiredRefusesPOSTInsteadOfLegacyBypass"
+ ],
+ "B3": [
+  "TestA216ApplySavesTheConfigExactlyOnce",
+  "TestA216CommitFailureAfterTheSaveSaysTheConfigMayBeSaved",
+  "TestA216RefusedAndReplayedAppliesNeverSave",
+  "TestA216RollbackSavesTheEmptyValue",
+  "TestA216SaveFailureFailsTheApplyWith500",
+  "TestA216SecondApplyOnTheSameBaseSavesNothing",
+  "TestA216UnwiredSeamAppliesAndSaysItDidNotReachTheEngine",
+  "TestActualApplyCASConflictRendersInputFreeRecoveryWithoutRetry",
+  "TestRiskPreviewWaitsThreeSecondsAndAppliesSameCapabilityExactlyOnce"
+ ],
+ "B4": [
+  "TestA216ApplySavesTheConfigExactlyOnce",
+  "TestA216CommitFailureAfterTheSaveSaysTheConfigMayBeSaved",
+  "TestA216RefusedAndReplayedAppliesNeverSave",
+  "TestA216RollbackSavesTheEmptyValue",
+  "TestA216SaveFailureFailsTheApplyWith500",
+  "TestA216SecondApplyOnTheSameBaseSavesNothing",
+  "TestA216UnwiredSeamAppliesAndSaysItDidNotReachTheEngine",
+  "TestActualApplyCASConflictRendersInputFreeRecoveryWithoutRetry",
+  "TestRiskPreviewWaitsThreeSecondsAndAppliesSameCapabilityExactlyOnce"
+ ],
+ "B5": [
+  "TestA216CommitFailureAfterTheSaveSaysTheConfigMayBeSaved",
+  "TestA216RefusedAndReplayedAppliesNeverSave",
+  "TestA216SaveFailureFailsTheApplyWith500",
+  "TestA216SecondApplyOnTheSameBaseSavesNothing",
+  "TestActualApplyCASConflictRendersInputFreeRecoveryWithoutRetry",
+  "TestRiskPreviewWaitsThreeSecondsAndAppliesSameCapabilityExactlyOnce"
+ ],
+ "B6": [
+  "TestA216CommitFailureAfterTheSaveSaysTheConfigMayBeSaved",
+  "TestA216SaveFailureFailsTheApplyWith500"
+ ],
+ "B7": [
+  "TestA216RollbackSavesTheEmptyValue"
+ ],
+ "B8": [],
+ "B9": [],
+ "B10": [
+  "TestA154ActualOptimizationDatabaseUnchanged",
+  "TestA154NoAuthorityAndForgedResearchKey",
+  "TestA216ApplySavesTheConfigExactlyOnce",
+  "TestA216CommitFailureAfterTheSaveSaysTheConfigMayBeSaved",
+  "TestA216PreviewShowsTheRealBeforeAndFloorOnly",
+  "TestA216RefusedAndReplayedAppliesNeverSave",
+  "TestA216RollbackSavesTheEmptyValue",
+  "TestA216SaveFailureFailsTheApplyWith500",
+  "TestA216SecondApplyOnTheSameBaseSavesNothing",
+  "TestA216UnwiredSeamAppliesAndSaysItDidNotReachTheEngine",
+  "TestActualApplyCASConflictRendersInputFreeRecoveryWithoutRetry",
+  "TestOptimizationApplyMapsCASConflictTo412WithoutRetry",
+  "TestOptimizationLifecycleRejectsAClientInventedPolicy",
+  "TestOptimizationPreviewRequiresSessionAndCSRFAndNeverUsesLegacySave",
+  "TestOptimizationRejectsAClientInventedPolicy",
+  "TestOptimizationSaveRequiresSessionAndCSRF",
+  "TestRiskPreviewWaitsThreeSecondsAndAppliesSameCapabilityExactlyOnce"
+ ],
+ "B11": [],
+ "B12": [
+  "TestA154ActualOptimizationDatabaseUnchanged",
+  "TestA154NoAuthorityAndForgedResearchKey",
+  "TestActualApplyCASConflictRendersInputFreeRecoveryWithoutRetry",
+  "TestOptimizationApplyMapsCASConflictTo412WithoutRetry",
+  "TestOptimizationLifecycleRejectsAClientInventedPolicy",
+  "TestOptimizationRejectsAClientInventedPolicy"
+ ]
+}

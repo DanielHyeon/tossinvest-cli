@@ -1,14 +1,14 @@
 # Function Logic Map: `Console.renderOptimizationPreview`
 
-- Source: `internal/console/optimization_view.go` (159-161)
+- Source: `internal/console/optimization_view.go` (167-172)
 - Qualified: `Console.renderOptimizationPreview`
-- Revision: `current`(편집 전 판 — HEAD `7b95cf4e4` 워킹트리 = base `4552d55d9` 와 같은 Go 바이트, `source_sha256` 1f54437e13fb7b62…)
-- AST evidence: `ast.json` — AST branches 0 · returns 0 · calls 2
+- Revision: `current`(편집 뒤 판, `source_sha256` 79a36af71fdaa946…). 편집 전 판은 이 번들의 git 이력(커밋 3a84d9cd0 · 06fba27bc · cb92585fe)
+- AST evidence: `ast.json` — AST branches 0 · returns 0 · calls 3
 - Risk scan: `risk-pattern-report.md`
 
 **역할.** preview 화면 렌더(CSP 는 preview 스크립트 해시 포함).
 
-**a216 편집 예정(design).** D4: config before · floor-only 를 읽어 page 에 넘기는 자리로 쓰일 수 있음(`previewPage` 시그니처를 바꾸지 않는 선택) — 구현 선택에 따라 편집.
+**a216 편집.** 편집함(D4): `previewPage` 결과에 `commonPolicyPreviewFor(preview)`(실제 before · config 불변 · after floor-only)를 붙여 렌더.
 
 ## Inputs and invariants
 
@@ -24,7 +24,7 @@ Exact AST return positions:
 
 | Branch | Anchor | Condition | Mutation/side effect | Return/error | Required test |
 |---|---|---|---|---|---|
-| B1 | — | 분기 없음 — preview 렌더 | — | — | `TestRiskPreviewWaitsThreeSecondsAndAppliesSameCapabilityExactlyOnce` |
+| B1 | — | 분기 없음 — preview 렌더(공통 정책 줄 포함) | — | — | `TestA216PreviewShowsTheRealBeforeAndFloorOnly` · `TestRiskPreviewWaitsThreeSecondsAndAppliesSameCapabilityExactlyOnce` |
 
 ## Calls and live bindings
 

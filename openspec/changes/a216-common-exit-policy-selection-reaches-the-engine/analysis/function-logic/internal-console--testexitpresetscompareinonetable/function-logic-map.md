@@ -2,13 +2,13 @@
 
 - Source: `internal/console/a175_optimization_runtime_matrix_test.go` (148-205)
 - Qualified: `TestExitPresetsCompareInOneTable`
-- Revision: `current`(편집 전 판 — HEAD `7b95cf4e4` 워킹트리 = base `4552d55d9` 와 같은 Go 바이트, `source_sha256` d22d52ad2b73b1c3…)
+- Revision: `current`(편집 뒤 판, `source_sha256` dfd8fa954bec517b…). 편집 전 판은 이 번들의 git 이력(커밋 3a84d9cd0 · 06fba27bc · cb92585fe)
 - AST evidence: `ast.json` — AST branches 12 · returns 0 · calls 42
 - Risk scan: `risk-pattern-report.md`
 
 **역할.** a175 정책 비교 표의 구조 핀: 표 1개 · 열 수 · 폼 수 == 정책 수 · 폼마다 hidden 다섯 · 템플릿 원문 조각 7개 · runner 999 미노출 · 읽기 전용 하네스의 폼 0.
 
-**a216 편집 예정(design).** 1.4.1 · D3: 버튼 조각 `현재 desired · 선택됨`(L181) → 「현재 선택(config · 다음 기동 값)」, 버튼 `disabled` 조건이 선택 표시(config)와 갈라짐(스냅숏 desired 기준 새 필드) — B7 · B8 이 보는 조각 목록 편집.
+**a216 편집.** 편집함(D3): B7 조각 목록의 버튼 조각을 `{{if .Disabled}}…{{.ButtonLabel}}` 로 — 비활성(이력 desired)과 문구(2×2)를 Go 가 정함.
 
 ## Inputs and invariants
 

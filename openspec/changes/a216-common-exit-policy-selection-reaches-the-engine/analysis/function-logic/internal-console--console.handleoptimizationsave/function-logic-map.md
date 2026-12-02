@@ -1,63 +1,58 @@
 # Function Logic Map: `Console.handleOptimizationSave`
 
-- Source: `internal/console/optimization.go` (187-245)
+- Source: `internal/console/optimization.go` (179-241)
 - Qualified: `Console.handleOptimizationSave`
-- Revision: `current`(편집 전 판 — 이 커밋의 워킹트리 = base `4552d55d9` 와 같은 바이트, `source_sha256` 387f5d445be08e92…)
-- AST evidence: `ast.json` — AST branches 11 · returns 7 · calls 39
+- Revision: `current`(편집 뒤 판, `source_sha256` 6765f7804818dcd7…). 편집 전 판은 이 번들의 git 이력(커밋 3a84d9cd0 · 06fba27bc · cb92585fe)
+- AST evidence: `ast.json` — AST branches 12 · returns 8 · calls 41
 - Risk scan: `risk-pattern-report.md`
 
-**역할.** `POST /optimization/exit-policy`(라우트 `session0(mutating(...))` — 세션 · CSRF 는 라우트에서) 의 본체. 폼 모양 검증 → commander 배선 확인 → `action` 갈래: `apply`(capability 적용) · `rollback-preview` · 기본(preview).
+**역할.** `POST /optimization/exit-policy` 본체: 폼 검증 → commander 배선 → apply · rollback-preview · preview 갈래.
 
-**a216 편집 예정(design).** D2: `apply` 성공 뒤 결과 스냅숏 desired 의 `exit.common-policy` 가 config 와 다르면 `ExitPolicies.Save` 1회, D3: Save 실패를 redirect 안내에 적음, D5: 새 `action=sync-config` 갈래(스냅숏 desired 를 config 에 다시 쓰기).
+**a216 편집.** 편집함(D2): apply 요청에 `BeforeCommit: commonPolicyCommitHook(c.opts.ExitPolicies)`, 오류면 먼저 `writeCommonPolicyCommitError`(500 두 갈래, B6), 결과 안내는 `commonPolicyApplyNotice`(저장됨 · 재전송 · 미배선 · floor-only).
 
 ## Inputs and invariants
 
 | Input/state | Valid range | Source of truth | Failure behavior |
 |---|---|---|---|
-| 폼(`r.PostForm`) | `validateOptimizationForm` 이 허용한 필드만 | 브라우저 | B1 → 400, 아무것도 안 바뀜 |
-| `c.opts.Optimization` | non-nil | Options | B2 → 501, legacy seam 으로 우회 안 함 |
-| `action` | `apply` · `rollback-preview` · 빈 값 | 폼 | 그 밖의 값은 B1 에서 이미 400 |
-| `capability` · `confirm` | preview 가 발급한 opaque 값 · `yes` | 폼 | 검사는 `Optimization.Apply` 안(B5) |
+| 폼 | 허용 필드만 | 브라우저 | B1 → 400 |
+| `c.opts.Optimization` | non-nil | Options | B2 → 501 |
+| `c.opts.ExitPolicies` | nil 또는 seam | Options | nil → 훅 없음 + 미배선 안내 |
 
-불변식: (1) 어느 갈래도 `c.opts.ExitPolicies.Save` 를 부르지 않음(AST calls 에 없음 — evidence §6) — a216 이 바꾸는 지점. (2) 확인 · capability · CAS 검사는 `Optimization.Apply` 안에 있고 이 함수는 그 결과만 봄.
+불변식: config 저장은 store 의 commit 직전 훅에서만(이 함수는 훅을 넘길 뿐) — preview · rollback-preview 갈래는 Save 0.
 
 ## Branches and early returns
 
-Exact AST return positions: 191:3, 196:3, 205:4, 216:4, 223:4, 233:4, 241:4
+Exact AST return positions: 183:3, 188:3, 200:5, 203:4, 212:4, 219:4, 229:4, 237:4
 
 | Branch | Anchor | Condition | Mutation/side effect | Return/error | Required test |
 |---|---|---|---|---|---|
-| B1 | `if at 188:2` | 폼 검증 실패 | — | return(191) 400 `최적화 요청 필드 거부` | `TestOptimizationRejectsUnexpectedAndDuplicateFields` |
-| B2 | `if at 193:2` | `Optimization` nil | — | return(196) 501 `legacy config seam으로 우회하지 않았다` | `TestOptimizationLifecycleUnwiredRefusesPOSTInsteadOfLegacyBypass` |
-| B3 | `switch at 198:2` | `action` 갈래 선택 | — | — | `TestRiskPreviewWaitsThreeSecondsAndAppliesSameCapabilityExactlyOnce` |
-| B4 | `case at 199:2` | `apply` | `Optimization.Apply`(스냅숏 DB 쓰기) → 303 redirect + notice(desired/effective v · audit) | — | `TestRiskPreviewWaitsThreeSecondsAndAppliesSameCapabilityExactlyOnce` |
-| B5 | `if at 203:3` | `Apply` 오류 | `writeOptimizationApplyError`(425 · 412 등) | return(205) | `TestOptimizationApplyMapsCASConflictTo412WithoutRetry` |
-| B6 | `case at 210:2` | `rollback-preview` | `PreviewRollback` → preview 렌더 | — | 시험 없음(콘솔 시험에 `rollback-preview` 요청 0 — rg 확인) |
-| B7 | `if at 214:3` | rollback 숫자 · 카테고리 파싱 실패 | — | return(216) `ErrInvalidCandidate` | 시험 없음 |
-| B8 | `if at 221:3` | `PreviewRollback` 오류 | — | return(223) | 시험 없음 |
-| B9 | `case at 226:2` | 기본(preview) | `Optimization.Preview` → preview 렌더 | — | `TestOptimizationPreviewRequiresSessionAndCSRFAndNeverUsesLegacySave` |
-| B10 | `if at 231:3` | base · 카테고리 · key · option 누락/파싱 실패 | — | return(233) `ErrInvalidCandidate` | 시험 없음 |
-| B11 | `if at 239:3` | `Preview` 오류(서버 미등록 option 등) | — | return(241) | `TestOptimizationLifecycleRejectsAClientInventedPolicy` |
+| B1 | `if at 180:2` | 폼 검증 실패 | — | return(183) 400 | `TestOptimizationRejectsUnexpectedAndDuplicateFields` |
+| B2 | `if at 185:2` | Optimization nil | — | return(188) 501 | `TestOptimizationLifecycleUnwiredRefusesPOSTInsteadOfLegacyBypass` |
+| B3 | `switch at 190:2` | action 갈래 | — | — | `TestA216ApplySavesTheConfigExactlyOnce` · `TestA216CommitFailureAfterTheSaveSaysTheConfigMayBeSaved` 외 7 |
+| B4 | `case at 191:2` | apply | Apply(훅 포함) → 303 + a216 안내 | — | `TestA216ApplySavesTheConfigExactlyOnce` · `TestA216CommitFailureAfterTheSaveSaysTheConfigMayBeSaved` 외 7 |
+| B5 | `if at 197:3` | Apply 오류 | — | (B6 또는 writeOptimizationApplyError, return 203) | `TestA216CommitFailureAfterTheSaveSaysTheConfigMayBeSaved` · `TestA216RefusedAndReplayedAppliesNeverSave` 외 4 |
+| B6 | `if at 199:4` | 훅 실패 · 훅 뒤 commit 실패 | 500 거절 화면 | return(200) | `TestA216CommitFailureAfterTheSaveSaysTheConfigMayBeSaved` · `TestA216SaveFailureFailsTheApplyWith500` |
+| B7 | `case at 206:2` | rollback-preview | PreviewRollback → preview | — | `TestA216RollbackSavesTheEmptyValue` |
+| B8 | `if at 210:3` | rollback 파싱 실패 | — | return(212) | 시험 없음(측정한 시험 중 분기 본문을 실행한 것 0 — 범위 `analysis/coverage-post/runs.txt`, 블록 `analysis/coverage-post/internal-console--console.handleoptimizationsave.json`) |
+| B9 | `if at 217:3` | PreviewRollback 오류 | — | return(219) | 시험 없음(측정한 시험 중 분기 본문을 실행한 것 0 — 범위 `analysis/coverage-post/runs.txt`, 블록 `analysis/coverage-post/internal-console--console.handleoptimizationsave.json`) |
+| B10 | `case at 222:2` | preview | Preview → preview | — | `TestA216ApplySavesTheConfigExactlyOnce` · `TestA216CommitFailureAfterTheSaveSaysTheConfigMayBeSaved` 외 15 |
+| B11 | `if at 227:3` | preview 필드 파싱 실패 | — | return(229) | 시험 없음(측정한 시험 중 분기 본문을 실행한 것 0 — 범위 `analysis/coverage-post/runs.txt`, 블록 `analysis/coverage-post/internal-console--console.handleoptimizationsave.json`) |
+| B12 | `if at 235:3` | Preview 오류 | — | return(237) | `TestA154ActualOptimizationDatabaseUnchanged` · `TestA154NoAuthorityAndForgedResearchKey` 외 4 |
 
 ## Calls and live bindings
 
 | Callee | Why called | Error/timeout/retry contract | Evidence |
 |---|---|---|---|
-| `validateOptimizationForm` | 필드 화이트리스트 | 오류 = 400(B1) | AST 188 |
-| `c.opts.Optimization.Apply` | capability 1회 적용(확인 · CAS · 3초 대기 검사 포함) | 오류 그대로 `writeOptimizationApplyError`, 재시도 없음 | AST 200 |
-| `c.writeOptimizationApplyError` | 적용 오류 → 상태 코드 | — | AST 204 |
-| `c.redirectOptimization` | 303 + notice | — | AST 209 |
-| `c.opts.Optimization.PreviewRollback` | 되돌리기 preview | 오류 = `writeOptimizationError` | AST 218 |
-| `c.opts.Optimization.Preview` | 서버 preset preview | 오류 = `writeOptimizationError` | AST 235 |
-| `c.renderOptimizationPreview` | preview 화면 | — | AST 225 · 243 |
+| `commonPolicyCommitHook` | seam 의 Save 를 한 번 부르는 훅(nil seam → nil) | — | AST 195 |
+| `c.opts.Optimization.Apply` | 적용(훅은 store 안 commit 직전) | 오류 분류는 B5 · B6 | AST 192 |
+| `c.writeCommonPolicyCommitError` | ErrExternalCommitFailed · ErrCommitAfterExternal → 500 | 그 밖 false | AST 199 |
+| `c.commonPolicyApplyNotice` | 결과 안내 | — | AST 205 |
 
 ## State mutations and fallbacks
 
-- 쓰기는 `Optimization.Apply` 한 곳(스냅숏 DB · `optimization_audit`). config 파일 · 파일 audit 쓰기 0.
-- fallback 없음 — 오류는 전부 거절 화면.
+- 쓰기는 `Optimization.Apply` 한 곳(이력 tx + 훅의 config Save).
 
 ## Safety conclusion
 
-- Safe edit boundary: `apply` 성공 뒤(B4 안, B5 통과 후)에만 config seam 호출을 더함, 새 `sync-config` 갈래는 switch 에 case 추가. B1 · B2 · rollback · preview 갈래 무변경.
-- High-risk impact: yes(공통 익절 정책이 config 에 저장되는 유일한 콘솔 경로가 됨 → 다음 엔진 기동의 신규 포지션 익절 정책). 주문 · 손절 판정 경로 무편집.
-- 순서 불변식(design D2): Save 는 Apply 성공 뒤에만 — 확인 안 한 요청이 config 를 바꾸면 안 됨.
+- 경계: apply 갈래만. rollback · preview 갈래 무변경.
+- High-risk impact: yes — 콘솔 적용이 config(다음 엔진 기동의 공통 정책)에 닿는 유일한 경로.

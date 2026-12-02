@@ -1,6 +1,6 @@
 {
   "file": "internal/app/engine/position_policy_command.go",
-  "source_sha256": "71f48c7736ef79fc54a2585a307969ee324c2d78a848c1d6ba1b0bd02c0f6c3e",
+  "source_sha256": "211e06d12ddddb93421c8897cef9ccb7632512212d4709bc85e9f6f97e3438bd",
   "package": "engine",
   "function": "Runtime",
   "receiver": "PositionPolicyCommandService",
@@ -10,7 +10,7 @@
     "column": 1
   },
   "end": {
-    "line": 139,
+    "line": 141,
     "column": 2
   },
   "branches": [
@@ -18,7 +18,7 @@
       "id": "B1",
       "kind": "if",
       "at": {
-        "line": 130,
+        "line": 132,
         "column": 2
       }
     },
@@ -26,7 +26,7 @@
       "id": "B2",
       "kind": "range",
       "at": {
-        "line": 133,
+        "line": 135,
         "column": 2
       }
     }
@@ -35,14 +35,14 @@
     {
       "kind": "return",
       "at": {
-        "line": 131,
+        "line": 133,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 138,
+        "line": 140,
         "column": 2
       }
     }
@@ -59,7 +59,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 133,
+        "line": 135,
         "column": 24
       },
       "text": "s.blocks.Blocks"
@@ -67,7 +67,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 134,
+        "line": 136,
         "column": 20
       },
       "text": "append"
@@ -75,7 +75,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 134,
+        "line": 136,
         "column": 43
       },
       "text": "positionpolicy.NewReconcileBlock"
@@ -83,7 +83,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 135,
+        "line": 137,
         "column": 4
       },
       "text": "positionPolicyReconcileScope"
@@ -91,7 +91,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 136,
+        "line": 138,
         "column": 4
       },
       "text": "string"
@@ -108,7 +108,7 @@
     {
       "kind": "=",
       "at": {
-        "line": 134,
+        "line": 136,
         "column": 3
       }
     }
