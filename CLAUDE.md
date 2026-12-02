@@ -27,16 +27,13 @@
   단, 무거운 규율의 적용 범위는 High-risk·게이트 판정 변경에 한한다 —
   `docs/WORKFLOW.md` 「비례 원칙」(2026-09-27 사용자 지시).
 - `make sdd-sync`가 기록한 CodeGraph worktree fingerprint가 stale이면 `make sdd-check`와 완료 gate를 통과할 수 없다.
-- CodeGraphContext, GBrain, SDD Control Graph는 advisory이며 현재 HEAD·OpenSpec·테스트를 대체하지 않는다.
+- CodeGraphContext, SDD Control Graph는 advisory이며 현재 HEAD·OpenSpec·테스트를 대체하지 않는다.
 - 주문 실행은 공식 Open API만 사용하고 WTS는 조회 전용이다.
 - 실계좌 주문을 내는 자동 테스트와 사용자 승인 없는 운영 토글 flip은 금지한다.
 
-## GBrain Search Guidance
+## 검색
 
-이 worktree는 `.sdd/gbrain-home/`의 TossOS 전용 데이터 홈과 `.gbrain-source` source에 pin한다.
-의미나 정확한 식별자를 모를 때 `python3 tools/sdd/gbrain_project.py search/query`, 심볼 관계는
-같은 wrapper의 `code-def/code-refs/code-callers/code-callees`를 사용한다.
-정확한 문자열·정규식·파일 glob은 `rg`가 맞다. 의미 검색 결과는 CodeGraph와 현재 HEAD로 재검증한다.
+정확한 문자열 · 정규식 · 파일 glob 은 `rg`, 심볼 관계 · 호출 사슬은 CodeGraph(`codegraph_explore`), 결과는 현재 HEAD 로 재검증한다.
 
 ## Skill routing
 
@@ -47,6 +44,5 @@
 - QA: `qa`/`qa-only`
 - 보안: `cso`
 - ship/deploy: `ship`/`land-and-deploy`
-- GBrain 실행 파일 진단: `setup-gbrain`; TossOS 전용 데이터 갱신: `make sdd-sync`
 
 전체 계획: `docs/ROADMAP.md` · 베이스라인: `docs/baseline.md` · 진행 중 change: `openspec/changes/`.
