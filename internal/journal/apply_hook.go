@@ -551,6 +551,9 @@ type ExitState struct {
 	// LifecycleGeneration scopes operator release/re-adopt independently from
 	// PositionGeneration, which identifies the broker position instance.
 	LifecycleGeneration int64
+	// LifecycleVersion 은 이 행을 읽은 순간의 최신 lifecycle version(행 없음 = 0)임(a217 M2 · G1). 엔진 판정이 이 값을
+	// ExitJudgement 에 실어 운영자 정책 명령 뒤 늦게 도착한 판정을 거부하게 함. 엔진 읽기(ExitState · OpenExitStateResults)만 채움.
+	LifecycleVersion int64
 	// PolicyIdentity is populated by new state creation and by the engine's
 	// runtime compatibility resolver. Rows read from the pre-a042 schema leave
 	// it zero rather than inventing a version or digest from today's registry.

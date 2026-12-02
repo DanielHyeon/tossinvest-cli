@@ -253,6 +253,10 @@ type ExitJudgement struct {
 	// engine. Zero is accepted only for legacy in-process callers and resolves to
 	// the current generation; production always supplies a positive value.
 	LifecycleGeneration int64
+	// LifecycleVersion 은 판정이 읽은 lifecycle version 임(a217 M2). 기록 tx 의 현재 version 과 다르면 거부함 — 운영자 정책
+	// 명령(OVERRIDE · INHERIT · REAPPLY)이 그 사이 커밋됐다는 뜻. nil 은 「안 줌」(기존 journal 시험의 직접 호출)이라 검사를 생략하고,
+	// 생산 기록자 ExitObserver.record 는 늘 실음(행 없음 = 0).
+	LifecycleVersion *int64
 	// Snapshot is the exact a041 value consumed by the execution path. A zero
 	// value is accepted only by the pre-a042 compatibility path and never
 	// overwrites a previously evaluated v10 snapshot.

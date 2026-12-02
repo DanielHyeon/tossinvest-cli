@@ -134,6 +134,9 @@ type Request struct {
 	// ReAdoption is populated only by the engine-owned command service from an
 	// authoritative price read. Console and HTTP clients cannot choose it.
 	ReAdoption *ReAdoptionObservation `json:"re_adoption,omitempty"`
+	// Reapply 는 REAPPLY 만 실음(a217). LowerProtection 은 콘솔의 「보호선 낮춰 적용」 선택, Expected 는 엔진이
+	// preview 에서 읽은 exit 진행 값을 capability 에 결속한 것 — 쓰기 tx 가 현재 행과 비교함(design M3).
+	Reapply *ReapplyRequest `json:"reapply,omitempty"`
 }
 
 type ReAdoptionObservation struct {
@@ -196,6 +199,8 @@ type Preview struct {
 	// Capability is an engine-instance-local, one-time opaque mutation grant.
 	// Its bytes reveal no scope and Apply accepts no replacement scope fields.
 	Capability string `json:"capability,omitempty"`
+	// Reapply 는 REAPPLY preview 만 채움(a217 D4 · D7): 현재/새 보호선 · 새 rung · 하향 가능 여부 · 관측가 경고.
+	Reapply *ReapplyPreview `json:"reapply,omitempty"`
 }
 
 type ApplyRequest struct {

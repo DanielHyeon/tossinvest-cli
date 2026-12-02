@@ -242,13 +242,14 @@ func TestPositionPolicyPreviewExplainsReleaseAndFreshReadoptSemantics(t *testing
 	})
 }
 
+// a217 D7: OVERRIDE 버튼은 더 그리지 않으므로 위험 아닌 정책 선택은 REAPPLY 버튼(합성 저널의 편입 exit 행 필요)으로 잼.
 func TestPositionPolicyStaleReturns412AndNeverRetries(t *testing.T) {
 	commander := &fakePositionPolicyCommander{
 		state: managedPolicyState(), applyError: positionpolicy.ErrVersionMismatch,
 	}
-	h := policyHarness(t, commander)
+	h := a217PolicyHarnessWithAdoptedExit(t, commander)
 	h.authenticate(t)
-	selection := actionToken(t, h.page(t, "/position-management"), "균형형")
+	selection := actionToken(t, h.page(t, "/position-management"), "지금 이 정책으로 바꾸기 · 하이브리드 50")
 	previewPage := body(t, h.post(t, "/position-management/preview", url.Values{
 		"csrf": {h.csrf}, "action_token": {selection},
 	}))
@@ -300,7 +301,8 @@ func TestPositionManagementDoesNotOfferReadoptForIneligibleHolding(t *testing.T)
 }
 
 func TestPositionManagementOffersReleaseOnlyForExternalAdoption(t *testing.T) {
-	t.Run("engine entry has policy choices but no release", func(t *testing.T) {
+	// a217 D7: 엔진 진입 행은 정책 변경 버튼도 해제도 없고 「개시 때 정한 정책으로 끝까지 관리됨」만 보임.
+	t.Run("engine entry has no policy choices and no release", func(t *testing.T) {
 		state := managedPolicyState()
 		state.Provenance = positionpolicy.ProvenanceEngineEntry
 		state.Eligibility = positionpolicy.EligibilityExitOnly
@@ -311,7 +313,10 @@ func TestPositionManagementOffersReleaseOnlyForExternalAdoption(t *testing.T) {
 		if strings.Contains(page, "자동관리 해제") {
 			t.Fatal("engine-entry position was offered lifecycle release")
 		}
-		for _, want := range []string{"균형형", string(positionpolicy.ProvenanceEngineEntry), string(positionpolicy.EligibilityExitOnly)} {
+		if strings.Contains(page, `name="action_token"`) {
+			t.Fatal("engine-entry position was offered a policy command")
+		}
+		for _, want := range []string{"개시 때 정한 정책으로 끝까지 관리됨", string(positionpolicy.ProvenanceEngineEntry), string(positionpolicy.EligibilityExitOnly)} {
 			if !strings.Contains(page, want) {
 				t.Errorf("engine-entry row missing %q", want)
 			}
@@ -331,11 +336,12 @@ func TestPositionManagementOffersReleaseOnlyForExternalAdoption(t *testing.T) {
 	})
 }
 
+// a217 D7: 위험 아닌 정책 선택은 이제 REAPPLY 버튼(하향 없는 preview — 대기 없음)으로 잼.
 func TestPositionPolicyBrowserCarriesOnlyOpaqueEngineCapabilityAtApply(t *testing.T) {
 	commander := &fakePositionPolicyCommander{state: managedPolicyState()}
-	h := policyHarness(t, commander)
+	h := a217PolicyHarnessWithAdoptedExit(t, commander)
 	h.authenticate(t)
-	selection := actionToken(t, h.page(t, "/position-management"), "균형형")
+	selection := actionToken(t, h.page(t, "/position-management"), "지금 이 정책으로 바꾸기 · 하이브리드 50")
 	preview := body(t, h.post(t, "/position-management/preview", url.Values{
 		"csrf": {h.csrf}, "action_token": {selection},
 	}))
