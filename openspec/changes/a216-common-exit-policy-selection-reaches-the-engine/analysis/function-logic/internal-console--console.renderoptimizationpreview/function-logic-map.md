@@ -1,8 +1,8 @@
 # Function Logic Map: `Console.renderOptimizationPreview`
 
-- Source: `internal/console/optimization_view.go` (167-172)
+- Source: `internal/console/optimization_view.go` (168-173)
 - Qualified: `Console.renderOptimizationPreview`
-- Revision: `current`(편집 뒤 판, `source_sha256` 79a36af71fdaa946…). 편집 전 판은 이 번들의 git 이력(커밋 3a84d9cd0 · 06fba27bc · cb92585fe)
+- Revision: `current`(편집 뒤 판, `source_sha256` 4598c2b65fd99d11…). 편집 전 판은 이 번들의 git 이력(커밋 3a84d9cd0 · 06fba27bc · cb92585fe)
 - AST evidence: `ast.json` — AST branches 0 · returns 0 · calls 3
 - Risk scan: `risk-pattern-report.md`
 

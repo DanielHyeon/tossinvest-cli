@@ -139,7 +139,7 @@ B["internal-console--console.renderoptimizationpreview"] = dict(
 T = "`TestExitPresetsCompareInOneTable`"
 B["internal-console--testexitpresetscompareinonetable"] = dict(
     role="a175 정책 비교 표의 구조 핀: 표 1개 · 열 수 · 폼 수 == 정책 수 · 폼마다 hidden 다섯 · 템플릿 원문 조각 7개 · runner 999 미노출 · 읽기 전용 하네스의 폼 0.",
-    a216="편집함(D3): B7 조각 목록의 버튼 조각을 `{{if .Disabled}}…{{.ButtonLabel}}` 로 — 비활성(이력 desired)과 문구(2×2)를 Go 가 정함.",
+    a216="편집함(D3 · gstack N2): B7 조각 목록의 버튼 조각을 `{{if .Disabled}}disabled aria-disabled=\"true\" aria-describedby=\"policy-reason-{{.ID}}\"{{end}}>{{.ButtonLabel}}` 로 — 비활성(이력 desired) · 문구(2×2) · 이유 글 연결을 Go 와 템플릿이 정함.",
     inputs=[("`optimizationTemplates`", "템플릿 원문 상수", "`templates_optimization.go`", "조각 없으면 B8 실패"),
             ("하네스 페이지", "Optimization 배선 · ExitPolicies 미배선", "`newDashboardHarness`", "—")],
     invariants="불변식: 이 시험은 통과 실행에서 분기 본문(실패 보고)을 실행하지 않음 — 분기는 단언.",

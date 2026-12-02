@@ -44,6 +44,8 @@ type commonPolicyValue struct {
 	Known   bool
 	Reason  string
 	Refused string
+	// Absent 는 이력에 이 키가 없음(처음이거나 공통 정책 없는 버전으로 되돌린 뒤)임 — 「빈 값 선택」과 다름(gstack S1).
+	Absent bool
 }
 
 func unknownCommonPolicy(reason string) commonPolicyValue {
@@ -153,9 +155,17 @@ func commonPolicyButtonLabel(selected, disabled bool) string {
 	case selected:
 		return "다음 기동 값 — 콘솔 선택과 맞추기 위해 적용"
 	case disabled:
-		return "이미 콘솔 선택 — 엔진에 넣으려면 먼저 다음 기동 값을 적용"
+		return "이미 콘솔 선택"
 	}
 	return "이 preset 선택 · 미리보기"
+}
+
+// commonPolicyDisabledReason 은 비활성 버튼 옆에 두는 「왜 막혔는지」 한 문장임(버튼의 aria-describedby 대상, gstack N2).
+func commonPolicyDisabledReason(selected bool) string {
+	if selected {
+		return "이력 desired 와 다음 기동 값이 모두 이 정책이다 — 적용할 변경이 없음"
+	}
+	return "이 정책은 이미 콘솔 선택이다 — 엔진에 넣으려면 먼저 다음 기동 값을 적용"
 }
 
 // commonPolicyNotices 는 쌍 단위 안내임 — 비교에 낀 두 값을 다 알 때만 냄.
@@ -165,7 +175,8 @@ func commonPolicyNotices(desired commonPolicyValue, cfg commonPolicyValue, engin
 		out = append(out, "다음 엔진 기동부터 적용 — 사람의 재기동뿐 아니라 자동 재시작·이미지 배포도 기동이다. "+
 			"엔진 정지 동안 손절 없음, 사람이 재기동한다면 두 시장 닫힌 창에서.")
 	}
-	if desired.Known && cfg.comparable() && desired.ID != cfg.ID {
+	// 이력에 키가 없으면 비교할 콘솔 선택이 없음 — config 가 엔진의 권위(D1)이므로 두 단계 안내를 내지 않음.
+	if desired.Known && !desired.Absent && cfg.comparable() && desired.ID != cfg.ID {
 		first := "먼저 " + cfg.ID + " 를 적용해 맞춘 뒤"
 		if cfg.ID == "" {
 			first = "먼저 공통 정책 없는 버전으로 되돌리기를 적용해 맞춘 뒤"
@@ -188,7 +199,8 @@ func (c *Console) fillCommonPolicy(ctx context.Context, page *optimizationPage) 
 	}
 	desired := unknownCommonPolicy("최적화 이력을 읽지 못함")
 	if page.LifecycleReady {
-		desired = commonPolicyValue{ID: strings.TrimSpace(page.Snapshot.Desired[commonPolicyKey]), Known: true}
+		id, ok := page.Snapshot.Desired[commonPolicyKey]
+		desired = commonPolicyValue{ID: strings.TrimSpace(id), Known: true, Absent: !ok}
 	}
 	engine := engineCommonPolicy(ctx, c.commonPolicyRuntime())
 
@@ -197,8 +209,12 @@ func (c *Console) fillCommonPolicy(ctx context.Context, page *optimizationPage) 
 		isSelected := selected != "" && policy.ID == selected
 		// 비활성 기준은 이력 desired — store preview 가 같은 값을 거절하는 규칙과 같음.
 		disabled := desired.Known && policy.ID == desired.ID
-		page.Policies = append(page.Policies, optimizationPolicyView{CommonPolicy: policy, Selected: isSelected,
-			Disabled: disabled, ButtonLabel: commonPolicyButtonLabel(isSelected, disabled)})
+		view := optimizationPolicyView{CommonPolicy: policy, Selected: isSelected,
+			Disabled: disabled, ButtonLabel: commonPolicyButtonLabel(isSelected, disabled)}
+		if disabled {
+			view.DisabledReason = commonPolicyDisabledReason(isSelected)
+		}
+		page.Policies = append(page.Policies, view)
 	}
 	for i := range page.Fields {
 		field := &page.Fields[i]
@@ -206,7 +222,14 @@ func (c *Console) fillCommonPolicy(ctx context.Context, page *optimizationPage) 
 			continue
 		}
 		field.CommonPolicy = true
+		if desired.Absent {
+			field.Desired = "콘솔에서 선택한 적 없음 — 이력에 이 키 없음(처음이거나 공통 정책 없는 버전으로 되돌린 뒤)"
+		}
 		field.NextStart = commonPolicyDisplay(cfg, field.Default, field.Options)
+		if cfg.Refused != "" {
+			// 미등록 ID 를 고치는 길을 말함(gstack N4) — 등록 정책을 적용하면 훅이 이 값을 덮어씀.
+			field.NextStart += " — 다른 정책을 적용하면 config 가 덮어써진다"
+		}
 		// 이 키의 스냅숏 effective 는 늘 descriptor 대체값이었음 — 엔진이 실제로 쓰는 값으로 바꿈.
 		field.Effective = commonPolicyDisplay(engine, field.Default, field.Options)
 	}

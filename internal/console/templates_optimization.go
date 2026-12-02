@@ -65,7 +65,7 @@ const optimizationTemplates = `
         <li><strong>2 · before/after 확인</strong><span>별도 읽기 전용 preview에서 영향 범위 검토</span></li>
         <li><strong>3 · 3초 확인 후 적용</strong><span>체크박스와 승인 버튼으로 명시적 적용</span></li>
       </ol>
-      {{if .LegacyLoadErr}}<p class="danger">legacy effective config를 읽지 못했다: <code>{{.LegacyLoadErr}}</code></p>{{end}}
+      {{if .LegacyLoadErr}}<p class="danger">다음 기동 값(config)을 읽지 못했다: <code>{{.LegacyLoadErr}}</code></p>{{end}}
       {{if eq .Snapshot.Version 0}}<p class="aside">lifecycle command seam 미배선 · 조회만 가능하다.</p>{{end}}
       {{range .Fields}}
       <fieldset class="setting-row{{if .ConfigurationError}} setting-error{{end}}" {{if .ConfigurationError}}aria-readonly="true"{{end}}>
@@ -85,7 +85,7 @@ const optimizationTemplates = `
         </dl>
       </fieldset>
       {{end}}
-      {{with .CommonPolicyNotices}}<ul class="notice common-policy-notices" role="status">{{range .}}<li>{{.}}</li>{{end}}</ul>{{end}}
+      {{with .CommonPolicyNotices}}<div role="status"><ul class="notice common-policy-notices">{{range .}}<li>{{.}}</li>{{end}}</ul></div>{{end}}
       {{if .CommonPolicyFloorOnly}}<p class="aside common-policy-floor-only">편입 floor-only(다음 기동 값 기준): {{.CommonPolicyFloorOnly}}</p>{{end}}
 
       {{with .PresetMatrix}}
@@ -100,8 +100,8 @@ const optimizationTemplates = `
             <input type="hidden" name="category" value="exit-protection">
             <input type="hidden" name="setting_key" value="exit.common-policy">
             <input type="hidden" name="option_id" value="{{.ID}}">
-            <button type="submit" {{if .Disabled}}disabled aria-disabled="true"{{end}}>{{.ButtonLabel}}</button>{{if .Disabled}}
-            <p class="muted policy-disabled-reason">{{.ButtonLabel}}</p>{{end}}
+            <button type="submit" {{if .Disabled}}disabled aria-disabled="true" aria-describedby="policy-reason-{{.ID}}"{{end}}>{{.ButtonLabel}}</button>{{if .Disabled}}
+            <p class="muted policy-disabled-reason" id="policy-reason-{{.ID}}">{{.DisabledReason}}</p>{{end}}
           </form>
           {{else}}<p class="muted preset-readonly" role="status">읽기 전용 · owner descriptor 확인 필요</p>
           {{end}}</td>{{end}}</tr></tfoot>

@@ -341,7 +341,7 @@ func TestA216TilesSelectTheConfigAndDisableTheHistoryChoice(t *testing.T) {
 	buttons := a216Buttons(t, page)
 	want := map[string]a216Button{
 		exitpolicy.CommonLadderHybrid50: {false, "다음 기동 값 — 콘솔 선택과 맞추기 위해 적용"},
-		exitpolicy.CommonLadderBalanced: {true, "이미 콘솔 선택 — 엔진에 넣으려면 먼저 다음 기동 값을 적용"},
+		exitpolicy.CommonLadderBalanced: {true, "이미 콘솔 선택"},
 		exitpolicy.CommonLadderRunner:   {false, "이 preset 선택 · 미리보기"},
 	}
 	for option, expected := range want {
@@ -349,18 +349,14 @@ func TestA216TilesSelectTheConfigAndDisableTheHistoryChoice(t *testing.T) {
 			t.Errorf("button %s = %+v, want %+v", option, got, expected)
 		}
 	}
-	// 리뷰 P2-4: 비활성 버튼의 이유는 버튼 밖 글로도 있어 키보드 · 스크린리더가 닿음(활성 버튼에는 없음).
-	for _, form := range a175FormsForAction(a175HTML(t, page), "/optimization/exit-policy") {
-		options := nodesByAttribute(form, "input", "name", "option_id")
-		if len(options) != 1 {
-			continue
-		}
-		option, _ := htmlAttribute(options[0], "value")
-		reasons := a175NodesByClass(form, "p", "policy-disabled-reason")
-		if disabled := want[option].disabled; disabled != (len(reasons) == 1) ||
-			(disabled && strings.TrimSpace(a175ElementText(reasons[0])) != want[option].text) {
-			t.Errorf("form %s disabled=%v reason paragraphs=%d", option, disabled, len(reasons))
-		}
+	// 리뷰 P2-4 · gstack N2: 비활성 버튼의 이유는 버튼 밖 한 문장이고 aria-describedby 로 연결됨(활성 버튼에는 없음).
+	a216AssertDisabledReasons(t, page, map[string]string{
+		exitpolicy.CommonLadderBalanced: "이 정책은 이미 콘솔 선택이다 — 엔진에 넣으려면 먼저 다음 기동 값을 적용",
+	})
+	// gstack S3: 두 단계 안내는 ID 순서까지 정확한 문장.
+	if got := a216Notices(t, page); len(got) != 1 || got[0] != "콘솔 선택(COMMON_LADDER_BALANCED)과 다음 기동 값(COMMON_LADDER_HYBRID_50)이 다름 — "+
+		"COMMON_LADDER_BALANCED 를 엔진에 넣으려면 먼저 COMMON_LADDER_HYBRID_50 를 적용해 맞춘 뒤 COMMON_LADDER_BALANCED 를 적용(두 단계)." {
+		t.Errorf("two-step notice = %q", got)
 	}
 	if got := strings.Count(page, "현재 선택(config · 다음 기동 값)"); got != 1 {
 		t.Errorf("selected tile headers=%d, want 1", got)
@@ -375,8 +371,84 @@ func TestA216TilesSelectTheConfigAndDisableTheHistoryChoice(t *testing.T) {
 	// 이력과 config 가 같으면 그 타일은 「현재 적용됨」(선택 · 비활성).
 	same := newA216Fixture(t, newA216FileExitPolicies(t, exitpolicy.CommonLadderBalanced))
 	same.storeApply(t, exitpolicy.CommonLadderBalanced)
-	if got := a216Buttons(t, same.h.page(t, "/optimization?category=exit-protection"))[exitpolicy.CommonLadderBalanced]; got != (a216Button{true, "현재 적용됨"}) {
+	samePage := same.h.page(t, "/optimization?category=exit-protection")
+	if got := a216Buttons(t, samePage)[exitpolicy.CommonLadderBalanced]; got != (a216Button{true, "현재 적용됨"}) {
 		t.Errorf("history = config tile = %+v, want disabled 현재 적용됨", got)
+	}
+	a216AssertDisabledReasons(t, samePage, map[string]string{
+		exitpolicy.CommonLadderBalanced: "이력 desired 와 다음 기동 값이 모두 이 정책이다 — 적용할 변경이 없음",
+	})
+}
+
+// gstack S1 · S3: 이력에 키가 없으면(처음) 콘솔 선택 행은 「선택한 적 없음」이고 두 단계 안내는 없음.
+// 이력에 빈 값이 있으면(가짜 commander — store 는 되돌리기에서 키를 지움) 안내가 그 상태를 말함.
+// config 가 빈 값이고 이력이 X 면 첫 단계는 「공통 정책 없는 버전으로 되돌리기」(정확한 문장).
+func TestA216AbsentHistoryKeyIsNotAChoice(t *testing.T) {
+	absent := newA216Fixture(t, newA216FileExitPolicies(t, exitpolicy.CommonLadderHybrid50))
+	page := absent.h.page(t, "/optimization?category=exit-protection")
+	if got := a216FieldText(t, page)["콘솔 선택 · Desired"]; !strings.HasPrefix(got, "콘솔에서 선택한 적 없음") {
+		t.Errorf("desired row with no history key = %q", got)
+	}
+	if got := a216Notices(t, page); len(got) != 0 {
+		t.Errorf("no history key produced notices %q", got)
+	}
+
+	commander := newFakeOptimizationCommander(t)
+	commander.view.Snapshot.Desired = map[string]string{"exit.common-policy": ""}
+	h := newDashboardHarness(t, func(o *Options) {
+		o.Optimization = commander
+		o.ExitPolicies = newA216FileExitPolicies(t, exitpolicy.CommonLadderHybrid50)
+	})
+	h.authenticate(t)
+	if got := a216Notices(t, h.page(t, "/optimization?category=exit-protection")); len(got) != 1 || got[0] != "콘솔 선택(없음(기존 RATCHET))과 다음 기동 값(COMMON_LADDER_HYBRID_50)이 다름 — "+
+		"없음(기존 RATCHET) 를 엔진에 넣으려면 먼저 COMMON_LADDER_HYBRID_50 를 적용해 맞춘 뒤 없음(기존 RATCHET) 를 적용(두 단계)." {
+		t.Errorf("empty history value notices = %q", got)
+	}
+
+	ratchet := newA216Fixture(t, newA216FileExitPolicies(t, ""))
+	ratchet.storeApply(t, exitpolicy.CommonLadderHybrid50)
+	if got := a216Notices(t, ratchet.h.page(t, "/optimization?category=exit-protection")); len(got) != 1 || got[0] != "콘솔 선택(COMMON_LADDER_HYBRID_50)과 다음 기동 값(없음(기존 RATCHET))이 다름 — "+
+		"COMMON_LADDER_HYBRID_50 를 엔진에 넣으려면 먼저 공통 정책 없는 버전으로 되돌리기를 적용해 맞춘 뒤 COMMON_LADDER_HYBRID_50 를 적용(두 단계)." {
+		t.Errorf("empty config notices = %q", got)
+	}
+}
+
+// a216Notices 는 공통 정책 안내 목록의 문장들을 읽음.
+func a216Notices(t *testing.T, page string) []string {
+	t.Helper()
+	var out []string
+	for _, list := range a175NodesByClass(a175HTML(t, page), "ul", "common-policy-notices") {
+		for _, item := range nodesByName(list, "li") {
+			out = append(out, strings.TrimSpace(a175ElementText(item)))
+		}
+	}
+	return out
+}
+
+// a216AssertDisabledReasons 는 비활성 버튼마다 이유 글(id)이 있고 버튼의 aria-describedby 가 그 id 를 가리키는지 봄.
+func a216AssertDisabledReasons(t *testing.T, page string, want map[string]string) {
+	t.Helper()
+	for _, form := range a175FormsForAction(a175HTML(t, page), "/optimization/exit-policy") {
+		options := nodesByAttribute(form, "input", "name", "option_id")
+		buttons := nodesByName(form, "button")
+		if len(options) != 1 || len(buttons) != 1 {
+			continue
+		}
+		option, _ := htmlAttribute(options[0], "value")
+		reasons := a175NodesByClass(form, "p", "policy-disabled-reason")
+		text, disabled := want[option]
+		if disabled != (len(reasons) == 1) {
+			t.Errorf("form %s disabled=%v reason paragraphs=%d", option, disabled, len(reasons))
+			continue
+		}
+		if !disabled {
+			continue
+		}
+		id, _ := htmlAttribute(reasons[0], "id")
+		described, _ := htmlAttribute(buttons[0], "aria-describedby")
+		if got := strings.TrimSpace(a175ElementText(reasons[0])); got != text || id == "" || described != id {
+			t.Errorf("form %s reason=%q id=%q describedby=%q, want %q linked", option, got, id, described, text)
+		}
 	}
 }
 
@@ -392,6 +464,7 @@ func TestA216UnknownAndRejectedValuesNeverDriveANotice(t *testing.T) {
 		settings               *fakeSettings
 		wantConfig, wantEngine string
 		wantFloor, wantSummary string
+		wantConfigSuffix       string
 		noSelected             bool
 	}{
 		{name: "engine unwired", seam: a216Config(exitpolicy.CommonLadderHybrid50),
@@ -410,7 +483,8 @@ func TestA216UnknownAndRejectedValuesNeverDriveANotice(t *testing.T) {
 		{name: "config rejected with adoption wired", seam: a216Config("BOGUS_POLICY"),
 			settings:   &fakeSettings{block: config.Adoption{Enabled: true, DefaultStopPct: .03, FloorOnlyExit: true}},
 			wantConfig: "거부됨 —", wantEngine: "알 수 없음 — 엔진 조회 미배선",
-			wantFloor: "floor-only 알 수 없음 — 공통 정책 값을 모름", wantSummary: "거부됨 —", noSelected: true},
+			wantFloor: "floor-only 알 수 없음 — 공통 정책 값을 모름", wantSummary: "거부됨 —", noSelected: true,
+			wantConfigSuffix: "다른 정책을 적용하면 config 가 덮어써진다"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			f := newA216Fixture(t, tc.seam(t), func(o *Options) {
@@ -424,8 +498,8 @@ func TestA216UnknownAndRejectedValuesNeverDriveANotice(t *testing.T) {
 			f.storeApply(t, exitpolicy.CommonLadderHybrid50)
 			page := f.h.page(t, "/optimization?category=exit-protection")
 			fields := a216FieldText(t, page)
-			if got := fields["다음 기동 값(config)"]; !strings.HasPrefix(got, tc.wantConfig) {
-				t.Errorf("next-start row = %q, want prefix %q", got, tc.wantConfig)
+			if got := fields["다음 기동 값(config)"]; !strings.HasPrefix(got, tc.wantConfig) || !strings.HasSuffix(got, tc.wantConfigSuffix) {
+				t.Errorf("next-start row = %q, want prefix %q suffix %q", got, tc.wantConfig, tc.wantConfigSuffix)
 			}
 			if got := fields["실행 중 엔진 값 · Effective"]; !strings.HasPrefix(got, tc.wantEngine) {
 				t.Errorf("engine row = %q, want prefix %q", got, tc.wantEngine)
@@ -550,5 +624,15 @@ func TestA216PreviewShowsTheRealBeforeAndFloorOnly(t *testing.T) {
 	card := f.h.page(t, "/optimization?category=exit-protection")
 	if !strings.Contains(card, "편입 꺼짐 — 해당 없음") {
 		t.Error("the card lacks the floor-only line")
+	}
+	// gstack S2: 편입은 켜졌지만 floor-only 토글이 꺼짐 · 편입 설정 읽기 실패 — 각자 문장, 「유효」 아님.
+	floor.block = config.Adoption{Enabled: true, DefaultStopPct: .03}
+	if _, page := f.preview(t, exitpolicy.CommonLadderBalanced); !strings.Contains(page, "floor-only 꺼짐 — 해당 없음") || strings.Contains(page, "floor-only 유효") {
+		t.Error("a disabled floor-only toggle is not shown as not applicable")
+	}
+	floor.block.FloorOnlyExit = true
+	floor.loadErr = errors.New("adoption block unreadable")
+	if _, page := f.preview(t, exitpolicy.CommonLadderHybrid50); !strings.Contains(page, "floor-only 알 수 없음 — adoption block unreadable") || strings.Contains(page, "floor-only 유효") {
+		t.Error("an unreadable adoption block is not shown as unknown")
 	}
 }

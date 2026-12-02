@@ -131,3 +131,35 @@
 - P2-3: 새 지역 인터페이스 `exitPolicyReader`(Load 만) — `loadConfigCommonPolicy` 가 받음. `commonPolicyRuntime()` · `adoptionReader()` 는 한 줄(nil 인터페이스는 nil 로 바뀜).
 - P2-4: 비활성 버튼 바로 뒤 `<p class="muted policy-disabled-reason">`(같은 문구). 폼 · 버튼 수와 preview 계약(checkbox 1 · button 1)은 그대로 — `TestExitPresetsCompareInOneTable` · `TestRiskPreviewWaits…` · a216 시험 통과.
 - 리뷰어 X 번호의 변이 정의는 저장소에 없어, 처분 문구에 맞춰 같은 결함을 내는 변이 R1~R10 을 원장에 새로 정의함(대응은 「추정」으로 표기) — `analysis/mutation/ledger.md`.
+
+## 5. gstack 리뷰 1회 (2026-12-02, HEAD `6b0a80086`) — 판정 APPROVE-WITH-NITS(blocker 0)
+
+원문: `analysis/review/gstack-review-r1.md`. 요약: gstack `/review` 는 읽기 전용으로 돌았고 「Pre-Landing Review: 9 issues (0 critical, 9 informational)」로 끝났다. 브라우저 QA 를 다시 돌리지 않아 INCOMPLETE 로 표기했다. 안전 점검표(토글 OFF · 엔진 판정/주문/손절 무편집 · a166 census 무편집 · audit · 사람 승인 없는 config 쓰기 경로 0 · 훅 오류 = config 불변 · 생산 Commander 가 훅을 버리지 않음 · 운영 파일 무접촉)는 모두 통과였다. specialist 5(testing · maintainability · security · performance · design) 중 security 와 performance 는 NO FINDINGS 였다. 나머지 셋이 낸 발견은 S2 · S3(testing), N1 · N2(design), N3(maintainability)이다. always-on 적대 패스는 F1→S1, F2→N4, F3→N5, F4→N6 의 넷을 냈고 전부 `Blocks: no` 였다. 이와 별도로 Gate edit 1(a175 시험 단언 교체)이 open 으로 남았다.
+
+### gstack 리뷰 처분 (Manager, 2026-12-02)
+
+| # | 처분 |
+|---|---|
+| S1 | 수용 — 이력에 `exit.common-policy` 키가 **없는** 상태(`_, ok := Desired[key]` false)를 빈 값으로 되돌린 상태와 구분한다. 키 없음이면 콘솔 선택 행은 「콘솔에서 선택한 적 없음」으로 표시하고 콘솔 선택↔config 불일치(두 단계) 안내를 내지 않는다(config 가 엔진의 권위 — D1). 키가 있고 값이 "" 이면 지금처럼 「없음(기존 RATCHET)」 + 쌍 안내. 버튼 비활성 기준은 그대로(이력 desired — 키 없음이면 어느 타일도 이력 기준 비활성 아님). 시험: 키 없음 + config Y → 두 단계 안내 0, 행 문구; 키 있음 "" + config Y → 안내 1. 변이 「키 부재를 빈 값으로 취급」 → CAUGHT. |
+| S2 | 수용 — floor-only `Enabled=true · FloorOnlyExit=false`(「floor-only 꺼짐」 갈래) 와 adoption Load `err != nil` 갈래 시험 추가, 각 갈래 삭제 변이 → CAUGHT. |
+| S3 | 수용 — 두 단계 안내의 config="" 갈래(「먼저 공통 정책 없는 버전으로 되돌리기」)와 ID 순서를 정확한 문장으로 단언, 갈래 삭제·순서 뒤바꿈 변이 → CAUGHT. |
+| N1 | 수용 — `<ul role="status">` 의 role 을 감싸는 div 로 옮김(목록 의미 유지). |
+| N2 | 수용 — 비활성 버튼에 `aria-describedby` 로 옆 이유 글(id) 연결. 이유 글 문구는 라벨 반복이 아니라 「왜 막혔는지」 한 문장으로(예: 「이 정책은 이미 콘솔 선택이다 — 엔진에 넣으려면 먼저 다음 기동 값을 적용」은 유지하되 라벨은 짧게 「이미 콘솔 선택」). 폼·버튼 수 계약 유지 확인. |
+| N3 | 수용 — 배너의 「legacy effective config」 문구를 「다음 기동 값(config)」으로 통일. |
+| N4 | 수용 — config 거부(미등록 ID) 행에 「다른 정책을 적용하면 config 가 덮어써진다」 한 줄. |
+| N5 | issues 에 기록(범위 밖 config 손편집 때 preview before 가 적용 시점에 묶이지 않음 — D2 선택, 사람이 결정할 후속 후보). 코드 변경 없음. |
+| N6 | issues I9 에 「flock LOCK_EX 시한 없음 — 보유자가 멈추면 적용 요청이 끝나지 않고 SQLite 쓰기 tx 도 쥔다; WithoutCancel 은 이를 악화시키지 않음」 한 줄 추가. |
+| Gate edit (a175 시험 단언 교체) | Manager 결정: 유지 — 같은 수준의 교체이고 라벨·비활성 기준은 M7·R9 가 고정. review.md 에 「closed (Manager)」로 기록. |
+
+Gate edit `[6bde4a50768c]` a175 `TestExitPresetsCompareInOneTable` 단언 교체: **closed (Manager)**.
+
+### 구현자 반영 (2026-12-02)
+
+- S1: `commonPolicyValue.Absent` 를 두었다(`id, ok := Desired[key]`). 키가 없으면 콘솔 선택 행이 「콘솔에서 선택한 적 없음 — 이력에 이 키 없음(처음이거나 공통 정책 없는 버전으로 되돌린 뒤)」이 되고, 두 단계 안내는 `!desired.Absent` 일 때만 낸다. 버튼 비활성 기준은 그대로다.
+  - **구현자 관찰(전제)**: 실제 store 에서는 「키 있음 + 빈 값」이 생기지 않는다. 되돌리기 적용이 미승인으로 돌아갈 때 키를 **지운다**(`store.go` apply 의 `rollbackToUnapproved` → `delete(desired, key)`). 빈 값은 `ValidateOption` 도 거절한다. 그래서 「되돌린 뒤」도 키 없음과 같은 상태가 된다. 처분의 「콘솔에서 선택한 적 없음」이 되돌린 경우에 틀린 말이 되지 않도록 문구에 괄호 설명을 붙였다(처분의 문구로 시작함). 「키 있음 "" → 안내 1」 시험은 이 상태를 만들 수 있는 가짜 commander 로 고정했다.
+- S2: preview 시험에 「floor-only 꺼짐 — 해당 없음」(Enabled · !FloorOnlyExit)과 「floor-only 알 수 없음 — <Load 오류>」 단계를 넣었다. 둘 다 「floor-only 유효」가 없음을 함께 단언한다.
+- S3: 두 단계 안내를 정확한 문장으로 단언한다 — 이력 BALANCED · config HYBRID_50, 이력 HYBRID_50 · config ""(「먼저 공통 정책 없는 버전으로 되돌리기를 적용해 맞춘 뒤」), 이력 "" (가짜).
+- N1: `<div role="status"><ul class="notice common-policy-notices">`.
+- N2: 라벨 「이미 콘솔 선택」 · 「현재 적용됨」, 버튼 `aria-describedby="policy-reason-{{.ID}}"` → `<p id="policy-reason-…" class="policy-disabled-reason">` 에 이유 한 문장(`DisabledReason`). a175 시험의 버튼 조각을 새 태그로 다시 맞췄다(같은 수준의 교체, Gate edit 처분과 같은 성격 — 번들 재생성).
+- N3 · N4: 배너 문구와 거부 행의 덮어쓰기 안내.
+- N5 · N6: issues I12 · I9.

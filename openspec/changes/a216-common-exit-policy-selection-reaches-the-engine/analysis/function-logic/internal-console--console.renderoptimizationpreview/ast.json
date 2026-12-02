@@ -1,16 +1,16 @@
 {
   "file": "internal/console/optimization_view.go",
-  "source_sha256": "79a36af71fdaa946fc0bd75cfce4213a4fe21aae3ae0072aeed1e1a2ff841ba5",
+  "source_sha256": "4598c2b65fd99d1108a9eef799206a7c1e51737388915077144cf32d026b1341",
   "package": "console",
   "function": "renderOptimizationPreview",
   "receiver": "Console",
   "signature": "Console.renderOptimizationPreview(params=2, results=0)",
   "start": {
-    "line": 167,
+    "line": 168,
     "column": 1
   },
   "end": {
-    "line": 172,
+    "line": 173,
     "column": 2
   },
   "branches": null,
@@ -19,7 +19,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 168,
+        "line": 169,
         "column": 10
       },
       "text": "c.previewPage"
@@ -27,7 +27,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 170,
+        "line": 171,
         "column": 22
       },
       "text": "c.commonPolicyPreviewFor"
@@ -35,7 +35,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 171,
+        "line": 172,
         "column": 2
       },
       "text": "c.renderHTML"
@@ -45,14 +45,14 @@
     {
       "kind": ":=",
       "at": {
-        "line": 168,
+        "line": 169,
         "column": 2
       }
     },
     {
       "kind": "=",
       "at": {
-        "line": 170,
+        "line": 171,
         "column": 2
       }
     }

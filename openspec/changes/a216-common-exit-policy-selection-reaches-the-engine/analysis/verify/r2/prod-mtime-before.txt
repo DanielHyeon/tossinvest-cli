@@ -1,0 +1,4 @@
+/home/daniel/.config/tossctl/audit.log|1795827718|2026-11-28 10:01:58.617133389 +0900|671
+/home/daniel/.local/share/tossos/audit.log|1796142140|2026-12-02 01:22:20.118000385 +0900|257444
+/home/daniel/.config/tossctl/config.json|1795565424|2026-11-25 09:10:24.889247587 +0900|1110
+/home/daniel/.config/tossctl/optimization-control.db|1796141986|2026-12-02 01:19:46.914111169 +0900|57344

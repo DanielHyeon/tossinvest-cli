@@ -36,10 +36,11 @@ type ExitPolicySettings interface {
 type optimizationPolicyView struct {
 	exitpolicy.CommonPolicy
 	// Selected 는 config(다음 기동 값) 기준 선택 표시, Disabled 는 이력 desired 기준 적용 버튼 비활성임(a216 D3 — 둘을 가름).
-	Selected    bool
-	Disabled    bool
-	ButtonLabel string
-	Token       string
+	Selected       bool
+	Disabled       bool
+	ButtonLabel    string
+	DisabledReason string
+	Token          string
 }
 
 type optimizationCategoryView struct {
