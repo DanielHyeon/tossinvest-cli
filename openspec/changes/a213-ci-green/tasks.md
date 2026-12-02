@@ -39,3 +39,5 @@
   — 사용자 「a212·a213 게이트 승인」(2026-12-02). 착지 기록 not-applicable(Go 함수 변경 0) → `git merge origin/main`(rebase 아님) → 이 체크 · tracker 재생성 →
     sdd-sync → sdd-check → `make gate CHANGE=a213-ci-green` → archive · Story 경로 · push(feature 브랜치), main 병합은 Manager.
     게이트 2단계가 자기 change 의 미완료 줄도 세므로 gate 전에 체크함(a206 3.3 · a211 3.1 · a212 5.3 선례). gate 결과는 `review.md` 「완료 게이트」.
+    게이트 1 회차 rc 2(⑧ a124 부하 민감 시각 시험, load ~18) · 2 회차 rc 0 GATE PASS 11/11(사용자 「1번 진행하세요」, load ~4~7, HEAD `dbb57a3f3`) — 원문 `analysis/gate/`.
+    a124 · a112 시각 의존 시험 둘은 a215(예정)로 넘김.

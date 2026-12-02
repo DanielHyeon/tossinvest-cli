@@ -67,3 +67,36 @@
   앞 단계(`make test-seams`)가 실패하면 건너뛰므로 a215 가 그 시험을 고치기 전에는 CI 에서 돈 적이 없다. 로컬 게이트 ⑨ 에서만 돈다.
 - **a215(예정)**: `TestTwoFamiliesRacingForOneOwnerScopeLeaveOneTransaction` — 로컬 `-cpu=1` 매번 FAIL(문구 `:194 both families reported success`), CI(문구 `:201 … AUTHORITY_COLLECTION_FAILED … CAS changed`)
   와 로컬 cpu=1 의 실패 문구가 다르다. High-risk(엔진 진입 승인) 경로라 이 change 는 시험 · 엔진 코드를 건드리지 않았다. 그 전까지 main CI 는 seam job 하나로 빨강이다.
+
+## 완료 게이트 (2026-12-02, 사용자 「a212·a213 게이트 승인」 · 재실행 「1번 진행하세요」 — a213)
+
+- 선행: 4.3 체크 · tracker 재생성 → sdd-sync → `make sdd-check` rc 0(`CodeGraph hard-evidence index matches the worktree`, codegraphcontext · gbrain advisory stale WARN — 판정 아님).
+  착지 기록 **not-applicable** — Go 함수 변경 0(`revision: current` 번들 0). 로그는 워크트리 밖(`/home/daniel/tossos-work/logs/a213/`)에 쓰고 gate 뒤 `analysis/gate/` 로 옮김(a206 · a211 · a212 선례).
+- **1 회차 — HEAD `dbb57a3f3`, rc 2, `GATE FAIL: a213-ci-green — make test-seams 실패`** — 원문 `analysis/gate/gate-1.{log,rc,meta}`
+  (2026-12-01T23:17:49Z → 2026-12-02T00:03:38Z, 시작 loadavg `18.56 15.58 14.26` — 무관한 다른 프로젝트 프로세스 부하, 끝난 뒤 HEAD 무변 · 미커밋 0).
+  ①~⑦ OK(⑦ internal/app/engine 965.7s), ⑧ `make test-seams` FAIL — 실패 시험 하나:
+  `internal/app/engine` `TestJudgingTransactionsDelayTheExitCycleOnlyWithinTheFixedMargin`(a124, 7.60s, 패키지 1202.2s),
+  `a124_judging_does_not_delay_protection_test.go:346: no publisher sample 1: executor writes inside the window record/release=2 escalation=0 — a sample that measured nothing`.
+  부하 민감 시각 시험(창 안 표본이 비었음)이고 a213 diff(ci.yml · 문서)와 무관 — 코드 · 시험을 고치지 않고 재시도도 하지 않음. ⑨~⑪ 미실행.
+- **2 회차(사용자 「1번 진행하세요」 — 부하가 내려간 뒤 1회만) — HEAD `dbb57a3f3`, rc 0, `GATE PASS: a213-ci-green`(11/11)** — 원문 `analysis/gate/gate-2.{log,rc,meta}`
+  (2026-12-02T03:47:45Z → 04:12:07Z, loadavg 시작 `4.38 7.21 8.82` · 끝 `4.16 4.39 5.55`, 끝난 뒤 HEAD 무변 · 미커밋 0):
+
+| 단계 | 결과 |
+|---|---|
+| ① tasks.md | OK |
+| ② 미완료 태스크 | OK(0건) |
+| ③ 짝 change | OK(짝 선언 없음) |
+| ④ review.md | OK |
+| ⑤ Function Logic Map | OK — base `c261edb767bb` → working tree required 0, evidence complete or diff-proven exempt |
+| ⑥ make sdd-check | OK(codegraphcontext · gbrain advisory stale WARN — 판정 아님) |
+| ⑦ make test | OK(internal/app/engine 477.1s) |
+| ⑧ make test-seams | OK(internal/app/engine 623.9s — 1 회차에 실패한 a124 시험 포함) |
+| ⑨ make test-race | OK(engine 이름 목록 208.7s) |
+| ⑩ make vet | OK |
+| ⑪ openspec validate | OK — (가) a213 strict valid · (나) 저장소 전체 오류 0; advisory 저장소 strict 5 passed / 49 failed(54) |
+
+- 게이트 2 로그의 `ok` 패키지 줄 254, `FAIL` 줄 0. `tools/a112-mb-us-source` 는 ⑦ · ⑧ 모두 `(cached)`(Go 시험 캐시 — 같은 HEAD 1 회차 결과 재사용).
+- **a215(예정, 아직 만들지 않음)로 넘기는 시각 의존 시험 둘** — a213 범위는 네 CI 환경 원인으로 고정(사용자 「권장대로」 2026-12-02):
+  1. a124 `TestJudgingTransactionsDelayTheExitCycleOnlyWithinTheFixedMargin` — 게이트 1 회차(load ~18)에서 `:346 … a sample that measured nothing` 로 FAIL, 2 회차(load ~4~7) PASS. 부하 민감.
+  2. a112 `TestTwoFamiliesRacingForOneOwnerScopeLeaveOneTransaction` — CI run 46744562890 seam job FAIL(`:201`), 로컬 `-cpu=1` 매번 FAIL(`:194`)(task 3.2 · 「남은 것」). 게이트 두 회차 모두 PASS(기본 cpu 수).
+  둘 다 High-risk(엔진 · 청산 보호) 경로 시험이라 이 change 는 시험 · 엔진 코드를 건드리지 않음. 운영 저널 · audit · 컨테이너는 이 종결에서 열거나 만지지 않음.
