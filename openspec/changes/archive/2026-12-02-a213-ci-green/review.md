@@ -100,3 +100,7 @@
   1. a124 `TestJudgingTransactionsDelayTheExitCycleOnlyWithinTheFixedMargin` — 게이트 1 회차(load ~18)에서 `:346 … a sample that measured nothing` 로 FAIL, 2 회차(load ~4~7) PASS. 부하 민감.
   2. a112 `TestTwoFamiliesRacingForOneOwnerScopeLeaveOneTransaction` — CI run 46744562890 seam job FAIL(`:201`), 로컬 `-cpu=1` 매번 FAIL(`:194`)(task 3.2 · 「남은 것」). 게이트 두 회차 모두 PASS(기본 cpu 수).
   둘 다 High-risk(엔진 · 청산 보호) 경로 시험이라 이 change 는 시험 · 엔진 코드를 건드리지 않음. 운영 저널 · audit · 컨테이너는 이 종결에서 열거나 만지지 않음.
+- archive(2026-12-02, 게이트 2 회차 PASS 뒤): `openspec archive a213-ci-green -y`(1.16.0, `--skip-specs` 플래그 **없이** `skip_specs: true` 표지만 — a202 선례) → rc 0,
+  「Specs to update」 없음 · proposal Why 1000자 초과 경고 1(non-blocking). `openspec/specs/` 전체 sha256 합 archive 전후 `abbc0e25bb87…` 같음, `git diff --stat -- openspec/specs` 빈 출력
+  (`analysis/close/openspec-archive.txt` · `specs-{before,after}-archive.txt`). Story 경로(path · record · acceptance 원문 경로) 갱신, tracker 재생성 · `--check` current,
+  `openspec validate --all` Totals 53 passed · 0 failed rc 0(`analysis/close/validate-all.txt`). main 병합은 Manager.

@@ -1,0 +1,6 @@
+
+Proposal warnings in proposal.md (non-blocking):
+  ⚠ Why section should not exceed 1000 characters
+Task status: ✓ Complete
+Change 'a213-ci-green' archived as '2026-12-02-a213-ci-green'.
+rc=0
