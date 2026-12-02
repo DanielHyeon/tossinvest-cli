@@ -117,7 +117,8 @@ func (s State) DesiredLabel() string {
 
 func (s State) EffectiveLabel() string {
 	if s.EffectivePolicyID == "" {
-		return "공통 정책 상속"
+		// a217 D7: effective 는 저장된 exit 정책이라 비어 있으면 「상속」이 아니라 저장된 정책이 없다는 사실임.
+		return "저장된 정책 없음"
 	}
 	return s.EffectivePolicyID
 }
@@ -158,6 +159,7 @@ func (r Request) Validate() error {
 		ActionInherit:  ReasonPolicyInherit,
 		ActionRelease:  ReasonRelease,
 		ActionReadopt:  ReasonReadopt,
+		ActionReapply:  ReasonPolicyReapply,
 	}[r.Action]
 	if wantReason == "" || r.Reason != wantReason {
 		return fmt.Errorf("%w: action/reason pair is not server-defined", ErrInvalidRequest)
@@ -166,6 +168,11 @@ func (r Request) Validate() error {
 	if r.Action == ActionOverride {
 		if _, ok := exitpolicy.CommonPolicyByID(policyID); !ok {
 			return fmt.Errorf("%w: unknown policy %q", ErrInvalidRequest, policyID)
+		}
+	} else if r.Action == ActionReapply {
+		// a217 §9: REAPPLY 만 등록 3 정책에 더해 편입 보호선 사본을 받음(OVERRIDE 는 위 갈래 그대로 등록 3 개).
+		if !IsReapplyTarget(policyID) {
+			return fmt.Errorf("%w: unknown re-apply policy %q", ErrInvalidRequest, policyID)
 		}
 	} else if policyID != "" {
 		return fmt.Errorf("%w: %s cannot carry a policy id", ErrInvalidRequest, r.Action)
@@ -185,6 +192,10 @@ func (r Request) Validate() error {
 		}
 	} else if r.ReAdoption != nil {
 		return fmt.Errorf("%w: only re-adopt may carry an engine observation", ErrInvalidRequest)
+	}
+	// a217: 하향 선택 · 결속 기대값은 REAPPLY 의 것 — 다른 명령이 실으면 거부함.
+	if r.Reapply != nil && r.Action != ActionReapply {
+		return fmt.Errorf("%w: only re-apply may carry re-apply fields", ErrInvalidRequest)
 	}
 	return nil
 }

@@ -7,6 +7,7 @@ import (
 	"context"
 	"encoding/base64"
 	"encoding/json"
+	"html"
 	"net/url"
 	"path/filepath"
 	"regexp"
@@ -199,7 +200,8 @@ func TestA217PositionManagementDrawsOnlyEffectivePolicyCommands(t *testing.T) {
 		"100006": "개시 때 정한 정책으로 끝까지 관리됨",
 	}
 	for symbol, note := range notes {
-		if row := a217RowHTML(t, page, symbol); !strings.Contains(row, note) {
+		// html/template 는 「+」를 &#43; 로 씀 — 브라우저가 보는 글로 풀어 비교함.
+		if row := html.UnescapeString(a217RowHTML(t, page, symbol)); !strings.Contains(row, note) {
 			t.Errorf("row %s lacks %q", symbol, note)
 		}
 	}

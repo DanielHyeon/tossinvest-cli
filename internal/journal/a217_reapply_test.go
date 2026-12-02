@@ -40,6 +40,22 @@ func a217Adopted(t *testing.T, j *Journal, id string, seq int, policyID string) 
 	}
 }
 
+// a217EngineEntryLadder 는 엔진이 진입한(entry decision 있는) HYBRID_50 LADDER 포지션을 엶.
+func a217EngineEntryLadder(t *testing.T, j *Journal) string {
+	t.Helper()
+	o := place(t, j, order{intentID: "i-entry", attemptID: "a-entry", orderID: "o-entry",
+		decisionID: "d-entry", side: "BUY", quantity: "10"})
+	if _, err := j.RecordFill(context.Background(), terminalFill(o, "10", "10000")); err != nil {
+		t.Fatal(err)
+	}
+	p := currentPosition(t, j, o)
+	if _, err := j.OpenExitState(context.Background(), ExitStateSeed{PositionID: p.ID, PolicyKind: ExitPolicyLadder,
+		PolicyID: exitpolicy.CommonLadderHybrid50, EntryPrice: "10000", InitialStop: "9500"}); err != nil {
+		t.Fatal(err)
+	}
+	return p.ID
+}
+
 // a217SetProgress 는 판정이 남겼을 진행 값을 직접 놓음(SEED 행 — 증거 열은 비어 있음).
 func a217SetProgress(t *testing.T, j *Journal, id, high, baseline string, rung int, taken string) {
 	t.Helper()
@@ -220,13 +236,12 @@ func TestA217RefusalsWriteNothing(t *testing.T) {
 		target string
 		want   error
 	}{
+		// 엔진 진입 행은 LADDER 로 엶 — RATCHET 이면 RATCHET 거부(ErrIneligible 을 감쌈)가 provenance 거부를 가려 시험이 우연에 기댐.
 		{"engine entry", func(t *testing.T, j *Journal) string {
-			opened, _ := openedPosition(t, j, "10")
-			return currentPosition(t, j, opened).ID
-		}, exitpolicy.CommonLadderHybrid50, positionpolicy.ErrIneligible},
+			return a217EngineEntryLadder(t, j)
+		}, exitpolicy.CommonLadderBalanced, positionpolicy.ErrIneligible},
 		{"engine entry to the copy", func(t *testing.T, j *Journal) string {
-			opened, _ := openedPosition(t, j, "10")
-			return currentPosition(t, j, opened).ID
+			return a217EngineEntryLadder(t, j)
 		}, exitpolicy.CommonLadderHybrid50AdoptedFloorOnly, positionpolicy.ErrIneligible},
 		{"ratchet adopted", func(t *testing.T, j *Journal) string {
 			a217Adopted(t, j, "p-r", 7, "")
@@ -293,7 +308,8 @@ func TestA217RefusalsWriteNothing(t *testing.T) {
 			id := c.setup(t, j)
 			before := a217Snapshot(t, j, id)
 			req := a217Request(t, j, id, c.target, false)
-			if _, err := j.PreviewPositionPolicy(context.Background(), req); !errors.Is(err, c.want) {
+			if _, err := j.PreviewPositionPolicy(context.Background(), req); !errors.Is(err, c.want) ||
+				(c.want == positionpolicy.ErrIneligible && errors.Is(err, positionpolicy.ErrReapplyRatchet)) {
 				t.Fatalf("preview err = %v, want %v", err, c.want)
 			}
 			// apply 도 스스로 거부해야 함 — 현재 행에서 만든 기대값을 실어 preview 를 건너뛴 경우.

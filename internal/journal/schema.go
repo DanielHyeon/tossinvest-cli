@@ -3,7 +3,7 @@ package journal
 // SchemaVersion is the schema version this build writes and understands. It is
 // stored in the database's PRAGMA user_version and mirrored, as text, in
 // schema_meta for human inspection.
-const SchemaVersion = 36
+const SchemaVersion = 37
 
 // migration is one forward step. The additive rules are not negotiable, because a
 // live account's order history is the thing being migrated:
@@ -173,6 +173,8 @@ var migrations = []migration{
 	// replaced by "at most one open lock per scope". Additive apart from that trigger swap; v33's file is unchanged.
 	{Version: 35, SQL: schemaV35},
 	{Version: 36, SQL: schemaV36},
+	// schemaV37 lives in a217_reapply.go: a217 REAPPLY 감사 동반 표(position_policy_reapply_events). 표 추가만 — 기존 표 · 행 무변.
+	{Version: 37, SQL: schemaV37},
 }
 
 // schemaV1 is the initial schema.

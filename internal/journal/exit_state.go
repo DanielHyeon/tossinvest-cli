@@ -476,19 +476,26 @@ func (j *Journal) recordExitJudgementTx(ctx context.Context, judgement ExitJudge
 		return fmt.Errorf("%w: judgement generation %d, current exit generation %d",
 			ErrExitLifecycleStale, expectedLifecycle, current.LifecycleGeneration)
 	}
-	var lifecycleGeneration int64
+	var lifecycleGeneration, lifecycleVersion int64
 	var lifecycleStatus positionpolicy.Status
-	err = tx.QueryRowContext(ctx, `SELECT adoption_generation,status
+	err = tx.QueryRowContext(ctx, `SELECT adoption_generation,status,version
 		FROM position_policy_lifecycles WHERE position_id=?
-		ORDER BY adoption_generation DESC LIMIT 1`, id).Scan(&lifecycleGeneration, &lifecycleStatus)
+		ORDER BY adoption_generation DESC LIMIT 1`, id).Scan(&lifecycleGeneration, &lifecycleStatus, &lifecycleVersion)
 	if errors.Is(err, sql.ErrNoRows) {
-		lifecycleGeneration, lifecycleStatus = 1, positionpolicy.StatusManaged
+		// 명령을 한 번도 안 받은 포지션 = generation 1 · MANAGED · version 0(a217 F1 — 엔진 읽기의 coalesce(…,0) 과 같은 뜻).
+		lifecycleGeneration, lifecycleStatus, lifecycleVersion = 1, positionpolicy.StatusManaged, 0
 	} else if err != nil {
 		return fmt.Errorf("journal: reading exit lifecycle of %s: %w", id, err)
 	}
 	if lifecycleStatus != positionpolicy.StatusManaged || lifecycleGeneration != expectedLifecycle {
 		return fmt.Errorf("%w: lifecycle generation %d is %s; judgement holds generation %d",
 			ErrExitLifecycleStale, lifecycleGeneration, lifecycleStatus, expectedLifecycle)
+	}
+	// a217 M2: 판정을 읽은 뒤 운영자 정책 명령이 커밋됐으면(version 이동) 옛 상태로 계산한 판정임 — 정책을 되돌리거나 승인 없이
+	// 보호선을 내리지 않도록 거부함. 엔진은 이 오류를 다음 주기 재판정으로 다룸(한 주기 지연, 경보 · 래치 없음).
+	if judgement.LifecycleVersion != nil && *judgement.LifecycleVersion != lifecycleVersion {
+		return fmt.Errorf("%w: lifecycle version %d moved; judgement read version %d",
+			ErrExitLifecycleStale, lifecycleVersion, *judgement.LifecycleVersion)
 	}
 	if recomputed != nil && recomputed.Line.PositionGeneration != current.PositionGeneration {
 		return fmt.Errorf("%w: snapshot generation %d does not match position generation %d",

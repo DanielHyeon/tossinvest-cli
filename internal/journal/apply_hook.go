@@ -618,8 +618,10 @@ func scanExitState(row rowScanner) (ExitState, error) {
 
 // ExitState returns one position's protection state.
 func (j *Journal) ExitState(ctx context.Context, positionID string) (ExitState, error) {
-	return scanExitState(j.db.QueryRowContext(ctx,
-		exitStateSelect+" WHERE position_id = ?", strings.TrimSpace(positionID)))
+	// a217 G1: 엔진 openState 경로(OpenExitState 끝)도 이 읽기로 판정 입력을 얻으므로 lifecycle version 을 함께 읽음.
+	result, err := scanVersionedExitStateResult(j.db.QueryRowContext(ctx,
+		exitStateVersionedSelect+" WHERE e.position_id = ?", strings.TrimSpace(positionID)))
+	return result.State, err
 }
 
 // OpenExitStates returns the positions whose exit policy is still running, on

@@ -13,7 +13,6 @@ import (
 	"time"
 
 	"github.com/JungHoonGhae/tossinvest-cli/internal/config"
-	"github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy"
 	"github.com/JungHoonGhae/tossinvest-cli/internal/exitquarantine"
 	"github.com/JungHoonGhae/tossinvest-cli/internal/journal"
 	"github.com/JungHoonGhae/tossinvest-cli/internal/operatorview"
@@ -58,6 +57,8 @@ type policyRowView struct {
 	// Position-management owns no policy calculation and never promotes SEED
 	// fields into an actionable line.
 	ExitLine operatorview.ExitLineView
+	// PolicyNotes 는 정책 버튼을 그리지 않은 이유 한 줄씩임(a217 D7 · F9 — 거부될 버튼 대신 사유).
+	PolicyNotes []string
 }
 
 type positionPolicyPage struct {
@@ -199,6 +200,10 @@ type positionPolicyPreviewPage struct {
 	Token    string
 	Danger   bool
 	WaitSecs int
+	// a217 F4: REAPPLY 하향 선택 — 별도 엔진 preview 의 결과와 capability(위험 확인 · 3 초), 받지 못했으면 그 이유.
+	Lower      *positionpolicy.ReapplyPreview
+	LowerToken string
+	LowerErr   string
 }
 
 func (p positionPolicyPreviewPage) Release() bool {
@@ -321,11 +326,9 @@ func (c *Console) handlePositionManagement(w http.ResponseWriter, r *http.Reques
 			row.Quarantine = c.newQuarantineBadge(quarantine, c.now())
 		}
 		if state.Status == positionpolicy.StatusManaged {
-			row.Actions = append(row.Actions, c.policyAction(state, positionpolicy.ActionInherit, "", "공통 정책 상속", false))
-			for _, policy := range exitpolicy.RegisteredCommonPolicies() {
-				row.Actions = append(row.Actions, c.policyAction(state, positionpolicy.ActionOverride,
-					policy.ID, policy.Label, false))
-			}
+			// a217 D7: OVERRIDE · INHERIT 버튼은 그리지 않음 — 편입 행은 효과가 있는 REAPPLY 만, 엔진 진입 행은 문구만.
+			stored, known := exitByPosition[state.PositionID]
+			row.Actions, row.PolicyNotes = c.reapplyActions(state, stored, known, row.Quarantine.Present)
 			if state.ExternalLifecycleEligible() {
 				row.Actions = append(row.Actions, c.policyAction(state, positionpolicy.ActionRelease, "", "자동관리 해제", true))
 			}
@@ -355,6 +358,7 @@ func reasonForPolicyAction(action positionpolicy.Action) positionpolicy.Reason {
 		positionpolicy.ActionInherit:  positionpolicy.ReasonPolicyInherit,
 		positionpolicy.ActionRelease:  positionpolicy.ReasonRelease,
 		positionpolicy.ActionReadopt:  positionpolicy.ReasonReadopt,
+		positionpolicy.ActionReapply:  positionpolicy.ReasonPolicyReapply,
 	}[action]
 }
 
@@ -383,10 +387,15 @@ func (c *Console) handlePositionPolicyPreview(w http.ResponseWriter, r *http.Req
 	if danger {
 		wait = 3
 	}
-	c.render(w, "position-policy-preview", positionPolicyPreviewPage{
+	page := positionPolicyPreviewPage{
 		chrome: c.chromeOnRequest("position-management"), CSRF: c.csrf, Preview: preview, Token: preview.Capability,
 		Danger: danger, WaitSecs: wait,
-	})
+	}
+	if payload.Action == positionpolicy.ActionReapply {
+		// a217 F4: 하향이 필요하면 「보호선 낮춰 적용」 capability 를 별도 preview 로 받아 두 선택을 따로 보임.
+		page = c.withReapplyLowerChoice(r.Context(), req, page)
+	}
+	c.render(w, "position-policy-preview", page)
 }
 
 func (c *Console) handlePositionPolicyApply(w http.ResponseWriter, r *http.Request) {
