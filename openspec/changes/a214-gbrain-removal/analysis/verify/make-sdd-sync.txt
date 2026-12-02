@@ -1,4 +1,4 @@
-# make sdd-sync (a214 판) — HEAD 9d261041ca376b834e742c7cf255fe4f06aceb28, 2026-12-03T02:47:28+09:00, TOSSOS_CGC_ENABLED=unset
+# make sdd-sync (a214 판) — HEAD 6ee4ed4a0676c6459a68aa1b64e1400bc48620cb, 2026-12-03T03:08:05+09:00, TOSSOS_CGC_ENABLED=unset
 python3 tools/sdd/sdd_sync.py
 ┌  Syncing CodeGraph
 │
@@ -12,3 +12,4 @@ Scanning files...
 codegraphcontext: 건너뜀 — TOSSOS_CGC_ENABLED≠1(docs/WORKFLOW.md 「CodeGraphContext 현재 상태」)
 [sdd-sync] all indexes current
 rc=0
+status-after-sync: []

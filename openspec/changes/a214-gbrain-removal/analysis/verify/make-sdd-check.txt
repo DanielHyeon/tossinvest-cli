@@ -1,4 +1,4 @@
-# make sdd-check — HEAD 9d261041ca376b834e742c7cf255fe4f06aceb28, 2026-12-03T02:47:30+09:00
+# make sdd-check — HEAD 6ee4ed4a0676c6459a68aa1b64e1400bc48620cb, 2026-12-03T03:08:07+09:00
 python3 tools/sdd/sdd_doctor.py
 [tools]
   OK   rtk: rtk 1.1.0
@@ -41,19 +41,19 @@ make[2]: Entering directory '/home/daniel/tossos-work/a214'
 python3 -m unittest discover -s scripts -p 'test_*.py'
 ...............
 ----------------------------------------------------------------------
-Ran 15 tests in 0.361s
+Ran 15 tests in 0.320s
 
 OK
 python3 -m unittest discover -s tools/logic-map -p 'test_*.py'
 .......................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................
 ----------------------------------------------------------------------
-Ran 503 tests in 76.302s
+Ran 503 tests in 74.868s
 
 OK
 python3 -m unittest discover -s tools/sdd -p 'test_*.py'
 ..........................................................................................................
 ----------------------------------------------------------------------
-Ran 106 tests in 7.288s
+Ran 106 tests in 7.417s
 
 OK
   codegraphcontext stats timed out
@@ -64,13 +64,13 @@ python3 -m unittest discover -s tools/sdd-history -p 'test_*.py'
 ..[context-graph] CCG adapter failed; its checkpoint was not advanced
 ............
 ----------------------------------------------------------------------
-Ran 48 tests in 4.449s
+Ran 48 tests in 4.276s
 
 OK
 python3 -m unittest discover -s tools/pm -p 'test_*.py'
 ................
 ----------------------------------------------------------------------
-Ran 16 tests in 0.028s
+Ran 16 tests in 0.027s
 
 OK
 python3 -m unittest discover -s tools/deploy -p 'test_*.py'
