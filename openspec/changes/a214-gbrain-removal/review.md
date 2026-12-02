@@ -121,3 +121,10 @@
 
 `test_codex_gbrain_registration.py` 전체 · `test_gbrain_project.py` 전체 · `test_sdd_sync.py` `SourceProbeTest` GBrain 9 · `SourcePathDriftTest` 4.
 처분: **B) Keep** — 삭제된 코드만 고정하던 시험이고 대응 spec 요구가 REMOVED.
+
+## 종결 (2026-12-03, 종결 구현자 — 사용자 「실행」)
+
+- **착지 기록(`landed-commit.txt`): not-applicable** — 이 change 는 Go diff 0 이고 `revision: current` 번들이 0 이라 도구가 착지를 계산하지 않는다
+  (WORKFLOW 「착지 지점」: 고정 번들 0 인 change 는 받을 수 없음). 실측 `python3 tools/logic-map/check_analysis.py --change a214-gbrain-removal`
+  rc 0 — `required 0 function(s) — judged at HEAD 79f204c9fce4`, `no landing recorded — no \`revision: current\` evidence pins a landing for this change`,
+  `evidence complete or diff-proven exempt`. 창의 끝은 워킹트리 그대로이며 required 0 이라 gate ⑤ 판정에 영향 없음.
