@@ -171,3 +171,34 @@ Gate edit `[6bde4a50768c]` a175 `TestExitPresetsCompareInOneTable` 단언 교체
 - 4.3 r2 운영 파일 mtime 전후 동일, 콘솔 로그 세션 토큰 가림. 스크린샷 B 직접 확인(세 값 · 두 단계 안내 · 비활성 라벨 · 이유 문장).
 - S1 문구 보정(괄호 설명) 수용 — store 가 되돌릴 때 키를 지우므로 「선택한 적 없음」 단독은 틀린 말.
 - 미실행(게이트에 맡김): 전체 `go test ./...` · `make test-seams` · `make test-race`.
+
+## 7. 완료 게이트 (2026-12-02, 사용자 「네 돌리세요」 — a216)
+
+- 선행: 4.4 · 4.5 체크 · Manager 검증 기록(`bcb428c5a`) → 착지 기록 `f7346787c`(`c0284ab7e`, `check_analysis` required 8 evidence complete) →
+  `git fetch` · `git merge origin/main` **Already up to date**(origin/main = base `4552d55d9`, rebase 아님) → 5.1 체크 · 5.2 평문 · tracker 재생성(`8181de686`).
+- `make sdd-sync` rc 2 — CodeGraph 는 이 worktree 에 처음 `codegraph init .` 으로 색인(fingerprint head `8181de686`, `.sdd/index-state.json`),
+  **GBrain `gbrain_project.py sync` 가 1800 초 시한 초과**로 「[sdd-sync] incomplete: gbrain project sync」. GBrain 은 advisory 라 gate ⑥ 판정 아님(아래 WARN).
+  sync 전후 HEAD `8181de686` 같음(fast-forward 없음). 원문 `analysis/gate/sdd-sync.log`.
+- 로그는 워크트리 밖(`/home/daniel/tossos-work/logs/a216/`)에 쓰고 gate 뒤 `analysis/gate/` 로 옮김(a211 · a212 · a213 선례 — 워크트리 안 untracked 파일이 판정에 끼지 않게).
+- **1 회차 — HEAD `8181de686`, rc 2, `GATE FAIL: a216-common-exit-policy-selection-reaches-the-engine — make sdd-check 실패`** — 원문 `analysis/gate/gate-r1.{log,rc,meta}`
+  (2026-12-02T13:33:54Z → 13:34:00Z, loadavg 시작 `3.62 3.77 3.79`). ①~⑤ OK, ⑥ `sdd-doctor` 의
+  `FAIL typedb-driver: mode=local raw=/home/daniel/tossos-work/a216/.sdd/.venv/bin/python resolved=unresolved ([Errno 2] No such file or directory: '/home/daniel/tossos-work/a216/.sdd/.venv'); run \`make sdd-infra\``.
+  새 worktree 의 worktree-로컬 venv 가 없었던 환경 결함(코드 · 시험 무관). `make sdd-infra`(uv venv 3.13 + `tools/sdd/requirements.txt` 의 typedb-driver==3.11.5 · parse 1.18.0) 뒤 재실행. 코드 · 시험 변경 0.
+- **2 회차 — HEAD `8181de686`, rc 0, `GATE PASS: a216-common-exit-policy-selection-reaches-the-engine`(11/11)** — 원문 `analysis/gate/gate-r2.{log,rc,meta}`
+  (2026-12-02T13:34:23Z → 14:15:49Z, loadavg 시작 `4.06 3.87 3.83` · 끝 `4.60 5.04 6.52`, 끝난 뒤 HEAD 무변 · 미커밋 0):
+
+| 단계 | 결과 |
+|---|---|
+| ① tasks.md | OK |
+| ② 미완료 태스크 | OK(0건) |
+| ③ 짝 change | OK(짝 선언 없음) |
+| ④ review.md | OK |
+| ⑤ Function Logic Map | OK — base `4552d55d92b7` → landed-commit `f7346787c` required 8, evidence complete or diff-proven exempt |
+| ⑥ make sdd-check | OK — `CodeGraph hard-evidence index matches the worktree`(codegraphcontext · gbrain advisory stale WARN — 판정 아님) |
+| ⑦ make test | OK(internal/app/engine 843.0s · internal/console 163.8s) |
+| ⑧ make test-seams | OK(internal/app/engine 1040.4s — a124 · a112 부하 민감 시험 포함) |
+| ⑨ make test-race | OK(engine 이름 목록 210.3s) |
+| ⑩ make vet | OK |
+| ⑪ openspec validate | OK — (가) a216 strict valid · (나) 저장소 전체 오류 0; advisory 저장소 strict 5 passed / 49 failed(54) |
+
+- 게이트 2 로그의 `ok` 패키지 줄 254, `FAIL` 줄 0.
