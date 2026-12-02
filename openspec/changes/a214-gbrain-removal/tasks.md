@@ -12,7 +12,7 @@
 ## 2. RED → GREEN
 
 - [x] 2.1 RED: 「GBrain 이 PATH 에 없고 `.gbrain-source` 가 없어도 `sdd_doctor` · `sdd_sync`(codegraph 대역) · `check_index_freshness` 가 GBrain 을 호출 · 요구 · 경고하지 않는다」 시험(현재 HEAD 에서 실패 원문 `analysis/tdd/red.txt`). CodeGraph stale → FAIL 이 유지됨을 함께 단언.
-- [ ] 2.2 GREEN: proposal 「What Changes」 1 · 2. 삭제 우선, 호환 분기 없음(`--no-gbrain` 은 argparse 오류). `check_agent_config_sync` 거부 목록 유지. `.gitignore:76` 유지.
+- [x] 2.2 GREEN: proposal 「What Changes」 1 · 2. 삭제 우선, 호환 분기 없음(`--no-gbrain` 은 argparse 오류). `check_agent_config_sync` 거부 목록 유지. `.gitignore:76` 유지.
 - [ ] 2.3 지침 · 문서: proposal 「What Changes」 3. `.codex/agents.md` 는 `check_agent_config_sync.py --generate` 로만. 역사 기록 무편집.
 - [ ] 2.4 남은 참조 census: `rg -il gbrain`(archive · .sdd · .codegraph 제외) 결과를 `analysis/verify/rg-after.txt` 에 — 남은 줄마다 분류(역사 기록 C · 거부 목록 · `.gitignore` · 이 change 문서)를 적고 그 밖은 0.
 
