@@ -17,7 +17,7 @@
 
 ## 2. Pre-Edit
 
-- [ ] 2.1 Pre-Edit 선언(편집 함수·불변식·롤백)을 `review.md` 에.
+- [x] 2.1 Pre-Edit 선언(편집 함수·불변식·롤백)을 `review.md` 에.
 
 ## 3. RED → GREEN
 

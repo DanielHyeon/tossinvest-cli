@@ -71,3 +71,33 @@
 ### Freeze (Manager, 2026-12-02)
 
 리뷰 2회 상한 도달. P0 0, P1 은 위 처분으로 문서 반영, P2 는 design §4b 로 구현 중 반영. **1단계 freeze** — 구현(2.1 Pre-Edit → 3 RED/GREEN) 착수 허가.
+
+## 3. Pre-Edit Gate (task 2.1 — 구현자 Opus, 2026-12-02, HEAD `d21ef93ca`)
+
+```text
+- change id / task id: a216-common-exit-policy-selection-reaches-the-engine / 2.1 → 3.x
+- 편집할 기존 함수(본문): optimization.Store.apply(store.go:706-919 — 915 의 commit 한 줄을 새 파일의 commit 함수 호출로),
+  console.Console.handleOptimizationSave(optimization.go:187-245 — apply 갈래만), console.Console.handleOptimization
+  (optimization.go:66-127 — 타일 루프 108-116 을 새 함수 호출로), console.Console.commonPolicySummary · selectedCommonPolicy
+  (settings_tabs.go:231-264 — config 한 함수), console.Console.renderOptimizationPreview(optimization_view.go:159-161 — D4 값),
+  engine.PositionPolicyCommandService.Runtime(position_policy_command.go:121-139 — 두 필드), 시험
+  console.TestExitPresetsCompareInOneTable(a175 — 버튼 조각 문구)
+- 편집 안 함(계획에서 빠짐 — 번들 3.3 에서 삭제): Console.previewPage · Console.writeOptimizationError · optimizationFieldViews
+  (새 함수로 후처리 · 새 오류 갈래는 handleOptimizationSave 의 새 함수 호출로), optimizationPage.PresetMatrix(템플릿에서
+  `index $.Policies $i` 로 새 필드를 읽음 — 함수 무편집)
+- 선언: ApplyRequest.BeforeCommit · ErrExternalCommitFailed · ErrCommitAfterExternal(model.go), ManagementRuntime 두 필드,
+  optimizationPolicyView · optimizationFieldView · optimizationPage · optimizationPreviewPage 필드, optimizationTemplates 상수
+- 새 파일: internal/optimization/a216_before_commit.go, internal/console/a216_common_policy.go,
+  internal/config/a216_floor_only_reason.go(비공개 규칙의 공개 감싸개)
+- 편집 금지 확인: engine.go NewContext · NewOrderPath, engine_assembly.go assembleEngine, 주문 · 손절 · 익절 판정 경로 무편집
+- 불변식: (1) 훅은 Store.apply 의 모든 검사와 쓰기(CAS UPDATE 877 = 쓰기 잠금) 뒤 · commit 앞에서만, Replayed(766-772)는
+  훅 앞 반환 (2) 훅 오류 = rollback + ErrExternalCommitFailed, 훅 성공 뒤 commit 실패 = ErrCommitAfterExternal (3) 훅은
+  ExitPolicies.Save 한 번 뒤 아무것도 안 함 (4) seam nil 이면 훅 없음 + 미배선 안내 (5) 화면 선택 = config(trim),
+  버튼 비활성 = 이력 desired (6) 모르는 값이 낀 비교 안내 없음 (7) config 비어 있음 = RATCHET(토글 OFF = 이전 동작)
+- CodeGraph / CGC: analysis/evidence.md(1.6.7 CLI) · edit-surface §9. CodeGraphContext: not-applicable: CGC 미가동(2026-12-02)
+- FLM/BTM: analysis/function-logic/(편집 전 판, 1.4 · 1.3b · 1.4.1) → 3.3 재생성
+- 실패 시험 선행: yes — analysis/tdd/red.txt(3.1)
+- 설정 · DB · journal 변경: 스키마 변경 없음. config 쓰기는 기존 seam(잠금 · 원자 교체 · audit). rollback = 커밋 revert
+  (배포 뒤 되돌리면 config 에 남은 값은 엔진이 다음 기동에 그대로 읽음 — 값은 운영자가 승인한 정책 ID 뿐)
+- §0 안전 불변식: 통과 — 엔진 판정 · 주문 · 손절 무편집, LIVE 주문 시험 0, 운영 config · audit · DB 무접촉(시험은 임시 경로)
+```
