@@ -1,0 +1,8 @@
+성과 DB를 열 수 없다 (performance: database is missing: /home/daniel/tossos-work/.a216-verify-170108/config/performance.db). 성과·최적화 evidence는 unavailable/read-only로 뜬다.
+tossctl console — http://127.0.0.1:37916/?session=<redacted>
+  loopback only. The link above carries this process's session token — valid until the
+  console stops. Opening it in this machine's browser is what authenticates you, so do
+  not paste it anywhere else.
+  read-only everywhere except the verification approval, which is a click on the
+  screen that shows the plan. Ctrl-C stops the console.
+

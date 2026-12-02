@@ -1,0 +1,40 @@
+// a216 4.3 실측 전용 — 임시 최적화 DB 에 이력 desired 를 훅 없이 직접 적용(config 무접촉). 사용: a216seed <db 경로> <option>
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	"time"
+
+	"github.com/JungHoonGhae/tossinvest-cli/internal/optimization"
+)
+
+func main() {
+	ctx := context.Background()
+	registry, err := optimization.CoreRegistry(ctx)
+	if err != nil {
+		panic(err)
+	}
+	store, err := optimization.Open(ctx, optimization.Options{Path: os.Args[1], Registry: registry, Actor: "console-operator"})
+	if err != nil {
+		panic(err)
+	}
+	defer store.Close()
+	view, err := store.Read(ctx)
+	if err != nil {
+		panic(err)
+	}
+	preview, err := store.Preview(ctx, optimization.PreviewRequest{BaseVersion: view.Snapshot.Version,
+		Category: optimization.CategoryExitProtection, Changes: map[string]string{"exit.common-policy": os.Args[2]},
+		Source: optimization.SourceServerPreset, Reason: optimization.ReasonServerPreset})
+	if err != nil {
+		panic(err)
+	}
+	time.Sleep(time.Until(preview.NotBefore) + 100*time.Millisecond)
+	result, err := store.Apply(ctx, optimization.ApplyRequest{Capability: preview.Capability, Confirmed: true})
+	if err != nil {
+		panic(err)
+	}
+	fmt.Println("seeded desired", result.Snapshot.Desired, "version", result.Snapshot.Version)
+}

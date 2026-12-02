@@ -1,0 +1,1 @@
+{"engine":{"exit_policy":{"common_policy":"COMMON_LADDER_HYBRID_50"},"adoption":{"enabled":true,"default_stop_pct":0.03,"floor_only_exit":true}}}
