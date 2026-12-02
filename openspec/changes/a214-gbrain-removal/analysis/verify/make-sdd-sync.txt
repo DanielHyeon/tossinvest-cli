@@ -1,21 +1,14 @@
-# make sdd-sync (a214 판 — GBrain 단계 없음) — HEAD e5f9bf234cae70441f911a8bd640edc4d2120ede, 2026-12-03T02:36:23+09:00, TOSSOS_CGC_ENABLED=unset
+# make sdd-sync (a214 판) — HEAD 9d261041ca376b834e742c7cf255fe4f06aceb28, 2026-12-03T02:47:28+09:00, TOSSOS_CGC_ENABLED=unset
 python3 tools/sdd/sdd_sync.py
-┌  Initializing CodeGraph
-│
-◆  Initialized in /home/daniel/tossos-work/a214
+┌  Syncing CodeGraph
 │
 Scanning files...
-Parsing code...
-Resolving refs...
-Linking dynamic dispatch...
 │
-◆  Indexed 3,439 files
-│
-●  59,364 nodes, 202,718 edges in 16.6s
+●  Already up to date
 │
 └  Done
 
-+ codegraph init .
++ codegraph sync .
 codegraphcontext: 건너뜀 — TOSSOS_CGC_ENABLED≠1(docs/WORKFLOW.md 「CodeGraphContext 현재 상태」)
 [sdd-sync] all indexes current
-rc=0 elapsed=17s
+rc=0

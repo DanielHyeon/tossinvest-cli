@@ -1,20 +1,20 @@
-# make sdd-test — HEAD e5f9bf234cae70441f911a8bd640edc4d2120ede, 2026-12-03T02:34:45+09:00, Python 3.12.3
+# make sdd-test — HEAD 9d261041ca376b834e742c7cf255fe4f06aceb28, 2026-12-03T02:49:02+09:00, Python 3.12.3
 python3 -m unittest discover -s scripts -p 'test_*.py'
 ...............
 ----------------------------------------------------------------------
-Ran 15 tests in 0.372s
+Ran 15 tests in 0.387s
 
 OK
 python3 -m unittest discover -s tools/logic-map -p 'test_*.py'
 .......................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................
 ----------------------------------------------------------------------
-Ran 503 tests in 75.492s
+Ran 503 tests in 74.514s
 
 OK
 python3 -m unittest discover -s tools/sdd -p 'test_*.py'
 ..........................................................................................................
 ----------------------------------------------------------------------
-Ran 106 tests in 7.741s
+Ran 106 tests in 7.506s
 
 OK
   codegraphcontext stats timed out
@@ -25,13 +25,13 @@ python3 -m unittest discover -s tools/sdd-history -p 'test_*.py'
 ..[context-graph] CCG adapter failed; its checkpoint was not advanced
 ............
 ----------------------------------------------------------------------
-Ran 48 tests in 4.361s
+Ran 48 tests in 4.377s
 
 OK
 python3 -m unittest discover -s tools/pm -p 'test_*.py'
 ................
 ----------------------------------------------------------------------
-Ran 16 tests in 0.026s
+Ran 16 tests in 0.027s
 
 OK
 python3 -m unittest discover -s tools/deploy -p 'test_*.py'
@@ -41,5 +41,5 @@ Ran 18 tests in 0.000s
 
 OK
 go test ./tools/logic-map
-ok  	github.com/JungHoonGhae/tossinvest-cli/tools/logic-map	0.003s
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/logic-map	(cached)
 rc=0

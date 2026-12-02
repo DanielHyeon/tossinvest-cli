@@ -1,4 +1,4 @@
-# make sdd-check — HEAD e5f9bf234cae70441f911a8bd640edc4d2120ede, 2026-12-03T02:36:45+09:00, which gbrain=/home/daniel/.bun/bin/gbrain
+# make sdd-check — HEAD 9d261041ca376b834e742c7cf255fe4f06aceb28, 2026-12-03T02:47:30+09:00
 python3 tools/sdd/sdd_doctor.py
 [tools]
   OK   rtk: rtk 1.1.0
@@ -41,19 +41,19 @@ make[2]: Entering directory '/home/daniel/tossos-work/a214'
 python3 -m unittest discover -s scripts -p 'test_*.py'
 ...............
 ----------------------------------------------------------------------
-Ran 15 tests in 0.368s
+Ran 15 tests in 0.361s
 
 OK
 python3 -m unittest discover -s tools/logic-map -p 'test_*.py'
 .......................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................
 ----------------------------------------------------------------------
-Ran 503 tests in 76.184s
+Ran 503 tests in 76.302s
 
 OK
 python3 -m unittest discover -s tools/sdd -p 'test_*.py'
 ..........................................................................................................
 ----------------------------------------------------------------------
-Ran 106 tests in 7.407s
+Ran 106 tests in 7.288s
 
 OK
   codegraphcontext stats timed out
@@ -64,7 +64,7 @@ python3 -m unittest discover -s tools/sdd-history -p 'test_*.py'
 ..[context-graph] CCG adapter failed; its checkpoint was not advanced
 ............
 ----------------------------------------------------------------------
-Ran 48 tests in 4.347s
+Ran 48 tests in 4.449s
 
 OK
 python3 -m unittest discover -s tools/pm -p 'test_*.py'
