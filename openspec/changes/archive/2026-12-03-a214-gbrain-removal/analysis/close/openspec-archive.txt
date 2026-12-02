@@ -1,0 +1,13 @@
+Task status: ✓ Complete
+
+Specs to update:
+  gbrain-codex-mcp-startup: update
+  sdd-workflow: update
+Applying changes to openspec/specs/sdd-workflow/spec.md:
+  ~ 1 modified
+  - 3 removed
+Retiring openspec/specs/gbrain-codex-mcp-startup/spec.md: all requirements removed.
+   If it was committed, restore it with: git checkout HEAD -- ":(top)openspec/specs/gbrain-codex-mcp-startup/spec.md"
+Totals: + 0, ~ 1, - 5, → 0
+Specs updated successfully.
+Change 'a214-gbrain-removal' archived as '2026-12-03-a214-gbrain-removal'.

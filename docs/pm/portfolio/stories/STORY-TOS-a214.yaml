@@ -5,12 +5,12 @@
   "intent": "active",
   "openspec": {
     "change_id": "a214-gbrain-removal",
-    "path": "openspec/changes/a214-gbrain-removal"
+    "path": "openspec/changes/archive/2026-12-03-a214-gbrain-removal"
   },
   "found_by": {
     "date": "2026-12-02",
     "how": "make sdd-sync 의 GBrain 단계가 1800초 시한에 반복 실패(2026-12-02 실측 30분 46초, a216 종결에서도 incomplete rc 2)하고, advisory 인 GBrain 을 sdd_doctor 가 필수 도구로 요구한다. 데이터는 체크아웃마다 쌓여 합계 약 3.7 G. 기억 역할 재정의(ai-memory 단기 · Hindsight 장기 · 파일 episodic)로 GBrain 에 남은 역할이 없다. 사용자 결정 2026-12-02 「이대로」(도구 · 기억 처분), 2026-12-03 「a214 진행」.",
-    "record": "openspec/changes/a214-gbrain-removal/analysis/evidence.md"
+    "record": "openspec/changes/archive/2026-12-03-a214-gbrain-removal/analysis/evidence.md"
   },
   "acceptance": [
     "GBrain 실행 파일이 PATH 에 없고 .gbrain-source 가 없어도 make sdd-doctor · make sdd-check 가 rc 0 이고 GBrain 을 호출 · 요구 · 경고하지 않는다. CodeGraph hard-evidence 색인이 stale 이면 지금처럼 FAIL 한다.",

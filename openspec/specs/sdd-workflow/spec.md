@@ -561,7 +561,7 @@ change 의 커밋이었다.
 - **THEN** `make sdd-check`는 stale CodeGraph fingerprint로 실패하고 재동기화를 요구한다
 
 ### Requirement: 두 계층 기억
-파일 기반 episodic memory를 primary 정본으로 사용하고 GBrain을 의미 검색 보조 계층으로 사용해야 한다(SHALL). 기억은 검증 전 자동으로 canonical 승격되어서는 안 되며(SHALL NOT), 시크릿·개인정보·검증되지 않은 실거래 수익 결론을 저장해서는 안 된다(SHALL NOT).
+파일 기반 episodic memory를 primary 정본으로 사용해야 한다(SHALL). 의미 검색 보조 계층은 advisory 이며 SDD 도구 · 게이트가 그 존재를 요구해서는 안 된다(SHALL NOT). 기억은 검증 전 자동으로 canonical 승격되어서는 안 되며(SHALL NOT), 시크릿·개인정보·검증되지 않은 실거래 수익 결론을 저장해서는 안 된다(SHALL NOT).
 
 #### Scenario: 검증되지 않은 작업 학습 저장
 - **WHEN** 완료 전 학습을 retain하면
@@ -570,6 +570,11 @@ change 의 커밋이었다.
 #### Scenario: 동시 retain과 canonical ID 재사용
 - **WHEN** 여러 에이전트가 동시에 memory를 retain하거나 기존 canonical ID를 episodic으로 다시 retain한다
 - **THEN** ledger transaction은 직렬화되고 canonical ID의 교체·강등은 거절된다
+
+#### Scenario: 의미 검색 보조 계층이 없는 기계
+- **WHEN** GBrain 이 설치되어 있지 않거나 실행되지 않는 기계에서 `make sdd-sync` · `make sdd-doctor` · `make sdd-check` · 완료 게이트 ⑥ 을 실행하면
+- **THEN** 어느 것도 GBrain 을 호출하거나 요구하지 않고 그 부재로 실패 · 경고하지 않는다
+- **AND** CodeGraph hard-evidence 색인이 stale 이면 지금처럼 실패한다
 
 ### Requirement: 비차단 SDD 관측
 에이전트 저장과 git commit은 마스킹된 로컬 이벤트로 관측되어야 하며(SHALL), TypeDB SDD Control Graph와 Neo4j Create Context Graph로 best-effort 동기화될 수 있다. 관측 서비스·CLI 오류는 저장, 커밋, 테스트를 차단해서는 안 된다(SHALL NOT). StockOS와 서비스를 공유할 때 database와 source namespace는 TossOS 전용으로 분리되어야 한다(SHALL).
@@ -601,52 +606,6 @@ TossOS 사실로 복제해서는 안 된다(MUST NOT).
 #### Scenario: bootstrap 예외 등록 시도
 - **WHEN** registry에 활성 change를 우회하는 bootstrap allowlist가 추가되면
 - **THEN** PM check가 예외 계약을 거부한다
-
-### Requirement: 프로젝트 GBrain 단일 프로세스 소유권
-The TossOS project-local GBrain wrapper SHALL serialize MCP and CLI processes
-entering the same `GBRAIN_HOME` with a kernel-lifetime singleton lock. 살아 있는 소유자가
-있을 때 후발 프로세스는 PGLite 내부 timeout을 기다리거나 잠금 파일을 삭제해서는 안 되며,
-소유자 진단을 포함한 temporary-failure로 즉시 종료해야 한다.
-
-#### Scenario: 두 에이전트가 동시에 GBrain MCP를 시작한다
-- **WHEN** 첫 번째 `gbrain serve`가 project singleton lock을 보유한 동안 두 번째 세션이 같은 wrapper로 `serve`를 시작하면
-- **THEN** 두 번째 실행은 실제 GBrain/PGLite를 시작하지 않고 exit 75와 busy 진단을 반환한다
-
-#### Scenario: 소유 프로세스가 비정상 종료한다
-- **WHEN** singleton lock 소유 프로세스가 정상 cleanup 없이 종료하면
-- **THEN** 커널은 소유권을 자동 회수하고 다음 wrapper 실행은 stale 파일 삭제 없이 GBrain을 시작할 수 있다
-
-#### Scenario: 변경 전 GBrain 소유자가 남아 있다
-- **WHEN** singleton flock을 사용하지 않는 기존 프로세스가 같은 홈의 PGLite lock에 살아 있는 PID와 steal grace 안의 heartbeat로 기록되어 있으면
-- **THEN** 새 wrapper는 그 lock을 삭제하거나 기다리지 않고 legacy 소유자를 busy로 보고한다
-
-#### Scenario: legacy PID는 살아 있지만 heartbeat가 stale이다
-- **WHEN** PGLite lock의 PID가 존재하더라도 `refreshed_at`이 GBrain steal grace보다 오래되었으면
-- **THEN** wrapper는 lock을 삭제하지 않고 실제 GBrain 실행에 넘겨 upstream stale-lock recovery가 소유권을 판정하게 한다
-
-### Requirement: GBrain contention의 advisory 격리
-SDD synchronization SHALL execute GBrain commands through the project wrapper and
-treat verified active-owner contention only as a GBrain freshness warning. 해당 contention은
-CodeGraph hard-evidence 동기화와 성공 상태 기록을 실패시키거나 지연시켜서는 안 된다.
-contention 이외의 GBrain 오류는 기존 incomplete 진단을 유지해야 한다.
-
-#### Scenario: 활성 MCP 중 make sdd-sync를 실행한다
-- **WHEN** project GBrain MCP가 singleton을 보유한 상태에서 SDD sync의 source probe가 실행되면
-- **THEN** probe는 빠르게 busy로 분류되고 CodeGraph hard-evidence 동기화 결과는 정상 기록된다
-
-#### Scenario: GBrain 자체 오류가 발생한다
-- **WHEN** singleton contention이 아닌 GBrain init, source registration 또는 sync 오류가 발생하면
-- **THEN** SDD sync는 해당 GBrain 오류를 incomplete failure로 보고하고 GBrain freshness를 갱신하지 않는다
-
-### Requirement: GBrain 중복 복구의 소유자 보존
-Operational recovery SHALL cross-check command line, `GBRAIN_HOME`, and the PGLite
-lock owner PID.
-자동 복구는 동일 홈의 비소유 중복 `gbrain serve`에만 정상 종료 신호를 보낼 수 있으며,
-활성 잠금 소유자·에이전트 부모 프로세스·잠금 데이터 디렉터리를 종료 또는 삭제해서는 안 된다.
-
-#### Scenario: 비소유 중복 프로세스를 복구한다
-- **WHEN** 동일 홈의 두 `gbrain serve` 중 한 PID만 PGLite lock owner로 확인되면
-- **THEN** 복구 절차는 비소유 GBrain 자식에만 SIGTERM을 보내고 소유자와 부모 에이전트를 유지한다
 
 ### Requirement: 신규 Story와 OpenSpec은 같은 번호를 사용한다
 TossOS는 `a040` 이후 신규 번호형 change를 `aNNN-kebab-intent`로 명명하고 정확히 하나의 `STORY-TOS-aNNN`과 연결해야 한다 (SHALL). 기존 비번호형 change와 `STORY-TOS-001~039`는 historical legacy로 허용해야 한다 (SHALL).
