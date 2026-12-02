@@ -37,5 +37,8 @@
 
 ## 5. 종결
 
-- [ ] 5.1 착지 기록 → origin/main merge → 완료 게이트(사용자 명시 요청 시) → archive → Story 경로 · PM sync.
-- [ ] 5.2 운영 반영은 별도 사용자 승인: 배포 전 운영 config 값과 스냅숏 desired 값 대조 보고(값 종류만) → `make image CHANGE=a216-…`.
+- [x] 5.1 착지 기록 → origin/main merge → 완료 게이트(사용자 명시 요청 시) → archive → Story 경로 · PM sync.
+  — 사용자 「네 돌리세요」(2026-12-02). 착지 `f7346787c`(커밋 `c0284ab7e`, `check_analysis` required 8 evidence complete) → `git merge origin/main`
+    (Already up to date — origin/main = base `4552d55d9`, rebase 아님) → 이 체크 · tracker 재생성 → sdd-sync → gate → archive · Story 경로 · push(feature 브랜치),
+    main 병합은 Manager. 게이트 2단계가 자기 change 의 미완료 줄도 세므로 gate 전에 체크함(a211 3.1 · a212 5.3 · a213 4.3 선례). gate 결과는 `review.md` 「완료 게이트」.
+- 5.2 (체크박스 아님 — 이 change 범위 밖, 게이트 2단계가 미완료 줄로 세므로 a199 · a211 선례대로 평문) 운영 반영은 별도 사용자 승인: 배포 전 운영 config 값과 스냅숏 desired 값 대조 보고(값 종류만) → `make image CHANGE=a216-…`.
