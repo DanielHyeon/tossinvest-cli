@@ -39,6 +39,8 @@
 - 그 디렉터리의 권한: **추정**. 거절이 루트(줄 53)에서 났으므로 `/opt/hostedtoolcache/go/1.25.0/x64` 에 그룹 또는 기타 쓰기 비트가 있다는 것까지는
   코드에서 따라 나온다(소유자는 판정에 안 들어감). 정확한 모드(예 775 · 777)와 그것이 tool-cache 의 디렉터리 생성 umask 때문인지는 로그에 없다 —
   수리한 ci.yml 의 첫 줄(`stat -c 'setup-go GOROOT: %U %a %n'`)이 다음 run 에서 이를 찍는다.
+  → **확인함(병합 뒤 run 46744562890, `ci-logs/run-46744562890-excerpt.txt`)**: 두 job 모두 `setup-go GOROOT: runner 777 /opt/hostedtoolcache/go/1.25.0/x64`.
+  소유자 runner · 모드 777(그룹 · 기타 쓰기 비트 둘 다) — 추정과 맞음. umask 원인은 여전히 미확인.
 - **로컬 재현(확인함, `verify/mode-bit-experiment.txt`)**: `/usr/local/go`(root 755) 사본(소유자 daniel)을 PATH 앞에 두고
   그대로면 세 시험 PASS, 루트에 `g+w`(775)만 주면 CI 와 **같은 세 문구 · 같은 줄 번호(717 · 1023 · 1070)** 로 FAIL,
   `chmod -R go-w` 뒤 다시 PASS, 루트 아래 `src` 하나만 `o+w` 면 FAIL(문구는 하위 디렉터리 쪽). 소유자가 root 가 아니어도 통과하므로 판정은 모드 비트만 본다.
@@ -77,3 +79,17 @@
   (PATH 실수가 a112 가드 실패로 위장하지 않게, `verify/diag-fail-fast.txt`).
 - 적용 job: `go test ./...` 를 도는 `test-and-build`(`make test`) · `seam-tagged-tests`(`make test-seams`). `sdd-checks` 는 `go test ./tools/logic-map` 만 돌아
   a112 시험에 닿지 않으므로 Python 판본만 바꾼다.
+
+## 병합 뒤 첫 main CI run 으로 확인 (task 3.2, run 46744562890 = main `d477631e7`)
+
+원문: `ci-logs/run-46744562890-summary.txt` · `ci-logs/run-46744562890-excerpt.txt`.
+
+- 원인 1 해소: `sdd-checks` success — `make sdd-check-ci` 의 `compileall` 을 넘었고 `make sdd-test` 가 러너에서 처음 돌아 Python 6 묶음 OK · `tools/logic-map` ok.
+- 원인 2 해소: 두 job 의 진단 단계가 `/usr/local/go-ci/bin/go` · `/usr/local/go-ci` · `root 755 /usr/local/go-ci` 를 찍고 통과,
+  `tools/a112-mb-us-source` 가 두 job 에서 ok(108.5s · 138.1s) — `selected Go distribution root is unsafe` 0.
+- 원인 3 · 4 해소: 같은 패키지 ok(`frozen base commit does not exist` 0 · 오프라인 verify 실패 0), `Download every module in go.mod` 단계 success.
+- `test-and-build` success(ok 패키지 122 · FAIL 0, Lint · Build 포함).
+- **네 원인 뒤에 숨은 다섯째 실패(이 change 범위 밖)**: `seam-tagged-tests` 의 `make test-seams` 에서 `internal/app/engine`
+  `TestTwoFamiliesRacingForOneOwnerScopeLeaveOneTransaction`(a112_qfinal_family_test.go:201)만 FAIL(ok 패키지 122 · FAIL 패키지 1).
+  로컬에서 `-cpu=1` 로 매번 재현되고 `-cpu=2` 에서는 통과한다(`verify/seam-race-test-cpu.txt`) — 시각 · 스케줄 의존 시험이다.
+  High-risk 경로(주문 진입 판정)이므로 사용자 결정(「권장대로」 2026-12-02)으로 새 change a215(예정)로 넘긴다. 시험 · 엔진 코드는 이 change 에서 건드리지 않았다.
