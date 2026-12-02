@@ -1,0 +1,6 @@
+--- FAIL: TestA216AbsentHistoryKeyIsNotAChoice (0.10s)
+    a216_common_policy_test.go:390: desired row with no history key = "기존 RATCHET 유지"
+    a216_common_policy_test.go:393: no history key produced notices ["콘솔 선택(없음(기존 RATCHET))과 다음 기동 값(COMMON_LADDER_HYBRID_50)이 다름 — 없음(기존 RATCHET) 를 엔진에 넣으려면 먼저 COMMON_LADDER_HYBRID_50 를 적용해 맞춘 뒤 없음(기존 RATCHET) 를 적용(두 단계)."]
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/console	0.115s
+FAIL

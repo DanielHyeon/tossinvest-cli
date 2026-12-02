@@ -1,0 +1,7 @@
+--- FAIL: TestA216UnknownAndRejectedValuesNeverDriveANotice (0.25s)
+    --- FAIL: TestA216UnknownAndRejectedValuesNeverDriveANotice/old_engine (0.05s)
+        a216_common_policy_test.go:505: engine row = "기존 RATCHET 유지", want prefix "알 수 없음 — 엔진이 공통 정책을 알려 주지 않음(옛 엔진)"
+        a216_common_policy_test.go:508: an unknown or rejected value produced a comparison notice
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/console	0.262s
+FAIL

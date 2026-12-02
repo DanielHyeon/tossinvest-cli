@@ -1,4 +1,4 @@
-# a216 변이 원장 — rev `f7346787cf4e40d059f569a8b88fbaf8411669d5`, 사본 `/home/daniel/tossos-work/.a216-mut-468711`(pid 468711), go `go version go1.26.5 linux/amd64`
+# a216 변이 원장 — rev `707881e59dae0383cd9dcff5107d4a12930a9605`, 사본 `/home/daniel/tossos-work/.a216-mut-499369`(pid 499369), go `go version go1.26.5 linux/amd64`
 
 ## 무변이 대조군
 
@@ -66,3 +66,11 @@
 | S3b | gstack S3 · 안내 문장의 ID 순서 뒤바꿈 | `internal/console/a216_common_policy.go` | 예 | `./internal/console` `^TestA216(TilesSelectTheConfigAndDisableTheHistoryChoice|AbsentHistoryKeyIsNotAChoice)$` | **CAUGHT** | CAUGHT | 같음 |
 | SN2 | gstack N2 · aria-describedby 제거 | `internal/console/templates_optimization.go` | 예 | `./internal/console` `^TestA216TilesSelectTheConfigAndDisableTheHistoryChoice$` | **CAUGHT** | CAUGHT | 같음 |
 | SN4 | gstack N4 · 거부 config 행의 덮어쓰기 안내 제거 | `internal/console/a216_common_policy.go` | 예 | `./internal/console` `^TestA216UnknownAndRejectedValuesNeverDriveANotice$` | **CAUGHT** | CAUGHT | 같음 |
+
+## 판정 요약 (구현자, 2026-12-02 — gstack 리뷰 처분 뒤 재실행, rev 707881e59 = Go 코드 f7346787c)
+
+- 변이 36 개(M 18 + R 10 + S 8) 중 CAUGHT 35, SURVIVED 1(M5b — 기대대로, issues I11). 잡힌 35 는 모두 **단언**으로 실패(`*.out.txt` 컴파일 실패 0). 무변이 대조군 GREEN, 원복 sha 전부 「같음」, pid 사본 · 전용 GOCACHE 는 끝에서 지움.
+- 새 변이 S1a · S1b(gstack S1 키 부재) · S2a · S2b(S2 floor-only 꺼짐 · Load 오류) · S3a · S3b(S3 config 빈 값 갈래 · ID 순서) · SN2(N2 aria-describedby) · SN4(N4 덮어쓰기 안내) 전부 CAUGHT.
+- 정정: 바로 앞 시도(rev f7346787c)에서 S1a · S2b 는 변이가 변수를 「사용하지 않음」으로 만들어 **컴파일 실패**로 빨개졌다 — 단언이 잡은 것이 아니었다. 변이를 컴파일되는 형태(`Absent: !ok && false`, `case err != nil && false:`)로 바꿔 다시 돌렸다(커밋 707881e59). 이 원장은 그 재실행 결과다.
+- N1(role 위치) · N3(배너 문구)은 표시 문구 · 마크업이라 변이를 두지 않았다 — 4.3 재확인(`analysis/verify/r2/`)으로 관찰함.
+- R1~R10 의 리뷰어 X 대응은 앞 요약과 같음(추정).

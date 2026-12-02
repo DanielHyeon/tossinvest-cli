@@ -1,0 +1,5 @@
+--- FAIL: TestA216RuntimeReportsTheStartupCommonPolicyAsKnown (0.00s)
+    a216_runtime_common_policy_test.go:15: Runtime() for "COMMON_LADDER_HYBRID_50" = policy "COMMON_LADDER_HYBRID_50" known false err <nil>
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	0.004s
+FAIL
