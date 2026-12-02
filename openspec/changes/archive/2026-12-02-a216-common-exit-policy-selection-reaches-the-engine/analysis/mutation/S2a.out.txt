@@ -1,0 +1,5 @@
+--- FAIL: TestA216PreviewShowsTheRealBeforeAndFloorOnly (0.07s)
+    a216_common_policy_test.go:631: a disabled floor-only toggle is not shown as not applicable
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/console	0.077s
+FAIL

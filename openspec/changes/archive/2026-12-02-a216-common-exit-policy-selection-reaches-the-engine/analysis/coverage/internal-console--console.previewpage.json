@@ -1,0 +1,8 @@
+{
+ "B1": [
+  "TestActualApplyCASConflictRendersInputFreeRecoveryWithoutRetry",
+  "TestOptimizationPreviewRequiresSessionAndCSRFAndNeverUsesLegacySave",
+  "TestOptimizationSaveRequiresSessionAndCSRF",
+  "TestRiskPreviewWaitsThreeSecondsAndAppliesSameCapabilityExactlyOnce"
+ ]
+}

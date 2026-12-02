@@ -162,6 +162,7 @@
     - STORY-TOS-a206 — 닫힌 포지션의 exit_events 판정 증거를 운영자 정비로 비워 운영 저널 용량을 줄인다 [archived] → `a206-exit-events-snapshot-shrink`
     - STORY-TOS-a207 — 막힌 청산 재시도의 반복 판정은 압축 증거 행으로 기록하고, 막힘 해소를 한 번 알린다 — 재시도 빈도 · 즉시성은 그대로 [archived] → `a207-blocked-exit-retry-dedupe`
     - STORY-TOS-a211 — exit_events 정비는 확정되지 않은 주문 시도의 판정 행을 남기고 시작 audit 를 먼저 쓴다 [archived] → `a211-compaction-spares-unsettled-attempts`
+    - STORY-TOS-a216 — 콘솔에서 고른 공통 익절·보호 정책이 config 에 저장되어 다음 엔진 기동에 닿고, 화면은 콘솔 선택 · 다음 기동 값 · 실행 중 엔진 값을 함께 보여 준다 [archived] → `a216-common-exit-policy-selection-reaches-the-engine`
   - FEAT-TOS-012 — Mobile and service API [active]
     - STORY-TOS-a051 — Add a mobile-ready HTTP API daemon [archived] → `a051-add-httpapi-daemon`
     - STORY-TOS-HTTP2-BODYLESS — Accept bodyless HTTP/2 API reads [archived] → `fix-http2-bodyless-reads`

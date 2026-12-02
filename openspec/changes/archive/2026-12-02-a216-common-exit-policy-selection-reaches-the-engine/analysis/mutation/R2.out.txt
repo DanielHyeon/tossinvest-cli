@@ -1,0 +1,13 @@
+--- FAIL: TestA216NoticesFollowThePairwiseTruthTable (0.20s)
+    --- FAIL: TestA216NoticesFollowThePairwiseTruthTable/engine_still_ratchet (0.04s)
+        a216_common_policy_engine_test.go:94: engine row = "없음", want "기존 RATCHET 유지"
+    --- FAIL: TestA216NoticesFollowThePairwiseTruthTable/both_differ (0.04s)
+        a216_common_policy_engine_test.go:94: engine row = "없음", want "기존 RATCHET 유지"
+--- FAIL: TestA216UnknownAndRejectedValuesNeverDriveANotice (0.23s)
+    --- FAIL: TestA216UnknownAndRejectedValuesNeverDriveANotice/config_unwired (0.04s)
+        a216_common_policy_test.go:505: engine row = "없음", want prefix "기존 RATCHET 유지"
+    --- FAIL: TestA216UnknownAndRejectedValuesNeverDriveANotice/config_load_error (0.03s)
+        a216_common_policy_test.go:505: engine row = "없음", want prefix "기존 RATCHET 유지"
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/console	0.450s
+FAIL

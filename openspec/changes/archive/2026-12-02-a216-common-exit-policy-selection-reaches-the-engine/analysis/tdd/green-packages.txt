@@ -1,0 +1,15 @@
+# a216 3.2 GREEN — go build ./... + go test -count=1 ./internal/console ./internal/optimization ./internal/positionpolicy ./internal/positionpolicyrpc ./internal/config ./internal/app/engine (편집 뒤 워킹트리)
+BUILD_OK
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/console	71.427s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/optimization	4.128s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/positionpolicy	0.002s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/positionpolicyrpc	0.012s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/config	0.037s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	391.190s
+
+real	6m32.214s
+user	2m46.084s
+sys	0m32.152s
+
+[exited with code 0]
+# 추가: go vet ./cmd/tossctl rc 0; go test -count=1 -run 'PositionPolicy|ExitPolicy|Optimization|HTTPAPIApplication|ConsoleOptimization|Runtime' ./cmd/tossctl → ok

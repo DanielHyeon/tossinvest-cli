@@ -1,0 +1,12 @@
+--- FAIL: TestA216UnknownAndRejectedValuesNeverDriveANotice (0.23s)
+    --- FAIL: TestA216UnknownAndRejectedValuesNeverDriveANotice/engine_unwired (0.04s)
+        a216_common_policy_test.go:508: an unknown or rejected value produced a comparison notice
+    --- FAIL: TestA216UnknownAndRejectedValuesNeverDriveANotice/old_engine (0.04s)
+        a216_common_policy_test.go:508: an unknown or rejected value produced a comparison notice
+    --- FAIL: TestA216UnknownAndRejectedValuesNeverDriveANotice/engine_error (0.04s)
+        a216_common_policy_test.go:508: an unknown or rejected value produced a comparison notice
+    --- FAIL: TestA216UnknownAndRejectedValuesNeverDriveANotice/config_rejected_with_adoption_wired (0.04s)
+        a216_common_policy_test.go:508: an unknown or rejected value produced a comparison notice
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/console	0.242s
+FAIL

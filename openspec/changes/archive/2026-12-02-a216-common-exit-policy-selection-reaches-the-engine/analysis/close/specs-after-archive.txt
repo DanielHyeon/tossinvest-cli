@@ -1,0 +1,2 @@
+9fdc96b6fb9ac1640a3b511d349260f376a22503db0da011e06d581aa35226cc  openspec/specs/common-exit-policy/spec.md
+cd62cb1dde551ff30dfa8fd455197eca37299f13606c178a0cb89d52021bc60a  openspec/specs/operator-console/spec.md

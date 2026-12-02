@@ -1,0 +1,98 @@
+# a216 3.1 RED — 편집 전 생산 코드(HEAD 4a64e33a4 + 시험 파일만) · go1.26.5 · 2026-12-02T17:23:30+09:00
+# 생산 .go diff: 0 파일
+
+## (1) 단언 수준 RED — 새 계약을 쓰지 않는 콘솔 시험(a216_common_policy_test.go), 새 계약 파일은 잠시 치워 둠
+$ go test -count=1 -run 'TestA216' ./internal/console
+--- FAIL: TestA216ApplySavesTheConfigExactlyOnce (0.06s)
+    a216_common_policy_test.go:211: saves=[], want exactly [COMMON_LADDER_HYBRID_50]
+--- FAIL: TestA216RefusedAndReplayedAppliesNeverSave (0.05s)
+    a216_common_policy_test.go:246: replay saved again: []
+--- FAIL: TestA216SaveFailureFailsTheApplyWith500 (0.04s)
+    a216_common_policy_test.go:272: status=200, want 500 with the save failure and its cause
+--- FAIL: TestA216RollbackSavesTheEmptyValue (0.05s)
+    a216_common_policy_test.go:297: saves=[] disk="", want the rollback to save the empty value once
+--- FAIL: TestA216SecondApplyOnTheSameBaseSavesNothing (0.06s)
+    a216_common_policy_test.go:315: saves=[]
+--- FAIL: TestA216UnwiredSeamAppliesAndSaysItDidNotReachTheEngine (0.04s)
+    a216_common_policy_test.go:327: status=200 version=2, want success with the unwired notice
+--- FAIL: TestA216TilesSelectTheConfigAndDisableTheHistoryChoice (0.08s)
+    a216_common_policy_test.go:345: button COMMON_LADDER_HYBRID_50 = {disabled:false text:이 preset 선택 · 미리보기}, want {disabled:false text:다음 기동 값 — 콘솔 선택과 맞추기 위해 적용}
+    a216_common_policy_test.go:345: button COMMON_LADDER_BALANCED = {disabled:true text:현재 desired · 선택됨}, want {disabled:true text:이미 콘솔 선택 — 엔진에 넣으려면 먼저 다음 기동 값을 적용}
+    a216_common_policy_test.go:349: selected tile headers=0, want 1
+    a216_common_policy_test.go:352: history ≠ config has no two-step notice
+    a216_common_policy_test.go:356: settings summary does not show the config value
+    a216_common_policy_test.go:362: history = config tile = {disabled:true text:현재 desired · 선택됨}, want disabled 현재 적용됨
+--- FAIL: TestA216UnknownAndRejectedValuesNeverDriveANotice (0.20s)
+    --- FAIL: TestA216UnknownAndRejectedValuesNeverDriveANotice/engine_unwired (0.04s)
+        a216_common_policy_test.go:399: field rows lack the next-start row: map[Desired:하이브리드 50 · COMMON_LADDER_HYBRID_50 Effective:기존 RATCHET 유지 Owner:기술 정보a041-complete-exit-line-contract 기본값:기존 RATCHET 유지 단위:해당 없음 안전 방향:상황별 위험 확인 필요 적용:신규 포지션만 출처:]
+        a216_common_policy_test.go:403: page lacks "알 수 없음 —"
+    --- FAIL: TestA216UnknownAndRejectedValuesNeverDriveANotice/old_engine (0.04s)
+        a216_common_policy_test.go:399: field rows lack the next-start row: map[Desired:하이브리드 50 · COMMON_LADDER_HYBRID_50 Effective:기존 RATCHET 유지 Owner:기술 정보a041-complete-exit-line-contract 기본값:기존 RATCHET 유지 단위:해당 없음 안전 방향:상황별 위험 확인 필요 적용:신규 포지션만 출처:]
+        a216_common_policy_test.go:403: page lacks "알 수 없음 —"
+    --- FAIL: TestA216UnknownAndRejectedValuesNeverDriveANotice/engine_error (0.04s)
+        a216_common_policy_test.go:399: field rows lack the next-start row: map[Desired:하이브리드 50 · COMMON_LADDER_HYBRID_50 Effective:기존 RATCHET 유지 Owner:기술 정보a041-complete-exit-line-contract 기본값:기존 RATCHET 유지 단위:해당 없음 안전 방향:상황별 위험 확인 필요 적용:신규 포지션만 출처:]
+        a216_common_policy_test.go:403: page lacks "알 수 없음 —"
+        a216_common_policy_test.go:403: page lacks "engine socket gone"
+    --- FAIL: TestA216UnknownAndRejectedValuesNeverDriveANotice/config_unwired (0.04s)
+        a216_common_policy_test.go:399: field rows lack the next-start row: map[Desired:하이브리드 50 · COMMON_LADDER_HYBRID_50 Effective:기존 RATCHET 유지 Owner:기술 정보a041-complete-exit-line-contract 기본값:기존 RATCHET 유지 단위:해당 없음 안전 방향:상황별 위험 확인 필요 적용:신규 포지션만 출처:]
+        a216_common_policy_test.go:403: page lacks "알 수 없음 —"
+    --- FAIL: TestA216UnknownAndRejectedValuesNeverDriveANotice/config_rejected (0.04s)
+        a216_common_policy_test.go:399: field rows lack the next-start row: map[Desired:하이브리드 50 · COMMON_LADDER_HYBRID_50 Effective:기존 RATCHET 유지 Owner:기술 정보a041-complete-exit-line-contract 기본값:기존 RATCHET 유지 단위:해당 없음 안전 방향:상황별 위험 확인 필요 적용:신규 포지션만 출처:]
+        a216_common_policy_test.go:403: page lacks "거부됨 —"
+--- FAIL: TestA216PreviewShowsTheRealBeforeAndFloorOnly (0.05s)
+    a216_common_policy_test.go:424: BALANCED preview lacks "다음 기동 값(config) — 실제로 바뀌는 before"
+    a216_common_policy_test.go:424: BALANCED preview lacks "COMMON_LADDER_HYBRID_50"
+    a216_common_policy_test.go:424: BALANCED preview lacks "floor-only 무시"
+    a216_common_policy_test.go:430: HYBRID_50 preview lacks "config 불변 — 이력만 맞춤"
+    a216_common_policy_test.go:430: HYBRID_50 preview lacks "floor-only 유효"
+    a216_common_policy_test.go:435: a refused adoption block is not shown as an invalid toggle
+    a216_common_policy_test.go:440: disabled adoption is not shown as not applicable
+    a216_common_policy_test.go:444: the card lacks the floor-only line
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/console	0.652s
+FAIL
+rc=1
+
+## (2) 컴파일 RED — 새 계약(ApplyRequest.BeforeCommit · ErrExternalCommitFailed · ErrCommitAfterExternal · ManagementRuntime.CommonPolicy/Known)
+$ go test -count=1 -run 'TestA216' ./internal/console
+# github.com/JungHoonGhae/tossinvest-cli/internal/console [github.com/JungHoonGhae/tossinvest-cli/internal/console.test]
+internal/console/a216_common_policy_engine_test.go:23:14: req.BeforeCommit undefined (type optimization.ApplyRequest has no field or method BeforeCommit)
+internal/console/a216_common_policy_engine_test.go:24:6: req.BeforeCommit undefined (type optimization.ApplyRequest has no field or method BeforeCommit)
+internal/console/a216_common_policy_engine_test.go:57:4: unknown field CommonPolicy in struct literal of type positionpolicy.ManagementRuntime
+internal/console/a216_common_policy_engine_test.go:57:26: unknown field CommonPolicyKnown in struct literal of type positionpolicy.ManagementRuntime
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/console [build failed]
+FAIL
+rc=0
+$ go test -count=1 -run 'TestA216' ./internal/optimization
+# github.com/JungHoonGhae/tossinvest-cli/internal/optimization_test [github.com/JungHoonGhae/tossinvest-cli/internal/optimization.test]
+internal/optimization/a216_before_commit_test.go:51:3: unknown field BeforeCommit in struct literal of type optimization.ApplyRequest
+internal/optimization/a216_before_commit_test.go:68:3: unknown field BeforeCommit in struct literal of type optimization.ApplyRequest
+internal/optimization/a216_before_commit_test.go:73:3: unknown field BeforeCommit in struct literal of type optimization.ApplyRequest
+internal/optimization/a216_before_commit_test.go:80:3: unknown field BeforeCommit in struct literal of type optimization.ApplyRequest
+internal/optimization/a216_before_commit_test.go:84:3: unknown field BeforeCommit in struct literal of type optimization.ApplyRequest
+internal/optimization/a216_before_commit_test.go:91:3: unknown field BeforeCommit in struct literal of type optimization.ApplyRequest
+internal/optimization/a216_before_commit_test.go:105:3: unknown field BeforeCommit in struct literal of type optimization.ApplyRequest
+internal/optimization/a216_before_commit_test.go:106:34: undefined: optimization.ErrExternalCommitFailed
+internal/optimization/a216_before_commit_test.go:109:33: undefined: optimization.ErrCommitAfterExternal
+internal/optimization/a216_before_commit_test.go:127:3: unknown field BeforeCommit in struct literal of type optimization.ApplyRequest
+internal/optimization/a216_before_commit_test.go:127:3: too many errors
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/optimization [build failed]
+FAIL
+rc=0
+$ go test -count=1 -run 'TestA216' ./internal/app/engine
+# github.com/JungHoonGhae/tossinvest-cli/internal/app/engine [github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.test]
+internal/app/engine/a216_runtime_common_policy_test.go:14:25: got.CommonPolicyKnown undefined (type positionpolicy.ManagementRuntime has no field or method CommonPolicyKnown)
+internal/app/engine/a216_runtime_common_policy_test.go:14:50: got.CommonPolicy undefined (type positionpolicy.ManagementRuntime has no field or method CommonPolicy)
+internal/app/engine/a216_runtime_common_policy_test.go:15:73: got.CommonPolicy undefined (type positionpolicy.ManagementRuntime has no field or method CommonPolicy)
+internal/app/engine/a216_runtime_common_policy_test.go:15:91: got.CommonPolicyKnown undefined (type positionpolicy.ManagementRuntime has no field or method CommonPolicyKnown)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine [build failed]
+FAIL
+rc=0
+$ go test -count=1 -run 'TestA216' ./internal/positionpolicyrpc
+# github.com/JungHoonGhae/tossinvest-cli/internal/positionpolicyrpc [github.com/JungHoonGhae/tossinvest-cli/internal/positionpolicyrpc.test]
+internal/positionpolicyrpc/a216_old_engine_runtime_test.go:22:46: got.CommonPolicyKnown undefined (type positionpolicy.ManagementRuntime has no field or method CommonPolicyKnown)
+internal/positionpolicyrpc/a216_old_engine_runtime_test.go:22:71: got.CommonPolicy undefined (type positionpolicy.ManagementRuntime has no field or method CommonPolicy)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/positionpolicyrpc [build failed]
+FAIL
+rc=0
+# 주의: (2) 의 rc= 는 `| head -30` 파이프의 종료값이다 — 판정은 각 패키지의 `[build failed]` 줄.

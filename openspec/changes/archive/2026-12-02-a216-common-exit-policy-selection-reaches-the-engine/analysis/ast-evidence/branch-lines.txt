@@ -1,0 +1,296 @@
+# 기계 생성: 각 ast.json 의 branches[] 를 그 줄의 소스 원문과 나란히 적음 (base 4552d55d9)
+
+## config--Service.SaveEngineAdoption.ast.json  file=internal/config/adoption_io.go 81-127 sha256=d1abf0f33f5b branches=9 returns=9
+  B1 if           L86: if why := next.validate(); why != "" {
+  B2 if           L91: if err != nil {
+  B3 switch       L97: switch {
+  B4 case         L98: case errors.Is(err, os.ErrNotExist):
+  B5 if           L104: if err != nil {
+  B6 case         L108: case err != nil:
+  B7 if           L112: if !json.Valid(data) {
+  B8 if           L118: if err != nil {
+  B9 if           L123: if err != nil {
+
+## config--Service.SaveEngineExitPolicy.ast.json  file=internal/config/exit_policy_io.go 32-70 sha256=7dd37a2101ed branches=9 returns=9
+  B1 if           L35: if why := next.validate(); why != "" {
+  B2 if           L40: if err != nil {
+  B3 switch       L46: switch {
+  B4 case         L47: case errors.Is(err, os.ErrNotExist):
+  B5 if           L51: if err != nil {
+  B6 case         L55: case err != nil:
+  B7 if           L58: if !json.Valid(data) {
+  B8 if           L62: if err != nil {
+  B9 if           L66: if err != nil {
+
+## config--Service.installBytes.ast.json  file=internal/config/adoption_io.go 131-155 sha256=d1abf0f33f5b branches=5 returns=6
+  B1 if           L133: if err := os.MkdirAll(dir, 0o700); err != nil {
+  B2 if           L137: if err != nil {
+  B3 if           L141: if _, err := tmp.Write(data); err != nil {
+  B4 if           L146: if err := tmp.Close(); err != nil {
+  B5 if           L150: if err := os.Chmod(name, 0o600); err != nil {
+
+## config--mergeEngine.ast.json  file=internal/config/engine.go 349-393 sha256=7e9f4deaa659 branches=7 returns=2
+  B1 if           L350: if raw == nil {
+  B2 if           L353: if raw.Autostart != nil {
+  B3 if           L357: if raw.ExitPolicy != nil {
+  B4 if           L370: if raw.ExitSourceAgeReport != nil {
+  B5 if           L374: if raw.CancelExternalOppositeBuy != nil {
+  B6 if           L377: if raw.AutomationGate == nil {
+  B7 if           L381: if gate.Enabled != nil {
+
+## console--Console.commonPolicySummary.ast.json  file=internal/console/settings_tabs.go 231-255 sha256=01d5b99fb447 branches=7 returns=5
+  B1 if           L232: if c.opts.ExitPolicies == nil && c.opts.Optimization == nil {
+  B2 if           L236: if c.opts.Optimization != nil {
+  B3 if           L237: if view, err := c.opts.Optimization.Read(r.Context()); err == nil {
+  B4 else         L239: } else {
+  B5 if           L244: if c.opts.ExitPolicies != nil {
+  B6 if           L246: if err != nil {
+  B7 if           L251: if selected := selectedCommonPolicy(desired, legacy); selected != "" {
+
+## console--Console.handleOptimization.ast.json  file=internal/console/optimization.go 66-127 sha256=387f5d445be0 branches=14 returns=1
+  B1 if           L67: if r.Method != http.MethodGet && r.Method != http.MethodHead {
+  B2 if           L74: if strings.TrimSpace(r.URL.Query().Get("category")) == "" {
+  B3 if           L81: if !known {
+  B4 if           L87: if c.opts.ExitPolicies != nil {
+  B5 if           L89: if err != nil {
+  B6 else         L91: } else {
+  B7 if           L95: if c.opts.Optimization != nil {
+  B8 if           L97: if err != nil {
+  B9 else         L99: } else {
+ B10 range        L108: for _, policy := range exitpolicy.RegisteredCommonPolicies() {
+ B11 if           L110: if selectedPolicy == "" {
+ B12 if           L117: if c.opts.Protections != nil {
+ B13 if           L120: if err != nil {
+ B14 else         L122: } else {
+
+## console--Console.handleOptimizationSave.ast.json  file=internal/console/optimization.go 187-245 sha256=387f5d445be0 branches=11 returns=7
+  B1 if           L188: if err := validateOptimizationForm(r); err != nil {
+  B2 if           L193: if c.opts.Optimization == nil {
+  B3 switch       L198: switch r.PostFormValue("action") {
+  B4 case         L199: case "apply":
+  B5 if           L203: if err != nil {
+  B6 case         L210: case "rollback-preview":
+  B7 if           L214: if baseErr != nil || targetErr != nil || !known {
+  B8 if           L221: if err != nil {
+  B9 case         L226: default:
+ B10 if           L231: if err != nil || !known || key == "" || optionID == "" {
+ B11 if           L239: if err != nil {
+
+## console--displayOption.ast.json  file=internal/console/optimization_view.go 248-258 sha256=1f54437e13fb branches=3 returns=3
+  B1 if           L249: if optionID == "" {
+  B2 range        L252: for _, option := range options {
+  B3 if           L253: if option.ID == optionID {
+
+## console--optimizationFieldViews.ast.json  file=internal/console/optimization_view.go 232-246 sha256=1f54437e13fb branches=1 returns=1
+  B1 range        L234: for _, registered := range fields {
+
+## console--selectedCommonPolicy.ast.json  file=internal/console/settings_tabs.go 259-264 sha256=01d5b99fb447 branches=1 returns=2
+  B1 if           L260: if selected := desired["exit.common-policy"]; selected != "" {
+
+## engine--Context.ExitObserver.ast.json  file=internal/app/engine/exitwiring.go 319-368 sha256=9cea5b87e5f7 branches=6 returns=4
+  B1 if           L320: if c == nil {
+  B2 if           L323: if !c.Automation.RunsExitSide() { // a199: 청산 전용 기동도 손절 · 익절을 관측함
+  B3 if           L327: if !ok {
+  B4 if           L344: if opts.Names == nil {
+  B5 if           L349: if c.Notifier != nil {
+  B6 if           L364: if opts.Floor == nil {
+
+## engine--Context.NewPairedStrategyEntryProductionAssembly.ast.json  file=internal/app/engine/strategy_entry_supervisor.go 326-421 sha256=9ecf37aad8f4 branches=11 returns=8
+  B1 if           L327: if c == nil {
+  B2 if           L333: if c.Journal != nil && strings.TrimSpace(c.Journal.Path()) != "" {
+  B3 if           L344: if journalPath != "" {
+  B4 if           L354: if err != nil {
+  B5 if           L367: if c.Config.Engine.ExitPolicy.Rejected != "" {
+  B6 if           L370: if err != nil {
+  B7 if           L382: if clk != nil {
+  B8 range        L398: for _, market := range []StrategyMarket{StrategyMarketKR, StrategyMarketUS} {
+  B9 if           L406: if c.Entry != nil { // 타입 있는 nil(*execgw.EntryGate)을 인터페이스 칸에 넣지 않음 — nil 아닌 인터페이스가 되어 Block 에서 panic(F10)
+ B10 if           L410: if err != nil {
+ B11 if           L417: if err := c.publishStrategyRuntime(assembly); err != nil {
+
+## engine--Context.ReconcileDriver.ast.json  file=internal/app/engine/reconcileloop.go 369-400 sha256=a47a346fb26f branches=6 returns=4
+  B1 if           L370: if c == nil {
+  B2 if           L373: if !c.Automation.RunsExitSide() { // a199: 청산 전용 기동도 대사 · 편입(보호 매도)을 돌림
+  B3 if           L387: if opts.Prices == nil {
+  B4 if           L390: if !opts.Retrier.EnginePollReaderAllowed(opts.Prices) {
+  B5 if           L393: if opts.Alerts == nil && c.Notifier != nil {
+  B6 if           L396: if opts.Log == nil {
+
+## engine--ExitObserver.openState.ast.json  file=internal/app/engine/exitloop.go 797-844 sha256=0a799bac4f3b branches=10 returns=7
+  B1 if           L798: if p.Adopted() {
+  B2 if           L802: if err != nil {
+  B3 if           L807: if err != nil {
+  B4 if           L812: if !ok {
+  B5 if           L820: if protection.Policy != nil {
+  B6 else         L823: } else if o.opts.CommonPolicy != "" {
+  B7 if           L823: } else if o.opts.CommonPolicy != "" {
+  B8 switch       L830: switch {
+  B9 case         L831: case errors.Is(err, journal.ErrExitStateExists):
+ B10 case         L834: case err != nil:
+
+## engine--NewExitObserver.ast.json  file=internal/app/engine/exitloop.go 342-407 sha256=0a799bac4f3b branches=17 returns=12
+  B1 switch       L343: switch {
+  B2 case         L344: case opts.Journal == nil:
+  B3 case         L346: case opts.Prices == nil:
+  B4 case         L349: case opts.Retrier == nil:
+  B5 case         L352: case opts.Issuer == nil:
+  B6 case         L355: case opts.Submit == nil:
+  B7 case         L357: case strings.TrimSpace(opts.AccountRef) == "":
+  B8 case         L359: case !opts.Costs.Configured():
+  B9 if           L364: if !opts.Retrier.EnginePollReaderAllowed(opts.Prices) {
+ B10 if           L369: if opts.Ratchet != nil {
+ B11 if           L372: if err := ratchet.Validate(); err != nil {
+ B12 if           L376: if opts.Ladder != nil {
+ B13 if           L379: if err := ladder.Validate(); err != nil {
+ B14 if           L382: if id := strings.TrimSpace(opts.CommonPolicy); id != "" {
+ B15 if           L383: if _, ok := exitpolicy.CommonPolicyByID(id); !ok {
+ B16 if           L390: if clk == nil {
+ B17 if           L393: if opts.NewID == nil {
+
+## engine--NewOrderPath.ast.json  file=internal/app/engine/engine.go 366-421 sha256=e22abfbdb6d0 branches=9 returns=7
+  B1 if           L368: if getenv == nil {
+  B2 if           L373: if err != nil {
+  B3 if           L378: if err != nil {
+  B4 if           L383: if err != nil {
+  B5 if           L387: if err != nil {
+  B6 if           L393: if creds == nil || creds.APIKey == "" || creds.SecretKey == "" {
+  B7 if           L398: if opts.BudgetFactory == nil {
+  B8 else         L400: } else {
+  B9 if           L402: if err != nil {
+
+## engine--NewPositionPolicyCommandService.ast.json  file=internal/app/engine/position_policy_command.go 93-115 sha256=71f48c7736ef branches=4 returns=3
+  B1 if           L94: if ectx == nil || ectx.Journal == nil {
+  B2 if           L97: if ectx.Retrier != nil && !ectx.Retrier.EnginePollReaderAllowed(ectx.Official) {
+  B3 if           L100: if clk == nil {
+  B4 if           L111: if ectx.Notifier != nil {
+
+## engine--NewReconcileDriver.ast.json  file=internal/app/engine/reconcileloop.go 320-361 sha256=a47a346fb26f branches=10 returns=8
+  B1 switch       L321: switch {
+  B2 case         L322: case opts.Journal == nil:
+  B3 case         L324: case opts.Collector == nil:
+  B4 case         L326: case opts.Tracker == nil:
+  B5 case         L328: case opts.Ingest == nil || opts.Converge == nil:
+  B6 case         L330: case strings.TrimSpace(opts.AccountRef) == "":
+  B7 case         L333: case (opts.Adoption.Enabled || len(opts.Adoption.IncludeSymbols) > 0) && opts.Prices == nil:
+  B8 if           L337: if id := strings.TrimSpace(opts.CommonPolicy); id != "" {
+  B9 if           L338: if _, ok := exitpolicy.CommonPolicyByID(id); !ok {
+ B10 if           L350: if d.clk == nil {
+
+## engine--PositionPolicyCommandService.Runtime.ast.json  file=internal/app/engine/position_policy_command.go 121-139 sha256=71f48c7736ef branches=2 returns=2
+  B1 if           L130: if s.blocks == nil {
+  B2 range        L133: for _, block := range s.blocks.Blocks() {
+
+## engine--PositionPolicyCommandService.prepare.ast.json  file=internal/app/engine/position_policy_command.go 306-368 sha256=71f48c7736ef branches=14 returns=10
+  B1 if           L310: if req.Action != positionpolicy.ActionRelease && req.Action != positionpolicy.ActionReadopt {
+  B2 if           L314: if err != nil {
+  B3 if           L317: if !state.ExternalLifecycleEligible() {
+  B4 if           L320: if req.Action == positionpolicy.ActionRelease {
+  B5 if           L323: if s.prices == nil {
+  B6 if           L333: if s.retrier != nil {
+  B7 else         L335: } else {
+  B8 if           L338: if err != nil {
+  B9 range        L342: for _, quote := range quotes {
+ B10 if           L343: if strings.EqualFold(strings.TrimSpace(quote.Symbol), strings.TrimSpace(state.Symbol)) && quote.Last > 0 {
+ B11 if           L348: if observed == "" {
+ B12 if           L352: if err := exitpolicy.ValidateStopPct(stopPct); err != nil {
+ B13 if           L356: if err != nil {
+ B14 if           L360: if policyID == "" {
+
+## engine--adoptionExitPolicyID.ast.json  file=internal/app/engine/a208_adoption_floor_only.go 26-31 sha256=7a1277aee7c4 branches=1 returns=2
+  B1 if           L27: if id, ok := adoptionFloorOnlyPolicy(opts); ok {
+
+## optimization--Store.apply.ast.json  file=internal/optimization/store.go 706-919 sha256=f7fa68011683 branches=49 returns=34
+  B1 if           L709: if token == "" || actor == "" {
+  B2 if           L713: if err != nil {
+  B3 if           L725: if err := row.Scan(&candidateID, &baseVersion, &categoryRaw, &sourceRaw, &reasonRaw, &changesJSON, &evidenceJSON,
+  B4 if           L727: if errors.Is(err, sql.ErrNoRows) {
+  B5 if           L733: if err := json.Unmarshal([]byte(changesJSON), &changes); err != nil {
+  B6 if           L737: if err := json.Unmarshal([]byte(evidenceJSON), &evidence); err != nil {
+  B7 if           L741: if err != nil {
+  B8 if           L745: if err != nil || !expiresAt.After(notBefore) {
+  B9 if           L749: if err != nil {
+ B10 if           L752: if (riskRequired != 0 && riskRequired != 1) || (restartRequired != 0 && restartRequired != 1) ||
+ B11 if           L759: if storedActor != actor || !verifyCandidatePayloadMAC(token, payload, payloadMAC) {
+ B12 if           L763: if err != nil {
+ B13 if           L766: if resultVersion.Valid {
+ B14 if           L768: if err != nil {
+ B15 if           L774: if riskRequired != 0 {
+ B16 if           L777: if !notBefore.Equal(expectedNotBefore) || !expiresAt.Equal(createdAt.Add(previewTTL)) {
+ B17 if           L781: if now.Before(notBefore) {
+ B18 if           L784: if now.After(expiresAt) {
+ B19 if           L787: if riskRequired != 0 && !req.Confirmed {
+ B20 if           L790: if current.Version != baseVersion {
+ B21 if           L796: if !knownCategory || category == CategoryOverview || category == CategoryPerformanceHistory ||
+ B22 if           L800: if len(changes) == 0 {
+ B23 if           L803: if source == SourceEvidence {
+ B24 if           L805: if evidenceErr != nil || currentEvidence.Status != EvidenceComplete || strings.TrimSpace(currentEvidence.Digest) == "" ||
+ B25 range        L812: for _, change := range changes {
+ B26 if           L816: if _, duplicate := seen[change.Key]; duplicate || !ok || field.Category != category || change.Category != category ||
+ B27 if           L823: if field.Descriptor.SafetyDirection != settingmeta.SafetyNeutral {
+ B28 if           L826: if field.Descriptor.ApplyTiming == settingmeta.ApplyNextEngineStart || field.Descriptor.ApplyTiming == settingmeta.ApplyNewPositionOnly {
+ B29 if           L830: if riskDerived != (riskRequired != 0) ||
+ B30 range        L836: for _, change := range changes {
+ B31 if           L840: if rollbackToUnapproved {
+ B32 else         L842: } else {
+ B33 if           L845: if change.ApplyTiming == settingmeta.ApplyImmediate && change.Safety == settingmeta.SafetyNeutral {
+ B34 if           L846: if rollbackToUnapproved && field.Descriptor.Effective.Kind != settingmeta.StateValue {
+ B35 else         L848: } else {
+ B36 if           L854: if err != nil {
+ B37 if           L862: if riskRequired != 0 {
+ B38 range        L867: for _, change := range changes {
+ B39 if           L868: if change.ApplyTiming != settingmeta.ApplyImmediate || change.Safety != settingmeta.SafetyNeutral {
+ B40 if           L873: if allImmediateNeutral {
+ B41 if           L881: if err != nil {
+ B42 if           L882: if strings.Contains(strings.ToLower(err.Error()), "locked") || strings.Contains(strings.ToLower(err.Error()), "busy") {
+ B43 if           L888: if changed != 1 {
+ B44 if           L891: if err := insertSnapshot(ctx, tx, next); err != nil {
+ B45 if           L895: if err := tx.QueryRowContext(ctx, `SELECT COALESCE(MAX(id),0)+1 FROM optimization_audit`).Scan(&nextAuditRowID); err != nil {
+ B46 range        L898: for _, change := range changes {
+ B47 if           L902: if _, err := tx.ExecContext(ctx, `INSERT INTO optimization_audit
+ B48 if           L911: if _, err := tx.ExecContext(ctx, `INSERT INTO optimization_applications(candidate_id,result_version,applied_at)
+ B49 if           L915: if err := tx.Commit(); err != nil {
+
+## optimization--Store.ensureInitialSnapshot.ast.json  file=internal/optimization/store.go 452-504 sha256=f7fa68011683 branches=12 returns=10
+  B1 if           L454: if err != nil {
+  B2 if           L460: if err := tx.QueryRowContext(ctx, `SELECT current_version,control_digest FROM optimization_control WHERE singleton=1`).Scan(&version, &controlDigest);
+  B3 if           L463: if version != 0 {
+  B4 if           L465: if err != nil {
+  B5 if           L468: if controlDigest != digestControlPointer(version, snapshot.SettingsDigest) {
+  B6 if           L473: if controlDigest != digestControlPointer(0, "") {
+  B7 range        L478: for _, field := range s.registry.All() {
+  B8 if           L479: if field.Descriptor.Default.Kind == settingmeta.StateValue {
+  B9 if           L482: if field.Descriptor.Effective.Kind == settingmeta.StateValue {
+ B10 if           L490: if err := insertSnapshot(ctx, tx, snapshot); err != nil {
+ B11 if           L496: if err != nil {
+ B12 if           L500: if changed == 0 {
+
+## optimization--Store.preview.ast.json  file=internal/optimization/store.go 566-670 sha256=f7fa68011683 branches=21 returns=15
+  B1 if           L568: if actor == "" {
+  B2 if           L572: if err != nil {
+  B3 if           L575: if req.BaseVersion != current.Version {
+  B4 if           L578: if _, ok := ParseCategory(string(req.Category)); !ok || req.Category == CategoryOverview ||
+  B5 if           L582: if req.Source != SourceServerPreset && req.Source != SourceEvidence && req.Source != SourceRollback {
+  B6 if           L585: if req.Reason != ReasonServerPreset && req.Reason != ReasonRollback {
+  B7 if           L589: if req.Source == SourceEvidence && (evidenceErr != nil || evidence.Status != EvidenceComplete || evidence.Digest == "") {
+  B8 range        L593: for key := range req.Changes {
+  B9 range        L600: for _, key := range keys {
+ B10 if           L602: if !ok || field.Category != req.Category || field.Descriptor.Control == settingmeta.ControlReadOnly {
+ B11 if           L608: if err := field.Descriptor.ValidateOption(optionID); err != nil && !rollbackToUnapproved {
+ B12 if           L611: if current.Desired[key] == optionID {
+ B13 if           L617: if field.Descriptor.SafetyDirection != settingmeta.SafetyNeutral {
+ B14 if           L620: if field.Descriptor.ApplyTiming == settingmeta.ApplyNextEngineStart ||
+ B15 if           L625: if len(changes) == 0 {
+ B16 if           L629: if err != nil {
+ B17 if           L633: if err != nil {
+ B18 if           L636: if salt != "" {
+ B19 if           L641: if riskRequired {
+ B20 if           L656: if err != nil {
+ B21 if           L666: if err != nil {
+
+## tossctl--consoleAdoptionSettings.Save.ast.json  file=cmd/tossctl/adoptionsettings.go 62-72 sha256=e8ae8ab98af8 branches=1 returns=2
+  B1 if           L63: if err := s.svc.SaveEngineAdoption(a); err != nil {
+
+## tossctl--consoleExitPolicySettings.Save.ast.json  file=cmd/tossctl/exitpolicysettings.go 22-41 sha256=3794e1b47f3e branches=3 returns=2
+  B1 if           L24: if err := s.svc.SaveEngineExitPolicy(next); err != nil {
+  B2 if           L28: if beforeErr == nil {
+  B3 if           L31: if log := openAuditLog(); log != nil {

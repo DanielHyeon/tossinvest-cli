@@ -1,0 +1,22 @@
+{
+ "B1": [
+  "TestOptimizationApplyMapsCASConflictTo412WithoutRetry"
+ ],
+ "B2": [
+  "TestOptimizationApplyMapsCASConflictTo412WithoutRetry"
+ ],
+ "B3": [
+  "TestRiskPreviewWaitsThreeSecondsAndAppliesSameCapabilityExactlyOnce"
+ ],
+ "B4": [],
+ "B5": [],
+ "B6": [],
+ "B7": [],
+ "B8": [
+  "TestA154ActualOptimizationDatabaseUnchanged",
+  "TestA154NoAuthorityAndForgedResearchKey",
+  "TestActualApplyCASConflictRendersInputFreeRecoveryWithoutRetry",
+  "TestOptimizationLifecycleRejectsAClientInventedPolicy",
+  "TestOptimizationRejectsAClientInventedPolicy"
+ ]
+}

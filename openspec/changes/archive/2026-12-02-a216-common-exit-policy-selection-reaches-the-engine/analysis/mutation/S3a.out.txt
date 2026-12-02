@@ -1,0 +1,5 @@
+--- FAIL: TestA216AbsentHistoryKeyIsNotAChoice (0.10s)
+    a216_common_policy_test.go:412: empty config notices = ["콘솔 선택(COMMON_LADDER_HYBRID_50)과 다음 기동 값(없음(기존 RATCHET))이 다름 — COMMON_LADDER_HYBRID_50 를 엔진에 넣으려면 먼저  를 적용해 맞춘 뒤 COMMON_LADDER_HYBRID_50 를 적용(두 단계)."]
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/console	0.114s
+FAIL

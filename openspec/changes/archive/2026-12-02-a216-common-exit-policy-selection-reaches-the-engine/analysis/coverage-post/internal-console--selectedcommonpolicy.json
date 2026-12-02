@@ -1,0 +1,32 @@
+{
+ "B1": [
+  "TestA154ContractScopeRejectsForgedControls",
+  "TestA216UnknownAndRejectedValuesNeverDriveANotice",
+  "TestA216UnwiredSeamAppliesAndSaysItDidNotReachTheEngine",
+  "TestActualApplyCASConflictRendersInputFreeRecoveryWithoutRetry",
+  "TestCandidateFilterCardsContainExactMarketMetricMatrix",
+  "TestCandidateFilterCardsRemainMobileAndAccessibilityFriendly",
+  "TestCandidateFilterMatrixFoldsDescriptionsOnly",
+  "TestCandidateFilterMatrixMergesEqualMarketDescriptors",
+  "TestCandidateFiltersRenderAsMatrix",
+  "TestExitPresetsCompareInOneTable",
+  "TestExitProtectionCurrentRowUsesOnlyOpaqueActionAndCheckbox",
+  "TestExitProtectionDefaultIsHonestInputFreeAndResponsive",
+  "TestExitProtectionWeakeningPreviewRequiresCheckboxAndThreeSeconds",
+  "TestOptimizationCandidateFiltersRenderDormantReadOnlyEvidenceState",
+  "TestOptimizationCategoryOrderMobileTouchFocusAndCSP",
+  "TestOptimizationCategorySummaryFailsClosedForUnavailableLifecycle",
+  "TestOptimizationConfigurationErrorIsReadOnlyAndSuppressesPresetControls",
+  "TestOptimizationDOMHasNoArbitraryInputAndSubmitsOnlyOwnerOptions",
+  "TestOptimizationHasOneNavigation",
+  "TestOptimizationLoadingModelIsServerBlockingAndReadFailureIsFailClosed",
+  "TestOptimizationReadOnlyCategoriesContainNoMutationControl",
+  "TestOptimizationRelatedLinksAreLabelledPlainList",
+  "TestOptimizationScrollableTablesHaveKeyboardFocusIndicator",
+  "TestOptimizationStaleEvidenceIsExplicitAndFailClosed",
+  "TestOptimizationUnknownCategoryFallsBackToOverviewWithoutMutation",
+  "TestOptimizationUsesOnePresetPreviewFlowWithoutClientDraft",
+  "TestRelayCategoriesAreOneLineAndKeepTheirLinks",
+  "TestRiskPreviewWaitsThreeSecondsAndAppliesSameCapabilityExactlyOnce"
+ ]
+}
