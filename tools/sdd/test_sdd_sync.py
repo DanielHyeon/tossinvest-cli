@@ -141,3 +141,7 @@ class CodeGraphContextFlagTest(unittest.TestCase):
             "1", which=lambda name: None if name == "codegraphcontext" else "/usr/bin/x"
         )
         self.assertIn("codegraphcontext missing", failures)
+
+
+if __name__ == "__main__":
+    unittest.main()

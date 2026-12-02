@@ -24,7 +24,7 @@
 - **데이터 삭제**: `.sdd/gbrain-home/`(약 3.7 G)은 지우지 않는다 — 되돌릴 수 없으므로 병합 뒤 사람이 따로 결정. 그래서 `.gitignore:76` 은 남긴다(지우면 데이터가 fingerprint 계산과 실수 커밋에 노출됨).
 - **전역 gbrain**: `~/.bun/bin/gbrain` · `~/.gbrain` 은 ArkOS · StockOS 가 쓴다 — 건드리지 않는다. 비추적 `.claude/settings.local.json` 정리는 사람 결정.
 - `check_agent_config_sync` 의 GBrain 거부 목록 2줄은 **유지**(GBrain 등록이 Codex 설정에 다시 들어오는 것을 막는 가드).
-- 「Full SDD 권위 계층」 요구(435줄)는 고치지 않는다 — 「CodeGraphContext·GBrain·기억·관측 그래프는 advisory」 문장은 제거 뒤에도 참이다.
+- 「Full SDD 권위 계층」 요구(spec 105-539, GBrain 언급은 107)는 고치지 않는다 — 「CodeGraphContext·GBrain·기억·관측 그래프는 advisory」 문장은 제거 뒤에도 참이다.
 - 역사 기록(지난 handoff · episode · ledger · 다른 change 의 analysis · 아카이브된 Story)은 고치지 않는다. PM 생성물은 재생성 결과만 따른다.
 - CodeGraph · CodeGraphContext 동작 변경.
 

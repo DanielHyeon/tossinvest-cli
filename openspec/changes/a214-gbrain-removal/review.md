@@ -47,7 +47,7 @@
 - **`make sdd-doctor` 필수 도구 · 파일 목록** — gbrain 실행 파일 · `.gbrain-source` · wrapper 가 빠진다. gate ⑥(`make sdd-check`)이 이 doctor 를 먼저 부른다.
   결과: GBrain 이 없는 기계에서 doctor 가 FAIL 하던 것이 통과로 바뀐다(이전엔 필수). 다른 필수 도구(rtk · openspec · codegraph · ast-grep 등)는 그대로.
 - **gate ⑥ 의 advisory 색인 목록** — `[index-freshness] WARN: gbrain advisory index is missing or stale` 가 사라진다. WARN 은 원래 rc 에 안 들어가므로 판정 불변.
-  CodeGraph hard-evidence stale → FAIL 은 그대로(RED/GREEN 시험이 함께 단언).
+  CodeGraph hard-evidence stale → FAIL 은 그대로(GREEN 시험이 단언 — 그 불변식이 시험으로 고정됨은 적대적 리뷰 변이 M1 이 보였다, 아래 「적대적 리뷰 1회」).
 - **`make sdd-sync` 의 rc** — 이전에는 GBrain 이 없으면 `gbrain missing`, 있으면 1800 초 sync 실패로 incomplete(rc 1). 이제 codegraph(+ `TOSSOS_CGC_ENABLED=1` 일 때 CGC)만 rc 를 정한다.
   `.sdd/index-state.json` 의 옛 `gbrain` 기록은 아무도 읽지 않게 되어 무해(지우지 않음).
 
@@ -65,7 +65,7 @@
 
 | 항목 | 원문 | 결과 |
 |---|---|---|
-| RED(편집 전 HEAD `7b9aed864`) | `analysis/tdd/red.txt` | `test_sdd_without_gbrain` 10 시험 FAIL 9 · ERROR 1(`.gbrain-source` 없음 → FileNotFoundError), `test_memory_scripts` FAIL 1 |
+| RED(편집 전 HEAD `7b9aed864`) | `analysis/tdd/red.txt` | `test_sdd_without_gbrain` 10 시험 FAIL 9 · ERROR 1(`.gbrain-source` 없음 → FileNotFoundError), `test_memory_scripts` FAIL 1. **정정(적대적 리뷰 P3-3)**: `test_a_stale_hard_index_still_fails` · `test_a_missing_codegraph_still_fails` 의 RED 사유는 stale · codegraph 실패가 아니라 GBrain 문구(`gbrain advisory` WARN · `gbrain missing`)였다 — 두 불변식은 편집 전에도 참이라 RED 가 그것을 재지 않았다. stale 불변식이 시험으로 고정됨은 리뷰어 변이 M1 이 보였다 |
 | GREEN(표적) | `analysis/tdd/green.txt` | 39 + 1 시험 OK |
 | `make sdd-test` | `analysis/verify/make-sdd-test.txt` | rc 0 — scripts 15 · logic-map 503 · sdd 106 · sdd-history 48 · pm 16 · deploy 18 OK, `go test ./tools/logic-map` ok |
 | `make sdd-doctor` | `analysis/verify/make-sdd-doctor.txt` | rc 0 — 도구 목록에 gbrain 없음, 파일 목록에 `.gbrain-source` · wrapper 없음 |
@@ -79,3 +79,27 @@
 
 - 이 기록 · 로그 커밋 뒤에는 fingerprint 가 다시 바뀌므로 종결 때 `make sdd-sync` 를 다시 돌려야 `make sdd-check` 가 통과한다(위 stale 실측과 같은 기전).
 - 실행하지 않은 것: 전체 `go test ./...` · `make gate`(사용자 명시 요청 전), GBrain 명령(금지), archive.
+
+## 적대적 리뷰 1회 (2026-12-03, 다른 컨텍스트, HEAD `e2df85906` — Manager 전달)
+
+요약: **P0 0 · P1 0 · P2 1 · P3 4.** 생산 동작 결함 없음. 남은 것은 문서 정합 1 · 시험 강도 2 · 서술 정정 1 · 문서 표 1.
+
+| # | 발견 | 처분(Manager 원문) | 반영 |
+|---|---|---|---|
+| P2-1 | 정본 spec 107 「Full SDD 권위 계층」의 GBrain 언급이 archive 뒤에도 남음 | **문장은 고치지 않는다**(Manager 결정 — 435줄 요구 MODIFIED 의 위험이 이득보다 큼; 문장은 「advisory 이며 대체하지 않는다」라 제거 뒤에도 참). proposal.md 「하지 않는 것」의 「(435줄)」 위치 표기를 「(spec 105-539, GBrain 언급은 107)」로 정정하고, 「정본 spec 107 에 GBrain 이 advisory 계층으로 이름만 남는다 — 다음 지침 정리(CLAUDE.md 재구성) 때 함께 정리할 후보」를 issues.md(없으면 새로)에 한 줄. | `proposal.md` 위치 표기 정정, `issues.md` 신설(I1) |
+| P3-1 | `scripts/test_memory_scripts.py` 의 가짜 gbrain 이 호출을 기록하지 않아 직접 `gbrain` 을 부르는 경로가 다시 생겨도 통과 | 가짜 gbrain 이 호출을 `CALL_LOG` 에 기록하게 하고 「gbrain 호출 0」을 단언. 리뷰어 변이 M4(스크립트 끝에 `if command -v gbrain …; then gbrain query "$QUERY" || true; fi`)를 사본에서 넣어 시험이 FAIL 하는지 확인 → 원문을 analysis/verify/ 에. | 가짜 gbrain 기록 + `gbrain ` 호출 0 단언. `analysis/verify/m4-memory-recall-mutation.txt`: 무변이 사본 OK rc 0 · M4 사본 FAIL rc 1(`['gbrain query query'] != []`) · 수정 전 시험 + M4 는 OK rc 0(리뷰어 관찰 재현) |
+| P3-2 | `tools/sdd/test_sdd_sync.py` 끝의 `if __name__ == "__main__": unittest.main()` 이 2.2 정리 때 빠짐 | 복원, 직접 실행으로 시험 수 > 0 확인. | 복원. `python3 test_sdd_sync.py` → `Ran 8 tests` OK |
+| P3-3 | review.md RED 서술이 stale · codegraph 불변식까지 RED 가 잰 것처럼 읽힘 | review.md 의 RED 서술 정정 — `test_a_stale_hard_index_still_fails` · `test_a_missing_codegraph_still_fails` 의 RED 사유는 GBrain 문구였고, stale 불변식은 리뷰어 변이 M1 로 고정됨을 적는다. 코드 수리 없음. | 위 「구현 · 검증 기록」 RED 줄과 Pre-Edit 게이트 입력 줄 정정 |
+| P3-4 | `docs/WORKFLOW.md:39` · `:55` 기억 표가 2026-12-02 사용자 결정과 다름(파일 memory 만) | 사용자 결정(2026-12-02)과 `.claude/CLAUDE.md` 규칙 18 에 맞춘다 — 파일 기억(episodic 원문), ai-memory(단기 · 자동 기록 · 이어받기), Hindsight(bank `tossos-dev-episodes`, 장기 정본 — change 종결 retain). 두 줄만, 다른 절은 건드리지 말 것. `test_workflow_contract` 통과 확인. | 두 줄만 수정, `test_workflow_contract` · `test_agent_config_sync` OK |
+
+### 리뷰어 변이 M1~M5
+
+| 변이 | 내용 | 결과 |
+|---|---|---|
+| M1 | (리뷰어) stale 불변식 변이 | 시험이 잡음 — stale → FAIL 불변식이 시험으로 고정됨(Manager 전달 P3-3 처분 원문 기준) |
+| M2 | — | **구현자에게 전달된 원문 없음 — 미기록** |
+| M3 | — | **구현자에게 전달된 원문 없음 — 미기록** |
+| M4 | `memory-recall.sh` 끝에 `if command -v gbrain …; then gbrain query "$QUERY" || true; fi` | 수정 전 시험은 통과(생존) → P3-1. 수정 뒤 구현자 재현: FAIL rc 1(`analysis/verify/m4-memory-recall-mutation.txt`) |
+| M5 | — | **구현자에게 전달된 원문 없음 — 미기록** |
+
+리뷰어가 `tools/sdd/check_index_freshness.py` · `scripts/memory-recall.sh` · `tools/sdd/sdd_sync.py` · `tools/sdd/sdd_doctor.py` 백업을 스크래치에 남긴 흔적이 있다(변이를 작업 트리에서 했을 가능성). 처분 반영 시작 시점 `git status` 깨끗 — 작업 트리는 HEAD 와 같았다.
