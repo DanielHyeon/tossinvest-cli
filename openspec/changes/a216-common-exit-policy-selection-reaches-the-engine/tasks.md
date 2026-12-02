@@ -10,6 +10,7 @@
 - [x] 1.2 Story `STORY-TOS-a216`(FEAT-TOS-009) 등록, registry·FEAT 갱신, tracker 재생성. 진행 중 change 가운데 `internal/console/optimization.go`·`settings_tabs.go`·`internal/app/engine/position_policy_command.go`·`internal/positionpolicy/management.go` 를 만지는 것이 있는지 확인(`openspec/changes/*/` diff 대상 grep).
 - [x] 1.3 편집 표면 확정(`analysis/edit-surface.md`): 편집할 기존 함수 목록, 그 함수들을 고정하는 구조·census 시험 grep 전수(a166 shapes.json·sites.json, a163 렌더 해시, static_test.go capability 검사 :1012), 뒤집힐 기존 시험 목록(최소 `optimization_lifecycle_test.go:112` 계열). design 의 전제가 틀리면 문서를 고치지 말고 Manager 에게 보고.
 - [x] 1.4 편집 대상 기존 함수의 FLM/BTM 번들(pre-edit 판) — gate ⑤ 형식.
+- [ ] 1.4.1 (Manager 결정 2026-12-02, 1.3 보고 #5) 화면 문구를 고정한 a175 시험 함수 `TestExitPresetsCompareInOneTable` 의 FLM/BTM 번들(pre-edit 판). 검사 도구 경로는 `tools/logic-map/check_analysis.py`.
 - [ ] 1.5 `openspec validate a216-common-exit-policy-selection-reaches-the-engine --strict` 통과, proposal-freeze 적대 리뷰(다른 컨텍스트, 최대 2회) — `review.md`.
 - [ ] 1.6 Manager 1단계 검증·freeze.
 

@@ -16,7 +16,7 @@
 | 엔진은 config 의 `engine.exit_policy.common_policy` 만 읽는다 — 기동 때 한 번, 재로드 없음 | `exitwiring.go:343`(직접 읽음), `NewOrderPath` `engine.go:377`, 재로드·fsnotify·SIGHUP 검색 0(evidence §2) |
 | `internal/app/engine` 은 `internal/optimization` 에 의존하지 않는다 | `go list -deps ./internal/app/engine \| grep -c internal/optimization` = 0(evidence §3) |
 | config seam `consoleExitPolicySettings.Save` 의 생산 호출자는 0 이다 — a050(`a5c34f235`, 2026-08-01)이 호출을 지웠고 「엔진이 스냅숏을 소비할 때까지」라는 주석만 남았다 | `optimization_view.go:29-31`(직접 읽음), `git log -S`(evidence §1) |
-| 시험이 정본과 반대 방향(저장 0 회)을 고정한다 | `optimization_lifecycle_test.go:127-133`(직접 읽음) |
+| seam 을 배선한 채 적용 성공을 지나는 시험이 없다 — `saves` 를 단언하는 8 곳은 전부 preview·CSRF 누락·미배선·가설 계산 경로라 「저장 0 회」가 정본 위반을 잡지 못했다 | `analysis/edit-surface.md` 「뒤집힐 기존 시험」(구현 1.3 실측). (Manager 초안의 「시험이 정본과 반대 방향을 고정한다」는 틀렸다 — 정정 2026-12-02) |
 | 화면의 「현재 선택」은 스냅숏을 먼저 보고 비면 config 를 본다 — 스냅숏이 X, config 가 Y 이면 화면은 X, 엔진은 Y | `handleOptimization` `optimization.go:108-115`(직접 읽음), AST B10·B11 |
 | 화면의 effective 는 이 키에 대해 늘 descriptor 대체값(「기존 RATCHET 유지」)이고, 엔진이 실제로 로드한 값을 콘솔이 읽는 경로가 없다 | evidence §3(apply B33)·§6 |
 
@@ -28,7 +28,7 @@
 2. **화면의 「현재 선택」은 config 값이다**: 정책 타일의 선택 표시와 설정 요약(`selectedCommonPolicy`)이 같은 한 식으로 config 값을 쓴다 — 엔진이 다음 기동에 읽을 값과 화면이 같아진다.
 3. **세 값을 함께 보여 준다**: 콘솔 선택(스냅숏 desired) · 다음 기동 값(config) · 실행 중 엔진 값. 엔진 값은 기존 읽기 RPC `PositionPolicyCommandService.Runtime` 에 공통 정책 ID 필드를 더해 읽는다. config ≠ 엔진이면 「엔진 재기동 후 적용(엔진 정지 = 손절 공백, 두 시장 닫힌 창에서)」, 스냅숏 ≠ config 이면 「config 에 반영되지 않음」을 표시한다.
 4. **반영 실패의 회복**: config 쓰기가 실패하면 적용 결과 안내가 그 실패를 말하고(스냅숏은 이미 기록됨), 화면은 3 의 불일치를 보여 주며, 운영자가 누르는 「config 에 다시 쓰기」(세션·CSRF·audit, 스냅숏 desired 값을 seam 으로 한 번 저장)를 제공한다.
-5. **시험**: 저장 0 회를 고정한 시험을 정본 방향(적용 성공 시 정확히 1 회, 실패·미확인·CSRF 누락 시 0 회)으로 고치고, 세 값 표시·불일치 안내·회복 동작·엔진 값 RPC 를 시험한다.
+5. **시험**: seam 을 배선한 채 적용 성공을 지나는 새 시험(적용 성공 시 정확히 1 회, 실패·미확인·CSRF 누락 시 0 회)과 세 값 표시·불일치 안내·회복 동작·엔진 값 RPC 시험을 둔다.
 
 ## 이 change 가 하지 않는 것
 
@@ -47,8 +47,8 @@
 
 ## Impact
 
-- 기존 함수 본문 편집(gate ⑤ FLM 대상, 확정은 구현 1.x 의 edit-surface): `Console.handleOptimizationSave`, `Console.handleOptimization`, `selectedCommonPolicy`(또는 호출부), `PositionPolicyCommandService.Runtime`. `engine.go` `NewContext`·`NewOrderPath`, `engine_assembly.go` `assembleEngine` 는 a166 census 고정 — **편집 금지**(evidence §7).
-- 선언 편집: `positionpolicy.ManagementRuntime` 필드 1, `PositionPolicyCommandService` 는 이미 `commonPolicy` 를 가짐(evidence §4).
+- 기존 함수 본문 편집(gate ⑤ FLM 대상, `analysis/edit-surface.md` 확정): `Console.handleOptimizationSave`, `validateOptimizationForm`(D5 의 새 action), `Console.handleOptimization`, `Console.commonPolicySummary`, `selectedCommonPolicy`, `PositionPolicyCommandService.Runtime`, 그리고 화면 문구를 고정한 a175 시험 함수 `TestExitPresetsCompareInOneTable`(D4 문구 변경 — 시험 함수 번들 필요). `engine.go` `NewContext`·`NewOrderPath`, `engine_assembly.go` `assembleEngine` 는 a166 census 고정 — **편집 금지**(evidence §7).
+- 선언 편집: `positionpolicy.ManagementRuntime` 필드 2(`CommonPolicy` · `CommonPolicyKnown`), `optimizationPage` 필드, `ExitPolicySettings` 주석, 최적화 템플릿. `PositionPolicyCommandService` 는 이미 `commonPolicy` 를 가짐(evidence §4).
 - 엔진 동작: 주문·손절·익절 판정 경로 무편집. 엔진은 지금처럼 기동 때 config 를 읽는다. 기본(config 비어 있음 = RATCHET) 동작 불변.
 - 브로커 호출·원장 스키마 변경 없음. 설정 토글 없음 — 정본 요구의 수리.
 - 운영 반영: 이미지 교체(`make image CHANGE=a216-…`) 뒤, 실제 정책 변경 효과는 운영자가 적용하고 엔진을 재기동했을 때만. 배포 전 운영 config 값과 스냅숏 desired 값을 Manager 가 대조해 사용자에게 보고(값 종류만, 계좌 정보 없음).
