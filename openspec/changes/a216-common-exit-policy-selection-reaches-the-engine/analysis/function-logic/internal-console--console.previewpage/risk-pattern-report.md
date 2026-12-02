@@ -1,4 +1,4 @@
-# Risk Pattern Report: `internal/console/optimization.go`
+# Risk Pattern Report: `internal/console/optimization_view.go`
 
 | Rule | Location | Message |
 |---|---|---|

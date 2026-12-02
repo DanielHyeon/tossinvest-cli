@@ -1,0 +1,15 @@
+{
+ "B1": [
+  "TestA154ContractScopeRejectsForgedControls",
+  "TestActualApplyCASConflictRendersInputFreeRecoveryWithoutRetry",
+  "TestExitPresetsCompareInOneTable",
+  "TestOptimizationConfigurationErrorIsReadOnlyAndSuppressesPresetControls",
+  "TestOptimizationDOMHasNoArbitraryInputAndSubmitsOnlyOwnerOptions",
+  "TestOptimizationHasOneNavigation",
+  "TestOptimizationScrollableTablesHaveKeyboardFocusIndicator",
+  "TestOptimizationShowsExactlySixCategoriesAndThreeOwnerPolicies",
+  "TestOptimizationShowsExactlyThreePoliciesAndExternalBehavior",
+  "TestOptimizationUsesOnePresetPreviewFlowWithoutClientDraft",
+  "TestRiskPreviewWaitsThreeSecondsAndAppliesSameCapabilityExactlyOnce"
+ ]
+}

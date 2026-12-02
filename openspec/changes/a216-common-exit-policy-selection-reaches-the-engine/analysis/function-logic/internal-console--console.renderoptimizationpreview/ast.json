@@ -1,0 +1,39 @@
+{
+  "file": "internal/console/optimization_view.go",
+  "source_sha256": "1f54437e13fb7b6235c1ffaf7864f9d829ef716042b9a5c8a8e4e9964ab02383",
+  "package": "console",
+  "function": "renderOptimizationPreview",
+  "receiver": "Console",
+  "signature": "Console.renderOptimizationPreview(params=2, results=0)",
+  "start": {
+    "line": 159,
+    "column": 1
+  },
+  "end": {
+    "line": 161,
+    "column": 2
+  },
+  "branches": null,
+  "returns": null,
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 160,
+        "column": 2
+      },
+      "text": "c.renderHTML"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 160,
+        "column": 57
+      },
+      "text": "c.previewPage"
+    }
+  ],
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}

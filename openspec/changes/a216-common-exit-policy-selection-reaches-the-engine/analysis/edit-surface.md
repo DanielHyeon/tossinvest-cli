@@ -4,6 +4,7 @@
 - 표기: **확인함** = 소스 · AST · 명령 출력으로 직접 봄. **추정** = 유도했지만 실행 · 실측하지 않음.
 - 분기 주장은 `analysis/function-logic/*/ast.json`(tools/logic-map, task 1.4 번들)의 Bn 을 근거로 한다.
 - 이 문서는 design 을 고치지 않는다. design 과 어긋나는 점은 §7 에 모아 Manager 결정으로 넘긴다.
+- **r1 갱신(task 1.3b, HEAD `7b95cf4e4`)은 §9 다. §1 의 목록과 다르면 §9 가 우선한다**(D5 「다시 쓰기」 삭제 · 훅 설계).
 
 ---
 
@@ -153,3 +154,87 @@ rtk proxy rg -n 'REMOTE_TRANSITION_REFUSED' --type go -g '!*_test.go'
 rtk proxy rg -n -F '공통 익절' --type go -g '*_test.go' .
 # 겹침(1.2): 활성 change 문서 grep · ref 145 개 origin/main.. · worktree 19 개 status — 커밋 50649f47e 메시지
 ```
+
+---
+
+## 9. r1 갱신 (task 1.3b — design r1, HEAD `7b95cf4e4`, base 대비 `.go` 변경 0)
+
+### 9.1 편집 표면 r1 (gate ⑤ 대상 — 번들 `analysis/function-logic/`)
+
+| # | 함수 | file:line(HEAD) | design r1 | AST 분기 | 번들 | 상태 |
+|---|---|---|---|---|---|---|
+| 1 | `Store.apply` | `internal/optimization/store.go:706-919` | D2 훅 — B48(911-914) 뒤 · B49 `tx.Commit`(915) 앞. Replayed 반환(B13, 766-772)은 훅 앞 | 49 | `internal-optimization--store.apply` | **신규** |
+| 2 | `Console.handleOptimizationSave` | `internal/console/optimization.go:187-245` | D2 — apply 갈래(B4, 199-209)가 훅을 만들어 `ApplyRequest` 에 넣음, seam nil 안내, 결과 안내의 floor-only 한 줄 | 11 | `internal-console--console.handleoptimizationsave` | 유지 |
+| 3 | `Console.handleOptimization` | `optimization.go:66-127` | D3 — 선택 표시(config) · 버튼 비활성(스냅숏 desired) 분리, 세 값 · 안내, D5 RPC | 14 | `internal-console--console.handleoptimization` | 유지 |
+| 4 | `Console.commonPolicySummary` | `internal/console/settings_tabs.go:231-255` | D3 — config 를 모르면 「알 수 없음」 | 7 | `internal-console--console.commonpolicysummary` | 유지 |
+| 5 | `selectedCommonPolicy` | `settings_tabs.go:259-264` | D3 — 한 함수로 config 값 | 1 | `internal-console--selectedcommonpolicy` | 유지 |
+| 6 | `PositionPolicyCommandService.Runtime` | `internal/app/engine/position_policy_command.go:121-139` | D5 — `CommonPolicy` · `CommonPolicyKnown=true` | 2 | `internal-app-engine--positionpolicycommandservice.runtime` | 유지 |
+| 7 | `Console.writeOptimizationError` | `internal/console/optimization_view.go:283-300` | D2 — `ErrExternalCommitFailed` 문구 case, 그리고 훅 성공 뒤 commit 실패가 지금은 B8 기본 갈래의 「아무것도 변경되지 않았다」로 감(**거짓 — config 는 저장됐을 수 있음**, §9.6-2) | 8 | `internal-console--console.writeoptimizationerror` | **신규** |
+| 8 | `Console.previewPage` | `optimization_view.go:148-157` | D4 — preview 에 실제 before(config) · floor-only 유효/무시 | 1 | `internal-console--console.previewpage` | **신규** |
+| 9 | `Console.renderOptimizationPreview` | `optimization_view.go:159-161` | D4 — 8 의 입력을 읽어 넘기는 자리(8 · 9 중 하나 또는 둘 — 구현 선택) | 0 | `internal-console--console.renderoptimizationpreview` | **신규** |
+| 10 | `optimizationFieldViews` | `optimization_view.go:232-246` | D3 — 이 키의 Effective = 엔진 값, 새 줄 「다음 기동 값」(여기서 하거나 handleOptimization 후처리 — 구현 선택, 편집할 때만 필요) | 1 | `internal-console--optimizationfieldviews` | **신규(조건부)** |
+| 11 | `TestExitPresetsCompareInOneTable`(시험) | `internal/console/a175_optimization_runtime_matrix_test.go:148-205` | D3 문구 — 원문 조각 B7 목록(:174-186)의 버튼 조각 | 12 | `internal-console--testexitpresetscompareinonetable` | **신규(1.4.1)** |
+| — | `validateOptimizationForm` | `optimization.go:247-291` | (라) r1 에 새 action 없음 → **편집 불필요** | 16 | 번들 **삭제**(`git rm`) | 제거 |
+
+번들을 지운 이유(check_analysis 규칙): `ast.json` 의 `source_sha256` 은 **파일** 해시다. 같은 파일(`optimization.go`)을 3.2 에서 고치면 편집하지 않은 함수의 번들도 `AST source hash is stale` 로 실패한다 — 그래서 편집하지 않을 함수의 번들은 남겨 두지 않는다. `not-applicable` 표지는 required 0 일 때만 받으므로(WORKFLOW 「비례 원칙」) 번들 단위 면제 표지는 없다. 같은 이유로 조건부 번들(#9 · #10)을 구현에서 안 고치면 3.3 에서 지워야 한다.
+
+편집하지 않음(확인함 — 요청이 훅을 그대로 실어 나름):
+- `Store.Apply`(`store.go:672-674`) → `s.apply(ctx, req, s.actor)`. 생산 콘솔은 `*optimization.Store` 를 직접 씀(`cmd/tossctl/optimization.go:50-67`, `console.go:252-267 · 433`).
+- `actorCommander.Apply`(`store.go:699-701`) → `c.store.apply(ctx, req, c.actor)` — HTTP API(`ForActor`) 경로. `executeHTTPAPIOptimizationApply`(`cmd/tossctl/httpapi.go:519-`)는 `ApplyRequest{Capability, Confirmed}` 를 새로 만들어 **훅 없음** = config 무변경이고, 이 키(contextual)는 그 앞(:536-547)에서 403 이다.
+- `Console.writeOptimizationApplyError`(`optimization_view.go:302-314`) — 충돌 아닌 오류는 #7 로 위임.
+
+선언 · 상수(FLM 아님): `ApplyRequest`(`internal/optimization/model.go:168-171`, `BeforeCommit func(Snapshot) error` 추가), 오류 변수 묶음(`model.go:57-66`, `ErrExternalCommitFailed`), `ManagementRuntime`(`internal/positionpolicy/management.go:123-128`), `optimizationPolicyView`(`optimization_view.go:37-41` — 선택 표시와 비활성 두 필드), `optimizationFieldView`(:52-), `optimizationPage`(:60-80), `optimizationPreviewPage`(:114-121), `optimizationTemplates`(`templates_optimization.go`).
+
+floor-only 판정과 adoption 값 읽기(가):
+- 규칙: `config.Adoption.floorOnlyIgnoredReason(commonPolicy)`(`internal/config/a208_floor_only_ignored.go:13-25`) — **비공개**다. 판정 핵심은 `exitpolicy.AdoptedFloorOnlyPolicyID`(`internal/exitpolicy/a208_adopted_floor_only.go:30-38`, trim 포함). 생산 호출자는 `mergeEngine`(`internal/config/engine.go:363`) 하나 — 엔진 기동 때만 `FloorOnlyIgnored` 를 채운다.
+- 콘솔의 adoption 읽기: `c.opts.Settings`(`AdoptionSettings`, `internal/console/settings.go:29-35`) → `consoleAdoptionSettings.Load`(`cmd/tossctl/adoptionsettings.go:58-60`) → `Service.LoadRawEngineAdoption`(`internal/config/adoption_io.go:47-`, `FloorOnlyExit` 은 :72 에서 채움, `FloorOnlyIgnored` 는 **안 채움**). 생산 배선 `console.go:431`. static_test capability 표 `"Settings": {Load, Save}`(:992) — Load 만 쓰면 표 갱신 불필요.
+- 그래서 design D4 의 「기존 규칙을 그대로 부른다」는 문자 그대로는 안 된다(§9.6-1).
+
+### 9.2 (나) `BeginTx(ctx, nil)` 의 잠금 시점 — 훅은 쓰기 잠금 뒤에서 돈다(확인함: 코드 · 기존 시험 커버리지)
+
+1. **DEFERRED tx.** DSN(`store.go:116-121`)에 `_txlock` 가 없다. modernc.org/sqlite **v1.54.0**(`go.mod:16`)의 `newTx`(`$GOMODCACHE/modernc.org/sqlite@v1.54.0/tx.go:19-31`)는 `_txlock` 이 없으면 `begin` 을 보낸다 = SQLite DEFERRED. 연결은 WAL · `synchronous(FULL)` · `busy_timeout(5s)`(:113-120), 풀 4(:125).
+2. **첫 쓰기 = CAS `UPDATE`.** `apply` 의 712~876 은 읽기뿐(후보 SELECT 718 · `currentSnapshot` 762 · Replayed `snapshot` 767; `readEvidence`(1163-)는 tx 밖 provider). 첫 쓰기는 877 `UPDATE optimization_control … WHERE current_version=? AND control_digest=?` — DEFERRED tx 는 여기서 쓰기 잠금(WAL writer lock)을 얻고 commit/rollback(915 · `defer tx.Rollback()` 713)까지 쥔다(SQLite 의미론 — 추정 아닌 문서상 동작, 이 측정에서 잠금 상태를 직접 관찰하지는 않음).
+3. **훅 자리.** design D2 의 훅은 B48(911-914) 뒤 · 915 앞 = 877 이후 → 쓰기 잠금 안. 그 동안 다른 연결의 적용은 877 에서 busy_timeout 만큼 기다리고, 승자 commit 뒤에는 읽기 스냅숏이 낡아 SQLITE_BUSY(_SNAPSHOT) → B42(882-883, 「locked」·「busy」 문구) `ErrVersionConflict`, 또는 늦게 시작했으면 B20(790) CAS 거절.
+4. **기존 시험 증거.** `TestConcurrentCandidatesAcrossConnectionsHaveOneCASWinner`(`internal/optimization/store_test.go:146`, 두 `Store` = 두 연결 풀, 동시 Apply)가 시험별 커버리지에서 B41 · B42 본문을 실행했다(`analysis/coverage/store.apply.json`) — 패자가 877 의 잠금 · 스냅숏 충돌로 거절됨을 이 HEAD 에서 실측. 단 어느 갈래(B42 · B43 · B20)로 지는지는 타이밍에 달려 있다 — design §4 의 시험 5 는 「Save 1 회 · 승자 1」 을 단언하고 갈래는 단언하지 않는 편이 안정적.
+5. **잠금 순서.** 훅(Save)은 SQLite 쓰기 잠금 → config `flock`(`acquireConfigLock(path+".lock")`) 순. config flock 을 쥔 채 optimization DB 에 쓰는 경로는 없다 — `acquireConfigLock` 생산 호출자 4곳(`adoption_io.go:90` · `limits_io.go:112` · `exit_policy_io.go:39` · `operating_io.go:191`)이 모두 `internal/config` 의 Save 이고 optimization DB 를 안 연다 → 역순 없음, 교착 없음(확인함: rg). 훅이 길면 다른 탭의 적용은 최대 5s 기다린 뒤 충돌로 끝난다(수용 가능, 정보).
+
+### 9.3 (다) 콘솔이 띄우는 엔진 자식 프로세스의 `--config-dir` — **같다(확인함). 전제 유지.**
+
+- 콘솔이 엔진을 띄우는 길은 둘이고 둘 다 `startEngine(root)`(`cmd/tossctl/engineproc.go:177-`) — 기동 autostart(`console.go:339-342` `runConfiguredEngineAutostart(…, startEngine(root))`)와 화면의 시작 버튼(`console.go:507` `StartEngine`). `root` 는 콘솔 자신의 `rootOptions` 다.
+- `startEngine` → `engineSpawnDetached(binary, logPath, engineArgs(root))`(`engineproc.go:209`) → `spawnDetachedEngine`(:436-460, `exec.Command(binary, args...)`, `cmd.Env` 미설정 = 콘솔 환경 상속, setsid).
+- `engineArgs(root)`(`engineproc.go:291-300`): `root.configDir` 가 있으면 `--config-dir <같은 값>`, `root.sessionFile` 이 있으면 `--session-file`. 시험 핀 `TestEngineArgsCarryTheExplicitSessionFileIntoTheChild`(`cmd/tossctl/engineproc_test.go:122`)가 `--config-dir /var/lib/tossos/config` 전달을 고정.
+- 콘솔의 config seam 은 같은 `root` 로 `configServiceFor(root)`(`adoptionsettings.go:41-54`) = `<root.configDir>/config.json`, 엔진은 `apppaths.Resolve(opts.ConfigDir, "")`(`internal/app/paths/paths.go:24-44`) = `<configDir>/config.json`(`internal/app/engine/engine.go:372-377`). `--config-dir` 가 없으면 둘 다 `config.DefaultPaths()`(`internal/config/paths.go:20-42`, `os.UserConfigDir()` — 자식이 환경을 상속하므로 같은 값).
+- 운영 compose(`compose.yaml` `tossos` 서비스 command): `--config-dir /var/lib/tossos/config --session-file /run/tossos/session.json console …`, 진입점 `deploy/container-entrypoint.sh` 는 `exec tossctl "$@"`. 배포 override(`~/.local/share/tossos-deploy/release-override.yaml` · `rollback-override.yaml` · `account-budget-override.yaml`)에 `command` 키 없음(grep — 값은 읽지 않음). 별도 엔진 서비스 없음 → 엔진은 같은 컨테이너의 콘솔 자식으로 같은 config dir 을 받는다.
+- 정보(범위 밖 위험): 컨테이너는 `XDG_CONFIG_HOME=/var/lib/tossos/config`(`Dockerfile:23`)라 **`--config-dir` 없이** 사람이 `docker exec … tossctl engine run` 을 치면 기본 경로 `/var/lib/tossos/config/tossctl/config.json` 을 읽는다(콘솔 seam 은 `/var/lib/tossos/config/config.json`). adoption 설정도 이미 같은 성질 — 이 change 가 만든 위험은 아니다. issues 후보.
+
+### 9.4 (라) `validateOptimizationForm` — 편집 불필요(확인함)
+
+r1 은 새 `action` 을 만들지 않는다(옛 D5 삭제). 콘솔 apply 폼 필드는 그대로 `csrf` · `action` · `capability` · `confirm`(B7-B8, 266-269)이고 훅은 서버 안에서 만든다. → 번들 삭제(§9.1).
+
+### 9.5 새 표면의 census · 핀 (grep 전수)
+
+| 대상 | 결과 |
+|---|---|
+| a166 shapes/sites | `internal/optimization/store.go` · `model.go` · `internal/console/optimization_view.go` · `internal/config/a208_floor_only_ignored.go` · `internal/console/settings.go` · `cmd/tossctl/adoptionsettings.go` · `cmd/tossctl/optimization.go` · `cmd/tossctl/engineproc.go` 모두 shapes 0 · sites 0 |
+| store.go 소스 읽기 · AST 핀 | 0(`internal/optimization` 시험에 `ReadFile("store.go")` · `parser.ParseFile` 없음) |
+| `ApplyRequest` 반사 · 비교 · 위치 리터럴 | 0 — 함수 필드를 더해도 `==` · 맵 키 · `reflect` 로 깨지는 자리 없음. JSON 직렬화 0(HTTP API 는 자기 body 타입을 디코드, 응답은 `ApplyResult`) |
+| store 시험(38) · 콘솔 apply 실경로 2 | 훅 nil 이면 동작 불변 — 편집 없이 초록 유지 예상(추정) |
+| 콘솔 가짜 commander | `fakeOptimizationCommander.Apply`(`optimization_lifecycle_test.go:67-76`)는 `BeforeCommit` 을 안 부름 — design §4 의 Save 횟수 시험은 실제 `Store`(예: `newReviewOptimizationStore`, `optimization_review_block_test.go`) 또는 훅을 부르는 새 가짜가 필요(정보) |
+| preview CSP 해시 | `optimization_review_block_test.go:139` 는 preview **스크립트** 바이트만 고정 — D4 표시는 템플릿 텍스트라 무관, 스크립트를 바꾸지 말 것 |
+| preview 컨트롤 수 | 같은 시험 :131 — preview 화면 checkbox 1 · button 1 정확히. D4 의 before · floor-only 는 읽기 전용 텍스트여야 함(input · button 추가 금지) |
+| static_test capability | 새 Options 필드 없음 → 표 갱신 불필요. D5 의 「Runtime 만 가진 지역 인터페이스」는 Options 필드가 아니므로 표 밖. `Settings.Load` 사용도 기존 선언 안 |
+| `TestOptimizationLoadingModelIsServerBlockingAndReadFailureIsFailClosed` | r1 에 버튼 추가 없음 → 영향 없음(옛 D5 위험 소멸) |
+| `TestExitPresetsCompareInOneTable` | 폼 수 · hidden 다섯 불변(새 폼 없음). 버튼 조각(:181) 문구만 바뀜 → 1.4.1 번들 |
+
+### 9.6 design r1 과 어긋나거나 결정이 필요한 점 (문서 무수정 — Manager 결정)
+
+1. **floor-only 판정 함수가 비공개.** D4 「`a208_floor_only_ignored.go:13-24` 의 규칙을 그대로 부른다」 — `floorOnlyIgnoredReason` 은 `config` 패키지 비공개 메서드라 콘솔이 부를 수 없다. 권고: 새 파일에 공개 감싸개(`func (a Adoption) FloorOnlyIgnoredReason(commonPolicy string) string { return a.floorOnlyIgnoredReason(commonPolicy) }`) — 기존 함수 본문 무편집이라 FLM 불필요, 규칙 한 곳 유지. 이름을 바꿔 공개하면 기존 함수 편집(삭제 · 교체)이라 base 번들이 필요하다.
+2. **훅 성공 뒤 commit 실패 문구.** D2 는 그 경우 「config 는 저장되었을 수 있음」 안내를 요구하지만, `Store.apply` 는 915 의 원 SQLite 오류를 그대로 돌려주고 콘솔은 그것을 `writeOptimizationError` B8(297-298) 「… 아무것도 변경되지 않았다」로 그린다. 콘솔이 「훅이 성공했는지」를 알아야 문구를 고를 수 있다 — (a) 훅 클로저가 지역 플래그를 세우고 apply 갈래가 판단, 또는 (b) store 가 commit 실패를 감싼 새 오류로 돌려줌. 어느 쪽이든 #7(또는 #2) 편집. design 에 기전이 없다.
+3. **`ErrExternalCommitFailed` 의 문구 자리.** 지금 `writeOptimizationError` 에 case 가 없으면 B8 기본(400, 「… 아무것도 변경되지 않았다」)로 간다 — 이 경우는 실제로 스냅숏 롤백 · Save 실패라 「변경 없음」이 맞을 수 있으나, seam 이 rename 뒤 audit 에서만 실패하는 일은 없으므로(audit 은 best-effort, 오류 안 냄 — `exitpolicysettings.go:31-39`) 맞다. 상태 코드 · 문구를 정할 것(정보).
+4. **(정보) 기존 결함 발견 — typed-nil `Optimization`.** `cmd/tossctl/console.go:252 · 262-265`: 최적화 DB 열기에 실패하면 `optimizationCommander = nil`(타입 `*optimization.Store`)을 `Options.Optimization`(인터페이스, :433)에 넣는다 → `c.opts.Optimization != nil` 이 참이 되고 `Store.Read` 가 nil 수신자에서 `s.db` 를 읽는다(`store.go:506-507`). 같은 파일의 다른 seam 은 typed-nil 을 막는데(:644-649 주석) 이것만 빠져 있다. a216 범위 밖 — issues 후보(4.6). a216 의 「seam nil」 갈래 판단은 이 결함과 무관하게 `ExitPolicies` 만 본다.
+
+### 9.7 1.4.1 · 1.3b 번들과 검증
+
+- 새 번들 6(#1 · #7 · #8 · #9 · #10 · #11), 삭제 1(`validateOptimizationForm`). 좌표는 ast.json 에서 기계 생성(`analysis/harness/gen_flm_preedit_r1.py`), 시험 인용은 **시험별 커버리지**에서 그 분기 본문 블록을 실행한 시험(`analysis/harness/covmap.py`, 결과 `analysis/coverage/*.json`). 측정 범위: `internal/optimization` 시험 38(시험별 `-coverprofile`), 콘솔 apply 실경로 2(`-coverpkg=./internal/optimization`), 콘솔 최적화 시험 56 — 96 실행 전부 ok(`analysis/coverage/runs.txt`). 「시험 없음」은 이 범위 안에서 0 이라는 뜻이다(cmd/tossctl · httpapi 시험은 재지 않음).
+- 커버리지 경계 주의: `else` 갈래는 도구가 다음 문장 블록으로 셀 수 있다 — `Store.apply` B32 · B35 는 손으로 정정(B35 는 B33 본문 0 이라 시험 없음).
+- `check_analysis.py --change a216-…`: rc 0, required 0, 「evidence complete」.
