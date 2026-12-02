@@ -1,0 +1,79 @@
+{
+  "file": "internal/positionpolicy/model_test.go",
+  "source_sha256": "7a7a90f10323d9d25695a5c97085750854431d965195e5c164df3301e231ee9f",
+  "package": "positionpolicy",
+  "function": "TestUnsetDesiredAndEffectiveLabelsBothExplainInheritance",
+  "signature": "TestUnsetDesiredAndEffectiveLabelsBothExplainInheritance(params=1, results=0)",
+  "start": {
+    "line": 29,
+    "column": 1
+  },
+  "end": {
+    "line": 34,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 31,
+        "column": 2
+      }
+    }
+  ],
+  "returns": null,
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 31,
+        "column": 5
+      },
+      "text": "state.DesiredLabel"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 31,
+        "column": 55
+      },
+      "text": "state.EffectiveLabel"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 32,
+        "column": 3
+      },
+      "text": "t.Fatalf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 32,
+        "column": 48
+      },
+      "text": "state.DesiredLabel"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 32,
+        "column": 70
+      },
+      "text": "state.EffectiveLabel"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 30,
+        "column": 2
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

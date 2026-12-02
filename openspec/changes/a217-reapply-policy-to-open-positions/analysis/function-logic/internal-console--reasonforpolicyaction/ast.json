@@ -1,0 +1,29 @@
+{
+  "file": "internal/console/position_policy.go",
+  "source_sha256": "287825beeac9e85dcee93ad4ead402d5ff0d72854f1e1a1f8324d7fcb918e197",
+  "package": "console",
+  "function": "reasonForPolicyAction",
+  "signature": "reasonForPolicyAction(params=1, results=1)",
+  "start": {
+    "line": 352,
+    "column": 1
+  },
+  "end": {
+    "line": 359,
+    "column": 2
+  },
+  "branches": null,
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 353,
+        "column": 2
+      }
+    }
+  ],
+  "calls": null,
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}
