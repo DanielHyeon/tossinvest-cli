@@ -1,11 +1,15 @@
 {
  "B1": [
+  "TestA216UnknownAndRejectedValuesNeverDriveANotice",
   "TestTheEntryPointsCarryTheTargetsCurrentLine"
  ],
  "B2": [
+  "TestA216UnknownAndRejectedValuesNeverDriveANotice",
   "TestTheEntryPointsCarryTheTargetsCurrentLine"
  ],
- "B3": [],
+ "B3": [
+  "TestA216UnknownAndRejectedValuesNeverDriveANotice"
+ ],
  "B4": [
   "TestA216TilesSelectTheConfigAndDisableTheHistoryChoice"
  ]

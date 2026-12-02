@@ -1,6 +1,6 @@
 {
   "file": "internal/console/optimization.go",
-  "source_sha256": "6765f7804818dcd7c2122ef9f16723186e932752440b7b0c269518df5b1adce6",
+  "source_sha256": "18b6cbac550c1786b71610b71748f9d6b2603090411c9bff9f9294a734ce0e6c",
   "package": "console",
   "function": "handleOptimization",
   "receiver": "Console",

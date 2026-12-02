@@ -7,9 +7,11 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"net/http/httptest"
 	"net/url"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strconv"
 	"strings"
 	"sync"
@@ -347,6 +349,19 @@ func TestA216TilesSelectTheConfigAndDisableTheHistoryChoice(t *testing.T) {
 			t.Errorf("button %s = %+v, want %+v", option, got, expected)
 		}
 	}
+	// 리뷰 P2-4: 비활성 버튼의 이유는 버튼 밖 글로도 있어 키보드 · 스크린리더가 닿음(활성 버튼에는 없음).
+	for _, form := range a175FormsForAction(a175HTML(t, page), "/optimization/exit-policy") {
+		options := nodesByAttribute(form, "input", "name", "option_id")
+		if len(options) != 1 {
+			continue
+		}
+		option, _ := htmlAttribute(options[0], "value")
+		reasons := a175NodesByClass(form, "p", "policy-disabled-reason")
+		if disabled := want[option].disabled; disabled != (len(reasons) == 1) ||
+			(disabled && strings.TrimSpace(a175ElementText(reasons[0])) != want[option].text) {
+			t.Errorf("form %s disabled=%v reason paragraphs=%d", option, disabled, len(reasons))
+		}
+	}
 	if got := strings.Count(page, "현재 선택(config · 다음 기동 값)"); got != 1 {
 		t.Errorf("selected tile headers=%d, want 1", got)
 	}
@@ -365,54 +380,145 @@ func TestA216TilesSelectTheConfigAndDisableTheHistoryChoice(t *testing.T) {
 	}
 }
 
-// 시험 8(모름 · 거부 갈래): 모르는 값이 낀 비교 안내는 내지 않고 「알 수 없음 — 사유」를 그림, 미등록 config 는 선택처럼 그리지 않음.
+// 시험 8(모름 · 거부 갈래): 모르는 값이 낀 비교 안내는 내지 않고, 그 값의 행은 「알 수 없음 — 사유」, 미등록 config 는 「거부됨」으로
+// 그림(선택 표시 없음). 단언은 페이지 전체가 아니라 행 · 요소 단위임(리뷰 P1-1).
 func TestA216UnknownAndRejectedValuesNeverDriveANotice(t *testing.T) {
+	hybrid := "하이브리드 50 · " + exitpolicy.CommonLadderHybrid50
+	knownRatchet := &fakePositionPolicyCommander{runtime: positionpolicy.ManagementRuntime{EffectiveKnown: true, CommonPolicyKnown: true}}
 	for _, tc := range []struct {
-		name       string
-		seam       ExitPolicySettings
-		runtime    PositionPolicyCommander
-		wantText   []string
-		noSelected bool
+		name                   string
+		seam                   func(t *testing.T) ExitPolicySettings
+		runtime                PositionPolicyCommander
+		settings               *fakeSettings
+		wantConfig, wantEngine string
+		wantFloor, wantSummary string
+		noSelected             bool
 	}{
-		{name: "engine unwired", seam: newA216FileExitPolicies(t, exitpolicy.CommonLadderHybrid50),
-			wantText: []string{"알 수 없음 —"}},
-		{name: "old engine", seam: newA216FileExitPolicies(t, exitpolicy.CommonLadderHybrid50),
-			runtime:  &fakePositionPolicyCommander{runtime: positionpolicy.ManagementRuntime{EffectiveKnown: true}},
-			wantText: []string{"알 수 없음 —"}},
-		{name: "engine error", seam: newA216FileExitPolicies(t, exitpolicy.CommonLadderHybrid50),
-			runtime:  &fakePositionPolicyCommander{runtimeError: errors.New("engine socket gone")},
-			wantText: []string{"알 수 없음 —", "engine socket gone"}},
-		{name: "config unwired", seam: nil,
-			runtime:  &fakePositionPolicyCommander{runtime: positionpolicy.ManagementRuntime{EffectiveKnown: true}},
-			wantText: []string{"알 수 없음 —"}, noSelected: true},
-		{name: "config rejected", seam: newA216FileExitPolicies(t, "BOGUS_POLICY"),
-			wantText: []string{"거부됨 —"}, noSelected: true},
+		{name: "engine unwired", seam: a216Config(exitpolicy.CommonLadderHybrid50),
+			wantConfig: hybrid, wantEngine: "알 수 없음 — 엔진 조회 미배선"},
+		{name: "old engine", seam: a216Config(exitpolicy.CommonLadderHybrid50),
+			runtime:    &fakePositionPolicyCommander{runtime: positionpolicy.ManagementRuntime{EffectiveKnown: true}},
+			wantConfig: hybrid, wantEngine: "알 수 없음 — 엔진이 공통 정책을 알려 주지 않음(옛 엔진)"},
+		{name: "engine error", seam: a216Config(exitpolicy.CommonLadderHybrid50),
+			runtime:    &fakePositionPolicyCommander{runtimeError: errors.New("engine socket gone")},
+			wantConfig: hybrid, wantEngine: "알 수 없음 — engine socket gone"},
+		{name: "config unwired", seam: func(*testing.T) ExitPolicySettings { return nil }, runtime: knownRatchet,
+			wantConfig: "알 수 없음 — config seam 미배선", wantEngine: "기존 RATCHET 유지",
+			wantSummary: "알 수 없음 — config seam 미배선", noSelected: true},
+		{name: "config load error", seam: a216BrokenConfig, runtime: knownRatchet,
+			wantConfig: "알 수 없음 — config:", wantEngine: "기존 RATCHET 유지", wantSummary: "알 수 없음 — config:", noSelected: true},
+		{name: "config rejected with adoption wired", seam: a216Config("BOGUS_POLICY"),
+			settings:   &fakeSettings{block: config.Adoption{Enabled: true, DefaultStopPct: .03, FloorOnlyExit: true}},
+			wantConfig: "거부됨 —", wantEngine: "알 수 없음 — 엔진 조회 미배선",
+			wantFloor: "floor-only 알 수 없음 — 공통 정책 값을 모름", wantSummary: "거부됨 —", noSelected: true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			f := newA216Fixture(t, tc.seam, func(o *Options) {
+			f := newA216Fixture(t, tc.seam(t), func(o *Options) {
 				if tc.runtime != nil {
 					o.PositionPolicies = tc.runtime
+				}
+				if tc.settings != nil {
+					o.Settings = tc.settings
 				}
 			})
 			f.storeApply(t, exitpolicy.CommonLadderHybrid50)
 			page := f.h.page(t, "/optimization?category=exit-protection")
 			fields := a216FieldText(t, page)
-			if _, ok := fields["다음 기동 값(config)"]; !ok {
-				t.Errorf("field rows lack the next-start row: %v", fields)
+			if got := fields["다음 기동 값(config)"]; !strings.HasPrefix(got, tc.wantConfig) {
+				t.Errorf("next-start row = %q, want prefix %q", got, tc.wantConfig)
 			}
-			for _, want := range tc.wantText {
-				if !strings.Contains(page, want) {
-					t.Errorf("page lacks %q", want)
+			if got := fields["실행 중 엔진 값 · Effective"]; !strings.HasPrefix(got, tc.wantEngine) {
+				t.Errorf("engine row = %q, want prefix %q", got, tc.wantEngine)
+			}
+			if strings.Contains(page, a216RestartNotice) || strings.Contains(page, a216MismatchNotice) {
+				t.Error("an unknown or rejected value produced a comparison notice")
+			}
+			if tc.wantFloor != "" {
+				floor := a175NodesByClass(a175HTML(t, page), "p", "common-policy-floor-only")
+				if len(floor) != 1 || !strings.Contains(a175ElementText(floor[0]), tc.wantFloor) {
+					t.Errorf("floor-only line lacks %q", tc.wantFloor)
 				}
-			}
-			if strings.Contains(page, a216RestartNotice) {
-				t.Error("an unknown engine or config value produced the restart notice")
 			}
 			if tc.noSelected && strings.Contains(page, "현재 선택(config · 다음 기동 값)") {
 				t.Error("an unknown or rejected config value was drawn as the selection")
 			}
+			if tc.wantSummary != "" {
+				if got := a216OptimizationSummary(t, f.h.page(t, pathSettingsStrategy)); !strings.HasPrefix(got, tc.wantSummary) {
+					t.Errorf("settings summary = %q, want prefix %q", got, tc.wantSummary)
+				}
+			}
 		})
 	}
+}
+
+// 이력을 읽지 못하면(이력 desired 모름) 두 단계 안내는 없고, config 와 엔진 값을 둘 다 알면 재기동 안내만 남음(리뷰 P2-2).
+func TestA216HistoryReadFailureSuppressesOnlyTheHistoryNotice(t *testing.T) {
+	h := newDashboardHarness(t, func(o *Options) {
+		o.Optimization = failedOptimizationCommander{}
+		o.ExitPolicies = newA216FileExitPolicies(t, exitpolicy.CommonLadderHybrid50)
+		o.PositionPolicies = &fakePositionPolicyCommander{runtime: positionpolicy.ManagementRuntime{EffectiveKnown: true, CommonPolicyKnown: true}}
+	})
+	h.authenticate(t)
+	page := h.page(t, "/optimization?category=exit-protection")
+	if strings.Contains(page, a216MismatchNotice) {
+		t.Error("an unread history produced the two-step notice")
+	}
+	if !strings.Contains(page, a216RestartNotice) {
+		t.Error("config ≠ engine with both known lost the restart notice")
+	}
+}
+
+// 리뷰 P2-1: 요청 ctx 가 취소돼도 콘솔 적용은 끝까지 감 — Save 1 회 + 이력 commit(갈림 없음).
+func TestA216CanceledRequestStillCommitsTheSavedApply(t *testing.T) {
+	seam := newA216FileExitPolicies(t, "")
+	f := newA216Fixture(t, seam)
+	preview, err := f.store.Preview(context.Background(), strategyopt.PreviewRequest{
+		BaseVersion: f.version(t), Category: strategyopt.CategoryExitProtection,
+		Changes: map[string]string{"exit.common-policy": exitpolicy.CommonLadderHybrid50},
+		Source:  strategyopt.SourceServerPreset, Reason: strategyopt.ReasonServerPreset,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	f.clk.Advance(3 * time.Second)
+	form := url.Values{"csrf": {f.h.csrf}, "action": {"apply"}, "capability": {preview.Capability}, "confirm": {"yes"}}
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	req := httptest.NewRequest(http.MethodPost, "/optimization/exit-policy", strings.NewReader(form.Encode())).WithContext(ctx)
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	if err := req.ParseForm(); err != nil {
+		t.Fatal(err)
+	}
+	rec := httptest.NewRecorder()
+	f.h.Console.handleOptimizationSave(rec, req)
+	if rec.Code != http.StatusSeeOther || f.version(t) != 2 {
+		t.Fatalf("status=%d version=%d, want the apply committed despite the canceled request", rec.Code, f.version(t))
+	}
+	if got := seam.saved(); len(got) != 1 || seam.onDisk(t) != exitpolicy.CommonLadderHybrid50 {
+		t.Fatalf("saves=%q disk=%q", got, seam.onDisk(t))
+	}
+}
+
+func a216Config(value string) func(*testing.T) ExitPolicySettings {
+	return func(t *testing.T) ExitPolicySettings { return newA216FileExitPolicies(t, value) }
+}
+
+func a216BrokenConfig(t *testing.T) ExitPolicySettings {
+	seam := newA216FileExitPolicies(t, "")
+	if err := os.WriteFile(seam.path, []byte(`{"engine":`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	return seam
+}
+
+// a216OptimizationSummary 는 설정 「전략」 탭에서 최적화 진입점의 요약 글자를 읽음.
+func a216OptimizationSummary(t *testing.T, page string) string {
+	t.Helper()
+	match := regexp.MustCompile(`data-entry-summary="최적화">([^<]*)<`).FindStringSubmatch(page)
+	if match == nil {
+		t.Fatal("no 최적화 entry summary")
+	}
+	return strings.TrimSpace(html.UnescapeString(match[1]))
 }
 
 // 시험 10: preview 가 실제 before(config)와 after 의 floor-only 유효/무시를 읽기 전용으로 보여 줌.

@@ -52,6 +52,7 @@ func TestA216CommitFailureAfterTheSaveSaysTheConfigMayBeSaved(t *testing.T) {
 
 // 시험 8 · 9(엔진 값 갈래): 두 값을 아는 쌍만 비교해 안내를 냄 — config≠엔진 = 재기동 안내, 이력≠config = 두 단계 안내.
 func TestA216NoticesFollowThePairwiseTruthTable(t *testing.T) {
+	hybrid := "하이브리드 50 · " + exitpolicy.CommonLadderHybrid50
 	runtime := func(policy string) PositionPolicyCommander {
 		return &fakePositionPolicyCommander{runtime: positionpolicy.ManagementRuntime{EffectiveKnown: true,
 			CommonPolicy: policy, CommonPolicyKnown: true}}
@@ -61,18 +62,18 @@ func TestA216NoticesFollowThePairwiseTruthTable(t *testing.T) {
 		history, config      string
 		engine               string
 		wantRestart, wantTwo bool
-		wantText             string
+		wantEngineRow        string
 	}{
 		{name: "all equal", history: exitpolicy.CommonLadderHybrid50, config: exitpolicy.CommonLadderHybrid50,
-			engine: exitpolicy.CommonLadderHybrid50},
+			engine: exitpolicy.CommonLadderHybrid50, wantEngineRow: hybrid},
 		{name: "engine still ratchet", history: exitpolicy.CommonLadderHybrid50, config: exitpolicy.CommonLadderHybrid50,
-			engine: "", wantRestart: true, wantText: "기존 RATCHET 유지"},
+			engine: "", wantRestart: true, wantEngineRow: "기존 RATCHET 유지"},
 		{name: "history differs", history: exitpolicy.CommonLadderBalanced, config: exitpolicy.CommonLadderHybrid50,
-			engine: exitpolicy.CommonLadderHybrid50, wantTwo: true},
+			engine: exitpolicy.CommonLadderHybrid50, wantTwo: true, wantEngineRow: hybrid},
 		{name: "both differ", history: exitpolicy.CommonLadderBalanced, config: exitpolicy.CommonLadderHybrid50,
-			engine: "", wantRestart: true, wantTwo: true},
+			engine: "", wantRestart: true, wantTwo: true, wantEngineRow: "기존 RATCHET 유지"},
 		{name: "engine unregistered", history: exitpolicy.CommonLadderHybrid50, config: exitpolicy.CommonLadderHybrid50,
-			engine: "BOGUS_POLICY", wantRestart: true, wantText: "미등록 정책"},
+			engine: "BOGUS_POLICY", wantRestart: true, wantEngineRow: "미등록 정책 — BOGUS_POLICY"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			f := newA216Fixture(t, newA216FileExitPolicies(t, tc.config), func(o *Options) { o.PositionPolicies = runtime(tc.engine) })
@@ -88,11 +89,12 @@ func TestA216NoticesFollowThePairwiseTruthTable(t *testing.T) {
 			if got := strings.Contains(page, a216MismatchNotice); got != tc.wantTwo {
 				t.Errorf("two-step notice=%v, want %v", got, tc.wantTwo)
 			}
-			if tc.wantText != "" && !strings.Contains(page, tc.wantText) {
-				t.Errorf("page lacks %q", tc.wantText)
+			// 리뷰 P1-1: 행 값을 정확히 단언함.
+			if got := fields["실행 중 엔진 값 · Effective"]; got != tc.wantEngineRow {
+				t.Errorf("engine row = %q, want %q", got, tc.wantEngineRow)
 			}
-			if got := fields["실행 중 엔진 값 · Effective"]; got == "" || strings.HasPrefix(got, "알 수 없음") {
-				t.Errorf("engine row = %q, want the known engine value", got)
+			if got := fields["다음 기동 값(config)"]; got != hybrid {
+				t.Errorf("next-start row = %q, want %q", got, hybrid)
 			}
 		})
 	}

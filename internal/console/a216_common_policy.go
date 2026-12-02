@@ -27,6 +27,11 @@ type commonPolicyRuntimeReader interface {
 	Runtime(context.Context) (positionpolicy.ManagementRuntime, error)
 }
 
+// exitPolicyReader 는 다음 기동 값을 읽는 데 필요한 config 읽기(Load)만 가진 최소 권한 지역 인터페이스임 — Save 없음.
+type exitPolicyReader interface {
+	Load() (config.ExitPolicy, error)
+}
+
 // adoptionSettingsReader 는 floor-only 판정에 필요한 편입 설정 읽기(Load)만 가진 최소 권한 지역 인터페이스임 — Save 없음.
 type adoptionSettingsReader interface {
 	Load() (config.Adoption, string, error)
@@ -58,7 +63,7 @@ func configCommonPolicyValue(raw config.ExitPolicy) commonPolicyValue {
 }
 
 // loadConfigCommonPolicy 는 config seam 에서 다음 기동 값을 읽음. 미배선 · 읽기 실패는 「알 수 없음」 사유가 됨.
-func loadConfigCommonPolicy(seam ExitPolicySettings) commonPolicyValue {
+func loadConfigCommonPolicy(seam exitPolicyReader) commonPolicyValue {
 	if seam == nil {
 		return unknownCommonPolicy("config seam 미배선")
 	}
@@ -88,19 +93,10 @@ func engineCommonPolicy(ctx context.Context, reader commonPolicyRuntimeReader) c
 	return value
 }
 
-func (c *Console) commonPolicyRuntime() commonPolicyRuntimeReader {
-	if c.opts.PositionPolicies == nil {
-		return nil
-	}
-	return c.opts.PositionPolicies
-}
+// 아래 둘은 넓은 seam 을 좁은 지역 인터페이스로만 넘김(nil 인터페이스는 nil 로 바뀜).
+func (c *Console) commonPolicyRuntime() commonPolicyRuntimeReader { return c.opts.PositionPolicies }
 
-func (c *Console) adoptionReader() adoptionSettingsReader {
-	if c.opts.Settings == nil {
-		return nil
-	}
-	return c.opts.Settings
-}
+func (c *Console) adoptionReader() adoptionSettingsReader { return c.opts.Settings }
 
 // commonPolicyDisplay 는 값을 화면 문구로 — 빈칸 · 영값 대신 모름 · 거부 사유, 빈 ID 는 기존 RATCHET 문구(empty).
 func commonPolicyDisplay(v commonPolicyValue, empty string, options []settingmeta.Option) string {

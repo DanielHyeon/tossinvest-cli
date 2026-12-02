@@ -2,7 +2,7 @@
 
 - Source: `internal/console/optimization.go` (65-119)
 - Qualified: `Console.handleOptimization`
-- Revision: `current`(편집 뒤 판, `source_sha256` 6765f7804818dcd7…). 편집 전 판은 이 번들의 git 이력(커밋 3a84d9cd0 · 06fba27bc · cb92585fe)
+- Revision: `current`(편집 뒤 판, `source_sha256` 18b6cbac550c1786…). 편집 전 판은 이 번들의 git 이력(커밋 3a84d9cd0 · 06fba27bc · cb92585fe)
 - AST evidence: `ast.json` — AST branches 12 · returns 1 · calls 31
 - Risk scan: `risk-pattern-report.md`
 
@@ -31,11 +31,11 @@ Exact AST return positions: 70:3
 | B1 | `if at 66:2` | GET·HEAD 아님 | Allow 헤더 | return(70) 405 | 시험 없음(측정한 시험 중 분기 본문을 실행한 것 0 — 범위 `analysis/coverage-post/runs.txt`, 블록 `analysis/coverage-post/internal-console--console.handleoptimization.json`) |
 | B2 | `if at 73:2` | category 빈 값 | known=true | — | `TestOptimizationCategoryOrderMobileTouchFocusAndCSP` · `TestOptimizationDOMHasNoArbitraryInputAndSubmitsOnlyOwnerOptions` 외 3 |
 | B3 | `if at 80:2` | 모르는 카테고리 | Warning | — | `TestOptimizationUnknownCategoryFallsBackToOverviewWithoutMutation` |
-| B4 | `if at 86:2` | ExitPolicies 배선됨 | Load | — | `TestA216ApplySavesTheConfigExactlyOnce` · `TestA216NoticesFollowThePairwiseTruthTable` 외 8 |
-| B5 | `if at 88:3` | Load 오류 | LegacyLoadErr | — | 시험 없음(측정한 시험 중 분기 본문을 실행한 것 0 — 범위 `analysis/coverage-post/runs.txt`, 블록 `analysis/coverage-post/internal-console--console.handleoptimization.json`) |
+| B4 | `if at 86:2` | ExitPolicies 배선됨 | Load | — | `TestA216ApplySavesTheConfigExactlyOnce` · `TestA216HistoryReadFailureSuppressesOnlyTheHistoryNotice` 외 9 |
+| B5 | `if at 88:3` | Load 오류 | LegacyLoadErr | — | `TestA216UnknownAndRejectedValuesNeverDriveANotice` |
 | B6 | `else at 90:10` | Load 성공 | LegacyCurrent | — | `TestA216TilesSelectTheConfigAndDisableTheHistoryChoice`(else 갈래 — 커버리지 블록 경계상 다음 문장으로 셈, 손으로 정정) |
-| B7 | `if at 94:2` | Optimization 배선됨 | Read | — | `TestA216ApplySavesTheConfigExactlyOnce` · `TestA216NoticesFollowThePairwiseTruthTable` 외 26 |
-| B8 | `if at 96:3` | Read 오류 | LifecycleErr | — | `TestOptimizationCategorySummaryFailsClosedForUnavailableLifecycle` · `TestOptimizationLoadingModelIsServerBlockingAndReadFailureIsFailClosed` |
+| B7 | `if at 94:2` | Optimization 배선됨 | Read | — | `TestA216ApplySavesTheConfigExactlyOnce` · `TestA216HistoryReadFailureSuppressesOnlyTheHistoryNotice` 외 27 |
+| B8 | `if at 96:3` | Read 오류 | LifecycleErr | — | `TestA216HistoryReadFailureSuppressesOnlyTheHistoryNotice` · `TestOptimizationCategorySummaryFailsClosedForUnavailableLifecycle` 외 1 |
 | B9 | `else at 98:10` | Read 성공 | Snapshot · Fields … | — | `TestA216TilesSelectTheConfigAndDisableTheHistoryChoice`(else 갈래 — 손으로 정정) |
 | B10 | `if at 109:2` | Protections 배선됨 | List | — | `TestExitProtectionCurrentRowUsesOnlyOpaqueActionAndCheckbox` · `TestExitProtectionWeakeningPreviewRequiresCheckboxAndThreeSeconds` |
 | B11 | `if at 112:3` | List 오류 | ProtectionLoadErr | — | 시험 없음(측정한 시험 중 분기 본문을 실행한 것 0 — 범위 `analysis/coverage-post/runs.txt`, 블록 `analysis/coverage-post/internal-console--console.handleoptimization.json`) |

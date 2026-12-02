@@ -189,7 +189,8 @@ func (c *Console) handleOptimizationSave(w http.ResponseWriter, r *http.Request)
 	}
 	switch r.PostFormValue("action") {
 	case "apply":
-		result, err := c.opts.Optimization.Apply(r.Context(), strategyopt.ApplyRequest{
+		// a216 D2: 요청 취소(탭 닫기)가 적용 tx 를 비동기 rollback 해 훅이 쓰기 잠금 밖에서 도는 길을 막음 — 적용은 끝까지 감.
+		result, err := c.opts.Optimization.Apply(context.WithoutCancel(r.Context()), strategyopt.ApplyRequest{
 			Capability: strings.TrimSpace(r.PostFormValue("capability")), Confirmed: r.PostFormValue("confirm") == "yes",
 			// a216 D2: 모든 검사 · 이력 쓰기 뒤 commit 직전에 config 에 한 번 저장하는 훅(seam 미배선이면 nil).
 			BeforeCommit: commonPolicyCommitHook(c.opts.ExitPolicies),

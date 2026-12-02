@@ -1,6 +1,6 @@
 {
   "file": "internal/console/optimization.go",
-  "source_sha256": "6765f7804818dcd7c2122ef9f16723186e932752440b7b0c269518df5b1adce6",
+  "source_sha256": "18b6cbac550c1786b71610b71748f9d6b2603090411c9bff9f9294a734ce0e6c",
   "package": "console",
   "function": "handleOptimizationSave",
   "receiver": "Console",
@@ -10,7 +10,7 @@
     "column": 1
   },
   "end": {
-    "line": 241,
+    "line": 242,
     "column": 2
   },
   "branches": [
@@ -50,7 +50,7 @@
       "id": "B5",
       "kind": "if",
       "at": {
-        "line": 197,
+        "line": 198,
         "column": 3
       }
     },
@@ -58,7 +58,7 @@
       "id": "B6",
       "kind": "if",
       "at": {
-        "line": 199,
+        "line": 200,
         "column": 4
       }
     },
@@ -66,7 +66,7 @@
       "id": "B7",
       "kind": "case",
       "at": {
-        "line": 206,
+        "line": 207,
         "column": 2
       }
     },
@@ -74,7 +74,7 @@
       "id": "B8",
       "kind": "if",
       "at": {
-        "line": 210,
+        "line": 211,
         "column": 3
       }
     },
@@ -82,7 +82,7 @@
       "id": "B9",
       "kind": "if",
       "at": {
-        "line": 217,
+        "line": 218,
         "column": 3
       }
     },
@@ -90,7 +90,7 @@
       "id": "B10",
       "kind": "case",
       "at": {
-        "line": 222,
+        "line": 223,
         "column": 2
       }
     },
@@ -98,7 +98,7 @@
       "id": "B11",
       "kind": "if",
       "at": {
-        "line": 227,
+        "line": 228,
         "column": 3
       }
     },
@@ -106,7 +106,7 @@
       "id": "B12",
       "kind": "if",
       "at": {
-        "line": 235,
+        "line": 236,
         "column": 3
       }
     }
@@ -129,42 +129,42 @@
     {
       "kind": "return",
       "at": {
-        "line": 200,
+        "line": 201,
         "column": 5
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 203,
+        "line": 204,
         "column": 4
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 212,
+        "line": 213,
         "column": 4
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 219,
+        "line": 220,
         "column": 4
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 229,
+        "line": 230,
         "column": 4
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 237,
+        "line": 238,
         "column": 4
       }
     }
@@ -213,7 +213,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 192,
+        "line": 193,
         "column": 18
       },
       "text": "c.opts.Optimization.Apply"
@@ -221,15 +221,23 @@
     {
       "kind": "call",
       "at": {
-        "line": 192,
+        "line": 193,
         "column": 44
+      },
+      "text": "context.WithoutCancel"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 193,
+        "column": 66
       },
       "text": "r.Context"
     },
     {
       "kind": "call",
       "at": {
-        "line": 193,
+        "line": 194,
         "column": 16
       },
       "text": "strings.TrimSpace"
@@ -237,7 +245,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 193,
+        "line": 194,
         "column": 34
       },
       "text": "r.PostFormValue"
@@ -245,7 +253,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 193,
+        "line": 194,
         "column": 77
       },
       "text": "r.PostFormValue"
@@ -253,7 +261,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 195,
+        "line": 196,
         "column": 18
       },
       "text": "commonPolicyCommitHook"
@@ -261,7 +269,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 199,
+        "line": 200,
         "column": 7
       },
       "text": "c.writeCommonPolicyCommitError"
@@ -269,7 +277,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 202,
+        "line": 203,
         "column": 4
       },
       "text": "c.writeOptimizationApplyError"
@@ -277,7 +285,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 202,
+        "line": 203,
         "column": 40
       },
       "text": "strings.TrimSpace"
@@ -285,7 +293,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 202,
+        "line": 203,
         "column": 58
       },
       "text": "r.PostFormValue"
@@ -293,7 +301,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 205,
+        "line": 206,
         "column": 3
       },
       "text": "c.redirectOptimization"
@@ -301,7 +309,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 205,
+        "line": 206,
         "column": 68
       },
       "text": "c.commonPolicyApplyNotice"
@@ -309,7 +317,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 207,
+        "line": 208,
         "column": 20
       },
       "text": "strconv.ParseUint"
@@ -317,7 +325,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 207,
+        "line": 208,
         "column": 38
       },
       "text": "r.PostFormValue"
@@ -325,7 +333,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 208,
+        "line": 209,
         "column": 24
       },
       "text": "strconv.ParseUint"
@@ -333,7 +341,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 208,
+        "line": 209,
         "column": 42
       },
       "text": "r.PostFormValue"
@@ -341,7 +349,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 209,
+        "line": 210,
         "column": 22
       },
       "text": "strategyopt.ParseCategory"
@@ -349,7 +357,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 209,
+        "line": 210,
         "column": 48
       },
       "text": "r.PostFormValue"
@@ -357,7 +365,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 211,
+        "line": 212,
         "column": 4
       },
       "text": "c.writeOptimizationError"
@@ -365,7 +373,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 214,
+        "line": 215,
         "column": 19
       },
       "text": "c.opts.Optimization.PreviewRollback"
@@ -373,7 +381,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 214,
+        "line": 215,
         "column": 55
       },
       "text": "r.Context"
@@ -381,7 +389,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 218,
+        "line": 219,
         "column": 4
       },
       "text": "c.writeOptimizationError"
@@ -389,7 +397,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 221,
+        "line": 222,
         "column": 3
       },
       "text": "c.renderOptimizationPreview"
@@ -397,7 +405,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 223,
+        "line": 224,
         "column": 16
       },
       "text": "strconv.ParseUint"
@@ -405,7 +413,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 223,
+        "line": 224,
         "column": 34
       },
       "text": "r.PostFormValue"
@@ -413,7 +421,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 224,
+        "line": 225,
         "column": 22
       },
       "text": "strategyopt.ParseCategory"
@@ -421,7 +429,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 224,
+        "line": 225,
         "column": 48
       },
       "text": "r.PostFormValue"
@@ -429,7 +437,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 225,
+        "line": 226,
         "column": 10
       },
       "text": "strings.TrimSpace"
@@ -437,7 +445,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 225,
+        "line": 226,
         "column": 28
       },
       "text": "r.PostFormValue"
@@ -445,7 +453,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 226,
+        "line": 227,
         "column": 15
       },
       "text": "strings.TrimSpace"
@@ -453,7 +461,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 226,
+        "line": 227,
         "column": 33
       },
       "text": "r.PostFormValue"
@@ -461,7 +469,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 228,
+        "line": 229,
         "column": 4
       },
       "text": "c.writeOptimizationError"
@@ -469,7 +477,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 231,
+        "line": 232,
         "column": 19
       },
       "text": "c.opts.Optimization.Preview"
@@ -477,7 +485,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 231,
+        "line": 232,
         "column": 47
       },
       "text": "r.Context"
@@ -485,7 +493,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 236,
+        "line": 237,
         "column": 4
       },
       "text": "c.writeOptimizationError"
@@ -493,7 +501,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 239,
+        "line": 240,
         "column": 3
       },
       "text": "c.renderOptimizationPreview"
@@ -510,14 +518,7 @@
     {
       "kind": ":=",
       "at": {
-        "line": 192,
-        "column": 3
-      }
-    },
-    {
-      "kind": ":=",
-      "at": {
-        "line": 207,
+        "line": 193,
         "column": 3
       }
     },
@@ -538,14 +539,14 @@
     {
       "kind": ":=",
       "at": {
-        "line": 214,
+        "line": 210,
         "column": 3
       }
     },
     {
       "kind": ":=",
       "at": {
-        "line": 223,
+        "line": 215,
         "column": 3
       }
     },
@@ -573,7 +574,14 @@
     {
       "kind": ":=",
       "at": {
-        "line": 231,
+        "line": 227,
+        "column": 3
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 232,
         "column": 3
       }
     }

@@ -101,3 +101,33 @@
   (배포 뒤 되돌리면 config 에 남은 값은 엔진이 다음 기동에 그대로 읽음 — 값은 운영자가 승인한 정책 ID 뿐)
 - §0 안전 불변식: 통과 — 엔진 판정 · 주문 · 손절 무편집, LIVE 주문 시험 0, 운영 config · audit · DB 무접촉(시험은 임시 경로)
 ```
+
+## 4. 구현 적대 리뷰 1회차 (2026-12-02, 다른 컨텍스트) — 판정 FIX-THEN-APPROVE(P0 없음)
+
+### 리뷰어 발견 요약 (Manager 전달 문구 기준 — 리뷰어 원문은 이 저장소에 없음)
+
+- **P1-1** 시험의 단언이 약함 — 화면 시험이 페이지 전체 substring 으로 판정해 행 값(엔진 빈 값 → 「기존 RATCHET 유지」, HYBRID_50 표시값, config seam 미배선 사유)과 config Load 오류 · 설정 요약의 「알 수 없음」을 고정하지 못함.
+- **P2-1** 요청 ctx 취소(탭 닫기)가 적용 tx 를 비동기 rollback 해, 훅이 쓰기 잠금 밖에서 도는 경로가 남음(design D2 「훅은 쓰기 tx 안에서 직렬화」 위반 가능).
+- **P2-2** 이력 Read 실패 케이스, config 거부 + 편입 설정 배선 케이스가 시험에 없음.
+- **P2-3** 읽기 경로가 Save 를 가진 넓은 seam(`ExitPolicySettings`)을 받음, `commonPolicyRuntime()` · `adoptionReader()` 의 중복 nil 분기.
+- **P2-4** 비활성 버튼의 이유가 버튼 글뿐이라 키보드 · 스크린리더가 닿기 어려움.
+- 살아남은 변이(리뷰어): X1, X2, X4, X5, X7, X9, X10. 리뷰어 재실행에서 CAUGHT: M2, M4b, M7, M14, M2r, X3, X6, X8.
+
+### Manager 처분 (2026-12-02)
+
+| # | 처분 |
+|---|---|
+| P1-1 | 수용 — 시험만 수리: `a216FieldText` 행 값을 정확히 단언(엔진 "" → 「실행 중 엔진 값 · Effective」 == 「기존 RATCHET 유지」, HYBRID_50 케이스 표시값; config seam nil → 「다음 기동 값(config)」 행이 「알 수 없음 — config seam 미배선」로 시작; Load 오류 케이스 추가(잘못된 JSON → 그 행 「알 수 없음 —」, 재기동·두 단계 안내 0); config 모름일 때 /settings/strategy 요약 「알 수 없음 —」). 페이지 전체 substring 단언을 행 단위로 바꿈. 수리 뒤 X9·X10·X2·X7 을 변이 원장에 추가해 CAUGHT 확인. |
+| P2-1 | 수용 — 설계 D2 의 「훅은 쓰기 tx 안에서 직렬화」를 지키는 수리(새 정책 아님): 콘솔 apply 가 `Optimization.Apply(context.WithoutCancel(r.Context()), …)` 로 부른다(탭 닫기로 tx 가 비동기 rollback 되어 잠금 밖에서 훅이 도는 경로 제거). 시험: 요청 ctx 를 취소한 콘솔 apply 가 여전히 Save 1 회 + 이력 commit(갈림 없음). store 의 3b 시험(ctx cancel 주입)은 store 수준 계약으로 유지. 변이 「WithoutCancel 제거」 추가 → CAUGHT. design §4b 의 「요청 취소도 원인」 문장 옆에 「a216 r1: 콘솔은 WithoutCancel 로 이 원인을 제거, 남은 원인은 commit 자체 실패」 주석은 Manager 가 단다(너는 design 을 고치지 마라). |
+| P2-2 | 수용 — Optimization Read 실패 케이스(X1), config 거부 + Settings 배선 케이스(X4·X5)를 추가하고 X1·X4·X5 CAUGHT 확인. |
+| P2-3 | 수용 — 읽기 경로의 `loadConfigCommonPolicy` 등 config 읽기 파라미터를 `interface{ Load() (config.ExitPolicy, error) }` 로 좁힘. `commonPolicyRuntime()`·`adoptionReader()` 의 중복 nil 분기 제거(한 줄). 메서드 수신자 구조(`*Console`)는 그대로 — 지역 인터페이스로 받는 것으로 충분. |
+| P2-4 | 수용(최소) — 비활성 버튼의 설명 문구를 버튼 옆 텍스트로도 둔다(키보드·스크린리더 도달). 기존 preview 계약(checkbox 1 · button 1)과 폼·버튼 수 계약을 깨지 않는지 확인. |
+
+### 구현자 반영 (2026-12-02)
+
+- P1-1: `TestA216UnknownAndRejectedValuesNeverDriveANotice` 를 행 · 요소 단위로 다시 씀(config 행 · 엔진 행 접두 정확 단언, 「config load error」 · 「config rejected with adoption wired」 케이스 추가, 재기동 · 두 단계 안내 0, 설정 요약 접두). `TestA216NoticesFollowThePairwiseTruthTable` 은 엔진 행 · config 행을 정확한 값으로 단언.
+- P2-1: `handleOptimizationSave` apply 갈래가 `context.WithoutCancel(r.Context())`. 시험 `TestA216CanceledRequestStillCommitsTheSavedApply`(취소된 요청 ctx 로 핸들러 직접 호출 → 303 · 이력 v2 · Save 1 · config 저장). store 3b 시험 유지.
+- P2-2: `TestA216HistoryReadFailureSuppressesOnlyTheHistoryNotice`(이력 Read 실패 → 두 단계 안내 없음 · config≠엔진 재기동 안내는 남음), 거부 + 편입 배선 케이스는 위 P1-1 시험 안.
+- P2-3: 새 지역 인터페이스 `exitPolicyReader`(Load 만) — `loadConfigCommonPolicy` 가 받음. `commonPolicyRuntime()` · `adoptionReader()` 는 한 줄(nil 인터페이스는 nil 로 바뀜).
+- P2-4: 비활성 버튼 바로 뒤 `<p class="muted policy-disabled-reason">`(같은 문구). 폼 · 버튼 수와 preview 계약(checkbox 1 · button 1)은 그대로 — `TestExitPresetsCompareInOneTable` · `TestRiskPreviewWaits…` · a216 시험 통과.
+- 리뷰어 X 번호의 변이 정의는 저장소에 없어, 처분 문구에 맞춰 같은 결함을 내는 변이 R1~R10 을 원장에 새로 정의함(대응은 「추정」으로 표기) — `analysis/mutation/ledger.md`.

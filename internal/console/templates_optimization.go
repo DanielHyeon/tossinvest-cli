@@ -100,7 +100,8 @@ const optimizationTemplates = `
             <input type="hidden" name="category" value="exit-protection">
             <input type="hidden" name="setting_key" value="exit.common-policy">
             <input type="hidden" name="option_id" value="{{.ID}}">
-            <button type="submit" {{if .Disabled}}disabled aria-disabled="true"{{end}}>{{.ButtonLabel}}</button>
+            <button type="submit" {{if .Disabled}}disabled aria-disabled="true"{{end}}>{{.ButtonLabel}}</button>{{if .Disabled}}
+            <p class="muted policy-disabled-reason">{{.ButtonLabel}}</p>{{end}}
           </form>
           {{else}}<p class="muted preset-readonly" role="status">읽기 전용 · owner descriptor 확인 필요</p>
           {{end}}</td>{{end}}</tr></tfoot>

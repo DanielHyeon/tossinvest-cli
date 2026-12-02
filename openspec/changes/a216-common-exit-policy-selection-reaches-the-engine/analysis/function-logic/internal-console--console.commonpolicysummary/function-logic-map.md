@@ -24,9 +24,9 @@ Exact AST return positions: 234:3, 236:3, 239:3, 241:2
 
 | Branch | Anchor | Condition | Mutation/side effect | Return/error | Required test |
 |---|---|---|---|---|---|
-| B1 | `switch at 232:2` | 값 상태 분기 | — | — | `TestTheEntryPointsCarryTheTargetsCurrentLine` |
-| B2 | `case at 233:2` | config 모름 | — | return(234) 「알 수 없음 — …」 | `TestTheEntryPointsCarryTheTargetsCurrentLine` |
-| B3 | `case at 235:2` | config 거부 | — | return(236) 거부 문구 | 시험 없음(측정한 시험 중 분기 본문을 실행한 것 0 — 범위 `analysis/coverage-post/runs.txt`, 블록 `analysis/coverage-post/internal-console--console.commonpolicysummary.json`) |
+| B1 | `switch at 232:2` | 값 상태 분기 | — | — | `TestA216UnknownAndRejectedValuesNeverDriveANotice` · `TestTheEntryPointsCarryTheTargetsCurrentLine` |
+| B2 | `case at 233:2` | config 모름 | — | return(234) 「알 수 없음 — …」 | `TestA216UnknownAndRejectedValuesNeverDriveANotice` · `TestTheEntryPointsCarryTheTargetsCurrentLine` |
+| B3 | `case at 235:2` | config 거부 | — | return(236) 거부 문구 | `TestA216UnknownAndRejectedValuesNeverDriveANotice` |
 | B4 | `if at 238:2` | 선택 있음 | — | return(239) 「공통 익절 정책 <ID>」(없으면 241 미지정) | `TestA216TilesSelectTheConfigAndDisableTheHistoryChoice` |
 
 ## Calls and live bindings

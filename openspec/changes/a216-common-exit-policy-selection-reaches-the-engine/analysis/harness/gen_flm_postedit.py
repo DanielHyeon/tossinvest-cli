@@ -198,7 +198,7 @@ B["internal-console--console.handleoptimization"] = dict(
 S = "internal-console--console.handleoptimizationsave.json"
 B["internal-console--console.handleoptimizationsave"] = dict(
     role="`POST /optimization/exit-policy` 본체: 폼 검증 → commander 배선 → apply · rollback-preview · preview 갈래.",
-    a216="편집함(D2): apply 요청에 `BeforeCommit: commonPolicyCommitHook(c.opts.ExitPolicies)`, 오류면 먼저 `writeCommonPolicyCommitError`(500 두 갈래, B6), "
+    a216="편집함(D2 · 구현 리뷰 P2-1): apply 를 `context.WithoutCancel(r.Context())` 로 부르고(요청 취소가 tx 를 비동기 rollback 해 훅이 잠금 밖에서 도는 길 제거), 요청에 `BeforeCommit: commonPolicyCommitHook(c.opts.ExitPolicies)`, 오류면 먼저 `writeCommonPolicyCommitError`(500 두 갈래, B6), "
          "결과 안내는 `commonPolicyApplyNotice`(저장됨 · 재전송 · 미배선 · floor-only).",
     inputs=[
         ("폼", "허용 필드만", "브라우저", "B1 → 400"),
@@ -211,20 +211,20 @@ B["internal-console--console.handleoptimizationsave"] = dict(
         "B2": ("Optimization nil", "—", "return(188) 501", cited(S, "B2")),
         "B3": ("action 갈래", "—", "—", cited(S, "B4")),
         "B4": ("apply", "Apply(훅 포함) → 303 + a216 안내", "—", cited(S, "B4")),
-        "B5": ("Apply 오류", "—", "(B6 또는 writeOptimizationApplyError, return 203)", cited(S, "B5")),
-        "B6": ("훅 실패 · 훅 뒤 commit 실패", "500 거절 화면", "return(200)", cited(S, "B6")),
+        "B5": ("Apply 오류", "—", "(B6 또는 writeOptimizationApplyError, return 204)", cited(S, "B5")),
+        "B6": ("훅 실패 · 훅 뒤 commit 실패", "500 거절 화면", "return(201)", cited(S, "B6")),
         "B7": ("rollback-preview", "PreviewRollback → preview", "—", cited(S, "B7")),
-        "B8": ("rollback 파싱 실패", "—", "return(212)", cited(S, "B8")),
-        "B9": ("PreviewRollback 오류", "—", "return(219)", cited(S, "B9")),
+        "B8": ("rollback 파싱 실패", "—", "return(213)", cited(S, "B8")),
+        "B9": ("PreviewRollback 오류", "—", "return(220)", cited(S, "B9")),
         "B10": ("preview", "Preview → preview", "—", cited(S, "B10")),
-        "B11": ("preview 필드 파싱 실패", "—", "return(229)", cited(S, "B11")),
-        "B12": ("Preview 오류", "—", "return(237)", cited(S, "B12")),
+        "B11": ("preview 필드 파싱 실패", "—", "return(230)", cited(S, "B11")),
+        "B12": ("Preview 오류", "—", "return(238)", cited(S, "B12")),
     },
     calls=[
-        ("`commonPolicyCommitHook`", "seam 의 Save 를 한 번 부르는 훅(nil seam → nil)", "—", "AST 195"),
-        ("`c.opts.Optimization.Apply`", "적용(훅은 store 안 commit 직전)", "오류 분류는 B5 · B6", "AST 192"),
-        ("`c.writeCommonPolicyCommitError`", "ErrExternalCommitFailed · ErrCommitAfterExternal → 500", "그 밖 false", "AST 199"),
-        ("`c.commonPolicyApplyNotice`", "결과 안내", "—", "AST 205"),
+        ("`commonPolicyCommitHook`", "seam 의 Save 를 한 번 부르는 훅(nil seam → nil)", "—", "AST 196"),
+        ("`c.opts.Optimization.Apply`", "적용(훅은 store 안 commit 직전), ctx 는 WithoutCancel", "오류 분류는 B5 · B6", "AST 193"),
+        ("`c.writeCommonPolicyCommitError`", "ErrExternalCommitFailed · ErrCommitAfterExternal → 500", "그 밖 false", "AST 200"),
+        ("`c.commonPolicyApplyNotice`", "결과 안내", "—", "AST 206"),
     ],
     mutations="- 쓰기는 `Optimization.Apply` 한 곳(이력 tx + 훅의 config Save).",
     safety="- 경계: apply 갈래만. rollback · preview 갈래 무변경.\n- High-risk impact: yes — 콘솔 적용이 config(다음 엔진 기동의 공통 정책)에 닿는 유일한 경로.",
