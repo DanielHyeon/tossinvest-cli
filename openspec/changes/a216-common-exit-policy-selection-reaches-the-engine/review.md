@@ -30,3 +30,15 @@
 | 미확인 | 엔진 자식 프로세스의 `--config-dir` | 1.3b(다) — 다르면 전제 붕괴, Manager 보고 |
 
 2회차(마지막) proposal-freeze 리뷰는 1.3b 결과와 r1 문서로 받는다.
+
+### 1.3b 보고 처분 (Manager, 2026-12-02)
+
+전제 (다) 참 — 콘솔이 띄우는 엔진 자식은 `engineArgs(root)` 로 같은 `--config-dir` 를 받는다(`engineproc.go:291-300`, 시험 `engineproc_test.go:122`), 운영 compose 도 같은 경로. (나) 훅은 877 CAS UPDATE 로 잡힌 SQLite 쓰기 잠금 안에서 돈다(코드·SQLite 의미론 근거, 관찰 아님). (라) `validateOptimizationForm` 편집 불필요 — 번들 제거.
+
+| # | 보고 | 처분 |
+|---|---|---|
+| 1 | floor-only 판정 함수가 비공개 | 새 파일의 공개 감싸개(기존 본문 무편집) |
+| 2 | 훅 성공 뒤 commit 실패 문구를 고를 수단 없음 | store 가 `ErrCommitAfterExternal` 로 감싸 돌려줌 |
+| 3 | `ErrExternalCommitFailed` 문구·상태 | 둘 다 500, 문구는 design D2 |
+| 4 | typed-nil `*Store` 기존 결함 | 범위 밖 — issues(4.6) |
+| 권고 | 동시 적용 시험은 패자 갈래까지 단언하지 말 것 | 수용 — 「하나만 성공 · Save 1 회」만 단언 |

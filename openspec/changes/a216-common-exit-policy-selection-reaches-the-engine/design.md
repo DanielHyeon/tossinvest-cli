@@ -27,7 +27,11 @@ config seam (cmd/tossctl/exitpolicysettings.go): validate → flock → splice �
 - **Replayed 갈래는 훅에 닿지 않는다**(`:766-772` 가 훅보다 앞에서 반환) — 재전송·만료·미확인 요청은 config 를 쓰지 않는다(리뷰 P0-1).
 - 콘솔 `apply` 갈래가 훅을 넘긴다: `next.Desired["exit.common-policy"]` 를 `strings.TrimSpace` 한 값(없으면 빈 값 = RATCHET)으로 `ExitPolicies.Save` 를 **정확히 한 번**. 값 비교·`Load` 없음 — preview 가 같은 값을 거절하므로(store preview B12) 적용은 늘 값을 바꾼다. config 가 이미 같은 값이어도 저장(audit 의 Old=New 한 줄 — 수용).
 - 직렬화: 훅은 SQLite 쓰기 tx 가 열린 동안 돈다 — 두 탭의 적용은 tx 단위로 직렬화되고, 늦은 쪽은 CAS(`:790`)에서 거절된다(리뷰 P1-7 의 경합 창 제거). 구현 1.x 에서 `BeginTx(ctx, nil)` 의 SQLite 잠금 시점(쓰기 시작 시 RESERVED)을 확인해 훅이 쓰기 잠금 뒤에 있음을 시험으로 고정한다.
-- 남는 창: 훅(Save) 성공 뒤 `tx.Commit()` 이 실패하면 config 는 바뀌고 스냅숏은 그대로다. 그 오류 안내는 「config 는 저장되었을 수 있음 — 화면의 『다음 기동 값』을 확인」을 말한다. 화면은 config 를 진실로 보여 준다(D3). 발생 조건은 SQLite commit 실패(디스크) — 수용, issues 에 기록.
+- 남는 창: 훅(Save) 성공 뒤 `tx.Commit()` 이 실패하면 config 는 바뀌고 스냅숏은 그대로다. 화면은 config 를 진실로 보여 준다(D3). 발생 조건은 SQLite commit 실패(디스크) — 수용, issues 에 기록.
+- 오류 두 개를 store 가 구분해 돌려준다(Manager 결정 2026-12-02, 1.3b 보고 #2·#3 — 콘솔 플래그가 아니라 store 가 안다):
+  - `ErrExternalCommitFailed` — 훅이 실패해 rollback 함(원인 감쌈). 콘솔: **500**, 「config 저장 실패 — 적용되지 않음(최적화 이력 불변, 엔진에 닿지 않음). 사유: … 다시 시도하라.」
+  - `ErrCommitAfterExternal` — 훅은 성공했고 그 뒤 `tx.Commit()` 이 실패함(원인 감쌈). 콘솔: **500**, 「config 는 저장되었을 수 있음 — 최적화 이력 확정 실패. 아래 『다음 기동 값』을 확인하라.」(기본 갈래의 「아무것도 변경되지 않았다」를 쓰지 않는다.)
+  - 훅이 없을 때 `tx.Commit()` 실패는 기존 그대로.
 - `ExitPolicies` 가 nil(생산에선 없음 — edit-surface 전제 (a), 시험·개발 조립)이면 훅 없이 적용하고 결과 안내가 「config seam 미배선 — 엔진에 닿지 않음」을 말한다. 기존 seam 없는 apply 시험 3 개의 성공 기대 유지.
 - 되돌리기 적용도 같은 `apply` 갈래 — 빈 값 저장은 `ExitPolicy.validate` 가 받는다(`config/engine.go:76-80`).
 
@@ -53,7 +57,7 @@ config seam (cmd/tossctl/exitpolicysettings.go): validate → flock → splice �
 ### D4. preview 는 실제 before 를 보여 준다
 
 정본 「위험 설정은 before/after 확인을 요구한다」(operator-console:556-557, contextual 키)를 지키기 위해, preview 화면에 스냅숏 기준 before 와 함께 **「다음 기동 값(config) = 실제로 바뀌는 before」** 를 표시하고, 편입 floor-only 토글이 그 after 에서 유효/무시인지(리뷰 P1-8)를 읽기 전용으로 표시한다. 확인 방식은 기존 그대로(체크·대기, 확인 문구 입력 없음 — 정본 MUST NOT · 사용자 지시).
-- floor-only 판정은 기존 `config` 의 규칙(`a208_floor_only_ignored.go:13-24`)을 그대로 부른다 — 새 규칙 없음. 값은 기존 adoption 설정 seam 의 Load 로 읽고, 모르면 「알 수 없음」.
+- floor-only 판정은 기존 `config` 의 규칙(`a208_floor_only_ignored.go:13-24` 의 비공개 `floorOnlyIgnoredReason`)을 **새 파일의 공개 감싸개**로 부른다 — 기존 본문 무편집, 새 규칙 없음(Manager 결정 2026-12-02, 1.3b 보고 #1). 값은 기존 adoption 설정 seam(`c.opts.Settings.Load` — `FloorOnlyExit` 는 채워지고 `FloorOnlyIgnored` 는 기동 때만 채워지므로 감싸개로 다시 판정)으로 읽고, 모르면 「알 수 없음」.
 - 결과 안내와 카드에도 같은 floor-only 한 줄.
 
 ### D5. 실행 중 엔진 값은 기존 읽기 RPC 로
@@ -73,7 +77,7 @@ config seam (cmd/tossctl/exitpolicysettings.go): validate → flock → splice �
 
 1. 적용 성공 → 훅에서 Save 정확히 1 회, 인자 = trim 된 결과 desired. preview 단계 Save 0.
 2. 재전송(Replayed)·만료·notBefore 전·미확인·CAS 충돌·CSRF 누락·GET → Save 0, config·audit 불변.
-3. 훅 오류(Save 실패) → 적용 실패, 스냅숏 버전 불변(rollback), 안내에 실패 사유.
+3. 훅 오류(Save 실패) → `ErrExternalCommitFailed`·500·스냅숏 버전 불변(rollback)·안내 문구; 훅 성공 뒤 commit 실패(시험용 실패 주입) → `ErrCommitAfterExternal`·500·「config 는 저장되었을 수 있음」 문구.
 4. rollback 으로 키 제거 → Save 1 회, 빈 값.
 5. 두 적용 동시 → 하나만 성공(CAS), Save 1 회 — 훅이 쓰기 잠금 뒤에서 돈다.
 6. seam nil → 적용 성공 + 「config seam 미배선」 안내.
@@ -88,4 +92,5 @@ config seam (cmd/tossctl/exitpolicysettings.go): validate → flock → splice �
 - 훅 성공 뒤 commit 실패의 창(D2) — 수용, issues.
 - 콘솔이 띄우는 엔진 자식 프로세스가 같은 `--config-dir` 를 받는지(spawn 인자)는 미확인 — 구현 1.3b 에서 확인, 다르면 이 change 의 전제가 깨지므로 Manager 에게 보고.
 - HTTP API `/api/v1/optimization` 은 계속 스냅숏 desired 와 거짓 effective 를 낸다(`httpapi_reader.go:478`) — 범위 밖, issues.
+- 최적화 DB 열기 실패 시 타입만 있는 nil `*Store` 가 `Options.Optimization` 에 들어가 nil 판정이 거짓이 됨(`cmd/tossctl/console.go:262-265,433`, 기존 결함, 1.3b 보고 #4), 사람이 `--config-dir` 없이 `docker exec … engine run` 하면 다른 config 를 읽음(이미지 `XDG_CONFIG_HOME`) — issues.
 - `installBytes` fsync 없음, 스냅숏 `EffectiveEntry` 표시는 엔진과 무관, `?notice=` 쿼리 렌더(가짜 안내 가능 — 화면 상태가 진실) — issues.
