@@ -1,0 +1,176 @@
+# codegraph 1.6.7 CLI, index=/mnt/D/Axipient/workspace/TossOS/.codegraph (primary checkout HEAD 4552d55d92b7a19689c6e8bf64eaeab82038409f, status 'Index is up to date', 2026-12-02)
+# MCP codegraph_explore 는 v1.6.0 잔존 서버라 'Cannot find module ../index' 로 실패 → CLI 사용
+
+$ codegraph callers -p /mnt/D/Axipient/workspace/TossOS -l 40 SaveEngineExitPolicy
+
+Callers of "SaveEngineExitPolicy" (3):
+
+method Service::SaveEngineExitPolicy (go) — internal/config/exit_policy_io.go:32
+method      Save
+  cmd/tossctl/exitpolicysettings.go:24
+
+function    TestSaveCommonExitPolicyChangesOnlyItsValueBlock
+  internal/config/exit_policy_io_test.go:47
+
+function    TestSaveUnknownCommonExitPolicyChangesNothing
+  internal/config/exit_policy_io_test.go:69
+
+
+$ codegraph callers -p /mnt/D/Axipient/workspace/TossOS -l 40 LoadRawEngineExitPolicy
+
+Callers of "LoadRawEngineExitPolicy" (3):
+
+method Service::LoadRawEngineExitPolicy (go) — internal/config/exit_policy_io.go:11
+method      Load
+  cmd/tossctl/exitpolicysettings.go:19
+
+method      Save
+  cmd/tossctl/exitpolicysettings.go:23
+
+function    TestSaveCommonExitPolicyChangesOnlyItsValueBlock
+  internal/config/exit_policy_io_test.go:50
+
+
+$ codegraph callers -p /mnt/D/Axipient/workspace/TossOS -l 40 newExitPolicySettingsSeam
+
+Callers of "newExitPolicySettingsSeam" (2):
+
+function newExitPolicySettingsSeam (go) — cmd/tossctl/exitpolicysettings.go:10
+function    consoleExitPolicySettingsSeam
+  cmd/tossctl/console.go:645
+
+function    TestExitPolicySeamSavesAuditsAndPreservesUnrelatedConfig
+  cmd/tossctl/exitpolicysettings_test.go:21
+
+
+$ codegraph callers -p /mnt/D/Axipient/workspace/TossOS -l 40 consoleExitPolicySettingsSeam
+
+Callers of "consoleExitPolicySettingsSeam" (1):
+
+function consoleExitPolicySettingsSeam (go) — cmd/tossctl/console.go:644
+function    runConsole
+  cmd/tossctl/console.go:432
+
+
+$ codegraph callers -p /mnt/D/Axipient/workspace/TossOS -l 40 handleOptimizationSave
+
+Callers of "handleOptimizationSave" (1):
+
+method Console::handleOptimizationSave (go) — internal/console/optimization.go:187
+method      routes [references]
+  internal/console/console.go:834
+
+
+$ codegraph callers -p /mnt/D/Axipient/workspace/TossOS -l 40 selectedCommonPolicy
+
+Callers of "selectedCommonPolicy" (1):
+
+function selectedCommonPolicy (go) — internal/console/settings_tabs.go:259
+method      commonPolicySummary
+  internal/console/settings_tabs.go:251
+
+
+$ codegraph callers -p /mnt/D/Axipient/workspace/TossOS -l 40 commonPolicySummary
+
+Callers of "commonPolicySummary" (1):
+
+method Console::commonPolicySummary (go) — internal/console/settings_tabs.go:231
+method      strategyEntries
+  internal/console/settings_tabs.go:215
+
+
+$ codegraph callers -p /mnt/D/Axipient/workspace/TossOS -l 40 CommonPolicyFieldDescriptor
+
+Callers of "CommonPolicyFieldDescriptor" (3):
+
+function CommonPolicyFieldDescriptor (go) — internal/exitpolicy/common_policy.go:193
+function    CoreRegistry
+  internal/optimization/providers.go:14
+
+function    TestCommonPolicyDescriptorsAreServerAuthoritative
+  internal/exitpolicy/snapshot_test.go:242
+
+function    TestA208FloorOnlyCopyIsNotSelectable
+  internal/exitpolicy/a208_adopted_floor_only_test.go:103
+
+
+$ codegraph callers -p /mnt/D/Axipient/workspace/TossOS -l 40 CoreRegistry
+
+Callers of "CoreRegistry" (9):
+
+function CoreRegistry (go) — internal/optimization/providers.go:13
+function    openHTTPAPIResources
+  cmd/tossctl/httpapi.go:638
+
+function    newConsoleOptimizationCommander
+  cmd/tossctl/optimization.go:56
+
+function    newFakeOptimizationCommander
+  internal/console/optimization_lifecycle_test.go:25
+
+function    TestCoreRegistryCoversExactApprovedSettingmetaManifest
+  internal/optimization/registry_test.go:166
+
+function    TestA154ActualOptimizationDatabaseUnchanged
+  internal/console/a154_hypothetical_http_test.go:89
+
+function    a108SnapshotReader
+  cmd/tossctl/a108_the_aggregate_snapshot_outlives_the_strategy_read_test.go:78
+
+function    TestHTTPAPIApplicationsCannotApplyCurrentContextualProtectionField
+  cmd/tossctl/httpapi_mutation_test.go:77
+
+function    newReviewOptimizationStore
+  internal/console/optimization_review_block_test.go:23
+
+method      Optimization
+  internal/httpapi/router_contract_test.go:51
+
+
+$ codegraph callers -p /mnt/D/Axipient/workspace/TossOS -l 40 NewStrategyExitPolicySnapshot
+
+Callers of "NewStrategyExitPolicySnapshot" (11):
+
+function NewStrategyExitPolicySnapshot (go) — internal/journal/strategy_protection_policy.go:18
+method      NewPairedStrategyEntryProductionAssembly
+  internal/app/engine/strategy_entry_supervisor.go:366
+
+method      collectStrategyFirstLegAuthority
+  internal/app/engine/strategy_account_first_leg_authority.go:302
+
+function    qFinalCampaignFirstLegIssuanceFixture
+  internal/execgw/riskguardian_account_base_testseam_test.go:383
+
+function    TestA150AdmittedProtectionMatchesExitSnapshot
+  internal/app/engine/a150_exit_policy_test.go:9
+
+function    TestQFinalCampaignFirstLegProjectsGuardianOwnedLineageAllEightLanes
+  internal/execgw/riskguardian_account_base_testseam_test.go:138
+
+function    TestA150ProjectionBindsExitPolicyAndRetainsV3
+  internal/journal/a150_strategy_projection_test.go:41
+
+function    a150BindFixture
+  internal/journal/a150_fixture_test.go:135
+
+function    TestQFinalCampaignFirstLegRejectsTamperWithoutWritesPairedKRUS
+  internal/execgw/riskguardian_account_base_testseam_test.go:280
+
+function    a150RatchetPolicyFixture
+  internal/app/engine/a150_policy_fixture_test.go:6
+
+function    strategyflowFirstLegFixture
+  internal/journal/strategyflow_projection_test.go:155
+
+function    a150V4FirstLegFixture
+  internal/journal/a150_strategy_projection_test.go:84
+
+
+$ codegraph callers -p /mnt/D/Axipient/workspace/TossOS -l 40 adoptionExitPolicyID
+
+Callers of "adoptionExitPolicyID" (1):
+
+function adoptionExitPolicyID (go) — internal/app/engine/a208_adoption_floor_only.go:26
+method      adoptOne
+  internal/app/engine/adoption.go:392
+

@@ -1,0 +1,138 @@
+{
+  "file": "cmd/tossctl/exitpolicysettings.go",
+  "source_sha256": "3794e1b47f3eb8d686b211e19b5a42cdc70a32039690ec78f57830db4216d12d",
+  "package": "main",
+  "function": "Save",
+  "receiver": "consoleExitPolicySettings",
+  "signature": "consoleExitPolicySettings.Save(params=1, results=1)",
+  "start": {
+    "line": 22,
+    "column": 1
+  },
+  "end": {
+    "line": 41,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 24,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 28,
+        "column": 2
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "if",
+      "at": {
+        "line": 31,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 25,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 40,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 23,
+        "column": 23
+      },
+      "text": "s.svc.LoadRawEngineExitPolicy"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 24,
+        "column": 12
+      },
+      "text": "s.svc.SaveEngineExitPolicy"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 31,
+        "column": 12
+      },
+      "text": "openAuditLog"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 34,
+        "column": 7
+      },
+      "text": "log.Record"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 23,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 24,
+        "column": 5
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 27,
+        "column": 2
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 29,
+        "column": 3
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 31,
+        "column": 5
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 34,
+        "column": 3
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}
