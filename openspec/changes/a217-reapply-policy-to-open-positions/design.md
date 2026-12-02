@@ -118,3 +118,11 @@
 - 거부되는 정상 입력: 고점이 +6% 이상인 편입 포지션의 BALANCED 재적용. 같은 포지션의 RUNNER · HYBRID_50 재적용은 허용. 콘솔은 그 버튼 대신 「고점이 BALANCED 최종 익절 지점(+6%)을 넘어 재적용 불가 — 현재 정책 유지」 한 줄.
 - 시험 §4 에 14. 고점 +7% 포지션의 BALANCED REAPPLY 거부(아무것도 안 씀) · 같은 포지션의 HYBRID_50 REAPPLY 허용 · 고점 +5.9% 의 BALANCED 허용. 변이에 「FinalTakeFull 거부 제거」.
 - 초과 매도(옛 정책이 더 낮은 트리거에서 판 뒤 새 rung 에서 잔량 비율을 또 팖)는 받아들인다 — 노출 감소 방향, 완료 보고에 남은 위험.
+
+## 9. 사용자 결정 A1 · B2 (2026-12-03)
+
+- **A1 — 편입 보호선 사본을 REAPPLY 대상에 넣는다.** 대상 목록(편입 포지션만) = 등록 3 정책 + `COMMON_LADDER_HYBRID_50_ADOPTED_FLOOR_ONLY`(콘솔 문구 「보호선만 · 익절 없음(하이브리드 50 사본)」). 해소 · identity 는 기존 `CommonLadderForPosition(id, adopted=true)` · `adoptedFloorOnlyIdentity` 를 쓴다 — 새 정책 정의 없음. `Request.Validate` 는 REAPPLY 에 한해 이 ID 를 받는다(OVERRIDE 는 그대로 3 개).
+- **M5 를 대체**: 사본으로 열린 행도 REAPPLY 할 수 있다. 단 **사본 행의 대상은 편입 해소 결과에 부분익절이 없는 정책만**(사본 자신 제외 → RUNNER 편입판 — `CommonLadderForPosition(RUNNER, true)` 는 부분 0). 부분익절이 있는 대상(BALANCED · HYBRID_50)은 거부 — exit-policy spec:1062 유지. 판정은 정책 ID 목록이 아니라 해소된 rung 의 `PartialRatio` 로.
+- B3 거부 규칙 · max 보호선 · M2 가드 등은 사본 대상에도 그대로. 사본은 `FinalTakeFull` 이 없어 B3 거부 대상이 아니다.
+- 시험 §4 에 15. 편입 HYBRID_50 행 → 사본 REAPPLY(이후 부분익절 발의 없음, rung · 보호선은 같은 표라 그대로), 16. 사본 행 → RUNNER 허용 · → BALANCED/HYBRID_50 거부, 17. 엔진 진입 행 → 사본 거부(기존 `adoptedFloorOnlyIdentity` 오류). 변이에 「사본 행 부분익절 대상 거부 제거」.
+- **B2 — 열린 포지션의 손절선만 올리는 기능은 별도 change**(a217 범위 밖, issues.md 후보). 근거 · 하한 · 승인 방식은 그 change 에서 정한다.

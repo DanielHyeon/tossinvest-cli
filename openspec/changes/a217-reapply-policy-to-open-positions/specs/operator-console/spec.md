@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: 종목별 관리 화면은 실제로 효과가 있는 정책 명령만 보인다
-콘솔 `/position-management` 는 재적용 가능한 외부 편입 MANAGED 행(LADDER · 편입 보호선 사본 아님 · 활성 격리 없음)에만 등록 정책별 REAPPLY 버튼(최종 전량 익절을 이미 지난 정책 제외)을 보여야 하고 (SHALL), 그 밖의 편입 행에는 재적용 불가 사유 한 줄을 보여야 하며 (SHALL), 엔진 진입 행에는 정책 변경 버튼 대신 「개시 때 정한 정책으로 끝까지 관리됨」을 보여야 한다 (SHALL). OVERRIDE · INHERIT 버튼은 어떤 행에도 그려서는 안 된다 (MUST NOT).
+콘솔 `/position-management` 는 재적용 가능한 외부 편입 MANAGED 행(LADDER · 활성 격리 없음)에만 등록 정책과 「보호선만 · 익절 없음」 사본별 REAPPLY 버튼(최종 전량 익절을 이미 지난 정책과, 사본 행에서 부분익절이 있는 정책 제외)을 보여야 하고 (SHALL), 그 밖의 편입 행에는 재적용 불가 사유 한 줄을 보여야 하며 (SHALL), 엔진 진입 행에는 정책 변경 버튼 대신 「개시 때 정한 정책으로 끝까지 관리됨」을 보여야 한다 (SHALL). OVERRIDE · INHERIT 버튼은 어떤 행에도 그려서는 안 된다 (MUST NOT).
 
 #### Scenario: 편입 행
 - **WHEN** 운영자가 HYBRID_50 이 적용된 외부 편입 MANAGED 행을 본다
