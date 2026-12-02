@@ -21,7 +21,7 @@
 - [x] 3.1 `make sdd-test`(tools · scripts Python 스위트), `make sdd-doctor`, `make sdd-check`(CodeGraph fingerprint 는 sdd-sync 로 갱신 — GBrain 단계가 빠진 sync), `openspec validate --strict`, `openspec validate --all`. 원문 `analysis/verify/`.
 - [x] 3.2 GBrain 부재 실측: PATH 에서 gbrain 을 뺀 셸(`env PATH=<gbrain 없는 PATH>`)로 doctor · sdd-check 를 돌려 rc 0 원문.
 - [x] 3.3 적대적 리뷰(다른 컨텍스트) → gstack review 1회 — `review.md`.
-- [ ] 3.4 Manager 독립 검증.
+- [x] 3.4 Manager 독립 검증. — Manager 독립 검증 PASS(2026-12-03, HEAD 79f204c9f): 브랜치=origin, Go diff 0, 삭제 5개 계약 일치, 비시험 코드 잔여 참조는 거부 목록만, gbrain 없는 PATH 에서 tools/sdd · scripts 시험 OK · doctor rc 0 · --no-gbrain rc 2 · strict valid · porcelain 0
 
 ## 4. 종결
 
