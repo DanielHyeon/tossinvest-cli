@@ -31,7 +31,7 @@ REAPPLY 뒤 보호선은 현재 값과 새 정책으로 계산한 값 중 큰 �
 - **THEN** 보호선은 10120 이 되고 감사에 하향 승인이 기록된다
 
 ### Requirement: 재적용할 수 없는 포지션은 아무것도 쓰지 않고 거부된다
-엔진 진입 포지션, RATCHET 포지션, a208 편입 보호선 사본 정책 포지션(floor_only_exit 토글 값과 무관 — 토글은 읽지 않는다), 같은 generation 에 활성 exit snapshot 격리가 있는 포지션, RELEASED · 미체결 exit · CLOSING · 완료 포지션, 현재와 같은 정책, 등록 밖 정책에 대한 REAPPLY 는 lifecycle · exit state · 감사를 쓰지 않고 거부해야 한다 (SHALL).
+엔진 진입 포지션, RATCHET 포지션, a208 편입 보호선 사본 정책 포지션(floor_only_exit 토글 값과 무관 — 토글은 읽지 않는다), 같은 generation 에 활성 exit snapshot 격리가 있는 포지션, RELEASED · 미체결 exit · CLOSING · 완료 포지션, 현재와 같은 정책, 등록 밖 정책, 그리고 대상 정책이 최종 전량 익절을 갖고 high-water 가 그 최종 rung 트리거 이상인 경우의 REAPPLY 는 lifecycle · exit state · 감사를 쓰지 않고 거부해야 한다 (SHALL).
 
 #### Scenario: 엔진 진입 포지션
 - **WHEN** 엔진이 진입한 포지션에 REAPPLY 를 요청한다
@@ -40,6 +40,10 @@ REAPPLY 뒤 보호선은 현재 값과 새 정책으로 계산한 값 중 큰 �
 #### Scenario: 격리된 포지션
 - **WHEN** 활성 exit snapshot 격리가 있는 편입 포지션에 REAPPLY 를 요청한다
 - **THEN** 거부하고 아무것도 쓰지 않으며 격리는 그대로다
+
+#### Scenario: 최종 전량 익절을 이미 지난 포지션
+- **WHEN** 진입가 10000, 고점 10700 인 편입 포지션을 최종 rung 트리거 +6% 에서 전량 익절하는 BALANCED 로 REAPPLY 한다
+- **THEN** 거부하고 아무것도 쓰지 않으며, 같은 포지션의 HYBRID_50 REAPPLY 는 허용된다
 
 #### Scenario: 미체결 청산
 - **WHEN** 미체결 exit 가 있는 편입 포지션에 REAPPLY 를 요청한다

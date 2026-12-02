@@ -19,7 +19,7 @@
   (사) a166 shapes · sites census, 콘솔 렌더 해시 등 편집 함수를 고정한 구조 시험, 뒤집힐 기존 시험 목록(최소 `TestUnsetDesiredAndEffectiveLabelsBothExplainInheritance`, 버튼 노출 시험).
 - [x] 1.4 편집 대상 기존 함수의 FLM/BTM 번들(pre-edit 판) — gate ⑤ 형식.
 - [ ] 1.5 `openspec validate a217-reapply-policy-to-open-positions --strict` 통과, proposal-freeze 적대 리뷰(다른 컨텍스트, 최대 2회) — `review.md`.
-- [ ] 1.6 Manager 1단계 검증 · freeze. **design D3 의 B3 해석에 대한 사용자 확인 전에는 3.x 를 시작하지 않는다.**
+- [ ] 1.6 Manager 1단계 검증 · freeze. B3 사용자 결정 「1」(2026-12-03, design §8) — 3.x 착수 허가는 r2 리뷰 처분 뒤.
 
 ## 2. Pre-Edit
 
