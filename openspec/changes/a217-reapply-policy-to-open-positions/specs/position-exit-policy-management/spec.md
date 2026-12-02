@@ -31,7 +31,7 @@ REAPPLY 뒤 보호선은 현재 값과 새 정책으로 계산한 값 중 큰 �
 - **THEN** 보호선은 10120 이 되고 감사에 하향 승인이 기록된다
 
 ### Requirement: 재적용할 수 없는 포지션은 아무것도 쓰지 않고 거부된다
-엔진 진입 포지션, RATCHET 포지션, RELEASED · 미체결 exit · CLOSING · 완료 포지션, 현재와 같은 정책, 등록 밖 정책에 대한 REAPPLY 는 lifecycle · exit state · 감사를 쓰지 않고 거부해야 한다 (SHALL).
+엔진 진입 포지션, RATCHET 포지션, a208 편입 보호선 사본 정책 포지션, RELEASED · 미체결 exit · CLOSING · 완료 포지션, 현재와 같은 정책, 등록 밖 정책에 대한 REAPPLY 는 lifecycle · exit state · 감사를 쓰지 않고 거부해야 한다 (SHALL).
 
 #### Scenario: 엔진 진입 포지션
 - **WHEN** 엔진이 진입한 포지션에 REAPPLY 를 요청한다

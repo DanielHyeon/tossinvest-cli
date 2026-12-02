@@ -81,3 +81,14 @@
 - D3 의 B3 해석(위) — 사용자 확인 전에는 구현(3.x)을 시작하지 않는다.
 - 엔진 진입 포지션은 계속 개시 정책으로 끝까지 간다.
 - 스키마 v37 은 롤백 이미지(v36)를 백업 복원 없이 못 쓰게 한다.
+
+## 6. Manager 결정 (2026-12-03, 1.3 보고 `analysis/edit-surface.md` §8) — 위 D1~D7 과 다르면 이 절이 우선
+
+- **M1 계산(가)**: P_new 와 새 rung 은 `exitpolicy.EvaluateLadder` 를 새 정책 · `ActivatedRung=NoRung` · 관측가=high_water · `Baseline=initial_stop` 으로 불러 `NextState` 에서 얻는다(Action 은 버림). D3 표에 `snapshot_status='SEED'` 를 더한다(없으면 `scanExitStateResult` 가 행을 손상으로 본다).
+- **M2 늦은 판정 가드(나 · 5)**: 정책 identity 비교 대신 **lifecycle version** 으로 막는다. 판정은 자기가 읽은 lifecycle version 을 들고 가고, `recordExitJudgementTx` 는 현재 version 과 다르면 거부한다(기존 `ExpectedLifecycle` generation 검사 옆 한 갈래). REAPPLY 는 version 을 올리므로 A→B 와 A→B→A 둘 다 막힌다.
+  - 거부되는 정상 입력: 운영자 정책 명령(OVERRIDE · INHERIT · REAPPLY)이 커밋되기 전에 읽고 그 뒤에 기록되는 판정. 판정 격리 해제는 lifecycle 을 안 바꾸므로 해당 없음(position-exit-policy-management spec).
+  - **비용(안전 불변식 4)**: 그 창에 겹친 손절 판정은 다음 관측 주기로 한 번 미뤄진다. 다음 주기는 새 상태로 다시 판정한다. 받아들이면 보호선이 승인 없이 내려가므로(1.3 실험: 70700→70000) 이 가드를 둔다. 완료 보고에 남은 위험으로 적는다.
+- **M3 preview-before 비교(2)**: exit 진행 기대값은 `positionpolicy.State` 에 넣지 않는다. REAPPLY 요청에만 있는 필드로 capability 에 묶이고, `ApplyPositionPolicy` 쓰기 tx 안에서 현재 행과 비교해 다르면 아무것도 안 쓰고 거부한다. 다른 명령의 `Apply` B4 · B6 는 그대로.
+- **M4 감사 저장(바)**: 먼저 **스키마 무변경**을 시도한다 — REAPPLY 의 before/after 를 exit 이벤트 `REAPPLIED` 행(action CHECK 없음)에 담고, lifecycle version 증가에 `position_policy_events` 행이 꼭 있어야 하는지(읽는 쪽 · 시험)를 확인한다. 꼭 있어야 하면 (c) 동반 표 `position_policy_reapply_events`(기존 표 무편집, `PositionPolicyAudit` 가 둘을 합쳐 읽음)로 v37. 제자리 재작성(a)과 이름 바꿔 보존(b)은 쓰지 않는다. 어느 쪽인지 3.1 전에 Manager 에게 보고.
+- **M5 floor-only 사본 행(3)**: a208 편입 보호선 사본(`IsAdoptedFloorOnlyPolicyID`)으로 열린 행은 REAPPLY 를 거부하고 버튼을 그리지 않는다(exit-policy spec:1062 SHALL NOT 유지). D1 의 거부 목록에 더한다. 정상 입력 중 거부되는 것: floor-only 토글을 켠 채 편입된 HYBRID_50 포지션 전부.
+- **M6 a100 충돌(라)**: main 에는 브로커 보호 주문이 배선돼 있지 않다(생산 호출자 0). 진행 중 a100 D9 의 「baseline 단조 상속 · 후퇴 거부」는 a217 의 승인 하향과 충돌한다 — a217 `issues.md` 에 적고, a100 재개 때 Manager 가 a100 design 에 반영한다. a217 은 a100 문서를 고치지 않는다.
