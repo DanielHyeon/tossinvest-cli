@@ -1,4 +1,4 @@
-$ go test -c -cover -covermode=set -coverpkg=./internal/journal,./internal/positionpolicy -o /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/cov2/journal.cover.test ./internal/journal
+$ go test -c -cover -covermode=set -coverpkg=./internal/journal,./internal/positionpolicy -o /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/cov/journal.cover.test ./internal/journal
 rc=0
 
 journal TestPositionPolicyOverrideCASAndAuditAreAtomic rc=0 coverage: 2.2% of statements in ./internal/journal, ./internal/positionpolicy
@@ -105,12 +105,12 @@ journal TestForeignKeysRejectOrphanAttempt rc=0 coverage: 0.8% of statements in 
 journal TestStrictTablesRejectWrongType rc=0 coverage: 0.8% of statements in ./internal/journal, ./internal/positionpolicy
 journal TestLineageEdgeUniqueness rc=0 coverage: 0.8% of statements in ./internal/journal, ./internal/positionpolicy
 journal TestSchemaIndexes rc=0 coverage: 0.8% of statements in ./internal/journal, ./internal/positionpolicy
-$ go test -c -cover -covermode=set -coverpkg=./internal/positionpolicy -o /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/cov2/positionpolicy.cover.test ./internal/positionpolicy
+$ go test -c -cover -covermode=set -coverpkg=./internal/positionpolicy -o /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/cov/positionpolicy.cover.test ./internal/positionpolicy
 rc=0
 
 positionpolicy TestDescriptorPinsSafeDefaultsAndStopRegistry rc=0 coverage: 7.0% of statements in ./internal/positionpolicy
 positionpolicy TestUnsetDesiredAndEffectiveLabelsBothExplainInheritance rc=0 coverage: 3.5% of statements in ./internal/positionpolicy
-$ go test -c -cover -covermode=set -coverpkg=./internal/app/engine,./internal/positionpolicy -o /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/cov2/engine.cover.test ./internal/app/engine
+$ go test -c -cover -covermode=set -coverpkg=./internal/app/engine,./internal/positionpolicy -o /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/cov/engine.cover.test ./internal/app/engine
 rc=0
 
 engine TestPositionPolicyRuntimeReturnsStartupEffectiveAndSanitizedBlocks rc=0 coverage: 0.3% of statements in ./internal/app/engine, ./internal/positionpolicy
@@ -157,7 +157,7 @@ engine TestRetentionIsAsynchronousAndCannotTightenTheMode rc=0 coverage: 3.3% of
 engine TestAFailedSweepDoesNotPropagate rc=0 coverage: 3.3% of statements in ./internal/app/engine, ./internal/positionpolicy
 engine TestNewSelfOpenedStateSnapshotsTheObserverCommonPolicy rc=0 coverage: 3.8% of statements in ./internal/app/engine, ./internal/positionpolicy
 engine TestStoredPolicyWinsOverLaterObserverCommonPolicy rc=0 coverage: 4.5% of statements in ./internal/app/engine, ./internal/positionpolicy
-$ go test -c -cover -covermode=set -coverpkg=./internal/console,./internal/positionpolicy -o /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/cov2/console.cover.test ./internal/console
+$ go test -c -cover -covermode=set -coverpkg=./internal/console,./internal/positionpolicy -o /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/cov/console.cover.test ./internal/console
 rc=0
 
 console TestPositionManagementIsInputFreeResponsiveAndExplicit rc=0 coverage: 11.2% of statements in ./internal/console, ./internal/positionpolicy

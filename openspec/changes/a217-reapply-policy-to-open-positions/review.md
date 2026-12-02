@@ -239,3 +239,48 @@ M3 비교 집합에 `high_water` 가 있어, 새 고점이 주기마다 갱신�
 - **`Request.Validate` 를 REAPPLY 에 한해 사본 허용**: 현재 B4(model.go:163-169)는 PolicyID 를 OVERRIDE 에만, `CommonPolicyByID` 로만 받는다 — REAPPLY 갈래를 새로 두고 OVERRIDE 갈래는 그대로 두면 「OVERRIDE 는 그대로 3 개」가 지켜진다. 변이 목록에 「OVERRIDE 가 사본 ID 를 받음」 하나를 더하면 경계가 못 박힌다(P3, G5 에 묶음).
 - **관찰(결함 아님, 사용자 확인용)**: 편입 HYBRID_50 행을 사본으로 바꾸면 사본 행 규칙 때문에 HYBRID_50 · BALANCED 로는 다시 못 돌아간다(RUNNER 또는 RELEASE → READOPT 만). 콘솔의 「재적용 불가 — 사유」 한 줄이 이 일방향을 말해야 운영자가 놀라지 않는다.
 - **B2(손절선만 올리기)**: 범위 밖 · issues.md 후보로 둔 것에 이견 없음.
+
+## Pre-Edit Gate (task 2.1 — 구현자 Opus, 2026-12-03, HEAD `e60610e39`)
+
+```text
+- change id / task id: a217-reapply-policy-to-open-positions / 2.1 → 3.x
+- 편집할 기존 함수(본문) — 번들은 analysis/function-logic/(편집 전 판):
+  journal  Journal.ApplyPositionPolicy(position_policy.go — lifecycle 쓰기 · hook 뒤 REAPPLY 조기 반환 한 갈래,
+           나머지 갈래 무편집), previewPositionPolicy(B3 미체결/CLOSING 거부에 REAPPLY 포함 + REAPPLY case),
+           Journal.PreviewPositionPolicy(REAPPLY 면 exit 행을 읽어 Preview.Reapply 를 붙임 — 새 번들),
+           Journal.recordExitJudgementTx(lifecycle SELECT 에 version, B24 옆 version 비교 한 갈래 — M2),
+           Journal.OpenExitStateResults(version 열을 더한 SELECT · scan 감싸개 — M7),
+           Journal.ExitState(openState 경로의 version 원천 — G1, 새 번들),
+           Journal.PositionPolicyAudit(동반 표 합쳐 읽기 — M7), 시험 TestSchemaTablesAndColumns(표 목록)
+  positionpolicy  Request.Validate(REAPPLY action/reason · 대상 = 등록 3 + 편입 보호선 사본 · Reapply 필드는 REAPPLY 만 — §9),
+           State.EffectiveLabel(「저장된 정책 없음」), 시험 TestUnsetDesiredAndEffectiveLabelsBothExplainInheritance
+  engine   PositionPolicyCommandService.Apply(하향 REAPPLY 확인 필수 — F4 · G3), .issueCapability(하향 REAPPLY 3 초 +
+           preview 의 exit 진행 기대값을 요청에 결속 — M3), ExitObserver.record(판정에 lifecycle version 을 늘 실음 — M2 · G1)
+  console  Console.handlePositionManagement(행 action 을 새 함수 호출로 — OVERRIDE · INHERIT 버튼 제거, REAPPLY · 사유 줄 ·
+           엔진 진입 문구), reasonForPolicyAction(REAPPLY reason), Console.handlePositionPolicyPreview(하향이면 두 번째
+           Preview 로 「낮춰 적용」 capability 를 따로 받음 — F4), 시험 3 개(edit-surface (사) 표)
+- 편집 안 함(번들 3.3 에서 삭제): scanExitStateResult(scan 감싸개로 피함), PositionPolicyCommandService.prepare(REAPPLY 는
+  시세 읽기 없음), policyAction · policyTokenPayload.request(하향 플래그는 token 이 아니라 두 번째 Preview 요청이 실음),
+  writePositionPolicyError(새 오류는 기존 sentinel 을 감쌈), PositionPolicyCommandService.Preview · verifyCapability,
+  exitloop.go 의 record 밖 전부, resetExitStateForReadoptTx, exit 이벤트 열거 3 곳(edit-surface (다)), RefreshExitObservation
+- 선언 · 상수: positionpolicy ActionReapply · ReasonPolicyReapply · Request.Reapply · Preview.Reapply 와 새 타입,
+  journal ExitState.LifecycleVersion · ExitJudgement.LifecycleVersion(*int64) · ExitEventReapplied, SchemaVersion 37 ·
+  migrations 항목, 템플릿 문자열
+- 새 파일: internal/positionpolicy/a217_reapply.go(계획 순수 함수 — 콘솔 · 원장이 같은 함수),
+  internal/journal/a217_reapply.go(읽기 · 쓰기 tx 헬퍼 · v37 DDL · version SELECT), internal/console/a217_reapply.go
+  (행 action · preview 보조)
+- 불변식: (1) REAPPLY 는 한 tx(lifecycle CAS → exit UPDATE → REAPPLIED 이벤트 → 동반 감사 → commit), 실패는 전부 롤백
+  (2) 진입가 · 초기 손절 · 초기 위험 · high-water · taken · lifecycle_generation · position_generation · ratchet_level 유지
+  (3) baseline = max(현재, P_new), 하향은 lower capability(확인 + 3 초)만 (4) P_new · 새 rung 은 EvaluateLadder 재사용(M1),
+  SEED · 13 증거 열 NULL (5) 쓰기 tx 안에서 preview 기대값 비교 · 활성 격리(instance_seq) · 손상 · 완료 · pending 거부
+  (6) 판정은 읽은 lifecycle version 을 늘 싣고(행 없음 = 0) 기록 tx 는 다르면 ErrExitLifecycleStale(M2)
+  (7) REAPPLIED 이벤트는 자유 열만 · proposed_intent_id 빈 값 (8) 토글 OFF = upstream — 운영자 명령 없으면 무동작
+- CodeGraph / CGC: analysis/codegraph-callers.txt(1.1, v1.6.7) · edit-surface(rg 전수). CodeGraphContext: not-applicable: CGC 미가동(2026-12-02)
+- FLM/BTM: analysis/function-logic/(편집 전 판, 1.4 + 이번 2 개 추가) → 3.3 재생성
+- 실패 시험 선행: yes — analysis/tdd/red.txt(3.1)
+- 설정 · DB · journal 변경: 스키마 v36 → v37(동반 표 position_policy_reapply_events 추가만, 기존 표 무편집 — M7).
+  rollback = 커밋 revert. **배포 뒤 롤백은 백업 복원 2 단계** — v37 저널은 v36 이미지가 ErrSchemaTooNew 로 거부하므로
+  마이그레이션 전 자동 백업(backup.go)으로 저널을 되돌린 뒤 롤백 이미지를 띄움(그 사이 REAPPLY 기록은 사라짐).
+- §0 안전 불변식: 손절 즉시성 — 해제 단계 없음, M2 거부는 한 주기 지연(남은 위험), 보호선 하향은 명시 승인만,
+  LIVE 주문 시험 0, 운영 config · 저널 · 콘솔 무접촉(시험은 임시 경로 · 합성 값)
+```
