@@ -1,0 +1,32 @@
+# a216 Review
+
+## 1. Proposal-freeze 적대 리뷰 1회차 (2026-12-02, 다른 컨텍스트 Opus, HEAD `4c1453713`)
+
+판정: FIX-THEN-FREEZE — P0 1 · P1 9 · P2 9. 전제(엔진 기동 1회 config 로드, 콘솔 apply 의 config 미도달, HTTP API 원격 apply 는 이 키 403)는 리뷰어가 현재 HEAD 로 재확인함.
+
+### Manager 처분 (2026-12-02) — design r1
+
+| # | 지적 | 처분 |
+|---|---|---|
+| P0-1 | Replayed 갈래(`store.go:766-772`, 만료·확인·CAS 앞)의 옛 결과로 config 를 쓰면 되돌린 정책이 부활 | **수용 — 설계 변경.** config 저장을 `Store.apply` 의 commit 직전 훅으로(D2). Replayed 는 훅에 닿지 않음. 시나리오·변이 추가 |
+| P1-1 | 선택 표시(config)와 버튼 비활성이 한 필드라 정렬 경로가 막힘 | 수용 — 선택 표시 = config, 비활성 = 스냅숏 desired(D3), delta 에 명시 |
+| P1-2 | D5 가 운영자가 고른 적 없는 빈 초기 스냅숏을 config 에 씀 | **D5 삭제로 소멸**(새 가드 불필요) |
+| P1-3 | D5·D2 가 「위험 설정 before/after 확인」 위반, preview 의 before 가 실제와 다름 | D5 삭제로 (a) 소멸. (b) 수용 — preview 에 실제 before(config) 표시(D4). 체크박스 추가 안 함(사용자 「확인 문구 금지」·정본 MUST NOT) |
+| P1-4 | delta 가 D3 와 모순, 정본 1512-1514 와 충돌인데 ADDED 만 | 수용 — 훅 설계로 「저장 실패 = 적용 실패」가 되어 SHALL 문장과 일치. 「정상 저장」 시나리오 MODIFIED |
+| P1-5 | 거짓 effective 가 새 엔진 값 옆에 남음 | 수용 — 기존 필드 행 재사용, effective = 엔진 값(D3) |
+| P1-6 | 모르는 값의 진리표 없음 | 수용 — D3 표와 시험 8 |
+| P1-7 | D5 의 본 적 없는 값, D2 의 Load-비교-Save 경합 | D5 삭제 + 훅이 SQLite 쓰기 tx 안 → 직렬화·CAS 로 해소. 잠금 시점은 1.3b(나)에서 확인. 새 mutex 불필요 |
+| P1-8 | 정책 변경이 a208 floor-only 를 조용히 켜고 끔 | 수용(읽기 전용 표시만, 규칙 불변) — preview·결과·카드(D4) |
+| P1-9 | 실측·시험이 운영 audit 오염 | 수용 — `TOSSOS_DATA_DIR`·임시 config dir 필수, mtime 확인(§3, tasks 4.3) |
+| P2-1 | 도달 불가 분기 | 수용 — 삭제 |
+| P2-2 | D4 trim | 수용 — 시험 7 은 공백 든 파일을 직접 씀 |
+| P2-3 | JSON 태그 고정·옛 엔진 JSON 시험 | 수용 — `common_policy`·`common_policy_known`, 시험 9 |
+| P2-4 | 최적화 핸들러가 PositionPolicies 전체 사용 | 수용 — Runtime 만 가진 지역 인터페이스 |
+| P2-5 | audit best-effort | issues(4.6) |
+| P2-6 | 재기동 안내가 자동 재시작·배포를 말하지 않음 | 수용 — 문구(D3) |
+| P2-7 | HTTP API 의 낡은 effective | issues(범위 밖) |
+| P2-8 | tasks 3.1 문구·issues 담당 task 없음 | 수용 — 3.1 정정, 4.6 추가 |
+| P2-9 | `?notice=` 가짜 안내 | issues. 화면 상태(D3)를 진실로 둠 |
+| 미확인 | 엔진 자식 프로세스의 `--config-dir` | 1.3b(다) — 다르면 전제 붕괴, Manager 보고 |
+
+2회차(마지막) proposal-freeze 리뷰는 1.3b 결과와 r1 문서로 받는다.

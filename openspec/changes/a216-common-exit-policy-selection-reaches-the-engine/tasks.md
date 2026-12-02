@@ -11,6 +11,7 @@
 - [x] 1.3 편집 표면 확정(`analysis/edit-surface.md`): 편집할 기존 함수 목록, 그 함수들을 고정하는 구조·census 시험 grep 전수(a166 shapes.json·sites.json, a163 렌더 해시, static_test.go capability 검사 :1012), 뒤집힐 기존 시험 목록(최소 `optimization_lifecycle_test.go:112` 계열). design 의 전제가 틀리면 문서를 고치지 말고 Manager 에게 보고.
 - [x] 1.4 편집 대상 기존 함수의 FLM/BTM 번들(pre-edit 판) — gate ⑤ 형식.
 - [ ] 1.4.1 (Manager 결정 2026-12-02, 1.3 보고 #5) 화면 문구를 고정한 a175 시험 함수 `TestExitPresetsCompareInOneTable` 의 FLM/BTM 번들(pre-edit 판). 검사 도구 경로는 `tools/logic-map/check_analysis.py`.
+- [ ] 1.3b (r1, Manager 결정 2026-12-02) 추가 편집 표면과 전제 확인 — `analysis/edit-surface.md` 갱신: (가) `Store.apply`(commit 직전 훅)·`ApplyRequest`·actorCommander 전달 경로, preview 렌더 경로(실제 before·floor-only 표시를 넣을 함수), floor-only 판정 함수(`internal/config/a208_floor_only_ignored.go`)와 콘솔이 adoption 값을 읽는 seam; (나) `BeginTx(ctx, nil)` 의 SQLite 잠금 시점 — 훅이 쓰기 잠금 뒤에서 도는지; (다) 콘솔이 띄우는 엔진 자식 프로세스가 같은 `--config-dir` 를 받는지(spawn 인자, 코드·compose) — 아니면 즉시 Manager 보고; (라) r1 로 `validateOptimizationForm` 편집이 불필요해졌는지(새 action 없음). 새로 편집할 기존 함수의 FLM/BTM pre-edit 번들, 더는 편집하지 않는 함수의 번들은 제거하거나 not-applicable 표시.
 - [ ] 1.5 `openspec validate a216-common-exit-policy-selection-reaches-the-engine --strict` 통과, proposal-freeze 적대 리뷰(다른 컨텍스트, 최대 2회) — `review.md`.
 - [ ] 1.6 Manager 1단계 검증·freeze.
 
@@ -20,17 +21,19 @@
 
 ## 3. RED → GREEN
 
-- [ ] 3.1 RED: design §4 의 1~9 시험(새 시험 파일 우선, 기존 `saves==0` 단언 뒤집기 포함) — 현재 HEAD 에서 실패 원문 `analysis/tdd/red.txt`.
-- [ ] 3.2 GREEN: design D2~D6 최소 구현. 새 함수는 새 파일. 한글 주석(의도·핵심 분기, 「~함」 종결).
+- [ ] 3.1 RED: design §4 의 1~10 시험(새 시험 파일 우선 — 뒤집힐 기존 시험은 0, edit-surface §5) — 현재 HEAD 에서 실패 원문 `analysis/tdd/red.txt`.
+- [ ] 3.2 GREEN: design D2~D5 최소 구현. 새 함수는 새 파일. 한글 주석(의도·핵심 분기, 「~함」 종결).
 - [ ] 3.3 편집 뒤 번들 AST·FLM·BTM 재생성, 기존 optimization·console·positionpolicy·engine 시험 통과.
 
 ## 4. 검증
 
 - [ ] 4.1 변이 원장(`analysis/mutation/`) — design §4 변이 전부, 닿음 확인·무변이 대조군 GREEN 뒤.
 - [ ] 4.2 선택 시험 원문, `make lint`, `openspec validate --strict`, `check_analysis.py --change a216-…`. 미실행 범위 기록.
-- [ ] 4.3 콘솔 실측(규칙 13): 임시 config·임시 스냅숏 DB 로 콘솔을 띄워 세 값·안내·버튼 렌더와 콘솔 오류 0 을 브라우저로 확인(주문·토글·승인 버튼 누르지 않음, 운영 콘솔 아님) — 스크린샷·요약 `analysis/verify/`.
+- [ ] 4.3 콘솔 실측(규칙 13): `TOSSOS_DATA_DIR`·임시 `--config-dir`·임시 스냅숏 DB 로(운영 audit 파일 mtime 을 전후로 재어 불변 확인 — design §3) 콘솔을 띄워 세 값·안내·버튼 렌더와 콘솔 오류 0 을 브라우저로 확인(주문·토글·승인 버튼 누르지 않음, 운영 콘솔 아님) — 스크린샷·요약 `analysis/verify/`.
 - [ ] 4.4 구현 적대 리뷰(다른 컨텍스트) → gstack review 1회 — `review.md`.
 - [ ] 4.5 Manager 독립 검증.
+
+- [ ] 4.6 `issues.md`: design §5 의 범위 밖 항목(commit 실패 창, HTTP API 의 낡은 effective, fsync, EffectiveEntry 표시, `?notice=`, audit best-effort)을 후속 후보로 기록.
 
 ## 5. 종결
 
