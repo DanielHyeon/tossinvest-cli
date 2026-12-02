@@ -1,15 +1,15 @@
 # Function Logic Map: `Journal.PositionPolicyAudit`
 
-- Source: `internal/journal/position_policy.go` (329-347)
+- Source: `internal/journal/position_policy.go` (351-376)
 - Qualified: `Journal.PositionPolicyAudit`
-- Revision: `current` — 편집 전 판(Go 소스 = base `dace86eac` 와 같은 바이트), `source_sha256` d50e9063ddde4571…
+- Revision: `current` — 편집 후 판(a217 GREEN, HEAD `14e2308b3` + 작업 트리), `source_sha256` dfd0215bfd458f99…
 - AST evidence: `ast.json` — AST branches 3 · returns 3 · calls 7
 - Risk scan: `risk-pattern-report.md`
-- 시험 대응: `analysis/harness/btm-coverage.json`(분기별 커버리지 실측, `harness/btm_coverage.py`). 손으로 고른 대응 0.
+- 시험 대응: `analysis/harness/btm-coverage-post.json`(편집 후 분기별 커버리지 실측, `harness/btm_coverage_post.py`). 손으로 고른 대응 0.
 
 **역할.** position_policy_events 를 id 순으로 읽음(생산 호출자 0, 시험만).
 
-**a217 편집 예정(design).** M4 (c): 동반 표 `position_policy_reapply_events` 를 합쳐 읽음(edit-surface §9 결론이 (c) 일 때).
+**a217 편집(반영 — design 근거).** M7: 기존 표(id 순) 다음 동반 표(id 순)를 UNION ALL 로 붙여 읽음(시간순 병합은 issues.md).
 
 ## Inputs and invariants
 
@@ -21,29 +21,29 @@
 
 ## Branches and early returns
 
-Exact AST return positions: 334:3, 342:4, 346:2
+Exact AST return positions: 363:3, 371:4, 375:2
 
 | Branch | Anchor | Condition(소스 원문) | Mutation/side effect | Return/error | Required test |
 |---|---|---|---|---|---|
-| B1 | `if at 333:2` | `if err != nil {` | 원문 참조(편집 전) | return(L334) | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionPolicyOverrideCASAndAuditAreAtomic`, `TestPositionPolicyReleaseRejectsPendingExitWithoutMutation` |
-| B2 | `for at 338:2` | `for rows.Next() {` | 원문 참조(편집 전) | — | taken: `TestPositionPolicyOverrideCASAndAuditAreAtomic`, `TestPositionPolicyConcurrentCASCommitsExactlyOneWinner` |
-| B3 | `if at 340:3` | `if err := rows.Scan(&event.ID, &event.PositionID, &event.AdoptionGeneration, &event.Action,` | 원문 참조(편집 전) | return(L342) | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionPolicyOverrideCASAndAuditAreAtomic`, `TestPositionPolicyConcurrentCASCommitsExactlyOneWinner` |
+| B1 | `if at 362:2` | `if err != nil {` | 원문 참조(편집 후) | return(L363) | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionPolicyOverrideCASAndAuditAreAtomic`, `TestPositionPolicyReleaseRejectsPendingExitWithoutMutation` |
+| B2 | `for at 367:2` | `for rows.Next() {` | 원문 참조(편집 후) | — | taken: `TestPositionPolicyOverrideCASAndAuditAreAtomic`, `TestPositionPolicyConcurrentCASCommitsExactlyOneWinner` 외 2 |
+| B3 | `if at 369:3` | `if err := rows.Scan(&event.ID, &event.PositionID, &event.AdoptionGeneration, &event.Action,` | 원문 참조(편집 후) | return(L371) | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionPolicyOverrideCASAndAuditAreAtomic`, `TestPositionPolicyConcurrentCASCommitsExactlyOneWinner` |
 
 ## Calls and live bindings
 
 | Callee | Why called | Error/timeout/retry contract | Evidence |
 |---|---|---|---|
-| `j.db.QueryContext` | 기계 열거(pre-edit) | 원문 L330 참조 | AST L330 |
-| `strings.TrimSpace` | 기계 열거(pre-edit) | 원문 L332 참조 | AST L332 |
-| `rows.Close` | 기계 열거(pre-edit) | 원문 L336 참조 | AST L336 |
-| `rows.Next` | 기계 열거(pre-edit) | 원문 L338 참조 | AST L338 |
-| `rows.Scan` | 기계 열거(pre-edit) | 원문 L340 참조 | AST L340 |
-| `append` | 기계 열거(pre-edit) | 원문 L344 참조 | AST L344 |
-| `rows.Err` | 기계 열거(pre-edit) | 원문 L346 참조 | AST L346 |
+| `strings.TrimSpace` | 기계 열거(post-edit) | 원문 L354 참조 | AST L354 |
+| `j.db.QueryContext` | 기계 열거(post-edit) | 원문 L355 참조 | AST L355 |
+| `rows.Close` | 기계 열거(post-edit) | 원문 L365 참조 | AST L365 |
+| `rows.Next` | 기계 열거(post-edit) | 원문 L367 참조 | AST L367 |
+| `rows.Scan` | 기계 열거(post-edit) | 원문 L369 참조 | AST L369 |
+| `append` | 기계 열거(post-edit) | 원문 L373 참조 | AST L373 |
+| `rows.Err` | 기계 열거(post-edit) | 원문 L375 참조 | AST L375 |
 
 ## State mutations and fallbacks
 
-- 이 번들은 편집 전 판 — 상태 변경은 위 분기 원문과 호출 표가 전부임. a217 편집 뒤(3.3) 다시 만듦.
+- 이 번들은 편집 후 판 — 상태 변경은 위 분기 원문 · 호출 표와 소스의 a217 한글 주석이 정본. 편집 전 판은 git 이력(커밋 43ecf88c3).
 
 ## Safety conclusion
 

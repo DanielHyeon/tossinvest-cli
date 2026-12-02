@@ -1,13 +1,13 @@
 # Branch Test Map: `Console.handlePositionPolicyPreview`
 
-- Source: `internal/console/position_policy.go` (361-390) — 편집 전 판(Go 소스 = base `dace86eac` 와 같은 바이트). AST branches 5.
-- RED observed 는 편집 전이라 해당 없음. GREEN 은 커버리지 실측(`analysis/harness/btm-coverage.json` · `.log`, 편집 전 HEAD).
-- a217 의 새 시험(design §4 의 1~11)은 3.1 RED 에서 이 표에 더함.
+- Source: `internal/console/position_policy.go` (365-399) — 편집 후 판(a217 GREEN, HEAD `14e2308b3` + 작업 트리). AST branches 6.
+- RED observed: 그 분기를 타는 시험 중 `analysis/tdd/red.txt` 에 FAIL 로 적힌 a217 시험이 있으면 그 이름, 없으면 기존 동작(RED 대상 아님). GREEN 은 편집 후 커버리지 실측(`analysis/harness/btm-coverage-post.json` · `.log`).
 
 | Branch | Anchor | Scenario | Test | RED observed | GREEN observed |
 |---|---|---|---|---|---|
-| B1 | `if at 362:2` | `if c.opts.PositionPolicies == nil {` | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionPolicyTokenTamperAndCSRFFailBeforeCommander`, `TestPositionPolicyReleaseCarriesEngineCapabilityAndCheckbox` | 해당 없음(편집 전) | — |
-| B2 | `if at 367:2` | `if err != nil {` | taken: `TestPositionPolicyTokenTamperAndCSRFFailBeforeCommander` | 해당 없음(편집 전) | PASS · taken(커버리지) |
-| B3 | `if at 373:2` | `if err != nil {` | taken: `TestPositionPolicyActiveExitConflictIs409` | 해당 없음(편집 전) | PASS · taken(커버리지) |
-| B4 | `if at 377:2` | `if strings.TrimSpace(preview.Capability) == "" {` | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionPolicyReleaseCarriesEngineCapabilityAndCheckbox`, `TestPositionPolicyPreviewExplainsReleaseAndFreshReadoptSemantics` | 해당 없음(편집 전) | — |
-| B5 | `if at 383:2` | `if danger {` | taken: `TestPositionPolicyReleaseCarriesEngineCapabilityAndCheckbox`, `TestPositionPolicyPreviewExplainsReleaseAndFreshReadoptSemantics` 외 1 | 해당 없음(편집 전) | PASS · taken(커버리지) |
+| B1 | `if at 366:2` | `if c.opts.PositionPolicies == nil {` | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionPolicyTokenTamperAndCSRFFailBeforeCommander`, `TestPositionPolicyReleaseCarriesEngineCapabilityAndCheckbox` | —(기존 동작 · RED 대상 아님) | — |
+| B2 | `if at 371:2` | `if err != nil {` | taken: `TestPositionPolicyTokenTamperAndCSRFFailBeforeCommander` | —(기존 동작 · RED 대상 아님) | PASS · taken(커버리지) |
+| B3 | `if at 377:2` | `if err != nil {` | taken: `TestPositionPolicyActiveExitConflictIs409` | —(기존 동작 · RED 대상 아님) | PASS · taken(커버리지) |
+| B4 | `if at 381:2` | `if strings.TrimSpace(preview.Capability) == "" {` | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionPolicyReleaseCarriesEngineCapabilityAndCheckbox`, `TestPositionPolicyPreviewExplainsReleaseAndFreshReadoptSemantics` | —(기존 동작 · RED 대상 아님) | — |
+| B5 | `if at 387:2` | `if danger {` | taken: `TestPositionPolicyReleaseCarriesEngineCapabilityAndCheckbox`, `TestPositionPolicyPreviewExplainsReleaseAndFreshReadoptSemantics` 외 1 | —(기존 동작 · RED 대상 아님) | PASS · taken(커버리지) |
+| B6 | `if at 394:2` | `if payload.Action == positionpolicy.ActionReapply {` | taken: `TestPositionPolicyStaleReturns412AndNeverRetries`, `TestPositionPolicyBrowserCarriesOnlyOpaqueEngineCapabilityAtApply` 외 2 | FAIL(red.txt): `TestPositionPolicyStaleReturns412AndNeverRetries` 외 3 | PASS · taken(커버리지) |

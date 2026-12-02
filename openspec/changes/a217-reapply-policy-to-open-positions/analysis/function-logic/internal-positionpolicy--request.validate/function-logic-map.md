@@ -1,15 +1,15 @@
 # Function Logic Map: `Request.Validate`
 
-- Source: `internal/positionpolicy/model.go` (146-187)
+- Source: `internal/positionpolicy/model.go` (150-201)
 - Qualified: `Request.Validate`
-- Revision: `current` — 편집 전 판(Go 소스 = base `dace86eac` 와 같은 바이트), `source_sha256` dc7b7532858e5487…
-- AST evidence: `ast.json` — AST branches 14 · returns 10 · calls 18
+- Revision: `current` — 편집 후 판(a217 GREEN, HEAD `14e2308b3` + 작업 트리), `source_sha256` db4417a68a527977…
+- AST evidence: `ast.json` — AST branches 18 · returns 12 · calls 21
 - Risk scan: `risk-pattern-report.md`
-- 시험 대응: `analysis/harness/btm-coverage.json`(분기별 커버리지 실측, `harness/btm_coverage.py`). 손으로 고른 대응 0.
+- 시험 대응: `analysis/harness/btm-coverage-post.json`(편집 후 분기별 커버리지 실측, `harness/btm_coverage_post.py`). 손으로 고른 대응 0.
 
 **역할.** 명령 요청의 서버 정의 모양 검증: 위치 · generation · version, actor, action/reason 쌍, 정책 ID(OVERRIDE 만), 시각, READOPT 관측.
 
-**a217 편집 예정(design).** D1 · D4: REAPPLY action/reason 쌍, REAPPLY 의 정책 ID(등록 3 개), 하향 플래그는 REAPPLY 만.
+**a217 편집(반영 — design 근거).** REAPPLY action/reason 쌍, REAPPLY 만 사본 포함 대상(`IsReapplyTarget`), Reapply 필드는 REAPPLY 만.
 
 ## Inputs and invariants
 
@@ -22,37 +22,42 @@
 
 ## Branches and early returns
 
-Exact AST return positions: 148:3, 151:3, 160:3, 165:4, 168:3, 171:3, 176:4, 180:5, 184:3, 186:2
+Exact AST return positions: 152:3, 155:3, 165:3, 170:4, 175:4, 178:3, 181:3, 186:4, 190:5, 194:3, 198:3, 200:2
 
 | Branch | Anchor | Condition(소스 원문) | Mutation/side effect | Return/error | Required test |
 |---|---|---|---|---|---|
-| B1 | `if at 147:2` | `if strings.TrimSpace(r.PositionID) == "" \|\| r.ExpectedGeneration < 1 \|\| r.ExpectedVersion < 0 {` | 원문 참조(편집 전) | return(L148) | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionPolicyOverrideCASAndAuditAreAtomic`, `TestPositionPolicyReleaseRejectsPendingExitWithoutMutation` |
-| B2 | `if at 150:2` | `if r.Actor != ActorLocalOperator {` | 원문 참조(편집 전) | return(L151) | taken: `TestPositionPolicyRejectsFreeActorReasonAndUnknownState` |
-| B3 | `if at 159:2` | `if wantReason == "" \|\| r.Reason != wantReason {` | 원문 참조(편집 전) | return(L160) | taken: `TestPositionPolicyRejectsFreeActorReasonAndUnknownState` |
-| B4 | `if at 163:2` | `if r.Action == ActionOverride {` | 원문 참조(편집 전) | — | taken: `TestPositionPolicyOverrideCASAndAuditAreAtomic`, `TestPositionPolicyCommandsNeverRebindSavedExitSnapshot` 외 2 |
-| B5 | `else at 167:9` | `} else if policyID != "" {` | 원문 참조(편집 전) | return(L168) | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionPolicyReleaseRejectsPendingExitWithoutMutation`, `TestPositionPolicyReleaseAndReadoptCreateFreshGeneration` |
-| B6 | `if at 164:3` | `if _, ok := exitpolicy.CommonPolicyByID(policyID); !ok {` | 원문 참조(편집 전) | return(L165) | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionPolicyOverrideCASAndAuditAreAtomic`, `TestPositionPolicyCommandsNeverRebindSavedExitSnapshot` |
-| B7 | `if at 167:9` | `} else if policyID != "" {` | 원문 참조(편집 전) | return(L168) | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionPolicyReleaseRejectsPendingExitWithoutMutation`, `TestPositionPolicyReleaseAndReadoptCreateFreshGeneration` |
-| B8 | `if at 170:2` | `if r.At.IsZero() {` | 원문 참조(편집 전) | return(L171) | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionPolicyOverrideCASAndAuditAreAtomic`, `TestPositionPolicyReleaseRejectsPendingExitWithoutMutation` |
-| B9 | `if at 173:2` | `if r.Action == ActionReadopt {` | 원문 참조(편집 전) | — | taken: `TestPositionPolicyReleaseAndReadoptCreateFreshGeneration`, `TestPositionPolicyReadoptResetsExitStateAtFreshT0` 외 5 |
-| B10 | `else at 183:9` | `} else if r.ReAdoption != nil {` | 원문 참조(편집 전) | return(L184) | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionPolicyOverrideCASAndAuditAreAtomic`, `TestPositionPolicyReleaseRejectsPendingExitWithoutMutation` |
-| B11 | `if at 174:3` | `if r.ReAdoption == nil \|\| strings.TrimSpace(r.ReAdoption.ObservedPrice) == "" \|\|` | 원문 참조(편집 전) | return(L176) | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionPolicyReleaseAndReadoptCreateFreshGeneration`, `TestPositionPolicyReadoptResetsExitStateAtFreshT0` |
-| B12 | `if at 178:3` | `if id := strings.TrimSpace(r.ReAdoption.PolicyID); id != "" {` | 원문 참조(편집 전) | — | taken: `TestPositionPolicyReadoptResetsExitStateAtFreshT0`, `TestPositionPolicyReleaseAndReadoptRequireExternalAdoptionAtJournalBoundary` 외 4 |
-| B13 | `if at 179:4` | `if _, ok := exitpolicy.CommonPolicyByID(id); !ok {` | 원문 참조(편집 전) | return(L180) | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionPolicyReadoptResetsExitStateAtFreshT0`, `TestPositionPolicyReleaseAndReadoptRequireExternalAdoptionAtJournalBoundary` |
-| B14 | `if at 183:9` | `} else if r.ReAdoption != nil {` | 원문 참조(편집 전) | return(L184) | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionPolicyOverrideCASAndAuditAreAtomic`, `TestPositionPolicyReleaseRejectsPendingExitWithoutMutation` |
+| B1 | `if at 151:2` | `if strings.TrimSpace(r.PositionID) == "" \|\| r.ExpectedGeneration < 1 \|\| r.ExpectedVersion < 0 {` | 원문 참조(편집 후) | return(L152) | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionPolicyOverrideCASAndAuditAreAtomic`, `TestPositionPolicyReleaseRejectsPendingExitWithoutMutation` |
+| B2 | `if at 154:2` | `if r.Actor != ActorLocalOperator {` | 원문 참조(편집 후) | return(L155) | taken: `TestPositionPolicyRejectsFreeActorReasonAndUnknownState` |
+| B3 | `if at 164:2` | `if wantReason == "" \|\| r.Reason != wantReason {` | 원문 참조(편집 후) | return(L165) | taken: `TestPositionPolicyRejectsFreeActorReasonAndUnknownState`, `TestA217ValidateAcceptsTheCopyOnlyForReapply` |
+| B4 | `if at 168:2` | `if r.Action == ActionOverride {` | 원문 참조(편집 후) | — | taken: `TestPositionPolicyOverrideCASAndAuditAreAtomic`, `TestPositionPolicyCommandsNeverRebindSavedExitSnapshot` 외 4 |
+| B5 | `else at 172:9` | `} else if r.Action == ActionReapply {` | 원문 참조(편집 후) | — | taken: `TestA217ReapplyKeepsProgressAndProtectionWithoutApproval`, `TestA217ApprovedLoweringWritesTheNewProtectionAndAuditsIt` 외 20 |
+| B6 | `if at 169:3` | `if _, ok := exitpolicy.CommonPolicyByID(policyID); !ok {` | 원문 참조(편집 후) | return(L170) | taken: `TestA217ValidateAcceptsTheCopyOnlyForReapply` |
+| B7 | `if at 172:9` | `} else if r.Action == ActionReapply {` | 원문 참조(편집 후) | — | taken: `TestA217ReapplyKeepsProgressAndProtectionWithoutApproval`, `TestA217ApprovedLoweringWritesTheNewProtectionAndAuditsIt` 외 20 |
+| B8 | `else at 177:9` | `} else if policyID != "" {` | 원문 참조(편집 후) | return(L178) | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionPolicyReleaseRejectsPendingExitWithoutMutation`, `TestPositionPolicyReleaseAndReadoptCreateFreshGeneration` |
+| B9 | `if at 174:3` | `if !IsReapplyTarget(policyID) {` | 원문 참조(편집 후) | return(L175) | taken: `TestA217RefusalsWriteNothing`, `TestA217ValidateAcceptsTheCopyOnlyForReapply` |
+| B10 | `if at 177:9` | `} else if policyID != "" {` | 원문 참조(편집 후) | return(L178) | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionPolicyReleaseRejectsPendingExitWithoutMutation`, `TestPositionPolicyReleaseAndReadoptCreateFreshGeneration` |
+| B11 | `if at 180:2` | `if r.At.IsZero() {` | 원문 참조(편집 후) | return(L181) | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionPolicyOverrideCASAndAuditAreAtomic`, `TestPositionPolicyReleaseRejectsPendingExitWithoutMutation` |
+| B12 | `if at 183:2` | `if r.Action == ActionReadopt {` | 원문 참조(편집 후) | — | taken: `TestPositionPolicyReleaseAndReadoptCreateFreshGeneration`, `TestPositionPolicyReadoptResetsExitStateAtFreshT0` 외 5 |
+| B13 | `else at 193:9` | `} else if r.ReAdoption != nil {` | 원문 참조(편집 후) | return(L194) | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionPolicyOverrideCASAndAuditAreAtomic`, `TestPositionPolicyReleaseRejectsPendingExitWithoutMutation` |
+| B14 | `if at 184:3` | `if r.ReAdoption == nil \|\| strings.TrimSpace(r.ReAdoption.ObservedPrice) == "" \|\|` | 원문 참조(편집 후) | return(L186) | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionPolicyReleaseAndReadoptCreateFreshGeneration`, `TestPositionPolicyReadoptResetsExitStateAtFreshT0` |
+| B15 | `if at 188:3` | `if id := strings.TrimSpace(r.ReAdoption.PolicyID); id != "" {` | 원문 참조(편집 후) | — | taken: `TestPositionPolicyReadoptResetsExitStateAtFreshT0`, `TestPositionPolicyReleaseAndReadoptRequireExternalAdoptionAtJournalBoundary` 외 4 |
+| B16 | `if at 189:4` | `if _, ok := exitpolicy.CommonPolicyByID(id); !ok {` | 원문 참조(편집 후) | return(L190) | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionPolicyReadoptResetsExitStateAtFreshT0`, `TestPositionPolicyReleaseAndReadoptRequireExternalAdoptionAtJournalBoundary` |
+| B17 | `if at 193:9` | `} else if r.ReAdoption != nil {` | 원문 참조(편집 후) | return(L194) | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionPolicyOverrideCASAndAuditAreAtomic`, `TestPositionPolicyReleaseRejectsPendingExitWithoutMutation` |
+| B18 | `if at 197:2` | `if r.Reapply != nil && r.Action != ActionReapply {` | 원문 참조(편집 후) | return(L198) | taken: `TestA217ValidateAcceptsTheCopyOnlyForReapply` |
 
 ## Calls and live bindings
 
 | Callee | Why called | Error/timeout/retry contract | Evidence |
 |---|---|---|---|
-| `strings.TrimSpace` | 기계 열거(pre-edit) | 원문 L147 참조 | AST L147 |
-| `fmt.Errorf` | 기계 열거(pre-edit) | 원문 L148 참조 | AST L148 |
-| `exitpolicy.CommonPolicyByID` | 기계 열거(pre-edit) | 원문 L164 참조 | AST L164 |
-| `r.At.IsZero` | 기계 열거(pre-edit) | 원문 L170 참조 | AST L170 |
+| `strings.TrimSpace` | 기계 열거(post-edit) | 원문 L151 참조 | AST L151 |
+| `fmt.Errorf` | 기계 열거(post-edit) | 원문 L152 참조 | AST L152 |
+| `exitpolicy.CommonPolicyByID` | 기계 열거(post-edit) | 원문 L169 참조 | AST L169 |
+| `IsReapplyTarget` | 기계 열거(post-edit) | 원문 L174 참조 | AST L174 |
+| `r.At.IsZero` | 기계 열거(post-edit) | 원문 L180 참조 | AST L180 |
 
 ## State mutations and fallbacks
 
-- 이 번들은 편집 전 판 — 상태 변경은 위 분기 원문과 호출 표가 전부임. a217 편집 뒤(3.3) 다시 만듦.
+- 이 번들은 편집 후 판 — 상태 변경은 위 분기 원문 · 호출 표와 소스의 a217 한글 주석이 정본. 편집 전 판은 git 이력(커밋 43ecf88c3).
 
 ## Safety conclusion
 

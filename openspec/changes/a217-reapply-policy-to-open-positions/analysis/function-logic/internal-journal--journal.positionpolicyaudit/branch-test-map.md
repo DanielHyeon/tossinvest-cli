@@ -1,11 +1,10 @@
 # Branch Test Map: `Journal.PositionPolicyAudit`
 
-- Source: `internal/journal/position_policy.go` (329-347) — 편집 전 판(Go 소스 = base `dace86eac` 와 같은 바이트). AST branches 3.
-- RED observed 는 편집 전이라 해당 없음. GREEN 은 커버리지 실측(`analysis/harness/btm-coverage.json` · `.log`, 편집 전 HEAD).
-- a217 의 새 시험(design §4 의 1~11)은 3.1 RED 에서 이 표에 더함.
+- Source: `internal/journal/position_policy.go` (351-376) — 편집 후 판(a217 GREEN, HEAD `14e2308b3` + 작업 트리). AST branches 3.
+- RED observed: 그 분기를 타는 시험 중 `analysis/tdd/red.txt` 에 FAIL 로 적힌 a217 시험이 있으면 그 이름, 없으면 기존 동작(RED 대상 아님). GREEN 은 편집 후 커버리지 실측(`analysis/harness/btm-coverage-post.json` · `.log`).
 
 | Branch | Anchor | Scenario | Test | RED observed | GREEN observed |
 |---|---|---|---|---|---|
-| B1 | `if at 333:2` | `if err != nil {` | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionPolicyOverrideCASAndAuditAreAtomic`, `TestPositionPolicyReleaseRejectsPendingExitWithoutMutation` | 해당 없음(편집 전) | — |
-| B2 | `for at 338:2` | `for rows.Next() {` | taken: `TestPositionPolicyOverrideCASAndAuditAreAtomic`, `TestPositionPolicyConcurrentCASCommitsExactlyOneWinner` | 해당 없음(편집 전) | PASS · taken(커버리지) |
-| B3 | `if at 340:3` | `if err := rows.Scan(&event.ID, &event.PositionID, &event.AdoptionGeneration, &event.Action,` | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionPolicyOverrideCASAndAuditAreAtomic`, `TestPositionPolicyConcurrentCASCommitsExactlyOneWinner` | 해당 없음(편집 전) | — |
+| B1 | `if at 362:2` | `if err != nil {` | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionPolicyOverrideCASAndAuditAreAtomic`, `TestPositionPolicyReleaseRejectsPendingExitWithoutMutation` | —(기존 동작 · RED 대상 아님) | — |
+| B2 | `for at 367:2` | `for rows.Next() {` | taken: `TestPositionPolicyOverrideCASAndAuditAreAtomic`, `TestPositionPolicyConcurrentCASCommitsExactlyOneWinner` 외 2 | FAIL(red.txt): `TestA217ReapplyKeepsProgressAndProtectionWithoutApproval` 외 1 | PASS · taken(커버리지) |
+| B3 | `if at 369:3` | `if err := rows.Scan(&event.ID, &event.PositionID, &event.AdoptionGeneration, &event.Action,` | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionPolicyOverrideCASAndAuditAreAtomic`, `TestPositionPolicyConcurrentCASCommitsExactlyOneWinner` | —(기존 동작 · RED 대상 아님) | — |

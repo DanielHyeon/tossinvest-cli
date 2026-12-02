@@ -1,16 +1,16 @@
 {
   "file": "internal/journal/apply_hook.go",
-  "source_sha256": "b39d23a138a071f9e0e06f1ad7640b3ea49b48f99567112df79144a5a065878e",
+  "source_sha256": "7673c93c0d021fe31417423f52c9483dc38d45e976364880734cd0bbd6bc1a1c",
   "package": "journal",
   "function": "ExitState",
   "receiver": "Journal",
   "signature": "Journal.ExitState(params=2, results=2)",
   "start": {
-    "line": 617,
+    "line": 620,
     "column": 1
   },
   "end": {
-    "line": 620,
+    "line": 625,
     "column": 2
   },
   "branches": null,
@@ -18,7 +18,7 @@
     {
       "kind": "return",
       "at": {
-        "line": 618,
+        "line": 624,
         "column": 2
       }
     }
@@ -27,29 +27,37 @@
     {
       "kind": "call",
       "at": {
-        "line": 618,
-        "column": 9
+        "line": 622,
+        "column": 17
       },
-      "text": "scanExitState"
+      "text": "scanVersionedExitStateResult"
     },
     {
       "kind": "call",
       "at": {
-        "line": 618,
-        "column": 23
+        "line": 622,
+        "column": 46
       },
       "text": "j.db.QueryRowContext"
     },
     {
       "kind": "call",
       "at": {
-        "line": 619,
-        "column": 45
+        "line": 623,
+        "column": 56
       },
       "text": "strings.TrimSpace"
     }
   ],
-  "assignments": null,
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 622,
+        "column": 2
+      }
+    }
+  ],
   "go_statements": null,
   "defers": null
 }

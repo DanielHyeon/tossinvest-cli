@@ -26,8 +26,8 @@ func TestDescriptorPinsSafeDefaultsAndStopRegistry(t *testing.T) {
 	}
 }
 
-// a217 D7: 빈 desired 는 「공통 정책 상속」 그대로, 빈 effective 는 상속이 아니라 「저장된 정책 없음」(저장된 exit 정책이 없다는 사실).
 func TestUnsetDesiredAndEffectiveLabelsBothExplainInheritance(t *testing.T) {
+	// a217 D7: 빈 desired 는 「공통 정책 상속」 그대로, 빈 effective 는 상속이 아니라 「저장된 정책 없음」(저장된 exit 정책이 없다는 사실).
 	state := State{}
 	if state.DesiredLabel() != "공통 정책 상속" || state.EffectiveLabel() != "저장된 정책 없음" {
 		t.Fatalf("labels = desired %q effective %q", state.DesiredLabel(), state.EffectiveLabel())

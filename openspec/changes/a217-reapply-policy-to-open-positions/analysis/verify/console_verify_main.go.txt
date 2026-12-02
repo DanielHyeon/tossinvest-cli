@@ -1,0 +1,135 @@
+// a217 4.3 콘솔 실측용 합성 엔진 측 — 저장소에 커밋하지 않는 사본 전용(analysis/verify 의 .go.txt 원본).
+//
+// 재현: HEAD 를 `git archive HEAD | tar -x` 로 scratch 에 풀고 이 파일을 tools/a217consoleverify/main.go 로 복사 →
+//   go build -o <bin> ./tools/a217consoleverify && go build -o <tossctl> ./cmd/tossctl
+//   <bin> -dir <임시 config-dir(0700)>   # 합성 저널을 만들고, 실제 PositionPolicyCommandService 를 실제 loopback RPC 로 띄움
+//   TOSSOS_DATA_DIR=<임시> <tossctl> --config-dir <같은 dir> console --port <p>   # 실제 콘솔 바이너리가 그 RPC 에 붙음
+// 브로커 · 토큰 · 운영 저널 무접근. 시세 읽기 없음(REAPPLY 는 시세를 안 읽음). 주문 · 토글 · 승인 버튼은 누르지 않음.
+package main
+
+import (
+	"context"
+	"database/sql"
+	"flag"
+	"fmt"
+	"os"
+	"os/signal"
+	"path/filepath"
+	"syscall"
+	"time"
+
+	"github.com/JungHoonGhae/tossinvest-cli/internal/app/engine"
+	"github.com/JungHoonGhae/tossinvest-cli/internal/clock"
+	"github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy"
+	"github.com/JungHoonGhae/tossinvest-cli/internal/journal"
+	_ "modernc.org/sqlite"
+)
+
+func must(err error) {
+	if err != nil {
+		panic(err)
+	}
+}
+
+func adopt(ctx context.Context, j *journal.Journal, symbol, policyID string) journal.Position {
+	watermark, err := j.FillWatermark(ctx, symbol)
+	must(err)
+	fold, err := j.ApplyPositionAdjustment(ctx, journal.AdjustmentRequest{
+		AccountRef: "acct-a217", Market: "kr", Symbol: symbol, Kind: journal.AdjustmentExternal,
+		ExpectedPrevQuantity: "0", ExpectedFillWatermark: watermark, NewQuantity: "10", NewAvgPrice: "9000",
+		BrokerAsOf: "2026-12-01T00:00:00Z", Evidence: "a217 synthetic console verification",
+	})
+	must(err)
+	_, err = j.AdoptPosition(ctx, journal.AdoptionRequest{PositionID: fold.Position.ID, Symbol: symbol, Market: "kr",
+		Quantity: "10", CostBasis: "9000", ObservedPrice: "10000", SyntheticStop: "9500",
+		ObservedAt: "2026-12-01T00:00:00Z", ExitPolicyID: policyID})
+	must(err)
+	_, err = j.OpenAdoptedExitState(ctx, fold.Position.ID)
+	must(err)
+	return fold.Position
+}
+
+// judge 는 엔진과 같은 스냅숏 판정을 하나 기록함(저장된 관측가를 만들기 위함).
+func judge(ctx context.Context, j *journal.Journal, id, policyID, observation, price string) {
+	state, err := j.ExitState(ctx, id)
+	must(err)
+	policy, err := exitpolicy.CommonLadderForPosition(policyID, true)
+	must(err)
+	identity, err := policy.Identity()
+	must(err)
+	evaluation := exitpolicy.LadderSnapshotInput{
+		Context: exitpolicy.SnapshotContext{PositionID: id, PositionGeneration: state.PositionGeneration,
+			ObservationID: observation, RemainingQuantity: "10"},
+		Input: exitpolicy.LadderInput{EntryPrice: state.EntryPrice, InitialStop: state.InitialStop, ObservedPrice: price,
+			HighWater: state.HighWater, Baseline: state.Baseline,
+			State: exitpolicy.LadderState{PolicyID: identity.ID, PolicyVersion: identity.Version, PolicyDigest: identity.Digest,
+				ActivatedRung: state.ActiveRung, TakenRatioTotal: state.TakenRatioTotal, PendingRung: exitpolicy.NoRung},
+			Policy: policy},
+	}
+	snapshot, err := exitpolicy.EvaluateLadderSnapshot(evaluation)
+	must(err)
+	version := state.LifecycleVersion
+	must(j.RecordExitJudgement(ctx, journal.ExitJudgement{
+		PositionID: id, Snapshot: snapshot, RecoveryPolicy: exitpolicy.NewLadderRecoveryPolicy(evaluation),
+		ObservationSource: "a217_synthetic", ObservedAt: time.Now().UTC(),
+		Provenance: journal.ExitDecisionProvenance{ObservationID: snapshot.ObservationID, SnapshotID: snapshot.SnapshotID,
+			DecisionID: snapshot.DecisionID, Policy: snapshot.Policy},
+		ObservedPrice: snapshot.ObservedPrice, HighWater: snapshot.HighWater, Baseline: snapshot.CurrentProtection,
+		RatchetLevel: string(snapshot.RatchetLevel), ActiveRung: snapshot.ActiveRung,
+		LifecycleGeneration: state.LifecycleGeneration, LifecycleVersion: &version,
+	}))
+}
+
+func main() {
+	dir := flag.String("dir", "", "임시 config-dir(0700) — journal 과 RPC descriptor 가 여기 생김")
+	flag.Parse()
+	ctx := context.Background()
+	path := filepath.Join(*dir, journal.DBFileName)
+	j, err := journal.Open(ctx, journal.Options{Path: path})
+	must(err)
+	defer j.Close()
+
+	raw, err := sql.Open("sqlite", "file:"+path)
+	must(err)
+	setProgress := func(id, high, baseline string, rung any) {
+		_, err := raw.Exec(`UPDATE exit_states SET high_water=?, baseline_price=?, active_rung=? WHERE position_id=?`,
+			high, baseline, rung, id)
+		must(err)
+	}
+	// A: 편입 HYBRID_50(고점 +3.1%) — 균형형 · 러너형 · 사본 REAPPLY 버튼.
+	a := adopt(ctx, j, "217001", exitpolicy.CommonLadderHybrid50)
+	setProgress(a.ID, "10310", "10120", 1)
+	// B: 편입 HYBRID_50 고점 +7% — 균형형 대신 「최종 익절 지점을 넘어」 사유.
+	b := adopt(ctx, j, "217002", exitpolicy.CommonLadderHybrid50)
+	setProgress(b.ID, "10700", "10380", 3)
+	// C: 편입 보호선 사본 — 러너형만 + 일방향 사유.
+	c := adopt(ctx, j, "217003", exitpolicy.CommonLadderHybrid50AdoptedFloorOnly)
+	setProgress(c.ID, "10310", "10120", 1)
+	// D: 편입 BALANCED rung2(보호선 10200) — 하이브리드 50 으로 바꾸면 P_new 10120 → 하향 preview(두 선택).
+	d := adopt(ctx, j, "217004", exitpolicy.CommonLadderBalanced)
+	setProgress(d.ID, "10420", "10200", 2)
+	// E: 편입 HYBRID_50 실제 판정 둘(고점 10450 → 관측 10150) — 균형형으로 바꾸면 보호선 10200 ≥ 관측가 10150 경고.
+	e := adopt(ctx, j, "217005", exitpolicy.CommonLadderHybrid50)
+	judge(ctx, j, e.ID, exitpolicy.CommonLadderHybrid50, "obs-e1", "10450")
+	judge(ctx, j, e.ID, exitpolicy.CommonLadderHybrid50, "obs-e2", "10150")
+	// F: 편입 RATCHET(정책 ID 없음) — 해제 후 재편입 사유.
+	adopt(ctx, j, "217006", "")
+	// G: 엔진 진입 LADDER — 정책 버튼 없음 · 「개시 때 정한 정책으로 끝까지 관리됨」. 결정 행 없이 FK 만 끄고 합성.
+	_, err = raw.Exec(`PRAGMA foreign_keys=OFF; INSERT INTO positions (id, account_ref, market, symbol, instance_seq, state, quantity, avg_price, entry_decision_id)
+		VALUES ('p-a217-engine','acct-a217','kr','217007',1,'OPEN','10','10000','d-a217-synthetic')`)
+	must(err)
+	_, err = j.OpenExitState(ctx, journal.ExitStateSeed{PositionID: "p-a217-engine", PolicyKind: journal.ExitPolicyLadder,
+		PolicyID: exitpolicy.CommonLadderHybrid50, EntryPrice: "10000", InitialStop: "9500"})
+	must(err)
+	must(raw.Close())
+
+	service, err := engine.NewPositionPolicyCommandService(&engine.Context{Journal: j}, clock.System())
+	must(err)
+	server, err := engine.StartPositionPolicyCommandServer(*dir, service)
+	must(err)
+	defer server.Close()
+	fmt.Println("a217 synthetic engine-side ready:", path)
+	stop := make(chan os.Signal, 1)
+	signal.Notify(stop, syscall.SIGINT, syscall.SIGTERM)
+	<-stop
+}

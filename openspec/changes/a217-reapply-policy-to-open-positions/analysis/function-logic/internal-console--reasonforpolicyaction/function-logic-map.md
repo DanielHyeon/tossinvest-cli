@@ -1,15 +1,15 @@
 # Function Logic Map: `reasonForPolicyAction`
 
-- Source: `internal/console/position_policy.go` (352-359)
+- Source: `internal/console/position_policy.go` (355-363)
 - Qualified: `reasonForPolicyAction`
-- Revision: `current` — 편집 전 판(Go 소스 = base `dace86eac` 와 같은 바이트), `source_sha256` 287825beeac9e85d…
+- Revision: `current` — 편집 후 판(a217 GREEN, HEAD `14e2308b3` + 작업 트리), `source_sha256` cd0403d345172ed8…
 - AST evidence: `ast.json` — AST branches 0 · returns 1 · calls 0
 - Risk scan: `risk-pattern-report.md`
-- 시험 대응: `analysis/harness/btm-coverage.json`(분기별 커버리지 실측, `harness/btm_coverage.py`). 손으로 고른 대응 0.
+- 시험 대응: `analysis/harness/btm-coverage-post.json`(편집 후 분기별 커버리지 실측, `harness/btm_coverage_post.py`). 손으로 고른 대응 0.
 
 **역할.** action → 서버 정의 reason 표. token 서명 · 검증(`verifyPositionPolicyToken`)이 이 표로 action/reason 쌍을 맞춤.
 
-**a217 편집 예정(design).** REAPPLY → OPERATOR_POLICY_REAPPLY 한 줄.
+**a217 편집(반영 — design 근거).** REAPPLY → OPERATOR_POLICY_REAPPLY 한 줄.
 
 ## Inputs and invariants
 
@@ -21,11 +21,11 @@
 
 ## Branches and early returns
 
-Exact AST return positions: 353:2
+Exact AST return positions: 356:2
 
 | Branch | Anchor | Condition(소스 원문) | Mutation/side effect | Return/error | Required test |
 |---|---|---|---|---|---|
-| B1 | `branchless happy path at 352:1` | 분기 없음 | — | return(L353) | 시험 없음(후보 시험 중 이 분기에 닿는 것 0) |
+| B1 | `branchless happy path at 355:1` | 분기 없음 | — | return(L356) | 시험 없음(후보 시험 중 이 분기에 닿는 것 0) |
 
 ## Calls and live bindings
 
@@ -35,7 +35,7 @@ Exact AST return positions: 353:2
 
 ## State mutations and fallbacks
 
-- 이 번들은 편집 전 판 — 상태 변경은 위 분기 원문과 호출 표가 전부임. a217 편집 뒤(3.3) 다시 만듦.
+- 이 번들은 편집 후 판 — 상태 변경은 위 분기 원문 · 호출 표와 소스의 a217 한글 주석이 정본. 편집 전 판은 git 이력(커밋 43ecf88c3).
 
 ## Safety conclusion
 

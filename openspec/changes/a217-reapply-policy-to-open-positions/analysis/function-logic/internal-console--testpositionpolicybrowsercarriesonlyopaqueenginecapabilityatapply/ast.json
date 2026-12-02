@@ -1,15 +1,15 @@
 {
   "file": "internal/console/position_policy_test.go",
-  "source_sha256": "c5ad77b135bb7372e0fbbab61eacfc0cd6f16f468dc99a7d9964376bd3adc7a2",
+  "source_sha256": "7c25c441a0d3133db7d7779a5a92f0fda19286a39f73ddddbb31c9e1d5b2798c",
   "package": "console",
   "function": "TestPositionPolicyBrowserCarriesOnlyOpaqueEngineCapabilityAtApply",
   "signature": "TestPositionPolicyBrowserCarriesOnlyOpaqueEngineCapabilityAtApply(params=1, results=0)",
   "start": {
-    "line": 334,
+    "line": 339,
     "column": 1
   },
   "end": {
-    "line": 356,
+    "line": 362,
     "column": 2
   },
   "branches": [
@@ -17,7 +17,7 @@
       "id": "B1",
       "kind": "if",
       "at": {
-        "line": 342,
+        "line": 348,
         "column": 2
       }
     },
@@ -25,7 +25,7 @@
       "id": "B2",
       "kind": "if",
       "at": {
-        "line": 345,
+        "line": 351,
         "column": 2
       }
     },
@@ -33,7 +33,7 @@
       "id": "B3",
       "kind": "range",
       "at": {
-        "line": 348,
+        "line": 354,
         "column": 2
       }
     },
@@ -41,7 +41,7 @@
       "id": "B4",
       "kind": "if",
       "at": {
-        "line": 352,
+        "line": 358,
         "column": 3
       }
     }
@@ -51,7 +51,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 335,
+        "line": 341,
         "column": 51
       },
       "text": "managedPolicyState"
@@ -59,15 +59,15 @@
     {
       "kind": "call",
       "at": {
-        "line": 336,
+        "line": 342,
         "column": 7
       },
-      "text": "policyHarness"
+      "text": "a217PolicyHarnessWithAdoptedExit"
     },
     {
       "kind": "call",
       "at": {
-        "line": 337,
+        "line": 343,
         "column": 2
       },
       "text": "h.authenticate"
@@ -75,7 +75,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 338,
+        "line": 344,
         "column": 15
       },
       "text": "actionToken"
@@ -83,7 +83,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 338,
+        "line": 344,
         "column": 30
       },
       "text": "h.page"
@@ -91,7 +91,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 339,
+        "line": 345,
         "column": 13
       },
       "text": "body"
@@ -99,7 +99,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 339,
+        "line": 345,
         "column": 21
       },
       "text": "h.post"
@@ -107,7 +107,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 342,
+        "line": 348,
         "column": 6
       },
       "text": "strings.Contains"
@@ -115,7 +115,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 343,
+        "line": 349,
         "column": 3
       },
       "text": "t.Fatalf"
@@ -123,7 +123,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 345,
+        "line": 351,
         "column": 5
       },
       "text": "strings.Contains"
@@ -131,7 +131,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 346,
+        "line": 352,
         "column": 3
       },
       "text": "t.Fatalf"
@@ -139,7 +139,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 352,
+        "line": 358,
         "column": 6
       },
       "text": "strings.Contains"
@@ -147,7 +147,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 353,
+        "line": 359,
         "column": 4
       },
       "text": "t.Errorf"
@@ -157,28 +157,28 @@
     {
       "kind": ":=",
       "at": {
-        "line": 335,
+        "line": 341,
         "column": 2
       }
     },
     {
       "kind": ":=",
       "at": {
-        "line": 336,
+        "line": 342,
         "column": 2
       }
     },
     {
       "kind": ":=",
       "at": {
-        "line": 338,
+        "line": 344,
         "column": 2
       }
     },
     {
       "kind": ":=",
       "at": {
-        "line": 339,
+        "line": 345,
         "column": 2
       }
     }

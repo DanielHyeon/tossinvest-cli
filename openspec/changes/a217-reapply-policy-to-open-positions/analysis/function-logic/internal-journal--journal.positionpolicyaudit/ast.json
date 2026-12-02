@@ -1,16 +1,16 @@
 {
   "file": "internal/journal/position_policy.go",
-  "source_sha256": "d50e9063ddde45715c63e1a7dc578133272abf656df0d63822de40e1e41cecee",
+  "source_sha256": "dfd0215bfd458f99c6d9ab0f402a1fde47c2ac9f2e2328eedd57e8e3709eec24",
   "package": "journal",
   "function": "PositionPolicyAudit",
   "receiver": "Journal",
   "signature": "Journal.PositionPolicyAudit(params=2, results=2)",
   "start": {
-    "line": 329,
+    "line": 351,
     "column": 1
   },
   "end": {
-    "line": 347,
+    "line": 376,
     "column": 2
   },
   "branches": [
@@ -18,7 +18,7 @@
       "id": "B1",
       "kind": "if",
       "at": {
-        "line": 333,
+        "line": 362,
         "column": 2
       }
     },
@@ -26,7 +26,7 @@
       "id": "B2",
       "kind": "for",
       "at": {
-        "line": 338,
+        "line": 367,
         "column": 2
       }
     },
@@ -34,7 +34,7 @@
       "id": "B3",
       "kind": "if",
       "at": {
-        "line": 340,
+        "line": 369,
         "column": 3
       }
     }
@@ -43,21 +43,21 @@
     {
       "kind": "return",
       "at": {
-        "line": 334,
+        "line": 363,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 342,
+        "line": 371,
         "column": 4
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 346,
+        "line": 375,
         "column": 2
       }
     }
@@ -66,7 +66,15 @@
     {
       "kind": "call",
       "at": {
-        "line": 330,
+        "line": 354,
+        "column": 8
+      },
+      "text": "strings.TrimSpace"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 355,
         "column": 15
       },
       "text": "j.db.QueryContext"
@@ -74,15 +82,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 332,
-        "column": 3
-      },
-      "text": "strings.TrimSpace"
-    },
-    {
-      "kind": "call",
-      "at": {
-        "line": 336,
+        "line": 365,
         "column": 8
       },
       "text": "rows.Close"
@@ -90,7 +90,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 338,
+        "line": 367,
         "column": 6
       },
       "text": "rows.Next"
@@ -98,7 +98,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 340,
+        "line": 369,
         "column": 13
       },
       "text": "rows.Scan"
@@ -106,7 +106,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 344,
+        "line": 373,
         "column": 9
       },
       "text": "append"
@@ -114,7 +114,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 346,
+        "line": 375,
         "column": 14
       },
       "text": "rows.Err"
@@ -124,21 +124,28 @@
     {
       "kind": ":=",
       "at": {
-        "line": 330,
+        "line": 354,
         "column": 2
       }
     },
     {
       "kind": ":=",
       "at": {
-        "line": 340,
+        "line": 355,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 369,
         "column": 6
       }
     },
     {
       "kind": "=",
       "at": {
-        "line": 344,
+        "line": 373,
         "column": 3
       }
     }
@@ -148,7 +155,7 @@
     {
       "kind": "defer",
       "at": {
-        "line": 336,
+        "line": 365,
         "column": 2
       },
       "text": "rows.Close"

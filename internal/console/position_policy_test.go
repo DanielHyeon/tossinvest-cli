@@ -242,8 +242,8 @@ func TestPositionPolicyPreviewExplainsReleaseAndFreshReadoptSemantics(t *testing
 	})
 }
 
-// a217 D7: OVERRIDE 버튼은 더 그리지 않으므로 위험 아닌 정책 선택은 REAPPLY 버튼(합성 저널의 편입 exit 행 필요)으로 잼.
 func TestPositionPolicyStaleReturns412AndNeverRetries(t *testing.T) {
+	// a217 D7: OVERRIDE 버튼은 더 그리지 않으므로 위험 아닌 정책 선택은 REAPPLY 버튼(합성 저널의 편입 exit 행 필요)으로 잼.
 	commander := &fakePositionPolicyCommander{
 		state: managedPolicyState(), applyError: positionpolicy.ErrVersionMismatch,
 	}
@@ -336,8 +336,8 @@ func TestPositionManagementOffersReleaseOnlyForExternalAdoption(t *testing.T) {
 	})
 }
 
-// a217 D7: 위험 아닌 정책 선택은 이제 REAPPLY 버튼(하향 없는 preview — 대기 없음)으로 잼.
 func TestPositionPolicyBrowserCarriesOnlyOpaqueEngineCapabilityAtApply(t *testing.T) {
+	// a217 D7: 위험 아닌 정책 선택은 이제 REAPPLY 버튼(하향 없는 preview — 대기 없음)으로 잼.
 	commander := &fakePositionPolicyCommander{state: managedPolicyState()}
 	h := a217PolicyHarnessWithAdoptedExit(t, commander)
 	h.authenticate(t)

@@ -1,6 +1,6 @@
 {
   "file": "internal/app/engine/position_policy_command.go",
-  "source_sha256": "211e06d12ddddb93421c8897cef9ccb7632512212d4709bc85e9f6f97e3438bd",
+  "source_sha256": "24f9c5db95e20abd1c8c605445f8cbce844cc8f42259696d0b8893e676eb8c2f",
   "package": "engine",
   "function": "Apply",
   "receiver": "PositionPolicyCommandService",
@@ -10,7 +10,7 @@
     "column": 1
   },
   "end": {
-    "line": 217,
+    "line": 218,
     "column": 2
   },
   "branches": [
@@ -26,7 +26,7 @@
       "id": "B2",
       "kind": "if",
       "at": {
-        "line": 189,
+        "line": 190,
         "column": 2
       }
     },
@@ -34,7 +34,7 @@
       "id": "B3",
       "kind": "if",
       "at": {
-        "line": 202,
+        "line": 203,
         "column": 2
       }
     },
@@ -42,7 +42,7 @@
       "id": "B4",
       "kind": "if",
       "at": {
-        "line": 205,
+        "line": 206,
         "column": 2
       }
     },
@@ -50,7 +50,7 @@
       "id": "B5",
       "kind": "if",
       "at": {
-        "line": 209,
+        "line": 210,
         "column": 2
       }
     },
@@ -58,7 +58,7 @@
       "id": "B6",
       "kind": "if",
       "at": {
-        "line": 212,
+        "line": 213,
         "column": 2
       }
     }
@@ -74,42 +74,42 @@
     {
       "kind": "return",
       "at": {
-        "line": 194,
+        "line": 195,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 203,
+        "line": 204,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 206,
+        "line": 207,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 210,
+        "line": 211,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 213,
+        "line": 214,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 216,
+        "line": 217,
         "column": 2
       }
     }
@@ -142,7 +142,15 @@
     {
       "kind": "call",
       "at": {
-        "line": 200,
+        "line": 191,
+        "column": 59
+      },
+      "text": "grant.request.LowersProtection"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 201,
         "column": 19
       },
       "text": "append"
@@ -150,7 +158,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 201,
+        "line": 202,
         "column": 18
       },
       "text": "s.j.PositionPolicy"
@@ -158,7 +166,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 208,
+        "line": 209,
         "column": 17
       },
       "text": "s.j.ApplyPositionPolicy"
@@ -166,7 +174,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 213,
+        "line": 214,
         "column": 34
       },
       "text": "fmt.Errorf"
@@ -183,13 +191,6 @@
     {
       "kind": "=",
       "at": {
-        "line": 200,
-        "column": 2
-      }
-    },
-    {
-      "kind": ":=",
-      "at": {
         "line": 201,
         "column": 2
       }
@@ -197,7 +198,14 @@
     {
       "kind": ":=",
       "at": {
-        "line": 208,
+        "line": 202,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 209,
         "column": 2
       }
     }

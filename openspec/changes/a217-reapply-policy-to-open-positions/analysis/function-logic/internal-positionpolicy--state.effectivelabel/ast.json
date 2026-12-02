@@ -1,6 +1,6 @@
 {
   "file": "internal/positionpolicy/model.go",
-  "source_sha256": "dc7b7532858e548717280806fc358497709e7cffd30446eac2bee1b775fd8500",
+  "source_sha256": "db4417a68a5279770bb6321b4dd465bad2c26de0f8d6d54106e5365782b6b4d9",
   "package": "positionpolicy",
   "function": "EffectiveLabel",
   "receiver": "State",
@@ -10,7 +10,7 @@
     "column": 1
   },
   "end": {
-    "line": 123,
+    "line": 124,
     "column": 2
   },
   "branches": [
@@ -27,14 +27,14 @@
     {
       "kind": "return",
       "at": {
-        "line": 120,
+        "line": 121,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 122,
+        "line": 123,
         "column": 2
       }
     }

@@ -1,16 +1,16 @@
 {
   "file": "internal/app/engine/position_policy_command.go",
-  "source_sha256": "211e06d12ddddb93421c8897cef9ccb7632512212d4709bc85e9f6f97e3438bd",
+  "source_sha256": "24f9c5db95e20abd1c8c605445f8cbce844cc8f42259696d0b8893e676eb8c2f",
   "package": "engine",
   "function": "issueCapability",
   "receiver": "PositionPolicyCommandService",
   "signature": "PositionPolicyCommandService.issueCapability(params=2, results=2)",
   "start": {
-    "line": 219,
+    "line": 220,
     "column": 1
   },
   "end": {
-    "line": 250,
+    "line": 252,
     "column": 2
   },
   "branches": [
@@ -18,7 +18,7 @@
       "id": "B1",
       "kind": "if",
       "at": {
-        "line": 221,
+        "line": 222,
         "column": 2
       }
     },
@@ -26,7 +26,7 @@
       "id": "B2",
       "kind": "range",
       "at": {
-        "line": 226,
+        "line": 227,
         "column": 2
       }
     },
@@ -34,7 +34,7 @@
       "id": "B3",
       "kind": "if",
       "at": {
-        "line": 227,
+        "line": 228,
         "column": 3
       }
     },
@@ -42,7 +42,7 @@
       "id": "B4",
       "kind": "if",
       "at": {
-        "line": 232,
+        "line": 233,
         "column": 2
       }
     },
@@ -50,7 +50,7 @@
       "id": "B5",
       "kind": "if",
       "at": {
-        "line": 236,
+        "line": 237,
         "column": 2
       }
     },
@@ -58,7 +58,7 @@
       "id": "B6",
       "kind": "if",
       "at": {
-        "line": 241,
+        "line": 242,
         "column": 2
       }
     }
@@ -67,28 +67,28 @@
     {
       "kind": "return",
       "at": {
-        "line": 222,
+        "line": 223,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 233,
+        "line": 234,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 237,
+        "line": 238,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 249,
+        "line": 251,
         "column": 2
       }
     }
@@ -97,7 +97,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 221,
+        "line": 222,
         "column": 12
       },
       "text": "s.ensureInstanceID"
@@ -105,7 +105,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 224,
+        "line": 225,
         "column": 9
       },
       "text": "UTC"
@@ -113,7 +113,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 224,
+        "line": 225,
         "column": 9
       },
       "text": "s.clk.Now"
@@ -121,7 +121,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 227,
+        "line": 228,
         "column": 6
       },
       "text": "now.Before"
@@ -129,7 +129,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 228,
+        "line": 229,
         "column": 13
       },
       "text": "append"
@@ -137,7 +137,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 232,
+        "line": 233,
         "column": 5
       },
       "text": "len"
@@ -145,7 +145,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 233,
+        "line": 234,
         "column": 14
       },
       "text": "errors.New"
@@ -153,7 +153,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 235,
+        "line": 236,
         "column": 9
       },
       "text": "make"
@@ -161,7 +161,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 236,
+        "line": 237,
         "column": 15
       },
       "text": "rand.Read"
@@ -169,7 +169,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 237,
+        "line": 238,
         "column": 14
       },
       "text": "fmt.Errorf"
@@ -177,7 +177,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 239,
+        "line": 240,
         "column": 12
       },
       "text": "sha256.Sum256"
@@ -186,6 +186,14 @@
       "kind": "call",
       "at": {
         "line": 242,
+        "column": 97
+      },
+      "text": "req.LowersProtection"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 243,
         "column": 15
       },
       "text": "now.Add"
@@ -193,7 +201,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 244,
+        "line": 245,
         "column": 19
       },
       "text": "append"
@@ -201,7 +209,15 @@
     {
       "kind": "call",
       "at": {
-        "line": 247,
+        "line": 248,
+        "column": 12
+      },
+      "text": "bindReapplyExpectation"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 249,
         "column": 51
       },
       "text": "now.Add"
@@ -209,7 +225,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 249,
+        "line": 251,
         "column": 9
       },
       "text": "base64.RawURLEncoding.EncodeToString"
@@ -219,15 +235,8 @@
     {
       "kind": ":=",
       "at": {
-        "line": 221,
+        "line": 222,
         "column": 5
-      }
-    },
-    {
-      "kind": ":=",
-      "at": {
-        "line": 224,
-        "column": 2
       }
     },
     {
@@ -238,23 +247,23 @@
       }
     },
     {
+      "kind": ":=",
+      "at": {
+        "line": 226,
+        "column": 2
+      }
+    },
+    {
       "kind": "=",
       "at": {
-        "line": 228,
+        "line": 229,
         "column": 4
       }
     },
     {
       "kind": "=",
       "at": {
-        "line": 231,
-        "column": 2
-      }
-    },
-    {
-      "kind": ":=",
-      "at": {
-        "line": 235,
+        "line": 232,
         "column": 2
       }
     },
@@ -262,14 +271,14 @@
       "kind": ":=",
       "at": {
         "line": 236,
-        "column": 5
+        "column": 2
       }
     },
     {
       "kind": ":=",
       "at": {
-        "line": 239,
-        "column": 2
+        "line": 237,
+        "column": 5
       }
     },
     {
@@ -280,16 +289,23 @@
       }
     },
     {
+      "kind": ":=",
+      "at": {
+        "line": 241,
+        "column": 2
+      }
+    },
+    {
       "kind": "=",
       "at": {
-        "line": 242,
+        "line": 243,
         "column": 3
       }
     },
     {
       "kind": "=",
       "at": {
-        "line": 244,
+        "line": 245,
         "column": 2
       }
     }

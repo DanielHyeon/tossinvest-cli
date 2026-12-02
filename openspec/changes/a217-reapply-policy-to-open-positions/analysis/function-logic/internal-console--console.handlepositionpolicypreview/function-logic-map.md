@@ -1,15 +1,15 @@
 # Function Logic Map: `Console.handlePositionPolicyPreview`
 
-- Source: `internal/console/position_policy.go` (361-390)
+- Source: `internal/console/position_policy.go` (365-399)
 - Qualified: `Console.handlePositionPolicyPreview`
-- Revision: `current` — 편집 전 판(Go 소스 = base `dace86eac` 와 같은 바이트), `source_sha256` 287825beeac9e85d…
-- AST evidence: `ast.json` — AST branches 5 · returns 4 · calls 14
+- Revision: `current` — 편집 후 판(a217 GREEN, HEAD `14e2308b3` + 작업 트리), `source_sha256` cd0403d345172ed8…
+- AST evidence: `ast.json` — AST branches 6 · returns 4 · calls 16
 - Risk scan: `risk-pattern-report.md`
-- 시험 대응: `analysis/harness/btm-coverage.json`(분기별 커버리지 실측, `harness/btm_coverage.py`). 손으로 고른 대응 0.
+- 시험 대응: `analysis/harness/btm-coverage-post.json`(편집 후 분기별 커버리지 실측, `harness/btm_coverage_post.py`). 손으로 고른 대응 0.
 
 **역할.** 선택 token 검증 → 엔진 Preview → capability 확인 → preview 화면(위험 명령이면 3 초 · 체크박스).
 
-**a217 편집 예정(design).** D4 · D7: 하향 REAPPLY 를 위험(danger) 갈래로, REAPPLY preview 정보(현재/새 정책 · 보호선 · rung · 경고) 전달.
+**a217 편집(반영 — design 근거).** page 를 변수로 만들고 REAPPLY 면 `c.withReapplyLowerChoice`(새 파일)로 하향 capability 를 별도 preview 로 받아 붙임.
 
 ## Inputs and invariants
 
@@ -21,36 +21,38 @@
 
 ## Branches and early returns
 
-Exact AST return positions: 364:3, 369:3, 375:3, 379:3
+Exact AST return positions: 368:3, 373:3, 379:3, 383:3
 
 | Branch | Anchor | Condition(소스 원문) | Mutation/side effect | Return/error | Required test |
 |---|---|---|---|---|---|
-| B1 | `if at 362:2` | `if c.opts.PositionPolicies == nil {` | 원문 참조(편집 전) | return(L364) | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionPolicyTokenTamperAndCSRFFailBeforeCommander`, `TestPositionPolicyReleaseCarriesEngineCapabilityAndCheckbox` |
-| B2 | `if at 367:2` | `if err != nil {` | 원문 참조(편집 전) | return(L369) | taken: `TestPositionPolicyTokenTamperAndCSRFFailBeforeCommander` |
-| B3 | `if at 373:2` | `if err != nil {` | 원문 참조(편집 전) | return(L375) | taken: `TestPositionPolicyActiveExitConflictIs409` |
-| B4 | `if at 377:2` | `if strings.TrimSpace(preview.Capability) == "" {` | 원문 참조(편집 전) | return(L379) | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionPolicyReleaseCarriesEngineCapabilityAndCheckbox`, `TestPositionPolicyPreviewExplainsReleaseAndFreshReadoptSemantics` |
-| B5 | `if at 383:2` | `if danger {` | 원문 참조(편집 전) | — | taken: `TestPositionPolicyReleaseCarriesEngineCapabilityAndCheckbox`, `TestPositionPolicyPreviewExplainsReleaseAndFreshReadoptSemantics` 외 1 |
+| B1 | `if at 366:2` | `if c.opts.PositionPolicies == nil {` | 원문 참조(편집 후) | return(L368) | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionPolicyTokenTamperAndCSRFFailBeforeCommander`, `TestPositionPolicyReleaseCarriesEngineCapabilityAndCheckbox` |
+| B2 | `if at 371:2` | `if err != nil {` | 원문 참조(편집 후) | return(L373) | taken: `TestPositionPolicyTokenTamperAndCSRFFailBeforeCommander` |
+| B3 | `if at 377:2` | `if err != nil {` | 원문 참조(편집 후) | return(L379) | taken: `TestPositionPolicyActiveExitConflictIs409` |
+| B4 | `if at 381:2` | `if strings.TrimSpace(preview.Capability) == "" {` | 원문 참조(편집 후) | return(L383) | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionPolicyReleaseCarriesEngineCapabilityAndCheckbox`, `TestPositionPolicyPreviewExplainsReleaseAndFreshReadoptSemantics` |
+| B5 | `if at 387:2` | `if danger {` | 원문 참조(편집 후) | — | taken: `TestPositionPolicyReleaseCarriesEngineCapabilityAndCheckbox`, `TestPositionPolicyPreviewExplainsReleaseAndFreshReadoptSemantics` 외 1 |
+| B6 | `if at 394:2` | `if payload.Action == positionpolicy.ActionReapply {` | 원문 참조(편집 후) | — | taken: `TestPositionPolicyStaleReturns412AndNeverRetries`, `TestPositionPolicyBrowserCarriesOnlyOpaqueEngineCapabilityAtApply` 외 2 |
 
 ## Calls and live bindings
 
 | Callee | Why called | Error/timeout/retry contract | Evidence |
 |---|---|---|---|
-| `c.refuse` | 기계 열거(pre-edit) | 원문 L363 참조 | AST L363 |
-| `c.verifyPositionPolicyToken` | 기계 열거(pre-edit) | 원문 L366 참조 | AST L366 |
-| `r.PostFormValue` | 기계 열거(pre-edit) | 원문 L366 참조 | AST L366 |
-| `err.Error` | 기계 열거(pre-edit) | 원문 L368 참조 | AST L368 |
-| `payload.request` | 기계 열거(pre-edit) | 원문 L371 참조 | AST L371 |
-| `c.now` | 기계 열거(pre-edit) | 원문 L371 참조 | AST L371 |
-| `c.opts.PositionPolicies.Preview` | 기계 열거(pre-edit) | 원문 L372 참조 | AST L372 |
-| `r.Context` | 기계 열거(pre-edit) | 원문 L372 참조 | AST L372 |
-| `c.writePositionPolicyError` | 기계 열거(pre-edit) | 원문 L374 참조 | AST L374 |
-| `strings.TrimSpace` | 기계 열거(pre-edit) | 원문 L377 참조 | AST L377 |
-| `c.render` | 기계 열거(pre-edit) | 원문 L386 참조 | AST L386 |
-| `c.chromeOnRequest` | 기계 열거(pre-edit) | 원문 L387 참조 | AST L387 |
+| `c.refuse` | 기계 열거(post-edit) | 원문 L367 참조 | AST L367 |
+| `c.verifyPositionPolicyToken` | 기계 열거(post-edit) | 원문 L370 참조 | AST L370 |
+| `r.PostFormValue` | 기계 열거(post-edit) | 원문 L370 참조 | AST L370 |
+| `err.Error` | 기계 열거(post-edit) | 원문 L372 참조 | AST L372 |
+| `payload.request` | 기계 열거(post-edit) | 원문 L375 참조 | AST L375 |
+| `c.now` | 기계 열거(post-edit) | 원문 L375 참조 | AST L375 |
+| `c.opts.PositionPolicies.Preview` | 기계 열거(post-edit) | 원문 L376 참조 | AST L376 |
+| `r.Context` | 기계 열거(post-edit) | 원문 L376 참조 | AST L376 |
+| `c.writePositionPolicyError` | 기계 열거(post-edit) | 원문 L378 참조 | AST L378 |
+| `strings.TrimSpace` | 기계 열거(post-edit) | 원문 L381 참조 | AST L381 |
+| `c.chromeOnRequest` | 기계 열거(post-edit) | 원문 L391 참조 | AST L391 |
+| `c.withReapplyLowerChoice` | 기계 열거(post-edit) | 원문 L396 참조 | AST L396 |
+| `c.render` | 기계 열거(post-edit) | 원문 L398 참조 | AST L398 |
 
 ## State mutations and fallbacks
 
-- 이 번들은 편집 전 판 — 상태 변경은 위 분기 원문과 호출 표가 전부임. a217 편집 뒤(3.3) 다시 만듦.
+- 이 번들은 편집 후 판 — 상태 변경은 위 분기 원문 · 호출 표와 소스의 a217 한글 주석이 정본. 편집 전 판은 git 이력(커밋 43ecf88c3).
 
 ## Safety conclusion
 

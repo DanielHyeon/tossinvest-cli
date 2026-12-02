@@ -1,15 +1,15 @@
 # Function Logic Map: `Journal.OpenExitStateResults`
 
-- Source: `internal/journal/exit_snapshot.go` (723-743)
+- Source: `internal/journal/exit_snapshot.go` (723-744)
 - Qualified: `Journal.OpenExitStateResults`
-- Revision: `current` — 편집 전 판(Go 소스 = base `dace86eac` 와 같은 바이트), `source_sha256` 09af632ae5847ce0…
+- Revision: `current` — 편집 후 판(a217 GREEN, HEAD `14e2308b3` + 작업 트리), `source_sha256` 54122a55c1258c1e…
 - AST evidence: `ast.json` — AST branches 4 · returns 4 · calls 9
 - Risk scan: `risk-pattern-report.md`
-- 시험 대응: `analysis/harness/btm-coverage.json`(분기별 커버리지 실측, `harness/btm_coverage.py`). 손으로 고른 대응 0.
+- 시험 대응: `analysis/harness/btm-coverage-post.json`(편집 후 분기별 커버리지 실측, `harness/btm_coverage_post.py`). 손으로 고른 대응 0.
 
 **역할.** 엔진 작업 집합의 원천: 계정의 미완료 · 현재 MANAGED generation exit 행을 SELECT 한 번으로 읽음(`currentManagedExitLifecycle` 술어).
 
-**a217 편집 예정(design).** M2 권고안(ii): 같은 SELECT 에 현재 lifecycle version 열을 더해(별칭 e 가 있는 유일한 엔진 경로) ExitState 의 새 필드로 넘김 — 다른 6 사용처 무편집.
+**a217 편집(반영 — design 근거).** M7: SELECT 를 `exitStateVersionedSelect`(별칭 e · 최신 lifecycle version 열)로, scan 을 `scanVersionedExitStateResult` 로.
 
 ## Inputs and invariants
 
@@ -21,31 +21,31 @@
 
 ## Branches and early returns
 
-Exact AST return positions: 728:3, 735:4, 740:3, 742:2
+Exact AST return positions: 729:3, 736:4, 741:3, 743:2
 
 | Branch | Anchor | Condition(소스 원문) | Mutation/side effect | Return/error | Required test |
 |---|---|---|---|---|---|
-| B1 | `if at 727:2` | `if err != nil {` | 원문 참조(편집 전) | return(L728) | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionPolicyReleaseRemovesExactGenerationFromWorkingSet`, `TestExitSnapshotOutputDigestRejectsForgedDerivedLine` |
-| B2 | `for at 732:2` | `for rows.Next() {` | 원문 참조(편집 전) | — | taken: `TestPositionPolicyReleaseRemovesExactGenerationFromWorkingSet`, `TestExitSnapshotOutputDigestRejectsForgedDerivedLine` 외 5 |
-| B3 | `if at 734:3` | `if err != nil {` | 원문 참조(편집 전) | return(L735) | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionPolicyReleaseRemovesExactGenerationFromWorkingSet`, `TestExitSnapshotOutputDigestRejectsForgedDerivedLine` |
-| B4 | `if at 739:2` | `if err := rows.Err(); err != nil {` | 원문 참조(편집 전) | return(L740) | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionPolicyReleaseRemovesExactGenerationFromWorkingSet`, `TestExitSnapshotOutputDigestRejectsForgedDerivedLine` |
+| B1 | `if at 728:2` | `if err != nil {` | 원문 참조(편집 후) | return(L729) | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionPolicyReleaseRemovesExactGenerationFromWorkingSet`, `TestExitSnapshotOutputDigestRejectsForgedDerivedLine` |
+| B2 | `for at 733:2` | `for rows.Next() {` | 원문 참조(편집 후) | — | taken: `TestPositionPolicyReleaseRemovesExactGenerationFromWorkingSet`, `TestExitSnapshotOutputDigestRejectsForgedDerivedLine` 외 6 |
+| B3 | `if at 735:3` | `if err != nil {` | 원문 참조(편집 후) | return(L736) | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionPolicyReleaseRemovesExactGenerationFromWorkingSet`, `TestExitSnapshotOutputDigestRejectsForgedDerivedLine` |
+| B4 | `if at 740:2` | `if err := rows.Err(); err != nil {` | 원문 참조(편집 후) | return(L741) | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionPolicyReleaseRemovesExactGenerationFromWorkingSet`, `TestExitSnapshotOutputDigestRejectsForgedDerivedLine` |
 
 ## Calls and live bindings
 
 | Callee | Why called | Error/timeout/retry contract | Evidence |
 |---|---|---|---|
-| `j.db.QueryContext` | 기계 열거(pre-edit) | 원문 L724 참조 | AST L724 |
-| `strings.TrimSpace` | 기계 열거(pre-edit) | 원문 L726 참조 | AST L726 |
-| `fmt.Errorf` | 기계 열거(pre-edit) | 원문 L728 참조 | AST L728 |
-| `rows.Close` | 기계 열거(pre-edit) | 원문 L730 참조 | AST L730 |
-| `rows.Next` | 기계 열거(pre-edit) | 원문 L732 참조 | AST L732 |
-| `scanExitStateResult` | 기계 열거(pre-edit) | 원문 L733 참조 | AST L733 |
-| `append` | 기계 열거(pre-edit) | 원문 L737 참조 | AST L737 |
-| `rows.Err` | 기계 열거(pre-edit) | 원문 L739 참조 | AST L739 |
+| `j.db.QueryContext` | 기계 열거(post-edit) | 원문 L725 참조 | AST L725 |
+| `strings.TrimSpace` | 기계 열거(post-edit) | 원문 L727 참조 | AST L727 |
+| `fmt.Errorf` | 기계 열거(post-edit) | 원문 L729 참조 | AST L729 |
+| `rows.Close` | 기계 열거(post-edit) | 원문 L731 참조 | AST L731 |
+| `rows.Next` | 기계 열거(post-edit) | 원문 L733 참조 | AST L733 |
+| `scanVersionedExitStateResult` | 기계 열거(post-edit) | 원문 L734 참조 | AST L734 |
+| `append` | 기계 열거(post-edit) | 원문 L738 참조 | AST L738 |
+| `rows.Err` | 기계 열거(post-edit) | 원문 L740 참조 | AST L740 |
 
 ## State mutations and fallbacks
 
-- 이 번들은 편집 전 판 — 상태 변경은 위 분기 원문과 호출 표가 전부임. a217 편집 뒤(3.3) 다시 만듦.
+- 이 번들은 편집 후 판 — 상태 변경은 위 분기 원문 · 호출 표와 소스의 a217 한글 주석이 정본. 편집 전 판은 git 이력(커밋 43ecf88c3).
 
 ## Safety conclusion
 

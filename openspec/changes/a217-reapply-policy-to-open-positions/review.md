@@ -284,3 +284,26 @@ M3 비교 집합에 `high_water` 가 있어, 새 고점이 주기마다 갱신�
 - §0 안전 불변식: 손절 즉시성 — 해제 단계 없음, M2 거부는 한 주기 지연(남은 위험), 보호선 하향은 명시 승인만,
   LIVE 주문 시험 0, 운영 config · 저널 · 콘솔 무접촉(시험은 임시 경로 · 합성 값)
 ```
+
+## 구현 기록 (3.1 · 3.2 · 3.3 — 구현자 Opus, 2026-12-03)
+
+- RED(3.1): `analysis/tdd/red.txt` — (A) 시험 파일만 더한 HEAD `43ecf88c3` 에서 4 패키지 컴파일 실패, (B) 계약 선언만(상수 · 타입 · 필드 ·
+  동작 없는 stub) 더한 상태에서 61 개 FAIL(시험 함수 · 하위 시험). 커밋 `51a17ed73`.
+- GREEN(3.2): 커밋 `e21057b1c`. 새 함수는 새 파일 3 개(`internal/positionpolicy/a217_reapply.go` · `internal/journal/a217_reapply.go` ·
+  `internal/console/a217_reapply.go`) + `internal/app/engine/a217_reapply_binding.go`. 기존 함수 편집은 Pre-Edit 선언 목록과 같음
+  (scanExitStateResult · prepare · policyAction · writePositionPolicyError 무편집).
+- 설계와 다르게 한 것: 없음. 구현 선택(설계가 정하지 않은 것) —
+  (1) 하향 플래그는 선택 token 이 아니라 콘솔이 하향이 가능한 preview 를 받은 뒤 `LowerProtection=true` 로 엔진 preview 를 한 번 더 불러
+      받은 두 번째 capability 에 묶임(F4 · §7 「두 capability 를 따로 발급」). `Apply` 는 `grant.request.LowersProtection()` 일 때만 확인을 요구.
+  (2) preview 의 exit 진행 기대값은 `issueCapability` 가 `bindReapplyExpectation` 으로 요청에 결속(M3) — 콘솔 · 브라우저가 보낸 값은 버림.
+  (3) 감사의 `lower_protection_approved` 는 「실제로 낮춤」(하향 선택 ∧ P_new < 현재)일 때만 참.
+  (4) `PositionPolicyAudit` 병합은 기존 표 뒤에 동반 표(issues.md I7, 코드 `shortcut:` 주석).
+- 시험 보강(설계 밖 가드 아님): 엔진 진입 거부 사례를 RATCHET 이 아닌 LADDER 행으로 — RATCHET 거부(`ErrReapplyRatchet` 은
+  `ErrIneligible` 을 감쌈)가 provenance 거부를 가려 「provenance 검사 제거」 변이가 살아남을 수 있었음.
+- 3.3: 번들 20 개 편집 후 판 재생성(`analysis/harness/gen_flm_post.py` — 1.4 생성기를 기계 변환, BTM 의 RED 열은 red.txt FAIL 이름, GREEN 열은
+  편집 후 커버리지 `btm-coverage-post.json`). 편집하지 않은 `scanExitStateResult` 번들은 삭제. 기존 시험에 덧붙인 a217 주석을 함수 밖에 두면
+  gate ⑤ 가 앞 함수(시험)를 수정으로 셈 → 주석을 함수 본문 첫 줄로 옮김(TestDescriptorPins… · TestPositionPolicyPreviewExplains… 번들 불필요).
+  `check_analysis.py --change a217-…` → 「evidence complete」(required 20).
+- 편집 표면에서 빠졌던 census: `internal/app/engine/a163_judgement_pin_test.go` 가 `ExitObserver.record` 의 주석 없는 렌더 해시를 굳힘
+  (edit-surface (사) 「a163 은 무관」은 틀림). design M7 이 요구한 필드 한 줄 때문이므로 a189 선례대로 `record` 해시만 갱신하고 이유 · 전후 렌더
+  diff 를 남김(`analysis/render-hash/record-diff.txt` — 바뀐 것은 ExitJudgement 리터럴의 `LifecycleVersion` 필드 하나). 맵(var) 편집이라 함수 번들 대상 아님.

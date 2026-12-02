@@ -1,6 +1,6 @@
 {
   "file": "internal/console/position_policy_test.go",
-  "source_sha256": "c5ad77b135bb7372e0fbbab61eacfc0cd6f16f468dc99a7d9964376bd3adc7a2",
+  "source_sha256": "7c25c441a0d3133db7d7779a5a92f0fda19286a39f73ddddbb31c9e1d5b2798c",
   "package": "console",
   "function": "TestPositionPolicyStaleReturns412AndNeverRetries",
   "signature": "TestPositionPolicyStaleReturns412AndNeverRetries(params=1, results=0)",
@@ -9,7 +9,7 @@
     "column": 1
   },
   "end": {
-    "line": 267,
+    "line": 268,
     "column": 2
   },
   "branches": [
@@ -17,7 +17,7 @@
       "id": "B1",
       "kind": "if",
       "at": {
-        "line": 258,
+        "line": 259,
         "column": 2
       }
     },
@@ -25,7 +25,7 @@
       "id": "B2",
       "kind": "if",
       "at": {
-        "line": 261,
+        "line": 262,
         "column": 2
       }
     },
@@ -33,7 +33,7 @@
       "id": "B3",
       "kind": "if",
       "at": {
-        "line": 264,
+        "line": 265,
         "column": 2
       }
     }
@@ -43,7 +43,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 247,
+        "line": 248,
         "column": 10
       },
       "text": "managedPolicyState"
@@ -51,15 +51,15 @@
     {
       "kind": "call",
       "at": {
-        "line": 249,
+        "line": 250,
         "column": 7
       },
-      "text": "policyHarness"
+      "text": "a217PolicyHarnessWithAdoptedExit"
     },
     {
       "kind": "call",
       "at": {
-        "line": 250,
+        "line": 251,
         "column": 2
       },
       "text": "h.authenticate"
@@ -67,7 +67,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 251,
+        "line": 252,
         "column": 15
       },
       "text": "actionToken"
@@ -75,7 +75,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 251,
+        "line": 252,
         "column": 30
       },
       "text": "h.page"
@@ -83,7 +83,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 252,
+        "line": 253,
         "column": 17
       },
       "text": "body"
@@ -91,7 +91,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 252,
+        "line": 253,
         "column": 25
       },
       "text": "h.post"
@@ -99,7 +99,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 255,
+        "line": 256,
         "column": 10
       },
       "text": "h.post"
@@ -107,7 +107,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 256,
+        "line": 257,
         "column": 36
       },
       "text": "applyToken"
@@ -115,7 +115,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 259,
+        "line": 260,
         "column": 3
       },
       "text": "t.Fatalf"
@@ -123,7 +123,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 262,
+        "line": 263,
         "column": 3
       },
       "text": "t.Fatalf"
@@ -131,7 +131,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 264,
+        "line": 265,
         "column": 13
       },
       "text": "body"
@@ -139,7 +139,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 264,
+        "line": 265,
         "column": 29
       },
       "text": "strings.Contains"
@@ -147,7 +147,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 265,
+        "line": 266,
         "column": 3
       },
       "text": "t.Fatalf"
@@ -157,21 +157,14 @@
     {
       "kind": ":=",
       "at": {
-        "line": 246,
+        "line": 247,
         "column": 2
       }
     },
     {
       "kind": ":=",
       "at": {
-        "line": 249,
-        "column": 2
-      }
-    },
-    {
-      "kind": ":=",
-      "at": {
-        "line": 251,
+        "line": 250,
         "column": 2
       }
     },
@@ -185,14 +178,21 @@
     {
       "kind": ":=",
       "at": {
-        "line": 255,
+        "line": 253,
         "column": 2
       }
     },
     {
       "kind": ":=",
       "at": {
-        "line": 264,
+        "line": 256,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 265,
         "column": 5
       }
     }
