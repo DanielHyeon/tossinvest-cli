@@ -128,3 +128,17 @@
   (WORKFLOW 「착지 지점」: 고정 번들 0 인 change 는 받을 수 없음). 실측 `python3 tools/logic-map/check_analysis.py --change a214-gbrain-removal`
   rc 0 — `required 0 function(s) — judged at HEAD 79f204c9fce4`, `no landing recorded — no \`revision: current\` evidence pins a landing for this change`,
   `evidence complete or diff-proven exempt`. 창의 끝은 워킹트리 그대로이며 required 0 이라 gate ⑤ 판정에 영향 없음.
+
+## 완료 게이트 (2026-12-03, 종결 구현자 — 사용자 「실행」)
+
+선행: `make sdd-sync` rc 0(`analysis/gate/sdd-sync.log` — codegraph 「Already up to date」, CGC 건너뜀, GBrain 단계 없음), `codegraph status .` 워밍업 0.56 · 0.58 · 0.56 초.
+worktree `.sdd/.venv` 있음 — `make sdd-infra` 불요.
+
+| 회차 | HEAD | rc | 결과 | 원문 |
+|---|---|---|---|---|
+| 1 | `6f5fd4e42` | 2 | ①~⑦ OK, ⑧ `make test-seams` FAIL — `internal/performance` `TestMaximumAttributionGenerationIntegrityScanMeetsP95Target` p95 2.112s > 2s | `analysis/gate/gate-r1.*` |
+| 2 | `6f5fd4e42` | 0 | **GATE PASS 11/11** — ⑥ WARN 은 codegraphcontext advisory 하나, ⑪ (가) strict valid · (나) 저장소 전체 오류 0(advisory: strict 5 passed · 49 failed) | `analysis/gate/gate-r2.*` |
+
+1 회차 원인(측정): 부하 민감 시간 시험. 20 표본 중 시간순 7 · 8 번째만 2.11s · 2.49s, 나머지 1.38~1.70s. 같은 패키지가 ⑦(무태그)에서 39.2s 로 통과, ⑧ 에서 80.0s(배 걸림).
+그때 병행 a217 커버리지 하네스(`btm_coverage.py` — `journal.cover.test` 반복 실행)와 로컬 LLM 서버가 돌았고 load avg 끝 시점 6.57 · 8.05 · 12.67(20 코어).
+a214 는 Go diff 0 이라 이 시험의 대상 코드와 무관. 수리 없음 — 부하가 3.06 으로 내려간 뒤 1 회 재실행(2 회차 ⑧ 에서 같은 패키지 36.2s 통과). 2 회차 끝 `dirty=0`.
