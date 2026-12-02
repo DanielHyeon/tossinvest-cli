@@ -60,3 +60,22 @@
 ### rollback
 
 이 change 의 커밋 revert. 데이터를 지우지 않으므로 revert 뒤 `make sdd-sync` 가 옛 GBrain 데이터 홈을 그대로 이어 쓴다.
+
+## 구현 · 검증 기록 (2026-12-03, 구현자)
+
+| 항목 | 원문 | 결과 |
+|---|---|---|
+| RED(편집 전 HEAD `7b9aed864`) | `analysis/tdd/red.txt` | `test_sdd_without_gbrain` 10 시험 FAIL 9 · ERROR 1(`.gbrain-source` 없음 → FileNotFoundError), `test_memory_scripts` FAIL 1 |
+| GREEN(표적) | `analysis/tdd/green.txt` | 39 + 1 시험 OK |
+| `make sdd-test` | `analysis/verify/make-sdd-test.txt` | rc 0 — scripts 15 · logic-map 503 · sdd 106 · sdd-history 48 · pm 16 · deploy 18 OK, `go test ./tools/logic-map` ok |
+| `make sdd-doctor` | `analysis/verify/make-sdd-doctor.txt` | rc 0 — 도구 목록에 gbrain 없음, 파일 목록에 `.gbrain-source` · wrapper 없음 |
+| `make sdd-sync`(이 change 판) | `analysis/verify/make-sdd-sync.txt` | rc 0 · 17 초 — `.codegraph/` 가 없던 worktree 라 `codegraph init .`(1.6.7, 3,439 파일), CGC 건너뜀, GBrain 단계 없음. 실행 뒤 `git status` 깨끗 |
+| `make sdd-check` | `analysis/verify/make-sdd-check.txt` | rc 0 — `CodeGraph hard-evidence index matches the worktree`, WARN 은 codegraphcontext 하나 |
+| GBrain 부재(PATH 에서 `~/.bun/bin` 제거) | `analysis/verify/no-gbrain-path.txt` | `command -v gbrain` rc 127, `make sdd-doctor` rc 0, `make sdd-check` rc 0 |
+| CodeGraph stale 은 여전히 FAIL | `analysis/verify/stale-still-fails.txt` | 위 로그를 작업 트리에 넣은 직후(sync 없이) `check_index_freshness.py` rc 1 · `FAIL: CodeGraph hard-evidence index is missing or stale` |
+| `openspec validate a214-gbrain-removal --strict` | `analysis/verify/openspec-validate-strict.txt` | valid rc 0 |
+| `openspec validate --all` | `analysis/verify/openspec-validate-all.txt` | 54 passed · 0 failed rc 0 |
+| 남은 참조 | `analysis/verify/rg-after.txt` | 731 줄 전부 분류, 미분류 0 |
+
+- 이 기록 · 로그 커밋 뒤에는 fingerprint 가 다시 바뀌므로 종결 때 `make sdd-sync` 를 다시 돌려야 `make sdd-check` 가 통과한다(위 stale 실측과 같은 기전).
+- 실행하지 않은 것: 전체 `go test ./...` · `make gate`(사용자 명시 요청 전), GBrain 명령(금지), archive.
