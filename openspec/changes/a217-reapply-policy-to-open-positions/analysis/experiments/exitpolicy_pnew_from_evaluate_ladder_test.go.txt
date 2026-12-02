@@ -1,0 +1,44 @@
+package exitpolicy
+
+// a217 1.3 (가) 실험 — scratch 사본 전용. 기존 EvaluateLadder 를 「새 정책 · 미도달 상태 · 관측가=고점 · 직전 보호선=초기 손절」로
+// 부르면 D3 의 active_rung 과 D4 의 P_new(rung lock · runner trail 합성)가 새 계산식 없이 나오는지 잼.
+
+import "testing"
+
+func TestA217ExperimentPNewFromEvaluateLadder(t *testing.T) {
+	cases := []struct {
+		name, policy, entry, stop, high string
+		wantRung                        int
+		wantPNew, wantWinner            string
+	}{
+		{"design §4-1 BALANCED→HYBRID_50 hw +4.2%", CommonLadderHybrid50, "10000", "9500", "10420", 1, "10120", ""},
+		{"HYBRID_50 hw +8% (last rung, runner trail)", CommonLadderHybrid50, "10000", "9500", "10800", 3, "10380", ""},
+		{"HYBRID_50 hw +20% (trail wins)", CommonLadderHybrid50, "10000", "9500", "12000", 3, "", ""},
+		{"RUNNER(adopted) hw +4.2%", CommonLadderRunner, "10000", "9500", "10420", 0, "10000", ""},
+		{"BALANCED hw +1.0% (no rung)", CommonLadderBalanced, "10000", "9500", "10100", NoRung, "9500", ""},
+	}
+	for _, c := range cases {
+		policy, err := CommonLadderForPosition(c.policy, true)
+		if err != nil {
+			t.Fatal(err)
+		}
+		identity, err := policy.Identity()
+		if err != nil {
+			t.Fatal(err)
+		}
+		out, err := EvaluateLadder(LadderInput{
+			EntryPrice: c.entry, InitialStop: c.stop, ObservedPrice: c.high, HighWater: c.high, Baseline: c.stop,
+			State: LadderState{PolicyID: identity.ID, PolicyVersion: identity.Version, PolicyDigest: identity.Digest,
+				ActivatedRung: NoRung, TakenRatioTotal: "0.5", PendingAction: ActionNone, PendingRung: NoRung},
+			Policy: policy,
+		})
+		if err != nil {
+			t.Fatalf("%s: %v", c.name, err)
+		}
+		t.Logf("%s: rung=%d P_new=%s winner=%s action=%s reason=%s", c.name, out.NextState.ActivatedRung, out.Baseline,
+			out.WinningReason, out.Action, out.Reason)
+		if out.NextState.ActivatedRung != c.wantRung || (c.wantPNew != "" && out.Baseline != c.wantPNew) {
+			t.Errorf("%s: got rung=%d P_new=%s, want rung=%d P_new=%s", c.name, out.NextState.ActivatedRung, out.Baseline, c.wantRung, c.wantPNew)
+		}
+	}
+}
