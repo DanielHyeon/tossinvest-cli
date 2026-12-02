@@ -25,11 +25,12 @@ SUITES = {
         "internal/journal/position_policy_test.go", "internal/journal/exit_state_test.go",
         "internal/journal/exit_snapshot_persistence_test.go", "internal/journal/a078_first_rung_record_test.go",
         "internal/journal/a111_exit_observation_refresh_test.go", "internal/journal/a084b_rejudgement_eligibility_test.go",
-        "internal/journal/policy_snapshot_test.go"]),
+        "internal/journal/policy_snapshot_test.go", "internal/journal/schema_test.go"]),
     "positionpolicy": ("./internal/positionpolicy", ["./internal/positionpolicy"], [
         "internal/positionpolicy/model_test.go"]),
     "engine": ("./internal/app/engine", ["./internal/app/engine", "./internal/positionpolicy"], [
-        "internal/app/engine/position_policy_command_test.go", "internal/app/engine/a166_engine_poll_readopt_test.go"]),
+        "internal/app/engine/position_policy_command_test.go", "internal/app/engine/a166_engine_poll_readopt_test.go",
+        "internal/app/engine/exitloop_test.go", "internal/app/engine/exit_e2e_test.go", "internal/app/engine/common_policy_test.go"]),
     "console": ("./internal/console", ["./internal/console", "./internal/positionpolicy"], [
         "internal/console/position_policy_test.go", "internal/console/position_policy_cache_test.go",
         "internal/console/a052_console_test.go", "internal/console/a111_exit_freshness_test.go",

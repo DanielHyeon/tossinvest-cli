@@ -9,7 +9,7 @@
 - [x] 1.1 change 디렉터리 · `base-commit.txt`(dace86eac) · 증거 수집(`analysis/evidence.md`, `analysis/ast-evidence/`, 커밋 `2e72e5daa`).
 - [x] 1.1b Manager OpenSpec(proposal · design · specs · tasks) — 사용자 결정 「B 권장대로」(2026-12-03).
 - [x] 1.2 Story `STORY-TOS-a217`(FEAT-TOS-009) 등록, registry · FEAT 갱신, tracker 재생성.
-- [ ] 1.3 편집 표면 확정(`analysis/edit-surface.md`) — 각 항목 AST 근거:
+- [x] 1.3 편집 표면 확정(`analysis/edit-surface.md`) — 각 항목 AST 근거:
   (가) 보호선 계산에 재사용할 `exitpolicy` 함수(rung lock · runner trail) 확정, D3 표의 열 집합이 실제 스키마와 맞는지;
   (나) D5 — 기존 `recordExitJudgementTx` 가드가 정책 identity 불일치 판정을 거부하는지(시험 또는 AST 갈래로);
   (다) exit 이벤트 이름을 열거하는 곳 전수(`rg` + census 시험)와 `REAPPLIED` 처리;
@@ -17,7 +17,7 @@
   (마) 엔진이 다음 주기에 새 정책을 읽는다는 전제(캐시 없음);
   (바) 스키마 v37 마이그레이션 관례(CHECK 변경 · 표 재작성)와 SchemaVersion 을 고정한 시험 · census;
   (사) a166 shapes · sites census, 콘솔 렌더 해시 등 편집 함수를 고정한 구조 시험, 뒤집힐 기존 시험 목록(최소 `TestUnsetDesiredAndEffectiveLabelsBothExplainInheritance`, 버튼 노출 시험).
-- [ ] 1.4 편집 대상 기존 함수의 FLM/BTM 번들(pre-edit 판) — gate ⑤ 형식.
+- [x] 1.4 편집 대상 기존 함수의 FLM/BTM 번들(pre-edit 판) — gate ⑤ 형식.
 - [ ] 1.5 `openspec validate a217-reapply-policy-to-open-positions --strict` 통과, proposal-freeze 적대 리뷰(다른 컨텍스트, 최대 2회) — `review.md`.
 - [ ] 1.6 Manager 1단계 검증 · freeze. **design D3 의 B3 해석에 대한 사용자 확인 전에는 3.x 를 시작하지 않는다.**
 

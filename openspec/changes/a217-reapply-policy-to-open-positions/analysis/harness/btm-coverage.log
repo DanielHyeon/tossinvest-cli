@@ -1,4 +1,4 @@
-$ go test -c -cover -covermode=set -coverpkg=./internal/journal,./internal/positionpolicy -o /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/cov/journal.cover.test ./internal/journal
+$ go test -c -cover -covermode=set -coverpkg=./internal/journal,./internal/positionpolicy -o /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/cov2/journal.cover.test ./internal/journal
 rc=0
 
 journal TestPositionPolicyOverrideCASAndAuditAreAtomic rc=0 coverage: 2.2% of statements in ./internal/journal, ./internal/positionpolicy
@@ -93,12 +93,24 @@ journal TestLadderExitStateSnapshotsItsPolicyID rc=0 coverage: 5.2% of statement
 journal TestLegacyLadderNullPolicyReadsAsDefaultV1 rc=0 coverage: 5.3% of statements in ./internal/journal, ./internal/positionpolicy
 journal TestAdoptionPolicySnapshotSurvivesUntilExitStateRecovery rc=0 coverage: 2.1% of statements in ./internal/journal, ./internal/positionpolicy
 journal TestSchemaV9AddsOnlyNullablePolicySnapshotColumns rc=0 coverage: 0.8% of statements in ./internal/journal, ./internal/positionpolicy
-$ go test -c -cover -covermode=set -coverpkg=./internal/positionpolicy -o /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/cov/positionpolicy.cover.test ./internal/positionpolicy
+journal TestOpenAppliesDurabilityPragmas rc=0 coverage: 0.8% of statements in ./internal/journal, ./internal/positionpolicy
+journal TestSchemaTablesAndColumns rc=0 coverage: 0.8% of statements in ./internal/journal, ./internal/positionpolicy
+journal TestSchemaVersionRecorded rc=0 coverage: 0.8% of statements in ./internal/journal, ./internal/positionpolicy
+journal TestOpenIsIdempotent rc=0 coverage: 0.8% of statements in ./internal/journal, ./internal/positionpolicy
+journal TestOpenRefusesNewerSchema rc=0 coverage: 0.9% of statements in ./internal/journal, ./internal/positionpolicy
+journal TestOpenRefusesForbiddenFilesystem rc=0 coverage: 0.3% of statements in ./internal/journal, ./internal/positionpolicy
+journal TestOpenCreatesPrivateDataDir rc=0 coverage: 0.9% of statements in ./internal/journal, ./internal/positionpolicy
+journal TestOpenUsesDefaultPathFromEnv rc=0 coverage: 0.9% of statements in ./internal/journal, ./internal/positionpolicy
+journal TestForeignKeysRejectOrphanAttempt rc=0 coverage: 0.8% of statements in ./internal/journal, ./internal/positionpolicy
+journal TestStrictTablesRejectWrongType rc=0 coverage: 0.8% of statements in ./internal/journal, ./internal/positionpolicy
+journal TestLineageEdgeUniqueness rc=0 coverage: 0.8% of statements in ./internal/journal, ./internal/positionpolicy
+journal TestSchemaIndexes rc=0 coverage: 0.8% of statements in ./internal/journal, ./internal/positionpolicy
+$ go test -c -cover -covermode=set -coverpkg=./internal/positionpolicy -o /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/cov2/positionpolicy.cover.test ./internal/positionpolicy
 rc=0
 
 positionpolicy TestDescriptorPinsSafeDefaultsAndStopRegistry rc=0 coverage: 7.0% of statements in ./internal/positionpolicy
 positionpolicy TestUnsetDesiredAndEffectiveLabelsBothExplainInheritance rc=0 coverage: 3.5% of statements in ./internal/positionpolicy
-$ go test -c -cover -covermode=set -coverpkg=./internal/app/engine,./internal/positionpolicy -o /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/cov/engine.cover.test ./internal/app/engine
+$ go test -c -cover -covermode=set -coverpkg=./internal/app/engine,./internal/positionpolicy -o /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/cov2/engine.cover.test ./internal/app/engine
 rc=0
 
 engine TestPositionPolicyRuntimeReturnsStartupEffectiveAndSanitizedBlocks rc=0 coverage: 0.3% of statements in ./internal/app/engine, ./internal/positionpolicy
@@ -111,7 +123,41 @@ engine TestReadoptCapabilityHasShortFreshnessAndRejectsClockRollback rc=0 covera
 engine TestPositionPolicyCapabilityRejectsExpiryOtherEngineStaleAndConcurrentReplay rc=0 coverage: 0.9% of statements in ./internal/app/engine, ./internal/positionpolicy
 engine TestPositionPolicyServiceRequiresExternalAdoptedProvenanceForLifecycleActions rc=0 coverage: 0.2% of statements in ./internal/app/engine, ./internal/positionpolicy
 engine TestA166ReadoptSharesEnginePriceHint rc=0 coverage: 0.8% of statements in ./internal/app/engine, ./internal/positionpolicy
-$ go test -c -cover -covermode=set -coverpkg=./internal/console,./internal/positionpolicy -o /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/cov/console.cover.test ./internal/console
+engine TestTheLoopOpensTheExitStateOfANewlyHeldPosition rc=0 coverage: 3.8% of statements in ./internal/app/engine, ./internal/positionpolicy
+engine TestAPositionWithNoEntryDecisionIsSkippedAndAlertedOnce rc=0 coverage: 1.1% of statements in ./internal/app/engine, ./internal/positionpolicy
+engine TestASuccessfulObservationStampsThePriceFreshness rc=0 coverage: 3.7% of statements in ./internal/app/engine, ./internal/positionpolicy
+engine TestOneCycleIsOnePriceReadForEveryHeldSymbol rc=0 coverage: 3.7% of statements in ./internal/app/engine, ./internal/positionpolicy
+engine TestAFailedObservationHoldsTheJudgement rc=0 coverage: 4.7% of statements in ./internal/app/engine, ./internal/positionpolicy
+engine TestAQuoteWithNoLastTradeIsNotAnObservation rc=0 coverage: 3.8% of statements in ./internal/app/engine, ./internal/positionpolicy
+engine TestASustainedOutageBlocksEntriesAndAlertsOnce rc=0 coverage: 4.1% of statements in ./internal/app/engine, ./internal/positionpolicy
+engine TestAnAccountHoldingNothingIsNotInAnOutage rc=0 coverage: 0.8% of statements in ./internal/app/engine, ./internal/positionpolicy
+engine TestTheCycleYieldsToFillDetection rc=0 coverage: 0.7% of statements in ./internal/app/engine, ./internal/positionpolicy
+engine TestABaselineBreachProposesTheWholePosition rc=0 coverage: 5.0% of statements in ./internal/app/engine, ./internal/positionpolicy
+engine TestAnUnchangedJudgementWritesNoHistoryRow rc=0 coverage: 3.8% of statements in ./internal/app/engine, ./internal/positionpolicy
+engine TestTheRatchetRaisesAndThenTakesFortyPercent rc=0 coverage: 4.6% of statements in ./internal/app/engine, ./internal/positionpolicy
+engine TestAnUnresolvedProposalSuppressesTheNextOne rc=0 coverage: 4.9% of statements in ./internal/app/engine, ./internal/positionpolicy
+engine TestABreachDisplacesAnOutstandingTakeProfit rc=0 coverage: 5.9% of statements in ./internal/app/engine, ./internal/positionpolicy
+engine TestAWorkingEntryIsCancelledBeforeTheLiquidation rc=0 coverage: 5.2% of statements in ./internal/app/engine, ./internal/positionpolicy
+engine TestAnUncancellableEntryWithholdsTheLiquidationAndAlertsPastTheBound rc=0 coverage: 5.8% of statements in ./internal/app/engine, ./internal/positionpolicy
+engine TestTheConfirmedFloorCapsTheLiquidation rc=0 coverage: 5.2% of statements in ./internal/app/engine, ./internal/positionpolicy
+engine TestAZeroFloorSubmitsNothingAndLeavesTheLevelProposable rc=0 coverage: 5.9% of statements in ./internal/app/engine, ./internal/positionpolicy
+engine TestAFloorThatCannotBeComputedSellsNothing rc=0 coverage: 4.9% of statements in ./internal/app/engine, ./internal/positionpolicy
+engine TestNoFloorSourceCapsNothing rc=0 coverage: 5.0% of statements in ./internal/app/engine, ./internal/positionpolicy
+engine TestARefusedProposalReleasesTheLevelAndAlerts rc=0 coverage: 5.4% of statements in ./internal/app/engine, ./internal/positionpolicy
+engine TestAnInDoubtSubmissionKeepsTheProposalArmed rc=0 coverage: 5.1% of statements in ./internal/app/engine, ./internal/positionpolicy
+engine TestARungTableSwappedUnderALivePositionIsRefused rc=0 coverage: 3.2% of statements in ./internal/app/engine, ./internal/positionpolicy
+engine TestARungTableShorterThanTheStoredIndexIsRefused rc=0 coverage: 3.1% of statements in ./internal/app/engine, ./internal/positionpolicy
+engine TestAnArmedProposalIsNotProposedTwiceAfterARestart rc=0 coverage: 5.0% of statements in ./internal/app/engine, ./internal/positionpolicy
+engine TestRunStopsWithItsContextAndLeavesNoGoroutine rc=0 coverage: 3.8% of statements in ./internal/app/engine, ./internal/positionpolicy
+engine TestTheObserverRefusesToExistWithoutItsRetrier rc=0 coverage: 0.0% of statements in ./internal/app/engine, ./internal/positionpolicy
+engine TestTheObserverRefusesAnUnconfiguredCostModel rc=0 coverage: 0.2% of statements in ./internal/app/engine, ./internal/positionpolicy
+engine TestTheWholeExitPathEndToEnd rc=0 coverage: 7.9% of statements in ./internal/app/engine, ./internal/positionpolicy
+engine TestACrashBetweenArmingAndFillingResumesWithoutASecondOrder rc=0 coverage: 7.6% of statements in ./internal/app/engine, ./internal/positionpolicy
+engine TestRetentionIsAsynchronousAndCannotTightenTheMode rc=0 coverage: 3.3% of statements in ./internal/app/engine, ./internal/positionpolicy
+engine TestAFailedSweepDoesNotPropagate rc=0 coverage: 3.3% of statements in ./internal/app/engine, ./internal/positionpolicy
+engine TestNewSelfOpenedStateSnapshotsTheObserverCommonPolicy rc=0 coverage: 3.8% of statements in ./internal/app/engine, ./internal/positionpolicy
+engine TestStoredPolicyWinsOverLaterObserverCommonPolicy rc=0 coverage: 4.5% of statements in ./internal/app/engine, ./internal/positionpolicy
+$ go test -c -cover -covermode=set -coverpkg=./internal/console,./internal/positionpolicy -o /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/cov2/console.cover.test ./internal/console
 rc=0
 
 console TestPositionManagementIsInputFreeResponsiveAndExplicit rc=0 coverage: 11.2% of statements in ./internal/console, ./internal/positionpolicy

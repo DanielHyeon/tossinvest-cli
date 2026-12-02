@@ -244,3 +244,48 @@ rg 전수(`ExitEvent*` 상수 사용처 · `'OPENED'…` SQL 리터럴 · `FROM 
 - `ExitObserver.record` 가 새 거부 오류를 받았을 때의 경보 · 지연 처리(B16-B19 밖 갈래) — 3.x 에서 그 오류 신원을 정할 때 볼 것.
 - 운영 저널의 편입 포지션 중 floor-only 사본 · RATCHET · LADDER 분포(운영 저널 열람 금지).
 - 전체 시험 · 게이트 · `make sdd-sync` 미실행. 1.4 BTM 의 시험 대응은 후보 시험 파일의 시험 함수를 하나씩 커버리지로 돌려 잼(`analysis/harness/btm_coverage.py` → `btm-coverage.json` · `.log`, 편집 전 HEAD).
+
+## 9. Manager 결정 M1~M6 뒤 실현 가능성 — M4 · M2 (2026-12-03, base design `b9caeeda3`)
+
+새 AST: `ast-evidence/` 의 `engine--ExitObserver.{judge,ObserveOnce,reportCycle}`, `journal--{hydrateExitEventEvidence,exitEventEvidence.any,appendExitEventTx,Journal.PositionPolicyAudit}`(commands.txt 「§9 추가 추출」).
+
+### 9.1 M4 — REAPPLY 감사를 exit 이벤트 행에 담을 수 있나 → **아니오. (c) 동반 표 필요(v37 additive)**
+
+**exit_events 의 열(확인함):** 기본 9 열 `id INTEGER · position_id · observed_price · high_water · baseline_after · level_after · action · proposed_intent_id · created_at` 전부 TEXT(core_domain.go:251-261), v10 증거 20 열(exit_snapshot.go:40-59: position_generation INTEGER · policy_id · policy_version · policy_digest · snapshot_id · decision_id · observation_id · next_target · next_protection · observation_source · observed_at · projected_quantity · proposal_ratio · state_only INTEGER · suppressed_reason · saved/recomputed/effective_snapshot_json · effective_source · arm_suppressed_reason — 그 외 TEXT), `lifecycle_generation INTEGER`(position_policy.go:23). **자유 JSON 열은 없다.**
+- 증거 20 열 중 하나라도 채우면 읽기가 깨진다: `exitEventEvidence.any`(exit_snapshot.go:381-388)가 참 → `hydrateExitEventEvidence` B3(L408) `!full()` → `ErrExitSnapshotCorrupt`, full 이어도 B5-B7 이 재계산 스냅숏 JSON · 평탄 열 일치를 요구(L416-425, `validateExitEventFlattenedEvidence` L428-452). 이 읽기를 쓰는 곳: `ExitEvents`(exit_state.go:891) · 계정 exit 이력(account_views.go:308-330) — 콘솔 이력 화면이 깨진다. `policy_id` 도 증거 열이라 정책 identity 를 이벤트 행에 둘 수 없다.
+- 남는 자유 열로 담을 수 있는 것: `high_water` · `baseline_after` · `level_after`(rung) — **after 값 셋뿐**. before 값 · 정책 identity · taken · `lower_protection_approved` 는 못 담는다(열을 다른 뜻으로 쓰지 않는 한). `proposed_intent_id` 는 비워야 한다((다)).
+- 결론: 스키마 무변경이면 D6 감사 내용(before/after 의 정책 · 보호선 · rung · high-water · taken · 하향 승인)과 ADDED spec 「감사 … 한 트랜잭션」을 못 채운다.
+
+**lifecycle version 증가에 `position_policy_events` 행이 꼭 있어야 하나 → 코드상 강제는 없다(확인함 — rg 전수).**
+- 생산 읽기: `Journal.PositionPolicyAudit`(position_policy.go:329-347, B1-B3) 하나, **생산 호출자 0**. 콘솔 · HTTP API(`cmd/tossctl/httpapi_reader.go:136` 은 `PositionPolicies` 만) · CLI 는 이 표를 안 읽는다.
+- 표에 트리거 · 참조 FK 없음, version 과 감사 행 수를 대조하는 코드 없음.
+- 시험: `position_policy_test.go:93 · 110 · 123 · 452 · 477`, `position_policy_crash_linux_test.go:53 · 111`(lifecycle 과 감사 행이 함께 생기고 함께 롤백), census `schema_test.go:111` · `migration_v12_test.go:28` · `migration_v12_crash_linux_test.go:45`. 전부 기존 명령 경로라 REAPPLY 가 이 표를 안 써도 깨지지 않는다.
+- 불변식은 spec 쪽에만: position-exit-policy-management spec:9-11 「before/after/actor/server-defined reason audit 가 한 transaction」, a217 ADDED spec 과 D6.
+- **판정: (c) 동반 표 `position_policy_reapply_events` 필요**(기존 `position_policy_events` 무편집, FK 는 lifecycles 로, `PositionPolicyAudit` 가 합쳐 읽음 — design M4). exit 이벤트 `REAPPLIED` 행은 after 의 high_water · baseline_after · level_after 만 담는 보조 기록으로 둔다.
+- 추가 편집 표면: `Journal.PositionPolicyAudit`(번들 추가), `TestSchemaTablesAndColumns`(표 목록 — 번들 추가), `Journal.ApplyPositionPolicy` B18(감사 INSERT 갈래 — 이미 번들). 새 마이그레이션 상수 · 새 마이그레이션 시험은 새 코드.
+
+### 9.2 M2 — 판정이 lifecycle version 을 들고 가려면
+
+**지금 엔진은 version 을 얻지 않는다(확인함).** `exitStateSelect`(apply_hook.go:590-597)는 exit_states 열만, `currentManagedExitLifecycle`(apply_hook.go:599-609)은 MANAGED · generation 을 거르는 `EXISTS` 술어라 값을 돌려주지 않는다. `ExitState`(apply_hook.go:547~) · `ExitJudgement`(exit_state.go:247~)에는 `LifecycleGeneration` 만 있다. `recordExitJudgementTx` 는 tx 안에서 `SELECT adoption_generation,status`(L477-479)만 읽는다.
+
+**바뀌는 함수(권고안 ii — 최소):**
+| 함수 | 변경 | 번들 |
+|---|---|---|
+| `Journal.OpenExitStateResults`(exit_snapshot.go:723-743) | 엔진 작업 집합의 유일한 원천. 같은 SELECT(별칭 `e` 있음)에 현재 lifecycle version 열을 더하고 scan 감싸개(새 함수)로 `ExitState` 새 필드에 담음 | 추가 `internal-journal--journal.openexitstateresults/` |
+| `ExitObserver.record`(exitloop.go:1337-1478) | `journal.ExitJudgement` 리터럴(L1349-1358)에 `m.state` 의 version 필드 하나 | 추가 `internal-app-engine--exitobserver.record/` |
+| `Journal.recordExitJudgementTx` | L477 SELECT 에 version 추가, B24 옆 한 갈래(다르면 거부) | 이미 있음 |
+| 구조체 `ExitState` · `ExitJudgement` 필드 | 함수 아님 | — |
+- 왜 `exitStateSelect` 를 안 고치나: 그 상수를 쓰는 곳이 7 곳이고(strategy_protection_read.go:173 · exit_snapshot.go:724 · account_views.go:274 · exit_state.go:452 · apply_hook.go:619 · 633, 상수 정의 590) 별칭 없는 꼴과 `e` 꼴이 섞여 있다 — 상관 부질의 열을 넣으면 별칭 때문에 사용처 SQL 을 다 손봐야 한다(추정, 실측 안 함). 권고안 (i) 「상수 수정」을 고르면 `scanExitStateResult` 와 사용처 함수 6 개가 편집 대상(이번에 `scanExitStateResult` 번들은 대비로 만들어 둠).
+- `workingSet` · `judgeLadder` · `RefreshExitObservation` 무편집: `managed.state` 가 `ExitState` 를 통째로 들고 가므로 필드만 따라간다.
+- **주의(Manager 판단):** generation 검사는 0 을 「안 줌 → 현재 값」으로 본다(`recordExitJudgementTx` B19 L468). version 은 0 이 정상 값(첫 명령 전 가상 version, `scanPositionPolicyScope` · `previewPositionPolicy` B7)이라 같은 규칙을 쓰면 version 0 판정이 가드를 우회하고, 반대로 필수로 하면 version 을 안 주는 기존 journal 시험(ExitJudgement 리터럴 다수)이 거부된다. 「안 줌」을 따로 표현(포인터 · 별도 bool)해야 한다.
+
+**거부된 판정을 엔진이 어떻게 다루나(확인함 — AST):**
+- `ExitObserver.record` B16(L1451) 오류 → B17(`ErrProposalPending` → nil 반환) · B18(`ErrExitSnapshotQuarantined` → 격리 알림) 어느 것도 아니면 L1468 감싼 오류 반환. 새 거부(현 `ErrExitLifecycleStale` 와 같은 신원이면)도 이 갈래.
+- `judge`(B7-B9 → judgeLadder/judgeRatchet) 가 그대로 반환 → `ObserveOnce` B8(L562): **첫 오류만** `cycle.Err` 에 담고 다음 포지션 판정을 계속 → `reportCycle` B1(L467): `obs.EventExitCycleFailed` 로그 「the loop retries on the next interval」.
+- **경보 · 래치 · 격리 없음**(`alertRefused` · `noteDelay` · 격리 기록 호출 없음 — record B16 경로 AST calls). 다음 주기에 새 행으로 다시 판정한다(design M2 의 「한 주기 미룸」과 일치).
+- 부작용 하나(추정 — record 경로에서 유도): 손절 · 전량 청산 발의면 기록 **전에** `clearTheSymbol`(record B6 · B7 · B9, L1390-1433)이 그 종목의 작동 중 주문(진입 매수 등)을 브로커에서 취소한다. 기록이 거부돼도 그 취소는 되돌리지 않는다 — 기존 generation 거부와 같은 순서라 a217 이 새로 만드는 행동은 아니지만, REAPPLY · OVERRIDE · INHERIT 창에 겹친 손절 판정에서도 일어난다. 남은 위험으로 기록.
+
+### 9.3 번들 목록 갱신(1.4)
+- 추가 4: `Journal.OpenExitStateResults`, `ExitObserver.record`, `Journal.PositionPolicyAudit`, `TestSchemaTablesAndColumns`(+ 대비용 `scanExitStateResult`).
+- 제거 2: `scanExitProgress`(M2 는 identity 가 아니라 version — `recordExitJudgementTx` 안 lifecycle SELECT 로 충분), `scanPositionPolicyScope`(M3 — State 무변경).
+- 나머지 조건부(§ 편집 표면 표 아래)는 그대로. M5 는 이미 번들된 `previewPositionPolicy` · `handlePositionManagement` 범위.

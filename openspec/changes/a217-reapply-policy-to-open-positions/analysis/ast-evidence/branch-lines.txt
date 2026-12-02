@@ -1,4 +1,4 @@
-# 기계 생성: 각 ast.json 의 branches[] 를 그 줄의 소스 원문과 나란히 적음 (HEAD dce8b0c65)
+# 기계 생성: 각 ast.json 의 branches[] 를 그 줄의 소스 원문과 나란히 적음 (HEAD b9caeeda3)
 
 ## console--Console.handlePositionManagement.ast.json  file=internal/console/position_policy.go 223-338 sha256=287825beeac9 branches=25 returns=2
   B1    if           L228: if c.opts.Settings == nil {
@@ -41,12 +41,33 @@
 
 ## console--Console.policyAction.ast.json  file=internal/console/position_policy.go 340-350 sha256=287825beeac9 branches=0 returns=1
 
+## engine--ExitObserver.ObserveOnce.ast.json  file=internal/app/engine/exitloop.go 500-572 sha256=0a799bac4f3b branches=8 returns=5
+  B1    if           L508: if o.opts.SLO != nil && o.opts.SLO.FillDetectionBehind() {
+  B2    if           L518: if err != nil {
+  B3    if           L522: if len(states) == 0 {
+  B4    if           L535: if err != nil {
+  B5    range        L544: for _, state := range states {
+  B6    if           L546: if !ok {
+  B7    if           L554: if !o.quoteUsable(quote) {
+  B8    if           L562: if err := o.judge(ctx, state, quote, observation, &cycle); err != nil && cycle.Err == nil {
+
 ## engine--ExitObserver.checkLadderPolicyStillFits.ast.json  file=internal/app/engine/exitloop.go 1286-1312 sha256=0a799bac4f3b branches=5 returns=6
   B1    if           L1288: if rung < 0 {
   B2    if           L1291: if rung >= len(ladder.Rungs) {
   B3    if           L1298: if err != nil {
   B4    if           L1302: if err != nil {
   B5    if           L1305: if cmp > 0 {
+
+## engine--ExitObserver.judge.ast.json  file=internal/app/engine/exitloop.go 1010-1053 sha256=0a799bac4f3b branches=9 returns=7
+  B1    if           L1012: if !o.quoteUsable(quote) {
+  B2    if           L1019: if o.noteHeldProposal(ctx, m) {
+  B3    if           L1022: if m.identityErr != nil {
+  B4    if           L1026: if m.reJudge {
+  B5    if           L1036: if err := o.opts.Journal.StampExitSnapshotQuarantineSelector(ctx,
+  B6    if           L1042: if err != nil {
+  B7    switch       L1047: switch m.state.PolicyKind {
+  B8    case         L1048: case journal.ExitPolicyLadder:
+  B9    case         L1050: default:
 
 ## engine--ExitObserver.judgeLadder.ast.json  file=internal/app/engine/exitloop.go 1128-1195 sha256=0a799bac4f3b branches=8 returns=7
   B1    if           L1131: if err != nil {
@@ -105,6 +126,9 @@
   B1    if           L1210: if !o.quoteUsable(quote) {
   B2    if           L1219: if errors.Is(err, journal.ErrExitObservationConflict) || errors.Is(err, journal.ErrExitObservationStale) {
   B3    if           L1222: if err != nil {
+
+## engine--ExitObserver.reportCycle.ast.json  file=internal/app/engine/exitloop.go 466-472 sha256=0a799bac4f3b branches=1 returns=1
+  B1    if           L467: if cycle.Err == nil {
 
 ## engine--ExitObserver.requiresFullJudgement.ast.json  file=internal/app/engine/exitloop.go 1200-1205 sha256=0a799bac4f3b branches=1 returns=2
   B1    if           L1201: if m.reJudge || m.state.SnapshotStatus != journal.SnapshotStatusEvaluated || m.state.Snapshot.Snapshot == nil {
@@ -364,6 +388,11 @@
   B19   if           L193: if err := appendExitEventTx(ctx, tx, exitEventRow{
   B20   if           L199: if err := tx.Commit(); err != nil {
 
+## journal--Journal.PositionPolicyAudit.ast.json  file=internal/journal/position_policy.go 329-347 sha256=d50e9063ddde branches=3 returns=3
+  B1    if           L333: if err != nil {
+  B2    for          L338: for rows.Next() {
+  B3    if           L340: if err := rows.Scan(&event.ID, &event.PositionID, &event.AdoptionGeneration, &event.Action,
+
 ## journal--Journal.PreviewPositionPolicy.ast.json  file=internal/journal/position_policy.go 106-115 sha256=d50e9063ddde branches=2 returns=3
   B1    if           L107: if err := req.Validate(); err != nil {
   B2    if           L111: if err != nil {
@@ -458,6 +487,28 @@
   B57   case         L644: case judgement.Proposal != nil:
   B58   case         L648: case judgement.ArmSuppressedReason == ArmSuppressedFloorReconciliation:
   B59   case         L650: case judgement.ArmSuppressedReason == ArmSuppressedWorkingOrder,
+
+## journal--appendExitEventTx.ast.json  file=internal/journal/exit_state.go 793-861 sha256=e9b375b4fcc5 branches=9 returns=8
+  B1    if           L795: if err := tx.QueryRowContext(ctx, `SELECT coalesce(lifecycle_generation,1)
+  B2    if           L802: if row.Evaluation != nil && row.Evaluation.Effective.Snapshot != nil && row.Evaluation.Recomputed.Snapshot != nil {
+  B3    if           L804: if view.Snapshot == nil {
+  B4    if           L810: if savedJSON, err = encode(row.Evaluation.Saved); err != nil {
+  B5    if           L813: if recomputedJSON, err = encode(row.Evaluation.Recomputed); err != nil {
+  B6    if           L816: if effectiveJSON, err = encode(row.Evaluation.Effective); err != nil {
+  B7    if           L833: if row.ProposedIntentID != "" {
+  B8    if           L834: if repeat, lookupErr := repeatsARefusedArmTx(ctx, tx, row.PositionID, lifecycleGeneration, row.Action, row.LevelAfter); lookupErr == nil && repeat {
+  B9    if           L857: if err != nil {
+
+## journal--exitEventEvidence.any.ast.json  file=internal/journal/exit_snapshot.go 381-388 sha256=09af632ae584 branches=0 returns=1
+
+## journal--hydrateExitEventEvidence.ast.json  file=internal/journal/exit_snapshot.go 397-426 sha256=09af632ae584 branches=7 returns=8
+  B1    if           L398: if !evidence.any() {
+  B2    if           L404: if evidence.EffectiveSource.String == EffectiveSourceRecomputedRepeat {
+  B3    if           L408: if !evidence.full() {
+  B4    if           L413: if err := decodeExitEventSnapshot(evidence.SavedJSON, &event.Evaluation.Saved, "no_saved_evaluation"); err != nil {
+  B5    if           L416: if err := decodeExitEventSnapshot(evidence.RecomputedJSON, &event.Evaluation.Recomputed, "legacy_event"); err != nil {
+  B6    if           L419: if err := decodeExitEventSnapshot(evidence.EffectiveJSON, &event.Evaluation.Effective, "legacy_event"); err != nil {
+  B7    if           L422: if err := validateExitEventFlattenedEvidence(*event, evidence); err != nil {
 
 ## journal--policyKindForID.ast.json  file=internal/journal/adoption.go 469-474 sha256=079cca30b4ad branches=1 returns=2
   B1    if           L470: if strings.TrimSpace(policyID) == "" {
