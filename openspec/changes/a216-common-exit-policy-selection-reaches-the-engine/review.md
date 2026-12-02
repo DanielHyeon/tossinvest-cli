@@ -163,3 +163,11 @@ Gate edit `[6bde4a50768c]` a175 `TestExitPresetsCompareInOneTable` 단언 교체
 - N2: 라벨 「이미 콘솔 선택」 · 「현재 적용됨」, 버튼 `aria-describedby="policy-reason-{{.ID}}"` → `<p id="policy-reason-…" class="policy-disabled-reason">` 에 이유 한 문장(`DisabledReason`). a175 시험의 버튼 조각을 새 태그로 다시 맞췄다(같은 수준의 교체, Gate edit 처분과 같은 성격 — 번들 재생성).
 - N3 · N4: 배너 문구와 거부 행의 덮어쓰기 안내.
 - N5 · N6: issues I12 · I9.
+
+## 6. Manager 독립 검증 (4.5, 2026-12-02, HEAD `e6464559a`) — 통과
+- diff 범위: 코드 17 파일 + 문서·PM. `engine.go`·`engine_assembly.go` diff 0줄(a166 census 무편집). 금지 패턴 일치는 합성 `analysis/verify/harness/temp-config.json`(146 B) 하나뿐.
+- 선택 시험 Manager 재실행: console · optimization · config · positionpolicy · positionpolicyrpc · app/engine(-run 'A216|Runtime|PositionPolicy') 전부 ok.
+- `check_analysis` required 8 evidence complete, `openspec validate --strict` valid.
+- 4.3 r2 운영 파일 mtime 전후 동일, 콘솔 로그 세션 토큰 가림. 스크린샷 B 직접 확인(세 값 · 두 단계 안내 · 비활성 라벨 · 이유 문장).
+- S1 문구 보정(괄호 설명) 수용 — store 가 되돌릴 때 키를 지우므로 「선택한 적 없음」 단독은 틀린 말.
+- 미실행(게이트에 맡김): 전체 `go test ./...` · `make test-seams` · `make test-race`.
