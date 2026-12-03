@@ -1,11 +1,13 @@
 # Branch Test Map: `trailingFloorWatermark`
 
-- Source: `internal/app/engine/a218_trailing_floor.go` (114-128) — 편집 전 판(Go 소스 = base `2a7fa2cad` 와 같은 바이트). AST branches 3.
-- RED observed 는 편집 전이라 해당 없음. GREEN 은 커버리지 실측(`analysis/harness/btm-coverage.json` · `.log`, 편집 전 HEAD).
-- a219 의 새 시험(design 「시험」 1~10)은 3.1 RED 에서 이 표에 더함.
+- Source: `internal/app/engine/a218_trailing_floor.go` (123-149) — 편집 후 판(a219 3.2 GREEN). AST branches 6.
+- RED observed: 그 분기를 탄(taken) 시험 중 `analysis/tdd/red.txt`((A0)·(B))에서 FAIL 한 것. GREEN: 편집 후 커버리지 실측(`analysis/harness/btm-coverage-post.json` · `.log`).
 
 | Branch | Anchor | Scenario | Test | RED observed | GREEN observed |
 |---|---|---|---|---|---|
-| B1 | `if at 116:2` | `if err != nil {` | 시험 없음(본문 미실행) — 조건만 평가: `TestA218FloorStaysBelowTheQuoteAndNeverFalls`, `TestA218OnlyAToggledKRJudgementTakesTheFloor` | 해당 없음(편집 전) | — |
-| B2 | `if at 120:2` | `if err != nil {` | 시험 없음(본문 미실행) — 조건만 평가: `TestA218FloorStaysBelowTheQuoteAndNeverFalls`, `TestA218OnlyAToggledKRJudgementTakesTheFloor` | 해당 없음(편집 전) | — |
-| B3 | `if at 124:2` | `if err != nil {` | 시험 없음(본문 미실행) — 조건만 평가: `TestA218FloorStaysBelowTheQuoteAndNeverFalls`, `TestA218OnlyAToggledKRJudgementTakesTheFloor` | 해당 없음(편집 전) | — |
+| B1 | `if at 125:2` | `if err != nil {` | 시험 없음(본문 미실행) — 조건만 평가: `TestA218FloorStaysBelowTheQuoteAndNeverFalls`, `TestA218OnlyAToggledKRJudgementTakesTheFloor` | RED 없음 — 이 분기를 탄 시험이 RED 에서 실패하지 않음(a219 이전부터 있던 분기 또는 설계상 통과 — red.txt 끝 절) | — |
+| B2 | `if at 129:2` | `if err != nil {` | 시험 없음(본문 미실행) — 조건만 평가: `TestA218FloorStaysBelowTheQuoteAndNeverFalls`, `TestA218OnlyAToggledKRJudgementTakesTheFloor` | RED 없음 — 이 분기를 탄 시험이 RED 에서 실패하지 않음(a219 이전부터 있던 분기 또는 설계상 통과 — red.txt 끝 절) | — |
+| B3 | `if at 133:2` | `if err != nil {` | 시험 없음(본문 미실행) — 조건만 평가: `TestA218FloorStaysBelowTheQuoteAndNeverFalls`, `TestA218OnlyAToggledKRJudgementTakesTheFloor` | RED 없음 — 이 분기를 탄 시험이 RED 에서 실패하지 않음(a219 이전부터 있던 분기 또는 설계상 통과 — red.txt 끝 절) | — |
+| B4 | `if at 137:2` | `if market != clock.MarketUS \|\| cmp < 0 {` | taken: `TestA218FloorStaysBelowTheQuoteAndNeverFalls`, `TestA218OnlyAToggledKRJudgementTakesTheFloor` 외 23 | FAIL(red.txt): `TestA218OnlyAToggledKRJudgementTakesTheFloor`, `TestA219GivebackComputesEachUSBreakEvenOnly` 외 2 | PASS · taken(커버리지) |
+| B5 | `if at 141:2` | `if err != nil {` | taken: `TestA219USStillNeedsTheEntryTrigger` | FAIL(red.txt): `TestA219USStillNeedsTheEntryTrigger` | PASS · taken(커버리지) |
+| B6 | `if at 145:2` | `if err != nil {` | 시험 없음(본문 미실행) — 조건만 평가: `TestA218OnlyAToggledKRJudgementTakesTheFloor`, `TestA219USArmsOnlyFromTheBreakEvenMargin` | RED 없음 — 이 분기를 탄 시험이 RED 에서 실패하지 않음(a219 이전부터 있던 분기 또는 설계상 통과 — red.txt 끝 절) | — |

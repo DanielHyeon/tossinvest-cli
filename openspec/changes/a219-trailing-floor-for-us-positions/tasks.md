@@ -22,12 +22,12 @@
 
 - [x] 3.1 RED: design 시험 1~12 — 실패 원문 `analysis/tdd/red.txt`.
 - [x] 3.2 GREEN: D1~D2 최소 구현, 한글 주석.
-- [ ] 3.3 편집 뒤 번들 재생성, 기존 engine · journal 시험 통과.
+- [x] 3.3 편집 뒤 번들 재생성, 기존 engine · journal 시험 통과.
 
 ## 4. 검증
 
-- [ ] 4.1 변이 원장 — design 「변이 원장」 전부.
-- [ ] 4.2 선택 시험 · `make lint` · `make test-seams` 해당 · strict · check_analysis.
+- [x] 4.1 변이 원장 — design 「변이 원장」 전부.
+- [x] 4.2 선택 시험 · `make lint` · `make test-seams` 해당 · strict · check_analysis.
 - [ ] 4.3 구현 적대 리뷰 → gstack review.
 - [ ] 4.4 Manager 독립 검증.
 

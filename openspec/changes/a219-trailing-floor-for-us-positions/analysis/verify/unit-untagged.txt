@@ -1,0 +1,22 @@
+$ go test -timeout 45m -count=1 ./internal/app/engine ./internal/journal ./internal/config ./internal/exitpolicy ./internal/audit ./internal/accountbudgetruntime  (HEAD 5b8fb8827, 2026-12-04T07:08:06+09:00)
+--- FAIL: TestA087ProtectiveActionValuesFollowTypedActionSet (0.00s)
+    a087_action_structure_test.go:28: open github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy: no such file or directory
+--- FAIL: TestA087ProductionBoardAdmissionFlowIsOnlyLiteralNil (0.00s)
+    a087_admission_dataflow_test.go:26: go list engine: chdir github.com/JungHoonGhae/tossinvest-cli: no such file or directory
+--- FAIL: TestA087SubmitUsesOneChoiceAndMarksOnlyAfterPlace (0.00s)
+    a087_submit_structure_test.go:13: open github.com/JungHoonGhae/tossinvest-cli/internal/app/engine/exitloop.go: no such file or directory
+--- FAIL: TestA087RunSendsLowerLimitTokenBetweenObserveAndSleep (0.00s)
+    a087_submit_structure_test.go:53: open github.com/JungHoonGhae/tossinvest-cli/internal/app/engine/exitloop.go: no such file or directory
+--- FAIL: TestA111ObserverUsesClockLeaseHelpersForTheUseLease (0.00s)
+    a111_flat_exit_observation_test.go:1010: parse github.com/JungHoonGhae/tossinvest-cli/internal/app/engine/exitloop.go: open github.com/JungHoonGhae/tossinvest-cli/internal/app/engine/exitloop.go: no such file or directory
+--- FAIL: TestA111FallbackSequenceRecoveryIsLazyAndPriceEvidenceUsesTheGateDuration (0.00s)
+    a111_flat_exit_observation_test.go:1182: read github.com/JungHoonGhae/tossinvest-cli/internal/app/engine/exitloop.go: open github.com/JungHoonGhae/tossinvest-cli/internal/app/engine/exitloop.go: no such file or directory
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	817.165s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	991.413s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/config	0.047s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy	0.251s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/audit	0.446s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/accountbudgetruntime	24.764s
+FAIL
+rc=1

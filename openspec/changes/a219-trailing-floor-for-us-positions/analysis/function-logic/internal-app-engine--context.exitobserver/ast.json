@@ -1,6 +1,6 @@
 {
   "file": "internal/app/engine/exitwiring.go",
-  "source_sha256": "2124394e59bdd9a83555515983e0f1795447d3b0f7de2e8bf2c45a0cf3b88a0a",
+  "source_sha256": "54b2313c09c44479110ca27ba6f386753557cb43775190a6dcddfea53f00e788",
   "package": "engine",
   "function": "ExitObserver",
   "receiver": "Context",

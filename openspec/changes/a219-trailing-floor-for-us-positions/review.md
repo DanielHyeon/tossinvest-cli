@@ -79,3 +79,39 @@
 - 안전 불변식 §0: 통과 — 보호선은 올리기만(하한 < 관측가 · > 보호선일 때만, 커밋은 무발의 주기만 — a218 그대로), 손절을 늦추는 경로 없음,
   주문 · API 호출 추가 0(o.breakEven 은 순수 계산), 토글 flip · 배포 없음. US 에서는 보호 매도 발의가 잦아질 수 있음(사용자 고지 D4)
 ```
+
+## 3.1 ~ 3.3 구현 기록(구현자 Opus, 2026-12-04)
+
+- RED(3.1, 커밋 `b8c550f4f`): `analysis/tdd/red.txt` — 하네스 `analysis/harness/red.py`(스크래치 사본 전용). (A0) HEAD 원문 + 루프 수준 시험 파일 → 동작 RED 7,
+  (A) 시험 파일 셋 → 컴파일 RED(새 시그니처), (B) 선언만 스텁(시그니처 · 호출만, 동작 = HEAD KR 한정) → 단언 RED. 설계상 RED 가 아닌 시험 · 이유는 red.txt 끝 절.
+  경계 리터럴은 `analysis/tdd/be.py`(비용 모형 float 식 재현 + Decimal 곱 — Go 비용 모형 · ScaledPrice 를 부르지 않음)에서 옴.
+- GREEN(3.2, 커밋 `5b8fb8827`): Pre-Edit 선언 목록과 같은 자리만 편집.
+  - `trailingFloorWatermark(m, quote, breakEven, market)`: 진입 배율 비교 뒤 `market != US || cmp < 0` 이면 a218 과 같은 반환(KR 식 그대로),
+    US 는 `ScaledPrice(breakEven, "1.007")` 과 `CompareDecimal`(경계 포함). 본전 · 비교 오류 → 오류 → 두 호출자 모두 무장 안 됨.
+  - `raiseTrailingFloor` · `givebackMarksFor`: 시장 조건 KR → KR · US, 같은 함수에 본전 · 시장을 넘김. `recordGivebackMarks`: US 만 `o.breakEven(m)`, 실패면 그 포지션 continue.
+  - 주석 · 설명문: a218 두 파일 머리 · doc, judge · Context.ExitObserver 본문 주석, ExitObserverOptions.TrailingFloor · config Engine.ExitTrailingFloor ·
+    audit ActionExitTrailingFloor 주석, exitpolicy/a218_scaled_price.go 머리, `schemas/config.schema.json` 설명(「Defaults off」 구절 유지 — config 시험 무변).
+- **시험 결함 수리(3.2 중)**: 첫 RED 판의 시험 5(`TestA219USRatchetBreakevenStageCommitsWithoutTheFloor`)는 r 0.85 가격 104.25 가 본전/0.98(≈ 104.21) 위라
+  그 주기에 하한 102.165 가 정상 커밋돼(복구 충돌 없는 주기) GREEN 에서 실패함 — 생산 결함이 아니라 시나리오 가격 결함. R 5 → 4.8(가격 104.08 · 104.32)로 고쳐
+  KR 시험 10 과 같은 모양(r 0.85 는 하한 = 본전, r 0.9 에서 하한 > 본전 → 복구 선택 거부 → 빠짐)으로 만들고 red.txt 를 같은 하네스로 재생성함(재생성 주석 포함).
+  시험 5 가 실제로 복구 충돌 경로에 닿음은 변이 R01(a218 D3 (b) 무력화)이 잼(4.1).
+- 시험 3 · 4 의 「하한 없음」 기대값은 80 이 아니라 90 — 저장 고점 110 의 RATCHET 단계(HALF_RISK)가 정한 보호선(HEAD · OFF 와 같음). RED 첫 실행에서 확인 후 커밋 전에 고침.
+- 구현 선택(설계가 정하지 않은 것): `givebackMarksFor` 의 본전 인자 자리는 `at` 앞(`(m, quote, breakEven, at)`). `trailingFloorWatermark` 는 시장을 인자로 받음(두 호출자가 이미 파싱한 값 — edit-surface (나)).
+  `recordGivebackMarks` 의 시장 판별은 `clock.ParseMarket`(파싱 실패 · KR 은 본전 계산 없이 빈 값 — givebackMarksFor 가 파싱 실패를 nil 로 거름).
+- 편집 후 번들(3.3): `analysis/function-logic/` 7 개를 편집 후 소스로 다시 만듦 — `harness/gen_flm_post.py`(1.4 생성기를 옮김), 분기별 시험은
+  `harness/btm_coverage_post.py` 커버리지 실측(`btm-coverage-post.json` · `.log`, 후보 시험 122 개 전부 rc 0), RED 관측은 red.txt 에서 기계 대조.
+  `check_analysis.py --change a219-…` → required 7 · evidence complete(`analysis/verify/validate-and-analysis.txt`).
+- 뒤집힌 a218 시험(design 시험 10): `TestA218OnlyAToggledKRJudgementTakesTheFloor` 의 US 경우 — 이전 「US 는 판정 입력 불변 · 눌림 0 행」 →
+  이제 「US 본전 71486.34984833165 로 하한 · 눌림 4 행」. KR 단언(양성 대조군 70658 · 경계 70600 · 70658 · toggle off · re-judgement · KR 눌림 4 행) 무변.
+
+## 4.1 변이 원장(구현자 Opus, 2026-12-04, HEAD `5b8fb8827`)
+
+`analysis/mutation/ledger.md`(표) · `ledger.json` · `run.log` · 하네스 `mutate.py`. design 원장 11 항목 중 CAUGHT 10, M11(본전 실패 무시)은 설계가 선언한 대로
+동등(fail-closed — 빈 본전은 parseRat 이 거절해 미무장, 그 아래 검사를 `TestA219USStillNeedsTheEntryTrigger` 가 고정). M10(US 진입 × 1.012 항 제거)은
+DefaultModel 에서 동등이라 낮은 본전 리터럴 함수 시험 하나가 잡음. 닿음 확인 R01(a218 D3 (b) 무력화)로 시험 5 의 복구 충돌 경로 도달을 확인.
+무변이 대조군 GREEN, 실제 작업 트리 불변 단언 통과.
+
+## 4.2 검증(구현자 Opus, 2026-12-04, HEAD `5b8fb8827`)
+
+`analysis/verify/README.md` — 선택 시험(a218 · a219 · a150 · a163 · a166, 태그) rc 0 · 편집 패키지 전체(무태그 · 태그) 통과(소스 경로를 읽는 6 시험은 `-trimpath`
+아티팩트로 실패 → GOFLAGS 없이 재실행 6 PASS) · `make lint` rc 0 · openspec strict valid · check_analysis required 7 evidence complete. 미실행 범위는 README 끝 절.

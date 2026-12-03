@@ -1,15 +1,15 @@
 {
   "file": "internal/app/engine/a218_trailing_floor.go",
-  "source_sha256": "a06a005f7ac0cbd0074b2d452a3b77f34d9792b357fa79c179fbbc7872cf6b30",
+  "source_sha256": "ab119d9b70072c29b2deebe448c45cb64f9852f45b5c2fa8133d47d2b4046d11",
   "package": "engine",
   "function": "trailingFloorWatermark",
-  "signature": "trailingFloorWatermark(params=2, results=3)",
+  "signature": "trailingFloorWatermark(params=4, results=3)",
   "start": {
-    "line": 114,
+    "line": 123,
     "column": 1
   },
   "end": {
-    "line": 128,
+    "line": 149,
     "column": 2
   },
   "branches": [
@@ -17,7 +17,7 @@
       "id": "B1",
       "kind": "if",
       "at": {
-        "line": 116,
+        "line": 125,
         "column": 2
       }
     },
@@ -25,7 +25,7 @@
       "id": "B2",
       "kind": "if",
       "at": {
-        "line": 120,
+        "line": 129,
         "column": 2
       }
     },
@@ -33,7 +33,31 @@
       "id": "B3",
       "kind": "if",
       "at": {
-        "line": 124,
+        "line": 133,
+        "column": 2
+      }
+    },
+    {
+      "id": "B4",
+      "kind": "if",
+      "at": {
+        "line": 137,
+        "column": 2
+      }
+    },
+    {
+      "id": "B5",
+      "kind": "if",
+      "at": {
+        "line": 141,
+        "column": 2
+      }
+    },
+    {
+      "id": "B6",
+      "kind": "if",
+      "at": {
+        "line": 145,
         "column": 2
       }
     }
@@ -42,28 +66,49 @@
     {
       "kind": "return",
       "at": {
-        "line": 117,
+        "line": 126,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 121,
+        "line": 130,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 125,
+        "line": 134,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 127,
+        "line": 138,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 142,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 146,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 148,
         "column": 2
       }
     }
@@ -72,7 +117,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 115,
+        "line": 124,
         "column": 20
       },
       "text": "riskcalc.MaxDecimal"
@@ -80,7 +125,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 119,
+        "line": 128,
         "column": 18
       },
       "text": "exitpolicy.ScaledPrice"
@@ -88,8 +133,24 @@
     {
       "kind": "call",
       "at": {
-        "line": 123,
+        "line": 132,
         "column": 14
+      },
+      "text": "riskcalc.CompareDecimal"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 140,
+        "column": 17
+      },
+      "text": "exitpolicy.ScaledPrice"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 144,
+        "column": 13
       },
       "text": "riskcalc.CompareDecimal"
     }
@@ -98,21 +159,35 @@
     {
       "kind": ":=",
       "at": {
-        "line": 115,
+        "line": 124,
         "column": 2
       }
     },
     {
       "kind": ":=",
       "at": {
-        "line": 119,
+        "line": 128,
         "column": 2
       }
     },
     {
       "kind": ":=",
       "at": {
-        "line": 123,
+        "line": 132,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 140,
+        "column": 2
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 144,
         "column": 2
       }
     }
