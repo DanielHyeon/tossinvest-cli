@@ -1,0 +1,67 @@
+# Branch Test Map: `Journal.recordExitJudgementTx`
+
+- Source: `internal/journal/exit_state.go` (401-666) — 편집 후 판(a217 GREEN, HEAD `2608df408` + 작업 트리). AST branches 60.
+- RED observed: 그 분기를 타는 시험 중 `analysis/tdd/red.txt` · `red-r1.txt`(구현 리뷰 r1 처분) 에 FAIL 로 적힌 a217 시험이 있으면 그 이름, 없으면 기존 동작(RED 대상 아님). GREEN 은 편집 후 커버리지 실측(`analysis/harness/btm-coverage-post.json` · `.log`).
+
+| Branch | Anchor | Scenario | Test | RED observed | GREEN observed |
+|---|---|---|---|---|---|
+| B1 | `if at 404:2` | `if id == "" {` | 시험 없음(본문 미실행) — 조건만 평가: `TestLateOldGenerationJudgementIsQuarantined`, `TestAJudgementAdvancesTheStateAndAppendsAnEvent` | —(기존 동작 · RED 대상 아님) | — |
+| B2 | `if at 407:2` | `if err := judgement.Provenance.validate(); err != nil {` | 시험 없음(본문 미실행) — 조건만 평가: `TestLateOldGenerationJudgementIsQuarantined`, `TestAJudgementAdvancesTheStateAndAppendsAnEvent` | —(기존 동작 · RED 대상 아님) | — |
+| B3 | `if at 410:2` | `if judgement.Provenance.zero() && strings.TrimSpace(judgement.ArmSuppressedReason) != "" {` | taken: `TestLegacyJudgementRejectsEveryArmSuppressionReason` | —(기존 동작 · RED 대상 아님) | PASS · taken(커버리지) |
+| B4 | `if at 413:2` | `if judgement.Proposal != nil {` | taken: `TestArmingRecordsTheProposalBeforeItIsSubmitted`, `TestASecondProposalIsRefusedWhileOneIsOutstanding` 외 15 | —(기존 동작 · RED 대상 아님) | PASS · taken(커버리지) |
+| B5 | `if at 414:3` | `if err := validateProposal(*judgement.Proposal); err != nil {` | taken: `TestAStateOnlyPromotionCannotBeArmed` | —(기존 동작 · RED 대상 아님) | PASS · taken(커버리지) |
+| B6 | `if at 417:3` | `if err := judgement.Proposal.Provenance.validate(); err != nil {` | 시험 없음(본문 미실행) — 조건만 평가: `TestArmingRecordsTheProposalBeforeItIsSubmitted`, `TestASecondProposalIsRefusedWhileOneIsOutstanding` | —(기존 동작 · RED 대상 아님) | — |
+| B7 | `if at 420:3` | `if judgement.Provenance.zero() != judgement.Proposal.Provenance.zero() \|\|` | 시험 없음(본문 미실행) — 조건만 평가: `TestArmingRecordsTheProposalBeforeItIsSubmitted`, `TestASecondProposalIsRefusedWhileOneIsOutstanding` | —(기존 동작 · RED 대상 아님) | — |
+| B8 | `if at 427:2` | `if !judgement.Provenance.zero() {` | taken: `TestExitSnapshotPersistsWholeRecoveryCandidates`, `TestSavedMonotoneRecoveryCannotArmRecomputedOrder` 외 31 | FAIL(red.txt): `TestA217ExitMovedAfterPreviewRefusesTheApply` 외 2 | PASS · taken(커버리지) |
+| B9 | `if at 431:3` | `if err := validateJudgementSnapshot(id, judgement, candidate); err != nil {` | taken: `TestOrderableSnapshotMustArmItsExactProposal`, `TestAGenuinelyAmbiguousJudgementIsStillQuarantined` | —(기존 동작 · RED 대상 아님) | PASS · taken(커버리지) |
+| B10 | `if at 439:2` | `if err != nil {` | 시험 없음(본문 미실행) — 조건만 평가: `TestLateOldGenerationJudgementIsQuarantined`, `TestAJudgementAdvancesTheStateAndAppendsAnEvent` | —(기존 동작 · RED 대상 아님) | — |
+| B11 | `if at 445:2` | `if err != nil {` | 시험 없음(본문 미실행) — 조건만 평가: `TestLateOldGenerationJudgementIsQuarantined`, `TestAJudgementAdvancesTheStateAndAppendsAnEvent` | —(기존 동작 · RED 대상 아님) | — |
+| B12 | `if at 448:2` | `if expected := judgement.ExpectedFloorState; expected != nil {` | 시험 없음(본문 미실행) — 조건만 평가: `TestLateOldGenerationJudgementIsQuarantined`, `TestAJudgementAdvancesTheStateAndAppendsAnEvent` | —(기존 동작 · RED 대상 아님) | — |
+| B13 | `if at 450:3` | `if current.Effective != nil {` | 시험 없음(후보 시험 중 이 분기에 닿는 것 0) | —(기존 동작 · RED 대상 아님) | — |
+| B14 | `if at 453:3` | `if expected.Snapshot.Snapshot != nil {` | 시험 없음(후보 시험 중 이 분기에 닿는 것 0) | —(기존 동작 · RED 대상 아님) | — |
+| B15 | `if at 457:3` | `if err != nil {` | 시험 없음(후보 시험 중 이 분기에 닿는 것 0) | —(기존 동작 · RED 대상 아님) | — |
+| B16 | `if at 461:3` | `if err := tx.QueryRowContext(ctx, 'SELECT quantity FROM positions WHERE id=?', id).Scan(&quantity); err != nil {` | 시험 없음(후보 시험 중 이 분기에 닿는 것 0) | —(기존 동작 · RED 대상 아님) | — |
+| B17 | `if at 464:3` | `if currentID != expectedID \|\| current.Baseline != expected.Baseline \|\| current.HighWater != expected.HighWater \|\| current.RatchetLevel != expected.RatchetLevel \|\| current.ActiveRung != expected.ActiveRung \|\| quantity != judgement.ExpectedFloorQuantity \|\| floorState.TakenRatioTotal != expected.TakenRatioTotal \|\| floorState.PendingAction != expected.PendingAction \|\| floorState.PendingLevel != expected.PendingLevel \|\| floorState.PendingIntentID != expected.PendingIntentID {` | 시험 없음(후보 시험 중 이 분기에 닿는 것 0) | —(기존 동작 · RED 대상 아님) | — |
+| B18 | `if at 468:2` | `if current.Completed {` | 시험 없음(본문 미실행) — 조건만 평가: `TestLateOldGenerationJudgementIsQuarantined`, `TestAJudgementAdvancesTheStateAndAppendsAnEvent` | —(기존 동작 · RED 대상 아님) | — |
+| B19 | `if at 472:2` | `if expectedLifecycle == 0 {` | taken: `TestAJudgementAdvancesTheStateAndAppendsAnEvent`, `TestADescendingBaselineIsRefusedByTheLedgerToo` 외 25 | —(기존 동작 · RED 대상 아님) | PASS · taken(커버리지) |
+| B20 | `if at 475:2` | `if expectedLifecycle != current.LifecycleGeneration {` | taken: `TestLateOldGenerationJudgementIsQuarantined` | —(기존 동작 · RED 대상 아님) | PASS · taken(커버리지) |
+| B21 | `if at 484:2` | `if errors.Is(err, sql.ErrNoRows) {` | taken: `TestAJudgementAdvancesTheStateAndAppendsAnEvent`, `TestADescendingBaselineIsRefusedByTheLedgerToo` 외 44 | FAIL(red.txt): `TestA217ExitMovedAfterPreviewRefusesTheApply` 외 2 | PASS · taken(커버리지) |
+| B22 | `else at 487:9` | `} else if err != nil {` | 시험 없음(본문 미실행) — 조건만 평가: `TestA217LateJudgementFromBeforeTheReapplyIsRefused` | —(기존 동작 · RED 대상 아님) | — |
+| B23 | `if at 487:9` | `} else if err != nil {` | 시험 없음(본문 미실행) — 조건만 평가: `TestA217LateJudgementFromBeforeTheReapplyIsRefused` | —(기존 동작 · RED 대상 아님) | — |
+| B24 | `if at 490:2` | `if lifecycleStatus != positionpolicy.StatusManaged \|\| lifecycleGeneration != expectedLifecycle {` | 시험 없음(본문 미실행) — 조건만 평가: `TestAJudgementAdvancesTheStateAndAppendsAnEvent`, `TestADescendingBaselineIsRefusedByTheLedgerToo` | —(기존 동작 · RED 대상 아님) | — |
+| B25 | `if at 496:2` | `if judgement.LifecycleVersion != nil && *judgement.LifecycleVersion != lifecycleVersion {` | taken: `TestA217LateJudgementFromBeforeTheReapplyIsRefused` | FAIL(red.txt): `TestA217LateJudgementFromBeforeTheReapplyIsRefused` | PASS · taken(커버리지) |
+| B26 | `if at 500:2` | `if recomputed != nil && recomputed.Line.PositionGeneration != current.PositionGeneration {` | 시험 없음(본문 미실행) — 조건만 평가: `TestAJudgementAdvancesTheStateAndAppendsAnEvent`, `TestADescendingBaselineIsRefusedByTheLedgerToo` | —(기존 동작 · RED 대상 아님) | — |
+| B27 | `if at 504:2` | `if recomputed != nil {` | taken: `TestExitSnapshotPersistsWholeRecoveryCandidates`, `TestSavedMonotoneRecoveryCannotArmRecomputedOrder` 외 30 | FAIL(red.txt): `TestA217ExitMovedAfterPreviewRefusesTheApply` 외 2 | PASS · taken(커버리지) |
+| B28 | `if at 508:3` | `if err == nil {` | taken: `TestExitSnapshotDuplicateDecisionIsNotRearmed` | —(기존 동작 · RED 대상 아님) | PASS · taken(커버리지) |
+| B29 | `if at 515:3` | `if !errors.Is(err, sql.ErrNoRows) {` | 시험 없음(본문 미실행) — 조건만 평가: `TestExitSnapshotPersistsWholeRecoveryCandidates`, `TestSavedMonotoneRecoveryCannotArmRecomputedOrder` | —(기존 동작 · RED 대상 아님) | — |
+| B30 | `if at 523:2` | `if recomputed == nil {` | taken: `TestAJudgementAdvancesTheStateAndAppendsAnEvent`, `TestADescendingBaselineIsRefusedByTheLedgerToo` 외 13 | —(기존 동작 · RED 대상 아님) | PASS · taken(커버리지) |
+| B31 | `if at 524:3` | `if err := notBelow("high water", id, judgement.HighWater, current.HighWater); err != nil {` | taken: `TestADescendingWatermarkIsRefused` | —(기존 동작 · RED 대상 아님) | PASS · taken(커버리지) |
+| B32 | `if at 527:3` | `if err := notBelow("baseline", id, judgement.Baseline, current.Baseline); err != nil {` | taken: `TestADescendingBaselineIsRefusedByTheLedgerToo` | —(기존 동작 · RED 대상 아님) | PASS · taken(커버리지) |
+| B33 | `if at 532:2` | `if level == "" {` | 시험 없음(본문 미실행) — 조건만 평가: `TestAJudgementAdvancesTheStateAndAppendsAnEvent`, `TestADescendingBaselineIsRefusedByTheLedgerToo` | —(기존 동작 · RED 대상 아님) | — |
+| B34 | `if at 538:2` | `if current.Effective != nil {` | taken: `TestExitSnapshotPersistsWholeRecoveryCandidates`, `TestSavedMonotoneRecoveryCannotArmRecomputedOrder` 외 3 | —(기존 동작 · RED 대상 아님) | PASS · taken(커버리지) |
+| B35 | `if at 542:2` | `if recomputed != nil {` | taken: `TestExitSnapshotPersistsWholeRecoveryCandidates`, `TestSavedMonotoneRecoveryCannotArmRecomputedOrder` 외 30 | FAIL(red.txt): `TestA217ExitMovedAfterPreviewRefusesTheApply` 외 2 | PASS · taken(커버리지) |
+| B36 | `if at 544:3` | `if saved != nil {` | taken: `TestExitSnapshotPersistsWholeRecoveryCandidates`, `TestSavedMonotoneRecoveryCannotArmRecomputedOrder` 외 2 | —(기존 동작 · RED 대상 아님) | PASS · taken(커버리지) |
+| B37 | `if at 549:3` | `if selectErr != nil {` | 시험 없음(본문 미실행) — 조건만 평가: `TestExitSnapshotPersistsWholeRecoveryCandidates`, `TestSavedMonotoneRecoveryCannotArmRecomputedOrder` | —(기존 동작 · RED 대상 아님) | — |
+| B38 | `if at 550:4` | `if judgement.ExpectedFloorState != nil {` | 시험 없음(후보 시험 중 이 분기에 닿는 것 0) | —(기존 동작 · RED 대상 아님) | — |
+| B39 | `if at 553:4` | `if _, qerr := quarantineExitSnapshotTx(ctx, tx, id, recomputed.Line.PositionGeneration,` | 시험 없음(후보 시험 중 이 분기에 닿는 것 0) | —(기존 동작 · RED 대상 아님) | — |
+| B40 | `if at 557:4` | `if err := tx.Commit(); err != nil {` | 시험 없음(후보 시험 중 이 분기에 닿는 것 0) | —(기존 동작 · RED 대상 아님) | — |
+| B41 | `if at 566:3` | `if err := releaseReJudgedQuarantineTx(ctx, tx, judgement.ReJudgingVersion, id,` | 시험 없음(본문 미실행) — 조건만 평가: `TestExitSnapshotPersistsWholeRecoveryCandidates`, `TestSavedMonotoneRecoveryCannotArmRecomputedOrder` | —(기존 동작 · RED 대상 아님) | — |
+| B42 | `if at 570:3` | `if source == exitpolicy.RecoverySavedMonotone {` | taken: `TestExitSnapshotPersistsWholeRecoveryCandidates`, `TestSavedMonotoneRecoveryCannotArmRecomputedOrder` | —(기존 동작 · RED 대상 아님) | PASS · taken(커버리지) |
+| B43 | `else at 573:10` | `} else {` | 시험 없음(본문 미실행) — 조건만 평가: `TestExitSnapshotPersistsWholeRecoveryCandidates`, `TestSavedMonotoneRecoveryCannotArmRecomputedOrder` | —(기존 동작 · RED 대상 아님) | — |
+| B44 | `if at 583:3` | `if effectiveSource == EffectiveSourceSaved {` | taken: `TestExitSnapshotPersistsWholeRecoveryCandidates`, `TestSavedMonotoneRecoveryCannotArmRecomputedOrder` | —(기존 동작 · RED 대상 아님) | PASS · taken(커버리지) |
+| B45 | `if at 596:2` | `if effective != nil {` | taken: `TestExitSnapshotPersistsWholeRecoveryCandidates`, `TestSavedMonotoneRecoveryCannotArmRecomputedOrder` 외 30 | FAIL(red.txt): `TestA217ExitMovedAfterPreviewRefusesTheApply` 외 2 | PASS · taken(커버리지) |
+| B46 | `if at 598:3` | `if err != nil {` | 시험 없음(본문 미실행) — 조건만 평가: `TestExitSnapshotPersistsWholeRecoveryCandidates`, `TestSavedMonotoneRecoveryCannotArmRecomputedOrder` | —(기존 동작 · RED 대상 아님) | — |
+| B47 | `if at 614:2` | `if _, err := tx.ExecContext(ctx, updateSQL, args...); err != nil {` | 시험 없음(본문 미실행) — 조건만 평가: `TestAJudgementAdvancesTheStateAndAppendsAnEvent`, `TestADescendingBaselineIsRefusedByTheLedgerToo` | —(기존 동작 · RED 대상 아님) | — |
+| B48 | `if at 617:2` | `if err := j.runExitWriteHook("after_state"); err != nil {` | taken: `TestExitSnapshotWriteStagesRollbackAsOneTransaction` | —(기존 동작 · RED 대상 아님) | PASS · taken(커버리지) |
+| B49 | `if at 623:2` | `if judgement.Proposal != nil {` | taken: `TestArmingRecordsTheProposalBeforeItIsSubmitted`, `TestASecondProposalIsRefusedWhileOneIsOutstanding` 외 12 | —(기존 동작 · RED 대상 아님) | PASS · taken(커버리지) |
+| B50 | `if at 625:3` | `if err := armExitProposalTx(ctx, tx, id, *judgement.Proposal, now); err != nil {` | taken: `TestASecondProposalIsRefusedWhileOneIsOutstanding`, `TestAnArmedProposalSurvivesARestart` | —(기존 동작 · RED 대상 아님) | PASS · taken(커버리지) |
+| B51 | `if at 628:3` | `if err := j.runExitWriteHook("after_arm"); err != nil {` | taken: `TestExitSnapshotWriteStagesRollbackAsOneTransaction` | —(기존 동작 · RED 대상 아님) | PASS · taken(커버리지) |
+| B52 | `if at 639:2` | `if recomputed != nil && effective != nil {` | taken: `TestExitSnapshotPersistsWholeRecoveryCandidates`, `TestSavedMonotoneRecoveryCannotArmRecomputedOrder` 외 30 | FAIL(red.txt): `TestA217ExitMovedAfterPreviewRefusesTheApply` 외 2 | PASS · taken(커버리지) |
+| B53 | `if at 642:2` | `if err := appendExitEventTx(ctx, tx, event); err != nil {` | 시험 없음(본문 미실행) — 조건만 평가: `TestAJudgementAdvancesTheStateAndAppendsAnEvent`, `TestADescendingBaselineIsRefusedByTheLedgerToo` | —(기존 동작 · RED 대상 아님) | — |
+| B54 | `if at 645:2` | `if err := j.runExitWriteHook("after_event"); err != nil {` | taken: `TestExitSnapshotWriteStagesRollbackAsOneTransaction` | —(기존 동작 · RED 대상 아님) | PASS · taken(커버리지) |
+| B55 | `if at 648:2` | `if err := tx.Commit(); err != nil {` | 시험 없음(본문 미실행) — 조건만 평가: `TestAJudgementAdvancesTheStateAndAppendsAnEvent`, `TestADescendingBaselineIsRefusedByTheLedgerToo` | —(기존 동작 · RED 대상 아님) | — |
+| B56 | `switch at 652:2` | `switch {` | 시험 없음(본문 미실행) — 조건만 평가: `TestAJudgementAdvancesTheStateAndAppendsAnEvent`, `TestADescendingBaselineIsRefusedByTheLedgerToo` | —(기존 동작 · RED 대상 아님) | — |
+| B57 | `case at 653:2` | `case effectiveSource == EffectiveSourceSaved:` | taken: `TestExitSnapshotPersistsWholeRecoveryCandidates`, `TestSavedMonotoneRecoveryCannotArmRecomputedOrder` | —(기존 동작 · RED 대상 아님) | PASS · taken(커버리지) |
+| B58 | `case at 655:2` | `case judgement.Proposal != nil:` | taken: `TestArmingRecordsTheProposalBeforeItIsSubmitted`, `TestASecondProposalIsRefusedWhileOneIsOutstanding` 외 11 | —(기존 동작 · RED 대상 아님) | PASS · taken(커버리지) |
+| B59 | `case at 659:2` | `case judgement.ArmSuppressedReason == ArmSuppressedFloorReconciliation:` | 시험 없음(후보 시험 중 이 분기에 닿는 것 0) | —(기존 동작 · RED 대상 아님) | — |
+| B60 | `case at 661:2` | `case judgement.ArmSuppressedReason == ArmSuppressedWorkingOrder,` | 시험 없음(후보 시험 중 이 분기에 닿는 것 0) | —(기존 동작 · RED 대상 아님) | — |

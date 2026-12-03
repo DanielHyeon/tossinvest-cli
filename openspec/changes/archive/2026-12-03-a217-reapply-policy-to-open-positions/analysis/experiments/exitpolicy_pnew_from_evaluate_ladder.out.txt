@@ -1,0 +1,9 @@
+=== RUN   TestA217ExperimentPNewFromEvaluateLadder
+    a217_experiment_pnew_test.go:38: design §4-1 BALANCED→HYBRID_50 hw +4.2%: rung=1 P_new=10120 winner=baseline_ratchet action=LADDER_PARTIAL reason=ladder_rung_partial_take
+    a217_experiment_pnew_test.go:38: HYBRID_50 hw +8% (last rung, runner trail): rung=3 P_new=10380 winner=baseline_ratchet action=LADDER_HOLD_STOP_PROMOTED reason=ladder_rung_state_only_promotion
+    a217_experiment_pnew_test.go:38: HYBRID_50 hw +20% (trail wins): rung=3 P_new=11220 winner=high_water_runner action=LADDER_HOLD_STOP_PROMOTED reason=ladder_rung_state_only_promotion
+    a217_experiment_pnew_test.go:38: RUNNER(adopted) hw +4.2%: rung=0 P_new=10000 winner=baseline_ratchet action=LADDER_HOLD_STOP_PROMOTED reason=ladder_rung_state_only_promotion
+    a217_experiment_pnew_test.go:38: BALANCED hw +1.0% (no rung): rung=-1 P_new=9500 winner=previous action= reason=no_rung_promotion
+--- PASS: TestA217ExperimentPNewFromEvaluateLadder (0.00s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy	0.006s

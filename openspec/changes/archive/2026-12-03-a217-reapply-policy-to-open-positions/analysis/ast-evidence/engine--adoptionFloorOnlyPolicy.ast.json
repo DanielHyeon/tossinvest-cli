@@ -1,0 +1,54 @@
+{
+  "file": "internal/app/engine/a208_adoption_floor_only.go",
+  "source_sha256": "7a1277aee7c4620cd386431b3795092db799696028c879bcebe346c3d295cef6",
+  "package": "engine",
+  "function": "adoptionFloorOnlyPolicy",
+  "signature": "adoptionFloorOnlyPolicy(params=1, results=2)",
+  "start": {
+    "line": 18,
+    "column": 1
+  },
+  "end": {
+    "line": 23,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 19,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 20,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 22,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 22,
+        "column": 9
+      },
+      "text": "exitpolicy.AdoptedFloorOnlyPolicyID"
+    }
+  ],
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}

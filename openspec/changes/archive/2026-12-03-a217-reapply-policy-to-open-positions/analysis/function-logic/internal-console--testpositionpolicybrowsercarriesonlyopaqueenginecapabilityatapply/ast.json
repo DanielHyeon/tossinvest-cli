@@ -1,0 +1,188 @@
+{
+  "file": "internal/console/position_policy_test.go",
+  "source_sha256": "7c25c441a0d3133db7d7779a5a92f0fda19286a39f73ddddbb31c9e1d5b2798c",
+  "package": "console",
+  "function": "TestPositionPolicyBrowserCarriesOnlyOpaqueEngineCapabilityAtApply",
+  "signature": "TestPositionPolicyBrowserCarriesOnlyOpaqueEngineCapabilityAtApply(params=1, results=0)",
+  "start": {
+    "line": 339,
+    "column": 1
+  },
+  "end": {
+    "line": 362,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 348,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 351,
+        "column": 2
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "range",
+      "at": {
+        "line": 354,
+        "column": 2
+      }
+    },
+    {
+      "id": "B4",
+      "kind": "if",
+      "at": {
+        "line": 358,
+        "column": 3
+      }
+    }
+  ],
+  "returns": null,
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 341,
+        "column": 51
+      },
+      "text": "managedPolicyState"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 342,
+        "column": 7
+      },
+      "text": "a217PolicyHarnessWithAdoptedExit"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 343,
+        "column": 2
+      },
+      "text": "h.authenticate"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 344,
+        "column": 15
+      },
+      "text": "actionToken"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 344,
+        "column": 30
+      },
+      "text": "h.page"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 345,
+        "column": 13
+      },
+      "text": "body"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 345,
+        "column": 21
+      },
+      "text": "h.post"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 348,
+        "column": 6
+      },
+      "text": "strings.Contains"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 349,
+        "column": 3
+      },
+      "text": "t.Fatalf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 351,
+        "column": 5
+      },
+      "text": "strings.Contains"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 352,
+        "column": 3
+      },
+      "text": "t.Fatalf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 358,
+        "column": 6
+      },
+      "text": "strings.Contains"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 359,
+        "column": 4
+      },
+      "text": "t.Errorf"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 341,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 342,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 344,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 345,
+        "column": 2
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

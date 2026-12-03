@@ -1,0 +1,269 @@
+{
+ "head": "e21057b1cabb219c11f0ac328bacc06e58df40a7",
+ "copy": "/tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/mut/mut-4138328",
+ "mutants": [
+  {
+   "id": "M1",
+   "what": "max 를 새 값으로 — 하향 무승인(P_new 를 늘 씀)",
+   "file": "internal/positionpolicy/a217_reapply.go",
+   "cmd": "go test -count=1 -run TestA217 ./internal/positionpolicy ./internal/journal ./internal/app/engine",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA217PlanReapplyKeepsTheHigherProtectionUnlessLoweringIsApproved (0.00s)",
+    "--- FAIL: TestA217ReapplyKeepsProgressAndProtectionWithoutApproval (0.32s)",
+    "--- FAIL: TestA217KeepCapabilityNeverLowersEvenWhenConfirmed (0.31s)"
+   ]
+  },
+  {
+   "id": "M2",
+   "what": "generation 증가 — exit lifecycle_generation +1",
+   "file": "internal/journal/a217_reapply.go",
+   "cmd": "go test -count=1 -run TestA217 ./internal/positionpolicy ./internal/journal ./internal/app/engine",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA217ReapplyKeepsProgressAndProtectionWithoutApproval (0.27s)",
+    "--- FAIL: TestA217LateJudgementFromBeforeTheReapplyIsRefused (0.46s)",
+    "    --- FAIL: TestA217LateJudgementFromBeforeTheReapplyIsRefused/no_lifecycle_row_(version_0) (0.23s)",
+    "    --- FAIL: TestA217LateJudgementFromBeforeTheReapplyIsRefused/lifecycle_row_from_an_earlier_command (0.23s)",
+    "--- FAIL: TestA217ReappliedPositionIsNotReadAsReadopted (0.23s)",
+    "--- FAIL: TestA217NextCycleJudgesWithTheReappliedLadder (0.28s)",
+    "--- FAIL: TestA217FloorOnlyCopyTakesNoPartialAfterReapply (0.28s)",
+    "--- FAIL: TestA217OpenStateCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded (0.28s)"
+   ]
+  },
+  {
+   "id": "M3",
+   "what": "high-water · taken 초기화",
+   "file": "internal/journal/a217_reapply.go",
+   "cmd": "go test -count=1 -run TestA217 ./internal/positionpolicy ./internal/journal ./internal/app/engine",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA217ReapplyKeepsProgressAndProtectionWithoutApproval (0.25s)",
+    "--- FAIL: TestA217ReapplyRaisesProtection (0.28s)",
+    "--- FAIL: TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection (0.23s)"
+   ]
+  },
+  {
+   "id": "M4a",
+   "what": "하향 플래그 capability 결속 제거(엔진이 하향 선택을 버림)",
+   "file": "internal/app/engine/a217_reapply_binding.go",
+   "cmd": "go test -count=1 -run TestA217 ./internal/positionpolicy ./internal/journal ./internal/app/engine",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA217LowerCapabilityRequiresConfirmationAndIsNotConsumedWithoutIt (0.29s)",
+    "--- FAIL: TestA217LowerCapabilityWaitsThreeSeconds (0.29s)"
+   ]
+  },
+  {
+   "id": "M4b",
+   "what": "브라우저 confirm 이 하향을 정함(결속 우회)",
+   "file": "internal/app/engine/position_policy_command.go",
+   "cmd": "go test -count=1 -run TestA217 ./internal/positionpolicy ./internal/journal ./internal/app/engine",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA217KeepCapabilityNeverLowersEvenWhenConfirmed (0.29s)"
+   ]
+  },
+  {
+   "id": "M5",
+   "what": "preview-before 비교 제거(M3)",
+   "file": "internal/journal/a217_reapply.go",
+   "cmd": "go test -count=1 -run TestA217 ./internal/positionpolicy ./internal/journal ./internal/app/engine",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA217ExitMovedAfterPreviewRefusesTheApply (0.22s)"
+   ]
+  },
+  {
+   "id": "M6",
+   "what": "lifecycle version 판정 가드 제거(M2)",
+   "file": "internal/journal/exit_state.go",
+   "cmd": "go test -count=1 -run TestA217 ./internal/positionpolicy ./internal/journal ./internal/app/engine",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA217LateJudgementFromBeforeTheReapplyIsRefused (0.48s)",
+    "    --- FAIL: TestA217LateJudgementFromBeforeTheReapplyIsRefused/no_lifecycle_row_(version_0) (0.23s)",
+    "    --- FAIL: TestA217LateJudgementFromBeforeTheReapplyIsRefused/lifecycle_row_from_an_earlier_command (0.24s)",
+    "--- FAIL: TestA217OpenStateCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded (0.32s)",
+    "--- FAIL: TestA217WorkingSetCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded (0.33s)"
+   ]
+  },
+  {
+   "id": "M7",
+   "what": "엔진 판정이 version 을 안 실음(nil)",
+   "file": "internal/app/engine/exitloop.go",
+   "cmd": "go test -count=1 -run TestA217 ./internal/positionpolicy ./internal/journal ./internal/app/engine",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA217OpenStateCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded (0.32s)",
+    "--- FAIL: TestA217WorkingSetCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded (0.32s)"
+   ]
+  },
+  {
+   "id": "M8",
+   "what": "lifecycle 행 없음(version 0)을 nil 로 매핑",
+   "file": "internal/app/engine/exitloop.go",
+   "cmd": "go test -count=1 -run TestA217 ./internal/positionpolicy ./internal/journal ./internal/app/engine",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA217OpenStateCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded (0.34s)",
+    "--- FAIL: TestA217WorkingSetCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded (0.32s)"
+   ]
+  },
+  {
+   "id": "M9",
+   "what": "격리 거부 제거",
+   "file": "internal/journal/a217_reapply.go",
+   "cmd": "go test -count=1 -run TestA217 ./internal/positionpolicy ./internal/journal ./internal/app/engine",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA217RefusalsWriteNothing (3.49s)",
+    "    --- FAIL: TestA217RefusalsWriteNothing/quarantined (0.22s)",
+    "--- FAIL: TestA217QuarantineCreatedAfterPreviewRefusesInsideTheWriteTransaction (0.22s)"
+   ]
+  },
+  {
+   "id": "M10",
+   "what": "격리 검사를 쓰기 tx 밖(preview)으로만 — 쓰기 tx 는 격리를 안 봄",
+   "file": "internal/journal/a217_reapply.go",
+   "cmd": "go test -count=1 -run TestA217 ./internal/positionpolicy ./internal/journal ./internal/app/engine",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "failing": [
+    "FAIL\tgithub.com/JungHoonGhae/tossinvest-cli/internal/journal [build failed]",
+    "FAIL\tgithub.com/JungHoonGhae/tossinvest-cli/internal/app/engine [build failed]"
+   ]
+  },
+  {
+   "id": "M11",
+   "what": "openState 경로(Journal.ExitState) version 누락",
+   "file": "internal/journal/apply_hook.go",
+   "cmd": "go test -count=1 -run TestA217 ./internal/positionpolicy ./internal/journal ./internal/app/engine",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA217LateJudgementFromBeforeTheReapplyIsRefused (0.45s)",
+    "    --- FAIL: TestA217LateJudgementFromBeforeTheReapplyIsRefused/no_lifecycle_row_(version_0) (0.23s)",
+    "    --- FAIL: TestA217LateJudgementFromBeforeTheReapplyIsRefused/lifecycle_row_from_an_earlier_command (0.22s)"
+   ]
+  },
+  {
+   "id": "M11b",
+   "what": "작업 집합 경로(OpenExitStateResults) version 누락(0 으로)",
+   "file": "internal/journal/exit_snapshot.go",
+   "cmd": "go test -count=1 -run TestA217 ./internal/positionpolicy ./internal/journal ./internal/app/engine",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA217LateJudgementFromBeforeTheReapplyIsRefused (0.52s)",
+    "    --- FAIL: TestA217LateJudgementFromBeforeTheReapplyIsRefused/no_lifecycle_row_(version_0) (0.27s)",
+    "    --- FAIL: TestA217LateJudgementFromBeforeTheReapplyIsRefused/lifecycle_row_from_an_earlier_command (0.25s)",
+    "--- FAIL: TestA217NextCycleJudgesWithTheReappliedLadder (0.31s)",
+    "--- FAIL: TestA217FloorOnlyCopyTakesNoPartialAfterReapply (0.31s)",
+    "--- FAIL: TestA217OpenStateCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded (0.29s)"
+   ]
+  },
+  {
+   "id": "M12",
+   "what": "FinalTakeFull 거부 제거(§8 B3)",
+   "file": "internal/positionpolicy/a217_reapply.go",
+   "cmd": "go test -count=1 -run TestA217 ./internal/positionpolicy ./internal/journal ./internal/app/engine",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA217FinalTakeFullBoundaryIsTheLadderItself (0.00s)",
+    "--- FAIL: TestA217RefusalsWriteNothing (3.29s)",
+    "    --- FAIL: TestA217RefusalsWriteNothing/BALANCED_final_take_passed_at_+7_pct (0.23s)",
+    "    --- FAIL: TestA217RefusalsWriteNothing/BALANCED_final_take_exactly_at_+6.0_pct (0.22s)"
+   ]
+  },
+  {
+   "id": "M13",
+   "what": "사본 행 부분익절 대상 거부 제거(§9)",
+   "file": "internal/positionpolicy/a217_reapply.go",
+   "cmd": "go test -count=1 -run TestA217 ./internal/positionpolicy ./internal/journal ./internal/app/engine",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA217FloorOnlyCopyRowsMoveOnlyToFloorOnlyLadders (0.00s)",
+    "--- FAIL: TestA217RefusalsWriteNothing (3.30s)",
+    "    --- FAIL: TestA217RefusalsWriteNothing/copy_row_to_HYBRID_50 (0.22s)",
+    "    --- FAIL: TestA217RefusalsWriteNothing/copy_row_to_BALANCED (0.23s)"
+   ]
+  },
+  {
+   "id": "M14",
+   "what": "SEED → EVALUATED",
+   "file": "internal/journal/a217_reapply.go",
+   "cmd": "go test -count=1 -run TestA217 ./internal/positionpolicy ./internal/journal ./internal/app/engine",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA217ReapplyKeepsProgressAndProtectionWithoutApproval (0.31s)",
+    "--- FAIL: TestA217LateJudgementFromBeforeTheReapplyIsRefused (0.45s)",
+    "    --- FAIL: TestA217LateJudgementFromBeforeTheReapplyIsRefused/no_lifecycle_row_(version_0) (0.23s)",
+    "    --- FAIL: TestA217LateJudgementFromBeforeTheReapplyIsRefused/lifecycle_row_from_an_earlier_command (0.22s)",
+    "--- FAIL: TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection (0.23s)",
+    "--- FAIL: TestA217NextCycleJudgesWithTheReappliedLadder (0.29s)",
+    "--- FAIL: TestA217FloorOnlyCopyTakesNoPartialAfterReapply (0.30s)",
+    "--- FAIL: TestA217OpenStateCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded (0.28s)"
+   ]
+  },
+  {
+   "id": "M15",
+   "what": "OVERRIDE 가 사본 ID 를 받음",
+   "file": "internal/positionpolicy/model.go",
+   "cmd": "go test -count=1 -run TestA217 ./internal/positionpolicy ./internal/journal ./internal/app/engine",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA217ValidateAcceptsTheCopyOnlyForReapply (0.00s)"
+   ]
+  },
+  {
+   "id": "M16",
+   "what": "REAPPLY 를 기존 position_policy_events 경로로 기록(동반 표 우회)",
+   "file": "internal/journal/position_policy.go",
+   "cmd": "go test -count=1 -run TestA217 ./internal/positionpolicy ./internal/journal ./internal/app/engine",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA217ReapplyKeepsProgressAndProtectionWithoutApproval (0.26s)",
+    "--- FAIL: TestA217ApprovedLoweringWritesTheNewProtectionAndAuditsIt (0.23s)",
+    "--- FAIL: TestA217ReapplyRaisesProtection (0.25s)",
+    "--- FAIL: TestA217RefusalsWriteNothing (3.32s)",
+    "    --- FAIL: TestA217RefusalsWriteNothing/ratchet_adopted (0.27s)",
+    "    --- FAIL: TestA217RefusalsWriteNothing/completed (0.27s)",
+    "    --- FAIL: TestA217RefusalsWriteNothing/same_policy (0.25s)",
+    "    --- FAIL: TestA217RefusalsWriteNothing/quarantined (0.25s)",
+    "    --- FAIL: TestA217RefusalsWriteNothing/BALANCED_final_take_passed_at_+7_pct (0.22s)",
+    "    --- FAIL: TestA217RefusalsWriteNothing/BALANCED_final_take_exactly_at_+6.0_pct (0.22s)",
+    "    --- FAIL: TestA217RefusalsWriteNothing/copy_row_to_HYBRID_50 (0.22s)",
+    "    --- FAIL: TestA217RefusalsWriteNothing/copy_row_to_BALANCED (0.24s)"
+   ]
+  },
+  {
+   "id": "M17",
+   "what": "provenance 검사 제거(REAPPLY case)",
+   "file": "internal/journal/position_policy.go",
+   "cmd": "go test -count=1 -run TestA217 ./internal/positionpolicy ./internal/journal ./internal/app/engine",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA217RefusalsWriteNothing (3.40s)",
+    "    --- FAIL: TestA217RefusalsWriteNothing/engine_entry (0.30s)",
+    "    --- FAIL: TestA217RefusalsWriteNothing/engine_entry_to_the_copy (0.31s)"
+   ]
+  }
+ ]
+}

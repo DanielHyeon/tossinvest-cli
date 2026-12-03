@@ -110,6 +110,8 @@ func TestSchemaTablesAndColumns(t *testing.T) {
 		"position_campaigns",
 		"position_policy_events",
 		"position_policy_lifecycles",
+		// a217 (v37): REAPPLY 감사 동반 표 — 기존 position_policy_events 무편집(design M7).
+		"position_policy_reapply_events",
 		"position_projection_versions",
 		"positions",
 		"protection_mutation_attempts",

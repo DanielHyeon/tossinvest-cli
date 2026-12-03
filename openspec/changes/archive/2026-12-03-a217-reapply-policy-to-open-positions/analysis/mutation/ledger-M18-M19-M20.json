@@ -1,0 +1,39 @@
+{
+ "head": "aa29406ba7e07af4ad4fb3961afc5c3960c95c3a",
+ "copy": "/tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/mut/mut-229701",
+ "mutants": [
+  {
+   "id": "M18",
+   "what": "legacy(v10 증거 없음) exit 행 거부 제거(R1)",
+   "file": "internal/journal/a217_reapply.go",
+   "cmd": "go test -count=1 -run TestA217 ./internal/positionpolicy ./internal/journal ./internal/app/engine",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA217LegacyExitRowIsRefusedAndStaysReadable (0.26s)"
+   ]
+  },
+  {
+   "id": "M19",
+   "what": "exit 행 · REAPPLIED 시각을 preview 시각(req.At)으로(R2)",
+   "file": "internal/journal/a217_reapply.go",
+   "cmd": "go test -count=1 -run TestA217 ./internal/positionpolicy ./internal/journal ./internal/app/engine",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA217ExitTimestampsAreTheApplyTime (0.22s)"
+   ]
+  },
+  {
+   "id": "M20",
+   "what": "하향 확인 누락을 일반 확인 오류로(R3)",
+   "file": "internal/app/engine/position_policy_command.go",
+   "cmd": "go test -count=1 -run TestA217 ./internal/positionpolicy ./internal/journal ./internal/app/engine",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA217UnconfirmedLowerIsTheLoweringRefusal (0.28s)"
+   ]
+  }
+ ]
+}

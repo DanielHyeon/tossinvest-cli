@@ -1,0 +1,125 @@
+package journal
+
+// a217 1.3 (나) 실험 — 저장소에 커밋하지 않는 scratch 사본 전용.
+// 질문: REAPPLY 를 흉내 낸 SQL 로 exit_states 의 정책 identity 를 바꾼 뒤, 그 전에 옛 정책으로
+// 계산한 판정이 recordExitJudgementTx 에 도착하면 기존 가드가 거부하는가.
+
+import (
+	"context"
+	"database/sql"
+	"testing"
+	"time"
+
+	"github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy"
+)
+
+func a217LadderSnapshot(t *testing.T, policyID string, state ExitState, identity exitpolicy.PolicyIdentity,
+	observation, price, high string, rung int) (exitpolicy.ExitLineSnapshot, exitpolicy.RecoveryPolicyDefinition) {
+	t.Helper()
+	policy, err := exitpolicy.CommonLadderForPosition(policyID, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	evaluation := exitpolicy.LadderSnapshotInput{
+		Context: exitpolicy.SnapshotContext{
+			PositionID: state.PositionID, PositionGeneration: state.PositionGeneration,
+			ObservationID: observation, RemainingQuantity: "10",
+		},
+		Input: exitpolicy.LadderInput{
+			EntryPrice: "70000", InitialStop: "68000", ObservedPrice: price,
+			HighWater: high, Baseline: state.Baseline,
+			State: exitpolicy.LadderState{
+				PolicyID: identity.ID, PolicyVersion: identity.Version, PolicyDigest: identity.Digest,
+				ActivatedRung: rung, TakenRatioTotal: state.TakenRatioTotal, PendingRung: exitpolicy.NoRung,
+			},
+			Policy: policy,
+		},
+	}
+	snapshot, err := exitpolicy.EvaluateLadderSnapshot(evaluation)
+	if err != nil {
+		t.Fatal(err)
+	}
+	snapshot = snapshot.ChangedFromState(high, state.Baseline, exitpolicy.LevelNone, rung)
+	return snapshot, exitpolicy.NewLadderRecoveryPolicy(evaluation)
+}
+
+func TestA217ExperimentLateOldPolicyJudgementAfterSimulatedReapply(t *testing.T) {
+	for _, c := range []struct{ keepEffective, refresh bool }{{false, false}, {true, false}, {false, true}, {true, true}} {
+		keepEffective, refresh := c.keepEffective, c.refresh
+		name := "effective_snapshot_json=NULL(design D3)"
+		if keepEffective {
+			name = "effective_snapshot_json=old(kept)"
+		}
+		if refresh {
+			name += "/RefreshExitObservation"
+		} else {
+			name += "/RecordExitJudgement"
+		}
+		t.Run(name, func(t *testing.T) {
+			ctx := context.Background()
+			j := exitFixture(t)
+			hybrid, _ := exitpolicy.CommonLadderForPosition(exitpolicy.CommonLadderHybrid50, false)
+			hybridID, _ := hybrid.Identity()
+			balanced, _ := exitpolicy.CommonLadderForPosition(exitpolicy.CommonLadderBalanced, false)
+			balancedID, _ := balanced.Identity()
+
+			o := place(t, j, order{intentID: "i-entry", attemptID: "a-entry", orderID: "o-entry",
+				decisionID: "d-entry", side: "BUY", quantity: "10"})
+			if _, err := j.RecordFill(ctx, terminalFill(o, "10", "70000")); err != nil {
+				t.Fatal(err)
+			}
+			p := currentPosition(t, j, o)
+			seed, err := j.OpenExitState(ctx, ExitStateSeed{PositionID: p.ID, PolicyKind: ExitPolicyLadder,
+				PolicyID: exitpolicy.CommonLadderHybrid50, PolicyIdentity: hybridID,
+				EntryPrice: "70000", InitialStop: "68000"})
+			if err != nil {
+				t.Fatal(err)
+			}
+			// J1: HYBRID_50 에서 고점 71800(+2.57%) → rung0(1.8%), lock 0% → 보호선 70000.
+			j1, r1 := a217LadderSnapshot(t, exitpolicy.CommonLadderHybrid50, seed, hybridID, "obs-1", "71800", "70000", exitpolicy.NoRung)
+			if err := j.RecordExitJudgement(ctx, judgementForSnapshot(j1, r1)); err != nil {
+				t.Fatalf("J1: %v", err)
+			}
+			pre := exitStateOf(t, j, p.ID)
+			t.Logf("before simulated REAPPLY: policy=%s rung=%d baseline=%s high=%s", pre.PolicyID, pre.ActiveRung, pre.Baseline, pre.HighWater)
+
+			// 엔진이 REAPPLY 커밋 전에 읽은 상태(pre)로 옛 정책 판정을 계산해 둠: 가격 71900, rung0 유지, 보호선 70000.
+			late, lateRecovery := a217LadderSnapshot(t, exitpolicy.CommonLadderHybrid50, pre, hybridID, "obs-late", "71900", pre.HighWater, pre.ActiveRung)
+
+			// REAPPLY 흉내(D3): BALANCED 로, 고점 71800 = +2.57% → BALANCED rung1(2.5%) lock 1.0% = 70700 = max(70000, 70700).
+			effective := "NULL"
+			if keepEffective {
+				effective = "effective_snapshot_json"
+			}
+			if _, err := j.db.ExecContext(ctx, `UPDATE exit_states SET policy_id=?,policy_version=?,policy_digest=?,
+				active_rung=1,baseline_price='70700',snapshot_status=?,snapshot_id=NULL,decision_id=NULL,observation_id=NULL,
+				next_target=NULL,next_protection=NULL,snapshot_action=NULL,snapshot_ratio=NULL,projected_quantity=NULL,
+				state_only=NULL,suppressed_reason=NULL,effective_snapshot_json=`+effective+` WHERE position_id=?`,
+				balancedID.ID, balancedID.Version, balancedID.Digest, SnapshotStatusSeed, p.ID); err != nil {
+				t.Fatal(err)
+			}
+			mid := exitStateOf(t, j, p.ID)
+			t.Logf("after simulated REAPPLY: policy=%s rung=%d baseline=%s high=%s", mid.PolicyID, mid.ActiveRung, mid.Baseline, mid.HighWater)
+
+			if refresh {
+				flat, flatRecovery := a217LadderSnapshot(t, exitpolicy.CommonLadderHybrid50, pre, hybridID, "obs-flat", "71700", pre.HighWater, pre.ActiveRung)
+				err = j.RefreshExitObservation(ctx, ExitObservationRefresh{PositionID: p.ID, LifecycleGeneration: pre.LifecycleGeneration,
+					Snapshot: flat, RecoveryPolicy: flatRecovery, ObservationSource: "quote_fetched_at",
+					ObservedAt: time.Date(2026, 7, 31, 14, 1, 0, 0, time.UTC),
+					Provenance: ExitDecisionProvenance{ObservationID: flat.ObservationID, SnapshotID: flat.SnapshotID,
+						DecisionID: flat.DecisionID, Policy: flat.Policy}})
+			} else {
+				err = j.RecordExitJudgement(ctx, judgementForSnapshot(late, lateRecovery))
+			}
+			post := exitStateOf(t, j, p.ID)
+			var quarantined sql.NullString
+			_ = j.db.QueryRowContext(ctx, `SELECT reason FROM exit_snapshot_quarantines WHERE position_id=? ORDER BY rowid DESC LIMIT 1`, p.ID).Scan(&quarantined)
+			t.Logf("late old-policy judgement err=%v", err)
+			t.Logf("after late judgement: policy=%s rung=%d baseline=%s high=%s quarantine=%v", post.PolicyID, post.ActiveRung, post.Baseline, post.HighWater, quarantined)
+			if err == nil {
+				t.Errorf("OBSERVED: accepted — policy %s→%s, baseline %s→%s, rung %d→%d",
+					mid.PolicyID, post.PolicyID, mid.Baseline, post.Baseline, mid.ActiveRung, post.ActiveRung)
+			}
+		})
+	}
+}

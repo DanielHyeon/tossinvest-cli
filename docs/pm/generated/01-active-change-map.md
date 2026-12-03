@@ -202,3 +202,4 @@
 | `a213-ci-green` | STORY-TOS-a213 | archived |
 | `a214-gbrain-removal` | STORY-TOS-a214 | archived |
 | `a216-common-exit-policy-selection-reaches-the-engine` | STORY-TOS-a216 | archived |
+| `a217-reapply-policy-to-open-positions` | STORY-TOS-a217 | archived |

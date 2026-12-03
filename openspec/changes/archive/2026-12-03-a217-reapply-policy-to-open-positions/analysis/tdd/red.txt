@@ -1,0 +1,215 @@
+# a217 3.1 RED — go1.26.5 linux/amd64 · 2026-12-03T08:14:56+09:00 · base HEAD 43ecf88c3
+# 대상: design §4 1~17 + §10 18~22 → 새 시험 파일 4 개(positionpolicy · journal · app/engine · console a217_reapply_test.go)
+#       + 뒤집힌 기존 시험 4 개(edit-surface (사)) + TestSchemaTablesAndColumns 표 목록.
+# 시험 ↔ design 번호: 1 TestA217ReapplyKeepsProgressAndProtectionWithoutApproval · PlanReapplyKeeps… / 2 ApprovedLowering… / 3 ReapplyRaisesProtection · PlanReapplyRaises…
+#   4 RefusalsWriteNothing(+ReleasedPositionIsRefused · ApplyWithoutTheBoundExpectation) · PlanReapplyRefuses… / 5 ExitMovedAfterPreview… / 6 RollsBackTogether… / 7 LateJudgementFromBeforeTheReapply…
+#   8 NextCycleJudgesWithTheReappliedLadder / 9 ReappliedPositionIsNotReadAsReadopted / 10 MigrationV36ToV37… / 11 console 3 개(DrawsOnlyEffective · Preview 두 개) + 뒤집힌 3 개
+#   12 OldPolicyHeartbeat… / 13 ReappliedEventKeepsExitHistoryReadable / 14 FinalTakeFullBoundary + Refusals(+7 · +6.0) / 15 HybridToTheFloorOnlyCopy + FloorOnlyCopyTakesNoPartial(engine)
+#   16 FloorOnlyCopyRowsMoveOnly… + Refusals(copy→…) / 17 Refusals(engine entry to the copy) / 18 OpenStateCycleJudgement… (+WorkingSetCycle…) / 19 QuarantineCreatedAfterPreview…
+#   20 KeepCapabilityNeverLowers… / 21 LowerCapabilityRequiresConfirmation… / 22 LowerCapabilityWaitsThreeSeconds · 그 밖 ValidateAcceptsTheCopyOnlyForReapply
+# TestA217ExitKindMatchesTheJournal 는 (B) 에서 통과(선언한 상수의 고정 — 동작 시험 아님).
+
+## (A) 컴파일 RED — 생산 .go 무편집(HEAD 43ecf88c3) + 시험 파일만
+$ go test -count=1 -run 'TestA217|TestUnsetDesired|TestSchemaTablesAndColumns|TestPositionManagementOffersRelease|TestPositionPolicyStaleReturns412|TestPositionPolicyBrowserCarries' ./internal/positionpolicy ./internal/journal ./internal/app/engine ./internal/console
+# github.com/JungHoonGhae/tossinvest-cli/internal/positionpolicy [github.com/JungHoonGhae/tossinvest-cli/internal/positionpolicy.test]
+internal/positionpolicy/a217_reapply_test.go:14:95: undefined: ExitProgress
+internal/positionpolicy/a217_reapply_test.go:24:9: undefined: ExitProgress
+internal/positionpolicy/a217_reapply_test.go:25:15: undefined: ExitKindLadder
+internal/positionpolicy/a217_reapply_test.go:35:15: undefined: PlanReapply
+internal/positionpolicy/a217_reapply_test.go:43:16: undefined: PlanReapply
+internal/positionpolicy/a217_reapply_test.go:60:15: undefined: PlanReapply
+internal/positionpolicy/a217_reapply_test.go:69:21: undefined: PlanReapply
+internal/positionpolicy/a217_reapply_test.go:86:11: undefined: ExitProgress
+internal/positionpolicy/a217_reapply_test.go:90:65: undefined: ErrReapplyRatchet
+internal/positionpolicy/a217_reapply_test.go:91:70: undefined: ErrReapplySamePolicy
+internal/positionpolicy/a217_reapply_test.go:91:70: too many errors
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/positionpolicy [build failed]
+# github.com/JungHoonGhae/tossinvest-cli/internal/console [github.com/JungHoonGhae/tossinvest-cli/internal/console.test]
+internal/console/a217_reapply_test.go:26:27: undefined: positionpolicy.ReapplyPreview
+internal/console/a217_reapply_test.go:57:10: req.LowersProtection undefined (type positionpolicy.Request has no field or method LowersProtection)
+internal/console/a217_reapply_test.go:61:11: preview.Reapply undefined (type positionpolicy.Preview has no field or method Reapply)
+internal/console/a217_reapply_test.go:225:59: undefined: positionpolicy.ReapplyPreview
+internal/console/a217_reapply_test.go:245:55: undefined: positionpolicy.ReapplyPreview
+internal/console/a217_reapply_test.go:248:26: undefined: positionpolicy.ExitProgress
+internal/console/a217_reapply_test.go:251:59: commander.requests[0].LowersProtection undefined (type positionpolicy.Request has no field or method LowersProtection)
+internal/console/a217_reapply_test.go:251:104: commander.requests[1].LowersProtection undefined (type positionpolicy.Request has no field or method LowersProtection)
+internal/console/a217_reapply_test.go:281:55: undefined: positionpolicy.ReapplyPreview
+internal/console/a217_reapply_test.go:284:37: undefined: positionpolicy.ExitProgress
+internal/console/a217_reapply_test.go:284:37: too many errors
+# github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test [github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.test]
+internal/app/engine/a217_reapply_test.go:87:58: undefined: positionpolicy.ActionReapply
+internal/app/engine/a217_reapply_test.go:88:68: undefined: positionpolicy.ReasonPolicyReapply
+internal/app/engine/a217_reapply_test.go:90:7: req.Reapply undefined (type positionpolicy.Request has no field or method Reapply)
+internal/app/engine/a217_reapply_test.go:90:33: undefined: positionpolicy.ReapplyRequest
+internal/app/engine/a217_reapply_test.go:244:10: keep.Reapply undefined (type positionpolicy.Preview has no field or method Reapply)
+internal/app/engine/a217_reapply_test.go:245:8: keep.Reapply undefined (type positionpolicy.Preview has no field or method Reapply)
+internal/app/engine/a217_reapply_test.go:246:39: keep.Reapply undefined (type positionpolicy.Preview has no field or method Reapply)
+internal/app/engine/a217_reapply_test.go:267:11: lower.Reapply undefined (type positionpolicy.Preview has no field or method Reapply)
+internal/app/engine/a217_reapply_test.go:268:41: lower.Reapply undefined (type positionpolicy.Preview has no field or method Reapply)
+# github.com/JungHoonGhae/tossinvest-cli/internal/journal [github.com/JungHoonGhae/tossinvest-cli/internal/journal.test]
+internal/journal/a217_reapply_test.go:61:26: undefined: positionpolicy.ActionReapply
+internal/journal/a217_reapply_test.go:62:26: undefined: positionpolicy.ReasonPolicyReapply
+internal/journal/a217_reapply_test.go:63:3: unknown field Reapply in struct literal of type positionpolicy.Request
+internal/journal/a217_reapply_test.go:63:28: undefined: positionpolicy.ReapplyRequest
+internal/journal/a217_reapply_test.go:75:13: preview.Reapply undefined (type positionpolicy.Preview has no field or method Reapply)
+internal/journal/a217_reapply_test.go:78:22: preview.Reapply undefined (type positionpolicy.Preview has no field or method Reapply)
+internal/journal/a217_reapply_test.go:79:6: req.Reapply undefined (type positionpolicy.Request has no field or method Reapply)
+internal/journal/a217_reapply_test.go:79:32: undefined: positionpolicy.ReapplyRequest
+internal/journal/a217_reapply_test.go:135:15: preview.Reapply undefined (type positionpolicy.Preview has no field or method Reapply)
+internal/journal/a217_reapply_test.go:159:72: undefined: positionpolicy.ActionReapply
+internal/journal/a217_reapply_test.go:159:72: too many errors
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/journal [build failed]
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine [build failed]
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/console [build failed]
+FAIL
+rc=1
+
+## (B) 단언 수준 RED — 선언만 더함(상수 · 타입 · 구조체 필드 · 동작 없는 PlanReapply/LowersProtection/ReapplyProgress, 스키마 · 판정 · 화면 무편집)
+$ git status --short internal (생산 파일)
+ M internal/journal/apply_hook.go
+ M internal/journal/exit_state.go
+ M internal/positionpolicy/model.go
+?? internal/journal/a217_reapply.go
+?? internal/positionpolicy/a217_reapply.go
+$ go test -count=1 -run '<같은 정규식>' ./internal/positionpolicy ./internal/journal ./internal/app/engine ./internal/console
+--- FAIL: TestA217PlanReapplyKeepsTheHigherProtectionUnlessLoweringIsApproved (0.00s)
+    a217_reapply_test.go:37: a217: not implemented
+--- FAIL: TestA217PlanReapplyRaisesProtection (0.00s)
+    a217_reapply_test.go:62: a217: not implemented
+--- FAIL: TestA217PlanReapplyRefusesEachNamedCase (0.00s)
+    --- FAIL: TestA217PlanReapplyRefusesEachNamedCase/ratchet (0.00s)
+        a217_reapply_test.go:101: err = a217: not implemented, want position policy: position is not exit eligible: ratchet
+    --- FAIL: TestA217PlanReapplyRefusesEachNamedCase/same_policy (0.00s)
+        a217_reapply_test.go:101: err = a217: not implemented, want position policy: invalid request: same
+    --- FAIL: TestA217PlanReapplyRefusesEachNamedCase/unregistered (0.00s)
+        a217_reapply_test.go:101: err = a217: not implemented, want position policy: invalid request
+    --- FAIL: TestA217PlanReapplyRefusesEachNamedCase/completed (0.00s)
+        a217_reapply_test.go:101: err = a217: not implemented, want position policy: active exit conflict: completed
+    --- FAIL: TestA217PlanReapplyRefusesEachNamedCase/pending (0.00s)
+        a217_reapply_test.go:101: err = a217: not implemented, want position policy: active exit conflict
+--- FAIL: TestA217FinalTakeFullBoundaryIsTheLadderItself (0.00s)
+    a217_reapply_test.go:117: high 10700 → BALANCED err=a217: not implemented, want ErrReapplyFinalTakePassed
+--- FAIL: TestA217FloorOnlyCopyRowsMoveOnlyToFloorOnlyLadders (0.00s)
+    a217_reapply_test.go:136: copy → RUNNER err=a217: not implemented, want allowed
+--- FAIL: TestA217ValidateAcceptsTheCopyOnlyForReapply (0.00s)
+    a217_reapply_test.go:166: REAPPLY COMMON_LADDER_BALANCED: position policy: invalid request: action/reason pair is not server-defined
+--- FAIL: TestUnsetDesiredAndEffectiveLabelsBothExplainInheritance (0.00s)
+    model_test.go:33: labels = desired "공통 정책 상속" effective "공통 정책 상속"
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/positionpolicy	0.003s
+--- FAIL: TestA217ReapplyKeepsProgressAndProtectionWithoutApproval (0.32s)
+    a217_reapply_test.go:133: position policy: invalid request: action/reason pair is not server-defined
+--- FAIL: TestA217ApprovedLoweringWritesTheNewProtectionAndAuditsIt (0.29s)
+    a217_reapply_test.go:186: position policy: invalid request: action/reason pair is not server-defined
+--- FAIL: TestA217ReapplyRaisesProtection (0.29s)
+    a217_reapply_test.go:208: position policy: invalid request: action/reason pair is not server-defined
+--- FAIL: TestA217RefusalsWriteNothing (3.35s)
+    --- FAIL: TestA217RefusalsWriteNothing/engine_entry (0.32s)
+        a217_reapply_test.go:95: counting position_policy_reapply_events: SQL logic error: no such table: position_policy_reapply_events (1)
+    --- FAIL: TestA217RefusalsWriteNothing/engine_entry_to_the_copy (0.33s)
+        a217_reapply_test.go:95: counting position_policy_reapply_events: SQL logic error: no such table: position_policy_reapply_events (1)
+    --- FAIL: TestA217RefusalsWriteNothing/ratchet_adopted (0.33s)
+        a217_reapply_test.go:95: counting position_policy_reapply_events: SQL logic error: no such table: position_policy_reapply_events (1)
+    --- FAIL: TestA217RefusalsWriteNothing/pending_exit (0.32s)
+        a217_reapply_test.go:95: counting position_policy_reapply_events: SQL logic error: no such table: position_policy_reapply_events (1)
+    --- FAIL: TestA217RefusalsWriteNothing/closing (0.22s)
+        a217_reapply_test.go:95: counting position_policy_reapply_events: SQL logic error: no such table: position_policy_reapply_events (1)
+    --- FAIL: TestA217RefusalsWriteNothing/completed (0.26s)
+        a217_reapply_test.go:95: counting position_policy_reapply_events: SQL logic error: no such table: position_policy_reapply_events (1)
+    --- FAIL: TestA217RefusalsWriteNothing/same_policy (0.23s)
+        a217_reapply_test.go:95: counting position_policy_reapply_events: SQL logic error: no such table: position_policy_reapply_events (1)
+    --- FAIL: TestA217RefusalsWriteNothing/unregistered (0.23s)
+        a217_reapply_test.go:95: counting position_policy_reapply_events: SQL logic error: no such table: position_policy_reapply_events (1)
+    --- FAIL: TestA217RefusalsWriteNothing/quarantined (0.21s)
+        a217_reapply_test.go:95: counting position_policy_reapply_events: SQL logic error: no such table: position_policy_reapply_events (1)
+    --- FAIL: TestA217RefusalsWriteNothing/BALANCED_final_take_passed_at_+7_pct (0.23s)
+        a217_reapply_test.go:95: counting position_policy_reapply_events: SQL logic error: no such table: position_policy_reapply_events (1)
+    --- FAIL: TestA217RefusalsWriteNothing/BALANCED_final_take_exactly_at_+6.0_pct (0.21s)
+        a217_reapply_test.go:95: counting position_policy_reapply_events: SQL logic error: no such table: position_policy_reapply_events (1)
+    --- FAIL: TestA217RefusalsWriteNothing/copy_row_to_HYBRID_50 (0.21s)
+        a217_reapply_test.go:95: counting position_policy_reapply_events: SQL logic error: no such table: position_policy_reapply_events (1)
+    --- FAIL: TestA217RefusalsWriteNothing/copy_row_to_BALANCED (0.22s)
+        a217_reapply_test.go:95: counting position_policy_reapply_events: SQL logic error: no such table: position_policy_reapply_events (1)
+--- FAIL: TestA217ReleasedPositionIsRefused (0.21s)
+    a217_reapply_test.go:95: counting position_policy_reapply_events: SQL logic error: no such table: position_policy_reapply_events (1)
+--- FAIL: TestA217ApplyWithoutTheBoundExpectationIsRefused (0.21s)
+    a217_reapply_test.go:95: counting position_policy_reapply_events: SQL logic error: no such table: position_policy_reapply_events (1)
+--- FAIL: TestA217ExitMovedAfterPreviewRefusesTheApply (0.21s)
+    a217_reapply_test.go:372: preview = {Before:{PositionID: AccountRef: Market: Symbol: AdoptionGeneration:0 Version:0 Status: DesiredPolicyID: EffectivePolicyID: ObservedAt: UpdatedAt: HasPendingExit:false PositionState: ExitEligible:false Provenance: Eligibility:} After:{PositionID: AccountRef: Market: Symbol: AdoptionGeneration:0 Version:0 Status: DesiredPolicyID: EffectivePolicyID: ObservedAt: UpdatedAt: HasPendingExit:false PositionState: ExitEligible:false Provenance: Eligibility:} Action: Reason: RestartRequired:false ProtectionGap:false Capability: Reapply:<nil>} err=position policy: invalid request: action/reason pair is not server-defined
+--- FAIL: TestA217QuarantineCreatedAfterPreviewRefusesInsideTheWriteTransaction (0.21s)
+    a217_reapply_test.go:395: preview = {Before:{PositionID: AccountRef: Market: Symbol: AdoptionGeneration:0 Version:0 Status: DesiredPolicyID: EffectivePolicyID: ObservedAt: UpdatedAt: HasPendingExit:false PositionState: ExitEligible:false Provenance: Eligibility:} After:{PositionID: AccountRef: Market: Symbol: AdoptionGeneration:0 Version:0 Status: DesiredPolicyID: EffectivePolicyID: ObservedAt: UpdatedAt: HasPendingExit:false PositionState: ExitEligible:false Provenance: Eligibility:} Action: Reason: RestartRequired:false ProtectionGap:false Capability: Reapply:<nil>} err=position policy: invalid request: action/reason pair is not server-defined
+--- FAIL: TestA217ReapplyRollsBackTogetherAtEveryInjectedCrashPoint (0.91s)
+    --- FAIL: TestA217ReapplyRollsBackTogetherAtEveryInjectedCrashPoint/position_policy_after_state (0.24s)
+        a217_reapply_test.go:95: counting position_policy_reapply_events: SQL logic error: no such table: position_policy_reapply_events (1)
+    --- FAIL: TestA217ReapplyRollsBackTogetherAtEveryInjectedCrashPoint/reapply_after_exit_state (0.22s)
+        a217_reapply_test.go:95: counting position_policy_reapply_events: SQL logic error: no such table: position_policy_reapply_events (1)
+    --- FAIL: TestA217ReapplyRollsBackTogetherAtEveryInjectedCrashPoint/reapply_after_exit_event (0.22s)
+        a217_reapply_test.go:95: counting position_policy_reapply_events: SQL logic error: no such table: position_policy_reapply_events (1)
+    --- FAIL: TestA217ReapplyRollsBackTogetherAtEveryInjectedCrashPoint/position_policy_after_audit (0.23s)
+        a217_reapply_test.go:95: counting position_policy_reapply_events: SQL logic error: no such table: position_policy_reapply_events (1)
+--- FAIL: TestA217LateJudgementFromBeforeTheReapplyIsRefused (0.44s)
+    --- FAIL: TestA217LateJudgementFromBeforeTheReapplyIsRefused/no_lifecycle_row_(version_0) (0.22s)
+        a217_reapply_test.go:476: position policy: invalid request: action/reason pair is not server-defined
+    --- FAIL: TestA217LateJudgementFromBeforeTheReapplyIsRefused/lifecycle_row_from_an_earlier_command (0.22s)
+        a217_reapply_test.go:471: ExitState lifecycle version = 0, want 1
+--- FAIL: TestA217OldPolicyHeartbeatAfterReapplyIsRefused (0.22s)
+    a217_reapply_test.go:514: position policy: invalid request: action/reason pair is not server-defined
+--- FAIL: TestA217ReappliedEventKeepsExitHistoryReadable (0.21s)
+    a217_reapply_test.go:536: position policy: invalid request: action/reason pair is not server-defined
+--- FAIL: TestA217ReappliedPositionIsNotReadAsReadopted (0.21s)
+    a217_reapply_test.go:574: position policy: invalid request: action/reason pair is not server-defined
+--- FAIL: TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection (0.23s)
+    a217_reapply_test.go:590: position policy: invalid request: action/reason pair is not server-defined
+--- FAIL: TestA217MigrationV36ToV37AddsOnlyTheCompanionTable (0.26s)
+    a217_reapply_test.go:626: Open at schema v37: journal: migration ended at version 36, want 37
+        the journal was backed up before the migration started: /tmp/TestA217MigrationV36ToV37AddsOnlyTheCompanionTable2010887490/001/journal.db.v36-pre-v37.20260330T003000Z.bak
+        to restore: stop every engine/tossctl process, move /tmp/TestA217MigrationV36ToV37AddsOnlyTheCompanionTable2010887490/001/journal.db and its -wal/-shm files aside (do not delete them), copy the backup into place as /tmp/TestA217MigrationV36ToV37AddsOnlyTheCompanionTable2010887490/001/journal.db, chmod 600 it, and run the build that wrote that schema version. Reconcile open orders against the broker before enabling entries — the full procedure is in internal/journal/backup.go
+--- FAIL: TestSchemaTablesAndColumns (0.21s)
+    schema_test.go:192: tables = [alert_outbox attempt_transitions campaign_commands campaign_events campaign_legs campaign_order_watermarks decisions entry_decision_observations execution_corrections exit_events exit_snapshot_quarantines exit_states fill_events fill_snapshots flatten_sagas flatten_steps intents legacy_fill_event_bindings lineage_edges mutation_attempts operating_modes position_adjustments position_adoptions position_campaign_claims position_campaigns position_policy_events position_policy_lifecycles position_projection_versions positions protection_mutation_attempts protection_sagas reconcile_states risk_bucket_broker_zero_observations risk_bucket_entry_loss_lock_events risk_bucket_entry_loss_lock_releases risk_bucket_entry_loss_locks risk_bucket_events risk_bucket_fill_actual_evidence risk_bucket_fill_allocations risk_bucket_fill_allocations_v22 risk_bucket_fills risk_bucket_fills_v22 risk_bucket_final_decisions risk_bucket_latch_releases risk_bucket_order_reservations risk_bucket_orders risk_bucket_orders_v22 risk_bucket_owner_release_receipts risk_bucket_owners risk_bucket_policies risk_bucket_policy_records risk_bucket_reservations risk_bucket_scope_latches risk_bucket_snapshots risk_bucket_state_snapshots risk_reservations schema_meta scoped_execution_corrections scoped_fill_snapshots scoped_lineage_edges spent_nonces strategy_attempt_lineage strategy_attempt_refusals strategy_decision_lineage strategy_dispatch_leases strategy_dispatch_market_authorities strategy_dispatch_outcomes strategy_dispatch_owner_current strategy_dispatch_owner_epochs strategy_execution_lineage strategy_first_leg_bindings strategy_lane_latch_recoveries strategy_lane_latches strategy_weekly_first_leg_bindings strategy_weekly_market_reservations strategy_weekly_reservation_lifecycle_receipts strategy_weekly_reservation_receipts strategy_weekly_reservation_scopes trade_outcomes], want [alert_outbox attempt_transitions campaign_commands campaign_events campaign_legs campaign_order_watermarks decisions entry_decision_observations execution_corrections exit_events exit_snapshot_quarantines exit_states fill_events fill_snapshots flatten_sagas flatten_steps intents legacy_fill_event_bindings lineage_edges mutation_attempts operating_modes position_adjustments position_adoptions position_campaign_claims position_campaigns position_policy_events position_policy_lifecycles position_policy_reapply_events position_projection_versions positions protection_mutation_attempts protection_sagas reconcile_states risk_bucket_broker_zero_observations risk_bucket_entry_loss_lock_events risk_bucket_entry_loss_lock_releases risk_bucket_entry_loss_locks risk_bucket_events risk_bucket_fill_actual_evidence risk_bucket_fill_allocations risk_bucket_fill_allocations_v22 risk_bucket_fills risk_bucket_fills_v22 risk_bucket_final_decisions risk_bucket_latch_releases risk_bucket_order_reservations risk_bucket_orders risk_bucket_orders_v22 risk_bucket_owner_release_receipts risk_bucket_owners risk_bucket_policies risk_bucket_policy_records risk_bucket_reservations risk_bucket_scope_latches risk_bucket_snapshots risk_bucket_state_snapshots risk_reservations schema_meta scoped_execution_corrections scoped_fill_snapshots scoped_lineage_edges spent_nonces strategy_attempt_lineage strategy_attempt_refusals strategy_decision_lineage strategy_dispatch_leases strategy_dispatch_market_authorities strategy_dispatch_outcomes strategy_dispatch_owner_current strategy_dispatch_owner_epochs strategy_execution_lineage strategy_first_leg_bindings strategy_lane_latch_recoveries strategy_lane_latches strategy_weekly_first_leg_bindings strategy_weekly_market_reservations strategy_weekly_reservation_lifecycle_receipts strategy_weekly_reservation_receipts strategy_weekly_reservation_scopes trade_outcomes]
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/journal	7.815s
+--- FAIL: TestA217NextCycleJudgesWithTheReappliedLadder (0.31s)
+    a217_reapply_test.go:128: REAPPLY preview: position policy: invalid request: action/reason pair is not server-defined
+--- FAIL: TestA217FloorOnlyCopyTakesNoPartialAfterReapply (0.32s)
+    a217_reapply_test.go:150: REAPPLY preview: position policy: invalid request: action/reason pair is not server-defined
+--- FAIL: TestA217OpenStateCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded (0.28s)
+    a217_reapply_test.go:168: REAPPLY preview: position policy: invalid request: action/reason pair is not server-defined
+--- FAIL: TestA217WorkingSetCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded (0.30s)
+    a217_reapply_test.go:202: REAPPLY preview: position policy: invalid request: action/reason pair is not server-defined
+--- FAIL: TestA217KeepCapabilityNeverLowersEvenWhenConfirmed (0.30s)
+    a217_reapply_test.go:242: position policy: invalid request: action/reason pair is not server-defined
+--- FAIL: TestA217LowerCapabilityRequiresConfirmationAndIsNotConsumedWithoutIt (0.35s)
+    a217_reapply_test.go:265: position policy: invalid request: action/reason pair is not server-defined
+--- FAIL: TestA217LowerCapabilityWaitsThreeSeconds (0.33s)
+    a217_reapply_test.go:294: position policy: invalid request: action/reason pair is not server-defined
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	2.222s
+--- FAIL: TestA217PositionManagementDrawsOnlyEffectivePolicyCommands (0.49s)
+    a217_reapply_test.go:191: row 100006 buttons = ["공통 정책 상속" "균형형" "러너형" "하이브리드 50"], want []
+    a217_reapply_test.go:191: row 100001 buttons = ["공통 정책 상속" "균형형" "러너형" "하이브리드 50" "자동관리 해제"], want ["지금 이 정책으로 바꾸기 · 균형형" "지금 이 정책으로 바꾸기 · 러너형" "지금 이 정책으로 바꾸기 · 보호선만 · 익절 없음(하이브리드 50 사본)" "자동관리 해제"]
+    a217_reapply_test.go:191: row 100002 buttons = ["공통 정책 상속" "균형형" "러너형" "하이브리드 50" "자동관리 해제"], want ["지금 이 정책으로 바꾸기 · 러너형" "지금 이 정책으로 바꾸기 · 보호선만 · 익절 없음(하이브리드 50 사본)" "자동관리 해제"]
+    a217_reapply_test.go:191: row 100003 buttons = ["공통 정책 상속" "균형형" "러너형" "하이브리드 50" "자동관리 해제"], want ["지금 이 정책으로 바꾸기 · 러너형" "자동관리 해제"]
+    a217_reapply_test.go:191: row 100004 buttons = ["공통 정책 상속" "균형형" "러너형" "하이브리드 50" "자동관리 해제"], want ["자동관리 해제"]
+    a217_reapply_test.go:191: row 100005 buttons = ["공통 정책 상속" "균형형" "러너형" "하이브리드 50" "자동관리 해제"], want ["자동관리 해제"]
+    a217_reapply_test.go:203: row 100006 lacks "개시 때 정한 정책으로 끝까지 관리됨"
+    a217_reapply_test.go:203: row 100002 lacks "고점이 균형형 최종 익절 지점(+6.0%)을 넘어 재적용 불가 — 현재 정책 유지"
+    a217_reapply_test.go:203: row 100003 lacks "보호선만 사본 행 — 하이브리드 50 · 균형형으로는 되돌릴 수 없음(러너형 또는 해제 → 재편입만)"
+    a217_reapply_test.go:203: row 100004 lacks "재적용 불가 — 정책 ID 없는 RATCHET 편입 포지션은 해제 후 재편입"
+    a217_reapply_test.go:203: row 100005 lacks "재적용 불가 — 판정 격리 중(먼저 격리 해제)"
+    a217_reapply_test.go:207: engine-entry row with no saved policy does not say so
+    a217_reapply_test.go:220: page draws a INHERIT button: {Purpose:select PositionID:pos-8755ab62c84252af6679bc13 Generation:1 Version:0 Action:INHERIT PolicyID: Reason:OPERATOR_POLICY_INHERIT NotBefore:1785114000000000000 ExpiresAt:1785114300000000000}
+--- FAIL: TestA217ReapplyPreviewOffersKeepAndLowerAsSeparateChoices (0.33s)
+    a217_reapply_test.go:245: action token for "지금 이 정책으로 바꾸기 · 하이브리드 50" not found
+--- FAIL: TestA217ReapplyPreviewWithoutObservationSaysSo (0.31s)
+    a217_reapply_test.go:281: action token for "지금 이 정책으로 바꾸기 · 하이브리드 50" not found
+--- FAIL: TestPositionPolicyStaleReturns412AndNeverRetries (0.30s)
+    position_policy_test.go:252: action token for "지금 이 정책으로 바꾸기 · 하이브리드 50" not found
+--- FAIL: TestPositionManagementOffersReleaseOnlyForExternalAdoption (0.01s)
+    --- FAIL: TestPositionManagementOffersReleaseOnlyForExternalAdoption/engine_entry_has_no_policy_choices_and_no_release (0.00s)
+        position_policy_test.go:317: engine-entry position was offered a policy command
+--- FAIL: TestPositionPolicyBrowserCarriesOnlyOpaqueEngineCapabilityAtApply (0.35s)
+    position_policy_test.go:344: action token for "지금 이 정책으로 바꾸기 · 하이브리드 50" not found
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/console	1.825s
+FAIL
+rc=1
