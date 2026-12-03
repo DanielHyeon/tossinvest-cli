@@ -6,7 +6,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: 관리 포지션의 보호선은 고점 추적 하한을 따른다
-추적 하한 토글이 참이면 엔진은 KR · US 의 모든 관리 포지션(LADDER · RATCHET, 편입 · 엔진 진입 무관)에서 watermark(저장 고점과 이번 관측가 중 큰 값)가 무장 조건을 넘으면 하한 = max(비용 포함 본전, watermark × 0.98) 을 계산하고, 하한이 현재 보호선보다 높고 이번 관측가보다 낮으면 판정 입력 보호선을 하한으로 올려야 한다 (SHALL). 무장 조건은 KR 은 watermark ≥ 진입가 × 1.012, US 는 그에 더해 watermark ≥ 비용 포함 본전 × 1.007 이다 (SHALL). 정책 identity · 진입가 · 초기 손절 · 고점 · rung · 익절 비율은 바꾸지 않는다 (MUST NOT). 하한은 「Baseline Ratchet」 식의 이전 기준선 자리로 들어가므로 RATCHET 레벨이 BREAKEVEN 미만이어도 기준선이 본전 이상일 수 있다.
+추적 하한 토글이 참이면 엔진은 KR · US 의 모든 관리 포지션(LADDER · RATCHET, 편입 · 엔진 진입 무관)에서 watermark(저장 고점과 이번 관측가 중 큰 값)가 무장 조건을 넘으면 하한 = max(비용 포함 본전, watermark × 0.98) 을 계산하고, 하한이 현재 보호선보다 높고 이번 관측가보다 낮으면 판정 입력 보호선을 하한으로 올려야 한다 (SHALL). 무장 조건은 KR 은 watermark ≥ 진입가 × 1.012, US 는 그에 더해 watermark ≥ 비용 포함 본전 × 1.007 이다 (SHALL). 이 여유는 고점과 본전 사이 거리이며 관측가와 하한 사이 거리를 보장하지 않는다. 정책 identity · 진입가 · 초기 손절 · 고점 · rung · 익절 비율은 바꾸지 않는다 (MUST NOT). 하한은 「Baseline Ratchet」 식의 이전 기준선 자리로 들어가므로 RATCHET 레벨이 BREAKEVEN 미만이어도 기준선이 본전 이상일 수 있다.
 
 #### Scenario: 트리거 경계
 - **WHEN** 발의가 없는 주기에 KR 포지션의 watermark 수익률이 정확히 +1.2% 이고 비용 포함 본전이 현재 보호선보다 높고 관측가보다 낮다
@@ -21,7 +21,7 @@
 - **THEN** 보호선은 하한 때문에 바뀌지 않는다
 
 #### Scenario: US 무장
-- **WHEN** 발의가 없는 주기에 US 포지션의 watermark 가 정확히 본전 × 1.007 이고 관측가가 본전보다 높다
+- **WHEN** 발의가 없는 주기에 US 포지션의 watermark 가 정확히 본전 × 1.007 이고 관측가가 본전보다 높으며 본전이 현재 보호선보다 높다
 - **THEN** 보호선은 비용 포함 본전으로 오른다
 
 ### Requirement: 추적 하한 이후의 눌림을 기록한다
