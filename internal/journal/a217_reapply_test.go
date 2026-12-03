@@ -641,8 +641,9 @@ func TestA217MigrationV36ToV37AddsOnlyTheCompanionTable(t *testing.T) {
 	}
 	j := openJournalAtSchema(t, path, 37)
 	defer j.Close()
-	if version, err := j.SchemaVersion(ctx); err != nil || version != 37 || SchemaVersion != 37 {
-		t.Fatalf("version=%d const=%d err=%v", version, SchemaVersion, err)
+	// a218: 상수 단언(SchemaVersion == 37)은 v38 에서 뺌 — 이 시험은 v37 단계로 연 저널의 버전만 잼.
+	if version, err := j.SchemaVersion(ctx); err != nil || version != 37 {
+		t.Fatalf("version=%d err=%v", version, err)
 	}
 	if definition(j, "position_policy_events") != oldEvents || definition(j, "position_policy_lifecycles") != oldLifecycles {
 		t.Fatal("v37 changed an existing table definition")
