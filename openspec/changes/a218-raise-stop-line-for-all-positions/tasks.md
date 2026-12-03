@@ -8,7 +8,7 @@
 
 - [x] 1.1 change 디렉터리 · 증거 1~3차(`analysis/evidence*.md`, `analysis/ast-evidence/` 28 번들, 기준 `1ec901053`).
 - [x] 1.1b Manager OpenSpec(proposal · design · specs · tasks) — 사용자 결정 2026-12-03(design 표).
-- [ ] 1.2 Story `STORY-TOS-a218`(FEAT-TOS-009) 등록, registry · FEAT 갱신, tracker 재생성.
+- [x] 1.2 Story `STORY-TOS-a218`(FEAT-TOS-009) 등록, registry · FEAT 갱신, tracker 재생성.
 - [ ] 1.3 편집 표면 확정(`analysis/edit-surface.md`) — 각 항목 AST 근거:
   (가) baseline 이 호가 단위 가격 · 주문가로 쓰이는 곳이 있는지(D1 반올림 없음 전제);
   (나) `checkLadderPolicyStillFits` 가 받는 보호선 값과 a150 영향(D2);
