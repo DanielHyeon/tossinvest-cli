@@ -1,6 +1,6 @@
 {
   "file": "internal/journal/a217_reapply_test.go",
-  "source_sha256": "4551217c37ce9bc2d9edd3eb354762f45796c371ea3cdf16da807e7a85a7cd5d",
+  "source_sha256": "8a919d3d3f7f70f8adb5b7dda36dab6a246046b5235cd111200f2f73c240d5d6",
   "package": "journal",
   "function": "TestA217MigrationV36ToV37AddsOnlyTheCompanionTable",
   "signature": "TestA217MigrationV36ToV37AddsOnlyTheCompanionTable(params=1, results=0)",
@@ -9,7 +9,7 @@
     "column": 1
   },
   "end": {
-    "line": 660,
+    "line": 661,
     "column": 2
   },
   "branches": [
@@ -41,7 +41,7 @@
       "id": "B4",
       "kind": "if",
       "at": {
-        "line": 644,
+        "line": 645,
         "column": 2
       }
     },
@@ -49,7 +49,7 @@
       "id": "B5",
       "kind": "if",
       "at": {
-        "line": 647,
+        "line": 648,
         "column": 2
       }
     },
@@ -57,7 +57,7 @@
       "id": "B6",
       "kind": "if",
       "at": {
-        "line": 651,
+        "line": 652,
         "column": 2
       }
     },
@@ -65,7 +65,7 @@
       "id": "B7",
       "kind": "if",
       "at": {
-        "line": 654,
+        "line": 655,
         "column": 2
       }
     },
@@ -73,7 +73,7 @@
       "id": "B8",
       "kind": "if",
       "at": {
-        "line": 657,
+        "line": 658,
         "column": 2
       }
     }
@@ -211,7 +211,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 644,
+        "line": 645,
         "column": 21
       },
       "text": "j.SchemaVersion"
@@ -219,7 +219,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 645,
+        "line": 646,
         "column": 3
       },
       "text": "t.Fatalf"
@@ -227,7 +227,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 647,
+        "line": 648,
         "column": 5
       },
       "text": "definition"
@@ -235,7 +235,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 647,
+        "line": 648,
         "column": 61
       },
       "text": "definition"
@@ -243,7 +243,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 648,
+        "line": 649,
         "column": 3
       },
       "text": "t.Fatal"
@@ -251,39 +251,15 @@
     {
       "kind": "call",
       "at": {
-        "line": 651,
+        "line": 652,
         "column": 12
       },
       "text": "Scan"
-    },
-    {
-      "kind": "call",
-      "at": {
-        "line": 651,
-        "column": 12
-      },
-      "text": "j.db.QueryRow"
     },
     {
       "kind": "call",
       "at": {
         "line": 652,
-        "column": 3
-      },
-      "text": "t.Fatalf"
-    },
-    {
-      "kind": "call",
-      "at": {
-        "line": 654,
-        "column": 12
-      },
-      "text": "Scan"
-    },
-    {
-      "kind": "call",
-      "at": {
-        "line": 654,
         "column": 12
       },
       "text": "j.db.QueryRow"
@@ -291,7 +267,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 655,
+        "line": 653,
         "column": 3
       },
       "text": "t.Fatalf"
@@ -299,7 +275,31 @@
     {
       "kind": "call",
       "at": {
-        "line": 657,
+        "line": 655,
+        "column": 12
+      },
+      "text": "Scan"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 655,
+        "column": 12
+      },
+      "text": "j.db.QueryRow"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 656,
+        "column": 3
+      },
+      "text": "t.Fatalf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 658,
         "column": 6
       },
       "text": "strings.Contains"
@@ -307,7 +307,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 657,
+        "line": 658,
         "column": 23
       },
       "text": "definition"
@@ -315,7 +315,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 658,
+        "line": 659,
         "column": 3
       },
       "text": "t.Fatal"
@@ -388,21 +388,21 @@
     {
       "kind": ":=",
       "at": {
-        "line": 644,
+        "line": 645,
         "column": 5
       }
     },
     {
       "kind": ":=",
       "at": {
-        "line": 651,
+        "line": 652,
         "column": 5
       }
     },
     {
       "kind": ":=",
       "at": {
-        "line": 654,
+        "line": 655,
         "column": 5
       }
     }

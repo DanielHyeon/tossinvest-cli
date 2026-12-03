@@ -1,15 +1,15 @@
 # Branch Test Map: `mergeEngine`
 
-- Source: `internal/config/engine.go` (349-393) — 편집 전 판(Go 소스 = base `bad2ba5f5` 와 같은 바이트). AST branches 7.
-- RED observed 는 편집 전이라 해당 없음. GREEN 은 커버리지 실측(`analysis/harness/btm-coverage.json` · `.log`, 편집 전 HEAD).
-- a218 의 새 시험(design 「시험」 1~20)은 3.1 RED 에서 이 표에 더함.
+- Source: `internal/config/engine.go` (355-403) — 편집 후 판(a218 GREEN, HEAD `5f7fc848a` + 작업 트리). AST branches 8.
+- RED observed: 그 분기를 타는 시험 중 `analysis/tdd/red.txt` 에 FAIL 로 적힌 a218 시험이 있으면 그 이름, 없으면 기존 동작(RED 대상 아님). GREEN 은 편집 후 커버리지 실측(`analysis/harness/btm-coverage-post.json` · `.log`).
 
 | Branch | Anchor | Scenario | Test | RED observed | GREEN observed |
 |---|---|---|---|---|---|
-| B1 | `if at 350:2` | `if raw == nil {` | taken: `TestA163TheSourceAgeReportToggleDefaultsOff`, `TestA163AnOffToggleLeavesConfigShowByteIdentical` 외 3 | 해당 없음(편집 전) | PASS · taken(커버리지) |
-| B2 | `if at 353:2` | `if raw.Autostart != nil {` | 시험 없음(본문 미실행) — 조건만 평가: `TestA163TheSourceAgeReportToggleDefaultsOff`, `TestA163AnOffToggleLeavesConfigShowByteIdentical` | 해당 없음(편집 전) | — |
-| B3 | `if at 357:2` | `if raw.ExitPolicy != nil {` | 시험 없음(본문 미실행) — 조건만 평가: `TestA163TheSourceAgeReportToggleDefaultsOff`, `TestA163AnOffToggleLeavesConfigShowByteIdentical` | 해당 없음(편집 전) | — |
-| B4 | `if at 370:2` | `if raw.ExitSourceAgeReport != nil {` | taken: `TestA163TheSourceAgeReportToggleDefaultsOff`, `TestA163AnOffToggleLeavesConfigShowByteIdentical` | 해당 없음(편집 전) | PASS · taken(커버리지) |
-| B5 | `if at 374:2` | `if raw.CancelExternalOppositeBuy != nil {` | taken: `TestA197TheExternalBuyToggleDefaultsOff` | 해당 없음(편집 전) | PASS · taken(커버리지) |
-| B6 | `if at 377:2` | `if raw.AutomationGate == nil {` | taken: `TestA163TheSourceAgeReportToggleDefaultsOff`, `TestA163AnOffToggleLeavesConfigShowByteIdentical` 외 6 | 해당 없음(편집 전) | PASS · taken(커버리지) |
-| B7 | `if at 381:2` | `if gate.Enabled != nil {` | taken: `TestA163TheSourceAgeReportToggleDefaultsOff`, `TestA197TheExternalBuyToggleDefaultsOff` | 해당 없음(편집 전) | PASS · taken(커버리지) |
+| B1 | `if at 356:2` | `if raw == nil {` | taken: `TestA163TheSourceAgeReportToggleDefaultsOff`, `TestA163AnOffToggleLeavesConfigShowByteIdentical` 외 5 | FAIL(red.txt): `TestA218TheTrailingFloorToggleDefaultsOff` | PASS · taken(커버리지) |
+| B2 | `if at 359:2` | `if raw.Autostart != nil {` | 시험 없음(본문 미실행) — 조건만 평가: `TestA163TheSourceAgeReportToggleDefaultsOff`, `TestA163AnOffToggleLeavesConfigShowByteIdentical` | —(기존 동작 · RED 대상 아님) | — |
+| B3 | `if at 363:2` | `if raw.ExitPolicy != nil {` | taken: `TestA218SavingTheCommonExitPolicyKeepsTheToggle` | FAIL(red.txt): `TestA218SavingTheCommonExitPolicyKeepsTheToggle` | PASS · taken(커버리지) |
+| B4 | `if at 376:2` | `if raw.ExitSourceAgeReport != nil {` | taken: `TestA163TheSourceAgeReportToggleDefaultsOff`, `TestA163AnOffToggleLeavesConfigShowByteIdentical` | —(기존 동작 · RED 대상 아님) | PASS · taken(커버리지) |
+| B5 | `if at 380:2` | `if raw.CancelExternalOppositeBuy != nil {` | taken: `TestA197TheExternalBuyToggleDefaultsOff` | —(기존 동작 · RED 대상 아님) | PASS · taken(커버리지) |
+| B6 | `if at 384:2` | `if raw.ExitTrailingFloor != nil {` | taken: `TestA218TheTrailingFloorToggleDefaultsOff`, `TestA218SavingTheCommonExitPolicyKeepsTheToggle` | FAIL(red.txt): `TestA218TheTrailingFloorToggleDefaultsOff` 외 1 | PASS · taken(커버리지) |
+| B7 | `if at 387:2` | `if raw.AutomationGate == nil {` | taken: `TestA163TheSourceAgeReportToggleDefaultsOff`, `TestA163AnOffToggleLeavesConfigShowByteIdentical` 외 7 | FAIL(red.txt): `TestA218TheTrailingFloorToggleDefaultsOff` | PASS · taken(커버리지) |
+| B8 | `if at 391:2` | `if gate.Enabled != nil {` | taken: `TestA163TheSourceAgeReportToggleDefaultsOff`, `TestA197TheExternalBuyToggleDefaultsOff` 외 2 | FAIL(red.txt): `TestA218TheTrailingFloorToggleDefaultsOff` 외 1 | PASS · taken(커버리지) |

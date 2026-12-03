@@ -1,16 +1,16 @@
 # Branch Test Map: `ExitObserver.judgeLadder`
 
-- Source: `internal/app/engine/exitloop.go` (1128-1195) — 편집 전 판(Go 소스 = base `bad2ba5f5` 와 같은 바이트). AST branches 8.
-- RED observed 는 편집 전이라 해당 없음. GREEN 은 커버리지 실측(`analysis/harness/btm-coverage.json` · `.log`, 편집 전 HEAD).
-- a218 의 새 시험(design 「시험」 1~20)은 3.1 RED 에서 이 표에 더함.
+- Source: `internal/app/engine/exitloop.go` (1152-1223) — 편집 후 판(a218 GREEN, HEAD `5f7fc848a` + 작업 트리). AST branches 9.
+- RED observed: 그 분기를 타는 시험 중 `analysis/tdd/red.txt` 에 FAIL 로 적힌 a218 시험이 있으면 그 이름, 없으면 기존 동작(RED 대상 아님). GREEN 은 편집 후 커버리지 실측(`analysis/harness/btm-coverage-post.json` · `.log`).
 
 | Branch | Anchor | Scenario | Test | RED observed | GREEN observed |
 |---|---|---|---|---|---|
-| B1 | `if at 1131:2` | `if err != nil {` | 시험 없음(본문 미실행) — 조건만 평가: `TestARungTableSwappedUnderALivePositionIsRefused`, `TestARungTableShorterThanTheStoredIndexIsRefused` | 해당 없음(편집 전) | — |
-| B2 | `if at 1135:2` | `if err := o.checkLadderPolicyStillFits(m, ladder); err != nil {` | taken: `TestARungTableSwappedUnderALivePositionIsRefused`, `TestARungTableShorterThanTheStoredIndexIsRefused` | 해당 없음(편집 전) | PASS · taken(커버리지) |
-| B3 | `if at 1140:2` | `if err != nil {` | 시험 없음(본문 미실행) — 조건만 평가: `TestA150ExistingExitRemainsManagedWhenLatchFails`, `TestA150StopBreachUsesSellableFloorWhenLatchFails` | 해당 없음(편집 전) | — |
-| B4 | `if at 1145:2` | `if m.state.PendingLevel != "" {` | taken: `TestA150RaisedFloorPersistsAcrossRestartAndPendingSell`, `TestA150FloorReconciliationPreservesExistingPendingSell` | 해당 없음(편집 전) | PASS · taken(커버리지) |
-| B5 | `if at 1146:3` | `if idx, err := exitpolicy.RungIndex(m.state.PendingLevel); err == nil {` | taken: `TestA150FloorReconciliationPreservesExistingPendingSell` | 해당 없음(편집 전) | PASS · taken(커버리지) |
-| B6 | `if at 1174:2` | `if err != nil {` | 시험 없음(본문 미실행) — 조건만 평가: `TestA150ExistingExitRemainsManagedWhenLatchFails`, `TestA150StopBreachUsesSellableFloorWhenLatchFails` | 해당 없음(편집 전) | — |
-| B7 | `if at 1187:2` | `if !o.quoteUsable(quote) {` | 시험 없음(본문 미실행) — 조건만 평가: `TestA150ExistingExitRemainsManagedWhenLatchFails`, `TestA150StopBreachUsesSellableFloorWhenLatchFails` | 해당 없음(편집 전) | — |
-| B8 | `if at 1190:2` | `if !o.requiresFullJudgement(m, snapshot) {` | 시험 없음(본문 미실행) — 조건만 평가: `TestA150ExistingExitRemainsManagedWhenLatchFails`, `TestA150StopBreachUsesSellableFloorWhenLatchFails` | 해당 없음(편집 전) | — |
+| B1 | `if at 1155:2` | `if err != nil {` | 시험 없음(본문 미실행) — 조건만 평가: `TestARungTableSwappedUnderALivePositionIsRefused`, `TestARungTableShorterThanTheStoredIndexIsRefused` | —(기존 동작 · RED 대상 아님) | — |
+| B2 | `if at 1159:2` | `if err := o.checkLadderPolicyStillFits(m, ladder); err != nil {` | taken: `TestARungTableSwappedUnderALivePositionIsRefused`, `TestARungTableShorterThanTheStoredIndexIsRefused` 외 1 | —(기존 동작 · RED 대상 아님) | PASS · taken(커버리지) |
+| B3 | `if at 1164:2` | `if err != nil {` | 시험 없음(본문 미실행) — 조건만 평가: `TestA150ExistingExitRemainsManagedWhenLatchFails`, `TestA150StopBreachUsesSellableFloorWhenLatchFails` | —(기존 동작 · RED 대상 아님) | — |
+| B4 | `if at 1169:2` | `if m.state.PendingLevel != "" {` | taken: `TestA150RaisedFloorPersistsAcrossRestartAndPendingSell`, `TestA150FloorReconciliationPreservesExistingPendingSell` 외 3 | FAIL(red.txt): `TestA218BreachedStoredStopClearsThePendingProposalInTheSameCycle` 외 1 | PASS · taken(커버리지) |
+| B5 | `if at 1170:3` | `if idx, err := exitpolicy.RungIndex(m.state.PendingLevel); err == nil {` | taken: `TestA150FloorReconciliationPreservesExistingPendingSell`, `TestA218BreachedStoredStopClearsThePendingProposalInTheSameCycle` 외 2 | FAIL(red.txt): `TestA218BreachedStoredStopClearsThePendingProposalInTheSameCycle` 외 1 | PASS · taken(커버리지) |
+| B6 | `if at 1198:2` | `if err != nil {` | 시험 없음(본문 미실행) — 조건만 평가: `TestA150ExistingExitRemainsManagedWhenLatchFails`, `TestA150StopBreachUsesSellableFloorWhenLatchFails` | —(기존 동작 · RED 대상 아님) | — |
+| B7 | `if at 1203:2` | `if o.trailingFloorMustYield(m, snapshot) {` | taken: `TestA218FitCheckComparesThePreFloorValue`, `TestA218RevertKeepsTheAdmittedFloorAndItsFence` 외 2 | FAIL(red.txt): `TestA218RungPromotionArmsWithoutTheFloorThenTheFloorCommits` | PASS · taken(커버리지) |
+| B8 | `if at 1215:2` | `if !o.quoteUsable(quote) {` | 시험 없음(본문 미실행) — 조건만 평가: `TestA150ExistingExitRemainsManagedWhenLatchFails`, `TestA150StopBreachUsesSellableFloorWhenLatchFails` | —(기존 동작 · RED 대상 아님) | — |
+| B9 | `if at 1218:2` | `if !o.requiresFullJudgement(m, snapshot) {` | 시험 없음(본문 미실행) — 조건만 평가: `TestA150ExistingExitRemainsManagedWhenLatchFails`, `TestA150StopBreachUsesSellableFloorWhenLatchFails` | —(기존 동작 · RED 대상 아님) | — |

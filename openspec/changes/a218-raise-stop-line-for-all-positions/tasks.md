@@ -29,7 +29,7 @@
 
 - [x] 3.1 RED: design 「시험」 1~22 · 6p · 10b(새 시험 파일 우선) — 현재 HEAD 에서 실패 원문 `analysis/tdd/red.txt`. 6 · 6p 는 지금 동작이 틀렸음을 보이는 RED 여야 하고, 나머지 새 기능 시험은 기능 부재로 RED.
 - [x] 3.2 GREEN: design D1~D7 최소 구현. 새 함수는 새 파일(`a218_*.go`). 한글 주석(의도 · 핵심 분기, 「~함」 종결).
-- [ ] 3.3 편집 뒤 번들 AST · FLM · BTM 재생성, 기존 journal · engine · config · console 시험 통과.
+- [x] 3.3 편집 뒤 번들 AST · FLM · BTM 재생성, 기존 journal · engine · config · console 시험 통과.
 
 ## 4. 검증
 

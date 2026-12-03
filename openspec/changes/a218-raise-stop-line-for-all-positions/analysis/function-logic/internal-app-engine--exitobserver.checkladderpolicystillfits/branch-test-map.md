@@ -1,13 +1,12 @@
 # Branch Test Map: `ExitObserver.checkLadderPolicyStillFits`
 
-- Source: `internal/app/engine/exitloop.go` (1286-1312) — 편집 전 판(Go 소스 = base `bad2ba5f5` 와 같은 바이트). AST branches 5.
-- RED observed 는 편집 전이라 해당 없음. GREEN 은 커버리지 실측(`analysis/harness/btm-coverage.json` · `.log`, 편집 전 HEAD).
-- a218 의 새 시험(design 「시험」 1~20)은 3.1 RED 에서 이 표에 더함.
+- Source: `internal/app/engine/exitloop.go` (1314-1341) — 편집 후 판(a218 GREEN, HEAD `5f7fc848a` + 작업 트리). AST branches 5.
+- RED observed: 그 분기를 타는 시험 중 `analysis/tdd/red.txt` 에 FAIL 로 적힌 a218 시험이 있으면 그 이름, 없으면 기존 동작(RED 대상 아님). GREEN 은 편집 후 커버리지 실측(`analysis/harness/btm-coverage-post.json` · `.log`).
 
 | Branch | Anchor | Scenario | Test | RED observed | GREEN observed |
 |---|---|---|---|---|---|
-| B1 | `if at 1288:2` | `if rung < 0 {` | taken: `TestA150ExistingExitRemainsManagedWhenLatchFails`, `TestA150StopBreachUsesSellableFloorWhenLatchFails` 외 7 | 해당 없음(편집 전) | PASS · taken(커버리지) |
-| B2 | `if at 1291:2` | `if rung >= len(ladder.Rungs) {` | taken: `TestARungTableShorterThanTheStoredIndexIsRefused` | 해당 없음(편집 전) | PASS · taken(커버리지) |
-| B3 | `if at 1298:2` | `if err != nil {` | 시험 없음(본문 미실행) — 조건만 평가: `TestARungTableSwappedUnderALivePositionIsRefused` | 해당 없음(편집 전) | — |
-| B4 | `if at 1302:2` | `if err != nil {` | 시험 없음(본문 미실행) — 조건만 평가: `TestARungTableSwappedUnderALivePositionIsRefused` | 해당 없음(편집 전) | — |
-| B5 | `if at 1305:2` | `if cmp > 0 {` | taken: `TestARungTableSwappedUnderALivePositionIsRefused` | 해당 없음(편집 전) | PASS · taken(커버리지) |
+| B1 | `if at 1316:2` | `if rung < 0 {` | taken: `TestA150ExistingExitRemainsManagedWhenLatchFails`, `TestA150StopBreachUsesSellableFloorWhenLatchFails` 외 16 | FAIL(red.txt): `TestA218BreachedStoredStopIsArmedInTheAdmittedFloorCycle` 외 4 | PASS · taken(커버리지) |
+| B2 | `if at 1319:2` | `if rung >= len(ladder.Rungs) {` | taken: `TestARungTableShorterThanTheStoredIndexIsRefused` | —(기존 동작 · RED 대상 아님) | PASS · taken(커버리지) |
+| B3 | `if at 1326:2` | `if err != nil {` | 시험 없음(본문 미실행) — 조건만 평가: `TestARungTableSwappedUnderALivePositionIsRefused`, `TestA218FitCheckKeepsTheAdmittedValueWhenTheFloorIsDropped` | —(기존 동작 · RED 대상 아님) | — |
+| B4 | `if at 1331:2` | `if err != nil {` | 시험 없음(본문 미실행) — 조건만 평가: `TestARungTableSwappedUnderALivePositionIsRefused`, `TestA218FitCheckKeepsTheAdmittedValueWhenTheFloorIsDropped` | —(기존 동작 · RED 대상 아님) | — |
+| B5 | `if at 1334:2` | `if cmp > 0 {` | taken: `TestARungTableSwappedUnderALivePositionIsRefused`, `TestA218FitCheckComparesThePreFloorValue` | —(기존 동작 · RED 대상 아님) | PASS · taken(커버리지) |

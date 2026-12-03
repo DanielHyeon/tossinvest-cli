@@ -1,16 +1,16 @@
 {
   "file": "internal/app/engine/exitloop.go",
-  "source_sha256": "e130c6d92e1156693355202f4fb920a54e5776e0a2caee7f655bcaa32cbf0f57",
+  "source_sha256": "b3a010efb14a844de2b60877be6454e7f0a827ae0e5bb1dc1addf565b8cb42d1",
   "package": "engine",
   "function": "judgeRatchet",
   "receiver": "ExitObserver",
   "signature": "ExitObserver.judgeRatchet(params=6, results=1)",
   "start": {
-    "line": 1074,
+    "line": 1093,
     "column": 1
   },
   "end": {
-    "line": 1126,
+    "line": 1150,
     "column": 2
   },
   "branches": [
@@ -18,7 +18,7 @@
       "id": "B1",
       "kind": "if",
       "at": {
-        "line": 1077,
+        "line": 1096,
         "column": 2
       }
     },
@@ -26,7 +26,7 @@
       "id": "B2",
       "kind": "if",
       "at": {
-        "line": 1078,
+        "line": 1097,
         "column": 3
       }
     },
@@ -34,7 +34,7 @@
       "id": "B3",
       "kind": "if",
       "at": {
-        "line": 1088,
+        "line": 1107,
         "column": 2
       }
     },
@@ -42,7 +42,7 @@
       "id": "B4",
       "kind": "if",
       "at": {
-        "line": 1108,
+        "line": 1127,
         "column": 2
       }
     },
@@ -50,7 +50,7 @@
       "id": "B5",
       "kind": "if",
       "at": {
-        "line": 1116,
+        "line": 1133,
         "column": 2
       }
     },
@@ -58,7 +58,15 @@
       "id": "B6",
       "kind": "if",
       "at": {
-        "line": 1119,
+        "line": 1140,
+        "column": 2
+      }
+    },
+    {
+      "id": "B7",
+      "kind": "if",
+      "at": {
+        "line": 1143,
         "column": 2
       }
     }
@@ -67,42 +75,49 @@
     {
       "kind": "return",
       "at": {
-        "line": 1085,
+        "line": 1104,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 1090,
+        "line": 1109,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 1110,
+        "line": 1129,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 1117,
+        "line": 1134,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 1120,
+        "line": 1141,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 1123,
+        "line": 1144,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 1147,
         "column": 2
       }
     }
@@ -111,7 +126,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1076,
+        "line": 1095,
         "column": 25
       },
       "text": "exitpolicy.RatchetPolicyIdentity"
@@ -119,7 +134,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1077,
+        "line": 1096,
         "column": 20
       },
       "text": "samePolicyIdentity"
@@ -127,7 +142,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1079,
+        "line": 1098,
         "column": 10
       },
       "text": "fmt.Errorf"
@@ -135,7 +150,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1084,
+        "line": 1103,
         "column": 3
       },
       "text": "o.alertRefused"
@@ -143,7 +158,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1087,
+        "line": 1106,
         "column": 26
       },
       "text": "o.snapshotContext"
@@ -151,7 +166,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1089,
+        "line": 1108,
         "column": 3
       },
       "text": "o.alertRefused"
@@ -159,7 +174,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1102,
+        "line": 1121,
         "column": 21
       },
       "text": "exitpolicy.Level"
@@ -167,7 +182,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1103,
+        "line": 1122,
         "column": 21
       },
       "text": "exitpolicy.Action"
@@ -175,7 +190,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1107,
+        "line": 1126,
         "column": 19
       },
       "text": "exitpolicy.EvaluateRatchetSnapshot"
@@ -183,7 +198,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1109,
+        "line": 1128,
         "column": 3
       },
       "text": "o.alertRefused"
@@ -191,7 +206,31 @@
     {
       "kind": "call",
       "at": {
-        "line": 1112,
+        "line": 1133,
+        "column": 5
+      },
+      "text": "o.trailingFloorMustYield"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1134,
+        "column": 10
+      },
+      "text": "o.judgeRatchet"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1134,
+        "column": 30
+      },
+      "text": "m.withoutTrailingFloor"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1136,
         "column": 2
       },
       "text": "o.clearRefused"
@@ -199,7 +238,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1114,
+        "line": 1138,
         "column": 13
       },
       "text": "snapshot.ChangedFromState"
@@ -207,7 +246,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1115,
+        "line": 1139,
         "column": 3
       },
       "text": "exitpolicy.Level"
@@ -215,7 +254,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1116,
+        "line": 1140,
         "column": 6
       },
       "text": "o.quoteUsable"
@@ -223,7 +262,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1119,
+        "line": 1143,
         "column": 6
       },
       "text": "o.requiresFullJudgement"
@@ -231,7 +270,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1120,
+        "line": 1144,
         "column": 10
       },
       "text": "o.refreshObservation"
@@ -239,7 +278,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1120,
+        "line": 1144,
         "column": 49
       },
       "text": "exitpolicy.NewRatchetRecoveryPolicy"
@@ -247,7 +286,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1123,
+        "line": 1147,
         "column": 9
       },
       "text": "o.record"
@@ -255,7 +294,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1124,
+        "line": 1148,
         "column": 3
       },
       "text": "exitpolicy.NewRatchetRecoveryPolicy"
@@ -265,42 +304,42 @@
     {
       "kind": ":=",
       "at": {
-        "line": 1076,
+        "line": 1095,
         "column": 2
       }
     },
     {
       "kind": "=",
       "at": {
-        "line": 1079,
+        "line": 1098,
         "column": 4
       }
     },
     {
       "kind": ":=",
       "at": {
-        "line": 1087,
+        "line": 1106,
         "column": 2
       }
     },
     {
       "kind": ":=",
       "at": {
-        "line": 1092,
+        "line": 1111,
         "column": 2
       }
     },
     {
       "kind": ":=",
       "at": {
-        "line": 1107,
+        "line": 1126,
         "column": 2
       }
     },
     {
       "kind": "=",
       "at": {
-        "line": 1114,
+        "line": 1138,
         "column": 2
       }
     }
