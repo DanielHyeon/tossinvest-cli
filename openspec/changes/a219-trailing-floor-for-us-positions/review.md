@@ -26,3 +26,21 @@
 - 시그니처 변경으로 바뀌는 a218 시험 호출은 2곳(L125 · L128) — design D2 정정(r1 처분 때 6곳은 오기).
 - `TestA218OnlyAToggledKRJudgementTakesTheFloor` 이름 유지(gate ⑤ 키 보존), US 경우만 새 동작으로.
 - 새 시험 · 헬퍼는 새 파일에(기존 함수 `}` 바로 뒤 삽입은 앞 함수까지 FLM 대상 — 1.3 (d) 실측).
+
+## proposal-freeze 적대 리뷰 r2 (2026-12-04, 다른 컨텍스트, 마지막 회차) — 판정 「수정한 뒤 freeze」
+
+원문: `analysis/review/proposal-freeze-r2.md` (P0 0 · P1 0 · P2 2 · P3 7). r1 처분 반영 확인.
+
+| ID | 처분(Manager, 전부 수용) |
+|---|---|
+| P2-1 시험 11 · 12 가 3.1 범위 밖 | tasks 3.1 → 1~12 |
+| P2-2 배포 전 US 위치 보고 · 배포 기록 단계 없음 | tasks 5.2 (가)(다) |
+| P3-1 본전 실패 무시 변이는 동등 | 변이 원장 「동등(fail-closed)」, 빈 본전 → 미무장 시험 |
+| P3-2 시험 8 행동 시험 | KR `Quantity:""` 로 4 행 |
+| P3-3 시험 11 US 2 포지션 | 반영 |
+| P3-4 US 하네스 | 새 파일 새 헬퍼, 기존 entry 무편집 |
+| P3-5 문구 모순 | D1 · D3 · D4 정정 |
+| P3-6 롤백 · OFF 는 커밋된 하한을 안 되돌림 | D4 · 5.2 (다) |
+| P3-7 시나리오 전제 | spec 「US 무장」 DefaultModel 구절 |
+
+**Manager freeze(2026-12-04)**: 리뷰 상한 2회 도달, P0 · P1 없음, 처분 반영 · strict valid. 3.x 착수 허가.

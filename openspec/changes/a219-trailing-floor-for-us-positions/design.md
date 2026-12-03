@@ -12,7 +12,7 @@
 ## D1 시장 범위
 
 - `raiseTrailingFloor` B2 · `givebackMarksFor` B1 의 `market != clock.MarketKR` 를 「KR 도 US 도 아님」 으로 바꾼다(`ParseMarket` 실패는 지금처럼 반환 — 실제로는 judge 의 `breakEven` 이 먼저 반환, evidence Q1).
-- 다른 함수(`trailingFloorMustYield` · `dropBreachedAdmittedFloor` · `recordGivebackMarks` · judge · 저널)는 시장 분기가 없어 그대로다(evidence Q1, AST).
+- 다른 함수(`trailingFloorMustYield` · `dropBreachedAdmittedFloor` · judge · 저널)는 시장 분기가 없어 그대로다(evidence Q1, AST). `recordGivebackMarks` 는 D2 의 US 본전 갈래가 들어간다.
 
 ## D2 US 무장 조건
 
@@ -38,7 +38,7 @@
 ## D3 OFF · KR 불변
 
 - 토글 거짓: a218 과 같다(시장 분기 전에 반환).
-- KR: 무장 식 · 하한 · 기록 결과가 a218 과 같다 — 시험으로 고정(KR 경우의 기존 a218 시험 전부 무수정 통과 + KR 에 US 여유 조건이 끼지 않음을 단언).
+- KR: 무장 식 · 하한 · 기록 결과가 a218 과 같다 — 시험으로 고정(기존 a218 시험 기대값 무수정 통과 + KR 에 US 여유 조건이 끼지 않음을 단언).
 
 ## D4 결과로 바뀌는 것(사용자 고지)
 
@@ -47,13 +47,13 @@
 - 정규장 밖(프리 · 애프터 · 주간) 시세도 판정에 들어간다(세션 게이트 없음, 기존 US 손절과 같음). 얇은 시간외 시세가 고점을 올릴 수 있다(a218 P2-1 과 같은 종류, 폐기된 수리).
 - **시간외 세션의 매도(r1 P2-3)**: 하한이 시간외에 깨지면 그 세션에서 관측가 지정가로 전량 보호 매도를 낸다. 브로커가 그 세션 주문을 받는지 · 거절 뒤 엔진 동작은
   미측정(docs/operations.md:347-351). 하한은 고점 2% 아래라 기존 US 손절보다 발의가 잦다.
-- 토글이 이미 참이라 이 배포는 새 audit 행을 남기지 않는다 — US 적용 시작은 배포 기록(schema-compatibility 파일)에만 남고, US 만 끄는 방법은 이미지 롤백뿐이다(r1 P3-7).
-- 「KR 한정」 문구 정리: 새 파일(a218_trailing_floor.go · a218_giveback.go) 주석, `schemas/config.schema.json:116`, config · audit 주석, judge · Context.ExitObserver 본문 주석
+- 토글이 이미 참이라 이 배포는 새 audit 행을 남기지 않는다 — US 적용 시작은 배포 기록(schema-compatibility 파일)에만 남고, US 만 끄는 방법은 이미지 롤백뿐이다(r1 P3-7). 롤백 · 토글 OFF 는 이미 커밋된 US 하한을 되돌리지 않는다(보호선은 낮아지지 않음, r2 P3-6).
+- 「KR 한정」 문구 정리: 새 파일(a218_trailing_floor.go · a218_giveback.go · `internal/exitpolicy/a218_scaled_price.go:3`) 주석, `schemas/config.schema.json:116`, config · audit 주석, judge · Context.ExitObserver 본문 주석
   (본문이라 FLM 번들 대상)을 KR · US 로 고친다. common-exit-policy spec 의 「KR 추적 하한」 문구(L46 · L56)는 a219 delta 에서 함께 고친다(r1 P3-6).
 
 ## 시험(RED 먼저)
 
-US 시험은 `costs.DefaultModel()` 을 주입하고 본전 값을 양성 대조로 단언한다(영값 Model 은 US 본전 = 진입가라 여유 조건이 묶이지 않음 — r1 P3-1). 경계 기대값은
+US 루프 수준 시험은 새 파일의 새 US 헬퍼로 만든다 — 기존 `(h *exitHarness).entry`(kr/KRW 고정, exitloop_test.go:319-344)는 고치지 않는다(gate ⑤ · 호출자 전수 변경 회피, r2 P3-4). US 시험은 `costs.DefaultModel()` 을 주입하고 본전 값을 양성 대조로 단언한다(영값 Model 은 US 본전 = 진입가라 여유 조건이 묶이지 않음 — r1 P3-1). 경계 기대값은
 `ScaledPrice` 가 아니라 리터럴 · 독립 계산으로 쓴다(r1 P3-9).
 
 1. US LADDER: watermark < 본전 × 1.007 → 하한 · 기록 없음(관측가 > 본전이어도).
@@ -63,14 +63,14 @@ US 시험은 `costs.DefaultModel()` 을 주입하고 본전 값을 양성 대조
 5. US RATCHET 복구 충돌 구간 → 하한 빠짐(a218 D3 그대로).
 6. US 눌림 기록: 무장 뒤 임계 첫 통과 1 행, 무장 전 0 행, US 본전 계산 실패 → 그 포지션 0 행 · 다른 포지션 영향 없음.
 7. US 1 달러 미만 진입가 · 센트 가격에서 1 · 2 · 3 성립.
-8. KR 불변: a218 시험 기대값 무수정 통과(호출 인자만 변경), 정확히 +1.200% KR 경계 시험(a218_trailing_floor_test.go:80) 유지, KR 기록 경로가 본전을 계산하지 않음(구조 단언).
+8. KR 불변: a218 시험 기대값 무수정 통과(호출 인자만 변경), 정확히 +1.200% KR 경계 시험(a218_trailing_floor_test.go:80) 유지, KR 기록 경로가 본전을 계산하지 않음 — 행동으로: KR 포지션 `Quantity:""`(본전 계산이 실패할 입력)로도 눌림 4 행이 기록됨(r2 P3-2).
 9. 토글 거짓 · US → 하한 · 기록 없음(OFF golden 그대로).
 10. 기존 `TestA218OnlyAToggledKRJudgementTakesTheFloor`(이름 유지 — gate ⑤ 키 보존)의 US 경우를 새 동작으로(US 본전으로 기대값 재계산 — r1 탐침 71486.34984833165, review 에 뒤집힘 기록).
-11. 한 주기에 KR · US 가 섞인 판정 · 기록 — 각자 자기 본전 · 자기 무장(r1 P3-4).
+11. 한 주기에 KR 1 · 진입가가 다른 US 2 가 섞인 판정 · 기록 — 각자 자기 본전 · 자기 무장(r1 P3-4, r2 P3-3).
 12. 배포 순간 경우: 저장 고점 ≥ 본전 × 1.007 · 관측가가 본전 바로 위 → 하한 = 본전(문서화된 동작 고정, r1 P2-2).
 
 ## 변이 원장(최소)
 
 시장 조건 KR 로 되돌림(하한) · 같은 것(기록) · US 여유 조건 제거 · 여유 `≥` → `>` · 여유를 KR 에도 적용(KR 본전 × 1.007 = 진입 × 1.012055 라 +1.200% 경계 시험이 잡음) ·
 여유 배율 1.007 → 1 · 기록이 하한과 다른 무장 판정 · 기록 쪽 본전 누락 · 다른 포지션 본전 사용 · US 의 `진입 × 1.012` 항 제거(DefaultModel 에선 동등 —
-낮은 요율 Model 시험으로 묶거나 원장에 동등 사유 기록, r1 P3-2) · US 기록에서 본전 실패를 무시하고 기록 — 닿음 확인 · 무변이 대조군 GREEN 뒤.
+낮은 요율 Model 시험으로 묶거나 원장에 동등 사유 기록, r1 P3-2) · US 기록에서 본전 실패를 무시하고 기록(**동등 — fail-closed**: 빈 본전은 `parseRat` 이 막고(decimal.go:63-64) 생산에선 judge 의 refused 래치가 먼저 섬(exitloop.go:1954) — 원장에 동등 사유, 빈 본전 → 미무장은 시험으로 고정, r2 P3-1) — 닿음 확인 · 무변이 대조군 GREEN 뒤.

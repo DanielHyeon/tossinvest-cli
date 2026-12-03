@@ -11,8 +11,8 @@
 - [x] 1.2 Story `STORY-TOS-a219`(FEAT-TOS-009) 등록, registry · FEAT, tracker 재생성.
 - [x] 1.3 편집 표면(`analysis/edit-surface.md`): 본전을 기록 경로로 넘기는 자리(`givebackCycle.judged`), `trailingFloorWatermark` 시그니처와 호출자 전수, 깨질 시험 · 구조 핀 전수(a163 · a166 포함 여부).
 - [x] 1.4 편집 대상 기존 함수 FLM/BTM pre-edit 번들(gate ⑤).
-- [ ] 1.5 `openspec validate --strict`, proposal-freeze 적대 리뷰(최대 2회) — `review.md`.
-- [ ] 1.6 Manager freeze.
+- [x] 1.5 `openspec validate --strict`, proposal-freeze 적대 리뷰(최대 2회) — `review.md`.
+- [x] 1.6 Manager freeze — r1 · r2 처분 뒤(2026-12-04, `review.md`).
 
 ## 2. Pre-Edit
 
@@ -20,7 +20,7 @@
 
 ## 3. RED → GREEN
 
-- [ ] 3.1 RED: design 시험 1~10 — 실패 원문 `analysis/tdd/red.txt`.
+- [ ] 3.1 RED: design 시험 1~12 — 실패 원문 `analysis/tdd/red.txt`.
 - [ ] 3.2 GREEN: D1~D2 최소 구현, 한글 주석.
 - [ ] 3.3 편집 뒤 번들 재생성, 기존 engine · journal 시험 통과.
 
@@ -34,4 +34,6 @@
 ## 5. 종결
 
 - [ ] 5.1 착지 기록 → origin/main merge → 완료 게이트 → archive → Story 경로 · PM sync.
-- 5.2 (체크박스 아님) 운영 반영(승인됨): `make image` → httpapi · tossos 교체 → 엔진 · audit 확인. 롤백 = a218 핀(schema 38, 백업 복원 불필요).
+- 5.2 (체크박스 아님) 운영 반영(승인됨): (가) 배포 직전 Manager 가 열린 US 포지션 위치(저장 고점 · 본전 × 1.007 · 현재가 — 구간 · 개수만)를 사용자에게 보고(design D2) →
+  (나) `make image` → httpapi · tossos 교체 → 엔진 · reconcile 확인 → (다) 배포 기록(schema-compatibility 파일)에 「US 추적 하한 적용 시작 · 토글 audit 행 없음 ·
+  롤백은 이미지(a218 핀, schema 38, 백업 복원 불필요) · 롤백/토글 OFF 는 이미 커밋된 US 하한을 되돌리지 않음」 명시.
