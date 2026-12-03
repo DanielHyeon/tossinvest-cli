@@ -204,3 +204,4 @@
 | `a216-common-exit-policy-selection-reaches-the-engine` | STORY-TOS-a216 | archived |
 | `a217-reapply-policy-to-open-positions` | STORY-TOS-a217 | archived |
 | `a218-raise-stop-line-for-all-positions` | STORY-TOS-a218 | archived |
+| `a219-trailing-floor-for-us-positions` | STORY-TOS-a219 | in_progress |
