@@ -1,8 +1,9 @@
 # a219 1.3 — 편집 표면 · 전제 검증
 
 - 측정 순간: 2026-12-04, worktree `/home/daniel/tossos-work/a219`, HEAD `c342ea0df`(1.2 커밋 — Go 소스는 base `2a7fa2cad` 와 같은 바이트, 1.1~1.4 는 Go 무수정).
-- 판정 기준 design: 커밋 `66bb50a2d` 판 + **worktree 의 미커밋 개정판**(design · proposal · spec — r1 처분, 2026-12-04 03:30 KST 관측, Manager 편집 중).
-  이 문서는 그 파일들을 고치지 않는다. 두 판이 갈리는 곳은 둘 다 적었다(§(가) · §(다) · §개정판 대조).
+- 판정 기준 design: 커밋 `66bb50a2d` 판과 **r1 처분 개정판 `8a488e848`**(design · proposal · exit-policy spec · common-exit-policy delta 신설 — 이 문서의 1 차 작성 때 미커밋으로 관측, 03:30 KST).
+  이 문서는 그 파일들을 고치지 않는다. 두 판이 갈리는 곳은 둘 다 적었다(§(가) · §(다) · §개정판 대조). 「개정판」 = `8a488e848`.
+- common-exit-policy delta(`specs/common-exit-policy/spec.md`, 개정판 신설)는 spec 문구(「KR 추적 하한」 → 「KR · US 추적 하한」, 시나리오 「열린 KR 또는 US 포지션」)뿐 — 코드 · 시험 · 번들 영향 0(확인함: 그 요구를 구현하는 Go 편집 없음, 엔진 overlay 는 공통 정책 재해석 경로를 안 탐).
 - 분기 근거: `analysis/ast-evidence/*.ast.json` · `ast-evidence/branch-lines.txt`(1.1, 기준 `2a7fa2cad`) 와 1.4 번들의 `function-logic/*/ast.json`(같은 바이트에서 다시 뽑음).
   표기 `함수 Bn Lx` = 그 ast.json 의 n 번째 분기와 그 줄. 손으로 고른 분기 주장 없음.
 - 호출 자리 · 문자열 출현은 `rg` 전수(각 절에 명령 모양). CodeGraph: 이번 1.3 에서 질의하지 않음(대상 함수의 생산 호출자가 1~2 개라 `rg` 전수 + AST `calls` 로 충분).
