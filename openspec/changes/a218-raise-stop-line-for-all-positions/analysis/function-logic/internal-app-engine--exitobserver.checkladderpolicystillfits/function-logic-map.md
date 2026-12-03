@@ -1,8 +1,8 @@
 # Function Logic Map: `ExitObserver.checkLadderPolicyStillFits`
 
-- Source: `internal/app/engine/exitloop.go` (1319-1346)
+- Source: `internal/app/engine/exitloop.go` (1323-1350)
 - Qualified: `ExitObserver.checkLadderPolicyStillFits`
-- Revision: `current` — 편집 후 판(a218 GREEN, HEAD `11c1df0c7` + 작업 트리), `source_sha256` 6524cf8cc25cb0c0…
+- Revision: `current` — 편집 후 판(a218 GREEN, HEAD `7a5fc9add` + 작업 트리), `source_sha256` 98101ac0c7c18488…
 - AST evidence: `ast.json` — AST branches 5 · returns 6 · calls 8
 - Risk scan: `risk-pattern-report.md`
 - 시험 대응: `analysis/harness/btm-coverage-post.json`(편집 후 분기별 커버리지 실측, `harness/btm_coverage_post.py`). 손으로 고른 대응 0.
@@ -22,25 +22,25 @@
 
 ## Branches and early returns
 
-Exact AST return positions: 1322:3, 1325:3, 1332:3, 1337:3, 1340:3, 1345:2
+Exact AST return positions: 1326:3, 1329:3, 1336:3, 1341:3, 1344:3, 1349:2
 
 | Branch | Anchor | Condition(소스 원문) | Mutation/side effect | Return/error | Required test |
 |---|---|---|---|---|---|
-| B1 | `if at 1321:2` | `if rung < 0 {` | 원문 참조(편집 후) | return(L1322) | taken: `TestA150ExistingExitRemainsManagedWhenLatchFails`, `TestA150StopBreachUsesSellableFloorWhenLatchFails` 외 17 |
-| B2 | `if at 1324:2` | `if rung >= len(ladder.Rungs) {` | 원문 참조(편집 후) | return(L1325) | taken: `TestARungTableShorterThanTheStoredIndexIsRefused` |
-| B3 | `if at 1331:2` | `if err != nil {` | 원문 참조(편집 후) | return(L1332) | 시험 없음(본문 미실행) — 조건만 평가: `TestARungTableSwappedUnderALivePositionIsRefused`, `TestA218FitCheckKeepsTheAdmittedValueWhenTheFloorIsDropped` |
-| B4 | `if at 1336:2` | `if err != nil {` | 원문 참조(편집 후) | return(L1337) | 시험 없음(본문 미실행) — 조건만 평가: `TestARungTableSwappedUnderALivePositionIsRefused`, `TestA218FitCheckKeepsTheAdmittedValueWhenTheFloorIsDropped` |
-| B5 | `if at 1339:2` | `if cmp > 0 {` | 원문 참조(편집 후) | return(L1340) | taken: `TestARungTableSwappedUnderALivePositionIsRefused`, `TestA218FitCheckComparesThePreFloorValue` |
+| B1 | `if at 1325:2` | `if rung < 0 {` | 원문 참조(편집 후) | return(L1326) | taken: `TestA150ExistingExitRemainsManagedWhenLatchFails`, `TestA150StopBreachUsesSellableFloorWhenLatchFails` 외 17 |
+| B2 | `if at 1328:2` | `if rung >= len(ladder.Rungs) {` | 원문 참조(편집 후) | return(L1329) | taken: `TestARungTableShorterThanTheStoredIndexIsRefused` |
+| B3 | `if at 1335:2` | `if err != nil {` | 원문 참조(편집 후) | return(L1336) | 시험 없음(본문 미실행) — 조건만 평가: `TestARungTableSwappedUnderALivePositionIsRefused`, `TestA218FitCheckKeepsTheAdmittedValueWhenTheFloorIsDropped` |
+| B4 | `if at 1340:2` | `if err != nil {` | 원문 참조(편집 후) | return(L1341) | 시험 없음(본문 미실행) — 조건만 평가: `TestARungTableSwappedUnderALivePositionIsRefused`, `TestA218FitCheckKeepsTheAdmittedValueWhenTheFloorIsDropped` |
+| B5 | `if at 1343:2` | `if cmp > 0 {` | 원문 참조(편집 후) | return(L1344) | taken: `TestARungTableSwappedUnderALivePositionIsRefused`, `TestA218FitCheckComparesThePreFloorValue` |
 
 ## Calls and live bindings
 
 | Callee | Why called | Error/timeout/retry contract | Evidence |
 |---|---|---|---|
-| `len` | 기계 열거(post-edit) | 원문 L1324 참조 | AST L1324 |
-| `fmt.Errorf` | 기계 열거(post-edit) | 원문 L1325 참조 | AST L1325 |
-| `exitpolicy.LockPrice` | 기계 열거(post-edit) | 원문 L1330 참조 | AST L1330 |
-| `riskcalc.CompareDecimal` | 기계 열거(post-edit) | 원문 L1335 참조 | AST L1335 |
-| `m.ladderFitBaseline` | 기계 열거(post-edit) | 원문 L1335 참조 | AST L1335 |
+| `len` | 기계 열거(post-edit) | 원문 L1328 참조 | AST L1328 |
+| `fmt.Errorf` | 기계 열거(post-edit) | 원문 L1329 참조 | AST L1329 |
+| `exitpolicy.LockPrice` | 기계 열거(post-edit) | 원문 L1334 참조 | AST L1334 |
+| `riskcalc.CompareDecimal` | 기계 열거(post-edit) | 원문 L1339 참조 | AST L1339 |
+| `m.ladderFitBaseline` | 기계 열거(post-edit) | 원문 L1339 참조 | AST L1339 |
 
 ## State mutations and fallbacks
 

@@ -1,16 +1,16 @@
 {
   "file": "internal/app/engine/exitloop.go",
-  "source_sha256": "6524cf8cc25cb0c0ec7b6f7531ce6c01eba6c028c9562704550631eb007b112d",
+  "source_sha256": "98101ac0c7c18488776c260ff21f8601e04cb783c41ac814a43817888b60f881",
   "package": "engine",
   "function": "judge",
   "receiver": "ExitObserver",
   "signature": "ExitObserver.judge(params=5, results=1)",
   "start": {
-    "line": 1030,
+    "line": 1034,
     "column": 1
   },
   "end": {
-    "line": 1077,
+    "line": 1081,
     "column": 2
   },
   "branches": [
@@ -18,7 +18,7 @@
       "id": "B1",
       "kind": "if",
       "at": {
-        "line": 1032,
+        "line": 1036,
         "column": 2
       }
     },
@@ -26,7 +26,7 @@
       "id": "B2",
       "kind": "if",
       "at": {
-        "line": 1039,
+        "line": 1043,
         "column": 2
       }
     },
@@ -34,7 +34,7 @@
       "id": "B3",
       "kind": "if",
       "at": {
-        "line": 1042,
+        "line": 1046,
         "column": 2
       }
     },
@@ -42,7 +42,7 @@
       "id": "B4",
       "kind": "if",
       "at": {
-        "line": 1046,
+        "line": 1050,
         "column": 2
       }
     },
@@ -50,7 +50,7 @@
       "id": "B5",
       "kind": "if",
       "at": {
-        "line": 1056,
+        "line": 1060,
         "column": 3
       }
     },
@@ -58,7 +58,7 @@
       "id": "B6",
       "kind": "if",
       "at": {
-        "line": 1064,
+        "line": 1068,
         "column": 2
       }
     },
@@ -66,7 +66,7 @@
       "id": "B7",
       "kind": "switch",
       "at": {
-        "line": 1071,
+        "line": 1075,
         "column": 2
       }
     },
@@ -74,7 +74,7 @@
       "id": "B8",
       "kind": "case",
       "at": {
-        "line": 1072,
+        "line": 1076,
         "column": 2
       }
     },
@@ -82,7 +82,7 @@
       "id": "B9",
       "kind": "case",
       "at": {
-        "line": 1074,
+        "line": 1078,
         "column": 2
       }
     }
@@ -91,14 +91,7 @@
     {
       "kind": "return",
       "at": {
-        "line": 1033,
-        "column": 3
-      }
-    },
-    {
-      "kind": "return",
-      "at": {
-        "line": 1040,
+        "line": 1037,
         "column": 3
       }
     },
@@ -112,28 +105,35 @@
     {
       "kind": "return",
       "at": {
-        "line": 1058,
+        "line": 1048,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 1062,
         "column": 4
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 1066,
+        "line": 1070,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 1073,
+        "line": 1077,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 1075,
+        "line": 1079,
         "column": 3
       }
     }
@@ -142,7 +142,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1032,
+        "line": 1036,
         "column": 6
       },
       "text": "o.quoteUsable"
@@ -150,7 +150,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1039,
+        "line": 1043,
         "column": 5
       },
       "text": "o.noteHeldProposal"
@@ -158,7 +158,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1043,
+        "line": 1047,
         "column": 3
       },
       "text": "o.alertRefused"
@@ -166,7 +166,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1056,
+        "line": 1060,
         "column": 13
       },
       "text": "o.opts.Journal.StampExitSnapshotQuarantineSelector"
@@ -174,7 +174,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1062,
+        "line": 1066,
         "column": 6
       },
       "text": "dropBreachedAdmittedFloor"
@@ -182,7 +182,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1063,
+        "line": 1067,
         "column": 20
       },
       "text": "o.breakEven"
@@ -190,7 +190,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1065,
+        "line": 1069,
         "column": 3
       },
       "text": "o.alertRefused"
@@ -198,7 +198,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1069,
+        "line": 1073,
         "column": 6
       },
       "text": "o.raiseTrailingFloor"
@@ -206,7 +206,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1073,
+        "line": 1077,
         "column": 10
       },
       "text": "o.judgeLadder"
@@ -214,7 +214,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1075,
+        "line": 1079,
         "column": 10
       },
       "text": "o.judgeRatchet"
@@ -224,28 +224,28 @@
     {
       "kind": ":=",
       "at": {
-        "line": 1056,
+        "line": 1060,
         "column": 6
       }
     },
     {
       "kind": "=",
       "at": {
-        "line": 1062,
+        "line": 1066,
         "column": 2
       }
     },
     {
       "kind": ":=",
       "at": {
-        "line": 1063,
+        "line": 1067,
         "column": 2
       }
     },
     {
       "kind": "=",
       "at": {
-        "line": 1069,
+        "line": 1073,
         "column": 2
       }
     }

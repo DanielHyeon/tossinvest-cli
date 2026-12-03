@@ -1,8 +1,8 @@
 # Function Logic Map: `ExitObserver.ObserveOnce`
 
-- Source: `internal/app/engine/exitloop.go` (511-590)
+- Source: `internal/app/engine/exitloop.go` (515-594)
 - Qualified: `ExitObserver.ObserveOnce`
-- Revision: `current` — 편집 후 판(a218 GREEN, HEAD `11c1df0c7` + 작업 트리), `source_sha256` 6524cf8cc25cb0c0…
+- Revision: `current` — 편집 후 판(a218 GREEN, HEAD `7a5fc9add` + 작업 트리), `source_sha256` 98101ac0c7c18488…
 - AST evidence: `ast.json` — AST branches 8 · returns 5 · calls 25
 - Risk scan: `risk-pattern-report.md`
 - 시험 대응: `analysis/harness/btm-coverage-post.json`(편집 후 분기별 커버리지 실측, `harness/btm_coverage_post.py`). 손으로 고른 대응 0.
@@ -22,42 +22,42 @@
 
 ## Branches and early returns
 
-Exact AST return positions: 530:3, 536:3, 549:3, 555:3, 589:2
+Exact AST return positions: 534:3, 540:3, 553:3, 559:3, 593:2
 
 | Branch | Anchor | Condition(소스 원문) | Mutation/side effect | Return/error | Required test |
 |---|---|---|---|---|---|
-| B1 | `if at 524:2` | `if o.opts.SLO != nil && o.opts.SLO.FillDetectionBehind() {` | 원문 참조(편집 후) | return(L530) | taken: `TestTheCycleYieldsToFillDetection` |
-| B2 | `if at 534:2` | `if err != nil {` | 원문 참조(편집 후) | return(L536) | 시험 없음(본문 미실행) — 조건만 평가: `TestTheLoopOpensTheExitStateOfANewlyHeldPosition`, `TestAPositionWithNoEntryDecisionIsSkippedAndAlertedOnce` |
-| B3 | `if at 539:2` | `if len(states) == 0 {` | 원문 참조(편집 후) | return(L549) | taken: `TestAPositionWithNoEntryDecisionIsSkippedAndAlertedOnce`, `TestAnAccountHoldingNothingIsNotInAnOutage` 외 2 |
-| B4 | `if at 552:2` | `if err != nil {` | 원문 참조(편집 후) | return(L555) | taken: `TestAFailedObservationHoldsTheJudgement`, `TestAQuoteWithNoLastTradeIsNotAnObservation` 외 1 |
-| B5 | `range at 561:2` | `for _, state := range states {` | 원문 참조(편집 후) | — | taken: `TestTheLoopOpensTheExitStateOfANewlyHeldPosition`, `TestASuccessfulObservationStampsThePriceFreshness` 외 51 |
-| B6 | `if at 563:3` | `if !ok {` | 원문 참조(편집 후) | — | taken: `TestA163AHeldPositionThatWasNotJudgedKeepsItsLatch`, `TestA163TheReportComesAfterEveryJudgementAndBeforeTheUnobservedSettlement` |
-| B7 | `if at 571:3` | `if !o.quoteUsable(quote) {` | 원문 참조(편집 후) | — | 시험 없음(본문 미실행) — 조건만 평가: `TestTheLoopOpensTheExitStateOfANewlyHeldPosition`, `TestASuccessfulObservationStampsThePriceFreshness` |
-| B8 | `if at 580:3` | `if err := o.judge(ctx, state, quote, observation, &cycle); err != nil && cycle.Err == nil {` | 원문 참조(편집 후) | return(L589) | taken: `TestA218RatchetPartialCrossingMatchesOff` |
+| B1 | `if at 528:2` | `if o.opts.SLO != nil && o.opts.SLO.FillDetectionBehind() {` | 원문 참조(편집 후) | return(L534) | taken: `TestTheCycleYieldsToFillDetection` |
+| B2 | `if at 538:2` | `if err != nil {` | 원문 참조(편집 후) | return(L540) | 시험 없음(본문 미실행) — 조건만 평가: `TestTheLoopOpensTheExitStateOfANewlyHeldPosition`, `TestAPositionWithNoEntryDecisionIsSkippedAndAlertedOnce` |
+| B3 | `if at 543:2` | `if len(states) == 0 {` | 원문 참조(편집 후) | return(L553) | taken: `TestAPositionWithNoEntryDecisionIsSkippedAndAlertedOnce`, `TestAnAccountHoldingNothingIsNotInAnOutage` 외 2 |
+| B4 | `if at 556:2` | `if err != nil {` | 원문 참조(편집 후) | return(L559) | taken: `TestAFailedObservationHoldsTheJudgement`, `TestAQuoteWithNoLastTradeIsNotAnObservation` 외 1 |
+| B5 | `range at 565:2` | `for _, state := range states {` | 원문 참조(편집 후) | — | taken: `TestTheLoopOpensTheExitStateOfANewlyHeldPosition`, `TestASuccessfulObservationStampsThePriceFreshness` 외 51 |
+| B6 | `if at 567:3` | `if !ok {` | 원문 참조(편집 후) | — | taken: `TestA163AHeldPositionThatWasNotJudgedKeepsItsLatch`, `TestA163TheReportComesAfterEveryJudgementAndBeforeTheUnobservedSettlement` |
+| B7 | `if at 575:3` | `if !o.quoteUsable(quote) {` | 원문 참조(편집 후) | — | 시험 없음(본문 미실행) — 조건만 평가: `TestTheLoopOpensTheExitStateOfANewlyHeldPosition`, `TestASuccessfulObservationStampsThePriceFreshness` |
+| B8 | `if at 584:3` | `if err := o.judge(ctx, state, quote, observation, &cycle); err != nil && cycle.Err == nil {` | 원문 참조(편집 후) | return(L593) | taken: `TestA218RatchetPartialCrossingMatchesOff` |
 
 ## Calls and live bindings
 
 | Callee | Why called | Error/timeout/retry contract | Evidence |
 |---|---|---|---|
-| `o.recordGivebackMarks` | 기계 열거(post-edit) | 원문 L515 참조 | AST L515 |
-| `o.endExitOrderCycle` | 기계 열거(post-edit) | 원문 L517 참조 | AST L517 |
-| `o.flushStrategyProtectionAlerts` | 기계 열거(post-edit) | 원문 L520 참조 | AST L520 |
-| `UTC` | 기계 열거(post-edit) | 원문 L521 참조 | AST L521 |
-| `o.clk.Now` | 기계 열거(post-edit) | 원문 L521 참조 | AST L521 |
-| `o.opts.SLO.FillDetectionBehind` | 기계 열거(post-edit) | 원문 L524 참조 | AST L524 |
-| `o.checkOutage` | 기계 열거(post-edit) | 원문 L529 참조 | AST L529 |
-| `o.workingSet` | 기계 열거(post-edit) | 원문 L533 참조 | AST L533 |
-| `len` | 기계 열거(post-edit) | 원문 L539 참조 | AST L539 |
-| `o.settleUnobserved` | 기계 열거(post-edit) | 원문 L541 참조 | AST L541 |
-| `o.observe` | 기계 열거(post-edit) | 원문 L551 참조 | AST L551 |
-| `symbolsOf` | 기계 열거(post-edit) | 원문 L551 참조 | AST L551 |
-| `strings.ToUpper` | 기계 열거(post-edit) | 원문 L562 참조 | AST L562 |
-| `strings.TrimSpace` | 기계 열거(post-edit) | 원문 L562 참조 | AST L562 |
-| `o.noteUnobservedCause` | 기계 열거(post-edit) | 원문 L568 참조 | AST L568 |
-| `o.quoteUsable` | 기계 열거(post-edit) | 원문 L571 참조 | AST L571 |
-| `o.noteJudged` | 기계 열거(post-edit) | 원문 L579 참조 | AST L579 |
-| `o.judge` | 기계 열거(post-edit) | 원문 L580 참조 | AST L580 |
-| `o.reportSourceAge` | 기계 열거(post-edit) | 원문 L586 참조 | AST L586 |
+| `o.recordGivebackMarks` | 기계 열거(post-edit) | 원문 L519 참조 | AST L519 |
+| `o.endExitOrderCycle` | 기계 열거(post-edit) | 원문 L521 참조 | AST L521 |
+| `o.flushStrategyProtectionAlerts` | 기계 열거(post-edit) | 원문 L524 참조 | AST L524 |
+| `UTC` | 기계 열거(post-edit) | 원문 L525 참조 | AST L525 |
+| `o.clk.Now` | 기계 열거(post-edit) | 원문 L525 참조 | AST L525 |
+| `o.opts.SLO.FillDetectionBehind` | 기계 열거(post-edit) | 원문 L528 참조 | AST L528 |
+| `o.checkOutage` | 기계 열거(post-edit) | 원문 L533 참조 | AST L533 |
+| `o.workingSet` | 기계 열거(post-edit) | 원문 L537 참조 | AST L537 |
+| `len` | 기계 열거(post-edit) | 원문 L543 참조 | AST L543 |
+| `o.settleUnobserved` | 기계 열거(post-edit) | 원문 L545 참조 | AST L545 |
+| `o.observe` | 기계 열거(post-edit) | 원문 L555 참조 | AST L555 |
+| `symbolsOf` | 기계 열거(post-edit) | 원문 L555 참조 | AST L555 |
+| `strings.ToUpper` | 기계 열거(post-edit) | 원문 L566 참조 | AST L566 |
+| `strings.TrimSpace` | 기계 열거(post-edit) | 원문 L566 참조 | AST L566 |
+| `o.noteUnobservedCause` | 기계 열거(post-edit) | 원문 L572 참조 | AST L572 |
+| `o.quoteUsable` | 기계 열거(post-edit) | 원문 L575 참조 | AST L575 |
+| `o.noteJudged` | 기계 열거(post-edit) | 원문 L583 참조 | AST L583 |
+| `o.judge` | 기계 열거(post-edit) | 원문 L584 참조 | AST L584 |
+| `o.reportSourceAge` | 기계 열거(post-edit) | 원문 L590 참조 | AST L590 |
 
 ## State mutations and fallbacks
 

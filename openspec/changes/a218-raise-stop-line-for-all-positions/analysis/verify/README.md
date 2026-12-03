@@ -28,3 +28,13 @@
 | `r1/validate-and-analysis.txt` | openspec strict · check_analysis | valid · evidence complete |
 
 r1 뒤 미실행: 전체 무태그 `go test ./...` · cmd/tossctl · execgw · strategy 태그 시험은 다시 돌리지 않음(r1 수리는 engine · journal 파일만 바꿈 — 첫 검증은 위 표).
+
+## gstack 리뷰 처분 뒤 재검증(`gstack/`, HEAD `7a5fc9add` + 재생성 번들)
+
+| 파일 | 명령 | 결과 |
+|---|---|---|
+| `gstack/selected-tests.txt` | 위 선택 시험과 같은 명령(태그 — app/engine a218 시험 · 눌림 기록 engine/journal 포함) | rc 0 |
+| `gstack/lint.txt` | `make lint` | rc 0 |
+| `gstack/validate-and-analysis.txt` | openspec strict · check_analysis(번들 11 재생성 뒤) | valid · evidence complete |
+
+gstack 뒤 미실행: 태그 패키지 전체 · 전체 무태그 · race · 변이 재실행(P3-1 은 로그 묶기 · 분류만 — 판정 · 기록 경로 무변, 바뀐 자리를 쓰는 변이 없음).

@@ -2,7 +2,7 @@
 
 - Source: `internal/app/engine/engine.go` (651-666)
 - Qualified: `Context.Close`
-- Revision: `current` — 편집 후 판(a218 GREEN, HEAD `11c1df0c7` + 작업 트리), `source_sha256` 8fa9190a93194878…
+- Revision: `current` — 편집 후 판(a218 GREEN, HEAD `7a5fc9add` + 작업 트리), `source_sha256` 8fa9190a93194878…
 - AST evidence: `ast.json` — AST branches 3 · returns 3 · calls 2
 - Risk scan: `risk-pattern-report.md`
 - 시험 대응: `analysis/harness/btm-coverage-post.json`(편집 후 분기별 커버리지 실측, `harness/btm_coverage_post.py`). 손으로 고른 대응 0.

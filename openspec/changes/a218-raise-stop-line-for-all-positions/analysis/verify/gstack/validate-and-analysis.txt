@@ -1,0 +1,10 @@
+# 2026-12-03T20:30:50+09:00 · HEAD 7a5fc9add + 재생성 번들
+$ openspec validate a218-raise-stop-line-for-all-positions --strict
+Change 'a218-raise-stop-line-for-all-positions' is valid
+rc=0
+
+$ python3 tools/logic-map/check_analysis.py --change a218-raise-stop-line-for-all-positions
+[logic-map] a218-raise-stop-line-for-all-positions: base bad2ba5f5c1c → working tree (no landed-commit.txt in HEAD) required 11 function(s) — judged at HEAD 7a5fc9add1a7
+[logic-map] a218-raise-stop-line-for-all-positions: the target is the working tree, so this window also holds 23 commit(s) that landed after the base and every existing function they changed is required here too — `--record-landing` cannot narrow it: the working tree has uncommitted changes to tracked files — commit them first, because a recorded landing points at a commit and step 5 would then never compare those edits
+[logic-map] a218-raise-stop-line-for-all-positions: evidence complete or diff-proven exempt
+rc=0

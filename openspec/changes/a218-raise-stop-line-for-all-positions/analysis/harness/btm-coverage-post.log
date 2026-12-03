@@ -1,4 +1,4 @@
-$ go test -c -cover -covermode=set -coverpkg=./internal/app/engine -tags tossos_testseams -o /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/cov2/engine.cover.test ./internal/app/engine
+$ go test -c -cover -covermode=set -coverpkg=./internal/app/engine -tags tossos_testseams -o /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/cov3/engine.cover.test ./internal/app/engine
 rc=0
 
 engine TestTheLoopOpensTheExitStateOfANewlyHeldPosition rc=0 coverage: 3.9% of statements in ./internal/app/engine
@@ -24,7 +24,7 @@ engine TestNoFloorSourceCapsNothing rc=0 coverage: 5.1% of statements in ./inter
 engine TestARefusedProposalReleasesTheLevelAndAlerts rc=0 coverage: 5.6% of statements in ./internal/app/engine
 engine TestAnInDoubtSubmissionKeepsTheProposalArmed rc=0 coverage: 5.3% of statements in ./internal/app/engine
 engine TestARungTableSwappedUnderALivePositionIsRefused rc=0 coverage: 3.4% of statements in ./internal/app/engine
-engine TestARungTableShorterThanTheStoredIndexIsRefused rc=0 coverage: 3.3% of statements in ./internal/app/engine
+engine TestARungTableShorterThanTheStoredIndexIsRefused rc=0 coverage: 3.2% of statements in ./internal/app/engine
 engine TestAnArmedProposalIsNotProposedTwiceAfterARestart rc=0 coverage: 5.2% of statements in ./internal/app/engine
 engine TestRunStopsWithItsContextAndLeavesNoGoroutine rc=0 coverage: 4.0% of statements in ./internal/app/engine
 engine TestTheObserverRefusesToExistWithoutItsRetrier rc=0 coverage: 0.0% of statements in ./internal/app/engine
@@ -51,7 +51,7 @@ engine TestA163AMissingOrUnparseableTimeIsAlertedOnceAndRearmsWhenATimeArrives r
 engine TestA163AHeldPositionThatWasNotJudgedKeepsItsLatch rc=0 coverage: 4.9% of statements in ./internal/app/engine
 engine TestA163AClosedPositionLeavesTheLatch rc=0 coverage: 6.0% of statements in ./internal/app/engine
 engine TestA163AtMostEightSourceAlertsLeaveInOneCycle rc=0 coverage: 4.6% of statements in ./internal/app/engine
-engine TestA163MissingThenUnparseableIsOneReason rc=0 coverage: 4.8% of statements in ./internal/app/engine
+engine TestA163MissingThenUnparseableIsOneReason rc=0 coverage: 4.7% of statements in ./internal/app/engine
 engine TestA163TheBucketNamesStillMatchTheirSourceConstants rc=0 coverage: 0.0% of statements in ./internal/app/engine
 engine TestA163TheReportComesAfterEveryJudgementAndBeforeTheUnobservedSettlement rc=0 coverage: 6.1% of statements in ./internal/app/engine
 engine TestA163NoReportLineOrAlertCarriesTheAccount rc=0 coverage: 4.8% of statements in ./internal/app/engine
@@ -72,7 +72,7 @@ engine TestA197StartupAuditsTheLoadedExternalBuyToggle rc=0 coverage: 4.0% of st
 engine TestA197AnUnrecordableToggleChangeRefusesStartup rc=0 coverage: 4.0% of statements in ./internal/app/engine
 engine TestA163AStartupAuditsTheLoadedReportToggle rc=0 coverage: 4.0% of statements in ./internal/app/engine
 engine TestA094TheExitObserverRecordsCriticalsThroughTheNotifier rc=0 coverage: 4.8% of statements in ./internal/app/engine
-engine TestA094TheRecoveryCarriesTheBootCatchUp rc=0 coverage: 8.4% of statements in ./internal/app/engine
+engine TestA094TheRecoveryCarriesTheBootCatchUp rc=0 coverage: 8.3% of statements in ./internal/app/engine
 engine TestA092ExitObserverGetsRecordOnlyAlertPaths rc=0 coverage: 4.8% of statements in ./internal/app/engine
 engine TestA092TheExitObserverOverridesACallersSyncAlertPath rc=0 coverage: 4.8% of statements in ./internal/app/engine
 engine TestNewRefusesWithoutCredentials rc=0 coverage: 0.2% of statements in ./internal/app/engine
@@ -98,15 +98,16 @@ engine TestA218ObservationAtTheStoredStopKeepsTheAdmittedFloor rc=0 coverage: 7.
 engine TestA218OffJudgementsMatchTheHeadGolden rc=0 coverage: 6.7% of statements in ./internal/app/engine
 engine TestA218FloorStaysBelowTheQuoteAndNeverFalls rc=0 coverage: 0.4% of statements in ./internal/app/engine
 engine TestA218OnlyAToggledKRJudgementTakesTheFloor rc=0 coverage: 0.6% of statements in ./internal/app/engine
-engine TestA218AnUnpricedBreakEvenIsRefusedAsBefore rc=0 coverage: 5.4% of statements in ./internal/app/engine
+engine TestA218AnUnpricedBreakEvenIsRefusedAsBefore rc=0 coverage: 5.3% of statements in ./internal/app/engine
 engine TestA218FitCheckComparesThePreFloorValue rc=0 coverage: 6.8% of statements in ./internal/app/engine
 engine TestA218RevertKeepsTheAdmittedFloorAndItsFence rc=0 coverage: 6.4% of statements in ./internal/app/engine
 engine TestA218EngineEntryProtectionStaysMatchedAfterTheFloor rc=0 coverage: 6.3% of statements in ./internal/app/engine
 engine TestA218AdmittedOnlyBreachStillWaitsOneCycle rc=0 coverage: 7.8% of statements in ./internal/app/engine
 engine TestA218FloorCycleMeetsTheFenceWhenTheRowMoved rc=0 coverage: 6.3% of statements in ./internal/app/engine
-engine TestA218GivebackMemoryIsCommittedOnlyAndPruned rc=0 coverage: 4.5% of statements in ./internal/app/engine
+engine TestA218GivebackMemoryIsCommittedOnlyAndPruned rc=0 coverage: 4.6% of statements in ./internal/app/engine
 engine TestA218GivebackRecordingRunsAfterTheCycleSettles rc=0 coverage: 0.0% of statements in ./internal/app/engine
 engine TestA218GivebackMarksOnlyWhatWasJudged rc=0 coverage: 4.5% of statements in ./internal/app/engine
+engine TestA218GivebackFailureLinesAreClassedAndBounded rc=0 coverage: 4.6% of statements in ./internal/app/engine
 engine TestA218TriggerBoundaryRaisesToTheBreakEven rc=0 coverage: 4.1% of statements in ./internal/app/engine
 engine TestA218FloorTracksTheStoredHighWater rc=0 coverage: 4.0% of statements in ./internal/app/engine
 engine TestA218BreachOfTheCommittedFloorSellsInTheSameCycle rc=0 coverage: 5.6% of statements in ./internal/app/engine
@@ -115,13 +116,13 @@ engine TestA218ProtectiveProposalCycleIsJudgedAsOff rc=0 coverage: 5.5% of state
 engine TestA218RatchetBreakevenStageCommitsWithoutTheFloor rc=0 coverage: 4.5% of statements in ./internal/app/engine
 engine TestA218RatchetPartialCrossingMatchesOff rc=0 coverage: 4.8% of statements in ./internal/app/engine
 engine TestA218RatchetHalfRiskAndPartialLockTakeTheFloor rc=0 coverage: 5.3% of statements in ./internal/app/engine
-engine TestA218ReapplyKeepsTheCommittedFloor rc=0 coverage: 5.3% of statements in ./internal/app/engine
+engine TestA218ReapplyKeepsTheCommittedFloor rc=0 coverage: 5.2% of statements in ./internal/app/engine
 engine TestA218GivebackMarksRecordEachFirstCrossingOnce rc=0 coverage: 4.8% of statements in ./internal/app/engine
-engine TestA218GivebackFailureDoesNotTouchTheJudgement rc=0 coverage: 4.8% of statements in ./internal/app/engine
+engine TestA218GivebackFailureDoesNotTouchTheJudgement rc=0 coverage: 4.9% of statements in ./internal/app/engine
 engine TestA218GivebackMarksNothingWhenOff rc=0 coverage: 3.9% of statements in ./internal/app/engine
 engine TestA218TheProductionAssemblyReadsTheLoadedToggleAndOwnsTheHandle rc=0 coverage: 4.9% of statements in ./internal/app/engine
 engine TestA218StartupAuditsTheLoadedTrailingFloorToggle rc=0 coverage: 4.0% of statements in ./internal/app/engine
-$ go test -c -cover -covermode=set -coverpkg=./internal/config -o /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/cov2/config.cover.test ./internal/config
+$ go test -c -cover -covermode=set -coverpkg=./internal/config -o /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/cov3/config.cover.test ./internal/config
 rc=0
 
 config TestA163TheSourceAgeReportToggleDefaultsOff rc=0 coverage: 7.9% of statements in ./internal/config

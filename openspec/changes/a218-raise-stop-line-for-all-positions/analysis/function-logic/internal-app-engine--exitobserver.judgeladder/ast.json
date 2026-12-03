@@ -1,16 +1,16 @@
 {
   "file": "internal/app/engine/exitloop.go",
-  "source_sha256": "6524cf8cc25cb0c0ec7b6f7531ce6c01eba6c028c9562704550631eb007b112d",
+  "source_sha256": "98101ac0c7c18488776c260ff21f8601e04cb783c41ac814a43817888b60f881",
   "package": "engine",
   "function": "judgeLadder",
   "receiver": "ExitObserver",
   "signature": "ExitObserver.judgeLadder(params=6, results=1)",
   "start": {
-    "line": 1157,
+    "line": 1161,
     "column": 1
   },
   "end": {
-    "line": 1228,
+    "line": 1232,
     "column": 2
   },
   "branches": [
@@ -18,7 +18,7 @@
       "id": "B1",
       "kind": "if",
       "at": {
-        "line": 1160,
+        "line": 1164,
         "column": 2
       }
     },
@@ -26,7 +26,7 @@
       "id": "B2",
       "kind": "if",
       "at": {
-        "line": 1164,
+        "line": 1168,
         "column": 2
       }
     },
@@ -34,7 +34,7 @@
       "id": "B3",
       "kind": "if",
       "at": {
-        "line": 1169,
+        "line": 1173,
         "column": 2
       }
     },
@@ -42,7 +42,7 @@
       "id": "B4",
       "kind": "if",
       "at": {
-        "line": 1174,
+        "line": 1178,
         "column": 2
       }
     },
@@ -50,7 +50,7 @@
       "id": "B5",
       "kind": "if",
       "at": {
-        "line": 1175,
+        "line": 1179,
         "column": 3
       }
     },
@@ -58,7 +58,7 @@
       "id": "B6",
       "kind": "if",
       "at": {
-        "line": 1203,
+        "line": 1207,
         "column": 2
       }
     },
@@ -66,7 +66,7 @@
       "id": "B7",
       "kind": "if",
       "at": {
-        "line": 1208,
+        "line": 1212,
         "column": 2
       }
     },
@@ -74,7 +74,7 @@
       "id": "B8",
       "kind": "if",
       "at": {
-        "line": 1220,
+        "line": 1224,
         "column": 2
       }
     },
@@ -82,19 +82,12 @@
       "id": "B9",
       "kind": "if",
       "at": {
-        "line": 1223,
+        "line": 1227,
         "column": 2
       }
     }
   ],
   "returns": [
-    {
-      "kind": "return",
-      "at": {
-        "line": 1162,
-        "column": 3
-      }
-    },
     {
       "kind": "return",
       "at": {
@@ -105,14 +98,14 @@
     {
       "kind": "return",
       "at": {
-        "line": 1171,
+        "line": 1170,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 1205,
+        "line": 1175,
         "column": 3
       }
     },
@@ -126,21 +119,28 @@
     {
       "kind": "return",
       "at": {
-        "line": 1221,
+        "line": 1213,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 1224,
+        "line": 1225,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 1226,
+        "line": 1228,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 1230,
         "column": 2
       }
     }
@@ -149,26 +149,10 @@
     {
       "kind": "call",
       "at": {
-        "line": 1159,
+        "line": 1163,
         "column": 17
       },
       "text": "o.ladderFor"
-    },
-    {
-      "kind": "call",
-      "at": {
-        "line": 1161,
-        "column": 3
-      },
-      "text": "o.alertRefused"
-    },
-    {
-      "kind": "call",
-      "at": {
-        "line": 1164,
-        "column": 12
-      },
-      "text": "o.checkLadderPolicyStillFits"
     },
     {
       "kind": "call",
@@ -182,6 +166,22 @@
       "kind": "call",
       "at": {
         "line": 1168,
+        "column": 12
+      },
+      "text": "o.checkLadderPolicyStillFits"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1169,
+        "column": 3
+      },
+      "text": "o.alertRefused"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1172,
         "column": 26
       },
       "text": "o.snapshotContext"
@@ -189,7 +189,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1170,
+        "line": 1174,
         "column": 3
       },
       "text": "o.alertRefused"
@@ -197,7 +197,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1175,
+        "line": 1179,
         "column": 18
       },
       "text": "exitpolicy.RungIndex"
@@ -205,7 +205,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1196,
+        "line": 1200,
         "column": 22
       },
       "text": "exitpolicy.Action"
@@ -213,7 +213,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1202,
+        "line": 1206,
         "column": 19
       },
       "text": "exitpolicy.EvaluateLadderSnapshot"
@@ -221,7 +221,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1204,
+        "line": 1208,
         "column": 3
       },
       "text": "o.alertRefused"
@@ -229,7 +229,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1208,
+        "line": 1212,
         "column": 5
       },
       "text": "o.trailingFloorMustYield"
@@ -237,7 +237,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1209,
+        "line": 1213,
         "column": 10
       },
       "text": "o.judgeLadder"
@@ -245,7 +245,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1209,
+        "line": 1213,
         "column": 29
       },
       "text": "m.withoutTrailingFloor"
@@ -253,7 +253,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1211,
+        "line": 1215,
         "column": 2
       },
       "text": "o.clearRefused"
@@ -261,7 +261,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1213,
+        "line": 1217,
         "column": 13
       },
       "text": "snapshot.ChangedFromState"
@@ -269,7 +269,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1214,
+        "line": 1218,
         "column": 3
       },
       "text": "exitpolicy.Level"
@@ -277,7 +277,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1220,
+        "line": 1224,
         "column": 6
       },
       "text": "o.quoteUsable"
@@ -285,7 +285,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1223,
+        "line": 1227,
         "column": 6
       },
       "text": "o.requiresFullJudgement"
@@ -293,7 +293,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1224,
+        "line": 1228,
         "column": 10
       },
       "text": "o.refreshObservation"
@@ -301,7 +301,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1224,
+        "line": 1228,
         "column": 49
       },
       "text": "exitpolicy.NewLadderRecoveryPolicy"
@@ -309,7 +309,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1226,
+        "line": 1230,
         "column": 9
       },
       "text": "o.record"
@@ -317,7 +317,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1226,
+        "line": 1230,
         "column": 36
       },
       "text": "exitpolicy.NewLadderRecoveryPolicy"
@@ -327,63 +327,63 @@
     {
       "kind": ":=",
       "at": {
-        "line": 1159,
+        "line": 1163,
         "column": 2
-      }
-    },
-    {
-      "kind": ":=",
-      "at": {
-        "line": 1164,
-        "column": 5
       }
     },
     {
       "kind": ":=",
       "at": {
         "line": 1168,
+        "column": 5
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 1172,
         "column": 2
       }
     },
     {
       "kind": ":=",
       "at": {
-        "line": 1173,
+        "line": 1177,
         "column": 2
-      }
-    },
-    {
-      "kind": ":=",
-      "at": {
-        "line": 1175,
-        "column": 6
-      }
-    },
-    {
-      "kind": "=",
-      "at": {
-        "line": 1176,
-        "column": 4
       }
     },
     {
       "kind": ":=",
       "at": {
         "line": 1179,
+        "column": 6
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 1180,
+        "column": 4
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 1183,
         "column": 2
       }
     },
     {
       "kind": ":=",
       "at": {
-        "line": 1202,
+        "line": 1206,
         "column": 2
       }
     },
     {
       "kind": "=",
       "at": {
-        "line": 1213,
+        "line": 1217,
         "column": 2
       }
     }
