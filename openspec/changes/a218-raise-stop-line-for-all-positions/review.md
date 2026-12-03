@@ -164,3 +164,18 @@ N1 의 a150 쪽(a150 상향 + rung 승격 → 익절 소실, 기존 결함)은 �
 
 - 편집 함수 추가 없음 — 바뀐 것은 새 파일 함수(`givebackFailed` · `recordGivebackMarks` · `givebackMarksHandle` · `GivebackFailureClass`)와 ExitObserver 구조체 필드 · 주석뿐. 다만 필드 줄이 exitloop.go 의 뒤 함수 줄을 밀어 check_analysis 가 번들 AST 해시 불일치를 냈으므로(줄 위치가 해시에 들어감) 편집 후 번들 11 을 AST · 커버리지 · 렌더까지 다시 만듦.
 - 4.3(구현 적대 리뷰 r1 → gstack review) · 4.5(issues 후보 I1~I8) 체크.
+
+## Manager 독립 검증 (4.4, 2026-12-03, HEAD 4c7078de1)
+
+- 브랜치 = origin, 작업 트리 변경 0. Go diff(origin/main...HEAD) 21 파일.
+- `openspec validate --strict` valid · `tools/logic-map/check_analysis.py --change a218-…` 「evidence complete」(required 11; 착지 기록은 종결 때) · tracker `--check` current.
+- 독립 변이(`git archive 4c7078de1` 사본, `-tags tossos_testseams -run TestA218 ./internal/app/engine`, `-trimpath` · 전용 GOCACHE):
+  무변이 대조군 ok(26 s) ·
+  (1) D3 (a) 발의 검사 제거(L139 → `false`) — FAIL 3(`…RungPromotionArmsWithoutTheFloorThenTheFloorCommits` 외) ·
+  (2) reJudge 생략 제거(L70) — FAIL `TestA218OnlyAToggledKRJudgementTakesTheFloor` ·
+  (3) `floor < quote` 무력화(L98 `below < -9`) — FAIL `TestA218OnlyAToggledKRJudgementTakesTheFloor` ·
+  (4) D4 가격 조건 무력화(L55 `below < -9`) — FAIL 4(`…ObservationAtTheStoredStopKeepsTheAdmittedFloor` · `…FitCheckComparesThePreFloorValue` · `…RevertKeepsTheAdmittedFloorAndItsFence` · `…AdmittedOnlyBreachStillWaitsOneCycle`).
+  첫 시도에서 (3) · (4)는 미사용 변수로 컴파일 실패였음(하네스 결함, 판정 아님) — 컴파일되는 형태로 다시 심어 동작 FAIL 확인. 사본 원복 cmp 일치, 실제 worktree HEAD · 상태 불변.
+- 구현자 보고(재실행 안 함): 변이 누계 39 CAUGHT(M19 구조만 · M14 · M21 n/a), 선택 · 태그 시험 rc 0, lint rc 0. 구현 리뷰 r1 · gstack 처분 반영.
+- 사용자 결정 2026-12-03 「1,2 번은 폐기」: gstack P2-1(튄 고가 · 배당락) 코드 수리 안 함 — issues I5 폐기, D8 고지 유지.
+- 판정: **PASS**.
