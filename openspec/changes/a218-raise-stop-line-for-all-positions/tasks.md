@@ -33,8 +33,8 @@
 
 ## 4. 검증
 
-- [ ] 4.1 변이 원장(`analysis/mutation/`) — design 「변이 원장」 전부. 닿음 확인 · 무변이 대조군 GREEN 뒤.
-- [ ] 4.2 선택 시험 원문, `make lint`, `make test-seams` 해당 패키지, `make test-race` 해당 시 · `openspec validate --strict`, `check_analysis.py --change a218-…`. 미실행 범위 기록.
+- [x] 4.1 변이 원장(`analysis/mutation/`) — design 「변이 원장」 전부. 닿음 확인 · 무변이 대조군 GREEN 뒤.
+- [x] 4.2 선택 시험 원문, `make lint`, `make test-seams` 해당 패키지, `make test-race` 해당 시 · `openspec validate --strict`, `check_analysis.py --change a218-…`. 미실행 범위 기록.
 - [ ] 4.3 구현 적대 리뷰(다른 컨텍스트) → gstack review 1회 — `review.md`.
 - [ ] 4.4 Manager 독립 검증.
 - [ ] 4.5 `issues.md`: 범위 밖 후보 — RATCHET 1.0R 통과 주기 격리(OFF, evidence3 N2), US 비용 모형 실측 · US 하한, 트리거 · 폭 재조정(눌림 기록 기반), 콘솔 표시.

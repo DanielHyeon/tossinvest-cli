@@ -1,0 +1,5 @@
+# 2026-12-03T17:19:50+09:00 · HEAD 5df320007 + 작업 트리(GREEN 미커밋)
+$ go test -race -count=1 -tags tossos_testseams -run TestA218 ./internal/app/engine ./internal/journal
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	202.003s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	22.122s
+rc=0
