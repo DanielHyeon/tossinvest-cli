@@ -159,21 +159,22 @@ func TestA219USFloorTracksTheHighWater(t *testing.T) {
 	}
 }
 
-// 시험 5 — US RATCHET BREAKEVEN · taken 0 · r 0.85 → 0.9: 하한(104.5 × 0.98 = 102.41 > 본전)을 넣은 다음 라인을 복구 선택이 거부 →
-// 하한 빠짐(a218 D3 (b)), 커밋 성공 · 보호선 = 본전 · 격리 없음 — 결과가 토글 거짓과 같음.
+// 시험 5 — US RATCHET BREAKEVEN · taken 0 · r 0.85 → 0.9(R 4.8): r 0.85 의 104.08 은 하한 = 본전(× 0.98 = 101.9984 < 본전)이라 올릴 것이 없고,
+// r 0.9 의 104.32 에서 하한(× 0.98 = 102.2336 > 본전)을 넣은 다음 라인을 복구 선택이 거부 → 하한 빠짐(a218 D3 (b)), 커밋 성공 ·
+// 보호선 = 본전 · 격리 없음 — 결과가 토글 거짓과 같음. (r 0.85 가 본전/0.98 ≈ 104.21 위면 그 주기에 하한이 정상 커밋돼 시나리오가 달라짐.)
 func TestA219USRatchetBreakevenStageCommitsWithoutTheFloor(t *testing.T) {
 	ctx := context.Background()
 	a219USBreakEven(t, "100", "1", a219BE100)
 	outcome := func(on bool) string {
 		h := a218Harness(t, on, nil)
-		p := a219USEntry(h, "AAPL", "1", "100", "95", "100")
-		for i, q := range []float64{104.25, 104.5, 104.5} {
+		p := a219USEntry(h, "AAPL", "1", "100", "95.2", "100")
+		for i, q := range []float64{104.08, 104.32, 104.32} {
 			if c := a218Cycle(t, h, "AAPL", q); c.Err != nil {
 				t.Fatalf("toggle %v cycle %d: %v", on, i+1, c.Err)
 			}
 		}
 		s := h.state(p.ID)
-		if s.HighWater != "104.5" || s.RatchetLevel != "BREAKEVEN" || len(h.submit.places) != 0 || s.Baseline != a219BE100 {
+		if s.HighWater != "104.32" || s.RatchetLevel != "BREAKEVEN" || len(h.submit.places) != 0 || s.Baseline != a219BE100 {
 			t.Fatalf("toggle %v: state = %+v places=%d, want BREAKEVEN at the break-even %s", on, s, len(h.submit.places), a219BE100)
 		}
 		_, active, err := h.journal.ActiveExitSnapshotQuarantine(ctx, p.ID, p.InstanceSeq)

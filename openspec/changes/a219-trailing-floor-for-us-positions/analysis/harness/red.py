@@ -71,7 +71,7 @@ def test(d, tags):
 def main():
     head = subprocess.run(["git", "-C", str(WT), "rev-parse", "--short", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
     gover = subprocess.run(["go", "version"], capture_output=True, text=True).stdout.strip()
-    lines = [f"# a219 3.1 RED — {gover} · HEAD {head}(Go 소스 = base 2a7fa2cad 와 같은 바이트) · harness analysis/harness/red.py",
+    lines = [f"# a219 3.1 RED — {gover} · HEAD {head}(생산 Go 소스 = base 2a7fa2cad 와 같은 바이트 — 시험 파일은 아래 sha256 판) · harness analysis/harness/red.py",
              "# 실행 자리: 스크래치 사본(git archive HEAD → 시험 파일만 복사). 실제 작업 트리 무변. GOFLAGS=-trimpath · 전용 GOCACHE.",
              "# 시험 파일 sha256(이 RED 가 돈 바이트 = 커밋한 바이트):"]
     for rel in TESTS:

@@ -1,13 +1,15 @@
 package engine
 
-// a218 — KR 의 모든 관리 포지션에 고점을 따라 올라가는 손절 하한을 판정 입력에 겹침(engine overlay, a150 admitted floor 와 같은 계열).
+// a218 — KR · US(a219)의 모든 관리 포지션에 고점을 따라 올라가는 손절 하한을 판정 입력에 겹침(engine overlay, a150 admitted floor 와 같은 계열).
 //
-// 하한 = max(비용 포함 본전, watermark × 0.98), watermark = max(저장 고점, 이번 관측가), 무장 = watermark ≥ 진입가 × 1.012(경계 포함).
+// 하한 = max(비용 포함 본전, watermark × 0.98), watermark = max(저장 고점, 이번 관측가), 무장 = watermark ≥ 진입가 × 1.012(경계 포함),
+// US 는 그에 더해 watermark ≥ 본전 × 1.007(a219 — 고점과 본전 사이 여유, 관측가와 하한 사이는 보장 안 함).
 // 하한이 판정 입력 보호선보다 높고 이번 관측가보다 낮을 때만 올림(결정 ② — 켜는 순간 일괄 매도 없음). 정책 identity · 진입가 · 초기 손절 ·
 // 고점 · rung · 익절 비율 · 저장 line 은 건드리지 않음 — 올린 값은 정상 판정 tx 로만 커밋되고 평가기의 max(이전, …) 로 단조가 지켜짐.
 //
 // 상수는 설정화하지 않음(사용자 결정 3 · ⓐ — 손절 % 설정화 보류와 같은 이유, 근거 데이터는 눌림 기록이 쌓음). KR 비용 모형상 본전 ≈ +0.50%
-// 이라 +1.2% ~ +2.55% 구간의 하한은 본전이고, 그 위부터 고점 × 0.98 이 하한이 됨(evidence3 §6).
+// 이라 +1.2% ~ +2.55% 구간의 하한은 본전이고, 그 위부터 고점 × 0.98 이 하한이 됨(evidence3 §6). US(DefaultModel)는 본전 ≈ +2.12% 라
+// 실효 무장 ≈ +2.84%, 하한은 본전 구간을 지나 ≈ +4.21% 부터 고점 × 0.98(a219 design D2).
 
 import (
 	"github.com/JungHoonGhae/tossinvest-cli/internal/clock"
@@ -20,6 +22,9 @@ const (
 	trailingFloorTrigger = "1.012"
 	// trailingFloorKeep 는 추적 배율임 — 고점에서 2.0% 아래(W 2.0%, 사용자 결정 3 · ⓐ).
 	trailingFloorKeep = "0.98"
+	// trailingFloorUSBreakEvenMargin 은 US 무장의 본전 여유 배율임 — watermark ≥ 비용 포함 본전 × 1.007(사용자 결정 U2, 2026-12-04 「1」).
+	// KR 은 무장(+1.2%) 때 고점과 본전(≈ +0.50%) 사이가 약 0.7% 라 US 도 같은 수준의 틈을 두고 무장함 — 무장 즉시 하한 = 본전이 관측가에 붙는 것을 막음.
+	trailingFloorUSBreakEvenMargin = "1.007"
 )
 
 // trailingFloorMark 는 이 주기에 a218 이 판정 입력에 한 일의 표지임(managed 의 한 필드). 영값 = a218 이 바꾼 것 없음.
@@ -63,17 +68,19 @@ func dropBreachedAdmittedFloor(m managed, quote observedQuote) managed {
 	return m
 }
 
-// raiseTrailingFloor 는 KR 추적 하한을 판정 입력 보호선에 겹침(design D1). 토글 거짓 · 격리 재판정 주기 · KR 아님 · 무장 전 ·
+// raiseTrailingFloor 는 KR · US 추적 하한을 판정 입력 보호선에 겹침(a218 design D1 · a219 D1). 토글 거짓 · 격리 재판정 주기 · KR · US 아님 · 무장 전 ·
 // 하한이 보호선 이하 · 하한이 관측가 이상이면 m 을 그대로 돌려줌 — 그 경로는 OFF 와 같음.
 func (o *ExitObserver) raiseTrailingFloor(m managed, quote observedQuote, breakEven string) managed {
 	// 재판정 주기는 처음부터 뺌 — 한 번뿐인 재판정 기회를 울타리 충돌로 태우지 않음(D3, r1 P2-2).
 	if !o.opts.TrailingFloor || m.reJudge {
 		return m
 	}
-	if market, err := clock.ParseMarket(m.position.Market); err != nil || market != clock.MarketKR {
+	// KR · US 만 — 알 수 없는 시장은 지금처럼 무동작(실제로는 judge 의 본전 계산이 먼저 거절함).
+	market, err := clock.ParseMarket(m.position.Market)
+	if err != nil || (market != clock.MarketKR && market != clock.MarketUS) {
 		return m
 	}
-	watermark, armed, err := trailingFloorWatermark(m, quote)
+	watermark, armed, err := trailingFloorWatermark(m, quote, breakEven, market)
 	if err != nil || !armed {
 		return m
 	}
@@ -111,7 +118,9 @@ func (o *ExitObserver) raiseTrailingFloor(m managed, quote observedQuote, breakE
 }
 
 // trailingFloorWatermark 는 watermark = max(저장 고점, 관측가) 와 무장 여부(watermark ≥ 진입가 × 1.012, 경계 포함)를 냄.
-func trailingFloorWatermark(m managed, quote observedQuote) (string, bool, error) {
+// US 는 그에 더해 watermark ≥ 본전 × 1.007(경계 포함)이어야 무장함(a219 D2) — 하한 · 눌림 기록이 이 한 함수를 같이 씀.
+// KR 은 본전을 읽지 않음(호출자가 빈 값을 넘겨도 됨). US 본전이 비거나 깨졌으면 오류 — 두 호출자 모두 「무장 안 됨」 으로 읽음.
+func trailingFloorWatermark(m managed, quote observedQuote, breakEven string, market clock.Market) (string, bool, error) {
 	watermark, err := riskcalc.MaxDecimal(m.state.HighWater, quote.Price)
 	if err != nil {
 		return "", false, err
@@ -121,6 +130,18 @@ func trailingFloorWatermark(m managed, quote observedQuote) (string, bool, error
 		return "", false, err
 	}
 	cmp, err := riskcalc.CompareDecimal(watermark, trigger)
+	if err != nil {
+		return "", false, err
+	}
+	// KR · 진입 배율 미달은 여기서 끝 — KR 무장 식은 a218 그대로임.
+	if market != clock.MarketUS || cmp < 0 {
+		return watermark, cmp >= 0, nil
+	}
+	margin, err := exitpolicy.ScaledPrice(breakEven, trailingFloorUSBreakEvenMargin)
+	if err != nil {
+		return "", false, err
+	}
+	cmp, err = riskcalc.CompareDecimal(watermark, margin)
 	if err != nil {
 		return "", false, err
 	}

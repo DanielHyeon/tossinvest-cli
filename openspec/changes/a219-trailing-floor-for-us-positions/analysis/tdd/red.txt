@@ -1,9 +1,12 @@
-# a219 3.1 RED — go version go1.26.5 linux/amd64 · HEAD 8664ba95c(Go 소스 = base 2a7fa2cad 와 같은 바이트) · harness analysis/harness/red.py
+# a219 3.1 RED — go version go1.26.5 linux/amd64 · HEAD b8c550f4f(생산 Go 소스 = base 2a7fa2cad 와 같은 바이트 — 시험 파일은 아래 sha256 판) · harness analysis/harness/red.py
 # 실행 자리: 스크래치 사본(git archive HEAD → 시험 파일만 복사). 실제 작업 트리 무변. GOFLAGS=-trimpath · 전용 GOCACHE.
 # 시험 파일 sha256(이 RED 가 돈 바이트 = 커밋한 바이트):
-#   f22a2bcc11e4831de63da501c49bf3e0ab7a2c7d8f11531e23b4f32d0f09db0a  internal/app/engine/a219_us_trailing_floor_test.go
+#   1a2e21bda4bfacc928bbd82134033f8fe1cbd425ab0aaea32eb34bb9cf2d93e5  internal/app/engine/a219_us_trailing_floor_test.go
 #   d3a5f0d25112855d8716896897580abec1f032cd018e7551e37e977ae35118b8  internal/app/engine/a219_us_trailing_floor_internal_test.go
 #   1d6afd40fc2eb4f6f21e34b1360720ff14dc8dff79542de7c828984a04a9573f  internal/app/engine/a218_trailing_floor_internal_test.go
+# 재생성(3.2 중, 2026-12-04): 첫 판(커밋 b8c550f4f 의 이 파일)의 시험 5 는 r 0.85 가격 104.25 가 본전/0.98(≈ 104.21) 위라 그 주기에 하한
+#   102.165 가 정상 커밋돼(복구 충돌 없음) GREEN 에서 실패 — 시험 가격 결함(R 5 → 4.8, 104.08 · 104.32)으로 고치고 이 판을 같은 하네스로 다시 돌림.
+#   생산 코드는 그대로 HEAD(편집 전). 다른 시험 · 단언 무변.
 # design 시험 ↔ 이름(엔진 패키지; 루프 = a219_us_trailing_floor_test.go, 함수 = a219_us_trailing_floor_internal_test.go[태그])
 #   1 USLadderBelowTheMarginMatchesOff · USArmsOnlyFromTheBreakEvenMargin(아래) / 2 USBoundaryRaisesToTheBreakEven · USArmsOnlyFromTheBreakEvenMargin(경계)
 #   3 · 4 USFloorTracksTheHighWater · USFloorTracksAndStaysUnderTheQuote / 5 USRatchetBreakevenStageCommitsWithoutTheFloor
@@ -19,25 +22,25 @@
 $ go test -count=1 -v -run TestA219|TestA218OnlyAToggledKRJudgementTakesTheFloor ./internal/app/engine
 --- PASS: TestA219USLadderBelowTheMarginMatchesOff (0.52s)
     a219_us_trailing_floor_test.go:136: baseline = 80 places=0, want the break-even 102.12335692618807 and no sale
---- FAIL: TestA219USBoundaryRaisesToTheBreakEven (0.24s)
+--- FAIL: TestA219USBoundaryRaisesToTheBreakEven (0.25s)
     a219_us_trailing_floor_test.go:156: baseline = 90 places=0, want 107.8 and no sale
---- FAIL: TestA219USFloorTracksTheHighWater (0.72s)
-    --- FAIL: TestA219USFloorTracksTheHighWater/quote_under_the_high_water (0.24s)
-    --- PASS: TestA219USFloorTracksTheHighWater/floor_equal_to_the_quote (0.24s)
-    --- PASS: TestA219USFloorTracksTheHighWater/floor_above_the_quote (0.23s)
---- PASS: TestA219USRatchetBreakevenStageCommitsWithoutTheFloor (0.49s)
-    a219_us_trailing_floor_test.go:210: marks = [], want [{50 1 104 103.4}]
---- FAIL: TestA219USGivebackMarksStartOnlyAfterArming (0.26s)
-    a219_us_trailing_floor_test.go:227: baseline = 0.4, want the break-even 0.5231779575328614
---- FAIL: TestA219USSubDollarBoundaryRaisesToTheBreakEven (0.24s)
-    a219_us_trailing_floor_test.go:247: positive control (toggle on): baseline = 80 marks = 0, want 102.12335692618807 and one
+--- FAIL: TestA219USFloorTracksTheHighWater (0.76s)
+    --- FAIL: TestA219USFloorTracksTheHighWater/quote_under_the_high_water (0.25s)
+    --- PASS: TestA219USFloorTracksTheHighWater/floor_equal_to_the_quote (0.26s)
+    --- PASS: TestA219USFloorTracksTheHighWater/floor_above_the_quote (0.25s)
+--- PASS: TestA219USRatchetBreakevenStageCommitsWithoutTheFloor (0.56s)
+    a219_us_trailing_floor_test.go:211: marks = [], want [{50 1 104 103.4}]
+--- FAIL: TestA219USGivebackMarksStartOnlyAfterArming (0.27s)
+    a219_us_trailing_floor_test.go:228: baseline = 0.4, want the break-even 0.5231779575328614
+--- FAIL: TestA219USSubDollarBoundaryRaisesToTheBreakEven (0.26s)
+    a219_us_trailing_floor_test.go:248: positive control (toggle on): baseline = 80 marks = 0, want 102.12335692618807 and one
 --- FAIL: TestA219OffLeavesUSPositionsAlone (0.55s)
-    a219_us_trailing_floor_test.go:271: US A baseline = 80, want its own break-even 102.12335692618807
---- FAIL: TestA219MixedCycleUsesEachPositionsOwnBreakEven (0.33s)
-    a219_us_trailing_floor_test.go:295: baseline = 80 places=0, want the break-even 102.12335692618807 just under the quote 102.124
+    a219_us_trailing_floor_test.go:272: US A baseline = 80, want its own break-even 102.12335692618807
+--- FAIL: TestA219MixedCycleUsesEachPositionsOwnBreakEven (0.34s)
+    a219_us_trailing_floor_test.go:296: baseline = 80 places=0, want the break-even 102.12335692618807 just under the quote 102.124
 --- FAIL: TestA219DeploymentMomentPutsTheFloorJustUnderTheQuote (0.25s)
 FAIL
-FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	3.603s
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	3.777s
 FAIL
 rc=1
 
@@ -82,29 +85,29 @@ $ go test -count=1 -v -tags tossos_testseams -run TestA219|TestA218OnlyAToggledK
     a219_us_trailing_floor_internal_test.go:143: positive control: the armed US position did not take the floor
 --- FAIL: TestA219OffAndReJudgementLeaveUSUntouched (0.00s)
     a219_us_trailing_floor_internal_test.go:199: committed marks per position = map[a219-kr:4], want map[a219-kr:4 a219-us-a:1]
---- FAIL: TestA219GivebackComputesEachUSBreakEvenOnly (0.33s)
+--- FAIL: TestA219GivebackComputesEachUSBreakEvenOnly (0.36s)
 --- PASS: TestA219KRArmingIgnoresTheUSMargin (0.00s)
---- PASS: TestA219USLadderBelowTheMarginMatchesOff (0.50s)
+--- PASS: TestA219USLadderBelowTheMarginMatchesOff (0.49s)
     a219_us_trailing_floor_test.go:136: baseline = 80 places=0, want the break-even 102.12335692618807 and no sale
---- FAIL: TestA219USBoundaryRaisesToTheBreakEven (0.27s)
+--- FAIL: TestA219USBoundaryRaisesToTheBreakEven (0.25s)
     a219_us_trailing_floor_test.go:156: baseline = 90 places=0, want 107.8 and no sale
 --- FAIL: TestA219USFloorTracksTheHighWater (0.75s)
     --- FAIL: TestA219USFloorTracksTheHighWater/quote_under_the_high_water (0.24s)
-    --- PASS: TestA219USFloorTracksTheHighWater/floor_equal_to_the_quote (0.26s)
-    --- PASS: TestA219USFloorTracksTheHighWater/floor_above_the_quote (0.25s)
---- PASS: TestA219USRatchetBreakevenStageCommitsWithoutTheFloor (0.48s)
-    a219_us_trailing_floor_test.go:210: marks = [], want [{50 1 104 103.4}]
+    --- PASS: TestA219USFloorTracksTheHighWater/floor_equal_to_the_quote (0.25s)
+    --- PASS: TestA219USFloorTracksTheHighWater/floor_above_the_quote (0.26s)
+--- PASS: TestA219USRatchetBreakevenStageCommitsWithoutTheFloor (0.53s)
+    a219_us_trailing_floor_test.go:211: marks = [], want [{50 1 104 103.4}]
 --- FAIL: TestA219USGivebackMarksStartOnlyAfterArming (0.28s)
-    a219_us_trailing_floor_test.go:227: baseline = 0.4, want the break-even 0.5231779575328614
---- FAIL: TestA219USSubDollarBoundaryRaisesToTheBreakEven (0.24s)
-    a219_us_trailing_floor_test.go:247: positive control (toggle on): baseline = 80 marks = 0, want 102.12335692618807 and one
---- FAIL: TestA219OffLeavesUSPositionsAlone (0.58s)
-    a219_us_trailing_floor_test.go:271: US A baseline = 80, want its own break-even 102.12335692618807
---- FAIL: TestA219MixedCycleUsesEachPositionsOwnBreakEven (0.32s)
-    a219_us_trailing_floor_test.go:295: baseline = 80 places=0, want the break-even 102.12335692618807 just under the quote 102.124
---- FAIL: TestA219DeploymentMomentPutsTheFloorJustUnderTheQuote (0.25s)
+    a219_us_trailing_floor_test.go:228: baseline = 0.4, want the break-even 0.5231779575328614
+--- FAIL: TestA219USSubDollarBoundaryRaisesToTheBreakEven (0.25s)
+    a219_us_trailing_floor_test.go:248: positive control (toggle on): baseline = 80 marks = 0, want 102.12335692618807 and one
+--- FAIL: TestA219OffLeavesUSPositionsAlone (0.49s)
+    a219_us_trailing_floor_test.go:272: US A baseline = 80, want its own break-even 102.12335692618807
+--- FAIL: TestA219MixedCycleUsesEachPositionsOwnBreakEven (0.30s)
+    a219_us_trailing_floor_test.go:296: baseline = 80 places=0, want the break-even 102.12335692618807 just under the quote 102.124
+--- FAIL: TestA219DeploymentMomentPutsTheFloorJustUnderTheQuote (0.27s)
 FAIL
-FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	4.026s
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	3.980s
 FAIL
 rc=1
 
