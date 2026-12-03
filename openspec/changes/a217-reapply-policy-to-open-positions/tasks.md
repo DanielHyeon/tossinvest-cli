@@ -39,7 +39,7 @@
 - [x] 4.4 구현 적대 리뷰(다른 컨텍스트) → gstack review 1회 — `review.md`.
   - r1 처분(Manager 2026-12-03, 셋 다 수용): R1(P2) legacy exit 행 REAPPLY 거부(`ErrReapplyLegacyExit` ⊂ ErrUnknownState, 콘솔 사유 줄, 시험 · 변이 M18) · R2(P3) exit 행 · REAPPLIED 시각 = apply 시점 서버 시각 · R3(P3) 하향 확인 누락 전용 오류 · 문구(`lower_confirmation_required`), AMBIGUOUS · UNKNOWN 행 문구 — 구현 완료.
   - gstack 처분(Manager 2026-12-03): GS1 수용(하향 위험 문구 「현재」 = 하향 preview 의 `Lower.Before.Baseline`, 렌더 시험) · GS2 수용(`ErrExitStateNotFound` → `ErrUnknownState`, 시험) · GS4 수용(`slices.Contains`) · GS3 코드 무변경 · issues I3 보강 — 구현 완료, 검증 원문 `analysis/verify-4.4.txt`.
-- [ ] 4.5 Manager 독립 검증.
+- [x] 4.5 Manager 독립 검증.
 - [x] 4.6 `issues.md`: 범위 밖 후보(엔진 진입 포지션 재적용, RATCHET 재적용, OVERRIDE · INHERIT 명령 삭제, 판 비율 기준 rung 생략) 기록.
 
 ## 5. 종결

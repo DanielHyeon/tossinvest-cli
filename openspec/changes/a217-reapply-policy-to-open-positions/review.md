@@ -461,3 +461,17 @@ P0 · P1 · P2 없음.
 - GS2: `readReapplyExitTx` 의 행 없음 분류를 `errors.Is(err, ErrExitStateNotFound)` 로(도달 불가였던 `sql.ErrNoRows` 갈래 대체). 시험 `TestA217ManagedLifecycleWithoutExitRowIsUnknownState`.
 - GS4: `containsString` 삭제 → `slices.Contains`. GS3: 코드 무변경, issues I3 보강.
 - RED 원문 `analysis/tdd/red-gstack.txt`(수정 전 생산 코드 사본 + 새 시험 → 2 FAIL). 편집한 것은 새 파일 함수(`readReapplyExitTx` · `reapplyActions`)와 템플릿 상수뿐 — 기존 함수 번들 변화 없음.
+
+## Manager 독립 검증 (4.5, 2026-12-03)
+
+Manager 가 직접 잰 것:
+- 브랜치 = origin(`ed6846ac6`), 워킹트리 clean.
+- 선택 시험 `go test -run 'TestA217|TestPositionPolicy|TestA163'` — `internal/positionpolicy` · `internal/positionpolicyrpc` · `internal/journal` · `internal/app/engine` · `internal/console` 전부 ok, rc 0.
+- `check_analysis` 증거 완전(종결 시 `--record-landing` 권고, 창 안 base 이후 커밋 29).
+- `openspec validate --strict` valid.
+- `internal/positionpolicy/a217_reapply.go` `PlanReapply` 하향 규칙 독립 overlay 변이 — (M-a) `|| plan.LoweringAvailable`(승인 없이 하향) · (M-b) 조건 `if true` 둘 다
+  `TestA217PlanReapplyKeepsTheHigherProtectionUnlessLoweringIsApproved` · `TestA217ReapplyKeepsProgressAndProtectionWithoutApproval` FAIL. 무변이 대조군 ok, 뒤 tree sha 불변.
+
+구현자 보고(Manager 재실행 안 함): 전체 `./...` FAIL 0, lint · test-seams rc 0, 변이 22 CAUGHT, 콘솔 실측 오류 0.
+
+판정: **PASS**.
