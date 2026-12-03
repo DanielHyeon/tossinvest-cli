@@ -157,3 +157,28 @@ func TestA218FitCheckKeepsTheAdmittedValueWhenTheFloorIsDropped(t *testing.T) {
 		t.Fatalf("stop below the stored baseline was not armed in the same cycle: requests=%d", len(submit.requests))
 	}
 }
+
+// 구현 리뷰 r1 P2-1 — D4 경계: 관측가 = 저장 보호선(90)은 「이미 깨짐」 이 아님(평가기와 같은 엄격 <) → a150 하한(95)을 남겨 기존대로
+// 한 주기 floor reconciliation 보류, 다음 주기 커밋된 95 로 손절 무장. 등호에서 a150 을 빼면 90 은 돌파가 아니라 발의가 없고 a150 하한도
+// 커밋되지 않아, 가격이 90 에 머무는 동안 admitted stop 손절이 매 주기 안 나감.
+func TestA218ObservationAtTheStoredStopKeepsTheAdmittedFloor(t *testing.T) {
+	ctx := context.Background()
+	j, p, _ := a218AdmittedFixture(t, "100", "90", "3", -1)
+	o, submit, clk := a218AdmittedObserver(t, j, p)
+	if err := a218Judge(t, o, clk, a218WorkingState(t, o), "90", 1); err != nil {
+		t.Fatal(err)
+	}
+	if len(submit.requests) != 0 || a218LastEvent(t, j, p.ID).ArmSuppressedReason != journal.ArmSuppressedFloorReconciliation {
+		t.Fatalf("observation at the stored stop: requests=%d, want the admitted floor held for one reconciliation cycle", len(submit.requests))
+	}
+	if state, err := j.ExitState(ctx, p.ID); err != nil || state.Baseline != "95" {
+		t.Fatalf("baseline = %s err=%v, want the admitted floor 95 committed", state.Baseline, err)
+	}
+	clk.Advance(time.Second)
+	if err := a218Judge(t, o, clk, a218WorkingState(t, o), "90", 2); err != nil {
+		t.Fatal(err)
+	}
+	if len(submit.requests) != 1 {
+		t.Fatalf("the committed admitted floor did not arm on the next cycle: requests=%d", len(submit.requests))
+	}
+}

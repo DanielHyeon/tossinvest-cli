@@ -509,12 +509,17 @@ type ExitCycle struct {
 // ObserveOnce runs one cycle. It is exported for the tests and for a tracer
 // run, which drives the loop by hand rather than by clock.
 func (o *ExitObserver) ObserveOnce(ctx context.Context) ExitCycle {
+	// a218 D5 · 구현 리뷰 r1 P3-4: 눌림 기록은 맨 먼저 등록한 defer — 그래서 모든 return 경로에서 판정 · 제출 · settleUnobserved ·
+	// 아래 두 defer(주문 줄 · 보호 경보) 뒤 맨 마지막에 돎. 입력은 아래 순회가 채움(판정에 들어간 포지션과 그 판정이 쓴 시세만).
+	giveback := &givebackCycle{judged: map[string]observedQuote{}}
+	defer o.recordGivebackMarks(ctx, giveback)
 	// a129: 이 주기의 청산 주문 줄 쓰기 · 체결 따라가기는 모든 return 경로에서 판정 · 제출 뒤에 돎(원장 읽기만, 브로커 호출 0).
 	defer o.endExitOrderCycle(ctx)
 	var cycle ExitCycle
 	o.protectionAlerts = nil
 	defer o.flushStrategyProtectionAlerts(ctx)
 	observation := cycleObservation{at: o.clk.Now().UTC()}
+	giveback.at = observation.at
 
 	if o.opts.SLO != nil && o.opts.SLO.FillDetectionBehind() {
 		// Yield the whole cycle, and let the outage clock keep running. See the
@@ -530,6 +535,7 @@ func (o *ExitObserver) ObserveOnce(ctx context.Context) ExitCycle {
 		cycle.Err = err
 		return cycle
 	}
+	giveback.states = states
 	if len(states) == 0 {
 		// a090: 보유·대상 표시가 있는데 전부 탈락했으면 그 주기도 미관측으로 셈 — 표시가 없으면 기록을 비움.
 		o.settleUnobserved(ctx, &cycle)
@@ -569,6 +575,7 @@ func (o *ExitObserver) ObserveOnce(ctx context.Context) ExitCycle {
 			continue
 		}
 		cycle.Judged++
+		giveback.judged[state.position.ID] = quote
 		o.noteJudged(&cycle, state)
 		if err := o.judge(ctx, state, quote, observation, &cycle); err != nil && cycle.Err == nil {
 			cycle.Err = err
@@ -579,8 +586,6 @@ func (o *ExitObserver) ObserveOnce(ctx context.Context) ExitCycle {
 	o.reportSourceAge(ctx, &cycle, states, quotes)
 	// a090: 임계 판정 · 알림 · 강화는 모든 포지션 판정이 끝난 뒤 한 번 — 뒤 포지션의 손절 판정 앞에 서지 않음.
 	o.settleUnobserved(ctx, &cycle)
-	// a218 D5: 눌림 기록은 판정 · 보고 · 미관측 정산이 다 끝난 뒤 한 번(판정 tx 밖). 토글 판단 · 패닉 격리 · 실패 로그는 그 함수 안.
-	o.recordGivebackMarks(ctx, states, quotes, observation.at)
 	return cycle
 }
 

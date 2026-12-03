@@ -9,7 +9,6 @@ package engine
 
 import (
 	"context"
-	"strings"
 	"time"
 
 	"github.com/JungHoonGhae/tossinvest-cli/internal/clock"
@@ -57,10 +56,20 @@ func givebackMarksFor(m managed, quote observedQuote, at time.Time) []journal.Gi
 	return out
 }
 
-// recordGivebackMarks 는 이번 주기의 새 눌림 첫 통과를 전용 핸들로 한 번에 씀(ObserveOnce 끝, settleUnobserved 뒤 한 자리).
-// states 는 이번 주기 관리 목록(거절 행 포함) — 그 밖 포지션의 메모리 키는 지움. 메모리는 커밋 성공 뒤에만 더함.
-func (o *ExitObserver) recordGivebackMarks(ctx context.Context, states []managed, quotes map[string]observedQuote, at time.Time) {
-	if !o.opts.TrailingFloor || o.opts.GivebackMarks == nil {
+// givebackCycle 은 한 주기 눌림 기록의 입력임 — ObserveOnce 가 채우고 그 함수의 맨 마지막 defer 가 읽음(구현 리뷰 r1 P3-2 · P3-4).
+type givebackCycle struct {
+	// states 는 이번 주기 관리 목록(거절 행 포함) — 메모리 키 정리의 기준. nil 이면 작업 집합을 못 읽은 주기라 아무것도 안 함.
+	states []managed
+	// judged 는 판정에 들어간 포지션 id → 그 판정이 쓴 시세임(시세 없음 · 만료로 건너뛴 포지션은 없음).
+	judged map[string]observedQuote
+	// at 은 주기 관측 시각 — 시세에 FetchedAt 이 없을 때의 관측 시각.
+	at time.Time
+}
+
+// recordGivebackMarks 는 이번 주기의 새 눌림 첫 통과를 전용 핸들로 한 번에 씀(ObserveOnce 의 맨 마지막 defer — settleUnobserved ·
+// 주문 줄 · 보호 경보 뒤). 판정이 쓴 시세만, 그 주기 판정이 거절(alertRefused)된 포지션은 빼고 기록함. 메모리는 커밋 성공 뒤에만 더함.
+func (o *ExitObserver) recordGivebackMarks(ctx context.Context, g *givebackCycle) {
+	if !o.opts.TrailingFloor || o.opts.GivebackMarks == nil || g == nil || g.states == nil {
 		return // 꺼짐 = a218 이전 동작(쓰기 0) — 핸들도 토글이 참일 때만 열림
 	}
 	defer func() {
@@ -71,20 +80,18 @@ func (o *ExitObserver) recordGivebackMarks(ctx context.Context, states []managed
 	if o.givebackMarked == nil {
 		o.givebackMarked = map[givebackKey]bool{}
 	}
-	managedNow := make(map[string]bool, len(states))
+	managedNow := make(map[string]bool, len(g.states))
 	var fresh []journal.GivebackMark
-	for _, m := range states {
+	for _, m := range g.states {
 		managedNow[m.position.ID] = true
-		if m.identityErr != nil {
-			continue // 판정하지 않는(거절 · 격리) 행은 기록하지 않음
-		}
-		quote, ok := quotes[strings.ToUpper(strings.TrimSpace(m.position.Symbol))]
-		if !ok {
+		quote, judged := g.judged[m.position.ID]
+		// 판정에 안 들어간 포지션(시세 없음 · 만료)과 이번 판정이 거절된 포지션(신원 · 표 교체 · 평가 오류 — refused 래치)은 기록하지 않음.
+		if !judged || m.identityErr != nil || o.refused[m.position.ID] {
 			continue
 		}
 		observedAt := quote.FetchedAt
 		if observedAt.IsZero() {
-			observedAt = at
+			observedAt = g.at
 		}
 		for _, mark := range givebackMarksFor(m, quote, observedAt) {
 			if !o.givebackMarked[givebackKeyOf(mark)] {

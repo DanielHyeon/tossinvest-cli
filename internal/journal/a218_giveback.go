@@ -23,7 +23,7 @@ import (
 const GivebackBusyTimeout = 50 * time.Millisecond
 
 // schemaV38 은 눌림 첫 통과 표를 더함. 기존 표 · 색인 무편집. 「처음 지남」 은 PK 가 보장함 — 재편입(READOPT)은 같은 instance_seq 에서
-// lifecycle_generation 만 올리므로 그것까지 키에 넣음(r1 P2-3). 롤백 이미지(v37 이하)는 이 저널을 ErrSchemaTooNew 로 거부함(백업 복원 필요).
+// lifecycle_generation 만 올리므로 그것까지 키에 넣음(r1 P2-3). 쓰기는 그 PK 충돌만 DO NOTHING. 롤백 이미지(v37 이하)는 이 저널을 ErrSchemaTooNew 로 거부함(백업 복원 필요).
 const schemaV38 = `
 CREATE TABLE exit_giveback_marks (
 	position_id          TEXT NOT NULL,
@@ -71,7 +71,8 @@ func OpenGivebackMarks(ctx context.Context, path string) (*GivebackMarks, error)
 	return &GivebackMarks{db: db}, nil
 }
 
-// Record 는 이번 주기의 눌림 첫 통과를 한 tx 로 씀(INSERT OR IGNORE — 이미 있는 임계는 처음 값 유지). 실패면 아무것도 안 남음.
+// Record 는 이번 주기의 눌림 첫 통과를 한 tx 로 씀. 이미 있는 임계(PK 충돌)만 건너뛰어 처음 값을 유지하고, CHECK 위반 같은 다른 제약
+// 오류는 오류로 돌려줌(구현 리뷰 r1 P3-3 — INSERT OR IGNORE 는 CHECK 위반도 조용히 버림). 실패면 아무것도 안 남음.
 func (g *GivebackMarks) Record(ctx context.Context, marks []GivebackMark) error {
 	tx, err := g.db.BeginTx(ctx, nil)
 	if err != nil {
@@ -85,9 +86,10 @@ func (g *GivebackMarks) Record(ctx context.Context, marks []GivebackMark) error 
 		}
 	}()
 	for _, m := range marks {
-		if _, err := tx.ExecContext(ctx, `INSERT OR IGNORE INTO exit_giveback_marks
+		if _, err := tx.ExecContext(ctx, `INSERT INTO exit_giveback_marks
 			(position_id, instance_seq, lifecycle_generation, threshold_bp, high_water, observed_price, observed_at)
-			VALUES (?,?,?,?,?,?,?)`, m.PositionID, m.InstanceSeq, m.LifecycleGeneration, m.ThresholdBP, m.HighWater,
+			VALUES (?,?,?,?,?,?,?)
+			ON CONFLICT(position_id, instance_seq, lifecycle_generation, threshold_bp) DO NOTHING`, m.PositionID, m.InstanceSeq, m.LifecycleGeneration, m.ThresholdBP, m.HighWater,
 			m.ObservedPrice, RFC3339(m.ObservedAt)); err != nil {
 			return fmt.Errorf("journal: recording give-back marks: %w", err)
 		}

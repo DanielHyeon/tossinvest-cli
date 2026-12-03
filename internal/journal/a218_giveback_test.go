@@ -93,7 +93,7 @@ func TestA218MigrationV37ToV38AddsOnlyTheMarksTable(t *testing.T) {
 	}
 }
 
-// 시험 19 — 임계별 첫 통과 한 행(OR IGNORE — 처음 값 유지), 새 lifecycle_generation 은 새 행, 임계 밖 값은 저장 안 됨(CHECK).
+// 시험 19 — 임계별 첫 통과 한 행(PK 충돌 DO NOTHING — 처음 값 유지), 새 lifecycle_generation 은 새 행, 임계 밖 값은 tx 전체 거부.
 func TestA218GivebackMarksKeepTheFirstCrossingPerGeneration(t *testing.T) {
 	ctx := context.Background()
 	j := openTestJournal(t)
@@ -104,11 +104,11 @@ func TestA218GivebackMarksKeepTheFirstCrossingPerGeneration(t *testing.T) {
 	if err := marks.Record(ctx, []GivebackMark{a218Mark(1, 50, "72000"), a218Mark(2, 50, "72050")}); err != nil {
 		t.Fatal(err)
 	}
-	// INSERT OR IGNORE(design D5)는 CHECK 위반도 오류 없이 건너뜀 — 임계 밖 값은 저장되지 않음을 잼(엔진은 네 임계만 만듦).
-	if err := marks.Record(ctx, []GivebackMark{a218Mark(3, 50, "1"), a218Mark(3, 75, "1")}); err != nil {
-		t.Fatal(err)
+	// 구현 리뷰 r1 P3-3: PK 충돌만 DO NOTHING — 임계 밖 값(CHECK 위반)은 오류이고 그 tx 의 다른 행도 안 남음.
+	if err := marks.Record(ctx, []GivebackMark{a218Mark(3, 50, "1"), a218Mark(3, 75, "1")}); err == nil {
+		t.Fatal("a threshold outside 50 · 100 · 150 · 200 was accepted")
 	}
-	want := "1/50/72100,1/100/71700,2/50/72050,3/50/1"
+	want := "1/50/72100,1/100/71700,2/50/72050"
 	if got := strings.Join(a218MarkRows(t, j), ","); got != want {
 		t.Fatalf("rows = %s, want %s", got, want)
 	}

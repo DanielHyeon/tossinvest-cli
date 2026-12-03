@@ -55,12 +55,13 @@ MUTANTS = [
        expect="EQUIVALENT? — D4 가 서는 주기는 관측가 < 저장 보호선 ≤ 판정 입력이라 D1 의 「하한 < 관측가 ∧ 하한 > 보호선」 이 거짓"),
     m("M20", "토글 무시(항상 참)", [(TF, "if !o.opts.TrailingFloor || m.reJudge {", "if m.reJudge {")]),
     m("M22", "기록을 판정 경로 안으로(judge 에서 부름)", [
-        (EL, "\to.recordGivebackMarks(ctx, states, quotes, observation.at)\n", ""),
+        (EL, "\tdefer o.recordGivebackMarks(ctx, giveback)\n", ""),
         (EL, "\tm = o.raiseTrailingFloor(m, quote, breakEven)\n",
-         "\tm = o.raiseTrailingFloor(m, quote, breakEven)\n\to.recordGivebackMarks(ctx, []managed{m}, map[string]observedQuote{m.position.Symbol: quote}, observation.at)\n")]),
+         "\tm = o.raiseTrailingFloor(m, quote, breakEven)\n\to.recordGivebackMarks(ctx, &givebackCycle{states: []managed{m}, judged: map[string]observedQuote{m.position.ID: quote}, at: observation.at})\n")]),
     m("M23", "기록을 settleUnobserved 앞으로", [
-        (EL, "\to.settleUnobserved(ctx, &cycle)\n\t// a218 D5", "\to.recordGivebackMarks(ctx, states, quotes, observation.at)\n\to.settleUnobserved(ctx, &cycle)\n\t// a218 D5"),
-        (EL, "\to.recordGivebackMarks(ctx, states, quotes, observation.at)\n\treturn cycle", "\treturn cycle")]),
+        (EL, "\tdefer o.recordGivebackMarks(ctx, giveback)\n", ""),
+        (EL, "\to.settleUnobserved(ctx, &cycle)\n\treturn cycle\n}\n\n// managed is one position",
+         "\to.recordGivebackMarks(ctx, giveback)\n\to.settleUnobserved(ctx, &cycle)\n\treturn cycle\n}\n\n// managed is one position")]),
     m("M24", "전용 핸들 대신 판정 busy(5 s)", [(JG, "dsn(path, GivebackBusyTimeout)", "dsn(path, DefaultBusyTimeout)")], pkgs=JOURNAL, run=RUN_J),
     m("M25", "기록 tx 롤백 누락", [(JG, "\t\tif !committed {\n\t\t\t_ = tx.Rollback()\n\t\t}\n", "\t\t_ = committed\n")], pkgs=JOURNAL, run=RUN_J),
     m("M26", "커밋 전 메모리 집합 갱신", [(GB, "\tif err := o.opts.GivebackMarks.Record(ctx, fresh); err != nil {",
@@ -74,7 +75,7 @@ MUTANTS = [
                                                   "cmp, err := riskcalc.CompareDecimal(lock, func() string {\n\t\tif m.floorExpectedState != nil {\n\t\t\treturn m.floorExpectedState.Baseline\n\t\t}\n\t\treturn m.ladderFitBaseline()\n\t}())")]),
     m("M30", "기동 audit 행 제거", [(EG, "\tif _, err := auditLog.RecordChange(audit.ActionExitTrailingFloor, \"engine.exit_trailing_floor\",\n"
                                      "\t\tstrconv.FormatBool(cfg.Engine.ExitTrailingFloor), \"\"); err != nil {\n"
-                                     "\t\treturn nil, fmt.Errorf(\"engine: recording the automation-gate audit trail: %w\", err)\n\t}\n", "")]),
+                                     "\t\treturn nil, fmt.Errorf(\"engine: recording the engine.exit_trailing_floor audit row: %w\", err)\n\t}\n", "")]),
     m("M31", "토글 거짓에도 전용 핸들을 엶", [(GB, "if !on || c.Journal == nil {", "if c.Journal == nil {")]),
     m("M32", "Context.Close 가 전용 핸들을 안 닫음", [(EG, "\t\t_ = marks.Close()\n", "\t\t_ = marks\n")]),
     m("M33", "D4 가 표 교체 방어 비교값(a150 값)을 안 남김", [(TF, "\tm.trailing.fitBaseline = m.state.Baseline\n\tm.state = *m.floorExpectedState\n",
@@ -87,4 +88,22 @@ MUTANTS = [
 MUTANTS += [
     m("M08b", "W 를 본전만으로(컴파일되는 판)", [(TF, "floor, err := riskcalc.MaxDecimal(floorBreakEven, trail)",
                                           "floor, err := riskcalc.MaxDecimal(floorBreakEven, floorBreakEven)\n\t_ = trail")]),
+]
+
+# 구현 리뷰 r1 처분(Manager 2026-12-03) — P2-1 · P3-1 경계 등호, P3-2 판정한 것만, P3-3 CHECK 드러내기, P3-4 defer 순서.
+MUTANTS += [
+    m("M35", "D4 경계: 관측가 = 저장 보호선에서도 a150 하한을 뺌(>= → >)", [(TF,
+        "if below, err := riskcalc.CompareDecimal(quote.Price, m.floorExpectedState.Baseline); err != nil || below >= 0 {",
+        "if below, err := riskcalc.CompareDecimal(quote.Price, m.floorExpectedState.Baseline); err != nil || below > 0 {")]),
+    m("M36", "D1 경계: 하한 = 관측가도 적용(>= → >)", [(TF,
+        "if below, err := riskcalc.CompareDecimal(floor, quote.Price); err != nil || below >= 0 {",
+        "if below, err := riskcalc.CompareDecimal(floor, quote.Price); err != nil || below > 0 {")]),
+    m("M37", "이번 판정이 거절된 포지션도 기록", [(GB, "if !judged || m.identityErr != nil || o.refused[m.position.ID] {",
+                                         "if !judged || m.identityErr != nil {")]),
+    m("M39", "PK 충돌만이 아니라 CHECK 위반까지 조용히 버림(INSERT OR IGNORE)", [
+        (JG, "`INSERT INTO exit_giveback_marks", "`INSERT OR IGNORE INTO exit_giveback_marks"),
+        (JG, "\n\t\t\tON CONFLICT(position_id, instance_seq, lifecycle_generation, threshold_bp) DO NOTHING`", "`")], pkgs=JOURNAL, run=RUN_J),
+    m("M23b", "기록 defer 를 마지막에 등록(다른 주기 끝 defer 보다 먼저 돎)", [
+        (EL, "\tdefer o.recordGivebackMarks(ctx, giveback)\n", ""),
+        (EL, "\tdefer o.flushStrategyProtectionAlerts(ctx)\n", "\tdefer o.flushStrategyProtectionAlerts(ctx)\n\tdefer o.recordGivebackMarks(ctx, giveback)\n")]),
 ]

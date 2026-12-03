@@ -103,6 +103,10 @@ func TestA218OnlyAToggledKRJudgementTakesTheFloor(t *testing.T) {
 	if out := (&ExitObserver{opts: ExitObserverOptions{TrailingFloor: true}}).raiseTrailingFloor(armed, a218Quote("70600"), be); !reflect.DeepEqual(out, armed) {
 		t.Fatalf("a floor at or above the quote was applied: baseline %s", out.state.Baseline)
 	}
+	// 구현 리뷰 r1 P3-1 — 경계: 하한 = 관측가(72100 × 0.98 = 70658)도 「이상」 이라 올리지 않음.
+	if out := (&ExitObserver{opts: ExitObserverOptions{TrailingFloor: true}}).raiseTrailingFloor(armed, a218Quote("70658"), be); !reflect.DeepEqual(out, armed) {
+		t.Fatalf("a floor equal to the quote was applied: baseline %s", out.state.Baseline)
+	}
 	reJudge := armed
 	reJudge.reJudge = true
 	us := armed
@@ -287,11 +291,11 @@ func TestA218GivebackMemoryIsCommittedOnlyAndPruned(t *testing.T) {
 		GivebackLog: obs.NewLogger(obs.LogOptions{Writer: &logs, JSON: true})}}
 	at := time.Date(2026, 12, 3, 1, 0, 0, 0, time.UTC)
 	m := a218Managed("kr", "70000", "72100", "68000") // 70600 = 2.08% 눌림 → 50 · 100 · 150 · 200
-	quotes := map[string]observedQuote{"005930": a218Quote("70600")}
+	cycle := &givebackCycle{states: []managed{m}, judged: map[string]observedQuote{m.position.ID: a218Quote("70600")}, at: at}
 	if err := marks.Close(); err != nil {
 		t.Fatal(err)
 	}
-	o.recordGivebackMarks(ctx, []managed{m}, quotes, at)
+	o.recordGivebackMarks(ctx, cycle)
 	if len(o.givebackMarked) != 0 || !strings.Contains(logs.String(), string(obs.EventExitGivebackMarkFailed)) {
 		t.Fatalf("a failed write was remembered or not logged: memory=%d logs=%q", len(o.givebackMarked), logs.String())
 	}
@@ -303,26 +307,27 @@ func TestA218GivebackMemoryIsCommittedOnlyAndPruned(t *testing.T) {
 		t.Fatal(err)
 	}
 	o.opts.GivebackMarks = reopened
-	o.recordGivebackMarks(ctx, []managed{m}, quotes, at)
+	o.recordGivebackMarks(ctx, cycle)
 	if len(o.givebackMarked) != 4 {
 		t.Fatalf("memory = %d keys after a committed write, want 4", len(o.givebackMarked))
 	}
 	// 다시 쓰지 않음: 핸들을 닫아 두면 쓰기 시도는 곧 실패 줄 — 기억한 임계뿐이면 줄이 없어야 함.
 	_ = reopened.Close()
 	logs.Reset()
-	o.recordGivebackMarks(ctx, []managed{m}, quotes, at)
+	o.recordGivebackMarks(ctx, cycle)
 	if logs.Len() != 0 {
 		t.Fatalf("remembered thresholds were written again: %q", logs.String())
 	}
 	other := a218Managed("kr", "70000", "70000", "68000")
 	other.position.ID, other.state.PositionID = "a218-other", "a218-other"
-	o.recordGivebackMarks(ctx, []managed{other}, map[string]observedQuote{"005930": a218Quote("70000")}, at)
+	o.recordGivebackMarks(ctx, &givebackCycle{states: []managed{other}, judged: map[string]observedQuote{other.position.ID: a218Quote("70000")}, at: at})
 	if len(o.givebackMarked) != 0 {
 		t.Fatalf("keys of a position no longer managed were kept: %d", len(o.givebackMarked))
 	}
 }
 
-// 시험 19(구조) — 눌림 기록은 ObserveOnce 의 settleUnobserved 뒤 · return 앞 한 자리에서만 부름(판정 tx 밖 · 주기 끝).
+// 시험 19(구조) · 구현 리뷰 r1 P3-4 — 눌림 기록은 ObserveOnce 의 맨 처음 등록한 defer 한 자리에서만 부름: 그래서 settleUnobserved ·
+// 다른 주기 끝 defer(endExitOrderCycle · flushStrategyProtectionAlerts) 뒤 맨 마지막에 돎(판정 tx 밖).
 func TestA218GivebackRecordingRunsAfterTheCycleSettles(t *testing.T) {
 	files, err := filepath.Glob("*.go")
 	if err != nil {
@@ -354,16 +359,50 @@ func TestA218GivebackRecordingRunsAfterTheCycleSettles(t *testing.T) {
 			if !ok || fd.Name.Name != "ObserveOnce" {
 				continue
 			}
-			body := fd.Body.List
-			n := len(body)
-			if n < 3 || a218CalledName(body[n-3]) != "settleUnobserved" || a218CalledName(body[n-2]) != "recordGivebackMarks" {
-				t.Fatalf("ObserveOnce must end settleUnobserved → recordGivebackMarks → return, got %s → %s",
-					a218CalledName(body[n-3]), a218CalledName(body[n-2]))
+			var defers []string
+			for _, stmt := range fd.Body.List {
+				if d, ok := stmt.(*ast.DeferStmt); ok {
+					if sel, ok := d.Call.Fun.(*ast.SelectorExpr); ok {
+						defers = append(defers, sel.Sel.Name)
+					}
+				}
+			}
+			if len(defers) < 3 || defers[0] != "recordGivebackMarks" {
+				t.Fatalf("ObserveOnce defers = %v, want recordGivebackMarks registered first (so it runs last)", defers)
 			}
 		}
 	}
 	if calls != 1 {
 		t.Fatalf("recordGivebackMarks is called %d time(s) in production files, want exactly one", calls)
+	}
+}
+
+// 시험 19 · 구현 리뷰 r1 P3-2 — 판정에 안 들어간 포지션(시세 없음 · 만료)과 이번 판정이 거절된 포지션은 기록하지 않음.
+// 닫힌 핸들로 「쓰기 시도 = 실패 줄」 을 계측기로 씀(양성 대조군: 판정된 포지션이면 줄이 남).
+func TestA218GivebackMarksOnlyWhatWasJudged(t *testing.T) {
+	ctx := context.Background()
+	j, _, _, _ := a150ExitFixture(t)
+	marks, err := journal.OpenGivebackMarks(ctx, j.Path())
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = marks.Close()
+	at := time.Date(2026, 12, 3, 1, 0, 0, 0, time.UTC)
+	m := a218Managed("kr", "70000", "72100", "68000")
+	for name, tc := range map[string]struct {
+		judged, refused, attempt bool
+	}{"not judged": {false, false, false}, "refused this cycle": {true, true, false}, "judged (control)": {true, false, true}} {
+		var logs bytes.Buffer
+		o := &ExitObserver{opts: ExitObserverOptions{TrailingFloor: true, GivebackMarks: marks,
+			GivebackLog: obs.NewLogger(obs.LogOptions{Writer: &logs, JSON: true})}, refused: map[string]bool{m.position.ID: tc.refused}}
+		g := &givebackCycle{states: []managed{m}, judged: map[string]observedQuote{}, at: at}
+		if tc.judged {
+			g.judged[m.position.ID] = a218Quote("70600")
+		}
+		o.recordGivebackMarks(ctx, g)
+		if attempted := strings.Contains(logs.String(), string(obs.EventExitGivebackMarkFailed)); attempted != tc.attempt {
+			t.Errorf("%s: write attempted = %v, want %v", name, attempted, tc.attempt)
+		}
 	}
 }
 

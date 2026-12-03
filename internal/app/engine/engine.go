@@ -502,7 +502,7 @@ func NewContext(ctx context.Context, opts Options) (*Context, error) {
 	// a218 D6: KR 추적 손절 하한 토글의 audit — a197 과 같은 단계 · 같은 실패 의미(기록 못 하면 기동 거절, 값이 바뀐 기동만 한 행).
 	if _, err := auditLog.RecordChange(audit.ActionExitTrailingFloor, "engine.exit_trailing_floor",
 		strconv.FormatBool(cfg.Engine.ExitTrailingFloor), ""); err != nil {
-		return nil, fmt.Errorf("engine: recording the automation-gate audit trail: %w", err)
+		return nil, fmt.Errorf("engine: recording the engine.exit_trailing_floor audit row: %w", err)
 	}
 
 	// --- 1. account resolution (unconditional) ------------------------------
