@@ -2,7 +2,7 @@
 
 - Source: `internal/journal/a217_reapply_test.go` (620-661)
 - Qualified: `TestA217MigrationV36ToV37AddsOnlyTheCompanionTable`
-- Revision: `current` — 편집 후 판(a218 GREEN, HEAD `5f7fc848a` + 작업 트리), `source_sha256` 8a919d3d3f7f70f8…
+- Revision: `current` — 편집 후 판(a218 GREEN, HEAD `11c1df0c7` + 작업 트리), `source_sha256` 8a919d3d3f7f70f8…
 - AST evidence: `ast.json` — AST branches 8 · returns 1 · calls 29
 - Risk scan: `risk-pattern-report.md`
 - 시험 대응: `analysis/harness/btm-coverage-post.json`(편집 후 분기별 커버리지 실측, `harness/btm_coverage_post.py`). 손으로 고른 대응 0.

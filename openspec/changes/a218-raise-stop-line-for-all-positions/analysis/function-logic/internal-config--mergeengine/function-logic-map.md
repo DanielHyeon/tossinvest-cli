@@ -2,7 +2,7 @@
 
 - Source: `internal/config/engine.go` (355-403)
 - Qualified: `mergeEngine`
-- Revision: `current` — 편집 후 판(a218 GREEN, HEAD `5f7fc848a` + 작업 트리), `source_sha256` 630defb9b528ed4f…
+- Revision: `current` — 편집 후 판(a218 GREEN, HEAD `11c1df0c7` + 작업 트리), `source_sha256` 630defb9b528ed4f…
 - AST evidence: `ast.json` — AST branches 8 · returns 2 · calls 5
 - Risk scan: `risk-pattern-report.md`
 - 시험 대응: `analysis/harness/btm-coverage-post.json`(편집 후 분기별 커버리지 실측, `harness/btm_coverage_post.py`). 손으로 고른 대응 0.

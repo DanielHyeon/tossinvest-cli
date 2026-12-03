@@ -2,7 +2,7 @@
 
 - Source: `internal/app/engine/exitwiring.go` (319-373)
 - Qualified: `Context.ExitObserver`
-- Revision: `current` — 편집 후 판(a218 GREEN, HEAD `5f7fc848a` + 작업 트리), `source_sha256` 2124394e59bdd9a8…
+- Revision: `current` — 편집 후 판(a218 GREEN, HEAD `11c1df0c7` + 작업 트리), `source_sha256` 2124394e59bdd9a8…
 - AST evidence: `ast.json` — AST branches 6 · returns 4 · calls 8
 - Risk scan: `risk-pattern-report.md`
 - 시험 대응: `analysis/harness/btm-coverage-post.json`(편집 후 분기별 커버리지 실측, `harness/btm_coverage_post.py`). 손으로 고른 대응 0.

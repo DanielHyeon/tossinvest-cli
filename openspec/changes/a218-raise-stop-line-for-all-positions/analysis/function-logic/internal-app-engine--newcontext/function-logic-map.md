@@ -2,14 +2,14 @@
 
 - Source: `internal/app/engine/engine.go` (454-647)
 - Qualified: `NewContext`
-- Revision: `current` — 편집 후 판(a218 GREEN, HEAD `5f7fc848a` + 작업 트리), `source_sha256` ecf95dc35f1b6e64…
+- Revision: `current` — 편집 후 판(a218 GREEN, HEAD `11c1df0c7` + 작업 트리), `source_sha256` 8fa9190a93194878…
 - AST evidence: `ast.json` — AST branches 19 · returns 14 · calls 46
 - Risk scan: `risk-pattern-report.md`
 - 시험 대응: `analysis/harness/btm-coverage-post.json`(편집 후 분기별 커버리지 실측, `harness/btm_coverage_post.py`). 손으로 고른 대응 0.
 
 **역할.** 엔진 기동: 주문 경로 · audit 로그 · 게이트 상태 · 알림 해석 → 기동 audit(recordGateSettings + a197 행) → 계좌 · 저널 · 훅 · 게이트웨이 · Guardian · 인터록 → Context.
 
-**a218 편집(반영 — design 근거).** D6: a197 RecordChange 뒤 같은 모양 · 같은 실패 의미(기록 못 하면 기동 거절)의 `engine.exit_trailing_floor` RecordChange 한 갈래. a166 shapes.json 갱신(`analysis/render-hash/newcontext-shape-diff.txt`).
+**a218 편집(반영 — design 근거).** D6: a197 RecordChange 뒤 같은 모양 · 같은 실패 의미(기록 못 하면 기동 거절, 문구는 그 행 이름 — r1 P3-5)의 `engine.exit_trailing_floor` RecordChange 한 갈래. a166 shapes.json 갱신(`analysis/render-hash/newcontext-shape-diff.txt`).
 
 ## Inputs and invariants
 

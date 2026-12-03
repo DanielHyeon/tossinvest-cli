@@ -1,8 +1,8 @@
 # Function Logic Map: `ExitObserver.judge`
 
-- Source: `internal/app/engine/exitloop.go` (1025-1072)
+- Source: `internal/app/engine/exitloop.go` (1030-1077)
 - Qualified: `ExitObserver.judge`
-- Revision: `current` — 편집 후 판(a218 GREEN, HEAD `5f7fc848a` + 작업 트리), `source_sha256` b3a010efb14a844d…
+- Revision: `current` — 편집 후 판(a218 GREEN, HEAD `11c1df0c7` + 작업 트리), `source_sha256` 6524cf8cc25cb0c0…
 - AST evidence: `ast.json` — AST branches 9 · returns 7 · calls 10
 - Risk scan: `risk-pattern-report.md`
 - 시험 대응: `analysis/harness/btm-coverage-post.json`(편집 후 분기별 커버리지 실측, `harness/btm_coverage_post.py`). 손으로 고른 대응 0.
@@ -23,33 +23,33 @@
 
 ## Branches and early returns
 
-Exact AST return positions: 1028:3, 1035:3, 1039:3, 1053:4, 1061:3, 1068:3, 1070:3
+Exact AST return positions: 1033:3, 1040:3, 1044:3, 1058:4, 1066:3, 1073:3, 1075:3
 
 | Branch | Anchor | Condition(소스 원문) | Mutation/side effect | Return/error | Required test |
 |---|---|---|---|---|---|
-| B1 | `if at 1027:2` | `if !o.quoteUsable(quote) {` | 원문 참조(편집 후) | return(L1028) | 시험 없음(본문 미실행) — 조건만 평가: `TestTheLoopOpensTheExitStateOfANewlyHeldPosition`, `TestASuccessfulObservationStampsThePriceFreshness` |
-| B2 | `if at 1034:2` | `if o.noteHeldProposal(ctx, m) {` | 원문 참조(편집 후) | return(L1035) | 시험 없음(본문 미실행) — 조건만 평가: `TestTheLoopOpensTheExitStateOfANewlyHeldPosition`, `TestASuccessfulObservationStampsThePriceFreshness` |
-| B3 | `if at 1037:2` | `if m.identityErr != nil {` | 원문 참조(편집 후) | return(L1039) | 시험 없음(본문 미실행) — 조건만 평가: `TestTheLoopOpensTheExitStateOfANewlyHeldPosition`, `TestASuccessfulObservationStampsThePriceFreshness` |
-| B4 | `if at 1041:2` | `if m.reJudge {` | 원문 참조(편집 후) | — | 시험 없음(본문 미실행) — 조건만 평가: `TestTheLoopOpensTheExitStateOfANewlyHeldPosition`, `TestASuccessfulObservationStampsThePriceFreshness` |
-| B5 | `if at 1051:3` | `if err := o.opts.Journal.StampExitSnapshotQuarantineSelector(ctx,` | 원문 참조(편집 후) | return(L1053) | 시험 없음(후보 시험 중 이 분기에 닿는 것 0) |
-| B6 | `if at 1059:2` | `if err != nil {` | 원문 참조(편집 후) | return(L1061) | taken: `TestA218AnUnpricedBreakEvenIsRefusedAsBefore` |
-| B7 | `switch at 1066:2` | `switch m.state.PolicyKind {` | 원문 참조(편집 후) | — | 시험 없음(본문 미실행) — 조건만 평가: `TestTheLoopOpensTheExitStateOfANewlyHeldPosition`, `TestASuccessfulObservationStampsThePriceFreshness` |
-| B8 | `case at 1067:2` | `case journal.ExitPolicyLadder:` | 원문 참조(편집 후) | return(L1068) | taken: `TestARungTableSwappedUnderALivePositionIsRefused`, `TestARungTableShorterThanTheStoredIndexIsRefused` 외 20 |
-| B9 | `case at 1069:2` | `default:` | 원문 참조(편집 후) | return(L1070) | taken: `TestTheLoopOpensTheExitStateOfANewlyHeldPosition`, `TestASuccessfulObservationStampsThePriceFreshness` 외 45 |
+| B1 | `if at 1032:2` | `if !o.quoteUsable(quote) {` | 원문 참조(편집 후) | return(L1033) | 시험 없음(본문 미실행) — 조건만 평가: `TestTheLoopOpensTheExitStateOfANewlyHeldPosition`, `TestASuccessfulObservationStampsThePriceFreshness` |
+| B2 | `if at 1039:2` | `if o.noteHeldProposal(ctx, m) {` | 원문 참조(편집 후) | return(L1040) | 시험 없음(본문 미실행) — 조건만 평가: `TestTheLoopOpensTheExitStateOfANewlyHeldPosition`, `TestASuccessfulObservationStampsThePriceFreshness` |
+| B3 | `if at 1042:2` | `if m.identityErr != nil {` | 원문 참조(편집 후) | return(L1044) | 시험 없음(본문 미실행) — 조건만 평가: `TestTheLoopOpensTheExitStateOfANewlyHeldPosition`, `TestASuccessfulObservationStampsThePriceFreshness` |
+| B4 | `if at 1046:2` | `if m.reJudge {` | 원문 참조(편집 후) | — | 시험 없음(본문 미실행) — 조건만 평가: `TestTheLoopOpensTheExitStateOfANewlyHeldPosition`, `TestASuccessfulObservationStampsThePriceFreshness` |
+| B5 | `if at 1056:3` | `if err := o.opts.Journal.StampExitSnapshotQuarantineSelector(ctx,` | 원문 참조(편집 후) | return(L1058) | 시험 없음(후보 시험 중 이 분기에 닿는 것 0) |
+| B6 | `if at 1064:2` | `if err != nil {` | 원문 참조(편집 후) | return(L1066) | taken: `TestA218AnUnpricedBreakEvenIsRefusedAsBefore` |
+| B7 | `switch at 1071:2` | `switch m.state.PolicyKind {` | 원문 참조(편집 후) | — | 시험 없음(본문 미실행) — 조건만 평가: `TestTheLoopOpensTheExitStateOfANewlyHeldPosition`, `TestASuccessfulObservationStampsThePriceFreshness` |
+| B8 | `case at 1072:2` | `case journal.ExitPolicyLadder:` | 원문 참조(편집 후) | return(L1073) | taken: `TestARungTableSwappedUnderALivePositionIsRefused`, `TestARungTableShorterThanTheStoredIndexIsRefused` 외 21 |
+| B9 | `case at 1074:2` | `default:` | 원문 참조(편집 후) | return(L1075) | taken: `TestTheLoopOpensTheExitStateOfANewlyHeldPosition`, `TestASuccessfulObservationStampsThePriceFreshness` 외 45 |
 
 ## Calls and live bindings
 
 | Callee | Why called | Error/timeout/retry contract | Evidence |
 |---|---|---|---|
-| `o.quoteUsable` | 기계 열거(post-edit) | 원문 L1027 참조 | AST L1027 |
-| `o.noteHeldProposal` | 기계 열거(post-edit) | 원문 L1034 참조 | AST L1034 |
-| `o.alertRefused` | 기계 열거(post-edit) | 원문 L1038 참조 | AST L1038 |
-| `o.opts.Journal.StampExitSnapshotQuarantineSelector` | 기계 열거(post-edit) | 원문 L1051 참조 | AST L1051 |
-| `dropBreachedAdmittedFloor` | 기계 열거(post-edit) | 원문 L1057 참조 | AST L1057 |
-| `o.breakEven` | 기계 열거(post-edit) | 원문 L1058 참조 | AST L1058 |
-| `o.raiseTrailingFloor` | 기계 열거(post-edit) | 원문 L1064 참조 | AST L1064 |
-| `o.judgeLadder` | 기계 열거(post-edit) | 원문 L1068 참조 | AST L1068 |
-| `o.judgeRatchet` | 기계 열거(post-edit) | 원문 L1070 참조 | AST L1070 |
+| `o.quoteUsable` | 기계 열거(post-edit) | 원문 L1032 참조 | AST L1032 |
+| `o.noteHeldProposal` | 기계 열거(post-edit) | 원문 L1039 참조 | AST L1039 |
+| `o.alertRefused` | 기계 열거(post-edit) | 원문 L1043 참조 | AST L1043 |
+| `o.opts.Journal.StampExitSnapshotQuarantineSelector` | 기계 열거(post-edit) | 원문 L1056 참조 | AST L1056 |
+| `dropBreachedAdmittedFloor` | 기계 열거(post-edit) | 원문 L1062 참조 | AST L1062 |
+| `o.breakEven` | 기계 열거(post-edit) | 원문 L1063 참조 | AST L1063 |
+| `o.raiseTrailingFloor` | 기계 열거(post-edit) | 원문 L1069 참조 | AST L1069 |
+| `o.judgeLadder` | 기계 열거(post-edit) | 원문 L1073 참조 | AST L1073 |
+| `o.judgeRatchet` | 기계 열거(post-edit) | 원문 L1075 참조 | AST L1075 |
 
 ## State mutations and fallbacks
 

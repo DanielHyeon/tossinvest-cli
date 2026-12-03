@@ -1,0 +1,7 @@
+# 2026-12-03T19:41:49+09:00 · HEAD 11c1df0c7(구현 리뷰 r1 처분 뒤)
+$ go test -timeout 45m -count=1 -tags tossos_testseams ./internal/app/engine ./internal/journal ./internal/config ./internal/accountbudgetruntime
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	1102.471s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	1149.197s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/config	0.044s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/accountbudgetruntime	28.305s
+rc=0

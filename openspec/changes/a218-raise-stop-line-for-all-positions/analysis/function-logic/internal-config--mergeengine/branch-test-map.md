@@ -1,6 +1,6 @@
 # Branch Test Map: `mergeEngine`
 
-- Source: `internal/config/engine.go` (355-403) — 편집 후 판(a218 GREEN, HEAD `5f7fc848a` + 작업 트리). AST branches 8.
+- Source: `internal/config/engine.go` (355-403) — 편집 후 판(a218 GREEN, HEAD `11c1df0c7` + 작업 트리). AST branches 8.
 - RED observed: 그 분기를 타는 시험 중 `analysis/tdd/red.txt` 에 FAIL 로 적힌 a218 시험이 있으면 그 이름, 없으면 기존 동작(RED 대상 아님). GREEN 은 편집 후 커버리지 실측(`analysis/harness/btm-coverage-post.json` · `.log`).
 
 | Branch | Anchor | Scenario | Test | RED observed | GREEN observed |

@@ -51,3 +51,23 @@
 
 - 34/34 CAUGHT. 동작 시험으로 잡히지 않고 구조 핀으로만 잡힌 것: M19(동작 동등 — 위 사유). 컴파일로만 잡힌 M08 은 M08b 로 동작 확인.
 - M24 · M25 는 각각 5 s 대기 뒤 실패 — 전용 핸들 · defer 롤백이 「손절 루프가 기록 때문에 기다리지 않음」 의 유일한 근거임을 보임.
+
+## 구현 리뷰 r1 처분 뒤 재실행(HEAD `11c1df0c7` — `ledger-M22-M23-M23b-M26-M27b-M30-M35-M36-M37-M39.json` · `run-…log`)
+
+수리로 자리가 바뀐 변이(M22 · M23 · M26 · M27b · M30)는 새 자리로 다시 쟀고, 처분이 요구한 새 변이 M35 · M36 · M37 · M39 · M23b 를 더함. 나머지 변이 자리는 수리 뒤에도 바이트 같음(닿음 단언 통과).
+
+| ID | 변이 | 판정 | 잡은 시험(첫 줄) |
+|---|---|---|---|
+| M22 | 기록을 판정 경로 안으로(judge 에서 부름) | CAUGHT | `TestA163TheJudgementFunctionsRenderExactlyAsBeforeTheChange` |
+| M23 | 기록을 settleUnobserved 앞으로 | CAUGHT | `TestA218GivebackRecordingRunsAfterTheCycleSettles` |
+| M26 | 커밋 전 메모리 집합 갱신 | CAUGHT | `TestA218GivebackMemoryIsCommittedOnlyAndPruned` |
+| M27b | 엔진 메모리 키의 lifecycle_generation 제거 | CAUGHT | `TestA218GivebackMarksRecordEachFirstCrossingOnce` |
+| M30 | 기동 audit 행 제거 | CAUGHT | `TestA218StartupAuditsTheLoadedTrailingFloorToggle` |
+| M35 | D4 경계: 관측가 = 저장 보호선에서도 a150 하한을 뺌(>= → >) | CAUGHT | `TestA218ObservationAtTheStoredStopKeepsTheAdmittedFloor` |
+| M36 | D1 경계: 하한 = 관측가도 적용(>= → >) | CAUGHT | `TestA218OnlyAToggledKRJudgementTakesTheFloor` |
+| M37 | 이번 판정이 거절된 포지션도 기록 | CAUGHT | `TestA218GivebackMarksOnlyWhatWasJudged` |
+| M39 | PK 충돌만이 아니라 CHECK 위반까지 조용히 버림(INSERT OR IGNORE) | CAUGHT | `TestA218GivebackMarksKeepTheFirstCrossingPerGeneration` |
+| M23b | 기록 defer 를 마지막에 등록(다른 주기 끝 defer 보다 먼저 돎) | CAUGHT | `TestA218GivebackRecordingRunsAfterTheCycleSettles` |
+
+- **M35(D4 `below >= 0` → `> 0`) · M36(D1 `below >= 0` → `> 0`)**: 리뷰에서 생존했던 두 경계 변이 — 이제 각각 `TestA218ObservationAtTheStoredStopKeepsTheAdmittedFloor` · `TestA218OnlyAToggledKRJudgementTakesTheFloor` 가 잡음.
+- 합계: 1차 34 + 이번 새 변이 5 = 39 CAUGHT(구조로만 잡힌 동작 동등 M19 포함, not-applicable 2 — M14 · M21).

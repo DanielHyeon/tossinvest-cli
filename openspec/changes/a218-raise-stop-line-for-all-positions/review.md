@@ -129,3 +129,21 @@ N1 의 a150 쪽(a150 상향 + rung 승격 → 익절 소실, 기존 결함)은 �
   (`analysis/render-hash/newcontext-shape-diff.txt` — 렌더 도구 `shape.go.txt` 가 base 에서 커밋 값을 그대로 재현함을 확인). schema_test 표 목록 · a217 v37 상수 단언.
 - 시험 고정물 메모: a150 고정물로 관측자를 손으로 만들면 `ratchet` 설정 · `delayedSince` 맵이 비어 RATCHET 판정이 신원 오류로 거절되거나 정리 실패 경보에서
   nil map 패닉이 남 → `a218AdmittedObserver` 가 둘을 채움. 6p 의 pending 은 intent 가 있어야 정리 갈래가 풂(intent 없는 발의는 「살아 있을 수 있는 발의」 로 보류 — 기존 동작).
+
+## 구현 적대 리뷰 r1 (다른 컨텍스트, 2026-12-03, HEAD `3002b47fc`) — 판정 「고친 뒤 머지 가능」
+
+원문: `analysis/review/impl-r1.md` (P0 0 · P1 0 · P2 1 · P3 5).
+
+### 구현 리뷰 r1 처분(Manager 2026-12-03 — 전부 수용, 수리 커밋 `11c1df0c7`)
+
+| ID | 처분 | 반영 |
+|---|---|---|
+| P2-1 D4 경계(관측가 = 저장 보호선) 시험 없음 — 변이 `>=`→`>` 생존 | 수용(필수) | `TestA218ObservationAtTheStoredStopKeepsTheAdmittedFloor`(관측가 90 = 저장 보호선 → a150 하한 95 유지 · floor reconciliation 한 주기 · 다음 주기 무장). 변이 M35 |
+| P3-1 D1 경계(하한 = 관측가) 시험 없음 — 변이 생존 | 수용 | `TestA218OnlyAToggledKRJudgementTakesTheFloor` 에 함수 수준 단언(HW 72100 · 관측가 70658 → 무동작). 변이 M36 |
+| P3-2 눌림 기록이 판정에 안 쓰인 시세 · 거절된 포지션도 기록 | 수용 | ObserveOnce 순회가 판정 진입 자리에서 그 시세만 `givebackCycle.judged` 에 담고, 기록은 그 맵 + 이번 판정 거절(refused 래치) 제외. 시험 `TestA218GivebackMarksOnlyWhatWasJudged`. 변이 M37 |
+| P3-3 INSERT OR IGNORE 가 CHECK 위반을 버림 | 수용(Manager 결정) | `INSERT … ON CONFLICT(position_id, instance_seq, lifecycle_generation, threshold_bp) DO NOTHING` — 중복은 무시, 임계 밖 값은 오류 · tx 전체 롤백(journal 시험). 변이 M39 |
+| P3-4 기록이 주기 끝 defer(보호 경보 · 주문 줄)보다 먼저 돎 | 수용 | 기록을 ObserveOnce 의 맨 먼저 등록한 defer 로 — settleUnobserved 와 두 defer 뒤 맨 마지막. 구조 시험이 「첫 defer = recordGivebackMarks · 호출 자리 하나」 를 고정. 변이 M22 · M23 · M23b |
+| P3-5 기동 audit 실패 문구가 a197 복사 | 수용 | `engine: recording the engine.exit_trailing_floor audit row: %w`. a166 NewContext 모양 갱신(`analysis/render-hash/newcontext-shape-diff.txt`) |
+
+- 편집 함수 추가 없음(ObserveOnce · NewContext 는 이미 번들 대상) — 두 번들 포함 11 개를 편집 후 판으로 다시 만듦.
+- 앞 절 「구현 선택 (5)」(INSERT OR IGNORE)는 P3-3 으로 대체됨.

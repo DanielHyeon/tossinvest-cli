@@ -17,3 +17,14 @@
   strategyarbiter · strategyflow · strategyworker · weeklyvaluelane) — `go list -deps -test` 로 의존 0 확인.
 - `make gate` · `make sdd-sync` · `make sdd-check` · `--record-landing`: 종결(5.x) 범위라 안 돎.
 - 운영 저널 · 설정 · 콘솔 화면: 접근 안 함(합성 고정물만). 토글 flip · 배포 · 이미지 없음.
+
+## 구현 리뷰 r1 처분 뒤 재검증(`r1/`, HEAD `11c1df0c7` + 문서)
+
+| 파일 | 명령 | 결과 |
+|---|---|---|
+| `r1/selected-tests.txt` | 위 선택 시험과 같은 명령 | rc 0 |
+| `r1/tagged-engine-journal-config-budget.txt` | `go test -timeout 45m -count=1 -tags tossos_testseams ./internal/app/engine ./internal/journal ./internal/config ./internal/accountbudgetruntime` | rc 0 |
+| `r1/lint.txt` | `make lint` | rc 0 |
+| `r1/validate-and-analysis.txt` | openspec strict · check_analysis | valid · evidence complete |
+
+r1 뒤 미실행: 전체 무태그 `go test ./...` · cmd/tossctl · execgw · strategy 태그 시험은 다시 돌리지 않음(r1 수리는 engine · journal 파일만 바꿈 — 첫 검증은 위 표).

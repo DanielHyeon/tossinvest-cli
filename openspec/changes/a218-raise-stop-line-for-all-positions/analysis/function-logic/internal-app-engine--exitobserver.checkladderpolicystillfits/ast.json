@@ -1,16 +1,16 @@
 {
   "file": "internal/app/engine/exitloop.go",
-  "source_sha256": "b3a010efb14a844de2b60877be6454e7f0a827ae0e5bb1dc1addf565b8cb42d1",
+  "source_sha256": "6524cf8cc25cb0c0ec7b6f7531ce6c01eba6c028c9562704550631eb007b112d",
   "package": "engine",
   "function": "checkLadderPolicyStillFits",
   "receiver": "ExitObserver",
   "signature": "ExitObserver.checkLadderPolicyStillFits(params=2, results=1)",
   "start": {
-    "line": 1314,
+    "line": 1319,
     "column": 1
   },
   "end": {
-    "line": 1341,
+    "line": 1346,
     "column": 2
   },
   "branches": [
@@ -18,7 +18,7 @@
       "id": "B1",
       "kind": "if",
       "at": {
-        "line": 1316,
+        "line": 1321,
         "column": 2
       }
     },
@@ -26,7 +26,7 @@
       "id": "B2",
       "kind": "if",
       "at": {
-        "line": 1319,
+        "line": 1324,
         "column": 2
       }
     },
@@ -34,7 +34,7 @@
       "id": "B3",
       "kind": "if",
       "at": {
-        "line": 1326,
+        "line": 1331,
         "column": 2
       }
     },
@@ -42,7 +42,7 @@
       "id": "B4",
       "kind": "if",
       "at": {
-        "line": 1331,
+        "line": 1336,
         "column": 2
       }
     },
@@ -50,7 +50,7 @@
       "id": "B5",
       "kind": "if",
       "at": {
-        "line": 1334,
+        "line": 1339,
         "column": 2
       }
     }
@@ -59,21 +59,14 @@
     {
       "kind": "return",
       "at": {
-        "line": 1317,
+        "line": 1322,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 1320,
-        "column": 3
-      }
-    },
-    {
-      "kind": "return",
-      "at": {
-        "line": 1327,
+        "line": 1325,
         "column": 3
       }
     },
@@ -87,7 +80,7 @@
     {
       "kind": "return",
       "at": {
-        "line": 1335,
+        "line": 1337,
         "column": 3
       }
     },
@@ -95,6 +88,13 @@
       "kind": "return",
       "at": {
         "line": 1340,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 1345,
         "column": 2
       }
     }
@@ -103,7 +103,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1319,
+        "line": 1324,
         "column": 13
       },
       "text": "len"
@@ -111,7 +111,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1320,
+        "line": 1325,
         "column": 10
       },
       "text": "fmt.Errorf"
@@ -119,7 +119,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1323,
+        "line": 1328,
         "column": 25
       },
       "text": "len"
@@ -127,7 +127,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1325,
+        "line": 1330,
         "column": 15
       },
       "text": "exitpolicy.LockPrice"
@@ -135,7 +135,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1330,
+        "line": 1335,
         "column": 14
       },
       "text": "riskcalc.CompareDecimal"
@@ -143,7 +143,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1330,
+        "line": 1335,
         "column": 44
       },
       "text": "m.ladderFitBaseline"
@@ -151,7 +151,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1335,
+        "line": 1340,
         "column": 10
       },
       "text": "fmt.Errorf"
@@ -159,7 +159,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1338,
+        "line": 1343,
         "column": 31
       },
       "text": "m.ladderFitBaseline"
@@ -169,14 +169,7 @@
     {
       "kind": ":=",
       "at": {
-        "line": 1315,
-        "column": 2
-      }
-    },
-    {
-      "kind": ":=",
-      "at": {
-        "line": 1325,
+        "line": 1320,
         "column": 2
       }
     },
@@ -184,6 +177,13 @@
       "kind": ":=",
       "at": {
         "line": 1330,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 1335,
         "column": 2
       }
     }

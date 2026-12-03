@@ -2,7 +2,7 @@
 
 - Source: `internal/journal/schema_test.go` (78-410)
 - Qualified: `TestSchemaTablesAndColumns`
-- Revision: `current` — 편집 후 판(a218 GREEN, HEAD `5f7fc848a` + 작업 트리), `source_sha256` 8110945927aad14f…
+- Revision: `current` — 편집 후 판(a218 GREEN, HEAD `11c1df0c7` + 작업 트리), `source_sha256` 8110945927aad14f…
 - AST evidence: `ast.json` — AST branches 7 · returns 0 · calls 19
 - Risk scan: `risk-pattern-report.md`
 - 시험 대응: `analysis/harness/btm-coverage-post.json`(편집 후 분기별 커버리지 실측, `harness/btm_coverage_post.py`). 손으로 고른 대응 0.

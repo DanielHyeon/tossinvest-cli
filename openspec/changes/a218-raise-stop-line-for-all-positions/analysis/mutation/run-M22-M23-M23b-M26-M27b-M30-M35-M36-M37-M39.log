@@ -1,0 +1,93 @@
+# a218 mutation run · HEAD 11c1df0c763400d059100c514a4ee8a579396c0d · copy /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/mut/mut-164844 · 2026-12-03T19:27:58+0900
+## reach: 10 mutants, every site found exactly once
+## control go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine
+rc=0
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	43.242s
+
+## control go test -count=1 -tags tossos_testseams -run TestA218 ./internal/journal
+rc=0
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	1.639s
+
+## M22 CAUGHT rc=1
+$ go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine
+--- FAIL: TestA163TheJudgementFunctionsRenderExactlyAsBeforeTheChange (0.03s)
+    a163_judgement_pin_test.go:121: ExitObserver.judge renders 49b8ccec7c3f0708facfce07aa3b7d034a2d05901d2de73988cdf009c6d9a55c, want c594d1d25c4fa09dabc0fd08a98063248ed616007ae8b5ed36ab63a04c16ff1c — a163 must not change a judgement function (design D7)
+--- FAIL: TestA218GivebackRecordingRunsAfterTheCycleSettles (0.02s)
+    a218_trailing_floor_internal_test.go:371: ObserveOnce defers = [endExitOrderCycle flushStrategyProtectionAlerts], want recordGivebackMarks registered first (so it runs last)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	79.784s
+FAIL
+
+## M23 CAUGHT rc=1
+$ go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine
+--- FAIL: TestA218GivebackRecordingRunsAfterTheCycleSettles (0.01s)
+    a218_trailing_floor_internal_test.go:371: ObserveOnce defers = [endExitOrderCycle flushStrategyProtectionAlerts], want recordGivebackMarks registered first (so it runs last)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	86.993s
+FAIL
+
+## M26 CAUGHT rc=1
+$ go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine
+--- FAIL: TestA218GivebackMemoryIsCommittedOnlyAndPruned (1.00s)
+    a218_trailing_floor_internal_test.go:300: a failed write was remembered or not logged: memory=4 logs="{\"time\":\"2026-12-03T10:32:41.576496903Z\",\"level\":\"WARN\",\"msg\":\"exit.giveback_mark_failed\",\"event\":\"exit.giveback_mark_failed\",\"subject\":\"exit\",\"severity\":\"normal\",\"detail\":\"recording give-back marks failed; retried on the next cycle\"}\n"
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	83.150s
+FAIL
+
+## M27b CAUGHT rc=1
+$ go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine
+--- FAIL: TestA218GivebackMarksRecordEachFirstCrossingOnce (0.84s)
+    a218_trailing_floor_test.go:353: after a new lifecycle generation marks = [{50 1 72500 72100} {100 1 72500 71700} {150 1 72500 71300} {200 1 72500 71050}], want 50 · 100 · 150 again under generation 2
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	88.014s
+FAIL
+
+## M30 CAUGHT rc=1
+$ go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine
+--- FAIL: TestA218StartupAuditsTheLoadedTrailingFloorToggle (0.89s)
+    a218_trailing_floor_test.go:480: toggle audit rows = [], want the first start (→false) and the one change (false→true), none for the repeat
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	81.474s
+FAIL
+
+## M35 CAUGHT rc=1
+$ go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine
+--- FAIL: TestA218ObservationAtTheStoredStopKeepsTheAdmittedFloor (0.74s)
+    a218_admitted_floor_breach_test.go:172: observation at the stored stop: requests=0, want the admitted floor held for one reconciliation cycle
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	61.306s
+FAIL
+
+## M36 CAUGHT rc=1
+$ go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine
+--- FAIL: TestA218OnlyAToggledKRJudgementTakesTheFloor (0.00s)
+    a218_trailing_floor_internal_test.go:108: a floor equal to the quote was applied: baseline 70658
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	38.463s
+FAIL
+
+## M37 CAUGHT rc=1
+$ go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine
+--- FAIL: TestA218GivebackMarksOnlyWhatWasJudged (0.38s)
+    a218_trailing_floor_internal_test.go:404: refused this cycle: write attempted = true, want false
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	36.306s
+FAIL
+
+## M39 CAUGHT rc=1
+$ go test -count=1 -tags tossos_testseams -run TestA218 ./internal/journal
+--- FAIL: TestA218GivebackMarksKeepTheFirstCrossingPerGeneration (0.31s)
+    a218_giveback_test.go:109: a threshold outside 50 · 100 · 150 · 200 was accepted
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/journal	1.484s
+FAIL
+
+## M23b CAUGHT rc=1
+$ go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine
+--- FAIL: TestA218GivebackRecordingRunsAfterTheCycleSettles (0.01s)
+    a218_trailing_floor_internal_test.go:371: ObserveOnce defers = [endExitOrderCycle flushStrategyProtectionAlerts recordGivebackMarks], want recordGivebackMarks registered first (so it runs last)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	39.797s
+FAIL
+
+## Go tree unchanged: HEAD 11c1df0c763400d059100c514a4ee8a579396c0d → 11c1df0c763400d059100c514a4ee8a579396c0d, internal+cmd trees/status 840e36214184fb8f963f8018cee29717def3f6b6+d0b2bfa9e6e791509bbfd221e5abe33c8a1f127e/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
