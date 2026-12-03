@@ -1,0 +1,386 @@
+{
+  "file": "internal/app/engine/a218_trailing_floor_internal_test.go",
+  "source_sha256": "a68de173b6b9b90ae543ffd035f1ed08d3c34ab4a16843f6f1c5443f28c5e7b2",
+  "package": "engine",
+  "function": "TestA218OnlyAToggledKRJudgementTakesTheFloor",
+  "signature": "TestA218OnlyAToggledKRJudgementTakesTheFloor(params=1, results=0)",
+  "start": {
+    "line": 96,
+    "column": 1
+  },
+  "end": {
+    "line": 131,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 99,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 104,
+        "column": 2
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "if",
+      "at": {
+        "line": 108,
+        "column": 2
+      }
+    },
+    {
+      "id": "B4",
+      "kind": "range",
+      "at": {
+        "line": 115,
+        "column": 2
+      }
+    },
+    {
+      "id": "B5",
+      "kind": "if",
+      "at": {
+        "line": 120,
+        "column": 3
+      }
+    },
+    {
+      "id": "B6",
+      "kind": "if",
+      "at": {
+        "line": 125,
+        "column": 2
+      }
+    },
+    {
+      "id": "B7",
+      "kind": "if",
+      "at": {
+        "line": 128,
+        "column": 2
+      }
+    }
+  ],
+  "returns": null,
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 97,
+        "column": 8
+      },
+      "text": "a218BreakEven"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 98,
+        "column": 11
+      },
+      "text": "a218Managed"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 99,
+        "column": 12
+      },
+      "text": "raiseTrailingFloor"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 99,
+        "column": 102
+      },
+      "text": "a218Quote"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 100,
+        "column": 3
+      },
+      "text": "t.Fatalf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 104,
+        "column": 12
+      },
+      "text": "raiseTrailingFloor"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 104,
+        "column": 102
+      },
+      "text": "a218Quote"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 104,
+        "column": 128
+      },
+      "text": "reflect.DeepEqual"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 105,
+        "column": 3
+      },
+      "text": "t.Fatalf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 108,
+        "column": 12
+      },
+      "text": "raiseTrailingFloor"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 108,
+        "column": 102
+      },
+      "text": "a218Quote"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 108,
+        "column": 128
+      },
+      "text": "reflect.DeepEqual"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 109,
+        "column": 3
+      },
+      "text": "t.Fatalf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 120,
+        "column": 13
+      },
+      "text": "o.raiseTrailingFloor"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 120,
+        "column": 40
+      },
+      "text": "a218Quote"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 120,
+        "column": 66
+      },
+      "text": "reflect.DeepEqual"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 121,
+        "column": 4
+      },
+      "text": "t.Errorf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 124,
+        "column": 8
+      },
+      "text": "time.Date"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 125,
+        "column": 14
+      },
+      "text": "givebackMarksFor"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 125,
+        "column": 35
+      },
+      "text": "a218Quote"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 125,
+        "column": 60
+      },
+      "text": "len"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 126,
+        "column": 3
+      },
+      "text": "t.Fatalf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 128,
+        "column": 14
+      },
+      "text": "givebackMarksFor"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 128,
+        "column": 38
+      },
+      "text": "a218Quote"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 128,
+        "column": 63
+      },
+      "text": "len"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 129,
+        "column": 3
+      },
+      "text": "t.Fatalf"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 97,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 98,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 99,
+        "column": 5
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 104,
+        "column": 5
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 108,
+        "column": 5
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 111,
+        "column": 2
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 112,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 113,
+        "column": 2
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 114,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 119,
+        "column": 3
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 120,
+        "column": 6
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 124,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 125,
+        "column": 5
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 128,
+        "column": 5
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

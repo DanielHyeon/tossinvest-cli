@@ -9,8 +9,8 @@
 - [x] 1.1 change 디렉터리 · 증거(`analysis/evidence.md`, `analysis/ast-evidence/`, 커밋 `1306ac649`).
 - [x] 1.1b Manager OpenSpec — 사용자 결정 U1 · U2(2026-12-04).
 - [x] 1.2 Story `STORY-TOS-a219`(FEAT-TOS-009) 등록, registry · FEAT, tracker 재생성.
-- [ ] 1.3 편집 표면(`analysis/edit-surface.md`): 본전을 기록 경로로 넘기는 자리(`givebackCycle.judged`), `trailingFloorWatermark` 시그니처와 호출자 전수, 깨질 시험 · 구조 핀 전수(a163 · a166 포함 여부).
-- [ ] 1.4 편집 대상 기존 함수 FLM/BTM pre-edit 번들(gate ⑤).
+- [x] 1.3 편집 표면(`analysis/edit-surface.md`): 본전을 기록 경로로 넘기는 자리(`givebackCycle.judged`), `trailingFloorWatermark` 시그니처와 호출자 전수, 깨질 시험 · 구조 핀 전수(a163 · a166 포함 여부).
+- [x] 1.4 편집 대상 기존 함수 FLM/BTM pre-edit 번들(gate ⑤).
 - [ ] 1.5 `openspec validate --strict`, proposal-freeze 적대 리뷰(최대 2회) — `review.md`.
 - [ ] 1.6 Manager freeze.
 
