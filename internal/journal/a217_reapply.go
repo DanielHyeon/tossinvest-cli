@@ -83,7 +83,8 @@ func (s ExitState) ReapplyProgress() positionpolicy.ExitProgress {
 // 활성 판정 격리(F2 · G6)를 거부함. 쓰기 tx 에서도 부르므로 preview 뒤에 생긴 격리도 여기서 걸림(G2).
 func readReapplyExitTx(ctx context.Context, tx *sql.Tx, positionID string) (ExitState, error) {
 	result, err := scanExitStateResult(tx.QueryRowContext(ctx, exitStateSelect+` WHERE position_id=?`, positionID))
-	if errors.Is(err, sql.ErrNoRows) {
+	// scanExitStateResult 는 행 없음을 ErrExitStateNotFound 로 바꿔 돌려줌(gstack GS2) — 그 이름으로 분류함.
+	if errors.Is(err, ErrExitStateNotFound) {
 		return ExitState{}, fmt.Errorf("%w: %s has no exit state to re-apply", positionpolicy.ErrUnknownState, positionID)
 	}
 	if err != nil {

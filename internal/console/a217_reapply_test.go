@@ -24,10 +24,12 @@ import (
 
 // a217Commander 는 여러 행을 돌려주고, REAPPLY preview 에 설정한 Reapply 절을 실어 주는 가짜 엔진임.
 type a217Commander struct {
-	mu       sync.Mutex
-	states   []positionpolicy.State
-	reapply  *positionpolicy.ReapplyPreview
-	requests []positionpolicy.Request
+	mu      sync.Mutex
+	states  []positionpolicy.State
+	reapply *positionpolicy.ReapplyPreview
+	// lowerBaseline 이 있으면 하향 preview 가 그 시점의 다른 현재 보호선을 읽은 것처럼 함(gstack GS1).
+	lowerBaseline string
+	requests      []positionpolicy.Request
 }
 
 func (f *a217Commander) Runtime(context.Context) (positionpolicy.ManagementRuntime, error) {
@@ -59,6 +61,9 @@ func (f *a217Commander) Preview(_ context.Context, req positionpolicy.Request) (
 		section := *f.reapply
 		if req.LowersProtection() {
 			section.LowerProtection, section.AppliedProtection = true, section.ComputedProtection
+			if f.lowerBaseline != "" {
+				section.Before.Baseline = f.lowerBaseline
+			}
 			preview.Capability = "cap-lower"
 		}
 		preview.Reapply = &section
@@ -226,13 +231,13 @@ func TestA217PositionManagementDrawsOnlyEffectivePolicyCommands(t *testing.T) {
 	}
 }
 
-func a217PreviewPage(t *testing.T, reapply positionpolicy.ReapplyPreview) (string, *a217Commander) {
+func a217PreviewPage(t *testing.T, reapply positionpolicy.ReapplyPreview, lowerBaseline string) (string, *a217Commander) {
 	t.Helper()
 	dir := t.TempDir()
 	path := filepath.Join(dir, journal.DBFileName)
 	id := a217SeedAdopted(t, path, "100001", exitpolicy.CommonLadderBalanced, "10420", "10200", 2, false)
 	commander := &a217Commander{states: []positionpolicy.State{a217AdoptedState(id, "100001", exitpolicy.CommonLadderBalanced)},
-		reapply: &reapply}
+		reapply: &reapply, lowerBaseline: lowerBaseline}
 	h := newDashboardHarness(t, func(options *Options) {
 		options.PositionPolicies = commander
 		options.JournalPath = path
@@ -251,7 +256,7 @@ func TestA217ReapplyPreviewOffersKeepAndLowerAsSeparateChoices(t *testing.T) {
 		AppliedProtection: "10200", LoweringAvailable: true, LastObservedPrice: "10150", ProtectionAtOrAboveLast: true,
 		Before: positionpolicy.ExitProgress{PolicyID: exitpolicy.CommonLadderBalanced, Baseline: "10200", HighWater: "10420",
 			ActiveRung: 2, TakenRatioTotal: "0.4375", EntryPrice: "10000", InitialStop: "9500"},
-	})
+	}, "")
 	if len(commander.requests) != 2 || commander.requests[0].LowersProtection() || !commander.requests[1].LowersProtection() {
 		t.Fatalf("engine previews = %+v, want keep then a separate lower preview", commander.requests)
 	}
@@ -286,7 +291,7 @@ func TestA217ReapplyPreviewWithoutObservationSaysSo(t *testing.T) {
 		TargetPolicyID: exitpolicy.CommonLadderHybrid50, TargetActiveRung: 1, ComputedProtection: "10200",
 		AppliedProtection: "10200",
 		Before:            positionpolicy.ExitProgress{PolicyID: exitpolicy.CommonLadderBalanced, Baseline: "10200", HighWater: "10420", ActiveRung: 2},
-	})
+	}, "")
 	if len(commander.requests) != 1 {
 		t.Fatalf("engine previews = %d, want only the keep preview", len(commander.requests))
 	}
@@ -357,5 +362,18 @@ func TestA217UnconfirmedLowerSaysItIsAboutLowering(t *testing.T) {
 	h.Console.writePositionPolicyError(rec, fmt.Errorf("%w: remote", positionpolicy.ErrLowerProtectionConfirmationRequired))
 	if text := rec.Body.String(); rec.Code != 400 || !strings.Contains(text, "보호선 하향 확인 필요") || strings.Contains(text, "해제·재편입") {
 		t.Fatalf("lower confirmation refusal = %d %s", rec.Code, text)
+	}
+}
+
+// gstack GS1: 하향 위험 문구의 「현재 → 낮출 값」은 둘 다 하향 capability 가 묶인 하향 preview 의 값(같은 읽기 시점)이어야 함.
+func TestA217LowerWarningUsesTheLowerPreviewBaseline(t *testing.T) {
+	page, _ := a217PreviewPage(t, positionpolicy.ReapplyPreview{
+		TargetPolicyID: exitpolicy.CommonLadderHybrid50, TargetActiveRung: 1, ComputedProtection: "10120",
+		AppliedProtection: "10200", LoweringAvailable: true,
+		Before: positionpolicy.ExitProgress{PolicyID: exitpolicy.CommonLadderBalanced, Baseline: "10200", HighWater: "10420", ActiveRung: 2},
+	}, "10210")
+	text := html.UnescapeString(page)
+	if !strings.Contains(text, "보호선을 10210 → 10120 로 낮춘다") || strings.Contains(text, "보호선을 10200 → 10120") {
+		t.Fatalf("lower warning does not use the lower preview's baseline: %s", text)
 	}
 }

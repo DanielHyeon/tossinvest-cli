@@ -36,8 +36,9 @@
 - [x] 4.1 변이 원장(`analysis/mutation/`) — 최소: max 를 새 값으로(하향 무승인), generation 증가, high-water/taken 초기화, 하향 플래그 capability 결속 제거, preview-before 비교 제거, lifecycle version 판정 가드 제거, 엔진 판정이 version 을 안 싣게(nil), 행 없음을 nil 로 매핑, 격리 거부 제거, 격리 검사를 tx 밖(preview)으로 옮김, openState 경로 version 누락, FinalTakeFull 거부 제거, 사본 행 부분익절 대상 거부 제거, SEED→EVALUATED, OVERRIDE 가 사본 ID 를 받음, 기존 `position_policy_events` 로 REAPPLY 기록, provenance 검사 제거. 닿음 확인 · 무변이 대조군 GREEN 뒤.
 - [x] 4.2 선택 시험 원문, `make lint`, `make test-seams` 해당 패키지, `openspec validate --strict`, `check_analysis.py --change a217-…`. 미실행 범위 기록.
 - [x] 4.3 콘솔 실측(규칙 13): 임시 `TOSSOS_DATA_DIR` · 임시 `--config-dir` · 합성 저널로 콘솔을 띄워 편입 행 · 엔진 진입 행 · 하향 preview · 경고 렌더와 콘솔 오류 0 을 브라우저로 확인(주문 · 토글 · 승인 버튼 누르지 않음, 운영 콘솔 아님) — `analysis/verify/`.
-- [ ] 4.4 구현 적대 리뷰(다른 컨텍스트) → gstack review 1회 — `review.md`.
-  - r1 처분(Manager 2026-12-03, 셋 다 수용): R1(P2) legacy exit 행 REAPPLY 거부(`ErrReapplyLegacyExit` ⊂ ErrUnknownState, 콘솔 사유 줄, 시험 · 변이 M18) · R2(P3) exit 행 · REAPPLIED 시각 = apply 시점 서버 시각 · R3(P3) 하향 확인 누락 전용 오류 · 문구(`lower_confirmation_required`), AMBIGUOUS · UNKNOWN 행 문구 — 구현 완료. gstack review 남음.
+- [x] 4.4 구현 적대 리뷰(다른 컨텍스트) → gstack review 1회 — `review.md`.
+  - r1 처분(Manager 2026-12-03, 셋 다 수용): R1(P2) legacy exit 행 REAPPLY 거부(`ErrReapplyLegacyExit` ⊂ ErrUnknownState, 콘솔 사유 줄, 시험 · 변이 M18) · R2(P3) exit 행 · REAPPLIED 시각 = apply 시점 서버 시각 · R3(P3) 하향 확인 누락 전용 오류 · 문구(`lower_confirmation_required`), AMBIGUOUS · UNKNOWN 행 문구 — 구현 완료.
+  - gstack 처분(Manager 2026-12-03): GS1 수용(하향 위험 문구 「현재」 = 하향 preview 의 `Lower.Before.Baseline`, 렌더 시험) · GS2 수용(`ErrExitStateNotFound` → `ErrUnknownState`, 시험) · GS4 수용(`slices.Contains`) · GS3 코드 무변경 · issues I3 보강 — 구현 완료, 검증 원문 `analysis/verify-4.4.txt`.
 - [ ] 4.5 Manager 독립 검증.
 - [x] 4.6 `issues.md`: 범위 밖 후보(엔진 진입 포지션 재적용, RATCHET 재적용, OVERRIDE · INHERIT 명령 삭제, 판 비율 기준 rung 생략) 기록.
 

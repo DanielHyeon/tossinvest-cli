@@ -105,7 +105,7 @@ const positionPolicyTemplates = `
 <form method="post" action="/position-management/apply">
 <input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="capability" value="{{.Token}}">
 <button type="submit">보호선 유지하고 적용 ({{.Preview.Reapply.AppliedProtection}})</button></form>
-<p class="danger" role="alert"><strong>보호선 하향 위험.</strong> 보호선을 {{.Preview.Reapply.Before.Baseline}} → {{.Lower.AppliedProtection}} 로 낮춘다.
+<p class="danger" role="alert"><strong>보호선 하향 위험.</strong> 보호선을 {{.Lower.Before.Baseline}} → {{.Lower.AppliedProtection}} 로 낮춘다.
 이 화면을 읽고 최소 3초 후 명시적으로 체크한 뒤 진행하라. 문구 입력은 요구하지 않는다.</p>
 <form method="post" action="/position-management/apply">
 <input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="capability" value="{{.LowerToken}}">

@@ -9,6 +9,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy"
@@ -59,7 +60,7 @@ func (c *Console) reapplyActions(state positionpolicy.State, stored journal.Posi
 			continue // 현재 정책은 버튼도 사유도 없음.
 		}
 		if _, err := positionpolicy.PlanReapply(progress, target, false); err != nil {
-			if note := reapplyRefusalNote(err, target); !containsString(notes, note) {
+			if note := reapplyRefusalNote(err, target); !slices.Contains(notes, note) {
 				notes = append(notes, note)
 			}
 			continue
@@ -101,15 +102,6 @@ func reapplyTargetLabel(id string) string {
 		return policy.Label
 	}
 	return id
-}
-
-func containsString(values []string, value string) bool {
-	for _, v := range values {
-		if v == value {
-			return true
-		}
-	}
-	return false
 }
 
 // withReapplyLowerChoice 는 하향이 가능한 REAPPLY preview 에 「보호선 낮춰 적용」 capability 를 별도 엔진 preview 로 받아 붙임.

@@ -734,3 +734,16 @@ func TestA217ExitTimestampsAreTheApplyTime(t *testing.T) {
 		t.Fatalf("REAPPLIED event = %+v, want created_at %s", last, applyTime)
 	}
 }
+
+// gstack GS2: lifecycle 은 MANAGED 인데 exit 행이 없으면 분류 없는 오류가 아니라 ErrUnknownState(행 없음 이름으로 분류).
+func TestA217ManagedLifecycleWithoutExitRowIsUnknownState(t *testing.T) {
+	j := exitFixture(t)
+	a217Adopted(t, j, "p-a", 7, exitpolicy.CommonLadderBalanced)
+	if _, err := j.db.Exec(`INSERT INTO position_policy_lifecycles VALUES ('p-a',1,1,'MANAGED',NULL,'t0','t0');
+		DELETE FROM exit_events WHERE position_id='p-a'; DELETE FROM exit_states WHERE position_id='p-a'`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := j.PreviewPositionPolicy(context.Background(), a217Request(t, j, "p-a", exitpolicy.CommonLadderHybrid50, false)); !errors.Is(err, positionpolicy.ErrUnknownState) {
+		t.Fatalf("preview err = %v, want ErrUnknownState", err)
+	}
+}

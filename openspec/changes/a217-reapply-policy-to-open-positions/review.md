@@ -455,3 +455,9 @@ P0 · P1 · P2 없음.
 
 **blocker 없음** — 종결 진행 가능. GS1 · GS2 는 한 줄 수정 선택(하면 시험 1 개씩), GS3 는 issues.md I3 보강 권고, GS4 는 선택.
 확인 못 함: 전체 시험 · 게이트, 콘솔 재실측(4.3 산출물 신뢰), GS3 재현 탐침(코드 읽기 판정), Codex 외부 패스.
+
+### gstack 처분 반영 (구현자, 2026-12-03 — Manager: GS1 · GS2 · GS4 수용, GS3 issues)
+- GS1: 템플릿 하향 위험 문구를 `{{.Lower.Before.Baseline}} → {{.Lower.AppliedProtection}}` — 둘 다 하향 capability 가 묶인 하향 preview 값. 시험 `TestA217LowerWarningUsesTheLowerPreviewBaseline`.
+- GS2: `readReapplyExitTx` 의 행 없음 분류를 `errors.Is(err, ErrExitStateNotFound)` 로(도달 불가였던 `sql.ErrNoRows` 갈래 대체). 시험 `TestA217ManagedLifecycleWithoutExitRowIsUnknownState`.
+- GS4: `containsString` 삭제 → `slices.Contains`. GS3: 코드 무변경, issues I3 보강.
+- RED 원문 `analysis/tdd/red-gstack.txt`(수정 전 생산 코드 사본 + 새 시험 → 2 FAIL). 편집한 것은 새 파일 함수(`readReapplyExitTx` · `reapplyActions`)와 템플릿 상수뿐 — 기존 함수 번들 변화 없음.

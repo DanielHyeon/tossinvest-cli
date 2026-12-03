@@ -1,0 +1,11 @@
+# a217 gstack 처분 RED — 수정 전 생산 코드(HEAD 6945f21b5) + 새 시험만(GS4 는 동작 무관이라 시험 없음)
+--- FAIL: TestA217ManagedLifecycleWithoutExitRowIsUnknownState (0.29s)
+    a217_reapply_test.go:747: preview err = journal: reading the exit state to re-apply for p-a: journal: no exit state for that position, want ErrUnknownState
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/journal	0.307s
+--- FAIL: TestA217LowerWarningUsesTheLowerPreviewBaseline (0.31s)
+    a217_reapply_test.go:377: lower warning does not use the lower preview's baseline: 
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/console	0.332s
+FAIL
+rc=1
