@@ -5,12 +5,12 @@
   "intent": "active",
   "openspec": {
     "change_id": "a218-raise-stop-line-for-all-positions",
-    "path": "openspec/changes/a218-raise-stop-line-for-all-positions"
+    "path": "openspec/changes/archive/2026-12-03-a218-raise-stop-line-for-all-positions"
   },
   "found_by": {
     "date": "2026-12-03",
     "how": "사용자 지시(2026-12-03 「네 진행하세요 다른 모든 것들도 손절선을 올리도록」 · 「지금 내가 올랐다가 손해나는 케이스가 많았음」) 뒤 증거 수집에서 확인 — KR 에서 최대 상승폭 +3% 미만 거래는 결과가 있는 것이 전부 손실이었고, 첫 rung(+1.8%) 전에는 보호선이 오르지 않으며 첫 rung 잠금이 비용 포함 본전이 아니라 진입가다. 정책 표 수정은 열린 포지션에 닿지 않는다(identity 고정). a150 floor 보류는 가격 조건이 없어 이미 깨진 손절을 한 주기 늦추고 rung 승격이 겹치면 그 rung 익절이 영영 나오지 않는다.",
-    "record": "openspec/changes/a218-raise-stop-line-for-all-positions/analysis/evidence3.md"
+    "record": "openspec/changes/archive/2026-12-03-a218-raise-stop-line-for-all-positions/analysis/evidence3.md"
   },
   "acceptance": [
     "engine.exit_trailing_floor 가 참이면 KR LADDER · RATCHET 포지션(편입 · 엔진 진입 무관)에서 watermark = max(저장 고점, 관측가) 수익률이 +1.2% 이상일 때 하한 = max(비용 포함 본전, watermark × 0.98) 이 저장 보호선보다 높고 관측가보다 낮을 때만 판정 입력 보호선을 하한으로 올리고, 정상 판정 기록으로 단조 영속한다. 정책 identity · 진입가 · 초기 손절 · 고점 · rung · 익절 비율은 바뀌지 않는다.",
