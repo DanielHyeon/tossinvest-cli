@@ -164,7 +164,7 @@
     - STORY-TOS-a207 — 막힌 청산 재시도의 반복 판정은 압축 증거 행으로 기록하고, 막힘 해소를 한 번 알린다 — 재시도 빈도 · 즉시성은 그대로 [archived] → `a207-blocked-exit-retry-dedupe`
     - STORY-TOS-a211 — exit_events 정비는 확정되지 않은 주문 시도의 판정 행을 남기고 시작 audit 를 먼저 쓴다 [archived] → `a211-compaction-spares-unsettled-attempts`
     - STORY-TOS-a216 — 콘솔에서 고른 공통 익절·보호 정책이 config 에 저장되어 다음 엔진 기동에 닿고, 화면은 콘솔 선택 · 다음 기동 값 · 실행 중 엔진 값을 함께 보여 준다 [archived] → `a216-common-exit-policy-selection-reaches-the-engine`
-    - STORY-TOS-a217 — 직접 산(외부 편입) 종목의 열린 포지션에 고른 익절 정책을 진입가 · 고점 · 이미 한 익절을 유지한 채 다시 적용하고, 보호선은 명시 승인 없이 내려가지 않는다 [implemented] → `a217-reapply-policy-to-open-positions`
+    - STORY-TOS-a217 — 직접 산(외부 편입) 종목의 열린 포지션에 고른 익절 정책을 진입가 · 고점 · 이미 한 익절을 유지한 채 다시 적용하고, 보호선은 명시 승인 없이 내려가지 않는다 [archived] → `a217-reapply-policy-to-open-positions`
   - FEAT-TOS-012 — Mobile and service API [active]
     - STORY-TOS-a051 — Add a mobile-ready HTTP API daemon [archived] → `a051-add-httpapi-daemon`
     - STORY-TOS-HTTP2-BODYLESS — Accept bodyless HTTP/2 API reads [archived] → `fix-http2-bodyless-reads`

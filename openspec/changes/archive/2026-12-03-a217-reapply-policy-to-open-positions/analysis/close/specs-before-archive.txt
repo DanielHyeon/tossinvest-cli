@@ -1,0 +1,2 @@
+cd62cb1dde551ff30dfa8fd455197eca37299f13606c178a0cb89d52021bc60a  openspec/specs/operator-console/spec.md
+47e4357c1274516b2d10ec25f2efbe50b40a2288cbd20df614d71b83cfa77876  openspec/specs/position-exit-policy-management/spec.md
