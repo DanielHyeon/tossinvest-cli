@@ -41,5 +41,5 @@
 
 ## 5. 종결
 
-- [ ] 5.1 착지 기록 → origin/main merge → 완료 게이트(사용자 명시 요청 시) → archive → Story 경로 · PM sync.
+- [x] 5.1 착지 기록 → origin/main merge → 완료 게이트(사용자 명시 요청 시) → archive → Story 경로 · PM sync.
 - 5.2 (체크박스 아님) 운영 반영은 별도 사용자 승인: 스키마 v38(롤백 = 백업 복원 2 단계), 엔진 재기동 창, 토글 flip 은 사람이 직접.
