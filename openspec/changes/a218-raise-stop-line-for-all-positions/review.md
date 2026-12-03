@@ -58,3 +58,49 @@ N1 의 a150 쪽(a150 상향 + rung 승격 → 익절 소실, 기존 결함)은 �
 | P3-8 float 문구 | D1 정정 |
 
 **Manager freeze(2026-12-03)**: 리뷰 상한 2회 도달, P0 · P1 없음, 위 처분 반영 · strict valid. 3.x 착수 허가.
+
+## Pre-Edit Gate (task 2.1 — 구현자 Opus, 2026-12-03, HEAD `314dbfed8`)
+
+```text
+- change id / task id: a218-raise-stop-line-for-all-positions / 2.1 → 3.x
+- 편집할 기존 함수(본문) — 편집 전 번들은 analysis/function-logic/(1.4 + 이번 1 개):
+  engine  ExitObserver.judge(exitloop.go — B6 본전 앞에 D4 한 줄, B6 뒤 · B7 switch 앞에 D1 한 줄; 나머지 갈래 무편집),
+          ExitObserver.judgeLadder · ExitObserver.judgeRatchet(평가 실패 갈래 뒤 · clearRefused 앞에 D3 한 갈래 — 하한을 넣은
+            평가가 발의를 내거나 복구 선택이 거부하면 a218 이 바꾼 것만 되돌린 managed 로 같은 함수를 한 번 다시 부름(재귀 깊이 1 —
+            되돌린 값에는 a218 표지가 없음). 평가 입력 · 복구 정책은 재호출이 되돌린 m 으로 새로 만듦(하한 판 evaluation 을 넘기지 않음)),
+          ExitObserver.checkLadderPolicyStillFits(L1301 의 비교 대상 = managed 새 필드의 「a218 하한 전 값」, 비면 m.state.Baseline),
+          ExitObserver.ObserveOnce(settleUnobserved 뒤 · return 앞에 D5 호출 한 줄),
+          Context.ExitObserver(exitwiring.go — 토글 · 전용 핸들 · 로거 대입, 호출자 값과 무관하게 덮음),
+          NewContext(engine.go — a197 RecordChange 뒤에 같은 모양의 engine.exit_trailing_floor RecordChange 한 갈래),
+          Context.Close(engine.go — 저널 닫기 전에 전용 핸들 닫기 갈래 하나; 1.3 표면에 없던 함수 — D5 「종료에 닫음」 의 자리,
+            편집 전 번들을 이번에 만듦: internal-app-engine--context.close),
+  config  mergeEngine(a197 갈래 뒤 · automation_gate 조기 반환 앞에 raw.ExitTrailingFloor 갈래 하나),
+  journal 시험 TestSchemaTablesAndColumns(표 목록 한 줄), TestA217MigrationV36ToV37AddsOnlyTheCompanionTable(상수 단언 `SchemaVersion != 37` 항 삭제)
+- 편집 안 함: ExitObserver.record(번들 3.3 에서 삭제), workingSet(a090 census — managed 리터럴 키 지정이라 새 필드 무관), journal.Open
+  (단일 writer 주석은 함수 본문 안이라 편집하면 gate ⑤ 대상 — 예외 근거는 새 파일 internal/journal/a218_giveback.go 머리 주석에 적고
+  journal.go:170-174 를 가리킴), recordGateSettings(a163 · a208 끝 위치 핀), NewExitObserver(눌림 기록 메모리는 새 함수에서 지연 초기화)
+- 선언 · 상수 · 구조체 필드(함수 본문 아님): engine ExitObserverOptions.TrailingFloor · GivebackMarks · GivebackLog, ExitObserver 의 눌림
+  메모리 맵, managed 새 필드 하나(a218 표지 — 표 교체 방어 비교값 · 되돌림 값 · a218 이 울타리를 세웠는지), Context 의 전용 핸들 필드;
+  config Engine.ExitTrailingFloor · rawEngine.ExitTrailingFloor; journal SchemaVersion 38 · migrations 끝 원소; audit
+  ActionExitTrailingFloor; obs EventExitGivebackMarkFailed(normal); a163 렌더 해시 var(judge · judgeLadder · judgeRatchet) ·
+  a166 shapes.json NewContext 값(testdata)
+- 새 파일: internal/app/engine/a218_trailing_floor.go(상수 · D1 · D3 술어 · D4 · 되돌림), internal/app/engine/a218_giveback.go(D5 엔진 쪽 ·
+  Context 전용 핸들 열기), internal/journal/a218_giveback.go(v38 DDL · 전용 핸들 · tx), internal/exitpolicy/a218_scaled_price.go
+  (formatPrice 관례로 price × factor 를 내는 내보낸 래퍼 — D1 「exitpolicy 에 내보낸 래퍼」)
+- 불변식: (1) 토글 거짓이면 D1 · D3 · D5 경로 0(D1 함수 첫 줄 반환 → a218 표지 없음 → D3 갈래 거짓, 전용 핸들 안 엶 → D5 첫 줄 반환)
+  (2) 하한 < 이번 관측가 · 하한 > 판정 입력 보호선일 때만, KR 만, reJudge 주기 제외 (3) 정책 identity · 진입가 · 초기 손절 · 고점 · rung ·
+  익절 비율 · generation · 저장 line 무편집 (4) 하한은 발의 없고 복구 선택이 받는 주기에만 커밋, 되돌림은 a218 이 바꾼 것만(a150 값 ·
+  울타리 유지) (5) D4: 울타리 있고 관측가 < 저장 보호선이면 a150 하한 · 울타리를 빼고 판정(토글 무관), 표 교체 방어 비교값은 a150 값 유지
+  (6) 눌림 기록은 판정 tx 밖 · 주기 끝 한 번 · 전용 핸들(busy 50 ms) · defer 롤백 · recover · 커밋 뒤에만 메모리 갱신 · 실패는 로그만
+  (7) 기동 audit 은 값이 바뀐 기동만 한 행, 기록 실패면 기동 거절(a197 과 같은 의미)
+- CodeGraph / CGC: 1.3 edit-surface(rg 전수 — 대상 함수 생산 호출자 0~1). Context.Close 호출자: cmd/tossctl/engine.go:232 `defer ectx.Close()`
+  하나(rg). CodeGraphContext: not-applicable: CGC 미가동(2026-12-02)
+- FLM/BTM: analysis/function-logic/(편집 전 판 12 개) → 3.3 재생성
+- 실패 시험 선행: yes — analysis/tdd/red.txt(3.1; 6 · 6p 는 HEAD 원문 그대로에서 동작 RED)
+- 설정 · DB · journal 변경: 스키마 v37 → v38(동반 표 exit_giveback_marks 추가만, 기존 표 · 색인 무편집). rollback = 커밋 revert.
+  **배포 뒤 롤백은 백업 복원 2 단계** — v38 저널은 v37 이하 이미지가 ErrSchemaTooNew 로 거부하므로 마이그레이션 전 자동 백업으로 저널을
+  되돌린 뒤 롤백 이미지를 띄움(그 사이 눌림 기록은 사라짐). 설정 키 engine.exit_trailing_floor(기본 거짓, omitempty — 꺼짐이면 config show 바이트 무변)
+- upstream 상속 시험 영향: no(엔진 · 저널 TossOS 전용 경로). 토글 거짓 동작 = 편집 전 HEAD 골든 비교(시험 1)
+- 안전 불변식 §0: 통과 — 손절을 늦추는 경로 없음(D3 · D4 는 그 주기를 OFF 와 같게 만들거나 손절을 빠르게 함), 주문 · API 호출 추가 0,
+  토글 flip · 배포 없음
+```

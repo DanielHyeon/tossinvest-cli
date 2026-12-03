@@ -82,6 +82,13 @@ T = [
      [("`cfg`", "로드된 설정", "NewOrderPath", "audit 실패 → 기동 거절")],
      "불변식: audit 은 어떤 거절보다 먼저 기록, 기록 실패면 기동 거절.",
      "- Safe edit boundary: L499 와 계좌 해석(L507) 사이.\n- High-risk impact: 간접(기동 audit)."),
+    # 2.1(구현자, 2026-12-03) 추가 — D5 「핸들 수명은 엔진 저널과 같고 종료에 닫음」 의 닫는 자리. 1.3 편집 표면에 없던 함수라 편집 전에 번들을 만듦.
+    ("internal/app/engine/engine.go", "Context.Close",
+     "엔진 Context 의 종료: 저널 핸들을 떼어 내고(c.Journal = nil) 닫음.",
+     "D5: 저널을 닫기 전에 눌림 기록 전용 핸들(토글 참일 때만 열림, Context 필드)을 닫고 nil 로 비우는 갈래 하나. 저널 닫기 갈래는 무편집.",
+     [("`c`", "nil 또는 NewContext 결과", "NewContext", "B1 → nil 반환")],
+     "불변식: 여러 번 불러도 안전(필드를 nil 로 비운 뒤 닫음), 저널 닫기 오류만 반환.",
+     "- Safe edit boundary: B1 뒤 · `j := c.Journal` 앞.\n- High-risk impact: 간접(종료 순서 — 판정 경로 아님)."),
     ("internal/journal/schema_test.go", "TestSchemaTablesAndColumns",
      "저널의 모든 표 이름 · 주요 열을 고정하는 schema census 시험.",
      "D5(v38): 표 목록 `wantTables` 에 `exit_giveback_marks` 한 줄(사전순 자리).",

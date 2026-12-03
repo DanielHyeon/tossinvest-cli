@@ -1,0 +1,85 @@
+{
+  "file": "internal/app/engine/engine.go",
+  "source_sha256": "e22abfbdb6d047495f2bc7f861fcea308de23bec981e22ba177d9ee3f5969eff",
+  "package": "engine",
+  "function": "Close",
+  "receiver": "Context",
+  "signature": "Context.Close(params=0, results=1)",
+  "start": {
+    "line": 644,
+    "column": 1
+  },
+  "end": {
+    "line": 654,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 645,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 650,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 646,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 651,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 653,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 651,
+        "column": 10
+      },
+      "text": "j.Close"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 648,
+        "column": 2
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 649,
+        "column": 2
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}
