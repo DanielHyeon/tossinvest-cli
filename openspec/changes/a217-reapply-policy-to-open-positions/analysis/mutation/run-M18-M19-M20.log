@@ -1,0 +1,37 @@
+# a217 mutation run · HEAD aa29406ba7e07af4ad4fb3961afc5c3960c95c3a · copy /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/mut/mut-229701 · 2026-12-03T09:33:55+0900
+## control go test -count=1 -run TestA217 ./internal/positionpolicy ./internal/journal ./internal/app/engine
+rc=0
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/positionpolicy	0.003s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	8.214s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	2.361s
+
+## M18 CAUGHT rc=1
+$ go test -count=1 -run TestA217 ./internal/positionpolicy ./internal/journal ./internal/app/engine
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/positionpolicy	0.003s
+--- FAIL: TestA217LegacyExitRowIsRefusedAndStaysReadable (0.26s)
+    a217_reapply_test.go:696: preview err = <nil>, want ErrReapplyLegacyExit
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/journal	8.086s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	2.328s
+FAIL
+
+## M19 CAUGHT rc=1
+$ go test -count=1 -run TestA217 ./internal/positionpolicy ./internal/journal ./internal/app/engine
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/positionpolicy	0.004s
+--- FAIL: TestA217ExitTimestampsAreTheApplyTime (0.22s)
+    a217_reapply_test.go:727: exit updated_at = 2026-12-03T01:00:00Z, want apply time 2026-03-30T00:30:00Z
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/journal	8.091s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	2.279s
+FAIL
+
+## M20 CAUGHT rc=1
+$ go test -count=1 -run TestA217 ./internal/positionpolicy ./internal/journal ./internal/app/engine
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/positionpolicy	0.003s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	8.753s
+--- FAIL: TestA217UnconfirmedLowerIsTheLoweringRefusal (0.28s)
+    a217_reapply_test.go:321: unconfirmed lower err = position policy: dangerous lifecycle action requires confirmation
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	2.307s
+FAIL
+

@@ -32,3 +32,13 @@
 - M11(openState 경로 `Journal.ExitState` version 누락)은 엔진 시험(시험 18)만으로는 닿지 않음: 열린 exit 행이 없는 포지션에는 lifecycle 행이 생길 수 없어(OVERRIDE · INHERIT 는 MANAGED 필요, READOPT 는 exit 행 필요) openState 순간의 version 은 늘 0 이고, 그래서 누락해도 결과가 같음. 그 대신 journal 시험 7 이 `ExitState` 가 version 을 싣는다는 것을 직접 단언해 잡음(아래 「우연이 지키는 안전」 아님 — 읽기를 직접 고정).
 - M8(행 없음 → nil)은 lifecycle 행이 없는 포지션(시험 18 · 작업 집합 시험)에서 잡힘.
 - 변이는 a217 시험(-run TestA217)만으로 판정함 — 기존 시험이 추가로 잡는지는 재지 않음.
+
+## 구현 리뷰 r1 처분 변이 (HEAD `aa29406ba`, `A217_ONLY=M18,M19,M20` — `ledger-M18-M19-M20.json` · `run-M18-M19-M20.log`, 무변이 대조군 rc=0)
+
+| # | 변이 | 판정 | 첫 실패 시험 | 닿음 |
+|---|---|---|---|---|
+| M18 | legacy(v10 증거 없음) exit 행 거부 제거(R1) | **CAUGHT** | TestA217LegacyExitRowIsRefusedAndStaysReadable | 변이 사본에서 REAPPLY 가 거부 없이 진행(시험의 「err = nil, want ErrReapplyLegacyExit」) — 거부 갈래 자리를 지나감 |
+| M19 | exit 행 · REAPPLIED 시각을 preview 시각으로(R2) | **CAUGHT** | TestA217ExitTimestampsAreTheApplyTime | — |
+| M20 | 하향 확인 누락을 일반 확인 오류로(R3) | **CAUGHT** | TestA217UnconfirmedLowerIsTheLoweringRefusal | — |
+
+합계 22 개 전부 CAUGHT · SURVIVED 0.

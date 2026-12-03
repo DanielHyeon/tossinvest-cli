@@ -47,3 +47,19 @@ Change 'a217-reapply-policy-to-open-positions' is valid
 
 ## (7) positionpolicy 재실행 — HEAD 8b8837f96
 ok  	github.com/JungHoonGhae/tossinvest-cli/internal/positionpolicy	0.003s
+
+## (8) 구현 리뷰 r1 처분 뒤 — HEAD aa29406ba
+$ make lint
+rc=0
+$ go test -count=1 -timeout 30m -p 4 ./internal/positionpolicy ./internal/positionpolicyrpc ./internal/journal ./internal/app/engine ./internal/console
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/positionpolicy	0.004s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/positionpolicyrpc	0.022s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	952.901s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	775.631s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/console	107.074s
+rc=0
+$ check_analysis.py --change a217-…
+[logic-map] a217-reapply-policy-to-open-positions: base dace86eac447 → working tree (no landed-commit.txt in HEAD) required 23 function(s) — judged at HEAD aa29406ba7e0
+[logic-map] a217-reapply-policy-to-open-positions: evidence complete or diff-proven exempt
+rc=0
+# 이 처분 뒤 나머지 패키지(./... 의 그 밖)는 다시 돌리지 않음 — 바뀐 것은 위 5 패키지와 그 시험뿐(정본 · 콘솔 문구 · RPC 코드 한 개).
