@@ -121,6 +121,13 @@ func main() {
 	_, err = j.OpenExitState(ctx, journal.ExitStateSeed{PositionID: "p-a217-engine", PolicyKind: journal.ExitPolicyLadder,
 		PolicyID: exitpolicy.CommonLadderHybrid50, EntryPrice: "10000", InitialStop: "9500"})
 	must(err)
+	// H(4.4 재실측): v10 증거 없는 옛 편입 행 — 「판정 기록이 없는 옛 행」 사유(구현 리뷰 r1 R1).
+	hRow := adopt(ctx, j, "217008", exitpolicy.CommonLadderBalanced)
+	_, err = raw.Exec(`UPDATE exit_states SET snapshot_status=NULL, policy_version=NULL, policy_digest=NULL, snapshot_id=NULL,
+		decision_id=NULL, observation_id=NULL, position_generation=NULL, next_target=NULL, next_protection=NULL,
+		last_observation_source=NULL, last_observed_at=NULL, snapshot_action=NULL, snapshot_ratio=NULL, projected_quantity=NULL,
+		state_only=NULL, suppressed_reason=NULL, effective_snapshot_json=NULL WHERE position_id=?`, hRow.ID)
+	must(err)
 	must(raw.Close())
 
 	service, err := engine.NewPositionPolicyCommandService(&engine.Context{Journal: j}, clock.System())

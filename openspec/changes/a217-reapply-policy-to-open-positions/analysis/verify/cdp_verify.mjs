@@ -80,6 +80,14 @@ summary.freeInputs = await evaluate(`document.querySelectorAll('input[type=text]
 summary.steps.push({ step: 'lowering preview 217004 → 하이브리드 50', clicked: await clickPreview('217004', '지금 이 정책으로 바꾸기 · 하이브리드 50') });
 await shot('preview-lowering.png');
 summary.lowering = { url: await evaluate('location.pathname'), forms: await evaluate(formsExpr), text: await evaluate(`document.querySelector('main')?.innerText || document.body.innerText`) };
+if (process.env.A217_SHORT === '1') { // 4.4 재실측: 두 화면만(목록 · 하향 preview) — 경고 preview 는 누르지 않음
+  summary.events = events;
+  fs.writeFileSync(path.join(out, 'summary.json'), JSON.stringify(summary, null, 1));
+  ws.close(); chrome.kill('SIGTERM');
+  console.log(JSON.stringify({ rows: summary.rows.length, console: events.console.length, exceptions: events.exceptions.length,
+    log: events.log.length, failed: events.failedRequests.length, bad: events.badResponses.length, steps: summary.steps }));
+  process.exit(0);
+}
 await go(`${base}/position-management`);
 summary.steps.push({ step: 'warning preview 217005 → 균형형', clicked: await clickPreview('217005', '지금 이 정책으로 바꾸기 · 균형형') });
 await shot('preview-warning.png');

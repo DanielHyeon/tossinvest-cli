@@ -29,3 +29,10 @@
   `보호선 유지하고 적용 (10200)`(체크박스 없음) / `3초 확인 후 보호선 낮춰 적용 (10120)`(체크박스 `confirm`). 문구 입력 없음. 관측가 없음 문구.
 - 경고 preview(217005 → 균형형): 「적용하면 다음 관측 주기에 잔량 전량이 손절 매도될 수 있음(기준: 저장된 마지막 관측가 10050)」, 하향 없음 → 폼 하나.
 - 빈 effective 의 「저장된 정책 없음」은 이 합성 구성에 해당 행이 없어 브라우저로 보지 않음 — 콘솔 단위 시험(`TestA217PositionManagementDrawsOnlyEffectivePolicyCommands` 의 엔진 진입 행)이 고정.
+
+## 4.4 재실측(짧게 — 구현 리뷰 r1 R1 · gstack GS1 뒤, HEAD `c3181096f`, `A217_SHORT=1` → `out-4.4/`)
+- 두 화면만: `/position-management` 목록과 217004 하향 preview. 누른 것은 preview 버튼 하나(쓰기 없음). apply · 주문 · 토글 · 승인 버튼은 누르지 않음.
+- 콘솔 오류 · 예외 · Log 오류 · 실패 요청 · 4xx/5xx 모두 0.
+- 217008(v10 증거를 비운 옛 편입 행): 재적용 버튼 없음(해제만) · 사유 「판정 기록이 없는 옛 행 — 재적용 불가, 해제 · 재편입 사용」.
+- 하향 위험 문구: 「보호선을 10200 → 10120 로 낮춘다」(값은 하향 preview 의 `Lower.Before.Baseline` · `Lower.AppliedProtection` — 이 합성 구성에서는
+  두 preview 사이에 행이 안 움직여 유지 preview 값과 같음. 값이 다를 때의 출처는 `TestA217LowerWarningUsesTheLowerPreviewBaseline` 이 고정).
