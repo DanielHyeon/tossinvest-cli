@@ -93,6 +93,8 @@ func TestSchemaTablesAndColumns(t *testing.T) {
 		"entry_decision_observations",
 		"execution_corrections",
 		"exit_events",
+		// Schema v38 (a218 D5): 추적 하한 뒤 눌림 첫 통과 기록 — 정보성 동반 표, 판정 tx 밖에서만 씀.
+		"exit_giveback_marks",
 		"exit_snapshot_quarantines",
 		"exit_states",
 		"fill_events",

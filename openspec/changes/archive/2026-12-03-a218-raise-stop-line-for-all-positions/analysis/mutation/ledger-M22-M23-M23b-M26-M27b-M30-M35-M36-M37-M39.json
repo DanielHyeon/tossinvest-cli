@@ -1,0 +1,147 @@
+{
+ "head": "11c1df0c763400d059100c514a4ee8a579396c0d",
+ "copy": "/tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/mut/mut-164844",
+ "mutants": [
+  {
+   "id": "M22",
+   "what": "기록을 판정 경로 안으로(judge 에서 부름)",
+   "files": [
+    "internal/app/engine/exitloop.go"
+   ],
+   "cmd": "go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "expect": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA163TheJudgementFunctionsRenderExactlyAsBeforeTheChange (0.03s)",
+    "--- FAIL: TestA218GivebackRecordingRunsAfterTheCycleSettles (0.02s)"
+   ]
+  },
+  {
+   "id": "M23",
+   "what": "기록을 settleUnobserved 앞으로",
+   "files": [
+    "internal/app/engine/exitloop.go"
+   ],
+   "cmd": "go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "expect": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA218GivebackRecordingRunsAfterTheCycleSettles (0.01s)"
+   ]
+  },
+  {
+   "id": "M26",
+   "what": "커밋 전 메모리 집합 갱신",
+   "files": [
+    "internal/app/engine/a218_giveback.go"
+   ],
+   "cmd": "go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "expect": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA218GivebackMemoryIsCommittedOnlyAndPruned (1.00s)"
+   ]
+  },
+  {
+   "id": "M27b",
+   "what": "엔진 메모리 키의 lifecycle_generation 제거",
+   "files": [
+    "internal/app/engine/a218_giveback.go"
+   ],
+   "cmd": "go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "expect": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA218GivebackMarksRecordEachFirstCrossingOnce (0.84s)"
+   ]
+  },
+  {
+   "id": "M30",
+   "what": "기동 audit 행 제거",
+   "files": [
+    "internal/app/engine/engine.go"
+   ],
+   "cmd": "go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "expect": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA218StartupAuditsTheLoadedTrailingFloorToggle (0.89s)"
+   ]
+  },
+  {
+   "id": "M35",
+   "what": "D4 경계: 관측가 = 저장 보호선에서도 a150 하한을 뺌(>= → >)",
+   "files": [
+    "internal/app/engine/a218_trailing_floor.go"
+   ],
+   "cmd": "go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "expect": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA218ObservationAtTheStoredStopKeepsTheAdmittedFloor (0.74s)"
+   ]
+  },
+  {
+   "id": "M36",
+   "what": "D1 경계: 하한 = 관측가도 적용(>= → >)",
+   "files": [
+    "internal/app/engine/a218_trailing_floor.go"
+   ],
+   "cmd": "go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "expect": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA218OnlyAToggledKRJudgementTakesTheFloor (0.00s)"
+   ]
+  },
+  {
+   "id": "M37",
+   "what": "이번 판정이 거절된 포지션도 기록",
+   "files": [
+    "internal/app/engine/a218_giveback.go"
+   ],
+   "cmd": "go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "expect": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA218GivebackMarksOnlyWhatWasJudged (0.38s)"
+   ]
+  },
+  {
+   "id": "M39",
+   "what": "PK 충돌만이 아니라 CHECK 위반까지 조용히 버림(INSERT OR IGNORE)",
+   "files": [
+    "internal/journal/a218_giveback.go"
+   ],
+   "cmd": "go test -count=1 -tags tossos_testseams -run TestA218 ./internal/journal",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "expect": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA218GivebackMarksKeepTheFirstCrossingPerGeneration (0.31s)"
+   ]
+  },
+  {
+   "id": "M23b",
+   "what": "기록 defer 를 마지막에 등록(다른 주기 끝 defer 보다 먼저 돎)",
+   "files": [
+    "internal/app/engine/exitloop.go"
+   ],
+   "cmd": "go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "expect": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA218GivebackRecordingRunsAfterTheCycleSettles (0.01s)"
+   ]
+  }
+ ]
+}

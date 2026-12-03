@@ -215,6 +215,9 @@ const (
 	// EventExitSourceMissing 은 브로커 데이터 시각이 없거나 해독할 수 없는 관측의 일반 등급 알림임(a163 H4).
 	// Normal — critical 로 올리면 outbox 기록 실패가 진입 래치 · 모드 강화를 부름(보고 전용 신호가 진입을 막는 길, H2).
 	EventExitSourceMissing EventType = "exit.source_missing"
+	// EventExitGivebackMarkFailed 는 a218 눌림 기록(정보성 동반 표) 쓰기의 실패 · 거둔 패닉 줄임. Normal — 등급표에 넣지 않음:
+	// 기록은 판정 · 발의와 무관하고(다음 주기에 다시 시도), 가격 · 수량은 싣지 않음.
+	EventExitGivebackMarkFailed EventType = "exit.giveback_mark_failed"
 	// EventExitJudgementRefused is an evaluation that could not run at all — an
 	// invariant violation in the stored state, or a price the policy cannot use
 	// (exitpolicy.ErrRefused). CRITICAL, and distinct from "nothing to do": the

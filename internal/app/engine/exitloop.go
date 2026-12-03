@@ -261,6 +261,14 @@ type ExitObserverOptions struct {
 
 	// NewID mints intent ids. Defaults to 128 bits of randomness.
 	NewID func() string
+
+	// TrailingFloor 는 KR 추적 손절 하한 토글임(a218 design D6, 기본 false = 하한 · 재평가 · 눌림 기록 0 = a218 이전 동작).
+	// 생산 배선(Context.ExitObserver)이 로드된 설정으로 호출자 값과 무관하게 덮음. 기동 때만 읽음.
+	TrailingFloor bool
+	// GivebackMarks 는 a218 눌림 기록 전용 저널 핸들임(design D5 — busy 50 ms). 생산 배선이 토글 참일 때만 열어 넣음. nil 이면 기록 0.
+	GivebackMarks *journal.GivebackMarks
+	// GivebackLog 는 눌림 기록 실패 줄(고정 문구)만 받는 싱크임 — Log 는 생산에서 nil 이라 따로 둠(UnobservedLog 와 같은 이유).
+	GivebackLog *obs.Logger
 }
 
 // ExitObserver is the loop.
@@ -334,6 +342,13 @@ type ExitObserver struct {
 	refusalStreaks map[string]*refusalStreak
 	// unblockNotices 는 이 주기에 막힘이 풀린 포지션의 해소 알림임(a207 D6) — 확정 갈래는 넣기만 하고 주기 끝(endExitOrderCycle)이 넘김.
 	unblockNotices []obs.Event
+	// givebackMarked 는 a218 눌림 기록에서 커밋까지 끝난 (포지션 · instance · lifecycle generation · 임계) 키임 — 같은 주기 반복 쓰기를 줄임.
+	// 메모리 — 재시작하면 비고 저널의 PK 충돌 DO NOTHING(ON CONFLICT … DO NOTHING)이 중복을 막음. 같은 goroutine 소유 — 잠금 없음.
+	givebackMarked map[givebackKey]bool
+	// givebackFailClass · givebackFailRepeats · givebackFailLoggedAt 은 눌림 기록 실패 줄 묶기 상태임(a218 gstack 리뷰 P3-1, a218_giveback.go).
+	givebackFailClass    string
+	givebackFailRepeats  int
+	givebackFailLoggedAt time.Time
 }
 
 // NewExitObserver validates the wiring and snapshots the common selection used
@@ -498,12 +513,17 @@ type ExitCycle struct {
 // ObserveOnce runs one cycle. It is exported for the tests and for a tracer
 // run, which drives the loop by hand rather than by clock.
 func (o *ExitObserver) ObserveOnce(ctx context.Context) ExitCycle {
+	// a218 D5 · 구현 리뷰 r1 P3-4: 눌림 기록은 맨 먼저 등록한 defer — 그래서 모든 return 경로에서 판정 · 제출 · settleUnobserved ·
+	// 아래 두 defer(주문 줄 · 보호 경보) 뒤 맨 마지막에 돎. 입력은 아래 순회가 채움(판정에 들어간 포지션과 그 판정이 쓴 시세만).
+	giveback := &givebackCycle{judged: map[string]observedQuote{}}
+	defer o.recordGivebackMarks(ctx, giveback)
 	// a129: 이 주기의 청산 주문 줄 쓰기 · 체결 따라가기는 모든 return 경로에서 판정 · 제출 뒤에 돎(원장 읽기만, 브로커 호출 0).
 	defer o.endExitOrderCycle(ctx)
 	var cycle ExitCycle
 	o.protectionAlerts = nil
 	defer o.flushStrategyProtectionAlerts(ctx)
 	observation := cycleObservation{at: o.clk.Now().UTC()}
+	giveback.at = observation.at
 
 	if o.opts.SLO != nil && o.opts.SLO.FillDetectionBehind() {
 		// Yield the whole cycle, and let the outage clock keep running. See the
@@ -519,6 +539,7 @@ func (o *ExitObserver) ObserveOnce(ctx context.Context) ExitCycle {
 		cycle.Err = err
 		return cycle
 	}
+	giveback.states = states
 	if len(states) == 0 {
 		// a090: 보유·대상 표시가 있는데 전부 탈락했으면 그 주기도 미관측으로 셈 — 표시가 없으면 기록을 비움.
 		o.settleUnobserved(ctx, &cycle)
@@ -558,6 +579,7 @@ func (o *ExitObserver) ObserveOnce(ctx context.Context) ExitCycle {
 			continue
 		}
 		cycle.Judged++
+		giveback.judged[state.position.ID] = quote
 		o.noteJudged(&cycle, state)
 		if err := o.judge(ctx, state, quote, observation, &cycle); err != nil && cycle.Err == nil {
 			cycle.Err = err
@@ -589,6 +611,8 @@ type managed struct {
 	// with nothing judged and left its stop unevaluated until a human or a new
 	// binary revision (개정 2, D8).
 	reJudgeVersion int64
+	// trailing 은 이 주기 a218 추적 하한이 판정 입력에 한 일임(a218_trailing_floor.go — 표 교체 방어 비교값 · D3 되돌림 값 · 울타리 소유).
+	trailing trailingFloorMark
 }
 
 // workingSet reconciles the held positions with the exit states, opening the
@@ -1038,11 +1062,15 @@ func (o *ExitObserver) judge(ctx context.Context, m managed, quote observedQuote
 			return err
 		}
 	}
+	// a218 D4(토글 무관): 저장 손절선이 이미 깨진 주기는 a150 admitted floor 없이 판정 — 같은 주기에 손절을 무장함.
+	m = dropBreachedAdmittedFloor(m, quote)
 	breakEven, err := o.breakEven(m)
 	if err != nil {
 		o.alertRefused(ctx, m, err)
 		return nil
 	}
+	// a218 D1: KR 추적 하한 — 본전이 계산된 뒤에만, 토글 거짓 · 재판정 주기면 무동작.
+	m = o.raiseTrailingFloor(m, quote, breakEven)
 
 	switch m.state.PolicyKind {
 	case journal.ExitPolicyLadder:
@@ -1109,6 +1137,11 @@ func (o *ExitObserver) judgeRatchet(ctx context.Context, m managed, quote observ
 		o.alertRefused(ctx, m, err)
 		return nil
 	}
+	// a218 D3: 하한을 넣은 평가가 발의를 내거나 복구 선택이 거부하면 a218 이 바꾼 것만 되돌려 같은 관측가로 처음부터 다시 판정함
+	// (평가 입력 · 복구 정책 모두 되돌린 m 으로 새로 만듦 — 되돌린 m 에는 a218 표지가 없어 재귀는 한 번뿐).
+	if o.trailingFloorMustYield(m, snapshot) {
+		return o.judgeRatchet(ctx, m.withoutTrailingFloor(), quote, observation, breakEven, cycle)
+	}
 	o.clearRefused(m.position.ID)
 
 	snapshot = snapshot.ChangedFromState(m.state.HighWater, m.state.Baseline,
@@ -1174,6 +1207,10 @@ func (o *ExitObserver) judgeLadder(ctx context.Context, m managed, quote observe
 	if err != nil {
 		o.alertRefused(ctx, m, err)
 		return nil
+	}
+	// a218 D3: judgeRatchet 과 같음 — 하한은 발의 없고 복구 선택이 받는 주기에만 커밋.
+	if o.trailingFloorMustYield(m, snapshot) {
+		return o.judgeLadder(ctx, m.withoutTrailingFloor(), quote, observation, breakEven, cycle)
 	}
 	o.clearRefused(m.position.ID)
 
@@ -1298,7 +1335,8 @@ func (o *ExitObserver) checkLadderPolicyStillFits(m managed, ladder exitpolicy.L
 	if err != nil {
 		return err
 	}
-	cmp, err := riskcalc.CompareDecimal(lock, m.state.Baseline)
+	// a218 D2: 비교값은 a218 하한 전 값(a150 이 올렸으면 그 값) — 하한이 표 교체를 가리지 않게.
+	cmp, err := riskcalc.CompareDecimal(lock, m.ladderFitBaseline())
 	if err != nil {
 		return err
 	}
@@ -1306,7 +1344,7 @@ func (o *ExitObserver) checkLadderPolicyStillFits(m managed, ladder exitpolicy.L
 		return fmt.Errorf(
 			"position %s stands on rung %d, whose configured lock %s is above the baseline %s it should "+
 				"already have set; the rung table was replaced under a live position",
-			m.position.ID, rung, lock, m.state.Baseline)
+			m.position.ID, rung, lock, m.ladderFitBaseline())
 	}
 	return nil
 }

@@ -1,0 +1,117 @@
+{
+  "file": "internal/app/engine/exitloop.go",
+  "source_sha256": "e130c6d92e1156693355202f4fb920a54e5776e0a2caee7f655bcaa32cbf0f57",
+  "package": "engine",
+  "function": "breakEven",
+  "receiver": "ExitObserver",
+  "signature": "ExitObserver.breakEven(params=1, results=2)",
+  "start": {
+    "line": 1062,
+    "column": 1
+  },
+  "end": {
+    "line": 1072,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 1064,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 1068,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 1065,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 1069,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 1071,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 1063,
+        "column": 17
+      },
+      "text": "clock.ParseMarket"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1067,
+        "column": 14
+      },
+      "text": "strings.TrimSpace"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1068,
+        "column": 23
+      },
+      "text": "isZeroQuantity"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1069,
+        "column": 14
+      },
+      "text": "fmt.Errorf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1071,
+        "column": 9
+      },
+      "text": "o.opts.Costs.BreakEvenSellPrice"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 1063,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 1067,
+        "column": 2
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

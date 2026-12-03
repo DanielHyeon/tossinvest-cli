@@ -1,0 +1,242 @@
+{
+  "file": "internal/exitpolicy/decimal.go",
+  "source_sha256": "eded0b568d7c050b7249fb7ca92cebca1cb1cde5949540f2b7b490b740d77ca4",
+  "package": "exitpolicy",
+  "function": "exactDecimal",
+  "signature": "exactDecimal(params=1, results=2)",
+  "start": {
+    "line": 174,
+    "column": 1
+  },
+  "end": {
+    "line": 198,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "range",
+      "at": {
+        "line": 176,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "for",
+      "at": {
+        "line": 179,
+        "column": 3
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "if",
+      "at": {
+        "line": 181,
+        "column": 4
+      }
+    },
+    {
+      "id": "B4",
+      "kind": "if",
+      "at": {
+        "line": 187,
+        "column": 2
+      }
+    },
+    {
+      "id": "B5",
+      "kind": "if",
+      "at": {
+        "line": 194,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 188,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 197,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 175,
+        "column": 9
+      },
+      "text": "Set"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 175,
+        "column": 9
+      },
+      "text": "new"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 175,
+        "column": 26
+      },
+      "text": "r.Denom"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 177,
+        "column": 12
+      },
+      "text": "big.NewInt"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 178,
+        "column": 11
+      },
+      "text": "new"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 178,
+        "column": 25
+      },
+      "text": "new"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 180,
+        "column": 4
+      },
+      "text": "q.QuoRem"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 181,
+        "column": 7
+      },
+      "text": "m.Sign"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 184,
+        "column": 4
+      },
+      "text": "den.Set"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 187,
+        "column": 5
+      },
+      "text": "den.Cmp"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 187,
+        "column": 13
+      },
+      "text": "big.NewInt"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 193,
+        "column": 12
+      },
+      "text": "len"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 193,
+        "column": 16
+      },
+      "text": "String"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 193,
+        "column": 16
+      },
+      "text": "r.Denom"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 197,
+        "column": 9
+      },
+      "text": "trimDecimal"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 197,
+        "column": 21
+      },
+      "text": "r.FloatString"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 175,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 177,
+        "column": 3
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 178,
+        "column": 3
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 193,
+        "column": 2
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 195,
+        "column": 3
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}
