@@ -147,7 +147,7 @@ TossOS는 실제 돈을 다루는 자동매매 제품이다. 아래 규칙은 �
 1. docs/WORKFLOW.md → 이 문서 확인
 2. memory recall + openspec/specs/ + 진행 중 change 확인
 3. CodeGraph hard evidence + 현재 코드·기존 테스트 확인
-4. CodeGraphContext/GBrain 보조 문맥 교차검증
+4. CodeGraphContext 보조 문맥 교차검증
 5. 기존 함수 내부를 편집하거나 그 내부를 근거로 주장하면 Function Logic Map 작성
    (문서가 분기를 주장하는 시점이 이미 작성 시점이다 — 구현 task로 미루지 않는다)
 6. High-risk면 Pre-Edit 선언
@@ -240,8 +240,8 @@ TossOS는 실제 돈을 다루는 자동매매 제품이다. 아래 규칙은 �
   252,432,384 B(전: Manager `ls -la` 01:44 KST — 1.6.7 sync 훅 뒤 · `codegraph index` 전,
   후: `codegraph status` 의 240.74 MB 는 MiB 단위).
 - **codegraph 버전을 올린 뒤**에는 기댈 체크아웃마다 전체 재색인을 한다(`sync` 아님 — 1.6.3 릴리스
-  노트). 명령은 `docs/WORKFLOW.md` 「설치·동기화 명령」의 `make sdd-sync-full` 이 정본이다
-  (GBrain 단계를 피하는 변형도 거기 있다). 색인은 체크아웃마다(`<repo>/.codegraph/`, 연결 worktree 도
+  노트). 명령은 `docs/WORKFLOW.md` 「설치·동기화 명령」의 `make sdd-sync-full` 이 정본이다.
+  색인은 체크아웃마다(`<repo>/.codegraph/`, 연결 worktree 도
   각자)이고 바이너리와 `~/.codegraph/daemons/*.json` 등록부만 전역이다.
   재색인 뒤 MCP 서버를 새 버전으로 바꾼다. **새 Claude Code 세션을 연다**(실측 2026-12-02):
   primary checkout 에서 띄운 headless `claude -p` 가 `codegraph serve --mcp` 둘을 띄웠고 둘 다 exe 가
@@ -259,6 +259,6 @@ TossOS는 실제 돈을 다루는 자동매매 제품이다. 아래 규칙은 �
   01:47 KST 에 SIGTERM 됐다(`.codegraph/daemon.log`). **MCP 오류 문구만으로 색인 없음을 결론내지 않는다 —
   먼저 CLI 로 판별한다**: `codegraph status .` 가 통계를 내고 `.codegraph/codegraph.db` 가 있으면 색인은
   있다. 정말 없으면(새 worktree 등) `codegraph init` 을 직접 부르지 말고 위 정본 명령을 쓴다(`.codegraph/`
-  가 없으면 그 명령이 `init` 을 부른다, `tools/sdd/sdd_sync.py:148-153`). 그다음 재연결하거나 새 세션을
+  가 없으면 그 명령이 `init` 을 부른다, `tools/sdd/sdd_sync.py:39-44`). 그다음 재연결하거나 새 세션을
   연다. 1.6.3 릴리스 노트는 세션 중 업그레이드가 새 버전으로 넘어간다고 하므로 이후 업그레이드는 다르게
   동작할 수 있다.

@@ -305,10 +305,9 @@ class SDDDoctorTests(unittest.TestCase):
         with mock.patch.dict(os.environ, {"TOSSOS_CGC_ENABLED": "1"}), mock.patch(
             "sdd_sync.shutil.which", return_value=None
         ):
-            failures = sdd_sync.sync(include_gbrain=True)
-        self.assertIn("codegraph missing", failures)
-        self.assertIn("codegraphcontext missing", failures)
-        self.assertIn("gbrain missing", failures)
+            failures = sdd_sync.sync()
+        # 색인 단계는 codegraph · CGC 둘뿐이므로 실패 목록도 그 둘뿐임(a214).
+        self.assertEqual(failures, ["codegraph missing", "codegraphcontext missing"])
 
 
 if __name__ == "__main__":

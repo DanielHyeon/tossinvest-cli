@@ -11,7 +11,6 @@
       "Bash(codegraph callees *)",
       "Bash(codegraph impact *)",
       "Bash(codegraph node *)",
-      "Bash(python3 tools/sdd/gbrain_project.py search *)",
       "mcp__codegraph__codegraph_callers",
       "mcp__codegraph__codegraph_impact",
       "mcp__codegraph__codegraph_node"

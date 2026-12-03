@@ -1,0 +1,2 @@
+750166340b88a28eb59c81e36cf3d034d0896541c487e80cded0fa63480548c5  openspec/specs/sdd-workflow/spec.md
+ls: cannot access 'openspec/specs/gbrain-codex-mcp-startup': No such file or directory

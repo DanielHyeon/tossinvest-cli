@@ -167,7 +167,7 @@ sdd-check-ci:
 # 위 부분집합 + 러너로 옮길 수 없는 둘. 옮길 수 없다는 것은 측정한 것이다
 # (2026-09-02, 외부 도구를 지운 PATH 와 depth-1 클론에서 각각 exit 1):
 #
-#   sdd-doctor               — rtk·openspec·codegraph·gbrain 등 로컬 설치 도구를 본다
+#   sdd-doctor               — rtk·openspec·codegraph 등 로컬 설치 도구를 본다
 #   check_index_freshness.py — codegraph 실행 파일과 gitignore 된 `.sdd/index-state.json`
 #                              을 본다. 그 파일은 worktree 마다 다르므로 checkout 에 없다.
 sdd-check: sdd-doctor

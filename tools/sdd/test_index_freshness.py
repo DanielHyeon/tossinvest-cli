@@ -24,7 +24,7 @@ class IndexFreshnessTests(unittest.TestCase):
             root = Path(tmp)
             errors, warnings = freshness.check(root)
             self.assertTrue(any("CodeGraph" in error for error in errors))
-            self.assertEqual(len(warnings), 2)
+            self.assertEqual(warnings, ["codegraphcontext advisory index is missing or stale"])
 
     def test_recorded_hard_index_passes_with_stale_advisory_warning(self) -> None:
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(
@@ -44,4 +44,4 @@ class IndexFreshnessTests(unittest.TestCase):
             freshness.record_index_state({"codegraph"}, root, state)
             errors, warnings = freshness.check(root, state)
             self.assertEqual(errors, [])
-            self.assertEqual(len(warnings), 2)
+            self.assertEqual(warnings, ["codegraphcontext advisory index is missing or stale"])

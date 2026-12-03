@@ -19,7 +19,6 @@ TOOLS = {
     "codegraphcontext": ("codegraphcontext", "--help"),
     "create-context-graph": ("create-context-graph", "--version"),
     "ast-grep": ("ast-grep", "--version"),
-    "gbrain": ("gbrain", "--version"),
     "docker": ("docker", "--version"),
 }
 # 없어도 doctor 를 실패시키지 않는 선택 도구(WARN 표시) — CGC 는 a212 부터 선택 계층임.
@@ -31,8 +30,6 @@ FILES = (
     ".claude/settings.json",
     ".githooks/pre-commit",
     ".githooks/post-commit",
-    ".gbrain-source",
-    "tools/sdd/gbrain_project.py",
     "tools/sdd-history/refresh_indexes.py",
 )
 

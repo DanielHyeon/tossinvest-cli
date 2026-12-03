@@ -1,0 +1,186 @@
+# a214 RED — 편집 전 HEAD 7b9aed864f83a2b1f064f61c6bd2a1fdc834367a, 2026-12-03T02:31:00+09:00, Python 3.12.3
+$ cd tools/sdd && python3 -m unittest -v test_sdd_without_gbrain
+test_claude_mcp_registers_no_gbrain_server (test_sdd_without_gbrain.AgentConfigWithoutGBrainTest.test_claude_mcp_registers_no_gbrain_server) ... FAIL
+test_claude_settings_allow_no_gbrain_command (test_sdd_without_gbrain.AgentConfigWithoutGBrainTest.test_claude_settings_allow_no_gbrain_command) ... FAIL
+test_codex_config_registers_no_gbrain_server (test_sdd_without_gbrain.AgentConfigWithoutGBrainTest.test_codex_config_registers_no_gbrain_server) ... FAIL
+test_doctor_passes_without_gbrain_or_its_source_file (test_sdd_without_gbrain.DoctorWithoutGBrainTest.test_doctor_passes_without_gbrain_or_its_source_file) ... FAIL
+test_a_fresh_hard_index_passes_without_any_gbrain_warning (test_sdd_without_gbrain.FreshnessWithoutGBrainTest.test_a_fresh_hard_index_passes_without_any_gbrain_warning) ... FAIL
+test_a_stale_hard_index_still_fails (test_sdd_without_gbrain.FreshnessWithoutGBrainTest.test_a_stale_hard_index_still_fails) ... FAIL
+test_a_missing_codegraph_still_fails (test_sdd_without_gbrain.SyncWithoutGBrainTest.test_a_missing_codegraph_still_fails) ... FAIL
+test_gbrain_missing_from_path_is_not_a_failure (test_sdd_without_gbrain.SyncWithoutGBrainTest.test_gbrain_missing_from_path_is_not_a_failure) ... FAIL
+test_gbrain_on_path_is_never_called (test_sdd_without_gbrain.SyncWithoutGBrainTest.test_gbrain_on_path_is_never_called) ... ERROR
+test_the_removed_no_gbrain_flag_is_rejected (test_sdd_without_gbrain.SyncWithoutGBrainTest.test_the_removed_no_gbrain_flag_is_rejected) ... FAIL
+
+======================================================================
+ERROR: test_gbrain_on_path_is_never_called (test_sdd_without_gbrain.SyncWithoutGBrainTest.test_gbrain_on_path_is_never_called)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/daniel/tossos-work/a214/tools/sdd/test_sdd_without_gbrain.py", line 62, in test_gbrain_on_path_is_never_called
+    failures, commands, recorded = self.sync_in(Path(tmp), lambda name: f"/usr/bin/{name}")
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/daniel/tossos-work/a214/tools/sdd/test_sdd_without_gbrain.py", line 45, in sync_in
+    failures = sdd_sync.sync()
+               ^^^^^^^^^^^^^^^
+  File "/home/daniel/tossos-work/a214/tools/sdd/sdd_sync.py", line 202, in sync
+    source = (ROOT / ".gbrain-source").read_text(encoding="utf-8").strip()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1029, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1015, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmp20s69dnc/.gbrain-source'
+
+======================================================================
+FAIL: test_claude_mcp_registers_no_gbrain_server (test_sdd_without_gbrain.AgentConfigWithoutGBrainTest.test_claude_mcp_registers_no_gbrain_server)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/daniel/tossos-work/a214/tools/sdd/test_sdd_without_gbrain.py", line 150, in test_claude_mcp_registers_no_gbrain_server
+    self.assertNotIn("gbrain", json.dumps(servers).lower())
+AssertionError: 'gbrain' unexpectedly found in '{"codegraph": {"command": "codegraph", "args": ["serve", "--mcp", "--path", ".", "--no-watch"]}, "gbrain": {"command": "python3", "args": ["tools/sdd/gbrain_project.py", "serve"]}}'
+
+======================================================================
+FAIL: test_claude_settings_allow_no_gbrain_command (test_sdd_without_gbrain.AgentConfigWithoutGBrainTest.test_claude_settings_allow_no_gbrain_command)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/daniel/tossos-work/a214/tools/sdd/test_sdd_without_gbrain.py", line 162, in test_claude_settings_allow_no_gbrain_command
+    self.assertEqual([entry for entry in allowed if "gbrain" in entry.lower()], [])
+AssertionError: Lists differ: ['Bash(python3 tools/sdd/gbrain_project.py search *)'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'Bash(python3 tools/sdd/gbrain_project.py search *)'
+
+- ['Bash(python3 tools/sdd/gbrain_project.py search *)']
++ []
+
+======================================================================
+FAIL: test_codex_config_registers_no_gbrain_server (test_sdd_without_gbrain.AgentConfigWithoutGBrainTest.test_codex_config_registers_no_gbrain_server)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/daniel/tossos-work/a214/tools/sdd/test_sdd_without_gbrain.py", line 156, in test_codex_config_registers_no_gbrain_server
+    self.assertNotIn("gbrain", json.dumps(servers).lower())
+AssertionError: 'gbrain' unexpectedly found in '{"codegraph": {"command": "codegraph", "args": ["serve", "--mcp", "--path", ".", "--no-watch"], "tools": {"codegraph_callers": {"approval_mode": "approve"}, "codegraph_impact": {"approval_mode": "approve"}, "codegraph_node": {"approval_mode": "approve"}, "codegraph_context": {"approval_mode": "approve"}, "codegraph_explore": {"approval_mode": "approve"}}}, "gbrain": {"command": "python3", "args": ["tools/sdd/gbrain_project.py", "serve"]}}'
+
+======================================================================
+FAIL: test_doctor_passes_without_gbrain_or_its_source_file (test_sdd_without_gbrain.DoctorWithoutGBrainTest.test_doctor_passes_without_gbrain_or_its_source_file)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/daniel/tossos-work/a214/tools/sdd/test_sdd_without_gbrain.py", line 113, in test_doctor_passes_without_gbrain_or_its_source_file
+    self.assertEqual(code, 0, output.getvalue())
+AssertionError: 1 != 0 : [tools]
+  OK   rtk: available
+  OK   openspec: available
+  OK   codegraph: available
+  OK   codegraphcontext: available
+  OK   create-context-graph: available
+  OK   ast-grep: available
+  FAIL gbrain: missing; install gbrain
+  OK   docker: available
+[skills]
+[python_modules]
+  OK   typedb-driver: ok
+[files]
+  OK   .mcp.json: present
+  OK   .codex/config.toml: present
+  OK   .codex/hooks.json: present
+  OK   .claude/settings.json: present
+  OK   .githooks/pre-commit: present
+  OK   .githooks/post-commit: present
+  FAIL .gbrain-source: missing
+  FAIL tools/sdd/gbrain_project.py: missing
+  OK   tools/sdd-history/refresh_indexes.py: present
+[services]
+  OK   typedb(shared): available
+  OK   neo4j(shared): available
+
+
+======================================================================
+FAIL: test_a_fresh_hard_index_passes_without_any_gbrain_warning (test_sdd_without_gbrain.FreshnessWithoutGBrainTest.test_a_fresh_hard_index_passes_without_any_gbrain_warning)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/daniel/tossos-work/a214/tools/sdd/test_sdd_without_gbrain.py", line 136, in test_a_fresh_hard_index_passes_without_any_gbrain_warning
+    self.assertNotIn("gbrain", printed.lower())
+AssertionError: 'gbrain' unexpectedly found in '[index-freshness] warn: codegraphcontext advisory index is missing or stale\n[index-freshness] warn: gbrain advisory index is missing or stale\n[index-freshness] codegraph hard-evidence index matches the worktree\n'
+
+======================================================================
+FAIL: test_a_stale_hard_index_still_fails (test_sdd_without_gbrain.FreshnessWithoutGBrainTest.test_a_stale_hard_index_still_fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/daniel/tossos-work/a214/tools/sdd/test_sdd_without_gbrain.py", line 142, in test_a_stale_hard_index_still_fails
+    self.assertNotIn("gbrain", printed.lower())
+AssertionError: 'gbrain' unexpectedly found in '[index-freshness] warn: codegraphcontext advisory index is missing or stale\n[index-freshness] warn: gbrain advisory index is missing or stale\n[index-freshness] fail: codegraph hard-evidence index is missing or stale; run `make sdd-sync`\n'
+
+======================================================================
+FAIL: test_a_missing_codegraph_still_fails (test_sdd_without_gbrain.SyncWithoutGBrainTest.test_a_missing_codegraph_still_fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/daniel/tossos-work/a214/tools/sdd/test_sdd_without_gbrain.py", line 71, in test_a_missing_codegraph_still_fails
+    self.assertEqual(failures, ["codegraph missing"])
+AssertionError: Lists differ: ['codegraph missing', 'gbrain missing'] != ['codegraph missing']
+
+First list contains 1 additional elements.
+First extra element 1:
+'gbrain missing'
+
+- ['codegraph missing', 'gbrain missing']
++ ['codegraph missing']
+
+======================================================================
+FAIL: test_gbrain_missing_from_path_is_not_a_failure (test_sdd_without_gbrain.SyncWithoutGBrainTest.test_gbrain_missing_from_path_is_not_a_failure)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/daniel/tossos-work/a214/tools/sdd/test_sdd_without_gbrain.py", line 55, in test_gbrain_missing_from_path_is_not_a_failure
+    self.assertEqual(failures, [])
+AssertionError: Lists differ: ['gbrain missing'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'gbrain missing'
+
+- ['gbrain missing']
++ []
+
+======================================================================
+FAIL: test_the_removed_no_gbrain_flag_is_rejected (test_sdd_without_gbrain.SyncWithoutGBrainTest.test_the_removed_no_gbrain_flag_is_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/daniel/tossos-work/a214/tools/sdd/test_sdd_without_gbrain.py", line 80, in test_the_removed_no_gbrain_flag_is_rejected
+    with self.assertRaises(SystemExit) as raised:
+AssertionError: SystemExit not raised
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.010s
+
+FAILED (failures=9, errors=1)
+rc=1
+
+$ python3 -m unittest -v scripts/test_memory_scripts.py (discover -s scripts)
+test_recall_searches_only_the_file_memory_index (test_memory_scripts.MemoryScriptTests.test_recall_searches_only_the_file_memory_index) ... FAIL
+
+======================================================================
+FAIL: test_recall_searches_only_the_file_memory_index (test_memory_scripts.MemoryScriptTests.test_recall_searches_only_the_file_memory_index)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/daniel/tossos-work/a214/scripts/test_memory_scripts.py", line 45, in test_recall_searches_only_the_file_memory_index
+    self.assertEqual(calls, [f"{ROOT}/scripts/memory_index.py search query"])
+AssertionError: Lists differ: ['/ho[59 chars]uery', '/home/daniel/tossos-work/a214/tools/sd[29 chars]ery'] != ['/ho[59 chars]uery']
+
+First list contains 1 additional elements.
+First extra element 1:
+'/home/daniel/tossos-work/a214/tools/sdd/gbrain_project.py search query'
+
+- ['/home/daniel/tossos-work/a214/scripts/memory_index.py search query',
+?                                                                      ^
+
++ ['/home/daniel/tossos-work/a214/scripts/memory_index.py search query']
+?                                                                      ^
+
+-  '/home/daniel/tossos-work/a214/tools/sdd/gbrain_project.py search query']
+
+----------------------------------------------------------------------
+Ran 1 test in 0.008s
+
+FAILED (failures=1)
+rc=1

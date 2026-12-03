@@ -14,7 +14,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 STATE = ROOT / ".sdd" / "index-state.json"
 HARD_INDEX = "codegraph"
-ADVISORY_INDEXES = ("codegraphcontext", "gbrain")
+# 여기 없는 이름의 옛 index-state 기록(a214 이전 색인 등)은 읽지 않음.
+ADVISORY_INDEXES = ("codegraphcontext",)
 
 
 def repository_fingerprint(root: Path = ROOT) -> str:

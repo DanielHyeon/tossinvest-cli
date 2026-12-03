@@ -1,0 +1,116 @@
+# a214 기준선 — 편집 전 영향 시험(HEAD dace86eac, 2026-12-03, 표적 실행만)
+# 명령: (cd tools/sdd && python3 -m unittest -v test_sdd_sync test_sdd_doctor test_index_freshness test_gbrain_project test_codex_gbrain_registration test_agent_config_sync test_ci_runs_portable_sdd_checks test_workflow_contract)
+test_with_the_flag_a_failed_cgc_run_is_still_incomplete (test_sdd_sync.CodeGraphContextFlagTest.test_with_the_flag_a_failed_cgc_run_is_still_incomplete) ... ok
+test_with_the_flag_a_failed_stats_still_falls_back_to_index (test_sdd_sync.CodeGraphContextFlagTest.test_with_the_flag_a_failed_stats_still_falls_back_to_index) ... ok
+test_with_the_flag_a_missing_cli_is_still_a_failure (test_sdd_sync.CodeGraphContextFlagTest.test_with_the_flag_a_missing_cli_is_still_a_failure) ... ok
+test_with_the_flag_the_previous_update_path_runs (test_sdd_sync.CodeGraphContextFlagTest.test_with_the_flag_the_previous_update_path_runs) ... ok
+test_without_the_flag_a_full_sync_sends_no_codegraphcontext_command (test_sdd_sync.CodeGraphContextFlagTest.test_without_the_flag_a_full_sync_sends_no_codegraphcontext_command) ... ok
+test_without_the_flag_a_missing_cli_is_not_a_failure (test_sdd_sync.CodeGraphContextFlagTest.test_without_the_flag_a_missing_cli_is_not_a_failure) ... ok
+test_without_the_flag_no_codegraphcontext_command_runs (test_sdd_sync.CodeGraphContextFlagTest.test_without_the_flag_no_codegraphcontext_command_runs) ... ok
+test_a_drifted_registration_is_named_and_stops_the_run (test_sdd_sync.SourcePathDriftTest.test_a_drifted_registration_is_named_and_stops_the_run) ... ok
+test_a_listing_without_paths_claims_nothing (test_sdd_sync.SourcePathDriftTest.test_a_listing_without_paths_claims_nothing)
+옛 gbrain 은 경로를 안 찍는다. 그때는 '표류 아님'이 아니라 '모름'이다. ... ok
+test_a_registration_that_still_points_here_runs_the_sync (test_sdd_sync.SourcePathDriftTest.test_a_registration_that_still_points_here_runs_the_sync)
+참인 쪽도 잰다 — 아니면 '언제나 표류'가 위 시험을 통과한다. ... ok
+test_the_listed_path_is_read_back_for_the_named_source (test_sdd_sync.SourcePathDriftTest.test_the_listed_path_is_read_back_for_the_named_source) ... ok
+test_a_reachable_engine_with_no_sources_still_registers (test_sdd_sync.SourceProbeTest.test_a_reachable_engine_with_no_sources_still_registers) ... ok
+test_a_real_listing_reports_the_source_it_contains (test_sdd_sync.SourceProbeTest.test_a_real_listing_reports_the_source_it_contains) ... ok
+test_a_timed_out_probe_is_not_read_as_a_missing_source (test_sdd_sync.SourceProbeTest.test_a_timed_out_probe_is_not_read_as_a_missing_source) ... ok
+test_active_project_owner_is_advisory_and_skips_all_gbrain_work (test_sdd_sync.SourceProbeTest.test_active_project_owner_is_advisory_and_skips_all_gbrain_work) ... ok
+test_an_unreachable_engine_names_itself_and_skips_the_add (test_sdd_sync.SourceProbeTest.test_an_unreachable_engine_names_itself_and_skips_the_add)
+The failure list must say the engine is unreachable, and the run must ... ok
+test_context_stats_timeout_preserves_only_successful_hard_index (test_sdd_sync.SourceProbeTest.test_context_stats_timeout_preserves_only_successful_hard_index) ... ok
+test_failed_source_registration_cannot_record_gbrain_freshness (test_sdd_sync.SourceProbeTest.test_failed_source_registration_cannot_record_gbrain_freshness) ... source registration failed
+ok
+test_nonzero_source_probe_cannot_be_overwritten_by_later_success (test_sdd_sync.SourceProbeTest.test_nonzero_source_probe_cannot_be_overwritten_by_later_success) ... ok
+test_owner_that_starts_between_probe_and_sync_is_still_advisory (test_sdd_sync.SourceProbeTest.test_owner_that_starts_between_probe_and_sync_is_still_advisory) ... [gbrain-project] busy: owner pid=456 command='gbrain serve'
+ok
+test_project_runner_executes_wrapper_and_preserves_nonbusy_failure (test_sdd_sync.SourceProbeTest.test_project_runner_executes_wrapper_and_preserves_nonbusy_failure) ... schema read failed
+ok
+test_absent_override_keeps_local_setup_hint (test_sdd_doctor.SDDDoctorTests.test_absent_override_keeps_local_setup_hint) ... ok
+test_absent_override_preserves_local_venv_command (test_sdd_doctor.SDDDoctorTests.test_absent_override_preserves_local_venv_command) ... ok
+test_an_optional_tool_failure_does_not_fail_doctor (test_sdd_doctor.SDDDoctorTests.test_an_optional_tool_failure_does_not_fail_doctor) ... ok
+test_both_path_boundaries_and_symlink_directions (test_sdd_doctor.SDDDoctorTests.test_both_path_boundaries_and_symlink_directions) ... ok
+test_command_timeout_fails_closed (test_sdd_doctor.SDDDoctorTests.test_command_timeout_fails_closed) ... ok
+test_explicit_invalid_values_fail_without_local_fallback (test_sdd_doctor.SDDDoctorTests.test_explicit_invalid_values_fail_without_local_fallback) ... ok
+test_explicit_mode_malformed_utf8_requirements_fails_without_driver_probe (test_sdd_doctor.SDDDoctorTests.test_explicit_mode_malformed_utf8_requirements_fails_without_driver_probe) ... ok
+test_explicit_mode_rejects_missing_and_mismatched_driver (test_sdd_doctor.SDDDoctorTests.test_explicit_mode_rejects_missing_and_mismatched_driver) ... ok
+test_explicit_mode_requires_exact_single_pinned_driver (test_sdd_doctor.SDDDoctorTests.test_explicit_mode_requires_exact_single_pinned_driver) ... ok
+test_lexical_boundary_normalizes_alias_and_dot_segments_before_resolving_links (test_sdd_doctor.SDDDoctorTests.test_lexical_boundary_normalizes_alias_and_dot_segments_before_resolving_links) ... ok
+test_missing_codegraphcontext_is_advisory (test_sdd_doctor.SDDDoctorTests.test_missing_codegraphcontext_is_advisory) ... ok
+test_missing_required_cli_still_fails_doctor (test_sdd_doctor.SDDDoctorTests.test_missing_required_cli_still_fails_doctor) ... ok
+test_missing_service_is_advisory (test_sdd_doctor.SDDDoctorTests.test_missing_service_is_advisory) ... ok
+test_nul_path_is_defensive_direct_helper_input_not_an_os_environment_case (test_sdd_doctor.SDDDoctorTests.test_nul_path_is_defensive_direct_helper_input_not_an_os_environment_case)
+NUL cannot occur in real os.environ; this only covers direct helper defense. ... ok
+test_required_cli_missing_has_install_hint (test_sdd_doctor.SDDDoctorTests.test_required_cli_missing_has_install_hint) ... ok
+test_service_timeout_is_advisory (test_sdd_doctor.SDDDoctorTests.test_service_timeout_is_advisory) ... ok
+test_symlink_loop_is_an_invalid_external_selection_and_safe_local_diagnostic (test_sdd_doctor.SDDDoctorTests.test_symlink_loop_is_an_invalid_external_selection_and_safe_local_diagnostic) ... ok
+test_sync_reports_all_missing_indexers (test_sdd_doctor.SDDDoctorTests.test_sync_reports_all_missing_indexers) ... ok
+test_missing_hard_index_fails_and_advisory_only_warns (test_index_freshness.IndexFreshnessTests.test_missing_hard_index_fails_and_advisory_only_warns) ... ok
+test_missing_physical_codegraph_database_is_unhealthy (test_index_freshness.IndexFreshnessTests.test_missing_physical_codegraph_database_is_unhealthy) ... ok
+test_recorded_hard_index_passes_with_stale_advisory_warning (test_index_freshness.IndexFreshnessTests.test_recorded_hard_index_passes_with_stale_advisory_warning) ... ok
+test_a_config_without_a_brain_path_is_left_alone (test_gbrain_project.GBrainProjectTest.test_a_config_without_a_brain_path_is_left_alone) ... ok
+test_a_renamed_checkout_repoints_the_brain_at_its_own_home (test_gbrain_project.GBrainProjectTest.test_a_renamed_checkout_repoints_the_brain_at_its_own_home) ... ok
+test_duplicate_serve_exits_busy_before_starting_second_gbrain (test_gbrain_project.GBrainProjectTest.test_duplicate_serve_exits_busy_before_starting_second_gbrain) ... ok
+test_live_legacy_pglite_owner_is_busy_and_its_lock_is_preserved (test_gbrain_project.GBrainProjectTest.test_live_legacy_pglite_owner_is_busy_and_its_lock_is_preserved) ... ok
+test_lock_metadata_does_not_persist_command_arguments (test_gbrain_project.GBrainProjectTest.test_lock_metadata_does_not_persist_command_arguments) ... ok
+test_process_exit_releases_singleton_without_deleting_lock_file (test_gbrain_project.GBrainProjectTest.test_process_exit_releases_singleton_without_deleting_lock_file) ... ok
+test_project_environment_overrides_global_brain_home (test_gbrain_project.GBrainProjectTest.test_project_environment_overrides_global_brain_home) ... ok
+test_stale_legacy_heartbeat_is_left_for_gbrain_recovery (test_gbrain_project.GBrainProjectTest.test_stale_legacy_heartbeat_is_left_for_gbrain_recovery) ... ok
+test_codex_layer_registers_the_wrapper_exactly_once (test_codex_gbrain_registration.CodexGbrainRegistrationTests.test_codex_layer_registers_the_wrapper_exactly_once) ... ok
+test_disabled_copy_and_raw_launch_are_classified (test_codex_gbrain_registration.CodexGbrainRegistrationTests.test_disabled_copy_and_raw_launch_are_classified) ... ok
+test_duplicate_registration_is_rejected (test_codex_gbrain_registration.CodexGbrainRegistrationTests.test_duplicate_registration_is_rejected) ... ok
+test_no_codex_server_bypasses_the_project_lock (test_codex_gbrain_registration.CodexGbrainRegistrationTests.test_no_codex_server_bypasses_the_project_lock) ... ok
+test_static_count_matches_recorded_host_loader_evidence (test_codex_gbrain_registration.CodexGbrainRegistrationTests.test_static_count_matches_recorded_host_loader_evidence) ... ok
+test_bootstrap_drift_is_detected (test_agent_config_sync.AgentConfigTests.test_bootstrap_drift_is_detected) ... ok
+test_broad_mutating_or_mcp_permissions_are_rejected (test_agent_config_sync.AgentConfigTests.test_broad_mutating_or_mcp_permissions_are_rejected) ... ok
+test_repository_contract_is_synchronized (test_agent_config_sync.AgentConfigTests.test_repository_contract_is_synchronized) ... ok
+test_required_bootstrap_contract_is_enforced (test_agent_config_sync.AgentConfigTests.test_required_bootstrap_contract_is_enforced) ... ok
+test_workflow_pointer_is_required_in_both_entry_files (test_agent_config_sync.AgentConfigTests.test_workflow_pointer_is_required_in_both_entry_files) ... ok
+test_ci_workflow_runs_on_pull_requests (test_ci_runs_portable_sdd_checks.CIRunsPortableSDDChecksTests.test_ci_workflow_runs_on_pull_requests)
+그 단계는 PR 에서 돌아야 의미가 있다. ... ok
+test_ci_workflow_runs_the_portable_subset (test_ci_runs_portable_sdd_checks.CIRunsPortableSDDChecksTests.test_ci_workflow_runs_the_portable_subset)
+CI 워크플로가 `make sdd-check-ci` 를 실제로 돈다. ... ok
+test_sdd_check_adds_nothing_portable_on_top_of_the_ci_subset (test_ci_runs_portable_sdd_checks.CIRunsPortableSDDChecksTests.test_sdd_check_adds_nothing_portable_on_top_of_the_ci_subset)
+`sdd-check` 는 위임 + 워크스테이션 전용 예외로만 이루어진다. ... ok
+test_sdd_check_ci_is_phony (test_ci_runs_portable_sdd_checks.CIRunsPortableSDDChecksTests.test_sdd_check_ci_is_phony)
+`sdd-check-ci` 라는 이름의 파일이 생기면 타깃이 조용히 안 돌게 된다. ... ok
+test_every_required_section_and_phrase_is_present (test_workflow_contract.WorkflowContractTest.test_every_required_section_and_phrase_is_present) ... ok
+test_guard_notices_a_deleted_phrase (test_workflow_contract.WorkflowContractTest.test_guard_notices_a_deleted_phrase) ... ok
+test_guard_notices_a_deleted_section (test_workflow_contract.WorkflowContractTest.test_guard_notices_a_deleted_section)
+양성 대조군 — 지우면 정말 잡히는지 각 항목마다 확인한다. ... ok
+test_workflow_file_exists (test_workflow_contract.WorkflowContractTest.test_workflow_file_exists) ... ok
+
+----------------------------------------------------------------------
+Ran 68 tests in 0.498s
+
+OK
+codegraphcontext: 건너뜀 — TOSSOS_CGC_ENABLED≠1(docs/WORKFLOW.md 「CodeGraphContext 현재 상태」)
+[sdd-sync] GBrain source 'tossos-x' is registered at /mnt/D/project/axipient/TossOS, not /home/daniel/tossos-work/a214. Sync would read the old path. Repair is destructive (it deletes this source's pages, then re-indexes):
+  python3 /home/daniel/tossos-work/a214/tools/sdd/gbrain_project.py sources remove tossos-x --confirm-destructive
+  python3 /home/daniel/tossos-work/a214/tools/sdd/gbrain_project.py sources add tossos-x --path /home/daniel/tossos-work/a214
+codegraphcontext: 건너뜀 — TOSSOS_CGC_ENABLED≠1(docs/WORKFLOW.md 「CodeGraphContext 현재 상태」)
++ /usr/bin/python3 /home/daniel/tossos-work/a214/tools/sdd/gbrain_project.py sync --source tossos-x --strategy code --no-embed --yes
+SOURCES
+───────
+  default               federated          0 pages  never synced
+  tossos-x              isolated        4261 pages  never synced
+                        /home/daniel/tossos-work/a214
+[sdd-sync] WARN: GBrain advisory busy; keeping its previous freshness ([gbrain-project] busy: owner pid=123 command='gbrain serve' home=/tmp/project/.sdd/gbrain-home)
+codegraphcontext: 건너뜀 — TOSSOS_CGC_ENABLED≠1(docs/WORKFLOW.md 「CodeGraphContext 현재 상태」)
+  codegraphcontext stats timed out
+  codegraphcontext stats timed out
++ /usr/bin/python3 /home/daniel/tossos-work/a214/tools/sdd/gbrain_project.py sources add tossos-x --path /home/daniel/tossos-work/a214
+codegraphcontext: 건너뜀 — TOSSOS_CGC_ENABLED≠1(docs/WORKFLOW.md 「CodeGraphContext 현재 상태」)
+[sdd-sync] GBrain source probe failed: schema read failed
++ /usr/bin/python3 /home/daniel/tossos-work/a214/tools/sdd/gbrain_project.py sync --source tossos-x --strategy code --no-embed --yes
+[sdd-sync] WARN: GBrain advisory busy; keeping its previous freshness ([gbrain-project] busy: owner pid=456 command='gbrain serve')
++ /usr/bin/python3 /tmp/tmp1c05kxo3/repo/tools/sdd/gbrain_project.py sources list
+
+# 명령: (cd scripts && python3 -m unittest -v test_memory_scripts)
+test_recall_routes_gbrain_through_project_wrapper (test_memory_scripts.MemoryScriptTests.test_recall_routes_gbrain_through_project_wrapper) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.007s
+
+OK

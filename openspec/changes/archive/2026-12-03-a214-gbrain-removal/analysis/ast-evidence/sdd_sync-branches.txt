@@ -1,0 +1,52 @@
+## tools/sdd/sdd_sync.py:146-305 def sync(full: bool=False, include_gbrain: bool=True)
+top 147-147: AnnAssign
+top 148-148: AnnAssign
+top 149-161: shutil.which('codegraph')
+    If     150: not (ROOT / '.codegraph').exists()
+    If     156: not run(command)
+    If     152: full
+top 166-199: os.environ.get('TOSSOS_CGC_ENABLED') != '1'
+    If     171: shutil.which('codegraphcontext')
+    Try    172: try
+    If     188: missing
+    If     194: not run(command, timeout=300)
+    If     190: full
+top 201-303: include_gbrain and shutil.which('gbrain')
+    If     205: not config_file.exists()
+    Try    219: try
+    If     233: project_gbrain_busy(listed)
+    If     237: probe_unreachable(listed)
+    If     244: listed.returncode != 0
+    If     252: source_registered(listed, source) and drifted not in (None, str(ROOT))
+    If     264: not source_registered(listed, source)
+    If     287: full
+    If     294: synchronized is not None and project_gbrain_busy(synchronized)
+    If     298: synchronized is None or synchronized.returncode != 0
+    If     302: include_gbrain
+    If     211: initialized is not None and project_gbrain_busy(initialized)
+    If     215: initialized is None or initialized.returncode != 0
+    Return 236: return failures
+    Return 243: return failures
+    If     246: detail
+    Return 250: return failures
+    Return 263: return failures
+    If     270: added is not None and project_gbrain_busy(added)
+    If     274: added is None or added.returncode != 0
+    Return 297: return failures
+    Return 214: return failures
+    Return 218: return failures
+    Return 232: return failures
+    Return 273: return failures
+    Return 277: return failures
+top 304-304: Expr
+top 305-305: Return
+## tools/sdd/sdd_sync.py:308-320 def main()
+top 309-309: Assign
+top 310-310: Expr
+top 311-311: Expr
+top 312-312: Assign
+top 313-313: Assign
+top 314-318: failures
+    Return 318: return 1
+top 319-319: Expr
+top 320-320: Return
