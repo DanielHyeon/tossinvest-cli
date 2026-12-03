@@ -10,7 +10,7 @@ Go 코드는 전부 HEAD `5b8fb8827`(3.2 GREEN). 전용 GOCACHE · TMPDIR = 스�
 | `unit-tagged.txt` | `go test -timeout 45m -count=1 -tags tossos_testseams` engine · journal · config(GOFLAGS=-trimpath) | journal · config ok, engine FAIL 6 — 같은 6 아티팩트 |
 | `unit-tagged-rerun.txt` | 그 6 시험만 태그 · GOFLAGS 없이 | rc 0 — 6 PASS |
 | `lint.txt` | `make lint`(gofmt · go vet · 태그 vet) | rc 0 |
-| `validate-and-analysis.txt` | `openspec validate a219-… --strict`, `python3 tools/logic-map/check_analysis.py --change a219-…` | valid · required 7 · evidence complete |
+| `validate-and-analysis.txt` | `openspec validate a219-… --strict`, `python3 tools/logic-map/check_analysis.py --change a219-…`, `generate_master_tracker.py --check`(HEAD `5eea4825b`) | valid · required 7 · evidence complete · tracker current |
 
 **`-trimpath` 아티팩트.** 실패한 6 시험(`TestA087ProtectiveActionValuesFollowTypedActionSet` · `TestA087ProductionBoardAdmissionFlowIsOnlyLiteralNil` ·
 `TestA087SubmitUsesOneChoiceAndMarksOnlyAfterPlace` · `TestA087RunSendsLowerLimitTokenBetweenObserveAndSleep` · `TestA111ObserverUsesClockLeaseHelpersForTheUseLease` ·
