@@ -48,6 +48,7 @@ const positionPolicyTemplates = `
 <h2 id="position-policy-heading">{{.Descriptor.PositionSection}}</h2>
 <p>기본값 <strong>공통 정책 상속</strong> · desired는 generation별 override · effective는 저장된 exit snapshot이다.
 적용 시점: <strong>{{.Descriptor.ApplyTiming}}</strong>.</p>
+<p class="muted">외부 편입 행의 <strong>지금 이 정책으로 바꾸기</strong>는 진입가 · 고점 · 이미 한 익절을 유지한 채 exit 정책만 바꾸고 다음 관측 주기에 반영된다(재기동 불필요). 엔진이 진입한 포지션은 개시 때 정한 정책으로 끝까지 관리된다.</p>
 {{template "tech" .Descriptor.Provenance}}
 {{if .Rows}}
 <table class="data-table"><caption>현재 포지션 policy scope</caption><thead><tr>
@@ -71,7 +72,8 @@ const positionPolicyTemplates = `
 <button type="submit" {{if .Danger}}class="secondary"{{end}} aria-label="{{.Label}} preview">{{.Label}}</button></form>{{end}}
 {{if and .Quarantine.Present .Quarantine.Token}}<form method="post" action="/position-management/quarantine/preview">
 <input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="quarantine_token" value="{{.Quarantine.Token}}">
-<button type="submit" class="secondary" aria-label="판정 격리 해제 preview">판정 격리 해제</button></form>{{end}}</div></td>
+<button type="submit" class="secondary" aria-label="판정 격리 해제 preview">판정 격리 해제</button></form>{{end}}</div>
+{{range .PolicyNotes}}<span class="submetric">{{.}}</span>{{end}}</td>
 </tr>{{end}}</tbody></table>
 {{else}}<p class="aside">관리할 현재 포지션 행이 없다.</p>{{end}}
 </section>
@@ -88,8 +90,29 @@ const positionPolicyTemplates = `
 <dt>before</dt><dd>{{.Preview.Before.Status}} · desired {{.Preview.Before.DesiredLabel}} · effective {{.Preview.Before.EffectiveLabel}}</dd>
 <dt>after</dt><dd>{{.Preview.After.Status}} · desired {{.Preview.After.DesiredLabel}} · effective {{.Preview.After.EffectiveLabel}}</dd>
 <dt>reason</dt><dd><code>{{.Preview.Reason}}</code> (server-defined)</dd>
-<dt>적용 효과</dt><dd>{{if .Release}}현재 generation을 exit observer 대상에서 제거한다. 보존된 과거 snapshot은 다시 실행되지 않는다.{{else if .Readopt}}엔진 관측가로 fresh t0와 합성 손절을 만들고 high-water·rung·pending을 초기화한 새 generation을 시작한다.{{else}}기존 exit snapshot과 LIVE toggle은 변경하지 않는다.{{end}}</dd>
+<dt>적용 효과</dt><dd>{{if .Release}}현재 generation을 exit observer 대상에서 제거한다. 보존된 과거 snapshot은 다시 실행되지 않는다.{{else if .Readopt}}엔진 관측가로 fresh t0와 합성 손절을 만들고 high-water·rung·pending을 초기화한 새 generation을 시작한다.{{else if .Reapplying}}열린 포지션의 exit 정책을 지금 바꾼다. 해제 단계가 없어 보호 공백이 없다.{{else}}기존 exit snapshot과 LIVE toggle은 변경하지 않는다.{{end}}</dd>
 <dt>restart</dt><dd>불필요 · LIVE toggle은 변경하지 않음</dd></dl></section>
+{{with .Preview.Reapply}}<section aria-labelledby="reapply-heading"><h2 id="reapply-heading">바뀌는 값</h2><dl>
+<dt>정책</dt><dd><code>{{.Before.PolicyID}}</code> → <code>{{.TargetPolicyID}}</code></dd>
+<dt>보호선</dt><dd>현재 <strong>{{.Before.Baseline}}</strong> · 새 정책 계산 <strong>{{.ComputedProtection}}</strong> · 이 선택으로 적용 <strong>{{.AppliedProtection}}</strong></dd>
+<dt>도달 단계</dt><dd>{{$.RungText .Before.ActiveRung}} → {{$.RungText .TargetActiveRung}} · 고점이 이미 지난 단계의 부분익절은 소급해 내지 않는다</dd>
+<dt>부분익절 비율</dt><dd>{{.Before.TakenRatioTotal}} (유지)</dd>
+<dt>유지</dt><dd>진입가 · 고점 · 이미 한 익절은 유지 — 진입가 {{.Before.EntryPrice}} · 초기 손절 {{.Before.InitialStop}} · 고점 {{.Before.HighWater}}</dd>
+<dt>반영 시점</dt><dd>다음 관측 주기 · 재기동 불필요 · LIVE toggle 불변</dd></dl>
+{{if .LastObservedPrice}}{{if .ProtectionAtOrAboveLast}}<p class="danger" role="alert">적용하면 다음 관측 주기에 잔량 전량이 손절 매도될 수 있음(기준: 저장된 마지막 관측가 {{.LastObservedPrice}})</p>{{end}}{{else}}<p class="aside" role="status">저장된 관측가 없음 — 현재가와 비교 못 함</p>{{end}}
+</section>{{end}}
+{{if .Lower}}<p class="aside">새 정책의 보호선이 현재보다 낮다. 기본은 현재 보호선을 유지한다 — 낮추려면 아래의 별도 선택을 쓴다.</p>
+<form method="post" action="/position-management/apply">
+<input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="capability" value="{{.Token}}">
+<button type="submit">보호선 유지하고 적용 ({{.Preview.Reapply.AppliedProtection}})</button></form>
+<p class="danger" role="alert"><strong>보호선 하향 위험.</strong> 보호선을 {{.Lower.Before.Baseline}} → {{.Lower.AppliedProtection}} 로 낮춘다.
+이 화면을 읽고 최소 3초 후 명시적으로 체크한 뒤 진행하라. 문구 입력은 요구하지 않는다.</p>
+<form method="post" action="/position-management/apply">
+<input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="capability" value="{{.LowerToken}}">
+<label><input type="checkbox" name="confirm" value="yes" required> 보호선이 낮아지는 위험을 확인했다</label>
+<button type="submit" class="secondary">3초 확인 후 보호선 낮춰 적용 ({{.Lower.AppliedProtection}})</button></form>
+{{else}}
+{{if .LowerErr}}<p class="aside" role="status">보호선 낮춰 적용 선택을 만들지 못했다 — 유지 적용만 가능: <code>{{.LowerErr}}</code></p>{{end}}
 {{if .Danger}}<p class="danger" role="alert"><strong>보호 공백 위험.</strong> active exit가 있으면 409로 거부된다.
 이 화면을 읽고 최소 {{.WaitSecs}}초 후 명시적으로 체크한 뒤 진행하라. 문구 입력은 요구하지 않는다.</p>{{end}}
 {{if not .Danger}}<p class="aside">일반 정책 변경은 추가 대기나 입력 없이 이 preview 그대로 적용된다.</p>{{end}}
@@ -97,6 +120,7 @@ const positionPolicyTemplates = `
 <input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="capability" value="{{.Token}}">
 {{if .Danger}}<label><input type="checkbox" name="confirm" value="yes" required> 보호 공백 설명을 확인했다</label>{{end}}
 <button type="submit">{{if .Danger}}3초 확인 후 danger action 적용{{else}}preview 그대로 적용{{end}}</button></form>
+{{end}}
 <p><a href="/position-management">취소하고 현재값 다시 보기</a></p>
 {{template "foot" .}}
 {{end}}

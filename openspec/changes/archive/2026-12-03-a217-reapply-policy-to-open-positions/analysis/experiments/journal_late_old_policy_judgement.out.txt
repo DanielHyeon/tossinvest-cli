@@ -1,0 +1,31 @@
+=== RUN   TestA217ExperimentLateOldPolicyJudgementAfterSimulatedReapply
+=== RUN   TestA217ExperimentLateOldPolicyJudgementAfterSimulatedReapply/effective_snapshot_json=NULL(design_D3)/RecordExitJudgement
+    a217_experiment_late_old_policy_test.go:84: before simulated REAPPLY: policy=COMMON_LADDER_HYBRID_50 rung=0 baseline=70000 high=71800
+    a217_experiment_late_old_policy_test.go:102: after simulated REAPPLY: policy=COMMON_LADDER_BALANCED rung=1 baseline=70700 high=71800
+    a217_experiment_late_old_policy_test.go:117: late old-policy judgement err=<nil>
+    a217_experiment_late_old_policy_test.go:118: after late judgement: policy=COMMON_LADDER_HYBRID_50 rung=0 baseline=70000 high=71900 quarantine={ false}
+    a217_experiment_late_old_policy_test.go:120: OBSERVED: accepted — policy COMMON_LADDER_BALANCED→COMMON_LADDER_HYBRID_50, baseline 70700→70000, rung 1→0
+=== RUN   TestA217ExperimentLateOldPolicyJudgementAfterSimulatedReapply/effective_snapshot_json=old(kept)/RecordExitJudgement
+    a217_experiment_late_old_policy_test.go:84: before simulated REAPPLY: policy=COMMON_LADDER_HYBRID_50 rung=0 baseline=70000 high=71800
+    a217_experiment_late_old_policy_test.go:102: after simulated REAPPLY: policy=COMMON_LADDER_BALANCED rung=1 baseline=70700 high=71800
+    a217_experiment_late_old_policy_test.go:117: late old-policy judgement err=<nil>
+    a217_experiment_late_old_policy_test.go:118: after late judgement: policy=COMMON_LADDER_HYBRID_50 rung=0 baseline=70000 high=71900 quarantine={ false}
+    a217_experiment_late_old_policy_test.go:120: OBSERVED: accepted — policy COMMON_LADDER_BALANCED→COMMON_LADDER_HYBRID_50, baseline 70700→70000, rung 1→0
+=== RUN   TestA217ExperimentLateOldPolicyJudgementAfterSimulatedReapply/effective_snapshot_json=NULL(design_D3)/RefreshExitObservation
+    a217_experiment_late_old_policy_test.go:84: before simulated REAPPLY: policy=COMMON_LADDER_HYBRID_50 rung=0 baseline=70000 high=71800
+    a217_experiment_late_old_policy_test.go:102: after simulated REAPPLY: policy=COMMON_LADDER_BALANCED rung=1 baseline=70700 high=71800
+    a217_experiment_late_old_policy_test.go:117: late old-policy judgement err=journal: exit observation refresh conflicts with current state: pos-668d39bcb2748489d79dd251 is not evaluated
+    a217_experiment_late_old_policy_test.go:118: after late judgement: policy=COMMON_LADDER_BALANCED rung=1 baseline=70700 high=71800 quarantine={ false}
+=== RUN   TestA217ExperimentLateOldPolicyJudgementAfterSimulatedReapply/effective_snapshot_json=old(kept)/RefreshExitObservation
+    a217_experiment_late_old_policy_test.go:84: before simulated REAPPLY: policy=COMMON_LADDER_HYBRID_50 rung=0 baseline=70000 high=71800
+    a217_experiment_late_old_policy_test.go:102: after simulated REAPPLY: policy=COMMON_LADDER_BALANCED rung=1 baseline=70700 high=71800
+    a217_experiment_late_old_policy_test.go:117: late old-policy judgement err=journal: exit observation refresh conflicts with current state: refresh requires evaluated state without a pending proposal
+    a217_experiment_late_old_policy_test.go:118: after late judgement: policy=COMMON_LADDER_BALANCED rung=1 baseline=70700 high=71800 quarantine={ false}
+--- FAIL: TestA217ExperimentLateOldPolicyJudgementAfterSimulatedReapply (3.01s)
+    --- FAIL: TestA217ExperimentLateOldPolicyJudgementAfterSimulatedReapply/effective_snapshot_json=NULL(design_D3)/RecordExitJudgement (0.78s)
+    --- FAIL: TestA217ExperimentLateOldPolicyJudgementAfterSimulatedReapply/effective_snapshot_json=old(kept)/RecordExitJudgement (0.75s)
+    --- PASS: TestA217ExperimentLateOldPolicyJudgementAfterSimulatedReapply/effective_snapshot_json=NULL(design_D3)/RefreshExitObservation (0.73s)
+    --- PASS: TestA217ExperimentLateOldPolicyJudgementAfterSimulatedReapply/effective_snapshot_json=old(kept)/RefreshExitObservation (0.75s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/journal	3.022s
+FAIL

@@ -1,0 +1,144 @@
+{
+ "base": "http://127.0.0.1:47182",
+ "steps": [
+  {
+   "step": "lowering preview 217004 → 하이브리드 50",
+   "clicked": true
+  }
+ ],
+ "rows": [
+  {
+   "symbol": "기본값",
+   "buttons": [],
+   "notes": [],
+   "effective": ""
+  },
+  {
+   "symbol": "저장값 · desired",
+   "buttons": [],
+   "notes": [],
+   "effective": ""
+  },
+  {
+   "symbol": "실행값 · effective",
+   "buttons": [],
+   "notes": [],
+   "effective": ""
+  },
+  {
+   "symbol": "acct-a217\nkr · 217001",
+   "buttons": [
+    "지금 이 정책으로 바꾸기 · 균형형",
+    "지금 이 정책으로 바꾸기 · 러너형",
+    "지금 이 정책으로 바꾸기 · 보호선만 · 익절 없음(하이브리드 50 사본)",
+    "자동관리 해제"
+   ],
+   "notes": [],
+   "effective": "effective COMMON_LADDER_HYBRID_50"
+  },
+  {
+   "symbol": "acct-a217\nkr · 217002",
+   "buttons": [
+    "지금 이 정책으로 바꾸기 · 러너형",
+    "지금 이 정책으로 바꾸기 · 보호선만 · 익절 없음(하이브리드 50 사본)",
+    "자동관리 해제"
+   ],
+   "notes": [
+    "고점이 균형형 최종 익절 지점(+6.0%)을 넘어 재적용 불가 — 현재 정책 유지"
+   ],
+   "effective": "effective COMMON_LADDER_HYBRID_50"
+  },
+  {
+   "symbol": "acct-a217\nkr · 217003",
+   "buttons": [
+    "지금 이 정책으로 바꾸기 · 러너형",
+    "자동관리 해제"
+   ],
+   "notes": [
+    "보호선만 사본 행 — 하이브리드 50 · 균형형으로는 되돌릴 수 없음(러너형 또는 해제 → 재편입만)"
+   ],
+   "effective": "effective COMMON_LADDER_HYBRID_50_ADOPTED_FLOOR_ONLY"
+  },
+  {
+   "symbol": "acct-a217\nkr · 217004",
+   "buttons": [
+    "지금 이 정책으로 바꾸기 · 러너형",
+    "지금 이 정책으로 바꾸기 · 하이브리드 50",
+    "지금 이 정책으로 바꾸기 · 보호선만 · 익절 없음(하이브리드 50 사본)",
+    "자동관리 해제"
+   ],
+   "notes": [],
+   "effective": "effective COMMON_LADDER_BALANCED"
+  },
+  {
+   "symbol": "acct-a217\nkr · 217005",
+   "buttons": [
+    "지금 이 정책으로 바꾸기 · 균형형",
+    "지금 이 정책으로 바꾸기 · 러너형",
+    "지금 이 정책으로 바꾸기 · 보호선만 · 익절 없음(하이브리드 50 사본)",
+    "자동관리 해제"
+   ],
+   "notes": [],
+   "effective": "effective COMMON_LADDER_HYBRID_50"
+  },
+  {
+   "symbol": "acct-a217\nkr · 217006",
+   "buttons": [
+    "자동관리 해제"
+   ],
+   "notes": [
+    "재적용 불가 — 정책 ID 없는 RATCHET 편입 포지션은 해제 후 재편입"
+   ],
+   "effective": "effective RATCHET"
+  },
+  {
+   "symbol": "acct-a217\nkr · 217007",
+   "buttons": [],
+   "notes": [
+    "개시 때 정한 정책으로 끝까지 관리됨"
+   ],
+   "effective": "effective COMMON_LADDER_HYBRID_50"
+  },
+  {
+   "symbol": "acct-a217\nkr · 217008",
+   "buttons": [
+    "자동관리 해제"
+   ],
+   "notes": [
+    "판정 기록이 없는 옛 행 — 재적용 불가, 해제 · 재편입 사용"
+   ],
+   "effective": "effective COMMON_LADDER_BALANCED"
+  }
+ ],
+ "freeInputs": 0,
+ "lowering": {
+  "url": "/position-management/preview",
+  "forms": [
+   {
+    "button": "보호선 유지하고 적용 (10200)",
+    "confirm": false,
+    "inputs": [
+     "hidden:csrf",
+     "hidden:capability"
+    ]
+   },
+   {
+    "button": "3초 확인 후 보호선 낮춰 적용 (10120)",
+    "confirm": true,
+    "inputs": [
+     "hidden:csrf",
+     "hidden:capability",
+     "checkbox:confirm"
+    ]
+   }
+  ],
+  "text": "정책 변경 preview\n범위\nacct-a217 · kr · 217004\ngeneration/version\n1 / 0\nbefore\nMANAGED · desired 공통 정책 상속 · effective COMMON_LADDER_BALANCED\nafter\nMANAGED · desired COMMON_LADDER_HYBRID_50 · effective COMMON_LADDER_HYBRID_50\nreason\nOPERATOR_POLICY_REAPPLY (server-defined)\n적용 효과\n열린 포지션의 exit 정책을 지금 바꾼다. 해제 단계가 없어 보호 공백이 없다.\nrestart\n불필요 · LIVE toggle은 변경하지 않음\n바뀌는 값\n정책\nCOMMON_LADDER_BALANCED → COMMON_LADDER_HYBRID_50\n보호선\n현재 10200 · 새 정책 계산 10120 · 이 선택으로 적용 10200\n도달 단계\n3 단계 → 2 단계 · 고점이 이미 지난 단계의 부분익절은 소급해 내지 않는다\n부분익절 비율\n0 (유지)\n유지\n진입가 · 고점 · 이미 한 익절은 유지 — 진입가 10000 · 초기 손절 9500 · 고점 10420\n반영 시점\n다음 관측 주기 · 재기동 불필요 · LIVE toggle 불변\n\n저장된 관측가 없음 — 현재가와 비교 못 함\n\n새 정책의 보호선이 현재보다 낮다. 기본은 현재 보호선을 유지한다 — 낮추려면 아래의 별도 선택을 쓴다.\n\n보호선 유지하고 적용 (10200)\n\n보호선 하향 위험. 보호선을 10200 → 10120 로 낮춘다. 이 화면을 읽고 최소 3초 후 명시적으로 체크한 뒤 진행하라. 문구 입력은 요구하지 않는다.\n\n 보호선이 낮아지는 위험을 확인했다\n3초 확인 후 보호선 낮춰 적용 (10120)\n\n취소하고 현재값 다시 보기"
+ },
+ "events": {
+  "console": [],
+  "exceptions": [],
+  "log": [],
+  "failedRequests": [],
+  "badResponses": []
+ }
+}

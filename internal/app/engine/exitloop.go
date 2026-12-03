@@ -1349,8 +1349,10 @@ func (o *ExitObserver) record(ctx context.Context, m managed, snapshot exitpolic
 		Snapshot:              snapshot, RecoveryPolicy: recoveryPolicy,
 		ReJudgingVersion: reJudgingVersion(m),
 		PositionID:       m.position.ID, LifecycleGeneration: m.state.LifecycleGeneration,
-		ObservedPrice: snapshot.ObservedPrice,
-		HighWater:     snapshot.HighWater, Baseline: snapshot.CurrentProtection,
+		// a217 M2 · G1: 읽은 lifecycle version 을 늘 실음(행 없음 = 0) — 그 사이 정책 명령이 커밋되면 기록 tx 가 거부함.
+		LifecycleVersion: &m.state.LifecycleVersion,
+		ObservedPrice:    snapshot.ObservedPrice,
+		HighWater:        snapshot.HighWater, Baseline: snapshot.CurrentProtection,
 		RatchetLevel: string(snapshot.RatchetLevel), ActiveRung: snapshot.ActiveRung,
 		Provenance: journal.ExitDecisionProvenance{
 			ObservationID: snapshot.ObservationID, SnapshotID: snapshot.SnapshotID,

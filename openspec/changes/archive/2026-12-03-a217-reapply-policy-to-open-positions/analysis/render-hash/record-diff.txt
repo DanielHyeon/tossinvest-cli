@@ -1,0 +1,12 @@
+# a217 — a163 판정 핀(ExitObserver.record) 렌더 전·후. 렌더 = 주석 미적재 go/printer(a163_judgement_pin_test.go 와 같은 방식).
+# 전: 51a17ed73(RED, 생산 record 무편집) · 후: e21057b1c(GREEN). 도구: render.go(같은 폴더).
+
+$ diff before.txt after.txt
+1c1
+< sha256 0a776329cc53083ba44e4b93e5bce0e384ec88b9e540e317c10f4c28784686d5
+---
+> sha256 f7077b2d94c926f6290454d3d5abfac2ea53bcf2760adcfee386cd3ff35721cc
+9c9
+< 	judgement := journal.ExitJudgement{ExpectedFloorState: m.floorExpectedState, ExpectedFloorQuantity: m.position.Quantity, Snapshot: snapshot, RecoveryPolicy: recoveryPolicy, ReJudgingVersion: reJudgingVersion(m), PositionID: m.position.ID, LifecycleGeneration: m.state.LifecycleGeneration, ObservedPrice: snapshot.ObservedPrice, HighWater: snapshot.HighWater, Baseline: snapshot.CurrentProtection, RatchetLevel: string(snapshot.RatchetLevel), ActiveRung: snapshot.ActiveRung, Provenance: journal.ExitDecisionProvenance{ObservationID: snapshot.ObservationID, SnapshotID: snapshot.SnapshotID, DecisionID: snapshot.DecisionID, Policy: snapshot.Policy}}
+---
+> 	judgement := journal.ExitJudgement{ExpectedFloorState: m.floorExpectedState, ExpectedFloorQuantity: m.position.Quantity, Snapshot: snapshot, RecoveryPolicy: recoveryPolicy, ReJudgingVersion: reJudgingVersion(m), PositionID: m.position.ID, LifecycleGeneration: m.state.LifecycleGeneration, LifecycleVersion: &m.state.LifecycleVersion, ObservedPrice: snapshot.ObservedPrice, HighWater: snapshot.HighWater, Baseline: snapshot.CurrentProtection, RatchetLevel: string(snapshot.RatchetLevel), ActiveRung: snapshot.ActiveRung, Provenance: journal.ExitDecisionProvenance{ObservationID: snapshot.ObservationID, SnapshotID: snapshot.SnapshotID, DecisionID: snapshot.DecisionID, Policy: snapshot.Policy}}

@@ -551,6 +551,9 @@ type ExitState struct {
 	// LifecycleGeneration scopes operator release/re-adopt independently from
 	// PositionGeneration, which identifies the broker position instance.
 	LifecycleGeneration int64
+	// LifecycleVersion 은 이 행을 읽은 순간의 최신 lifecycle version(행 없음 = 0)임(a217 M2 · G1). 엔진 판정이 이 값을
+	// ExitJudgement 에 실어 운영자 정책 명령 뒤 늦게 도착한 판정을 거부하게 함. 엔진 읽기(ExitState · OpenExitStateResults)만 채움.
+	LifecycleVersion int64
 	// PolicyIdentity is populated by new state creation and by the engine's
 	// runtime compatibility resolver. Rows read from the pre-a042 schema leave
 	// it zero rather than inventing a version or digest from today's registry.
@@ -615,8 +618,10 @@ func scanExitState(row rowScanner) (ExitState, error) {
 
 // ExitState returns one position's protection state.
 func (j *Journal) ExitState(ctx context.Context, positionID string) (ExitState, error) {
-	return scanExitState(j.db.QueryRowContext(ctx,
-		exitStateSelect+" WHERE position_id = ?", strings.TrimSpace(positionID)))
+	// a217 G1: 엔진 openState 경로(OpenExitState 끝)도 이 읽기로 판정 입력을 얻으므로 lifecycle version 을 함께 읽음.
+	result, err := scanVersionedExitStateResult(j.db.QueryRowContext(ctx,
+		exitStateVersionedSelect+" WHERE e.position_id = ?", strings.TrimSpace(positionID)))
+	return result.State, err
 }
 
 // OpenExitStates returns the positions whose exit policy is still running, on

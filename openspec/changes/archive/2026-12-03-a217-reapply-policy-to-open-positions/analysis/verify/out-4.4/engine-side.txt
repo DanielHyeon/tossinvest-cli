@@ -1,0 +1,1 @@
+a217 synthetic engine-side ready: /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/verify-run4/work/cfg/journal.db

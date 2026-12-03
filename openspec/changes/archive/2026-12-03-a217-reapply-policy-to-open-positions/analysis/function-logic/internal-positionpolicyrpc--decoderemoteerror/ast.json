@@ -1,0 +1,78 @@
+{
+  "file": "internal/positionpolicyrpc/client.go",
+  "source_sha256": "d1cc6d8ae681f7f76c1c1bfa60cef6097672f7fbba193b3fc990472fe9bfd0aa",
+  "package": "positionpolicyrpc",
+  "function": "decodeRemoteError",
+  "signature": "decodeRemoteError(params=1, results=1)",
+  "start": {
+    "line": 284,
+    "column": 1
+  },
+  "end": {
+    "line": 301,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 297,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 300,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 298,
+        "column": 10
+      },
+      "text": "errors.New"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 300,
+        "column": 9
+      },
+      "text": "fmt.Errorf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 300,
+        "column": 36
+      },
+      "text": "strings.TrimSpace"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 285,
+        "column": 2
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 298,
+        "column": 3
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

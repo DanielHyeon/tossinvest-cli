@@ -721,7 +721,8 @@ func legacyPolicyIdentity(state ExitState, adopted bool) (exitpolicy.PolicyIdent
 }
 
 func (j *Journal) OpenExitStateResults(ctx context.Context, accountRef string) ([]ExitStateResult, error) {
-	rows, err := j.db.QueryContext(ctx, exitStateSelect+` e JOIN positions p ON p.id=e.position_id
+	// a217 M7: 엔진 작업 집합은 lifecycle version 을 함께 읽음(별칭 e 는 versioned SELECT 가 붙임).
+	rows, err := j.db.QueryContext(ctx, exitStateVersionedSelect+` JOIN positions p ON p.id=e.position_id
 		WHERE p.account_ref=? AND e.completed=0`+currentManagedExitLifecycle+`
 		ORDER BY p.market,p.symbol,p.instance_seq`, strings.TrimSpace(accountRef))
 	if err != nil {
@@ -730,7 +731,7 @@ func (j *Journal) OpenExitStateResults(ctx context.Context, accountRef string) (
 	defer rows.Close()
 	var out []ExitStateResult
 	for rows.Next() {
-		result, err := scanExitStateResult(rows)
+		result, err := scanVersionedExitStateResult(rows)
 		if err != nil {
 			return nil, err
 		}

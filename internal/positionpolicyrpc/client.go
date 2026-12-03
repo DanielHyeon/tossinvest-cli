@@ -291,6 +291,8 @@ func decodeRemoteError(remote rpcError) error {
 		"capability_expired":    positionpolicy.ErrCapabilityExpired,
 		"capability_stale":      positionpolicy.ErrCapabilityStale,
 		"confirmation_required": positionpolicy.ErrConfirmationRequired,
+		// a217 R3: 하향 확인 누락(감싼 오류라 errors.Is(ErrConfirmationRequired) 도 참).
+		"lower_confirmation_required": positionpolicy.ErrLowerProtectionConfirmationRequired,
 	}[remote.Code]
 	if base == nil {
 		base = errors.New("position policy control: remote failure")

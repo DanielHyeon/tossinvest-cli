@@ -1,0 +1,48 @@
+# a217 구현 리뷰 r1 처분 RED — 수정 전 생산 코드(HEAD 2608df408) + 새 시험 파일만, 사본 /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/red-r1
+$ go test -count=1 -run 'TestA217LegacyExitRow|TestA217ExitTimestamps|TestA217LegacyAndUnclassified|TestA217UnconfirmedLower|TestA217LowerConfirmation' ./internal/journal ./internal/console ./internal/app/engine ./internal/positionpolicyrpc
+# github.com/JungHoonGhae/tossinvest-cli/internal/positionpolicyrpc [github.com/JungHoonGhae/tossinvest-cli/internal/positionpolicyrpc.test]
+internal/positionpolicyrpc/a217_lower_confirmation_test.go:14:36: undefined: positionpolicy.ErrLowerProtectionConfirmationRequired
+# github.com/JungHoonGhae/tossinvest-cli/internal/journal [github.com/JungHoonGhae/tossinvest-cli/internal/journal.test]
+internal/journal/a217_reapply_test.go:694:98: undefined: positionpolicy.ErrReapplyLegacyExit
+internal/journal/a217_reapply_test.go:700:96: undefined: positionpolicy.ErrReapplyLegacyExit
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/journal [build failed]
+# github.com/JungHoonGhae/tossinvest-cli/internal/console [github.com/JungHoonGhae/tossinvest-cli/internal/console.test]
+internal/console/a217_reapply_test.go:357:82: undefined: positionpolicy.ErrLowerProtectionConfirmationRequired
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/console [build failed]
+# github.com/JungHoonGhae/tossinvest-cli/internal/app/engine [github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.test]
+internal/app/engine/a217_reapply_transport_test.go:16:35: undefined: positionpolicy.ErrLowerProtectionConfirmationRequired
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine [build failed]
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/positionpolicyrpc [build failed]
+FAIL
+rc=1
+
+## (B) 선언만 — positionpolicy/a217_reapply.go 의 sentinel 두 개만 더함(이 파일의 diff 는 var 두 줄뿐, 동작 무변)
+--- FAIL: TestA217LegacyExitRowIsRefusedAndStaysReadable (0.32s)
+    a217_reapply_test.go:696: preview err = <nil>, want ErrReapplyLegacyExit
+--- FAIL: TestA217ExitTimestampsAreTheApplyTime (0.24s)
+    a217_reapply_test.go:727: exit updated_at = 2026-12-03T01:00:00Z, want apply time 2026-03-30T00:30:00Z
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/journal	0.584s
+--- FAIL: TestA217LegacyAndUnclassifiedRowsSayWhy (0.34s)
+    a217_reapply_test.go:342: row 100011 lacks "판정 기록이 없는 옛 행 — 재적용 불가, 해제 · 재편입 사용" or claims the engine-entry note
+    a217_reapply_test.go:346: row 100011 offers "지금 이 정책으로 바꾸기 · 러너형"
+    a217_reapply_test.go:346: row 100011 offers "지금 이 정책으로 바꾸기 · 하이브리드 50"
+    a217_reapply_test.go:346: row 100011 offers "지금 이 정책으로 바꾸기 · 보호선만 · 익절 없음(하이브리드 50 사본)"
+    a217_reapply_test.go:342: row 100012 lacks "엔진 진입과 외부 편입 기록이 함께 있는 행 — 정책 변경 불가" or claims the engine-entry note
+    a217_reapply_test.go:342: row 100013 lacks "엔진 진입 · 외부 편입 기록이 없는 행 — 정책 변경 불가" or claims the engine-entry note
+--- FAIL: TestA217UnconfirmedLowerSaysItIsAboutLowering (0.00s)
+    a217_reapply_test.go:359: lower confirmation refusal = 400 <!doctype html>
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/console	0.372s
+--- FAIL: TestA217LowerConfirmationHasItsOwnRPCCode (0.00s)
+    a217_reapply_transport_test.go:23: position policy: dangerous lifecycle action requires confirmation: lowering the protection requires the danger acknowledgement → 400 map[code:confirmation_required message:position policy: dangerous 
+--- FAIL: TestA217UnconfirmedLowerIsTheLoweringRefusal (0.23s)
+    a217_reapply_test.go:321: unconfirmed lower err = position policy: dangerous lifecycle action requires confirmation
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	0.249s
+--- FAIL: TestA217LowerConfirmationCodeDecodesToTheLoweringSentinel (0.00s)
+    a217_lower_confirmation_test.go:15: decoded = position policy control: remote failure: x
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/positionpolicyrpc	0.003s
+FAIL
+rc=1

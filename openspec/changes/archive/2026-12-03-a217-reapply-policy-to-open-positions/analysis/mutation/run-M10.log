@@ -1,0 +1,20 @@
+# a217 mutation run · HEAD 14e2308b37d42be51fb7edc8494366c81a48e579 · copy /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/mut/mut-4171802 · 2026-12-03T08:51:46+0900
+## control go test -count=1 -run TestA217 ./internal/positionpolicy ./internal/journal ./internal/app/engine
+rc=0
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/positionpolicy	0.008s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	8.382s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	2.174s
+
+## M10 CAUGHT rc=1
+$ go test -count=1 -run TestA217 ./internal/positionpolicy ./internal/journal ./internal/app/engine
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/positionpolicy	0.003s
+--- FAIL: TestA217RefusalsWriteNothing (3.36s)
+    --- FAIL: TestA217RefusalsWriteNothing/quarantined (0.23s)
+        a217_reapply_test.go:319: apply err = <nil>, want position policy: active exit conflict: the position has an active exit snapshot quarantine — lift it first
+--- FAIL: TestA217QuarantineCreatedAfterPreviewRefusesInsideTheWriteTransaction (0.27s)
+    a217_reapply_test.go:421: apply after quarantine err = <nil>
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/journal	7.821s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	2.024s
+FAIL
+
