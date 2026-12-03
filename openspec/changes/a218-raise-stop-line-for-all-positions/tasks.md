@@ -9,7 +9,7 @@
 - [x] 1.1 change 디렉터리 · 증거 1~3차(`analysis/evidence*.md`, `analysis/ast-evidence/` 28 번들, 기준 `1ec901053`).
 - [x] 1.1b Manager OpenSpec(proposal · design · specs · tasks) — 사용자 결정 2026-12-03(design 표).
 - [x] 1.2 Story `STORY-TOS-a218`(FEAT-TOS-009) 등록, registry · FEAT 갱신, tracker 재생성.
-- [ ] 1.3 편집 표면 확정(`analysis/edit-surface.md`) — 각 항목 AST 근거:
+- [x] 1.3 편집 표면 확정(`analysis/edit-surface.md`) — 각 항목 AST 근거:
   (가) baseline 이 호가 단위 가격 · 주문가로 쓰이는 곳이 있는지(D1 반올림 없음 전제);
   (나) `checkLadderPolicyStillFits` 가 받는 보호선 값과 a150 영향(D2);
   (다) D3 사전 검사에 쓸 저장 line 이 tx 가 다시 읽는 행과 같은 입력인지, `SelectRecoverySnapshot` 을 엔진에서 부를 때의 입력 모양;
@@ -17,7 +17,7 @@
   (마) 깨질 구조 시험 전수 — a163 렌더 해시(judge · record), a163 · a208 audit 끝 위치, a166 shapes(`NewContext` 등), a090 workingSet census, schema_test 표 목록,
   exit 이벤트 census(새 이벤트 없음 확인);
   (바) 스키마 v38 관례(a217 v37 동반 표와 같은 모양), SchemaVersion 고정 시험.
-- [ ] 1.4 편집 대상 기존 함수의 FLM/BTM 번들(pre-edit 판) — gate ⑤ 형식(judge · record · ObserveOnce · 설정 병합 · 배선 · audit 자리 · 마이그레이션 함수).
+- [x] 1.4 편집 대상 기존 함수의 FLM/BTM 번들(pre-edit 판) — gate ⑤ 형식(judge · record · ObserveOnce · 설정 병합 · 배선 · audit 자리 · 마이그레이션 함수).
 - [ ] 1.5 `openspec validate a218-raise-stop-line-for-all-positions --strict` 통과, proposal-freeze 적대 리뷰(다른 컨텍스트, 최대 2회) — `review.md`.
 - [ ] 1.6 Manager 검증 · freeze — 3.x 착수 허가.
 

@@ -1,4 +1,4 @@
-# 기계 생성: 각 ast.json 의 branches[] 를 그 줄의 소스 원문과 나란히 적음 (HEAD 1ec901053)
+# 기계 생성: 각 ast.json 의 branches[] 를 그 줄의 소스 원문과 나란히 적음 (HEAD c084fca86)
 
 ## config--Service.SaveEngineExitPolicy.ast.json  file=internal/config/exit_policy_io.go 32-70 sha256=7dd37a2101ed branches=9 returns=9
   B1    if           L35: if why := next.validate(); why != "" {
@@ -31,6 +31,25 @@
   B3    if           L1298: if err != nil {
   B4    if           L1302: if err != nil {
   B5    if           L1305: if cmp > 0 {
+
+## engine--ExitObserver.clearTheSymbol.ast.json  file=internal/app/engine/exitloop.go 1684-1786 sha256=e130c6d92e11 branches=17 returns=8
+  B1    if           L1687: if err != nil {
+  B2    if           L1691: if err != nil {
+  B3    if           L1694: if len(unsettled) > 0 {
+  B4    range        L1700: for _, order := range live {
+  B5    if           L1706: if err != nil {
+  B6    if           L1713: if accepted {
+  B7    if           L1714: if !buy {
+  B8    if           L1719: if !buy && !withPending {
+  B9    if           L1724: if qerr != nil || perr != nil {
+  B10   if           L1742: if err != nil {
+  B11   if           L1758: if err != nil || out.State != journal.StateConfirmed {
+  B12   if           L1764: if !buy {
+  B13   if           L1769: if !res.cleared {
+  B14   if           L1772: if withPending && m.state.Pending() {
+  B15   if           L1773: if strings.TrimSpace(m.state.PendingIntentID) == "" {
+  B16   if           L1778: if err != nil {
+  B17   if           L1781: if !released {
 
 ## engine--ExitObserver.judge.ast.json  file=internal/app/engine/exitloop.go 1010-1053 sha256=e130c6d92e11 branches=9 returns=7
   B1    if           L1012: if !o.quoteUsable(quote) {
@@ -99,8 +118,19 @@
   B18   if           L1460: if errors.Is(err, journal.ErrExitSnapshotQuarantined) {
   B19   if           L1473: if recorded.ArmedProposal == nil || recorded.ArmOutcome != journal.ExitArmArmed {
 
+## engine--ExitObserver.refreshObservation.ast.json  file=internal/app/engine/exitloop.go 1207-1226 sha256=e130c6d92e11 branches=3 returns=4
+  B1    if           L1210: if !o.quoteUsable(quote) {
+  B2    if           L1219: if errors.Is(err, journal.ErrExitObservationConflict) || errors.Is(err, journal.ErrExitObservationStale) {
+  B3    if           L1222: if err != nil {
+
 ## engine--ExitObserver.requiresFullJudgement.ast.json  file=internal/app/engine/exitloop.go 1200-1205 sha256=e130c6d92e11 branches=1 returns=2
   B1    if           L1201: if m.reJudge || m.state.SnapshotStatus != journal.SnapshotStatusEvaluated || m.state.Snapshot.Snapshot == nil {
+
+## engine--ExitObserver.sellIntent.ast.json  file=internal/app/engine/exitloop.go 1861-1887 sha256=e130c6d92e11 branches=4 returns=4
+  B1    if           L1863: if price == "" {
+  B2    if           L1866: if price == "" {
+  B3    if           L1871: if err != nil {
+  B4    if           L1875: if err != nil {
 
 ## engine--ExitObserver.workingSet.ast.json  file=internal/app/engine/exitloop.go 596-756 sha256=e130c6d92e11 branches=31 returns=3
   B1    if           L598: if err != nil {
@@ -134,6 +164,16 @@
   B29   if           L725: if cycle.Err == nil {
   B30   if           L739: if protection.Policy != nil && protection.PositionGeneration == p.InstanceSeq {
   B31   if           L740: if cmp, compareErr := riskcalc.CompareDecimal(protection.Risk.StopPrice, state.Baseline); compareErr == nil && cmp > 0 {
+
+## engine--exitFallbackLimit.ast.json  file=internal/app/engine/exit_lower_limit.go 294-299 sha256=9f676675fcda branches=1 returns=2
+  B1    if           L295: if price := strings.TrimSpace(observed); price != "" {
+
+## engine--exitLimitPrice.ast.json  file=internal/app/engine/exit_lower_limit.go 278-292 sha256=9f676675fcda branches=3 returns=4
+  B1    if           L281: if !isProtective(proposal) || !inKoreanLimitWindow(now) || !strings.EqualFold(strings.TrimSpace(m.position.Market), "kr") {
+  B2    if           L285: if !ok || board.attemptedOn(m.position.Market, m.position.Symbol, now) || !recordValidNow(now, record) {
+  B3    if           L288: if !positiveCanonicalInteger(record.price) || !decimalAtMost(record.price, strings.TrimSpace(observed)) {
+
+## engine--isProtective.ast.json  file=internal/app/engine/exitloop.go 1500-1502 sha256=e130c6d92e11 branches=0 returns=1
 
 ## engine--recordGateSettings.ast.json  file=internal/app/engine/interlock.go 774-850 sha256=d28fecaee77a branches=6 returns=2
   B1    if           L777: if adoption.Rejected != "" {
@@ -221,6 +261,9 @@
   B21   case         L442: case in.PendingAction != ActionNone:
   B22   case         L444: default:
 
+## exitpolicy--ExitLineSnapshot.ExecutableProposal.ast.json  file=internal/exitpolicy/snapshot.go 54-59 sha256=5aaed0f721c2 branches=1 returns=2
+  B1    if           L55: if !s.Orderable || s.ProjectedQuantity == "0" {
+
 ## exitpolicy--LadderPolicy.Identity.ast.json  file=internal/exitpolicy/identity.go 124-163 sha256=25c77efa29b1 branches=9 returns=7
   B1    if           L127: if id == "" || !semanticVersion.MatchString(version) {
   B2    range        L131: for index, rung := range p.Rungs {
@@ -265,6 +308,19 @@
   B6    if           L117: if err == nil {
   B7    if           L123: if err != nil {
   B8    if           L126: if !reflect.DeepEqual(expected, line) {
+
+## exitpolicy--exactDecimal.ast.json  file=internal/exitpolicy/decimal.go 174-198 sha256=eded0b568d7c branches=5 returns=2
+  B1    range        L176: for _, p := range []int64{2, 5} {
+  B2    for          L179: for {
+  B3    if           L181: if m.Sign() != 0 {
+  B4    if           L187: if den.Cmp(big.NewInt(1)) != 0 {
+  B5    if           L194: if digits < 1 {
+
+## exitpolicy--formatPrice.ast.json  file=internal/exitpolicy/decimal.go 138-143 sha256=eded0b568d7c branches=1 returns=2
+  B1    if           L139: if exact, ok := exactDecimal(r); ok {
+
+## exitpolicy--lockPrice.ast.json  file=internal/exitpolicy/ladder.go 503-510 sha256=ee9c91aa8a5d branches=1 returns=2
+  B1    if           L505: if err != nil {
 
 ## exitpolicy--nextLadderLine.ast.json  file=internal/exitpolicy/snapshot.go 327-351 sha256=5aaed0f721c2 branches=5 returns=4
   B1    if           L329: if next < 0 {
@@ -393,6 +449,43 @@
   B59   case         L659: case judgement.ArmSuppressedReason == ArmSuppressedFloorReconciliation:
   B60   case         L661: case judgement.ArmSuppressedReason == ArmSuppressedWorkingOrder,
 
+## journal--SameExitOperationalLine.ast.json  file=internal/journal/exit_observation_refresh.go 265-267 sha256=08d1b43e2aa4 branches=0 returns=1
+
+## journal--defaultMigrationPlan.ast.json  file=internal/journal/schema.go 37-39 sha256=e68425dbe659 branches=0 returns=1
+
+## journal--sameExitOperationalLine.ast.json  file=internal/journal/exit_observation_refresh.go 160-169 sha256=08d1b43e2aa4 branches=0 returns=1
+
+## journal--scanExitProgress.ast.json  file=internal/journal/exit_state.go 682-715 sha256=95e8789d74f8 branches=5 returns=4
+  B1    if           L696: if errors.Is(err, sql.ErrNoRows) {
+  B2    if           L699: if err != nil {
+  B3    if           L703: if rung.Valid {
+  B4    if           L707: if effective.Valid {
+  B5    if           L709: if err != nil {
+
+## journal--scanExitStateResult.ast.json  file=internal/journal/exit_snapshot.go 586-714 sha256=54122a55c125 branches=22 returns=12
+  B1    if           L602: if errors.Is(err, sql.ErrNoRows) {
+  B2    if           L605: if err != nil {
+  B3    if           L609: if rung.Valid {
+  B4    if           L613: if s.LifecycleGeneration < 1 {
+  B5    if           L618: if policyID.Valid {
+  B6    if           L621: if generation.Valid {
+  B7    if           L624: if status.Valid {
+  B8    range        L637: for _, present := range v10Evidence {
+  B9    if           L640: if !anyV10 {
+  B10   if           L645: if s.PolicyKind != ExitPolicyLadder || strings.TrimSpace(s.PolicyID) != exitpolicy.CommonLadderRunner {
+  B11   else         L652: } else {
+  B12   if           L647: if identityErr == nil {
+  B13   else         L649: } else {
+  B14   if           L657: if !status.Valid {
+  B15   if           L663: if !policyID.Valid || !version.Valid || !digest.Valid || !generation.Valid {
+  B16   if           L669: if err := identity.Validate(); err != nil {
+  B17   if           L675: if status.String == SnapshotStatusSeed {
+  B18   if           L676: if snapshotID.Valid || decisionID.Valid || observationID.Valid || nextTarget.Valid ||
+  B19   else         L681: } else {
+  B20   if           L689: if !full {
+  B21   if           L695: if err != nil {
+  B22   if           L701: if line.Policy != identity || line.PositionID != s.PositionID || line.PositionGeneration != generation.Int64 ||
+
 ## journal--validateJudgementSnapshot.ast.json  file=internal/journal/exit_snapshot.go 285-317 sha256=54122a55c125 branches=8 returns=9
   B1    if           L286: if err := stored.validate(); err != nil {
   B2    if           L290: if line.PositionID != positionID || line.ObservationID != judgement.Provenance.ObservationID ||
@@ -402,3 +495,18 @@
   B6    if           L305: if !knownArmSuppression(judgement.ArmSuppressedReason) {
   B7    if           L310: if judgement.ArmSuppressedReason != "" {
   B8    if           L313: if judgement.Proposal.Action != string(expected.Action) || judgement.Proposal.Level != expected.Level {
+
+## positionpolicy--PlanReapply.ast.json  file=internal/positionpolicy/a217_reapply.go 115-177 sha256=b4562f70818e branches=13 returns=13
+  B1    if           L117: if !IsReapplyTarget(target) {
+  B2    if           L121: if current.PendingAction != "" {
+  B3    if           L124: if current.Completed {
+  B4    if           L128: if current.PolicyKind != ExitKindLadder {
+  B5    if           L131: if strings.TrimSpace(current.PolicyID) == target {
+  B6    if           L135: if err != nil {
+  B7    if           L139: if exitpolicy.IsAdoptedFloorOnlyPolicyID(current.PolicyID) && !floorOnlyLadder(ladder) {
+  B8    if           L143: if err != nil {
+  B9    if           L154: if err != nil {
+  B10   if           L159: if ladder.FinalTakeFull && rung == len(ladder.Rungs)-1 {
+  B11   if           L163: if err != nil {
+  B12   if           L167: if err != nil {
+  B13   if           L173: if computed.Cmp(baseline) > 0 || (plan.LoweringAvailable && lower) {

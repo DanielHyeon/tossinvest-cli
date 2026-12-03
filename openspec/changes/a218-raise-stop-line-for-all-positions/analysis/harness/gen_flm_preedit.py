@@ -1,0 +1,224 @@
+#!/usr/bin/env python3
+"""a218 1.4 — 편집 전(pre-edit) FLM/BTM 번들 생성(a217 harness/gen_flm_preedit.py 를 옮겨 대상 · 문장만 바꿈).
+
+  ast    : 대상 함수마다 tools/logic-map 으로 ast.json, risk_pattern_report.py 로 risk-pattern-report.md 를 만듦
+  render : ast.json · 소스 원문 · btm-coverage.json(커버리지로 잰 분기별 시험)으로 FLM · BTM 을 씀
+
+좌표 · 조건 원문 · 반환 좌표 · 시험 대응은 전부 기계 산출(손으로 적은 좌표 · 시험 대응 0). 손으로 적는 것은 역할 · a218 편집 예정 ·
+입력 · 불변식 · 안전 결론 문장뿐. 편집 예정 문장은 worktree 의 design 개정판(r1 반영, 2026-12-03 15:58 KST 관측 · Manager 미커밋)의 D1~D7 과 edit-surface.md 판정을 옮긴 것이며 Manager freeze 전이다.
+사용: python3 -I gen_flm_preedit.py ast <worktree> <logicmap-binary>
+      python3 -I gen_flm_preedit.py render <worktree>
+"""
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+CHANGE = "a218-raise-stop-line-for-all-positions"
+ROOT = Path(sys.argv[2]).resolve()
+BASE = ROOT / "openspec/changes" / CHANGE / "analysis"
+FLM = BASE / "function-logic"
+PRE = "편집 전 판(Go 소스 = base `bad2ba5f5` 와 같은 바이트)"
+
+# (파일, 함수, 역할, a218 편집 예정, 입력 행들, 불변식, 안전 결론)
+T = [
+    ("internal/app/engine/exitloop.go", "ExitObserver.judge",
+     "포지션 하나의 판정 진입: 시세 사용 가능 확인 → 보류 발의 정리(noteHeldProposal) → 신원 오류 거절 → 재판정 표지 스탬프 → 비용 포함 본전 계산 → 정책 kind 로 judgeLadder / judgeRatchet 분기.",
+     "B6(L1042) 뒤 · B7 switch(L1047) 앞: D4 — `floorExpectedState != nil ∧ quote < floorExpectedState.Baseline` 이면 a150 하한을 뺌(`m.state = *floorExpectedState`, 울타리 nil — 토글 무관); D1 — 그 뒤 KR 추적 하한 overlay 호출 한 줄(새 파일 `a218_trailing_floor.go`, 토글 거짓 · `m.reJudge`(B4 L1026) 이면 첫 줄 반환 — D3 reJudge 제외).",
+     [("`quote`", "quoteUsable 참", "observe 일괄 시세", "B1 → 판정 없음"),
+      ("`m.state`", "workingSet 이 읽은 행(a150 floor 가 이미 올렸을 수 있음)", "journal OpenExitStateResults", "B3 → alertRefused"),
+      ("`breakEven`", "양의 decimal", "o.breakEven(Costs 모형)", "B6 → alertRefused, 판정 없음")],
+     "불변식: overlay 는 본전이 계산된 뒤에만(B6 통과), 정책 identity · 진입가 · 초기 손절 · 고점 · rung · 익절 비율 · generation 무편집.",
+     "- Safe edit boundary: B6 와 B7 사이 한 줄(+ D3 (ii) 면 switch 반환값 처리).\n- High-risk impact: yes(손절 판정 입력 보호선)."),
+    ("internal/app/engine/exitloop.go", "ExitObserver.record",
+     "판정 스냅숏으로 ExitJudgement 를 만들고(Provenance · LifecycleGeneration · LifecycleVersion · ExpectedFloorState) floor 보류 / 정리 갈래 / 무장 결정 뒤 RecordExitJudgementResult → 무장되면 submit.",
+     "개정 design 에서는 **편집 예정 없음** — D4 가 B5 대신 judge 에서 a150 하한을 빼는 것으로 바뀌었고(record B5 유지), D3 재평가 자리는 judgeLadder · judgeRatchet. Manager 지시 목록에 있어 pre-edit 판을 남김(3.3 에서 무편집이면 지움).",
+     [("`snapshot`", "평가기 출력(ObservedPrice = quote.Price)", "judgeLadder / judgeRatchet", "—"),
+      ("`m.floorExpectedState`", "nil 또는 상향 전 행 사본", "workingSet B31(a150) · D1 overlay(a218)", "저널 울타리 B12-B17 → ErrExitObservationConflict")],
+     "불변식: 기록이 제출보다 먼저(크래시 계약). 기록 실패면 제출 없음. 보호 발의는 B5 외 어떤 갈래도 보류하지 않음.",
+     "- Safe edit boundary: B5 조건식.\n- High-risk impact: yes(손절 · 익절 발의 무장 시점)."),
+    ("internal/app/engine/exitloop.go", "ExitObserver.ObserveOnce",
+     "청산 주기 하나: SLO 양보 → workingSet → 일괄 시세 → 포지션별 judge → reportSourceAge → settleUnobserved.",
+     "D5: settleUnobserved(L570) 뒤 · return(L571) 앞에 눌림 기록 호출 한 줄(새 파일 함수 — 토글 판단 · recover · 로그는 그 함수 안). 쓰기 기한 방식은 edit-surface (바)-D5 탐침 결과로 Manager 결정 대기(context 기한이 busy 대기를 못 끊음).",
+     [("`states`", "workingSet 결과", "journal", "B2 → cycle.Err"),
+      ("`quotes`", "symbol → observedQuote", "o.observe", "B4 → checkOutage")],
+     "불변식: 판정 · 제출이 모든 보고 · 기록보다 먼저, 기록 실패가 판정을 막지 않음.",
+     "- Safe edit boundary: L570 뒤 호출 한 줄.\n- High-risk impact: 간접(주기 끝 — 판정 뒤, 단 저널 잠금 대기가 다음 주기 손절을 늦출 수 있음 — 탐침 참조)."),
+    ("internal/app/engine/exitloop.go", "ExitObserver.checkLadderPolicyStillFits",
+     "정책 ID 해소 뒤 심층 방어: 저장 rung 이 표에 있고 그 rung 의 lock 이 행 보호선보다 강하지 않은지(표 교체 탐지).",
+     "D2: L1301 의 비교 대상을 a218 하한 전 보호선으로(edit-surface (나) 권고 — design 문구의 `floorExpectedState.Baseline` 은 a150 까지 바꿔 개정 design 의 「a150 은 보고만」 과 충돌, Manager 결정).",
+     [("`m.state.ActiveRung`", "NoRung 또는 표 안 index", "exit_states.active_rung", "B2 → 오류"),
+      ("`m.state.Baseline`", "판정 입력 보호선(overlay 뒤 값)", "workingSet / judge", "B5 → 오류(alertRefused, 판정 없음)")],
+     "불변식: 순수 판정(쓰기 없음).",
+     "- Safe edit boundary: L1301 의 비교 대상 값.\n- High-risk impact: yes(거절이면 그 포지션 손절 판정 없음)."),
+    ("internal/app/engine/exitloop.go", "ExitObserver.judgeLadder",
+     "LADDER 판정: ladderFor → checkLadderPolicyStillFits → snapshotContext → EvaluateLadderSnapshot → ChangedFromState → requiresFullJudgement 로 refresh / record.",
+     "D3: 평가(L1173) · B6(L1174) 뒤 · ChangedFromState(L1180) 앞에서 a218 하한이 섰으면 (a) `snapshot.ExecutableProposal()` 이 비지 않음 또는 (b) `exitpolicy.SelectRecoverySnapshot(저장 line, snapshot)` 오류일 때 a218 이 바꾼 값만 되돌려 같은 관측가로 재평가(또는 두 judgeX 가 부르는 새 헬퍼).",
+     [("`m.state.Baseline`", "overlay 뒤 값", "judge", "—")],
+     "불변식: 평가 실패는 alertRefused 뒤 nil(다음 주기 재시도).",
+     "- Safe edit boundary: L1174 와 L1180 사이.\n- High-risk impact: yes(LADDER 손절 · 익절 판정)."),
+    ("internal/app/engine/exitloop.go", "ExitObserver.judgeRatchet",
+     "RATCHET 판정: 정책 identity 확인 → snapshotContext → EvaluateRatchetSnapshot → ChangedFromState → requiresFullJudgement 로 refresh / record.",
+     "D3: 평가(L1107) · B4(L1108) 뒤 · ChangedFromState(L1114) 앞에서 judgeLadder 와 같은 (a) · (b) 판정과 되돌림 · 재평가.",
+     [("`m.state.Baseline`", "overlay 뒤 값", "judge", "—")],
+     "불변식: 평가 실패는 alertRefused 뒤 nil.",
+     "- Safe edit boundary: L1108 와 L1114 사이.\n- High-risk impact: yes(RATCHET 손절 · 익절 판정)."),
+    ("internal/config/engine.go", "mergeEngine",
+     "설정 파일의 engine 블록(raw 포인터)을 기본값 위에 병합: autostart · adoption · exit_policy · notifications · a163/a197 토글 → automation_gate 조기 반환 → 게이트 값.",
+     "D6: a197 토글 병합(L374-376) 뒤 · automation_gate 조기 반환(L377) 앞에 `raw.ExitTrailingFloor != nil` 갈래 하나(a163 · a197 과 같은 모양).",
+     [("`raw`", "nil 또는 파싱된 engine 블록", "config.json", "B1 → 기본값 그대로")],
+     "불변식: 조기 반환 앞의 키는 automation_gate 없는 파일에서도 병합됨.",
+     "- Safe edit boundary: L376 와 L377 사이 if 하나.\n- High-risk impact: 간접(토글 값 해석)."),
+    ("internal/app/engine/exitwiring.go", "Context.ExitObserver",
+     "생산 청산 관측기 조립: 저널 · 시세 · Retrier · 발급기 · 게이트웨이 · 기록 전용 알림기 · 로드된 설정 토글(호출자 값 덮음) · floor 판독기 → NewExitObserver.",
+     "D6: L360 근처에 `opts.<추적 하한 토글> = c.Config.Engine.ExitTrailingFloor` 한 줄(기동 때 고정, 호출자 값과 무관하게 덮음 — a163 · a197 과 같은 규칙).",
+     [("`c.Config`", "기동 때 로드된 설정", "NewContext", "—")],
+     "불변식: 토글은 로드된 설정에서만 옴(cmd/tossctl a163 census 가 engineRuntime 리터럴의 SourceAgeReport 키 금지 — 새 키도 같은 규칙).",
+     "- Safe edit boundary: 대입 한 줄.\n- High-risk impact: 간접(토글 배선)."),
+    ("internal/app/engine/engine.go", "NewContext",
+     "엔진 기동: 주문 경로 · audit 로그 · 게이트 상태 · 알림 해석 → 기동 audit(recordGateSettings + a197 행) → 계좌 · 저널 · 훅 · 게이트웨이 · Guardian · 인터록 → Context.",
+     "D6(개정 — a197 선례): a197 RecordChange(L496-499) 뒤에 같은 모양 · 같은 실패 의미(기록 못 하면 기동 거절)의 `engine.exit_trailing_floor` RecordChange 한 갈래. a166 shapes.json 의 NewContext 값 갱신 필요.",
+     [("`cfg`", "로드된 설정", "NewOrderPath", "audit 실패 → 기동 거절")],
+     "불변식: audit 은 어떤 거절보다 먼저 기록, 기록 실패면 기동 거절.",
+     "- Safe edit boundary: L499 와 계좌 해석(L507) 사이.\n- High-risk impact: 간접(기동 audit)."),
+    ("internal/journal/schema_test.go", "TestSchemaTablesAndColumns",
+     "저널의 모든 표 이름 · 주요 열을 고정하는 schema census 시험.",
+     "D5(v38): 표 목록 `wantTables` 에 `exit_giveback_marks` 한 줄(사전순 자리).",
+     [("새 저널", "현재 SchemaVersion", "openTestJournal", "—")],
+     "불변식: 시험 함수.",
+     "- Safe edit boundary: 표 이름 목록.\n- High-risk impact: no."),
+    ("internal/journal/a217_reapply_test.go", "TestA217MigrationV36ToV37AddsOnlyTheCompanionTable",
+     "v36 → v37 마이그레이션이 동반 표만 더하고 기존 표 정의 · 행을 보존함을 고정. L644 가 상수 `SchemaVersion != 37` 도 단언함.",
+     "D5(v38): L644 의 상수 단언 `SchemaVersion != 37` 이 v38 에서 깨짐 → 그 항을 빼거나 `openJournalAtSchema(…, 37)` 의 버전 단언만 남김(마이그레이션 의미 무변).",
+     [("v36 저널", "openJournalAtSchema(36)", "시험 픽스처", "—")],
+     "불변식: 시험 함수.",
+     "- Safe edit boundary: L644 상수 단언 한 항.\n- High-risk impact: no."),
+]
+
+
+def slug(value: str) -> str:
+    return re.sub(r"[^a-z0-9._-]+", "-", value.lower()).strip("-")
+
+
+def bundle_dir(file: str, func: str) -> Path:
+    return FLM / f"{slug(Path(file).parent.as_posix().replace('/', '-'))}--{slug(func)}"
+
+
+def do_ast(logicmap: str) -> None:
+    for file, func, *_ in T:
+        d = bundle_dir(file, func)
+        d.mkdir(parents=True, exist_ok=True)
+        out = subprocess.run([logicmap, "--file", file, "--func", func], cwd=ROOT, capture_output=True, text=True, check=True)
+        (d / "ast.json").write_text(out.stdout, encoding="utf-8")
+        subprocess.run([sys.executable, "-I", "tools/logic-map/risk_pattern_report.py", file, "--output", str(d / "risk-pattern-report.md")],
+                       cwd=ROOT, check=True)
+        print(d.name)
+
+
+def esc(text: str) -> str:
+    return text.replace("|", "\\|").replace("`", "'")
+
+
+def short(key: str) -> str:
+    return "`" + key.split(":", 1)[1] + "`"
+
+
+def do_render() -> None:
+    cov = json.loads((BASE / "harness/btm-coverage.json").read_text())
+    for file, func, role, plan, inputs, invariant, safety in T:
+        d = bundle_dir(file, func)
+        ast = json.loads((d / "ast.json").read_text())
+        src = (ROOT / file).read_text(encoding="utf-8").splitlines()
+        q = f"{ast['receiver']}.{ast['function']}" if ast.get("receiver") else ast["function"]
+        s, e = ast["start"]["line"], ast["end"]["line"]
+        brs = ast.get("branches") or []
+        rets = ast.get("returns") or []
+        calls = ast.get("calls") or []
+        test_fn = file.endswith("_test.go")
+        rows = cov.get(d.name, {})
+        lines_sorted = sorted(b["at"]["line"] for b in brs)
+
+        def ret_after(line: int) -> str:
+            nxt = [x for x in lines_sorted if x > line]
+            bound = nxt[0] if nxt else e + 1
+            found = [r["at"]["line"] for r in rets if line <= r["at"]["line"] < bound]
+            return f"return(L{found[0]})" if found else "—"
+
+        def tests_for(bid: str) -> tuple[str, str]:
+            if test_fn:
+                return ("자기 자신(시험 함수) — 실패 갈래는 통과 실행에서 안 탐", "해당 없음(시험 함수)")
+            r = rows.get(bid, {"taken": [], "reached": []})
+            if r["taken"]:
+                names = ", ".join(short(k) for k in r["taken"][:2])
+                more = f" 외 {len(r['taken']) - 2}" if len(r["taken"]) > 2 else ""
+                return (f"taken: {names}{more}", "PASS · taken(커버리지)")
+            if r["reached"]:
+                names = ", ".join(short(k) for k in r["reached"][:2])
+                return (f"시험 없음(본문 미실행) — 조건만 평가: {names}", "—")
+            return ("시험 없음(후보 시험 중 이 분기에 닿는 것 0)", "—")
+
+        anchors = {b["id"]: f"{b['kind']} at {b['at']['line']}:{b['at']['column']}" for b in brs}
+        flm = [f"# Function Logic Map: `{q}`", "",
+               f"- Source: `{file}` ({s}-{e})", f"- Qualified: `{q}`",
+               f"- Revision: `current` — {PRE}, `source_sha256` {ast['source_sha256'][:16]}…",
+               f"- AST evidence: `ast.json` — AST branches {len(brs)} · returns {len(rets)} · calls {len(calls)}",
+               "- Risk scan: `risk-pattern-report.md`",
+               "- 시험 대응: `analysis/harness/btm-coverage.json`(분기별 커버리지 실측, `harness/btm_coverage.py`). 손으로 고른 대응 0.", "",
+               f"**역할.** {role}", "", f"**a218 편집 예정(design · edit-surface).** {plan}", "",
+               "## Inputs and invariants", "",
+               "| Input/state | Valid range | Source of truth | Failure behavior |", "|---|---|---|---|"]
+        flm += [f"| {a} | {b} | {c} | {x} |" for a, b, c, x in inputs]
+        flm += ["", invariant, "", "## Branches and early returns", "",
+                "Exact AST return positions: " + ", ".join(f"{r['at']['line']}:{r['at']['column']}" for r in rets), "",
+                "| Branch | Anchor | Condition(소스 원문) | Mutation/side effect | Return/error | Required test |",
+                "|---|---|---|---|---|---|"]
+        for b in brs:
+            cond = esc(src[b["at"]["line"] - 1].strip())
+            test, _ = tests_for(b["id"])
+            flm.append(f"| {b['id']} | `{anchors[b['id']]}` | `{cond}` | 원문 참조(편집 전) | {ret_after(b['at']['line'])} | {test} |")
+        if not brs:
+            flm.append(f"| B1 | `branchless happy path at {s}:1` | 분기 없음 | — | " + (f"return(L{rets[0]['at']['line']})" if rets else "—") + " | "
+                       + tests_for("B1")[0] + " |")
+        flm += ["", "## Calls and live bindings", "",
+                "| Callee | Why called | Error/timeout/retry contract | Evidence |", "|---|---|---|---|"]
+        seen = {}
+        for c in calls:
+            seen.setdefault(c["text"], c["at"]["line"])
+        flm += [f"| `{esc(name)}` | 기계 열거(pre-edit) | 원문 L{line} 참조 | AST L{line} |" for name, line in seen.items()] or \
+               ["| (호출 없음) | — | — | AST calls 0 |"]
+        flm += ["", "## State mutations and fallbacks", "",
+                "- 이 번들은 편집 전 판 — 상태 변경은 위 분기 원문과 호출 표가 전부임. a218 편집 뒤(3.3) 다시 만듦.", "",
+                "## Safety conclusion", "", safety, ""]
+        (d / "function-logic-map.md").write_text("\n".join(flm), encoding="utf-8")
+
+        btm = [f"# Branch Test Map: `{q}`", "",
+               f"- Source: `{file}` ({s}-{e}) — {PRE}. AST branches {len(brs)}.",
+               "- RED observed 는 편집 전이라 해당 없음. GREEN 은 커버리지 실측(`analysis/harness/btm-coverage.json` · `.log`, 편집 전 HEAD).",
+               "- a218 의 새 시험(design 「시험」 1~20)은 3.1 RED 에서 이 표에 더함.", "",
+               "| Branch | Anchor | Scenario | Test | RED observed | GREEN observed |", "|---|---|---|---|---|---|"]
+        for b in brs:
+            test, green = tests_for(b["id"])
+            btm.append(f"| {b['id']} | `{anchors[b['id']]}` | `{esc(src[b['at']['line'] - 1].strip())}` | {test} | 해당 없음(편집 전) | {green} |")
+        if not brs:
+            test, green = tests_for("B1")
+            btm.append(f"| B1 | `branchless happy path at {s}:1` | 분기 없음 | {test} | 해당 없음(편집 전) | {green} |")
+        btm.append("")
+        (d / "branch-test-map.md").write_text("\n".join(btm), encoding="utf-8")
+
+        risk = (d / "risk-pattern-report.md").read_text(encoding="utf-8")
+        found = [int(m.group(1)) for m in re.finditer(rf"`{re.escape(file)}:(\d+)`", risk)]
+        inside = sorted({n for n in found if s <= n <= e})
+        note = (f"\n분류(a218 1.4, 기계): 보고 {len(found)} 건 중 대상 함수 범위({s}-{e}) 안 {len(inside)} 건"
+                + (f"(줄 {', '.join(map(str, inside))}) — 편집 전 기존 코드, 검토 후보이며 a218 편집이 그 줄을 바꾸면 3.3 에서 다시 분류" if inside else "")
+                + f", 범위 밖 {len(found) - len(inside)} 건은 이 번들에 not-applicable.\n")
+        if "분류(a218 1.4" not in risk:
+            (d / "risk-pattern-report.md").write_text(risk.rstrip("\n") + "\n" + note, encoding="utf-8")
+        print(d.name, len(brs))
+
+
+if __name__ == "__main__":
+    if sys.argv[1] == "ast":
+        do_ast(sys.argv[3])
+    else:
+        do_render()

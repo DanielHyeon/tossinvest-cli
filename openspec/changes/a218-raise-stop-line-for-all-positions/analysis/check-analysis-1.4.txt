@@ -1,0 +1,5 @@
+# a218 1.4 — python3 tools/logic-map/check_analysis.py --change a218-raise-stop-line-for-all-positions (2026-12-03, HEAD c084fca86 + 1.3/1.4 미커밋 작업 트리, Go 무수정 — required 0 · pre-edit 번들 11 개 형식 검사)
+[logic-map] a218-raise-stop-line-for-all-positions: base bad2ba5f5c1c → working tree (no landed-commit.txt in HEAD) required 0 function(s) — judged at HEAD c084fca8601b
+[logic-map] a218-raise-stop-line-for-all-positions: the target is the working tree, so this window also holds 7 commit(s) that landed after the base and every existing function they changed is required here too — `--record-landing` cannot narrow it: no landing recorded — no ordinary commit on this history adds the pinning evidence — commit the bundles in an ordinary commit (a merge commit's own changes are not read)
+[logic-map] a218-raise-stop-line-for-all-positions: evidence complete or diff-proven exempt
+rc=0
