@@ -26,7 +26,7 @@ AST 없이 손으로 읽은 주장은 「추정」 으로 적었고, 1.3 에서 
 - 자리: `ExitObserver.judge`, `breakEven` 계산(B6 L1042) 바로 뒤 · kind switch(B7 L1047) 앞. 본전 계산이 실패하면 이미 반환하므로 overlay 는 본전이
   있을 때만 돈다(evidence3 §6). a150 overlay(workingSet B31 L740-743)는 가격을 읽기 전이라 그 자리에는 못 둔다 — 관측가가 필요하다(결정 ②).
 - 대상: 토글 참 ∧ `clock.ParseMarket(m.position.Market) == KR` ∧ LADDER 또는 RATCHET(정책 · 출처 무관 — 편입 · 엔진 진입 · 편입 사본 · REAPPLY 행 모두).
-- 계산(모두 `riskcalc` decimal, float 금지):
+- 계산(`riskcalc` decimal · `CompareDecimal` 비교. 본전은 `breakEven` 이 costs 패키지 float64 결과로 주는 값 그대로 — costs.go:670, r2 P3-8):
   - `watermark = max(m.state.HighWater, quote.Price)`
   - `armed = watermark ≥ m.state.EntryPrice × (1 + 0.012)` — 경계 포함
   - `floor = max(breakEven, watermark × (1 − 0.020))`
@@ -39,7 +39,8 @@ AST 없이 손으로 읽은 주장은 「추정」 으로 적었고, 1.3 에서 
   비용 모형상 floor 가 본전보다 높아지는 것은 watermark ≈ +2.55% 부터다(KR DefaultModel 본전 ≈ +0.50%). 그 아래는 본전이 하한이다.
 - 정규화(r1 P3-1, 1.3 (가) 실측 — Manager 결정 2026-12-03): 기존 baseline 의 관례는 평가기의 `formatPrice` 하나다(정확한 십진 표기, 비종결이면 12 자리 올림,
   호가 무시 — rung lock 은 ladder.go:509, 입력 보호선은 ladder.go:364 를 거침; admitted StopPrice 는 전략 문자열 그대로). 하한 값도 **같은 `formatPrice` 관례**로
-  만든 뒤 D1 조건(`> baseline`, `< quote`)을 판정한다. 호가 정규화는 넣지 않는다 — baseline 이 주문가가 되는 대체 갈래(`exitFallbackLimit` L295 · `sellIntent`
+  만든 뒤 D1 조건(`> baseline`, `< quote`)을 판정한다. `formatPrice` 는 exitpolicy 비공개(decimal.go:138)라 엔진은 같은 표기를 내는 공개 경로를 쓰거나
+  exitpolicy 에 내보낸 래퍼를 둔다(구현 선택). 재상향 고리가 없는 근거는 표기가 아니라 `CompareDecimal` 수치 비교다(r2 P3-6). 호가 정규화는 넣지 않는다 — baseline 이 주문가가 되는 대체 갈래(`exitFallbackLimit` L295 · `sellIntent`
   L1863)는 생산 `submit` 호출(record L1478)이 늘 양의 관측가를 넘겨 닿지 않고, 닿더라도 모든 기존 baseline 과 같은 처지다(issues 후보).
 
 ## D2 커밋 경로(새 저장 경로 없음)
@@ -51,6 +52,8 @@ AST 없이 손으로 읽은 주장은 「추정」 으로 적었고, 1.3 에서 
 - 평가기는 `ComputeProtectedStop` 의 `max(previous, …)` 로 overlay 값을 previous 로 받으므로 단조 규칙(exit-policy spec 기준선 단조)과 맞다.
 - `checkLadderPolicyStillFits`(exitloop.go:1286-1312, 생산 호출자 judgeLadder B2 하나)는 하한이 들어간 값을 받는다(B5 L1301 — 1.3 (나) 확인).
   비교값은 **a218 하한을 넣기 전 값**(a150 이 올렸으면 그 값)으로 한다 — `managed` 에 그 값을 담는 필드 하나를 두고 D3 되돌림 값으로도 같이 쓴다.
+  **D4 로 a150 하한을 뺀 주기에도 이 비교값은 a150 이 올린 값 그대로다**(r2 P3-1): 저장 보호선과 비교하면 「저장 보호선 < lock ≤ admitted floor」 이고 관측가가
+  저장 보호선 아래인 포지션이 매 주기 거절돼 손절이 무장되지 않는다. 판정 입력 · 울타리만 빼고 표 교체 방어의 비교값은 지금 코드와 같게 둔다.
   `floorExpectedState.Baseline`(a150 상향 전 값)과 비교하면 「저장 보호선 < lock ≤ admitted floor」 포지션이 매 주기 거절돼 손절 판정이 멈춘다(1.3 (나) — 기각).
   a150 의 기존 동작은 바꾸지 않는다.
 
@@ -79,8 +82,8 @@ AST 없이 손으로 읽은 주장은 「추정」 으로 적었고, 1.3 에서 
 - 바꿈: judge 에서 관측가를 받은 뒤, `floorExpectedState != nil ∧ quote < floorExpectedState.Baseline`(저장 손절선이 이미 깨짐)이면 그 주기에는
   a150 하한을 빼고(`m.state = *floorExpectedState`, `floorExpectedState = nil`) 판정한다. 그 주기는 a150 이 없던 경로와 같아 같은 주기에 손절이 무장된다.
   a218 하한도 같은 이유로 걸리지 않는다(D1 의 `floor < quote`). 비교는 평가기와 같은 엄격 `<`.
-- record B5 는 고치지 않는다. 관측가 ≥ 저장 손절선이고 새 a150 하한 때문에만 생긴 돌파는 지금처럼 한 주기 보류된다(결정 5 가 허용한 지연, main spec 의
-  「Breached floor survives restart」 와 같다).
+- record B5 는 고치지 않는다. 관측가 ≥ 저장 손절선인 a150 상향 주기의 보호 발의(새 a150 하한이나 그 주기 합성 후보 — rung lock · trail — 때문에 생긴 돌파)는
+  지금처럼 한 주기 보류된다(결정 5 가 허용한 지연, 기존 동작, main spec 의 「Breached floor survives restart」 와 같다 — r2 P3-2).
 - N1 의 a150 쪽(a150 상향 주기와 LADDER rung 승격이 겹치면 그 rung 익절이 안 나옴)은 기존 결함이고 a150 상향은 admission 뒤 한 번이라 드물다 — 이 change 는
   손대지 않고 issues 후보로 둔다(a218 쪽은 D3 (a)로 생기지 않음).
 - main spec `risk-management` 「Admitted protection floor recovery preserves concurrent protection」 을 MODIFIED 로 고친다(r1 P1-2).
@@ -95,11 +98,14 @@ AST 없이 손으로 읽은 주장은 「추정」 으로 적었고, 1.3 에서 
   같은 주기 반복 쓰기를 줄이려 엔진 메모리에 기록한 (포지션, instance_seq, lifecycle_generation, 임계) 집합을 둔다 — 쓰기가 커밋된 뒤에만 넣고,
   이번 주기 관리 목록에 없는 포지션 키는 지운다(r1 P2-4 · P3-6). 재기동하면 비고 `OR IGNORE` 가 중복을 막는다.
 - 자리: `ObserveOnce` 끝, `settleUnobserved`(exitloop.go:570) **뒤** 한 번. 판정이 쓰는 관측가를 순회 중 메모리에 모으고 끝에서 한 tx 로 쓴다.
-- 대기 상한(1.3 (사) 실측으로 개정 — Manager 결정 2026-12-03): context 기한은 SQLite busy 대기를 끊지 못한다(250 ms 기한 → 4.5~4.7 s 뒤 `SQLITE_BUSY`,
-  `analysis/experiments/d5_busy_deadline_probe.*`). 그래서 이 쓰기는 **busy 대기 ≤ 50 ms 인 연결**로 한다(전용 연결 또는 conn 단위 `busy_timeout` — 구현이
-  같은 탐침으로 실측해 고름). 바쁘면 그 주기 기록을 버리고 다음 주기에 다시 시도한다(메모리 집합은 커밋 성공 뒤에만 갱신). 쓰기는 INSERT 몇 줄이라 잠금을 쥐는
-  시간은 짧다 — 판정 tx 가 그만큼 기다릴 수 있음을 시험 19 에서 잰다. 구조화 로그는 기각: 엔진 로그는 json-file 10 MB × 3 이고 재배포 때 사라져
-  몇 주치 근거를 못 남긴다(compose.yaml:81-85).
+- 대기 상한(1.3 (사) 실측 · r2 P2-2 — Manager 결정 2026-12-03): context 기한은 SQLite busy 대기를 끊지 못한다(250 ms 기한 → 4.5~4.7 s 뒤 `SQLITE_BUSY`,
+  `analysis/experiments/d5_busy_deadline_probe.*`). 그래서 이 쓰기는 **전용 핸들**(같은 저널 파일, `SetMaxOpenConns(1)`, `busy_timeout = 50`, 같은 `_txlock`)로
+  한다. conn 단위 PRAGMA 는 기각 — 되돌림이 빠지면 공유 판정 연결이 50 ms 로 남아 판정 tx 가 경합마다 실패한다.
+  - 불변식 예외: journal.go:170-174 의 「single-writer … one connection」 은 판정 · 체결 쓰기의 직렬화다. 전용 핸들은 그 밖의 쓰기 하나만 맡고 잠금을 INSERT 몇 줄
+    동안만 쥔다(그동안 판정 tx 는 기존 busy 5 s 안에서 기다림). 이 예외는 저널 주석에도 적는다.
+  - tx 는 `defer` 롤백(패닉 중에도 실행) → recover. 바쁘면 그 주기 기록을 버리고 다음 주기에 다시 시도(메모리 집합은 커밋 성공 뒤에만 갱신).
+  - 핸들 수명은 엔진 저널과 같고(기동에 열고 종료에 닫음), 토글이 거짓이면 열지 않는다.
+  구조화 로그는 기각: 엔진 로그는 json-file 10 MB × 3 이고 재배포 때 사라져 몇 주치 근거를 못 남긴다(compose.yaml:81-85).
 - 실패 · 패닉: 함수 안에서 recover · 로그 한 줄(가격 · 수량 없음), 판정 · 무장에 영향 0. 다음 주기에 같은 임계를 다시 시도.
 - 결정 ④ 와 정보: W = 2.0% 로 팔리기 전 0.5 · 1.0 · 1.5% 첫 통과는 관측된다 — 나중에 W 를 좁힐지 판단할 근거. 넓힐지는 판단할 수 없다(팔린 뒤 경로가 없음).
 
@@ -139,8 +145,8 @@ D2 의 `checkLadderPolicyStillFits` 수리를 a150 에도 넓히게 되면 그�
 
 1. 토글 거짓: 대표 시나리오(LADDER · RATCHET · 편입 · 엔진 진입 · 돌파 · 익절, a150 floor 없는 경우)의 기록 판정이 현재 HEAD 와 같음 + overlay · 재평가 ·
    기록 함수 미호출(구조 단언). D4 의 OFF 변화는 6 · 6p 로 따로 고정(r1 P3-5).
-2. KR LADDER: watermark +1.19% → 하한 없음, +1.20% 정확히 → 보호선 = 본전(경계 포함).
-3. watermark +3.0%, 관측가 +2.9% → 보호선 = 정규화한 watermark × 0.98(본전보다 높음).
+2. KR LADDER(관측가 > 본전 · 그 주기 발의 없음 · 활성 rung 이미 있음): watermark +1.19% → 하한 없음, +1.20% 정확히 → 보호선 = 본전(경계 포함).
+3. watermark +3.0%, 관측가 +2.9%(그 주기 rung 승격 없음) → 보호선 = watermark × 0.98(본전보다 높음).
 4. 하한 ≥ 관측가 → 하한 없음(결정 ②) — 켜는 첫 주기 낡은 고점 경우 포함.
 5. 저장 보호선 아래 관측(토글 참) → 하한 없음 · 같은 주기 무장(지연 0).
 6. a150 floor 상향 + 저장 보호선 아래 관측 → a150 하한 빠짐 · 같은 주기 무장(D4, 지금은 실패 — RED).
@@ -150,24 +156,27 @@ D2 의 `checkLadderPolicyStillFits` 수리를 a150 에도 넓히게 되면 그�
 9. a150 floor 상향 + 새 a150 하한 때문에만 생긴 돌파 → 한 주기 보류, 다음 주기 무장(기존 동작 유지).
 10. RATCHET BREAKEVEN · taken 0 · r 0.9 → 하한 빠짐, 커밋 성공, 고점 저장(충돌 고리 없음).
 10b. RATCHET taken 0 · r 0.9 → 1.05(1.0R 통과, N2) → 결과가 OFF 와 같음(격리 포함).
-11. RATCHET HALF_RISK r 0.6 · PARTIAL_LOCK r 1.5 → 하한 적용, 커밋 성공.
+11. RATCHET HALF_RISK r 0.6 · PARTIAL_LOCK r 1.5(taken > 0 — taken 0 이면 부분익절 발의로 하한이 빠짐) → 하한 적용, 커밋 성공(r2 P3-4).
 12. 엔진 진입 strategy protection 포지션 → 하한 적용, protection 일치 latch 없음.
 13. a217 REAPPLY 뒤 · 전 하한 보호선 유지(max 규칙).
 14. 단조 property: 임의 관측열에서 보호선 비감소, 하한 보호선 < 그 주기 관측가.
-15. `checkLadderPolicyStillFits` 가 저장 보호선으로 판정(D2).
+15. `checkLadderPolicyStillFits` 의 비교값 = a218 하한 전 값(a150 이 올렸으면 그 값): (가) a218 하한만 오른 주기 → 하한 전 값, (나) a150 + a218 → a150 값,
+    (다) D4 로 a150 을 뺀 주기 → 여전히 a150 값(「저장 보호선 < lock ≤ admitted floor」 · 관측가 < 저장 보호선 → 같은 주기 손절 무장, r2 P2-1 · P3-1).
 16. US 포지션 → 하한 · 기록 없음. 본전 계산 실패 → OFF 와 같은 거절.
 17. reJudge 주기 → 하한 없음, 재판정 기회 보존(r1 P2-2).
 18. D3 되돌림이 a150 값 · 울타리를 남김(a150 + a218 같은 주기).
-19. 눌림 기록: 임계별 첫 통과 1 행, 반복 주기 쓰기 없음, 재편입(같은 instance_seq · 새 lifecycle_generation) 뒤 다시 기록, 토글 거짓이면 0 행, 쓰기 오류 ·
-    패닉 주입 → 판정 결과 불변 · 로그 1 줄, 다른 연결이 저널 쓰기 잠금을 쥔 동안 주기 소요 ≤ 50 ms + 여유 · 기록 버림(r1 P2-4, 1.3 (사) 탐침과 같은 방법), 보유에서 빠진 포지션 키 정리.
+19. 눌림 기록: 임계별 첫 통과 1 행, 반복 주기 쓰기 없음, 재편입(같은 instance_seq · 새 lifecycle_generation) 뒤 다시 기록, 토글 거짓이면 0 행 · 핸들 안 엶,
+    보유에서 빠진 포지션 키 정리. 실패 격리는 **다음 주기**로 잰다(r2 P2-3): 쓰기 중 패닉 · 오류 · busy 주입 → 다음 주기 판정 tx 성공 · 잠금 잔류 없음 ·
+    판정 연결 busy_timeout 5000 그대로. 시간은 **기록 함수 호출 구간만**: 다른 연결이 쓰기 잠금을 쥔 동안 ≤ 50 ms + 여유 · 기록 버림(1.3 탐침과 같은 방법).
 20. 설정: 기본 거짓, 파일 로드, 콘솔 공통 정책 저장 뒤 키 보존, 기동 audit 행.
 21. 스키마 v37 → v38 마이그레이션, schema_test 표 목록.
 22. 울타리: 하한 주기에 행이 바뀌면 `ErrExitObservationConflict` · 아무것도 안 씀(기존 동작 유지).
 
 ## 변이 원장(최소)
 
-경계 `≥` → `>`(트리거) · `floor < quote` 제거 · `floor > baseline` 제거 · 정규화 생략 · floorExpectedState 를 안 세움 · KR 조건 제거 · W 를 본전만으로 · 본전 대신 진입가 ·
-D3 (a) 발의 검사 제거 · D3 (b) 복구 사전 검사 제거 · D3 되돌림 누락 · D3 되돌림이 a150 값까지 지움 · reJudge 생략 제거 · D4 가격 조건 제거 · D4 를 원래대로 ·
-토글 무시(항상 참) · 기동 고정 대신 주기 재읽기 · 기록을 판정 tx 안으로 · 기록을 settleUnobserved 앞으로 · busy 대기 상한 제거(5 s 연결 사용) · 기록 실패를 반환 · 커밋 전 메모리 집합 갱신 ·
-PK 의 lifecycle_generation 제거 · `checkLadderPolicyStillFits` 에 하한 값 · 같은 곳에 a150 상향 전 값 · audit 행 제거.
+경계 `≥` → `>`(트리거) · watermark 에서 관측가 빼기 · armed 를 관측가 기준으로 · `floor < quote` 제거 · `floor > baseline` 제거 · floorExpectedState 를 안 세움 ·
+KR 조건 제거 · W 를 본전만으로 · 본전 대신 진입가 · D3 (a) 발의 검사 제거 · D3 (b) 복구 사전 검사 제거 · D3 되돌림 누락 · 되돌린 뒤 하한 판 평가 · recovery policy 를
+그대로 넘김 · D3 되돌림이 a150 값까지 지움 · reJudge 생략 제거 · D4 가격 조건 제거 · D4 를 원래대로 · D4 를 D1 · D3 뒤로 옮김 · 토글 무시(항상 참) · 기동 고정 대신
+주기 재읽기 · 기록을 판정 tx 안으로 · 기록을 settleUnobserved 앞으로 · 전용 핸들 대신 판정 연결(busy 5 s) · 기록 tx 롤백 누락 · 커밋 전 메모리 집합 갱신 ·
+PK 의 lifecycle_generation 제거 · `checkLadderPolicyStillFits` 에 하한 값 · 같은 곳에 a150 상향 전 값(저장 보호선) · audit 행 제거.
 닿음 확인 · 무변이 대조군 GREEN 뒤.

@@ -4,11 +4,11 @@
 추적 하한 토글이 참이면 엔진은 KR 의 모든 관리 포지션(LADDER · RATCHET, 편입 · 엔진 진입 무관)에서 watermark(저장 고점과 이번 관측가 중 큰 값)의 수익률이 +1.2% 이상일 때 하한 = max(비용 포함 본전, watermark × 0.98) 을 계산하고, 하한이 현재 보호선보다 높고 이번 관측가보다 낮으면 판정 입력 보호선을 하한으로 올려야 한다 (SHALL). 정책 identity · 진입가 · 초기 손절 · 고점 · rung · 익절 비율은 바꾸지 않는다 (MUST NOT). US 포지션에는 적용하지 않는다 (MUST NOT). 하한은 「Baseline Ratchet」 식의 이전 기준선 자리로 들어가므로 RATCHET 레벨이 BREAKEVEN 미만이어도 기준선이 본전 이상일 수 있다.
 
 #### Scenario: 트리거 경계
-- **WHEN** KR 포지션의 watermark 수익률이 정확히 +1.2% 이고 비용 포함 본전이 현재 보호선보다 높다
+- **WHEN** 발의가 없는 주기에 KR 포지션의 watermark 수익률이 정확히 +1.2% 이고 비용 포함 본전이 현재 보호선보다 높고 관측가보다 낮다
 - **THEN** 보호선은 비용 포함 본전으로 오른다
 
 #### Scenario: 고점 추적
-- **WHEN** watermark 가 진입가 +3.0%, 관측가가 +2.9% 다
+- **WHEN** 발의가 없는 주기에 watermark 가 진입가 +3.0%, 관측가가 +2.9% 다
 - **THEN** 보호선은 watermark × 0.98 로 오른다
 
 #### Scenario: US 포지션
@@ -28,7 +28,7 @@
 
 #### Scenario: RATCHET 복구 충돌 구간
 - **WHEN** BREAKEVEN 단계 · 부분익절 전 · 0.9R 인 RATCHET 포지션이 판정된다
-- **THEN** 하한 없이 판정이 커밋되고 다음 주기에 같은 충돌이 반복되지 않는다
+- **THEN** 하한 없이 판정이 커밋되어 고점이 저장되고 격리 · 관측 충돌이 생기지 않는다
 
 #### Scenario: 하한 상향과 rung 승격
 - **WHEN** 하한이 오를 주기에 LADDER 포지션이 새 rung 에 도달한다

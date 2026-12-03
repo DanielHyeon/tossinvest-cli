@@ -18,8 +18,8 @@
   exit 이벤트 census(새 이벤트 없음 확인);
   (바) 스키마 v38 관례(a217 v37 동반 표와 같은 모양), SchemaVersion 고정 시험.
 - [x] 1.4 편집 대상 기존 함수의 FLM/BTM 번들(pre-edit 판) — gate ⑤ 형식(judge · record · ObserveOnce · 설정 병합 · 배선 · audit 자리 · 마이그레이션 함수).
-- [ ] 1.5 `openspec validate a218-raise-stop-line-for-all-positions --strict` 통과, proposal-freeze 적대 리뷰(다른 컨텍스트, 최대 2회) — `review.md`.
-- [ ] 1.6 Manager 검증 · freeze — 3.x 착수 허가.
+- [x] 1.5 `openspec validate a218-raise-stop-line-for-all-positions --strict` 통과, proposal-freeze 적대 리뷰(다른 컨텍스트, 최대 2회) — `review.md`.
+- [x] 1.6 Manager 검증 · freeze — 3.x 착수 허가. r1 · r2 처분 뒤 Manager freeze(2026-12-03, `review.md`).
 
 ## 2. Pre-Edit
 
@@ -27,7 +27,7 @@
 
 ## 3. RED → GREEN
 
-- [ ] 3.1 RED: design 「시험」 1~20(새 시험 파일 우선) — 현재 HEAD 에서 실패 원문 `analysis/tdd/red.txt`. 6 · 7 은 지금 동작이 틀렸음을 보이는 RED 여야 한다.
+- [ ] 3.1 RED: design 「시험」 1~22 · 6p · 10b(새 시험 파일 우선) — 현재 HEAD 에서 실패 원문 `analysis/tdd/red.txt`. 6 · 6p 는 지금 동작이 틀렸음을 보이는 RED 여야 하고, 나머지 새 기능 시험은 기능 부재로 RED.
 - [ ] 3.2 GREEN: design D1~D7 최소 구현. 새 함수는 새 파일(`a218_*.go`). 한글 주석(의도 · 핵심 분기, 「~함」 종결).
 - [ ] 3.3 편집 뒤 번들 AST · FLM · BTM 재생성, 기존 journal · engine · config · console 시험 통과.
 

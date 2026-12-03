@@ -16,5 +16,5 @@ For a verified same-generation admission, recovery SHALL preserve a tighter exis
 - **THEN** that admission is not returned as a usable seed or floor for the foreign position, while already-existing protection remains available
 
 #### Scenario: Stored stop already breached
-- **WHEN** an admitted floor would raise the baseline in a cycle whose observation is already below the stored baseline, with or without a pending proposal
-- **THEN** that cycle is judged without the floor and the protective proposal is armed in the same cycle
+- **WHEN** an admitted floor would raise the baseline in a cycle whose observation is already below the stored baseline
+- **THEN** that cycle is judged and armed exactly as for a position without an admitted floor, with no floor-reconciliation suppression
