@@ -92,7 +92,8 @@ func TestA218FloorStaysBelowTheQuoteAndNeverFalls(t *testing.T) {
 	}
 }
 
-// 시험 1(구조) · 16 · 17 — 토글 거짓 · US · 격리 재판정 주기에서는 판정 입력이 한 바이트도 안 바뀜(양성 대조군: 같은 입력의 KR · 토글 참은 오름).
+// 시험 1(구조) · 16 · 17 — 토글 거짓 · 격리 재판정 주기에서는 판정 입력이 한 바이트도 안 바뀜(양성 대조군: 같은 입력의 KR · 토글 참은 오름).
+// a219 design 시험 10 — US 경우는 뒤집힘: 같은 입력의 US 는 자기 본전(US 비용 모형)으로 오르고 눌림도 기록됨(이름은 gate ⑤ 키 보존으로 유지).
 func TestA218OnlyAToggledKRJudgementTakesTheFloor(t *testing.T) {
 	be := a218BreakEven(t, "70000", "10", costs.MarketKR)
 	armed := a218Managed("kr", "70000", "72100", "68000")
@@ -115,17 +116,26 @@ func TestA218OnlyAToggledKRJudgementTakesTheFloor(t *testing.T) {
 	for name, tc := range map[string]struct {
 		on bool
 		m  managed
-	}{"toggle off": {false, armed}, "re-judgement": {true, reJudge}, "us position": {true, us}} {
+	}{"toggle off": {false, armed}, "re-judgement": {true, reJudge}} {
 		o := &ExitObserver{opts: ExitObserverOptions{TrailingFloor: tc.on}}
 		if out := o.raiseTrailingFloor(tc.m, a218Quote("72030"), be); !reflect.DeepEqual(out, tc.m) {
 			t.Errorf("%s: judged input moved: %+v", name, out.state)
 		}
 	}
-	at := time.Date(2026, 12, 3, 1, 0, 0, 0, time.UTC)
-	if marks := givebackMarksFor(us, a218Quote("70600"), at); len(marks) != 0 {
-		t.Fatalf("a US position was marked: %+v", marks)
+	// a219 — US 본전 71486.34984833165(= 70000 × 1.01 / 0.989, 독립 계산 — r1 탐침과 같음) × 1.007 ≈ 71986.75 ≤ 고점 72100 이라 무장,
+	// 하한 = max(본전, 70658) = 본전 < 관측가 72030.
+	usBE := a218BreakEven(t, "70000", "10", costs.MarketUS)
+	if usBE != "71486.34984833165" {
+		t.Fatalf("US break-even = %s, want 71486.34984833165", usBE)
 	}
-	if marks := givebackMarksFor(armed, a218Quote("70600"), at); len(marks) != 4 {
+	if out := (&ExitObserver{opts: ExitObserverOptions{TrailingFloor: true}}).raiseTrailingFloor(us, a218Quote("72030"), usBE); out.state.Baseline != usBE || !out.trailing.raised {
+		t.Fatalf("a219: the US position did not take its break-even floor: baseline %s", out.state.Baseline)
+	}
+	at := time.Date(2026, 12, 3, 1, 0, 0, 0, time.UTC)
+	if marks := givebackMarksFor(us, a218Quote("70600"), usBE, at); len(marks) != 4 {
+		t.Fatalf("a219: US marks at 2.08%% give-back = %+v, want 50 · 100 · 150 · 200 bp", marks)
+	}
+	if marks := givebackMarksFor(armed, a218Quote("70600"), "", at); len(marks) != 4 {
 		t.Fatalf("positive control: KR marks at 2.08%% give-back = %+v, want 50 · 100 · 150 · 200 bp", marks)
 	}
 }

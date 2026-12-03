@@ -20,7 +20,7 @@
 
 ## 3. RED → GREEN
 
-- [ ] 3.1 RED: design 시험 1~12 — 실패 원문 `analysis/tdd/red.txt`.
+- [x] 3.1 RED: design 시험 1~12 — 실패 원문 `analysis/tdd/red.txt`.
 - [ ] 3.2 GREEN: D1~D2 최소 구현, 한글 주석.
 - [ ] 3.3 편집 뒤 번들 재생성, 기존 engine · journal 시험 통과.
 
