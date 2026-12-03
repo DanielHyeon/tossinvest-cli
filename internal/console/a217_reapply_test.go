@@ -7,7 +7,9 @@ import (
 	"context"
 	"encoding/base64"
 	"encoding/json"
+	"fmt"
 	"html"
+	"net/http/httptest"
 	"net/url"
 	"path/filepath"
 	"regexp"
@@ -307,4 +309,53 @@ func a217PolicyHarnessWithAdoptedExit(t *testing.T, commander *fakePositionPolic
 		options.PositionPolicies = commander
 		options.JournalPath = path
 	})
+}
+
+// 구현 리뷰 r1 R1 · R3: v10 증거 없는 옛 행은 버튼 대신 사유, AMBIGUOUS · UNKNOWN 출처 행은 「개시 때 정한 정책」이 아닌 사실 문구.
+func TestA217LegacyAndUnclassifiedRowsSayWhy(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, journal.DBFileName)
+	legacy := a217SeedAdopted(t, path, "100011", exitpolicy.CommonLadderBalanced, "10000", "9500", exitpolicy.NoRung, false)
+	execRawArgs(t, path, `UPDATE exit_states SET snapshot_status=NULL, policy_version=NULL, policy_digest=NULL,
+		position_generation=NULL WHERE position_id=?`, legacy)
+	ambiguous := positionpolicy.State{PositionID: "p-amb", AccountRef: "acct-1", Market: "kr", Symbol: "100012",
+		AdoptionGeneration: 1, Status: positionpolicy.StatusManaged, PositionState: "OPEN", ExitEligible: true,
+		Provenance: positionpolicy.ProvenanceAmbiguous, Eligibility: positionpolicy.EligibilityExitOnly}
+	unknown := ambiguous
+	unknown.PositionID, unknown.Symbol = "p-unk", "100013"
+	unknown.Provenance, unknown.Eligibility = positionpolicy.ProvenanceUnknown, positionpolicy.EligibilityNone
+	commander := &a217Commander{states: []positionpolicy.State{
+		a217AdoptedState(legacy, "100011", exitpolicy.CommonLadderBalanced), ambiguous, unknown}}
+	h := newDashboardHarness(t, func(options *Options) {
+		options.PositionPolicies = commander
+		options.JournalPath = path
+	})
+	h.authenticate(t)
+	page := h.page(t, "/position-management")
+	for symbol, want := range map[string]string{
+		"100011": "판정 기록이 없는 옛 행 — 재적용 불가, 해제 · 재편입 사용",
+		"100012": "엔진 진입과 외부 편입 기록이 함께 있는 행 — 정책 변경 불가",
+		"100013": "엔진 진입 · 외부 편입 기록이 없는 행 — 정책 변경 불가",
+	} {
+		row := html.UnescapeString(a217RowHTML(t, page, symbol))
+		if !strings.Contains(row, want) || strings.Contains(row, "개시 때 정한 정책") {
+			t.Errorf("row %s lacks %q or claims the engine-entry note", symbol, want)
+		}
+		for _, button := range a217Buttons(row) {
+			if strings.HasPrefix(button, "지금 이 정책으로 바꾸기") {
+				t.Errorf("row %s offers %q", symbol, button)
+			}
+		}
+	}
+}
+
+// 구현 리뷰 r1 R3: 하향 capability 를 확인 없이 내면 하향 전용 문구(해제 · 재편입 문구 아님).
+func TestA217UnconfirmedLowerSaysItIsAboutLowering(t *testing.T) {
+	h := policyHarness(t, &fakePositionPolicyCommander{state: managedPolicyState()})
+	h.authenticate(t)
+	rec := httptest.NewRecorder()
+	h.Console.writePositionPolicyError(rec, fmt.Errorf("%w: remote", positionpolicy.ErrLowerProtectionConfirmationRequired))
+	if text := rec.Body.String(); rec.Code != 400 || !strings.Contains(text, "보호선 하향 확인 필요") || strings.Contains(text, "해제·재편입") {
+		t.Fatalf("lower confirmation refusal = %d %s", rec.Code, text)
+	}
 }

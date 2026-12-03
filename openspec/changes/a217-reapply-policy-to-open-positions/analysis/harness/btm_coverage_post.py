@@ -32,7 +32,10 @@ SUITES = {
     "engine": ("./internal/app/engine", ["./internal/app/engine", "./internal/positionpolicy"], [
         "internal/app/engine/position_policy_command_test.go", "internal/app/engine/a166_engine_poll_readopt_test.go",
         "internal/app/engine/exitloop_test.go", "internal/app/engine/exit_e2e_test.go", "internal/app/engine/common_policy_test.go",
-        "internal/app/engine/a217_reapply_test.go"]),
+        "internal/app/engine/a217_reapply_test.go",
+        "internal/app/engine/a217_reapply_transport_test.go"]),
+    "positionpolicyrpc": ("./internal/positionpolicyrpc", ["./internal/positionpolicyrpc", "./internal/positionpolicy"], [
+        "internal/positionpolicyrpc/a217_lower_confirmation_test.go"]),
     "console": ("./internal/console", ["./internal/console", "./internal/positionpolicy"], [
         "internal/console/position_policy_test.go", "internal/console/position_policy_cache_test.go",
         "internal/console/a052_console_test.go", "internal/console/a111_exit_freshness_test.go",

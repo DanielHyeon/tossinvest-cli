@@ -1,4 +1,4 @@
-$ go test -c -cover -covermode=set -coverpkg=./internal/journal,./internal/positionpolicy -o /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/covpost/journal.cover.test ./internal/journal
+$ go test -c -cover -covermode=set -coverpkg=./internal/journal,./internal/positionpolicy -o /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/covpost2/journal.cover.test ./internal/journal
 rc=0
 
 journal TestPositionPolicyOverrideCASAndAuditAreAtomic rc=0 coverage: 2.2% of statements in ./internal/journal, ./internal/positionpolicy
@@ -26,7 +26,7 @@ journal TestAJudgementAdvancesTheStateAndAppendsAnEvent rc=0 coverage: 6.0% of s
 journal TestADescendingBaselineIsRefusedByTheLedgerToo rc=0 coverage: 5.9% of statements in ./internal/journal, ./internal/positionpolicy
 journal TestADescendingWatermarkIsRefused rc=0 coverage: 5.6% of statements in ./internal/journal, ./internal/positionpolicy
 journal TestArmingRecordsTheProposalBeforeItIsSubmitted rc=0 coverage: 6.0% of statements in ./internal/journal, ./internal/positionpolicy
-journal TestASecondProposalIsRefusedWhileOneIsOutstanding rc=0 coverage: 6.1% of statements in ./internal/journal, ./internal/positionpolicy
+journal TestASecondProposalIsRefusedWhileOneIsOutstanding rc=0 coverage: 6.0% of statements in ./internal/journal, ./internal/positionpolicy
 journal TestAStateOnlyPromotionCannotBeArmed rc=0 coverage: 5.4% of statements in ./internal/journal, ./internal/positionpolicy
 journal TestTheIntentIsAttachedAfterItIsMinted rc=0 coverage: 6.2% of statements in ./internal/journal, ./internal/positionpolicy
 journal TestAttachingWithNothingArmedIsRefused rc=0 coverage: 5.3% of statements in ./internal/journal, ./internal/positionpolicy
@@ -60,7 +60,7 @@ journal TestLegacyJudgementRejectsEveryArmSuppressionReason rc=0 coverage: 5.3% 
 journal TestOrderableSnapshotMustArmItsExactProposal rc=0 coverage: 5.6% of statements in ./internal/journal, ./internal/positionpolicy
 journal TestTypedArmSuppressionPersistsOrderableSnapshotWithoutArming rc=0 coverage: 7.9% of statements in ./internal/journal, ./internal/positionpolicy
 journal TestExitEventReadRejectsForgedArmSuppressionEvidence rc=0 coverage: 7.9% of statements in ./internal/journal, ./internal/positionpolicy
-journal TestLegacyEventRequiresEveryV10ColumnToBeNull rc=0 coverage: 6.0% of statements in ./internal/journal, ./internal/positionpolicy
+journal TestLegacyEventRequiresEveryV10ColumnToBeNull rc=0 coverage: 5.9% of statements in ./internal/journal, ./internal/positionpolicy
 journal TestEvaluatedEventRequiresExactFlattenedTuple rc=0 coverage: 7.6% of statements in ./internal/journal, ./internal/positionpolicy
 journal TestTheFirstRungActivationIsRecordedRatherThanQuarantined rc=0 coverage: 6.9% of statements in ./internal/journal, ./internal/positionpolicy
 journal TestAGenuinelyAmbiguousJudgementIsStillQuarantined rc=0 coverage: 6.6% of statements in ./internal/journal, ./internal/positionpolicy
@@ -106,12 +106,12 @@ journal TestStrictTablesRejectWrongType rc=0 coverage: 0.8% of statements in ./i
 journal TestLineageEdgeUniqueness rc=0 coverage: 0.8% of statements in ./internal/journal, ./internal/positionpolicy
 journal TestSchemaIndexes rc=0 coverage: 0.8% of statements in ./internal/journal, ./internal/positionpolicy
 journal TestA217ReapplyKeepsProgressAndProtectionWithoutApproval rc=0 coverage: 3.9% of statements in ./internal/journal, ./internal/positionpolicy
-journal TestA217ApprovedLoweringWritesTheNewProtectionAndAuditsIt rc=0 coverage: 3.7% of statements in ./internal/journal, ./internal/positionpolicy
+journal TestA217ApprovedLoweringWritesTheNewProtectionAndAuditsIt rc=0 coverage: 3.8% of statements in ./internal/journal, ./internal/positionpolicy
 journal TestA217ReapplyRaisesProtection rc=0 coverage: 3.7% of statements in ./internal/journal, ./internal/positionpolicy
-journal TestA217RefusalsWriteNothing rc=0 coverage: 7.3% of statements in ./internal/journal, ./internal/positionpolicy
+journal TestA217RefusalsWriteNothing rc=0 coverage: 7.4% of statements in ./internal/journal, ./internal/positionpolicy
 journal TestA217ReleasedPositionIsRefused rc=0 coverage: 3.0% of statements in ./internal/journal, ./internal/positionpolicy
 journal TestA217ApplyWithoutTheBoundExpectationIsRefused rc=0 coverage: 2.9% of statements in ./internal/journal, ./internal/positionpolicy
-journal TestA217ExitMovedAfterPreviewRefusesTheApply rc=0 coverage: 4.8% of statements in ./internal/journal, ./internal/positionpolicy
+journal TestA217ExitMovedAfterPreviewRefusesTheApply rc=0 coverage: 4.9% of statements in ./internal/journal, ./internal/positionpolicy
 journal TestA217QuarantineCreatedAfterPreviewRefusesInsideTheWriteTransaction rc=0 coverage: 3.6% of statements in ./internal/journal, ./internal/positionpolicy
 journal TestA217ReapplyRollsBackTogetherAtEveryInjectedCrashPoint rc=0 coverage: 3.7% of statements in ./internal/journal, ./internal/positionpolicy
 journal TestA217LateJudgementFromBeforeTheReapplyIsRefused rc=0 coverage: 5.4% of statements in ./internal/journal, ./internal/positionpolicy
@@ -121,7 +121,9 @@ journal TestA217ReappliedPositionIsNotReadAsReadopted rc=0 coverage: 3.8% of sta
 journal TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection rc=0 coverage: 3.8% of statements in ./internal/journal, ./internal/positionpolicy
 journal TestA217MigrationV36ToV37AddsOnlyTheCompanionTable rc=0 coverage: 1.0% of statements in ./internal/journal, ./internal/positionpolicy
 journal TestA217ExitKindMatchesTheJournal rc=0 coverage: 0.0% of statements in ./internal/journal, ./internal/positionpolicy
-$ go test -c -cover -covermode=set -coverpkg=./internal/positionpolicy -o /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/covpost/positionpolicy.cover.test ./internal/positionpolicy
+journal TestA217LegacyExitRowIsRefusedAndStaysReadable rc=0 coverage: 3.2% of statements in ./internal/journal, ./internal/positionpolicy
+journal TestA217ExitTimestampsAreTheApplyTime rc=0 coverage: 3.8% of statements in ./internal/journal, ./internal/positionpolicy
+$ go test -c -cover -covermode=set -coverpkg=./internal/positionpolicy -o /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/covpost2/positionpolicy.cover.test ./internal/positionpolicy
 rc=0
 
 positionpolicy TestDescriptorPinsSafeDefaultsAndStopRegistry rc=0 coverage: 4.4% of statements in ./internal/positionpolicy
@@ -132,7 +134,7 @@ positionpolicy TestA217PlanReapplyRefusesEachNamedCase rc=0 coverage: 8.3% of st
 positionpolicy TestA217FinalTakeFullBoundaryIsTheLadderItself rc=0 coverage: 16.6% of statements in ./internal/positionpolicy
 positionpolicy TestA217FloorOnlyCopyRowsMoveOnlyToFloorOnlyLadders rc=0 coverage: 20.4% of statements in ./internal/positionpolicy
 positionpolicy TestA217ValidateAcceptsTheCopyOnlyForReapply rc=0 coverage: 12.7% of statements in ./internal/positionpolicy
-$ go test -c -cover -covermode=set -coverpkg=./internal/app/engine,./internal/positionpolicy -o /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/covpost/engine.cover.test ./internal/app/engine
+$ go test -c -cover -covermode=set -coverpkg=./internal/app/engine,./internal/positionpolicy -o /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/covpost2/engine.cover.test ./internal/app/engine
 rc=0
 
 engine TestPositionPolicyRuntimeReturnsStartupEffectiveAndSanitizedBlocks rc=0 coverage: 0.3% of statements in ./internal/app/engine, ./internal/positionpolicy
@@ -186,12 +188,18 @@ engine TestA217WorkingSetCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecor
 engine TestA217KeepCapabilityNeverLowersEvenWhenConfirmed rc=0 coverage: 5.3% of statements in ./internal/app/engine, ./internal/positionpolicy
 engine TestA217LowerCapabilityRequiresConfirmationAndIsNotConsumedWithoutIt rc=0 coverage: 5.4% of statements in ./internal/app/engine, ./internal/positionpolicy
 engine TestA217LowerCapabilityWaitsThreeSeconds rc=0 coverage: 5.4% of statements in ./internal/app/engine, ./internal/positionpolicy
-$ go test -c -cover -covermode=set -coverpkg=./internal/console,./internal/positionpolicy -o /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/covpost/console.cover.test ./internal/console
+engine TestA217UnconfirmedLowerIsTheLoweringRefusal rc=0 coverage: 5.3% of statements in ./internal/app/engine, ./internal/positionpolicy
+engine TestA217LowerConfirmationHasItsOwnRPCCode rc=0 coverage: 0.1% of statements in ./internal/app/engine, ./internal/positionpolicy
+$ go test -c -cover -covermode=set -coverpkg=./internal/positionpolicyrpc,./internal/positionpolicy -o /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/covpost2/positionpolicyrpc.cover.test ./internal/positionpolicyrpc
+rc=0
+
+positionpolicyrpc TestA217LowerConfirmationCodeDecodesToTheLoweringSentinel rc=0 coverage: 0.4% of statements in ./internal/positionpolicyrpc, ./internal/positionpolicy
+$ go test -c -cover -covermode=set -coverpkg=./internal/console,./internal/positionpolicy -o /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/covpost2/console.cover.test ./internal/console
 rc=0
 
 console TestPositionManagementIsInputFreeResponsiveAndExplicit rc=0 coverage: 11.0% of statements in ./internal/console, ./internal/positionpolicy
 console TestPositionPolicyTokenTamperAndCSRFFailBeforeCommander rc=0 coverage: 11.5% of statements in ./internal/console, ./internal/positionpolicy
-console TestPositionPolicyReleaseCarriesEngineCapabilityAndCheckbox rc=0 coverage: 12.6% of statements in ./internal/console, ./internal/positionpolicy
+console TestPositionPolicyReleaseCarriesEngineCapabilityAndCheckbox rc=0 coverage: 12.5% of statements in ./internal/console, ./internal/positionpolicy
 console TestPositionPolicyPreviewExplainsReleaseAndFreshReadoptSemantics rc=0 coverage: 12.4% of statements in ./internal/console, ./internal/positionpolicy
 console TestPositionPolicyStaleReturns412AndNeverRetries rc=0 coverage: 16.1% of statements in ./internal/console, ./internal/positionpolicy
 console TestPositionPolicyActiveExitConflictIs409 rc=0 coverage: 11.7% of statements in ./internal/console, ./internal/positionpolicy
@@ -202,19 +210,19 @@ console TestRedrawingTheLineDoesNotAskTheEngineAgainWithinTheInterval rc=0 cover
 console TestBothLineScreensShareOneEngineReading rc=0 coverage: 15.5% of statements in ./internal/console, ./internal/positionpolicy
 console TestEachHalfIsReadAgainOnItsOwnInterval rc=0 coverage: 14.8% of statements in ./internal/console, ./internal/positionpolicy
 console TestAnEngineThatStopsAnsweringIsNotAskedOnEveryRedraw rc=0 coverage: 14.9% of statements in ./internal/console, ./internal/positionpolicy
-console TestAFailedRuntimeReadingIsNotMaskedByThePreviousSuccess rc=0 coverage: 14.9% of statements in ./internal/console, ./internal/positionpolicy
+console TestAFailedRuntimeReadingIsNotMaskedByThePreviousSuccess rc=0 coverage: 14.8% of statements in ./internal/console, ./internal/positionpolicy
 console TestAFailedLifecycleReadingIsNotMaskedByThePreviousSuccess rc=0 coverage: 14.9% of statements in ./internal/console, ./internal/positionpolicy
 console TestAReconcileBlockIsNotHeldForTheLifecycleInterval rc=0 coverage: 15.3% of statements in ./internal/console, ./internal/positionpolicy
 console TestAnAbandonedRenderDoesNotPoisonTheSharedReading rc=0 coverage: 0.8% of statements in ./internal/console, ./internal/positionpolicy
 console TestConcurrentRendersCostOneReading rc=0 coverage: 0.8% of statements in ./internal/console, ./internal/positionpolicy
 console TestAStaleLifecycleListCanOnlyWithholdAVerdictNeverInventOne rc=0 coverage: 14.9% of statements in ./internal/console, ./internal/positionpolicy
-console TestASuccessfulPolicyChangeDropsTheCachedReading rc=0 coverage: 19.1% of statements in ./internal/console, ./internal/positionpolicy
+console TestASuccessfulPolicyChangeDropsTheCachedReading rc=0 coverage: 18.6% of statements in ./internal/console, ./internal/positionpolicy
 console TestARefusedPolicyChangeKeepsTheCachedReading rc=0 coverage: 15.2% of statements in ./internal/console, ./internal/positionpolicy
 console TestTheCacheHandsOutItsOwnCopies rc=0 coverage: 0.8% of statements in ./internal/console, ./internal/positionpolicy
-console TestTheCommandScreenReadsTheEngineDirectly rc=0 coverage: 17.8% of statements in ./internal/console, ./internal/positionpolicy
+console TestTheCommandScreenReadsTheEngineDirectly rc=0 coverage: 17.3% of statements in ./internal/console, ./internal/positionpolicy
 console TestTheCacheIntervalsAreTheirOwnConstants rc=0 coverage: 0.1% of statements in ./internal/console, ./internal/positionpolicy
 console TestPositionsSeparateStoredExitEvidenceFromEffectiveProtection rc=0 coverage: 13.2% of statements in ./internal/console, ./internal/positionpolicy
-console TestA052TradingViewsStay375pxResponsiveAndInputFree rc=0 coverage: 17.0% of statements in ./internal/console, ./internal/positionpolicy
+console TestA052TradingViewsStay375pxResponsiveAndInputFree rc=0 coverage: 16.9% of statements in ./internal/console, ./internal/positionpolicy
 console TestPositionManagementShowsActualDesiredEffectiveAndEscapedBlocks rc=0 coverage: 12.5% of statements in ./internal/console, ./internal/positionpolicy
 console TestPositionManagementKeepsEffectiveUnknownWhenRuntimeFails rc=0 coverage: 11.8% of statements in ./internal/console, ./internal/positionpolicy
 console TestPositionsUseSharedReconcileBlockedStatusForUSCandidate rc=0 coverage: 15.4% of statements in ./internal/console, ./internal/positionpolicy
@@ -235,10 +243,12 @@ console TestAnUnwiredCommanderShowsNoReleaseAction rc=0 coverage: 11.3% of state
 console TestAFailedQuarantineReadDoesNotBlankTheWholeScreen rc=0 coverage: 11.1% of statements in ./internal/console, ./internal/positionpolicy
 console TestTheReleasePreviewShowsWhatIsKeptAndWarnsAboutRequarantine rc=0 coverage: 12.2% of statements in ./internal/console, ./internal/positionpolicy
 console TestTheReleaseScreenAsksForNoTypedConfirmation rc=0 coverage: 12.2% of statements in ./internal/console, ./internal/positionpolicy
-console TestAConfirmedReleaseReportsWhatSurvivedIt rc=0 coverage: 12.6% of statements in ./internal/console, ./internal/positionpolicy
+console TestAConfirmedReleaseReportsWhatSurvivedIt rc=0 coverage: 12.5% of statements in ./internal/console, ./internal/positionpolicy
 console TestAnUnconfirmedReleaseIsRefusedInOperatorLanguage rc=0 coverage: 12.5% of statements in ./internal/console, ./internal/positionpolicy
 console TestReleaseErrorsAreMappedToOperatorLanguage rc=0 coverage: 12.3% of statements in ./internal/console, ./internal/positionpolicy
 console TestAPolicySelectionTokenCannotBeReplayedAsAQuarantineRelease rc=0 coverage: 12.1% of statements in ./internal/console, ./internal/positionpolicy
 console TestA217PositionManagementDrawsOnlyEffectivePolicyCommands rc=0 coverage: 15.7% of statements in ./internal/console, ./internal/positionpolicy
 console TestA217ReapplyPreviewOffersKeepAndLowerAsSeparateChoices rc=0 coverage: 16.1% of statements in ./internal/console, ./internal/positionpolicy
 console TestA217ReapplyPreviewWithoutObservationSaysSo rc=0 coverage: 16.0% of statements in ./internal/console, ./internal/positionpolicy
+console TestA217LegacyAndUnclassifiedRowsSayWhy rc=0 coverage: 14.1% of statements in ./internal/console, ./internal/positionpolicy
+console TestA217UnconfirmedLowerSaysItIsAboutLowering rc=0 coverage: 8.9% of statements in ./internal/console, ./internal/positionpolicy

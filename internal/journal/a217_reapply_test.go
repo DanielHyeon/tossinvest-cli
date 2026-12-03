@@ -665,3 +665,72 @@ func TestA217ExitKindMatchesTheJournal(t *testing.T) {
 		t.Fatalf("positionpolicy.ExitKindLadder = %q, journal = %q", positionpolicy.ExitKindLadder, ExitPolicyLadder)
 	}
 }
+
+// a217Legacy 는 v10 증거 17 열을 비운 옛 exit 행을 만듦(TestKnownLegacyIdentityIsResolvedInMemoryWithoutBackfill 와 같은 UPDATE).
+func a217Legacy(t *testing.T, j *Journal, id string) {
+	t.Helper()
+	if _, err := j.db.Exec(`UPDATE exit_states SET snapshot_status=NULL, policy_version=NULL,
+		policy_digest=NULL, snapshot_id=NULL, decision_id=NULL, observation_id=NULL,
+		position_generation=NULL, next_target=NULL, next_protection=NULL,
+		last_observation_source=NULL, last_observed_at=NULL, snapshot_action=NULL,
+		snapshot_ratio=NULL, projected_quantity=NULL, state_only=NULL,
+		suppressed_reason=NULL, effective_snapshot_json=NULL WHERE position_id=?`, id); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// 구현 리뷰 r1 R1: v10 증거가 없는 옛 exit 행의 REAPPLY 는 preview · apply 둘 다 거부하고 아무것도 안 씀 — 덮으면 position_generation 이
+// 빈 채 SEED 가 되어 행이 손상(partial_policy_tuple)으로 읽히고 엔진이 매 주기 격리해 손절 판정이 멈췄음(리뷰 탐침).
+func TestA217LegacyExitRowIsRefusedAndStaysReadable(t *testing.T) {
+	j := exitFixture(t)
+	a217Adopted(t, j, "p-a", 7, exitpolicy.CommonLadderBalanced)
+	a217Legacy(t, j, "p-a")
+	if results, err := j.OpenExitStateResults(context.Background(), "acct-1"); err != nil || len(results) != 1 ||
+		results[0].Corruption != nil || results[0].State.Snapshot.UnknownReason != "legacy_snapshot_absent" {
+		t.Fatalf("fixture is not a readable legacy row: %+v err=%v", results, err)
+	}
+	before := a217Snapshot(t, j, "p-a")
+	req := a217Request(t, j, "p-a", exitpolicy.CommonLadderHybrid50, false)
+	if _, err := j.PreviewPositionPolicy(context.Background(), req); !errors.Is(err, positionpolicy.ErrReapplyLegacyExit) ||
+		!errors.Is(err, positionpolicy.ErrUnknownState) {
+		t.Fatalf("preview err = %v, want ErrReapplyLegacyExit", err)
+	}
+	progress := exitStateOf(t, j, "p-a").ReapplyProgress()
+	req.Reapply = &positionpolicy.ReapplyRequest{Expected: &progress}
+	if _, err := j.ApplyPositionPolicy(context.Background(), req); !errors.Is(err, positionpolicy.ErrReapplyLegacyExit) {
+		t.Fatalf("apply err = %v, want ErrReapplyLegacyExit", err)
+	}
+	a217AssertUnchanged(t, j, "p-a", before)
+	results, err := j.OpenExitStateResults(context.Background(), "acct-1")
+	if err != nil || len(results) != 1 || results[0].Corruption != nil {
+		t.Fatalf("legacy row after the refusal: %+v err=%v", results, err)
+	}
+}
+
+// 구현 리뷰 r1 R2: exit 행 · REAPPLIED 이벤트 시각은 apply 시점 서버 시각(journal 시계), lifecycle · 감사는 preview 때 찍은 req.At.
+func TestA217ExitTimestampsAreTheApplyTime(t *testing.T) {
+	j := exitFixture(t)
+	a217Adopted(t, j, "p-a", 7, exitpolicy.CommonLadderBalanced)
+	_, after, err := a217Reapply(t, j, "p-a", exitpolicy.CommonLadderHybrid50, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	applyTime := j.nowString()
+	preview := a217At.UTC().Format(time.RFC3339Nano)
+	if applyTime == preview {
+		t.Fatal("fixture clock equals req.At — the test cannot tell the two apart")
+	}
+	if after.UpdatedAt != preview {
+		t.Fatalf("lifecycle updated_at = %s, want req.At %s", after.UpdatedAt, preview)
+	}
+	if got := exitStateOf(t, j, "p-a"); got.UpdatedAt != applyTime {
+		t.Fatalf("exit updated_at = %s, want apply time %s", got.UpdatedAt, applyTime)
+	}
+	events, err := j.ExitEvents(context.Background(), "p-a")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if last := events[len(events)-1]; last.Action != ExitEventReapplied || last.CreatedAt != applyTime {
+		t.Fatalf("REAPPLIED event = %+v, want created_at %s", last, applyTime)
+	}
+}

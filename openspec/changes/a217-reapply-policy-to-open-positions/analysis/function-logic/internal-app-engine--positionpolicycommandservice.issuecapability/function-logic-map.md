@@ -1,8 +1,8 @@
 # Function Logic Map: `PositionPolicyCommandService.issueCapability`
 
-- Source: `internal/app/engine/position_policy_command.go` (220-252)
+- Source: `internal/app/engine/position_policy_command.go` (224-256)
 - Qualified: `PositionPolicyCommandService.issueCapability`
-- Revision: `current` — 편집 후 판(a217 GREEN, HEAD `14e2308b3` + 작업 트리), `source_sha256` 24f9c5db95e20abd…
+- Revision: `current` — 편집 후 판(a217 GREEN, HEAD `2608df408` + 작업 트리), `source_sha256` b026eb7a47c01bcc…
 - AST evidence: `ast.json` — AST branches 6 · returns 4 · calls 17
 - Risk scan: `risk-pattern-report.md`
 - 시험 대응: `analysis/harness/btm-coverage-post.json`(편집 후 분기별 커버리지 실측, `harness/btm_coverage_post.py`). 손으로 고른 대응 0.
@@ -21,36 +21,36 @@
 
 ## Branches and early returns
 
-Exact AST return positions: 223:3, 234:3, 238:3, 251:2
+Exact AST return positions: 227:3, 238:3, 242:3, 255:2
 
 | Branch | Anchor | Condition(소스 원문) | Mutation/side effect | Return/error | Required test |
 |---|---|---|---|---|---|
-| B1 | `if at 222:2` | `if err := s.ensureInstanceID(); err != nil {` | 원문 참조(편집 후) | return(L223) | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionPolicyServiceDerivesReadoptObservationInsideEngine`, `TestPositionPolicyCapabilityRequiresPreviewIsTimedAndOneTime` |
-| B2 | `range at 227:2` | `for _, grant := range s.capabilities {` | 원문 참조(편집 후) | — | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionPolicyServiceDerivesReadoptObservationInsideEngine`, `TestPositionPolicyCapabilityRequiresPreviewIsTimedAndOneTime` |
-| B3 | `if at 228:3` | `if now.Before(grant.expiresAt) {` | 원문 참조(편집 후) | — | 시험 없음(후보 시험 중 이 분기에 닿는 것 0) |
-| B4 | `if at 233:2` | `if len(s.capabilities) >= positionPolicyCapabilityLimit {` | 원문 참조(편집 후) | return(L234) | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionPolicyServiceDerivesReadoptObservationInsideEngine`, `TestPositionPolicyCapabilityRequiresPreviewIsTimedAndOneTime` |
-| B5 | `if at 237:2` | `if _, err := rand.Read(raw); err != nil {` | 원문 참조(편집 후) | return(L238) | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionPolicyServiceDerivesReadoptObservationInsideEngine`, `TestPositionPolicyCapabilityRequiresPreviewIsTimedAndOneTime` |
-| B6 | `if at 242:2` | `if req.Action == positionpolicy.ActionRelease \|\| req.Action == positionpolicy.ActionReadopt \|\| req.LowersProtection() {` | 원문 참조(편집 후) | return(L251) | taken: `TestPositionPolicyServiceDerivesReadoptObservationInsideEngine`, `TestPositionPolicyDangerousCapabilityRequiresServerSideConfirmation` 외 3 |
+| B1 | `if at 226:2` | `if err := s.ensureInstanceID(); err != nil {` | 원문 참조(편집 후) | return(L227) | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionPolicyServiceDerivesReadoptObservationInsideEngine`, `TestPositionPolicyCapabilityRequiresPreviewIsTimedAndOneTime` |
+| B2 | `range at 231:2` | `for _, grant := range s.capabilities {` | 원문 참조(편집 후) | — | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionPolicyServiceDerivesReadoptObservationInsideEngine`, `TestPositionPolicyCapabilityRequiresPreviewIsTimedAndOneTime` |
+| B3 | `if at 232:3` | `if now.Before(grant.expiresAt) {` | 원문 참조(편집 후) | — | 시험 없음(후보 시험 중 이 분기에 닿는 것 0) |
+| B4 | `if at 237:2` | `if len(s.capabilities) >= positionPolicyCapabilityLimit {` | 원문 참조(편집 후) | return(L238) | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionPolicyServiceDerivesReadoptObservationInsideEngine`, `TestPositionPolicyCapabilityRequiresPreviewIsTimedAndOneTime` |
+| B5 | `if at 241:2` | `if _, err := rand.Read(raw); err != nil {` | 원문 참조(편집 후) | return(L242) | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionPolicyServiceDerivesReadoptObservationInsideEngine`, `TestPositionPolicyCapabilityRequiresPreviewIsTimedAndOneTime` |
+| B6 | `if at 246:2` | `if req.Action == positionpolicy.ActionRelease \|\| req.Action == positionpolicy.ActionReadopt \|\| req.LowersProtection() {` | 원문 참조(편집 후) | return(L255) | taken: `TestPositionPolicyServiceDerivesReadoptObservationInsideEngine`, `TestPositionPolicyDangerousCapabilityRequiresServerSideConfirmation` 외 4 |
 
 ## Calls and live bindings
 
 | Callee | Why called | Error/timeout/retry contract | Evidence |
 |---|---|---|---|
-| `s.ensureInstanceID` | 기계 열거(post-edit) | 원문 L222 참조 | AST L222 |
-| `UTC` | 기계 열거(post-edit) | 원문 L225 참조 | AST L225 |
-| `s.clk.Now` | 기계 열거(post-edit) | 원문 L225 참조 | AST L225 |
-| `now.Before` | 기계 열거(post-edit) | 원문 L228 참조 | AST L228 |
-| `append` | 기계 열거(post-edit) | 원문 L229 참조 | AST L229 |
-| `len` | 기계 열거(post-edit) | 원문 L233 참조 | AST L233 |
-| `errors.New` | 기계 열거(post-edit) | 원문 L234 참조 | AST L234 |
-| `make` | 기계 열거(post-edit) | 원문 L236 참조 | AST L236 |
-| `rand.Read` | 기계 열거(post-edit) | 원문 L237 참조 | AST L237 |
-| `fmt.Errorf` | 기계 열거(post-edit) | 원문 L238 참조 | AST L238 |
-| `sha256.Sum256` | 기계 열거(post-edit) | 원문 L240 참조 | AST L240 |
-| `req.LowersProtection` | 기계 열거(post-edit) | 원문 L242 참조 | AST L242 |
-| `now.Add` | 기계 열거(post-edit) | 원문 L243 참조 | AST L243 |
-| `bindReapplyExpectation` | 기계 열거(post-edit) | 원문 L248 참조 | AST L248 |
-| `base64.RawURLEncoding.EncodeToString` | 기계 열거(post-edit) | 원문 L251 참조 | AST L251 |
+| `s.ensureInstanceID` | 기계 열거(post-edit) | 원문 L226 참조 | AST L226 |
+| `UTC` | 기계 열거(post-edit) | 원문 L229 참조 | AST L229 |
+| `s.clk.Now` | 기계 열거(post-edit) | 원문 L229 참조 | AST L229 |
+| `now.Before` | 기계 열거(post-edit) | 원문 L232 참조 | AST L232 |
+| `append` | 기계 열거(post-edit) | 원문 L233 참조 | AST L233 |
+| `len` | 기계 열거(post-edit) | 원문 L237 참조 | AST L237 |
+| `errors.New` | 기계 열거(post-edit) | 원문 L238 참조 | AST L238 |
+| `make` | 기계 열거(post-edit) | 원문 L240 참조 | AST L240 |
+| `rand.Read` | 기계 열거(post-edit) | 원문 L241 참조 | AST L241 |
+| `fmt.Errorf` | 기계 열거(post-edit) | 원문 L242 참조 | AST L242 |
+| `sha256.Sum256` | 기계 열거(post-edit) | 원문 L244 참조 | AST L244 |
+| `req.LowersProtection` | 기계 열거(post-edit) | 원문 L246 참조 | AST L246 |
+| `now.Add` | 기계 열거(post-edit) | 원문 L247 참조 | AST L247 |
+| `bindReapplyExpectation` | 기계 열거(post-edit) | 원문 L252 참조 | AST L252 |
+| `base64.RawURLEncoding.EncodeToString` | 기계 열거(post-edit) | 원문 L255 참조 | AST L255 |
 
 ## State mutations and fallbacks
 

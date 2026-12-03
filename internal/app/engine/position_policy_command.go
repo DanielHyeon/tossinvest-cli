@@ -192,6 +192,10 @@ func (s *PositionPolicyCommandService) Apply(ctx context.Context,
 		// A missing UI danger acknowledgement is recoverable and therefore does
 		// not consume the grant. The engine checks the bound action rather than
 		// trusting a browser-provided action field.
+		if grant.request.LowersProtection() {
+			// a217 R3: 하향 선택의 확인 누락은 하향 전용 오류(같은 미소비 규칙 — 기존 확인 오류를 감쌈).
+			return positionpolicy.State{}, positionpolicy.ErrLowerProtectionConfirmationRequired
+		}
 		return positionpolicy.State{}, positionpolicy.ErrConfirmationRequired
 	}
 	// Once a capability reaches an authorized Apply attempt it is consumed

@@ -16,13 +16,27 @@ import (
 	"github.com/JungHoonGhae/tossinvest-cli/internal/positionpolicy"
 )
 
-const engineEntryPolicyNote = "개시 때 정한 정책으로 끝까지 관리됨"
+const (
+	engineEntryPolicyNote = "개시 때 정한 정책으로 끝까지 관리됨"
+	// R3: 출처가 엔진 진입으로 확정되지 않은 행은 그 사실을 말함(버튼 없음은 같음).
+	ambiguousPolicyNote = "엔진 진입과 외부 편입 기록이 함께 있는 행 — 정책 변경 불가"
+	unknownPolicyNote   = "엔진 진입 · 외부 편입 기록이 없는 행 — 정책 변경 불가"
+	// R1: v10 판정 증거가 없는 옛 exit 행(원장도 ErrReapplyLegacyExit 로 거부).
+	legacyExitPolicyNote = "판정 기록이 없는 옛 행 — 재적용 불가, 해제 · 재편입 사용"
+)
 
 // reapplyActions 는 MANAGED 행 하나의 REAPPLY 버튼과, 그리지 않은 이유(중복 없이)를 돌려줌.
 func (c *Console) reapplyActions(state positionpolicy.State, stored journal.PositionExit, known, quarantined bool) ([]policyActionView, []string) {
 	// 엔진 진입(그리고 출처가 편입이 아닌) 행은 개시 정책으로 끝까지 감 — 정책 버튼 없음(사용자 결정 B1).
 	if !state.ExternalLifecycleEligible() {
-		return nil, []string{engineEntryPolicyNote}
+		switch state.Provenance {
+		case positionpolicy.ProvenanceEngineEntry:
+			return nil, []string{engineEntryPolicyNote}
+		case positionpolicy.ProvenanceAmbiguous:
+			return nil, []string{ambiguousPolicyNote}
+		default:
+			return nil, []string{unknownPolicyNote}
+		}
 	}
 	if !known || !stored.HasExit {
 		return nil, []string{"재적용 불가 — 저장된 exit 상태를 읽지 못함"}
@@ -33,6 +47,9 @@ func (c *Console) reapplyActions(state positionpolicy.State, stored journal.Posi
 	}
 	if state.HasPendingExit || state.PositionState == journal.PositionClosing {
 		return nil, []string{"재적용 불가 — 미체결 청산 진행 중"}
+	}
+	if stored.Exit.SnapshotStatus == "" || stored.Exit.PositionGeneration < 0 {
+		return nil, []string{legacyExitPolicyNote}
 	}
 	progress := stored.Exit.ReapplyProgress()
 	var actions []policyActionView

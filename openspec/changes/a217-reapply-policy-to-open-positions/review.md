@@ -396,3 +396,13 @@ P0 · P1 없음.
 
 **조건부 통과** — R1(P2) 수정(fail-closed 거부 + 시험 + 변이) 뒤 종결 진행 권고. R2 · R3 은 issues.md 기록 또는 문구 수정(선택).
 확인 못 함: 운영 저널에 legacy exit 행이 실제로 있는지(R1 도달성), 콘솔 실측(4.3 산출물 신뢰, 재실측 안 함), 기존 시험 전체(미실행).
+
+### 구현 리뷰 r1 처분 반영 (구현자, 2026-12-03 — Manager 「셋 다 수용」)
+- R1: `readReapplyExitTx` 가 `SnapshotStatus == ""` 또는 `PositionGeneration < 0` 인 행을 `ErrReapplyLegacyExit`(ErrUnknownState 를 감쌈)로 거부 —
+  preview · apply 둘 다, 아무것도 안 씀(리뷰 탐침을 `TestA217LegacyExitRowIsRefusedAndStaysReadable` 로: 거부 후에도 행이 손상 아닌 legacy 로 읽힘).
+  콘솔은 같은 조건이면 버튼 대신 「판정 기록이 없는 옛 행 — 재적용 불가, 해제 · 재편입 사용」. 변이 M18.
+- R2: `finishReapplyTx` 의 exit 행 `updated_at` · REAPPLIED `created_at` = `j.nowString()`(apply 시점), lifecycle · 감사는 req.At 유지(주석에 이유). 시험 · 변이 M19.
+- R3: `Apply` 가 하향이면 `ErrLowerProtectionConfirmationRequired`(ErrConfirmationRequired 를 감쌈 — 미소비 규칙 같음), RPC 코드
+  `lower_confirmation_required`(transport · client), 콘솔 「보호선 하향 확인 필요」 문구. AMBIGUOUS · UNKNOWN 출처 행은 사실 문구. 변이 M20.
+- 새로 편집한 기존 함수 3 개(`writePositionPolicyRPCError` · `decodeRemoteError` · `Console.writePositionPolicyError`)의 번들은 **편집 뒤 생성**(사후 —
+  WORKFLOW 「사후에 만들었으면 review.md 에 그렇게 적는다」). RED 원문 `analysis/tdd/red-r1.txt`(수정 전 생산 코드 사본 + 새 시험 → 7 FAIL).

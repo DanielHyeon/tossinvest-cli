@@ -2,7 +2,7 @@
 
 - Source: `internal/positionpolicy/model.go` (118-124)
 - Qualified: `State.EffectiveLabel`
-- Revision: `current` — 편집 후 판(a217 GREEN, HEAD `14e2308b3` + 작업 트리), `source_sha256` db4417a68a527977…
+- Revision: `current` — 편집 후 판(a217 GREEN, HEAD `2608df408` + 작업 트리), `source_sha256` db4417a68a527977…
 - AST evidence: `ast.json` — AST branches 1 · returns 2 · calls 0
 - Risk scan: `risk-pattern-report.md`
 - 시험 대응: `analysis/harness/btm-coverage-post.json`(편집 후 분기별 커버리지 실측, `harness/btm_coverage_post.py`). 손으로 고른 대응 0.
@@ -25,7 +25,7 @@ Exact AST return positions: 121:3, 123:2
 
 | Branch | Anchor | Condition(소스 원문) | Mutation/side effect | Return/error | Required test |
 |---|---|---|---|---|---|
-| B1 | `if at 119:2` | `if s.EffectivePolicyID == "" {` | 원문 참조(편집 후) | return(L121) | taken: `TestUnsetDesiredAndEffectiveLabelsBothExplainInheritance`, `TestPositionPolicyReleaseCarriesEngineCapabilityAndCheckbox` 외 3 |
+| B1 | `if at 119:2` | `if s.EffectivePolicyID == "" {` | 원문 참조(편집 후) | return(L121) | taken: `TestUnsetDesiredAndEffectiveLabelsBothExplainInheritance`, `TestPositionPolicyReleaseCarriesEngineCapabilityAndCheckbox` 외 4 |
 
 ## Calls and live bindings
 

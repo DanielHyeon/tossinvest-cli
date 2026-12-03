@@ -25,7 +25,8 @@ from mutants import MUTANTS  # noqa: E402
 ONLY = os.environ.get("A217_ONLY", "")
 SUFFIX = f"-{ONLY}" if ONLY else ""
 if ONLY:
-    MUTANTS = [m for m in MUTANTS if m["id"] == ONLY]
+    MUTANTS = [m for m in MUTANTS if m["id"] in ONLY.split(",")]
+    SUFFIX = "-" + ONLY.replace(",", "-")
 
 
 def sh(cmd, cwd, env=None, timeout=900):

@@ -57,3 +57,14 @@ MUTANTS = [
       "은 exit 행을 읽는 쪽(PlanReapply)이 함.\n\t\tif !current.ExternalLifecycleEligible() {",
       "은 exit 행을 읽는 쪽(PlanReapply)이 함.\n\t\tif false {"),
 ]
+
+# 구현 리뷰 r1 처분(Manager 2026-12-03) — R1 「legacy 거부 제거」(필수) · R2 · R3 보강.
+MUTANTS += [
+    m("M18", "legacy(v10 증거 없음) exit 행 거부 제거(R1)", JR,
+      'if result.State.SnapshotStatus == "" || result.State.PositionGeneration < 0 {', "if false {"),
+    m("M19", "exit 행 · REAPPLIED 시각을 preview 시각(req.At)으로(R2)", JR,
+      "now := j.nowString()", "now := after.UpdatedAt"),
+    m("M20", "하향 확인 누락을 일반 확인 오류로(R3)", "internal/app/engine/position_policy_command.go",
+      "return positionpolicy.State{}, positionpolicy.ErrLowerProtectionConfirmationRequired",
+      "return positionpolicy.State{}, positionpolicy.ErrConfirmationRequired"),
+]

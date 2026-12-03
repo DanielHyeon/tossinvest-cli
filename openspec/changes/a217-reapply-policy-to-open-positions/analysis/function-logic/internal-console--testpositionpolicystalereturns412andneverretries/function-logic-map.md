@@ -2,7 +2,7 @@
 
 - Source: `internal/console/position_policy_test.go` (245-268)
 - Qualified: `TestPositionPolicyStaleReturns412AndNeverRetries`
-- Revision: `current` — 편집 후 판(a217 GREEN, HEAD `14e2308b3` + 작업 트리), `source_sha256` 7c25c441a0d3133d…
+- Revision: `current` — 편집 후 판(a217 GREEN, HEAD `2608df408` + 작업 트리), `source_sha256` 7c25c441a0d3133d…
 - AST evidence: `ast.json` — AST branches 3 · returns 0 · calls 14
 - Risk scan: `risk-pattern-report.md`
 - 시험 대응: `analysis/harness/btm-coverage-post.json`(편집 후 분기별 커버리지 실측, `harness/btm_coverage_post.py`). 손으로 고른 대응 0.

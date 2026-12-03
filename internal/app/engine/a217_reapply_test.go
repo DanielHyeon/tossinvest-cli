@@ -307,3 +307,17 @@ func TestA217LowerCapabilityWaitsThreeSeconds(t *testing.T) {
 		t.Fatalf("lowered baseline = %s", state.Baseline)
 	}
 }
+
+// 구현 리뷰 r1 R3: 확인 없는 하향은 하향 전용 오류(일반 확인 오류를 감싸 미소비 규칙은 같음).
+func TestA217UnconfirmedLowerIsTheLoweringRefusal(t *testing.T) {
+	h, service, p := a217LoweringFixture(t)
+	lower, err := service.Preview(context.Background(), a217ReapplyRequest(t, h, p.ID, exitpolicy.CommonLadderHybrid50, true))
+	if err != nil {
+		t.Fatal(err)
+	}
+	h.clk.Advance(3*time.Second + time.Millisecond)
+	_, err = service.Apply(context.Background(), positionpolicy.ApplyRequest{Capability: lower.Capability})
+	if !errors.Is(err, positionpolicy.ErrLowerProtectionConfirmationRequired) || !errors.Is(err, positionpolicy.ErrConfirmationRequired) {
+		t.Fatalf("unconfirmed lower err = %v", err)
+	}
+}

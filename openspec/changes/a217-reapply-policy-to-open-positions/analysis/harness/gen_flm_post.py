@@ -20,7 +20,8 @@ ROOT = Path(sys.argv[2]).resolve()
 BASE = ROOT / "openspec/changes" / CHANGE / "analysis"
 FLM = BASE / "function-logic"
 PRE = "편집 후 판(a217 GREEN, HEAD `" + subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip() + "` + 작업 트리)"
-RED = {m.group(1) for m in re.finditer(r"--- FAIL: (Test\w+)", (BASE / "tdd/red.txt").read_text(encoding="utf-8"))}
+RED = {m.group(1) for name in ("tdd/red.txt", "tdd/red-r1.txt")
+       for m in re.finditer(r"--- FAIL: (Test\w+)", (BASE / name).read_text(encoding="utf-8"))}
 
 # (파일, 함수, 역할, a217 편집 예정, 입력 행들, 불변식, 안전 결론)
 T = [
@@ -150,6 +151,28 @@ T = [
      "- Safe edit boundary: 버튼 라벨.\n- High-risk impact: no."),
 ]
 
+# 4.4 구현 리뷰 r1 R3 처분(Manager 2026-12-03)으로 새로 편집한 기존 함수 3 개 — 사후 번들(편집 뒤 생성, review.md 에 기록).
+T += [
+    ("internal/app/engine/position_policy_transport.go", "writePositionPolicyRPCError",
+     "엔진 RPC 오류를 상태 코드 · 코드 문자열로 바꿈(errors.Is 순서대로 첫 일치).",
+     "R3: 하향 확인 누락(`ErrLowerProtectionConfirmationRequired`)을 일반 확인 갈래보다 먼저 `lower_confirmation_required` 로.",
+     [("`err`", "명령 오류", "서비스", "모르는 오류 → 500 internal")],
+     "불변식: 응답 본문은 code · message 뿐.",
+     "- Safe edit boundary: switch case 하나.\n- High-risk impact: no(오류 표기)."),
+    ("internal/positionpolicyrpc/client.go", "decodeRemoteError",
+     "엔진 RPC 오류 코드를 positionpolicy sentinel 로 되돌림(메시지는 덧붙임).",
+     "R3: `lower_confirmation_required` → `ErrLowerProtectionConfirmationRequired`(일반 확인 오류를 감쌈) 맵 한 줄.",
+     [("`remote.Code`", "알려진 코드", "엔진 응답", "모르는 코드 → remote failure")],
+     "불변식: 쓰기 없음.",
+     "- Safe edit boundary: 맵 항목 하나.\n- High-risk impact: no(오류 표기)."),
+    ("internal/console/position_policy.go", "Console.writePositionPolicyError",
+     "정책 명령 오류를 운영자 문구 · 상태 코드로 바꿈.",
+     "R3: 하향 확인 누락 전용 문구 갈래를 일반 확인 갈래 앞에.",
+     [("`err`", "명령 오류", "엔진 RPC", "default → 400 + 원문")],
+     "불변식: 아무것도 쓰지 않았다는 문장을 유지.",
+     "- Safe edit boundary: switch case 하나.\n- High-risk impact: no(문구)."),
+]
+
 
 # 3.3: 편집 후 판의 「a217 편집」 문장 — 실제로 바꾼 것(설계 표의 편집 예정 문장을 대체). 역할 · 입력 · 불변식은 위 T 그대로.
 DONE = {
@@ -163,7 +186,7 @@ DONE = {
     "TestSchemaTablesAndColumns": "표 목록에 `position_policy_reapply_events` 한 줄.",
     "Request.Validate": "REAPPLY action/reason 쌍, REAPPLY 만 사본 포함 대상(`IsReapplyTarget`), Reapply 필드는 REAPPLY 만.",
     "State.EffectiveLabel": "빈 effective → 「저장된 정책 없음」.",
-    "PositionPolicyCommandService.Apply": "확인 필수 조건에 `grant.request.LowersProtection()`(하향 REAPPLY) 추가.",
+    "PositionPolicyCommandService.Apply": "확인 필수 조건에 `grant.request.LowersProtection()`(하향 REAPPLY) 추가, 하향이면 하향 전용 확인 오류(R3).",
     "PositionPolicyCommandService.issueCapability": "3 초 지연 조건에 `req.LowersProtection()` 추가, 저장 요청을 `bindReapplyExpectation(req, preview)`(새 파일)로 — preview 의 exit 진행 값 결속(M3).",
     "ExitObserver.record": "ExitJudgement 리터럴에 `LifecycleVersion: &m.state.LifecycleVersion` 한 필드(늘 non-nil).",
     "Console.handlePositionManagement": "행 action 블록: INHERIT · OVERRIDE 버튼 제거, `c.reapplyActions`(새 파일)로 REAPPLY 버튼 · 사유 줄, RELEASE 는 그대로.",
@@ -281,7 +304,7 @@ def do_render() -> None:
 
         btm = [f"# Branch Test Map: `{q}`", "",
                f"- Source: `{file}` ({s}-{e}) — {PRE}. AST branches {len(brs)}.",
-               "- RED observed: 그 분기를 타는 시험 중 `analysis/tdd/red.txt` 에 FAIL 로 적힌 a217 시험이 있으면 그 이름, 없으면 기존 동작(RED 대상 아님). GREEN 은 편집 후 커버리지 실측(`analysis/harness/btm-coverage-post.json` · `.log`).",
+               "- RED observed: 그 분기를 타는 시험 중 `analysis/tdd/red.txt` · `red-r1.txt`(구현 리뷰 r1 처분) 에 FAIL 로 적힌 a217 시험이 있으면 그 이름, 없으면 기존 동작(RED 대상 아님). GREEN 은 편집 후 커버리지 실측(`analysis/harness/btm-coverage-post.json` · `.log`).",
                "",
                "| Branch | Anchor | Scenario | Test | RED observed | GREEN observed |", "|---|---|---|---|---|---|"]
         for b in brs:

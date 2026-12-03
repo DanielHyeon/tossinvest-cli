@@ -2,7 +2,7 @@
 
 - Source: `internal/positionpolicy/model.go` (150-201)
 - Qualified: `Request.Validate`
-- Revision: `current` — 편집 후 판(a217 GREEN, HEAD `14e2308b3` + 작업 트리), `source_sha256` db4417a68a527977…
+- Revision: `current` — 편집 후 판(a217 GREEN, HEAD `2608df408` + 작업 트리), `source_sha256` db4417a68a527977…
 - AST evidence: `ast.json` — AST branches 18 · returns 12 · calls 21
 - Risk scan: `risk-pattern-report.md`
 - 시험 대응: `analysis/harness/btm-coverage-post.json`(편집 후 분기별 커버리지 실측, `harness/btm_coverage_post.py`). 손으로 고른 대응 0.
@@ -30,9 +30,9 @@ Exact AST return positions: 152:3, 155:3, 165:3, 170:4, 175:4, 178:3, 181:3, 186
 | B2 | `if at 154:2` | `if r.Actor != ActorLocalOperator {` | 원문 참조(편집 후) | return(L155) | taken: `TestPositionPolicyRejectsFreeActorReasonAndUnknownState` |
 | B3 | `if at 164:2` | `if wantReason == "" \|\| r.Reason != wantReason {` | 원문 참조(편집 후) | return(L165) | taken: `TestPositionPolicyRejectsFreeActorReasonAndUnknownState`, `TestA217ValidateAcceptsTheCopyOnlyForReapply` |
 | B4 | `if at 168:2` | `if r.Action == ActionOverride {` | 원문 참조(편집 후) | — | taken: `TestPositionPolicyOverrideCASAndAuditAreAtomic`, `TestPositionPolicyCommandsNeverRebindSavedExitSnapshot` 외 4 |
-| B5 | `else at 172:9` | `} else if r.Action == ActionReapply {` | 원문 참조(편집 후) | — | taken: `TestA217ReapplyKeepsProgressAndProtectionWithoutApproval`, `TestA217ApprovedLoweringWritesTheNewProtectionAndAuditsIt` 외 20 |
+| B5 | `else at 172:9` | `} else if r.Action == ActionReapply {` | 원문 참조(편집 후) | — | taken: `TestA217ReapplyKeepsProgressAndProtectionWithoutApproval`, `TestA217ApprovedLoweringWritesTheNewProtectionAndAuditsIt` 외 23 |
 | B6 | `if at 169:3` | `if _, ok := exitpolicy.CommonPolicyByID(policyID); !ok {` | 원문 참조(편집 후) | return(L170) | taken: `TestA217ValidateAcceptsTheCopyOnlyForReapply` |
-| B7 | `if at 172:9` | `} else if r.Action == ActionReapply {` | 원문 참조(편집 후) | — | taken: `TestA217ReapplyKeepsProgressAndProtectionWithoutApproval`, `TestA217ApprovedLoweringWritesTheNewProtectionAndAuditsIt` 외 20 |
+| B7 | `if at 172:9` | `} else if r.Action == ActionReapply {` | 원문 참조(편집 후) | — | taken: `TestA217ReapplyKeepsProgressAndProtectionWithoutApproval`, `TestA217ApprovedLoweringWritesTheNewProtectionAndAuditsIt` 외 23 |
 | B8 | `else at 177:9` | `} else if policyID != "" {` | 원문 참조(편집 후) | return(L178) | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionPolicyReleaseRejectsPendingExitWithoutMutation`, `TestPositionPolicyReleaseAndReadoptCreateFreshGeneration` |
 | B9 | `if at 174:3` | `if !IsReapplyTarget(policyID) {` | 원문 참조(편집 후) | return(L175) | taken: `TestA217RefusalsWriteNothing`, `TestA217ValidateAcceptsTheCopyOnlyForReapply` |
 | B10 | `if at 177:9` | `} else if policyID != "" {` | 원문 참조(편집 후) | return(L178) | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionPolicyReleaseRejectsPendingExitWithoutMutation`, `TestPositionPolicyReleaseAndReadoptCreateFreshGeneration` |

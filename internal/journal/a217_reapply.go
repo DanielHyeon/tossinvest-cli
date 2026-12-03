@@ -93,6 +93,11 @@ func readReapplyExitTx(ctx context.Context, tx *sql.Tx, positionID string) (Exit
 		// 손상 행을 SEED 로 덮으면 격리될 증거가 사라짐 — 거부하고 아무것도 안 씀.
 		return ExitState{}, fmt.Errorf("%w: %v", positionpolicy.ErrUnknownState, result.Corruption)
 	}
+	// v10 증거가 없는 옛 행(legacy_snapshot_absent)은 SEED 로 덮으면 position_generation 이 비어 손상 행이 됨(구현 리뷰 r1 R1) —
+	// 증거를 지어내지 않고 거부함. 엔진이 한 번 판정하면 v10 으로 채워져 다시 재적용할 수 있음.
+	if result.State.SnapshotStatus == "" || result.State.PositionGeneration < 0 {
+		return ExitState{}, positionpolicy.ErrReapplyLegacyExit
+	}
 	var generation int64
 	if err := tx.QueryRowContext(ctx, `SELECT instance_seq FROM positions WHERE id=?`, positionID).Scan(&generation); err != nil {
 		return ExitState{}, fmt.Errorf("journal: reading the position generation of %s: %w", positionID, err)
@@ -172,6 +177,9 @@ func (j *Journal) finishReapplyTx(ctx context.Context, tx *sql.Tx, current, afte
 	if err != nil {
 		return positionpolicy.State{}, err
 	}
+	// exit 행 · REAPPLIED 이벤트 시각은 apply 시점 서버 시각(R2) — lifecycle · 감사의 시각은 기존 명령과 같이 preview 때 찍은 req.At
+	// (결속된 after 와 같아야 Apply 의 결과 대조가 맞음)이지만, exit 이력은 판정 이벤트와 같은 시계로 정렬돼야 하기 때문.
+	now := j.nowString()
 	// SEED + 증거 13 열 NULL: 옛 정책 다이제스트를 담은 스냅숏을 지워 다음 주기가 새 표로 전체 판정하게 함(M1 · READOPT 와 같은 열 집합).
 	result, err := tx.ExecContext(ctx, `UPDATE exit_states SET
 		policy_kind=?,policy_id=?,policy_version=?,policy_digest=?,active_rung=?,baseline_price=?,updated_at=?,
@@ -180,7 +188,7 @@ func (j *Journal) finishReapplyTx(ctx context.Context, tx *sql.Tx, current, afte
 		projected_quantity=NULL,state_only=NULL,suppressed_reason=NULL,effective_snapshot_json=NULL
 		WHERE position_id=? AND completed=0`,
 		ExitPolicyLadder, identity.ID, identity.Version, identity.Digest, nullableRung(plan.ActiveRung),
-		plan.AppliedProtection, after.UpdatedAt, SnapshotStatusSeed, id)
+		plan.AppliedProtection, now, SnapshotStatusSeed, id)
 	if err != nil {
 		return positionpolicy.State{}, fmt.Errorf("journal: re-applying the exit policy of %s: %w", id, err)
 	}
@@ -192,7 +200,7 @@ func (j *Journal) finishReapplyTx(ctx context.Context, tx *sql.Tx, current, afte
 	}
 	if err := appendExitEventTx(ctx, tx, exitEventRow{
 		PositionID: id, HighWater: state.HighWater, BaselineAfter: plan.AppliedProtection,
-		LevelAfter: levelAfter(state.RatchetLevel, plan.ActiveRung), Action: ExitEventReapplied, CreatedAt: after.UpdatedAt,
+		LevelAfter: levelAfter(state.RatchetLevel, plan.ActiveRung), Action: ExitEventReapplied, CreatedAt: now,
 	}); err != nil {
 		return positionpolicy.State{}, err
 	}

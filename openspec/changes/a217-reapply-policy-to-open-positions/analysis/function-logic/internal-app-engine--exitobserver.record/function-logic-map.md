@@ -2,7 +2,7 @@
 
 - Source: `internal/app/engine/exitloop.go` (1337-1480)
 - Qualified: `ExitObserver.record`
-- Revision: `current` — 편집 후 판(a217 GREEN, HEAD `14e2308b3` + 작업 트리), `source_sha256` e130c6d92e115669…
+- Revision: `current` — 편집 후 판(a217 GREEN, HEAD `2608df408` + 작업 트리), `source_sha256` e130c6d92e115669…
 - AST evidence: `ast.json` — AST branches 19 · returns 6 · calls 27
 - Risk scan: `risk-pattern-report.md`
 - 시험 대응: `analysis/harness/btm-coverage-post.json`(편집 후 분기별 커버리지 실측, `harness/btm_coverage_post.py`). 손으로 고른 대응 0.
@@ -43,7 +43,7 @@ Exact AST return positions: 1341:3, 1422:5, 1458:4, 1471:3, 1474:3, 1478:2
 | B16 | `if at 1453:2` | `if err != nil {` | 원문 참조(편집 후) | — | taken: `TestA217OpenStateCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded`, `TestA217WorkingSetCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded` |
 | B17 | `if at 1454:3` | `if errors.Is(err, journal.ErrProposalPending) {` | 원문 참조(편집 후) | return(L1458) | 시험 없음(본문 미실행) — 조건만 평가: `TestA217OpenStateCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded`, `TestA217WorkingSetCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded` |
 | B18 | `if at 1460:3` | `if errors.Is(err, journal.ErrExitSnapshotQuarantined) {` | 원문 참조(편집 후) | return(L1471) | 시험 없음(본문 미실행) — 조건만 평가: `TestA217OpenStateCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded`, `TestA217WorkingSetCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded` |
-| B19 | `if at 1473:2` | `if recorded.ArmedProposal == nil \|\| recorded.ArmOutcome != journal.ExitArmArmed {` | 원문 참조(편집 후) | return(L1474) | taken: `TestTheLoopOpensTheExitStateOfANewlyHeldPosition`, `TestASuccessfulObservationStampsThePriceFreshness` 외 21 |
+| B19 | `if at 1473:2` | `if recorded.ArmedProposal == nil \|\| recorded.ArmOutcome != journal.ExitArmArmed {` | 원문 참조(편집 후) | return(L1474) | taken: `TestTheLoopOpensTheExitStateOfANewlyHeldPosition`, `TestASuccessfulObservationStampsThePriceFreshness` 외 22 |
 
 ## Calls and live bindings
 

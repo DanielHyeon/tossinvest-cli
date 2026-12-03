@@ -2,7 +2,7 @@
 
 - Source: `internal/journal/position_policy.go` (125-213)
 - Qualified: `Journal.ApplyPositionPolicy`
-- Revision: `current` — 편집 후 판(a217 GREEN, HEAD `14e2308b3` + 작업 트리), `source_sha256` dfd0215bfd458f99…
+- Revision: `current` — 편집 후 판(a217 GREEN, HEAD `2608df408` + 작업 트리), `source_sha256` dfd0215bfd458f99…
 - AST evidence: `ast.json` — AST branches 21 · returns 17 · calls 28
 - Risk scan: `risk-pattern-report.md`
 - 시험 대응: `analysis/harness/btm-coverage-post.json`(편집 후 분기별 커버리지 실측, `harness/btm_coverage_post.py`). 손으로 고른 대응 0.
@@ -33,16 +33,16 @@ Exact AST return positions: 127:3, 131:3, 137:3, 140:3, 145:3, 152:4, 174:5, 180
 | B4 | `if at 139:2` | `if current.AdoptionGeneration != req.ExpectedGeneration \|\| current.Version != req.ExpectedVersion {` | 원문 참조(편집 후) | return(L140) | taken: `TestPositionPolicyOverrideCASAndAuditAreAtomic`, `TestPositionPolicyReleaseAndReadoptCreateFreshGeneration` 외 1 |
 | B5 | `if at 144:2` | `if err != nil {` | 원문 참조(편집 후) | return(L145) | taken: `TestPositionPolicyReleaseRejectsPendingExitWithoutMutation`, `TestPositionPolicyReleaseAndReadoptRequireExternalAdoptionAtJournalBoundary` 외 3 |
 | B6 | `if at 149:2` | `if req.Action == positionpolicy.ActionReadopt {` | 원문 참조(편집 후) | — | taken: `TestPositionPolicyReleaseAndReadoptCreateFreshGeneration`, `TestPositionPolicyReadoptResetsExitStateAtFreshT0` 외 3 |
-| B7 | `else at 158:9` | `} else if current.Version == 0 {` | 원문 참조(편집 후) | — | taken: `TestPositionPolicyOverrideCASAndAuditAreAtomic`, `TestPositionPolicyReleaseAndReadoptCreateFreshGeneration` 외 24 |
+| B7 | `else at 158:9` | `} else if current.Version == 0 {` | 원문 참조(편집 후) | — | taken: `TestPositionPolicyOverrideCASAndAuditAreAtomic`, `TestPositionPolicyReleaseAndReadoptCreateFreshGeneration` 외 26 |
 | B8 | `if at 150:3` | `if err := resetExitStateForReadoptTx(ctx, tx, req.PositionID, after.AdoptionGeneration,` | 원문 참조(편집 후) | return(L152) | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionPolicyReleaseAndReadoptCreateFreshGeneration`, `TestPositionPolicyReadoptResetsExitStateAtFreshT0` |
-| B9 | `if at 158:9` | `} else if current.Version == 0 {` | 원문 참조(편집 후) | — | taken: `TestPositionPolicyOverrideCASAndAuditAreAtomic`, `TestPositionPolicyReleaseAndReadoptCreateFreshGeneration` 외 24 |
+| B9 | `if at 158:9` | `} else if current.Version == 0 {` | 원문 참조(편집 후) | — | taken: `TestPositionPolicyOverrideCASAndAuditAreAtomic`, `TestPositionPolicyReleaseAndReadoptCreateFreshGeneration` 외 26 |
 | B10 | `else at 163:9` | `} else {` | 원문 참조(편집 후) | — | 시험 없음(본문 미실행) — 조건만 평가: `TestA217LateJudgementFromBeforeTheReapplyIsRefused`, `TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection` |
 | B11 | `if at 170:3` | `if err == nil {` | 원문 참조(편집 후) | — | taken: `TestA217LateJudgementFromBeforeTheReapplyIsRefused`, `TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection` |
 | B12 | `if at 173:4` | `if err == nil && affected != 1 {` | 원문 참조(편집 후) | return(L174) | 시험 없음(본문 미실행) — 조건만 평가: `TestA217LateJudgementFromBeforeTheReapplyIsRefused`, `TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection` |
 | B13 | `if at 178:2` | `if err != nil {` | 원문 참조(편집 후) | — | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionPolicyOverrideCASAndAuditAreAtomic`, `TestPositionPolicyReleaseAndReadoptCreateFreshGeneration` |
 | B14 | `if at 179:3` | `if isUniqueViolation(err) {` | 원문 참조(편집 후) | return(L180) | 시험 없음(후보 시험 중 이 분기에 닿는 것 0) |
 | B15 | `if at 184:2` | `if err := j.runExitWriteHook("position_policy_after_state"); err != nil {` | 원문 참조(편집 후) | return(L185) | taken: `TestPositionPolicyLifecycleAndAuditRollbackTogetherOnInjectedCrashPoint`, `TestA217ReapplyRollsBackTogetherAtEveryInjectedCrashPoint` |
-| B16 | `if at 187:2` | `if req.Action == positionpolicy.ActionReapply {` | 원문 참조(편집 후) | return(L189) | taken: `TestA217ReapplyKeepsProgressAndProtectionWithoutApproval`, `TestA217ApprovedLoweringWritesTheNewProtectionAndAuditsIt` 외 11 |
+| B16 | `if at 187:2` | `if req.Action == positionpolicy.ActionReapply {` | 원문 참조(편집 후) | return(L189) | taken: `TestA217ReapplyKeepsProgressAndProtectionWithoutApproval`, `TestA217ApprovedLoweringWritesTheNewProtectionAndAuditsIt` 외 13 |
 | B17 | `if at 193:2` | `if err != nil {` | 원문 참조(편집 후) | return(L194) | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionPolicyOverrideCASAndAuditAreAtomic`, `TestPositionPolicyReleaseAndReadoptCreateFreshGeneration` |
 | B18 | `if at 197:2` | `if err != nil {` | 원문 참조(편집 후) | return(L198) | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionPolicyOverrideCASAndAuditAreAtomic`, `TestPositionPolicyReleaseAndReadoptCreateFreshGeneration` |
 | B19 | `if at 200:2` | `if _, err := tx.ExecContext(ctx, 'INSERT INTO position_policy_events` | 원문 참조(편집 후) | return(L204) | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionPolicyOverrideCASAndAuditAreAtomic`, `TestPositionPolicyReleaseAndReadoptCreateFreshGeneration` |

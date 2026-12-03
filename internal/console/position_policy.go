@@ -448,6 +448,10 @@ func (c *Console) writePositionPolicyError(w http.ResponseWriter, err error) {
 	case errors.Is(err, positionpolicy.ErrCapabilityInvalid):
 		c.refuse(w, http.StatusForbidden, "정책 capability 거부",
 			"preview 없이 적용했거나 이미 사용된 capability다. 현재값에서 새 preview를 만들어라.")
+	case errors.Is(err, positionpolicy.ErrLowerProtectionConfirmationRequired):
+		// a217 R3: 하향 선택은 해제 · 재편입이 아니라 보호선 하향의 위험을 말함(감싼 일반 확인 갈래보다 먼저).
+		c.refuse(w, http.StatusBadRequest, "보호선 하향 확인 필요",
+			"보호선을 낮추는 선택은 하향 위험 안내를 확인하고 체크박스를 선택해야 적용된다. 문구 입력은 필요 없고 아무것도 변경되지 않았다.")
 	case errors.Is(err, positionpolicy.ErrConfirmationRequired):
 		c.refuse(w, http.StatusBadRequest, "위험 변경 확인 필요",
 			"해제·재편입의 위험 안내를 확인한 뒤 체크박스를 선택하라. 문구 입력은 필요 없고 아무것도 변경되지 않았다.")

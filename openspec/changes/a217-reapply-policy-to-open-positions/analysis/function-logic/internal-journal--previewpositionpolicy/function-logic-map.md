@@ -2,7 +2,7 @@
 
 - Source: `internal/journal/position_policy.go` (215-294)
 - Qualified: `previewPositionPolicy`
-- Revision: `current` — 편집 후 판(a217 GREEN, HEAD `14e2308b3` + 작업 트리), `source_sha256` dfd0215bfd458f99…
+- Revision: `current` — 편집 후 판(a217 GREEN, HEAD `2608df408` + 작업 트리), `source_sha256` dfd0215bfd458f99…
 - AST evidence: `ast.json` — AST branches 23 · returns 13 · calls 9
 - Risk scan: `risk-pattern-report.md`
 - 시험 대응: `analysis/harness/btm-coverage-post.json`(편집 후 분기별 커버리지 실측, `harness/btm_coverage_post.py`). 손으로 고른 대응 0.
@@ -30,9 +30,9 @@ Exact AST return positions: 217:3, 223:4, 229:3, 244:4, 249:4, 254:4, 257:4, 263
 | B2 | `if at 219:2` | `if current.PositionState == PositionClosing \|\| current.HasPendingExit {` | 원문 참조(편집 후) | — | taken: `TestPositionPolicyReleaseRejectsPendingExitWithoutMutation`, `TestPositionPolicyRejectsFreeActorReasonAndUnknownState` 외 1 |
 | B3 | `if at 221:3` | `if req.Action == positionpolicy.ActionRelease \|\| req.Action == positionpolicy.ActionReadopt \|\|` | 원문 참조(편집 후) | return(L223) | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionPolicyReleaseRejectsPendingExitWithoutMutation`, `TestPositionPolicyRejectsFreeActorReasonAndUnknownState` |
 | B4 | `switch at 226:2` | `switch current.PositionState {` | 원문 참조(편집 후) | — | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionPolicyOverrideCASAndAuditAreAtomic`, `TestPositionPolicyReleaseAndReadoptCreateFreshGeneration` |
-| B5 | `case at 227:2` | `case PositionOpening, PositionOpen, PositionScaling, PositionClosing:` | 원문 참조(편집 후) | — | taken: `TestPositionPolicyOverrideCASAndAuditAreAtomic`, `TestPositionPolicyReleaseAndReadoptCreateFreshGeneration` 외 26 |
+| B5 | `case at 227:2` | `case PositionOpening, PositionOpen, PositionScaling, PositionClosing:` | 원문 참조(편집 후) | — | taken: `TestPositionPolicyOverrideCASAndAuditAreAtomic`, `TestPositionPolicyReleaseAndReadoptCreateFreshGeneration` 외 28 |
 | B6 | `case at 228:2` | `default:` | 원문 참조(편집 후) | return(L229) | 시험 없음(후보 시험 중 이 분기에 닿는 것 0) |
-| B7 | `if at 235:2` | `if current.Version == 0 {` | 원문 참조(편집 후) | — | taken: `TestPositionPolicyOverrideCASAndAuditAreAtomic`, `TestPositionPolicyReleaseAndReadoptCreateFreshGeneration` 외 26 |
+| B7 | `if at 235:2` | `if current.Version == 0 {` | 원문 참조(편집 후) | — | taken: `TestPositionPolicyOverrideCASAndAuditAreAtomic`, `TestPositionPolicyReleaseAndReadoptCreateFreshGeneration` 외 28 |
 | B8 | `switch at 241:2` | `switch req.Action {` | 원문 참조(편집 후) | — | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionPolicyOverrideCASAndAuditAreAtomic`, `TestPositionPolicyReleaseAndReadoptCreateFreshGeneration` |
 | B9 | `case at 242:2` | `case positionpolicy.ActionOverride:` | 원문 참조(편집 후) | — | taken: `TestPositionPolicyOverrideCASAndAuditAreAtomic`, `TestPositionPolicyCommandsNeverRebindSavedExitSnapshot` 외 3 |
 | B10 | `if at 243:3` | `if current.Status != positionpolicy.StatusManaged {` | 원문 참조(편집 후) | return(L244) | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionPolicyOverrideCASAndAuditAreAtomic`, `TestPositionPolicyCommandsNeverRebindSavedExitSnapshot` |
@@ -45,7 +45,7 @@ Exact AST return positions: 217:3, 223:4, 229:3, 244:4, 249:4, 254:4, 257:4, 263
 | B17 | `if at 262:3` | `if !current.ExternalLifecycleEligible() {` | 원문 참조(편집 후) | return(L263) | taken: `TestPositionPolicyReleaseAndReadoptRequireExternalAdoptionAtJournalBoundary`, `TestPositionPolicyReadoptRejectsIneligibleHolding` |
 | B18 | `if at 265:3` | `if current.Status != positionpolicy.StatusReleased {` | 원문 참조(편집 후) | return(L266) | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionPolicyReleaseAndReadoptCreateFreshGeneration`, `TestPositionPolicyReadoptResetsExitStateAtFreshT0` |
 | B19 | `if at 273:3` | `if after.EffectivePolicyID == "" {` | 원문 참조(편집 후) | — | taken: `TestPositionPolicyReleaseAndReadoptCreateFreshGeneration` |
-| B20 | `case at 276:2` | `case positionpolicy.ActionReapply:` | 원문 참조(편집 후) | — | taken: `TestA217ReapplyKeepsProgressAndProtectionWithoutApproval`, `TestA217ApprovedLoweringWritesTheNewProtectionAndAuditsIt` 외 12 |
+| B20 | `case at 276:2` | `case positionpolicy.ActionReapply:` | 원문 참조(편집 후) | — | taken: `TestA217ReapplyKeepsProgressAndProtectionWithoutApproval`, `TestA217ApprovedLoweringWritesTheNewProtectionAndAuditsIt` 외 14 |
 | B21 | `if at 278:3` | `if !current.ExternalLifecycleEligible() {` | 원문 참조(편집 후) | return(L279) | taken: `TestA217RefusalsWriteNothing` |
 | B22 | `if at 281:3` | `if current.Status != positionpolicy.StatusManaged {` | 원문 참조(편집 후) | return(L282) | taken: `TestA217ReleasedPositionIsRefused` |
 | B23 | `case at 287:2` | `default:` | 원문 참조(편집 후) | return(L288) | 시험 없음(후보 시험 중 이 분기에 닿는 것 0) |

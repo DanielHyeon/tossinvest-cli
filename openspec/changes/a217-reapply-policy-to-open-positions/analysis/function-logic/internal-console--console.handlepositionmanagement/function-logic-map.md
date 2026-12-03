@@ -2,7 +2,7 @@
 
 - Source: `internal/console/position_policy.go` (228-341)
 - Qualified: `Console.handlePositionManagement`
-- Revision: `current` — 편집 후 판(a217 GREEN, HEAD `14e2308b3` + 작업 트리), `source_sha256` cd0403d345172ed8…
+- Revision: `current` — 편집 후 판(a217 GREEN, HEAD `2608df408` + 작업 트리), `source_sha256` 82c80ccf5268af02…
 - AST evidence: `ast.json` — AST branches 24 · returns 2 · calls 54
 - Risk scan: `risk-pattern-report.md`
 - 시험 대응: `analysis/harness/btm-coverage-post.json`(편집 후 분기별 커버리지 실측, `harness/btm_coverage_post.py`). 손으로 고른 대응 0.
@@ -25,7 +25,7 @@ Exact AST return positions: 243:3, 259:3
 
 | Branch | Anchor | Condition(소스 원문) | Mutation/side effect | Return/error | Required test |
 |---|---|---|---|---|---|
-| B1 | `if at 233:2` | `if c.opts.Settings == nil {` | 원문 참조(편집 후) | — | taken: `TestPositionManagementIsInputFreeResponsiveAndExplicit`, `TestPositionPolicyTokenTamperAndCSRFFailBeforeCommander` 외 29 |
+| B1 | `if at 233:2` | `if c.opts.Settings == nil {` | 원문 참조(편집 후) | — | taken: `TestPositionManagementIsInputFreeResponsiveAndExplicit`, `TestPositionPolicyTokenTamperAndCSRFFailBeforeCommander` 외 30 |
 | B2 | `else at 235:9` | `} else if desired, verdict, err := c.opts.Settings.Load(); err != nil {` | 원문 참조(편집 후) | — | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionManagementShowsActualDesiredEffectiveAndEscapedBlocks`, `TestPositionManagementKeepsEffectiveUnknownWhenRuntimeFails` |
 | B3 | `if at 235:9` | `} else if desired, verdict, err := c.opts.Settings.Load(); err != nil {` | 원문 참조(편집 후) | — | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionManagementShowsActualDesiredEffectiveAndEscapedBlocks`, `TestPositionManagementKeepsEffectiveUnknownWhenRuntimeFails` |
 | B4 | `else at 237:9` | `} else {` | 원문 참조(편집 후) | — | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionManagementShowsActualDesiredEffectiveAndEscapedBlocks`, `TestPositionManagementKeepsEffectiveUnknownWhenRuntimeFails` |
@@ -34,20 +34,20 @@ Exact AST return positions: 243:3, 259:3
 | B7 | `else at 248:9` | `} else {` | 원문 참조(편집 후) | — | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionManagementIsInputFreeResponsiveAndExplicit`, `TestPositionPolicyTokenTamperAndCSRFFailBeforeCommander` |
 | B8 | `range at 251:3` | `for _, block := range runtime.Blocks {` | 원문 참조(편집 후) | — | taken: `TestPositionManagementShowsActualDesiredEffectiveAndEscapedBlocks`, `TestReleasedLifecycleWinsAcrossTradingViews` |
 | B9 | `if at 256:2` | `if err != nil {` | 원문 참조(편집 후) | return(L259) | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionManagementIsInputFreeResponsiveAndExplicit`, `TestPositionPolicyTokenTamperAndCSRFFailBeforeCommander` |
-| B10 | `if at 264:2` | `if exitJournal.Readable() {` | 원문 참조(편집 후) | — | taken: `TestPositionPolicyStaleReturns412AndNeverRetries`, `TestPositionPolicyBrowserCarriesOnlyOpaqueEngineCapabilityAtApply` 외 12 |
-| B11 | `range at 265:3` | `for _, row := range exits {` | 원문 참조(편집 후) | — | taken: `TestPositionPolicyStaleReturns412AndNeverRetries`, `TestPositionPolicyBrowserCarriesOnlyOpaqueEngineCapabilityAtApply` 외 12 |
+| B10 | `if at 264:2` | `if exitJournal.Readable() {` | 원문 참조(편집 후) | — | taken: `TestPositionPolicyStaleReturns412AndNeverRetries`, `TestPositionPolicyBrowserCarriesOnlyOpaqueEngineCapabilityAtApply` 외 13 |
+| B11 | `range at 265:3` | `for _, row := range exits {` | 원문 참조(편집 후) | — | taken: `TestPositionPolicyStaleReturns412AndNeverRetries`, `TestPositionPolicyBrowserCarriesOnlyOpaqueEngineCapabilityAtApply` 외 13 |
 | B12 | `if at 274:2` | `if commander, ok := c.exitQuarantines(); ok {` | 원문 참조(편집 후) | — | taken: `TestA111PositionManagementRechecksFreshnessAfterQuarantineRead`, `TestA111PositionManagementSamplesResponseTimeAfterMarkerRead` 외 9 |
 | B13 | `if at 276:3` | `if quarantineErr != nil {` | 원문 참조(편집 후) | — | taken: `TestAFailedQuarantineReadDoesNotBlankTheWholeScreen` |
 | B14 | `range at 279:3` | `for _, row := range rows {` | 원문 참조(편집 후) | — | taken: `TestTheConsoleOffersReleaseOnlyForAQuarantinedRow`, `TestTheReleasePreviewShowsWhatIsKeptAndWarnsAboutRequarantine` 외 5 |
-| B15 | `range at 290:2` | `for _, state := range states {` | 원문 참조(편집 후) | — | taken: `TestPositionManagementIsInputFreeResponsiveAndExplicit`, `TestPositionPolicyTokenTamperAndCSRFFailBeforeCommander` 외 31 |
+| B15 | `range at 290:2` | `for _, state := range states {` | 원문 참조(편집 후) | — | taken: `TestPositionManagementIsInputFreeResponsiveAndExplicit`, `TestPositionPolicyTokenTamperAndCSRFFailBeforeCommander` 외 32 |
 | B16 | `if at 298:3` | `if !exitJournal.Readable() {` | 원문 참조(편집 후) | — | taken: `TestPositionManagementIsInputFreeResponsiveAndExplicit`, `TestPositionPolicyTokenTamperAndCSRFFailBeforeCommander` 외 17 |
 | B17 | `if at 304:3` | `if stored, ok := exitByPosition[state.PositionID]; ok && stored.HasExit &&` | 원문 참조(편집 후) | — | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionManagementIsInputFreeResponsiveAndExplicit`, `TestPositionPolicyTokenTamperAndCSRFFailBeforeCommander` |
 | B18 | `if at 309:4` | `if view.Snapshot != nil {` | 원문 참조(편집 후) | — | taken: `TestA111ActualPositionsAndPositionManagementRoutesRenderTheSameFreshLine`, `TestA111PositionManagementRechecksFreshnessAfterQuarantineRead` 외 2 |
 | B19 | `if at 315:3` | `if management.Block != nil {` | 원문 참조(편집 후) | — | taken: `TestPositionManagementShowsActualDesiredEffectiveAndEscapedBlocks` |
 | B20 | `if at 325:3` | `if quarantine, ok := quarantines[state.PositionID]; ok {` | 원문 참조(편집 후) | — | taken: `TestTheConsoleOffersReleaseOnlyForAQuarantinedRow`, `TestTheReleasePreviewShowsWhatIsKeptAndWarnsAboutRequarantine` 외 5 |
-| B21 | `if at 328:3` | `if state.Status == positionpolicy.StatusManaged {` | 원문 참조(편집 후) | — | taken: `TestPositionManagementIsInputFreeResponsiveAndExplicit`, `TestPositionPolicyTokenTamperAndCSRFFailBeforeCommander` 외 28 |
+| B21 | `if at 328:3` | `if state.Status == positionpolicy.StatusManaged {` | 원문 참조(편집 후) | — | taken: `TestPositionManagementIsInputFreeResponsiveAndExplicit`, `TestPositionPolicyTokenTamperAndCSRFFailBeforeCommander` 외 29 |
 | B22 | `else at 335:10` | `} else if state.Status == positionpolicy.StatusReleased && state.ExternalLifecycleEligible() {` | 원문 참조(편집 후) | — | taken: `TestPositionPolicyReleaseCarriesEngineCapabilityAndCheckbox`, `TestPositionPolicyPreviewExplainsReleaseAndFreshReadoptSemantics` 외 2 |
-| B23 | `if at 332:4` | `if state.ExternalLifecycleEligible() {` | 원문 참조(편집 후) | — | taken: `TestPositionManagementIsInputFreeResponsiveAndExplicit`, `TestPositionPolicyTokenTamperAndCSRFFailBeforeCommander` 외 28 |
+| B23 | `if at 332:4` | `if state.ExternalLifecycleEligible() {` | 원문 참조(편집 후) | — | taken: `TestPositionManagementIsInputFreeResponsiveAndExplicit`, `TestPositionPolicyTokenTamperAndCSRFFailBeforeCommander` 외 29 |
 | B24 | `if at 335:10` | `} else if state.Status == positionpolicy.StatusReleased && state.ExternalLifecycleEligible() {` | 원문 참조(편집 후) | — | taken: `TestPositionPolicyReleaseCarriesEngineCapabilityAndCheckbox`, `TestPositionPolicyPreviewExplainsReleaseAndFreshReadoptSemantics` 외 2 |
 
 ## Calls and live bindings

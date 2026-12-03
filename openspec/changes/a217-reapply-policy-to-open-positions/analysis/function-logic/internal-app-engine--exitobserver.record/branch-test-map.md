@@ -1,7 +1,7 @@
 # Branch Test Map: `ExitObserver.record`
 
-- Source: `internal/app/engine/exitloop.go` (1337-1480) — 편집 후 판(a217 GREEN, HEAD `14e2308b3` + 작업 트리). AST branches 19.
-- RED observed: 그 분기를 타는 시험 중 `analysis/tdd/red.txt` 에 FAIL 로 적힌 a217 시험이 있으면 그 이름, 없으면 기존 동작(RED 대상 아님). GREEN 은 편집 후 커버리지 실측(`analysis/harness/btm-coverage-post.json` · `.log`).
+- Source: `internal/app/engine/exitloop.go` (1337-1480) — 편집 후 판(a217 GREEN, HEAD `2608df408` + 작업 트리). AST branches 19.
+- RED observed: 그 분기를 타는 시험 중 `analysis/tdd/red.txt` · `red-r1.txt`(구현 리뷰 r1 처분) 에 FAIL 로 적힌 a217 시험이 있으면 그 이름, 없으면 기존 동작(RED 대상 아님). GREEN 은 편집 후 커버리지 실측(`analysis/harness/btm-coverage-post.json` · `.log`).
 
 | Branch | Anchor | Scenario | Test | RED observed | GREEN observed |
 |---|---|---|---|---|---|
@@ -23,4 +23,4 @@
 | B16 | `if at 1453:2` | `if err != nil {` | taken: `TestA217OpenStateCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded`, `TestA217WorkingSetCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded` | FAIL(red.txt): `TestA217OpenStateCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded` 외 1 | PASS · taken(커버리지) |
 | B17 | `if at 1454:3` | `if errors.Is(err, journal.ErrProposalPending) {` | 시험 없음(본문 미실행) — 조건만 평가: `TestA217OpenStateCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded`, `TestA217WorkingSetCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded` | —(기존 동작 · RED 대상 아님) | — |
 | B18 | `if at 1460:3` | `if errors.Is(err, journal.ErrExitSnapshotQuarantined) {` | 시험 없음(본문 미실행) — 조건만 평가: `TestA217OpenStateCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded`, `TestA217WorkingSetCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded` | —(기존 동작 · RED 대상 아님) | — |
-| B19 | `if at 1473:2` | `if recorded.ArmedProposal == nil \|\| recorded.ArmOutcome != journal.ExitArmArmed {` | taken: `TestTheLoopOpensTheExitStateOfANewlyHeldPosition`, `TestASuccessfulObservationStampsThePriceFreshness` 외 21 | FAIL(red.txt): `TestA217NextCycleJudgesWithTheReappliedLadder` 외 6 | PASS · taken(커버리지) |
+| B19 | `if at 1473:2` | `if recorded.ArmedProposal == nil \|\| recorded.ArmOutcome != journal.ExitArmArmed {` | taken: `TestTheLoopOpensTheExitStateOfANewlyHeldPosition`, `TestASuccessfulObservationStampsThePriceFreshness` 외 22 | FAIL(red.txt): `TestA217NextCycleJudgesWithTheReappliedLadder` 외 7 | PASS · taken(커버리지) |

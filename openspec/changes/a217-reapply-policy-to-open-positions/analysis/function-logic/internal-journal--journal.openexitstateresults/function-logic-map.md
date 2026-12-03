@@ -2,7 +2,7 @@
 
 - Source: `internal/journal/exit_snapshot.go` (723-744)
 - Qualified: `Journal.OpenExitStateResults`
-- Revision: `current` — 편집 후 판(a217 GREEN, HEAD `14e2308b3` + 작업 트리), `source_sha256` 54122a55c1258c1e…
+- Revision: `current` — 편집 후 판(a217 GREEN, HEAD `2608df408` + 작업 트리), `source_sha256` 54122a55c1258c1e…
 - AST evidence: `ast.json` — AST branches 4 · returns 4 · calls 9
 - Risk scan: `risk-pattern-report.md`
 - 시험 대응: `analysis/harness/btm-coverage-post.json`(편집 후 분기별 커버리지 실측, `harness/btm_coverage_post.py`). 손으로 고른 대응 0.
@@ -26,7 +26,7 @@ Exact AST return positions: 729:3, 736:4, 741:3, 743:2
 | Branch | Anchor | Condition(소스 원문) | Mutation/side effect | Return/error | Required test |
 |---|---|---|---|---|---|
 | B1 | `if at 728:2` | `if err != nil {` | 원문 참조(편집 후) | return(L729) | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionPolicyReleaseRemovesExactGenerationFromWorkingSet`, `TestExitSnapshotOutputDigestRejectsForgedDerivedLine` |
-| B2 | `for at 733:2` | `for rows.Next() {` | 원문 참조(편집 후) | — | taken: `TestPositionPolicyReleaseRemovesExactGenerationFromWorkingSet`, `TestExitSnapshotOutputDigestRejectsForgedDerivedLine` 외 6 |
+| B2 | `for at 733:2` | `for rows.Next() {` | 원문 참조(편집 후) | — | taken: `TestPositionPolicyReleaseRemovesExactGenerationFromWorkingSet`, `TestExitSnapshotOutputDigestRejectsForgedDerivedLine` 외 7 |
 | B3 | `if at 735:3` | `if err != nil {` | 원문 참조(편집 후) | return(L736) | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionPolicyReleaseRemovesExactGenerationFromWorkingSet`, `TestExitSnapshotOutputDigestRejectsForgedDerivedLine` |
 | B4 | `if at 740:2` | `if err := rows.Err(); err != nil {` | 원문 참조(편집 후) | return(L741) | 시험 없음(본문 미실행) — 조건만 평가: `TestPositionPolicyReleaseRemovesExactGenerationFromWorkingSet`, `TestExitSnapshotOutputDigestRejectsForgedDerivedLine` |
 

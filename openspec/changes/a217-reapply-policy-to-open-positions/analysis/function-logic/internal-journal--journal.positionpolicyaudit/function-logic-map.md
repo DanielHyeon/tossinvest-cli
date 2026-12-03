@@ -2,7 +2,7 @@
 
 - Source: `internal/journal/position_policy.go` (351-376)
 - Qualified: `Journal.PositionPolicyAudit`
-- Revision: `current` — 편집 후 판(a217 GREEN, HEAD `14e2308b3` + 작업 트리), `source_sha256` dfd0215bfd458f99…
+- Revision: `current` — 편집 후 판(a217 GREEN, HEAD `2608df408` + 작업 트리), `source_sha256` dfd0215bfd458f99…
 - AST evidence: `ast.json` — AST branches 3 · returns 3 · calls 7
 - Risk scan: `risk-pattern-report.md`
 - 시험 대응: `analysis/harness/btm-coverage-post.json`(편집 후 분기별 커버리지 실측, `harness/btm_coverage_post.py`). 손으로 고른 대응 0.

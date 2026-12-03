@@ -1,6 +1,6 @@
 {
   "file": "internal/console/position_policy.go",
-  "source_sha256": "cd0403d345172ed8b81034aedde08c21372f36325286f732ca7644ffcfb80abd",
+  "source_sha256": "82c80ccf5268af0206a22c014eddd4ce5f751f036eb42f0a2671717ffd0a58de",
   "package": "console",
   "function": "handlePositionManagement",
   "receiver": "Console",

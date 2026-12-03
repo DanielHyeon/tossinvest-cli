@@ -34,7 +34,8 @@
     "internal/app/engine/a217_reapply_test.go:TestA217WorkingSetCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded",
     "internal/app/engine/a217_reapply_test.go:TestA217KeepCapabilityNeverLowersEvenWhenConfirmed",
     "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityRequiresConfirmationAndIsNotConsumedWithoutIt",
-    "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityWaitsThreeSeconds"
+    "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityWaitsThreeSeconds",
+    "internal/app/engine/a217_reapply_test.go:TestA217UnconfirmedLowerIsTheLoweringRefusal"
    ]
   },
   "B2": {
@@ -71,7 +72,8 @@
     "internal/app/engine/a217_reapply_test.go:TestA217WorkingSetCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded",
     "internal/app/engine/a217_reapply_test.go:TestA217KeepCapabilityNeverLowersEvenWhenConfirmed",
     "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityRequiresConfirmationAndIsNotConsumedWithoutIt",
-    "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityWaitsThreeSeconds"
+    "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityWaitsThreeSeconds",
+    "internal/app/engine/a217_reapply_test.go:TestA217UnconfirmedLowerIsTheLoweringRefusal"
    ]
   },
   "B3": {
@@ -116,7 +118,8 @@
     "internal/app/engine/a217_reapply_test.go:TestA217WorkingSetCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded",
     "internal/app/engine/a217_reapply_test.go:TestA217KeepCapabilityNeverLowersEvenWhenConfirmed",
     "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityRequiresConfirmationAndIsNotConsumedWithoutIt",
-    "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityWaitsThreeSeconds"
+    "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityWaitsThreeSeconds",
+    "internal/app/engine/a217_reapply_test.go:TestA217UnconfirmedLowerIsTheLoweringRefusal"
    ]
   },
   "B6": {
@@ -154,7 +157,8 @@
     "internal/app/engine/a217_reapply_test.go:TestA217WorkingSetCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded",
     "internal/app/engine/a217_reapply_test.go:TestA217KeepCapabilityNeverLowersEvenWhenConfirmed",
     "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityRequiresConfirmationAndIsNotConsumedWithoutIt",
-    "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityWaitsThreeSeconds"
+    "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityWaitsThreeSeconds",
+    "internal/app/engine/a217_reapply_test.go:TestA217UnconfirmedLowerIsTheLoweringRefusal"
    ]
   },
   "B7": {
@@ -192,7 +196,8 @@
     "internal/app/engine/a217_reapply_test.go:TestA217WorkingSetCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded",
     "internal/app/engine/a217_reapply_test.go:TestA217KeepCapabilityNeverLowersEvenWhenConfirmed",
     "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityRequiresConfirmationAndIsNotConsumedWithoutIt",
-    "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityWaitsThreeSeconds"
+    "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityWaitsThreeSeconds",
+    "internal/app/engine/a217_reapply_test.go:TestA217UnconfirmedLowerIsTheLoweringRefusal"
    ]
   },
   "B8": {
@@ -333,7 +338,8 @@
     "internal/app/engine/a217_reapply_test.go:TestA217FloorOnlyCopyTakesNoPartialAfterReapply",
     "internal/app/engine/a217_reapply_test.go:TestA217KeepCapabilityNeverLowersEvenWhenConfirmed",
     "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityRequiresConfirmationAndIsNotConsumedWithoutIt",
-    "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityWaitsThreeSeconds"
+    "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityWaitsThreeSeconds",
+    "internal/app/engine/a217_reapply_test.go:TestA217UnconfirmedLowerIsTheLoweringRefusal"
    ]
   },
   "B15": {
@@ -395,7 +401,8 @@
     "internal/app/engine/a217_reapply_test.go:TestA217FloorOnlyCopyTakesNoPartialAfterReapply",
     "internal/app/engine/a217_reapply_test.go:TestA217KeepCapabilityNeverLowersEvenWhenConfirmed",
     "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityRequiresConfirmationAndIsNotConsumedWithoutIt",
-    "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityWaitsThreeSeconds"
+    "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityWaitsThreeSeconds",
+    "internal/app/engine/a217_reapply_test.go:TestA217UnconfirmedLowerIsTheLoweringRefusal"
    ]
   },
   "B17": {
@@ -436,7 +443,8 @@
     "internal/app/engine/a217_reapply_test.go:TestA217WorkingSetCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded",
     "internal/app/engine/a217_reapply_test.go:TestA217KeepCapabilityNeverLowersEvenWhenConfirmed",
     "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityRequiresConfirmationAndIsNotConsumedWithoutIt",
-    "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityWaitsThreeSeconds"
+    "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityWaitsThreeSeconds",
+    "internal/app/engine/a217_reapply_test.go:TestA217UnconfirmedLowerIsTheLoweringRefusal"
    ],
    "reached": [
     "internal/app/engine/exitloop_test.go:TestAFailedObservationHoldsTheJudgement",
@@ -466,7 +474,8 @@
     "internal/app/engine/a217_reapply_test.go:TestA217OpenStateCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded",
     "internal/app/engine/a217_reapply_test.go:TestA217WorkingSetCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded",
     "internal/app/engine/a217_reapply_test.go:TestA217KeepCapabilityNeverLowersEvenWhenConfirmed",
-    "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityRequiresConfirmationAndIsNotConsumedWithoutIt"
+    "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityRequiresConfirmationAndIsNotConsumedWithoutIt",
+    "internal/app/engine/a217_reapply_test.go:TestA217UnconfirmedLowerIsTheLoweringRefusal"
    ]
   },
   "B2": {
@@ -482,24 +491,17 @@
     "internal/app/engine/a217_reapply_test.go:TestA217WorkingSetCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded",
     "internal/app/engine/a217_reapply_test.go:TestA217KeepCapabilityNeverLowersEvenWhenConfirmed",
     "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityRequiresConfirmationAndIsNotConsumedWithoutIt",
-    "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityWaitsThreeSeconds"
+    "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityWaitsThreeSeconds",
+    "internal/app/engine/a217_reapply_test.go:TestA217UnconfirmedLowerIsTheLoweringRefusal"
    ]
   },
   "B3": {
    "taken": [
-    "internal/app/engine/position_policy_command_test.go:TestPositionPolicyCapabilityRejectsExpiryOtherEngineStaleAndConcurrentReplay"
+    "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityRequiresConfirmationAndIsNotConsumedWithoutIt",
+    "internal/app/engine/a217_reapply_test.go:TestA217UnconfirmedLowerIsTheLoweringRefusal"
    ],
    "reached": [
-    "internal/app/engine/position_policy_command_test.go:TestPositionPolicyCapabilityRequiresPreviewIsTimedAndOneTime",
-    "internal/app/engine/position_policy_command_test.go:TestPositionPolicyDangerousCapabilityRequiresServerSideConfirmation",
-    "internal/app/engine/position_policy_command_test.go:TestReadoptCapabilityHasShortFreshnessAndRejectsClockRollback",
-    "internal/app/engine/a217_reapply_test.go:TestA217NextCycleJudgesWithTheReappliedLadder",
-    "internal/app/engine/a217_reapply_test.go:TestA217FloorOnlyCopyTakesNoPartialAfterReapply",
-    "internal/app/engine/a217_reapply_test.go:TestA217OpenStateCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded",
-    "internal/app/engine/a217_reapply_test.go:TestA217WorkingSetCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded",
-    "internal/app/engine/a217_reapply_test.go:TestA217KeepCapabilityNeverLowersEvenWhenConfirmed",
-    "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityRequiresConfirmationAndIsNotConsumedWithoutIt",
-    "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityWaitsThreeSeconds"
+    "internal/app/engine/position_policy_command_test.go:TestPositionPolicyDangerousCapabilityRequiresServerSideConfirmation"
    ]
   },
   "B4": {
@@ -537,6 +539,23 @@
    ]
   },
   "B6": {
+   "taken": [
+    "internal/app/engine/position_policy_command_test.go:TestPositionPolicyCapabilityRejectsExpiryOtherEngineStaleAndConcurrentReplay"
+   ],
+   "reached": [
+    "internal/app/engine/position_policy_command_test.go:TestPositionPolicyCapabilityRequiresPreviewIsTimedAndOneTime",
+    "internal/app/engine/position_policy_command_test.go:TestPositionPolicyDangerousCapabilityRequiresServerSideConfirmation",
+    "internal/app/engine/position_policy_command_test.go:TestReadoptCapabilityHasShortFreshnessAndRejectsClockRollback",
+    "internal/app/engine/a217_reapply_test.go:TestA217NextCycleJudgesWithTheReappliedLadder",
+    "internal/app/engine/a217_reapply_test.go:TestA217FloorOnlyCopyTakesNoPartialAfterReapply",
+    "internal/app/engine/a217_reapply_test.go:TestA217OpenStateCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded",
+    "internal/app/engine/a217_reapply_test.go:TestA217WorkingSetCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded",
+    "internal/app/engine/a217_reapply_test.go:TestA217KeepCapabilityNeverLowersEvenWhenConfirmed",
+    "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityRequiresConfirmationAndIsNotConsumedWithoutIt",
+    "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityWaitsThreeSeconds"
+   ]
+  },
+  "B7": {
    "taken": [
     "internal/app/engine/position_policy_command_test.go:TestPositionPolicyCapabilityRejectsExpiryOtherEngineStaleAndConcurrentReplay"
    ],
@@ -569,7 +588,8 @@
     "internal/app/engine/a217_reapply_test.go:TestA217WorkingSetCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded",
     "internal/app/engine/a217_reapply_test.go:TestA217KeepCapabilityNeverLowersEvenWhenConfirmed",
     "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityRequiresConfirmationAndIsNotConsumedWithoutIt",
-    "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityWaitsThreeSeconds"
+    "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityWaitsThreeSeconds",
+    "internal/app/engine/a217_reapply_test.go:TestA217UnconfirmedLowerIsTheLoweringRefusal"
    ]
   },
   "B2": {
@@ -586,7 +606,8 @@
     "internal/app/engine/a217_reapply_test.go:TestA217WorkingSetCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded",
     "internal/app/engine/a217_reapply_test.go:TestA217KeepCapabilityNeverLowersEvenWhenConfirmed",
     "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityRequiresConfirmationAndIsNotConsumedWithoutIt",
-    "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityWaitsThreeSeconds"
+    "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityWaitsThreeSeconds",
+    "internal/app/engine/a217_reapply_test.go:TestA217UnconfirmedLowerIsTheLoweringRefusal"
    ]
   },
   "B3": {
@@ -607,7 +628,8 @@
     "internal/app/engine/a217_reapply_test.go:TestA217WorkingSetCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded",
     "internal/app/engine/a217_reapply_test.go:TestA217KeepCapabilityNeverLowersEvenWhenConfirmed",
     "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityRequiresConfirmationAndIsNotConsumedWithoutIt",
-    "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityWaitsThreeSeconds"
+    "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityWaitsThreeSeconds",
+    "internal/app/engine/a217_reapply_test.go:TestA217UnconfirmedLowerIsTheLoweringRefusal"
    ]
   },
   "B5": {
@@ -624,7 +646,8 @@
     "internal/app/engine/a217_reapply_test.go:TestA217WorkingSetCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded",
     "internal/app/engine/a217_reapply_test.go:TestA217KeepCapabilityNeverLowersEvenWhenConfirmed",
     "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityRequiresConfirmationAndIsNotConsumedWithoutIt",
-    "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityWaitsThreeSeconds"
+    "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityWaitsThreeSeconds",
+    "internal/app/engine/a217_reapply_test.go:TestA217UnconfirmedLowerIsTheLoweringRefusal"
    ]
   },
   "B6": {
@@ -633,7 +656,8 @@
     "internal/app/engine/position_policy_command_test.go:TestPositionPolicyDangerousCapabilityRequiresServerSideConfirmation",
     "internal/app/engine/position_policy_command_test.go:TestReadoptCapabilityHasShortFreshnessAndRejectsClockRollback",
     "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityRequiresConfirmationAndIsNotConsumedWithoutIt",
-    "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityWaitsThreeSeconds"
+    "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityWaitsThreeSeconds",
+    "internal/app/engine/a217_reapply_test.go:TestA217UnconfirmedLowerIsTheLoweringRefusal"
    ],
    "reached": [
     "internal/app/engine/position_policy_command_test.go:TestPositionPolicyCapabilityRequiresPreviewIsTimedAndOneTime",
@@ -644,6 +668,66 @@
     "internal/app/engine/a217_reapply_test.go:TestA217WorkingSetCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded",
     "internal/app/engine/a217_reapply_test.go:TestA217KeepCapabilityNeverLowersEvenWhenConfirmed"
    ]
+  }
+ },
+ "internal-app-engine--writepositionpolicyrpcerror": {
+  "B1": {
+   "taken": [],
+   "reached": [
+    "internal/app/engine/a217_reapply_transport_test.go:TestA217LowerConfirmationHasItsOwnRPCCode"
+   ]
+  },
+  "B2": {
+   "taken": [],
+   "reached": []
+  },
+  "B3": {
+   "taken": [],
+   "reached": []
+  },
+  "B4": {
+   "taken": [],
+   "reached": []
+  },
+  "B5": {
+   "taken": [],
+   "reached": []
+  },
+  "B6": {
+   "taken": [],
+   "reached": []
+  },
+  "B7": {
+   "taken": [],
+   "reached": []
+  },
+  "B8": {
+   "taken": [],
+   "reached": []
+  },
+  "B9": {
+   "taken": [],
+   "reached": []
+  },
+  "B10": {
+   "taken": [],
+   "reached": []
+  },
+  "B11": {
+   "taken": [],
+   "reached": []
+  },
+  "B12": {
+   "taken": [
+    "internal/app/engine/a217_reapply_transport_test.go:TestA217LowerConfirmationHasItsOwnRPCCode"
+   ],
+   "reached": []
+  },
+  "B13": {
+   "taken": [
+    "internal/app/engine/a217_reapply_transport_test.go:TestA217LowerConfirmationHasItsOwnRPCCode"
+   ],
+   "reached": []
   }
  },
  "internal-console--console.handlepositionmanagement": {
@@ -679,7 +763,8 @@
     "internal/console/a079_quarantine_release_test.go:TestAPolicySelectionTokenCannotBeReplayedAsAQuarantineRelease",
     "internal/console/a217_reapply_test.go:TestA217PositionManagementDrawsOnlyEffectivePolicyCommands",
     "internal/console/a217_reapply_test.go:TestA217ReapplyPreviewOffersKeepAndLowerAsSeparateChoices",
-    "internal/console/a217_reapply_test.go:TestA217ReapplyPreviewWithoutObservationSaysSo"
+    "internal/console/a217_reapply_test.go:TestA217ReapplyPreviewWithoutObservationSaysSo",
+    "internal/console/a217_reapply_test.go:TestA217LegacyAndUnclassifiedRowsSayWhy"
    ],
    "reached": [
     "internal/console/a052_console_test.go:TestPositionManagementShowsActualDesiredEffectiveAndEscapedBlocks",
@@ -742,7 +827,8 @@
     "internal/console/a079_quarantine_release_test.go:TestAPolicySelectionTokenCannotBeReplayedAsAQuarantineRelease",
     "internal/console/a217_reapply_test.go:TestA217PositionManagementDrawsOnlyEffectivePolicyCommands",
     "internal/console/a217_reapply_test.go:TestA217ReapplyPreviewOffersKeepAndLowerAsSeparateChoices",
-    "internal/console/a217_reapply_test.go:TestA217ReapplyPreviewWithoutObservationSaysSo"
+    "internal/console/a217_reapply_test.go:TestA217ReapplyPreviewWithoutObservationSaysSo",
+    "internal/console/a217_reapply_test.go:TestA217LegacyAndUnclassifiedRowsSayWhy"
    ]
   },
   "B6": {
@@ -781,7 +867,8 @@
     "internal/console/a079_quarantine_release_test.go:TestAPolicySelectionTokenCannotBeReplayedAsAQuarantineRelease",
     "internal/console/a217_reapply_test.go:TestA217PositionManagementDrawsOnlyEffectivePolicyCommands",
     "internal/console/a217_reapply_test.go:TestA217ReapplyPreviewOffersKeepAndLowerAsSeparateChoices",
-    "internal/console/a217_reapply_test.go:TestA217ReapplyPreviewWithoutObservationSaysSo"
+    "internal/console/a217_reapply_test.go:TestA217ReapplyPreviewWithoutObservationSaysSo",
+    "internal/console/a217_reapply_test.go:TestA217LegacyAndUnclassifiedRowsSayWhy"
    ]
   },
   "B7": {
@@ -818,7 +905,8 @@
     "internal/console/a079_quarantine_release_test.go:TestAPolicySelectionTokenCannotBeReplayedAsAQuarantineRelease",
     "internal/console/a217_reapply_test.go:TestA217PositionManagementDrawsOnlyEffectivePolicyCommands",
     "internal/console/a217_reapply_test.go:TestA217ReapplyPreviewOffersKeepAndLowerAsSeparateChoices",
-    "internal/console/a217_reapply_test.go:TestA217ReapplyPreviewWithoutObservationSaysSo"
+    "internal/console/a217_reapply_test.go:TestA217ReapplyPreviewWithoutObservationSaysSo",
+    "internal/console/a217_reapply_test.go:TestA217LegacyAndUnclassifiedRowsSayWhy"
    ]
   },
   "B8": {
@@ -856,7 +944,8 @@
     "internal/console/a079_quarantine_release_test.go:TestAPolicySelectionTokenCannotBeReplayedAsAQuarantineRelease",
     "internal/console/a217_reapply_test.go:TestA217PositionManagementDrawsOnlyEffectivePolicyCommands",
     "internal/console/a217_reapply_test.go:TestA217ReapplyPreviewOffersKeepAndLowerAsSeparateChoices",
-    "internal/console/a217_reapply_test.go:TestA217ReapplyPreviewWithoutObservationSaysSo"
+    "internal/console/a217_reapply_test.go:TestA217ReapplyPreviewWithoutObservationSaysSo",
+    "internal/console/a217_reapply_test.go:TestA217LegacyAndUnclassifiedRowsSayWhy"
    ]
   },
   "B9": {
@@ -894,7 +983,8 @@
     "internal/console/a079_quarantine_release_test.go:TestAPolicySelectionTokenCannotBeReplayedAsAQuarantineRelease",
     "internal/console/a217_reapply_test.go:TestA217PositionManagementDrawsOnlyEffectivePolicyCommands",
     "internal/console/a217_reapply_test.go:TestA217ReapplyPreviewOffersKeepAndLowerAsSeparateChoices",
-    "internal/console/a217_reapply_test.go:TestA217ReapplyPreviewWithoutObservationSaysSo"
+    "internal/console/a217_reapply_test.go:TestA217ReapplyPreviewWithoutObservationSaysSo",
+    "internal/console/a217_reapply_test.go:TestA217LegacyAndUnclassifiedRowsSayWhy"
    ]
   },
   "B10": {
@@ -912,7 +1002,8 @@
     "internal/console/a111_exit_freshness_test.go:TestA111PositionManagementNeverResurrectsAStoppedMarkerAfterClockRollback",
     "internal/console/a217_reapply_test.go:TestA217PositionManagementDrawsOnlyEffectivePolicyCommands",
     "internal/console/a217_reapply_test.go:TestA217ReapplyPreviewOffersKeepAndLowerAsSeparateChoices",
-    "internal/console/a217_reapply_test.go:TestA217ReapplyPreviewWithoutObservationSaysSo"
+    "internal/console/a217_reapply_test.go:TestA217ReapplyPreviewWithoutObservationSaysSo",
+    "internal/console/a217_reapply_test.go:TestA217LegacyAndUnclassifiedRowsSayWhy"
    ],
    "reached": [
     "internal/console/position_policy_test.go:TestPositionManagementIsInputFreeResponsiveAndExplicit",
@@ -951,7 +1042,8 @@
     "internal/console/a111_exit_freshness_test.go:TestA111PositionManagementNeverResurrectsAStoppedMarkerAfterClockRollback",
     "internal/console/a217_reapply_test.go:TestA217PositionManagementDrawsOnlyEffectivePolicyCommands",
     "internal/console/a217_reapply_test.go:TestA217ReapplyPreviewOffersKeepAndLowerAsSeparateChoices",
-    "internal/console/a217_reapply_test.go:TestA217ReapplyPreviewWithoutObservationSaysSo"
+    "internal/console/a217_reapply_test.go:TestA217ReapplyPreviewWithoutObservationSaysSo",
+    "internal/console/a217_reapply_test.go:TestA217LegacyAndUnclassifiedRowsSayWhy"
    ],
    "reached": []
   },
@@ -991,7 +1083,8 @@
     "internal/console/a079_quarantine_release_test.go:TestAnUnwiredCommanderShowsNoReleaseAction",
     "internal/console/a217_reapply_test.go:TestA217PositionManagementDrawsOnlyEffectivePolicyCommands",
     "internal/console/a217_reapply_test.go:TestA217ReapplyPreviewOffersKeepAndLowerAsSeparateChoices",
-    "internal/console/a217_reapply_test.go:TestA217ReapplyPreviewWithoutObservationSaysSo"
+    "internal/console/a217_reapply_test.go:TestA217ReapplyPreviewWithoutObservationSaysSo",
+    "internal/console/a217_reapply_test.go:TestA217LegacyAndUnclassifiedRowsSayWhy"
    ]
   },
   "B13": {
@@ -1062,7 +1155,8 @@
     "internal/console/a079_quarantine_release_test.go:TestAPolicySelectionTokenCannotBeReplayedAsAQuarantineRelease",
     "internal/console/a217_reapply_test.go:TestA217PositionManagementDrawsOnlyEffectivePolicyCommands",
     "internal/console/a217_reapply_test.go:TestA217ReapplyPreviewOffersKeepAndLowerAsSeparateChoices",
-    "internal/console/a217_reapply_test.go:TestA217ReapplyPreviewWithoutObservationSaysSo"
+    "internal/console/a217_reapply_test.go:TestA217ReapplyPreviewWithoutObservationSaysSo",
+    "internal/console/a217_reapply_test.go:TestA217LegacyAndUnclassifiedRowsSayWhy"
    ],
    "reached": []
   },
@@ -1102,7 +1196,8 @@
     "internal/console/a111_exit_freshness_test.go:TestA111PositionManagementNeverResurrectsAStoppedMarkerAfterClockRollback",
     "internal/console/a217_reapply_test.go:TestA217PositionManagementDrawsOnlyEffectivePolicyCommands",
     "internal/console/a217_reapply_test.go:TestA217ReapplyPreviewOffersKeepAndLowerAsSeparateChoices",
-    "internal/console/a217_reapply_test.go:TestA217ReapplyPreviewWithoutObservationSaysSo"
+    "internal/console/a217_reapply_test.go:TestA217ReapplyPreviewWithoutObservationSaysSo",
+    "internal/console/a217_reapply_test.go:TestA217LegacyAndUnclassifiedRowsSayWhy"
    ]
   },
   "B17": {
@@ -1140,7 +1235,8 @@
     "internal/console/a079_quarantine_release_test.go:TestAPolicySelectionTokenCannotBeReplayedAsAQuarantineRelease",
     "internal/console/a217_reapply_test.go:TestA217PositionManagementDrawsOnlyEffectivePolicyCommands",
     "internal/console/a217_reapply_test.go:TestA217ReapplyPreviewOffersKeepAndLowerAsSeparateChoices",
-    "internal/console/a217_reapply_test.go:TestA217ReapplyPreviewWithoutObservationSaysSo"
+    "internal/console/a217_reapply_test.go:TestA217ReapplyPreviewWithoutObservationSaysSo",
+    "internal/console/a217_reapply_test.go:TestA217LegacyAndUnclassifiedRowsSayWhy"
    ]
   },
   "B18": {
@@ -1157,7 +1253,8 @@
     "internal/console/position_policy_cache_test.go:TestTheCommandScreenReadsTheEngineDirectly",
     "internal/console/a217_reapply_test.go:TestA217PositionManagementDrawsOnlyEffectivePolicyCommands",
     "internal/console/a217_reapply_test.go:TestA217ReapplyPreviewOffersKeepAndLowerAsSeparateChoices",
-    "internal/console/a217_reapply_test.go:TestA217ReapplyPreviewWithoutObservationSaysSo"
+    "internal/console/a217_reapply_test.go:TestA217ReapplyPreviewWithoutObservationSaysSo",
+    "internal/console/a217_reapply_test.go:TestA217LegacyAndUnclassifiedRowsSayWhy"
    ]
   },
   "B19": {
@@ -1196,7 +1293,8 @@
     "internal/console/a079_quarantine_release_test.go:TestAPolicySelectionTokenCannotBeReplayedAsAQuarantineRelease",
     "internal/console/a217_reapply_test.go:TestA217PositionManagementDrawsOnlyEffectivePolicyCommands",
     "internal/console/a217_reapply_test.go:TestA217ReapplyPreviewOffersKeepAndLowerAsSeparateChoices",
-    "internal/console/a217_reapply_test.go:TestA217ReapplyPreviewWithoutObservationSaysSo"
+    "internal/console/a217_reapply_test.go:TestA217ReapplyPreviewWithoutObservationSaysSo",
+    "internal/console/a217_reapply_test.go:TestA217LegacyAndUnclassifiedRowsSayWhy"
    ]
   },
   "B20": {
@@ -1235,7 +1333,8 @@
     "internal/console/a079_quarantine_release_test.go:TestAFailedQuarantineReadDoesNotBlankTheWholeScreen",
     "internal/console/a217_reapply_test.go:TestA217PositionManagementDrawsOnlyEffectivePolicyCommands",
     "internal/console/a217_reapply_test.go:TestA217ReapplyPreviewOffersKeepAndLowerAsSeparateChoices",
-    "internal/console/a217_reapply_test.go:TestA217ReapplyPreviewWithoutObservationSaysSo"
+    "internal/console/a217_reapply_test.go:TestA217ReapplyPreviewWithoutObservationSaysSo",
+    "internal/console/a217_reapply_test.go:TestA217LegacyAndUnclassifiedRowsSayWhy"
    ]
   },
   "B21": {
@@ -1269,7 +1368,8 @@
     "internal/console/a079_quarantine_release_test.go:TestAPolicySelectionTokenCannotBeReplayedAsAQuarantineRelease",
     "internal/console/a217_reapply_test.go:TestA217PositionManagementDrawsOnlyEffectivePolicyCommands",
     "internal/console/a217_reapply_test.go:TestA217ReapplyPreviewOffersKeepAndLowerAsSeparateChoices",
-    "internal/console/a217_reapply_test.go:TestA217ReapplyPreviewWithoutObservationSaysSo"
+    "internal/console/a217_reapply_test.go:TestA217ReapplyPreviewWithoutObservationSaysSo",
+    "internal/console/a217_reapply_test.go:TestA217LegacyAndUnclassifiedRowsSayWhy"
    ],
    "reached": [
     "internal/console/position_policy_test.go:TestPositionManagementDoesNotOfferReadoptForIneligibleHolding",
@@ -1319,7 +1419,8 @@
     "internal/console/a079_quarantine_release_test.go:TestAPolicySelectionTokenCannotBeReplayedAsAQuarantineRelease",
     "internal/console/a217_reapply_test.go:TestA217PositionManagementDrawsOnlyEffectivePolicyCommands",
     "internal/console/a217_reapply_test.go:TestA217ReapplyPreviewOffersKeepAndLowerAsSeparateChoices",
-    "internal/console/a217_reapply_test.go:TestA217ReapplyPreviewWithoutObservationSaysSo"
+    "internal/console/a217_reapply_test.go:TestA217ReapplyPreviewWithoutObservationSaysSo",
+    "internal/console/a217_reapply_test.go:TestA217LegacyAndUnclassifiedRowsSayWhy"
    ],
    "reached": []
   },
@@ -1418,6 +1519,68 @@
    ]
   }
  },
+ "internal-console--console.writepositionpolicyerror": {
+  "B1": {
+   "taken": [],
+   "reached": [
+    "internal/console/position_policy_test.go:TestPositionPolicyReleaseCarriesEngineCapabilityAndCheckbox",
+    "internal/console/position_policy_test.go:TestPositionPolicyStaleReturns412AndNeverRetries",
+    "internal/console/position_policy_test.go:TestPositionPolicyActiveExitConflictIs409",
+    "internal/console/position_policy_cache_test.go:TestARefusedPolicyChangeKeepsTheCachedReading",
+    "internal/console/a217_reapply_test.go:TestA217UnconfirmedLowerSaysItIsAboutLowering"
+   ]
+  },
+  "B2": {
+   "taken": [
+    "internal/console/position_policy_test.go:TestPositionPolicyStaleReturns412AndNeverRetries"
+   ],
+   "reached": []
+  },
+  "B3": {
+   "taken": [
+    "internal/console/position_policy_test.go:TestPositionPolicyActiveExitConflictIs409"
+   ],
+   "reached": []
+  },
+  "B4": {
+   "taken": [],
+   "reached": []
+  },
+  "B5": {
+   "taken": [],
+   "reached": []
+  },
+  "B6": {
+   "taken": [],
+   "reached": []
+  },
+  "B7": {
+   "taken": [],
+   "reached": []
+  },
+  "B8": {
+   "taken": [
+    "internal/console/position_policy_cache_test.go:TestARefusedPolicyChangeKeepsTheCachedReading"
+   ],
+   "reached": []
+  },
+  "B9": {
+   "taken": [
+    "internal/console/a217_reapply_test.go:TestA217UnconfirmedLowerSaysItIsAboutLowering"
+   ],
+   "reached": []
+  },
+  "B10": {
+   "taken": [
+    "internal/console/position_policy_test.go:TestPositionPolicyReleaseCarriesEngineCapabilityAndCheckbox"
+   ],
+   "reached": []
+  },
+  "B11": {
+   "taken": [],
+   "reached": []
+  }
+ },
  "internal-console--reasonforpolicyaction": {},
  "internal-console--testpositionmanagementoffersreleaseonlyforexternaladoption": {
   "B1": {
@@ -1511,7 +1674,9 @@
     "internal/journal/a217_reapply_test.go:TestA217OldPolicyHeartbeatAfterReapplyIsRefused",
     "internal/journal/a217_reapply_test.go:TestA217ReappliedEventKeepsExitHistoryReadable",
     "internal/journal/a217_reapply_test.go:TestA217ReappliedPositionIsNotReadAsReadopted",
-    "internal/journal/a217_reapply_test.go:TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection"
+    "internal/journal/a217_reapply_test.go:TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection",
+    "internal/journal/a217_reapply_test.go:TestA217LegacyExitRowIsRefusedAndStaysReadable",
+    "internal/journal/a217_reapply_test.go:TestA217ExitTimestampsAreTheApplyTime"
    ]
   },
   "B2": {
@@ -1546,7 +1711,9 @@
     "internal/journal/a217_reapply_test.go:TestA217OldPolicyHeartbeatAfterReapplyIsRefused",
     "internal/journal/a217_reapply_test.go:TestA217ReappliedEventKeepsExitHistoryReadable",
     "internal/journal/a217_reapply_test.go:TestA217ReappliedPositionIsNotReadAsReadopted",
-    "internal/journal/a217_reapply_test.go:TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection"
+    "internal/journal/a217_reapply_test.go:TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection",
+    "internal/journal/a217_reapply_test.go:TestA217LegacyExitRowIsRefusedAndStaysReadable",
+    "internal/journal/a217_reapply_test.go:TestA217ExitTimestampsAreTheApplyTime"
    ]
   },
   "B3": {
@@ -1581,7 +1748,9 @@
     "internal/journal/a217_reapply_test.go:TestA217OldPolicyHeartbeatAfterReapplyIsRefused",
     "internal/journal/a217_reapply_test.go:TestA217ReappliedEventKeepsExitHistoryReadable",
     "internal/journal/a217_reapply_test.go:TestA217ReappliedPositionIsNotReadAsReadopted",
-    "internal/journal/a217_reapply_test.go:TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection"
+    "internal/journal/a217_reapply_test.go:TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection",
+    "internal/journal/a217_reapply_test.go:TestA217LegacyExitRowIsRefusedAndStaysReadable",
+    "internal/journal/a217_reapply_test.go:TestA217ExitTimestampsAreTheApplyTime"
    ]
   },
   "B4": {
@@ -1617,7 +1786,9 @@
     "internal/journal/a217_reapply_test.go:TestA217OldPolicyHeartbeatAfterReapplyIsRefused",
     "internal/journal/a217_reapply_test.go:TestA217ReappliedEventKeepsExitHistoryReadable",
     "internal/journal/a217_reapply_test.go:TestA217ReappliedPositionIsNotReadAsReadopted",
-    "internal/journal/a217_reapply_test.go:TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection"
+    "internal/journal/a217_reapply_test.go:TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection",
+    "internal/journal/a217_reapply_test.go:TestA217LegacyExitRowIsRefusedAndStaysReadable",
+    "internal/journal/a217_reapply_test.go:TestA217ExitTimestampsAreTheApplyTime"
    ]
   },
   "B5": {
@@ -1653,7 +1824,9 @@
     "internal/journal/a217_reapply_test.go:TestA217OldPolicyHeartbeatAfterReapplyIsRefused",
     "internal/journal/a217_reapply_test.go:TestA217ReappliedEventKeepsExitHistoryReadable",
     "internal/journal/a217_reapply_test.go:TestA217ReappliedPositionIsNotReadAsReadopted",
-    "internal/journal/a217_reapply_test.go:TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection"
+    "internal/journal/a217_reapply_test.go:TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection",
+    "internal/journal/a217_reapply_test.go:TestA217LegacyExitRowIsRefusedAndStaysReadable",
+    "internal/journal/a217_reapply_test.go:TestA217ExitTimestampsAreTheApplyTime"
    ]
   },
   "B6": {
@@ -1685,7 +1858,9 @@
     "internal/journal/a217_reapply_test.go:TestA217OldPolicyHeartbeatAfterReapplyIsRefused",
     "internal/journal/a217_reapply_test.go:TestA217ReappliedEventKeepsExitHistoryReadable",
     "internal/journal/a217_reapply_test.go:TestA217ReappliedPositionIsNotReadAsReadopted",
-    "internal/journal/a217_reapply_test.go:TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection"
+    "internal/journal/a217_reapply_test.go:TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection",
+    "internal/journal/a217_reapply_test.go:TestA217LegacyExitRowIsRefusedAndStaysReadable",
+    "internal/journal/a217_reapply_test.go:TestA217ExitTimestampsAreTheApplyTime"
    ]
   },
   "B7": {
@@ -1715,7 +1890,9 @@
     "internal/journal/a217_reapply_test.go:TestA217OldPolicyHeartbeatAfterReapplyIsRefused",
     "internal/journal/a217_reapply_test.go:TestA217ReappliedEventKeepsExitHistoryReadable",
     "internal/journal/a217_reapply_test.go:TestA217ReappliedPositionIsNotReadAsReadopted",
-    "internal/journal/a217_reapply_test.go:TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection"
+    "internal/journal/a217_reapply_test.go:TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection",
+    "internal/journal/a217_reapply_test.go:TestA217LegacyExitRowIsRefusedAndStaysReadable",
+    "internal/journal/a217_reapply_test.go:TestA217ExitTimestampsAreTheApplyTime"
    ],
    "reached": []
   },
@@ -1756,7 +1933,9 @@
     "internal/journal/a217_reapply_test.go:TestA217OldPolicyHeartbeatAfterReapplyIsRefused",
     "internal/journal/a217_reapply_test.go:TestA217ReappliedEventKeepsExitHistoryReadable",
     "internal/journal/a217_reapply_test.go:TestA217ReappliedPositionIsNotReadAsReadopted",
-    "internal/journal/a217_reapply_test.go:TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection"
+    "internal/journal/a217_reapply_test.go:TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection",
+    "internal/journal/a217_reapply_test.go:TestA217LegacyExitRowIsRefusedAndStaysReadable",
+    "internal/journal/a217_reapply_test.go:TestA217ExitTimestampsAreTheApplyTime"
    ],
    "reached": []
   },
@@ -1809,7 +1988,9 @@
     "internal/journal/a217_reapply_test.go:TestA217OldPolicyHeartbeatAfterReapplyIsRefused",
     "internal/journal/a217_reapply_test.go:TestA217ReappliedEventKeepsExitHistoryReadable",
     "internal/journal/a217_reapply_test.go:TestA217ReappliedPositionIsNotReadAsReadopted",
-    "internal/journal/a217_reapply_test.go:TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection"
+    "internal/journal/a217_reapply_test.go:TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection",
+    "internal/journal/a217_reapply_test.go:TestA217LegacyExitRowIsRefusedAndStaysReadable",
+    "internal/journal/a217_reapply_test.go:TestA217ExitTimestampsAreTheApplyTime"
    ]
   },
   "B14": {
@@ -1845,7 +2026,9 @@
     "internal/journal/a217_reapply_test.go:TestA217OldPolicyHeartbeatAfterReapplyIsRefused",
     "internal/journal/a217_reapply_test.go:TestA217ReappliedEventKeepsExitHistoryReadable",
     "internal/journal/a217_reapply_test.go:TestA217ReappliedPositionIsNotReadAsReadopted",
-    "internal/journal/a217_reapply_test.go:TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection"
+    "internal/journal/a217_reapply_test.go:TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection",
+    "internal/journal/a217_reapply_test.go:TestA217LegacyExitRowIsRefusedAndStaysReadable",
+    "internal/journal/a217_reapply_test.go:TestA217ExitTimestampsAreTheApplyTime"
    ]
   },
   "B16": {
@@ -1862,7 +2045,9 @@
     "internal/journal/a217_reapply_test.go:TestA217OldPolicyHeartbeatAfterReapplyIsRefused",
     "internal/journal/a217_reapply_test.go:TestA217ReappliedEventKeepsExitHistoryReadable",
     "internal/journal/a217_reapply_test.go:TestA217ReappliedPositionIsNotReadAsReadopted",
-    "internal/journal/a217_reapply_test.go:TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection"
+    "internal/journal/a217_reapply_test.go:TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection",
+    "internal/journal/a217_reapply_test.go:TestA217LegacyExitRowIsRefusedAndStaysReadable",
+    "internal/journal/a217_reapply_test.go:TestA217ExitTimestampsAreTheApplyTime"
    ],
    "reached": [
     "internal/journal/position_policy_test.go:TestPositionPolicyOverrideCASAndAuditAreAtomic",
@@ -1982,7 +2167,8 @@
     "internal/journal/exit_snapshot_persistence_test.go:TestSeedRejectsEveryPartialV10OutputColumn",
     "internal/journal/exit_snapshot_persistence_test.go:TestLegacyDetectionRequiresEveryV10ColumnToBeNull",
     "internal/journal/exit_snapshot_persistence_test.go:TestEvaluatedTupleRequiresEveryNonOptionalFlattenedColumn",
-    "internal/journal/a217_reapply_test.go:TestA217LateJudgementFromBeforeTheReapplyIsRefused"
+    "internal/journal/a217_reapply_test.go:TestA217LateJudgementFromBeforeTheReapplyIsRefused",
+    "internal/journal/a217_reapply_test.go:TestA217LegacyExitRowIsRefusedAndStaysReadable"
    ]
   },
   "B2": {
@@ -1994,7 +2180,8 @@
     "internal/journal/exit_snapshot_persistence_test.go:TestSeedRejectsEveryPartialV10OutputColumn",
     "internal/journal/exit_snapshot_persistence_test.go:TestLegacyDetectionRequiresEveryV10ColumnToBeNull",
     "internal/journal/exit_snapshot_persistence_test.go:TestEvaluatedTupleRequiresEveryNonOptionalFlattenedColumn",
-    "internal/journal/a217_reapply_test.go:TestA217LateJudgementFromBeforeTheReapplyIsRefused"
+    "internal/journal/a217_reapply_test.go:TestA217LateJudgementFromBeforeTheReapplyIsRefused",
+    "internal/journal/a217_reapply_test.go:TestA217LegacyExitRowIsRefusedAndStaysReadable"
    ],
    "reached": []
   },
@@ -2008,7 +2195,8 @@
     "internal/journal/exit_snapshot_persistence_test.go:TestSeedRejectsEveryPartialV10OutputColumn",
     "internal/journal/exit_snapshot_persistence_test.go:TestLegacyDetectionRequiresEveryV10ColumnToBeNull",
     "internal/journal/exit_snapshot_persistence_test.go:TestEvaluatedTupleRequiresEveryNonOptionalFlattenedColumn",
-    "internal/journal/a217_reapply_test.go:TestA217LateJudgementFromBeforeTheReapplyIsRefused"
+    "internal/journal/a217_reapply_test.go:TestA217LateJudgementFromBeforeTheReapplyIsRefused",
+    "internal/journal/a217_reapply_test.go:TestA217LegacyExitRowIsRefusedAndStaysReadable"
    ]
   },
   "B4": {
@@ -2021,7 +2209,8 @@
     "internal/journal/exit_snapshot_persistence_test.go:TestSeedRejectsEveryPartialV10OutputColumn",
     "internal/journal/exit_snapshot_persistence_test.go:TestLegacyDetectionRequiresEveryV10ColumnToBeNull",
     "internal/journal/exit_snapshot_persistence_test.go:TestEvaluatedTupleRequiresEveryNonOptionalFlattenedColumn",
-    "internal/journal/a217_reapply_test.go:TestA217LateJudgementFromBeforeTheReapplyIsRefused"
+    "internal/journal/a217_reapply_test.go:TestA217LateJudgementFromBeforeTheReapplyIsRefused",
+    "internal/journal/a217_reapply_test.go:TestA217LegacyExitRowIsRefusedAndStaysReadable"
    ]
   }
  },
@@ -2077,7 +2266,9 @@
     "internal/journal/a217_reapply_test.go:TestA217OldPolicyHeartbeatAfterReapplyIsRefused",
     "internal/journal/a217_reapply_test.go:TestA217ReappliedEventKeepsExitHistoryReadable",
     "internal/journal/a217_reapply_test.go:TestA217ReappliedPositionIsNotReadAsReadopted",
-    "internal/journal/a217_reapply_test.go:TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection"
+    "internal/journal/a217_reapply_test.go:TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection",
+    "internal/journal/a217_reapply_test.go:TestA217LegacyExitRowIsRefusedAndStaysReadable",
+    "internal/journal/a217_reapply_test.go:TestA217ExitTimestampsAreTheApplyTime"
    ]
   },
   "B2": {
@@ -2096,7 +2287,9 @@
     "internal/journal/a217_reapply_test.go:TestA217OldPolicyHeartbeatAfterReapplyIsRefused",
     "internal/journal/a217_reapply_test.go:TestA217ReappliedEventKeepsExitHistoryReadable",
     "internal/journal/a217_reapply_test.go:TestA217ReappliedPositionIsNotReadAsReadopted",
-    "internal/journal/a217_reapply_test.go:TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection"
+    "internal/journal/a217_reapply_test.go:TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection",
+    "internal/journal/a217_reapply_test.go:TestA217LegacyExitRowIsRefusedAndStaysReadable",
+    "internal/journal/a217_reapply_test.go:TestA217ExitTimestampsAreTheApplyTime"
    ]
   },
   "B3": {
@@ -2116,7 +2309,9 @@
     "internal/journal/a217_reapply_test.go:TestA217OldPolicyHeartbeatAfterReapplyIsRefused",
     "internal/journal/a217_reapply_test.go:TestA217ReappliedEventKeepsExitHistoryReadable",
     "internal/journal/a217_reapply_test.go:TestA217ReappliedPositionIsNotReadAsReadopted",
-    "internal/journal/a217_reapply_test.go:TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection"
+    "internal/journal/a217_reapply_test.go:TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection",
+    "internal/journal/a217_reapply_test.go:TestA217LegacyExitRowIsRefusedAndStaysReadable",
+    "internal/journal/a217_reapply_test.go:TestA217ExitTimestampsAreTheApplyTime"
    ]
   }
  },
@@ -4257,7 +4452,9 @@
     "internal/journal/a217_reapply_test.go:TestA217OldPolicyHeartbeatAfterReapplyIsRefused",
     "internal/journal/a217_reapply_test.go:TestA217ReappliedEventKeepsExitHistoryReadable",
     "internal/journal/a217_reapply_test.go:TestA217ReappliedPositionIsNotReadAsReadopted",
-    "internal/journal/a217_reapply_test.go:TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection"
+    "internal/journal/a217_reapply_test.go:TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection",
+    "internal/journal/a217_reapply_test.go:TestA217LegacyExitRowIsRefusedAndStaysReadable",
+    "internal/journal/a217_reapply_test.go:TestA217ExitTimestampsAreTheApplyTime"
    ]
   },
   "B2": {
@@ -4293,7 +4490,9 @@
     "internal/journal/a217_reapply_test.go:TestA217OldPolicyHeartbeatAfterReapplyIsRefused",
     "internal/journal/a217_reapply_test.go:TestA217ReappliedEventKeepsExitHistoryReadable",
     "internal/journal/a217_reapply_test.go:TestA217ReappliedPositionIsNotReadAsReadopted",
-    "internal/journal/a217_reapply_test.go:TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection"
+    "internal/journal/a217_reapply_test.go:TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection",
+    "internal/journal/a217_reapply_test.go:TestA217LegacyExitRowIsRefusedAndStaysReadable",
+    "internal/journal/a217_reapply_test.go:TestA217ExitTimestampsAreTheApplyTime"
    ]
   },
   "B3": {
@@ -4334,7 +4533,9 @@
     "internal/journal/a217_reapply_test.go:TestA217OldPolicyHeartbeatAfterReapplyIsRefused",
     "internal/journal/a217_reapply_test.go:TestA217ReappliedEventKeepsExitHistoryReadable",
     "internal/journal/a217_reapply_test.go:TestA217ReappliedPositionIsNotReadAsReadopted",
-    "internal/journal/a217_reapply_test.go:TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection"
+    "internal/journal/a217_reapply_test.go:TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection",
+    "internal/journal/a217_reapply_test.go:TestA217LegacyExitRowIsRefusedAndStaysReadable",
+    "internal/journal/a217_reapply_test.go:TestA217ExitTimestampsAreTheApplyTime"
    ]
   },
   "B5": {
@@ -4366,7 +4567,9 @@
     "internal/journal/a217_reapply_test.go:TestA217OldPolicyHeartbeatAfterReapplyIsRefused",
     "internal/journal/a217_reapply_test.go:TestA217ReappliedEventKeepsExitHistoryReadable",
     "internal/journal/a217_reapply_test.go:TestA217ReappliedPositionIsNotReadAsReadopted",
-    "internal/journal/a217_reapply_test.go:TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection"
+    "internal/journal/a217_reapply_test.go:TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection",
+    "internal/journal/a217_reapply_test.go:TestA217LegacyExitRowIsRefusedAndStaysReadable",
+    "internal/journal/a217_reapply_test.go:TestA217ExitTimestampsAreTheApplyTime"
    ],
    "reached": []
   },
@@ -4403,7 +4606,9 @@
     "internal/journal/a217_reapply_test.go:TestA217OldPolicyHeartbeatAfterReapplyIsRefused",
     "internal/journal/a217_reapply_test.go:TestA217ReappliedEventKeepsExitHistoryReadable",
     "internal/journal/a217_reapply_test.go:TestA217ReappliedPositionIsNotReadAsReadopted",
-    "internal/journal/a217_reapply_test.go:TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection"
+    "internal/journal/a217_reapply_test.go:TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection",
+    "internal/journal/a217_reapply_test.go:TestA217LegacyExitRowIsRefusedAndStaysReadable",
+    "internal/journal/a217_reapply_test.go:TestA217ExitTimestampsAreTheApplyTime"
    ],
    "reached": []
   },
@@ -4437,7 +4642,9 @@
     "internal/journal/a217_reapply_test.go:TestA217OldPolicyHeartbeatAfterReapplyIsRefused",
     "internal/journal/a217_reapply_test.go:TestA217ReappliedEventKeepsExitHistoryReadable",
     "internal/journal/a217_reapply_test.go:TestA217ReappliedPositionIsNotReadAsReadopted",
-    "internal/journal/a217_reapply_test.go:TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection"
+    "internal/journal/a217_reapply_test.go:TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection",
+    "internal/journal/a217_reapply_test.go:TestA217LegacyExitRowIsRefusedAndStaysReadable",
+    "internal/journal/a217_reapply_test.go:TestA217ExitTimestampsAreTheApplyTime"
    ]
   },
   "B9": {
@@ -4574,7 +4781,9 @@
     "internal/journal/a217_reapply_test.go:TestA217OldPolicyHeartbeatAfterReapplyIsRefused",
     "internal/journal/a217_reapply_test.go:TestA217ReappliedEventKeepsExitHistoryReadable",
     "internal/journal/a217_reapply_test.go:TestA217ReappliedPositionIsNotReadAsReadopted",
-    "internal/journal/a217_reapply_test.go:TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection"
+    "internal/journal/a217_reapply_test.go:TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection",
+    "internal/journal/a217_reapply_test.go:TestA217LegacyExitRowIsRefusedAndStaysReadable",
+    "internal/journal/a217_reapply_test.go:TestA217ExitTimestampsAreTheApplyTime"
    ],
    "reached": []
   },
@@ -4595,7 +4804,9 @@
     "internal/journal/a217_reapply_test.go:TestA217OldPolicyHeartbeatAfterReapplyIsRefused",
     "internal/journal/a217_reapply_test.go:TestA217ReappliedEventKeepsExitHistoryReadable",
     "internal/journal/a217_reapply_test.go:TestA217ReappliedPositionIsNotReadAsReadopted",
-    "internal/journal/a217_reapply_test.go:TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection"
+    "internal/journal/a217_reapply_test.go:TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection",
+    "internal/journal/a217_reapply_test.go:TestA217LegacyExitRowIsRefusedAndStaysReadable",
+    "internal/journal/a217_reapply_test.go:TestA217ExitTimestampsAreTheApplyTime"
    ]
   },
   "B22": {
@@ -4615,7 +4826,9 @@
     "internal/journal/a217_reapply_test.go:TestA217OldPolicyHeartbeatAfterReapplyIsRefused",
     "internal/journal/a217_reapply_test.go:TestA217ReappliedEventKeepsExitHistoryReadable",
     "internal/journal/a217_reapply_test.go:TestA217ReappliedPositionIsNotReadAsReadopted",
-    "internal/journal/a217_reapply_test.go:TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection"
+    "internal/journal/a217_reapply_test.go:TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection",
+    "internal/journal/a217_reapply_test.go:TestA217LegacyExitRowIsRefusedAndStaysReadable",
+    "internal/journal/a217_reapply_test.go:TestA217ExitTimestampsAreTheApplyTime"
    ]
   },
   "B23": {
@@ -4687,6 +4900,8 @@
     "internal/journal/a217_reapply_test.go:TestA217ReappliedEventKeepsExitHistoryReadable",
     "internal/journal/a217_reapply_test.go:TestA217ReappliedPositionIsNotReadAsReadopted",
     "internal/journal/a217_reapply_test.go:TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection",
+    "internal/journal/a217_reapply_test.go:TestA217LegacyExitRowIsRefusedAndStaysReadable",
+    "internal/journal/a217_reapply_test.go:TestA217ExitTimestampsAreTheApplyTime",
     "internal/positionpolicy/a217_reapply_test.go:TestA217ValidateAcceptsTheCopyOnlyForReapply",
     "internal/app/engine/a217_reapply_test.go:TestA217NextCycleJudgesWithTheReappliedLadder",
     "internal/app/engine/a217_reapply_test.go:TestA217FloorOnlyCopyTakesNoPartialAfterReapply",
@@ -4694,7 +4909,8 @@
     "internal/app/engine/a217_reapply_test.go:TestA217WorkingSetCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded",
     "internal/app/engine/a217_reapply_test.go:TestA217KeepCapabilityNeverLowersEvenWhenConfirmed",
     "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityRequiresConfirmationAndIsNotConsumedWithoutIt",
-    "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityWaitsThreeSeconds"
+    "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityWaitsThreeSeconds",
+    "internal/app/engine/a217_reapply_test.go:TestA217UnconfirmedLowerIsTheLoweringRefusal"
    ]
   },
   "B2": {
@@ -4731,6 +4947,8 @@
     "internal/journal/a217_reapply_test.go:TestA217ReappliedEventKeepsExitHistoryReadable",
     "internal/journal/a217_reapply_test.go:TestA217ReappliedPositionIsNotReadAsReadopted",
     "internal/journal/a217_reapply_test.go:TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection",
+    "internal/journal/a217_reapply_test.go:TestA217LegacyExitRowIsRefusedAndStaysReadable",
+    "internal/journal/a217_reapply_test.go:TestA217ExitTimestampsAreTheApplyTime",
     "internal/positionpolicy/a217_reapply_test.go:TestA217ValidateAcceptsTheCopyOnlyForReapply",
     "internal/app/engine/a217_reapply_test.go:TestA217NextCycleJudgesWithTheReappliedLadder",
     "internal/app/engine/a217_reapply_test.go:TestA217FloorOnlyCopyTakesNoPartialAfterReapply",
@@ -4738,7 +4956,8 @@
     "internal/app/engine/a217_reapply_test.go:TestA217WorkingSetCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded",
     "internal/app/engine/a217_reapply_test.go:TestA217KeepCapabilityNeverLowersEvenWhenConfirmed",
     "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityRequiresConfirmationAndIsNotConsumedWithoutIt",
-    "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityWaitsThreeSeconds"
+    "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityWaitsThreeSeconds",
+    "internal/app/engine/a217_reapply_test.go:TestA217UnconfirmedLowerIsTheLoweringRefusal"
    ]
   },
   "B3": {
@@ -4776,13 +4995,16 @@
     "internal/journal/a217_reapply_test.go:TestA217ReappliedEventKeepsExitHistoryReadable",
     "internal/journal/a217_reapply_test.go:TestA217ReappliedPositionIsNotReadAsReadopted",
     "internal/journal/a217_reapply_test.go:TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection",
+    "internal/journal/a217_reapply_test.go:TestA217LegacyExitRowIsRefusedAndStaysReadable",
+    "internal/journal/a217_reapply_test.go:TestA217ExitTimestampsAreTheApplyTime",
     "internal/app/engine/a217_reapply_test.go:TestA217NextCycleJudgesWithTheReappliedLadder",
     "internal/app/engine/a217_reapply_test.go:TestA217FloorOnlyCopyTakesNoPartialAfterReapply",
     "internal/app/engine/a217_reapply_test.go:TestA217OpenStateCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded",
     "internal/app/engine/a217_reapply_test.go:TestA217WorkingSetCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded",
     "internal/app/engine/a217_reapply_test.go:TestA217KeepCapabilityNeverLowersEvenWhenConfirmed",
     "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityRequiresConfirmationAndIsNotConsumedWithoutIt",
-    "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityWaitsThreeSeconds"
+    "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityWaitsThreeSeconds",
+    "internal/app/engine/a217_reapply_test.go:TestA217UnconfirmedLowerIsTheLoweringRefusal"
    ]
   },
   "B4": {
@@ -4820,13 +5042,16 @@
     "internal/journal/a217_reapply_test.go:TestA217ReappliedEventKeepsExitHistoryReadable",
     "internal/journal/a217_reapply_test.go:TestA217ReappliedPositionIsNotReadAsReadopted",
     "internal/journal/a217_reapply_test.go:TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection",
+    "internal/journal/a217_reapply_test.go:TestA217LegacyExitRowIsRefusedAndStaysReadable",
+    "internal/journal/a217_reapply_test.go:TestA217ExitTimestampsAreTheApplyTime",
     "internal/app/engine/a217_reapply_test.go:TestA217NextCycleJudgesWithTheReappliedLadder",
     "internal/app/engine/a217_reapply_test.go:TestA217FloorOnlyCopyTakesNoPartialAfterReapply",
     "internal/app/engine/a217_reapply_test.go:TestA217OpenStateCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded",
     "internal/app/engine/a217_reapply_test.go:TestA217WorkingSetCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded",
     "internal/app/engine/a217_reapply_test.go:TestA217KeepCapabilityNeverLowersEvenWhenConfirmed",
     "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityRequiresConfirmationAndIsNotConsumedWithoutIt",
-    "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityWaitsThreeSeconds"
+    "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityWaitsThreeSeconds",
+    "internal/app/engine/a217_reapply_test.go:TestA217UnconfirmedLowerIsTheLoweringRefusal"
    ]
   },
   "B5": {
@@ -4845,6 +5070,8 @@
     "internal/journal/a217_reapply_test.go:TestA217ReappliedEventKeepsExitHistoryReadable",
     "internal/journal/a217_reapply_test.go:TestA217ReappliedPositionIsNotReadAsReadopted",
     "internal/journal/a217_reapply_test.go:TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection",
+    "internal/journal/a217_reapply_test.go:TestA217LegacyExitRowIsRefusedAndStaysReadable",
+    "internal/journal/a217_reapply_test.go:TestA217ExitTimestampsAreTheApplyTime",
     "internal/positionpolicy/a217_reapply_test.go:TestA217ValidateAcceptsTheCopyOnlyForReapply",
     "internal/app/engine/a217_reapply_test.go:TestA217NextCycleJudgesWithTheReappliedLadder",
     "internal/app/engine/a217_reapply_test.go:TestA217FloorOnlyCopyTakesNoPartialAfterReapply",
@@ -4852,7 +5079,8 @@
     "internal/app/engine/a217_reapply_test.go:TestA217WorkingSetCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded",
     "internal/app/engine/a217_reapply_test.go:TestA217KeepCapabilityNeverLowersEvenWhenConfirmed",
     "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityRequiresConfirmationAndIsNotConsumedWithoutIt",
-    "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityWaitsThreeSeconds"
+    "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityWaitsThreeSeconds",
+    "internal/app/engine/a217_reapply_test.go:TestA217UnconfirmedLowerIsTheLoweringRefusal"
    ],
    "reached": [
     "internal/journal/position_policy_test.go:TestPositionPolicyReleaseRejectsPendingExitWithoutMutation",
@@ -4897,6 +5125,8 @@
     "internal/journal/a217_reapply_test.go:TestA217ReappliedEventKeepsExitHistoryReadable",
     "internal/journal/a217_reapply_test.go:TestA217ReappliedPositionIsNotReadAsReadopted",
     "internal/journal/a217_reapply_test.go:TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection",
+    "internal/journal/a217_reapply_test.go:TestA217LegacyExitRowIsRefusedAndStaysReadable",
+    "internal/journal/a217_reapply_test.go:TestA217ExitTimestampsAreTheApplyTime",
     "internal/positionpolicy/a217_reapply_test.go:TestA217ValidateAcceptsTheCopyOnlyForReapply",
     "internal/app/engine/a217_reapply_test.go:TestA217NextCycleJudgesWithTheReappliedLadder",
     "internal/app/engine/a217_reapply_test.go:TestA217FloorOnlyCopyTakesNoPartialAfterReapply",
@@ -4904,7 +5134,8 @@
     "internal/app/engine/a217_reapply_test.go:TestA217WorkingSetCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded",
     "internal/app/engine/a217_reapply_test.go:TestA217KeepCapabilityNeverLowersEvenWhenConfirmed",
     "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityRequiresConfirmationAndIsNotConsumedWithoutIt",
-    "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityWaitsThreeSeconds"
+    "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityWaitsThreeSeconds",
+    "internal/app/engine/a217_reapply_test.go:TestA217UnconfirmedLowerIsTheLoweringRefusal"
    ],
    "reached": [
     "internal/journal/position_policy_test.go:TestPositionPolicyReleaseRejectsPendingExitWithoutMutation",
@@ -4958,13 +5189,16 @@
     "internal/journal/a217_reapply_test.go:TestA217ReappliedEventKeepsExitHistoryReadable",
     "internal/journal/a217_reapply_test.go:TestA217ReappliedPositionIsNotReadAsReadopted",
     "internal/journal/a217_reapply_test.go:TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection",
+    "internal/journal/a217_reapply_test.go:TestA217LegacyExitRowIsRefusedAndStaysReadable",
+    "internal/journal/a217_reapply_test.go:TestA217ExitTimestampsAreTheApplyTime",
     "internal/app/engine/a217_reapply_test.go:TestA217NextCycleJudgesWithTheReappliedLadder",
     "internal/app/engine/a217_reapply_test.go:TestA217FloorOnlyCopyTakesNoPartialAfterReapply",
     "internal/app/engine/a217_reapply_test.go:TestA217OpenStateCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded",
     "internal/app/engine/a217_reapply_test.go:TestA217WorkingSetCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded",
     "internal/app/engine/a217_reapply_test.go:TestA217KeepCapabilityNeverLowersEvenWhenConfirmed",
     "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityRequiresConfirmationAndIsNotConsumedWithoutIt",
-    "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityWaitsThreeSeconds"
+    "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityWaitsThreeSeconds",
+    "internal/app/engine/a217_reapply_test.go:TestA217UnconfirmedLowerIsTheLoweringRefusal"
    ]
   },
   "B10": {
@@ -5018,6 +5252,8 @@
     "internal/journal/a217_reapply_test.go:TestA217ReappliedEventKeepsExitHistoryReadable",
     "internal/journal/a217_reapply_test.go:TestA217ReappliedPositionIsNotReadAsReadopted",
     "internal/journal/a217_reapply_test.go:TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection",
+    "internal/journal/a217_reapply_test.go:TestA217LegacyExitRowIsRefusedAndStaysReadable",
+    "internal/journal/a217_reapply_test.go:TestA217ExitTimestampsAreTheApplyTime",
     "internal/positionpolicy/a217_reapply_test.go:TestA217ValidateAcceptsTheCopyOnlyForReapply",
     "internal/app/engine/a217_reapply_test.go:TestA217NextCycleJudgesWithTheReappliedLadder",
     "internal/app/engine/a217_reapply_test.go:TestA217FloorOnlyCopyTakesNoPartialAfterReapply",
@@ -5025,7 +5261,8 @@
     "internal/app/engine/a217_reapply_test.go:TestA217WorkingSetCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded",
     "internal/app/engine/a217_reapply_test.go:TestA217KeepCapabilityNeverLowersEvenWhenConfirmed",
     "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityRequiresConfirmationAndIsNotConsumedWithoutIt",
-    "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityWaitsThreeSeconds"
+    "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityWaitsThreeSeconds",
+    "internal/app/engine/a217_reapply_test.go:TestA217UnconfirmedLowerIsTheLoweringRefusal"
    ]
   },
   "B12": {
@@ -5062,6 +5299,8 @@
     "internal/journal/a217_reapply_test.go:TestA217ReappliedEventKeepsExitHistoryReadable",
     "internal/journal/a217_reapply_test.go:TestA217ReappliedPositionIsNotReadAsReadopted",
     "internal/journal/a217_reapply_test.go:TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection",
+    "internal/journal/a217_reapply_test.go:TestA217LegacyExitRowIsRefusedAndStaysReadable",
+    "internal/journal/a217_reapply_test.go:TestA217ExitTimestampsAreTheApplyTime",
     "internal/positionpolicy/a217_reapply_test.go:TestA217ValidateAcceptsTheCopyOnlyForReapply",
     "internal/app/engine/a217_reapply_test.go:TestA217NextCycleJudgesWithTheReappliedLadder",
     "internal/app/engine/a217_reapply_test.go:TestA217FloorOnlyCopyTakesNoPartialAfterReapply",
@@ -5069,7 +5308,8 @@
     "internal/app/engine/a217_reapply_test.go:TestA217WorkingSetCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded",
     "internal/app/engine/a217_reapply_test.go:TestA217KeepCapabilityNeverLowersEvenWhenConfirmed",
     "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityRequiresConfirmationAndIsNotConsumedWithoutIt",
-    "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityWaitsThreeSeconds"
+    "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityWaitsThreeSeconds",
+    "internal/app/engine/a217_reapply_test.go:TestA217UnconfirmedLowerIsTheLoweringRefusal"
    ]
   },
   "B13": {
@@ -5104,6 +5344,8 @@
     "internal/journal/a217_reapply_test.go:TestA217ReappliedEventKeepsExitHistoryReadable",
     "internal/journal/a217_reapply_test.go:TestA217ReappliedPositionIsNotReadAsReadopted",
     "internal/journal/a217_reapply_test.go:TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection",
+    "internal/journal/a217_reapply_test.go:TestA217LegacyExitRowIsRefusedAndStaysReadable",
+    "internal/journal/a217_reapply_test.go:TestA217ExitTimestampsAreTheApplyTime",
     "internal/positionpolicy/a217_reapply_test.go:TestA217ValidateAcceptsTheCopyOnlyForReapply",
     "internal/app/engine/a217_reapply_test.go:TestA217NextCycleJudgesWithTheReappliedLadder",
     "internal/app/engine/a217_reapply_test.go:TestA217FloorOnlyCopyTakesNoPartialAfterReapply",
@@ -5111,7 +5353,8 @@
     "internal/app/engine/a217_reapply_test.go:TestA217WorkingSetCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded",
     "internal/app/engine/a217_reapply_test.go:TestA217KeepCapabilityNeverLowersEvenWhenConfirmed",
     "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityRequiresConfirmationAndIsNotConsumedWithoutIt",
-    "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityWaitsThreeSeconds"
+    "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityWaitsThreeSeconds",
+    "internal/app/engine/a217_reapply_test.go:TestA217UnconfirmedLowerIsTheLoweringRefusal"
    ]
   },
   "B14": {
@@ -5182,6 +5425,8 @@
     "internal/journal/a217_reapply_test.go:TestA217ReappliedEventKeepsExitHistoryReadable",
     "internal/journal/a217_reapply_test.go:TestA217ReappliedPositionIsNotReadAsReadopted",
     "internal/journal/a217_reapply_test.go:TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection",
+    "internal/journal/a217_reapply_test.go:TestA217LegacyExitRowIsRefusedAndStaysReadable",
+    "internal/journal/a217_reapply_test.go:TestA217ExitTimestampsAreTheApplyTime",
     "internal/positionpolicy/a217_reapply_test.go:TestA217ValidateAcceptsTheCopyOnlyForReapply",
     "internal/app/engine/a217_reapply_test.go:TestA217NextCycleJudgesWithTheReappliedLadder",
     "internal/app/engine/a217_reapply_test.go:TestA217FloorOnlyCopyTakesNoPartialAfterReapply",
@@ -5189,7 +5434,8 @@
     "internal/app/engine/a217_reapply_test.go:TestA217WorkingSetCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded",
     "internal/app/engine/a217_reapply_test.go:TestA217KeepCapabilityNeverLowersEvenWhenConfirmed",
     "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityRequiresConfirmationAndIsNotConsumedWithoutIt",
-    "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityWaitsThreeSeconds"
+    "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityWaitsThreeSeconds",
+    "internal/app/engine/a217_reapply_test.go:TestA217UnconfirmedLowerIsTheLoweringRefusal"
    ]
   },
   "B18": {
@@ -5227,13 +5473,16 @@
     "internal/journal/a217_reapply_test.go:TestA217ReappliedEventKeepsExitHistoryReadable",
     "internal/journal/a217_reapply_test.go:TestA217ReappliedPositionIsNotReadAsReadopted",
     "internal/journal/a217_reapply_test.go:TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection",
+    "internal/journal/a217_reapply_test.go:TestA217LegacyExitRowIsRefusedAndStaysReadable",
+    "internal/journal/a217_reapply_test.go:TestA217ExitTimestampsAreTheApplyTime",
     "internal/app/engine/a217_reapply_test.go:TestA217NextCycleJudgesWithTheReappliedLadder",
     "internal/app/engine/a217_reapply_test.go:TestA217FloorOnlyCopyTakesNoPartialAfterReapply",
     "internal/app/engine/a217_reapply_test.go:TestA217OpenStateCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded",
     "internal/app/engine/a217_reapply_test.go:TestA217WorkingSetCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded",
     "internal/app/engine/a217_reapply_test.go:TestA217KeepCapabilityNeverLowersEvenWhenConfirmed",
     "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityRequiresConfirmationAndIsNotConsumedWithoutIt",
-    "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityWaitsThreeSeconds"
+    "internal/app/engine/a217_reapply_test.go:TestA217LowerCapabilityWaitsThreeSeconds",
+    "internal/app/engine/a217_reapply_test.go:TestA217UnconfirmedLowerIsTheLoweringRefusal"
    ]
   }
  },
@@ -5244,7 +5493,8 @@
     "internal/console/position_policy_test.go:TestPositionPolicyReleaseCarriesEngineCapabilityAndCheckbox",
     "internal/console/position_policy_test.go:TestPositionPolicyPreviewExplainsReleaseAndFreshReadoptSemantics",
     "internal/console/position_policy_cache_test.go:TestASuccessfulPolicyChangeDropsTheCachedReading",
-    "internal/console/a217_reapply_test.go:TestA217PositionManagementDrawsOnlyEffectivePolicyCommands"
+    "internal/console/a217_reapply_test.go:TestA217PositionManagementDrawsOnlyEffectivePolicyCommands",
+    "internal/console/a217_reapply_test.go:TestA217LegacyAndUnclassifiedRowsSayWhy"
    ],
    "reached": [
     "internal/console/position_policy_test.go:TestPositionManagementIsInputFreeResponsiveAndExplicit",
@@ -5283,6 +5533,14 @@
   "B1": {
    "taken": [],
    "reached": []
+  }
+ },
+ "internal-positionpolicyrpc--decoderemoteerror": {
+  "B1": {
+   "taken": [],
+   "reached": [
+    "internal/positionpolicyrpc/a217_lower_confirmation_test.go:TestA217LowerConfirmationCodeDecodesToTheLoweringSentinel"
+   ]
   }
  }
 }

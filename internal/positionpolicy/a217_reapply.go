@@ -28,6 +28,11 @@ var (
 	ErrReapplyFloorOnlyTarget = fmt.Errorf("%w: a floor-only copy row moves only to a ladder with no partial or final take-profit", ErrIneligible)
 	ErrReapplyQuarantined     = fmt.Errorf("%w: the position has an active exit snapshot quarantine — lift it first", ErrExitConflict)
 	ErrReapplyCompleted       = fmt.Errorf("%w: the exit state is completed", ErrExitConflict)
+	// ErrReapplyLegacyExit 은 v10 증거(snapshot_status · position_generation)가 없는 옛 exit 행 거부임(구현 리뷰 r1 R1) — SEED 로 덮으면
+	// position_generation 이 비어 행이 손상으로 읽히고 엔진이 매 주기 격리해 손절 판정이 멈춤. 판정이 한 번 기록되면 다시 가능.
+	ErrReapplyLegacyExit = fmt.Errorf("%w: the exit state predates the v10 snapshot evidence — no judgement recorded yet", ErrUnknownState)
+	// ErrLowerProtectionConfirmationRequired 는 「보호선 낮춰 적용」을 확인 없이 낸 경우임(R3) — 기존 확인 오류를 감싸 미소비 규칙은 같음.
+	ErrLowerProtectionConfirmationRequired = fmt.Errorf("%w: lowering the protection requires the danger acknowledgement", ErrConfirmationRequired)
 )
 
 // ExitProgress 는 REAPPLY 가 읽고 · 비교하고 · 감사에 남기는 exit 행의 진행 값임. preview 가 읽은 값이 capability 에 묶이고,
