@@ -1,13 +1,38 @@
-# 기계 생성: 각 ast.json 의 branches[] 를 그 줄의 소스 원문과 나란히 적음 (HEAD 58d972c38)
+# 기계 생성: 각 ast.json 의 branches[] 를 그 줄의 소스 원문과 나란히 적음 (HEAD 1ec901053)
 
-## engine--ExitObserver.checkLadderPolicyStillFits.ast.json  file=internal/app/engine/exitloop.go 1286-1312 sha256=0a799bac4f3b branches=5 returns=6
+## config--Service.SaveEngineExitPolicy.ast.json  file=internal/config/exit_policy_io.go 32-70 sha256=7dd37a2101ed branches=9 returns=9
+  B1    if           L35: if why := next.validate(); why != "" {
+  B2    if           L40: if err != nil {
+  B3    switch       L46: switch {
+  B4    case         L47: case errors.Is(err, os.ErrNotExist):
+  B5    if           L51: if err != nil {
+  B6    case         L55: case err != nil:
+  B7    if           L58: if !json.Valid(data) {
+  B8    if           L62: if err != nil {
+  B9    if           L66: if err != nil {
+
+## engine--ExitObserver.ObserveOnce.ast.json  file=internal/app/engine/exitloop.go 500-572 sha256=e130c6d92e11 branches=8 returns=5
+  B1    if           L508: if o.opts.SLO != nil && o.opts.SLO.FillDetectionBehind() {
+  B2    if           L518: if err != nil {
+  B3    if           L522: if len(states) == 0 {
+  B4    if           L535: if err != nil {
+  B5    range        L544: for _, state := range states {
+  B6    if           L546: if !ok {
+  B7    if           L554: if !o.quoteUsable(quote) {
+  B8    if           L562: if err := o.judge(ctx, state, quote, observation, &cycle); err != nil && cycle.Err == nil {
+
+## engine--ExitObserver.breakEven.ast.json  file=internal/app/engine/exitloop.go 1062-1072 sha256=e130c6d92e11 branches=2 returns=3
+  B1    if           L1064: if err != nil {
+  B2    if           L1068: if quantity == "" || isZeroQuantity(quantity) {
+
+## engine--ExitObserver.checkLadderPolicyStillFits.ast.json  file=internal/app/engine/exitloop.go 1286-1312 sha256=e130c6d92e11 branches=5 returns=6
   B1    if           L1288: if rung < 0 {
   B2    if           L1291: if rung >= len(ladder.Rungs) {
   B3    if           L1298: if err != nil {
   B4    if           L1302: if err != nil {
   B5    if           L1305: if cmp > 0 {
 
-## engine--ExitObserver.judge.ast.json  file=internal/app/engine/exitloop.go 1010-1053 sha256=0a799bac4f3b branches=9 returns=7
+## engine--ExitObserver.judge.ast.json  file=internal/app/engine/exitloop.go 1010-1053 sha256=e130c6d92e11 branches=9 returns=7
   B1    if           L1012: if !o.quoteUsable(quote) {
   B2    if           L1019: if o.noteHeldProposal(ctx, m) {
   B3    if           L1022: if m.identityErr != nil {
@@ -18,7 +43,7 @@
   B8    case         L1048: case journal.ExitPolicyLadder:
   B9    case         L1050: default:
 
-## engine--ExitObserver.judgeLadder.ast.json  file=internal/app/engine/exitloop.go 1128-1195 sha256=0a799bac4f3b branches=8 returns=7
+## engine--ExitObserver.judgeLadder.ast.json  file=internal/app/engine/exitloop.go 1128-1195 sha256=e130c6d92e11 branches=8 returns=7
   B1    if           L1131: if err != nil {
   B2    if           L1135: if err := o.checkLadderPolicyStillFits(m, ladder); err != nil {
   B3    if           L1140: if err != nil {
@@ -28,7 +53,7 @@
   B7    if           L1187: if !o.quoteUsable(quote) {
   B8    if           L1190: if !o.requiresFullJudgement(m, snapshot) {
 
-## engine--ExitObserver.judgeRatchet.ast.json  file=internal/app/engine/exitloop.go 1074-1126 sha256=0a799bac4f3b branches=6 returns=6
+## engine--ExitObserver.judgeRatchet.ast.json  file=internal/app/engine/exitloop.go 1074-1126 sha256=e130c6d92e11 branches=6 returns=6
   B1    if           L1077: if err != nil || !samePolicyIdentity(m.policyIdentity, activeIdentity) {
   B2    if           L1078: if err == nil {
   B3    if           L1088: if err != nil {
@@ -36,12 +61,12 @@
   B5    if           L1116: if !o.quoteUsable(quote) {
   B6    if           L1119: if !o.requiresFullJudgement(m, snapshot) {
 
-## engine--ExitObserver.ladderFor.ast.json  file=internal/app/engine/exitloop.go 1314-1329 sha256=0a799bac4f3b branches=3 returns=4
+## engine--ExitObserver.ladderFor.ast.json  file=internal/app/engine/exitloop.go 1314-1329 sha256=e130c6d92e11 branches=3 returns=4
   B1    if           L1316: if id == "" || id == "default_v1" {
   B2    if           L1317: if o.ladder.PolicyID != "default_v1" {
   B3    if           L1325: if err != nil {
 
-## engine--ExitObserver.openState.ast.json  file=internal/app/engine/exitloop.go 797-844 sha256=0a799bac4f3b branches=10 returns=7
+## engine--ExitObserver.openState.ast.json  file=internal/app/engine/exitloop.go 797-844 sha256=e130c6d92e11 branches=10 returns=7
   B1    if           L798: if p.Adopted() {
   B2    if           L802: if err != nil {
   B3    if           L807: if err != nil {
@@ -53,28 +78,31 @@
   B9    case         L831: case errors.Is(err, journal.ErrExitStateExists):
   B10   case         L834: case err != nil:
 
-## engine--ExitObserver.record.ast.json  file=internal/app/engine/exitloop.go 1337-1478 sha256=0a799bac4f3b branches=19 returns=6
+## engine--ExitObserver.record.ast.json  file=internal/app/engine/exitloop.go 1337-1480 sha256=e130c6d92e11 branches=19 returns=6
   B1    if           L1340: if !o.quoteUsable(quote) {
-  B2    if           L1361: if judgement.ObservationSource == "" {
-  B3    if           L1362: if quote.FetchedAt.IsZero() {
-  B4    else         L1364: } else {
-  B5    if           L1385: if orderable && m.floorExpectedState != nil {
-  B6    else         L1390: } else if orderable && (snapshot.CancelPendingFirst || isFullExit(proposal)) {
-  B7    if           L1390: } else if orderable && (snapshot.CancelPendingFirst || isFullExit(proposal)) {
-  B8    if           L1391: if m.reJudge && !isProtective(proposal) {
-  B9    else         L1413: } else {
-  B10   if           L1415: if isProtective(proposal) {
-  B11   if           L1419: if err != nil {
-  B12   if           L1422: if !cleared.cleared {
-  B13   else         L1429: } else {
-  B14   if           L1437: if orderable {
-  B15   if           L1439: if intentID == "" {
-  B16   if           L1451: if err != nil {
-  B17   if           L1452: if errors.Is(err, journal.ErrProposalPending) {
-  B18   if           L1458: if errors.Is(err, journal.ErrExitSnapshotQuarantined) {
-  B19   if           L1471: if recorded.ArmedProposal == nil || recorded.ArmOutcome != journal.ExitArmArmed {
+  B2    if           L1363: if judgement.ObservationSource == "" {
+  B3    if           L1364: if quote.FetchedAt.IsZero() {
+  B4    else         L1366: } else {
+  B5    if           L1387: if orderable && m.floorExpectedState != nil {
+  B6    else         L1392: } else if orderable && (snapshot.CancelPendingFirst || isFullExit(proposal)) {
+  B7    if           L1392: } else if orderable && (snapshot.CancelPendingFirst || isFullExit(proposal)) {
+  B8    if           L1393: if m.reJudge && !isProtective(proposal) {
+  B9    else         L1415: } else {
+  B10   if           L1417: if isProtective(proposal) {
+  B11   if           L1421: if err != nil {
+  B12   if           L1424: if !cleared.cleared {
+  B13   else         L1431: } else {
+  B14   if           L1439: if orderable {
+  B15   if           L1441: if intentID == "" {
+  B16   if           L1453: if err != nil {
+  B17   if           L1454: if errors.Is(err, journal.ErrProposalPending) {
+  B18   if           L1460: if errors.Is(err, journal.ErrExitSnapshotQuarantined) {
+  B19   if           L1473: if recorded.ArmedProposal == nil || recorded.ArmOutcome != journal.ExitArmArmed {
 
-## engine--ExitObserver.workingSet.ast.json  file=internal/app/engine/exitloop.go 596-756 sha256=0a799bac4f3b branches=31 returns=3
+## engine--ExitObserver.requiresFullJudgement.ast.json  file=internal/app/engine/exitloop.go 1200-1205 sha256=e130c6d92e11 branches=1 returns=2
+  B1    if           L1201: if m.reJudge || m.state.SnapshotStatus != journal.SnapshotStatusEvaluated || m.state.Snapshot.Snapshot == nil {
+
+## engine--ExitObserver.workingSet.ast.json  file=internal/app/engine/exitloop.go 596-756 sha256=e130c6d92e11 branches=31 returns=3
   B1    if           L598: if err != nil {
   B2    if           L602: if err != nil {
   B3    range        L606: for _, result := range stateResults {
@@ -106,6 +134,14 @@
   B29   if           L725: if cycle.Err == nil {
   B30   if           L739: if protection.Policy != nil && protection.PositionGeneration == p.InstanceSeq {
   B31   if           L740: if cmp, compareErr := riskcalc.CompareDecimal(protection.Risk.StopPrice, state.Baseline); compareErr == nil && cmp > 0 {
+
+## engine--recordGateSettings.ast.json  file=internal/app/engine/interlock.go 774-850 sha256=d28fecaee77a branches=6 returns=2
+  B1    if           L777: if adoption.Rejected != "" {
+  B2    if           L787: if notifications.Refused != "" {
+  B3    else         L790: } else if notifications.PublicService && notifications.TopicConfigured {
+  B4    if           L790: } else if notifications.PublicService && notifications.TopicConfigured {
+  B5    range        L844: for _, c := range changes {
+  B6    if           L845: if _, err := log.RecordChange(c.action, c.setting, c.value, c.detail); err != nil {
 
 ## engine--strategyProtectionMatchesExit.ast.json  file=internal/app/engine/strategy_protection.go 9-13 sha256=0ce061c8635d branches=0 returns=1
 
@@ -230,6 +266,26 @@
   B7    if           L123: if err != nil {
   B8    if           L126: if !reflect.DeepEqual(expected, line) {
 
+## exitpolicy--nextLadderLine.ast.json  file=internal/exitpolicy/snapshot.go 327-351 sha256=5aaed0f721c2 branches=5 returns=4
+  B1    if           L329: if next < 0 {
+  B2    if           L332: if next >= len(policy.Rungs) {
+  B3    if           L337: if !(policy.PolicyID == CommonLadderRunner && strings.TrimSpace(rung.TargetPct) == "999.0") {
+  B4    if           L339: if err != nil {
+  B5    if           L343: if err != nil {
+
+## exitpolicy--nextRatchetLine.ast.json  file=internal/exitpolicy/snapshot.go 353-403 sha256=5aaed0f721c2 branches=11 returns=7
+  B1    if           L355: if err != nil {
+  B2    if           L359: if err != nil {
+  B3    if           L363: if err != nil {
+  B4    range        L377: for index, candidate := range candidates {
+  B5    if           L379: if parseErr != nil {
+  B6    if           L382: if index == 2 && taken.Sign() > 0 {
+  B7    if           L385: if rMultiple.Cmp(trigger) >= 0 {
+  B8    switch       L390: switch {
+  B9    case         L391: case candidate.breakeven:
+  B10   case         L393: case candidate.protection != "":
+  B11   if           L395: if parseErr != nil {
+
 ## exitpolicy--ratchetCandidate.ast.json  file=internal/exitpolicy/ratchet.go 462-511 sha256=9aaa342d5ff8 branches=15 returns=14
   B1    if           L466: if err != nil {
   B2    if           L473: if err != nil {
@@ -247,63 +303,102 @@
   B14   else         L503: } else if hit {
   B15   if           L503: } else if hit {
 
-## journal--Journal.recordExitJudgementTx.ast.json  file=internal/journal/exit_state.go 397-655 sha256=e9b375b4fcc5 branches=59 returns=35
-  B1    if           L400: if id == "" {
-  B2    if           L403: if err := judgement.Provenance.validate(); err != nil {
-  B3    if           L406: if judgement.Provenance.zero() && strings.TrimSpace(judgement.ArmSuppressedReason) != "" {
-  B4    if           L409: if judgement.Proposal != nil {
-  B5    if           L410: if err := validateProposal(*judgement.Proposal); err != nil {
-  B6    if           L413: if err := judgement.Proposal.Provenance.validate(); err != nil {
-  B7    if           L416: if judgement.Provenance.zero() != judgement.Proposal.Provenance.zero() ||
-  B8    if           L423: if !judgement.Provenance.zero() {
-  B9    if           L427: if err := validateJudgementSnapshot(id, judgement, candidate); err != nil {
-  B10   if           L435: if err != nil {
-  B11   if           L441: if err != nil {
-  B12   if           L444: if expected := judgement.ExpectedFloorState; expected != nil {
-  B13   if           L446: if current.Effective != nil {
-  B14   if           L449: if expected.Snapshot.Snapshot != nil {
-  B15   if           L453: if err != nil {
-  B16   if           L457: if err := tx.QueryRowContext(ctx, `SELECT quantity FROM positions WHERE id=?`, id).Scan(&quantity); err != nil {
-  B17   if           L460: if currentID != expectedID || current.Baseline != expected.Baseline || current.HighWater != expected.HighWater || current.RatchetLevel != expected.RatchetLevel || current.ActiveRung != expected.ActiveRung || quantity != judgement.ExpectedFloorQuantity || floorState.TakenRatioTotal != expected.TakenRatioTotal || floorState.PendingAction != expected.PendingAction || floorState.PendingLevel != expected.PendingLevel || floorState.PendingIntentID != expected.PendingIntentID {
-  B18   if           L464: if current.Completed {
-  B19   if           L468: if expectedLifecycle == 0 {
-  B20   if           L471: if expectedLifecycle != current.LifecycleGeneration {
-  B21   if           L480: if errors.Is(err, sql.ErrNoRows) {
-  B22   else         L482: } else if err != nil {
-  B23   if           L482: } else if err != nil {
-  B24   if           L485: if lifecycleStatus != positionpolicy.StatusManaged || lifecycleGeneration != expectedLifecycle {
-  B25   if           L489: if recomputed != nil && recomputed.Line.PositionGeneration != current.PositionGeneration {
-  B26   if           L493: if recomputed != nil {
-  B27   if           L497: if err == nil {
-  B28   if           L504: if !errors.Is(err, sql.ErrNoRows) {
-  B29   if           L512: if recomputed == nil {
-  B30   if           L513: if err := notBelow("high water", id, judgement.HighWater, current.HighWater); err != nil {
-  B31   if           L516: if err := notBelow("baseline", id, judgement.Baseline, current.Baseline); err != nil {
-  B32   if           L521: if level == "" {
-  B33   if           L527: if current.Effective != nil {
-  B34   if           L531: if recomputed != nil {
-  B35   if           L533: if saved != nil {
-  B36   if           L538: if selectErr != nil {
-  B37   if           L539: if judgement.ExpectedFloorState != nil {
-  B38   if           L542: if _, qerr := quarantineExitSnapshotTx(ctx, tx, id, recomputed.Line.PositionGeneration,
-  B39   if           L546: if err := tx.Commit(); err != nil {
-  B40   if           L555: if err := releaseReJudgedQuarantineTx(ctx, tx, judgement.ReJudgingVersion, id,
-  B41   if           L559: if source == exitpolicy.RecoverySavedMonotone {
-  B42   else         L562: } else {
-  B43   if           L572: if effectiveSource == EffectiveSourceSaved {
-  B44   if           L585: if effective != nil {
-  B45   if           L587: if err != nil {
-  B46   if           L603: if _, err := tx.ExecContext(ctx, updateSQL, args...); err != nil {
-  B47   if           L606: if err := j.runExitWriteHook("after_state"); err != nil {
-  B48   if           L612: if judgement.Proposal != nil {
-  B49   if           L614: if err := armExitProposalTx(ctx, tx, id, *judgement.Proposal, now); err != nil {
-  B50   if           L617: if err := j.runExitWriteHook("after_arm"); err != nil {
-  B51   if           L628: if recomputed != nil && effective != nil {
-  B52   if           L631: if err := appendExitEventTx(ctx, tx, event); err != nil {
-  B53   if           L634: if err := j.runExitWriteHook("after_event"); err != nil {
-  B54   if           L637: if err := tx.Commit(); err != nil {
-  B55   switch       L641: switch {
-  B56   case         L642: case effectiveSource == EffectiveSourceSaved:
-  B57   case         L644: case judgement.Proposal != nil:
-  B58   case         L648: case judgement.ArmSuppressedReason == ArmSuppressedFloorReconciliation:
-  B59   case         L650: case judgement.ArmSuppressedReason == ArmSuppressedWorkingOrder,
+## journal--Journal.RefreshExitObservation.ast.json  file=internal/journal/exit_observation_refresh.go 39-155 sha256=08d1b43e2aa4 branches=26 returns=24
+  B1    if           L41: if id == "" {
+  B2    if           L44: if err := request.Provenance.validate(); err != nil || request.Provenance.zero() {
+  B3    if           L45: if err != nil {
+  B4    if           L50: if !sameExitDecisionProvenance(request.Provenance, ExitDecisionProvenance{
+  B5    if           L56: if request.ObservedAt.IsZero() {
+  B6    if           L60: if _, _, ok := observationSourceOrder(source); !ok {
+  B7    if           L63: if request.Snapshot.Orderable || !request.Snapshot.ExecutableProposal().Zero() {
+  B8    if           L76: if err := validateJudgementSnapshot(id, judgement, candidate); err != nil {
+  B9    if           L80: if err != nil {
+  B10   if           L85: if err != nil {
+  B11   if           L88: if current.Completed {
+  B12   if           L91: if current.Effective == nil {
+  B13   if           L95: if err != nil {
+  B14   if           L98: if status != SnapshotStatusEvaluated || proposalPending {
+  B15   if           L102: if expectedLifecycle == 0 {
+  B16   if           L105: if expectedLifecycle != current.LifecycleGeneration {
+  B17   if           L112: if errors.Is(err, sql.ErrNoRows) {
+  B18   else         L114: } else if err != nil {
+  B19   if           L114: } else if err != nil {
+  B20   if           L117: if lifecycleStatus != positionpolicy.StatusManaged || lifecycleGeneration != expectedLifecycle {
+  B21   if           L121: if err != nil {
+  B22   if           L124: if decision == observationNoop {
+  B23   if           L127: if current.PositionGeneration != request.Snapshot.PositionGeneration ||
+  B24   if           L132: if err != nil {
+  B25   if           L148: if err != nil {
+  B26   if           L151: if err := j.runExitWriteHook("after_refresh_state"); err != nil {
+
+## journal--Journal.recordExitJudgementTx.ast.json  file=internal/journal/exit_state.go 401-666 sha256=95e8789d74f8 branches=60 returns=36
+  B1    if           L404: if id == "" {
+  B2    if           L407: if err := judgement.Provenance.validate(); err != nil {
+  B3    if           L410: if judgement.Provenance.zero() && strings.TrimSpace(judgement.ArmSuppressedReason) != "" {
+  B4    if           L413: if judgement.Proposal != nil {
+  B5    if           L414: if err := validateProposal(*judgement.Proposal); err != nil {
+  B6    if           L417: if err := judgement.Proposal.Provenance.validate(); err != nil {
+  B7    if           L420: if judgement.Provenance.zero() != judgement.Proposal.Provenance.zero() ||
+  B8    if           L427: if !judgement.Provenance.zero() {
+  B9    if           L431: if err := validateJudgementSnapshot(id, judgement, candidate); err != nil {
+  B10   if           L439: if err != nil {
+  B11   if           L445: if err != nil {
+  B12   if           L448: if expected := judgement.ExpectedFloorState; expected != nil {
+  B13   if           L450: if current.Effective != nil {
+  B14   if           L453: if expected.Snapshot.Snapshot != nil {
+  B15   if           L457: if err != nil {
+  B16   if           L461: if err := tx.QueryRowContext(ctx, `SELECT quantity FROM positions WHERE id=?`, id).Scan(&quantity); err != nil {
+  B17   if           L464: if currentID != expectedID || current.Baseline != expected.Baseline || current.HighWater != expected.HighWater || current.RatchetLevel != expected.RatchetLevel || current.ActiveRung != expected.ActiveRung || quantity != judgement.ExpectedFloorQuantity || floorState.TakenRatioTotal != expected.TakenRatioTotal || floorState.PendingAction != expected.PendingAction || floorState.PendingLevel != expected.PendingLevel || floorState.PendingIntentID != expected.PendingIntentID {
+  B18   if           L468: if current.Completed {
+  B19   if           L472: if expectedLifecycle == 0 {
+  B20   if           L475: if expectedLifecycle != current.LifecycleGeneration {
+  B21   if           L484: if errors.Is(err, sql.ErrNoRows) {
+  B22   else         L487: } else if err != nil {
+  B23   if           L487: } else if err != nil {
+  B24   if           L490: if lifecycleStatus != positionpolicy.StatusManaged || lifecycleGeneration != expectedLifecycle {
+  B25   if           L496: if judgement.LifecycleVersion != nil && *judgement.LifecycleVersion != lifecycleVersion {
+  B26   if           L500: if recomputed != nil && recomputed.Line.PositionGeneration != current.PositionGeneration {
+  B27   if           L504: if recomputed != nil {
+  B28   if           L508: if err == nil {
+  B29   if           L515: if !errors.Is(err, sql.ErrNoRows) {
+  B30   if           L523: if recomputed == nil {
+  B31   if           L524: if err := notBelow("high water", id, judgement.HighWater, current.HighWater); err != nil {
+  B32   if           L527: if err := notBelow("baseline", id, judgement.Baseline, current.Baseline); err != nil {
+  B33   if           L532: if level == "" {
+  B34   if           L538: if current.Effective != nil {
+  B35   if           L542: if recomputed != nil {
+  B36   if           L544: if saved != nil {
+  B37   if           L549: if selectErr != nil {
+  B38   if           L550: if judgement.ExpectedFloorState != nil {
+  B39   if           L553: if _, qerr := quarantineExitSnapshotTx(ctx, tx, id, recomputed.Line.PositionGeneration,
+  B40   if           L557: if err := tx.Commit(); err != nil {
+  B41   if           L566: if err := releaseReJudgedQuarantineTx(ctx, tx, judgement.ReJudgingVersion, id,
+  B42   if           L570: if source == exitpolicy.RecoverySavedMonotone {
+  B43   else         L573: } else {
+  B44   if           L583: if effectiveSource == EffectiveSourceSaved {
+  B45   if           L596: if effective != nil {
+  B46   if           L598: if err != nil {
+  B47   if           L614: if _, err := tx.ExecContext(ctx, updateSQL, args...); err != nil {
+  B48   if           L617: if err := j.runExitWriteHook("after_state"); err != nil {
+  B49   if           L623: if judgement.Proposal != nil {
+  B50   if           L625: if err := armExitProposalTx(ctx, tx, id, *judgement.Proposal, now); err != nil {
+  B51   if           L628: if err := j.runExitWriteHook("after_arm"); err != nil {
+  B52   if           L639: if recomputed != nil && effective != nil {
+  B53   if           L642: if err := appendExitEventTx(ctx, tx, event); err != nil {
+  B54   if           L645: if err := j.runExitWriteHook("after_event"); err != nil {
+  B55   if           L648: if err := tx.Commit(); err != nil {
+  B56   switch       L652: switch {
+  B57   case         L653: case effectiveSource == EffectiveSourceSaved:
+  B58   case         L655: case judgement.Proposal != nil:
+  B59   case         L659: case judgement.ArmSuppressedReason == ArmSuppressedFloorReconciliation:
+  B60   case         L661: case judgement.ArmSuppressedReason == ArmSuppressedWorkingOrder,
+
+## journal--validateJudgementSnapshot.ast.json  file=internal/journal/exit_snapshot.go 285-317 sha256=54122a55c125 branches=8 returns=9
+  B1    if           L286: if err := stored.validate(); err != nil {
+  B2    if           L290: if line.PositionID != positionID || line.ObservationID != judgement.Provenance.ObservationID ||
+  B3    if           L298: if expected.Zero() {
+  B4    if           L299: if judgement.Proposal != nil || judgement.ArmSuppressedReason != "" {
+  B5    if           L304: if judgement.Proposal == nil {
+  B6    if           L305: if !knownArmSuppression(judgement.ArmSuppressedReason) {
+  B7    if           L310: if judgement.ArmSuppressedReason != "" {
+  B8    if           L313: if judgement.Proposal.Action != string(expected.Action) || judgement.Proposal.Level != expected.Level {

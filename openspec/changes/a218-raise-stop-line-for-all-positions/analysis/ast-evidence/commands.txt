@@ -1,5 +1,5 @@
-# AST 추출 명령 (2026-12-03, worktree a218, HEAD 58d972c38 = base-commit, 무수정 트리)
-# 추출기: GOFLAGS=-trimpath go build -o <scratch>/logicmap ./tools/logic-map (= go run ./tools/logic-map 과 같은 소스)
+# AST 추출 명령 — 1차 2026-12-03 HEAD 58d972c38(19 번들), 3차 2026-12-03 트리 1ec901053(origin/main bad2ba5f5 병합, 무수정)에서 28 번들 전부 재생성
+# 추출기: GOFLAGS=-trimpath GOCACHE=<scratch> go build -o <scratch>/logicmap ./tools/logic-map (= go run ./tools/logic-map 과 같은 소스). branch-lines.txt 는 branch_lines.py 로 재생성
 logicmap --file internal/exitpolicy/ladder.go --func EvaluateLadder > openspec/changes/a218-raise-stop-line-for-all-positions/analysis/ast-evidence/exitpolicy--EvaluateLadder.ast.json
 logicmap --file internal/exitpolicy/ladder.go --func LadderPolicy.Validate > openspec/changes/a218-raise-stop-line-for-all-positions/analysis/ast-evidence/exitpolicy--LadderPolicy.Validate.ast.json
 logicmap --file internal/exitpolicy/ratchet.go --func EvaluateRatchet > openspec/changes/a218-raise-stop-line-for-all-positions/analysis/ast-evidence/exitpolicy--EvaluateRatchet.ast.json
@@ -19,3 +19,13 @@ logicmap --file internal/app/engine/exitloop.go --func ExitObserver.openState > 
 logicmap --file internal/app/engine/exitloop.go --func ExitObserver.record > openspec/changes/a218-raise-stop-line-for-all-positions/analysis/ast-evidence/engine--ExitObserver.record.ast.json
 logicmap --file internal/app/engine/strategy_protection.go --func strategyProtectionMatchesExit > openspec/changes/a218-raise-stop-line-for-all-positions/analysis/ast-evidence/engine--strategyProtectionMatchesExit.ast.json
 logicmap --file internal/journal/exit_state.go --func Journal.recordExitJudgementTx > openspec/changes/a218-raise-stop-line-for-all-positions/analysis/ast-evidence/journal--Journal.recordExitJudgementTx.ast.json
+# 3차 추가 9 번들
+logicmap --file internal/app/engine/exitloop.go --func ExitObserver.requiresFullJudgement > openspec/changes/a218-raise-stop-line-for-all-positions/analysis/ast-evidence/engine--ExitObserver.requiresFullJudgement.ast.json
+logicmap --file internal/app/engine/exitloop.go --func ExitObserver.breakEven > openspec/changes/a218-raise-stop-line-for-all-positions/analysis/ast-evidence/engine--ExitObserver.breakEven.ast.json
+logicmap --file internal/app/engine/exitloop.go --func ExitObserver.ObserveOnce > openspec/changes/a218-raise-stop-line-for-all-positions/analysis/ast-evidence/engine--ExitObserver.ObserveOnce.ast.json
+logicmap --file internal/app/engine/interlock.go --func recordGateSettings > openspec/changes/a218-raise-stop-line-for-all-positions/analysis/ast-evidence/engine--recordGateSettings.ast.json
+logicmap --file internal/exitpolicy/snapshot.go --func nextRatchetLine > openspec/changes/a218-raise-stop-line-for-all-positions/analysis/ast-evidence/exitpolicy--nextRatchetLine.ast.json
+logicmap --file internal/exitpolicy/snapshot.go --func nextLadderLine > openspec/changes/a218-raise-stop-line-for-all-positions/analysis/ast-evidence/exitpolicy--nextLadderLine.ast.json
+logicmap --file internal/journal/exit_snapshot.go --func validateJudgementSnapshot > openspec/changes/a218-raise-stop-line-for-all-positions/analysis/ast-evidence/journal--validateJudgementSnapshot.ast.json
+logicmap --file internal/journal/exit_observation_refresh.go --func Journal.RefreshExitObservation > openspec/changes/a218-raise-stop-line-for-all-positions/analysis/ast-evidence/journal--Journal.RefreshExitObservation.ast.json
+logicmap --file internal/config/exit_policy_io.go --func Service.SaveEngineExitPolicy > openspec/changes/a218-raise-stop-line-for-all-positions/analysis/ast-evidence/config--Service.SaveEngineExitPolicy.ast.json
