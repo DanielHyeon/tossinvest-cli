@@ -44,5 +44,9 @@
 
 ## 5. 종결
 
-- [ ] 5.1 착지 기록 → origin/main merge → 완료 게이트(사용자 명시 요청 시) → archive → Story 경로 · PM sync.
+- [x] 5.1 착지 기록 → origin/main merge → 완료 게이트(사용자 명시 요청 시) → archive → Story 경로 · PM sync.
+  — 사용자 「권장대로」 = A1(2026-12-03). 착지 기록 `landed-commit.txt` = `c3181096f`(도구 계산, 커밋 `54d81b942`) → `git merge origin/main`
+    (`58d972c38`, rebase 아님, 병합 `8b7207080` — 충돌 `_registry.yaml` Story 목록 합집합, Go 변경 없음, SchemaVersion · change id 충돌 없음) → 선택 시험 재실행 rc 0
+    (`analysis/gate/post-merge-selected-tests.txt`) → 이 체크 · tracker 재생성 → sdd-sync → gate → archive · Story 경로 · push(feature 브랜치), main 병합은 Manager.
+    게이트 2단계가 자기 change 의 미완료 줄도 세므로 gate 전에 체크함(a214 · a216 선례). gate 결과는 `review.md` 「완료 게이트」, 원문 `analysis/gate/`.
 - 5.2 (체크박스 아님) 운영 반영은 별도 사용자 승인: 스키마 v37 이라 롤백 핀은 백업 복원 2 단계임을 배포 전에 보고 → `make image CHANGE=a217-…`.
