@@ -23,7 +23,11 @@
 | (마) | 깨질 구조 시험 | 확정 4(렌더 해시 var · a166 shapes · schema 표 목록 · a217 v37 상수 단언). 개정 D6(a197 선례)이라 a163 · a208 · a074 audit 시험 무변 |
 | (바) | v38 관례 · D5 쓰기 기한 ≤ 250 ms | v38: **확인함**(마이그레이션 함수 편집 0). **D5 기한: 반증(실행)** — 다른 연결이 쓰기 잠금을 쥐면 250 ms 기한 context 의 `BeginTx` 가 **4.5~4.7 초** 뒤에 `SQLITE_BUSY` 로 돌아옴. design 의 「안 멈추면 보고하고 멈춘다」 조건 |
 
-§Manager 에 결정 대상을 모음. design 「추정」 판정 — §추정.
+| (사) | D4: judge 에서 a150 하한을 빼면(`m.state = *floorExpectedState`) a150 없는 경로와 같음(pending · CancelPendingFirst 포함) | **확인함** — 울타리 사본은 Baseline 대입 직전 값, record B5 · 저널 울타리가 울타리 nil 로 꺼짐 |
+| (아) | a197 식 별도 RecordChange · a166 shapes | **확인함** — NewContext 렌더 전체 비교라 shapes.json 갱신 필요(sites.json 무관) |
+| (자) | 눌림 PK 의 lifecycle_generation 을 엔진이 가짐 | **확인함** — `managed.state.LifecycleGeneration`(≥ 1 강제) · `managed.position.InstanceSeq` |
+
+§Manager 에 결정 대상을 모음. design 「추정」 판정 — §추정. (D5 쓰기 기한 질문 = (바) 의 탐침.)
 
 ---
 
@@ -141,6 +145,34 @@ busy_timeout(5000) · `_txlock=immediate`, 드라이버 modernc.org/sqlite v1.54
 → context 기한은 busy 대기를 끊지 못한다(드라이버의 interrupt 는 busy 처리기 대기 중에는 효과가 없음 — 관측). 눌림 기록을 판정 루프 goroutine 에서 동기로 쓰면 다른 쓰기가 잠금을 쥔 동안
 그 주기가 최대 약 5 초 늘고, 다음 주기 손절 판정이 그만큼 늦다(안전 불변식 4). design 이 정한 대로 **멈추고 보고**. 대안(Manager 결정): (1) design 대안 — 구조화 로그 한 줄(저널 쓰기 없음),
 (2) 눌림 기록 전용 연결 · 낮은 busy_timeout(예 PRAGMA busy_timeout 200) — journal 새 API, (3) 판정 루프 밖 goroutine 에 넘기고 잠금이면 버림(주기 겹침 · 종료 순서 처리 필요).
+
+## (사) D4 — judge 에서 a150 하한을 빼면 a150 없는 경로와 같은가(Manager 추가 질문)
+
+**확인함(AST · 대입 전수).** `workingSet` 안에서 `state` 를 바꾸는 대입은 L627 `state := result.State` · L672 `state = opened` · L743 `state.Baseline = protection.Risk.StopPrice` 셋뿐
+(`grep -n 'state := \|state = \|state\.[A-Za-z]* = '` 를 L611-745 로 거름). 울타리 사본은 L741 `previous := state` — L743 **직전**이라 a150 이 없는 경로가 `managed.state` 로 넘기는 값과
+바이트 단위로 같다(정책 신원 L674 `managedPolicyIdentity(state, …)` 도 상향 전 `state` 로 계산). `managed` 리터럴(L746-750)의 나머지 필드(`policyIdentity` · `identityErr` · `reJudge` ·
+`reJudgeVersion`)는 두 경로가 같다. 그래서 judge 에서 `m.state = *m.floorExpectedState; m.floorExpectedState = nil` 을 하면:
+- judgeX 평가 입력(L1099 · L1157 의 Baseline, Pending* 필드)과 `ChangedFromState` 비교값이 a150 없는 경로와 같음 → 같은 스냅숏 · 같은 `CancelPendingFirst`.
+- `record` B5 L1387 은 `m.floorExpectedState != nil` 만 보므로 거짓 → B6/B7 L1392 정리 갈래(실제 취소 · `clearTheSymbol` 의 pending 해제 L1772-1777)로, a150 없는 경로와 같음.
+- 판정의 `ExpectedFloorState` 가 nil(record L1347) → 저널 울타리 B12 L448 를 건너뜀 → pending 해제가 울타리를 깨는 r1 P1-1 경로가 생기지 않음. B38 L550 도 거짓 → 선택 오류는 a150 없는 경로처럼 격리(B39).
+- 남는 차이: workingSet 의 a150 부수 효과(B8 L632 protection 불일치 latch · 알림 등)는 하한을 빼기 전에 이미 일어남 — 지금도 a150 이 없던 경로와 다른 부분이고 D4 가 바꾸지 않는다.
+- 조건 `quote < floorExpectedState.Baseline` 이면 평가기는 그 저장 보호선(= composed 의 previous 하한 이상) 아래 관측으로 반드시 돌파를 낸다(EvaluateLadder B25 L439 · EvaluateRatchet L422 엄격 `<`) → 같은 주기 보호 발의.
+- 자리: judge B1 L1012 뒤 어디든 관측가가 있다. 하한 함수(D1) 앞 · `breakEven`(B6 L1042, 진입가 · 수량만 읽음 — 사본과 같음) 앞뒤 무관. `noteHeldProposal`(B2 L1019)은 pending 필드만 읽어 두 사본이 같음.
+
+## (아) a197 식 별도 기동 audit · a166 shapes
+
+**확인함.** a197 은 `NewContext` 의 `recordGateSettings` 호출 뒤 별도 `auditLog.RecordChange(audit.ActionExternalOppositeBuyCancel, "engine.cancel_external_opposite_buy", …)`(engine.go:496-499)이고
+실패면 기동 거절(같은 오류 문구). `a166_wiring_census_test.go` L208-216 은 `shapes.json` 에 키가 있는 함수(`internal/app/engine/engine.go||NewContext` 있음)를 주석 없이 gofmt 렌더해
+**문자열 전체 비교**(`reviewed function shape changed`) — 현재 값에 a197 RecordChange 가 들어 있음. → 같은 모양의 한 갈래를 더하면 NewContext 렌더가 바뀌어 **shapes.json 의 NewContext 값 갱신 필요**((마) #2).
+sites.json(중요 호출 자리)은 `RecordChange` 가 `wiringImportant` 대상(Do · RoundTrip · NewClient · Budget · official/accountbudget 생성자 · net/http)이 아니라 무관.
+새 audit action 상수(audit.go)는 상수 추가뿐(census 시험 없음 — `rg ExternalOppositeBuyCancel internal/audit` = 정의 2 줄).
+
+## (자) 눌림 PK 의 lifecycle_generation
+
+**확인함.** 열 `exit_states.lifecycle_generation`(position_policy.go:22 `ALTER TABLE exit_states ADD COLUMN lifecycle_generation INTEGER`)은 `exitStateSelect` 끝 `coalesce(lifecycle_generation,1)`(apply_hook.go:600)로 읽혀
+`ExitState.LifecycleGeneration`(apply_hook.go:553)에 들어가고 `scanExitStateResult` L613 이 `< 1` 을 손상으로 거절 → `managed.state.LifecycleGeneration` 은 늘 ≥ 1. `instance_seq` 는 `managed.position.InstanceSeq`.
+ObserveOnce 끝에서 쓰는 `states []managed` 가 둘 다 들고 있다. 재편입(READOPT)은 같은 행의 lifecycle_generation 을 올림(개정 D5 가 인용한 apply_hook.go:733-745).
+주의: D4 로 a150 하한을 뺀 사본도 같은 값을 가진다(사본은 같은 행).
 
 ## 추정 판정
 
