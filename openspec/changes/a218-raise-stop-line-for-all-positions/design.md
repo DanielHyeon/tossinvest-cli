@@ -33,8 +33,10 @@ AST 없이 손으로 읽은 주장은 「추정」 으로 적었고, 1.3 에서 
   거짓 → overlay 없음 → 그 경로는 OFF 와 같다. a218 overlay 는 스스로 그 주기의 돌파를 만들 수 없다(evidence3 §4).
 - 상수는 새 파일 `internal/app/engine/a218_trailing_floor.go` 에 근거 주석과 함께 둔다(설정화 안 함 — 2026-12-02 「손절 % 설정화 보류」 와 같은 이유).
   비용 모형상 floor 가 본전보다 높아지는 것은 watermark ≈ +2.55% 부터다(KR DefaultModel 본전 ≈ +0.50%). 그 아래는 본전이 하한이다.
-- 반올림 없음: baseline 은 돌파 비교(`observed < baseline`, 엄격)에만 쓰이고 주문가가 아니다(추정 — 1.3 (가) 에서 baseline 이 호가 단위 가격으로 쓰이는 곳이
-  없는지 `rg` · AST 로 확인; 있으면 보고하고 멈춤).
+- 정규화(r1 P3-1 — 「baseline 은 주문가가 아니다」 는 틀림): 관측가가 비는 대체 경로에서 baseline 이 주문가로 쓰인다(exitloop.go:1862-1865 ·
+  exit_lower_limit.go:294-299, 주문 줄 기록 exit_order_log.go:109). 하한 값은 기존 baseline 들(rung `lockPrice` · admitted `StopPrice`)과 **같은 정규화**
+  (`CanonicalDecimal` · 호가 단위 처리)를 거친 뒤 D1 조건(`> baseline`, `< quote`)을 다시 판정한다. 1.3 (가) 에서 그 관례를 AST 로 확정하고, 관례가 없으면
+  보고하고 멈춘다(Manager 결정).
 
 ## D2 커밋 경로(새 저장 경로 없음)
 
@@ -45,40 +47,52 @@ AST 없이 손으로 읽은 주장은 「추정」 으로 적었고, 1.3 에서 
 - 평가기는 `ComputeProtectedStop` 의 `max(previous, …)` 로 overlay 값을 previous 로 받으므로 단조 규칙(exit-policy spec 기준선 단조)과 맞다.
 - `checkLadderPolicyStillFits`(exitloop.go:1286-1312)의 표 교체 방어는 **저장 보호선**과 비교해야 한다. overlay 값과 비교하면 방어가 가려진다(evidence2 E4).
   1.3 (나) 에서 그 함수가 어느 값을 받는지 AST 로 확인하고, overlay 값을 받으면 저장 값(`floorExpectedState.Baseline`, 없으면 `m.state.Baseline`)을 넘긴다.
-  a150 에도 같은 문제가 있으면 같은 수리를 적용한다(보고 후).
+  a150 에도 같은 문제가 있으면 보고만 한다(토글 거짓 동작을 바꾸므로 Manager 결정 — r1 P2-7).
 
-## D3 복구 선택과 충돌하면 overlay 생략(결정 ①)
+## D3 하한을 빼고 판정하는 경우(결정 ① · 결정 5 · 리뷰 r1 P2-1 · P2-2 · N1)
 
-- 3차 실측: RATCHET BREAKEVEN 단계 · 부분익절 전 · 0.8R ≤ r < 1.0R 에서 overlay 하면 `SelectRecoverySnapshot` B8(recovery.go:162)이 거부한다.
-  다음 라인 Partial 의 `NextProtection = decision.Baseline`(snapshot.go:389)이기 때문이다(evidence3 §3).
-- 구현: 술어를 옮겨 적지 않고 **행동으로** 판정한다(evidence3 §3 (c)). overlay 를 넣고 평가한 스냅숏을 같은 저장 line 과 함께 `exitpolicy.SelectRecoverySnapshot`
-  에 미리 넣어 오류면, overlay 를 되돌리고(`m.state.Baseline` · `floorExpectedState` 를 overlay 전 값으로) 다시 평가한다. 정책 kind 와 무관하게 한 경로(LADDER 는
-  `nextLadderLine` 이 baseline 을 받지 않아 거부가 안 나므로 결과는 같다).
-- 이 판정은 ① 보다 조금 넓다: OFF 에서도 B8 이 나는 RATCHET 1.0R 통과 주기(N2)도 overlay 를 생략한다. 그 주기의 결과는 OFF 와 같다(격리) — overlay 가 B8 을
-  **만들지도 감추지도** 않는다는 ① 의 의도와 같다. 영구 충돌 고리(evidence3 N2 마지막 단락)를 막는다.
-- 1.3 (다) 에서 엔진이 가진 저장 line(`m.state.Snapshot`)이 tx 가 다시 읽는 행과 같은 입력인지 AST 로 확인한다(울타리가 같은 행을 보장하는지).
+원칙: **a218 하한은 발의가 없는 주기에만 커밋한다. 그 밖에는 하한을 빼고(OFF 와 같은 입력으로) 다시 평가한다.**
+그러면 a218 의 울타리(`floorExpectedState`)는 발의와 같은 주기에 서지 않아, record B5 보류 · 정리 갈래 · pending 해제(r1 P1-1)와 만나지 않는다.
 
-## D4 floor 보류 범위(결정 ③ · N1) — 토글과 무관
+- 처음부터 빼는 경우: `m.reJudge` 참(격리 재판정의 한 번뿐인 기회를 울타리 충돌로 태우지 않음 — r1 P2-2, exitloop.go:1036 · exit_snapshot.go:783-786).
+- 넣고 평가한 뒤 빼는 경우(a218 이 바꾼 `m.state.Baseline` · `floorExpectedState` 를 overlay 전 값으로 되돌린 뒤 같은 관측가로 다시 평가):
+  (a) 그 평가 결과에 실행 가능한 발의가 있음 — 보호 발의(평가기 후보 > 관측가, r1 P2-1)든 익절(rung 승격, N1)이든. 하한 없이도 같은 발의가 나오므로 그 주기는
+      OFF 와 같이 무장되고, 하한은 다음 무발의 주기에 커밋된다.
+  (b) 같은 저장 line 과 그 평가 스냅숏을 `exitpolicy.SelectRecoverySnapshot` 에 넣어 오류(RATCHET 0.8R ≤ r < 1.0R — 다음 라인 Partial 의
+      `NextProtection = decision.Baseline`, snapshot.go:389, evidence3 §3). OFF 에도 B8 이 나는 RATCHET 1.0R 통과 주기(N2)도 여기서 빠지므로 그 주기의
+      결과는 OFF 와 같다(격리) — 하한이 B8 을 만들지도 감추지도 않는다.
+- 되돌릴 때 a150 이 workingSet 에서 이미 올린 값과 울타리는 그대로 남긴다(되돌림 대상은 a218 이 바꾼 것만 — 시험으로 고정).
+- 비용: 하한이 오르는 주기에만 평가 한 번 더(순수 함수).
+- 편집 자리: 평가 스냅숏은 `judgeLadder` · `judgeRatchet` 안에서 생기므로 재평가는 그 두 함수(또는 둘이 부르는 새 헬퍼)에 들어간다. 1.3 에서 AST 로 자리를 정한다.
+- 1.3 (다) 에서 엔진이 가진 저장 line(`m.state.Snapshot`)이 tx 가 다시 읽는 행과 같은 입력인지 확인한다(울타리가 snapshot ID 를 비교 — r1 추정).
 
-- 지금: `record` B5 L1387 `orderable && floorExpectedState != nil` 이면 어떤 발의든 보류. (a) 저장 손절선이 이미 깨진 손절도 한 주기 늦고,
-  (b) 보류 주기에 LADDER rung 승격이 겹치면 승격 상태만 커밋되고 그 rung 익절은 다시 안 나온다(EvaluateLadder B22 L420 · B27 L453, evidence3 N1).
-- 바꿈: 보류는 `orderable ∧ floorExpectedState != nil ∧ isProtective(proposal) ∧ snapshot.ObservedPrice ≥ floorExpectedState.Baseline` 일 때만.
-  즉 「새로 올린 하한 때문에만 생긴 돌파」 만 한 주기 미룬다(결정 5 가 허용한 지연). 그 밖에는 기존 B6/B7 이하 경로로 그대로 간다.
-- 돌파는 익절보다 먼저 판정되므로(EvaluateRatchet 4단계 · EvaluateLadder B25 L439) `관측가 < 저장 보호선` 인 주기의 발의는 언제나 보호 발의다.
-- 저널은 울타리 tx 에서도 발의 무장을 막지 않는다(B49 L623 · B58 L655, evidence3 §4) — 엔진 조건만 바꾼다.
-- 바뀌는 순서: 보류가 풀린 경우 정리 갈래(B6/B7, 실제 취소 전송)가 floor 커밋 tx 보다 먼저 탄다. 울타리 · 선택 충돌로 커밋이 안 되면 취소는 나갔고 무장은 다음
-  주기다. OFF(a150 floor 없음)도 정리 → 기록 순서라 OFF 보다 나빠지지 않는다(추정 — 시험 3.1-9 로 고정).
-- 이 수리는 a150 floor 가 있는 주기(엔진 진입 포지션의 admitted stop 상향)의 동작을 바꾼다 → 결정 4 「토글 거짓 = 바이트 동일」 의 예외다.
-  손절을 빠르게 · 익절을 안 잃게 하는 쪽만이고, 사용자 결정 ③ 이 이 수리를 a218 에 넣기로 했다. 범위는 B5 한 줄의 조건이다(사람 확인 대상 — 완료 보고에 명시).
+## D4 a150 floor 가 이미 깨진 저장 손절선을 늦추지 않게(결정 ③) — 토글 무관
+
+- 지금: a150 은 가격을 읽기 전(workingSet B31 L740-743)에 admitted stop 으로 판정 입력 보호선을 올리고 울타리를 세운다. record B5 L1387 은 가격 조건 없이
+  발의를 보류한다 → 저장 손절선이 이미 깨진 주기에도 손절이 한 주기 늦다(evidence3 §4). pending 이 있으면 정리 갈래의 pending 해제가 같은 주기 울타리를
+  반드시 깨므로(r1 P1-1, exitloop.go:1772-1777 · apply_hook.go:894-895 · exit_state.go:464) B5 조건만 바꾸는 수리는 부족하다.
+- 바꿈: judge 에서 관측가를 받은 뒤, `floorExpectedState != nil ∧ quote < floorExpectedState.Baseline`(저장 손절선이 이미 깨짐)이면 그 주기에는
+  a150 하한을 빼고(`m.state = *floorExpectedState`, `floorExpectedState = nil`) 판정한다. 그 주기는 a150 이 없던 경로와 같아 같은 주기에 손절이 무장된다.
+  a218 하한도 같은 이유로 걸리지 않는다(D1 의 `floor < quote`). 비교는 평가기와 같은 엄격 `<`.
+- record B5 는 고치지 않는다. 관측가 ≥ 저장 손절선이고 새 a150 하한 때문에만 생긴 돌파는 지금처럼 한 주기 보류된다(결정 5 가 허용한 지연, main spec 의
+  「Breached floor survives restart」 와 같다).
+- N1 의 a150 쪽(a150 상향 주기와 LADDER rung 승격이 겹치면 그 rung 익절이 안 나옴)은 기존 결함이고 a150 상향은 admission 뒤 한 번이라 드물다 — 이 change 는
+  손대지 않고 issues 후보로 둔다(a218 쪽은 D3 (a)로 생기지 않음).
+- main spec `risk-management` 「Admitted protection floor recovery preserves concurrent protection」 을 MODIFIED 로 고친다(r1 P1-2).
+- 이 수리는 토글이 거짓이어도 a150 floor 가 있는 주기의 동작을 바꾼다 → 결정 4 의 예외(D7). 손절을 빠르게 하는 쪽만이다.
 
 ## D5 눌림 기록(결정 ④)
 
-- 표 `exit_giveback_marks`(스키마 v38, 추가만): `position_id`, `instance_seq`, `threshold_bp`(50 · 100 · 150 · 200 CHECK), `high_water`, `observed_price`,
-  `observed_at`, PK(`position_id`, `instance_seq`, `threshold_bp`). `INSERT OR IGNORE`. 기존 표 · 색인 무편집. 롤백은 백업 복원(a217 v37 과 같은 규칙).
+- 표 `exit_giveback_marks`(스키마 v38, 추가만): `position_id`, `instance_seq`, `lifecycle_generation`, `threshold_bp`(50 · 100 · 150 · 200 CHECK),
+  `high_water`, `observed_price`, `observed_at`, PK(`position_id`, `instance_seq`, `lifecycle_generation`, `threshold_bp`) — 재편입은 같은 instance_seq 에서
+  `lifecycle_generation` 만 올리므로 그것까지 키에 넣는다(r1 P2-3, apply_hook.go:733-745). `INSERT OR IGNORE`. 기존 표 · 색인 무편집. 롤백은 백업 복원(a217 v37 과 같은 규칙).
 - 계산: 토글 참 ∧ KR ∧ armed(D1 과 같은 식)인 포지션에서 `giveback = (watermark − quote) / watermark`. 넘은 임계마다 한 행. 「처음 지남」 은 PK 가 보장하고,
-  같은 주기 반복 쓰기를 줄이려 엔진 메모리에 기록한 (포지션, generation, 임계) 집합을 둔다(재기동하면 비고 `OR IGNORE` 가 중복을 막음).
-- 자리: `ObserveOnce` 의 포지션 순회 · 판정이 모두 끝난 뒤 한 번(evidence3 §6 — `reportSourceAge` 와 같은 자리 · 같은 관례). 판정이 쓰는 관측가를 순회 중
-  메모리에 모으고 끝에서 한 tx 로 쓴다. 판정 tx · refresh tx 에 태우지 않는다(실패가 판정 롤백이 됨), 순회 안에서 쓰지 않는다(뒤 포지션 판정 지연).
+  같은 주기 반복 쓰기를 줄이려 엔진 메모리에 기록한 (포지션, instance_seq, lifecycle_generation, 임계) 집합을 둔다 — 쓰기가 커밋된 뒤에만 넣고,
+  이번 주기 관리 목록에 없는 포지션 키는 지운다(r1 P2-4 · P3-6). 재기동하면 비고 `OR IGNORE` 가 중복을 막는다.
+- 자리: `ObserveOnce` 끝, `settleUnobserved`(exitloop.go:570) **뒤** 한 번. 판정이 쓰는 관측가를 순회 중 메모리에 모으고 끝에서 한 tx 로 쓴다.
+  쓰기는 짧은 기한(≤ 250 ms)의 context 로 하고 기한이 지나면 그 주기 기록을 버린다 — 저널 busy_timeout 5 s(journal.go:36)를 손절 루프가 기다리지 않게(r1 P2-4;
+  `reportSourceAge` 는 DB 쓰기가 없어 선례가 아님). 1.3 에서 저널 쓰기가 context 기한에 실제로 멈추는지 확인하고, 안 멈추면 보고하고 멈춘다(대안: 구조화 로그 —
+  Manager 결정). 판정 tx · refresh tx 에 태우지 않는다(실패가 판정 롤백이 됨), 순회 안에서 쓰지 않는다(뒤 포지션 판정 지연).
 - 실패 · 패닉: 함수 안에서 recover · 로그 한 줄(가격 · 수량 없음), 판정 · 무장에 영향 0. 다음 주기에 같은 임계를 다시 시도.
 - 결정 ④ 와 정보: W = 2.0% 로 팔리기 전 0.5 · 1.0 · 1.5% 첫 통과는 관측된다 — 나중에 W 를 좁힐지 판단할 근거. 넓힐지는 판단할 수 없다(팔린 뒤 경로가 없음).
 
@@ -87,13 +101,15 @@ AST 없이 손으로 읽은 주장은 「추정」 으로 적었고, 1.3 에서 
 - `engine.exit_trailing_floor`(bool, `omitempty`, 기본 거짓). `Engine.ExitTrailingFloor` + raw 포인터 병합 — `exit_source_age_report`(a163) · `cancel_external_opposite_buy`
   (a197)와 같은 모양(engine.go:61-68 · 290-292 · 370-375). `engine.exit_policy` 블록 밖이라 `SaveEngineExitPolicy` 의 값 범위 교체가 건드리지 않는다(evidence3 §6).
 - 기동 때 고정: `exitwiring.go` 에서 로드된 설정으로 옵션을 덮는다(L357-360 과 같은 규칙). 주기마다 다시 읽지 않는다.
-- audit: `recordGateSettings` 목록 끝에 한 행(이름 · 값). a163 · a208 의 「목록 끝 위치」 시험과 a166 shapes 는 기대값을 갱신한다(evidence2 E8).
+- audit: a197 처럼 기동 때 별도 `RecordChange` 한 행(engine.go:493-498 선례 — r1 P3-3). `recordGateSettings` 목록은 건드리지 않아 a163 · a208 끝 위치 핀이
+  안 깨진다. a166 shapes 영향은 1.3 (마) 에서 확인.
 - 콘솔 화면 변경 없음(설정 파일로만 켬, a208 선례). 콘솔 설정 저장이 이 키를 이월하는지 시험으로 고정.
 
 ## D7 OFF 와의 관계
 
 토글 거짓이면: D1 overlay 함수는 첫 줄에서 반환, D3 사전 검사 없음, D5 기록 함수 호출 없음. 판정 · 발의 · 기존 표 행은 현재와 같다.
-예외는 D4(토글 무관 수리)와 스키마 v38 의 빈 새 표뿐이다.
+예외는 D4(토글 무관 수리 — a150 floor 가 있고 저장 손절선이 이미 깨진 주기만)와 스키마 v38 의 빈 새 표뿐이다.
+D2 의 `checkLadderPolicyStillFits` 수리를 a150 에도 넓히게 되면 그것도 예외가 되므로 Manager 결정 뒤에만 넣는다.
 
 ## D8 결과로 바뀌는 것(사용자 알림 대상)
 
@@ -102,33 +118,47 @@ AST 없이 손으로 읽은 주장은 「추정」 으로 적었고, 1.3 에서 
 - 편입 보호선 사본 · REAPPLY 포지션도 대상이다. a217 REAPPLY 의 「보호선 max(현재, 새 값)」 는 overlay 로 커밋된 보호선을 유지한다(추정 — 시험 3.1-13).
 - 엔진 진입 포지션: identity 를 안 바꾸므로 `strategyProtectionMatchesExit` 를 통과한다(baseline 미비교, evidence Q2-1) — 시험 3.1-12 로 고정.
 - 토글을 켤 때 이미 고점 대비 2% 넘게 빠진 열린 포지션은 결정 ② 로 하한이 걸리지 않는다. 가격이 하한 위로 돌아오면 그때부터 걸린다.
+- **편입 포지션의 기준은 매수 원가가 아니라 편입 관측가다**(`EntryPrice = adoption.ObservedPrice`, adoption.go:288 — r1 P2-5). 그래서 「+1.2%」 와 「비용 포함
+  본전」 도 편입 순간 가격 기준이다. 근거 집계(MFE · 실현%)도 같은 기준이라 증거와는 맞지만, 사용자 체감(매수가 기준)과 다를 수 있다 — 사용자 고지 대상.
+- 하한은 커밋된 뒤에만 손절 판정에 남는다. D3 로 빠진 주기 · 울타리 충돌 주기에 가격이 하한 아래로 갭하면 그 하한은 걸리지 않는다(그 주기 결과는 OFF 와 같음,
+  r1 P3-4).
+- 보호선이 왜 올랐는지는 이벤트에 `WinningReason = previous` 로만 남는다(r1 P3-2) — 이 change 는 이유 표기를 더하지 않는다(issues 후보).
+- `exit-policy` 「Baseline Ratchet」 식에서 하한은 「이전 기준선」 자리로 들어간다. 그래서 RATCHET 레벨이 BREAKEVEN 미만이어도 기준선이 본전 이상일 수 있다
+  (r1 P2-6 — 새 요구에 명시).
 
 ## 시험(RED 먼저, 새 시험 파일 우선)
 
-1. 토글 거짓: 대표 시나리오(LADDER · RATCHET · 편입 · 엔진 진입 · 돌파 · 익절)의 기록 판정이 현재 HEAD 와 같음 + overlay · 기록 함수 미호출(구조 단언).
-2. KR LADDER: watermark +1.19% → overlay 없음, +1.20% 정확히 → 보호선 = 본전(경계 포함).
-3. watermark +3.0%, 관측가 +2.9% → 보호선 = watermark × 0.98(본전보다 높음).
-4. 하한 ≥ 관측가 → overlay 없음(결정 ②) — 켜는 첫 주기 낡은 고점 경우 포함.
-5. 저장 보호선 아래 관측(토글 참) → overlay 없음 · 같은 주기 무장(지연 0).
-6. a150 floor 상향 + 저장 보호선 아래 관측 → 같은 주기 무장(D4, 지금은 실패 — RED).
-7. a150 floor 상향 + LADDER rung 승격 → 같은 주기 익절 무장 1 건(N1, RED).
-8. a218 overlay 상향 + LADDER rung 승격 → 같은 주기 익절 무장 1 건.
-9. a150 floor 상향 + 새 floor 때문에만 생긴 돌파 → 한 주기 보류, 다음 주기 무장(결정 5 허용 지연의 상한 고정).
-10. RATCHET BREAKEVEN · taken 0 · r 0.9 → overlay 생략, 커밋 성공, 고점 저장(충돌 고리 없음).
-11. RATCHET HALF_RISK r 0.6 · PARTIAL_LOCK r 1.5 → overlay 적용, 커밋 성공.
-12. 엔진 진입 strategy protection 포지션 → overlay 적용, protection 일치 latch 없음.
-13. a217 REAPPLY 뒤 · 전 overlay 보호선 유지(max 규칙).
-14. 단조 property: 임의 관측열에서 보호선 비감소, overlay 보호선 ≤ 그 주기 관측가.
+1. 토글 거짓: 대표 시나리오(LADDER · RATCHET · 편입 · 엔진 진입 · 돌파 · 익절, a150 floor 없는 경우)의 기록 판정이 현재 HEAD 와 같음 + overlay · 재평가 ·
+   기록 함수 미호출(구조 단언). D4 의 OFF 변화는 6 · 6p 로 따로 고정(r1 P3-5).
+2. KR LADDER: watermark +1.19% → 하한 없음, +1.20% 정확히 → 보호선 = 본전(경계 포함).
+3. watermark +3.0%, 관측가 +2.9% → 보호선 = 정규화한 watermark × 0.98(본전보다 높음).
+4. 하한 ≥ 관측가 → 하한 없음(결정 ②) — 켜는 첫 주기 낡은 고점 경우 포함.
+5. 저장 보호선 아래 관측(토글 참) → 하한 없음 · 같은 주기 무장(지연 0).
+6. a150 floor 상향 + 저장 보호선 아래 관측 → a150 하한 빠짐 · 같은 주기 무장(D4, 지금은 실패 — RED).
+6p. 6 과 같은데 pending 발의가 있음 → 같은 주기 정리 · 무장, 울타리 충돌 없음(r1 P1-1, 지금은 실패 — RED).
+7. a218 하한 상향 주기 + LADDER rung 승격 → 하한 빠짐 · 같은 주기 익절 무장 1 건 · 다음 무발의 주기에 하한 커밋(D3 (a)).
+8. a218 하한 상향 주기 + 평가기 후보가 관측가 위(보호 발의) → 하한 빠짐 · 같은 주기 무장(ON/OFF 결과 동일, r1 P2-1).
+9. a150 floor 상향 + 새 a150 하한 때문에만 생긴 돌파 → 한 주기 보류, 다음 주기 무장(기존 동작 유지).
+10. RATCHET BREAKEVEN · taken 0 · r 0.9 → 하한 빠짐, 커밋 성공, 고점 저장(충돌 고리 없음).
+10b. RATCHET taken 0 · r 0.9 → 1.05(1.0R 통과, N2) → 결과가 OFF 와 같음(격리 포함).
+11. RATCHET HALF_RISK r 0.6 · PARTIAL_LOCK r 1.5 → 하한 적용, 커밋 성공.
+12. 엔진 진입 strategy protection 포지션 → 하한 적용, protection 일치 latch 없음.
+13. a217 REAPPLY 뒤 · 전 하한 보호선 유지(max 규칙).
+14. 단조 property: 임의 관측열에서 보호선 비감소, 하한 보호선 < 그 주기 관측가.
 15. `checkLadderPolicyStillFits` 가 저장 보호선으로 판정(D2).
-16. US 포지션 → overlay · 기록 없음. 본전 계산 실패 → OFF 와 같은 거절.
-17. 눌림 기록: 임계별 첫 통과 1 행, 반복 주기 쓰기 없음(메모리 집합), 토글 거짓이면 0 행, 저널 쓰기 오류 · 패닉 주입 → 판정 결과 불변 · 로그 1 줄.
-18. 설정: 기본 거짓, 파일 로드, 콘솔 공통 정책 저장 뒤 키 보존, 기동 audit 행.
-19. 스키마 v37 → v38 마이그레이션, schema_test 표 목록.
-20. 울타리: overlay 주기에 행이 바뀌면 `ErrExitObservationConflict` · 아무것도 안 씀(기존 동작 유지).
+16. US 포지션 → 하한 · 기록 없음. 본전 계산 실패 → OFF 와 같은 거절.
+17. reJudge 주기 → 하한 없음, 재판정 기회 보존(r1 P2-2).
+18. D3 되돌림이 a150 값 · 울타리를 남김(a150 + a218 같은 주기).
+19. 눌림 기록: 임계별 첫 통과 1 행, 반복 주기 쓰기 없음, 재편입(같은 instance_seq · 새 lifecycle_generation) 뒤 다시 기록, 토글 거짓이면 0 행, 쓰기 오류 ·
+    패닉 주입 → 판정 결과 불변 · 로그 1 줄, 저널 잠금을 잡은 동안 주기 소요 ≤ 기한 + 여유(r1 P2-4), 보유에서 빠진 포지션 키 정리.
+20. 설정: 기본 거짓, 파일 로드, 콘솔 공통 정책 저장 뒤 키 보존, 기동 audit 행.
+21. 스키마 v37 → v38 마이그레이션, schema_test 표 목록.
+22. 울타리: 하한 주기에 행이 바뀌면 `ErrExitObservationConflict` · 아무것도 안 씀(기존 동작 유지).
 
 ## 변이 원장(최소)
 
-경계 `≥` → `>`(트리거) · `floor < quote` 조건 제거 · `floor > baseline` 제거 · floorExpectedState 를 안 세움 · KR 조건 제거 · W 를 본전만으로 · 본전 대신 진입가 ·
-D3 사전 검사 제거 · D3 생략 시 되돌리기 누락 · D4 가격 조건 제거 · D4 `isProtective` 제거 · D4 를 원래대로 · 토글 무시(항상 참) · 기동 고정 대신 주기 재읽기 ·
-기록을 판정 tx 안으로 · 기록 실패를 반환 · 메모리 집합 제거 · PK 의 instance_seq 제거 · `checkLadderPolicyStillFits` 에 overlay 값 · audit 행 제거.
+경계 `≥` → `>`(트리거) · `floor < quote` 제거 · `floor > baseline` 제거 · 정규화 생략 · floorExpectedState 를 안 세움 · KR 조건 제거 · W 를 본전만으로 · 본전 대신 진입가 ·
+D3 (a) 발의 검사 제거 · D3 (b) 복구 사전 검사 제거 · D3 되돌림 누락 · D3 되돌림이 a150 값까지 지움 · reJudge 생략 제거 · D4 가격 조건 제거 · D4 를 원래대로 ·
+토글 무시(항상 참) · 기동 고정 대신 주기 재읽기 · 기록을 판정 tx 안으로 · 기록을 settleUnobserved 앞으로 · 기한 제거 · 기록 실패를 반환 · 커밋 전 메모리 집합 갱신 ·
+PK 의 lifecycle_generation 제거 · `checkLadderPolicyStillFits` 에 하한 값 · audit 행 제거.
 닿음 확인 · 무변이 대조군 GREEN 뒤.

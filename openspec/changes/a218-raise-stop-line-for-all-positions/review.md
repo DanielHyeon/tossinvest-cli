@@ -1,0 +1,27 @@
+# a218 review
+
+## proposal-freeze 적대 리뷰 r1 (2026-12-03, 다른 컨텍스트) — 판정 「수정한 뒤 freeze」
+
+원문: `analysis/review/proposal-freeze-r1.md` (P1 2 · P2 7 · P3 6).
+
+### Manager 처분(2026-12-03)
+
+| ID | 처분 | 반영 |
+|---|---|---|
+| P1-1 a150 울타리 + pending → 정리 갈래의 pending 해제가 울타리를 깨 손절 무장이 다음 주기 | 수용 | design D4 재작성: 저장 손절선이 이미 깨진 주기는 a150 floor 를 빼고 판정(B5 무편집). 시험 6p |
+| P1-2 risk-management main 요구와 모순 | 수용 | `specs/risk-management` MODIFIED + 시나리오 「Stored stop already breached」 |
+| P2-1 a218 하한 주기의 보호 발의 보류 | 수용 | D3 원칙 「하한은 발의 없는 주기에만 커밋」 (a) — 발의가 나오면 하한 빼고 재평가. 시험 8 |
+| P2-2 reJudge 기회 소진 | 수용 | D3: reJudge 주기는 하한 없음. 시험 17 |
+| P2-3 PK 에 lifecycle_generation 누락 | 수용 | D5 PK · 메모리 키. 시험 19 |
+| P2-4 기록 쓰기가 손절 루프를 busy_timeout 동안 막음 | 수용 | D5: settleUnobserved 뒤 · 기한 ≤ 250 ms · 커밋 뒤 메모리 갱신, 기한이 안 먹으면 보고(구조화 로그 대안) |
+| P2-5 편입 기준은 편입 관측가 | 수용(고지) | D8 · 사용자 보고 |
+| P2-6 Baseline Ratchet 식과의 관계 | 수용 | exit-policy ADDED 요구 1 에 명시, D8 |
+| P2-7 FLM 목록 · D2 의 a150 확장 | 수용 | D3 편집 자리(judgeLadder · judgeRatchet), D2 a150 확장은 보고만 · D7 예외 문구 |
+| P3-1 baseline 이 대체 주문가로 쓰임 | 수용 | D1 정규화(기존 baseline 관례) · 1.3 (가) |
+| P3-2 상향 이유 미기록 | 범위 밖 | issues 후보 |
+| P3-3 audit 행은 a197 처럼 별도 | 수용 | D6 |
+| P3-4 미커밋 하한 갭 | 수용(문서) | D8 |
+| P3-5 시험 공백 | 수용 | 시험 1 · 6p · 7 · 8 · 10b · 17 · 18 · 19 |
+| P3-6 메모리 집합 정리 | 수용 | D5 |
+
+N1 의 a150 쪽(a150 상향 + rung 승격 → 익절 소실, 기존 결함)은 이 change 에서 고치지 않고 issues 후보(D4 마지막).

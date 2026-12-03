@@ -20,10 +20,11 @@
    하한 = max(비용 포함 본전, watermark × 0.98). 하한이 저장 보호선보다 높고 **이번 관측가보다 낮을 때만** 판정 입력 보호선을 하한으로 올린다
    (켜는 순간의 일괄 매도 없음 — 사용자 결정 ②). 정책 표 · identity · 진입가 · 초기 손절 · 고점 · 익절 비율은 바꾸지 않는다.
    올린 값은 정상 판정 tx 로 커밋되어 단조 보호선 규칙을 그대로 따른다.
-2. **RATCHET 충돌 구간 생략**: overlay 를 넣은 판정이 복구 선택(`SelectRecoverySnapshot`)에서 거부되면 그 주기에는 overlay 를 넣지 않는다
-   (BREAKEVEN 단계 · 부분익절 전 · 0.8R ≤ r < 1.0R — 사용자 결정 ①, design D3).
-3. **a150 보류 범위 수리(결정 ③ · N1)**: floor 보류는 「발의가 보호 발의이고 이번 관측가가 저장 보호선 이상」일 때만. 저장 손절선이 이미 깨졌으면
-   즉시 무장, 익절 발의는 보류하지 않는다. 이 수리는 토글과 무관하게 항상 적용된다(손절을 빠르게 · 익절을 잃지 않게 하는 쪽만).
+2. **하한은 발의 없는 주기에만 커밋**: 하한을 넣은 평가가 발의(손절 · 익절)를 내거나, 복구 선택(`SelectRecoverySnapshot`)에서 거부되거나
+   (RATCHET BREAKEVEN · 부분익절 전 · 0.8R ≤ r < 1.0R — 사용자 결정 ①), 격리 재판정 주기면 그 주기는 하한 없이 판정한다(design D3). 하한이 손절 · 익절 발의를
+   늦추거나 지우는 경로가 없다.
+3. **a150 이미 깨진 손절 수리(결정 ③)**: admitted floor 가 오르는 주기에 관측가가 이미 저장 보호선 아래면 그 주기는 floor 없이 판정해 같은 주기에 손절을
+   무장한다(pending 발의가 있어도). 토글과 무관하게 항상 적용된다(손절을 빠르게 하는 쪽만, design D4).
 4. **눌림 기록(토글 ON 일 때만, 결정 ④)**: +1.2% 를 넘은 포지션이 고점 대비 0.5 · 1.0 · 1.5 · 2.0% 눌림을 처음 지날 때 그때의 고점과 함께
    새 동반 표 `exit_giveback_marks` 에 한 번씩 남긴다(스키마 v38, 기존 표 무편집). 판정 tx 밖 · 주기 끝 한 번 · 실패는 로그만.
 5. **토글**: `engine.exit_trailing_floor`(bool, 기본 거짓, 기동 때 고정, `engine.exit_policy` 블록 밖 — 콘솔의 공통 정책 저장이 덮지 않음).
@@ -46,6 +47,7 @@
 ### Modified Capabilities
 - `exit-policy`: 추적 하한 overlay · floor 보류 범위 · 눌림 기록 · 토글.
 - `common-exit-policy`: 「활성 포지션은 정책을 스냅샷한다」 에 보수 방향 overlay 예외 명시.
+- `risk-management`: 「Admitted protection floor recovery preserves concurrent protection」 — 이미 깨진 저장 손절선 주기는 floor 없이 판정.
 
 ## Impact
 
