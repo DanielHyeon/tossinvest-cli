@@ -15,7 +15,9 @@ package journal
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
+	"strings"
 	"time"
 )
 
@@ -102,6 +104,27 @@ func (g *GivebackMarks) Record(ctx context.Context, marks []GivebackMark) error 
 	}
 	committed = true
 	return nil
+}
+
+// GivebackFailureClass 는 기록 실패의 종류를 고정 낱말로 돌려줌(gstack 리뷰 P3-1 — 실패 줄의 진단 필드, 가격 · 수량 · 계좌 원문 없음):
+// canceled(ctx 취소 · 기한) · busy(다른 연결이 잠금을 쥠 — 50 ms 대기 뒤 포기) · check(제약 위반 — 임계 밖 값 등) · io(그 밖 전부 —
+// 닫힌 핸들 · 디스크 · 읽기 전용). 드라이버 오류는 문구로만 가름(modernc sqlite 의 표준 문구 — 코드 의존을 들이지 않음).
+func GivebackFailureClass(err error) string {
+	switch {
+	case err == nil:
+		return ""
+	case errors.Is(err, context.Canceled), errors.Is(err, context.DeadlineExceeded):
+		return "canceled"
+	}
+	text := err.Error()
+	switch {
+	case strings.Contains(text, "SQLITE_BUSY"), strings.Contains(text, "database is locked"), strings.Contains(text, "SQLITE_LOCKED"):
+		return "busy"
+	case strings.Contains(text, "constraint failed"):
+		return "check"
+	default:
+		return "io"
+	}
 }
 
 // Close 는 전용 핸들을 닫음.

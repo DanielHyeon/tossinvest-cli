@@ -343,8 +343,12 @@ type ExitObserver struct {
 	// unblockNotices 는 이 주기에 막힘이 풀린 포지션의 해소 알림임(a207 D6) — 확정 갈래는 넣기만 하고 주기 끝(endExitOrderCycle)이 넘김.
 	unblockNotices []obs.Event
 	// givebackMarked 는 a218 눌림 기록에서 커밋까지 끝난 (포지션 · instance · lifecycle generation · 임계) 키임 — 같은 주기 반복 쓰기를 줄임.
-	// 메모리 — 재시작하면 비고 INSERT OR IGNORE 가 중복을 막음. 같은 goroutine 소유 — 잠금 없음.
+	// 메모리 — 재시작하면 비고 저널의 PK 충돌 DO NOTHING(ON CONFLICT … DO NOTHING)이 중복을 막음. 같은 goroutine 소유 — 잠금 없음.
 	givebackMarked map[givebackKey]bool
+	// givebackFailClass · givebackFailRepeats · givebackFailLoggedAt 은 눌림 기록 실패 줄 묶기 상태임(a218 gstack 리뷰 P3-1, a218_giveback.go).
+	givebackFailClass    string
+	givebackFailRepeats  int
+	givebackFailLoggedAt time.Time
 }
 
 // NewExitObserver validates the wiring and snapshots the common selection used

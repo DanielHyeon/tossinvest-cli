@@ -168,3 +168,35 @@ func TestA218GivebackPanicRollsBackAndReleasesTheLock(t *testing.T) {
 		t.Fatalf("rows = %v, want only the next write", rows)
 	}
 }
+
+// gstack 리뷰 P3-1 — 실패 종류 분류(로그 진단 필드): 취소 · busy · 제약 위반 · 그 밖.
+func TestA218GivebackFailureClass(t *testing.T) {
+	ctx := context.Background()
+	j := openTestJournal(t)
+	marks := a218OpenMarks(t, j)
+	check := marks.Record(ctx, []GivebackMark{a218Mark(1, 75, "1")})
+	canceledCtx, cancel := context.WithCancel(ctx)
+	cancel()
+	canceled := marks.Record(canceledCtx, []GivebackMark{a218Mark(1, 50, "1")})
+	holder, err := sql.Open("sqlite", dsn(j.Path(), DefaultBusyTimeout))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer holder.Close()
+	tx, err := holder.BeginTx(ctx, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	busy := marks.Record(ctx, []GivebackMark{a218Mark(1, 100, "1")})
+	_ = tx.Rollback()
+	_ = marks.Close()
+	closed := marks.Record(ctx, []GivebackMark{a218Mark(1, 150, "1")})
+	for _, tc := range []struct {
+		err  error
+		want string
+	}{{check, "check"}, {canceled, "canceled"}, {busy, "busy"}, {closed, "io"}, {nil, ""}} {
+		if got := GivebackFailureClass(tc.err); got != tc.want {
+			t.Errorf("class(%v) = %q, want %q", tc.err, got, tc.want)
+		}
+	}
+}

@@ -147,3 +147,20 @@ N1 의 a150 쪽(a150 상향 + rung 승격 → 익절 소실, 기존 결함)은 �
 
 - 편집 함수 추가 없음(ObserveOnce · NewContext 는 이미 번들 대상) — 두 번들 포함 11 개를 편집 후 판으로 다시 만듦.
 - 앞 절 「구현 선택 (5)」(INSERT OR IGNORE)는 P3-3 으로 대체됨.
+
+## gstack 리뷰 (`review` 스킬, 2026-12-03, HEAD `8ed7a81d2`) — 판정 「머지 가능」(P0 · P1 없음)
+
+원문: `analysis/review/gstack.md`.
+
+### gstack 리뷰 처분(Manager 2026-12-03)
+
+| ID | 처분 | 반영 |
+|---|---|---|
+| P2-1 한 번 튄 고가 · 배당락 갭 → 하한 → 전량 청산 | 수용 — 사용자 고지 항목, a218 코드 변경 없음 | design D8 에 고지 문단(기존 rung lock 도 한 번 관측된 watermark 로 서므로 튄 가격 노출은 새 종류가 아님 · a218 이 더하는 것은 고점 2% 추적선과 배당락 갭 매도), issues I5 |
+| P3-1 기록 실패 진단 불가 · 영구 실패 시 매 주기 줄 | 수용 | 실패 줄에 `class`(busy · check · io · panic · canceled, 핸들 열기는 open) — 가격 · 계좌 없음. 종류가 바뀌면 한 줄, 같은 종류는 10 분(`givebackRepeatEvery`)에 반복 횟수 한 줄, 성공하면 초기화. 시험 `TestA218GivebackFailureLinesAreClassedAndBounded` · `TestA218GivebackFailureClass` |
+| P3-2 주석 · design 의 옛 INSERT OR IGNORE | 수용 | exitloop.go 필드 주석 · design D5 두 곳을 `ON CONFLICT … DO NOTHING` 으로 |
+| P3-3 발의 없는 하한 주기의 울타리 충돌 소음 | 수용(소음) | design D8 에 문단(손절 지연 0, 그 주기 고점 · state-only rung 미저장) |
+| P3-4 v38 은 토글과 무관하게 적용 — 롤백 = 백업 복원 | 배포 고지만 | Manager 가 전달(코드 · 문서 변경 없음) |
+
+- 편집 함수 추가 없음 — 바뀐 것은 새 파일 함수(`givebackFailed` · `recordGivebackMarks` · `givebackMarksHandle` · `GivebackFailureClass`)와 ExitObserver 구조체 필드 · 주석뿐. 다만 필드 줄이 exitloop.go 의 뒤 함수 줄을 밀어 check_analysis 가 번들 AST 해시 불일치를 냈으므로(줄 위치가 해시에 들어감) 편집 후 번들 11 을 AST · 커버리지 · 렌더까지 다시 만듦.
+- 4.3(구현 적대 리뷰 r1 → gstack review) · 4.5(issues 후보 I1~I8) 체크.

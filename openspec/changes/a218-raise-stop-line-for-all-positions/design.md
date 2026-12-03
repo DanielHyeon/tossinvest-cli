@@ -93,10 +93,10 @@ AST 없이 손으로 읽은 주장은 「추정」 으로 적었고, 1.3 에서 
 
 - 표 `exit_giveback_marks`(스키마 v38, 추가만): `position_id`, `instance_seq`, `lifecycle_generation`, `threshold_bp`(50 · 100 · 150 · 200 CHECK),
   `high_water`, `observed_price`, `observed_at`, PK(`position_id`, `instance_seq`, `lifecycle_generation`, `threshold_bp`) — 재편입은 같은 instance_seq 에서
-  `lifecycle_generation` 만 올리므로 그것까지 키에 넣는다(r1 P2-3, apply_hook.go:733-745). `INSERT OR IGNORE`. 기존 표 · 색인 무편집. 롤백은 백업 복원(a217 v37 과 같은 규칙).
+  `lifecycle_generation` 만 올리므로 그것까지 키에 넣는다(r1 P2-3, apply_hook.go:733-745). `INSERT … ON CONFLICT(PK) DO NOTHING`(PK 충돌만 무시 — CHECK 위반은 오류, 구현 리뷰 r1 P3-3). 기존 표 · 색인 무편집. 롤백은 백업 복원(a217 v37 과 같은 규칙).
 - 계산: 토글 참 ∧ KR ∧ armed(D1 과 같은 식)인 포지션에서 `giveback = (watermark − quote) / watermark`. 넘은 임계마다 한 행. 「처음 지남」 은 PK 가 보장하고,
   같은 주기 반복 쓰기를 줄이려 엔진 메모리에 기록한 (포지션, instance_seq, lifecycle_generation, 임계) 집합을 둔다 — 쓰기가 커밋된 뒤에만 넣고,
-  이번 주기 관리 목록에 없는 포지션 키는 지운다(r1 P2-4 · P3-6). 재기동하면 비고 `OR IGNORE` 가 중복을 막는다.
+  이번 주기 관리 목록에 없는 포지션 키는 지운다(r1 P2-4 · P3-6). 재기동하면 비고 PK 충돌 `DO NOTHING` 이 중복을 막는다.
 - 자리: `ObserveOnce` 끝, `settleUnobserved`(exitloop.go:570) **뒤** 한 번. 판정이 쓰는 관측가를 순회 중 메모리에 모으고 끝에서 한 tx 로 쓴다.
 - 대기 상한(1.3 (사) 실측 · r2 P2-2 — Manager 결정 2026-12-03): context 기한은 SQLite busy 대기를 끊지 못한다(250 ms 기한 → 4.5~4.7 s 뒤 `SQLITE_BUSY`,
   `analysis/experiments/d5_busy_deadline_probe.*`). 그래서 이 쓰기는 **전용 핸들**(같은 저널 파일, `SetMaxOpenConns(1)`, `busy_timeout = 50`, 같은 `_txlock`)로
@@ -138,6 +138,14 @@ D2 의 `checkLadderPolicyStillFits` 수리를 a150 에도 넓히게 되면 그�
 - 하한은 커밋된 뒤에만 손절 판정에 남는다. D3 로 빠진 주기 · 울타리 충돌 주기에 가격이 하한 아래로 갭하면 그 하한은 걸리지 않는다(그 주기 결과는 OFF 와 같음,
   r1 P3-4).
 - 보호선이 왜 올랐는지는 이벤트에 `WinningReason = previous` 로만 남는다(r1 P3-2) — 이 change 는 이유 표기를 더하지 않는다(issues 후보).
+- **한 번 튄 고가 · 배당락 갭(gstack 리뷰 P2-1)**: watermark 는 관측 한 번으로 정해진다(시세 거름은 0 이하 · NaN · Inf 뿐, 여러 주기 확인 없음).
+  NXT 장전 · 장후의 얇은 체결이나 VI 직후의 튄 가격 한 번이 하한(그 가격 × 0.98)을 커밋하면, 다음 주기 정상 가격이 그 아래일 때 전량 손절이 나간다.
+  고점 · 하한을 배당락 · 권리락에 맞춰 고치는 코드도 없어, 하한이 관측가 바로 아래(최대 2%)인 포지션은 배당락일 갭하락에 시가 전량 청산될 수 있다(배당은 받음 —
+  손실은 아니나 되돌릴 수 없는 매도). 정직한 비교: 기존 LADDER rung lock 도 한 번 관측된 watermark 로 rung 이 서므로 튄 가격 노출 자체는 새 종류가 아니다.
+  a218 이 더하는 것은 고점 2% 아래의 추적선과, 그 때문에 배당락 갭이 매도로 이어지는 경우다. 토글을 켜기 전 사용자 고지 · 결정 대상. 수리(여러 관측 확인 · 배당락 조정)는 issues 후보.
+- **울타리 충돌 소음(gstack 리뷰 P3-3)**: 하한이 서는 발의 없는 주기에 workingSet 읽기와 판정 tx 사이로 부분 체결 · 콘솔 REAPPLY 가 끼면, a218 울타리 대조가
+  `ErrExitObservationConflict` 로 그 주기를 거절해 `exit.cycle_failed` 줄이 남고 그 주기의 고점 · state-only rung 이 저장되지 않는다(다음 주기 다시 판정).
+  발의 주기는 D3 이 OFF 입력으로 돌리므로 손절 지연은 0 — 활발한 체결 중 실패 줄이 늘어나는 소음일 뿐이다.
 - `exit-policy` 「Baseline Ratchet」 식에서 하한은 「이전 기준선」 자리로 들어간다. 그래서 RATCHET 레벨이 BREAKEVEN 미만이어도 기준선이 본전 이상일 수 있다
   (r1 P2-6 — 새 요구에 명시).
 

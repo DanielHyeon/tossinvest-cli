@@ -74,7 +74,7 @@ func (o *ExitObserver) recordGivebackMarks(ctx context.Context, g *givebackCycle
 	}
 	defer func() {
 		if recover() != nil {
-			o.givebackFailed("a recovered panic while recording give-back marks; retried on the next cycle")
+			o.givebackFailed("panic")
 		}
 	}()
 	if o.givebackMarked == nil {
@@ -108,9 +108,10 @@ func (o *ExitObserver) recordGivebackMarks(ctx context.Context, g *givebackCycle
 		return
 	}
 	if err := o.opts.GivebackMarks.Record(ctx, fresh); err != nil {
-		o.givebackFailed("recording give-back marks failed; retried on the next cycle")
+		o.givebackFailed(journal.GivebackFailureClass(err))
 		return
 	}
+	o.givebackFailClass, o.givebackFailRepeats = "", 0 // 성공하면 다음 실패는 다시 첫 줄부터
 	for _, mark := range fresh {
 		o.givebackMarked[givebackKeyOf(mark)] = true
 	}
@@ -120,9 +121,27 @@ func givebackKeyOf(m journal.GivebackMark) givebackKey {
 	return givebackKey{position: m.PositionID, instance: m.InstanceSeq, gen: m.LifecycleGeneration, bp: m.ThresholdBP}
 }
 
-// givebackFailed 는 실패 줄 하나(고정 문구 — 가격 · 수량 · 계좌 원문 없음)를 씀. 싱크가 nil 이면 버림(obs.Logger 는 nil-safe).
-func (o *ExitObserver) givebackFailed(detail string) {
-	o.opts.GivebackLog.Warn(obs.EventExitGivebackMarkFailed, obs.FieldDetail, detail)
+// givebackRepeatEvery 는 같은 종류의 실패가 이어질 때 반복 횟수 줄을 쓰는 최소 간격임(gstack 리뷰 P3-1). 영구 실패(읽기 전용 ·
+// 디스크 가득 참)면 매 주기(5 초) 다시 시도하므로, 줄마다 쓰면 엔진 로그(10 MB × 3 회전)가 청산 주문 줄 같은 증거를 밀어냄 —
+// 실패 종류가 바뀔 때 한 줄 + 같은 종류는 10 분에 한 줄(그 사이 횟수)로 묶음. 하루 최대 약 144 줄.
+const givebackRepeatEvery = 10 * time.Minute
+
+// givebackFailed 는 실패 줄을 씀 — 고정 문구 + 종류(class: busy · check · io · panic · canceled)만, 가격 · 수량 · 계좌 원문 없음.
+// 종류가 바뀌면 바로 한 줄, 같은 종류가 이어지면 givebackRepeatEvery 마다 반복 횟수 한 줄. 싱크가 nil 이면 버림(nil-safe).
+func (o *ExitObserver) givebackFailed(class string) {
+	now := o.clk.Now()
+	if class != o.givebackFailClass {
+		o.givebackFailClass, o.givebackFailRepeats, o.givebackFailLoggedAt = class, 0, now
+		o.opts.GivebackLog.Warn(obs.EventExitGivebackMarkFailed, "class", class,
+			obs.FieldDetail, "recording give-back marks failed; retried on the next cycle")
+		return
+	}
+	o.givebackFailRepeats++
+	if now.Sub(o.givebackFailLoggedAt) >= givebackRepeatEvery {
+		o.opts.GivebackLog.Warn(obs.EventExitGivebackMarkFailed, "class", class, "repeats", o.givebackFailRepeats,
+			obs.FieldDetail, "the same give-back record failure continues; counted since the previous line")
+		o.givebackFailRepeats, o.givebackFailLoggedAt = 0, now
+	}
 }
 
 // givebackMarksHandle 은 토글이 참일 때만 눌림 기록 전용 핸들을 한 번 열어 Context 에 둠(수명 = 엔진 저널, Close 가 닫음).
@@ -136,7 +155,7 @@ func (c *Context) givebackMarksHandle(on bool) *journal.GivebackMarks {
 	}
 	marks, err := journal.OpenGivebackMarks(context.Background(), c.Journal.Path())
 	if err != nil {
-		c.Log.Warn(obs.EventExitGivebackMarkFailed, obs.FieldDetail,
+		c.Log.Warn(obs.EventExitGivebackMarkFailed, "class", "open", obs.FieldDetail,
 			"the give-back record handle could not be opened; trailing-floor judgement continues without records")
 		return nil
 	}

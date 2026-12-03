@@ -20,6 +20,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/JungHoonGhae/tossinvest-cli/internal/clock"
 	"github.com/JungHoonGhae/tossinvest-cli/internal/costs"
 	"github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy"
 	"github.com/JungHoonGhae/tossinvest-cli/internal/journal"
@@ -288,7 +289,7 @@ func TestA218GivebackMemoryIsCommittedOnlyAndPruned(t *testing.T) {
 	}
 	var logs bytes.Buffer
 	o := &ExitObserver{opts: ExitObserverOptions{TrailingFloor: true, GivebackMarks: marks,
-		GivebackLog: obs.NewLogger(obs.LogOptions{Writer: &logs, JSON: true})}}
+		GivebackLog: obs.NewLogger(obs.LogOptions{Writer: &logs, JSON: true})}, clk: clock.NewFake(j.Now())}
 	at := time.Date(2026, 12, 3, 1, 0, 0, 0, time.UTC)
 	m := a218Managed("kr", "70000", "72100", "68000") // 70600 = 2.08% 눌림 → 50 · 100 · 150 · 200
 	cycle := &givebackCycle{states: []managed{m}, judged: map[string]observedQuote{m.position.ID: a218Quote("70600")}, at: at}
@@ -394,7 +395,8 @@ func TestA218GivebackMarksOnlyWhatWasJudged(t *testing.T) {
 	}{"not judged": {false, false, false}, "refused this cycle": {true, true, false}, "judged (control)": {true, false, true}} {
 		var logs bytes.Buffer
 		o := &ExitObserver{opts: ExitObserverOptions{TrailingFloor: true, GivebackMarks: marks,
-			GivebackLog: obs.NewLogger(obs.LogOptions{Writer: &logs, JSON: true})}, refused: map[string]bool{m.position.ID: tc.refused}}
+			GivebackLog: obs.NewLogger(obs.LogOptions{Writer: &logs, JSON: true})}, refused: map[string]bool{m.position.ID: tc.refused},
+			clk: clock.NewFake(at)}
 		g := &givebackCycle{states: []managed{m}, judged: map[string]observedQuote{}, at: at}
 		if tc.judged {
 			g.judged[m.position.ID] = a218Quote("70600")
@@ -419,4 +421,44 @@ func a218CalledName(stmt ast.Stmt) string {
 		return sel.Sel.Name
 	}
 	return ""
+}
+
+// gstack 리뷰 P3-1 — 실패 줄은 종류(class)를 싣고, 같은 종류가 이어지면 10 분에 한 줄(반복 횟수)로 묶임, 종류가 바뀌면 바로 한 줄.
+func TestA218GivebackFailureLinesAreClassedAndBounded(t *testing.T) {
+	ctx := context.Background()
+	j, _, _, _ := a150ExitFixture(t)
+	marks, err := journal.OpenGivebackMarks(ctx, j.Path())
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = marks.Close()
+	var logs bytes.Buffer
+	clk := clock.NewFake(j.Now())
+	o := &ExitObserver{opts: ExitObserverOptions{TrailingFloor: true, GivebackMarks: marks,
+		GivebackLog: obs.NewLogger(obs.LogOptions{Writer: &logs, JSON: true})}, clk: clk}
+	m := a218Managed("kr", "70000", "72100", "68000")
+	g := &givebackCycle{states: []managed{m}, judged: map[string]observedQuote{m.position.ID: a218Quote("70600")}, at: clk.Now()}
+	lines := func() []string { return strings.Split(strings.TrimSpace(logs.String()), "\n") }
+	for i := 0; i < 50; i++ { // 영구 실패 50 주기(약 4 분) — 줄은 처음 하나
+		o.recordGivebackMarks(ctx, g)
+		clk.Advance(5 * time.Second)
+	}
+	if got := lines(); len(got) != 1 || !strings.Contains(got[0], `"class":"io"`) {
+		t.Fatalf("50 identical failures wrote %d line(s): %q, want one io line", len(got), got)
+	}
+	clk.Advance(givebackRepeatEvery)
+	o.recordGivebackMarks(ctx, g)
+	if got := lines(); len(got) != 2 || !strings.Contains(got[1], `"repeats":50`) {
+		t.Fatalf("after the repeat interval: %q, want one count line with repeats 50", got)
+	}
+	o.opts.GivebackMarks = &journal.GivebackMarks{} // 종류가 바뀜(패닉) → 바로 한 줄
+	o.recordGivebackMarks(ctx, g)
+	if got := lines(); len(got) != 3 || !strings.Contains(got[2], `"class":"panic"`) {
+		t.Fatalf("a new failure class: %q, want a panic line", got)
+	}
+	for _, line := range lines() {
+		if strings.Contains(line, "70600") || strings.Contains(line, "72100") {
+			t.Fatalf("a failure line carries a price: %s", line)
+		}
+	}
 }
