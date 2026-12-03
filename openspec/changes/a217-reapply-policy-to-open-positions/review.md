@@ -475,3 +475,17 @@ Manager 가 직접 잰 것:
 구현자 보고(Manager 재실행 안 함): 전체 `./...` FAIL 0, lint · test-seams rc 0, 변이 22 CAUGHT, 콘솔 실측 오류 0.
 
 판정: **PASS**.
+
+## 완료 게이트 (2026-12-03, 종결 구현자 — 사용자 「권장대로」 = A1)
+
+선행: 착지 기록 `c3181096f`(커밋 `54d81b942`) → `git merge origin/main`(`58d972c38`, 병합 `8b7207080`, Go 변경 없음) → 선택 시험 재실행 rc 0
+(`analysis/gate/post-merge-selected-tests.txt`) → 5.1 체크 · tracker 재생성(`47db0c281`). worktree `/home/daniel/tossos-work/a217`(ext4), `.sdd/.venv` 있음.
+
+| 회차 | HEAD | rc | 결과 | 원문 |
+|---|---|---|---|---|
+| 1 | `47db0c281` | 2 | ①~⑤ OK, ⑥ `make sdd-check` FAIL — `[index-freshness] FAIL: CodeGraph hard-evidence index is missing or stale` | `analysis/gate/gate-r1.*`, `sdd-sync-r1.*` |
+| 2 | `47db0c281` | 0 | **GATE PASS 11/11** — ⑥ WARN 은 codegraphcontext advisory 하나, ⑪ (가) strict valid · (나) 저장소 전체 오류 0(advisory: strict 5 passed · 48 failed) | `analysis/gate/gate-r2.*`, `sdd-sync-r2.*` |
+
+1 회차 원인: 종결 구현자의 절차 오류 — sdd-sync · gate 로그를 worktree 안(untracked, `analysis/gate/`)에 쓰면서 그 파일 내용이 바뀌었고,
+fingerprint(`tools/sdd/check_index_freshness.py` `repository_fingerprint` — `git ls-files --cached --others --exclude-standard` 전부의 내용 해시)가
+sync 기록 값과 달라짐. 코드 수리 없음 — 로그를 worktree 밖에 쓰고 `make sdd-sync` → 곧바로 gate 재실행. 2 회차 끝 `dirty=0`, 로그는 끝난 뒤 복사.
