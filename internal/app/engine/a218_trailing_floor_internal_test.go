@@ -98,6 +98,11 @@ func TestA218OnlyAToggledKRJudgementTakesTheFloor(t *testing.T) {
 	if out := (&ExitObserver{opts: ExitObserverOptions{TrailingFloor: true}}).raiseTrailingFloor(armed, a218Quote("72030"), be); out.state.Baseline != "70658" {
 		t.Fatalf("positive control: baseline = %s, want 72100 × 0.98 = 70658", out.state.Baseline)
 	}
+	// 결정 ② — 하한(70658)이 관측가(70600) 이상이면 올리지 않음(켜는 첫 주기의 낡은 고점). 루프 수준에서는 돌파 발의 → D3 (a) 가
+	// 같은 결과를 내 가려지므로(변이 M04 SURVIVED, 4.1) 함수 수준에서 직접 잼.
+	if out := (&ExitObserver{opts: ExitObserverOptions{TrailingFloor: true}}).raiseTrailingFloor(armed, a218Quote("70600"), be); !reflect.DeepEqual(out, armed) {
+		t.Fatalf("a floor at or above the quote was applied: baseline %s", out.state.Baseline)
+	}
 	reJudge := armed
 	reJudge.reJudge = true
 	us := armed
