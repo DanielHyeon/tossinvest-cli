@@ -179,3 +179,16 @@ N1 의 a150 쪽(a150 상향 + rung 승격 → 익절 소실, 기존 결함)은 �
 - 구현자 보고(재실행 안 함): 변이 누계 39 CAUGHT(M19 구조만 · M14 · M21 n/a), 선택 · 태그 시험 rc 0, lint rc 0. 구현 리뷰 r1 · gstack 처분 반영.
 - 사용자 결정 2026-12-03 「1,2 번은 폐기」: gstack P2-1(튄 고가 · 배당락) 코드 수리 안 함 — issues I5 폐기, D8 고지 유지.
 - 판정: **PASS**.
+
+## 완료 게이트 (2026-12-03, 종결 구현자 — 사용자 「A, B 둘다 지금 진행」 21:00 KST)
+
+선행: 착지 기록 `4c7078de1`(base `bad2ba5f5`, 커밋 `19b89bfd1`, 원문 `analysis/gate/record-landing.txt`) → origin/main = `bad2ba5f5` 가
+이미 조상(병합 `1ec901053`)이라 병합 · 병합 뒤 선택 시험 재실행 없음 → 5.1 체크 · tracker 재생성(`13b6e1bf0`).
+worktree `/home/daniel/tossos-work/a218`(ext4). `.sdd/.venv` 가 없어(⑥ typedb-driver 가 요구) 게이트 전에 `make sdd-infra` 로 만들었음(gitignore 대상, 새 의존성 아님 — `tools/sdd/requirements.txt` 고정본).
+sdd-sync · gate 로그는 worktree 밖(scratchpad)에 쓰고 게이트가 끝난 뒤 복사함(a217 1 회차 교훈).
+
+| 회차 | HEAD | rc | 결과 | 원문 |
+|---|---|---|---|---|
+| 1 | `13b6e1bf0` | 0 | **GATE PASS 11/11** — ⑥ WARN 은 codegraphcontext advisory 하나, ⑪ (가) strict valid · (나) 저장소 전체 오류 0(advisory: strict 5 passed · 48 failed) | `analysis/gate/gate-r1.*`, `sdd-sync-r1.*` |
+
+`gate-r1.meta`: 시작 2026-12-03T12:00:47Z · 끝 12:48:03Z, 끝 시점 `dirty=0`, HEAD 불변. 성능 시험 재실행 불필요(1 회차 통과).
