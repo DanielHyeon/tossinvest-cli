@@ -24,8 +24,8 @@
   「판정이 쓴 본전을 담는다」 는 불가능하다. 그래서 `recordGivebackMarks` 가 **US 포지션에 한해** `o.breakEven(m)` 을 부른다 — 입력(Market · Quantity ·
   EntryPrice)이 judge 와 같고 Costs 는 순수 함수라 값이 같다(r1 확인). 본전 계산이 실패하면 그 포지션은 기록하지 않는다. **KR 은 본전을 계산하지도 요구하지도
   않는다** — KR 바이트 동일의 조건. judge(a163 핀) · judged 타입은 건드리지 않는다.
-- `givebackMarksFor` · `trailingFloorWatermark` 는 본전 인자를 받는다(KR 은 빈 값을 넘기고 무시). 이 시그니처 변경으로 a218 시험의 호출 인자 6곳
-  (a218 internal_test.go 125 · 128 · 295 · 324 · 400-402 · 440)이 바뀐다 — **인자만 바꾸고 KR 기대값은 하나도 바꾸지 않는다**(시험 8 의 「무수정」 은 「기대값 무수정」 으로 정정).
+- `givebackMarksFor` · `trailingFloorWatermark` 는 본전 인자를 받는다(KR 은 빈 값을 넘기고 무시). 이 시그니처 변경으로 a218 시험의 호출 인자 2곳
+  (a218_trailing_floor_internal_test.go L125 · L128, 같은 시험 함수 — 1.3 실측; judged 타입 · recordGivebackMarks 시그니처는 그대로라 L295 · L324 · L400-402 · L440 무변)이 바뀐다 — **인자만 바꾸고 KR 기대값은 하나도 바꾸지 않는다**(시험 8 의 「무수정」 은 「기대값 무수정」 으로 정정).
 - 무장 판정은 `trailingFloorWatermark` 한 곳에 둔다(하한 · 기록이 같은 함수를 부름 — 두 사본 금지). 시그니처에 본전 · 시장을 더한다.
 - 비교는 a218 과 같이 `ScaledPrice` · `CompareDecimal`(US 센트 · 1달러 미만 정확 — evidence Q2 탐침).
 
@@ -65,7 +65,7 @@ US 시험은 `costs.DefaultModel()` 을 주입하고 본전 값을 양성 대조
 7. US 1 달러 미만 진입가 · 센트 가격에서 1 · 2 · 3 성립.
 8. KR 불변: a218 시험 기대값 무수정 통과(호출 인자만 변경), 정확히 +1.200% KR 경계 시험(a218_trailing_floor_test.go:80) 유지, KR 기록 경로가 본전을 계산하지 않음(구조 단언).
 9. 토글 거짓 · US → 하한 · 기록 없음(OFF golden 그대로).
-10. 기존 `TestA218OnlyAToggledKRJudgementTakesTheFloor` 의 US 경우를 새 동작으로(US 본전으로 기대값 재계산 — r1 탐침 71486.34984833165, review 에 뒤집힘 기록).
+10. 기존 `TestA218OnlyAToggledKRJudgementTakesTheFloor`(이름 유지 — gate ⑤ 키 보존)의 US 경우를 새 동작으로(US 본전으로 기대값 재계산 — r1 탐침 71486.34984833165, review 에 뒤집힘 기록).
 11. 한 주기에 KR · US 가 섞인 판정 · 기록 — 각자 자기 본전 · 자기 무장(r1 P3-4).
 12. 배포 순간 경우: 저장 고점 ≥ 본전 × 1.007 · 관측가가 본전 바로 위 → 하한 = 본전(문서화된 동작 고정, r1 P2-2).
 
