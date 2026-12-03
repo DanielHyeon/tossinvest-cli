@@ -111,6 +111,9 @@ const (
 	//
 	// 자기 action 인 이유 — 이 스위치는 엔진이 사람의 매수 주문을 취소하도록 허가하므로 gate · 보고 action 과 섞지 않음.
 	ActionExternalOppositeBuyCancel = "exit.external_opposite_buy_cancel"
+	// ActionExitTrailingFloor 는 KR 추적 손절 하한 토글(engine.exit_trailing_floor)의 변경임(a218 design D6).
+	// 값이 바뀐 기동에만 한 행 — 켜고 끄는 것은 사람의 결정이고 이 행이 그 근거임.
+	ActionExitTrailingFloor = "exit.trailing_floor"
 	// Remote console authentication events are separate from setting changes.
 	ActionRemoteLogin       = "console.remote.login"
 	ActionRemoteLoginFailed = "console.remote.login_failed"

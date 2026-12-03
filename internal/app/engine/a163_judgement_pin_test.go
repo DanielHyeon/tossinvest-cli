@@ -43,10 +43,16 @@ import (
 // 주석 없는 렌더 전·후 diff 는 ExitJudgement 리터럴에 `LifecycleVersion: &m.state.LifecycleVersion` 필드 하나뿐(그 밖 바이트 동일),
 // 이전 값 0a776329…784686d5 는 a217 RED 커밋 51a17ed73 의 렌더임. 나머지 아홉 값 무변경. 근거 원문
 // openspec/changes/a217-reapply-policy-to-open-positions/analysis/render-hash/record-diff.txt.
+//
+// a218 갱신 — "judge" · "judgeLadder" · "judgeRatchet" 셋(이유): design D4 · D1 이 judge 에 두 대입(본전 앞 a150 하한 빼기,
+// 본전 뒤 KR 추적 하한)을, D3 이 두 judgeX 의 평가 실패 갈래 뒤에 「하한을 빼고 같은 함수를 다시 부르는」 if 하나씩을 더함.
+// 주석 없는 렌더 전·후 diff 는 그 다섯 줄 묶음뿐(그 밖의 바이트 동일), 이전 값은 base bad2ba5f5 의 렌더(a163 · a217 값 그대로).
+// 나머지 일곱 값 무변경(record · refreshObservation 등 — a218 은 record 를 고치지 않음). 근거 원문
+// openspec/changes/a218-raise-stop-line-for-all-positions/analysis/render-hash/judge-diff.txt.
 var a163JudgementRenderHashes = map[string]string{
-	"judge":                 "a3d5c5625182180a44789e394b3c9a93f0af05e70f37a8f41b004bd1052ab570",
-	"judgeLadder":           "12a3a2b27be71f00697bfc0ea2474419e083dbabbe7dcf8fa58e8ccb884360b2",
-	"judgeRatchet":          "de9209b6f33481e5634bf612b0224dcda3d4e629680d9b35b161b21b7bd37c47",
+	"judge":                 "c594d1d25c4fa09dabc0fd08a98063248ed616007ae8b5ed36ab63a04c16ff1c",
+	"judgeLadder":           "7c768e18b7f7fa9652562d23975e34c92870c0941b874818a435a7e929787d3c",
+	"judgeRatchet":          "d686c0294efca3b717b338a49e43a72833fe614a5c8972d563090a14398ecb11",
 	"noteHeldProposal":      "2232f89dc1f62d1e63b83eacae0c9c65d44ecdd626a18d57cdd3f9aca38de015",
 	"quoteUsable":           "54da8fc5f48d567d5f0dba98b99b4e87ed0318d13340c5f0d172f72b846ff49b",
 	"record":                "f7077b2d94c926f6290454d3d5abfac2ea53bcf2760adcfee386cd3ff35721cc",

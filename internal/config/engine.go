@@ -66,6 +66,10 @@ type Engine struct {
 	// 기본 꺼짐 — 키 없음 · 명시 false 는 꺼짐이고 꺼짐 = a197 이전 동작(조회 0 · 취소 0 · park 0). 엔진은 기동 때만 읽고, 켜는 것은 사람임.
 	// omitempty: 꺼져 있으면 `tossctl config show` 출력 바이트가 편집 전과 같음.
 	CancelExternalOppositeBuy bool `json:"cancel_external_opposite_buy,omitempty"`
+	// ExitTrailingFloor 는 KR 포지션의 고점 추적 손절 하한을 켬(a218 design D6 — +1.2% 부터 max(비용 포함 본전, 고점 × 0.98)).
+	// 기본 꺼짐 — 키 없음 · 명시 false 는 꺼짐이고 꺼짐 = a218 이전 동작(하한 · 재평가 · 눌림 기록 0). 엔진은 기동 때만 읽고, 켜는 것은 사람임.
+	// exit_policy 블록 밖이라 콘솔의 공통 정책 저장(값 범위 교체)이 이 키를 바꾸지 않음. omitempty: 꺼져 있으면 config show 바이트 무변.
+	ExitTrailingFloor bool `json:"exit_trailing_floor,omitempty"`
 }
 
 type ExitPolicy struct {
@@ -290,6 +294,8 @@ type rawEngine struct {
 	ExitSourceAgeReport *bool `json:"exit_source_age_report"`
 	// a197: 선택 키 — 포인터인 이유는 위와 같음(키 없음과 명시 false 를 가름, 둘 다 false).
 	CancelExternalOppositeBuy *bool `json:"cancel_external_opposite_buy"`
+	// a218: 선택 키 — 포인터인 이유는 위와 같음(키 없음과 명시 false 를 가름, 둘 다 false).
+	ExitTrailingFloor *bool `json:"exit_trailing_floor"`
 }
 
 type rawExitPolicy struct {
@@ -373,6 +379,10 @@ func mergeEngine(cfg *Engine, raw *rawEngine) {
 	// a197: 같은 이유로 조기 반환 앞 — automation_gate 키가 없는 파일에서 토글이 조용히 무시되면 안 됨(design D8).
 	if raw.CancelExternalOppositeBuy != nil {
 		cfg.CancelExternalOppositeBuy = *raw.CancelExternalOppositeBuy
+	}
+	// a218: 같은 이유로 조기 반환 앞 — automation_gate 키가 없는 파일에서 토글이 조용히 무시되면 안 됨(design D6).
+	if raw.ExitTrailingFloor != nil {
+		cfg.ExitTrailingFloor = *raw.ExitTrailingFloor
 	}
 	if raw.AutomationGate == nil {
 		return

@@ -3,7 +3,7 @@ package journal
 // SchemaVersion is the schema version this build writes and understands. It is
 // stored in the database's PRAGMA user_version and mirrored, as text, in
 // schema_meta for human inspection.
-const SchemaVersion = 37
+const SchemaVersion = 38
 
 // migration is one forward step. The additive rules are not negotiable, because a
 // live account's order history is the thing being migrated:
@@ -175,6 +175,8 @@ var migrations = []migration{
 	{Version: 36, SQL: schemaV36},
 	// schemaV37 lives in a217_reapply.go: a217 REAPPLY 감사 동반 표(position_policy_reapply_events). 표 추가만 — 기존 표 · 행 무변.
 	{Version: 37, SQL: schemaV37},
+	// schemaV38 lives in a218_giveback.go: a218 눌림 첫 통과 동반 표(exit_giveback_marks). 표 추가만 — 기존 표 · 행 무변.
+	{Version: 38, SQL: schemaV38},
 }
 
 // schemaV1 is the initial schema.

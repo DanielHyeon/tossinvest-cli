@@ -104,3 +104,28 @@ N1 의 a150 쪽(a150 상향 + rung 승격 → 익절 소실, 기존 결함)은 �
 - 안전 불변식 §0: 통과 — 손절을 늦추는 경로 없음(D3 · D4 는 그 주기를 OFF 와 같게 만들거나 손절을 빠르게 함), 주문 · API 호출 추가 0,
   토글 flip · 배포 없음
 ```
+
+## 3.1 ~ 3.3 구현 기록(구현자 Opus, 2026-12-03)
+
+- RED(3.1, 커밋 `5df320007`): `analysis/tdd/red.txt` — (A0) HEAD 원문 + HEAD 기호만 쓰는 두 파일에서 6 · 6p · 15(다) 가 **동작 RED**(「같은 주기 손절 무장 안 됨 — requests=0」), 골든은 그 실행이 쓴
+  HEAD 출력(`cmp` 동일), (A) 시험 파일 전부 → 컴파일 RED, (B) 선언만 스텁 → 단언 RED 32 · 설계상 통과 11(이유는 red.txt 끝 절). 스크래치 사본에서만 돎.
+- 새 파일: `internal/app/engine/a218_trailing_floor.go`(상수 · D1 `raiseTrailingFloor` · D4 `dropBreachedAdmittedFloor` · D3 `trailingFloorMustYield` ·
+  `withoutTrailingFloor` · D2 `ladderFitBaseline`), `internal/app/engine/a218_giveback.go`(D5 엔진 쪽 · Context 전용 핸들 열기),
+  `internal/journal/a218_giveback.go`(v38 DDL · 전용 핸들 · tx · 단일 writer 예외 주석), `internal/exitpolicy/a218_scaled_price.go`(formatPrice 래퍼).
+  기존 함수 편집은 Pre-Edit 선언 목록과 같음(record 무편집 — 번들 삭제). 선언: 옵션 3 · 메모리 맵 · managed.trailing · Context 필드 · config 필드 2 ·
+  SchemaVersion 38 · migrations 원소 · audit · obs 상수, `schemas/config.schema.json` 의 `exit_trailing_floor`(a197 선례 — additionalProperties false 라 없으면
+  켠 설정 파일이 편집기 검증에 실패).
+- 구현 선택(설계가 정하지 않은 것):
+  (1) D3 재평가 = judgeX 안에서 「되돌린 m 으로 같은 함수를 다시 부름」(재귀 깊이 1 — 되돌린 m 에는 a218 표지가 없음). 평가 입력 · 복구 정책 · 표 교체 방어 ·
+      snapshotContext 를 모두 되돌린 m 으로 새로 만들어 「하한 판 evaluation · recovery policy 를 넘기지 않음」 이 구조로 보장됨.
+  (2) managed 새 필드는 구조체 하나(`trailingFloorMark{fitBaseline, raised, ownsFence}`) — 비교값 · 되돌림 값(fitBaseline)과 「a218 이 울타리를 세웠나」
+      (되돌릴 때 a150 울타리를 남기기 위함)를 함께 둠.
+  (3) 눌림 기록 대상 = 이번 주기 관리 목록 중 신원 오류 없음 ∧ 시세 있음(판정 진입 집계는 settleUnobserved 가 비우므로 쓰지 않음). 관측 시각 = 시세 FetchedAt,
+      없으면 주기 시각. 실패 줄 싱크는 새 옵션 `GivebackLog`(생산 = 엔진 로거, Log 는 생산 nil).
+  (4) 단일 writer 예외 주석은 journal.Open 본문(journal.go:170-174)이 아니라 새 파일 머리에 둠 — 본문 주석을 고치면 gate ⑤ 의 편집 함수가 됨.
+  (5) **INSERT OR IGNORE 는 CHECK 위반도 오류 없이 건너뜀**(design D5 문구 그대로 씀) — 임계 밖 값은 저장되지 않지만 오류도 아님. 엔진은 네 임계만 만듦
+      (시험 `TestA218GivebackMarksKeepTheFirstCrossingPerGeneration` 이 그 동작을 고정). PK 충돌만 무시하려면 `ON CONFLICT … DO NOTHING` 이 대안(Manager 판단).
+- 구조 핀 갱신: a163 렌더 해시 judge · judgeLadder · judgeRatchet(이유 주석 + `analysis/render-hash/judge-diff.txt`), a166 shapes.json NewContext
+  (`analysis/render-hash/newcontext-shape-diff.txt` — 렌더 도구 `shape.go.txt` 가 base 에서 커밋 값을 그대로 재현함을 확인). schema_test 표 목록 · a217 v37 상수 단언.
+- 시험 고정물 메모: a150 고정물로 관측자를 손으로 만들면 `ratchet` 설정 · `delayedSince` 맵이 비어 RATCHET 판정이 신원 오류로 거절되거나 정리 실패 경보에서
+  nil map 패닉이 남 → `a218AdmittedObserver` 가 둘을 채움. 6p 의 pending 은 intent 가 있어야 정리 갈래가 풂(intent 없는 발의는 「살아 있을 수 있는 발의」 로 보류 — 기존 동작).

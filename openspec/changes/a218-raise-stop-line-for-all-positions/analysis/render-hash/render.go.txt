@@ -1,0 +1,29 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"fmt"
+	"go/ast"
+	"go/parser"
+	"go/printer"
+	"go/token"
+	"os"
+)
+
+// a163 판정 핀과 같은 렌더(주석 미적재 · go/printer)로 수신자 ExitObserver 의 함수 하나를 찍음.
+func main() {
+	file, err := parser.ParseFile(token.NewFileSet(), os.Args[1], nil, 0)
+	if err != nil {
+		panic(err)
+	}
+	for _, decl := range file.Decls {
+		fd, ok := decl.(*ast.FuncDecl)
+		if !ok || fd.Name.Name != os.Args[2] || fd.Recv == nil {
+			continue
+		}
+		var buf bytes.Buffer
+		printer.Fprint(&buf, token.NewFileSet(), fd)
+		fmt.Printf("sha256 %x\n%s\n", sha256.Sum256(buf.Bytes()), buf.String())
+	}
+}
