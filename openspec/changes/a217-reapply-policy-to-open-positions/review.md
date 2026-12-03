@@ -406,3 +406,52 @@ P0 · P1 없음.
   `lower_confirmation_required`(transport · client), 콘솔 「보호선 하향 확인 필요」 문구. AMBIGUOUS · UNKNOWN 출처 행은 사실 문구. 변이 M20.
 - 새로 편집한 기존 함수 3 개(`writePositionPolicyRPCError` · `decodeRemoteError` · `Console.writePositionPolicyError`)의 번들은 **편집 뒤 생성**(사후 —
   WORKFLOW 「사후에 만들었으면 review.md 에 그렇게 적는다」). RED 원문 `analysis/tdd/red-r1.txt`(수정 전 생산 코드 사본 + 새 시험 → 7 FAIL).
+
+## gstack review (gstack `/review` 1 회 — 다른 컨텍스트, 2026-12-03, HEAD `99ba9c5b7`, base `dace86eac`)
+
+- 범위: `rtk proxy git diff dace86eac..HEAD` 전문(49,957 줄 — 그중 `internal/` 생산 코드 1,131 줄 diff 는 전부 읽음, openspec `analysis/` 산출물은 훑기만).
+  design §6~§10 · review r1 · r2 · 구현 리뷰 r1 · issues I1~I13 을 읽고 닫힌 항목은 다시 보고하지 않음.
+- 리뷰어: 핵심 패스(직접) + 전문가 7(testing · maintainability · security · performance · data-migration · state-machines · simplification)
+  + red team 1 + Claude 적대 패스 1(모두 별도 컨텍스트, 읽기 전용). Codex 외부 패스는 돌리지 않음(외부 커버리지 없음).
+  시험 파일 · 픽스처는 security · 적대 · red team 패스에서 요약 모드(`--stat`)로만 봄.
+- 시험: 선택 시험만 — `go test -count=1 -run 'TestA217|TestPositionPolicy|TestPositionManagement|TestUnsetDesired|TestDescriptorPins|TestDecodeRemote'`
+  (`positionpolicy` · `positionpolicyrpc` · `console`), journal `-run 'TestA217|TestPositionPolicy|TestReadopted|TestLateOldGeneration|TestExitEventsCarryLifecycle|TestReadOnlyPositionPolicies|TestLadderExitStateSnapshotsItsPolicyID|TestLegacyLadderNullPolicy|TestAdoptionPolicySnapshotSurvives|TestSchema|TestMigrat|TestKnownLegacyIdentity'`,
+  engine `-run 'TestA217|TestA163|TestPositionPolicy|TestReadoptCapability|TestA166ReadoptShares|TestARungTable|TestStoredPolicyWins|TestNewSelfOpenedState|TestA216Runtime'`
+  → 5 패키지 모두 `ok`. 전체 시험 · `make test-seams` · 게이트 미실행. 저장소 코드 무편집.
+- Gate edits(gstack-gate-diff): 14 listed, 7 eligible 모두 읽음, 발견 0 — a163 `record` 렌더 해시 갱신(근거 `analysis/render-hash/record-diff.txt`,
+  필드 하나) · console 시험 3 곳(OVERRIDE 버튼 제거 D7 에 맞춘 대상 변경, 엔진 진입 행 「버튼 없음」 단언은 오히려 강화) · schema 표 목록 +1 ·
+  EffectiveLabel 문구(D7). 완화 없음.
+
+### 요약 표
+
+| # | 심각도 | 요지 | 근거 | 처분 제안 |
+|---|---|---|---|---|
+| GS1 | P3 | 하향 위험 문구가 두 읽기 시점의 값을 섞음 — 「현재」 보호선은 유지 preview 의 `Before.Baseline`, 낮출 값은 별도 하향 preview 의 `AppliedProtection`. 하향 capability 는 하향 preview 의 Expected(나중 읽기)에 묶임 | `internal/console/templates_position_policy.go:108` `{{.Preview.Reapply.Before.Baseline}} → {{.Lower.AppliedProtection}}`, `internal/console/a217_reapply.go:117-134` | 템플릿을 `{{.Lower.Before.Baseline}}` 로 한 줄 수정(+ 시험 단언) — 선택. 아니면 issues.md 기록 |
+| GS2 | P3 | `readReapplyExitTx` 의 `sql.ErrNoRows` 갈래는 도달 불가 — `scanExitStateResult` 가 `ErrExitStateNotFound`(ErrNoRows 를 감싸지 않음)로 바꿔 돌려줌. exit 행 없는 MANAGED 편입 포지션의 REAPPLY 는 `ErrUnknownState` 가 아니라 분류 없는 오류로 나감 | `internal/journal/a217_reapply.go:86`, `internal/journal/exit_snapshot.go:602-603`, `internal/journal/apply_hook.go:102` | `errors.Is(err, ErrExitStateNotFound)` 로 수정 — 선택(fail-closed 는 이미 성립, 콘솔은 exit 행 없으면 버튼을 안 그림 `console/a217_reapply.go:41-43`) |
+| GS3 | P3 | 새 version 거부가 ambiguous_recovery 격리의 「1 회 재판정 기회」를 태울 수 있음 — `judge()` 가 기록 전에 stamp 하고, 기록 tx 가 version 이동으로 거부하면 `NeedsReJudgement()` 가 거짓이 되어 사람이 격리를 풀 때까지 그 포지션은 판정(손절 포함) 없음 | `internal/app/engine/exitloop.go:1036-1038`(stamp) · `:1452`(record), `internal/journal/exit_state.go:494-499`(a217 가드), `internal/journal/exit_snapshot.go:783-786` | 도달 경로는 OVERRIDE · INHERIT RPC 직접 호출뿐(REAPPLY 는 미해제 격리 전부를 쓰기 tx 에서 거부 — `exit_snapshot.go:831-832` `released_at IS NULL`, 콘솔은 OVERRIDE · INHERIT 버튼 없음). 수정 불요 — issues.md I3 에 「격리 중 OVERRIDE · INHERIT 는 version 거부로 재판정 기회를 태움」 한 줄 추가 권고 |
+| GS4 | ADVISORY | `containsString` 이 `slices.Contains`(go 1.25) 와 같음 | `internal/console/a217_reapply.go:106-113` | 선택(동작 무관) |
+
+P0 · P1 · P2 없음.
+
+### 다시 보고하지 않은 것(기존 처분과 같음)
+
+- 적대 패스 「상향 REAPPLY 가 현재가 위 보호선 → 다음 주기 전량 손절, 확인 없이 한 클릭」: design D4(「막지는 않는다 — 보수 방향」) · §7 F10(경고 기준 = 저장된
+  마지막 관측가)로 이미 결정됨. 저장 관측가가 현재가보다 높으면 경고가 안 뜨는 틈은 F10 의 「기준: 저장된 마지막 관측가」 문구가 고지함 — 확인 단계 추가는
+  사용자 결정 사항(규칙: 확인 마찰 추가 금지)이라 제안하지 않음.
+- red team 「version 거부 전에 `clearTheSymbol` 이 브로커 취소를 이미 보냄」(`exitloop.go:1420`): design M7 남은 위험 · issues I10 과 같은 내용(수용).
+
+### 확인한 전제(문제 없음 — 근거)
+
+- 생산 `RecordExitJudgementResult` 호출자는 `ExitObserver.record` 하나이고 늘 `LifecycleVersion` 을 실음. `managed.state` 는 `workingSet`
+  (`OpenExitStateResults` — versioned) 또는 `openState` → `OpenExitState` → `j.ExitState`(versioned) 에서만 만들어짐(`exitloop.go:655-672, 746`,
+  `exit_state.go:202`). 비versioned 읽기(`strategy_protection_read.go:173`, `account_views.go:274`, `exit_state.go:456` floor 비교)는 판정 version 원천이 아님.
+- lifecycle version 을 쓰는 곳은 `ApplyPositionPolicy` 뿐 — 엔진 스스로 version 을 옮겨 매 주기 거부되는 경로 없음.
+- capability: `LowersProtection()` 은 결속된 요청에서 읽음, 확인 누락은 미소비 거부, 3 초 notBefore. 브라우저 token 에 Reapply 필드 없음,
+  `bindReapplyExpectation` 이 클라이언트 Expected 를 버림(security 전문가 확인).
+- v37: 표 · 색인 추가만, FK 대상은 `position_policy_lifecycles` PK(position_id, adoption_generation), `exit_events.action` CHECK 없음(data-migration 확인).
+- 쓰기 tx 는 lifecycle CAS 로 쓰기 잠금을 잡은 뒤 exit 행을 읽고 Expected 와 통째 비교 → 판정 tx 와 끼어들 틈 없음.
+
+### 판정
+
+**blocker 없음** — 종결 진행 가능. GS1 · GS2 는 한 줄 수정 선택(하면 시험 1 개씩), GS3 는 issues.md I3 보강 권고, GS4 는 선택.
+확인 못 함: 전체 시험 · 게이트, 콘솔 재실측(4.3 산출물 신뢰), GS3 재현 탐침(코드 읽기 판정), Codex 외부 패스.
