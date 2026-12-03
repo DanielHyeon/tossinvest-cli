@@ -82,3 +82,9 @@ MUTANTS = [
     m("M34", "a218 이 a150 울타리를 덮어씀", [(TF, "\tm.trailing.fitBaseline = m.state.Baseline\n\tif m.floorExpectedState == nil {\n",
                                          "\tm.trailing.fitBaseline = m.state.Baseline\n\tif true {\n")]),
 ]
+
+# 보강 — M08 은 `trail` 미사용 컴파일 오류로만 잡혔음(동작 아님). 같은 변이를 컴파일되게 다시 냄.
+MUTANTS += [
+    m("M08b", "W 를 본전만으로(컴파일되는 판)", [(TF, "floor, err := riskcalc.MaxDecimal(floorBreakEven, trail)",
+                                          "floor, err := riskcalc.MaxDecimal(floorBreakEven, floorBreakEven)\n\t_ = trail")]),
+]
