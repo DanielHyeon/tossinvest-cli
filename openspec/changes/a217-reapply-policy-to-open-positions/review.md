@@ -307,3 +307,92 @@ M3 비교 집합에 `high_water` 가 있어, 새 고점이 주기마다 갱신�
 - 편집 표면에서 빠졌던 census: `internal/app/engine/a163_judgement_pin_test.go` 가 `ExitObserver.record` 의 주석 없는 렌더 해시를 굳힘
   (edit-surface (사) 「a163 은 무관」은 틀림). design M7 이 요구한 필드 한 줄 때문이므로 a189 선례대로 `record` 해시만 갱신하고 이유 · 전후 렌더
   diff 를 남김(`analysis/render-hash/record-diff.txt` — 바뀐 것은 ExitJudgement 리터럴의 `LifecycleVersion` 필드 하나). 맵(var) 편집이라 함수 번들 대상 아님.
+
+## 구현 적대 리뷰 r1 (다른 컨텍스트 — Opus, 2026-12-03, HEAD `c7de9b480`, base `dace86eac`)
+
+범위: `rtk proxy git diff dace86eac..HEAD -- '*.go' '*.tmpl' '*.html'`(22 파일, 2,666 줄) 전문 + design §6~§10 · specs · tasks · issues ·
+mutation ledger · render-hash. 시험은 `go test -count=1 -run TestA217 ./internal/{positionpolicy,journal,app/engine,console}`
+(56 통과)와 아래 탐침 1 개(`-overlay` 로만 주입 — 저장소 무편집)만 돌림. 전체 시험 · 게이트 미실행.
+
+### 요약 표
+
+| # | 심각도 | 요지 | 근거 |
+|---|---|---|---|
+| R1 | **P2** | v10 증거가 없는 legacy exit 행에 REAPPLY 하면 행이 손상(`partial_policy_tuple`)으로 바뀌어 엔진이 매 주기 격리 → 그 포지션의 손절 판정이 멈춤 | `internal/journal/a217_reapply.go:92,176-181`, `internal/journal/exit_snapshot.go:641,664`, `internal/app/engine/exitloop.go:673-686`, 탐침 실측 |
+| R2 | P3 | REAPPLIED exit 이벤트 `created_at` · `exit_states.updated_at` 가 커밋 시각이 아니라 preview 시각(`req.At`, 최대 5 분 전) | `internal/journal/position_policy.go:234`, `a217_reapply.go:195` |
+| R3 | P3 | 문구 2 건: 하향 REAPPLY 의 확인 누락 오류가 「해제·재편입의 위험 안내」로 나옴 · provenance AMBIGUOUS/UNKNOWN 인 MANAGED 행에도 「개시 때 정한 정책으로 끝까지 관리됨」 | `internal/console/position_policy.go`(`writePositionPolicyError` ErrConfirmationRequired 갈래), `internal/console/a217_reapply.go:24-26` |
+
+P0 · P1 없음.
+
+### R1 (P2) — legacy(v10 이전) exit 행의 REAPPLY 가 행을 손상시킴 → 손절 판정 정지
+
+- 증거(코드): `scanExitStateResult` 는 v10 증거 열이 전부 NULL 이면 손상이 아니라 `legacy_snapshot_absent` 로 읽음(`exit_snapshot.go:641`).
+  그래서 `readReapplyExitTx` 의 손상 거부(G7, `a217_reapply.go:92`)를 통과함. `finishReapplyTx` 의 UPDATE(`a217_reapply.go:176-181`)는
+  `snapshot_status='SEED'` · `policy_version` · `policy_digest` 를 쓰지만 **`position_generation` 은 건드리지 않음**(NULL 유지).
+  다음 읽기는 status 가 있으니 v10 행으로 읽히고 `!generation.Valid` → `partial_policy_tuple` 손상(`exit_snapshot.go:663-667`).
+- 증거(실측 탐침, 저장소 밖 `-overlay`): `a217Adopted(BALANCED)` → `TestKnownLegacyIdentityIsResolvedInMemoryWithoutBackfill` 와 같은 UPDATE 로
+  v10 17 열 NULL → `a217Reapply(..., HYBRID_50, false)`:
+  ```
+  before: n=1 corruption=<nil> reason="legacy_snapshot_absent"
+  reapply err=<nil>
+  after:  n=1 corruption=journal: exit snapshot is corrupt: partial policy tuple reason="partial_policy_tuple"
+  ```
+- 실패 시나리오: 엔진 작업 집합이 `result.Corruption != nil` 을 보고 `stored_snapshot_corrupt` 로 격리하고 판정에서 뺌
+  (`exitloop.go:673-686`). 격리를 풀어도 행은 그대로 손상이라 다음 주기에 다시 격리됨. REAPPLY 도 손상(G7) · 격리(F2)로 거부됨.
+  복구는 해제 → 재편입(보호 공백)뿐. 그동안 **그 포지션은 손절 판정이 없음**(안전 불변식 4). 콘솔은 이 행에 버튼을 그림
+  (`reapplyActions` 의 `PlanReapply` 가 legacy 를 가르지 않음).
+- 도달 가능성: v10(a042, 2026-08-01) 이전에 열렸고 그 뒤 한 번도 판정 기록이 없는 편입 exit 행만. 엔진은 쓸 수 있는 시세가 있는 주기마다
+  판정을 기록해 행을 v10 으로 채우므로 운영에 남아 있을 가능성은 낮음 — **운영 저널은 확인하지 않음**(접근 금지). 낮은 도달성 × 손절 정지
+  영향이라 P2.
+- 최소 수정: `readReapplyExitTx` 에서 v10 증거가 없는 행(`state.SnapshotStatus == ""` 또는 `state.PositionGeneration < 0`)을
+  `ErrUnknownState` 로 거부하고 아무것도 안 씀(fail-closed — 엔진이 한 주기 판정하면 다시 가능). 콘솔은 같은 조건이면 버튼 대신
+  「재적용 불가 — 아직 판정 기록 없음(다음 관측 뒤 다시)」. 시험 1 개(위 탐침을 거부 단언으로) + 변이 「legacy 거부 제거」.
+  (`position_generation` 을 `instance_seq` 로 채우는 방식은 판정이 만들지 않은 증거를 지어내므로 권하지 않음.)
+
+### R2 (P3) — 시각이 preview 시각
+
+`after.UpdatedAt = req.At`(`position_policy.go:234`)이고 `req.At` 은 엔진 `prepare` 가 preview 때 찍음. REAPPLY 는 이 값을
+`exit_states.updated_at` 과 REAPPLIED 이벤트 `created_at`(`a217_reapply.go:195`)에 씀. capability TTL 5 분 안에서 preview 와 apply 사이에
+진행 값을 안 바꾸는 이벤트가 기록되면 `AccountExitEvents`(created_at 정렬)에서 REAPPLIED 가 그보다 앞에 보임. 판정 · 가드가 이 시각을
+읽는 곳은 없음(rg `UpdatedAt` — 생산 소비자 0). lifecycle `updated_at` · READOPT 와 같은 관례라 감사 표기 문제만. 수정 불요 — issues.md 에
+한 줄이면 충분.
+
+### R3 (P3) — 문구
+
+(1) 하향 capability 를 확인 없이 내면 `ErrConfirmationRequired` → 「해제·재편입의 위험 안내를 확인한 뒤…」 — 하향을 말하지 않음.
+(2) `reapplyActions` 는 `!ExternalLifecycleEligible()` 이면 모두 `engineEntryPolicyNote` — AMBIGUOUS(entry+adoption) · UNKNOWN 행에는
+사실과 다른 문장. 동작 영향 없음(버튼 없음은 맞음).
+
+### 질문별 판정(문제 없음 — 근거)
+
+- **보호선 하향 경로**: 하향은 `PlanReapply` 의 `plan.LoweringAvailable && lower` 일 때만(`positionpolicy/a217_reapply.go` PlanReapply 끝),
+  `lower` 는 capability 에 묶인 `grant.request.Reapply.LowerProtection` 뿐. 콘솔 → 엔진 요청의 `LowerProtection` 은 서버측
+  `withReapplyLowerChoice` 만 넣고, 브라우저 선택 token(`policyTokenPayload`, HMAC)에는 Reapply 필드가 없음. `Apply` 는
+  `LowersProtection()` 이면 확인 없을 때 미소비 거부, `issueCapability` 는 3 초 notBefore. 브라우저가 정할 수 있는 것은 「어느 capability 를 낼지」와
+  confirm 뿐이고 둘 다 기존 위험 확인과 같은 수준. 하향 뒤 엔진 판정은 `EvaluateLadder` 가 입력 baseline 아래로 내리지 않음(ComputeProtectedStop).
+  변이 M1 · M4a · M4b 원문 확인 — 대상 줄을 실제로 바꿈.
+- **판정 생략 · 지연**: REAPPLY 행은 SEED · effective NULL 이라 다음 주기 `requiresFullJudgement` 가 참(`exitloop.go:1201`) — 거부된 판정은
+  「line 불변이라 재발의 안 함」(a084 D9) 함정에 걸리지 않음. heartbeat(`RefreshExitObservation`)는 effective nil 이면 Conflict 로 무시.
+  M2 거부는 한 주기 지연(issues I10, 수용).
+- **version 가드 우회 · 반복 거부**: `position_policy_lifecycles` 쓰기는 `ApplyPositionPolicy` 한 곳뿐(rg) — 엔진 자신은 version 을 안 올려
+  운영자 명령 없이 반복 거부되는 경로 없음. 엔진 읽기(`exitStateVersionedSelect` 의 최신 generation `version`, 없으면 0)와 기록 tx 읽기
+  (`exit_state.go:482` 같은 정렬 · ErrNoRows → 0)가 같은 행. `managed.state` 를 만드는 곳은 `workingSet` 뿐이고 openState 는
+  `OpenExitState` → `j.ExitState`(versioned)로 끝남. 생산 `recordExitJudgementTx` 호출자는 `ExitObserver.record` 하나(rg) — nil 은 생산에
+  없음. `floorExpectedState` 비교는 열 단위라 새 필드 영향 없음. `OpenExitStates`(비versioned)는 생산 호출자 0.
+- **REAPPLY tx 원자성 · 순서**: lifecycle CAS 쓰기(쓰기 잠금 획득) → 같은 tx 에서 exit 행 읽기 · 손상 · 격리(instance_seq) · 기대값 비교 →
+  `completed=0` 조건 UPDATE(영향 1 행 단언) → REAPPLIED 이벤트 → 동반 감사 → commit. 읽기가 쓰기 잠금 뒤라 판정 tx 와 끼어들 틈 없음.
+  `Apply` 의 `result != grant.after` 는 previewPositionPolicy 결정적 재계산이라 일치.
+- **v37**: `CREATE TABLE` + `CREATE INDEX` 만, 기존 표 무편집, FK 는 `position_policy_events` 와 같은 부모 키. lifecycle 행 DELETE 경로 0(rg).
+- **REAPPLIED 이벤트**: `proposed_intent_id` 빈 값이라 a166 origin · a207 압축 · trade outcome 의 intent 기반 질의에 안 잡힘, 증거 열 NULL.
+- **대상 규칙**: 엔진 진입 거부(`ExternalLifecycleEligible` = adoption ∧ ¬entry = `Position.Adopted()` 와 같은 분류), RATCHET 거부, 같은 정책
+  거부, 사본 행 → `floorOnlyLadder`(모든 PartialRatio 0 ∧ ¬FinalTakeFull), FinalTakeFull 은 `EvaluateLadder` 가 `returnPct >= target` 로
+  최고 rung 까지 한 번에 올리므로 +6.0% 경계 포함 거부. OVERRIDE 는 `CommonPolicyByID`(3 개) 그대로(M15).
+- **콘솔**: OVERRIDE · INHERIT 버튼 0, 타이핑 확인 없음(체크박스만), 경고 문구는 F10 그대로.
+- **변이가 닿는가**: M6 · M7 · M8 · M11 · M11b 원문을 대조 — 각 old 문자열이 생산 코드의 그 판정 줄이고 첫 실패가 행동 시험.
+- **a163 핀 갱신**: `record-diff.txt` 의 전후 렌더 차이는 `LifecycleVersion: &m.state.LifecycleVersion` 필드 하나 — 정당.
+- **토글 OFF = upstream**: REAPPLY 는 운영자 명령으로만 돎. 가드는 명령이 없으면 version 이 안 움직여 무동작. (UI 버튼 · 문구 변화는 토글과 무관.)
+
+### 판정
+
+**조건부 통과** — R1(P2) 수정(fail-closed 거부 + 시험 + 변이) 뒤 종결 진행 권고. R2 · R3 은 issues.md 기록 또는 문구 수정(선택).
+확인 못 함: 운영 저널에 legacy exit 행이 실제로 있는지(R1 도달성), 콘솔 실측(4.3 산출물 신뢰, 재실측 안 함), 기존 시험 전체(미실행).
