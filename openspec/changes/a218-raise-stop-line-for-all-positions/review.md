@@ -25,3 +25,14 @@
 | P3-6 메모리 집합 정리 | 수용 | D5 |
 
 N1 의 a150 쪽(a150 상향 + rung 승격 → 익절 소실, 기존 결함)은 이 change 에서 고치지 않고 issues 후보(D4 마지막).
+
+## 1.3 결과에 따른 Manager 결정(2026-12-03)
+
+원문: `analysis/edit-surface.md`(커밋 7c9adf906 · 6376bd7bb).
+
+| 항목 | 사실 | 결정 |
+|---|---|---|
+| (가) 정규화 | 「CanonicalDecimal · 호가 처리」 관례 없음, 기존 baseline 은 평가기 `formatPrice` | D1: 같은 `formatPrice` 관례, 호가 정규화 없음(대체 주문가 갈래는 생산 경로에서 미도달 — issues 후보) |
+| (나) D2 비교값 | `floorExpectedState.Baseline` 과 비교하면 a150 포지션 판정이 멈춤 | D2: a218 하한 넣기 전 값(a150 반영 후)과 비교, `managed` 필드 하나를 D3 되돌림과 공유 |
+| (사) D5 기한 | context 기한이 busy 대기를 못 끊음(250 ms → 4.5 s) | D5: busy 대기 ≤ 50 ms 연결, 바쁘면 그 주기 버림. 구조화 로그는 보존(10 MB × 3, 재배포 소실) 때문에 기각 — 사용자 결정 ④(표) 유지 |
+| D8 REAPPLY 하향 | 승인된 하향도 다음 주기 하한이 다시 올림 | D8 에 고지 문구, 사용자 보고 |
