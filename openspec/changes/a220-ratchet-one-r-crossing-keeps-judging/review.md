@@ -43,4 +43,22 @@ r1 · r2 처분 반영 뒤 freeze. P1 0(두 회차). 리뷰 회차 상한(2) 도
 - **토글 무관 동작 변화**: N2 · N2b · N2c 주기가 격리 → 판정 계속(토글 OFF · ON 모두), 같은 단계 · 목표만 후퇴 쌍은 격리 → 저장 후보 유지(경보 없음, design r1 P2-2), 개정 2 이하 `ambiguous_recovery` 활성 격리(관리 중 포지션)는 한 번 재판정.
 - **스키마 · 마이그레이션**: 없음(schema 38 그대로).
 - **롤백**: a219 이미지 핀 `f323748d7dee`(schema 38) — 백업 복원 불필요. 개정 3 이 찍은 격리 행은 개정 2 빌드에서 `NeedsReJudgement` = false(3 < 2 아님)라 재판정 없이 격리 유지(fail-closed 방향).
+  롤백 시 a220 이 기록한 N2 · N2b · N2c 모양 exit_events 는 개정 2 재선택(`internal/journal/exit_snapshot.go:502` `SelectRecoverySnapshot`)이 거부해 콘솔 계좌 이력 · 주문 링크에서 `invalid_event_evidence` 로 보임(`internal/journal/account_views.go:350,562`) — 표시만, 판정 경로 무관. 반대로 개정 2 이벤트는 개정 3 에서 결과 동일(구현 리뷰어 격자 219,240 쌍 중 다른 것 0, 4.3 적대적 P3-1).
 - **금지 유지**: 실계좌 주문 자동 시험 0, 픽스처 합성 값만, 운영 config · 저널 · 콘솔 접근 0, 새 가드 0.
+
+## 구현 리뷰 (tasks 4.3, 2026-12-04, 구현 HEAD `0b00906c7` · design 정정 `0b32c619b`)
+
+- **적대적 리뷰**: BLOCKER 0 · P2 1 · P3 3.
+- **gstack review**: P1 0 · P2 1 · P3 2 + 적대적 P2 중복 확인.
+- 처분은 Manager 지시(2026-12-04)를 옮긴 것. 리뷰 원문은 Manager 쪽에 있고 이 디렉터리에는 없음.
+
+| 지적 | 내용 | 처분 | 반영 |
+|---|---|---|---|
+| 적대적 P2 · gstack 중복 | 다음 목표 비교를 문자열 비교로 바꾼 변이 X1(`return strings.Compare(at, bt), nil`)이 선택 시험 전체를 통과 — 시험 값이 같은 자릿수 | 수용 | 순수 시험 1 에 자릿수 경계 전진 쌍(9900 → 10080 · 99.5 → 100.1) 단언. 변이 원장 M13 = X1: 수리 전(`0b32c619b`) SURVIVED → 수리 뒤 CAUGHT(`analysis/mutation/m13-before.*` · `ledger.*`) |
+| gstack P2 | 엔진 시험 9 · C6 대조가 손절을 67000(초기 손절 아래)에서만 단언 — 1.0R 통과 뒤 보호선(70351.4)과 초기 손절 사이 무장을 안 잼 | 수용 | N2 · C6 끝 주기를 69000 둘째 관측으로 바꾸고 그 주기 `sell x10` · `BASELINE_BREACH_EXIT` 단언(토글 OFF · ON 둘 다) |
+| 적대적 P3-3 | 엔진 시험 `compareDecimalText` 가 float64 비교 | 수용 | `riskcalc.CompareDecimal` 로 |
+| 주석 | (a) `recovery.go` 개정 이력 D2 절에 「양쪽 rung 미활성」 한정이 걸리지 않음 (b) `compareRecoveryStage` doc 에 같은 level 하위 단계 언급 없음 (c) `a218_trailing_floor.go` `trailingFloorMustYield` doc (b) 의 「OFF 에도 거부되는 1.0R 통과 주기」 가 a220 뒤 사실과 다름 | 수용 | doc 주석 셋, 함수 본문 밖 · 줄 수 유지. check_analysis required 3 그대로 |
+| 적대적 P3-1 | 롤백 시 a220 이벤트 표시 | 수용 | 위 Pre-Edit 「롤백」 에 한 줄 |
+| 적대적 X2 · X3 생존 | 변이 생존 | 기각 | 정직 출력 동등 |
+| 부분익절 다음 주기 한 주기 손절 지연 | 관찰 | issues | 기존 C6 와 같음 — `issues.md` |
+| 같은 단계 목표만 후퇴 쌍이 저장 후보를 조용히 유지 | 관찰 | 수용분 | design r1 P2-2 에서 이미 수용(시험 6b) |
