@@ -238,6 +238,9 @@ type ExitObserverOptions struct {
 	// OpenOrders 는 그 단계가 종목의 미체결 목록을 읽는 판독기임(a197 D4). 생산 배선이 execgw.OfficialOrders 로 덮음.
 	// nil 이면 토글이 켜져 있어도 「읽지 못함」 — 취소 0.
 	OpenOrders execgw.OrderPager
+	// Sellable 은 확정 거절된 보호 손절 뒤 주기 끝에 종목의 매도가능 수량을 읽는 판독기임(a225 design D2). 생산 배선(Context.ExitObserver)이
+	// 엔진의 공식 판독기로 호출자 값과 무관하게 덮음. nil 이면 판독 실패로 처리 — 상한 0 = 종전 동작.
+	Sellable SellableReader
 
 	// AccountRef scopes everything. Required.
 	AccountRef string
@@ -357,6 +360,15 @@ type ExitObserver struct {
 	// quoteCurrencyWarned 는 a222 꼬리표만 엇갈린 시세 경고의 포지션별 래치임(연속 구간마다 한 줄). 같은 goroutine 소유 — 잠금 없음.
 	// 메모리 — 재시작하면 비어 다시 한 줄 씀.
 	quoteCurrencyWarned map[string]bool
+	// sellableQueue 는 보호 손절이 dispatch_rejected_by_broker 로 확정 거절된 포지션임(a225 D1) — 판정 경로는 넣기만 하고 주기 끝 단계가 꺼내 읽음.
+	// sellableMemo 는 그 판독의 기억(포지션 id → 세대 · 정수 매도가능 · 요청 시각, D3), sellableReadAt 은 포지션별 마지막 판독 요청 시각(D2 간격),
+	// sellableWarned 는 warn 줄의 stage · 포지션별 연속 구간 래치(D7). 같은 goroutine 소유 — 잠금 없음. 메모리 — 재시작하면 잃음(종전 동작).
+	sellableQueue  []externalBuyItem
+	sellableMemo   map[string]sellableMemory
+	sellableReadAt map[string]time.Time
+	sellableWarned map[string]bool
+	// sellableLines 는 이 주기의 a225 warn 줄 대기열임(리뷰 r1 P1-1) — submit 은 넣기만 하고 주기 끝 단계가 줄마다 recover 안에서 씀(a129 규칙).
+	sellableLines []sellableLine
 }
 
 // NewExitObserver validates the wiring and snapshots the common selection used
@@ -1585,13 +1597,15 @@ func (o *ExitObserver) submit(ctx context.Context, m managed, proposal exitpolic
 	quantity, intentID, observed string, provenance journal.ExitDecisionProvenance) error {
 	// 보호/익절 구분은 호출자가 넘김 — applyFloor 는 제안이 손절인지 모름(a091 D2). 반환값은 그 구분과 무관함.
 	choice := exitLimitPrice(o.clk.Now(), m, proposal, observed, o.opts.lowerLimitBoard)
-	submitQuantity, capped, err := o.applyFloor(ctx, m, quantity, isProtective(proposal))
+	submitQuantity, capped, floorApplies, err := o.applyFloor(ctx, m, quantity, isProtective(proposal))
 	if err != nil {
 		// a129: 하한 산술 실패 — 해제 없음, 줄은 주기 끝에 씀(이하 모든 갈래 같음: noteExitOrder 는 대기열에 넣기만 함).
 		o.noteExitOrder(obs.EventOrderNotDispatched, true, true, false,
 			exitOrderLineFor(m, proposal, quantity, intentID, observed, choice, false).because(exitOrderFloorArithmeticFailed))
 		return err
 	}
+	// a225 D3 · D5 · D6: 매도가능 상한 자리 — 확정 하한 뒤 · 주문 줄 · Guardian 앞 한 곳(메모리만 읽음, 브로커 조회 0). 기억 · 대기열 소비도 여기서.
+	submitQuantity, capped = o.capAtSellable(m, proposal, submitQuantity, capped, floorApplies)
 	line := exitOrderLineFor(m, proposal, submitQuantity, intentID, observed, choice, capped)
 	if isZeroQuantity(submitQuantity) {
 		// The confirmed floor authorises nothing — an absent or stale snapshot
@@ -1698,6 +1712,10 @@ func (o *ExitObserver) submit(ctx context.Context, m managed, proposal exitpolic
 		// a197 D1: 보호 손절이 반대 미체결로 확정 거절되면 주기 끝의 외부 매수 치우기에 넘김 — 여기서는 넣기만 함(브로커 호출 0).
 		if externalBuyOpens(proposal, out) {
 			o.noteExternalBuyBlock(m)
+		}
+		// a225 D1: 보호 손절이 dispatch_rejected_by_broker 로 확정 거절되면 주기 끝 매도가능 판독에 넘김 — 넣기만 함(브로커 호출 0).
+		if sellableCapOpens(proposal, out) {
+			o.noteSellableRefusal(m)
 		}
 		refusal := obs.EventOrderNotDispatched
 		if out.State == journal.StateFailedConfirmed {
@@ -1868,9 +1886,10 @@ func (o *ExitObserver) clearTheSymbol(ctx context.Context, m managed, withPendin
 // re-derives the same proposal from it, under the same level, from the ledger.
 //
 // protective 는 보고의 등급만 가름(a091) — 보호 청산이 0주로 깎이면 알림 켜진 엔진에서 critical 로 보고함. 반환값은 protective 와 무관함.
-func (o *ExitObserver) applyFloor(ctx context.Context, m managed, quantity string, protective bool) (string, bool, error) {
+// 셋째 반환값 applies 는 확정 하한이 이 제출에 적용됐는지(하한을 세우지 못한 RECONCILE 포함)임 — a225 상한을 쓸지 가름(design D6). 판독만, 수량 무관.
+func (o *ExitObserver) applyFloor(ctx context.Context, m managed, quantity string, protective bool) (string, bool, bool, error) {
 	if o.opts.Floor == nil {
-		return quantity, false, nil
+		return quantity, false, false, nil
 	}
 	floor, applies, err := o.opts.Floor.ConfirmedFloor(ctx, m.position.Market, m.position.Symbol)
 	if err != nil {
@@ -1880,28 +1899,28 @@ func (o *ExitObserver) applyFloor(ctx context.Context, m managed, quantity strin
 		o.reportZeroFloor(ctx, m, zeroFloor{
 			cause: classifyZero(ctx, riskcalc.ConfirmedFloor{}, err), proposed: quantity, protective: protective, err: err,
 		})
-		return "0", true, nil
+		return "0", true, true, nil
 	}
 	if !applies {
-		return quantity, false, nil
+		return quantity, false, false, nil
 	}
 	cmp, err := riskcalc.CompareDecimal(floor.Quantity, quantity)
 	if err != nil {
-		return "", false, fmt.Errorf("engine: comparing the confirmed floor of %s: %w", m.position.Symbol, err)
+		return "", false, true, fmt.Errorf("engine: comparing the confirmed floor of %s: %w", m.position.Symbol, err)
 	}
 	if cmp >= 0 {
-		return quantity, false, nil
+		return quantity, false, true, nil
 	}
 	remainder, err := riskcalc.SubDecimal(quantity, floor.Quantity)
 	if err != nil {
-		return "", false, fmt.Errorf("engine: sizing the capped remainder of %s: %w", m.position.Symbol, err)
+		return "", false, true, fmt.Errorf("engine: sizing the capped remainder of %s: %w", m.position.Symbol, err)
 	}
 	if isZeroQuantity(floor.Quantity) {
 		// 한 주도 나가지 않는 캡 — 「일부만 나갔다」는 거짓이고, 보호 청산이면 실패로 보고함(a091). 반환값은 부분 캡과 같은 모양.
 		o.reportZeroFloor(ctx, m, zeroFloor{
 			cause: classifyZero(ctx, floor, nil), proposed: quantity, protective: protective, floor: floor,
 		})
-		return floor.Quantity, true, nil
+		return floor.Quantity, true, true, nil
 	}
 	o.alert(ctx, obs.Event{
 		Type:  obs.EventExitProposalCapped,
@@ -1919,7 +1938,7 @@ func (o *ExitObserver) applyFloor(ctx context.Context, m managed, quantity strin
 			"floor_bound":     floor.Bound,
 		},
 	})
-	return floor.Quantity, true, nil
+	return floor.Quantity, true, true, nil
 }
 
 // sellIntent renders the order a proposal becomes.

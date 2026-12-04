@@ -1,0 +1,13 @@
+HEAD 3edf89c6a7fb436978394b8af8b04cbff2809584
+worktree sha before {'internal/app/engine/exit_order_log.go': '94bad31f75f709d72dd691ef4e8f4629e0939554b2a9110230bdad7a12d2f6fb', 'internal/app/engine/exitloop.go': '74a7d712cbd434452f030d3fb966abe1691b64b06e4958eae9d09960ec792f79', 'internal/app/engine/exitwiring.go': '87f6bb2de4d58390ce380534110d7aa00d0798c524b813522a9dd2404ad51e2c', 'internal/app/engine/a225_sellable_cap.go': 'baecd1a1b6b84d7324ee6671511a33889b5652d3019f041e04ad3963b1213350'}
+copy mutcopy-4192460
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	77.109s
+control ok=True failed=[]
+--- FAIL: TestA225TheSubmitPathLinesAreWrittenAfterThePlace (0.59s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	73.004s
+R1 CAUGHT failed=['TestA225TheSubmitPathLinesAreWrittenAfterThePlace']
+--- FAIL: TestA225APanickingSinkDoesNotStopTheStop (0.59s)
+--- FAIL: TestA225APanickingSinkStaysInsideTheStage (0.58s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	71.894s
+R2 CAUGHT failed=['TestA225APanickingSinkDoesNotStopTheStop', 'TestA225APanickingSinkStaysInsideTheStage']
+worktree sha after {'internal/app/engine/exit_order_log.go': '94bad31f75f709d72dd691ef4e8f4629e0939554b2a9110230bdad7a12d2f6fb', 'internal/app/engine/exitloop.go': '74a7d712cbd434452f030d3fb966abe1691b64b06e4958eae9d09960ec792f79', 'internal/app/engine/exitwiring.go': '87f6bb2de4d58390ce380534110d7aa00d0798c524b813522a9dd2404ad51e2c', 'internal/app/engine/a225_sellable_cap.go': 'baecd1a1b6b84d7324ee6671511a33889b5652d3019f041e04ad3963b1213350'}

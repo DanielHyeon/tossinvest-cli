@@ -1,0 +1,9 @@
+HEAD 9f7ce8a90f4e3707ce8cc1a84c45a6a7ac6fee57
+worktree sha before {'internal/app/engine/a225_sellable_cap.go': 'b5ef6bc2b22441dfa0e6915fa2649feb3e2a5ccda100c9a1f52a70053e08747c', 'internal/app/engine/exitwiring.go': '87f6bb2de4d58390ce380534110d7aa00d0798c524b813522a9dd2404ad51e2c', 'internal/app/engine/exit_order_log.go': '94bad31f75f709d72dd691ef4e8f4629e0939554b2a9110230bdad7a12d2f6fb', 'internal/app/engine/exitloop.go': '74a7d712cbd434452f030d3fb966abe1691b64b06e4958eae9d09960ec792f79'}
+copy mutcopy-837634
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	75.292s
+control ok=True failed=[]
+--- FAIL: TestA225EveryUnusedExpiryIsCounted (0.30s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	75.270s
+G1 CAUGHT failed=['TestA225EveryUnusedExpiryIsCounted']
+worktree sha after {'internal/app/engine/a225_sellable_cap.go': 'b5ef6bc2b22441dfa0e6915fa2649feb3e2a5ccda100c9a1f52a70053e08747c', 'internal/app/engine/exitwiring.go': '87f6bb2de4d58390ce380534110d7aa00d0798c524b813522a9dd2404ad51e2c', 'internal/app/engine/exit_order_log.go': '94bad31f75f709d72dd691ef4e8f4629e0939554b2a9110230bdad7a12d2f6fb', 'internal/app/engine/exitloop.go': '74a7d712cbd434452f030d3fb966abe1691b64b06e4958eae9d09960ec792f79'}

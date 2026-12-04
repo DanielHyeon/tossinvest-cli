@@ -1,0 +1,13 @@
+HEAD 22f725e253a1b57254897fe2c0394eaf02483cba
+worktree sha before {'internal/app/engine/exitwiring.go': '87f6bb2de4d58390ce380534110d7aa00d0798c524b813522a9dd2404ad51e2c', 'internal/app/engine/exit_order_log.go': '94bad31f75f709d72dd691ef4e8f4629e0939554b2a9110230bdad7a12d2f6fb', 'internal/app/engine/exitloop.go': '2fb0c7eec46f8a3130f8e5b70b3912296a4a65aa97fca41b4fa7914e49b4d861', 'internal/app/engine/a225_sellable_cap.go': '371cb430189b700ab60090f63bc99dd837d24a573488777684e2eb8d87ce50c9'}
+copy mutcopy-3585586
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	74.242s
+control ok=True failed=[]
+--- FAIL: TestA225TheCapKeepsTheJudgedQuantityOutsideItsRule (0.00s)
+--- FAIL: TestA225TheCapOnlyLowersAndNeverZeroes (2.52s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	70.294s
+M4 CAUGHT failed=['TestA225TheCapKeepsTheJudgedQuantityOutsideItsRule', 'TestA225TheCapOnlyLowersAndNeverZeroes']
+--- FAIL: TestA225TheLongestUnreadPositionIsReadFirst (0.56s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	70.522s
+N2 CAUGHT failed=['TestA225TheLongestUnreadPositionIsReadFirst']
+worktree sha after {'internal/app/engine/exitwiring.go': '87f6bb2de4d58390ce380534110d7aa00d0798c524b813522a9dd2404ad51e2c', 'internal/app/engine/exit_order_log.go': '94bad31f75f709d72dd691ef4e8f4629e0939554b2a9110230bdad7a12d2f6fb', 'internal/app/engine/exitloop.go': '2fb0c7eec46f8a3130f8e5b70b3912296a4a65aa97fca41b4fa7914e49b4d861', 'internal/app/engine/a225_sellable_cap.go': '371cb430189b700ab60090f63bc99dd837d24a573488777684e2eb8d87ce50c9'}

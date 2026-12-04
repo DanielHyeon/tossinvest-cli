@@ -1,0 +1,2 @@
+Change 'a225-a-stop-does-not-oversell-working-sells' is valid
+strict rc=0

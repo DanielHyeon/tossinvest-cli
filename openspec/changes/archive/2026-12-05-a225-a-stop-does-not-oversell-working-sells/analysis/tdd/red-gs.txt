@@ -1,0 +1,40 @@
+# a225 gstack 리뷰 수리 RED — HEAD 650e31efc 생산 코드 + 시험 3 개 변경(a225_sellable_cap_test.go)
+# 결과: 최상위 FAIL 1 · PASS 2, rc 1
+#  - P3-A TestA225EveryUnusedExpiryIsCounted: FAIL(expired lines = 1, want 2) — 원래 실패
+#  - P3-C TestA225TheRemainderGoesOutAfterTheCappedStopFills: PASS — 회귀 · 대조 시험(a225 이전부터 있던 레벨 소비 규칙을 못 박음, RED 대상 아님)
+#  - P3-D TestA225RefusalsOutsideTheOpenConditionReadNothing: PASS — 공허 통과를 막는 제출 단언 추가(가드 강화, RED 대상 아님)
+
+=== RUN   TestA225RefusalsOutsideTheOpenConditionReadNothing
+=== RUN   TestA225RefusalsOutsideTheOpenConditionReadNothing/not_dispatched
+    a225_sellable_cap_test.go:453: cycle placed=[005930 sell x10] rejected_total=0 reads_total=0 err=<nil>
+    a225_sellable_cap_test.go:454: cycle placed=[005930 sell x10] rejected_total=0 reads_total=0 err=<nil>
+=== RUN   TestA225RefusalsOutsideTheOpenConditionReadNothing/opposite_pending
+    a225_sellable_cap_test.go:453: cycle placed=[005930 sell x10] rejected_total=1 reads_total=0 err=<nil>
+    a225_sellable_cap_test.go:454: cycle placed=[005930 sell x10] rejected_total=2 reads_total=0 err=<nil>
+=== RUN   TestA225RefusalsOutsideTheOpenConditionReadNothing/broker_auth_refusal
+    a225_sellable_cap_test.go:453: cycle placed=[005930 sell x10] rejected_total=1 reads_total=0 err=<nil>
+    a225_sellable_cap_test.go:454: cycle placed=[005930 sell x10] rejected_total=2 reads_total=0 err=<nil>
+=== RUN   TestA225RefusalsOutsideTheOpenConditionReadNothing/in_doubt
+    a225_sellable_cap_test.go:453: cycle placed=[005930 sell x10] rejected_total=0 reads_total=0 err=<nil>
+    a225_sellable_cap_test.go:454: cycle placed=[] rejected_total=0 reads_total=0 err=<nil>
+--- PASS: TestA225RefusalsOutsideTheOpenConditionReadNothing (1.13s)
+    --- PASS: TestA225RefusalsOutsideTheOpenConditionReadNothing/not_dispatched (0.29s)
+    --- PASS: TestA225RefusalsOutsideTheOpenConditionReadNothing/opposite_pending (0.29s)
+    --- PASS: TestA225RefusalsOutsideTheOpenConditionReadNothing/broker_auth_refusal (0.29s)
+    --- PASS: TestA225RefusalsOutsideTheOpenConditionReadNothing/in_doubt (0.26s)
+=== RUN   TestA225EveryUnusedExpiryIsCounted
+    a225_sellable_cap_test.go:723: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:724: cycle placed=[] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:725: cycle placed=[005930 sell x10] rejected_total=2 reads_total=2 err=<nil>
+    a225_sellable_cap_test.go:726: cycle placed=[] rejected_total=2 reads_total=2 err=<nil>
+    a225_sellable_cap_test.go:731: expired lines = 1, want 2 (one per unused memory)
+--- FAIL: TestA225EveryUnusedExpiryIsCounted (0.31s)
+=== RUN   TestA225TheRemainderGoesOutAfterTheCappedStopFills
+    a225_sellable_cap_test.go:740: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:741: cycle placed=[005930 sell x6] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:755: cycle placed=[005930 sell x4] rejected_total=1 reads_total=1 err=<nil>
+--- PASS: TestA225TheRemainderGoesOutAfterTheCappedStopFills (0.32s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	1.768s
+FAIL
+rc=1

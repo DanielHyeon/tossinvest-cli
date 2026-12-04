@@ -1,0 +1,1184 @@
+# a225 3.2 GREEN · 4.2 선택 시험
+#
+# 3.2 GREEN(병합 전, 커밋 c859998ea 의 트리): a225 시험 무태그 28 top-level PASS rc 0 · tossos_testseams 28 PASS rc 0 — RED 의 FAIL 20 top-level · 10 subtest 가 모두 PASS 로 바뀜.
+# 4.2(병합 f46b7d90a · N2 시험 추가 22f725e25 뒤 트리): -run '^(TestA225|TestA087SubmitUsesOneChoice|TestA092ExitObserverGetsRecordOnly|TestA197|TestA129|TestA091|TestA221)' ./internal/app/engine/
+#   무태그 PASS 119 · FAIL 0 · rc 0 (TestA225 29) / tossos_testseams PASS 121 · FAIL 0 · rc 0 (TestA225 29)
+# 영향 패키지 43 개: analysis/verify/pkg-*-3.3.txt. make lint rc 0(analysis/verify/lint-4.2.txt). strict rc 0.
+
+## 무태그 원문
+=== RUN   TestA087SubmitUsesOneChoiceAndMarksOnlyAfterPlace
+--- PASS: TestA087SubmitUsesOneChoiceAndMarksOnlyAfterPlace (0.00s)
+=== RUN   TestA197TheStageOpensOnlyOnAProtectiveOppositePendingRefusal
+--- PASS: TestA197TheStageOpensOnlyOnAProtectiveOppositePendingRefusal (0.00s)
+=== RUN   TestA197TheItemMustStillBeTheSameOpenInstance
+--- PASS: TestA197TheItemMustStillBeTheSameOpenInstance (0.00s)
+=== RUN   TestA197OnlyAnUnfinishedRecordedCancelHoldsTheSymbol
+--- PASS: TestA197OnlyAnUnfinishedRecordedCancelHoldsTheSymbol (0.00s)
+=== RUN   TestA197TheUnclearedAlertSaysWhatReleasesTheStop
+--- PASS: TestA197TheUnclearedAlertSaysWhatReleasesTheStop (0.00s)
+=== RUN   TestA197TheRefusalBodyNamesWhoRefused
+--- PASS: TestA197TheRefusalBodyNamesWhoRefused (0.00s)
+=== RUN   TestA197TheSpecShapedOpenRowIsRead
+--- PASS: TestA197TheSpecShapedOpenRowIsRead (0.00s)
+=== RUN   TestA225TheQueueOpensOnlyOnAProtectiveDispatchRejection
+--- PASS: TestA225TheQueueOpensOnlyOnAProtectiveDispatchRejection (0.00s)
+=== RUN   TestA225TheCapUsesTheMemoryOnce
+--- PASS: TestA225TheCapUsesTheMemoryOnce (0.00s)
+=== RUN   TestA225ATakeProfitConsumesTheMemoryButIsNotCapped
+--- PASS: TestA225ATakeProfitConsumesTheMemoryButIsNotCapped (0.00s)
+=== RUN   TestA225TheCapKeepsTheJudgedQuantityOutsideItsRule
+--- PASS: TestA225TheCapKeepsTheJudgedQuantityOutsideItsRule (0.00s)
+=== RUN   TestA225TheCapSitsAfterTheFloorAndBeforeTheGuardian
+--- PASS: TestA225TheCapSitsAfterTheFloorAndBeforeTheGuardian (0.00s)
+=== RUN   TestA225TheStageRunsAfterA197AndBeforeTheLoggerReturn
+--- PASS: TestA225TheStageRunsAfterA197AndBeforeTheLoggerReturn (0.00s)
+=== RUN   TestA225TheReadGoesThroughTheRetrierUnderADeadline
+--- PASS: TestA225TheReadGoesThroughTheRetrierUnderADeadline (0.00s)
+=== RUN   TestA091TheAugustSecondReplay
+=== RUN   TestA091TheAugustSecondReplay/(i)_alerts_on,_working_transport
+    a091_replay_test.go:108: measured: {pendingNew:0 allRows:0 sends:1 latched:false mode:NORMAL undeliveredLines:0 noPublisherLines:0}
+=== RUN   TestA091TheAugustSecondReplay/(ii)_alerts_on,_failing_transport
+    a091_replay_test.go:116: measured: {pendingNew:1 allRows:1 sends:13 latched:true mode:ENTRY_BLOCKED undeliveredLines:1 noPublisherLines:0}
+=== RUN   TestA091TheAugustSecondReplay/(iii)_alerts_on,_no_publisher
+    a091_replay_test.go:123: measured: {pendingNew:1 allRows:1 sends:0 latched:true mode:ENTRY_BLOCKED undeliveredLines:14 noPublisherLines:13}
+=== RUN   TestA091TheAugustSecondReplay/(iv)_alerts_off
+    a091_replay_test.go:130: measured: {pendingNew:0 allRows:0 sends:0 latched:false mode:NORMAL undeliveredLines:0 noPublisherLines:0}
+--- PASS: TestA091TheAugustSecondReplay (1.80s)
+    --- PASS: TestA091TheAugustSecondReplay/(i)_alerts_on,_working_transport (0.38s)
+    --- PASS: TestA091TheAugustSecondReplay/(ii)_alerts_on,_failing_transport (0.52s)
+    --- PASS: TestA091TheAugustSecondReplay/(iii)_alerts_on,_no_publisher (0.52s)
+    --- PASS: TestA091TheAugustSecondReplay/(iv)_alerts_off (0.37s)
+=== RUN   TestA091TheReminderWindowDecidesTheNextEpisode
+--- PASS: TestA091TheReminderWindowDecidesTheNextEpisode (0.27s)
+=== RUN   TestA091TheReportFitsItsShare
+=== RUN   TestA091TheReportFitsItsShare/uncontended_ledger,_B7
+    a091_replay_test.go:328: cell "uncontended ledger, B7": 20 cycles, observed worst 20.253705ms (share 750ms), contention ops -1
+=== RUN   TestA091TheReportFitsItsShare/uncontended_ledger,_B2
+    a091_replay_test.go:328: cell "uncontended ledger, B2": 20 cycles, observed worst 15.717469ms (share 750ms), contention ops -1
+=== RUN   TestA091TheReportFitsItsShare/the_record_fails_and_escalates,_B7
+    a091_replay_test.go:328: cell "the record fails and escalates, B7": 20 cycles, observed worst 15.981564ms (share 750ms), contention ops -1
+=== RUN   TestA091TheReportFitsItsShare/the_record_fails_and_escalates,_B2
+    a091_replay_test.go:328: cell "the record fails and escalates, B2": 20 cycles, observed worst 16.802655ms (share 750ms), contention ops -1
+=== RUN   TestA091TheReportFitsItsShare/a_busy_connection_pool,_B7
+    a091_replay_test.go:328: cell "a busy connection pool, B7": 20 cycles, observed worst 62.219974ms (share 750ms), contention ops 210
+=== RUN   TestA091TheReportFitsItsShare/a_busy_connection_pool,_B2
+    a091_replay_test.go:328: cell "a busy connection pool, B2": 20 cycles, observed worst 52.404391ms (share 750ms), contention ops 210
+=== RUN   TestA091TheReportFitsItsShare/an_operator_acknowledging_a_100-row_backlog,_B7
+    a091_replay_test.go:328: cell "an operator acknowledging a 100-row backlog, B7": 20 cycles, observed worst 298.111775ms (share 750ms), contention ops 2
+    a091_replay_test.go:348: cycles overlapping an acknowledgement: 2 of 20 (acknowledgements 2)
+--- PASS: TestA091TheReportFitsItsShare (5.87s)
+    --- PASS: TestA091TheReportFitsItsShare/uncontended_ledger,_B7 (0.49s)
+    --- PASS: TestA091TheReportFitsItsShare/uncontended_ledger,_B2 (0.48s)
+    --- PASS: TestA091TheReportFitsItsShare/the_record_fails_and_escalates,_B7 (0.47s)
+    --- PASS: TestA091TheReportFitsItsShare/the_record_fails_and_escalates,_B2 (0.46s)
+    --- PASS: TestA091TheReportFitsItsShare/a_busy_connection_pool,_B7 (1.07s)
+    --- PASS: TestA091TheReportFitsItsShare/a_busy_connection_pool,_B2 (1.05s)
+    --- PASS: TestA091TheReportFitsItsShare/an_operator_acknowledging_a_100-row_backlog,_B7 (1.84s)
+=== RUN   TestA091ALaterStopStillGoesOutInTheSameCycle
+=== RUN   TestA091ALaterStopStillGoesOutInTheSameCycle/750ms
+=== RUN   TestA091ALaterStopStillGoesOutInTheSameCycle/1.3s
+=== RUN   TestA091ALaterStopStillGoesOutInTheSameCycle/positive_control_20s
+--- PASS: TestA091ALaterStopStillGoesOutInTheSameCycle (0.86s)
+    --- PASS: TestA091ALaterStopStillGoesOutInTheSameCycle/750ms (0.30s)
+    --- PASS: TestA091ALaterStopStillGoesOutInTheSameCycle/1.3s (0.29s)
+    --- PASS: TestA091ALaterStopStillGoesOutInTheSameCycle/positive_control_20s (0.27s)
+=== RUN   TestA091AProtectiveZeroIsACriticalRow
+--- PASS: TestA091AProtectiveZeroIsACriticalRow (0.26s)
+=== RUN   TestA091AFloorThatCannotBeComputedIsTheSameReport
+--- PASS: TestA091AFloorThatCannotBeComputedIsTheSameReport (0.25s)
+=== RUN   TestA091WithAlertsOffNothingChangesButTheWording
+=== RUN   TestA091WithAlertsOffNothingChangesButTheWording/B2_raises_no_alert
+=== RUN   TestA091WithAlertsOffNothingChangesButTheWording/the_zero_floor_stays_a_normal_capped_alert
+=== RUN   TestA091WithAlertsOffNothingChangesButTheWording/B2_leaves_exactly_one_account-free_log_line_in_the_production_shape
+=== RUN   TestA091WithAlertsOffNothingChangesButTheWording/the_take-profit_and_the_alerts-off_bodies_say_what_happened
+=== RUN   TestA091WithAlertsOffNothingChangesButTheWording/no_row,_no_latch,_no_mode:_B2
+=== RUN   TestA091WithAlertsOffNothingChangesButTheWording/no_row,_no_latch,_no_mode:_zero_floor
+--- PASS: TestA091WithAlertsOffNothingChangesButTheWording (1.64s)
+    --- PASS: TestA091WithAlertsOffNothingChangesButTheWording/B2_raises_no_alert (0.26s)
+    --- PASS: TestA091WithAlertsOffNothingChangesButTheWording/the_zero_floor_stays_a_normal_capped_alert (0.27s)
+    --- PASS: TestA091WithAlertsOffNothingChangesButTheWording/B2_leaves_exactly_one_account-free_log_line_in_the_production_shape (0.29s)
+    --- PASS: TestA091WithAlertsOffNothingChangesButTheWording/the_take-profit_and_the_alerts-off_bodies_say_what_happened (0.28s)
+    --- PASS: TestA091WithAlertsOffNothingChangesButTheWording/no_row,_no_latch,_no_mode:_B2 (0.26s)
+    --- PASS: TestA091WithAlertsOffNothingChangesButTheWording/no_row,_no_latch,_no_mode:_zero_floor (0.28s)
+=== RUN   TestA091APartialCapIsUnchanged
+--- PASS: TestA091APartialCapIsUnchanged (0.27s)
+=== RUN   TestA091AZeroHoldingIsNotAFailedStop
+--- PASS: TestA091AZeroHoldingIsNotAFailedStop (0.50s)
+=== RUN   TestA091OnlyACancellationOnlyFailureIsSuppressed
+=== RUN   TestA091OnlyACancellationOnlyFailureIsSuppressed/(i)_cancellation_only,_ctx_done
+=== RUN   TestA091OnlyACancellationOnlyFailureIsSuppressed/(ii)_a_real_failure,_then_shutdown
+=== RUN   TestA091OnlyACancellationOnlyFailureIsSuppressed/(iv)_an_HTTP_deadline_with_the_loop_alive
+=== RUN   TestA091OnlyACancellationOnlyFailureIsSuppressed/(v)_a_joined_auth_refusal_and_cancellation
+=== RUN   TestA091OnlyACancellationOnlyFailureIsSuppressed/(viii)_a_cancellation-only_error_while_the_loop_is_alive
+=== RUN   TestA091OnlyACancellationOnlyFailureIsSuppressed/(vi)_shutdown_during_the_retry_backoff_reports_the_last_transient_failure
+=== RUN   TestA091OnlyACancellationOnlyFailureIsSuppressed/(vii)_the_production_client_erases_the_cause
+--- PASS: TestA091OnlyACancellationOnlyFailureIsSuppressed (1.78s)
+    --- PASS: TestA091OnlyACancellationOnlyFailureIsSuppressed/(i)_cancellation_only,_ctx_done (0.26s)
+    --- PASS: TestA091OnlyACancellationOnlyFailureIsSuppressed/(ii)_a_real_failure,_then_shutdown (0.27s)
+    --- PASS: TestA091OnlyACancellationOnlyFailureIsSuppressed/(iv)_an_HTTP_deadline_with_the_loop_alive (0.26s)
+    --- PASS: TestA091OnlyACancellationOnlyFailureIsSuppressed/(v)_a_joined_auth_refusal_and_cancellation (0.24s)
+    --- PASS: TestA091OnlyACancellationOnlyFailureIsSuppressed/(viii)_a_cancellation-only_error_while_the_loop_is_alive (0.25s)
+    --- PASS: TestA091OnlyACancellationOnlyFailureIsSuppressed/(vi)_shutdown_during_the_retry_backoff_reports_the_last_transient_failure (0.25s)
+    --- PASS: TestA091OnlyACancellationOnlyFailureIsSuppressed/(vii)_the_production_client_erases_the_cause (0.25s)
+=== RUN   TestA091AShutdownBetweenJudgementAndRecordStillRecords
+--- PASS: TestA091AShutdownBetweenJudgementAndRecordStillRecords (0.26s)
+=== RUN   TestA091TheCancellationPredicate
+--- PASS: TestA091TheCancellationPredicate (0.00s)
+=== RUN   TestA091ShutdownWaitsForTheReportWithoutADeadline
+--- PASS: TestA091ShutdownWaitsForTheReportWithoutADeadline (0.30s)
+=== RUN   TestA091TheProtectiveSplitCoversEveryOrderableAction
+--- PASS: TestA091TheProtectiveSplitCoversEveryOrderableAction (0.00s)
+=== RUN   TestA091ATakeProfitThatSoldNothingKeepsItsGrade
+=== RUN   TestA091ATakeProfitThatSoldNothingKeepsItsGrade/zero_floor
+=== RUN   TestA091ATakeProfitThatSoldNothingKeepsItsGrade/floor_cannot_be_computed
+--- PASS: TestA091ATakeProfitThatSoldNothingKeepsItsGrade (0.49s)
+    --- PASS: TestA091ATakeProfitThatSoldNothingKeepsItsGrade/zero_floor (0.25s)
+    --- PASS: TestA091ATakeProfitThatSoldNothingKeepsItsGrade/floor_cannot_be_computed (0.24s)
+=== RUN   TestA091TheOutcomeIsUnchanged
+=== RUN   TestA091TheOutcomeIsUnchanged/zero_floor
+=== RUN   TestA091TheOutcomeIsUnchanged/floor_cannot_be_computed
+--- PASS: TestA091TheOutcomeIsUnchanged (0.56s)
+    --- PASS: TestA091TheOutcomeIsUnchanged/zero_floor (0.29s)
+    --- PASS: TestA091TheOutcomeIsUnchanged/floor_cannot_be_computed (0.28s)
+=== RUN   TestA091TheLogAndTheAlertAreOneKind
+=== RUN   TestA091TheLogAndTheAlertAreOneKind/alerts_on
+=== RUN   TestA091TheLogAndTheAlertAreOneKind/alerts_off
+--- PASS: TestA091TheLogAndTheAlertAreOneKind (1.00s)
+    --- PASS: TestA091TheLogAndTheAlertAreOneKind/alerts_on (0.50s)
+    --- PASS: TestA091TheLogAndTheAlertAreOneKind/alerts_off (0.49s)
+=== RUN   TestA091NoLineOrRowCarriesTheAccount
+=== RUN   TestA091NoLineOrRowCarriesTheAccount/B2_line:_alerts_off,_protective
+=== RUN   TestA091NoLineOrRowCarriesTheAccount/B2_line:_alerts_on,_take-profit
+=== RUN   TestA091NoLineOrRowCarriesTheAccount/B2_line:_alerts_off,_take-profit
+=== RUN   TestA091NoLineOrRowCarriesTheAccount/recorded
+=== RUN   TestA091NoLineOrRowCarriesTheAccount/the_record_fails
+--- PASS: TestA091NoLineOrRowCarriesTheAccount (1.47s)
+    --- PASS: TestA091NoLineOrRowCarriesTheAccount/B2_line:_alerts_off,_protective (0.25s)
+    --- PASS: TestA091NoLineOrRowCarriesTheAccount/B2_line:_alerts_on,_take-profit (0.24s)
+    --- PASS: TestA091NoLineOrRowCarriesTheAccount/B2_line:_alerts_off,_take-profit (0.25s)
+    --- PASS: TestA091NoLineOrRowCarriesTheAccount/recorded (0.25s)
+    --- PASS: TestA091NoLineOrRowCarriesTheAccount/the_record_fails (0.48s)
+=== RUN   TestA091AnAuthRefusalOnTheFloorReadRecordsTwo
+--- PASS: TestA091AnAuthRefusalOnTheFloorReadRecordsTwo (0.30s)
+=== RUN   TestA091TheRowKeepsTheFirstCauseAndTheLogKeepsEach
+=== RUN   TestA091TheRowKeepsTheFirstCauseAndTheLogKeepsEach/B2_then_zero_floor
+=== RUN   TestA091TheRowKeepsTheFirstCauseAndTheLogKeepsEach/zero_floor_then_B2
+--- PASS: TestA091TheRowKeepsTheFirstCauseAndTheLogKeepsEach (0.53s)
+    --- PASS: TestA091TheRowKeepsTheFirstCauseAndTheLogKeepsEach/B2_then_zero_floor (0.27s)
+    --- PASS: TestA091TheRowKeepsTheFirstCauseAndTheLogKeepsEach/zero_floor_then_B2 (0.26s)
+=== RUN   TestA091TheProductionAssemblyReadsTheLoadedSwitch
+=== RUN   TestA091TheProductionAssemblyReadsTheLoadedSwitch/loaded=true
+=== RUN   TestA091TheProductionAssemblyReadsTheLoadedSwitch/loaded=false
+--- PASS: TestA091TheProductionAssemblyReadsTheLoadedSwitch (0.56s)
+    --- PASS: TestA091TheProductionAssemblyReadsTheLoadedSwitch/loaded=true (0.28s)
+    --- PASS: TestA091TheProductionAssemblyReadsTheLoadedSwitch/loaded=false (0.28s)
+=== RUN   TestA091EveryFloorBoundHasItsGradeAndItsWords
+=== RUN   TestA091EveryFloorBoundHasItsGradeAndItsWords/broker_holdings
+=== RUN   TestA091EveryFloorBoundHasItsGradeAndItsWords/broker_sellable_quantity
+=== RUN   TestA091EveryFloorBoundHasItsGradeAndItsWords/local_open_sells
+=== RUN   TestA091EveryFloorBoundHasItsGradeAndItsWords/absent_snapshot
+=== RUN   TestA091EveryFloorBoundHasItsGradeAndItsWords/stale_snapshot
+=== RUN   TestA091EveryFloorBoundHasItsGradeAndItsWords/B2
+--- PASS: TestA091EveryFloorBoundHasItsGradeAndItsWords (1.53s)
+    --- PASS: TestA091EveryFloorBoundHasItsGradeAndItsWords/broker_holdings (0.25s)
+    --- PASS: TestA091EveryFloorBoundHasItsGradeAndItsWords/broker_sellable_quantity (0.25s)
+    --- PASS: TestA091EveryFloorBoundHasItsGradeAndItsWords/local_open_sells (0.26s)
+    --- PASS: TestA091EveryFloorBoundHasItsGradeAndItsWords/absent_snapshot (0.28s)
+    --- PASS: TestA091EveryFloorBoundHasItsGradeAndItsWords/stale_snapshot (0.24s)
+    --- PASS: TestA091EveryFloorBoundHasItsGradeAndItsWords/B2 (0.25s)
+=== RUN   TestA091AShutdownLeavesOnlyALine
+--- PASS: TestA091AShutdownLeavesOnlyALine (0.24s)
+=== RUN   TestA092ExitObserverGetsRecordOnlyAlertPaths
+--- PASS: TestA092ExitObserverGetsRecordOnlyAlertPaths (0.28s)
+=== RUN   TestA129AConfirmedStopAndItsFillsEachLeaveALine
+--- PASS: TestA129AConfirmedStopAndItsFillsEachLeaveALine (0.32s)
+=== RUN   TestA129BTheFillFollowRunsAfterTheJudgementOfTheSameCycle
+--- PASS: TestA129BTheFillFollowRunsAfterTheJudgementOfTheSameCycle (0.35s)
+=== RUN   TestA129CTheFillFollowRunsOnAYieldedCycle
+--- PASS: TestA129CTheFillFollowRunsOnAYieldedCycle (0.28s)
+=== RUN   TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease
+=== RUN   TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease/B12_broker_rejected
+=== RUN   TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease/B12_not_dispatched
+=== RUN   TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease/B9_symbol_in_flight
+=== RUN   TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease/B8_in_doubt
+=== RUN   TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease/B8_unresolved_in_doubt
+=== RUN   TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease/B10_unsettled_attempt
+=== RUN   TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease/B2_zero_floor
+=== RUN   TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease/B1_floor_arithmetic_failed
+=== RUN   TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease/B3_guardian_refused
+=== RUN   TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease/B4_attach_failed
+--- PASS: TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease (2.59s)
+    --- PASS: TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease/B12_broker_rejected (0.26s)
+    --- PASS: TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease/B12_not_dispatched (0.25s)
+    --- PASS: TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease/B9_symbol_in_flight (0.26s)
+    --- PASS: TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease/B8_in_doubt (0.27s)
+    --- PASS: TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease/B8_unresolved_in_doubt (0.27s)
+    --- PASS: TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease/B10_unsettled_attempt (0.26s)
+    --- PASS: TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease/B2_zero_floor (0.25s)
+    --- PASS: TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease/B1_floor_arithmetic_failed (0.25s)
+    --- PASS: TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease/B3_guardian_refused (0.26s)
+    --- PASS: TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease/B4_attach_failed (0.25s)
+=== RUN   TestA129ENoLineCarriesTheAccount
+=== RUN   TestA129ENoLineCarriesTheAccount/confirmed
+=== RUN   TestA129ENoLineCarriesTheAccount/rejected
+=== RUN   TestA129ENoLineCarriesTheAccount/in_doubt
+--- PASS: TestA129ENoLineCarriesTheAccount (0.83s)
+    --- PASS: TestA129ENoLineCarriesTheAccount/confirmed (0.27s)
+    --- PASS: TestA129ENoLineCarriesTheAccount/rejected (0.25s)
+    --- PASS: TestA129ENoLineCarriesTheAccount/in_doubt (0.30s)
+=== RUN   TestA129FWithoutTheDedicatedLoggerNothingChanges
+--- PASS: TestA129FWithoutTheDedicatedLoggerNothingChanges (0.26s)
+=== RUN   TestA129GAFailingOrPanickingLoggerDoesNotStopTheExit
+=== RUN   TestA129GAFailingOrPanickingLoggerDoesNotStopTheExit/panics/confirmed
+=== RUN   TestA129GAFailingOrPanickingLoggerDoesNotStopTheExit/panics/refused
+=== RUN   TestA129GAFailingOrPanickingLoggerDoesNotStopTheExit/fails/confirmed
+=== RUN   TestA129GAFailingOrPanickingLoggerDoesNotStopTheExit/fails/refused
+--- PASS: TestA129GAFailingOrPanickingLoggerDoesNotStopTheExit (1.17s)
+    --- PASS: TestA129GAFailingOrPanickingLoggerDoesNotStopTheExit/panics/confirmed (0.28s)
+    --- PASS: TestA129GAFailingOrPanickingLoggerDoesNotStopTheExit/panics/refused (0.27s)
+    --- PASS: TestA129GAFailingOrPanickingLoggerDoesNotStopTheExit/fails/confirmed (0.31s)
+    --- PASS: TestA129GAFailingOrPanickingLoggerDoesNotStopTheExit/fails/refused (0.31s)
+=== RUN   TestA129TheEngineAssemblyPassesTheExitOrderLoggerThrough
+--- PASS: TestA129TheEngineAssemblyPassesTheExitOrderLoggerThrough (0.32s)
+=== RUN   TestA129HAReusedOrderIDFromAnEarlierDayIsNotThisOrdersFill
+--- PASS: TestA129HAReusedOrderIDFromAnEarlierDayIsNotThisOrdersFill (0.32s)
+=== RUN   TestA129IAnExitOrderThatEndsUnfilledLeavesALine
+--- PASS: TestA129IAnExitOrderThatEndsUnfilledLeavesALine (0.33s)
+=== RUN   TestA129JARepeatedRefusalIsWrittenOnceUntilTheOutcomeChanges
+--- PASS: TestA129JARepeatedRefusalIsWrittenOnceUntilTheOutcomeChanges (0.32s)
+=== RUN   TestA129KAPanicElsewhereInTheCycleIsNotSwallowed
+--- PASS: TestA129KAPanicElsewhereInTheCycleIsNotSwallowed (0.26s)
+=== RUN   TestA129LAnOrderWithNoLedgerIdentityIsReportedOnceAndDropped
+--- PASS: TestA129LAnOrderWithNoLedgerIdentityIsReportedOnceAndDropped (0.26s)
+=== RUN   TestA129MTheRefusalLatchDoesNotOutliveItsEpisode
+--- PASS: TestA129MTheRefusalLatchDoesNotOutliveItsEpisode (0.29s)
+=== RUN   TestA129NAFollowThatNeverEndsExpires
+--- PASS: TestA129NAFollowThatNeverEndsExpires (0.28s)
+=== RUN   TestA129OAFailedReleaseStillSurfaces
+=== RUN   TestA129OAFailedReleaseStillSurfaces/B2_zero_floor
+=== RUN   TestA129OAFailedReleaseStillSurfaces/B3_guardian_refused
+=== RUN   TestA129OAFailedReleaseStillSurfaces/B10_symbol_in_flight
+=== RUN   TestA129OAFailedReleaseStillSurfaces/B13_broker_rejected
+--- PASS: TestA129OAFailedReleaseStillSurfaces (1.00s)
+    --- PASS: TestA129OAFailedReleaseStillSurfaces/B2_zero_floor (0.25s)
+    --- PASS: TestA129OAFailedReleaseStillSurfaces/B3_guardian_refused (0.25s)
+    --- PASS: TestA129OAFailedReleaseStillSurfaces/B10_symbol_in_flight (0.25s)
+    --- PASS: TestA129OAFailedReleaseStillSurfaces/B13_broker_rejected (0.25s)
+=== RUN   TestA197AnExternalBuyIsCancelledAtTheCycleEndAndTheStopFollows
+--- PASS: TestA197AnExternalBuyIsCancelledAtTheCycleEndAndTheStopFollows (0.39s)
+=== RUN   TestA197TheToggleOffReadsAndCancelsNothing
+--- PASS: TestA197TheToggleOffReadsAndCancelsNothing (0.35s)
+=== RUN   TestA197OneExternalBuyPerCycleAndNeverASell
+--- PASS: TestA197OneExternalBuyPerCycleAndNeverASell (0.39s)
+=== RUN   TestA197AnEngineAttributedBuyIsNotATarget
+--- PASS: TestA197AnEngineAttributedBuyIsNotATarget (0.35s)
+=== RUN   TestA197AnUnreadableRowStopsEveryCancel
+=== RUN   TestA197AnUnreadableRowStopsEveryCancel/no_order_id
+=== RUN   TestA197AnUnreadableRowStopsEveryCancel/no_side
+=== RUN   TestA197AnUnreadableRowStopsEveryCancel/not_an_object
+=== RUN   TestA197AnUnreadableRowStopsEveryCancel/no_fill_amount
+=== RUN   TestA197AnUnreadableRowStopsEveryCancel/no_currency
+=== RUN   TestA197AnUnreadableRowStopsEveryCancel/other_symbol
+=== RUN   TestA197AnUnreadableRowStopsEveryCancel/bad_quantity
+=== RUN   TestA197AnUnreadableRowStopsEveryCancel/fully_filled
+--- PASS: TestA197AnUnreadableRowStopsEveryCancel (2.72s)
+    --- PASS: TestA197AnUnreadableRowStopsEveryCancel/no_order_id (0.34s)
+    --- PASS: TestA197AnUnreadableRowStopsEveryCancel/no_side (0.38s)
+    --- PASS: TestA197AnUnreadableRowStopsEveryCancel/not_an_object (0.33s)
+    --- PASS: TestA197AnUnreadableRowStopsEveryCancel/no_fill_amount (0.34s)
+    --- PASS: TestA197AnUnreadableRowStopsEveryCancel/no_currency (0.33s)
+    --- PASS: TestA197AnUnreadableRowStopsEveryCancel/other_symbol (0.34s)
+    --- PASS: TestA197AnUnreadableRowStopsEveryCancel/bad_quantity (0.33s)
+    --- PASS: TestA197AnUnreadableRowStopsEveryCancel/fully_filled (0.33s)
+=== RUN   TestA197AnIncompleteReadCancelsNothing
+=== RUN   TestA197AnIncompleteReadCancelsNothing/read_error
+=== RUN   TestA197AnIncompleteReadCancelsNothing/next_page_without_a_cursor
+=== RUN   TestA197AnIncompleteReadCancelsNothing/pages_never_end
+=== RUN   TestA197AnIncompleteReadCancelsNothing/read_times_out
+=== RUN   TestA197AnIncompleteReadCancelsNothing/a_repeated_cursor
+--- PASS: TestA197AnIncompleteReadCancelsNothing (4.73s)
+    --- PASS: TestA197AnIncompleteReadCancelsNothing/read_error (0.36s)
+    --- PASS: TestA197AnIncompleteReadCancelsNothing/next_page_without_a_cursor (0.33s)
+    --- PASS: TestA197AnIncompleteReadCancelsNothing/pages_never_end (0.33s)
+    --- PASS: TestA197AnIncompleteReadCancelsNothing/read_times_out (3.36s)
+    --- PASS: TestA197AnIncompleteReadCancelsNothing/a_repeated_cursor (0.34s)
+=== RUN   TestA197NoBuyMeansNoCancel
+--- PASS: TestA197NoBuyMeansNoCancel (0.35s)
+=== RUN   TestA197ATakeProfitRefusalOpensNothing
+--- PASS: TestA197ATakeProfitRefusalOpensNothing (0.34s)
+=== RUN   TestA197ANumberIsCancelledOnceForItsLifetime
+--- PASS: TestA197ANumberIsCancelledOnceForItsLifetime (0.42s)
+=== RUN   TestA197TheAttemptAlertCarriesNoAccountOrNumberAndHandsOver
+--- PASS: TestA197TheAttemptAlertCarriesNoAccountOrNumberAndHandsOver (0.35s)
+=== RUN   TestA197AnAmbiguousCancelIsParkedWithoutAnAccountLatch
+--- PASS: TestA197AnAmbiguousCancelIsParkedWithoutAnAccountLatch (0.40s)
+=== RUN   TestA197AParkedCancelIsNotRetriedWhileTheBuyRemains
+--- PASS: TestA197AParkedCancelIsNotRetriedWhileTheBuyRemains (0.40s)
+=== RUN   TestA197TheStageRunsAfterEveryJudgementOfTheCycle
+--- PASS: TestA197TheStageRunsAfterEveryJudgementOfTheCycle (0.40s)
+=== RUN   TestA197TheStageRunsWithoutTheDedicatedLogger
+--- PASS: TestA197TheStageRunsWithoutTheDedicatedLogger (0.34s)
+=== RUN   TestA197OnePositionPerCycle
+--- PASS: TestA197OnePositionPerCycle (0.46s)
+=== RUN   TestA197AParkedEngineOrderOnTheSymbolOpensNothing
+--- PASS: TestA197AParkedEngineOrderOnTheSymbolOpensNothing (0.40s)
+=== RUN   TestA197ACancelledCycleRunsNoStage
+--- PASS: TestA197ACancelledCycleRunsNoStage (0.38s)
+=== RUN   TestA197MeasureTheRequestsOfOneCycle
+    a197_external_opposite_buy_test.go:650: A197 MEASURE reads=1 cancels=1 cycle_wall=76ms
+--- PASS: TestA197MeasureTheRequestsOfOneCycle (0.37s)
+=== RUN   TestA197NoOpenOrderReaderCancelsNothing
+--- PASS: TestA197NoOpenOrderReaderCancelsNothing (0.37s)
+=== RUN   TestA197NotificationsOffWriteNoCritical
+--- PASS: TestA197NotificationsOffWriteNoCritical (0.36s)
+=== RUN   TestA197APositionClosedBeforeTheCycleEndIsNotActedOn
+--- PASS: TestA197APositionClosedBeforeTheCycleEndIsNotActedOn (0.34s)
+=== RUN   TestA197StartupAuditsTheLoadedExternalBuyToggle
+--- PASS: TestA197StartupAuditsTheLoadedExternalBuyToggle (0.31s)
+=== RUN   TestA197AnUnrecordableToggleChangeRefusesStartup
+--- PASS: TestA197AnUnrecordableToggleChangeRefusesStartup (0.30s)
+=== RUN   TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled
+=== RUN   TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/RATCHET_C6/toggle=false
+=== RUN   TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/RATCHET_C6/toggle=true
+=== RUN   TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/RATCHET_half_filled_before_cancel/toggle=false
+=== RUN   TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/RATCHET_half_filled_before_cancel/toggle=true
+=== RUN   TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/LADDER_H50/toggle=false
+=== RUN   TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/LADDER_H50/toggle=true
+=== RUN   TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/LADDER_H50_half_filled_before_cancel/toggle=false
+=== RUN   TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/LADDER_H50_half_filled_before_cancel/toggle=true
+=== RUN   TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/LADDER_BAL/toggle=false
+=== RUN   TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/LADDER_BAL/toggle=true
+--- PASS: TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled (3.17s)
+    --- PASS: TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/RATCHET_C6/toggle=false (0.32s)
+    --- PASS: TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/RATCHET_C6/toggle=true (0.32s)
+    --- PASS: TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/RATCHET_half_filled_before_cancel/toggle=false (0.33s)
+    --- PASS: TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/RATCHET_half_filled_before_cancel/toggle=true (0.31s)
+    --- PASS: TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/LADDER_H50/toggle=false (0.32s)
+    --- PASS: TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/LADDER_H50/toggle=true (0.32s)
+    --- PASS: TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/LADDER_H50_half_filled_before_cancel/toggle=false (0.31s)
+    --- PASS: TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/LADDER_H50_half_filled_before_cancel/toggle=true (0.32s)
+    --- PASS: TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/LADDER_BAL/toggle=false (0.31s)
+    --- PASS: TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/LADDER_BAL/toggle=true (0.31s)
+=== RUN   TestA221TheSameCycleStopHoldsOverTheRealGateway
+--- PASS: TestA221TheSameCycleStopHoldsOverTheRealGateway (0.34s)
+=== RUN   TestA221ALateTerminalStillWaitsForTheEvidence
+--- PASS: TestA221ALateTerminalStillWaitsForTheEvidence (0.33s)
+=== RUN   TestA221AnotherCauseKeepsTheHold
+=== RUN   TestA221AnotherCauseKeepsTheHold/another_sell's_cancel_is_refused
+=== RUN   TestA221AnotherCauseKeepsTheHold/another_sell's_earlier_cancel_awaits_its_close
+=== RUN   TestA221AnotherCauseKeepsTheHold/an_unsettled_attempt_appears_only_at_the_re-check
+--- PASS: TestA221AnotherCauseKeepsTheHold (0.90s)
+    --- PASS: TestA221AnotherCauseKeepsTheHold/another_sell's_cancel_is_refused (0.29s)
+    --- PASS: TestA221AnotherCauseKeepsTheHold/another_sell's_earlier_cancel_awaits_its_close (0.31s)
+    --- PASS: TestA221AnotherCauseKeepsTheHold/an_unsettled_attempt_appears_only_at_the_re-check (0.29s)
+=== RUN   TestA221AnOrderWithoutTerminalEvidenceIsNotCleared
+=== RUN   TestA221AnOrderWithoutTerminalEvidenceIsNotCleared/no_order_number
+=== RUN   TestA221AnOrderWithoutTerminalEvidenceIsNotCleared/shared_order_number
+--- PASS: TestA221AnOrderWithoutTerminalEvidenceIsNotCleared (0.60s)
+    --- PASS: TestA221AnOrderWithoutTerminalEvidenceIsNotCleared/no_order_number (0.30s)
+    --- PASS: TestA221AnOrderWithoutTerminalEvidenceIsNotCleared/shared_order_number (0.30s)
+=== RUN   TestA221AWriteBranchOnTheRereadHolds
+--- PASS: TestA221AWriteBranchOnTheRereadHolds (0.36s)
+=== RUN   TestA221AnUnchangedRereadIsNotJudgedAgain
+--- PASS: TestA221AnUnchangedRereadIsNotJudgedAgain (0.33s)
+=== RUN   TestA221NoProposalCancelsNoSell
+--- PASS: TestA221NoProposalCancelsNoSell (0.28s)
+=== RUN   TestA221AnExpiredQuoteCancelsTheReJudgement
+--- PASS: TestA221AnExpiredQuoteCancelsTheReJudgement (0.28s)
+=== RUN   TestA221TheReJudgementRunsOnce
+--- PASS: TestA221TheReJudgementRunsOnce (0.29s)
+=== RUN   TestA221TheReJudgementDoesNotMarkAgain
+--- PASS: TestA221TheReJudgementDoesNotMarkAgain (0.37s)
+=== RUN   TestA221TheReJudgementLeavesTheCycleBooksAlone
+--- PASS: TestA221TheReJudgementLeavesTheCycleBooksAlone (0.66s)
+=== RUN   TestA221AQuarantineReJudgedPositionStopsInTheSameCycle
+=== RUN   TestA221AQuarantineReJudgedPositionStopsInTheSameCycle/toggle=false
+=== RUN   TestA221AQuarantineReJudgedPositionStopsInTheSameCycle/toggle=true
+--- PASS: TestA221AQuarantineReJudgedPositionStopsInTheSameCycle (0.68s)
+    --- PASS: TestA221AQuarantineReJudgedPositionStopsInTheSameCycle/toggle=false (0.33s)
+    --- PASS: TestA221AQuarantineReJudgedPositionStopsInTheSameCycle/toggle=true (0.34s)
+=== RUN   TestA221TheSameCycleStopEqualsTheNextCycleStop
+--- PASS: TestA221TheSameCycleStopEqualsTheNextCycleStop (1.26s)
+=== RUN   TestA221TheReJudgementSitsBeforeTheCycleBooks
+--- PASS: TestA221TheReJudgementSitsBeforeTheCycleBooks (0.00s)
+=== RUN   TestA221ControlsKeepTheirFirstCycle
+--- PASS: TestA221ControlsKeepTheirFirstCycle (0.57s)
+=== RUN   TestA221AnOrderAfterTheFirstReadKeepsTheHold
+--- PASS: TestA221AnOrderAfterTheFirstReadKeepsTheHold (0.31s)
+=== RUN   TestA221ACancelledSellStillWorkingKeepsTheHold
+--- PASS: TestA221ACancelledSellStillWorkingKeepsTheHold (0.28s)
+=== RUN   TestA221AQuarantineAfterTheHoldStopsTheReJudgement
+--- PASS: TestA221AQuarantineAfterTheHoldStopsTheReJudgement (0.35s)
+=== RUN   TestA221AReJudgementErrorIsTheCycleError
+--- PASS: TestA221AReJudgementErrorIsTheCycleError (0.35s)
+=== RUN   TestA225EvidenceP1StopSubmitsFullOverAWorkingSell
+=== RUN   TestA225EvidenceP1StopSubmitsFullOverAWorkingSell/engine
+    a225_evidence_probe_test.go:153: PROBE P1 source=engine live_before=1 placed=[005930 sell x10] cancels=0 err=<nil> pending="BASELINE_BREACH_EXIT"
+=== RUN   TestA225EvidenceP1StopSubmitsFullOverAWorkingSell/flatten-all
+    a225_evidence_probe_test.go:153: PROBE P1 source=flatten-all live_before=1 placed=[005930 sell x10] cancels=0 err=<nil> pending="BASELINE_BREACH_EXIT"
+--- PASS: TestA225EvidenceP1StopSubmitsFullOverAWorkingSell (0.58s)
+    --- PASS: TestA225EvidenceP1StopSubmitsFullOverAWorkingSell/engine (0.28s)
+    --- PASS: TestA225EvidenceP1StopSubmitsFullOverAWorkingSell/flatten-all (0.29s)
+=== RUN   TestA225ALedgerSellRefusalGoesOutWithinSellableNextCycle
+    a225_evidence_probe_test.go:204: cycle=1 placed=[005930 sell x10] rejected_total=1 reads=1 err=<nil> pending=""
+    a225_evidence_probe_test.go:204: cycle=2 placed=[005930 sell x6] rejected_total=1 reads=1 err=<nil> pending="BASELINE_BREACH_EXIT"
+    a225_evidence_probe_test.go:204: cycle=3 placed=[] rejected_total=1 reads=1 err=<nil> pending="BASELINE_BREACH_EXIT"
+--- PASS: TestA225ALedgerSellRefusalGoesOutWithinSellableNextCycle (0.33s)
+=== RUN   TestA225EvidenceP3BrokerStandInAcceptsWithinSellable
+    a225_evidence_probe_test.go:238: PROBE P3 placed=[005930 sell x10] rejected_total=0 err=<nil> pending="BASELINE_BREACH_EXIT" refused_alerts=0
+--- PASS: TestA225EvidenceP3BrokerStandInAcceptsWithinSellable (0.28s)
+=== RUN   TestA225EvidenceOpsQueries
+    a225_evidence_probe_test.go:345: OPS A(before-stop) Q1 rows=[engine|no_proposal|latest_day|1|1]
+    a225_evidence_probe_test.go:345: OPS A(before-stop) Q1d rows=[no_proposal|1]
+    a225_evidence_probe_test.go:345: OPS A(before-stop) Q2 rows=[]
+    a225_evidence_probe_test.go:345: OPS A(before-stop) Q3 rows=[]
+    a225_evidence_probe_test.go:345: OPS A(before-stop) Q4a rows=[]
+    a225_evidence_probe_test.go:345: OPS A(before-stop) Q4b rows=[]
+    a225_evidence_probe_test.go:345: OPS A(before-stop) Q4c rows=[engine|CONFIRMED|1]
+    a225_evidence_probe_test.go:345: OPS A(before-stop) Q4d rows=[exit_event:ADJUSTMENT_CLOSED|0]
+    a225_evidence_probe_test.go:356: OPS B(two-rejected-stops) Q1 rows=[engine|no_proposal|latest_day|1|1]
+    a225_evidence_probe_test.go:356: OPS B(two-rejected-stops) Q1d rows=[no_proposal|1]
+    a225_evidence_probe_test.go:356: OPS B(two-rejected-stops) Q2 rows=[FAILED_CONFIRMED|dispatch_rejected_by_broker|over_working_sell|2]
+    a225_evidence_probe_test.go:356: OPS B(two-rejected-stops) Q3 rows=[engine|dispatch_rejected_by_broker|insufficient-sellable-quantity|2]
+    a225_evidence_probe_test.go:356: OPS B(two-rejected-stops) Q4a rows=[]
+    a225_evidence_probe_test.go:356: OPS B(two-rejected-stops) Q4b rows=[]
+    a225_evidence_probe_test.go:356: OPS B(two-rejected-stops) Q4c rows=[engine|CONFIRMED|1 engine|FAILED_CONFIRMED|2]
+    a225_evidence_probe_test.go:356: OPS B(two-rejected-stops) Q4d rows=[exit_event:ADJUSTMENT_CLOSED|0]
+    a225_evidence_probe_test.go:365: OPS C(accepted-stop) Q1 rows=[engine|proposal_armed|latest_day|1|1]
+    a225_evidence_probe_test.go:365: OPS C(accepted-stop) Q1d rows=[proposal_armed|1]
+    a225_evidence_probe_test.go:365: OPS C(accepted-stop) Q2 rows=[CONFIRMED|broker_accepted|over_working_sell|1 FAILED_CONFIRMED|dispatch_rejected_by_broker|over_working_sell|2]
+    a225_evidence_probe_test.go:365: OPS C(accepted-stop) Q3 rows=[engine|dispatch_rejected_by_broker|insufficient-sellable-quantity|2]
+    a225_evidence_probe_test.go:365: OPS C(accepted-stop) Q4a rows=[]
+    a225_evidence_probe_test.go:365: OPS C(accepted-stop) Q4b rows=[]
+    a225_evidence_probe_test.go:365: OPS C(accepted-stop) Q4c rows=[engine|CONFIRMED|1 engine|FAILED_CONFIRMED|2 engine/test|CONFIRMED|1]
+    a225_evidence_probe_test.go:365: OPS C(accepted-stop) Q4d rows=[exit_event:ADJUSTMENT_CLOSED|0]
+--- PASS: TestA225EvidenceOpsQueries (0.40s)
+=== RUN   TestA225AStopRefusedOverAnAppSellGoesOutWithinSellableNextCycle
+    a225_sellable_cap_test.go:268: cycle placed=[999217 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:272: cycle placed=[999217 sell x6] rejected_total=1 reads_total=1 err=<nil>
+--- PASS: TestA225AStopRefusedOverAnAppSellGoesOutWithinSellableNextCycle (0.28s)
+=== RUN   TestA225AStopThatIsAcceptedReadsNothing
+    a225_sellable_cap_test.go:296: cycle placed=[005930 sell x10] rejected_total=0 reads_total=0 err=<nil>
+    a225_sellable_cap_test.go:297: cycle placed=[] rejected_total=0 reads_total=0 err=<nil>
+    a225_sellable_cap_test.go:298: cycle placed=[] rejected_total=0 reads_total=0 err=<nil>
+--- PASS: TestA225AStopThatIsAcceptedReadsNothing (0.30s)
+=== RUN   TestA225TheCapOnlyLowersAndNeverZeroes
+=== RUN   TestA225TheCapOnlyLowersAndNeverZeroes/negative_(2)
+    a225_sellable_cap_test.go:324: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:325: cycle placed=[005930 sell x10] rejected_total=2 reads_total=1 err=<nil>
+=== RUN   TestA225TheCapOnlyLowersAndNeverZeroes/fraction_floors_(2b)
+    a225_sellable_cap_test.go:324: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:325: cycle placed=[005930 sell x5] rejected_total=1 reads_total=1 err=<nil>
+=== RUN   TestA225TheCapOnlyLowersAndNeverZeroes/equal_to_judged_(2c)
+    a225_sellable_cap_test.go:324: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:325: cycle placed=[005930 sell x10] rejected_total=2 reads_total=1 err=<nil>
+=== RUN   TestA225TheCapOnlyLowersAndNeverZeroes/above_judged_(2c)
+    a225_sellable_cap_test.go:324: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:325: cycle placed=[005930 sell x10] rejected_total=2 reads_total=1 err=<nil>
+=== RUN   TestA225TheCapOnlyLowersAndNeverZeroes/one_share_is_a_cap_(2)
+    a225_sellable_cap_test.go:324: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:325: cycle placed=[005930 sell x1] rejected_total=1 reads_total=1 err=<nil>
+=== RUN   TestA225TheCapOnlyLowersAndNeverZeroes/nine_floors_to_nine_(2)
+    a225_sellable_cap_test.go:324: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:325: cycle placed=[005930 sell x9] rejected_total=2 reads_total=1 err=<nil>
+=== RUN   TestA225TheCapOnlyLowersAndNeverZeroes/zero_(2)
+    a225_sellable_cap_test.go:324: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:325: cycle placed=[005930 sell x10] rejected_total=2 reads_total=1 err=<nil>
+=== RUN   TestA225TheCapOnlyLowersAndNeverZeroes/below_one_share_(2)
+    a225_sellable_cap_test.go:324: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:325: cycle placed=[005930 sell x10] rejected_total=2 reads_total=1 err=<nil>
+--- PASS: TestA225TheCapOnlyLowersAndNeverZeroes (2.52s)
+    --- PASS: TestA225TheCapOnlyLowersAndNeverZeroes/negative_(2) (0.32s)
+    --- PASS: TestA225TheCapOnlyLowersAndNeverZeroes/fraction_floors_(2b) (0.33s)
+    --- PASS: TestA225TheCapOnlyLowersAndNeverZeroes/equal_to_judged_(2c) (0.31s)
+    --- PASS: TestA225TheCapOnlyLowersAndNeverZeroes/above_judged_(2c) (0.33s)
+    --- PASS: TestA225TheCapOnlyLowersAndNeverZeroes/one_share_is_a_cap_(2) (0.33s)
+    --- PASS: TestA225TheCapOnlyLowersAndNeverZeroes/nine_floors_to_nine_(2) (0.29s)
+    --- PASS: TestA225TheCapOnlyLowersAndNeverZeroes/zero_(2) (0.31s)
+    --- PASS: TestA225TheCapOnlyLowersAndNeverZeroes/below_one_share_(2) (0.30s)
+=== RUN   TestA225AFailedReadLeavesTheNextStopWhole
+    a225_sellable_cap_test.go:339: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:340: cycle placed=[005930 sell x10] rejected_total=2 reads_total=1 err=<nil>
+--- PASS: TestA225AFailedReadLeavesTheNextStopWhole (0.30s)
+=== RUN   TestA225TheReadIsCutWithinItsDeadline
+    a225_sellable_cap_test.go:352: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:359: cycle placed=[005930 sell x10] rejected_total=2 reads_total=1 err=<nil>
+--- PASS: TestA225TheReadIsCutWithinItsDeadline (1.80s)
+=== RUN   TestA225AMemoryNotUsedInTheNextCycleExpires
+    a225_sellable_cap_test.go:369: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:370: cycle placed=[] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:374: cycle placed=[005930 sell x10] rejected_total=2 reads_total=1 err=<nil>
+--- PASS: TestA225AMemoryNotUsedInTheNextCycleExpires (0.29s)
+=== RUN   TestA225AMemoryOlderThanTenSecondsIsNotUsed
+    a225_sellable_cap_test.go:382: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:383: cycle placed=[005930 sell x10] rejected_total=2 reads_total=2 err=<nil>
+    a225_sellable_cap_test.go:390: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:391: cycle placed=[005930 sell x6] rejected_total=1 reads_total=1 err=<nil>
+--- PASS: TestA225AMemoryOlderThanTenSecondsIsNotUsed (0.58s)
+=== RUN   TestA225FreshnessIsMeasuredFromTheReadRequest
+    a225_sellable_cap_test.go:399: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:400: cycle placed=[005930 sell x10] rejected_total=2 reads_total=2 err=<nil>
+--- PASS: TestA225FreshnessIsMeasuredFromTheReadRequest (0.29s)
+=== RUN   TestA225APositionClosedBeforeItsTurnIsNotRead
+    a225_sellable_cap_test.go:422: cycle placed=[005930 sell x10] rejected_total=1 reads_total=0 err=<nil>
+--- PASS: TestA225APositionClosedBeforeItsTurnIsNotRead (0.27s)
+=== RUN   TestA225RefusalsOutsideTheOpenConditionReadNothing
+=== RUN   TestA225RefusalsOutsideTheOpenConditionReadNothing/opposite_pending
+    a225_sellable_cap_test.go:452: cycle placed=[005930 sell x10] rejected_total=1 reads_total=0 err=<nil>
+    a225_sellable_cap_test.go:453: cycle placed=[005930 sell x10] rejected_total=2 reads_total=0 err=<nil>
+=== RUN   TestA225RefusalsOutsideTheOpenConditionReadNothing/broker_auth_refusal
+    a225_sellable_cap_test.go:452: cycle placed=[005930 sell x10] rejected_total=1 reads_total=0 err=<nil>
+    a225_sellable_cap_test.go:453: cycle placed=[005930 sell x10] rejected_total=2 reads_total=0 err=<nil>
+=== RUN   TestA225RefusalsOutsideTheOpenConditionReadNothing/in_doubt
+    a225_sellable_cap_test.go:452: cycle placed=[005930 sell x10] rejected_total=0 reads_total=0 err=<nil>
+    a225_sellable_cap_test.go:453: cycle placed=[] rejected_total=0 reads_total=0 err=<nil>
+=== RUN   TestA225RefusalsOutsideTheOpenConditionReadNothing/not_dispatched
+    a225_sellable_cap_test.go:452: cycle placed=[005930 sell x10] rejected_total=0 reads_total=0 err=<nil>
+    a225_sellable_cap_test.go:453: cycle placed=[005930 sell x10] rejected_total=0 reads_total=0 err=<nil>
+--- PASS: TestA225RefusalsOutsideTheOpenConditionReadNothing (1.11s)
+    --- PASS: TestA225RefusalsOutsideTheOpenConditionReadNothing/opposite_pending (0.30s)
+    --- PASS: TestA225RefusalsOutsideTheOpenConditionReadNothing/broker_auth_refusal (0.29s)
+    --- PASS: TestA225RefusalsOutsideTheOpenConditionReadNothing/in_doubt (0.26s)
+    --- PASS: TestA225RefusalsOutsideTheOpenConditionReadNothing/not_dispatched (0.27s)
+=== RUN   TestA225OneReadPerCycleAcrossRefusedPositions
+    a225_sellable_cap_test.go:469: cycle placed=[000660 sell x10 005930 sell x10] rejected_total=2 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:473: cycle placed=[000660 sell x6 005930 sell x10] rejected_total=3 reads_total=2 err=<nil>
+--- PASS: TestA225OneReadPerCycleAcrossRefusedPositions (0.36s)
+=== RUN   TestA225TheLongestUnreadPositionIsReadFirst
+    a225_sellable_cap_test.go:489: cycle placed=[000660 sell x10 005930 sell x10 035420 sell x10] rejected_total=3 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:490: cycle placed=[000660 sell x6 005930 sell x10 035420 sell x10] rejected_total=6 reads_total=2 err=<nil>
+    a225_sellable_cap_test.go:491: cycle placed=[000660 sell x10 005930 sell x6 035420 sell x10] rejected_total=9 reads_total=3 err=<nil>
+--- PASS: TestA225TheLongestUnreadPositionIsReadFirst (0.52s)
+=== RUN   TestA225AnA197ReadCycleDefersTheSellableRead
+    a225_sellable_cap_test.go:511: cycle placed=[000660 sell x10 005930 sell x10] rejected_total=2 reads_total=0 err=<nil>
+    a225_sellable_cap_test.go:515: cycle placed=[005930 sell x10] rejected_total=3 reads_total=1 err=<nil>
+--- PASS: TestA225AnA197ReadCycleDefersTheSellableRead (0.39s)
+=== RUN   TestA225AResubmissionBeforeTheReadClearsTheQueue
+    a225_sellable_cap_test.go:527: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:529: cycle placed=[005930 sell x6] rejected_total=2 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:534: cycle placed=[005930 sell x10] rejected_total=2 reads_total=1 err=<nil>
+--- PASS: TestA225AResubmissionBeforeTheReadClearsTheQueue (0.31s)
+=== RUN   TestA225TheConfirmedFloorWinsOverTheSellableCap
+=== RUN   TestA225TheConfirmedFloorWinsOverTheSellableCap/floor_above_sellable
+    a225_sellable_cap_test.go:552: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:554: cycle placed=[005930 sell x8] rejected_total=2 reads_total=1 err=<nil>
+=== RUN   TestA225TheConfirmedFloorWinsOverTheSellableCap/floor_below_sellable
+    a225_sellable_cap_test.go:552: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:554: cycle placed=[005930 sell x4] rejected_total=1 reads_total=1 err=<nil>
+=== RUN   TestA225TheConfirmedFloorWinsOverTheSellableCap/floor_at_judged
+    a225_sellable_cap_test.go:552: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:554: cycle placed=[005930 sell x10] rejected_total=2 reads_total=1 err=<nil>
+--- PASS: TestA225TheConfirmedFloorWinsOverTheSellableCap (0.89s)
+    --- PASS: TestA225TheConfirmedFloorWinsOverTheSellableCap/floor_above_sellable (0.30s)
+    --- PASS: TestA225TheConfirmedFloorWinsOverTheSellableCap/floor_below_sellable (0.30s)
+    --- PASS: TestA225TheConfirmedFloorWinsOverTheSellableCap/floor_at_judged (0.28s)
+=== RUN   TestA225ProductionWiringFillsTheSellableReader
+--- PASS: TestA225ProductionWiringFillsTheSellableReader (0.28s)
+=== RUN   TestA225TheStageRunsWithoutTheExitOrderLog
+    a225_sellable_cap_test.go:603: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:604: cycle placed=[005930 sell x6] rejected_total=1 reads_total=1 err=<nil>
+--- PASS: TestA225TheStageRunsWithoutTheExitOrderLog (0.29s)
+=== RUN   TestA225AMissingOrPanickingReaderIsAFailedRead
+=== RUN   TestA225AMissingOrPanickingReaderIsAFailedRead/nil_reader
+    a225_sellable_cap_test.go:612: cycle placed=[005930 sell x10] rejected_total=1 reads_total=0 err=<nil>
+    a225_sellable_cap_test.go:613: cycle placed=[005930 sell x10] rejected_total=2 reads_total=0 err=<nil>
+=== RUN   TestA225AMissingOrPanickingReaderIsAFailedRead/panicking_reader
+    a225_sellable_cap_test.go:622: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:623: cycle placed=[005930 sell x10] rejected_total=2 reads_total=1 err=<nil>
+--- PASS: TestA225AMissingOrPanickingReaderIsAFailedRead (0.60s)
+    --- PASS: TestA225AMissingOrPanickingReaderIsAFailedRead/nil_reader (0.29s)
+    --- PASS: TestA225AMissingOrPanickingReaderIsAFailedRead/panicking_reader (0.31s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	70.164s
+rc=0
+
+## tossos_testseams 원문
+=== RUN   TestA087SubmitUsesOneChoiceAndMarksOnlyAfterPlace
+--- PASS: TestA087SubmitUsesOneChoiceAndMarksOnlyAfterPlace (0.00s)
+=== RUN   TestA197TheStageOpensOnlyOnAProtectiveOppositePendingRefusal
+--- PASS: TestA197TheStageOpensOnlyOnAProtectiveOppositePendingRefusal (0.00s)
+=== RUN   TestA197TheItemMustStillBeTheSameOpenInstance
+--- PASS: TestA197TheItemMustStillBeTheSameOpenInstance (0.00s)
+=== RUN   TestA197OnlyAnUnfinishedRecordedCancelHoldsTheSymbol
+--- PASS: TestA197OnlyAnUnfinishedRecordedCancelHoldsTheSymbol (0.00s)
+=== RUN   TestA197TheUnclearedAlertSaysWhatReleasesTheStop
+--- PASS: TestA197TheUnclearedAlertSaysWhatReleasesTheStop (0.00s)
+=== RUN   TestA197TheRefusalBodyNamesWhoRefused
+--- PASS: TestA197TheRefusalBodyNamesWhoRefused (0.00s)
+=== RUN   TestA197TheSpecShapedOpenRowIsRead
+--- PASS: TestA197TheSpecShapedOpenRowIsRead (0.00s)
+=== RUN   TestA221TheAdmittedFloorBandIsUnchanged
+--- PASS: TestA221TheAdmittedFloorBandIsUnchanged (0.74s)
+=== RUN   TestA221AProtectionMismatchOnTheRereadHolds
+--- PASS: TestA221AProtectionMismatchOnTheRereadHolds (0.35s)
+=== RUN   TestA225TheQueueOpensOnlyOnAProtectiveDispatchRejection
+--- PASS: TestA225TheQueueOpensOnlyOnAProtectiveDispatchRejection (0.00s)
+=== RUN   TestA225TheCapUsesTheMemoryOnce
+--- PASS: TestA225TheCapUsesTheMemoryOnce (0.00s)
+=== RUN   TestA225ATakeProfitConsumesTheMemoryButIsNotCapped
+--- PASS: TestA225ATakeProfitConsumesTheMemoryButIsNotCapped (0.00s)
+=== RUN   TestA225TheCapKeepsTheJudgedQuantityOutsideItsRule
+--- PASS: TestA225TheCapKeepsTheJudgedQuantityOutsideItsRule (0.00s)
+=== RUN   TestA225TheCapSitsAfterTheFloorAndBeforeTheGuardian
+--- PASS: TestA225TheCapSitsAfterTheFloorAndBeforeTheGuardian (0.00s)
+=== RUN   TestA225TheStageRunsAfterA197AndBeforeTheLoggerReturn
+--- PASS: TestA225TheStageRunsAfterA197AndBeforeTheLoggerReturn (0.00s)
+=== RUN   TestA225TheReadGoesThroughTheRetrierUnderADeadline
+--- PASS: TestA225TheReadGoesThroughTheRetrierUnderADeadline (0.00s)
+=== RUN   TestA091TheAugustSecondReplay
+=== RUN   TestA091TheAugustSecondReplay/(i)_alerts_on,_working_transport
+    a091_replay_test.go:108: measured: {pendingNew:0 allRows:0 sends:1 latched:false mode:NORMAL undeliveredLines:0 noPublisherLines:0}
+=== RUN   TestA091TheAugustSecondReplay/(ii)_alerts_on,_failing_transport
+    a091_replay_test.go:116: measured: {pendingNew:1 allRows:1 sends:13 latched:true mode:ENTRY_BLOCKED undeliveredLines:1 noPublisherLines:0}
+=== RUN   TestA091TheAugustSecondReplay/(iii)_alerts_on,_no_publisher
+    a091_replay_test.go:123: measured: {pendingNew:1 allRows:1 sends:0 latched:true mode:ENTRY_BLOCKED undeliveredLines:14 noPublisherLines:13}
+=== RUN   TestA091TheAugustSecondReplay/(iv)_alerts_off
+    a091_replay_test.go:130: measured: {pendingNew:0 allRows:0 sends:0 latched:false mode:NORMAL undeliveredLines:0 noPublisherLines:0}
+--- PASS: TestA091TheAugustSecondReplay (1.79s)
+    --- PASS: TestA091TheAugustSecondReplay/(i)_alerts_on,_working_transport (0.39s)
+    --- PASS: TestA091TheAugustSecondReplay/(ii)_alerts_on,_failing_transport (0.52s)
+    --- PASS: TestA091TheAugustSecondReplay/(iii)_alerts_on,_no_publisher (0.50s)
+    --- PASS: TestA091TheAugustSecondReplay/(iv)_alerts_off (0.39s)
+=== RUN   TestA091TheReminderWindowDecidesTheNextEpisode
+--- PASS: TestA091TheReminderWindowDecidesTheNextEpisode (0.28s)
+=== RUN   TestA091TheReportFitsItsShare
+=== RUN   TestA091TheReportFitsItsShare/uncontended_ledger,_B7
+    a091_replay_test.go:328: cell "uncontended ledger, B7": 20 cycles, observed worst 16.275166ms (share 750ms), contention ops -1
+=== RUN   TestA091TheReportFitsItsShare/uncontended_ledger,_B2
+    a091_replay_test.go:328: cell "uncontended ledger, B2": 20 cycles, observed worst 17.434406ms (share 750ms), contention ops -1
+=== RUN   TestA091TheReportFitsItsShare/the_record_fails_and_escalates,_B7
+    a091_replay_test.go:328: cell "the record fails and escalates, B7": 20 cycles, observed worst 18.736461ms (share 750ms), contention ops -1
+=== RUN   TestA091TheReportFitsItsShare/the_record_fails_and_escalates,_B2
+    a091_replay_test.go:328: cell "the record fails and escalates, B2": 20 cycles, observed worst 16.284557ms (share 750ms), contention ops -1
+=== RUN   TestA091TheReportFitsItsShare/a_busy_connection_pool,_B7
+    a091_replay_test.go:328: cell "a busy connection pool, B7": 20 cycles, observed worst 80.505684ms (share 750ms), contention ops 210
+=== RUN   TestA091TheReportFitsItsShare/a_busy_connection_pool,_B2
+    a091_replay_test.go:328: cell "a busy connection pool, B2": 20 cycles, observed worst 56.025509ms (share 750ms), contention ops 210
+=== RUN   TestA091TheReportFitsItsShare/an_operator_acknowledging_a_100-row_backlog,_B7
+    a091_replay_test.go:328: cell "an operator acknowledging a 100-row backlog, B7": 20 cycles, observed worst 317.618527ms (share 750ms), contention ops 2
+    a091_replay_test.go:348: cycles overlapping an acknowledgement: 2 of 20 (acknowledgements 2)
+--- PASS: TestA091TheReportFitsItsShare (6.20s)
+    --- PASS: TestA091TheReportFitsItsShare/uncontended_ledger,_B7 (0.48s)
+    --- PASS: TestA091TheReportFitsItsShare/uncontended_ledger,_B2 (0.51s)
+    --- PASS: TestA091TheReportFitsItsShare/the_record_fails_and_escalates,_B7 (0.55s)
+    --- PASS: TestA091TheReportFitsItsShare/the_record_fails_and_escalates,_B2 (0.51s)
+    --- PASS: TestA091TheReportFitsItsShare/a_busy_connection_pool,_B7 (1.12s)
+    --- PASS: TestA091TheReportFitsItsShare/a_busy_connection_pool,_B2 (1.08s)
+    --- PASS: TestA091TheReportFitsItsShare/an_operator_acknowledging_a_100-row_backlog,_B7 (1.95s)
+=== RUN   TestA091ALaterStopStillGoesOutInTheSameCycle
+=== RUN   TestA091ALaterStopStillGoesOutInTheSameCycle/750ms
+=== RUN   TestA091ALaterStopStillGoesOutInTheSameCycle/1.3s
+=== RUN   TestA091ALaterStopStillGoesOutInTheSameCycle/positive_control_20s
+--- PASS: TestA091ALaterStopStillGoesOutInTheSameCycle (0.87s)
+    --- PASS: TestA091ALaterStopStillGoesOutInTheSameCycle/750ms (0.29s)
+    --- PASS: TestA091ALaterStopStillGoesOutInTheSameCycle/1.3s (0.31s)
+    --- PASS: TestA091ALaterStopStillGoesOutInTheSameCycle/positive_control_20s (0.27s)
+=== RUN   TestA091AProtectiveZeroIsACriticalRow
+--- PASS: TestA091AProtectiveZeroIsACriticalRow (0.25s)
+=== RUN   TestA091AFloorThatCannotBeComputedIsTheSameReport
+--- PASS: TestA091AFloorThatCannotBeComputedIsTheSameReport (0.25s)
+=== RUN   TestA091WithAlertsOffNothingChangesButTheWording
+=== RUN   TestA091WithAlertsOffNothingChangesButTheWording/B2_raises_no_alert
+=== RUN   TestA091WithAlertsOffNothingChangesButTheWording/the_zero_floor_stays_a_normal_capped_alert
+=== RUN   TestA091WithAlertsOffNothingChangesButTheWording/B2_leaves_exactly_one_account-free_log_line_in_the_production_shape
+=== RUN   TestA091WithAlertsOffNothingChangesButTheWording/the_take-profit_and_the_alerts-off_bodies_say_what_happened
+=== RUN   TestA091WithAlertsOffNothingChangesButTheWording/no_row,_no_latch,_no_mode:_B2
+=== RUN   TestA091WithAlertsOffNothingChangesButTheWording/no_row,_no_latch,_no_mode:_zero_floor
+--- PASS: TestA091WithAlertsOffNothingChangesButTheWording (1.48s)
+    --- PASS: TestA091WithAlertsOffNothingChangesButTheWording/B2_raises_no_alert (0.25s)
+    --- PASS: TestA091WithAlertsOffNothingChangesButTheWording/the_zero_floor_stays_a_normal_capped_alert (0.24s)
+    --- PASS: TestA091WithAlertsOffNothingChangesButTheWording/B2_leaves_exactly_one_account-free_log_line_in_the_production_shape (0.25s)
+    --- PASS: TestA091WithAlertsOffNothingChangesButTheWording/the_take-profit_and_the_alerts-off_bodies_say_what_happened (0.24s)
+    --- PASS: TestA091WithAlertsOffNothingChangesButTheWording/no_row,_no_latch,_no_mode:_B2 (0.25s)
+    --- PASS: TestA091WithAlertsOffNothingChangesButTheWording/no_row,_no_latch,_no_mode:_zero_floor (0.25s)
+=== RUN   TestA091APartialCapIsUnchanged
+--- PASS: TestA091APartialCapIsUnchanged (0.28s)
+=== RUN   TestA091AZeroHoldingIsNotAFailedStop
+--- PASS: TestA091AZeroHoldingIsNotAFailedStop (0.51s)
+=== RUN   TestA091OnlyACancellationOnlyFailureIsSuppressed
+=== RUN   TestA091OnlyACancellationOnlyFailureIsSuppressed/(i)_cancellation_only,_ctx_done
+=== RUN   TestA091OnlyACancellationOnlyFailureIsSuppressed/(ii)_a_real_failure,_then_shutdown
+=== RUN   TestA091OnlyACancellationOnlyFailureIsSuppressed/(iv)_an_HTTP_deadline_with_the_loop_alive
+=== RUN   TestA091OnlyACancellationOnlyFailureIsSuppressed/(v)_a_joined_auth_refusal_and_cancellation
+=== RUN   TestA091OnlyACancellationOnlyFailureIsSuppressed/(viii)_a_cancellation-only_error_while_the_loop_is_alive
+=== RUN   TestA091OnlyACancellationOnlyFailureIsSuppressed/(vi)_shutdown_during_the_retry_backoff_reports_the_last_transient_failure
+=== RUN   TestA091OnlyACancellationOnlyFailureIsSuppressed/(vii)_the_production_client_erases_the_cause
+--- PASS: TestA091OnlyACancellationOnlyFailureIsSuppressed (1.75s)
+    --- PASS: TestA091OnlyACancellationOnlyFailureIsSuppressed/(i)_cancellation_only,_ctx_done (0.24s)
+    --- PASS: TestA091OnlyACancellationOnlyFailureIsSuppressed/(ii)_a_real_failure,_then_shutdown (0.25s)
+    --- PASS: TestA091OnlyACancellationOnlyFailureIsSuppressed/(iv)_an_HTTP_deadline_with_the_loop_alive (0.26s)
+    --- PASS: TestA091OnlyACancellationOnlyFailureIsSuppressed/(v)_a_joined_auth_refusal_and_cancellation (0.25s)
+    --- PASS: TestA091OnlyACancellationOnlyFailureIsSuppressed/(viii)_a_cancellation-only_error_while_the_loop_is_alive (0.25s)
+    --- PASS: TestA091OnlyACancellationOnlyFailureIsSuppressed/(vi)_shutdown_during_the_retry_backoff_reports_the_last_transient_failure (0.25s)
+    --- PASS: TestA091OnlyACancellationOnlyFailureIsSuppressed/(vii)_the_production_client_erases_the_cause (0.25s)
+=== RUN   TestA091AShutdownBetweenJudgementAndRecordStillRecords
+--- PASS: TestA091AShutdownBetweenJudgementAndRecordStillRecords (0.25s)
+=== RUN   TestA091TheCancellationPredicate
+--- PASS: TestA091TheCancellationPredicate (0.00s)
+=== RUN   TestA091ShutdownWaitsForTheReportWithoutADeadline
+--- PASS: TestA091ShutdownWaitsForTheReportWithoutADeadline (0.30s)
+=== RUN   TestA091TheProtectiveSplitCoversEveryOrderableAction
+--- PASS: TestA091TheProtectiveSplitCoversEveryOrderableAction (0.00s)
+=== RUN   TestA091ATakeProfitThatSoldNothingKeepsItsGrade
+=== RUN   TestA091ATakeProfitThatSoldNothingKeepsItsGrade/zero_floor
+=== RUN   TestA091ATakeProfitThatSoldNothingKeepsItsGrade/floor_cannot_be_computed
+--- PASS: TestA091ATakeProfitThatSoldNothingKeepsItsGrade (0.53s)
+    --- PASS: TestA091ATakeProfitThatSoldNothingKeepsItsGrade/zero_floor (0.28s)
+    --- PASS: TestA091ATakeProfitThatSoldNothingKeepsItsGrade/floor_cannot_be_computed (0.25s)
+=== RUN   TestA091TheOutcomeIsUnchanged
+=== RUN   TestA091TheOutcomeIsUnchanged/zero_floor
+=== RUN   TestA091TheOutcomeIsUnchanged/floor_cannot_be_computed
+--- PASS: TestA091TheOutcomeIsUnchanged (0.56s)
+    --- PASS: TestA091TheOutcomeIsUnchanged/zero_floor (0.28s)
+    --- PASS: TestA091TheOutcomeIsUnchanged/floor_cannot_be_computed (0.28s)
+=== RUN   TestA091TheLogAndTheAlertAreOneKind
+=== RUN   TestA091TheLogAndTheAlertAreOneKind/alerts_on
+=== RUN   TestA091TheLogAndTheAlertAreOneKind/alerts_off
+--- PASS: TestA091TheLogAndTheAlertAreOneKind (1.00s)
+    --- PASS: TestA091TheLogAndTheAlertAreOneKind/alerts_on (0.50s)
+    --- PASS: TestA091TheLogAndTheAlertAreOneKind/alerts_off (0.50s)
+=== RUN   TestA091NoLineOrRowCarriesTheAccount
+=== RUN   TestA091NoLineOrRowCarriesTheAccount/B2_line:_alerts_off,_protective
+=== RUN   TestA091NoLineOrRowCarriesTheAccount/B2_line:_alerts_on,_take-profit
+=== RUN   TestA091NoLineOrRowCarriesTheAccount/B2_line:_alerts_off,_take-profit
+=== RUN   TestA091NoLineOrRowCarriesTheAccount/recorded
+=== RUN   TestA091NoLineOrRowCarriesTheAccount/the_record_fails
+--- PASS: TestA091NoLineOrRowCarriesTheAccount (1.47s)
+    --- PASS: TestA091NoLineOrRowCarriesTheAccount/B2_line:_alerts_off,_protective (0.25s)
+    --- PASS: TestA091NoLineOrRowCarriesTheAccount/B2_line:_alerts_on,_take-profit (0.25s)
+    --- PASS: TestA091NoLineOrRowCarriesTheAccount/B2_line:_alerts_off,_take-profit (0.25s)
+    --- PASS: TestA091NoLineOrRowCarriesTheAccount/recorded (0.25s)
+    --- PASS: TestA091NoLineOrRowCarriesTheAccount/the_record_fails (0.47s)
+=== RUN   TestA091AnAuthRefusalOnTheFloorReadRecordsTwo
+--- PASS: TestA091AnAuthRefusalOnTheFloorReadRecordsTwo (0.26s)
+=== RUN   TestA091TheRowKeepsTheFirstCauseAndTheLogKeepsEach
+=== RUN   TestA091TheRowKeepsTheFirstCauseAndTheLogKeepsEach/B2_then_zero_floor
+=== RUN   TestA091TheRowKeepsTheFirstCauseAndTheLogKeepsEach/zero_floor_then_B2
+--- PASS: TestA091TheRowKeepsTheFirstCauseAndTheLogKeepsEach (0.53s)
+    --- PASS: TestA091TheRowKeepsTheFirstCauseAndTheLogKeepsEach/B2_then_zero_floor (0.27s)
+    --- PASS: TestA091TheRowKeepsTheFirstCauseAndTheLogKeepsEach/zero_floor_then_B2 (0.26s)
+=== RUN   TestA091TheProductionAssemblyReadsTheLoadedSwitch
+=== RUN   TestA091TheProductionAssemblyReadsTheLoadedSwitch/loaded=true
+=== RUN   TestA091TheProductionAssemblyReadsTheLoadedSwitch/loaded=false
+--- PASS: TestA091TheProductionAssemblyReadsTheLoadedSwitch (0.59s)
+    --- PASS: TestA091TheProductionAssemblyReadsTheLoadedSwitch/loaded=true (0.28s)
+    --- PASS: TestA091TheProductionAssemblyReadsTheLoadedSwitch/loaded=false (0.31s)
+=== RUN   TestA091EveryFloorBoundHasItsGradeAndItsWords
+=== RUN   TestA091EveryFloorBoundHasItsGradeAndItsWords/broker_holdings
+=== RUN   TestA091EveryFloorBoundHasItsGradeAndItsWords/broker_sellable_quantity
+=== RUN   TestA091EveryFloorBoundHasItsGradeAndItsWords/local_open_sells
+=== RUN   TestA091EveryFloorBoundHasItsGradeAndItsWords/absent_snapshot
+=== RUN   TestA091EveryFloorBoundHasItsGradeAndItsWords/stale_snapshot
+=== RUN   TestA091EveryFloorBoundHasItsGradeAndItsWords/B2
+--- PASS: TestA091EveryFloorBoundHasItsGradeAndItsWords (1.64s)
+    --- PASS: TestA091EveryFloorBoundHasItsGradeAndItsWords/broker_holdings (0.30s)
+    --- PASS: TestA091EveryFloorBoundHasItsGradeAndItsWords/broker_sellable_quantity (0.28s)
+    --- PASS: TestA091EveryFloorBoundHasItsGradeAndItsWords/local_open_sells (0.27s)
+    --- PASS: TestA091EveryFloorBoundHasItsGradeAndItsWords/absent_snapshot (0.28s)
+    --- PASS: TestA091EveryFloorBoundHasItsGradeAndItsWords/stale_snapshot (0.26s)
+    --- PASS: TestA091EveryFloorBoundHasItsGradeAndItsWords/B2 (0.25s)
+=== RUN   TestA091AShutdownLeavesOnlyALine
+--- PASS: TestA091AShutdownLeavesOnlyALine (0.24s)
+=== RUN   TestA092ExitObserverGetsRecordOnlyAlertPaths
+--- PASS: TestA092ExitObserverGetsRecordOnlyAlertPaths (0.28s)
+=== RUN   TestA129AConfirmedStopAndItsFillsEachLeaveALine
+--- PASS: TestA129AConfirmedStopAndItsFillsEachLeaveALine (0.30s)
+=== RUN   TestA129BTheFillFollowRunsAfterTheJudgementOfTheSameCycle
+--- PASS: TestA129BTheFillFollowRunsAfterTheJudgementOfTheSameCycle (0.38s)
+=== RUN   TestA129CTheFillFollowRunsOnAYieldedCycle
+--- PASS: TestA129CTheFillFollowRunsOnAYieldedCycle (0.28s)
+=== RUN   TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease
+=== RUN   TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease/B12_broker_rejected
+=== RUN   TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease/B12_not_dispatched
+=== RUN   TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease/B9_symbol_in_flight
+=== RUN   TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease/B8_in_doubt
+=== RUN   TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease/B8_unresolved_in_doubt
+=== RUN   TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease/B10_unsettled_attempt
+=== RUN   TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease/B2_zero_floor
+=== RUN   TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease/B1_floor_arithmetic_failed
+=== RUN   TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease/B3_guardian_refused
+=== RUN   TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease/B4_attach_failed
+--- PASS: TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease (2.60s)
+    --- PASS: TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease/B12_broker_rejected (0.26s)
+    --- PASS: TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease/B12_not_dispatched (0.26s)
+    --- PASS: TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease/B9_symbol_in_flight (0.27s)
+    --- PASS: TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease/B8_in_doubt (0.27s)
+    --- PASS: TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease/B8_unresolved_in_doubt (0.27s)
+    --- PASS: TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease/B10_unsettled_attempt (0.26s)
+    --- PASS: TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease/B2_zero_floor (0.25s)
+    --- PASS: TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease/B1_floor_arithmetic_failed (0.25s)
+    --- PASS: TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease/B3_guardian_refused (0.26s)
+    --- PASS: TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease/B4_attach_failed (0.25s)
+=== RUN   TestA129ENoLineCarriesTheAccount
+=== RUN   TestA129ENoLineCarriesTheAccount/confirmed
+=== RUN   TestA129ENoLineCarriesTheAccount/rejected
+=== RUN   TestA129ENoLineCarriesTheAccount/in_doubt
+--- PASS: TestA129ENoLineCarriesTheAccount (0.82s)
+    --- PASS: TestA129ENoLineCarriesTheAccount/confirmed (0.27s)
+    --- PASS: TestA129ENoLineCarriesTheAccount/rejected (0.27s)
+    --- PASS: TestA129ENoLineCarriesTheAccount/in_doubt (0.28s)
+=== RUN   TestA129FWithoutTheDedicatedLoggerNothingChanges
+--- PASS: TestA129FWithoutTheDedicatedLoggerNothingChanges (0.27s)
+=== RUN   TestA129GAFailingOrPanickingLoggerDoesNotStopTheExit
+=== RUN   TestA129GAFailingOrPanickingLoggerDoesNotStopTheExit/panics/confirmed
+=== RUN   TestA129GAFailingOrPanickingLoggerDoesNotStopTheExit/panics/refused
+=== RUN   TestA129GAFailingOrPanickingLoggerDoesNotStopTheExit/fails/confirmed
+=== RUN   TestA129GAFailingOrPanickingLoggerDoesNotStopTheExit/fails/refused
+--- PASS: TestA129GAFailingOrPanickingLoggerDoesNotStopTheExit (1.15s)
+    --- PASS: TestA129GAFailingOrPanickingLoggerDoesNotStopTheExit/panics/confirmed (0.29s)
+    --- PASS: TestA129GAFailingOrPanickingLoggerDoesNotStopTheExit/panics/refused (0.27s)
+    --- PASS: TestA129GAFailingOrPanickingLoggerDoesNotStopTheExit/fails/confirmed (0.30s)
+    --- PASS: TestA129GAFailingOrPanickingLoggerDoesNotStopTheExit/fails/refused (0.30s)
+=== RUN   TestA129TheEngineAssemblyPassesTheExitOrderLoggerThrough
+--- PASS: TestA129TheEngineAssemblyPassesTheExitOrderLoggerThrough (0.28s)
+=== RUN   TestA129HAReusedOrderIDFromAnEarlierDayIsNotThisOrdersFill
+--- PASS: TestA129HAReusedOrderIDFromAnEarlierDayIsNotThisOrdersFill (0.29s)
+=== RUN   TestA129IAnExitOrderThatEndsUnfilledLeavesALine
+--- PASS: TestA129IAnExitOrderThatEndsUnfilledLeavesALine (0.30s)
+=== RUN   TestA129JARepeatedRefusalIsWrittenOnceUntilTheOutcomeChanges
+--- PASS: TestA129JARepeatedRefusalIsWrittenOnceUntilTheOutcomeChanges (0.31s)
+=== RUN   TestA129KAPanicElsewhereInTheCycleIsNotSwallowed
+--- PASS: TestA129KAPanicElsewhereInTheCycleIsNotSwallowed (0.26s)
+=== RUN   TestA129LAnOrderWithNoLedgerIdentityIsReportedOnceAndDropped
+--- PASS: TestA129LAnOrderWithNoLedgerIdentityIsReportedOnceAndDropped (0.29s)
+=== RUN   TestA129MTheRefusalLatchDoesNotOutliveItsEpisode
+--- PASS: TestA129MTheRefusalLatchDoesNotOutliveItsEpisode (0.30s)
+=== RUN   TestA129NAFollowThatNeverEndsExpires
+--- PASS: TestA129NAFollowThatNeverEndsExpires (0.27s)
+=== RUN   TestA129OAFailedReleaseStillSurfaces
+=== RUN   TestA129OAFailedReleaseStillSurfaces/B2_zero_floor
+=== RUN   TestA129OAFailedReleaseStillSurfaces/B3_guardian_refused
+=== RUN   TestA129OAFailedReleaseStillSurfaces/B10_symbol_in_flight
+=== RUN   TestA129OAFailedReleaseStillSurfaces/B13_broker_rejected
+--- PASS: TestA129OAFailedReleaseStillSurfaces (1.02s)
+    --- PASS: TestA129OAFailedReleaseStillSurfaces/B2_zero_floor (0.25s)
+    --- PASS: TestA129OAFailedReleaseStillSurfaces/B3_guardian_refused (0.26s)
+    --- PASS: TestA129OAFailedReleaseStillSurfaces/B10_symbol_in_flight (0.26s)
+    --- PASS: TestA129OAFailedReleaseStillSurfaces/B13_broker_rejected (0.26s)
+=== RUN   TestA197AnExternalBuyIsCancelledAtTheCycleEndAndTheStopFollows
+--- PASS: TestA197AnExternalBuyIsCancelledAtTheCycleEndAndTheStopFollows (0.38s)
+=== RUN   TestA197TheToggleOffReadsAndCancelsNothing
+--- PASS: TestA197TheToggleOffReadsAndCancelsNothing (0.36s)
+=== RUN   TestA197OneExternalBuyPerCycleAndNeverASell
+--- PASS: TestA197OneExternalBuyPerCycleAndNeverASell (0.39s)
+=== RUN   TestA197AnEngineAttributedBuyIsNotATarget
+--- PASS: TestA197AnEngineAttributedBuyIsNotATarget (0.35s)
+=== RUN   TestA197AnUnreadableRowStopsEveryCancel
+=== RUN   TestA197AnUnreadableRowStopsEveryCancel/other_symbol
+=== RUN   TestA197AnUnreadableRowStopsEveryCancel/bad_quantity
+=== RUN   TestA197AnUnreadableRowStopsEveryCancel/fully_filled
+=== RUN   TestA197AnUnreadableRowStopsEveryCancel/no_order_id
+=== RUN   TestA197AnUnreadableRowStopsEveryCancel/no_side
+=== RUN   TestA197AnUnreadableRowStopsEveryCancel/not_an_object
+=== RUN   TestA197AnUnreadableRowStopsEveryCancel/no_fill_amount
+=== RUN   TestA197AnUnreadableRowStopsEveryCancel/no_currency
+--- PASS: TestA197AnUnreadableRowStopsEveryCancel (2.70s)
+    --- PASS: TestA197AnUnreadableRowStopsEveryCancel/other_symbol (0.34s)
+    --- PASS: TestA197AnUnreadableRowStopsEveryCancel/bad_quantity (0.35s)
+    --- PASS: TestA197AnUnreadableRowStopsEveryCancel/fully_filled (0.33s)
+    --- PASS: TestA197AnUnreadableRowStopsEveryCancel/no_order_id (0.33s)
+    --- PASS: TestA197AnUnreadableRowStopsEveryCancel/no_side (0.34s)
+    --- PASS: TestA197AnUnreadableRowStopsEveryCancel/not_an_object (0.35s)
+    --- PASS: TestA197AnUnreadableRowStopsEveryCancel/no_fill_amount (0.33s)
+    --- PASS: TestA197AnUnreadableRowStopsEveryCancel/no_currency (0.33s)
+=== RUN   TestA197AnIncompleteReadCancelsNothing
+=== RUN   TestA197AnIncompleteReadCancelsNothing/next_page_without_a_cursor
+=== RUN   TestA197AnIncompleteReadCancelsNothing/pages_never_end
+=== RUN   TestA197AnIncompleteReadCancelsNothing/read_times_out
+=== RUN   TestA197AnIncompleteReadCancelsNothing/a_repeated_cursor
+=== RUN   TestA197AnIncompleteReadCancelsNothing/read_error
+--- PASS: TestA197AnIncompleteReadCancelsNothing (4.73s)
+    --- PASS: TestA197AnIncompleteReadCancelsNothing/next_page_without_a_cursor (0.33s)
+    --- PASS: TestA197AnIncompleteReadCancelsNothing/pages_never_end (0.34s)
+    --- PASS: TestA197AnIncompleteReadCancelsNothing/read_times_out (3.38s)
+    --- PASS: TestA197AnIncompleteReadCancelsNothing/a_repeated_cursor (0.35s)
+    --- PASS: TestA197AnIncompleteReadCancelsNothing/read_error (0.33s)
+=== RUN   TestA197NoBuyMeansNoCancel
+--- PASS: TestA197NoBuyMeansNoCancel (0.32s)
+=== RUN   TestA197ATakeProfitRefusalOpensNothing
+--- PASS: TestA197ATakeProfitRefusalOpensNothing (0.33s)
+=== RUN   TestA197ANumberIsCancelledOnceForItsLifetime
+--- PASS: TestA197ANumberIsCancelledOnceForItsLifetime (0.43s)
+=== RUN   TestA197TheAttemptAlertCarriesNoAccountOrNumberAndHandsOver
+--- PASS: TestA197TheAttemptAlertCarriesNoAccountOrNumberAndHandsOver (0.34s)
+=== RUN   TestA197AnAmbiguousCancelIsParkedWithoutAnAccountLatch
+--- PASS: TestA197AnAmbiguousCancelIsParkedWithoutAnAccountLatch (0.38s)
+=== RUN   TestA197AParkedCancelIsNotRetriedWhileTheBuyRemains
+--- PASS: TestA197AParkedCancelIsNotRetriedWhileTheBuyRemains (0.41s)
+=== RUN   TestA197TheStageRunsAfterEveryJudgementOfTheCycle
+--- PASS: TestA197TheStageRunsAfterEveryJudgementOfTheCycle (0.40s)
+=== RUN   TestA197TheStageRunsWithoutTheDedicatedLogger
+--- PASS: TestA197TheStageRunsWithoutTheDedicatedLogger (0.35s)
+=== RUN   TestA197OnePositionPerCycle
+--- PASS: TestA197OnePositionPerCycle (0.48s)
+=== RUN   TestA197AParkedEngineOrderOnTheSymbolOpensNothing
+--- PASS: TestA197AParkedEngineOrderOnTheSymbolOpensNothing (0.35s)
+=== RUN   TestA197ACancelledCycleRunsNoStage
+--- PASS: TestA197ACancelledCycleRunsNoStage (0.33s)
+=== RUN   TestA197MeasureTheRequestsOfOneCycle
+    a197_external_opposite_buy_test.go:650: A197 MEASURE reads=1 cancels=1 cycle_wall=70ms
+--- PASS: TestA197MeasureTheRequestsOfOneCycle (0.37s)
+=== RUN   TestA197NoOpenOrderReaderCancelsNothing
+--- PASS: TestA197NoOpenOrderReaderCancelsNothing (0.35s)
+=== RUN   TestA197NotificationsOffWriteNoCritical
+--- PASS: TestA197NotificationsOffWriteNoCritical (0.35s)
+=== RUN   TestA197APositionClosedBeforeTheCycleEndIsNotActedOn
+--- PASS: TestA197APositionClosedBeforeTheCycleEndIsNotActedOn (0.35s)
+=== RUN   TestA197StartupAuditsTheLoadedExternalBuyToggle
+--- PASS: TestA197StartupAuditsTheLoadedExternalBuyToggle (0.32s)
+=== RUN   TestA197AnUnrecordableToggleChangeRefusesStartup
+--- PASS: TestA197AnUnrecordableToggleChangeRefusesStartup (0.28s)
+=== RUN   TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled
+=== RUN   TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/RATCHET_C6/toggle=false
+=== RUN   TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/RATCHET_C6/toggle=true
+=== RUN   TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/RATCHET_half_filled_before_cancel/toggle=false
+=== RUN   TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/RATCHET_half_filled_before_cancel/toggle=true
+=== RUN   TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/LADDER_H50/toggle=false
+=== RUN   TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/LADDER_H50/toggle=true
+=== RUN   TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/LADDER_H50_half_filled_before_cancel/toggle=false
+=== RUN   TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/LADDER_H50_half_filled_before_cancel/toggle=true
+=== RUN   TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/LADDER_BAL/toggle=false
+=== RUN   TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/LADDER_BAL/toggle=true
+--- PASS: TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled (3.17s)
+    --- PASS: TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/RATCHET_C6/toggle=false (0.31s)
+    --- PASS: TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/RATCHET_C6/toggle=true (0.31s)
+    --- PASS: TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/RATCHET_half_filled_before_cancel/toggle=false (0.35s)
+    --- PASS: TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/RATCHET_half_filled_before_cancel/toggle=true (0.32s)
+    --- PASS: TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/LADDER_H50/toggle=false (0.31s)
+    --- PASS: TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/LADDER_H50/toggle=true (0.32s)
+    --- PASS: TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/LADDER_H50_half_filled_before_cancel/toggle=false (0.32s)
+    --- PASS: TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/LADDER_H50_half_filled_before_cancel/toggle=true (0.31s)
+    --- PASS: TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/LADDER_BAL/toggle=false (0.31s)
+    --- PASS: TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/LADDER_BAL/toggle=true (0.31s)
+=== RUN   TestA221TheSameCycleStopHoldsOverTheRealGateway
+--- PASS: TestA221TheSameCycleStopHoldsOverTheRealGateway (0.33s)
+=== RUN   TestA221ALateTerminalStillWaitsForTheEvidence
+--- PASS: TestA221ALateTerminalStillWaitsForTheEvidence (0.35s)
+=== RUN   TestA221AnotherCauseKeepsTheHold
+=== RUN   TestA221AnotherCauseKeepsTheHold/another_sell's_cancel_is_refused
+=== RUN   TestA221AnotherCauseKeepsTheHold/another_sell's_earlier_cancel_awaits_its_close
+=== RUN   TestA221AnotherCauseKeepsTheHold/an_unsettled_attempt_appears_only_at_the_re-check
+--- PASS: TestA221AnotherCauseKeepsTheHold (0.90s)
+    --- PASS: TestA221AnotherCauseKeepsTheHold/another_sell's_cancel_is_refused (0.29s)
+    --- PASS: TestA221AnotherCauseKeepsTheHold/another_sell's_earlier_cancel_awaits_its_close (0.31s)
+    --- PASS: TestA221AnotherCauseKeepsTheHold/an_unsettled_attempt_appears_only_at_the_re-check (0.29s)
+=== RUN   TestA221AnOrderWithoutTerminalEvidenceIsNotCleared
+=== RUN   TestA221AnOrderWithoutTerminalEvidenceIsNotCleared/no_order_number
+=== RUN   TestA221AnOrderWithoutTerminalEvidenceIsNotCleared/shared_order_number
+--- PASS: TestA221AnOrderWithoutTerminalEvidenceIsNotCleared (0.62s)
+    --- PASS: TestA221AnOrderWithoutTerminalEvidenceIsNotCleared/no_order_number (0.31s)
+    --- PASS: TestA221AnOrderWithoutTerminalEvidenceIsNotCleared/shared_order_number (0.31s)
+=== RUN   TestA221AWriteBranchOnTheRereadHolds
+--- PASS: TestA221AWriteBranchOnTheRereadHolds (0.34s)
+=== RUN   TestA221AnUnchangedRereadIsNotJudgedAgain
+--- PASS: TestA221AnUnchangedRereadIsNotJudgedAgain (0.32s)
+=== RUN   TestA221NoProposalCancelsNoSell
+--- PASS: TestA221NoProposalCancelsNoSell (0.29s)
+=== RUN   TestA221AnExpiredQuoteCancelsTheReJudgement
+--- PASS: TestA221AnExpiredQuoteCancelsTheReJudgement (0.33s)
+=== RUN   TestA221TheReJudgementRunsOnce
+--- PASS: TestA221TheReJudgementRunsOnce (0.34s)
+=== RUN   TestA221TheReJudgementDoesNotMarkAgain
+--- PASS: TestA221TheReJudgementDoesNotMarkAgain (0.38s)
+=== RUN   TestA221TheReJudgementLeavesTheCycleBooksAlone
+--- PASS: TestA221TheReJudgementLeavesTheCycleBooksAlone (0.68s)
+=== RUN   TestA221AQuarantineReJudgedPositionStopsInTheSameCycle
+=== RUN   TestA221AQuarantineReJudgedPositionStopsInTheSameCycle/toggle=false
+=== RUN   TestA221AQuarantineReJudgedPositionStopsInTheSameCycle/toggle=true
+--- PASS: TestA221AQuarantineReJudgedPositionStopsInTheSameCycle (0.66s)
+    --- PASS: TestA221AQuarantineReJudgedPositionStopsInTheSameCycle/toggle=false (0.32s)
+    --- PASS: TestA221AQuarantineReJudgedPositionStopsInTheSameCycle/toggle=true (0.34s)
+=== RUN   TestA221TheSameCycleStopEqualsTheNextCycleStop
+--- PASS: TestA221TheSameCycleStopEqualsTheNextCycleStop (1.30s)
+=== RUN   TestA221TheReJudgementSitsBeforeTheCycleBooks
+--- PASS: TestA221TheReJudgementSitsBeforeTheCycleBooks (0.00s)
+=== RUN   TestA221ControlsKeepTheirFirstCycle
+--- PASS: TestA221ControlsKeepTheirFirstCycle (0.57s)
+=== RUN   TestA221AnOrderAfterTheFirstReadKeepsTheHold
+--- PASS: TestA221AnOrderAfterTheFirstReadKeepsTheHold (0.30s)
+=== RUN   TestA221ACancelledSellStillWorkingKeepsTheHold
+--- PASS: TestA221ACancelledSellStillWorkingKeepsTheHold (0.29s)
+=== RUN   TestA221AQuarantineAfterTheHoldStopsTheReJudgement
+--- PASS: TestA221AQuarantineAfterTheHoldStopsTheReJudgement (0.34s)
+=== RUN   TestA221AReJudgementErrorIsTheCycleError
+--- PASS: TestA221AReJudgementErrorIsTheCycleError (0.35s)
+=== RUN   TestA225EvidenceP1StopSubmitsFullOverAWorkingSell
+=== RUN   TestA225EvidenceP1StopSubmitsFullOverAWorkingSell/engine
+    a225_evidence_probe_test.go:153: PROBE P1 source=engine live_before=1 placed=[005930 sell x10] cancels=0 err=<nil> pending="BASELINE_BREACH_EXIT"
+=== RUN   TestA225EvidenceP1StopSubmitsFullOverAWorkingSell/flatten-all
+    a225_evidence_probe_test.go:153: PROBE P1 source=flatten-all live_before=1 placed=[005930 sell x10] cancels=0 err=<nil> pending="BASELINE_BREACH_EXIT"
+--- PASS: TestA225EvidenceP1StopSubmitsFullOverAWorkingSell (0.57s)
+    --- PASS: TestA225EvidenceP1StopSubmitsFullOverAWorkingSell/engine (0.28s)
+    --- PASS: TestA225EvidenceP1StopSubmitsFullOverAWorkingSell/flatten-all (0.28s)
+=== RUN   TestA225ALedgerSellRefusalGoesOutWithinSellableNextCycle
+    a225_evidence_probe_test.go:204: cycle=1 placed=[005930 sell x10] rejected_total=1 reads=1 err=<nil> pending=""
+    a225_evidence_probe_test.go:204: cycle=2 placed=[005930 sell x6] rejected_total=1 reads=1 err=<nil> pending="BASELINE_BREACH_EXIT"
+    a225_evidence_probe_test.go:204: cycle=3 placed=[] rejected_total=1 reads=1 err=<nil> pending="BASELINE_BREACH_EXIT"
+--- PASS: TestA225ALedgerSellRefusalGoesOutWithinSellableNextCycle (0.33s)
+=== RUN   TestA225EvidenceP3BrokerStandInAcceptsWithinSellable
+    a225_evidence_probe_test.go:238: PROBE P3 placed=[005930 sell x10] rejected_total=0 err=<nil> pending="BASELINE_BREACH_EXIT" refused_alerts=0
+--- PASS: TestA225EvidenceP3BrokerStandInAcceptsWithinSellable (0.28s)
+=== RUN   TestA225EvidenceOpsQueries
+    a225_evidence_probe_test.go:345: OPS A(before-stop) Q1 rows=[engine|no_proposal|latest_day|1|1]
+    a225_evidence_probe_test.go:345: OPS A(before-stop) Q1d rows=[no_proposal|1]
+    a225_evidence_probe_test.go:345: OPS A(before-stop) Q2 rows=[]
+    a225_evidence_probe_test.go:345: OPS A(before-stop) Q3 rows=[]
+    a225_evidence_probe_test.go:345: OPS A(before-stop) Q4a rows=[]
+    a225_evidence_probe_test.go:345: OPS A(before-stop) Q4b rows=[]
+    a225_evidence_probe_test.go:345: OPS A(before-stop) Q4c rows=[engine|CONFIRMED|1]
+    a225_evidence_probe_test.go:345: OPS A(before-stop) Q4d rows=[exit_event:ADJUSTMENT_CLOSED|0]
+    a225_evidence_probe_test.go:356: OPS B(two-rejected-stops) Q1 rows=[engine|no_proposal|latest_day|1|1]
+    a225_evidence_probe_test.go:356: OPS B(two-rejected-stops) Q1d rows=[no_proposal|1]
+    a225_evidence_probe_test.go:356: OPS B(two-rejected-stops) Q2 rows=[FAILED_CONFIRMED|dispatch_rejected_by_broker|over_working_sell|2]
+    a225_evidence_probe_test.go:356: OPS B(two-rejected-stops) Q3 rows=[engine|dispatch_rejected_by_broker|insufficient-sellable-quantity|2]
+    a225_evidence_probe_test.go:356: OPS B(two-rejected-stops) Q4a rows=[]
+    a225_evidence_probe_test.go:356: OPS B(two-rejected-stops) Q4b rows=[]
+    a225_evidence_probe_test.go:356: OPS B(two-rejected-stops) Q4c rows=[engine|CONFIRMED|1 engine|FAILED_CONFIRMED|2]
+    a225_evidence_probe_test.go:356: OPS B(two-rejected-stops) Q4d rows=[exit_event:ADJUSTMENT_CLOSED|0]
+    a225_evidence_probe_test.go:365: OPS C(accepted-stop) Q1 rows=[engine|proposal_armed|latest_day|1|1]
+    a225_evidence_probe_test.go:365: OPS C(accepted-stop) Q1d rows=[proposal_armed|1]
+    a225_evidence_probe_test.go:365: OPS C(accepted-stop) Q2 rows=[CONFIRMED|broker_accepted|over_working_sell|1 FAILED_CONFIRMED|dispatch_rejected_by_broker|over_working_sell|2]
+    a225_evidence_probe_test.go:365: OPS C(accepted-stop) Q3 rows=[engine|dispatch_rejected_by_broker|insufficient-sellable-quantity|2]
+    a225_evidence_probe_test.go:365: OPS C(accepted-stop) Q4a rows=[]
+    a225_evidence_probe_test.go:365: OPS C(accepted-stop) Q4b rows=[]
+    a225_evidence_probe_test.go:365: OPS C(accepted-stop) Q4c rows=[engine|CONFIRMED|1 engine|FAILED_CONFIRMED|2 engine/test|CONFIRMED|1]
+    a225_evidence_probe_test.go:365: OPS C(accepted-stop) Q4d rows=[exit_event:ADJUSTMENT_CLOSED|0]
+--- PASS: TestA225EvidenceOpsQueries (0.36s)
+=== RUN   TestA225AStopRefusedOverAnAppSellGoesOutWithinSellableNextCycle
+    a225_sellable_cap_test.go:268: cycle placed=[999217 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:272: cycle placed=[999217 sell x6] rejected_total=1 reads_total=1 err=<nil>
+--- PASS: TestA225AStopRefusedOverAnAppSellGoesOutWithinSellableNextCycle (0.28s)
+=== RUN   TestA225AStopThatIsAcceptedReadsNothing
+    a225_sellable_cap_test.go:296: cycle placed=[005930 sell x10] rejected_total=0 reads_total=0 err=<nil>
+    a225_sellable_cap_test.go:297: cycle placed=[] rejected_total=0 reads_total=0 err=<nil>
+    a225_sellable_cap_test.go:298: cycle placed=[] rejected_total=0 reads_total=0 err=<nil>
+--- PASS: TestA225AStopThatIsAcceptedReadsNothing (0.30s)
+=== RUN   TestA225TheCapOnlyLowersAndNeverZeroes
+=== RUN   TestA225TheCapOnlyLowersAndNeverZeroes/equal_to_judged_(2c)
+    a225_sellable_cap_test.go:324: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:325: cycle placed=[005930 sell x10] rejected_total=2 reads_total=1 err=<nil>
+=== RUN   TestA225TheCapOnlyLowersAndNeverZeroes/above_judged_(2c)
+    a225_sellable_cap_test.go:324: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:325: cycle placed=[005930 sell x10] rejected_total=2 reads_total=1 err=<nil>
+=== RUN   TestA225TheCapOnlyLowersAndNeverZeroes/one_share_is_a_cap_(2)
+    a225_sellable_cap_test.go:324: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:325: cycle placed=[005930 sell x1] rejected_total=1 reads_total=1 err=<nil>
+=== RUN   TestA225TheCapOnlyLowersAndNeverZeroes/nine_floors_to_nine_(2)
+    a225_sellable_cap_test.go:324: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:325: cycle placed=[005930 sell x9] rejected_total=2 reads_total=1 err=<nil>
+=== RUN   TestA225TheCapOnlyLowersAndNeverZeroes/zero_(2)
+    a225_sellable_cap_test.go:324: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:325: cycle placed=[005930 sell x10] rejected_total=2 reads_total=1 err=<nil>
+=== RUN   TestA225TheCapOnlyLowersAndNeverZeroes/below_one_share_(2)
+    a225_sellable_cap_test.go:324: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:325: cycle placed=[005930 sell x10] rejected_total=2 reads_total=1 err=<nil>
+=== RUN   TestA225TheCapOnlyLowersAndNeverZeroes/negative_(2)
+    a225_sellable_cap_test.go:324: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:325: cycle placed=[005930 sell x10] rejected_total=2 reads_total=1 err=<nil>
+=== RUN   TestA225TheCapOnlyLowersAndNeverZeroes/fraction_floors_(2b)
+    a225_sellable_cap_test.go:324: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:325: cycle placed=[005930 sell x5] rejected_total=1 reads_total=1 err=<nil>
+--- PASS: TestA225TheCapOnlyLowersAndNeverZeroes (2.41s)
+    --- PASS: TestA225TheCapOnlyLowersAndNeverZeroes/equal_to_judged_(2c) (0.29s)
+    --- PASS: TestA225TheCapOnlyLowersAndNeverZeroes/above_judged_(2c) (0.30s)
+    --- PASS: TestA225TheCapOnlyLowersAndNeverZeroes/one_share_is_a_cap_(2) (0.29s)
+    --- PASS: TestA225TheCapOnlyLowersAndNeverZeroes/nine_floors_to_nine_(2) (0.29s)
+    --- PASS: TestA225TheCapOnlyLowersAndNeverZeroes/zero_(2) (0.31s)
+    --- PASS: TestA225TheCapOnlyLowersAndNeverZeroes/below_one_share_(2) (0.30s)
+    --- PASS: TestA225TheCapOnlyLowersAndNeverZeroes/negative_(2) (0.31s)
+    --- PASS: TestA225TheCapOnlyLowersAndNeverZeroes/fraction_floors_(2b) (0.33s)
+=== RUN   TestA225AFailedReadLeavesTheNextStopWhole
+    a225_sellable_cap_test.go:339: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:340: cycle placed=[005930 sell x10] rejected_total=2 reads_total=1 err=<nil>
+--- PASS: TestA225AFailedReadLeavesTheNextStopWhole (0.29s)
+=== RUN   TestA225TheReadIsCutWithinItsDeadline
+    a225_sellable_cap_test.go:352: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:359: cycle placed=[005930 sell x10] rejected_total=2 reads_total=1 err=<nil>
+--- PASS: TestA225TheReadIsCutWithinItsDeadline (1.81s)
+=== RUN   TestA225AMemoryNotUsedInTheNextCycleExpires
+    a225_sellable_cap_test.go:369: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:370: cycle placed=[] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:374: cycle placed=[005930 sell x10] rejected_total=2 reads_total=1 err=<nil>
+--- PASS: TestA225AMemoryNotUsedInTheNextCycleExpires (0.29s)
+=== RUN   TestA225AMemoryOlderThanTenSecondsIsNotUsed
+    a225_sellable_cap_test.go:382: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:383: cycle placed=[005930 sell x10] rejected_total=2 reads_total=2 err=<nil>
+    a225_sellable_cap_test.go:390: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:391: cycle placed=[005930 sell x6] rejected_total=1 reads_total=1 err=<nil>
+--- PASS: TestA225AMemoryOlderThanTenSecondsIsNotUsed (0.59s)
+=== RUN   TestA225FreshnessIsMeasuredFromTheReadRequest
+    a225_sellable_cap_test.go:399: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:400: cycle placed=[005930 sell x10] rejected_total=2 reads_total=2 err=<nil>
+--- PASS: TestA225FreshnessIsMeasuredFromTheReadRequest (0.31s)
+=== RUN   TestA225APositionClosedBeforeItsTurnIsNotRead
+    a225_sellable_cap_test.go:422: cycle placed=[005930 sell x10] rejected_total=1 reads_total=0 err=<nil>
+--- PASS: TestA225APositionClosedBeforeItsTurnIsNotRead (0.27s)
+=== RUN   TestA225RefusalsOutsideTheOpenConditionReadNothing
+=== RUN   TestA225RefusalsOutsideTheOpenConditionReadNothing/opposite_pending
+    a225_sellable_cap_test.go:452: cycle placed=[005930 sell x10] rejected_total=1 reads_total=0 err=<nil>
+    a225_sellable_cap_test.go:453: cycle placed=[005930 sell x10] rejected_total=2 reads_total=0 err=<nil>
+=== RUN   TestA225RefusalsOutsideTheOpenConditionReadNothing/broker_auth_refusal
+    a225_sellable_cap_test.go:452: cycle placed=[005930 sell x10] rejected_total=1 reads_total=0 err=<nil>
+    a225_sellable_cap_test.go:453: cycle placed=[005930 sell x10] rejected_total=2 reads_total=0 err=<nil>
+=== RUN   TestA225RefusalsOutsideTheOpenConditionReadNothing/in_doubt
+    a225_sellable_cap_test.go:452: cycle placed=[005930 sell x10] rejected_total=0 reads_total=0 err=<nil>
+    a225_sellable_cap_test.go:453: cycle placed=[] rejected_total=0 reads_total=0 err=<nil>
+=== RUN   TestA225RefusalsOutsideTheOpenConditionReadNothing/not_dispatched
+    a225_sellable_cap_test.go:452: cycle placed=[005930 sell x10] rejected_total=0 reads_total=0 err=<nil>
+    a225_sellable_cap_test.go:453: cycle placed=[005930 sell x10] rejected_total=0 reads_total=0 err=<nil>
+--- PASS: TestA225RefusalsOutsideTheOpenConditionReadNothing (1.13s)
+    --- PASS: TestA225RefusalsOutsideTheOpenConditionReadNothing/opposite_pending (0.29s)
+    --- PASS: TestA225RefusalsOutsideTheOpenConditionReadNothing/broker_auth_refusal (0.30s)
+    --- PASS: TestA225RefusalsOutsideTheOpenConditionReadNothing/in_doubt (0.26s)
+    --- PASS: TestA225RefusalsOutsideTheOpenConditionReadNothing/not_dispatched (0.28s)
+=== RUN   TestA225OneReadPerCycleAcrossRefusedPositions
+    a225_sellable_cap_test.go:469: cycle placed=[000660 sell x10 005930 sell x10] rejected_total=2 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:473: cycle placed=[000660 sell x6 005930 sell x10] rejected_total=3 reads_total=2 err=<nil>
+--- PASS: TestA225OneReadPerCycleAcrossRefusedPositions (0.37s)
+=== RUN   TestA225TheLongestUnreadPositionIsReadFirst
+    a225_sellable_cap_test.go:489: cycle placed=[000660 sell x10 005930 sell x10 035420 sell x10] rejected_total=3 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:490: cycle placed=[000660 sell x6 005930 sell x10 035420 sell x10] rejected_total=6 reads_total=2 err=<nil>
+    a225_sellable_cap_test.go:491: cycle placed=[000660 sell x10 005930 sell x6 035420 sell x10] rejected_total=9 reads_total=3 err=<nil>
+--- PASS: TestA225TheLongestUnreadPositionIsReadFirst (0.54s)
+=== RUN   TestA225AnA197ReadCycleDefersTheSellableRead
+    a225_sellable_cap_test.go:511: cycle placed=[000660 sell x10 005930 sell x10] rejected_total=2 reads_total=0 err=<nil>
+    a225_sellable_cap_test.go:515: cycle placed=[005930 sell x10] rejected_total=3 reads_total=1 err=<nil>
+--- PASS: TestA225AnA197ReadCycleDefersTheSellableRead (0.35s)
+=== RUN   TestA225AResubmissionBeforeTheReadClearsTheQueue
+    a225_sellable_cap_test.go:527: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:529: cycle placed=[005930 sell x6] rejected_total=2 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:534: cycle placed=[005930 sell x10] rejected_total=2 reads_total=1 err=<nil>
+--- PASS: TestA225AResubmissionBeforeTheReadClearsTheQueue (0.33s)
+=== RUN   TestA225TheConfirmedFloorWinsOverTheSellableCap
+=== RUN   TestA225TheConfirmedFloorWinsOverTheSellableCap/floor_at_judged
+    a225_sellable_cap_test.go:552: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:554: cycle placed=[005930 sell x10] rejected_total=2 reads_total=1 err=<nil>
+=== RUN   TestA225TheConfirmedFloorWinsOverTheSellableCap/floor_above_sellable
+    a225_sellable_cap_test.go:552: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:554: cycle placed=[005930 sell x8] rejected_total=2 reads_total=1 err=<nil>
+=== RUN   TestA225TheConfirmedFloorWinsOverTheSellableCap/floor_below_sellable
+    a225_sellable_cap_test.go:552: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:554: cycle placed=[005930 sell x4] rejected_total=1 reads_total=1 err=<nil>
+--- PASS: TestA225TheConfirmedFloorWinsOverTheSellableCap (0.94s)
+    --- PASS: TestA225TheConfirmedFloorWinsOverTheSellableCap/floor_at_judged (0.30s)
+    --- PASS: TestA225TheConfirmedFloorWinsOverTheSellableCap/floor_above_sellable (0.33s)
+    --- PASS: TestA225TheConfirmedFloorWinsOverTheSellableCap/floor_below_sellable (0.31s)
+=== RUN   TestA225ProductionWiringFillsTheSellableReader
+--- PASS: TestA225ProductionWiringFillsTheSellableReader (0.30s)
+=== RUN   TestA225TheStageRunsWithoutTheExitOrderLog
+    a225_sellable_cap_test.go:603: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:604: cycle placed=[005930 sell x6] rejected_total=1 reads_total=1 err=<nil>
+--- PASS: TestA225TheStageRunsWithoutTheExitOrderLog (0.33s)
+=== RUN   TestA225AMissingOrPanickingReaderIsAFailedRead
+=== RUN   TestA225AMissingOrPanickingReaderIsAFailedRead/nil_reader
+    a225_sellable_cap_test.go:612: cycle placed=[005930 sell x10] rejected_total=1 reads_total=0 err=<nil>
+    a225_sellable_cap_test.go:613: cycle placed=[005930 sell x10] rejected_total=2 reads_total=0 err=<nil>
+=== RUN   TestA225AMissingOrPanickingReaderIsAFailedRead/panicking_reader
+    a225_sellable_cap_test.go:622: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:623: cycle placed=[005930 sell x10] rejected_total=2 reads_total=1 err=<nil>
+--- PASS: TestA225AMissingOrPanickingReaderIsAFailedRead (0.59s)
+    --- PASS: TestA225AMissingOrPanickingReaderIsAFailedRead/nil_reader (0.30s)
+    --- PASS: TestA225AMissingOrPanickingReaderIsAFailedRead/panicking_reader (0.29s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	71.411s
+rc=0
