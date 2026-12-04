@@ -33,6 +33,14 @@
 - **WHEN** 재계산 후보의 다음 목표가 저장 후보보다 뒤인데 high-water 는 높다
 - **THEN** 하나의 후보를 고르지 않고 해당 포지션을 격리한다
 
+#### Scenario: 다음 목표만 뒤로 간 재계산
+- **WHEN** 같은 ratchet 단계에서 재계산 후보의 다음 목표만 저장 후보보다 뒤이고 protection · high-water 는 같다
+- **THEN** 저장 후보를 유지하고 기준선을 낮추지 않는다
+
+#### Scenario: ladder 의 같은 단계 · 다른 다음 라인
+- **WHEN** 두 ladder 후보가 모두 rung 미활성이고 다음 목표나 다음 보호선이 다르다
+- **THEN** 기존대로 정체성 불일치로 거부한다
+
 #### Scenario: 평가기와 다른 저장 line
 - **WHEN** 판정 트랜잭션에서 저장 line 이 정확한 평가 입력의 재계산 결과와 다르다(예: 다음 목표만 앞당긴 line)
 - **THEN** 선택 전에 거부되어 그 line 은 채택되지 않는다
@@ -42,7 +50,7 @@
 ### Requirement: 같은 정책 안의 rung 전진은 격리 사유가 아니다
 
 시스템은 policy identity·position·generation·entry·initial stop이 모두 일치하는 두 복구 후보에 대해, 한쪽만 rung을 활성화했다는 이유로 그 쌍을 비교 불가로 판정해서는 안 된다(SHALL NOT).
-rung 미활성은 ladder 단계의 **최하위**이며, rung 미활성에서 rung n으로의 이동은 정상적인 전진으로 비교해야 한다(SHALL). ladder 정책은 rung으로, ratchet 정책은 ratchet level로 단계를 판정하며, 두 후보가 모두 rung 미활성이면 ratchet level 순위로 먼저 비교하고, 순위가 같으면 다음 목표(next target)를 같은 단계 안의 하위 단계로 비교해야 한다(SHALL) — 빈 다음 목표는 마지막 라인 뒤라 값이 있는 다음 목표보다 앞이다.
+rung 미활성은 ladder 단계의 **최하위**이며, rung 미활성에서 rung n으로의 이동은 정상적인 전진으로 비교해야 한다(SHALL). ladder 정책은 rung으로, ratchet 정책은 ratchet level로 단계를 판정하며, 두 후보가 모두 rung 미활성이면 ratchet level 순위로 먼저 비교하고, 순위가 같고 그 level 이 NONE 이 아니면(RATCHET HALF_RISK 이상 — ladder 는 늘 NONE) 다음 목표(next target)를 같은 단계 안의 하위 단계로 비교해야 한다(SHALL) — 빈 다음 목표는 마지막 라인 뒤라 값이 있는 다음 목표보다 앞이다.
 
 이 요구사항은 격리 자체를 약화해서는 안 된다(SHALL NOT). policy identity가 다르거나, 해석할 수 없는 ratchet level이거나, protection·high-water·단계가 서로 다른 방향으로 움직여 하나의 검증된 후보를 고를 수 없으면 기존대로 해당 포지션을 격리해야 한다(SHALL). 재계산 후보가 저장 후보보다 뒤쳐진 단계이면 저장 후보를 유지해야 하며 기준선을 낮춰서는 안 된다(MUST NOT).
 
