@@ -39,6 +39,15 @@ T = [
      [("`a220Run(t, on, \"6\", steps)`", "합성 값(KR 005930 · 진입 70000 · 수량 6 → 7, 본전 …248995 → …248997)", "같은 파일 하네스(a218Harness)", "—")],
      "불변식: 시험 함수 — 합성 저널(임시 파일) · 가짜 주문 게이트웨이만, 실계좌 · 운영 저널 접근 없음.",
      "- Safe edit boundary: 함수 이름 · B3 · B4 단언 · B5 의 `placedAt` 기대 인자.\n- High-risk impact: 간접(손절 판정 정지 여부를 고정하는 시험)."),
+    # a223 2.1(Pre-Edit) 에서 더함: design D1 · r1 P3-2 의 a218_giveback.go L98 주석이 이 함수 본문 안이라 gate ⑤ 대상.
+    ("internal/app/engine/a218_giveback.go", "ExitObserver.recordGivebackMarks",
+     "a218 눌림 기록(ObserveOnce 의 마지막 defer): 토글 거짓 · 핸들 없음 · 작업 집합 없음이면 쓰기 0(B1), 주기 안 판정된 포지션마다 판정 안 됨 · 신원 오류 · refused 래치면 건너뜀, US 면 `o.breakEven(m)` 으로 본전을 다시 계산해 무장 여유(본전 × 1.007)를 `givebackMarksFor` 에 넘김(실패면 그 포지션 건너뜀), 새 눌림 첫 통과만 모아 한 번에 `GivebackMarks.Record`, 성공 뒤에만 메모리에 더함.",
+     "r1 P3-2: 본문 안 주석 한 줄(L98 「judge 와 같은 입력(시장 · 수량 · 진입가)으로」)에서 「수량」 을 빼고 수량 1 기준(a223 D1)임을 적음. 실행문 · 분기 · 호출 무편집 — 바뀌는 것은 주석 바이트뿐이지만 함수 본문 소스가 바뀌므로 gate ⑤ 번들 대상. `o.breakEven` 의 값 정의가 D1 로 바뀌는 효과(US 무장 여유가 수량과 무관해짐)는 이 함수가 아니라 `breakEven` 번들 몫.",
+     [("`g.states` · `g.judged`", "이번 주기 작업 집합 · 판정한 시세", "ObserveOnce(같은 주기)", "nil 이면 B1 return"),
+      ("`m.position.Market`", "`kr` · `us`", "journal.Position", "해석 실패 · KR → 본전 계산 안 함(빈 문자열)"),
+      ("`o.breakEven(m)` 결과", "양의 십진 문자열", "ExitObserver.breakEven(같은 패키지)", "오류 → 그 포지션 continue")],
+     "불변식: 토글 거짓이면 쓰기 0(a218 이전 동작). 기록 실패 · panic 은 판정 · 주문 경로에 닿지 않음(전용 핸들 · recover).",
+     "- Safe edit boundary: L98 주석 한 줄(실행문 무편집).\n- High-risk impact: 없음(주석) — 본전 값 변화는 `breakEven` 번들이 다룸."),
 ]
 
 

@@ -21,6 +21,33 @@ r1 에 BLOCKER · P1 이 없고 P2 처분이 문서 정정 · 시험 추가뿐�
 
 - 처분 반영 확인, `openspec validate --strict` 는 아래 커밋 직전 실행.
 
+## Pre-Edit 선언 (tasks 2.1, 2026-12-04, freeze `9862fc29e` 기준)
+
+- **편집 함수(생산)**: `internal/app/engine/exitloop.go` 의 `ExitObserver.breakEven` — L1099 의 수량 인자만 `"1"` 로(D1). B1(시장 해석 실패) ·
+  B2(수량 공백 · 해석 불가 · ≤ 0 거절) · 시그니처 · 호출자 무편집. 함수 doc 주석(L1083-1089, 함수 범위 밖)을 새 정의로 고침.
+  `internal/app/engine/a218_giveback.go` 의 `ExitObserver.recordGivebackMarks` — 본문 안 L98 주석 한 줄만(「수량」 삭제, r1 P3-2). L98 은 함수 본문(L73-) 안이라
+  gate ⑤ 대상 → 편집 전 번들 `analysis/function-logic/internal-app-engine--exitobserver.recordgivebackmarks/` 를 이 단계에서 만듦(`harness/gen_flm_preedit.py` 에 대상 추가, 커버리지 재측정).
+  다른 생산 파일 편집 0(costs · risk · exitpolicy · journal · 스키마 · config · `RecoverySelectorRevision` 무변경).
+- **편집 함수(시험)**: `internal/app/engine/a220_same_stage_recovery_test.go` 의 `TestA220ScaleInBreakEvenRiseIsStillQuarantinedLoudly`(11b) — design 시험 4 로
+  이름을 `TestA220ScaleInBreakEvenDigitsKeepJudging` 으로 바꾸고 기대를 격리 0 · 경보 0 · 셋째 주기 손절로 뒤집음. 이름이 바뀌므로 base 함수는 「삭제」 가 되고
+  1.4 번들은 `revision: base`(base 소스 해시 그대로)로 남김 — 새 이름 함수는 base 에 없어 「수정된 기존 함수」 가 아님(WORKFLOW 「Function Logic Map」). 새 시험은 새 파일에만
+  (`internal/app/engine/a223_*_test.go` · `internal/costs/a223_*_test.go`), 기존 헬퍼(`a220Run` · `a220ScaleIn` · `a219USEntry` · `exitHarness.entry`) 무편집.
+- **FLM/BTM**: 위 생산 두 함수는 편집 전 번들이 있고 3.3 에서 편집 뒤 판(`revision: current`)으로 다시 만든다(ast → 커버리지 → render).
+- **불변식**: 손절 · 비상 청산 즉시성 약화 0 — 격리를 줄이는 쪽(I1 해소). 수량 공백 · 0 거절 유지(`workingSet` 이 먼저 거르는 이중 방어). 사이징 · 익절 비율 · 목표가 ·
+  주문 지정가 무변경(지정가는 `exitLimitPrice`/`exitFallbackLimit` 이 관측가 · 하한가로 정함). 저장 보호선은 max 단조라 내려가지 않음. 평가기 · 선택기 · derivation 검증 무편집
+  (저장 snapshot 은 저장된 `RealBreakeven` 문자열로 재평가되므로 배포 순간 corrupt 경로 없음 — evidence X3).
+- **안전 불변식 6 근거(design D5, 사용자 결정 「a223 1」 2026-12-04)**: 새 본전 BE(1) 은 Guardian · 순 RR · 진입 관측이 이미 쓰는 정의이고, KR 호가 격자에서 판정이
+  달라지는 35 쌍(진입 9,960 · 99,600 · 996,000 원)에서는 BE(1) 이 정확한 본전과 같다. 평가기의 돌파 조건은 엄격한 `<`(관측가 < 보호선)이므로 관측가 = 본전은 순손익 0 이고
+  돌파가 아니다. 옛 동작의 「한 호가 이른 손절」은 정책이 아니라 float 잡음(BE(q) 가 정확한 본전보다 2e-10 원 높게 나온 값)이 만든 것이다. 그래서 이 변경은 정책 값(본전 정의)을
+  낮추지 않으며, 불변식 6 의 「보수 방향만」을 그 뜻으로 해석해 후보 c 를 유지한다(대안 = 후보 a 정확 유리수 올림 — Guardian · 순 RR 값까지 바뀜, 사용자가 고르지 않음).
+- **토글 무관 동작 변화**: a218 토글 OFF · ON 모두 엔진 본전이 수량 1 값으로 고정 — 결함 수리(a220 과 같은 성격). LADDER 토글 OFF 는 본전을 판정에 안 씀(바이트 동일 대조 = a218 골든 시험).
+- **스키마 · 마이그레이션**: 없음(schema 38 그대로).
+- **롤백**: a220 이미지 핀(schema 38) — 백업 복원 불필요. 롤백 빌드는 다시 수량별 본전을 씀.
+- **배포 · 롤백 전제(r1 P2-4)**: 엔진 정지 뒤 · 새(또는 옛) 엔진 기동 전, 정지된 운영 저널 사본으로 Q2(`analysis/ops-queries.sql`, RATCHET · BREAKEVEN · taken 0 열린 행) = 0.
+  0 이 아니면 배포(롤백)를 보류하고 보고 — 그 행은 S1 모양 격리 후 운영자 해제 전까지 손절 정지 후보(시험 7 이 고정). 운영 배포 · 측정은 이 구현 범위 밖(별도 승인).
+- **CodeGraphContext**: `not-applicable: CGC 미가동(2026-12-02)`. CodeGraph 호출자 증거는 1.3 edit-surface(1.6.7).
+- **금지 유지**: 실계좌 주문 자동 시험 0, 픽스처 합성 값만, 운영 config · 저널 · 콘솔 접근 0, 새 가드 · 정책 0.
+
 ---
 
 ## 부록: r1 리뷰 원문
