@@ -1,6 +1,6 @@
 {
   "file": "internal/exitpolicy/recovery_test.go",
-  "source_sha256": "c34a23ff80a7d64ea0aa30e933022685ab9c4f78605c8c79ac53ca4a0272c0ca",
+  "source_sha256": "928b83dc42d32f9793e712d0a097a2234b94e0bb42426a20e18dcc05651c8479",
   "package": "exitpolicy",
   "function": "TestRecoveryRefusesCrossedAxesAndPolicyDrift",
   "signature": "TestRecoveryRefusesCrossedAxesAndPolicyDrift(params=1, results=0)",
@@ -9,7 +9,7 @@
     "column": 1
   },
   "end": {
-    "line": 64,
+    "line": 82,
     "column": 2
   },
   "branches": [
@@ -49,7 +49,23 @@
       "id": "B5",
       "kind": "if",
       "at": {
-        "line": 61,
+        "line": 63,
+        "column": 2
+      }
+    },
+    {
+      "id": "B6",
+      "kind": "if",
+      "at": {
+        "line": 71,
+        "column": 2
+      }
+    },
+    {
+      "id": "B7",
+      "kind": "if",
+      "at": {
+        "line": 79,
         "column": 2
       }
     }
@@ -179,7 +195,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 58,
+        "line": 60,
         "column": 15
       },
       "text": "recoveryFixture"
@@ -187,7 +203,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 60,
+        "line": 62,
         "column": 2
       },
       "text": "sameStage.finishIDs"
@@ -195,7 +211,39 @@
     {
       "kind": "call",
       "at": {
-        "line": 61,
+        "line": 63,
+        "column": 25
+      },
+      "text": "SelectRecoverySnapshot"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 64,
+        "column": 3
+      },
+      "text": "t.Fatalf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 68,
+        "column": 15
+      },
+      "text": "recoveryFixture"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 70,
+        "column": 2
+      },
+      "text": "retreated.finishIDs"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 71,
         "column": 18
       },
       "text": "SelectRecoverySnapshot"
@@ -203,7 +251,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 61,
+        "line": 71,
         "column": 62
       },
       "text": "errors.Is"
@@ -211,7 +259,47 @@
     {
       "kind": "call",
       "at": {
-        "line": 62,
+        "line": 72,
+        "column": 3
+      },
+      "text": "t.Fatalf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 76,
+        "column": 21
+      },
+      "text": "recoveryFixture"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 78,
+        "column": 2
+      },
+      "text": "otherProtection.finishIDs"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 79,
+        "column": 18
+      },
+      "text": "SelectRecoverySnapshot"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 79,
+        "column": 68
+      },
+      "text": "errors.Is"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 80,
         "column": 3
       },
       "text": "t.Fatalf"
@@ -291,21 +379,63 @@
     {
       "kind": ":=",
       "at": {
-        "line": 58,
+        "line": 60,
         "column": 2
       }
     },
     {
       "kind": "=",
       "at": {
-        "line": 59,
+        "line": 61,
         "column": 2
       }
     },
     {
       "kind": ":=",
       "at": {
-        "line": 61,
+        "line": 63,
+        "column": 5
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 68,
+        "column": 2
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 69,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 71,
+        "column": 5
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 76,
+        "column": 2
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 77,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 79,
         "column": 5
       }
     }

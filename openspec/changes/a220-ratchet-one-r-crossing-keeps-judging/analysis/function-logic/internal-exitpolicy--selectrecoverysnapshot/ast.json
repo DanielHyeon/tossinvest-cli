@@ -1,15 +1,15 @@
 {
   "file": "internal/exitpolicy/recovery.go",
-  "source_sha256": "292a78a44ead79108320d5a5d78b33a6174aa4011eb10e0fddc9137c4b2eed0f",
+  "source_sha256": "17b720f53681fde84914812876752d452e7822c0e6516b7ef027a5df4b6e8bb5",
   "package": "exitpolicy",
   "function": "SelectRecoverySnapshot",
   "signature": "SelectRecoverySnapshot(params=2, results=3)",
   "start": {
-    "line": 134,
+    "line": 141,
     "column": 1
   },
   "end": {
-    "line": 172,
+    "line": 184,
     "column": 2
   },
   "branches": [
@@ -17,7 +17,7 @@
       "id": "B1",
       "kind": "if",
       "at": {
-        "line": 135,
+        "line": 142,
         "column": 2
       }
     },
@@ -25,7 +25,7 @@
       "id": "B2",
       "kind": "if",
       "at": {
-        "line": 138,
+        "line": 145,
         "column": 2
       }
     },
@@ -33,7 +33,7 @@
       "id": "B3",
       "kind": "if",
       "at": {
-        "line": 141,
+        "line": 148,
         "column": 2
       }
     },
@@ -41,7 +41,7 @@
       "id": "B4",
       "kind": "if",
       "at": {
-        "line": 144,
+        "line": 151,
         "column": 2
       }
     },
@@ -49,7 +49,7 @@
       "id": "B5",
       "kind": "if",
       "at": {
-        "line": 151,
+        "line": 158,
         "column": 2
       }
     },
@@ -57,7 +57,7 @@
       "id": "B6",
       "kind": "if",
       "at": {
-        "line": 155,
+        "line": 162,
         "column": 2
       }
     },
@@ -65,7 +65,7 @@
       "id": "B7",
       "kind": "if",
       "at": {
-        "line": 159,
+        "line": 166,
         "column": 2
       }
     },
@@ -73,7 +73,7 @@
       "id": "B8",
       "kind": "if",
       "at": {
-        "line": 162,
+        "line": 173,
         "column": 2
       }
     },
@@ -81,7 +81,7 @@
       "id": "B9",
       "kind": "if",
       "at": {
-        "line": 165,
+        "line": 177,
         "column": 2
       }
     },
@@ -89,7 +89,7 @@
       "id": "B10",
       "kind": "if",
       "at": {
-        "line": 168,
+        "line": 180,
         "column": 2
       }
     }
@@ -98,49 +98,35 @@
     {
       "kind": "return",
       "at": {
-        "line": 136,
+        "line": 143,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 139,
+        "line": 146,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 142,
+        "line": 149,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 148,
+        "line": 155,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 152,
-        "column": 3
-      }
-    },
-    {
-      "kind": "return",
-      "at": {
-        "line": 156,
-        "column": 3
-      }
-    },
-    {
-      "kind": "return",
-      "at": {
-        "line": 160,
+        "line": 159,
         "column": 3
       }
     },
@@ -154,21 +140,35 @@
     {
       "kind": "return",
       "at": {
-        "line": 166,
+        "line": 167,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 169,
+        "line": 175,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 171,
+        "line": 178,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 181,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 183,
         "column": 2
       }
     }
@@ -177,7 +177,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 135,
+        "line": 142,
         "column": 12
       },
       "text": "validateRecoverySnapshot"
@@ -185,7 +185,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 141,
+        "line": 148,
         "column": 12
       },
       "text": "validateRecoverySnapshot"
@@ -193,7 +193,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 145,
+        "line": 152,
         "column": 4
       },
       "text": "sameRecoveryPolicy"
@@ -201,7 +201,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 146,
+        "line": 153,
         "column": 50
       },
       "text": "strings.TrimSpace"
@@ -209,7 +209,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 147,
+        "line": 154,
         "column": 3
       },
       "text": "strings.TrimSpace"
@@ -217,7 +217,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 150,
+        "line": 157,
         "column": 21
       },
       "text": "compareRecoveryDecimal"
@@ -225,7 +225,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 154,
+        "line": 161,
         "column": 15
       },
       "text": "compareRecoveryDecimal"
@@ -233,7 +233,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 158,
+        "line": 165,
         "column": 16
       },
       "text": "compareRecoveryStage"
@@ -241,7 +241,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 163,
+        "line": 175,
         "column": 34
       },
       "text": "fmt.Errorf"
@@ -251,35 +251,42 @@
     {
       "kind": ":=",
       "at": {
-        "line": 135,
+        "line": 142,
         "column": 5
       }
     },
     {
       "kind": ":=",
       "at": {
-        "line": 141,
+        "line": 148,
         "column": 5
       }
     },
     {
       "kind": ":=",
       "at": {
-        "line": 150,
+        "line": 157,
         "column": 2
       }
     },
     {
       "kind": ":=",
       "at": {
-        "line": 154,
+        "line": 161,
         "column": 2
       }
     },
     {
       "kind": ":=",
       "at": {
-        "line": 158,
+        "line": 165,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 172,
         "column": 2
       }
     }
