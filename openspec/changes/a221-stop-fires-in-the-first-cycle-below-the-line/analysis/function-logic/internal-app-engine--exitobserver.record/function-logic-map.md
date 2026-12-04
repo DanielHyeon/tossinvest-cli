@@ -1,15 +1,15 @@
 # Function Logic Map: `ExitObserver.record`
 
-- Source: `internal/app/engine/exitloop.go` (1375-1518)
+- Source: `internal/app/engine/exitloop.go` (1376-1528)
 - Qualified: `ExitObserver.record`
-- Revision: `current` — 편집 전 판(Go 소스 = base `412636f8d` 와 같은 바이트), `source_sha256` 4d7dd7832ada25a3…
-- AST evidence: `ast.json` — AST branches 19 · returns 6 · calls 27
+- Revision: `current` — 편집 뒤 판(a221 3.3 작업 트리 — GREEN ed3696411 + 계약 시험 갱신), `source_sha256` 773dd80d289c48cd…
+- AST evidence: `ast.json` — AST branches 21 · returns 6 · calls 28
 - Risk scan: `risk-pattern-report.md`
 - 시험 대응: `analysis/harness/btm-coverage.json`(분기별 커버리지 실측, `harness/btm_coverage.py`). 손으로 고른 대응 0.
 
 **역할.** 판정 기록 + 무장 시 제출: 임대(B1) → 관측 출처(B2~B4) → 무장 억제 갈래: a150 울타리(B5) / 치우기 필요(B6 · B7 orderable && (CancelPendingFirst || 전량 청산)) 안에서 재판정 익절 보류(B8) 또는 clearTheSymbol(B9 · B10 우선순위 · B11 오류) — 치움 아님(B12 → noteDelay · noteClearFailure · orderable=false · working_order_not_cleared) / 치움(B13 → clearDelay · endClearStreak) → 발의(B14 · B15) → RecordExitJudgementResult(B16~B18 오류 갈래) → 무장 아님이면 return(B19) → submit.
 
-**a221 편집 예정(design · edit-surface).** D2 · D4: B12(치움 아님) 갈래에서 clearTheSymbol 이 「이 주기 매도 취소만이 원인이고 원장 재확인이 치움을 확인함」 을 알리면 그 판정은 무장 · 제출하지 않고(후보 A 기각) 호출자에게 같은 주기 재판정을 요청함. 첫 판정은 HEAD 보류 갈래 그대로 기록 · 커밋(design D2 · D4 확정, 격리 재판정 포지션이면 같은 tx 의 격리 해제 포함)한 뒤에만 재판정 표시(cycle 의 비공개 필드 — cycle.Err 로 새지 않음, r1 P3-3). 재판정 판(managed 표지)에서는 표시하지 않음. 나머지 갈래 무편집. A163 렌더 핀 대상 함수(a163_judgement_pin_test.go L58).
+**a221 편집(실제 — GREEN · 3.3 diff).** D2 · D2d: `afterClear := false` 선언, B12(치움 아님) 갈래에서 noteClearFailure 를 `if !o.judgingAfterClear` 로 감싸고 `afterClear = cleared.closedOnReread`, RecordExitJudgementResult 성공 뒤 `if afterClear { o.markAfterClear(...) }`(보류 행 커밋 뒤에만 표시). 나머지 갈래 무편집. A163 렌더 핀 갱신(analysis/render-hash/record-diff.txt).
 
 ## Inputs and invariants
 
@@ -24,61 +24,64 @@
 
 ## Branches and early returns
 
-Exact AST return positions: 1379:3, 1460:5, 1496:4, 1509:3, 1512:3, 1516:2
+Exact AST return positions: 1380:3, 1462:5, 1502:4, 1515:3, 1522:3, 1526:2
 
 | Branch | Anchor | Condition(소스 원문) | Mutation/side effect | Return/error | Required test |
 |---|---|---|---|---|---|
-| B1 | `if at 1378:2` | `if !o.quoteUsable(quote) {` | 원문 참조(편집 전) | return(L1379) | 시험 없음(본문 미실행) — 조건만 평가: `TestRunReportsAFailedCycle`, `TestRunSaysNothingAboutASuccessfulCycle` |
-| B2 | `if at 1401:2` | `if judgement.ObservationSource == "" {` | 원문 참조(편집 전) | — | 시험 없음(본문 미실행) — 조건만 평가: `TestRunReportsAFailedCycle`, `TestRunSaysNothingAboutASuccessfulCycle` |
-| B3 | `if at 1402:3` | `if quote.FetchedAt.IsZero() {` | 원문 참조(편집 전) | — | 시험 없음(후보 시험 중 이 분기에 닿는 것 0) |
-| B4 | `else at 1404:10` | `} else {` | 원문 참조(편집 전) | — | 시험 없음(후보 시험 중 이 분기에 닿는 것 0) |
-| B5 | `if at 1425:2` | `if orderable && m.floorExpectedState != nil {` | 원문 참조(편집 전) | — | taken: `TestA150MismatchedStopCannotWeakenAdmittedProtection`, `TestA150RaisedFloorPersistsAcrossRestartAndPendingSell` 외 7 |
-| B6 | `else at 1430:9` | `} else if orderable && (snapshot.CancelPendingFirst \|\| isFullExit(proposal)) {` | 원문 참조(편집 전) | — | taken: `TestAReJudgementDoesNotCancelAWorkingOrderBeforeItIsAllowedTo`, `TestAReJudgementNeverWithholdsAStop` 외 143 |
-| B7 | `if at 1430:9` | `} else if orderable && (snapshot.CancelPendingFirst \|\| isFullExit(proposal)) {` | 원문 참조(편집 전) | — | taken: `TestAReJudgementDoesNotCancelAWorkingOrderBeforeItIsAllowedTo`, `TestAReJudgementNeverWithholdsAStop` 외 143 |
-| B8 | `if at 1431:3` | `if m.reJudge && !isProtective(proposal) {` | 원문 참조(편집 전) | — | taken: `TestAReJudgementDoesNotCancelAWorkingOrderBeforeItIsAllowedTo`, `TestASuppressedReJudgeArmingIsNotedAsADelay` |
-| B9 | `else at 1453:10` | `} else {` | 원문 참조(편집 전) | — | 시험 없음(본문 미실행) — 조건만 평가: `TestAReJudgementNeverWithholdsAStop`, `TestA087EligibleLowerLimitReachesPlaceIntentAsLimit` |
-| B10 | `if at 1455:4` | `if isProtective(proposal) {` | 원문 참조(편집 전) | — | taken: `TestAReJudgementNeverWithholdsAStop`, `TestA087EligibleLowerLimitReachesPlaceIntentAsLimit` 외 140 |
-| B11 | `if at 1459:4` | `if err != nil {` | 원문 참조(편집 전) | return(L1460) | taken: `TestA094AListReadFailureIsAnErrorAsBefore` |
-| B12 | `if at 1462:4` | `if !cleared.cleared {` | 원문 참조(편집 전) | — | taken: `TestA094ACancelledSellStillHoldsTheStopAfterTheProposalIsReleased`, `TestA094ABlockedSenderDoesNotHoldAnotherStop` 외 40 |
-| B13 | `else at 1469:11` | `} else {` | 원문 참조(편집 전) | — | 시험 없음(본문 미실행) — 조건만 평가: `TestAReJudgementNeverWithholdsAStop`, `TestA087EligibleLowerLimitReachesPlaceIntentAsLimit` |
-| B14 | `if at 1477:2` | `if orderable {` | 원문 참조(편집 전) | — | taken: `TestRunReportsAFailedCycle`, `TestAFailedCycleAloneRaisesNoAlert` 외 145 |
-| B15 | `if at 1479:3` | `if intentID == "" {` | 원문 참조(편집 전) | — | 시험 없음(본문 미실행) — 조건만 평가: `TestRunReportsAFailedCycle`, `TestAFailedCycleAloneRaisesNoAlert` |
-| B16 | `if at 1491:2` | `if err != nil {` | 원문 참조(편집 전) | — | taken: `TestRunReportsAFailedCycle`, `TestAFailedCycleAloneRaisesNoAlert` 외 13 |
-| B17 | `if at 1492:3` | `if errors.Is(err, journal.ErrProposalPending) {` | 원문 참조(편집 전) | return(L1496) | taken: `TestA198AnArmedSellIsCancelledOnceAndTheStopWaitsForItsClosingRecord`, `TestA198ARefusedCancelIsLoggedOnceWithoutAccountQuantityPriceOrDetail` 외 2 |
-| B18 | `if at 1498:3` | `if errors.Is(err, journal.ErrExitSnapshotQuarantined) {` | 원문 참조(편집 전) | return(L1509) | taken: `TestRunReportsAFailedCycle`, `TestAFailedCycleAloneRaisesNoAlert` 외 4 |
-| B19 | `if at 1511:2` | `if recorded.ArmedProposal == nil \|\| recorded.ArmOutcome != journal.ExitArmArmed {` | 원문 참조(편집 전) | return(L1512) | taken: `TestRunReportsAFailedCycle`, `TestRunSaysNothingAboutASuccessfulCycle` 외 192 |
+| B1 | `if at 1379:2` | `if !o.quoteUsable(quote) {` | 원문 참조 | return(L1380) | 시험 없음(본문 미실행) — 조건만 평가: `TestRunReportsAFailedCycle`, `TestRunSaysNothingAboutASuccessfulCycle` |
+| B2 | `if at 1402:2` | `if judgement.ObservationSource == "" {` | 원문 참조 | — | 시험 없음(본문 미실행) — 조건만 평가: `TestRunReportsAFailedCycle`, `TestRunSaysNothingAboutASuccessfulCycle` |
+| B3 | `if at 1403:3` | `if quote.FetchedAt.IsZero() {` | 원문 참조 | — | 시험 없음(후보 시험 중 이 분기에 닿는 것 0) |
+| B4 | `else at 1405:10` | `} else {` | 원문 참조 | — | 시험 없음(후보 시험 중 이 분기에 닿는 것 0) |
+| B5 | `if at 1427:2` | `if orderable && m.floorExpectedState != nil {` | 원문 참조 | — | taken: `TestA150MismatchedStopCannotWeakenAdmittedProtection`, `TestA150RaisedFloorPersistsAcrossRestartAndPendingSell` 외 7 |
+| B6 | `else at 1432:9` | `} else if orderable && (snapshot.CancelPendingFirst \|\| isFullExit(proposal)) {` | 원문 참조 | — | taken: `TestAReJudgementDoesNotCancelAWorkingOrderBeforeItIsAllowedTo`, `TestAReJudgementNeverWithholdsAStop` 외 158 |
+| B7 | `if at 1432:9` | `} else if orderable && (snapshot.CancelPendingFirst \|\| isFullExit(proposal)) {` | 원문 참조 | — | taken: `TestAReJudgementDoesNotCancelAWorkingOrderBeforeItIsAllowedTo`, `TestAReJudgementNeverWithholdsAStop` 외 158 |
+| B8 | `if at 1433:3` | `if m.reJudge && !isProtective(proposal) {` | 원문 참조 | — | taken: `TestAReJudgementDoesNotCancelAWorkingOrderBeforeItIsAllowedTo`, `TestASuppressedReJudgeArmingIsNotedAsADelay` |
+| B9 | `else at 1455:10` | `} else {` | 원문 참조 | — | 시험 없음(본문 미실행) — 조건만 평가: `TestAReJudgementNeverWithholdsAStop`, `TestA087EligibleLowerLimitReachesPlaceIntentAsLimit` |
+| B10 | `if at 1457:4` | `if isProtective(proposal) {` | 원문 참조 | — | taken: `TestAReJudgementNeverWithholdsAStop`, `TestA087EligibleLowerLimitReachesPlaceIntentAsLimit` 외 155 |
+| B11 | `if at 1461:4` | `if err != nil {` | 원문 참조 | return(L1462) | taken: `TestA094AListReadFailureIsAnErrorAsBefore` |
+| B12 | `if at 1464:4` | `if !cleared.cleared {` | 원문 참조 | — | taken: `TestA094ACancelledSellStillHoldsTheStopAfterTheProposalIsReleased`, `TestA094ABlockedSenderDoesNotHoldAnotherStop` 외 53 |
+| B13 | `else at 1475:11` | `} else {` | 원문 참조 | — | 시험 없음(본문 미실행) — 조건만 평가: `TestAReJudgementNeverWithholdsAStop`, `TestA087EligibleLowerLimitReachesPlaceIntentAsLimit` |
+| B14 | `if at 1469:5` | `if !o.judgingAfterClear {` | 원문 참조 | — | taken: `TestA094ACancelledSellStillHoldsTheStopAfterTheProposalIsReleased`, `TestA094ABlockedSenderDoesNotHoldAnotherStop` 외 53 |
+| B15 | `if at 1483:2` | `if orderable {` | 원문 참조 | — | taken: `TestRunReportsAFailedCycle`, `TestAFailedCycleAloneRaisesNoAlert` 외 160 |
+| B16 | `if at 1485:3` | `if intentID == "" {` | 원문 참조 | — | 시험 없음(본문 미실행) — 조건만 평가: `TestRunReportsAFailedCycle`, `TestAFailedCycleAloneRaisesNoAlert` |
+| B17 | `if at 1497:2` | `if err != nil {` | 원문 참조 | — | taken: `TestRunReportsAFailedCycle`, `TestAFailedCycleAloneRaisesNoAlert` 외 13 |
+| B18 | `if at 1498:3` | `if errors.Is(err, journal.ErrProposalPending) {` | 원문 참조 | return(L1502) | taken: `TestA198AnArmedSellIsCancelledOnceAndTheStopWaitsForItsClosingRecord`, `TestA198ARefusedCancelIsLoggedOnceWithoutAccountQuantityPriceOrDetail` 외 2 |
+| B19 | `if at 1504:3` | `if errors.Is(err, journal.ErrExitSnapshotQuarantined) {` | 원문 참조 | return(L1515) | taken: `TestRunReportsAFailedCycle`, `TestAFailedCycleAloneRaisesNoAlert` 외 4 |
+| B20 | `if at 1517:2` | `if afterClear {` | 원문 참조 | — | taken: `TestA218OffJudgementsMatchTheHeadGolden`, `TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled` 외 10 |
+| B21 | `if at 1521:2` | `if recorded.ArmedProposal == nil \|\| recorded.ArmOutcome != journal.ExitArmArmed {` | 원문 참조 | return(L1522) | taken: `TestRunReportsAFailedCycle`, `TestRunSaysNothingAboutASuccessfulCycle` 외 207 |
 
 ## Calls and live bindings
 
 | Callee | Why called | Error/timeout/retry contract | Evidence |
 |---|---|---|---|
-| `o.quoteUsable` | 기계 열거(pre-edit) | 원문 L1378 참조 | AST L1378 |
-| `snapshot.ExecutableProposal` | 기계 열거(pre-edit) | 원문 L1381 참조 | AST L1381 |
-| `proposal.Zero` | 기계 열거(pre-edit) | 원문 L1383 참조 | AST L1383 |
-| `reJudgingVersion` | 기계 열거(pre-edit) | 원문 L1388 참조 | AST L1388 |
-| `string` | 기계 열거(pre-edit) | 원문 L1394 참조 | AST L1394 |
-| `quote.FetchedAt.IsZero` | 기계 열거(pre-edit) | 원문 L1402 참조 | AST L1402 |
-| `strconv.FormatUint` | 기계 열거(pre-edit) | 원문 L1403 참조 | AST L1403 |
-| `isFullExit` | 기계 열거(pre-edit) | 원문 L1430 참조 | AST L1430 |
-| `isProtective` | 기계 열거(pre-edit) | 원문 L1431 참조 | AST L1431 |
-| `accountbudget.WithPriority` | 기계 열거(pre-edit) | 원문 L1454 참조 | AST L1454 |
-| `o.clearTheSymbol` | 기계 열거(pre-edit) | 원문 L1458 참조 | AST L1458 |
-| `o.noteDelay` | 기계 열거(pre-edit) | 원문 L1465 참조 | AST L1465 |
-| `cleared.why` | 기계 열거(pre-edit) | 원문 L1465 참조 | AST L1465 |
-| `o.noteClearFailure` | 기계 열거(pre-edit) | 원문 L1466 참조 | AST L1466 |
-| `o.clearDelay` | 기계 열거(pre-edit) | 원문 L1470 참조 | AST L1470 |
-| `o.endClearStreak` | 기계 열거(pre-edit) | 원문 L1471 참조 | AST L1471 |
-| `exitIntentID` | 기계 열거(pre-edit) | 원문 L1478 참조 | AST L1478 |
-| `o.opts.NewID` | 기계 열거(pre-edit) | 원문 L1480 참조 | AST L1480 |
-| `o.opts.Journal.RecordExitJudgementResult` | 기계 열거(pre-edit) | 원문 L1490 참조 | AST L1490 |
-| `errors.Is` | 기계 열거(pre-edit) | 원문 L1492 참조 | AST L1492 |
-| `o.announceQuarantineFromLedger` | 기계 열거(pre-edit) | 원문 L1507 참조 | AST L1507 |
-| `fmt.Errorf` | 기계 열거(pre-edit) | 원문 L1509 참조 | AST L1509 |
-| `o.submit` | 기계 열거(pre-edit) | 원문 L1516 참조 | AST L1516 |
+| `o.quoteUsable` | 기계 열거(post-edit) | 원문 L1379 참조 | AST L1379 |
+| `snapshot.ExecutableProposal` | 기계 열거(post-edit) | 원문 L1382 참조 | AST L1382 |
+| `proposal.Zero` | 기계 열거(post-edit) | 원문 L1384 참조 | AST L1384 |
+| `reJudgingVersion` | 기계 열거(post-edit) | 원문 L1389 참조 | AST L1389 |
+| `string` | 기계 열거(post-edit) | 원문 L1395 참조 | AST L1395 |
+| `quote.FetchedAt.IsZero` | 기계 열거(post-edit) | 원문 L1403 참조 | AST L1403 |
+| `strconv.FormatUint` | 기계 열거(post-edit) | 원문 L1404 참조 | AST L1404 |
+| `isFullExit` | 기계 열거(post-edit) | 원문 L1432 참조 | AST L1432 |
+| `isProtective` | 기계 열거(post-edit) | 원문 L1433 참조 | AST L1433 |
+| `accountbudget.WithPriority` | 기계 열거(post-edit) | 원문 L1456 참조 | AST L1456 |
+| `o.clearTheSymbol` | 기계 열거(post-edit) | 원문 L1460 참조 | AST L1460 |
+| `o.noteDelay` | 기계 열거(post-edit) | 원문 L1467 참조 | AST L1467 |
+| `cleared.why` | 기계 열거(post-edit) | 원문 L1467 참조 | AST L1467 |
+| `o.noteClearFailure` | 기계 열거(post-edit) | 원문 L1470 참조 | AST L1470 |
+| `o.clearDelay` | 기계 열거(post-edit) | 원문 L1476 참조 | AST L1476 |
+| `o.endClearStreak` | 기계 열거(post-edit) | 원문 L1477 참조 | AST L1477 |
+| `exitIntentID` | 기계 열거(post-edit) | 원문 L1484 참조 | AST L1484 |
+| `o.opts.NewID` | 기계 열거(post-edit) | 원문 L1486 참조 | AST L1486 |
+| `o.opts.Journal.RecordExitJudgementResult` | 기계 열거(post-edit) | 원문 L1496 참조 | AST L1496 |
+| `errors.Is` | 기계 열거(post-edit) | 원문 L1498 참조 | AST L1498 |
+| `o.announceQuarantineFromLedger` | 기계 열거(post-edit) | 원문 L1513 참조 | AST L1513 |
+| `fmt.Errorf` | 기계 열거(post-edit) | 원문 L1515 참조 | AST L1515 |
+| `o.markAfterClear` | 기계 열거(post-edit) | 원문 L1519 참조 | AST L1519 |
+| `o.submit` | 기계 열거(post-edit) | 원문 L1526 참조 | AST L1526 |
 
 ## State mutations and fallbacks
 
-- 이 번들은 편집 전 판 — 상태 변경은 위 분기 원문과 호출 표가 전부임. a221 편집 뒤(3.3) 다시 만듦.
+- 이 번들은 편집 뒤 판 — 상태 변경은 위 분기 원문과 호출 표가 전부임. a221 이 더한 것은 위 「a221 편집(실제)」 문단.
 
 ## Safety conclusion
 

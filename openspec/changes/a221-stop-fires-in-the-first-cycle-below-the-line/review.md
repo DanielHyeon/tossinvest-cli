@@ -201,3 +201,27 @@ r2 원문: `/tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8
 - **스키마 · config · 저널 형식**: 무변(schema 38).
 - **롤백**: 배포 직전 이미지 핀(schema 38 같음) — 백업 복원 · 상태 이전 불필요. a221 이 남긴 「보류 행 + 같은 주기 손절 행」 은 옛 빌드에서도 읽히는 기존 형식(새 enum 0).
 - **금지 유지**: 실계좌 주문 자동 시험 0, 합성 값만, 운영 config · 저널 · 콘솔 접근 0, 설계 밖 새 가드 0.
+
+## 구현 기록 3.2 · 3.3 (2026-12-04)
+
+- **GREEN `ed3696411`**: 생산 편집 함수 5(Pre-Edit 목록 그대로) + 새 파일 2(`internal/app/engine/exit_after_clear.go` — `admittedFloorOverlay` ·
+  `closedOnReread` · `markAfterClear` · `judgeAfterClear` · `rereadMoved` · `rereadAfterClear`, `internal/journal/exit_proposal_clears.go` —
+  `ExitIntentVerdict.ClearsTheProposal`). 타입 필드: `clearResult.closedOnReread`, `ExitObserver.afterClearMarks` · `judgingAfterClear`.
+- **Pre-Edit 과 다른 점(작게)**: ① 표시는 주기 시작에서 비우지 않고 `judgeAfterClear` 가 꺼내 쓰면서 비움(표시는 순회 안 `record` 에서만
+  생기고 순회 뒤 `judgeAfterClear` 는 무조건 불리므로 주기를 넘지 않음 — 시험 7 · 7b 가 주기 끝 표시 0 을 잼). ② 「재판정 횟수」 필드는
+  만들지 않음 — 재판정 판 표지(`judgingAfterClear`)가 재확인 · 표시를 막아 포지션당 최대 한 번이 구조로 성립(M4 가 시험 7b 에 잡힘).
+- **계약 시험 넷 갱신 — 이유는 모두 「취소 주기 손절」 하나**(가짜 제출자가 취소와 함께 종결 스냅숏을 기록하므로 치움 뒤 재판정이 같은
+  주기에 손절):
+
+  | 시험 | 이전 기대 | 새 기대 | 근거 |
+  |---|---|---|---|
+  | `TestABreachDisplacesAnOutstandingTakeProfit` | 취소 주기 places 1 → 다음 주기 2 | 취소 주기 places 2 → 다음 주기 2(두 번째 손절 없음) | 발의 = BASELINE_BREACH · intent 일치 단언 무변 |
+  | `TestA220OneRCrossingKeepsJudging` | N2 c4 [] · c5 sell x10, C6 c2 [] · c3 sell x10 | N2 c4 sell x10 · c5 [], C6 c2 sell x10 · c3 [] | 발의 확인 색인 cycles[4]→[3] · [2]→[1] |
+  | `TestA218OffJudgementsMatchTheHeadGolden` | S1-ladder c5 보류(working_order_not_cleared, proposed 0, events 7) | c5 STOP_LOSS_LADDER 10@70600(proposed 1, events 8) | `A218_WRITE_GOLDEN=1` 재작성 diff 는 그 한 줄뿐(나머지 12 줄 바이트 동일) |
+  | `TestA163TheJudgementFunctionsRenderExactlyAsBeforeTheChange` | `record` f7077b2d… | `record` b30ec012… | `analysis/render-hash/record-diff.txt` — afterClear 세 묶음뿐, 나머지 아홉 렌더 무변 |
+
+  S3-adopted c4 는 지금도 보류(이 하네스의 편입 경로는 취소 종결 스냅숏을 같은 주기에 남기지 않음 — HEAD 와 같은 줄).
+- **a090 census**(`TestA090R15WorkingSetExitsAreTheFrozenTenAndTheMarkSitsBeforeThem` · `TestA090R15TheCensusCatchesTheFiveMutations`) 무편집 통과 — D3-i.
+- **시험 쪽 정정(생산 판정 무관)**: 시험 8 고정물 단언 `records` 1→2(그 접근자는 판정된 포지션도 셈). 시험 7b 추가(M4).
+- **번들**: 편집 뒤 판으로 재생성(`analysis/harness/gen_flm_postedit.py` · `btm_coverage.py` 재측정). 분기 수 clearTheSymbol 17→18 · record 19→21 ·
+  workingSet 31→29(a150 if 둘이 헬퍼로) · 나머지 무변, ReleaseClearedExitProposal return 2→1(익명 함수의 return 이 빠짐).

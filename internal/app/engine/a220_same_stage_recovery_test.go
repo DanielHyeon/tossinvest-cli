@@ -127,7 +127,9 @@ func (r a220Result) placedAt(t *testing.T, name string, cycle int, want ...strin
 }
 
 // 시험 9: N2 — BREAKEVEN · 부분 청산 0 에서 r .85 → .90 → 1.05 → 보호선(70351.4) 아래 · 초기 손절(68000) 위 69000 두 번.
-// 3 주기 부분익절 4 주, 4 주기는 기존 한 주기 지연(C6 와 같음), 5 주기(같은 69000) 손절 10 주 — 1.0R 통과 뒤 보호선 무장을 초기 손절 위에서 잼. 토글 OFF · ON 같음.
+// 3 주기 부분익절 4 주, 4 주기(첫 69000) 손절 10 주, 5 주기(같은 69000) 추가 제출 없음 — 1.0R 통과 뒤 보호선 무장을 초기 손절 위에서 잼. 토글 OFF · ON 같음.
+// a221 갱신(이유 하나 — 취소 주기 손절): 4 주기에 익절 매도를 취소하고 가짜 제출자가 그 종결 스냅숏을 같이 기록하므로 치움 뒤 재판정이
+// 같은 주기에 손절을 냄(이전 기대: 4 주기 빈 목록 · 5 주기 sell x10, 발의 확인은 5 주기 뒤). C6 대조도 같은 이유로 2 주기 손절.
 func TestA220OneRCrossingKeepsJudging(t *testing.T) {
 	steps := []a220Step{{price: 71700}, {price: 71800}, {price: 72100}, {price: 69000}, {price: 69000}}
 	for _, on := range []bool{false, true} {
@@ -135,23 +137,23 @@ func TestA220OneRCrossingKeepsJudging(t *testing.T) {
 		r := a220Run(t, on, "10", steps)
 		r.noQuarantine(t, name)
 		r.placedAt(t, name, 3, "sell x4")
-		r.placedAt(t, name, 4)
-		r.placedAt(t, name, 5, "sell x10")
-		if got := r.cycles[4].pending; got != "BASELINE_BREACH_EXIT" {
-			t.Fatalf("%s: pending after the second 69000 = %q, want the stop exit", name, got)
+		r.placedAt(t, name, 4, "sell x10")
+		r.placedAt(t, name, 5)
+		if got := r.cycles[3].pending; got != "BASELINE_BREACH_EXIT" {
+			t.Fatalf("%s: pending after the first 69000 = %q, want the stop exit", name, got)
 		}
 	}
-	// 대조(C6): 저장 line 없이 첫 관측이 1.0R 위 — 지금 코드에도 있는 한 주기 지연. 수리가 이 지연을 늘리지 않음.
-	// 손절도 보호선 아래 · 초기 손절 위 69000 두 번째 주기에서 잼(토글 OFF · ON).
+	// 대조(C6): 저장 line 없이 첫 관측이 1.0R 위 — 손절은 보호선 아래 · 초기 손절 위 첫 69000 주기(2 주기)에 냄(a221 전에는 한 주기
+	// 지연으로 3 주기). 수리가 이 시점을 늦추지 않음(토글 OFF · ON).
 	for _, on := range []bool{false, true} {
 		name := fmt.Sprintf("C6 toggle=%v", on)
 		c6 := a220Run(t, on, "10", []a220Step{{price: 72100}, {price: 69000}, {price: 69000}})
 		c6.noQuarantine(t, name)
 		c6.placedAt(t, name, 1, "sell x4")
-		c6.placedAt(t, name, 2)
-		c6.placedAt(t, name, 3, "sell x10")
-		if got := c6.cycles[2].pending; got != "BASELINE_BREACH_EXIT" {
-			t.Fatalf("%s: pending after the second 69000 = %q, want the stop exit", name, got)
+		c6.placedAt(t, name, 2, "sell x10")
+		c6.placedAt(t, name, 3)
+		if got := c6.cycles[1].pending; got != "BASELINE_BREACH_EXIT" {
+			t.Fatalf("%s: pending after the first 69000 = %q, want the stop exit", name, got)
 		}
 	}
 }
