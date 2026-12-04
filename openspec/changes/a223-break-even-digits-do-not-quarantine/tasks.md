@@ -30,7 +30,7 @@
 - [x] 4.1 변이 원장 M1~M4(+).
 - [x] 4.2 선택 시험 · `make lint` · `make test-seams` 해당 · strict · check_analysis.
 - [x] 4.3 구현 적대 리뷰 → gstack review.
-- [ ] 4.4 Manager 독립 검증.
+- [x] 4.4 Manager 독립 검증 — Manager 독립 검증 PASS — 생산 diff = D1 그대로, 선택 시험 재실행 ok.
 - [x] 4.5 `issues.md`: 요율을 바꾼 릴리스 배포 시 같은 모양 격리(기존, override 미배선) · 후보 b/c2 를 쓰지 않은 이유 · US 0.0001 격자 · 1달러 미만 미측정(r1 미확인).
 
 ## 5. 종결
