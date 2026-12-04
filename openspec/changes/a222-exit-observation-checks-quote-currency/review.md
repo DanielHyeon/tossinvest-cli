@@ -116,3 +116,54 @@ r2 가 최종 회차(최대 2회). 처분이 술어 정밀화 · 시험 추가�
 - 실험 사본: `/tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/a222-review-r2/` (`src/` = HEAD archive, `exp/main.go` = 경계, `exp2/main.go` = 시나리오 표).
 
 `git -C /home/daniel/tossos-work/a222 status --short` 출력은 비어 있습니다(clean). worktree와 primary 저장소는 편집하지 않았습니다.
+---
+
+## Pre-Edit 선언 (tasks 2.1, 2026-12-04, freeze `99df104b4` 기준)
+
+```text
+Pre-Edit Gate:
+- change id / task id: a222-exit-observation-checks-quote-currency / 2.1 (구현 3.1~4.2)
+- 대상 심볼(패키지.함수):
+  생산 — engine.ExitObserver.ObserveOnce(거름 갈래 1 · 경고 호출 1), engine.ExitObserver.observe(L948 리터럴 키 `Currency` 1).
+  생산(함수 아님) — 타입 observedQuote 필드 `Currency`, 타입 ExitObserver 필드(경고 래치 map 1), exit_unobserved.go 원인 상수
+  `unobservedQuoteCurrencyMismatch`, obs/event.go EventType 상수 1(`exit.quote_currency_mismatch`, normal), 새 파일
+  internal/app/engine/exit_quote_currency.go(술어 · 십진 판독 · 경고 래치 — 새 함수).
+  시험 — engine_test.fakePrices.Prices(L59 기본 꼬리표 → 숫자로만 된 기호 KRW · 그 밖 USD, 명시 맵 `currencies` 우선은 무편집).
+  새 시험은 새 파일에만(internal/app/engine/a222_*_test.go).
+- CodeGraph definition/callers/callees/impact: (primary checkout 색인, Go 소스 = base 412636f8d 바이트, 2026-12-04 조회)
+  ObserveOnce 호출자 27(exitloop.go Run · tracer.go + 시험 19 파일), observe 호출자 1(ObserveOnce), observedQuote 참조 27
+  (생산 생성 L948 1 곳 — edit-surface §3), ExitObserver 참조 40. 새 갈래는 쓰기 · 브로커 호출 0 — 호출 사슬 불변.
+- CodeGraphContext 후보와 evidence reconciliation: not-applicable(CGC 미가동)
+- 기존 동작 파악 근거: edit-surface.md §1~§5(AST 번들 · 소비자 전수 · 사본 실측), 1.4 pre-edit FLM/BTM 3 번들, 증거 evidence.md.
+- Function Logic Map / Branch Test Map: analysis/function-logic/ 의 ObserveOnce · observe · fakePrices.Prices (편집 전 판).
+  ObserveOnce FLM 의 경고 위치 문장을 「B7 통과 뒤 · cycle.Judged++(L581) 앞」으로 고침(r2 P2-2, gen_flm_preedit.py 재생성).
+  고점 기준은 이미 실린 `state.state.HighWater` 를 읽을 뿐이라 새 기존 함수 편집 0 → 번들 추가 없음.
+- upstream 상속 테스트 영향: yes — fakePrices 기본 꼬리표가 US 기호에서 KRW → USD. 실측(edit-surface §4.3): 표적 무태그 111 ·
+  태그 64 PASS, 꼬리표 불일치 사건 0. 3.3 에서 engine 패키지 전체로 다시 잼.
+- 실패 테스트 선행 작성: yes(3.1 RED — analysis/tdd/red.txt)
+- 설정·DB·journal 변경과 rollback: 없음(schema 38 · config · 저널 무변). 롤백 = a222 배포 직전 이미지 핀(schema 38, 백업 복원 불필요) —
+  꼬리표 무관 판정으로 돌아갈 뿐 저장 상태 호환 문제 없음(거른 주기는 아무것도 쓰지 않음).
+- 안전 불변식 §0 위반 여부 검토: 통과(아래)
+```
+
+- **고점 기준 확인(Manager 지시 — LADDER · RATCHET 의 `ExitState.HighWater` 가 「관측 고점」인가): 맞음.**
+  - 시작값: 둘 다 열 때 진입가(`exitpolicy/ladder.go:294` `HighWater: formatPrice(e)`, `ratchet.go:328` 같음 → `journal/exit_state.go:186` INSERT).
+  - 갱신: 둘 다 「이전 고점과 이번 관측가 중 큰 값」(`ladder.go:351-361` · `ratchet.go:365-383` `probe := previousHigh; if observed > probe { probe = observed }` → `HighWater: formatPrice(probe)`),
+    저장은 `recordExitJudgementTx` 가 낮아지는 값을 거부(`exit_state.go:524` `notBelow("high water", …)`). a217 재적용은 현재 고점을 그대로 씀(`journal/a217_reapply.go:76` · `positionpolicy/a217_reapply.go:148`).
+  - 그래서 HighWater = max(진입가, 판정된 관측가들) — 판정을 거친 관측가만 들어가는 「관측 고점」. 고점 기준을 빼지 않음.
+  - 한계(범위 밖 — Story limits 「이미 저장된 거짓 고점 정리」): a222 이전에 엇갈린 시세로 판정돼 이미 저장된 거짓 고점이 있으면 그 포지션의 US 위쪽 기준이 커져 거름이 약해짐(HEAD 보다 나빠지지는 않음).
+    운영 저널 사본(Manager, design 근거): 158 행 중 고점/진입 > 3 은 0.
+- **손절 관측을 끄지 않는 근거.**
+  1. 방향 술어(r2 P2-1): KR · USD 꼬리표는 시세 < 진입가/20 일 때만, US · KRW 꼬리표는 시세 > max(진입가, 고점)×20 일 때만 거름. 반대 방향(꼬리표만 틀린 US 갭 하락 등)은 거르지 않음 → 그 주기 손절 판정 유지.
+  2. 경계 배타 · 정확 비교(r2 P3-1): `math/big.Rat`. 입력은 먼저 기존 `riskcalc.CanonicalDecimal`(부호 · 숫자 · 점 하나만)로 판독 — 아래 「design 과 다른 점」.
+  3. 판단 불가 = 거르지 않음(r2 P3-2): 진입가 · 시세가 유한 양수 십진이 아니면(빈 · 0 · 음수 · `abc` · `Inf` · `NaN` · 16진 · 지수 표기) 지금처럼 판정. 고점이 판독 불가면 진입가만 기준.
+  4. 빈 · 모르는 꼬리표, 시장을 모르는 포지션은 거르지 않음(`adoptionCurrency` — `currencyFor` 를 쓰지 않음).
+  5. 거른 포지션은 a090 미관측(원인 `quote_currency_mismatch`)에 들어감 — 지속되면 60 초 critical 알림 · 진입 강화(조용한 건너뛰기 없음).
+  6. 경고(r2 P2-2 · P3-5): B7 통과 뒤 · `cycle.Judged++` 앞, 포지션별 연속 구간마다 한 번(메모리 래치), 필드 position_id · market · currency 만. 판정 순서 · 결과에는 영향 없음(로그만).
+- **토글 무관 동작 변화**: 토글 OFF · ON 모두 — 오규모 방향의 엇갈린 꼬리표 시세 주기는 판정 대신 미관측. 그 밖 시세의 판정 결과는 HEAD 와 같고, 꼬리표만 엇갈린 시세에는 경고 줄이 추가됨.
+- **스키마 · 마이그레이션**: 없음.
+- **금지 유지**: 실계좌 주문 · 실 시세 API 자동 시험 0, 합성 값만, 운영 config · 저널 · 콘솔 접근 0, 새 가드 · 정책은 design 범위 밖 0.
+- **design 과 다른 점(문서 무편집 — 보고)**: design D1 「`SetString` 이 `Inf` · `NaN` · 16진을 거부」 중 16진은 사실이 아님.
+  실측(go1.26.5, `analysis/experiments/preedit-ratprobe.go.txt` · 원문 `preedit-ratprobe.txt`): `new(big.Rat).SetString` 은 `"0x10"`→16 · `"0x1p4"`→16 · `"0b101"`→5 · `"1/20"` · `"1e3"` · `"1_000"`→1000 을 받고,
+  `"Inf"` · `"+Inf"` · `"NaN"` · `"abc"` · `""` · `" 100"` · `"1,000"` 만 거부. 그래서 술어는 저장소 관례대로 먼저 `riskcalc.CanonicalDecimal`(부호 · 숫자 · 점 하나만 — `exitpolicy/decimal.go` 머리 주석과 같은 규칙)로
+  평범한 십진만 받고, 비교만 `big.Rat` 으로 함. 결론(유한 양수 십진만 판단 가능)은 design 과 같음.
