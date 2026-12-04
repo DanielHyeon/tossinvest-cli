@@ -1,0 +1,214 @@
+{
+ "head": "d734beeadaeb9ae26704d38ac2b5aa77268b5d71",
+ "run": "^(TestA220|TestRecovery|TestEqualStage|TestFirstRung|TestARecomputation|TestCrossedAxes|TestAnUnranked|TestRatchetLevelRanking|TestASupersededQuarantine|TestAQuarantineThisSelector|TestTheFirstRungActivation|TestAGenuinelyAmbiguous|TestExitSnapshotPersists|TestA218Ratchet|TestA219USRatchet)",
+ "packages": [
+  "./internal/exitpolicy/",
+  "./internal/journal/",
+  "./internal/app/engine/"
+ ],
+ "mutants": [
+  {
+   "id": "M1",
+   "mutation": "D1 하위 단계 비교 제거(같은 level 이면 0)",
+   "file": "internal/exitpolicy/recovery.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA220EmptyNextTargetIsTheLastLine",
+    "TestA220ManualSellsInTheSameStageKeepJudging",
+    "TestA220OneRCrossingKeepsJudging",
+    "TestA220RevisionTwoQuarantineIsReJudgedAndReleased",
+    "TestA220SameStageForwardTargetIsAForwardMove",
+    "TestA220SameStageRetreatingTargetAloneKeepsTheSavedCandidate",
+    "TestA220SameStageRetreatingTargetWithHigherWaterIsAmbiguous",
+    "TestRecoveryRefusesCrossedAxesAndPolicyDrift"
+   ],
+   "evidence": [
+    "a220_same_stage_recovery_test.go:49: forward next target in the same stage: source= err=exitpolicy: recovery candidate identity mismatch: equal policy stage has different derived next lines, want the recomputed candidate",
+    "a220_same_stage_recovery_test.go:58: retreating target with higher water: err=exitpolicy: recovery candidate identity mismatch: equal policy stage has different derived next lines, want ambiguity",
+    "a220_same_stage_recovery_test.go:68: value → empty target: source= err=exitpolicy: recovery candidate identity mismatch: equal policy stage has different derived next lines, want the recomputed candidate",
+    "a220_same_stage_recovery_test.go:159: retreating target alone: source= err=exitpolicy: recovery candidate identity mismatch: equal policy stage has different derived next lines, want the saved candidate",
+    "recovery_test.go:64: forward next target in the same stage: source= err=exitpolicy: recovery candidate identity mismatch: equal policy stage has different derived next lines, want the whole recomputed candidate",
+    "a220_same_stage_recovery_test.go:135: N2 toggle=false cycle 3: quarantined=true reason=\"ambiguous_recovery\" err=engine: recording the exit judgement of pos-656a6843ea765d207357d3a4: journal: exit snapshot generation is quarantined: exitpolicy: recovery candidate identity mismatch: equal policy stage has different derived next lines — the position must keep being judged",
+    "a220_same_stage_recovery_test.go:172: N2b OFF cycle 3: quarantined=true reason=\"ambiguous_recovery\" err=engine: recording the exit judgement of pos-656a6843ea765d207357d3a4: journal: exit snapshot generation is quarantined: exitpolicy: recovery candidate identity mismatch: equal policy stage has different derived next lines — the position must keep being judged",
+    "a220_same_stage_recovery_test.go:321: price 72300: the revision-2 quarantine is still active after the re-judgement"
+   ]
+  },
+  {
+   "id": "M2",
+   "mutation": "빈 NextTarget 순서 뒤집기",
+   "file": "internal/exitpolicy/recovery.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA220EmptyNextTargetIsTheLastLine"
+   ],
+   "evidence": [
+    "a220_same_stage_recovery_test.go:68: value → empty target: source= err=exitpolicy: recovery candidates cross safety axes, want the recomputed candidate"
+   ]
+  },
+  {
+   "id": "M3",
+   "mutation": "NextTarget 비교 방향 뒤집기",
+   "file": "internal/exitpolicy/recovery.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA220ManualSellsInTheSameStageKeepJudging",
+    "TestA220OneRCrossingKeepsJudging",
+    "TestA220RevisionTwoQuarantineIsReJudgedAndReleased",
+    "TestA220SameStageForwardTargetIsAForwardMove",
+    "TestA220SameStageRetreatingTargetAloneKeepsTheSavedCandidate",
+    "TestA220SameStageRetreatingTargetWithHigherWaterIsAmbiguous",
+    "TestRecoveryRefusesCrossedAxesAndPolicyDrift"
+   ],
+   "evidence": [
+    "a220_same_stage_recovery_test.go:49: forward next target in the same stage: source= err=exitpolicy: recovery candidates cross safety axes, want the recomputed candidate",
+    "a220_same_stage_recovery_test.go:58: retreating target with higher water: err=<nil>, want ambiguity",
+    "a220_same_stage_recovery_test.go:159: retreating target alone: source=recomputed err=<nil>, want the saved candidate",
+    "recovery_test.go:64: forward next target in the same stage: source= err=exitpolicy: recovery candidates cross safety axes, want the whole recomputed candidate",
+    "a220_same_stage_recovery_test.go:135: N2 toggle=false cycle 3: quarantined=true reason=\"ambiguous_recovery\" err=engine: recording the exit judgement of pos-656a6843ea765d207357d3a4: journal: exit snapshot generation is quarantined: exitpolicy: recovery candidates cross safety axes — the position must keep being judged",
+    "a220_same_stage_recovery_test.go:172: N2b OFF cycle 3: quarantined=true reason=\"ambiguous_recovery\" err=engine: recording the exit judgement of pos-656a6843ea765d207357d3a4: journal: exit snapshot generation is quarantined: exitpolicy: recovery candidates cross safety axes — the position must keep being judged",
+    "a220_same_stage_recovery_test.go:321: price 72300: the revision-2 quarantine is still active after the re-judgement"
+   ]
+  },
+  {
+   "id": "M4",
+   "mutation": "D2 의 HALF_RISK 조건을 모든 level 로 넓힘",
+   "file": "internal/exitpolicy/recovery.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA218RatchetBreakevenStageCommitsWithoutTheFloor",
+    "TestA218RatchetPartialCrossingMatchesOff",
+    "TestA219USRatchetBreakevenStageCommitsWithoutTheFloor",
+    "TestA220BreakevenSameTargetDifferentProtectionIsStillRefused",
+    "TestA220LevelNoneAndRungPairsKeepRefusingDifferentNextLines",
+    "TestA220ScaleInBreakEvenRiseIsStillQuarantinedLoudly",
+    "TestRecoveryRefusesCrossedAxesAndPolicyDrift"
+   ],
+   "evidence": [
+    "a220_same_stage_recovery_test.go:97: BREAKEVEN same target, different next protection: err=<nil>, want identity mismatch",
+    "a220_same_stage_recovery_test.go:115: ladder NoRung pair, different next protection: err=<nil>, want identity mismatch",
+    "a220_same_stage_recovery_test.go:123: ratchet NONE pair, different next protection: err=<nil>, want identity mismatch",
+    "recovery_test.go:80: derived-line error = <nil>, want identity mismatch",
+    "a218_trailing_floor_test.go:182: baseline = 70364, want 70351.40562248995 (err=<nil>)",
+    "a218_trailing_floor_test.go:210: ON differs from OFF:",
+    "a219_us_trailing_floor_test.go:178: toggle true: state = {PositionID:pos-db94ef907b9900d513764958 PolicyKind:RATCHET PolicyID:RATCHET LifecycleGeneration:1 LifecycleVersion:0 PolicyIdentity:{ID:RATCHET Version:1.0.0 Digest:sha256:e466b80c94435f8b737eeaf8458d2ffb70ec82d6407f0e6ed93c8dafa2a3f032} PositionGeneration:1 SnapshotStatus:EVALUATED Snapshot:{Snapshot:0x1b3e164fec40 UnknownReason: Stale:false StaleReason:} EntryPrice:100 InitialStop:95.2 InitialRisk:4.8 Baseline:102.2336 HighWater:104.32 RatchetLevel:BREAKEVEN ActiveRung:-1 TakenRatioTotal:0 PendingAction: PendingLevel: PendingIntentID: Completed:false UpdatedAt:2026-03-30T01:00:03Z} places=0, want BREAKEVEN at the break-even 102.12335692618807",
+    "a220_same_stage_recovery_test.go:211: E4 toggle=false: cycle 2 quarantined=false reason=\"\", want the ambiguous_recovery quarantine"
+   ]
+  },
+  {
+   "id": "M5",
+   "mutation": "D2 조건 제거(원래 B8)",
+   "file": "internal/exitpolicy/recovery.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA220HalfRiskBreakEvenDigitsDoNotQuarantine",
+    "TestA220ManualSellsInTheSameStageKeepJudging"
+   ],
+   "evidence": [
+    "a220_same_stage_recovery_test.go:88: HALF_RISK break-even digits: source= err=exitpolicy: recovery candidate identity mismatch: equal policy stage has different derived next lines, want the recomputed candidate",
+    "a220_same_stage_recovery_test.go:172: N2c OFF cycle 2: quarantined=true reason=\"ambiguous_recovery\" err=engine: recording the exit judgement of pos-656a6843ea765d207357d3a4: journal: exit snapshot generation is quarantined: exitpolicy: recovery candidate identity mismatch: equal policy stage has different derived next lines — the position must keep being judged"
+   ]
+  },
+  {
+   "id": "M6",
+   "mutation": "HALF_RISK → BREAKEVEN",
+   "file": "internal/exitpolicy/recovery.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA218RatchetBreakevenStageCommitsWithoutTheFloor",
+    "TestA218RatchetPartialCrossingMatchesOff",
+    "TestA219USRatchetBreakevenStageCommitsWithoutTheFloor",
+    "TestA220BreakevenSameTargetDifferentProtectionIsStillRefused",
+    "TestA220HalfRiskBreakEvenDigitsDoNotQuarantine",
+    "TestA220ManualSellsInTheSameStageKeepJudging",
+    "TestA220ScaleInBreakEvenRiseIsStillQuarantinedLoudly",
+    "TestRecoveryRefusesCrossedAxesAndPolicyDrift"
+   ],
+   "evidence": [
+    "a220_same_stage_recovery_test.go:88: HALF_RISK break-even digits: source= err=exitpolicy: recovery candidate identity mismatch: equal policy stage has different derived next lines, want the recomputed candidate",
+    "a220_same_stage_recovery_test.go:97: BREAKEVEN same target, different next protection: err=<nil>, want identity mismatch",
+    "recovery_test.go:80: derived-line error = <nil>, want identity mismatch",
+    "a218_trailing_floor_test.go:182: baseline = 70364, want 70351.40562248995 (err=<nil>)",
+    "a218_trailing_floor_test.go:210: ON differs from OFF:",
+    "a219_us_trailing_floor_test.go:178: toggle true: state = {PositionID:pos-db94ef907b9900d513764958 PolicyKind:RATCHET PolicyID:RATCHET LifecycleGeneration:1 LifecycleVersion:0 PolicyIdentity:{ID:RATCHET Version:1.0.0 Digest:sha256:e466b80c94435f8b737eeaf8458d2ffb70ec82d6407f0e6ed93c8dafa2a3f032} PositionGeneration:1 SnapshotStatus:EVALUATED Snapshot:{Snapshot:0x19d9571b4a80 UnknownReason: Stale:false StaleReason:} EntryPrice:100 InitialStop:95.2 InitialRisk:4.8 Baseline:102.2336 HighWater:104.32 RatchetLevel:BREAKEVEN ActiveRung:-1 TakenRatioTotal:0 PendingAction: PendingLevel: PendingIntentID: Completed:false UpdatedAt:2026-03-30T01:00:03Z} places=0, want BREAKEVEN at the break-even 102.12335692618807",
+    "a220_same_stage_recovery_test.go:172: N2c OFF cycle 2: quarantined=true reason=\"ambiguous_recovery\" err=engine: recording the exit judgement of pos-656a6843ea765d207357d3a4: journal: exit snapshot generation is quarantined: exitpolicy: recovery candidate identity mismatch: equal policy stage has different derived next lines — the position must keep being judged",
+    "a220_same_stage_recovery_test.go:211: E4 toggle=false: cycle 2 quarantined=false reason=\"\", want the ambiguous_recovery quarantine"
+   ]
+  },
+  {
+   "id": "M7",
+   "mutation": "개정 상수 2 로 되돌림",
+   "file": "internal/exitpolicy/recovery.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA220RevisionTwoQuarantineIsReJudgedAndReleased"
+   ],
+   "evidence": [
+    "a220_same_stage_recovery_test.go:321: price 72300: the revision-2 quarantine is still active after the re-judgement"
+   ]
+  },
+  {
+   "id": "M8",
+   "mutation": "하위 단계를 rung 활성 쌍에도 적용",
+   "file": "internal/exitpolicy/recovery.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA220LevelNoneAndRungPairsKeepRefusingDifferentNextLines",
+    "TestEqualStageWithDifferentDerivedLinesIsStillRefused"
+   ],
+   "evidence": [
+    "a078_first_rung_test.go:167: derived-line error = <nil>, want identity mismatch",
+    "a220_same_stage_recovery_test.go:131: same active rung, different next target: err=<nil>, want identity mismatch"
+   ]
+  },
+  {
+   "id": "M9",
+   "mutation": "D4: 저장 line derivation 검증 무력화(exit_snapshot.go validate)",
+   "file": "internal/journal/exit_snapshot.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA220ForgedAheadSavedLineIsRefusedBeforeSelection",
+    "TestA220ForgedAheadSavedLineIsRefusedLoudly",
+    "TestAGenuinelyAmbiguousJudgementIsStillQuarantined"
+   ],
+   "evidence": [
+    "a078_first_rung_record_test.go:128: crossed-axes error = journal: a proposal is already outstanding for that position, want a quarantine or a refusal",
+    "a220_forged_saved_line_test.go:69: judgement over a forged saved line: err=<nil> source=saved_monotone arm=suppressed_saved_monotone, want ErrExitSnapshotCorrupt",
+    "a220_same_stage_recovery_test.go:278: forged saved line: quarantine active=false reason=\"\", want stored_snapshot_corrupt"
+   ]
+  },
+  {
+   "id": "M10",
+   "mutation": "D1 의 NONE 제외 제거(래더에도 하위 단계)",
+   "file": "internal/exitpolicy/recovery.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA220LevelNoneAndRungPairsKeepRefusingDifferentNextLines"
+   ],
+   "evidence": [
+    "a220_same_stage_recovery_test.go:115: ladder NoRung pair, different next target: err=<nil>, want identity mismatch",
+    "a220_same_stage_recovery_test.go:123: ratchet NONE pair, different next target: err=<nil>, want identity mismatch"
+   ]
+  },
+  {
+   "id": "M11",
+   "mutation": "D1 비교 오류 갈래 제거(도달 불가 — 동등 예상)",
+   "file": "internal/exitpolicy/recovery.go",
+   "verdict": "SURVIVED",
+   "failed_tests": [],
+   "evidence": []
+  },
+  {
+   "id": "M12",
+   "mutation": "D2 의 양쪽 rung 미활성 조건 제거",
+   "file": "internal/exitpolicy/recovery.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA220LevelNoneAndRungPairsKeepRefusingDifferentNextLines"
+   ],
+   "evidence": [
+    "a220_same_stage_recovery_test.go:143: rung 0 pair with a forged HALF_RISK saved level: err=<nil>, want identity mismatch",
+    "a220_same_stage_recovery_test.go:143: rung 2 pair with a forged HALF_RISK saved level: err=<nil>, want identity mismatch"
+   ]
+  }
+ ]
+}

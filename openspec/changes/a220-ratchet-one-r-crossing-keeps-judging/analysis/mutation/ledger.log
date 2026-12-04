@@ -1,0 +1,97 @@
+HEAD d734beeadaeb9ae26704d38ac2b5aa77268b5d71
+worktree sha before {'internal/exitpolicy/recovery.go': '17b720f53681fde84914812876752d452e7822c0e6516b7ef027a5df4b6e8bb5', 'internal/journal/exit_snapshot.go': '54122a55c1258c1ec7ba562b98a2ce09ab93ac76ed829f5ef6c39522c352546d'}
+copy mutcopy-213179
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy	0.006s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	3.658s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	20.628s
+control ok=True failed=[]
+--- FAIL: TestA220SameStageForwardTargetIsAForwardMove (0.00s)
+--- FAIL: TestA220SameStageRetreatingTargetWithHigherWaterIsAmbiguous (0.00s)
+--- FAIL: TestA220EmptyNextTargetIsTheLastLine (0.00s)
+--- FAIL: TestA220SameStageRetreatingTargetAloneKeepsTheSavedCandidate (0.00s)
+--- FAIL: TestRecoveryRefusesCrossedAxesAndPolicyDrift (0.00s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy	0.005s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	3.012s
+--- FAIL: TestA220OneRCrossingKeepsJudging (0.79s)
+--- FAIL: TestA220ManualSellsInTheSameStageKeepJudging (1.63s)
+--- FAIL: TestA220RevisionTwoQuarantineIsReJudgedAndReleased (0.78s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	11.982s
+M1 CAUGHT failed=['TestA220EmptyNextTargetIsTheLastLine', 'TestA220ManualSellsInTheSameStageKeepJudging', 'TestA220OneRCrossingKeepsJudging', 'TestA220RevisionTwoQuarantineIsReJudgedAndReleased', 'TestA220SameStageForwardTargetIsAForwardMove', 'TestA220SameStageRetreatingTargetAloneKeepsTheSavedCandidate', 'TestA220SameStageRetreatingTargetWithHigherWaterIsAmbiguous', 'TestRecoveryRefusesCrossedAxesAndPolicyDrift']
+--- FAIL: TestA220EmptyNextTargetIsTheLastLine (0.00s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy	0.008s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	3.059s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	18.924s
+M2 CAUGHT failed=['TestA220EmptyNextTargetIsTheLastLine']
+--- FAIL: TestA220SameStageForwardTargetIsAForwardMove (0.00s)
+--- FAIL: TestA220SameStageRetreatingTargetWithHigherWaterIsAmbiguous (0.00s)
+--- FAIL: TestA220SameStageRetreatingTargetAloneKeepsTheSavedCandidate (0.00s)
+--- FAIL: TestRecoveryRefusesCrossedAxesAndPolicyDrift (0.00s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy	0.005s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	2.997s
+--- FAIL: TestA220OneRCrossingKeepsJudging (0.71s)
+--- FAIL: TestA220ManualSellsInTheSameStageKeepJudging (1.66s)
+--- FAIL: TestA220RevisionTwoQuarantineIsReJudgedAndReleased (0.75s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	11.697s
+M3 CAUGHT failed=['TestA220ManualSellsInTheSameStageKeepJudging', 'TestA220OneRCrossingKeepsJudging', 'TestA220RevisionTwoQuarantineIsReJudgedAndReleased', 'TestA220SameStageForwardTargetIsAForwardMove', 'TestA220SameStageRetreatingTargetAloneKeepsTheSavedCandidate', 'TestA220SameStageRetreatingTargetWithHigherWaterIsAmbiguous', 'TestRecoveryRefusesCrossedAxesAndPolicyDrift']
+--- FAIL: TestA220BreakevenSameTargetDifferentProtectionIsStillRefused (0.00s)
+--- FAIL: TestA220LevelNoneAndRungPairsKeepRefusingDifferentNextLines (0.00s)
+--- FAIL: TestRecoveryRefusesCrossedAxesAndPolicyDrift (0.00s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy	0.005s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	3.004s
+--- FAIL: TestA218RatchetBreakevenStageCommitsWithoutTheFloor (0.76s)
+--- FAIL: TestA218RatchetPartialCrossingMatchesOff (1.59s)
+--- FAIL: TestA219USRatchetBreakevenStageCommitsWithoutTheFloor (0.74s)
+--- FAIL: TestA220ScaleInBreakEvenRiseIsStillQuarantinedLoudly (0.93s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	16.893s
+M4 CAUGHT failed=['TestA218RatchetBreakevenStageCommitsWithoutTheFloor', 'TestA218RatchetPartialCrossingMatchesOff', 'TestA219USRatchetBreakevenStageCommitsWithoutTheFloor', 'TestA220BreakevenSameTargetDifferentProtectionIsStillRefused', 'TestA220LevelNoneAndRungPairsKeepRefusingDifferentNextLines', 'TestA220ScaleInBreakEvenRiseIsStillQuarantinedLoudly', 'TestRecoveryRefusesCrossedAxesAndPolicyDrift']
+--- FAIL: TestA220HalfRiskBreakEvenDigitsDoNotQuarantine (0.00s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy	0.008s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	2.892s
+--- FAIL: TestA220ManualSellsInTheSameStageKeepJudging (3.39s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	16.424s
+M5 CAUGHT failed=['TestA220HalfRiskBreakEvenDigitsDoNotQuarantine', 'TestA220ManualSellsInTheSameStageKeepJudging']
+--- FAIL: TestA220HalfRiskBreakEvenDigitsDoNotQuarantine (0.00s)
+--- FAIL: TestA220BreakevenSameTargetDifferentProtectionIsStillRefused (0.00s)
+--- FAIL: TestRecoveryRefusesCrossedAxesAndPolicyDrift (0.00s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy	0.005s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	2.923s
+--- FAIL: TestA218RatchetBreakevenStageCommitsWithoutTheFloor (0.71s)
+--- FAIL: TestA218RatchetPartialCrossingMatchesOff (1.55s)
+--- FAIL: TestA219USRatchetBreakevenStageCommitsWithoutTheFloor (0.73s)
+--- FAIL: TestA220ManualSellsInTheSameStageKeepJudging (3.40s)
+--- FAIL: TestA220ScaleInBreakEvenRiseIsStillQuarantinedLoudly (0.91s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	14.948s
+M6 CAUGHT failed=['TestA218RatchetBreakevenStageCommitsWithoutTheFloor', 'TestA218RatchetPartialCrossingMatchesOff', 'TestA219USRatchetBreakevenStageCommitsWithoutTheFloor', 'TestA220BreakevenSameTargetDifferentProtectionIsStillRefused', 'TestA220HalfRiskBreakEvenDigitsDoNotQuarantine', 'TestA220ManualSellsInTheSameStageKeepJudging', 'TestA220ScaleInBreakEvenRiseIsStillQuarantinedLoudly', 'TestRecoveryRefusesCrossedAxesAndPolicyDrift']
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy	0.007s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	2.911s
+--- FAIL: TestA220RevisionTwoQuarantineIsReJudgedAndReleased (0.74s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	17.387s
+M7 CAUGHT failed=['TestA220RevisionTwoQuarantineIsReJudgedAndReleased']
+--- FAIL: TestEqualStageWithDifferentDerivedLinesIsStillRefused (0.00s)
+--- FAIL: TestA220LevelNoneAndRungPairsKeepRefusingDifferentNextLines (0.00s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy	0.006s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	2.944s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	18.353s
+M8 CAUGHT failed=['TestA220LevelNoneAndRungPairsKeepRefusingDifferentNextLines', 'TestEqualStageWithDifferentDerivedLinesIsStillRefused']
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy	0.005s
+--- FAIL: TestAGenuinelyAmbiguousJudgementIsStillQuarantined (0.72s)
+--- FAIL: TestA220ForgedAheadSavedLineIsRefusedBeforeSelection (0.73s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/journal	2.916s
+--- FAIL: TestA220ForgedAheadSavedLineIsRefusedLoudly (0.75s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	18.087s
+M9 CAUGHT failed=['TestA220ForgedAheadSavedLineIsRefusedBeforeSelection', 'TestA220ForgedAheadSavedLineIsRefusedLoudly', 'TestAGenuinelyAmbiguousJudgementIsStillQuarantined']
+--- FAIL: TestA220LevelNoneAndRungPairsKeepRefusingDifferentNextLines (0.00s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy	0.005s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	2.880s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	18.050s
+M10 CAUGHT failed=['TestA220LevelNoneAndRungPairsKeepRefusingDifferentNextLines']
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy	0.006s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	2.928s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	18.379s
+M11 SURVIVED failed=[]
+--- FAIL: TestA220LevelNoneAndRungPairsKeepRefusingDifferentNextLines (0.00s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy	0.008s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	2.906s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	18.825s
+M12 CAUGHT failed=['TestA220LevelNoneAndRungPairsKeepRefusingDifferentNextLines']
+worktree sha after {'internal/exitpolicy/recovery.go': '17b720f53681fde84914812876752d452e7822c0e6516b7ef027a5df4b6e8bb5', 'internal/journal/exit_snapshot.go': '54122a55c1258c1ec7ba562b98a2ce09ab93ac76ed829f5ef6c39522c352546d'}
