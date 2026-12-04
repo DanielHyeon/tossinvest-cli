@@ -1,0 +1,40 @@
+gstack review 검증 갱신(2.2). HEAD 47cf32fa91cd9c17527999de3ba951848c99f7a8 · go1.26.5 linux/amd64 · rtk proxy 로 잘리지 않은 출력
+
+$ go test ./internal/app/engine/ -run 'TestTheReJudgementRetryIsSpentByTheAttempt' -count=1 -v
+=== RUN   TestTheReJudgementRetryIsSpentByTheAttempt
+--- PASS: TestTheReJudgementRetryIsSpentByTheAttempt (0.27s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	0.275s
+rc=0
+
+$ go test ./internal/journal/ -run 'TestARollback|TestAnUnknownRevision|TestAQuarantineTheSelectorNeverDecided|TestAQuarantineFromTheCurrentSelector' -count=1 -v
+=== RUN   TestAQuarantineFromTheCurrentSelectorIsNotReJudged
+--- PASS: TestAQuarantineFromTheCurrentSelectorIsNotReJudged (0.24s)
+=== RUN   TestARollbackDoesNotLetAnOlderSelectorOverturnANewerRefusal
+--- PASS: TestARollbackDoesNotLetAnOlderSelectorOverturnANewerRefusal (0.23s)
+=== RUN   TestAnUnknownRevisionStillEarnsItsOneReJudgement
+--- PASS: TestAnUnknownRevisionStillEarnsItsOneReJudgement (0.24s)
+=== RUN   TestAQuarantineTheSelectorNeverDecidedIsNotReJudged
+=== RUN   TestAQuarantineTheSelectorNeverDecidedIsNotReJudged/stored_snapshot_corrupt
+=== RUN   TestAQuarantineTheSelectorNeverDecidedIsNotReJudged/legacy_policy_identity_unknown
+--- PASS: TestAQuarantineTheSelectorNeverDecidedIsNotReJudged (0.46s)
+    --- PASS: TestAQuarantineTheSelectorNeverDecidedIsNotReJudged/stored_snapshot_corrupt (0.23s)
+    --- PASS: TestAQuarantineTheSelectorNeverDecidedIsNotReJudged/legacy_policy_identity_unknown (0.23s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	1.184s
+rc=0
+
+$ openspec validate a224-rejudgement-spec-matches-the-selector --strict   (47cf32fa9 의 spec 재작성 뒤 재측정 — validate.txt 는 6aa81a380 측정)
+Change 'a224-rejudgement-spec-matches-the-selector' is valid
+rc=0
+
+$ go test ./internal/app/engine/ -run '^TestTheReJudgementRetryIsSpentByTheAttempt$' -count=1 -coverpkg=./internal/journal/,./internal/app/engine/ -coverprofile=<scratch>/f1.cover   → rc=0
+# 커버리지 블록(파일:시작,끝 문장수 실행횟수) — 이 시험이 어느 갈래로 통과하는지
+internal/app/engine/exitloop.go:1050.2,1050.15 1 1
+internal/app/engine/exitloop.go:1050.15,1061.73 1 1
+internal/app/engine/exitloop.go:1061.73,1063.4 1 0
+internal/journal/exit_snapshot.go:898.2,898.40 1 1
+internal/journal/exit_snapshot.go:898.40,900.3 1 0
+internal/journal/exit_snapshot.go:901.2,903.70 1 1
+internal/journal/exit_state.go:549.23,550.43 1 0
+internal/journal/exit_state.go:553.4,554.77 1 0
