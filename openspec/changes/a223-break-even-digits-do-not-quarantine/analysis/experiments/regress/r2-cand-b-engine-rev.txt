@@ -1,0 +1,6 @@
+--- FAIL: TestA220ScaleInBreakEvenRiseIsStillQuarantinedLoudly (1.37s)
+    a220_same_stage_recovery_test.go:210: E4 toggle=false: cycle 2 quarantined=false reason="", want the ambiguous_recovery quarantine
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	18.741s
+FAIL
+rc=1

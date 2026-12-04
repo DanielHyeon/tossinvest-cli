@@ -1,0 +1,222 @@
+package costs_test
+
+// a223 증거 탐침 X1(임시 — 생산 패키지에 커밋하지 않음, change 디렉터리에 .go.txt 사본으로 보관).
+// 수량별 본전(BreakEvenSellPrice(entry, q, market))의 float 끝자리 흔들림을 전수로 셈. 합성 값 · 합성 요율만.
+//   ① q 별 문자열이 q=1 과 다른 (진입가, q) 수와 방향(후보 c 의 배포 순간 상승 = 1회 격리 후보 집합)
+//   ② q1 < q2 에서 BE(q2) > BE(q1) 인 쌍 수(I1 — 추가 매수로 본전 끝자리가 오르는 쌍)
+//   ③ float 결과를 D 자리 ceil/floor 했을 때 진입가마다 q 에 따라 값이 둘 이상인지(후보 a-float 의 잔여 흔들림)
+//   ④ 정확한 유리수 본전 p·(1+b)/(1−s)(요율 = float64 의 정확한 이진값)을 D 자리 ceil/floor 한 값이 옛 float 문자열보다 높은 (진입가, q) 수
+//      (후보 a-exact 의 배포 순간 상승 = 1회 격리 후보 집합)
+
+import (
+	"fmt"
+	"math/big"
+	"os"
+	"strconv"
+	"strings"
+	"testing"
+
+	"github.com/JungHoonGhae/tossinvest-cli/internal/costs"
+)
+
+func a223KREntries() []string {
+	type band struct{ lo, hi, tick int }
+	bands := []band{{1000, 2000, 1}, {2000, 5000, 5}, {5000, 20000, 10}, {20000, 50000, 50},
+		{50000, 200000, 100}, {200000, 500000, 500}, {500000, 1000000, 1000}}
+	var out []string
+	for _, b := range bands {
+		for p := b.lo; p < b.hi; p += b.tick {
+			out = append(out, strconv.Itoa(p))
+		}
+	}
+	return out
+}
+
+func a223USEntries() []string {
+	var out []string
+	for c := 5000; c < 10000; c += 7 { // $0.5000..$0.9999 (0.0001 틱 표본 — 7 간격)
+		out = append(out, new(big.Rat).SetFrac64(int64(c), 10000).FloatString(4))
+	}
+	for c := 100; c < 50000; c += 3 { // $1.00..$499.99 (0.01 틱 표본 — 3 간격)
+		out = append(out, new(big.Rat).SetFrac64(int64(c), 100).FloatString(2))
+	}
+	return out
+}
+
+func a223Rat(t *testing.T, s string) *big.Rat {
+	r, ok := new(big.Rat).SetString(s)
+	if !ok {
+		t.Fatalf("rat %q", s)
+	}
+	return r
+}
+
+func a223Round(r *big.Rat, digits int, ceil bool) string {
+	scale := new(big.Rat).SetInt(new(big.Int).Exp(big.NewInt(10), big.NewInt(int64(digits)), nil))
+	x := new(big.Rat).Mul(r, scale)
+	q, m := new(big.Int).QuoRem(x.Num(), x.Denom(), new(big.Int))
+	if ceil && m.Sign() > 0 {
+		q.Add(q, big.NewInt(1))
+	}
+	return new(big.Rat).Quo(new(big.Rat).SetInt(q), scale).FloatString(digits)
+}
+
+func a223Exact(t *testing.T, m costs.Model, entry string, market costs.Market) *big.Rat {
+	buy, err := m.BuyCommissionRate(market)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fx, err := m.FXConversionFeeRate(market)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sell, err := m.SellSideRate(market)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// 생산 식과 같은 모양: buyNotional·(1 + buyCommission + fx) / (q·(1 − sellSide)) — q 는 약분됨.
+	num := new(big.Rat).Add(big.NewRat(1, 1), new(big.Rat).SetFloat64(buy))
+	num.Add(num, new(big.Rat).SetFloat64(fx))
+	den := new(big.Rat).Sub(big.NewRat(1, 1), new(big.Rat).SetFloat64(sell))
+	out := new(big.Rat).Mul(a223Rat(t, entry), num)
+	return out.Quo(out, den)
+}
+
+func TestA223BreakEvenQuantitySweep(t *testing.T) {
+	maxQ := 200
+	if v := os.Getenv("A223_MAXQ"); v != "" {
+		maxQ, _ = strconv.Atoi(v)
+	}
+	synthetic, err := costs.NewModel(map[string]string{ // 합성 요율(실측 아님) — 기본값과 다른 요율에서도 같은 모양인지 보는 대조
+		costs.KeyKRBuyCommissionRate: "0.00015", costs.KeyKRSellCommissionRate: "0.00015", costs.KeyKRSellTaxRate: "0.0018",
+		costs.KeyUSBuyCommissionRate: "0.001", costs.KeyUSSellCommissionRate: "0.001",
+		costs.KeyUSSellRegulatoryFeeRate: "0.0000278", costs.KeyUSFXConversionFeeRate: "0.0025",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	models := []struct {
+		name string
+		m    costs.Model
+	}{{"default", costs.DefaultModel()}, {"synthetic", synthetic}}
+	markets := []struct {
+		m       costs.Market
+		entries []string
+		digits  []int
+	}{{costs.MarketKR, a223KREntries(), []int{0, 2, 4, 6, 8}}, {costs.MarketUS, a223USEntries(), []int{2, 4, 6, 8}}}
+
+	var b strings.Builder
+	fmt.Fprintf(&b, "\nq = 1..%d\n", maxQ)
+	for _, mod := range models {
+		for _, mk := range markets {
+			var (
+				pairs, diffFromOne, aboveOne, belowOne  int
+				entriesAnyDiff                          int
+				risePairs, totalOrdered                 int
+				entriesWithRise                         int
+				maxAbs, maxRel                          = new(big.Rat), new(big.Rat)
+				floatUnstable                           = map[string]int{}
+				exactAboveOld, exactBelowOld, exactSame = map[string]int{}, map[string]int{}, map[string]int{}
+				exactVsFloatMaxRel                      = new(big.Rat)
+				example                                 string
+			)
+			for _, entry := range mk.entries {
+				vals := make([]float64, maxQ+1)
+				strs := make([]string, maxQ+1)
+				for q := 1; q <= maxQ; q++ {
+					s, err := mod.m.BreakEvenSellPrice(entry, strconv.Itoa(q), mk.m)
+					if err != nil {
+						t.Fatal(err)
+					}
+					f, _ := strconv.ParseFloat(s, 64)
+					vals[q], strs[q] = f, s
+				}
+				exact := a223Exact(t, mod.m, entry, mk.m)
+				anyDiff := false
+				for q := 1; q <= maxQ; q++ {
+					pairs++
+					if strs[q] != strs[1] {
+						diffFromOne++
+						anyDiff = true
+						d := new(big.Rat).Sub(a223Rat(t, strs[q]), a223Rat(t, strs[1]))
+						if d.Sign() > 0 {
+							aboveOne++ // BE(q) > BE(1): 후보 c 는 이 포지션의 본전을 낮춤(보호선 max 가 옛 값을 지킴)
+						} else {
+							belowOne++ // BE(q) < BE(1): 후보 c 는 본전을 올림(BREAKEVEN · taken 0 · r<1 이면 배포 순간 B8 거부)
+							if example == "" {
+								example = fmt.Sprintf("entry=%s q=%d BE(q)=%s BE(1)=%s", entry, q, strs[q], strs[1])
+							}
+						}
+						d.Abs(d)
+						if d.Cmp(maxAbs) > 0 {
+							maxAbs.Set(d)
+						}
+						rel := new(big.Rat).Quo(d, a223Rat(t, strs[1]))
+						if rel.Cmp(maxRel) > 0 {
+							maxRel.Set(rel)
+						}
+					}
+					ev := new(big.Rat).Sub(a223Rat(t, strs[q]), exact)
+					ev.Abs(ev).Quo(ev, exact)
+					if ev.Cmp(exactVsFloatMaxRel) > 0 {
+						exactVsFloatMaxRel.Set(ev)
+					}
+				}
+				if anyDiff {
+					entriesAnyDiff++
+				}
+				rose := false
+				for q1 := 1; q1 <= maxQ && q1 <= 100; q1++ {
+					for q2 := q1 + 1; q2 <= maxQ && q2 <= 100; q2++ {
+						totalOrdered++
+						if vals[q2] > vals[q1] {
+							risePairs++
+							rose = true
+						}
+					}
+				}
+				if rose {
+					entriesWithRise++
+				}
+				for _, dgt := range mk.digits {
+					for _, ceil := range []bool{true, false} {
+						key := fmt.Sprintf("D=%d %s", dgt, map[bool]string{true: "ceil", false: "floor"}[ceil])
+						seen := map[string]bool{}
+						for q := 1; q <= maxQ; q++ {
+							seen[a223Round(a223Rat(t, strs[q]), dgt, ceil)] = true
+						}
+						if len(seen) > 1 {
+							floatUnstable[key]++
+						}
+						ex := a223Rat(t, a223Round(exact, dgt, ceil))
+						for q := 1; q <= maxQ; q++ {
+							switch ex.Cmp(a223Rat(t, strs[q])) {
+							case 1:
+								exactAboveOld[key]++
+							case -1:
+								exactBelowOld[key]++
+							default:
+								exactSame[key]++
+							}
+						}
+					}
+				}
+			}
+			fmt.Fprintf(&b, "## model=%s market=%s entries=%d (entry,q) pairs=%d\n", mod.name, mk.m, len(mk.entries), pairs)
+			fmt.Fprintf(&b, "  ① BE(q) string != BE(1): %d (BE(q)>BE(1): %d, BE(q)<BE(1): %d); entries with any diff: %d; max |Δ|=%s max |Δ|/BE=%s\n",
+				diffFromOne, aboveOne, belowOne, entriesAnyDiff, maxAbs.FloatString(14), maxRel.FloatString(20))
+			fmt.Fprintf(&b, "     first BE(q)<BE(1) example: %s\n", example)
+			fmt.Fprintf(&b, "  ② ordered pairs q1<q2≤100 with BE(q2)>BE(q1): %d / %d; entries with ≥1 rising pair: %d / %d\n",
+				risePairs, totalOrdered, entriesWithRise, len(mk.entries))
+			fmt.Fprintf(&b, "  max |float BE − exact|/exact over all (entry,q): %s\n", exactVsFloatMaxRel.FloatString(20))
+			for _, dgt := range mk.digits {
+				for _, mode := range []string{"ceil", "floor"} {
+					key := fmt.Sprintf("D=%d %s", dgt, mode)
+					fmt.Fprintf(&b, "  ③ float→%-11s entries whose rounded BE still varies with q: %5d   ④ exact→%-11s vs old float (entry,q): above=%d below=%d same=%d\n",
+						key, floatUnstable[key], key, exactAboveOld[key], exactBelowOld[key], exactSame[key])
+				}
+			}
+		}
+	}
+	t.Log(b.String())
+}

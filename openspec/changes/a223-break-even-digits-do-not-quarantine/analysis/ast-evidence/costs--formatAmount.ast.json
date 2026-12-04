@@ -1,0 +1,38 @@
+{
+  "file": "internal/costs/costs.go",
+  "source_sha256": "73239c460436dc0cf5d18457cb528f65e7ee794e467c67ace3637884b2213959",
+  "package": "costs",
+  "function": "formatAmount",
+  "signature": "formatAmount(params=1, results=1)",
+  "start": {
+    "line": 670,
+    "column": 1
+  },
+  "end": {
+    "line": 670,
+    "column": 83
+  },
+  "branches": null,
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 670,
+        "column": 39
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 670,
+        "column": 46
+      },
+      "text": "strconv.FormatFloat"
+    }
+  ],
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}
