@@ -11,12 +11,12 @@
 - [x] 1.2 Story `STORY-TOS-a222`(FEAT-TOS-009) 등록, registry · FEAT, tracker 재생성.
 - [x] 1.3 편집 표면: 거름 자리(AST), 미관측 원인 문자열 소비자 전수(design D2 — 닫힌 enum · 골든이면 정지), `observedQuote` 생성 · 소비 자리, `fakePrices` 꼬리표에 기대는 시험 전수.
 - [x] 1.4 FLM/BTM pre-edit 번들: `ExitObserver.observe` · `ExitObserver.ObserveOnce` · `fakePrices.Prices`(+ 편집하는 기존 함수 전부, gate ⑤).
-- [ ] 1.5 `openspec validate --strict`, proposal-freeze 적대 리뷰(최대 2회) — `review.md`.
-- [ ] 1.6 Manager freeze.
+- [x] 1.5 `openspec validate --strict`, proposal-freeze 적대 리뷰(최대 2회) — `review.md`(r1 P1 → C1′, r2 P2 2 · P3 5 처분).
+- [x] 1.6 Manager freeze.
 
 ## 2. Pre-Edit
 
-- [ ] 2.1 Pre-Edit 선언(편집 함수 · 불변식 · 롤백, 토글 무관 동작 변화, 손절 관측을 끄지 않는 근거).
+- [ ] 2.1 Pre-Edit 선언(편집 함수 · 불변식 · 롤백, 토글 무관 동작 변화, 손절 관측을 끄지 않는 근거 — 방향 술어 · `big.Rat` · 고점 기준 · 경고 래치). ObserveOnce FLM 의 경고 위치 문장을 B7 뒤로 고치고, 고점 기준이 새 기존 함수 편집을 부르면 그 FLM 번들 추가.
 
 ## 3. RED → GREEN
 
