@@ -1,0 +1,30 @@
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/costs	0.491s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/risk	0.010s
+--- FAIL: TestA066LegacyEntryPathsAreUnreachableFromProductionAssembly (0.26s)
+    a066_legacy_entry_census_test.go:239: lstat $SCRATCH/head/tools: no such file or directory
+--- FAIL: TestA066LedgerUsageHasOneComputation (1.94s)
+    --- FAIL: TestA066LedgerUsageHasOneComputation/readProductionRiskUsage (0.28s)
+        a066_legacy_entry_census_test.go:296: lstat $SCRATCH/head/tools: no such file or directory
+    --- FAIL: TestA066LedgerUsageHasOneComputation/aggregateProductionRiskUsage (0.25s)
+        a066_legacy_entry_census_test.go:296: lstat $SCRATCH/head/tools: no such file or directory
+    --- FAIL: TestA066LedgerUsageHasOneComputation/ReadJournalBucketUsage (0.28s)
+        a066_legacy_entry_census_test.go:296: lstat $SCRATCH/head/tools: no such file or directory
+    --- FAIL: TestA066LedgerUsageHasOneComputation/riskBucketSharedUsage (0.28s)
+        a066_legacy_entry_census_test.go:296: lstat $SCRATCH/head/tools: no such file or directory
+    --- FAIL: TestA066LedgerUsageHasOneComputation/refuseStaleBucketUsage (0.26s)
+        a066_legacy_entry_census_test.go:296: lstat $SCRATCH/head/tools: no such file or directory
+    --- FAIL: TestA066LedgerUsageHasOneComputation/latchedUsageRefusal (0.27s)
+        a066_legacy_entry_census_test.go:296: lstat $SCRATCH/head/tools: no such file or directory
+    --- FAIL: TestA066LedgerUsageHasOneComputation/ensureRiskBucketEntryScopeClean (0.32s)
+        a066_legacy_entry_census_test.go:296: lstat $SCRATCH/head/tools: no such file or directory
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/execgw	243.919s
+--- FAIL: TestA087ExitSlippageQueryBindsTheDecisionPriceToItsOwnFill (0.93s)
+    a087_exit_slippage_query_test.go:109: exit_slippage.sql: found [], want exactly one
+2026/12/04 15:31:02 WARN an entry observation was lost; the verdict it measured is unaffected loss_kind=refusal_observation_lost count=1 reason_code=MIN_RR_NOT_MET
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/journal	1290.751s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	1011.082s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy	0.309s
+FAIL
+rc=1

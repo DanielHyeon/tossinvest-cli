@@ -206,4 +206,5 @@
 | `a218-raise-stop-line-for-all-positions` | STORY-TOS-a218 | archived |
 | `a219-trailing-floor-for-us-positions` | STORY-TOS-a219 | archived |
 | `a220-ratchet-one-r-crossing-keeps-judging` | STORY-TOS-a220 | archived |
+| `a223-break-even-digits-do-not-quarantine` | STORY-TOS-a223 | archived |
 | `a224-rejudgement-spec-matches-the-selector` | STORY-TOS-a224 | archived |

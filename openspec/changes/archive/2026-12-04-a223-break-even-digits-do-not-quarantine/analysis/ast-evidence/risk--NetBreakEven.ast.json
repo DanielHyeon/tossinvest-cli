@@ -1,0 +1,101 @@
+{
+  "file": "internal/risk/netrr.go",
+  "source_sha256": "f768b1eb5fa424125de7f5eb4f907037f486a1851655e1377b81a14d029a9e77",
+  "package": "risk",
+  "function": "NetBreakEven",
+  "signature": "NetBreakEven(params=3, results=2)",
+  "start": {
+    "line": 94,
+    "column": 1
+  },
+  "end": {
+    "line": 103,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 95,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 99,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 96,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 100,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 102,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 95,
+        "column": 6
+      },
+      "text": "model.Configured"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 96,
+        "column": 15
+      },
+      "text": "fmt.Errorf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 98,
+        "column": 19
+      },
+      "text": "model.BreakEvenSellPrice"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 102,
+        "column": 9
+      },
+      "text": "parseDecimal"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 98,
+        "column": 2
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

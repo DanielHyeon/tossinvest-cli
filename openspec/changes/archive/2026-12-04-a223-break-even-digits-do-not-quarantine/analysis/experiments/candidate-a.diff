@@ -1,0 +1,54 @@
+--- a/internal/costs/costs.go
++++ b/internal/costs/costs.go
+@@ -67,6 +67,7 @@
+ 	"errors"
+ 	"fmt"
+ 	"math"
++	"math/big"
+ 	"sort"
+ 	"strconv"
+ 	"strings"
+@@ -582,7 +583,42 @@
+ 		return "", fmt.Errorf("%w: sell-side rate for %q is %v; a break-even price is undefined at or above 1",
+ 			ErrInvalidRate, string(market), sellRate)
+ 	}
+-	return formatAmount((buyNotional + buyTotal + profit) / (qty * (1 - sellRate))), nil
++	_, _ = buyTotal, profit
++	// a223 후보 a: 정확한 유리수 본전(요율 = float64 의 정확한 이진값) → 12 자리 올림(exitpolicy formatPrice 관례). q 는 약분되어 수량 무관.
++	return a223ExactBreakEven(buyPrice, quantity, minProfit, m, market, sellRate)
++}
++
++func a223ExactBreakEven(buyPrice, quantity, minProfit string, m Model, market Market, sellRate float64) (string, error) {
++	p, ok1 := new(big.Rat).SetString(strings.TrimSpace(buyPrice))
++	q, ok2 := new(big.Rat).SetString(strings.TrimSpace(quantity))
++	profit, ok3 := new(big.Rat).SetString(strings.TrimSpace(minProfit))
++	if !ok1 || !ok2 || !ok3 {
++		return "", fmt.Errorf("%w: break-even inputs are not decimals", ErrInvalidAmount)
++	}
++	buyRate, err := m.commissionRateFor(SideBuy, market)
++	if err != nil {
++		return "", err
++	}
++	fx, err := m.FXConversionFeeRate(market)
++	if err != nil {
++		return "", err
++	}
++	one := big.NewRat(1, 1)
++	growth := new(big.Rat).Add(one, new(big.Rat).SetFloat64(buyRate))
++	growth.Add(growth, new(big.Rat).SetFloat64(fx))
++	num := new(big.Rat).Mul(new(big.Rat).Mul(p, q), growth)
++	num.Add(num, profit)
++	den := new(big.Rat).Mul(q, new(big.Rat).Sub(one, new(big.Rat).SetFloat64(sellRate)))
++	be := new(big.Rat).Quo(num, den)
++	scale := new(big.Int).Exp(big.NewInt(10), big.NewInt(12), nil)
++	x := new(big.Rat).Mul(be, new(big.Rat).SetInt(scale))
++	whole, rem := new(big.Int).QuoRem(x.Num(), x.Denom(), new(big.Int))
++	if rem.Sign() > 0 {
++		whole.Add(whole, big.NewInt(1))
++	}
++	out := new(big.Rat).SetFrac(whole, scale).FloatString(12)
++	out = strings.TrimRight(strings.TrimRight(out, "0"), ".")
++	return out, nil
+ }
+ 
+ // NetPnL is the realised result of a round trip after both legs' costs
