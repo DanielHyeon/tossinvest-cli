@@ -5,12 +5,12 @@
   "intent": "active",
   "openspec": {
     "change_id": "a223-break-even-digits-do-not-quarantine",
-    "path": "openspec/changes/a223-break-even-digits-do-not-quarantine"
+    "path": "openspec/changes/archive/2026-12-04-a223-break-even-digits-do-not-quarantine"
   },
   "found_by": {
     "date": "2026-12-04",
     "how": "a220 issues I1 — RATCHET BREAKEVEN · 부분 청산 0 · r < 1.0R 포지션에서 추가 매수로 수량이 바뀌면 엔진 본전(BreakEvenSellPrice(entry, 현재 수량))의 float 끝자리가 흔들려(진입 70000 KR, 수량 6 → …248995, 7 → …248997) 다음 보호선이 달라지고 SelectRecoverySnapshot B8 이 거부해 ambiguous_recovery 격리 · 손절 정지(a220 시험 11b 가 현재 동작 고정). a223 증거 X1(잡음 전수) · X3(배포 순간 두 빌드 · 한 DB) · 질문 B(I5 경로 표). 사용자 「모두 다 진행」(2026-12-04), 후보 c 는 Manager 선택(운영 Q2 = 0).",
-    "record": "openspec/changes/a223-break-even-digits-do-not-quarantine/analysis/evidence.md"
+    "record": "openspec/changes/archive/2026-12-04-a223-break-even-digits-do-not-quarantine/analysis/evidence.md"
   },
   "acceptance": [
     "ExitObserver.breakEven 은 본전을 BreakEvenSellPrice(entry, \"1\", market) 로 계산한다 — Guardian(checkStopContract) · 순 RR(NetBreakEven) · 진입 관측과 같은 정의. 수량이 비었거나 0 인 포지션의 거절은 그대로다.",
