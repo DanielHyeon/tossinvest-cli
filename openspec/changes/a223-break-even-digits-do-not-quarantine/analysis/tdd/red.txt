@@ -1,0 +1,55 @@
+# a223 3.1 RED — 시험별 판정(분류는 아래 원문을 읽고 적음)
+
+| design 시험 | 시험 함수 | RED 결과 | 이유 |
+|---|---|---|---|
+| 1 | `TestA223ScaleInKeepsTheBreakEvenAndTheStop` | FAIL(옳은 이유) | 수량 6 → 7 추가 매수 뒤 둘째 주기 `ambiguous_recovery` 격리 — 옛 수량별 본전(…248997)이 다음 보호선을 바꿈 |
+| 1b | `TestA223ManualSellKeepsTheBreakEvenAndTheStop` | FAIL(옳은 이유) | 대사 조정(MANUAL)으로 8 → 7 뒤 둘째 주기 같은 격리. 저널 매도 체결은 taken 을 올려 I1 모양이 아님 — 그래서 `ApplyPositionAdjustment` 경로를 씀(첫 판은 `a094RecordSell` 이라 taken 0.125 로 픽스처 단언에서 멈췄음, 원문은 이 파일에 없음) |
+| 2 | `TestA223USScaleInKeepsTheBreakEvenAndTheStop` | FAIL(옳은 이유) | US 123.45 수량 2 → 3 뒤 둘째 주기 같은 격리 |
+| 3 | `TestA223BreakEvenIsTheOneShareBreakEvenAtEveryQuantity` | FAIL(옳은 이유) | KR 70000 × 7 에서 엔진 본전 …248997 ≠ 독립 계산 BE(1) …248995 |
+| 4 | `TestA220ScaleInBreakEvenDigitsKeepJudging`(11b 재정의) | FAIL(옳은 이유) | 옛 11b 가 고정하던 격리 그대로 |
+| 5 | `TestA223BreakEvenStillRefusesAPositionWithoutQuantity` | PASS(회귀 — 예상) | 수량 공백 · 0 · 음수 · 해석 불가 거절은 편집 전에도 있음(B2). 편집 뒤에도 PASS 여야 함 |
+| 6 | `TestA223EngineBreakEvenEqualsTheNetRRBreakEven` | FAIL(옳은 이유) | 순 RR 본전(생산 무편집 쪽)은 BE(1) 과 같고(그 단언은 통과), 엔진 본전 70000 × 7 만 다름 |
+| 6 | `TestA218OffJudgementsMatchTheHeadGolden` | PASS(대조 — 예상) | LADDER · 토글 OFF 바이트 동일 골든(a218). 편집 뒤에도 PASS 여야 함 |
+| 7 | `TestA223OldBuildPerQuantityBreakEvenQuarantinesLoudlyAtDeploy` | FAIL(옳은 이유) | 편집 전 빌드는 스스로 BE(5) 를 계산해 옛 빌드식 저장 행과 같으므로 격리 없음 — 배포 순간 S1 격리는 새 정의에서만 생김. 픽스처 대조(평가기 재실행이 저장 line 을 그대로 재현 · 재봉인 행이 corrupt 없이 읽힘)는 통과 |
+| 8 | `TestA223BreakEvenIsQuantityFreeBecauseExitloopBreakEvenPricesOneShare`(costs) | PASS(전제 고정 — 예상) | 비용 비례 전제는 편집 전에도 참. 무너뜨리는 변이(M4)로 잡히는지는 4.1 에서 잼 |
+
+첫 실패에서 `t.Fatalf` 로 멈추므로 1 · 1b · 2 · 4 의 토글 ON 판은 RED 원문에 안 보임(GREEN 에서 두 판 다 잼).
+
+---
+# a223 3.1 RED 원문 — HEAD 075c05284(2.1 커밋, 생산 무편집) + 미커밋 RED 시험 4 파일, 2026-12-04T17:34:38+09:00
+$ go test ./internal/app/engine -count=1 -v -run '^(TestA223.*|TestA220ScaleInBreakEvenDigitsKeepJudging|TestA218OffJudgementsMatchTheHeadGolden)$'
+=== RUN   TestA223BreakEvenIsTheOneShareBreakEvenAtEveryQuantity
+    a223_break_even_internal_test.go:55: kr entry 70000 quantity 7: breakEven = 70351.40562248997, want the one-share break-even 70351.40562248995 (independent costs call)
+--- FAIL: TestA223BreakEvenIsTheOneShareBreakEvenAtEveryQuantity (0.00s)
+=== RUN   TestA223BreakEvenStillRefusesAPositionWithoutQuantity
+--- PASS: TestA223BreakEvenStillRefusesAPositionWithoutQuantity (0.00s)
+=== RUN   TestA223EngineBreakEvenEqualsTheNetRRBreakEven
+    a223_break_even_internal_test.go:105: kr 70000 × 7: engine break-even 70351.40562248997 differs from the net-RR break-even 70351.40562248995000000000
+--- FAIL: TestA223EngineBreakEvenEqualsTheNetRRBreakEven (0.00s)
+=== RUN   TestA218OffJudgementsMatchTheHeadGolden
+--- PASS: TestA218OffJudgementsMatchTheHeadGolden (2.75s)
+=== RUN   TestA220ScaleInBreakEvenDigitsKeepJudging
+    a220_same_stage_recovery_test.go:206: E4 toggle=false cycle 2: quarantined=true reason="ambiguous_recovery" err=engine: recording the exit judgement of pos-656a6843ea765d207357d3a4: journal: exit snapshot generation is quarantined: exitpolicy: recovery candidate identity mismatch: equal policy stage has different derived next lines — the position must keep being judged
+--- FAIL: TestA220ScaleInBreakEvenDigitsKeepJudging (0.97s)
+=== RUN   TestA223ScaleInKeepsTheBreakEvenAndTheStop
+    a223_break_even_quantity_test.go:133: scale-in 6→7 toggle=false cycle 2: quarantined=true reason="ambiguous_recovery" err=engine: recording the exit judgement of pos-656a6843ea765d207357d3a4: journal: exit snapshot generation is quarantined: exitpolicy: recovery candidate identity mismatch: equal policy stage has different derived next lines — the position must keep being judged
+--- FAIL: TestA223ScaleInKeepsTheBreakEvenAndTheStop (0.95s)
+=== RUN   TestA223ManualSellKeepsTheBreakEvenAndTheStop
+    a223_break_even_quantity_test.go:172: manual sell 8→7 toggle=false cycle 2: quarantined=true reason="ambiguous_recovery" err=engine: recording the exit judgement of pos-656a6843ea765d207357d3a4: journal: exit snapshot generation is quarantined: exitpolicy: recovery candidate identity mismatch: equal policy stage has different derived next lines — the position must keep being judged
+--- FAIL: TestA223ManualSellKeepsTheBreakEvenAndTheStop (0.78s)
+=== RUN   TestA223USScaleInKeepsTheBreakEvenAndTheStop
+    a223_break_even_quantity_test.go:251: US scale-in 2→3 toggle=false cycle 2: quarantined=true reason="ambiguous_recovery" err=engine: recording the exit judgement of pos-db94ef907b9900d513764958: journal: exit snapshot generation is quarantined: exitpolicy: recovery candidate identity mismatch: equal policy stage has different derived next lines — the position must keep being judged
+--- FAIL: TestA223USScaleInKeepsTheBreakEvenAndTheStop (0.85s)
+=== RUN   TestA223OldBuildPerQuantityBreakEvenQuarantinesLoudlyAtDeploy
+    a223_break_even_quantity_test.go:325: deploy cycle: quarantine active=false reason="", want ambiguous_recovery (loud fail-closed on the S1 shape)
+--- FAIL: TestA223OldBuildPerQuantityBreakEvenQuarantinesLoudlyAtDeploy (0.74s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	7.044s
+FAIL
+rc=1
+$ go test ./internal/costs -count=1 -v -run '^TestA223'
+=== RUN   TestA223BreakEvenIsQuantityFreeBecauseExitloopBreakEvenPricesOneShare
+--- PASS: TestA223BreakEvenIsQuantityFreeBecauseExitloopBreakEvenPricesOneShare (0.00s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/costs	0.002s
+rc=0

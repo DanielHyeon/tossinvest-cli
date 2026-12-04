@@ -197,23 +197,17 @@ func compareDecimalText(t *testing.T, a, b string) int {
 	return cmp
 }
 
-// 시험 11b: 남는 결함의 현재 동작 고정(비목표) — BREAKEVEN · r < 1.0 에서 추가 매수로 본전 끝자리가 오르는 수량 쌍(6 → 7)은
-// 지금처럼 격리 + 경보(조용하지 않음). 이 결함을 뒤에 고치면 이 시험은 뒤집힘(issues).
-func TestA220ScaleInBreakEvenRiseIsStillQuarantinedLoudly(t *testing.T) {
+// 시험 11b(a223 시험 4 로 재정의): BREAKEVEN · r < 1.0 에서 추가 매수로 수량 6 → 7 — a220 까지는 옛 수량별 본전의 끝자리가 올라
+// 격리 + 경보였음(issues I1). a223 부터 엔진 본전이 수량 1 기준이라 격리 0 · 경보 0, 셋째 주기(69000, 보호선 아래)에 7 주 손절.
+func TestA220ScaleInBreakEvenDigitsKeepJudging(t *testing.T) {
 	for _, on := range []bool{false, true} {
 		name := fmt.Sprintf("E4 toggle=%v", on)
 		r := a220Run(t, on, "6", []a220Step{{price: 71700}, {price: 71750, buy: "1"}, {price: 69000}, {price: 67000}})
-		if r.cycles[0].quarantined {
-			t.Fatalf("%s: quarantined before the scale-in", name)
-		}
-		if !r.cycles[1].quarantined || r.cycles[1].reason != journal.QuarantineReasonAmbiguousRecovery {
-			t.Fatalf("%s: cycle 2 quarantined=%v reason=%q, want the ambiguous_recovery quarantine", name, r.cycles[1].quarantined, r.cycles[1].reason)
-		}
-		if got := r.h.alerts.count(obs.EventExitSnapshotQuarantined); got == 0 {
-			t.Fatalf("%s: the quarantine was silent", name)
-		}
-		for i := 2; i < len(r.cycles); i++ {
-			r.placedAt(t, name, i+1)
+		r.noQuarantine(t, name)
+		r.placedAt(t, name, 2)
+		r.placedAt(t, name, 3, "sell x7")
+		if got := r.cycles[2].pending; got != "BASELINE_BREACH_EXIT" {
+			t.Fatalf("%s: pending after 69000 = %q, want the stop exit", name, got)
 		}
 	}
 }
