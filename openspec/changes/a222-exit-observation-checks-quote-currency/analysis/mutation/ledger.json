@@ -1,5 +1,5 @@
 {
- "head": "08c87d9d8f5d992e205d09502d50387546870332",
+ "head": "b627e00b0ba081ed4a71c513d36d98c5331cf5d5",
  "run": "^(TestA222|TestA090)",
  "packages": [
   "./internal/app/engine/"
@@ -11,6 +11,8 @@
    "file": "internal/app/engine/exitloop.go",
    "verdict": "CAUGHT",
    "failed_tests": [
+    "TestA222AnExpiredMisScaledQuoteIsCausedByTheCurrency",
+    "TestA222FilteredPositionDoesNotBlockAnotherStop",
     "TestA222JustPastTheBoundaryIsFiltered",
     "TestA222KRPositionDoesNotJudgeAUSDTaggedQuote",
     "TestA222PersistentMismatchRaisesTheUnobservedAlertWithItsCause",
@@ -39,12 +41,12 @@
     "TestA222TagOnlyWarningIsLatchedPerRun"
    ],
    "evidence": [
-    "a222_quote_currency_internal_test.go:59: check(\"\", \"kr\", entry \"70000\", high \"\", price \"50.2\") = 3, want 0",
-    "a222_quote_currency_internal_test.go:59: check(\"\", \"jp\", entry \"70000\", high \"\", price \"50.2\") = 1, want 0",
+    "a222_quote_currency_internal_test.go:60: check(\"\", \"kr\", entry \"70000\", high \"\", price \"50.2\") = 3, want 0",
+    "a222_quote_currency_internal_test.go:60: check(\"\", \"jp\", entry \"70000\", high \"\", price \"50.2\") = 1, want 0",
     "a222_quote_currency_test.go:213: a quote whose tag does not contradict the market warned: [map[currency: event:exit.quote_currency_mismatch level:WARN market:kr msg:exit.quote_currency_mismatch position_id:pos-[redacted] severity:normal subject:exit time:2026-03-30T01:00:05Z]]",
     "a222_quote_currency_test.go:207: cycle = {Deferred:false Observed:1 Judged:0 Proposed:0 Opened:0 Unmanaged:0 Escalated:false Unobserved:1 Err:<nil>}, want the quote judged",
     "a222_quote_currency_test.go:213: a quote whose tag does not contradict the market warned: [map[currency: event:exit.quote_currency_mismatch level:WARN market:us msg:exit.quote_currency_mismatch position_id:pos-[redacted] severity:normal subject:exit time:2026-03-30T01:00:05Z]]",
-    "a222_quote_currency_test.go:397: step 7 (\"USD\"): warnings = 2, want 3"
+    "a222_quote_currency_test.go:404: step 7 (\"USD\"): warnings = 2, want 3"
    ]
   },
   {
@@ -57,7 +59,7 @@
     "TestA222QuoteCurrencyCheckTable"
    ],
    "evidence": [
-    "a222_quote_currency_internal_test.go:59: check(\"EUR\", \"kr\", entry \"70000\", high \"\", price \"50.2\") = 3, want 1",
+    "a222_quote_currency_internal_test.go:60: check(\"EUR\", \"kr\", entry \"70000\", high \"\", price \"50.2\") = 3, want 1",
     "a222_quote_currency_test.go:213: a quote whose tag does not contradict the market warned: [map[currency:EUR event:exit.quote_currency_mismatch level:WARN market:kr msg:exit.quote_currency_mismatch position_id:pos-[redacted] severity:normal subject:exit time:2026-03-30T01:00:05Z]]",
     "a222_quote_currency_test.go:213: a quote whose tag does not contradict the market warned: [map[currency:EUR event:exit.quote_currency_mismatch level:WARN market:us msg:exit.quote_currency_mismatch position_id:pos-[redacted] severity:normal subject:exit time:2026-03-30T01:00:05Z]]",
     "a222_quote_currency_test.go:207: cycle = {Deferred:false Observed:1 Judged:0 Proposed:0 Opened:0 Unmanaged:0 Escalated:false Unobserved:1 Err:<nil>}, want the quote judged"
@@ -73,9 +75,9 @@
     "TestA222UnknownMarketIsNeverFiltered"
    ],
    "evidence": [
-    "a222_quote_currency_internal_test.go:59: check(\"USD\", \"jp\", entry \"70000\", high \"\", price \"0.5\") = 3, want 1",
-    "a222_quote_currency_internal_test.go:59: check(\"USD\", \"\", entry \"70000\", high \"\", price \"0.5\") = 3, want 1",
-    "a222_quote_currency_test.go:409: a position whose market is unknown was filtered: {Deferred:false Observed:1 Judged:0 Proposed:0 Opened:0 Unmanaged:0 Escalated:false Unobserved:1 Err:<nil>}"
+    "a222_quote_currency_internal_test.go:60: check(\"USD\", \"jp\", entry \"70000\", high \"\", price \"0.5\") = 3, want 1",
+    "a222_quote_currency_internal_test.go:60: check(\"USD\", \"\", entry \"70000\", high \"\", price \"0.5\") = 3, want 1",
+    "a222_quote_currency_test.go:416: a position whose market is unknown was filtered: {Deferred:false Observed:1 Judged:0 Proposed:0 Opened:0 Unmanaged:0 Escalated:false Unobserved:1 Err:<nil>}"
    ]
   },
   {
@@ -84,6 +86,8 @@
    "file": "internal/app/engine/exitloop.go",
    "verdict": "CAUGHT",
    "failed_tests": [
+    "TestA222AnExpiredMisScaledQuoteIsCausedByTheCurrency",
+    "TestA222FilteredPositionDoesNotBlockAnotherStop",
     "TestA222JustPastTheBoundaryIsFiltered",
     "TestA222KRPositionDoesNotJudgeAUSDTaggedQuote",
     "TestA222PersistentMismatchRaisesTheUnobservedAlertWithItsCause",
@@ -107,13 +111,15 @@
    "verdict": "CAUGHT",
    "failed_tests": [
     "TestA222JustPastTheBoundaryIsFiltered",
-    "TestA222QuoteCurrencyCheckTable"
+    "TestA222QuoteCurrencyCheckTable",
+    "TestA222TagOnlyMismatchIsJudgedAndWarned"
    ],
    "evidence": [
-    "a222_quote_currency_internal_test.go:59: check(\" usd \", \" US \", entry \"100\", high \"\", price \"140000\") = 1, want 0",
-    "a222_quote_currency_internal_test.go:59: check(\"usd\", \"KR\", entry \"70000\", high \"\", price \"50.2\") = 1, want 3",
-    "a222_quote_currency_test.go:315: 50.2 \" usd \": cycle = {Deferred:false Observed:1 Judged:1 Proposed:1 Opened:0 Unmanaged:0 Escalated:false Unobserved:0 Err:<nil>} places 0→1, want the quote unjudged and counted unobserved",
-    "a222_quote_currency_test.go:315: 140000 \" krw \": cycle = {Deferred:false Observed:1 Judged:1 Proposed:1 Opened:0 Unmanaged:0 Escalated:false Unobserved:0 Err:<nil>} places 0→1, want the quote unjudged and counted unobserved"
+    "a222_quote_currency_internal_test.go:60: check(\" usd \", \" US \", entry \"100\", high \"\", price \"140000\") = 1, want 0",
+    "a222_quote_currency_internal_test.go:60: check(\"usd\", \"KR\", entry \"70000\", high \"\", price \"50.2\") = 1, want 3",
+    "a222_quote_currency_test.go:287: warnings = [], want one",
+    "a222_quote_currency_test.go:322: 50.2 \" usd \": cycle = {Deferred:false Observed:1 Judged:1 Proposed:1 Opened:0 Unmanaged:0 Escalated:false Unobserved:0 Err:<nil>} places 0→1, want the quote unjudged and counted unobserved",
+    "a222_quote_currency_test.go:322: 140000 \" krw \": cycle = {Deferred:false Observed:1 Judged:1 Proposed:1 Opened:0 Unmanaged:0 Escalated:false Unobserved:0 Err:<nil>} places 0→1, want the quote unjudged and counted unobserved"
    ]
   },
   {
@@ -123,12 +129,14 @@
    "verdict": "CAUGHT",
    "failed_tests": [
     "TestA222JustPastTheBoundaryIsFiltered",
-    "TestA222QuoteCurrencyCheckTable"
+    "TestA222QuoteCurrencyCheckTable",
+    "TestA222TagOnlyMismatchIsJudgedAndWarned"
    ],
    "evidence": [
-    "a222_quote_currency_internal_test.go:59: check(\" usd \", \" US \", entry \"100\", high \"\", price \"140000\") = 1, want 0",
-    "a222_quote_currency_test.go:315: 50.2 \" usd \": cycle = {Deferred:false Observed:1 Judged:1 Proposed:1 Opened:0 Unmanaged:0 Escalated:false Unobserved:0 Err:<nil>} places 0→1, want the quote unjudged and counted unobserved",
-    "a222_quote_currency_test.go:315: 140000 \" krw \": cycle = {Deferred:false Observed:1 Judged:1 Proposed:1 Opened:0 Unmanaged:0 Escalated:false Unobserved:0 Err:<nil>} places 0→1, want the quote unjudged and counted unobserved"
+    "a222_quote_currency_internal_test.go:60: check(\" usd \", \" US \", entry \"100\", high \"\", price \"140000\") = 1, want 0",
+    "a222_quote_currency_test.go:287: warnings = [], want one",
+    "a222_quote_currency_test.go:322: 50.2 \" usd \": cycle = {Deferred:false Observed:1 Judged:1 Proposed:1 Opened:0 Unmanaged:0 Escalated:false Unobserved:0 Err:<nil>} places 0→1, want the quote unjudged and counted unobserved",
+    "a222_quote_currency_test.go:322: 140000 \" krw \": cycle = {Deferred:false Observed:1 Judged:1 Proposed:1 Opened:0 Unmanaged:0 Escalated:false Unobserved:0 Err:<nil>} places 0→1, want the quote unjudged and counted unobserved"
    ]
   },
   {
@@ -138,20 +146,21 @@
    "verdict": "CAUGHT",
    "failed_tests": [
     "TestA222AnExpiredTagOnlyQuoteDoesNotWarn",
+    "TestA222ClosedPositionLeavesTheQuoteCurrencyLatch",
     "TestA222QuoteCurrencyCheckTable",
     "TestA222TagOnlyMismatchIsJudgedAndWarned",
     "TestA222TagOnlyWarningIsLatchedPerRun",
     "TestA222UndeterminableEntryIsNeverFiltered"
    ],
    "evidence": [
-    "a222_quote_currency_internal_test.go:59: check(\"USD\", \"kr\", entry \"70000\", high \"\", price \"3500\") = 3, want 2",
-    "a222_quote_currency_internal_test.go:59: check(\"USD\", \"kr\", entry \"0.0015\", high \"\", price \"0.000075\") = 3, want 2",
-    "a222_quote_currency_internal_test.go:59: check(\"USD\", \"kr\", entry \"1000\", high \"\", price \"25000\") = 3, want 2",
-    "a222_quote_currency_internal_test.go:59: check(\"KRW\", \"us\", entry \"100\", high \"\", price \"2000\") = 3, want 2",
-    "a222_quote_currency_internal_test.go:59: check(\"KRW\", \"us\", entry \"0.0029\", high \"\", price \"0.058\") = 3, want 2",
-    "a222_quote_currency_internal_test.go:59: check(\"KRW\", \"us\", entry \"10\", high \"\", price \"0.4\") = 3, want 2",
-    "a222_quote_currency_internal_test.go:59: check(\"KRW\", \"us\", entry \"10\", high \"15\", price \"290\") = 3, want 2",
-    "a222_quote_currency_internal_test.go:59: check(\"USD\", \"kr\", entry \"\", high \"\", price \"0.5\") = 3, want 2"
+    "a222_quote_currency_internal_test.go:60: check(\"USD\", \"kr\", entry \"70000\", high \"\", price \"3500\") = 3, want 2",
+    "a222_quote_currency_internal_test.go:60: check(\"USD\", \"kr\", entry \"0.0015\", high \"\", price \"0.000075\") = 3, want 2",
+    "a222_quote_currency_internal_test.go:60: check(\"USD\", \"kr\", entry \"1000\", high \"\", price \"25000\") = 3, want 2",
+    "a222_quote_currency_internal_test.go:60: check(\"USD\", \"kr\", entry \"1000\", high \"100000\", price \"4000\") = 3, want 2",
+    "a222_quote_currency_internal_test.go:60: check(\"KRW\", \"us\", entry \"100\", high \"\", price \"2000\") = 3, want 2",
+    "a222_quote_currency_internal_test.go:60: check(\"KRW\", \"us\", entry \"0.0029\", high \"\", price \"0.058\") = 3, want 2",
+    "a222_quote_currency_internal_test.go:60: check(\"KRW\", \"us\", entry \"10\", high \"\", price \"0.4\") = 3, want 2",
+    "a222_quote_currency_internal_test.go:60: check(\"KRW\", \"us\", entry \"10\", high \"15\", price \"290\") = 3, want 2"
    ]
   },
   {
@@ -164,10 +173,10 @@
     "TestA222TagOnlyMismatchIsJudgedAndWarned"
    ],
    "evidence": [
-    "a222_quote_currency_internal_test.go:59: check(\"USD\", \"kr\", entry \"70000\", high \"\", price \"3500\") = 3, want 2",
-    "a222_quote_currency_internal_test.go:59: check(\"USD\", \"kr\", entry \"0.0015\", high \"\", price \"0.000075\") = 3, want 2",
-    "a222_quote_currency_test.go:274: cycle = {Deferred:false Observed:1 Judged:0 Proposed:0 Opened:0 Unmanaged:0 Escalated:false Unobserved:1 Err:<nil>}, want the tag-only mismatch judged",
-    "a222_quote_currency_test.go:274: cycle = {Deferred:false Observed:1 Judged:0 Proposed:0 Opened:0 Unmanaged:0 Escalated:false Unobserved:1 Err:<nil>}, want the tag-only mismatch judged"
+    "a222_quote_currency_internal_test.go:60: check(\"USD\", \"kr\", entry \"70000\", high \"\", price \"3500\") = 3, want 2",
+    "a222_quote_currency_internal_test.go:60: check(\"USD\", \"kr\", entry \"0.0015\", high \"\", price \"0.000075\") = 3, want 2",
+    "a222_quote_currency_test.go:280: cycle = {Deferred:false Observed:1 Judged:0 Proposed:0 Opened:0 Unmanaged:0 Escalated:false Unobserved:1 Err:<nil>}, want the tag-only mismatch judged",
+    "a222_quote_currency_test.go:280: cycle = {Deferred:false Observed:1 Judged:0 Proposed:0 Opened:0 Unmanaged:0 Escalated:false Unobserved:1 Err:<nil>}, want the tag-only mismatch judged"
    ]
   },
   {
@@ -180,10 +189,10 @@
     "TestA222TagOnlyMismatchIsJudgedAndWarned"
    ],
    "evidence": [
-    "a222_quote_currency_internal_test.go:59: check(\"KRW\", \"us\", entry \"100\", high \"\", price \"2000\") = 3, want 2",
-    "a222_quote_currency_internal_test.go:59: check(\"KRW\", \"us\", entry \"0.0029\", high \"\", price \"0.058\") = 3, want 2",
-    "a222_quote_currency_test.go:274: cycle = {Deferred:false Observed:1 Judged:0 Proposed:0 Opened:0 Unmanaged:0 Escalated:false Unobserved:1 Err:<nil>}, want the tag-only mismatch judged",
-    "a222_quote_currency_test.go:274: cycle = {Deferred:false Observed:1 Judged:0 Proposed:0 Opened:0 Unmanaged:0 Escalated:false Unobserved:1 Err:<nil>}, want the tag-only mismatch judged"
+    "a222_quote_currency_internal_test.go:60: check(\"KRW\", \"us\", entry \"100\", high \"\", price \"2000\") = 3, want 2",
+    "a222_quote_currency_internal_test.go:60: check(\"KRW\", \"us\", entry \"0.0029\", high \"\", price \"0.058\") = 3, want 2",
+    "a222_quote_currency_test.go:280: cycle = {Deferred:false Observed:1 Judged:0 Proposed:0 Opened:0 Unmanaged:0 Escalated:false Unobserved:1 Err:<nil>}, want the tag-only mismatch judged",
+    "a222_quote_currency_test.go:280: cycle = {Deferred:false Observed:1 Judged:0 Proposed:0 Opened:0 Unmanaged:0 Escalated:false Unobserved:1 Err:<nil>}, want the tag-only mismatch judged"
    ]
   },
   {
@@ -196,14 +205,14 @@
     "TestA222UndeterminableEntryIsNeverFiltered"
    ],
    "evidence": [
-    "a222_quote_currency_internal_test.go:59: check(\"USD\", \"kr\", entry \"\", high \"\", price \"0.5\") = 3, want 2",
-    "a222_quote_currency_internal_test.go:59: check(\"USD\", \"kr\", entry \"0\", high \"\", price \"0.5\") = 3, want 2",
-    "a222_quote_currency_internal_test.go:59: check(\"USD\", \"kr\", entry \"-5\", high \"\", price \"0.0001\") = 3, want 2",
-    "a222_quote_currency_internal_test.go:59: check(\"USD\", \"kr\", entry \"abc\", high \"\", price \"0.5\") = 3, want 2",
-    "a222_quote_currency_internal_test.go:59: check(\"USD\", \"kr\", entry \"Inf\", high \"\", price \"0.5\") = 3, want 2",
-    "a222_quote_currency_internal_test.go:59: check(\"USD\", \"kr\", entry \"NaN\", high \"\", price \"0.5\") = 3, want 2",
-    "a222_quote_currency_internal_test.go:59: check(\"USD\", \"kr\", entry \"0x10\", high \"\", price \"0.5\") = 3, want 2",
-    "a222_quote_currency_internal_test.go:59: check(\"USD\", \"kr\", entry \"1e3\", high \"\", price \"0.5\") = 3, want 2"
+    "a222_quote_currency_internal_test.go:60: check(\"USD\", \"kr\", entry \"\", high \"\", price \"0.5\") = 3, want 2",
+    "a222_quote_currency_internal_test.go:60: check(\"USD\", \"kr\", entry \"0\", high \"\", price \"0.5\") = 3, want 2",
+    "a222_quote_currency_internal_test.go:60: check(\"USD\", \"kr\", entry \"-5\", high \"\", price \"0.0001\") = 3, want 2",
+    "a222_quote_currency_internal_test.go:60: check(\"USD\", \"kr\", entry \"abc\", high \"\", price \"0.5\") = 3, want 2",
+    "a222_quote_currency_internal_test.go:60: check(\"USD\", \"kr\", entry \"Inf\", high \"\", price \"0.5\") = 3, want 2",
+    "a222_quote_currency_internal_test.go:60: check(\"USD\", \"kr\", entry \"NaN\", high \"\", price \"0.5\") = 3, want 2",
+    "a222_quote_currency_internal_test.go:60: check(\"USD\", \"kr\", entry \"0x10\", high \"\", price \"0.5\") = 3, want 2",
+    "a222_quote_currency_internal_test.go:60: check(\"USD\", \"kr\", entry \"1e3\", high \"\", price \"0.5\") = 3, want 2"
    ]
   },
   {
@@ -215,7 +224,7 @@
     "TestA222AnExpiredTagOnlyQuoteDoesNotWarn"
    ],
    "evidence": [
-    "a222_quote_currency_test.go:376: a quote that was never judged warned: [map[currency:USD event:exit.quote_currency_mismatch level:WARN market:kr msg:exit.quote_currency_mismatch position_id:pos-[redacted] severity:normal subject:exit time:2026-03-30T01:00:21Z]]"
+    "a222_quote_currency_test.go:383: a quote that was never judged warned: [map[currency:USD event:exit.quote_currency_mismatch level:WARN market:kr msg:exit.quote_currency_mismatch position_id:pos-[redacted] severity:normal subject:exit time:2026-03-30T01:00:21Z]]"
    ]
   },
   {
@@ -228,12 +237,12 @@
     "TestA222TagOnlyMismatchIsJudgedAndWarned"
    ],
    "evidence": [
-    "a222_quote_currency_internal_test.go:59: check(\"USD\", \"kr\", entry \"1000\", high \"\", price \"25000\") = 3, want 2",
-    "a222_quote_currency_internal_test.go:59: check(\"KRW\", \"us\", entry \"10\", high \"\", price \"0.4\") = 3, want 2",
-    "a222_quote_currency_internal_test.go:59: check(\"KRW\", \"us\", entry \"10\", high \"15\", price \"290\") = 3, want 2",
-    "a222_quote_currency_test.go:274: cycle = {Deferred:false Observed:1 Judged:0 Proposed:0 Opened:0 Unmanaged:0 Escalated:false Unobserved:1 Err:<nil>}, want the tag-only mismatch judged",
-    "a222_quote_currency_test.go:274: cycle = {Deferred:false Observed:1 Judged:0 Proposed:0 Opened:0 Unmanaged:0 Escalated:false Unobserved:1 Err:<nil>}, want the tag-only mismatch judged",
-    "a222_quote_currency_test.go:274: cycle = {Deferred:false Observed:1 Judged:0 Proposed:0 Opened:0 Unmanaged:0 Escalated:false Unobserved:1 Err:<nil>}, want the tag-only mismatch judged"
+    "a222_quote_currency_internal_test.go:60: check(\"USD\", \"kr\", entry \"1000\", high \"\", price \"25000\") = 3, want 2",
+    "a222_quote_currency_internal_test.go:60: check(\"KRW\", \"us\", entry \"10\", high \"\", price \"0.4\") = 3, want 2",
+    "a222_quote_currency_internal_test.go:60: check(\"KRW\", \"us\", entry \"10\", high \"15\", price \"290\") = 3, want 2",
+    "a222_quote_currency_test.go:280: cycle = {Deferred:false Observed:1 Judged:0 Proposed:0 Opened:0 Unmanaged:0 Escalated:false Unobserved:1 Err:<nil>}, want the tag-only mismatch judged",
+    "a222_quote_currency_test.go:280: cycle = {Deferred:false Observed:1 Judged:0 Proposed:0 Opened:0 Unmanaged:0 Escalated:false Unobserved:1 Err:<nil>}, want the tag-only mismatch judged",
+    "a222_quote_currency_test.go:280: cycle = {Deferred:false Observed:1 Judged:0 Proposed:0 Opened:0 Unmanaged:0 Escalated:false Unobserved:1 Err:<nil>}, want the tag-only mismatch judged"
    ]
   },
   {
@@ -246,10 +255,10 @@
     "TestA222TagOnlyMismatchIsJudgedAndWarned"
    ],
    "evidence": [
-    "a222_quote_currency_internal_test.go:59: check(\"USD\", \"kr\", entry \"0.0015\", high \"\", price \"0.000075\") = 3, want 2",
-    "a222_quote_currency_internal_test.go:59: check(\"KRW\", \"us\", entry \"0.0029\", high \"\", price \"0.058\") = 3, want 2",
-    "a222_quote_currency_test.go:274: cycle = {Deferred:false Observed:1 Judged:0 Proposed:0 Opened:0 Unmanaged:0 Escalated:false Unobserved:1 Err:<nil>}, want the tag-only mismatch judged",
-    "a222_quote_currency_test.go:274: cycle = {Deferred:false Observed:1 Judged:0 Proposed:0 Opened:0 Unmanaged:0 Escalated:false Unobserved:1 Err:<nil>}, want the tag-only mismatch judged"
+    "a222_quote_currency_internal_test.go:60: check(\"USD\", \"kr\", entry \"0.0015\", high \"\", price \"0.000075\") = 3, want 2",
+    "a222_quote_currency_internal_test.go:60: check(\"KRW\", \"us\", entry \"0.0029\", high \"\", price \"0.058\") = 3, want 2",
+    "a222_quote_currency_test.go:280: cycle = {Deferred:false Observed:1 Judged:0 Proposed:0 Opened:0 Unmanaged:0 Escalated:false Unobserved:1 Err:<nil>}, want the tag-only mismatch judged",
+    "a222_quote_currency_test.go:280: cycle = {Deferred:false Observed:1 Judged:0 Proposed:0 Opened:0 Unmanaged:0 Escalated:false Unobserved:1 Err:<nil>}, want the tag-only mismatch judged"
    ]
   },
   {
@@ -262,8 +271,8 @@
     "TestA222TagOnlyMismatchIsJudgedAndWarned"
    ],
    "evidence": [
-    "a222_quote_currency_internal_test.go:59: check(\"KRW\", \"us\", entry \"10\", high \"15\", price \"290\") = 3, want 2",
-    "a222_quote_currency_test.go:274: cycle = {Deferred:false Observed:1 Judged:0 Proposed:0 Opened:0 Unmanaged:0 Escalated:false Unobserved:1 Err:<nil>}, want the tag-only mismatch judged"
+    "a222_quote_currency_internal_test.go:60: check(\"KRW\", \"us\", entry \"10\", high \"15\", price \"290\") = 3, want 2",
+    "a222_quote_currency_test.go:280: cycle = {Deferred:false Observed:1 Judged:0 Proposed:0 Opened:0 Unmanaged:0 Escalated:false Unobserved:1 Err:<nil>}, want the tag-only mismatch judged"
    ]
   },
   {
@@ -272,10 +281,12 @@
    "file": "internal/app/engine/exit_quote_currency.go",
    "verdict": "CAUGHT",
    "failed_tests": [
+    "TestA222ClosedPositionLeavesTheQuoteCurrencyLatch",
     "TestA222TagOnlyWarningIsLatchedPerRun"
    ],
    "evidence": [
-    "a222_quote_currency_test.go:397: step 1 (\"USD\"): warnings = 2, want 1"
+    "a222_quote_currency_test.go:404: step 1 (\"USD\"): warnings = 2, want 1",
+    "a222_quote_currency_test.go:551: warnings 2→3, want the kept latch to hold"
    ]
   },
   {
@@ -287,7 +298,7 @@
     "TestA222TagOnlyWarningIsLatchedPerRun"
    ],
    "evidence": [
-    "a222_quote_currency_test.go:397: step 4 (\"USD\"): warnings = 1, want 2"
+    "a222_quote_currency_test.go:404: step 4 (\"USD\"): warnings = 1, want 2"
    ]
   },
   {
@@ -299,7 +310,7 @@
     "TestA222TagOnlyWarningIsLatchedPerRun"
    ],
    "evidence": [
-    "a222_quote_currency_test.go:397: step 9 (\"USD\"): warnings = 4, want 3"
+    "a222_quote_currency_test.go:404: step 9 (\"USD\"): warnings = 4, want 3"
    ]
   },
   {
@@ -312,12 +323,12 @@
     "TestA222UndeterminableEntryIsNeverFiltered"
    ],
    "evidence": [
-    "a222_quote_currency_internal_test.go:59: check(\"USD\", \"kr\", entry \"0x10\", high \"\", price \"0.5\") = 3, want 2",
-    "a222_quote_currency_internal_test.go:59: check(\"USD\", \"kr\", entry \"1e3\", high \"\", price \"0.5\") = 3, want 2",
-    "a222_quote_currency_internal_test.go:59: check(\"USD\", \"kr\", entry \"1/20\", high \"\", price \"0.0001\") = 3, want 2",
-    "a222_quote_currency_internal_test.go:59: check(\"KRW\", \"us\", entry \"10\", high \"0x1000\", price \"300\") = 2, want 3",
-    "a222_quote_currency_test.go:329: cycle = {Deferred:false Observed:1 Judged:0 Proposed:0 Opened:0 Unmanaged:0 Escalated:false Unobserved:1 Err:<nil>}, want the quote to reach the judgement",
-    "a222_quote_currency_test.go:329: cycle = {Deferred:false Observed:1 Judged:0 Proposed:0 Opened:0 Unmanaged:0 Escalated:false Unobserved:1 Err:<nil>}, want the quote to reach the judgement"
+    "a222_quote_currency_internal_test.go:60: check(\"USD\", \"kr\", entry \"0x10\", high \"\", price \"0.5\") = 3, want 2",
+    "a222_quote_currency_internal_test.go:60: check(\"USD\", \"kr\", entry \"1e3\", high \"\", price \"0.5\") = 3, want 2",
+    "a222_quote_currency_internal_test.go:60: check(\"USD\", \"kr\", entry \"1/20\", high \"\", price \"0.0001\") = 3, want 2",
+    "a222_quote_currency_internal_test.go:60: check(\"KRW\", \"us\", entry \"10\", high \"0x1000\", price \"300\") = 2, want 3",
+    "a222_quote_currency_test.go:336: cycle = {Deferred:false Observed:1 Judged:0 Proposed:0 Opened:0 Unmanaged:0 Escalated:false Unobserved:1 Err:<nil>}, want the quote to reach the judgement",
+    "a222_quote_currency_test.go:336: cycle = {Deferred:false Observed:1 Judged:0 Proposed:0 Opened:0 Unmanaged:0 Escalated:false Unobserved:1 Err:<nil>}, want the quote to reach the judgement"
    ]
   },
   {
@@ -330,10 +341,10 @@
     "TestA222UndeterminableHighWaterFallsBackToTheEntry"
    ],
    "evidence": [
-    "a222_quote_currency_internal_test.go:59: check(\"KRW\", \"us\", entry \"10\", high \"abc\", price \"200.01\") = 2, want 3",
-    "a222_quote_currency_internal_test.go:59: check(\"KRW\", \"us\", entry \"10\", high \"0x1000\", price \"300\") = 2, want 3",
-    "a222_quote_currency_internal_test.go:59: check(\"KRW\", \"us\", entry \"10\", high \"Inf\", price \"300\") = 2, want 3",
-    "a222_quote_currency_test.go:346: cycle = {Deferred:false Observed:1 Judged:1 Proposed:0 Opened:0 Unmanaged:0 Escalated:false Unobserved:0 Err:<nil>}, want the entry alone to filter 200.01 (> 10 × 20)"
+    "a222_quote_currency_internal_test.go:60: check(\"KRW\", \"us\", entry \"10\", high \"abc\", price \"200.01\") = 2, want 3",
+    "a222_quote_currency_internal_test.go:60: check(\"KRW\", \"us\", entry \"10\", high \"0x1000\", price \"300\") = 2, want 3",
+    "a222_quote_currency_internal_test.go:60: check(\"KRW\", \"us\", entry \"10\", high \"Inf\", price \"300\") = 2, want 3",
+    "a222_quote_currency_test.go:353: cycle = {Deferred:false Observed:1 Judged:1 Proposed:0 Opened:0 Unmanaged:0 Escalated:false Unobserved:0 Err:<nil>}, want the entry alone to filter 200.01 (> 10 × 20)"
    ]
   },
   {
@@ -342,6 +353,9 @@
    "file": "internal/app/engine/exitloop.go",
    "verdict": "CAUGHT",
    "failed_tests": [
+    "TestA222AnExpiredMisScaledQuoteIsCausedByTheCurrency",
+    "TestA222ClosedPositionLeavesTheQuoteCurrencyLatch",
+    "TestA222FilteredPositionDoesNotBlockAnotherStop",
     "TestA222JustPastTheBoundaryIsFiltered",
     "TestA222KRPositionDoesNotJudgeAUSDTaggedQuote",
     "TestA222PersistentMismatchRaisesTheUnobservedAlertWithItsCause",
@@ -370,9 +384,95 @@
     "TestA222QuoteCurrencyCheckTable"
    ],
    "evidence": [
-    "a222_quote_currency_internal_test.go:59: check(\"USD\", \"kr\", entry \"70000\", high \"\", price \"0\") = 3, want 2",
-    "a222_quote_currency_internal_test.go:59: check(\"KRW\", \"us\", entry \"-5\", high \"\", price \"300\") = 3, want 2",
-    "a222_quote_currency_internal_test.go:59: check(\"KRW\", \"us\", entry \"0\", high \"\", price \"300\") = 3, want 2"
+    "a222_quote_currency_internal_test.go:60: check(\"USD\", \"kr\", entry \"70000\", high \"\", price \"0\") = 3, want 2",
+    "a222_quote_currency_internal_test.go:60: check(\"KRW\", \"us\", entry \"-5\", high \"\", price \"300\") = 3, want 2",
+    "a222_quote_currency_internal_test.go:60: check(\"KRW\", \"us\", entry \"0\", high \"\", price \"300\") = 3, want 2"
+   ]
+  },
+  {
+   "id": "N1",
+   "mutation": "거름 갈래 continue → break(같은 주기 뒤 포지션의 판정 · 손절이 사라짐)",
+   "file": "internal/app/engine/exitloop.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA222FilteredPositionDoesNotBlockAnotherStop"
+   ],
+   "evidence": [
+    "a222_quote_currency_test.go:464: cycle = {Deferred:false Observed:2 Judged:0 Proposed:0 Opened:0 Unmanaged:0 Escalated:false Unobserved:2 Err:<nil>}, want one judged and one unobserved"
+   ]
+  },
+  {
+   "id": "N2",
+   "mutation": "경고 currency 를 원문 그대로(정규화 삭제)",
+   "file": "internal/app/engine/exit_quote_currency.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA222TagOnlyMismatchIsJudgedAndWarned"
+   ],
+   "evidence": [
+    "a222_quote_currency_test.go:292: warning = map[currency: krw  event:exit.quote_currency_mismatch level:WARN market:us msg:exit.quote_currency_mismatch position_id:pos-[redacted] severity:normal subject:exit time:2026-03-30T01:00:05Z], want position pos-db94ef907b9900d513764958 market us currency KRW at normal grade"
+   ]
+  },
+  {
+   "id": "N4",
+   "mutation": "거름을 quoteUsable(B8) 뒤로(만료 원인이 앞섬)",
+   "file": "internal/app/engine/exitloop.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA222AnExpiredMisScaledQuoteIsCausedByTheCurrency"
+   ],
+   "evidence": [
+    "a222_quote_currency_test.go:502: lines = [map[cause:quote_expired detail:a held position did not reach the exit judgement this cycle event:exit.position_unobserved level:INFO msg:exit.position_unobserved position_id:pos-[redacted] severity:normal subject:exit symbol:005930 time:2026-03-30T01:00:21Z]], want the later position with cause quote_currency_mismatch (the currency check runs before the lease)"
+   ]
+  },
+  {
+   "id": "N7",
+   "mutation": "KR 도 고점 기준(진입가와 고점 중 큰 값)",
+   "file": "internal/app/engine/exit_quote_currency.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA222QuoteCurrencyCheckTable"
+   ],
+   "evidence": [
+    "a222_quote_currency_internal_test.go:60: check(\"USD\", \"kr\", entry \"1000\", high \"100000\", price \"4000\") = 3, want 2"
+   ]
+  },
+  {
+   "id": "N8",
+   "mutation": "경고 market 을 원문 그대로(정규화 삭제)",
+   "file": "internal/app/engine/exit_quote_currency.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA222TagOnlyMismatchIsJudgedAndWarned"
+   ],
+   "evidence": [
+    "a222_quote_currency_test.go:292: warning = map[currency:KRW event:exit.quote_currency_mismatch level:WARN market: US  msg:exit.quote_currency_mismatch position_id:pos-[redacted] severity:normal subject:exit time:2026-03-30T01:00:05Z], want position pos-db94ef907b9900d513764958 market us currency KRW at normal grade"
+   ]
+  },
+  {
+   "id": "N9",
+   "mutation": "경고 래치 정리 호출 삭제",
+   "file": "internal/app/engine/exitloop.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA222ClosedPositionLeavesTheQuoteCurrencyLatch"
+   ],
+   "evidence": [
+    "a222_quote_currency_test.go:545: latch after a closed = map[pos-656a6843ea765d207357d3a4:true pos-f3e03ead88c309cf78bd1156:true], want only c — an id outside this cycle's held set is removed"
+   ]
+  },
+  {
+   "id": "N10",
+   "mutation": "경고 래치 정리가 held 를 보지 않고 전부 지움",
+   "file": "internal/app/engine/exit_quote_currency.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA222ClosedPositionLeavesTheQuoteCurrencyLatch",
+    "TestA222TagOnlyWarningIsLatchedPerRun"
+   ],
+   "evidence": [
+    "a222_quote_currency_test.go:404: step 1 (\"USD\"): warnings = 2, want 1",
+    "a222_quote_currency_test.go:525: latch = map[], want both warned positions"
    ]
   }
  ]
