@@ -34,6 +34,6 @@
 
 ## 5. 종결
 
-- [ ] 5.1 착지 기록 → origin/main merge → 완료 게이트 → archive → Story 경로 · PM sync.
+- [x] 5.1 착지 기록 → origin/main merge → 완료 게이트 → archive → Story 경로 · PM sync.
 - 5.2 (체크박스 아님) 운영 반영(승인됨): `make image` → httpapi · tossos 교체 → 엔진 · reconcile 확인 → 배포 기록(schema-compatibility 파일)에
   「토글 무관 결함 수리 · 선택기 개정 3 · 운영 RATCHET 0 건 · 미해제 격리 행 수 · 롤백 = a219 이미지(schema 38, 백업 복원 불필요)」 명시.
