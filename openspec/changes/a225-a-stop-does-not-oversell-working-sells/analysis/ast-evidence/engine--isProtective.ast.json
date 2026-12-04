@@ -1,0 +1,29 @@
+{
+  "file": "internal/app/engine/exitloop.go",
+  "source_sha256": "6d6d35fe1d9f80d16c48693bde836b439a6505d34bcfec7076fc574efb18949c",
+  "package": "engine",
+  "function": "isProtective",
+  "signature": "isProtective(params=1, results=1)",
+  "start": {
+    "line": 1554,
+    "column": 1
+  },
+  "end": {
+    "line": 1556,
+    "column": 2
+  },
+  "branches": null,
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 1555,
+        "column": 2
+      }
+    }
+  ],
+  "calls": null,
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}
