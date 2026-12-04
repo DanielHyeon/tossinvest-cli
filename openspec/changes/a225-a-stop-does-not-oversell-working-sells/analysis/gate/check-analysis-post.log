@@ -1,0 +1,8 @@
+[logic-map] a225-a-stop-does-not-oversell-working-sells: base c95e5c8dc842 → landed-commit 9f7ce8a90f4e3707ce8cc1a84c45a6a7ac6fee57 required 11 function(s) — judged at HEAD f1e55d6491ba
+[logic-map] missing evidence for modified function internal/app/engine/a220_same_stage_recovery_test.go:TestA220OneRCrossingKeepsJudging
+[logic-map] missing evidence for modified function internal/app/engine/exitloop.go:ExitObserver.ObserveOnce
+[logic-map] missing evidence for modified function internal/app/engine/exitloop.go:ExitObserver.workingSet
+[logic-map] missing evidence for modified function internal/app/engine/exitloop.go:ExitObserver.record
+[logic-map] missing evidence for modified function internal/app/engine/exitloop.go:ExitObserver.clearTheSymbol
+[logic-map] missing evidence for modified function internal/app/engine/exitloop_test.go:TestABreachDisplacesAnOutstandingTakeProfit
+[logic-map] missing evidence for modified function internal/journal/exit_proposal_release.go:Journal.ReleaseClearedExitProposal
