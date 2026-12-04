@@ -210,4 +210,4 @@
 | `a222-exit-observation-checks-quote-currency` | STORY-TOS-a222 | archived |
 | `a223-break-even-digits-do-not-quarantine` | STORY-TOS-a223 | archived |
 | `a224-rejudgement-spec-matches-the-selector` | STORY-TOS-a224 | archived |
-| `a225-a-stop-does-not-oversell-working-sells` | STORY-TOS-a225 | in_progress |
+| `a225-a-stop-does-not-oversell-working-sells` | STORY-TOS-a225 | implemented |
