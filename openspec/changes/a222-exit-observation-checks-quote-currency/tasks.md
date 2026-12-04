@@ -8,9 +8,9 @@
 
 - [x] 1.1 증거(`analysis/`, 커밋 `a63988414`).
 - [x] 1.1b Manager OpenSpec(C1).
-- [ ] 1.2 Story `STORY-TOS-a222`(FEAT-TOS-009) 등록, registry · FEAT, tracker 재생성.
-- [ ] 1.3 편집 표면: 거름 자리(AST), 미관측 원인 문자열 소비자 전수(design D2 — 닫힌 enum · 골든이면 정지), `observedQuote` 생성 · 소비 자리, `fakePrices` 꼬리표에 기대는 시험 전수.
-- [ ] 1.4 FLM/BTM pre-edit 번들: `ExitObserver.observe` · `ExitObserver.ObserveOnce` · `fakePrices.Prices`(+ 편집하는 기존 함수 전부, gate ⑤).
+- [x] 1.2 Story `STORY-TOS-a222`(FEAT-TOS-009) 등록, registry · FEAT, tracker 재생성.
+- [x] 1.3 편집 표면: 거름 자리(AST), 미관측 원인 문자열 소비자 전수(design D2 — 닫힌 enum · 골든이면 정지), `observedQuote` 생성 · 소비 자리, `fakePrices` 꼬리표에 기대는 시험 전수.
+- [x] 1.4 FLM/BTM pre-edit 번들: `ExitObserver.observe` · `ExitObserver.ObserveOnce` · `fakePrices.Prices`(+ 편집하는 기존 함수 전부, gate ⑤).
 - [ ] 1.5 `openspec validate --strict`, proposal-freeze 적대 리뷰(최대 2회) — `review.md`.
 - [ ] 1.6 Manager freeze.
 

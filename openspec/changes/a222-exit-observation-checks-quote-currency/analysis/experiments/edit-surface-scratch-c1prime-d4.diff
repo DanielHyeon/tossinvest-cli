@@ -1,0 +1,78 @@
+diff --git a/internal/app/engine/exit_unobserved.go b/internal/app/engine/exit_unobserved.go
+index 5d6d51d56..28e7b54be 100644
+--- a/internal/app/engine/exit_unobserved.go
++++ b/internal/app/engine/exit_unobserved.go
+@@ -42,16 +42,17 @@ import (
+ 
+ // 미관측 원인. 계수의 판정에는 쓰지 않고(원인과 무관하게 셈) 운영자가 왜 답이 없었는지 가르는 데만 씀.
+ const (
+-	unobservedNoQuote        = "no_quote"           // 가격 읽기 응답에 없거나 쓸 수 없는 시세(ObserveOnce B6)
+-	unobservedQuoteExpired   = "quote_expired"      // 앞 포지션 처리 중 사용 임대 만료(ObserveOnce B7)
+-	unobservedNotWorkingSet  = "not_in_working_set" // 판정 목록 단계에서 탈락(workingSet B8 · B12 · B14 · B21)
+-	unobservedAlertFailed    = "alert_record_failed"
+-	unobservedTightenFailed  = "mode_tighten_failed"
+-	unobservedNoticeFailed   = "mode_notice_record_failed"
+-	unobservedStreakDetail   = "a held position did not reach the exit judgement this cycle"
+-	unobservedReleaseDetail  = "the position reached the exit judgement again"
+-	unobservedFailureDetail  = "an a090 record could not be written; the next processing cycle retries it"
+-	unobservedModeNoticeHead = "operating_mode:"
++	unobservedNoQuote               = "no_quote"      // 가격 읽기 응답에 없거나 쓸 수 없는 시세(ObserveOnce B6)
++	unobservedQuoteExpired          = "quote_expired" // 앞 포지션 처리 중 사용 임대 만료(ObserveOnce B7)
++	unobservedQuoteCurrencyMismatch = "quote_currency_mismatch"
++	unobservedNotWorkingSet         = "not_in_working_set" // 판정 목록 단계에서 탈락(workingSet B8 · B12 · B14 · B21)
++	unobservedAlertFailed           = "alert_record_failed"
++	unobservedTightenFailed         = "mode_tighten_failed"
++	unobservedNoticeFailed          = "mode_notice_record_failed"
++	unobservedStreakDetail          = "a held position did not reach the exit judgement this cycle"
++	unobservedReleaseDetail         = "the position reached the exit judgement again"
++	unobservedFailureDetail         = "an a090 record could not be written; the next processing cycle retries it"
++	unobservedModeNoticeHead        = "operating_mode:"
+ )
+ 
+ // unobservedCycle 은 한 주기의 집계임. owner 는 그 주기의 ExitCycle 변수 주소 — ObserveOnce 호출마다 새 변수이고, 이 필드가
+diff --git a/internal/app/engine/exitloop.go b/internal/app/engine/exitloop.go
+index 7fade3287..865624b0b 100644
+--- a/internal/app/engine/exitloop.go
++++ b/internal/app/engine/exitloop.go
+@@ -572,6 +572,10 @@ func (o *ExitObserver) ObserveOnce(ctx context.Context) ExitCycle {
+ 			o.noteUnobservedCause(&cycle, state.position.ID, unobservedNoQuote)
+ 			continue
+ 		}
++		if a222QuoteCurrencyMismatch(quote.Currency, state.position.Market, state.state.EntryPrice, quote.Price, state.position.Symbol) {
++			o.noteUnobservedCause(&cycle, state.position.ID, unobservedQuoteCurrencyMismatch)
++			continue
++		}
+ 		if !o.quoteUsable(quote) {
+ 			// A quote that expired while an earlier position was handled is not a
+ 			// judgement. Keep its state untouched until the next one-batch cycle.
+@@ -904,6 +908,7 @@ type observedQuote struct {
+ 	// SourceTimestamp 는 브로커 데이터 시각 원문을 보고 경로까지 실어 나름(a163). 판정 · identity · 원장 시각은 읽지 않음 —
+ 	// 그 셋은 FetchedAt 임(design D2). 금지 census(a163_judgement_pin_test.go)가 읽는 자리를 셈.
+ 	SourceTimestamp string
++	Currency        string
+ }
+ 
+ type cycleObservation struct {
+@@ -946,7 +951,7 @@ func (o *ExitObserver) observe(ctx context.Context, symbols []string, observatio
+ 				continue
+ 			}
+ 			next[symbol] = observedQuote{Price: decimalOf(q.Last), FetchedAt: effectiveAt,
+-				Source: source, leaseAnchor: leaseAnchor, SourceTimestamp: q.SourceTimestamp}
++				Source: source, leaseAnchor: leaseAnchor, SourceTimestamp: q.SourceTimestamp, Currency: q.Currency}
+ 		}
+ 		if len(next) == 0 {
+ 			return execgw.NewEvidenceInvalidError(fmt.Sprintf("no valid quote evidence for %d managed symbol(s)", len(symbols)))
+diff --git a/internal/app/engine/exitloop_test.go b/internal/app/engine/exitloop_test.go
+index a9bd73a6e..9426ba948 100644
+--- a/internal/app/engine/exitloop_test.go
++++ b/internal/app/engine/exitloop_test.go
+@@ -57,6 +57,9 @@ func (f *fakePrices) Prices(_ context.Context, symbols []string) ([]domain.Quote
+ 	for _, s := range symbols {
+ 		if v, ok := f.last[s]; ok {
+ 			currency := "KRW"
++			if strings.IndexFunc(s, func(r rune) bool { return r < '0' || r > '9' }) >= 0 {
++				currency = "USD"
++			}
+ 			if configured, ok := f.currencies[s]; ok {
+ 				currency = configured
+ 			}
