@@ -476,6 +476,47 @@ func TestA221TheReJudgementRunsOnce(t *testing.T) {
 	}
 }
 
+// 시험 7b(M4) — 재판정 판의 치우기가 새로 나타난 엔진 매도를 취소하고 그 매도가 같은 주기에 종결돼도 재확인 · 표시는 없음.
+// 재판정 판이 매도를 취소하려면 발의가 남아 있어야 하므로(발의 없는 판정은 매도를 안 취소함) 5d 모양(다른 intent 의 매도 + 무장 발의)에
+// 그 매도의 절반 체결을 얹어 보유 수량을 바꿈(D2c 재판정 진입). 새 매도는 종목 순서상 P1(005930) 뒤의 P2(035720) 손절 치우기에서
+// 넣음(첫 판 보류 뒤 · 재판정 앞). 기대: 주기 끝 표시 0, P1 손절 0, P1 보류 행 2.
+func TestA221TheReJudgementDoesNotMarkAgain(t *testing.T) {
+	h := a218Harness(t, false, nil)
+	p := h.entry(a221Symbol, "10", "70000", "68000", "70000")
+	h.entry("035720", "10", "70000", "68000", "70000")
+	a221Observe(t, h, p.ID, map[string]float64{a221Symbol: 70100, "035720": 70100})
+	h.a094ArmOn(p, a221Symbol, "exit-tp-armed", string(exitpolicy.ActionRatchetPartial))
+	h.a094RecordSell("old-sell", 4, 72000, journal.StateConfirmed)
+	settle := h.submit.settle
+	settled := 0
+	h.submit.settle = func(orderID string) {
+		if settled++; settled == 1 {
+			a221Terminal(t, h, orderID, 4, 2, 72000)
+			return
+		}
+		settle(orderID)
+	}
+	injected := false
+	h.submit.unsettled = func(_ context.Context, _, symbol string) ([]journal.AttemptRecord, error) {
+		if symbol == "035720" && !injected {
+			h.a094RecordSell("a221-new", 1, 73000, journal.StateConfirmed)
+			injected = true
+		}
+		return nil, nil
+	}
+	c2 := a221Observe(t, h, p.ID, map[string]float64{a221Symbol: 67900, "035720": 67000})
+	if !injected || c2.cancels != 2 {
+		t.Fatalf("fixture: injected=%v cancels=%d placed=%v rows=%v — want the old sell and the new sell cancelled in c2",
+			injected, c2.cancels, c2.placed, c2.rows)
+	}
+	if !reflect.DeepEqual(c2.placed, []string{"035720 SELL x10"}) || !reflect.DeepEqual(c2.rows, []string{"hold", "hold"}) {
+		t.Errorf("c2 placed = %v rows = %v, want only the other stop and [hold hold]", c2.placed, c2.rows)
+	}
+	if got := any(h.observer).(a221Marks).AfterClearMarksForTest(); got != 0 {
+		t.Errorf("after-clear marks at the end of the cycle = %d, want 0 — the re-judgement must not re-check", got)
+	}
+}
+
 // 시험 8 — 부수효과 0: 시세 없는 둘째 포지션이 있는 주기에서 재판정이 있든 없든 판정 수 · 미관측 집계 · 기록 · 알림이 같음.
 func TestA221TheReJudgementLeavesTheCycleBooksAlone(t *testing.T) {
 	type books struct {
@@ -500,7 +541,7 @@ func TestA221TheReJudgementLeavesTheCycleBooksAlone(t *testing.T) {
 	if !reflect.DeepEqual(placed, []string{"005930 SELL x10"}) || len(held) != 0 {
 		t.Fatalf("fixture: re-judged run placed %v, late run placed %v", placed, held)
 	}
-	if with.unobserved != 1 || with.records != 1 {
+	if with.unobserved != 1 || with.records != 2 {
 		t.Fatalf("fixture: the unquoted position is not counted unobserved (%+v)", with)
 	}
 	if !reflect.DeepEqual(with, without) {

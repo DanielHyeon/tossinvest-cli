@@ -279,6 +279,11 @@ type ExitObserver struct {
 	ratchet          exitpolicy.RatchetConfig
 	ladder           exitpolicy.LadderPolicy
 
+	// afterClearMarks 는 a221 D2 — 이 주기 첫 판 보류가 커밋된 뒤 치움이 확인돼 치움 뒤 재판정할 포지션들. judgeAfterClear 가 비움.
+	afterClearMarks map[string]bool
+	// judgingAfterClear 는 치움 뒤 재판정 판을 도는 중임 — 그 안에서는 재확인 · 표시 없음(최대 한 번), 연속 실패도 다시 세지 않음(D2d).
+	judgingAfterClear bool
+
 	// lastObserved is when a price read last succeeded. Zero means "not yet",
 	// which is measured from start so a loop that never reads escalates.
 	lastObserved time.Time
@@ -585,6 +590,8 @@ func (o *ExitObserver) ObserveOnce(ctx context.Context) ExitCycle {
 			cycle.Err = err
 		}
 	}
+	// a221 D2: 치움 뒤 재판정은 모든 포지션의 첫 판 뒤 한 번 — reportSourceAge · settleUnobserved 앞(a090 · a163 순서, r1 P2-1).
+	o.judgeAfterClear(ctx, states, quotes, observation, &cycle)
 	// a163: 체결 나이 보고도 모든 판정 · 제출 뒤 한 번 — a090 집계를 비우는 settleUnobserved 앞이어야 판정된 포지션을 읽음.
 	// 토글 판단 · 패닉 격리는 그 함수 안(exit_source_age.go) — 이 줄은 토글과 무관하게 무조건임.
 	o.reportSourceAge(ctx, &cycle, states, quotes)
@@ -759,14 +766,8 @@ func (o *ExitObserver) workingSet(ctx context.Context, cycle *ExitCycle) ([]mana
 		// Evaluate the admitted stop as a floor without changing the historical
 		// entry, initial R, policy, or pending order. The normal snapshot and
 		// recovery transaction remains responsible for any durable transition.
-		var floorExpectedState *journal.ExitState
-		if protection.Policy != nil && protection.PositionGeneration == p.InstanceSeq {
-			if cmp, compareErr := riskcalc.CompareDecimal(protection.Risk.StopPrice, state.Baseline); compareErr == nil && cmp > 0 {
-				previous := state
-				floorExpectedState = &previous
-				state.Baseline = protection.Risk.StopPrice
-			}
-		}
+		// a221 D3-i: 치움 뒤 다시 읽기와 같은 유도 하나(exit_after_clear.go).
+		state, floorExpectedState := admittedFloorOverlay(p, state, protection)
 		out = append(out, managed{
 			position: p, state: state, policyIdentity: identity, identityErr: identityErr,
 			floorExpectedState: floorExpectedState,
@@ -1422,6 +1423,7 @@ func (o *ExitObserver) record(ctx context.Context, m managed, snapshot exitpolic
 	// and the baseline still advance, and only the proposal is withheld. §0.3 is
 	// why the withholding is noticed rather than silent — noteDelay is what turns
 	// a delayed liquidation into an alert once it passes its bound.
+	afterClear := false // a221 D2: 첫 판 재확인이 치움을 확인함 — 보류 기록 커밋 뒤에만 표시
 	if orderable && m.floorExpectedState != nil {
 		// Commit the admitted floor before touching any outstanding order. A fresh
 		// observation retries the protective proposal after this transaction.
@@ -1463,7 +1465,11 @@ func (o *ExitObserver) record(ctx context.Context, m managed, snapshot exitpolic
 				// 지연 경보의 사유는 형태 B(매도 취소의 종결 증거 대기)면 복구 절차를 안내함(a094 D−8.3 — 등급 · key ·
 				// 빈도 무변화). 연속 실패 트리거는 기존 타이머와 별개의 이른 경보임(D−2.7).
 				o.noteDelay(ctx, m, cleared.why())
-				o.noteClearFailure(ctx, m, cleared)
+				// a221 D2d: 치움 뒤 재판정 판의 재실패는 다시 세지 않음 — 한 주기 한 포지션의 연속 실패는 한 번.
+				if !o.judgingAfterClear {
+					o.noteClearFailure(ctx, m, cleared)
+				}
+				afterClear = cleared.closedOnReread
 				orderable = false
 				judgement.ArmSuppressedReason = journal.ArmSuppressedWorkingOrder
 			} else {
@@ -1507,6 +1513,10 @@ func (o *ExitObserver) record(ctx context.Context, m managed, snapshot exitpolic
 			o.announceQuarantineFromLedger(ctx, m.position)
 		}
 		return fmt.Errorf("engine: recording the exit judgement of %s: %w", m.position.ID, err)
+	}
+	if afterClear {
+		// a221 D2: 보류 행(격리 재판정 해제 포함)이 커밋된 뒤에만 — 기록이 거절 · 실패하면 재판정 없음(HEAD 와 같은 다음 주기).
+		o.markAfterClear(m.position.ID)
 	}
 	if recorded.ArmedProposal == nil || recorded.ArmOutcome != journal.ExitArmArmed {
 		return nil
@@ -1735,6 +1745,7 @@ func (o *ExitObserver) clearTheSymbol(ctx context.Context, m managed, withPendin
 		return clearResult{countable: !onlyEngineCancelsInFlight(unsettled, clearTargets(live, withPending))}, nil
 	}
 	res := clearResult{cleared: true, countable: true}
+	cancelledSells := map[string]bool{} // a221 D1: 이 주기에 취소 접수 확정된 매도
 	for _, order := range live {
 		buy := strings.EqualFold(strings.TrimSpace(order.Side), "BUY")
 		// 엔진 취소가 이미 접수 확정된 주문은 다시 취소하지 않음. 매도는 종결 증거를 기다림 — 발의 유무와 무관함(D−4.3-1):
@@ -1801,8 +1812,15 @@ func (o *ExitObserver) clearTheSymbol(ctx context.Context, m managed, withPendin
 		o.noteClearCancelConfirmed(m, order)
 		if !buy {
 			// 매도의 취소 접수는 치움의 증거가 아님 — 취소 전에 얼마나 체결됐는지는 종결 체결 기록만 말함(D−4.3).
-			res.cleared, res.awaitingClose = false, true
+			// a221 D1: 「치움 아님」 은 순회 뒤에 적음 — 그때 res.cleared 가 참이면 막은 원인이 이 주기 매도 취소뿐임.
+			cancelledSells[order.OrderID] = true
 		}
+	}
+	if len(cancelledSells) > 0 {
+		// a221 D1 · D2b: 다른 원인이 없고 첫 판이면 원장만 다시 읽어 종결을 확인함(읽기 전용). 치움 판정은 그대로 「아님」 — 첫 판은
+		// HEAD 보류 갈래를 지나고(D2), 해제는 치움 뒤 재판정 판이 아래 HEAD 경로로 함.
+		res.closedOnReread = res.cleared && !o.judgingAfterClear && o.closedOnReread(ctx, m, withPending, live, cancelledSells)
+		res.cleared, res.awaitingClose = false, true
 	}
 	if !res.cleared {
 		return res, nil

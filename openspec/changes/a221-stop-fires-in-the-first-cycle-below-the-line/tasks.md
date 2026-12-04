@@ -21,7 +21,7 @@
 ## 3. RED → GREEN
 
 - [x] 3.1 RED: design 시험 1~10 — 실패 원문 `analysis/tdd/red.txt`(회귀 · 대조 시험은 이유 표시).
-- [ ] 3.2 GREEN: D1~D5 최소 구현, 한글 주석.
+- [x] 3.2 GREEN: D1~D5 최소 구현, 한글 주석.
 - [ ] 3.3 계약 시험 넷 갱신(design 11 — a090 census 둘은 D3-i 라 무변이어야 함), 편집 뒤 번들 재생성, `go test -tags tossos_testseams` engine · exitpolicy · journal + 추이 의존 패키지.
 
 ## 4. 검증
