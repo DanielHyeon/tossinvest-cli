@@ -165,3 +165,14 @@ worktree 와 원본 저장소는 편집하지 않았다. 실측은 scratch 사�
 - 후보 c 사본에서 엔진 시험을 다시 돌리지 않았다. 11b 가 뒤집히는 결과는 evidence 원문을 믿었다.
 - US 호가는 0.01 격자만 쟀다. 0.0001 격자와 1달러 미만은 보지 않았다.
 - `cmd/tossctl` 시험은 evidence 와 마찬가지로 실행하지 않았다.
+
+## 구현 적대 리뷰 (4.3, HEAD dc5e89c87) — BLOCKER 0 · P1 0 · P2 0 · P3 4
+
+| ID | 요지 | 처분 (Manager) |
+|---|---|---|
+| P3-1 | a220 HALF_RISK 면제(D2)가 엔진 수준 시험을 잃음(N2c 가 더는 D2 에 안 닿음, 변이 실측) · 근거 주석 · main spec 시나리오 낡음 | 수용 — 시험 7 HALF_RISK 변형(옛 BE(q) 재봉인 HALF_RISK 행 → 격리 0 · recomputed), spec delta 에 a220 요구 MODIFIED(시나리오 WHEN 을 배포 · 롤백 순간 모양으로). 주석 `recovery.go:170` · a220 시험 L159 는 함수 본문 밖이면 고치고, 본문 안이면 FLM 대신 issues.md 에 기록 |
+| P3-2 | exitloop.go:1089 「청산을 막지 않음」 절대문장 | 수용 — 배포 · 롤백 순간 S1 격리 예외 구절 |
+| P3-3 | 삭제된 11b 번들의 미래형 문장 | 수용 — 「새 이름 함수로 대체, 대응은 red/green」 |
+| P3-4 | ops-queries.sql Q2 주석 「1 회 격리」 | 수용 — 「해제 전까지 손절 정지」 |
+
+원장 밖 변이 6(KR/US 만 "1" · 시장 고정 · 가드 축소 · "10" CAUGHT, "1.0" 동등) — 리뷰 확인. 11b 이름 변경은 WORKFLOW L203-205 에 맞음(게이트 우회 아님).
