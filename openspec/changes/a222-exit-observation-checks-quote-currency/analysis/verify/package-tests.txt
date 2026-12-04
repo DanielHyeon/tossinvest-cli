@@ -1,0 +1,18 @@
+# a222 3.3 — 영향 패키지 전체 시험(생산 Go 코드 = 3.2 GREEN 4def38ff2). GOFLAGS 없음, rtk proxy 원문
+# 무태그: rtk proxy go test -count=1 -timeout 45m ./internal/app/engine/ ./cmd/tossctl/ ./internal/position/ ./internal/official/ ./internal/enginewatch/ ./internal/obs/
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	1018.858s
+ok  	github.com/JungHoonGhae/tossinvest-cli/cmd/tossctl	107.407s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/position	0.045s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/official	5.702s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/enginewatch	0.012s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/obs	60.867s
+rc=0
+
+# 태그: rtk proxy go test -count=1 -timeout 45m -tags tossos_testseams (같은 6 패키지)
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	1246.102s
+ok  	github.com/JungHoonGhae/tossinvest-cli/cmd/tossctl	115.274s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/position	0.074s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/official	6.936s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/enginewatch	0.021s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/obs	65.702s
+rc=0

@@ -26,8 +26,8 @@ OUT = CHANGE / "analysis/mutation"
 PRED = "internal/app/engine/exit_quote_currency.go"
 LOOP = "internal/app/engine/exitloop.go"
 
-# 선택 시험: a222 새 시험 전부(관측 루프 · 술어 표 · D4 규칙) + a090 미관측(원인 · 알림 · 만료) + a219 US(D4 기본 꼬리표에 기대는 8).
-RUN = "^(TestA222|TestA090|TestA219)"
+# 선택 시험: a222 새 시험 전부(관측 루프 · 술어 표 · D4 규칙) + a090 미관측(원인 · 알림 · 만료). a219 는 뺌 — 변이가 fakePrices(D4)를 건드리지 않음.
+RUN = "^(TestA222|TestA090)"
 PACKAGES = ["./internal/app/engine/"]
 
 # (id, 설명, 파일, 원문, 치환)

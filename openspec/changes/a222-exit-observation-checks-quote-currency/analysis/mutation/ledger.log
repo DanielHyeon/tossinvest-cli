@@ -1,0 +1,103 @@
+HEAD 08c87d9d8f5d992e205d09502d50387546870332
+worktree sha before {'internal/app/engine/exitloop.go': '404f918d7780d21fcc062cd341af456a30feeaafb82a48485495771f8a5a18b4', 'internal/app/engine/exit_quote_currency.go': 'e2e90bf41c21f4d21a51da85b76920dc72609b35fc7f672c865e67b7e0173d13'}
+copy mutcopy-2578394
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	83.117s
+control ok=True failed=[]
+--- FAIL: TestA222KRPositionDoesNotJudgeAUSDTaggedQuote (4.01s)
+--- FAIL: TestA222USPositionDoesNotJudgeAKRWTaggedQuote (3.48s)
+--- FAIL: TestA222PersistentMismatchRaisesTheUnobservedAlertWithItsCause (1.14s)
+--- FAIL: TestA222JustPastTheBoundaryIsFiltered (6.17s)
+--- FAIL: TestA222UndeterminableHighWaterFallsBackToTheEntry (1.12s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	82.678s
+M1 CAUGHT failed=['TestA222JustPastTheBoundaryIsFiltered', 'TestA222KRPositionDoesNotJudgeAUSDTaggedQuote', 'TestA222PersistentMismatchRaisesTheUnobservedAlertWithItsCause', 'TestA222USPositionDoesNotJudgeAKRWTaggedQuote', 'TestA222UndeterminableHighWaterFallsBackToTheEntry']
+--- FAIL: TestA222QuoteCurrencyCheckTable (0.00s)
+--- FAIL: TestA222EmptyUnknownAndMatchingTagsAreJudgedAsBefore (7.84s)
+--- FAIL: TestA222TagOnlyWarningIsLatchedPerRun (0.94s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	89.032s
+M2 CAUGHT failed=['TestA222EmptyUnknownAndMatchingTagsAreJudgedAsBefore', 'TestA222QuoteCurrencyCheckTable', 'TestA222TagOnlyWarningIsLatchedPerRun']
+--- FAIL: TestA222QuoteCurrencyCheckTable (0.00s)
+--- FAIL: TestA222EmptyUnknownAndMatchingTagsAreJudgedAsBefore (6.67s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	75.572s
+M3 CAUGHT failed=['TestA222EmptyUnknownAndMatchingTagsAreJudgedAsBefore', 'TestA222QuoteCurrencyCheckTable']
+--- FAIL: TestA222QuoteCurrencyCheckTable (0.00s)
+--- FAIL: TestA222UnknownMarketIsNeverFiltered (0.71s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	70.190s
+M4 CAUGHT failed=['TestA222QuoteCurrencyCheckTable', 'TestA222UnknownMarketIsNeverFiltered']
+--- FAIL: TestA222KRPositionDoesNotJudgeAUSDTaggedQuote (2.69s)
+--- FAIL: TestA222USPositionDoesNotJudgeAKRWTaggedQuote (2.92s)
+--- FAIL: TestA222PersistentMismatchRaisesTheUnobservedAlertWithItsCause (0.72s)
+--- FAIL: TestA222JustPastTheBoundaryIsFiltered (4.88s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	68.620s
+M5 CAUGHT failed=['TestA222JustPastTheBoundaryIsFiltered', 'TestA222KRPositionDoesNotJudgeAUSDTaggedQuote', 'TestA222PersistentMismatchRaisesTheUnobservedAlertWithItsCause', 'TestA222USPositionDoesNotJudgeAKRWTaggedQuote']
+--- FAIL: TestA222QuoteCurrencyCheckTable (0.00s)
+--- FAIL: TestA222JustPastTheBoundaryIsFiltered (4.90s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	72.135s
+M6a CAUGHT failed=['TestA222JustPastTheBoundaryIsFiltered', 'TestA222QuoteCurrencyCheckTable']
+--- FAIL: TestA222QuoteCurrencyCheckTable (0.00s)
+--- FAIL: TestA222JustPastTheBoundaryIsFiltered (5.00s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	69.959s
+M6b CAUGHT failed=['TestA222JustPastTheBoundaryIsFiltered', 'TestA222QuoteCurrencyCheckTable']
+--- FAIL: TestA222QuoteCurrencyCheckTable (0.00s)
+--- FAIL: TestA222TagOnlyMismatchIsJudgedAndWarned (7.09s)
+--- FAIL: TestA222UndeterminableEntryIsNeverFiltered (6.02s)
+--- FAIL: TestA222AnExpiredTagOnlyQuoteDoesNotWarn (0.97s)
+--- FAIL: TestA222TagOnlyWarningIsLatchedPerRun (0.75s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	74.861s
+M7 CAUGHT failed=['TestA222AnExpiredTagOnlyQuoteDoesNotWarn', 'TestA222QuoteCurrencyCheckTable', 'TestA222TagOnlyMismatchIsJudgedAndWarned', 'TestA222TagOnlyWarningIsLatchedPerRun', 'TestA222UndeterminableEntryIsNeverFiltered']
+--- FAIL: TestA222QuoteCurrencyCheckTable (0.00s)
+--- FAIL: TestA222TagOnlyMismatchIsJudgedAndWarned (6.61s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	72.856s
+M8a CAUGHT failed=['TestA222QuoteCurrencyCheckTable', 'TestA222TagOnlyMismatchIsJudgedAndWarned']
+--- FAIL: TestA222QuoteCurrencyCheckTable (0.00s)
+--- FAIL: TestA222TagOnlyMismatchIsJudgedAndWarned (6.83s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	70.927s
+M8b CAUGHT failed=['TestA222QuoteCurrencyCheckTable', 'TestA222TagOnlyMismatchIsJudgedAndWarned']
+--- FAIL: TestA222QuoteCurrencyCheckTable (0.00s)
+--- FAIL: TestA222UndeterminableEntryIsNeverFiltered (4.41s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	68.570s
+M9 CAUGHT failed=['TestA222QuoteCurrencyCheckTable', 'TestA222UndeterminableEntryIsNeverFiltered']
+--- FAIL: TestA222AnExpiredTagOnlyQuoteDoesNotWarn (0.90s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	74.076s
+M10 CAUGHT failed=['TestA222AnExpiredTagOnlyQuoteDoesNotWarn']
+--- FAIL: TestA222QuoteCurrencyCheckTable (0.00s)
+--- FAIL: TestA222TagOnlyMismatchIsJudgedAndWarned (8.40s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	74.736s
+M11 CAUGHT failed=['TestA222QuoteCurrencyCheckTable', 'TestA222TagOnlyMismatchIsJudgedAndWarned']
+--- FAIL: TestA222QuoteCurrencyCheckTable (0.00s)
+--- FAIL: TestA222TagOnlyMismatchIsJudgedAndWarned (6.80s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	74.052s
+M12 CAUGHT failed=['TestA222QuoteCurrencyCheckTable', 'TestA222TagOnlyMismatchIsJudgedAndWarned']
+--- FAIL: TestA222QuoteCurrencyCheckTable (0.00s)
+--- FAIL: TestA222TagOnlyMismatchIsJudgedAndWarned (6.83s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	71.779s
+M13 CAUGHT failed=['TestA222QuoteCurrencyCheckTable', 'TestA222TagOnlyMismatchIsJudgedAndWarned']
+--- FAIL: TestA222TagOnlyWarningIsLatchedPerRun (0.66s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	73.827s
+M14 CAUGHT failed=['TestA222TagOnlyWarningIsLatchedPerRun']
+--- FAIL: TestA222TagOnlyWarningIsLatchedPerRun (0.73s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	72.746s
+M15 CAUGHT failed=['TestA222TagOnlyWarningIsLatchedPerRun']
+--- FAIL: TestA222TagOnlyWarningIsLatchedPerRun (0.85s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	73.806s
+M16 CAUGHT failed=['TestA222TagOnlyWarningIsLatchedPerRun']
+--- FAIL: TestA222QuoteCurrencyCheckTable (0.00s)
+--- FAIL: TestA222UndeterminableEntryIsNeverFiltered (5.78s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	73.354s
+M17 CAUGHT failed=['TestA222QuoteCurrencyCheckTable', 'TestA222UndeterminableEntryIsNeverFiltered']
+--- FAIL: TestA222QuoteCurrencyCheckTable (0.00s)
+--- FAIL: TestA222UndeterminableHighWaterFallsBackToTheEntry (0.74s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	73.221s
+M18 CAUGHT failed=['TestA222QuoteCurrencyCheckTable', 'TestA222UndeterminableHighWaterFallsBackToTheEntry']
+--- FAIL: TestA222KRPositionDoesNotJudgeAUSDTaggedQuote (3.30s)
+--- FAIL: TestA222USPositionDoesNotJudgeAKRWTaggedQuote (3.31s)
+--- FAIL: TestA222PersistentMismatchRaisesTheUnobservedAlertWithItsCause (0.98s)
+--- FAIL: TestA222TagOnlyMismatchIsJudgedAndWarned (7.06s)
+--- FAIL: TestA222JustPastTheBoundaryIsFiltered (5.57s)
+--- FAIL: TestA222UndeterminableHighWaterFallsBackToTheEntry (0.75s)
+--- FAIL: TestA222TagOnlyWarningIsLatchedPerRun (0.76s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	70.959s
+M19 CAUGHT failed=['TestA222JustPastTheBoundaryIsFiltered', 'TestA222KRPositionDoesNotJudgeAUSDTaggedQuote', 'TestA222PersistentMismatchRaisesTheUnobservedAlertWithItsCause', 'TestA222TagOnlyMismatchIsJudgedAndWarned', 'TestA222TagOnlyWarningIsLatchedPerRun', 'TestA222USPositionDoesNotJudgeAKRWTaggedQuote', 'TestA222UndeterminableHighWaterFallsBackToTheEntry']
+--- FAIL: TestA222QuoteCurrencyCheckTable (0.00s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	76.957s
+M20 CAUGHT failed=['TestA222QuoteCurrencyCheckTable']
+worktree sha after {'internal/app/engine/exitloop.go': '404f918d7780d21fcc062cd341af456a30feeaafb82a48485495771f8a5a18b4', 'internal/app/engine/exit_quote_currency.go': 'e2e90bf41c21f4d21a51da85b76920dc72609b35fc7f672c865e67b7e0173d13'}
