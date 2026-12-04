@@ -5,12 +5,12 @@
   "intent": "active",
   "openspec": {
     "change_id": "a224-rejudgement-spec-matches-the-selector",
-    "path": "openspec/changes/a224-rejudgement-spec-matches-the-selector"
+    "path": "openspec/changes/archive/2026-12-04-a224-rejudgement-spec-matches-the-selector"
   },
   "found_by": {
     "date": "2026-12-04",
     "how": "a220 issues I4 · r1 P3-2 — main spec exit-policy 「격리는 그것을 내린 판정자가 바뀌면 한 번 다시 판정된다」는 개정이 「다르면」 재판정한다고 적지만, NeedsReJudgement 는 reason == ambiguous_recovery && SelectorRevision < RecoverySelectorRevision 만 참이다(a224 1.1 AST). a220 롤백(개정 3 → 2)의 안전성이 더 높은 개정 미재판정 규칙에 기대므로 spec 에 명시해야 한다. 사용자 「모두 다 진행」(2026-12-04).",
-    "record": "openspec/changes/a224-rejudgement-spec-matches-the-selector/analysis/ast-evidence/design-vs-ast.md"
+    "record": "openspec/changes/archive/2026-12-04-a224-rejudgement-spec-matches-the-selector/analysis/ast-evidence/design-vs-ast.md"
   },
   "acceptance": [
     "exit-policy 요구사항 「격리는 그것을 내린 판정자가 바뀌면 한 번 다시 판정된다」가 재판정 조건을 기록된 선택기 개정이 현재 빌드보다 낮을 때(기록 없음 = 가장 낮음)로, 대상을 선택기 사유(ambiguous_recovery) 격리로 한정한다.",
