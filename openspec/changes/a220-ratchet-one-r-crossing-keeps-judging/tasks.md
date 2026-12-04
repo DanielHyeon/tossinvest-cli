@@ -8,9 +8,9 @@
 
 - [x] 1.1 change 디렉터리 · 증거(`analysis/evidence.md`, `analysis/ast-evidence/`, `analysis/experiments/`, 커밋 `ab335ba03`).
 - [x] 1.1b Manager OpenSpec — 사용자 결정 D2(2026-12-04).
-- [ ] 1.2 Story `STORY-TOS-a220`(FEAT-TOS-009) 등록, registry · FEAT, tracker 재생성.
-- [ ] 1.3 편집 표면(`analysis/edit-surface.md`): 생산 호출 자리 4곳마다 선택 전 derivation 검증 유무(design D4 — 검증 없는 자리가 있으면 보고 후 정지), `RecoverySelectorRevision` 을 단언하는 시험 전수, 닫힌 포지션의 격리 행이 재판정 대상이 아닌지(`workingSet` 경로), 깨질 시험 전수.
-- [ ] 1.4 편집 대상 기존 함수(`compareRecoveryStage` · `SelectRecoverySnapshot` · `TestRecoveryRefusesCrossedAxesAndPolicyDrift` · 개정 상수 단언 시험) FLM/BTM pre-edit 번들(gate ⑤).
+- [x] 1.2 Story `STORY-TOS-a220`(FEAT-TOS-009) 등록, registry · FEAT, tracker 재생성.
+- [x] 1.3 편집 표면(`analysis/edit-surface.md`): 생산 호출 자리 4곳마다 선택 전 derivation 검증 유무(design D4 — 검증 없는 자리가 있으면 보고 후 정지), `RecoverySelectorRevision` 을 단언하는 시험 전수, 닫힌 포지션의 격리 행이 재판정 대상이 아닌지(`workingSet` 경로), 깨질 시험 전수.
+- [x] 1.4 편집 대상 기존 함수(`compareRecoveryStage` · `SelectRecoverySnapshot` · `TestRecoveryRefusesCrossedAxesAndPolicyDrift` · 개정 상수 단언 시험) FLM/BTM pre-edit 번들(gate ⑤).
 - [ ] 1.5 `openspec validate --strict`, proposal-freeze 적대 리뷰(최대 2회) — `review.md`.
 - [ ] 1.6 Manager freeze.
 

@@ -1,0 +1,43 @@
+$ go test -c -cover -covermode=set -coverpkg=./internal/exitpolicy -o <scratch>/exitpolicy.cover.test ./internal/exitpolicy
+rc=0
+
+exitpolicy TestRecoverySelectsOneWholeCoherentSnapshot rc=0 coverage: 14.6% of statements in ./internal/exitpolicy
+exitpolicy TestRecoveryRefusesCrossedAxesAndPolicyDrift rc=0 coverage: 14.9% of statements in ./internal/exitpolicy
+exitpolicy TestRecoveryAllowsLadderBeforeFirstRung rc=0 coverage: 28.3% of statements in ./internal/exitpolicy
+exitpolicy TestRecoveryRefusesInvalidLadderRungBounds rc=0 coverage: 28.3% of statements in ./internal/exitpolicy
+exitpolicy TestRecoveryRefusesSemanticallyInvalidLadderOutputs rc=0 coverage: 35.0% of statements in ./internal/exitpolicy
+exitpolicy TestRecoveryReevaluatesExactInputAndEveryExecutionField rc=0 coverage: 34.2% of statements in ./internal/exitpolicy
+exitpolicy TestRecoveryRejectsForgedRatchetLevel rc=0 coverage: 30.2% of statements in ./internal/exitpolicy
+exitpolicy TestFirstRungActivationIsAForwardMove rc=0 coverage: 13.5% of statements in ./internal/exitpolicy
+exitpolicy TestARecomputationThatLostItsRungKeepsTheSavedCandidate rc=0 coverage: 13.6% of statements in ./internal/exitpolicy
+exitpolicy TestCrossedAxesAcrossRungsAreStillRefused rc=0 coverage: 13.6% of statements in ./internal/exitpolicy
+exitpolicy TestIdentityDriftIsStillRefusedAcrossRungs rc=0 coverage: 11.9% of statements in ./internal/exitpolicy
+exitpolicy TestAnUnrankedRatchetLevelIsStillRefused rc=0 coverage: 10.9% of statements in ./internal/exitpolicy
+exitpolicy TestRatchetLevelRankingIsUnchanged rc=0 coverage: 14.6% of statements in ./internal/exitpolicy
+exitpolicy TestEqualStageWithDifferentDerivedLinesIsStillRefused rc=0 coverage: 13.2% of statements in ./internal/exitpolicy
+$ go test -c -cover -covermode=set -coverpkg=./internal/exitpolicy -o <scratch>/journal.cover.test ./internal/journal
+rc=0
+
+journal TestTheFirstRungActivationIsRecordedRatherThanQuarantined rc=0 coverage: 37.2% of statements in ./internal/exitpolicy
+journal TestAGenuinelyAmbiguousJudgementIsStillQuarantined rc=0 coverage: 34.9% of statements in ./internal/exitpolicy
+journal TestANewQuarantineRecordsTheSelectorThatJudgedIt rc=0 coverage: 10.6% of statements in ./internal/exitpolicy
+journal TestAQuarantineWrittenBeforeTheColumnReadsAsUnknown rc=0 coverage: 10.6% of statements in ./internal/exitpolicy
+journal TestAQuarantineFromTheCurrentSelectorIsNotReJudged rc=0 coverage: 10.6% of statements in ./internal/exitpolicy
+journal TestMigrationV30LeavesExistingQuarantinesUnstamped rc=0 coverage: 7.1% of statements in ./internal/exitpolicy
+journal TestExitSnapshotPersistsWholeRecoveryCandidates rc=0 coverage: 33.7% of statements in ./internal/exitpolicy
+journal TestSavedMonotoneRecoveryCannotArmRecomputedOrder rc=0 coverage: 36.2% of statements in ./internal/exitpolicy
+journal TestExitSnapshotWriteStagesRollbackAsOneTransaction rc=0 coverage: 32.6% of statements in ./internal/exitpolicy
+journal TestExitSnapshotOutputDigestRejectsForgedDerivedLine rc=0 coverage: 31.0% of statements in ./internal/exitpolicy
+journal TestKnownLegacyIdentityIsResolvedInMemoryWithoutBackfill rc=0 coverage: 10.6% of statements in ./internal/exitpolicy
+journal TestExitSnapshotDuplicateDecisionIsNotRearmed rc=0 coverage: 32.6% of statements in ./internal/exitpolicy
+journal TestExitSnapshotCorruptionIsPerPositionAndNeverRecomputed rc=0 coverage: 30.9% of statements in ./internal/exitpolicy
+journal TestReadOnlyExposesTypedSavedRecomputedEffectiveAndFreshness rc=0 coverage: 30.9% of statements in ./internal/exitpolicy
+journal TestSeedRejectsEveryPartialV10OutputColumn rc=0 coverage: 10.6% of statements in ./internal/exitpolicy
+journal TestLegacyDetectionRequiresEveryV10ColumnToBeNull rc=0 coverage: 10.6% of statements in ./internal/exitpolicy
+journal TestEvaluatedTupleRequiresEveryNonOptionalFlattenedColumn rc=0 coverage: 30.9% of statements in ./internal/exitpolicy
+journal TestLegacyJudgementRejectsEveryArmSuppressionReason rc=0 coverage: 10.6% of statements in ./internal/exitpolicy
+journal TestOrderableSnapshotMustArmItsExactProposal rc=0 coverage: 32.6% of statements in ./internal/exitpolicy
+journal TestTypedArmSuppressionPersistsOrderableSnapshotWithoutArming rc=0 coverage: 32.6% of statements in ./internal/exitpolicy
+journal TestExitEventReadRejectsForgedArmSuppressionEvidence rc=0 coverage: 33.2% of statements in ./internal/exitpolicy
+journal TestLegacyEventRequiresEveryV10ColumnToBeNull rc=0 coverage: 10.6% of statements in ./internal/exitpolicy
+journal TestEvaluatedEventRequiresExactFlattenedTuple rc=0 coverage: 32.6% of statements in ./internal/exitpolicy
