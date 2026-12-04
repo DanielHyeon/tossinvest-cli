@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""a221 4.1 — 변이 원장 M1~M12(design 「변이 원장」, M9 포함) + M13~M18(FLM · 3.2 구현에서 찾은 갈래).
+"""a221 4.1 — 변이 원장 M1~M12(design 「변이 원장」, M9 포함) + M13~M18(FLM · 3.2 구현에서 찾은 갈래)
++ R1 · R7 · R10(4.3 구현 적대 리뷰 변이, 3판).
 a220 harness/mutation_ledger.py 를 옮겨 대상 · 변이 · 선택 시험만 바꿈(태그 tossos_testseams 로 빌드 — a221 태그 시험 포함).
 
 사본 하나(git archive <rev> 의 go.mod go.sum internal cmd)를 만들고, 변이마다 대상 파일을 원본 바이트로 되돌린 뒤(sha 확인)
@@ -79,6 +80,13 @@ MUTANTS = [
      "return v.releasesUnaccepted() || v == ExitIntentOrdersClosed", "return v.releasesUnaccepted()"),
     ("M18", "재판정 오류를 cycle.Err 로 올리지 않음", AFTER,
      "\t\tif err != nil && cycle.Err == nil {\n\t\t\tcycle.Err = err\n\t\t}", "\t\t_ = err"),
+    ("R1", "리뷰 R1: 다시 읽기의 전략 보호 불일치 무산을 오류만으로 줄임", AFTER,
+     "if err != nil || (!protection.Legacy && !strategyProtectionMatchesExit(protection, p, state)) {", "if err != nil {"),
+    ("R7", "리뷰 R7: 다시 읽기의 admittedFloorOverlay 생략", AFTER,
+     "\tstate, floorExpectedState := admittedFloorOverlay(p, state, protection)\n\treturn managed{",
+     "\tvar floorExpectedState *journal.ExitState\n\t_ = protection\n\treturn managed{"),
+    ("R10", "리뷰 R10: 다시 읽기의 ExitEligible 검사 삭제", AFTER,
+     "isZeroQuantity(p.Quantity) || !p.ExitEligible() {", "isZeroQuantity(p.Quantity) {"),
 ]
 
 

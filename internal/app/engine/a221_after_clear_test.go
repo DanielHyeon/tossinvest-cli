@@ -407,6 +407,8 @@ func TestA221AnUnchangedRereadIsNotJudgedAgain(t *testing.T) {
 }
 
 // 시험 5e(대조) — 발의 없는 판정은 엔진 매도를 취소하지 않으므로 재확인에 들어오지 않음.
+// 아래 「이 주기 sell x10」 단언은 HEAD 동작(a221 무관)을 그대로 고정함 — 발의 없는 손절은 다른 intent 의 작업 중 엔진 매도(4 주)를 치우지 않음
+// (clearTheSymbol `if !buy && !withPending`) → 작업 중 매도 합 14 > 보유 10. issues.md I-A 참조. 후속 수리가 이 단언을 뒤집어야 함.
 func TestA221NoProposalCancelsNoSell(t *testing.T) {
 	h := a218Harness(t, false, nil)
 	p := h.entry(a221Symbol, "10", "70000", "68000", "70000")
@@ -415,6 +417,9 @@ func TestA221NoProposalCancelsNoSell(t *testing.T) {
 	c2 := a221Observe(t, h, p.ID, map[string]float64{a221Symbol: 67900})
 	if c2.cancels != 0 || c2.count("hold") != 0 {
 		t.Errorf("cancels = %d rows = %v, want no sell cancelled and no hold without a proposal", c2.cancels, c2.rows)
+	}
+	if !reflect.DeepEqual(c2.placed, []string{"005930 SELL x10"}) {
+		t.Errorf("c2 placed = %v, want the current HEAD stop x10 over the working sell (issues I-A)", c2.placed)
 	}
 }
 
