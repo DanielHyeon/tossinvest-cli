@@ -6,7 +6,7 @@
 
 좌표 · 조건 원문 · 반환 좌표 · 시험 대응은 전부 기계 산출(손으로 적은 좌표 · 시험 대응 0). 손으로 적는 것은 역할 · a225 편집 예정 ·
 입력 · 불변식 · 안전 결론 문장뿐. 편집 예정 문장은 design D1~D8 과 edit-surface.md 판정을 옮긴 것이며 design v2(8ed17867a) 기준 · Manager freeze 전이다.
-대상: edit-surface §1 의 기존 함수 셋 — `ExitObserver.submit`(D1 · D3 · D5 · D6) · `ExitObserver.endExitOrderCycle`(D2) ·
+대상: edit-surface §1 의 기존 함수 셋 + Manager r2 Q1(b) 로 더한 `ExitObserver.applyFloor` — `ExitObserver.submit`(D1 · D3 · D5 · D6) · `ExitObserver.endExitOrderCycle`(D2) ·
 `Context.ExitObserver`(판독기 배선 — edit-surface 질문 Q1 이 W1 일 때만 편집).
 사용: python3 -I gen_flm_preedit.py ast <worktree> <logicmap-binary>
       python3 -I gen_flm_preedit.py render <worktree>
@@ -45,6 +45,16 @@ T = [
      "모호(B10) · 미종결(B13)은 발의 무장 유지(이중 매도 금지), 그 밖 비수용은 해제(재발의). 제출 수량 ≤ 판정 수량(applyFloor · a225 상한 모두 줄이는 쪽만).",
      "- Safe edit boundary: L1584 뒤 · L1585 앞 상한 한 줄 · B15 안 대기열 넣기 한 갈래. B1~B14 · B16~B18 조건 무편집.\n"
      "- High-risk impact: yes(보호 손절의 제출 수량 · 제출 여부)."),
+    ("internal/app/engine/exitloop.go", "ExitObserver.applyFloor",
+     "RECONCILE 확정 하한으로 청산 수량을 줄임(호출자 `submit` L1578 하나 — rg 실측). Floor nil 이면 그대로(B1) → `ConfirmedFloor` 오류면 \"0\" · capped(B2, a091 0 주 보고) → "
+     "하한이 적용되지 않으면 그대로(B3) → 비교 산술 실패(B4) → 하한 ≥ 수량이면 그대로(B5) → 잔여 산술 실패(B6) → 하한 0 이면 0 주 보고(B7) → 부분 캡 경보(normal `exit.proposal_capped`) 후 하한.",
+     "Manager r2 Q1(b) · design D6: 「확정 하한이 적용된(`applies`) 제출에서는 a225 상한을 쓰지 않고 기억만 지운다」 — 지금 반환값 (수량, capped, err) 로는 "
+     "「적용됐지만 하한 ≥ 수량」(B5 갈래)을 「적용 안 됨」(B1 · B3)과 가를 수 없음. 그래서 반환값에 `applies bool` 하나를 더함(반환 문장만 바꿈 — 분기 · 조건 · 부작용 무편집). "
+     "applies = ConfirmedFloor 가 적용을 말했거나 오류였음(B2 — 하한을 세우지 못한 RECONCILE 도 적용으로 봄, 「0」 을 돌려주므로 a225 와 무관).",
+     [("`quantity`", "판정 수량(평문 십진)", "submit 인자", "—"),
+      ("`o.opts.Floor`", "nil 또는 FloorSource", "ExitObserverOptions.Floor(생산: `exitSideFloor`)", "nil 이면 applies=false")],
+     "불변식: 반환 수량 · capped · 경보 · 0 주 보고는 편집 전과 같음(a091 「applyFloor 의 반환값은 이 파일이 생기기 전과 같음」 문장과 같은 규칙). 새 반환값은 판독만.",
+     "- Safe edit boundary: 시그니처의 반환값 하나 · return 문장 8 곳의 값 하나. 분기 조건 무편집.\n- High-risk impact: 간접(a225 상한을 쓸지 가르는 신호)."),
     ("internal/app/engine/exit_order_log.go", "ExitObserver.endExitOrderCycle",
      "ObserveOnce 의 defer(L524, 호출자 하나) — 모든 return 경로에서 그 주기의 판정 · 제출 뒤에 돎. 순서: a197 외부 매수 단계(L237) → a207 해소 알림(L239) → "
      "전용 로거 없으면 반환(B1 L240) → a129 줄 쓰기(B2) · a198 취소 실패 줄 → 거절 래치 정리(B3 · B4) → 체결 따라가기(시한 `exitFillReadBudget`).",
