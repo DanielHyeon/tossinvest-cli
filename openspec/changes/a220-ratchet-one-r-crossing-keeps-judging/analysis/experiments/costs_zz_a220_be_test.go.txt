@@ -1,0 +1,15 @@
+package costs
+
+import "testing"
+
+// a220 임시 탐침: 본전 매도가가 수량에 따라 달라지는가(진입가 고정).
+func TestA220BreakEvenByQuantity(t *testing.T) {
+	for _, entry := range []string{"70000", "10000", "123.45"} {
+		for _, q := range []string{"1", "2", "3", "5", "6", "7", "8", "10", "13", "100"} {
+			for _, mk := range []Market{MarketKR, MarketUS} {
+				be, err := DefaultModel().BreakEvenSellPrice(entry, q, mk)
+				t.Logf("entry=%s qty=%s market=%s be=%s err=%v", entry, q, mk, be, err)
+			}
+		}
+	}
+}
