@@ -5,12 +5,12 @@
   "intent": "active",
   "openspec": {
     "change_id": "a220-ratchet-one-r-crossing-keeps-judging",
-    "path": "openspec/changes/a220-ratchet-one-r-crossing-keeps-judging"
+    "path": "openspec/changes/archive/2026-12-04-a220-ratchet-one-r-crossing-keeps-judging"
   },
   "found_by": {
     "date": "2026-12-04",
     "how": "a218 증거 3차 N2(순수 함수 실측)를 a220 증거에서 엔진 · 저널 수준으로 재현 — 토글 OFF · RATCHET BREAKEVEN · taken 0 에서 r 0.9 → 1.05 주기에 SelectRecoverySnapshot B8(같은 단계면 다음 라인이 같아야 함)이 거부해 격리 행 1 · 알림 1, 이후 보호선 · 초기 손절 아래 관측에도 발의 0. 같은 원인의 N2b(BE 수동 매도로 taken 이동) · N2c(HALF_RISK 수동 매도로 본전 float 끝자리 이동)도 실측. 사용자 결정 D2(2026-12-04 「네」).",
-    "record": "openspec/changes/a220-ratchet-one-r-crossing-keeps-judging/analysis/evidence.md"
+    "record": "openspec/changes/archive/2026-12-04-a220-ratchet-one-r-crossing-keeps-judging/analysis/evidence.md"
   },
   "acceptance": [
     "compareRecoveryStage 는 두 후보가 모두 rung 미활성이고 ratchet level 순위가 같으면 다음 목표(NextTarget)를 같은 단계 안의 하위 단계로 비교한다(빈 값 = 마지막 라인 뒤 = 가장 앞, 값끼리는 십진 비교). rung 활성 쌍 · level 이 다른 쌍의 비교는 그대로다.",
