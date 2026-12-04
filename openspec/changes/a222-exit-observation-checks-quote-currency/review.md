@@ -15,3 +15,16 @@
 | P3-6 | 「브로커 호출을 더하지 않음」 시험 없음 | 수용 — 시험 5c |
 
 확인됨(문제없음): 시장 값 집합은 kr/us 뿐(`normaliseMarket` · `adoptionCurrency` · `ParseMarket`), fixture 거부 0, a090 이 새 원인을 받음(원인 소비자 시험 밖 0), 기호 충돌은 C1 이 개선, 거른 주기 부수효과 없음(reportSourceAge · giveback 은 judged 만), 소비 쪽 거름이 Retrier 재호출을 피함.
+
+
+## 구현 1.2~1.4 보고 처분 (Manager, 2026-12-04)
+
+| 보고 | 처분 |
+|---|---|
+| strict rc 1 — spec 요구 문장 506자(fa94fd271 이 늘림) | 요구를 둘로 나눔: 「…판정하지 않는다」(거름) · 「통화 대조가 거르지 않는 시세는 지금처럼 판정된다」(통과 · 경고). 시나리오 이동, 의미 불변. strict 통과 |
+| `internal/obs/event.go` EventType 상수 1 필요 — Impact 누락 | proposal Impact 에 추가 |
+| 경고 위치: 거름 자리(B6 뒤 · B7 앞)에서 내면 B7 에서 만료로 버려질 시세에도 경고 | **판정할 때만 경고**(spec 문장 그대로) — 경고는 B7(`quoteUsable`) 통과 뒤에 낸다. 거름(규모까지 엇갈림)은 B6 뒤 · B7 앞 그대로 |
+| observe 미도달 분기 B6 · B11 · B15 | 이번 편집이 그 분기를 바꾸지 않으면 BTM 미도달 기록 유지, 바꾸면 RED 에서 시험 추가 |
+| 전체 engine · tossctl 시험 미실행 | 3.3 에서 실행 |
+
+C1′ 는 r1 P1 처분으로 생긴 설계 변경이라 r2 동결 리뷰를 C1′ 에 한정해 돌린다(최대 2회 안).

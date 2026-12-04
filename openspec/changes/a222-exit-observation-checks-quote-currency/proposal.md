@@ -30,7 +30,7 @@
 
 ## Impact
 
-- 코드: `internal/app/engine/exitloop.go`(`observe` · `ObserveOnce` · `observedQuote`), `internal/app/engine/exit_unobserved.go`(원인 상수 1), 시험.
+- 코드: `internal/app/engine/exitloop.go`(`observe` · `ObserveOnce` · `observedQuote`), `internal/app/engine/exit_unobserved.go`(원인 상수 1), `internal/obs/event.go`(경고 EventType 상수 1 — 구현 1.3 발견), 시험 fake `fakePrices.Prices` 의 통화 기본값 규칙.
 - 동작: 엇갈린 시세가 오는 주기에는 그 포지션의 판정(손절 포함)이 그 주기만 멈춘다 — 그 시세로 판정하면 거짓 전량 매도이므로 보수 방향. 계속 오면 a090 의 60 초 staleness
   critical 알림과 진입 강화가 사람을 부른다(조용히 손절이 사라지지 않음).
 - 토글 OFF 동작이 바뀐다 — 토글 기능이 아니라 결함 수리.
