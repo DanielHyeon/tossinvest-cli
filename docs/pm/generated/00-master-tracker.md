@@ -168,7 +168,7 @@
     - STORY-TOS-a218 — KR 의 모든 열린 포지션에서 고점을 따라 올라가는 손절 하한(비용 포함 본전 · 고점 대비 2.0%)을 정책 identity 를 바꾸지 않는 엔진 overlay 로 두고, a150 floor 보류가 손절을 늦추거나 익절을 잃는 결함을 고친다 [archived] → `a218-raise-stop-line-for-all-positions`
     - STORY-TOS-a219 — a218 추적 하한 · 눌림 기록을 US 포지션에도 두되, US 는 watermark 가 비용 포함 본전 × 1.007 이상일 때만 무장해 본전 바로 아래 0 틈 손절을 피한다 [archived] → `a219-trailing-floor-for-us-positions`
     - STORY-TOS-a220 — RATCHET 포지션이 같은 단계 안에서 다음 라인만 바뀌어도(1.0R 통과 · 수동 매도 · 본전 끝자리) 복구 선택이 격리하지 않아 손절 판정이 계속된다 [archived] → `a220-ratchet-one-r-crossing-keeps-judging`
-    - STORY-TOS-a224 — 격리 재판정 요구사항을 코드가 지키는 규칙(기록된 선택기 개정이 현재보다 낮을 때 · 선택기 사유 격리만)에 맞춘다 [in_progress] → `a224-rejudgement-spec-matches-the-selector`
+    - STORY-TOS-a224 — 격리 재판정 요구사항을 코드가 지키는 규칙(기록된 선택기 개정이 현재보다 낮을 때 · 선택기 사유 격리만)에 맞춘다 [implemented] → `a224-rejudgement-spec-matches-the-selector`
   - FEAT-TOS-012 — Mobile and service API [active]
     - STORY-TOS-a051 — Add a mobile-ready HTTP API daemon [archived] → `a051-add-httpapi-daemon`
     - STORY-TOS-HTTP2-BODYLESS — Accept bodyless HTTP/2 API reads [archived] → `fix-http2-bodyless-reads`

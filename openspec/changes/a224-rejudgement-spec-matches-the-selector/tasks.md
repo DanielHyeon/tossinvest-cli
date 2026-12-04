@@ -16,4 +16,4 @@
 
 ## 3. 종결
 
-- [ ] 3.1 착지 기록 → origin/main merge(필요 시) → 완료 게이트 → archive → Story 경로 · PM sync.
+- [x] 3.1 착지 기록 → origin/main merge(필요 시) → 완료 게이트 → archive → Story 경로 · PM sync.

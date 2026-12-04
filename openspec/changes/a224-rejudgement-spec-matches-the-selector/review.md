@@ -5,6 +5,8 @@
 생산 코드 · 시험 diff 0(spec 문장만) → 변이 원장 · 다중 적대 리뷰는 not-applicable(docs/WORKFLOW.md 「비례 원칙」, High-risk 경로 · 게이트 판정을 바꾸지 않음).
 적대 리뷰 1회(spec ↔ 코드 대조) + gstack review 를 한다.
 
+- **Function Logic Map: not-applicable** — 기존 Go 함수 본문 변경 0(생산 · 시험 모두, base 412636f8d..HEAD 의 diff 는 `openspec/` · `docs/pm/` 뿐). gate ⑤ `check_analysis.py` 실측 「required 0 function(s)」(HEAD a70f365ce). `revision: current` 번들 0 이라 `--record-landing` 은 도구가 거절(「no `revision: current` evidence pins a landing」, rc 1) — WORKFLOW 「착지 지점」 의 받을 수 없는 경우(번들 0), 창은 워킹트리. `analysis/ast-evidence/` 는 spec 문장 근거용 AST 이고 FLM 번들이 아님.
+
 ## a220 I2 처분
 
 아카이브된 a218 design D3 (b) 문장은 편집하지 않는다 — 아카이브는 당시 결정의 기록. 현재 동작의 정본은 main spec(a220 이 더한 요구사항 ·
