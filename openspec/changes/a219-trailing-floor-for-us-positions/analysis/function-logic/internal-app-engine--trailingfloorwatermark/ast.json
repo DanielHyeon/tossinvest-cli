@@ -1,15 +1,15 @@
 {
   "file": "internal/app/engine/a218_trailing_floor.go",
-  "source_sha256": "ab119d9b70072c29b2deebe448c45cb64f9852f45b5c2fa8133d47d2b4046d11",
+  "source_sha256": "2854ca039a2bd3b2ee931e6aaa418c001151487905a9637fb7148564abbac4be",
   "package": "engine",
   "function": "trailingFloorWatermark",
   "signature": "trailingFloorWatermark(params=4, results=3)",
   "start": {
-    "line": 123,
+    "line": 124,
     "column": 1
   },
   "end": {
-    "line": 149,
+    "line": 150,
     "column": 2
   },
   "branches": [
@@ -17,7 +17,7 @@
       "id": "B1",
       "kind": "if",
       "at": {
-        "line": 125,
+        "line": 126,
         "column": 2
       }
     },
@@ -25,7 +25,7 @@
       "id": "B2",
       "kind": "if",
       "at": {
-        "line": 129,
+        "line": 130,
         "column": 2
       }
     },
@@ -33,7 +33,7 @@
       "id": "B3",
       "kind": "if",
       "at": {
-        "line": 133,
+        "line": 134,
         "column": 2
       }
     },
@@ -41,7 +41,7 @@
       "id": "B4",
       "kind": "if",
       "at": {
-        "line": 137,
+        "line": 138,
         "column": 2
       }
     },
@@ -49,7 +49,7 @@
       "id": "B5",
       "kind": "if",
       "at": {
-        "line": 141,
+        "line": 142,
         "column": 2
       }
     },
@@ -57,7 +57,7 @@
       "id": "B6",
       "kind": "if",
       "at": {
-        "line": 145,
+        "line": 146,
         "column": 2
       }
     }
@@ -66,49 +66,49 @@
     {
       "kind": "return",
       "at": {
-        "line": 126,
+        "line": 127,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 130,
+        "line": 131,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 134,
+        "line": 135,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 138,
+        "line": 139,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 142,
+        "line": 143,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 146,
+        "line": 147,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 148,
+        "line": 149,
         "column": 2
       }
     }
@@ -117,7 +117,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 124,
+        "line": 125,
         "column": 20
       },
       "text": "riskcalc.MaxDecimal"
@@ -125,7 +125,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 128,
+        "line": 129,
         "column": 18
       },
       "text": "exitpolicy.ScaledPrice"
@@ -133,7 +133,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 132,
+        "line": 133,
         "column": 14
       },
       "text": "riskcalc.CompareDecimal"
@@ -141,7 +141,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 140,
+        "line": 141,
         "column": 17
       },
       "text": "exitpolicy.ScaledPrice"
@@ -149,7 +149,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 144,
+        "line": 145,
         "column": 13
       },
       "text": "riskcalc.CompareDecimal"
@@ -159,35 +159,35 @@
     {
       "kind": ":=",
       "at": {
-        "line": 124,
+        "line": 125,
         "column": 2
       }
     },
     {
       "kind": ":=",
       "at": {
-        "line": 128,
+        "line": 129,
         "column": 2
       }
     },
     {
       "kind": ":=",
       "at": {
-        "line": 132,
+        "line": 133,
         "column": 2
       }
     },
     {
       "kind": ":=",
       "at": {
-        "line": 140,
+        "line": 141,
         "column": 2
       }
     },
     {
       "kind": "=",
       "at": {
-        "line": 144,
+        "line": 145,
         "column": 2
       }
     }

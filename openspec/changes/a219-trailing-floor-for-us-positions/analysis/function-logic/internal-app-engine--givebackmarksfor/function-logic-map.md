@@ -28,7 +28,7 @@ Exact AST return positions: 39:3, 43:3, 49:4, 58:2
 | Branch | Anchor | Condition(소스 원문) | Mutation/side effect | Return/error | Required test |
 |---|---|---|---|---|---|
 | B1 | `if at 38:2` | `if err != nil \|\| (market != clock.MarketKR && market != clock.MarketUS) {` | 원문 참조 | return(L39) | 시험 없음(본문 미실행) — 조건만 평가: `TestA218OnlyAToggledKRJudgementTakesTheFloor`, `TestA218GivebackMemoryIsCommittedOnlyAndPruned` |
-| B2 | `if at 42:2` | `if err != nil \|\| !armed {` | 원문 참조 | return(L43) | taken: `TestA218GivebackMemoryIsCommittedOnlyAndPruned`, `TestA219USArmsOnlyFromTheBreakEvenMargin` 외 4 |
+| B2 | `if at 42:2` | `if err != nil \|\| !armed {` | 원문 참조 | return(L43) | taken: `TestA218GivebackMemoryIsCommittedOnlyAndPruned`, `TestA219USArmsOnlyFromTheBreakEvenMargin` 외 5 |
 | B3 | `range at 46:2` | `for _, th := range givebackThresholds {` | 원문 참조 | — | taken: `TestA218OnlyAToggledKRJudgementTakesTheFloor`, `TestA218GivebackMemoryIsCommittedOnlyAndPruned` 외 9 |
 | B4 | `if at 48:3` | `if err != nil {` | 원문 참조 | return(L49) | 시험 없음(본문 미실행) — 조건만 평가: `TestA218OnlyAToggledKRJudgementTakesTheFloor`, `TestA218GivebackMemoryIsCommittedOnlyAndPruned` |
 | B5 | `if at 51:3` | `if cmp, err := riskcalc.CompareDecimal(quote.Price, limit); err != nil \|\| cmp > 0 {` | 원문 참조 | return(L58) | taken: `TestA218GivebackMarksRecordEachFirstCrossingOnce`, `TestA218GivebackFailureDoesNotTouchTheJudgement` 외 5 |

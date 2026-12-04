@@ -114,6 +114,7 @@ engine TestA219USFloorTracksAndStaysUnderTheQuote rc=0 coverage: 0.5% of stateme
 engine TestA219OffAndReJudgementLeaveUSUntouched rc=0 coverage: 4.4% of statements in ./internal/app/engine
 engine TestA219GivebackComputesEachUSBreakEvenOnly rc=0 coverage: 4.8% of statements in ./internal/app/engine
 engine TestA219KRArmingIgnoresTheUSMargin rc=0 coverage: 0.4% of statements in ./internal/app/engine
+engine TestA219USEntryTriggerBoundaryStillNeedsTheBreakEvenMargin rc=0 coverage: 0.2% of statements in ./internal/app/engine
 engine TestA219USLadderBelowTheMarginMatchesOff rc=0 coverage: 3.9% of statements in ./internal/app/engine
 engine TestA219USBoundaryRaisesToTheBreakEven rc=0 coverage: 4.0% of statements in ./internal/app/engine
 engine TestA219USFloorTracksTheHighWater rc=0 coverage: 4.0% of statements in ./internal/app/engine

@@ -186,7 +186,8 @@ func TestA219GivebackComputesEachUSBreakEvenOnly(t *testing.T) {
 	a := a219InUS("a219-us-a", "100", "1", a219InMargin100, "80") // 102.3 → 50 bp 한 행
 	b := a219InUS("a219-us-b", "200", "1", "205.6", "160")        // 자기 경계 205.676… 아래 — A 의 본전이면 무장(0.535 % → 50 bp)
 	c := a219InUS("a219-us-c", "100", "0", "110", "80")           // 본전 실패(수량 0) — 무장됐다면 4 행
-	g := &givebackCycle{states: []managed{kr, a, b, c}, at: a219InAt, judged: map[string]observedQuote{
+	// 본전 실패 포지션 c 를 맨 앞에 둠 — 실패가 그 포지션만 건너뛰고(continue) 뒤 포지션 기록은 이어감을 못 박음(gstack P2-2, M13 continue → break).
+	g := &givebackCycle{states: []managed{c, kr, a, b}, at: a219InAt, judged: map[string]observedQuote{
 		kr.position.ID: a218Quote("70600"), a.position.ID: a218Quote("102.3"), b.position.ID: a218Quote("204.5"), c.position.ID: a218Quote("107"),
 	}}
 	o.recordGivebackMarks(ctx, g)
@@ -217,5 +218,18 @@ func TestA219KRArmingIgnoresTheUSMargin(t *testing.T) {
 	m.state.HighWater = "70839"
 	if _, armed, err := trailingFloorWatermark(m, a218Quote("70839"), "", clock.MarketKR); err != nil || armed {
 		t.Fatalf("KR one below +1.200%%: armed=%v err=%v", armed, err)
+	}
+}
+
+// gstack P2-1 — US 진입 배율 경계(정확히 진입 × 1.012)에서도 본전 여유 검사를 거침: 기본 비용 모형 본전(≈ 102.12)이면 101.2 는 여유
+// 102.838… 아래라 미무장 · 눌림 기록 0 행(M12 cmp < 0 → cmp <= 0 이면 여유 검사 없이 무장되고 100.6 은 0.59 % 눌림 50 bp 한 행).
+func TestA219USEntryTriggerBoundaryStillNeedsTheBreakEvenMargin(t *testing.T) {
+	be := a219InBreakEven(t, "100", "1", a219InBE100)
+	m := a219InUS("a219-p", "100", "1", "101.2", "80")
+	if wm, armed, err := trailingFloorWatermark(m, a218Quote("100.6"), be, clock.MarketUS); err != nil || armed || wm != "101.2" {
+		t.Fatalf("US exactly at entry × 1.012: wm=%s armed=%v err=%v, want 101.2 unarmed (break-even margin %s)", wm, armed, err, a219InMargin100)
+	}
+	if marks := givebackMarksFor(m, a218Quote("100.6"), be, a219InAt); len(marks) != 0 {
+		t.Fatalf("US exactly at entry × 1.012 was marked: %+v", marks)
 	}
 }

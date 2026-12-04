@@ -63,6 +63,13 @@ MUTANTS = [
     ("M11", "US 기록에서 본전 실패를 무시하고 기록(설계상 동등 — fail-closed)", GB,
      "			if breakEven, err = o.breakEven(m); err != nil {\n				continue\n			}",
      "			breakEven, _ = o.breakEven(m)"),
+    # 구현 리뷰(gstack P2-1 · P2-2) 처분 — 수리 전 커밋에서 SURVIVED, 수리 후 CAUGHT 를 같은 하네스로 잼(ledger-review-*.json).
+    ("M12", "US 진입 배율 경계 cmp < 0 → cmp <= 0(정확히 진입 × 1.012 에서 여유 검사 없이 무장)", TF,
+     "	if market != clock.MarketUS || cmp < 0 {",
+     "	if market != clock.MarketUS || cmp <= 0 {"),
+    ("M13", "기록 경로 US 본전 실패 continue → break(뒤 포지션 기록 전부 누락)", GB,
+     "			if breakEven, err = o.breakEven(m); err != nil {\n				continue\n			}",
+     "			if breakEven, err = o.breakEven(m); err != nil {\n				break\n			}"),
     ("R01", "닿음 확인 — a218 D3 (b) 무력화(시험 5 가 복구 충돌 경로에 닿는지)", TF,
      "	_, _, err := exitpolicy.SelectRecoverySnapshot(saved, snapshot)\n	return err != nil",
      "	_, _, _ = exitpolicy.SelectRecoverySnapshot(saved, snapshot)\n	return false"),

@@ -1,8 +1,8 @@
 # Function Logic Map: `trailingFloorWatermark`
 
-- Source: `internal/app/engine/a218_trailing_floor.go` (123-149)
+- Source: `internal/app/engine/a218_trailing_floor.go` (124-150)
 - Qualified: `trailingFloorWatermark`
-- Revision: `current` — 편집 후 판(a219 3.2 GREEN), `source_sha256` ab119d9b70072c29…
+- Revision: `current` — 편집 후 판(a219 3.2 GREEN), `source_sha256` 2854ca039a2bd3b2…
 - AST evidence: `ast.json` — AST branches 6 · returns 7 · calls 5
 - Risk scan: `risk-pattern-report.md`
 - 시험 대응: `analysis/harness/btm-coverage-post.json`(편집 후 분기별 커버리지 실측, `harness/btm_coverage_post.py`). 손으로 고른 대응 0.
@@ -24,24 +24,24 @@
 
 ## Branches and early returns
 
-Exact AST return positions: 126:3, 130:3, 134:3, 138:3, 142:3, 146:3, 148:2
+Exact AST return positions: 127:3, 131:3, 135:3, 139:3, 143:3, 147:3, 149:2
 
 | Branch | Anchor | Condition(소스 원문) | Mutation/side effect | Return/error | Required test |
 |---|---|---|---|---|---|
-| B1 | `if at 125:2` | `if err != nil {` | 원문 참조 | return(L126) | 시험 없음(본문 미실행) — 조건만 평가: `TestA218FloorStaysBelowTheQuoteAndNeverFalls`, `TestA218OnlyAToggledKRJudgementTakesTheFloor` |
-| B2 | `if at 129:2` | `if err != nil {` | 원문 참조 | return(L130) | 시험 없음(본문 미실행) — 조건만 평가: `TestA218FloorStaysBelowTheQuoteAndNeverFalls`, `TestA218OnlyAToggledKRJudgementTakesTheFloor` |
-| B3 | `if at 133:2` | `if err != nil {` | 원문 참조 | return(L134) | 시험 없음(본문 미실행) — 조건만 평가: `TestA218FloorStaysBelowTheQuoteAndNeverFalls`, `TestA218OnlyAToggledKRJudgementTakesTheFloor` |
-| B4 | `if at 137:2` | `if market != clock.MarketUS \|\| cmp < 0 {` | 원문 참조 | return(L138) | taken: `TestA218FloorStaysBelowTheQuoteAndNeverFalls`, `TestA218OnlyAToggledKRJudgementTakesTheFloor` 외 23 |
-| B5 | `if at 141:2` | `if err != nil {` | 원문 참조 | return(L142) | taken: `TestA219USStillNeedsTheEntryTrigger` |
-| B6 | `if at 145:2` | `if err != nil {` | 원문 참조 | return(L146) | 시험 없음(본문 미실행) — 조건만 평가: `TestA218OnlyAToggledKRJudgementTakesTheFloor`, `TestA219USArmsOnlyFromTheBreakEvenMargin` |
+| B1 | `if at 126:2` | `if err != nil {` | 원문 참조 | return(L127) | 시험 없음(본문 미실행) — 조건만 평가: `TestA218FloorStaysBelowTheQuoteAndNeverFalls`, `TestA218OnlyAToggledKRJudgementTakesTheFloor` |
+| B2 | `if at 130:2` | `if err != nil {` | 원문 참조 | return(L131) | 시험 없음(본문 미실행) — 조건만 평가: `TestA218FloorStaysBelowTheQuoteAndNeverFalls`, `TestA218OnlyAToggledKRJudgementTakesTheFloor` |
+| B3 | `if at 134:2` | `if err != nil {` | 원문 참조 | return(L135) | 시험 없음(본문 미실행) — 조건만 평가: `TestA218FloorStaysBelowTheQuoteAndNeverFalls`, `TestA218OnlyAToggledKRJudgementTakesTheFloor` |
+| B4 | `if at 138:2` | `if market != clock.MarketUS \|\| cmp < 0 {` | 원문 참조 | return(L139) | taken: `TestA218FloorStaysBelowTheQuoteAndNeverFalls`, `TestA218OnlyAToggledKRJudgementTakesTheFloor` 외 23 |
+| B5 | `if at 142:2` | `if err != nil {` | 원문 참조 | return(L143) | taken: `TestA219USStillNeedsTheEntryTrigger` |
+| B6 | `if at 146:2` | `if err != nil {` | 원문 참조 | return(L147) | 시험 없음(본문 미실행) — 조건만 평가: `TestA218OnlyAToggledKRJudgementTakesTheFloor`, `TestA219USArmsOnlyFromTheBreakEvenMargin` |
 
 ## Calls and live bindings
 
 | Callee | Why called | Error/timeout/retry contract | Evidence |
 |---|---|---|---|
-| `riskcalc.MaxDecimal` | 기계 열거(post-edit) | 원문 L124 참조 | AST L124 |
-| `exitpolicy.ScaledPrice` | 기계 열거(post-edit) | 원문 L128 참조 | AST L128 |
-| `riskcalc.CompareDecimal` | 기계 열거(post-edit) | 원문 L132 참조 | AST L132 |
+| `riskcalc.MaxDecimal` | 기계 열거(post-edit) | 원문 L125 참조 | AST L125 |
+| `exitpolicy.ScaledPrice` | 기계 열거(post-edit) | 원문 L129 참조 | AST L129 |
+| `riskcalc.CompareDecimal` | 기계 열거(post-edit) | 원문 L133 참조 | AST L133 |
 
 ## State mutations and fallbacks
 

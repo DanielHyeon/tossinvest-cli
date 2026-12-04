@@ -1,8 +1,8 @@
 # Function Logic Map: `ExitObserver.raiseTrailingFloor`
 
-- Source: `internal/app/engine/a218_trailing_floor.go` (73-118)
+- Source: `internal/app/engine/a218_trailing_floor.go` (74-119)
 - Qualified: `ExitObserver.raiseTrailingFloor`
-- Revision: `current` — 편집 후 판(a219 3.2 GREEN), `source_sha256` ab119d9b70072c29…
+- Revision: `current` — 편집 후 판(a219 3.2 GREEN), `source_sha256` 2854ca039a2bd3b2…
 - AST evidence: `ast.json` — AST branches 9 · returns 9 · calls 7
 - Risk scan: `risk-pattern-report.md`
 - 시험 대응: `analysis/harness/btm-coverage-post.json`(편집 후 분기별 커버리지 실측, `harness/btm_coverage_post.py`). 손으로 고른 대응 0.
@@ -23,29 +23,29 @@
 
 ## Branches and early returns
 
-Exact AST return positions: 76:3, 81:3, 85:3, 89:3, 94:3, 98:3, 102:3, 106:3, 117:2
+Exact AST return positions: 77:3, 82:3, 86:3, 90:3, 95:3, 99:3, 103:3, 107:3, 118:2
 
 | Branch | Anchor | Condition(소스 원문) | Mutation/side effect | Return/error | Required test |
 |---|---|---|---|---|---|
-| B1 | `if at 75:2` | `if !o.opts.TrailingFloor \|\| m.reJudge {` | 원문 참조 | return(L76) | taken: `TestA218OnlyAToggledKRJudgementTakesTheFloor`, `TestA218ProtectiveProposalCycleIsJudgedAsOff` 외 71 |
-| B2 | `if at 80:2` | `if err != nil \|\| (market != clock.MarketKR && market != clock.MarketUS) {` | 원문 참조 | return(L81) | 시험 없음(본문 미실행) — 조건만 평가: `TestA218FloorStaysBelowTheQuoteAndNeverFalls`, `TestA218OnlyAToggledKRJudgementTakesTheFloor` |
-| B3 | `if at 84:2` | `if err != nil \|\| !armed {` | 원문 참조 | return(L85) | taken: `TestA218FloorStaysBelowTheQuoteAndNeverFalls`, `TestA218AdmittedOnlyBreachStillWaitsOneCycle` 외 6 |
-| B4 | `if at 88:2` | `if err != nil {` | 원문 참조 | return(L89) | 시험 없음(본문 미실행) — 조건만 평가: `TestA218FloorStaysBelowTheQuoteAndNeverFalls`, `TestA218OnlyAToggledKRJudgementTakesTheFloor` |
-| B5 | `if at 93:2` | `if err != nil {` | 원문 참조 | return(L94) | 시험 없음(본문 미실행) — 조건만 평가: `TestA218FloorStaysBelowTheQuoteAndNeverFalls`, `TestA218OnlyAToggledKRJudgementTakesTheFloor` |
-| B6 | `if at 97:2` | `if err != nil {` | 원문 참조 | return(L98) | 시험 없음(본문 미실행) — 조건만 평가: `TestA218FloorStaysBelowTheQuoteAndNeverFalls`, `TestA218OnlyAToggledKRJudgementTakesTheFloor` |
-| B7 | `if at 101:2` | `if above, err := riskcalc.CompareDecimal(floor, m.state.Baseline); err != nil \|\| above <= 0 {` | 원문 참조 | return(L102) | taken: `TestA218FloorStaysBelowTheQuoteAndNeverFalls`, `TestA218BreachOfTheCommittedFloorSellsInTheSameCycle` 외 5 |
-| B8 | `if at 105:2` | `if below, err := riskcalc.CompareDecimal(floor, quote.Price); err != nil \|\| below >= 0 {` | 원문 참조 | return(L106) | taken: `TestA218OnlyAToggledKRJudgementTakesTheFloor`, `TestA218FloorTracksTheStoredHighWater` 외 2 |
-| B9 | `if at 109:2` | `if m.floorExpectedState == nil {` | 원문 참조 | return(L117) | taken: `TestA218FloorStaysBelowTheQuoteAndNeverFalls`, `TestA218OnlyAToggledKRJudgementTakesTheFloor` 외 26 |
+| B1 | `if at 76:2` | `if !o.opts.TrailingFloor \|\| m.reJudge {` | 원문 참조 | return(L77) | taken: `TestA218OnlyAToggledKRJudgementTakesTheFloor`, `TestA218ProtectiveProposalCycleIsJudgedAsOff` 외 71 |
+| B2 | `if at 81:2` | `if err != nil \|\| (market != clock.MarketKR && market != clock.MarketUS) {` | 원문 참조 | return(L82) | 시험 없음(본문 미실행) — 조건만 평가: `TestA218FloorStaysBelowTheQuoteAndNeverFalls`, `TestA218OnlyAToggledKRJudgementTakesTheFloor` |
+| B3 | `if at 85:2` | `if err != nil \|\| !armed {` | 원문 참조 | return(L86) | taken: `TestA218FloorStaysBelowTheQuoteAndNeverFalls`, `TestA218AdmittedOnlyBreachStillWaitsOneCycle` 외 6 |
+| B4 | `if at 89:2` | `if err != nil {` | 원문 참조 | return(L90) | 시험 없음(본문 미실행) — 조건만 평가: `TestA218FloorStaysBelowTheQuoteAndNeverFalls`, `TestA218OnlyAToggledKRJudgementTakesTheFloor` |
+| B5 | `if at 94:2` | `if err != nil {` | 원문 참조 | return(L95) | 시험 없음(본문 미실행) — 조건만 평가: `TestA218FloorStaysBelowTheQuoteAndNeverFalls`, `TestA218OnlyAToggledKRJudgementTakesTheFloor` |
+| B6 | `if at 98:2` | `if err != nil {` | 원문 참조 | return(L99) | 시험 없음(본문 미실행) — 조건만 평가: `TestA218FloorStaysBelowTheQuoteAndNeverFalls`, `TestA218OnlyAToggledKRJudgementTakesTheFloor` |
+| B7 | `if at 102:2` | `if above, err := riskcalc.CompareDecimal(floor, m.state.Baseline); err != nil \|\| above <= 0 {` | 원문 참조 | return(L103) | taken: `TestA218FloorStaysBelowTheQuoteAndNeverFalls`, `TestA218BreachOfTheCommittedFloorSellsInTheSameCycle` 외 5 |
+| B8 | `if at 106:2` | `if below, err := riskcalc.CompareDecimal(floor, quote.Price); err != nil \|\| below >= 0 {` | 원문 참조 | return(L107) | taken: `TestA218OnlyAToggledKRJudgementTakesTheFloor`, `TestA218FloorTracksTheStoredHighWater` 외 2 |
+| B9 | `if at 110:2` | `if m.floorExpectedState == nil {` | 원문 참조 | return(L118) | taken: `TestA218FloorStaysBelowTheQuoteAndNeverFalls`, `TestA218OnlyAToggledKRJudgementTakesTheFloor` 외 26 |
 
 ## Calls and live bindings
 
 | Callee | Why called | Error/timeout/retry contract | Evidence |
 |---|---|---|---|
-| `clock.ParseMarket` | 기계 열거(post-edit) | 원문 L79 참조 | AST L79 |
-| `trailingFloorWatermark` | 기계 열거(post-edit) | 원문 L83 참조 | AST L83 |
-| `exitpolicy.ScaledPrice` | 기계 열거(post-edit) | 원문 L87 참조 | AST L87 |
-| `riskcalc.MaxDecimal` | 기계 열거(post-edit) | 원문 L96 참조 | AST L96 |
-| `riskcalc.CompareDecimal` | 기계 열거(post-edit) | 원문 L101 참조 | AST L101 |
+| `clock.ParseMarket` | 기계 열거(post-edit) | 원문 L80 참조 | AST L80 |
+| `trailingFloorWatermark` | 기계 열거(post-edit) | 원문 L84 참조 | AST L84 |
+| `exitpolicy.ScaledPrice` | 기계 열거(post-edit) | 원문 L88 참조 | AST L88 |
+| `riskcalc.MaxDecimal` | 기계 열거(post-edit) | 원문 L97 참조 | AST L97 |
+| `riskcalc.CompareDecimal` | 기계 열거(post-edit) | 원문 L102 참조 | AST L102 |
 
 ## State mutations and fallbacks
 
