@@ -12,7 +12,7 @@
 
 - [x] 2.1 `openspec validate --strict`, design 「검증」 의 기존 시험 실행 결과를 `analysis/verify/` 에.
 - [x] 2.2 적대 리뷰(spec 문장 ↔ 코드 · 시험 대조) → gstack review — `review.md`(변이 원장 · 다중 리뷰 not-applicable 사유 포함, a220 I2 처분 기록).
-- [ ] 2.3 Manager 검증.
+- [x] 2.3 Manager 검증.
 
 ## 3. 종결
 
