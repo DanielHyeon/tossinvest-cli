@@ -120,6 +120,11 @@ MUTANTS = [
      "\treturn mem.quantity, true\n", "\treturn mem.quantity, capped\n"),
     ("N2", "가장 오래 안 읽은 것 먼저 → 대기열 첫 항목", CAP,
      "\t\tif !found || last.Before(o.sellableReadAt[best.positionID]) {\n", "\t\tif !found {\n"),
+    ("R1", "리뷰 r1 P1-1 — a225 줄을 대기열 대신 동기로 씀(submit 안 · Place 앞)", CAP,
+     "\to.sellableLines = append(o.sellableLines, sellableLine{stage: stage, item: item, detail: detail, extra: extra})\n",
+     "\to.writeSellableLine(sellableLine{stage: stage, item: item, detail: detail, extra: extra})\n"),
+    ("R2", "리뷰 r1 P2-1 — 줄 쓰기의 recover 삭제", CAP,
+     "\tdefer func() { _ = recover() }()\n\targs := append(", "\targs := append("),
     ("N3", "applyFloor 의 「하한 ≥ 수량」 갈래가 applies=false 를 돌려줌", LOOP,
      "\tif cmp >= 0 {\n\t\treturn quantity, false, true, nil\n", "\tif cmp >= 0 {\n\t\treturn quantity, false, false, nil\n"),
 ]

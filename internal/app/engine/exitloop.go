@@ -367,6 +367,8 @@ type ExitObserver struct {
 	sellableMemo   map[string]sellableMemory
 	sellableReadAt map[string]time.Time
 	sellableWarned map[string]bool
+	// sellableLines 는 이 주기의 a225 warn 줄 대기열임(리뷰 r1 P1-1) — submit 은 넣기만 하고 주기 끝 단계가 줄마다 recover 안에서 씀(a129 규칙).
+	sellableLines []sellableLine
 }
 
 // NewExitObserver validates the wiring and snapshots the common selection used

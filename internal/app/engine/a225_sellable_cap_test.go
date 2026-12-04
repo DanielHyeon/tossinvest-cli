@@ -626,3 +626,88 @@ func TestA225AMissingOrPanickingReaderIsAFailedRead(t *testing.T) {
 		}
 	})
 }
+
+// --- 리뷰 r1 P1-1 · P2-1: 줄 쓰기는 청산을 막지도 늦추지도 않음(a129 정본 — 주기 끝 · 줄마다 recover) -------------
+
+// a225ObserveContained 는 한 주기를 돌리고 ObserveOnce 밖으로 나온 패닉을 실패로 적음 — 그 주기의 제출을 돌려줌.
+func (f *a225Fixture) a225ObserveContained(advance time.Duration, quotes map[string]float64) []string {
+	f.t.Helper()
+	before := len(f.broker.places)
+	func() {
+		defer func() {
+			if r := recover(); r != nil {
+				f.t.Errorf("panic escaped ObserveOnce: %v (places this cycle = %d)", r, len(f.broker.places)-before)
+			}
+		}()
+		f.clk.Advance(advance)
+		for s, p := range quotes {
+			f.quote(s, p)
+		}
+		f.observe()
+	}()
+	return a225Placed(f.broker.places[before:])
+}
+
+// P1-1: 상한 줄 · 10 초 만료 줄은 submit 안에서 쓰지 않음 — 그 주기의 Place 가 먼저이고, 줄은 주기 끝에 씀.
+func TestA225TheSubmitPathLinesAreWrittenAfterThePlace(t *testing.T) {
+	for name, tc := range map[string]struct {
+		advance time.Duration
+		stage   string
+		want    string
+	}{
+		"cap line":    {5 * time.Second, "a225_sellable_cap", a225Sym + " sell x6"},
+		"expiry line": {11 * time.Second, "a225_sellable_expired", a225Sym + " sell x10"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			f := a225Setup(t, &a225Reader{value: 6}, true, nil)
+			f.open(a225Sym)
+			a225Want(t, "c1", f.cycle(5*time.Second, a225Below), a225Sym+" sell x10")
+			before := len(f.broker.places)
+			placesAtLine := -1
+			f.sink.onWrite = func(p []byte) {
+				if strings.Contains(string(p), tc.stage) {
+					placesAtLine = len(f.broker.places) - before
+				}
+			}
+			a225Want(t, "c2", f.cycle(tc.advance, a225Below), tc.want)
+			if placesAtLine != 1 {
+				t.Fatalf("places in this cycle when the %s line was written = %d, want 1 (the stop goes out before the line)", tc.stage, placesAtLine)
+			}
+		})
+	}
+}
+
+// P1-1: 쓰기 대상이 패닉해도 같은 주기 상한 · 만료 손절이 나가고 패닉은 ObserveOnce 밖으로 안 나감(a129 TestA129GA 와 같은 모양).
+func TestA225APanickingSinkDoesNotStopTheStop(t *testing.T) {
+	for name, tc := range map[string]struct {
+		advance time.Duration
+		want    string
+	}{
+		"capped stop":  {5 * time.Second, a225Sym + " sell x6"},
+		"expired read": {11 * time.Second, a225Sym + " sell x10"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			f := a225Setup(t, &a225Reader{value: 6}, true, nil)
+			f.open(a225Sym)
+			a225Want(t, "c1", f.cycle(5*time.Second, a225Below), a225Sym+" sell x10")
+			f.sink.panics = true
+			a225Want(t, "c2", f.a225ObserveContained(tc.advance, a225Below), tc.want)
+		})
+	}
+}
+
+// P2-1: 판독 실패 · 단계 패닉의 줄을 쓰는 대상이 패닉해도 그 패닉이 주기 밖으로 안 나가고 다음 주기 손절이 나감.
+func TestA225APanickingSinkStaysInsideTheStage(t *testing.T) {
+	for name, reader := range map[string]*a225Reader{
+		"failed read":    {err: errors.New("a225: read failed")},
+		"panicking read": {panics: true},
+	} {
+		t.Run(name, func(t *testing.T) {
+			f := a225Setup(t, reader, true, nil)
+			f.open(a225Sym)
+			f.sink.panics = true
+			a225Want(t, "c1", f.a225ObserveContained(5*time.Second, a225Below), a225Sym+" sell x10")
+			a225Want(t, "c2", f.a225ObserveContained(5*time.Second, a225Below), a225Sym+" sell x10")
+		})
+	}
+}

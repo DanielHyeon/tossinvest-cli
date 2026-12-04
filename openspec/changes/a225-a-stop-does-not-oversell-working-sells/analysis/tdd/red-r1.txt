@@ -1,0 +1,39 @@
+# a225 리뷰 r1 수리 RED(P1-1 · P2-1) — HEAD 0968d11cc 생산 코드 + 새 시험 3 개(a225_sellable_cap_test.go)
+# 결과: 최상위 FAIL 3 · subtest FAIL 6, rc 1 — 상한 · 만료 줄이 Place 앞(places=0)에 쓰임, 패닉 싱크에서 패닉이 ObserveOnce 밖으로(상한 · 만료 손절 Place 0), 판독 실패 · 판독기 패닉 + 패닉 싱크에서 단계 recover 처리기가 다시 패닉
+
+=== RUN   TestA225TheSubmitPathLinesAreWrittenAfterThePlace
+=== RUN   TestA225TheSubmitPathLinesAreWrittenAfterThePlace/cap_line
+    a225_sellable_cap_test.go:664: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:672: cycle placed=[005930 sell x6] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:674: places in this cycle when the a225_sellable_cap line was written = 0, want 1 (the stop goes out before the line)
+=== RUN   TestA225TheSubmitPathLinesAreWrittenAfterThePlace/expiry_line
+    a225_sellable_cap_test.go:664: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:672: cycle placed=[005930 sell x10] rejected_total=2 reads_total=2 err=<nil>
+    a225_sellable_cap_test.go:674: places in this cycle when the a225_sellable_expired line was written = 0, want 1 (the stop goes out before the line)
+--- FAIL: TestA225TheSubmitPathLinesAreWrittenAfterThePlace (0.59s)
+    --- FAIL: TestA225TheSubmitPathLinesAreWrittenAfterThePlace/cap_line (0.30s)
+    --- FAIL: TestA225TheSubmitPathLinesAreWrittenAfterThePlace/expiry_line (0.29s)
+=== RUN   TestA225APanickingSinkDoesNotStopTheStop
+=== RUN   TestA225APanickingSinkDoesNotStopTheStop/capped_stop
+    a225_sellable_cap_test.go:692: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:639: panic escaped ObserveOnce: a129: the log sink panicked (places this cycle = 0)
+    a225_sellable_cap_test.go:694: c2 placed = [], want [005930 sell x6]
+=== RUN   TestA225APanickingSinkDoesNotStopTheStop/expired_read
+    a225_sellable_cap_test.go:692: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:639: panic escaped ObserveOnce: a129: the log sink panicked (places this cycle = 0)
+    a225_sellable_cap_test.go:694: c2 placed = [], want [005930 sell x10]
+--- FAIL: TestA225APanickingSinkDoesNotStopTheStop (0.55s)
+    --- FAIL: TestA225APanickingSinkDoesNotStopTheStop/capped_stop (0.29s)
+    --- FAIL: TestA225APanickingSinkDoesNotStopTheStop/expired_read (0.26s)
+=== RUN   TestA225APanickingSinkStaysInsideTheStage
+=== RUN   TestA225APanickingSinkStaysInsideTheStage/failed_read
+    a225_sellable_cap_test.go:639: panic escaped ObserveOnce: a129: the log sink panicked (places this cycle = 1)
+=== RUN   TestA225APanickingSinkStaysInsideTheStage/panicking_read
+    a225_sellable_cap_test.go:639: panic escaped ObserveOnce: a129: the log sink panicked (places this cycle = 1)
+--- FAIL: TestA225APanickingSinkStaysInsideTheStage (0.57s)
+    --- FAIL: TestA225APanickingSinkStaysInsideTheStage/failed_read (0.28s)
+    --- FAIL: TestA225APanickingSinkStaysInsideTheStage/panicking_read (0.29s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	1.726s
+FAIL
+rc=1

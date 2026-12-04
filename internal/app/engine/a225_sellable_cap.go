@@ -130,14 +130,17 @@ func (o *ExitObserver) capAtSellable(m managed, proposal exitpolicy.Proposal, qu
 		return quantity, capped
 	}
 	o.sellableWarn(sellableStageCap, mem.item,
-		fmt.Sprintf("원장 밖 매도(앱 주문 등)가 매도가능을 묶어 손절을 %s 주만 냈다(판정 %s 주) — 남은 몫은 그 주문이 덮는다", mem.quantity, quantity),
+		fmt.Sprintf("매도가능이 판정 수량보다 작아 손절을 %s 주만 냈다(판정 %s 주) — 원장 밖 매도(앱 주문 등) · 원장 매도 · 원장/브로커 보유 표류일 수 있음, "+
+			"남은 몫은 덮는 주문이 없으면 다음 판정 전까지 보호되지 않음", mem.quantity, quantity),
 		obs.FieldQuantity, mem.quantity, "proposed", quantity)
 	return mem.quantity, true
 }
 
 // runSellableStage 는 주기 끝 단계임(D2 · D3). a197Read 는 그 주기에 a197 단계가 브로커를 읽었는지(endExitOrderCycle 이 a197 앞에서 잼) —
 // 읽었으면 판독을 다음 주기로 미룸(대기열 유지 — 주기 끝 체류 합 상한). 단계 안의 패닉은 거둬 관측 루프를 내리지 않음(r2 P3-7).
+// 이 주기의 a225 줄(submit 이 넣은 상한 · 만료 줄 포함)은 단계의 마지막 defer 가 씀 — 모든 판정 · 제출 뒤(리뷰 r1 P1-1).
 func (o *ExitObserver) runSellableStage(ctx context.Context, a197Read bool) {
+	defer o.flushSellableLines()
 	var item externalBuyItem
 	defer func() {
 		if r := recover(); r != nil {
@@ -240,11 +243,36 @@ func (o *ExitObserver) sellableUnlatch(stage, positionID string) {
 	delete(o.sellableWarned, stage+"|"+positionID)
 }
 
-// sellableLog 는 전용 로거(계좌 필드 없음)에 warn 한 줄 — 주기 끝 · 상한 자리라 알림(outbox) 없음, 꺼진 알림 엔진에서도 진입을 막지 않음.
+// sellableLine 은 주기 끝에 쓸 a225 warn 줄 하나임.
+type sellableLine struct {
+	stage  string
+	item   externalBuyItem
+	detail string
+	extra  []any
+}
+
+// sellableLog 는 warn 한 줄을 이 주기의 대기열에 넣기만 함(메모리 append) — submit 안(Place 앞)에서도 불리므로 여기서 쓰지 않음(리뷰 r1 P1-1,
+// a129 exit_order_log.go 머리 규칙). 단계 recover 처리기도 이것만 부르므로 처리기 안에서 다시 패닉하지 않음(리뷰 r1 P2-1).
 func (o *ExitObserver) sellableLog(stage string, item externalBuyItem, detail string, extra ...any) {
-	if o.opts.ExitOrderLog == nil {
+	o.sellableLines = append(o.sellableLines, sellableLine{stage: stage, item: item, detail: detail, extra: extra})
+}
+
+// flushSellableLines 는 대기열을 비우며 전용 로거(계좌 필드 없음)에 씀 — 알림(outbox) 없음. 로거가 없으면 버림.
+func (o *ExitObserver) flushSellableLines() {
+	lines := o.sellableLines
+	o.sellableLines = nil
+	for _, l := range lines {
+		o.writeSellableLine(l)
+	}
+}
+
+// writeSellableLine 은 줄 하나를 씀. recover 는 이 쓰기 하나만 감쌈 — 쓰기 대상의 패닉이 관측 루프를 끝내지 않게(writeExitOrder 와 같은 규칙).
+func (o *ExitObserver) writeSellableLine(l sellableLine) {
+	logger := o.opts.ExitOrderLog
+	if logger == nil {
 		return
 	}
-	args := append([]any{"origin", "exit", "stage", stage, "position_id", item.positionID, obs.FieldSymbol, item.symbol, obs.FieldDetail, detail}, extra...)
-	o.opts.ExitOrderLog.Warn(obs.EventExitProposalCapped, args...)
+	defer func() { _ = recover() }()
+	args := append([]any{"origin", "exit", "stage", l.stage, "position_id", l.item.positionID, obs.FieldSymbol, l.item.symbol, obs.FieldDetail, l.detail}, l.extra...)
+	logger.Warn(obs.EventExitProposalCapped, args...)
 }
