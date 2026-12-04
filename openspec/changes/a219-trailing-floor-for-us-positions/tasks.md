@@ -33,7 +33,7 @@
 
 ## 5. 종결
 
-- [ ] 5.1 착지 기록 → origin/main merge → 완료 게이트 → archive → Story 경로 · PM sync.
+- [x] 5.1 착지 기록 → origin/main merge → 완료 게이트 → archive → Story 경로 · PM sync.
 - 5.2 (체크박스 아님) 운영 반영(승인됨): (가) 배포 직전 Manager 가 열린 US 포지션 위치(저장 고점 · 본전 × 1.007 · 현재가 — 구간 · 개수만)를 사용자에게 보고(design D2) →
   (나) `make image` → httpapi · tossos 교체 → 엔진 · reconcile 확인 → (다) 배포 기록(schema-compatibility 파일)에 「US 추적 하한 적용 시작 · 토글 audit 행 없음 ·
   롤백은 이미지(a218 핀, schema 38, 백업 복원 불필요) · 롤백/토글 OFF 는 이미 커밋된 US 하한을 되돌리지 않음」 명시.
