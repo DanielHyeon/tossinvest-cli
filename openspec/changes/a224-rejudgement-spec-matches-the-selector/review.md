@@ -49,3 +49,18 @@ Simplification: NO FINDINGS. Gate edits: none detected (0 listed, 0 read; patter
 
 적대 패스의 나머지: 재판정 주기 보호 발의의 broker 취소가 선택보다 앞(`exitloop.go:1431` `m.reJudge && !isProtective` 만 보류, 손절은 L1458 `clearTheSymbol`)은 D9 의도된 비대칭으로 issues.md J2 와 같다.
 추가로 `workingSet` 주석 L729-730 「never cancels a working order before the transaction that may still refuse it」는 손절 발의에서 거짓 — J2 에 함께 묶을 후보(생산 코드 주석이라 이 change 에서 고치지 않음).
+
+## gstack review 처분 (Manager, 2026-12-04)
+
+| # | 처분 |
+|---|---|
+| G1 | 수용 → issues J3(시험 공백, 이 change 는 시험 diff 0 범위 유지) |
+| G2 | 수용 — 새 시나리오 WHEN 을 「이유 무관」으로 넓힘 |
+| G3 | 수용 — 새 행을 열지 않는 이유를 「활성 행이 있는 한」으로, 각인과 판정 사이 운영자 해제 시 새 격리(보수) 명시 |
+| G4 | 수용 — 「한 번 시도해야 한다」 → 「제외해서는 안 되며 최대 한 번 시도, 가격을 쓸 수 없는 주기에는 미룸」 |
+| G5 | 수용 → issues J1 확장 |
+| G6 · G7 | AUTO-FIXED 확인 |
+| G8 | 수용 — design D5 에 a220 아카이브 같은 sha AST 인용 |
+| 기타(workingSet 주석) | issues J2 |
+
+리뷰 2회 상한 — 이 처분 뒤 추가 리뷰 없이 Manager 검증(2.3)으로 간다.
