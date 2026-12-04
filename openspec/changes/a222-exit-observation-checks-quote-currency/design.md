@@ -10,7 +10,7 @@
 - D1 (C1) 거름 자리 = `ObserveOnce` 포지션 순회 안, 시세를 기호로 찾은 뒤(`!ok` → `no_quote` 다음) · `quoteUsable` 앞뒤 중 구현자가 AST 로 정한다(포지션 시장을 아는 첫 자리 — `observe` 는 시장을 모른다).
   거름 자리는 B6(`no_quote`) 뒤 · B7(`quoteUsable`) 앞(구현 1.3 AST 확정).
   술어(**방향을 가림**, r2 P2-1): `qc := upper(trim(quote.Currency))`, `mc, known := adoptionCurrency(position.Market)`, 수치는 표준 라이브러리 `math/big.Rat` 으로 정확히 비교
-  (`SetString` 이 `Inf` · `NaN` · 16진을 거부 — 유한 양수만 판단 가능, r2 P3-1 · P3-2; float 경계 오차 금지).
+  (유한 양수 십진만 판단 가능, r2 P3-1 · P3-2; float 경계 오차 금지). 정정(구현 2.1 실측 go1.26.5): `big.Rat.SetString` 은 `Inf` · `NaN` 은 거부하지만 `0x10` · `0b101` · `1/20` · `1e3` · `1_000` 을 받는다 — 그래서 먼저 기존 `riskcalc.CanonicalDecimal`(부호 · 숫자 · 점 하나)로 판독한 뒤 `big.Rat` 으로 비교한다(변이 M17).
   - KR 포지션(mc = KRW) · qc = USD · `price < entry/20` → 거름(USD 숫자는 약 1/1400 로 **작아진다**).
   - US 포지션(mc = USD) · qc = KRW · `price > max(entry, highWater)×20` → 거름(KRW 숫자는 약 1400 배로 **커진다**). `highWater` 는 그 exit 상태의 고점이 유한 양수일 때만,
     아니면 entry 만(r2 P3-4 — 20 배 넘게 오른 장기 보유의 꼬리표만 틀린 정상 시세를 거르지 않게).
