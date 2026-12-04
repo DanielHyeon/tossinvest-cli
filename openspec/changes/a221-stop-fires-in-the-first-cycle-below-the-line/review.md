@@ -291,7 +291,8 @@ c3 placed=[005930 SELL x10] rows=[stop] cancels=0 pending="BASELINE_BREACH_EXIT"
 - **Pre-Edit 과 다른 두 점**(표시를 `judgeAfterClear` 가 비움, 재판정 횟수 필드 없음)은 리뷰에서 문제없음으로 확인됨.
 - **원장 3판**(rev `4e1ed9aec`, `analysis/mutation/ledger-r3.json`):
   - R1 은 CAUGHT 여야 함.
-  - R7(다시 읽기의 admittedFloorOverlay 생략) · R10(ExitEligible 검사 삭제)은 **동등 — 주기 안에서 바뀔 수 없는 입력**(Manager 처분).
+  - R7(다시 읽기의 admittedFloorOverlay 생략)은 **동등** — 첫 판이 clearTheSymbol 에 닿았다면 overlay 가 없었거나 dropBreachedAdmittedFloor 로 버려졌고,
+    baseline 은 오르기만 하며, 같은 시세면 다시 버려짐(gstack 2차 정정 문구). R10(ExitEligible 검사 삭제)은 **동등 — 주기 안에서 바뀔 수 없는 입력**(Manager 처분).
   - 실행 결과: 무변이 대조 GREEN 뒤 **R1 CAUGHT**(`TestA221AProtectionMismatchOnTheRereadHolds`), R7 · R10 SURVIVED(위 처분대로 동등).
     첫 실행은 세션 종료로 중간에 끊겨 원장 파일이 없었고(실제 worktree `internal/` 은 HEAD 와 같음 확인), 남은 사본을 지우고 같은 rev 로 다시 돌림.
 - **검증**(HEAD `4e1ed9aec` + 이 문서 · issues.md 미커밋):
@@ -299,3 +300,17 @@ c3 placed=[005930 SELL x10] rows=[stop] cancels=0 pending="BASELINE_BREACH_EXIT"
     무태그 rc 0(PASS 51) · `-tags tossos_testseams` rc 0(PASS 53, 태그 시험 `TestA221AProtectionMismatchOnTheRereadHolds` 포함)(`analysis/verify/review-4.3.txt`).
   - `make lint` · `openspec validate --strict` · `check_analysis` 모두 rc 0(required 7 · evidence complete).
 - tasks 4.3 은 gstack review 가 남아 체크하지 않음.
+
+## gstack 리뷰(2차, HEAD 505ae724d) — 통과: BLOCKER 0 · P1 0 · P2 0 · P3 3 · ADVISORY 4
+
+| 항목 | 처분 |
+|---|---|
+| P3-1 spec 재판정 무산 조건에 D2c 없음 | Manager 정정 `629afceab` |
+| P3-2 design D3 격리 문구(NeedsReJudgement) | Manager 정정 `629afceab` |
+| P3-3 proposal 운영 효과 과장 | Manager 정정 `629afceab` + issues I-D(배포 뒤 보류 → 손절 행 쌍 수 측정) |
+| ADV-1 rereadAfterClear 가 workingSet 자격 판정을 손으로 옮겨 적음(짝 강제 없음) | issues I-E — 다음에 workingSet 탈락 갈래를 바꾸는 change 가 대조 구조 시험을 넣을 것 |
+| ADV-2 `judgingAfterClear` 를 defer 로 | 불채택 — 패닉은 recover 가 없어 프로세스 종료라 표지가 남은 채 다음 주기에 닿을 수 없음. issues 한 줄 |
+| ADV-3 M8 CAUGHT 는 seam 시험(재확인 접근자) 하나뿐, 주기 수준 단독 증인 없음 | 원장 표기 유지 · issues 한 줄 |
+| ADV-4 재판정 순서 · 시세 임대 만료 시 HEAD 동작(다음 주기 손절)으로 복귀 | 관찰 |
+| R7 동등 근거 문구 | 정정(위 「구현 적대 리뷰 · 처분」 의 R7 줄) |
+| 게이트 · 계약 편집(계약 시험 넷 · A218 골든 · A163 핀) | 유지 — 정당(리뷰어가 한 가지 이유 「취소 주기 손절」 로만 뒤집혔음을 확인) |

@@ -41,3 +41,18 @@ RECONCILE 확정 하한(applyFloor) 종목에서 치움 뒤 재판정은 취소�
 
 재판정 판에서 낸 발의도 `cycle.Proposed` 에 들어감 — A218 골든 S1-ladder c5 에서 proposed 가 0→1 로 바뀜. `cycle.Judged` · noteJudged · giveback 은
 다시 세지 않음(D5). `Proposed` 를 쓰는 곳은 tracer 합산뿐이라 판정 · 경보에는 영향이 없음.
+
+## I-D — 운영 효과 측정(gstack 2차 P3-3) · 관측 항목
+
+배포 뒤 같은 주기 안의 「보류 행(`working_order_not_cleared`) → 손절 행」 쌍 수를 셈 — a221 이 실제로 앞당긴 손절 수. proposal 의 운영 효과는
+이 측정 전까지 추정임.
+
+## I-E — 다시 읽기의 자격 판정은 workingSet 을 손으로 옮긴 사본(gstack 2차 ADV-1)
+
+`rereadAfterClear`(exit_after_clear.go)는 workingSet 의 탈락 갈래(닫힘 · 수량 0 · ExitEligible · 상태 손상 · 전략 보호 불일치 · 격리 · 정책 신원)를
+옮겨 적었고, 둘의 짝을 강제하는 시험은 없음. 다음에 workingSet 탈락 갈래를 바꾸는 change 가 두 함수의 갈래를 대조하는 구조 시험을 넣을 것.
+
+## 작은 기록(gstack 2차)
+
+- ADV-2 불채택: `judgingAfterClear` 해제를 defer 로 바꾸지 않음 — 판정 중 패닉은 recover 가 없어 프로세스 종료라 표지가 남은 채 이어질 수 없음.
+- ADV-3: M8 의 CAUGHT 증인은 재확인 접근자 시험(5b) 하나뿐 — 주기 수준에서는 D2c 가 가려 단독 증인 없음(원장 표기 유지).
