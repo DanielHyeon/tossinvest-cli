@@ -1,0 +1,167 @@
+package engine_test
+
+// a220 증거 탐침(임시 — 생산 패키지에 커밋하지 않음, change 디렉터리에 .go.txt 사본으로 보관).
+// N2: RATCHET BREAKEVEN · taken 0 에서 r 이 1.0R 을 넘는 주기가 엔진 · 저널 수준에서 격리를 만들고 그 뒤 손절 판정이 멈추는지 잼.
+// 합성 값: KR 005930 · 진입 70000 · 초기 손절 68000(1R = 2000) · 10 주. r = (max(고점, 관측가) − 70000) / 2000.
+
+import (
+	"context"
+	"fmt"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/JungHoonGhae/tossinvest-cli/internal/execgw"
+	"github.com/JungHoonGhae/tossinvest-cli/internal/journal"
+	"github.com/JungHoonGhae/tossinvest-cli/internal/obs"
+)
+
+type a220Step struct {
+	price float64
+	// sellBefore > 0 이면 이 주기 전에 엔진 밖 매도(수동 매도) 체결을 그 수량만큼 기록함.
+	sellBefore float64
+	buyBefore  string
+}
+
+func a220Run(t *testing.T, name string, on bool, ladderPolicy string, steps []a220Step) (quarantined bool, placesAfterQuarantine int) {
+	t.Helper()
+	ctx := context.Background()
+	h := a218Harness(t, on, nil)
+	qty := "10"
+	if strings.HasPrefix(name, "E4") {
+		qty = "6"
+	}
+	p := h.entry("005930", qty, "70000", "68000", "70000")
+	if ladderPolicy != "" {
+		a218Seed(t, h, p, journal.ExitPolicyLadder, ladderPolicy, "70000", "68000", "")
+	}
+	var b strings.Builder
+	fmt.Fprintf(&b, "\n=== %s (toggle=%v policy=%s)\n", name, on, map[bool]string{true: ladderPolicy, false: "RATCHET(default)"}[ladderPolicy != ""])
+	quarantineCycle := -1
+	for i, st := range steps {
+		if st.sellBefore > 0 {
+			intent := fmt.Sprintf("i-manual-%d", i)
+			_, orderID := h.a094RecordSell(intent, st.sellBefore, st.price, journal.StateConfirmed)
+			if _, err := h.journal.RecordFill(ctx, journal.FillObservation{OrderID: orderID, AccountRef: exitAccount, Symbol: "005930",
+				Market: "kr", TradingDay: "2026-03-30", Side: "SELL", State: "CLOSED_FILLED", Terminal: true,
+				Quantity: decimalText(st.sellBefore), FilledQuantity: decimalText(st.sellBefore), AveragePrice: decimalText(st.price),
+				ObservedAt: h.clk.Now().Format(time.RFC3339)}); err != nil {
+				t.Fatalf("manual sell fill: %v", err)
+			}
+			s := h.state(p.ID)
+			fmt.Fprintf(&b, "  [manual SELL %v filled] taken=%s pending=%s\n", st.sellBefore, s.TakenRatioTotal, s.PendingAction)
+		}
+		if st.buyBefore != "" {
+			r2ScaleIn(t, h, i, st.buyBefore, decimalText(st.price))
+			s := h.state(p.ID)
+			cp, _ := h.journal.CurrentPosition(ctx, exitAccount, "kr", "005930")
+			fmt.Fprintf(&b, "  [scale-in BUY %s filled] qty=%s seq=%d(was %d) taken=%s\n", st.buyBefore, cp.Quantity, cp.InstanceSeq, p.InstanceSeq, s.TakenRatioTotal)
+		}
+		before := len(h.submit.places)
+		c := a218Cycle(t, h, "005930", st.price)
+		s := h.state(p.ID)
+		q, active, err := h.journal.ActiveExitSnapshotQuarantine(ctx, p.ID, p.InstanceSeq)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if active && quarantineCycle < 0 {
+			quarantineCycle = i
+		}
+		errText := "nil"
+		if c.Err != nil {
+			errText = c.Err.Error()
+			if len(errText) > 160 {
+				errText = errText[:160] + "…"
+			}
+		}
+		newPlaces := len(h.submit.places) - before
+		var placed []string
+		for _, pl := range h.submit.places[before:] {
+			placed = append(placed, fmt.Sprintf("%s x%v @%v", pl.Intent.Side, pl.Intent.Quantity, pl.Intent.Price))
+		}
+		if quarantineCycle >= 0 && i > quarantineCycle {
+			placesAfterQuarantine += newPlaces
+		}
+		fmt.Fprintf(&b, "  cycle %d price=%v r=%.3f | proposed=%d newPlaces=%d %v | level=%s rung=%d baseline=%s hw=%s taken=%s pending=%s | quarantine=%v",
+			i+1, st.price, (st.price-70000)/2000, c.Proposed, newPlaces, placed, s.RatchetLevel, s.ActiveRung, s.Baseline, s.HighWater, s.TakenRatioTotal, s.PendingAction, active)
+		if active {
+			fmt.Fprintf(&b, "(v%d reason=%s selector_rev=%d evidence=%q)", q.Version, q.Reason, q.SelectorRevision, q.Evidence)
+		}
+		fmt.Fprintf(&b, " | alerts quarantined=%d refused=%d | err=%s\n",
+			h.alerts.count(obs.EventExitSnapshotQuarantined), h.alerts.count(obs.EventExitJudgementRefused), errText)
+	}
+	for _, e := range h.alerts.events {
+		if e.Type == obs.EventExitSnapshotQuarantined || e.Type == obs.EventExitJudgementRefused {
+			fmt.Fprintf(&b, "  alert %s title=%q\n", e.Type, e.Title)
+		}
+	}
+	fmt.Fprintf(&b, "  verdict: quarantined=%v firstQuarantineCycle=%d placesAfterQuarantine=%d\n", quarantineCycle >= 0, quarantineCycle+1, placesAfterQuarantine)
+	t.Log(b.String())
+	return quarantineCycle >= 0, placesAfterQuarantine
+}
+
+func TestA220R2Probe(t *testing.T) {
+	type tc struct {
+		name   string
+		on     bool
+		ladder string
+		steps  []a220Step
+		wantQ  bool
+	}
+	s := func(prices ...float64) []a220Step {
+		out := make([]a220Step, len(prices))
+		for i, p := range prices {
+			out[i] = a220Step{price: p}
+		}
+		return out
+	}
+	cases := []tc{
+		{"E1 N2 OFF", false, "", s(71700, 71800, 72100, 69000, 67000), false},
+		{"E1b N2 ON", true, "", s(71700, 71800, 72100, 69000, 67000), false},
+		{"E2 N2b OFF", false, "", []a220Step{{price: 71700}, {price: 71800}, {price: 71850, sellBefore: 2}, {price: 69000}, {price: 67000}}, false},
+		{"E2on N2b ON", true, "", []a220Step{{price: 71700}, {price: 71800}, {price: 71850, sellBefore: 2}, {price: 69000}, {price: 67000}}, false},
+		{"E3 N2c OFF", false, "", []a220Step{{price: 71200}, {price: 71240, sellBefore: 3}, {price: 67500}}, false},
+		{"E3on N2c ON", true, "", []a220Step{{price: 71200}, {price: 71240, sellBefore: 3}, {price: 67500}}, false},
+		{"E3b OFF", false, "", []a220Step{{price: 71200}, {price: 71240, sellBefore: 2}, {price: 67500}}, false},
+		{"E4 11b OFF: qty6 BE r.85, scale-in 1 -> r.875, 69000, 67000", false, "", []a220Step{{price: 71700}, {price: 71750, buyBefore: "1"}, {price: 69000}, {price: 67000}}, true},
+		{"E4on 11b ON", true, "", []a220Step{{price: 71700}, {price: 71750, buyBefore: "1"}, {price: 69000}, {price: 67000}}, true},
+		{"C6 OFF", false, "", s(72100, 69000, 67000), false},
+	}
+	for _, c := range cases {
+		q, after := a220Run(t, c.name, c.on, c.ladder, c.steps)
+		if q != c.wantQ {
+			t.Errorf("%s: quarantined=%v, want %v", c.name, q, c.wantQ)
+		}
+		if q && after != 0 {
+			t.Errorf("%s: %d orders placed after the quarantine", c.name, after)
+		}
+	}
+}
+
+func r2ScaleIn(t *testing.T, h *exitHarness, i int, quantity, price string) {
+	t.Helper()
+	ctx := context.Background()
+	limits, err := execgw.EncodeLimits(execgw.Limits{
+		MaxQuantity: execgw.Bound(1000), MaxNotional: execgw.Bound(1e9),
+		MaxTotalExposure: execgw.Bound(1e9), MaxDailyLossAmount: execgw.Bound(1e6),
+		MaxDailyLossRatio: execgw.Bound(0.02), Currency: "KRW",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	decisionID := fmt.Sprintf("d-scale-%d", i)
+	if _, err := h.journal.RecordDecision(ctx, journal.DecisionRequest{
+		ID: decisionID, AccountRef: exitAccount, SafetyClass: journal.SafetyClassExposureRaising, Kind: journal.KindPlace,
+		Preimage: journal.RiskIntent{AccountRef: exitAccount, Market: "kr", Symbol: "005930", Side: "BUY",
+			Quantity: quantity, EntryPrice: price, StopPrice: "68000", TargetPrice: "999999", PolicyVersion: "test/v1"},
+		LimitsJSON: limits, Nonce: "nonce-" + decisionID, IssuedAt: h.clk.Now(), ExpiresAt: h.clk.Now().Add(time.Hour),
+	}); err != nil {
+		t.Fatalf("RecordDecision(scale): %v", err)
+	}
+	orderID := h.place(decisionID, journal.SafetyClassExposureRaising, "005930", "BUY", quantity, price)
+	if _, err := h.journal.RecordFill(ctx, journal.FillObservation{OrderID: orderID, Symbol: "005930", Market: "kr",
+		State: "CLOSED_FILLED", Terminal: true, Quantity: quantity, FilledQuantity: quantity, AveragePrice: price,
+		ObservedAt: h.clk.Now().Format(time.RFC3339)}); err != nil {
+		t.Fatalf("RecordFill(scale): %v", err)
+	}
+}

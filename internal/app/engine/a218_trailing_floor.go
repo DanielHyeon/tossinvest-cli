@@ -152,8 +152,8 @@ func trailingFloorWatermark(m managed, quote observedQuote, breakEven string, ma
 // trailingFloorMustYield 는 하한을 넣은 평가 결과로 그 주기에 하한을 빼야 하는지 판정함(design D3 — 하한은 발의 없는 주기에만 커밋).
 //
 //	(a) 실행 가능한 발의가 있음(보호 발의 · rung 승격 익절) — 하한 없이도 같은 발의가 나오므로 그 주기는 OFF 와 같이 무장함.
-//	(b) 같은 저장 line 과 그 평가를 복구 선택에 넣으면 거부됨(RATCHET BREAKEVEN · 부분익절 전 — 다음 라인 Partial 의
-//	    NextProtection 이 보호선을 따라감, 그리고 OFF 에도 거부되는 1.0R 통과 주기). 저널 tx 와 같은 입력(같은 열 · 같은 디코더).
+//	(b) 같은 저장 line 과 그 평가를 복구 선택에 넣으면 거부됨(BREAKEVEN 같은 목표 · 다른 다음 보호선 — Partial 후보의
+//	    보호선이 하한을 따라감; 1.0R 통과 주기는 a220 부터 거부되지 않음). 저널 tx 와 같은 입력(같은 열 · 같은 디코더).
 func (o *ExitObserver) trailingFloorMustYield(m managed, snapshot exitpolicy.ExitLineSnapshot) bool {
 	if !m.trailing.raised {
 		return false

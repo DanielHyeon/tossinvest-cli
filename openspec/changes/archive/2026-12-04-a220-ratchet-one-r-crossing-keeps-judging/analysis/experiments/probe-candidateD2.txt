@@ -1,0 +1,105 @@
+=== RUN   TestA220Probe
+    zz_a220_probe_test.go:128: 
+        === E1 N2 OFF: BE r.85 -> .90 -> 1.05 cross, then 69000, 67000 (toggle=false policy=RATCHET(default))
+          cycle 1 price=71700 r=0.850 | proposed=0 newPlaces=0 [] | level=BREAKEVEN rung=-1 baseline=70351.40562248995 hw=71700 taken=0 pending= | quarantine=false | alerts quarantined=0 refused=0 | err=nil
+          cycle 2 price=71800 r=0.900 | proposed=0 newPlaces=0 [] | level=BREAKEVEN rung=-1 baseline=70351.40562248995 hw=71800 taken=0 pending= | quarantine=false | alerts quarantined=0 refused=0 | err=nil
+          cycle 3 price=72100 r=1.050 | proposed=1 newPlaces=1 [sell x4 @72100] | level=BREAKEVEN rung=-1 baseline=70351.40562248995 hw=72100 taken=0 pending=RATCHET_PARTIAL | quarantine=false | alerts quarantined=0 refused=0 | err=nil
+          cycle 4 price=69000 r=-0.500 | proposed=0 newPlaces=0 [] | level=BREAKEVEN rung=-1 baseline=70351.40562248995 hw=72100 taken=0 pending= | quarantine=false | alerts quarantined=0 refused=0 | err=nil
+          cycle 5 price=67000 r=-1.500 | proposed=1 newPlaces=1 [sell x10 @67000] | level=BREAKEVEN rung=-1 baseline=70351.40562248995 hw=72100 taken=0 pending=BASELINE_BREACH_EXIT | quarantine=false | alerts quarantined=0 refused=0 | err=nil
+          verdict: quarantined=false firstQuarantineCycle=0 placesAfterQuarantine=0
+        
+    zz_a220_probe_test.go:130: E1 N2 OFF: BE r.85 -> .90 -> 1.05 cross, then 69000, 67000: quarantined=false, want true
+    zz_a220_probe_test.go:128: 
+        === E1b N2 ON(a218 toggle): same path (toggle=true policy=RATCHET(default))
+          cycle 1 price=71700 r=0.850 | proposed=0 newPlaces=0 [] | level=BREAKEVEN rung=-1 baseline=70351.40562248995 hw=71700 taken=0 pending= | quarantine=false | alerts quarantined=0 refused=0 | err=nil
+          cycle 2 price=71800 r=0.900 | proposed=0 newPlaces=0 [] | level=BREAKEVEN rung=-1 baseline=70351.40562248995 hw=71800 taken=0 pending= | quarantine=false | alerts quarantined=0 refused=0 | err=nil
+          cycle 3 price=72100 r=1.050 | proposed=1 newPlaces=1 [sell x4 @72100] | level=BREAKEVEN rung=-1 baseline=70351.40562248995 hw=72100 taken=0 pending=RATCHET_PARTIAL | quarantine=false | alerts quarantined=0 refused=0 | err=nil
+          cycle 4 price=69000 r=-0.500 | proposed=0 newPlaces=0 [] | level=BREAKEVEN rung=-1 baseline=70351.40562248995 hw=72100 taken=0 pending= | quarantine=false | alerts quarantined=0 refused=0 | err=nil
+          cycle 5 price=67000 r=-1.500 | proposed=1 newPlaces=1 [sell x10 @67000] | level=BREAKEVEN rung=-1 baseline=70351.40562248995 hw=72100 taken=0 pending=BASELINE_BREACH_EXIT | quarantine=false | alerts quarantined=0 refused=0 | err=nil
+          verdict: quarantined=false firstQuarantineCycle=0 placesAfterQuarantine=0
+        
+    zz_a220_probe_test.go:130: E1b N2 ON(a218 toggle): same path: quarantined=false, want true
+    zz_a220_probe_test.go:128: 
+        === E2 N2b OFF: BE r.90 then manual SELL 2 -> r.925, then 69000 (toggle=false policy=RATCHET(default))
+          cycle 1 price=71700 r=0.850 | proposed=0 newPlaces=0 [] | level=BREAKEVEN rung=-1 baseline=70351.40562248995 hw=71700 taken=0 pending= | quarantine=false | alerts quarantined=0 refused=0 | err=nil
+          cycle 2 price=71800 r=0.900 | proposed=0 newPlaces=0 [] | level=BREAKEVEN rung=-1 baseline=70351.40562248995 hw=71800 taken=0 pending= | quarantine=false | alerts quarantined=0 refused=0 | err=nil
+          [manual SELL 2 filled] taken=0.2 pending=
+          cycle 3 price=71850 r=0.925 | proposed=0 newPlaces=0 [] | level=BREAKEVEN rung=-1 baseline=70351.40562248995 hw=71850 taken=0.2 pending= | quarantine=false | alerts quarantined=0 refused=0 | err=nil
+          cycle 4 price=69000 r=-0.500 | proposed=1 newPlaces=1 [sell x8 @69000] | level=BREAKEVEN rung=-1 baseline=70351.40562248995 hw=71850 taken=0.2 pending=BASELINE_BREACH_EXIT | quarantine=false | alerts quarantined=0 refused=0 | err=nil
+          cycle 5 price=67000 r=-1.500 | proposed=0 newPlaces=0 [] | level=BREAKEVEN rung=-1 baseline=70351.40562248995 hw=71850 taken=0.2 pending=BASELINE_BREACH_EXIT | quarantine=false | alerts quarantined=0 refused=0 | err=nil
+          verdict: quarantined=false firstQuarantineCycle=0 placesAfterQuarantine=0
+        
+    zz_a220_probe_test.go:130: E2 N2b OFF: BE r.90 then manual SELL 2 -> r.925, then 69000: quarantined=false, want true
+    zz_a220_probe_test.go:128: 
+        === E3 N2c OFF: HALF_RISK r.60 then manual SELL 3 (qty 10->7) -> r.62, then 67500 (toggle=false policy=RATCHET(default))
+          cycle 1 price=71200 r=0.600 | proposed=0 newPlaces=0 [] | level=HALF_RISK rung=-1 baseline=69000 hw=71200 taken=0 pending= | quarantine=false | alerts quarantined=0 refused=0 | err=nil
+          [manual SELL 3 filled] taken=0.3 pending=
+          cycle 2 price=71240 r=0.620 | proposed=0 newPlaces=0 [] | level=HALF_RISK rung=-1 baseline=69000 hw=71240 taken=0.3 pending= | quarantine=false | alerts quarantined=0 refused=0 | err=nil
+          cycle 3 price=67500 r=-1.250 | proposed=1 newPlaces=1 [sell x7 @67500] | level=HALF_RISK rung=-1 baseline=69000 hw=71240 taken=0.3 pending=BASELINE_BREACH_EXIT | quarantine=false | alerts quarantined=0 refused=0 | err=nil
+          verdict: quarantined=false firstQuarantineCycle=0 placesAfterQuarantine=0
+        
+    zz_a220_probe_test.go:130: E3 N2c OFF: HALF_RISK r.60 then manual SELL 3 (qty 10->7) -> r.62, then 67500: quarantined=false, want true
+    zz_a220_probe_test.go:128: 
+        === E3b control OFF: HALF_RISK r.60 then manual SELL 2 (qty 10->8, same break-even string) -> r.62, then 67500 (toggle=false policy=RATCHET(default))
+          cycle 1 price=71200 r=0.600 | proposed=0 newPlaces=0 [] | level=HALF_RISK rung=-1 baseline=69000 hw=71200 taken=0 pending= | quarantine=false | alerts quarantined=0 refused=0 | err=nil
+          [manual SELL 2 filled] taken=0.2 pending=
+          cycle 2 price=71240 r=0.620 | proposed=0 newPlaces=0 [] | level=HALF_RISK rung=-1 baseline=69000 hw=71240 taken=0.2 pending= | quarantine=false | alerts quarantined=0 refused=0 | err=nil
+          cycle 3 price=67500 r=-1.250 | proposed=1 newPlaces=1 [sell x8 @67500] | level=HALF_RISK rung=-1 baseline=69000 hw=71240 taken=0.2 pending=BASELINE_BREACH_EXIT | quarantine=false | alerts quarantined=0 refused=0 | err=nil
+          verdict: quarantined=false firstQuarantineCycle=0 placesAfterQuarantine=0
+        
+    zz_a220_probe_test.go:128: 
+        === C1 control OFF: BE r.85 -> .90 -> .95 (no cross), then 69000 (toggle=false policy=RATCHET(default))
+          cycle 1 price=71700 r=0.850 | proposed=0 newPlaces=0 [] | level=BREAKEVEN rung=-1 baseline=70351.40562248995 hw=71700 taken=0 pending= | quarantine=false | alerts quarantined=0 refused=0 | err=nil
+          cycle 2 price=71800 r=0.900 | proposed=0 newPlaces=0 [] | level=BREAKEVEN rung=-1 baseline=70351.40562248995 hw=71800 taken=0 pending= | quarantine=false | alerts quarantined=0 refused=0 | err=nil
+          cycle 3 price=71900 r=0.950 | proposed=0 newPlaces=0 [] | level=BREAKEVEN rung=-1 baseline=70351.40562248995 hw=71900 taken=0 pending= | quarantine=false | alerts quarantined=0 refused=0 | err=nil
+          cycle 4 price=69000 r=-0.500 | proposed=1 newPlaces=1 [sell x10 @69000] | level=BREAKEVEN rung=-1 baseline=70351.40562248995 hw=71900 taken=0 pending=BASELINE_BREACH_EXIT | quarantine=false | alerts quarantined=0 refused=0 | err=nil
+          verdict: quarantined=false firstQuarantineCycle=0 placesAfterQuarantine=0
+        
+    zz_a220_probe_test.go:128: 
+        === C2 control OFF: HALF_RISK r.60 -> 1.05 (level changes in the same cycle) (toggle=false policy=RATCHET(default))
+          cycle 1 price=71200 r=0.600 | proposed=0 newPlaces=0 [] | level=HALF_RISK rung=-1 baseline=69000 hw=71200 taken=0 pending= | quarantine=false | alerts quarantined=0 refused=0 | err=nil
+          cycle 2 price=72100 r=1.050 | proposed=1 newPlaces=1 [sell x4 @72100] | level=BREAKEVEN rung=-1 baseline=70351.40562248995 hw=72100 taken=0 pending=RATCHET_PARTIAL | quarantine=false | alerts quarantined=0 refused=0 | err=nil
+          verdict: quarantined=false firstQuarantineCycle=0 placesAfterQuarantine=0
+        
+    zz_a220_probe_test.go:128: 
+        === C3 control OFF: BE r.90 -> 1.50 (BE -> PARTIAL_LOCK skip) (toggle=false policy=RATCHET(default))
+          cycle 1 price=71700 r=0.850 | proposed=0 newPlaces=0 [] | level=BREAKEVEN rung=-1 baseline=70351.40562248995 hw=71700 taken=0 pending= | quarantine=false | alerts quarantined=0 refused=0 | err=nil
+          cycle 2 price=71800 r=0.900 | proposed=0 newPlaces=0 [] | level=BREAKEVEN rung=-1 baseline=70351.40562248995 hw=71800 taken=0 pending= | quarantine=false | alerts quarantined=0 refused=0 | err=nil
+          cycle 3 price=73000 r=1.500 | proposed=1 newPlaces=1 [sell x4 @73000] | level=PARTIAL_LOCK rung=-1 baseline=70600 hw=73000 taken=0 pending=RATCHET_PARTIAL | quarantine=false | alerts quarantined=0 refused=0 | err=nil
+          verdict: quarantined=false firstQuarantineCycle=0 placesAfterQuarantine=0
+        
+    zz_a220_probe_test.go:128: 
+        === C4 control OFF: first observation at r 1.05 (no saved line at BE) (toggle=false policy=RATCHET(default))
+          cycle 1 price=72100 r=1.050 | proposed=1 newPlaces=1 [sell x4 @72100] | level=BREAKEVEN rung=-1 baseline=70351.40562248995 hw=72100 taken=0 pending=RATCHET_PARTIAL | quarantine=false | alerts quarantined=0 refused=0 | err=nil
+          verdict: quarantined=false firstQuarantineCycle=0 placesAfterQuarantine=0
+        
+    zz_a220_probe_test.go:128: 
+        === C5 control OFF: HALF_RISK r.6 -> PARTIAL_LOCK r1.25 -> PROFIT_LOCK r2.1 (toggle=false policy=RATCHET(default))
+          cycle 1 price=71200 r=0.600 | proposed=0 newPlaces=0 [] | level=HALF_RISK rung=-1 baseline=69000 hw=71200 taken=0 pending= | quarantine=false | alerts quarantined=0 refused=0 | err=nil
+          cycle 2 price=72500 r=1.250 | proposed=1 newPlaces=1 [sell x4 @72500] | level=PARTIAL_LOCK rung=-1 baseline=70600 hw=72500 taken=0 pending=RATCHET_PARTIAL | quarantine=false | alerts quarantined=0 refused=0 | err=nil
+          cycle 3 price=74200 r=2.100 | proposed=0 newPlaces=0 [] | level=PROFIT_LOCK rung=-1 baseline=71600 hw=74200 taken=0 pending=RATCHET_PARTIAL | quarantine=false | alerts quarantined=0 refused=0 | err=nil
+          verdict: quarantined=false firstQuarantineCycle=0 placesAfterQuarantine=0
+        
+    zz_a220_probe_test.go:128: 
+        === C6 control OFF: first observation r 1.05 (partial pending), then 69000, 67000 (toggle=false policy=RATCHET(default))
+          cycle 1 price=72100 r=1.050 | proposed=1 newPlaces=1 [sell x4 @72100] | level=BREAKEVEN rung=-1 baseline=70351.40562248995 hw=72100 taken=0 pending=RATCHET_PARTIAL | quarantine=false | alerts quarantined=0 refused=0 | err=nil
+          cycle 2 price=69000 r=-0.500 | proposed=0 newPlaces=0 [] | level=BREAKEVEN rung=-1 baseline=70351.40562248995 hw=72100 taken=0 pending= | quarantine=false | alerts quarantined=0 refused=0 | err=nil
+          cycle 3 price=67000 r=-1.500 | proposed=1 newPlaces=1 [sell x10 @67000] | level=BREAKEVEN rung=-1 baseline=70351.40562248995 hw=72100 taken=0 pending=BASELINE_BREACH_EXIT | quarantine=false | alerts quarantined=0 refused=0 | err=nil
+          verdict: quarantined=false firstQuarantineCycle=0 placesAfterQuarantine=0
+        
+    zz_a220_probe_test.go:128: 
+        === L1 control OFF: LADDER HYBRID_50 rising through rungs (toggle=false policy=COMMON_LADDER_HYBRID_50)
+          cycle 1 price=70500 r=0.250 | proposed=0 newPlaces=0 [] | level=NONE rung=-1 baseline=68000 hw=70500 taken=0 pending= | quarantine=false | alerts quarantined=0 refused=0 | err=nil
+          cycle 2 price=71000 r=0.500 | proposed=0 newPlaces=0 [] | level=NONE rung=-1 baseline=68000 hw=71000 taken=0 pending= | quarantine=false | alerts quarantined=0 refused=0 | err=nil
+          cycle 3 price=71500 r=0.750 | proposed=0 newPlaces=0 [] | level=NONE rung=0 baseline=70000 hw=71500 taken=0 pending= | quarantine=false | alerts quarantined=0 refused=0 | err=nil
+          cycle 4 price=72000 r=1.000 | proposed=0 newPlaces=0 [] | level=NONE rung=0 baseline=70000 hw=72000 taken=0 pending= | quarantine=false | alerts quarantined=0 refused=0 | err=nil
+          cycle 5 price=72500 r=1.250 | proposed=1 newPlaces=1 [sell x2 @72500] | level=NONE rung=1 baseline=70840 hw=72500 taken=0 pending=LADDER_PARTIAL | quarantine=false | alerts quarantined=0 refused=0 | err=nil
+          cycle 6 price=73360 r=1.680 | proposed=0 newPlaces=0 [] | level=NONE rung=2 baseline=71750 hw=73360 taken=0 pending=LADDER_PARTIAL | quarantine=false | alerts quarantined=0 refused=0 | err=nil
+          cycle 7 price=74000 r=2.000 | proposed=0 newPlaces=0 [] | level=NONE rung=2 baseline=71750 hw=74000 taken=0 pending=LADDER_PARTIAL | quarantine=false | alerts quarantined=0 refused=0 | err=nil
+          cycle 8 price=75000 r=2.500 | proposed=0 newPlaces=0 [] | level=NONE rung=3 baseline=72660 hw=75000 taken=0 pending=LADDER_PARTIAL | quarantine=false | alerts quarantined=0 refused=0 | err=nil
+          verdict: quarantined=false firstQuarantineCycle=0 placesAfterQuarantine=0
+        
+--- FAIL: TestA220Probe (4.99s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	4.996s
+FAIL

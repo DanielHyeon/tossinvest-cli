@@ -1,0 +1,12 @@
+HEAD 0b32c619b355b81b2b02b0e7ff8c609a48cdbf4b
+worktree sha before {'internal/exitpolicy/recovery.go': '2c534800de584319ef216aad05cbe68640cd9df5f9186efb55339cc6bd328bf1', 'internal/journal/exit_snapshot.go': '54122a55c1258c1ec7ba562b98a2ce09ab93ac76ed829f5ef6c39522c352546d'}
+copy mutcopy-702946
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy	0.010s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	1.154s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	7.289s
+control ok=True failed=[]
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy	0.006s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	1.364s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	7.904s
+M13 SURVIVED failed=[]
+worktree sha after {'internal/exitpolicy/recovery.go': '2c534800de584319ef216aad05cbe68640cd9df5f9186efb55339cc6bd328bf1', 'internal/journal/exit_snapshot.go': '54122a55c1258c1ec7ba562b98a2ce09ab93ac76ed829f5ef6c39522c352546d'}

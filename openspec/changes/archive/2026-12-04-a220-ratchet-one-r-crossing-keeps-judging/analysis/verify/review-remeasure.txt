@@ -1,0 +1,55 @@
+2026-12-04T13:48:29+09:00
+b80ec548402b4215760570e3ca4cf10d47100156
+## exitpolicy full untagged
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy	0.224s
+rc_ep_untagged=0
+## exitpolicy full tagged
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy	0.218s
+rc_ep_tagged=0
+## selected untagged -run ^(TestA220|TestRecovery|TestEqualStage|TestFirstRung|TestARecomputation|TestCrossedAxes|TestAnUnranked|TestRatchetLevelRanking|TestASupersededQuarantine|TestAQuarantineThisSelector|TestTheFirstRungActivation|TestAGenuinelyAmbiguous|TestExitSnapshotPersists|TestA218Ratchet|TestA219USRatchet)
+--- PASS: TestTheFirstRungActivationIsRecordedRatherThanQuarantined (0.29s)
+--- PASS: TestAGenuinelyAmbiguousJudgementIsStillQuarantined (0.35s)
+--- PASS: TestA220ForgedAheadSavedLineIsRefusedBeforeSelection (0.33s)
+--- PASS: TestExitSnapshotPersistsWholeRecoveryCandidates (0.57s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	1.549s
+--- PASS: TestASupersededQuarantineIsReJudgedAndReleased (0.45s)
+--- PASS: TestAQuarantineThisSelectorWroteIsStillSkipped (0.44s)
+--- PASS: TestA218RatchetBreakevenStageCommitsWithoutTheFloor (0.50s)
+    a218_trailing_floor_test.go:212: OFF quarantined=false (evidence3 N2)
+--- PASS: TestA218RatchetPartialCrossingMatchesOff (0.91s)
+--- PASS: TestA218RatchetHalfRiskAndPartialLockTakeTheFloor (0.40s)
+--- PASS: TestA219USRatchetBreakevenStageCommitsWithoutTheFloor (0.94s)
+--- PASS: TestA220OneRCrossingKeepsJudging (1.83s)
+--- PASS: TestA220ManualSellsInTheSameStageKeepJudging (2.50s)
+--- PASS: TestA220ScaleInBreakEvenRiseIsStillQuarantinedLoudly (0.71s)
+--- PASS: TestA220ForgedAheadSavedLineIsRefusedLoudly (0.34s)
+--- PASS: TestA220RevisionTwoQuarantineIsReJudgedAndReleased (0.81s)
+--- PASS: TestRecoveryRunsBeforeAnyLoopStarts (0.00s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	9.834s
+rc_sel_untagged=0
+## selected tagged
+--- PASS: TestTheFirstRungActivationIsRecordedRatherThanQuarantined (0.31s)
+--- PASS: TestAGenuinelyAmbiguousJudgementIsStillQuarantined (0.43s)
+--- PASS: TestA220ForgedAheadSavedLineIsRefusedBeforeSelection (0.32s)
+--- PASS: TestExitSnapshotPersistsWholeRecoveryCandidates (0.30s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	1.365s
+--- PASS: TestASupersededQuarantineIsReJudgedAndReleased (0.38s)
+--- PASS: TestAQuarantineThisSelectorWroteIsStillSkipped (0.26s)
+--- PASS: TestA218RatchetBreakevenStageCommitsWithoutTheFloor (0.35s)
+    a218_trailing_floor_test.go:212: OFF quarantined=false (evidence3 N2)
+--- PASS: TestA218RatchetPartialCrossingMatchesOff (0.68s)
+--- PASS: TestA218RatchetHalfRiskAndPartialLockTakeTheFloor (0.31s)
+--- PASS: TestA219USRatchetBreakevenStageCommitsWithoutTheFloor (0.56s)
+--- PASS: TestA220OneRCrossingKeepsJudging (1.90s)
+--- PASS: TestA220ManualSellsInTheSameStageKeepJudging (2.39s)
+--- PASS: TestA220ScaleInBreakEvenRiseIsStillQuarantinedLoudly (0.74s)
+--- PASS: TestA220ForgedAheadSavedLineIsRefusedLoudly (0.35s)
+--- PASS: TestA220RevisionTwoQuarantineIsReJudgedAndReleased (0.75s)
+--- PASS: TestRecoveryRunsBeforeAnyLoopStarts (0.00s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	8.671s
+rc_sel_tagged=0
+2026-12-04T13:48:54+09:00

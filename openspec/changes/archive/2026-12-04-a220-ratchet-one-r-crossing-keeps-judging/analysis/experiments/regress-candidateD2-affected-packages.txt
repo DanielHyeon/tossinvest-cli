@@ -1,0 +1,57 @@
+# a220 1.3(d) — D2 사본(copyD2 = HEAD go.mod go.sum internal cmd + candidateD2.diff) 영향 패키지 전체
+# 명령: rtk proxy go test -count=1 -timeout 60m -skip 'TestA220' ./internal/exitpolicy/... ./internal/exitquarantine/... ./internal/journal/... ./internal/app/engine/... ./internal/console/... ./cmd/tossctl/...
+# 원문 로그: scratchpad a220/d-census-D2.log (worktree 밖) — 아래는 ok/FAIL/--- FAIL 줄과 실패 메시지 줄을 그대로 뽑은 것
+--- FAIL: TestRecoveryRefusesCrossedAxesAndPolicyDrift (0.00s)
+    recovery_test.go:62: derived-line error = <nil>, want identity mismatch
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy	0.550s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/exitquarantine	0.009s
+--- FAIL: TestA087ExitSlippageQueryBindsTheDecisionPriceToItsOwnFill (0.40s)
+    a087_exit_slippage_query_test.go:109: exit_slippage.sql: found [], want exactly one
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/journal	1043.711s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	876.552s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/console	119.762s
+--- FAIL: TestContainerImagePinsEntrypointExecutableMode (0.00s)
+    container_image_static_test.go:12: open ../../Dockerfile: no such file or directory
+--- FAIL: TestTheEngineProcessPatternMatchesTheAutostartScript (0.00s)
+    engineproc_test.go:702: reading ../../tools/engine-autostart.sh: open ../../tools/engine-autostart.sh: no such file or directory
+--- FAIL: TestTheRestartCapMatchesTheAutostartScript (0.00s)
+    engineproc_test.go:719: reading ../../tools/engine-autostart.sh: open ../../tools/engine-autostart.sh: no such file or directory
+--- FAIL: TestTheStalenessWindowMatchesTheAutostartScript (0.00s)
+    engineproc_test.go:732: reading ../../tools/engine-autostart.sh: open ../../tools/engine-autostart.sh: no such file or directory
+--- FAIL: TestTheScriptIsPreparedAndNotInstalled (0.00s)
+    engineproc_test.go:751: reading ../../tools/engine-autostart.sh: open ../../tools/engine-autostart.sh: no such file or directory
+--- FAIL: TestComposeDeploysHTTPAPISeparatelyOnVPNWithoutAutostart (0.00s)
+    httpapi_static_test.go:72: open ../../compose.yaml: no such file or directory
+--- FAIL: TestRenewalTimerServiceUsesTheOptInFlagAndDoesNotMaskFailure (0.00s)
+    soak_test.go:582: read renewal service template: open ../../deploy/systemd/tossos-attest.service: no such file or directory
+FAIL	github.com/JungHoonGhae/tossinvest-cli/cmd/tossctl	77.320s
+rc=1
+2026-12-04T11:43:06+09:00
+2026-12-04T12:00:35+09:00
+
+# 통제: HEAD 사본(같은 git archive, 후보 diff 없음)에서 위 실패 9 개만 다시 실행
+--- FAIL: TestA087ExitSlippageQueryBindsTheDecisionPriceToItsOwnFill (0.50s)
+    a087_exit_slippage_query_test.go:109: exit_slippage.sql: found [], want exactly one
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/journal	0.502s
+--- FAIL: TestContainerImagePinsEntrypointExecutableMode (0.00s)
+    container_image_static_test.go:12: open ../../Dockerfile: no such file or directory
+--- FAIL: TestTheEngineProcessPatternMatchesTheAutostartScript (0.00s)
+    engineproc_test.go:702: reading ../../tools/engine-autostart.sh: open ../../tools/engine-autostart.sh: no such file or directory
+--- FAIL: TestTheRestartCapMatchesTheAutostartScript (0.00s)
+    engineproc_test.go:719: reading ../../tools/engine-autostart.sh: open ../../tools/engine-autostart.sh: no such file or directory
+--- FAIL: TestTheStalenessWindowMatchesTheAutostartScript (0.00s)
+    engineproc_test.go:732: reading ../../tools/engine-autostart.sh: open ../../tools/engine-autostart.sh: no such file or directory
+--- FAIL: TestTheScriptIsPreparedAndNotInstalled (0.00s)
+    engineproc_test.go:751: reading ../../tools/engine-autostart.sh: open ../../tools/engine-autostart.sh: no such file or directory
+--- FAIL: TestComposeDeploysHTTPAPISeparatelyOnVPNWithoutAutostart (0.00s)
+    httpapi_static_test.go:72: open ../../compose.yaml: no such file or directory
+--- FAIL: TestRenewalTimerServiceUsesTheOptInFlagAndDoesNotMaskFailure (0.00s)
+    soak_test.go:582: read renewal service template: open ../../deploy/systemd/tossos-attest.service: no such file or directory
+FAIL	github.com/JungHoonGhae/tossinvest-cli/cmd/tossctl	0.012s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy	0.002s
+
+# 태그 파일 시험: 세 패키지의 //go:build tossos_testseams _test.go 에 정의된 시험만(journal 3 파일 19 · engine 54 파일 252 · cmd/tossctl 5 파일 13) -tags tossos_testseams -run 이름목록, D2 사본
+# exitpolicy · console · exitquarantine 는 태그 시험 파일 0. 원문: scratchpad a220/d-census-D2-tagged.log
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	8.524s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	85.764s
+ok  	github.com/JungHoonGhae/tossinvest-cli/cmd/tossctl	1.380s

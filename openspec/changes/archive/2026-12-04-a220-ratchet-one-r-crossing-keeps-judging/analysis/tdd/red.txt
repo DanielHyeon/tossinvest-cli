@@ -1,0 +1,66 @@
+# a220 3.1 RED — 생산 코드 무편집(HEAD 1e4ce6679, recovery.go = base 8faf9fbd6 바이트), 새 시험 3 파일 + TestRecoveryRefusesCrossedAxesAndPolicyDrift 편집 뒤
+# 명령: rtk proxy go test -count=1 -v -run '^(TestA220|TestRecoveryRefusesCrossedAxesAndPolicyDrift$)' ./internal/exitpolicy/
+#       rtk proxy go test -count=1 -v -run '^TestA220' ./internal/journal/
+#       rtk proxy go test -count=1 -v -timeout 30m -run '^TestA220' ./internal/app/engine/
+#
+# 분류(design 「시험」 번호):
+#  RED(결함을 잼 — FAIL 이어야 함): 1 TestA220SameStageForwardTargetIsAForwardMove · 2 TestA220SameStageRetreatingTargetWithHigherWaterIsAmbiguous
+#    · 3 TestA220EmptyNextTargetIsTheLastLine · 4 TestA220HalfRiskBreakEvenDigitsDoNotQuarantine · 6b TestA220SameStageRetreatingTargetAloneKeepsTheSavedCandidate
+#    · 8 TestRecoveryRefusesCrossedAxesAndPolicyDrift · 9 TestA220OneRCrossingKeepsJudging · 11 TestA220ManualSellsInTheSameStageKeepJudging
+#    · 12 TestA220RevisionTwoQuarantineIsReJudgedAndReleased
+#  RED 아님(이유):
+#    5 TestA220BreakevenSameTargetDifferentProtectionIsStillRefused — 불변식 고정(BREAKEVEN 거부 유지). M4 · M6 이 잡아야 함.
+#    6 TestA220LevelNoneAndRungPairsKeepRefusingDifferentNextLines — 불변식 고정(NONE · rung 쌍). M8 · M10 · M12 가 잡아야 함.
+#    7 TestA220IdentityAndUnparseableInputsAreStillRefused — 불변식 고정(identity · level · 해석 불가 목표).
+#    10 TestA220ForgedAheadSavedLineIsRefusedLoudly(엔진) · TestA220ForgedAheadSavedLineIsRefusedBeforeSelection(저널) — 기존 derivation 방어 고정. M9 가 잡아야 함.
+#    11b TestA220ScaleInBreakEvenRiseIsStillQuarantinedLoudly — 비목표 결함의 현재 동작(격리 + 경보) 고정.
+#    11 안의 E3b 대조 판은 수리 전후 같은 결과(시험 전체는 N2b 판에서 FAIL).
+#    13 회귀 — 기존 시험(새 코드 없음), 3.3 에서 패키지 전체로 잼.
+#
+=== RUN   TestA220SameStageForwardTargetIsAForwardMove
+    a220_same_stage_recovery_test.go:49: forward next target in the same stage: source= err=exitpolicy: recovery candidate identity mismatch: equal policy stage has different derived next lines, want the recomputed candidate
+--- FAIL: TestA220SameStageForwardTargetIsAForwardMove (0.00s)
+=== RUN   TestA220SameStageRetreatingTargetWithHigherWaterIsAmbiguous
+    a220_same_stage_recovery_test.go:58: retreating target with higher water: err=exitpolicy: recovery candidate identity mismatch: equal policy stage has different derived next lines, want ambiguity
+--- FAIL: TestA220SameStageRetreatingTargetWithHigherWaterIsAmbiguous (0.00s)
+=== RUN   TestA220EmptyNextTargetIsTheLastLine
+    a220_same_stage_recovery_test.go:68: value → empty target: source= err=exitpolicy: recovery candidate identity mismatch: equal policy stage has different derived next lines, want the recomputed candidate
+--- FAIL: TestA220EmptyNextTargetIsTheLastLine (0.00s)
+=== RUN   TestA220HalfRiskBreakEvenDigitsDoNotQuarantine
+    a220_same_stage_recovery_test.go:88: HALF_RISK break-even digits: source= err=exitpolicy: recovery candidate identity mismatch: equal policy stage has different derived next lines, want the recomputed candidate
+--- FAIL: TestA220HalfRiskBreakEvenDigitsDoNotQuarantine (0.00s)
+=== RUN   TestA220BreakevenSameTargetDifferentProtectionIsStillRefused
+--- PASS: TestA220BreakevenSameTargetDifferentProtectionIsStillRefused (0.00s)
+=== RUN   TestA220LevelNoneAndRungPairsKeepRefusingDifferentNextLines
+--- PASS: TestA220LevelNoneAndRungPairsKeepRefusingDifferentNextLines (0.00s)
+=== RUN   TestA220SameStageRetreatingTargetAloneKeepsTheSavedCandidate
+    a220_same_stage_recovery_test.go:159: retreating target alone: source= err=exitpolicy: recovery candidate identity mismatch: equal policy stage has different derived next lines, want the saved candidate
+--- FAIL: TestA220SameStageRetreatingTargetAloneKeepsTheSavedCandidate (0.00s)
+=== RUN   TestA220IdentityAndUnparseableInputsAreStillRefused
+--- PASS: TestA220IdentityAndUnparseableInputsAreStillRefused (0.00s)
+=== RUN   TestRecoveryRefusesCrossedAxesAndPolicyDrift
+    recovery_test.go:64: forward next target in the same stage: source= err=exitpolicy: recovery candidate identity mismatch: equal policy stage has different derived next lines, want the whole recomputed candidate
+--- FAIL: TestRecoveryRefusesCrossedAxesAndPolicyDrift (0.00s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy	0.003s
+FAIL
+=== RUN   TestA220ForgedAheadSavedLineIsRefusedBeforeSelection
+--- PASS: TestA220ForgedAheadSavedLineIsRefusedBeforeSelection (0.26s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	0.269s
+=== RUN   TestA220OneRCrossingKeepsJudging
+    a220_same_stage_recovery_test.go:135: N2 toggle=false cycle 3: quarantined=true reason="ambiguous_recovery" err=engine: recording the exit judgement of pos-656a6843ea765d207357d3a4: journal: exit snapshot generation is quarantined: exitpolicy: recovery candidate identity mismatch: equal policy stage has different derived next lines — the position must keep being judged
+--- FAIL: TestA220OneRCrossingKeepsJudging (0.25s)
+=== RUN   TestA220ManualSellsInTheSameStageKeepJudging
+    a220_same_stage_recovery_test.go:172: N2b OFF cycle 3: quarantined=true reason="ambiguous_recovery" err=engine: recording the exit judgement of pos-656a6843ea765d207357d3a4: journal: exit snapshot generation is quarantined: exitpolicy: recovery candidate identity mismatch: equal policy stage has different derived next lines — the position must keep being judged
+--- FAIL: TestA220ManualSellsInTheSameStageKeepJudging (0.57s)
+=== RUN   TestA220ScaleInBreakEvenRiseIsStillQuarantinedLoudly
+--- PASS: TestA220ScaleInBreakEvenRiseIsStillQuarantinedLoudly (0.58s)
+=== RUN   TestA220ForgedAheadSavedLineIsRefusedLoudly
+--- PASS: TestA220ForgedAheadSavedLineIsRefusedLoudly (0.27s)
+=== RUN   TestA220RevisionTwoQuarantineIsReJudgedAndReleased
+    a220_same_stage_recovery_test.go:321: price 72300: the revision-2 quarantine is still active after the re-judgement
+--- FAIL: TestA220RevisionTwoQuarantineIsReJudgedAndReleased (0.27s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	1.958s
+FAIL

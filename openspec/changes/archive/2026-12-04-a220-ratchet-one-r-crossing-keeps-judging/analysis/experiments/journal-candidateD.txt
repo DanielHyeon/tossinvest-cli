@@ -1,0 +1,7 @@
+--- FAIL: TestA087ExitSlippageQueryBindsTheDecisionPriceToItsOwnFill (0.36s)
+    a087_exit_slippage_query_test.go:109: exit_slippage.sql: found [], want exactly one
+2026/12/04 11:03:40 WARN an entry observation was lost; the verdict it measured is unaffected loss_kind=refusal_observation_lost count=1 reason_code=MIN_RR_NOT_MET
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/journal	1061.049s
+FAIL
+rc=1
