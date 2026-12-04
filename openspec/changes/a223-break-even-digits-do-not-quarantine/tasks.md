@@ -35,4 +35,4 @@
 
 ## 5. 종결
 
-- [ ] 5.1 착지 기록 → origin/main merge → 완료 게이트 → archive → Story 경로 · PM sync.
+- [x] 5.1 착지 기록 → origin/main merge → 완료 게이트 → archive → Story 경로 · PM sync. (착지 4fd579c8b 기록 `3e2108ed2`, origin/main d84fc4514 병합 `b1e72697b` — PM 5파일 충돌만, 양쪽 Story 유지 · generated 재생성)
