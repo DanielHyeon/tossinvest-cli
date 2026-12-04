@@ -22,7 +22,7 @@
 ## 3. RED → GREEN
 
 - [x] 3.1 RED: design 시험 1~8(1b 포함) — 실패 원문 `analysis/tdd/red.txt`(회귀 · 대조 시험은 이유 표시).
-- [ ] 3.2 GREEN: D1 최소 구현, 한글 주석.
+- [x] 3.2 GREEN: D1 최소 구현, 한글 주석.
 - [ ] 3.3 편집 뒤 번들 재생성, engine · exitpolicy · journal · costs · risk 시험.
 
 ## 4. 검증
