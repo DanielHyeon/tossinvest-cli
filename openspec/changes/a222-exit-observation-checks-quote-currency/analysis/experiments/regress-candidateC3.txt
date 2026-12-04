@@ -1,0 +1,67 @@
+--- FAIL: TestA111UnchangedFirstRatchetQuoteCreatesOneEvaluatedSnapshotWithoutSideEffects (0.45s)
+    a111_flat_exit_observation_test.go:257: snapshot status = "SEED", want EVALUATED
+--- FAIL: TestA111FlatAndInBandQuotesRefreshProvenanceWithoutHistoryOrOrders (0.42s)
+    a111_flat_exit_observation_test.go:386: state has no effective snapshot: {PositionID:pos-656a6843ea765d207357d3a4 PolicyKind:RATCHET PolicyID:RATCHET LifecycleGeneration:1 LifecycleVersion:0 PolicyIdentity:{ID:RATCHET Version:1.0.0 Digest:sha256:e466b80c94435f8b737eeaf8458d2ffb70ec82d6407f0e6ed93c8dafa2a3f032} PositionGeneration:1 SnapshotStatus:SEED Snapshot:{Snapshot:<nil> UnknownReason:not_evaluated_yet Stale:false StaleReason:} EntryPrice:70000 InitialStop:68000 InitialRisk:2000 Baseline:68000 HighWater:70000 RatchetLevel:NONE ActiveRung:-1 TakenRatioTotal:0 PendingAction: PendingLevel: PendingIntentID: Completed:false UpdatedAt:2026-03-30T01:00:00Z}
+--- FAIL: TestA111PendingSuppressionSemanticChangeUsesFullJudgementPath (0.42s)
+    a111_flat_exit_observation_test.go:455: initial breach proposal: {Deferred:false Observed:1 Judged:0 Proposed:0 Opened:0 Unmanaged:0 Escalated:false Unobserved:1 Err:<nil>}
+--- FAIL: TestA111QuoteEvidenceUsesOnePostBatchClockAndNeverFallsBackFromBadOfficialTime (3.59s)
+    --- FAIL: TestA111QuoteEvidenceUsesOnePostBatchClockAndNeverFallsBackFromBadOfficialTime/exactly_fifteen_seconds_old (0.43s)
+        a111_flat_exit_observation_test.go:609: inclusive boundary was not accepted: cycle={Deferred:false Observed:1 Judged:0 Proposed:0 Opened:0 Unmanaged:0 Escalated:false Unobserved:1 Err:<nil>} state={PositionID:pos-656a6843ea765d207357d3a4 PolicyKind:RATCHET PolicyID:RATCHET LifecycleGeneration:1 LifecycleVersion:0 PolicyIdentity:{ID:RATCHET Version:1.0.0 Digest:sha256:e466b80c94435f8b737eeaf8458d2ffb70ec82d6407f0e6ed93c8dafa2a3f032} PositionGeneration:1 SnapshotStatus:SEED Snapshot:{Snapshot:<nil> UnknownReason:not_evaluated_yet Stale:false StaleReason:} EntryPrice:70000 InitialStop:68000 InitialRisk:2000 Baseline:68000 HighWater:70000 RatchetLevel:NONE ActiveRung:-1 TakenRatioTotal:0 PendingAction: PendingLevel: PendingIntentID: Completed:false UpdatedAt:2026-03-30T01:00:00Z}
+--- FAIL: TestA111InvalidQuoteNeverRefreshesAnEvaluatedSnapshot (2.71s)
+    --- FAIL: TestA111InvalidQuoteNeverRefreshesAnEvaluatedSnapshot/source_stale (0.42s)
+        a111_flat_exit_observation_test.go:677: state has no effective snapshot: {PositionID:pos-656a6843ea765d207357d3a4 PolicyKind:RATCHET PolicyID:RATCHET LifecycleGeneration:1 LifecycleVersion:0 PolicyIdentity:{ID:RATCHET Version:1.0.0 Digest:sha256:e466b80c94435f8b737eeaf8458d2ffb70ec82d6407f0e6ed93c8dafa2a3f032} PositionGeneration:1 SnapshotStatus:SEED Snapshot:{Snapshot:<nil> UnknownReason:not_evaluated_yet Stale:false StaleReason:} EntryPrice:70000 InitialStop:68000 InitialRisk:2000 Baseline:68000 HighWater:70000 RatchetLevel:NONE ActiveRung:-1 TakenRatioTotal:0 PendingAction: PendingLevel: PendingIntentID: Completed:false UpdatedAt:2026-03-30T01:00:00Z}
+    --- FAIL: TestA111InvalidQuoteNeverRefreshesAnEvaluatedSnapshot/future (0.47s)
+        a111_flat_exit_observation_test.go:677: state has no effective snapshot: {PositionID:pos-656a6843ea765d207357d3a4 PolicyKind:RATCHET PolicyID:RATCHET LifecycleGeneration:1 LifecycleVersion:0 PolicyIdentity:{ID:RATCHET Version:1.0.0 Digest:sha256:e466b80c94435f8b737eeaf8458d2ffb70ec82d6407f0e6ed93c8dafa2a3f032} PositionGeneration:1 SnapshotStatus:SEED Snapshot:{Snapshot:<nil> UnknownReason:not_evaluated_yet Stale:false StaleReason:} EntryPrice:70000 InitialStop:68000 InitialRisk:2000 Baseline:68000 HighWater:70000 RatchetLevel:NONE ActiveRung:-1 TakenRatioTotal:0 PendingAction: PendingLevel: PendingIntentID: Completed:false UpdatedAt:2026-03-30T01:00:00Z}
+    --- FAIL: TestA111InvalidQuoteNeverRefreshesAnEvaluatedSnapshot/nan (0.44s)
+        a111_flat_exit_observation_test.go:677: state has no effective snapshot: {PositionID:pos-656a6843ea765d207357d3a4 PolicyKind:RATCHET PolicyID:RATCHET LifecycleGeneration:1 LifecycleVersion:0 PolicyIdentity:{ID:RATCHET Version:1.0.0 Digest:sha256:e466b80c94435f8b737eeaf8458d2ffb70ec82d6407f0e6ed93c8dafa2a3f032} PositionGeneration:1 SnapshotStatus:SEED Snapshot:{Snapshot:<nil> UnknownReason:not_evaluated_yet Stale:false StaleReason:} EntryPrice:70000 InitialStop:68000 InitialRisk:2000 Baseline:68000 HighWater:70000 RatchetLevel:NONE ActiveRung:-1 TakenRatioTotal:0 PendingAction: PendingLevel: PendingIntentID: Completed:false UpdatedAt:2026-03-30T01:00:00Z}
+    --- FAIL: TestA111InvalidQuoteNeverRefreshesAnEvaluatedSnapshot/infinity (0.44s)
+        a111_flat_exit_observation_test.go:677: state has no effective snapshot: {PositionID:pos-656a6843ea765d207357d3a4 PolicyKind:RATCHET PolicyID:RATCHET LifecycleGeneration:1 LifecycleVersion:0 PolicyIdentity:{ID:RATCHET Version:1.0.0 Digest:sha256:e466b80c94435f8b737eeaf8458d2ffb70ec82d6407f0e6ed93c8dafa2a3f032} PositionGeneration:1 SnapshotStatus:SEED Snapshot:{Snapshot:<nil> UnknownReason:not_evaluated_yet Stale:false StaleReason:} EntryPrice:70000 InitialStop:68000 InitialRisk:2000 Baseline:68000 HighWater:70000 RatchetLevel:NONE ActiveRung:-1 TakenRatioTotal:0 PendingAction: PendingLevel: PendingIntentID: Completed:false UpdatedAt:2026-03-30T01:00:00Z}
+    --- FAIL: TestA111InvalidQuoteNeverRefreshesAnEvaluatedSnapshot/zero (0.46s)
+        a111_flat_exit_observation_test.go:677: state has no effective snapshot: {PositionID:pos-656a6843ea765d207357d3a4 PolicyKind:RATCHET PolicyID:RATCHET LifecycleGeneration:1 LifecycleVersion:0 PolicyIdentity:{ID:RATCHET Version:1.0.0 Digest:sha256:e466b80c94435f8b737eeaf8458d2ffb70ec82d6407f0e6ed93c8dafa2a3f032} PositionGeneration:1 SnapshotStatus:SEED Snapshot:{Snapshot:<nil> UnknownReason:not_evaluated_yet Stale:false StaleReason:} EntryPrice:70000 InitialStop:68000 InitialRisk:2000 Baseline:68000 HighWater:70000 RatchetLevel:NONE ActiveRung:-1 TakenRatioTotal:0 PendingAction: PendingLevel: PendingIntentID: Completed:false UpdatedAt:2026-03-30T01:00:00Z}
+    --- FAIL: TestA111InvalidQuoteNeverRefreshesAnEvaluatedSnapshot/managed_symbol_missing (0.47s)
+        a111_flat_exit_observation_test.go:677: state has no effective snapshot: {PositionID:pos-656a6843ea765d207357d3a4 PolicyKind:RATCHET PolicyID:RATCHET LifecycleGeneration:1 LifecycleVersion:0 PolicyIdentity:{ID:RATCHET Version:1.0.0 Digest:sha256:e466b80c94435f8b737eeaf8458d2ffb70ec82d6407f0e6ed93c8dafa2a3f032} PositionGeneration:1 SnapshotStatus:SEED Snapshot:{Snapshot:<nil> UnknownReason:not_evaluated_yet Stale:false StaleReason:} EntryPrice:70000 InitialStop:68000 InitialRisk:2000 Baseline:68000 HighWater:70000 RatchetLevel:NONE ActiveRung:-1 TakenRatioTotal:0 PendingAction: PendingLevel: PendingIntentID: Completed:false UpdatedAt:2026-03-30T01:00:00Z}
+--- FAIL: TestA111ValidSiblingIsJudgedWithoutLendingFreshnessToInvalidSymbol (0.47s)
+    a111_flat_exit_observation_test.go:772: valid sibling cycle = {Deferred:false Observed:1 Judged:0 Proposed:0 Opened:0 Unmanaged:0 Escalated:false Unobserved:2 Err:<nil>}, calls=1
+--- FAIL: TestA111FallbackObservationSourceIsDurableAndRestartMonotone (0.47s)
+    a111_flat_exit_observation_test.go:799: state has no effective snapshot: {PositionID:pos-656a6843ea765d207357d3a4 PolicyKind:RATCHET PolicyID:RATCHET LifecycleGeneration:1 LifecycleVersion:0 PolicyIdentity:{ID:RATCHET Version:1.0.0 Digest:sha256:e466b80c94435f8b737eeaf8458d2ffb70ec82d6407f0e6ed93c8dafa2a3f032} PositionGeneration:1 SnapshotStatus:SEED Snapshot:{Snapshot:<nil> UnknownReason:not_evaluated_yet Stale:false StaleReason:} EntryPrice:70000 InitialStop:68000 InitialRisk:2000 Baseline:68000 HighWater:70000 RatchetLevel:NONE ActiveRung:-1 TakenRatioTotal:0 PendingAction: PendingLevel: PendingIntentID: Completed:false UpdatedAt:2026-03-30T01:00:00Z}
+--- FAIL: TestA111SlowFirstPositionExpiresLaterQuoteWithoutAbandoningStartedProtection (0.51s)
+    a111_flat_exit_observation_test.go:861: started protective decision did not finish: cycle={Deferred:false Observed:2 Judged:0 Proposed:0 Opened:0 Unmanaged:0 Escalated:false Unobserved:2 Err:<nil>} issuer=0/[] places=0
+--- FAIL: TestA111QuoteUseLeaseCannotBeExtendedByWallClockRollback (0.98s)
+    --- FAIL: TestA111QuoteUseLeaseCannotBeExtendedByWallClockRollback/monotone_elapsed_expiry_wins_while_wall_is_inside_absolute_lease (0.50s)
+        a111_flat_exit_observation_test.go:946: initial official evaluation: {Deferred:false Observed:2 Judged:0 Proposed:0 Opened:0 Unmanaged:0 Escalated:false Unobserved:2 Err:<nil>}
+    --- FAIL: TestA111QuoteUseLeaseCannotBeExtendedByWallClockRollback/wall_before_official_source_is_rejected_before_elapsed_expiry (0.48s)
+        a111_flat_exit_observation_test.go:973: initial official evaluation: {Deferred:false Observed:2 Judged:0 Proposed:0 Opened:0 Unmanaged:0 Escalated:false Unobserved:2 Err:<nil>}
+--- FAIL: TestA111LeaseIsRecheckedAtTheRecordOrRefreshBoundary (0.88s)
+    --- FAIL: TestA111LeaseIsRecheckedAtTheRecordOrRefreshBoundary/semantic_record (0.43s)
+        a111_flat_exit_observation_test.go:1094: observer never re-read its clock at the judgement/record boundary
+    --- FAIL: TestA111LeaseIsRecheckedAtTheRecordOrRefreshBoundary/flat_refresh (0.45s)
+        a111_flat_exit_observation_test.go:1122: observer never re-read its clock at the judgement/refresh boundary
+--- FAIL: TestA219USBoundaryRaisesToTheBreakEven (0.65s)
+    a219_us_trailing_floor_test.go:136: baseline = 80 places=0, want the break-even 102.12335692618807 and no sale
+--- FAIL: TestA219USFloorTracksTheHighWater (1.92s)
+    --- FAIL: TestA219USFloorTracksTheHighWater/quote_under_the_high_water (0.65s)
+        a219_us_trailing_floor_test.go:156: baseline = 80 places=0, want 107.8 and no sale
+    --- FAIL: TestA219USFloorTracksTheHighWater/floor_equal_to_the_quote (0.64s)
+        a219_us_trailing_floor_test.go:156: baseline = 80 places=0, want 90 and no sale
+    --- FAIL: TestA219USFloorTracksTheHighWater/floor_above_the_quote (0.62s)
+        a219_us_trailing_floor_test.go:156: baseline = 80 places=0, want 90 and no sale
+--- FAIL: TestA219USRatchetBreakevenStageCommitsWithoutTheFloor (0.63s)
+    a219_us_trailing_floor_test.go:178: toggle true: state = {PositionID:pos-db94ef907b9900d513764958 PolicyKind:RATCHET PolicyID:RATCHET LifecycleGeneration:1 LifecycleVersion:0 PolicyIdentity:{ID:RATCHET Version:1.0.0 Digest:sha256:e466b80c94435f8b737eeaf8458d2ffb70ec82d6407f0e6ed93c8dafa2a3f032} PositionGeneration:1 SnapshotStatus:SEED Snapshot:{Snapshot:<nil> UnknownReason:not_evaluated_yet Stale:false StaleReason:} EntryPrice:100 InitialStop:95.2 InitialRisk:4.8 Baseline:95.2 HighWater:100 RatchetLevel:NONE ActiveRung:-1 TakenRatioTotal:0 PendingAction: PendingLevel: PendingIntentID: Completed:false UpdatedAt:2026-03-30T01:00:01Z} places=0, want BREAKEVEN at the break-even 102.12335692618807
+--- FAIL: TestA219USGivebackMarksStartOnlyAfterArming (0.66s)
+    a219_us_trailing_floor_test.go:211: marks = [], want [{50 1 104 103.4}]
+--- FAIL: TestA219USSubDollarBoundaryRaisesToTheBreakEven (0.69s)
+    a219_us_trailing_floor_test.go:228: baseline = 0.4, want the break-even 0.5231779575328614
+--- FAIL: TestA219OffLeavesUSPositionsAlone (1.31s)
+    a219_us_trailing_floor_test.go:248: positive control (toggle on): baseline = 80 marks = 0, want 102.12335692618807 and one
+--- FAIL: TestA219MixedCycleUsesEachPositionsOwnBreakEven (0.86s)
+    a219_us_trailing_floor_test.go:272: US A baseline = 80, want its own break-even 102.12335692618807
+--- FAIL: TestA219DeploymentMomentPutsTheFloorJustUnderTheQuote (0.68s)
+    a219_us_trailing_floor_test.go:296: baseline = 80 places=0, want the break-even 102.12335692618807 just under the quote 102.124
+--- FAIL: TestExitObserverConcurrentSameQuoteArmsAndMutatesOnce (0.55s)
+    exit_identity_concurrency_test.go:121: proposals = 0, want exactly one (cycles {Deferred:false Observed:1 Judged:0 Proposed:0 Opened:0 Unmanaged:0 Escalated:false Unobserved:1 Err:<nil>} {Deferred:false Observed:1 Judged:0 Proposed:0 Opened:0 Unmanaged:0 Escalated:false Unobserved:1 Err:<nil>})
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	815.018s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/position	0.048s
+ok  	github.com/JungHoonGhae/tossinvest-cli/cmd/tossctl	111.268s
+FAIL
+rc=1

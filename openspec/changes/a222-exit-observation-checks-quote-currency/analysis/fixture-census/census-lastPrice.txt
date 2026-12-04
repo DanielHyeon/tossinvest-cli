@@ -1,0 +1,82 @@
+cmd/tossctl/soak_protection_test.go:54	endpoint=/api/v1/holdings	symbol=005930	KR형	currency=<키 없음>	lastPrice=70000
+cmd/tossctl/soak_protection_test.go:79	endpoint=/api/v1/prices	symbol=005930	KR형	currency=KRW	lastPrice=70000
+cmd/tossctl/soak_test.go:80	endpoint=/api/v1/holdings	symbol=005930	KR형	currency=<키 없음>	lastPrice=70000
+cmd/tossctl/soak_test.go:87	endpoint=/api/v1/prices	symbol=005930	KR형	currency=KRW	lastPrice=70000
+cmd/tossctl/verify_test.go:127	endpoint=/api/v1/holdings	symbol=005930	KR형	currency=<키 없음>	lastPrice=70000
+cmd/tossctl/verify_test.go:131	endpoint=/api/v1/prices	symbol=005930	KR형	currency=KRW	lastPrice=70000
+docs/migration/openapi.latest.json:389	endpoint=/api/v1/prices	symbol=005930	KR형	currency=KRW	lastPrice=72000
+docs/migration/openapi.latest.json:402	endpoint=/api/v1/prices	symbol=AAPL	US형	currency=USD	lastPrice=185.70
+docs/migration/openapi.latest.json:3033	endpoint=/api/v1/rankings	symbol=<심볼 없음>	기타	currency=<키 없음>	lastPrice=56500
+docs/migration/openapi.latest.json:3045	endpoint=/api/v1/rankings	symbol=<심볼 없음>	기타	currency=<키 없음>	lastPrice=192500
+docs/migration/openapi.latest.json:3067	endpoint=/api/v1/rankings	symbol=<심볼 없음>	기타	currency=<키 없음>	lastPrice=131.38
+docs/migration/openapi.latest.json:3079	endpoint=/api/v1/rankings	symbol=<심볼 없음>	기타	currency=<키 없음>	lastPrice=248.5
+docs/migration/openapi.latest.json:3101	endpoint=/api/v1/rankings	symbol=<심볼 없음>	기타	currency=<키 없음>	lastPrice=87400
+docs/migration/openapi.latest.json:3262	endpoint=/api/v1/market-indicators/prices	symbol=KOSPI	US형	currency=<키 없음>	lastPrice=2812.45
+docs/migration/openapi.latest.json:3267	endpoint=/api/v1/market-indicators/prices	symbol=KOSDAQ	US형	currency=<키 없음>	lastPrice=845.32
+docs/migration/openapi.latest.json:3279	endpoint=/api/v1/market-indicators/prices	symbol=KR_BOND_10Y	기타	currency=<키 없음>	lastPrice=3.25
+docs/migration/openapi.latest.json:3284	endpoint=/api/v1/market-indicators/prices	symbol=KR_BOND_2Y	기타	currency=<키 없음>	lastPrice=2.98
+docs/migration/openapi.latest.json:4834	endpoint=/api/v1/holdings	symbol=005930	KR형	currency=KRW	lastPrice=72000
+docs/migration/openapi.latest.json:4862	endpoint=/api/v1/holdings	symbol=AAPL	US형	currency=USD	lastPrice=178.5
+docs/migration/openapi.latest.json:4932	endpoint=/api/v1/holdings	symbol=005930	KR형	currency=KRW	lastPrice=72000
+docs/migration/openapi.latest.json:5003	endpoint=/api/v1/holdings	symbol=AAPL	US형	currency=USD	lastPrice=170.00
+internal/app/engine/a199_exit_only_runtime_test.go:68	endpoint=/api/v1/prices	symbol=005930	KR형	currency=KRW	lastPrice=` + price + `
+internal/app/engine/a199_exit_only_runtime_test.go:71	endpoint=/api/v1/holdings	symbol=005930	KR형	currency=KRW	lastPrice=70000
+internal/app/engine/runtime_wiring_test.go:340	endpoint=/api/v1/holdings	symbol=005930	KR형	currency=KRW	lastPrice=70000
+internal/execgw/a166_engine_poll_integration_test.go:955	endpoint=?	symbol=005930	KR형	currency=KRW	lastPrice=72000
+internal/official/a163_adapt_prices_source_time_test.go:19	endpoint=/api/v1/prices(직접 해독)	symbol=005930	KR형	currency=KRW	lastPrice=72000
+internal/official/a163_adapt_prices_source_time_test.go:20	endpoint=/api/v1/prices(직접 해독)	symbol=AAPL	US형	currency=USD	lastPrice=185.70
+internal/official/a163_adapt_prices_source_time_test.go:21	endpoint=/api/v1/prices(직접 해독)	symbol=000660	KR형	currency=KRW	lastPrice=120000
+internal/official/a163_adapt_prices_source_time_test.go:22	endpoint=/api/v1/prices(직접 해독)	symbol=035420	KR형	currency=KRW	lastPrice=200000
+internal/official/a163_adapt_prices_source_time_test.go:23	endpoint=/api/v1/prices(직접 해독)	symbol=051910	KR형	currency=KRW	lastPrice=9000
+internal/official/a163_adapt_prices_source_time_test.go:24	endpoint=/api/v1/prices(직접 해독)	symbol=068270	KR형	currency=KRW	lastPrice=150000
+internal/official/a163_adapt_prices_source_time_test.go:59	endpoint=/api/v1/prices	symbol=005930	KR형	currency=KRW	lastPrice=72000
+internal/official/a163_adapt_prices_source_time_test.go:59	endpoint=/api/v1/prices	symbol=000660	KR형	currency=KRW	lastPrice=1
+internal/official/asset_reads_test.go:107	endpoint=/api/v1/holdings	symbol=005930	KR형	currency=KRW	lastPrice=72000
+internal/official/market_reads_test.go:127	endpoint=/api/v1/prices	symbol=005930	KR형	currency=KRW	lastPrice=72000
+internal/official/market_reads_test.go:127	endpoint=/api/v1/prices	symbol=AAPL	US형	currency=USD	lastPrice=185.70
+internal/official/market_reads_test.go:370	endpoint=/api/v1/rankings	symbol=<심볼 없음>	기타	currency=<키 없음>	lastPrice=71900
+internal/official/market_reads_test.go:422	endpoint=/api/v1/market-indicators	symbol=KOSPI	US형	currency=<키 없음>	lastPrice=2812.45
+internal/official/market_reads_test.go:422	endpoint=/api/v1/market-indicators	symbol=KOSDAQ	US형	currency=<키 없음>	lastPrice=845.1
+internal/official/strict_quote_reads_test.go:50	endpoint=/api/v1/prices(직접 해독)	symbol=` + symbol + `	기타	currency=` + currency +
+		`	lastPrice=` + last + `
+internal/official/strict_quote_reads_test.go:290	endpoint=?	symbol=AAPL	US형	currency=USD	lastPrice=231.6800
+internal/official/strict_quote_reads_test.go:291	endpoint=?	symbol=AAPL	US형	currency=USD	lastPrice=231.6800
+internal/official/strict_quote_reads_test.go:292	endpoint=?	symbol=AAPL	US형	currency=USD	lastPrice=231.6800
+internal/verifylive/http_test.go:73	endpoint=/api/v1/holdings	symbol=005930	KR형	currency=<키 없음>	lastPrice=70000
+internal/verifylive/http_test.go:79	endpoint=/api/v1/prices	symbol=005930	KR형	currency=KRW	lastPrice=70000
+tools/a112-l1c-quote-probe/a166_budget_test.go:174	endpoint=/api/v1/prices	symbol=AAPL	US형	currency=USD	lastPrice=231.6800
+tools/a128-jev-shadow-probe/helpers_test.go:149	endpoint=/api/v1/rankings	symbol=<심볼 없음>	기타	currency=<키 없음>	lastPrice=%s
+tools/a128-jev-shadow-probe/helpers_test.go:157	endpoint=/api/v1/rankings	symbol=<심볼 없음>	기타	currency=<키 없음>	lastPrice=70000
+tools/a128-jev-shadow-probe/helpers_test.go:159	endpoint=/api/v1/rankings	symbol=<심볼 없음>	기타	currency=<키 없음>	lastPrice=120000
+tools/a128-jev-shadow-probe/helpers_test.go:169	endpoint=/api/v1/prices	symbol=`+symbol+`	기타	currency=KRW	lastPrice=`+price+`
+tools/a128-jev-shadow-probe/helpers_test.go:428	endpoint=/api/v1/market-indicators	symbol=KOSPI	US형	currency=<키 없음>	lastPrice=2600
+tools/a128-jev-shadow-probe/helpers_test.go:429	endpoint=/api/v1/market-indicators	symbol=KOSDAQ	US형	currency=<키 없음>	lastPrice=800
+
+# /api/v1/prices 응답 행만(심볼 모양, 통화)
+KR형	KRW	14
+US형	USD	4
+기타	KRW	1
+기타	` + currency +
+		`	1
+/prices 행 20, 파일 11
+
+# 끝점별 행 수
+/api/v1/holdings	11
+/api/v1/market-indicators	4
+/api/v1/market-indicators/prices	4
+/api/v1/prices	13
+/api/v1/prices(직접 해독)	7
+/api/v1/rankings	9
+?	4
+
+# 합계(심볼 모양, 통화)
+KR형	<키 없음>	4
+KR형	KRW	20
+US형	<키 없음>	6
+US형	USD	9
+기타	<키 없음>	11
+기타	KRW	1
+기타	` + currency +
+		`	1
+총 52 객체, 파일 14
+심볼 모양과 통화가 어긋난 객체: 0
