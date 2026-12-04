@@ -9,7 +9,7 @@
 
 **역할.** a220 시험 11b(현재 동작 고정): 토글 OFF · ON(B1 range) 마다 수량 6 RATCHET 에 71700 → 71750+추가 매수 1 → 69000 → 67000 주기를 돌려, 추가 매수 전 격리 없음(B2), 둘째 주기 `ambiguous_recovery` 격리(B3), 격리 경보 1 이상(B4), 셋째 · 넷째 주기 발의 0(B5 — `placedAt` 기대 인자 없음 = 발의 목록이 비어야 함, 격리로 손절 정지)을 단언.
 
-**a223 편집 예정(design · edit-surface).** design 「시험」 4: 이름을 새 규칙으로 바꾸고 B3 · B4 의 기대를 뒤집음(둘째 주기 격리 0 · 경보 0), B5 의 기대를 손절 발의(`sell` 전량)로. 정확한 새 이름 · 주기별 기대 문자열은 3.1 RED 에서 정함 — Manager freeze 전. B1 · B2 무편집. D1 사본(후보 c) 실측: E4 둘째 주기 격리가 사라져 이 시험이 FAIL(증거 A-5 · edit-surface §5).
+**a223 처분.** 3.1 에서 새 이름 함수 `TestA220ScaleInBreakEvenDigitsKeepJudging` 으로 대체됨 — B1 · B2 그대로, B3 · B4 의 기대를 뒤집고(둘째 주기 격리 0 · 경보 0) B5 를 손절 발의(셋째 주기 `sell x7`)로. 대응 RED/GREEN 은 `analysis/tdd/red.txt` · `green.txt`. 이 지도는 base 판 그대로임.
 
 ## Inputs and invariants
 

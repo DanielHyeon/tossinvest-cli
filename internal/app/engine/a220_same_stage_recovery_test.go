@@ -156,8 +156,8 @@ func TestA220OneRCrossingKeepsJudging(t *testing.T) {
 	}
 }
 
-// 시험 11: N2b(BREAKEVEN 에서 수동 매도 2 주) · N2c(HALF_RISK 에서 수동 매도 3 주, 본전 끝자리 변화) — 격리 0 · 손절 무장,
-// 토글 ON 판은 보호선이 OFF 이상. E3b(10 → 8, 본전 문자열 같음)는 대조 — 전후 결과 불변.
+// 시험 11: N2b(BREAKEVEN 에서 수동 매도 2 주) · N2c(HALF_RISK 에서 수동 매도 3 주 — a223 뒤로는 본전이 수량 1 기준이라 다음 보호선 불변; 다음 보호선 문자열만 다른 쌍(배포 · 롤백 순간)의 D2 고정은 a223 시험 7b)
+// — 격리 0 · 손절 무장, 토글 ON 판은 보호선이 OFF 이상. E3b(10 → 8, 본전 문자열 같음)는 대조 — 전후 결과 불변.
 func TestA220ManualSellsInTheSameStageKeepJudging(t *testing.T) {
 	n2b := []a220Step{{price: 71700}, {price: 71800}, {price: 71850, sell: 2}, {price: 69000}, {price: 67000}}
 	n2c := []a220Step{{price: 71200}, {price: 71240, sell: 3}, {price: 67500}}

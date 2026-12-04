@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""a223 4.1 — 변이 원장 M1~M4(design 「변이 원장」) + M5(구현자가 찾은 분기: breakEven B1).
+"""a223 4.1 — 변이 원장 M1~M4(design 「변이 원장」) + M5(구현자가 찾은 분기: breakEven B1) + M6(4.3 구현 리뷰 P3-1: a220 D2 끔).
 
 a220 harness/mutation_ledger.py 를 옮겨 대상 · 선택 시험 · 변이 목록만 바꿈.
 사본 하나(git archive <rev> 의 go.mod go.sum internal cmd)를 <scratch>/a223-mut-<pid>/ 에 만들고, 변이마다 대상 파일을 원본 바이트로
@@ -25,6 +25,7 @@ CHANGE = ROOT / "openspec/changes/a223-break-even-digits-do-not-quarantine"
 OUT = CHANGE / "analysis/mutation"
 EXITLOOP = "internal/app/engine/exitloop.go"
 COSTS = "internal/costs/costs.go"
+RECOVERY = "internal/exitpolicy/recovery.go"
 
 # 선택 시험: a223 새 시험 전부 · 11b 재정의 · a218 OFF 골든 · 수량 0 거절을 두 호출자 쪽에서 고정하는 기존 태그 시험 둘(edit-surface §3)
 # · costs 의 a223 비례 시험. 태그 tossos_testseams 로 돌려 태그 내부 시험까지 넣음(무태그 파일도 같이 빌드됨).
@@ -48,6 +49,9 @@ MUTANTS = [
     ("M5", "breakEven B1(시장 해석 실패 반환) 삭제 — 동등 예상: 영값 시장을 costs 가 다시 거절", EXITLOOP,
      "\tmarket, err := clock.ParseMarket(m.position.Market)\n\tif err != nil {\n\t\treturn \"\", err\n\t}\n\tquantity :=",
      "\tmarket, _ := clock.ParseMarket(m.position.Market)\n\tquantity :="),
+    ("M6", "a220 D2(HALF_RISK 다음 보호선만 다른 쌍 면제) 끔 — 시험 7b 가 잡아야 함(구현 리뷰 P3-1)", RECOVERY,
+     "\thalfRiskBreakEvenOnly := saved.ActiveRung",
+     "\thalfRiskBreakEvenOnly := false && saved.ActiveRung"),
 ]
 
 
@@ -69,7 +73,7 @@ def run_tests(copy: Path, log: list[str]) -> tuple[bool, list[str], list[str]]:
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    targets = {EXITLOOP, COSTS}
+    targets = {EXITLOOP, COSTS, RECOVERY}
     before = {t: sha(ROOT / t) for t in targets}
     head = subprocess.run(["git", "rev-parse", REV], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
     copy = SCRATCH / f"a223-mut-{__import__('os').getpid()}"

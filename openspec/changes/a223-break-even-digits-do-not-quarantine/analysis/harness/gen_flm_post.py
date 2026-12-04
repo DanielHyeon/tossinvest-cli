@@ -60,6 +60,13 @@ def mark_base() -> None:
         if name == "branch-test-map.md":
             # 삭제된 시험 이름을 백틱으로 적으면 check_analysis 가 「추적 파일의 시험 인용」 으로 읽고 없다고 거절함 — 이름은 평문으로.
             text = text.replace("`TestA220ScaleInBreakEvenRiseIsStillQuarantinedLoudly`", "TestA220ScaleInBreakEvenRiseIsStillQuarantinedLoudly(삭제됨)")
+        # 구현 리뷰 P3-3: 편집 전에 쓴 미래형 문장(「3.1 RED 에서 더함」 · 「a223 편집 예정」)을 대체 사실로 바꿈.
+        text = text.replace("- a223 의 새 시험(design 「시험」 1~7)은 3.1 RED 에서 이 표에 더함.",
+                            "- 이 함수는 a223 3.1 에서 새 이름 함수 `TestA220ScaleInBreakEvenDigitsKeepJudging` 으로 대체됨 — 대응 RED/GREEN 은 `analysis/tdd/red.txt` · `green.txt`. 이 표는 base 판 분기만 담음.")
+        text = re.sub(r"\*\*a223 편집 예정\(design · edit-surface\)\.\*\*[^\n]*",
+                      "**a223 처분.** 3.1 에서 새 이름 함수 `TestA220ScaleInBreakEvenDigitsKeepJudging` 으로 대체됨 — B1 · B2 그대로, "
+                      "B3 · B4 의 기대를 뒤집고(둘째 주기 격리 0 · 경보 0) B5 를 손절 발의(셋째 주기 `sell x7`)로. 대응 RED/GREEN 은 "
+                      "`analysis/tdd/red.txt` · `green.txt`. 이 지도는 base 판 그대로임.", text)
         if "a223 3.3 base 표시" not in text:
             text = text.rstrip("\n") + "\n\n- a223 3.3 base 표시: 새 이름 함수는 base 에 없어 「수정된 기존 함수」 가 아님(WORKFLOW 「Function Logic Map」). 재정의 내용 · RED 는 `analysis/tdd/red.txt`(design 시험 4).\n"
         (d / name).write_text(text, encoding="utf-8")

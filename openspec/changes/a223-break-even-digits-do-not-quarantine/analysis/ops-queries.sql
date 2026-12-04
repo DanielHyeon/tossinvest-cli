@@ -6,7 +6,7 @@ SELECT e.policy_kind, e.ratchet_level, coalesce(nullif(e.taken_ratio_total, ''),
  WHERE e.completed = 0 AND p.state <> 'CLOSED'
  GROUP BY 1, 2, 3 ORDER BY 1, 2, 3;
 
--- Q2. 배포 순간 1 회 격리 후보(후보 c · a): RATCHET · BREAKEVEN · taken 0 · 다음 목표 = Partial(1.0R) 이 아직 안 지난 행.
+-- Q2. 배포 · 롤백 순간 격리 후보(격리 시 운영자 해제 전까지 손절 정지)(후보 c · a): RATCHET · BREAKEVEN · taken 0 · 다음 목표 = Partial(1.0R) 이 아직 안 지난 행.
 --     0 이면 c 의 배포 순간 위험 0. 1 이상이면 행마다 BE(quantity) 와 BE(1) 을 비교해야 함(BE(1) > 저장 baseline 인 행이 격리 대상).
 SELECT p.id, p.market, p.quantity, e.entry_price, e.initial_stop, e.baseline_price, e.high_water, e.next_target, e.next_protection,
        (CAST(e.high_water AS REAL) - CAST(e.entry_price AS REAL)) / (CAST(e.entry_price AS REAL) - CAST(e.initial_stop AS REAL)) AS r_high

@@ -1,6 +1,6 @@
 {
   "file": "internal/app/engine/exitloop.go",
-  "source_sha256": "1c6495241feb1c52e852ed6b6c3d5b5e87f142076c53a19fa9744a164d751389",
+  "source_sha256": "e7b40272561c487b4abb22a2053aefb17449deb3a4069f04940d61ecf696dc8c",
   "package": "engine",
   "function": "breakEven",
   "receiver": "ExitObserver",

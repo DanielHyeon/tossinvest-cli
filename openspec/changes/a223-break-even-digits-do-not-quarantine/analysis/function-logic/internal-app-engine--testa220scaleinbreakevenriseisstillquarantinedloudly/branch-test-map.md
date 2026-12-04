@@ -2,7 +2,7 @@
 
 - Source: `internal/app/engine/a220_same_stage_recovery_test.go` (202-219) — base 판, 이름 변경으로 삭제(Go 소스 = base `412636f8d` 와 같은 바이트). AST branches 5.
 - RED observed 는 편집 전이라 해당 없음. GREEN 은 커버리지 실측(`analysis/harness/btm-coverage.json` · `.log`, 편집 전 HEAD).
-- a223 의 새 시험(design 「시험」 1~7)은 3.1 RED 에서 이 표에 더함.
+- 이 함수는 a223 3.1 에서 새 이름 함수 `TestA220ScaleInBreakEvenDigitsKeepJudging` 으로 대체됨 — 대응 RED/GREEN 은 `analysis/tdd/red.txt` · `green.txt`. 이 표는 base 판 분기만 담음.
 
 | Branch | Anchor | Scenario | Test | RED observed | GREEN observed |
 |---|---|---|---|---|---|

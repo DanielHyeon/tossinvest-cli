@@ -252,19 +252,12 @@ func TestA223USScaleInKeepsTheBreakEvenAndTheStop(t *testing.T) {
 	}
 }
 
-// 시험 7(배포 순간 고정, evidence X3 S1): 옛 빌드가 수량 5 본전(BE(5) = …425 < BE(1) = …426, 진입 50000 KR)으로 저장한 RATCHET BREAKEVEN ·
-// taken 0 · r .85 행을 새 빌드가 읽으면 다음 보호선이 올라 ambiguous_recovery 격리 + 경보(시끄러운 fail-closed)이고, 그 뒤 손절 가격 두 주기도 주문 0
-// (운영자 해제 전까지 손절 정지 — 그래서 배포 전제가 Q2 = 0). 저장 행은 JSON 문자열 편집이 아니라 옛 본전을 넣은 평가 입력을 평가기로 다시 돌려
-// line · 평탄화 열 · digest 를 일관되게 만듦(r1 P3-3b) — 안 그러면 stored_snapshot_corrupt 로 가 다른 결론을 고정함.
-func TestA223OldBuildPerQuantityBreakEvenQuarantinesLoudlyAtDeploy(t *testing.T) {
+// a223ReseedOldBuild 는 옛 빌드(수량별 본전)가 저장했을 exit 행을 만듦 — 지금 저장 행의 평가 입력 본전만 oldBE 로 바꿔 평가기를 다시 돌리고
+// line · 평탄화 열 · digest 를 일관되게 재봉인함(r1 P3-3b). JSON 문자열 편집이면 stored_snapshot_corrupt 로 가 다른 결론을 고정하기 때문.
+// 먼저 저장된 그대로 평가기를 돌려 저장 line 이 재현되는지(방법 대조)와 저장 단계가 level 인지 확인함.
+func a223ReseedOldBuild(t *testing.T, h *exitHarness, p journal.Position, oldBE string, level exitpolicy.Level) {
+	t.Helper()
 	ctx := context.Background()
-	oldBE := a218KRBreakEven(t, "50000", "5")
-	if compareDecimalText(t, oldBE, a223KRBreakEvenOne(t, "50000")) >= 0 {
-		t.Fatalf("fixture: old BE(5)=%s is not below BE(1) — not the S1 shape", oldBE)
-	}
-	h := a218Harness(t, false, nil)
-	p := h.entry("005930", "5", "50000", "48000", "50000")
-	a218Cycle(t, h, "005930", 51700)
 	db := openRaw(t, h)
 	var raw string
 	if err := db.QueryRowContext(ctx, `SELECT effective_snapshot_json FROM exit_states WHERE position_id=?`, p.ID).Scan(&raw); err != nil {
@@ -274,10 +267,10 @@ func TestA223OldBuildPerQuantityBreakEvenQuarantinesLoudlyAtDeploy(t *testing.T)
 	if err := json.Unmarshal([]byte(raw), &stored); err != nil {
 		t.Fatal(err)
 	}
-	if stored.Line.RatchetLevel != exitpolicy.LevelBreakeven || stored.RecoveryPolicy.Ratchet == nil {
-		t.Fatalf("fixture: saved level %s, want a RATCHET BREAKEVEN line", stored.Line.RatchetLevel)
+	if stored.Line.RatchetLevel != level || stored.RecoveryPolicy.Ratchet == nil {
+		t.Fatalf("fixture: saved level %s, want a RATCHET %s line", stored.Line.RatchetLevel, level)
 	}
-	// 평가기 재실행 — derivation 검증(ValidateRecoveryDerivation)과 같은 식. 먼저 저장된 그대로 다시 돌려 저장 line 이 나오는지(방법 대조).
+	// 평가기 재실행 — derivation 검증(ValidateRecoveryDerivation)과 같은 식.
 	derive := func(evaluation exitpolicy.RatchetSnapshotInput) exitpolicy.ExitLineSnapshot {
 		line, err := exitpolicy.EvaluateRatchetSnapshot(evaluation)
 		if err != nil {
@@ -312,8 +305,27 @@ func TestA223OldBuildPerQuantityBreakEvenQuarantinesLoudlyAtDeploy(t *testing.T)
 		string(l.Action), l.Ratio, l.ProjectedQuantity, p.ID); err != nil {
 		t.Fatal(err)
 	}
-	if s := h.state(p.ID); s.Baseline != oldBE || s.Snapshot.Snapshot == nil {
-		t.Fatalf("fixture: the reseeded row reads back baseline %s snapshot=%v, want an old-build row protected at %s", s.Baseline, s.Snapshot.Snapshot != nil, oldBE)
+	// 재봉인 행이 corrupt 없이 그대로 읽히는지(저장 line = 재유도 line).
+	if s := h.state(p.ID); s.Snapshot.Snapshot == nil || s.Snapshot.Snapshot.Line != l {
+		t.Fatalf("fixture: the reseeded row does not read back as the old-build line (snapshot=%v)", s.Snapshot.Snapshot != nil)
+	}
+}
+
+// 시험 7(배포 순간 고정, evidence X3 S1): 옛 빌드가 수량 5 본전(BE(5) = …425 < BE(1) = …426, 진입 50000 KR)으로 저장한 RATCHET BREAKEVEN ·
+// taken 0 · r .85 행을 새 빌드가 읽으면 다음 보호선이 올라 ambiguous_recovery 격리 + 경보(시끄러운 fail-closed)이고, 그 뒤 손절 가격 두 주기도 주문 0
+// (운영자 해제 전까지 손절 정지 — 그래서 배포 전제가 Q2 = 0).
+func TestA223OldBuildPerQuantityBreakEvenQuarantinesLoudlyAtDeploy(t *testing.T) {
+	ctx := context.Background()
+	oldBE := a218KRBreakEven(t, "50000", "5")
+	if compareDecimalText(t, oldBE, a223KRBreakEvenOne(t, "50000")) >= 0 {
+		t.Fatalf("fixture: old BE(5)=%s is not below BE(1) — not the S1 shape", oldBE)
+	}
+	h := a218Harness(t, false, nil)
+	p := h.entry("005930", "5", "50000", "48000", "50000")
+	a218Cycle(t, h, "005930", 51700)
+	a223ReseedOldBuild(t, h, p, oldBE, exitpolicy.LevelBreakeven)
+	if s := h.state(p.ID); s.Baseline != oldBE {
+		t.Fatalf("fixture: the reseeded row is protected at %s, want the old-build %s", s.Baseline, oldBE)
 	}
 	before := len(h.submit.places)
 	a218Cycle(t, h, "005930", 51750)
@@ -332,5 +344,56 @@ func TestA223OldBuildPerQuantityBreakEvenQuarantinesLoudlyAtDeploy(t *testing.T)
 	}
 	if placed := h.submit.places[before:]; len(placed) != 0 {
 		t.Fatalf("orders while quarantined = %d, want none until an operator releases it", len(placed))
+	}
+}
+
+// 시험 7b(a220 D2 의 엔진 수준 고정, 구현 리뷰 P3-1): 같은 옛 빌드 행이 HALF_RISK(r .6, 다음 목표 = BREAKEVEN)이면 다음 보호선 = 옛 BE(5)
+// 이고 새 빌드는 BE(1) 을 계산함 — 같은 단계 · 다음 보호선만 다른 쌍. a220 D2 가 이것을 거부 사유로 삼지 않으므로 격리 0 · 경보 0,
+// 그 주기 판정은 recomputed 선택(다음 보호선 = BE(1))이고 이어서 보호선(49000) 아래 · 초기 손절(48000) 위 48500 에서 전량 손절 발의.
+// 토글 OFF · ON 같음. D2(halfRiskBreakEvenOnly)를 끄면 배포 주기에 격리되어 이 시험이 깨짐(변이 원장 M6).
+func TestA223OldBuildHalfRiskRowIsRecomputedAtDeploy(t *testing.T) {
+	ctx := context.Background()
+	oldBE := a218KRBreakEven(t, "50000", "5")
+	newBE := a223KRBreakEvenOne(t, "50000")
+	if oldBE == newBE {
+		t.Fatalf("fixture: BE(5) == BE(1) == %s — the next protections would not differ", oldBE)
+	}
+	for _, on := range []bool{false, true} {
+		name := fmt.Sprintf("toggle=%v", on)
+		h := a218Harness(t, on, nil)
+		p := h.entry("005930", "5", "50000", "48000", "50000")
+		a218Cycle(t, h, "005930", 51200)
+		a223ReseedOldBuild(t, h, p, oldBE, exitpolicy.LevelHalfRisk)
+		before := len(h.submit.places)
+		a218Cycle(t, h, "005930", 51240)
+		if _, active, err := h.journal.ActiveExitSnapshotQuarantine(ctx, p.ID, p.InstanceSeq); err != nil || active {
+			t.Fatalf("%s deploy cycle: quarantine active=%v err=%v, want none (a220 D2 accepts a HALF_RISK next-protection change)", name, active, err)
+		}
+		if got := h.alerts.count(obs.EventExitSnapshotQuarantined); got != 0 {
+			t.Fatalf("%s deploy cycle: %d quarantine alerts, want none", name, got)
+		}
+		var source, raw string
+		if err := openRaw(t, h).QueryRowContext(ctx, `SELECT effective_source, effective_snapshot_json FROM exit_events
+			WHERE position_id=? AND effective_snapshot_json IS NOT NULL ORDER BY id DESC LIMIT 1`, p.ID).Scan(&source, &raw); err != nil {
+			t.Fatal(err)
+		}
+		var effective a220Stored
+		if err := json.Unmarshal([]byte(raw), &effective); err != nil {
+			t.Fatal(err)
+		}
+		if source != journal.EffectiveSourceRecomputed || effective.Line.NextProtection != newBE {
+			t.Fatalf("%s deploy cycle: effective source %q next protection %s, want recomputed with BE(1) %s", name, source, effective.Line.NextProtection, newBE)
+		}
+		if placed := h.submit.places[before:]; len(placed) != 0 {
+			t.Fatalf("%s deploy cycle: %d orders above the stop, want none", name, len(placed))
+		}
+		a218Cycle(t, h, "005930", 48500)
+		var placed []string
+		for _, pl := range h.submit.places[before:] {
+			placed = append(placed, fmt.Sprintf("%s x%v", pl.Intent.Side, pl.Intent.Quantity))
+		}
+		if fmt.Sprint(placed) != fmt.Sprint([]string{"sell x5"}) {
+			t.Fatalf("%s stop cycle: placed %v, want one full 5-share stop exit", name, placed)
+		}
 	}
 }

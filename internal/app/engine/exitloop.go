@@ -1086,7 +1086,7 @@ func (o *ExitObserver) judge(ctx context.Context, m managed, quote observedQuote
 // 본전 식에서 수량이 약분되므로 현재 수량을 넣으면 float 잡음만 남고, 그 잡음이 추가 매수 · 수동 매도 때 끝자리를
 // 흔들어 RATCHET 복구 선택이 격리했음(a220 issues I1). 비례 전제는 costs 의 a223 시험이 고정함.
 // 수량 검사는 「보유가 있는가」 확인으로만 남김(생산 경로에서는 workingSet 이 먼저 거름).
-// §0.3 무관: 이 값은 보호선을 올릴 뿐 청산을 막지 않음.
+// §0.3 무관: 이 값은 보호선을 올릴 뿐 청산을 막지 않음(단 배포 · 롤백 순간 S1 모양은 격리 — 배포 전제 Q2 = 0).
 func (o *ExitObserver) breakEven(m managed) (string, error) {
 	market, err := clock.ParseMarket(m.position.Market)
 	if err != nil {

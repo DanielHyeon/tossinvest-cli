@@ -1,0 +1,26 @@
+{
+ "head": "edba071aa1529002a145c3f4bbc49658a17e2147",
+ "run": "^(TestA223|TestA220ScaleInBreakEvenDigitsKeepJudging|TestA218OffJudgementsMatchTheHeadGolden|TestA218AnUnpricedBreakEvenIsRefusedAsBefore|TestA219GivebackComputesEachUSBreakEvenOnly)",
+ "packages": [
+  "./internal/costs/",
+  "./internal/app/engine/"
+ ],
+ "tags": [
+  "-tags",
+  "tossos_testseams"
+ ],
+ "mutants": [
+  {
+   "id": "M6",
+   "mutation": "a220 D2(HALF_RISK 다음 보호선만 다른 쌍 면제) 끔 — 시험 7b 가 잡아야 함(구현 리뷰 P3-1)",
+   "file": "internal/exitpolicy/recovery.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA223OldBuildHalfRiskRowIsRecomputedAtDeploy"
+   ],
+   "evidence": [
+    "a223_break_even_quantity_test.go:370: toggle=false deploy cycle: quarantine active=true err=<nil>, want none (a220 D2 accepts a HALF_RISK next-protection change)"
+   ]
+  }
+ ]
+}

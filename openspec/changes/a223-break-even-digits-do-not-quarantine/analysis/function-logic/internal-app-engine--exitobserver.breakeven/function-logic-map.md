@@ -2,7 +2,7 @@
 
 - Source: `internal/app/engine/exitloop.go` (1090-1100)
 - Qualified: `ExitObserver.breakEven`
-- Revision: `current` — 편집 후 판(a223 3.2 GREEN `3d6ec4725`), `source_sha256` 1c6495241feb1c52…
+- Revision: `current` — 편집 후 판(a223 3.2 GREEN `3d6ec4725`), `source_sha256` e7b40272561c487b…
 - AST evidence: `ast.json` — AST branches 2 · returns 3 · calls 5
 - Risk scan: `risk-pattern-report.md`
 - 시험 대응: `analysis/harness/btm-coverage-post.json`(편집 후 분기별 커버리지 실측, `harness/btm_coverage_post.py`). 손으로 고른 대응 0.
