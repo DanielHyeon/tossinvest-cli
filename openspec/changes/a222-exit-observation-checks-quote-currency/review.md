@@ -167,3 +167,31 @@ Pre-Edit Gate:
   실측(go1.26.5, `analysis/experiments/preedit-ratprobe.go.txt` · 원문 `preedit-ratprobe.txt`): `new(big.Rat).SetString` 은 `"0x10"`→16 · `"0x1p4"`→16 · `"0b101"`→5 · `"1/20"` · `"1e3"` · `"1_000"`→1000 을 받고,
   `"Inf"` · `"+Inf"` · `"NaN"` · `"abc"` · `""` · `" 100"` · `"1,000"` 만 거부. 그래서 술어는 저장소 관례대로 먼저 `riskcalc.CanonicalDecimal`(부호 · 숫자 · 점 하나만 — `exitpolicy/decimal.go` 머리 주석과 같은 규칙)로
   평범한 십진만 받고, 비교만 `big.Rat` 으로 함. 결론(유한 양수 십진만 판단 가능)은 design 과 같음.
+
+## 구현 적대 리뷰 · 처분 (tasks 4.3, HEAD 6fbab530b 리뷰 — BLOCKER 0 · P1 0 · P2 1 · P3 5, Manager 처분)
+
+수리 커밋은 모두 `b627e00b0`(검증 산출물 `10042732b`). 변이 원장 `analysis/mutation/ledger.md` — M1~M20 재실행 + N 변이, CAUGHT 29 · SURVIVED 0.
+
+| 지적 | 처분 | 수리(`b627e00b0`) | 잡은 시험 · 변이 |
+|---|---|---|---|
+| P2-1 거름 갈래 `continue`→`break` 변이가 스위트 통과(같은 주기 다른 포지션 손절 소실) | 수리 | 거른 포지션 + 보호선 아래 포지션, 거르는 쪽을 바꿔 두 순서 모두 같은 주기 매도 1 · Judged 1 · Unobserved 1 단언 | `TestA222FilteredPositionDoesNotBlockAnotherStop` — N1 CAUGHT(이 시험 하나) |
+| P3-1 KR 은 고점을 보지 않음이 고정 안 됨 | 수리 | 술어 표 행 `{"USD","kr","1000","100000","4000", TagOnly}` | `TestA222QuoteCurrencyCheckTable` — N7 CAUGHT |
+| P3-2 거름 자리(B6 뒤 · quoteUsable 앞)가 고정 안 됨 | 수리 | 만료 + 오규모 시세의 원인이 `quote_currency_mismatch` 임을 단언 | `TestA222AnExpiredMisScaledQuoteIsCausedByTheCurrency` — N4 CAUGHT |
+| P3-3 경고 currency · market 정규화가 고정 안 됨 | 수리 | 꼬리표 `" krw "` · 저장 market `" US "` 행, 경고 currency == "KRW" · market == "us" 단언 | `TestA222TagOnlyMismatchIsJudgedAndWarned` — N2 · N8 CAUGHT |
+| P3-4 경고 래치 map 이 정리되지 않음(latch prune) | 수리 | `pruneQuoteCurrencyWarned` — 이번 주기 a090 held 밖 id 삭제(형제 래치 `reportSourceAge` 와 같은 기준), ObserveOnce 의 `reportSourceAge` 앞 호출 한 줄(분기 없음), ObserveOnce 번들 재생성 | `TestA222ClosedPositionLeavesTheQuoteCurrencyLatch` — N9(호출 삭제) · N10(held 무시) CAUGHT |
+| P3-5 원인 상수가 원인 목록 밖(상수 이동) | 수리 | `unobservedQuoteCurrencyMismatch` 를 `exit_unobserved.go` 원인 const 블록으로 이동(기존 줄 정렬 무편집, quote_expired 주석 B7→B8). 값 무변 | 행동 무변 — 원인 문자열을 문자로 고정한 a222 시험 전부(`a222Cause`) · 빌드. proposal Impact 는 Manager `146bceede` |
+| P3-5 Story acceptance[0] 이 방향 술어와 다름(Story) | 수리 | `STORY-TOS-a222.yaml` acceptance[0] 을 spec 방향 술어 문구로(KR · USD 1/20 미만, US · KRW max(진입가, 고점) 20 배 초과, 배타, 정확한 십진) | `generate_master_tracker.py` 재생성 diff 0 · `--check` rc 0 |
+
+## gstack 리뷰 (HEAD 10042732b) — PASS(P1 0 · P2 0 · P3 3 · ADVISORY 5), Manager 처분
+
+| 지적 | 처분 |
+|---|---|
+| P3-1 KR · 꼬리표만 USD 로 굳은 결함 중 실제 −95% 초과 하락이면 MisScaled 로 걸러져 손절 판정이 멈춤 | 수용 · 고지 — proposal 「범위 밖 · 고지」 문장 추가, `issues.md` |
+| P3-2 래치가 position id 만 키로 쓰고 InstanceSeq 를 보지 않음, 정리가 `len(states)==0` 조기 반환 · 주기 사이 재개 때 빠짐 | 수용 · 고지 — 영향은 로그 경고 한 줄 누락뿐, 판정과 무관. 형제 래치 `sourceAge` 와 같은 규칙이고, 고치면 ObserveOnce 번들 · 변이를 다시 만들어야 함. `issues.md` |
+| P3-3 구현 리뷰 처분 기록이 review.md 에 없음 | 수리 — 위 「구현 적대 리뷰 · 처분」 절 |
+| ADVISORY-1 design D1 의 분기 번호가 편집 전 번호 | design 「결정」 머리 주석 |
+| ADVISORY-2 · 3 · 5 | `issues.md` |
+| ADVISORY-4 토글 없이 OFF 동작이 바뀜 | 수용 — proposal Impact 에 명시, 사용자 「모두 다 진행」(US 통화 후보 포함, 2026-12-04)이 덮음 |
+
+- 게이트 편집: 없음(a222 diff 에 `tools/` · Makefile · CI 편집 0) — 처분 대상 없음.
+

@@ -7,6 +7,8 @@
 
 ## 결정
 
+> 분기 번호: D1 의 B6 · B7 은 편집 전 번호다. 편집 후 코드(exit_unobserved.go 원인 주석)는 거름 = B7, quoteUsable = B8 이며 의미는 같다.
+
 - D1 (C1) 거름 자리 = `ObserveOnce` 포지션 순회 안, 시세를 기호로 찾은 뒤(`!ok` → `no_quote` 다음) · `quoteUsable` 앞뒤 중 구현자가 AST 로 정한다(포지션 시장을 아는 첫 자리 — `observe` 는 시장을 모른다).
   거름 자리는 B6(`no_quote`) 뒤 · B7(`quoteUsable`) 앞(구현 1.3 AST 확정).
   술어(**방향을 가림**, r2 P2-1): `qc := upper(trim(quote.Currency))`, `mc, known := adoptionCurrency(position.Market)`, 수치는 표준 라이브러리 `math/big.Rat` 으로 정확히 비교

@@ -28,9 +28,9 @@
 
 - [x] 4.1 변이 원장 M1~M6(+).
 - [x] 4.2 선택 시험 · `make lint` · `make test-seams` 해당 · strict · check_analysis.
-- [ ] 4.3 구현 적대 리뷰 → gstack review.
+- [x] 4.3 구현 적대 리뷰 → gstack review.
 - [ ] 4.4 Manager 독립 검증.
-- [ ] 4.5 `issues.md`: 기호 충돌(KR · US 같은 기호), 브로커 이상 지정가 처리, 단위 오류(C4), L5 토글 OFF 대기 잔류 원인, 비상 청산 `aggressivePrice` · tracer 통화 미대조, 간헐 엇갈림 경보 없음.
+- [x] 4.5 `issues.md`: 기호 충돌(KR · US 같은 기호), 브로커 이상 지정가 처리, 단위 오류(C4), L5 토글 OFF 대기 잔류 원인, 비상 청산 `aggressivePrice` · tracer 통화 미대조, 간헐 엇갈림 경보 없음.
 
 ## 5. 종결
 
