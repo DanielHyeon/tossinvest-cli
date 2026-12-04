@@ -45,3 +45,10 @@
 
 판독이 실패하는 단계에 그 포지션의 「유효한 직전 기억」 이 남아 있는 도달 가능한 상태가 없음: ① 주기 끝 단계는 판독 전에 그 앞의 기억을 모두 지움(M22 자리 — 만료 warn), ② 판독한 항목은 대기열에서 빠지고 같은 포지션은 10 초(`sellableRereadGap`) 안에 다시 읽히지 않음, ③ 기억은 판독한 주기의 바로 다음 주기 ∧ 요청 뒤 10 초까지만 유효함. 그래서 「실패 시 직전 기억 유지」 와 「실패 시 기억 없음」 은 같은 행동임 — 변이를 만들 자리(실패 갈래가 기억을 지우는 코드)가 없음. 같은 성질은 M22(정리 삭제) 가 잼.
 
+
+## r3 — 리뷰 r1 수리 변이(`ledger-r3.json` · `.log`, HEAD `3edf89c6a7fb436978394b8af8b04cbff2809584`)
+
+| id | 변이 | 파일 | 판정 | 잡은 시험 |
+|---|---|---|---|---|
+| R1 | 리뷰 r1 P1-1 — a225 줄을 대기열 대신 동기로 씀(submit 안 · Place 앞) | `a225_sellable_cap.go` | CAUGHT | `TestA225TheSubmitPathLinesAreWrittenAfterThePlace` |
+| R2 | 리뷰 r1 P2-1 — 줄 쓰기의 recover 삭제 | `a225_sellable_cap.go` | CAUGHT | `TestA225APanickingSinkDoesNotStopTheStop`, `TestA225APanickingSinkStaysInsideTheStage` |
