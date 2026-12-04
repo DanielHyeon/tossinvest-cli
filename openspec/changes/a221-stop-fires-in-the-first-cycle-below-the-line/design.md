@@ -34,7 +34,7 @@
   HEAD 와 같은 정당한 경보이고 같은 주기 재판정 성공이 그 뒤 연속을 끝낸다(구현 질문 6, 시험 기대값에 적음).
 - D3 다시 읽기 = **D3-i**(r2 P2-1 · 구현 1.3 권고): `workingSet` 전체 재호출 금지(r1 P1-1). 그 포지션 하나를 `Positions` · `OpenExitStateResults` ·
   `ActiveExitSnapshotQuarantine` · `StrategyProtectionForPosition`(SELECT 만)로 읽고, 자격은 `workingSet` 이 쓰는 **같은 판정 함수들**(`isZeroQuantity` · `ExitEligible` ·
-  `strategyProtectionMatchesExit` · `NeedsReJudgement` · `managedPolicyIdentity`)로 판단한다. 함수 밖에 인라인으로 남은 a150 admitted floor 덮어쓰기(L759-769)만 순수 헬퍼로 빼서
+  `strategyProtectionMatchesExit` · `managedPolicyIdentity`)로 판단한다 — 격리는 `NeedsReJudgement` 를 부르지 않고 활성 격리가 있으면 무산한다(첫 판 보류 커밋이 격리 재판정 해제를 이미 커밋하므로 더 보수적이고 같은 결과, gstack P3-2 정정 2026-12-04). 함수 밖에 인라인으로 남은 a150 admitted floor 덮어쓰기(L759-769)만 순수 헬퍼로 빼서
   `workingSet` 과 새 읽기가 함께 부른다. `workingSet` 에서 쓰기 · 경보가 나는 갈래(openState · 손상/신원 격리 쓰기 · 보호 대사 · 미관리 경보 · a150 보호 대조 오류)를 만나면
   새 읽기는 **재판정하지 않고 보류**한다(그 쓰기 · 경보는 다음 주기 `workingSet` 이 지금처럼 한다). `Journal.ExitState(ctx,id)` 는 쓰지 않는다(completed · lifecycle 걸름 없음).
   브로커 호출 · 원장 쓰기 · 알림 · `markHeld` · cycle 접근 0 → 미관측 집계 무변. a090 census(`a090_workingset_exits_test.go` 이탈 11 키 · markHeld/unmarkHeld 자리)는 무변이어야 한다.
