@@ -1,0 +1,47 @@
+{
+  "file": "internal/journal/exit_snapshot.go",
+  "function": "ExitSnapshotQuarantine.NeedsReJudgement",
+  "returns": [
+    [
+      {
+        "kind": "*ast.BinaryExpr",
+        "op": "&&",
+        "line": 784,
+        "text": "q.Reason == QuarantineReasonAmbiguousRecovery &&\n\tq.SelectorRevision < exitpolicy.RecoverySelectorRevision",
+        "x": {
+          "kind": "*ast.BinaryExpr",
+          "op": "==",
+          "line": 784,
+          "text": "q.Reason == QuarantineReasonAmbiguousRecovery",
+          "x": {
+            "kind": "*ast.SelectorExpr",
+            "line": 784,
+            "text": "q.Reason"
+          },
+          "y": {
+            "kind": "*ast.Ident",
+            "line": 784,
+            "text": "QuarantineReasonAmbiguousRecovery"
+          }
+        },
+        "y": {
+          "kind": "*ast.BinaryExpr",
+          "op": "<",
+          "line": 785,
+          "text": "q.SelectorRevision < exitpolicy.RecoverySelectorRevision",
+          "x": {
+            "kind": "*ast.SelectorExpr",
+            "line": 785,
+            "text": "q.SelectorRevision"
+          },
+          "y": {
+            "kind": "*ast.SelectorExpr",
+            "line": 785,
+            "text": "exitpolicy.RecoverySelectorRevision"
+          }
+        }
+      }
+    ]
+  ],
+  "source_sha256": "54122a55c1258c1ec7ba562b98a2ce09ab93ac76ed829f5ef6c39522c352546d"
+}

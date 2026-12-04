@@ -1,0 +1,15 @@
+$ go test ./internal/journal/ -run 'TestARollback|TestAnUnknownRevision|TestAQuarantineTheSelectorNeverDecided' -count=1 -v
+HEAD 6aa81a3803c8b163b1d1d26b1866c4b2b7c3f2ab · go version go1.26.5 linux/amd64
+=== RUN   TestARollbackDoesNotLetAnOlderSelectorOverturnANewerRefusal
+--- PASS: TestARollbackDoesNotLetAnOlderSelectorOverturnANewerRefusal (0.43s)
+=== RUN   TestAnUnknownRevisionStillEarnsItsOneReJudgement
+--- PASS: TestAnUnknownRevisionStillEarnsItsOneReJudgement (0.50s)
+=== RUN   TestAQuarantineTheSelectorNeverDecidedIsNotReJudged
+=== RUN   TestAQuarantineTheSelectorNeverDecidedIsNotReJudged/stored_snapshot_corrupt
+=== RUN   TestAQuarantineTheSelectorNeverDecidedIsNotReJudged/legacy_policy_identity_unknown
+--- PASS: TestAQuarantineTheSelectorNeverDecidedIsNotReJudged (1.01s)
+    --- PASS: TestAQuarantineTheSelectorNeverDecidedIsNotReJudged/stored_snapshot_corrupt (0.49s)
+    --- PASS: TestAQuarantineTheSelectorNeverDecidedIsNotReJudged/legacy_policy_identity_unknown (0.51s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	2.000s
+rc=0

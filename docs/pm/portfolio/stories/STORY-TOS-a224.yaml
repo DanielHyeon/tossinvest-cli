@@ -1,0 +1,23 @@
+{
+  "id": "STORY-TOS-a224",
+  "title": "격리 재판정 요구사항을 코드가 지키는 규칙(기록된 선택기 개정이 현재보다 낮을 때 · 선택기 사유 격리만)에 맞춘다",
+  "feature": "FEAT-TOS-009",
+  "intent": "active",
+  "openspec": {
+    "change_id": "a224-rejudgement-spec-matches-the-selector",
+    "path": "openspec/changes/a224-rejudgement-spec-matches-the-selector"
+  },
+  "found_by": {
+    "date": "2026-12-04",
+    "how": "a220 issues I4 · r1 P3-2 — main spec exit-policy 「격리는 그것을 내린 판정자가 바뀌면 한 번 다시 판정된다」는 개정이 「다르면」 재판정한다고 적지만, NeedsReJudgement 는 reason == ambiguous_recovery && SelectorRevision < RecoverySelectorRevision 만 참이다(a224 1.1 AST). a220 롤백(개정 3 → 2)의 안전성이 더 높은 개정 미재판정 규칙에 기대므로 spec 에 명시해야 한다. 사용자 「모두 다 진행」(2026-12-04).",
+    "record": "openspec/changes/a224-rejudgement-spec-matches-the-selector/analysis/ast-evidence/design-vs-ast.md"
+  },
+  "acceptance": [
+    "exit-policy 요구사항 「격리는 그것을 내린 판정자가 바뀌면 한 번 다시 판정된다」가 재판정 조건을 기록된 선택기 개정이 현재 빌드보다 낮을 때(기록 없음 = 가장 낮음)로, 대상을 선택기 사유(ambiguous_recovery) 격리로 한정한다.",
+    "더 높은 개정이 쓴 격리 · 선택기를 거치지 않은 사유의 격리는 재판정하지 않는다는 시나리오가 있고, 각 시나리오가 기존 시험(a084b_rejudgement_eligibility_test.go)에 고정된다.",
+    "생산 코드 · 시험 · 설정 · 스키마 diff 가 0 이고 openspec validate --strict 를 통과한다. a220 I2(아카이브 a218 design 문장)는 편집하지 않고 처분을 review.md 에 남긴다."
+  ],
+  "limits": [
+    "문서(spec)만 바꾼다. NeedsReJudgement 동작 · 다른 요구사항 문구는 바꾸지 않으며 운영 반영(이미지 재빌드)이 필요 없다."
+  ]
+}
