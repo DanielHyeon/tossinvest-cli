@@ -1,0 +1,23 @@
+# a225 2차 탐침 원문 — base c95e5c8dc8422f3163ec701b62dc46f881148415 (생산 코드 무변) · go version go1.26.5 linux/amd64 · 2026-12-04T14:15:22Z
+# 명령: rtk proxy go test -run 'TestA225EvidenceH|TestA225EvidenceAnAppSell' -v -count=1 -timeout 45m ./internal/app/engine/ ./internal/reconcile/
+=== RUN   TestA225EvidenceH1AdoptedStopLoopsOverAnAppSell
+    a225_evidence_r2_probe_test.go:74: PROBE H1 cycle=1 placed=[999217 sell x10] rejected_total=1 cancels=0 err=<nil> pending="" journal_live=0 refused_alerts=1 delayed_alerts=0 open_order_reads=0
+    a225_evidence_r2_probe_test.go:74: PROBE H1 cycle=2 placed=[999217 sell x10] rejected_total=2 cancels=0 err=<nil> pending="" journal_live=0 refused_alerts=2 delayed_alerts=0 open_order_reads=0
+    a225_evidence_r2_probe_test.go:74: PROBE H1 cycle=3 placed=[999217 sell x10] rejected_total=3 cancels=0 err=<nil> pending="" journal_live=0 refused_alerts=3 delayed_alerts=0 open_order_reads=0
+    a225_evidence_r2_probe_test.go:74: PROBE H1 cycle=4 placed=[999217 sell x10] rejected_total=4 cancels=0 err=<nil> pending="" journal_live=0 refused_alerts=4 delayed_alerts=0 open_order_reads=0
+    a225_evidence_r2_probe_test.go:74: PROBE H1 cycle=5 placed=[999217 sell x10] rejected_total=5 cancels=0 err=<nil> pending="" journal_live=0 refused_alerts=5 delayed_alerts=0 open_order_reads=0
+--- PASS: TestA225EvidenceH1AdoptedStopLoopsOverAnAppSell (0.42s)
+=== RUN   TestA225EvidenceH2StopGoesOutOnceTheAppSellEnds
+    a225_evidence_r2_probe_test.go:109: PROBE H2 cycle=1 app_sell_working=true placed=[999217 sell x10] rejected_total=1 err=<nil> pending="" open_order_reads=0
+    a225_evidence_r2_probe_test.go:109: PROBE H2 cycle=2 app_sell_working=true placed=[999217 sell x10] rejected_total=2 err=<nil> pending="" open_order_reads=0
+    a225_evidence_r2_probe_test.go:109: PROBE H2 cycle=3 app_sell_working=false placed=[999217 sell x10] rejected_total=2 err=<nil> pending="STOP_LOSS_LADDER" open_order_reads=0
+    a225_evidence_r2_probe_test.go:109: PROBE H2 cycle=4 app_sell_working=false placed=[] rejected_total=2 err=<nil> pending="STOP_LOSS_LADDER" open_order_reads=0
+--- PASS: TestA225EvidenceH2StopGoesOutOnceTheAppSellEnds (0.33s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	0.766s
+=== RUN   TestA225EvidenceAnAppSellOnAManagedHoldingDoesNotBlock
+    a225_evidence_external_sell_test.go:20: PROBE reconcile external_orders=1 quantity_mismatches=0 missing_orders=0 blocks_entry=false
+--- PASS: TestA225EvidenceAnAppSellOnAManagedHoldingDoesNotBlock (0.00s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/reconcile	0.005s
+# rc=0

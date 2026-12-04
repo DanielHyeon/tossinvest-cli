@@ -1,0 +1,86 @@
+{
+  "file": "internal/official/sellable_qty_reads.go",
+  "source_sha256": "167805462a26c8f3e0c57c8404ca7f918c098f74d0e4b3eef2f7926e0813ca8a",
+  "package": "official",
+  "function": "SellableQuantity",
+  "receiver": "Client",
+  "signature": "Client.SellableQuantity(params=2, results=2)",
+  "start": {
+    "line": 22,
+    "column": 1
+  },
+  "end": {
+    "line": 30,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 26,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 27,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 29,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 24,
+        "column": 2
+      },
+      "text": "q.Set"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 26,
+        "column": 12
+      },
+      "text": "c.getAcct"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 29,
+        "column": 9
+      },
+      "text": "adaptSellableQuantity"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 23,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 26,
+        "column": 5
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}
