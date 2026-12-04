@@ -5,12 +5,12 @@
   "intent": "active",
   "openspec": {
     "change_id": "a221-stop-fires-in-the-first-cycle-below-the-line",
-    "path": "openspec/changes/a221-stop-fires-in-the-first-cycle-below-the-line"
+    "path": "openspec/changes/archive/2026-12-05-a221-stop-fires-in-the-first-cycle-below-the-line"
   },
   "found_by": {
     "date": "2026-12-04",
     "how": "a220 issues I3 · C6 — 엔진 익절 매도(RATCHET 부분익절 · LADDER rung 익절)가 작업 중인 채 관측가가 보호선 아래로 내려가면 첫 아래 주기에는 익절 매도 취소만 나가고 손절은 무장되지 않음(arm_suppressed_reason = working_order_not_cleared). 근본 원인 clearTheSymbol B12 L1802 → L1804(이 주기 매도 취소는 같은 주기 종결 증거가 있어도 원장 재확인 없이 치움 아님, a094 D−4.3). a221 증거 §2(20 경우 × 토글 2) · §3(AST) · §5(후보 A · AQ · B 스크래치 실측). 사용자 결정 「a221 1」(2026-12-04) = 후보 B.",
-    "record": "openspec/changes/a221-stop-fires-in-the-first-cycle-below-the-line/analysis/evidence.md"
+    "record": "openspec/changes/archive/2026-12-05-a221-stop-fires-in-the-first-cycle-below-the-line/analysis/evidence.md"
   },
   "acceptance": [
     "길 치우기가 이 주기에 취소 접수 확정한 엔진 매도가 치우기를 막은 유일한 원인이면 원장(LiveOrdersForSymbol · UnsettledOnSymbol)만 한 번 더 읽고, 그 매도들이 모두 종결 증거로 빠졌고 같은 종목 미종결 attempt 가 없으면 그 포지션 상태를 새로 읽어 같은 관측 시세로 한 번 재판정한다. 재판정 손절 수량은 새로 읽은 보유 수량이다(취소 전 부분 체결에서 과매도 없음).",
