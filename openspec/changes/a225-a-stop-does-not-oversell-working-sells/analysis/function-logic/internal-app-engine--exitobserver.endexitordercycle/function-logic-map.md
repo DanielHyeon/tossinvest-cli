@@ -27,8 +27,8 @@ Exact AST return positions: 245:3
 | Branch | Anchor | Condition(소스 원문) | Mutation/side effect | Return/error | Required test |
 |---|---|---|---|---|---|
 | B1 | `if at 244:2` | `if o.opts.ExitOrderLog == nil {` | 원문 참조 | return(L245) | taken: `TestTheLoopOpensTheExitStateOfANewlyHeldPosition`, `TestAPositionWithNoEntryDecisionIsSkippedAndAlertedOnce` 외 108 |
-| B2 | `range at 249:2` | `for _, q := range queue {` | 원문 참조 | — | taken: `TestA129AConfirmedStopAndItsFillsEachLeaveALine`, `TestA129BTheFillFollowRunsAfterTheJudgementOfTheSameCycle` 외 55 |
-| B3 | `range at 254:2` | `for id := range o.exitOrderRefused {` | 원문 참조 | — | taken: `TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease`, `TestA129ENoLineCarriesTheAccount` 외 40 |
+| B2 | `range at 249:2` | `for _, q := range queue {` | 원문 참조 | — | taken: `TestA129AConfirmedStopAndItsFillsEachLeaveALine`, `TestA129BTheFillFollowRunsAfterTheJudgementOfTheSameCycle` 외 59 |
+| B3 | `range at 254:2` | `for id := range o.exitOrderRefused {` | 원문 참조 | — | taken: `TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease`, `TestA129ENoLineCarriesTheAccount` 외 44 |
 | B4 | `if at 255:3` | `if !o.exitOrderRefusedNow[id] {` | 원문 참조 | — | taken: `TestA129MTheRefusalLatchDoesNotOutliveItsEpisode`, `TestA198AConfirmedCancelClearsTheFailureMark` 외 2 |
 
 ## Calls and live bindings

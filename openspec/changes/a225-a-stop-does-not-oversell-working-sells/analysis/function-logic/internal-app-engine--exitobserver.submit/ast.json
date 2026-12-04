@@ -1,16 +1,16 @@
 {
   "file": "internal/app/engine/exitloop.go",
-  "source_sha256": "2fb0c7eec46f8a3130f8e5b70b3912296a4a65aa97fca41b4fa7914e49b4d861",
+  "source_sha256": "74a7d712cbd434452f030d3fb966abe1691b64b06e4958eae9d09960ec792f79",
   "package": "engine",
   "function": "submit",
   "receiver": "ExitObserver",
   "signature": "ExitObserver.submit(params=7, results=1)",
   "start": {
-    "line": 1594,
+    "line": 1596,
     "column": 1
   },
   "end": {
-    "line": 1726,
+    "line": 1728,
     "column": 2
   },
   "branches": [
@@ -18,7 +18,7 @@
       "id": "B1",
       "kind": "if",
       "at": {
-        "line": 1599,
+        "line": 1601,
         "column": 2
       }
     },
@@ -26,7 +26,7 @@
       "id": "B2",
       "kind": "if",
       "at": {
-        "line": 1608,
+        "line": 1610,
         "column": 2
       }
     },
@@ -34,7 +34,7 @@
       "id": "B3",
       "kind": "if",
       "at": {
-        "line": 1630,
+        "line": 1632,
         "column": 2
       }
     },
@@ -42,7 +42,7 @@
       "id": "B4",
       "kind": "if",
       "at": {
-        "line": 1641,
+        "line": 1643,
         "column": 2
       }
     },
@@ -50,7 +50,7 @@
       "id": "B5",
       "kind": "if",
       "at": {
-        "line": 1647,
+        "line": 1649,
         "column": 2
       }
     },
@@ -58,7 +58,7 @@
       "id": "B6",
       "kind": "if",
       "at": {
-        "line": 1654,
+        "line": 1656,
         "column": 2
       }
     },
@@ -66,7 +66,7 @@
       "id": "B7",
       "kind": "if",
       "at": {
-        "line": 1663,
+        "line": 1665,
         "column": 2
       }
     },
@@ -74,7 +74,7 @@
       "id": "B8",
       "kind": "switch",
       "at": {
-        "line": 1668,
+        "line": 1670,
         "column": 2
       }
     },
@@ -82,7 +82,7 @@
       "id": "B9",
       "kind": "case",
       "at": {
-        "line": 1669,
+        "line": 1671,
         "column": 2
       }
     },
@@ -90,7 +90,7 @@
       "id": "B10",
       "kind": "case",
       "at": {
-        "line": 1679,
+        "line": 1681,
         "column": 2
       }
     },
@@ -98,7 +98,7 @@
       "id": "B11",
       "kind": "if",
       "at": {
-        "line": 1684,
+        "line": 1686,
         "column": 3
       }
     },
@@ -106,7 +106,7 @@
       "id": "B12",
       "kind": "case",
       "at": {
-        "line": 1689,
+        "line": 1691,
         "column": 2
       }
     },
@@ -114,7 +114,7 @@
       "id": "B13",
       "kind": "case",
       "at": {
-        "line": 1694,
+        "line": 1696,
         "column": 2
       }
     },
@@ -122,7 +122,7 @@
       "id": "B14",
       "kind": "if",
       "at": {
-        "line": 1698,
+        "line": 1700,
         "column": 3
       }
     },
@@ -130,7 +130,7 @@
       "id": "B15",
       "kind": "case",
       "at": {
-        "line": 1704,
+        "line": 1706,
         "column": 2
       }
     },
@@ -138,7 +138,7 @@
       "id": "B16",
       "kind": "if",
       "at": {
-        "line": 1706,
+        "line": 1708,
         "column": 3
       }
     },
@@ -146,7 +146,7 @@
       "id": "B17",
       "kind": "if",
       "at": {
-        "line": 1711,
+        "line": 1713,
         "column": 3
       }
     },
@@ -154,7 +154,7 @@
       "id": "B18",
       "kind": "if",
       "at": {
-        "line": 1715,
+        "line": 1717,
         "column": 3
       }
     },
@@ -162,7 +162,7 @@
       "id": "B19",
       "kind": "if",
       "at": {
-        "line": 1719,
+        "line": 1721,
         "column": 3
       }
     }
@@ -171,70 +171,70 @@
     {
       "kind": "return",
       "at": {
-        "line": 1603,
+        "line": 1605,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 1615,
+        "line": 1617,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 1634,
+        "line": 1636,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 1643,
+        "line": 1645,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 1651,
+        "line": 1653,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 1678,
+        "line": 1680,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 1688,
+        "line": 1690,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 1693,
+        "line": 1695,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 1702,
+        "line": 1704,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 1724,
+        "line": 1726,
         "column": 3
       }
     }
@@ -243,7 +243,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1597,
+        "line": 1599,
         "column": 12
       },
       "text": "exitLimitPrice"
@@ -251,7 +251,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1597,
+        "line": 1599,
         "column": 27
       },
       "text": "o.clk.Now"
@@ -259,7 +259,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1598,
+        "line": 1600,
         "column": 47
       },
       "text": "o.applyFloor"
@@ -267,7 +267,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1598,
+        "line": 1600,
         "column": 78
       },
       "text": "isProtective"
@@ -275,7 +275,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1601,
+        "line": 1603,
         "column": 3
       },
       "text": "o.noteExitOrder"
@@ -283,7 +283,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1602,
+        "line": 1604,
         "column": 4
       },
       "text": "because"
@@ -291,7 +291,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1602,
+        "line": 1604,
         "column": 4
       },
       "text": "exitOrderLineFor"
@@ -299,7 +299,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1606,
+        "line": 1608,
         "column": 27
       },
       "text": "o.capAtSellable"
@@ -307,7 +307,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1607,
+        "line": 1609,
         "column": 10
       },
       "text": "exitOrderLineFor"
@@ -315,7 +315,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1608,
+        "line": 1610,
         "column": 5
       },
       "text": "isZeroQuantity"
@@ -323,7 +323,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1613,
+        "line": 1615,
         "column": 17
       },
       "text": "o.release"
@@ -331,7 +331,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1614,
+        "line": 1616,
         "column": 3
       },
       "text": "o.noteExitOrder"
@@ -339,7 +339,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1614,
+        "line": 1616,
         "column": 67
       },
       "text": "line.because"
@@ -347,7 +347,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1618,
+        "line": 1620,
         "column": 17
       },
       "text": "o.opts.Issuer.IssueReduction"
@@ -355,7 +355,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1621,
+        "line": 1623,
         "column": 16
       },
       "text": "costs.Market"
@@ -363,7 +363,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1621,
+        "line": 1623,
         "column": 29
       },
       "text": "strings.ToLower"
@@ -371,7 +371,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1621,
+        "line": 1623,
         "column": 45
       },
       "text": "strings.TrimSpace"
@@ -379,7 +379,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1627,
+        "line": 1629,
         "column": 11
       },
       "text": "fmt.Sprintf"
@@ -387,7 +387,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1631,
+        "line": 1633,
         "column": 3
       },
       "text": "o.alertProposalRefused"
@@ -395,7 +395,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1631,
+        "line": 1633,
         "column": 44
       },
       "text": "err.Error"
@@ -403,7 +403,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1632,
+        "line": 1634,
         "column": 17
       },
       "text": "o.release"
@@ -411,7 +411,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1633,
+        "line": 1635,
         "column": 3
       },
       "text": "o.noteExitOrder"
@@ -419,31 +419,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1633,
-        "column": 67
-      },
-      "text": "line.because"
-    },
-    {
-      "kind": "call",
-      "at": {
-        "line": 1641,
-        "column": 12
-      },
-      "text": "o.opts.Journal.AttachExitIntent"
-    },
-    {
-      "kind": "call",
-      "at": {
-        "line": 1642,
-        "column": 3
-      },
-      "text": "o.noteExitOrder"
-    },
-    {
-      "kind": "call",
-      "at": {
-        "line": 1642,
+        "line": 1635,
         "column": 67
       },
       "text": "line.because"
@@ -452,38 +428,14 @@
       "kind": "call",
       "at": {
         "line": 1643,
-        "column": 10
+        "column": 12
       },
-      "text": "fmt.Errorf"
+      "text": "o.opts.Journal.AttachExitIntent"
     },
     {
       "kind": "call",
       "at": {
-        "line": 1646,
-        "column": 17
-      },
-      "text": "o.sellIntent"
-    },
-    {
-      "kind": "call",
-      "at": {
-        "line": 1648,
-        "column": 3
-      },
-      "text": "o.alertRefused"
-    },
-    {
-      "kind": "call",
-      "at": {
-        "line": 1649,
-        "column": 17
-      },
-      "text": "o.release"
-    },
-    {
-      "kind": "call",
-      "at": {
-        "line": 1650,
+        "line": 1644,
         "column": 3
       },
       "text": "o.noteExitOrder"
@@ -491,7 +443,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1650,
+        "line": 1644,
         "column": 67
       },
       "text": "line.because"
@@ -499,18 +451,50 @@
     {
       "kind": "call",
       "at": {
-        "line": 1653,
-        "column": 14
+        "line": 1645,
+        "column": 10
       },
-      "text": "accountbudget.WithPriority"
+      "text": "fmt.Errorf"
     },
     {
       "kind": "call",
       "at": {
-        "line": 1654,
-        "column": 5
+        "line": 1648,
+        "column": 17
       },
-      "text": "isProtective"
+      "text": "o.sellIntent"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1650,
+        "column": 3
+      },
+      "text": "o.alertRefused"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1651,
+        "column": 17
+      },
+      "text": "o.release"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1652,
+        "column": 3
+      },
+      "text": "o.noteExitOrder"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1652,
+        "column": 67
+      },
+      "text": "line.because"
     },
     {
       "kind": "call",
@@ -523,15 +507,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1657,
-        "column": 14
-      },
-      "text": "o.opts.Submit.Place"
-    },
-    {
-      "kind": "call",
-      "at": {
-        "line": 1663,
+        "line": 1656,
         "column": 5
       },
       "text": "isProtective"
@@ -539,7 +515,31 @@
     {
       "kind": "call",
       "at": {
-        "line": 1664,
+        "line": 1657,
+        "column": 14
+      },
+      "text": "accountbudget.WithPriority"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1659,
+        "column": 14
+      },
+      "text": "o.opts.Submit.Place"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1665,
+        "column": 5
+      },
+      "text": "isProtective"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1666,
         "column": 3
       },
       "text": "o.opts.lowerLimitBoard.markProtectiveAttempt"
@@ -547,7 +547,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1664,
+        "line": 1666,
         "column": 86
       },
       "text": "o.clk.Now"
@@ -555,7 +555,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1667,
+        "line": 1669,
         "column": 9
       },
       "text": "line.placed"
@@ -563,7 +563,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1670,
+        "line": 1672,
         "column": 3
       },
       "text": "o.log"
@@ -571,7 +571,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1673,
+        "line": 1675,
         "column": 14
       },
       "text": "string"
@@ -579,7 +579,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1676,
+        "line": 1678,
         "column": 3
       },
       "text": "o.noteExitOrder"
@@ -587,7 +587,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1677,
+        "line": 1679,
         "column": 3
       },
       "text": "o.noteUnblocked"
@@ -595,26 +595,10 @@
     {
       "kind": "call",
       "at": {
-        "line": 1687,
+        "line": 1689,
         "column": 3
       },
       "text": "o.noteExitOrder"
-    },
-    {
-      "kind": "call",
-      "at": {
-        "line": 1690,
-        "column": 3
-      },
-      "text": "o.noteDelay"
-    },
-    {
-      "kind": "call",
-      "at": {
-        "line": 1691,
-        "column": 17
-      },
-      "text": "o.release"
     },
     {
       "kind": "call",
@@ -622,84 +606,12 @@
         "line": 1692,
         "column": 3
       },
-      "text": "o.noteExitOrder"
+      "text": "o.noteDelay"
     },
     {
       "kind": "call",
       "at": {
-        "line": 1699,
-        "column": 10
-      },
-      "text": "fmt.Errorf"
-    },
-    {
-      "kind": "call",
-      "at": {
-        "line": 1701,
-        "column": 3
-      },
-      "text": "o.noteExitOrder"
-    },
-    {
-      "kind": "call",
-      "at": {
-        "line": 1702,
-        "column": 10
-      },
-      "text": "fmt.Errorf"
-    },
-    {
-      "kind": "call",
-      "at": {
-        "line": 1707,
-        "column": 13
-      },
-      "text": "err.Error"
-    },
-    {
-      "kind": "call",
-      "at": {
-        "line": 1709,
-        "column": 3
-      },
-      "text": "o.alertProposalRefused"
-    },
-    {
-      "kind": "call",
-      "at": {
-        "line": 1711,
-        "column": 6
-      },
-      "text": "externalBuyOpens"
-    },
-    {
-      "kind": "call",
-      "at": {
-        "line": 1712,
-        "column": 4
-      },
-      "text": "o.noteExternalBuyBlock"
-    },
-    {
-      "kind": "call",
-      "at": {
-        "line": 1715,
-        "column": 6
-      },
-      "text": "sellableCapOpens"
-    },
-    {
-      "kind": "call",
-      "at": {
-        "line": 1716,
-        "column": 4
-      },
-      "text": "o.noteSellableRefusal"
-    },
-    {
-      "kind": "call",
-      "at": {
-        "line": 1722,
+        "line": 1693,
         "column": 17
       },
       "text": "o.release"
@@ -707,7 +619,95 @@
     {
       "kind": "call",
       "at": {
-        "line": 1723,
+        "line": 1694,
+        "column": 3
+      },
+      "text": "o.noteExitOrder"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1701,
+        "column": 10
+      },
+      "text": "fmt.Errorf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1703,
+        "column": 3
+      },
+      "text": "o.noteExitOrder"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1704,
+        "column": 10
+      },
+      "text": "fmt.Errorf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1709,
+        "column": 13
+      },
+      "text": "err.Error"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1711,
+        "column": 3
+      },
+      "text": "o.alertProposalRefused"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1713,
+        "column": 6
+      },
+      "text": "externalBuyOpens"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1714,
+        "column": 4
+      },
+      "text": "o.noteExternalBuyBlock"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1717,
+        "column": 6
+      },
+      "text": "sellableCapOpens"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1718,
+        "column": 4
+      },
+      "text": "o.noteSellableRefusal"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1724,
+        "column": 17
+      },
+      "text": "o.release"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1725,
         "column": 3
       },
       "text": "o.noteExitOrder"
@@ -717,161 +717,161 @@
     {
       "kind": ":=",
       "at": {
-        "line": 1597,
+        "line": 1599,
         "column": 2
       }
     },
     {
       "kind": ":=",
       "at": {
-        "line": 1598,
+        "line": 1600,
         "column": 2
       }
     },
     {
       "kind": "=",
       "at": {
-        "line": 1606,
+        "line": 1608,
         "column": 2
       }
     },
     {
       "kind": ":=",
       "at": {
-        "line": 1607,
+        "line": 1609,
         "column": 2
       }
     },
     {
       "kind": ":=",
       "at": {
-        "line": 1613,
+        "line": 1615,
         "column": 3
       }
     },
     {
       "kind": ":=",
       "at": {
-        "line": 1618,
+        "line": 1620,
         "column": 2
       }
     },
     {
       "kind": ":=",
       "at": {
-        "line": 1632,
+        "line": 1634,
         "column": 3
       }
     },
     {
       "kind": ":=",
       "at": {
-        "line": 1641,
+        "line": 1643,
         "column": 5
       }
     },
     {
       "kind": ":=",
       "at": {
-        "line": 1646,
+        "line": 1648,
         "column": 2
       }
     },
     {
       "kind": ":=",
       "at": {
-        "line": 1649,
+        "line": 1651,
         "column": 3
       }
     },
     {
       "kind": ":=",
-      "at": {
-        "line": 1653,
-        "column": 2
-      }
-    },
-    {
-      "kind": "=",
       "at": {
         "line": 1655,
-        "column": 3
+        "column": 2
       }
     },
     {
-      "kind": ":=",
+      "kind": "=",
       "at": {
         "line": 1657,
-        "column": 2
-      }
-    },
-    {
-      "kind": "=",
-      "at": {
-        "line": 1667,
-        "column": 2
+        "column": 3
       }
     },
     {
       "kind": ":=",
       "at": {
-        "line": 1683,
-        "column": 3
+        "line": 1659,
+        "column": 2
       }
     },
     {
       "kind": "=",
+      "at": {
+        "line": 1669,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
       "at": {
         "line": 1685,
-        "column": 4
-      }
-    },
-    {
-      "kind": ":=",
-      "at": {
-        "line": 1691,
         "column": 3
       }
     },
     {
       "kind": "=",
       "at": {
-        "line": 1699,
+        "line": 1687,
         "column": 4
       }
     },
     {
       "kind": ":=",
       "at": {
-        "line": 1705,
+        "line": 1693,
         "column": 3
       }
     },
     {
       "kind": "=",
+      "at": {
+        "line": 1701,
+        "column": 4
+      }
+    },
+    {
+      "kind": ":=",
       "at": {
         "line": 1707,
-        "column": 4
-      }
-    },
-    {
-      "kind": ":=",
-      "at": {
-        "line": 1718,
         "column": 3
       }
     },
     {
       "kind": "=",
       "at": {
-        "line": 1720,
+        "line": 1709,
         "column": 4
       }
     },
     {
       "kind": ":=",
       "at": {
+        "line": 1720,
+        "column": 3
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
         "line": 1722,
+        "column": 4
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 1724,
         "column": 3
       }
     }

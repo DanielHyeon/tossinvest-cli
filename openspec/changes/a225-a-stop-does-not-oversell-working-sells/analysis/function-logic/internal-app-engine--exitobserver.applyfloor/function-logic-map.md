@@ -1,8 +1,8 @@
 # Function Logic Map: `ExitObserver.applyFloor`
 
-- Source: `internal/app/engine/exitloop.go` (1888-1940)
+- Source: `internal/app/engine/exitloop.go` (1890-1942)
 - Qualified: `ExitObserver.applyFloor`
-- Revision: `current` — 편집 후 판(a225 3.1 RED · 3.2 GREEN — freeze `8924b229e` 기준), `source_sha256` 2fb0c7eec46f8a31…
+- Revision: `current` — 편집 후 판(a225 3.1 RED · 3.2 GREEN — freeze `8924b229e` 기준), `source_sha256` 74a7d712cbd43445…
 - AST evidence: `ast.json` — AST branches 7 · returns 8 · calls 14
 - Risk scan: `risk-pattern-report.md`
 - 시험 대응: `analysis/harness/btm-coverage-post.json`(편집 후 분기별 커버리지 실측, `harness/btm_coverage_post.py`). 손으로 고른 대응 0.
@@ -22,33 +22,33 @@
 
 ## Branches and early returns
 
-Exact AST return positions: 1890:3, 1900:3, 1903:3, 1907:3, 1910:3, 1914:3, 1921:3, 1939:2
+Exact AST return positions: 1892:3, 1902:3, 1905:3, 1909:3, 1912:3, 1916:3, 1923:3, 1941:2
 
 | Branch | Anchor | Condition(소스 원문) | Mutation/side effect | Return/error | Required test |
 |---|---|---|---|---|---|
-| B1 | `if at 1889:2` | `if o.opts.Floor == nil {` | 원문 참조 | return(L1890) | taken: `TestNoFloorSourceCapsNothing`, `TestA197AnExternalBuyIsCancelledAtTheCycleEndAndTheStopFollows` 외 28 |
-| B2 | `if at 1893:2` | `if err != nil {` | 원문 참조 | return(L1900) | taken: `TestAFloorThatCannotBeComputedSellsNothing`, `TestA091AFloorThatCannotBeComputedIsTheSameReport` 외 12 |
-| B3 | `if at 1902:2` | `if !applies {` | 원문 참조 | return(L1903) | taken: `TestAFailedObservationHoldsTheJudgement`, `TestABaselineBreachProposesTheWholePosition` 외 97 |
-| B4 | `if at 1906:2` | `if err != nil {` | 원문 참조 | return(L1907) | taken: `TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease` |
-| B5 | `if at 1909:2` | `if cmp >= 0 {` | 원문 참조 | return(L1910) | taken: `TestA225TheConfirmedFloorWinsOverTheSellableCap` |
-| B6 | `if at 1913:2` | `if err != nil {` | 원문 참조 | return(L1914) | 시험 없음(본문 미실행) — 조건만 평가: `TestTheConfirmedFloorCapsTheLiquidation`, `TestAZeroFloorSubmitsNothingAndLeavesTheLevelProposable` |
-| B7 | `if at 1916:2` | `if isZeroQuantity(floor.Quantity) {` | 원문 참조 | return(L1921) | taken: `TestAZeroFloorSubmitsNothingAndLeavesTheLevelProposable`, `TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease` 외 9 |
+| B1 | `if at 1891:2` | `if o.opts.Floor == nil {` | 원문 참조 | return(L1892) | taken: `TestNoFloorSourceCapsNothing`, `TestA197AnExternalBuyIsCancelledAtTheCycleEndAndTheStopFollows` 외 28 |
+| B2 | `if at 1895:2` | `if err != nil {` | 원문 참조 | return(L1902) | taken: `TestAFloorThatCannotBeComputedSellsNothing`, `TestA091AFloorThatCannotBeComputedIsTheSameReport` 외 12 |
+| B3 | `if at 1904:2` | `if !applies {` | 원문 참조 | return(L1905) | taken: `TestAFailedObservationHoldsTheJudgement`, `TestABaselineBreachProposesTheWholePosition` 외 101 |
+| B4 | `if at 1908:2` | `if err != nil {` | 원문 참조 | return(L1909) | taken: `TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease` |
+| B5 | `if at 1911:2` | `if cmp >= 0 {` | 원문 참조 | return(L1912) | taken: `TestA225TheConfirmedFloorWinsOverTheSellableCap` |
+| B6 | `if at 1915:2` | `if err != nil {` | 원문 참조 | return(L1916) | 시험 없음(본문 미실행) — 조건만 평가: `TestTheConfirmedFloorCapsTheLiquidation`, `TestAZeroFloorSubmitsNothingAndLeavesTheLevelProposable` |
+| B7 | `if at 1918:2` | `if isZeroQuantity(floor.Quantity) {` | 원문 참조 | return(L1923) | taken: `TestAZeroFloorSubmitsNothingAndLeavesTheLevelProposable`, `TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease` 외 9 |
 
 ## Calls and live bindings
 
 | Callee | Why called | Error/timeout/retry contract | Evidence |
 |---|---|---|---|
-| `o.opts.Floor.ConfirmedFloor` | 기계 열거(post-edit) | 원문 L1892 참조 | AST L1892 |
-| `o.reportZeroFloor` | 기계 열거(post-edit) | 원문 L1897 참조 | AST L1897 |
-| `classifyZero` | 기계 열거(post-edit) | 원문 L1898 참조 | AST L1898 |
-| `riskcalc.CompareDecimal` | 기계 열거(post-edit) | 원문 L1905 참조 | AST L1905 |
-| `fmt.Errorf` | 기계 열거(post-edit) | 원문 L1907 참조 | AST L1907 |
-| `riskcalc.SubDecimal` | 기계 열거(post-edit) | 원문 L1912 참조 | AST L1912 |
-| `isZeroQuantity` | 기계 열거(post-edit) | 원문 L1916 참조 | AST L1916 |
-| `o.alert` | 기계 열거(post-edit) | 원문 L1923 참조 | AST L1923 |
-| `string` | 기계 열거(post-edit) | 원문 L1925 참조 | AST L1925 |
-| `o.label` | 기계 열거(post-edit) | 원문 L1926 참조 | AST L1926 |
-| `fmt.Sprintf` | 기계 열거(post-edit) | 원문 L1927 참조 | AST L1927 |
+| `o.opts.Floor.ConfirmedFloor` | 기계 열거(post-edit) | 원문 L1894 참조 | AST L1894 |
+| `o.reportZeroFloor` | 기계 열거(post-edit) | 원문 L1899 참조 | AST L1899 |
+| `classifyZero` | 기계 열거(post-edit) | 원문 L1900 참조 | AST L1900 |
+| `riskcalc.CompareDecimal` | 기계 열거(post-edit) | 원문 L1907 참조 | AST L1907 |
+| `fmt.Errorf` | 기계 열거(post-edit) | 원문 L1909 참조 | AST L1909 |
+| `riskcalc.SubDecimal` | 기계 열거(post-edit) | 원문 L1914 참조 | AST L1914 |
+| `isZeroQuantity` | 기계 열거(post-edit) | 원문 L1918 참조 | AST L1918 |
+| `o.alert` | 기계 열거(post-edit) | 원문 L1925 참조 | AST L1925 |
+| `string` | 기계 열거(post-edit) | 원문 L1927 참조 | AST L1927 |
+| `o.label` | 기계 열거(post-edit) | 원문 L1928 참조 | AST L1928 |
+| `fmt.Sprintf` | 기계 열거(post-edit) | 원문 L1929 참조 | AST L1929 |
 
 ## State mutations and fallbacks
 

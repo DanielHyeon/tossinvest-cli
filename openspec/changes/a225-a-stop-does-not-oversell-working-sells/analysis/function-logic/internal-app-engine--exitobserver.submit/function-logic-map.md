@@ -1,8 +1,8 @@
 # Function Logic Map: `ExitObserver.submit`
 
-- Source: `internal/app/engine/exitloop.go` (1594-1726)
+- Source: `internal/app/engine/exitloop.go` (1596-1728)
 - Qualified: `ExitObserver.submit`
-- Revision: `current` — 편집 후 판(a225 3.1 RED · 3.2 GREEN — freeze `8924b229e` 기준), `source_sha256` 2fb0c7eec46f8a31…
+- Revision: `current` — 편집 후 판(a225 3.1 RED · 3.2 GREEN — freeze `8924b229e` 기준), `source_sha256` 74a7d712cbd43445…
 - AST evidence: `ast.json` — AST branches 19 · returns 10 · calls 59
 - Risk scan: `risk-pattern-report.md`
 - 시험 대응: `analysis/harness/btm-coverage-post.json`(편집 후 분기별 커버리지 실측, `harness/btm_coverage_post.py`). 손으로 고른 대응 0.
@@ -25,68 +25,68 @@
 
 ## Branches and early returns
 
-Exact AST return positions: 1603:3, 1615:3, 1634:3, 1643:3, 1651:3, 1678:3, 1688:3, 1693:3, 1702:3, 1724:3
+Exact AST return positions: 1605:3, 1617:3, 1636:3, 1645:3, 1653:3, 1680:3, 1690:3, 1695:3, 1704:3, 1726:3
 
 | Branch | Anchor | Condition(소스 원문) | Mutation/side effect | Return/error | Required test |
 |---|---|---|---|---|---|
-| B1 | `if at 1599:2` | `if err != nil {` | 원문 참조 | return(L1603) | taken: `TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease` |
-| B2 | `if at 1608:2` | `if isZeroQuantity(submitQuantity) {` | 원문 참조 | return(L1615) | taken: `TestAZeroFloorSubmitsNothingAndLeavesTheLevelProposable`, `TestAFloorThatCannotBeComputedSellsNothing` 외 17 |
-| B3 | `if at 1630:2` | `if err != nil {` | 원문 참조 | return(L1634) | taken: `TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease`, `TestA129OAFailedReleaseStillSurfaces` |
-| B4 | `if at 1641:2` | `if err := o.opts.Journal.AttachExitIntent(ctx, m.position.ID, intentID); err != nil {` | 원문 참조 | return(L1643) | taken: `TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease` |
-| B5 | `if at 1647:2` | `if err != nil {` | 원문 참조 | return(L1651) | 시험 없음(본문 미실행) — 조건만 평가: `TestAFailedObservationHoldsTheJudgement`, `TestABaselineBreachProposesTheWholePosition` |
-| B6 | `if at 1654:2` | `if isProtective(proposal) {` | 원문 참조 | — | taken: `TestABaselineBreachProposesTheWholePosition`, `TestABreachDisplacesAnOutstandingTakeProfit` 외 112 |
-| B7 | `if at 1663:2` | `if isProtective(proposal) {` | 원문 참조 | — | taken: `TestABaselineBreachProposesTheWholePosition`, `TestABreachDisplacesAnOutstandingTakeProfit` 외 111 |
-| B8 | `switch at 1668:2` | `switch {` | 원문 참조 | — | 시험 없음(본문 미실행) — 조건만 평가: `TestAFailedObservationHoldsTheJudgement`, `TestABaselineBreachProposesTheWholePosition` |
-| B9 | `case at 1669:2` | `case out.State == journal.StateConfirmed:` | 원문 참조 | return(L1678) | taken: `TestAFailedObservationHoldsTheJudgement`, `TestABaselineBreachProposesTheWholePosition` 외 85 |
-| B10 | `case at 1679:2` | `case out.State == journal.StateInDoubt \|\| out.State == journal.StateUnresolvedInDoubt:` | 원문 참조 | — | taken: `TestAnInDoubtSubmissionKeepsTheProposalArmed`, `TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease` 외 12 |
-| B11 | `if at 1684:3` | `if out.State == journal.StateUnresolvedInDoubt {` | 원문 참조 | return(L1688) | taken: `TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease` |
-| B12 | `case at 1689:2` | `case out.Reason == execgw.ReasonSymbolInFlight:` | 원문 참조 | return(L1693) | taken: `TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease`, `TestA129OAFailedReleaseStillSurfaces` |
-| B13 | `case at 1694:2` | `case out.AttemptID != "" && out.State != journal.StateNotDispatched && out.State != journal.StateFailedConfirmed:` | 원문 참조 | — | taken: `TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease`, `TestA094AnUnrecordedOutcomeKeepsTheProposalArmed` |
-| B14 | `if at 1698:3` | `if err == nil {` | 원문 참조 | return(L1702) | taken: `TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease` |
-| B15 | `case at 1704:2` | `default:` | 원문 참조 | — | taken: `TestARefusedProposalReleasesTheLevelAndAlerts`, `TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease` 외 53 |
-| B16 | `if at 1706:3` | `if detail == "" && err != nil {` | 원문 참조 | — | 시험 없음(본문 미실행) — 조건만 평가: `TestARefusedProposalReleasesTheLevelAndAlerts`, `TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease` |
-| B17 | `if at 1711:3` | `if externalBuyOpens(proposal, out) {` | 원문 참조 | — | taken: `TestA197AnExternalBuyIsCancelledAtTheCycleEndAndTheStopFollows`, `TestA197TheToggleOffReadsAndCancelsNothing` 외 24 |
-| B18 | `if at 1715:3` | `if sellableCapOpens(proposal, out) {` | 원문 참조 | — | taken: `TestA225ALedgerSellRefusalGoesOutWithinSellableNextCycle`, `TestA225EvidenceOpsQueries` 외 14 |
-| B19 | `if at 1719:3` | `if out.State == journal.StateFailedConfirmed {` | 원문 참조 | return(L1724) | taken: `TestARefusedProposalReleasesTheLevelAndAlerts`, `TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease` 외 53 |
+| B1 | `if at 1601:2` | `if err != nil {` | 원문 참조 | return(L1605) | taken: `TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease` |
+| B2 | `if at 1610:2` | `if isZeroQuantity(submitQuantity) {` | 원문 참조 | return(L1617) | taken: `TestAZeroFloorSubmitsNothingAndLeavesTheLevelProposable`, `TestAFloorThatCannotBeComputedSellsNothing` 외 17 |
+| B3 | `if at 1632:2` | `if err != nil {` | 원문 참조 | return(L1636) | taken: `TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease`, `TestA129OAFailedReleaseStillSurfaces` |
+| B4 | `if at 1643:2` | `if err := o.opts.Journal.AttachExitIntent(ctx, m.position.ID, intentID); err != nil {` | 원문 참조 | return(L1645) | taken: `TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease` |
+| B5 | `if at 1649:2` | `if err != nil {` | 원문 참조 | return(L1653) | 시험 없음(본문 미실행) — 조건만 평가: `TestAFailedObservationHoldsTheJudgement`, `TestABaselineBreachProposesTheWholePosition` |
+| B6 | `if at 1656:2` | `if isProtective(proposal) {` | 원문 참조 | — | taken: `TestABaselineBreachProposesTheWholePosition`, `TestABreachDisplacesAnOutstandingTakeProfit` 외 116 |
+| B7 | `if at 1665:2` | `if isProtective(proposal) {` | 원문 참조 | — | taken: `TestABaselineBreachProposesTheWholePosition`, `TestABreachDisplacesAnOutstandingTakeProfit` 외 115 |
+| B8 | `switch at 1670:2` | `switch {` | 원문 참조 | — | 시험 없음(본문 미실행) — 조건만 평가: `TestAFailedObservationHoldsTheJudgement`, `TestABaselineBreachProposesTheWholePosition` |
+| B9 | `case at 1671:2` | `case out.State == journal.StateConfirmed:` | 원문 참조 | return(L1680) | taken: `TestAFailedObservationHoldsTheJudgement`, `TestABaselineBreachProposesTheWholePosition` 외 87 |
+| B10 | `case at 1681:2` | `case out.State == journal.StateInDoubt \|\| out.State == journal.StateUnresolvedInDoubt:` | 원문 참조 | — | taken: `TestAnInDoubtSubmissionKeepsTheProposalArmed`, `TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease` 외 12 |
+| B11 | `if at 1686:3` | `if out.State == journal.StateUnresolvedInDoubt {` | 원문 참조 | return(L1690) | taken: `TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease` |
+| B12 | `case at 1691:2` | `case out.Reason == execgw.ReasonSymbolInFlight:` | 원문 참조 | return(L1695) | taken: `TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease`, `TestA129OAFailedReleaseStillSurfaces` |
+| B13 | `case at 1696:2` | `case out.AttemptID != "" && out.State != journal.StateNotDispatched && out.State != journal.StateFailedConfirmed:` | 원문 참조 | — | taken: `TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease`, `TestA094AnUnrecordedOutcomeKeepsTheProposalArmed` |
+| B14 | `if at 1700:3` | `if err == nil {` | 원문 참조 | return(L1704) | taken: `TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease` |
+| B15 | `case at 1706:2` | `default:` | 원문 참조 | — | taken: `TestARefusedProposalReleasesTheLevelAndAlerts`, `TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease` 외 57 |
+| B16 | `if at 1708:3` | `if detail == "" && err != nil {` | 원문 참조 | — | 시험 없음(본문 미실행) — 조건만 평가: `TestARefusedProposalReleasesTheLevelAndAlerts`, `TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease` |
+| B17 | `if at 1713:3` | `if externalBuyOpens(proposal, out) {` | 원문 참조 | — | taken: `TestA197AnExternalBuyIsCancelledAtTheCycleEndAndTheStopFollows`, `TestA197TheToggleOffReadsAndCancelsNothing` 외 24 |
+| B18 | `if at 1717:3` | `if sellableCapOpens(proposal, out) {` | 원문 참조 | — | taken: `TestA225ALedgerSellRefusalGoesOutWithinSellableNextCycle`, `TestA225EvidenceOpsQueries` 외 18 |
+| B19 | `if at 1721:3` | `if out.State == journal.StateFailedConfirmed {` | 원문 참조 | return(L1726) | taken: `TestARefusedProposalReleasesTheLevelAndAlerts`, `TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease` 외 57 |
 
 ## Calls and live bindings
 
 | Callee | Why called | Error/timeout/retry contract | Evidence |
 |---|---|---|---|
-| `exitLimitPrice` | 기계 열거(post-edit) | 원문 L1597 참조 | AST L1597 |
-| `o.clk.Now` | 기계 열거(post-edit) | 원문 L1597 참조 | AST L1597 |
-| `o.applyFloor` | 기계 열거(post-edit) | 원문 L1598 참조 | AST L1598 |
-| `isProtective` | 기계 열거(post-edit) | 원문 L1598 참조 | AST L1598 |
-| `o.noteExitOrder` | 기계 열거(post-edit) | 원문 L1601 참조 | AST L1601 |
-| `because` | 기계 열거(post-edit) | 원문 L1602 참조 | AST L1602 |
-| `exitOrderLineFor` | 기계 열거(post-edit) | 원문 L1602 참조 | AST L1602 |
-| `o.capAtSellable` | 기계 열거(post-edit) | 원문 L1606 참조 | AST L1606 |
-| `isZeroQuantity` | 기계 열거(post-edit) | 원문 L1608 참조 | AST L1608 |
-| `o.release` | 기계 열거(post-edit) | 원문 L1613 참조 | AST L1613 |
-| `line.because` | 기계 열거(post-edit) | 원문 L1614 참조 | AST L1614 |
-| `o.opts.Issuer.IssueReduction` | 기계 열거(post-edit) | 원문 L1618 참조 | AST L1618 |
-| `costs.Market` | 기계 열거(post-edit) | 원문 L1621 참조 | AST L1621 |
-| `strings.ToLower` | 기계 열거(post-edit) | 원문 L1621 참조 | AST L1621 |
-| `strings.TrimSpace` | 기계 열거(post-edit) | 원문 L1621 참조 | AST L1621 |
-| `fmt.Sprintf` | 기계 열거(post-edit) | 원문 L1627 참조 | AST L1627 |
-| `o.alertProposalRefused` | 기계 열거(post-edit) | 원문 L1631 참조 | AST L1631 |
-| `err.Error` | 기계 열거(post-edit) | 원문 L1631 참조 | AST L1631 |
-| `o.opts.Journal.AttachExitIntent` | 기계 열거(post-edit) | 원문 L1641 참조 | AST L1641 |
-| `fmt.Errorf` | 기계 열거(post-edit) | 원문 L1643 참조 | AST L1643 |
-| `o.sellIntent` | 기계 열거(post-edit) | 원문 L1646 참조 | AST L1646 |
-| `o.alertRefused` | 기계 열거(post-edit) | 원문 L1648 참조 | AST L1648 |
-| `accountbudget.WithPriority` | 기계 열거(post-edit) | 원문 L1653 참조 | AST L1653 |
-| `o.opts.Submit.Place` | 기계 열거(post-edit) | 원문 L1657 참조 | AST L1657 |
-| `o.opts.lowerLimitBoard.markProtectiveAttempt` | 기계 열거(post-edit) | 원문 L1664 참조 | AST L1664 |
-| `line.placed` | 기계 열거(post-edit) | 원문 L1667 참조 | AST L1667 |
-| `o.log` | 기계 열거(post-edit) | 원문 L1670 참조 | AST L1670 |
-| `string` | 기계 열거(post-edit) | 원문 L1673 참조 | AST L1673 |
-| `o.noteUnblocked` | 기계 열거(post-edit) | 원문 L1677 참조 | AST L1677 |
-| `o.noteDelay` | 기계 열거(post-edit) | 원문 L1690 참조 | AST L1690 |
-| `externalBuyOpens` | 기계 열거(post-edit) | 원문 L1711 참조 | AST L1711 |
-| `o.noteExternalBuyBlock` | 기계 열거(post-edit) | 원문 L1712 참조 | AST L1712 |
-| `sellableCapOpens` | 기계 열거(post-edit) | 원문 L1715 참조 | AST L1715 |
-| `o.noteSellableRefusal` | 기계 열거(post-edit) | 원문 L1716 참조 | AST L1716 |
+| `exitLimitPrice` | 기계 열거(post-edit) | 원문 L1599 참조 | AST L1599 |
+| `o.clk.Now` | 기계 열거(post-edit) | 원문 L1599 참조 | AST L1599 |
+| `o.applyFloor` | 기계 열거(post-edit) | 원문 L1600 참조 | AST L1600 |
+| `isProtective` | 기계 열거(post-edit) | 원문 L1600 참조 | AST L1600 |
+| `o.noteExitOrder` | 기계 열거(post-edit) | 원문 L1603 참조 | AST L1603 |
+| `because` | 기계 열거(post-edit) | 원문 L1604 참조 | AST L1604 |
+| `exitOrderLineFor` | 기계 열거(post-edit) | 원문 L1604 참조 | AST L1604 |
+| `o.capAtSellable` | 기계 열거(post-edit) | 원문 L1608 참조 | AST L1608 |
+| `isZeroQuantity` | 기계 열거(post-edit) | 원문 L1610 참조 | AST L1610 |
+| `o.release` | 기계 열거(post-edit) | 원문 L1615 참조 | AST L1615 |
+| `line.because` | 기계 열거(post-edit) | 원문 L1616 참조 | AST L1616 |
+| `o.opts.Issuer.IssueReduction` | 기계 열거(post-edit) | 원문 L1620 참조 | AST L1620 |
+| `costs.Market` | 기계 열거(post-edit) | 원문 L1623 참조 | AST L1623 |
+| `strings.ToLower` | 기계 열거(post-edit) | 원문 L1623 참조 | AST L1623 |
+| `strings.TrimSpace` | 기계 열거(post-edit) | 원문 L1623 참조 | AST L1623 |
+| `fmt.Sprintf` | 기계 열거(post-edit) | 원문 L1629 참조 | AST L1629 |
+| `o.alertProposalRefused` | 기계 열거(post-edit) | 원문 L1633 참조 | AST L1633 |
+| `err.Error` | 기계 열거(post-edit) | 원문 L1633 참조 | AST L1633 |
+| `o.opts.Journal.AttachExitIntent` | 기계 열거(post-edit) | 원문 L1643 참조 | AST L1643 |
+| `fmt.Errorf` | 기계 열거(post-edit) | 원문 L1645 참조 | AST L1645 |
+| `o.sellIntent` | 기계 열거(post-edit) | 원문 L1648 참조 | AST L1648 |
+| `o.alertRefused` | 기계 열거(post-edit) | 원문 L1650 참조 | AST L1650 |
+| `accountbudget.WithPriority` | 기계 열거(post-edit) | 원문 L1655 참조 | AST L1655 |
+| `o.opts.Submit.Place` | 기계 열거(post-edit) | 원문 L1659 참조 | AST L1659 |
+| `o.opts.lowerLimitBoard.markProtectiveAttempt` | 기계 열거(post-edit) | 원문 L1666 참조 | AST L1666 |
+| `line.placed` | 기계 열거(post-edit) | 원문 L1669 참조 | AST L1669 |
+| `o.log` | 기계 열거(post-edit) | 원문 L1672 참조 | AST L1672 |
+| `string` | 기계 열거(post-edit) | 원문 L1675 참조 | AST L1675 |
+| `o.noteUnblocked` | 기계 열거(post-edit) | 원문 L1679 참조 | AST L1679 |
+| `o.noteDelay` | 기계 열거(post-edit) | 원문 L1692 참조 | AST L1692 |
+| `externalBuyOpens` | 기계 열거(post-edit) | 원문 L1713 참조 | AST L1713 |
+| `o.noteExternalBuyBlock` | 기계 열거(post-edit) | 원문 L1714 참조 | AST L1714 |
+| `sellableCapOpens` | 기계 열거(post-edit) | 원문 L1717 참조 | AST L1717 |
+| `o.noteSellableRefusal` | 기계 열거(post-edit) | 원문 L1718 참조 | AST L1718 |
 
 ## State mutations and fallbacks
 
