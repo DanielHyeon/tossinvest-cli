@@ -1,0 +1,2 @@
+[logic-map] a222-exit-observation-checks-quote-currency: base 412636f8d9e2 → landed-commit 10042732b23a9516c0fcad3bf3984927b2a8fc21 required 3 function(s) — judged at HEAD b98c59383e83
+[logic-map] a222-exit-observation-checks-quote-currency: evidence complete or diff-proven exempt
