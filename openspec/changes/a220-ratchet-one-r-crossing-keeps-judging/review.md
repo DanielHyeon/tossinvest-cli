@@ -78,3 +78,27 @@ Manager 독립 검증 결과를 옮김(구현자가 다시 재지 않음).
   - D1 십진 비교를 항상 0 으로: 순수 시험 4 개 · 엔진 시험 3 개가 잡음(`TestA220RevisionTwoQuarantineIsReJudgedAndReleased` 포함).
 - **구현 리뷰 처분 반영 확인**: M13 이 SURVIVED 에서 CAUGHT 로 바뀜, 시험 9 에 69000 둘째 주기가 들어감.
 - **판정**: PASS. 남은 위험은 `issues.md` I1~I5.
+
+## 완료 게이트 (2026-12-04, 종결 구현자 — 사용자 「a220도 a219 끝나면 이어서 진행해」)
+
+**선행 단계**
+
+1. 4.4 기록(`f30c974a1`).
+2. 착지 기록: `b80ec5484`(base `8faf9fbd6`, 커밋 `84c2c2244`, 원문 `analysis/gate/record-landing.txt`).
+3. `git fetch` 뒤 origin/main = `8faf9fbd6` 가 이미 조상이라 병합하지 않음.
+4. 5.1 체크 · tracker 재생성(`a84bcc287`).
+
+worktree 는 `/home/daniel/tossos-work/a220`(ext4). sdd-sync 와 gate 는 한 명령으로 이어서 실행함. 로그는 worktree 밖(scratchpad)에 쓰고 게이트가 끝난 뒤 복사함.
+
+| 회차 | HEAD | rc | 결과 | 원문 |
+|---|---|---|---|---|
+| 1 | `a84bcc287` | 2 | **GATE FAIL** — ⑥ `make sdd-check` 의 `typedb-driver` 줄(`.sdd/.venv` 없음, worktree-로컬 venv 미준비). ①~⑤ OK, ⑦~⑪ 안 돎 | `analysis/gate/gate-r1.*`, `sdd-sync-r1.*`(rc 0) |
+| — | — | 0 | Manager 승인 뒤 `make sdd-infra`(기존 `tools/sdd/requirements.txt` → `.sdd/.venv`: parse 1.18.0 · typedb-driver 3.11.5), 실행 뒤 `git status --short` 0 줄 | `analysis/gate/sdd-infra.*` |
+| 2 | `a84bcc287` | 0 | **GATE PASS 11/11** — 아래 메모 참조 | `analysis/gate/gate-r2.*`, `sdd-sync-r2.*`(rc 0) |
+
+**2회차 메모**
+
+- ⑥ WARN 은 codegraphcontext advisory 하나(`stats timed out`). sdd-history 시험 안의 offline · CCG adapter 경고는 시험 출력이고 결과는 OK.
+- ⑪ (가) strict valid, (나) 저장소 전체 오류 0. advisory 로 strict 5 passed · 48 failed.
+- `gate-r2.meta`: 시작 2026-12-04T13:55:43+09:00 · 끝 14:39:14+09:00. HEAD 불변.
+

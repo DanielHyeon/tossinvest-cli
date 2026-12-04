@@ -1,0 +1,2 @@
+[logic-map] a220-ratchet-one-r-crossing-keeps-judging: recorded `landed-commit.txt` = b80ec548402b4215760570e3ca4cf10d47100156 (base 8faf9fbd6214) — computed from this change's own evidence, not chosen; commit it with the change
+rc=0
