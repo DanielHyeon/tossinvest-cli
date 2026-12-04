@@ -8,9 +8,9 @@
 
 - [x] 1.1 증거(`analysis/`, 커밋 `3bd834765`).
 - [x] 1.1b Manager OpenSpec(후보 c, I5 둘째 층 없음).
-- [ ] 1.2 Story `STORY-TOS-a223`(FEAT-TOS-009) 등록, registry · FEAT, tracker 재생성.
-- [ ] 1.3 편집 표면: `breakEven` 호출자 전수(AST · CodeGraph), 본전을 단언하는 기존 시험 전수와 깨질 시험 목록.
-- [ ] 1.4 FLM/BTM pre-edit 번들: `ExitObserver.breakEven` · `TestA220ScaleInBreakEvenRiseIsStillQuarantinedLoudly`(gate ⑤).
+- [x] 1.2 Story `STORY-TOS-a223`(FEAT-TOS-009) 등록, registry · FEAT, tracker 재생성.
+- [x] 1.3 편집 표면: `breakEven` 호출자 전수(AST · CodeGraph), 본전을 단언하는 기존 시험 전수와 깨질 시험 목록.
+- [x] 1.4 FLM/BTM pre-edit 번들: `ExitObserver.breakEven` · `TestA220ScaleInBreakEvenRiseIsStillQuarantinedLoudly`(gate ⑤).
 - [ ] 1.5 `openspec validate --strict`, proposal-freeze 적대 리뷰(최대 2회) — `review.md`.
 - [ ] 1.6 Manager freeze.
 
