@@ -1,0 +1,10 @@
+--- FAIL: TestBreakEvenCannotRunAwayAboveTheCap (0.00s)
+    sellgate_test.go:202: break-even 129.411764705883 exceeds the bound 129.41176470588235 the cap is supposed to buy
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/costs	1.366s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/risk	0.021s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy	1.030s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/measure	5.311s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/console	226.159s
+FAIL
+rc=1

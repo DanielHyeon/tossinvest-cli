@@ -1,0 +1,30 @@
+package engine
+
+import (
+	"fmt"
+	"os"
+	"strconv"
+	"strings"
+)
+
+// a222 스크래치 측정 전용(design C1′ 술어 + 엇갈림 추적 줄).
+func a222QuoteCurrencyMismatch(currency, market, entry, price, symbol string) bool {
+	qc := strings.ToUpper(strings.TrimSpace(currency))
+	if qc != "KRW" && qc != "USD" {
+		return false
+	}
+	mc, known := adoptionCurrency(market)
+	if !known || qc == mc {
+		return false
+	}
+	ref, err1 := strconv.ParseFloat(strings.TrimSpace(entry), 64)
+	p, err2 := strconv.ParseFloat(strings.TrimSpace(price), 64)
+	filter := err1 == nil && err2 == nil && ref > 0 && (p < ref/20 || p > ref*20)
+	if path := os.Getenv("A222_TRACE"); path != "" {
+		if f, err := os.OpenFile(path, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600); err == nil {
+			fmt.Fprintf(f, "mismatch symbol=%s market=%s tag=%s filter=%v\n", symbol, market, qc, filter)
+			f.Close()
+		}
+	}
+	return filter
+}

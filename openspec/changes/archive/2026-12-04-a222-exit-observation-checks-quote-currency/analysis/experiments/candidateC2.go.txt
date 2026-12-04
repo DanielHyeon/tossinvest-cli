@@ -1,0 +1,9 @@
+package engine
+
+import "strings"
+
+// a222 후보 C2: 비지 않은 통화가 시장 통화와 다르면 거름(모르는 값 EUR 등도 거름). 빈 값만 통과(시장 기본 통화로 간주).
+func a222QuoteCurrencyAccepted(currency, market string) bool {
+	c := strings.ToUpper(strings.TrimSpace(currency))
+	return c == "" || c == currencyFor(market)
+}

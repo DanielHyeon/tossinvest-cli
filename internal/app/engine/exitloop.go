@@ -354,6 +354,9 @@ type ExitObserver struct {
 	givebackFailClass    string
 	givebackFailRepeats  int
 	givebackFailLoggedAt time.Time
+	// quoteCurrencyWarned 는 a222 꼬리표만 엇갈린 시세 경고의 포지션별 래치임(연속 구간마다 한 줄). 같은 goroutine 소유 — 잠금 없음.
+	// 메모리 — 재시작하면 비어 다시 한 줄 씀.
+	quoteCurrencyWarned map[string]bool
 }
 
 // NewExitObserver validates the wiring and snapshots the common selection used
@@ -577,12 +580,21 @@ func (o *ExitObserver) ObserveOnce(ctx context.Context) ExitCycle {
 			o.noteUnobservedCause(&cycle, state.position.ID, unobservedNoQuote)
 			continue
 		}
+		// a222: 시장과 다른 알려진 통화 꼬리표에 오규모 방향 숫자가 붙은 시세는 판정하지 않음 — 그 주기는 원인과 함께 미관측(a090 집계).
+		// 시장 · 진입가 · 고점을 함께 아는 첫 자리라 여기서 거름(observe 는 기호만 앎). 술어는 exit_quote_currency.go.
+		currency := quoteCurrencyCheck(quote.Currency, state.position.Market, state.state.EntryPrice, state.state.HighWater, quote.Price)
+		if currency == quoteCurrencyMisScaled {
+			o.noteUnobservedCause(&cycle, state.position.ID, unobservedQuoteCurrencyMismatch)
+			continue
+		}
 		if !o.quoteUsable(quote) {
 			// A quote that expired while an earlier position was handled is not a
 			// judgement. Keep its state untouched until the next one-batch cycle.
 			o.noteUnobservedCause(&cycle, state.position.ID, unobservedQuoteExpired)
 			continue
 		}
+		// a222: 꼬리표만 엇갈린 시세의 경고는 판정할 때만 — 임대 만료(위)로 거부된 시세에는 남기지 않음(r2 P2-2).
+		o.noteQuoteCurrency(state, currency, quote.Currency)
 		cycle.Judged++
 		giveback.judged[state.position.ID] = quote
 		o.noteJudged(&cycle, state)
@@ -592,6 +604,8 @@ func (o *ExitObserver) ObserveOnce(ctx context.Context) ExitCycle {
 	}
 	// a221 D2: 치움 뒤 재판정은 모든 포지션의 첫 판 뒤 한 번 — reportSourceAge · settleUnobserved 앞(a090 · a163 순서, r1 P2-1).
 	o.judgeAfterClear(ctx, states, quotes, observation, &cycle)
+	// a222: 통화 경고 래치 정리 — a090 집계를 비우는 settleUnobserved 앞이어야 이번 주기 held 표시를 읽음.
+	o.pruneQuoteCurrencyWarned(&cycle)
 	// a163: 체결 나이 보고도 모든 판정 · 제출 뒤 한 번 — a090 집계를 비우는 settleUnobserved 앞이어야 판정된 포지션을 읽음.
 	// 토글 판단 · 패닉 격리는 그 함수 안(exit_source_age.go) — 이 줄은 토글과 무관하게 무조건임.
 	o.reportSourceAge(ctx, &cycle, states, quotes)
@@ -905,6 +919,8 @@ type observedQuote struct {
 	// SourceTimestamp 는 브로커 데이터 시각 원문을 보고 경로까지 실어 나름(a163). 판정 · identity · 원장 시각은 읽지 않음 —
 	// 그 셋은 FetchedAt 임(design D2). 금지 census(a163_judgement_pin_test.go)가 읽는 자리를 셈.
 	SourceTimestamp string
+	// Currency 는 브로커 시세의 통화 꼬리표 원문임(a222 D3). ObserveOnce 의 통화 대조(exit_quote_currency.go)만 읽음 — 판정 · identity · 원장은 안 읽음.
+	Currency string
 }
 
 type cycleObservation struct {
@@ -947,7 +963,7 @@ func (o *ExitObserver) observe(ctx context.Context, symbols []string, observatio
 				continue
 			}
 			next[symbol] = observedQuote{Price: decimalOf(q.Last), FetchedAt: effectiveAt,
-				Source: source, leaseAnchor: leaseAnchor, SourceTimestamp: q.SourceTimestamp}
+				Source: source, leaseAnchor: leaseAnchor, SourceTimestamp: q.SourceTimestamp, Currency: q.Currency}
 		}
 		if len(next) == 0 {
 			return execgw.NewEvidenceInvalidError(fmt.Sprintf("no valid quote evidence for %d managed symbol(s)", len(symbols)))
@@ -1081,13 +1097,13 @@ func (o *ExitObserver) judge(ctx context.Context, m managed, quote observedQuote
 	}
 }
 
-// breakEven is the cost-inclusive break-even sell price of the position, which
-// is the BREAKEVEN level's candidate.
+// breakEven 은 포지션의 비용 포함 본전 매도가임(BREAKEVEN 단계 후보 · 추적 하한 · US 무장 여유의 입력).
 //
-// It is priced against the frozen entry price and the position's *current*
-// quantity, because that is what a sale would actually be charged on. §0.3 is
-// not in play: this number can only raise a protective baseline, never withhold
-// a liquidation.
+// 동결된 진입가와 수량 1 로 매김(a223 D1) — Guardian · 순 RR · 진입 관측과 같은 정의. 비용이 전부 금액 비례라
+// 본전 식에서 수량이 약분되므로 현재 수량을 넣으면 float 잡음만 남고, 그 잡음이 추가 매수 · 수동 매도 때 끝자리를
+// 흔들어 RATCHET 복구 선택이 격리했음(a220 issues I1). 비례 전제는 costs 의 a223 시험이 고정함.
+// 수량 검사는 「보유가 있는가」 확인으로만 남김(생산 경로에서는 workingSet 이 먼저 거름).
+// §0.3 무관: 이 값은 보호선을 올릴 뿐 청산을 막지 않음(단 배포 · 롤백 순간 S1 모양은 격리 — 배포 전제 Q2 = 0).
 func (o *ExitObserver) breakEven(m managed) (string, error) {
 	market, err := clock.ParseMarket(m.position.Market)
 	if err != nil {
@@ -1097,7 +1113,7 @@ func (o *ExitObserver) breakEven(m managed) (string, error) {
 	if quantity == "" || isZeroQuantity(quantity) {
 		return "", fmt.Errorf("position %s holds no quantity to price a break-even against", m.position.ID)
 	}
-	return o.opts.Costs.BreakEvenSellPrice(m.state.EntryPrice, quantity, market)
+	return o.opts.Costs.BreakEvenSellPrice(m.state.EntryPrice, "1", market)
 }
 
 func (o *ExitObserver) judgeRatchet(ctx context.Context, m managed, quote observedQuote,

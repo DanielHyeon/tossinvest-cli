@@ -1,0 +1,155 @@
+# a222 3.1 RED — 생산 코드 무편집(HEAD 4a8495c1f, Go 생산 소스 = base 412636f8d 바이트), 새 시험 파일 internal/app/engine/a222_quote_currency_test.go + D4(fakePrices 기본 꼬리표) 편집 뒤
+# 명령: rtk proxy go test -count=1 -v -run '^TestA222' ./internal/app/engine/   (GOFLAGS 없음, rc 1)
+#
+# 분류(design 「시험」 번호):
+#  RED(결함을 잼 — FAIL 이어야 함):
+#    1 TestA222KRPositionDoesNotJudgeAUSDTaggedQuote(K1, RATCHET · LADDER × 다음 시세 보호선 위 · 아래)
+#    2 · 3 · 5c TestA222USPositionDoesNotJudgeAKRWTaggedQuote(U1 · L4, RATCHET · LADDER × 토글 OFF · ON — 대조군 비교 · 브로커 호출 1)
+#    5 TestA222PersistentMismatchRaisesTheUnobservedAlertWithItsCause(지금은 판정되고 매도까지 나서 60 초 알림 0)
+#    5b TestA222TagOnlyMismatchIsJudgedAndWarned(판정은 지금도 됨 — 경고 0 이라 FAIL; 경계 · 소수 경계 · 반대 방향 둘 · 고점 기준 · 경고 내용 5f)
+#    5b · 5g TestA222JustPastTheBoundaryIsFiltered(경계를 막 넘음 · 소수 경계 · 고점 × 20 초과 · " usd " · " krw ")
+#    5d TestA222UndeterminableHighWaterFallsBackToTheEntry(고점 판독 불가 → 진입가만 기준으로 거름)
+#    5e TestA222TagOnlyWarningIsLatchedPerRun(래치 — 지금은 경고 0)
+#  RED 아님(이유):
+#    4 TestA222EmptyUnknownAndMatchingTagsAreJudgedAsBefore — 회귀 · 대조(지금처럼 판정 · 같은 주기 손절 · 경고 0). M2 · M3 · M6(맞는 꼬리표 쪽)이 잡아야 함.
+#    5d TestA222UndeterminableEntryIsNeverFiltered — 불변식 고정(빈 · 0 · -5 · abc · Inf · NaN · 0x10 · 1e3 진입가는 거르지 않음; 판정 진입 도달을 HEAD 에서 확인). M9 가 잡아야 함.
+#    5e TestA222AnExpiredTagOnlyQuoteDoesNotWarn — 불변식 고정(만료 시세는 경고 0 · 원인 quote_expired). M10 이 잡아야 함.
+#    6 TestA222UnknownMarketIsNeverFiltered — 불변식 고정(positions.market = 'jp' 행도 판정 진입에 닿음을 HEAD 에서 확인). M4 가 잡아야 함.
+#    D4 TestA222FakePricesTagsBySymbolShape — 시험 헬퍼 규칙 고정(명시 맵 우선 · 숫자만 → KRW · 그 밖 → USD).
+#  5c(브로커 호출 수)는 1 · 2 · 5b(거름 쪽) 안의 a222AssertFiltered 가 거른 주기마다 Prices 호출 정확히 1 을 단언함.
+#  술어 순수 시험(새 함수)은 RED 에서 쓸 수 없음 — 내부 시험 파일이 없는 함수를 부르면 engine 시험 바이너리 전체가 빌드 실패함. 3.2 GREEN 에서 더함.
+#
+=== RUN   TestA222KRPositionDoesNotJudgeAUSDTaggedQuote
+=== RUN   TestA222KRPositionDoesNotJudgeAUSDTaggedQuote/RATCHET_then_above_the_stop
+    a222_quote_currency_test.go:128: 50.2 "USD": cycle = {Deferred:false Observed:1 Judged:1 Proposed:1 Opened:0 Unmanaged:0 Escalated:false Unobserved:0 Err:<nil>} places 0→1, want the quote unjudged and counted unobserved
+=== RUN   TestA222KRPositionDoesNotJudgeAUSDTaggedQuote/RATCHET_then_below_the_stop
+    a222_quote_currency_test.go:128: 50.2 "USD": cycle = {Deferred:false Observed:1 Judged:1 Proposed:1 Opened:0 Unmanaged:0 Escalated:false Unobserved:0 Err:<nil>} places 0→1, want the quote unjudged and counted unobserved
+=== RUN   TestA222KRPositionDoesNotJudgeAUSDTaggedQuote/LADDER_then_above_the_stop
+    a222_quote_currency_test.go:128: 50.2 "USD": cycle = {Deferred:false Observed:1 Judged:1 Proposed:1 Opened:0 Unmanaged:0 Escalated:false Unobserved:0 Err:<nil>} places 0→1, want the quote unjudged and counted unobserved
+=== RUN   TestA222KRPositionDoesNotJudgeAUSDTaggedQuote/LADDER_then_below_the_stop
+    a222_quote_currency_test.go:128: 50.2 "USD": cycle = {Deferred:false Observed:1 Judged:1 Proposed:1 Opened:0 Unmanaged:0 Escalated:false Unobserved:0 Err:<nil>} places 0→1, want the quote unjudged and counted unobserved
+--- FAIL: TestA222KRPositionDoesNotJudgeAUSDTaggedQuote (3.86s)
+    --- FAIL: TestA222KRPositionDoesNotJudgeAUSDTaggedQuote/RATCHET_then_above_the_stop (0.98s)
+    --- FAIL: TestA222KRPositionDoesNotJudgeAUSDTaggedQuote/RATCHET_then_below_the_stop (1.00s)
+    --- FAIL: TestA222KRPositionDoesNotJudgeAUSDTaggedQuote/LADDER_then_above_the_stop (0.93s)
+    --- FAIL: TestA222KRPositionDoesNotJudgeAUSDTaggedQuote/LADDER_then_below_the_stop (0.96s)
+=== RUN   TestA222USPositionDoesNotJudgeAKRWTaggedQuote
+=== RUN   TestA222USPositionDoesNotJudgeAKRWTaggedQuote/RATCHET_toggle_off
+    a222_quote_currency_test.go:156: 140000 "KRW": cycle = {Deferred:false Observed:1 Judged:1 Proposed:1 Opened:0 Unmanaged:0 Escalated:false Unobserved:0 Err:<nil>} places 0→1, want the quote unjudged and counted unobserved
+=== RUN   TestA222USPositionDoesNotJudgeAKRWTaggedQuote/LADDER_toggle_off
+    a222_quote_currency_test.go:156: 140000 "KRW": cycle = {Deferred:false Observed:1 Judged:1 Proposed:1 Opened:0 Unmanaged:0 Escalated:false Unobserved:0 Err:<nil>} places 0→1, want the quote unjudged and counted unobserved
+=== RUN   TestA222USPositionDoesNotJudgeAKRWTaggedQuote/RATCHET_toggle_on
+    a222_quote_currency_test.go:156: 140000 "KRW": cycle = {Deferred:false Observed:1 Judged:1 Proposed:1 Opened:0 Unmanaged:0 Escalated:false Unobserved:0 Err:<nil>} places 0→1, want the quote unjudged and counted unobserved
+=== RUN   TestA222USPositionDoesNotJudgeAKRWTaggedQuote/LADDER_toggle_on
+    a222_quote_currency_test.go:156: 140000 "KRW": cycle = {Deferred:false Observed:1 Judged:1 Proposed:1 Opened:0 Unmanaged:0 Escalated:false Unobserved:0 Err:<nil>} places 0→1, want the quote unjudged and counted unobserved
+--- FAIL: TestA222USPositionDoesNotJudgeAKRWTaggedQuote (3.93s)
+    --- FAIL: TestA222USPositionDoesNotJudgeAKRWTaggedQuote/RATCHET_toggle_off (0.97s)
+    --- FAIL: TestA222USPositionDoesNotJudgeAKRWTaggedQuote/LADDER_toggle_off (0.99s)
+    --- FAIL: TestA222USPositionDoesNotJudgeAKRWTaggedQuote/RATCHET_toggle_on (0.97s)
+    --- FAIL: TestA222USPositionDoesNotJudgeAKRWTaggedQuote/LADDER_toggle_on (1.00s)
+=== RUN   TestA222EmptyUnknownAndMatchingTagsAreJudgedAsBefore
+=== RUN   TestA222EmptyUnknownAndMatchingTagsAreJudgedAsBefore/KR_empty
+=== RUN   TestA222EmptyUnknownAndMatchingTagsAreJudgedAsBefore/KR_EUR
+=== RUN   TestA222EmptyUnknownAndMatchingTagsAreJudgedAsBefore/KR_spaced_lowercase_krw
+=== RUN   TestA222EmptyUnknownAndMatchingTagsAreJudgedAsBefore/KR_empty_mis-scaled
+=== RUN   TestA222EmptyUnknownAndMatchingTagsAreJudgedAsBefore/US_empty
+=== RUN   TestA222EmptyUnknownAndMatchingTagsAreJudgedAsBefore/US_EUR
+=== RUN   TestA222EmptyUnknownAndMatchingTagsAreJudgedAsBefore/US_lowercase_usd
+=== RUN   TestA222EmptyUnknownAndMatchingTagsAreJudgedAsBefore/US_EUR_mis-scaled
+--- PASS: TestA222EmptyUnknownAndMatchingTagsAreJudgedAsBefore (7.56s)
+    --- PASS: TestA222EmptyUnknownAndMatchingTagsAreJudgedAsBefore/KR_empty (0.93s)
+    --- PASS: TestA222EmptyUnknownAndMatchingTagsAreJudgedAsBefore/KR_EUR (0.96s)
+    --- PASS: TestA222EmptyUnknownAndMatchingTagsAreJudgedAsBefore/KR_spaced_lowercase_krw (0.93s)
+    --- PASS: TestA222EmptyUnknownAndMatchingTagsAreJudgedAsBefore/KR_empty_mis-scaled (0.96s)
+    --- PASS: TestA222EmptyUnknownAndMatchingTagsAreJudgedAsBefore/US_empty (0.91s)
+    --- PASS: TestA222EmptyUnknownAndMatchingTagsAreJudgedAsBefore/US_EUR (0.95s)
+    --- PASS: TestA222EmptyUnknownAndMatchingTagsAreJudgedAsBefore/US_lowercase_usd (0.96s)
+    --- PASS: TestA222EmptyUnknownAndMatchingTagsAreJudgedAsBefore/US_EUR_mis-scaled (0.96s)
+=== RUN   TestA222PersistentMismatchRaisesTheUnobservedAlertWithItsCause
+    a222_quote_currency_test.go:235: outage rows at 60s = 0, want 1
+--- FAIL: TestA222PersistentMismatchRaisesTheUnobservedAlertWithItsCause (1.02s)
+=== RUN   TestA222TagOnlyMismatchIsJudgedAndWarned
+=== RUN   TestA222TagOnlyMismatchIsJudgedAndWarned/US_entry_100_KRW_90
+    a222_quote_currency_test.go:281: warnings = [], want one
+=== RUN   TestA222TagOnlyMismatchIsJudgedAndWarned/US_entry_100_KRW_79_below_the_stop
+    a222_quote_currency_test.go:281: warnings = [], want one
+=== RUN   TestA222TagOnlyMismatchIsJudgedAndWarned/US_exactly_twenty_times
+    a222_quote_currency_test.go:281: warnings = [], want one
+=== RUN   TestA222TagOnlyMismatchIsJudgedAndWarned/US_decimal_exactly_twenty_times
+    a222_quote_currency_test.go:281: warnings = [], want one
+=== RUN   TestA222TagOnlyMismatchIsJudgedAndWarned/US_gap_down_tagged_KRW
+    a222_quote_currency_test.go:281: warnings = [], want one
+=== RUN   TestA222TagOnlyMismatchIsJudgedAndWarned/US_within_twenty_times_the_high_water
+    a222_quote_currency_test.go:281: warnings = [], want one
+=== RUN   TestA222TagOnlyMismatchIsJudgedAndWarned/KR_exactly_one_twentieth
+    a222_quote_currency_test.go:281: warnings = [], want one
+=== RUN   TestA222TagOnlyMismatchIsJudgedAndWarned/KR_decimal_exactly_one_twentieth
+    a222_quote_currency_test.go:281: warnings = [], want one
+=== RUN   TestA222TagOnlyMismatchIsJudgedAndWarned/KR_far_above_tagged_USD
+    a222_quote_currency_test.go:281: warnings = [], want one
+--- FAIL: TestA222TagOnlyMismatchIsJudgedAndWarned (8.36s)
+    --- FAIL: TestA222TagOnlyMismatchIsJudgedAndWarned/US_entry_100_KRW_90 (0.86s)
+    --- FAIL: TestA222TagOnlyMismatchIsJudgedAndWarned/US_entry_100_KRW_79_below_the_stop (0.95s)
+    --- FAIL: TestA222TagOnlyMismatchIsJudgedAndWarned/US_exactly_twenty_times (0.94s)
+    --- FAIL: TestA222TagOnlyMismatchIsJudgedAndWarned/US_decimal_exactly_twenty_times (0.95s)
+    --- FAIL: TestA222TagOnlyMismatchIsJudgedAndWarned/US_gap_down_tagged_KRW (0.93s)
+    --- FAIL: TestA222TagOnlyMismatchIsJudgedAndWarned/US_within_twenty_times_the_high_water (0.94s)
+    --- FAIL: TestA222TagOnlyMismatchIsJudgedAndWarned/KR_exactly_one_twentieth (0.99s)
+    --- FAIL: TestA222TagOnlyMismatchIsJudgedAndWarned/KR_decimal_exactly_one_twentieth (0.98s)
+    --- FAIL: TestA222TagOnlyMismatchIsJudgedAndWarned/KR_far_above_tagged_USD (0.81s)
+=== RUN   TestA222JustPastTheBoundaryIsFiltered
+=== RUN   TestA222JustPastTheBoundaryIsFiltered/US_just_over_twenty_times
+    a222_quote_currency_test.go:315: 2000.01 "KRW": cycle = {Deferred:false Observed:1 Judged:1 Proposed:1 Opened:0 Unmanaged:0 Escalated:false Unobserved:0 Err:<nil>} places 0→1, want the quote unjudged and counted unobserved
+=== RUN   TestA222JustPastTheBoundaryIsFiltered/US_just_over_twenty_times_the_high_water
+    a222_quote_currency_test.go:315: 300.01 "KRW": cycle = {Deferred:false Observed:1 Judged:1 Proposed:1 Opened:0 Unmanaged:0 Escalated:false Unobserved:0 Err:<nil>} places 0→1, want the quote unjudged and counted unobserved
+=== RUN   TestA222JustPastTheBoundaryIsFiltered/US_decimal_just_over_twenty_times
+    a222_quote_currency_test.go:315: 0.05800001 "KRW": cycle = {Deferred:false Observed:1 Judged:1 Proposed:1 Opened:0 Unmanaged:0 Escalated:false Unobserved:0 Err:<nil>} places 0→1, want the quote unjudged and counted unobserved
+=== RUN   TestA222JustPastTheBoundaryIsFiltered/KR_just_under_one_twentieth
+    a222_quote_currency_test.go:315: 3499.99 "USD": cycle = {Deferred:false Observed:1 Judged:1 Proposed:1 Opened:0 Unmanaged:0 Escalated:false Unobserved:0 Err:<nil>} places 0→1, want the quote unjudged and counted unobserved
+=== RUN   TestA222JustPastTheBoundaryIsFiltered/KR_decimal_just_under_one_twentieth
+    a222_quote_currency_test.go:315: 7.499e-05 "USD": cycle = {Deferred:false Observed:1 Judged:1 Proposed:1 Opened:0 Unmanaged:0 Escalated:false Unobserved:0 Err:<nil>} places 0→1, want the quote unjudged and counted unobserved
+=== RUN   TestA222JustPastTheBoundaryIsFiltered/KR_spaced_lowercase_usd
+    a222_quote_currency_test.go:315: 50.2 " usd ": cycle = {Deferred:false Observed:1 Judged:1 Proposed:1 Opened:0 Unmanaged:0 Escalated:false Unobserved:0 Err:<nil>} places 0→1, want the quote unjudged and counted unobserved
+=== RUN   TestA222JustPastTheBoundaryIsFiltered/US_spaced_lowercase_krw
+    a222_quote_currency_test.go:315: 140000 " krw ": cycle = {Deferred:false Observed:1 Judged:1 Proposed:1 Opened:0 Unmanaged:0 Escalated:false Unobserved:0 Err:<nil>} places 0→1, want the quote unjudged and counted unobserved
+--- FAIL: TestA222JustPastTheBoundaryIsFiltered (5.70s)
+    --- FAIL: TestA222JustPastTheBoundaryIsFiltered/US_just_over_twenty_times (0.79s)
+    --- FAIL: TestA222JustPastTheBoundaryIsFiltered/US_just_over_twenty_times_the_high_water (0.80s)
+    --- FAIL: TestA222JustPastTheBoundaryIsFiltered/US_decimal_just_over_twenty_times (0.83s)
+    --- FAIL: TestA222JustPastTheBoundaryIsFiltered/KR_just_under_one_twentieth (0.83s)
+    --- FAIL: TestA222JustPastTheBoundaryIsFiltered/KR_decimal_just_under_one_twentieth (0.82s)
+    --- FAIL: TestA222JustPastTheBoundaryIsFiltered/KR_spaced_lowercase_usd (0.81s)
+    --- FAIL: TestA222JustPastTheBoundaryIsFiltered/US_spaced_lowercase_krw (0.82s)
+=== RUN   TestA222UndeterminableEntryIsNeverFiltered
+=== RUN   TestA222UndeterminableEntryIsNeverFiltered/entry_
+=== RUN   TestA222UndeterminableEntryIsNeverFiltered/entry_0
+=== RUN   TestA222UndeterminableEntryIsNeverFiltered/entry_-5
+=== RUN   TestA222UndeterminableEntryIsNeverFiltered/entry_abc
+=== RUN   TestA222UndeterminableEntryIsNeverFiltered/entry_Inf
+=== RUN   TestA222UndeterminableEntryIsNeverFiltered/entry_NaN
+=== RUN   TestA222UndeterminableEntryIsNeverFiltered/entry_0x10
+=== RUN   TestA222UndeterminableEntryIsNeverFiltered/entry_1e3
+--- PASS: TestA222UndeterminableEntryIsNeverFiltered (6.11s)
+    --- PASS: TestA222UndeterminableEntryIsNeverFiltered/entry_ (0.72s)
+    --- PASS: TestA222UndeterminableEntryIsNeverFiltered/entry_0 (0.72s)
+    --- PASS: TestA222UndeterminableEntryIsNeverFiltered/entry_-5 (0.73s)
+    --- PASS: TestA222UndeterminableEntryIsNeverFiltered/entry_abc (0.74s)
+    --- PASS: TestA222UndeterminableEntryIsNeverFiltered/entry_Inf (0.86s)
+    --- PASS: TestA222UndeterminableEntryIsNeverFiltered/entry_NaN (0.78s)
+    --- PASS: TestA222UndeterminableEntryIsNeverFiltered/entry_0x10 (0.81s)
+    --- PASS: TestA222UndeterminableEntryIsNeverFiltered/entry_1e3 (0.75s)
+=== RUN   TestA222UndeterminableHighWaterFallsBackToTheEntry
+    a222_quote_currency_test.go:346: cycle = {Deferred:false Observed:1 Judged:1 Proposed:0 Opened:0 Unmanaged:0 Escalated:false Unobserved:0 Err:<nil>}, want the entry alone to filter 200.01 (> 10 × 20)
+--- FAIL: TestA222UndeterminableHighWaterFallsBackToTheEntry (0.76s)
+=== RUN   TestA222AnExpiredTagOnlyQuoteDoesNotWarn
+--- PASS: TestA222AnExpiredTagOnlyQuoteDoesNotWarn (0.90s)
+=== RUN   TestA222TagOnlyWarningIsLatchedPerRun
+    a222_quote_currency_test.go:397: step 0 ("USD"): warnings = 0, want 1
+--- FAIL: TestA222TagOnlyWarningIsLatchedPerRun (0.72s)
+=== RUN   TestA222UnknownMarketIsNeverFiltered
+--- PASS: TestA222UnknownMarketIsNeverFiltered (0.76s)
+=== RUN   TestA222FakePricesTagsBySymbolShape
+--- PASS: TestA222FakePricesTagsBySymbolShape (0.00s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	39.678s
+FAIL

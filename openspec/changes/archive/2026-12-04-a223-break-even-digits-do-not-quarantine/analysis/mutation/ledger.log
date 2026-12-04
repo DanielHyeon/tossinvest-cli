@@ -1,0 +1,36 @@
+HEAD 2b6779966c9e387e12552a0022797ec5edff9746
+worktree sha before {'internal/app/engine/exitloop.go': '1c6495241feb1c52e852ed6b6c3d5b5e87f142076c53a19fa9744a164d751389', 'internal/costs/costs.go': '73239c460436dc0cf5d18457cb528f65e7ee794e467c67ace3637884b2213959'}
+copy a223-mut-2692968
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/costs	0.008s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	14.357s
+control ok=True failed=[]
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/costs	0.002s
+--- FAIL: TestA223BreakEvenIsTheOneShareBreakEvenAtEveryQuantity (0.00s)
+--- FAIL: TestA223EngineBreakEvenEqualsTheNetRRBreakEven (0.00s)
+--- FAIL: TestA220ScaleInBreakEvenDigitsKeepJudging (0.86s)
+--- FAIL: TestA223ScaleInKeepsTheBreakEvenAndTheStop (0.80s)
+--- FAIL: TestA223ManualSellKeepsTheBreakEvenAndTheStop (0.79s)
+--- FAIL: TestA223USScaleInKeepsTheBreakEvenAndTheStop (0.81s)
+--- FAIL: TestA223OldBuildPerQuantityBreakEvenQuarantinesLoudlyAtDeploy (0.81s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	8.818s
+M1 CAUGHT failed=['TestA220ScaleInBreakEvenDigitsKeepJudging', 'TestA223BreakEvenIsTheOneShareBreakEvenAtEveryQuantity', 'TestA223EngineBreakEvenEqualsTheNetRRBreakEven', 'TestA223ManualSellKeepsTheBreakEvenAndTheStop', 'TestA223OldBuildPerQuantityBreakEvenQuarantinesLoudlyAtDeploy', 'TestA223ScaleInKeepsTheBreakEvenAndTheStop', 'TestA223USScaleInKeepsTheBreakEvenAndTheStop']
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/costs	0.002s
+--- FAIL: TestA219GivebackComputesEachUSBreakEvenOnly (1.08s)
+--- FAIL: TestA223BreakEvenStillRefusesAPositionWithoutQuantity (0.00s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	13.067s
+M2 CAUGHT failed=['TestA219GivebackComputesEachUSBreakEvenOnly', 'TestA223BreakEvenStillRefusesAPositionWithoutQuantity']
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/costs	0.002s
+--- FAIL: TestA223BreakEvenIsTheOneShareBreakEvenAtEveryQuantity (0.00s)
+--- FAIL: TestA223EngineBreakEvenEqualsTheNetRRBreakEven (0.00s)
+--- FAIL: TestA223USScaleInKeepsTheBreakEvenAndTheStop (0.96s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	12.233s
+M3 CAUGHT failed=['TestA223BreakEvenIsTheOneShareBreakEvenAtEveryQuantity', 'TestA223EngineBreakEvenEqualsTheNetRRBreakEven', 'TestA223USScaleInKeepsTheBreakEvenAndTheStop']
+--- FAIL: TestA223BreakEvenIsQuantityFreeBecauseExitloopBreakEvenPricesOneShare (0.00s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/costs	0.002s
+--- FAIL: TestA219GivebackComputesEachUSBreakEvenOnly (0.00s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	11.815s
+M4 CAUGHT failed=['TestA219GivebackComputesEachUSBreakEvenOnly', 'TestA223BreakEvenIsQuantityFreeBecauseExitloopBreakEvenPricesOneShare']
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/costs	0.002s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	12.954s
+M5 SURVIVED failed=[]
+worktree sha after {'internal/app/engine/exitloop.go': '1c6495241feb1c52e852ed6b6c3d5b5e87f142076c53a19fa9744a164d751389', 'internal/costs/costs.go': '73239c460436dc0cf5d18457cb528f65e7ee794e467c67ace3637884b2213959'}

@@ -1,0 +1,8 @@
+package engine
+
+import "strings"
+
+// a222 후보 C3: 편입 경로(adoption.go L341)와 같은 엄격 대조 — 빈 값도 거름.
+func a222QuoteCurrencyAccepted(currency, market string) bool {
+	return strings.EqualFold(strings.TrimSpace(currency), currencyFor(market))
+}

@@ -95,7 +95,7 @@ func (o *ExitObserver) recordGivebackMarks(ctx context.Context, g *givebackCycle
 		if observedAt.IsZero() {
 			observedAt = g.at
 		}
-		// US 무장은 본전 × 1.007 을 요구함 — judge 와 같은 입력(시장 · 수량 · 진입가)으로 본전을 다시 계산함(순수 계산, a219 D2).
+		// US 무장은 본전 × 1.007 을 요구함 — judge 와 같은 입력(시장 · 진입가, 수량 1 기준 — a223 D1)으로 본전을 다시 계산함(순수 계산, a219 D2).
 		// 계산이 실패한 US 포지션은 이번 주기 기록하지 않음. KR 은 본전을 계산하지도 요구하지도 않음(KR 결과 a218 그대로).
 		breakEven := ""
 		if market, err := clock.ParseMarket(m.position.Market); err == nil && market == clock.MarketUS {

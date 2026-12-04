@@ -1,0 +1,146 @@
+{
+  "file": "internal/risk/netrr.go",
+  "source_sha256": "f768b1eb5fa424125de7f5eb4f907037f486a1851655e1377b81a14d029a9e77",
+  "package": "risk",
+  "function": "MeasureEntry",
+  "signature": "MeasureEntry(params=5, results=1)",
+  "start": {
+    "line": 145,
+    "column": 1
+  },
+  "end": {
+    "line": 159,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 149,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 152,
+        "column": 2
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "if",
+      "at": {
+        "line": 155,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 158,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 149,
+        "column": 23
+      },
+      "text": "NetBreakEven"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 150,
+        "column": 24
+      },
+      "text": "RatioText"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 152,
+        "column": 19
+      },
+      "text": "RewardRisk"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 153,
+        "column": 25
+      },
+      "text": "RatioText"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 155,
+        "column": 17
+      },
+      "text": "NetRewardRisk"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 156,
+        "column": 23
+      },
+      "text": "RatioText"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 149,
+        "column": 5
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 150,
+        "column": 3
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 152,
+        "column": 5
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 153,
+        "column": 3
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 155,
+        "column": 5
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 156,
+        "column": 3
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

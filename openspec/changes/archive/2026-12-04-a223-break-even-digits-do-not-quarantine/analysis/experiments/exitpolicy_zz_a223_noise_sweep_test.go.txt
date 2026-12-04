@@ -1,0 +1,145 @@
+package exitpolicy
+
+// a223 증거 탐침 X2(임시 — 생산 패키지에 커밋하지 않음, change 디렉터리에 .go.txt 사본으로 보관).
+// a220 순수 전수 하네스(exitpolicy_zz_a220_sweep_test.go.txt)의 연쇄를 실제 본전 값으로 돌림: 저장 line(본전 B1) → 그 출력이 다음 입력인
+// 재계산(본전 B2). B1 · B2 는 costs.DefaultModel().BreakEvenSellPrice(진입가, q, kr) 의 실제 float 문자열(q = 1..20) — 같은 값 · 오르는 끝자리 ·
+// 내리는 끝자리 · 「의미 있는 차이」(+0.2%, a218 하한 · a220 스윕의 100.5→100.7 모양) 네 갈래. 같은 파일을 HEAD 사본과 후보 b 사본에서 돌려
+// 결과 줄을 diff 함(후보 b 는 SelectRecoverySnapshot 자체가 바뀐 사본). 합성 값만.
+
+import (
+	"errors"
+	"fmt"
+	"math/big"
+	"sort"
+	"strconv"
+	"strings"
+	"testing"
+
+	"github.com/JungHoonGhae/tossinvest-cli/internal/costs"
+)
+
+func a223Eval(t *testing.T, obsID, entry, stop, observed, high, base string, level Level, taken, be string, pending Action) ExitLineSnapshot {
+	t.Helper()
+	cfg := DefaultRatchetConfig()
+	s, err := EvaluateRatchetSnapshot(RatchetSnapshotInput{
+		Context: SnapshotContext{PositionID: "p", PositionGeneration: 1, ObservationID: obsID, RemainingQuantity: "10"},
+		Input: RatchetInput{Entry: entry, InitialStop: stop, ObservedPrice: observed, HighWater: high, Baseline: base,
+			RealBreakeven: be, TakenRatioTotal: taken, Level: level, PendingAction: pending, Config: &cfg},
+	})
+	if err != nil {
+		t.Fatalf("eval %s: %v", obsID, err)
+	}
+	return s.ChangedFromState(high, base, level, NoRung)
+}
+
+type a223BEPair struct{ class, b1, b2 string }
+
+// a223BEPairs 는 진입가 하나에서 q = 1..20 의 실제 본전 문자열로 갈래별 대표 쌍을 고름(갈래마다 처음 만난 쌍 + q=1 짝).
+func a223BEPairs(t *testing.T, entry string) []a223BEPair {
+	m := costs.DefaultModel()
+	vals := map[int]string{}
+	for q := 1; q <= 20; q++ {
+		s, err := m.BreakEvenSellPrice(entry, strconv.Itoa(q), costs.MarketKR)
+		if err != nil {
+			t.Fatal(err)
+		}
+		vals[q] = s
+	}
+	out := []a223BEPair{{"same", vals[1], vals[1]}}
+	var rise, fall *a223BEPair
+	for q1 := 1; q1 <= 20 && (rise == nil || fall == nil); q1++ {
+		for q2 := 1; q2 <= 20; q2++ {
+			a, _ := new(big.Rat).SetString(vals[q1])
+			b, _ := new(big.Rat).SetString(vals[q2])
+			switch b.Cmp(a) {
+			case 1:
+				if rise == nil {
+					rise = &a223BEPair{fmt.Sprintf("rise(q%d→q%d)", q1, q2), vals[q1], vals[q2]}
+				}
+			case -1:
+				if fall == nil {
+					fall = &a223BEPair{fmt.Sprintf("fall(q%d→q%d)", q1, q2), vals[q1], vals[q2]}
+				}
+			}
+		}
+	}
+	if rise != nil {
+		out = append(out, *rise)
+	}
+	if fall != nil {
+		out = append(out, *fall)
+	}
+	base, _ := new(big.Rat).SetString(vals[1])
+	big2 := new(big.Rat).Mul(base, big.NewRat(1002, 1000)) // 의미 있는 차이(+0.2%)
+	out = append(out, a223BEPair{"meaningful(+0.2%)", vals[1], formatPrice(big2)})
+	return out
+}
+
+func a223Outcome(saved, rec ExitLineSnapshot) string {
+	_, src, err := SelectRecoverySnapshot(&saved, rec)
+	switch {
+	case err == nil:
+		return "ok:" + string(src)
+	case errors.Is(err, ErrRecoveryAmbiguous):
+		return "refuse:ambiguous"
+	case strings.Contains(err.Error(), "equal policy stage"):
+		return "refuse:B8"
+	default:
+		return "refuse:other"
+	}
+}
+
+func TestA223NoiseSweep(t *testing.T) {
+	type geometry struct{ entry, stop string }
+	geos := []geometry{{"50000", "48000"}, {"70000", "68000"}, {"10000", "9600"}}
+	takens := [][2]string{{"0", "0"}, {"0", "0.2"}, {"0.4", "0.4"}}
+	shapes := map[string]int{}
+	totals := map[string]int{}
+	pairs := 0
+	for _, g := range geos {
+		entry, _ := new(big.Rat).SetString(g.entry)
+		for _, bp := range a223BEPairs(t, g.entry) {
+			for p1 := 9500; p1 <= 12500; p1 += 25 { // 진입가 × 0.95..1.25 (0.25% 간격)
+				for _, tk := range takens {
+					o1 := formatPrice(new(big.Rat).Mul(entry, big.NewRat(int64(p1), 10000)))
+					saved := a223Eval(t, "o-saved", g.entry, g.stop, o1, g.entry, g.stop, LevelNone, tk[0], bp.b1, "")
+					pending := Action("")
+					if saved.Orderable {
+						pending = saved.Action
+					}
+					for p2 := 9500; p2 <= 12500; p2 += 25 {
+						o2 := formatPrice(new(big.Rat).Mul(entry, big.NewRat(int64(p2), 10000)))
+						rec := a223Eval(t, "o-rec", g.entry, g.stop, o2, saved.HighWater, saved.CurrentProtection, saved.RatchetLevel, tk[1], bp.b2, pending)
+						o := a223Outcome(saved, rec)
+						pairs++
+						cls := strings.SplitN(bp.class, "(", 2)[0]
+						totals[cls+" | "+o]++
+						if strings.HasPrefix(o, "refuse") {
+							shapes[fmt.Sprintf("%s | e=%s be=%s | %s→%s | taken=%s->%s", o, g.entry, bp.class, saved.RatchetLevel, rec.RatchetLevel, tk[0], tk[1])]++
+						}
+					}
+				}
+			}
+		}
+	}
+	var b strings.Builder
+	fmt.Fprintf(&b, "\nRecoverySelectorRevision=%d pairs=%d\n## totals by BE class\n", RecoverySelectorRevision, pairs)
+	keys := make([]string, 0, len(totals))
+	for k := range totals {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	for _, k := range keys {
+		fmt.Fprintf(&b, "  %7d  %s\n", totals[k], k)
+	}
+	fmt.Fprintf(&b, "## refusals by shape\n")
+	keys = keys[:0]
+	for k := range shapes {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	for _, k := range keys {
+		fmt.Fprintf(&b, "  %7d  %s\n", shapes[k], k)
+	}
+	t.Log(b.String())
+}

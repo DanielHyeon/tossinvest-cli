@@ -1,0 +1,90 @@
+{
+ "head": "2b6779966c9e387e12552a0022797ec5edff9746",
+ "run": "^(TestA223|TestA220ScaleInBreakEvenDigitsKeepJudging|TestA218OffJudgementsMatchTheHeadGolden|TestA218AnUnpricedBreakEvenIsRefusedAsBefore|TestA219GivebackComputesEachUSBreakEvenOnly)",
+ "packages": [
+  "./internal/costs/",
+  "./internal/app/engine/"
+ ],
+ "tags": [
+  "-tags",
+  "tossos_testseams"
+ ],
+ "mutants": [
+  {
+   "id": "M1",
+   "mutation": "수량 인자를 다시 현재 수량으로(옛 정의)",
+   "file": "internal/app/engine/exitloop.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA220ScaleInBreakEvenDigitsKeepJudging",
+    "TestA223BreakEvenIsTheOneShareBreakEvenAtEveryQuantity",
+    "TestA223EngineBreakEvenEqualsTheNetRRBreakEven",
+    "TestA223ManualSellKeepsTheBreakEvenAndTheStop",
+    "TestA223OldBuildPerQuantityBreakEvenQuarantinesLoudlyAtDeploy",
+    "TestA223ScaleInKeepsTheBreakEvenAndTheStop",
+    "TestA223USScaleInKeepsTheBreakEvenAndTheStop"
+   ],
+   "evidence": [
+    "a223_break_even_internal_test.go:55: kr entry 70000 quantity 7: breakEven = 70351.40562248997, want the one-share break-even 70351.40562248995 (independent costs call)",
+    "a223_break_even_internal_test.go:105: kr 70000 × 7: engine break-even 70351.40562248997 differs from the net-RR break-even 70351.40562248995000000000",
+    "a220_same_stage_recovery_test.go:206: E4 toggle=false cycle 2: quarantined=true reason=\"ambiguous_recovery\" err=engine: recording the exit judgement of pos-656a6843ea765d207357d3a4: journal: exit snapshot generation is quarantined: exitpolicy: recovery candidate identity mismatch: equal policy stage has different derived next lines — the position must keep being judged",
+    "a223_break_even_quantity_test.go:133: scale-in 6→7 toggle=false cycle 2: quarantined=true reason=\"ambiguous_recovery\" err=engine: recording the exit judgement of pos-656a6843ea765d207357d3a4: journal: exit snapshot generation is quarantined: exitpolicy: recovery candidate identity mismatch: equal policy stage has different derived next lines — the position must keep being judged",
+    "a223_break_even_quantity_test.go:172: manual sell 8→7 toggle=false cycle 2: quarantined=true reason=\"ambiguous_recovery\" err=engine: recording the exit judgement of pos-656a6843ea765d207357d3a4: journal: exit snapshot generation is quarantined: exitpolicy: recovery candidate identity mismatch: equal policy stage has different derived next lines — the position must keep being judged",
+    "a223_break_even_quantity_test.go:251: US scale-in 2→3 toggle=false cycle 2: quarantined=true reason=\"ambiguous_recovery\" err=engine: recording the exit judgement of pos-db94ef907b9900d513764958: journal: exit snapshot generation is quarantined: exitpolicy: recovery candidate identity mismatch: equal policy stage has different derived next lines — the position must keep being judged",
+    "a223_break_even_quantity_test.go:325: deploy cycle: quarantine active=false reason=\"\", want ambiguous_recovery (loud fail-closed on the S1 shape)"
+   ]
+  },
+  {
+   "id": "M2",
+   "mutation": "수량 공백 · 0 거절(B2) 삭제",
+   "file": "internal/app/engine/exitloop.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA219GivebackComputesEachUSBreakEvenOnly",
+    "TestA223BreakEvenStillRefusesAPositionWithoutQuantity"
+   ],
+   "evidence": [
+    "a219_us_trailing_floor_internal_test.go:200: committed marks per position = map[a219-kr:4 a219-us-a:1 a219-us-c:4], want map[a219-kr:4 a219-us-a:1]",
+    "a223_break_even_internal_test.go:72: quantity \"\": breakEven = \"70351.40562248995\" err=<nil>, want the no-quantity refusal"
+   ]
+  },
+  {
+   "id": "M3",
+   "mutation": "\"1\" 대신 \"3\"(2 의 거듭제곱은 IEEE 비트 동치라 안 씀 — r1 P2-1)",
+   "file": "internal/app/engine/exitloop.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA223BreakEvenIsTheOneShareBreakEvenAtEveryQuantity",
+    "TestA223EngineBreakEvenEqualsTheNetRRBreakEven",
+    "TestA223USScaleInKeepsTheBreakEvenAndTheStop"
+   ],
+   "evidence": [
+    "a223_break_even_internal_test.go:55: kr entry 1800 quantity 1: breakEven = 1809.036144578313, want the one-share break-even 1809.0361445783133 (independent costs call)",
+    "a223_break_even_internal_test.go:105: kr 1800 × 3: engine break-even 1809.036144578313 differs from the net-RR break-even 1809.03614457831330000000",
+    "a223_break_even_quantity_test.go:251: US scale-in 2→3 toggle=false cycle 1: the judgement priced the break-even at \"126.07128412537918\", want the one-share break-even 126.07128412537917 (byte-equal before and after the quantity change)"
+   ]
+  },
+  {
+   "id": "M4",
+   "mutation": "costs 에 최소 수수료 1(그 통화 단위) — 비용 비례 전제 붕괴",
+   "file": "internal/costs/costs.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA219GivebackComputesEachUSBreakEvenOnly",
+    "TestA223BreakEvenIsQuantityFreeBecauseExitloopBreakEvenPricesOneShare"
+   ],
+   "evidence": [
+    "a223_break_even_quantity_free_test.go:41: us entry 0.5123: break-even at quantity 2 = 1.026149140546006 but at 1 = 1.5317103134479273 (relative 0.33 > 1e-12) — costs are no longer proportional to the notional, and exitloop breakEven prices every position at quantity 1 on that assumption; revisit the engine break-even definition (a223 D6)",
+    "a219_us_trailing_floor_internal_test.go:173: US break-even of 100 × 1 = 102.62891809908999, want the independent literal 102.12335692618807"
+   ]
+  },
+  {
+   "id": "M5",
+   "mutation": "breakEven B1(시장 해석 실패 반환) 삭제 — 동등 예상: 영값 시장을 costs 가 다시 거절",
+   "file": "internal/app/engine/exitloop.go",
+   "verdict": "SURVIVED",
+   "failed_tests": [],
+   "evidence": []
+  }
+ ]
+}

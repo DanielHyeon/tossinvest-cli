@@ -1,0 +1,351 @@
+{
+ "internal-app-engine--exitobserver.breakeven": {
+  "B1": {
+   "taken": [],
+   "reached": [
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220OneRCrossingKeepsJudging",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220ManualSellsInTheSameStageKeepJudging",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220ScaleInBreakEvenDigitsKeepJudging",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220ForgedAheadSavedLineIsRefusedLoudly",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220RevisionTwoQuarantineIsReJudgedAndReleased",
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218TriggerBoundaryRaisesToTheBreakEven",
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218FloorTracksTheStoredHighWater",
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218BreachOfTheCommittedFloorSellsInTheSameCycle",
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218RungPromotionArmsWithoutTheFloorThenTheFloorCommits",
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218ProtectiveProposalCycleIsJudgedAsOff",
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218RatchetBreakevenStageCommitsWithoutTheFloor",
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218RatchetPartialCrossingMatchesOff",
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218RatchetHalfRiskAndPartialLockTakeTheFloor",
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218ReapplyKeepsTheCommittedFloor",
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218GivebackMarksRecordEachFirstCrossingOnce",
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218GivebackFailureDoesNotTouchTheJudgement",
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218GivebackMarksNothingWhenOff",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219USLadderBelowTheMarginMatchesOff",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219USBoundaryRaisesToTheBreakEven",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219USFloorTracksTheHighWater",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219USRatchetBreakevenStageCommitsWithoutTheFloor",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219USGivebackMarksStartOnlyAfterArming",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219USSubDollarBoundaryRaisesToTheBreakEven",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219OffLeavesUSPositionsAlone",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219MixedCycleUsesEachPositionsOwnBreakEven",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219DeploymentMomentPutsTheFloorJustUnderTheQuote",
+    "internal/app/engine/a218_trailing_floor_internal_test.go:TestA218AnUnpricedBreakEvenIsRefusedAsBefore",
+    "internal/app/engine/a218_trailing_floor_internal_test.go:TestA218FitCheckComparesThePreFloorValue",
+    "internal/app/engine/a218_trailing_floor_internal_test.go:TestA218RevertKeepsTheAdmittedFloorAndItsFence",
+    "internal/app/engine/a218_trailing_floor_internal_test.go:TestA218EngineEntryProtectionStaysMatchedAfterTheFloor",
+    "internal/app/engine/a218_trailing_floor_internal_test.go:TestA218AdmittedOnlyBreachStillWaitsOneCycle",
+    "internal/app/engine/a218_trailing_floor_internal_test.go:TestA218FloorCycleMeetsTheFenceWhenTheRowMoved",
+    "internal/app/engine/a219_us_trailing_floor_internal_test.go:TestA219GivebackComputesEachUSBreakEvenOnly",
+    "internal/app/engine/a223_break_even_internal_test.go:TestA223BreakEvenIsTheOneShareBreakEvenAtEveryQuantity",
+    "internal/app/engine/a223_break_even_internal_test.go:TestA223BreakEvenStillRefusesAPositionWithoutQuantity",
+    "internal/app/engine/a223_break_even_internal_test.go:TestA223EngineBreakEvenEqualsTheNetRRBreakEven",
+    "internal/app/engine/a223_break_even_quantity_test.go:TestA223ScaleInKeepsTheBreakEvenAndTheStop",
+    "internal/app/engine/a223_break_even_quantity_test.go:TestA223ManualSellKeepsTheBreakEvenAndTheStop",
+    "internal/app/engine/a223_break_even_quantity_test.go:TestA223USScaleInKeepsTheBreakEvenAndTheStop",
+    "internal/app/engine/a223_break_even_quantity_test.go:TestA223OldBuildPerQuantityBreakEvenQuarantinesLoudlyAtDeploy"
+   ]
+  },
+  "B2": {
+   "taken": [
+    "internal/app/engine/a218_trailing_floor_internal_test.go:TestA218AnUnpricedBreakEvenIsRefusedAsBefore",
+    "internal/app/engine/a219_us_trailing_floor_internal_test.go:TestA219GivebackComputesEachUSBreakEvenOnly",
+    "internal/app/engine/a223_break_even_internal_test.go:TestA223BreakEvenStillRefusesAPositionWithoutQuantity"
+   ],
+   "reached": [
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220OneRCrossingKeepsJudging",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220ManualSellsInTheSameStageKeepJudging",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220ScaleInBreakEvenDigitsKeepJudging",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220ForgedAheadSavedLineIsRefusedLoudly",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220RevisionTwoQuarantineIsReJudgedAndReleased",
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218TriggerBoundaryRaisesToTheBreakEven",
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218FloorTracksTheStoredHighWater",
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218BreachOfTheCommittedFloorSellsInTheSameCycle",
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218RungPromotionArmsWithoutTheFloorThenTheFloorCommits",
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218ProtectiveProposalCycleIsJudgedAsOff",
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218RatchetBreakevenStageCommitsWithoutTheFloor",
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218RatchetPartialCrossingMatchesOff",
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218RatchetHalfRiskAndPartialLockTakeTheFloor",
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218ReapplyKeepsTheCommittedFloor",
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218GivebackMarksRecordEachFirstCrossingOnce",
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218GivebackFailureDoesNotTouchTheJudgement",
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218GivebackMarksNothingWhenOff",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219USLadderBelowTheMarginMatchesOff",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219USBoundaryRaisesToTheBreakEven",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219USFloorTracksTheHighWater",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219USRatchetBreakevenStageCommitsWithoutTheFloor",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219USGivebackMarksStartOnlyAfterArming",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219USSubDollarBoundaryRaisesToTheBreakEven",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219OffLeavesUSPositionsAlone",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219MixedCycleUsesEachPositionsOwnBreakEven",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219DeploymentMomentPutsTheFloorJustUnderTheQuote",
+    "internal/app/engine/a218_trailing_floor_internal_test.go:TestA218FitCheckComparesThePreFloorValue",
+    "internal/app/engine/a218_trailing_floor_internal_test.go:TestA218RevertKeepsTheAdmittedFloorAndItsFence",
+    "internal/app/engine/a218_trailing_floor_internal_test.go:TestA218EngineEntryProtectionStaysMatchedAfterTheFloor",
+    "internal/app/engine/a218_trailing_floor_internal_test.go:TestA218AdmittedOnlyBreachStillWaitsOneCycle",
+    "internal/app/engine/a218_trailing_floor_internal_test.go:TestA218FloorCycleMeetsTheFenceWhenTheRowMoved",
+    "internal/app/engine/a223_break_even_internal_test.go:TestA223BreakEvenIsTheOneShareBreakEvenAtEveryQuantity",
+    "internal/app/engine/a223_break_even_internal_test.go:TestA223EngineBreakEvenEqualsTheNetRRBreakEven",
+    "internal/app/engine/a223_break_even_quantity_test.go:TestA223ScaleInKeepsTheBreakEvenAndTheStop",
+    "internal/app/engine/a223_break_even_quantity_test.go:TestA223ManualSellKeepsTheBreakEvenAndTheStop",
+    "internal/app/engine/a223_break_even_quantity_test.go:TestA223USScaleInKeepsTheBreakEvenAndTheStop",
+    "internal/app/engine/a223_break_even_quantity_test.go:TestA223OldBuildPerQuantityBreakEvenQuarantinesLoudlyAtDeploy"
+   ]
+  }
+ },
+ "internal-app-engine--exitobserver.recordgivebackmarks": {
+  "B1": {
+   "taken": [
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220OneRCrossingKeepsJudging",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220ManualSellsInTheSameStageKeepJudging",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220ScaleInBreakEvenDigitsKeepJudging",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220ForgedAheadSavedLineIsRefusedLoudly",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220RevisionTwoQuarantineIsReJudgedAndReleased",
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218TriggerBoundaryRaisesToTheBreakEven",
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218FloorTracksTheStoredHighWater",
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218BreachOfTheCommittedFloorSellsInTheSameCycle",
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218RungPromotionArmsWithoutTheFloorThenTheFloorCommits",
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218ProtectiveProposalCycleIsJudgedAsOff",
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218RatchetBreakevenStageCommitsWithoutTheFloor",
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218RatchetPartialCrossingMatchesOff",
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218RatchetHalfRiskAndPartialLockTakeTheFloor",
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218ReapplyKeepsTheCommittedFloor",
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218GivebackMarksNothingWhenOff",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219USLadderBelowTheMarginMatchesOff",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219USBoundaryRaisesToTheBreakEven",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219USFloorTracksTheHighWater",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219USRatchetBreakevenStageCommitsWithoutTheFloor",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219USSubDollarBoundaryRaisesToTheBreakEven",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219OffLeavesUSPositionsAlone",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219DeploymentMomentPutsTheFloorJustUnderTheQuote",
+    "internal/app/engine/a219_us_trailing_floor_internal_test.go:TestA219OffAndReJudgementLeaveUSUntouched",
+    "internal/app/engine/a223_break_even_quantity_test.go:TestA223ScaleInKeepsTheBreakEvenAndTheStop",
+    "internal/app/engine/a223_break_even_quantity_test.go:TestA223ManualSellKeepsTheBreakEvenAndTheStop",
+    "internal/app/engine/a223_break_even_quantity_test.go:TestA223USScaleInKeepsTheBreakEvenAndTheStop",
+    "internal/app/engine/a223_break_even_quantity_test.go:TestA223OldBuildPerQuantityBreakEvenQuarantinesLoudlyAtDeploy"
+   ],
+   "reached": [
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218GivebackMarksRecordEachFirstCrossingOnce",
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218GivebackFailureDoesNotTouchTheJudgement",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219USGivebackMarksStartOnlyAfterArming",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219MixedCycleUsesEachPositionsOwnBreakEven",
+    "internal/app/engine/a218_trailing_floor_internal_test.go:TestA218GivebackMemoryIsCommittedOnlyAndPruned",
+    "internal/app/engine/a218_trailing_floor_internal_test.go:TestA218GivebackMarksOnlyWhatWasJudged",
+    "internal/app/engine/a218_trailing_floor_internal_test.go:TestA218GivebackFailureLinesAreClassedAndBounded",
+    "internal/app/engine/a219_us_trailing_floor_internal_test.go:TestA219GivebackComputesEachUSBreakEvenOnly"
+   ]
+  },
+  "B2": {
+   "taken": [
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218GivebackFailureDoesNotTouchTheJudgement",
+    "internal/app/engine/a218_trailing_floor_internal_test.go:TestA218GivebackFailureLinesAreClassedAndBounded"
+   ],
+   "reached": [
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218GivebackMarksRecordEachFirstCrossingOnce",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219USGivebackMarksStartOnlyAfterArming",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219OffLeavesUSPositionsAlone",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219MixedCycleUsesEachPositionsOwnBreakEven",
+    "internal/app/engine/a218_trailing_floor_internal_test.go:TestA218GivebackMemoryIsCommittedOnlyAndPruned",
+    "internal/app/engine/a218_trailing_floor_internal_test.go:TestA218GivebackMarksOnlyWhatWasJudged",
+    "internal/app/engine/a219_us_trailing_floor_internal_test.go:TestA219GivebackComputesEachUSBreakEvenOnly"
+   ]
+  },
+  "B3": {
+   "taken": [
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218GivebackMarksRecordEachFirstCrossingOnce",
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218GivebackFailureDoesNotTouchTheJudgement",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219USGivebackMarksStartOnlyAfterArming",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219OffLeavesUSPositionsAlone",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219MixedCycleUsesEachPositionsOwnBreakEven",
+    "internal/app/engine/a218_trailing_floor_internal_test.go:TestA218GivebackMemoryIsCommittedOnlyAndPruned",
+    "internal/app/engine/a218_trailing_floor_internal_test.go:TestA218GivebackMarksOnlyWhatWasJudged",
+    "internal/app/engine/a218_trailing_floor_internal_test.go:TestA218GivebackFailureLinesAreClassedAndBounded",
+    "internal/app/engine/a219_us_trailing_floor_internal_test.go:TestA219GivebackComputesEachUSBreakEvenOnly"
+   ],
+   "reached": []
+  },
+  "B4": {
+   "taken": [
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218GivebackMarksRecordEachFirstCrossingOnce",
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218GivebackFailureDoesNotTouchTheJudgement",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219USGivebackMarksStartOnlyAfterArming",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219OffLeavesUSPositionsAlone",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219MixedCycleUsesEachPositionsOwnBreakEven",
+    "internal/app/engine/a218_trailing_floor_internal_test.go:TestA218GivebackMemoryIsCommittedOnlyAndPruned",
+    "internal/app/engine/a218_trailing_floor_internal_test.go:TestA218GivebackMarksOnlyWhatWasJudged",
+    "internal/app/engine/a218_trailing_floor_internal_test.go:TestA218GivebackFailureLinesAreClassedAndBounded",
+    "internal/app/engine/a219_us_trailing_floor_internal_test.go:TestA219GivebackComputesEachUSBreakEvenOnly"
+   ],
+   "reached": []
+  },
+  "B5": {
+   "taken": [
+    "internal/app/engine/a218_trailing_floor_internal_test.go:TestA218GivebackMarksOnlyWhatWasJudged"
+   ],
+   "reached": [
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218GivebackMarksRecordEachFirstCrossingOnce",
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218GivebackFailureDoesNotTouchTheJudgement",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219USGivebackMarksStartOnlyAfterArming",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219OffLeavesUSPositionsAlone",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219MixedCycleUsesEachPositionsOwnBreakEven",
+    "internal/app/engine/a218_trailing_floor_internal_test.go:TestA218GivebackMemoryIsCommittedOnlyAndPruned",
+    "internal/app/engine/a218_trailing_floor_internal_test.go:TestA218GivebackFailureLinesAreClassedAndBounded",
+    "internal/app/engine/a219_us_trailing_floor_internal_test.go:TestA219GivebackComputesEachUSBreakEvenOnly"
+   ]
+  },
+  "B6": {
+   "taken": [
+    "internal/app/engine/a218_trailing_floor_internal_test.go:TestA218GivebackMemoryIsCommittedOnlyAndPruned",
+    "internal/app/engine/a218_trailing_floor_internal_test.go:TestA218GivebackMarksOnlyWhatWasJudged",
+    "internal/app/engine/a218_trailing_floor_internal_test.go:TestA218GivebackFailureLinesAreClassedAndBounded",
+    "internal/app/engine/a219_us_trailing_floor_internal_test.go:TestA219GivebackComputesEachUSBreakEvenOnly"
+   ],
+   "reached": [
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218GivebackMarksRecordEachFirstCrossingOnce",
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218GivebackFailureDoesNotTouchTheJudgement",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219USGivebackMarksStartOnlyAfterArming",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219OffLeavesUSPositionsAlone",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219MixedCycleUsesEachPositionsOwnBreakEven"
+   ]
+  },
+  "B7": {
+   "taken": [
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219USGivebackMarksStartOnlyAfterArming",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219OffLeavesUSPositionsAlone",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219MixedCycleUsesEachPositionsOwnBreakEven",
+    "internal/app/engine/a219_us_trailing_floor_internal_test.go:TestA219GivebackComputesEachUSBreakEvenOnly"
+   ],
+   "reached": [
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218GivebackMarksRecordEachFirstCrossingOnce",
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218GivebackFailureDoesNotTouchTheJudgement",
+    "internal/app/engine/a218_trailing_floor_internal_test.go:TestA218GivebackMemoryIsCommittedOnlyAndPruned",
+    "internal/app/engine/a218_trailing_floor_internal_test.go:TestA218GivebackMarksOnlyWhatWasJudged",
+    "internal/app/engine/a218_trailing_floor_internal_test.go:TestA218GivebackFailureLinesAreClassedAndBounded"
+   ]
+  },
+  "B8": {
+   "taken": [
+    "internal/app/engine/a219_us_trailing_floor_internal_test.go:TestA219GivebackComputesEachUSBreakEvenOnly"
+   ],
+   "reached": [
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219USGivebackMarksStartOnlyAfterArming",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219OffLeavesUSPositionsAlone",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219MixedCycleUsesEachPositionsOwnBreakEven"
+   ]
+  },
+  "B9": {
+   "taken": [
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218GivebackMarksRecordEachFirstCrossingOnce",
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218GivebackFailureDoesNotTouchTheJudgement",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219USGivebackMarksStartOnlyAfterArming",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219OffLeavesUSPositionsAlone",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219MixedCycleUsesEachPositionsOwnBreakEven",
+    "internal/app/engine/a218_trailing_floor_internal_test.go:TestA218GivebackMemoryIsCommittedOnlyAndPruned",
+    "internal/app/engine/a218_trailing_floor_internal_test.go:TestA218GivebackMarksOnlyWhatWasJudged",
+    "internal/app/engine/a218_trailing_floor_internal_test.go:TestA218GivebackFailureLinesAreClassedAndBounded",
+    "internal/app/engine/a219_us_trailing_floor_internal_test.go:TestA219GivebackComputesEachUSBreakEvenOnly"
+   ],
+   "reached": []
+  },
+  "B10": {
+   "taken": [
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218GivebackMarksRecordEachFirstCrossingOnce",
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218GivebackFailureDoesNotTouchTheJudgement",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219USGivebackMarksStartOnlyAfterArming",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219OffLeavesUSPositionsAlone",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219MixedCycleUsesEachPositionsOwnBreakEven",
+    "internal/app/engine/a218_trailing_floor_internal_test.go:TestA218GivebackMemoryIsCommittedOnlyAndPruned",
+    "internal/app/engine/a218_trailing_floor_internal_test.go:TestA218GivebackMarksOnlyWhatWasJudged",
+    "internal/app/engine/a218_trailing_floor_internal_test.go:TestA218GivebackFailureLinesAreClassedAndBounded",
+    "internal/app/engine/a219_us_trailing_floor_internal_test.go:TestA219GivebackComputesEachUSBreakEvenOnly"
+   ],
+   "reached": []
+  },
+  "B11": {
+   "taken": [
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218GivebackMarksRecordEachFirstCrossingOnce",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219USGivebackMarksStartOnlyAfterArming",
+    "internal/app/engine/a218_trailing_floor_internal_test.go:TestA218GivebackMemoryIsCommittedOnlyAndPruned"
+   ],
+   "reached": [
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218GivebackFailureDoesNotTouchTheJudgement",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219OffLeavesUSPositionsAlone",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219MixedCycleUsesEachPositionsOwnBreakEven",
+    "internal/app/engine/a218_trailing_floor_internal_test.go:TestA218GivebackMarksOnlyWhatWasJudged",
+    "internal/app/engine/a218_trailing_floor_internal_test.go:TestA218GivebackFailureLinesAreClassedAndBounded",
+    "internal/app/engine/a219_us_trailing_floor_internal_test.go:TestA219GivebackComputesEachUSBreakEvenOnly"
+   ]
+  },
+  "B12": {
+   "taken": [
+    "internal/app/engine/a218_trailing_floor_internal_test.go:TestA218GivebackMemoryIsCommittedOnlyAndPruned"
+   ],
+   "reached": [
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218GivebackMarksRecordEachFirstCrossingOnce",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219USGivebackMarksStartOnlyAfterArming"
+   ]
+  },
+  "B13": {
+   "taken": [
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218GivebackMarksRecordEachFirstCrossingOnce",
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218GivebackFailureDoesNotTouchTheJudgement",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219USGivebackMarksStartOnlyAfterArming",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219OffLeavesUSPositionsAlone",
+    "internal/app/engine/a218_trailing_floor_internal_test.go:TestA218GivebackMemoryIsCommittedOnlyAndPruned",
+    "internal/app/engine/a218_trailing_floor_internal_test.go:TestA218GivebackMarksOnlyWhatWasJudged"
+   ],
+   "reached": [
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219MixedCycleUsesEachPositionsOwnBreakEven",
+    "internal/app/engine/a218_trailing_floor_internal_test.go:TestA218GivebackFailureLinesAreClassedAndBounded",
+    "internal/app/engine/a219_us_trailing_floor_internal_test.go:TestA219GivebackComputesEachUSBreakEvenOnly"
+   ]
+  },
+  "B14": {
+   "taken": [
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218GivebackFailureDoesNotTouchTheJudgement",
+    "internal/app/engine/a218_trailing_floor_internal_test.go:TestA218GivebackMemoryIsCommittedOnlyAndPruned",
+    "internal/app/engine/a218_trailing_floor_internal_test.go:TestA218GivebackMarksOnlyWhatWasJudged",
+    "internal/app/engine/a218_trailing_floor_internal_test.go:TestA218GivebackFailureLinesAreClassedAndBounded"
+   ],
+   "reached": [
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218GivebackMarksRecordEachFirstCrossingOnce",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219USGivebackMarksStartOnlyAfterArming",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219OffLeavesUSPositionsAlone",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219MixedCycleUsesEachPositionsOwnBreakEven",
+    "internal/app/engine/a219_us_trailing_floor_internal_test.go:TestA219GivebackComputesEachUSBreakEvenOnly"
+   ]
+  },
+  "B15": {
+   "taken": [
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218GivebackMarksRecordEachFirstCrossingOnce",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219USGivebackMarksStartOnlyAfterArming",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219OffLeavesUSPositionsAlone",
+    "internal/app/engine/a219_us_trailing_floor_test.go:TestA219MixedCycleUsesEachPositionsOwnBreakEven",
+    "internal/app/engine/a218_trailing_floor_internal_test.go:TestA218GivebackMemoryIsCommittedOnlyAndPruned",
+    "internal/app/engine/a219_us_trailing_floor_internal_test.go:TestA219GivebackComputesEachUSBreakEvenOnly"
+   ],
+   "reached": []
+  }
+ },
+ "internal-app-engine--testa220scaleinbreakevenriseisstillquarantinedloudly": {
+  "B1": {
+   "taken": [],
+   "reached": []
+  },
+  "B2": {
+   "taken": [],
+   "reached": []
+  },
+  "B3": {
+   "taken": [],
+   "reached": []
+  },
+  "B4": {
+   "taken": [],
+   "reached": []
+  },
+  "B5": {
+   "taken": [],
+   "reached": []
+  }
+ }
+}
