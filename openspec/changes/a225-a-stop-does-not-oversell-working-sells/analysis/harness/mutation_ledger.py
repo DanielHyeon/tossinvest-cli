@@ -30,8 +30,8 @@ LOOP = "internal/app/engine/exitloop.go"
 LOG = "internal/app/engine/exit_order_log.go"
 WIRE = "internal/app/engine/exitwiring.go"
 
-# 선택 시험: a225 전부 + 자리 · 배선 핀(a087 submit 순서 · a092 기록 전용 retrier) + 같은 자리를 지나는 a197 · a129 · a091.
-RUN = "^(TestA225|TestA087SubmitUsesOneChoice|TestA092ExitObserverGetsRecordOnly|TestA197|TestA129|TestA091)"
+# 선택 시험: a225 전부 + 자리 · 배선 핀(a087 submit 순서 · a092 기록 전용 retrier) + 같은 자리를 지나는 a197 · a129 · a091 · a221(병합 f46b7d90a 뒤 같은 주기 재판정).
+RUN = "^(TestA225|TestA087SubmitUsesOneChoice|TestA092ExitObserverGetsRecordOnly|TestA197|TestA129|TestA091|TestA221)"
 SKIP = "^TestA225EvidenceOpsQueries$"
 PACKAGES = ["./internal/app/engine/"]
 
@@ -70,8 +70,8 @@ MUTANTS = [
      "\treturn out.State == journal.StateFailedConfirmed && out.Reason == journal.ReasonDispatchRejected\n"),
     ("M3b", "상한의 isProtective 제거(익절에 상한)", CAP, GUARD,
      "\tif floorApplies || mem.item.instanceSeq != m.position.InstanceSeq {\n"),
-    ("M4", "min 삭제 — 매도가능 ≥ 판정 수량이어도 판독값 그대로", CAP,
-     "\tif err != nil || cmp >= 0 {\n", "\tif err != nil {\n"),
+    ("M4", "min 삭제 — 매도가능 ≥ 판정 수량이어도 판독값 그대로(cmp 를 남겨 빌드 유지: -1/0/1 이라 `> 1` 은 늘 거짓)", CAP,
+     "\tif err != nil || cmp >= 0 {\n", "\tif err != nil || cmp > 1 {\n"),
     ("M5", "1 ≤ 하한 삭제(0 을 기억 — 0 주 억제)", CAP,
      "\tif !(whole >= 1) || math.IsInf(whole, 1) {\n", "\tif !(whole >= 0) || math.IsInf(whole, 1) {\n"),
     ("M6", "floor 삭제(소수 판독값을 그대로 — 문자열화에서 반올림)", CAP,

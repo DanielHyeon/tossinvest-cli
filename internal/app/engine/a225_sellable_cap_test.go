@@ -476,6 +476,28 @@ func TestA225OneReadPerCycleAcrossRefusedPositions(t *testing.T) {
 	}
 }
 
+// 7a-2(변이 N2): 대기열 순서가 아니라 가장 오래 안 읽은 포지션(한 번도 안 읽음이 맨 앞)을 먼저 읽음.
+// c1 첫째 판독 · c2 둘째 판독(첫째는 간격 안) 뒤 c3 에는 첫째 · 둘째가 간격을 넘었어도 아직 안 읽은 셋째를 읽어야 함 — 대기열 첫 항목(첫째)이 아님.
+func TestA225TheLongestUnreadPositionIsReadFirst(t *testing.T) {
+	syms := []string{a225Sym, "000660", "035420"}
+	reader := &a225Reader{value: 6}
+	f := a225Setup(t, reader, true, nil)
+	f.open(syms...)
+	// 매도가능 상한 6 주도 거절되게 함 — 세 포지션이 매 주기 다시 대기열에 들어옴.
+	f.broker.limits = map[string]float64{syms[0]: 5, syms[1]: 5, syms[2]: 5}
+	below := map[string]float64{syms[0]: 67900, syms[1]: 67900, syms[2]: 67900}
+	f.cycle(5*time.Second, below)  // 판독 1: 대기열 첫 항목(모두 안 읽음)
+	f.cycle(5*time.Second, below)  // 판독 2: 첫째는 5 초 간격 안 — 안 읽은 다음 항목
+	f.cycle(10*time.Second, below) // 판독 3: 셋 다 간격 밖 — 한 번도 안 읽은 하나
+	if len(reader.calls) != 3 {
+		t.Fatalf("reads = %v, want one per cycle", reader.calls)
+	}
+	seen := map[string]bool{reader.calls[0]: true, reader.calls[1]: true}
+	if len(seen) != 2 || seen[reader.calls[2]] {
+		t.Fatalf("reads = %v, want the never-read position third, not the queue head", reader.calls)
+	}
+}
+
 // 7b(M14 · r2 P3-5): a197 이 판독한 주기엔 a225 판독 0 이고 대기열이 남아 다음 주기 끝에 판독 1.
 func TestA225AnA197ReadCycleDefersTheSellableRead(t *testing.T) {
 	reader := &a225Reader{value: 6}
