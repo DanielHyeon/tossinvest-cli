@@ -22,7 +22,10 @@
 - D2b 첫 판의 재확인은 **읽기 전용**이고 해제 함수와 **같은 허용식 하나**를 쓴다(r2 P2-3 · 구현 1.3 권고): `LiveOrdersForSymbol` · `UnsettledOnSymbol`, 발의가 무장돼
   있으면 `ExitIntentAttempts(intent)` 를 읽어 `releasesUnaccepted() || ORDERS_CLOSED`(exit_proposal_release.go L74 · L90-94)가 참일 때만 표시한다. 이 허용식은 journal 에
   이름 붙인 판정 하나로 빼서 `ReleaseClearedExitProposal` 과 재확인이 함께 부른다(판정 둘 금지 — journal 편집 → FLM). 실제 해제는 재판정 판의 `clearTheSymbol` 이 HEAD 경로
-  (L1807-1820)로 한다. 소유가 모호해 `LiveOrdersForSymbol` 에서 빠졌지만 주문 번호로 종결 증거가 없는 주문 → 허용식 거짓 → 재판정 0(r1 P2-6).
+  (L1807-1820)로 한다. 허용식이 막는 실제 모양은 「접수 확정 · 주문 번호 없음」(`broker_order_id=''`, AWAITING_CLOSE — 목록에서 빠지지만 종결 증거 없음) → 허용식 거짓 → 재판정 0(r1 P2-6).
+  정정(구현 적대 리뷰 P3-2, 2026-12-04): 소유가 모호한 주문은 목록에서 조용히 빠지지 않는다 — 같은 canonical scope 에서 `guardTrackedFillIdentity`(fills.go L1730-1740)가
+  먼저 오류를 내고 재확인은 읽기 오류 → 보류(거짓)로 끝난다(시험 5b 는 AWAITING_CLOSE 모양). 허용식은 발의 intent 만 보며, 발의 아닌 intent 의 취소 매도는
+  「목록에서 빠짐」에 기댄다 — 빠지는 다른 원인(주기 안 번호 소거 · 소유 모호)은 운영 불가 · 읽기 오류라 실용상 도달 불가로 판단.
   발의 없는(`withPending=false`) 판정은 엔진 매도를 취소하지 않으므로(clearTheSymbol B8 L1757) 재확인에 들어오지 않는다 — 시험으로 고정, 반례가 나오면 보류(구현 질문 3).
 - D2c 재판정 조건(r2 P3-4): 새로 읽은 상태의 PendingAction 또는 보유 수량이 첫 판 판정 입력과 다를 때만 재판정한다 — 같으면 DecisionID 가 같아 `ErrProposalPending` 으로
   말없이 끝나며 그 앞에서 지연 타이머 · 연속 계수를 지우므로, 같으면 재판정하지 않고 보류(HEAD 와 같은 다음 주기 손절).
