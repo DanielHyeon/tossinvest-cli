@@ -33,3 +33,14 @@
 ## Manager freeze (2026-12-04)
 
 r1 · r2 처분 반영 뒤 freeze. P1 0(두 회차). 리뷰 회차 상한(2) 도달 — 이후 설계 변경은 구현 중 전제가 틀렸을 때만, 문서를 고치지 말고 Manager 에 보고.
+
+## Pre-Edit 선언 (tasks 2.1, 2026-12-04, freeze `1e4ce6679` 기준)
+
+- **편집 함수(생산)**: `internal/exitpolicy/recovery.go` 의 `compareRecoveryStage`(D1 — 같은 level 순위 갈래 B12 에서 level ≠ NONE 이면 NextTarget 하위 단계 비교, 비교 오류는 그대로 반환 = fail-closed), `SelectRecoverySnapshot`(D2 — B8 조건만), 상수 `RecoverySelectorRevision` 2 → 3 · 주석(D3, 함수 밖). 다른 생산 파일 편집 0(평가기 · 엔진 · 저널 · 스키마 · config 무변경).
+- **편집 함수(시험)**: `internal/exitpolicy/recovery_test.go` 의 `TestRecoveryRefusesCrossedAxesAndPolicyDrift`(설계 시험 8 — sameStage 단언 재정의). 새 시험은 새 파일에만 둔다(`internal/exitpolicy/a220_*_test.go` · `internal/app/engine/a220_*_test.go` · `internal/journal/a220_*_test.go`).
+- **FLM/BTM**: 위 셋은 1.4 편집 전 번들(`analysis/function-logic/`)이 있고 3.3 에서 편집 뒤 판으로 다시 만든다(ast → 커버리지 → render 순서).
+- **불변식**: identity 축 불일치 · 해석 불가 level 은 계속 `ErrRecoveryIdentity`; 마지막 두 갈래(모든 축 ≥ → 재계산, 모든 축 ≤ → 저장, 엇갈림 → ambiguous) 불변 — 보호선 · 고점이 저장 후보보다 낮은 후보는 고르지 않음; rung 활성 쌍은 rung 비교만; level NONE(래더 · RATCHET 시작 전) 쌍은 다음 라인 차이를 지금처럼 거부; BREAKEVEN 이상의 같은 목표 · 다른 다음 보호선은 계속 거부; 저장 line 위조는 호출자 derivation(exit_snapshot.go L182)이 선택 전에 거부(edit-surface (a)).
+- **토글 무관 동작 변화**: N2 · N2b · N2c 주기가 격리 → 판정 계속(토글 OFF · ON 모두), 같은 단계 · 목표만 후퇴 쌍은 격리 → 저장 후보 유지(경보 없음, design r1 P2-2), 개정 2 이하 `ambiguous_recovery` 활성 격리(관리 중 포지션)는 한 번 재판정.
+- **스키마 · 마이그레이션**: 없음(schema 38 그대로).
+- **롤백**: a219 이미지 핀 `f323748d7dee`(schema 38) — 백업 복원 불필요. 개정 3 이 찍은 격리 행은 개정 2 빌드에서 `NeedsReJudgement` = false(3 < 2 아님)라 재판정 없이 격리 유지(fail-closed 방향).
+- **금지 유지**: 실계좌 주문 자동 시험 0, 픽스처 합성 값만, 운영 config · 저널 · 콘솔 접근 0, 새 가드 0.

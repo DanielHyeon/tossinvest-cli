@@ -16,11 +16,11 @@
 
 ## 2. Pre-Edit
 
-- [ ] 2.1 Pre-Edit 선언(편집 함수 · 불변식 · 롤백 = a219 이미지 핀, 스키마 변경 없음, 토글 무관 동작 변화).
+- [x] 2.1 Pre-Edit 선언(편집 함수 · 불변식 · 롤백 = a219 이미지 핀, 스키마 변경 없음, 토글 무관 동작 변화).
 
 ## 3. RED → GREEN
 
-- [ ] 3.1 RED: design 시험 1~13(6b · 11b 포함) — 실패 원문 `analysis/tdd/red.txt`(설계상 RED 가 아닌 회귀 · 대조 시험은 이유와 함께 표시).
+- [x] 3.1 RED: design 시험 1~13(6b · 11b 포함) — 실패 원문 `analysis/tdd/red.txt`(설계상 RED 가 아닌 회귀 · 대조 시험은 이유와 함께 표시).
 - [ ] 3.2 GREEN: D1~D3 최소 구현, 한글 주석.
 - [ ] 3.3 편집 뒤 번들 재생성, exitpolicy · journal · engine 시험 통과.
 
