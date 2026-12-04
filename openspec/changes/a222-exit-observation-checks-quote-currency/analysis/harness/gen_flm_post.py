@@ -21,27 +21,28 @@ CHANGE = "a222-exit-observation-checks-quote-currency"
 ROOT = Path(sys.argv[2]).resolve()
 BASE = ROOT / "openspec/changes" / CHANGE / "analysis"
 FLM = BASE / "function-logic"
-PRE = "편집 후 판(a222 3.1 RED `750476ec0` · 3.2 GREEN `4def38ff2`)"
+PRE = "편집 후 판(a222 3.1 RED `750476ec0` · 3.2 GREEN `4def38ff2` · 4.3 구현 리뷰 수리)"
 
 # (파일, 함수, 역할, a222 편집 예정, 입력 행들, 불변식, 안전 결론)
 T = [
     ("internal/app/engine/exitloop.go", "ExitObserver.ObserveOnce",
      "청산 관측 한 주기: 체결 감지 양보(B1) → 작업 집합(B2 오류 · B3 비어 있음 → a090 settle) → 시세 한 번(`observe`, B4 오류 → 계정 두절 사다리) → "
      "포지션 순회(B5): 기호로 시세 조회(B6 없음 → `no_quote` 미관측) · 통화 대조(B7 오규모 → `quote_currency_mismatch` 미관측) · 사용 임대(B8 만료 → `quote_expired` 미관측) · 통화 경고 래치 · 판정 진입(`noteJudged` · `judge`, B9 첫 오류 보존) → "
-     "source age 보고 → a090 `settleUnobserved`.",
+     "통화 경고 래치 정리 → source age 보고 → a090 `settleUnobserved`.",
      "D1 · D2(3.2): B6(`!ok` → `no_quote`) 의 `continue` 뒤에 대입 `currency := quoteCurrencyCheck(quote.Currency, state.position.Market, "
      "state.state.EntryPrice, state.state.HighWater, quote.Price)` 와 새 갈래 B7(`currency == quoteCurrencyMisScaled` → "
      "`o.noteUnobservedCause(&cycle, id, unobservedQuoteCurrencyMismatch)` · `continue`)을 둠. 옛 B7(`quoteUsable`)은 B8, 옛 B8(judge 오류)은 B9 로 밀림. "
      "B8 통과 뒤 · `cycle.Judged++` 앞에 `o.noteQuoteCurrency(state, currency, quote.Currency)` 호출 하나 — 꼬리표만 엇갈린 시세의 경고(연속 구간 래치) · "
      "래치 해제(r2 P2-2 · P3-5). 술어(방향 · big.Rat · CanonicalDecimal · 고점 기준) · 래치는 새 파일 exit_quote_currency.go 의 새 함수. "
-     "B1~B6 · defer 순서 · `observe` 호출 · `reportSourceAge` · `settleUnobserved` 순서 무편집.",
+     "4.3(구현 리뷰 P3-4): 순회 뒤 · `reportSourceAge` 앞에 `o.pruneQuoteCurrencyWarned(&cycle)` 호출 하나(분기 없음) — 경고 래치를 이번 주기 a090 held 로 정리"
+     "(체결 나이 래치와 같은 기준). B1~B6 · defer 순서 · `observe` 호출 · `reportSourceAge` · `settleUnobserved` 순서 무편집.",
      [("`state.position.Market`", "\"kr\" · \"us\"(대소문자 · 공백 무관), 그 밖 = 모름", "journal positions(`workingSet`)", "D1: 모름 → 거르지 않음(지금처럼 판정)"),
       ("(D1 새로 읽음) `quote.Currency`", "브로커 원문 — KRW · USD · 빈 값 · enum 밖", "`observe` B7 뒤 리터럴 ← `domain.Quote.Currency` ← `official.adaptPrices` L174", "빈 · 모름 → 거르지 않음"),
       ("(D1 새로 읽음) `state.state.EntryPrice` · `state.state.HighWater` · `quote.Price`", "양수 십진 문자열", "`workingSet` 이 채운 `journal.ExitState`(exit_state.go L108) · `observe` B7 뒤 리터럴 `decimalOf`", "진입가 · 시세가 유한 양수 십진이 아니면 규모 판단 불가 → 거르지 않음(꼬리표가 엇갈리면 경고만); 고점이 아니면 진입가만 기준"),
       ("`quotes`", "관리 기호 → 관측가(양수 · 유한 · 시각 유효)", "`observe` 반환", "B4 오류 → `checkOutage`, 순회 없음")],
      "불변식: 판정 진입(`noteJudged`)에 닿지 못한 보유 포지션은 원인과 함께 a090 미관측 집계에 들어감(조용한 건너뛰기 없음 — exit-policy spec 「미관측」). "
      "시세 읽기는 주기당 `observe` 한 번(브로커 호출 수 불변). `settleUnobserved` 는 모든 판정 뒤 한 번. 새 갈래는 쓰기 · 브로커 호출 없음.",
-     "- Safe edit boundary: B6 뒤 대입 · 거름 갈래 B7 · B8 뒤 경고 호출 하나(+ 새 파일의 원인 상수 · 술어 · 경고 래치, observedQuote · ExitObserver 필드, obs EventType 상수).\n"
+     "- Safe edit boundary: B6 뒤 대입 · 거름 갈래 B7 · B8 뒤 경고 호출 하나 · 순회 뒤 래치 정리 호출 하나(+ 새 파일의 술어 · 경고 래치 · 정리, exit_unobserved.go 원인 const 블록의 상수 하나, observedQuote · ExitObserver 필드, obs EventType 상수).\n"
      "- High-risk impact: yes(손절 · 익절 판정 진입 문 — 거른 주기에는 그 포지션의 손절도 판정되지 않음; 지속되면 a090 critical 알림 · 진입 강화)."),
     ("internal/app/engine/exitloop.go", "ExitObserver.observe",
      "주기의 시세 읽기 한 번: `Retrier.Query`(Critical 우선) 안에서 `Prices` 호출(B1 오류 반환) → 요청 기호 집합(B2) → 응답 순회(B3): 미요청 · 0 이하 · NaN · Inf 거름(B4), "

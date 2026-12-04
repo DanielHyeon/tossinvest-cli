@@ -108,7 +108,10 @@
     "internal/app/engine/a222_quote_currency_test.go:TestA222UndeterminableHighWaterFallsBackToTheEntry",
     "internal/app/engine/a222_quote_currency_test.go:TestA222AnExpiredTagOnlyQuoteDoesNotWarn",
     "internal/app/engine/a222_quote_currency_test.go:TestA222TagOnlyWarningIsLatchedPerRun",
-    "internal/app/engine/a222_quote_currency_test.go:TestA222UnknownMarketIsNeverFiltered"
+    "internal/app/engine/a222_quote_currency_test.go:TestA222UnknownMarketIsNeverFiltered",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222FilteredPositionDoesNotBlockAnotherStop",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222AnExpiredMisScaledQuoteIsCausedByTheCurrency",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222ClosedPositionLeavesTheQuoteCurrencyLatch"
    ]
   },
   "B2": {
@@ -215,7 +218,10 @@
     "internal/app/engine/a222_quote_currency_test.go:TestA222UndeterminableHighWaterFallsBackToTheEntry",
     "internal/app/engine/a222_quote_currency_test.go:TestA222AnExpiredTagOnlyQuoteDoesNotWarn",
     "internal/app/engine/a222_quote_currency_test.go:TestA222TagOnlyWarningIsLatchedPerRun",
-    "internal/app/engine/a222_quote_currency_test.go:TestA222UnknownMarketIsNeverFiltered"
+    "internal/app/engine/a222_quote_currency_test.go:TestA222UnknownMarketIsNeverFiltered",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222FilteredPositionDoesNotBlockAnotherStop",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222AnExpiredMisScaledQuoteIsCausedByTheCurrency",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222ClosedPositionLeavesTheQuoteCurrencyLatch"
    ],
    "reached": []
   },
@@ -323,7 +329,10 @@
     "internal/app/engine/a222_quote_currency_test.go:TestA222UndeterminableHighWaterFallsBackToTheEntry",
     "internal/app/engine/a222_quote_currency_test.go:TestA222AnExpiredTagOnlyQuoteDoesNotWarn",
     "internal/app/engine/a222_quote_currency_test.go:TestA222TagOnlyWarningIsLatchedPerRun",
-    "internal/app/engine/a222_quote_currency_test.go:TestA222UnknownMarketIsNeverFiltered"
+    "internal/app/engine/a222_quote_currency_test.go:TestA222UnknownMarketIsNeverFiltered",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222FilteredPositionDoesNotBlockAnotherStop",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222AnExpiredMisScaledQuoteIsCausedByTheCurrency",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222ClosedPositionLeavesTheQuoteCurrencyLatch"
    ],
    "reached": []
   },
@@ -335,7 +344,8 @@
     "internal/app/engine/a111_flat_exit_observation_test.go:TestA111InvalidQuoteNeverRefreshesAnEvaluatedSnapshot",
     "internal/app/engine/a111_flat_exit_observation_test.go:TestA111AllInvalidHTTPBatchIsPermanentNonRetryableAndDoesNotOpenTheGate",
     "internal/app/engine/a111_flat_exit_observation_test.go:TestA111MissingManagedSymbolIsInvalidEvidenceAndDoesNotResetTheOutage",
-    "internal/app/engine/a111_flat_exit_observation_test.go:TestA111ValidSiblingIsJudgedWithoutLendingFreshnessToInvalidSymbol"
+    "internal/app/engine/a111_flat_exit_observation_test.go:TestA111ValidSiblingIsJudgedWithoutLendingFreshnessToInvalidSymbol",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222ClosedPositionLeavesTheQuoteCurrencyLatch"
    ],
    "reached": [
     "internal/app/engine/exitloop_test.go:TestTheLoopOpensTheExitStateOfANewlyHeldPosition",
@@ -433,7 +443,9 @@
     "internal/app/engine/a222_quote_currency_test.go:TestA222UndeterminableHighWaterFallsBackToTheEntry",
     "internal/app/engine/a222_quote_currency_test.go:TestA222AnExpiredTagOnlyQuoteDoesNotWarn",
     "internal/app/engine/a222_quote_currency_test.go:TestA222TagOnlyWarningIsLatchedPerRun",
-    "internal/app/engine/a222_quote_currency_test.go:TestA222UnknownMarketIsNeverFiltered"
+    "internal/app/engine/a222_quote_currency_test.go:TestA222UnknownMarketIsNeverFiltered",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222FilteredPositionDoesNotBlockAnotherStop",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222AnExpiredMisScaledQuoteIsCausedByTheCurrency"
    ]
   },
   "B5": {
@@ -526,7 +538,10 @@
     "internal/app/engine/a222_quote_currency_test.go:TestA222UndeterminableHighWaterFallsBackToTheEntry",
     "internal/app/engine/a222_quote_currency_test.go:TestA222AnExpiredTagOnlyQuoteDoesNotWarn",
     "internal/app/engine/a222_quote_currency_test.go:TestA222TagOnlyWarningIsLatchedPerRun",
-    "internal/app/engine/a222_quote_currency_test.go:TestA222UnknownMarketIsNeverFiltered"
+    "internal/app/engine/a222_quote_currency_test.go:TestA222UnknownMarketIsNeverFiltered",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222FilteredPositionDoesNotBlockAnotherStop",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222AnExpiredMisScaledQuoteIsCausedByTheCurrency",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222ClosedPositionLeavesTheQuoteCurrencyLatch"
    ],
    "reached": [
     "internal/app/engine/a111_flat_exit_observation_test.go:TestA111UnchangedFirstRatchetQuoteCreatesOneEvaluatedSnapshotWithoutSideEffects",
@@ -686,7 +701,10 @@
     "internal/app/engine/a222_quote_currency_test.go:TestA222UndeterminableHighWaterFallsBackToTheEntry",
     "internal/app/engine/a222_quote_currency_test.go:TestA222AnExpiredTagOnlyQuoteDoesNotWarn",
     "internal/app/engine/a222_quote_currency_test.go:TestA222TagOnlyWarningIsLatchedPerRun",
-    "internal/app/engine/a222_quote_currency_test.go:TestA222UnknownMarketIsNeverFiltered"
+    "internal/app/engine/a222_quote_currency_test.go:TestA222UnknownMarketIsNeverFiltered",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222FilteredPositionDoesNotBlockAnotherStop",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222AnExpiredMisScaledQuoteIsCausedByTheCurrency",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222ClosedPositionLeavesTheQuoteCurrencyLatch"
    ]
   },
   "B9": {
@@ -797,7 +815,10 @@
     "internal/app/engine/a222_quote_currency_test.go:TestA222UndeterminableHighWaterFallsBackToTheEntry",
     "internal/app/engine/a222_quote_currency_test.go:TestA222AnExpiredTagOnlyQuoteDoesNotWarn",
     "internal/app/engine/a222_quote_currency_test.go:TestA222TagOnlyWarningIsLatchedPerRun",
-    "internal/app/engine/a222_quote_currency_test.go:TestA222UnknownMarketIsNeverFiltered"
+    "internal/app/engine/a222_quote_currency_test.go:TestA222UnknownMarketIsNeverFiltered",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222FilteredPositionDoesNotBlockAnotherStop",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222AnExpiredMisScaledQuoteIsCausedByTheCurrency",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222ClosedPositionLeavesTheQuoteCurrencyLatch"
    ]
   },
   "B10": {
@@ -890,7 +911,10 @@
     "internal/app/engine/a222_quote_currency_test.go:TestA222UndeterminableHighWaterFallsBackToTheEntry",
     "internal/app/engine/a222_quote_currency_test.go:TestA222AnExpiredTagOnlyQuoteDoesNotWarn",
     "internal/app/engine/a222_quote_currency_test.go:TestA222TagOnlyWarningIsLatchedPerRun",
-    "internal/app/engine/a222_quote_currency_test.go:TestA222UnknownMarketIsNeverFiltered"
+    "internal/app/engine/a222_quote_currency_test.go:TestA222UnknownMarketIsNeverFiltered",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222FilteredPositionDoesNotBlockAnotherStop",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222AnExpiredMisScaledQuoteIsCausedByTheCurrency",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222ClosedPositionLeavesTheQuoteCurrencyLatch"
    ],
    "reached": [
     "internal/app/engine/a111_flat_exit_observation_test.go:TestA111UnchangedFirstRatchetQuoteCreatesOneEvaluatedSnapshotWithoutSideEffects",
@@ -998,7 +1022,10 @@
     "internal/app/engine/a222_quote_currency_test.go:TestA222UndeterminableHighWaterFallsBackToTheEntry",
     "internal/app/engine/a222_quote_currency_test.go:TestA222AnExpiredTagOnlyQuoteDoesNotWarn",
     "internal/app/engine/a222_quote_currency_test.go:TestA222TagOnlyWarningIsLatchedPerRun",
-    "internal/app/engine/a222_quote_currency_test.go:TestA222UnknownMarketIsNeverFiltered"
+    "internal/app/engine/a222_quote_currency_test.go:TestA222UnknownMarketIsNeverFiltered",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222FilteredPositionDoesNotBlockAnotherStop",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222AnExpiredMisScaledQuoteIsCausedByTheCurrency",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222ClosedPositionLeavesTheQuoteCurrencyLatch"
    ]
   },
   "B12": {
@@ -1091,7 +1118,10 @@
     "internal/app/engine/a222_quote_currency_test.go:TestA222UndeterminableHighWaterFallsBackToTheEntry",
     "internal/app/engine/a222_quote_currency_test.go:TestA222AnExpiredTagOnlyQuoteDoesNotWarn",
     "internal/app/engine/a222_quote_currency_test.go:TestA222TagOnlyWarningIsLatchedPerRun",
-    "internal/app/engine/a222_quote_currency_test.go:TestA222UnknownMarketIsNeverFiltered"
+    "internal/app/engine/a222_quote_currency_test.go:TestA222UnknownMarketIsNeverFiltered",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222FilteredPositionDoesNotBlockAnotherStop",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222AnExpiredMisScaledQuoteIsCausedByTheCurrency",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222ClosedPositionLeavesTheQuoteCurrencyLatch"
    ],
    "reached": []
   },
@@ -1185,7 +1215,10 @@
     "internal/app/engine/a222_quote_currency_test.go:TestA222UndeterminableHighWaterFallsBackToTheEntry",
     "internal/app/engine/a222_quote_currency_test.go:TestA222AnExpiredTagOnlyQuoteDoesNotWarn",
     "internal/app/engine/a222_quote_currency_test.go:TestA222TagOnlyWarningIsLatchedPerRun",
-    "internal/app/engine/a222_quote_currency_test.go:TestA222UnknownMarketIsNeverFiltered"
+    "internal/app/engine/a222_quote_currency_test.go:TestA222UnknownMarketIsNeverFiltered",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222FilteredPositionDoesNotBlockAnotherStop",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222AnExpiredMisScaledQuoteIsCausedByTheCurrency",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222ClosedPositionLeavesTheQuoteCurrencyLatch"
    ],
    "reached": []
   },
@@ -1279,7 +1312,10 @@
     "internal/app/engine/a222_quote_currency_test.go:TestA222UndeterminableHighWaterFallsBackToTheEntry",
     "internal/app/engine/a222_quote_currency_test.go:TestA222AnExpiredTagOnlyQuoteDoesNotWarn",
     "internal/app/engine/a222_quote_currency_test.go:TestA222TagOnlyWarningIsLatchedPerRun",
-    "internal/app/engine/a222_quote_currency_test.go:TestA222UnknownMarketIsNeverFiltered"
+    "internal/app/engine/a222_quote_currency_test.go:TestA222UnknownMarketIsNeverFiltered",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222FilteredPositionDoesNotBlockAnotherStop",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222AnExpiredMisScaledQuoteIsCausedByTheCurrency",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222ClosedPositionLeavesTheQuoteCurrencyLatch"
    ],
    "reached": []
   },
@@ -1374,7 +1410,10 @@
     "internal/app/engine/a222_quote_currency_test.go:TestA222UndeterminableHighWaterFallsBackToTheEntry",
     "internal/app/engine/a222_quote_currency_test.go:TestA222AnExpiredTagOnlyQuoteDoesNotWarn",
     "internal/app/engine/a222_quote_currency_test.go:TestA222TagOnlyWarningIsLatchedPerRun",
-    "internal/app/engine/a222_quote_currency_test.go:TestA222UnknownMarketIsNeverFiltered"
+    "internal/app/engine/a222_quote_currency_test.go:TestA222UnknownMarketIsNeverFiltered",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222FilteredPositionDoesNotBlockAnotherStop",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222AnExpiredMisScaledQuoteIsCausedByTheCurrency",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222ClosedPositionLeavesTheQuoteCurrencyLatch"
    ]
   }
  },
@@ -1490,7 +1529,10 @@
     "internal/app/engine/a222_quote_currency_test.go:TestA222UndeterminableHighWaterFallsBackToTheEntry",
     "internal/app/engine/a222_quote_currency_test.go:TestA222AnExpiredTagOnlyQuoteDoesNotWarn",
     "internal/app/engine/a222_quote_currency_test.go:TestA222TagOnlyWarningIsLatchedPerRun",
-    "internal/app/engine/a222_quote_currency_test.go:TestA222UnknownMarketIsNeverFiltered"
+    "internal/app/engine/a222_quote_currency_test.go:TestA222UnknownMarketIsNeverFiltered",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222FilteredPositionDoesNotBlockAnotherStop",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222AnExpiredMisScaledQuoteIsCausedByTheCurrency",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222ClosedPositionLeavesTheQuoteCurrencyLatch"
    ]
   },
   "B2": {
@@ -1603,7 +1645,10 @@
     "internal/app/engine/a222_quote_currency_test.go:TestA222UndeterminableHighWaterFallsBackToTheEntry",
     "internal/app/engine/a222_quote_currency_test.go:TestA222AnExpiredTagOnlyQuoteDoesNotWarn",
     "internal/app/engine/a222_quote_currency_test.go:TestA222TagOnlyWarningIsLatchedPerRun",
-    "internal/app/engine/a222_quote_currency_test.go:TestA222UnknownMarketIsNeverFiltered"
+    "internal/app/engine/a222_quote_currency_test.go:TestA222UnknownMarketIsNeverFiltered",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222FilteredPositionDoesNotBlockAnotherStop",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222AnExpiredMisScaledQuoteIsCausedByTheCurrency",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222ClosedPositionLeavesTheQuoteCurrencyLatch"
    ]
   },
   "B3": {
@@ -1716,7 +1761,10 @@
     "internal/app/engine/a222_quote_currency_test.go:TestA222UndeterminableHighWaterFallsBackToTheEntry",
     "internal/app/engine/a222_quote_currency_test.go:TestA222AnExpiredTagOnlyQuoteDoesNotWarn",
     "internal/app/engine/a222_quote_currency_test.go:TestA222TagOnlyWarningIsLatchedPerRun",
-    "internal/app/engine/a222_quote_currency_test.go:TestA222UnknownMarketIsNeverFiltered"
+    "internal/app/engine/a222_quote_currency_test.go:TestA222UnknownMarketIsNeverFiltered",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222FilteredPositionDoesNotBlockAnotherStop",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222AnExpiredMisScaledQuoteIsCausedByTheCurrency",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222ClosedPositionLeavesTheQuoteCurrencyLatch"
    ]
   },
   "B4": {
@@ -1827,7 +1875,10 @@
     "internal/app/engine/a222_quote_currency_test.go:TestA222UndeterminableHighWaterFallsBackToTheEntry",
     "internal/app/engine/a222_quote_currency_test.go:TestA222AnExpiredTagOnlyQuoteDoesNotWarn",
     "internal/app/engine/a222_quote_currency_test.go:TestA222TagOnlyWarningIsLatchedPerRun",
-    "internal/app/engine/a222_quote_currency_test.go:TestA222UnknownMarketIsNeverFiltered"
+    "internal/app/engine/a222_quote_currency_test.go:TestA222UnknownMarketIsNeverFiltered",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222FilteredPositionDoesNotBlockAnotherStop",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222AnExpiredMisScaledQuoteIsCausedByTheCurrency",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222ClosedPositionLeavesTheQuoteCurrencyLatch"
    ]
   },
   "B5": {
@@ -1932,7 +1983,10 @@
     "internal/app/engine/a222_quote_currency_test.go:TestA222UndeterminableHighWaterFallsBackToTheEntry",
     "internal/app/engine/a222_quote_currency_test.go:TestA222AnExpiredTagOnlyQuoteDoesNotWarn",
     "internal/app/engine/a222_quote_currency_test.go:TestA222TagOnlyWarningIsLatchedPerRun",
-    "internal/app/engine/a222_quote_currency_test.go:TestA222UnknownMarketIsNeverFiltered"
+    "internal/app/engine/a222_quote_currency_test.go:TestA222UnknownMarketIsNeverFiltered",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222FilteredPositionDoesNotBlockAnotherStop",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222AnExpiredMisScaledQuoteIsCausedByTheCurrency",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222ClosedPositionLeavesTheQuoteCurrencyLatch"
    ],
    "reached": []
   },
@@ -1960,7 +2014,8 @@
     "internal/app/engine/a111_flat_exit_observation_test.go:TestA111ValidSiblingIsJudgedWithoutLendingFreshnessToInvalidSymbol",
     "internal/app/engine/a111_flat_exit_observation_test.go:TestA111FallbackObservationSourceIsDurableAndRestartMonotone",
     "internal/app/engine/a163_source_age_report_test.go:TestA163AHeldPositionThatWasNotJudgedKeepsItsLatch",
-    "internal/app/engine/a163_source_age_report_test.go:TestA163TheReportComesAfterEveryJudgementAndBeforeTheUnobservedSettlement"
+    "internal/app/engine/a163_source_age_report_test.go:TestA163TheReportComesAfterEveryJudgementAndBeforeTheUnobservedSettlement",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222ClosedPositionLeavesTheQuoteCurrencyLatch"
    ],
    "reached": [
     "internal/app/engine/exitloop_test.go:TestTheLoopOpensTheExitStateOfANewlyHeldPosition",
@@ -2040,7 +2095,9 @@
     "internal/app/engine/a222_quote_currency_test.go:TestA222UndeterminableHighWaterFallsBackToTheEntry",
     "internal/app/engine/a222_quote_currency_test.go:TestA222AnExpiredTagOnlyQuoteDoesNotWarn",
     "internal/app/engine/a222_quote_currency_test.go:TestA222TagOnlyWarningIsLatchedPerRun",
-    "internal/app/engine/a222_quote_currency_test.go:TestA222UnknownMarketIsNeverFiltered"
+    "internal/app/engine/a222_quote_currency_test.go:TestA222UnknownMarketIsNeverFiltered",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222FilteredPositionDoesNotBlockAnotherStop",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222AnExpiredMisScaledQuoteIsCausedByTheCurrency"
    ]
   },
   "B7": {
@@ -2049,7 +2106,9 @@
     "internal/app/engine/a222_quote_currency_test.go:TestA222USPositionDoesNotJudgeAKRWTaggedQuote",
     "internal/app/engine/a222_quote_currency_test.go:TestA222PersistentMismatchRaisesTheUnobservedAlertWithItsCause",
     "internal/app/engine/a222_quote_currency_test.go:TestA222JustPastTheBoundaryIsFiltered",
-    "internal/app/engine/a222_quote_currency_test.go:TestA222UndeterminableHighWaterFallsBackToTheEntry"
+    "internal/app/engine/a222_quote_currency_test.go:TestA222UndeterminableHighWaterFallsBackToTheEntry",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222FilteredPositionDoesNotBlockAnotherStop",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222AnExpiredMisScaledQuoteIsCausedByTheCurrency"
    ],
    "reached": [
     "internal/app/engine/exitloop_test.go:TestTheLoopOpensTheExitStateOfANewlyHeldPosition",
@@ -2147,7 +2206,8 @@
     "internal/app/engine/a222_quote_currency_test.go:TestA222UndeterminableEntryIsNeverFiltered",
     "internal/app/engine/a222_quote_currency_test.go:TestA222AnExpiredTagOnlyQuoteDoesNotWarn",
     "internal/app/engine/a222_quote_currency_test.go:TestA222TagOnlyWarningIsLatchedPerRun",
-    "internal/app/engine/a222_quote_currency_test.go:TestA222UnknownMarketIsNeverFiltered"
+    "internal/app/engine/a222_quote_currency_test.go:TestA222UnknownMarketIsNeverFiltered",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222ClosedPositionLeavesTheQuoteCurrencyLatch"
    ]
   },
   "B8": {
@@ -2252,7 +2312,10 @@
     "internal/app/engine/a222_quote_currency_test.go:TestA222TagOnlyMismatchIsJudgedAndWarned",
     "internal/app/engine/a222_quote_currency_test.go:TestA222UndeterminableEntryIsNeverFiltered",
     "internal/app/engine/a222_quote_currency_test.go:TestA222TagOnlyWarningIsLatchedPerRun",
-    "internal/app/engine/a222_quote_currency_test.go:TestA222UnknownMarketIsNeverFiltered"
+    "internal/app/engine/a222_quote_currency_test.go:TestA222UnknownMarketIsNeverFiltered",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222FilteredPositionDoesNotBlockAnotherStop",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222AnExpiredMisScaledQuoteIsCausedByTheCurrency",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222ClosedPositionLeavesTheQuoteCurrencyLatch"
    ]
   },
   "B9": {
@@ -2357,7 +2420,10 @@
     "internal/app/engine/a222_quote_currency_test.go:TestA222UndeterminableEntryIsNeverFiltered",
     "internal/app/engine/a222_quote_currency_test.go:TestA222AnExpiredTagOnlyQuoteDoesNotWarn",
     "internal/app/engine/a222_quote_currency_test.go:TestA222TagOnlyWarningIsLatchedPerRun",
-    "internal/app/engine/a222_quote_currency_test.go:TestA222UnknownMarketIsNeverFiltered"
+    "internal/app/engine/a222_quote_currency_test.go:TestA222UnknownMarketIsNeverFiltered",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222FilteredPositionDoesNotBlockAnotherStop",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222AnExpiredMisScaledQuoteIsCausedByTheCurrency",
+    "internal/app/engine/a222_quote_currency_test.go:TestA222ClosedPositionLeavesTheQuoteCurrencyLatch"
    ]
   }
  },

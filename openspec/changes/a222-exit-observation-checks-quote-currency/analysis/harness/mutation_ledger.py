@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""a222 4.1 — 변이 원장 M1~M14(design 「변이 원장」) + 구현자가 찾은 분기 M15~M20(a220 harness/mutation_ledger.py 를 옮겨 대상 · 변이만 바꿈).
+"""a222 4.1 — 변이 원장 M1~M14(design 「변이 원장」) + 구현자가 찾은 분기 M15~M20 + 4.3 구현 리뷰 처분 N1~N10 중 7 개(a220 harness/mutation_ledger.py 를 옮겨 대상 · 변이만 바꿈).
 
 사본 하나(git archive <rev> 의 go.mod go.sum internal cmd)를 만들고, 변이마다 대상 파일을 원본 바이트로 되돌린 뒤(sha 확인)
 문자열 치환 하나(정확히 1 회 일치 단언)를 적용해 선택 시험을 돌림. 무변이 대조군이 GREEN 이 아니면 멈춤(한 번에 하나, 사본에 pid).
@@ -88,6 +88,28 @@ MUTANTS = [
      "SourceTimestamp: q.SourceTimestamp, Currency: q.Currency}", "SourceTimestamp: q.SourceTimestamp}"),
     ("M20", "0 이하 진입가를 판단 가능으로 봄(부호 검사 삭제)", PRED,
      "\tif !ok || r.Sign() <= 0 {", "\tif !ok {"),
+    # 4.3 구현 적대 리뷰 처분(Manager) — N1 · N2 · N4 · N7 · N8 은 리뷰가 지목한 변이, N9 · N10 은 P3-4 정리의 구현자 추가.
+    ("N1", "거름 갈래 continue → break(같은 주기 뒤 포지션의 판정 · 손절이 사라짐)", LOOP,
+     "\t\t\to.noteUnobservedCause(&cycle, state.position.ID, unobservedQuoteCurrencyMismatch)\n\t\t\tcontinue\n",
+     "\t\t\to.noteUnobservedCause(&cycle, state.position.ID, unobservedQuoteCurrencyMismatch)\n\t\t\tbreak\n"),
+    ("N2", "경고 currency 를 원문 그대로(정규화 삭제)", PRED,
+     "\"currency\", strings.ToUpper(strings.TrimSpace(rawTag)))", "\"currency\", rawTag)"),
+    ("N4", "거름을 quoteUsable(B8) 뒤로(만료 원인이 앞섬)", LOOP,
+     "\t\tif currency == quoteCurrencyMisScaled {\n\t\t\to.noteUnobservedCause(&cycle, state.position.ID, unobservedQuoteCurrencyMismatch)\n\t\t\tcontinue\n\t\t}\n"
+     "\t\tif !o.quoteUsable(quote) {\n\t\t\t// A quote that expired while an earlier position was handled is not a\n"
+     "\t\t\t// judgement. Keep its state untouched until the next one-batch cycle.\n"
+     "\t\t\to.noteUnobservedCause(&cycle, state.position.ID, unobservedQuoteExpired)\n\t\t\tcontinue\n\t\t}\n",
+     "\t\tif !o.quoteUsable(quote) {\n\t\t\to.noteUnobservedCause(&cycle, state.position.ID, unobservedQuoteExpired)\n\t\t\tcontinue\n\t\t}\n"
+     "\t\tif currency == quoteCurrencyMisScaled {\n\t\t\to.noteUnobservedCause(&cycle, state.position.ID, unobservedQuoteCurrencyMismatch)\n\t\t\tcontinue\n\t\t}\n"),
+    ("N7", "KR 도 고점 기준(진입가와 고점 중 큰 값)", PRED,
+     "\tif want == \"KRW\" {\n",
+     "\tif high, ok := quoteCurrencyDecimal(highWater); ok && high.Cmp(reference) > 0 && want == \"KRW\" {\n\t\treference = high\n\t}\n\tif want == \"KRW\" {\n"),
+    ("N8", "경고 market 을 원문 그대로(정규화 삭제)", PRED,
+     "\"market\", strings.ToLower(strings.TrimSpace(m.position.Market))", "\"market\", m.position.Market"),
+    ("N9", "경고 래치 정리 호출 삭제", LOOP,
+     "\to.pruneQuoteCurrencyWarned(&cycle)\n", ""),
+    ("N10", "경고 래치 정리가 held 를 보지 않고 전부 지움", PRED,
+     "\t\tif _, ok := held[id]; !ok {\n", "\t\tif _, ok := held[id]; ok || !ok {\n"),
 ]
 
 

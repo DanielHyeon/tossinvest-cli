@@ -254,21 +254,27 @@ func TestA222TagOnlyMismatchIsJudgedAndWarned(t *testing.T) {
 	for _, tc := range []struct {
 		name, market, entry, stop, high, tag string
 		price                                float64
-		sells                                int // -1 = 묻지 않음
+		sells                                int    // -1 = 묻지 않음
+		rawMarket                            string // 비어 있지 않으면 저장된 positions.market 을 이 원문으로 바꿈
 	}{
-		{"US entry 100 KRW 90", "us", "100", "80", "", "KRW", 90, 0},
-		{"US entry 100 KRW 79 below the stop", "us", "100", "80", "", "KRW", 79, 1},
-		{"US exactly twenty times", "us", "100", "80", "", "KRW", 2000, -1},
-		{"US decimal exactly twenty times", "us", "0.0029", "0.002", "", "KRW", 0.0580, -1},
-		{"US gap down tagged KRW", "us", "10", "8", "", "KRW", 0.40, 1},
-		{"US within twenty times the high water", "us", "10", "8", "15", "KRW", 290, -1},
-		{"KR exactly one twentieth", "kr", "70000", "68000", "", "USD", 3500, 1},
-		{"KR decimal exactly one twentieth", "kr", "0.0015", "0.001", "", "USD", 0.000075, -1},
-		{"KR far above tagged USD", "kr", "1000", "900", "", "USD", 25000, -1},
+		{"US entry 100 KRW 90", "us", "100", "80", "", "KRW", 90, 0, ""},
+		{"US entry 100 KRW 79 below the stop", "us", "100", "80", "", "KRW", 79, 1, ""},
+		{"US exactly twenty times", "us", "100", "80", "", "KRW", 2000, -1, ""},
+		{"US decimal exactly twenty times", "us", "0.0029", "0.002", "", "KRW", 0.0580, -1, ""},
+		{"US gap down tagged KRW", "us", "10", "8", "", "KRW", 0.40, 1, ""},
+		{"US within twenty times the high water", "us", "10", "8", "15", "KRW", 290, -1, ""},
+		{"KR exactly one twentieth", "kr", "70000", "68000", "", "USD", 3500, 1, ""},
+		{"KR decimal exactly one twentieth", "kr", "0.0015", "0.001", "", "USD", 0.000075, -1, ""},
+		{"KR far above tagged USD", "kr", "1000", "900", "", "USD", 25000, -1, ""},
+		// 꼬리표 · 시장 원문은 공백 · 대소문자가 섞여도 경고에는 정규형(KRW · us)으로 남음(구현 리뷰 P3-3).
+		{"US raw tag and raw market", "us", "100", "80", "", " krw ", 90, 0, " US "},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			f := a222Setup(t, false)
 			p, symbol := a222Position(f, tc.market, journal.ExitPolicyRatchet, tc.entry, tc.stop, tc.high)
+			if tc.rawMarket != "" {
+				a090Exec(t, a090Raw(t, f.exitHarness), "UPDATE positions SET market = '"+tc.rawMarket+"' WHERE id = '"+p.ID+"'")
+			}
 			c := a222Step(f, symbol, tc.price, tc.tag)
 			if c.Judged != 1 || c.Unobserved != 0 {
 				t.Fatalf("cycle = %+v, want the tag-only mismatch judged", c)
@@ -280,9 +286,10 @@ func TestA222TagOnlyMismatchIsJudgedAndWarned(t *testing.T) {
 			if len(w) != 1 {
 				t.Fatalf("warnings = %v, want one", w)
 			}
-			if w[0]["position_id"] != redact.String(p.ID) || w[0]["market"] != tc.market || w[0]["currency"] != tc.tag ||
+			wantTag := strings.ToUpper(strings.TrimSpace(tc.tag))
+			if w[0]["position_id"] != redact.String(p.ID) || w[0]["market"] != tc.market || w[0]["currency"] != wantTag ||
 				w[0]["severity"] != "normal" {
-				t.Fatalf("warning = %v, want position %s market %s currency %s at normal grade", w[0], p.ID, tc.market, tc.tag)
+				t.Fatalf("warning = %v, want position %s market %s currency %s at normal grade", w[0], p.ID, tc.market, wantTag)
 			}
 			allowed := map[string]bool{"time": true, "level": true, "msg": true, "event": true, "subject": true, "severity": true,
 				"position_id": true, "market": true, "currency": true}
@@ -430,5 +437,117 @@ func TestA222FakePricesTagsBySymbolShape(t *testing.T) {
 	want := map[string]string{"005930": "KRW", "000001": "USD", "AAPL": "USD", "A1": "USD", "TSLA": "EUR", "1A": "USD"}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("tags = %v, want %v", got, want)
+	}
+}
+
+// 거른 포지션은 같은 주기 다른 포지션의 손절을 막지 않음(구현 리뷰 P2-1) — 거름 갈래가 순회를 끊으면(break) 뒤 포지션의 판정 ·
+// 제출이 사라짐. 진입 순서는 고정하고 거르는 쪽을 바꿔, id 순이든 기호 순이든 거른 포지션이 한 번은 앞 · 한 번은 뒤에 섬.
+func TestA222FilteredPositionDoesNotBlockAnotherStop(t *testing.T) {
+	for _, tc := range []struct{ filtered, stopped string }{{"000001", "005930"}, {"005930", "000001"}} {
+		t.Run(tc.filtered+" filtered", func(t *testing.T) {
+			f := a222Setup(t, false)
+			first := f.entry("000001", "10", "70000", "68000", "70000")
+			second := f.entry("005930", "10", "70000", "68000", "70000")
+			filteredID := first.ID
+			if tc.filtered == "005930" {
+				filteredID = second.ID
+			}
+			a222Quote(f, "000001", 70100, "KRW")
+			a222Quote(f, "005930", 70100, "KRW")
+			if c := f.observe(); c.Judged != 2 {
+				t.Fatalf("first cycle = %+v, want both judged", c)
+			}
+			places := len(f.submit.places)
+			a222Quote(f, tc.filtered, 50.2, "USD")     // KR · USD 꼬리표 · 진입가 1/20 미만 → 거름
+			c := a222Step(f, tc.stopped, 67000, "KRW") // 보호선(68000) 아래 → 같은 주기 매도
+			if c.Judged != 1 || c.Unobserved != 1 {
+				t.Fatalf("cycle = %+v, want one judged and one unobserved", c)
+			}
+			sells := f.submit.places[places:]
+			if len(sells) != 1 || sells[0].Intent.Symbol != tc.stopped {
+				t.Fatalf("sells = %d, want one for %s in the same cycle", len(sells), tc.stopped)
+			}
+			lines := f.lines()
+			if len(lines) != 1 || lines[0]["position_id"] != redact.String(filteredID) || lines[0]["cause"] != a222Cause {
+				t.Fatalf("unobserved lines = %v, want the filtered position with cause %s", lines, a222Cause)
+			}
+		})
+	}
+}
+
+// 만료된 오규모 시세의 원인은 통화 불일치임(구현 리뷰 P3-3/N4) — 거름 자리는 B6 뒤 · 임대 검사(quoteUsable) 앞이라, 앞 포지션
+// 처리 중 임대가 끝난 시세라도 꼬리표 · 숫자가 오규모면 quote_currency_mismatch 로 적힘.
+func TestA222AnExpiredMisScaledQuoteIsCausedByTheCurrency(t *testing.T) {
+	var spy *a111SubmitSpy
+	f := a090Setup(t, func(o *engine.ExitObserverOptions) {
+		spy = &a111SubmitSpy{delegate: o.Submit}
+		o.Submit = spy
+	})
+	f.entry("000001", "10", "70000", "68000", "70000")
+	later := f.entry("005930", "10", "70000", "68000", "70000")
+	a222Quote(f, "000001", 70100, "KRW")
+	a222Quote(f, "005930", 70100, "KRW")
+	f.observe()
+	// 첫 포지션 제출이 16초 걸리면 뒤 포지션 시세의 사용 임대(15초)가 끝남.
+	spy.beforePlace = func(execgw.PlaceRequest) { f.clk.Advance(16 * time.Second) }
+	a222Quote(f, "000001", 67900, "KRW")
+	a222Quote(f, "005930", 50.2, "USD")
+	f.clk.Advance(5 * time.Second)
+	cycle := f.observe()
+	if cycle.Judged != 1 || cycle.Unobserved != 1 {
+		t.Fatalf("cycle = %+v, want the first judged and the later unobserved", cycle)
+	}
+	lines := f.lines()
+	if len(lines) != 1 || lines[0]["position_id"] != redact.String(later.ID) || lines[0]["cause"] != a222Cause {
+		t.Fatalf("lines = %v, want the later position with cause %s (the currency check runs before the lease)", lines, a222Cause)
+	}
+}
+
+// 경고 래치는 이번 주기 held 집합으로 정리됨(구현 리뷰 P3-4) — 청산된 포지션 id 는 지워지고, held 안이지만 판정 못 한 포지션은 남음.
+func TestA222ClosedPositionLeavesTheQuoteCurrencyLatch(t *testing.T) {
+	f := a222Setup(t, false)
+	var lastOrder string
+	record := f.submit.record
+	f.submit.record = func(req execgw.PlaceRequest) string {
+		lastOrder = record(req)
+		return lastOrder
+	}
+	a := f.entry("005930", "10", "70000", "68000", "70000")
+	c := f.entry("000660", "4", "120000", "118000", "120000")
+	f.entry("035420", "5", "200000", "190000", "200000") // 읽기 전체가 실패하지 않게 매 주기 답하는 세 번째 포지션(경고 없음)
+	a222Quote(f, "005930", 67000, "USD") // 꼬리표만 엇갈림(67000×20 ≥ 70000) · 보호선 아래 → 판정 · 매도 · 경고
+	a222Quote(f, "000660", 120100, "USD")
+	a222Quote(f, "035420", 200100, "KRW")
+	if cycle := f.observe(); cycle.Judged != 3 || cycle.Proposed != 1 {
+		t.Fatalf("cycle = %+v, want all three judged and a's liquidation", cycle)
+	}
+	if latch := f.observer.QuoteCurrencyLatchForTest(); len(latch) != 2 || !latch[a.ID] || !latch[c.ID] {
+		t.Fatalf("latch = %v, want both warned positions", latch)
+	}
+	if lastOrder == "" {
+		t.Fatal("no exit order was submitted to fill")
+	}
+	if _, err := f.journal.RecordFill(context.Background(), journal.FillObservation{
+		OrderID: lastOrder, Symbol: "005930", Market: "kr", State: "CLOSED_FILLED", Terminal: true,
+		Quantity: "10", FilledQuantity: "10", AveragePrice: "67000",
+		AccountRef: exitAccount, TradingDay: "2026-03-30", Side: "SELL",
+		ObservedAt: f.clk.Now().Format(time.RFC3339),
+	}); err != nil {
+		t.Fatalf("RecordFill: %v", err)
+	}
+	a222Quote(f, "000660", 0, "USD") // c 는 보유 · 대상이지만 이번 주기 판정되지 않음(쓸 수 없는 0 시세 → no_quote)
+	f.clk.Advance(5 * time.Second)
+	if cycle := f.observe(); cycle.Err != nil || cycle.Judged != 1 || cycle.Unobserved != 1 {
+		t.Fatalf("cycle = %+v, want a gone, c unobserved and the third judged", cycle)
+	}
+	latch := f.observer.QuoteCurrencyLatchForTest()
+	if _, kept := latch[a.ID]; kept || len(latch) != 1 || !latch[c.ID] {
+		t.Fatalf("latch after a closed = %v, want only c — an id outside this cycle's held set is removed", latch)
+	}
+	// 남은 래치는 그대로 셈 — c 가 다시 같은 꼬리표로 판정돼도 경고는 늘지 않음.
+	before := len(a222Warnings(f))
+	a222Step(f, "000660", 120100, "USD")
+	if got := len(a222Warnings(f)); got != before {
+		t.Fatalf("warnings %d→%d, want the kept latch to hold", before, got)
 	}
 }

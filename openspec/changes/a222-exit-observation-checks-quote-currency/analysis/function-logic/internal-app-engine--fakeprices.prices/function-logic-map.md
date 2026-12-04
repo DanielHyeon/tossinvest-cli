@@ -2,7 +2,7 @@
 
 - Source: `internal/app/engine/exitloop_test.go` (50-72)
 - Qualified: `fakePrices.Prices`
-- Revision: `current` — 편집 후 판(a222 3.1 RED `750476ec0` · 3.2 GREEN `4def38ff2`), `source_sha256` e03470fa1158346d…
+- Revision: `current` — 편집 후 판(a222 3.1 RED `750476ec0` · 3.2 GREEN `4def38ff2` · 4.3 구현 리뷰 수리), `source_sha256` e03470fa1158346d…
 - AST evidence: `ast.json` — AST branches 5 · returns 3 · calls 7
 - Risk scan: `risk-pattern-report.md`
 - 시험 대응: 헬퍼(_test.go)라 go cover 밖 — `harness/gen_flm_post.py` STATIC 의 소스 출현을 감싸는 Test 함수(기계 검색).

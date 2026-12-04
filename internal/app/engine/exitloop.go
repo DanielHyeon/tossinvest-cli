@@ -597,6 +597,8 @@ func (o *ExitObserver) ObserveOnce(ctx context.Context) ExitCycle {
 			cycle.Err = err
 		}
 	}
+	// a222: 통화 경고 래치 정리 — a090 집계를 비우는 settleUnobserved 앞이어야 이번 주기 held 표시를 읽음.
+	o.pruneQuoteCurrencyWarned(&cycle)
 	// a163: 체결 나이 보고도 모든 판정 · 제출 뒤 한 번 — a090 집계를 비우는 settleUnobserved 앞이어야 판정된 포지션을 읽음.
 	// 토글 판단 · 패닉 격리는 그 함수 안(exit_source_age.go) — 이 줄은 토글과 무관하게 무조건임.
 	o.reportSourceAge(ctx, &cycle, states, quotes)

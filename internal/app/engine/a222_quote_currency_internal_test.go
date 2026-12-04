@@ -27,6 +27,7 @@ func TestA222QuoteCurrencyCheckTable(t *testing.T) {
 		{"USD", "kr", "0.0015", "", "0.00007499", quoteCurrencyMisScaled},
 		{"USD", "kr", "1000", "", "25000", quoteCurrencyTagOnly},       // 반대 방향
 		{"USD", "kr", "1000", "999999", "0.1", quoteCurrencyMisScaled}, // KR 은 고점을 보지 않음
+		{"USD", "kr", "1000", "100000", "4000", quoteCurrencyTagOnly},  // KR 은 고점을 보지 않음 — 고점×20 위라도 거르지 않음(P3-1)
 		// US · KRW: 시세 > max(진입가, 고점)×20 만 거름, 경계 배타.
 		{"KRW", "us", "100", "", "2000.01", quoteCurrencyMisScaled},
 		{"KRW", "us", "100", "", "2000", quoteCurrencyTagOnly},

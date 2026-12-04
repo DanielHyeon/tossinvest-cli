@@ -13,7 +13,7 @@
     "record": "openspec/changes/a222-exit-observation-checks-quote-currency/analysis/evidence.md"
   },
   "acceptance": [
-    "ObserveOnce 는 포지션마다 시세 통화(공백 제거 · 대문자)가 KRW · USD 이고 포지션 시장의 통화(adoptionCurrency: kr → KRW, us → USD)를 알며 둘이 다르고, 동시에 시세 숫자가 그 포지션 exit 상태 진입가의 1/20 미만 또는 20 배 초과이면 그 시세로 판정하지 않고, 그 포지션을 그 주기의 미관측으로 원인 quote_currency_mismatch 와 함께 기록한다(조용한 건너뛰기 아님).",
+    "ObserveOnce 는 포지션마다 시세 통화(공백 제거 · 대문자)가 KRW · USD 이고 포지션 시장의 통화(adoptionCurrency: kr → KRW, us → USD)를 알며 둘이 다르고, 동시에 시세 숫자가 오규모 방향으로 어긋나면(KR 포지션 · USD 꼬리표면 exit 상태 진입가의 1/20 미만, US 포지션 · KRW 꼬리표면 진입가와 고점 중 큰 값의 20 배 초과 — 경계 배타, 정확한 십진 비교) 그 시세로 판정하지 않고, 그 포지션을 그 주기의 미관측으로 원인 quote_currency_mismatch 와 함께 기록한다(조용한 건너뛰기 아님).",
     "빈 통화 · KRW · USD 밖의 통화 · 시장을 모르는 포지션 · 진입가를 판단할 수 없는 포지션의 시세, 그리고 꼬리표만 엇갈리고 규모가 진입가와 맞는 시세는 지금처럼 판정하며 보호선 아래면 같은 주기에 손절이 발의된다. 꼬리표만 엇갈린 시세로 판정하면 구조화 경고 로그 1 줄(포지션 id · 시장 · 꼬리표, 가격 · 수량 없음)을 남긴다(currencyFor 로 모르는 시장을 KRW 로 접지 않는다).",
     "KR 포지션에 USD 꼬리표 시세 · US 포지션에 KRW 꼬리표 시세가 온 주기에 발의 · 고점 · 보호선 · 추적 하한 · 눌림 기록 변화가 없고, 다음 정상 시세 주기에 평소대로 판정된다. 엇갈림이 staleness 임계 이상 계속되면 a090 경로대로 critical 알림 1 · 진입 강화가 난다.",
     "observedQuote 는 통화 꼬리표를 싣고, 브로커 호출 수 · 시세 출처 · 편입 경로 · 엄격 판독기는 바뀌지 않는다. 시험 가짜 시세(fakePrices)는 명시 맵(기호 → 통화)을 우선하고, 맵에 없는 기호는 숫자로만 된 기호 → KRW, 그 밖 → USD 규칙을 쓰며 그 규칙을 고정하는 시험을 둔다.",

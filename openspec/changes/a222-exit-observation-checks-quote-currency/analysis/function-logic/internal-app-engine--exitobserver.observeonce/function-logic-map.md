@@ -1,15 +1,15 @@
 # Function Logic Map: `ExitObserver.ObserveOnce`
 
-- Source: `internal/app/engine/exitloop.go` (518-606)
+- Source: `internal/app/engine/exitloop.go` (518-608)
 - Qualified: `ExitObserver.ObserveOnce`
-- Revision: `current` — 편집 후 판(a222 3.1 RED `750476ec0` · 3.2 GREEN `4def38ff2`), `source_sha256` 404f918d7780d21f…
-- AST evidence: `ast.json` — AST branches 9 · returns 5 · calls 28
+- Revision: `current` — 편집 후 판(a222 3.1 RED `750476ec0` · 3.2 GREEN `4def38ff2` · 4.3 구현 리뷰 수리), `source_sha256` 036e2432f959beed…
+- AST evidence: `ast.json` — AST branches 9 · returns 5 · calls 29
 - Risk scan: `risk-pattern-report.md`
 - 시험 대응: `analysis/harness/btm-coverage-post.json`(편집 후 분기별 커버리지 실측, `harness/btm_coverage_post.py`). 손으로 고른 대응 0.
 
-**역할.** 청산 관측 한 주기: 체결 감지 양보(B1) → 작업 집합(B2 오류 · B3 비어 있음 → a090 settle) → 시세 한 번(`observe`, B4 오류 → 계정 두절 사다리) → 포지션 순회(B5): 기호로 시세 조회(B6 없음 → `no_quote` 미관측) · 통화 대조(B7 오규모 → `quote_currency_mismatch` 미관측) · 사용 임대(B8 만료 → `quote_expired` 미관측) · 통화 경고 래치 · 판정 진입(`noteJudged` · `judge`, B9 첫 오류 보존) → source age 보고 → a090 `settleUnobserved`.
+**역할.** 청산 관측 한 주기: 체결 감지 양보(B1) → 작업 집합(B2 오류 · B3 비어 있음 → a090 settle) → 시세 한 번(`observe`, B4 오류 → 계정 두절 사다리) → 포지션 순회(B5): 기호로 시세 조회(B6 없음 → `no_quote` 미관측) · 통화 대조(B7 오규모 → `quote_currency_mismatch` 미관측) · 사용 임대(B8 만료 → `quote_expired` 미관측) · 통화 경고 래치 · 판정 진입(`noteJudged` · `judge`, B9 첫 오류 보존) → 통화 경고 래치 정리 → source age 보고 → a090 `settleUnobserved`.
 
-**a222 편집 결과(3.1 · 3.2).** D1 · D2(3.2): B6(`!ok` → `no_quote`) 의 `continue` 뒤에 대입 `currency := quoteCurrencyCheck(quote.Currency, state.position.Market, state.state.EntryPrice, state.state.HighWater, quote.Price)` 와 새 갈래 B7(`currency == quoteCurrencyMisScaled` → `o.noteUnobservedCause(&cycle, id, unobservedQuoteCurrencyMismatch)` · `continue`)을 둠. 옛 B7(`quoteUsable`)은 B8, 옛 B8(judge 오류)은 B9 로 밀림. B8 통과 뒤 · `cycle.Judged++` 앞에 `o.noteQuoteCurrency(state, currency, quote.Currency)` 호출 하나 — 꼬리표만 엇갈린 시세의 경고(연속 구간 래치) · 래치 해제(r2 P2-2 · P3-5). 술어(방향 · big.Rat · CanonicalDecimal · 고점 기준) · 래치는 새 파일 exit_quote_currency.go 의 새 함수. B1~B6 · defer 순서 · `observe` 호출 · `reportSourceAge` · `settleUnobserved` 순서 무편집.
+**a222 편집 결과(3.1 · 3.2).** D1 · D2(3.2): B6(`!ok` → `no_quote`) 의 `continue` 뒤에 대입 `currency := quoteCurrencyCheck(quote.Currency, state.position.Market, state.state.EntryPrice, state.state.HighWater, quote.Price)` 와 새 갈래 B7(`currency == quoteCurrencyMisScaled` → `o.noteUnobservedCause(&cycle, id, unobservedQuoteCurrencyMismatch)` · `continue`)을 둠. 옛 B7(`quoteUsable`)은 B8, 옛 B8(judge 오류)은 B9 로 밀림. B8 통과 뒤 · `cycle.Judged++` 앞에 `o.noteQuoteCurrency(state, currency, quote.Currency)` 호출 하나 — 꼬리표만 엇갈린 시세의 경고(연속 구간 래치) · 래치 해제(r2 P2-2 · P3-5). 술어(방향 · big.Rat · CanonicalDecimal · 고점 기준) · 래치는 새 파일 exit_quote_currency.go 의 새 함수. 4.3(구현 리뷰 P3-4): 순회 뒤 · `reportSourceAge` 앞에 `o.pruneQuoteCurrencyWarned(&cycle)` 호출 하나(분기 없음) — 경고 래치를 이번 주기 a090 held 로 정리(체결 나이 래치와 같은 기준). B1~B6 · defer 순서 · `observe` 호출 · `reportSourceAge` · `settleUnobserved` 순서 무편집.
 
 ## Inputs and invariants
 
@@ -24,7 +24,7 @@
 
 ## Branches and early returns
 
-Exact AST return positions: 537:3, 543:3, 556:3, 562:3, 605:2
+Exact AST return positions: 537:3, 543:3, 556:3, 562:3, 607:2
 
 | Branch | Anchor | Condition(소스 원문) | Mutation/side effect | Return/error | Required test |
 |---|---|---|---|---|---|
@@ -32,11 +32,11 @@ Exact AST return positions: 537:3, 543:3, 556:3, 562:3, 605:2
 | B2 | `if at 541:2` | `if err != nil {` | 원문 참조 | return(L543) | taken: `TestA090R3bAWorkingSetErrorKeepsTheBase` |
 | B3 | `if at 546:2` | `if len(states) == 0 {` | 원문 참조 | return(L556) | taken: `TestAPositionWithNoEntryDecisionIsSkippedAndAlertedOnce`, `TestAnAccountHoldingNothingIsNotInAnOutage` 외 4 |
 | B4 | `if at 559:2` | `if err != nil {` | 원문 참조 | return(L562) | taken: `TestAFailedObservationHoldsTheJudgement`, `TestAQuoteWithNoLastTradeIsNotAnObservation` 외 13 |
-| B5 | `range at 568:2` | `for _, state := range states {` | 원문 참조 | — | taken: `TestTheLoopOpensTheExitStateOfANewlyHeldPosition`, `TestASuccessfulObservationStampsThePriceFreshness` 외 99 |
-| B6 | `if at 570:3` | `if !ok {` | 원문 참조 | — | taken: `TestA090R1AZeroQuoteSiblingIsCountedAndLoggedAtNormalGrade`, `TestA090R2AnAbsentSiblingIsCountedLikeAZeroQuote` 외 21 |
-| B7 | `if at 581:3` | `if currency == quoteCurrencyMisScaled {` | 원문 참조 | — | taken: `TestA222KRPositionDoesNotJudgeAUSDTaggedQuote`, `TestA222USPositionDoesNotJudgeAKRWTaggedQuote` 외 3 |
+| B5 | `range at 568:2` | `for _, state := range states {` | 원문 참조 | — | taken: `TestTheLoopOpensTheExitStateOfANewlyHeldPosition`, `TestASuccessfulObservationStampsThePriceFreshness` 외 102 |
+| B6 | `if at 570:3` | `if !ok {` | 원문 참조 | — | taken: `TestA090R1AZeroQuoteSiblingIsCountedAndLoggedAtNormalGrade`, `TestA090R2AnAbsentSiblingIsCountedLikeAZeroQuote` 외 22 |
+| B7 | `if at 581:3` | `if currency == quoteCurrencyMisScaled {` | 원문 참조 | — | taken: `TestA222KRPositionDoesNotJudgeAUSDTaggedQuote`, `TestA222USPositionDoesNotJudgeAKRWTaggedQuote` 외 5 |
 | B8 | `if at 585:3` | `if !o.quoteUsable(quote) {` | 원문 참조 | — | taken: `TestA090R7AQuoteThatExpiredMidCycleIsCountedAsExpired`, `TestA111SlowFirstPositionExpiresLaterQuoteWithoutAbandoningStartedProtection` 외 2 |
-| B9 | `if at 596:3` | `if err := o.judge(ctx, state, quote, observation, &cycle); err != nil && cycle.Err == nil {` | 원문 참조 | return(L605) | taken: `TestA090R16AJudgementThatEndsAtOnceStillCountsAsObserved` |
+| B9 | `if at 596:3` | `if err := o.judge(ctx, state, quote, observation, &cycle); err != nil && cycle.Err == nil {` | 원문 참조 | return(L607) | taken: `TestA090R16AJudgementThatEndsAtOnceStillCountsAsObserved` |
 
 ## Calls and live bindings
 
@@ -62,7 +62,8 @@ Exact AST return positions: 537:3, 543:3, 556:3, 562:3, 605:2
 | `o.noteQuoteCurrency` | 기계 열거(post-edit) | 원문 L592 참조 | AST L592 |
 | `o.noteJudged` | 기계 열거(post-edit) | 원문 L595 참조 | AST L595 |
 | `o.judge` | 기계 열거(post-edit) | 원문 L596 참조 | AST L596 |
-| `o.reportSourceAge` | 기계 열거(post-edit) | 원문 L602 참조 | AST L602 |
+| `o.pruneQuoteCurrencyWarned` | 기계 열거(post-edit) | 원문 L601 참조 | AST L601 |
+| `o.reportSourceAge` | 기계 열거(post-edit) | 원문 L604 참조 | AST L604 |
 
 ## State mutations and fallbacks
 
@@ -70,5 +71,5 @@ Exact AST return positions: 537:3, 543:3, 556:3, 562:3, 605:2
 
 ## Safety conclusion
 
-- Safe edit boundary: B6 뒤 대입 · 거름 갈래 B7 · B8 뒤 경고 호출 하나(+ 새 파일의 원인 상수 · 술어 · 경고 래치, observedQuote · ExitObserver 필드, obs EventType 상수).
+- Safe edit boundary: B6 뒤 대입 · 거름 갈래 B7 · B8 뒤 경고 호출 하나 · 순회 뒤 래치 정리 호출 하나(+ 새 파일의 술어 · 경고 래치 · 정리, exit_unobserved.go 원인 const 블록의 상수 하나, observedQuote · ExitObserver 필드, obs EventType 상수).
 - High-risk impact: yes(손절 · 익절 판정 진입 문 — 거른 주기에는 그 포지션의 손절도 판정되지 않음; 지속되면 a090 critical 알림 · 진입 강화).

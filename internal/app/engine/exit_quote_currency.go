@@ -33,9 +33,6 @@ import (
 	"github.com/JungHoonGhae/tossinvest-cli/internal/riskcalc"
 )
 
-// unobservedQuoteCurrencyMismatch 는 a090 미관측 원인 하나임(exit_unobserved.go 의 원인 목록과 같은 자유 문자열 — 닫힌 enum · 스키마 없음).
-const unobservedQuoteCurrencyMismatch = "quote_currency_mismatch"
-
 // quoteCurrencyScale 은 오규모 문턱임. KRW/USD 환율(약 1,300~1,500) ≫ 20 이라 엇갈린 통화 숫자는 넘음. 문턱의 가격 변동 근거 데이터는
 // 저장소에 없음(evidence.md:141) — 진입가(또는 고점) 대비 약 −98.6% 아래 · KR 약 70 배 위의 오규모 시세는 지금처럼 판정됨(HEAD 보다 나빠지지 않음).
 const quoteCurrencyScale = 20
@@ -117,5 +114,20 @@ func (o *ExitObserver) noteQuoteCurrency(m managed, verdict quoteCurrencyVerdict
 		// nil 로거면 줄은 버려짐(obs.Logger 가 nil 을 받음) — 래치는 그대로 셈.
 		o.opts.UnobservedLog.Warn(obs.EventExitQuoteCurrencyMismatch, "position_id", m.position.ID,
 			"market", strings.ToLower(strings.TrimSpace(m.position.Market)), "currency", strings.ToUpper(strings.TrimSpace(rawTag)))
+	}
+}
+
+// pruneQuoteCurrencyWarned 는 경고 래치를 이번 주기 보유 · 대상 표시(a090 held)로 정리함 — 체결 나이 래치(reportSourceAge)와 같은
+// 기준: held 밖 id(청산 · 대상 제외 · 완료 정책)는 지우고, held 안이지만 판정 못 한 포지션은 그대로 둠. 이 주기 표시가 없으면
+// held 는 nil 맵이라 전부 지워짐.
+func (o *ExitObserver) pruneQuoteCurrencyWarned(cycle *ExitCycle) {
+	var held map[string]unobservedMark
+	if tally := o.cycleUnobserved; tally != nil && tally.owner == cycle {
+		held = tally.held
+	}
+	for id := range o.quoteCurrencyWarned {
+		if _, ok := held[id]; !ok {
+			delete(o.quoteCurrencyWarned, id)
+		}
 	}
 }

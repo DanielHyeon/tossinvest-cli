@@ -43,7 +43,7 @@ import (
 // 미관측 원인. 계수의 판정에는 쓰지 않고(원인과 무관하게 셈) 운영자가 왜 답이 없었는지 가르는 데만 씀.
 const (
 	unobservedNoQuote        = "no_quote"           // 가격 읽기 응답에 없거나 쓸 수 없는 시세(ObserveOnce B6)
-	unobservedQuoteExpired   = "quote_expired"      // 앞 포지션 처리 중 사용 임대 만료(ObserveOnce B7)
+	unobservedQuoteExpired   = "quote_expired"      // 앞 포지션 처리 중 사용 임대 만료(ObserveOnce B8)
 	unobservedNotWorkingSet  = "not_in_working_set" // 판정 목록 단계에서 탈락(workingSet B8 · B12 · B14 · B21)
 	unobservedAlertFailed    = "alert_record_failed"
 	unobservedTightenFailed  = "mode_tighten_failed"
@@ -52,6 +52,9 @@ const (
 	unobservedReleaseDetail  = "the position reached the exit judgement again"
 	unobservedFailureDetail  = "an a090 record could not be written; the next processing cycle retries it"
 	unobservedModeNoticeHead = "operating_mode:"
+
+	// a222: 시장과 다른 알려진 통화 꼬리표 + 오규모 방향 숫자라 판정하지 않은 시세(ObserveOnce B7, 술어는 exit_quote_currency.go).
+	unobservedQuoteCurrencyMismatch = "quote_currency_mismatch"
 )
 
 // unobservedCycle 은 한 주기의 집계임. owner 는 그 주기의 ExitCycle 변수 주소 — ObserveOnce 호출마다 새 변수이고, 이 필드가
