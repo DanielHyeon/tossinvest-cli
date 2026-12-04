@@ -37,4 +37,4 @@
 ## 5. 종결
 
 - [x] 5.0 **게이트(r2 P3-1): a221 archive 전에는 a225 를 archive 하지 않는다.** a221 이 막히면 MODIFIED 블록에서 a221 6판 줄과 「처음 그 포지션을 판정하는 주기」 시나리오 변경을 빼고 main 5판 위에 다시 얹는다. a221 착지 뒤 origin/main 병합: (a) spec 델타 MODIFIED 「보호 청산의 길 치우기는 엔진 귀속 주문만 다룬다」 를 main 본문과 대조 — a221 판(6판)을 바탕으로 썼으므로 a225 문장 · 7판 줄 외 차이 0 이어야 한다(다르면 main 본문에 다시 얹음). (b) a221 ADDED 「같은 관측 주기에 종결 증거가 들어온 매도 취소는 그 주기에 한 번 다시 판정된다」 의 「그 수량은 새로 읽은 보유 수량이어야 하며」 를 「판정 수량은 새로 읽은 보유 수량 — 제출 상한(확정 하한 · 매도가능 상한)은 그 뒤에 적용」 으로 MODIFIED(r1 P2-5), 같은 요구의 시나리오 「재판정은 집계를 중복하지 않는다」(브로커 조회 호출 수 같음)에 「확정 거절 뒤 주기 끝 매도가능 판독은 제외」 단서(r2 P3-4). (c) FLM · 변이 기준점 재정렬. strict. → a221 archive `openspec/changes/archive/2026-12-05-a221-stop-fires-in-the-first-cycle-below-the-line/`(origin/main `1f1a82fa0`, 병합 `f46b7d90a`), (a)(b) `analysis/verify/spec-5.0a/b-modified-vs-main.diff`, (c) `08bf2dd1e` · `ddf36301f`.
-- [x] 5.1 착지 기록 → origin/main merge → 완료 게이트 → archive → Story 경로 · PM sync.
+- [ ] 5.1 착지 기록 → origin/main merge → 완료 게이트 → archive → Story 경로 · PM sync.
