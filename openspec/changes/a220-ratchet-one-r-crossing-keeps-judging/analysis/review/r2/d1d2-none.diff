@@ -1,0 +1,45 @@
+diff --git a/internal/exitpolicy/recovery.go b/internal/exitpolicy/recovery.go
+index bcac648c0..b0706f117 100644
+--- a/internal/exitpolicy/recovery.go
++++ b/internal/exitpolicy/recovery.go
+@@ -52,7 +52,7 @@ var (
+ // 1 is reserved and never written. NULL is "recorded before this column existed",
+ // and leaving a number between it and the first stamped revision means a reader
+ // of the ledger who asks "where is 1?" finds this paragraph.
+-const RecoverySelectorRevision int64 = 2
++const RecoverySelectorRevision int64 = 3
+ 
+ type RecoverySource string
+ 
+@@ -159,7 +159,8 @@ func SelectRecoverySnapshot(saved *ExitLineSnapshot, recomputed ExitLineSnapshot
+ 	if err != nil {
+ 		return ExitLineSnapshot{}, "", err
+ 	}
+-	if stage == 0 && (saved.NextTarget != recomputed.NextTarget || saved.NextProtection != recomputed.NextProtection) {
++	if stage == 0 && (saved.NextTarget != recomputed.NextTarget ||
++		(saved.NextProtection != recomputed.NextProtection && saved.RatchetLevel != LevelHalfRisk)) {
+ 		return ExitLineSnapshot{}, "", fmt.Errorf("%w: equal policy stage has different derived next lines", ErrRecoveryIdentity)
+ 	}
+ 	if protection >= 0 && high >= 0 && stage >= 0 {
+@@ -310,9 +311,20 @@ func compareRecoveryStage(a, b ExitLineSnapshot) (int, error) {
+ 		return -1, nil
+ 	case ar > br:
+ 		return 1, nil
+-	default:
++	}
++	if a.RatchetLevel == LevelNone {
++		return 0, nil
++	}
++	at, bt := strings.TrimSpace(a.NextTarget), strings.TrimSpace(b.NextTarget)
++	switch {
++	case at == bt:
+ 		return 0, nil
++	case at == "":
++		return 1, nil
++	case bt == "":
++		return -1, nil
+ 	}
++	return compareRecoveryDecimal(at, bt)
+ }
+ 
+ func sameRecoveryPolicy(a, b PolicyIdentity) bool {

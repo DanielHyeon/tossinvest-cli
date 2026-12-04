@@ -2,7 +2,7 @@
 
 ### Requirement: 같은 ratchet 단계 안의 다음 라인 이동은 격리 사유가 아니다
 
-시스템은 identity가 일치하는 두 RATCHET 복구 후보를 같은 ratchet level이라는 이유만으로 다음 목표가 다르다고 거부해서는 안 된다(SHALL NOT).
+시스템은 identity가 일치하고 둘 다 rung 미활성인 두 RATCHET 복구 후보를 같은 ratchet level(HALF_RISK 이상)이라는 이유만으로 다음 목표가 다르다고 거부해서는 안 된다(SHALL NOT).
 다음 목표가 앞선 후보는 같은 단계 안에서 앞선 것으로 비교하고 protection · high-water와 함께 기존 단조 선택을 따라야 한다(SHALL).
 저장 후보가 HALF_RISK이고 다음 목표가 같으며 다음 보호선(비용 포함 본전)만 다르면 그 차이를 거부 사유로 삼지 않아야 한다(SHALL).
 이 동작은 추적 하한 토글과 무관하다.
@@ -22,7 +22,7 @@
 ### Requirement: 같은 단계 완화는 격리 기준과 위조 탐지를 약화하지 않는다
 
 같은 단계 · 같은 다음 목표 · 다른 다음 보호선은 HALF_RISK 밖(BREAKEVEN 이상 · ladder)에서 기존대로 거부해야 한다(SHALL).
-다음 목표가 뒤로 간 후보, protection이나 high-water가 저장 후보보다 낮은 후보, identity 불일치, 해석할 수 없는 단계는 기존대로 고르지 않거나 격리해야 한다(SHALL).
+protection이나 high-water가 저장 후보보다 낮은 후보, 다음 목표가 뒤로 갔는데 다른 축이 앞선 후보(엇갈림), identity 불일치, 해석할 수 없는 단계는 기존대로 고르지 않거나 격리해야 한다(SHALL).
 판정 트랜잭션에서 평가기 출력과 다른 저장 line은 선택 전에 거부되어야 한다(MUST).
 
 #### Scenario: BREAKEVEN 의 같은 목표 · 다른 보호선

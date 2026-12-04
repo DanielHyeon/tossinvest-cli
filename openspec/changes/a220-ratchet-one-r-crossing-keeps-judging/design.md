@@ -8,7 +8,7 @@
 | # | 결정 | 근거 |
 |---|---|---|
 | D1 | `compareRecoveryStage`: 두 후보 모두 rung 미활성이고 ratchet level 순위가 같으며 **그 level 이 NONE 이 아니면**(= RATCHET HALF_RISK 이상 — 래더는 늘 NONE 이라 제외, r1 P2-1) 다음 목표(NextTarget)를 같은 단계 안의 하위 단계로 비교한다. 공백을 걷어낸 문자열이 같으면 0, 빈 값은 「마지막 라인 뒤」 라 비어 있지 않은 값보다 앞, 둘 다 값이면 십진 비교(`compareRecoveryDecimal` — 기존 protection 비교와 같은 해석 · 같은 오류 경로). rung 이 하나라도 활성이면 B1 의 rung 비교 그대로, level 순위가 다르면 그 순위 그대로, level 이 NONE(래더 · RATCHET 시작 전)이면 0 그대로(하위 단계를 보지 않음 — B8 이 지금처럼 다음 라인 차이를 거부). 같은 단계에서 다음 목표가 실제로 움직이는 것은 HALF_RISK · BREAKEVEN 뿐이고 PARTIAL_LOCK · PROFIT_LOCK 은 고정이라 결과 불변(evidence §2). | evidence §2 · §6 후보 B. 단계 앞섬 판정만 바꾸고 선택 규칙(SelectRecoverySnapshot 마지막 두 갈래: 모든 축 ≥ → 재계산, 모든 축 ≤ → 저장, 엇갈림 → ambiguous)은 그대로라 「보호선 · 고점이 내려가는 후보」 는 여전히 고르지 않는다 |
-| D2 | `SelectRecoverySnapshot` B8: `stage == 0` 에서 거부하는 조건을 「NextTarget 다름 **또는** (NextProtection 다름 **그리고** 저장 후보 RatchetLevel ≠ HALF_RISK)」 로 좁힌다(D1 과 같이 NONE 은 해당 없음 — 래더 · NONE 은 HALF_RISK 가 아니므로 기존 거부 그대로). HALF_RISK 의 같은 목표 · 다른 다음 보호선만 마지막 두 갈래로 넘긴다. | evidence §6 D2. HALF_RISK 의 다음 후보는 Breakeven 이고 그 보호선은 본전(B9) — 수량별 float 끝자리로만 움직인다(§5). BREAKEVEN 의 같은 목표 · 다른 보호선(=Partial 후보의 보호선 = 현재 보호선, L389)은 a218 D3 (b) · a150 floor 가 B8 거부에 기대므로 유지한다(D 후보는 a218 · a219 시험 셋을 깨뜨림, §7) |
+| D2 | `SelectRecoverySnapshot` B8: `stage == 0` 에서 거부하는 조건을 「NextTarget 다름 **또는** (NextProtection 다름 **그리고** ¬(두 후보 모두 rung 미활성 **그리고** 저장 후보 RatchetLevel = HALF_RISK))」 로 좁힌다(r2 P3-3: D1 과 대칭으로 양쪽 rung 미활성 한정 — 래더 rung 활성 쌍에 level 만 위조한 line 이 순수 수준에서 통과하던 것을 닫음; NONE 은 해당 없음 — 래더 · NONE 은 HALF_RISK 가 아니므로 기존 거부 그대로). HALF_RISK 의 같은 목표 · 다른 다음 보호선만 마지막 두 갈래로 넘긴다. | evidence §6 D2. HALF_RISK 의 다음 후보는 Breakeven 이고 그 보호선은 본전(B9) — 수량별 float 끝자리로만 움직인다(§5). BREAKEVEN 의 같은 목표 · 다른 보호선(=Partial 후보의 보호선 = 현재 보호선, L389)은 a218 D3 (b) · a150 floor 가 B8 거부에 기대므로 유지한다(D 후보는 a218 · a219 시험 셋을 깨뜨림, §7) |
 | D3 | `RecoverySelectorRevision` 2 → 3. 상수 주석에 a220 행을 덧붙인다(기존 규칙: 선택기가 받아들이는 쌍이 바뀌면 올림, recovery.go L37-55). | 기존 요구사항 「격리는 그것을 내린 판정자가 바뀌면 한 번 다시 판정된다」 — 개정 2 가 만든 N2 격리를 한 번 재판정해 풀게 하는 유일한 자동 경로 |
 | D4 | B8 을 좁혀도 위조 탐지는 잃지 않는다는 전제를 **시험으로** 고정한다: 판정 tx 자리(`recordExitJudgementTx` L548)에서 저장 · 재계산 두 후보는 선택 전에 `ValidateRecoveryDerivation`(정확한 입력 재평가 + DeepEqual)을 통과해야 하고, 평가기 출력과 다른 저장 line 은 선택 전에 거부된다. 나머지 생산 호출 자리 셋(`validateExitEventArmSuppression` L502 · `StoredExitSnapshot.validate` L179 · `trailingFloorMustYield` L169)도 선택 전 검증 유무를 edit-surface 에 적는다 — 검증 없이 선택하는 자리가 있으면 구현 전에 Manager 에 보고한다(새 가드는 Manager 결정). | evidence §2 끝 항목(코드 경로 확인, 위조 주입 시험 미실행). 순수 함수 수준의 B8 은 더 이상 「앞선 위조 목표」 를 거부하지 않으므로, 그 몫이 호출자 검증에 있음을 못 박아야 한다 |
 
@@ -18,7 +18,7 @@
 - 해석할 수 없는 ratchet level 은 계속 `ErrRecoveryIdentity`.
 - 래더(RatchetLevel 늘 NONE): rung 이 활성이면 rung 비교만. 둘 다 rung 미활성이면 D1 · D2 가 적용되지 않아 다음 라인이 다르면 지금처럼 B8 거부(a078 `TestEqualStageWithDifferentDerivedLinesIsStillRefused` 유지, 설계 시험 6 이 그대로 성립 — r1 P2-1).
 - 보호선 · 고점이 저장 후보보다 낮은 재계산 후보는 고르지 않는다(마지막 두 갈래 불변 — r1 순수 전수 104,976 쌍에서 선택 결과가 두 후보보다 낮은 경우 0). 목표 후퇴 + 보호선/고점 상승 = ambiguous(격리).
-- **바뀌는 한 모양(r1 P2-2)**: 같은 단계에서 목표만 후퇴하고 보호선 · 고점이 같은 쌍은 전에는 B8 격리(경보)였고, 이제는 stage < 0 → 저장 후보 선택 → `recordExitJudgementTx` 가 `EffectiveSourceSaved` 로 그 주기 발의를 버림(exit_state.go L577-580, 경보 없음). 생산 도달 경로를 코드로 찾지 못함: 엔진 입력 고점 = 저장 line 고점(평탄화 대조 exit_snapshot.go L701-705), taken 은 줄지 않음(apply_hook.go L438), 재편입은 snapshot 을 NULL 로 지움(apply_hook.go L733-736). 관측기 둘의 동시 판정이면 한 주기만 가능(추정) — 다음 주기는 일관된 입력으로 다시 판정. 이는 다른 축의 stage < 0(rung 후퇴 등)과 같은 기존 의미론이다. 위조된 앞선 저장 line 은 판정 tx 에서 derivation 이 선택 전에 거부하므로 이 경로로 손절을 삼키지 못함(시험 10).
+- **바뀌는 한 모양(r1 P2-2)**: 같은 단계에서 목표만 후퇴하고 보호선 · 고점이 같은 쌍은 전에는 B8 격리(경보)였고, 이제는 stage < 0 → 저장 후보 선택 → `recordExitJudgementTx` 가 저장 후보를 채택하고(exit_state.go L570-573) 그 주기 발의를 버림(L583-586 `judgement.Proposal = nil`, 경보 없음). 생산 도달 경로를 코드로 찾지 못함: 엔진 입력 고점 = 저장 line 고점(평탄화 대조 exit_snapshot.go L701-705), taken 은 줄지 않음(apply_hook.go L438), 재편입은 snapshot 을 NULL 로 지움(apply_hook.go L733-743, `effective_snapshot_json=NULL` L740). 관측기 둘의 동시 판정이면 한 주기만 가능(추정) — 다음 주기는 일관된 입력으로 다시 판정. 이는 다른 축의 stage < 0(rung 후퇴 등)과 같은 기존 의미론이다. 위조된 앞선 저장 line 은 `workingSet` 의 decode → validate(derivation, exit_snapshot.go L182)에서 `stored_snapshot_corrupt` 격리 + 경보로 막혀 선택에 가지 않음(시험 10). **a220 뒤 이 경로의 방어는 derivation 한 겹뿐**이다 — HEAD 에선 B8 이 같은 위조를 시끄럽게 격리했지만, derivation 이 없으면 매 주기 saved_monotone 으로 손절이 조용히 사라진다(r2 실측 M9). 그래서 시험 10 은 「시끄러운 거부」 를 단언한다.
 - 평가기 · 엔진 · 저널 · a218 술어 · 스키마 · config 무변경.
 
 ### 바뀌는 동작(토글 무관)
@@ -55,17 +55,20 @@
 
 저널 · 엔진(합성 값, 실계좌 없음 — evidence 탐침 하네스 재사용):
 9. 엔진 E1(N2, 토글 OFF): 격리 0, 3 주기 부분익절 4 주 무장, 이후 보호선 아래 관측에서 손절 무장(C6 의 기존 한 주기 지연은 대조로 같이 고정 — 수리가 늘리지 않음). 토글 ON(a218)도 같은 결과.
-10. 위조: 판정 tx 에서 평가기 출력과 다른 저장 line(예: NextTarget 만 앞당긴 것)이 선택 전에 거부되어 그 line 이 채택되지 않음(D4). 재계산 후보에는 **손절 발의**를 넣어 위조된 앞선 저장 line 이 손절을 삼키지 않음을 단언(r1 P2-2). 픽스처 주의(r1 P3-4): `finishIDs` 는 NextTarget · NextProtection 을 해시에 넣지 않지만 `OutputDigest` 검사(exit_snapshot.go L191-198)가 먼저 막으므로, derivation 검증을 재려면 위조 JSON 의 digest 를 `snapshotOutputDigest` 로 다시 봉하고(엔진 경로면 평탄화 열 `next_target` · `next_protection` 도 맞춤) 그래야 M9 가 의미를 가진다.
+10. 위조(r2 P2-A 로 재정의): N2 픽스처 1 · 2 주기 뒤 저장 line 의 NextTarget 만 앞당기고(예: 99999) digest 를 `snapshotOutputDigest` 로 다시 봉하고 평탄화 열 `next_target` · `next_protection` 도 맞춘 다음, 보호선 · 초기 손절 아래 관측(69000 · 67000):
+    - 엔진 판: `stored_snapshot_corrupt` 격리 + 경보, saved_monotone 이벤트 0, 발의 0(위조가 있으면 손절도 안 나간다 — 시끄러운 정지, 기존 동작). 「손절 무장」 을 기대하지 않는다.
+    - 저널 판: `RecordExitJudgement` 가 `ErrExitSnapshotCorrupt` 를 내고 무장 0.
+    - M9(exit_snapshot.go L182 derivation 무력화)는 「격리 0 · 경보 0 · 조용한 saved_monotone」 으로 바뀌어 이 시험이 잡아야 한다. validate 순서는 derivation(L182)이 먼저, OutputDigest(L191)가 뒤 — digest 재봉인은 M9 에서 digest 가 대신 잡지 않게 하기 위한 픽스처 전제.
 11. 엔진 E2(N2b) · E3(N2c 10 → 7) → 격리 0 · 손절 무장. E3b(10 → 8) 결과 불변. **토글 ON 판도**(r1 P2-4): N2b · N2c ON 에서 격리 0 · 보호선 ≥ OFF · 손절 무장.
-11b. 남는 결함 고정(r1 P2-3): 엔진 E4 — RATCHET BE · taken 0 · r < 1.0 에서 추가 매수로 본전 끝자리가 오르는 수량 쌍 → 지금처럼 격리 + 경보(조용하지 않음). 이 시험은 비목표의 현재 동작을 못 박는 것이고, 뒤에 고치면 뒤집힌다(issues).
-12. 재판정: 개정 2 로 기록된 N2 격리 행 → 개정 3 빌드가 한 번 재판정 → 선택기 개정 원인으로 해제 + 같은 tx 판정 기록, 그 주기 관측가가 보호선 아래면 손절 무장.
+11b. 남는 결함 고정(r1 P2-3): 엔진 E4 — RATCHET BE · taken 0 · r < 1.0 에서 추가 매수로 본전 끝자리가 **오르는** 수량 쌍(r2 P3-5: `experiments/be-by-quantity.txt` 기준 6 → 7 — 진입 70000 · 손절 68000 · 6 주, 71700 뒤 BUY 1, 71750 관측; 내려가는 쌍은 보호선 max 로 격리가 안 남) → 지금처럼 격리 + 경보(조용하지 않음). 이 시험은 비목표의 현재 동작을 못 박는 것이고, 뒤에 고치면 뒤집힌다(issues).
+12. 재판정: 개정 2 로 기록된 N2 격리 행 → 개정 3 빌드가 한 번 재판정 → 선택기 개정 원인으로 해제 + 같은 tx 판정 기록, 그 주기 관측가가 보호선 아래면 손절 무장. 관측은 두 판: 보호선 아래(69000 → 해제 · 손절) **그리고** 1.0R 을 넘는 값(72300 → 해제 · 부분익절) — 69000 만으로는 D1(M1)을 재지 못한다(r2 P3-6).
 13. 회귀: a078 · a084 · a150 · a218 · a219 선택 시험 그대로 통과(특히 `TestA218RatchetBreakevenStageCommitsWithoutTheFloor` · `TestA218RatchetPartialCrossingMatchesOff` · `TestA219USRatchetBreakevenStageCommitsWithoutTheFloor`).
 
 ## 변이 원장
 
 M1 D1 하위 단계 비교 제거(level 같으면 0) · M2 빈 NextTarget 순서 뒤집기 · M3 NextTarget 비교 방향 뒤집기 · M4 D2 의 HALF_RISK 조건을 「모든 level」 로 넓힘 ·
 M5 D2 조건 제거(원래 B8) · M6 HALF_RISK → BREAKEVEN 으로 바꿈 · M7 개정 상수 2 로 되돌림 · M8 하위 단계를 rung 활성 쌍에도 적용 ·
-M9 D4 위조 탐지: 판정 tx 의 저장 line derivation 검증 무력화(시험 10 이 잡아야 함 — digest 재봉인 픽스처 전제) · M10 D1 의 NONE 제외 제거(래더에도 하위 단계 — 시험 6 이 잡아야 함) · M11 D1 비교 오류 갈래 제거(도달 불가 — 동등 예상, 원장에 사유). 각 변이는 사본 하네스 · 무변이 대조군 GREEN · 실제 worktree 불변.
+M9 D4 위조 탐지: 판정 tx 의 저장 line derivation 검증 무력화(시험 10 이 잡아야 함 — digest 재봉인 픽스처 전제) · M10 D1 의 NONE 제외 제거(래더에도 하위 단계 — 시험 6 이 잡아야 함) · M11 D1 비교 오류 갈래 제거(도달 불가 — 동등 예상, 원장에 사유) · M12 D2 의 양쪽 rung 미활성 조건 제거(래더 rung 활성 쌍 + HALF_RISK 위조 — 순수 시험으로 잡을 것, r2 P3-3). 각 변이는 사본 하네스 · 무변이 대조군 GREEN · 실제 worktree 불변.
 
 ## 배포(사용자 승인 범위)
 

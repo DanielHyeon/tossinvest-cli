@@ -1,0 +1,37 @@
+package engine_test
+
+import (
+	"context"
+	"fmt"
+	"testing"
+
+	"github.com/JungHoonGhae/tossinvest-cli/internal/obs"
+)
+
+// 시험 12 탐침: 개정 2 로 찍힌 N2 격리 행(관측 72100 에서 생긴 것)을 개정 3 빌드가 재판정.
+func TestR2Rejudge(t *testing.T) {
+	for _, second := range []float64{72300, 69000} {
+		ctx := context.Background()
+		h := a218Harness(t, false, nil)
+		p := h.entry("005930", "10", "70000", "68000", "70000")
+		a218Cycle(t, h, "005930", 71700)
+		a218Cycle(t, h, "005930", 71800)
+		if _, err := h.journal.QuarantineExitSnapshot(ctx, p.ID, p.InstanceSeq, "ambiguous_recovery",
+			"exitpolicy: recovery candidate identity mismatch: equal policy stage has different derived next lines"); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := openRaw(t, h).ExecContext(ctx, `UPDATE exit_snapshot_quarantines SET selector_revision=2 WHERE position_id=?`, p.ID); err != nil {
+			t.Fatal(err)
+		}
+		before := len(h.submit.places)
+		c := a218Cycle(t, h, "005930", second)
+		_, active, _ := h.journal.ActiveExitSnapshotQuarantine(ctx, p.ID, p.InstanceSeq)
+		s := h.state(p.ID)
+		var placed []string
+		for _, pl := range h.submit.places[before:] {
+			placed = append(placed, fmt.Sprintf("%s x%v", pl.Intent.Side, pl.Intent.Quantity))
+		}
+		t.Logf("second=%v proposed=%d places=%v active=%v hw=%s base=%s pending=%s err=%v alertsQ=%d",
+			second, c.Proposed, placed, active, s.HighWater, s.Baseline, s.PendingAction, c.Err, h.alerts.count(obs.EventExitSnapshotQuarantined))
+	}
+}

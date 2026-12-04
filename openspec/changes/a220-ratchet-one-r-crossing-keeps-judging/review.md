@@ -16,3 +16,20 @@
 | P3-4 | M9 픽스처 함정(OutputDigest 재봉인 · 평탄화 열)이 design 에 없음 | 수용: 시험 10 에 기술 |
 | P3-5 | spec delta 가 기존 요구사항과 모순 없음 | 확인 — 조치 없음 |
 
+## proposal-freeze r2 (2026-12-04, 별도 적대적 리뷰어, HEAD 98749263c — 마지막 회차)
+
+판정: freeze 가능, P1 0 · P2 1 · P3 6. NONE 한정 D1 · D2 를 사본에 직접 구현해 잼(`analysis/review/r2/d1d2-none.diff`): `TestA220Sweep` 거부 1,048 → 120(전부 BE 같은 목표 · 본전 상승), r1 전수 104,976 쌍 lowered 0, 래더 rung 미활성 다른 목표 · 다른 보호선 모두 거부(r1 P2-1 닫힘), 엔진 E1 · E1b · E2 · E2on · E3 · E3on 격리 0 · 손절 무장, ON 보호선 ≥ OFF, 회귀 선택 시험 ok(예상 실패 1). 원문 `analysis/review/r2/`.
+
+| # | 지적 | Manager 처분 |
+|---|---|---|
+| P2-A | 시험 10 의 「손절 무장 · 손절을 삼키지 않음」 은 생산에서 참이 될 수 없음 — 위조는 workingSet 의 derivation(exit_snapshot.go L182)에서 `stored_snapshot_corrupt` 격리 + 경보로 막혀 손절도 안 나감; derivation 을 끄면(M9) 조용한 saved_monotone 으로 손절이 끝없이 사라짐 — a220 뒤 방어는 derivation 한 겹 | 수용: 시험 10 단언을 「시끄러운 거부(격리 + 경보 · saved_monotone 0 · 발의 0)」 와 저널 `ErrExitSnapshotCorrupt` 로 재정의, design 불변식에 「방어는 derivation 한 겹」 명시, issues |
+| P3-1 | file:line 오기(exit_state.go L577-580 → L570-573 · L583-586, apply_hook.go L733-736 → L733-743 · L740, validate 순서 derivation L182 → digest L191) | 수용: 정정 |
+| P3-2 | spec ADDED 요구사항 1 이 RATCHET NONE 을 포함, 요구사항 2 의 「뒤로 간 후보 기존대로」 가 바뀐 모양과 어긋남 | 수용: 요구사항 1 에 「둘 다 rung 미활성 · HALF_RISK 이상」, 요구사항 2 를 「목표 후퇴 + 다른 축 앞섬(엇갈림)」 으로 |
+| P3-3 | D2 가 D1 의 양쪽 rung 미활성 한정과 비대칭 — 래더 rung 활성 쌍 + level 위조가 순수 수준에서 통과 | 수용(완화 범위 좁히기, 새 가드 아님): D2 조건에 양쪽 rung 미활성, 변이 M12 |
+| P3-4 | tasks 4.1 M1~M9 · 3.1 6b/11b · issues task 없음 | 수용: tasks 정정, 4.5 issues 추가 |
+| P3-5 | 시험 11b 는 본전이 **오르는** 수량 쌍이어야 함(6 → 7) | 수용: design 에 픽스처 명시 |
+| P3-6 | 시험 12 를 69000 만으로 쓰면 D1(M1)을 못 잼 | 수용: 72300(1.0R 초과) 재판정 판 추가 |
+
+## Manager freeze (2026-12-04)
+
+r1 · r2 처분 반영 뒤 freeze. P1 0(두 회차). 리뷰 회차 상한(2) 도달 — 이후 설계 변경은 구현 중 전제가 틀렸을 때만, 문서를 고치지 말고 Manager 에 보고.

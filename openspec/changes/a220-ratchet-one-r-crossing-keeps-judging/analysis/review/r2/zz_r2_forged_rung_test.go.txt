@@ -1,0 +1,17 @@
+package exitpolicy
+
+import "testing"
+
+func TestR2ForgedRungHalfRisk(t *testing.T) {
+	id := ladderIdentity(t)
+	for _, rung := range []int{NoRung, 0, 2} {
+		s := ladderRecoveryFixture(id, "a", "100", "110", rung)
+		s.RatchetLevel = LevelHalfRisk
+		s.finishIDs()
+		r := ladderRecoveryFixture(id, "b", "100", "110", rung)
+		r.NextProtection = "105"
+		r.finishIDs()
+		_, src, err := SelectRecoverySnapshot(&s, r)
+		t.Logf("ladder rung=%d saved level forged HALF_RISK (rec NONE/%q), diff NextProtection: src=%s err=%v", rung, r.RatchetLevel, src, err)
+	}
+}
