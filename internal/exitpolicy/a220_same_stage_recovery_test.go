@@ -170,7 +170,10 @@ func TestA220IdentityAndUnparseableInputsAreStillRefused(t *testing.T) {
 		"policy digest": func(l *ExitLineSnapshot) { l.Policy.Digest = "sha256:" + "c" + saved.Policy.Digest[len("sha256:")+1:] },
 		"entry":         func(l *ExitLineSnapshot) { l.EntryPrice = "101" },
 		"initial stop":  func(l *ExitLineSnapshot) { l.InitialStop = "91" },
-		"input digest":  func(l *ExitLineSnapshot) { l.InputDigest = "sha256:" + "c" + l.InputDigest[len("sha256:")+1:] },
+		// input digest 는 B4 가 두 후보 모두 있는지만 봄(관측이 다르면 값은 원래 다름 — 같음을 요구하지 않음).
+		// 그래서 축 변이가 아니라 「없음 · 형식 위반」 을 넣음(validateRecoverySnapshot 이 거부).
+		"input digest absent":    func(l *ExitLineSnapshot) { l.InputDigest = "" },
+		"input digest malformed": func(l *ExitLineSnapshot) { l.InputDigest = "sha256:zz" },
 	} {
 		recomputed := a220Line(t, "r7", LevelBreakeven, "105", "109", "112", "105")
 		mutate(&recomputed)
