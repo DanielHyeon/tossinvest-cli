@@ -274,3 +274,28 @@ c3 placed=[005930 SELL x10] rows=[stop] cancels=0 pending="BASELINE_BREACH_EXIT"
 - `python3 tools/logic-map/check_analysis.py --change a221-…` rc 0(required 7 · evidence complete).
 - `go test -tags tossos_testseams`: 3.3 에서 journal 추이 의존 22 + exitpolicy 전부 ok(`analysis/verify/pkg-tagged-3.3.txt`), 4.1 시험 추가 뒤 engine · journal · exitpolicy 재실행(`analysis/verify/seams-4.2.txt`).
 - 실행 안 함(범위 밖): 전체 `make test-seams`(./... 전부) · 무태그 `go test ./...` · `make gate` · `-race`. 4.3 리뷰 · 종결 · archive 는 지시대로 안 함.
+
+## 구현 적대 리뷰 · 처분 (4.3, Manager 처분 2026-12-04) — BLOCKER 0 · P1 0 · P2 0 · P3 4
+
+| 항목 | 처분 | 결과 |
+|---|---|---|
+| P3-1 다시 읽기의 쓰기 · 경보 갈래 중 전략 보호 불일치가 시험으로 고정되지 않음 | 시험 + 원장 R1 | `a221_reread_protection_internal_test.go`(태그) `TestA221AProtectionMismatchOnTheRereadHolds` 추가. 고정물: a150 전략 진입 포지션(보호와 일치하는 RATCHET exit), 일치 대조로 다시 읽기 성공 확인 → 원장 `exit_states.initial_stop` 을 바꿔 불일치(손상 아님 확인) → `rereadAfterClear` 무산 · 보호 경보 0 · 캠페인 래치(entry_blocked · version) 무변. R1 은 원장 3판 참조 |
+| P3-2 design D2b 전제(소유 모호 주문이 목록에서 조용히 빠짐) | Manager design 정정 `5d7c72f9e` | 시험 5b 근거와 일치 |
+| P3-3 `TestA221NoProposalCancelsNoSell` 이 HEAD 위험 동작을 가림 | 단언 + 주석 | 「이 주기 sell x10」 단언과 「HEAD 동작(a221 무관) — 후속 수리가 뒤집어야 함, issues I-A」 주석. check_analysis rc 0, required 7 그대로(5e 는 a221 이 더한 파일이라 FLM 대상 아님) |
+| P3-4 RECONCILE 하한 종목의 취소 직후 매도가능 | issues I-B | 관측 항목, 코드 수리 권하지 않음 |
+| 항목 2 발의 없는 보호 손절이 다른 intent 매도를 안 치움(HEAD) | issues I-A(사람 결정) | a221 범위 밖, 별도 change 후보 ①② |
+
+- **P3-1 고정물의 한계**: 전략 진입 포지션 + 익절 무장 · 같은 주기 종결 취소를 함께 갖춘 end-to-end 주기 고정물은 만들지 않음.
+  a150 고정물의 제출자(`a150Submitter`)는 취소를 접수 확정하지 않으므로 그 위에서는 첫 판 재확인까지 갈 수 없음.
+  그래서 무산을 판정하는 함수(`rereadAfterClear` — `judgeAfterClear` 가 거짓이면 재판정 0 · 첫 판 보류 행만 남음)를 직접 잼.
+- **Pre-Edit 과 다른 두 점**(표시를 `judgeAfterClear` 가 비움, 재판정 횟수 필드 없음)은 리뷰에서 문제없음으로 확인됨.
+- **원장 3판**(rev `4e1ed9aec`, `analysis/mutation/ledger-r3.json`):
+  - R1 은 CAUGHT 여야 함.
+  - R7(다시 읽기의 admittedFloorOverlay 생략) · R10(ExitEligible 검사 삭제)은 **동등 — 주기 안에서 바뀔 수 없는 입력**(Manager 처분).
+  - 실행 결과: 무변이 대조 GREEN 뒤 **R1 CAUGHT**(`TestA221AProtectionMismatchOnTheRereadHolds`), R7 · R10 SURVIVED(위 처분대로 동등).
+    첫 실행은 세션 종료로 중간에 끊겨 원장 파일이 없었고(실제 worktree `internal/` 은 HEAD 와 같음 확인), 남은 사본을 지우고 같은 rev 로 다시 돌림.
+- **검증**(HEAD `4e1ed9aec` + 이 문서 · issues.md 미커밋):
+  - engine `-run '^(TestA221|TestABreachDisplacesAnOutstandingTakeProfit|TestA220OneRCrossingKeepsJudging|TestA218Off|TestA163|TestA090R15)'` `-timeout 45m`
+    무태그 rc 0(PASS 51) · `-tags tossos_testseams` rc 0(PASS 53, 태그 시험 `TestA221AProtectionMismatchOnTheRereadHolds` 포함)(`analysis/verify/review-4.3.txt`).
+  - `make lint` · `openspec validate --strict` · `check_analysis` 모두 rc 0(required 7 · evidence complete).
+- tasks 4.3 은 gstack review 가 남아 체크하지 않음.
