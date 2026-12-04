@@ -314,3 +314,22 @@ c3 placed=[005930 SELL x10] rows=[stop] cancels=0 pending="BASELINE_BREACH_EXIT"
 | ADV-4 재판정 순서 · 시세 임대 만료 시 HEAD 동작(다음 주기 손절)으로 복귀 | 관찰 |
 | R7 동등 근거 문구 | 정정(위 「구현 적대 리뷰 · 처분」 의 R7 줄) |
 | 게이트 · 계약 편집(계약 시험 넷 · A218 골든 · A163 핀) | 유지 — 정당(리뷰어가 한 가지 이유 「취소 주기 손절」 로만 뒤집혔음을 확인) |
+
+## origin/main 병합 · 재정렬 (2026-12-04, 병합 `1924faaf4` = origin/main `c95e5c8dc` — a222 · a223 · a224 착지)
+
+- **선행**: `--record-landing` → `landed-commit.txt` = `4e1ed9aec`(커밋 `ae86012fb`), 그 뒤 `git merge --no-ff origin/main`.
+- **충돌 · 해소**:
+  - `exitloop.go` ObserveOnce 끝 — a221 `judgeAfterClear` 와 a222 `pruneQuoteCurrencyWarned` 가 같은 자리. 둘 다 보존, 순서 순회 → judgeAfterClear →
+    pruneQuoteCurrencyWarned → reportSourceAge → settleUnobserved. 근거: 재판정 판은 markHeld 를 안 부르고 quoteCurrencyWarned 를 안 쓰므로 prune 이 읽는
+    held 집합은 두 순서에서 같음 → a221 「순회 바로 뒤」 · a222 「settleUnobserved 앞」 · a163 순서 셋을 모두 충족. judgeAfterClear 는 첫 판에서 a222
+    통화 대조를 통과한 같은 시세를 재사용함(통화 대조를 다시 돌리지 않음 — 같은 바이트라 판정 같음).
+  - PM yaml(`_registry.yaml` · `FEAT-TOS-009.yaml`) a221 · a222 · a223 · a224 Story 모두 보존, `docs/pm/generated/*` 는 생성기로 재생성(`--check` 통과).
+  - 그 밖(a218_giveback.go · exit_unobserved.go · exitloop_test.go · a220 시험 · obs/event.go)은 자동 병합.
+- **번들**: `check_analysis` rc 0 — base `412636f8d` → landed `4e1ed9aec` 창으로 required 7 · evidence complete. 착지 기록이 창을 a221 편집으로 묶으므로
+  병합으로 들어온 a222 의 ObserveOnce 분기는 a221 창 밖 → 번들 · BTM 재생성 불필요(재번호 0).
+- **원장 4판**(rev `1924faaf4`, `analysis/mutation/ledger-r4.json`): 전 변이 원문을 병합 트리에서 다시 셈 — M9 만 0회(a222 prune 두 줄이 호출과 a163 주석
+  사이에 들어옴), 나머지 원문 전부 1회. M9 첫 원문을 호출 줄만으로 바꿔(병합 전 rev `ae86012fb` 에서도 1회 · 같은 변이 결과 확인) 다시 돌림:
+  무변이 대조 GREEN → **M9 CAUGHT**(`TestA221TheReJudgementSitsBeforeTheCycleBooks`), 실제 worktree sha 시작 = 끝.
+- **검증**(`analysis/verify/merge-r4.txt`): engine `^(TestA221|TestA222|TestA223|TestABreachDisplacesAnOutstandingTakeProfit|TestA220OneRCrossingKeepsJudging|TestA218Off|TestA163|TestA090)`
+  `-timeout 45m` 무태그 rc 0(PASS 104 · FAIL 0) · 태그 rc 0(PASS 106 · FAIL 0); journal `TestA094|ClearsTheProposal|ReleaseCleared` 무태그 · 태그 rc 0(9개);
+  `make lint` rc 0 · `openspec validate --strict` valid · `check_analysis` rc 0.

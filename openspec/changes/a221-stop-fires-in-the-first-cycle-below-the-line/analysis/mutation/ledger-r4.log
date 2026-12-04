@@ -1,0 +1,11 @@
+HEAD 1924faaf43bbb97ffd3c6256d216e8b9f2953492
+worktree sha before {'internal/journal/exit_proposal_clears.go': '11e2ad68dabb1beb63e9292f0cb01e618c7925f24f013644052cc09afdfc8d48', 'internal/app/engine/exitloop.go': 'ed95f3a30e815b8895f41fc46eeb8fdc831d07afb0e01a95580a7754c09d8a01', 'internal/app/engine/exit_after_clear.go': 'fe975c58f628f726125b59d4ce90e28938aeba03e5a356838e5584dcbfe1459e'}
+copy mutcopy-2096550
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	115.377s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	12.793s
+control ok=True failed=[]
+--- FAIL: TestA221TheReJudgementSitsBeforeTheCycleBooks (0.01s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	193.391s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	26.980s
+M9 CAUGHT failed=['TestA221TheReJudgementSitsBeforeTheCycleBooks']
+worktree sha after {'internal/journal/exit_proposal_clears.go': '11e2ad68dabb1beb63e9292f0cb01e618c7925f24f013644052cc09afdfc8d48', 'internal/app/engine/exitloop.go': 'ed95f3a30e815b8895f41fc46eeb8fdc831d07afb0e01a95580a7754c09d8a01', 'internal/app/engine/exit_after_clear.go': 'fe975c58f628f726125b59d4ce90e28938aeba03e5a356838e5584dcbfe1459e'}

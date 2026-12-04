@@ -57,9 +57,10 @@ MUTANTS = [
     ("M8", "재확인의 허용식 판정 삭제(목록에서 빠짐만으로 참)", AFTER,
      "return err == nil && facts.Verdict.ClearsTheProposal()", "return err == nil && (true || facts.Verdict.ClearsTheProposal())"),
     ("M9", "재판정을 settleUnobserved 뒤로(치환 둘: 호출 삭제 + settleUnobserved 뒤에 넣음)", LOOP,
-     ["\to.judgeAfterClear(ctx, states, quotes, observation, &cycle)\n\t// a163: ",
+     # 첫 원문은 호출 줄만 — origin/main 병합(1924faaf4)으로 a222 prune 줄이 호출과 a163 주석 사이에 들어와 옛 원문이 0회가 됨.
+     ["\to.judgeAfterClear(ctx, states, quotes, observation, &cycle)\n",
       "\to.settleUnobserved(ctx, &cycle)\n\treturn cycle\n}"],
-     ["\t// a163: ",
+     ["",
       "\to.settleUnobserved(ctx, &cycle)\n\to.judgeAfterClear(ctx, states, quotes, observation, &cycle)\n\treturn cycle\n}"]),
     ("M10", "D2c 조건 삭제(발의 · 수량이 같아도 재판정)", AFTER,
      "\t\tif !ok || !rereadMoved(first, fresh) {", "\t\tif !ok {"),
