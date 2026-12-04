@@ -21,7 +21,7 @@
 ## 3. RED → GREEN
 
 - [x] 3.1 RED: design 시험 1~6 — `analysis/tdd/red.txt`.
-- [ ] 3.2 GREEN: D1~D4 최소 구현, 한글 주석.
+- [x] 3.2 GREEN: D1~D4 최소 구현, 한글 주석.
 - [ ] 3.3 편집 뒤 번들 재생성, engine(태그 포함 해당 범위) · official 시험.
 
 ## 4. 검증

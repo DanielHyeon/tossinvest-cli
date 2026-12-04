@@ -209,6 +209,10 @@ const (
 	// EventExitObservationOutage 가 critical 로 알림. 로그 줄은 SeverityOf 를 싣으므로 여기서 critical 타입을 쓰면
 	// 연속 시작 한 줄이 critical 표지를 닮.
 	EventExitPositionUnobserved EventType = "exit.position_unobserved"
+	// EventExitQuoteCurrencyMismatch 는 포지션 시장과 다른 알려진 통화(KRW · USD) 꼬리표가 붙었지만 숫자 규모가 맞아 그대로 판정한
+	// 시세의 경고 줄임(a222 — 포지션별 연속 구간마다 한 번). Normal — 등급표에 넣지 않음: 판정은 계속되므로 보호 상실이 아니고,
+	// 꼬리표 결함의 표지일 뿐임. 규모까지 엇갈린 시세는 판정하지 않고 EventExitPositionUnobserved(원인 quote_currency_mismatch)로 감.
+	EventExitQuoteCurrencyMismatch EventType = "exit.quote_currency_mismatch"
 	// EventExitSourceAge 는 판정된 포지션의 체결 나이 구간이 바뀐 순간의 줄임(a163 — 받은 시각 − 브로커 데이터 시각).
 	// Normal — 등급표에 넣지 않음: 보고이지 경보가 아니고, 판정은 이 값과 무관하게 받은 시각 기준으로 돎. 보고 토글이 켜졌을 때만 남.
 	EventExitSourceAge EventType = "exit.source_age"
