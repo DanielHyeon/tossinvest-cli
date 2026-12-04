@@ -27,7 +27,7 @@
 ## 4. 검증
 
 - [x] 4.1 변이 원장 — design 「변이 원장」 M1~M12.
-- [ ] 4.2 선택 시험 · `make lint` · `make test-seams` 해당 · strict · check_analysis.
+- [x] 4.2 선택 시험 · `make lint` · `make test-seams` 해당 · strict · check_analysis.
 - [ ] 4.3 구현 적대 리뷰 → gstack review.
 - [ ] 4.4 Manager 독립 검증.
 - [ ] 4.5 `issues.md`: BREAKEVEN 추가 매수 잔여(시험 11b, 본전 십진 반올림 후보) · a218 D3 (b) 「N2 는 OFF 와 같은 격리」 문장 낡음 · 부분익절 대기 중 돌파 주기의 한 주기 손절 지연(C6) · main spec 「개정이 다르면」 대 코드 「더 낮으면」(r1 P3-2) · 저장 line 방어가 derivation 한 겹(r2).
