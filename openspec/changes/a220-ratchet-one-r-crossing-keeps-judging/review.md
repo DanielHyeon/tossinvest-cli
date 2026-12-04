@@ -62,3 +62,19 @@ r1 · r2 처분 반영 뒤 freeze. P1 0(두 회차). 리뷰 회차 상한(2) 도
 | 적대적 X2 · X3 생존 | 변이 생존 | 기각 | 정직 출력 동등 |
 | 부분익절 다음 주기 한 주기 손절 지연 | 관찰 | issues | 기존 C6 와 같음 — `issues.md` |
 | 같은 단계 목표만 후퇴 쌍이 저장 후보를 조용히 유지 | 관찰 | 수용분 | design r1 P2-2 에서 이미 수용(시험 6b) |
+
+## 4.4 Manager 검증 (2026-12-04, HEAD `c7ce3e73c`) — PASS
+
+Manager 독립 검증 결과를 옮김(구현자가 다시 재지 않음).
+
+- **생산 diff**(`1e4ce6679..HEAD`): 판정을 바꾼 곳은 `internal/exitpolicy/recovery.go` 셋뿐. design D1~D3 과 일치.
+  - `SelectRecoverySnapshot` B8 조건: `halfRiskBreakEvenOnly` = 양쪽 NoRung ∧ 저장 HALF_RISK.
+  - `compareRecoveryStage` 하위 단계: NONE 제외, 빈 값이 앞, 십진 비교, 비교 오류는 반환.
+  - 개정 3.
+  - `internal/app/engine/a218_trailing_floor.go` 는 doc 주석 2 줄만 바뀜.
+- **분리 worktree 시험**: 검증 뒤 제거했고, 실제 worktree status 는 0 줄. exitpolicy 전체 ok, engine · journal 태그 선택 시험(`A220|Recovery|Quarantin|A218|A219|A084|A078`) ok.
+- **Manager 변이 2 개**: 둘 다 CAUGHT.
+  - D2 무력화(`false && HALF_RISK`): `TestA220HalfRiskBreakEvenDigitsDoNotQuarantine` · `TestA220ManualSellsInTheSameStageKeepJudging` 이 잡음.
+  - D1 십진 비교를 항상 0 으로: 순수 시험 4 개 · 엔진 시험 3 개가 잡음(`TestA220RevisionTwoQuarantineIsReJudgedAndReleased` 포함).
+- **구현 리뷰 처분 반영 확인**: M13 이 SURVIVED 에서 CAUGHT 로 바뀜, 시험 9 에 69000 둘째 주기가 들어감.
+- **판정**: PASS. 남은 위험은 `issues.md` I1~I5.
