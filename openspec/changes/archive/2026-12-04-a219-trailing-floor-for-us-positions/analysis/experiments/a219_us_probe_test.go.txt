@@ -1,0 +1,90 @@
+//go:build tossos_testseams
+
+package engine
+
+// a219 증거 탐침(저장소에 넣지 않음 — go test -overlay 로만 붙임). US 본전 값과, KR 검사만 뺀 하한 식이 US 소수 가격에서 내는 값을 잼.
+
+import (
+	"fmt"
+	"math/big"
+	"testing"
+	"time"
+
+	"github.com/JungHoonGhae/tossinvest-cli/internal/costs"
+	"github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy"
+	"github.com/JungHoonGhae/tossinvest-cli/internal/riskcalc"
+)
+
+var a219At = time.Date(2026, 12, 4, 15, 0, 0, 0, time.UTC)
+
+func a219Ratio(a, b string) string {
+	x, _ := new(big.Rat).SetString(a)
+	y, _ := new(big.Rat).SetString(b)
+	return new(big.Rat).Quo(x, y).FloatString(8)
+}
+
+func a219Scale(p, f string) string {
+	s, err := exitpolicy.ScaledPrice(p, f)
+	if err != nil {
+		panic(err)
+	}
+	return s
+}
+
+func TestA219ProbeUSBreakEven(t *testing.T) {
+	m := costs.DefaultModel()
+	for _, tc := range []struct{ entry, qty string }{
+		{"0.5123", "1"}, {"0.5123", "1000"}, {"1.37", "100"}, {"23.45", "3"}, {"23.45", "0.25"}, {"187.12", "1"}, {"187.12", "37"}, {"512.3", "2"},
+	} {
+		us, err := m.BreakEvenSellPrice(tc.entry, tc.qty, costs.MarketUS)
+		if err != nil {
+			t.Fatal(err)
+		}
+		kr, _ := m.BreakEvenSellPrice(tc.entry, tc.qty, costs.MarketKR)
+		fmt.Printf("BE entry=%s qty=%s US=%s (×%s) KR-rates=%s (×%s)\n", tc.entry, tc.qty, us, a219Ratio(us, tc.entry), kr, a219Ratio(kr, tc.entry))
+	}
+	be, _ := m.BreakEvenSellPrice("100", "1", costs.MarketUS)
+	// 교차점: watermark × 0.98 = 본전 → watermark = 본전 / 0.98
+	fmt.Printf("crossover watermark/entry = %s\n", a219Ratio(a219Scale(be, "1"), "98"))
+}
+
+// KR 검사만 뺀 모의 — 같은 managed 를 market "kr" 로 두되 US 가격 · US 본전을 넣어 나머지 식(무장 · 하한 · 두 비교)이 US 소수 가격에서 내는 값을 봄.
+func TestA219ProbeFloorOnUSPrices(t *testing.T) {
+	o := &ExitObserver{opts: ExitObserverOptions{TrailingFloor: true}}
+	for _, tc := range []struct{ name, entry, qty, high, quote, baseline string }{
+		{"wm+1.5% q+1.5% (BE 위 아님)", "23.45", "3", "23.80175", "23.80175", "22.2775"},
+		{"wm+2.5% q+2.3% (BE<q)", "23.45", "3", "24.03625", "23.98935", "22.2775"},
+		{"wm+2.13% q+2.125% (BE 바로 위)", "23.45", "3", "23.949485", "23.948313", "22.2775"},
+		{"wm+4.0% q+3.5% (본전 구간)", "23.45", "3", "24.388", "24.27075", "22.2775"},
+		{"wm+5.0% q+4.5% (고점×0.98)", "23.45", "3", "24.6225", "24.50525", "22.2775"},
+		{"wm+10% q+7% (고점×0.98 ≥ q? 아니오)", "23.45", "3", "25.795", "25.0915", "22.2775"},
+		{"wm+10% q+7.7% (하한≥관측가)", "23.45", "3", "25.795", "25.25", "22.2775"},
+		{"sub-dollar wm+3% q+2.5%", "0.5123", "1000", "0.527669", "0.5251075", "0.48"},
+		{"sub-dollar wm+6% q+5%", "0.5123", "1000", "0.543038", "0.537915", "0.48"},
+		{"high price wm+5% q+4%", "512.3", "2", "537.915", "532.792", "486.68"},
+	} {
+		m := a218Managed("kr", tc.entry, tc.high, tc.baseline)
+		m.position.Quantity = tc.qty
+		be, err := costs.DefaultModel().BreakEvenSellPrice(tc.entry, tc.qty, costs.MarketUS)
+		if err != nil {
+			t.Fatal(err)
+		}
+		wm, armed, err := trailingFloorWatermark(m, a218Quote(tc.quote))
+		if err != nil {
+			t.Fatal(err)
+		}
+		out := o.raiseTrailingFloor(m, a218Quote(tc.quote), be)
+		trail := a219Scale(wm, "0.98")
+		floor, _ := riskcalc.MaxDecimal(a219Scale(be, "1"), trail)
+		fmt.Printf("%-36s BE=%s wm=%s armed=%v trail=%s floor=%s quote=%s → baseline %s→%s raised=%v\n",
+			tc.name, be, wm, armed, trail, floor, tc.quote, tc.baseline, out.state.Baseline, out.trailing.raised)
+		us := m
+		us.position.Market = "us"
+		if got := o.raiseTrailingFloor(us, a218Quote(tc.quote), be); got.state.Baseline != tc.baseline || got.trailing.raised {
+			t.Fatalf("현재 HEAD: US 가 올라감 %s", got.state.Baseline)
+		}
+		marks := givebackMarksFor(m, a218Quote(tc.quote), a219At)
+		usMarks := givebackMarksFor(us, a218Quote(tc.quote), a219At)
+		fmt.Printf("%-36s giveback(kr-label)=%d giveback(us)=%d\n", "", len(marks), len(usMarks))
+	}
+}

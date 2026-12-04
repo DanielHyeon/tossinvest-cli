@@ -1,0 +1,14 @@
+# a219 1.4 — python3 tools/logic-map/check_analysis.py --change a219-trailing-floor-for-us-positions (2026-12-04, HEAD 8a488e848 + edit-surface 머리 갱신 미커밋, Go 무수정 — required 0; 번들 형식은 아래 보조 검사)
+[logic-map] a219-trailing-floor-for-us-positions: base 2a7fa2cadcff → working tree (no landed-commit.txt in HEAD) required 0 function(s) — judged at HEAD 8a488e848663
+[logic-map] a219-trailing-floor-for-us-positions: the target is the working tree, so this window also holds 5 commit(s) that landed after the base and every existing function they changed is required here too — `--record-landing` cannot narrow it: the working tree has uncommitted changes to tracked files — commit them first, because a recorded landing points at a commit and step 5 would then never compare those edits
+[logic-map] a219-trailing-floor-for-us-positions: evidence complete or diff-proven exempt
+rc=0
+
+# 보조: 게이트의 validate_target 을 pre-edit 번들 7 개에 직접 적용(held = 디스크 ast.json 한 번 읽음) — 형식 오류 수
+internal-app-engine--context.exitobserver errors 0 [] ('internal/app/engine/exitwiring.go', 'Context.ExitObserver')
+internal-app-engine--exitobserver.judge errors 0 [] ('internal/app/engine/exitloop.go', 'ExitObserver.judge')
+internal-app-engine--exitobserver.raisetrailingfloor errors 0 [] ('internal/app/engine/a218_trailing_floor.go', 'ExitObserver.raiseTrailingFloor')
+internal-app-engine--exitobserver.recordgivebackmarks errors 0 [] ('internal/app/engine/a218_giveback.go', 'ExitObserver.recordGivebackMarks')
+internal-app-engine--givebackmarksfor errors 0 [] ('internal/app/engine/a218_giveback.go', 'givebackMarksFor')
+internal-app-engine--testa218onlyatoggledkrjudgementtakesthefloor errors 0 [] ('internal/app/engine/a218_trailing_floor_internal_test.go', 'TestA218OnlyAToggledKRJudgementTakesTheFloor')
+internal-app-engine--trailingfloorwatermark errors 0 [] ('internal/app/engine/a218_trailing_floor.go', 'trailingFloorWatermark')

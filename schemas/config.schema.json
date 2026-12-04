@@ -113,7 +113,7 @@
           "default": false
         },
         "exit_trailing_floor": {
-          "description": "For KR positions only, raise the protective stop to max(cost-inclusive break-even, high water x 0.98) once the high water is at least +1.2% above the entry, and only while that floor is below the current price; also records the first 0.5/1.0/1.5/2.0% give-backs from the high water. Never lowers a stop. Defaults off; read once at engine start. Turning it on is a human decision and is recorded in the audit log.",
+          "description": "For KR and US positions, raise the protective stop to max(cost-inclusive break-even, high water x 0.98) once the high water is at least +1.2% above the entry (US also needs the high water at least 0.7% above the cost-inclusive break-even), and only while that floor is below the current price; also records the first 0.5/1.0/1.5/2.0% give-backs from the high water. Never lowers a stop. Defaults off; read once at engine start. Turning it on is a human decision and is recorded in the audit log.",
           "type": "boolean",
           "default": false
         },

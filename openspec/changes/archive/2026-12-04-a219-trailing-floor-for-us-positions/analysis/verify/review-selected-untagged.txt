@@ -1,0 +1,73 @@
+$ go test -count=1 -v -run 'TestA218|TestA219' ./internal/app/engine   (HEAD caccd3cf7, GOFLAGS 없음)
+=== RUN   TestA218OffJudgementsMatchTheHeadGolden
+--- PASS: TestA218OffJudgementsMatchTheHeadGolden (0.90s)
+=== RUN   TestA218TriggerBoundaryRaisesToTheBreakEven
+--- PASS: TestA218TriggerBoundaryRaisesToTheBreakEven (0.24s)
+=== RUN   TestA218FloorTracksTheStoredHighWater
+=== RUN   TestA218FloorTracksTheStoredHighWater/quote_2.9_pct_up
+=== RUN   TestA218FloorTracksTheStoredHighWater/quote_below_the_trigger
+=== RUN   TestA218FloorTracksTheStoredHighWater/floor_at_or_above_the_quote
+--- PASS: TestA218FloorTracksTheStoredHighWater (0.79s)
+    --- PASS: TestA218FloorTracksTheStoredHighWater/quote_2.9_pct_up (0.25s)
+    --- PASS: TestA218FloorTracksTheStoredHighWater/quote_below_the_trigger (0.26s)
+    --- PASS: TestA218FloorTracksTheStoredHighWater/floor_at_or_above_the_quote (0.28s)
+=== RUN   TestA218BreachOfTheCommittedFloorSellsInTheSameCycle
+--- PASS: TestA218BreachOfTheCommittedFloorSellsInTheSameCycle (0.28s)
+=== RUN   TestA218RungPromotionArmsWithoutTheFloorThenTheFloorCommits
+--- PASS: TestA218RungPromotionArmsWithoutTheFloorThenTheFloorCommits (0.28s)
+=== RUN   TestA218ProtectiveProposalCycleIsJudgedAsOff
+--- PASS: TestA218ProtectiveProposalCycleIsJudgedAsOff (0.55s)
+=== RUN   TestA218RatchetBreakevenStageCommitsWithoutTheFloor
+--- PASS: TestA218RatchetBreakevenStageCommitsWithoutTheFloor (0.27s)
+=== RUN   TestA218RatchetPartialCrossingMatchesOff
+    a218_trailing_floor_test.go:212: OFF quarantined=true (evidence3 N2)
+--- PASS: TestA218RatchetPartialCrossingMatchesOff (0.55s)
+=== RUN   TestA218RatchetHalfRiskAndPartialLockTakeTheFloor
+--- PASS: TestA218RatchetHalfRiskAndPartialLockTakeTheFloor (0.30s)
+=== RUN   TestA218ReapplyKeepsTheCommittedFloor
+--- PASS: TestA218ReapplyKeepsTheCommittedFloor (0.26s)
+=== RUN   TestA218GivebackMarksRecordEachFirstCrossingOnce
+--- PASS: TestA218GivebackMarksRecordEachFirstCrossingOnce (0.31s)
+=== RUN   TestA218GivebackFailureDoesNotTouchTheJudgement
+=== RUN   TestA218GivebackFailureDoesNotTouchTheJudgement/panic
+=== RUN   TestA218GivebackFailureDoesNotTouchTheJudgement/closed
+--- PASS: TestA218GivebackFailureDoesNotTouchTheJudgement (0.52s)
+    --- PASS: TestA218GivebackFailureDoesNotTouchTheJudgement/panic (0.26s)
+    --- PASS: TestA218GivebackFailureDoesNotTouchTheJudgement/closed (0.25s)
+=== RUN   TestA218GivebackMarksNothingWhenOff
+--- PASS: TestA218GivebackMarksNothingWhenOff (0.25s)
+=== RUN   TestA218TheProductionAssemblyReadsTheLoadedToggleAndOwnsTheHandle
+=== RUN   TestA218TheProductionAssemblyReadsTheLoadedToggleAndOwnsTheHandle/loaded=true
+=== RUN   TestA218TheProductionAssemblyReadsTheLoadedToggleAndOwnsTheHandle/loaded=false
+--- PASS: TestA218TheProductionAssemblyReadsTheLoadedToggleAndOwnsTheHandle (0.57s)
+    --- PASS: TestA218TheProductionAssemblyReadsTheLoadedToggleAndOwnsTheHandle/loaded=true (0.29s)
+    --- PASS: TestA218TheProductionAssemblyReadsTheLoadedToggleAndOwnsTheHandle/loaded=false (0.28s)
+=== RUN   TestA218StartupAuditsTheLoadedTrailingFloorToggle
+--- PASS: TestA218StartupAuditsTheLoadedTrailingFloorToggle (0.30s)
+=== RUN   TestA219USLadderBelowTheMarginMatchesOff
+--- PASS: TestA219USLadderBelowTheMarginMatchesOff (0.52s)
+=== RUN   TestA219USBoundaryRaisesToTheBreakEven
+--- PASS: TestA219USBoundaryRaisesToTheBreakEven (0.26s)
+=== RUN   TestA219USFloorTracksTheHighWater
+=== RUN   TestA219USFloorTracksTheHighWater/quote_under_the_high_water
+=== RUN   TestA219USFloorTracksTheHighWater/floor_equal_to_the_quote
+=== RUN   TestA219USFloorTracksTheHighWater/floor_above_the_quote
+--- PASS: TestA219USFloorTracksTheHighWater (0.74s)
+    --- PASS: TestA219USFloorTracksTheHighWater/quote_under_the_high_water (0.26s)
+    --- PASS: TestA219USFloorTracksTheHighWater/floor_equal_to_the_quote (0.25s)
+    --- PASS: TestA219USFloorTracksTheHighWater/floor_above_the_quote (0.23s)
+=== RUN   TestA219USRatchetBreakevenStageCommitsWithoutTheFloor
+--- PASS: TestA219USRatchetBreakevenStageCommitsWithoutTheFloor (0.51s)
+=== RUN   TestA219USGivebackMarksStartOnlyAfterArming
+--- PASS: TestA219USGivebackMarksStartOnlyAfterArming (0.28s)
+=== RUN   TestA219USSubDollarBoundaryRaisesToTheBreakEven
+--- PASS: TestA219USSubDollarBoundaryRaisesToTheBreakEven (0.27s)
+=== RUN   TestA219OffLeavesUSPositionsAlone
+--- PASS: TestA219OffLeavesUSPositionsAlone (0.53s)
+=== RUN   TestA219MixedCycleUsesEachPositionsOwnBreakEven
+--- PASS: TestA219MixedCycleUsesEachPositionsOwnBreakEven (0.32s)
+=== RUN   TestA219DeploymentMomentPutsTheFloorJustUnderTheQuote
+--- PASS: TestA219DeploymentMomentPutsTheFloorJustUnderTheQuote (0.29s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	10.096s
+rc=0

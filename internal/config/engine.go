@@ -66,7 +66,8 @@ type Engine struct {
 	// 기본 꺼짐 — 키 없음 · 명시 false 는 꺼짐이고 꺼짐 = a197 이전 동작(조회 0 · 취소 0 · park 0). 엔진은 기동 때만 읽고, 켜는 것은 사람임.
 	// omitempty: 꺼져 있으면 `tossctl config show` 출력 바이트가 편집 전과 같음.
 	CancelExternalOppositeBuy bool `json:"cancel_external_opposite_buy,omitempty"`
-	// ExitTrailingFloor 는 KR 포지션의 고점 추적 손절 하한을 켬(a218 design D6 — +1.2% 부터 max(비용 포함 본전, 고점 × 0.98)).
+	// ExitTrailingFloor 는 KR · US 포지션의 고점 추적 손절 하한을 켬(a218 design D6 — +1.2% 부터 max(비용 포함 본전, 고점 × 0.98);
+	// US 는 a219 부터, 고점이 본전 × 1.007 이상이어야 무장).
 	// 기본 꺼짐 — 키 없음 · 명시 false 는 꺼짐이고 꺼짐 = a218 이전 동작(하한 · 재평가 · 눌림 기록 0). 엔진은 기동 때만 읽고, 켜는 것은 사람임.
 	// exit_policy 블록 밖이라 콘솔의 공통 정책 저장(값 범위 교체)이 이 키를 바꾸지 않음. omitempty: 꺼져 있으면 config show 바이트 무변.
 	ExitTrailingFloor bool `json:"exit_trailing_floor,omitempty"`

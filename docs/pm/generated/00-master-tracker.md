@@ -166,6 +166,7 @@
     - STORY-TOS-a216 — 콘솔에서 고른 공통 익절·보호 정책이 config 에 저장되어 다음 엔진 기동에 닿고, 화면은 콘솔 선택 · 다음 기동 값 · 실행 중 엔진 값을 함께 보여 준다 [archived] → `a216-common-exit-policy-selection-reaches-the-engine`
     - STORY-TOS-a217 — 직접 산(외부 편입) 종목의 열린 포지션에 고른 익절 정책을 진입가 · 고점 · 이미 한 익절을 유지한 채 다시 적용하고, 보호선은 명시 승인 없이 내려가지 않는다 [archived] → `a217-reapply-policy-to-open-positions`
     - STORY-TOS-a218 — KR 의 모든 열린 포지션에서 고점을 따라 올라가는 손절 하한(비용 포함 본전 · 고점 대비 2.0%)을 정책 identity 를 바꾸지 않는 엔진 overlay 로 두고, a150 floor 보류가 손절을 늦추거나 익절을 잃는 결함을 고친다 [archived] → `a218-raise-stop-line-for-all-positions`
+    - STORY-TOS-a219 — a218 추적 하한 · 눌림 기록을 US 포지션에도 두되, US 는 watermark 가 비용 포함 본전 × 1.007 이상일 때만 무장해 본전 바로 아래 0 틈 손절을 피한다 [archived] → `a219-trailing-floor-for-us-positions`
   - FEAT-TOS-012 — Mobile and service API [active]
     - STORY-TOS-a051 — Add a mobile-ready HTTP API daemon [archived] → `a051-add-httpapi-daemon`
     - STORY-TOS-HTTP2-BODYLESS — Accept bodyless HTTP/2 API reads [archived] → `fix-http2-bodyless-reads`

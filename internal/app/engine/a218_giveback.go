@@ -2,7 +2,7 @@ package engine
 
 // a218 design D5 — 추적 하한 이후의 눌림 첫 통과 기록(결정 ④ — 토글 참일 때만, 정보성 동반 표, 판정 tx 밖).
 //
-// 무장(D1 과 같은 식)된 KR 포지션에서 giveback = (watermark − 관측가) / watermark 가 0.5 · 1.0 · 1.5 · 2.0% 를 처음 지날 때 한 행씩.
+// 무장(D1 과 같은 식 — US 는 본전 × 1.007 여유까지, a219)된 KR · US 포지션에서 giveback = (watermark − 관측가) / watermark 가 0.5 · 1.0 · 1.5 · 2.0% 를 처음 지날 때 한 행씩.
 // 주기 끝(settleUnobserved 뒤) 한 번, 전용 핸들(busy 50 ms)로 한 tx — 바쁘면 그 주기를 버리고 다음 주기에 다시 시도함.
 // 실패 · 패닉은 이 함수 안에서 거두고 로그 한 줄(가격 · 수량 없음) — 판정 · 무장에 영향 0. W 2.0% 로 팔리기 전의 0.5 · 1.0 · 1.5% 첫 통과가
 // 나중에 W 를 좁힐지의 근거가 됨(넓힐지는 판단 불가 — 팔린 뒤 경로가 없음).
@@ -31,12 +31,14 @@ type givebackKey struct {
 	bp            int
 }
 
-// givebackMarksFor 는 포지션 하나의 이번 관측에서 지난 눌림 임계를 냄(순수 함수 — KR · 무장 · 계산 실패면 없음).
-func givebackMarksFor(m managed, quote observedQuote, at time.Time) []journal.GivebackMark {
-	if market, err := clock.ParseMarket(m.position.Market); err != nil || market != clock.MarketKR {
+// givebackMarksFor 는 포지션 하나의 이번 관측에서 지난 눌림 임계를 냄(순수 함수 — KR · US 아님 · 무장 전 · 계산 실패면 없음).
+// breakEven 은 US 무장 여유 판정에만 씀(KR 은 빈 값 — 하한과 같은 trailingFloorWatermark 를 부름, a219 D2).
+func givebackMarksFor(m managed, quote observedQuote, breakEven string, at time.Time) []journal.GivebackMark {
+	market, err := clock.ParseMarket(m.position.Market)
+	if err != nil || (market != clock.MarketKR && market != clock.MarketUS) {
 		return nil
 	}
-	watermark, armed, err := trailingFloorWatermark(m, quote)
+	watermark, armed, err := trailingFloorWatermark(m, quote, breakEven, market)
 	if err != nil || !armed {
 		return nil
 	}
@@ -93,7 +95,15 @@ func (o *ExitObserver) recordGivebackMarks(ctx context.Context, g *givebackCycle
 		if observedAt.IsZero() {
 			observedAt = g.at
 		}
-		for _, mark := range givebackMarksFor(m, quote, observedAt) {
+		// US 무장은 본전 × 1.007 을 요구함 — judge 와 같은 입력(시장 · 수량 · 진입가)으로 본전을 다시 계산함(순수 계산, a219 D2).
+		// 계산이 실패한 US 포지션은 이번 주기 기록하지 않음. KR 은 본전을 계산하지도 요구하지도 않음(KR 결과 a218 그대로).
+		breakEven := ""
+		if market, err := clock.ParseMarket(m.position.Market); err == nil && market == clock.MarketUS {
+			if breakEven, err = o.breakEven(m); err != nil {
+				continue
+			}
+		}
+		for _, mark := range givebackMarksFor(m, quote, breakEven, observedAt) {
 			if !o.givebackMarked[givebackKeyOf(mark)] {
 				fresh = append(fresh, mark)
 			}

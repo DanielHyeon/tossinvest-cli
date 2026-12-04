@@ -1,0 +1,18 @@
+# a219 1.3 (d) 주석 줄 · gate ⑤ 함수 범위 탐침 — worktree HEAD c342ea0df(Go 소스 = base 2a7fa2cad 와 같은 바이트)
+# 함수 범위 = check_analysis.go_functions(tools/logic-map --list), 훅 = git diff --no-index --unified=0 --inter-hunk-context=0, 판정 = check_analysis.intersects
+- 파일 머리 주석(하한): internal/app/engine/a218_trailing_floor.go:3 replace — 옛 줄 `// a218 — KR 의 모든 관리 포지션에 고점을 따라 올라가는 손절 하한을 판정 입력에 겹침(engine overlay,` · 훅 [(3, 1, 3, 1)] → 요구 함수 없음
+- const 블록에 새 상수(본전 여유): internal/app/engine/a218_trailing_floor.go:22 insert — 옛 줄 `trailingFloorKeep = "0.98"` · 훅 [(22, 0, 23, 2)] → 요구 함수 없음
+- raiseTrailingFloor doc 주석: internal/app/engine/a218_trailing_floor.go:66 replace — 옛 줄 `// raiseTrailingFloor 는 KR 추적 하한을 판정 입력 보호선에 겹침(design D1). 토글 거짓 · 격리` · 훅 [(66, 1, 66, 1)] → 요구 함수 없음
+- trailingFloorWatermark doc 주석: internal/app/engine/a218_trailing_floor.go:113 replace — 옛 줄 `// trailingFloorWatermark 는 watermark = max(저장 고점, 관측가) 와 무장 여부(waterm` · 훅 [(113, 1, 113, 1)] → 요구 함수 없음
+- 눌림 파일 머리 주석: internal/app/engine/a218_giveback.go:5 replace — 옛 줄 `// 무장(D1 과 같은 식)된 KR 포지션에서 giveback = (watermark − 관측가) / watermark 가 ` · 훅 [(5, 1, 5, 1)] → 요구 함수 없음
+- givebackMarksFor doc 주석: internal/app/engine/a218_giveback.go:34 replace — 옛 줄 `// givebackMarksFor 는 포지션 하나의 이번 관측에서 지난 눌림 임계를 냄(순수 함수 — KR · 무장 · 계산` · 훅 [(34, 1, 34, 1)] → 요구 함수 없음
+- givebackCycle 필드 주석(타입 선언): internal/app/engine/a218_giveback.go:63 replace — 옛 줄 `// judged 는 판정에 들어간 포지션 id → 그 판정이 쓴 시세임(시세 없음 · 만료로 건너뛴 포지션은 없음).` · 훅 [(63, 1, 63, 1)] → 요구 함수 없음
+- recordGivebackMarks doc 주석: internal/app/engine/a218_giveback.go:69 replace — 옛 줄 `// recordGivebackMarks 는 이번 주기의 새 눌림 첫 통과를 전용 핸들로 한 번에 씀(ObserveOnce 의` · 훅 [(69, 1, 69, 1)] → 요구 함수 없음
+- ExitObserverOptions 필드 주석(타입 선언): internal/app/engine/exitloop.go:265 replace — 옛 줄 `// TrailingFloor 는 KR 추적 손절 하한 토글임(a218 design D6, 기본 false = 하한 · 재평가` · 훅 [(265, 1, 265, 1)] → 요구 함수 없음
+- judge 본문 안 주석: internal/app/engine/exitloop.go:1072 replace — 옛 줄 `// a218 D1: KR 추적 하한 — 본전이 계산된 뒤에만, 토글 거짓 · 재판정 주기면 무동작.` · 훅 [(1072, 1, 1072, 1)] → 요구 함수 ['ExitObserver.judge(1034-1081)']
+- 함수 사이 빈 줄 뒤에 새 함수 삽입(raiseTrailingFloor 끝 } 다음 빈 줄): internal/app/engine/a218_trailing_floor.go:112 insert — 옛 줄 `` · 훅 [(112, 0, 113, 3)] → 요구 함수 ['ExitObserver.raiseTrailingFloor(68-111)']
+- 파일 끝(마지막 함수 } 뒤)에 새 함수 삽입: internal/app/engine/a218_giveback.go:164 insert — 옛 줄 `}` · 훅 [(164, 0, 165, 3)] → 요구 함수 ['Context.givebackMarksHandle(149-164)']
+- doc 주석 바로 위(빈 줄 자리)에 새 함수 삽입 — trailingFloorWatermark doc 앞: internal/app/engine/a218_trailing_floor.go:111 insert — 옛 줄 `}` · 훅 [(112, 0, 113, 3)] → 요구 함수 ['ExitObserver.raiseTrailingFloor(68-111)']
+- Context.ExitObserver 본문 안 주석(토글 배선): internal/app/engine/exitwiring.go:362 replace — 옛 줄 `// a218 D6 · D5: KR 추적 하한 토글 · 눌림 기록 전용 핸들(토글 참일 때만 엶) · 그 실패 줄 싱크 — 기` · 훅 [(362, 1, 362, 1)] → 요구 함수 ['Context.ExitObserver(319-373)']
+- 양성 대조군: raiseTrailingFloor 본문 한 줄: internal/app/engine/a218_trailing_floor.go:73 replace — 옛 줄 `if market, err := clock.ParseMarket(m.position.Market); err != nil || ` · 훅 [(73, 1, 73, 1)] → 요구 함수 ['ExitObserver.raiseTrailingFloor(68-111)']
+- 양성 대조군: givebackMarksFor 본문 한 줄: internal/app/engine/a218_giveback.go:36 replace — 옛 줄 `if market, err := clock.ParseMarket(m.position.Market); err != nil || ` · 훅 [(36, 1, 36, 1)] → 요구 함수 ['givebackMarksFor(35-57)']

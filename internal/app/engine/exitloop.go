@@ -262,7 +262,7 @@ type ExitObserverOptions struct {
 	// NewID mints intent ids. Defaults to 128 bits of randomness.
 	NewID func() string
 
-	// TrailingFloor 는 KR 추적 손절 하한 토글임(a218 design D6, 기본 false = 하한 · 재평가 · 눌림 기록 0 = a218 이전 동작).
+	// TrailingFloor 는 KR · US 추적 손절 하한 토글임(a218 design D6, US 는 a219 부터 — 기본 false = 하한 · 재평가 · 눌림 기록 0 = a218 이전 동작).
 	// 생산 배선(Context.ExitObserver)이 로드된 설정으로 호출자 값과 무관하게 덮음. 기동 때만 읽음.
 	TrailingFloor bool
 	// GivebackMarks 는 a218 눌림 기록 전용 저널 핸들임(design D5 — busy 50 ms). 생산 배선이 토글 참일 때만 열어 넣음. nil 이면 기록 0.
@@ -1069,7 +1069,7 @@ func (o *ExitObserver) judge(ctx context.Context, m managed, quote observedQuote
 		o.alertRefused(ctx, m, err)
 		return nil
 	}
-	// a218 D1: KR 추적 하한 — 본전이 계산된 뒤에만, 토글 거짓 · 재판정 주기면 무동작.
+	// a218 D1 · a219 D1: KR · US 추적 하한 — 본전이 계산된 뒤에만(US 무장은 그 본전 × 1.007 도 요구), 토글 거짓 · 재판정 주기면 무동작.
 	m = o.raiseTrailingFloor(m, quote, breakEven)
 
 	switch m.state.PolicyKind {
