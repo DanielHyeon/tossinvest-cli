@@ -98,6 +98,7 @@ AST(branches 4 · returns 1): 호출 L237 `runExternalBuyStage` · L239 `flushUn
 | a197 `runExternalBuyStage` · `handleExternalBuy` · `readExternalBuyRows` · `externalBuyItemCurrent` · `pickExternalBuyItem` | a197_external_opposite_buy.go | 무편집 — 단 §7 Q2 를 (나)로 고르면 판독 신호 한 줄 때문에 `readExternalBuyRows` 또는 `runExternalBuyStage` 가 편집 대상(번들 하나 추가) | (Q2 (나)일 때만) |
 | `noteUnblocked` | a207_unblock_notice.go L52- | 무편집 — §7 Q6 을 문구 수정으로 고르면 편집 대상 | (Q6 일 때만) |
 | `NewExitObserver` | exitloop.go L360- | 무편집(판독기 nil 허용 — 필수 검사 추가 안 함) | — |
+| `ExitObserver.applyFloor` | exitloop.go | **구현 때 편집으로 바뀜**: applyFloor 편집(넷째 반환값 applies) — 상세는 pre-edit.md(Manager Q1(b), 위 「무편집」 줄을 대체) | `function-logic/internal-app-engine--exitobserver.applyfloor/` |
 
 새 코드(새 파일, 예 `internal/app/engine/a225_sellable_cap.go`): 열 조건 · 대기열 넣기 · 주기 끝 단계(차례 고르기 → 원장 재확인 → 판독 → 정수화 · 기억) · 상한(소비) · warn 줄 · 정리.
 `externalBuyItemCurrent`(L92, M-3 재확인 판정식)는 **호출만** 재사용 후보(무편집).
