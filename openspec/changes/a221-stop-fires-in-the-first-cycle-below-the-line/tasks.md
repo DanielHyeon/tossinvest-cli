@@ -26,8 +26,8 @@
 
 ## 4. 검증
 
-- [ ] 4.1 변이 원장 M1~M7(+).
-- [ ] 4.2 선택 시험 · `make lint` · `make test-seams` 해당 · strict · check_analysis.
+- [x] 4.1 변이 원장 M1~M7(+).
+- [x] 4.2 선택 시험 · `make lint` · `make test-seams` 해당 · strict · check_analysis.
 - [ ] 4.3 구현 적대 리뷰 → gstack review.
 - [ ] 4.4 Manager 독립 검증.
 - [ ] 4.5 `issues.md`: R4(a150 admitted floor 띠 한 주기 보류, 운영 0) · 후보 D(δ 줄이기) · E(덮이지 않은 수량 먼저) · 운영 δ 재측정 방법.

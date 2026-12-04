@@ -225,3 +225,52 @@ r2 원문: `/tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8
 - **시험 쪽 정정(생산 판정 무관)**: 시험 8 고정물 단언 `records` 1→2(그 접근자는 판정된 포지션도 셈). 시험 7b 추가(M4).
 - **번들**: 편집 뒤 판으로 재생성(`analysis/harness/gen_flm_postedit.py` · `btm_coverage.py` 재측정). 분기 수 clearTheSymbol 17→18 · record 19→21 ·
   workingSet 31→29(a150 if 둘이 헬퍼로) · 나머지 무변, ReleaseClearedExitProposal return 2→1(익명 함수의 return 이 빠짐).
+
+## 변이 원장 4.1 (2026-12-04)
+
+하네스 `analysis/harness/mutation_ledger.py`(a220 이식 — 사본 하나 · 변이마다 원본 바이트 복원 sha 확인 · 무변이 대조 GREEN 먼저 · 실제 worktree
+sha 시작 = 끝 단언, 태그 `tossos_testseams`). 선택 시험 `^(TestA221|TestABreachDisplaces…|TestA220OneRCrossing…|TestA218Off…|TestA163|TestA090|TestA094|TestA084|TestA198)`,
+engine · journal.
+
+| id | 변이 | 1판(rev 3c53342c0) | 2판(rev cc5031ce7) | 잡은 시험(대표) |
+|---|---|---|---|---|
+| M1 | 재확인 삭제 | CAUGHT | — | 시험 1 · 1v · 12 · 13 · 계약 넷 |
+| M2 | 후보 A(첫 판 수량으로 무장) | CAUGHT | — | 시험 1(절반 체결 x8 · x9) · 5d · 13 |
+| M3 | 「그 밖의 원인 없음」 삭제 | CAUGHT | — | 시험 5 |
+| M4 | 재판정 판 재확인 억제 삭제 | CAUGHT | — | 시험 7b(주기 끝 표시 1) |
+| M5 | 첫 판 보류 기록 생략 | CAUGHT | — | 시험 6 · 12 · 5c · A163 |
+| M6 | workingSet 전체 재호출 | CAUGHT | — | 시험 5c |
+| M7 | 재확인 UnsettledOnSymbol 삭제 | CAUGHT | — | 시험 5 |
+| M8 | 재확인 허용식 삭제 | CAUGHT | — | 시험 5b(재확인 창) |
+| M9 | 재판정을 settleUnobserved 뒤로 | CAUGHT | — | 시험 14(AST 순서) |
+| M10 | D2c 삭제 | CAUGHT | — | 시험 5d |
+| M11 | D2d 삭제 | CAUGHT | — | 시험 7 · A163 |
+| M12 | D3-i 손상 무산 삭제 | CAUGHT | — | 시험 5c |
+| M13 | 다시 읽기의 세대 비교 삭제 | SURVIVED | SURVIVED | **동등** — `PositionID(account, market, symbol, seq)` 가 세대를 해시에 담음(journal/position_projection.go L446-452, 새 세대는 새 ID — position_adjustments.go L287-290). ID 로 찾은 행의 세대는 항상 같음; 비교는 방어로 남김 |
+| M14 | 재확인 「취소한 매도가 아직 목록에」 삭제 | SURVIVED | CAUGHT | `TestA221ACancelledSellStillWorkingKeepsTheHold`(새) |
+| M15 | 재확인 「첫 읽기에 없던 주문」 삭제 | SURVIVED | CAUGHT | `TestA221AnOrderAfterTheFirstReadKeepsTheHold`(새) |
+| M16 | 다시 읽기의 활성 격리 무산 삭제 | SURVIVED | CAUGHT | `TestA221AQuarantineAfterTheHoldStopsTheReJudgement`(새) |
+| M17 | 허용식에서 ORDERS_CLOSED 삭제(journal 공유) | CAUGHT | — | journal `TestA094TheClearReleasesAProposalWhoseOrdersClosedFirst` + engine 시험 1 |
+| M18 | 재판정 오류를 주기 오류로 안 올림 | SURVIVED | CAUGHT | `TestA221AReJudgementErrorIsTheCycleError`(새) |
+
+1판 생존 넷(M14 · M15 · M16 · M18)은 설계 시험 번호 밖, FLM 에서 찾은 갈래 — 새 파일 `a221_reread_guards_test.go` 의 시험 넷으로 못 박음.
+2판에서 각 변이가 낸 관측(`analysis/mutation/ledger-r2.json` evidence):
+- M14: 재판정 판이 이미 취소 접수한 그 매도에 취소를 한 번 더 보냄(cancels 2 — 가짜 제출자는 CANCEL attempt 를 원장에 안 남겨 ConfirmedCancelOf 가 「접수됨」 을 모름). 손절 0.
+- M15: **같은 주기에 손절 x10 이 첫 읽기 뒤 나타난 엔진 매도 1 주 위에 나감**(작업 중 매도 합 11 > 보유 10). 발의가 풀린 뒤 HEAD 다음 주기도
+  `!buy && !withPending` 로 그 매도를 건너뛰므로 같은 결과지만, a221 이 그것을 한 주기 앞당기지 않게 하는 갈래임 — 남은 위험 참조.
+- M16: **격리된 포지션에 손절 x10 이 나감**(재판정 대상 아닌 격리 — workingSet 이면 refused 로 판정 안 함). 다시 읽기의 격리 무산이 유일한 막이었음.
+- M18: 재판정 판의 작업 중 목록 읽기 실패가 주기 오류에서 사라짐(손절 0 은 같음).
+
+**남은 위험(보고 — 새 가드 아님)**: 발의가 풀린 뒤 판정은 다른 intent 의 작업 중 엔진 매도를 치우지 않고 손절을 냄(exitloop.go clearTheSymbol
+`if !buy && !withPending { continue }`, HEAD 동작). a221 은 이 갈래를 바꾸지 않았고, 재확인의 「첫 읽기에 없던 주문」 무산(M15)으로 a221 이 그 상황을
+같은 주기로 앞당기지는 않음. HEAD 동작 자체의 과매도 가능성은 a221 범위 밖 — Manager 판단 사항.
+실측(임시 탐침 시험, 커밋 안 함 — GREEN cc5031ce7 작업 트리, M15 시험과 같은 고정물에 c3 한 주기 더): `c2 placed=[] rows=[hold] cancels=1 |
+c3 placed=[005930 SELL x10] rows=[stop] cancels=0 pending="BASELINE_BREACH_EXIT"` — 다음 주기에 1 주 엔진 매도가 작업 중인 채 손절 10 주가 나감.
+
+## 검증 4.2 (2026-12-04)
+
+- `make lint` rc 0(gofmt · `go vet ./...` · `go vet -tags tossos_testseams ./...`).
+- `openspec validate a221-stop-fires-in-the-first-cycle-below-the-line --strict` rc 0.
+- `python3 tools/logic-map/check_analysis.py --change a221-…` rc 0(required 7 · evidence complete).
+- `go test -tags tossos_testseams`: 3.3 에서 journal 추이 의존 22 + exitpolicy 전부 ok(`analysis/verify/pkg-tagged-3.3.txt`), 4.1 시험 추가 뒤 engine · journal · exitpolicy 재실행(`analysis/verify/seams-4.2.txt`).
+- 실행 안 함(범위 밖): 전체 `make test-seams`(./... 전부) · 무태그 `go test ./...` · `make gate` · `-race`. 4.3 리뷰 · 종결 · archive 는 지시대로 안 함.
