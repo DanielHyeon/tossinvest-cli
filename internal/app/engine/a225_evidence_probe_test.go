@@ -6,7 +6,7 @@ package engine_test
 // 재는 것:
 //   - P1: 발의 없는 포지션(보유 10)에 다른 intent 의 접수 확정 매도 4 주가 작업 중일 때, 손절 판정이 그 매도를 취소하지 않고
 //     ProjectedQuantity 10 주 전량을 제출함(작업 중 매도 합 14 > 보유 10). 작업 중 매도의 Source 는 판정에 쓰이지 않음 — 엔진 · flatten-all 둘 다 같음.
-//   - P2: 브로커가 보유 초과 매도를 거절하는 측정(verify-execution-capability measurements.md M29 · M30 · M33 — 작업 중 지정가 매도는
+//   - P2(a225 수리 뒤 시험 9 로 뒤집음): 브로커가 보유 초과 매도를 거절하는 측정(verify-execution-capability measurements.md M29 · M30 · M33 — 작업 중 지정가 매도는
 //     매도가능수량을 예약하고, 초과 매도는 422 insufficient-sellable-quantity)을 흉내 낸 제출자로 같은 모양을 여러 주기 돌림:
 //     주기마다 10 주 제출 → 거절 → 발의 해제 → 다음 주기 재발의. 손절은 작업 중 매도가 남는 한 한 주도 나가지 않음.
 //   - P3: 대조 — 같은 모양에서 보유 − 작업 중 매도(6 주)를 넘지 않는 제출이면 흉내 낸 브로커가 받음(제출자 자체의 대조군).
@@ -130,7 +130,9 @@ func a225Placed(reqs []execgw.PlaceRequest) []string {
 func TestA225EvidenceP1StopSubmitsFullOverAWorkingSell(t *testing.T) {
 	for _, source := range []string{"engine", "flatten-all"} {
 		t.Run(source, func(t *testing.T) {
-			h := a218Harness(t, false, nil)
+			reader := &a225Reader{value: 6} // a225 수리 뒤 확장: 접수된 손절 경로는 매도가능 판독 0(design 시험 1 짝)
+			h := a218Harness(t, false, func(o *engine.ExitObserverOptions) { o.Sellable = reader })
+			reader.h = h
 			p := h.entry("005930", "10", "70000", "68000", "70000")
 			h.clk.Advance(time.Second)
 			h.quote("005930", 70100)
@@ -167,54 +169,48 @@ func TestA225EvidenceP1StopSubmitsFullOverAWorkingSell(t *testing.T) {
 			if st.PendingAction != "BASELINE_BREACH_EXIT" {
 				t.Fatalf("pending = %q, want the armed stop", st.PendingAction)
 			}
+			if len(reader.calls) != 0 {
+				t.Fatalf("sellable reads = %d, want none on an accepted stop (no broker read before a first submission)", len(reader.calls))
+			}
 		})
 	}
 }
 
-// P2 — 브로커가 측정대로 거절하면: 주기마다 전량 제출 → 거절 → 해제 → 재발의. 작업 중 매도가 남는 한 손절 0 주.
-func TestA225EvidenceP2RejectedStopLoopsEveryCycle(t *testing.T) {
+// 시험 9(evidence 탐침 P2 를 뒤집음): 원장 경로 — flatten-all 매도 4 가 작업 중(흉내 브로커 매도가능 10 − 4 = 6). c1 손절 10 주가 거절되면
+// 주기 끝에 매도가능을 한 번 읽고 c2 에 6 주가 접수됨(그 뒤 무장 유지 — 다시 제출 0).
+func TestA225ALedgerSellRefusalGoesOutWithinSellableNextCycle(t *testing.T) {
 	var broker *a225Broker
+	reader := &a225Reader{value: 6}
 	h := a218Harness(t, false, func(o *engine.ExitObserverOptions) {
 		broker = &a225Broker{fakeSubmitter: o.Submit.(*fakeSubmitter), t: t, holdings: 10}
 		o.Submit = broker
+		o.Sellable = reader
 	})
-	broker.h = h
+	broker.h, reader.h = h, h
 	p := h.entry("005930", "10", "70000", "68000", "70000")
 	h.clk.Advance(time.Second)
 	h.quote("005930", 70100)
 	if c := h.observe(); c.Err != nil {
 		t.Fatalf("opening cycle: %v", c.Err)
 	}
-	a225RecordWorkingSell(t, h, "other-sell", "engine", 4, 72000) // 시세 위 지정가 — 시세가 내려가는 동안 체결되지 않음
-	const cycles = 5
-	for i := 1; i <= cycles; i++ {
+	a225RecordWorkingSell(t, h, "other-sell", "flatten-all", 4, 72000) // 시세 위 지정가 — 시세가 내려가는 동안 체결되지 않음
+	want := [][]string{{"005930 sell x10"}, {"005930 sell x6"}, nil}
+	for i, w := range want {
 		before := len(broker.places)
 		h.clk.Advance(5 * time.Second)
-		h.quote("005930", 67900-float64(i*10))
+		h.quote("005930", 67900-float64((i+1)*10))
 		c := h.observe()
-		st := h.state(p.ID)
-		live, _ := h.journal.LiveOrdersForSymbol(context.Background(), exitAccount, "kr", "005930")
-		t.Logf("PROBE P2 cycle=%d placed=%v rejected_total=%d cancels=%d err=%v pending=%q live_sells=%d refused_alerts=%d delayed_alerts=%d",
-			i, a225Placed(broker.places[before:]), broker.rejected, len(broker.cancels), c.Err, st.PendingAction, len(live),
-			h.alerts.count(obs.EventExitProposalRefused), h.alerts.count(obs.EventExitLiquidationDelayed))
-		if got := a225Placed(broker.places[before:]); len(got) != 1 || got[0] != "005930 sell x10" {
-			t.Fatalf("cycle %d placed = %v, want one full stop of 10 every cycle", i, got)
-		}
-		if st.PendingAction != "" {
-			t.Fatalf("cycle %d pending = %q, want released after the refusal", i, st.PendingAction)
-		}
-		if len(live) != 1 {
-			t.Fatalf("cycle %d working sells = %d, want the other sell still working", i, len(live))
+		got := a225Placed(broker.places[before:])
+		t.Logf("cycle=%d placed=%v rejected_total=%d reads=%d err=%v pending=%q", i+1, got, broker.rejected, len(reader.calls), c.Err, h.state(p.ID).PendingAction)
+		if strings.Join(got, ";") != strings.Join(w, ";") {
+			t.Fatalf("cycle %d placed = %v, want %v", i+1, got, w)
 		}
 	}
-	if broker.rejected != cycles || len(broker.cancels) != 0 {
-		t.Fatalf("rejected = %d cancels = %d, want %d rejections and no cancel", broker.rejected, len(broker.cancels), cycles)
+	if broker.rejected != 1 || len(reader.calls) != 1 || len(broker.cancels) != 0 {
+		t.Fatalf("rejected = %d reads = %d cancels = %d, want 1, 1, 0", broker.rejected, len(reader.calls), len(broker.cancels))
 	}
-	if got := h.alerts.count(obs.EventExitProposalRefused); got != cycles {
-		t.Fatalf("exit.proposal_refused notifications = %d, want one per cycle (%d)", got, cycles)
-	}
-	if got := h.exitEventCount(p.ID, journal.ExitEventProposalRefused); got != cycles {
-		t.Fatalf("PROPOSAL_REFUSED events = %d, want %d", got, cycles)
+	if st := h.state(p.ID); st.PendingAction != "BASELINE_BREACH_EXIT" {
+		t.Fatalf("pending = %q, want the capped stop armed", st.PendingAction)
 	}
 }
 

@@ -359,6 +359,9 @@ func (c *Context) ExitObserver(opts ExitObserverOptions) (*ExitObserver, error) 
 	// a197 외부 반대 매수 치우기 토글 · 미체결 판독기 — 기동 때 로드된 설정으로 호출자 값과 무관하게 덮음(위 줄과 같은 규칙, design D8).
 	opts.ExternalBuyCancel = c.Config.Engine.CancelExternalOppositeBuy
 	opts.OpenOrders = execgw.OfficialOrders{Client: c.Official}
+	// a225 D2: 확정 거절된 보호 손절 뒤 주기 끝 매도가능 판독기 — 엔진의 공식 판독기로 호출자 값과 무관하게 덮음(위 줄과 같은 규칙).
+	// 판독은 위에서 이미 덮은 기록 전용 opts.Retrier 를 탐.
+	opts.Sellable = c.Official
 	// a218 D6 · D5: KR · US(a219) 추적 하한 토글 · 눌림 기록 전용 핸들(토글 참일 때만 엶) · 그 실패 줄 싱크 — 기동 때 로드된 설정으로 호출자 값과
 	// 무관하게 덮음(위 줄과 같은 규칙). 관측자는 bool 사본만 가짐 — 주기마다 설정을 다시 읽지 않음.
 	opts.TrailingFloor = c.Config.Engine.ExitTrailingFloor
