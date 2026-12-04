@@ -26,7 +26,7 @@
 
 1. (RED) 엔진 · 저널: RATCHET · 토글 OFF/ON · BREAKEVEN · taken 0 · r .85, 수량 6 → 7(진입 70000 KR — 본전 끝자리가 오르는 쌍, a220 be-by-quantity) 추가 매수 뒤
    같은 단계 관측 → 격리 행 0 · 경보 0, 다음 관측이 보호선 아래면 같은 주기에 손절 발의(`sell` 전량).
-   1b. (RED) 같은 하네스 수량 **감소** 변형(엔진 밖 매도, taken 0 유지) — q2 < q1 이면서 BE(q2) > BE(q1) 인 쌍을 X1 에서 골라 인용(r1 P3-3a).
+   1b. (RED) 같은 하네스 수량 **감소** 변형(엔진 밖 매도, taken 0 유지 — 생산 경로는 사람이 앱에서 판 수량을 대사가 반영하는 `ApplyPositionAdjustment`(MANUAL); 저널이 아는 매도 체결은 `ApplyExitFill → TakenAfterFill` 로 taken 을 올려 이 모양이 아님, 구현 3.1 확인) — q2 < q1 이면서 BE(q2) > BE(q1) 인 쌍을 X1 에서 골라 인용(r1 P3-3a).
 2. (RED) 같은 하네스 US 변형(US 잡음 쌍은 X1 에서 고른다 — 진입가를 증거에서 인용).
 3. (RED) 순수 단위: 여러 진입가 × 수량 1..50 에서 `breakEven` 결과가 수량 1 결과와 바이트 동일. 기대값은 시험 안에서
    `costs.DefaultModel().BreakEvenSellPrice(entry, "1", market)` 로 **독립적으로** 구한다(엔진 출력끼리 비교 금지, r1 P3-3c). 진입가 표본에는 q=3 에서 BE(1) 과
