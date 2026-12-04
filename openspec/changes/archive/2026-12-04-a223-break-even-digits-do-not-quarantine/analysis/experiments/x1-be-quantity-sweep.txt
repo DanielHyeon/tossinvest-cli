@@ -1,0 +1,64 @@
+=== RUN   TestA223BreakEvenQuantitySweep
+    zz_a223_be_sweep_test.go:221: 
+        q = 1..100
+        ## model=default market=kr entries=6300 (entry,q) pairs=630000
+          ① BE(q) string != BE(1): 227675 (BE(q)>BE(1): 112475, BE(q)<BE(1): 115200); entries with any diff: 6251; max |Δ|=0.00000000020000 max |Δ|/BE=0.00000000000000057598
+             first BE(q)<BE(1) example: entry=1000 q=5 BE(q)=1005.020080321285 BE(1)=1005.0200803212851
+          ② ordered pairs q1<q2≤100 with BE(q2)>BE(q1): 6865049 / 31185000; entries with ≥1 rising pair: 6251 / 6300
+          max |float BE − exact|/exact over all (entry,q): 0.00000000000000036817
+          ③ float→D=0 ceil    entries whose rounded BE still varies with q:    18   ④ exact→D=0 ceil    vs old float (entry,q): above=630000 below=0 same=0
+          ③ float→D=0 floor   entries whose rounded BE still varies with q:    18   ④ exact→D=0 floor   vs old float (entry,q): above=177 below=628422 same=1401
+          ③ float→D=2 ceil    entries whose rounded BE still varies with q:    27   ④ exact→D=2 ceil    vs old float (entry,q): above=630000 below=0 same=0
+          ③ float→D=2 floor   entries whose rounded BE still varies with q:    27   ④ exact→D=2 floor   vs old float (entry,q): above=275 below=627636 same=2089
+          ③ float→D=4 ceil    entries whose rounded BE still varies with q:    27   ④ exact→D=4 ceil    vs old float (entry,q): above=630000 below=0 same=0
+          ③ float→D=4 floor   entries whose rounded BE still varies with q:    27   ④ exact→D=4 floor   vs old float (entry,q): above=275 below=627636 same=2089
+          ③ float→D=6 ceil    entries whose rounded BE still varies with q:    27   ④ exact→D=6 ceil    vs old float (entry,q): above=630000 below=0 same=0
+          ③ float→D=6 floor   entries whose rounded BE still varies with q:    27   ④ exact→D=6 floor   vs old float (entry,q): above=275 below=627636 same=2089
+          ③ float→D=8 ceil    entries whose rounded BE still varies with q:    35   ④ exact→D=8 ceil    vs old float (entry,q): above=629490 below=0 same=510
+          ③ float→D=8 floor   entries whose rounded BE still varies with q:    35   ④ exact→D=8 floor   vs old float (entry,q): above=275 below=627171 same=2554
+        ## model=default market=us entries=17349 (entry,q) pairs=1734900
+          ① BE(q) string != BE(1): 761745 (BE(q)>BE(1): 377632, BE(q)<BE(1): 384113); entries with any diff: 17348; max |Δ|=0.00000000000020 max |Δ|/BE=0.00000000000000055563
+             first BE(q)<BE(1) example: entry=0.5000 q=3 BE(q)=0.5106167846309403 BE(1)=0.5106167846309404
+          ② ordered pairs q1<q2≤100 with BE(q2)>BE(q1): 23095749 / 85877550; entries with ≥1 rising pair: 17348 / 17349
+          max |float BE − exact|/exact over all (entry,q): 0.00000000000000047574
+          ③ float→D=2 ceil    entries whose rounded BE still varies with q:    17   ④ exact→D=2 ceil    vs old float (entry,q): above=1733489 below=600 same=811
+          ③ float→D=2 floor   entries whose rounded BE still varies with q:    14   ④ exact→D=2 floor   vs old float (entry,q): above=0 below=1734900 same=0
+          ③ float→D=4 ceil    entries whose rounded BE still varies with q:    18   ④ exact→D=4 ceil    vs old float (entry,q): above=1733419 below=612 same=869
+          ③ float→D=4 floor   entries whose rounded BE still varies with q:    15   ④ exact→D=4 floor   vs old float (entry,q): above=0 below=1734900 same=0
+          ③ float→D=6 ceil    entries whose rounded BE still varies with q:    18   ④ exact→D=6 ceil    vs old float (entry,q): above=1733419 below=612 same=869
+          ③ float→D=6 floor   entries whose rounded BE still varies with q:    15   ④ exact→D=6 floor   vs old float (entry,q): above=0 below=1734900 same=0
+          ③ float→D=8 ceil    entries whose rounded BE still varies with q:    18   ④ exact→D=8 ceil    vs old float (entry,q): above=1733419 below=612 same=869
+          ③ float→D=8 floor   entries whose rounded BE still varies with q:    15   ④ exact→D=8 floor   vs old float (entry,q): above=0 below=1734900 same=0
+        ## model=synthetic market=kr entries=6300 (entry,q) pairs=630000
+          ① BE(q) string != BE(1): 239545 (BE(q)>BE(1): 125094, BE(q)<BE(1): 114451); entries with any diff: 6289; max |Δ|=0.00000000030000 max |Δ|/BE=0.00000000000000060552
+             first BE(q)<BE(1) example: entry=1000 q=17 BE(q)=1002.1041030008515 BE(1)=1002.1041030008516
+          ② ordered pairs q1<q2≤100 with BE(q2)>BE(q1): 7042992 / 31185000; entries with ≥1 rising pair: 6289 / 6300
+          max |float BE − exact|/exact over all (entry,q): 0.00000000000000038711
+          ③ float→D=0 ceil    entries whose rounded BE still varies with q:     0   ④ exact→D=0 ceil    vs old float (entry,q): above=630000 below=0 same=0
+          ③ float→D=0 floor   entries whose rounded BE still varies with q:     0   ④ exact→D=0 floor   vs old float (entry,q): above=0 below=630000 same=0
+          ③ float→D=2 ceil    entries whose rounded BE still varies with q:     0   ④ exact→D=2 ceil    vs old float (entry,q): above=630000 below=0 same=0
+          ③ float→D=2 floor   entries whose rounded BE still varies with q:     0   ④ exact→D=2 floor   vs old float (entry,q): above=0 below=630000 same=0
+          ③ float→D=4 ceil    entries whose rounded BE still varies with q:     0   ④ exact→D=4 ceil    vs old float (entry,q): above=630000 below=0 same=0
+          ③ float→D=4 floor   entries whose rounded BE still varies with q:     0   ④ exact→D=4 floor   vs old float (entry,q): above=0 below=630000 same=0
+          ③ float→D=6 ceil    entries whose rounded BE still varies with q:     0   ④ exact→D=6 ceil    vs old float (entry,q): above=630000 below=0 same=0
+          ③ float→D=6 floor   entries whose rounded BE still varies with q:     0   ④ exact→D=6 floor   vs old float (entry,q): above=0 below=630000 same=0
+          ③ float→D=8 ceil    entries whose rounded BE still varies with q:    29   ④ exact→D=8 ceil    vs old float (entry,q): above=629123 below=50 same=827
+          ③ float→D=8 floor   entries whose rounded BE still varies with q:    23   ④ exact→D=8 floor   vs old float (entry,q): above=45 below=629441 same=514
+        ## model=synthetic market=us entries=17349 (entry,q) pairs=1734900
+          ① BE(q) string != BE(1): 762125 (BE(q)>BE(1): 330242, BE(q)<BE(1): 431883); entries with any diff: 17349; max |Δ|=0.00000000000020 max |Δ|/BE=0.00000000000000062374
+             first BE(q)<BE(1) example: entry=0.5000 q=3 BE(q)=0.5035263402230388 BE(1)=0.5035263402230389
+          ② ordered pairs q1<q2≤100 with BE(q2)>BE(q1): 21545143 / 85877550; entries with ≥1 rising pair: 17349 / 17349
+          max |float BE − exact|/exact over all (entry,q): 0.00000000000000052128
+          ③ float→D=2 ceil    entries whose rounded BE still varies with q:     0   ④ exact→D=2 ceil    vs old float (entry,q): above=1734900 below=0 same=0
+          ③ float→D=2 floor   entries whose rounded BE still varies with q:     0   ④ exact→D=2 floor   vs old float (entry,q): above=0 below=1734900 same=0
+          ③ float→D=4 ceil    entries whose rounded BE still varies with q:     0   ④ exact→D=4 ceil    vs old float (entry,q): above=1734900 below=0 same=0
+          ③ float→D=4 floor   entries whose rounded BE still varies with q:     0   ④ exact→D=4 floor   vs old float (entry,q): above=0 below=1734900 same=0
+          ③ float→D=6 ceil    entries whose rounded BE still varies with q:     0   ④ exact→D=6 ceil    vs old float (entry,q): above=1734900 below=0 same=0
+          ③ float→D=6 floor   entries whose rounded BE still varies with q:     0   ④ exact→D=6 floor   vs old float (entry,q): above=0 below=1734900 same=0
+          ③ float→D=8 ceil    entries whose rounded BE still varies with q:     0   ④ exact→D=8 ceil    vs old float (entry,q): above=1734900 below=0 same=0
+          ③ float→D=8 floor   entries whose rounded BE still varies with q:     0   ④ exact→D=8 floor   vs old float (entry,q): above=0 below=1734900 same=0
+        
+--- PASS: TestA223BreakEvenQuantitySweep (215.07s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/costs	215.075s
+rc=0

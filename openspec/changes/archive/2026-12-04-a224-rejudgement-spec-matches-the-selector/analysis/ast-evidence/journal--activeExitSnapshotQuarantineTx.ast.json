@@ -1,0 +1,85 @@
+{
+  "file": "internal/journal/exit_snapshot.go",
+  "source_sha256": "54122a55c1258c1ec7ba562b98a2ce09ab93ac76ed829f5ef6c39522c352546d",
+  "package": "journal",
+  "function": "activeExitSnapshotQuarantineTx",
+  "signature": "activeExitSnapshotQuarantineTx(params=4, results=3)",
+  "start": {
+    "line": 826,
+    "column": 1
+  },
+  "end": {
+    "line": 841,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 834,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 835,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 840,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 831,
+        "column": 9
+      },
+      "text": "Scan"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 831,
+        "column": 9
+      },
+      "text": "tx.QueryRowContext"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 834,
+        "column": 5
+      },
+      "text": "errors.Is"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 831,
+        "column": 2
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 839,
+        "column": 2
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

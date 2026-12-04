@@ -1096,13 +1096,13 @@ func (o *ExitObserver) judge(ctx context.Context, m managed, quote observedQuote
 	}
 }
 
-// breakEven is the cost-inclusive break-even sell price of the position, which
-// is the BREAKEVEN level's candidate.
+// breakEven 은 포지션의 비용 포함 본전 매도가임(BREAKEVEN 단계 후보 · 추적 하한 · US 무장 여유의 입력).
 //
-// It is priced against the frozen entry price and the position's *current*
-// quantity, because that is what a sale would actually be charged on. §0.3 is
-// not in play: this number can only raise a protective baseline, never withhold
-// a liquidation.
+// 동결된 진입가와 수량 1 로 매김(a223 D1) — Guardian · 순 RR · 진입 관측과 같은 정의. 비용이 전부 금액 비례라
+// 본전 식에서 수량이 약분되므로 현재 수량을 넣으면 float 잡음만 남고, 그 잡음이 추가 매수 · 수동 매도 때 끝자리를
+// 흔들어 RATCHET 복구 선택이 격리했음(a220 issues I1). 비례 전제는 costs 의 a223 시험이 고정함.
+// 수량 검사는 「보유가 있는가」 확인으로만 남김(생산 경로에서는 workingSet 이 먼저 거름).
+// §0.3 무관: 이 값은 보호선을 올릴 뿐 청산을 막지 않음(단 배포 · 롤백 순간 S1 모양은 격리 — 배포 전제 Q2 = 0).
 func (o *ExitObserver) breakEven(m managed) (string, error) {
 	market, err := clock.ParseMarket(m.position.Market)
 	if err != nil {
@@ -1112,7 +1112,7 @@ func (o *ExitObserver) breakEven(m managed) (string, error) {
 	if quantity == "" || isZeroQuantity(quantity) {
 		return "", fmt.Errorf("position %s holds no quantity to price a break-even against", m.position.ID)
 	}
-	return o.opts.Costs.BreakEvenSellPrice(m.state.EntryPrice, quantity, market)
+	return o.opts.Costs.BreakEvenSellPrice(m.state.EntryPrice, "1", market)
 }
 
 func (o *ExitObserver) judgeRatchet(ctx context.Context, m managed, quote observedQuote,

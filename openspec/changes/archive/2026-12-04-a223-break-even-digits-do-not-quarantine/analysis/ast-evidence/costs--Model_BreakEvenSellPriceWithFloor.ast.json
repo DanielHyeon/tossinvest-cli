@@ -1,0 +1,267 @@
+{
+  "file": "internal/costs/costs.go",
+  "source_sha256": "73239c460436dc0cf5d18457cb528f65e7ee794e467c67ace3637884b2213959",
+  "package": "costs",
+  "function": "BreakEvenSellPriceWithFloor",
+  "receiver": "Model",
+  "signature": "Model.BreakEvenSellPriceWithFloor(params=4, results=2)",
+  "start": {
+    "line": 552,
+    "column": 1
+  },
+  "end": {
+    "line": 586,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 554,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 558,
+        "column": 2
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "if",
+      "at": {
+        "line": 562,
+        "column": 2
+      }
+    },
+    {
+      "id": "B4",
+      "kind": "if",
+      "at": {
+        "line": 567,
+        "column": 2
+      }
+    },
+    {
+      "id": "B5",
+      "kind": "if",
+      "at": {
+        "line": 571,
+        "column": 2
+      }
+    },
+    {
+      "id": "B6",
+      "kind": "if",
+      "at": {
+        "line": 575,
+        "column": 2
+      }
+    },
+    {
+      "id": "B7",
+      "kind": "if",
+      "at": {
+        "line": 581,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 555,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 559,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 563,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 568,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 572,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 576,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 582,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 585,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 553,
+        "column": 16
+      },
+      "text": "parsePositive"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 557,
+        "column": 14
+      },
+      "text": "parsePositive"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 561,
+        "column": 17
+      },
+      "text": "parseNonNegative"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 566,
+        "column": 18
+      },
+      "text": "m.EstimateTradeCost"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 566,
+        "column": 38
+      },
+      "text": "formatAmount"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 570,
+        "column": 19
+      },
+      "text": "parseNonNegative"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 574,
+        "column": 19
+      },
+      "text": "m.SellSideRate"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 582,
+        "column": 14
+      },
+      "text": "fmt.Errorf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 583,
+        "column": 20
+      },
+      "text": "string"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 585,
+        "column": 9
+      },
+      "text": "formatAmount"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 553,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 557,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 561,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 565,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 566,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 570,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 574,
+        "column": 2
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

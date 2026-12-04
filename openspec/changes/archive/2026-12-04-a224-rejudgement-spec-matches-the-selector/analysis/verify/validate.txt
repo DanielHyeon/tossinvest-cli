@@ -1,0 +1,4 @@
+$ openspec validate a224-rejudgement-spec-matches-the-selector --strict
+openspec version: 1.16.0
+Change 'a224-rejudgement-spec-matches-the-selector' is valid
+rc=0

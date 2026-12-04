@@ -1,0 +1,11 @@
+HEAD edba071aa1529002a145c3f4bbc49658a17e2147
+worktree sha before {'internal/app/engine/exitloop.go': 'e7b40272561c487b4abb22a2053aefb17449deb3a4069f04940d61ecf696dc8c', 'internal/costs/costs.go': '73239c460436dc0cf5d18457cb528f65e7ee794e467c67ace3637884b2213959', 'internal/exitpolicy/recovery.go': '2c534800de584319ef216aad05cbe68640cd9df5f9186efb55339cc6bd328bf1'}
+copy a223-mut-3024979
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/costs	0.002s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	14.205s
+control ok=True failed=[]
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/costs	0.002s
+--- FAIL: TestA223OldBuildHalfRiskRowIsRecomputedAtDeploy (0.74s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	13.566s
+M6 CAUGHT failed=['TestA223OldBuildHalfRiskRowIsRecomputedAtDeploy']
+worktree sha after {'internal/app/engine/exitloop.go': 'e7b40272561c487b4abb22a2053aefb17449deb3a4069f04940d61ecf696dc8c', 'internal/costs/costs.go': '73239c460436dc0cf5d18457cb528f65e7ee794e467c67ace3637884b2213959', 'internal/exitpolicy/recovery.go': '2c534800de584319ef216aad05cbe68640cd9df5f9186efb55339cc6bd328bf1'}

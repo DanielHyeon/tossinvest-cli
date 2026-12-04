@@ -1,0 +1,10 @@
+--- FAIL: TestA091TheReportFitsItsShare (22.30s)
+    --- FAIL: TestA091TheReportFitsItsShare/a_busy_connection_pool,_B2 (5.05s)
+        a091_replay_test.go:328: cell "a busy connection pool, B2": 20 cycles, observed worst 1.249335168s (share 750ms), contention ops 210
+        a091_replay_test.go:359: observed worst 1.249335168s exceeds the 750ms share — STOP and report (design D5 acceptance (i))
+--- FAIL: TestA220ScaleInBreakEvenRiseIsStillQuarantinedLoudly (1.03s)
+    a220_same_stage_recovery_test.go:210: E4 toggle=false: cycle 2 quarantined=false reason="", want the ambiguous_recovery quarantine
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	1123.686s
+FAIL
+rc=1

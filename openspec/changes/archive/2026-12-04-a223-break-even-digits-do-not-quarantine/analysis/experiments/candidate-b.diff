@@ -1,0 +1,57 @@
+--- a/internal/exitpolicy/recovery.go
++++ b/internal/exitpolicy/recovery.go
+@@ -3,6 +3,7 @@
+ import (
+ 	"errors"
+ 	"fmt"
++	"math/big"
+ 	"reflect"
+ 	"strings"
+ )
+@@ -59,7 +60,7 @@
+ //	3  a220 — 양쪽 rung 미활성 쌍에 한해: 같은 ratchet 단계(HALF_RISK 이상) 안에서 다음 목표를 하위 단계로 비교하고,
+ //	   저장 후보가 HALF_RISK 인 같은 목표 · 다른 다음 보호선(본전 끝자리)을 거부하지 않음.
+ //	   개정 2 가 1.0R 통과 · 수동 매도 주기에 내린 ambiguous_recovery 격리를 한 번 재판정하게 하려고 올림.
+-const RecoverySelectorRevision int64 = 3
++const RecoverySelectorRevision int64 = 4
+ 
+ type RecoverySource string
+ 
+@@ -170,8 +171,12 @@
+ 	// 같은 목표의 다른 다음 보호선(Breakeven 후보의 보호선 = 비용 포함 본전, 수량에 따라 float 끝자리만 움직임)은
+ 	// 거부 사유로 삼지 않고 아래 단조 선택으로 넘김. BREAKEVEN 이상 · 래더 · rung 활성 쌍은 그대로 거부함.
+ 	halfRiskBreakEvenOnly := saved.ActiveRung == NoRung && recomputed.ActiveRung == NoRung && saved.RatchetLevel == LevelHalfRisk
++	// a223 후보 b: BREAKEVEN 쌍의 다음 보호선 차이가 본전 float 잡음 이내(상대 1e-12)면 거부하지 않고 단조 선택으로 넘김.
++	breakEvenNoise := saved.ActiveRung == NoRung && recomputed.ActiveRung == NoRung &&
++		saved.RatchetLevel == LevelBreakeven && recomputed.RatchetLevel == LevelBreakeven &&
++		a223WithinBreakEvenNoise(saved.NextProtection, recomputed.NextProtection)
+ 	if stage == 0 && (saved.NextTarget != recomputed.NextTarget ||
+-		(saved.NextProtection != recomputed.NextProtection && !halfRiskBreakEvenOnly)) {
++		(saved.NextProtection != recomputed.NextProtection && !halfRiskBreakEvenOnly && !breakEvenNoise)) {
+ 		return ExitLineSnapshot{}, "", fmt.Errorf("%w: equal policy stage has different derived next lines", ErrRecoveryIdentity)
+ 	}
+ 	if protection >= 0 && high >= 0 && stage >= 0 {
+@@ -348,3 +353,23 @@
+ 		strings.TrimSpace(a.Version) == strings.TrimSpace(b.Version) &&
+ 		strings.TrimSpace(a.Digest) == strings.TrimSpace(b.Digest)
+ }
++
++// a223WithinBreakEvenNoise 는 |a−b|·10^12 ≤ max(a,b) 인지 봄(본전 float 잡음 실측 최대 상대 6e-16 의 1000 배 이상 여유).
++func a223WithinBreakEvenNoise(a, b string) bool {
++	ar, err := positive("noise a", a)
++	if err != nil {
++		return false
++	}
++	br, err := positive("noise b", b)
++	if err != nil {
++		return false
++	}
++	d := new(big.Rat).Sub(ar, br)
++	d.Abs(d)
++	d.Mul(d, new(big.Rat).SetInt64(1_000_000_000_000))
++	hi := ar
++	if br.Cmp(ar) > 0 {
++		hi = br
++	}
++	return d.Cmp(hi) <= 0
++}

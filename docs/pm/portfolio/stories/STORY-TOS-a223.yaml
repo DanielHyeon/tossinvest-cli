@@ -1,0 +1,25 @@
+{
+  "id": "STORY-TOS-a223",
+  "title": "추가 매수로 보유 수량이 바뀌어도 엔진 본전이 수량 1 기준으로 같아 RATCHET 포지션이 격리되지 않고 손절 판정이 계속된다",
+  "feature": "FEAT-TOS-009",
+  "intent": "active",
+  "openspec": {
+    "change_id": "a223-break-even-digits-do-not-quarantine",
+    "path": "openspec/changes/archive/2026-12-04-a223-break-even-digits-do-not-quarantine"
+  },
+  "found_by": {
+    "date": "2026-12-04",
+    "how": "a220 issues I1 — RATCHET BREAKEVEN · 부분 청산 0 · r < 1.0R 포지션에서 추가 매수로 수량이 바뀌면 엔진 본전(BreakEvenSellPrice(entry, 현재 수량))의 float 끝자리가 흔들려(진입 70000 KR, 수량 6 → …248995, 7 → …248997) 다음 보호선이 달라지고 SelectRecoverySnapshot B8 이 거부해 ambiguous_recovery 격리 · 손절 정지(a220 시험 11b 가 현재 동작 고정). a223 증거 X1(잡음 전수) · X3(배포 순간 두 빌드 · 한 DB) · 질문 B(I5 경로 표). 사용자 「모두 다 진행」(2026-12-04), 후보 c 는 Manager 선택(운영 Q2 = 0).",
+    "record": "openspec/changes/archive/2026-12-04-a223-break-even-digits-do-not-quarantine/analysis/evidence.md"
+  },
+  "acceptance": [
+    "ExitObserver.breakEven 은 본전을 BreakEvenSellPrice(entry, \"1\", market) 로 계산한다 — Guardian(checkStopContract) · 순 RR(NetBreakEven) · 진입 관측과 같은 정의. 수량이 비었거나 0 인 포지션의 거절은 그대로다.",
+    "RATCHET · BREAKEVEN · taken 0 · r < 1.0R 포지션이 추가 매수로 수량이 바뀐 뒤 같은 단계에서 관측돼도(KR · US, 토글 OFF · ON) 격리 행 0 · 경보 0 이고, 이후 보호선 아래 관측에서 같은 주기에 손절이 발의된다.",
+    "a220 시험 11b(TestA220ScaleInBreakEvenRiseIsStillQuarantinedLoudly)는 새 규칙(격리 0 · 이후 손절)으로 재정의된다. 옛 빌드가 BE(q) < BE(1) 로 저장한 RATCHET BE 포지션을 새 빌드가 읽으면 1 회 시끄러운 ambiguous_recovery 격리가 남(배포 순간 모양)을 시험으로 고정한다.",
+    "선택기 · 평가기 · 저널 · 스키마 · config · RecoverySelectorRevision 변경이 없고, High-risk 의무(Pre-Edit · FLM/BTM · RED/GREEN · 변이 M1~M3 · 적대 리뷰)를 거치며, 실계좌 주문을 내는 자동 시험 없이 합성 값만 쓴다."
+  ],
+  "limits": [
+    "복구 선택 둘째 방어층(I5) · 본전 정확 십진 산술(후보 a) · 선택기 수치 허용오차(후보 b) · 저장 본전 재사용(후보 c2) · 비용 요율 변경 재기동 시 같은 모양 격리는 포함하지 않는다.",
+    "토글과 무관한 결함 수리라 토글 OFF 동작도 바뀐다. 운영 배포는 별도 승인이고 배포 전제는 배포 직전 운영 저널 사본 Q2 = 0 행이다. 롤백은 a220 이미지 핀(schema 38, 백업 복원 불필요)."
+  ]
+}

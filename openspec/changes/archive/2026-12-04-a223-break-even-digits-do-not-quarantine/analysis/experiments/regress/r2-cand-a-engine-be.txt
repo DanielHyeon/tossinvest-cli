@@ -1,0 +1,20 @@
+--- FAIL: TestA219USLadderBelowTheMarginMatchesOff (0.00s)
+    a219_us_trailing_floor_test.go:108: US break-even of 100 × 1 = "102.123356926189" (err=<nil>), want the independent literal 102.12335692618807
+--- FAIL: TestA219USBoundaryRaisesToTheBreakEven (0.00s)
+    a219_us_trailing_floor_test.go:128: US break-even of 100 × 1 = "102.123356926189" (err=<nil>), want the independent literal 102.12335692618807
+--- FAIL: TestA219USRatchetBreakevenStageCommitsWithoutTheFloor (0.00s)
+    a219_us_trailing_floor_test.go:167: US break-even of 100 × 1 = "102.123356926189" (err=<nil>), want the independent literal 102.12335692618807
+--- FAIL: TestA219USSubDollarBoundaryRaisesToTheBreakEven (0.00s)
+    a219_us_trailing_floor_test.go:220: US break-even of 0.5123 × 1000 = "0.523177957533" (err=<nil>), want the independent literal 0.5231779575328614
+--- FAIL: TestA219OffLeavesUSPositionsAlone (1.38s)
+    a219_us_trailing_floor_test.go:248: positive control (toggle on): baseline = 102.123356926189 marks = 1, want 102.12335692618807 and one
+--- FAIL: TestA219MixedCycleUsesEachPositionsOwnBreakEven (0.00s)
+    a219_us_trailing_floor_test.go:255: US break-even of 100 × 1 = "102.123356926189" (err=<nil>), want the independent literal 102.12335692618807
+--- FAIL: TestA219DeploymentMomentPutsTheFloorJustUnderTheQuote (0.00s)
+    a219_us_trailing_floor_test.go:288: US break-even of 100 × 1 = "102.123356926189" (err=<nil>), want the independent literal 102.12335692618807
+--- FAIL: TestA220ScaleInBreakEvenRiseIsStillQuarantinedLoudly (0.94s)
+    a220_same_stage_recovery_test.go:210: E4 toggle=false: cycle 2 quarantined=false reason="", want the ambiguous_recovery quarantine
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	35.442s
+FAIL
+rc=1
