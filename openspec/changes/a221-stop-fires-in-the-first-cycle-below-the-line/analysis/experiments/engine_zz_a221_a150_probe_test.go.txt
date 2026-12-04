@@ -1,0 +1,30 @@
+//go:build tossos_testseams
+
+package engine
+
+// a221 증거 탐침(스크래치 — 커밋 안 함): a150 admitted floor(95)가 저장 보호선(90) 위로 판정 입력을 올린 포지션에서
+// 관측가가 두 선 사이(93 — admitted 아래 · 저장 위)일 때 손절이 첫 주기에 나는지, 저장선 아래(89)는 a218 D4 대로 같은 주기인지 잼.
+
+import (
+	"context"
+	"testing"
+)
+
+func TestA221ProbeAdmittedFloorBand(t *testing.T) {
+	ctx := context.Background()
+	for _, price := range []string{"93", "89"} {
+		j, p, _ := a218AdmittedFixture(t, "100", "90", "3", -1)
+		o, submit, clk := a218AdmittedObserver(t, j, p)
+		for cycle := 1; cycle <= 2; cycle++ {
+			m := a218WorkingState(t, o)
+			before := len(submit.requests)
+			err := a218Judge(t, o, clk, m, price, uint64(cycle))
+			s, _ := j.ExitState(ctx, p.ID)
+			e := a218LastEvent(t, j, p.ID)
+			t.Logf("price=%s c%d fence=%v judgedBase=%s | err=%v requests+%d | post base=%s pending=%q | ev arm_supp=%q action=%q",
+				price, cycle, m.floorExpectedState != nil, m.state.Baseline, err, len(submit.requests)-before,
+				s.Baseline, s.PendingAction, e.ArmSuppressedReason, e.Action)
+			clk.Advance(2e9)
+		}
+	}
+}
