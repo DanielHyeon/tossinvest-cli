@@ -14,7 +14,7 @@
 
 ### 바뀌지 않는 것(불변식)
 
-- identity 축(위치 · 세대 · 정책 id/version/digest · 진입가 · 초기 손절 · input digest) 불일치는 계속 `ErrRecoveryIdentity`(B4).
+- identity 축(위치 · 세대 · 정책 id/version/digest · 진입가 · 초기 손절) 불일치는 계속 `ErrRecoveryIdentity`(B4). input digest 는 B4 가 **두 후보 모두 비어 있지 않음**만 보고 같음은 보지 않는다(재계산 후보는 관측이 달라 값이 원래 다름) — 설계 초안의 「input digest 불일치」 는 틀린 전제였고, 시험 7 은 빈 값 · 형식 위반으로 잰다(구현 보고 2026-12-04, Manager 정정).
 - 해석할 수 없는 ratchet level 은 계속 `ErrRecoveryIdentity`.
 - 래더(RatchetLevel 늘 NONE): rung 이 활성이면 rung 비교만. 둘 다 rung 미활성이면 D1 · D2 가 적용되지 않아 다음 라인이 다르면 지금처럼 B8 거부(a078 `TestEqualStageWithDifferentDerivedLinesIsStillRefused` 유지, 설계 시험 6 이 그대로 성립 — r1 P2-1).
 - 보호선 · 고점이 저장 후보보다 낮은 재계산 후보는 고르지 않는다(마지막 두 갈래 불변 — r1 순수 전수 104,976 쌍에서 선택 결과가 두 후보보다 낮은 경우 0). 목표 후퇴 + 보호선/고점 상승 = ambiguous(격리).
