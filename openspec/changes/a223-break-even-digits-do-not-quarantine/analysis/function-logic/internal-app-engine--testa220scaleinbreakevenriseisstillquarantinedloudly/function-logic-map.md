@@ -2,7 +2,7 @@
 
 - Source: `internal/app/engine/a220_same_stage_recovery_test.go` (202-219)
 - Qualified: `TestA220ScaleInBreakEvenRiseIsStillQuarantinedLoudly`
-- Revision: `current` — 편집 전 판(Go 소스 = base `412636f8d` 와 같은 바이트), `source_sha256` e7714bffaf64aaad…
+- Revision: `base` — a223 3.1 에서 `TestA220ScaleInBreakEvenDigitsKeepJudging` 으로 이름이 바뀌어 삭제된 base 함수(편집 전 판(Go 소스 = base `412636f8d` 와 같은 바이트), `source_sha256` e7714bffaf64aaad…
 - AST evidence: `ast.json` — AST branches 5 · returns 0 · calls 8
 - Risk scan: `risk-pattern-report.md`
 - 시험 대응: `analysis/harness/btm-coverage.json`(분기별 커버리지 실측, `harness/btm_coverage.py`). 손으로 고른 대응 0.
@@ -50,3 +50,5 @@ Exact AST return positions:
 
 - Safe edit boundary: 함수 이름 · B3 · B4 단언 · B5 의 `placedAt` 기대 인자.
 - High-risk impact: 간접(손절 판정 정지 여부를 고정하는 시험).
+
+- a223 3.3 base 표시: 새 이름 함수는 base 에 없어 「수정된 기존 함수」 가 아님(WORKFLOW 「Function Logic Map」). 재정의 내용 · RED 는 `analysis/tdd/red.txt`(design 시험 4).
