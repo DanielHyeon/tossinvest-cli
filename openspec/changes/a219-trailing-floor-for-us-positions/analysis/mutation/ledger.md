@@ -34,3 +34,18 @@
 
 - design 원장 11 항목: CAUGHT 10 · 동등 1(M11, 설계 선언과 같음). 닿음 확인 R01 CAUGHT.
 - M10 은 DefaultModel 에서는 행동 동등이며, 그 항을 묶는 것은 함수 수준의 낮은 본전 리터럴 시험 하나뿐(모형이 바뀌어 US 본전이 진입 × 1.005 미만이 되는 날에만 그 항이 무장을 정함).
+
+## 구현 리뷰 처분 변이(4.3 — gstack P2-1 · P2-2, 2026-12-04)
+
+같은 하네스(`mutate.py M12 M13`)를 수리 전 커밋과 수리 후 커밋에서 각각 돌림. 둘 다 무변이 대조군 rc 0 · 실패 0, `worktree_unchanged: true`.
+
+| ID | 변이 | 수리 전 `3ec94218a`(`ledger-review-pre.json` · `run-review-pre.log`) | 수리 후 `caccd3cf7`(`ledger-review-post.json` · `run-review-post.log`) |
+|---|---|---|---|
+| M12 | `trailingFloorWatermark` 의 `market != clock.MarketUS \|\| cmp < 0` → `cmp <= 0`(정확히 진입 × 1.012 인 US 가 여유 검사 없이 무장) | **CAUGHT** `['TestA219USStillNeedsTheEntryTrigger']`(대조군 17.1 s) | CAUGHT `['TestA219USEntryTriggerBoundaryStillNeedsTheBreakEvenMargin', 'TestA219USStillNeedsTheEntryTrigger']`(대조군 20.5 s) |
+| M13 | `recordGivebackMarks` 의 US 본전 실패 `continue` → `break` | SURVIVED `[]` | CAUGHT `['TestA219GivebackComputesEachUSBreakEvenOnly']` |
+
+- **M12 는 리뷰 전제(「수리 전 생존」)와 다름.** 수리 전에도 잡혔지만, 잡은 단언은 빈 본전 시험의 하나뿐이었음:
+  `a219_us_trailing_floor_internal_test.go:96-97` 「an empty US break-even armed the floor」. 이 단언은 고점이 우연히 정확히 101.2(= 진입 × 1.012)라
+  변이 갈래가 본전을 읽기 전에 무장을 돌려줌. 사본에서 M12 만 넣고 그 시험을 `-v` 로 돌려 그 줄의 실패를 확인함. 우연한 경계 위의 단언 하나에 기대고 있었으므로,
+  기본 비용 모형 본전을 쓰는 전용 경계 시험(새 시험)을 둠. 수리 후에는 두 시험이 잡음.
+- M13: 본전 실패 포지션 c 가 주기 끝에 있으면 `break` 와 `continue` 의 결과가 같았음. 순서를 [c, kr, a, b] 로 바꾸자(기대값 무변) `break` 가 뒤 셋의 기록을 지워 잡힘.

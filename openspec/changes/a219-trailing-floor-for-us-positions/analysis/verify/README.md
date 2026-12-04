@@ -27,3 +27,17 @@ Go 코드는 전부 HEAD `5b8fb8827`(3.2 GREEN). 전용 GOCACHE · TMPDIR = 스�
 - `make gate` · `make sdd-sync` · `make sdd-check` · `--record-landing` · archive: 종결(5.x) 범위라 안 돎.
 - 4.3 구현 적대 리뷰 · gstack review · 4.4 Manager 독립 검증: 이 구현자 범위 밖.
 - 운영 저널 · 설정 · 콘솔: 접근 안 함(합성 고정물만). 토글 flip · 배포 · 이미지 없음.
+
+## 4.3 구현 리뷰 처분 반영 뒤 재검증(2026-12-04, Go 코드 HEAD `caccd3cf7`, GOFLAGS 없음 · 출력은 `rtk proxy` 원문)
+
+| 파일 | 명령 | 결과 |
+|---|---|---|
+| `review-selected-untagged.txt` | `go test -count=1 -v -run 'TestA218\|TestA219' ./internal/app/engine` | rc 0 — 최상위 PASS 24 · FAIL 0 |
+| `review-selected-tagged.txt` | 같은 것 + `-tags tossos_testseams` | rc 0 — 최상위 PASS 47 · FAIL 0(새 `TestA219USEntryTriggerBoundaryStillNeedsTheBreakEvenMargin` 포함) |
+| `review-vet.txt` | `go vet ./internal/app/engine` · `go vet -tags tossos_testseams ./internal/app/engine` | rc 0 · rc 0 |
+| `review-lint.txt` | `make lint`(gofmt · go vet ./... · 태그 vet ./...) | rc 0 |
+| `review-validate-and-analysis.txt` | `openspec validate a219-… --strict` · `check_analysis.py --change a219-…` · `generate_master_tracker.py` 뒤 `--check`(처분 문서 커밋 뒤 깨끗한 트리) | 그 파일 참조 |
+
+- 변이 M12 · M13 수리 전후 판정: `analysis/mutation/ledger.md` 끝 절(`ledger-review-pre.json` · `ledger-review-post.json`).
+- 이번에 안 돌린 범위: 편집 패키지 전체 재실행 — 바뀐 Go 는 시험 파일 하나와 const 블록 주석 한 줄뿐이라, 4.2 의 패키지 전체 실행(`5b8fb8827`) 뒤 생산 코드 동작 변경 0.
+  그 밖의 미실행 범위는 위 「실행하지 않은 범위」 와 같음.

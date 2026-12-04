@@ -115,3 +115,36 @@ DefaultModel 에서 동등이라 낮은 본전 리터럴 함수 시험 하나가
 
 `analysis/verify/README.md` — 선택 시험(a218 · a219 · a150 · a163 · a166, 태그) rc 0 · 편집 패키지 전체(무태그 · 태그) 통과(소스 경로를 읽는 6 시험은 `-trimpath`
 아티팩트로 실패 → GOFLAGS 없이 재실행 6 PASS) · `make lint` rc 0 · openspec strict valid · check_analysis required 7 evidence complete. 미실행 범위는 README 끝 절.
+
+## 구현 리뷰(4.3 — 2026-12-04, 처분은 Manager 결정 · 반영은 구현자 Opus, 반영 커밋 `caccd3cf7`)
+
+### 적대적 리뷰 — BLOCKER 0 · P3 1(수정 안 함)
+
+- **P3-1** `internal/app/engine/engine.go:503` 의 audit 주석이 아직 「KR 추적 손절 하한 토글」이라고 씀. gstack P3-3 과 같은 지적임.
+  - **처분: 수정 안 함.** 그 줄은 `NewContext`(engine.go:454~) 본문 안이라 주석 한 줄만 고쳐도 gate ⑤ 가 `NewContext` FLM 번들을 새로 요구함.
+    `accountbudgetruntime/a166_wiring_census_test.go` 의 배선 함수 본문 census 에도 걸릴 수 있음. 동작 영향 0 인 주석이라 비례 원칙상 고치지 않음.
+    토글 자체의 설명(config · audit 상수 · schema)은 3.2 에서 KR · US 로 고침.
+
+### gstack 리뷰 — BLOCKER 0 · P2 2(둘 다 수용) · P3 2(1 수용 · 1 중복 미수정)
+
+- **P2-1 수용.** US 진입 배율 경계(정확히 진입 × 1.012)를 기본 비용 모형 본전으로 지키는 시험이 없었음. 새 시험
+  `TestA219USEntryTriggerBoundaryStillNeedsTheBreakEvenMargin`(태그 파일) 을 둠: US 진입 100 · 1 주, 본전은 독립 리터럴 `a219InBE100` 으로 비용 모형 출력과 맞댐,
+  고점 101.2 · 관측가 100.6 → `trailingFloorWatermark` 미무장(wm 101.2), `givebackMarksFor` 0 행.
+  - 변이 M12(`cmp < 0` → `cmp <= 0`)는 리뷰 전제와 달리 수리 전 `3ec94218a` 에서도 CAUGHT 였음. 다만 잡은 것은 `TestA219USStillNeedsTheEntryTrigger` 의
+    빈 본전 단언(:96-97) 하나뿐이었고, 그 단언은 고점이 우연히 경계값이라 걸렸음. 수리 후에는 새 시험까지 두 시험이 잡음(`analysis/mutation/ledger.md` 끝 절).
+- **P2-2 수용.** `TestA219GivebackComputesEachUSBreakEvenOnly` 의 주기 순서를 [kr, a, b, c] → [c, kr, a, b] 로 바꿈(기대값 무변). 이제 본전 실패 포지션이 맨 앞임.
+  변이 M13(`continue` → `break`)은 수리 전 SURVIVED, 수리 후 CAUGHT.
+- **P3-4 수용.** `trailingFloorUSBreakEvenMargin` 상수 주석(const 블록, 함수 범위 밖)을 조건부로 고침: 「이번 관측으로 막 무장된 주기에는 본전과 관측가 사이에
+  약 0.7% 틈이 생김. 저장 고점이 이미 여유 이상이던 포지션(배포 순간 등)은 보장 안 함(design D2)」. 파일 헤더 :6 과 같은 뜻임.
+  - 그 주석 한 줄만큼 뒤 함수들의 줄이 밀려 `raiseTrailingFloor` · `trailingFloorWatermark` 번들의 AST source hash 가 낡았음. ast → 커버리지(후보 123) → render 순서로
+    다시 만듦. check_analysis 는 **required 7 그대로 · evidence complete** — 새 required 없음.
+- **P3-3 = 적대적 P3-1 중복** — 위와 같은 처분(수정 안 함).
+
+### 사람 결정 위험(5~8) — a219 결함 아님으로 기록
+
+5. **시간외 얇은 시세.** 하한이 시간외에도 판정에 들어감. design D4 가 수용한 위험이며, 시간외에 하한이 깨질 때 브로커가 주문을 받는지는 미측정임.
+6. **관측 경로가 US 시세의 통화를 대조하지 않음.** a219 이전부터 있던 성질임.
+   - `exitloop.go:937` 은 기호 · 양수 · 유한만 보고, 채택 경로 `adoption.go:341` 은 통화를 대조함.
+   - 관측 경로에 통화 거름을 넣으면 통화가 빈 행에서 손절 관측이 사라질 수 있음 — 별도 change 후보. 사용자 고지는 Manager 몫(Manager 처분).
+7. **전부 아니면 전무.** 토글 하나가 KR · US 를 함께 켬. a218 결정 ② 를 그대로 이어받음.
+8. **audit 에 「US 적용 시작」 행이 없음.** 토글 값이 바뀌지 않으므로 행이 생기지 않음. 대신 배포 기록(5.2 다)에 사용자 승인 문구를 남김.
