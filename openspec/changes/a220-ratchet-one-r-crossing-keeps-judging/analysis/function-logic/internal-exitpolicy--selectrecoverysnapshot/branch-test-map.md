@@ -1,6 +1,6 @@
 # Branch Test Map: `SelectRecoverySnapshot`
 
-- Source: `internal/exitpolicy/recovery.go` (141-184) — 편집 후 판(a220 3.2 GREEN `d734beead`). AST branches 10.
+- Source: `internal/exitpolicy/recovery.go` (141-184) — 편집 후 판(a220 3.2 GREEN `d734beead` + 4.3 처분 doc 주석 · 시험 보강). AST branches 10.
 - RED observed: 그 분기를 탄(taken) 시험 중 `analysis/tdd/red.txt` 에서 FAIL 한 것. GREEN: 편집 후 커버리지 실측(`analysis/harness/btm-coverage-post.json` · `.log`).
 
 | Branch | Anchor | Scenario | Test | RED observed | GREEN observed |

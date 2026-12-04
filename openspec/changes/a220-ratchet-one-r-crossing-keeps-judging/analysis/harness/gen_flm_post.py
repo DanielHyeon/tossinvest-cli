@@ -20,7 +20,7 @@ CHANGE = "a220-ratchet-one-r-crossing-keeps-judging"
 ROOT = Path(sys.argv[2]).resolve()
 BASE = ROOT / "openspec/changes" / CHANGE / "analysis"
 FLM = BASE / "function-logic"
-PRE = "편집 후 판(a220 3.2 GREEN `d734beead`)"
+PRE = "편집 후 판(a220 3.2 GREEN `d734beead` + 4.3 처분 doc 주석 · 시험 보강)"
 
 # (파일, 함수, 역할, a220 편집 예정, 입력 행들, 불변식, 안전 결론)
 T = [

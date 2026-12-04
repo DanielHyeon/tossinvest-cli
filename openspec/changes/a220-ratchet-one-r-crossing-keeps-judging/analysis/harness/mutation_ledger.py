@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""a220 4.1 — 변이 원장 M1~M12(design 「변이 원장」).
+"""a220 4.1 — 변이 원장 M1~M12(design 「변이 원장」) + M13(4.3 구현 리뷰 X1).
 
 사본 하나(git archive HEAD 의 go.mod go.sum internal cmd)를 만들고, 변이마다 대상 파일을 원본 바이트로 되돌린 뒤(sha 확인)
 문자열 치환 하나(정확히 1 회 일치 단언)를 적용해 선택 시험을 돌림. 무변이 대조군이 GREEN 이 아니면 멈춤.
 실제 worktree 의 대상 파일 sha 는 시작 · 끝에 같아야 함(사본만 변이).
-사용: python3 -I mutation_ledger.py <worktree> <scratch-dir>
-출력: <change>/analysis/mutation/ledger.json · ledger.log(실행 원문 요약 — 실패 시험 이름과 그 실패 줄)
+사용: python3 -I mutation_ledger.py <worktree> <scratch-dir> [<rev> [<id,id…> [<출력 이름>]]]
+  rev 기본 HEAD(사본을 만들 커밋), id 목록 기본 전부, 출력 이름 기본 ledger.
+출력: <change>/analysis/mutation/<출력 이름>.json · .log(실행 원문 요약 — 실패 시험 이름과 그 실패 줄)
 """
 import hashlib
 import json
@@ -17,6 +18,9 @@ from pathlib import Path
 
 ROOT = Path(sys.argv[1]).resolve()
 SCRATCH = Path(sys.argv[2]).resolve()
+REV = sys.argv[3] if len(sys.argv) > 3 else "HEAD"
+ONLY = set(sys.argv[4].split(",")) if len(sys.argv) > 4 else None
+STEM = sys.argv[5] if len(sys.argv) > 5 else "ledger"
 CHANGE = ROOT / "openspec/changes/a220-ratchet-one-r-crossing-keeps-judging"
 OUT = CHANGE / "analysis/mutation"
 RECOVERY = "internal/exitpolicy/recovery.go"
@@ -60,6 +64,8 @@ MUTANTS = [
     ("M12", "D2 의 양쪽 rung 미활성 조건 제거", RECOVERY,
      "saved.ActiveRung == NoRung && recomputed.ActiveRung == NoRung && saved.RatchetLevel == LevelHalfRisk",
      "saved.RatchetLevel == LevelHalfRisk"),
+    ("M13", "X1: 다음 목표 비교를 문자열 비교로(자릿수 경계에서 순서 뒤집힘)", RECOVERY,
+     "\treturn compareRecoveryDecimal(at, bt)\n}", "\treturn strings.Compare(at, bt), nil\n}"),
 ]
 
 
@@ -83,12 +89,12 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     targets = {RECOVERY, SNAPSHOT}
     before = {t: sha(ROOT / t) for t in targets}
-    head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
+    head = subprocess.run(["git", "rev-parse", REV], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
     copy = SCRATCH / f"mutcopy-{__import__('os').getpid()}"
     if copy.exists():
         shutil.rmtree(copy)
     copy.mkdir(parents=True)
-    archive = subprocess.run(["git", "archive", "HEAD", "go.mod", "go.sum", "internal", "cmd"], cwd=ROOT, capture_output=True, check=True)
+    archive = subprocess.run(["git", "archive", REV, "go.mod", "go.sum", "internal", "cmd"], cwd=ROOT, capture_output=True, check=True)
     subprocess.run(["tar", "-x", "-C", str(copy)], input=archive.stdout, check=True)
     pristine = {t: (copy / t).read_bytes() for t in targets}
     pristine_sha = {t: hashlib.sha256(b).hexdigest() for t, b in pristine.items()}
@@ -97,11 +103,13 @@ def main() -> None:
     ok, failed, lines = run_tests(copy, log)
     log.append(f"control ok={ok} failed={failed}")
     if not ok:
-        (OUT / "ledger.log").write_text("\n".join(log + lines) + "\n", encoding="utf-8")
+        (OUT / f"{STEM}.log").write_text("\n".join(log + lines) + "\n", encoding="utf-8")
         raise SystemExit("control is not GREEN — stop")
 
     ledger = []
     for mid, desc, target, old, new in MUTANTS:
+        if ONLY is not None and mid not in ONLY:
+            continue
         for t in targets:
             (copy / t).write_bytes(pristine[t])
             assert sha(copy / t) == pristine_sha[t], f"{t} not restored"
@@ -119,9 +127,9 @@ def main() -> None:
     log.append(f"worktree sha after {after}")
     if after != before:
         raise SystemExit("the real worktree changed during the run")
-    (OUT / "ledger.json").write_text(json.dumps({"head": head, "run": RUN, "packages": PACKAGES, "mutants": ledger},
+    (OUT / f"{STEM}.json").write_text(json.dumps({"head": head, "run": RUN, "packages": PACKAGES, "mutants": ledger},
                                                 ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    (OUT / "ledger.log").write_text("\n".join(log) + "\n", encoding="utf-8")
+    (OUT / f"{STEM}.log").write_text("\n".join(log) + "\n", encoding="utf-8")
     shutil.rmtree(copy)
     for m in ledger:
         print(m["id"], m["verdict"], ",".join(m["failed_tests"]))

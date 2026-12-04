@@ -1,0 +1,19 @@
+{
+ "head": "0b32c619b355b81b2b02b0e7ff8c609a48cdbf4b",
+ "run": "^(TestA220|TestRecovery|TestEqualStage|TestFirstRung|TestARecomputation|TestCrossedAxes|TestAnUnranked|TestRatchetLevelRanking|TestASupersededQuarantine|TestAQuarantineThisSelector|TestTheFirstRungActivation|TestAGenuinelyAmbiguous|TestExitSnapshotPersists|TestA218Ratchet|TestA219USRatchet)",
+ "packages": [
+  "./internal/exitpolicy/",
+  "./internal/journal/",
+  "./internal/app/engine/"
+ ],
+ "mutants": [
+  {
+   "id": "M13",
+   "mutation": "X1: 다음 목표 비교를 문자열 비교로(자릿수 경계에서 순서 뒤집힘)",
+   "file": "internal/exitpolicy/recovery.go",
+   "verdict": "SURVIVED",
+   "failed_tests": [],
+   "evidence": []
+  }
+ ]
+}

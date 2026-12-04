@@ -48,6 +48,14 @@ func TestA220SameStageForwardTargetIsAForwardMove(t *testing.T) {
 	if source, err := a220Select(t, saved, recomputed); err != nil || source != RecoveryRecomputed {
 		t.Fatalf("forward next target in the same stage: source=%s err=%v, want the recomputed candidate", source, err)
 	}
+	// 자릿수 경계를 넘는 전진 — 문자열 비교면 "10080" < "9900" 이라 뒤로 간 목표로 읽혀 엇갈림이 됨(구현 리뷰 X1 고정).
+	for i, pair := range [][2]string{{"9900", "10080"}, {"99.5", "100.1"}} {
+		saved := a220Line(t, "s1d", LevelBreakeven, "105", "108", pair[0], "105")
+		recomputed := a220Line(t, "r1d", LevelBreakeven, "105", "109", pair[1], "105")
+		if source, err := a220Select(t, saved, recomputed); err != nil || source != RecoveryRecomputed {
+			t.Fatalf("digit-boundary forward target %d (%s → %s): source=%s err=%v, want the recomputed candidate", i, pair[0], pair[1], source, err)
+		}
+	}
 }
 
 // 시험 2: 같은 단계에서 목표는 뒤로 가고 고점은 오름 — 엇갈린 축이라 고르지 않음.

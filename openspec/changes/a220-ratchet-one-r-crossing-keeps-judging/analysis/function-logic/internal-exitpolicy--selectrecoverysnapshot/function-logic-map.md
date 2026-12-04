@@ -2,7 +2,7 @@
 
 - Source: `internal/exitpolicy/recovery.go` (141-184)
 - Qualified: `SelectRecoverySnapshot`
-- Revision: `current` — 편집 후 판(a220 3.2 GREEN `d734beead`), `source_sha256` 17b720f53681fde8…
+- Revision: `current` — 편집 후 판(a220 3.2 GREEN `d734beead` + 4.3 처분 doc 주석 · 시험 보강), `source_sha256` 2c534800de584319…
 - AST evidence: `ast.json` — AST branches 10 · returns 11 · calls 9
 - Risk scan: `risk-pattern-report.md`
 - 시험 대응: `analysis/harness/btm-coverage-post.json`(편집 후 분기별 커버리지 실측, `harness/btm_coverage_post.py`). 손으로 고른 대응 0.

@@ -16,6 +16,7 @@ import (
 	"github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy"
 	"github.com/JungHoonGhae/tossinvest-cli/internal/journal"
 	"github.com/JungHoonGhae/tossinvest-cli/internal/obs"
+	"github.com/JungHoonGhae/tossinvest-cli/internal/riskcalc"
 )
 
 // a220Step 은 한 관측 주기. sell · buy 는 그 주기 전에 엔진 밖 체결을 기록함(수동 매도 · 추가 매수).
@@ -125,10 +126,10 @@ func (r a220Result) placedAt(t *testing.T, name string, cycle int, want ...strin
 	}
 }
 
-// 시험 9: N2 — BREAKEVEN · 부분 청산 0 에서 r .85 → .90 → 1.05 → 보호선 아래 69000 → 초기 손절 아래 67000.
-// 3 주기 부분익절 4 주, 4 주기는 기존 한 주기 지연(C6 와 같음), 5 주기 손절 10 주. 토글 OFF · ON 같음.
+// 시험 9: N2 — BREAKEVEN · 부분 청산 0 에서 r .85 → .90 → 1.05 → 보호선(70351.4) 아래 · 초기 손절(68000) 위 69000 두 번.
+// 3 주기 부분익절 4 주, 4 주기는 기존 한 주기 지연(C6 와 같음), 5 주기(같은 69000) 손절 10 주 — 1.0R 통과 뒤 보호선 무장을 초기 손절 위에서 잼. 토글 OFF · ON 같음.
 func TestA220OneRCrossingKeepsJudging(t *testing.T) {
-	steps := []a220Step{{price: 71700}, {price: 71800}, {price: 72100}, {price: 69000}, {price: 67000}}
+	steps := []a220Step{{price: 71700}, {price: 71800}, {price: 72100}, {price: 69000}, {price: 69000}}
 	for _, on := range []bool{false, true} {
 		name := fmt.Sprintf("N2 toggle=%v", on)
 		r := a220Run(t, on, "10", steps)
@@ -137,15 +138,22 @@ func TestA220OneRCrossingKeepsJudging(t *testing.T) {
 		r.placedAt(t, name, 4)
 		r.placedAt(t, name, 5, "sell x10")
 		if got := r.cycles[4].pending; got != "BASELINE_BREACH_EXIT" {
-			t.Fatalf("%s: pending after 67000 = %q, want the stop exit", name, got)
+			t.Fatalf("%s: pending after the second 69000 = %q, want the stop exit", name, got)
 		}
 	}
 	// 대조(C6): 저장 line 없이 첫 관측이 1.0R 위 — 지금 코드에도 있는 한 주기 지연. 수리가 이 지연을 늘리지 않음.
-	c6 := a220Run(t, false, "10", []a220Step{{price: 72100}, {price: 69000}, {price: 67000}})
-	c6.noQuarantine(t, "C6")
-	c6.placedAt(t, "C6", 1, "sell x4")
-	c6.placedAt(t, "C6", 2)
-	c6.placedAt(t, "C6", 3, "sell x10")
+	// 손절도 보호선 아래 · 초기 손절 위 69000 두 번째 주기에서 잼(토글 OFF · ON).
+	for _, on := range []bool{false, true} {
+		name := fmt.Sprintf("C6 toggle=%v", on)
+		c6 := a220Run(t, on, "10", []a220Step{{price: 72100}, {price: 69000}, {price: 69000}})
+		c6.noQuarantine(t, name)
+		c6.placedAt(t, name, 1, "sell x4")
+		c6.placedAt(t, name, 2)
+		c6.placedAt(t, name, 3, "sell x10")
+		if got := c6.cycles[2].pending; got != "BASELINE_BREACH_EXIT" {
+			t.Fatalf("%s: pending after the second 69000 = %q, want the stop exit", name, got)
+		}
+	}
 }
 
 // 시험 11: N2b(BREAKEVEN 에서 수동 매도 2 주) · N2c(HALF_RISK 에서 수동 매도 3 주, 본전 끝자리 변화) — 격리 0 · 손절 무장,
@@ -182,20 +190,11 @@ func TestA220ManualSellsInTheSameStageKeepJudging(t *testing.T) {
 
 func compareDecimalText(t *testing.T, a, b string) int {
 	t.Helper()
-	var x, y float64
-	if _, err := fmt.Sscan(a, &x); err != nil {
-		t.Fatalf("parse %q: %v", a, err)
+	cmp, err := riskcalc.CompareDecimal(a, b)
+	if err != nil {
+		t.Fatalf("compare %q %q: %v", a, b, err)
 	}
-	if _, err := fmt.Sscan(b, &y); err != nil {
-		t.Fatalf("parse %q: %v", b, err)
-	}
-	switch {
-	case x < y:
-		return -1
-	case x > y:
-		return 1
-	}
-	return 0
+	return cmp
 }
 
 // 시험 11b: 남는 결함의 현재 동작 고정(비목표) — BREAKEVEN · r < 1.0 에서 추가 매수로 본전 끝자리가 오르는 수량 쌍(6 → 7)은

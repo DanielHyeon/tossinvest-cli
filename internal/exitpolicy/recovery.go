@@ -56,7 +56,7 @@ var (
 // # 개정 이력
 //
 //	2  a084 — 첫 스탬프 판.
-//	3  a220 — 같은 ratchet 단계(HALF_RISK 이상, 양쪽 rung 미활성) 안에서 다음 목표를 하위 단계로 비교하고,
+//	3  a220 — 양쪽 rung 미활성 쌍에 한해: 같은 ratchet 단계(HALF_RISK 이상) 안에서 다음 목표를 하위 단계로 비교하고,
 //	   저장 후보가 HALF_RISK 인 같은 목표 · 다른 다음 보호선(본전 끝자리)을 거부하지 않음.
 //	   개정 2 가 1.0R 통과 · 수동 매도 주기에 내린 ambiguous_recovery 격리를 한 번 재판정하게 하려고 올림.
 const RecoverySelectorRevision int64 = 3
@@ -277,7 +277,7 @@ func compareRecoveryDecimal(a, b string) (int, error) {
 
 // compareRecoveryStage reports how far a is ahead of b along the policy's own
 // stage axis: negative when b leads, positive when a leads, zero when they are
-// level.
+// level. 같은 level(≠ NONE)이면 NextTarget 하위 단계로 가름(a220 D1).
 //
 // It answers ordering only. Whether the two candidates are even the same thing
 // was settled by the caller, which has already required an identical position,
