@@ -7,11 +7,12 @@
 - D2 사유: 재판정 대상은 `QuarantineReasonAmbiguousRecovery` 만. 같은 식의 첫 항.
 - D3 호출자: `workingSet`(`internal/app/engine/exitloop.go` `active && !q.NeedsReJudgement()`) 가 재판정 대상이 아닌 활성 격리를 판정 대상에서 뺀다 — 1.1 에서 AST 로 확인.
 - D4 a220 I2: 아카이브 편집 없음(proposal 「a220 I2 처분」).
+- D5 (리뷰 1회차 P1 · P2) 재판정은 「시도」이고 가격을 얻은 주기의 각인으로 소진된다(exitloop.go judge `StampExitSnapshotQuarantineSelector`), 거부 시 기존 행이 활성으로 남고 새 행은 없다(`quarantineExitSnapshotTx` 활성 행 반환). 재판정 대상 사유는 허용 목록(`ambiguous_recovery` 만).
 
 ## 검증
 
 - `openspec validate --strict`.
 - 기존 시험이 새 문장을 고정하는지 대조: `internal/journal/a084b_rejudgement_eligibility_test.go` 의 `TestARollbackDoesNotLetAnOlderSelectorOverturnANewerRefusal`(높은 개정 미재판정) ·
-  `TestAnUnknownRevisionStillEarnsItsOneReJudgement`(기록 없음) · `TestAQuarantineTheSelectorNeverDecidedIsNotReJudged`(선택기 밖 사유).
+  `TestAnUnknownRevisionStillEarnsItsOneReJudgement`(기록 없음) · `TestAQuarantineTheSelectorNeverDecidedIsNotReJudged`(선택기 밖 사유) · `internal/app/engine/a084b_rejudge_bound_test.go` `TestTheReJudgementRetryIsSpentByTheAttempt`(시도로 소진).
   `go test ./internal/journal/ -run 'TestARollback|TestAnUnknownRevision|TestAQuarantineTheSelectorNeverDecided' -count=1` 실행 결과를 남긴다.
 - 생산 코드 diff 0 → 변이 원장 · 다중 적대 리뷰는 not-applicable(비례 원칙: 문서만). 적대 리뷰 1회(spec ↔ 코드 대조) + gstack review.
