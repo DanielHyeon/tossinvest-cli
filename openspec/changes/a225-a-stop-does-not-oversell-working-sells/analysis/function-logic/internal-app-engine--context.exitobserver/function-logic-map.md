@@ -1,15 +1,15 @@
 # Function Logic Map: `Context.ExitObserver`
 
-- Source: `internal/app/engine/exitwiring.go` (319-373)
+- Source: `internal/app/engine/exitwiring.go` (319-376)
 - Qualified: `Context.ExitObserver`
-- Revision: `current` — 편집 전 판(Go 소스 = base `c95e5c8dc` 와 같은 바이트 — HEAD d0bcd2df7 의 Go 차이는 새 증거 시험 파일 넷뿐), `source_sha256` 54b2313c09c44479…
+- Revision: `current` — 편집 후 판(a225 3.1 RED · 3.2 GREEN — freeze `8924b229e` 기준), `source_sha256` 87f6bb2de4d58390…
 - AST evidence: `ast.json` — AST branches 6 · returns 4 · calls 8
 - Risk scan: `risk-pattern-report.md`
-- 시험 대응: `analysis/harness/btm-coverage.json`(분기별 커버리지 실측, `harness/btm_coverage.py`). 손으로 고른 대응 0.
+- 시험 대응: `analysis/harness/btm-coverage-post.json`(편집 후 분기별 커버리지 실측, `harness/btm_coverage_post.py`). 손으로 고른 대응 0.
 
 **역할.** 생산 exit 관측기 조립: 자동화 게이트(B2) · Guardian 발행 가능(B3) 검사 → 기록 전용 알림기 · exit Retrier → 판독기 · 토글을 로드된 설정으로 호출자 값과 무관하게 덮음 (a091 · a163 · a197 · a218 줄) → Floor 가 비면 `exitSideFloor(c.exitFloor, exitRetrier)`(B6) → `NewExitObserver`.
 
-**a225 편집 예정(design · edit-surface).** design v2 시험 10: L361 근처에 매도가능 판독기 배선 한 줄 `opts.<새 필드> = c.Official`(호출자 값과 무관하게 덮음 — a197 `OpenOrders` 와 같은 규칙). 판독은 이미 무조건 덮는 기록 전용 `opts.Retrier`(L338)의 `Query(ctx 1.5 s, QueryHoldings, …)` 로 감쌈(D2) — 새 retrier 배선 없음. 분기 무편집.
+**a225 편집 결과(3.1 · 3.2).** 3.2: `opts.OpenOrders` 배선 뒤에 `opts.Sellable = c.Official` 한 줄(호출자 값과 무관하게 덮음). 판독은 이미 덮은 기록 전용 `opts.Retrier` 를 탐. 분기 무편집.
 
 ## Inputs and invariants
 
@@ -23,32 +23,32 @@
 
 ## Branches and early returns
 
-Exact AST return positions: 321:3, 324:3, 328:3, 372:2
+Exact AST return positions: 321:3, 324:3, 328:3, 375:2
 
 | Branch | Anchor | Condition(소스 원문) | Mutation/side effect | Return/error | Required test |
 |---|---|---|---|---|---|
-| B1 | `if at 320:2` | `if c == nil {` | 원문 참조(편집 전) | return(L321) | 시험 없음(본문 미실행) — 조건만 평가: `TestA129TheEngineAssemblyPassesTheExitOrderLoggerThrough`, `TestA091TheProductionAssemblyReadsTheLoadedSwitch` |
-| B2 | `if at 323:2` | `if !c.Automation.RunsExitSide() { // a199: 청산 전용 기동도 손절 · 익절을 관측함` | 원문 참조(편집 전) | return(L324) | taken: `TestTheExitObserverIsUnavailableWithoutAVerifiedGate` |
-| B3 | `if at 327:2` | `if !ok {` | 원문 참조(편집 전) | return(L328) | 시험 없음(본문 미실행) — 조건만 평가: `TestA129TheEngineAssemblyPassesTheExitOrderLoggerThrough`, `TestA091TheProductionAssemblyReadsTheLoadedSwitch` |
-| B4 | `if at 344:2` | `if opts.Names == nil {` | 원문 참조(편집 전) | — | taken: `TestA129TheEngineAssemblyPassesTheExitOrderLoggerThrough`, `TestA091TheProductionAssemblyReadsTheLoadedSwitch` 외 9 |
-| B5 | `if at 349:2` | `if c.Notifier != nil {` | 원문 참조(편집 전) | — | taken: `TestA129TheEngineAssemblyPassesTheExitOrderLoggerThrough`, `TestA091TheProductionAssemblyReadsTheLoadedSwitch` 외 9 |
-| B6 | `if at 369:2` | `if opts.Floor == nil {` | 원문 참조(편집 전) | return(L372) | taken: `TestA129TheEngineAssemblyPassesTheExitOrderLoggerThrough`, `TestA091TheProductionAssemblyReadsTheLoadedSwitch` 외 9 |
+| B1 | `if at 320:2` | `if c == nil {` | 원문 참조 | return(L321) | 시험 없음(본문 미실행) — 조건만 평가: `TestA129TheEngineAssemblyPassesTheExitOrderLoggerThrough`, `TestA091TheProductionAssemblyReadsTheLoadedSwitch` |
+| B2 | `if at 323:2` | `if !c.Automation.RunsExitSide() { // a199: 청산 전용 기동도 손절 · 익절을 관측함` | 원문 참조 | return(L324) | taken: `TestTheExitObserverIsUnavailableWithoutAVerifiedGate` |
+| B3 | `if at 327:2` | `if !ok {` | 원문 참조 | return(L328) | 시험 없음(본문 미실행) — 조건만 평가: `TestA129TheEngineAssemblyPassesTheExitOrderLoggerThrough`, `TestA091TheProductionAssemblyReadsTheLoadedSwitch` |
+| B4 | `if at 344:2` | `if opts.Names == nil {` | 원문 참조 | — | taken: `TestA129TheEngineAssemblyPassesTheExitOrderLoggerThrough`, `TestA091TheProductionAssemblyReadsTheLoadedSwitch` 외 10 |
+| B5 | `if at 349:2` | `if c.Notifier != nil {` | 원문 참조 | — | taken: `TestA129TheEngineAssemblyPassesTheExitOrderLoggerThrough`, `TestA091TheProductionAssemblyReadsTheLoadedSwitch` 외 10 |
+| B6 | `if at 372:2` | `if opts.Floor == nil {` | 원문 참조 | return(L375) | taken: `TestA129TheEngineAssemblyPassesTheExitOrderLoggerThrough`, `TestA091TheProductionAssemblyReadsTheLoadedSwitch` 외 10 |
 
 ## Calls and live bindings
 
 | Callee | Why called | Error/timeout/retry contract | Evidence |
 |---|---|---|---|
-| `c.Automation.RunsExitSide` | 기계 열거(pre-edit) | 원문 L323 참조 | AST L323 |
-| `fmt.Errorf` | 기계 열거(pre-edit) | 원문 L324 참조 | AST L324 |
-| `c.NormalAlertRelay` | 기계 열거(pre-edit) | 원문 L333 참조 | AST L333 |
-| `exitSideRetrier` | 기계 열거(pre-edit) | 원문 L334 참조 | AST L334 |
-| `c.givebackMarksHandle` | 기계 열거(pre-edit) | 원문 L365 참조 | AST L365 |
-| `exitSideFloor` | 기계 열거(pre-edit) | 원문 L370 참조 | AST L370 |
-| `NewExitObserver` | 기계 열거(pre-edit) | 원문 L372 참조 | AST L372 |
+| `c.Automation.RunsExitSide` | 기계 열거(post-edit) | 원문 L323 참조 | AST L323 |
+| `fmt.Errorf` | 기계 열거(post-edit) | 원문 L324 참조 | AST L324 |
+| `c.NormalAlertRelay` | 기계 열거(post-edit) | 원문 L333 참조 | AST L333 |
+| `exitSideRetrier` | 기계 열거(post-edit) | 원문 L334 참조 | AST L334 |
+| `c.givebackMarksHandle` | 기계 열거(post-edit) | 원문 L368 참조 | AST L368 |
+| `exitSideFloor` | 기계 열거(post-edit) | 원문 L373 참조 | AST L373 |
+| `NewExitObserver` | 기계 열거(post-edit) | 원문 L375 참조 | AST L375 |
 
 ## State mutations and fallbacks
 
-- 이 번들은 편집 전 판 — 상태 변경은 위 분기 원문과 호출 표가 전부임. a225 편집 뒤(3.3) 다시 만듦.
+- 이 번들은 편집 후 판 — 상태 변경은 위 분기 원문과 호출 표가 전부임(편집 전 판은 git 역사의 1.4 커밋 06ad0d814 · 2.1 커밋 1c64bc1e3).
 
 ## Safety conclusion
 

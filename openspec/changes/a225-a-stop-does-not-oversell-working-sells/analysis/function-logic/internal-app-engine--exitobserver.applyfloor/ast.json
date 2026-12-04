@@ -1,16 +1,16 @@
 {
   "file": "internal/app/engine/exitloop.go",
-  "source_sha256": "6d6d35fe1d9f80d16c48693bde836b439a6505d34bcfec7076fc574efb18949c",
+  "source_sha256": "2fb0c7eec46f8a3130f8e5b70b3912296a4a65aa97fca41b4fa7914e49b4d861",
   "package": "engine",
   "function": "applyFloor",
   "receiver": "ExitObserver",
-  "signature": "ExitObserver.applyFloor(params=4, results=3)",
+  "signature": "ExitObserver.applyFloor(params=4, results=4)",
   "start": {
-    "line": 1853,
+    "line": 1888,
     "column": 1
   },
   "end": {
-    "line": 1905,
+    "line": 1940,
     "column": 2
   },
   "branches": [
@@ -18,7 +18,7 @@
       "id": "B1",
       "kind": "if",
       "at": {
-        "line": 1854,
+        "line": 1889,
         "column": 2
       }
     },
@@ -26,7 +26,7 @@
       "id": "B2",
       "kind": "if",
       "at": {
-        "line": 1858,
+        "line": 1893,
         "column": 2
       }
     },
@@ -34,7 +34,7 @@
       "id": "B3",
       "kind": "if",
       "at": {
-        "line": 1867,
+        "line": 1902,
         "column": 2
       }
     },
@@ -42,7 +42,7 @@
       "id": "B4",
       "kind": "if",
       "at": {
-        "line": 1871,
+        "line": 1906,
         "column": 2
       }
     },
@@ -50,7 +50,7 @@
       "id": "B5",
       "kind": "if",
       "at": {
-        "line": 1874,
+        "line": 1909,
         "column": 2
       }
     },
@@ -58,7 +58,7 @@
       "id": "B6",
       "kind": "if",
       "at": {
-        "line": 1878,
+        "line": 1913,
         "column": 2
       }
     },
@@ -66,7 +66,7 @@
       "id": "B7",
       "kind": "if",
       "at": {
-        "line": 1881,
+        "line": 1916,
         "column": 2
       }
     }
@@ -75,56 +75,56 @@
     {
       "kind": "return",
       "at": {
-        "line": 1855,
+        "line": 1890,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 1865,
+        "line": 1900,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 1868,
+        "line": 1903,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 1872,
+        "line": 1907,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 1875,
+        "line": 1910,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 1879,
+        "line": 1914,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 1886,
+        "line": 1921,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 1904,
+        "line": 1939,
         "column": 2
       }
     }
@@ -133,7 +133,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1857,
+        "line": 1892,
         "column": 25
       },
       "text": "o.opts.Floor.ConfirmedFloor"
@@ -141,7 +141,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1862,
+        "line": 1897,
         "column": 3
       },
       "text": "o.reportZeroFloor"
@@ -149,7 +149,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1863,
+        "line": 1898,
         "column": 11
       },
       "text": "classifyZero"
@@ -157,7 +157,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1870,
+        "line": 1905,
         "column": 14
       },
       "text": "riskcalc.CompareDecimal"
@@ -165,15 +165,15 @@
     {
       "kind": "call",
       "at": {
-        "line": 1872,
-        "column": 21
+        "line": 1907,
+        "column": 27
       },
       "text": "fmt.Errorf"
     },
     {
       "kind": "call",
       "at": {
-        "line": 1877,
+        "line": 1912,
         "column": 20
       },
       "text": "riskcalc.SubDecimal"
@@ -181,15 +181,15 @@
     {
       "kind": "call",
       "at": {
-        "line": 1879,
-        "column": 21
+        "line": 1914,
+        "column": 27
       },
       "text": "fmt.Errorf"
     },
     {
       "kind": "call",
       "at": {
-        "line": 1881,
+        "line": 1916,
         "column": 5
       },
       "text": "isZeroQuantity"
@@ -197,7 +197,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1883,
+        "line": 1918,
         "column": 3
       },
       "text": "o.reportZeroFloor"
@@ -205,7 +205,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1884,
+        "line": 1919,
         "column": 11
       },
       "text": "classifyZero"
@@ -213,7 +213,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1888,
+        "line": 1923,
         "column": 2
       },
       "text": "o.alert"
@@ -221,7 +221,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1890,
+        "line": 1925,
         "column": 10
       },
       "text": "string"
@@ -229,7 +229,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1891,
+        "line": 1926,
         "column": 10
       },
       "text": "o.label"
@@ -237,7 +237,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 1892,
+        "line": 1927,
         "column": 9
       },
       "text": "fmt.Sprintf"
@@ -247,21 +247,21 @@
     {
       "kind": ":=",
       "at": {
-        "line": 1857,
+        "line": 1892,
         "column": 2
       }
     },
     {
       "kind": ":=",
       "at": {
-        "line": 1870,
+        "line": 1905,
         "column": 2
       }
     },
     {
       "kind": ":=",
       "at": {
-        "line": 1877,
+        "line": 1912,
         "column": 2
       }
     }

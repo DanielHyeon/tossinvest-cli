@@ -1,15 +1,14 @@
 # Branch Test Map: `ExitObserver.applyFloor`
 
-- Source: `internal/app/engine/exitloop.go` (1853-1905) — 편집 전 판(Go 소스 = base `c95e5c8dc` 와 같은 바이트 — HEAD d0bcd2df7 의 Go 차이는 새 증거 시험 파일 넷뿐). AST branches 7.
-- RED observed 는 편집 전이라 해당 없음. GREEN 은 커버리지 실측(`analysis/harness/btm-coverage.json` · `.log`, 편집 전 HEAD).
-- a225 의 새 시험(design 「시험」 1~10)은 3.1 RED 에서 이 표에 더함.
+- Source: `internal/app/engine/exitloop.go` (1888-1940) — 편집 후 판(a225 3.1 RED · 3.2 GREEN — freeze `8924b229e` 기준). AST branches 7.
+- RED observed: 그 분기를 탄(taken) 시험 중 `analysis/tdd/red.txt` 에서 FAIL 한 것. GREEN: 편집 후 커버리지 실측(`analysis/harness/btm-coverage-post.json` · `.log`).
 
 | Branch | Anchor | Scenario | Test | RED observed | GREEN observed |
 |---|---|---|---|---|---|
-| B1 | `if at 1854:2` | `if o.opts.Floor == nil {` | taken: `TestNoFloorSourceCapsNothing`, `TestA197AnExternalBuyIsCancelledAtTheCycleEndAndTheStopFollows` 외 28 | 해당 없음(편집 전) | PASS · taken(커버리지) |
-| B2 | `if at 1858:2` | `if err != nil {` | taken: `TestAFloorThatCannotBeComputedSellsNothing`, `TestA091AFloorThatCannotBeComputedIsTheSameReport` 외 12 | 해당 없음(편집 전) | PASS · taken(커버리지) |
-| B3 | `if at 1867:2` | `if !applies {` | taken: `TestAFailedObservationHoldsTheJudgement`, `TestABaselineBreachProposesTheWholePosition` 외 65 | 해당 없음(편집 전) | PASS · taken(커버리지) |
-| B4 | `if at 1871:2` | `if err != nil {` | taken: `TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease` | 해당 없음(편집 전) | PASS · taken(커버리지) |
-| B5 | `if at 1874:2` | `if cmp >= 0 {` | 시험 없음(본문 미실행) — 조건만 평가: `TestTheConfirmedFloorCapsTheLiquidation`, `TestAZeroFloorSubmitsNothingAndLeavesTheLevelProposable` | 해당 없음(편집 전) | — |
-| B6 | `if at 1878:2` | `if err != nil {` | 시험 없음(본문 미실행) — 조건만 평가: `TestTheConfirmedFloorCapsTheLiquidation`, `TestAZeroFloorSubmitsNothingAndLeavesTheLevelProposable` | 해당 없음(편집 전) | — |
-| B7 | `if at 1881:2` | `if isZeroQuantity(floor.Quantity) {` | taken: `TestAZeroFloorSubmitsNothingAndLeavesTheLevelProposable`, `TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease` 외 9 | 해당 없음(편집 전) | PASS · taken(커버리지) |
+| B1 | `if at 1889:2` | `if o.opts.Floor == nil {` | taken: `TestNoFloorSourceCapsNothing`, `TestA197AnExternalBuyIsCancelledAtTheCycleEndAndTheStopFollows` 외 28 | RED 없음 — 이 분기를 탄 시험이 RED 에서 실패하지 않음(a225 이전부터 있던 분기 또는 불변식 고정 — red.txt 머리 분류) | PASS · taken(커버리지) |
+| B2 | `if at 1893:2` | `if err != nil {` | taken: `TestAFloorThatCannotBeComputedSellsNothing`, `TestA091AFloorThatCannotBeComputedIsTheSameReport` 외 12 | RED 없음 — 이 분기를 탄 시험이 RED 에서 실패하지 않음(a225 이전부터 있던 분기 또는 불변식 고정 — red.txt 머리 분류) | PASS · taken(커버리지) |
+| B3 | `if at 1902:2` | `if !applies {` | taken: `TestAFailedObservationHoldsTheJudgement`, `TestABaselineBreachProposesTheWholePosition` 외 97 | FAIL(red.txt): `TestA225AFailedReadLeavesTheNextStopWhole`, `TestA225ALedgerSellRefusalGoesOutWithinSellableNextCycle` 외 10 | PASS · taken(커버리지) |
+| B4 | `if at 1906:2` | `if err != nil {` | taken: `TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease` | RED 없음 — 이 분기를 탄 시험이 RED 에서 실패하지 않음(a225 이전부터 있던 분기 또는 불변식 고정 — red.txt 머리 분류) | PASS · taken(커버리지) |
+| B5 | `if at 1909:2` | `if cmp >= 0 {` | taken: `TestA225TheConfirmedFloorWinsOverTheSellableCap` | RED 없음 — 이 분기를 탄 시험이 RED 에서 실패하지 않음(a225 이전부터 있던 분기 또는 불변식 고정 — red.txt 머리 분류) | PASS · taken(커버리지) |
+| B6 | `if at 1913:2` | `if err != nil {` | 시험 없음(본문 미실행) — 조건만 평가: `TestTheConfirmedFloorCapsTheLiquidation`, `TestAZeroFloorSubmitsNothingAndLeavesTheLevelProposable` | RED 없음 — 이 분기를 탄 시험이 RED 에서 실패하지 않음(a225 이전부터 있던 분기 또는 불변식 고정 — red.txt 머리 분류) | — |
+| B7 | `if at 1916:2` | `if isZeroQuantity(floor.Quantity) {` | taken: `TestAZeroFloorSubmitsNothingAndLeavesTheLevelProposable`, `TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease` 외 9 | RED 없음 — 이 분기를 탄 시험이 RED 에서 실패하지 않음(a225 이전부터 있던 분기 또는 불변식 고정 — red.txt 머리 분류) | PASS · taken(커버리지) |

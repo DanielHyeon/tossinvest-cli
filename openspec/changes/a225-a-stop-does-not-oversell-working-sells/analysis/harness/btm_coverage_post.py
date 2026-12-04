@@ -39,7 +39,9 @@ SUITES = {
         "internal/app/engine/a087_exit_wire_test.go", "internal/app/engine/a087_lower_limit_internal_test.go",
         "internal/app/engine/a166_priority_origin_test.go", "internal/app/engine/tracer_test.go",
         "internal/app/engine/a199_exit_only_test.go", "internal/app/engine/a225_sellable_cap_test.go",
-        "internal/app/engine/a225_sellable_cap_internal_test.go", "internal/app/engine/a087_submit_structure_test.go"]),
+        "internal/app/engine/a225_sellable_cap_internal_test.go", "internal/app/engine/a087_submit_structure_test.go",
+        # origin/main 병합(f46b7d90a) 뒤: a221 같은 주기 재판정 시험도 submit 손절 제출 갈래를 지남.
+        "internal/app/engine/a221_after_clear_test.go", "internal/app/engine/a221_reread_guards_test.go"]),
 }
 DECL = re.compile(r"^func (Test\w+)\(t \*testing\.T\)")
 PROFILE = re.compile(r"^(.+):(\d+)\.(\d+),(\d+)\.(\d+) (\d+) (\d+)$")
