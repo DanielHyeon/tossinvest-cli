@@ -11,18 +11,18 @@
 - [x] 1.2 Story `STORY-TOS-a221`(FEAT 는 a220 · a223 과 같은 exit-policy Feature) 등록, registry · FEAT, tracker 재생성.
 - [x] 1.3 편집 표면: `ObserveOnce` · `record` · `clearTheSymbol` · `workingSet` 호출자 · 부수효과 전수(AST · CodeGraph), 깨질 시험 목록(evidence §5.1 넷 + 새로 찾은 것), a166 census 대상 여부. → `analysis/edit-surface.md`(design `529e7d7ba` 반영 — D3-i 권고, 깨질 시험 확정 4 + D3-ii 조건부 2, a166 대상 아님).
 - [x] 1.4 FLM/BTM pre-edit 번들: 편집할 생산 함수 전부 + 기대값을 바꿀 기존 시험 함수(gate ⑤). → `analysis/function-logic/` 6 번들(ObserveOnce · record · clearTheSymbol · workingSet · 시험 둘), BTM 은 커버리지 실측(`analysis/harness/btm-coverage.json`, 316 시험 rc 0), check_analysis rc 0.
-- [ ] 1.5 `openspec validate --strict`, proposal-freeze 적대 리뷰(최대 2회) — `review.md`.
-- [ ] 1.6 Manager freeze.
+- [x] 1.5 `openspec validate --strict`, proposal-freeze 적대 리뷰(최대 2회) — `review.md`(r1 BLOCKER 1 · P1 2 → D2 · D3, r2 P2 4 · P3 5 처분).
+- [x] 1.6 Manager freeze.
 
 ## 2. Pre-Edit
 
-- [ ] 2.1 Pre-Edit 선언(편집 함수 · 불변식 · D3 (a)/(b) 선택과 근거 · D4 기록 방식 · 롤백 = 배포 직전 이미지 핀, 스키마 무변, 토글 무관 동작 변화).
+- [ ] 2.1 Pre-Edit 선언(편집 함수 · 불변식 · D3-i · D2b 허용식 위치 · D2c · D2d · 롤백 = 배포 직전 이미지 핀, 스키마 무변, 토글 무관 동작 변화).
 
 ## 3. RED → GREEN
 
 - [ ] 3.1 RED: design 시험 1~10 — 실패 원문 `analysis/tdd/red.txt`(회귀 · 대조 시험은 이유 표시).
 - [ ] 3.2 GREEN: D1~D5 최소 구현, 한글 주석.
-- [ ] 3.3 계약 시험 넷 갱신(design 11), 편집 뒤 번들 재생성, `go test -tags tossos_testseams` engine · exitpolicy · journal + 추이 의존 패키지.
+- [ ] 3.3 계약 시험 넷 갱신(design 11 — a090 census 둘은 D3-i 라 무변이어야 함), 편집 뒤 번들 재생성, `go test -tags tossos_testseams` engine · exitpolicy · journal + 추이 의존 패키지.
 
 ## 4. 검증
 

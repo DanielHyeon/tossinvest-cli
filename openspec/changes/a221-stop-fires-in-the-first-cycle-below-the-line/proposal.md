@@ -29,7 +29,7 @@ a094 D−4.3 의 의도(종결 체결 기록 없이 손절 수량을 정하면 �
 
 ## Impact
 
-- 코드: `internal/app/engine` — `ObserveOnce` · `record` · `clearTheSymbol`(+ `clearResult`). 저널 · 스키마 · config · 평가기 · 선택기 무변.
+- 코드: `internal/app/engine` — `ObserveOnce` · `record` · `clearTheSymbol` · `workingSet`(a150 덮어쓰기 헬퍼 추출) · 새 단일 포지션 읽기(+ `clearResult`), `internal/journal` — 발의 해제 허용식을 이름 붙인 판정으로 추출(`ReleaseClearedExitProposal` 과 공유). 저널 스키마 · config · 평가기 · 선택기 무변.
 - 동작: 손절 시점이 앞당겨지기만 한다(같은 주기 종결 증거가 있을 때). 늦어지거나 손절선이 내려가는 경우 없음(evidence §5.2). 수량은 새 원장 값이라 과매도 없음.
 - 토글 OFF 동작이 바뀐다 — 토글이 켜는 기능이 아니라 손절 즉시성 결함 수리(a220 선례). 안전 불변식 3(토글 OFF = upstream)과의 관계: exit 관측 루프는 upstream 에 없는
   TossOS 고유 경로라 upstream 동작이 바뀌지 않는다.
