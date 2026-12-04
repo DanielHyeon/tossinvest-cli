@@ -22,11 +22,12 @@ MODULE = "github.com/JungHoonGhae/tossinvest-cli"
 
 # 패키지 → (커버할 패키지들, 후보 시험 파일들)
 # 후보 = 관측 루프를 모는 engine 시험 파일 + workingSet 을 직접 부르는 파일(rg -l 'ObserveOnce|h\.observe\(\)|\.workingSet\(' --glob '*_test.go' internal/app/engine — 편집 전 HEAD).
+# coverpkg 에 journal 포함(2.1 — Journal.ReleaseClearedExitProposal 번들의 엔진 경유 커버리지).
 # 태그 tossos_testseams 로 빌드 — 두 태그 파일(a150 · a218 internal)이 그 태그에만 있고, 태그 빌드는 무태그 시험의 상위집합(a221 증거 §5.1).
 ENGINE_FILES = sorted(str(p.relative_to(Path(sys.argv[1]).resolve())) for p in (Path(sys.argv[1]).resolve() / "internal/app/engine").glob("*_test.go")
                       if re.search(r"ObserveOnce|h\.observe\(\)|\.workingSet\(", p.read_text(encoding="utf-8")))
 SUITES = {
-    "engine": ("./internal/app/engine", ["./internal/app/engine"], ["tossos_testseams"], ENGINE_FILES),
+    "engine": ("./internal/app/engine", ["./internal/app/engine", "./internal/journal"], ["tossos_testseams"], ENGINE_FILES),
 }
 DECL = re.compile(r"^func (Test\w+)\(t \*testing\.T\)")
 PROFILE = re.compile(r"^(.+):(\d+)\.(\d+),(\d+)\.(\d+) (\d+) (\d+)$")
@@ -106,6 +107,10 @@ def main() -> None:
                 elif any((b[1], b[2]) <= (line, col) <= (b[3], b[4]) for b in mine):
                     reached.append(key)
             rows[branch["id"]] = {"taken": taken, "reached": reached}
+        if not ast.get("branches"):
+            # 분기 없는 함수(a221 2.1 — Journal.ReleaseClearedExitProposal)는 BTM 의 B1(branchless happy path)을 함수 범위 안 블록 실행으로 잼.
+            s, e = ast["start"]["line"], ast["end"]["line"]
+            rows["B1"] = {"taken": [k for k, blocks in hits.items() if any(b[0] == rel and b[1] <= e and b[3] >= s for b in blocks)], "reached": []}
         result[bundle.name] = rows
     out = BUNDLES.parent / "harness"
     (out / "btm-coverage.json").write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

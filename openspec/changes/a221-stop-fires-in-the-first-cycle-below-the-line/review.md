@@ -183,3 +183,21 @@ D2 스크래치 구현 실측: RATCHET · LADDER · 부분 체결 · 격리 재�
 
 r2 가 최종 회차. 처분이 문구 · 조건 정밀화 · 시험 추가뿐이라 Manager freeze(1.6).
 r2 원문: `/tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/a221-review-r2/`(실측 원문) — 리뷰 보고 요지는 위 표.
+
+## Pre-Edit 선언 (tasks 2.1, 2026-12-04, freeze `9051e4beb` 기준)
+
+- **편집 함수(생산)** — 함수마다 편집 전 FLM/BTM 번들(`analysis/function-logic/`):
+  - `ExitObserver.ObserveOnce`: 주기 시작에서 치움 뒤 재판정 표시를 비우고, 포지션 순회 뒤 · `reportSourceAge` · `settleUnobserved` 앞에서 새 함수(재판정 블록)를 한 번 부름(D2 · D5).
+  - `ExitObserver.record`: B12(치움 아님) 갈래에서 재판정 판이면 `noteClearFailure` 생략(D2d), 첫 판의 재확인 결과를 받아 `RecordExitJudgementResult` 커밋 성공 **뒤에만** 표시(D2).
+  - `ExitObserver.clearTheSymbol`: 이 주기 취소 접수 확정 매도의 「치움 아님」 을 순회 뒤로 미뤄 「그 밖의 원인 없음」 을 `res.cleared` 로 판정, 첫 판이고 그 밖의 원인이 없을 때만 읽기 전용 재확인(새 함수)을 부르고 결과를 `clearResult` 새 필드로 실음(D1 · D2b). 해제(L1807-1820)는 무편집 — 재판정 판이 HEAD 경로로 지남.
+  - `ExitObserver.workingSet`: L759-769 a150 덮어쓰기 블록을 같은 의미의 순수 헬퍼 호출 한 문장으로(D3-i). continue · `markHeld` · `unmarkHeld` 무변(a090 census 무변).
+  - `Journal.ReleaseClearedExitProposal`: 익명 허용식을 이름 붙인 판정(`ExitIntentVerdict` 메서드, 새 파일)의 메서드 값으로(D2b — 판정 하나).
+- **새 함수(새 파일만)**: `internal/journal` — 허용식 메서드. `internal/app/engine` — a150 덮어쓰기 헬퍼 · 첫 판 읽기 전용 재확인 · 그 포지션 하나 다시 읽기(D3-i, 쓰기 · 경보 갈래 → 무산) · 재판정 블록(D2c 비교 포함). 타입 필드: `clearResult`(재확인 결과) · `ExitObserver`(표시 집합 · 재판정 판 표지 · 재판정 횟수).
+- **편집 함수(시험)**: `TestABreachDisplacesAnOutstandingTakeProfit` · `TestA220OneRCrossingKeepsJudging`(번들 있음). 데이터 · 변수만: `testdata/a218_off_golden.txt`(A218 골든), `a163JudgementRenderHashes`(A163 핀 — `record` 만). 새 시험은 새 파일(`a221_*_test.go`, 시험용 접근자는 `a221_export_test.go`).
+- **불변식**: 매도 취소 접수만으로는 치움 아님(종결 증거 · 허용식 참일 때만, D−4.3); 브로커 조회 호출 0 추가; 재판정은 포지션당 주기 최대 한 번(재판정 판에서 재확인 없음); 첫 판은 HEAD 보류 갈래 그대로 커밋(격리 재판정 해제 같은 tx); 다시 읽기는 원장 쓰기 · 알림 · `markHeld` · cycle 집계 0; 재판정은 `cycle.Judged` · `noteJudged` · giveback · `reportSourceAge` 를 다시 세지 않음; 표시 신호는 `cycle.Err` 로 새지 않음; 손절선 · 사이징 · 익절 값 무변.
+- **D2c**: 새로 읽은 `PendingAction` 과 보유 수량이 첫 판 입력과 같으면 재판정 0(수량 비교 오류도 「같음」 = 보류 쪽).
+- **D2d**: 재판정 판의 치우기 재실패는 보류 행을 기록(기존 `record`)하되 `noteClearFailure` 는 다시 세지 않음. `noteDelay` 는 멱등이라 그대로.
+- **토글 무관 동작 변화**: 작업 중 엔진 익절 매도를 취소한 주기에 종결 증거가 이미 있으면 그 주기 손절(토글 OFF · ON 모두). 그 주기 exit_events 는 보류 행 → 재판정 행 둘.
+- **스키마 · config · 저널 형식**: 무변(schema 38).
+- **롤백**: 배포 직전 이미지 핀(schema 38 같음) — 백업 복원 · 상태 이전 불필요. a221 이 남긴 「보류 행 + 같은 주기 손절 행」 은 옛 빌드에서도 읽히는 기존 형식(새 enum 0).
+- **금지 유지**: 실계좌 주문 자동 시험 0, 합성 값만, 운영 config · 저널 · 콘솔 접근 0, 설계 밖 새 가드 0.

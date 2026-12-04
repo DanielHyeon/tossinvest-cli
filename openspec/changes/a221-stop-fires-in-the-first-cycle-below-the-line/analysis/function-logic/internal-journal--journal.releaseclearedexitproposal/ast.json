@@ -1,0 +1,54 @@
+{
+  "file": "internal/journal/exit_proposal_release.go",
+  "source_sha256": "6f3fe938b9dfe7c98aaa345a4b37d991f603c3d80ffb9267827b7790bcc6f1fb",
+  "package": "journal",
+  "function": "ReleaseClearedExitProposal",
+  "receiver": "Journal",
+  "signature": "Journal.ReleaseClearedExitProposal(params=3, results=3)",
+  "start": {
+    "line": 90,
+    "column": 1
+  },
+  "end": {
+    "line": 94,
+    "column": 2
+  },
+  "branches": null,
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 91,
+        "column": 2
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 92,
+        "column": 3
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 91,
+        "column": 9
+      },
+      "text": "j.releaseExitProposal"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 92,
+        "column": 10
+      },
+      "text": "v.releasesUnaccepted"
+    }
+  ],
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}

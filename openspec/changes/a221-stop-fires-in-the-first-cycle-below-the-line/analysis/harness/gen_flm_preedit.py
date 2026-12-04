@@ -7,7 +7,7 @@
 좌표 · 조건 원문 · 반환 좌표 · 시험 대응은 전부 기계 산출(손으로 적은 좌표 · 시험 대응 0). 손으로 적는 것은 역할 · a221 편집 예정 ·
 입력 · 불변식 · 안전 결론 문장뿐. 편집 예정 문장은 design D1~D5 와 analysis/edit-surface.md 판정을 옮긴 것이며 Manager freeze 전이다.
 대상: design D7 의 생산 함수 셋(ObserveOnce · record · clearTheSymbol) + workingSet(design D3 개정 529e7d7ba — 자격 유도를 함수로 빼면
-workingSet 도 편집 대상, edit-surface §3 권고 D3-i) + 기대값을 바꿀 기존 시험 함수 둘(본문 편집).
+workingSet 도 편집 대상, edit-surface §3 권고 D3-i) + Journal.ReleaseClearedExitProposal(design D2b — 허용식 추출, 2.1 에서 추가) + 기대값을 바꿀 기존 시험 함수 둘(본문 편집).
 A218 골든(testdata 파일) · A163 렌더 핀(패키지 변수 a163JudgementRenderHashes)은 함수 본문 편집이 아니라 gate ⑤ 대상 아님.
 사용: python3 -I gen_flm_preedit.py ast <worktree> <logicmap-binary>
       python3 -I gen_flm_preedit.py render <worktree>
@@ -62,6 +62,13 @@ T = [
       ("`q, active`", "활성 격리 · 선택기 개정", "Journal.ActiveExitSnapshotQuarantine", "오류 → cycle.Err · continue")],
      "불변식: exit 대상 포지션은 markHeld 뒤 모든 탈락이 a090 미관측으로 세어짐(a090 census 고정). 격리 행은 판정 행 뒤(경보 지연이 손절을 늦추지 않음). admitted floor 덮어쓰기는 메모리뿐(원장 무변).",
      "- Safe edit boundary: L759-769 덮어쓰기 블록을 같은 의미의 헬퍼 호출로 바꾸는 것만(D3-i).\n- High-risk impact: yes(손절 판정 입력 — 보호선 baseline)."),
+    ("internal/journal/exit_proposal_release.go", "Journal.ReleaseClearedExitProposal",
+     "청소(clearTheSymbol)의 발의 해제: releaseExitProposal 에 허용식 `v.releasesUnaccepted() || v == ExitIntentOrdersClosed`(익명 함수)를 넘김 — 판정 읽기와 해제 쓰기가 한 BEGIN IMMEDIATE 트랜잭션(releaseExitProposal). 분기 없음.",
+     "design D2b(9051e4beb freeze): 허용식을 journal 의 이름 붙인 판정 하나(ExitIntentVerdict 메서드, 새 파일)로 빼고 이 함수와 엔진의 첫 판 읽기 전용 재확인이 함께 부름(판정 둘 금지). 이 함수의 편집은 익명 함수를 그 메서드 값으로 바꾸는 것뿐 — 해제 tx · 결과 · 오류 무변.",
+     [("`positionID` · `intentID`", "발의가 무장된 포지션과 그 intent", "엔진 m.state.PendingIntentID", "빈 intent → ErrInvalidRequest(releaseExitProposal)"),
+      ("`facts.Verdict`", "ExitIntentVerdict", "exitIntentAttemptsQ(같은 tx)", "허용식 거짓 → released=false, 쓰기 0")],
+     "불변식: 매도의 취소 접수만으로는 해제하지 않음(a094 D−4.3) — 접수 확정 주문 전부가 종결 증거를 가져야 ORDERS_CLOSED. 판정과 쓰기는 한 트랜잭션.",
+     "- Safe edit boundary: 허용식 인자 하나(같은 식의 이름 붙인 판정으로).\n- High-risk impact: yes(익절 발의 해제 → 손절 무장 경로)."),
     ("internal/app/engine/exitloop_test.go", "TestABreachDisplacesAnOutstandingTakeProfit",
      "§0-3 계약 시험: 부분익절 무장 · 제출(72000) → 보호선 아래(68500) 주기에 익절 취소가 나가고(B2 L853), 그 주기 places 1(B3 L858 — 지금 계약: 취소 주기 손절 없음, 가짜 제출자는 취소와 함께 종결 스냅숏 기록), 다음 주기 places 2(B5) · 발의 = 손절(B6) · intent 일치(B7).",
      "design 11 · proposal: B3(L858) 「취소 주기 places == 1」 → 새 규칙(같은 주기 종결 증거 → 같은 주기 재판정 손절)으로 취소 주기 places 2 · 다음 주기 추가 제출 없음으로 재정의. 정확한 새 기대값은 3.3 에서 GREEN 실측으로 정함(후보 B 실측: 취소 주기 places 2 — 증거 §5.1). 주석 L855-856 의 a094 D−4.3 문장도 갱신. B1 · B2 · B6 · B7 의 의미 무편집.",

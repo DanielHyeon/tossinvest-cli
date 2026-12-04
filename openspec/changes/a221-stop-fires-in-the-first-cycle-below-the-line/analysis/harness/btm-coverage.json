@@ -11753,5 +11753,21 @@
    "taken": [],
    "reached": []
   }
+ },
+ "internal-journal--journal.releaseclearedexitproposal": {
+  "B1": {
+   "taken": [
+    "internal/app/engine/a094_exit_clear_more_test.go:TestA094ABlockedSenderDoesNotHoldAnotherStop",
+    "internal/app/engine/a094_exit_clear_more_test.go:TestA094AnEpisodeIsOneRowAcrossRestarts",
+    "internal/app/engine/a094_exit_clear_test.go:TestA094AParkedTakeProfitIsNotClearedAndIsNamed",
+    "internal/app/engine/a094_exit_clear_test.go:TestA094ALiveProposalAttemptIsNotReleased",
+    "internal/app/engine/a094_exit_clear_test.go:TestA094TheNewCriticalsAreRecordedNotNotified",
+    "internal/app/engine/a094_exit_clear_test.go:TestA094TheParkCheckChangesNoOutcome",
+    "internal/app/engine/a094_exit_clear_test.go:TestA094TheClearAddsNoBrokerRead",
+    "internal/app/engine/a094_review_fixes_test.go:TestA094ARecordFailureLocksEntriesAndTheLoopGoesOn",
+    "internal/app/engine/a218_admitted_floor_breach_test.go:TestA218BreachedStoredStopClearsThePendingProposalInTheSameCycle"
+   ],
+   "reached": []
+  }
  }
 }

@@ -16,7 +16,7 @@
 
 ## 2. Pre-Edit
 
-- [ ] 2.1 Pre-Edit 선언(편집 함수 · 불변식 · D3-i · D2b 허용식 위치 · D2c · D2d · 롤백 = 배포 직전 이미지 핀, 스키마 무변, 토글 무관 동작 변화).
+- [x] 2.1 Pre-Edit 선언(편집 함수 · 불변식 · D3-i · D2b 허용식 위치 · D2c · D2d · 롤백 = 배포 직전 이미지 핀, 스키마 무변, 토글 무관 동작 변화). → review.md 「Pre-Edit 선언」, 번들 7(+ `Journal.ReleaseClearedExitProposal`).
 
 ## 3. RED → GREEN
 
