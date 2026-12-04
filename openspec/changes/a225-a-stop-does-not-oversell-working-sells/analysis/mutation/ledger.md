@@ -52,3 +52,9 @@
 |---|---|---|---|---|
 | R1 | 리뷰 r1 P1-1 — a225 줄을 대기열 대신 동기로 씀(submit 안 · Place 앞) | `a225_sellable_cap.go` | CAUGHT | `TestA225TheSubmitPathLinesAreWrittenAfterThePlace` |
 | R2 | 리뷰 r1 P2-1 — 줄 쓰기의 recover 삭제 | `a225_sellable_cap.go` | CAUGHT | `TestA225APanickingSinkDoesNotStopTheStop`, `TestA225APanickingSinkStaysInsideTheStage` |
+
+## r4 — gstack 리뷰 수리 변이(`ledger-r4.json` · `.log`, HEAD `9f7ce8a90f4e3707ce8cc1a84c45a6a7ac6fee57`)
+
+| id | 변이 | 파일 | 판정 | 잡은 시험 |
+|---|---|---|---|---|
+| G1 | gstack P3-A — 판독 성공 시 expired 래치 해제 삭제 | `a225_sellable_cap.go` | CAUGHT | `TestA225EveryUnusedExpiryIsCounted` |
