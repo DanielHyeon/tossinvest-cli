@@ -5,12 +5,12 @@
   "intent": "active",
   "openspec": {
     "change_id": "a222-exit-observation-checks-quote-currency",
-    "path": "openspec/changes/a222-exit-observation-checks-quote-currency"
+    "path": "openspec/changes/archive/2026-12-04-a222-exit-observation-checks-quote-currency"
   },
   "found_by": {
     "date": "2026-12-04",
     "how": "a219 issues 후보 — 청산 관측 경로(/api/v1/prices → official.adaptPrices → ExitObserver.observe → ObserveOnce → judge)가 시세 통화 꼬리표를 버림(observe 의 observedQuote 구성 L948). a222 증거: 엔진 · 저널 하네스에서 KR 포지션에 USD 숫자 50.2 한 번 → 그 주기 전량 손절 발의, US 포지션에 KRW 숫자 140000 한 번 → 익절 발의 · 고점 영구 기록 · 보호선 상향 → 주문 만료 뒤 정상가 전량 매도(토글 2 × 정책 2 전부), 맞는 · 틀린 꼬리표 8 쌍 결과 동일. 후보 C1 · C2 · C3 사본 실측(C2 · C3 는 빈 · 모르는 통화에서 손절을 끔). 사용자 「모두 다 진행」(2026-12-04), 후보 C1 은 Manager 선택, freeze 리뷰 1회차 P1 로 C1′(꼬리표 불일치 AND 진입가 대비 규모 20 배 밖) 로 좁힘(fa94fd271).",
-    "record": "openspec/changes/a222-exit-observation-checks-quote-currency/analysis/evidence.md"
+    "record": "openspec/changes/archive/2026-12-04-a222-exit-observation-checks-quote-currency/analysis/evidence.md"
   },
   "acceptance": [
     "ObserveOnce 는 포지션마다 시세 통화(공백 제거 · 대문자)가 KRW · USD 이고 포지션 시장의 통화(adoptionCurrency: kr → KRW, us → USD)를 알며 둘이 다르고, 동시에 시세 숫자가 오규모 방향으로 어긋나면(KR 포지션 · USD 꼬리표면 exit 상태 진입가의 1/20 미만, US 포지션 · KRW 꼬리표면 진입가와 고점 중 큰 값의 20 배 초과 — 경계 배타, 정확한 십진 비교) 그 시세로 판정하지 않고, 그 포지션을 그 주기의 미관측으로 원인 quote_currency_mismatch 와 함께 기록한다(조용한 건너뛰기 아님).",

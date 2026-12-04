@@ -168,7 +168,7 @@
     - STORY-TOS-a218 — KR 의 모든 열린 포지션에서 고점을 따라 올라가는 손절 하한(비용 포함 본전 · 고점 대비 2.0%)을 정책 identity 를 바꾸지 않는 엔진 overlay 로 두고, a150 floor 보류가 손절을 늦추거나 익절을 잃는 결함을 고친다 [archived] → `a218-raise-stop-line-for-all-positions`
     - STORY-TOS-a219 — a218 추적 하한 · 눌림 기록을 US 포지션에도 두되, US 는 watermark 가 비용 포함 본전 × 1.007 이상일 때만 무장해 본전 바로 아래 0 틈 손절을 피한다 [archived] → `a219-trailing-floor-for-us-positions`
     - STORY-TOS-a220 — RATCHET 포지션이 같은 단계 안에서 다음 라인만 바뀌어도(1.0R 통과 · 수동 매도 · 본전 끝자리) 복구 선택이 격리하지 않아 손절 판정이 계속된다 [archived] → `a220-ratchet-one-r-crossing-keeps-judging`
-    - STORY-TOS-a222 — 청산 관측이 포지션 시장과 다른 알려진 통화(KRW · USD) 꼬리표에 가격 규모까지 진입가와 20 배 넘게 어긋난 시세로 판정하지 않고 그 주기를 미관측으로 기록해, 통화가 엇갈린 시세 한 번이 거짓 전량 매도를 만들지 않는다 [implemented] → `a222-exit-observation-checks-quote-currency`
+    - STORY-TOS-a222 — 청산 관측이 포지션 시장과 다른 알려진 통화(KRW · USD) 꼬리표에 가격 규모까지 진입가와 20 배 넘게 어긋난 시세로 판정하지 않고 그 주기를 미관측으로 기록해, 통화가 엇갈린 시세 한 번이 거짓 전량 매도를 만들지 않는다 [archived] → `a222-exit-observation-checks-quote-currency`
     - STORY-TOS-a223 — 추가 매수로 보유 수량이 바뀌어도 엔진 본전이 수량 1 기준으로 같아 RATCHET 포지션이 격리되지 않고 손절 판정이 계속된다 [archived] → `a223-break-even-digits-do-not-quarantine`
     - STORY-TOS-a224 — 격리 재판정 요구사항을 코드가 지키는 규칙(기록된 선택기 개정이 현재보다 낮을 때 · 선택기 사유 격리만)에 맞춘다 [archived] → `a224-rejudgement-spec-matches-the-selector`
   - FEAT-TOS-012 — Mobile and service API [active]
