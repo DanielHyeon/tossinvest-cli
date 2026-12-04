@@ -5,12 +5,12 @@
   "intent": "active",
   "openspec": {
     "change_id": "a219-trailing-floor-for-us-positions",
-    "path": "openspec/changes/a219-trailing-floor-for-us-positions"
+    "path": "openspec/changes/archive/2026-12-04-a219-trailing-floor-for-us-positions"
   },
   "found_by": {
     "date": "2026-12-04",
     "how": "사용자 지시(2026-12-03 「US 하한도 켜두세요」 · 2026-12-04 「네」 · 「1」) 뒤 증거 수집에서 확인 — a218 의 KR 한정은 raiseTrailingFloor B2 · givebackMarksFor B1 두 줄뿐이고, a218 결정 ②(하한 < 관측가)가 켜자마자 매도를 막는다. 그러나 US 비용 포함 본전(DefaultModel ×1.02123357)이 트리거(+1.2%)보다 높아 관측가가 본전을 처음 넘는 주기에 하한 = 본전이 틈 ≈ 0 으로 커밋된다 — KR 무장 시 틈(≈ 0.7%)과 같은 여유를 두기로 결정(「1」).",
-    "record": "openspec/changes/a219-trailing-floor-for-us-positions/analysis/evidence.md"
+    "record": "openspec/changes/archive/2026-12-04-a219-trailing-floor-for-us-positions/analysis/evidence.md"
   },
   "acceptance": [
     "engine.exit_trailing_floor 가 참이면 US LADDER · RATCHET 포지션에서도 a218 하한 식(max(비용 포함 본전, watermark × 0.98), 보호선보다 높고 관측가보다 낮을 때만, 발의 없는 주기에만 커밋, 복구 선택 충돌 · 재판정 주기 생략)이 적용된다.",
