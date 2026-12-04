@@ -458,3 +458,12 @@ v2가 HEAD보다 손절을 늦추거나 0주로 만들거나 억제하는 **새 
 | P3-8 정의 누락 | 수용 — 세대 = `InstanceSeq`, 모든 submit 이 소비 · 상한은 보호만(시험 14), 예산 우선순위 `Critical`, 인용 줄 정정 | design D2 · D3 |
 
 **Manager freeze(2026-12-04)**: r2 가 최종 회차. BLOCKER · P1 0, P2 전부 문구 · 시험 · 변이로 처분 — 재설계 없음. `openspec validate --strict` rc 0. 구현(1.3 · 1.4 이후)은 v2+r2 기준.
+
+**Manager 승인 — base 재고정 `c95e5c8dc` → `1f1a82fa0`(2026-12-05, WORKFLOW 「사람 승인 base 재고정」 2)**:
+착지 기록(`landed-commit.txt` = `9f7ce8a90`) 뒤에도 옛 base 창 `c95e5c8dc..9f7ce8a90` 에 병합된 a221 착지 몫 함수 7(ObserveOnce · workingSet · record ·
+clearTheSymbol · Journal.ReleaseClearedExitProposal · TestA220OneRCrossingKeepsJudging · TestABreachDisplacesAnOutstandingTakeProfit)이 남아 required 11 · rc 1
+(a225 의 리뷰 수리 Go 커밋 `3edf89c6a` · `9f7ce8a90` 이 origin/main 병합 `f46b7d90a` 뒤라 착지를 병합 앞에 둘 수 없음).
+귀속 실측(1): 옛 base 이후 자기 비병합 Go 커밋 6(`2749405cf` · `506d638c8` · `c859998ea` · `22f725e25` · `3edf89c6a` · `9f7ce8a90`) — 고친 **기존** 함수는
+submit · applyFloor · endExitOrderCycle · Context.ExitObserver 넷뿐(`3edf89c6a` 의 exitloop.go 는 구조체 필드만, 나머지는 새 파일). 넷 모두 fresh 번들로 덮임 —
+새 base `1f1a82fa0` 측정 「required 4 function(s) … evidence complete or diff-proven exempt」 rc 0(종결 에이전트 임시 worktree 측정, 로그 scratchpad `a225-close/measure-base-1f1a.log`).
+a221 함수 7 은 자기 커밋 어디에도 없음(a221 착지 `1f1a82fa0` 몫, a221 은 자기 게이트에서 그 번들로 통과). 승인: base 를 `1f1a82fa0` 으로 재고정, `base-commit.txt` 단독 커밋.
