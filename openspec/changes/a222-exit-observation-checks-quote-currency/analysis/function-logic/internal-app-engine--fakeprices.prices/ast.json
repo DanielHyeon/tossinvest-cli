@@ -1,6 +1,6 @@
 {
   "file": "internal/app/engine/exitloop_test.go",
-  "source_sha256": "f09993a5df74088e2eb3374dee431ce0de2912afc8c1281586e37253f02c23d6",
+  "source_sha256": "e03470fa1158346d1b2b94a8a76a11a358212c421f3d0efc8645373c823e951d",
   "package": "engine_test",
   "function": "Prices",
   "receiver": "fakePrices",
@@ -10,7 +10,7 @@
     "column": 1
   },
   "end": {
-    "line": 67,
+    "line": 72,
     "column": 2
   },
   "branches": [
@@ -42,7 +42,15 @@
       "id": "B4",
       "kind": "if",
       "at": {
-        "line": 60,
+        "line": 62,
+        "column": 4
+      }
+    },
+    {
+      "id": "B5",
+      "kind": "if",
+      "at": {
+        "line": 65,
         "column": 4
       }
     }
@@ -58,7 +66,14 @@
     {
       "kind": "return",
       "at": {
-        "line": 66,
+        "line": 62,
+        "column": 48
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 71,
         "column": 2
       }
     }
@@ -106,7 +121,15 @@
     {
       "kind": "call",
       "at": {
-        "line": 63,
+        "line": 62,
+        "column": 7
+      },
+      "text": "strings.IndexFunc"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 68,
         "column": 10
       },
       "text": "append"
@@ -144,28 +167,35 @@
     {
       "kind": ":=",
       "at": {
-        "line": 59,
-        "column": 4
-      }
-    },
-    {
-      "kind": ":=",
-      "at": {
-        "line": 60,
-        "column": 7
-      }
-    },
-    {
-      "kind": "=",
-      "at": {
         "line": 61,
-        "column": 5
+        "column": 4
       }
     },
     {
       "kind": "=",
       "at": {
         "line": 63,
+        "column": 5
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 65,
+        "column": 7
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 66,
+        "column": 5
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 68,
         "column": 4
       }
     }
