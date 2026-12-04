@@ -1,0 +1,115 @@
+# a222 3.2 GREEN — 생산 편집 뒤(작업 트리, 커밋 전), 3.1 RED 시험 + 술어 순수 시험(a222_quote_currency_internal_test.go)
+# 생산 편집: internal/app/engine/exitloop.go(ObserveOnce 거름 갈래 · 경고 호출, observe 리터럴 키 Currency, observedQuote · ExitObserver 필드),
+#            internal/app/engine/exit_quote_currency.go(새 파일 — 원인 상수 · 문턱 · 술어 · 십진 판독 · 경고 래치), internal/obs/event.go(EventType 상수 1)
+# 명령 1: rtk proxy go test -count=1 -v -run '^TestA222' ./internal/app/engine/   (rc 0)
+=== RUN   TestA222QuoteCurrencyCheckTable
+--- PASS: TestA222QuoteCurrencyCheckTable (0.00s)
+=== RUN   TestA222KRPositionDoesNotJudgeAUSDTaggedQuote
+=== RUN   TestA222KRPositionDoesNotJudgeAUSDTaggedQuote/RATCHET_then_above_the_stop
+=== RUN   TestA222KRPositionDoesNotJudgeAUSDTaggedQuote/RATCHET_then_below_the_stop
+=== RUN   TestA222KRPositionDoesNotJudgeAUSDTaggedQuote/LADDER_then_above_the_stop
+=== RUN   TestA222KRPositionDoesNotJudgeAUSDTaggedQuote/LADDER_then_below_the_stop
+--- PASS: TestA222KRPositionDoesNotJudgeAUSDTaggedQuote (2.99s)
+    --- PASS: TestA222KRPositionDoesNotJudgeAUSDTaggedQuote/RATCHET_then_above_the_stop (0.72s)
+    --- PASS: TestA222KRPositionDoesNotJudgeAUSDTaggedQuote/RATCHET_then_below_the_stop (0.77s)
+    --- PASS: TestA222KRPositionDoesNotJudgeAUSDTaggedQuote/LADDER_then_above_the_stop (0.73s)
+    --- PASS: TestA222KRPositionDoesNotJudgeAUSDTaggedQuote/LADDER_then_below_the_stop (0.76s)
+=== RUN   TestA222USPositionDoesNotJudgeAKRWTaggedQuote
+=== RUN   TestA222USPositionDoesNotJudgeAKRWTaggedQuote/RATCHET_toggle_off
+=== RUN   TestA222USPositionDoesNotJudgeAKRWTaggedQuote/LADDER_toggle_off
+=== RUN   TestA222USPositionDoesNotJudgeAKRWTaggedQuote/RATCHET_toggle_on
+=== RUN   TestA222USPositionDoesNotJudgeAKRWTaggedQuote/LADDER_toggle_on
+--- PASS: TestA222USPositionDoesNotJudgeAKRWTaggedQuote (6.21s)
+    --- PASS: TestA222USPositionDoesNotJudgeAKRWTaggedQuote/RATCHET_toggle_off (1.44s)
+    --- PASS: TestA222USPositionDoesNotJudgeAKRWTaggedQuote/LADDER_toggle_off (1.60s)
+    --- PASS: TestA222USPositionDoesNotJudgeAKRWTaggedQuote/RATCHET_toggle_on (1.48s)
+    --- PASS: TestA222USPositionDoesNotJudgeAKRWTaggedQuote/LADDER_toggle_on (1.69s)
+=== RUN   TestA222EmptyUnknownAndMatchingTagsAreJudgedAsBefore
+=== RUN   TestA222EmptyUnknownAndMatchingTagsAreJudgedAsBefore/KR_empty
+=== RUN   TestA222EmptyUnknownAndMatchingTagsAreJudgedAsBefore/KR_EUR
+=== RUN   TestA222EmptyUnknownAndMatchingTagsAreJudgedAsBefore/KR_spaced_lowercase_krw
+=== RUN   TestA222EmptyUnknownAndMatchingTagsAreJudgedAsBefore/KR_empty_mis-scaled
+=== RUN   TestA222EmptyUnknownAndMatchingTagsAreJudgedAsBefore/US_empty
+=== RUN   TestA222EmptyUnknownAndMatchingTagsAreJudgedAsBefore/US_EUR
+=== RUN   TestA222EmptyUnknownAndMatchingTagsAreJudgedAsBefore/US_lowercase_usd
+=== RUN   TestA222EmptyUnknownAndMatchingTagsAreJudgedAsBefore/US_EUR_mis-scaled
+--- PASS: TestA222EmptyUnknownAndMatchingTagsAreJudgedAsBefore (6.15s)
+    --- PASS: TestA222EmptyUnknownAndMatchingTagsAreJudgedAsBefore/KR_empty (0.76s)
+    --- PASS: TestA222EmptyUnknownAndMatchingTagsAreJudgedAsBefore/KR_EUR (0.77s)
+    --- PASS: TestA222EmptyUnknownAndMatchingTagsAreJudgedAsBefore/KR_spaced_lowercase_krw (0.76s)
+    --- PASS: TestA222EmptyUnknownAndMatchingTagsAreJudgedAsBefore/KR_empty_mis-scaled (0.72s)
+    --- PASS: TestA222EmptyUnknownAndMatchingTagsAreJudgedAsBefore/US_empty (0.77s)
+    --- PASS: TestA222EmptyUnknownAndMatchingTagsAreJudgedAsBefore/US_EUR (0.77s)
+    --- PASS: TestA222EmptyUnknownAndMatchingTagsAreJudgedAsBefore/US_lowercase_usd (0.80s)
+    --- PASS: TestA222EmptyUnknownAndMatchingTagsAreJudgedAsBefore/US_EUR_mis-scaled (0.80s)
+=== RUN   TestA222PersistentMismatchRaisesTheUnobservedAlertWithItsCause
+--- PASS: TestA222PersistentMismatchRaisesTheUnobservedAlertWithItsCause (0.75s)
+=== RUN   TestA222TagOnlyMismatchIsJudgedAndWarned
+=== RUN   TestA222TagOnlyMismatchIsJudgedAndWarned/US_entry_100_KRW_90
+=== RUN   TestA222TagOnlyMismatchIsJudgedAndWarned/US_entry_100_KRW_79_below_the_stop
+=== RUN   TestA222TagOnlyMismatchIsJudgedAndWarned/US_exactly_twenty_times
+=== RUN   TestA222TagOnlyMismatchIsJudgedAndWarned/US_decimal_exactly_twenty_times
+=== RUN   TestA222TagOnlyMismatchIsJudgedAndWarned/US_gap_down_tagged_KRW
+=== RUN   TestA222TagOnlyMismatchIsJudgedAndWarned/US_within_twenty_times_the_high_water
+=== RUN   TestA222TagOnlyMismatchIsJudgedAndWarned/KR_exactly_one_twentieth
+=== RUN   TestA222TagOnlyMismatchIsJudgedAndWarned/KR_decimal_exactly_one_twentieth
+=== RUN   TestA222TagOnlyMismatchIsJudgedAndWarned/KR_far_above_tagged_USD
+--- PASS: TestA222TagOnlyMismatchIsJudgedAndWarned (6.98s)
+    --- PASS: TestA222TagOnlyMismatchIsJudgedAndWarned/US_entry_100_KRW_90 (0.76s)
+    --- PASS: TestA222TagOnlyMismatchIsJudgedAndWarned/US_entry_100_KRW_79_below_the_stop (0.78s)
+    --- PASS: TestA222TagOnlyMismatchIsJudgedAndWarned/US_exactly_twenty_times (0.76s)
+    --- PASS: TestA222TagOnlyMismatchIsJudgedAndWarned/US_decimal_exactly_twenty_times (0.76s)
+    --- PASS: TestA222TagOnlyMismatchIsJudgedAndWarned/US_gap_down_tagged_KRW (0.73s)
+    --- PASS: TestA222TagOnlyMismatchIsJudgedAndWarned/US_within_twenty_times_the_high_water (0.77s)
+    --- PASS: TestA222TagOnlyMismatchIsJudgedAndWarned/KR_exactly_one_twentieth (0.81s)
+    --- PASS: TestA222TagOnlyMismatchIsJudgedAndWarned/KR_decimal_exactly_one_twentieth (0.77s)
+    --- PASS: TestA222TagOnlyMismatchIsJudgedAndWarned/KR_far_above_tagged_USD (0.83s)
+=== RUN   TestA222JustPastTheBoundaryIsFiltered
+=== RUN   TestA222JustPastTheBoundaryIsFiltered/US_just_over_twenty_times
+=== RUN   TestA222JustPastTheBoundaryIsFiltered/US_just_over_twenty_times_the_high_water
+=== RUN   TestA222JustPastTheBoundaryIsFiltered/US_decimal_just_over_twenty_times
+=== RUN   TestA222JustPastTheBoundaryIsFiltered/KR_just_under_one_twentieth
+=== RUN   TestA222JustPastTheBoundaryIsFiltered/KR_decimal_just_under_one_twentieth
+=== RUN   TestA222JustPastTheBoundaryIsFiltered/KR_spaced_lowercase_usd
+=== RUN   TestA222JustPastTheBoundaryIsFiltered/US_spaced_lowercase_krw
+--- PASS: TestA222JustPastTheBoundaryIsFiltered (4.91s)
+    --- PASS: TestA222JustPastTheBoundaryIsFiltered/US_just_over_twenty_times (0.69s)
+    --- PASS: TestA222JustPastTheBoundaryIsFiltered/US_just_over_twenty_times_the_high_water (0.72s)
+    --- PASS: TestA222JustPastTheBoundaryIsFiltered/US_decimal_just_over_twenty_times (0.76s)
+    --- PASS: TestA222JustPastTheBoundaryIsFiltered/KR_just_under_one_twentieth (0.68s)
+    --- PASS: TestA222JustPastTheBoundaryIsFiltered/KR_decimal_just_under_one_twentieth (0.68s)
+    --- PASS: TestA222JustPastTheBoundaryIsFiltered/KR_spaced_lowercase_usd (0.69s)
+    --- PASS: TestA222JustPastTheBoundaryIsFiltered/US_spaced_lowercase_krw (0.70s)
+=== RUN   TestA222UndeterminableEntryIsNeverFiltered
+=== RUN   TestA222UndeterminableEntryIsNeverFiltered/entry_
+=== RUN   TestA222UndeterminableEntryIsNeverFiltered/entry_0
+=== RUN   TestA222UndeterminableEntryIsNeverFiltered/entry_-5
+=== RUN   TestA222UndeterminableEntryIsNeverFiltered/entry_abc
+=== RUN   TestA222UndeterminableEntryIsNeverFiltered/entry_Inf
+=== RUN   TestA222UndeterminableEntryIsNeverFiltered/entry_NaN
+=== RUN   TestA222UndeterminableEntryIsNeverFiltered/entry_0x10
+=== RUN   TestA222UndeterminableEntryIsNeverFiltered/entry_1e3
+--- PASS: TestA222UndeterminableEntryIsNeverFiltered (5.62s)
+    --- PASS: TestA222UndeterminableEntryIsNeverFiltered/entry_ (0.68s)
+    --- PASS: TestA222UndeterminableEntryIsNeverFiltered/entry_0 (0.69s)
+    --- PASS: TestA222UndeterminableEntryIsNeverFiltered/entry_-5 (0.71s)
+    --- PASS: TestA222UndeterminableEntryIsNeverFiltered/entry_abc (0.70s)
+    --- PASS: TestA222UndeterminableEntryIsNeverFiltered/entry_Inf (0.70s)
+    --- PASS: TestA222UndeterminableEntryIsNeverFiltered/entry_NaN (0.70s)
+    --- PASS: TestA222UndeterminableEntryIsNeverFiltered/entry_0x10 (0.74s)
+    --- PASS: TestA222UndeterminableEntryIsNeverFiltered/entry_1e3 (0.70s)
+=== RUN   TestA222UndeterminableHighWaterFallsBackToTheEntry
+--- PASS: TestA222UndeterminableHighWaterFallsBackToTheEntry (0.69s)
+=== RUN   TestA222AnExpiredTagOnlyQuoteDoesNotWarn
+--- PASS: TestA222AnExpiredTagOnlyQuoteDoesNotWarn (0.91s)
+=== RUN   TestA222TagOnlyWarningIsLatchedPerRun
+--- PASS: TestA222TagOnlyWarningIsLatchedPerRun (0.81s)
+=== RUN   TestA222UnknownMarketIsNeverFiltered
+--- PASS: TestA222UnknownMarketIsNeverFiltered (0.70s)
+=== RUN   TestA222FakePricesTagsBySymbolShape
+--- PASS: TestA222FakePricesTagsBySymbolShape (0.00s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	36.709s
+
+# 명령 2: rtk proxy go test -count=1 ./internal/obs/   (rc 0 — a102 TestNoTwoEventsShareAValue 포함)
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/obs	61.760s

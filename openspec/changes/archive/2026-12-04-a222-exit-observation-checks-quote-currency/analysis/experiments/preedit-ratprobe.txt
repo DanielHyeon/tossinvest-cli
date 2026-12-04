@@ -1,0 +1,20 @@
+# go run preedit-ratprobe.go.txt (as main.go) — go version go1.26.5 linux/amd64
+"100"        ok=true value=100
+"0.0029"     ok=true value=29/10000
+"1e3"        ok=true value=1000
+"Inf"        ok=false value=<nil>
+"+Inf"       ok=false value=<nil>
+"NaN"        ok=false value=<nil>
+"0x10"       ok=true value=16
+"0x1p4"      ok=true value=16
+"1/20"       ok=true value=1/20
+"-5"         ok=true value=-5
+"abc"        ok=false value=<nil>
+""           ok=false value=<nil>
+" 100"       ok=false value=<nil>
+"1,000"      ok=false value=<nil>
+"0b101"      ok=true value=5
+"0o17"       ok=true value=15
+"017"        ok=true value=17
+"1_000"      ok=true value=1000
+"+Infinity"  ok=false value=<nil>

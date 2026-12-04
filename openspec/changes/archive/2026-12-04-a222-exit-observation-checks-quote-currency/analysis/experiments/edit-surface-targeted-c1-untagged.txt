@@ -1,0 +1,357 @@
+=== RUN   TestA163TheJudgementFunctionsRenderExactlyAsBeforeTheChange
+--- PASS: TestA163TheJudgementFunctionsRenderExactlyAsBeforeTheChange (0.02s)
+=== RUN   TestA163TheBrokerDataTimeIsReadOnlyWhereTheDesignAllows
+--- PASS: TestA163TheBrokerDataTimeIsReadOnlyWhereTheDesignAllows (0.21s)
+=== RUN   TestA163TheReportToggleIsReadOnlyWhereTheDesignAllows
+--- PASS: TestA163TheReportToggleIsReadOnlyWhereTheDesignAllows (0.02s)
+=== RUN   TestA163TheCensusCountsWhatItIsPointedAt
+--- PASS: TestA163TheCensusCountsWhatItIsPointedAt (0.00s)
+=== RUN   TestA163TheReportToggleIsTheLastAuditedSettingAndOnlyItsChangeIsWritten
+--- PASS: TestA163TheReportToggleIsTheLastAuditedSettingAndOnlyItsChangeIsWritten (0.27s)
+=== RUN   TestA163TheRawBrokerTimeIsBoundedPrintableAndValidUTF8
+--- PASS: TestA163TheRawBrokerTimeIsBoundedPrintableAndValidUTF8 (0.00s)
+=== RUN   TestObserveCandidatesRequiresMarketCurrencyIdentity
+=== RUN   TestObserveCandidatesRequiresMarketCurrencyIdentity/US_USD
+=== RUN   TestObserveCandidatesRequiresMarketCurrencyIdentity/US_KRW
+=== RUN   TestObserveCandidatesRequiresMarketCurrencyIdentity/US_empty
+=== RUN   TestObserveCandidatesRequiresMarketCurrencyIdentity/KR_KRW
+=== RUN   TestObserveCandidatesRequiresMarketCurrencyIdentity/KR_USD
+=== RUN   TestObserveCandidatesRequiresMarketCurrencyIdentity/unknown_market
+--- PASS: TestObserveCandidatesRequiresMarketCurrencyIdentity (0.00s)
+    --- PASS: TestObserveCandidatesRequiresMarketCurrencyIdentity/US_USD (0.00s)
+    --- PASS: TestObserveCandidatesRequiresMarketCurrencyIdentity/US_KRW (0.00s)
+    --- PASS: TestObserveCandidatesRequiresMarketCurrencyIdentity/US_empty (0.00s)
+    --- PASS: TestObserveCandidatesRequiresMarketCurrencyIdentity/KR_KRW (0.00s)
+    --- PASS: TestObserveCandidatesRequiresMarketCurrencyIdentity/KR_USD (0.00s)
+    --- PASS: TestObserveCandidatesRequiresMarketCurrencyIdentity/unknown_market (0.00s)
+=== RUN   TestObserveCandidatesRefusesCrossMarketDuplicateSymbol
+--- PASS: TestObserveCandidatesRefusesCrossMarketDuplicateSymbol (0.00s)
+=== RUN   TestStableObservationIDUsesFetchedAtAndIgnoresCycleFallback
+--- PASS: TestStableObservationIDUsesFetchedAtAndIgnoresCycleFallback (0.00s)
+=== RUN   TestStableObservationIDReusesOneFallbackWithinCycle
+--- PASS: TestStableObservationIDReusesOneFallbackWithinCycle (0.00s)
+=== RUN   TestA090ElapsedUsesOnlyTheLeaseHelpers
+--- PASS: TestA090ElapsedUsesOnlyTheLeaseHelpers (0.00s)
+=== RUN   TestA090R1AZeroQuoteSiblingIsCountedAndLoggedAtNormalGrade
+--- PASS: TestA090R1AZeroQuoteSiblingIsCountedAndLoggedAtNormalGrade (0.88s)
+=== RUN   TestA090R2AnAbsentSiblingIsCountedLikeAZeroQuote
+--- PASS: TestA090R2AnAbsentSiblingIsCountedLikeAZeroQuote (0.89s)
+=== RUN   TestA090R3APositionUnjudgedPastTheThresholdIsRecordedOnceAndTightens
+--- PASS: TestA090R3APositionUnjudgedPastTheThresholdIsRecordedOnceAndTightens (1.07s)
+=== RUN   TestA090R3bTheThresholdRunsFromTheLastJudgementAcrossYieldsAndBlackouts
+=== RUN   TestA090R3bTheThresholdRunsFromTheLastJudgementAcrossYieldsAndBlackouts/yield
+=== RUN   TestA090R3bTheThresholdRunsFromTheLastJudgementAcrossYieldsAndBlackouts/blackout
+--- PASS: TestA090R3bTheThresholdRunsFromTheLastJudgementAcrossYieldsAndBlackouts (2.07s)
+    --- PASS: TestA090R3bTheThresholdRunsFromTheLastJudgementAcrossYieldsAndBlackouts/yield (1.17s)
+    --- PASS: TestA090R3bTheThresholdRunsFromTheLastJudgementAcrossYieldsAndBlackouts/blackout (0.90s)
+=== RUN   TestA090R3cAStopIsSubmittedBeforeTheAlertAndTheNextCycleIsNotDelayed
+--- PASS: TestA090R3cAStopIsSubmittedBeforeTheAlertAndTheNextCycleIsNotDelayed (1.47s)
+=== RUN   TestA090R3dARecordFailureLatchesTheGateAtTheEntranceAndIsRetried
+--- PASS: TestA090R3dARecordFailureLatchesTheGateAtTheEntranceAndIsRetried (1.09s)
+=== RUN   TestA090R3eANewStreakIsANewRowAndTheSameStreakIsOne
+--- PASS: TestA090R3eANewStreakIsANewRowAndTheSameStreakIsOne (1.41s)
+=== RUN   TestA090R3fElapsedIsMonotonicAcrossAWallClockRollback
+--- PASS: TestA090R3fElapsedIsMonotonicAcrossAWallClockRollback (1.14s)
+=== RUN   TestA090R3gATighteningCommitFailureIsRetriedNextCycle
+--- PASS: TestA090R3gATighteningCommitFailureIsRetriedNextCycle (1.09s)
+=== RUN   TestA090R3gACommittedTighteningWhoseNoticeFailedIsAnnouncedExactlyOnce
+--- PASS: TestA090R3gACommittedTighteningWhoseNoticeFailedIsAnnouncedExactlyOnce (1.24s)
+=== RUN   TestA090R3gAFailureAfterTheOperatorClearedLatchesAgain
+--- PASS: TestA090R3gAFailureAfterTheOperatorClearedLatchesAgain (1.03s)
+=== RUN   TestA090R4AJudgementEndsTheStreakWithOneReleaseLine
+--- PASS: TestA090R4AJudgementEndsTheStreakWithOneReleaseLine (0.90s)
+=== RUN   TestA090R5WhenNoSymbolAnswersOnlyTheAccountLadderMoves
+--- PASS: TestA090R5WhenNoSymbolAnswersOnlyTheAccountLadderMoves (0.89s)
+=== RUN   TestA090R6AYieldIsUnchanged
+--- PASS: TestA090R6AYieldIsUnchanged (0.86s)
+=== RUN   TestA090R7AQuoteThatExpiredMidCycleIsCountedAsExpired
+--- PASS: TestA090R7AQuoteThatExpiredMidCycleIsCountedAsExpired (0.98s)
+=== RUN   TestA090R8APositionThatStopsBeingHeldIsForgottenWithoutAnAlert
+--- PASS: TestA090R8APositionThatStopsBeingHeldIsForgottenWithoutAnAlert (1.08s)
+=== RUN   TestA090R10OnePriceReadPerCycle
+--- PASS: TestA090R10OnePriceReadPerCycle (1.08s)
+=== RUN   TestA090R11ARestartForgetsTheRecordAndStartsANewEpisode
+--- PASS: TestA090R11ARestartForgetsTheRecordAndStartsANewEpisode (1.27s)
+=== RUN   TestA090R12APositionWhoseStateCannotOpenIsCountedAndAlerted
+=== RUN   TestA090R12APositionWhoseStateCannotOpenIsCountedAndAlerted/with_sibling
+=== RUN   TestA090R12APositionWhoseStateCannotOpenIsCountedAndAlerted/alone_B3
+--- PASS: TestA090R12APositionWhoseStateCannotOpenIsCountedAndAlerted (1.84s)
+    --- PASS: TestA090R12APositionWhoseStateCannotOpenIsCountedAndAlerted/with_sibling (1.05s)
+    --- PASS: TestA090R12APositionWhoseStateCannotOpenIsCountedAndAlerted/alone_B3 (0.79s)
+=== RUN   TestA090R13QuarantineReadAndWriteFailuresAreCounted
+=== RUN   TestA090R13QuarantineReadAndWriteFailuresAreCounted/active_quarantine_read_B14
+=== RUN   TestA090R13QuarantineReadAndWriteFailuresAreCounted/quarantine_write_B12
+--- PASS: TestA090R13QuarantineReadAndWriteFailuresAreCounted (2.06s)
+    --- PASS: TestA090R13QuarantineReadAndWriteFailuresAreCounted/active_quarantine_read_B14 (0.97s)
+    --- PASS: TestA090R13QuarantineReadAndWriteFailuresAreCounted/quarantine_write_B12 (1.09s)
+=== RUN   TestA090R14UnmanagedAndCompletedPositionsAreNotCounted
+--- PASS: TestA090R14UnmanagedAndCompletedPositionsAreNotCounted (1.06s)
+=== RUN   TestA090R16AJudgementThatEndsAtOnceStillCountsAsObserved
+=== RUN   TestA090R16AJudgementThatEndsAtOnceStillCountsAsObserved/quarantined_refused
+=== RUN   TestA090R16AJudgementThatEndsAtOnceStillCountsAsObserved/selector_stamp_failure
+--- PASS: TestA090R16AJudgementThatEndsAtOnceStillCountsAsObserved (2.16s)
+    --- PASS: TestA090R16AJudgementThatEndsAtOnceStillCountsAsObserved/quarantined_refused (1.05s)
+    --- PASS: TestA090R16AJudgementThatEndsAtOnceStillCountsAsObserved/selector_stamp_failure (1.11s)
+=== RUN   TestA090R17NoAccountReachesTheNewLinesAlertsOrNotices
+=== RUN   TestA090R17NoAccountReachesTheNewLinesAlertsOrNotices/success
+=== RUN   TestA090R17NoAccountReachesTheNewLinesAlertsOrNotices/alert_record_failure
+=== RUN   TestA090R17NoAccountReachesTheNewLinesAlertsOrNotices/mode_record_failure
+=== RUN   TestA090R17NoAccountReachesTheNewLinesAlertsOrNotices/notice_record_failure
+--- PASS: TestA090R17NoAccountReachesTheNewLinesAlertsOrNotices (4.29s)
+    --- PASS: TestA090R17NoAccountReachesTheNewLinesAlertsOrNotices/success (1.09s)
+    --- PASS: TestA090R17NoAccountReachesTheNewLinesAlertsOrNotices/alert_record_failure (1.13s)
+    --- PASS: TestA090R17NoAccountReachesTheNewLinesAlertsOrNotices/mode_record_failure (1.04s)
+    --- PASS: TestA090R17NoAccountReachesTheNewLinesAlertsOrNotices/notice_record_failure (1.03s)
+=== RUN   TestA090R17TheEngineAssemblyPassesTheDedicatedLoggerThrough
+--- PASS: TestA090R17TheEngineAssemblyPassesTheDedicatedLoggerThrough (0.95s)
+=== RUN   TestA090ABlackoutCyclesMarksDoNotLeakIntoTheNextCycle
+--- PASS: TestA090ABlackoutCyclesMarksDoNotLeakIntoTheNextCycle (1.03s)
+=== RUN   TestA090R3gARecoveredNoticeDoesNotRetightenAfterTheOperatorRelaxes
+--- PASS: TestA090R3gARecoveredNoticeDoesNotRetightenAfterTheOperatorRelaxes (1.26s)
+=== RUN   TestA090R3bAWorkingSetErrorKeepsTheBase
+--- PASS: TestA090R3bAWorkingSetErrorKeepsTheBase (1.01s)
+=== RUN   TestA090R3gANoticeQueuedBeforeThePositionsLeftIsRecordedInTheEmptyCycle
+--- PASS: TestA090R3gANoticeQueuedBeforeThePositionsLeftIsRecordedInTheEmptyCycle (1.26s)
+=== RUN   TestA090R15WorkingSetExitsAreTheFrozenTenAndTheMarkSitsBeforeThem
+--- PASS: TestA090R15WorkingSetExitsAreTheFrozenTenAndTheMarkSitsBeforeThem (0.00s)
+=== RUN   TestA090R15TheCensusCatchesTheFiveMutations
+--- PASS: TestA090R15TheCensusCatchesTheFiveMutations (0.01s)
+=== RUN   TestA110ChangingReconcileDisputesDoNotSuppressAnUncoveredAdoption
+--- PASS: TestA110ChangingReconcileDisputesDoNotSuppressAnUncoveredAdoption (0.83s)
+=== RUN   TestA111UnchangedFirstRatchetQuoteCreatesOneEvaluatedSnapshotWithoutSideEffects
+--- PASS: TestA111UnchangedFirstRatchetQuoteCreatesOneEvaluatedSnapshotWithoutSideEffects (0.83s)
+=== RUN   TestA111AutomaticallyAdoptedCommonLadderEvaluatesItsUnchangedFirstQuote
+--- PASS: TestA111AutomaticallyAdoptedCommonLadderEvaluatesItsUnchangedFirstQuote (0.79s)
+=== RUN   TestA111FlatAndInBandQuotesRefreshProvenanceWithoutHistoryOrOrders
+--- PASS: TestA111FlatAndInBandQuotesRefreshProvenanceWithoutHistoryOrOrders (0.83s)
+=== RUN   TestA111PendingSuppressionSemanticChangeUsesFullJudgementPath
+--- PASS: TestA111PendingSuppressionSemanticChangeUsesFullJudgementPath (0.94s)
+=== RUN   TestA111BreachStillRecordsBeforeSubmitAndPendingStillDeduplicates
+--- PASS: TestA111BreachStillRecordsBeforeSubmitAndPendingStillDeduplicates (0.92s)
+=== RUN   TestA111SupersededRejudgementStillReleasesWithoutNonprotectiveOrderSideEffects
+--- PASS: TestA111SupersededRejudgementStillReleasesWithoutNonprotectiveOrderSideEffects (0.90s)
+=== RUN   TestA111QuoteEvidenceUsesOnePostBatchClockAndNeverFallsBackFromBadOfficialTime
+=== RUN   TestA111QuoteEvidenceUsesOnePostBatchClockAndNeverFallsBackFromBadOfficialTime/exactly_fifteen_seconds_old
+=== RUN   TestA111QuoteEvidenceUsesOnePostBatchClockAndNeverFallsBackFromBadOfficialTime/older_than_fifteen_seconds
+=== RUN   TestA111QuoteEvidenceUsesOnePostBatchClockAndNeverFallsBackFromBadOfficialTime/future_official_time
+=== RUN   TestA111QuoteEvidenceUsesOnePostBatchClockAndNeverFallsBackFromBadOfficialTime/nan
+=== RUN   TestA111QuoteEvidenceUsesOnePostBatchClockAndNeverFallsBackFromBadOfficialTime/positive_infinity
+=== RUN   TestA111QuoteEvidenceUsesOnePostBatchClockAndNeverFallsBackFromBadOfficialTime/missing_zero
+=== RUN   TestA111QuoteEvidenceUsesOnePostBatchClockAndNeverFallsBackFromBadOfficialTime/post_batch_clock_is_shared
+--- PASS: TestA111QuoteEvidenceUsesOnePostBatchClockAndNeverFallsBackFromBadOfficialTime (5.46s)
+    --- PASS: TestA111QuoteEvidenceUsesOnePostBatchClockAndNeverFallsBackFromBadOfficialTime/exactly_fifteen_seconds_old (0.82s)
+    --- PASS: TestA111QuoteEvidenceUsesOnePostBatchClockAndNeverFallsBackFromBadOfficialTime/older_than_fifteen_seconds (0.80s)
+    --- PASS: TestA111QuoteEvidenceUsesOnePostBatchClockAndNeverFallsBackFromBadOfficialTime/future_official_time (0.80s)
+    --- PASS: TestA111QuoteEvidenceUsesOnePostBatchClockAndNeverFallsBackFromBadOfficialTime/nan (0.76s)
+    --- PASS: TestA111QuoteEvidenceUsesOnePostBatchClockAndNeverFallsBackFromBadOfficialTime/positive_infinity (0.75s)
+    --- PASS: TestA111QuoteEvidenceUsesOnePostBatchClockAndNeverFallsBackFromBadOfficialTime/missing_zero (0.71s)
+    --- PASS: TestA111QuoteEvidenceUsesOnePostBatchClockAndNeverFallsBackFromBadOfficialTime/post_batch_clock_is_shared (0.82s)
+=== RUN   TestA111InvalidQuoteNeverRefreshesAnEvaluatedSnapshot
+=== RUN   TestA111InvalidQuoteNeverRefreshesAnEvaluatedSnapshot/source_stale
+=== RUN   TestA111InvalidQuoteNeverRefreshesAnEvaluatedSnapshot/future
+=== RUN   TestA111InvalidQuoteNeverRefreshesAnEvaluatedSnapshot/nan
+=== RUN   TestA111InvalidQuoteNeverRefreshesAnEvaluatedSnapshot/infinity
+=== RUN   TestA111InvalidQuoteNeverRefreshesAnEvaluatedSnapshot/zero
+=== RUN   TestA111InvalidQuoteNeverRefreshesAnEvaluatedSnapshot/managed_symbol_missing
+--- PASS: TestA111InvalidQuoteNeverRefreshesAnEvaluatedSnapshot (4.23s)
+    --- PASS: TestA111InvalidQuoteNeverRefreshesAnEvaluatedSnapshot/source_stale (0.72s)
+    --- PASS: TestA111InvalidQuoteNeverRefreshesAnEvaluatedSnapshot/future (0.72s)
+    --- PASS: TestA111InvalidQuoteNeverRefreshesAnEvaluatedSnapshot/nan (0.69s)
+    --- PASS: TestA111InvalidQuoteNeverRefreshesAnEvaluatedSnapshot/infinity (0.69s)
+    --- PASS: TestA111InvalidQuoteNeverRefreshesAnEvaluatedSnapshot/zero (0.72s)
+    --- PASS: TestA111InvalidQuoteNeverRefreshesAnEvaluatedSnapshot/managed_symbol_missing (0.69s)
+=== RUN   TestA111AllInvalidHTTPBatchIsPermanentNonRetryableAndDoesNotOpenTheGate
+--- PASS: TestA111AllInvalidHTTPBatchIsPermanentNonRetryableAndDoesNotOpenTheGate (0.68s)
+=== RUN   TestA111MissingManagedSymbolIsInvalidEvidenceAndDoesNotResetTheOutage
+--- PASS: TestA111MissingManagedSymbolIsInvalidEvidenceAndDoesNotResetTheOutage (0.70s)
+=== RUN   TestA111ValidSiblingIsJudgedWithoutLendingFreshnessToInvalidSymbol
+--- PASS: TestA111ValidSiblingIsJudgedWithoutLendingFreshnessToInvalidSymbol (0.80s)
+=== RUN   TestA111FallbackObservationSourceIsDurableAndRestartMonotone
+--- PASS: TestA111FallbackObservationSourceIsDurableAndRestartMonotone (0.87s)
+=== RUN   TestA111SlowFirstPositionExpiresLaterQuoteWithoutAbandoningStartedProtection
+--- PASS: TestA111SlowFirstPositionExpiresLaterQuoteWithoutAbandoningStartedProtection (0.98s)
+=== RUN   TestA111QuoteUseLeaseCannotBeExtendedByWallClockRollback
+=== RUN   TestA111QuoteUseLeaseCannotBeExtendedByWallClockRollback/injected_clock_uses_deterministic_lease_fallback
+=== RUN   TestA111QuoteUseLeaseCannotBeExtendedByWallClockRollback/monotone_elapsed_expiry_wins_while_wall_is_inside_absolute_lease
+=== RUN   TestA111QuoteUseLeaseCannotBeExtendedByWallClockRollback/wall_before_official_source_is_rejected_before_elapsed_expiry
+--- PASS: TestA111QuoteUseLeaseCannotBeExtendedByWallClockRollback (1.99s)
+    --- PASS: TestA111QuoteUseLeaseCannotBeExtendedByWallClockRollback/injected_clock_uses_deterministic_lease_fallback (0.00s)
+    --- PASS: TestA111QuoteUseLeaseCannotBeExtendedByWallClockRollback/monotone_elapsed_expiry_wins_while_wall_is_inside_absolute_lease (1.01s)
+    --- PASS: TestA111QuoteUseLeaseCannotBeExtendedByWallClockRollback/wall_before_official_source_is_rejected_before_elapsed_expiry (0.98s)
+=== RUN   TestA111ObserverUsesClockLeaseHelpersForTheUseLease
+--- PASS: TestA111ObserverUsesClockLeaseHelpersForTheUseLease (0.00s)
+=== RUN   TestA111LeaseIsRecheckedAtTheRecordOrRefreshBoundary
+=== RUN   TestA111LeaseIsRecheckedAtTheRecordOrRefreshBoundary/semantic_record
+=== RUN   TestA111LeaseIsRecheckedAtTheRecordOrRefreshBoundary/flat_refresh
+--- PASS: TestA111LeaseIsRecheckedAtTheRecordOrRefreshBoundary (1.39s)
+    --- PASS: TestA111LeaseIsRecheckedAtTheRecordOrRefreshBoundary/semantic_record (0.67s)
+    --- PASS: TestA111LeaseIsRecheckedAtTheRecordOrRefreshBoundary/flat_refresh (0.71s)
+=== RUN   TestA111OneBatchAndFillDetectionPriorityRemainUnchanged
+=== RUN   TestA111OneBatchAndFillDetectionPriorityRemainUnchanged/one_complete_batch
+=== RUN   TestA111OneBatchAndFillDetectionPriorityRemainUnchanged/fill_detection_defers_before_price_read
+--- PASS: TestA111OneBatchAndFillDetectionPriorityRemainUnchanged (1.50s)
+    --- PASS: TestA111OneBatchAndFillDetectionPriorityRemainUnchanged/one_complete_batch (0.79s)
+    --- PASS: TestA111OneBatchAndFillDetectionPriorityRemainUnchanged/fill_detection_defers_before_price_read (0.70s)
+=== RUN   TestA111FallbackSequenceRecoveryIsLazyAndPriceEvidenceUsesTheGateDuration
+=== RUN   TestA111FallbackSequenceRecoveryIsLazyAndPriceEvidenceUsesTheGateDuration/kills_negated_guard
+    a111_flat_exit_observation_test.go:1324: mutation rejected: fallback recovery guard="!needsFallback", want exact positive needsFallback
+=== RUN   TestA111FallbackSequenceRecoveryIsLazyAndPriceEvidenceUsesTheGateDuration/kills_always_true_disjunction
+    a111_flat_exit_observation_test.go:1324: mutation rejected: fallback recovery guard="needsFallback || true", want exact positive needsFallback
+=== RUN   TestA111FallbackSequenceRecoveryIsLazyAndPriceEvidenceUsesTheGateDuration/kills_unconditional_true
+    a111_flat_exit_observation_test.go:1324: mutation rejected: fallback recovery guard="true", want exact positive needsFallback
+--- PASS: TestA111FallbackSequenceRecoveryIsLazyAndPriceEvidenceUsesTheGateDuration (0.01s)
+    --- PASS: TestA111FallbackSequenceRecoveryIsLazyAndPriceEvidenceUsesTheGateDuration/kills_negated_guard (0.00s)
+    --- PASS: TestA111FallbackSequenceRecoveryIsLazyAndPriceEvidenceUsesTheGateDuration/kills_always_true_disjunction (0.00s)
+    --- PASS: TestA111FallbackSequenceRecoveryIsLazyAndPriceEvidenceUsesTheGateDuration/kills_unconditional_true (0.00s)
+=== RUN   TestA111MalformedTransportEvidenceDoesNotMutateOrRetryPermanentlyInvalidPayload
+--- PASS: TestA111MalformedTransportEvidenceDoesNotMutateOrRetryPermanentlyInvalidPayload (0.68s)
+=== RUN   TestA163APanickingReportNeitherStopsTheLoopNorChangesTheStops
+=== RUN   TestA163APanickingReportNeitherStopsTheLoopNorChangesTheStops/log_sink_panics
+=== RUN   TestA163APanickingReportNeitherStopsTheLoopNorChangesTheStops/alerter_panics
+--- PASS: TestA163APanickingReportNeitherStopsTheLoopNorChangesTheStops (3.08s)
+    --- PASS: TestA163APanickingReportNeitherStopsTheLoopNorChangesTheStops/log_sink_panics (1.01s)
+    --- PASS: TestA163APanickingReportNeitherStopsTheLoopNorChangesTheStops/alerter_panics (1.07s)
+=== RUN   TestA163AMissingOrUnparseableTimeIsAlertedOnceAndRearmsWhenATimeArrives
+--- PASS: TestA163AMissingOrUnparseableTimeIsAlertedOnceAndRearmsWhenATimeArrives (1.08s)
+=== RUN   TestA163AHeldPositionThatWasNotJudgedKeepsItsLatch
+--- PASS: TestA163AHeldPositionThatWasNotJudgedKeepsItsLatch (0.85s)
+=== RUN   TestA163AClosedPositionLeavesTheLatch
+--- PASS: TestA163AClosedPositionLeavesTheLatch (0.91s)
+=== RUN   TestA163AtMostEightSourceAlertsLeaveInOneCycle
+--- PASS: TestA163AtMostEightSourceAlertsLeaveInOneCycle (2.16s)
+=== RUN   TestA163MissingThenUnparseableIsOneReason
+--- PASS: TestA163MissingThenUnparseableIsOneReason (0.80s)
+=== RUN   TestA163TheBucketNamesStillMatchTheirSourceConstants
+--- PASS: TestA163TheBucketNamesStillMatchTheirSourceConstants (0.00s)
+=== RUN   TestA163TheReportComesAfterEveryJudgementAndBeforeTheUnobservedSettlement
+--- PASS: TestA163TheReportComesAfterEveryJudgementAndBeforeTheUnobservedSettlement (1.23s)
+=== RUN   TestA163NoReportLineOrAlertCarriesTheAccount
+--- PASS: TestA163NoReportLineOrAlertCarriesTheAccount (0.90s)
+=== RUN   TestA163TheReportNeverBlocksEntryOrEscalates
+--- PASS: TestA163TheReportNeverBlocksEntryOrEscalates (0.91s)
+=== RUN   TestA163TheAssembledObserverWritesItsLinesToTheDedicatedLogger
+--- PASS: TestA163TheAssembledObserverWritesItsLinesToTheDedicatedLogger (1.11s)
+=== RUN   TestA163AnAgeLineIsWrittenOnlyWhenTheBucketChanges
+--- PASS: TestA163AnAgeLineIsWrittenOnlyWhenTheBucketChanges (0.87s)
+=== RUN   TestA163EveryBucketIsClassifiedFromTheReceiptTime
+--- PASS: TestA163EveryBucketIsClassifiedFromTheReceiptTime (1.81s)
+=== RUN   TestA163TheToggleOffWritesNothingAndJudgesExactlyAsOn
+--- PASS: TestA163TheToggleOffWritesNothingAndJudgesExactlyAsOn (2.70s)
+=== RUN   TestA163TheProductionAssemblyReadsTheLoadedToggle
+=== RUN   TestA163TheProductionAssemblyReadsTheLoadedToggle/loaded=true
+=== RUN   TestA163TheProductionAssemblyReadsTheLoadedToggle/loaded=false
+--- PASS: TestA163TheProductionAssemblyReadsTheLoadedToggle (1.98s)
+    --- PASS: TestA163TheProductionAssemblyReadsTheLoadedToggle/loaded=true (0.98s)
+    --- PASS: TestA163TheProductionAssemblyReadsTheLoadedToggle/loaded=false (0.99s)
+=== RUN   TestA163AStartupAuditsTheLoadedReportToggle
+--- PASS: TestA163AStartupAuditsTheLoadedReportToggle (1.10s)
+=== RUN   TestA163AStaleBrokerTimeStillLiquidatesInTheSameCycle
+--- PASS: TestA163AStaleBrokerTimeStillLiquidatesInTheSameCycle (2.47s)
+=== RUN   TestA163AMissingOrMalformedBrokerTimeJudgesTheSame
+=== RUN   TestA163AMissingOrMalformedBrokerTimeJudgesTheSame/absent
+=== RUN   TestA163AMissingOrMalformedBrokerTimeJudgesTheSame/empty
+=== RUN   TestA163AMissingOrMalformedBrokerTimeJudgesTheSame/garbage
+=== RUN   TestA163AMissingOrMalformedBrokerTimeJudgesTheSame/+0900
+=== RUN   TestA163AMissingOrMalformedBrokerTimeJudgesTheSame/null
+--- PASS: TestA163AMissingOrMalformedBrokerTimeJudgesTheSame (6.59s)
+    --- PASS: TestA163AMissingOrMalformedBrokerTimeJudgesTheSame/absent (1.14s)
+    --- PASS: TestA163AMissingOrMalformedBrokerTimeJudgesTheSame/empty (1.05s)
+    --- PASS: TestA163AMissingOrMalformedBrokerTimeJudgesTheSame/garbage (1.09s)
+    --- PASS: TestA163AMissingOrMalformedBrokerTimeJudgesTheSame/+0900 (1.09s)
+    --- PASS: TestA163AMissingOrMalformedBrokerTimeJudgesTheSame/null (1.05s)
+=== RUN   TestA163AFutureBrokerTimeJudgesTheSame
+--- PASS: TestA163AFutureBrokerTimeJudgesTheSame (2.12s)
+=== RUN   TestA163IdentityAndObservedAtComeFromTheReceiptNotTheBrokerTime
+--- PASS: TestA163IdentityAndObservedAtComeFromTheReceiptNotTheBrokerTime (0.99s)
+=== RUN   TestA218OffJudgementsMatchTheHeadGolden
+--- PASS: TestA218OffJudgementsMatchTheHeadGolden (2.59s)
+=== RUN   TestA218TriggerBoundaryRaisesToTheBreakEven
+--- PASS: TestA218TriggerBoundaryRaisesToTheBreakEven (0.74s)
+=== RUN   TestA218FloorTracksTheStoredHighWater
+=== RUN   TestA218FloorTracksTheStoredHighWater/quote_2.9_pct_up
+=== RUN   TestA218FloorTracksTheStoredHighWater/quote_below_the_trigger
+=== RUN   TestA218FloorTracksTheStoredHighWater/floor_at_or_above_the_quote
+--- PASS: TestA218FloorTracksTheStoredHighWater (2.30s)
+    --- PASS: TestA218FloorTracksTheStoredHighWater/quote_2.9_pct_up (0.75s)
+    --- PASS: TestA218FloorTracksTheStoredHighWater/quote_below_the_trigger (0.79s)
+    --- PASS: TestA218FloorTracksTheStoredHighWater/floor_at_or_above_the_quote (0.76s)
+=== RUN   TestA218BreachOfTheCommittedFloorSellsInTheSameCycle
+--- PASS: TestA218BreachOfTheCommittedFloorSellsInTheSameCycle (0.81s)
+=== RUN   TestA218RungPromotionArmsWithoutTheFloorThenTheFloorCommits
+--- PASS: TestA218RungPromotionArmsWithoutTheFloorThenTheFloorCommits (0.84s)
+=== RUN   TestA218ProtectiveProposalCycleIsJudgedAsOff
+--- PASS: TestA218ProtectiveProposalCycleIsJudgedAsOff (1.64s)
+=== RUN   TestA218RatchetBreakevenStageCommitsWithoutTheFloor
+--- PASS: TestA218RatchetBreakevenStageCommitsWithoutTheFloor (0.76s)
+=== RUN   TestA218RatchetPartialCrossingMatchesOff
+    a218_trailing_floor_test.go:212: OFF quarantined=false (evidence3 N2)
+--- PASS: TestA218RatchetPartialCrossingMatchesOff (1.79s)
+=== RUN   TestA218RatchetHalfRiskAndPartialLockTakeTheFloor
+--- PASS: TestA218RatchetHalfRiskAndPartialLockTakeTheFloor (0.89s)
+=== RUN   TestA218ReapplyKeepsTheCommittedFloor
+--- PASS: TestA218ReapplyKeepsTheCommittedFloor (0.73s)
+=== RUN   TestA218GivebackMarksRecordEachFirstCrossingOnce
+--- PASS: TestA218GivebackMarksRecordEachFirstCrossingOnce (0.92s)
+=== RUN   TestA218GivebackFailureDoesNotTouchTheJudgement
+=== RUN   TestA218GivebackFailureDoesNotTouchTheJudgement/panic
+=== RUN   TestA218GivebackFailureDoesNotTouchTheJudgement/closed
+--- PASS: TestA218GivebackFailureDoesNotTouchTheJudgement (1.41s)
+    --- PASS: TestA218GivebackFailureDoesNotTouchTheJudgement/panic (0.70s)
+    --- PASS: TestA218GivebackFailureDoesNotTouchTheJudgement/closed (0.71s)
+=== RUN   TestA218GivebackMarksNothingWhenOff
+--- PASS: TestA218GivebackMarksNothingWhenOff (0.72s)
+=== RUN   TestA218TheProductionAssemblyReadsTheLoadedToggleAndOwnsTheHandle
+=== RUN   TestA218TheProductionAssemblyReadsTheLoadedToggleAndOwnsTheHandle/loaded=true
+=== RUN   TestA218TheProductionAssemblyReadsTheLoadedToggleAndOwnsTheHandle/loaded=false
+--- PASS: TestA218TheProductionAssemblyReadsTheLoadedToggleAndOwnsTheHandle (1.75s)
+    --- PASS: TestA218TheProductionAssemblyReadsTheLoadedToggleAndOwnsTheHandle/loaded=true (0.89s)
+    --- PASS: TestA218TheProductionAssemblyReadsTheLoadedToggleAndOwnsTheHandle/loaded=false (0.87s)
+=== RUN   TestA218StartupAuditsTheLoadedTrailingFloorToggle
+--- PASS: TestA218StartupAuditsTheLoadedTrailingFloorToggle (0.89s)
+=== RUN   TestA219USLadderBelowTheMarginMatchesOff
+--- PASS: TestA219USLadderBelowTheMarginMatchesOff (1.40s)
+=== RUN   TestA219USBoundaryRaisesToTheBreakEven
+--- PASS: TestA219USBoundaryRaisesToTheBreakEven (0.70s)
+=== RUN   TestA219USFloorTracksTheHighWater
+=== RUN   TestA219USFloorTracksTheHighWater/quote_under_the_high_water
+=== RUN   TestA219USFloorTracksTheHighWater/floor_equal_to_the_quote
+=== RUN   TestA219USFloorTracksTheHighWater/floor_above_the_quote
+--- PASS: TestA219USFloorTracksTheHighWater (2.12s)
+    --- PASS: TestA219USFloorTracksTheHighWater/quote_under_the_high_water (0.74s)
+    --- PASS: TestA219USFloorTracksTheHighWater/floor_equal_to_the_quote (0.71s)
+    --- PASS: TestA219USFloorTracksTheHighWater/floor_above_the_quote (0.68s)
+=== RUN   TestA219USRatchetBreakevenStageCommitsWithoutTheFloor
+--- PASS: TestA219USRatchetBreakevenStageCommitsWithoutTheFloor (1.44s)
+=== RUN   TestA219USGivebackMarksStartOnlyAfterArming
+--- PASS: TestA219USGivebackMarksStartOnlyAfterArming (0.79s)
+=== RUN   TestA219USSubDollarBoundaryRaisesToTheBreakEven
+--- PASS: TestA219USSubDollarBoundaryRaisesToTheBreakEven (0.70s)
+=== RUN   TestA219OffLeavesUSPositionsAlone
+--- PASS: TestA219OffLeavesUSPositionsAlone (1.63s)
+=== RUN   TestA219MixedCycleUsesEachPositionsOwnBreakEven
+--- PASS: TestA219MixedCycleUsesEachPositionsOwnBreakEven (1.21s)
+=== RUN   TestA219DeploymentMomentPutsTheFloorJustUnderTheQuote
+--- PASS: TestA219DeploymentMomentPutsTheFloorJustUnderTheQuote (0.76s)
+=== RUN   TestAnIncludedSymbolIsAdoptedWithTheSwitchOff
+--- PASS: TestAnIncludedSymbolIsAdoptedWithTheSwitchOff (0.70s)
+=== RUN   TestUSIncludedSymbolFoldsAdoptsAndOpensExitT0
+--- PASS: TestUSIncludedSymbolFoldsAdoptsAndOpensExitT0 (0.70s)
+=== RUN   TestUSAdoptionRefusesWrongOrEmptyQuoteCurrency
+=== RUN   TestUSAdoptionRefusesWrongOrEmptyQuoteCurrency/currency=KRW
+=== RUN   TestUSAdoptionRefusesWrongOrEmptyQuoteCurrency/currency=
+--- PASS: TestUSAdoptionRefusesWrongOrEmptyQuoteCurrency (1.27s)
+    --- PASS: TestUSAdoptionRefusesWrongOrEmptyQuoteCurrency/currency=KRW (0.64s)
+    --- PASS: TestUSAdoptionRefusesWrongOrEmptyQuoteCurrency/currency= (0.63s)
+=== RUN   TestUSIncludedSymbolWaitsUnderAccountWidePermanentReconcile
+--- PASS: TestUSIncludedSymbolWaitsUnderAccountWidePermanentReconcile (0.64s)
+=== RUN   TestExitObserverConcurrentSameQuoteArmsAndMutatesOnce
+--- PASS: TestExitObserverConcurrentSameQuoteArmsAndMutatesOnce (0.79s)
+=== RUN   TestUSFXReadFailureDoesNotCancelKRIdentityOrSafetyBudgets
+--- PASS: TestUSFXReadFailureDoesNotCancelKRIdentityOrSafetyBudgets (0.00s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	130.525s
+
+real	2m12.423s
+user	0m28.579s
+sys	0m4.725s
+rc=0

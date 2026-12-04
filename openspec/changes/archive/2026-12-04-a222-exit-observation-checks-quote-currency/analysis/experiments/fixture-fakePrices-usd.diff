@@ -1,0 +1,14 @@
+diff --git a/internal/app/engine/exitloop_test.go b/internal/app/engine/exitloop_test.go
+index a9bd73a6e..163ab9e99 100644
+--- a/internal/app/engine/exitloop_test.go
++++ b/internal/app/engine/exitloop_test.go
+@@ -57,6 +57,9 @@ func (f *fakePrices) Prices(_ context.Context, symbols []string) ([]domain.Quote
+ 	for _, s := range symbols {
+ 		if v, ok := f.last[s]; ok {
+ 			currency := "KRW"
++			if strings.IndexFunc(s, func(r rune) bool { return r >= '0' && r <= '9' }) < 0 {
++				currency = "USD" // a222 스크래치: 숫자 없는 기호(US 티커)는 USD 꼬리표
++			}
+ 			if configured, ok := f.currencies[s]; ok {
+ 				currency = configured
+ 			}

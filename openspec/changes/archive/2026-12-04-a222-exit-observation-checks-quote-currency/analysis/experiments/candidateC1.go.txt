@@ -1,0 +1,12 @@
+package engine
+
+import "strings"
+
+// a222 후보 C1: 알려진 통화(KRW · USD)가 시장 통화와 다를 때만 거름. 빈 값 · 모르는 값은 통과(시장 기본 통화로 간주).
+func a222QuoteCurrencyAccepted(currency, market string) bool {
+	c := strings.ToUpper(strings.TrimSpace(currency))
+	if c == "KRW" || c == "USD" {
+		return c == currencyFor(market)
+	}
+	return true
+}

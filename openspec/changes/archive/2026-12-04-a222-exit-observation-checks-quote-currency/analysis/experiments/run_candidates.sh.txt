@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# a222 후보 적용 실측 — 스크래치 worktree(/home/daniel/tossos-work/a222-scratch, base 412636f8d detached)에서만.
+# 후보마다: 공통 diff(관측가에 통화 실어 나르기 + ObserveOnce 거름 자리) + 술어 파일 → 탐침 · 영향 패키지 시험. 한 번에 한 판.
+set -euo pipefail
+S=/home/daniel/tossos-work/a222-scratch
+L=/tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/a222
+test "$(git -C "$S" rev-parse --show-toplevel)" = "$S"
+test "$(git -C "$S" rev-parse HEAD)" = 412636f8d9e27c420986bbccb59b1826baf920cf
+cp "$L/exp/zz_a222_probe_test.go" "$S/internal/app/engine/zz_a222_probe_test.go"
+for c in "$@"; do
+  cp "$L/exp/cand_$c.go" "$S/internal/app/engine/zz_a222_candidate.go"
+  git -C "$S" diff --stat
+  (cd "$S" && rtk proxy go test -count=1 ./internal/app/engine/ -run 'TestA222Probe' -v) > "$L/probe-candidate$c.raw" 2>&1 || true
+  (cd "$S" && rtk proxy go test -count=1 -timeout 60m ./internal/app/engine/ ./internal/position/ ./cmd/tossctl/) > "$L/regress-candidate$c.raw" 2>&1 && echo "rc=0" >> "$L/regress-candidate$c.raw" || echo "rc=$?" >> "$L/regress-candidate$c.raw"
+  echo "== $c done"; tail -5 "$L/regress-candidate$c.raw"
+done
+rm -f "$S/internal/app/engine/zz_a222_candidate.go"

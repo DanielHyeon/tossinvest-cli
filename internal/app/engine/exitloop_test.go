@@ -56,7 +56,12 @@ func (f *fakePrices) Prices(_ context.Context, symbols []string) ([]domain.Quote
 	out := make([]domain.Quote, 0, len(symbols))
 	for _, s := range symbols {
 		if v, ok := f.last[s]; ok {
+			// a222 D4: 명시 맵(currencies)에 없는 기호는 기호 모양으로 꼬리표를 정함 — 숫자로만 된 기호(KR 종목 코드)는 KRW,
+			// 그 밖(US 티커)은 USD. 시장과 다른 꼬리표가 붙으면 청산 관측이 그 시세를 걸러 시험이 엉뚱한 이유로 바뀌기 때문임.
 			currency := "KRW"
+			if strings.IndexFunc(s, func(r rune) bool { return r < '0' || r > '9' }) >= 0 {
+				currency = "USD"
+			}
 			if configured, ok := f.currencies[s]; ok {
 				currency = configured
 			}

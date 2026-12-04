@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -uo pipefail
+L=/tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/a222
+(cd /home/daniel/tossos-work/a222 && test -z "$(git status --short -- internal cmd)" && time rtk proxy go test -count=1 -timeout 60m ./internal/app/engine/) > $L/regress-baseline-HEAD.raw 2>&1; echo "rc=$?" >> $L/regress-baseline-HEAD.raw
+$L/tools/run_candidates.sh C1 C2 C3 > $L/run_candidates.log 2>&1; echo "candidates rc=$?" >> $L/run_candidates.log
