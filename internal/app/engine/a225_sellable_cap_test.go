@@ -449,7 +449,8 @@ func TestA225RefusalsOutsideTheOpenConditionReadNothing(t *testing.T) {
 			f := a225Setup(t, reader, true, nil)
 			f.open(a225Sym)
 			mutate(f)
-			f.cycle(5*time.Second, a225Below)
+			// 손절이 실제로 나갔음을 단언 — 하네스가 바뀌어 제출이 없어지면 「판독 0」 이 공허하게 참이 됨(gstack P3-D).
+			a225Want(t, "c1", f.cycle(5*time.Second, a225Below), a225Sym+" sell x10")
 			f.cycle(5*time.Second, a225Below)
 			if len(reader.calls) != 0 {
 				t.Fatalf("reads = %d, want none outside the open condition", len(reader.calls))
@@ -710,4 +711,46 @@ func TestA225APanickingSinkStaysInsideTheStage(t *testing.T) {
 			a225Want(t, "c2", f.a225ObserveContained(5*time.Second, a225Below), a225Sym+" sell x10")
 		})
 	}
+}
+
+// --- gstack P3-A · P3-C ------------------------------------------------------------------------------------------------
+
+// P3-A: 쓰이지 않고 만료된 기억은 판독마다 한 줄 — 새 판독은 새 구간이라 만료 래치를 풂(운영 집계가 과소하지 않게).
+func TestA225EveryUnusedExpiryIsCounted(t *testing.T) {
+	reader := &a225Reader{value: 6}
+	f := a225Setup(t, reader, true, nil)
+	f.open(a225Sym)
+	a225Want(t, "c1", f.cycle(5*time.Second, a225Below), a225Sym+" sell x10") // 거절 → 판독 1
+	a225Want(t, "c2", f.cycle(5*time.Second, a225Above))                      // 제출 없음 → 만료 1
+	a225Want(t, "c3", f.cycle(6*time.Second, a225Below), a225Sym+" sell x10") // 기억 없음 → 전량 거절 → 판독 2(간격 11 초)
+	a225Want(t, "c4", f.cycle(5*time.Second, a225Above))                      // 제출 없음 → 만료 2
+	if len(reader.calls) != 2 {
+		t.Fatalf("reads = %d, want 2", len(reader.calls))
+	}
+	if got := f.lines("a225_sellable_expired"); got != 2 {
+		t.Fatalf("expired lines = %d, want 2 (one per unused memory)", got)
+	}
+}
+
+// P3-C(회귀 · 대조): 상한 손절이 전량 체결된 뒤 남은 몫은 다음 판정이 다시 손절로 냄 — 공시 문장 「남은 몫은 상한 주문 종결 뒤
+// 다음 판정이 다시 손절로 낸다」 를 못 박음. a225 이전부터 있던 레벨 소비 규칙이라 RED 가 아님.
+func TestA225TheRemainderGoesOutAfterTheCappedStopFills(t *testing.T) {
+	f := a225Setup(t, &a225Reader{value: 6}, true, nil)
+	f.open(a225Sym)
+	a225Want(t, "c1", f.cycle(5*time.Second, a225Below), a225Sym+" sell x10")
+	a225Want(t, "c2", f.cycle(5*time.Second, a225Below), a225Sym+" sell x6")
+	ctx := context.Background()
+	live, err := f.journal.LiveOrdersForSymbol(ctx, exitAccount, "kr", a225Sym)
+	if err != nil || len(live) != 1 {
+		t.Fatalf("live orders = %+v err = %v, want the capped stop working", live, err)
+	}
+	if _, err := f.journal.RecordFill(ctx, journal.FillObservation{
+		OrderID: live[0].OrderID, Symbol: a225Sym, Market: "kr", TradingDay: live[0].TradingDay, Side: "SELL",
+		AccountRef: exitAccount, State: "CLOSED_FILLED", Terminal: true,
+		Quantity: "6", FilledQuantity: "6", AveragePrice: "67900", ObservedAt: f.clk.Now().Format(time.RFC3339),
+	}); err != nil {
+		t.Fatalf("RecordFill: %v", err)
+	}
+	f.broker.limit = 100 // 앱 매도 취소됨 — 남은 몫은 팔 수 있음
+	a225Want(t, "c3", f.cycle(2*time.Second, a225Below), a225Sym+" sell x4")
 }

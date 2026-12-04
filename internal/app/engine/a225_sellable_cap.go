@@ -189,6 +189,8 @@ func (o *ExitObserver) runSellableStage(ctx context.Context, a197Read bool) {
 	if o.sellableMemo == nil {
 		o.sellableMemo = map[string]sellableMemory{}
 	}
+	// 새 판독은 새 구간임 — 쓰이지 않은 만료를 판독마다 한 줄씩 세게 만료 래치를 풂(gstack P3-A, 운영 집계).
+	o.sellableUnlatch(sellableStageExpired, item.positionID)
 	o.sellableMemo[item.positionID] = sellableMemory{item: item, quantity: strconv.FormatFloat(whole, 'f', 0, 64), requestedAt: requested}
 }
 

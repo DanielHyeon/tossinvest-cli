@@ -125,6 +125,9 @@ MUTANTS = [
      "\to.writeSellableLine(sellableLine{stage: stage, item: item, detail: detail, extra: extra})\n"),
     ("R2", "리뷰 r1 P2-1 — 줄 쓰기의 recover 삭제", CAP,
      "\tdefer func() { _ = recover() }()\n\targs := append(", "\targs := append("),
+    ("G1", "gstack P3-A — 판독 성공 시 expired 래치 해제 삭제", CAP,
+     "\to.sellableUnlatch(sellableStageExpired, item.positionID)\n\to.sellableMemo[item.positionID] = sellableMemory{",
+     "\to.sellableMemo[item.positionID] = sellableMemory{"),
     ("N3", "applyFloor 의 「하한 ≥ 수량」 갈래가 applies=false 를 돌려줌", LOOP,
      "\tif cmp >= 0 {\n\t\treturn quantity, false, true, nil\n", "\tif cmp >= 0 {\n\t\treturn quantity, false, false, nil\n"),
 ]
