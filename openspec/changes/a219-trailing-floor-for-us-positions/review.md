@@ -148,3 +148,11 @@ DefaultModel 에서 동등이라 낮은 본전 리터럴 함수 시험 하나가
    - 관측 경로에 통화 거름을 넣으면 통화가 빈 행에서 손절 관측이 사라질 수 있음 — 별도 change 후보. 사용자 고지는 Manager 몫(Manager 처분).
 7. **전부 아니면 전무.** 토글 하나가 KR · US 를 함께 켬. a218 결정 ② 를 그대로 이어받음.
 8. **audit 에 「US 적용 시작」 행이 없음.** 토글 값이 바뀌지 않으므로 행이 생기지 않음. 대신 배포 기록(5.2 다)에 사용자 승인 문구를 남김.
+
+## 4.4 Manager 검증(2026-12-04, Manager — 구현자가 받아 적음)
+
+- HEAD e7cb7a58c 기준. 생산 diff 확인: 판정 변경은 a218_trailing_floor.go(raiseTrailingFloor 시장 조건 · trailingFloorWatermark US 여유 분기 · 상수) 와 a218_giveback.go(givebackMarksFor 시장 조건 · recordGivebackMarks US 본전 계산 continue) 뿐, exitloop · exitwiring · audit · config · exitpolicy · schema 는 주석/설명문만(diff 줄 단위 확인).
+- 선택 시험 -run 'A219|A218|A150': 무태그 rc 0, tossos_testseams rc 0(최상위 PASS 60 · FAIL 0).
+- Manager 변이 2개(분리 worktree, 끝나고 제거, 실제 worktree status 0줄): US 여유 분기 무력화(`if true || cmp < 0`) → CAUGHT 7 시험; raiseTrailingFloor 시장 조건 KR 로 되돌림 → CAUGHT 10 시험(TestA218OnlyAToggledKRJudgementTakesTheFloor 포함).
+- 적대적 리뷰(전체 go test ./... 무태그 · 태그 ok, engine · journal -timeout 60m ok) · gstack 리뷰 처분 반영 확인(M12 · M13 CAUGHT).
+- 판정: PASS. 남은 위험은 review.md 「구현 리뷰」 절 5~8 그대로.

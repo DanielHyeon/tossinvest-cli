@@ -29,7 +29,7 @@
 - [x] 4.1 변이 원장 — design 「변이 원장」 전부.
 - [x] 4.2 선택 시험 · `make lint` · `make test-seams` 해당 · strict · check_analysis.
 - [x] 4.3 구현 적대 리뷰 → gstack review.
-- [ ] 4.4 Manager 독립 검증.
+- [x] 4.4 Manager 독립 검증.
 
 ## 5. 종결
 
