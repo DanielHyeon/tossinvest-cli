@@ -1,0 +1,416 @@
+bash tools/gate.sh a221-stop-fires-in-the-first-cycle-below-the-line
+GATE: a221-stop-fires-in-the-first-cycle-below-the-line
+repo: /home/daniel/tossos-work/a221
+
+==> 1/11 tasks.md 확인
+OK: openspec/changes/a221-stop-fires-in-the-first-cycle-below-the-line/tasks.md
+
+==> 2/11 미완료 태스크 확인
+OK: 미완료 태스크 0건
+
+==> 3/11 짝 change 확인 (deploy-pair.txt)
+OK: 짝 선언 없음 — 이 change 는 혼자 배포한다
+
+==> 4/11 gstack 리뷰 기록 확인
+OK: openspec/changes/a221-stop-fires-in-the-first-cycle-below-the-line/review.md
+
+==> 5/11 Function Logic Map 증거 확인
+[logic-map] a221-stop-fires-in-the-first-cycle-below-the-line: base 412636f8d9e2 → landed-commit 4e1ed9aec0a260b40485f6957b29d44b11ea6d98 required 7 function(s) — judged at HEAD d755e85eeddd
+[logic-map] a221-stop-fires-in-the-first-cycle-below-the-line: evidence complete or diff-proven exempt
+OK: Function Logic Map
+
+==> 6/11 make sdd-check
+make[1]: Entering directory '/home/daniel/tossos-work/a221'
+python3 tools/sdd/sdd_doctor.py
+[tools]
+  OK   rtk: rtk 1.1.0
+  OK   openspec: 1.16.0
+  OK   codegraph: 1.6.7
+  OK   codegraphcontext: Usage: codegraphcontext [OPTIONS] COMMAND [ARGS]...                            
+  OK   create-context-graph: create-context-graph, version 0.13.1
+  OK   ast-grep: ast-grep 0.45.0
+  OK   docker: Docker version 29.9.2, build a82e528
+[skills]
+  OK   gstack: /home/daniel/.agents/skills/gstack
+  OK   superpowers: /home/daniel/.codex/.tmp/plugins/plugins/superpowers
+[python_modules]
+  OK   typedb-driver: mode=local raw=/home/daniel/tossos-work/a221/.sdd/.venv/bin/python resolved=/home/daniel/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/bin/python3.13; typedb-driver 3.11.5
+[files]
+  OK   .mcp.json: present
+  OK   .codex/config.toml: present
+  OK   .codex/hooks.json: present
+  OK   .claude/settings.json: present
+  OK   .githooks/pre-commit: present
+  OK   .githooks/post-commit: present
+  OK   tools/sdd-history/refresh_indexes.py: present
+[services]
+  OK   typedb(shared): running
+  OK   neo4j(shared): running
+python3 tools/sdd/check_index_freshness.py
+[index-freshness] WARN: codegraphcontext advisory index is missing or stale
+[index-freshness] CodeGraph hard-evidence index matches the worktree
+make sdd-check-ci
+make[2]: Entering directory '/home/daniel/tossos-work/a221'
+python3 tools/sdd/check_agent_config_sync.py
+[agent-config] Claude/Codex safety bootstrap and workflow routing are synchronized
+python3 scripts/memory_index.py check
+valid
+python3 tools/pm/generate_master_tracker.py --check
+[pm] hierarchy and generated trackers are current
+python3 -m compileall -q scripts tools/logic-map tools/sdd tools/sdd-history tools/pm tools/deploy
+make sdd-test
+make[3]: Entering directory '/home/daniel/tossos-work/a221'
+python3 -m unittest discover -s scripts -p 'test_*.py'
+...............
+----------------------------------------------------------------------
+Ran 15 tests in 0.528s
+
+OK
+python3 -m unittest discover -s tools/logic-map -p 'test_*.py'
+.......................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 503 tests in 72.635s
+
+OK
+python3 -m unittest discover -s tools/sdd -p 'test_*.py'
+..........................................................................................................
+----------------------------------------------------------------------
+Ran 106 tests in 7.308s
+
+OK
+  codegraphcontext stats timed out
+  codegraphcontext stats timed out
+python3 -m unittest discover -s tools/sdd-history -p 'test_*.py'
+...............................[sdd-hook] warning: offline
+...[commit-event] warning: offline
+..[context-graph] CCG adapter failed; its checkpoint was not advanced
+............
+----------------------------------------------------------------------
+Ran 48 tests in 4.638s
+
+OK
+python3 -m unittest discover -s tools/pm -p 'test_*.py'
+................
+----------------------------------------------------------------------
+Ran 16 tests in 0.038s
+
+OK
+python3 -m unittest discover -s tools/deploy -p 'test_*.py'
+..................
+----------------------------------------------------------------------
+Ran 18 tests in 0.000s
+
+OK
+go test ./tools/logic-map
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/logic-map	0.003s
+make[3]: Leaving directory '/home/daniel/tossos-work/a221'
+make[2]: Leaving directory '/home/daniel/tossos-work/a221'
+make[1]: Leaving directory '/home/daniel/tossos-work/a221'
+OK: make sdd-check
+
+==> 7/11 make test
+make[1]: Entering directory '/home/daniel/tossos-work/a221'
+go test -timeout 30m ./...
+ok  	github.com/JungHoonGhae/tossinvest-cli/cmd/tossctl	117.134s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/accountbudget	82.587s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/accountbudgetruntime	38.697s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app	0.012s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	1030.497s
+?   	github.com/JungHoonGhae/tossinvest-cli/internal/app/paths	[no test files]
+?   	github.com/JungHoonGhae/tossinvest-cli/internal/attemptthaw	[no test files]
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/attest	0.132s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/audit	0.922s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/auth	0.018s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/binstamp	0.008s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/breakoutlane	0.391s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/breakoutsignal	0.005s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/brokerstate	0.005s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/campaignstateevidence	0.452s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/candidate	10.748s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/candidatesrc	0.011s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/client	0.098s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/clock	0.076s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/config	0.078s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/console	189.309s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/continuationlane	0.034s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/costs	0.589s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/dailyloss	0.003s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/deployguard	0.013s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/doctor	0.012s
+?   	github.com/JungHoonGhae/tossinvest-cli/internal/domain	[no test files]
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/enginelock	0.441s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/enginewatch	0.031s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/execgw	249.157s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy	0.473s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/exitquarantine	0.005s
+?   	github.com/JungHoonGhae/tossinvest-cli/internal/export	[no test files]
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/filldetect	13.908s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/flatten	20.077s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/handoff	0.123s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/httpapi	0.749s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/hybrid	0.009s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/i18n	0.006s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	1148.256s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/localupdate	4.109s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/manualbuy	0.005s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/markout	0.005s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/mcp	0.096s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/measure	2.813s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/measure/degrade	1.781s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/monitor	0.011s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/networkboundary	0.006s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/obs	71.975s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/official	5.840s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/officialbars	5.334s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/officialfx	0.410s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/offlinecontinuation	0.006s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/onboarding	0.004s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/operatorview	0.006s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/ops	0.124s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/optimization	7.886s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/optimizationevidence	0.005s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/orderintent	0.002s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/orderlineage	0.003s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/output	0.015s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/performance	45.648s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/performancejournal	0.004s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/position	0.045s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/positioncampaign	0.008s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/positionpolicy	0.003s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/positionpolicyrpc	0.015s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/protection	8.269s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/protectionlifecycle	0.017s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/protectionofficial	0.011s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/protectionreadiness	0.442s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/push	0.006s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/qr	0.158s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/ratebudget	0.024s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/reconcile	133.027s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/redact	1.450s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/releaseupdate	0.119s
+?   	github.com/JungHoonGhae/tossinvest-cli/internal/replay	[no test files]
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/reversallane	0.062s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/risk	0.011s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/riskbucket	0.500s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/riskcalc	0.003s
+?   	github.com/JungHoonGhae/tossinvest-cli/internal/riskrelaxation	[no test files]
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/runlock	0.006s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/scheduler	2.757s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/selfupdate	0.002s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/session	0.003s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/settingmeta	0.003s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/shadowsession	4.929s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/soak	0.660s
+?   	github.com/JungHoonGhae/tossinvest-cli/internal/strategy	[no test files]
+?   	github.com/JungHoonGhae/tossinvest-cli/internal/strategyaccount	[no test files]
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyarbiter	0.005s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategycandidate	0.011s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategycandle	0.009s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategycoordinator	0.005s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategydispatch	0.007s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyengine	1.082s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyevidence	4.843s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyflow	0.146s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyhandoff	14.052s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategymarket	0.688s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyobserve	0.776s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyprojection	0.694s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyprojectionrpc	5.950s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyproposal	7.428s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyrouter	4.311s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyruntime	0.011s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyshadow	2.539s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyworker	2.933s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/testenv	0.949s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/trading	0.006s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/tui	0.008s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/updatecheck	0.010s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/verifylive	80.416s
+?   	github.com/JungHoonGhae/tossinvest-cli/internal/version	[no test files]
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/weeklyvaluelane	0.125s
+ok  	github.com/JungHoonGhae/tossinvest-cli/openspec/changes/a166-account-shared-rate-limit/analysis/queue-prototype	3.833s
+ok  	github.com/JungHoonGhae/tossinvest-cli/openspec/changes/a166-account-shared-rate-limit/analysis/transport-prototype	17.326s
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a087-market-sell-probe	5.803s
+?   	github.com/JungHoonGhae/tossinvest-cli/tools/a112-family-activation	[no test files]
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a112-family-shadow	0.010s
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a112-l1c-quote-probe	0.584s
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a112-mb-us-source	361.499s
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a128-d2-receipts	0.641s
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a128-jev-shadow-probe	8.132s
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a130-outcome-backfill	4.433s
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a138-held-preimage-check	5.189s
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a140-breakout-signal-shadow	75.995s
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a155-observe-versioned-strategy-decisions	0.136s
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a166-budget-state	0.124s
+?   	github.com/JungHoonGhae/tossinvest-cli/tools/boundarymap	[no test files]
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/logic-map	0.003s
+make[1]: Leaving directory '/home/daniel/tossos-work/a221'
+OK: make test
+
+==> 8/11 make test-seams
+make[1]: Entering directory '/home/daniel/tossos-work/a221'
+go test -timeout 45m -tags tossos_testseams ./...
+ok  	github.com/JungHoonGhae/tossinvest-cli/cmd/tossctl	115.317s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/accountbudget	79.281s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/accountbudgetruntime	35.240s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app	0.015s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	1289.704s
+?   	github.com/JungHoonGhae/tossinvest-cli/internal/app/paths	[no test files]
+?   	github.com/JungHoonGhae/tossinvest-cli/internal/attemptthaw	[no test files]
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/attest	0.134s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/audit	1.556s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/auth	0.019s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/binstamp	0.008s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/breakoutlane	0.320s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/breakoutsignal	0.007s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/brokerstate	0.008s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/campaignstateevidence	0.364s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/candidate	9.727s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/candidatesrc	0.014s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/client	0.074s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/clock	0.065s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/config	0.094s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/console	186.548s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/continuationlane	0.706s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/costs	0.441s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/dailyloss	0.005s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/deployguard	0.010s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/doctor	0.005s
+?   	github.com/JungHoonGhae/tossinvest-cli/internal/domain	[no test files]
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/enginelock	0.426s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/enginewatch	0.028s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/execgw	345.086s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy	0.362s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/exitquarantine	0.004s
+?   	github.com/JungHoonGhae/tossinvest-cli/internal/export	[no test files]
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/filldetect	13.309s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/flatten	16.986s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/handoff	0.339s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/httpapi	1.119s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/hybrid	0.007s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/i18n	0.004s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	1255.303s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/localupdate	4.070s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/manualbuy	0.004s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/markout	0.003s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/mcp	0.063s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/measure	3.120s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/measure/degrade	2.499s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/monitor	0.005s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/networkboundary	0.004s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/obs	63.930s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/official	5.368s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/officialbars	4.749s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/officialfx	0.667s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/offlinecontinuation	0.026s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/onboarding	0.004s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/operatorview	0.006s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/ops	0.120s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/optimization	7.701s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/optimizationevidence	0.006s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/orderintent	0.006s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/orderlineage	0.004s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/output	0.021s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/performance	41.475s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/performancejournal	0.005s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/position	0.053s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/positioncampaign	0.011s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/positionpolicy	0.004s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/positionpolicyrpc	0.017s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/protection	8.090s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/protectionlifecycle	0.016s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/protectionofficial	0.004s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/protectionreadiness	0.698s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/push	0.006s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/qr	0.144s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/ratebudget	0.025s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/reconcile	129.623s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/redact	1.264s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/releaseupdate	0.157s
+?   	github.com/JungHoonGhae/tossinvest-cli/internal/replay	[no test files]
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/reversallane	0.594s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/risk	0.010s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/riskbucket	7.999s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/riskcalc	0.004s
+?   	github.com/JungHoonGhae/tossinvest-cli/internal/riskrelaxation	[no test files]
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/runlock	0.006s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/scheduler	2.617s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/selfupdate	0.003s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/session	0.002s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/settingmeta	0.003s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/shadowsession	4.355s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/soak	0.679s
+?   	github.com/JungHoonGhae/tossinvest-cli/internal/strategy	[no test files]
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyaccount	0.006s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyarbiter	0.008s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategycandidate	0.006s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategycandle	0.006s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategycoordinator	0.099s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategydispatch	0.007s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyengine	0.967s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyevidence	4.890s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyflow	0.153s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyhandoff	14.564s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategymarket	0.657s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyobserve	0.708s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyprojection	0.687s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyprojectionrpc	5.151s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyproposal	14.148s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyrouter	4.674s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyruntime	0.009s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyshadow	2.555s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyworker	3.131s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/testenv	1.302s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/trading	0.006s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/tui	0.009s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/updatecheck	0.022s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/verifylive	71.971s
+?   	github.com/JungHoonGhae/tossinvest-cli/internal/version	[no test files]
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/weeklyvaluelane	0.463s
+ok  	github.com/JungHoonGhae/tossinvest-cli/openspec/changes/a166-account-shared-rate-limit/analysis/queue-prototype	2.231s
+ok  	github.com/JungHoonGhae/tossinvest-cli/openspec/changes/a166-account-shared-rate-limit/analysis/transport-prototype	17.320s
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a087-market-sell-probe	5.017s
+?   	github.com/JungHoonGhae/tossinvest-cli/tools/a112-family-activation	[no test files]
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a112-family-shadow	0.009s
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a112-l1c-quote-probe	0.508s
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a112-mb-us-source	358.641s
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a128-d2-receipts	0.525s
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a128-jev-shadow-probe	7.166s
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a130-outcome-backfill	3.414s
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a138-held-preimage-check	4.678s
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a140-breakout-signal-shadow	71.770s
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a155-observe-versioned-strategy-decisions	0.122s
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a166-budget-state	0.133s
+?   	github.com/JungHoonGhae/tossinvest-cli/tools/boundarymap	[no test files]
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/logic-map	0.004s
+make[1]: Leaving directory '/home/daniel/tossos-work/a221'
+OK: make test-seams
+
+==> 9/11 make test-race
+make[1]: Entering directory '/home/daniel/tossos-work/a221'
+go test -race -timeout 15m -count=1 -tags tossos_testseams ./internal/strategyworker ./internal/strategycoordinator ./internal/strategyhandoff ./internal/strategyarbiter ./internal/strategyrouter ./internal/strategyflow ./internal/clock
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyworker	4.728s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategycoordinator	1.723s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyhandoff	35.251s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyarbiter	1.056s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyrouter	14.426s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyflow	1.320s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/clock	1.079s
+go test -race -timeout 10m -count=1 -tags tossos_testseams -run 'TestTwoMarketsRideOneAuthorityWaveInsteadOfTakingTurns|TestOnlyOneMarketEverLeadsAWave|TestAFailedWaveReachesEveryMarketAndIsNeverCached|TestAMarketWaitingOnTheWaveLeavesWhenItsOwnCycleIsCancelled|TestTheCacheWindowStillMeasuresFromTheWaveStart|TestAPanickingWaveNeverStrandsTheMarketsWaitingOnIt|TestTheMarketThatLeadsAWaveAlwaysPublishesIt|TestARefreshWithoutAClockRefusesBeforeItCanMintAWave|TestAFailedWaveCarriesNoAssemblyForEitherMarket|TestALatchedLaneComesBackLatchedAfterTheProcessRestarts|TestALatchOnlyReopensForAStrictlyNewerVerifiedActivation|TestARestoredLatchKeepsTheFirstCauseAcrossTheRestart|TestOneLatchedLaneLeavesItsSevenPeersOpenAcrossARestart|TestADurableLatchThatNamesNoLaneInThisBuildStopsTheCycleLoudlyAndCanBeClosed|TestALedgerThatCannotTakeTheLatchStopsTheCycle|TestTheRecoveryGenerationComesFromTheVerifiedActivationAndNothingElse|TestTheProductionStepNeverLatchesSoTheLedgerStaysEmpty|TestTwoMarketsEvaluateTheirOwnLanesConcurrentlyWithoutTreadingOnEachOther|TestAHungLaneDoesNotDelayItsPeersInTheSameWave|TestAPanicOutsideALaneStepStillReachesTheMarketCycle|TestAProjectedLaneRowIsNeverTorn|TestTheLaneProjectionReadsALaneRowUnderOneLock|TestAStalledRemoteWaveNeverBlocksTheProjectionRead|TestSafetyLoopsKeepTheirCadenceWhileEveryEntryQueueIsSaturated|TestSafetyLoopsKeepTheirCadenceThroughEveryEntryFailureKind|TestTheProductionActivationLoaderRunsAndFindsNoManifest|TestWithoutAVerifiedActivationCoordinationIsUnchanged|TestAPromotedLaneAdmitsItsFamilyWhileAnUnpromotedOneStopsIt|TestALatchedLaneStopsItsFamilyAndItsPeersKeepTrading|TestAClosedMarketStillCarriesTheGatesActivation|TestTheFamilyGateAndTheLegacyPathBuildTheSameEnvelope|TestTheOrderPathRefusesAProtectionPostureOlderThanTheSignedFloor|TestAProposalNoLaneOwnsIsStoppedRatherThanPassedThrough|TestTheLanesAreBuiltBeforeTheProposalsAreCollected|TestAGatedFamilyMustNotShrinkTheMarketIntoTheExactlyOneValve|TestTheGateSaysWhichKindOfStopItMade|TestADeclaredActivationThatLapsesRollsItsMarketBackInsteadOfWidening|TestRollingBackLeavesALatchedLaneLatched|TestTheRollbackPathOnlyReads|TestTheOrderLeaseCannotOutliveTheFamilyActivation|TestARolledBackGateClosesTheMarketEvenWithoutLanes|TestAnUndeclaredMarketStaysUndeclaredWhateverItsCalibrationSays|TestAnUnverifiedActivationWithoutAnErrorStillRollsBack|TestADeclaredMarketWhoseCalibrationDoesNotAgreeIsRolledBack|TestSubmittingCannotPassTheFinalCheckAfterTheFamilyActivationExpires|TestAnActivationThatExpiresAfterTheWaveStopsBeforeAdmission|TestTheDispatchJudgesFamilyExpiryBeforeAdmissionAndInsideTheFinalCheck|TestTheProductionAssemblyGivesTheDispatchCycleTheRealClock|TestAVerifiedGateWithoutLanesClosesInsteadOfFallingBackToTheLegacyPath|TestADeclaredMarketWhoseCycleIsCancelledRollsBack|TestAFamilyActivationThatExpiresDuringTheScheduleRevalidationStillStopsTheOrder|TestAVerifiedPromotionLetsTheOwningLaneEmitThroughTheLaneRuntime|TestARestartAfterAnObservedPromotionComesBackOffOffUnobservedWithNothingWritten|TestTheRouterRuntimeStaysUnobservedAndOnlyTheProjectionAddsShadow|TestACancelDuringTheProposalLoadClosesTheMarketAtTheDecision|TestARevocationDuringTheProposalLoadClosesTheMarketAtTheDecision|TestAnUndeclaredMarketCancelledDuringTheLoadKeepsTheLegacyPath|TestANilEnvironmentReaderRollsTheGateBackInsteadOfPanicking|TestTheShadowStepProjectsWouldEmitForOffLanesAfterTheCycle|TestTheShadowPinLeavesTheDispatchTraceUnchanged|TestAFailingShadowStepChangesNothingButItsOwnObservation|TestAStuckShadowStepNeitherLatchesNorRefreshesTheOtherMarket|TestAFailedCycleDiscardsTheShadowAtOnceAndALateStepCannotRevive|TestALateNilCycleIsAFailureAtTheLimit|TestTheShadowDeferNeverRewritesAFirstCycleError|TestCentralIntegrityKeepsItsIdentityThroughTheShadowDefer|TestARestartNeverRestoresShadow|TestTheNextWaveClearsAnUnusableShadow|TestWithoutANewWaveExpiryAndAgeStillEndTheShadow|TestTheShadowAgeLimitIsDerivedAndRejectsNoHealthyGap|TestTheGapBetweenRecordAndPublishIsUnobservedByDesign|TestAMarketWhoseEvaluationWasAbandonedShowsNoShadow|TestOnlyOneShadowStepRunsPerMarket|TestNeitherTheStepNorTheProjectionShadowsAnOnLane|TestASuccessfulShadowStepLeavesEveryLaneStatusUnchanged|TestTheProjectionShadowsOnlyAnOffOffObservation|TestA146ASkipIsCountedAndAnnouncedOncePerDayAndSymbol|TestA146ACapZeroEntryIsNotASwallowedFaultOnARefreshOnlyMarket|TestA163APanickingReportNeitherStopsTheLoopNorChangesTheStops' ./internal/app/engine
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	271.934s
+make[1]: Leaving directory '/home/daniel/tossos-work/a221'
+OK: make test-race
+
+==> 10/11 make vet
+make[1]: Entering directory '/home/daniel/tossos-work/a221'
+go vet ./...
+make[1]: Leaving directory '/home/daniel/tossos-work/a221'
+OK: make vet
+
+==> 11/11 openspec validate (닫는 change strict + 저장소 전체 오류)
+(가) OK: a221-stop-fires-in-the-first-cycle-below-the-line strict valid
+(나) OK: 저장소 전체(strict 없음) 오류 0
+advisory — 판정 아님: 저장소 전체 strict 5 passed, 48 failed (53 items) — 목록: make validate
+OK: openspec validate
+
+GATE PASS: a221-stop-fires-in-the-first-cycle-below-the-line

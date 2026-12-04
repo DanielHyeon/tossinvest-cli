@@ -1,0 +1,112 @@
+HEAD 3c53342c060cb226ccf7132e86c6f1a4caf9e06a
+worktree sha before {'internal/journal/exit_proposal_clears.go': '11e2ad68dabb1beb63e9292f0cb01e618c7925f24f013644052cc09afdfc8d48', 'internal/app/engine/exitloop.go': '773dd80d289c48cd1f1e08e031a711aec1e97c912b7ffe5b73bed0ee7e526db8', 'internal/app/engine/exit_after_clear.go': 'fe975c58f628f726125b59d4ce90e28938aeba03e5a356838e5584dcbfe1459e'}
+copy mutcopy-2880867
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	89.095s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	13.272s
+control ok=True failed=[]
+--- FAIL: TestA218OffJudgementsMatchTheHeadGolden (0.88s)
+--- FAIL: TestA220OneRCrossingKeepsJudging (0.30s)
+--- FAIL: TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled (3.22s)
+--- FAIL: TestA221TheSameCycleStopHoldsOverTheRealGateway (0.33s)
+--- FAIL: TestA221TheReJudgementRunsOnce (0.38s)
+--- FAIL: TestA221TheReJudgementDoesNotMarkAgain (0.47s)
+--- FAIL: TestA221TheReJudgementLeavesTheCycleBooksAlone (0.80s)
+--- FAIL: TestA221AQuarantineReJudgedPositionStopsInTheSameCycle (0.77s)
+--- FAIL: TestA221TheSameCycleStopEqualsTheNextCycleStop (0.37s)
+--- FAIL: TestABreachDisplacesAnOutstandingTakeProfit (0.36s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	80.203s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	15.724s
+M1 CAUGHT failed=['TestA218OffJudgementsMatchTheHeadGolden', 'TestA220OneRCrossingKeepsJudging', 'TestA221AQuarantineReJudgedPositionStopsInTheSameCycle', 'TestA221TheReJudgementDoesNotMarkAgain', 'TestA221TheReJudgementLeavesTheCycleBooksAlone', 'TestA221TheReJudgementRunsOnce', 'TestA221TheSameCycleStopEqualsTheNextCycleStop', 'TestA221TheSameCycleStopHoldsOverTheRealGateway', 'TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled', 'TestABreachDisplacesAnOutstandingTakeProfit']
+--- FAIL: TestA218OffJudgementsMatchTheHeadGolden (1.78s)
+--- FAIL: TestA220OneRCrossingKeepsJudging (0.86s)
+--- FAIL: TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled (7.90s)
+--- FAIL: TestA221TheSameCycleStopHoldsOverTheRealGateway (0.87s)
+--- FAIL: TestA221AnUnchangedRereadIsNotJudgedAgain (0.88s)
+--- FAIL: TestA221TheReJudgementRunsOnce (0.80s)
+--- FAIL: TestA221TheReJudgementDoesNotMarkAgain (1.08s)
+--- FAIL: TestA221TheReJudgementLeavesTheCycleBooksAlone (1.67s)
+--- FAIL: TestA221AQuarantineReJudgedPositionStopsInTheSameCycle (1.61s)
+--- FAIL: TestA221TheSameCycleStopEqualsTheNextCycleStop (0.81s)
+--- FAIL: TestABreachDisplacesAnOutstandingTakeProfit (0.77s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	176.698s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	23.684s
+M2 CAUGHT failed=['TestA218OffJudgementsMatchTheHeadGolden', 'TestA220OneRCrossingKeepsJudging', 'TestA221AQuarantineReJudgedPositionStopsInTheSameCycle', 'TestA221AnUnchangedRereadIsNotJudgedAgain', 'TestA221TheReJudgementDoesNotMarkAgain', 'TestA221TheReJudgementLeavesTheCycleBooksAlone', 'TestA221TheReJudgementRunsOnce', 'TestA221TheSameCycleStopEqualsTheNextCycleStop', 'TestA221TheSameCycleStopHoldsOverTheRealGateway', 'TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled', 'TestABreachDisplacesAnOutstandingTakeProfit']
+--- FAIL: TestA221AnotherCauseKeepsTheHold (2.55s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	204.637s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	27.376s
+M3 CAUGHT failed=['TestA221AnotherCauseKeepsTheHold']
+--- FAIL: TestA221TheReJudgementDoesNotMarkAgain (1.07s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	211.384s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	28.253s
+M4 CAUGHT failed=['TestA221TheReJudgementDoesNotMarkAgain']
+--- FAIL: TestA163TheJudgementFunctionsRenderExactlyAsBeforeTheChange (0.03s)
+--- FAIL: TestA218OffJudgementsMatchTheHeadGolden (2.35s)
+--- FAIL: TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled (8.48s)
+--- FAIL: TestA221TheSameCycleStopHoldsOverTheRealGateway (0.93s)
+--- FAIL: TestA221AWriteBranchOnTheRereadHolds (0.92s)
+--- FAIL: TestA221AnUnchangedRereadIsNotJudgedAgain (0.97s)
+--- FAIL: TestA221AnExpiredQuoteCancelsTheReJudgement (0.77s)
+--- FAIL: TestA221TheReJudgementRunsOnce (0.80s)
+--- FAIL: TestA221TheReJudgementDoesNotMarkAgain (1.04s)
+--- FAIL: TestA221AQuarantineReJudgedPositionStopsInTheSameCycle (1.65s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	200.342s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	26.735s
+M5 CAUGHT failed=['TestA163TheJudgementFunctionsRenderExactlyAsBeforeTheChange', 'TestA218OffJudgementsMatchTheHeadGolden', 'TestA221AQuarantineReJudgedPositionStopsInTheSameCycle', 'TestA221AWriteBranchOnTheRereadHolds', 'TestA221AnExpiredQuoteCancelsTheReJudgement', 'TestA221AnUnchangedRereadIsNotJudgedAgain', 'TestA221TheReJudgementDoesNotMarkAgain', 'TestA221TheReJudgementRunsOnce', 'TestA221TheSameCycleStopHoldsOverTheRealGateway', 'TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled']
+--- FAIL: TestA221AWriteBranchOnTheRereadHolds (1.00s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	200.004s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	27.452s
+M6 CAUGHT failed=['TestA221AWriteBranchOnTheRereadHolds']
+--- FAIL: TestA221AnotherCauseKeepsTheHold (2.56s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	201.518s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	27.263s
+M7 CAUGHT failed=['TestA221AnotherCauseKeepsTheHold']
+--- FAIL: TestA221AnOrderWithoutTerminalEvidenceIsNotCleared (1.62s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	203.359s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	29.170s
+M8 CAUGHT failed=['TestA221AnOrderWithoutTerminalEvidenceIsNotCleared']
+--- FAIL: TestA221TheReJudgementSitsBeforeTheCycleBooks (0.00s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	207.501s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	27.206s
+M9 CAUGHT failed=['TestA221TheReJudgementSitsBeforeTheCycleBooks']
+--- FAIL: TestA221AnUnchangedRereadIsNotJudgedAgain (0.63s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	197.946s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	27.120s
+M10 CAUGHT failed=['TestA221AnUnchangedRereadIsNotJudgedAgain']
+--- FAIL: TestA163TheJudgementFunctionsRenderExactlyAsBeforeTheChange (0.02s)
+--- FAIL: TestA221TheReJudgementRunsOnce (0.78s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	200.207s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	27.032s
+M11 CAUGHT failed=['TestA163TheJudgementFunctionsRenderExactlyAsBeforeTheChange', 'TestA221TheReJudgementRunsOnce']
+--- FAIL: TestA221AWriteBranchOnTheRereadHolds (1.07s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	201.569s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	26.798s
+M12 CAUGHT failed=['TestA221AWriteBranchOnTheRereadHolds']
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	200.571s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	28.517s
+M13 SURVIVED failed=[]
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	200.549s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	25.456s
+M14 SURVIVED failed=[]
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	203.713s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	27.813s
+M15 SURVIVED failed=[]
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	200.701s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	27.617s
+M16 SURVIVED failed=[]
+--- FAIL: TestA218OffJudgementsMatchTheHeadGolden (2.64s)
+--- FAIL: TestA220OneRCrossingKeepsJudging (0.99s)
+--- FAIL: TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled (8.33s)
+--- FAIL: TestA221TheSameCycleStopHoldsOverTheRealGateway (0.84s)
+--- FAIL: TestA221TheReJudgementRunsOnce (0.79s)
+--- FAIL: TestA221TheReJudgementLeavesTheCycleBooksAlone (2.52s)
+--- FAIL: TestA221AQuarantineReJudgedPositionStopsInTheSameCycle (2.85s)
+--- FAIL: TestA221TheSameCycleStopEqualsTheNextCycleStop (1.43s)
+--- FAIL: TestABreachDisplacesAnOutstandingTakeProfit (1.29s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	208.667s
+--- FAIL: TestA094TheClearReleasesAProposalWhoseOrdersClosedFirst (0.70s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/journal	26.431s
+M17 CAUGHT failed=['TestA094TheClearReleasesAProposalWhoseOrdersClosedFirst', 'TestA218OffJudgementsMatchTheHeadGolden', 'TestA220OneRCrossingKeepsJudging', 'TestA221AQuarantineReJudgedPositionStopsInTheSameCycle', 'TestA221TheReJudgementLeavesTheCycleBooksAlone', 'TestA221TheReJudgementRunsOnce', 'TestA221TheSameCycleStopEqualsTheNextCycleStop', 'TestA221TheSameCycleStopHoldsOverTheRealGateway', 'TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled', 'TestABreachDisplacesAnOutstandingTakeProfit']
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	279.766s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	39.966s
+M18 SURVIVED failed=[]
+worktree sha after {'internal/journal/exit_proposal_clears.go': '11e2ad68dabb1beb63e9292f0cb01e618c7925f24f013644052cc09afdfc8d48', 'internal/app/engine/exitloop.go': '773dd80d289c48cd1f1e08e031a711aec1e97c912b7ffe5b73bed0ee7e526db8', 'internal/app/engine/exit_after_clear.go': 'fe975c58f628f726125b59d4ce90e28938aeba03e5a356838e5584dcbfe1459e'}

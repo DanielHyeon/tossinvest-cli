@@ -1,0 +1,36 @@
+# a221 3.3 — 계약 시험 갱신 뒤 패키지 시험(태그 tossos_testseams). HEAD ed3696411 + 작업 트리(아래 status) — 3.3 커밋 전 측정.
+# 명령: rtk proxy go test -count=1 -timeout 45m -tags tossos_testseams <패키지들>
+# 패키지 = go list -deps -test ./... 에서 internal/journal 에 추이 의존하는 저장소 패키지 22(journal · engine · cmd/tossctl 포함) + internal/exitpolicy.
+# 무태그 빌드는 이 판에서 안 돌림(4.2 의 make test-seams · lint 와 별개, 전체 시험은 요청 범위 밖).
+# status:
+#    M internal/app/engine/a163_judgement_pin_test.go
+#    M internal/app/engine/a218_off_golden_test.go
+#    M internal/app/engine/a220_same_stage_recovery_test.go
+#    M internal/app/engine/exitloop_test.go
+#    M internal/app/engine/testdata/a218_off_golden.txt
+#   ?? openspec/changes/a221-stop-fires-in-the-first-cycle-below-the-line/analysis/harness/gen_flm_postedit.py
+#   ?? openspec/changes/a221-stop-fires-in-the-first-cycle-below-the-line/analysis/render-hash/
+ok  	github.com/JungHoonGhae/tossinvest-cli/cmd/tossctl	122.668s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	1213.837s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/console	188.059s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/enginewatch	0.021s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/execgw	339.710s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/filldetect	17.993s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/flatten	26.583s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/httpapi	1.105s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	1229.331s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/measure	4.373s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/obs	73.024s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/operatorview	0.007s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/performancejournal	0.007s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/protection	14.779s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/reconcile	133.736s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategydispatch	0.008s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyproposal	12.242s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/testenv	0.515s
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a130-outcome-backfill	5.047s
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a138-held-preimage-check	5.919s
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a140-breakout-signal-shadow	73.867s
+?   	github.com/JungHoonGhae/tossinvest-cli/tools/boundarymap	[no test files]
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy	0.358s
+rc=0

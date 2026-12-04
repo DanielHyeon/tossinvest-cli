@@ -6,6 +6,10 @@ package engine_test
 // (analysis/tdd/red.txt). 이 파일은 a218 의 새 기호를 쓰지 않아 HEAD 에서 그대로 컴파일됨 — 그래서 골든은 「a218 이전 코드의 출력」 임.
 // 시나리오마다 하한이 켜졌다면 보호선이 올랐을 관측(+1.2% 이상 · 고점 뒤 눌림)을 넣어, OFF 가 그 길을 안 탔음을 바이트로 잼.
 // a150 admitted floor 가 있는 경우(D4 — 토글 무관 수리)는 시험 6 · 6p 가 따로 고정함.
+//
+// a221 갱신 — 골든 한 줄(S1-ladder c5, 이유 하나 — 취소 주기 손절): c5 에 익절 매도를 취소하고 가짜 제출자가 그 종결 스냅숏을 같이
+// 기록하므로 치움 뒤 재판정이 같은 주기에 손절(STOP_LOSS_LADDER 10@70600)을 냄 — proposed 0→1 · events 7→8 · pending · places 가 바뀜.
+// 나머지 열둘 줄 바이트 동일. A218_WRITE_GOLDEN=1 로 a221 작업 트리에서 다시 쓰고 diff 가 그 한 줄뿐임을 확인함(a221 review.md 계약 갱신 표).
 
 import (
 	"context"
