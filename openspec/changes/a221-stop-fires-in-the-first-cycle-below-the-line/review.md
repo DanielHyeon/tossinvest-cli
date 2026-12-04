@@ -1,0 +1,154 @@
+# a221 review
+
+## Proposal-freeze 적대 리뷰 r1 (2026-12-04, HEAD 9943966ac) — BLOCKER 1 · P1 2 · P2 6 · P3 4
+
+| ID | 요지 | 처분 (Manager) |
+|---|---|---|
+| BLOCKER-1 | 후보 B 는 첫 판정을 기록하지 않아 격리 재판정 포지션에서 도장만 찍히고 해제가 커밋되지 않음 → 운영자 해제 전까지 손절 없음(실측) | 수용 — 리뷰 제안 (나): 첫 판정은 HEAD 보류 갈래 그대로 커밋(해제 포함) 뒤 재판정(design D2). 시험 12 · M5 |
+| P1-1 | `workingSet` 새 cycle 재호출이 다른 포지션 미관측 연속을 지움(실측) | 수용 — 전체 재호출 금지, 그 포지션만 · 같은 자격 유도 재사용(D3). spec 「바꾸지 않는다」, 시험 8 에 시세 없는 둘째 포지션, M6 |
+| P1-2 | 시험 5 · M7 공허 통과(가짜 unsettled nil, 첫 읽기 미종결은 취소 전 반환), 실제 Gateway 갈래 미시험 | 수용 — 고정물 명시 · 갈래 도달 단언, 시험 1v(실제 execgw.Gateway) |
+| P2-1 | 재판정이 `reportSourceAge` · `settleUnobserved` 앞이어야 | 수용 — D2 · 시험 14 · M9 |
+| P2-2 | 무산 시 지연 타이머 · 연속 실패 계수 빠짐 | D2 로 해소(보류 갈래 그대로), 시험 6 이 확인 |
+| P2-3 | 감사 SHALL 시험 없음 · Q1 의미 | D2 · proposal: 보류 행 → 재판정 행 두 행, 시험 1 · 8 |
+| P2-4 | 값 불변 SHALL 시험 없음 | 시험 13(HEAD 다음 주기 판정과 동치) |
+| P2-5 | 시험 7 고정물 미정 · M4 동등 변이 위험 | 시험 7 주입 방법, M4 재정의 |
+| P2-6 | 목록에서 빠짐 ≠ 종결 증거(소유 모호) | D2b · 시험 5b · M8, 자격 유도 재사용 |
+| P3-1 | 「재판정」 용어 충돌 | D8, spec 「격리 재판정 도장」 |
+| P3-2 | 재호출 부수효과(전략 보호 대사 · 알림 · openState) | D3 로 금지, 시험 8 |
+| P3-3 | 표시 신호가 cycle.Err 로 샘 | D2 · 시험 15 |
+| P3-4 | 토글 OFF 근거(불변식 3) | proposal 한 줄 |
+
+리뷰 종료 시 worktree 의 미추적 `analysis/harness/` 는 병행 구현자 것(Manager 확인).
+BLOCKER 처분이 설계를 바꿨으므로 r2(최종) 동결 리뷰를 D2 · D3 한정으로 돌린다.
+
+---
+
+## 부록: r1 리뷰 원문
+
+# a221 proposal-freeze 적대 리뷰 (대상 HEAD 9943966ac)
+
+**판정: BLOCKER 1 · P1 2 · P2 6 · P3 4.** 측정된 수리 모양(후보 B)은 그대로 구현하면 안 된다. 다만 사람이 정할 일은 아니다. design 문구를 고치고 시험 고정물을 정확히 적으면 풀린다.
+
+실측은 스크래치 사본 두 벌(HEAD 사본과 `candidateB.diff` 를 적용한 사본)에서 했다. 시험 파일은 `/tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/a221-review/tests/zz_review_a221_test.go` 이고, 원문 출력은 같은 폴더의 `out-head.txt` · `out-src.txt` 다. 합성 값만 썼다.
+
+---
+
+## BLOCKER-1 — 격리 재판정 포지션에서 손절이 영구히 평가되지 않음 (실측)
+
+**기전 (AST 근거):**
+1. `judge` 가 시작할 때 격리 재판정 기회를 먼저 써 버린다. `StampExitSnapshotQuarantineSelector` 호출 자리가 L1060 이다(`engine--ExitObserver_judge.ast.json` B5).
+2. `record` 의 B8(L1431)은 `m.reJudge && !isProtective` 일 때만 막는다. 그래서 손절은 `clearTheSymbol`(L1458)까지 간다.
+3. 격리 해제는 판정 기록 트랜잭션 안에서만 일어난다. `ReJudgingVersion` 을 L1388 에서 실어 보내고, 해제는 `releaseReJudgedQuarantineTx`(exit_state.go L566)가 한다.
+4. 후보 B 는 첫 판정을 기록하지 않고 `errA221JudgeAgain` 을 돌려준다. 그 결과 개정 도장만 찍히고 해제는 일어나지 않는다.
+5. 다시 읽을 때 `NeedsReJudgement()` 는 false 다(exit_snapshot.go L783-785). 그 포지션은 거절 목록으로 가서 `alertRefused` 만 받는다.
+6. main spec L443-457 은 「해제와 판정 기록은 하나의 원자적 단위」이고 「같은 개정은 두 번 시도하지 않는다」고 정한다. 그래서 운영자가 풀 때까지 그 포지션의 손절은 평가되지 않는다.
+
+**실측** (selector_revision=2 격리 + 익절 x4 작업 중 + 69000 세 주기):
+
+| 판 | c2 | c3 | c4 |
+|---|---|---|---|
+| HEAD | 취소 1, 격리 해제 | sell x10 | — |
+| 후보 B | 격리 활성 · rev 3 · 주문 0 | 주문 0 | 주문 0 |
+
+**실패 시나리오:** 선택기 개정을 올린 빌드를 배포한 직후(a220 이 2→3 으로 올렸다), 격리돼 있던 포지션에 작업 중 익절 매도가 있고 가격이 보호선 아래로 내려간다. 같은 주기에 종결 증거가 들어오면(운영에서 잰 δ = 0 s 가 바로 이 모양) 그 포지션은 무보호가 된다. 손절 즉시성이 약해지는 것이고, 안전 불변식 4 위반이다.
+
+**design 이 놓친 곳:**
+- D4 는 후보 B 의 「첫 판정 미기록」을 허용한다.
+- D3 와 시험 8 은 「재판정 도장」을 **중복 횟수**로만 잰다. 도장 횟수는 B 에서도 1 이라 시험 8 이 그냥 통과한다.
+
+**제안:** 아래 둘 중 하나를 design 에 의무로 적는다.
+- (가) `m.reJudge` 포지션에서는 a221 재확인을 하지 않는다. HEAD 동작으로 떨어진다(KISS, 권장).
+- (나) 첫 판정을 보류로 반드시 기록하고(격리 해제가 같이 커밋됨) 그다음 재판정한다.
+
+어느 쪽이든 RED 시험을 하나 더한다. 위 시나리오에서 격리가 해제되고 두 주기 안에 손절이 나가야 한다. 변이 「reJudge 에서도 재확인」이 이 시험에 잡혀야 한다.
+
+---
+
+## P1-1 — 작업 집합 전체를 다시 읽으면 미관측 집계가 통째로 지워짐 (실측). 시험 8 은 이것을 못 잡음
+
+**기전:**
+1. `workingSet` 은 `markHeld` 를 L649 에서 부른다(AST).
+2. `unobservedTally(cycle)` 는 owner 가 다르면 집계를 새로 만든다(exit_unobserved.go L93-100).
+3. 후보 B 는 `workingSet(ctx, &ExitCycle{})` 로 다시 읽는다. 그래서 `settleUnobserved` 가 `tally.owner != cycle` 을 보고 `o.unobserved = nil` 로 반환한다.
+4. 결과적으로 **다른 포지션**의 미관측 연속(기점 · 연속 id · 적재 표시 · 강화 표시)이 지워진다.
+
+**실측** (2 포지션, 000660 은 시세 없음):
+
+| 판 | c2 Unobserved | c2 records |
+|---|---|---|
+| HEAD | 1 | 2 |
+| 후보 B | 0 | 0 |
+
+**결과:**
+- 60 s 미관측 critical 경보가 재판정이 일어날 때마다 다시 처음부터 센다.
+- 연속 id 가 새로 만들어지므로, 사람이 완화한 뒤에 같은 연속에서 다시 강화될 수 있다(main spec L512 SHALL NOT 위반).
+
+spec 은 「중복 금지」라고만 쓰는데, 실제 실패는 **삭제**다.
+
+**제안:**
+- spec 과 design 에 「다시 읽기는 이 주기 미관측 집계 · 기록을 바꾸지 않는다」를 적는다.
+- 시험 8 고정물에 시세 없는 두 번째 포지션을 의무로 넣는다. `cycle.Unobserved` 와 `UnobservedRecordsForTest()` 가 재판정 없는 주기와 같아야 한다.
+- 변이 원장 M6 에 「다시 읽기에 새 cycle」을 더한다.
+
+## P1-2 — 시험 5 와 M7 은 그대로 쓰면 공허하게 통과함
+
+- 하네스의 `fakeSubmitter.UnsettledOnSymbol` 은 기본값이 nil 이다(exitloop_test.go L88-93).
+- 첫 읽기에 미종결이 있으면 `clearTheSymbol` 이 L1732 에서 취소 전에 반환한다. 그러면 cancelledSells 가 생기지 않고 재확인 갈래에 닿지 않는다.
+- 따라서 「다른 미종결 attempt」 하위 경우는 **첫 읽기 뒤 · 재확인 전**에만 나타나도록 주입하지 않으면 M7(UnsettledOnSymbol 재확인 삭제)이 살아남는다.
+- 가짜 Cancel 은 CANCEL attempt 를 쓰지 않는다(L110-120, evidence §8-4). 그래서 실제 `Gateway.UnsettledOnSymbol` 과 `ConfirmedCancelOf` 갈래는 어떤 시험에서도 돌지 않는다.
+
+**제안:**
+- 시험 5 의 하위 경우마다 「같은 주기에 성공한 매도 취소 + 다른 원인」 고정물을 명시한다(작업 중 주문 2개 이상, 또는 호출 횟수별 응답을 주는 unsettled 함수).
+- 그 고정물이 재확인 갈래에 **닿는지**를 먼저 단언한다.
+- 시험 1 의 변형 하나는 실제 execgw.Gateway(가짜 전송)를 지나게 한다.
+
+---
+
+## P2
+
+1. **재판정의 순서:** D2 는 「포지션 루프 뒤」라고만 적었다. a090(L512 「모든 포지션 판정 뒤」)과 a163 은 재판정이 `reportSourceAge` · `settleUnobserved` **앞**이어야 한다(후보 B 는 앞에 있음). design 에 이 순서를 못 박고 시험이나 변이를 하나 단다.
+2. **무산 경로:** spec 은 「종전 보류 기록」만 요구한다. 그런데 후보 B 는 첫 판정이 `noteDelay` · `noteClearFailure` 보다 먼저 반환한다(L1462-1468 앞). 무산되면 지연 타이머 시작과 연속 실패 계수가 빠진다. 「무산 = HEAD 의 보류 갈래와 같은 부수효과」로 적고 시험 6 에서 확인한다.
+3. **감사 추적 SHALL 에 시험이 없음:** 「취소와 재판정 결과를 감사로 추적」을 고정하는 시험이 없다. 또 성공한 재판정 주기에는 `working_order_not_cleared` 행이 남지 않을 수 있다. 그러면 Manager 의 Q1 · Q2 질의 의미가 바뀐다. 기대 exit_events 행 모양을 적는다.
+4. **값 동일성 SHALL 에 시험이 없음:** 「손절선 · 사이징 · 익절 값 불변」을 직접 재는 시험이 없다. 같은 주기 재판정의 action · level · 수량 · 지정가가 HEAD 의 다음 주기 판정과 같다는 동치 시험을 권한다.
+5. **시험 7 · M4:** 고정물이 정해지지 않았다. 재판정 중에 새 엔진 주문이 나타나도록 주입하는 방법을 적어야 한다. 구현이 루프가 아니면 M4(「횟수 제한 삭제」)는 동등 변이가 될 수 있다. 「재판정 안에서 재확인 표시 삭제」로 다시 정의한다.
+6. **spec 의 「종결 증거로 빠졌고」:** `LiveOrdersForSymbol` 은 소유가 모호한 주문도 목록에서 뺀다(fills.go `COUNT(DISTINCT owner.intent_id)=1`). 그래서 목록에 없다는 것만으로는 종결 증거가 아니다. 지금 안전한 이유는 후보 B 가 그 뒤에 반드시 `ReleaseClearedExitProposal`(주문 번호별 판정, L1815)을 거치기 때문이다. design 에 그 경로를 지나는 것을 의무로 적고, 「소유 모호 → 재판정 0」 시험을 추가한다. 함께 적을 것: D3 (a) 「그 포지션만 읽는 함수」를 고르면 workingSet 의 자격 판정(격리 · identity · reJudge · a150 overlay)을 따로 다시 구현하지 말고 하나의 유도를 재사용해야 한다.
+
+## P3
+
+1. 용어 충돌: 「재판정」이 a084 격리 재판정과 a221 같은 주기 재판정 두 뜻으로 쓰인다(delta 의 「재판정 도장」). 이름을 나눈다.
+2. 작업 집합 전체를 다시 읽으면 `ReconcileStrategyProtection`(멱등)과 `queueStrategyProtectionAlert` 가 두 번 돌고, `openState` 가 주기 중간에 새 포지션 상태를 열 수 있다. spec 의 부수효과 목록에 빠져 있다.
+3. 후보 B 의 두 번째 judge 루프는 `errA221JudgeAgain` 을 거르지 않는다. 그 오류가 cycle.Err(주기 실패 로그)로 샐 수 있다.
+4. 토글 OFF 동작을 바꾸는 근거(안전 불변식 3 — exit 루프는 upstream 에 없음, 토글 무관 결함 수리)를 proposal 에 한 줄로 적는다.
+
+---
+
+## 괜찮다고 확인한 것
+
+- **과매도 경쟁 없음:** 종결 스냅숏 · 포지션 · exit 상태는 한 트랜잭션으로 커밋된다(fills.go L541-543). 재판정은 재확인 **뒤**에 포지션을 읽으므로 수량은 최신 쪽으로만 움직인다.
+- **같은 관측 ID 로 다시 기록해도 중복 거절에 안 걸림:** decision_id 중복 거절(exit_state.go L504-517)은 걸리지 않는다. 입력 다이제스트에 PendingAction 이 들어 있기 때문이다(snapshot.go L287 · L305).
+- **복구 선택이 같은 값이면 재계산이 이김:** recovery.go L177.
+- **알림 · 격리 중복 방지가 이미 있음:** `QuarantineExitSnapshot` 은 멱등이다(exit_snapshot.go L806-811). `announceQuarantine` · `alertUnmanaged` 는 메모리 래치가 있다. giveback 기록은 첫 순회의 states 만 써서 중복이 없다.
+- **외부 매수 치우기 순서:** 그 단계는 defer(`endExitOrderCycle`)에서 돌므로 재판정 뒤다.
+- **취소 대상:** withPending=false 이면 엔진 매도는 취소하지 않는다(L1757). 그래서 cancelledSells 는 언제나 발의 해제 경로와 짝이다.
+- **MODIFIED 요구 둘의 사본:** main spec 과 diff 했고, 의도한 줄(6판 메모, 시나리오 두 문장)만 다르다.
+- **증거 줄 번호 일치:** L1802 · L1804, L1462 · L1467 · L1468, L565 · L584, ApplyExitFill L1014 · L1016, 2 s(L101) · 30 s(L121) · PollInterval 3 s(detect.go L130) 모두 현재 코드와 맞는다.
+- **a166 census:** `internal/accountbudgetruntime/testdata/a166-wiring/shapes.json` 에서 편집 대상 함수가 0 건이다.
+- **실계좌:** 실계좌 주문 · 운영 데이터 접근은 하지 않았다.
+
+## 확인하지 않은 것
+
+- 전체 회귀 스위트, 그리고 BLOCKER-1 · P1-1 의 LADDER 변형.
+- 운영 δ 측정값과 Manager 질의 결과(운영 접근 없음).
+- 실제 Gateway 를 지나는 취소 경로.
+- AQ · R4.
+- design 시험 1~4 와 9~10 을 실제로 돌려 보기.
+
+## worktree 상태 (`git -C /home/daniel/tossos-work/a221 status --short`)
+
+```
+?? openspec/changes/a221-stop-fires-in-the-first-cycle-below-the-line/analysis/harness/
+```
+
+이 폴더는 병행 구현자의 것이다. 그쪽 HEAD 는 이미 `4d918587e` 로 앞서 있다. 내가 만든 파일은 전부 scratchpad 아래(`/tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/a221-review/`)에만 있다.
+
+남은 위험: BLOCKER-1 을 고치지 않고 후보 B 모양 그대로 구현하면, 선택기 개정을 올린 배포 직후 손절이 평가되지 않는 포지션이 생길 수 있다.
