@@ -1,0 +1,30 @@
+{
+  "file": "internal/journal/exit_snapshot.go",
+  "source_sha256": "54122a55c1258c1ec7ba562b98a2ce09ab93ac76ed829f5ef6c39522c352546d",
+  "package": "journal",
+  "function": "NeedsReJudgement",
+  "receiver": "ExitSnapshotQuarantine",
+  "signature": "ExitSnapshotQuarantine.NeedsReJudgement(params=0, results=1)",
+  "start": {
+    "line": 783,
+    "column": 1
+  },
+  "end": {
+    "line": 786,
+    "column": 2
+  },
+  "branches": null,
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 784,
+        "column": 2
+      }
+    }
+  ],
+  "calls": null,
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}

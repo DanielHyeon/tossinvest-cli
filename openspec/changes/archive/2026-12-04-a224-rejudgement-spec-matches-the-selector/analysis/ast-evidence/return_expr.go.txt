@@ -1,0 +1,105 @@
+// return_expr: 지정 함수의 return 식을 go/ast 이항 연산 트리(JSON)로 열거함.
+// tools/logic-map 의 ast.json 은 분기 · return 위치만 담고 return 식의 연산자를 담지 않으므로,
+// 분기 없는 판정 함수(식 하나가 판정 전부)의 연산자 · 피연산자를 손 읽기 없이 고정하려는 보조 산출물임.
+// 사용: go run return_expr.go <file.go> <Receiver.Method|Func>
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"go/ast"
+	"go/parser"
+	"go/printer"
+	"go/token"
+	"os"
+	"strings"
+)
+
+type node struct {
+	Kind string `json:"kind"`
+	Op   string `json:"op,omitempty"`
+	Line int    `json:"line"`
+	Text string `json:"text"`
+	X    *node  `json:"x,omitempty"`
+	Y    *node  `json:"y,omitempty"`
+}
+
+func src(fset *token.FileSet, e ast.Node) string {
+	var b bytes.Buffer
+	_ = printer.Fprint(&b, fset, e)
+	return b.String()
+}
+
+// 이항 연산만 펼치고 나머지 식은 원문 텍스트로 남김.
+func walk(fset *token.FileSet, e ast.Expr) *node {
+	if p, ok := e.(*ast.ParenExpr); ok {
+		return walk(fset, p.X)
+	}
+	n := &node{Kind: fmt.Sprintf("%T", e), Line: fset.Position(e.Pos()).Line, Text: src(fset, e)}
+	if b, ok := e.(*ast.BinaryExpr); ok {
+		n.Op, n.X, n.Y = b.Op.String(), walk(fset, b.X), walk(fset, b.Y)
+	}
+	return n
+}
+
+func recvName(f *ast.FuncDecl) string {
+	if f.Recv == nil || len(f.Recv.List) == 0 {
+		return ""
+	}
+	t := f.Recv.List[0].Type
+	if s, ok := t.(*ast.StarExpr); ok {
+		t = s.X
+	}
+	if id, ok := t.(*ast.Ident); ok {
+		return id.Name
+	}
+	return ""
+}
+
+func main() {
+	file, want := os.Args[1], os.Args[2]
+	raw, err := os.ReadFile(file)
+	if err != nil {
+		panic(err)
+	}
+	fset := token.NewFileSet()
+	af, err := parser.ParseFile(fset, file, raw, 0)
+	if err != nil {
+		panic(err)
+	}
+	recv, name := "", want
+	if i := strings.Index(want, "."); i >= 0 {
+		recv, name = want[:i], want[i+1:]
+	}
+	for _, d := range af.Decls {
+		f, ok := d.(*ast.FuncDecl)
+		if !ok || f.Name.Name != name || recvName(f) != recv {
+			continue
+		}
+		var rets [][]*node
+		ast.Inspect(f.Body, func(n ast.Node) bool {
+			if _, ok := n.(*ast.FuncLit); ok {
+				return false // 중첩 함수의 return 은 이 함수의 판정이 아님
+			}
+			if r, ok := n.(*ast.ReturnStmt); ok {
+				var rs []*node
+				for _, e := range r.Results {
+					rs = append(rs, walk(fset, e))
+				}
+				rets = append(rets, rs)
+			}
+			return true
+		})
+		out := map[string]any{"file": file, "source_sha256": fmt.Sprintf("%x", sha256.Sum256(raw)),
+			"function": want, "returns": rets}
+		enc := json.NewEncoder(os.Stdout)
+		enc.SetIndent("", "  ")
+		enc.SetEscapeHTML(false) // 연산자(&& · <)를 그대로 보이게 함
+		_ = enc.Encode(out)
+		return
+	}
+	fmt.Fprintln(os.Stderr, "function not found:", want)
+	os.Exit(2)
+}
