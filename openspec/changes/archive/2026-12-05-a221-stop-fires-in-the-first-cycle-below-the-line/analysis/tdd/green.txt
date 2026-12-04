@@ -1,0 +1,85 @@
+# a221 3.2 GREEN — 생산 편집: internal/app/engine/exitloop.go(ExitObserver 필드 둘 · ObserveOnce 호출 한 줄 · workingSet a150 덮어쓰기를 헬퍼 호출로 ·
+#   record afterClear · D2d noteClearFailure 억제 · 커밋 뒤 표시 · clearTheSymbol cancelledSells · 읽기 전용 재확인) · exit_held_proposal.go(clearResult.closedOnReread)
+#   · 새 파일 exit_after_clear.go(admittedFloorOverlay · closedOnReread · markAfterClear · judgeAfterClear · rereadMoved · rereadAfterClear)
+#   · internal/journal/exit_proposal_clears.go(ExitIntentVerdict.ClearsTheProposal — D2b 허용식 하나) · exit_proposal_release.go(그 판정 호출로 교체).
+# 명령: rtk proxy go test -count=1 -tags tossos_testseams -run '^TestA221' -v ./internal/app/engine/
+#
+# RED 이후 시험 변경(생산 판정 무관 — 기록):
+#  - a221_export_test.go: 새 필드 접근자 AfterClearMarksForTest · ClosedOnRereadForTest(RED 에서 「창 없음」 으로 FAIL 하던 5b · 7 의 단언 대상).
+#  - 시험 7b TestA221TheReJudgementDoesNotMarkAgain 추가(M4 — 재판정 판의 재확인 억제): 재판정 판이 매도를 취소하려면 발의가 남아 있어야 하므로
+#    5d 모양(다른 intent 매도 + 무장 발의)에 그 매도 절반 체결(보유 10→8, D2c 진입)을 얹고, P2(035720) 손절 치우기 중 005930 새 엔진 매도를 넣음.
+#    M4 탐침(억제 삭제 → 주기 끝 표시 1)으로 FAIL 확인, 원복 sha256 773dd80d… 일치. 첫 시도(발의 풀린 모양)는 재판정 판이 매도를 안 취소해(!buy && !withPending)
+#    재확인 갈래에 닿지 않았음 — 고정물 단언(cancels=2)이 그것을 잡았고 모양을 바꿈.
+#  - 시험 8 고정물 단언 정정: UnobservedRecordsForTest 는 이번 주기 보유 표시 전체(판정된 005930 포함) 수라 1 이 아니라 2(exit_unobserved.go settleUnobserved).
+#    본 단언(재판정 유무 장부 동일)은 그대로.
+#
+=== RUN   TestA221TheAdmittedFloorBandIsUnchanged
+--- PASS: TestA221TheAdmittedFloorBandIsUnchanged (2.32s)
+=== RUN   TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled
+=== RUN   TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/RATCHET_C6/toggle=false
+=== RUN   TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/RATCHET_C6/toggle=true
+=== RUN   TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/RATCHET_half_filled_before_cancel/toggle=false
+=== RUN   TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/RATCHET_half_filled_before_cancel/toggle=true
+=== RUN   TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/LADDER_H50/toggle=false
+=== RUN   TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/LADDER_H50/toggle=true
+=== RUN   TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/LADDER_H50_half_filled_before_cancel/toggle=false
+=== RUN   TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/LADDER_H50_half_filled_before_cancel/toggle=true
+=== RUN   TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/LADDER_BAL/toggle=false
+=== RUN   TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/LADDER_BAL/toggle=true
+--- PASS: TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled (9.49s)
+    --- PASS: TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/RATCHET_C6/toggle=false (0.96s)
+    --- PASS: TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/RATCHET_C6/toggle=true (0.91s)
+    --- PASS: TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/RATCHET_half_filled_before_cancel/toggle=false (0.96s)
+    --- PASS: TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/RATCHET_half_filled_before_cancel/toggle=true (0.91s)
+    --- PASS: TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/LADDER_H50/toggle=false (0.95s)
+    --- PASS: TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/LADDER_H50/toggle=true (0.94s)
+    --- PASS: TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/LADDER_H50_half_filled_before_cancel/toggle=false (0.98s)
+    --- PASS: TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/LADDER_H50_half_filled_before_cancel/toggle=true (0.96s)
+    --- PASS: TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/LADDER_BAL/toggle=false (0.97s)
+    --- PASS: TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/LADDER_BAL/toggle=true (0.95s)
+=== RUN   TestA221TheSameCycleStopHoldsOverTheRealGateway
+--- PASS: TestA221TheSameCycleStopHoldsOverTheRealGateway (1.00s)
+=== RUN   TestA221ALateTerminalStillWaitsForTheEvidence
+--- PASS: TestA221ALateTerminalStillWaitsForTheEvidence (0.99s)
+=== RUN   TestA221AnotherCauseKeepsTheHold
+=== RUN   TestA221AnotherCauseKeepsTheHold/another_sell's_cancel_is_refused
+=== RUN   TestA221AnotherCauseKeepsTheHold/another_sell's_earlier_cancel_awaits_its_close
+=== RUN   TestA221AnotherCauseKeepsTheHold/an_unsettled_attempt_appears_only_at_the_re-check
+--- PASS: TestA221AnotherCauseKeepsTheHold (2.75s)
+    --- PASS: TestA221AnotherCauseKeepsTheHold/another_sell's_cancel_is_refused (0.90s)
+    --- PASS: TestA221AnotherCauseKeepsTheHold/another_sell's_earlier_cancel_awaits_its_close (0.97s)
+    --- PASS: TestA221AnotherCauseKeepsTheHold/an_unsettled_attempt_appears_only_at_the_re-check (0.89s)
+=== RUN   TestA221AnOrderWithoutTerminalEvidenceIsNotCleared
+=== RUN   TestA221AnOrderWithoutTerminalEvidenceIsNotCleared/no_order_number
+=== RUN   TestA221AnOrderWithoutTerminalEvidenceIsNotCleared/shared_order_number
+--- PASS: TestA221AnOrderWithoutTerminalEvidenceIsNotCleared (1.82s)
+    --- PASS: TestA221AnOrderWithoutTerminalEvidenceIsNotCleared/no_order_number (0.88s)
+    --- PASS: TestA221AnOrderWithoutTerminalEvidenceIsNotCleared/shared_order_number (0.94s)
+=== RUN   TestA221AWriteBranchOnTheRereadHolds
+--- PASS: TestA221AWriteBranchOnTheRereadHolds (1.07s)
+=== RUN   TestA221AnUnchangedRereadIsNotJudgedAgain
+--- PASS: TestA221AnUnchangedRereadIsNotJudgedAgain (0.96s)
+=== RUN   TestA221NoProposalCancelsNoSell
+--- PASS: TestA221NoProposalCancelsNoSell (1.01s)
+=== RUN   TestA221AnExpiredQuoteCancelsTheReJudgement
+--- PASS: TestA221AnExpiredQuoteCancelsTheReJudgement (0.87s)
+=== RUN   TestA221TheReJudgementRunsOnce
+--- PASS: TestA221TheReJudgementRunsOnce (0.89s)
+=== RUN   TestA221TheReJudgementDoesNotMarkAgain
+--- PASS: TestA221TheReJudgementDoesNotMarkAgain (1.17s)
+=== RUN   TestA221TheReJudgementLeavesTheCycleBooksAlone
+--- PASS: TestA221TheReJudgementLeavesTheCycleBooksAlone (2.04s)
+=== RUN   TestA221AQuarantineReJudgedPositionStopsInTheSameCycle
+=== RUN   TestA221AQuarantineReJudgedPositionStopsInTheSameCycle/toggle=false
+=== RUN   TestA221AQuarantineReJudgedPositionStopsInTheSameCycle/toggle=true
+--- PASS: TestA221AQuarantineReJudgedPositionStopsInTheSameCycle (2.02s)
+    --- PASS: TestA221AQuarantineReJudgedPositionStopsInTheSameCycle/toggle=false (1.02s)
+    --- PASS: TestA221AQuarantineReJudgedPositionStopsInTheSameCycle/toggle=true (1.00s)
+=== RUN   TestA221TheSameCycleStopEqualsTheNextCycleStop
+--- PASS: TestA221TheSameCycleStopEqualsTheNextCycleStop (3.85s)
+=== RUN   TestA221TheReJudgementSitsBeforeTheCycleBooks
+--- PASS: TestA221TheReJudgementSitsBeforeTheCycleBooks (0.00s)
+=== RUN   TestA221ControlsKeepTheirFirstCycle
+--- PASS: TestA221ControlsKeepTheirFirstCycle (1.72s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	33.963s

@@ -858,16 +858,17 @@ func TestABreachDisplacesAnOutstandingTakeProfit(t *testing.T) {
 	if len(h.submit.cancels) == 0 {
 		t.Fatal("the outstanding take-profit must be cancelled before the liquidation is submitted")
 	}
-	// a094 D−4.3: 매도의 취소 접수는 치움이 아니다 — 취소한 주기에는 손절을 내지 않고, 그 매도의 종결 체결 기록이
-	// 원장에 있는 다음 주기에 낸다(이 가짜 제출자는 취소와 함께 종결 스냅숏을 기록한다).
-	if len(h.submit.places) != 1 {
-		t.Fatalf("places = %d in the cancelling cycle, want only the partial — a cancel ack is not a close", len(h.submit.places))
+	// a094 D−4.3: 매도의 취소 접수는 치움이 아님 — 그 매도의 종결 체결 기록이 원장에 있어야 손절을 냄.
+	// a221 갱신(이유 하나 — 취소 주기 손절): 이 가짜 제출자는 취소와 함께 종결 스냅숏을 기록하므로, 취소한 주기 안의 치움 뒤
+	// 재판정이 그 종결 증거로 같은 주기에 손절을 냄(이전 기대: 취소 주기 places 1 → 다음 주기 2).
+	if len(h.submit.places) != 2 {
+		t.Fatalf("places = %d in the cancelling cycle, want the partial and then the liquidation in the same cycle", len(h.submit.places))
 	}
 	if cycle := h.observe(); cycle.Err != nil {
 		t.Fatalf("cycle error: %v", cycle.Err)
 	}
 	if len(h.submit.places) != 2 {
-		t.Fatalf("places = %d, want the partial and then the liquidation", len(h.submit.places))
+		t.Fatalf("places = %d after the next cycle, want no second liquidation", len(h.submit.places))
 	}
 	state := h.state(p.ID)
 	if state.PendingAction != string(exitpolicy.ActionBaselineBreach) {

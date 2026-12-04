@@ -1,0 +1,67 @@
+package engine_test
+
+// a221 증거(스크래치): Manager 가 운영 저널 사본에서 돌릴 질의를 하네스 저널(합성 값)에 그대로 돌려 스키마 · 결과 모양을 검증함.
+// 질의 본문은 analysis/experiments/manager-queries.sql 과 바이트가 같아야 함(시험이 파일을 읽음).
+
+import (
+	"context"
+	"database/sql"
+	"fmt"
+	"os"
+	"strings"
+	"testing"
+)
+
+func TestA221ManagerQueriesRunOnTheHarnessJournal(t *testing.T) {
+	if os.Getenv("A221_SQL") == "" {
+		t.Skip("A221_SQL 없음 — 질의 검증은 그 환경변수로만 돎")
+	}
+	raw, err := os.ReadFile(os.Getenv("A221_SQL"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	queries := strings.Split(string(raw), ";\n")
+	for _, c := range []a221Case{
+		{"C6 RATCHET", "", []a221Step{{price: 72100}, {price: 69000}, {price: 69000}}, ""},
+		{"LADDER H50 late terminal", "COMMON_LADDER_HYBRID_50", []a221Step{{price: 72100}, {price: 70500}, {price: 70500}, {price: 70500, settleLast: true}}, "late"},
+	} {
+		h, _ := a221RunHarness(t, false, c)
+		db, err := sql.Open("sqlite", "file:"+h.journal.Path())
+		if err != nil {
+			t.Fatal(err)
+		}
+		for i, q := range queries {
+			q = strings.TrimSpace(q)
+			if q == "" || strings.HasPrefix(q, "-- end") {
+				continue
+			}
+			rows, err := db.QueryContext(context.Background(), q)
+			if err != nil {
+				t.Fatalf("%s query %d: %v", c.name, i+1, err)
+			}
+			cols, _ := rows.Columns()
+			var lines []string
+			for rows.Next() {
+				vals := make([]any, len(cols))
+				ptrs := make([]any, len(cols))
+				for k := range vals {
+					ptrs[k] = &vals[k]
+				}
+				if err := rows.Scan(ptrs...); err != nil {
+					t.Fatal(err)
+				}
+				var cells []string
+				for k, v := range vals {
+					if b, ok := v.([]byte); ok {
+						v = string(b)
+					}
+					cells = append(cells, fmt.Sprintf("%s=%v", cols[k], v))
+				}
+				lines = append(lines, "    "+strings.Join(cells, " "))
+			}
+			rows.Close()
+			t.Logf("%s — query %d: %d rows\n%s", c.name, i+1, len(lines), strings.Join(lines, "\n"))
+		}
+		db.Close()
+	}
+}

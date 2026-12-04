@@ -1,0 +1,22 @@
+{
+ "head": "1924faaf43bbb97ffd3c6256d216e8b9f2953492",
+ "run": "^(TestA221|TestABreachDisplacesAnOutstandingTakeProfit|TestA220OneRCrossingKeepsJudging|TestA218OffJudgementsMatchTheHeadGolden|TestA163|TestA090|TestA094|TestA084|TestA198)",
+ "packages": [
+  "./internal/app/engine/",
+  "./internal/journal/"
+ ],
+ "mutants": [
+  {
+   "id": "M9",
+   "mutation": "재판정을 settleUnobserved 뒤로(치환 둘: 호출 삭제 + settleUnobserved 뒤에 넣음)",
+   "file": "internal/app/engine/exitloop.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA221TheReJudgementSitsBeforeTheCycleBooks"
+   ],
+   "evidence": [
+    "a221_after_clear_test.go:653: reportSourceAge is not after judgeAfterClear in ObserveOnce"
+   ]
+  }
+ ]
+}

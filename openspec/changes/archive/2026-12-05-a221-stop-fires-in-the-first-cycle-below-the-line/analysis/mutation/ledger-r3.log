@@ -1,0 +1,17 @@
+HEAD 4e1ed9aec0a260b40485f6957b29d44b11ea6d98
+worktree sha before {'internal/app/engine/exitloop.go': '773dd80d289c48cd1f1e08e031a711aec1e97c912b7ffe5b73bed0ee7e526db8', 'internal/app/engine/exit_after_clear.go': 'fe975c58f628f726125b59d4ce90e28938aeba03e5a356838e5584dcbfe1459e', 'internal/journal/exit_proposal_clears.go': '11e2ad68dabb1beb63e9292f0cb01e618c7925f24f013644052cc09afdfc8d48'}
+copy mutcopy-1613019
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	81.172s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	12.860s
+control ok=True failed=[]
+--- FAIL: TestA221AProtectionMismatchOnTheRereadHolds (0.46s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	111.153s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	12.400s
+R1 CAUGHT failed=['TestA221AProtectionMismatchOnTheRereadHolds']
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	80.311s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	16.121s
+R7 SURVIVED failed=[]
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	75.552s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	12.068s
+R10 SURVIVED failed=[]
+worktree sha after {'internal/app/engine/exitloop.go': '773dd80d289c48cd1f1e08e031a711aec1e97c912b7ffe5b73bed0ee7e526db8', 'internal/app/engine/exit_after_clear.go': 'fe975c58f628f726125b59d4ce90e28938aeba03e5a356838e5584dcbfe1459e', 'internal/journal/exit_proposal_clears.go': '11e2ad68dabb1beb63e9292f0cb01e618c7925f24f013644052cc09afdfc8d48'}

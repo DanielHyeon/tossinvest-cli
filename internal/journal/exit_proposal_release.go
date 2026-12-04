@@ -88,9 +88,8 @@ func (j *Journal) ReleaseUnacceptedExitProposal(ctx context.Context, positionID,
 // 경우(ExitIntentOrdersClosed)도 PROPOSAL_CANCELLED 로 풂. 매도의 취소 접수는 치움이 아니라는 규칙(a094 D−4.3)이 여기서
 // 선다 — 종결 체결 기록이 올 때까지 발의는 무장된 채 남음.
 func (j *Journal) ReleaseClearedExitProposal(ctx context.Context, positionID, intentID string) (ExitIntentVerdict, bool, error) {
-	return j.releaseExitProposal(ctx, positionID, intentID, ProposalCancelled, func(v ExitIntentVerdict) bool {
-		return v.releasesUnaccepted() || v == ExitIntentOrdersClosed
-	})
+	// 허용식은 엔진의 첫 판 읽기 전용 재확인과 같은 판정 하나임(a221 D2b, exit_proposal_clears.go).
+	return j.releaseExitProposal(ctx, positionID, intentID, ProposalCancelled, ExitIntentVerdict.ClearsTheProposal)
 }
 
 func (j *Journal) releaseExitProposal(ctx context.Context, positionID, intentID string,

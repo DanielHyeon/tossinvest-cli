@@ -1,0 +1,9 @@
+# a221 4.2 — 변이 시험 추가 뒤 태그 시험. HEAD cc5031ce7, 작업 트리 상태(측정 시작 때 git status --short, 빈 줄이면 깨끗):
+#   ?? openspec/changes/a221-stop-fires-in-the-first-cycle-below-the-line/analysis/mutation/ledger-r2.json
+#   ?? openspec/changes/a221-stop-fires-in-the-first-cycle-below-the-line/analysis/mutation/ledger-r2.log
+# 명령: rtk proxy go test -count=1 -timeout 45m -tags tossos_testseams ./internal/app/engine/ ./internal/journal/ ./internal/exitpolicy/
+# 같은 때: make lint rc 0 · openspec validate --strict rc 0 · check_analysis rc 0(evidence complete).
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	1220.775s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	1224.420s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy	0.233s
+rc=0

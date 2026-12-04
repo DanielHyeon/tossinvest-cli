@@ -49,13 +49,18 @@ import (
 // 주석 없는 렌더 전·후 diff 는 그 다섯 줄 묶음뿐(그 밖의 바이트 동일), 이전 값은 base bad2ba5f5 의 렌더(a163 · a217 값 그대로).
 // 나머지 일곱 값 무변경(record · refreshObservation 등 — a218 은 record 를 고치지 않음). 근거 원문
 // openspec/changes/a218-raise-stop-line-for-all-positions/analysis/render-hash/judge-diff.txt.
+//
+// a221 갱신 — "record" 하나(이유): design D2 · D2d 가 첫 판 보류 기록 커밋 뒤에만 그 포지션을 치움 뒤 재판정 대상으로 표시하고
+// (afterClear 선언 · 대입 · 커밋 뒤 markAfterClear), 재판정 판에서는 noteClearFailure 를 다시 세지 않게 함(if 하나로 감쌈).
+// 주석 없는 렌더 전·후 diff 는 그 세 묶음뿐(그 밖의 바이트 동일), 이전 값 f7077b2d…35721cc 는 base 412636f8d 의 렌더(a217 값 그대로).
+// 나머지 아홉 값 무변경. 근거 원문 openspec/changes/a221-stop-fires-in-the-first-cycle-below-the-line/analysis/render-hash/record-diff.txt.
 var a163JudgementRenderHashes = map[string]string{
 	"judge":                 "c594d1d25c4fa09dabc0fd08a98063248ed616007ae8b5ed36ab63a04c16ff1c",
 	"judgeLadder":           "7c768e18b7f7fa9652562d23975e34c92870c0941b874818a435a7e929787d3c",
 	"judgeRatchet":          "d686c0294efca3b717b338a49e43a72833fe614a5c8972d563090a14398ecb11",
 	"noteHeldProposal":      "2232f89dc1f62d1e63b83eacae0c9c65d44ecdd626a18d57cdd3f9aca38de015",
 	"quoteUsable":           "54da8fc5f48d567d5f0dba98b99b4e87ed0318d13340c5f0d172f72b846ff49b",
-	"record":                "f7077b2d94c926f6290454d3d5abfac2ea53bcf2760adcfee386cd3ff35721cc",
+	"record":                "b30ec012e22f9ef159a9952c1961300294a7197b6243b2d6262b107a974dfec5",
 	"refreshObservation":    "9cf96697467eb3c3d1b15bb6bc496a0bf5d9276b19583884dc2168beeeb2eeaa",
 	"requiresFullJudgement": "a0778e2b9397c7b93ba37dca99ff0ee11a8f92ff1ddca54781e6303f16ff49c6",
 	"snapshotContext":       "72e0ece21373fb4556fff202e5bea7e12e73a720440545f90780901c466aab86",

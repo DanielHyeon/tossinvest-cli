@@ -1,0 +1,22 @@
+# 병합 뒤 검증 (HEAD 1924faaf4 = merge origin/main c95e5c8dc)
+## engine r44-untagged
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	94.658s
+rc=0
+PASS=104 FAIL=0
+## engine r44-tagged
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	152.574s
+rc=0
+PASS=106 FAIL=0
+## journal r44-journal
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	5.695s
+## journal r44-journal-tagged
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	5.731s
+## check_analysis
+[logic-map] a221-stop-fires-in-the-first-cycle-below-the-line: base 412636f8d9e2 → landed-commit 4e1ed9aec0a260b40485f6957b29d44b11ea6d98 required 7 function(s) — judged at HEAD 1924faaf43bb
+[logic-map] a221-stop-fires-in-the-first-cycle-below-the-line: evidence complete or diff-proven exempt
+## make lint
+go vet ./...
+go vet -tags tossos_testseams ./...
+rc=0

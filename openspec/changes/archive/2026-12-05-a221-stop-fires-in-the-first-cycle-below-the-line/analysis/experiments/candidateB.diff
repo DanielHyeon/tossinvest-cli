@@ -1,0 +1,154 @@
+diff --git a/internal/app/engine/exit_held_proposal.go b/internal/app/engine/exit_held_proposal.go
+index 6b86382ed..a596a295f 100644
+--- a/internal/app/engine/exit_held_proposal.go
++++ b/internal/app/engine/exit_held_proposal.go
+@@ -38,6 +38,8 @@ type clearResult struct {
+ 	// awaitingClose 는 매도 취소가 접수 확정됐지만 종결 체결 기록이 아직 없는 형태 B(D−4.3)임 — 지연 경보 본문이
+ 	// 체결 감지 복구 절차를 안내함(D−8.3).
+ 	awaitingClose bool
++	// reread 는 a221 후보 — 같은 주기 재확인으로 치워졌음.
++	reread bool
+ }
+ 
+ // exitClearWhy 는 지연 경보의 사유 문장임. 형태 B 는 복구 절차 안내를 덧붙임(D−8.3 — 등급 · key · 빈도는 무변화).
+diff --git a/internal/app/engine/exitloop.go b/internal/app/engine/exitloop.go
+index 7fade3287..c5ff7c7ad 100644
+--- a/internal/app/engine/exitloop.go
++++ b/internal/app/engine/exitloop.go
+@@ -561,6 +561,7 @@ func (o *ExitObserver) ObserveOnce(ctx context.Context) ExitCycle {
+ 	o.lastObserved = o.clk.Now()
+ 	o.outageRaised = false
+ 	cycle.Observed = len(quotes)
++	again := map[string]bool{}
+ 
+ 	for _, state := range states {
+ 		quote, ok := quotes[strings.ToUpper(strings.TrimSpace(state.position.Symbol))]
+@@ -581,10 +582,31 @@ func (o *ExitObserver) ObserveOnce(ctx context.Context) ExitCycle {
+ 		cycle.Judged++
+ 		giveback.judged[state.position.ID] = quote
+ 		o.noteJudged(&cycle, state)
+-		if err := o.judge(ctx, state, quote, observation, &cycle); err != nil && cycle.Err == nil {
++		if err := o.judge(ctx, state, quote, observation, &cycle); errors.Is(err, errA221JudgeAgain) {
++			again[state.position.ID] = true
++		} else if err != nil && cycle.Err == nil {
+ 			cycle.Err = err
+ 		}
+ 	}
++	if len(again) > 0 {
++		// a221 후보 B: 치움 뒤 한 번만 — 작업 집합을 새로 읽어(수량 · 상태 · 발의) 같은 시세로 다시 판정함.
++		fresh, err := o.workingSet(ctx, &ExitCycle{})
++		if err != nil && cycle.Err == nil {
++			cycle.Err = err
++		}
++		for _, state := range fresh {
++			if !again[state.position.ID] {
++				continue
++			}
++			quote, ok := quotes[strings.ToUpper(strings.TrimSpace(state.position.Symbol))]
++			if !ok || !o.quoteUsable(quote) {
++				continue
++			}
++			if err := o.judge(ctx, state, quote, observation, &cycle); err != nil && cycle.Err == nil {
++				cycle.Err = err
++			}
++		}
++	}
+ 	// a163: 체결 나이 보고도 모든 판정 · 제출 뒤 한 번 — a090 집계를 비우는 settleUnobserved 앞이어야 판정된 포지션을 읽음.
+ 	// 토글 판단 · 패닉 격리는 그 함수 안(exit_source_age.go) — 이 줄은 토글과 무관하게 무조건임.
+ 	o.reportSourceAge(ctx, &cycle, states, quotes)
+@@ -1466,6 +1488,9 @@ func (o *ExitObserver) record(ctx context.Context, m managed, snapshot exitpolic
+ 				o.noteClearFailure(ctx, m, cleared)
+ 				orderable = false
+ 				judgement.ArmSuppressedReason = journal.ArmSuppressedWorkingOrder
++			} else if cleared.reread {
++				// a221 후보 B: 치움이 원장을 바꿨으므로(발의 해제 · 종결 체결) 이 판정은 기록하지 않고 같은 주기에 새로 읽어 다시 판정함.
++				return errA221JudgeAgain
+ 			} else {
+ 				o.clearDelay(m.position.ID)
+ 				o.endClearStreak(m.position.ID)
+@@ -1735,6 +1760,8 @@ func (o *ExitObserver) clearTheSymbol(ctx context.Context, m managed, withPendin
+ 		return clearResult{countable: !onlyEngineCancelsInFlight(unsettled, clearTargets(live, withPending))}, nil
+ 	}
+ 	res := clearResult{cleared: true, countable: true}
++	cancelledSells := map[string]bool{} // a221 후보: 이 주기에 엔진 취소가 접수된 매도
++	otherBlock := false                 // a221 후보: 그 밖의 사유로 치우지 못함
+ 	for _, order := range live {
+ 		buy := strings.EqualFold(strings.TrimSpace(order.Side), "BUY")
+ 		// 엔진 취소가 이미 접수 확정된 주문은 다시 취소하지 않음. 매도는 종결 증거를 기다림 — 발의 유무와 무관함(D−4.3-1):
+@@ -1746,11 +1773,13 @@ func (o *ExitObserver) clearTheSymbol(ctx context.Context, m managed, withPendin
+ 			// 운영에서 warnEpisode 는 무기록이라(opts.Log nil) 원인을 운영 로그에도 남김 — 원문 오류는 싣지 않음(a198 r2).
+ 			o.noteClearCancelFailure(m, order, "", exitClearCancelLookupFailed, false)
+ 			res.cleared = false
++			otherBlock = true
+ 			continue
+ 		}
+ 		if accepted {
+ 			if !buy {
+ 				res.cleared, res.awaitingClose = false, true
++				otherBlock = true
+ 			}
+ 			continue
+ 		}
+@@ -1763,6 +1792,7 @@ func (o *ExitObserver) clearTheSymbol(ctx context.Context, m managed, withPendin
+ 			// a198 D4a: 읽을 수 없는 주문도 치우지 못한 사실을 운영 로그에 한 번 남김(원문 오류는 싣지 않음).
+ 			o.noteClearCancelFailure(m, order, "", exitClearCancelOrderUnreadable, false)
+ 			res.cleared = false
++			otherBlock = true
+ 			continue
+ 		}
+ 		// 취소 결정은 수동 flatten 과 같은 발행 함수로 냄(a198 D2) — 주문 생성 결정(멱등 키)을 실으면 원장이 취소를 거절함.
+@@ -1780,6 +1810,7 @@ func (o *ExitObserver) clearTheSymbol(ctx context.Context, m managed, withPendin
+ 		if err != nil {
+ 			o.noteClearCancelFailure(m, order, "", exitClearCancelDecisionFailed, false)
+ 			res.cleared = false
++			otherBlock = true
+ 			continue
+ 		}
+ 		out, err := o.opts.Submit.Cancel(ctx, execgw.CancelRequest{
+@@ -1796,12 +1827,28 @@ func (o *ExitObserver) clearTheSymbol(ctx context.Context, m managed, withPendin
+ 		if err != nil || out.State != journal.StateConfirmed {
+ 			o.noteClearCancelFailure(m, order, out.State, string(out.Reason), out.AttemptID != "")
+ 			res.cleared = false
++			otherBlock = true
+ 			continue
+ 		}
+ 		o.noteClearCancelConfirmed(m, order)
+ 		if !buy {
+ 			// 매도의 취소 접수는 치움의 증거가 아님 — 취소 전에 얼마나 체결됐는지는 종결 체결 기록만 말함(D−4.3).
+ 			res.cleared, res.awaitingClose = false, true
++			cancelledSells[order.OrderID] = true
++		}
++	}
++	if !res.cleared && !otherBlock && len(cancelledSells) > 0 {
++		// a221 후보: 같은 주기 재확인 — 원장만 다시 읽음(브로커 호출 0). 종결 증거가 이미 있으면 치움으로 봄.
++		again, aerr := o.opts.Journal.LiveOrdersForSymbol(ctx, o.opts.AccountRef, m.position.Market, m.position.Symbol)
++		unsettled2, uerr := o.opts.Submit.UnsettledOnSymbol(ctx, m.position.Market, m.position.Symbol)
++		still := aerr != nil || uerr != nil || len(unsettled2) > 0
++		for _, order := range again {
++			if cancelledSells[order.OrderID] {
++				still = true
++			}
++		}
++		if !still {
++			res.cleared, res.awaitingClose, res.reread = true, false, true
+ 		}
+ 	}
+ 	if !res.cleared {
+@@ -1817,6 +1864,11 @@ func (o *ExitObserver) clearTheSymbol(ctx context.Context, m managed, withPendin
+ 			return clearResult{}, fmt.Errorf("engine: releasing the exit proposal of %s: %w", m.position.ID, err)
+ 		}
+ 		if !released {
++			if res.reread && verdict == journal.ExitIntentOrdersClosed {
++				if now, err := o.opts.Journal.ExitState(ctx, m.position.ID); err == nil && !now.Pending() {
++					return res, nil
++				}
++			}
+ 			return clearResult{countable: true, awaitingClose: verdict == journal.ExitIntentAwaitingClose}, nil
+ 		}
+ 	}
+@@ -2136,3 +2188,5 @@ func randomExitID() string {
+ 	}
+ 	return "exit-" + hex.EncodeToString(b[:])
+ }
++
++var errA221JudgeAgain = errors.New("a221: judge again after the clear moved the ledger")

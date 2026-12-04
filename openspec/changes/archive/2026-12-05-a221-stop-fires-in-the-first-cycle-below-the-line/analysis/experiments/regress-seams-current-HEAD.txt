@@ -1,0 +1,7 @@
+--- FAIL: TestA221ManagerQueriesRunOnTheHarnessJournal (0.00s)
+    zz_a221_sql_test.go:18: open : no such file or directory
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	1458.935s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy	0.249s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	1465.761s
+FAIL
