@@ -243,3 +243,16 @@ r2 판정: BLOCKER 0 · P1 3 · P2 6 · P3 10. 모두 받아들인다. 수리 �
 - **X8 `query_cgc.py` 실행 조건(N12).** `env -i`, `python -I`, `kuzu` 만 import 한다. `codegraphcontext` import 금지는 코드 주석과 grep 단언으로 둔다. `buffer_pool_size` 를 1 GiB 로 명시한다. 래퍼 안에서 돌린다.
 - **X9 버퍼 풀(N18).** 색인 중 Kùzu `Buffer manager exception` 이 나면 환경 원인이다. 한 번에 한해 `CGC_EMBEDDED_BUFFER_POOL_MB=4096` 으로 다시 색인하고 두 판을 모두 기록한다. 그 이상은 올리지 않는다(운영 엔진과 메모리를 같이 씀).
 - **X10 tasks 동기(N17).** tasks 6.2 · 6.3 문장에 W1 · X1 · W4 · X4 · W7 · X7 을 넣는다.
+
+## Manager 결정 Y1 — 색인 SIGSEGV 처분 (2026-12-05, freeze 뒤 첫 사건)
+
+**사실(원문: `analysis/measure/cgc-index.txt`):** 첫 색인 `index1` 이 1:03:29 만에 signal 11 로 끝났다(rc 139). 최대 RSS 는 16,008,808 kB 였다. 커널 로그는 `cgc[…]: segfault at 108 … in _kuzu.cpython-314-x86_64-linux-gnu.so` 다. 색인 stderr 에는 Buffer manager exception · Traceback · Go 파싱 실패 · 파서 초기화 실패가 모두 0 줄이고, 종료 시점 MemAvailable 은 약 11.7 GB(시스템 OOM 아님)였다. 남은 DB 는 X8 의 1 GiB 읽기 버퍼로 열리지 않았다(Buffer manager exception).
+
+**분류:** 이 크래시는 X3 의 환경 원인 목록(문법 · 파서 초기화 · DB 경로 · 권한 · 디스크 · 버퍼 풀 오류)에 없다. cgc 자신의 DB 엔진(Kùzu 0.11.3) 안의 null 역참조이므로 **도구 측 실패**로 분류한다(r2 N4 — 도구 결함을 「미완료(환경)」 로 빼지 않음). X9 의 재색인 조건(색인 중 Buffer manager exception)에도 해당하지 않는다.
+
+**결정:**
+1. **재현 1 회:** **같은 설정 그대로**(버퍼 풀 2048, 같은 사본 · env · 래퍼) 새 DB 경로 `$ISO/cgc/db2/kuzudb` 로 한 번 다시 색인한다. 파라미터를 바꾸지 않으므로 사후 조정이 아니다. 목적은 결정성 확인 하나다. Manager 메모리 감시(MemAvailable < 4 GiB → cgc TERM)를 다시 건다.
+2. **재현되면(2/2 크래시):** CGC 출력이 없으므로 X5(정밀도 None → A3 실패)에 따라 축 A 는 「측정 불가」 다. 보고서 머리에 사실 문구를 함께 적는다: 「CGC 0.6.13(Kùzu 백엔드, 기본 tree-sitter)은 TossOS base `8d49705f9` 색인 중 SIGSEGV 로 끝남(2/2, 각 약 1 시간 · RSS 약 16 GB). 같은 표본에서 Gortex v0.64.12 는 약 3 분 · 7 GB 로 색인을 마침.」 이 문구는 판정이 아니라 관측이며, 결정은 사용자가 한다.
+3. **재현되지 않으면:** 그 판으로 6.5 ~ 6.7 을 진행하고 두 판을 모두 기록한다. 질의 읽기 버퍼(X8 1 GiB)가 부족하면 4 GiB 로 한 번 올리는 것을 허용한다. 읽기 전용 질의의 버퍼는 그래프 내용 · 판정 값에 영향이 없다. 그 이상은 올리지 않는다.
+4. **다른 백엔드는 이번 범위가 아니다**(FalkorDB Lite · LadybugDB — 설계 변경이고 freeze 상한 도달). 필요하면 사용자 결정 선택지에 넣는다.
+5. **V6 쓸기 UNLISTED 418 건 — Manager 확인:** 경로별로 묶어 보니 node-compile-cache 376 · npm 17 · RustDesk 5 · gnome-shell · Xorg · wireplumber · dconf · ollama · reticle · postgres 소켓 · systemd-resolved · Claude 캐시였다. cgc · codegraph · tree-sitter · kuzu · go · a227 경로는 0 건이다. a227 와 무관하므로 멈춤 조건이 아니다.
