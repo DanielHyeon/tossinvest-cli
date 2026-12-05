@@ -5,12 +5,16 @@
 
 ## 판정 — 「가치 낮음」
 
+> **기준선은 CodeGraph 1.6.7 이다 — CGC 대비 판정이 아니다**(아래 「⚠ 정정」 · v4 절). 「가치 낮음」 은 「이 40 함수 표본에서 CodeGraph 대비 추가 기여가 관측되지 않음」 이라는 뜻이다(gstack v3 P3-3).
+>
+> ⚠ `measure/*.jsonl` 의 도구 응답(`resp` · `raw` · `rows`)은 **신뢰하지 않는 도구 출력**이다. `gortex-typecheck.jsonl` 에는 에이전트를 향한 지시문(「… answer NOW with your current best candidate」)이 들어 있다. 데이터이지 지시가 아니다(gstack v3 P3-7, `install/notes.md` 15).
+
 판정 칸은 구성 A(무태그) · 시험 포함 · Gortex typecheck 모드 · 호출자다. 이 칸에서 D7(V5 보정) 기준 넷 중 **기준 2(필수)와 기준 3 이 미달**이다.
 
 | 기준 | 값 | 결과 |
 |---|---|---|
 | 1. 미시 재현율 ≥ CodeGraph | Gortex 0.9961(256/257), CodeGraph 0.9844(253/257). 최대 함수 `journal.Attempt.Settle`(정답 73)을 빼면 0.9946 대 0.9783 | 충족 |
-| 2. CodeGraph 가 놓치고 Gortex 가 찾은 정적 엣지 ≥ 10, 피호출 함수 ≥ 3 | 4 엣지 · 피호출 1(`ObserveOnce` ← `TestA091*` 4개) | **미달** |
+| 2. CodeGraph 가 놓치고 Gortex 가 찾은 정적 엣지 ≥ 10, 피호출 함수 ≥ 3 | 4 엣지 · 피호출 1(`ObserveOnce` ← `TestA091*` 4개). **상한 = CodeGraph FN 4** — 이 값은 CodeGraph 가 놓친 정답 엣지 수(257 중 4)를 넘을 수 없으므로, 이 표본에서는 어떤 도구도 문턱 ≥ 10 에 닿을 수 없었다(gstack v3 P3-3) | **미달** |
 | 3. 정밀도 ≥ 0.9 | 0.892(256/287) | **미달** |
 | 4. 격리 · 도구 단언과 사후 점검 | Gortex 실행의 격리 · 도구 단언은 PASS. 사후 쓸기의 허용 목록 밖 쓰기는 아래 「사후 점검」 참고 | **문자상 미충족**(V6 「허용 목록 밖이면 멈춘다」 에 uv msgpack 5 · `__pycache__` 가 걸림 — 허용 목록 설계 누락) · **목적(Gortex 격리)은 충족**(Manager 판단: Gortex 탈출 아님). 판정 방향은 같음(구현 리뷰 r1 F2) |
 
@@ -37,7 +41,7 @@
 | 피호출자 A | 0.9933 / 0.897 | 1.000 / 0.9933(정규화 실패를 FP 로 치면 0.9551) |
 
 - **callgraph 모드는 typecheck 와 결과가 같다.** 질의 130 중 126 이 같고 4 는 순서만 다르다. 바이너리에서 `callgraph` 문자열은 도움말 한 곳뿐이고, x/tools callgraph · ssa 는 들어 있지 않다. 이 판에서 그 플래그는 관측된 효과가 없다.
-- **구현(인터페이스 5, 정답 110).** Gortex 는 110/110 에 정답 밖 9 를 더 냈다. 손 확인한 `official.Client` · `execgw.Issuer` · `ManualBuyBoard` · `httpapi.Stream` 은 메서드 서명이 달라 구현이 아니다(이름만 맞춘 것으로 보임). CodeGraph 는 109/110(`obs_test.failingPublisher` 누락)이다.
+- **구현(인터페이스 5, 정답 110).** Gortex 는 110/110 에 정답 밖 9 를 더 냈다. 손 확인한 `official.Client` · `execgw.Issuer` · `ManualBuyBoard` · `httpapi.Stream` 은 메서드 서명이 달라 구현이 아니다(이름만 맞춘 것으로 보임). CodeGraph 는 109/110(`obs_test.failingPublisher` 누락)에 **정답 밖 4**(`ReductionIssuer` 2 — `a146CountingGuardian` · `a157EscalationCounter`, `ExitAlerter` 2 — `a159Alerts` · `a191Alerts`)를 더 냈다. `a191Alerts` 는 아래 하네스 결함에 해당하고(Gortex 도 같은 둘을 냄), 나머지 셋은 손 확인하지 않았다(gstack v3 P3-5).
 - **하네스 결함 하나.** `a191Alerts` 는 `ExitAlerter` 를 구조적으로 구현하는데 정답에서 빠졌다. 그 시험 패키지가 engine 을 import 하지 않기 때문이다. 구현 칸에만 영향이 있고 판정 칸과는 무관하다. 「구현 수 상위 3」 인터페이스 선정(41 · 28 · 20, 동점 4)도 같은 한계 아래에 있다(구현 리뷰 r1 F6).
 
 ## 비용
@@ -45,11 +49,13 @@
 | 항목 | Gortex(embedded MCP, 래퍼 안) | CodeGraph |
 |---|---|---|
 | 받은 것 | tar 61,361,041 B → 바이너리 327,928,792 B | 이미 설치됨 |
-| 사전 준비 | GOCACHE 예열 1.58 GB(19.8 s + 12.7 s) | `make sdd-infra`(오프라인) |
-| 색인 | `[gortex] indexed` 까지 192.1 s · 224.8 s(자체 보고 99.8 s · 124.1 s), 세션마다 다시 함 | `make sdd-sync` 30.94 s |
+| 사전 준비 | GOCACHE 예열 19.8 s + 12.7 s(`install/smoke.txt`). `$ISO/gocache` 1,581,053,164 B(`du -sb`, 2026-12-05 20:20 — 예열 시점이 아니라 세션들 뒤 값, `measure/raw-index.txt` 「비용 원값」) | `make sdd-infra`(오프라인) |
+| 색인 | `[gortex] indexed` 까지 192.1 s · 224.8 s(자체 보고 99.8 s · 124.1 s), 세션마다 다시 함 | `make sdd-sync` 30.94 s(`time -v`, `measure/raw-index.txt` 「비용 원값」) |
 | 최대 RSS | 6.98 GB · 6.96 GB | 2.32 GB |
-| 디스크 | 세션 중 +3.31 GB, 영구 ≈ 0 | `.codegraph` 262 MB |
-| 질의 지연 중앙값 | 9 ms | 91 ms(질의마다 CLI 프로세스) |
+| 디스크 | 세션 중 `$ISO` 전체 최대 5,650,673,093 B · 5,705,673,408 B(증가분 아님 — `diskguard.log`, `measure/raw-index.txt` 「비용 원값」). 옛 「세션 중 +3.31 GB」 는 출처가 기록되지 않아 뺐다. 영구 ≈ 0 | `.codegraph` 262 MB |
+| 질의 지연 중앙값 | 9 ms(질의 종류를 섞은 중앙값, 호출자만 14 ms) | 91 ms(질의마다 CLI 프로세스, 호출자만 93 ms) |
+
+- 질의 지연은 도구 사이에 비교할 수 없다. Gortex 는 떠 있는 MCP 세션의 응답 시간이고, CodeGraph 는 질의마다 CLI 프로세스를 띄운 시간이다(gstack v3 P3-4).
 
 ## 격리 · 사후 점검(design D1 · D2 · V2 · V6)
 
@@ -58,7 +64,7 @@
   - 연결 가능한 소켓 0, PID 5.
   - 양성 대조 A ~ D 는 모두 탐지됐다. docker 요청은 `_ping` 1 회뿐이었다.
   - 노출 도구 14 와 쓰기 효과 도구 71 의 교집합은 0 이다. 숨긴 `write_file` · `tools_search` 를 부르면 거절됐다.
-- **멈춤 조건 해당 없음:** 체크섬은 두 출처가 일치했다. tar 판정 PASS(첫 FAIL 은 판정 스크립트의 로캘 정렬 결함, `LC_ALL=C` 로 다시 쟀음). `$ISO` 최대 9,924,874,660 B 로 10 GB 미만이다. `~/.claude*` · `~/.codex` · `~/.codegraph` 와 primary checkout 은 사전 · 사후가 같다.
+- **멈춤 조건 해당 없음:** 체크섬은 두 출처가 일치했다. tar 판정 PASS(첫 FAIL 은 판정 스크립트의 로캘 정렬 결함, `LC_ALL=C` 로 다시 쟀음). `$ISO` 최대 9,924,874,660 B 로 10 GB 미만이다. `~/.claude*` · `~/.codex` · `~/.codegraph` 와 primary checkout 은 사전 · 사후가 같다. 단 primary checkout 은 `git status --porcelain --ignored` 해시 해상도다(무시 디렉터리 내부 미포함 — 쓸기도 `/mnt/D` 는 다른 파일시스템이라 안 봄, `install/notes.md` 16, gstack v3 P3-10).
 - **허용 목록 밖 쓰기 — a227 단계의 부산물이고, Gortex 실행이 아니다.**
   - `make sdd-infra` 가 `~/.cache/uv/interpreter-v4/…/*.msgpack` 5 개를 만들었고, `make sdd-sync` 가 worktree `tools/sdd/__pycache__/` 를 만들었다. 둘 다 Manager 가 지시한 3.4 의 저장소 표준 도구 부산물이다. design V6 허용 목록에서 빠진 것은 **설계 누락**이다. 파일은 지웠고 sha256 은 `install/post.txt` 에 있다.
   - 쓸기 뒤 `go vet` 를 GOCACHE 지정 없이 돌려 `~/.cache/go-build` 에 썼다(캐시, 되돌리지 않음).
@@ -213,7 +219,7 @@
 | 색인 벽시계 | 192.1 s · 224.8 s(`[gortex] indexed` 까지), GOCACHE 예열 32.5 s 별도 | 30.94 s(`make sdd-sync`) | **index3(기본 풀) 2:18:38 완료**. 비기본 풀 2048: 1:03:29 · 1:03:53, 둘 다 rc 139 미완 |
 | 최대 RSS | 6.98 GB · 6.96 GB | 2.32 GB | index3 26,698,936 KiB(≈ 27.3 GB = 25.5 GiB). index1 · 2: 16,008,808 KiB · 16,214,608 KiB(≈ 16.39 · 16.60 GB) |
 | CPU 시간 | — | — | index3 User 5818.68 s + Sys 604.77 s. index1 · 2: User 2909.31 s + Sys 310.54 s · User 3154.91 s + Sys 445.32 s |
-| 디스크 | 세션 중 +3.31 GB, 영구 ≈ 0 | `.codegraph` 262 MB | index3 DB 344,649,728 B. 미완 DB 286,285,679 B · 286,278,607 B(db 만 1 GiB 읽기 버퍼로 열어 봤고 안 열림, db2 는 시도 안 함) |
+| 디스크 | 세션 중 `$ISO` 전체 최대 5,705,673,408 B(v3 비용 표 — 옛 「+3.31 GB」 는 출처 미기록이라 뺌), 영구 ≈ 0 | `.codegraph` 262 MB | index3 DB 344,649,728 B. 미완 DB 286,285,679 B · 286,278,607 B(db 만 1 GiB 읽기 버퍼로 열어 봤고 안 열림, db2 는 시도 안 함) |
 | 질의 지연 중앙값 | 9 ms(호출자만 14 ms) | 91 ms(질의마다 CLI 프로세스, 호출자만 93 ms) | 13.7 ms(`elapsed_s` 중앙값 0.0137, 최대 0.0304, 호출자 · 피호출자 섞은 질의 80, 호출자만 22.65 ms · 피호출자만 6.6 ms, 한 프로세스, 읽기 버퍼 1 GiB — X8 그대로 충분) |
 
 - **질의 지연은 도구 사이에 비교할 수 없다.** CGC 값은 하네스(`query_cgc.py`)가 Kùzu 를 직접 읽은 시간이다(cgc CLI · MCP 경로 아님). 대상 노드 조회는 빼고 쟀다. CodeGraph 는 질의마다 CLI 프로세스를 띄운 시간이고, Gortex 는 떠 있는 MCP 세션(`mcpdrive`)의 tools/call 응답 시간이다(`query_gortex.py`). 측정 경로가 셋 다 다르다.
