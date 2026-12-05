@@ -1,0 +1,5 @@
+# a226 gstack P3-1 · P3-2 시험 이름 · 주석 정리 — check_analysis (HEAD 168ddbbc1 + 작업 트리)
+[logic-map] a226-a197-stage-survives-a-panicking-log-sink: base c7fec3694ded → working tree (no landed-commit.txt in HEAD) required 3 function(s) — judged at HEAD 168ddbbc1450
+[logic-map] a226-a197-stage-survives-a-panicking-log-sink: the target is the working tree, so this window also holds 17 commit(s) that landed after the base and every existing function they changed is required here too — `--record-landing` cannot narrow it: the working tree has uncommitted changes to tracked files — commit them first, because a recorded landing points at a commit and step 5 would then never compare those edits
+[logic-map] a226-a197-stage-survives-a-panicking-log-sink: evidence complete or diff-proven exempt
+rc=0

@@ -1,7 +1,7 @@
 package engine_test
 
 // a226 — 외부 반대 매수 치우기(a197)와 눌림 기록(a218)의 로그 쓰기 패닉은 청산 관측 루프를 끝내지 않음(design 「시험」 1~8).
-// 증거 탐침 a226_evidence_probe_test.go 의 (a)~(d) 를 정식 시험으로 옮김. 탐침 (e)(a090 같은 싱크 — 범위 밖)는 스위트에서 뺌 —
+// 탐침(42f1b6116 추가 · ddc4494c5 삭제, 원문 analysis/probe.txt)의 (a)~(d) 를 정식 시험으로 옮김. 탐침 (e)(a090 같은 싱크 — 범위 밖)는 스위트에서 뺌 —
 // 원문은 openspec/changes/a226-a197-stage-survives-a-panicking-log-sink/analysis/probe.txt.
 // 실제 저널 · 진짜 Guardian · 가짜 시세 · 가짜 제출자 · 패닉 싱크(newExitHarness). 가격 · 수량은 전부 합성 값.
 
@@ -144,17 +144,17 @@ const (
 // a226A197Line 은 a197 단계의 줄 하나(호출 자리 · 갈래 · 문구)와 그 줄을 쓰게 하는 판독기임.
 type a226A197Line struct {
 	name   string
-	pager  func() *a226Pager // nil 반환 = 판독기를 달지 않음(L155)
+	pager  func() *a226Pager // nil 반환 = 판독기를 달지 않음(handleExternalBuy 의 판독기 없음 갈래)
 	level  string
 	detail string
 }
 
 var a226A197Lines = []a226A197Line{
-	{"read failure (L163 warn)", func() *a226Pager { return &a226Pager{err: errors.New("a226: the open-order list could not be read")} },
+	{"read failure (warn)", func() *a226Pager { return &a226Pager{err: errors.New("a226: the open-order list could not be read")} },
 		"WARN", "the open-order list could not be read completely; nothing is cancelled this cycle"},
-	{"no open-order reader (L155 warn)", func() *a226Pager { return nil },
+	{"no reader (warn)", func() *a226Pager { return nil },
 		"WARN", "no open-order reader is wired; the external-buy stage cannot read and cancels nothing"},
-	{"empty open-order list (L172 event)", func() *a226Pager { return &a226Pager{} },
+	{"empty list (event)", func() *a226Pager { return &a226Pager{} },
 		"INFO", "the open-order list holds no external buy left to cancel"},
 }
 
@@ -198,11 +198,11 @@ func a226A129Written(s *a226Sink) int {
 
 // --- 시험 1 · 2 · 8: a197 단계 ------------------------------------------------------------
 
-// 시험 1 — a197 판독 실패 줄(L163) · 판독기 없음 줄(L155) · 빈 목록 줄(L172, Event 갈래), 두 모드(design r2 P2-1).
+// 시험 1 — handleExternalBuy 의 판독 실패 줄 · 판독기 없음 줄 · 빈 목록 줄(Event 갈래), 두 모드(design r2 P2-1).
 func TestA226TheA197StageLineSurvivesAPanickingSink(t *testing.T) {
 	for _, line := range a226A197Lines {
 		t.Run(line.name+"/sink keeps panicking", func(t *testing.T) {
-			// (가) 계속 패닉하는 싱크 → 줄 쓰기 패닉도 처리기(L114) 줄 쓰기 패닉도 ObserveOnce 밖으로 안 나감(탐침 (a)(b) 승계).
+			// (가) 계속 패닉하는 싱크 → 줄 쓰기 패닉도 runExternalBuyStage 처리기 줄 쓰기 패닉도 ObserveOnce 밖으로 안 나감(탐침 (a)(b) 승계).
 			sink := &a226Sink{}
 			f := a226A197Setup(t, sink, line.pager())
 			sink.arm(-1, "")
@@ -245,7 +245,7 @@ func TestA226TheA197StageLineSurvivesAPanickingSink(t *testing.T) {
 	}
 }
 
-// 시험 2 — 단계 안에서 판독기가 패닉 + 싱크도 계속 패닉 → 처리기 줄(L114) 쓰기가 회수됨(패닉 미유출).
+// 시험 2 — 단계 안에서 판독기가 패닉 + 싱크도 계속 패닉 → runExternalBuyStage 처리기 줄 쓰기가 회수됨(패닉 미유출).
 func TestA226TheA197HandlerLineSurvivesAPanickingSink(t *testing.T) {
 	sink := &a226Sink{}
 	pager := &a226Pager{panics: true}
@@ -342,7 +342,7 @@ func a226Unmoved(t *testing.T, h *exitHarness, p journal.Position) {
 	}
 }
 
-// 시험 3 — 기록 실패(닫힌 핸들) + 계속 패닉하는 싱크 → 미유출(본문 L121 → B1 → 처리기 L79 → B1 재패닉 사슬), 다음 주기 판정 그대로.
+// 시험 3 — 기록 실패(닫힌 핸들) + 계속 패닉하는 싱크 → 미유출(recordGivebackMarks 본문 → B1 → recordGivebackMarks 처리기 → B1 재패닉 사슬), 다음 주기 판정 그대로.
 func TestA226AFailedGivebackRecordLineSurvivesAPanickingSink(t *testing.T) {
 	sink := &a226Sink{}
 	h, p := a226GivebackSetup(t, sink, a226ClosedMarks(t))
@@ -357,7 +357,7 @@ func TestA226AFailedGivebackRecordLineSurvivesAPanickingSink(t *testing.T) {
 	a226Unmoved(t, h, p)
 }
 
-// 시험 4 — 기록 중 패닉(빈 핸들) + 계속 패닉하는 싱크 → 미유출(처리기 L79 → B1), 다음 주기 판정 그대로.
+// 시험 4 — 기록 중 패닉(빈 핸들) + 계속 패닉하는 싱크 → 미유출(recordGivebackMarks 처리기 → B1), 다음 주기 판정 그대로.
 func TestA226APanickingGivebackRecordHandlerLineSurvivesAPanickingSink(t *testing.T) {
 	sink := &a226Sink{}
 	h, p := a226GivebackSetup(t, sink, a226EmptyMarks)
@@ -392,7 +392,7 @@ func a226ToRepeatLine(t *testing.T, h *exitHarness, sink *a226Sink) {
 // 시험 5 — 같은 종류 실패가 반복 간격을 넘긴 반복 줄(B2), 두 모드(design r2 P2-1).
 func TestA226TheGivebackRepeatLineSurvivesAPanickingSink(t *testing.T) {
 	t.Run("sink keeps panicking", func(t *testing.T) {
-		// (가) 계속 패닉 → 미유출(B2 → 처리기 L79 → B1 재패닉 사슬).
+		// (가) 계속 패닉 → 미유출(B2 → recordGivebackMarks 처리기 → B1 재패닉 사슬).
 		sink := &a226Sink{}
 		h, _ := a226GivebackSetup(t, sink, a226ClosedMarks(t))
 		a226ToRepeatLine(t, h, sink)
