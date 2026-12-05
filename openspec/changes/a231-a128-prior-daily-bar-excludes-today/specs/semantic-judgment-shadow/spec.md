@@ -12,6 +12,10 @@ The a128 shadow probe SHALL build daily-context features (prior-bar returns, 20-
 - **WHEN** the session is on Monday and the latest earlier bar is Friday's
 - **THEN** Friday's bar is the last prior bar
 
+#### Scenario: An index's daily bars include today's bar
+- **WHEN** an index's daily bars include a bar of the current session date
+- **THEN** the prior close is the previous trading day's bar close, and `change_today_pct` is measured against that close
+
 ### Requirement: A changed daily boundary is recorded as a new state revision
 
 When the daily-bar boundary definition changes, the probe SHALL record a different `state_rev` on every judgment row so that rows built under different definitions are never pooled in one lot.

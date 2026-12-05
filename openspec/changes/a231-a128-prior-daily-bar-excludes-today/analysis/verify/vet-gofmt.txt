@@ -1,4 +1,4 @@
-# HEAD 06a64517b: rtk proxy go vet ./tools/a128-jev-shadow-probe/...
+# HEAD 57069a77f + gstack 처분: rtk proxy go vet ./tools/a128-jev-shadow-probe/...
 rc=0
-# rtk proxy gofmt -l tools/a128-jev-shadow-probe/ (빈 출력 = 위반 0; gofmt=/usr/local/go/bin/gofmt)
+# rtk proxy gofmt -l tools/a128-jev-shadow-probe/ (빈 출력 = 위반 0)
 rc=0

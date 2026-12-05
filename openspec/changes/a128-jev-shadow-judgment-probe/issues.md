@@ -14,18 +14,19 @@
   달라진다. **진행 중인 측정 판(이미 쌓인 원장 · state)의 해석**에 영향이 있다 — 그 지표를 근거로 한 판정 · 보정 결과를 읽을 때 이 결함을 고려해야 한다.
 - 수정: **a128 을 맡을 때 결정한다.** (경계 변경은 지표 정의가 바뀌므로 판(lot) · 기존 원장과의 비교 방식도 같이 정해야 한다.) 참고로 a169 는
   같은 문제를 「KST 세션 날짜 00:00 보다 앞선 봉」 경계로 피한다(a169 design §4.2).
-- **수정(2026-12-06, a231 — main 착지 예정):** `openspec/changes/a231-a128-prior-daily-bar-excludes-today/` 가 직전 일봉 · 지수 직전 종가 경계를
+- **수정(2026-12-06, a231 — branch 완료, main 착지는 D2 판정 뒤):** `openspec/changes/a231-a128-prior-daily-bar-excludes-today/` 가 직전 일봉 · 지수 직전 종가 경계를
   「오늘 세션 날짜의 시장 현지 00:00 보다 앞」으로 바꾸고 `state_rev` 를 `a128-s5` 로 올렸다(US 도 같은 표기 — a231 영수증 실측 US 6,150/6,150).
   **고정 바이너리(`~/.local/share/tossos-a128/bin/`) 재빌드는 D2 판정(12-24 19:00Z 뒤 1회) 뒤 사람 승인으로 한다.** 재빌드 선행 조건:
   (a) a231 census(`analysis/state-rev-census.md`)의 조용한 합침 3곳 — `compare_report.go` `renderProfileComparison` 짝 열쇠, `profile_eval.py`
   짝 열쇠 · `in_window`, `prereg_eval.py` legacy 경로 판본 가드 — 을 별도 change 로 먼저 고친다. (b) a184 신호 도구
   (`feat/a184-kr-jev-warning-live-lane` `tools/a184-jev-warning-signal/ledger.go:36` `state_rev == "a128-s3"`, 타이머 `tossos-a184-signal/evaluate` 가동 중)는
-  `a128-s5` 행을 보면 불일치로 멈추므로 재빌드 전에 a184 처분을 결정한다. (c) 재빌드 뒤 첫 EST(11-01 뒤) US state 의 `last_prior_bar_at` 로 표기를
-  확인한다(a231 design Risks). 지수 결함의 D2 창 영향: 창 안 legacy · compare states 에 10-19 형 「하루 내내 불일치」는 없다(a231 적대 리뷰 r1 리뷰어 실측).
+  `a128-s5` 행을 보면 불일치로 멈추므로 재빌드 전에 a184 처분을 결정한다. (c) 재빌드 전 확인(읽기 전용): 지금 고정 바이너리(s3)가 11-02 뒤 US state 에 남긴 `last_prior_bar_at`(= 오늘 봉 시각) —
+  05:00Z(EST 자정)이면 통과, 04:00Z 고정이면 경계 재설계(a231 design Risks · gstack 리뷰 minor). 지수 결함의 D2 창 영향: 창 안 legacy · compare states 에 10-19 형 「하루 내내 불일치」는 없다(a231 적대 리뷰 r1 리뷰어 실측).
 
 ## 2. 2026-11-19 09:00~10:00 KOSPI change_today_pct = 0 — 발견 기록 (2026-12-06)
 
 - 출처: a231 적대 리뷰 r1(리뷰어 실측). 이 절은 **발견 기록만** 한다 — 코드 · 원장은 바꾸지 않았다.
 - 관측: 2026-11-19 09:00~10:00 KST 사이클 7 회에서 KOSPI `change_today_pct` 가 0, 10:10 뒤 사이클은 WTS 주요 지수와 일치.
 - 원인 추정(미확인): 그날 지연 개장 대 타이머의 `--session "09:00-15:30"` 고정 창 — 시장 달력은 확인하지 않았다. 직전 종가 경계(§1, a231)와는 다른 기전이다.
+- D2 창 안(11-19): KR 10:00 진입 표본이 이 지수 0 값 state 를 집을 수 있음 — D2 판정 때 기술한다(추정, 미대조; a231 gstack 리뷰 minor).
 - 수정: a128 을 맡을 때 결정한다.

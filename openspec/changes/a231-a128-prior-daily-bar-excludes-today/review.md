@@ -25,3 +25,19 @@
 
 - 재검증(HEAD 06a64517b): 변이 대조군 GREEN 뒤 7/7 CAUGHT, `go test ./tools/a128-jev-shadow-probe/...` rc 0, vet rc 0, gofmt -l 빈 출력,
   check_analysis rc 0(required 7), strict validate · PM `--check` — `analysis/verify/`.
+
+## 3. gstack 리뷰 처분 (2026-12-06)
+
+- 판정: blocker 0 · major 1 · minor 2 · nit 4. 처분은 Manager 지시(2026-12-06).
+
+| # | 등급 | 지적 요지 | 처분 | 근거 |
+|---|---|---|---|---|
+| G1 | major | main 에 s5 코드가 있으면 정본 재빌드(a166 decision-7 `go build`) · a188 운영 재빌드 · `run-probe.sh` 의 `go run` 대체 경로 어느 것이든 D2 창 안에 `a128-s5` 행을 만들어 `--d2` 종료 · a184 halt 를 부를 수 있음 — 문서 문장으로는 못 막음 | 반영(Manager 결정): **main 착지(4.5 전체)를 D2 판정(12-24 19:00Z 뒤 1회) 뒤로 보류** | tasks 4.5 앞 보류 문장, design D3 단락, a128 issues.md §1 「branch 완료, main 착지는 D2 판정 뒤」 |
+| G2 | minor | EST 표기 확인을 재빌드 뒤가 아니라 재빌드 전에 읽기 전용으로 할 수 있음 | 반영 | a128 issues.md §1 (c) · design Risks: 고정 바이너리(s3)의 11-02 뒤 US state `last_prior_bar_at` — 05:00Z 통과, 04:00Z 고정 → 경계 재설계. 실제 확인은 하지 않음(운영 원장 읽기 범위 밖) |
+| G3 | minor | 11-19 지수 0 값이 D2 창 안 KR 10:00 진입 표본에 들어갈 수 있음 | 반영 | a128 issues.md §2 한 줄(추정, 미대조 — D2 판정 때 기술) |
+| G4 | nit | census a184-1 행: 불일치의 결과는 `policy_mismatch` 가 아니라 halt | 반영 | `analysis/state-rev-census.md` a184-1 → `signal.go:224-229` halt 이벤트(사람 해제 전까지 지속) |
+| G5 | nit | US 경계가 DST 를 따르는지 직접 단언하는 시험 없음 | 반영 | `TestLocalDayStartFollowsNewYorkDaylightSaving`(10-19 13:30Z → 04:00Z, 11-02 14:30Z → 05:00Z) |
+| G6 | nit | `midnightIndexSource` 의 지수 자정 표기는 추정임을 밝혀야 함 | 반영 | 픽스처 주석: 표기 추정, 09:00 표기는 `TestLimitsAndIndexFeatures` 가 덮음 |
+| G7 | nit | spec 에 지수 직전 종가 시나리오 없음 | 반영 | spec 시나리오 「An index's daily bars include today's bar」 |
+
+- 기존 함수 본문 편집 없음(새 시험 함수 · 주석 · 문서뿐) — FLM 번들 변화 없음, check_analysis rc 0(required 7). 검증 원문 `analysis/verify/`.

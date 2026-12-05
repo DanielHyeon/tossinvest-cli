@@ -31,10 +31,16 @@ state 필드 모양은 같지만 값의 정의가 바뀜. 같은 rev 로 두면 
 main 착지만 하고 고정 바이너리는 그대로 둠(`run-probe.sh` 는 `A128_PROBE_BIN` 이 있으면 그것만 실행 — 32~36행). 재빌드는
 D2 판정 뒤 사람 승인으로. tasks 4.5 가 a128 issues.md §1 에 이 사실과 a231 경로를 덧붙임.
 
+**main 착지도 D2 판정(12-24 19:00Z 뒤 1회) 뒤로 미룸**(gstack 리뷰 major 1, Manager 결정 2026-12-06). main 에 s5 코드가 있으면 정본 재빌드
+절차(a166 decision-7 `go build … ./tools/a128-jev-shadow-probe`) · a188 운영 재빌드 · `run-probe.sh` 의 `go run` 대체 경로 어느 것이든 D2 창 안에
+`a128-s5` 행을 만들어 `--d2` 종료와 a184 halt 를 부를 수 있고, 문서 문장만으로는 막지 못함. 착지를 미루면 main 이 그 전에 s5 를 만들 수 없음.
+a231 은 branch 에서 완료하고, D2 판정 뒤 origin/main 병합부터 다시 시작함(tasks 4.5).
+
 ## Risks
 
 - US 일봉이 UTC 00:00 등 다른 표기면 D1 경계가 US 에서 어제 봉을 뺄 수 있음 → 2.2 영수증 실측이 GREEN 전 필수.
 - 일봉 요청 수 25(`dailyFetchCount`)에서 오늘 봉이 빠지면 직전 봉 24 — 20 일 지표에 충분.
 - 재빌드를 잊으면 수정이 운영에 안 들어감 → issues.md 와 Hindsight 에 남김.
 - US 영수증은 전부 EDT 기간 — EST(11-01 뒤) 표기 미실측. API 가 고정 04:00Z 로 찍으면 EST 기간에 오늘 봉이 다시 들어감(어제 봉을
-  빼지는 않음 — 경계가 더 늦어지지 않으므로). 재빌드 뒤 첫 EST US state 의 `last_prior_bar_at` 로 확인(적대 리뷰 r1 F2).
+  빼지는 않음 — 경계가 더 늦어지지 않으므로). 재빌드 **전** 읽기 전용으로 확인: 지금 고정 바이너리(s3)가 11-02 뒤 US state 에 남긴
+  `last_prior_bar_at`(= 오늘 봉 시각) 이 05:00Z 면 통과, 04:00Z 고정이면 경계 재설계(적대 리뷰 r1 F2 · gstack 리뷰 minor, a128 issues.md §1 (c)).

@@ -44,10 +44,12 @@
 
 - [x] 4.1 별도 적대 리뷰 → 처분 기록.
       근거: review.md §2 적대 리뷰 r1 처분(blocker 0 · major 0 · minor 3 반영 · nit 3 반영 · X5/X8 기록), 변이 재실행 7/7.
-- [ ] 4.2 gstack 리뷰 → 처분 기록.
+- [x] 4.2 gstack 리뷰 → 처분 기록.
+      근거: review.md §3 gstack 리뷰 처분(major 1 = main 착지 D2 뒤로 보류 · minor 2 · nit 4 반영).
 - [ ] 4.3 Manager 독립 검증.
 - [x] 4.4 a128 `issues.md` §1 끝에 「수정: a231(main 착지), 고정 바이너리 재빌드는 D2 판정 뒤 사람 승인」 한 단락 추가.
       근거: a128 issues.md §1 끝 수정 단락(재빌드 선행 조건 a · b · c) + §2 발견 기록(적대 리뷰 r1 F3, 커밋 06a64517b).
-- [ ] 4.5 Opus 종결: origin/main 병합 → `--record-landing`(또는 base 재고정 사유 기록) → tasks 체크 → tracker → sdd-infra · sdd-sync
+- [ ] 4.5 **착지 보류: D2 판정(12-24 19:00Z 뒤 1회) 뒤. 그때 origin/main 병합부터 다시 시작**(gstack 리뷰 major 1, Manager 결정 2026-12-06).
+      Opus 종결: origin/main 병합 → `--record-landing`(또는 base 재고정 사유 기록) → tasks 체크 → tracker → sdd-infra · sdd-sync
       → loadavg → `make gate CHANGE=a231-a128-prior-daily-bar-excludes-today` → gate 기록 → archive(spec 반영) → Story · PM `--check`
       → `openspec validate --all` → push.

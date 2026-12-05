@@ -103,7 +103,8 @@ func TestAssembleStateNamesAnUnplaceableDailyBoundary(t *testing.T) {
 }
 
 // midnightIndexSource 는 시험 rig 의 공식 mock 앞에서 지수 · 종목 일봉만 KST 자정 표기로 바꿔 답함
-// (오늘 10-07 부분 봉 포함). 나머지 읽기는 rig 그대로.
+// (오늘 10-07 부분 봉 포함). 나머지 읽기는 rig 그대로. 지수 봉의 자정 표기는 추정(영수증은 「개장 전 시각」까지만 보임) —
+// 문서 예시의 09:00 표기는 TestLimitsAndIndexFeatures 가 덮음.
 type midnightIndexSource struct{ marketSource }
 
 func (s midnightIndexSource) MarketIndicatorCandles(ctx context.Context, symbol, interval string, count int, before string) (domain.MarketIndicatorCandles, error) {
@@ -125,6 +126,24 @@ func (s midnightIndexSource) Candles(ctx context.Context, symbol, interval strin
 		return s.marketSource.Candles(ctx, symbol, interval, count, before, adjusted)
 	}
 	return domain.Chart{Symbol: symbol, Interval: "1d", Candles: midnightBars(kst, "2026-10-05", "2026-10-06", "2026-10-07")}, nil
+}
+
+// TestLocalDayStartFollowsNewYorkDaylightSaving 는 US 경계가 고정 오프셋이 아니라 America/New_York 의 DST 를 따름을 봄 —
+// EDT(10-19) 자정 = 04:00Z, EST(11-02) 자정 = 05:00Z.
+func TestLocalDayStartFollowsNewYorkDaylightSaving(t *testing.T) {
+	t.Parallel()
+	newYork, err := time.LoadLocation("America/New_York")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct{ open, want time.Time }{
+		{time.Date(2026, 10, 19, 13, 30, 0, 0, time.UTC), time.Date(2026, 10, 19, 4, 0, 0, 0, time.UTC)}, // EDT
+		{time.Date(2026, 11, 2, 14, 30, 0, 0, time.UTC), time.Date(2026, 11, 2, 5, 0, 0, 0, time.UTC)},   // EST
+	} {
+		if got := localDayStart(tc.open, newYork); !got.Equal(tc.want) {
+			t.Errorf("localDayStart(%s) = %s, want %s", tc.open.Format(time.RFC3339), got.UTC().Format(time.RFC3339), tc.want.Format(time.RFC3339))
+		}
+	}
 }
 
 // TestCycleUsesYesterdaysCloseWhenTodaysBarIsStampedAtLocalMidnight 는 수집 경로(readMarketContext · readSymbolContext →
