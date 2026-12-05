@@ -46,7 +46,7 @@
 - [x] 6.3 CGC 측정 사본 · 래퍼(W7 python `--symlink`) · env(W4 · `CGC_RUNTIME_DB_PATH` · 방어 env · 빈 cwd) · 격리 구조 단언(W7) · 오프라인 `get_language('go')` + 캐시 700(X1) → `analysis/install/cgc-smoke.txt`. 하나라도 실패하면 멈춤.
 - [x] 6.4 CGC 색인(D9, `/usr/bin/time -v`, X9) · 완료 판정(X3) · DB 단언(X4) → `analysis/measure/cgc-index.txt`.
 - ⚠ 6.4 결과(2026-12-05): `cgc index` rc 139(SIGSEGV, `_kuzu…so`) 1:03:29 · 최대 RSS 16.0 GB, 요약표 없음, 같은 DB 를 1 GiB read_only 로 열면 Buffer manager exception → 「완료」 아님. 미완료(환경)인지 · X9 재색인 대상인지는 Manager 결정 대기. 6.5 · 6.7 보류(`analysis/measure/cgc-index.txt`). 6.6 은 1 차 사후 점검.
-- [ ] 6.4b Manager 결정 Y1: 같은 설정 재현 색인 1 회(`$ISO/cgc/db2`) → `analysis/measure/cgc-index2.txt`. 재현 시 축 A 「측정 불가」 + 관측 문구, 아니면 6.5 진행.
+- [x] 6.4b Manager 결정 Y1: 같은 설정 재현 색인 1 회(`$ISO/cgc/db2`) → `analysis/measure/cgc-index2.txt`. 재현 시 축 A 「측정 불가」 + 관측 문구, 아니면 6.5 진행.
 - [ ] 6.5 `query_cgc.py` 질의 → `analysis/measure/cgc.jsonl`, 지표(D10)에 CGC 열 추가 · 범주별 손 확인 → `analysis/measure/`.
 - [x] 6.6 공유 DB · cgc 프로세스 사후 점검 + V6 쓸기 → `analysis/install/cgc-post.txt`.
 - [ ] 6.7 `analysis/report.md` v4 절: 머리 한 줄(X2) · 축 A 판정(X2 표) · 민감도(X5) · CodeGraph 미탐 4 중 찾은 수 · 판 표기(W8) · 수치(판 · SHA) · 사용자 결정 선택지.
