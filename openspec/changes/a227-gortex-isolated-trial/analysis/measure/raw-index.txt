@@ -16,3 +16,21 @@
 61361041	ad9180abfe0a72d7d89327ec8ab62a6718c18f11ab4a9933361218aa44264d89	/home/daniel/a227-gortex/dl/gortex_linux_amd64.tar.gz
 995	710f1d06d1edeae0b69a17a084cac6854676044907452b177f663b163d8d2d1b	/home/daniel/a227-gortex/dl/checksums.txt
 # gortex-callgraph.jsonl 은 gortex-typecheck.jsonl 과 질의 130 건 중 126 건의 파싱 결과가 같고, 나머지 4 건(find_implementations)은 순서만 다름(집합 동일) — 측정 시 대조.
+# v4 CGC(2026-12-05 19:30:36 추기) — 커밋하지 않은 CGC 원문
+344649728	71ee045f1c44354b7eedff0d5319d6bc26f51cc759cc1b188f853744e3ed1885	/home/daniel/a227-gortex/cgc/db3/kuzudb
+277868544	74b5e0f0255719f073106e53ea51b1334156dbf024c4b6e75779dee7a060606f	/home/daniel/a227-gortex/cgc/db/kuzudb
+8417135	8bbcd33c0dc2dd066980a550f70c67b0636cdebe7f6ab525394e30ef6794fc3b	/home/daniel/a227-gortex/cgc/db/kuzudb.wal
+277868544	c41d2bc7f669788a4f1123669cc50deb4a2cf244041175fb2c6b8ad50a04d81e	/home/daniel/a227-gortex/cgc/db2/kuzudb
+8410063	65f602c24f382755e670b1534ccae38e3e17815d2a07e4ea66ea8deaf0a457bb	/home/daniel/a227-gortex/cgc/db2/kuzudb.wal
+47714	04408fa66e3fcdc9cf22c628a1ff51eac428b15aec31b132e97d928e7d44b1a7	/home/daniel/a227-gortex/cgc/log/index3.memguard
+8286	a89bd25afb333a05666b260a71ec29e95f920ed861dde38426586ab87851848b	/home/daniel/a227-gortex/cgc/log/index2.memguard-kill
+4124	75b7a91aa27641da461e7043a9e1bc9f18a6907d7c08f3cf61a3ec84dd46b222	/home/daniel/a227-gortex/cgc/log/index1.memguard
+451	d6443079f80964132c8e1c430ac1d372f262fe05dfcdb22da5c3ed801afa5349	/home/daniel/a227-gortex/cgc/log/index3.env-inside
+65254722	b92fdf6dd4a95bdb5dd1713ce5dcf0cee02318791348424b17e1c3d9ba19343e	/home/daniel/a227-gortex/cgc/log/sweep-v4c.cls
+21861722	7f6059f9a8df63dc047e43a65f20abd686f19a6968d92735bca68fc0dc21f380	/home/daniel/a227-gortex/cgc/log/sweep-v4b.cls
+18037067	6d7af5f917c97e249438fd0561575c16a76b31acb7112349db76dc64c8a10ecd	/home/daniel/a227-gortex/cgc/log/sweep-v4.cls
+3805	89070e0c55bbc509783bfb4f861813df8df8d50ab4ff3cdb01bb522e75b4a0e9	/home/daniel/a227-gortex/cgc/etc/cgc-sandbox.sh
+2877	684b4c523f397dfb85f892199dadb9b18270857cb0c92f2cae859a106a86836d	/home/daniel/a227-gortex/cgc/etc/index-guarded3.sh
+3563	09db08df47450cd06f77b7d09c746e94a638400ff78d58ec31f2ca55d399a192	/home/daniel/a227-gortex/cgc/log/cgc-sandbox.index2.sh
+1667	266c0bd5a70ed7d50d3c35aae22a19384ce9adce854e926fb28f582638448613	/home/daniel/a227-gortex/cgc/log/index-guarded.index2.sh
+3351	d4da80130c2eb65f1a9ac41d894f9fe96aca9b09e07dc4d6d9e87903c2b8c987	/home/daniel/a227-gortex/cgc/log/cgc-sandbox.index1.sh

@@ -45,9 +45,10 @@
 - [x] 6.2 공유 영역 메타데이터 · cgc 프로세스 사전 점검(W7 · X7 pgrep 양성 대조 포함, 내용 열기 0) + 문법 캐시 사본(W1 · X1 install -m 700/600, 원본 · 사본 sha256 · stat) → `analysis/install/cgc-pre.txt`.
 - [x] 6.3 CGC 측정 사본 · 래퍼(W7 python `--symlink`) · env(W4 · `CGC_RUNTIME_DB_PATH` · 방어 env · 빈 cwd) · 격리 구조 단언(W7) · 오프라인 `get_language('go')` + 캐시 700(X1) → `analysis/install/cgc-smoke.txt`. 하나라도 실패하면 멈춤.
 - [x] 6.4 CGC 색인(D9, `/usr/bin/time -v`, X9) · 완료 판정(X3) · DB 단언(X4) → `analysis/measure/cgc-index.txt`.
-- ⚠ 6.4 결과(2026-12-05): `cgc index` rc 139(SIGSEGV, `_kuzu…so`) 1:03:29 · 최대 RSS 16.0 GB, 요약표 없음, 같은 DB 를 1 GiB read_only 로 열면 Buffer manager exception → 「완료」 아님. 미완료(환경)인지 · X9 재색인 대상인지는 Manager 결정 대기. 6.5 · 6.7 보류(`analysis/measure/cgc-index.txt`). 6.6 은 1 차 사후 점검.
+- ⚠ 6.4 결과(2026-12-05): `cgc index` rc 139(SIGSEGV, `_kuzu…so`) 1:03:29 · 최대 RSS 16.0 GB, 요약표 없음, 같은 DB 를 1 GiB read_only 로 열면 Buffer manager exception → 「완료」 아님. 미완료(환경)인지 · X9 재색인 대상인지는 Manager 결정 대기. 6.5 · 6.7 보류(`analysis/measure/cgc-index.txt`). 6.6 은 1 차 사후 점검. → Y1(6.4b, 2/2 크래시) · Y2(6.4c, 기본 풀 완료)로 처리됨.
 - [x] 6.4b Manager 결정 Y1: 같은 설정 재현 색인 1 회(`$ISO/cgc/db2`) → `analysis/measure/cgc-index2.txt`. 재현 시 축 A 「측정 불가」 + 관측 문구, 아니면 6.5 진행.
-- [ ] 6.5 (not-applicable — Y1.2: 색인 2/2 크래시, CGC 출력 0 · 질의 0) `query_cgc.py` 질의 → `analysis/measure/cgc.jsonl`, 지표(D10)에 CGC 열 추가 · 범주별 손 확인 → `analysis/measure/`.
+- [x] 6.4c Manager 결정 Y2: `CGC_EMBEDDED_BUFFER_POOL_MB` 미설정(cgc 기본, 시작 계산값 4,294,967,296 B) · `$ISO/cgc/db3` 색인 1 회, 0 초부터 메모리 감시 · 래퍼 안 env 덤프 → `analysis/measure/cgc-index3.txt`. rc 0 완료(2:18:38 · 최대 RSS 26,698,936 kB).
+- [x] 6.5 `query_cgc.py` 질의 → `analysis/measure/cgc.jsonl`, 지표(D10)에 CGC 열 추가 · 범주별 손 확인 → `analysis/measure/`. (Y2 index3 DB 로 실행 — 질의 80 · 읽기 버퍼 1 GiB, 판정 칸 CGC TP 233 · FP 10 · FN 24 · 정밀도 0.9588477366255144, 축 A 「혼재」. index1 · index2 의 「not-applicable — 2/2 크래시」 는 Y2 로 대체됨.)
 - [x] 6.6 공유 DB · cgc 프로세스 사후 점검 + V6 쓸기 → `analysis/install/cgc-post.txt`.
 - [x] 6.7 `analysis/report.md` v4 절: 머리 한 줄(X2) · 축 A 판정(X2 표) · 민감도(X5) · CodeGraph 미탐 4 중 찾은 수 · 판 표기(W8) · 수치(판 · SHA) · 사용자 결정 선택지.
 - [ ] 6.8 구현 적대 리뷰(v4 범위 + r1 P3 7 처분) → gstack review → Manager 독립 검증(CGC 수치 표본 재계산).

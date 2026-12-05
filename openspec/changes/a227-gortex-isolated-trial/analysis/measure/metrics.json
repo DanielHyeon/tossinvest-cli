@@ -13,6 +13,7 @@
   "macro_n": 40,
   "precision": 0.89198606271777,
   "precision_normfail_as_fp": 0.89198606271777,
+  "precision_not_in_package_as_fp": 0.89198606271777,
   "excluded_from_precision": {
    "dynamic": 0,
    "ref": 0,
@@ -20,8 +21,13 @@
    "harness": 0,
    "failed_pkg": 0,
    "norm_fail": 0,
-   "test_excluded": 0
+   "test_excluded": 0,
+   "no_answer_range": 0
   },
+  "strip_fail": 0,
+  "non_go_fp": 0,
+  "raw_items": 306,
+  "norm_fail_ratio": 0.0,
   "tp_lsp_resolved": 256,
   "truncated_any": false,
   "by_category_kind_origin": {
@@ -44,6 +50,7 @@
   "macro_n": 37,
   "precision": 0.875,
   "precision_normfail_as_fp": 0.875,
+  "precision_not_in_package_as_fp": 0.875,
   "excluded_from_precision": {
    "dynamic": 0,
    "ref": 0,
@@ -51,8 +58,13 @@
    "harness": 0,
    "failed_pkg": 0,
    "norm_fail": 0,
-   "test_excluded": 226
+   "test_excluded": 226,
+   "no_answer_range": 0
   },
+  "strip_fail": 0,
+  "non_go_fp": 0,
+  "raw_items": 306,
+  "norm_fail_ratio": 0.0,
   "tp_lsp_resolved": 70,
   "truncated_any": false,
   "by_category_kind_origin": {
@@ -75,6 +87,7 @@
   "macro_n": 40,
   "precision": 0.8725490196078431,
   "precision_normfail_as_fp": 0.8725490196078431,
+  "precision_not_in_package_as_fp": 0.8725490196078431,
   "excluded_from_precision": {
    "dynamic": 0,
    "ref": 0,
@@ -82,8 +95,13 @@
    "harness": 0,
    "failed_pkg": 0,
    "norm_fail": 0,
-   "test_excluded": 0
+   "test_excluded": 0,
+   "no_answer_range": 0
   },
+  "strip_fail": 0,
+  "non_go_fp": 0,
+  "raw_items": 306,
+  "norm_fail_ratio": 0.0,
   "tp_lsp_resolved": 256,
   "truncated_any": false,
   "by_category_kind_origin": {
@@ -108,6 +126,7 @@
   "macro_n": 37,
   "precision": 0.875,
   "precision_normfail_as_fp": 0.875,
+  "precision_not_in_package_as_fp": 0.875,
   "excluded_from_precision": {
    "dynamic": 0,
    "ref": 0,
@@ -115,8 +134,13 @@
    "harness": 0,
    "failed_pkg": 0,
    "norm_fail": 0,
-   "test_excluded": 226
+   "test_excluded": 226,
+   "no_answer_range": 0
   },
+  "strip_fail": 0,
+  "non_go_fp": 0,
+  "raw_items": 306,
+  "norm_fail_ratio": 0.0,
   "tp_lsp_resolved": 70,
   "truncated_any": false,
   "by_category_kind_origin": {
@@ -139,6 +163,7 @@
   "macro_n": 29,
   "precision": 0.896969696969697,
   "precision_normfail_as_fp": 0.891566265060241,
+  "precision_not_in_package_as_fp": 0.896969696969697,
   "excluded_from_precision": {
    "dynamic": 1,
    "ref": 0,
@@ -146,8 +171,13 @@
    "harness": 0,
    "failed_pkg": 0,
    "norm_fail": 1,
-   "test_excluded": 0
+   "test_excluded": 0,
+   "no_answer_range": 0
   },
+  "strip_fail": 0,
+  "non_go_fp": 0,
+  "raw_items": 290,
+  "norm_fail_ratio": 0.0034482758620689655,
   "tp_lsp_resolved": 148,
   "truncated_any": false,
   "by_category_kind_origin": {
@@ -172,6 +202,7 @@
   "macro_n": 29,
   "precision": 0.9487179487179487,
   "precision_normfail_as_fp": 0.9426751592356688,
+  "precision_not_in_package_as_fp": 0.9487179487179487,
   "excluded_from_precision": {
    "dynamic": 1,
    "ref": 0,
@@ -179,8 +210,13 @@
    "harness": 0,
    "failed_pkg": 0,
    "norm_fail": 1,
-   "test_excluded": 9
+   "test_excluded": 9,
+   "no_answer_range": 0
   },
+  "strip_fail": 0,
+  "non_go_fp": 0,
+  "raw_items": 290,
+  "norm_fail_ratio": 0.0034482758620689655,
   "tp_lsp_resolved": 148,
   "truncated_any": false,
   "by_category_kind_origin": {
@@ -207,6 +243,7 @@
   "macro_n": 29,
   "precision": 0.896969696969697,
   "precision_normfail_as_fp": 0.891566265060241,
+  "precision_not_in_package_as_fp": 0.896969696969697,
   "excluded_from_precision": {
    "dynamic": 1,
    "ref": 0,
@@ -214,8 +251,13 @@
    "harness": 0,
    "failed_pkg": 0,
    "norm_fail": 1,
-   "test_excluded": 0
+   "test_excluded": 0,
+   "no_answer_range": 0
   },
+  "strip_fail": 0,
+  "non_go_fp": 0,
+  "raw_items": 290,
+  "norm_fail_ratio": 0.0034482758620689655,
   "tp_lsp_resolved": 148,
   "truncated_any": false,
   "by_category_kind_origin": {
@@ -240,6 +282,7 @@
   "macro_n": 29,
   "precision": 0.9487179487179487,
   "precision_normfail_as_fp": 0.9426751592356688,
+  "precision_not_in_package_as_fp": 0.9487179487179487,
   "excluded_from_precision": {
    "dynamic": 1,
    "ref": 0,
@@ -247,8 +290,13 @@
    "harness": 0,
    "failed_pkg": 0,
    "norm_fail": 1,
-   "test_excluded": 9
+   "test_excluded": 9,
+   "no_answer_range": 0
   },
+  "strip_fail": 0,
+  "non_go_fp": 0,
+  "raw_items": 290,
+  "norm_fail_ratio": 0.0034482758620689655,
   "tp_lsp_resolved": 148,
   "truncated_any": false,
   "by_category_kind_origin": {
@@ -259,6 +307,41 @@
    "test_excluded|calls|ast_inferred": 7,
    "test_excluded|calls|ast_resolved": 1,
    "test_excluded|calls|text_matched": 1
+  }
+ },
+ "gortex-typecheck~calls_only|callers|A|tests": {
+  "functions": 40,
+  "truth_edges": 257,
+  "tp": 256,
+  "fp": 0,
+  "fn": 1,
+  "micro_recall": 0.9961089494163424,
+  "micro_recall_excl_largest": 0.9945652173913043,
+  "largest_fn": "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle",
+  "largest_truth": 73,
+  "macro_recall": 0.9916666666666666,
+  "macro_n": 40,
+  "precision": 1.0,
+  "precision_normfail_as_fp": 1.0,
+  "precision_not_in_package_as_fp": 1.0,
+  "excluded_from_precision": {
+   "dynamic": 0,
+   "ref": 0,
+   "outside": 11,
+   "harness": 0,
+   "failed_pkg": 0,
+   "norm_fail": 0,
+   "test_excluded": 0,
+   "no_answer_range": 0
+  },
+  "strip_fail": 0,
+  "non_go_fp": 0,
+  "raw_items": 267,
+  "norm_fail_ratio": 0.0,
+  "tp_lsp_resolved": 256,
+  "truncated_any": false,
+  "by_category_kind_origin": {
+   "TP|calls|lsp_resolved": 256
   }
  },
  "gortex-typecheck|implementations|A": {
@@ -352,6 +435,7 @@
   "macro_n": 40,
   "precision": 0.89198606271777,
   "precision_normfail_as_fp": 0.89198606271777,
+  "precision_not_in_package_as_fp": 0.89198606271777,
   "excluded_from_precision": {
    "dynamic": 0,
    "ref": 0,
@@ -359,8 +443,13 @@
    "harness": 0,
    "failed_pkg": 0,
    "norm_fail": 0,
-   "test_excluded": 0
+   "test_excluded": 0,
+   "no_answer_range": 0
   },
+  "strip_fail": 0,
+  "non_go_fp": 0,
+  "raw_items": 306,
+  "norm_fail_ratio": 0.0,
   "tp_lsp_resolved": 256,
   "truncated_any": false,
   "by_category_kind_origin": {
@@ -383,6 +472,7 @@
   "macro_n": 37,
   "precision": 0.875,
   "precision_normfail_as_fp": 0.875,
+  "precision_not_in_package_as_fp": 0.875,
   "excluded_from_precision": {
    "dynamic": 0,
    "ref": 0,
@@ -390,8 +480,13 @@
    "harness": 0,
    "failed_pkg": 0,
    "norm_fail": 0,
-   "test_excluded": 226
+   "test_excluded": 226,
+   "no_answer_range": 0
   },
+  "strip_fail": 0,
+  "non_go_fp": 0,
+  "raw_items": 306,
+  "norm_fail_ratio": 0.0,
   "tp_lsp_resolved": 70,
   "truncated_any": false,
   "by_category_kind_origin": {
@@ -414,6 +509,7 @@
   "macro_n": 40,
   "precision": 0.8725490196078431,
   "precision_normfail_as_fp": 0.8725490196078431,
+  "precision_not_in_package_as_fp": 0.8725490196078431,
   "excluded_from_precision": {
    "dynamic": 0,
    "ref": 0,
@@ -421,8 +517,13 @@
    "harness": 0,
    "failed_pkg": 0,
    "norm_fail": 0,
-   "test_excluded": 0
+   "test_excluded": 0,
+   "no_answer_range": 0
   },
+  "strip_fail": 0,
+  "non_go_fp": 0,
+  "raw_items": 306,
+  "norm_fail_ratio": 0.0,
   "tp_lsp_resolved": 256,
   "truncated_any": false,
   "by_category_kind_origin": {
@@ -447,6 +548,7 @@
   "macro_n": 37,
   "precision": 0.875,
   "precision_normfail_as_fp": 0.875,
+  "precision_not_in_package_as_fp": 0.875,
   "excluded_from_precision": {
    "dynamic": 0,
    "ref": 0,
@@ -454,8 +556,13 @@
    "harness": 0,
    "failed_pkg": 0,
    "norm_fail": 0,
-   "test_excluded": 226
+   "test_excluded": 226,
+   "no_answer_range": 0
   },
+  "strip_fail": 0,
+  "non_go_fp": 0,
+  "raw_items": 306,
+  "norm_fail_ratio": 0.0,
   "tp_lsp_resolved": 70,
   "truncated_any": false,
   "by_category_kind_origin": {
@@ -478,6 +585,7 @@
   "macro_n": 29,
   "precision": 0.896969696969697,
   "precision_normfail_as_fp": 0.891566265060241,
+  "precision_not_in_package_as_fp": 0.896969696969697,
   "excluded_from_precision": {
    "dynamic": 1,
    "ref": 0,
@@ -485,8 +593,13 @@
    "harness": 0,
    "failed_pkg": 0,
    "norm_fail": 1,
-   "test_excluded": 0
+   "test_excluded": 0,
+   "no_answer_range": 0
   },
+  "strip_fail": 0,
+  "non_go_fp": 0,
+  "raw_items": 290,
+  "norm_fail_ratio": 0.0034482758620689655,
   "tp_lsp_resolved": 148,
   "truncated_any": false,
   "by_category_kind_origin": {
@@ -511,6 +624,7 @@
   "macro_n": 29,
   "precision": 0.9487179487179487,
   "precision_normfail_as_fp": 0.9426751592356688,
+  "precision_not_in_package_as_fp": 0.9487179487179487,
   "excluded_from_precision": {
    "dynamic": 1,
    "ref": 0,
@@ -518,8 +632,13 @@
    "harness": 0,
    "failed_pkg": 0,
    "norm_fail": 1,
-   "test_excluded": 9
+   "test_excluded": 9,
+   "no_answer_range": 0
   },
+  "strip_fail": 0,
+  "non_go_fp": 0,
+  "raw_items": 290,
+  "norm_fail_ratio": 0.0034482758620689655,
   "tp_lsp_resolved": 148,
   "truncated_any": false,
   "by_category_kind_origin": {
@@ -546,6 +665,7 @@
   "macro_n": 29,
   "precision": 0.896969696969697,
   "precision_normfail_as_fp": 0.891566265060241,
+  "precision_not_in_package_as_fp": 0.896969696969697,
   "excluded_from_precision": {
    "dynamic": 1,
    "ref": 0,
@@ -553,8 +673,13 @@
    "harness": 0,
    "failed_pkg": 0,
    "norm_fail": 1,
-   "test_excluded": 0
+   "test_excluded": 0,
+   "no_answer_range": 0
   },
+  "strip_fail": 0,
+  "non_go_fp": 0,
+  "raw_items": 290,
+  "norm_fail_ratio": 0.0034482758620689655,
   "tp_lsp_resolved": 148,
   "truncated_any": false,
   "by_category_kind_origin": {
@@ -579,6 +704,7 @@
   "macro_n": 29,
   "precision": 0.9487179487179487,
   "precision_normfail_as_fp": 0.9426751592356688,
+  "precision_not_in_package_as_fp": 0.9487179487179487,
   "excluded_from_precision": {
    "dynamic": 1,
    "ref": 0,
@@ -586,8 +712,13 @@
    "harness": 0,
    "failed_pkg": 0,
    "norm_fail": 1,
-   "test_excluded": 9
+   "test_excluded": 9,
+   "no_answer_range": 0
   },
+  "strip_fail": 0,
+  "non_go_fp": 0,
+  "raw_items": 290,
+  "norm_fail_ratio": 0.0034482758620689655,
   "tp_lsp_resolved": 148,
   "truncated_any": false,
   "by_category_kind_origin": {
@@ -598,6 +729,41 @@
    "test_excluded|calls|ast_inferred": 7,
    "test_excluded|calls|ast_resolved": 1,
    "test_excluded|calls|text_matched": 1
+  }
+ },
+ "gortex-callgraph~calls_only|callers|A|tests": {
+  "functions": 40,
+  "truth_edges": 257,
+  "tp": 256,
+  "fp": 0,
+  "fn": 1,
+  "micro_recall": 0.9961089494163424,
+  "micro_recall_excl_largest": 0.9945652173913043,
+  "largest_fn": "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle",
+  "largest_truth": 73,
+  "macro_recall": 0.9916666666666666,
+  "macro_n": 40,
+  "precision": 1.0,
+  "precision_normfail_as_fp": 1.0,
+  "precision_not_in_package_as_fp": 1.0,
+  "excluded_from_precision": {
+   "dynamic": 0,
+   "ref": 0,
+   "outside": 11,
+   "harness": 0,
+   "failed_pkg": 0,
+   "norm_fail": 0,
+   "test_excluded": 0,
+   "no_answer_range": 0
+  },
+  "strip_fail": 0,
+  "non_go_fp": 0,
+  "raw_items": 267,
+  "norm_fail_ratio": 0.0,
+  "tp_lsp_resolved": 256,
+  "truncated_any": false,
+  "by_category_kind_origin": {
+   "TP|calls|lsp_resolved": 256
   }
  },
  "gortex-callgraph|implementations|A": {
@@ -691,6 +857,7 @@
   "macro_n": 40,
   "precision": 1.0,
   "precision_normfail_as_fp": 1.0,
+  "precision_not_in_package_as_fp": 1.0,
   "excluded_from_precision": {
    "dynamic": 0,
    "ref": 0,
@@ -698,8 +865,13 @@
    "harness": 0,
    "failed_pkg": 0,
    "norm_fail": 0,
-   "test_excluded": 0
+   "test_excluded": 0,
+   "no_answer_range": 0
   },
+  "strip_fail": 0,
+  "non_go_fp": 0,
+  "raw_items": 403,
+  "norm_fail_ratio": 0.0,
   "tp_lsp_resolved": 0,
   "truncated_any": false,
   "by_category_kind_origin": {
@@ -721,6 +893,7 @@
   "macro_n": 37,
   "precision": 1.0,
   "precision_normfail_as_fp": 1.0,
+  "precision_not_in_package_as_fp": 1.0,
   "excluded_from_precision": {
    "dynamic": 0,
    "ref": 0,
@@ -728,8 +901,13 @@
    "harness": 0,
    "failed_pkg": 0,
    "norm_fail": 0,
-   "test_excluded": 312
+   "test_excluded": 312,
+   "no_answer_range": 0
   },
+  "strip_fail": 0,
+  "non_go_fp": 0,
+  "raw_items": 403,
+  "norm_fail_ratio": 0.0,
   "tp_lsp_resolved": 0,
   "truncated_any": false,
   "by_category_kind_origin": {
@@ -751,6 +929,7 @@
   "macro_n": 40,
   "precision": 1.0,
   "precision_normfail_as_fp": 1.0,
+  "precision_not_in_package_as_fp": 1.0,
   "excluded_from_precision": {
    "dynamic": 0,
    "ref": 0,
@@ -758,8 +937,13 @@
    "harness": 0,
    "failed_pkg": 0,
    "norm_fail": 0,
-   "test_excluded": 0
+   "test_excluded": 0,
+   "no_answer_range": 0
   },
+  "strip_fail": 0,
+  "non_go_fp": 0,
+  "raw_items": 403,
+  "norm_fail_ratio": 0.0,
   "tp_lsp_resolved": 0,
   "truncated_any": false,
   "by_category_kind_origin": {
@@ -781,6 +965,7 @@
   "macro_n": 37,
   "precision": 1.0,
   "precision_normfail_as_fp": 1.0,
+  "precision_not_in_package_as_fp": 1.0,
   "excluded_from_precision": {
    "dynamic": 0,
    "ref": 0,
@@ -788,8 +973,13 @@
    "harness": 0,
    "failed_pkg": 0,
    "norm_fail": 0,
-   "test_excluded": 312
+   "test_excluded": 312,
+   "no_answer_range": 0
   },
+  "strip_fail": 0,
+  "non_go_fp": 0,
+  "raw_items": 403,
+  "norm_fail_ratio": 0.0,
   "tp_lsp_resolved": 0,
   "truncated_any": false,
   "by_category_kind_origin": {
@@ -811,6 +1001,7 @@
   "macro_n": 29,
   "precision": 0.9933333333333333,
   "precision_normfail_as_fp": 0.9551282051282052,
+  "precision_not_in_package_as_fp": 0.9933333333333333,
   "excluded_from_precision": {
    "dynamic": 4,
    "ref": 0,
@@ -818,8 +1009,13 @@
    "harness": 0,
    "failed_pkg": 0,
    "norm_fail": 6,
-   "test_excluded": 0
+   "test_excluded": 0,
+   "no_answer_range": 0
   },
+  "strip_fail": 0,
+  "non_go_fp": 0,
+  "raw_items": 160,
+  "norm_fail_ratio": 0.0375,
   "tp_lsp_resolved": 0,
   "truncated_any": false,
   "by_category_kind_origin": {
@@ -844,6 +1040,7 @@
   "macro_n": 29,
   "precision": 0.9933333333333333,
   "precision_normfail_as_fp": 0.9551282051282052,
+  "precision_not_in_package_as_fp": 0.9933333333333333,
   "excluded_from_precision": {
    "dynamic": 4,
    "ref": 0,
@@ -851,8 +1048,13 @@
    "harness": 0,
    "failed_pkg": 0,
    "norm_fail": 6,
-   "test_excluded": 0
+   "test_excluded": 0,
+   "no_answer_range": 0
   },
+  "strip_fail": 0,
+  "non_go_fp": 0,
+  "raw_items": 160,
+  "norm_fail_ratio": 0.0375,
   "tp_lsp_resolved": 0,
   "truncated_any": false,
   "by_category_kind_origin": {
@@ -877,6 +1079,7 @@
   "macro_n": 29,
   "precision": 0.9933333333333333,
   "precision_normfail_as_fp": 0.9551282051282052,
+  "precision_not_in_package_as_fp": 0.9933333333333333,
   "excluded_from_precision": {
    "dynamic": 4,
    "ref": 0,
@@ -884,8 +1087,13 @@
    "harness": 0,
    "failed_pkg": 0,
    "norm_fail": 6,
-   "test_excluded": 0
+   "test_excluded": 0,
+   "no_answer_range": 0
   },
+  "strip_fail": 0,
+  "non_go_fp": 0,
+  "raw_items": 160,
+  "norm_fail_ratio": 0.0375,
   "tp_lsp_resolved": 0,
   "truncated_any": false,
   "by_category_kind_origin": {
@@ -910,6 +1118,7 @@
   "macro_n": 29,
   "precision": 0.9933333333333333,
   "precision_normfail_as_fp": 0.9551282051282052,
+  "precision_not_in_package_as_fp": 0.9933333333333333,
   "excluded_from_precision": {
    "dynamic": 4,
    "ref": 0,
@@ -917,8 +1126,13 @@
    "harness": 0,
    "failed_pkg": 0,
    "norm_fail": 6,
-   "test_excluded": 0
+   "test_excluded": 0,
+   "no_answer_range": 0
   },
+  "strip_fail": 0,
+  "non_go_fp": 0,
+  "raw_items": 160,
+  "norm_fail_ratio": 0.0375,
   "tp_lsp_resolved": 0,
   "truncated_any": false,
   "by_category_kind_origin": {
@@ -986,6 +1200,402 @@
    "missed": []
   }
  },
+ "cgc|callers|A|tests": {
+  "functions": 40,
+  "truth_edges": 257,
+  "tp": 233,
+  "fp": 10,
+  "fn": 24,
+  "micro_recall": 0.9066147859922179,
+  "micro_recall_excl_largest": 0.8804347826086957,
+  "largest_fn": "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle",
+  "largest_truth": 73,
+  "macro_recall": 0.9124103065883888,
+  "macro_n": 40,
+  "precision": 0.9588477366255144,
+  "precision_normfail_as_fp": 0.9588477366255144,
+  "precision_not_in_package_as_fp": 0.9588477366255144,
+  "excluded_from_precision": {
+   "dynamic": 0,
+   "ref": 0,
+   "outside": 32,
+   "harness": 0,
+   "failed_pkg": 0,
+   "norm_fail": 0,
+   "test_excluded": 0,
+   "no_answer_range": 0
+  },
+  "strip_fail": 0,
+  "non_go_fp": 0,
+  "raw_items": 405,
+  "norm_fail_ratio": 0.0,
+  "tp_lsp_resolved": 0,
+  "truncated_any": false,
+  "by_category_kind_origin": {
+   "FP|CALLS|INFERRED": 6,
+   "FP|HEURISTIC_CALLS|AMBIGUOUS": 4,
+   "TP|CALLS|EXTRACTED": 47,
+   "TP|CALLS|INFERRED": 136,
+   "TP|HEURISTIC_CALLS|AMBIGUOUS": 50
+  }
+ },
+ "cgc|callers|A|notests": {
+  "functions": 40,
+  "truth_edges": 71,
+  "tp": 66,
+  "fp": 0,
+  "fn": 5,
+  "micro_recall": 0.9295774647887324,
+  "micro_recall_excl_largest": 0.9230769230769231,
+  "largest_fn": "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.inDoubtSettle.record",
+  "largest_truth": 6,
+  "macro_recall": 0.9211711711711712,
+  "macro_n": 37,
+  "precision": 1.0,
+  "precision_normfail_as_fp": 1.0,
+  "precision_not_in_package_as_fp": 1.0,
+  "excluded_from_precision": {
+   "dynamic": 0,
+   "ref": 0,
+   "outside": 0,
+   "harness": 0,
+   "failed_pkg": 0,
+   "norm_fail": 0,
+   "test_excluded": 322,
+   "no_answer_range": 0
+  },
+  "strip_fail": 0,
+  "non_go_fp": 0,
+  "raw_items": 405,
+  "norm_fail_ratio": 0.0,
+  "tp_lsp_resolved": 0,
+  "truncated_any": false,
+  "by_category_kind_origin": {
+   "TP|CALLS|EXTRACTED": 46,
+   "TP|CALLS|INFERRED": 9,
+   "TP|HEURISTIC_CALLS|AMBIGUOUS": 11
+  }
+ },
+ "cgc|callers|B|tests": {
+  "functions": 40,
+  "truth_edges": 269,
+  "tp": 244,
+  "fp": 19,
+  "fn": 25,
+  "micro_recall": 0.9070631970260223,
+  "micro_recall_excl_largest": 0.882051282051282,
+  "largest_fn": "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle",
+  "largest_truth": 74,
+  "macro_recall": 0.9124195624195623,
+  "macro_n": 40,
+  "precision": 0.9277566539923955,
+  "precision_normfail_as_fp": 0.9277566539923955,
+  "precision_not_in_package_as_fp": 0.9277566539923955,
+  "excluded_from_precision": {
+   "dynamic": 0,
+   "ref": 0,
+   "outside": 0,
+   "harness": 0,
+   "failed_pkg": 0,
+   "norm_fail": 0,
+   "test_excluded": 0,
+   "no_answer_range": 0
+  },
+  "strip_fail": 0,
+  "non_go_fp": 0,
+  "raw_items": 405,
+  "norm_fail_ratio": 0.0,
+  "tp_lsp_resolved": 0,
+  "truncated_any": false,
+  "by_category_kind_origin": {
+   "FP|CALLS|INFERRED": 6,
+   "FP|HEURISTIC_CALLS|AMBIGUOUS": 13,
+   "TP|CALLS|EXTRACTED": 51,
+   "TP|CALLS|INFERRED": 140,
+   "TP|HEURISTIC_CALLS|AMBIGUOUS": 53
+  }
+ },
+ "cgc|callers|B|notests": {
+  "functions": 40,
+  "truth_edges": 71,
+  "tp": 66,
+  "fp": 0,
+  "fn": 5,
+  "micro_recall": 0.9295774647887324,
+  "micro_recall_excl_largest": 0.9230769230769231,
+  "largest_fn": "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.inDoubtSettle.record",
+  "largest_truth": 6,
+  "macro_recall": 0.9211711711711712,
+  "macro_n": 37,
+  "precision": 1.0,
+  "precision_normfail_as_fp": 1.0,
+  "precision_not_in_package_as_fp": 1.0,
+  "excluded_from_precision": {
+   "dynamic": 0,
+   "ref": 0,
+   "outside": 0,
+   "harness": 0,
+   "failed_pkg": 0,
+   "norm_fail": 0,
+   "test_excluded": 322,
+   "no_answer_range": 0
+  },
+  "strip_fail": 0,
+  "non_go_fp": 0,
+  "raw_items": 405,
+  "norm_fail_ratio": 0.0,
+  "tp_lsp_resolved": 0,
+  "truncated_any": false,
+  "by_category_kind_origin": {
+   "TP|CALLS|EXTRACTED": 46,
+   "TP|CALLS|INFERRED": 9,
+   "TP|HEURISTIC_CALLS|AMBIGUOUS": 11
+  }
+ },
+ "cgc|callees|A|tests": {
+  "functions": 40,
+  "truth_edges": 149,
+  "tp": 141,
+  "fp": 38,
+  "fn": 8,
+  "micro_recall": 0.9463087248322147,
+  "micro_recall_excl_largest": 0.9444444444444444,
+  "largest_fn": "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.submit",
+  "largest_truth": 23,
+  "macro_recall": 0.9271542800028556,
+  "macro_n": 29,
+  "precision": 0.7877094972067039,
+  "precision_normfail_as_fp": 0.7877094972067039,
+  "precision_not_in_package_as_fp": 0.7877094972067039,
+  "excluded_from_precision": {
+   "dynamic": 8,
+   "ref": 0,
+   "outside": 1,
+   "harness": 0,
+   "failed_pkg": 0,
+   "norm_fail": 0,
+   "test_excluded": 0,
+   "no_answer_range": 0
+  },
+  "strip_fail": 0,
+  "non_go_fp": 0,
+  "raw_items": 259,
+  "norm_fail_ratio": 0.0,
+  "tp_lsp_resolved": 0,
+  "truncated_any": false,
+  "by_category_kind_origin": {
+   "FP|CALLS|EXTRACTED": 5,
+   "FP|CALLS|INFERRED": 9,
+   "FP|HEURISTIC_CALLS|AMBIGUOUS": 24,
+   "TP|CALLS|EXTRACTED": 97,
+   "TP|CALLS|INFERRED": 16,
+   "TP|HEURISTIC_CALLS|AMBIGUOUS": 28,
+   "dynamic|CALLS|INFERRED": 7,
+   "dynamic|HEURISTIC_CALLS|AMBIGUOUS": 1
+  }
+ },
+ "cgc|callees|A|notests": {
+  "functions": 40,
+  "truth_edges": 149,
+  "tp": 141,
+  "fp": 27,
+  "fn": 8,
+  "micro_recall": 0.9463087248322147,
+  "micro_recall_excl_largest": 0.9444444444444444,
+  "largest_fn": "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.submit",
+  "largest_truth": 23,
+  "macro_recall": 0.9271542800028556,
+  "macro_n": 29,
+  "precision": 0.8392857142857143,
+  "precision_normfail_as_fp": 0.8392857142857143,
+  "precision_not_in_package_as_fp": 0.8392857142857143,
+  "excluded_from_precision": {
+   "dynamic": 8,
+   "ref": 0,
+   "outside": 1,
+   "harness": 0,
+   "failed_pkg": 0,
+   "norm_fail": 0,
+   "test_excluded": 11,
+   "no_answer_range": 0
+  },
+  "strip_fail": 0,
+  "non_go_fp": 0,
+  "raw_items": 259,
+  "norm_fail_ratio": 0.0,
+  "tp_lsp_resolved": 0,
+  "truncated_any": false,
+  "by_category_kind_origin": {
+   "FP|CALLS|EXTRACTED": 5,
+   "FP|CALLS|INFERRED": 8,
+   "FP|HEURISTIC_CALLS|AMBIGUOUS": 14,
+   "TP|CALLS|EXTRACTED": 97,
+   "TP|CALLS|INFERRED": 16,
+   "TP|HEURISTIC_CALLS|AMBIGUOUS": 28,
+   "dynamic|CALLS|INFERRED": 7,
+   "dynamic|HEURISTIC_CALLS|AMBIGUOUS": 1,
+   "test_excluded|CALLS|INFERRED": 1,
+   "test_excluded|HEURISTIC_CALLS|AMBIGUOUS": 10
+  }
+ },
+ "cgc|callees|B|tests": {
+  "functions": 40,
+  "truth_edges": 149,
+  "tp": 141,
+  "fp": 38,
+  "fn": 8,
+  "micro_recall": 0.9463087248322147,
+  "micro_recall_excl_largest": 0.9444444444444444,
+  "largest_fn": "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.submit",
+  "largest_truth": 23,
+  "macro_recall": 0.9271542800028556,
+  "macro_n": 29,
+  "precision": 0.7877094972067039,
+  "precision_normfail_as_fp": 0.7877094972067039,
+  "precision_not_in_package_as_fp": 0.7877094972067039,
+  "excluded_from_precision": {
+   "dynamic": 8,
+   "ref": 0,
+   "outside": 1,
+   "harness": 0,
+   "failed_pkg": 0,
+   "norm_fail": 0,
+   "test_excluded": 0,
+   "no_answer_range": 0
+  },
+  "strip_fail": 0,
+  "non_go_fp": 0,
+  "raw_items": 259,
+  "norm_fail_ratio": 0.0,
+  "tp_lsp_resolved": 0,
+  "truncated_any": false,
+  "by_category_kind_origin": {
+   "FP|CALLS|EXTRACTED": 5,
+   "FP|CALLS|INFERRED": 9,
+   "FP|HEURISTIC_CALLS|AMBIGUOUS": 24,
+   "TP|CALLS|EXTRACTED": 97,
+   "TP|CALLS|INFERRED": 16,
+   "TP|HEURISTIC_CALLS|AMBIGUOUS": 28,
+   "dynamic|CALLS|INFERRED": 7,
+   "dynamic|HEURISTIC_CALLS|AMBIGUOUS": 1
+  }
+ },
+ "cgc|callees|B|notests": {
+  "functions": 40,
+  "truth_edges": 149,
+  "tp": 141,
+  "fp": 27,
+  "fn": 8,
+  "micro_recall": 0.9463087248322147,
+  "micro_recall_excl_largest": 0.9444444444444444,
+  "largest_fn": "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.submit",
+  "largest_truth": 23,
+  "macro_recall": 0.9271542800028556,
+  "macro_n": 29,
+  "precision": 0.8392857142857143,
+  "precision_normfail_as_fp": 0.8392857142857143,
+  "precision_not_in_package_as_fp": 0.8392857142857143,
+  "excluded_from_precision": {
+   "dynamic": 8,
+   "ref": 0,
+   "outside": 1,
+   "harness": 0,
+   "failed_pkg": 0,
+   "norm_fail": 0,
+   "test_excluded": 11,
+   "no_answer_range": 0
+  },
+  "strip_fail": 0,
+  "non_go_fp": 0,
+  "raw_items": 259,
+  "norm_fail_ratio": 0.0,
+  "tp_lsp_resolved": 0,
+  "truncated_any": false,
+  "by_category_kind_origin": {
+   "FP|CALLS|EXTRACTED": 5,
+   "FP|CALLS|INFERRED": 8,
+   "FP|HEURISTIC_CALLS|AMBIGUOUS": 14,
+   "TP|CALLS|EXTRACTED": 97,
+   "TP|CALLS|INFERRED": 16,
+   "TP|HEURISTIC_CALLS|AMBIGUOUS": 28,
+   "dynamic|CALLS|INFERRED": 7,
+   "dynamic|HEURISTIC_CALLS|AMBIGUOUS": 1,
+   "test_excluded|CALLS|INFERRED": 1,
+   "test_excluded|HEURISTIC_CALLS|AMBIGUOUS": 10
+  }
+ },
+ "cgc~calls_only|callers|A|tests": {
+  "functions": 40,
+  "truth_edges": 257,
+  "tp": 183,
+  "fp": 6,
+  "fn": 74,
+  "micro_recall": 0.7120622568093385,
+  "micro_recall_excl_largest": 0.6630434782608695,
+  "largest_fn": "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle",
+  "largest_truth": 73,
+  "macro_recall": 0.6585689823874755,
+  "macro_n": 40,
+  "precision": 0.9682539682539683,
+  "precision_normfail_as_fp": 0.9682539682539683,
+  "precision_not_in_package_as_fp": 0.9682539682539683,
+  "excluded_from_precision": {
+   "dynamic": 0,
+   "ref": 0,
+   "outside": 13,
+   "harness": 0,
+   "failed_pkg": 0,
+   "norm_fail": 0,
+   "test_excluded": 0,
+   "no_answer_range": 0
+  },
+  "strip_fail": 0,
+  "non_go_fp": 0,
+  "raw_items": 266,
+  "norm_fail_ratio": 0.0,
+  "tp_lsp_resolved": 0,
+  "truncated_any": false,
+  "by_category_kind_origin": {
+   "FP|CALLS|INFERRED": 6,
+   "TP|CALLS|EXTRACTED": 47,
+   "TP|CALLS|INFERRED": 136
+  }
+ },
+ "cgc~extracted_only|callers|A|tests": {
+  "functions": 40,
+  "truth_edges": 257,
+  "tp": 47,
+  "fp": 0,
+  "fn": 210,
+  "micro_recall": 0.1828793774319066,
+  "micro_recall_excl_largest": 0.2554347826086957,
+  "largest_fn": "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle",
+  "largest_truth": 73,
+  "macro_recall": 0.5171428571428571,
+  "macro_n": 40,
+  "precision": 1.0,
+  "precision_normfail_as_fp": 1.0,
+  "precision_not_in_package_as_fp": 1.0,
+  "excluded_from_precision": {
+   "dynamic": 0,
+   "ref": 0,
+   "outside": 4,
+   "harness": 0,
+   "failed_pkg": 0,
+   "norm_fail": 0,
+   "test_excluded": 0,
+   "no_answer_range": 0
+  },
+  "strip_fail": 0,
+  "non_go_fp": 0,
+  "raw_items": 56,
+  "norm_fail_ratio": 0.0,
+  "tp_lsp_resolved": 0,
+  "truncated_any": false,
+  "by_category_kind_origin": {
+   "TP|CALLS|EXTRACTED": 47
+  }
+ },
  "criterion2": {
   "gortex_only_edges": 4,
   "distinct_callees": 1,
@@ -1015,6 +1625,1488 @@
    [
     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.cancellationOnly",
     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.cancellationOnly"
+   ]
+  ]
+ },
+ "no_answer_range": {
+  "A": {
+   "count": 61,
+   "files": [
+    "internal/console/templates.go",
+    "internal/console/templates_exit_quarantine.go",
+    "internal/console/templates_optimization.go",
+    "internal/console/templates_orders.go",
+    "internal/console/templates_overview.go",
+    "internal/console/templates_portfolio.go",
+    "internal/console/templates_position_policy.go",
+    "internal/console/templates_settings.go",
+    "internal/console/templates_signals.go",
+    "internal/continuationlane/types.go",
+    "internal/domain/models.go",
+    "internal/domain/mutation.go",
+    "internal/exitpolicy/doc.go",
+    "internal/export/doc.go",
+    "internal/journal/a201_fill_applied.go",
+    "internal/journal/core_domain.go",
+    "internal/journal/execution_contract.go",
+    "internal/journal/policy_snapshot.go",
+    "internal/journal/protection_orders.go",
+    "internal/performance/race_disabled_test.go",
+    "internal/position/doc.go",
+    "internal/replay/doc.go",
+    "internal/trading/result.go",
+    "internal/weeklyvaluelane/types.go",
+    "openspec/changes/a087-a-protective-exit-is-a-market-order/analysis/intents-price-null/census.go",
+    "openspec/changes/a087-a-protective-exit-is-a-market-order/analysis/intents-price-null/flow.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-8.5-2026-10/_codex-r2/A-no-record.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-8.5-2026-10/_codex-r2/A-threshold-plus-one.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-8.5-2026-10/_codex-r2/B-post-B11.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-8.5-2026-10/_codex-r2/B-post-B14.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-8.5-2026-10/_codex-r2/B-post-reader.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-8.5-2026-10/_codex-r2/B-pre-B11.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-8.5-2026-10/_codex-r2/B-pre-B14.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-8.5-2026-10/_codex-r2/B-pre-reader.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-8.5-2026-10/_codex-r2/B1-drop-protection-floor.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-8.5-2026-10/_codex-r2/B1-empty-failures.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-8.5-2026-10/_codex-r2/review_a_test.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-8.5-2026-10/_codex-r2/review_b1_io_test.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-8.5-2026-10/_codex-r2/review_b1_test.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-8.5-2026-10/_codex-r2/review_b2_test.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-8.5-2026-10/_codex-r2/review_downstream_test.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-8.5-2026-10/_codex-r2/review_io_test.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-shadow-freeze-2026-10/_codex/experiments/census_test.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-shadow-freeze-2026-10/_codex/recheck/census_test.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-shadow-freeze-2026-10/_codex/recheck/strategyshadow/shadow.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-shadow-freeze-2026-10/_codex/recheck3/census_v2_test.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-shadow-freeze-2026-10/_codex/recheck3/census_v3_test.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-shadow-freeze-2026-10/_codex/recheck4/extract_go_ast.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-shadow-freeze-2026-10/_codex/recheck4/review_test.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-shadow-freeze-2026-10/_codex/recheck5/extract_go_ast.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-shadow-freeze-2026-10/_codex/recheck5/review_test.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-shadow-freeze-2026-10/_codex/recheck6/extract_go_ast.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-shadow-freeze-2026-10/_codex/recheck6/review_test.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-shadow-freeze-2026-10/_codex/sketches/internal/app/engine/review_shadow_sketch_test.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-shadow-freeze-2026-10/_codex/sketches/internal/strategyprojectionrpc/review_shadow_sketch_test.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-shadow-freeze-2026-10/_codex/sketches/internal/strategyrouter/review_shadow_sketch_test.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-shadow-freeze-2026-10/_codex/sketches/internal/strategyworker/review_shadow_sketch_test.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-shadow-freeze-2026-10/_codex/sketches/tools/logic-map/review_shadow_evidence_test.go",
+    "openspec/changes/archive/2026-10-13-a131-no-account-in-any-log/analysis/harness/account_census.go",
+    "openspec/changes/archive/2026-10-18-a157-first-leg-binding-before-sizing/analysis/harness/_funcsha/main.go",
+    "openspec/changes/archive/2026-11-25-a168-verify-read-decode-hardening/analysis/measure/decode_ambiguity.go"
+   ]
+  },
+  "B": {
+   "count": 61,
+   "files": [
+    "internal/console/templates.go",
+    "internal/console/templates_exit_quarantine.go",
+    "internal/console/templates_optimization.go",
+    "internal/console/templates_orders.go",
+    "internal/console/templates_overview.go",
+    "internal/console/templates_portfolio.go",
+    "internal/console/templates_position_policy.go",
+    "internal/console/templates_settings.go",
+    "internal/console/templates_signals.go",
+    "internal/continuationlane/types.go",
+    "internal/domain/models.go",
+    "internal/domain/mutation.go",
+    "internal/exitpolicy/doc.go",
+    "internal/export/doc.go",
+    "internal/journal/a201_fill_applied.go",
+    "internal/journal/core_domain.go",
+    "internal/journal/execution_contract.go",
+    "internal/journal/policy_snapshot.go",
+    "internal/journal/protection_orders.go",
+    "internal/performance/race_disabled_test.go",
+    "internal/position/doc.go",
+    "internal/replay/doc.go",
+    "internal/trading/result.go",
+    "internal/weeklyvaluelane/types.go",
+    "openspec/changes/a087-a-protective-exit-is-a-market-order/analysis/intents-price-null/census.go",
+    "openspec/changes/a087-a-protective-exit-is-a-market-order/analysis/intents-price-null/flow.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-8.5-2026-10/_codex-r2/A-no-record.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-8.5-2026-10/_codex-r2/A-threshold-plus-one.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-8.5-2026-10/_codex-r2/B-post-B11.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-8.5-2026-10/_codex-r2/B-post-B14.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-8.5-2026-10/_codex-r2/B-post-reader.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-8.5-2026-10/_codex-r2/B-pre-B11.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-8.5-2026-10/_codex-r2/B-pre-B14.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-8.5-2026-10/_codex-r2/B-pre-reader.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-8.5-2026-10/_codex-r2/B1-drop-protection-floor.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-8.5-2026-10/_codex-r2/B1-empty-failures.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-8.5-2026-10/_codex-r2/review_a_test.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-8.5-2026-10/_codex-r2/review_b1_io_test.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-8.5-2026-10/_codex-r2/review_b1_test.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-8.5-2026-10/_codex-r2/review_b2_test.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-8.5-2026-10/_codex-r2/review_downstream_test.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-8.5-2026-10/_codex-r2/review_io_test.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-shadow-freeze-2026-10/_codex/experiments/census_test.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-shadow-freeze-2026-10/_codex/recheck/census_test.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-shadow-freeze-2026-10/_codex/recheck/strategyshadow/shadow.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-shadow-freeze-2026-10/_codex/recheck3/census_v2_test.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-shadow-freeze-2026-10/_codex/recheck3/census_v3_test.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-shadow-freeze-2026-10/_codex/recheck4/extract_go_ast.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-shadow-freeze-2026-10/_codex/recheck4/review_test.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-shadow-freeze-2026-10/_codex/recheck5/extract_go_ast.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-shadow-freeze-2026-10/_codex/recheck5/review_test.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-shadow-freeze-2026-10/_codex/recheck6/extract_go_ast.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-shadow-freeze-2026-10/_codex/recheck6/review_test.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-shadow-freeze-2026-10/_codex/sketches/internal/app/engine/review_shadow_sketch_test.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-shadow-freeze-2026-10/_codex/sketches/internal/strategyprojectionrpc/review_shadow_sketch_test.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-shadow-freeze-2026-10/_codex/sketches/internal/strategyrouter/review_shadow_sketch_test.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-shadow-freeze-2026-10/_codex/sketches/internal/strategyworker/review_shadow_sketch_test.go",
+    "openspec/changes/archive/2026-10-04-a112-run-four-strategy-families-independently/analysis/review-shadow-freeze-2026-10/_codex/sketches/tools/logic-map/review_shadow_evidence_test.go",
+    "openspec/changes/archive/2026-10-13-a131-no-account-in-any-log/analysis/harness/account_census.go",
+    "openspec/changes/archive/2026-10-18-a157-first-leg-binding-before-sizing/analysis/harness/_funcsha/main.go",
+    "openspec/changes/archive/2026-11-25-a168-verify-read-decode-hardening/analysis/measure/decode_ambiguity.go"
+   ]
+  }
+ },
+ "axisA": {
+  "cgc": {
+   "gortex_only_edges": 24,
+   "distinct_callees": 6,
+   "edges": [
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/cmd/tossctl.engineRuntime",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.Context.ExitObserver"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.clearTheSymbol",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/execgw.Issuer.IssueReduction"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.handleExternalBuy",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/execgw.Issuer.IssueReduction"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.TestA193ACancelledContextIsNeverRecorded",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.inDoubtSettle.record"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA090R17TheEngineAssemblyPassesTheDedicatedLoggerThrough",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.Context.ExitObserver"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA091TheProductionAssemblyReadsTheLoadedSwitch",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.Context.ExitObserver"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA092ExitObserverGetsRecordOnlyAlertPaths",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.Context.ExitObserver"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA092TheExitObserverOverridesACallersSyncAlertPath",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.Context.ExitObserver"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA094TheExitObserverRecordsCriticalsThroughTheNotifier",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.Context.ExitObserver"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA129TheEngineAssemblyPassesTheExitOrderLoggerThrough",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.Context.ExitObserver"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA163TheAssembledObserverWritesItsLinesToTheDedicatedLogger",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.Context.ExitObserver"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA163TheProductionAssemblyReadsTheLoadedToggle",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.Context.ExitObserver"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA198TheProductionAssemblyCancelsTheWorkingBuyAndPlacesTheStop",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.Context.ExitObserver"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA199AStaleAttestationStartsExitOnly",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.Context.ExitObserver"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA218TheProductionAssemblyReadsTheLoadedToggleAndOwnsTheHandle",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.Context.ExitObserver"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA225ProductionWiringFillsTheSellableReader",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.Context.ExitObserver"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestProductionGuardianUsesConfiguredUSDLimitsAndReachesExitObserver",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.Context.ExitObserver"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestTheExitObserverIsUnavailableWithoutAVerifiedGate",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.Context.ExitObserver"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.a199Stack.exitLoop",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.Context.ExitObserver"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Journal.RecoverPending",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestASinglePopulationNeedsNoCaveat",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.SegmentedAggregates.Note"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestMixedAggregatesCarryBothSampleCounts",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.SegmentedAggregates.Note"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.WithSendTracker",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.SendTracker.set"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/reconcile_test.TestPriorTradingDayLineageCannotMakeRecoveryComparisonFalseClean",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ]
+   ],
+   "cgc_only_edges": [
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.cancellationOnly",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.cancellationOnly"
+    ]
+   ],
+   "precision": 0.9588477366255144,
+   "precision_not_in_package_as_fp": 0.9588477366255144,
+   "precision_normfail_as_fp": 0.9588477366255144,
+   "norm_fail_ratio": 0.0
+  },
+  "cgc~calls_only": {
+   "gortex_only_edges": 74,
+   "distinct_callees": 19,
+   "edges": [
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/cmd/tossctl.engineRuntime",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.Context.ExitObserver"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.ObserveOnce",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.endExitOrderCycle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.ObserveOnce",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.recordGivebackMarks"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.clearTheSymbol",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/execgw.Issuer.IssueReduction"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.endExitOrderCycle",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.runExternalBuyStage"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.handleExternalBuy",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/execgw.Issuer.IssueReduction"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.submit",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.capAtSellable"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.submit",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.noteExitOrder"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.submit",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.noteExternalBuyBlock"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.TestA193ACancelledContextIsNeverRecorded",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.inDoubtSettle.record"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.TestA225ATakeProfitConsumesTheMemoryButIsNotCapped",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.capAtSellable"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.TestA225TheCapKeepsTheJudgedQuantityOutsideItsRule",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.capAtSellable"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.TestA225TheCapUsesTheMemoryOnce",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.capAtSellable"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.Tracer.Run",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.ObserveOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA090R17TheEngineAssemblyPassesTheDedicatedLoggerThrough",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.Context.ExitObserver"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA091TheProductionAssemblyReadsTheLoadedSwitch",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.Context.ExitObserver"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA092ExitObserverGetsRecordOnlyAlertPaths",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.Context.ExitObserver"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA092TheExitObserverOverridesACallersSyncAlertPath",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.Context.ExitObserver"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA094TheExitObserverRecordsCriticalsThroughTheNotifier",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.Context.ExitObserver"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA129TheEngineAssemblyPassesTheExitOrderLoggerThrough",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.Context.ExitObserver"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA163TheAssembledObserverWritesItsLinesToTheDedicatedLogger",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.Context.ExitObserver"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA163TheProductionAssemblyReadsTheLoadedToggle",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.Context.ExitObserver"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA198TheProductionAssemblyCancelsTheWorkingBuyAndPlacesTheStop",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.Context.ExitObserver"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA199AStaleAttestationStartsExitOnly",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.Context.ExitObserver"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA218TheProductionAssemblyReadsTheLoadedToggleAndOwnsTheHandle",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.Context.ExitObserver"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA225ProductionWiringFillsTheSellableReader",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.Context.ExitObserver"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestAnAdoptedPositionIsNotReportedUnmanaged",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.ObserveOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestAnAdoptedWinnerRatchetsFromTheAdoptionPrice",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.ObserveOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestProductionGuardianUsesConfiguredUSDLimitsAndReachesExitObserver",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.Context.ExitObserver"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestTheCostBasisDoesNotChangeTheFirstJudgement",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.ObserveOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestTheExitObserverIsUnavailableWithoutAVerifiedGate",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.Context.ExitObserver"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestTheFirstObservationAfterAdoptionAppliesTheRatchetNormally",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.ObserveOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.a199Stack.exitLoop",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.Context.ExitObserver"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy.validateRecoverySnapshot",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy.Action.Orderable"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.DispatchVerified",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Journal.RecoverPending",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestA165ConfirmedCancelAfterLatchRequiresRecordedAfterTheLatch",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestA165ConfirmedCancelAfterLatchUsesTheLatchScopeAndOneOwner",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestA197APlaceWithTheSameNumberIsNotAnIssuedCancel",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Journal.ExternalCancelIssued"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestA197AnIssuedCancelIsFoundRegardlessOfStateAndDay",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Journal.ExternalCancelIssued"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestABackfillRecoversTheGapAndRefusesToRewriteIt",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Journal.BackfillTradeOutcome"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestAPartlyEngineSoldAdoptedPositionFreezesNothing",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Journal.BackfillTradeOutcome"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestASinglePopulationNeedsNoCaveat",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.SegmentedAggregates.Note"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestAnAdoptedPositionWithNoEngineSellFreezesNothing",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Journal.BackfillTradeOutcome"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestConfirmedCancelDoesNotBecomeASecondOrderOwner",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestIllegalTransitionIsRejectedByTheJournal",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestMixedAggregatesCarryBothSampleCounts",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.SegmentedAggregates.Note"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestMutationsDispatchedSinceSeesOnlyRealOtherTraffic",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestPendingAttempts",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestRecoverPendingAppliesRestartRules",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestUnresolvedInDoubtIsOperatorOnly",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.WithSendTracker",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.SendTracker.set"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.a165Confirm",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.Controller.PlanFill",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.validExpireDate"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.Controller.Replace",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.Repository.MarkReplaceActive"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.TestConcurrentRegisterDispatchesOnceAndLoserCannotOpenEntry",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.Controller.EntryAllowed"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.TestControllerArmAndFlattenDeadlineFailuresStayFailClosed",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.Controller.EntryAllowed"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.TestControllerCreateResponseLossLatchesEntryAndRecoversByClientIdentity",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.Controller.EntryAllowed"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.TestControllerPersistsCreateBeforeDispatchAndArmsWithinDeadline",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.Controller.EntryAllowed"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.TestCrashWindowUnknownDispatchRequiresExactlyOneCanonicalBrokerRow",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.Controller.EntryAllowed"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.TestCrashWindowsRecoverDurableCreateAndRepeatedReplaceIdentity",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.Controller.EntryAllowed"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.TestExpiryIsExactAcrossCreateRecoverAndReconcile",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.Controller.EntryAllowed"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.TestFlattenUsesInternalStartAndSharedAbsoluteTwoSecondDeadline",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.Controller.EntryAllowed"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.TestNewControllerNeverOpensUntilBoundedAuthoritativeInventoryIsClean",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.Controller.EntryAllowed"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.TestRecoverAndFlattenBrokerWaitsAreBoundedAndStayClosed",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.Controller.EntryAllowed"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.TestRecoverMissingOrTerminalUntriggeredStaysReconcileAndClosed",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.Controller.EntryAllowed"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.TestRegisterErrorsAndBrokerWaitStayFailClosedWithDeadline",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.Controller.EntryAllowed"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.TestRegisterUsesPersistedFillTimeInsteadOfCallerDeadlineAuthority",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.Controller.EntryAllowed"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.TestReplaceResponseLossRecoversOnlyTheExactNewIdentity",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.Controller.EntryAllowed"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.TestRepositoryEventSpecificMethodsPreserveLineage",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.Repository.MarkReplaceActive"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.TestRepositoryStaleRetryCannotMasqueradeAsDifferentEventKind",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.Repository.MarkReplaceActive"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.TestRestartKeepsEntryClosedUntilEverySagaIsExactlyRecovered",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.Controller.EntryAllowed"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.TestRestartRecoverAndReconcileIgnoreOnlyExactRetiredReplaceLineage",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.Controller.EntryAllowed"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/reconcile_test.TestPriorTradingDayLineageCannotMakeRecoveryComparisonFalseClean",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ]
+   ],
+   "cgc_only_edges": [
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.cancellationOnly",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.cancellationOnly"
+    ]
+   ],
+   "precision": 0.9682539682539683,
+   "precision_not_in_package_as_fp": 0.9682539682539683,
+   "precision_normfail_as_fp": 0.9682539682539683,
+   "norm_fail_ratio": 0.0
+  },
+  "cgc~extracted_only": {
+   "gortex_only_edges": 210,
+   "distinct_callees": 21,
+   "edges": [
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/cmd/tossctl.engineRuntime",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.Context.ExitObserver"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.Context.ManualBuyRefresher",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/execgw.RiskGuardian.ManualBuyBoard"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.ObserveOnce",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.endExitOrderCycle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.ObserveOnce",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.recordGivebackMarks"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.clearTheSymbol",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/execgw.Issuer.IssueReduction"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.endExitOrderCycle",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.runExternalBuyStage"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.handleExternalBuy",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/execgw.Issuer.IssueReduction"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.pickExternalBuyTarget",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Journal.ExternalCancelIssued"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.submit",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.capAtSellable"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.submit",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.noteExitOrder"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.submit",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.noteExternalBuyBlock"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.TestA135AlertCarriesNoAccount",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.attestationWatch.checkOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.TestA135FailedRecordIsRetried",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.attestationWatch.checkOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.TestA135InvalidStatesAreRemindedDaily",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.attestationWatch.checkOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.TestA135NotificationsOffNeverRaisesCritical",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.attestationWatch.checkOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.TestA135NotifyPanicIsNotRecovered",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.attestationWatch.checkOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.TestA135RenewalResetsAndScopeLossIsImmediate",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.attestationWatch.checkOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.TestA135SameStageOnANewAttestationIsAnnouncedAgain",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.attestationWatch.checkOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.TestA135UnreadableAlertCarriesNoAccountOrPath",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.attestationWatch.checkOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.TestA135WatchAnnouncesEachStageOnce",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.attestationWatch.checkOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.TestA193ACancelledContextIsNeverRecorded",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.inDoubtSettle.record"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.TestA196ImminentProofNoticeTellsTheProofDeadline",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.attestationWatch.checkOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.TestA196NewAlertsCarryNoAccount",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.attestationWatch.checkOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.TestA196NewSupervisedProofRestartsTheCount",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.attestationWatch.checkOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.TestA196NotificationsOffDowngradesOverdue",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.attestationWatch.checkOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.TestA196OverdueIsCriticalOncePerDay",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.attestationWatch.checkOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.TestA196ProofDeadlineGovernsTheDayCount",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.attestationWatch.checkOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.TestA196RecurrenceAfterRecoveryReachesTheRealOutbox",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.attestationWatch.checkOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.TestA196RefusalTellsTheConsequenceFirst",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.attestationWatch.checkOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.TestA196RejectionAfterAHealthyFileIsAnnouncedAgain",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.attestationWatch.checkOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.TestA196RejectionDayIsTheKSTDate",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.attestationWatch.checkOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.TestA196RestartedWatchStartsANewRejectionEpisode",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.attestationWatch.checkOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.TestA196ReverifyRemedyTellsTheEngineMustStop",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.attestationWatch.checkOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.TestA196SameProofReissueIsNotAnnouncedAgain",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.attestationWatch.checkOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.TestA196ScopeLossOncePerDayAcrossReissues",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.attestationWatch.checkOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.TestA196ScopeLossThenExpiryAreTwoAlerts",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.attestationWatch.checkOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.TestA196ScopeLossWordingFollowsTheMissingKind",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.attestationWatch.checkOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.TestA196WithoutSupervisedProofCountsTheExpiry",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.attestationWatch.checkOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.TestA199AHealthyFileOnANormalEngineSaysNothing",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.attestationWatch.checkOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.TestA199AHealthyFileOnAnExitOnlyEngineIsAnnouncedOncePerDay",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.attestationWatch.checkOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.TestA199ANoticeOnAnExitOnlyEngineCarriesTheRecoveryAndIsNotDoubled",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.attestationWatch.checkOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.TestA199AnExitOnlyEngineAddsOneSentenceToTheStageAlert",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.attestationWatch.checkOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.TestA199DayCountAndOverdueNoticesTellTheExitOnlyConsequence",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.attestationWatch.checkOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.TestA199StaleStagesTellTheExitOnlyConsequence",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.attestationWatch.checkOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.TestA199TheWatchForecastFollowsTheEvidenceAndAHealthyFileReadsNoLedger",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.attestationWatch.checkOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.TestA199TheWatchTellsARefusalForAStaleFileWithoutAnEngineOrder",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.attestationWatch.checkOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.TestA225ATakeProfitConsumesTheMemoryButIsNotCapped",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.capAtSellable"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.TestA225TheCapKeepsTheJudgedQuantityOutsideItsRule",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.capAtSellable"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.TestA225TheCapUsesTheMemoryOnce",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.capAtSellable"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.Tracer.Run",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.ObserveOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.a094ThawEngine",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.a193Fixture.engineCancel",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA090R17TheEngineAssemblyPassesTheDedicatedLoggerThrough",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.Context.ExitObserver"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA091AShutdownBetweenJudgementAndRecordStillRecords",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.ObserveOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA091AShutdownLeavesOnlyALine",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.ObserveOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA091OnlyACancellationOnlyFailureIsSuppressed",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.ObserveOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA091ShutdownWaitsForTheReportWithoutADeadline",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.ObserveOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA091TheProductionAssemblyReadsTheLoadedSwitch",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.Context.ExitObserver"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA092ExitObserverGetsRecordOnlyAlertPaths",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.Context.ExitObserver"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA092TheExitObserverOverridesACallersSyncAlertPath",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.Context.ExitObserver"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA094AYesterdaysCancelDoesNotHoldTodaysReusedOrder",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA094AnEpisodeIsOneRowAcrossRestarts",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.ObserveOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA094TheCloseWaitEpisodeIsOneRowAcrossRestarts",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.ObserveOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA094TheExitObserverRecordsCriticalsThroughTheNotifier",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.Context.ExitObserver"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA094TwoStreaksAtTheSameInstantAreTwoEpisodes",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.ObserveOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA110ChangingReconcileDisputesDoNotSuppressAnUncoveredAdoption",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.ObserveOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA111AutomaticallyAdoptedCommonLadderEvaluatesItsUnchangedFirstQuote",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.ObserveOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA111FallbackObservationSourceIsDurableAndRestartMonotone",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.ObserveOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA111LeaseIsRecheckedAtTheRecordOrRefreshBoundary",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.ObserveOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA129TheEngineAssemblyPassesTheExitOrderLoggerThrough",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.Context.ExitObserver"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA163TheAssembledObserverWritesItsLinesToTheDedicatedLogger",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.Context.ExitObserver"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA163TheAssembledObserverWritesItsLinesToTheDedicatedLogger",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.ObserveOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA163TheProductionAssemblyReadsTheLoadedToggle",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.Context.ExitObserver"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA166FullTakeProfitCancelIsNormal",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.ObserveOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA192TheReleaseLogCarriesNoAccountOrderQuantityOrPrice",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA197ACancelledCycleRunsNoStage",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.ObserveOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA198TheProductionAssemblyCancelsTheWorkingBuyAndPlacesTheStop",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.Context.ExitObserver"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA198TheProductionAssemblyCancelsTheWorkingBuyAndPlacesTheStop",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.ObserveOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA199AStaleAttestationStartsExitOnly",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.Context.ExitObserver"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA208FloorOnlyAdoptedPositionNeverTakesProfit",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.ObserveOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA218TheProductionAssemblyReadsTheLoadedToggleAndOwnsTheHandle",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.Context.ExitObserver"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA221AReJudgementErrorIsTheCycleError",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA221AnOrderWithoutTerminalEvidenceIsNotCleared",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA225ProductionWiringFillsTheSellableReader",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.Context.ExitObserver"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestAnAdoptedPositionIsNotReportedUnmanaged",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.ObserveOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestAnAdoptedWinnerRatchetsFromTheAdoptionPrice",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.ObserveOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestAnArmedProposalIsNotProposedTwiceAfterARestart",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.ObserveOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestCorruptPositionAlertCannotDelayAnotherEmergencyExit",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.ObserveOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestExitObserverConcurrentSameQuoteArmsAndMutatesOnce",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.ObserveOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestProductionGuardianUsesConfiguredUSDLimitsAndReachesExitObserver",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.Context.ExitObserver"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestTheCostBasisDoesNotChangeTheFirstJudgement",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.ObserveOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestTheExitObserverIsUnavailableWithoutAVerifiedGate",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.Context.ExitObserver"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestTheFirstObservationAfterAdoptionAppliesTheRatchetNormally",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.ObserveOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.a091OrderableActions",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy.Action.Orderable"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.a092ObserveWithin",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.ObserveOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.a094SeedOrphanProposal",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.a098MeasureRefusingCycle",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.ObserveOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.a124MeasureCycleBesideAJudgingExecutor",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.ObserveOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.a198WorkingOrder",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.a198WorkingOrderOn",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.a199Stack.exitLoop",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.Context.ExitObserver"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.a201World.confirm",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.a207Arms",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy.Action.Orderable"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.a219USEntry",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.a223USScaleIn",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.a225Broker.Place",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.a225CapBroker.Place",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.a225RecordWorkingSell",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.e2eStack.entry",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.e2eStack.entryAs",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.e2eStack.observe",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.ObserveOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.exitHarness.a094RecordCancelOn",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.exitHarness.a094RecordSell",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.exitHarness.a094SellAttemptOn",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.exitHarness.observe",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.ObserveOnce"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.exitHarness.place",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.exitHarness.recordSubmittedSell",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.journalMutationSubmitter.Place",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/execgw.Gateway.refuse",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/execgw.Gateway.refusePreparedClaimedStrategyPreTransport",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/execgw.a166CheckActionCoverage",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy.Action.Orderable"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/execgw_test.TestA136AManualBuyOutsideTheEngineCountsTowardTheDay",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/execgw.RiskGuardian.ManualBuyBoard"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/execgw_test.TestA136IssueEntryRefusesWhenForeignManualBuysCannotBeConverted",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/execgw.RiskGuardian.ManualBuyBoard"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/execgw_test.TestAnUnsentMutationDoesNotContaminate",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/execgw_test.TestContaminatedWindowParksInsteadOfFailing",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/execgw_test.a165DriveConfirmed",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/execgw_test.exitDecision",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/execgw.Issuer.IssueReduction"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy.EvaluateLadderSnapshot",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy.Action.Orderable"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy.EvaluateRatchetSnapshot",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy.Action.Orderable"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy.validateRecoverySnapshot",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy.Action.Orderable"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy_test.TestOnlyOrderableActionsReachTheSubmissionPath",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy.Action.Orderable"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/filldetect_test.recordConfirmedA191Sell",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/filldetect_test.recordConfirmedLedgerOrder",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/filldetect_test.recordConfirmedMarketSell",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/flatten.Saga.decisionFor",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/execgw.Issuer.IssueReduction"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.DispatchVerified",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Journal.ExitProposalForIntent",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy.Action.Orderable"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Journal.RecoverPending",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestA087LiveOrdersForSymbolReadsANullPriceAsEmpty",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestA094TheConfirmedCancelOfAnOrderIsScoped",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestA136ABuyProvenToHaveFilledNothingDropsOut",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestA165ConfirmedCancelAfterLatchRequiresRecordedAfterTheLatch",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestA165ConfirmedCancelAfterLatchUsesTheLatchScopeAndOneOwner",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestA197APlaceWithTheSameNumberIsNotAnIssuedCancel",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Journal.ExternalCancelIssued"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestA197AnIssuedCancelIsFoundRegardlessOfStateAndDay",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Journal.ExternalCancelIssued"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestABackfillRecoversTheGapAndRefusesToRewriteIt",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Journal.BackfillTradeOutcome"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestAPartlyEngineSoldAdoptedPositionFreezesNothing",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Journal.BackfillTradeOutcome"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestASinglePopulationNeedsNoCaveat",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.SegmentedAggregates.Note"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestAnAdoptedPositionWithNoEngineSellFreezesNothing",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Journal.BackfillTradeOutcome"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestAttemptTransitionsAppendHistory",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestConfirmedCancelDoesNotBecomeASecondOrderOwner",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestDecisionBindingIsImmutableAcrossTransitions",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestDirectLegacyBlankSnapshotIsNotAWildcardAcrossReusedDays",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestIllegalTransitionIsRejectedByTheJournal",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestLiveOrdersForSymbolKeepsAReusedCurrentDayOrderAfterThePriorDayTerminal",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestLiveOrdersForSymbolUsesLegacyTerminalOnlyWithinItsMarket",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestMixedAggregatesCarryBothSampleCounts",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.SegmentedAggregates.Note"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestMutationsDispatchedSinceSeesOnlyRealOtherTraffic",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestNetPositionsJoinsReusedOrderIDOnlyWithinCanonicalScope",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestNotDispatchedReleasesInTheSameTransaction",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestOrderIDLatestDayPartitionKeepsBothMarketsInTheSameAccount",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestPendingAttempts",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestRecoverPendingAppliesRestartRules",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestScopedTerminalStateDoesNotHideAnotherAccountsLiveReusedOrder",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestSettleRequiresTerminalState",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestTrackedAndLiveOrdersAllowReusedIDInDifferentSymbolAndSideScopes",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestTrackedAndLiveOrdersKeepTwoNonterminalReusedTradingDays",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestTrackedFillOrdersIncludesConfirmedAttemptsNotYetObserved",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestTrackedFillOrdersScopeReusedLineageEndpointByAccount",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestTrackedFillOrdersScopeReusedOrderIDsByAccount",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestTrackedFillOrdersSelectLatestTradingDayWhenAnAccountReusesAnOrderID",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestUnresolvedInDoubtIsOperatorOnly",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.WithSendTracker",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.SendTracker.set"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.a087ConfirmSell",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.a087ProtectiveSellState",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.a094SellAttempt",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.a130BackfillFixture",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Journal.BackfillTradeOutcome"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.a165Confirm",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.a192ConfirmOrder",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.place",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.prepareStrategyMutation",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.recordConfirmedFillOrderScopeQuantity",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.validateProposal",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy.Action.Orderable"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.Controller.PlanFill",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.validExpireDate"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.Controller.Replace",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.Repository.MarkReplaceActive"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.TestConcurrentRegisterDispatchesOnceAndLoserCannotOpenEntry",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.Controller.EntryAllowed"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.TestControllerArmAndFlattenDeadlineFailuresStayFailClosed",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.Controller.EntryAllowed"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.TestControllerCreateResponseLossLatchesEntryAndRecoversByClientIdentity",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.Controller.EntryAllowed"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.TestControllerPersistsCreateBeforeDispatchAndArmsWithinDeadline",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.Controller.EntryAllowed"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.TestCrashWindowUnknownDispatchRequiresExactlyOneCanonicalBrokerRow",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.Controller.EntryAllowed"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.TestCrashWindowsRecoverDurableCreateAndRepeatedReplaceIdentity",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.Controller.EntryAllowed"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.TestExpiryIsExactAcrossCreateRecoverAndReconcile",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.Controller.EntryAllowed"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.TestFlattenUsesInternalStartAndSharedAbsoluteTwoSecondDeadline",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.Controller.EntryAllowed"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.TestNewControllerNeverOpensUntilBoundedAuthoritativeInventoryIsClean",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.Controller.EntryAllowed"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.TestRecoverAndFlattenBrokerWaitsAreBoundedAndStayClosed",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.Controller.EntryAllowed"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.TestRecoverMissingOrTerminalUntriggeredStaysReconcileAndClosed",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.Controller.EntryAllowed"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.TestRegisterErrorsAndBrokerWaitStayFailClosedWithDeadline",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.Controller.EntryAllowed"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.TestRegisterUsesPersistedFillTimeInsteadOfCallerDeadlineAuthority",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.Controller.EntryAllowed"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.TestReplaceResponseLossRecoversOnlyTheExactNewIdentity",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.Controller.EntryAllowed"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.TestRepositoryEventSpecificMethodsPreserveLineage",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.Repository.MarkReplaceActive"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.TestRepositoryStaleRetryCannotMasqueradeAsDifferentEventKind",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.Repository.MarkReplaceActive"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.TestRestartKeepsEntryClosedUntilEverySagaIsExactlyRecovered",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.Controller.EntryAllowed"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.TestRestartRecoverAndReconcileIgnoreOnlyExactRetiredReplaceLineage",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/protection.Controller.EntryAllowed"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/reconcile_test.TestAnotherAccountsLiveOrderCannotEnterThisAccountsLocalState",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/reconcile_test.TestExitsStayOpenWhileRecoveryIsIncomplete",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/execgw.Issuer.IssueReduction"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/reconcile_test.TestGatewayKeepsExitsOpenUnderAMismatch",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/execgw.Issuer.IssueReduction"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/reconcile_test.TestPriorTradingDayLineageCannotMakeRecoveryComparisonFalseClean",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/reconcile_test.a200World.holdManaged",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/reconcile_test.confirmScopedOrder",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ],
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/reconcile_test.confirmedOrder",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle"
+    ]
+   ],
+   "cgc_only_edges": [
+    [
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.cancellationOnly",
+     "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.cancellationOnly"
+    ]
+   ],
+   "precision": 1.0,
+   "precision_not_in_package_as_fp": 1.0,
+   "precision_normfail_as_fp": 1.0,
+   "norm_fail_ratio": 0.0
+  },
+  "A1": true,
+  "A2": false,
+  "cgc_precision_is_none": false,
+  "norm_fail_ratio_le_5pct": true,
+  "gortex_precision": 0.89198606271777,
+  "gortex_calls_only_precision": 1.0
+ },
+ "codegraph_missed": {
+  "count": 4,
+  "distinct_callees": 1,
+  "edges": [
+   [
+    "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA091AShutdownBetweenJudgementAndRecordStillRecords",
+    "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.ObserveOnce"
+   ],
+   [
+    "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA091AShutdownLeavesOnlyALine",
+    "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.ObserveOnce"
+   ],
+   [
+    "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA091OnlyACancellationOnlyFailureIsSuppressed",
+    "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.ObserveOnce"
+   ],
+   [
+    "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA091ShutdownWaitsForTheReportWithoutADeadline",
+    "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.ObserveOnce"
+   ]
+  ],
+  "found_by_gortex-typecheck": 4,
+  "found_by_gortex-typecheck_edges": [
+   [
+    "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA091AShutdownBetweenJudgementAndRecordStillRecords",
+    "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.ObserveOnce"
+   ],
+   [
+    "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA091AShutdownLeavesOnlyALine",
+    "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.ObserveOnce"
+   ],
+   [
+    "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA091OnlyACancellationOnlyFailureIsSuppressed",
+    "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.ObserveOnce"
+   ],
+   [
+    "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA091ShutdownWaitsForTheReportWithoutADeadline",
+    "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.ObserveOnce"
+   ]
+  ],
+  "found_by_cgc": 4,
+  "found_by_cgc_edges": [
+   [
+    "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA091AShutdownBetweenJudgementAndRecordStillRecords",
+    "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.ObserveOnce"
+   ],
+   [
+    "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA091AShutdownLeavesOnlyALine",
+    "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.ObserveOnce"
+   ],
+   [
+    "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA091OnlyACancellationOnlyFailureIsSuppressed",
+    "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.ObserveOnce"
+   ],
+   [
+    "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA091ShutdownWaitsForTheReportWithoutADeadline",
+    "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.ObserveOnce"
    ]
   ]
  }
