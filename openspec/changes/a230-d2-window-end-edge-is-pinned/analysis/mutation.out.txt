@@ -1,14 +1,18 @@
-대상 판: 작업 트리 (src sha256 5bbb5e34b50b077da327f4cd7c5c34b41ef5a5efa50c905e74189bd7e9793311), 사본 /tmp/claude-1000/a230-mut/a230-mut-441196-pwbuny1w/prereg_eval.py
+대상 판: 작업 트리 (src sha256 306e1c1ab02b12316f046fb3e1964be1801d691a3edf369a004301590e6edbed), 사본 /tmp/claude-1000/a230-mut/a230-mut-557179-h9wwtwsx/prereg_eval.py
 대조군(무변이): rc=0 self-test OK
 CAUGHT  d2_trades 시작 <=→<: rc=1 KeyError: ('KR', '10:00', '2026-10-23', 'X')
-CAUGHT  d2_trades 끝 <=→<: rc=1 AssertionError: []
-CAUGHT  in_d2 시작 <=→<: rc=1 AssertionError: ('2026-10-23', 'KR', None)
-CAUGHT  in_d2 끝 <=→<: rc=1 AssertionError: ('2026-12-24', 'KR', None)
-CAUGHT  d2_trades 끝 하루 넓힘(12-25): rc=1 AssertionError: [{'market': 'KR', 'entry': '10:00', 'date': '2026-12-24', 'symbol': 'K', 'signal': True, 'type': '미분류', 'net': 0.09500000000000008, 'idx': -4.0, 'lag_min': 0.0, 'src': ('state', 'state')}, {'market': 'KR', 'entry': '10:00', 'date': '2026-12-25', 'symbol': 'K', 'signal': True, 'type':
+CAUGHT  d2_trades 끝 <=→<: rc=1 AssertionError: ('끝 거래', [])
+CAUGHT  in_d2 시작 <=→<: rc=1 AssertionError: ('판본 안', '2026-10-23T01:00:00', 'KR', None)
+CAUGHT  in_d2 끝 <=→<: rc=1 AssertionError: ('판본 안', '2026-12-24T01:00:00', 'KR', None)
+CAUGHT  d2_trades 끝 하루 넓힘(12-25): rc=1 AssertionError: ('끝 거래', [{'market': 'KR', 'entry': '10:00', 'date': '2026-12-24', 'symbol': 'K', 'signal': True, 'type': '미분류', 'net': 0.09500000000000008, 'idx': -4.0, 'lag_min': 0.0, 'src': ('state', 'state')}, {'market': 'KR', 'entry': '10:00', 'date': '2026-12-25', 'symbol': 'K', 'signal': True
 CAUGHT  d2_trades 시작 하루 넓힘(10-22): rc=1 AssertionError
-CAUGHT  in_d2 끝 하루 넓힘(12-25): rc=1 AssertionError: ('2026-12-25', 'KR')
-CAUGHT  in_d2 시작 하루 넓힘(10-22): rc=1 AssertionError: ('2026-10-22', 'KR')
-CAUGHT  판본 census 만 창 끝 제외: rc=1 AssertionError: ('2026-12-24', 'KR', None)
-CAUGHT  겹침만 창 끝 제외: rc=1 AssertionError: ('2026-12-24', 'KR', None)
-변이 10개, 생존 0개, 실제 파일 sha256 불변 5bbb5e34b50b077da327f4cd7c5c34b41ef5a5efa50c905e74189bd7e9793311 = 5bbb5e34b50b077da327f4cd7c5c34b41ef5a5efa50c905e74189bd7e9793311
+CAUGHT  in_d2 끝 하루 넓힘(12-25): rc=1 AssertionError: ('판본 밖', '2026-12-25T01:00:00', 'KR')
+CAUGHT  in_d2 시작 하루 넓힘(10-22): rc=1 AssertionError: ('판본 밖', '2026-10-22T01:00:00', 'KR')
+CAUGHT  판본 census 만 창 끝 제외: rc=1 AssertionError: ('판본 안', '2026-12-24T01:00:00', 'KR', None)
+CAUGHT  겹침만 창 끝 제외: rc=1 AssertionError: ('겹침', '2026-12-24T01:00:00', 'KR', None)
+CAUGHT  A in_d2 끝=시각(19:00Z 미만): rc=1 AssertionError: ('판본 안', '2026-12-24T23:59:59', 'US', None)
+CAUGHT  B d2_trades 끝=시각(19:00Z 미만): rc=1 AssertionError: ('늦은 행 결측', [], {})
+CAUGHT  I in_d2 끝 12-24 US 18:00Z 이후 제외: rc=1 AssertionError: ('판본 안', '2026-12-24T23:59:59', 'US', None)
+CAUGHT  G summary 만 창 끝 제외: rc=1 AssertionError: ('출처 줄', ['D2 입력 출처(창 안): legacy J2 0건 · KR 시장-날짜 0개(마지막 -) / US 시장-날짜 0개(마지막 -); compare(state_rev=a128-s3) J2 1건 · KR 시장-날짜 1개(마지막 2026-11-03) / US 시장-날짜 0개(마지막 -); compare state 0개(미적재 3, 읽기 실패 0), compare 잘린 마지막 줄 0'])
+변이 14개, CAUGHT 아님(SURVIVED+ERROR) 0개, 실제 파일 sha256 불변 306e1c1ab02b12316f046fb3e1964be1801d691a3edf369a004301590e6edbed = 306e1c1ab02b12316f046fb3e1964be1801d691a3edf369a004301590e6edbed
 rc=0
