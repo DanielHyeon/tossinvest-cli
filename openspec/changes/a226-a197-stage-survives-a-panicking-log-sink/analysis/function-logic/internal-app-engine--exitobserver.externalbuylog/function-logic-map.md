@@ -2,7 +2,7 @@
 
 - Source: `internal/app/engine/a197_external_opposite_buy.go` (440-454)
 - Qualified: `ExitObserver.externalBuyLog`
-- Revision: `current` — 편집 후 판(a226 3.1 RED · 3.2 GREEN — freeze `5d8cf023d` 기준), `source_sha256` 3bc2ae004b57c487…
+- Revision: `current` — 편집 후 판(a226 3.1 RED · 3.2 GREEN — freeze `5d8cf023d` 기준), `source_sha256` 6a736273175de6e8…
 - AST evidence: `ast.json` — AST branches 2 · returns 2 · calls 4
 - Risk scan: `risk-pattern-report.md`
 - 시험 대응: `analysis/harness/btm-coverage-post.json`(분기별 커버리지 실측, `harness/btm_coverage.py post`). 손으로 고른 대응 0.

@@ -1,6 +1,6 @@
 {
   "file": "internal/app/engine/a218_giveback.go",
-  "source_sha256": "5adc4566bb0844b415cc343b4b133b3b2da90945ae5831fea77bbce84bb89833",
+  "source_sha256": "d9eb7f0b1633ddc4cd5f8c2ab2887f24ff6fe98eeea0501e62833689a2793e61",
   "package": "engine",
   "function": "givebackFailed",
   "receiver": "ExitObserver",

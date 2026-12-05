@@ -1,6 +1,6 @@
 {
   "file": "internal/app/engine/a197_external_opposite_buy.go",
-  "source_sha256": "3bc2ae004b57c487ba0ea657ae03ac35e4c634dfb39dc9fe58a7058d60c9377c",
+  "source_sha256": "6a736273175de6e891b341a2cfe27dfcdfdc283a3f83a388f270959853d40db2",
   "package": "engine",
   "function": "externalBuyLog",
   "receiver": "ExitObserver",

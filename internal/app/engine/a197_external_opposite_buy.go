@@ -441,7 +441,7 @@ func (o *ExitObserver) externalBuyLog(item externalBuyItem, warn bool, detail st
 	if o.opts.ExitOrderLog == nil {
 		return
 	}
-	// 줄 쓰기는 이 줄만 감싼 recover 안에서 함(a129 규칙 — a226). 단계의 패닉 처리기(runExternalBuyStage)도 이 함수로 쓰므로,
+	// nil 판정 뒤 이 함수의 줄 쓰기(인자 조립 포함, Warn · Event 두 갈래)를 recover 로 회수함(a129 규칙 — a226). 단계의 패닉 처리기(runExternalBuyStage)도 이 함수로 쓰므로,
 	// 무보호면 싱크 패닉이 처리기에서 다시 패닉해 ObserveOnce 밖으로 나가 엔진(손절 루프)을 내림 — 회수하면 그 줄 하나만 유실.
 	// 회수는 쓰기에만 — 판독기 · 취소의 패닉은 종전대로 단계 처리기가 받고 그 처리기 줄이 남음.
 	defer func() { _ = recover() }()

@@ -2,7 +2,7 @@
 
 - Source: `internal/app/engine/a218_giveback.go` (142-156)
 - Qualified: `ExitObserver.givebackFailed`
-- Revision: `current` — 편집 후 판(a226 3.1 RED · 3.2 GREEN — freeze `5d8cf023d` 기준), `source_sha256` 5adc4566bb0844b4…
+- Revision: `current` — 편집 후 판(a226 3.1 RED · 3.2 GREEN — freeze `5d8cf023d` 기준), `source_sha256` d9eb7f0b1633ddc4…
 - AST evidence: `ast.json` — AST branches 2 · returns 1 · calls 4
 - Risk scan: `risk-pattern-report.md`
 - 시험 대응: `analysis/harness/btm-coverage-post.json`(분기별 커버리지 실측, `harness/btm_coverage.py post`). 손으로 고른 대응 0.
