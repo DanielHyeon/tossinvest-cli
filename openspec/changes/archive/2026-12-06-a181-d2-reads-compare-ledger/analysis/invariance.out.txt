@@ -1,0 +1,37 @@
+# a181 3.3 불변 — 편집 전(main blob f9bf92e57) vs 편집 후(blob 3ab0b1c99ed5b3b93477bb05c338b4976863f648) 실 원장(읽기 전용) 실행
+# 측정 2026-12-05 KST. 원장: primary checkout 의 shadow-ledger/(심링크, 저장소 밖 사본 디렉터리 /tmp/claude-1000/a181-run/{base,new}/ 에서 실행)
+# legacy ledger.jsonl sha256 실행 전 = 실행 후 = 726ccb9f80da72fcbeb53d7d034e25df95c82a4fcfa33c6838fab588f0f93d86 (133268273 B)
+## stdout sha256 (python3 -I -B <판>/prereg_eval.py <인자>)
+base windowinsample: a4271a807f62a4114dda663e8b651c40f2e4e1f589c574a09a368808e3433157 2952B stderr 0B (13.14 s maxrss 535820 KB)
+new windowinsample: a4271a807f62a4114dda663e8b651c40f2e4e1f589c574a09a368808e3433157 2952B stderr 0B (8.08 s maxrss 536804 KB)
+base windowoutofsample: 390bc3fa54718b8e6eb76da23d6ffda4551d1143a3efa1b2761c1eeb028d539a 3079B stderr 0B (7.40 s maxrss 536140 KB)
+new windowoutofsample: 390bc3fa54718b8e6eb76da23d6ffda4551d1143a3efa1b2761c1eeb028d539a 3079B stderr 0B (7.87 s maxrss 537144 KB)
+base calibratex: 5f93e1ca1fd15b35e3c77a8250e0749e6bc4a537baa133fa6b475b7e39360ebd 364B stderr 0B (7.57 s maxrss 498688 KB)
+new calibratex: 5f93e1ca1fd15b35e3c77a8250e0749e6bc4a537baa133fa6b475b7e39360ebd 364B stderr 0B (8.65 s maxrss 499216 KB)
+## prereg_eval_compare.py base new shadow-ledger/ledger.jsonl shadow-ledger/states (rc=0)
+입력: J2 23550건(new 로더 23550), 라벨 78780, state 23550(읽기 실패 0), 잘린 줄 0
+in-sample: old 84698390a0f6ac7f (2858B) new 84698390a0f6ac7f (2858B) -> IDENTICAL
+out-of-sample: old 8325631ad5830bc9 (2985B) new 8325631ad5830bc9 (2985B) -> IDENTICAL
+calibrate-x: old 399e4fb3ee1f5e9e (270B) new 399e4fb3ee1f5e9e (270B) -> IDENTICAL
+15.66 s maxrss 897992 KB
+## 다른 소비자의 호출 형태(새 인자 없음 = 기본값 None = 기존 동작)
+openspec/changes/a128-jev-shadow-judgment-probe/analysis/prereg_eval_compare.py:15:j2, labels, sk = old.load_ledger(ledger)
+openspec/changes/a128-jev-shadow-judgment-probe/analysis/prereg_eval_compare.py:16:j2n, labelsn, skn = new.load_ledger(ledger)
+openspec/changes/a128-jev-shadow-judgment-probe/analysis/prereg_eval_compare.py:17:so, uo = old.load_states(states_dir); sn, un = new.load_states(states_dir)
+tools/a128-jev-shadow-probe/profile_eval.py:32:    loaded_states, unreadable = prereg.load_states(states_dir)
+## python3 -B -m unittest discover -s tools/a128-jev-shadow-probe -p test_profile_eval.py (편집 후 prereg_eval 을 import)
+Ran 3 tests in 0.002s
+
+OK
+## 재확인 — 적대 리뷰(2026-12-06) 수리 판(blob 1e43895a266f4c6698339f029c37bee846fe6be7), 측정 2026-12-06 KST
+# 사본 /tmp/claude-1000/a181-run2/prereg_eval.py, 원장 primary checkout 심링크(읽기 전용); legacy ledger.jsonl sha256 실행 전 = 후 = 726ccb9f…3d86
+--window in-sample stdout a4271a807f62a4114dda663e8b651c40f2e4e1f589c574a09a368808e3433157 stderr 0B (위 base·new 와 같음)
+--window out-of-sample stdout 390bc3fa54718b8e6eb76da23d6ffda4551d1143a3efa1b2761c1eeb028d539a stderr 0B (같음)
+--calibrate-x stdout 5f93e1ca1fd15b35e3c77a8250e0749e6bc4a537baa133fa6b475b7e39360ebd stderr 0B (같음)
+python3 -B -m unittest discover -s tools/a128-jev-shadow-probe -p test_profile_eval.py → Ran 3 tests, OK (load_ledger 새 인자 seen 은 기본값 None)
+## 재확인 — gstack 리뷰(2026-12-06) 수리 판(blob 1bbdc6a0e5fecee2b59ec9b72b509794a228ce76), 측정 2026-12-06 00:39 KST
+# 사본 /tmp/claude-1000/a181-run3/prereg_eval.py, 원장 primary checkout 심링크(읽기 전용); legacy ledger.jsonl sha256 실행 전 = 후(sha256sum -c OK)
+--window in-sample stdout a4271a807f62a4114dda663e8b651c40f2e4e1f589c574a09a368808e3433157 stderr 0B (위 base·new 와 같음)
+--window out-of-sample stdout 390bc3fa54718b8e6eb76da23d6ffda4551d1143a3efa1b2761c1eeb028d539a stderr 0B (같음)
+--calibrate-x stdout 5f93e1ca1fd15b35e3c77a8250e0749e6bc4a537baa133fa6b475b7e39360ebd stderr 0B (같음)
+python3 -B -m unittest discover -s tools/a128-jev-shadow-probe -p test_profile_eval.py → Ran 3 tests, OK (load_ledger 의 seen 은 이제 목록, 기본값 None 그대로)

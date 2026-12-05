@@ -1,0 +1,118 @@
+# 대상 git 객체 f9bf92e57, 줄 868, 최상위 함수 35개
+
+## load_ledger  (줄 55-84)  인자 ['path'] 기본값 []
+  L64: comprehension (i, ln) in enumerate(lines) if ln.strip()
+  L65: For (i, ln) in enumerate(lines)
+  L66: If test=not ln.strip()
+  L67: Continue
+  L68: Try
+  L70: except json.JSONDecodeError
+  L71: If test=i == last
+  L73: Continue
+  L74: Raise
+  L75: If test=r.get('kind') == 'judgment' and r.get('question_id') == J2
+  L82: If test=r.get('kind') == 'label'
+  L84: Return (j2, labels, skipped)
+  호출: ['enumerate', 'fh.read', 'fh.read().decode', "fh.read().decode('utf-8').split", 'float', 'j2.append', 'json.loads', 'ln.strip', 'max', 'open', 'parse_at', 'r.get', "r['state_digest'].split"]
+  'labels' 이름이 나오는 줄: [63, 83, 84]
+
+## load_states  (줄 87-108)  인자 ['dirpath'] 기본값 []
+  L90: For name in sorted(os.listdir(dirpath))
+  L91: If test=not name.endswith('.json')
+  L92: Continue
+  L93: Try
+  L96: except (json.JSONDecodeError, UnicodeDecodeError)
+  L98: Continue
+  L108: Return (states, unreadable)
+  호출: ['d.get', 'fh.read', 'fh.read().decode', 'index_pct', 'intraday.get', 'json.loads', 'name.endswith', 'open', 'os.listdir', 'os.path.join', 'parse_at', 'sorted']
+  'labels' 이름이 나오는 줄: 없음
+
+## build_bars  (줄 155-169)  인자 ['states'] 기본값 []
+  L160: For st in states.values()
+  L161: If test=st['observed_at'] is None
+  L162: Continue
+  L165: For b in st['bars']
+  L167: If test=prev is None or st['observed_at'] > prev[0]
+  L169: Return out
+  호출: ['book.get', 'float', 'out.setdefault', "st['observed_at'].date", "st['observed_at'].date().isoformat", 'states.values']
+  'labels' 이름이 나오는 줄: 없음
+
+## d2_books  (줄 397-405)  인자 ['states', 'receipts'] 기본값 []
+  L399: comprehension (t, (_, c)) in b.items()
+  L400: comprehension (sd, b) in build_bars(states).items()
+  L402: For ((market, date), rows) in receipts.items()
+  L403: For (sym, bars) in rows.items()
+  L404: comprehension b in bars
+  L405: Return (sbook, rbook)
+  호출: ['b.items', 'build_bars', 'build_bars(states).items', 'd2_label_time', 'float', 'parse_at', 'receipts.items', 'rows.items']
+  'labels' 이름이 나오는 줄: 없음
+
+## d2_index  (줄 418-428)  인자 ['states'] 기본값 []
+  L421: For st in states.values()
+  L422: If test=st['observed_at'] is None or st.get('index_pct') is None
+  L423: Continue
+  L426: For v in out.values()
+  L428: Return out
+  호출: ['out.setdefault', "out.setdefault((st['market'], st['observed_at'].date().isoformat()), []).append", 'out.values', 'st.get', "st['observed_at'].date", "st['observed_at'].date().isoformat", 'states.values', 'v.sort']
+  'labels' 이름이 나오는 줄: 없음
+
+## d2_trades  (줄 463-514)  인자 ['j2', 'states', 'receipts', 'types'] 기본값 []
+  L470: For j in sorted(j2, key=lambda j: j['at'])
+  L472: If test=not D2_START <= d <= D2_END
+  L473: Continue
+  L476: If test=loc.hour == 10 and loc.minute < 10
+  L484: For (market, d) in sorted(ran - set(lists))
+  L487: For ((market, d), syms) in sorted(lists.items())
+  L490: For entry in D2_ENTRIES
+  L495: comprehension (o, v) in idx.get((market, d), []) if o <= t_in
+  L496: If test=not obs or t_in - obs[-1][0] > D2_LAG_MAX
+  L498: Continue
+  L500: For (sym, p) in sorted(syms.items())
+  L503: If test=pin is None
+  L505: Continue
+  L507: If test=pout is None
+  L509: Continue
+  L514: Return (trades, missing)
+  호출: ['(t_in - o).total_seconds', 'd2_books', 'd2_index', 'd2_pick', 'd2_type', 'd2_tz', 'dt.date.fromisoformat', 'dt.datetime', 'dt.timedelta', 'entry.split', 'idx.get', "j['at'].astimezone", 'lists.items', 'lists.setdefault', 'map', 'miss', 'missing.get', 'ran.add', 'row.setdefault', 'session_date', 'set', 'sorted', 'syms.items', 'trades.append']
+  'labels' 이름이 나오는 줄: 없음
+
+## evaluate_d2  (줄 538-587)  인자 ['j2', 'states', 'receipts', 'types', 'now', 'out'] 기본값 ['print']
+  L546: For t in trades
+  L547: For s in t['src']
+  L551: For market in ('KR', 'US')
+  L552: For entry in D2_ENTRIES
+  L553: comprehension t in trades if t['market'] == market and t['entry'] == entry
+  L555: For t in cell
+  L558: comprehension d in days
+  L559: comprehension d in days
+  L559: comprehension t in by_day[d]
+  L561: For (v, m) in zip(dv, dm)
+  L567: comprehension (b, x) in bins.items()
+  L570: For b in D2_BINS
+  L573: For (d, v_, m_) in zip(days, dv, dm)
+  L574: comprehension t in by_day[d]
+  L575: comprehension x in lags
+  L579: comprehension t in cell
+  L579: comprehension t in cell
+  L582: For t in cell
+  L584: For g in sorted(groups)
+  L587: Return res
+  호출: ["'/'.join", 'bins.get', 'bins.items', 'bins.setdefault', 'bins.setdefault(d2_bin(v), []).append', 'by_day.setdefault', "by_day.setdefault(t['date'], []).append", 'd2_bin', 'd2_trades', 'd2_verdict', 'fmt', 'groups.setdefault', "groups.setdefault(('신호' if t['signal'] else '비신호', t['type']), []).append", 'len', 'mean', 'out', 'sorted', 'spearman', 'srcs.get', 'zip']
+  'labels' 이름이 나오는 줄: 없음
+
+## main  (줄 841-864)  인자 ['argv'] 기본값 ['None']
+  L849: If test=a.self_test
+  L851: Return 0
+  L856: If test=a.calibrate_x
+  L858: Return 0
+  L859: If test=a.d2
+  L862: Return 0
+  L864: Return 0
+  호출: ['__doc__.splitlines', 'ap.add_mutually_exclusive_group', 'ap.parse_args', 'argparse.ArgumentParser', 'calibrate_x', 'd2_load_receipts', 'dt.datetime.now', 'evaluate', 'evaluate_d2', 'g.add_argument', 'len', 'load_ledger', 'load_states', 'print', 'self_test']
+  'labels' 이름이 나오는 줄: [852, 854, 863]
+
+문자열 상수에 'shadow-ledger-compare' 포함: 줄 없음
+
+문자열 상수에 'state_rev' 포함: 줄 없음
+
+문자열 상수에 'shadow-ledger' 포함: 줄 [25, 26]

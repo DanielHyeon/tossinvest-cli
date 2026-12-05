@@ -133,3 +133,28 @@ python3 -I prereg_eval.py --self-test     # 자가 시험(D2 픽스처 포함)
 ```
 
 표준 라이브러리만 쓰며 원장·state·영수증 파일을 읽기만 함.
+
+## 부록 A. 데이터 경로 변경 (change `a181-d2-reads-compare-ledger`; 초안 2026-11-09 — 결정 기록은 저장소에서 확인 못 함 · 2026-12-05 사용자가 이 change 진행을 승인 · 고정 시각 = a181 이 main 에 착지한 병합 커밋 시각(그 전의 브랜치 수정 이력은 git log 로 남음))
+
+이 부록은 **데이터 경로만** 바꿈. 창 진행 중에 덧붙였고, 위 본문은 한 글자도 고치지 않았음.
+
+- **왜**: a179 커밋 `9abcb631a`(2026-10-31)가 프로브의 기본 `--input-profile` 을 `compare` 로 바꿔 live 원장이
+  `analysis/shadow-ledger-compare/` 로 옮겨 감. 평가기는 `analysis/shadow-ledger/` 만 읽어 D2 집계가 오류 없이 2026-10-30 에서 멈췄음.
+  실측: legacy 마지막 판단 2026-10-30T18:50Z, compare J2 판단 2026-11-02T00:00Z 부터.
+- **바뀐 것** (`prereg_eval.py --d2` 경로만):
+  1. 데이터 출처 — 1절의 원장·state 는 legacy `shadow-ledger/` 전체(지금까지와 같음, `state_rev` 를 거르지 않음) **더하기**
+     `shadow-ledger-compare/` 임.
+  2. `state_rev` 필터 — compare 에서는 J2 판단 중 `state_rev == "a128-s3"` 인 행과 그 행의 `state_digest` 가 가리키는 state 만 씀.
+     compare 는 스냅숏마다 J2 를 두 행 쓰는데, `a128-s3` 은 legacy 와 같은 입력이고 `initial-fields-v1` 은 줄인 입력임.
+     `initial-fields-v1` 이거나 `state_rev` 가 없는 compare 행은 쓰지 않음.
+  3. 양쪽 출처 규칙 — 두 출처가 모두 필요함(compare 는 11-02 부터이므로 compare 만 읽으면 10-23~10-30 이 빠짐). compare 원장·state 폴더가
+     없거나, 창(2026-10-23~2026-12-24, UTC 세션 날짜) 안 compare J2 에 알려진 판본(`a128-s3`·`initial-fields-v1`) 밖 `state_rev`(없음 포함)가 있거나,
+     compare 에 `a128-s3` J2 행이 없거나, 창 안의 같은 (market, UTC 세션 날짜) 가 두 출처에 모두 있으면 평가기는 이유를 밝히고 멈춤
+     (legacy 만으로 조용히 집계하지 않음). 창 끝 뒤 행은 판본·겹침 때문에 멈추지 않음 — 프로브가 창 끝 뒤에도 덧붙이므로
+     창 끝 뒤 한 번 판정이 막히지 않게 함. 실행 출력에 출처별 행 수와 시장별 날짜 수를 한 줄로 보고함.
+- **데이터 경로 사실(규칙 변경 아님)**: compare 의 `a128-s3` KR 10:00 회차 종목 수가 2026-11-13 부터 30(2절 「보통 30종목」) → 45 로 늘었음
+  (프로브 `--pool 45`; a128 `review.md` 49행·88~90행). 2절 KR 목록 「… J2 판단을 받은 종목 전부」 그대로라 평가기는 규칙대로 읽지만,
+  D2 KR 칸의 날짜당 모집단 크기가 창 중간에 바뀜 — 판정 해석에서 이 경계를 알고 읽을 것.
+- **바뀌지 않은 것**: 규칙·구간·비용·창·판정 조건은 그대로임. 2~8절의 목록 고정, 진입·청산, 지수 등락, 구간 B1~B4, 왕복 비용, 창
+  2026-10-23~2026-12-24, 판정 조건과 창 끝 뒤 한 번 판정은 모두 불변임.
+- 10-22 사전등록(`prereg-2026-10-22-j2-warning-hypotheses.md`)과 `--window`·`--calibrate-x` 는 이 부록의 대상이 아니며 legacy 원장만 읽음.

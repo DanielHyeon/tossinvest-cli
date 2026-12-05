@@ -1,0 +1,30 @@
+# a181 gstack 리뷰(2026-12-06) 수리 RED — HEAD 76adefb34 의 생산 코드 + 새·바뀐 시험만 더한 판
+# 측정 2026-12-06T00:39:08+09:00, 실행 판 blob 28dbf0902b5a4f6633babf0f0c16adf61f7a515b
+# HEAD 판 대비 diff(시험 함수 d2_compare_self_test 안만 — 생산 함수 변경 0):
+#   .../analysis/prereg_eval.py                        | 42 ++++++++++++++++++++--
+#   1 file changed, 40 insertions(+), 2 deletions(-)
+#   @@ -963,0 +964,7 @@ def d2_compare_self_test():
+#   @@ -970,0 +978,10 @@ def d2_compare_self_test():
+#   @@ -1056 +1073,20 @@ def d2_compare_self_test():
+#   @@ -1075 +1111,3 @@ def d2_compare_self_test():
+## (cd /tmp/claude-1000/a181-red3 && python3 -I -B <판>/prereg_eval.py --self-test) — stderr 끝 12줄
+    self_test()
+  File "/home/daniel/tossos-work/a181-d2-compare-ledger/openspec/changes/a128-jev-shadow-judgment-probe/analysis/prereg_eval.py", line 780, in self_test
+    d2_compare_self_test()
+  File "/home/daniel/tossos-work/a181-d2-compare-ledger/openspec/changes/a128-jev-shadow-judgment-probe/analysis/prereg_eval.py", line 1118, in d2_compare_self_test
+    assert not fails, "D2 compare 시나리오 실패:\n" + "\n".join(fails)
+           ^^^^^^^^^
+AssertionError: D2 compare 시나리오 실패:
+e_source_counts_line: AssertionError: ['D2 입력 출처(창 안): legacy J2 2건 · KR 시장-날짜 1개(마지막 2026-10-30) / US 시장-날짜 0개(마지막 -); compare(state_rev=a128-s3) J2 3건 · KR 시장-날짜 2개(마지막 2026-11-04) / US 시장-날짜 1개(마지막 2026-11-05); compare state 4개(미적재 0, 읽기 실패 0), 잘린 마지막 줄 0']
+g1_outside_window_odd_rev_does_not_stop: AssertionError: D2 compare 원장에 알 수 없는 J2 state_rev ["'a128-s4'", 'None']: /tmp/tmphjxtrded/late-odd/ledger.jsonl (알려진 것 ['a128-s3', 'initial-fields-v1'] — 판본이 바뀌었으면 부록 A 부터 고칠 것)
+g1_outside_window_overlap_does_not_stop: AssertionError: D2 입력 겹침: 같은 (market, UTC 세션 날짜) 가 legacy 와 compare 에 모두 있음: [('KR', '2026-12-28')]
+g2_source_line_counts_holes: AssertionError: ['D2 입력 출처(창 안): legacy J2 2건 · KR 시장-날짜 1개(마지막 2026-10-30) / US 시장-날짜 0개(마지막 -); compare(state_rev=a128-s3) J2 5건 · KR 시장-날짜 2개(마지막 2026-11-04) / US 시장-날짜 1개(마지막 2026-11-05); compare state 4개(미적재 2, 읽기 실패 1), 잘린 마지막 줄 1']
+n7_unhashable_state_rev: TypeError: unhashable type: 'list'
+rc=1
+## 해석(시나리오 → gstack 지적)
+# g1_outside_window_odd_rev_does_not_stop (G1): 창 끝 뒤(12-28) 의 a128-s4·state_rev 없는 행만으로 종료 — 「창 끝 뒤 한 번 판정」이 멈춤.
+# g1_outside_window_overlap_does_not_stop (G1): 창 끝 뒤 (KR, 2026-12-28) 겹침만으로 종료 — 같은 결함.
+#   창 안의 같은 모양(f_unknown_state_rev·f_missing_state_rev·c_overlap)은 이 판에서도 종료(통과) — 수리 뒤에도 그대로여야 함.
+# g2_source_line_counts_holes (G2): 미적재 2 = 없는 state 1 + 깨진 state 1(읽기 실패와 이중 계산). 잘린 줄은 출처 구분 없는 문구.
+# e_source_counts_line (G2 문구): 「잘린 마지막 줄」→「compare 잘린 마지막 줄」로 바꾼 기대값에 대한 실패.
+# n7_unhashable_state_rev (n7): list state_rev 에서 경로·값 문구 없이 TypeError.
