@@ -52,8 +52,8 @@ def parse_at(s: str) -> dt.datetime:
     return dt.datetime.fromisoformat(s.replace("Z", "+00:00"))
 
 
-def load_ledger(path: str, state_rev=None):
-    """J2 판단 행과 라벨 행을 읽음. state_rev 를 주면 그 입력 판본의 J2 행만 남김(compare 원장용).
+def load_ledger(path: str):
+    """J2 판단 행과 라벨 행을 읽음.
 
     프로브가 지금도 덧붙이는 중이므로 마지막 줄이 잘려 있을 수 있음 — 마지막 줄의
     해석 실패만 건너뛰고 그 수를 셈. 중간 줄의 해석 실패는 원장 손상이므로 중단함.
@@ -72,8 +72,7 @@ def load_ledger(path: str, state_rev=None):
                 skipped += 1
                 continue
             raise
-        if (r.get("kind") == "judgment" and r.get("question_id") == J2
-                and (state_rev is None or r.get("state_rev") == state_rev)):
+        if r.get("kind") == "judgment" and r.get("question_id") == J2:
             j2.append({
                 "id": r["id"], "at": parse_at(r["at"]), "market": r["market"],
                 "symbol": r["symbol"], "p": float(r["p"]),
@@ -85,12 +84,11 @@ def load_ledger(path: str, state_rev=None):
     return j2, labels, skipped
 
 
-def load_states(dirpath: str, only=None):
-    """state 파일을 digest(hex) → 필요한 필드로 읽음. 쓰는 중인 파일은 건너뛰고 셈.
-    only 를 주면 그 digest 만 읽음 — compare 폴더에는 다른 입력 프로필의 state 가 함께 있기 때문임."""
+def load_states(dirpath: str):
+    """state 파일 전부를 digest(hex) → 필요한 필드로 읽음. 쓰는 중인 파일은 건너뛰고 셈."""
     states, unreadable = {}, 0
     for name in sorted(os.listdir(dirpath)):
-        if not name.endswith(".json") or (only is not None and name[:-5] not in only):
+        if not name.endswith(".json"):
             continue
         try:
             with open(os.path.join(dirpath, name), "rb") as fh:
@@ -374,10 +372,6 @@ D2_BINS = ("B1 <=-3", "B2 (-3,-1]", "B3 (-1,0)", "B4 >=0")
 D2_TYPE_GROUP = {"STOCK": "STOCK", "FOREIGN_STOCK": "STOCK", "ETF": "ETF", "FOREIGN_ETF": "ETF", "ETN": "ETN",
                  "DEPOSITARY_RECEIPT": "기타", "INFRASTRUCTURE_FUND": "기타", "REIT": "기타", "STOCK_WARRANTS": "기타"}
 D2_RECEIPTS = os.path.join(HERE, "d2-receipts")
-# a179 뒤 live 원장이 compare 로 옮겨 감. legacy 와 입력이 같은 a128-s3 행만 D2 에 씀(D2 사전등록 부록 2026-11-09).
-D2_COMPARE_LEDGER = os.path.join(HERE, "shadow-ledger-compare", "ledger.jsonl")
-D2_COMPARE_STATES = os.path.join(HERE, "shadow-ledger-compare", "states")
-D2_COMPARE_STATE_REV = "a128-s3"
 
 
 def d2_bin(v):
@@ -539,39 +533,6 @@ def d2_load_receipts(root=D2_RECEIPTS):
         flat = raw.get("types") if isinstance(raw.get("types"), dict) else raw
         types = {k: v for k, v in flat.items() if isinstance(v, str)}
     return receipts, types
-
-
-def d2_add_compare(j2, states, ledger, states_dir, out=print):
-    """legacy J2·state 에 compare 원장의 a128-s3 J2 행과 그 state 를 더해 돌려줌.
-
-    입력 이상은 전부 종료로 처리함 — legacy 만으로 조용히 집계하면 고치려는 결함(10-30 에서 멈춤)이 그대로 재발하기 때문임.
-    state 는 a128-s3 행의 digest 만 읽음. D2 는 넘겨받은 state 전부를 봉·지수에 쓰므로 다른 입력 프로필이 섞이면 안 됨.
-    """
-    for path, exists in ((ledger, os.path.isfile), (states_dir, os.path.isdir)):
-        if not exists(path):
-            sys.exit(f"D2 compare 입력 없음: {path} (legacy 만으로 집계하지 않음)")
-    cj2, _, skipped = load_ledger(ledger, state_rev=D2_COMPARE_STATE_REV)
-    if not cj2:
-        sys.exit(f"D2 compare 원장에 state_rev={D2_COMPARE_STATE_REV} J2 행이 없음: {ledger}")
-    digests = {j["digest"] for j in cj2}
-    cstates, unreadable = load_states(states_dir, only=digests)
-
-    def sessions(js):
-        return {(j["market"], session_date(j)) for j in js}
-
-    # 같은 세션이 두 출처에서 오면 그날 목록이 섞이므로 어느 쪽을 고를지 임의로 정하지 않고 멈춤
-    both = sorted(sessions(j2) & sessions(cj2))
-    if both:
-        sys.exit(f"D2 입력 겹침: 같은 (market, UTC 세션 날짜) 가 legacy 와 compare 에 모두 있음: {both}")
-
-    def summary(js):
-        inside = [j for j in js if D2_START <= session_date(j) <= D2_END]
-        ds = sessions(inside)
-        return f"J2 {len(inside)}건·시장-날짜 {len(ds)}개(마지막 {max((d for _, d in ds), default='-')})"
-
-    out(f"D2 입력 출처(창 안): legacy {summary(j2)}; compare(state_rev={D2_COMPARE_STATE_REV}) {summary(cj2)}; "
-        f"compare state {len(cstates)}개(미적재 {len(digests) - len(cstates)}, 읽기 실패 {unreadable}), 잘린 마지막 줄 {skipped}")
-    return j2 + cj2, {**states, **cstates}
 
 
 def evaluate_d2(j2, states, receipts, types, now, out=print):
@@ -879,7 +840,12 @@ def d2_self_test():
 
 
 def d2_compare_self_test():
-    """D2 compare 입력 합성 픽스처: a128-s3 병합, initial-fields-v1·state_rev 없음 제외, 입력 이상 거절, main 경로."""
+    """D2 compare 입력(a181) 합성 픽스처. 판정 경로(main --d2)를 통째로 돌려 출력·종료로 단언함.
+
+    함수를 직접 부르지 않고 main 을 거치는 이유: 편집 전 스크립트에서도 같은 시험이 돌아
+    「compare 를 안 읽고 legacy 만으로 조용히 집계함」이라는 결함 자체로 실패해야 RED 가 되기 때문임.
+    시나리오마다 실패 이유를 모아 한 번에 보고함 — 첫 실패만 보이면 나머지 갈래의 상태를 모름.
+    """
     import contextlib
     import io
     import tempfile
@@ -889,10 +855,13 @@ def d2_compare_self_test():
              "base_price": 1.0, "state_digest": "sha256:" + dig}
         return {**r, "state_rev": rev} if rev else r
 
-    def state(sym, obs, close, idx, market="KR"):
-        bars = [{"t": t, "o": close, "h": close, "l": close, "c": close, "v": 1} for t in ("10:00", "14:10")]
+    def label(jid, ret):
+        return {"kind": "label", "judgment_id": jid, "realized_return": ret}
+
+    def state(sym, obs, bars, idx, market="KR"):
         return {"market": market, "symbol": sym, "observed_at": obs, "minutes_since_open": 60,
-                "change_pct_vs_reference": 0.0, "intraday": {"bars_1m": bars},
+                "change_pct_vs_reference": 0.0,
+                "intraday": {"bars_1m": [{"t": t, "o": c, "h": c, "l": c, "c": c, "v": 1} for t, c in bars]},
                 "market_context": {"indices": [{"symbol": "KOSPI", "change_today_pct": idx}]}}
 
     def put(root, rows, bodies):
@@ -904,83 +873,116 @@ def d2_compare_self_test():
                 json.dump(body, fh)
         return os.path.join(root, "ledger.jsonl"), os.path.join(root, "states")
 
-    def refused(fn):
-        """fail-closed 종료 문구를 돌려줌. 멈추지 않으면 시험 실패임."""
-        try:
-            fn()
-        except SystemExit as e:
-            return str(e.code)
-        raise AssertionError("fail-closed 여야 함")
-
-    old_at, new_at = "2026-10-30T01:00:00Z", "2026-11-03T01:00:00Z"
-    quiet = lambda s: None
-    # legacy 는 state_rev 가 없거나 달라도 지금처럼 전부 읽어야 함
+    old_at, new_at = "2026-10-30T01:00:00Z", "2026-11-03T01:00:00Z"   # 둘 다 KST 10:00 = 목록 회차
+    # legacy: state_rev 가 없거나 a128-s3 가 아니어도 지금처럼 전부 읽어야 함(편집 전 결과 유지)
     legacy_rows = [row("L1", old_at, "L", 0.7, "l1", rev=None), row("L2", old_at, "L2", 0.1, "l2", rev="a128-s2")]
-    legacy_states = {"l1": state("L", old_at, 10, -1.0), "l2": state("L2", old_at, 20, -1.0)}
-    # initial 행을 먼저 둠 — 필터가 빠지면 같은 회차의 첫 행으로 p 0.1 이 뽑혀 신호가 뒤집힘
+    legacy_states = {"l1": state("L", old_at, [("10:00", 10), ("14:10", 11)], -1.0),
+                     "l2": state("L2", old_at, [("10:00", 20), ("14:10", 20)], -1.0)}
+    # compare: 같은 회차에 initial 행을 a128-s3 행보다 먼저 둠 — state_rev 거름이 빠지면 첫 행 p 0.1 이 뽑혀 신호가 뒤집힘.
+    # initial state(i1)는 더 늦게 관측했고 종가 999 라 digest 거름이 빠지면 build_bars 가 그 봉을 골라 순수익이 바뀜.
+    # state_rev 없는 행(M)·J1 질문 행(J)은 들어오면 날짜 줄의 n 이 늘어남.
     compare_rows = [row("I", new_at, "N", 0.1, "i1", rev="initial-fields-v1"), row("S", new_at, "N", 0.7, "s1"),
                     row("M", new_at, "M", 0.9, "m1", rev=None), row("J", new_at, "J", 0.9, "j1", q="j1_up_within_horizon")]
-    compare_states = {"i1": state("N", "2026-11-03T01:05:00Z", 999, -9.0), "s1": state("N", new_at, 30, -2.0),
-                      "m1": state("M", new_at, 40, -2.0), "j1": state("J", new_at, 50, -2.0)}
+    compare_states = {"i1": state("N", "2026-11-03T01:05:00Z", [("10:00", 999), ("14:10", 999)], -9.0),
+                      "s1": state("N", new_at, [("10:00", 30), ("14:10", 33)], -2.0),
+                      "m1": state("M", new_at, [("10:00", 40), ("14:10", 40)], -2.0),
+                      "j1": state("J", new_at, [("10:00", 50), ("14:10", 50)], -2.0)}
+    labels = [label("I", 0.5), label("S", -0.5), label("M", 0.25), label("J", 0.125)]
+
     with tempfile.TemporaryDirectory() as tmp:
-        leg_ledger, leg_states = put(os.path.join(tmp, "legacy"), legacy_rows, legacy_states)
-        cmp_ledger, cmp_states = put(os.path.join(tmp, "compare"), compare_rows, compare_states)
-        j2, _, _ = load_ledger(leg_ledger)
-        states, _ = load_states(leg_states)
-        assert len(j2) == 2, j2
-
-        # 병합: compare 는 a128-s3 J2 한 행과 그 state 만 들어옴(이중 집계 없음)
-        lines = []
-        merged, merged_states = d2_add_compare(j2, states, cmp_ledger, cmp_states, out=lines.append)
-        assert sorted(j["id"] for j in merged) == ["L1", "L2", "S"], merged
-        assert set(merged_states) == {"l1", "l2", "s1"}, set(merged_states)
-        got = {(t["date"], t["symbol"]): t for t in d2_trades(merged, merged_states, {}, {})[0]}
-        assert set(got) == {("2026-10-30", "L"), ("2026-10-30", "L2"), ("2026-11-03", "N")}, got
-        assert got[("2026-11-03", "N")]["signal"] and got[("2026-11-03", "N")]["idx"] == -2.0
-        # 출처별 행·날짜 수가 한 줄에 보여야 compare 사용 여부를 사람이 확인할 수 있음
-        assert len(lines) == 1 and "legacy J2 2건·시장-날짜 1개" in lines[0], lines
-        assert "compare(state_rev=a128-s3) J2 1건·시장-날짜 1개" in lines[0], lines
-
-        # fail-closed: 어느 입력이 문제인지 문구에 나와야 함
+        legacy = put(os.path.join(tmp, "legacy"), legacy_rows, legacy_states)
+        compare = put(os.path.join(tmp, "compare"), compare_rows + labels, compare_states)
+        compare_nolabel = put(os.path.join(tmp, "compare-nolabel"), compare_rows, compare_states)
+        only_initial = put(os.path.join(tmp, "only-initial"), compare_rows[:1] + labels[:1], {"i1": compare_states["i1"]})
+        overlap = put(os.path.join(tmp, "overlap"), legacy_rows + [row("O", new_at, "O", 0.2, "o1", rev=None)],
+                      {**legacy_states, "o1": state("O", new_at, [("10:00", 1), ("14:10", 1)], -2.0)})
+        kr_at, us_at = "2026-10-20T00:30:00Z", "2026-10-20T14:00:00Z"   # --calibrate-x 는 표본 내 창 안 KR·US 판단이 있어야 돎
+        calib = put(os.path.join(tmp, "calib"),
+                    [row("CK", kr_at, "K", 0.7, "c1"), row("CU", us_at, "U", 0.7, "c2", market="US")],
+                    {"c1": state("K", kr_at, [], 0.0), "c2": state("U", us_at, [], 0.0, market="US")})
         absent = os.path.join(tmp, "absent")
-        assert absent in refused(lambda: d2_add_compare(j2, states, absent, cmp_states, out=quiet))
-        assert absent in refused(lambda: d2_add_compare(j2, states, cmp_ledger, absent, out=quiet))
-        msg = refused(lambda: d2_add_compare(load_ledger(cmp_ledger)[0], {}, cmp_ledger, cmp_states, out=quiet))
-        assert "KR" in msg and "2026-11-03" in msg, msg
-        only_initial, only_initial_states = put(os.path.join(tmp, "initial"), compare_rows[:1], {})
-        assert only_initial in refused(lambda: d2_add_compare(j2, states, only_initial, only_initial_states, out=quiet))
 
-        # --calibrate-x 전용 legacy: 표본 내 창 안 KR·US 판단이 있어야 도출이 돎
-        kr_at, us_at = "2026-10-20T00:30:00Z", "2026-10-20T14:00:00Z"
-        cal_ledger, cal_states = put(os.path.join(tmp, "calib"),
-                                     [row("CK", kr_at, "K", 0.7, "c1"), row("CU", us_at, "U", 0.7, "c2", market="US")],
-                                     {"c1": state("K", kr_at, 1, 0.0), "c2": state("U", us_at, 1, 0.0, market="US")})
+        def run(argv, leg=legacy, cmp=compare):
+            """전역 경로를 픽스처로 바꿔 main 을 돌림. 반환: (종료 코드 또는 SystemExit 문구, stdout)."""
+            g = globals()
+            keys = ("LEDGER", "STATES", "D2_COMPARE_LEDGER", "D2_COMPARE_STATES", "d2_load_receipts")
+            saved = {k: g.get(k) for k in keys}
+            g.update(LEDGER=leg[0], STATES=leg[1], D2_COMPARE_LEDGER=cmp[0], D2_COMPARE_STATES=cmp[1],
+                     d2_load_receipts=lambda: ({}, {}))
+            buf = io.StringIO()
+            try:
+                with contextlib.redirect_stdout(buf):
+                    try:
+                        res = main(argv)
+                    except SystemExit as e:
+                        res = str(e.code)
+            finally:
+                for k, v in saved.items():
+                    if v is None:
+                        g.pop(k, None)
+                    else:
+                        g[k] = v
+            return res, buf.getvalue()
 
-        # main 경로: --d2 만 compare 를 읽고 --window·--calibrate-x 는 compare 가 없어도 legacy 만으로 돎
-        g = globals()
-        saved = {k: g[k] for k in ("LEDGER", "STATES", "D2_COMPARE_LEDGER", "D2_COMPARE_STATES", "d2_load_receipts")}
-        g.update(LEDGER=leg_ledger, STATES=leg_states, D2_COMPARE_LEDGER=cmp_ledger, D2_COMPARE_STATES=cmp_states,
-                 d2_load_receipts=lambda: ({}, {}))
-        try:
-            buf = io.StringIO()
-            with contextlib.redirect_stdout(buf):
-                assert main(["--d2"]) == 0
-            text = buf.getvalue()
-            assert "compare(state_rev=a128-s3) J2 1건" in text and "   2026-11-03 지수 -2.00%" in text, text
-            assert "   2026-10-30 지수 -1.00%" in text, text
-            g["D2_COMPARE_LEDGER"] = absent
-            buf = io.StringIO()
-            with contextlib.redirect_stdout(buf):
-                assert main(["--window", "in-sample"]) == 0
-            assert "compare" not in buf.getvalue(), buf.getvalue()
-            g.update(LEDGER=cal_ledger, STATES=cal_states)
-            with contextlib.redirect_stdout(io.StringIO()):
-                assert main(["--calibrate-x"]) == 0
-            g.update(LEDGER=leg_ledger, STATES=leg_states)
-            with contextlib.redirect_stdout(io.StringIO()):
-                assert absent in refused(lambda: main(["--d2"]))
-        finally:
-            g.update(saved)
+        def refused(argv, want, **kw):
+            """fail-closed 종료여야 하고 문구에 want 가 모두 있어야 함. 집계로 끝나면 결함임."""
+            res, text = run(argv, **kw)
+            assert isinstance(res, str), f"종료하지 않고 rc={res} 로 집계함(legacy 만으로 조용히 진행)"
+            for w in want:
+                assert w in res, (w, res)
+            assert "=== D2" not in text, "종료 전에 D2 집계를 출력함"
+
+        def a_ledger_absent():
+            refused(["--d2"], [absent], cmp=(absent, compare[1]))
+
+        def a_states_absent():
+            refused(["--d2"], [absent], cmp=(compare[0], absent))
+
+        def b_no_a128s3_rows():
+            refused(["--d2"], [only_initial[0]], cmp=only_initial)
+
+        def c_overlap():
+            refused(["--d2"], ["KR", "2026-11-03"], leg=overlap)
+
+        def d_only_a128s3_and_its_state():
+            res, text = run(["--d2"])
+            assert res == 0, res
+            # 10-30 은 legacy 두 행(L +9.5%, L2 -0.5%), 11-03 은 compare a128-s3 한 행(N 30→33 = +9.5%)뿐이어야 함
+            for want in ("   2026-10-30 지수 -1.00% 차이 0분 n=2 날짜 평균 +4.50%",
+                         "   2026-11-03 지수 -2.00% 차이 0분 n=1 날짜 평균 +9.50%",
+                         # N 은 a128-s3 행의 p 0.7 로 신호여야 함(initial 행 p 0.1 이 섞이면 비신호가 됨)
+                         "     신호/미분류: n=2 ", "     비신호/미분류: n=1 "):
+                assert want in text, f"출력에 없음: {want!r}"
+
+        def e_source_counts_line():
+            res, text = run(["--d2"])
+            lines = [s for s in text.splitlines() if s.startswith("D2 입력 출처")]
+            assert len(lines) == 1, lines
+            assert "legacy J2 2건·시장-날짜 1개" in lines[0], lines
+            assert "compare(state_rev=a128-s3) J2 1건·시장-날짜 1개" in lines[0], lines
+
+        def n1_labels_do_not_mix():
+            # D2 집계는 라벨을 쓰지 않음 — compare 라벨이 있든 없든 --d2 출력이 같아야 함
+            assert run(["--d2"]) == run(["--d2"], cmp=compare_nolabel)
+            # 로더도 a128-s3 판단의 라벨만 돌려줌 — 다른 프로필 라벨이 나중 소비자에게 새지 않게
+            assert load_ledger(compare[0], state_rev="a128-s3")[1] == {"S": -0.5}
+            # 인자 없는 호출(기존 소비자)은 지금처럼 라벨 전부
+            assert load_ledger(compare[0])[1] == {"I": 0.5, "S": -0.5, "M": 0.25, "J": 0.125}
+
+        def window_and_calibrate_ignore_compare():
+            res, text = run(["--window", "in-sample"], cmp=(absent, absent))
+            assert res == 0 and "compare" not in text, (res, text)
+            res, text = run(["--calibrate-x"], leg=calib, cmp=(absent, absent))
+            assert res == 0 and "compare" not in text, (res, text)
+
+        fails = []
+        for check in (a_ledger_absent, a_states_absent, b_no_a128s3_rows, c_overlap, d_only_a128s3_and_its_state,
+                      e_source_counts_line, n1_labels_do_not_mix, window_and_calibrate_ignore_compare):
+            try:
+                check()
+            except Exception as e:  # 시나리오별 이유를 모음 — 문구가 RED 의 증거임
+                fails.append(f"{check.__name__}: {type(e).__name__}: {str(e)[:300]}")
+        assert not fails, "D2 compare 시나리오 실패:\n" + "\n".join(fails)
 
 
 def main(argv=None):
@@ -1002,7 +1004,6 @@ def main(argv=None):
         calibrate_x(j2, states)
         return 0
     if a.d2:
-        j2, states = d2_add_compare(j2, states, D2_COMPARE_LEDGER, D2_COMPARE_STATES)
         receipts, types = d2_load_receipts()
         evaluate_d2(j2, states, receipts, types, dt.datetime.now(dt.timezone.utc))
         return 0

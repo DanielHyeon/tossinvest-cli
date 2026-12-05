@@ -1,0 +1,40 @@
+# a181 3.1 RED — 편집 전 생산 코드(main blob f9bf92e57) + 새 시험만 더한 판
+# 측정 2026-12-05T23:29:11+09:00, 브랜치 HEAD dde385a90, 실행 판 blob 9e2b33026dcd65f413b63b3c2340dc80a4860460
+# 편집 전 blob 대비 diff(시험만 추가 — 생산 함수 변경 0):
+#    .../analysis/prereg_eval.py                        | 147 +++++++++++++++++++++
+#    1 file changed, 147 insertions(+)
+#   @@ -716,0 +717 @@ def self_test():
+#   @@ -840,0 +842,146 @@ def d2_self_test():
+# 명령: cd /tmp/claude-1000/a181-work && python3 -I -B <worktree>/openspec/changes/a128-jev-shadow-judgment-probe/analysis/prereg_eval.py --self-test
+# ---- 출력 원문 ----
+Traceback (most recent call last):
+  File "/home/daniel/tossos-work/a181-d2-compare-ledger/openspec/changes/a128-jev-shadow-judgment-probe/analysis/prereg_eval.py", line 1015, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/daniel/tossos-work/a181-d2-compare-ledger/openspec/changes/a128-jev-shadow-judgment-probe/analysis/prereg_eval.py", line 997, in main
+    self_test()
+  File "/home/daniel/tossos-work/a181-d2-compare-ledger/openspec/changes/a128-jev-shadow-judgment-probe/analysis/prereg_eval.py", line 717, in self_test
+    d2_compare_self_test()
+  File "/home/daniel/tossos-work/a181-d2-compare-ledger/openspec/changes/a128-jev-shadow-judgment-probe/analysis/prereg_eval.py", line 985, in d2_compare_self_test
+    assert not fails, "D2 compare 시나리오 실패:\n" + "\n".join(fails)
+           ^^^^^^^^^
+AssertionError: D2 compare 시나리오 실패:
+a_ledger_absent: AssertionError: 종료하지 않고 rc=0 로 집계함(legacy 만으로 조용히 진행)
+a_states_absent: AssertionError: 종료하지 않고 rc=0 로 집계함(legacy 만으로 조용히 진행)
+b_no_a128s3_rows: AssertionError: 종료하지 않고 rc=0 로 집계함(legacy 만으로 조용히 진행)
+c_overlap: AssertionError: 종료하지 않고 rc=0 로 집계함(legacy 만으로 조용히 진행)
+d_only_a128s3_and_its_state: AssertionError: 출력에 없음: '   2026-11-03 지수 -2.00% 차이 0분 n=1 날짜 평균 +9.50%'
+e_source_counts_line: AssertionError: []
+n1_labels_do_not_mix: TypeError: load_ledger() got an unexpected keyword argument 'state_rev'
+rc=1
+# ---- 해석 (시나리오별 실패 이유가 대상 결함인지) ----
+# a_ledger_absent / a_states_absent / b_no_a128s3_rows / c_overlap: 편집 전 main --d2 는 compare 입력 이상에서도
+#   rc=0 으로 legacy 만 집계함 — 시험이 잡은 것은 「조용히 legacy 만으로 진행」 결함 자체(속성 없음 오류 아님).
+# d_only_a128s3_and_its_state: 10-30(legacy) 날짜 줄은 통과, 11-03(compare a128-s3) 날짜 줄이 없음 — 「compare 를 안 읽어
+#   D2 가 10-30 에서 멈춤」 결함 자체. initial-fields-v1 행·state 가 섞이지 않음(혼입 방지)은 편집 전에는 compare 를
+#   아예 안 읽으므로 RED 로 보일 수 없음 → 3.4 변이(state_rev 거름·digest 거름·state_rev 없는 행 허용 제거)로 이빨을 잼.
+# e_source_counts_line: 출처 줄 0개 — 출처별 행·날짜 수 출력 없음(대상 결함: compare 사용 여부를 사람이 확인 못 함).
+# n1_labels_do_not_mix: TypeError(인자 없음) — RED 아님. N1 이 막는 혼입은 이 change 가 compare 를 읽기 시작해야
+#   생길 수 있는 회귀라 편집 전 판에서는 대상 동작으로 실패할 수 없음. 첫 단언(--d2 출력이 compare 라벨 유무와 무관)은
+#   편집 전에도 통과(라벨 경로 없음). 이빨은 3.4 변이(라벨 거름 제거)로 잼.
+# window_and_calibrate_ignore_compare: 편집 전에도 통과(불변 회귀 가드 — RED 대상 아님, 의도대로).
