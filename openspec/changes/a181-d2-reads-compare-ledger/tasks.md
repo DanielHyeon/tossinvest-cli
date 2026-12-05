@@ -52,6 +52,7 @@
 - [x] 4.2 gstack 리뷰 → 처분 기록.
       → review.md 4절(2026-12-06): G1·G2·G5·n7·n8·n9 수리, G3·G4·n6 기록, n10 변경 없음. RED `analysis/red3.out.txt` → GREEN `--self-test` OK →
       불변 sha256 3개 동일(`invariance.out.txt` 끝 절) → 변이 37개 생존 0(`mutation.out.txt`) → 출처 수 재생성(`d2-source-counts.txt`).
-- [ ] 4.3 Manager 독립 검증.
+- [x] 4.3 Manager 독립 검증.
+      → review.md 5절(2026-12-06): 통과. 미처분 한계 — 창 끝 경계 `<=`→`<` 변이 없음(12-24 픽스처 없음).
 - [ ] 4.4 Opus 종결: origin/main 병합 → tracker 재생성 → sdd-sync → loadavg 확인 → `make gate CHANGE=a181-d2-reads-compare-ledger`
       → gate 기록 → archive → Story/PM `--check` → `openspec validate --all` → push. **D2 판정 실행(12-24 창 끝 뒤) 전에 main 착지.**

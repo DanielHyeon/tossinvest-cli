@@ -112,3 +112,18 @@ Manager 처분대로 수리·기록. 증거는 `analysis/` 아래. 생산 Go dif
 - 불변 `analysis/invariance.out.txt` 끝 절: `--window in-sample` a4271a80…·`out-of-sample` 390bc3fa…·`--calibrate-x` 5f93e1ca… 편집 전과 같음, `test_profile_eval` 3/3 OK.
 - 변이 `analysis/mutation.out.txt`: 37개 생존 0, 무변이 대조 GREEN, 사본 `/tmp/claude-1000/a181-mut3/`. 넣지 않은 후보 3(동등 2 · 창 끝 경계 `<=`→`<` 는 12-24 픽스처가 없어 생략 1 — 파일 머리에 사유).
 - 출처 수 `analysis/d2-source-counts.txt`: 실 원장 `--d2` 1회 rc 0, 출처 줄만(수치는 앞 판과 같음 — 문구만 「compare 잘린 마지막 줄」).
+
+## 5. Manager 독립 검증(2026-12-06, tasks 4.3)
+
+판정: **통과 — 종결 진행.**
+
+- worktree clean, HEAD = `origin/feat/a181-d2-compare-ledger` = `f59d7cf6a`.
+- `python3 -I -B prereg_eval.py --self-test` → `Self-test OK` rc 0.
+- 사전등록 md `git diff origin/main...HEAD` 의 `-` 줄(`^-[^-]`) 0 — 부록 추가뿐.
+- Go diff 0(`git diff --name-only origin/main...HEAD -- '*.go'` 0줄).
+- a181 change 디렉터리 밖 변경은 a128 의 `prereg_eval.py`·사전등록 md(대상 편집)와 `docs/pm/`(registry·Feature·Story·generated)뿐.
+- `openspec validate a181-d2-reads-compare-ledger --strict` → valid. `generate_master_tracker.py --check` rc 0(tracker current).
+- 변이 37개 생존 0(`analysis/mutation.out.txt` 끝 줄, 실제 파일 sha256 불변).
+
+미처분 한계(기록): 창 끝 경계 `<=`→`<` 변이는 12-24 픽스처가 없어 넣지 않았다(`analysis/mutation.out.txt` 머리에 사유).
+창 끝 당일 행의 포함 여부는 시험으로 고정되지 않았다.
