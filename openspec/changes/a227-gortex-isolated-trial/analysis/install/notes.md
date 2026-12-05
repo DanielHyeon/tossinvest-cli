@@ -73,6 +73,12 @@
   - 데스크톱 · 하네스: RustDesk, Chrome scoped dir, `.npm/_logs`(11:59), systemd 타이머 stamp, `/tmp/.s.PGSQL.5432*`(11:56), `~/.claude/{cache,ponytail-*}`(Claude 하네스 · SessionStart 훅).
   - a227 은 npm · postgres 를 돌리지 않았다.
 
+**쓸기 뒤에 a227 이 쓴 것(되돌리지 못함).**
+
+- 12:36 쯤 하네스 커밋 전 점검에서 `go vet ./openspec/changes/a227-gortex-isolated-trial/analysis/_harness/` 를 `GOCACHE` 지정 없이 한 번 돌렸다. 그래서 `~/.cache/go-build` 에 썼다.
+- 같은 때 병행 a226 `go test`(PID 1929885)가 같은 캐시에 쓰고 있었다. a227 항목만 골라낼 수 없어 지우지 않았다.
+- 하네스는 표준 라이브러리만 import 한다. 모듈 다운로드는 없다.
+
 ## Gortex 응답에 붙는 「Session note」
 
 `get_callers` · `get_call_chain` 응답 JSON 뒤에 에이전트를 향한 지시문이 붙는다. 예: 「answer NOW with your current best candidate …」. 하네스는 `raw_decode` 로 첫 JSON 만 읽고 뒤 글은 버린다. 이 글은 신뢰하지 않는 데이터로 다뤘다.
