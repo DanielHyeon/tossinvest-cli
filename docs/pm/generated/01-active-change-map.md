@@ -211,4 +211,4 @@
 | `a223-break-even-digits-do-not-quarantine` | STORY-TOS-a223 | archived |
 | `a224-rejudgement-spec-matches-the-selector` | STORY-TOS-a224 | archived |
 | `a225-a-stop-does-not-oversell-working-sells` | STORY-TOS-a225 | archived |
-| `a226-a197-stage-survives-a-panicking-log-sink` | STORY-TOS-a226 | implemented |
+| `a226-a197-stage-survives-a-panicking-log-sink` | STORY-TOS-a226 | archived |
