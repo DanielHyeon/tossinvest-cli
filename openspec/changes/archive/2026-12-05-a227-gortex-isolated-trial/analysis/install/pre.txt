@@ -1,0 +1,140 @@
+# a227 사전 상태(design D1 · V6) — 원문. 생성: etc/state.sh · etc/sweep.sh ($ISO=/home/daniel/a227-gortex 의 사본, 절대경로 그대로)
+
+## pre/state.txt (2026-12-05 11:49:40 KST, 다운로드 전)
+## when 2026-12-05T11:49:40+09:00
+## primary HEAD
+8d49705f9842212ed862791999d2a059a04e6ae4
+## primary status (porcelain --ignored, .codegraph/ · .sdd/ 제외 — 기존 sync 훅 · 병행 세션이 씀)
+6b8a1a8d820d5f6e615fc6670feec70f804cd5dbe30bcb425a2d178f4cc73c13  -
+9942
+## primary .gortex* count
+0
+## worktree HEAD / branch
+d2a2172521ba9bb1880cf9d26f93a10d946344f4
+tools/a227-gortex-isolated-trial
+## worktree protected-path diff vs base (생산 · 시험 · 설정 · 정본 — 0 이어야 함)
+## worktree .gortex* count
+0
+## global gortex counts
+0 /home/daniel/.claude.json
+0 /home/daniel/.claude/settings.json
+0 /home/daniel/.claude/CLAUDE.md
+0 /home/daniel/.codex/config.toml
+0 /home/daniel/.codex/AGENTS.md
+0 /home/daniel/.codex/hooks.json
+0 /home/daniel/.gitconfig
+## global sha (~/.claude.json 은 Claude 가 계속 고쳐 써서 제외)
+12a26de9d61bb64cbecfdd0b9991a19217b9adc0bd7be2d65f911e7423ffd46d  /home/daniel/.claude/settings.json
+d221fa205bc0fec2a22828c651cf726b4d30bae26c889f124dfc988e955674fd  /home/daniel/.claude/CLAUDE.md
+88d62e33bb5f9f1d0973030f6572ae373074ec3502ac09c8a997e9dd7c6321c2  /home/daniel/.codex/config.toml
+dbc34e5852d15940b35ef2441c4a863454dd789e6d3720d37ee47dc801f289f9  /home/daniel/.codex/AGENTS.md
+f204b501a87b94c7a144c5c93fce496406196524acee5ea0f1a528d88b5109c8  /home/daniel/.codex/hooks.json
+5cad700ce11521c00ba3ad9de81ab36afe36364939bc2ee74f5e56c48f1968db  /home/daniel/.gitconfig
+## absent (전부 No such file 이어야 함)
+cannot access '/home/daniel/.gortex': No such file or directory
+cannot access '/home/daniel/.claude/skills/gortex-*': No such file or directory
+cannot access '/home/daniel/.claude/commands/gortex-*': No such file or directory
+cannot access '/home/daniel/.claude/agents/gortex-*': No such file or directory
+cannot access '/home/daniel/.agents/skills/gortex-*': No such file or directory
+cannot access '/home/daniel/.codex/agents/gortex-*': No such file or directory
+cannot access '/run/user/1000/gortex.sock': No such file or directory
+cannot access '/tmp/gortex-*': No such file or directory
+cannot access '/home/daniel/.config/gortex': No such file or directory
+cannot access '/home/daniel/.local/share/gortex': No such file or directory
+cannot access '/home/daniel/.cache/gortex': No such file or directory
+## gortex processes
+none
+## modcache download entries
+22
+## gh state
+ls: cannot access '/home/daniel/.local/state/gh': No such file or directory
+ls: cannot access '/home/daniel/.cache/gh': No such file or directory
+/home/daniel/.config/gh:
+drwxrwx--x  2 daniel daniel 4096 2026-07-10 02:08:16.507447502 +0900 .
+drwxr-xr-x 58 daniel daniel 4096 2026-12-03 20:50:56.423508497 +0900 ..
+-rw-------  1 daniel daniel  902 2026-07-10 02:08:16.507447502 +0900 config.yml
+-rw-------  1 daniel daniel   88 2026-10-24 08:49:59.285841179 +0900 hosts.yml
+## go telemetry dir (허용 — 호스트 go 카운터)
+-rw-rw-r-- 1 daniel daniel 16384 2026-12-04 03:18:43.243072518 +0900 vscgo@v0.58.0-go1.26.5-linux-amd64-2026-12-03.v1.count
+-rw-rw-r-- 1 daniel daniel 16384 2026-12-04 22:42:41.079729614 +0900 vscgo@v0.58.0-go1.26.5-linux-amd64-2026-12-04.v1.count
+-rw-rw-r-- 1 daniel daniel     2 2026-07-23 10:34:42.664363039 +0900 weekends
+## ~/.cache/go-build size (병행 세션도 씀 — 참고용)
+59556686607
+## ~/.codegraph
+/home/daniel/.codegraph:
+drwxrwxr-x  4 daniel daniel 4096 2026-12-02 01:56:52.456314434 +0900 .
+drwxr-x--- 84 daniel daniel 4096 2026-12-05 11:49:09.823674578 +0900 ..
+lrwxrwxrwx  1 daniel daniel   39 2026-12-02 01:40:08.747610039 +0900 current -> /home/daniel/.codegraph/versions/v1.6.7
+-rw-------  1 daniel daniel   32 2026-12-02 01:56:52.456314434 +0900 daemon.key
+drwxrwxr-x  2 daniel daniel 4096 2026-12-04 03:22:10.327978935 +0900 daemons
+-rw-rw-r--  1 daniel daniel  184 2026-09-18 02:08:14.597344453 +0900 telemetry.json
+-rw-rw-r--  1 daniel daniel   79 2026-12-04 03:05:49.328479031 +0900 update-check.json
+drwxrwxr-x  3 daniel daniel 4096 2026-12-02 01:40:08.770610959 +0900 versions
+
+/home/daniel/.codegraph/daemons:
+drwxrwxr-x 2 daniel daniel 4096 2026-12-04 03:22:10.327978935 +0900 .
+drwxrwxr-x 4 daniel daniel 4096 2026-12-02 01:56:52.456314434 +0900 ..
+-rw------- 1 daniel daniel  194 2026-12-04 03:17:47.290912741 +0900 19a84b3723ac2024.json
+-rw------- 1 daniel daniel  276 2026-10-29 03:43:56.204732226 +0900 4f634ccb4d401937.json
+## ISO du
+9594
+## df /
+/dev/nvme0n1p3 441083543552 385239293952 33363202048  93% /
+
+## pre/sweep-baseline.txt — 기준선 쓸기(stamp 11:46:03 → 11:50:01, a227 단계 전). NOISE 정규식은 이 관측으로 사전 등록
+## sweep stamp=/tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/t0 (2026-12-05 11:46:03.900227517 +0900) at 2026-12-05T11:50:01+09:00
+## counts
+      1 ALLOWED
+    397 NOISE
+      6 UNLISTED
+## UNLISTED (전부)
+UNLISTED /home/daniel/.codex/models_cache.json
+UNLISTED /home/daniel/.codex/logs_2.sqlite-wal
+UNLISTED /home/daniel/.codex/logs_2.sqlite-shm
+UNLISTED /home/daniel/.claude/skills/synced/3130dd4c-bddc-4d39-926a-95e31c3ff897_6034a9bb-6822-47c2-a12c-a6d986c1f062
+UNLISTED /home/daniel/.claude/skills/synced/3130dd4c-bddc-4d39-926a-95e31c3ff897_6034a9bb-6822-47c2-a12c-a6d986c1f062/manifest.json
+UNLISTED /home/daniel/.claude/skills/synced/3130dd4c-bddc-4d39-926a-95e31c3ff897_6034a9bb-6822-47c2-a12c-a6d986c1f062/.last-complete-round
+## ALLOWED (경로 접두 요약)
+      1 /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/m44-a226-untagged.log
+## NOISE (경로 접두 요약)
+      1 /home/daniel
+      1 /home/daniel/.cache/claude-cli-nodejs
+      3 /home/daniel/.cache/google-chrome
+      6 /home/daniel/.cache/tracker3
+      3 /home/daniel/.claude/backups
+      1 /home/daniel/.claude.json
+      3 /home/daniel/.claude/projects
+      1 /home/daniel/.claude/sessions
+     12 /home/daniel/.config/Claude
+     14 /home/daniel/.config/Code
+      5 /home/daniel/.config/Codex
+     20 /home/daniel/.config/google-chrome
+      2 /home/daniel/.config/ponytail
+      7 /home/daniel/.config/tossctl
+      1 /home/daniel/.copilot/logs
+      1 /home/daniel/.gstack/timeline-stop-hook
+     10 /home/daniel/.local/share
+      1 /home/daniel/.local/state
+     34 /home/daniel/.pg0/instances
+      1 /tmp
+    256 /tmp/claude-1000/bash-edit-diff/1655216513567728665-402359840220733974-f727e1b206052801
+      1 /tmp/claude-1000/bash-edit-diff/1655216513567728665-9543953992008861987-e45a34ab424e84f7
+     10 /tmp/claude-1000/-mnt-D-Axipient-workspace-axiops/32f421cf-e782-436d-afa6-503d03dcb415
+      2 /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01
+      1 /tmp/go-build3147319770
+
+## pre/codegraph-home-before.txt (CodeGraph 단계 직전 12:24:58)
+total 28
+drwxrwxr-x  4 daniel daniel 4096 2026-12-02 01:56:52.456314434 +0900 .
+drwxr-x--- 84 daniel daniel 4096 2026-12-05 12:22:41.959361444 +0900 ..
+lrwxrwxrwx  1 daniel daniel   39 2026-12-02 01:40:08.747610039 +0900 current -> /home/daniel/.codegraph/versions/v1.6.7
+-rw-------  1 daniel daniel   32 2026-12-02 01:56:52.456314434 +0900 daemon.key
+drwxrwxr-x  2 daniel daniel 4096 2026-12-04 03:22:10.327978935 +0900 daemons
+-rw-rw-r--  1 daniel daniel  184 2026-09-18 02:08:14.597344453 +0900 telemetry.json
+-rw-rw-r--  1 daniel daniel   79 2026-12-04 03:05:49.328479031 +0900 update-check.json
+drwxrwxr-x  3 daniel daniel 4096 2026-12-02 01:40:08.770610959 +0900 versions
+total 16
+drwxrwxr-x 2 daniel daniel 4096 2026-12-04 03:22:10.327978935 +0900 .
+drwxrwxr-x 4 daniel daniel 4096 2026-12-02 01:56:52.456314434 +0900 ..
+-rw------- 1 daniel daniel  194 2026-12-04 03:17:47.290912741 +0900 19a84b3723ac2024.json
+-rw------- 1 daniel daniel  276 2026-10-29 03:43:56.204732226 +0900 4f634ccb4d401937.json

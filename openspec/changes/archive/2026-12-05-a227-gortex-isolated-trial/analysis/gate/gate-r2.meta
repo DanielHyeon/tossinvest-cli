@@ -1,0 +1,4 @@
+head=d12456fdd4827b0dd4e6aacda4e56fd943235254
+log_sha256=2d2e0df3fb37c6ca7f8b9a825fbb043fefd08c4b347266eaf2a0da57f8aa064b
+loadavg_before=5.61 7.57 11.35 9/4309 291738
+rc=0, Manager 처분 1회 재실행(r1 FAIL ⑧ filldetect 부하 경합) — 11/11 OK, --- FAIL 0
