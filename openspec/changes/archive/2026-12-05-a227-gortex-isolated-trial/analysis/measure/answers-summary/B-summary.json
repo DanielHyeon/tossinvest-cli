@@ -1,0 +1,18 @@
+{
+ "checked": 180,
+ "edge_counts": {
+  "dynamic": 5500,
+  "funcvalue": 4422,
+  "ref": 911,
+  "static": 203981
+ },
+ "failed": {},
+ "failed_files": 0,
+ "funcs": 24810,
+ "go_list_stderr": "",
+ "impls": 1167,
+ "list_errors": {},
+ "module": "github.com/JungHoonGhae/tossinvest-cli",
+ "out_of_config_files": 59,
+ "tags": "tossos_testseams"
+}

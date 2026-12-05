@@ -1,0 +1,123 @@
+# a227 측정 사본 루트 .gortex.yaml — 원본은 $ISO/etc/gortex.yaml, 래퍼가 $SNAP/.gortex.yaml 위에 ro 로 덮음(V4)
+# deny = v0.64.12 internal/daemon/mutating.go ToolEffects 키 전부(design D2). preset 없음(r1 P2-1).
+# 1차 연기 시험(2026-12-05 12:07) 뒤 고침 두 가지(analysis/install/notes.md):
+#  - preset: "" — 키가 없으면 v0.64.12 기본 preset "core"(internal/config/config.go:1930)가 GORTEX_TOOLS 와 합쳐져 30 개가 노출됨.
+#    빈 preset 이면 GORTEX_TOOLS 목록이 곧 노출 집합(internal/mcp/tool_presets.go newToolPolicy rawPreset=="" 갈래).
+#  - exclude — 사본 파일 42,617 개 중 40,972 개가 openspec/ 산출물(json · md · log …)이라 embedded 저장소가 7 GB 를 넘어
+#    $ISO 10 GB 감시가 끊음. Go 호출 엣지 측정에 안 쓰는 데이터 확장자만 뺌(코드 언어 파일은 그대로).
+exclude:
+  - "*.json"
+  - "*.jsonl"
+  - "*.md"
+  - "*.mdx"
+  - "*.txt"
+  - "*.log"
+  - "*.gz"
+  - "*.tsv"
+  - "*.before"
+  - "*.after"
+  - "*.rc"
+  - "*.out"
+  - "*.diff"
+  - "*.patch"
+  - "*.meta"
+  - "*.svg"
+  - "*.png"
+index:
+  exclude:
+    - "*.json"
+    - "*.jsonl"
+    - "*.md"
+    - "*.mdx"
+    - "*.txt"
+    - "*.log"
+    - "*.gz"
+    - "*.tsv"
+    - "*.before"
+    - "*.after"
+    - "*.rc"
+    - "*.out"
+    - "*.diff"
+    - "*.patch"
+    - "*.meta"
+    - "*.svg"
+    - "*.png"
+semantic:
+  enabled: true
+  timeout_seconds: 1800
+mcp:
+  tools:
+    preset: ""
+    mode: hide
+    deny:
+      - apply_code_action
+      - batch_edit
+      - edit_file
+      - edit_symbol
+      - fix_all_in_file
+      - inline_symbol
+      - move_symbol
+      - rename_symbol
+      - safe_delete_symbol
+      - scaffold
+      - write_file
+      - export_graph
+      - generate_docs
+      - generate_skill
+      - generate_wiki
+      - edit_memory
+      - feedback
+      - notebook_save
+      - notebook_used
+      - rename_memory
+      - save_note
+      - store_memory
+      - surface_memories
+      - suppress_finding
+      - enrich_churn
+      - enrich_releases
+      - index_repository
+      - reindex_repository
+      - delete_scope
+      - save_scope
+      - set_active_project
+      - track_repository
+      - untrack_repository
+      - forget_checkout
+      - set_primary_checkout
+      - reconcile_checkouts
+      - post_review
+      - overlay_merge
+      - agent_registry
+      - nav
+      - overlay_delete
+      - overlay_drop
+      - overlay_drop_branch
+      - overlay_fork
+      - overlay_keepalive
+      - overlay_push
+      - overlay_register
+      - overlay_switch
+      - proxy_disable
+      - proxy_enable
+      - set_planning_mode
+      - simulate_chain
+      - subscribe_daemon_health
+      - subscribe_diagnostics
+      - subscribe_graph_invalidated
+      - subscribe_stale_refs
+      - subscribe_workspace_readiness
+      - unsubscribe_daemon_health
+      - unsubscribe_diagnostics
+      - unsubscribe_graph_invalidated
+      - unsubscribe_stale_refs
+      - unsubscribe_workspace_readiness
+      - tools_search
+      - workflow
+      - edit
+      - refactor
+      - remember
+      - workspace_admin
+      - publish_review
+      - overlay
+      - session

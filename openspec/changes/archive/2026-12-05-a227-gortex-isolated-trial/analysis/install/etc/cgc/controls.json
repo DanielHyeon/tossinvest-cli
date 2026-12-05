@@ -1,0 +1,32 @@
+{
+ "same_pkg_direct": {
+  "callee": "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.cancellationOnly",
+  "callee_file": "internal/app/engine/exit_stop_sold_nothing.go",
+  "callee_start": 71,
+  "caller": "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.classifyZero",
+  "caller_file": "internal/app/engine/exit_stop_sold_nothing.go",
+  "caller_start": 53,
+  "call_file": "internal/app/engine/exit_stop_sold_nothing.go",
+  "call_line": 55
+ },
+ "cross_pkg": {
+  "callee": "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.Context.ExitObserver",
+  "callee_file": "internal/app/engine/exitwiring.go",
+  "callee_start": 319,
+  "caller": "github.com/JungHoonGhae/tossinvest-cli/cmd/tossctl.engineRuntime",
+  "caller_file": "cmd/tossctl/engine.go",
+  "caller_start": 661,
+  "call_file": "cmd/tossctl/engine.go",
+  "call_line": 677
+ },
+ "test_file": {
+  "callee": "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.Context.ExitObserver",
+  "callee_file": "internal/app/engine/exitwiring.go",
+  "callee_start": 319,
+  "caller": "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA090R17TheEngineAssemblyPassesTheDedicatedLoggerThrough",
+  "caller_file": "internal/app/engine/a090_unobserved_position_test.go",
+  "caller_start": 1166,
+  "call_file": "internal/app/engine/a090_unobserved_position_test.go",
+  "call_line": 1177
+ }
+}
