@@ -41,7 +41,7 @@
 ## 6. v4 — CGC 기준선(사용자 「1번으로 진행해」 2026-12-05, cgc 실행 승인 포함; design D8 ~ D11)
 
 - [x] 6.1 Manager OpenSpec v4(design D8 ~ D11 · tasks 6) → freeze 리뷰(≤ 2 라운드, 브리프에 「사용자 원문 질문과 판정 기준이 맞는가」). r1: BLOCKER 1 · P1 3 · P2 5 · P3 7 → design v5(W1 ~ W9). r2(최종): BLOCKER 0 · P1 3 · P2 6 · P3 10 → design v6(X1 ~ X10), Manager freeze 2026-12-05.
-- [ ] 6.1b 하네스 선행(W5 · X5 · X6): `no_answer_range` 범주 · 떼기 실패 → norm_fail · 비 Go 호출자 · 민감도(`precision_not_in_package_as_fp` · EXTRACTED 만) + `test_metrics.py` 보강 + v3 수치 불변 재확인, `plan-cgc.md`(W3 · X3 집합 정의 · 양성 대조 엣지 3 · r2 예측) 커밋 — CGC 첫 질의 전.
+- [x] 6.1b 하네스 선행(W5 · X5 · X6): `no_answer_range` 범주 · 떼기 실패 → norm_fail · 비 Go 호출자 · 민감도(`precision_not_in_package_as_fp` · EXTRACTED 만) + `test_metrics.py` 보강 + v3 수치 불변 재확인, `plan-cgc.md`(W3 · X3 집합 정의 · 양성 대조 엣지 3 · r2 예측) 커밋 — CGC 첫 질의 전.
 - [ ] 6.2 공유 영역 메타데이터 · cgc 프로세스 사전 점검(W7 · X7 pgrep 양성 대조 포함, 내용 열기 0) + 문법 캐시 사본(W1 · X1 install -m 700/600, 원본 · 사본 sha256 · stat) → `analysis/install/cgc-pre.txt`.
 - [ ] 6.3 CGC 측정 사본 · 래퍼(W7 python `--symlink`) · env(W4 · `CGC_RUNTIME_DB_PATH` · 방어 env · 빈 cwd) · 격리 구조 단언(W7) · 오프라인 `get_language('go')` + 캐시 700(X1) → `analysis/install/cgc-smoke.txt`. 하나라도 실패하면 멈춤.
 - [ ] 6.4 CGC 색인(D9, `/usr/bin/time -v`, X9) · 완료 판정(X3) · DB 단언(X4) → `analysis/measure/cgc-index.txt`.

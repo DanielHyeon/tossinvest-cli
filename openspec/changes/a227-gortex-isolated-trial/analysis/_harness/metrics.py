@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """a227 지표(design D6 · D7(V5) · measure/plan.md 셈 규칙 그대로). 표준 라이브러리만.
 
-사용: metrics.py <answers 루트(A · B 하위)> <out 디렉터리> <도구이름=질의 jsonl> ...
+사용: metrics.py [--base-go <base .go 목록>] <answers 루트(A · B 하위)> <out 디렉터리> <도구이름=질의 jsonl> ...
   도구 jsonl 의 줄: {"fn": 표본 키, "q": "callers"|"call_chain"|"implementations"|…, "resp": 도구 응답 원문}
-  (Gortex 는 query_gortex.py 출력, CodeGraph 는 query_codegraph.py 출력 — 둘 다 아래 parse_* 로 같은 모양으로 바꿈)
+  (Gortex 는 query_gortex.py 출력, CodeGraph 는 query_codegraph.py 출력, CGC 는 query_cgc.py 출력 — 모두 아래 parse_* 로 같은 모양으로 바꿈)
+  --base-go: base(8d49705f9) 의 .go 경로 목록(`git ls-tree -r --name-only <base> | grep '[.]go$'`). 주면 범주 no_answer_range 를 켬(v4 X6).
 출력: <out>/metrics.json(칸별 수치), <out>/per-function.tsv(함수별 원문 표), <out>/categories.jsonl(범주별 사례 — 손 확인용).
 도구 응답은 신뢰하지 않는 데이터로 다룸: JSON 은 raw_decode 로 앞부분만 읽고, 뒤에 붙은 글(세션 노트 등)은 버림.
 """
@@ -11,6 +12,9 @@ import collections, json, os, sys
 
 M = "github.com/JungHoonGhae/tossinvest-cli"
 HARNESS_DIR = "openspec/changes/a227-gortex-isolated-trial/"  # 사본(8d49705f9)엔 없는 이 change 의 하네스 — 도구 출력에서 뺌
+# v4 W3.4 · X5: CGC 는 래퍼 안 절대 · resolve 경로를 저장함. 이 접두사를 떼어 저장소 상대 경로로 바꿈.
+# 떼기에 실패한 경로는 바꾸지 않고 절대경로 그대로 넘김 → normalize 가 norm_fail(부분 집계 strip_fail)로 셈(X5 · r2 N9).
+CGC_PREFIX = "/home/daniel/a227-gortex/cgc/snap/TossOS/"
 
 
 def load_jsonl(p):
@@ -30,7 +34,7 @@ def first_json(text):
 class Answers:
     """한 구성(A 또는 B)의 정답: 함수 범위 · 정적/동적/참조 엣지 · 구현 관계."""
 
-    def __init__(self, d):
+    def __init__(self, d, base_go=None):
         self.funcs = load_jsonl(os.path.join(d, "funcs.jsonl"))
         self.by_file = collections.defaultdict(list)
         for f in self.funcs:
@@ -39,7 +43,12 @@ class Answers:
         pk = json.load(open(os.path.join(d, "packages.json")))
         self.out_of_config = set(pk["out_of_config"])
         self.failed_files = set(pk.get("failed_files") or [])  # V5: type-check 실패 패키지 파일 — 정답 · 도구 출력 둘 다에서 뺌
+        # v4 X6(W5 보충): 정답 범위 없는 .go = base .go − funcs.jsonl 파일 − out_of_config.
+        # 내역(구성 A 예상 61): archive 35 + 진행 중 a087 `//go:build ignore` 2 + 패키지 안 함수 없는 파일 24.
+        # 구성 밖과 같이 정밀도 분모에서 빼고 따로 셈(민감도 precision_not_in_package_as_fp 로 FP 로 넣은 값도 냄 — r2 N7).
+        self.no_answer_range = set(base_go or ()) - set(self.by_file) - self.out_of_config
         self.static = collections.defaultdict(set)      # 피호출 F → {(호출자 G, G 의 시험 여부 아님: 엣지 시험 여부)}
+        self.static_sites = collections.defaultdict(set)  # 피호출 F → {(호출 자리 파일, 줄, 호출자 G, 엣지 시험 여부)} — v4 W2.2 · 양성 대조용
         self.static_out = collections.defaultdict(set)  # 호출자 G → {(F, 엣지 시험 여부)}
         self.dyn_out = collections.defaultdict(set)     # G → {(I, 메서드 이름)}
         self.ref_out = collections.defaultdict(set)     # G → {F}
@@ -49,6 +58,7 @@ class Answers:
             if e["kind"] == "static":
                 self.static[e["callee"]].add((e["caller"], e["test"]))
                 self.static_out[e["caller"]].add((e["callee"], e["test"]))
+                self.static_sites[e["callee"]].add((e["file"], e["line"], e["caller"], e["test"]))
             elif e["kind"] == "dynamic":
                 self.dyn_out[e["caller"]].add((e["iface"], e["callee"].rsplit(".", 1)[1]))
             elif e["kind"] == "ref":
@@ -70,7 +80,11 @@ class Answers:
 
     def normalize(self, file, line, name):
         """(파일, 줄) → 그 줄을 담는 정답 함수 키. 줄로 안 되면 (파일, 이름) 유일 일치. 결과: (키 또는 None, 상태)."""
-        if file is None or not file.endswith(".go") or file.startswith("external") or file.startswith("builtin"):
+        if file is None:
+            return None, "outside"
+        if file.startswith("/"):  # v4 X5: 사본 접두사 떼기 실패(절대경로 그대로 옴) → 정규화 실패(구성 밖으로 새지 않게 맨 앞에서)
+            return None, "norm_fail"
+        if not file.endswith(".go") or file.startswith("external") or file.startswith("builtin"):
             return None, "outside"
         if file.startswith(HARNESS_DIR):
             return None, "harness"
@@ -78,6 +92,8 @@ class Answers:
             return None, "failed_pkg"
         if file in self.out_of_config:
             return None, "outside"
+        if file in self.no_answer_range:
+            return None, "no_answer_range"
         cands = self.by_file.get(file, [])
         if line:
             hit = [f for f in cands if f["start"] <= line <= f["end"]]
@@ -134,10 +150,38 @@ def parse_codegraph(row):
     return row.get("items", []), row.get("truncated")
 
 
+def cgc_strip(path):
+    """CGC 절대경로 → 저장소 상대. 접두사가 안 맞으면 원래 값 그대로(→ norm_fail, X5)."""
+    if isinstance(path, str) and path.startswith(CGC_PREFIX):
+        return path[len(CGC_PREFIX):]
+    return path
+
+
+def parse_cgc(row):
+    """query_cgc.py 의 행 [label(c), c.name, c.path, c.line_number, r.line_number, label(r), tier, confidence, confidence_label].
+    호출자: 호출 줄 대체 순서(X5 · r2 N11) — r.line_number > 0 → Function 호출자의 c.line_number(정의 줄) → 이름(normalize 가 처리).
+    피호출자: 정의 위치(c.path, c.line_number)로 정규화. 노드 없음 · 모호(pick != ok)면 rows 가 비어 정답은 전부 FN."""
+    out = []
+    for lc, name, path, cline, rline, lr, tier, conf, clab in row.get("rows", []):
+        if row["q"] == "callers":
+            line = rline if isinstance(rline, int) and rline > 0 else (cline if lc == "Function" else None)
+        else:
+            line = cline
+        out.append({"file": cgc_strip(path), "line": line, "name": name, "kind": lr, "origin": clab,
+                    "label": lr, "conf_label": clab, "caller_label": lc, "tier": tier, "raw_path": path})
+    return out, False
+
+
 PARSERS = {("gortex", "callers"): parse_gortex_callers, ("gortex", "callees"): parse_gortex_callees,
-           ("codegraph", "callers"): parse_codegraph, ("codegraph", "callees"): parse_codegraph}
+           ("codegraph", "callers"): parse_codegraph, ("codegraph", "callees"): parse_codegraph,
+           ("cgc", "callers"): parse_cgc, ("cgc", "callees"): parse_cgc}
 QNAME = {("gortex", "callers"): "callers", ("gortex", "callees"): "call_chain",
-         ("codegraph", "callers"): "callers", ("codegraph", "callees"): "callees"}
+         ("codegraph", "callers"): "callers", ("codegraph", "callees"): "callees",
+         ("cgc", "callers"): "callers", ("cgc", "callees"): "callees"}
+# v4 X5 민감도(판정 칸 호출자 A · 시험 포함에서만): 도구별 (이름, 출력 항목 거름)
+SENS = {"gortex": [("calls_only", lambda i: i.get("kind") == "calls")],
+        "cgc": [("calls_only", lambda i: i.get("label") == "CALLS"),
+                ("extracted_only", lambda i: i.get("conf_label") == "EXTRACTED")]}
 
 
 def classify(ans, rel, f, other, tests):
@@ -155,26 +199,36 @@ def classify(ans, rel, f, other, tests):
     return "FP"
 
 
-def cell(ans, rows, tool, rel, tests, largest=None):
+def cell(ans, rows, tool, rel, tests, largest=None, keep=None):
     per_fn, cats, gtypes = [], collections.defaultdict(list), 0
     by_kind = collections.Counter()  # 범주|도구 kind|origin — 민감도(예: calls 만 셀 때) 계산용
     found_edges = set()
     for fn, row in rows.items():
         items, trunc = PARSERS[(tool, rel)](row)
+        if keep is not None:
+            items = [i for i in items if keep(i)]
         truth = ans.answer_callers(fn, tests) if rel == "callers" else ans.answer_callees(fn, tests)
         got, status = {}, collections.Counter()
+        non_go = set()
         for it in items:
             # 시험 제외 칸: 시험 파일에서 나온 출력은 정규화 전에 뺌
             if not tests and it.get("file", "") and it["file"].endswith("_test.go") and rel == "callers":
                 status["test_excluded"] += 1
                 continue
             k, st = ans.normalize(it.get("file"), it.get("line"), it.get("name"))
+            if st == "norm_fail" and (it.get("file") or "").startswith("/"):
+                status["strip_fail"] += 1  # norm_fail 의 부분 집계(X5)
+            if tool == "cgc" and st == "outside" and it.get("file") and not it["file"].endswith(".go"):
+                # v4 X5 · r2 N16: Go 대상의 비 Go 호출자는 CGC 열에서만 FP(정의상 오류). v3 열은 종전대로 outside.
+                non_go.add((it["file"], it.get("line"), it.get("name")))
+                cats["non_go_fp"].append({"fn": fn, "item": it})
+                continue
             if k is None:
                 status[st] += 1
                 cats[st].append({"fn": fn, "item": it})
                 continue
             got.setdefault(k, it)
-        tp = fp = 0
+        tp, fp = 0, len(non_go)
         cls = collections.Counter()
         for k, it in got.items():
             c = classify(ans, rel, fn, k, tests)
@@ -195,9 +249,10 @@ def cell(ans, rows, tool, rel, tests, largest=None):
         per_fn.append({"fn": fn, "truth": len(truth), "tp": tp, "fp": fp, "fn_count": len(miss),
                        "dynamic": cls["dynamic"], "ref": cls["ref"], "test_excluded": cls["test_excluded"] + status["test_excluded"],
                        "outside": status["outside"], "harness": status["harness"], "failed_pkg": status["failed_pkg"], "norm_fail": status["norm_fail"],
-                       "raw_items": len(items), "truncated": trunc})
+                       "raw_items": len(items), "truncated": trunc,
+                       "no_answer_range": status["no_answer_range"], "strip_fail": status["strip_fail"], "non_go_fp": len(non_go)})
     s = lambda k, rows=per_fn: sum(r[k] for r in rows)
-    T, TP, FP, NF = s("truth"), s("tp"), s("fp"), s("norm_fail")
+    T, TP, FP, NF, NAR, RAW = s("truth"), s("tp"), s("fp"), s("norm_fail"), s("no_answer_range"), s("raw_items")
     rec = [r["tp"] / r["truth"] for r in per_fn if r["truth"]]
     big = max(per_fn, key=lambda r: r["truth"])["fn"] if largest is None else largest
     rest = [r for r in per_fn if r["fn"] != big]
@@ -208,7 +263,10 @@ def cell(ans, rows, tool, rel, tests, largest=None):
            "macro_recall": sum(rec) / len(rec) if rec else None, "macro_n": len(rec),
            "precision": TP / (TP + FP) if TP + FP else None,
            "precision_normfail_as_fp": TP / (TP + FP + NF) if TP + FP + NF else None,
-           "excluded_from_precision": {k: s(k) for k in ("dynamic", "ref", "outside", "harness", "failed_pkg", "norm_fail", "test_excluded")},
+           "precision_not_in_package_as_fp": TP / (TP + FP + NAR) if TP + FP + NAR else None,  # v4 X5 · r2 N7
+           "excluded_from_precision": {k: s(k) for k in ("dynamic", "ref", "outside", "harness", "failed_pkg", "norm_fail", "test_excluded", "no_answer_range")},
+           "strip_fail": s("strip_fail"), "non_go_fp": s("non_go_fp"), "raw_items": RAW,
+           "norm_fail_ratio": NF / RAW if RAW else None,  # v4 X5 · r2 N9 · N14: 분자 Σ norm_fail(떼기 실패 포함), 분모 Σ raw_items(중복 제거 전)
            "tp_lsp_resolved": gtypes, "truncated_any": any(r["truncated"] for r in per_fn),
            "by_category_kind_origin": dict(sorted(by_kind.items()))}
     return out, per_fn, cats, found_edges
@@ -231,10 +289,95 @@ def impl_cell(ans, rows):
     return res
 
 
+def answer_deflines(ans, snaproot, files):
+    """v4 X3(r2 N3 수리 글자 그대로): 파일 F 의 정답 정의 줄 집합 = funcs.jsonl(구성 A)에서 file == F 인 행의 start 를 중복 없이.
+    단 init 이 참이면서 사본의 그 줄이 `func` 로 시작하지 않는 행(= var 블록 의사 행)은 뺌."""
+    out = {}
+    for f in files:
+        lines = None
+        s = set()
+        for r in ans.by_file.get(f, ()):
+            if r.get("init"):
+                if lines is None:
+                    with open(os.path.join(snaproot, f), encoding="utf-8", errors="replace") as fh:
+                        lines = fh.read().split("\n")
+                if not lines[r["start"] - 1].startswith("func"):
+                    continue
+            s.add(r["start"])
+        out[f] = s
+    return out
+
+
+def judgment_files(ans, sample_rows):
+    """W2.2 대상 파일 = 표본 정의 파일 ∪ 판정 칸(구성 A · 시험 포함) 정답 호출자의 호출 자리 파일."""
+    files = {r["file"] for r in sample_rows}
+    for r in sample_rows:
+        files |= {f for f, _, _, _ in ans.static_sites.get(r["key"], ())}
+    return sorted(files)
+
+
+def completion(argv):
+    """metrics.py completion <answers A> <사본 루트> <sample.json> <query_cgc stats json> <out json> — W2 · X3 · X4.2 판정 재료."""
+    adir, snap, sample, stats, outp = argv
+    ans = Answers(adir)
+    rows = json.load(open(sample))["rows"]
+    st = json.load(open(stats))
+    cg = collections.defaultdict(set)
+    for path, line in st["function_rows"]:
+        cg[cgc_strip(path)].add(line)
+    res = {"counts": st["counts"]}
+    for scope, files in (("judgment_files", judgment_files(ans, rows)), ("all_answer_files", sorted(ans.by_file))):
+        want = answer_deflines(ans, snap, files)
+        bad = {f: {"answer_only": sorted(want[f] - cg.get(f, set())), "cgc_only": sorted(cg.get(f, set()) - want[f]),
+                   "whole_file_missing": not cg.get(f)} for f in files if want[f] != cg.get(f, set())}
+        res[scope] = {"files": len(files), "equal": len(files) - len(bad), "mismatch": len(bad),
+                      "whole_file_missing": sorted(f for f, b in bad.items() if b["whole_file_missing"]),
+                      "mismatches": dict(list(sorted(bad.items()))[:50])}
+    json.dump(res, open(outp, "w"), indent=1, ensure_ascii=False)
+    print(json.dumps({k: ({kk: vv for kk, vv in v.items() if kk != "mismatches"} if isinstance(v, dict) else v) for k, v in res.items()}, ensure_ascii=False))
+
+
+def controls(argv):
+    """metrics.py controls <answers A> <sample.json> <out json> — W2.3 양성 대조 엣지 3 개를 정답에서 결정적으로 고름(질의 전).
+    규칙: 판정 칸(구성 A · 시험 포함) 정적 정답 호출 자리 (피호출 키, 호출자 키, 파일, 줄) 사전순에서 처음 맞는 것.
+      공통: 호출자가 init 아님 · 자기 재귀 아님(호출자 ≠ 피호출 — 재귀는 도구 특성(v3 Gortex FN 1 건)이라 배관 단언에 부적합).
+      same_pkg_direct: 시험 아닌 파일 · 호출자 패키지 = 피호출 패키지 · 피호출이 메서드 아닌 함수 · 호출자가 init 아님 (배관 단언, X3)
+      cross_pkg: 시험 아닌 파일 · 패키지 다름 · 호출자가 init 아님 (보고용)
+      test_file: 호출 자리가 _test.go · 호출자가 init 아님 (보고용)"""
+    adir, sample, outp = argv
+    ans = Answers(adir)
+    meta = {f["key"]: f for f in ans.funcs}
+    rows = json.load(open(sample))["rows"]
+    sites = sorted((r["key"], g, f, l, t) for r in rows for f, l, g, t in ans.static_sites.get(r["key"], ()))
+    pkg = lambda k: meta[k]["pkg"].split(" ")[0]  # 시험 변형 표기 「p [p.test]」 의 앞 경로만
+    is_func = lambda k: "." not in k[len(pkg(k)) + 1:]
+    preds = {"same_pkg_direct": lambda c, g, f, t: not f.endswith("_test.go") and pkg(g) == pkg(c) and is_func(c),
+             "cross_pkg": lambda c, g, f, t: not f.endswith("_test.go") and pkg(g) != pkg(c),
+             "test_file": lambda c, g, f, t: f.endswith("_test.go")}
+    out = {}
+    for name, pr in preds.items():
+        for c, g, f, l, t in sites:
+            if g in meta and g != c and not meta[g].get("init") and pr(c, g, f, t):
+                out[name] = {"callee": c, "callee_file": meta[c]["file"], "callee_start": meta[c]["start"],
+                             "caller": g, "caller_file": meta[g]["file"], "caller_start": meta[g]["start"], "call_file": f, "call_line": l}
+                break
+    json.dump(out, open(outp, "w"), indent=1, ensure_ascii=False)
+    print(json.dumps(out, indent=1, ensure_ascii=False))
+
+
 def main():
-    aroot, out, tools = sys.argv[1], sys.argv[2], sys.argv[3:]
+    if sys.argv[1] == "completion":
+        return completion(sys.argv[2:])
+    if sys.argv[1] == "controls":
+        return controls(sys.argv[2:])
+    args = sys.argv[1:]
+    base_go = None
+    if args[0] == "--base-go":
+        base_go = [l.strip() for l in open(args[1]) if l.strip()]
+        args = args[2:]
+    aroot, out, tools = args[0], args[1], args[2:]
     os.makedirs(out, exist_ok=True)
-    answers = {c: Answers(os.path.join(aroot, c)) for c in "AB"}
+    answers = {c: Answers(os.path.join(aroot, c), base_go) for c in "AB"}
     data = {}
     for spec in tools:
         name, path = spec.split("=", 1)
@@ -242,7 +385,7 @@ def main():
         data[name] = (tool, load_jsonl(path))
     metrics, cats_out, found = {}, [], {}
     tsv = open(os.path.join(out, "per-function.tsv"), "w")
-    tsv.write("tool\trel\tconfig\ttests\tfn\ttruth\ttp\tfp\tfn_count\tdynamic\tref\ttest_excluded\toutside\tharness\tnorm_fail\traw_items\ttruncated\n")
+    tsv.write("tool\trel\tconfig\ttests\tfn\ttruth\ttp\tfp\tfn_count\tdynamic\tref\ttest_excluded\toutside\tharness\tnorm_fail\traw_items\ttruncated\tno_answer_range\tstrip_fail\tnon_go_fp\n")
     for name, (tool, rowsall) in data.items():
         for rel in ("callers", "callees"):
             rows = {r["fn"]: r for r in rowsall if r["q"] == QNAME[(tool, rel)]}
@@ -255,9 +398,16 @@ def main():
                     metrics[key] = m
                     found[key] = fe
                     for r in per_fn:
-                        tsv.write("\t".join(str(x) for x in [name, rel, c, tests, r["fn"], r["truth"], r["tp"], r["fp"], r["fn_count"], r["dynamic"], r["ref"], r["test_excluded"], r["outside"], r["harness"], r["norm_fail"], r["raw_items"], r["truncated"]]) + "\n")
+                        tsv.write("\t".join(str(x) for x in [name, rel, c, tests, r["fn"], r["truth"], r["tp"], r["fp"], r["fn_count"], r["dynamic"], r["ref"], r["test_excluded"], r["outside"], r["harness"], r["norm_fail"], r["raw_items"], r["truncated"], r["no_answer_range"], r["strip_fail"], r["non_go_fp"]]) + "\n")
                     for cat, lst in cats.items():
                         cats_out.append({"cell": key, "category": cat, "count": len(lst), "examples": lst[:60]})
+        # v4 X5 민감도 — 판정 칸(호출자 A · 시험 포함)만
+        crow = {r["fn"]: r for r in rowsall if r["q"] == QNAME.get((tool, "callers"))}
+        for sname, keep in SENS.get(tool, ()) if crow else ():
+            key = "%s~%s|callers|A|tests" % (name, sname)
+            m, _, cats, fe = cell(answers["A"], crow, tool, "callers", True, keep=keep)
+            metrics[key] = m
+            found[key] = fe
         irows = {r["fn"]: r for r in rowsall if r["q"] == "implementations"}
         if irows:
             metrics["%s|implementations|A" % name] = impl_cell(answers["A"], irows)
@@ -269,6 +419,40 @@ def main():
         metrics["criterion2"] = {"gortex_only_edges": len(only), "distinct_callees": len({f for _, f in only}), "edges": only}
         rev = sorted(found[ck[0]] - found[gk[0]])
         metrics["codegraph_only_edges"] = {"count": len(rev), "distinct_callees": len({f for _, f in rev}), "edges": rev}
+    if base_go is not None:
+        metrics["no_answer_range"] = {c: {"count": len(answers[c].no_answer_range), "files": sorted(answers[c].no_answer_range)} for c in "AB"}
+    # v4 축 A(X2 · W6): 판정 칸에서 CGC 가 놓치고 Gortex 가 찾은 정적 정답 엣지(A1), 정밀도 비교(A2), norm_fail 비율(A3 일부)
+    J = "|callers|A|tests"
+    if "gortex-typecheck" + J in found and "cgc" + J in found:
+        g, c = found["gortex-typecheck" + J], found["cgc" + J]
+        ax = {}
+        for cv in ("cgc", "cgc~calls_only", "cgc~extracted_only"):
+            only = sorted(g - found[cv + J])
+            ax[cv] = {"gortex_only_edges": len(only), "distinct_callees": len({f for _, f in only}), "edges": only,
+                      "cgc_only_edges": sorted(found[cv + J] - g), "precision": metrics[cv + J]["precision"],
+                      "precision_not_in_package_as_fp": metrics[cv + J]["precision_not_in_package_as_fp"],
+                      "precision_normfail_as_fp": metrics[cv + J]["precision_normfail_as_fp"],
+                      "norm_fail_ratio": metrics[cv + J]["norm_fail_ratio"]}
+        gp = metrics["gortex-typecheck" + J]["precision"]
+        cp = metrics["cgc" + J]["precision"]
+        ax["A1"] = ax["cgc"]["gortex_only_edges"] >= 10 and ax["cgc"]["distinct_callees"] >= 3
+        ax["A2"] = cp is not None and gp >= cp  # X5 · r2 N13: CGC 정밀도 None 이면 A2 가 아니라 A3 실패(측정 불가)로 다룸
+        ax["cgc_precision_is_none"] = cp is None
+        ax["norm_fail_ratio_le_5pct"] = metrics["cgc" + J]["norm_fail_ratio"] is not None and metrics["cgc" + J]["norm_fail_ratio"] <= 0.05
+        ax["gortex_precision"] = gp
+        ax["gortex_calls_only_precision"] = metrics.get("gortex-typecheck~calls_only" + J, {}).get("precision")
+        metrics["axisA"] = ax
+    if "codegraph" + J in found:
+        # X2: CodeGraph 판정 칸 미탐 정적 정답 엣지 중 각 도구가 찾은 수(Gortex 4/4 · CGC x/4)
+        fns = {x["fn"] for x in data["codegraph"][1] if x["q"] == "callers"}
+        truth = {(k, fn) for fn in fns for k in answers["A"].answer_callers(fn, True)}
+        missed = truth - found["codegraph" + J]
+        cm = {"count": len(missed), "distinct_callees": len({f for _, f in missed}), "edges": sorted(missed)}
+        for t in ("gortex-typecheck", "cgc"):
+            if t + J in found:
+                cm["found_by_" + t] = len(missed & found[t + J])
+                cm["found_by_" + t + "_edges"] = sorted(missed & found[t + J])
+        metrics["codegraph_missed"] = cm
     json.dump(metrics, open(os.path.join(out, "metrics.json"), "w"), indent=1, ensure_ascii=False)
     with open(os.path.join(out, "categories.jsonl"), "w") as f:
         for c in cats_out:
