@@ -53,3 +53,14 @@ a227 은 `revision: current` 번들이 0 이라 착지를 기록할 수 없다(�
 a227 비병합 커밋이 change 디렉터리 밖에서 고친 `.go` 0. 요구 함수 3 은 a226 커밋 `ddc4494c5` · `f89a7085f` · `5fb731eaa` 몫이다.
 귀속 실측(1, Manager 독립): `c8d5f7908` 은 HEAD 의 조상, `git diff --name-only c8d5f7908 HEAD -- '*.go'` 중 a227 디렉터리 밖 0; 요구 함수 3 은 a226 착지 몫이고 a226 은 자기 게이트(GATE PASS 11/11)로 통과.
 승인: base 를 `c8d5f7908`(병합한 origin/main)로 재고정, `base-commit.txt` 단독 커밋. 새 base 에서 required 0 은 커밋 뒤 도구로 확인한다.
+
+## 완료 게이트 (5.1)
+
+- **gate-r1 FAIL**(rc 2, HEAD `d8e2ce3b1`, 기록 `analysis/gate/gate-r1.*` · `75b3d1a16`): ①~⑦ OK(⑤ required 0), ⑧ `make test-seams` 에서
+  `internal/filldetect` `TestListenConsumesALiveSSEStream` — `hints_test.go:322: ignored = 0, want 1 (the web-push frame)`. ⑨ ~ ⑪ 미실행.
+  단독 `-tags tossos_testseams -count=300` 재현 0(`analysis/gate/filldetect-repeat-300.log`).
+- **Manager 처분(2026-12-05) — 1회 재실행**(a222 `47d4b9671` 선례: 부하 → Manager 처분 1회 재실행). 근거: 실패는 a227 이 안 건드린
+  internal/filldetect TestListenConsumesALiveSSEStream(Refreshes>=3 만 기다리고 Ignored 처리를 안 기다림 — 부하 의존 경합), 같은 코드가
+  `c8d5f7908` 에서 a226 게이트 통과, 단독 -count=300 실패 0, a227 의 change 디렉터리 밖 Go diff 0. r2 도 같은 시험으로 FAIL 이면 재재실행 없이 멈춘다.
+  재실행 직전 `/proc/loadavg`: `6.12 7.80 11.50 3/4341 280476`(20 코어, go test · gate 프로세스 0).
+- 별도 후보(a227 범위 밖): `TestListenConsumesALiveSSEStream` 이 `Refreshes >= 3` 와 함께 `Ignored == 1` 까지 기다리도록 시험 수리.
