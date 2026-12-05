@@ -14,7 +14,7 @@ MUTANTS = [  # (이름, 옛 문자열, 새 문자열) — 모두 metrics.py
     ("M2-non-go-not-fp", "tp, fp = 0, len(non_go)", "tp, fp = 0, 0"),
     ("M3-controls-self-recursion", "if g in meta and g != c and", "if g in meta and"),
     ("M4-nar-keeps-out-of-config", "set(base_go or ()) - set(self.by_file) - self.out_of_config", "set(base_go or ()) - set(self.by_file)"),
-    ("M5-axisA-A2-none-flipped", 'ax["A2"] = cp is not None and gp >= cp', 'ax["A2"] = cp is None or gp >= cp'),
+    ("M5-axisA-A2-none-flipped", 'ax["A2"] = cp is not None and gp is not None and gp >= cp', 'ax["A2"] = cp is None or (gp is not None and gp >= cp)'),
     ("M6-cgc-no-defline-fallback", 'else (cline if lc == "Function" else None)', "else None"),
     ("M7-cgc-callee-uses-call-line", "            line = cline\n", "            line = rline\n"),
     ("M8-strip-fail-not-counted", 'status["strip_fail"] += 1', "pass"),
@@ -33,6 +33,16 @@ MUTANTS = [  # (이름, 옛 문자열, 새 문자열) — 모두 metrics.py
     ("M20-completion-whole-missing-off", '"whole_file_missing": not cg.get(f)}', '"whole_file_missing": False}'),
     ("M21-cgmissed-not-subtracted", 'missed = truth - found["codegraph" + J]', 'missed = truth'),
     ("M22-cgmissed-found-by-ignores-tool", 'cm["found_by_" + t] = len(missed & found[t + J])', 'cm["found_by_" + t] = len(missed)'),
+    # gstack v3 P2-1 · P3-8: 질의 실패 → 판정 칸 미완료, 모르는 도구 이름 거부
+    ("M23-judgment-incomplete-off", 'jinc = {k: v for k, v in query_fail.items() if k.endswith("|callers") and v}', "jinc = {}"),
+    ("M24-qf-error-off", 'if row.get("is_error") or row.get("error"):', "if False:"),
+    ("M25-qf-rc-off", 'if row.get("rc") not in (None, 0):', "if False:"),
+    ("M26-qf-pick-off", 'if row.get("pick", "ok") != "ok":', "if False:"),
+    ("M27-qf-not-json-off", 'if tool == "gortex" and first_json(row.get("resp") or "") is None:', "if False:"),
+    ("M28-qf-missing-row-off", 'qf.update({fn: "missing_row" for fn in expect[rel] - set(rows)})', "pass"),
+    ("M29-unknown-tool-allowed", "    if unknown:\n        sys.exit(", "    if False:\n        sys.exit("),
+    ("M30-incomplete-exit-off", "        sys.exit(3)", "        pass"),
+    ("M31-A2-gortex-none-unguarded", "cp is not None and gp is not None and gp >= cp", "cp is not None and gp >= cp"),
 ]
 
 

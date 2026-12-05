@@ -13,7 +13,11 @@ design D5 · D6 · D7(V5 보정)이 정하지 않은 세부를 **Gortex · CodeG
 ## 질의 인자
 - Gortex: MCP `get_callers` `{"id": <노드 id>, "depth": 1, "limit": 1000, "format": "json"}`. `min_tier` 는 **생략**(도구 기본 — text_matched 는 resolver 확인 증거가 있으면 자동 숨김).
   이것이 판정 칸 출력이다. 참고로 같은 함수에 `min_tier: "text_matched"` 를 한 번 더 묻는다(판정에 안 씀). `exclude_tests` 는 주지 않음(false).
-  노드 id 는 `get_symbol`/`search_symbols` 로 찾고, 찾지 못하면 그 함수는 「노드 없음」 으로 적고 정답 엣지는 전부 FN 이다.
+  노드 id 는 (2026-12-05 정정, gstack v3 P2-1) **`get_symbol`/`search_symbols` 로 찾지 않는다.** `query_gortex.py` `node_id` 가 표본 키와 정의 파일로
+  `<파일>::<Recv>.<Name>`(함수면 `<파일>::<Name>`)을 합성하고, 존재는 확인하지 않는다. 그래서 「노드 없음」 행은 따로 생기지 않는다.
+  대신 질의 실패(오류 · 시간 초과 · 비 JSON 응답 · 표본에 있는데 행 없음)는 `metrics.py` 가 `query_fail` 로 세고, 판정 칸에 하나라도 있으면
+  그 칸은 「미완료」(`judgment_incomplete`, rc 3)다 — 실패를 「출력 0」(전부 FN)으로 채점하지 않는다.
+  v3 실측: 호출자 40 행 모두 응답 엣지가 합성 id 로 들어온다(40/40, `measure/gortex-typecheck.jsonl`) — 합성 id 가 실제 노드와 맞았다.
   `get_call_chain`(피호출자 참고)은 `{"depth": 1, "limit": 1000}`. `find_implementations` 는 `{"id": <인터페이스 노드 id>}`.
 - CodeGraph 1.6.7: `codegraph callers <이름> --json --limit 1000 -p <a227 worktree>`; `ambiguous` 이면 `-f <정의 파일>` 로 좁혀 다시 묻는다.
   `truncated` 를 기록하고, `relationships` 에 `calls` 가 있는 호출자만 센다. 호출자 파일이 `openspec/changes/a227-gortex-isolated-trial/`(사본에 없는 이 change 의 하네스)이면 빼고 수를 적는다.
@@ -38,3 +42,12 @@ design D5 · D6 · D7(V5 보정)이 정하지 않은 세부를 **Gortex · CodeG
   D7 기준 1 은 「최대 호출자 함수를 뺀 미시 재현율」 과 「전체 미시 재현율」 둘 다 적는다 — design 은 둘 중 무엇인지 적지 않았다(r2 N7 지적, V5 는 기준 2 만 고침).
   **둘이 다른 결론을 내면 판정을 내지 않고 Manager 에 묻는다.**
 - 기준 2(V5) = CodeGraph 가 놓치고 Gortex 가 찾은 정답 엣지 수 ≥ 10 **그리고** 그 엣지의 피호출 함수가 서로 다른 것 ≥ 3.
+
+## metrics.py 실행 명령 (gstack v3 P3-8 — 2026-12-05 기록)
+- v3 원 실행의 명령 문자열은 기록되지 않았다. 아래 **재구성 명령**을 v3 `metrics.py`(`84a9c7474` 판, sha256 `54aa99d3…39f5`)로 돌린 출력이
+  `84a9c7474` 의 `measure/{metrics.json,per-function.tsv,categories.jsonl}` · `$ISO/measure/final/` 과 셋 다 바이트 동일했다(cmp, 2026-12-05):
+  `cd /tmp && python3 -I -B <_harness>/metrics.py $ISO/answers <out> gortex-typecheck=$ISO/measure/gortex-typecheck.jsonl gortex-callgraph=$ISO/measure/gortex-callgraph.jsonl codegraph=$ISO/measure/codegraph.jsonl`
+- v4(현재 판, 같은 출력 + `cgc` 칸): `cd /tmp && python3 -I -B <_harness>/metrics.py --base-go $ISO/cgc/etc/base-go-files.txt --sample <analysis>/measure/sample.json $ISO/answers <out> gortex-typecheck=… gortex-callgraph=… codegraph=… cgc=<analysis>/measure/cgc.jsonl`
+  → 커밋된 `measure/` 셋과 바이트 동일(`--sample` 유무 둘 다), stdout `query_fail … 0 []` 8 줄(도구 4 × 관계 2).
+- 도구 이름은 `gortex-typecheck` · `gortex-callgraph` · `codegraph` · `cgc` 만 받는다(그 밖이면 rc ≠ 0) — 기준 2 · 축 A 키가 철자 때문에 조용히 사라지지 않게.
+- 재측정 때는 `--sample` 을 준다(없으면 「행 없음」 은 도구 행들의 합집합에 대해서만 잡힘).

@@ -323,6 +323,86 @@ class TestA227Metrics(unittest.TestCase):
         self.assertEqual((cm["count"], cm["distinct_callees"], cm["found_by_gortex-typecheck"], cm["found_by_cgc"]), (2, 1, 0, 1))
         self.assertEqual(cm["found_by_cgc_edges"], [[P + ".X", P + ".T.M"]])
 
+    # ── gstack v3 P2-1 · P3-1 · P3-8: 질의 실패는 판정 칸 「미완료」 · 중복 정답 엣지는 집합 수를 안 바꿈 · 모르는 도구 이름은 거부 ──
+    def run_raw(self, tools, extra=()):
+        # tools: {도구 이름: [질의 행]}. 반환 (종료 코드 또는 None, metrics.json 또는 None, stdout)
+        base = tempfile.mkdtemp(dir=self.tmp.name)
+        root, out = os.path.join(base, "R"), os.path.join(base, "out")
+        for c in "AB":
+            write(os.path.join(root, c))
+        args = ["metrics.py"] + list(extra) + [root, out]
+        for name, rows in tools.items():
+            p = os.path.join(base, name + ".jsonl")
+            with open(p, "w") as f:
+                f.write("".join(json.dumps(r) + "\n" for r in rows))
+            args.append(name + "=" + p)
+        import io
+        argv, so, buf, code = sys.argv, sys.stdout, io.StringIO(), None
+        sys.argv, sys.stdout = args, buf
+        try:
+            metrics.main()
+        except SystemExit as e:
+            code = e.code
+        finally:
+            sys.argv, sys.stdout = argv, so
+        mp = os.path.join(out, "metrics.json")
+        return code, (json.load(open(mp)) if os.path.exists(mp) else None), buf.getvalue()
+
+    def gx(self, **kw):
+        resp = json.dumps({"nodes": [{"id": "g", "name": "G", "file_path": "a.go"}],
+                           "edges": [{"from": "g", "to": "t", "file_path": "a.go", "line": 33, "kind": "calls", "origin": "x"}]})
+        return dict({"fn": P + ".T.M", "q": "callers", "id": "t", "resp": resp}, **kw)
+
+    def cx(self, **kw):
+        return dict({"fn": P + ".T.M", "q": "callers", "pick": "ok",
+                     "rows": [["Function", "G", metrics.CGC_PREFIX + "a.go", 30, 33, "CALLS", 1, 1.0, "EXTRACTED"]]}, **kw)
+
+    def test_v3_query_fail_zero_is_complete(self):
+        code, m, out = self.run_raw({"gortex-typecheck": [self.gx()], "cgc": [self.cx()]})
+        self.assertEqual(code, None)
+        self.assertNotIn("judgment_incomplete", m)
+        self.assertIn("query_fail gortex-typecheck callers 0 []", out)
+
+    def test_v3_query_fail_each_reason_marks_judgment_incomplete(self):
+        cases = [({"gortex-typecheck": [self.gx(is_error=True)], "cgc": [self.cx()]}, "gortex-typecheck", "error"),
+                 ({"gortex-typecheck": [self.gx(error={"message": "a227: timeout"})], "cgc": [self.cx()]}, "gortex-typecheck", "error"),
+                 ({"gortex-typecheck": [self.gx(resp="Session note: answer NOW")], "cgc": [self.cx()]}, "gortex-typecheck", "not_json"),
+                 ({"gortex-typecheck": [self.gx()], "cgc": [self.cx(pick="ambiguous", rows=[])]}, "cgc", "pick"),
+                 ({"gortex-typecheck": [self.gx()], "codegraph": [{"fn": P + ".T.M", "q": "callers", "items": [], "rc": 1}]}, "codegraph", "rc")]
+        for tools, bad, why in cases:
+            code, m, out = self.run_raw(tools)
+            self.assertEqual(code, 3, (bad, why))
+            self.assertEqual(m["judgment_incomplete"], {bad + "|callers|A|tests": {"query_fail": 1, "fns": {P + ".T.M": why}}}, (bad, why))
+            self.assertIn("판정 칸 미완료", out)
+
+    def test_v3_query_fail_missing_row_against_sample(self):
+        sp = os.path.join(self.tmp.name, "sample.json")
+        json.dump({"rows": [{"key": P + ".T.M"}, {"key": P + ".G"}]}, open(sp, "w"))
+        code, m, _ = self.run_raw({"gortex-typecheck": [self.gx()], "cgc": [self.cx()]}, extra=["--sample", sp])
+        self.assertEqual(code, 3)
+        self.assertEqual(m["judgment_incomplete"]["cgc|callers|A|tests"], {"query_fail": 1, "fns": {P + ".G": "missing_row"}})
+        # --sample 없이도 한 도구에만 빠진 행은 다른 도구 행과의 합집합으로 잡힘
+        code, m, _ = self.run_raw({"gortex-typecheck": [self.gx(), self.gx(fn=P + ".G")], "cgc": [self.cx()]})
+        self.assertEqual((code, m["judgment_incomplete"]["cgc|callers|A|tests"]["fns"]), (3, {P + ".G": "missing_row"}))
+
+    def test_v3_unknown_tool_name_is_refused(self):
+        code, m, _ = self.run_raw({"gortex": [self.gx()], "cgc": [self.cx()]})
+        self.assertIn("알 수 없는 도구 이름", str(code))
+        self.assertIsNone(m)
+
+    def test_v3_duplicate_answer_edges_do_not_change_set_counts(self):
+        # 재컴파일 시험 변형(q [p.test])을 다시 type-check 해 같은 정적 엣지가 두 번 나와도 정답 집합 · 칸 수치는 같아야 함
+        d = os.path.join(self.tmp.name, "DUP")
+        write(d)
+        with open(os.path.join(d, "edges.jsonl"), "a") as f:
+            f.write("\n".join(json.dumps(x) for x in EDGES if x["kind"] == "static") + "\n")
+        dup = metrics.Answers(d)
+        self.assertEqual(sum(1 for _ in open(os.path.join(d, "edges.jsonl"))), len(EDGES) + 3)
+        self.assertEqual(dup.answer_callers(P + ".T.M", True), self.ans.answer_callers(P + ".T.M", True))
+        self.assertEqual(dup.static_sites[P + ".T.M"], self.ans.static_sites[P + ".T.M"])
+        rows = {P + ".T.M": {"items": self.items}}
+        self.assertEqual(metrics.cell(dup, rows, "fake", "callers", True)[0], metrics.cell(self.ans, rows, "fake", "callers", True)[0])
+
 
 if __name__ == "__main__":
     unittest.main()

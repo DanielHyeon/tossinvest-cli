@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """a227 지표(design D6 · D7(V5) · measure/plan.md 셈 규칙 그대로). 표준 라이브러리만.
 
-사용: metrics.py [--base-go <base .go 목록>] <answers 루트(A · B 하위)> <out 디렉터리> <도구이름=질의 jsonl> ...
+사용: metrics.py [--base-go <base .go 목록>] [--sample <sample.json>] <answers 루트(A · B 하위)> <out 디렉터리> <도구이름=질의 jsonl> ...
+  도구 이름은 KNOWN_TOOLS 중 하나여야 함(아니면 rc 2 — 판정 칸 키가 조용히 사라지는 것을 막음, gstack v3 P3-8).
+  질의 실패(오류 · 시간 초과 · 비 JSON · pick≠ok · rc≠0 · 표본에 있는데 행 없음)는 query_fail 로 세어 stdout 에 알림.
+  판정 칸(<도구>|callers|A|tests)에 query_fail 이 있으면 metrics.json 에 judgment_incomplete 를 적고 rc 3 — 그 칸은 「미완료」(gstack v3 P2-1).
   도구 jsonl 의 줄: {"fn": 표본 키, "q": "callers"|"call_chain"|"implementations"|…, "resp": 도구 응답 원문}
   (Gortex 는 query_gortex.py 출력, CodeGraph 는 query_codegraph.py 출력, CGC 는 query_cgc.py 출력 — 모두 아래 parse_* 로 같은 모양으로 바꿈)
   --base-go: base(8d49705f9) 의 .go 경로 목록(`git ls-tree -r --name-only <base> | grep '[.]go$'`). 주면 범주 no_answer_range 를 켬(v4 X6).
@@ -17,6 +20,22 @@ HARNESS_DIR = "openspec/changes/a227-gortex-isolated-trial/"  # 사본(8d49705f9
 # 접두사 정본은 한 곳(cgc_prefix.txt) — completion.sh · verify/recompute_cgc.py 도 같은 파일을 읽음(gstack v4 P3-6).
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "cgc_prefix.txt")) as _f:
     CGC_PREFIX = _f.read().strip()
+
+
+KNOWN_TOOLS = ("gortex-typecheck", "gortex-callgraph", "codegraph", "cgc")
+
+
+def query_fail_reason(tool, row):
+    """질의 행 하나가 답을 못 받았으면 사유, 받았으면 None. 실패 행을 「출력 0」 으로 채점하지 않으려고 씀(gstack v3 P2-1)."""
+    if row.get("is_error") or row.get("error"):
+        return "error"  # Gortex: MCP isError · mcpdrive 오류(「a227: timeout」 포함)
+    if row.get("rc") not in (None, 0):
+        return "rc"  # CodeGraph CLI 종료 코드
+    if row.get("pick", "ok") != "ok":
+        return "pick"  # CodeGraph · CGC: 대상 노드 0 · 2 이상
+    if tool == "gortex" and first_json(row.get("resp") or "") is None:
+        return "not_json"
+    return None
 
 
 def load_jsonl(p):
@@ -373,11 +392,18 @@ def main():
     if sys.argv[1] == "controls":
         return controls(sys.argv[2:])
     args = sys.argv[1:]
-    base_go = None
-    if args[0] == "--base-go":
-        base_go = [l.strip() for l in open(args[1]) if l.strip()]
+    base_go = sample = None
+    while args[0] in ("--base-go", "--sample"):
+        if args[0] == "--base-go":
+            base_go = [l.strip() for l in open(args[1]) if l.strip()]
+        else:
+            with open(args[1]) as f:
+                sample = {r["key"] for r in json.load(f)["rows"]}
         args = args[2:]
     aroot, out, tools = args[0], args[1], args[2:]
+    unknown = [t.split("=", 1)[0] for t in tools if t.split("=", 1)[0] not in KNOWN_TOOLS]
+    if unknown:
+        sys.exit("알 수 없는 도구 이름 %s — 허용: %s" % (unknown, ", ".join(KNOWN_TOOLS)))
     os.makedirs(out, exist_ok=True)
     answers = {c: Answers(os.path.join(aroot, c), base_go) for c in "AB"}
     data = {}
@@ -388,17 +414,30 @@ def main():
     metrics, cats_out, found = {}, [], {}
     tsv = open(os.path.join(out, "per-function.tsv"), "w")
     tsv.write("tool\trel\tconfig\ttests\tfn\ttruth\ttp\tfp\tfn_count\tdynamic\tref\ttest_excluded\toutside\tharness\tnorm_fail\traw_items\ttruncated\tno_answer_range\tstrip_fail\tnon_go_fp\n")
+    # gstack v3 P2-1: 기대 함수 = --sample 이 있으면 표본, 없으면 같은 관계를 질의한 모든 도구 행의 합집합.
+    # shortcut: --sample 없이 모든 도구에서 같이 빠진 함수는 못 봄, 재측정 명령은 --sample 을 줌(measure/plan.md).
+    expect = {rel: sample if sample is not None else {r["fn"] for t, ra in data.values() for r in ra if r["q"] == QNAME[(t, rel)]}
+              for rel in ("callers", "callees")}
+    query_fail = {}
     for name, (tool, rowsall) in data.items():
         for rel in ("callers", "callees"):
             rows = {r["fn"]: r for r in rowsall if r["q"] == QNAME[(tool, rel)]}
             if not rows:
                 continue
+            qf = {fn: query_fail_reason(tool, r) for fn, r in rows.items()}
+            qf = {fn: why for fn, why in qf.items() if why}
+            qf.update({fn: "missing_row" for fn in expect[rel] - set(rows)})
+            query_fail["%s|%s" % (name, rel)] = qf
+            print("query_fail", name, rel, len(qf), sorted(qf.items())[:10])
             for c in "AB":
                 for tests in (True, False):
                     key = "%s|%s|%s|%s" % (name, rel, c, "tests" if tests else "notests")
                     m, per_fn, cats, fe = cell(answers[c], rows, tool, rel, tests)
                     metrics[key] = m
                     found[key] = fe
+                    fp_rows = [(r["fn"], r["failed_pkg"]) for r in per_fn if r["failed_pkg"]]
+                    if fp_rows:  # gstack v3 P3-8: TSV 열을 더하면 커밋 산출이 바뀌므로 stdout 으로만
+                        print("failed_pkg_per_fn", key, len(fp_rows), fp_rows[:10])
                     for r in per_fn:
                         tsv.write("\t".join(str(x) for x in [name, rel, c, tests, r["fn"], r["truth"], r["tp"], r["fp"], r["fn_count"], r["dynamic"], r["ref"], r["test_excluded"], r["outside"], r["harness"], r["norm_fail"], r["raw_items"], r["truncated"], r["no_answer_range"], r["strip_fail"], r["non_go_fp"]]) + "\n")
                     for cat, lst in cats.items():
@@ -425,12 +464,6 @@ def main():
         metrics["no_answer_range"] = {c: {"count": len(answers[c].no_answer_range), "files": sorted(answers[c].no_answer_range)} for c in "AB"}
     # v4 축 A(X2 · W6): 판정 칸에서 CGC 가 놓치고 Gortex 가 찾은 정적 정답 엣지(A1), 정밀도 비교(A2), norm_fail 비율(A3 일부)
     J = "|callers|A|tests"
-    # gstack v4 P3-6: 조용한 건너뛰기를 드러냄(stdout 만 — metrics.json 은 바꾸지 않음).
-    # query_cgc.py 의 pick != ok(대상 노드 0 · 2 이상)는 rows 가 비어 전부 FN 이 되므로 수를 알림.
-    for name, (tool, rowsall) in data.items():
-        if tool == "cgc":
-            bad = sorted((r["fn"], r["q"], r.get("pick")) for r in rowsall if r.get("pick") != "ok")
-            print("pick_not_ok", name, len(bad), bad[:10])
     if any(t == "cgc" for t, _ in data.values()) and not ("gortex-typecheck" + J in found and "cgc" + J in found):
         print("axisA_skipped: 도구 이름이 정확히 'cgc' · 'gortex-typecheck' 가 아님", sorted(data))
     if "gortex-typecheck" + J in found and "cgc" + J in found:
@@ -446,7 +479,8 @@ def main():
         gp = metrics["gortex-typecheck" + J]["precision"]
         cp = metrics["cgc" + J]["precision"]
         ax["A1"] = ax["cgc"]["gortex_only_edges"] >= 10 and ax["cgc"]["distinct_callees"] >= 3
-        ax["A2"] = cp is not None and gp >= cp  # X5 · r2 N13: CGC 정밀도 None 이면 A2 가 아니라 A3 실패(측정 불가)로 다룸
+        ax["A2"] = cp is not None and gp is not None and gp >= cp  # X5 · r2 N13: CGC 정밀도 None 이면 A2 가 아니라 A3 실패(측정 불가)로 다룸
+        # gstack v3 P2-1 시험에서 드러남: Gortex 출력이 전부 실패면 gp 가 None 이라 비교가 TypeError 로 죽었음(그 칸은 judgment_incomplete 로 따로 알림)
         ax["cgc_precision_is_none"] = cp is None
         ax["norm_fail_ratio_le_5pct"] = metrics["cgc" + J]["norm_fail_ratio"] is not None and metrics["cgc" + J]["norm_fail_ratio"] <= 0.05
         ax["gortex_precision"] = gp
@@ -463,11 +497,18 @@ def main():
                 cm["found_by_" + t] = len(missed & found[t + J])
                 cm["found_by_" + t + "_edges"] = sorted(missed & found[t + J])
         metrics["codegraph_missed"] = cm
+    # gstack v3 P2-1: 판정 칸에 질의 실패가 있으면 그 칸은 「미완료」(측정 쓸 수 없음). 없으면 키 자체를 안 씀(커밋 산출 바이트 유지).
+    jinc = {k: v for k, v in query_fail.items() if k.endswith("|callers") and v}
+    if jinc:
+        metrics["judgment_incomplete"] = {k + "|A|tests": {"query_fail": len(v), "fns": dict(sorted(v.items()))} for k, v in jinc.items()}
     json.dump(metrics, open(os.path.join(out, "metrics.json"), "w"), indent=1, ensure_ascii=False)
     with open(os.path.join(out, "categories.jsonl"), "w") as f:
         for c in cats_out:
             f.write(json.dumps(c, ensure_ascii=False) + "\n")
     print("ok", len(metrics), "cells")
+    if jinc:
+        print("판정 칸 미완료(query_fail > 0):", {k: len(v) for k, v in jinc.items()})
+        sys.exit(3)
 
 
 if __name__ == "__main__":
