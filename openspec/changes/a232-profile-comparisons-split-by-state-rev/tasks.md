@@ -7,9 +7,14 @@
 - [x] 1.1 `base-commit.txt` 고정, Story 등록(FEAT-TOS-006), tracker 재생성.
       근거: `base-commit.txt`(capture_change_base.py, d540d652b9e3…), `docs/pm/portfolio/stories/STORY-TOS-a232.yaml` ·
       `_registry.yaml` · `FEAT-TOS-006.yaml`, `generate_master_tracker.py --check` rc 0.
-- [ ] 1.2 편집 전 근거: `renderProfileComparison` FLM · BTM 번들(`tools/logic-map`, 편집 전 AST 는 `analysis/pre-design/` 와 같은지 확인),
+- [x] 1.2 편집 전 근거: `renderProfileComparison` FLM · BTM 번들(`tools/logic-map`, 편집 전 AST 는 `analysis/pre-design/` 와 같은지 확인),
       `profile_eval.py` 짝 · 집계 함수와 `prereg_eval.py` `load_ledger`(+ legacy 호출 자리)를 Python `ast` 로 열거한 산출물.
       proposal 의 열쇠 주장과 다르면 멈추고 보고.
+      근거: `analysis/function-logic/tools-a128-jev-shadow-probe--renderprofilecomparison/`(편집 전 판, ast.json = `pre-design/` 와 cmp 동일,
+      분기 35, BTM 은 `analysis/harness/flm.py coverage pre` 커버리지 실측), `analysis/ast-evidence/enumerate_a232.py` →
+      `base-ast-enumeration.txt`(base blob d540d652b). 열쇠 주장 일치: G5 fmt.Sprintf 12 필드 · 함수 안 `StateRev` 0줄, P3 `key` 12 필드 ·
+      `state_rev` 0, P2 legacy 호출 `main` 의 `load_ledger(LEDGER)`(state_rev · seen 없음). 차이 하나: proposal 의 G5 「39행」은 실제 **37행**
+      (AST call 좌표 37:10) — 인용 줄 번호만 다르고 열쇠 내용은 같음.
 - [ ] 1.3 Manager freeze 리뷰 기록(`review.md`, light, 최대 2라운드).
 
 ## 2. RED / GREEN

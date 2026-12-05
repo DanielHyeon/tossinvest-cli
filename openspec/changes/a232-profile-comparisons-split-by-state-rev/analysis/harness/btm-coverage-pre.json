@@ -1,0 +1,329 @@
+{
+ "tools-a128-jev-shadow-probe--renderprofilecomparison": {
+  "B1": {
+   "taken": [
+    "profile_cycle_test.go:TestCompareReportRejectsMismatchesAndDuplicates",
+    "profile_cycle_test.go:TestCompareReportDistinguishesLabelsAndInvalidRows",
+    "profile_cycle_test.go:TestOneProfileFailureKeepsOtherResult",
+    "profile_cycle_test.go:TestComparisonRejectsTamperedStoredState"
+   ],
+   "reached": [
+    "profile_cycle_test.go:TestBothProfileFailuresKeepSourceAndAreCounted"
+   ]
+  },
+  "B2": {
+   "taken": [],
+   "reached": [
+    "profile_cycle_test.go:TestCompareReportRejectsMismatchesAndDuplicates",
+    "profile_cycle_test.go:TestCompareReportDistinguishesLabelsAndInvalidRows",
+    "profile_cycle_test.go:TestOneProfileFailureKeepsOtherResult",
+    "profile_cycle_test.go:TestComparisonRejectsTamperedStoredState"
+   ]
+  },
+  "B3": {
+   "taken": [
+    "profile_cycle_test.go:TestCompareReportDistinguishesLabelsAndInvalidRows",
+    "profile_cycle_test.go:TestComparisonRejectsTamperedStoredState"
+   ],
+   "reached": [
+    "profile_cycle_test.go:TestCompareReportRejectsMismatchesAndDuplicates",
+    "profile_cycle_test.go:TestOneProfileFailureKeepsOtherResult"
+   ]
+  },
+  "B4": {
+   "taken": [
+    "profile_cycle_test.go:TestCompareReportRejectsMismatchesAndDuplicates",
+    "profile_cycle_test.go:TestCompareReportDistinguishesLabelsAndInvalidRows",
+    "profile_cycle_test.go:TestOneProfileFailureKeepsOtherResult",
+    "profile_cycle_test.go:TestComparisonRejectsTamperedStoredState"
+   ],
+   "reached": []
+  },
+  "B5": {
+   "taken": [
+    "profile_cycle_test.go:TestCompareReportRejectsMismatchesAndDuplicates",
+    "profile_cycle_test.go:TestCompareReportDistinguishesLabelsAndInvalidRows",
+    "profile_cycle_test.go:TestComparisonRejectsTamperedStoredState"
+   ],
+   "reached": [
+    "profile_cycle_test.go:TestOneProfileFailureKeepsOtherResult"
+   ]
+  },
+  "B6": {
+   "taken": [
+    "profile_cycle_test.go:TestCompareReportRejectsMismatchesAndDuplicates",
+    "profile_cycle_test.go:TestCompareReportDistinguishesLabelsAndInvalidRows",
+    "profile_cycle_test.go:TestOneProfileFailureKeepsOtherResult",
+    "profile_cycle_test.go:TestComparisonRejectsTamperedStoredState"
+   ],
+   "reached": []
+  },
+  "B7": {
+   "taken": [
+    "profile_cycle_test.go:TestCompareReportRejectsMismatchesAndDuplicates",
+    "profile_cycle_test.go:TestCompareReportDistinguishesLabelsAndInvalidRows",
+    "profile_cycle_test.go:TestOneProfileFailureKeepsOtherResult",
+    "profile_cycle_test.go:TestComparisonRejectsTamperedStoredState"
+   ],
+   "reached": [
+    "profile_cycle_test.go:TestBothProfileFailuresKeepSourceAndAreCounted"
+   ]
+  },
+  "B8": {
+   "taken": [
+    "profile_cycle_test.go:TestCompareReportRejectsMismatchesAndDuplicates"
+   ],
+   "reached": [
+    "profile_cycle_test.go:TestCompareReportDistinguishesLabelsAndInvalidRows",
+    "profile_cycle_test.go:TestOneProfileFailureKeepsOtherResult",
+    "profile_cycle_test.go:TestComparisonRejectsTamperedStoredState"
+   ]
+  },
+  "B9": {
+   "taken": [
+    "profile_cycle_test.go:TestCompareReportRejectsMismatchesAndDuplicates",
+    "profile_cycle_test.go:TestCompareReportDistinguishesLabelsAndInvalidRows",
+    "profile_cycle_test.go:TestOneProfileFailureKeepsOtherResult"
+   ],
+   "reached": [
+    "profile_cycle_test.go:TestComparisonRejectsTamperedStoredState"
+   ]
+  },
+  "B10": {
+   "taken": [
+    "profile_cycle_test.go:TestCompareReportRejectsMismatchesAndDuplicates",
+    "profile_cycle_test.go:TestCompareReportDistinguishesLabelsAndInvalidRows",
+    "profile_cycle_test.go:TestComparisonRejectsTamperedStoredState"
+   ],
+   "reached": []
+  },
+  "B11": {
+   "taken": [
+    "profile_cycle_test.go:TestCompareReportRejectsMismatchesAndDuplicates"
+   ],
+   "reached": [
+    "profile_cycle_test.go:TestCompareReportDistinguishesLabelsAndInvalidRows",
+    "profile_cycle_test.go:TestComparisonRejectsTamperedStoredState"
+   ]
+  },
+  "B12": {
+   "taken": [
+    "profile_cycle_test.go:TestCompareReportRejectsMismatchesAndDuplicates",
+    "profile_cycle_test.go:TestCompareReportDistinguishesLabelsAndInvalidRows",
+    "profile_cycle_test.go:TestOneProfileFailureKeepsOtherResult",
+    "profile_cycle_test.go:TestComparisonRejectsTamperedStoredState"
+   ],
+   "reached": [
+    "profile_cycle_test.go:TestBothProfileFailuresKeepSourceAndAreCounted"
+   ]
+  },
+  "B13": {
+   "taken": [
+    "profile_cycle_test.go:TestCompareReportRejectsMismatchesAndDuplicates",
+    "profile_cycle_test.go:TestCompareReportDistinguishesLabelsAndInvalidRows",
+    "profile_cycle_test.go:TestOneProfileFailureKeepsOtherResult",
+    "profile_cycle_test.go:TestComparisonRejectsTamperedStoredState"
+   ],
+   "reached": []
+  },
+  "B14": {
+   "taken": [
+    "profile_cycle_test.go:TestCompareReportRejectsMismatchesAndDuplicates",
+    "profile_cycle_test.go:TestCompareReportDistinguishesLabelsAndInvalidRows",
+    "profile_cycle_test.go:TestOneProfileFailureKeepsOtherResult",
+    "profile_cycle_test.go:TestComparisonRejectsTamperedStoredState"
+   ],
+   "reached": []
+  },
+  "B15": {
+   "taken": [
+    "profile_cycle_test.go:TestCompareReportDistinguishesLabelsAndInvalidRows"
+   ],
+   "reached": []
+  },
+  "B16": {
+   "taken": [
+    "profile_cycle_test.go:TestCompareReportDistinguishesLabelsAndInvalidRows"
+   ],
+   "reached": []
+  },
+  "B17": {
+   "taken": [
+    "profile_cycle_test.go:TestCompareReportDistinguishesLabelsAndInvalidRows"
+   ],
+   "reached": []
+  },
+  "B18": {
+   "taken": [
+    "profile_cycle_test.go:TestBothProfileFailuresKeepSourceAndAreCounted",
+    "profile_cycle_test.go:TestOneProfileFailureKeepsOtherResult"
+   ],
+   "reached": [
+    "profile_cycle_test.go:TestCompareReportRejectsMismatchesAndDuplicates",
+    "profile_cycle_test.go:TestCompareReportDistinguishesLabelsAndInvalidRows",
+    "profile_cycle_test.go:TestComparisonRejectsTamperedStoredState"
+   ]
+  },
+  "B19": {
+   "taken": [
+    "profile_cycle_test.go:TestBothProfileFailuresKeepSourceAndAreCounted",
+    "profile_cycle_test.go:TestOneProfileFailureKeepsOtherResult"
+   ],
+   "reached": []
+  },
+  "B20": {
+   "taken": [],
+   "reached": [
+    "profile_cycle_test.go:TestBothProfileFailuresKeepSourceAndAreCounted",
+    "profile_cycle_test.go:TestOneProfileFailureKeepsOtherResult"
+   ]
+  },
+  "B21": {
+   "taken": [],
+   "reached": [
+    "profile_cycle_test.go:TestCompareReportRejectsMismatchesAndDuplicates",
+    "profile_cycle_test.go:TestBothProfileFailuresKeepSourceAndAreCounted",
+    "profile_cycle_test.go:TestCompareReportDistinguishesLabelsAndInvalidRows",
+    "profile_cycle_test.go:TestOneProfileFailureKeepsOtherResult",
+    "profile_cycle_test.go:TestComparisonRejectsTamperedStoredState"
+   ]
+  },
+  "B22": {
+   "taken": [
+    "profile_cycle_test.go:TestCompareReportRejectsMismatchesAndDuplicates",
+    "profile_cycle_test.go:TestBothProfileFailuresKeepSourceAndAreCounted",
+    "profile_cycle_test.go:TestCompareReportDistinguishesLabelsAndInvalidRows",
+    "profile_cycle_test.go:TestOneProfileFailureKeepsOtherResult",
+    "profile_cycle_test.go:TestComparisonRejectsTamperedStoredState"
+   ],
+   "reached": []
+  },
+  "B23": {
+   "taken": [
+    "profile_cycle_test.go:TestBothProfileFailuresKeepSourceAndAreCounted",
+    "profile_cycle_test.go:TestOneProfileFailureKeepsOtherResult"
+   ],
+   "reached": [
+    "profile_cycle_test.go:TestCompareReportRejectsMismatchesAndDuplicates",
+    "profile_cycle_test.go:TestCompareReportDistinguishesLabelsAndInvalidRows",
+    "profile_cycle_test.go:TestComparisonRejectsTamperedStoredState"
+   ]
+  },
+  "B24": {
+   "taken": [
+    "profile_cycle_test.go:TestCompareReportRejectsMismatchesAndDuplicates",
+    "profile_cycle_test.go:TestCompareReportDistinguishesLabelsAndInvalidRows",
+    "profile_cycle_test.go:TestOneProfileFailureKeepsOtherResult",
+    "profile_cycle_test.go:TestComparisonRejectsTamperedStoredState"
+   ],
+   "reached": []
+  },
+  "B25": {
+   "taken": [
+    "profile_cycle_test.go:TestCompareReportRejectsMismatchesAndDuplicates",
+    "profile_cycle_test.go:TestCompareReportDistinguishesLabelsAndInvalidRows",
+    "profile_cycle_test.go:TestOneProfileFailureKeepsOtherResult",
+    "profile_cycle_test.go:TestComparisonRejectsTamperedStoredState"
+   ],
+   "reached": [
+    "profile_cycle_test.go:TestBothProfileFailuresKeepSourceAndAreCounted"
+   ]
+  },
+  "B26": {
+   "taken": [
+    "profile_cycle_test.go:TestCompareReportRejectsMismatchesAndDuplicates",
+    "profile_cycle_test.go:TestCompareReportDistinguishesLabelsAndInvalidRows",
+    "profile_cycle_test.go:TestOneProfileFailureKeepsOtherResult",
+    "profile_cycle_test.go:TestComparisonRejectsTamperedStoredState"
+   ],
+   "reached": []
+  },
+  "B27": {
+   "taken": [
+    "profile_cycle_test.go:TestBothProfileFailuresKeepSourceAndAreCounted",
+    "profile_cycle_test.go:TestOneProfileFailureKeepsOtherResult"
+   ],
+   "reached": [
+    "profile_cycle_test.go:TestCompareReportRejectsMismatchesAndDuplicates",
+    "profile_cycle_test.go:TestCompareReportDistinguishesLabelsAndInvalidRows",
+    "profile_cycle_test.go:TestComparisonRejectsTamperedStoredState"
+   ]
+  },
+  "B28": {
+   "taken": [
+    "profile_cycle_test.go:TestBothProfileFailuresKeepSourceAndAreCounted",
+    "profile_cycle_test.go:TestOneProfileFailureKeepsOtherResult"
+   ],
+   "reached": []
+  },
+  "B29": {
+   "taken": [
+    "profile_cycle_test.go:TestCompareReportRejectsMismatchesAndDuplicates",
+    "profile_cycle_test.go:TestBothProfileFailuresKeepSourceAndAreCounted",
+    "profile_cycle_test.go:TestCompareReportDistinguishesLabelsAndInvalidRows",
+    "profile_cycle_test.go:TestOneProfileFailureKeepsOtherResult",
+    "profile_cycle_test.go:TestComparisonRejectsTamperedStoredState"
+   ],
+   "reached": []
+  },
+  "B30": {
+   "taken": [
+    "profile_cycle_test.go:TestBothProfileFailuresKeepSourceAndAreCounted"
+   ],
+   "reached": [
+    "profile_cycle_test.go:TestCompareReportRejectsMismatchesAndDuplicates",
+    "profile_cycle_test.go:TestCompareReportDistinguishesLabelsAndInvalidRows",
+    "profile_cycle_test.go:TestOneProfileFailureKeepsOtherResult",
+    "profile_cycle_test.go:TestComparisonRejectsTamperedStoredState"
+   ]
+  },
+  "B31": {
+   "taken": [
+    "profile_cycle_test.go:TestCompareReportRejectsMismatchesAndDuplicates",
+    "profile_cycle_test.go:TestCompareReportDistinguishesLabelsAndInvalidRows",
+    "profile_cycle_test.go:TestOneProfileFailureKeepsOtherResult",
+    "profile_cycle_test.go:TestComparisonRejectsTamperedStoredState"
+   ],
+   "reached": []
+  },
+  "B32": {
+   "taken": [
+    "profile_cycle_test.go:TestOneProfileFailureKeepsOtherResult"
+   ],
+   "reached": [
+    "profile_cycle_test.go:TestCompareReportRejectsMismatchesAndDuplicates",
+    "profile_cycle_test.go:TestCompareReportDistinguishesLabelsAndInvalidRows",
+    "profile_cycle_test.go:TestComparisonRejectsTamperedStoredState"
+   ]
+  },
+  "B33": {
+   "taken": [
+    "profile_cycle_test.go:TestCompareReportRejectsMismatchesAndDuplicates",
+    "profile_cycle_test.go:TestBothProfileFailuresKeepSourceAndAreCounted",
+    "profile_cycle_test.go:TestCompareReportDistinguishesLabelsAndInvalidRows",
+    "profile_cycle_test.go:TestOneProfileFailureKeepsOtherResult",
+    "profile_cycle_test.go:TestComparisonRejectsTamperedStoredState"
+   ],
+   "reached": []
+  },
+  "B34": {
+   "taken": [
+    "profile_cycle_test.go:TestCompareReportRejectsMismatchesAndDuplicates",
+    "profile_cycle_test.go:TestCompareReportDistinguishesLabelsAndInvalidRows",
+    "profile_cycle_test.go:TestComparisonRejectsTamperedStoredState"
+   ],
+   "reached": [
+    "profile_cycle_test.go:TestBothProfileFailuresKeepSourceAndAreCounted",
+    "profile_cycle_test.go:TestOneProfileFailureKeepsOtherResult"
+   ]
+  },
+  "B35": {
+   "taken": [
+    "profile_cycle_test.go:TestBothProfileFailuresKeepSourceAndAreCounted",
+    "profile_cycle_test.go:TestOneProfileFailureKeepsOtherResult",
+    "profile_cycle_test.go:TestComparisonRejectsTamperedStoredState"
+   ],
+   "reached": []
+  }
+ }
+}

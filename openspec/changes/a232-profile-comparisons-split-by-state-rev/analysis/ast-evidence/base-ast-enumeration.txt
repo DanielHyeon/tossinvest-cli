@@ -1,0 +1,80 @@
+# 대상 git 객체 d540d652b
+
+## G5 tools/a128-jev-shadow-probe/compare_report.go renderProfileComparison  ast source_sha256 일치 = True  범위 L25-146  AST branches 35
+  fmt.Sprintf L37: row 필드 12개 ['Cohort', 'SourceStateDigest', 'Market', 'Symbol', 'At', 'QuestionID', 'QuestionRev', 'QuestionDigest', 'ModelRequested', 'ModelAnswered', 'HorizonMinutes', 'BasePrice']
+  fmt.Sprintf L101: row 필드 0개 []
+  함수 범위 안 'StateRev' 가 나오는 줄: 없음
+
+## P3 tools/a128-jev-shadow-probe/profile_eval.py evaluate (줄 18-104)
+  L22: For line in f
+  L23: If test=not line.strip()
+  L24: Continue
+  L26: If test=r.get('cohort') and r.get('source_state_digest')
+  L28: If test=r.get('kind') == 'judgment' and r.get('question_id') == prereg.J2 and (r.get('input_profile') in ('current', 'initial'))
+  L30: If test=r.get('kind') == 'label'
+  L35: If test=len(raw_digest) != 64 or any((c not in '0123456789abcdef' for c in raw_digest))
+  L35: comprehension c in raw_digest
+  L36: Return False
+  L37: Try
+  L39: except (FileNotFoundError, OSError)
+  L40: Return False
+  L41: If test=data.endswith(b'\n')
+  L43: Return hashlib.sha256(data).hexdigest() == raw_digest
+  L44: comprehension (k, v) in loaded_states.items() if valid_digest(k)
+  L45: comprehension (k, v) in all_states.items() if k in sources
+  L49: For r in rows
+  L51: If test=any((not r.get(k) for k in required)) or not r.get('horizon_minutes', 0) > 0 or (not r.get('base_price', 0) > 0) or (not str(r.get('source_state_digest', '')).startswith('sha256:')) or (not str(r.get('state_digest', '')).startswith('sha256:')) or (r.get('market') == 'US' and r.get('horizon_minutes') != 60) or (not valid_digest(r.get('source_state_digest'))) or (not valid_digest(r.get('state_digest')))
+  L51: comprehension k in required
+  L53: Continue
+  L54: comprehension k in ('cohort', 'source_state_digest', 'market', 'symbol', 'at', 'question_id', 'question_rev', 'question_digest', 'model_requested', 'model_answered', 'horizon_minutes', 'base_price')
+  L58: For pair in grouped.values()
+  L59: If test=len(pair['current']) != 1 or len(pair['initial']) != 1
+  L61: Continue
+  L64: If test=prereg.in_window(j, all_states) is not True
+  L65: Continue
+  L70: For (sd, candidates) in sorted(stockdays.items())
+  L74: If test=market == 'US'
+  L76: For index in (1, 2)
+  L77: comprehension candidate in candidates if float(candidate[index]['p']) >= prereg.P_STRONG
+  L80: For (profile, index) in (('current', 1), ('initial', 2))
+  L81: comprehension candidate in candidates if float(candidate[index]['p']) >= prereg.P_STRONG
+  L84: If test=market == 'KR'
+  L88: If test=ra is None or rb is None or ra != rb
+  L92: If test=ret is None
+  L94: Continue
+  L99: For ((market, profile, side, kind, date), values) in groups.items()
+  L101: For ((market, profile, side, kind), daily) in sorted(summaries.items())
+  L102: comprehension (_, v, _) in daily
+  L103: comprehension (_, _, n) in daily
+  L103: comprehension (_, v, n) in daily
+  L103: comprehension (_, _, n) in daily
+  L103: comprehension (_, v, n) in daily
+  L103: comprehension (_, _, n) in daily
+  L104: Return result
+  짝 열쇠 L54: 필드 12개 ['cohort', 'source_state_digest', 'market', 'symbol', 'at', 'question_id', 'question_rev', 'question_digest', 'model_requested', 'model_answered', 'horizon_minutes', 'base_price']
+  'state_rev' 문자열 상수 줄: 없음
+
+## P2 openspec/changes/a128-jev-shadow-judgment-probe/analysis/prereg_eval.py load_ledger (줄 55-96)  인자 ['path', 'state_rev', 'seen'] 기본값 ['None', 'None']
+  L69: comprehension (i, ln) in enumerate(lines) if ln.strip()
+  L70: For (i, ln) in enumerate(lines)
+  L71: If test=not ln.strip()
+  L72: Continue
+  L73: Try
+  L75: except json.JSONDecodeError
+  L76: If test=i == last
+  L78: Continue
+  L79: Raise
+  L80: If test=seen is not None and r.get('kind') == 'judgment' and (r.get('question_id') == J2)
+  L82: If test=r.get('kind') == 'judgment' and r.get('question_id') == J2 and (state_rev is None or r.get('state_rev') == state_rev)
+  L90: If test=r.get('kind') == 'label'
+  L92: If test=state_rev is not None
+  L94: comprehension j in j2
+  L95: comprehension (k, v) in labels.items() if k in kept
+  L96: Return (j2, labels, skipped)
+  load_ledger 호출 자리(모듈 전체, 함수 이름 · 인자):
+    L578 in d2_add_compare: load_ledger(ledger, state_rev=D2_COMPARE_STATE_REV, seen=seen)
+    L1181 in d2_compare_self_test: load_ledger(compare[0], state_rev='a128-s3')
+    L1183 in d2_compare_self_test: load_ledger(compare[0])
+    L1130 in d2_compare_self_test: load_ledger(missing_rev[0], state_rev='a128-s3')
+    L1215 in main: load_ledger(LEDGER)
+  모듈 최상위 *KNOWN* 상수: ["D2_COMPARE_KNOWN_REVS = frozenset({'a128-s3', 'initial-fields-v1'})"]
