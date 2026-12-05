@@ -7,8 +7,10 @@
 좌표 · 조건 원문 · 반환 좌표 · 시험 대응은 전부 기계 산출(손으로 적은 좌표 · 시험 대응 0). 손으로 적는 것은 역할 · a226 편집 ·
 입력 · 불변식 · 안전 결론 문장뿐이며 design v2 + r2 처분(Manager freeze 5d8cf023d) D1 · D2 · D3 를 옮긴 것.
 대상: edit-surface §1 의 기존 함수 둘 — `ExitObserver.externalBuyLog`(D1) · `ExitObserver.givebackFailed`(D2).
-사용: python3 -I gen_flm.py ast <worktree> <logicmap-binary>
-      python3 -I gen_flm.py render <worktree> pre|post
+대상 셋째(Manager 추가 결정): 시험 파일의 기존 함수 `a225OpsQueries`(base 결함 — archive 로 옮긴 ops-queries.sql 을 옛 경로로 읽음).
+사용: python3 -I gen_flm.py ast <worktree> <logicmap-binary> [<함수 이름>]
+      python3 -I gen_flm.py render <worktree> pre|post [<함수 이름>]
+마지막 인자를 주면 그 함수 번들만 만듦(다른 번들의 판을 덮지 않게).
 """
 import json
 import re
@@ -21,8 +23,9 @@ ROOT = Path(sys.argv[2]).resolve()
 BASE = ROOT / "openspec/changes" / CHANGE / "analysis"
 FLM = BASE / "function-logic"
 MODE = sys.argv[3] if sys.argv[1] == "render" else "pre"
+ONLY = sys.argv[4] if len(sys.argv) > 4 else None
 LABEL = {
-    "pre": "편집 전 판(Go 소스 = base `c7fec3694` 와 같은 바이트 — HEAD 의 Go 차이는 증거 탐침 시험 파일 하나뿐)",
+    "pre": "편집 전 판(대상 파일 = base `c7fec3694` 와 같은 바이트)",
     "post": "편집 후 판(a226 3.1 RED · 3.2 GREEN — freeze `5d8cf023d` 기준)",
 }[MODE]
 
@@ -64,6 +67,17 @@ T = [
      "`GivebackMarks.Record` 의 패닉은 종전대로 `recordGivebackMarks` 의 recover(L77)가 회수.",
      "- Safe edit boundary: 두 쓰기 호출의 받는 쪽만(헬퍼). 래치 대입 · 분기 · 반환 무편집.\n"
      "- High-risk impact: 간접(청산 관측 루프 생존). 판정 · 발의 무관(기록은 ObserveOnce 의 맨 마지막 defer)."),
+    ("internal/app/engine/a225_evidence_probe_test.go", "a225OpsQueries",
+     "a225 증거 시험 `TestA225EvidenceOpsQueries`(호출 자리 L307 하나 — rg)의 헬퍼: a225 change 의 `analysis/ops-queries.sql` 을 읽어 「-- Qn:」 머리 단위로 나눔. "
+     "편집 전에는 활성 change 경로 하나만 읽어, a225 archive(`8c7b20451`)가 파일을 `openspec/changes/archive/2026-12-05-a225-…/` 로 옮긴 뒤 base `c7fec3694` 에서 "
+     "「no such file or directory」 로 FAIL(a225 게이트는 archive 전에 돌아 못 봄).",
+     {"pre": "Manager 결정: 읽기 앞에 활성 경로 · archive glob(`openspec/changes/archive/*-a225-…/analysis/ops-queries.sql`) 두 패턴으로 찾고 일치가 정확히 하나가 아니면 "
+             "`t.Fatalf`(선례 `internal/journal/a087_exit_slippage_query_test.go:22`). 나누기 루프 무편집.",
+      "post": "3.x(Manager 추가): 읽기 앞에 두 패턴 glob 루프 + 「일치 정확히 하나」 검사(0 · 2 이상이면 t.Fatalf) — a087 선례와 같은 모양. 나누기 루프 무편집."}[MODE],
+     [("ops-queries.sql 위치", "활성 change 또는 archive 아래 정확히 하나", "openspec/changes(작업 트리, 시험 cwd = 패키지 디렉터리)", "0 · 2 이상이면 t.Fatalf(post)")],
+     "불변식: 생산 코드 무관(시험 헬퍼). 나눈 질의 · 라벨은 파일 내용이 같으면 편집 전과 같음.",
+     "- Safe edit boundary: 파일을 찾는 앞부분만. 나누기 분기 무편집.\n- High-risk impact: 없음(시험 헬퍼 — gate ⑤ 대상이라 번들).",
+     "`TestA225EvidenceOpsQueries`(호출 자리 L307 — rg; 시험 파일은 커버리지 계측 밖이라 분기별 커버리지 없음)"),
 ]
 
 
@@ -77,6 +91,8 @@ def bundle_dir(file: str, func: str) -> Path:
 
 def do_ast(logicmap: str) -> None:
     for file, func, *_ in T:
+        if ONLY and func.split(".")[-1] != ONLY:
+            continue
         d = bundle_dir(file, func)
         d.mkdir(parents=True, exist_ok=True)
         out = subprocess.run([logicmap, "--file", file, "--func", func], cwd=ROOT, capture_output=True, text=True, check=True)
@@ -103,9 +119,12 @@ def red_failures() -> set[str]:
 
 
 def do_render() -> None:
-    cov = json.loads((BASE / f"harness/btm-coverage-{MODE}.json").read_text())
+    cov_path = BASE / f"harness/btm-coverage-{MODE}.json"
+    cov = json.loads(cov_path.read_text()) if cov_path.exists() else {}
     red = red_failures()
-    for file, func, role, plan, inputs, invariant, safety in T:
+    for file, func, role, plan, inputs, invariant, safety, *callers in T:
+        if ONLY and func.split(".")[-1] != ONLY:
+            continue
         d = bundle_dir(file, func)
         ast = json.loads((d / "ast.json").read_text())
         src = (ROOT / file).read_text(encoding="utf-8").splitlines()
@@ -124,6 +143,9 @@ def do_render() -> None:
             return f"return(L{found[0]})" if found else "—"
 
         def tests_for(bid: str) -> tuple[str, str, str]:
+            if callers:  # 시험 파일의 함수 — 커버리지 계측 밖이라 호출 시험으로 적음
+                red_cell = "해당 없음(편집 전)" if MODE == "pre" else "FAIL(red-a225-path.txt): `TestA225EvidenceOpsQueries`(편집 전 파일 못 찾음)"
+                return (f"호출 시험: {callers[0]}", "PASS(selected 시험)" if MODE == "post" else "base 에서 FAIL(파일 없음 — red-a225-path.txt)", red_cell)
             r = rows.get(bid, {"taken": [], "reached": []})
             if r["taken"]:
                 names = ", ".join(short(k) for k in r["taken"][:2])
