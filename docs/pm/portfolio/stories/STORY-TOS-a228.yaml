@@ -5,12 +5,12 @@
   "intent": "active",
   "openspec": {
     "change_id": "a228-retire-codegraphcontext",
-    "path": "openspec/changes/a228-retire-codegraphcontext"
+    "path": "openspec/changes/archive/2026-12-05-a228-retire-codegraphcontext"
   },
   "found_by": {
     "date": "2026-12-05",
     "how": "a227 측정(CGC 0.6.13 색인 1 회 2:18:38 · RSS ≈ 27.3 GB, 판정 칸 재현율 CGC 0.907 < CodeGraph 1.6.7 0.984, 대체 도구 없음) 뒤 사용자 결정 2026-12-05 「1번으로 진행해, 디렉터리 삭제도 승인」 — CGC 무대체 은퇴(openspec/changes/archive/2026-12-05-a227-gortex-isolated-trial/analysis/report.md · ROADMAP a227 절).",
-    "record": "openspec/changes/a228-retire-codegraphcontext/proposal.md"
+    "record": "openspec/changes/archive/2026-12-05-a228-retire-codegraphcontext/proposal.md"
   },
   "acceptance": [
     "정본 지시 · 문서 · 도구 · Makefile · 훅 · CI · scripts · openspec/specs 의 codegraphcontext · cgc · TOSSOS_CGC_ENABLED 잔여는 WORKFLOW 「CodeGraphContext 은퇴」 절 · check_agent_config_sync.py 금지 목록 한 줄 · 「부르지 않음」 시험 · openspec/specs/sdd-workflow/spec.md 의 줄(archive 전에는 delta 가 MODIFIED · REMOVED 로 바꿀 블록 안만, archive 뒤에는 ADDED 「CodeGraphContext 는 TossOS SDD 에서 은퇴했다」 블록만)뿐이다(analysis/residue.txt).",
