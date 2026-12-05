@@ -12,6 +12,14 @@ The shadow probe SHALL sample its judgment pool from the official ranking named 
 - **WHEN** the probe runs with ranking TOP_GAINERS, top 10 and pool 45
 - **THEN** it requests TOP_GAINERS, records ranking_type TOP_GAINERS in each input state and writes selection rule jev_screen10_of_random45_of_gainers100_le_order_cap
 
+#### Scenario: Gainers run uses a duration the official ranking accepts
+- **WHEN** the probe runs with ranking TOP_GAINERS
+- **THEN** it requests duration 1d, never realtime, while the default ranking keeps duration realtime
+
+#### Scenario: Gainers run without an explicit ledger path is refused
+- **WHEN** the probe runs with ranking TOP_GAINERS and no explicit output path
+- **THEN** the probe refuses to start and sends no request
+
 #### Scenario: Unknown ranking is refused
 - **WHEN** the ranking option is TOP_LOSERS, top_gainers or empty
 - **THEN** the probe refuses to start and sends no request

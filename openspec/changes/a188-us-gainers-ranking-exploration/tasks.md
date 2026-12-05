@@ -16,6 +16,8 @@
 - [x] 2.3 편집 뒤 Function Logic Map 재생성과 `check_analysis.py --change a188-us-gainers-ranking-exploration` 통과.
   - 근거: 편집 뒤 AST 재생성(분기 22·0), FLM 「편집 뒤」·BTM 갱신, `check_analysis.py --change a188-us-gainers-ranking-exploration` rc 0(「evidence complete or diff-proven exempt」).
 
+- [ ] 2.4 적대 리뷰 r1 처분(design 추록 D2' · D6): 순위별 duration 표, rig mock 의 금지 조합 400, 기본 아닌 순위의 `--out` 필수, 문구 · 도움말 · 로그 · `screen.go` 주석을 표에서, 하네스 경로 유도, FLM 대응표 B1~B6 보완. RED → GREEN → 변이 재실행.
+
 ## 3. 검증
 
 - [x] 3.1 사본 변이(무변이 대조군 GREEN 먼저): 기본 이름이 바뀜, 급상승 이름이 기본과 같아짐, 옵션 검사 삭제, 기본값이 급상승으로 바뀜. 원문을 `analysis/` 에 남긴다.
@@ -29,6 +31,6 @@
 
 - [ ] 4.1 급상승 단위 파일 초안과 가동·종료 절차를 문서로 쓴다. 해당 5세션의 미국 달력(휴장·조기 폐장)을 확인한다.
 - [ ] 4.2 사람 승인 뒤 main 에 반영하고 두 미국 타이머를 켠다. 한국 단위는 건드리지 않는다.
-- [ ] 4.3 첫 세션 뒤 엔진 로그의 429·401, 두 원장의 회차 수·규칙 이름·수집 시간, 급상승 상위 100 의 주가 분포를 기록한다. 엔진 쪽 새 429·401 이 늘면 급상승 인스턴스를 끄고 보고한다.
+- [ ] 4.3 첫 세션 뒤 급상승(`1d`) 상위의 `price.changeRate` 가 당일 등락인지 대조(design D2', 당일 의미가 아니면 멈춤), 엔진 로그의 429·401, 두 원장의 회차 수·규칙 이름·수집 시간, 급상승 상위 100 의 주가 분포를 기록한다. 엔진 쪽 새 429·401 이 늘면 급상승 인스턴스를 끄고 보고한다.
 - [ ] 4.4 5세션 뒤 두 타이머를 끄고 탐색 보고서를 1회 쓴다(design D5). 수익성 결론은 기억에 저장하지 않는다.
 - [ ] 4.5 PM check, strict validate, archive 와 Story 경로 동기화.

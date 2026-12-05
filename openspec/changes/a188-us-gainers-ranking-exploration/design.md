@@ -68,3 +68,22 @@
 
 - 급상승 순위 상위 100 의 주가·거래대금 분포(첫 세션에서 확인).
 - Jev 판단 호출의 토큰 요금.
+
+## 추록 (Manager, 2026-12-06 — 적대 리뷰 r1 blocker 처분)
+
+### D2' 순위마다 기간(duration)도 표에서 정함
+
+- 계약: `docs/migration/openapi.latest.json` `/api/v1/rankings` 설명 「`TOP_GAINERS` / `TOP_LOSERS` 는 `duration=realtime` 을
+  지원하지 않습니다 (400 `unsupported-ranking-duration`)」, duration enum `realtime·1d·1w·1mo·3mo·6mo·1y`. 2026-07-28 실측
+  (archive `2026-08-29-retire-gainers-source/proposal.md` 9~14행)도 같음. 처음 설계는 이 문장을 읽지 않았음(Manager 결함).
+- 결정: 허용값 표 한 곳이 순위 → {규칙 낱말, duration} 을 가짐. `MARKET_TRADING_AMOUNT` → (`top`, `realtime`, 지금과 같음),
+  `TOP_GAINERS` → (`gainers`, `1d`). 거절 문구 · 도움말 · 기동 로그의 순위 낱말도 이 표에서 만듦.
+- `1d` 급상승이 장중에 「당일 등락률 상위」를 주는지는 미실측. tasks 4.3(첫 세션)에서 급상승 상위의 `price.changeRate` 와
+  당일 등락을 대조해 확인하고, 당일 의미가 아니면 첫 세션 뒤 멈추고 보고함(5세션에 넣지 않음).
+- 시험 rig 의 랭킹 mock 은 계약의 금지 조합(`TOP_GAINERS`·`TOP_LOSERS` × `realtime`)에 400 을 돌려줌. 금지 조합은 손으로
+  베끼지 않고 저장소 스냅숏 문장에서 읽거나, 스냅숏 문장과 대조하는 시험으로 고정함.
+
+### D6 기본이 아닌 순위는 `--out` 을 명시해야 함
+
+기본이 아닌 순위에서 `--out` 이 없으면 요청 전에 거절함. 프로필 기본 원장에 다른 로트가 섞이면 a184(규칙 이름 대조)가
+정지하고 재기동 때 상대 로트 행까지 라벨될 수 있음.
