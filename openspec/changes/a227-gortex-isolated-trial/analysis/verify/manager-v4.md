@@ -1,28 +1,41 @@
 # a227 v4 Manager 확인 (2026-12-05)
 
 ## 1. CGC 판정 칸 독립 재계산
-`verify/recompute_cgc.py` 는 `metrics.py` 를 쓰지 않고, 정답 `answers/A/{edges,funcs}.jsonl` 과 `measure/cgc.jsonl` 만으로 셈한다.
-- 정규화: 호출 줄을 감싸는 가장 안쪽 FuncDecl 로 맞춘다.
-- FP 처리: 동적 · funcvalue · 참조 정답으로 설명되는 출력은 FP 에서 뺀다(v3 규칙과 같음).
+`verify/recompute_cgc.py` 는 `metrics.py` 를 쓰지 않고, 정답 `answers/A/{edges,funcs,impls}.jsonl` · `packages.json` · base `.go` 목록과 `measure/cgc.jsonl` 만으로 셈한다.
+저장소 안 입력(`measure/` · `_harness/cgc_prefix.txt`)은 스크립트 위치(`__file__`)에서 유도하고, 저장소 밖 입력(정답 A · `base-go-files.txt`)은 인자로 받는다(기본값은 `$ISO` 경로).
+- 정규화: 호출 줄(없으면 정의 줄)을 감싸는 가장 안쪽 FuncDecl 로 맞춘다.
+- FP 에서 빼는 설명: `metrics.py` `classify` 와 같은 규칙으로 dynamic · ref 만 뺀다.
+  - dynamic: 정답 dynamic 엣지의 피호출은 인터페이스 메서드 키(I.M)다. `impls.jsonl` 로 I 를 구현한 타입 T 마다 구체 키 T.M 으로 펼친다.
+  - ref: 정답 ref 엣지(피호출이 구체 함수 키).
+  - funcvalue: `metrics.py` 가 쓰지 않으므로 FP 에서 빼지 않는다. 그것으로도 설명되는 FP 수와, 뺐을 때 정밀도만 따로 찍는다.
+- 매핑 안 된 행(정밀도 분모 밖)은 범주로 가른다: `outside_snapshot`(사본 접두사 아님) · `non_go` · `out_of_config` · `no_answer_range` · `in_file_no_range`(정답 범위 있는 파일이지만 감싸는 함수 없음) · `other`.
+
+gstack v4 P3-7 수정 전(d28a35d1d 의 스크립트)과 달라진 것:
+- 전에는 dynamic 엣지를 인터페이스 키(I.M)로 모아 구체 T.M 출력과 절대 맞지 않았다(설명이 작동하지 않음). 펼침을 넣었다.
+  확인: 정답 전체에서 dynamic 펼침 10,301 건 중 실제 함수 키 7,958 건. 표본 40 함수로 펼친 dynamic 정답 엣지는 0 건, ref 0 건, funcvalue 0 건이다.
+  그래서 **판정 칸 값은 바뀌지 않는다**(설명 0 건 — `metrics.py` per-function.tsv 판정 칸 dynamic 0 · ref 0 과 같음).
+- 전에는 매핑 안 된 32 행을 한 덩어리로 셌다. 범주로 가르니 32 행 모두 `out_of_config`(구성 A 밖 시험 파일 10 개, 예: `internal/strategycoordinator/coordinator_test.go` 12 행)다.
+  `metrics.py` 판정 칸 `outside` 32 · `no_answer_range` 0 과 같다.
 
 ```
 sample 40 queried 40 truth 257
-tp 233 fn 24 fp 10 explained 0 unmapped_rows 32
+answer explain edges in sample: dynamic(expanded via impls) 0 ref 0 funcvalue 0
+tp 233 fn 24 fp 10 explained {} unmapped_rows 32 {'out_of_config': 32}
 recall 0.9066147859922179 precision 0.9588477366255144
+funcvalue_also_explains_fp 0 precision_if_funcvalue_excluded 0.9588477366255144
+ FP ('engine.ExitObserver.submit', 'journal.TestPrepareFailureBlocksSubmission')
  FP ('engine.ExitObserver.submit', 'protectionlifecycle.TestUnknownSubmitWithAttestedIdempotencyReusesSameOperationKey')
  FP ('engine.ExitObserver.submit', 'protectionlifecycle.registeredKR')
- FP ('engine.ExitObserver.submit', 'journal.TestPrepareFailureBlocksSubmission')
- FP ('execgw.Issuer.IssueReduction', 'execgw_test.TestA138IssueEntryRefusesTheEntryThatExceedsTheMaximum')
- FP ('execgw.Issuer.IssueReduction', 'execgw_test.TestAReductionIsIssuedWithNoLimitsAndNoReservation')
- FP ('execgw.Issuer.IssueReduction', 'execgw_test.TestAReductionBeyondTheHoldingIsRefused')
  FP ('execgw.Issuer.IssueReduction', 'execgw_test.TestA136IssueEntryRefusesTheBuyThatReachesTheDailyCeiling')
- FP ('protection.Controller.EntryAllowed', 'engine_test.TestTheCycleAfterAConvergenceReleasesTheBlock')
+ FP ('execgw.Issuer.IssueReduction', 'execgw_test.TestA138IssueEntryRefusesTheEntryThatExceedsTheMaximum')
+ FP ('execgw.Issuer.IssueReduction', 'execgw_test.TestAReductionBeyondTheHoldingIsRefused')
+ FP ('execgw.Issuer.IssueReduction', 'execgw_test.TestAReductionIsIssuedWithNoLimitsAndNoReservation')
  FP ('protection.Controller.EntryAllowed', 'engine_test.TestTheConvergingCycleKeepsItsCreditForTheNextRead')
+ FP ('protection.Controller.EntryAllowed', 'engine_test.TestTheCycleAfterAConvergenceReleasesTheBlock')
  FP ('protection.Controller.EntryAllowed', 'engine_test.TestUSIncludedSymbolWaitsUnderAccountWidePermanentReconcile')
 ```
 
 결과는 `metrics.json` `cgc|callers|A|tests` 와 같다: tp 233 · fn 24 · fp 10 · 재현율 0.9066147859922179 · 정밀도 0.9588477366255144.
-- 사본 밖 · 정답 범위 밖 출력 32 행은 정밀도 분모에서 뺐다. `metrics.py` 의 `out_of_config` · `no_answer_range` 처리와 같은 방향이다. 다만 Manager 스크립트는 그 32 행을 범주로 가르지 않았다.
 - FP 10 건은 손으로 봤다. 모두 이름이 같은 다른 수신자나 시험 가짜 함수로 이은 것이다(예: `ExitObserver.submit` ← `protectionlifecycle.registeredKR`).
 
 ## 2. 구현자가 확인을 요청한 세 건 — Manager 판단
