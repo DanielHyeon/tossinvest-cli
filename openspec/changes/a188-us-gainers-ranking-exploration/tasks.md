@@ -17,7 +17,7 @@
   - 근거: 편집 뒤 AST 재생성(분기 22·0), FLM 「편집 뒤」·BTM 갱신, `check_analysis.py --change a188-us-gainers-ranking-exploration` rc 0(「evidence complete or diff-proven exempt」).
 
 - [x] 2.4 적대 리뷰 r1 처분(design 추록 D2' · D6): 순위별 duration 표, rig mock 의 금지 조합 400, 기본 아닌 순위의 `--out` 필수, 문구 · 도움말 · 로그 · `screen.go` 주석을 표에서, 하네스 경로 유도, FLM 대응표 B1~B6 보완. RED → GREEN → 변이 재실행.
-  - 근거: RED `analysis/tdd/red-2.4.txt`(실패 4) → GREEN `green-2.4.txt`(11 PASS), FLM 3 번들(runCommandWithOptions·selectionRuleFor·newOfficialMock) check_analysis rc 0, census 같은 키 재갱신(`census-repair/*-r1.txt`), 변이 9/9 CAUGHT(`mutation-3.1-r1.txt`), 검증 `verify-3.2-r1.txt`, 처분 표 `review.md` 「적대 리뷰 r1 처분」(nit 1건은 전달문에 내용 없어 미처분).
+  - 근거: RED `analysis/tdd/red-2.4.txt`(실패 4) → GREEN `green-2.4.txt`(11 PASS), FLM 3 번들(runCommandWithOptions·selectionRuleFor·newOfficialMock) check_analysis rc 0, census 같은 키 재갱신(`census-repair/*-r1.txt`), 변이 9/9 CAUGHT(`mutation-3.1-r1.txt`), 검증 `verify-3.2-r1.txt`, 처분 표 `review.md` 「적대 리뷰 r1 처분」(nit 6 은 기록만).
 
 ## 3. 검증
 

@@ -25,17 +25,17 @@ design D1 은 `--ranking` 을 `runCommandWithOptions` 안의 지역 `FlagSet` �
 
 ## 적대 리뷰 r1 처분 (구현자, 2026-12-06 — Manager 처분 a9c6eff21 대로)
 
-리뷰 원문은 Manager 가 전달한 요지만 받았음(원문 파일은 diff 만 `/tmp/claude-1000/a188-adv/diff.patch`). 발견 8건(blocker 1 · minor 1 · nit 6) 중 아래 행의 nit 번호는 전달 순서로 붙였고, 전달문에 내용이 없는 nit 1건은 「원문 확인 필요」로 남김.
+리뷰 원문은 Manager 가 전달한 요지만 받았음(원문 파일은 diff 만 `/tmp/claude-1000/a188-adv/diff.patch`). 발견 8건(blocker 1 · minor 1 · nit 6). nit 1~6 은 Manager 가 전달한 리뷰 원문 목록(2026-12-06) 순서·문구 그대로임.
 
 | # | 등급 | 발견 | 처분 | 증거 |
 |---|---|---|---|---|
 | 1 | blocker | `TOP_GAINERS` × `duration=realtime` 은 공식 API 400 — 급상승 회차가 전부 `gap("rankings")`, 시험(`a188_ranking_test.go:55`)이 그 결함을 정답으로 단언 | 순위 표 `rankings` 가 {낱말, 기간}: 기본 (top, realtime), 급상승 (gainers, 1d). `rankingDuration` 을 기동 때 대입되는 변수로 두어 `probe.cycle` 본문 무편집. rig mock 이 스냅숏 문장에서 읽은 금지 조합에 400. 시험 기대값을 1d 로 고침 | `ranking.go`, `a188_contract_test.go`(`TestA188RankingContractIsReadFromTheSnapshot`·`TableFitsTheContract`·`RigRefusesTheForbiddenRankingDuration`), RED `analysis/tdd/red-2.4.txt`, GREEN `green-2.4.txt`, 변이 M7·M9 CAUGHT(`mutation-3.1-r1.txt`) |
 | 2 | minor | 기본 아닌 순위가 `--out` 없이 프로필 기본 원장에 섞일 수 있음(a184 정지·상대 로트 라벨) | D6: `setRanking` 이 기본 아닌 순위 + `--out` 미지정을 요청 전에 거절 | `TestA188NonDefaultRankingNeedsAnExplicitOut`, 변이 M8 CAUGHT |
-| 3 | nit 1 | 거절 문구·도움말·기동 로그의 순위 낱말이 손으로 적힘 | `rankingChoices()` 로 거절 문구·도움말을, 기동 로그는 `rankings[rankingType].word`·`rankingType`·`rankingDuration` 으로 만듦 | `ranking.go`, `main.go`(census 같은 키 재갱신 `census-repair/shapes-key-diff-r1.txt`) |
-| 4 | nit 2 | `screen.go:5` 주석이 `of_top100` 고정 | `of_<WORD>100`(WORD 는 순위 표)으로 고침 | `screen.go:5` |
-| 5 | nit 3 | 변이 하네스의 `/tmp/claude-1000` 절대경로 | `tempfile.gettempdir()`(TMPDIR 을 따름)로 유도; 실행은 `TMPDIR=/tmp/claude-1000` | `analysis/harness/mutate.py` |
-| 6 | nit 4 | FLM 「편집 뒤」 대응표에 B1~B6 없음 | B1~B22 전부 편집 전 → 편집 뒤 줄로 적음 | `function-logic/tools-a128-jev-shadow-probe--runcommandwithoptions/function-logic-map.md` |
-| 7 | nit 5 | (전달문에 내용 없음 — 원문 확인 필요) | 미처분 | — |
-| 8 | nit 6 | 패키지 변수를 바꾸는 시험과 병렬 시험의 경합 가능성 | 기록만(Manager 처분). 지금은 값을 바꾸는 시험이 전부 최상위·비병렬이고 `t.Cleanup` 으로 되돌림 — Go 는 최상위 병렬 시험을 순차 시험이 모두 끝난 뒤 재개하므로(`TestSelectionSeedReproduces` 의 PAUSE/CONT) 현재 스위트에는 동시 접근이 없음. 값을 바꾸는 시험에 `t.Parallel` 을 붙이거나 병렬 하위 시험에서 바꾸면 경합이 생김 — 그때는 D1 shortcut 대로 config 필드로 옮김 | `a188_ranking_test.go` 머리 주석 |
+| 3 | nit 1 | `ranking.go:23` 거절 문구와 `main.go:100` 도움말이 허용값 둘을 표와 따로 하드코딩 | `rankingChoices()` 가 표에서 거절 문구·도움말 문구를 만듦 | 커밋 `d6af84d07`(+ census 같은 키 재갱신 `dee15fff9`, `census-repair/shapes-key-diff-r1.txt`) |
+| 4 | nit 2 | `screen.go:5` 주석이 `…_of_top100_…` 만 적음 | `of_<WORD>100`(WORD 는 순위 표 — 기본 top, 급상승 gainers)으로 고침 | 커밋 `d6af84d07` |
+| 5 | nit 3 | 기동 로그 `pool %d random of top %d` 가 급상승에서도 "top"(로그만) | 로그가 `rankings[rankingType].word`·`rankingType`·`rankingDuration` 을 읽음 | 커밋 `d6af84d07`(+ census 재갱신 `dee15fff9`) |
+| 6 | nit 4 | `analysis/harness/mutate.py` 가 `/tmp/claude-1000` 절대경로 | `tempfile.gettempdir()`(TMPDIR 을 따름)로 유도; 실행은 `TMPDIR=/tmp/claude-1000` | 커밋 `ffdcbca5e`(뒤따른 하네스 수정 `462824030`·`088f28627`) |
+| 7 | nit 5 | FLM 「편집 뒤」 대응표가 B7~B21 의 +7 만 적고 B1~B6 의 +2 는 안 적음 | B1~B22 전부 편집 전 → 편집 뒤 줄로 적음(B1~B6 +2, B8~ +6) | 커밋 `dee15fff9` |
+| 8 | nit 6 | 전역 `rankingType` 에 쓰는 병렬 시험은 현재 0 — 병렬인 `screen_test.go:267`·`judge_test.go:17` 은 대입 전에 거절되므로, 검사 순서를 바꾸면 경합 가능 | 기록만(Manager 처분). r1 뒤 대입은 `setRanking`(`runCommandWithOptions` B7, main.go:127) 안이고, 두 병렬 시험은 그보다 앞의 B4(키 없음)·B6(`--pool`)에서 반환함. 검사 순서를 바꿔 이들이 B7 을 지나게 되거나 값을 바꾸는 시험에 `t.Parallel` 을 붙이면 경합 — 그때는 D1 shortcut 대로 config 필드로 옮김 | 기록만 |
 
 추가로 본 위험(처분 대상 아님, 4.3 에서 확인): 스냅숏 설명상 `TOP_GAINERS` 의 `price.basePrice`·`changeRate` 는 `duration` 시작 시점 기준이고, 입력 상태의 기준가·변화율은 랭킹 행의 `lastPrice/basePrice` 로 계산됨(state.go:126) — `1d` 의 기준 시점이 전일 종가인지는 미실측.
