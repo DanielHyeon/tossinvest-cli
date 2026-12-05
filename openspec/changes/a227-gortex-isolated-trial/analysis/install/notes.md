@@ -27,7 +27,10 @@
 3. **인터페이스 이름.**
    - design 의 `execgw.ReductionIssuer` 는 없다. r2 N10 처분대로 `internal/app/engine/exitloop.go:135` 의 `engine.ReductionIssuer` 로 읽었다.
    - 상위 3 셋째 자리는 구현 20 개 동점 4 개였다. 키 사전순으로 `engine.ExitAlerter` 를 골랐다(`measure/plan.md`).
-4. **디스크 감시 종료 조건.** 1 판은 `pgrep` 으로 끝을 판정했는데, 12:14:56 에 gortex 가 살아 있는데도 끝났다. 2 판은 드라이버 timeline 의 `exit rc` 로 끝을 판정한다. 그 뒤 세션 감시는 끝까지 돌았다(`guard end ctl=…ctl-callgraph max=5705673408`).
+4. **디스크 감시 종료 조건.** 1 판은 `pgrep` 으로 끝을 판정했다. 2 판은 드라이버 timeline 의 `exit rc` 로 끝을 판정한다(`guard end ctl=…ctl-callgraph max=5705673408`).
+   - **정정(gstack v3 P3-6):** 옛 기록 「1 판이 12:14:56 에 gortex 가 살아 있는데도 끝났다」 는 원문과 어긋난다. 판정 칸 세션 `log/ctl-smoke/timeline.txt` 는 `356.007 exit rc=0`(시작 12:08:59 + 356 s ≈ 12:14:55, 파일 mtime 12:14:55.93)이고, `diskguard.log` 의 1 판 종료 줄은 `12:14:56 guard end max=5650673093` 이다. 곧 1 판 감시는 세션 끝까지 덮었다.
+   - 1 판 스크립트는 커밋되지 않았고 `$ISO/etc` 에도 없다(2 판으로 덮어씀). 판정 칸 세션을 지킨 것은 이 없는 1 판이다.
+   - 커밋한 2 판 사본에는 `du` 실패 시 기록하고 gortex 를 끊는 줄을 더했다(사본에서만 — 다시 돌리지 않음).
 5. **fd 단언.**
    - 래퍼 머리 검사는 자식 sh 가 부모의 `/proc/$PPID/fd` 를 나열한다. 목록이 정확히 `0 1 2` 이고, 0~2 가 소켓이 아니어야 한다.
    - 1 판은 명령 치환이 만든 fd 3 과 dash 가 저장한 fd 10 을 오탐했다.
