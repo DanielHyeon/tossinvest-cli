@@ -57,3 +57,17 @@ UNGATED = 플래그 없이 cgc 를 부름(a212 이전) · GATED = 플래그=1 �
 | UNGATED | `/mnt/D/Axipient/workspace/TossOS.worktrees/a166-design` | refresh `176: run_command(["codegraphcontext", "update", ".", "--quiet"], 300)` · sync `codegraphcontext 토큰 10` |
 | UNGATED | `/mnt/D/Axipient/workspace/TossOS.worktrees/a169-docs` | refresh `176: run_command(["codegraphcontext", "update", ".", "--quiet"], 300)` · sync `codegraphcontext 토큰 10` |
 | UNGATED | `/mnt/D/Axipient/workspace/TossOS.worktrees/docs-a087` | refresh `176: run_command(["codegraphcontext", "update", ".", "--quiet"], 300)` · sync `codegraphcontext 토큰 10` |
+
+## gstack r1 (2026-12-05, `analysis/review/gstack-r1.md` 1bcbb2e96) — not mergeable, P1 1 · P2 0 · P3 4, Manager 처분
+
+| 발견 | 처분 | 커밋 |
+| --- | --- | --- |
+| P1-1 `analysis/mut_r1.py` 가 인자로 받은 기존 디렉터리와 형제 `shim` 을 통째로 지움(거부는 `assert` 뿐 — `-O` 에서 사라짐), `REPO = parents[4]` 는 archive 뒤 깨짐 | 수용: 비어 있지 않은 기존 경로 · 작업 트리 접두 경로를 `SystemExit` 로 거부, `rmtree` 0, shim 을 사본 안 `.shim/` 로, REPO 는 `git rev-parse --show-toplevel`, 닻 · 원복 검사도 `SystemExit`. 새 경로 재실행 판정 r1 과 같음(M6 · M9 · M11 CAUGHT), 거부 4 경우 rc 1 · 항목 수 불변(`analysis/mutants-r2.txt`) | `1c5468253` |
+| P3-1 부트스트랩 실행 순서에서 교차검증 단계가 대체 없이 빠짐 — WORKFLOW 실행 순서 · spec 「완전한 실행」 과 어긋남 | 수용: `.claude/CLAUDE.md` · `.codex/agents.md` 4 = 「CodeGraph ↔ 현재 HEAD 증거 조정(evidence reconciliation — `analysis/code-context/evidence-reconciliation.md`)」, 1~10 재번호, config sync rc 0 | `1c5468253` |
+| P3-2 재번호로 ROADMAP 321 · 330 행의 「4단계」 가 증거 조정을 「선택 슬롯」 으로 읽히게 함 | 수용(보류): a227 종결분과 충돌 → tasks 5.3 의 ROADMAP 줄 범위를 단계 번호까지 넓힘 | 이 커밋 |
+| P3-3 자동 허용 금지 목록이 `cgc` 별칭을 막지 않음(호스트에 `cgc` · `codegraphcontext` 둘 다 있음) | 수용: `Bash(cgc *)` 추가 + 시험 `test_retired_codegraphcontext_cli_and_alias_are_not_auto_approved`(그 줄을 뺀 판에서 FAIL 확인), residue (나) = 금지 목록 두 줄. proposal Acceptance 1 문구는 Manager 몫 | `1c5468253` |
+| P3-4 저장소 밖 기억(Hindsight a212 사실 · 파일 기억)이 옛 사실을 돌려줌 | 수용: tasks 5.3 에 종결 때 Manager 정정 · retain 줄 | 이 커밋 |
+| RH-1 지운 시험 덩어리 3(`test_sdd_sync.py` · `test_sdd_doctor.py` · `test_sdd_history.py`) | Manager 판단 「정당(Keep)」 — 지운 시험은 은퇴한 CGC 갈래만 고정했고, 은퇴 시험(`CodeGraphContextRetiredTest` 4) · 원문 토큰 시험(`CodeGraphContextAbsentFromSourceTest`) · `test_refresh_never_sends_codegraphcontext_even_with_the_old_flag` · `test_doctor_does_not_probe_codegraphcontext` 가 대체 | — |
+
+재실행 원문 `analysis/green-r2.out.txt`(HEAD `1c5468253`): `tools/sdd` Ran 103 OK · `tools/sdd-history` Ran 47 OK · workflow_contract Ran 4 OK · config sync rc 0 · PM `--check` rc 0 · strict valid rc 0 ·
+Acceptance-1 rg 67 줄(residue 집합 일치, 분류 밖 0) · 루트 `--hidden` 두 번 rc 1 · Go diff 빈 출력.

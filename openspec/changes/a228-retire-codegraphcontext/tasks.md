@@ -60,10 +60,24 @@
 - [x] 4b.11 재실행 원문 `analysis/green-r1.out.txt`(HEAD `26754182a`): `tools/sdd` Ran 102 OK · `tools/sdd-history` Ran 47 OK · workflow_contract Ran 4 OK · config sync rc 0 · PM `--check` rc 0 · strict valid rc 0 ·
   Acceptance-1 rg 63 줄(분류 `residue.txt`, 분류 밖 0) · 루트 `--hidden` 두 번 rc 1 · Go diff 빈 출력.
 
+## 4c. gstack r1 수정 라운드(`analysis/review/gstack-r1.md` 1bcbb2e96 — not mergeable, P1 1 · P3 4, Manager 처분)
+
+- [x] 4c.1 [P1-1] `analysis/mut_r1.py` 수리 — 비어 있지 않은 기존 경로 · 작업 트리 접두 경로 `SystemExit` 거부(assert 0, rmtree 0), shim 은 사본 안 `.shim/`, REPO 는 `git rev-parse --show-toplevel`, 닻 · 원복 검사도 `SystemExit`.
+  새 경로 `/tmp/claude-1000/a228-fix2/copy`(실행 전 없음) 재실행 → 대조군 둘 rc 0, M6 · M9 · M11 CAUGHT(r1 과 같은 판정). 거부: 비어 있지 않은 임시 디렉터리(일반 · `-O`) rc 1 · 항목 4→4 · 형제 2→2,
+  방금 쓴 사본 rc 1 · 51169→51169, 작업 트리 접두 rc 1 · 경로 안 생김. `analysis/mutants-r2.txt`.
+- [x] 4c.2 [P3-1] `.claude/CLAUDE.md` · `.codex/agents.md` 실행 순서 4 에 「CodeGraph ↔ 현재 HEAD 증거 조정(evidence reconciliation …)」, 1~10 재번호(WORKFLOW 실행 순서 · spec 「완전한 실행」 순서와 같음). config sync rc 0.
+- [x] 4c.3 [P3-2] tasks 5.3 ROADMAP 줄 범위를 321 · 330 행의 단계 번호까지 넓힘.
+- [x] 4c.4 [P3-3] `check_agent_config_sync.py` 금지 목록에 `Bash(cgc *)`. 시험 `test_agent_config_sync.test_retired_codegraphcontext_cli_and_alias_are_not_auto_approved`(두 권한 각각 거부 문구 단언) —
+  그 줄을 뺀 판에서 `(permission='Bash(cgc *)')` FAIL 확인 후 원복. residue 범주 (나) = 금지 목록 두 줄(`analysis/residue.txt` r2, 67 줄 · 분류 밖 0). proposal Acceptance 1 은 Manager 몫(구현자 무편집).
+- [x] 4c.5 [P3-4] tasks 5.3 에 기억 정정 · retain 줄(Manager).
+- [x] 4c.6 지운 시험 덩어리 3(RH-1) — Manager 판단 「정당」, `review.md` 처분 표에 기록.
+- [x] 4c.7 재실행 원문 `analysis/green-r2.out.txt`.
+
 ## 5. 리뷰 · 종결
 
 - [ ] 5.1 구현 적대 리뷰(별도 에이전트) → 처분 → gstack review → 처분, `review.md`. 변이 원장 · 다중 적대 리뷰는 `not-applicable — 도구 · 문서, 게이트 판정 불변`.
 - [ ] 5.2 Manager 독립 검증.
 - [ ] 5.3 착지 기록(필요 시) → origin/main merge → 완료 게이트(사용자 승인 범위) → archive → Story 경로 · PM sync → `openspec validate --all` → push. Manager main 병합.
   — (r1 P2-2) origin/main merge 뒤 a227 인용(WORKFLOW 은퇴 절 · proposal · Story)을 a227 archive 경로로 교체.
-  — (r1 P3-2) merge 뒤 `docs/ROADMAP.md` 의 「CodeGraphContext 현재 상태」 포인터를 「CodeGraphContext 은퇴(2026-12-05)」 로.
+  — (r1 P3-2 · gstack r1 P3-2) merge 뒤 `docs/ROADMAP.md` a227 절(321 · 330 행 근처)의 「SDD 4단계 선택 슬롯」 · 「CodeGraphContext 현재 상태」 포인터를 은퇴 사실과 새 번호(4단계 = 증거 조정)에 맞게 고침.
+  — (gstack r1 P3-4) 종결 때 Manager: 파일 기억 `tossos-tool-and-memory-dispositions.md` 의 CGC 줄 정정 · Hindsight(`tossos-dev-episodes`)에 은퇴 사실 retain(a212 사실 대체).
