@@ -8,7 +8,6 @@
 |---|---|
 | 무엇을 만들어야 하는가 | OpenSpec |
 | 현재 누가 누구를 호출하는가 | CodeGraph + HEAD |
-| 관련 문맥 후보는 무엇인가 | CodeGraphContext |
 | 함수 안에서 어느 분기가 실행되는가 | Go AST + Function Logic Map |
 | 위험 패턴 후보가 있는가 | ast-grep |
 | 과거에 무엇을 배웠는가 | file memory |

@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Refresh TossOS hard/advisory indexes with explicit failure reporting."""
+"""Refresh the TossOS CodeGraph hard-evidence index with explicit failure reporting."""
 
 from __future__ import annotations
 
 import argparse
-import os
 import shutil
 import subprocess
 from pathlib import Path
@@ -50,44 +49,6 @@ def sync(full: bool = False) -> list[str]:
             successes.add("codegraph")
     else:
         failures.append("codegraph missing")
-
-    # CGC DB(~/.codegraphcontext/global)는 모든 프로젝트가 공유하므로 명시적으로 켰을 때만 건드림(a212).
-    # 끔이면 stats 조차 부르지 않음 — stats 실패가 곧 전체 `index .` 쓰기로 이어지기 때문임.
-    # 건너뜀은 실패(incomplete)도 신선한 갱신(index-state 기록)도 아님.
-    if os.environ.get("TOSSOS_CGC_ENABLED") != "1":
-        print(
-            "codegraphcontext: 건너뜀 — TOSSOS_CGC_ENABLED≠1"
-            "(docs/WORKFLOW.md 「CodeGraphContext 현재 상태」)"
-        )
-    elif shutil.which("codegraphcontext"):
-        try:
-            stats = subprocess.run(
-                ["codegraphcontext", "stats", "."],
-                cwd=ROOT,
-                capture_output=True,
-                text=True,
-                timeout=15,
-                check=False,
-            )
-        except subprocess.TimeoutExpired:
-            print("  codegraphcontext stats timed out")
-            failures.append("codegraphcontext")
-        else:
-            missing = stats.returncode != 0 or "Repository not found" in (
-                stats.stdout + stats.stderr
-            )
-            if missing:
-                command = ["codegraphcontext", "index", "."]
-            elif full:
-                command = ["codegraphcontext", "index", ".", "--force"]
-            else:
-                command = ["codegraphcontext", "update", ".", "--quiet"]
-            if not run(command, timeout=300):
-                failures.append("codegraphcontext")
-            else:
-                successes.add("codegraphcontext")
-    else:
-        failures.append("codegraphcontext missing")
 
     record_index_state(successes)
     return failures

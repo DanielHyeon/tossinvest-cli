@@ -104,7 +104,7 @@ Teammate의 완료 보고에는 실행한 테스트 명령과 실제 결과, 변
 
 ### Requirement: Full SDD 권위 계층
 
-모든 신규 기능·동작 변경은 OpenSpec 계약, 현재 HEAD와 CodeGraph hard evidence, CodeGraphContext 보조 문맥, 기존 함수 내부 변경 시 Go AST·ast-grep Function Logic Map, Superpowers TDD, gstack 게이트 순서로 수행되어야 한다(SHALL). CodeGraphContext·GBrain·기억·관측 그래프는 advisory이며 OpenSpec, 현재 HEAD, 테스트, gstack을 대체해서는 안 된다(SHALL NOT).
+모든 신규 기능·동작 변경은 OpenSpec 계약, 현재 HEAD와 CodeGraph hard evidence, 기존 함수 내부 변경 시 Go AST·ast-grep Function Logic Map, Superpowers TDD, gstack 게이트 순서로 수행되어야 한다(SHALL). GBrain·기억·관측 그래프는 advisory이며 OpenSpec, 현재 HEAD, 테스트, gstack을 대체해서는 안 된다(SHALL NOT).
 일반 변경의 함수 분석 비교 기준은 불변 `base-commit.txt`여야 한다(SHALL).
 
 함수 분석 비교의 **대상 쪽 끝**은 그 change 의 작업이 착지한 지점이어야 하며(SHALL),
@@ -237,7 +237,7 @@ change 의 커밋이었다.
 폐기되었고(a125), 그 기록이 저장소에 남아 있어도 게이트는 읽지 않는다.
 
 #### Scenario: 보조 문맥과 현재 HEAD 충돌
-- **WHEN** CodeGraphContext 또는 기억 결과가 현재 HEAD와 다르면
+- **WHEN** 기억 결과가 현재 HEAD와 다르면
 - **THEN** 현재 HEAD와 CodeGraph를 다시 확인·동기화한 뒤 그 결과를 구현 근거로 사용한다
 
 #### Scenario: 기존 함수 내부 변경
@@ -631,13 +631,13 @@ PM 검증기는 신규 change의 3자리 번호 중복, 빈 intent, 대문자·u
 
 ### Requirement: Full SDD 단계의 완전한 실행
 비자명 변경은 다음 Full SDD 순서를 준수해야 한다(MUST): 기억 회고, Story와 승인된 OpenSpec 계약, CodeGraph hard evidence,
-CodeGraphContext 보조 문맥(선택 — 있으면 쓰고 없으면 `not-applicable` 한 줄), evidence reconciliation, 기존 함수 의존 시 Function Logic
+evidence reconciliation, 기존 함수 의존 시 Function Logic
 Map·Branch Test Map, Pre-Edit Gate, RED→GREEN→REFACTOR→VERIFY, review/security/QA,
 archive와 PM sync, 검증된 memory 승격 순서로 수행해야 한다(MUST). TossOS
 `docs/WORKFLOW.md`는 각 단계의 입력·산출물·차단 조건을 명시해야 한다(MUST).
 
 #### Scenario: evidence reconciliation 없이 편집 시도
-- **WHEN** CodeGraph와 CodeGraphContext 결과가 다르지만 현재 HEAD 확인과 조정 기록 없이 구현을 시작하면
+- **WHEN** CodeGraph 결과가 현재 HEAD와 다르지만 현재 HEAD 확인과 조정 기록 없이 구현을 시작하면
 - **THEN** Pre-Edit Gate는 편집을 차단한다
 
 #### Scenario: archive 이전 완료 선언
@@ -691,25 +691,20 @@ The doctor SHALL report the selected interpreter and dependency result.
 - **WHEN** SDD_PYTHON을 지정하지 않으면
 - **THEN** doctor는 기존 로컬 가상환경 동작을 그대로 쓴다
 
-### Requirement: CodeGraphContext 는 선택이고 TossOS 도구는 기본으로 부르지 않는다
-CodeGraphContext 보조 문맥의 선택성은 「Full SDD 단계의 완전한 실행」과 「Full SDD 권위 계층」 두 순서 모두에 적용되어야 한다(MUST).
-쓸 수 없으면 change 마다 `not-applicable` 사유 한 줄로 갈음한다. 색인 갱신 경로(저장 훅 · post-commit · `make sdd-sync`)는
-`TOSSOS_CGC_ENABLED=1` 일 때만 `codegraphcontext` 를 실행해야 하며(MUST), 다른 값이나 미설정이면 실행해서는 안 되고(MUST NOT),
-그 건너뜀을 실패로도 신선한 갱신으로도 기록해서는 안 된다(MUST NOT). `sdd-doctor` 는 `codegraphcontext --help` 로 설치만
-확인하고 없으면 경고만 한다(SHALL) — `--help` 는 DB 에 닿지 않는다.
+### Requirement: CodeGraphContext 는 TossOS SDD 에서 은퇴했다
+TossOS SDD 는 CodeGraphContext 를 쓰지 않아야 한다(MUST NOT) — 2026-12-05 사용자 결정(a227 「CGC 무대체 은퇴」).
+Full SDD 단계와 권위 계층에 CodeGraphContext 단계는 없고, change 는 그 몫으로 산출물이나 `not-applicable` 줄을 남기지 않는다.
+TossOS 도구(`make sdd-sync`, 저장 훅 · post-commit 색인 갱신, `make sdd-doctor`, `make sdd-check`)는 환경 변수와 무관하게
+`codegraphcontext` 를 실행 · 탐침해서는 안 되고(MUST NOT), CodeGraphContext 를 실패 · 경고에 넣거나 신선도를 새로 기록해서는 안 된다(MUST NOT).
 
-#### Scenario: CodeGraphContext 를 쓸 수 없는 change
-- **WHEN** CodeGraphContext 를 쓸 수 없는 상태에서 change 가 4·5단계에 이르면
-- **THEN** 그 change 는 CodeGraphContext 몫으로 `not-applicable` 사유 한 줄을 남기고, CodeGraph 와 현재 HEAD 대조는 그대로 한다
+#### Scenario: 색인 갱신
+- **WHEN** `TOSSOS_CGC_ENABLED` 가 `1` 이든 아니든 `make sdd-sync`(`--full` 포함)나 저장 훅 · post-commit 의 색인 갱신이 돌면
+- **THEN** `codegraphcontext` 명령은 하나도 실행되지 않고, 출력 · 실패 목록에 CodeGraphContext 가 나타나지 않으며 `.sdd/index-state.json` 에 CodeGraphContext 신선도를 새로 쓰지 않는다
 
-#### Scenario: 플래그 없이 도는 색인 갱신
-- **WHEN** `TOSSOS_CGC_ENABLED` 가 `1` 이 아닌 환경에서 저장 훅 · post-commit 의 색인 갱신이나 `make sdd-sync`(`--full` 포함)가 돌면
-- **THEN** `codegraphcontext` 명령은 하나도 실행되지 않고, `make sdd-sync` 는 건너뜀 한 줄을 출력하며 CodeGraphContext 때문에 incomplete 로 끝나지 않고 CodeGraphContext 신선도를 기록하지 않는다
+#### Scenario: 도구 점검과 신선도 검사
+- **WHEN** `make sdd-doctor` 나 `make sdd-check` 를 실행하면
+- **THEN** CodeGraphContext 항목 · 탐침 · advisory 경고가 없고, `codegraphcontext` CLI 설치 여부가 결과를 바꾸지 않는다
 
-#### Scenario: 플래그를 켠 색인 갱신
-- **WHEN** `TOSSOS_CGC_ENABLED=1` 인 환경에서 같은 갱신이 돌면
-- **THEN** 이전과 같이 `codegraphcontext` 를 부르고(`make sdd-sync` 는 stats 뒤 index 또는 update), 그 실패는 incomplete 로 보고된다
-
-#### Scenario: CodeGraphContext CLI 가 없는 워크스테이션
-- **WHEN** `codegraphcontext` CLI 가 설치되지 않은 상태에서 `make sdd-doctor` 를 실행하면
-- **THEN** 그 항목은 WARN 으로 표시되고 doctor 의 종료 코드를 실패로 만들지 않는다
+#### Scenario: 남아 있는 옛 신선도 기록
+- **WHEN** `.sdd/index-state.json` 에 a228 이전에 쓴 CodeGraphContext 기록이 남아 있으면
+- **THEN** `make sdd-check` 는 그 기록을 판정에 읽지 않고, 그것 때문에 오류도 경고도 내지 않는다

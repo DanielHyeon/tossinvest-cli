@@ -1,0 +1,60 @@
+# a228 GREEN r2 — HEAD 1c5468253(gstack r1 수정 커밋 뒤; 워킹트리 미커밋: proposal.md(Manager 편집 중) · tasks.md(4c 기록)), 2026-12-05T21:24:51+09:00, Python 3.12.3
+$ python3 -m unittest discover -s tools/sdd -p test_*.py
+.......................................................................................................
+----------------------------------------------------------------------
+Ran 103 tests in 8.033s
+
+OK
+rc=0
+
+$ python3 -m unittest discover -s tools/sdd-history -p test_*.py
+...............................[sdd-hook] warning: offline
+...[commit-event] warning: offline
+..[context-graph] CCG adapter failed; its checkpoint was not advanced
+...........
+----------------------------------------------------------------------
+Ran 47 tests in 4.551s
+
+OK
+rc=0
+
+$ python3 -m unittest tools.sdd.test_workflow_contract
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.007s
+
+OK
+rc=0
+
+$ python3 tools/sdd/check_agent_config_sync.py
+[agent-config] Claude/Codex safety bootstrap and workflow routing are synchronized
+rc=0
+
+$ python3 tools/pm/generate_master_tracker.py --check
+[pm] hierarchy and generated trackers are current
+rc=0
+
+$ openspec validate a228-retire-codegraphcontext --strict
+Change 'a228-retire-codegraphcontext' is valid
+rc=0
+
+$ rtk proxy rg -n -i 'codegraphcontext|\bcgc\b|TOSSOS_CGC_ENABLED' CLAUDE.md .claude/CLAUDE.md .codex/agents.md AGENTS.md docs/WORKFLOW.md docs/frameworks/sdd.md tools/ Makefile .githooks .github scripts openspec/specs  (줄 수 · 파일별 — 전수 · 분류는 analysis/residue.txt)
+rc=0
+67
+     10 docs/WORKFLOW.md
+     17 openspec/specs/sdd-workflow/spec.md
+      2 tools/sdd/check_agent_config_sync.py
+      4 tools/sdd-history/test_sdd_history.py
+      3 tools/sdd/test_agent_config_sync.py
+      4 tools/sdd/test_index_freshness.py
+      5 tools/sdd/test_sdd_doctor.py
+     22 tools/sdd/test_sdd_sync.py
+정렬 대조: residue.txt 의 67 줄 목록과 집합 일치(diff 빈 출력, rc 0) — rg 출력 순서는 실행마다 다를 수 있어 정렬해 비교함
+
+$ rtk proxy rg -n -i --hidden --max-depth 1 'codegraphcontext|\bcgc\b|TOSSOS_CGC_ENABLED' .
+rc=1
+$ rtk proxy rg -n -i --hidden 'codegraphcontext|\bcgc\b|TOSSOS_CGC_ENABLED' .ai-memory.toml .claude .codex .dockerignore .env.example .githooks .github .gitignore .mcp.json
+rc=1
+
+$ git diff --stat c8d5f7908..HEAD -- '*.go'
+rc=0 (빈 출력 = Go diff 0)

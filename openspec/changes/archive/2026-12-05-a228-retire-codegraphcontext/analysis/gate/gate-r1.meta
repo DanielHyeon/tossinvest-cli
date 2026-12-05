@@ -1,0 +1,4 @@
+head=86d8b71388906ed458124bc0ae829b620dce79e6
+log_sha256=17364eafecd4bc41c13ab89bc301f8848ae9ee3ae0be9a89c89ce381577df85c
+loadavg_before=5.87 5.12 6.06 12/4557 996476
+rc=0 — GATE PASS 11/11, --- FAIL 0, 재실행 없음. 선행: record-landing rc 1(번들 0) · sdd-infra rc 0(.venv 없음 → 생성) · sdd-sync rc 0

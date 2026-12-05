@@ -107,8 +107,8 @@ TossOS는 실제 돈을 다루는 자동매매 제품이다. 아래 규칙은 �
 2. 작업은 Feature 가 아니라 Story 단위로 쪼갠다. Feature 하나가 Story 여럿을 갖고,
    capability 하나를 change 여럿이 단계적으로 구현하며, 1:1 은 Story↔change 에만 있다
    (`docs/WORKFLOW.md` PM 계층).
-3. memory recall → OpenSpec → CodeGraph hard evidence → CodeGraphContext 보조 문맥 →
-   Go AST/Function Logic Map → RED/GREEN/REFACTOR/VERIFY 순서를 따른다.
+3. memory recall → OpenSpec → CodeGraph hard evidence → Go AST/Function Logic Map →
+   RED/GREEN/REFACTOR/VERIFY 순서를 따른다.
 4. 기존 함수 내부 로직을 바꾸면 Function Logic Map과 Branch Test Map을 먼저 만든다.
    High-risk 기존 함수는 면제할 수 없다. **비례 원칙(2026-09-27 사용자 지시)**: 이 의무와
    변이 원장·다중 적대 리뷰는 High-risk 경로·게이트 판정을 직접 바꾸는 변경에만이고,
@@ -146,7 +146,7 @@ TossOS는 실제 돈을 다루는 자동매매 제품이다. 아래 규칙은 �
 1. docs/WORKFLOW.md → 이 문서 확인
 2. memory recall + openspec/specs/ + 진행 중 change 확인
 3. CodeGraph hard evidence + 현재 코드·기존 테스트 확인
-4. CodeGraphContext 보조 문맥 교차검증
+4. CodeGraph ↔ 현재 HEAD 증거 조정(evidence reconciliation — `analysis/code-context/evidence-reconciliation.md`)
 5. 기존 함수 내부를 편집하거나 그 내부를 근거로 주장하면 Function Logic Map 작성
    (문서가 분기를 주장하는 시점이 이미 작성 시점이다 — 구현 task로 미루지 않는다)
 6. High-risk면 Pre-Edit 선언

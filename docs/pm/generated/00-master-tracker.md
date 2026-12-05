@@ -22,6 +22,7 @@
     - STORY-TOS-a213 — main CI 가 초록이 된다 — sdd-checks 는 Python 3.12, a112 시험은 전체 이력 checkout · 모듈 전부 받은 캐시 · root 소유 쓰기 금지 Go 사본으로 돈다(가드 · 시험 불변) [archived] → `a213-ci-green`
     - STORY-TOS-a214 — GBrain 을 TossOS 개발 도구에서 제거한다 — sdd-sync · doctor · sdd-check · 게이트 ⑥ 이 GBrain 을 호출 · 요구 · 경고하지 않는다(데이터 · 전역 설치 무접촉) [archived] → `a214-gbrain-removal`
     - STORY-TOS-a227 — Gortex v0.64.12 를 격리 설치해 CodeGraphContext 빈 슬롯(관련 문맥 · 누락 후보)을 채울 가치가 있는지 사전 등록 기준으로 잰다 [archived] → `a227-gortex-isolated-trial`
+    - STORY-TOS-a228 — CodeGraphContext 를 TossOS SDD 에서 은퇴시킨다 — 정본 지시 · 문서 · 도구에서 CGC 단계 · TOSSOS_CGC_ENABLED 갈래 삭제 [archived] → `a228-retire-codegraphcontext`
 - EPIC-TOS-005 — Secure delivery and engineering operations [active]
   - FEAT-TOS-007 — Secure remote access and signed releases [active]
     - STORY-TOS-031 — Enable trusted-network VPN console access [archived] → `enable-vpn-console-access`

@@ -1,0 +1,17 @@
+# a228 r1 변이 재측정(4b.9) — 2026-12-05T21:07:57+09:00, worktree HEAD 764ae82b3 + 워킹트리(새 원문 토큰 시험 포함)
+$ python3 openspec/changes/a228-retire-codegraphcontext/analysis/mut_r1.py /tmp/claude-1000/a228-fix/copy   (rc 0)
+# 사본 = git ls-files -co --exclude-standard 복사(.git 없음 단언, /home/daniel/tossos-work · /mnt/D 밖 단언), PATH 앞 가짜 codegraphcontext · cgc(호출만 기록), TOSSOS_CGC_ENABLED 제거.
+# 변이 정의는 리뷰 원문 /tmp/claude-1000/a228-review/mut.py 의 M6 · M9 · M11 과 같음. 판정 = tools/sdd · tools/sdd-history discover 중 하나라도 rc≠0.
+# 셋 다 잡은 시험은 새 test_sdd_sync.CodeGraphContextAbsentFromSourceTest 하나(행동 시험은 셋 다 통과 — M6 은 가짜 cgc 가 실제로 7 번 불렸는데도 행동 시험 초록).
+# copy=/tmp/claude-1000/a228-fix/copy shim=/tmp/claude-1000/a228-fix/shim python=3.12.3
+CONTROL tools/sdd rc=0 :: OK
+CONTROL tools/sdd-history rc=0 :: OK
+CAUGHT M6 sync: cgc via subprocess.Popen (bypasses mocks) :: shim=codegraphcontext update . --quiet | codegraphcontext update . --quiet | codegraphcontext update . --quiet | codegraphcontext update . --quiet | codegraphcontext update . --quiet | codegraphcontext update . --quiet | codegraphcontext update . --quiet
+    tools/sdd rc=1 :: FAILED (failures=1) :: FAIL: test_index_and_doctor_sources_name_no_codegraphcontext (test_sdd_sync.CodeGraphContextAbsentFromSourceTest.test_index_and_doctor_sources_name_no_codegraphcontext) (source='tools/sdd/sdd_sync.py')
+    tools/sdd-history rc=0 :: OK
+CAUGHT M9 refresh: cgc inside TOSSOS_CONTEXT_GRAPH_SYNC branch :: shim=-
+    tools/sdd rc=1 :: FAILED (failures=1) :: FAIL: test_index_and_doctor_sources_name_no_codegraphcontext (test_sdd_sync.CodeGraphContextAbsentFromSourceTest.test_index_and_doctor_sources_name_no_codegraphcontext) (source='tools/sdd-history/refresh_indexes.py')
+    tools/sdd-history rc=0 :: OK
+CAUGHT M11 doctor: cgc probe re-added under alias key 'cgc' :: shim=-
+    tools/sdd rc=1 :: FAILED (failures=1) :: FAIL: test_index_and_doctor_sources_name_no_codegraphcontext (test_sdd_sync.CodeGraphContextAbsentFromSourceTest.test_index_and_doctor_sources_name_no_codegraphcontext) (source='tools/sdd/sdd_doctor.py')
+    tools/sdd-history rc=0 :: OK

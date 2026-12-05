@@ -318,7 +318,7 @@ typed-confirmation을 유지한다 — 이 결정은 UI 표면에만 적용한�
 ## 도구 시범 — a227 Gortex 격리 시험 (2026-12-05 종결 · CGC 무대체 은퇴 결정)
 
 사용자 「codegraphcontext 대신 Gortex 사용을 검토 해줘」 → Manager 검토 → 「1번으로 진행해」 · 「Gortex 시험 change를 로드맵에 넣어줘」(2026-12-05).
-CodeGraphContext 는 SDD 4단계 **선택** 슬롯이고 2026-12-02 부터 미가동이다(공유 Kùzu 잠금, 유효 포착 2/56 — `docs/WORKFLOW.md` 「CodeGraphContext 현재 상태」).
+CodeGraphContext 는 (a228 이전 번호) SDD 4단계 **선택** 슬롯이었고 2026-12-02 부터 미가동이었다(공유 Kùzu 잠금, 유효 포착 2/56). a228 에서 은퇴했고 지금 4단계는 증거 조정이다(`docs/WORKFLOW.md` 「CodeGraphContext 은퇴(2026-12-05)」).
 이 시험은 그 빈 슬롯을 Gortex 로 채울 가치가 있는지 잰다. 대상 change id 는 `a227`(가칭)이다. 생산 코드 diff 는 0 이고, High-risk 는 아니다.
 
 | 단계 | 내용 | 멈춤 조건 · 승인 |
@@ -327,7 +327,7 @@ CodeGraphContext 는 SDD 4단계 **선택** 슬롯이고 2026-12-02 부터 미�
 | 2 설치 승인 | 증거를 사용자에게 보고하고 설치 승인을 받는다(CLAUDE.md 규칙 17) | 승인 전 다운로드 · 설치 금지 |
 | 3 격리 설치 | `gortex init` · `gortex install` 은 실행하지 않는다. 훅 없이(`--no-hooks`) 쓰고, 전용 `XDG_DATA_HOME` 을 쓰며, watcher 는 끈다. MCP 는 수동 등록한다. 저장소 `.mcp.json` · `.claude/` · `AGENTS.md` · `CLAUDE.md` 와 전역 `~/.claude*` 에는 변경 0 이어야 하고, 설치 전후 `git status` 와 전역 파일 diff 로 잰다 | 전용 디렉터리 밖에 쓰기가 생기면 되돌리고 중지 |
 | 4 측정 | 정답은 High-risk 함수 표본의 Go 호출 · 구현 엣지를 gopls 또는 `tools/logic-map` AST 로 뽑아 세운다. 이것과 Gortex · CodeGraph 1.6.7 의 재현율 · 정밀도를 비교한다(수치에 판 번호를 적는다). 색인 시간 · 디스크도 같이 잰다 | — |
-| 5 결정 | 사용자 결정: 채택(SDD 4단계 슬롯 · 설치 절차를 `docs/WORKFLOW.md` 에 기록), 보류, 또는 CGC 무대체 은퇴 | CodeGraph(1 · 3단계 hard evidence)는 대체하지 않는다 |
+| 5 결정 | 사용자 결정: 채택(a228 이전 번호 SDD 4단계 슬롯 · 설치 절차를 `docs/WORKFLOW.md` 에 기록), 보류, 또는 CGC 무대체 은퇴 | CodeGraph(1 · 3단계 hard evidence)는 대체하지 않는다 |
 
 비목표: SDD 게이트 · `make sdd-sync` 변경, PreToolUse 훅(네이티브 읽기 · grep 거부), 다른 프로젝트 색인 공유.
 

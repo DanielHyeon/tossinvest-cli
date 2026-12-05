@@ -14,8 +14,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 STATE = ROOT / ".sdd" / "index-state.json"
 HARD_INDEX = "codegraph"
-# 여기 없는 이름의 옛 index-state 기록(a214 이전 색인 등)은 읽지 않음.
-ADVISORY_INDEXES = ("codegraphcontext",)
 
 
 def repository_fingerprint(root: Path = ROOT) -> str:
@@ -104,31 +102,26 @@ def codegraph_index_status(root: Path = ROOT) -> tuple[bool, str]:
     return True, "CodeGraph database and status probe are healthy"
 
 
-def check(root: Path = ROOT, state_path: Path | None = None) -> tuple[list[str], list[str]]:
+def check(root: Path = ROOT, state_path: Path | None = None) -> list[str]:
     path = state_path or root / ".sdd" / "index-state.json"
     state = load_state(path).get("indexes", {})
     current = repository_fingerprint(root)
     errors: list[str] = []
-    warnings: list[str] = []
+    # HARD_INDEX 기록만 판정함 — 그 밖의 옛 기록(a214 · a228 이전 색인 등)은 남아 있어도 읽지 않음.
     hard = state.get(HARD_INDEX, {})
     if hard.get("fingerprint") != current:
         errors.append("CodeGraph hard-evidence index is missing or stale; run `make sdd-sync`")
     index_ok, detail = codegraph_index_status(root)
     if not index_ok:
         errors.append(f"CodeGraph hard-evidence index is unusable: {detail}")
-    for name in ADVISORY_INDEXES:
-        if state.get(name, {}).get("fingerprint") != current:
-            warnings.append(f"{name} advisory index is missing or stale")
-    return errors, warnings
+    return errors
 
 
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", default=str(ROOT))
     args = parser.parse_args()
-    errors, warnings = check(Path(args.root))
-    for warning in warnings:
-        print(f"[index-freshness] WARN: {warning}")
+    errors = check(Path(args.root))
     for error in errors:
         print(f"[index-freshness] FAIL: {error}")
     if not errors:

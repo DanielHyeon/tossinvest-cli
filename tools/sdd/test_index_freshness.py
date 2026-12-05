@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import contextlib
+import io
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -15,18 +18,18 @@ class IndexFreshnessTests(unittest.TestCase):
             self.assertFalse(ok)
             self.assertIn("missing or empty", detail)
 
-    def test_missing_hard_index_fails_and_advisory_only_warns(self) -> None:
+    def test_missing_hard_index_fails_without_any_advisory_warning(self) -> None:
+        # a228: CGC 은퇴 — advisory 색인이 없으므로 check 는 hard 판정(errors)만 돌려줌.
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(
             freshness,
             "repository_fingerprint",
             return_value="current",
         ):
             root = Path(tmp)
-            errors, warnings = freshness.check(root)
+            errors = freshness.check(root)
             self.assertTrue(any("CodeGraph" in error for error in errors))
-            self.assertEqual(warnings, ["codegraphcontext advisory index is missing or stale"])
 
-    def test_recorded_hard_index_passes_with_stale_advisory_warning(self) -> None:
+    def test_recorded_hard_index_passes_and_prints_no_warning(self) -> None:
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(
             freshness,
             "repository_fingerprint",
@@ -42,6 +45,15 @@ class IndexFreshnessTests(unittest.TestCase):
             root = Path(tmp)
             state = root / ".sdd" / "index-state.json"
             freshness.record_index_state({"codegraph"}, root, state)
-            errors, warnings = freshness.check(root, state)
-            self.assertEqual(errors, [])
-            self.assertEqual(warnings, ["codegraphcontext advisory index is missing or stale"])
+            # a214 이전 · a228 이전에 남은 옛 CGC 기록이 있어도 읽지 않음.
+            recorded = json.loads(state.read_text(encoding="utf-8"))
+            recorded["indexes"]["codegraphcontext"] = {"fingerprint": "old"}
+            state.write_text(json.dumps(recorded), encoding="utf-8")
+            self.assertEqual(freshness.check(root, state), [])
+            output = io.StringIO()
+            with mock.patch("sys.argv", ["check_index_freshness.py", "--root", str(root)]), \
+                 contextlib.redirect_stdout(output):
+                code = freshness.main()
+            self.assertEqual(code, 0)
+            self.assertNotIn("codegraphcontext", output.getvalue().lower())
+            self.assertNotIn("WARN", output.getvalue())
