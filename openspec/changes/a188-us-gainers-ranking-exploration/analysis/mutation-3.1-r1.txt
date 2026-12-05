@@ -1,0 +1,17 @@
+# a188 r1 사본 변이(3.1 재실행, 2.4) — 2026-12-06T06:17:55+09:00
+# 명령: TMPDIR=/tmp/claude-1000 python3 -I openspec/changes/a188-us-gainers-ranking-exploration/analysis/harness/mutate.py
+# 앞선 두 판(기록): ① 사본에 docs/migration/openapi.latest.json 이 없어 대조군 FAIL(mock 이 계약을 못 읽으면 500 — 의도한 fail-closed)·중단 → 하네스가 스냅숏을 사본에 넣게 고침(4628240). ② M9 첫 모양('if err != nil {')은 q 미사용으로 시험 컴파일 실패 → WRONG-CATCH(FAIL 목록 빈) → M9 모양과 유효성 검사(시험 파일 포함 컴파일)를 고침(088f286).
+기준 HEAD 088f2862790a35a431c0a9f9fab971047cf61917, 사본 /tmp/claude-1000/a188-mut-969134
+control: GREEN (11 PASS 줄, FAIL 0)
+M1 기본 이름이 바뀜(top → amount): CAUGHT — FAIL ['TestA188DefaultCycleBytesUnchanged', 'TestA188DefaultCycleWithPool45KeepsTheA184Name', 'TestA188RankingTableFitsTheContract', 'TestA188SelectionRuleNames', 'TestSelectionSeedReproduces']
+M2 급상승 이름이 기본과 같아짐(gainers → top): CAUGHT — FAIL ['TestA188GainersCycleIsASeparateLot', 'TestA188RankingTableFitsTheContract', 'TestA188SelectionRuleNames']
+M3 옵션 검사 삭제(허용값 표 밖 거절): CAUGHT — FAIL ['TestA188UnknownRankingIsRefusedBeforeAnyRequest']
+M4 기본값이 급상승으로 바뀜(플래그 기본값): CAUGHT — FAIL ['TestA188NonDefaultRankingNeedsAnExplicitOut', 'TestA188RunSetsTheRankingBeforeCredentials']
+M5 기본값이 급상승으로 바뀜(패키지 변수 초기값): CAUGHT — FAIL ['TestA188DefaultCycleBytesUnchanged', 'TestA188DefaultCycleWithPool45KeepsTheA184Name', 'TestSelectionSeedReproduces']
+M6 기동 대입 삭제: CAUGHT — FAIL ['TestA188RunSetsTheRankingBeforeCredentials']
+M7 급상승 기간을 realtime 으로 되돌림(r1 blocker): CAUGHT — FAIL ['TestA188GainersCycleIsASeparateLot', 'TestA188RankingTableFitsTheContract', 'TestA188RunSetsTheRankingBeforeCredentials']
+M8 --out 검사 삭제(D6): CAUGHT — FAIL ['TestA188NonDefaultRankingNeedsAnExplicitOut']
+M9 rig mock 의 금지 조합 제거: CAUGHT — FAIL ['TestA188RigRefusesTheForbiddenRankingDuration']
+원복 뒤 대조군: GREEN
+끝: 판정 이상 0건
+# rc=0
