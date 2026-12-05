@@ -33,3 +33,7 @@
       archive 경로를 고정해 읽음 8 줄 / 7 파일(a112 goldens — 이미 archive 라 이 함정 아님): `strategyprojection/a112_lane_coordinator_children_test.go:19` · `strategyworker/golden_contract_test.go:17` ·
       `breakoutlane/guard_test.go:18` · `:37` · `breakoutlane/a112_rvol_counterfactual_edges_test.go:87` · `breakoutlane/a112_transition_producer_census_test.go:66` · `strategyarbiter/golden_contract_test.go:12` · `strategycoordinator/golden_contract_test.go:13`.
       Python 시험(`tools/`)의 change 경로는 임시 디렉터리 고정물뿐(실제 change 디렉터리 읽기 0).
+14. **시험 밖 도구 기본값의 같은 함정(gstack 리뷰 P3-3, 2026-12-05 · 수리 없음, 별도 change 후보)**: 13 은 `_test.go` 만 셌다. 시험이 아닌 도구에도 archive 된 change 의 활성 경로를 기본값으로 둔 곳이 있다.
+    - `tools/a140-breakout-signal-shadow/main.go:45` 의 `defaultLedgerDir = "openspec/changes/a140-…/analysis/shadow-ledger"`: a140 은 `archive/2026-10-22-a140-…` 로 옮겨졌다. 같은 도구의 `a203_replay.go:47` 은 archive 경로를 쓴다.
+    - 아직 활성인 a087 · a128 도구 기본값(`tools/a087-market-sell-probe/main.go:45`, `tools/a128-*`)은 archive 되면 같은 처지가 된다.
+    - 기본값으로 실행했을 때의 동작(없는 경로 읽기, 유령 디렉터리 생성)은 실행하지 않아 추정이다.
