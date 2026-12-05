@@ -6,11 +6,16 @@
 
 ## 1. 착수
 
-- [ ] 1.1 `git merge origin/main`(rebase 금지). 편집 기준 3파일 blob 이 base 와 main 에서 같음을 기록
+- [x] 1.1 `git merge origin/main`(rebase 금지). 편집 기준 3파일 blob 이 base 와 main 에서 같음을 기록
       (`prereg_eval.py` f9bf92e57 · 사전등록 md 90c44f13b · `prereg_eval_compare.py` 458252d02, 2026-12-05 Manager 실측).
       — 2026-12-05 구현자: blob 4개(+`profile_eval.py` 9971bfaf8)가 base 184598fbb 와 origin/main c9f95db0c 에서 같음을 재확인.
       병합은 충돌로 멈춤(`git merge --abort`): `docs/pm/generated/01-active-change-map.md`·`02-release-readiness.md`·
       `docs/pm/portfolio/_registry.yaml`(생성물·Story 목록 끝 줄 충돌). 지시대로 해소하지 않고 Manager 에게 보고 — 미완.
+      — 2026-12-05 구현자 재시도: Manager 해소 규칙대로 병합 커밋 2b963181d(부모 ed95bdc5c · origin/main c9f95db0c).
+      `_registry.yaml` 은 main 쪽 그대로 + STORY-TOS-a181 한 항목만 a180 뒤 번호 자리에, `docs/pm/generated/*` 는 표지를 버리고
+      `generate_master_tracker.py` 재생성. 그 밖 충돌 0. 확인: tracker `--check` rc 0 · registry a181 1건 · FEAT-TOS-006 에 a181 유지 ·
+      prereg_eval `--self-test` OK · `openspec validate --strict` valid · `origin/main...HEAD` Go diff 0 · stat 21 파일(a181 디렉터리 +
+      PM 등록분 6 + a181 대상 편집 a128 `prereg_eval.py`·사전등록 md 2).
 - [ ] 1.2 `tasks.md`·`review.md` 추가, Manager freeze 리뷰(light, 최대 2라운드) 기록.
 
 ## 2. 근거 (주장 전)
