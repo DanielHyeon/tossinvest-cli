@@ -1,8 +1,10 @@
 ## 1. 고정과 증거
 
-- [ ] 1.1 `capture_change_base.py` 로 base commit 을 고정한다.
+- [x] 1.1 `capture_change_base.py` 로 base commit 을 고정한다.
+  - 근거: 제안 단계 고정 `be90ea3e7` → origin/main 병합 뒤 `13af6c2e2` 로 재고정(단독 커밋 `2e69ba4f6`, 사유·귀속 실측 `review.md` 「구현 재개」).
 - [ ] 1.2 본문을 고칠 함수(옵션을 읽는 실행 함수, `selectionRuleFor`, `validateRunFlags` 중 실제로 고치는 것)의 편집 전 AST 로 Function Logic Map·Branch Test Map 번들을 만든다. `probe.cycle` 본문은 고치지 않는다(D1) — 고쳐야 하면 멈추고 보고한다.
-- [ ] 1.3 `rankingType`·`selectionRuleFor`·선택 규칙 문자열을 읽는 자리를 저장소 전체에서 다시 세어 기록한다(다른 브랜치의 a184 신호 도구 포함).
+- [x] 1.3 `rankingType`·`selectionRuleFor`·선택 규칙 문자열을 읽는 자리를 저장소 전체에서 다시 세어 기록한다(다른 브랜치의 a184 신호 도구 포함).
+  - 근거: `analysis/reader-census-1.3.md`(rg + CodeGraph + a184 브랜치 `git grep`; a184 `ledger.go:40` 이 기본 random45 이름을 대조).
 
 ## 2. 구현 (RED → GREEN)
 
