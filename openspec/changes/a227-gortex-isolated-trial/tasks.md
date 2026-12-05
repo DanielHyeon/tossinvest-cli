@@ -30,7 +30,7 @@
 ## 4. 보고와 검증
 
 - [x] 4.1 `analysis/report.md`: D7 사전 등록 기준 판정, 수치(판 · SHA 표시), 위험, 사용자 결정 선택지.
-- [ ] 4.2 구현 적대 리뷰 → gstack review → Manager 독립 검증(수치 표본 재계산). — 2026-12-05: 구현 리뷰 r1(`review/impl-review-r1.md`) · gstack(`review/gstack-v3.md`, 처분 완료)은 있음. **Manager 의 v3 독립 재계산 기록이 없어 미완**(report 머리의 「Manager 가 판정 칸 값을 대조」 는 재계산 기록이 아니고, `verify/manager-v4.md` 는 CGC 칸만 다룸).
+- [x] 4.2 구현 적대 리뷰 → gstack review → Manager 독립 검증(수치 표본 재계산). — 구현 리뷰 r1(`review/impl-review-r1.md`) · gstack(`review/gstack-v3.md`, 처분 완료) · Manager v3 독립 재계산(`verify/manager-v3.md` · `verify/recompute_v3.py`, 2026-12-05: Gortex 256/1/31 · calls 만 256/1/0 · CodeGraph 253/4/0 — metrics.json 과 일치).
 - [x] 4.3 변이 원장 · 다중 적대 리뷰: `not-applicable — 생산 diff 0 · 도구 시험(비례 원칙)`. 하네스 자기 시험은 3.1 로 갈음.
 
 ## 5. 종결
