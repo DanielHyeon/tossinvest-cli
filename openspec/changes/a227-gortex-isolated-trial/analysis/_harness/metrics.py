@@ -14,7 +14,9 @@ M = "github.com/JungHoonGhae/tossinvest-cli"
 HARNESS_DIR = "openspec/changes/a227-gortex-isolated-trial/"  # 사본(8d49705f9)엔 없는 이 change 의 하네스 — 도구 출력에서 뺌
 # v4 W3.4 · X5: CGC 는 래퍼 안 절대 · resolve 경로를 저장함. 이 접두사를 떼어 저장소 상대 경로로 바꿈.
 # 떼기에 실패한 경로는 바꾸지 않고 절대경로 그대로 넘김 → normalize 가 norm_fail(부분 집계 strip_fail)로 셈(X5 · r2 N9).
-CGC_PREFIX = "/home/daniel/a227-gortex/cgc/snap/TossOS/"
+# 접두사 정본은 한 곳(cgc_prefix.txt) — completion.sh · verify/recompute_cgc.py 도 같은 파일을 읽음(gstack v4 P3-6).
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "cgc_prefix.txt")) as _f:
+    CGC_PREFIX = _f.read().strip()
 
 
 def load_jsonl(p):
@@ -423,6 +425,14 @@ def main():
         metrics["no_answer_range"] = {c: {"count": len(answers[c].no_answer_range), "files": sorted(answers[c].no_answer_range)} for c in "AB"}
     # v4 축 A(X2 · W6): 판정 칸에서 CGC 가 놓치고 Gortex 가 찾은 정적 정답 엣지(A1), 정밀도 비교(A2), norm_fail 비율(A3 일부)
     J = "|callers|A|tests"
+    # gstack v4 P3-6: 조용한 건너뛰기를 드러냄(stdout 만 — metrics.json 은 바꾸지 않음).
+    # query_cgc.py 의 pick != ok(대상 노드 0 · 2 이상)는 rows 가 비어 전부 FN 이 되므로 수를 알림.
+    for name, (tool, rowsall) in data.items():
+        if tool == "cgc":
+            bad = sorted((r["fn"], r["q"], r.get("pick")) for r in rowsall if r.get("pick") != "ok")
+            print("pick_not_ok", name, len(bad), bad[:10])
+    if any(t == "cgc" for t, _ in data.values()) and not ("gortex-typecheck" + J in found and "cgc" + J in found):
+        print("axisA_skipped: 도구 이름이 정확히 'cgc' · 'gortex-typecheck' 가 아님", sorted(data))
     if "gortex-typecheck" + J in found and "cgc" + J in found:
         g, c = found["gortex-typecheck" + J], found["cgc" + J]
         ax = {}

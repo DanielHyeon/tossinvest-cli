@@ -34,3 +34,43 @@ M10-deflines-keeps-var-init	sites=1	rc=1	CAUGHT	failed=[test_v4_answer_deflines_
 M11-nonGo-fp-for-all-tools	sites=1	rc=1	CAUGHT	failed=[test_v4_non_go_caller_is_fp_only_for_cgc]
 
 판정: 현재 시험으로 11/11 CAUGHT(대조 OK). 보강 전에는 M3 · M5 만 SURVIVED(나머지 9 CAUGHT) → 보강 2 시험이 그 둘을 닫음.
+
+## 3. gstack v4 P2-2 · P3-6 처분 — 2026-12-05T19:49:52+09:00
+입력 sha256: metrics.py 9fcccf054f8fb1520e362b2840ebb5c0fcb677555bd27ea793ff14785de184b6
+             (a57e1064… 대비 판정 논리 무변경 — 접두사를 _harness/cgc_prefix.txt 한 곳에서 읽고, pick != ok 수 · 축 A 건너뜀을 stdout 으로 알림만 추가.
+              재실행 metrics.json · per-function.tsv · categories.jsonl 이 measure/ 커밋본과 바이트 동일(cmp), pick_not_ok cgc 0)
+           test_metrics.py(18 시험 = 14 + P2-2 보강 4) 8f34234be468654ff0c7e3934235219dd4368ab83e1e75541db90fc429a0519d
+           mutate_metrics.py a54596f3252a4b802f95ef55814991806d37e300a65966a39e03afaa3abbc2ff
+           cgc_prefix.txt 808d2f4fd4b4487d29c23054949bfc9e3ff0bb99d6583b5689845bb0848399bd
+보강 시험 4: test_v4_axisA_a1_thresholds_both_boundaries(엣지 10/9 · 피호출 3/2 양쪽, 11/4 참) ·
+             test_v4_norm_fail_ratio_5pct_boundary(1/20 = 0.05 참 · 1/19 거짓) ·
+             test_v4_completion_missing_defline_is_incomplete(정의 줄 하나 빠짐 → mismatch 1 · 파일 통째 없음 → whole_file_missing · 호출 자리 파일이 판정 대상에 듦) ·
+             test_v4_codegraph_missed_counts_what_each_tool_found(놓친 2 · Gortex 0 · CGC 1)
+하네스 변경(P3-6): 변이 자리 수 != 1 이면 UNREACHED 를 찍고 rc 4 로 멈춤(종전: 0 자리 변이가 조용히 SURVIVED/CAUGHT 로 셈).
+  확인: 없는 문자열 변이 MX-absent 를 넣은 사본 하네스 → 「MX-absent sites=0 rc=- UNREACHED」 rc=4.
+  사본에 cgc_prefix.txt 도 복사(없으면 대조군부터 실패).
+M0-control	sites=0	rc=0	control	failed=[]
+M1-abs-path-not-normfail	sites=1	rc=1	CAUGHT	failed=[test_v4_absolute_path_outside_snapshot_is_norm_fail]
+M2-non-go-not-fp	sites=1	rc=1	CAUGHT	failed=[test_v4_non_go_caller_is_fp_only_for_cgc]
+M3-controls-self-recursion	sites=1	rc=1	CAUGHT	failed=[test_v4_controls_skip_self_recursion]
+M4-nar-keeps-out-of-config	sites=1	rc=1	CAUGHT	failed=[test_v4_no_answer_range_is_excluded_and_has_sensitivity]
+M5-axisA-A2-none-flipped	sites=1	rc=1	CAUGHT	failed=[test_v4_axisA_cgc_precision_none_is_not_a2]
+M6-cgc-no-defline-fallback	sites=1	rc=1	CAUGHT	failed=[test_v4_cgc_call_line_fallback]
+M7-cgc-callee-uses-call-line	sites=1	rc=1	CAUGHT	failed=[test_v4_cgc_call_line_fallback]
+M8-strip-fail-not-counted	sites=1	rc=1	CAUGHT	failed=[test_v4_absolute_path_outside_snapshot_is_norm_fail]
+M9-calls-only-filter-off	sites=1	rc=1	CAUGHT	failed=[test_v4_sensitivity_filter]
+M10-deflines-keeps-var-init	sites=1	rc=1	CAUGHT	failed=[test_v4_answer_deflines_set_definition]
+M11-nonGo-fp-for-all-tools	sites=1	rc=1	CAUGHT	failed=[test_v4_non_go_caller_is_fp_only_for_cgc]
+M12-A1-edges-ge9	sites=1	rc=1	CAUGHT	failed=[test_v4_axisA_a1_thresholds_both_boundaries]
+M13-A1-edges-gt10	sites=1	rc=1	CAUGHT	failed=[test_v4_axisA_a1_thresholds_both_boundaries]
+M14-A1-callees-ge2	sites=1	rc=1	CAUGHT	failed=[test_v4_axisA_a1_thresholds_both_boundaries]
+M15-A1-callees-gt3	sites=1	rc=1	CAUGHT	failed=[test_v4_axisA_a1_thresholds_both_boundaries]
+M16-normfail-lt5pct	sites=1	rc=1	CAUGHT	failed=[test_v4_norm_fail_ratio_5pct_boundary]
+M17-normfail-le5-not-ratio	sites=1	rc=1	CAUGHT	failed=[test_v4_norm_fail_ratio_5pct_boundary]
+M18-judgment-no-callsite-files	sites=1	rc=1	CAUGHT	failed=[test_v4_completion_missing_defline_is_incomplete]
+M19-completion-compare-off	sites=1	rc=1	CAUGHT	failed=[test_v4_completion_missing_defline_is_incomplete]
+M20-completion-whole-missing-off	sites=1	rc=1	CAUGHT	failed=[test_v4_completion_missing_defline_is_incomplete]
+M21-cgmissed-not-subtracted	sites=1	rc=1	CAUGHT	failed=[test_v4_codegraph_missed_counts_what_each_tool_found]
+M22-cgmissed-found-by-ignores-tool	sites=1	rc=1	CAUGHT	failed=[test_v4_codegraph_missed_counts_what_each_tool_found]
+
+판정: 22/22 CAUGHT(대조 OK, UNREACHED 0). 새 변이 M12–M22 11 개는 모두 P2-2 보강 시험이 잡음.

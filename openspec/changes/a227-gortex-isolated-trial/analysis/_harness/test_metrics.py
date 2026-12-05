@@ -193,26 +193,43 @@ class TestA227Metrics(unittest.TestCase):
         self.assertEqual((got["same_pkg_direct"]["caller"], got["same_pkg_direct"]["call_line"]), (P + ".B", 12))
         self.assertNotIn("test_file", got)
 
-    def run_main(self, cgc_rows):
-        # 판정 칸(호출자 A · 시험 포함): Gortex 는 G(TP) 하나, CGC 는 주어진 행
+    def run_main_full(self, cgc_rows, gortex_callers=(("a.go", 33, "G"),), fn=P + ".T.M", write_answers=write, codegraph_items=None,
+                      gortex_rows=None, cgc_by_fn=None):
+        # metrics.py main 을 작은 정답으로 돌리고 metrics.json 전체를 돌려줌. 기본: 판정 칸 Gortex 는 G(TP) 하나, CGC 는 주어진 행.
         base = tempfile.mkdtemp(dir=self.tmp.name)
         root, out = os.path.join(base, "R"), os.path.join(base, "out")
         for c in "AB":
-            write(os.path.join(root, c))
-        resp = json.dumps({"nodes": [{"id": "g", "name": "G", "file_path": "a.go"}],
-                           "edges": [{"from": "g", "to": "t", "file_path": "a.go", "line": 33, "kind": "calls", "origin": "x"}]})
+            write_answers(os.path.join(root, c))
+        if gortex_rows is None:
+            gortex_rows = {fn: gortex_callers}
+        if cgc_by_fn is None:
+            cgc_by_fn = {fn: cgc_rows}
         gp, cp = os.path.join(base, "g.jsonl"), os.path.join(base, "c.jsonl")
-        open(gp, "w").write(json.dumps({"fn": P + ".T.M", "q": "callers", "id": "t", "resp": resp}) + "\n")
-        open(cp, "w").write(json.dumps({"fn": P + ".T.M", "q": "callers", "rows": cgc_rows}) + "\n")
+        with open(gp, "w") as f:
+            for k, callers in gortex_rows.items():
+                nodes = [{"id": "n%d" % i, "name": nm, "file_path": fl} for i, (fl, ln, nm) in enumerate(callers)]
+                edges = [{"from": "n%d" % i, "to": "t", "file_path": fl, "line": ln, "kind": "calls", "origin": "x"} for i, (fl, ln, nm) in enumerate(callers)]
+                f.write(json.dumps({"fn": k, "q": "callers", "id": "t", "resp": json.dumps({"nodes": nodes, "edges": edges})}) + "\n")
+        with open(cp, "w") as f:
+            for k, rows in cgc_by_fn.items():
+                f.write(json.dumps({"fn": k, "q": "callers", "pick": "ok", "rows": rows}) + "\n")
+        args = ["metrics.py", root, out, "gortex-typecheck=" + gp, "cgc=" + cp]
+        if codegraph_items is not None:
+            dp = os.path.join(base, "d.jsonl")
+            open(dp, "w").write(json.dumps({"fn": fn, "q": "callers", "items": codegraph_items}) + "\n")
+            args.append("codegraph=" + dp)
         argv, so = sys.argv, sys.stdout
-        sys.argv = ["metrics.py", root, out, "gortex-typecheck=" + gp, "cgc=" + cp]
+        sys.argv = args
         try:
             with open(os.devnull, "w") as dn:
                 sys.stdout = dn
                 metrics.main()
         finally:
             sys.argv, sys.stdout = argv, so
-        return json.load(open(os.path.join(out, "metrics.json")))["axisA"]
+        return json.load(open(os.path.join(out, "metrics.json")))
+
+    def run_main(self, cgc_rows):
+        return self.run_main_full(cgc_rows)["axisA"]
 
     def test_v4_axisA_cgc_precision_none_is_not_a2(self):
         # X5 · r2 N13: CGC 출력 0(TP + FP = 0) → 정밀도 None → A2 False · cgc_precision_is_none True(A3 경로, 측정 불가)
@@ -221,6 +238,90 @@ class TestA227Metrics(unittest.TestCase):
         # 대조: CGC 가 FP 하나만 내면(a.go:15 = T.M 자신, 정답 호출자 아님) 정밀도 0.0(None 아님) → A2 True
         ax = self.run_main([["Function", "M", metrics.CGC_PREFIX + "a.go", 10, 15, "CALLS", 1, 1.0, "EXTRACTED"]])
         self.assertEqual((ax["A2"], ax["cgc_precision_is_none"], ax["cgc"]["precision"]), (True, False, 0.0))
+
+    # ── gstack v4 P2-2: 판정을 정하는 갈래(A1 문턱 · norm_fail 5 % · W2.2 완료 대조 · CodeGraph 미탐) ──
+    def a1_case(self, per_callee):
+        # 피호출 Cj 마다 per_callee[j] 명의 호출자 Gi(g.go)를 둠. Gortex 는 전부 찾고 CGC 는 0 → Gortex 만 찾은 엣지 = 합, 피호출 = 0 아닌 수
+        funcs, edges, gortex = [], [], {}
+        gi = 0
+        for j, n in enumerate(per_callee):
+            ck = P + ".C%d" % j
+            funcs.append({"key": ck, "pkg": P, "file": "c.go", "start": 10 * j + 1, "end": 10 * j + 5, "test": False})
+            gortex[ck] = []
+            for _ in range(n):
+                gk = P + ".G%d" % gi
+                funcs.append({"key": gk, "pkg": P, "file": "g.go", "start": 10 * gi + 100, "end": 10 * gi + 105, "test": False})
+                edges.append({"kind": "static", "caller": gk, "callee": ck, "file": "g.go", "line": 10 * gi + 101, "test": False})
+                gortex[ck].append(("g.go", 10 * gi + 101, "G%d" % gi))
+                gi += 1
+
+        def wa(d):
+            os.makedirs(d)
+            open(os.path.join(d, "funcs.jsonl"), "w").write("\n".join(json.dumps(x) for x in funcs) + "\n")
+            open(os.path.join(d, "edges.jsonl"), "w").write("\n".join(json.dumps(x) for x in edges) + "\n")
+            open(os.path.join(d, "impls.jsonl"), "w").write("")
+            json.dump({"out_of_config": []}, open(os.path.join(d, "packages.json"), "w"))
+        m = self.run_main_full(None, write_answers=wa, gortex_rows=gortex, cgc_by_fn={k: [] for k in gortex})
+        return m["axisA"]
+
+    def test_v4_axisA_a1_thresholds_both_boundaries(self):
+        # A1 = Gortex 만 찾은 엣지 ≥ 10 그리고 피호출 ≥ 3 — 두 문턱의 경계 양쪽
+        ax = self.a1_case([4, 3, 3])
+        self.assertEqual((ax["cgc"]["gortex_only_edges"], ax["cgc"]["distinct_callees"], ax["A1"]), (10, 3, True))
+        ax = self.a1_case([3, 3, 3])
+        self.assertEqual((ax["cgc"]["gortex_only_edges"], ax["cgc"]["distinct_callees"], ax["A1"]), (9, 3, False))
+        ax = self.a1_case([5, 5])
+        self.assertEqual((ax["cgc"]["gortex_only_edges"], ax["cgc"]["distinct_callees"], ax["A1"]), (10, 2, False))
+        ax = self.a1_case([5, 4, 1, 1])
+        self.assertEqual((ax["cgc"]["gortex_only_edges"], ax["cgc"]["distinct_callees"], ax["A1"]), (11, 4, True))
+
+    def test_v4_norm_fail_ratio_5pct_boundary(self):
+        # A3 일부: norm_fail / 원 항목 ≤ 0.05. 정확히 1/20 = 0.05 는 참, 1/19 는 거짓
+        ok = ["Function", "G", metrics.CGC_PREFIX + "a.go", 30, 33, "CALLS", 1, 1.0, "EXTRACTED"]
+        nf = ["Function", "Nope", metrics.CGC_PREFIX + "a.go", 45, 45, "CALLS", 1, 1.0, "EXTRACTED"]  # 함수 범위 밖 · 이름 없음 → norm_fail
+        ax = self.run_main([ok] * 19 + [nf])
+        self.assertEqual((ax["cgc"]["norm_fail_ratio"], ax["norm_fail_ratio_le_5pct"]), (0.05, True))
+        ax = self.run_main([ok] * 18 + [nf])
+        self.assertEqual((ax["cgc"]["norm_fail_ratio"], ax["norm_fail_ratio_le_5pct"]), (1 / 19, False))
+
+    def test_v4_completion_missing_defline_is_incomplete(self):
+        # X3 W2.2: 집합 대조 — 같음 · 정의 줄 하나 빠짐 · 파일 통째 없음. 판정 대상 파일은 표본 정의 파일 ∪ 호출 자리 파일
+        d = os.path.join(self.tmp.name, "W")
+        os.makedirs(d)
+        snap = os.path.join(self.tmp.name, "wsnap")
+        os.makedirs(snap)
+        funcs = [{"key": P + ".F", "file": "d.go", "start": 3, "end": 4, "test": False},
+                 {"key": P + ".D2", "file": "d.go", "start": 6, "end": 7, "test": False},
+                 {"key": P + ".E1", "file": "e.go", "start": 2, "end": 5, "test": False},
+                 {"key": P + ".E2", "file": "e.go", "start": 8, "end": 9, "test": False},
+                 {"key": P + ".H1", "file": "h.go", "start": 1, "end": 2, "test": False}]
+        edges = [{"kind": "static", "caller": P + ".E1", "callee": P + ".F", "file": "e.go", "line": 3, "test": False}]
+        open(os.path.join(d, "funcs.jsonl"), "w").write("\n".join(json.dumps(x) for x in funcs) + "\n")
+        open(os.path.join(d, "edges.jsonl"), "w").write("\n".join(json.dumps(x) for x in edges) + "\n")
+        open(os.path.join(d, "impls.jsonl"), "w").write("")
+        json.dump({"out_of_config": []}, open(os.path.join(d, "packages.json"), "w"))
+        sample, stats, outp = (os.path.join(self.tmp.name, n) for n in ("ws.json", "wst.json", "wout.json"))
+        json.dump({"rows": [{"key": P + ".F", "file": "d.go", "start": 3}]}, open(sample, "w"))
+        pre = metrics.CGC_PREFIX
+        json.dump({"counts": {}, "function_rows": [[pre + "d.go", 3], [pre + "d.go", 6], [pre + "e.go", 2]]}, open(stats, "w"))
+        with open(os.devnull, "w") as dn:
+            so, sys.stdout = sys.stdout, dn
+            try:
+                metrics.completion([d, snap, sample, stats, outp])
+            finally:
+                sys.stdout = so
+        r = json.load(open(outp))
+        j, a = r["judgment_files"], r["all_answer_files"]
+        self.assertEqual((j["files"], j["equal"], j["mismatch"], j["whole_file_missing"]), (2, 1, 1, []))  # 호출 자리 e.go 가 대상에 들어옴
+        self.assertEqual(j["mismatches"]["e.go"]["answer_only"], [8])  # 정의 줄 하나 빠짐 → 불일치(= 미완료 재료)
+        self.assertEqual((a["files"], a["equal"], a["mismatch"], a["whole_file_missing"]), (3, 1, 2, ["h.go"]))
+
+    def test_v4_codegraph_missed_counts_what_each_tool_found(self):
+        # X2: CodeGraph 가 놓친 정적 정답 엣지 중 각 도구가 찾은 수. 정답 G · Tst · X 중 CodeGraph 는 G 만 → 놓친 2(Tst · X)
+        cgc = [["Function", "X", metrics.CGC_PREFIX + "c.go", 1, 2, "CALLS", 1, 1.0, "EXTRACTED"]]
+        cm = self.run_main_full(cgc, codegraph_items=[item("a.go", 31)])["codegraph_missed"]
+        self.assertEqual((cm["count"], cm["distinct_callees"], cm["found_by_gortex-typecheck"], cm["found_by_cgc"]), (2, 1, 0, 1))
+        self.assertEqual(cm["found_by_cgc_edges"], [[P + ".X", P + ".T.M"]])
 
 
 if __name__ == "__main__":
