@@ -95,3 +95,56 @@ ALLOWED /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bda
 - 허용 목록 안 쓰기: worktree change 디렉터리(커밋 대상 파일) · .codegraph/codegraph.db · .sdd/history(커밋 훅) · scratchpad.
 - $ISO 최대 3122760894 B(색인 중), 지금 3158309985 B — 10 GB 미만.
 - 호스트 문법 캐시 무변경(cgc-pre.txt stat 사전 · 사후 같음, 래퍼에 안 바인드).
+
+# 2 차 사후 점검(6.4b index2 뒤, 2026-12-05 16:46 ~ 16:48)
+## 공유 영역 · cgc 프로세스
+## pcheck post3 at 2026-12-05T16:46:34+09:00 (epoch 1796456794.717705892)
+shared-area entries=56 sha256=94ce06db28f39194ce982fa8a163f4207076eb642e371d965d5d641734f8c2a0 max_mtime=1796303876.5682280730
+cgc-procs: none
+- pre1 대비: SAME. index2 전 · 후 pcheck 도 같은 sha256 · cgc-procs none(cgc-index2.txt).
+## 사본 대 git archive: 차이 0 줄
+## V6 쓸기(같은 stamp v4-start, 원문 $ISO/cgc/log/sweep-v4b.cls)
+## counts
+     26 ALLOWED
+ 102103 NOISE
+  31370 UNLISTED
+### 1 차 대비 새 UNLISTED(node-compile-cache · npm 제외) 묶음
+  15762 /home/daniel/.cargo/git
+   8922 /home/daniel/.cargo/registry
+   4639 /home/daniel/.rustup/toolchains
+   1290 /home/daniel/.cache/uv
+    252 /home/daniel/.vscode/extensions/shd101wyy.markdown-preview-enhanced-0.8.42
+     23 /home/daniel/.cache/mesa_shader_cache
+     12 /home/daniel/.cache/copilot
+      6 /home/daniel/.codex/tmp
+      3 /home/daniel/.claude/session-env
+      3 /home/daniel/.claude/ponytail-modes
+      2 /tmp/mcp-1aNvZ3
+      2 /home/daniel/.vscode-shared/sharedStorage
+      2 /home/daniel/.local/share
+      2 /home/daniel/.config/git
+      1 /tmp/vscode-typescript1000
+      1 /tmp/rustix_test_can_compile
+      1 /tmp/proc-macro-srv3083b-0
+      1 /tmp/proc-macro-srv3083a-0
+      1 /home/daniel/.vscode/extensions/.obsolete
+      1 /home/daniel/.vscode/extensions/extensions.json
+      1 /home/daniel/.vscode/extensions
+      1 /home/daniel/.rustup/tmp
+      1 /home/daniel/.rustup/downloads
+      1 /home/daniel/.local/state
+      1 /home/daniel/.config
+      1 /home/daniel/.codex/.tmp
+      1 /home/daniel/.codex/memories_1.sqlite-wal
+      1 /home/daniel/.codex/memories_1.sqlite-shm
+      1 /home/daniel/.codex/goals_1.sqlite-wal
+      1 /home/daniel/.codex/goals_1.sqlite-shm
+      1 /home/daniel/.codex
+      1 /home/daniel/.claude/settings.json
+      1 /home/daniel/.claude/ponytail-statusline.sh
+      1 /home/daniel/.claude/.ponytail-active
+      1 /home/daniel/.cargo/.global-cache
+      1 /home/daniel/.cargo
+### 판정
+- 새 UNLISTED 는 다른 세션의 Rust 작업(~/.cargo 15,762+8,922 · ~/.rustup 4,639 · /tmp/proc-macro-srv* · rustix_test), ~/.cache/uv 1,290(16:39:25 ~ 16:39:26 — a227 는 uv 를 돌리지 않음), VS Code 확장 갱신, Codex · Claude 세션 파일, ~/.config/git/ignore 다. cgc · codegraph · kuzu · tree-sitter · a227 경로 0 건(이름에 'go/' 가 든 2 건은 crates.io 인덱스 캐시 ~/.cargo/registry/…/.cache/go/bj/gobject-sys). cgc 는 --remount-ro / 래퍼 안이라 바인드 밖 쓰기가 구조적으로 불가하다. 멈춤 조건 해당 없음(구현자 판단 — Manager 확인 필요).
+- $ISO: index2 중 최대 3,444,546,954 B, 지금 3494676942 B — 10 GB 미만.

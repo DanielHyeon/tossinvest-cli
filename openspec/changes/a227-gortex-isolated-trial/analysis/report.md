@@ -90,3 +90,70 @@
 
 이 보고의 기준선은 **CodeGraph 1.6.7** 이다. 사용자 요청은 「codegraphcontext 대신 Gortex」, 곧 **CGC 와의 비교**였다. design D5 · D7 이 기준선을 CodeGraph 로 잡은 것은 Manager 의 설계 오류다. 그러므로 위 「가치 낮음」 은 「CodeGraph 대비 추가 이득이 작다」 는 뜻일 뿐이고, CGC 대체 여부에 대한 판정이 아니다. 위 「보류」 결정은 재질의 대상이다.
 그대로 유효한 것: 정답 대비 Gortex 의 절대 수치(판정 칸 재현율 0.9961 · 정밀도 0.892), 격리 결과, 비용, 위험 관측.
+
+---
+
+# v4 — CGC 기준선 측정 (2026-12-05, 사용자 「1번으로 진행해」 · design v6 X1 ~ X10 · Manager 결정 Y1)
+
+> **이 측정은 Gortex 와 CGC 의 우열만 판정한다. 대체 여부는 판정하지 않는다.**
+
+**관측(Y1.2 원문, 판정 아님):** 「CGC 0.6.13(Kùzu 백엔드, 기본 tree-sitter)은 TossOS base `8d49705f9` 색인 중 SIGSEGV 로 끝남(2/2, 각 약 1 시간 · RSS 약 16 GB). 같은 표본에서 Gortex v0.64.12 는 약 3 분 · 7 GB 로 색인을 마침.」
+- 실측: index1 rc 139 · 벽시계 1:03:29 · 최대 RSS 16,008,808 kB, index2(같은 설정, 새 DB 경로) rc 139 · 1:03:53 · 최대 RSS 16,214,608 kB. 두 판 모두 커널 로그상 `_kuzu.cpython-314-x86_64-linux-gnu.so` + `0x64ebd2` 에서 끝남(index1 `segfault at 108`, index2 `general protection fault`). Gortex typecheck: `[gortex] indexed` 까지 192.1 s · 최대 RSS 6.98 GB(v3 비용 표).
+- 원문: `measure/cgc-index.txt` · `measure/cgc-index2.txt`.
+
+## 축 A 판정 — 「측정 불가」
+
+질문(W8 표기): 「CGC 0.6.13(2026-12-03 설치, 주체 미확인) · 기본 설정 · tree-sitter 모드 대신 Gortex v0.64.12 typecheck 를 쓸 만큼 Gortex 가 나은가」.
+
+| 축 A | 결과 |
+|---|---|
+| 나음(A1 ∧ A2 ∧ A3) | 「Gortex 가 CGC 보다 나음. 단 대체 · 무대체 은퇴 · 보류는 이 측정이 가르지 못함(슬롯 기여 판별 불가) — 비용 · 위험과 함께 사용자 결정」 |
+| 혼재(A1 ∧ ¬A2 ∧ A3) | 「Gortex 가 정적 엣지를 N 개 더 찾지만 정밀도는 CGC 가 높음(Δ) — 우열 판정 안 함, 사용자 결정」 |
+| 나음 아님(¬A1 ∧ A3) | 「CGC 대비 Gortex 의 재현 이득이 문턱 미만 — 대체 이득 없음」 |
+| **측정 불가(¬A3)** | **「측정 불가」 ← 이번 결과** |
+
+- **A3 실패.** CGC 색인이 두 판 모두 끝나지 않아(rc 139, 요약표 없음) 질의할 그래프가 없다. Manager 결정 Y1 은 이 크래시를 X3 환경 원인이 아닌 **도구 측 실패**로 분류했다(Kùzu 0.11.3 안 null 역참조, X9 재색인 조건 불해당). CGC 출력이 0 이므로 X5(판정 칸 정밀도 None → A3 실패)에 따라 「측정 불가」 다.
+- **A1 · A2:** 계산 안 됨(CGC 재현율 · 정밀도 · TP · FN · FP 없음 — 질의 0).
+- **민감도(X5):** 해당 없음(CGC 출력 0). 셈법에 따른 뒤집힘도 판별 불가.
+- **CodeGraph 미탐 4 중 찾은 수(X2):** Gortex 4/4 · **CGC 측정 불가**(출력 없음). 축 B 는 X2 에 따라 판정에서 뺐다 — 판정 칸 CodeGraph 미탐 정적 정답 엣지가 4(피호출 1)라 어떤 도구도 ≥ 10 · ≥ 3 에 닿을 수 없다.
+- 하네스 쪽은 측정 준비가 끝나 있다: `plan-cgc.md`(질의 전 커밋 `da95ad5da`), `_harness/query_cgc.py`, v3 수치 불변 재확인(차이 0), `test_metrics.py` 12 PASS.
+
+## 격리 · 공유 영역 (W7 · X7 · V6) — 통과
+
+- smoke 단언 전부 PASS(`install/cgc-smoke.txt`): 오프라인 `get_language('go')` · 캐시 700 · IP 리터럴 연결 실패 · 소켓 0 · PID 5 · `~/.codegraphcontext` · `~/.cache` 부재 · `--remount-ro` EROFS.
+- 공유 영역 `~/.codegraphcontext` 메타데이터(56 항목, 내용 열기 0)가 사전 · 두 색인 전후 · 사후 모두 같다. 다른 세션의 cgc 프로세스 0. pgrep 양성 대조 DETECTED.
+- 사본 대 `git archive` 차이 0(두 번). 문법 캐시는 복사본만 쓰였고 호스트 캐시는 바뀌지 않았다. 새 다운로드 0.
+- V6 쓸기 UNLISTED 는 데스크톱 · 다른 세션 경로뿐이다(Manager 확인 Y1.5). 원문 `install/cgc-post.txt`.
+- 운영 엔진 보호용 메모리 감시(MemAvailable < 4 GiB → cgc TERM)는 두 판 모두 발동하지 않았다(최소 MemAvailable: index2 10,918,416 kB).
+
+## 비용
+
+| 항목 | Gortex v0.64.12(typecheck, 래퍼 안) | CodeGraph 1.6.7 | CGC 0.6.13(Kùzu · tree-sitter, 래퍼 안) |
+|---|---|---|---|
+| 설치 | 바이너리 327,928,792 B(새로 받음) | 이미 설치됨 | 이미 설치됨(venv 264,054,077 B), 문법 캐시 사본 30,147,197 B |
+| 색인 벽시계 | 192.1 s(`[gortex] indexed` 까지) | 30.94 s(`make sdd-sync`) | 1:03:29 · 1:03:53 — **둘 다 rc 139 로 미완** |
+| 최대 RSS | 6.98 GB | 2.32 GB | 16,008,808 kB · 16,214,608 kB |
+| CPU 시간 | — | — | User 2909.31 s + Sys 310.54 s · User 3154.91 s + Sys 445.32 s |
+| 디스크 | 세션 중 +3.31 GB, 영구 ≈ 0 | `.codegraph` 262 MB | 남은 DB 286,285,679 B · 286,278,607 B(미완, 1 GiB 읽기 버퍼로 열리지 않음) |
+| 질의 지연 중앙값 | 9 ms | 91 ms | 측정 불가 |
+
+## 판 · SHA
+
+- CGC `CodeGraphContext 0.6.13`(래퍼 안 `cgc --version`), Python 3.14.5(uv), kuzu 0.11.3, tree-sitter-language-pack 1.28.1(번들 sha256 `ac760fc6…c6463e`). Gortex v0.64.12(`bin/gortex` sha256 `f7f412a0…d03e`) · CodeGraph 1.6.7 · go1.26.5.
+- 측정 사본: `git archive 8d49705f9842212ed862791999d2a059a04e6ae4`(tree `57effbd76062261e89c19bacee1358ed4560eb10`) → `$ISO/cgc/snap/TossOS`.
+- 설정: `DEFAULT_DATABASE=kuzudb` · `CGC_RUNTIME_DB_TYPE=kuzudb` · `SCIP_INDEXER=false` · `CGC_EMBEDDED_BUFFER_POOL_MB=2048` · `ENABLE_AUTO_WATCH=false` · `CGC_IGNORE_PROJECT_ENV=1`, 격리 HOME(공유 `.env` 안 읽음).
+
+## 위험 · 판 주의 (W8)
+
+1. **이 기준선은 「CGC 0.6.13(2026-12-03 설치, 주체 미확인) · 기본 설정 · tree-sitter 모드」 다.** TossOS 가 CGC 를 쓰던 당시(~12-02)의 판 · 설정과 같다는 증거가 없다(공유 `.env` 는 안 읽음).
+2. WORKFLOW 「CodeGraphContext 현재 상태」 는 12-03 이후 변화(0.6.13 · relate)를 반영하지 않는다.
+3. 크래시 원인은 확정하지 않았다. 두 판이 같은 명령 위치에서 끝나 결정적으로 보인다. 다만 Kùzu 결함인지, 이 저장소의 어떤 입력 때문인지, 버퍼 풀 크기와 관련 있는지는 가르지 않았다(설정을 바꾼 재실행은 범위 밖). 실행 창 안에 NVIDIA 드라이버 `NV_ERR_NO_MEMORY` 커널 줄이 있었으나 관계는 확인하지 않았다.
+4. SCIP 모드는 측정하지 않았다(`scip-go` 미설치 — 외부 도구 도입은 사람 승인 사항).
+5. **열린 질문(사람이 할 일):** 공유 설정 키 이름 대조 `grep -oE '^[A-Z_]+=' ~/.codegraphcontext/.env`(값 없음). 에이전트는 열지 않았다.
+
+## 사용자 결정 선택지
+
+1. **보류 유지.** CGC 슬롯은 지금처럼 비워 둔다(`not-applicable: CGC 미가동`). 다음 판(Gortex 또는 CGC)에서 같은 하네스 · 표본으로 다시 잰다.
+2. **CGC 무대체 은퇴.** 슬롯은 CodeGraph 1.6.7 과 `rg` 로 둔다(이 저장소에서 CGC 0.6.13 Kùzu 백엔드가 색인을 마치지 못했다는 관측이 근거 후보).
+3. **Gortex 채택 change 를 연다.** 축 A 가 측정 불가이고 v3 D7(CodeGraph 대비)도 「가치 낮음」 이므로 별도 근거가 필요하다.
+4. **다른 백엔드(FalkorDB Lite / LadybugDB)로 CGC 를 다시 잰다 = 새 설계, 승인 필요.** freeze 상한에 도달했으므로 이번 범위가 아니다(Y1.4).
