@@ -36,7 +36,7 @@
 ## 5. 종결
 
 - [ ] 5.1 착지 기록(필요 시) → 완료 게이트 → archive(`--skip-specs`) → Story 경로 · PM sync → `openspec validate --all` → push. Manager main 병합.
-- [ ] 5.2 `/home/daniel/a227-gortex` 처분은 사용자 결정 뒤(채택이면 유지, 아니면 삭제 — 삭제는 승인 뒤).
+- [x] 5.2 `/home/daniel/a227-gortex` 처분은 사용자 결정 뒤(채택이면 유지, 아니면 삭제 — 삭제는 승인 뒤). — 2026-12-05 사용자 「1번으로 진행해, 디렉터리 삭제도 승인」(CGC 무대체 은퇴): 삭제함(rc 0, 4.1 GB). 재계산 입력이 사라져 재현 불가 — `report.md` 「사용자 결정 … CGC 무대체 은퇴」.
 
 ## 6. v4 — CGC 기준선(사용자 「1번으로 진행해」 2026-12-05, cgc 실행 승인 포함; design D8 ~ D11)
 
