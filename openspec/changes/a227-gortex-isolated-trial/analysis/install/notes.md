@@ -42,6 +42,8 @@
 10. **CodeGraph 업데이트 확인 끔.**
     - `CODEGRAPH_NO_UPDATE_CHECK=1 DO_NOT_TRACK=1` 로 돌렸다.
     - `~/.codegraph` 는 사전 · 사후 목록이 같다(`post.txt` state diff 에 변화 없음, s4 쓸기에도 없음).
+11. **V6 쓸기 시점(구현 리뷰 r1 F3).** design V6(`design.md:102`)은 단계별 쓸기를 뜻했지만, 쓸기 셋은 측정이 끝난 뒤 한꺼번에 돌았다(`/home/daniel/a227-gortex/post/` 의 `sweep-s1.txt` 12:33:24 · `sweep-s4.txt` 12:33:33, 마지막 stamp `s4-codegraph` 12:24:58, metrics 산출 `final/` 12:29:56). s1 쓸기는 stamp 이후 전 구간을 덮으므로 귀속은 그대로이지만, 멈춤 조건이 측정 **전에** 걸릴 수는 없었다.
+12. **v4(CGC) 쓸기 시점(구현 리뷰 v4-r1 P3-7).** v4 쓸기도 실행 뒤에만 돌았다. 1 차는 index1 뒤 15:38, 2 차는 index2 뒤 16:48 이다(`install/cgc-post.txt`). W7 은 래퍼 구조 단언(smoke)을 1 차 증거로 두므로 설계 결함은 아니지만, 쓸기로 멈춤 조건이 색인 도중에 걸릴 수는 없었다.
 
 ## V6 쓸기 — UNLISTED 귀속(`post.txt`)
 

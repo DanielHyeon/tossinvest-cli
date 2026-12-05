@@ -1,0 +1,53 @@
+#!/usr/bin/env python3
+"""a227 v4 metrics.py 변이 시험(통과는 증거가 아님 — 보강 시험이 v4 갈래마다 실제로 무는지 잼). 표준 라이브러리만.
+metrics.py · test_metrics.py 를 사본(<루트>/<변이>/)에 복사해 한 곳만 바꾸고 unittest 를 돌림. 저장소 파일은 건드리지 않음.
+사용: python3 -I -B mutate_metrics.py <사본 루트(빈 디렉터리)>
+변이마다: 바꾼 자리 수(1 이어야 닿음) · rc · 실패한 시험 이름. 무변이 대조군이 GREEN 이 아니면 멈춤(rc 3).
+판정: CAUGHT = rc != 0, SURVIVED = rc 0(동등 변이면 사유를 표에 적음)."""
+import os, re, shutil, subprocess, sys
+
+SRC = os.path.dirname(os.path.abspath(__file__))
+MUTANTS = [  # (이름, 옛 문자열, 새 문자열) — 모두 metrics.py
+    ("M0-control", None, None),
+    ("M1-abs-path-not-normfail", 'if file.startswith("/"):  # v4 X5', 'if False:  # v4 X5'),
+    ("M2-non-go-not-fp", "tp, fp = 0, len(non_go)", "tp, fp = 0, 0"),
+    ("M3-controls-self-recursion", "if g in meta and g != c and", "if g in meta and"),
+    ("M4-nar-keeps-out-of-config", "set(base_go or ()) - set(self.by_file) - self.out_of_config", "set(base_go or ()) - set(self.by_file)"),
+    ("M5-axisA-A2-none-flipped", 'ax["A2"] = cp is not None and gp >= cp', 'ax["A2"] = cp is None or gp >= cp'),
+    ("M6-cgc-no-defline-fallback", 'else (cline if lc == "Function" else None)', "else None"),
+    ("M7-cgc-callee-uses-call-line", "            line = cline\n", "            line = rline\n"),
+    ("M8-strip-fail-not-counted", 'status["strip_fail"] += 1', "pass"),
+    ("M9-calls-only-filter-off", 'lambda i: i.get("label") == "CALLS"', "lambda i: True"),
+    ("M10-deflines-keeps-var-init", 'if not lines[r["start"] - 1].startswith("func"):', 'if False:'),
+    ("M11-nonGo-fp-for-all-tools", 'if tool == "cgc" and st == "outside"', 'if st == "outside"'),
+]
+
+
+def main():
+    root = sys.argv[1]
+    os.makedirs(root, exist_ok=True)
+    env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
+    for name, old, new in MUTANTS:
+        d = os.path.join(root, name)
+        shutil.rmtree(d, ignore_errors=True)
+        os.makedirs(d)
+        for f in ("metrics.py", "test_metrics.py"):
+            shutil.copy(os.path.join(SRC, f), d)
+        n = 0
+        if old is not None:
+            p = os.path.join(d, "metrics.py")
+            s = open(p).read()
+            n = s.count(old)
+            open(p, "w").write(s.replace(old, new))
+        r = subprocess.run([sys.executable, "-I", "-B", "-m", "unittest", "discover", "-s", d, "-p", "test_metrics.py"],
+                           capture_output=True, text=True, env=env)
+        failed = sorted(set(re.findall(r"^(?:FAIL|ERROR): (test_\w+)", r.stderr, re.M)))
+        verdict = "control" if old is None else ("CAUGHT" if r.returncode else "SURVIVED")
+        print("%s\tsites=%d\trc=%d\t%s\tfailed=[%s]" % (name, n, r.returncode, verdict, " ".join(failed)))
+        if old is None and r.returncode:
+            print("무변이 대조군 실패 — 사본 하네스가 깨짐, 멈춤\n" + r.stderr[-2000:])
+            sys.exit(3)
+
+
+if __name__ == "__main__":
+    main()

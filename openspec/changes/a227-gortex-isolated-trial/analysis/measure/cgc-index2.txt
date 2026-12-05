@@ -18,6 +18,10 @@
 ```
 - 격리 HOME($ISO/cgc/home)은 index1 이 남긴 cgc 부트스트랩(.codegraphcontext/{.first_run_done, config.yaml, global/.cgcignore, logs/})을 그대로 가진 채 재사용함(같은 HOME). db2 는 빈 디렉터리에서 시작.
 - 실행기 index-guarded.sh 에 메모리 감시 추가(Manager 지시: MemAvailable < 4194304 kB → cgc TERM, 로그 $ISO/cgc/log/index2.memguard-kill).
+- 미증명(구현 리뷰 v4-r1 P3-3, 2026-12-05 추기):
+  1. 실행기 index-guarded.sh 의 index1 판 사본은 없다(15:41:59 에 메모리 감시를 더하며 덮음). index2 판은 index2 시작(15:42:04) 전 mtime 15:41:59 그대로 남아 있어 Y2 작업 전에 $ISO/cgc/log/index-guarded.index2.sh 로 보존함(sha256 266c0bd5a70ed7d50d3c35aae22a19384ce9adce854e926fb28f582638448613). 래퍼 index2 판도 $ISO/cgc/log/cgc-sandbox.index2.sh(sha256 09db08df…, 위와 같음)로 보존.
+  2. index1 · index2 모두 래퍼 안 env 덤프가 없다. 실제 풀 값 2048 은 「래퍼 기본값 2048 + 호출 셸에 A227_CGC_POOL_MB 없음」 이라는 추정이다(smoke 의 래퍼 안 env 덤프는 2048). index3 부터는 래퍼 안 env 를 덤프함(cgc-index3.txt).
+  3. 격리 HOME 재사용(위 글머리) — index1 부트스트랩을 가진 채 돈 것이라 index1 과 완전히 같은 출발 상태는 아니다.
 
 ## 실행 창 · rc(셸에서 잰 rc — GNU time 은 시그널로 끝나도 'Exit status: 0' 을 찍음)
 START index2 1796452924.623373394 2026-12-05T15:42:04+09:00

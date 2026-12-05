@@ -1,0 +1,36 @@
+# a227 v4 metrics.py 변이 기록(구현 리뷰 v4-r1 P3-6 처분) — 2026-12-05T17:03:25+09:00
+도구: analysis/_harness/mutate_metrics.py(커밋본). 사본 루트는 scratchpad, 저장소 파일 무변경. python 3.12.3, -I -B.
+입력 sha256: metrics.py a57e1064572318c17011c76c4086edaf565d1f303469bfdd9a089cc151e789f5(da95ad5da 와 같음: a57e1064572318c17011c76c4086edaf565d1f303469bfdd9a089cc151e789f5)
+           test_metrics.py(현재, 14 시험) cef7e288dfbcfaf2e91d3d133427c4f97612687cf4d0e3d7c505fbc149bb4b5b
+연혁: plan-cgc.md 의 「scratchpad 사본 변이 10 개」 는 목록 · 하네스가 커밋되지 않았고 scratchpad 에도 남지 않음(재현 불가 — 인용만 남았던 것).
+      그래서 v4 갈래 변이를 다시 정의해 커밋함. M1 · M2 · M3 · M4 · M5 는 리뷰 v4-r1 §2.2 의 같은 이름 변이와 같은 자리.
+
+## 1. 현재 시험(14 = 기존 12 + P3-6 보강 2)
+M0-control	sites=0	rc=0	control	failed=[]
+M1-abs-path-not-normfail	sites=1	rc=1	CAUGHT	failed=[test_v4_absolute_path_outside_snapshot_is_norm_fail]
+M2-non-go-not-fp	sites=1	rc=1	CAUGHT	failed=[test_v4_non_go_caller_is_fp_only_for_cgc]
+M3-controls-self-recursion	sites=1	rc=1	CAUGHT	failed=[test_v4_controls_skip_self_recursion]
+M4-nar-keeps-out-of-config	sites=1	rc=1	CAUGHT	failed=[test_v4_no_answer_range_is_excluded_and_has_sensitivity]
+M5-axisA-A2-none-flipped	sites=1	rc=1	CAUGHT	failed=[test_v4_axisA_cgc_precision_none_is_not_a2]
+M6-cgc-no-defline-fallback	sites=1	rc=1	CAUGHT	failed=[test_v4_cgc_call_line_fallback]
+M7-cgc-callee-uses-call-line	sites=1	rc=1	CAUGHT	failed=[test_v4_cgc_call_line_fallback]
+M8-strip-fail-not-counted	sites=1	rc=1	CAUGHT	failed=[test_v4_absolute_path_outside_snapshot_is_norm_fail]
+M9-calls-only-filter-off	sites=1	rc=1	CAUGHT	failed=[test_v4_sensitivity_filter]
+M10-deflines-keeps-var-init	sites=1	rc=1	CAUGHT	failed=[test_v4_answer_deflines_set_definition]
+M11-nonGo-fp-for-all-tools	sites=1	rc=1	CAUGHT	failed=[test_v4_non_go_caller_is_fp_only_for_cgc]
+
+## 2. 보강 전 시험(HEAD 6f0594db1 의 test_metrics.py, 12 시험) — M3 · M5 가 살아남던 것 재현
+M0-control	sites=0	rc=0	control	failed=[]
+M1-abs-path-not-normfail	sites=1	rc=1	CAUGHT	failed=[test_v4_absolute_path_outside_snapshot_is_norm_fail]
+M2-non-go-not-fp	sites=1	rc=1	CAUGHT	failed=[test_v4_non_go_caller_is_fp_only_for_cgc]
+M3-controls-self-recursion	sites=1	rc=0	SURVIVED	failed=[]
+M4-nar-keeps-out-of-config	sites=1	rc=1	CAUGHT	failed=[test_v4_no_answer_range_is_excluded_and_has_sensitivity]
+M5-axisA-A2-none-flipped	sites=1	rc=0	SURVIVED	failed=[]
+M6-cgc-no-defline-fallback	sites=1	rc=1	CAUGHT	failed=[test_v4_cgc_call_line_fallback]
+M7-cgc-callee-uses-call-line	sites=1	rc=1	CAUGHT	failed=[test_v4_cgc_call_line_fallback]
+M8-strip-fail-not-counted	sites=1	rc=1	CAUGHT	failed=[test_v4_absolute_path_outside_snapshot_is_norm_fail]
+M9-calls-only-filter-off	sites=1	rc=1	CAUGHT	failed=[test_v4_sensitivity_filter]
+M10-deflines-keeps-var-init	sites=1	rc=1	CAUGHT	failed=[test_v4_answer_deflines_set_definition]
+M11-nonGo-fp-for-all-tools	sites=1	rc=1	CAUGHT	failed=[test_v4_non_go_caller_is_fp_only_for_cgc]
+
+판정: 현재 시험으로 11/11 CAUGHT(대조 OK). 보강 전에는 M3 · M5 만 SURVIVED(나머지 9 CAUGHT) → 보강 2 시험이 그 둘을 닫음.

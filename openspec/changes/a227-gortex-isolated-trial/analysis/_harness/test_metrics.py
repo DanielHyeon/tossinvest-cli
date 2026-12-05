@@ -168,6 +168,60 @@ class TestA227Metrics(unittest.TestCase):
         json.dump({"out_of_config": []}, open(os.path.join(d, "packages.json"), "w"))
         self.assertEqual(metrics.answer_deflines(metrics.Answers(d), snap, ["i.go"]), {"i.go": {3, 4}})
 
+    # ── v4 구현 리뷰 r1 P3-6: 변이 M3 · M5 가 살아남은 두 경로 ──
+    def test_v4_controls_skip_self_recursion(self):
+        # 자기 재귀(A → A)가 사전순으로 먼저 와도 배관 단언 대조로 고르지 않고 다음 호출 자리(B → A)를 고름
+        d = os.path.join(self.tmp.name, "C")
+        os.makedirs(d)
+        funcs = [{"key": P + ".A", "pkg": P + " [" + P + ".test]", "file": "a.go", "start": 1, "end": 9, "test": False},
+                 {"key": P + ".B", "pkg": P, "file": "a.go", "start": 10, "end": 19, "test": False}]
+        edges = [{"kind": "static", "caller": P + ".A", "callee": P + ".A", "file": "a.go", "line": 2, "test": False},
+                 {"kind": "static", "caller": P + ".B", "callee": P + ".A", "file": "a.go", "line": 12, "test": False}]
+        open(os.path.join(d, "funcs.jsonl"), "w").write("\n".join(json.dumps(r) for r in funcs) + "\n")
+        open(os.path.join(d, "edges.jsonl"), "w").write("\n".join(json.dumps(r) for r in edges) + "\n")
+        open(os.path.join(d, "impls.jsonl"), "w").write("")
+        json.dump({"out_of_config": []}, open(os.path.join(d, "packages.json"), "w"))
+        sample, out = os.path.join(self.tmp.name, "s.json"), os.path.join(self.tmp.name, "c.json")
+        json.dump({"rows": [{"key": P + ".A"}]}, open(sample, "w"))
+        with open(os.devnull, "w") as dn:
+            so, sys.stdout = sys.stdout, dn
+            try:
+                metrics.controls([d, sample, out])
+            finally:
+                sys.stdout = so
+        got = json.load(open(out))
+        self.assertEqual((got["same_pkg_direct"]["caller"], got["same_pkg_direct"]["call_line"]), (P + ".B", 12))
+        self.assertNotIn("test_file", got)
+
+    def run_main(self, cgc_rows):
+        # 판정 칸(호출자 A · 시험 포함): Gortex 는 G(TP) 하나, CGC 는 주어진 행
+        base = tempfile.mkdtemp(dir=self.tmp.name)
+        root, out = os.path.join(base, "R"), os.path.join(base, "out")
+        for c in "AB":
+            write(os.path.join(root, c))
+        resp = json.dumps({"nodes": [{"id": "g", "name": "G", "file_path": "a.go"}],
+                           "edges": [{"from": "g", "to": "t", "file_path": "a.go", "line": 33, "kind": "calls", "origin": "x"}]})
+        gp, cp = os.path.join(base, "g.jsonl"), os.path.join(base, "c.jsonl")
+        open(gp, "w").write(json.dumps({"fn": P + ".T.M", "q": "callers", "id": "t", "resp": resp}) + "\n")
+        open(cp, "w").write(json.dumps({"fn": P + ".T.M", "q": "callers", "rows": cgc_rows}) + "\n")
+        argv, so = sys.argv, sys.stdout
+        sys.argv = ["metrics.py", root, out, "gortex-typecheck=" + gp, "cgc=" + cp]
+        try:
+            with open(os.devnull, "w") as dn:
+                sys.stdout = dn
+                metrics.main()
+        finally:
+            sys.argv, sys.stdout = argv, so
+        return json.load(open(os.path.join(out, "metrics.json")))["axisA"]
+
+    def test_v4_axisA_cgc_precision_none_is_not_a2(self):
+        # X5 · r2 N13: CGC 출력 0(TP + FP = 0) → 정밀도 None → A2 False · cgc_precision_is_none True(A3 경로, 측정 불가)
+        ax = self.run_main([])
+        self.assertEqual((ax["A2"], ax["cgc_precision_is_none"], ax["gortex_precision"], ax["cgc"]["precision"]), (False, True, 1.0, None))
+        # 대조: CGC 가 FP 하나만 내면(a.go:15 = T.M 자신, 정답 호출자 아님) 정밀도 0.0(None 아님) → A2 True
+        ax = self.run_main([["Function", "M", metrics.CGC_PREFIX + "a.go", 10, 15, "CALLS", 1, 1.0, "EXTRACTED"]])
+        self.assertEqual((ax["A2"], ax["cgc_precision_is_none"], ax["cgc"]["precision"]), (True, False, 0.0))
+
 
 if __name__ == "__main__":
     unittest.main()

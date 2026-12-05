@@ -12,7 +12,7 @@
 | 1. 미시 재현율 ≥ CodeGraph | Gortex 0.9961(256/257), CodeGraph 0.9844(253/257). 최대 함수 `journal.Attempt.Settle`(정답 73)을 빼면 0.9946 대 0.9783 | 충족 |
 | 2. CodeGraph 가 놓치고 Gortex 가 찾은 정적 엣지 ≥ 10, 피호출 함수 ≥ 3 | 4 엣지 · 피호출 1(`ObserveOnce` ← `TestA091*` 4개) | **미달** |
 | 3. 정밀도 ≥ 0.9 | 0.892(256/287) | **미달** |
-| 4. 격리 · 도구 단언과 사후 점검 | Gortex 실행의 격리 · 도구 단언은 PASS. 사후 쓸기의 허용 목록 밖 쓰기는 아래 「사후 점검」 참고 | Manager 판단: Gortex 탈출 아님 |
+| 4. 격리 · 도구 단언과 사후 점검 | Gortex 실행의 격리 · 도구 단언은 PASS. 사후 쓸기의 허용 목록 밖 쓰기는 아래 「사후 점검」 참고 | **문자상 미충족**(V6 「허용 목록 밖이면 멈춘다」 에 uv msgpack 5 · `__pycache__` 가 걸림 — 허용 목록 설계 누락) · **목적(Gortex 격리)은 충족**(Manager 판단: Gortex 탈출 아님). 판정 방향은 같음(구현 리뷰 r1 F2) |
 
 - 「미완료」 가 아니다. 완료 표지는 `partial:false` 이고, TP 256 이 모두 `lsp_resolved`(go-types 등급)다(`install/completion.md`).
 - 「측정 불가」 도 아니다. type-check 실패 패키지가 0 이다.
@@ -24,7 +24,7 @@
 | Gortex FP `references`/text_matched | 9 | 지역 변수를 메서드로 오인. 예: `a110…_test.go:128` `Submit: submit`, `durability.go:612` |
 | Gortex FP `references`/ast_inferred | 22 | 모두 `ExitLineSnapshot.Orderable` 필드 접근을 `Action.Orderable` 메서드로 오인. 예: `exitloop.go:1412`, `exit_snapshot.go:520` |
 | Gortex FN | 1 | `cancellationOnly` 자기 재귀 호출 누락 |
-| CodeGraph FN | 4 | 필드를 거친 수신자(`r.observer.ObserveOnce(ctx)`)를 못 따라감 |
+| CodeGraph FN | 4 | 4 건 모두 `a091_stop_sold_nothing_test.go` 의 `a091Rig.observer` 경유 호출. 같은 모양(필드 경유 `….observer.ObserveOnce`)의 다른 파일(`adoption_manage_forward_test.go:75,170` · `a092_exit_cycle_records_only_test.go:75` · `a197_external_opposite_buy_test.go:637`)은 잡음. 원인 미확인(구현 리뷰 r1 F1) |
 | CodeGraph FP | 0 | — |
 | 구성 밖(분모 제외) | Gortex 19 · CodeGraph 17 | `//go:build tossos_testseams` 파일 |
 
@@ -38,7 +38,7 @@
 
 - **callgraph 모드는 typecheck 와 결과가 같다.** 질의 130 중 126 이 같고 4 는 순서만 다르다. 바이너리에서 `callgraph` 문자열은 도움말 한 곳뿐이고, x/tools callgraph · ssa 는 들어 있지 않다. 이 판에서 그 플래그는 관측된 효과가 없다.
 - **구현(인터페이스 5, 정답 110).** Gortex 는 110/110 에 정답 밖 9 를 더 냈다. 손 확인한 `official.Client` · `execgw.Issuer` · `ManualBuyBoard` · `httpapi.Stream` 은 메서드 서명이 달라 구현이 아니다(이름만 맞춘 것으로 보임). CodeGraph 는 109/110(`obs_test.failingPublisher` 누락)이다.
-- **하네스 결함 하나.** `a191Alerts` 는 `ExitAlerter` 를 구조적으로 구현하는데 정답에서 빠졌다. 그 시험 패키지가 engine 을 import 하지 않기 때문이다. 구현 칸에만 영향이 있고 판정 칸과는 무관하다.
+- **하네스 결함 하나.** `a191Alerts` 는 `ExitAlerter` 를 구조적으로 구현하는데 정답에서 빠졌다. 그 시험 패키지가 engine 을 import 하지 않기 때문이다. 구현 칸에만 영향이 있고 판정 칸과는 무관하다. 「구현 수 상위 3」 인터페이스 선정(41 · 28 · 20, 동점 4)도 같은 한계 아래에 있다(구현 리뷰 r1 F6).
 
 ## 비용
 
@@ -72,7 +72,8 @@
 3. **기본값이 위험 쪽이다.** 설정 없이 쓰면 core preset 도구 30 개가 노출되고 json · md 까지 색인해 디스크가 7 GB 를 넘는다. 구현은 `preset: ""` 와 데이터 파일 제외로 바로잡았다(design 의 「preset 없음」 과 같은 취지).
 4. **표본이 작다.** 함수 40, 정답 257 엣지다.
 5. **design 과 다른 해석.** design 표본의 `execgw.ReductionIssuer` 는 없어 `engine.ReductionIssuer` 로 읽었다(V7 이 이미 정정함). 구현 수 셋째 자리 4 개 동점은 사전순으로 골랐다.
-6. **안 봤음 · 미실측:** `v0.64.12` 태그 소스 재대조(승인 밖 다운로드), daemon · 증분 갱신 · 지속 색인 · 임베딩 · Go 외 언어, 구현 칸 `fakeBroker` 2 · `a136Pages` 서명, `/tmp/srcimporter*` 의 주체.
+6. **안 봤음 · 미실측:** `v0.64.12` 태그 소스 재대조(승인 밖 다운로드), daemon · 증분 갱신 · 지속 색인 · 임베딩 · Go 외 언어.
+7. **닫음(구현 리뷰 r1 F7 근거):** 구현 칸 `fakeBroker` 2(console · verifylive) · `a136Pages` 는 구현이 아니다 — 서명 `OrdersPageRaw(context.Context, official.OrdersFilter, string) (official.RawOrderPage, error)` 대 `execgw.OrderPager` 의 `OrdersPageRaw(ctx, OrderQuery, cursor string) (OrderPage, error)`, Gortex FP 확정. `/tmp/srcimporter*` 는 Gortex · a227 산출이 아니다 — 같은 이름 파일 2,657 개 중 가장 오래된 것이 2026-12-04 21:54 로 Gortex 다운로드(12-05 11:50)보다 앞서고, Gortex 는 래퍼 tmpfs `/tmp` · `TMPDIR=$ISO/tmp` 라 호스트 `/tmp` 에 쓸 수 없다.
 
 ## 사용자 결정 선택지
 

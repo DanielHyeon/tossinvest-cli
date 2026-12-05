@@ -127,6 +127,7 @@ Traceback (most recent call last):
 FileNotFoundError: [Errno 2] No such file or directory: '/home/daniel/a227-gortex/cgc/log/index1-stats.json'
 
 ## 메모리 감시
+- 덮인 범위(구현 리뷰 v4-r1 P3-4, 2026-12-05 추기): index1 은 색인 시작 14:32:42 부터 15:04:30 까지 약 32 분 동안 메모리 감시가 없었다. 구현자 감시는 15:04:30 ~ 15:36:13, Manager 감시는 15:35:10 ~ 15:36:25(75 초)다. 「발동 안 함」 은 그 덮인 구간에 대한 진술이다.
 ### 구현자 감시($ISO/cgc/log/index1.memguard — MemAvailable < 4 GiB 이면 TERM; 15:04 부터 20 초 간격) — 발동 안 함. 처음 · 끝 3 줄:
 15:04:30 rss_kb=11504752 avail_kb=15032160
 15:04:50 rss_kb=11586232 avail_kb=14677904

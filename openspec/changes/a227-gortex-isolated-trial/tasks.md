@@ -8,28 +8,28 @@
 
 - [x] 1.1 증거(`analysis/evidence.md`, 설치 0).
 - [x] 1.1b Manager OpenSpec(proposal · design · tasks, `skip_specs: true` — 생산 diff 0 · 계약 변경 0).
-- [ ] 1.2 Story `STORY-TOS-a227`(FEAT-TOS-001, 도구 선례 a202 · a212) 등록, tracker 재생성 + `--check`.
+- [x] 1.2 Story `STORY-TOS-a227`(FEAT-TOS-001, 도구 선례 a202 · a212) 등록, tracker 재생성 + `--check`. (2026-12-05 확인 — 구현 리뷰 r1 F5: `docs/pm/portfolio/stories/STORY-TOS-a227.yaml` 있음 · `_registry.yaml:247` · `FEAT-TOS-001.yaml` stories 목록 · 커밋 d2a217252, `generate_master_tracker.py --check` rc 0.)
 - [x] 1.3 Manager freeze — r1: BLOCKER 1 · P1 2 · P2 5 · P3 7 → design v2. r2(최종): BLOCKER 0 · P1 1 · P2 6 · P3 7 → design v3(V1 ~ V7). freeze 2026-12-05.
 
 ## 2. 격리 설치
 
-- [ ] 2.1 사전 측정(증거 3-0) → `analysis/install/pre.txt`.
-- [ ] 2.2 다운로드 · 체크섬 두 출처 대조 · `tar -t` 확인 · 설치(증거 3-1, cosign 없음 — 「서명 검증 안 함」 기록).
-- [ ] 2.3 측정 사본(design D1 `git archive`), 래퍼 · config(design D1 · D2 — 증거 3-3 · 3-4 초안 대체), 래퍼 안 `go list -deps -test -export ./...`(GOCACHE 예열).
-- [ ] 2.4 격리 · 도구 단언(design D2 전 항목) → `analysis/install/smoke.txt`. 하나라도 실패하면 멈춤.
-- [ ] 2.5 사후 점검(증거 3-6 전 항목) → `analysis/install/post.txt`. 멈춤 조건 판정.
+- [x] 2.1 사전 측정(증거 3-0) → `analysis/install/pre.txt`.
+- [x] 2.2 다운로드 · 체크섬 두 출처 대조 · `tar -t` 확인 · 설치(증거 3-1, cosign 없음 — 「서명 검증 안 함」 기록).
+- [x] 2.3 측정 사본(design D1 `git archive`), 래퍼 · config(design D1 · D2 — 증거 3-3 · 3-4 초안 대체), 래퍼 안 `go list -deps -test -export ./...`(GOCACHE 예열).
+- [x] 2.4 격리 · 도구 단언(design D2 전 항목) → `analysis/install/smoke.txt`. 하나라도 실패하면 멈춤.
+- [x] 2.5 사후 점검(증거 3-6 전 항목) → `analysis/install/post.txt`. 멈춤 조건 판정.
 
 ## 3. 정답 세트와 측정
 
-- [ ] 3.1 하네스(`analysis/_harness/`, 표준 라이브러리만) — 정답 호출자 · 피호출자 · 구현, 두 구성, 자기 시험(작은 고정물로 각 범주 1건 이상).
-- [ ] 3.2 표본(design D4) 확정 · 커밋.
-- [ ] 3.3 Gortex 색인 2 모드(typecheck · callgraph) 질의 + 비용 측정.
-- [ ] 3.4 CodeGraph 1.6.7 질의(a227 worktree 색인, `make sdd-sync` 뒤 HEAD 일치 확인).
-- [ ] 3.5 지표(design D6) · 범주별 손 확인 → `analysis/measure/`. 측정 뒤 사후 점검 한 번 더.
+- [x] 3.1 하네스(`analysis/_harness/`, 표준 라이브러리만) — 정답 호출자 · 피호출자 · 구현, 두 구성, 자기 시험(작은 고정물로 각 범주 1건 이상).
+- [x] 3.2 표본(design D4) 확정 · 커밋.
+- [x] 3.3 Gortex 색인 2 모드(typecheck · callgraph) 질의 + 비용 측정.
+- [x] 3.4 CodeGraph 1.6.7 질의(a227 worktree 색인, `make sdd-sync` 뒤 HEAD 일치 확인).
+- [x] 3.5 지표(design D6) · 범주별 손 확인 → `analysis/measure/`. 측정 뒤 사후 점검 한 번 더.
 
 ## 4. 보고와 검증
 
-- [ ] 4.1 `analysis/report.md`: D7 사전 등록 기준 판정, 수치(판 · SHA 표시), 위험, 사용자 결정 선택지.
+- [x] 4.1 `analysis/report.md`: D7 사전 등록 기준 판정, 수치(판 · SHA 표시), 위험, 사용자 결정 선택지.
 - [ ] 4.2 구현 적대 리뷰 → gstack review → Manager 독립 검증(수치 표본 재계산).
 - [ ] 4.3 변이 원장 · 다중 적대 리뷰: `not-applicable — 생산 diff 0 · 도구 시험(비례 원칙)`. 하네스 자기 시험은 3.1 로 갈음.
 

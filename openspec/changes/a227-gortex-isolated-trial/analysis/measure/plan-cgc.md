@@ -63,6 +63,7 @@ Gortex · CodeGraph 수치는 이미 공개돼 있다(design D11 · W6 이 기�
 - 판정 칸: Gortex truth 257 · TP 256 · FP 31 · FN 1 · 재현율 0.9961089494163424 · 정밀도 0.89198606271777. CodeGraph truth 257 · TP 253 · FP 0 · FN 4 · 재현율 0.9844357976653697 · 정밀도 1.0. 둘 다 `norm_fail` 0 · `no_answer_range` 0.
 - 새 키: `gortex-typecheck~calls_only` 정밀도 1.0(TP 256 · FP 0), `codegraph_missed` 4(피호출 1) 중 Gortex 4.
 - `test_metrics.py` 12 건 PASS(v4 보강 6 건 포함). 보강 시험은 scratchpad 사본 변이 10 개로 모두 실패함을 확인했다(무변이 대조 OK).
+  - 2026-12-05 정정(구현 리뷰 v4-r1 P3-6): 위 「변이 10 개」 의 목록 · 하네스는 커밋되지 않았고 남지 않았다. 대신 `_harness/mutate_metrics.py`(변이 11 + 대조)를 커밋하고 기록을 `measure/metrics-mutation-v4.txt` 에 둔다. 그 기록에서 보강 전 12 시험으로는 M3(`controls()` 자기 재귀 제외)과 M5(`axisA` A2 의 None 처리)가 살아남았고, 시험 2 건(`test_v4_controls_skip_self_recursion` · `test_v4_axisA_cgc_precision_none_is_not_a2`)을 더해 14 시험으로 11/11 CAUGHT 다. `metrics.py` 는 바꾸지 않았다(sha256 이 da95ad5da 와 같음 — 기록 머리).
 
 ## 4. 완료 판정 (X3 · X4 · X9 — 색인 직후 · 질의 전)
 
