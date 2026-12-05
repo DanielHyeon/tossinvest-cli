@@ -137,3 +137,12 @@ a181 은 Go 증거 번들(`revision: current`)이 0 이라 착지를 기록할 �
 - `git log --no-merges 97e9d5d85..HEAD -- '*.go'` → 0(브랜치 고유 비병합 커밋 13 중 Go 를 고친 것 0).
 - 옛 base 이후 a181 디렉터리를 만진 비병합 커밋 12(`0cbbbf3ca`…`1c6cbc908`) 각각의 `.go` 변경 0 — 자기 Go 커밋 0.
 승인: base 를 `97e9d5d85c8a40a98063843151aa6b7d455e4247`(병합한 origin/main)로 재고정, `base-commit.txt` 단독 커밋. 새 base 에서 required 0 은 커밋 뒤 도구로 확인한다.
+
+## 완료 게이트 (2026-12-06, Manager 승인 종결 gate)
+
+- `make gate CHANGE=a181-d2-reads-compare-ledger` r1 — HEAD `946e7c674`(origin/main `97e9d5d85` 병합 `be00bb05b` · base 재고정 `4d0258654` 뒤), 시작 전 loadavg 3.71(nproc 20).
+  **rc 0, `GATE PASS: a181-d2-reads-compare-ledger`**, 11/11 OK, `--- FAIL` 0, 재실행 없음.
+- ⑤ 원문: `base 97e9d5d85c8a → working tree (no landed-commit.txt in HEAD) required 0 function(s) — judged at HEAD 946e7c674d58` · `evidence complete or diff-proven exempt`.
+- ⑦ · ⑧ 의 `internal/filldetect`: `ok … 12.702s` · `ok … 12.788s`.
+- ⑪ (가) `a181-d2-reads-compare-ledger strict valid` · (나) 저장소 전체 오류 0. advisory(판정 아님): `저장소 전체 strict 5 passed, 48 failed (53 items)`.
+- 원문: `analysis/gate/gate-r1.log`(sha256 `8873998b…9b68c0da3`) · `gate-r1.rc` · `gate-r1.meta` · `sdd-sync.log`.

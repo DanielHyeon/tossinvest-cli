@@ -1,0 +1,5 @@
+head=946e7c674d58d86204dde5c6d79c42fd7609d985
+log_sha256=8873998b7758050d180825eaa46dfdfd23c70cb6e5d1b8aa24d83be9b68c0da3
+start=2026-12-06T00:47:27+09:00 end=2026-12-06T01:33:17+09:00
+loadavg_before=3.71 3.96 5.00 4/4321 3277284 (nproc 20)
+rc=0 — GATE PASS 11/11, --- FAIL 0, 재실행 없음. 선행: base 재고정 4d0258654(check_analysis required 0 rc 0) · sdd-infra rc 0(.venv 없음 → 생성) · sdd-sync rc 0(codegraph init — 이 worktree 첫 색인, HEAD 불변)
