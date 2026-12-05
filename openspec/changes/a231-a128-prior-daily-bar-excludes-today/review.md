@@ -41,3 +41,14 @@
 | G7 | nit | spec 에 지수 직전 종가 시나리오 없음 | 반영 | spec 시나리오 「An index's daily bars include today's bar」 |
 
 - 기존 함수 본문 편집 없음(새 시험 함수 · 주석 · 문서뿐) — FLM 번들 변화 없음, check_analysis rc 0(required 7). 검증 원문 `analysis/verify/`.
+
+## 4. Manager 독립 검증 (2026-12-06, HEAD cc7610964)
+
+- Manager 실측: branch = origin(cc7610964), status 0. base 6bd2f0e5e 대비 change · PM 밖 변경 = a128 `issues.md` 와 `tools/a128-jev-shadow-probe/` 7 파일
+  (collect.go · daybound.go · daybound_test.go · features.go · features_test.go · state.go · wts_test.go), `internal/` · `cmd/` 0.
+  `stateRev = "a128-s5"`(features.go:34), `localDayStart` 본문 = `t.In(loc).Date()` → 그 날 00:00 loc.
+  `go test ./tools/a128-jev-shadow-probe/... -count=1` ok, vet ok, gofmt -l 0, check_analysis 「evidence complete or diff-proven exempt」,
+  strict validate valid, PM `--check` rc 0. 고정 바이너리 `~/.local/share/tossos-a128/bin/a128-jev-shadow-probe` mtime 2026-12-02 01:41 KST 그대로(재빌드 없음).
+- 구현 Opus 재실행(같은 명령, 기록 직전): 전 항목 일치 — HEAD = origin = cc7610964, status 0, 밖 변경 8 파일 같음, `internal/`·`cmd/` 0,
+  go test `ok … 6.962s`, vet ok, gofmt -l 0 줄, check_analysis 같은 문구, strict valid, PM rc 0, 바이너리 mtime 2026-12-02 01:41:57 +0900.
+- 판정: 구현 완료. 착지는 tasks 4.5 보류대로 D2 판정(12-24 19:00Z 뒤 1회) 뒤.
