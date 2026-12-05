@@ -81,3 +81,7 @@
 3. CGC 를 대체 없이 은퇴시킨다. 슬롯은 CodeGraph 1.6.7 과 `rg` 로 둔다.
 
 원문: `measure/`(metrics.json · per-function.tsv · categories.jsonl · plan.md), `install/`(pre · smoke · post · completion · notes). 커밋하지 않은 큰 원문은 `/home/daniel/a227-gortex/` 에 있다(경로와 sha256 은 `measure/raw-index.txt`).
+
+## 사용자 결정 (2026-12-05)
+
+**「1」 — 보류.** CGC 슬롯은 지금처럼 비워 둔다(`not-applicable: CGC 미가동`). 다음 Gortex 판이 나오면 같은 하네스(`analysis/_harness/`) · 같은 표본(`measure/sample.json`, 시드 `20261205`) · 같은 판정 칸 · 같은 D7 기준으로 다시 잰다. 그때는 판 고정 · 다운로드 · 설치 승인을 다시 받는다.
