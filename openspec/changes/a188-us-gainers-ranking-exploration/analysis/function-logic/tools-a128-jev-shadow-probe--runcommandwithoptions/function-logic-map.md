@@ -1,0 +1,73 @@
+# Function Logic Map: `runCommandWithOptions`
+
+- Source: `tools/a128-jev-shadow-probe/main.go`(80~219행, base 13af6c2e2)
+- AST evidence: `ast.json`(편집 뒤 본문). 편집 전 열거는 `../../pre-edit-ast/runcommandwithoptions.ast.json`(분기 21, return 19, defer 2).
+- Risk scan: `risk-pattern-report.md`(일치 0건)
+- 작성 시점: 편집 전(tasks 1.2). 아래 「편집 전 분기」는 편집 전 AST 를 옮긴 것이고, 「편집 뒤」 절은 2.3 에서 덧붙임.
+- 고정: 이 함수 본문은 a166 census(`internal/accountbudgetruntime/testdata/a166-wiring/shapes.json` 키 `tools/a128-jev-shadow-probe/main.go||runCommandWithOptions`)가 gofmt 텍스트로 고정함 — 편집하면 그 값 하나를 같이 갱신함(Manager 승인 2026-12-06, `../../census-repair/`).
+
+## Inputs and invariants
+
+| Input/state | Valid range | Source of truth | Failure behavior |
+|---|---|---|---|
+| `args` | `run` 하위 명령 플래그 | 호출자 `runCommand`(← `dispatch`) | `flags.Parse` 오류 그대로 반환(B1) |
+| `getenv` | `TYPESAFE_API_KEY` 를 읽는 함수 | 호출자 | 키가 비면 `newJudgeClient` 거절(B4) |
+| `opts` | `official.Option`(시험이 base URL·HTTP client 를 바꿈) | 호출자 | `factory.NewClient` 에 그대로 전달 |
+| 불변식 | 외부 요청(브로커·Jev) 전에 플래그 검사를 끝냄 | 본문 순서(검사 B1~B8 이 자격증명 읽기 B9 앞) | 검사 실패는 요청 0회로 반환 |
+
+## Branches and early returns (편집 전 AST)
+
+| Branch | Condition | Mutation/side effect | Return/error | Required test |
+|---|---|---|---|---|
+| B1 (99행) | `flags.Parse(args)` 오류 | 없음 | 오류(100행) | 직접 시험 없음(모르는 플래그) |
+| B2 (104행) | `Visit` 안 `f.Name == "out"` | `explicitOut = true` | — | `TestProfileFlagsRejectedBeforeCredentials`(`--out` 명시) |
+| B3 (109행) | `resolveProfileOutput` 오류 | 없음 | 오류(110행) | `TestProfileFlagsRejectedBeforeCredentials` |
+| B4 (114행) | `newJudgeClient` 오류(키 없음) | 없음 | 오류(115행) | `TestRunRefusesToStartWithoutTheAPIKey` |
+| B5 (118행) | `parseMarkets` 오류 | 없음 | 오류(119행) | 직접 시험 없음 |
+| B6 (121행) | `validateRunFlags` 오류 | 없음 | 오류(122행) | `TestRunFlagsValidatePoolAgainstTop`(`dispatch` 경로) |
+| B7 (126행) | `--session` 이 공백 아님 | — | — | `TestA166JEVRequiredMissingManifest`(`--session` 사용) |
+| B8 (128행) | `parseManualWindow` 오류 | 없음 | 오류(129행) | 직접 시험 없음(`TestParseManualWindowRejects` 는 함수 직접) |
+| B9 (135행) | `apppaths.OpenAPI` 오류 | 없음 | 감싼 오류(136행) | 직접 시험 없음 |
+| B10 (139행) | `LoadCredentials` 오류 | 없음 | 감싼 오류(140행) | 직접 시험 없음 |
+| B11 (142행) | 자격증명 nil | 없음 | 「no Open API credentials」(143행) | 2.1 의 a188 기동 시험(이 거절에서 멈춤) |
+| B12 (150행) | `ParseLaunchConfig` 오류 | 없음 | 오류(151행) | 직접 시험 없음 |
+| B13 (155행) | `accountbudgetruntime.Open` 오류 | 없음 | 오류(156행) | `TestA166JEVRequiredMissingManifest` |
+| B14 (160행) | `factory.NewClient` 오류 | 없음 | 오류(161행) | 직접 시험 없음 |
+| B15 (168행) | `apppaths.Resolve` 오류 | 없음 | 감싼 오류(169행) | 직접 시험 없음 |
+| B16 (179행) | `filepath.Abs` 오류 | 없음 | 오류(180행) | 직접 시험 없음 |
+| B17 (183행) | `openLedger` 오류 | 없음 | 오류(184행) | 직접 시험 없음 |
+| B18 (189행) | `*profile != "current"` | `cohort` 생성 | — | `TestA166JEVOffLocalTokenFailure`(기본 compare) |
+| B19 (191행) | `rand.Read` 오류 | 없음 | 오류(192행) | 직접 시험 없음 |
+| B20 (203행) | `readLedger` 오류 | 없음 | 오류(204행) | 직접 시험 없음 |
+| B21 (215행) | `manualSess != nil` | 로그 1줄 | — | 직접 시험 없음 |
+| fallthrough (218행) | 전부 통과 | 측정 루프 | `p.run(ctx, markets)` | `TestA166JEVOffLocalTokenFailure`(첫 요청 실패로 반환) |
+
+## Calls and live bindings
+
+| Callee | Why called | Error/timeout/retry contract | Evidence |
+|---|---|---|---|
+| `flag.NewFlagSet`·`flags.*` | 플래그 정의·해석 | `ContinueOnError` — 오류 반환 | AST 82~99 |
+| `resolveProfileOutput`·`newJudgeClient`·`parseMarkets`·`validateRunFlags`·`parseManualWindow` | 요청 전 검사 | 오류 반환, 부작용 없음 | AST 108~127 |
+| `official.LoadCredentials` | 자격증명(env 또는 파일) | 파일 없음 → nil | AST 138, `internal/official/credentials.go:29` |
+| `accountbudgetruntime.Open`·`factory.NewClient` | 예산 공장·브로커 client(a166 census 대상) | 오류 반환, defer 로 공장 닫음 | AST 154·158·159 |
+| `selectionRuleFor` | 기동 로그의 규칙 이름 | 없음 | AST 211 |
+| `p.run` | 측정 루프 | 원장 쓰기 실패만 오류 | AST 218 |
+
+호출자: `runCommand`(main.go:77) 하나와 시험(`a166_budget_test.go` 70·143행). CodeGraph(primary 색인)와 `rg` 가 같음 — `analysis/reader-census-1.3.md`.
+
+## State mutations and fallbacks
+
+- 패키지 상태를 바꾸지 않음(편집 전). 편집 뒤에는 패키지 변수 `rankingType` 을 검사 직후 한 번 대입함(design D1).
+- 대체 경로 없음 — 검사 실패는 모두 반환.
+
+## 편집 계획 (design D1·D2)
+
+- `sessionWindow` 플래그 뒤에 `--ranking`(기본 `MARKET_TRADING_AMOUNT`) 플래그 하나를 더함.
+- B6(`validateRunFlags`) 바로 뒤에 `validateRanking(*ranking)` 검사(새 분기 하나)와 `rankingType = *ranking` 대입을 넣음 — 자격증명·예산·요청보다 앞이므로 거절은 요청 0회.
+- 새 분기가 B7 이 되어 편집 전 B7~B21 은 B8~B22 로 한 칸씩 밀림(위치 번호). 2.3 에서 편집 뒤 AST 로 다시 셈.
+- 그 밖의 본문·로그 줄은 고치지 않음.
+
+## Safety conclusion
+
+- Safe edit boundary: 플래그 정의 1개, 검사 분기 1개, 대입 1줄. 자격증명·예산·client 생성 순서와 내용은 그대로.
+- High-risk impact: no(오프라인 측정 도구, 주문 경로 없음). a184 입력 보호 때문에 기본 경로 바이트 불변을 시험(`TestA188DefaultCycleBytesUnchanged`)으로 고정함.

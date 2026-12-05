@@ -78,8 +78,11 @@ func countCacheHit(ctx context.Context) {
 	}
 }
 
+// rankingType 은 판단 종목을 뽑는 공식 순위 — 기동 때 --ranking 으로 한 번만 정함(a188 design D1).
+// shortcut: 프로세스 하나가 순위 하나만 씀, 한 프로세스에서 순위를 둘 이상 쓰게 되면 config 필드로 옮김.
+var rankingType = defaultRanking
+
 const (
-	rankingType     = "MARKET_TRADING_AMOUNT"
 	rankingDuration = "realtime"
 	// 라벨이 기한보다 이만큼 넘게 늦으면 실현가를 쓰지 않고 결손으로 적음(다른 horizon 을 재게 되므로).
 	labelTolerance = 5 * time.Minute
