@@ -56,3 +56,4 @@
       → review.md 5절(2026-12-06): 통과. 미처분 한계 — 창 끝 경계 `<=`→`<` 변이 없음(12-24 픽스처 없음).
 - [ ] 4.4 Opus 종결: origin/main 병합 → tracker 재생성 → sdd-sync → loadavg 확인 → `make gate CHANGE=a181-d2-reads-compare-ledger`
       → gate 기록 → archive → Story/PM `--check` → `openspec validate --all` → push. **D2 판정 실행(12-24 창 끝 뒤) 전에 main 착지.**
+      Manager 승인(2026-12-06): base 재고정 184598fbb → 97e9d5d85(Go 번들 0 이라 착지 기록 불가) — 귀속 실측·근거는 review.md 5절 끝.

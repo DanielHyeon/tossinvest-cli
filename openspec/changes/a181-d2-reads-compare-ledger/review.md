@@ -127,3 +127,13 @@ Manager 처분대로 수리·기록. 증거는 `analysis/` 아래. 생산 Go dif
 
 미처분 한계(기록): 창 끝 경계 `<=`→`<` 변이는 12-24 픽스처가 없어 넣지 않았다(`analysis/mutation.out.txt` 머리에 사유).
 창 끝 당일 행의 포함 여부는 시험으로 고정되지 않았다.
+
+**Manager 승인 — base 재고정 `184598fbb` → `97e9d5d85`(2026-12-06, WORKFLOW 「사람 승인 base 재고정」 2, a225·a227 선례와 같은 Manager 승인)**:
+a181 은 Go 증거 번들(`revision: current`)이 0 이라 착지를 기록할 수 없다(도구: 「no `revision: current` evidence pins a landing for this change」).
+그래서 origin/main 병합 `be00bb05b` 뒤 ⑤ 창 `184598fbb..워킹트리` 에 base 뒤 착지한 커밋 896 의 기존 함수가 들어와
+`check_analysis.py --change a181-d2-reads-compare-ledger` 이 required 146 · rc 1 (judged at HEAD `be00bb05b529`). 전부 형제 change 착지 몫이다.
+귀속 실측(1, 종결 에이전트, 2026-12-06):
+- `git diff --name-only 97e9d5d85c8a40a98063843151aa6b7d455e4247 HEAD -- '*.go'` → 0줄(새 base 와 HEAD 사이 Go 차이 없음).
+- `git log --no-merges 97e9d5d85..HEAD -- '*.go'` → 0(브랜치 고유 비병합 커밋 13 중 Go 를 고친 것 0).
+- 옛 base 이후 a181 디렉터리를 만진 비병합 커밋 12(`0cbbbf3ca`…`1c6cbc908`) 각각의 `.go` 변경 0 — 자기 Go 커밋 0.
+승인: base 를 `97e9d5d85c8a40a98063843151aa6b7d455e4247`(병합한 origin/main)로 재고정, `base-commit.txt` 단독 커밋. 새 base 에서 required 0 은 커밋 뒤 도구로 확인한다.
