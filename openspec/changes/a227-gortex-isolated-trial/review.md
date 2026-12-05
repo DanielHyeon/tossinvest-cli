@@ -42,3 +42,12 @@
 
 판정은 BLOCKER 0 · P1 0 · P2 0 · P3 7 이다. 리뷰어가 판정 칸 값(Gortex 256/257 · 256/287, CodeGraph 253/257, 기준 2 = 4 엣지 · 피호출 1)을 하네스 밖에서 다시 계산했고 같은 값이 나왔다. 정답 · 표본 시드 · 격리 대조 · 사전 고정(plan.md 수정 12:07:52 < 첫 질의 12:08:59)도 확인했다.
 **처분은 보류한다.** 사용자 지적(기준선이 CGC 가 아니라 CodeGraph — Manager 설계 오류)으로 change 범위를 다시 정하는 중이고, P3 7 은 그 결정 뒤에 한꺼번에 처분한다.
+
+**Manager 승인 — base 재고정 `8d49705f9` → `c8d5f7908`(2026-12-05, WORKFLOW 「사람 승인 base 재고정」 2, a225 선례와 같은 Manager 승인)**:
+a227 은 `revision: current` 번들이 0 이라 착지를 기록할 수 없다(도구: 「no `revision: current` evidence pins a landing for this change」). 그래서 origin/main 병합 `154d220e5` 뒤 ⑤ 창
+`8d49705f9..워킹트리` 에 a226 착지 몫 함수 3(`ExitObserver.externalBuyLog` · `ExitObserver.givebackFailed` · `a225OpsQueries`)이 들어와
+`check_analysis.py --change a227-gortex-isolated-trial` 이 required 3 · rc 1 (judged at HEAD `77dace258`).
+귀속 실측(1, 종결 에이전트): 옛 base 이후 자기 비병합 Go 커밋 2(`ddbc5ae56` · `ecb88533d`) — 둘 다 change 디렉터리 `analysis/_harness/` 의 새 파일이라 base 에 있던 함수 수정 0.
+a227 비병합 커밋이 change 디렉터리 밖에서 고친 `.go` 0. 요구 함수 3 은 a226 커밋 `ddc4494c5` · `f89a7085f` · `5fb731eaa` 몫이다.
+귀속 실측(1, Manager 독립): `c8d5f7908` 은 HEAD 의 조상, `git diff --name-only c8d5f7908 HEAD -- '*.go'` 중 a227 디렉터리 밖 0; 요구 함수 3 은 a226 착지 몫이고 a226 은 자기 게이트(GATE PASS 11/11)로 통과.
+승인: base 를 `c8d5f7908`(병합한 origin/main)로 재고정, `base-commit.txt` 단독 커밋. 새 base 에서 required 0 은 커밋 뒤 도구로 확인한다.
