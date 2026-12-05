@@ -2,7 +2,7 @@ package main
 
 // screen.go 는 1.6 Jev 선별(최종 표본 선택 전 판단)을 담당함 — shadow 측정 전용, 주문 경로 없음.
 //
-// 규칙 jev_screen<K>_of_random<POOL>_of_top100_le_order_cap:
+// 규칙 jev_screen<K>_of_random<POOL>_of_<WORD>100_le_order_cap(WORD 는 ranking.go 의 순위 표 — 기본 top, 급상승 gainers):
 //  1. 상한 필터를 통과한 상위 100 후보에서 무작위 POOL(기본 30, 후보가 POOL 이하이면 전부)을 뜸.
 //  2. 풀의 모든 종목에 J1·J2 를 물음(종목당 요청 하나 — 기존과 같음).
 //  3. J2(악재) p ≥ 0.5 인 종목은 제외, 나머지를 J1(상승) p 내림차순(동률은 랭킹 순)으로 세워 상위 K(기본 10)를

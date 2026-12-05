@@ -97,7 +97,7 @@ func runCommandWithOptions(ctx context.Context, args []string, getenv func(strin
 	sessionWindow := flags.String("session", "",
 		`optional: bypass the market calendar with a market-local window "HH:MM-HH:MM" (e.g. "09:00-15:30"); use only when the calendar is wrong`)
 	ranking := flags.String("ranking", defaultRanking,
-		`official ranking to sample from: "MARKET_TRADING_AMOUNT" (default) or "TOP_GAINERS"; a non-default ranking is a separate selection rule`)
+		"official ranking to sample from: "+rankingChoices()+"; a non-default ranking is a separate selection rule and needs --out")
 	if err := flags.Parse(args); err != nil {
 		return err
 	}
@@ -124,10 +124,9 @@ func runCommandWithOptions(ctx context.Context, args []string, getenv func(strin
 		return err
 	}
 	// 순위는 요청 전에 검사하고 한 번만 정함(a188 D1·D2) — 거절이면 브로커·Jev 요청 0회.
-	if err := validateRanking(*ranking); err != nil {
+	if err := setRanking(*ranking, explicitOut); err != nil {
 		return err
 	}
-	rankingType = *ranking
 	// 수동 세션창은 브로커를 부르기 전에 파싱·검증함 — 파싱 실패·역전창은 측정을 시작하기 전에 거부.
 	var manualSess *manualWindow
 	if strings.TrimSpace(*sessionWindow) != "" {
@@ -212,9 +211,9 @@ func runCommandWithOptions(ctx context.Context, args []string, getenv func(strin
 	}
 	p.wts = newWTSClient(wtsSess, "")
 	p.restorePending(existing)
-	p.logf("ledger %s · markets %v · model %s · interval %s · pool %d random of top %d within the order cap (%s) · "+
+	p.logf("ledger %s · markets %v · model %s · interval %s · pool %d random of %s %d (%s, duration %s) within the order cap (%s) · "+
 		"finalists %d by J1 after excluding J2 ≥ %.1f · rule %s · horizon %dm · restored %d pending",
-		ledgerDir, markets, judge.model, *interval, *pool, rankingFetch, configFile,
+		ledgerDir, markets, judge.model, *interval, *pool, rankings[rankingType].word, rankingFetch, rankingType, rankingDuration, configFile,
 		*top, redFlagExclusionP, selectionRuleFor(*top, *pool), *horizon, p.pendingCount())
 	p.logf("input profile %s · cohort %s · model requests per candidate %d", *profile, cohort, map[bool]int{true: 2, false: 1}[*profile == "compare"])
 	p.logf("WTS read-only inputs (news feed %v · major indices · KR per-stock investor flows): session %s",

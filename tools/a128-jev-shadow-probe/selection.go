@@ -228,7 +228,7 @@ func pickSample(candidates []domain.RankingItem, k int, seed uint64) []domain.Ra
 // selectionRuleFor 는 결선 k·풀 pool 의 규칙 id — (10, 30) 이면 selectionRule 과 같음.
 // 모집단 낱말은 순위에서 옴(기본 「top」, 급상승 「gainers」 — a188 D3): 모집단이 다르면 이름도 달라 로트가 섞이지 않음.
 func selectionRuleFor(k, pool int) string {
-	return fmt.Sprintf("jev_screen%d_of_random%d_of_%s%d_le_order_cap", k, pool, rankingRuleWords[rankingType], rankingFetch)
+	return fmt.Sprintf("jev_screen%d_of_random%d_of_%s%d_le_order_cap", k, pool, rankings[rankingType].word, rankingFetch)
 }
 
 // newSelectionSeed 는 사이클마다 새 시드를 뽑음(전역 생성기는 프로세스마다 무작위 시드됨).

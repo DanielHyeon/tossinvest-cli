@@ -79,7 +79,6 @@ func countCacheHit(ctx context.Context) {
 }
 
 const (
-	rankingDuration = "realtime"
 	// 라벨이 기한보다 이만큼 넘게 늦으면 실현가를 쓰지 않고 결손으로 적음(다른 horizon 을 재게 되므로).
 	labelTolerance = 5 * time.Minute
 	reasonLimit    = 160

@@ -76,7 +76,8 @@ func newOfficialMock(t *testing.T) *officialMock {
 		fxBase:      "USD", fxQuote: "KRW", fxRate: "1250",
 		now: at(10, 0),
 	}
-	m.server = httptest.NewServer(http.HandlerFunc(m.serve))
+	// 랭킹 금지 조합(순위 × 기간)은 스냅숏 계약대로 400 — a188 design D2'.
+	m.server = httptest.NewServer(http.HandlerFunc(m.serveWithContract))
 	t.Cleanup(m.server.Close)
 	return m
 }

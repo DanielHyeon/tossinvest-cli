@@ -1,0 +1,37 @@
+# a188 2.4 RED — 2026-12-06T06:13:57+09:00, HEAD a9c6eff21 + 작업 트리
+# 작업 트리: 동작 보존 재구성(R0 — 순위 표 rankings{word,duration}, TOP_GAINERS duration 은 아직 realtime, setRanking 은 --out 검사 없음, rankingDuration const→var), 계약 mock(serveWithContract, newOfficialMock 배선), 새·고친 시험
+# 명령: go test -count=1 -run 'TestA188|TestSelectionSeedReproduces' -v ./tools/a128-jev-shadow-probe/  (rtk proxy)
+=== RUN   TestA188RankingContractIsReadFromTheSnapshot
+--- PASS: TestA188RankingContractIsReadFromTheSnapshot (0.00s)
+=== RUN   TestA188RankingTableFitsTheContract
+    a188_contract_test.go:136: TOP_GAINERS spec = {word:gainers duration:realtime}, want gainers/1d (design D2')
+    a188_contract_test.go:143: TOP_GAINERS with duration realtime is refused by the official API (400 unsupported-ranking-duration)
+--- FAIL: TestA188RankingTableFitsTheContract (0.00s)
+=== RUN   TestA188RigRefusesTheForbiddenRankingDuration
+--- PASS: TestA188RigRefusesTheForbiddenRankingDuration (0.01s)
+=== RUN   TestA188DefaultCycleBytesUnchanged
+--- PASS: TestA188DefaultCycleBytesUnchanged (0.11s)
+=== RUN   TestA188SelectionRuleNames
+--- PASS: TestA188SelectionRuleNames (0.00s)
+=== RUN   TestA188GainersCycleIsASeparateLot
+    a188_ranking_test.go:60: rankings query = "count=100&duration=realtime&marketCountry=KR&type=TOP_GAINERS", want "count=100&duration=1d&marketCountry=KR&type=TOP_GAINERS"
+    a188_ranking_test.go:64: no judgment rows
+--- FAIL: TestA188GainersCycleIsASeparateLot (0.01s)
+=== RUN   TestA188DefaultCycleWithPool45KeepsTheA184Name
+--- PASS: TestA188DefaultCycleWithPool45KeepsTheA184Name (0.05s)
+=== RUN   TestA188RunSetsTheRankingBeforeCredentials
+    a188_ranking_test.go:125: run [--ranking TOP_GAINERS]: ranking = "TOP_GAINERS"/"realtime", want "TOP_GAINERS"/"1d"
+--- FAIL: TestA188RunSetsTheRankingBeforeCredentials (0.00s)
+=== RUN   TestA188NonDefaultRankingNeedsAnExplicitOut
+    a188_ranking_test.go:139: TOP_GAINERS without --out: err = no Open API credentials; run `tossctl openapi login` first, want the --out refusal before credentials
+--- FAIL: TestA188NonDefaultRankingNeedsAnExplicitOut (0.00s)
+=== RUN   TestA188UnknownRankingIsRefusedBeforeAnyRequest
+--- PASS: TestA188UnknownRankingIsRefusedBeforeAnyRequest (0.00s)
+=== RUN   TestSelectionSeedReproduces
+=== PAUSE TestSelectionSeedReproduces
+=== CONT  TestSelectionSeedReproduces
+--- PASS: TestSelectionSeedReproduces (1.13s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a128-jev-shadow-probe	1.321s
+FAIL
+# rc=1

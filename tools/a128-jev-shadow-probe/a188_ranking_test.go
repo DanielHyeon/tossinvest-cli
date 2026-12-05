@@ -19,9 +19,12 @@ import (
 // a188 시험은 패키지 변수 rankingType 을 바꾸므로 병렬로 돌리지 않고(t.Parallel 없음) 끝에 되돌림(design 위험 항목).
 func setRankingForTest(t *testing.T, value string) {
 	t.Helper()
-	saved := rankingType
+	savedType, savedDuration := rankingType, rankingDuration
 	rankingType = value
-	t.Cleanup(func() { rankingType = saved })
+	if spec, ok := rankings[value]; ok {
+		rankingDuration = spec.duration
+	}
+	t.Cleanup(func() { rankingType, rankingDuration = savedType, savedDuration })
 }
 
 // 기본 순위의 규칙 이름은 편집 전과 같아야 함(a184 2판이 random45 이름을 대조), 급상승은 기본과 다른 이름.
@@ -43,7 +46,8 @@ func TestA188SelectionRuleNames(t *testing.T) {
 	}
 }
 
-// 급상승 실행 한 회차: 요청 type·입력 상태 ranking_type·원장 규칙 이름이 모두 급상승을 가리킴(spec 「Gainers run」).
+// 급상승 실행 한 회차: 요청 type·기간(1d — realtime 은 공식 400)·입력 상태 ranking_type·원장 규칙 이름이 모두 급상승을
+// 가리킴(spec 「Gainers run」·「Gainers run uses a duration the official ranking accepts」).
 func TestA188GainersCycleIsASeparateLot(t *testing.T) {
 	setRankingForTest(t, "TOP_GAINERS")
 	rig := newTestRig(t)
@@ -52,7 +56,7 @@ func TestA188GainersCycleIsASeparateLot(t *testing.T) {
 	if err := rig.probe.cycle(context.Background(), "KR", rig.session(), at(10, 0)); err != nil {
 		t.Fatal(err)
 	}
-	if got, want := rig.official.query("/api/v1/rankings"), "count=100&duration=realtime&marketCountry=KR&type=TOP_GAINERS"; got != want {
+	if got, want := rig.official.query("/api/v1/rankings"), "count=100&duration=1d&marketCountry=KR&type=TOP_GAINERS"; got != want {
 		t.Errorf("rankings query = %q, want %q", got, want)
 	}
 	judgments := rig.contents(t).Judgments
@@ -103,22 +107,43 @@ func TestA188RunSetsTheRankingBeforeCredentials(t *testing.T) {
 	t.Setenv("TOSSCTL_OPENAPI_KEY", "")
 	t.Setenv("TOSSCTL_OPENAPI_SECRET", "")
 	for _, c := range []struct {
-		args []string
-		want string
+		args         []string
+		want, period string
 	}{
-		{nil, "MARKET_TRADING_AMOUNT"},
-		{[]string{"--ranking", "TOP_GAINERS"}, "TOP_GAINERS"},
-		{[]string{"--ranking", "MARKET_TRADING_AMOUNT"}, "MARKET_TRADING_AMOUNT"},
+		{nil, "MARKET_TRADING_AMOUNT", "realtime"},
+		{[]string{"--ranking", "TOP_GAINERS"}, "TOP_GAINERS", "1d"},
+		{[]string{"--ranking", "MARKET_TRADING_AMOUNT"}, "MARKET_TRADING_AMOUNT", "realtime"},
 	} {
 		setRankingForTest(t, "unset-by-test")
+		rankingDuration = "unset-by-test"
 		args := append([]string{"--market", "US", "--config-dir", t.TempDir(), "--out", t.TempDir()}, c.args...)
 		err := runCommand(context.Background(), args, func(string) string { return "fixture" })
 		if err == nil || !strings.Contains(err.Error(), "no Open API credentials") {
 			t.Fatalf("run %v: err = %v, want the missing-credentials refusal", c.args, err)
 		}
-		if rankingType != c.want {
-			t.Errorf("run %v: rankingType = %q, want %q", c.args, rankingType, c.want)
+		if rankingType != c.want || rankingDuration != c.period {
+			t.Errorf("run %v: ranking = %q/%q, want %q/%q", c.args, rankingType, rankingDuration, c.want, c.period)
 		}
+	}
+}
+
+// 기본이 아닌 순위는 --out 을 명시해야 함(design D6) — 빠지면 자격증명·요청 전에 거절, 순위는 그대로.
+// 기본 순위는 --out 없이도 지금처럼 시작함(프로필 기본 원장).
+func TestA188NonDefaultRankingNeedsAnExplicitOut(t *testing.T) {
+	t.Setenv("TOSSCTL_OPENAPI_KEY", "")
+	t.Setenv("TOSSCTL_OPENAPI_SECRET", "")
+	setRankingForTest(t, defaultRanking)
+	err := runCommand(context.Background(), []string{"--market", "US", "--config-dir", t.TempDir(), "--ranking", "TOP_GAINERS"},
+		func(string) string { return "fixture" })
+	if err == nil || !strings.Contains(err.Error(), "--out") || strings.Contains(err.Error(), "credentials") {
+		t.Fatalf("TOP_GAINERS without --out: err = %v, want the --out refusal before credentials", err)
+	}
+	if rankingType != defaultRanking || rankingDuration != "realtime" {
+		t.Errorf("ranking changed to %q/%q by a refused start", rankingType, rankingDuration)
+	}
+	err = runCommand(context.Background(), []string{"--market", "US", "--config-dir", t.TempDir()}, func(string) string { return "fixture" })
+	if err == nil || !strings.Contains(err.Error(), "no Open API credentials") {
+		t.Fatalf("default ranking without --out: err = %v, want the missing-credentials refusal", err)
 	}
 }
 
