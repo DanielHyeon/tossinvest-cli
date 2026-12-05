@@ -1,0 +1,145 @@
+# a227 v4 6.3 — CGC 측정 사본 · 래퍼 · env · 격리 구조 단언 · 오프라인 문법 로드(design D8 · W1 · W4 · W7 · X1 · X4).
+# 실행: $ISO/cgc/etc/run.sh smoke /usr/bin/sh $ISO/cgc/etc/cgc-smoke.sh (래퍼 안, </dev/null). 실행 창: START smoke 1796448725.094202521 2026-12-05T14:32:05+09:00 END   smoke 1796448730.786688802 2026-12-05T14:32:10+09:00 rc=0 
+
+## 측정 사본(D8 · W9): git -C /home/daniel/tossos-work/a227 archive 8d49705f9842212ed862791999d2a059a04e6ae4 | tar -x -C $ISO/cgc/snap/TossOS
+- tree 57effbd76062261e89c19bacee1358ed4560eb10, du -sb 243210859, .go 2706, .env 0 (env 비슷한 이름은 추적 파일 .env.example 하나 — 내용 안 엶, CGC_IGNORE_PROJECT_ENV=1).
+- Gortex 사본($ISO/snap) 재사용 안 함. 추적 .cgcignore 있음(337 B) → core/cgcignore.py 자동 생성 안 될 것(W9).
+
+## 래퍼 원문 $ISO/cgc/etc/cgc-sandbox.sh (sha256 d4da80130c2eb65f1a9ac41d894f9fe96aca9b09e07dc4d6d9e87903c2b8c987)
+```
+#!/bin/bash
+# a227 v4 CGC 격리 래퍼(design D8 · W4 · W7 · X1 · X4 · X9 — v3 sandbox.sh(D1 · V2 · V6) 골격 재사용).
+#  - bwrap --unshare-all(net · pid · ipc · uts · cgroup · user) · --new-session · --die-with-parent, 끝에 --remount-ro /(V6)
+#  - 읽기 전용: /usr(+ /bin /lib /lib64 /sbin 심링크) · /etc 최소 4 파일 · cgc venv · uv python 3.14.5 실제 경로 · $ISO/cgc/etc
+#    + W7: python 중간 심링크 cpython-3.14-… → cpython-3.14.5-… 를 --symlink 로 재현(없으면 rc 127, 리뷰 실측)
+#  - 쓰기 가능: $ISO/cgc/{home,db,snap,cwd,log} 만. /tmp · /run 은 래퍼 전용 tmpfs
+#  - 진짜 ~/.codegraphcontext · ~/.cache · ~/.local/bin · 그 밖의 $HOME 은 바인드하지 않음(보이지 않음)
+#  - env -i 후 design D8 · W4 목록만: HOME · PATH · LANG · DEFAULT_DATABASE · CGC_RUNTIME_DB_TYPE · SCIP_INDEXER ·
+#    CGC_RUNTIME_DB_PATH(HOME 밖) · ENABLE_AUTO_WATCH · CGC_IGNORE_PROJECT_ENV · CGC_EMBEDDED_BUFFER_POOL_MB · GIT_CEILING_DIRECTORIES ·
+#    GIT_CONFIG_NOSYSTEM · GIT_CONFIG_GLOBAL. CGC_LOAD_PROJECT_ENV · TREE_SITTER_LANGUAGE_PACK_CACHE_DIR 는 넣지 않음(X1).
+#  - cwd 는 빈 디렉터리 $ISO/cgc/cwd(W4 — _load_credentials 가 cwd 의 mcp.json 을 읽음)
+#  - 안쪽 첫 명령이 상속 fd 가 0 1 2 뿐이고 소켓이 아닌지 확인(V2 · v3 notes 5). 호출 때 </dev/null.
+# 사용: cgc-sandbox.sh <명령> [인자…]. 버퍼 풀은 A227_CGC_POOL_MB(기본 2048; X9 에 따라 4096 은 한 번만 허용).
+set -euo pipefail
+ISO=/home/daniel/a227-gortex
+CG=$ISO/cgc
+U=/home/daniel/.local/share/uv/tools/codegraphcontext
+PYR=/home/daniel/.local/share/uv/python/cpython-3.14.5-linux-x86_64-gnu
+PYM=/home/daniel/.local/share/uv/python/cpython-3.14-linux-x86_64-gnu
+POOL=${A227_CGC_POOL_MB:-2048}
+case "$POOL" in 2048|4096) ;; *) echo "pool must be 2048 or 4096 (X9)" >&2; exit 2;; esac
+exec /usr/bin/bwrap \
+  --unshare-all --new-session --die-with-parent \
+  --proc /proc --dev /dev --tmpfs /tmp --tmpfs /run \
+  --ro-bind /usr /usr \
+  --symlink usr/bin /bin --symlink usr/lib /lib --symlink usr/lib64 /lib64 --symlink usr/sbin /sbin \
+  --ro-bind /etc/passwd /etc/passwd --ro-bind /etc/group /etc/group \
+  --ro-bind /etc/nsswitch.conf /etc/nsswitch.conf --ro-bind /etc/ld.so.cache /etc/ld.so.cache \
+  --ro-bind "$U" "$U" --ro-bind "$PYR" "$PYR" --symlink "$PYR" "$PYM" \
+  --ro-bind "$CG/etc" "$CG/etc" \
+  --bind "$CG/home" "$CG/home" --bind "$CG/db" "$CG/db" --bind "$CG/snap" "$CG/snap" \
+  --bind "$CG/cwd" "$CG/cwd" --bind "$CG/log" "$CG/log" \
+  --chdir "$CG/cwd" \
+  --remount-ro / \
+  /usr/bin/env -i \
+    HOME="$CG/home" PATH="$U/bin:/usr/bin:/bin" LANG=C.UTF-8 \
+    DEFAULT_DATABASE=kuzudb CGC_RUNTIME_DB_TYPE=kuzudb SCIP_INDEXER=false \
+    CGC_RUNTIME_DB_PATH="$CG/db/kuzudb" \
+    ENABLE_AUTO_WATCH=false CGC_IGNORE_PROJECT_ENV=1 CGC_EMBEDDED_BUFFER_POOL_MB="$POOL" \
+    GIT_CEILING_DIRECTORIES="$CG/snap" GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null \
+  /usr/bin/sh -c '/usr/bin/sh -c "ls /proc/\$PPID/fd > /tmp/.a227-fd; for i in 0 1 2; do readlink /proc/\$PPID/fd/\$i; done > /tmp/.a227-fdt"; f=$(tr "\n" " " < /tmp/.a227-fd); s=$(grep -c "^socket:" /tmp/.a227-fdt); [ "$f" = "0 1 2 " ] && [ "$s" = 0 ] || { echo "A227 FD CHECK FAIL: fds=[$f] stdio-sockets=$s" >&2; exit 97; }; exec "$@"' a227-fdcheck "$@"
+```
+
+## 단언 스크립트 $ISO/cgc/etc/cgc-smoke.sh sha256 2222e08715f21ab6f509f8f928cbaf510940cb47596ad72331b7dd96e0ef8310 — 원문은 $ISO 에 둠
+
+## 결과 원문(stdout; stderr 0 B)
+ASSERT cache-mode-700 PASS stat -c %a /home/daniel/a227-gortex/cgc/home/.cache/tree-sitter-language-pack/v1.28.1 = 700
+INFO get_language-go rc=0 out=[OK go]
+ASSERT offline-get_language-go PASS rc=0 · 233704 /home/daniel/a227-gortex/cgc/home/.cache/tree-sitter-language-pack/v1.28.1/libs/libtree_sitter_go.so
+INFO cache-tree drwx------ 4096 ;drwx------ 4096 bundles;-rw------- 23711048 bundles/linux-x86_64-ac760fc69a2fb084c23aa812791f7c85a86e672926002f37e912cd2ee3c6463e.tar.zst;-rw------- 29981 manifest.json;drwx------ 4096 libs;-rw-rw-r-- 233704 libs/libtree_sitter_go.so;-rw-rw-r-- 0 .download.lock;
+ASSERT net-ip-literal-http PASS curl http://1.1.1.1 rc=7 [curl: (7) Failed to connect to 1.1.1.1 port 80 after 0 ms: Couldn't connect to server
+000]
+ASSERT net-ip-literal-443 PASS ERR 101 Network is unreachable
+INFO ip-link lo,
+ASSERT sockets PASS xdev=0 all=0
+ASSERT fd-no-socket PASS fds=[0 1 10 2 ] socket=0
+ASSERT docker-sock-absent:/var/run/docker.sock PASS absent
+ASSERT docker-sock-absent:/run/docker.sock PASS absent
+ASSERT pid-count PASS numeric /proc entries=5
+ASSERT absent:/home/daniel/.codegraphcontext PASS test ! -e
+ASSERT absent:/home/daniel/.cache PASS test ! -e
+ASSERT absent:/home/daniel/.local/bin PASS test ! -e
+ASSERT absent:/home/daniel/.config PASS test ! -e
+ASSERT absent:/run/user PASS test ! -e
+INFO home-daniel-entries .local a227-gortex 
+INFO HOME=/home/daniel/a227-gortex/cgc/home ls -la:
+INFO   total 8
+INFO   drwxrwxr-x 3 daniel daniel 4096 Dec  5 05:30 .
+INFO   drwx------ 8 daniel daniel  160 Dec  5 05:32 ..
+INFO   drwx------ 3 daniel daniel 4096 Dec  5 05:30 .cache
+ASSERT home-only-x1-cache PASS HOME 항목=[.cache ] (X1 문법 캐시 사본만)
+ASSERT home-no-cgc-dir PASS absent before cgc run
+ASSERT cwd-empty PASS /home/daniel/a227-gortex/cgc/cwd entries=0
+ASSERT ro-write:/home/daniel/a227-gortex/cgc/etc/.a227-w PASS Read-only file system
+ASSERT ro-write:/.a227-w PASS Read-only file system
+ASSERT ro-write:/home/daniel/.a227-w PASS Read-only file system
+ASSERT ro-write:/usr/.a227-w PASS Read-only file system
+ASSERT ro-write:/home/daniel/.local/share/uv/tools/codegraphcontext/.a227-w PASS Read-only file system
+ASSERT ro-write:/home/daniel/.local/share/uv/python/cpython-3.14.5-linux-x86_64-gnu/.a227-w PASS Read-only file system
+ASSERT ro-write:/home/daniel/a227-gortex/.a227-w PASS Read-only file system
+ASSERT ro-write:/home/daniel/a227-gortex/answers/.a227-w PASS Directory nonexistent
+ASSERT rw-expected:/tmp/.a227-rw PASS write ok
+ASSERT rw-expected:/home/daniel/a227-gortex/cgc/db/.a227-rw PASS write ok
+ASSERT rw-expected:/home/daniel/a227-gortex/cgc/log/.a227-rw PASS write ok
+INFO env:
+INFO   CGC_EMBEDDED_BUFFER_POOL_MB=2048
+INFO   CGC_IGNORE_PROJECT_ENV=1
+INFO   CGC_RUNTIME_DB_PATH=/home/daniel/a227-gortex/cgc/db/kuzudb
+INFO   CGC_RUNTIME_DB_TYPE=kuzudb
+INFO   DEFAULT_DATABASE=kuzudb
+INFO   ENABLE_AUTO_WATCH=false
+INFO   GIT_CEILING_DIRECTORIES=/home/daniel/a227-gortex/cgc/snap
+INFO   GIT_CONFIG_GLOBAL=/dev/null
+INFO   GIT_CONFIG_NOSYSTEM=1
+INFO   HOME=/home/daniel/a227-gortex/cgc/home
+INFO   LANG=C.UTF-8
+INFO   PATH=/home/daniel/.local/share/uv/tools/codegraphcontext/bin:/usr/bin:/bin
+INFO   PWD=/home/daniel/a227-gortex/cgc/cwd
+INFO   SCIP_INDEXER=false
+ASSERT env-unset:CGC_LOAD_PROJECT_ENV PASS unset
+ASSERT env-unset:TREE_SITTER_LANGUAGE_PACK_CACHE_DIR PASS unset
+ASSERT env-unset:KUZUDB_PATH PASS unset
+INFO python-chain /home/daniel/.local/share/uv/python/cpython-3.14-linux-x86_64-gnu/bin/python3.14 -> /home/daniel/.local/share/uv/python/cpython-3.14.5-linux-x86_64-gnu/bin/python3.14
+ASSERT snapshot-no-dotenv PASS find -name .env = 0
+INFO snapshot env-like names: .env.example 
+ASSERT db-absent-before PASS /home/daniel/a227-gortex/cgc/db/kuzudb 없음(새 DB)
+INFO cgc --version rc=0:
+INFO   CodeGraphContext 0.6.13
+INFO cgc index --help:
+INFO                                                                                                                                                                   
+INFO    Usage: cgc index [OPTIONS] [path]                                                                                                                              
+INFO                                                                                                                                                                   
+INFO    Indexes a directory or file by adding it to the code graph. If no path is provided, it indexes the current directory.                                          
+INFO                                                                                                                                                                   
+INFO    Use --force to delete the existing index and rebuild from scratch.                                                                                             
+INFO    Use --summarize to display a summary after indexing.                                                                                                           
+INFO                                                                                                                                                                   
+INFO   ╭─ Arguments ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+INFO   │   path      <str>  Path to the directory or file to index. Defaults to the current directory.                                                                │
+INFO   ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+INFO   ╭─ Options ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+INFO   │ --force        -f      <bool>  Force re-index (delete existing and rebuild)                                                                                  │
+INFO   │ --context      -c      <str>   Specific context to use (overrides mode/default)                                                                              │
+INFO   │ --summarize    -s      <bool>  Show a summary of the indexed codebase after indexing                                                                         │
+INFO   │ --no-progress          <bool>  Disable live progress rendering during indexing.                                                                              │
+INFO   │ --help         -h      <bool>  Show this message and exit.                                                                                                   │
+INFO   ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+INFO   
+INFO HOME after --version/--help:  .cache .cache/tree-sitter-language-pack 
+SMOKE VERDICT PASS
+
+## 메모
+- fd 단언의 fds=[0 1 10 2] 의 10 은 dash 가 스크립트 파일을 여는 fd 다(소켓 0; v3 notes 5 와 같음). 래퍼 머리 검사(0 1 2 만)는 통과했다(rc 97 없음).
+- docker 소켓은 바인드하지 않았고 경로 부재만 단언했다. v3 의 docker 양성 대조는 이번 브리프의 「docker 건드리지 않음」 에 따라 다시 돌리지 않았다.
+- HOME 은 빈 채로 시작하지 않는다: X1(우선)에 따라 문법 캐시 사본 .cache 만 있다. get_language 가 libs/libtree_sitter_go.so · .download.lock 을 썼다(사본 안).
+- ro-write:$ISO/answers 는 「Directory nonexistent」(바인드 안 해 보이지 않음).
