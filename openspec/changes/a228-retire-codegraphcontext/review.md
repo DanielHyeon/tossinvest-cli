@@ -71,3 +71,22 @@ UNGATED = 플래그 없이 cgc 를 부름(a212 이전) · GATED = 플래그=1 �
 
 재실행 원문 `analysis/green-r2.out.txt`(HEAD `1c5468253`): `tools/sdd` Ran 103 OK · `tools/sdd-history` Ran 47 OK · workflow_contract Ran 4 OK · config sync rc 0 · PM `--check` rc 0 · strict valid rc 0 ·
 Acceptance-1 rg 67 줄(residue 집합 일치, 분류 밖 0) · 루트 `--hidden` 두 번 rc 1 · Go diff 빈 출력.
+
+## Manager 독립 검증 (2026-12-05, HEAD 4c761248f) — PASS
+
+Manager 가 a228 worktree 에서 직접 실행(원문은 세션 스크래치, 요약만 여기):
+
+| 검사 | 결과 |
+|---|---|
+| `python3 -m unittest discover -s tools/sdd -p 'test_*.py'` | Ran 103 · OK · rc 0 |
+| `python3 -m unittest discover -s tools/sdd-history -p 'test_*.py'` | Ran 47 · OK · rc 0 |
+| `python3 -m unittest tools.sdd.test_workflow_contract` | OK · rc 0 |
+| `python3 tools/sdd/check_agent_config_sync.py` | rc 0 |
+| `openspec validate a228-retire-codegraphcontext --strict` | valid · rc 0 |
+| `git diff --stat c8d5f7908..HEAD -- '*.go'` | 0 줄 |
+| SDD_SHARED 블록 `.claude/CLAUDE.md` 대 `.codex/agents.md` | 빈 줄 2 개 차이뿐(base 에도 같은 차이 — 적대 리뷰 r1 확인) |
+| 살아 있는 호출 자리 `rg -i --hidden 'codegraphcontext\|\bcgc\b\|TOSSOS_CGC_ENABLED'` (tools · Makefile · .githooks · .github · scripts · `.claude/settings.json` · `.codex/hooks.json` · `.mcp.json`, 시험 제외) | 금지 목록 두 줄(`check_agent_config_sync.py:111-112`)뿐 |
+
+- 정본 지시 diff(`CLAUDE.md` · `.claude/CLAUDE.md` · `AGENTS.md` · `docs/frameworks/sdd.md`)와 WORKFLOW 「CodeGraphContext 은퇴」 절을 읽음 — proposal What Changes 1 과 일치, 안전 불변식 · 비례 원칙 문구 불변.
+- 리뷰 처분: 구현 적대 리뷰 r1(BLOCKER 0 · P1 1 · P2 2 · P3 7) 전부 처리, gstack r1(P1 1 · P3 4) 전부 처리 — 각 처분 표 참고.
+- 남은 위험(사람 결정): a212 이전 코드를 가진 연결 worktree 15 곳(위 r1 처분 목록)은 a228 과 무관하게 저장 · 커밋 때 cgc 를 부름 — 정리 · merge 는 사람 결정.

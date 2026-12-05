@@ -75,8 +75,8 @@
 
 ## 5. 리뷰 · 종결
 
-- [ ] 5.1 구현 적대 리뷰(별도 에이전트) → 처분 → gstack review → 처분, `review.md`. 변이 원장 · 다중 적대 리뷰는 `not-applicable — 도구 · 문서, 게이트 판정 불변`.
-- [ ] 5.2 Manager 독립 검증.
+- [x] 5.1 구현 적대 리뷰(별도 에이전트) → 처분 → gstack review → 처분, `review.md`. 변이 원장 · 다중 적대 리뷰는 `not-applicable — 도구 · 문서, 게이트 판정 불변`.
+- [x] 5.2 Manager 독립 검증. — PASS(review.md 「Manager 독립 검증」, HEAD 4c761248f).
 - [ ] 5.3 착지 기록(필요 시) → origin/main merge → 완료 게이트(사용자 승인 범위) → archive → Story 경로 · PM sync → `openspec validate --all` → push. Manager main 병합.
   — (r1 P2-2) origin/main merge 뒤 a227 인용(WORKFLOW 은퇴 절 · proposal · Story)을 a227 archive 경로로 교체.
   — (r1 P3-2 · gstack r1 P3-2) merge 뒤 `docs/ROADMAP.md` a227 절(321 · 330 행 근처)의 「SDD 4단계 선택 슬롯」 · 「CodeGraphContext 현재 상태」 포인터를 은퇴 사실과 새 번호(4단계 = 증거 조정)에 맞게 고침.
