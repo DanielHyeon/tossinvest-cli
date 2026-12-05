@@ -214,3 +214,4 @@
 | `a226-a197-stage-survives-a-panicking-log-sink` | STORY-TOS-a226 | archived |
 | `a227-gortex-isolated-trial` | STORY-TOS-a227 | archived |
 | `a228-retire-codegraphcontext` | STORY-TOS-a228 | archived |
+| `a229-filldetect-live-sse-waits-for-ignored` | STORY-TOS-a229 | in_progress |

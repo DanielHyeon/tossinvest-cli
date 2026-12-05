@@ -6,11 +6,11 @@
 ## 1. 계약
 
 - [x] 1.1 Manager: proposal · tasks · review(freeze 경량), AST 산출물 `analysis/ast-evidence/`(시험 함수 + `Hints.Observe` · `Listen` · `Run` · `work`), 기억 회고(Hindsight a227 교훈 6).
-- [ ] 1.2 Story `STORY-TOS-a229` 등록(도구 · 시험 선례 a202 의 feature), tracker 재생성 + `--check`, strict validate.
+- [x] 1.2 Story `STORY-TOS-a229` 등록(도구 · 시험 선례 a202 의 feature), tracker 재생성 + `--check`, strict validate. — `docs/pm/portfolio/stories/STORY-TOS-a229.yaml`(FEAT-TOS-001 · `_registry.yaml`), `generate_master_tracker.py --check` rc 0, `openspec validate … --strict` valid.
 
 ## 2. RED
 
-- [ ] 2.1 FLM 번들: `scaffold_analysis.py --change a229-filldetect-live-sse-waits-for-ignored --file internal/filldetect/hints_test.go --func TestListenConsumesALiveSSEStream` → ast.json · risk-pattern-report · FLM · BTM 을 채움(TODO 0).
+- [x] 2.1 FLM 번들: `scaffold_analysis.py --change a229-filldetect-live-sse-waits-for-ignored --file internal/filldetect/hints_test.go --func TestListenConsumesALiveSSEStream` → ast.json · risk-pattern-report · FLM · BTM 을 채움(TODO 0). — `analysis/function-logic/internal-filldetect--testlistenconsumesalivessestream/`(편집 전 ast.json revision base, sha `6d8504ca…`; risk 매칭 0), `check_analysis.py` rc 0(required 0 — 편집 전).
 - [ ] 2.2 결정적 RED 하네스(Acceptance 1): 사본(git 밖, 실제 저장소 아님 단언)에서 넷째 프레임 앞 지연 → 현재 시험 FAIL 원문. 하네스는 `analysis/harness/` 에 커밋, 결과 `analysis/red.out.txt`.
 
 ## 3. GREEN
