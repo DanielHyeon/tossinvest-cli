@@ -41,6 +41,7 @@ a231 은 branch 에서 완료하고, D2 판정 뒤 origin/main 병합부터 다�
 - US 일봉이 UTC 00:00 등 다른 표기면 D1 경계가 US 에서 어제 봉을 뺄 수 있음 → 2.2 영수증 실측이 GREEN 전 필수.
 - 일봉 요청 수 25(`dailyFetchCount`)에서 오늘 봉이 빠지면 직전 봉 24 — 20 일 지표에 충분.
 - 재빌드를 잊으면 수정이 운영에 안 들어감 → issues.md 와 Hindsight 에 남김.
-- US 영수증은 전부 EDT 기간 — EST(11-01 뒤) 표기 미실측. API 가 고정 04:00Z 로 찍으면 EST 기간에 오늘 봉이 다시 들어감(어제 봉을
-  빼지는 않음 — 경계가 더 늦어지지 않으므로). 재빌드 **전** 읽기 전용으로 확인: 지금 고정 바이너리(s3)가 11-02 뒤 US state 에 남긴
-  `last_prior_bar_at`(= 오늘 봉 시각) 이 05:00Z 면 통과, 04:00Z 고정이면 경계 재설계(적대 리뷰 r1 F2 · gstack 리뷰 minor, a128 issues.md §1 (c)).
+- EST 기간 표기 — 확인됨(2026-12-06, 읽기 전용): 지금 고정 바이너리(s3)가 US 관측일 2026-11-02~11-06 state 에 남긴
+  `last_prior_bar_at`(= 오늘 봉 시각)은 daily 있는 4,950/4,950 이 05:00Z = 관측일 ET 자정(날마다 990), 04:00Z 고정 0 · 그 밖 0
+  (daily 없음 4,950 은 initial 프로필). API 가 현지 자정으로 찍으므로 `localDayStart` 경계는 EST 에서도 맞음 → 통과, 경계 재설계 불필요
+  (a128 issues.md §1 (c), `analysis/harness/us_est_boundary.py` · `analysis/us-est-boundary.out.txt`).

@@ -20,8 +20,9 @@
   (a) a231 census(`analysis/state-rev-census.md`)의 조용한 합침 3곳 — `compare_report.go` `renderProfileComparison` 짝 열쇠, `profile_eval.py`
   짝 열쇠 · `in_window`, `prereg_eval.py` legacy 경로 판본 가드 — 을 별도 change 로 먼저 고친다. (b) a184 신호 도구
   (`feat/a184-kr-jev-warning-live-lane` `tools/a184-jev-warning-signal/ledger.go:36` `state_rev == "a128-s3"`, 타이머 `tossos-a184-signal/evaluate` 가동 중)는
-  `a128-s5` 행을 보면 불일치로 멈추므로 재빌드 전에 a184 처분을 결정한다. (c) 재빌드 전 확인(읽기 전용): 지금 고정 바이너리(s3)가 11-02 뒤 US state 에 남긴 `last_prior_bar_at`(= 오늘 봉 시각) —
-  05:00Z(EST 자정)이면 통과, 04:00Z 고정이면 경계 재설계(a231 design Risks · gstack 리뷰 minor). 지수 결함의 D2 창 영향: 창 안 legacy · compare states 에 10-19 형 「하루 내내 불일치」는 없다(a231 적대 리뷰 r1 리뷰어 실측).
+  `a128-s5` 행을 보면 불일치로 멈추므로 재빌드 전에 a184 처분을 결정한다. (c) 확인됨(2026-12-06, 읽기 전용): EST 기간(US 관측일 2026-11-02~11-06) daily 있는 state 4,950/4,950 의
+  `last_prior_bar_at` 이 05:00Z = 관측일 현지(ET) 자정(날마다 990) → 통과, 경계 재설계 불필요. 04:00Z 고정 0 · 그 밖 0,
+  daily 없음 4,950(initial 프로필). 근거: a231 `analysis/harness/us_est_boundary.py` · `analysis/us-est-boundary.out.txt`. 지수 결함의 D2 창 영향: 창 안 legacy · compare states 에 10-19 형 「하루 내내 불일치」는 없다(a231 적대 리뷰 r1 리뷰어 실측).
 
 ## 2. 2026-11-19 09:00~10:00 KOSPI change_today_pct = 0 — 발견 기록 (2026-12-06)
 

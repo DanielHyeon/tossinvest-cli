@@ -1,0 +1,10 @@
+# 2026-12-06T07:03:45+09:00 python3 analysis/harness/us_est_boundary.py (인자 없음 → primary checkout 운영 원장, 읽기 전용)
+input /mnt/D/Axipient/workspace/TossOS/openspec/changes/a128-jev-shadow-judgment-probe/analysis/shadow-ledger/states files 23550
+input /mnt/D/Axipient/workspace/TossOS/openspec/changes/a128-jev-shadow-judgment-probe/analysis/shadow-ledger-compare/states files 71280
+{'today_local_midnight': 4950, 'no_daily': 4950}
+2026-11-02 {'today_local_midnight@05:00Z': 990}
+2026-11-03 {'today_local_midnight@05:00Z': 990}
+2026-11-04 {'today_local_midnight@05:00Z': 990}
+2026-11-05 {'today_local_midnight@05:00Z': 990}
+2026-11-06 {'today_local_midnight@05:00Z': 990}
+rc=0
