@@ -1,0 +1,2 @@
+# base 6bd2f0e5e(편집 전 워킹트리, a231 착수 직후): rtk proxy go test ./tools/a128-jev-shadow-probe/... → rc=0
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a128-jev-shadow-probe	4.434s

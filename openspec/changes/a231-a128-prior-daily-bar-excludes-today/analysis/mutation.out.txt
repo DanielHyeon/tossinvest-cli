@@ -1,0 +1,15 @@
+# a231 3.3 변이 — 2026-12-06T06:02:23+09:00, 하네스 analysis/harness/mutate_daybound.py HEAD
+# 첫 판(GOFLAGS=-trimpath) 대조군은 rc=1 로 멈춤 — static_test.go 5 시험이 runtime.Caller 경로 glob 실패:
+#   --- FAIL: TestOutboundBytesPassTheStateGuard / TestNoMutatingOrAccountSurfaceIsNamed / TestWTSSourceIsTheThreeReads / TestImportsStayInsideTheAllowlist / TestMarketSourceIsTheReadOnlyGets — static_test.go:43 "no source files found"
+#   그래서 -trimpath 없이 전용 GOCACHE(끝에 삭제)로 돌림. M1 첫 판은 loc 미사용 컴파일 오류(BUILD-FAIL)라 .In(loc) 로 고쳐 다시 돌림.
+# 참고: M2(UTC) 는 US 갈래에선 살아남음 — 09:30 ET 개장의 UTC 날짜 = NY 날짜이고 UTC 자정이 NY 전날 20:00 이라 같은 답. KR 갈래 · 수집 경로 시험이 잡음.
+# copy of f6025a2087acf86768dc9648815f1dd5c1decc4f at /tmp/claude-1000/a231-mut-581323; cmd: GOCACHE=<copy>-gocache go test ./tools/a128-jev-shadow-probe/ -count=1
+control (no mutation): rc=0 ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a128-jev-shadow-probe	4.493s
+M1 daily boundary back to open (caller): rc=1 CAUGHT; failing: TestPriorDailyBarExcludesTodaysLocalMidnightBar, TestPriorDailyBarExcludesTodaysLocalMidnightBar/KR, TestPriorDailyBarExcludesTodaysLocalMidnightBar/US, TestCycleUsesYesterdaysCloseWhenTodaysBarIsStampedAtLocalMidnight
+M1b index boundary back to open: rc=1 CAUGHT; failing: TestCycleUsesYesterdaysCloseWhenTodaysBarIsStampedAtLocalMidnight
+M2 day start in UTC: rc=1 CAUGHT; failing: TestPriorDailyBarExcludesTodaysLocalMidnightBar, TestPriorDailyBarExcludesTodaysLocalMidnightBar/KR, TestCycleUsesYesterdaysCloseWhenTodaysBarIsStampedAtLocalMidnight
+M2b day start in the open value's own zone: rc=1 CAUGHT; failing: TestPriorDailyBarExcludesTodaysLocalMidnightBar, TestPriorDailyBarExcludesTodaysLocalMidnightBar/KR
+M3 stateRev back to a128-s3: rc=1 CAUGHT; failing: TestStateRevMarksTheMidnightBoundary
+M4 unknown zone is not named: rc=1 CAUGHT; failing: TestAssembleStateNamesAnUnplaceableDailyBoundary
+restored copy: rc=0
+caught 6/6

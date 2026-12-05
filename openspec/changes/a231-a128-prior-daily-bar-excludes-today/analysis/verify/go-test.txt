@@ -1,0 +1,3 @@
+# HEAD f6025a208 2026-12-06T06:02:29+09:00: rtk proxy go test ./tools/a128-jev-shadow-probe/... -count=1
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a128-jev-shadow-probe	4.495s
+rc=0
