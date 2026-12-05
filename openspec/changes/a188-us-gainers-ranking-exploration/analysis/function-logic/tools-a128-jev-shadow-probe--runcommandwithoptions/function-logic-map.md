@@ -1,7 +1,7 @@
 # Function Logic Map: `runCommandWithOptions`
 
 - Source: `tools/a128-jev-shadow-probe/main.go`(80~219행, base 13af6c2e2)
-- AST evidence: `ast.json`(편집 뒤 본문). 편집 전 열거는 `../../pre-edit-ast/runcommandwithoptions.ast.json`(분기 21, return 19, defer 2).
+- AST evidence: `ast.json`(편집 뒤 본문, branches 22). 편집 전 열거는 `../../pre-edit-ast/runcommandwithoptions.ast.json`(편집 전 21개, return 19, defer 2).
 - Risk scan: `risk-pattern-report.md`(일치 0건)
 - 작성 시점: 편집 전(tasks 1.2). 아래 「편집 전 분기」는 편집 전 AST 를 옮긴 것이고, 「편집 뒤」 절은 2.3 에서 덧붙임.
 - 고정: 이 함수 본문은 a166 census(`internal/accountbudgetruntime/testdata/a166-wiring/shapes.json` 키 `tools/a128-jev-shadow-probe/main.go||runCommandWithOptions`)가 gofmt 텍스트로 고정함 — 편집하면 그 값 하나를 같이 갱신함(Manager 승인 2026-12-06, `../../census-repair/`).
@@ -71,3 +71,11 @@
 
 - Safe edit boundary: 플래그 정의 1개, 검사 분기 1개, 대입 1줄. 자격증명·예산·client 생성 순서와 내용은 그대로.
 - High-risk impact: no(오프라인 측정 도구, 주문 경로 없음). a184 입력 보호 때문에 기본 경로 바이트 불변을 시험(`TestA188DefaultCycleBytesUnchanged`)으로 고정함.
+
+## 편집 뒤 (tasks 2.3)
+
+- `ast.json` 은 편집 뒤 본문(80~226행)으로 다시 뽑음: 분기 22, return 20, defer 2.
+- 새 분기 B7(127행) = `validateRanking(*ranking)` 오류 → 반환(128행). 그 뒤 130행에서 `rankingType = *ranking` 대입(부작용 하나).
+- 편집 전 B7~B21 은 편집 뒤 B8~B22 로 한 칸씩 밀림(조건·반환 같음, 줄 +7). 대응: 편집 전 B7(126) → B8(133), B8(128) → B9(135), B9(135) → B10(142), B10(139) → B11(146), B11(142) → B12(149), B12(150) → B13(157), B13(155) → B14(162), B14(160) → B15(167), B15(168) → B16(175), B16(179) → B17(186), B17(183) → B18(190), B18(189) → B19(196), B19(191) → B20(198), B20(203) → B21(210), B21(215) → B22(222).
+- 플래그 정의 1개(99~100행)가 늘었고, 검사 순서 불변식(검사 B1~B9 가 자격증명 B10~ 앞)은 그대로임.
+- a166 census 값 갱신은 `../../census-repair/shapes-key-diff.txt`(바뀐 키 1, 나머지 89 불변, sites.json 무변경).

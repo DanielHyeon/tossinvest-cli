@@ -2,15 +2,19 @@
 
 - [x] 1.1 `capture_change_base.py` 로 base commit 을 고정한다.
   - 근거: 제안 단계 고정 `be90ea3e7` → origin/main 병합 뒤 `13af6c2e2` 로 재고정(단독 커밋 `2e69ba4f6`, 사유·귀속 실측 `review.md` 「구현 재개」).
-- [ ] 1.2 본문을 고칠 함수(옵션을 읽는 실행 함수, `selectionRuleFor`, `validateRunFlags` 중 실제로 고치는 것)의 편집 전 AST 로 Function Logic Map·Branch Test Map 번들을 만든다. `probe.cycle` 본문은 고치지 않는다(D1) — 고쳐야 하면 멈추고 보고한다.
+- [x] 1.2 본문을 고칠 함수(옵션을 읽는 실행 함수, `selectionRuleFor`, `validateRunFlags` 중 실제로 고치는 것)의 편집 전 AST 로 Function Logic Map·Branch Test Map 번들을 만든다. `probe.cycle` 본문은 고치지 않는다(D1) — 고쳐야 하면 멈추고 보고한다.
+  - 근거: 편집 전 AST 로 `analysis/function-logic/tools-a128-jev-shadow-probe--{runcommandwithoptions,selectionrulefor}/` 번들 작성(커밋 af04fa2af, 편집 전 분기 21·0). `probe.cycle` 본문 무편집. `runCommandWithOptions` 는 a166 census 고정 대상이라 shapes.json 키 하나 갱신(Manager 승인, `review.md`).
 - [x] 1.3 `rankingType`·`selectionRuleFor`·선택 규칙 문자열을 읽는 자리를 저장소 전체에서 다시 세어 기록한다(다른 브랜치의 a184 신호 도구 포함).
   - 근거: `analysis/reader-census-1.3.md`(rg + CodeGraph + a184 브랜치 `git grep`; a184 `ledger.go:40` 이 기본 random45 이름을 대조).
 
 ## 2. 구현 (RED → GREEN)
 
-- [ ] 2.1 실패 시험을 먼저 쓴다: 기본 실행의 랭킹 요청 type·규칙 이름(풀 30, 45)·입력 상태 `ranking_type` 불변, `TOP_GAINERS` 실행의 요청 type·규칙 이름·`ranking_type`, 모르는 값·소문자·빈 값 거절과 요청 0회.
-- [ ] 2.2 `--ranking` 옵션과 검사, 순위 변수, 규칙 이름을 구현한다. 값을 바꾸는 시험은 병렬로 돌리지 않고 끝에 되돌린다.
-- [ ] 2.3 편집 뒤 Function Logic Map 재생성과 `check_analysis.py --change a188-us-gainers-ranking-exploration` 통과.
+- [x] 2.1 실패 시험을 먼저 쓴다: 기본 실행의 랭킹 요청 type·규칙 이름(풀 30, 45)·입력 상태 `ranking_type` 불변, `TOP_GAINERS` 실행의 요청 type·규칙 이름·`ranking_type`, 모르는 값·소문자·빈 값 거절과 요청 0회.
+  - 근거: `a188_ranking_test.go` 5개 + 기본 바이트 골든. RED 원문 `analysis/tdd/red-2.1.txt`(실패 4, 고정 통과 2).
+- [x] 2.2 `--ranking` 옵션과 검사, 순위 변수, 규칙 이름을 구현한다. 값을 바꾸는 시험은 병렬로 돌리지 않고 끝에 되돌린다.
+  - 근거: `ranking.go`(허용값 표·`validateRanking`·`var rankingType`), `main.go` 플래그·검사·대입, `selection.go` 낱말. 값을 바꾸는 시험은 비병렬 + `t.Cleanup` 복원. GREEN 원문 `analysis/tdd/green-2.2.txt`.
+- [x] 2.3 편집 뒤 Function Logic Map 재생성과 `check_analysis.py --change a188-us-gainers-ranking-exploration` 통과.
+  - 근거: 편집 뒤 AST 재생성(분기 22·0), FLM 「편집 뒤」·BTM 갱신, `check_analysis.py --change a188-us-gainers-ranking-exploration` rc 0(「evidence complete or diff-proven exempt」).
 
 ## 3. 검증
 

@@ -96,6 +96,8 @@ func runCommandWithOptions(ctx context.Context, args []string, getenv func(strin
 	waitOpen := flags.Bool("wait-open", false, "wait for the regular session to open instead of refusing")
 	sessionWindow := flags.String("session", "",
 		`optional: bypass the market calendar with a market-local window "HH:MM-HH:MM" (e.g. "09:00-15:30"); use only when the calendar is wrong`)
+	ranking := flags.String("ranking", defaultRanking,
+		`official ranking to sample from: "MARKET_TRADING_AMOUNT" (default) or "TOP_GAINERS"; a non-default ranking is a separate selection rule`)
 	if err := flags.Parse(args); err != nil {
 		return err
 	}
@@ -121,6 +123,11 @@ func runCommandWithOptions(ctx context.Context, args []string, getenv func(strin
 	if err := validateRunFlags(*top, *pool, *horizon, *interval); err != nil {
 		return err
 	}
+	// 순위는 요청 전에 검사하고 한 번만 정함(a188 D1·D2) — 거절이면 브로커·Jev 요청 0회.
+	if err := validateRanking(*ranking); err != nil {
+		return err
+	}
+	rankingType = *ranking
 	// 수동 세션창은 브로커를 부르기 전에 파싱·검증함 — 파싱 실패·역전창은 측정을 시작하기 전에 거부.
 	var manualSess *manualWindow
 	if strings.TrimSpace(*sessionWindow) != "" {

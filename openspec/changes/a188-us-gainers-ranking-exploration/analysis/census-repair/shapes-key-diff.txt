@@ -1,0 +1,29 @@
+# a188 census 고정값 갱신 — 키별 비교 원문, HEAD af04fa2af 대 작업 트리, 2026-12-06T05:58:05+09:00
+# 값은 census 와 같은 추출(format.Node, Doc 제거) + Go encoding/json 문자열 인코딩(shapejson.go.txt). HEAD main.go 에서 뽑은 값이 shapes.json 의 기존 줄과 정확히 1회 일치함을 먼저 단언한 뒤 그 값 하나만 바꿈.
+## git diff --stat
+ internal/accountbudgetruntime/testdata/a166-wiring/shapes.json | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+## git diff --numstat
+1	1	internal/accountbudgetruntime/testdata/a166-wiring/shapes.json
+## 키별 비교
+shapes.json: keys HEAD 90 now 90, added [], removed [], changed ['tools/a128-jev-shadow-probe/main.go||runCommandWithOptions'], unchanged 89
+sites.json: entries HEAD 120 now 120, identical True
+## 바뀐 키의 값 차이(디코드한 함수 본문, HEAD → 작업 트리)
+--- HEAD
++++ worktree
+@@ -19,2 +19,4 @@
+ 		`optional: bypass the market calendar with a market-local window "HH:MM-HH:MM" (e.g. "09:00-15:30"); use only when the calendar is wrong`)
++	ranking := flags.String("ranking", defaultRanking,
++		`official ranking to sample from: "MARKET_TRADING_AMOUNT" (default) or "TOP_GAINERS"; a non-default ranking is a separate selection rule`)
+ 	if err := flags.Parse(args); err != nil {
+@@ -44,2 +46,7 @@
+ 	}
++
++	if err := validateRanking(*ranking); err != nil {
++		return err
++	}
++	rankingType = *ranking
+ 
+
+## sites.json 바이트 비교
+sites.json 무변경(git diff --quiet rc 0)

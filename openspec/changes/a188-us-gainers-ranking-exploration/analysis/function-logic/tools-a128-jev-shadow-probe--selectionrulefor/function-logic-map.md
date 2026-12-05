@@ -41,3 +41,9 @@
 
 - Safe edit boundary: 형식 문자열의 낱말 하나. 숫자 자리와 나머지 글자는 그대로.
 - High-risk impact: no. 기본 이름 불변은 `TestA188SelectionRuleNames`·`TestA188DefaultCycleBytesUnchanged` 가 고정.
+
+## 편집 뒤 (tasks 2.3)
+
+- `ast.json` 은 편집 뒤 본문(230~232행)으로 다시 뽑음: 분기 0, return 1, call 1(`fmt.Sprintf`). 형식 문자열의 낱말 `top` 이 `%s` + `rankingRuleWords[rankingType]` 로 바뀜(map 조회, 분기 아님).
+- 기본 순위 결과는 편집 전과 같음: (10,30)·(10,45) → `…_of_top100_…`(`TestA188SelectionRuleNames`, `TestSelectionSeedReproduces`, `TestA188DefaultCycleBytesUnchanged`).
+- map 에 없는 `rankingType` 이면 빈 낱말(`…_of_100_…`)이 되나, 대입은 `validateRanking` 통과 값만 하므로 생산 경로에서는 생기지 않음.
