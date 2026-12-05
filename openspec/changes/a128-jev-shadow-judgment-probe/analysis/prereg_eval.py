@@ -1076,6 +1076,14 @@ def d2_compare_self_test():
                     [row("CK", kr_at, "K", 0.7, "c1"), row("CU", us_at, "U", 0.7, "c2", market="US")],
                     {"c1": state("K", kr_at, [], 0.0), "c2": state("U", us_at, [], 0.0, market="US")})
         absent = os.path.join(tmp, "absent")
+        # a232: legacy 원장에 알려진 판본({None, a128-s2, a128-s3}) 밖 J2 두 행 — 어느 명령이든 집계 없이 경로 · 값 · 수로 멈춰야 함.
+        # 같은 판본의 J1 행만이면 판본 census(J2) 밖이라 지금처럼 돎.
+        legacy_new_rev = put(os.path.join(tmp, "legacy-new-rev"),
+                             legacy_rows + [row("L5", old_at, "L5", 0.9, "l5", rev="a128-s5"),
+                                            row("L6", old_at, "L6", 0.9, "l6", rev="a128-s5")], legacy_states)
+        legacy_new_rev_j1 = put(os.path.join(tmp, "legacy-new-rev-j1"),
+                                legacy_rows + [row("L7", old_at, "L7", 0.9, "l7", rev="a128-s5", q="j1_up_within_horizon")],
+                                legacy_states)
 
         def run(argv, leg=legacy, cmp=compare):
             """전역 경로를 픽스처로 바꿔 main 을 돌림. 반환: (종료 코드 또는 SystemExit 문구, stdout)."""
@@ -1182,6 +1190,18 @@ def d2_compare_self_test():
             # 인자 없는 호출(기존 소비자)은 지금처럼 라벨 전부
             assert load_ledger(compare[0])[1] == {"I": 0.5, "S": -0.5, "M": 0.25, "J": 0.125}
 
+        def l_legacy_unknown_state_rev_stops_every_command():
+            for argv in (["--window", "in-sample"], ["--calibrate-x"], ["--d2"]):
+                res, text = run(argv, leg=legacy_new_rev)
+                assert isinstance(res, str), (argv, f"종료하지 않고 rc={res} 로 집계함(legacy 판본을 섞음)")
+                for w in ("'a128-s5' 2행", legacy_new_rev[0]):
+                    assert w in res, (argv, w, res)
+                assert text == "", (argv, "종료 전에 출력함", text)
+
+        def l_legacy_known_revs_and_j1_do_not_stop():
+            res, text = run(["--d2"], leg=legacy_new_rev_j1)
+            assert res == 0 and "=== D2" in text, res
+
         def window_and_calibrate_ignore_compare():
             res, text = run(["--window", "in-sample"], cmp=(absent, absent))
             assert res == 0 and "compare" not in text, (res, text)
@@ -1193,7 +1213,8 @@ def d2_compare_self_test():
                       f_missing_state_rev, b_no_a128s3_rows, c_overlap, d_only_a128s3_and_its_state,
                       e_source_counts_line, g1_outside_window_odd_rev_does_not_stop,
                       g1_outside_window_overlap_does_not_stop, g2_source_line_counts_holes,
-                      n7_unhashable_state_rev, n1_labels_do_not_mix, window_and_calibrate_ignore_compare):
+                      n7_unhashable_state_rev, n1_labels_do_not_mix, window_and_calibrate_ignore_compare,
+                      l_legacy_unknown_state_rev_stops_every_command, l_legacy_known_revs_and_j1_do_not_stop):
             try:
                 check()
             except Exception as e:  # 시나리오별 이유를 모음 — 문구가 RED 의 증거임
