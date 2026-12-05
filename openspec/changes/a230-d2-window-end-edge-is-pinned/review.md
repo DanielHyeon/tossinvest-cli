@@ -47,3 +47,20 @@
 변이 15개 · CAUGHT 아님 0개, 실제 파일 sha 불변. base 시험 `analysis/mutation-base.out.txt` — 15 중 13 CAUGHT 아님(H 도 SURVIVED).
 불변 `analysis/invariance.out.txt` — d2_self_test 밖 AST 동일 True, 세 인자 stdout sha base = new, 입력 전후 동일, 판정 IDENTICAL.
 §2 끝의 재실행 문단은 r1 판(34723a638) 기록으로 둠.
+
+## 4. Manager 독립 검증 (2026-12-06)
+
+Manager 실측(HEAD eccbb8e62)을 종결 에이전트가 같은 명령으로 다시 돌려 일치를 확인함(같은 HEAD, 작업 트리 깨끗).
+
+| 항목 | Manager | 재실측 |
+|------|---------|--------|
+| `git diff --stat 6bd2f0e5e..HEAD` | 19 파일, `.go` 0 | `19 files changed, 621 insertions(+), 2 deletions(-)`, `.go` 0 |
+| `prereg_eval.py --self-test` | rc 0 | `self-test OK` rc=0 |
+| AST — `d2_self_test` 밖 최상위 노드 base 와 동일 | True | `outside same = True` |
+| AST — 옛 본문 58문장이 새 76문장의 앞부분 | True | `58 76 prefix = True` |
+| `openspec validate a230-… --strict` | valid | `Change 'a230-d2-window-end-edge-is-pinned' is valid` rc=0 |
+| `generate_master_tracker.py --check` | rc 0 | `[pm] hierarchy and generated trackers are current` rc=0 |
+| `check_analysis.py --change a230-…` | evidence complete | `evidence complete or diff-proven exempt` rc=0(required 0) |
+| `analysis/mutation.out.txt` 끝 줄 | 변이 15, CAUGHT 아님 0 | `변이 15개, CAUGHT 아님(SURVIVED+ERROR) 0개, 실제 파일 sha256 불변 c604fba5…7c61` |
+
+판정: 일치. `--self-test` 실행 뒤 `git status --short` 0줄.

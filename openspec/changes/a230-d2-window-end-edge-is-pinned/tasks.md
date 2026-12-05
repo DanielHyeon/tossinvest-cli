@@ -43,7 +43,8 @@
       근거: `review.md` §2(8건 전부 반영, 34723a638 · c8669aaf1).
 - [x] 4.2 gstack 리뷰 → 처분 기록.
       근거: `review.md` §3(6건 — 반영 5 · 범위 밖 기록 1).
-- [ ] 4.3 Manager 독립 검증.
+- [x] 4.3 Manager 독립 검증.
+      근거: `review.md` §4(Manager 실측을 HEAD eccbb8e62 에서 같은 명령으로 재실측 — 전부 일치).
 - [ ] 4.4 Opus 종결: origin/main 병합 → (필요 시 base 재고정) → tasks 체크 → tracker 재생성 → sdd-infra · sdd-sync → loadavg
       → `make gate CHANGE=a230-d2-window-end-edge-is-pinned` → gate 기록 → archive(`--skip-specs`) → Story 경로 · PM `--check`
       → `openspec validate --all` → push.
