@@ -11,7 +11,6 @@ from __future__ import annotations
 import contextlib
 import io
 import json
-import os
 import subprocess
 import tempfile
 import tomllib
@@ -26,17 +25,11 @@ import sdd_sync
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def environ_without_cgc() -> dict[str, str]:
-    """CGC 플래그를 뺀 현재 환경 사본을 만듦 — CGC 갈래를 끈 기본 상태에서 잼."""
-    return {key: value for key, value in os.environ.items() if key != "TOSSOS_CGC_ENABLED"}
-
-
 class SyncWithoutGBrainTest(unittest.TestCase):
     def sync_in(self, root: Path, which, ran: bool = True):
         """`.gbrain-source` 없는 임시 ROOT 에서 sync 를 돌려 (failures, 나간 명령들, 기록된 색인) 을 돌려줌."""
         probe_result = subprocess.CompletedProcess(args=[], returncode=0, stdout="", stderr="")
-        with mock.patch.dict(os.environ, environ_without_cgc(), clear=True), \
-             mock.patch.object(sdd_sync, "ROOT", root), \
+        with mock.patch.object(sdd_sync, "ROOT", root), \
              mock.patch.object(sdd_sync.shutil, "which", which), \
              mock.patch.object(sdd_sync.subprocess, "run", return_value=probe_result) as probe, \
              mock.patch.object(sdd_sync, "run", return_value=ran) as run, \

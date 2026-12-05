@@ -278,8 +278,8 @@ class SDDDoctorTests(unittest.TestCase):
         ), mock.patch("sys.stdout", new_callable=io.StringIO):
             return sdd_doctor.main()
 
-    def test_missing_codegraphcontext_is_advisory(self) -> None:
-        # a212: CGC 는 선택 계층이라 CLI 가 없어도 sdd-doctor · sdd-check 를 실패시키지 않음.
+    def test_doctor_does_not_probe_codegraphcontext(self) -> None:
+        # a228: CGC 은퇴 — doctor 는 cgc 를 탐침하지 않고, 선택 도구(WARN) 장치도 없음.
         with mock.patch("sdd_doctor.shutil.which", return_value=None), mock.patch(
             "sdd_doctor.skill_status", return_value={}
         ), mock.patch(
@@ -287,27 +287,24 @@ class SDDDoctorTests(unittest.TestCase):
             return_value={"ok": True, "detail": "available", "required": False},
         ), tempfile.TemporaryDirectory() as directory:
             result = sdd_doctor.report(self._root(Path(directory)))
-        self.assertFalse(result["tools"]["codegraphcontext"]["ok"])
-        self.assertIs(result["tools"]["codegraphcontext"].get("required"), False)
-        # 다른 필수 CLI 는 계속 필수임.
-        self.assertNotIn("required", result["tools"]["ast-grep"])
-
-    def test_an_optional_tool_failure_does_not_fail_doctor(self) -> None:
-        missing = {"ok": False, "detail": "missing; install codegraphcontext", "required": False}
-        self.assertEqual(self._main_with_tool_statuses({"codegraphcontext": missing}), 0)
+        self.assertNotIn("codegraphcontext", result["tools"])
+        self.assertIn("codegraph", result["tools"])
+        # 남은 CLI 는 모두 필수임 — 없으면 rc 를 실패시킴.
+        self.assertEqual(
+            [name for name, status in result["tools"].items() if "required" in status], []
+        )
 
     def test_missing_required_cli_still_fails_doctor(self) -> None:
         missing = {"ok": False, "detail": "missing; install ast-grep"}
         self.assertEqual(self._main_with_tool_statuses({"ast-grep": missing}), 1)
 
     def test_sync_reports_all_missing_indexers(self) -> None:
-        # CGC 를 켠 경우의 이전 동작을 고정함 — 끔이면 CGC 는 아예 검사하지 않음(a212).
+        # a228: 색인 단계는 codegraph 하나뿐임 — 옛 플래그 TOSSOS_CGC_ENABLED=1 이어도 cgc 를 부르지 않음.
         with mock.patch.dict(os.environ, {"TOSSOS_CGC_ENABLED": "1"}), mock.patch(
             "sdd_sync.shutil.which", return_value=None
         ):
             failures = sdd_sync.sync()
-        # 색인 단계는 codegraph · CGC 둘뿐이므로 실패 목록도 그 둘뿐임(a214).
-        self.assertEqual(failures, ["codegraph missing", "codegraphcontext missing"])
+        self.assertEqual(failures, ["codegraph missing"])
 
 
 if __name__ == "__main__":

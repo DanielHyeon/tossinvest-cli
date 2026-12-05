@@ -11,10 +11,15 @@
 
 ## 2. 시험(RED)
 
-- [ ] 2.1 `tools/sdd/test_sdd_sync.py`: CGC 를 켠 채 고정하던 시험을 「플래그 미설정 · `1` 둘 다 cgc 0 · 출력 · failures · successes 에 CGC 없음(full 포함)」 으로 바꾼다.
-- [ ] 2.2 `tools/sdd-history/test_sdd_history.py`: `refresh()` 가 플래그 `1` 이어도 cgc 를 안 부르고 codegraph sync 는 부른다.
-- [ ] 2.3 `tools/sdd/test_sdd_doctor.py` · `test_index_freshness.py` · `test_sdd_without_gbrain.py`: doctor 결과에 codegraphcontext 키 없음, freshness 가 CGC 경고 없음. CGC 전용 시험(선택 도구 WARN 등)은 삭제.
-- [ ] 2.4 RED 원문 `analysis/red.out.txt`(바뀐 시험이 현재 코드에서 실패함을 보임).
+- [x] 2.1 `tools/sdd/test_sdd_sync.py`: CGC 를 켠 채 고정하던 시험을 「플래그 미설정 · `1` 둘 다 cgc 0 · 출력 · failures · successes 에 CGC 없음(full 포함)」 으로 바꾼다.
+  — `CodeGraphContextRetiredTest` 4 시험(플래그 None · `1` × full False · True, cgc CLI 없음, codegraph 실패 · 없음 갈래 유지).
+- [x] 2.2 `tools/sdd-history/test_sdd_history.py`: `refresh()` 가 플래그 `1` 이어도 cgc 를 안 부르고 codegraph sync 는 부른다.
+  — `test_refresh_never_sends_codegraphcontext_even_with_the_old_flag`(None · `1` → `[["codegraph","sync",".","--quiet"]]` 만).
+- [x] 2.3 `tools/sdd/test_sdd_doctor.py` · `test_index_freshness.py` · `test_sdd_without_gbrain.py`: doctor 결과에 codegraphcontext 키 없음, freshness 가 CGC 경고 없음. CGC 전용 시험(선택 도구 WARN 등)은 삭제.
+  — doctor: `test_missing_codegraphcontext_is_advisory` → `test_doctor_does_not_probe_codegraphcontext`, `test_an_optional_tool_failure_does_not_fail_doctor` 삭제, `test_sync_reports_all_missing_indexers` 기대 `["codegraph missing"]`(플래그 `1`).
+    freshness: 두 시험이 경고 없음 · 옛 CGC 기록 무시 · `check()` 는 errors 만. without_gbrain: CGC 플래그 사본 `environ_without_cgc` 삭제(무관해짐).
+- [x] 2.4 RED 원문 `analysis/red.out.txt`(바뀐 시험이 현재 코드에서 실패함을 보임).
+  — `tools/sdd` Ran 101 · FAILED (failures=10) rc 1, `tools/sdd-history` Ran 47 · FAILED (failures=1) rc 1.
 
 ## 3. 구현(GREEN)
 

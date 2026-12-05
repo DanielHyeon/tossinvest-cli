@@ -1,0 +1,160 @@
+# a228 RED — 생산 코드 편집 전(HEAD 124c27440 + 시험 편집만), 2026-12-05T20:51:09+09:00, Python 3.12.3
+# 바뀐 시험 파일: tools/sdd/test_sdd_sync.py · test_sdd_doctor.py · test_index_freshness.py · test_sdd_without_gbrain.py, tools/sdd-history/test_sdd_history.py
+# 주: test_missing_hard_index_fails_without_any_advisory_warning 의 RED 는 check() 반환 모양 때문임 — 현재 코드는 (errors, warnings) 튜플을 돌려주므로
+#     시험이 기대하는 errors 목록(advisory 장치 삭제 뒤의 반환)과 다름. CGC 경고 자체의 RED 는 바로 아래 test_recorded_hard_index_passes_and_prints_no_warning 이 보임.
+# 주: test_sdd_without_gbrain.py 는 CGC 플래그 사본(environ_without_cgc)만 지웠으므로 현재 코드에서도 통과함(RED 대상 아님).
+$ python3 -m unittest discover -s tools/sdd -p 'test_*.py'
+....................................................F.F............F...........F.FFFFFF.................
+======================================================================
+FAIL: test_missing_hard_index_fails_without_any_advisory_warning (test_index_freshness.IndexFreshnessTests.test_missing_hard_index_fails_without_any_advisory_warning)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/daniel/tossos-work/a228/tools/sdd/test_index_freshness.py", line 30, in test_missing_hard_index_fails_without_any_advisory_warning
+    self.assertTrue(any("CodeGraph" in error for error in errors))
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_recorded_hard_index_passes_and_prints_no_warning (test_index_freshness.IndexFreshnessTests.test_recorded_hard_index_passes_and_prints_no_warning)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/daniel/tossos-work/a228/tools/sdd/test_index_freshness.py", line 52, in test_recorded_hard_index_passes_and_prints_no_warning
+    self.assertEqual(freshness.check(root, state), [])
+AssertionError: ([], ['codegraphcontext advisory index is missing or stale']) != []
+
+======================================================================
+FAIL: test_doctor_does_not_probe_codegraphcontext (test_sdd_doctor.SDDDoctorTests.test_doctor_does_not_probe_codegraphcontext)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/daniel/tossos-work/a228/tools/sdd/test_sdd_doctor.py", line 290, in test_doctor_does_not_probe_codegraphcontext
+    self.assertNotIn("codegraphcontext", result["tools"])
+AssertionError: 'codegraphcontext' unexpectedly found in {'rtk': {'ok': False, 'detail': 'missing; install rtk'}, 'openspec': {'ok': False, 'detail': 'missing; install openspec'}, 'codegraph': {'ok': False, 'detail': 'missing; install codegraph'}, 'codegraphcontext': {'ok': False, 'detail': 'missing; install codegraphcontext', 'required': False}, 'create-context-graph': {'ok': False, 'detail': 'missing; install create-context-graph'}, 'ast-grep': {'ok': False, 'detail': 'missing; install ast-grep'}, 'docker': {'ok': False, 'detail': 'missing; install docker'}}
+
+======================================================================
+FAIL: test_sync_reports_all_missing_indexers (test_sdd_doctor.SDDDoctorTests.test_sync_reports_all_missing_indexers)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/daniel/tossos-work/a228/tools/sdd/test_sdd_doctor.py", line 307, in test_sync_reports_all_missing_indexers
+    self.assertEqual(failures, ["codegraph missing"])
+AssertionError: Lists differ: ['codegraph missing', 'codegraphcontext missing'] != ['codegraph missing']
+
+First list contains 1 additional elements.
+First extra element 1:
+'codegraphcontext missing'
+
+- ['codegraph missing', 'codegraphcontext missing']
++ ['codegraph missing']
+
+======================================================================
+FAIL: test_a_missing_codegraph_cli_is_still_a_failure (test_sdd_sync.CodeGraphContextRetiredTest.test_a_missing_codegraph_cli_is_still_a_failure)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/daniel/tossos-work/a228/tools/sdd/test_sdd_sync.py", line 91, in test_a_missing_codegraph_cli_is_still_a_failure
+    self.assertEqual(failures, ["codegraph missing"])
+AssertionError: Lists differ: ['codegraph missing', 'codegraphcontext missing'] != ['codegraph missing']
+
+First list contains 1 additional elements.
+First extra element 1:
+'codegraphcontext missing'
+
+- ['codegraph missing', 'codegraphcontext missing']
++ ['codegraph missing']
+
+======================================================================
+FAIL: test_a_missing_codegraphcontext_cli_is_not_a_failure (test_sdd_sync.CodeGraphContextRetiredTest.test_a_missing_codegraphcontext_cli_is_not_a_failure) (flag='1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/daniel/tossos-work/a228/tools/sdd/test_sdd_sync.py", line 80, in test_a_missing_codegraphcontext_cli_is_not_a_failure
+    self.assertEqual(failures, [])
+AssertionError: Lists differ: ['codegraphcontext missing'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'codegraphcontext missing'
+
+- ['codegraphcontext missing']
++ []
+
+======================================================================
+FAIL: test_no_codegraphcontext_command_runs_with_or_without_the_old_flag (test_sdd_sync.CodeGraphContextRetiredTest.test_no_codegraphcontext_command_runs_with_or_without_the_old_flag) (flag=None, full=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/daniel/tossos-work/a228/tools/sdd/test_sdd_sync.py", line 71, in test_no_codegraphcontext_command_runs_with_or_without_the_old_flag
+    self.assertNotIn("codegraphcontext", printed.lower())
+AssertionError: 'codegraphcontext' unexpectedly found in 'codegraphcontext: 건너뜀 — tossos_cgc_enabled≠1(docs/workflow.md 「codegraphcontext 현재 상태」)\n'
+
+======================================================================
+FAIL: test_no_codegraphcontext_command_runs_with_or_without_the_old_flag (test_sdd_sync.CodeGraphContextRetiredTest.test_no_codegraphcontext_command_runs_with_or_without_the_old_flag) (flag=None, full=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/daniel/tossos-work/a228/tools/sdd/test_sdd_sync.py", line 71, in test_no_codegraphcontext_command_runs_with_or_without_the_old_flag
+    self.assertNotIn("codegraphcontext", printed.lower())
+AssertionError: 'codegraphcontext' unexpectedly found in 'codegraphcontext: 건너뜀 — tossos_cgc_enabled≠1(docs/workflow.md 「codegraphcontext 현재 상태」)\n'
+
+======================================================================
+FAIL: test_no_codegraphcontext_command_runs_with_or_without_the_old_flag (test_sdd_sync.CodeGraphContextRetiredTest.test_no_codegraphcontext_command_runs_with_or_without_the_old_flag) (flag='1', full=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/daniel/tossos-work/a228/tools/sdd/test_sdd_sync.py", line 60, in test_no_codegraphcontext_command_runs_with_or_without_the_old_flag
+    self.assertEqual(
+AssertionError: Lists differ: [['codegraphcontext', 'stats', '.'], ['cod[37 chars]et']] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+['codegraphcontext', 'stats', '.']
+
++ []
+- [['codegraphcontext', 'stats', '.'],
+-  ['codegraphcontext', 'update', '.', '--quiet']] : 은퇴한 CGC 에 명령이 나갔다
+
+======================================================================
+FAIL: test_no_codegraphcontext_command_runs_with_or_without_the_old_flag (test_sdd_sync.CodeGraphContextRetiredTest.test_no_codegraphcontext_command_runs_with_or_without_the_old_flag) (flag='1', full=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/daniel/tossos-work/a228/tools/sdd/test_sdd_sync.py", line 60, in test_no_codegraphcontext_command_runs_with_or_without_the_old_flag
+    self.assertEqual(
+AssertionError: Lists differ: [['codegraphcontext', 'stats', '.'], ['cod[36 chars]ce']] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+['codegraphcontext', 'stats', '.']
+
++ []
+- [['codegraphcontext', 'stats', '.'],
+-  ['codegraphcontext', 'index', '.', '--force']] : 은퇴한 CGC 에 명령이 나갔다
+
+----------------------------------------------------------------------
+Ran 101 tests in 19.056s
+
+FAILED (failures=10)
+rc=1
+
+$ python3 -m unittest discover -s tools/sdd-history -p 'test_*.py'
+...............................[sdd-hook] warning: offline
+...[commit-event] warning: offline
+..[context-graph] CCG adapter failed; its checkpoint was not advanced
+......F....
+======================================================================
+FAIL: test_refresh_never_sends_codegraphcontext_even_with_the_old_flag (test_sdd_history.EventTests.test_refresh_never_sends_codegraphcontext_even_with_the_old_flag) (flag='1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/daniel/tossos-work/a228/tools/sdd-history/test_sdd_history.py", line 302, in test_refresh_never_sends_codegraphcontext_even_with_the_old_flag
+    self.assertEqual(
+AssertionError: Lists differ: [['co[19 chars].', '--quiet'], ['codegraphcontext', 'update', '.', '--quiet']] != [['co[19 chars].', '--quiet']]
+
+First list contains 1 additional elements.
+First extra element 1:
+['codegraphcontext', 'update', '.', '--quiet']
+
+- [['codegraph', 'sync', '.', '--quiet'],
+?                                       ^
+
++ [['codegraph', 'sync', '.', '--quiet']]
+?                                       ^
+
+-  ['codegraphcontext', 'update', '.', '--quiet']]
+
+----------------------------------------------------------------------
+Ran 47 tests in 9.229s
+
+FAILED (failures=1)
+rc=1
