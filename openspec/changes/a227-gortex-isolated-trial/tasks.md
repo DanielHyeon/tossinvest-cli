@@ -37,3 +37,14 @@
 
 - [ ] 5.1 착지 기록(필요 시) → 완료 게이트 → archive(`--skip-specs`) → Story 경로 · PM sync → `openspec validate --all` → push. Manager main 병합.
 - [ ] 5.2 `/home/daniel/a227-gortex` 처분은 사용자 결정 뒤(채택이면 유지, 아니면 삭제 — 삭제는 승인 뒤).
+
+## 6. v4 — CGC 기준선(사용자 「1번으로 진행해」 2026-12-05, cgc 실행 승인 포함; design D8 ~ D11)
+
+- [ ] 6.1 Manager OpenSpec v4(design D8 ~ D11 · tasks 6) → freeze 리뷰(≤ 2 라운드, 브리프에 「사용자 원문 질문과 판정 기준이 맞는가」).
+- [ ] 6.2 공유 DB · cgc 프로세스 사전 점검(D8, 메타데이터만) → `analysis/install/cgc-pre.txt`.
+- [ ] 6.3 CGC 측정 사본 · 래퍼 · env(D8) · 격리 단언 + 백엔드 · 빈 HOME 단언 → `analysis/install/cgc-smoke.txt`. 하나라도 실패하면 멈춤.
+- [ ] 6.4 CGC 색인(D9, `/usr/bin/time -v`) · 완료 판정 → `analysis/measure/cgc-index.txt`.
+- [ ] 6.5 `query_cgc.py` 질의 → `analysis/measure/cgc.jsonl`, 지표(D10)에 CGC 열 추가 · 범주별 손 확인 → `analysis/measure/`.
+- [ ] 6.6 공유 DB · cgc 프로세스 사후 점검 + V6 쓸기 → `analysis/install/cgc-post.txt`.
+- [ ] 6.7 `analysis/report.md` v4 절: D11 판정 · 수치(판 · SHA) · 참고 칸 · 사용자 결정 선택지.
+- [ ] 6.8 구현 적대 리뷰(v4 범위 + r1 P3 7 처분) → gstack review → Manager 독립 검증(CGC 수치 표본 재계산).

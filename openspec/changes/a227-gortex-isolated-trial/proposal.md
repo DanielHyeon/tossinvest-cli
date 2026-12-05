@@ -12,6 +12,8 @@ SDD 4단계 「관련 문맥 · 누락 후보」 슬롯은 CodeGraphContext(CGC)
 - 설치 · init 없이 embedded MCP 를 띄울 수 있다.
 - 위험: v0.64.12 의 embedded stdio 는 operator 자세라 `.git` · 에이전트 설정을 지키는 쓰기 가드가 적용되지 않는다. 그래서 쓰기 도구 차단이 필수다.
 
+**v4 확장(2026-12-05):** 원 요청은 CGC 대비 비교였는데 v3 측정은 CodeGraph 대비였다(Manager 설계 오류). 사용자 「CodegraphContext와 비교 하라고 했던건데」 → 재질의 → **「1번으로 진행해」(cgc 를 격리 HOME · 새 Kùzu DB 로 측정, cgc 실행 승인)**. 판정 기준선을 CGC 0.6.13 으로 다시 등록한다(design D8 ~ D11). 공유 DB `~/.codegraphcontext/global` 은 열지도 쓰지도 않는다.
+
 ## What Changes
 
 - 저장소 밖 전용 디렉터리 `/home/daniel/a227-gortex` 에 Gortex v0.64.12 를 격리해 둔다. 실행은 bwrap `--unshare-all`(네트워크 · PID · IPC 분리)로 하고, 필요한 경로만 읽기 전용으로 연다(소켓 · `$HOME` 비노출, design D1 · V2 · V6). `env -i` 로 환경을 비운다. 읽기 도구 allowlist 만 쓰고 install · init · daemon 은 쓰지 않는다.

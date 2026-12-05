@@ -1,4 +1,4 @@
-# a227 Design (v3 — freeze r1 · r2 처분 반영)
+# a227 Design (v4 — v3 freeze r1 · r2 처분 + CGC 기준선 확장)
 
 근거: `analysis/evidence.md`(1단계, 설치 0) · `analysis/review/freeze-r1.md`. 사용자 승인 「1번 승인 Gortex」(2026-12-05).
 **design 이 evidence 의 「3단계 격리 설치 절차 초안」 보다 우선한다.** 초안과 다르면 이 문서를 따른다(초안의 3-2 clone · 3-3 config · 3-4 래퍼는 아래로 대체됨).
@@ -108,3 +108,60 @@
   - `tar` 판정: 항목 유형이 일반 파일 · 디렉터리뿐이고, 링크 · 절대경로 · `..` 이 0 이어야 한다.
   - `/usr/bin/time -v` 는 래퍼 **안**에서 gortex 를 감싼다.
   - `get_call_chain` 을 쓰면 depth · limit 값을 기록한다.
+
+## v4 — CGC 기준선 확장 (2026-12-05, 사용자 「1번으로 진행해」)
+
+**왜:** 사용자 원문 요청은 「codegraphcontext 대신 Gortex 사용을 검토 해줘」 이다. 그런데 v3 의 D7 은 기준선을 CodeGraph 1.6.7 로 잡았다(Manager 설계 오류 — `analysis/report.md` 정정 절). 사용자는 「CodegraphContext와 비교 하라고 했던건데」 라고 지적했고, 재질의 1번(CGC 를 격리 HOME · 새 DB 로 측정, **cgc 실행 승인 포함**)을 골랐다. v4 는 **질문의 대상인 CGC 를 기준선으로** 다시 판정한다. 아래 D8 ~ D11 이 v4 범위다. v3 의 D1 ~ D7 · V1 ~ V7 측정값과 원문은 그대로 두고 참고 칸으로 남긴다.
+
+**근거(Manager 실측, 2026-12-05, 설치본 `~/.local/share/uv/tools/codegraphcontext` — 소스 읽기만 했고 실행은 안 함):**
+- cgc `0.6.13`(`cgc --version`), Python 3.14.5(uv).
+- 내장 백엔드: `kuzu` 0.11.3 · `falkordb`/`falkordblite` · `ladybug`.
+- 설정 디렉터리는 `cli/config_manager.py:69-70` `CONFIG_DIR = Path.home() / ".codegraphcontext"`, `CONFIG_FILE = CONFIG_DIR / ".env"` 이다. 백엔드 선택은 `core/__init__.py:164` 로, `CGC_RUNTIME_DB_TYPE` 이 있으면 그것을, 없으면 `DEFAULT_DATABASE` 를 쓴다. `kuzudb` 를 명시하면 Kùzu 로 고정된다(`:168-180`).
+- 로컬(저장소) `.env` 는 per-repo 모드이거나 `CGC_LOAD_PROJECT_ENV=1` 일 때만 읽는다(`config_manager.py:354-401`).
+- 네트워크를 쓰는 코드는 `core/bundle_registry.py` · `cli/registry_commands.py` · `viz/server.py` 뿐이다(`requests` grep). 색인 · `analyze` 경로에는 없다.
+- SCIP 색인은 기본 꺼짐(`config_manager.py:111-114` `SCIP_INDEXER=false`)이고 `scip-go` 는 설치돼 있지 않다.
+- 공유 DB `~/.codegraphcontext/global`(WORKFLOW 「CodeGraphContext 현재 상태」 — 공유 · 고장 · 복구는 사람 결정)은 **어떤 단계도 열거나 쓰지 않는다.**
+
+- **D8 CGC 격리 실행.**
+  - **래퍼:** v3 D1 · V2 · V6 래퍼를 그대로 쓴다(`--unshare-all --new-session --die-with-parent`, 필요한 경로만 바인드, 끝에 `--remount-ro /`).
+  - **더해서 읽기 전용으로 여는 것:** `~/.local/share/uv/tools/codegraphcontext` · `~/.local/share/uv/python/cpython-3.14.5-linux-x86_64-gnu`(심링크를 따라간 실제 경로 — 실측해 기록).
+  - **래퍼 안 `HOME`:** `$ISO/cgc/home`(쓰기 가능, 빈 채로 시작)이다. 진짜 `~/.codegraphcontext` · `~/.local/bin` · 그 밖의 `$HOME` 은 보이지 않는다.
+  - **env:** `env -i` 로 비운다. 넣는 변수는 `HOME`, `PATH`(cgc 의 venv `bin` 과 `/usr/bin`), `DEFAULT_DATABASE=kuzudb`, `CGC_RUNTIME_DB_TYPE=kuzudb`, `SCIP_INDEXER=false`, `CGC_LOAD_PROJECT_ENV` 미설정, `LANG=C.UTF-8` 이다. Kùzu DB 경로 변수는 v0.6.13 소스에서 이름을 찾아 `$ISO/cgc/home` 아래로 명시하고 인용한다.
+  - **측정 사본:** `$ISO/cgc/snap/TossOS` 에 v3 와 같은 base(`analysis/base-commit.txt`)를 새로 `git archive` 해서 만든다. Gortex 사본(`$ISO/snap`)은 재사용하지 않는다(`.gortex.yaml` · git init 흔적 오염 방지). 사본에 `.env` 가 0 개인지 단언한다.
+  - **단언:**
+    - 래퍼 안에서 `ls -la $HOME`(빈 디렉터리)와, 진짜 `~/.codegraphcontext` 경로의 부재(`test ! -e /home/daniel/.codegraphcontext`)를 확인한다.
+    - v3 격리 단언(소켓 0 · IP 리터럴 연결 실패 · PID ≤ 10 · `/proc/self/fd`)을 다시 돌린다.
+    - `cgc` 실행 뒤 `$ISO/cgc/home` 아래에 Kùzu DB 가 생겼는지, 그리고 선택된 백엔드 로그 줄(「Using KùzuDB (explicit)」)을 원문으로 남긴다.
+  - **공유 DB 무변경 점검(래퍼 밖, 읽기만):**
+    - 사전 · 사후에 `find ~/.codegraphcontext -xdev -printf '%T@ %s %p\n' | sort` 를 비교한다. 메타데이터만 보고 **파일 내용은 열지 않는다**(`.env` · `relate-auth.env` 포함).
+    - `pgrep -af 'cgc|codegraphcontext'` 를 사전 · 사후 비교한다. 다른 세션의 cgc 프로세스가 원래 있으면 기록만 하고 건드리지 않는다.
+    - 차이가 나면 멈춘다. 단, 다른 세션 cgc 의 정상 동작으로 설명되는 변화는 원인을 기록하고 Manager 에 보고한다.
+  - **허용 쓰기(V6 쓸기 목록에 더함):** `$ISO/cgc/`. 래퍼 밖에서 cgc 를 부르는 단계는 없다.
+- **D9 CGC 색인 · 질의.**
+  - **모드:** 기본 tree-sitter(`SCIP_INDEXER=false`)만 잰다. TossOS 가 CGC 를 쓰던 모드가 그것이다(SCIP 는 `scip-go` 설치가 필요한데, 외부 도구 도입은 사람 승인 사항이라 범위 밖 — 보고서에 「SCIP 모드 미측정」 으로 적는다).
+  - **색인:** `cgc index <사본>`(정확한 하위 명령 · 플래그는 v0.6.13 `--help` 원문으로 기록)을 `/usr/bin/time -v` 로 감싸 잰다.
+  - **완료 판정:**
+    - rc 0 이어야 한다.
+    - 그래프의 Go 파일 노드 수를 사본의 `.go` 파일 수(cgc 기본 `IGNORE_DIRS` 적용 뒤)와 대조한다. 차이가 1% 를 넘으면 「미완료」 다.
+    - 파서 오류 줄 수를 원문으로 남긴다.
+  - **질의:** 이름 충돌을 파일 · 줄로 가를 수 있는 Cypher 질의(`cgc query` 또는 `analyze callers|calls` — 둘 중 파일 경로 · 줄을 돌려주는 쪽)를 쓴다. 질의 문자열을 하네스(`query_cgc.py`)에 둔다. 출처 등급이 없으므로 모든 엣지를 「tree-sitter 이름 해소」 로 기록한다.
+  - **이름 정규화:** v3 D5 의 정규화 규칙을 재사용한다. CGC 의 Go 메서드 · 함수 리터럴 · 수신자 표기 규칙은 실측해 하네스 주석에 적는다. 정규화 실패는 CGC 의 FN 으로 센다(V5, 보수 방향).
+- **D10 지표.**
+  - v3 D6 그대로다. 같은 정답 세트(`analysis/measure/` 의 정답 · `sample.json` — 다시 만들지 않는다)에 CGC 열을 더한다.
+  - 판정 칸은 v3 D7 과 같다: 구성 (A) 무태그 + 시험 포함, 관계는 호출자. CGC 는 빌드 태그를 모르므로 구성 밖 파일에서 나온 출력은 v3 규칙대로 정밀도 분모에서 빼고 따로 센다.
+  - 비용(벽시계 · 최대 RSS · 디스크)을 Gortex · CodeGraph 와 같은 표에 낸다.
+- **D11 판정 기준 — 사전 등록(CGC 측정 전 고정. Gortex · CodeGraph 수치는 이미 공개돼 있다는 점을 기록함).**
+  - **질문:** 「CGC 대신 Gortex 를 쓸 만한가」. 비교 대상은 Gortex v0.64.12 typecheck 판정 칸(이미 측정됨: 재현율 0.9961 = 256/257, 정밀도 0.892 = 256/287)과 CGC 0.6.13 tree-sitter 판정 칸이다.
+  - Gortex 가 「CGC 자리를 대신할 가치 있음」 은 아래 넷을 모두 만족할 때다.
+    1. Gortex 판정 칸 호출자 미시 재현율 ≥ CGC 의 값.
+    2. Gortex 판정 칸 정밀도 ≥ CGC 의 값.
+    3. CGC 가 놓치고 Gortex 가 찾은 정적 정답 호출자 엣지가 10 개 이상이고, 서로 다른 피호출 함수 3 개 이상에 걸친다.
+    4. CGC 측정이 「완료」(D9)이고, D8 공유 DB 무변경 점검과 격리 단언을 통과한다. 공유 DB 점검이 실패하면 판정 전에 멈춘다.
+  - **결과 문구:** 넷 다 만족하면 「Gortex 가 CGC 보다 나음 — 대체 change 를 열 가치 있음」, 아니면 「대체 이득 낮음」 이다. CGC 가 「미완료」 면 「측정 불가」 다.
+  - **참고로 함께 낸다(판정 아님):** 기존 D7 결과(Gortex vs CodeGraph — 「가치 낮음」)와 CGC vs CodeGraph(CodeGraph 가 놓치고 CGC 가 찾은 정적 엣지 수 = CGC 슬롯 자체의 기여)다. 사용자는 이것으로 「대체」 · 「보류」 · 「CGC 무대체 은퇴」 를 고른다.
+  - 최종 결정은 사용자가 한다.
+
+**v4 위험**
+- CGC 는 tree-sitter 이름 해소라, 동명 함수에 대해 FP 가 많을 수 있다. 그것은 측정 대상이지 하네스 결함이 아니다. 하네스 결함과 가르기 위해 FP 범주별 3 건을 손으로 확인한다.
+- `cgc index` 가 사본 안에 프로젝트 설정 디렉터리를 만들 수 있다(`cli/project_config.py:37-40`). 사본이라 허용하되 기록한다.
+- 다른 프로젝트 세션이 공유 DB 를 쓰는 중이면 사전 · 사후 메타데이터가 바뀔 수 있다. 원인을 프로세스 목록으로 가르고, 가를 수 없으면 「판정 보류」 로 Manager 에 보고한다.
