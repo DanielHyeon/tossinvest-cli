@@ -55,12 +55,12 @@ REQUIRED_SECTIONS = (
 # 절 제목만 보면 제목은 남기고 알맹이만 지우는 편집을 놓친다.
 # 그래서 각 단계를 실제로 지탱하는 문구도 함께 본다.
 REQUIRED_PHRASES = (
-    # 5단계 증거 조정의 산출물 — 2026-08-02 이후 실제로 생산이 멈춘 자리다.
+    # 4단계 증거 조정(a228 전에는 5단계)의 산출물 — 2026-08-02 이후 실제로 생산이 멈춘 자리다.
     "analysis/code-context/",
     "evidence-reconciliation.md",
     # 2단계에서 구현 기준 commit 을 고정하는 도구.
     "capture_change_base.py",
-    # 6단계 면제는 gate 가 문자열로 검사한다. 형식이 바뀌면 면제가 조용히 죽는다.
+    # 5단계(함수 내부 증거, a228 전에는 6단계) 면제는 gate 가 문자열로 검사한다. 형식이 바뀌면 면제가 조용히 죽는다.
     "Function Logic Map: not-applicable",
     # PM 1:1 계약의 fail-closed 항목.
     "bootstrap allowlist",

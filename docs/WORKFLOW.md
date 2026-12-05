@@ -35,7 +35,6 @@
 | 함수 내부 분기·side effect | 현재 HEAD + Go AST + Function Logic Map                 |
 | 브로커 실제 동작            | 공식 API 응답 fixture + 사람 승인 실계좌 검증 기록      |
 | 배포·완료 가능 여부        | 범위별 검증 결과 + gstack review + Manager 독립 검증; 전체 gate는 해당 작업에서 명시 요청 시 |
-| 관련 문맥 후보              | CodeGraphContext — **선택**, 현재 미가동(「CodeGraphContext 현재 상태」 참고) |
 | 과거 학습                   | 파일 기억(episodic 원문) · ai-memory(단기 · 자동 기록 · 이어받기) · Hindsight(bank `tossos-dev-episodes`, 장기 기억 — 검증된 교훈을 change 종결 때 retain) — 모두 advisory |
 | 에이전트·change 관계       | SDD Control Graph/Create Context Graph — advisory only |
 
@@ -48,7 +47,6 @@
 | ------------------- | -------------------------------------- | --------------------------------------------------- |
 | 계약                | OpenSpec                               | proposal/design/spec delta/tasks/review             |
 | hard evidence       | CodeGraph + 현재 HEAD                  | definition, callers, callees, impact                |
-| supporting evidence | CodeGraphContext — **선택**, 현재 미가동 | 문맥 확장과 누락 후보(「CodeGraphContext 현재 상태」 참고) |
 | 함수 내부           | Go AST + ast-grep + Function Logic Map | 분기, early return, mutation, side effect, fallback |
 | 실행                | Superpowers                            | RED → GREEN → REFACTOR → VERIFY                  |
 | 게이트              | gstack + Makefile                      | plan/code/security/QA review와 자동 완료 조건       |
@@ -63,7 +61,7 @@ TypeDB database, Neo4j source는 TossOS namespace로 분리한다. Python AST �
 ### SDD 4계층 앵커
 
 - **계약(OpenSpec)**: scope, non-goals, acceptance criteria, design을 구현 전에 고정한다.
-- **증거(CodeGraph + CodeGraphContext + Function Logic Map)**: 현재 코드의 함수 간 구조와
+- **증거(CodeGraph + Function Logic Map)**: 현재 코드의 함수 간 구조와
   함수 내부 실제 분기를 분리해 검증한다.
 - **실행(Superpowers TDD)**: RED → GREEN → REFACTOR → VERIFY를 순서대로 수행한다.
 - **게이트(gstack + Makefile)**: review, security, QA와 자동 검사를 통과한 변경만
@@ -90,33 +88,25 @@ TypeDB database, Neo4j source는 TossOS namespace로 분리한다. Python AST �
    구현 전 commit을 고정하고 proposal-freeze 리뷰를 `review.md`에 기록한다.
 3. **CodeGraph hard evidence**: `make sdd-sync` 후 대상 symbol의 definition, callers,
    callees, impact, test/config binding을 현재 HEAD와 함께 확인한다.
-4. **CodeGraphContext supporting evidence**: 관련 문맥과 누락 후보를 찾는다. 이 결과는
-   코드 변경 권한이 아니며 hard evidence를 대체하지 않는다.
-   **선택(a212)** — 있으면 쓰고, 없으면 change 마다 사유 한 줄로 갈음한다. 현재는 공유 DB 고장으로 미가동이라
-   `not-applicable: CGC 미가동(2026-12-02)` 한 줄이다(「CodeGraphContext 현재 상태」).
-5. **증거 조정**: 두 도구와 현재 HEAD의 일치·불일치를
-   `analysis/code-context/codegraph-baseline.md`,
-   `codegraphcontext-context.md`, `evidence-reconciliation.md`에 기록한다.
+4. **증거 조정**: CodeGraph와 현재 HEAD의 일치·불일치를
+   `analysis/code-context/codegraph-baseline.md`, `evidence-reconciliation.md`에 기록한다.
    불일치는 현재 HEAD와 테스트로 해소하기 전까지 편집을 차단한다.
-   CGC 를 쓰지 않는 change(선택, 현재 미가동 — 「CodeGraphContext 현재 상태」)는 `codegraphcontext-context.md` 를 만들지 않고
-   `evidence-reconciliation.md` 에 CodeGraphContext 몫으로 `not-applicable: CGC 미가동(2026-12-02)` 한 줄을
-   적는다 — CodeGraph 와 현재 HEAD 대조는 그대로 한다.
-6. **함수 내부 증거**: 기존 함수 내부 편집이면 Go AST·ast-grep·Function Logic Map·
+5. **함수 내부 증거**: 기존 함수 내부 편집이면 Go AST·ast-grep·Function Logic Map·
    Branch Test Map을 먼저 작성한다. High-risk 함수는 면제할 수 없다.
-7. **Pre-Edit Gate**: 대상 심볼, 호출부, 기존 테스트, 불변식, 실패 테스트, rollback과
+6. **Pre-Edit Gate**: 대상 심볼, 호출부, 기존 테스트, 불변식, 실패 테스트, rollback과
    설정 영향 선언을 기록하고 통과한 뒤 production 파일을 편집한다.
-8. **Superpowers TDD**: RED → GREEN 최소 구현 → REFACTOR → VERIFY 순서를 지킨다.
+7. **Superpowers TDD**: RED → GREEN 최소 구현 → REFACTOR → VERIFY 순서를 지킨다.
    각 task 체크는 산출물 커밋과 같은 커밋에서 수행한다.
-9. **영향 범위 검증과 독립 리뷰**: 영향 파일·호출자·불변식을 매핑하고 관련 시험을
+8. **영향 범위 검증과 독립 리뷰**: 영향 파일·호출자·불변식을 매핑하고 관련 시험을
    선택해 실행한다. 선택 이유와 실행하지 않은 범위를 기록하고 Manager가 결과를 재검증한다.
    High-risk도 관련 race/crash/변이 시험은 필요한 경우 선택하며 전 범위로 자동 확장하지 않는다.
    전체 시험·전체 gate는 사용자가 해당 작업에서 명시 요청할 때만 실행한다. 다른 작업에서
    받은 이전 승인은 재사용하지 않는다. 같은 작업의 후속 범위 제한은 이전 전체시험 요청보다
    우선하며, 일반적인 검증·완료·커밋·푸시 요청을 전체시험 요청으로 해석하지 않는다.
-10. **확정과 PM 동기화**: 해당 change의 완료 조건을 충족한 후 정식 절차로 OpenSpec을 archive하고,
-    Story 경로와 파생 상태를 갱신한 뒤 PM generator/check를 통과시킨다. archive와 PM sync
-    전에는 change를 완료로 보고하지 않는다.
-11. **학습 유지**: 승인·테스트·리뷰와 merge 또는 deploy 근거가 있는 학습만 episodic으로
+9. **확정과 PM 동기화**: 해당 change의 완료 조건을 충족한 후 정식 절차로 OpenSpec을 archive하고,
+   Story 경로와 파생 상태를 갱신한 뒤 PM generator/check를 통과시킨다. archive와 PM sync
+   전에는 change를 완료로 보고하지 않는다.
+10. **학습 유지**: 승인·테스트·리뷰와 merge 또는 deploy 근거가 있는 학습만 episodic으로
     retain하고, 반복 검증된 내용만 canonical로 승격한다.
 
 ### READY 판정
@@ -143,19 +133,12 @@ codegraph context <symbol>
 codegraph callers <symbol>
 codegraph callees <symbol>
 codegraph impact <symbol>
-
-codegraphcontext update . --quiet
-codegraphcontext report .
 ```
 
-CGC 미가동 동안 위 `codegraphcontext` 명령은 직접 실행 · 설치하지 않는다(「CodeGraphContext 현재 상태」).
 `codegraph affected` 는 시험 선택에 쓰지 않는다 — 근거 `.claude/CLAUDE.md` 하네스 주석.
 
-CodeGraph와 현재 HEAD가 다르면 인덱스를 갱신하고 파일을 직접 읽는다. CodeGraphContext 결과만으로
-production 편집을 허용하지 않는다.
-
-두 증거 계층의 결론이 다르면 그 차이를 숨기지 않는다. 변경마다
-`analysis/code-context/`의 세 파일에 질의, 기준 commit, 확인한 파일·심볼, 불일치,
+CodeGraph와 현재 HEAD가 다르면 인덱스를 갱신하고 파일을 직접 읽으며, 그 차이를 숨기지 않는다. 변경마다
+`analysis/code-context/`의 두 파일에 질의, 기준 commit, 확인한 파일·심볼, 불일치,
 현재 HEAD로 내린 결론을 남긴다. 단순 문서·신규 leaf처럼 코드 구조 질의가 의미 없는 경우에도
 `evidence-reconciliation.md`에 `not-applicable` 사유와 확인한 변경 표면을 기록한다.
 
@@ -300,7 +283,7 @@ FAIL 이다. **더는 거부하지 않는 것**은 닫는 change 가 아닌 chan
 ### 단계별 강제 지점 — 무엇이 기계 검사이고 무엇이 규율인가
 
 게이트가 보지 않는 단계는 **조용히 사라진다**. 2026-07-31 개정 4가 무관한 커밋에 삭제된 뒤
-6주 동안 아무도 몰랐고, 5단계 증거 조정 산출물은 2026-08-02 이후 한 건도 생산되지 않았다.
+6주 동안 아무도 몰랐고, 증거 조정(지금 4단계) 산출물은 2026-08-02 이후 한 건도 생산되지 않았다.
 그러니 각 단계가 어디서 막히는지 여기에 적어 둔다. `없음`은 면제가 아니라 **사람이 지켜야
 하고 리뷰에서만 잡히는 것**이라는 뜻이다.
 
@@ -310,14 +293,13 @@ FAIL 이다. **더는 거부하지 않는 것**은 닫는 change 가 아닌 chan
 | 1 Story·계약·READY | Story↔change 1:1은 `generate_master_tracker.py --check`(sdd-check), strict validate는 gate ⑪(닫는 change 만 strict, 저장소 전체는 오류만 — a190). **READY 체크리스트 자체는 없음**. Feature 아래 Story 수와 capability별 change 수는 **세지 않는다** |
 | 2 base commit·proposal-freeze | `base-commit.txt`는 `check_analysis.py`가 fail-closed로 사용, `review.md` 존재는 gate ④ |
 | 3 CodeGraph hard evidence | worktree fingerprint 신선도는 `check_index_freshness.py`(sdd-check). **질의를 실제로 했는지는 없음** |
-| 4 CodeGraphContext | **없음** — 선택(a212), 현재 미가동(2026-12-02) — `not-applicable` 한 줄로 갈음(「CodeGraphContext 현재 상태」) |
-| 5 증거 조정 | **없음** ← 이 구멍이 산출물 0을 만들었다 |
-| 6 함수 내부 증거 | gate ⑤ `check_analysis.py` — 수정된 기존 Go 함수를 직접 계산하고 면제 문구를 요구한다 |
-| 7 Pre-Edit 선언 | **없음** |
-| 8 TDD | **없음** — 테스트가 도는 것은 gate ⑦⑧⑨, RED 선행 여부는 추적성으로만 본다 |
-| 9 게이트·독립 검증 | gate ⑥~⑪. **독립 리뷰 패스는 없음** |
-| 10 archive·PM sync | PM `--check`(sdd-check) |
-| 11 memory 승격 | 원장·연결 검증만 `memory_index.py check`(sdd-check) |
+| 4 증거 조정 | **없음** ← 이 구멍이 산출물 0을 만들었다 |
+| 5 함수 내부 증거 | gate ⑤ `check_analysis.py` — 수정된 기존 Go 함수를 직접 계산하고 면제 문구를 요구한다 |
+| 6 Pre-Edit 선언 | **없음** |
+| 7 TDD | **없음** — 테스트가 도는 것은 gate ⑦⑧⑨, RED 선행 여부는 추적성으로만 본다 |
+| 8 게이트·독립 검증 | gate ⑥~⑪. **독립 리뷰 패스는 없음** |
+| 9 archive·PM sync | PM `--check`(sdd-check) |
+| 10 memory 승격 | 원장·연결 검증만 `memory_index.py check`(sdd-check) |
 
 강제 지점이 `없음`인 단계를 새로 기계화할 때는 활성 change 전체를 먼저 세어 본다.
 `check_analysis.py`를 저장소 전체로 켰을 때 31개 중 1개만 통과한 전례가 있다(아래 `sdd-check-ci` 절).
@@ -427,55 +409,24 @@ python3 tools/pm/generate_master_tracker.py
 python3 tools/pm/generate_master_tracker.py --check
 ```
 
-## CodeGraph·CodeGraphContext 설치와 사용
+## CodeGraph 설치와 사용
 
-StockOS와 동일하게 CodeGraph는 현재 코드 구조의 **hard evidence**이고,
-CodeGraphContext는 관련 파일·교차 모듈 문맥을 넓히는 **supporting evidence**다.
-CodeGraphContext 결과만으로 production 코드를 수정하지 않으며, 충돌하면 현재 HEAD와
-CodeGraph 결과를 우선한다.
+StockOS와 동일하게 CodeGraph는 현재 코드 구조의 **hard evidence**다. CodeGraph 결과가
+현재 HEAD와 다르면 인덱스를 갱신하고 현재 HEAD를 우선한다.
 
-### CodeGraphContext 현재 상태 — 선택 · 현재 미가동 (2026-12-02, 사용자 결정 「CGC ②」 · a212 「이대로」)
+### CodeGraphContext 은퇴 (2026-12-05, 사용자 결정 「1번으로 진행해, 디렉터리 삭제도 승인」 · a228)
 
-TossOS SDD 계층에서 CodeGraphContext 는 **선택**이다 — 있으면 쓰고 없으면 사유 한 줄(a212). **현재는 공유 DB 고장으로
-미가동**이다. TossOS 는 CGC 를 MCP 서버로
-등록하지 않고(`.mcp.json` · `.codex/config.toml` 은 codegraph 만) CLI 로만 쓰며
-(`tools/sdd/sdd_sync.py` 의 stats/index/update, 에이전트 저장 훅 · post-commit 이 부르는
-`tools/sdd-history/refresh_indexes.py` 의 `codegraphcontext update`), a212 부터는 `TOSSOS_CGC_ENABLED=1` 일 때만 부른다.
-
-- 증상(실측 2026-12-02): `codegraphcontext stats .` 가 rc 1 —
-  `IO exception: Could not set lock on file : ~/.codegraphcontext/global/db/kuzudb`.
-- 원인 둘: ① 기본 DB 인 FalkorDB(cgc `.env` 의 `DEFAULT_DATABASE=falkordb`) redis 는 TCP 6379 에서
-  살아 있지만 unix 소켓 파일 `falkordb.sock` 이 디스크에서 지워졌고, cgc 는 소켓으로만 붙으므로
-  KùzuDB 로 넘어간다. ② KùzuDB 의 배타 잠금은 다른 프로젝트의 `cgc mcp start`(측정 시점 ArkOS 세션)가
-  쥐고 있다. 소켓을 지운 주체는 **미확인**이다.
-- CGC DB `~/.codegraphcontext/global` 은 모든 프로젝트가 **공유**한다.
-- 소켓 삭제 기전 후보(미확인): 설치된 cgc 의
-  `~/.local/share/uv/tools/codegraphcontext/lib/python3.14/site-packages/codegraphcontext/core/database_falkordb.py:254-279`
-  (`_ensure_server_running`)는 소켓으로 붙어 `GRAPH.QUERY` health check 가 실패하면 소켓 파일을
-  `os.remove` 한다 — 예: redis 가 큰 RDB(리뷰어 측정 약 1.8 GB)를 LOADING 하는 동안.
-- 영향: a212 부터 `make sdd-sync` 는 플래그가 없으면 CGC 단계를 건너뛰고
-  `codegraphcontext: 건너뜀 — TOSSOS_CGC_ENABLED≠1(…)` 한 줄만 찍는다 — CGC 만으로는 rc 1 · `[sdd-sync] incomplete` 가
-  되지 않고, `.sdd/index-state.json` 에 CGC 신선 기록도 생기지 않는다. 그래서 `make sdd-check` 의 CGC advisory 경고는
-  예상된 것이다. 플래그를 켠 채(`TOSSOS_CGC_ENABLED=1`) 실패 목록에 `codegraphcontext` 가 있으면 CGC 가 아직 고장이라는 뜻이다.
-- **a212 부터 TossOS 도구는 기본으로 cgc 를 부르지 않는다 — `TOSSOS_CGC_ENABLED=1` 일 때만**(저장 훅 · post-commit ·
-  `make sdd-sync`). 에이전트 파일 저장 훅(`tools/sdd-history/agent_save_hook.py`, `.claude/settings.json` ·
-  `.codex/hooks.json` 등록)과 post-commit 이 예약하는 `refresh_indexes.refresh` 의 `codegraphcontext update`,
-  `make sdd-sync` 의 stats → `index .` / `update` 가 모두 그 플래그 안에 있다. 그 밖의 값(`0` 포함)이나 미설정은 끔이다.
-  `sdd_doctor` 의 `codegraphcontext --help` 탐침(읽기)만 플래그와 무관하고, 그 CLI 가 없어도 doctor 는 WARN 만 낸다(선택 도구).
-- 이 기본 끔은 **체크아웃 단위**다: 각 연결 worktree 는 자기 `tools/` 를 쓰므로(post-commit 은 `$REPO/tools/...`,
-  Claude 훅은 `$CLAUDE_PROJECT_DIR`, Codex 훅은 상대경로) a212 이전 코드를 가진 worktree 에서 커밋 · 저장하면 여전히
-  cgc 를 부른다 — 쓰는 worktree 는 origin/main 을 merge 하거나 정리한다.
-- 켠 경우 색인 갱신 worker 는 락을 먼저 잡은 프로세스의 환경으로 큐 전체를 처리한다(`refresh_indexes.py` 의
-  `schedule` → `run_worker` — 뒤에 예약한 세션의 플래그는 그 판에 반영되지 않는다). 켜고 끄는 것은 모든 세션에서 같게 한다.
-- 그동안 SDD 4단계는 change 마다 `not-applicable: CGC 미가동(2026-12-02)` 한 줄로 갈음한다.
-- `codegraphcontext` 명령은 직접 실행 · 설치하지 않고 `TOSSOS_CGC_ENABLED` 도 켜지 않는다. `make sdd-sync` 는 계속 돌린다
-  (CodeGraph 신선도 기록이 필요) — a212 부터 플래그 없이는 cgc 를 부르지 않으므로 예외가 필요 없다.
-- 복구는 **사람 결정**이다 — 공유 DB 라 redis · 잠금 · cgc 프로세스를 건드리면 다른 프로젝트에
-  영향을 준다. redis 를 재시작할 때는 TossOS 훅을 포함한 모든 cgc 호출자를 먼저 멈춘다
-  (LOADING 중 health check 가 소켓을 다시 지울 수 있다). 에이전트는 `~/.codegraphcontext` · redis ·
-  cgc 프로세스를 건드리지 않는다. 복구 확인 뒤 `TOSSOS_CGC_ENABLED=1` 을 켜는 것도 사람 결정이다.
-  플래그를 켜기 전에: stats 실패가 전체 `index .` 로 넘어가는 갈래(`sdd_sync.py` — 켜면 Kùzu 잠금 오류에도 전체 색인)와
-  doctor/sync 판정 차이(켰는데 CLI 가 없으면 doctor 는 WARN 통과 · sync 는 실패)를 먼저 고친다(후속 change).
+- CodeGraphContext(CGC)는 TossOS SDD 에서 **은퇴**했고 대체 도구는 없다. SDD 순서에 CGC 단계가 없고,
+  `make sdd-sync` · 에이전트 저장 훅 · post-commit · `make sdd-doctor` · `make sdd-check` 는 CGC 를 부르지 · 요구하지 ·
+  경고하지 않는다. 옛 플래그 `TOSSOS_CGC_ENABLED` 도 읽지 않는다.
+- 근거는 a227 측정이다(`openspec/changes/a227-gortex-isolated-trial/analysis/report.md`, `docs/ROADMAP.md` a227 절):
+  이 호스트에서 CGC 0.6.13 색인 1 회 2:18:38 · RSS ≈ 27.3 GB, 판정 칸 재현율 CGC 0.907 < CodeGraph 1.6.7 0.984,
+  2026-12-02 부터 공유 DB 고장으로 미가동(유효 포착 2/56).
+- 호스트의 cgc 설치 · `~/.codegraphcontext` · redis 는 다른 프로젝트와 공유하므로 TossOS 에이전트는 건드리지 않는다
+  (정리는 사람 결정). a228 이전 코드를 가진 연결 worktree 는 `TOSSOS_CGC_ENABLED=1` 이면 여전히 cgc 를 부르므로
+  그 플래그를 켜지 않는다.
+- 옛 change 의 CGC 산출물(`codegraphcontext-context.md`)과 `not-applicable: CGC 미가동` 줄은 이력으로 둔다.
+  a228 뒤 change 는 CGC 몫의 사유 줄을 남기지 않는다.
 
 ### 설치 상태 확인
 
@@ -485,17 +436,10 @@ TossOS SDD 계층에서 CodeGraphContext 는 **선택**이다 — 있으면 쓰�
 command -v codegraph
 codegraph --version
 codegraph status .
-
-command -v codegraphcontext
-codegraphcontext version
-codegraphcontext doctor
-codegraphcontext stats .
 ```
 
 `command -v`가 실패하거나 doctor/status가 실행되지 않을 때만 설치한다. 이미 정상인
-도구를 작업 도중 재설치·업그레이드하지 않는다. CGC 미가동 동안 CodeGraphContext 에는 이 규칙을
-적용하지 않는다 — doctor/stats 가 실패해도 재설치하지 않는다(원인은 설치가 아니라 공유 DB,
-「CodeGraphContext 현재 상태」).
+도구를 작업 도중 재설치·업그레이드하지 않는다.
 
 ### 미설치 시 설치
 
@@ -511,21 +455,10 @@ Node.js를 이미 관리하고 있다면 공식 npm 패키지도 사용할 수 �
 npm install -g @colbymchenry/codegraph
 ```
 
-CodeGraphContext는 TossOS 워크스테이션에서 `uv` 격리 도구로 설치한다. `pipx`를 쓰는
-환경에서는 `pipx install codegraphcontext`도 가능하다.
-
-```bash
-uv tool install codegraphcontext
-```
-
-CGC 미가동 동안 신규 설치도 하지 않는다(「CodeGraphContext 현재 상태」).
-
 설치 후 새 셸에서 경로와 진단을 다시 확인한다.
 
 ```bash
 codegraph --version
-codegraphcontext version
-codegraphcontext doctor
 ```
 
 CodeGraph의 `codegraph install`은 Codex/Claude 등의 전역 설정을 수정할 수 있다.
@@ -552,13 +485,10 @@ git 밖 전역 파일(`~/.claude/settings.json` · `~/.claude.json` · `~/.claud
 
 ```bash
 codegraph init .
-codegraphcontext index .
 ```
 
-CGC 미가동 동안 `codegraphcontext index .` 는 직접 실행 · 설치하지 않는다(「CodeGraphContext 현재 상태」).
-
 TossOS의 표준 진입점은 아래 `make sdd-sync`다. CodeGraph의 `.codegraph/`가 없으면
-초기화하고, 있으면 증분 sync하며, CodeGraphContext도 함께 갱신한다(`TOSSOS_CGC_ENABLED=1` 일 때만).
+초기화하고, 있으면 증분 sync한다.
 
 ### 직접 질의
 
@@ -568,22 +498,14 @@ codegraph context "<symbol-or-task>"
 codegraph callers "<symbol>"
 codegraph callees "<symbol>"
 codegraph impact "<symbol>"
-
-codegraphcontext update . --quiet
-codegraphcontext report .
-codegraphcontext stats .
 ```
 
-CGC 미가동 동안 위 `codegraphcontext` 질의는 직접 실행 · 설치하지 않는다(「CodeGraphContext 현재 상태」).
-
 기존 함수나 민감 경로를 수정할 때는 최소한 definition/context와 callers, impact를
-확인한다. CodeGraphContext 보고서는 후보 문맥으로만 사용하고 현재 HEAD와
-Function Logic Map으로 교차검증한다.
+확인하고, 현재 HEAD와 Function Logic Map으로 교차검증한다.
 
 공식 설치 문서:
 
 - CodeGraph: [https://github.com/colbymchenry/codegraph#1-install-the-cli](https://github.com/colbymchenry/codegraph#1-install-the-cli)
-- CodeGraphContext: [https://codegraphcontext.github.io/getting-started/installation/](https://codegraphcontext.github.io/getting-started/installation/)
 
 ## 설치·동기화 명령
 
@@ -594,15 +516,14 @@ Function Logic Map으로 교차검증한다.
 
 ```bash
 make sdd-doctor              # 필수 CLI/skill/config 실재 확인
-make sdd-sync                # CodeGraph/CodeGraphContext 증분 갱신 (CGC 는 TOSSOS_CGC_ENABLED=1 일 때만 — 「현재 상태」)
+make sdd-sync                # CodeGraph 증분 갱신
 make sdd-sync-full           # 전체 재색인
 make sdd-check               # CodeGraph worktree freshness + memory/config/PM/tests/doctor
 make sdd-check-ci            # 위에서 워크스테이션 전용 둘을 뺀 부분집합 (CI가 도는 것)
 ```
 
 `make sdd-sync`는 현재 tracked/untracked 소스 fingerprint를 로컬 상태에 기록한다.
-`make sdd-check`는 CodeGraph hard-evidence fingerprint 불일치를 차단하고,
-CodeGraphContext 불일치는 advisory 경고만 출력한다.
+`make sdd-check`는 CodeGraph hard-evidence fingerprint 불일치를 차단한다.
 
 ### 저장소 밖의 외부 SDD 인터프리터
 
@@ -695,7 +616,7 @@ Pre-Edit Gate:
 - change id / task id:
 - 대상 심볼(패키지.함수):
 - CodeGraph definition/callers/callees/impact:
-- CodeGraphContext 후보와 evidence reconciliation: (CGC: 선택 — 현재 not-applicable(미가동))
+- evidence reconciliation(CodeGraph ↔ 현재 HEAD):
 - 기존 동작 파악 근거: (현재 HEAD·기존 테스트·fixture·호출부 목록)
 - Function Logic Map / Branch Test Map: 경로 또는 not-applicable
 - upstream 상속 테스트 영향: yes/no (yes면 회귀 방지 방법)
@@ -718,7 +639,7 @@ High-risk 경로 영향 여부
 영향 범위의 upstream 회귀 검증 결과와 미실행 범위
 Function Logic Map 적용/면제 근거
 agent config sync·PM check 결과
-CodeGraph/CodeGraphContext freshness (CGC: 선택 — 현재 not-applicable(미가동))
+CodeGraph freshness
 OpenSpec archive 경로와 Story 1:1/파생 상태
 Manager 또는 분리된 리뷰 패스의 판정
 merge 또는 deploy 상태와 memory 승격 근거
@@ -732,7 +653,7 @@ merge 또는 deploy 상태와 memory 승격 근거
 2. memory recall
 3. Delivery Story 선등록 → OpenSpec 계약/READY → base commit/proposal-freeze
 4. CodeGraph hard evidence + 현재 HEAD·기존 테스트 확인
-5. CodeGraphContext 보조 문맥 → evidence reconciliation (CGC: 선택 — 현재 not-applicable(미가동))
+5. evidence reconciliation (CodeGraph ↔ 현재 HEAD)
 6. 기존 함수 내부 편집이면 Go AST/Function Logic Map/Branch Test Map
 7. Pre-Edit 선언
 8. RED 테스트 → GREEN 최소 구현 → REFACTOR → VERIFY

@@ -33,9 +33,14 @@
 
 ## 4. 문서
 
-- [ ] 4.1 `CLAUDE.md` · `.claude/CLAUDE.md` · `.codex/agents.md`(SDD_SHARED 같은 편집) · `AGENTS.md` · `docs/frameworks/sdd.md`.
-- [ ] 4.2 `docs/WORKFLOW.md` — CGC 단계 · 표 · 설치 · 질의 · 보고 문구 삭제, 「CodeGraphContext 현재 상태」 → 「CodeGraphContext 은퇴(2026-12-05)」 짧은 절.
-- [ ] 4.3 잔여 전수 `analysis/residue.txt`(Acceptance 1).
+- [x] 4.1 `CLAUDE.md` · `.claude/CLAUDE.md` · `.codex/agents.md`(SDD_SHARED 같은 편집) · `AGENTS.md` · `docs/frameworks/sdd.md`.
+  — Full SDD 순서 · advisory 목록에서 CGC 삭제, 에이전트 실행 순서 4 줄 삭제 후 1~9 재번호, sdd.md Evidence stack 행 삭제. `check_agent_config_sync.py` rc 0. 하네스 주석 절(SDD_SHARED 밖)은 무변경 — 그 안의 `tools/sdd/sdd_sync.py:39-44` 인용은 `import os` 삭제로 한 줄 당겨졌으나 init 갈래(새 40~41행)를 여전히 감쌈.
+- [x] 4.2 `docs/WORKFLOW.md` — CGC 단계 · 표 · 설치 · 질의 · 보고 문구 삭제, 「CodeGraphContext 현재 상태」 → 「CodeGraphContext 은퇴(2026-12-05)」 짧은 절.
+  — 권위 경계 · 도구 계층 표 행 삭제, 4계층 앵커 문구, SDD 사이클 4단계 삭제 후 0~10 재번호(증거 조정 = 4단계, CodeGraph ↔ HEAD 두 파일), 단계별 강제 지점 표 재번호,
+    코드 증거 · 설치 확인 · 설치 · 최초 초기화 · 직접 질의 · 공식 문서 · `make sdd-sync` 주석 · sdd-check 설명 · Pre-Edit · 완료 보고 · 실행 순서 5 의 CGC 문구 삭제. 재번호에 맞춰 `tools/sdd/test_workflow_contract.py` 주석 2 줄(「5단계」→4 · 「6단계」→5) 갱신.
+    문서 편집 뒤 재실행 `analysis/green.out.txt` 끝 절: tools/sdd 101 OK · sdd-history 47 OK · workflow_contract 4 OK · config sync rc 0.
+- [x] 4.3 잔여 전수 `analysis/residue.txt`(Acceptance 1).
+  — 56 줄: [가] 은퇴 절 9 · [나] 금지 목록 1 · [다] 「부르지 않음」 시험 29 · [라] main spec 17(전부 delta 의 MODIFIED 2 · REMOVED 1 블록 안 — archive 때 사라지고 ADDED 은퇴 요구가 들어옴, Manager 판단 필요). 분류 밖(??) 0.
 
 ## 5. 리뷰 · 종결
 
