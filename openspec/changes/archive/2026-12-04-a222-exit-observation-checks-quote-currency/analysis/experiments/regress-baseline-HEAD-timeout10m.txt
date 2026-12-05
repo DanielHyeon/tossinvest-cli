@@ -1,0 +1,127 @@
+panic: test timed out after 10m0s
+	running tests:
+		TestA166ExitProposalPriority (1s)
+		TestA166ExitProposalPriority/stop (1s)
+
+goroutine 78139 [running]:
+testing.(*M).startAlarm.func1()
+	/usr/local/go/src/testing/testing.go:2802 +0x354
+created by time.goFunc
+	/usr/local/go/src/time/sleep.go:215 +0x2d
+
+goroutine 1 [chan receive]:
+testing.(*T).Run(0x13267ca32b48, {0x15e947d?, 0x0?}, 0x17477f8)
+	/usr/local/go/src/testing/testing.go:2109 +0x4e5
+testing.runTests.func1(0x13267ca32b48)
+	/usr/local/go/src/testing/testing.go:2585 +0x3e
+testing.tRunner(0x13267ca32b48, 0x13267cb1faf0)
+	/usr/local/go/src/testing/testing.go:2036 +0xea
+testing.runTests({0x16015b1, 0x26}, {0x1638320, 0x3a}, 0x13267c91e210, {0x2235cc0, 0x45d, 0x45d}, {0xc2bcb4eec9115504, 0x8bb2e87c27, ...})
+	/usr/local/go/src/testing/testing.go:2583 +0x505
+testing.(*M).Run(0x13267ca8a3c0)
+	/usr/local/go/src/testing/testing.go:2443 +0x6ac
+github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.a210RunBoxed(0x13267ca8a3c0)
+	/home/daniel/tossos-work/a222/internal/app/engine/a210_isolated_home_test.go:95 +0x5be
+github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestMain(0x2261520?)
+	/home/daniel/tossos-work/a222/internal/app/engine/a210_isolated_home_test.go:43 +0x13
+main.main()
+	_testmain.go:2290 +0xa5
+
+goroutine 78074 [chan receive]:
+testing.(*T).Run(0x13267cd7e908, {0x15c6704?, 0x17c4a05?}, 0x13267eb0fce0)
+	/usr/local/go/src/testing/testing.go:2109 +0x4e5
+github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA166ExitProposalPriority(0x13267cd7e908)
+	/home/daniel/tossos-work/a222/internal/app/engine/a166_priority_origin_test.go:62 +0xa5
+testing.tRunner(0x13267cd7e908, 0x17477f8)
+	/usr/local/go/src/testing/testing.go:2036 +0xea
+created by testing.(*T).Run in goroutine 1
+	/usr/local/go/src/testing/testing.go:2101 +0x4c5
+
+goroutine 78075 [syscall]:
+syscall.Syscall6(0x4a, 0x6, 0x0, 0x0, 0x0, 0x0, 0x0)
+	/usr/local/go/src/syscall/syscall_linux.go:96 +0x39
+modernc.org/libc.___syscall_cp(0x7d5000460028?, 0x7d5000001000?, 0x7d50017100e8?, 0x1000017844c0?, 0x7d5000460028?, 0x287c98?, 0x13267cd56f68?, 0x806fe3?)
+	/home/daniel/go/pkg/mod/modernc.org/libc@v1.74.1/syscall_musl.go:15 +0x35
+modernc.org/libc.Xfsync(0x13267ca1ebb0, 0x1783836?)
+	/home/daniel/go/pkg/mod/modernc.org/libc@v1.74.1/ccgo_linux_amd64.go:149735 +0x2e
+modernc.org/sqlite/lib._full_fsync(0x13267ca1ebb0?, 0x1783831?, 0x7d50?, 0x171008c?)
+	/home/daniel/go/pkg/mod/modernc.org/sqlite@v1.54.0/lib/sqlite_g_000000000001fffc.go:288 +0x13
+modernc.org/sqlite/lib._unixSync(0x13267ca1ebb0, 0x7d50017100c8, 0x2)
+	/home/daniel/go/pkg/mod/modernc.org/sqlite@v1.54.0/lib/sqlite_g_0000000000003a80.go:30117 +0x8e
+modernc.org/sqlite/lib._sqlite3OsSync(0x13267ca1ebb0?, 0x7d500178e020?, 0x461060?)
+	/home/daniel/go/pkg/mod/modernc.org/sqlite@v1.54.0/lib/sqlite.go:34728 +0x25
+modernc.org/sqlite/lib._walFrames(0x13267ca1ebb0, 0x7d5001710028, 0x1000, 0x7d5001681060, 0x139, 0x1, 0xa)
+	/home/daniel/go/pkg/mod/modernc.org/sqlite@v1.54.0/lib/sqlite_g_000000000001fea8.go:18217 +0xc25
+modernc.org/sqlite/lib._sqlite3WalFrames(...)
+	/home/daniel/go/pkg/mod/modernc.org/sqlite@v1.54.0/lib/sqlite.go:38437
+modernc.org/sqlite/lib._pagerWalFrames(0x13267ca1ebb0, 0x7d5001780828, 0x7d5001681060, 0x139, 0x1)
+	/home/daniel/go/pkg/mod/modernc.org/sqlite@v1.54.0/lib/sqlite_g_000000000001feab.go:12252 +0x112
+modernc.org/sqlite/lib._sqlite3PagerCommitPhaseOne(0x13267ca1ebb0, 0x7d5001780828, 0x0, 0x0)
+	/home/daniel/go/pkg/mod/modernc.org/sqlite@v1.54.0/lib/sqlite_g_000000000001ffff.go:9958 +0x172
+modernc.org/sqlite/lib._sqlite3BtreeCommitPhaseOne(0x13267ca1ebb0, 0x7d50017a00a8, 0x0)
+	/home/daniel/go/pkg/mod/modernc.org/sqlite@v1.54.0/lib/sqlite_g_000000000001ffff.go:6759 +0xc8
+modernc.org/sqlite/lib._vdbeCommit(0x13267ca1ebb0, 0x7d5002c83428, 0x7d5001731c48)
+	/home/daniel/go/pkg/mod/modernc.org/sqlite@v1.54.0/lib/sqlite_g_0000000000003a80.go:30336 +0xd92
+modernc.org/sqlite/lib._sqlite3VdbeHalt(0x13267ca1ebb0, 0x7d5001731c48)
+	/home/daniel/go/pkg/mod/modernc.org/sqlite@v1.54.0/lib/sqlite_g_000000000001feab.go:23076 +0x2b1
+modernc.org/sqlite/lib._sqlite3VdbeExec(0x13267ca1ebb0, 0x7d5001731c48)
+	/home/daniel/go/pkg/mod/modernc.org/sqlite@v1.54.0/lib/sqlite_linux_amd64.go:21757 +0x9d3
+modernc.org/sqlite/lib._sqlite3Step(0x13267ca1ebb0, 0x7d5001731c48)
+	/home/daniel/go/pkg/mod/modernc.org/sqlite@v1.54.0/lib/sqlite_g_000000000001feab.go:22162 +0x6c
+modernc.org/sqlite/lib.Xsqlite3_step(0x13267ca1ebb0, 0x7d5001731c48)
+	/home/daniel/go/pkg/mod/modernc.org/sqlite@v1.54.0/lib/sqlite.go:11977 +0xab
+modernc.org/sqlite/lib.Xsqlite3_exec(0x13267ca1ebb0, 0x7d5002c83428, 0x7d504ba2d3c0, 0x0, 0x0, 0x0)
+	/home/daniel/go/pkg/mod/modernc.org/sqlite@v1.54.0/lib/sqlite_linux_amd64.go:116 +0x295
+modernc.org/sqlite.(*tx).exec(0x13267ec7c0e0, {0x1763310, 0x2261520}, {0x15c7c6b?, 0x0?})
+	/home/daniel/go/pkg/mod/modernc.org/sqlite@v1.54.0/tx.go:74 +0x13a
+modernc.org/sqlite.(*tx).Commit(0x13267ec7c0e0)
+	/home/daniel/go/pkg/mod/modernc.org/sqlite@v1.54.0/tx.go:36 +0x36
+database/sql.(*Tx).Commit.func1()
+	/usr/local/go/src/database/sql/sql.go:2313 +0x29
+database/sql.withLock({0x1760698, 0x13267ce2d280}, 0x13267cd58010)
+	/usr/local/go/src/database/sql/sql.go:3572 +0x71
+database/sql.(*Tx).Commit(0x13267cbd4d00)
+	/usr/local/go/src/database/sql/sql.go:2312 +0xea
+github.com/JungHoonGhae/tossinvest-cli/internal/journal.(*Attempt).transition(0x13267cd0a600, {0x1763310, 0x2261520}, {0x15c6cc7, 0x5}, {{0x13267cdfdb20, 0x1, 0x1}, {0x0, 0x0}, ...})
+	/home/daniel/tossos-work/a222/internal/journal/durability.go:668 +0x1a54
+github.com/JungHoonGhae/tossinvest-cli/internal/journal.(*Attempt).MarkAcked(...)
+	/home/daniel/tossos-work/a222/internal/journal/durability.go:502
+github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.(*exitHarness).recordSubmittedSell(0x13267cda3500, {{{0x13267e9cd0d0, 0x6}, {0x13267e9cd0ca, 0x2}, {0x15c662c, 0x4}, {0x15c6c3b, 0x5}, 0x4024000000000000, ...}, ...})
+	/home/daniel/tossos-work/a222/internal/app/engine/exitloop_test.go:283 +0x545
+github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.(*fakeSubmitter).Place(_, {_, _}, {{{0x13267e9cd0d0, 0x6}, {0x13267e9cd0ca, 0x2}, {0x15c662c, 0x4}, {0x15c6c3b, ...}, ...}, ...})
+	/home/daniel/tossos-work/a222/internal/app/engine/exitloop_test.go:103 +0x2aa
+github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.(*a166SubmitSpy).Place(_, {_, _}, {{{0x13267e9cd0d0, 0x6}, {0x13267e9cd0ca, 0x2}, {0x15c662c, 0x4}, {0x15c6c3b, ...}, ...}, ...})
+	/home/daniel/tossos-work/a222/internal/app/engine/a166_priority_origin_test.go:47 +0x1ef
+github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).submit(_, {_, _}, {{{0x13267cc50160, 0x1c}, {0x13267e9cd0c0, 0x9}, {0x13267e9cd0ca, 0x2}, {0x13267e9cd0d0, ...}, ...}, ...}, ...)
+	/home/daniel/tossos-work/a222/internal/app/engine/exitloop.go:1619 +0xfbb
+github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).record(_, {_, _}, {{{0x13267cc50160, 0x1c}, {0x13267e9cd0c0, 0x9}, {0x13267e9cd0ca, 0x2}, {0x13267e9cd0d0, ...}, ...}, ...}, ...)
+	/home/daniel/tossos-work/a222/internal/app/engine/exitloop.go:1516 +0x1171
+github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).judgeRatchet(_, {_, _}, {{{0x13267cc50160, 0x1c}, {0x13267e9cd0c0, 0x9}, {0x13267e9cd0ca, 0x2}, {0x13267e9cd0d0, ...}, ...}, ...}, ...)
+	/home/daniel/tossos-work/a222/internal/app/engine/exitloop.go:1156 +0x1290
+github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).judge(_, {_, _}, {{{0x13267cc50160, 0x1c}, {0x13267e9cd0c0, 0x9}, {0x13267e9cd0ca, 0x2}, {0x13267e9cd0d0, ...}, ...}, ...}, ...)
+	/home/daniel/tossos-work/a222/internal/app/engine/exitloop.go:1079 +0x678
+github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).ObserveOnce(0x13267cbcb208, {0x1763310, 0x2261520})
+	/home/daniel/tossos-work/a222/internal/app/engine/exitloop.go:584 +0xe45
+github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.(*exitHarness).observe(0x13267cda3500)
+	/home/daniel/tossos-work/a222/internal/app/engine/exitloop_test.go:440 +0x6b
+github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA166ExitProposalPriority.func1(0x13267cd7eb48)
+	/home/daniel/tossos-work/a222/internal/app/engine/a166_priority_origin_test.go:68 +0x14b
+testing.tRunner(0x13267cd7eb48, 0x13267eb0fce0)
+	/usr/local/go/src/testing/testing.go:2036 +0xea
+created by testing.(*T).Run in goroutine 78074
+	/usr/local/go/src/testing/testing.go:2101 +0x4c5
+
+goroutine 78076 [select]:
+database/sql.(*DB).connectionOpener(0x13267cbf71e0, {0x1763b98, 0x13267ccd1a40})
+	/usr/local/go/src/database/sql/sql.go:1261 +0x89
+created by database/sql.OpenDB in goroutine 78075
+	/usr/local/go/src/database/sql/sql.go:841 +0x130
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	600.021s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/position	0.082s
+ok  	github.com/JungHoonGhae/tossinvest-cli/cmd/tossctl	87.192s
+FAIL
+
+real	10m6.185s
+user	4m5.317s
+sys	0m36.558s
+rc=1

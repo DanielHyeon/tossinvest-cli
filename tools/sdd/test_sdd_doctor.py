@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import io
 import os
 import stat
 import subprocess
@@ -261,12 +262,49 @@ class SDDDoctorTests(unittest.TestCase):
         self.assertFalse(status["required"])
         self.assertIn("probe unavailable", status["detail"])
 
+    def _main_with_tool_statuses(self, statuses: dict[str, dict]) -> int:
+        """도구 상태만 주어진 값으로 바꾼 report 로 main() 의 rc 를 잼(나머지 묶음은 모두 정상)."""
+        tools = {name: {"ok": True, "detail": "available"} for name in sdd_doctor.TOOLS}
+        tools.update(statuses)
+        result = {
+            "tools": tools,
+            "skills": {},
+            "python_modules": {},
+            "files": {},
+            "services": {},
+        }
+        with mock.patch("sdd_doctor.report", return_value=result), mock.patch(
+            "sys.argv", ["sdd_doctor.py"]
+        ), mock.patch("sys.stdout", new_callable=io.StringIO):
+            return sdd_doctor.main()
+
+    def test_doctor_does_not_probe_codegraphcontext(self) -> None:
+        # a228: CGC 은퇴 — doctor 는 cgc 를 탐침하지 않고, 선택 도구(WARN) 장치도 없음.
+        with mock.patch("sdd_doctor.shutil.which", return_value=None), mock.patch(
+            "sdd_doctor.skill_status", return_value={}
+        ), mock.patch(
+            "sdd_doctor.service_status",
+            return_value={"ok": True, "detail": "available", "required": False},
+        ), tempfile.TemporaryDirectory() as directory:
+            result = sdd_doctor.report(self._root(Path(directory)))
+        self.assertNotIn("codegraphcontext", result["tools"])
+        self.assertIn("codegraph", result["tools"])
+        # 남은 CLI 는 모두 필수임 — 없으면 rc 를 실패시킴.
+        self.assertEqual(
+            [name for name, status in result["tools"].items() if "required" in status], []
+        )
+
+    def test_missing_required_cli_still_fails_doctor(self) -> None:
+        missing = {"ok": False, "detail": "missing; install ast-grep"}
+        self.assertEqual(self._main_with_tool_statuses({"ast-grep": missing}), 1)
+
     def test_sync_reports_all_missing_indexers(self) -> None:
-        with mock.patch("sdd_sync.shutil.which", return_value=None):
-            failures = sdd_sync.sync(include_gbrain=True)
-        self.assertIn("codegraph missing", failures)
-        self.assertIn("codegraphcontext missing", failures)
-        self.assertIn("gbrain missing", failures)
+        # a228: 색인 단계는 codegraph 하나뿐임 — 옛 플래그 TOSSOS_CGC_ENABLED=1 이어도 cgc 를 부르지 않음.
+        with mock.patch.dict(os.environ, {"TOSSOS_CGC_ENABLED": "1"}), mock.patch(
+            "sdd_sync.shutil.which", return_value=None
+        ):
+            failures = sdd_sync.sync()
+        self.assertEqual(failures, ["codegraph missing"])
 
 
 if __name__ == "__main__":

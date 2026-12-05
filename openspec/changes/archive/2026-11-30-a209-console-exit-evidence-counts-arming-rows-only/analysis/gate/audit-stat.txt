@@ -1,0 +1,6 @@
+before /home/daniel/.local/share/tossos/audit.log size=256524 mtime=2026-11-28 20:18:12.705443571 +0900
+before /home/daniel/.config/tossctl/audit.log size=671 mtime=2026-11-28 10:01:58.617133389 +0900
+after /home/daniel/.local/share/tossos/audit.log size=256524 mtime=2026-11-28 20:18:12.705443571 +0900
+after /home/daniel/.config/tossctl/audit.log size=671 mtime=2026-11-28 10:01:58.617133389 +0900
+after /home/daniel/.local/share/tossos/audit.log size=256524 mtime=2026-11-28 20:18:12.705443571 +0900
+after /home/daniel/.config/tossctl/audit.log size=671 mtime=2026-11-28 10:01:58.617133389 +0900

@@ -1,0 +1,155 @@
+package engine_test
+
+// a221 증거 탐침(스크래치 — 생산 트리에 커밋하지 않음, 사본은 analysis/experiments/*.go.txt):
+// 「부분익절 대기 중 · 체결 직후 · 둘 다 아님」 상태에서 관측가가 보호선 아래로 처음 내려간 주기에 손절 발의가 나는지 잼.
+// 합성 값만: KR 005930 · 진입 70000 · 초기 손절 68000 · 10 주. 주문은 하네스의 가짜 제출기로만 감.
+
+import (
+	"context"
+	"database/sql"
+	"fmt"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/JungHoonGhae/tossinvest-cli/internal/execgw"
+	"github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy"
+	"github.com/JungHoonGhae/tossinvest-cli/internal/journal"
+)
+
+// a221Step 은 한 관측 주기. fillLast 면 그 주기 전에 마지막으로 나간 엔진 매도를 전량 체결시킴.
+type a221Step struct {
+	price      float64
+	fillLast   bool
+	settleLast bool // 그 주기 전에 마지막 엔진 매도의 종결(취소 · 체결 0)을 기록 — 체결 감지가 늦게 온 운영 모양
+}
+
+type a221Case struct {
+	name   string
+	ladder string // "" 이면 RATCHET(관측이 여는 기본), 아니면 그 LADDER 정책으로 SEED
+	steps  []a221Step
+	// settle: "" = 하네스 기본(취소 접수와 동시에 종결 기록), "late" = 취소 접수만(종결은 settleLast 단계가 기록),
+	// "half" = 취소 접수와 동시에 「절반 체결 뒤 취소」 종결 기록(취소 전 부분 체결 — 손절 수량이 줄어야 함).
+	settle string
+}
+
+func a221Run(t *testing.T, on bool, c a221Case) []string {
+	t.Helper()
+	_, out := a221RunHarness(t, on, c)
+	return out
+}
+
+func a221RunHarness(t *testing.T, on bool, c a221Case) (*exitHarness, []string) {
+	t.Helper()
+	ctx := context.Background()
+	h := a218Harness(t, on, nil)
+	var lastOrder string
+	record := h.submit.record
+	h.submit.record = func(req execgw.PlaceRequest) string { lastOrder = record(req); return lastOrder }
+	p := h.entry("005930", "10", "70000", "68000", "70000")
+	terminal := func(orderID string, qty, filled float64, price float64) {
+		if _, err := h.journal.RecordFill(ctx, journal.FillObservation{OrderID: orderID, AccountRef: exitAccount, Symbol: "005930",
+			Market: "kr", TradingDay: "2026-03-30", Side: "SELL", State: "CLOSED_CANCELED", Terminal: true,
+			Quantity: decimalText(qty), FilledQuantity: decimalText(filled), AveragePrice: decimalText(price),
+			ObservedAt: h.clk.Now().Format(time.RFC3339)}); err != nil {
+			t.Fatalf("terminal: %v", err)
+		}
+	}
+	switch c.settle {
+	case "late":
+		h.submit.settle = nil
+	case "half":
+		h.submit.settle = func(orderID string) {
+			pl := h.submit.places[len(h.submit.places)-1]
+			half := float64(int(pl.Intent.Quantity / 2))
+			terminal(orderID, pl.Intent.Quantity, half, pl.Intent.Price)
+		}
+	}
+	if c.ladder != "" {
+		a218Seed(t, h, p, journal.ExitPolicyLadder, c.ladder, "70000", "68000", "")
+	}
+	db, err := sql.Open("sqlite", "file:"+h.journal.Path())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	var out []string
+	stopCycle, stopQty := 0, ""
+	for i, st := range c.steps {
+		if st.fillLast {
+			pl := h.submit.places[len(h.submit.places)-1]
+			if _, err := h.journal.RecordFill(ctx, journal.FillObservation{OrderID: lastOrder, AccountRef: exitAccount, Symbol: "005930",
+				Market: "kr", TradingDay: "2026-03-30", Side: "SELL", State: "CLOSED_FILLED", Terminal: true,
+				Quantity: decimalText(pl.Intent.Quantity), FilledQuantity: decimalText(pl.Intent.Quantity),
+				AveragePrice: decimalText(pl.Intent.Price), ObservedAt: h.clk.Now().Format(time.RFC3339)}); err != nil {
+				t.Fatalf("fill: %v", err)
+			}
+		}
+		if st.settleLast {
+			pl := h.submit.places[len(h.submit.places)-1]
+			terminal(lastOrder, pl.Intent.Quantity, 0, pl.Intent.Price)
+		}
+		pre, _ := h.journal.ExitState(ctx, p.ID)
+		beforeP, beforeC := len(h.submit.places), len(h.submit.cancels)
+		cy := a218Cycle(t, h, "005930", st.price)
+		s := h.state(p.ID)
+		var placed []string
+		for _, pl := range h.submit.places[beforeP:] {
+			placed = append(placed, fmt.Sprintf("%s x%v", pl.Intent.Side, pl.Intent.Quantity))
+		}
+		var action, arm, eff, supp, lvl, nextT, nextP sql.NullString
+		var evID sql.NullInt64
+		_ = db.QueryRowContext(ctx, `SELECT id, action, arm_suppressed_reason, effective_source, suppressed_reason, level_after, next_target, next_protection
+			FROM exit_events WHERE position_id=? ORDER BY id DESC LIMIT 1`, p.ID).Scan(&evID, &action, &arm, &eff, &supp, &lvl, &nextT, &nextP)
+		if stopCycle == 0 && (action.String == "BASELINE_BREACH_EXIT" || action.String == "STOP_LOSS_LADDER") {
+			stopCycle, stopQty = i+1, fmt.Sprint(placed)
+		}
+		_, q, _ := h.journal.ActiveExitSnapshotQuarantine(ctx, p.ID, p.InstanceSeq)
+		pos, _ := h.journal.CurrentPosition(ctx, exitAccount, "kr", "005930")
+		out = append(out, fmt.Sprintf("  c%d price=%v fill=%v | pre: pending=%q base=%s lvl=%s rung=%d taken=%s qty=%s | err=%v proposed=%d placed=%v cancels=%d | post: pending=%q base=%s hw=%s lvl=%s rung=%d | ev#%d action=%q arm_supp=%q eff=%q supp=%q lvl=%q next=%q/%q | quarantined=%v",
+			i+1, st.price, st.fillLast, pre.PendingAction, pre.Baseline, pre.RatchetLevel, pre.ActiveRung, pre.TakenRatioTotal, pos.Quantity,
+			cy.Err, cy.Proposed, placed, len(h.submit.cancels)-beforeC,
+			s.PendingAction, s.Baseline, s.HighWater, s.RatchetLevel, s.ActiveRung,
+			evID.Int64, action.String, arm.String, eff.String, supp.String, lvl.String, nextT.String, nextP.String, q))
+	}
+	return h, append(out, fmt.Sprintf("  VERDICT stopCycle=%d stopPlaced=%s", stopCycle, stopQty))
+}
+
+func TestA221Probe(t *testing.T) {
+	h50 := exitpolicy.CommonLadderHybrid50
+	bal := exitpolicy.CommonLadderBalanced
+	cases := []a221Case{
+		// RATCHET
+		{"R-pending C6 (72100 partial working -> 69000 x2)", "", []a221Step{{price: 72100}, {price: 69000}, {price: 69000}}, ""},
+		{"R-pending N2 (71700,71800,72100 -> 69000 x2)", "", []a221Step{{price: 71700}, {price: 71800}, {price: 72100}, {price: 69000}, {price: 69000}}, ""},
+		{"R-pending below initial stop (72100 -> 67000 x2)", "", []a221Step{{price: 72100}, {price: 67000}, {price: 67000}}, ""},
+		{"R-filled (72100 partial, fill -> 69000 x2)", "", []a221Step{{price: 72100}, {price: 69000, fillLast: true}, {price: 69000}}, ""},
+		{"R-filled then quiet (72100, fill 72000, -> 69000 x2)", "", []a221Step{{price: 72100}, {price: 72000, fillLast: true}, {price: 69000}, {price: 69000}}, ""},
+		{"R-neither BREAKEVEN (71700 -> 69000 x2)", "", []a221Step{{price: 71700}, {price: 69000}, {price: 69000}}, ""},
+		{"R-neither HALF_RISK (71200 -> 69500 x2)", "", []a221Step{{price: 71200}, {price: 69500}, {price: 69500}}, ""},
+		{"R-neither NONE (70500 -> 67000 x2)", "", []a221Step{{price: 70500}, {price: 67000}, {price: 67000}}, ""},
+		// LADDER HYBRID_50: rung1 +1.8%(stop 0%=70000), rung2 +3.0%(stop +1.2%=70840, partial .25)
+		{"L-H50-pending (72100 rung2 partial working -> 70500 x2)", h50, []a221Step{{price: 72100}, {price: 70500}, {price: 70500}}, ""},
+		{"L-H50-pending below initial stop (72100 -> 67000 x2)", h50, []a221Step{{price: 72100}, {price: 67000}, {price: 67000}}, ""},
+		{"L-H50-filled (72100, fill -> 70500 x2)", h50, []a221Step{{price: 72100}, {price: 70500, fillLast: true}, {price: 70500}}, ""},
+		{"L-H50-filled then quiet (72100, fill 72000, -> 70500 x2)", h50, []a221Step{{price: 72100}, {price: 72000, fillLast: true}, {price: 70500}, {price: 70500}}, ""},
+		{"L-H50-neither rung1 (71300 -> 69900 x2)", h50, []a221Step{{price: 71300}, {price: 69900}, {price: 69900}}, ""},
+		{"L-H50-neither none (70500 -> 67000 x2)", h50, []a221Step{{price: 70500}, {price: 67000}, {price: 67000}}, ""},
+		// LADDER BALANCED: rung1 +1.5%(stop 0), rung2 +2.5%(stop +1.0%=70700, partial .25)
+		{"L-BAL-pending (71750 rung2 partial working -> 70500 x2)", bal, []a221Step{{price: 71750}, {price: 70500}, {price: 70500}}, ""},
+		{"L-BAL-filled (71750, fill -> 70500 x2)", bal, []a221Step{{price: 71750}, {price: 70500, fillLast: true}, {price: 70500}}, ""},
+		// 운영 모양: 취소 접수 뒤 종결 기록이 늦게 옴(체결 감지 주기) — 종결 전 주기는 손절 0 · 재취소 0, 종결 뒤 첫 주기에 손절.
+		{"R-pending late terminal (72100 -> 69000 x3, terminal before c4)", "", []a221Step{{price: 72100}, {price: 69000}, {price: 69000}, {price: 69000, settleLast: true}}, "late"},
+		{"L-H50-pending late terminal (72100 -> 70500 x3, terminal before c4)", h50, []a221Step{{price: 72100}, {price: 70500}, {price: 70500}, {price: 70500, settleLast: true}}, "late"},
+		// 취소 전 절반 체결: 손절 수량은 남은 수량이어야 함(과매도 반증 — 수리 후보가 낡은 수량으로 무장하면 여기서 드러남).
+		{"R-pending half filled before cancel (72100 -> 69000 x2)", "", []a221Step{{price: 72100}, {price: 69000}, {price: 69000}}, "half"},
+		{"L-H50-pending half filled before cancel (72100 -> 70500 x2)", h50, []a221Step{{price: 72100}, {price: 70500}, {price: 70500}}, "half"},
+	}
+	var sb strings.Builder
+	for _, c := range cases {
+		for _, on := range []bool{false, true} {
+			fmt.Fprintf(&sb, "%s toggle=%v\n%s\n", c.name, on, strings.Join(a221Run(t, on, c), "\n"))
+		}
+	}
+	t.Log("\n" + sb.String())
+}

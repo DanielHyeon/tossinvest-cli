@@ -1,0 +1,34 @@
+{
+ "rev": "f89a7085f8eb796ec4d0c2000d3c6ad55a2c8528",
+ "tags": "tossos_testseams",
+ "run": "^TestA225EvidenceOpsQueries$",
+ "packages": [
+  "./internal/app/engine/"
+ ],
+ "mutants": [
+  {
+   "id": "P1",
+   "mutation": "a225OpsQueries 의 archive 패턴 삭제(활성 경로만)",
+   "files": [
+    "internal/app/engine/a225_evidence_probe_test.go"
+   ],
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA225EvidenceOpsQueries"
+   ],
+   "evidence": [
+    "a225_evidence_probe_test.go:360: ops-queries.sql: found [], want exactly one"
+   ]
+  },
+  {
+   "id": "P2",
+   "mutation": "a225OpsQueries 의 일치 개수 검사 삭제",
+   "files": [
+    "internal/app/engine/a225_evidence_probe_test.go"
+   ],
+   "verdict": "SURVIVED",
+   "failed_tests": [],
+   "evidence": []
+  }
+ ]
+}

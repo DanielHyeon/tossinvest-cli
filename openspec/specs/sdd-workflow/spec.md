@@ -2,7 +2,9 @@
 
 ## Purpose
 Manager/Teammate 역할 분리와 리뷰·완료 게이트를 포함한 TossOS SDD 개발 워크플로 요구사항.
+
 ## Requirements
+
 ### Requirement: OpenSpec 기반 변경 관리
 신규 기능·동작 변경·안전 경로(주문 실행, 위험관리, 원장, reconciliation) 수정은 OpenSpec change로 정의된 후에만 구현되어야 하며(SHALL), 구현 전 `openspec validate <change> --strict`를 통과해야 한다. 오탈자·주석·문서 수정, 동작 불변 의존성 patch, 테스트만 추가하는 변경은 change 없이 가능하다. 보안·자금 위험의 긴급 수정은 즉시 구현하되 24시간 내 사후 change로 문서화해야 한다(SHALL).
 
@@ -46,7 +48,7 @@ change의 proposal·design·spec 델타는 첫 구현 task 착수 전(proposal-f
 - **THEN** 그 테스트는 새 상수로 계산한 값을 기대하고 통과하거나, 계약이 실제로 깨졌을 때 실패한다
 
 ### Requirement: 자동화된 완료 게이트
-change 완료 선언은 `make gate CHANGE=<change-id>`(tasks.md 미완료 항목 0건 + review.md 존재 + test·test-seams·vet·validate 통과) 성공과 Manager의 diff 리뷰·독립 테스트 재실행 이후에만 가능하다(SHALL). task 완료 체크는 그 산출물을 만드는 커밋과 같은 커밋에서 수행해야 한다(SHALL). 완료된 change는 `openspec archive`로 확정 스펙에 반영한다.
+change 완료 선언은 `make gate CHANGE=<change-id>`(tasks.md 미완료 항목 0건 + review.md 존재 + sdd-check·test·test-seams·test-race·vet 통과 + 닫는 change 의 `openspec validate <change-id> --strict` 통과 + 저장소 전체 `openspec validate --all` 오류 0) 성공과 Manager의 diff 리뷰·독립 테스트 재실행 이후에만 가능하다(SHALL). 판정할 수 없는 validate는 실패로 친다(SHALL). 저장소 전체 strict 결과는 판정이 아니지만 gate 출력에 그 합계 또는 합계를 얻지 못한 사유가 남아야 한다(SHALL). task 완료 체크는 그 산출물을 만드는 커밋과 같은 커밋에서 수행해야 한다(SHALL). 완료된 change는 `openspec archive`로 확정 스펙에 반영한다.
 
 #### Scenario: 미완료 task가 있는 완료 시도
 - **WHEN** tasks.md에 미완료 체크박스가 남은 상태로 gate를 실행하면
@@ -55,6 +57,22 @@ change 완료 선언은 `make gate CHANGE=<change-id>`(tasks.md 미완료 항목
 #### Scenario: 태그 스위트가 깨진 상태의 완료 시도
 - **WHEN** 무태그 스위트는 통과하지만 `tossos_testseams` 태그 스위트가 실패하는 상태로 gate를 실행하면
 - **THEN** 게이트가 실패한다
+
+#### Scenario: 남의 strict 경고만 있는 완료 시도
+- **WHEN** 닫는 change 는 strict 로 valid 이고 다른 change 나 main spec 에만 strict 경고가 있는 상태로 gate를 실행하면
+- **THEN** validate 단계는 통과하고, 저장소 전체 strict 합계가 판정이 아니라는 표시와 함께 출력된다
+
+#### Scenario: 닫는 change 의 strict 경고
+- **WHEN** 닫는 change 에 strict 경고가 있는 상태로 gate를 실행하면
+- **THEN** 게이트가 validate 단계에서 실패한다
+
+#### Scenario: 저장소 어딘가의 오류
+- **WHEN** 닫는 change 는 valid 이지만 다른 change 나 spec 이 strict 없이도 invalid 인 상태로 gate를 실행하면
+- **THEN** 게이트가 validate 단계에서 실패한다
+
+#### Scenario: 판정할 수 없는 validate
+- **WHEN** openspec 을 실행할 수 없거나, 닫는 change 를 openspec 이 찾지 못하거나, 저장소 전체 검증이 0 항목을 검사했으면
+- **THEN** 게이트가 validate 단계에서 실패한다
 
 ### Requirement: 실계좌 보호의 기계적 강제
 자동 테스트는 실계좌 주문을 발생시켜서는 안 되며(SHALL NOT), 이는 규칙이 아니라 테스트 인프라로 강제되어야 한다(SHALL): 테스트는 격리된 임시 config 디렉터리에서 실행되고, 실 endpoint 호출은 httptest 대체 없이는 구성될 수 없어야 한다. 실계좌 검증은 사용자 승인 하의 수동 절차로만 수행한다.
@@ -86,7 +104,7 @@ Teammate의 완료 보고에는 실행한 테스트 명령과 실제 결과, 변
 
 ### Requirement: Full SDD 권위 계층
 
-모든 신규 기능·동작 변경은 OpenSpec 계약, 현재 HEAD와 CodeGraph hard evidence, CodeGraphContext 보조 문맥, 기존 함수 내부 변경 시 Go AST·ast-grep Function Logic Map, Superpowers TDD, gstack 게이트 순서로 수행되어야 한다(SHALL). CodeGraphContext·GBrain·기억·관측 그래프는 advisory이며 OpenSpec, 현재 HEAD, 테스트, gstack을 대체해서는 안 된다(SHALL NOT).
+모든 신규 기능·동작 변경은 OpenSpec 계약, 현재 HEAD와 CodeGraph hard evidence, 기존 함수 내부 변경 시 Go AST·ast-grep Function Logic Map, Superpowers TDD, gstack 게이트 순서로 수행되어야 한다(SHALL). GBrain·기억·관측 그래프는 advisory이며 OpenSpec, 현재 HEAD, 테스트, gstack을 대체해서는 안 된다(SHALL NOT).
 일반 변경의 함수 분석 비교 기준은 불변 `base-commit.txt`여야 한다(SHALL).
 
 함수 분석 비교의 **대상 쪽 끝**은 그 change 의 작업이 착지한 지점이어야 하며(SHALL),
@@ -219,7 +237,7 @@ change 의 커밋이었다.
 폐기되었고(a125), 그 기록이 저장소에 남아 있어도 게이트는 읽지 않는다.
 
 #### Scenario: 보조 문맥과 현재 HEAD 충돌
-- **WHEN** CodeGraphContext 또는 기억 결과가 현재 HEAD와 다르면
+- **WHEN** 기억 결과가 현재 HEAD와 다르면
 - **THEN** 현재 HEAD와 CodeGraph를 다시 확인·동기화한 뒤 그 결과를 구현 근거로 사용한다
 
 #### Scenario: 기존 함수 내부 변경
@@ -543,7 +561,7 @@ change 의 커밋이었다.
 - **THEN** `make sdd-check`는 stale CodeGraph fingerprint로 실패하고 재동기화를 요구한다
 
 ### Requirement: 두 계층 기억
-파일 기반 episodic memory를 primary 정본으로 사용하고 GBrain을 의미 검색 보조 계층으로 사용해야 한다(SHALL). 기억은 검증 전 자동으로 canonical 승격되어서는 안 되며(SHALL NOT), 시크릿·개인정보·검증되지 않은 실거래 수익 결론을 저장해서는 안 된다(SHALL NOT).
+파일 기반 episodic memory를 primary 정본으로 사용해야 한다(SHALL). 의미 검색 보조 계층은 advisory 이며 SDD 도구 · 게이트가 그 존재를 요구해서는 안 된다(SHALL NOT). 기억은 검증 전 자동으로 canonical 승격되어서는 안 되며(SHALL NOT), 시크릿·개인정보·검증되지 않은 실거래 수익 결론을 저장해서는 안 된다(SHALL NOT).
 
 #### Scenario: 검증되지 않은 작업 학습 저장
 - **WHEN** 완료 전 학습을 retain하면
@@ -552,6 +570,11 @@ change 의 커밋이었다.
 #### Scenario: 동시 retain과 canonical ID 재사용
 - **WHEN** 여러 에이전트가 동시에 memory를 retain하거나 기존 canonical ID를 episodic으로 다시 retain한다
 - **THEN** ledger transaction은 직렬화되고 canonical ID의 교체·강등은 거절된다
+
+#### Scenario: 의미 검색 보조 계층이 없는 기계
+- **WHEN** GBrain 이 설치되어 있지 않거나 실행되지 않는 기계에서 `make sdd-sync` · `make sdd-doctor` · `make sdd-check` · 완료 게이트 ⑥ 을 실행하면
+- **THEN** 어느 것도 GBrain 을 호출하거나 요구하지 않고 그 부재로 실패 · 경고하지 않는다
+- **AND** CodeGraph hard-evidence 색인이 stale 이면 지금처럼 실패한다
 
 ### Requirement: 비차단 SDD 관측
 에이전트 저장과 git commit은 마스킹된 로컬 이벤트로 관측되어야 하며(SHALL), TypeDB SDD Control Graph와 Neo4j Create Context Graph로 best-effort 동기화될 수 있다. 관측 서비스·CLI 오류는 저장, 커밋, 테스트를 차단해서는 안 된다(SHALL NOT). StockOS와 서비스를 공유할 때 database와 source namespace는 TossOS 전용으로 분리되어야 한다(SHALL).
@@ -584,52 +607,6 @@ TossOS 사실로 복제해서는 안 된다(MUST NOT).
 - **WHEN** registry에 활성 change를 우회하는 bootstrap allowlist가 추가되면
 - **THEN** PM check가 예외 계약을 거부한다
 
-### Requirement: 프로젝트 GBrain 단일 프로세스 소유권
-The TossOS project-local GBrain wrapper SHALL serialize MCP and CLI processes
-entering the same `GBRAIN_HOME` with a kernel-lifetime singleton lock. 살아 있는 소유자가
-있을 때 후발 프로세스는 PGLite 내부 timeout을 기다리거나 잠금 파일을 삭제해서는 안 되며,
-소유자 진단을 포함한 temporary-failure로 즉시 종료해야 한다.
-
-#### Scenario: 두 에이전트가 동시에 GBrain MCP를 시작한다
-- **WHEN** 첫 번째 `gbrain serve`가 project singleton lock을 보유한 동안 두 번째 세션이 같은 wrapper로 `serve`를 시작하면
-- **THEN** 두 번째 실행은 실제 GBrain/PGLite를 시작하지 않고 exit 75와 busy 진단을 반환한다
-
-#### Scenario: 소유 프로세스가 비정상 종료한다
-- **WHEN** singleton lock 소유 프로세스가 정상 cleanup 없이 종료하면
-- **THEN** 커널은 소유권을 자동 회수하고 다음 wrapper 실행은 stale 파일 삭제 없이 GBrain을 시작할 수 있다
-
-#### Scenario: 변경 전 GBrain 소유자가 남아 있다
-- **WHEN** singleton flock을 사용하지 않는 기존 프로세스가 같은 홈의 PGLite lock에 살아 있는 PID와 steal grace 안의 heartbeat로 기록되어 있으면
-- **THEN** 새 wrapper는 그 lock을 삭제하거나 기다리지 않고 legacy 소유자를 busy로 보고한다
-
-#### Scenario: legacy PID는 살아 있지만 heartbeat가 stale이다
-- **WHEN** PGLite lock의 PID가 존재하더라도 `refreshed_at`이 GBrain steal grace보다 오래되었으면
-- **THEN** wrapper는 lock을 삭제하지 않고 실제 GBrain 실행에 넘겨 upstream stale-lock recovery가 소유권을 판정하게 한다
-
-### Requirement: GBrain contention의 advisory 격리
-SDD synchronization SHALL execute GBrain commands through the project wrapper and
-treat verified active-owner contention only as a GBrain freshness warning. 해당 contention은
-CodeGraph hard-evidence 동기화와 성공 상태 기록을 실패시키거나 지연시켜서는 안 된다.
-contention 이외의 GBrain 오류는 기존 incomplete 진단을 유지해야 한다.
-
-#### Scenario: 활성 MCP 중 make sdd-sync를 실행한다
-- **WHEN** project GBrain MCP가 singleton을 보유한 상태에서 SDD sync의 source probe가 실행되면
-- **THEN** probe는 빠르게 busy로 분류되고 CodeGraph hard-evidence 동기화 결과는 정상 기록된다
-
-#### Scenario: GBrain 자체 오류가 발생한다
-- **WHEN** singleton contention이 아닌 GBrain init, source registration 또는 sync 오류가 발생하면
-- **THEN** SDD sync는 해당 GBrain 오류를 incomplete failure로 보고하고 GBrain freshness를 갱신하지 않는다
-
-### Requirement: GBrain 중복 복구의 소유자 보존
-Operational recovery SHALL cross-check command line, `GBRAIN_HOME`, and the PGLite
-lock owner PID.
-자동 복구는 동일 홈의 비소유 중복 `gbrain serve`에만 정상 종료 신호를 보낼 수 있으며,
-활성 잠금 소유자·에이전트 부모 프로세스·잠금 데이터 디렉터리를 종료 또는 삭제해서는 안 된다.
-
-#### Scenario: 비소유 중복 프로세스를 복구한다
-- **WHEN** 동일 홈의 두 `gbrain serve` 중 한 PID만 PGLite lock owner로 확인되면
-- **THEN** 복구 절차는 비소유 GBrain 자식에만 SIGTERM을 보내고 소유자와 부모 에이전트를 유지한다
-
 ### Requirement: 신규 Story와 OpenSpec은 같은 번호를 사용한다
 TossOS는 `a040` 이후 신규 번호형 change를 `aNNN-kebab-intent`로 명명하고 정확히 하나의 `STORY-TOS-aNNN`과 연결해야 한다 (SHALL). 기존 비번호형 change와 `STORY-TOS-001~039`는 historical legacy로 허용해야 한다 (SHALL).
 
@@ -654,13 +631,13 @@ PM 검증기는 신규 change의 3자리 번호 중복, 빈 intent, 대문자·u
 
 ### Requirement: Full SDD 단계의 완전한 실행
 비자명 변경은 다음 Full SDD 순서를 준수해야 한다(MUST): 기억 회고, Story와 승인된 OpenSpec 계약, CodeGraph hard evidence,
-CodeGraphContext 보조 문맥, evidence reconciliation, 기존 함수 의존 시 Function Logic
+evidence reconciliation, 기존 함수 의존 시 Function Logic
 Map·Branch Test Map, Pre-Edit Gate, RED→GREEN→REFACTOR→VERIFY, review/security/QA,
 archive와 PM sync, 검증된 memory 승격 순서로 수행해야 한다(MUST). TossOS
 `docs/WORKFLOW.md`는 각 단계의 입력·산출물·차단 조건을 명시해야 한다(MUST).
 
 #### Scenario: evidence reconciliation 없이 편집 시도
-- **WHEN** CodeGraph와 CodeGraphContext 결과가 다르지만 현재 HEAD 확인과 조정 기록 없이 구현을 시작하면
+- **WHEN** CodeGraph 결과가 현재 HEAD와 다르지만 현재 HEAD 확인과 조정 기록 없이 구현을 시작하면
 - **THEN** Pre-Edit Gate는 편집을 차단한다
 
 #### Scenario: archive 이전 완료 선언
@@ -714,3 +691,20 @@ The doctor SHALL report the selected interpreter and dependency result.
 - **WHEN** SDD_PYTHON을 지정하지 않으면
 - **THEN** doctor는 기존 로컬 가상환경 동작을 그대로 쓴다
 
+### Requirement: CodeGraphContext 는 TossOS SDD 에서 은퇴했다
+TossOS SDD 는 CodeGraphContext 를 쓰지 않아야 한다(MUST NOT) — 2026-12-05 사용자 결정(a227 「CGC 무대체 은퇴」).
+Full SDD 단계와 권위 계층에 CodeGraphContext 단계는 없고, change 는 그 몫으로 산출물이나 `not-applicable` 줄을 남기지 않는다.
+TossOS 도구(`make sdd-sync`, 저장 훅 · post-commit 색인 갱신, `make sdd-doctor`, `make sdd-check`)는 환경 변수와 무관하게
+`codegraphcontext` 를 실행 · 탐침해서는 안 되고(MUST NOT), CodeGraphContext 를 실패 · 경고에 넣거나 신선도를 새로 기록해서는 안 된다(MUST NOT).
+
+#### Scenario: 색인 갱신
+- **WHEN** `TOSSOS_CGC_ENABLED` 가 `1` 이든 아니든 `make sdd-sync`(`--full` 포함)나 저장 훅 · post-commit 의 색인 갱신이 돌면
+- **THEN** `codegraphcontext` 명령은 하나도 실행되지 않고, 출력 · 실패 목록에 CodeGraphContext 가 나타나지 않으며 `.sdd/index-state.json` 에 CodeGraphContext 신선도를 새로 쓰지 않는다
+
+#### Scenario: 도구 점검과 신선도 검사
+- **WHEN** `make sdd-doctor` 나 `make sdd-check` 를 실행하면
+- **THEN** CodeGraphContext 항목 · 탐침 · advisory 경고가 없고, `codegraphcontext` CLI 설치 여부가 결과를 바꾸지 않는다
+
+#### Scenario: 남아 있는 옛 신선도 기록
+- **WHEN** `.sdd/index-state.json` 에 a228 이전에 쓴 CodeGraphContext 기록이 남아 있으면
+- **THEN** `make sdd-check` 는 그 기록을 판정에 읽지 않고, 그것 때문에 오류도 경고도 내지 않는다

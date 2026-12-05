@@ -1,0 +1,84 @@
+{
+ "internal-app-engine--exitobserver.externalbuylog": {
+  "B1": {
+   "taken": [
+    "internal/app/engine/a197_external_opposite_buy_test.go:TestA197TheStageRunsWithoutTheDedicatedLogger"
+   ],
+   "reached": [
+    "internal/app/engine/a197_external_opposite_buy_test.go:TestA197AnExternalBuyIsCancelledAtTheCycleEndAndTheStopFollows",
+    "internal/app/engine/a197_external_opposite_buy_test.go:TestA197OneExternalBuyPerCycleAndNeverASell",
+    "internal/app/engine/a197_external_opposite_buy_test.go:TestA197AnEngineAttributedBuyIsNotATarget",
+    "internal/app/engine/a197_external_opposite_buy_test.go:TestA197AnUnreadableRowStopsEveryCancel",
+    "internal/app/engine/a197_external_opposite_buy_test.go:TestA197AnIncompleteReadCancelsNothing",
+    "internal/app/engine/a197_external_opposite_buy_test.go:TestA197NoBuyMeansNoCancel",
+    "internal/app/engine/a197_external_opposite_buy_test.go:TestA197ANumberIsCancelledOnceForItsLifetime",
+    "internal/app/engine/a197_external_opposite_buy_test.go:TestA197TheAttemptAlertCarriesNoAccountOrNumberAndHandsOver",
+    "internal/app/engine/a197_external_opposite_buy_test.go:TestA197AParkedCancelIsNotRetriedWhileTheBuyRemains",
+    "internal/app/engine/a197_external_opposite_buy_test.go:TestA197TheStageRunsAfterEveryJudgementOfTheCycle",
+    "internal/app/engine/a197_external_opposite_buy_test.go:TestA197OnePositionPerCycle",
+    "internal/app/engine/a197_external_opposite_buy_test.go:TestA197AParkedEngineOrderOnTheSymbolOpensNothing",
+    "internal/app/engine/a197_external_opposite_buy_test.go:TestA197MeasureTheRequestsOfOneCycle",
+    "internal/app/engine/a197_external_opposite_buy_test.go:TestA197NoOpenOrderReaderCancelsNothing",
+    "internal/app/engine/a197_external_opposite_buy_test.go:TestA197NotificationsOffWriteNoCritical",
+    "internal/app/engine/a225_sellable_cap_test.go:TestA225AnA197ReadCycleDefersTheSellableRead",
+    "internal/app/engine/a226_panicking_sink_test.go:TestA226TheA197StageLineSurvivesAPanickingSink",
+    "internal/app/engine/a226_panicking_sink_test.go:TestA226TheA197HandlerLineSurvivesAPanickingSink",
+    "internal/app/engine/a226_panicking_sink_test.go:TestA226AReaderPanicIsStillContainedByTheStageHandler",
+    "internal/app/engine/a226_panicking_sink_test.go:TestA226WithAHealthySinkEveryLineIsWrittenAsBefore"
+   ]
+  },
+  "B2": {
+   "taken": [
+    "internal/app/engine/a197_external_opposite_buy_test.go:TestA197AnUnreadableRowStopsEveryCancel",
+    "internal/app/engine/a197_external_opposite_buy_test.go:TestA197AnIncompleteReadCancelsNothing",
+    "internal/app/engine/a197_external_opposite_buy_test.go:TestA197NoOpenOrderReaderCancelsNothing",
+    "internal/app/engine/a197_external_opposite_buy_test.go:TestA197NotificationsOffWriteNoCritical",
+    "internal/app/engine/a226_panicking_sink_test.go:TestA226TheA197StageLineSurvivesAPanickingSink",
+    "internal/app/engine/a226_panicking_sink_test.go:TestA226TheA197HandlerLineSurvivesAPanickingSink",
+    "internal/app/engine/a226_panicking_sink_test.go:TestA226AReaderPanicIsStillContainedByTheStageHandler",
+    "internal/app/engine/a226_panicking_sink_test.go:TestA226WithAHealthySinkEveryLineIsWrittenAsBefore"
+   ],
+   "reached": [
+    "internal/app/engine/a197_external_opposite_buy_test.go:TestA197AnExternalBuyIsCancelledAtTheCycleEndAndTheStopFollows",
+    "internal/app/engine/a197_external_opposite_buy_test.go:TestA197OneExternalBuyPerCycleAndNeverASell",
+    "internal/app/engine/a197_external_opposite_buy_test.go:TestA197AnEngineAttributedBuyIsNotATarget",
+    "internal/app/engine/a197_external_opposite_buy_test.go:TestA197NoBuyMeansNoCancel",
+    "internal/app/engine/a197_external_opposite_buy_test.go:TestA197ANumberIsCancelledOnceForItsLifetime",
+    "internal/app/engine/a197_external_opposite_buy_test.go:TestA197TheAttemptAlertCarriesNoAccountOrNumberAndHandsOver",
+    "internal/app/engine/a197_external_opposite_buy_test.go:TestA197AParkedCancelIsNotRetriedWhileTheBuyRemains",
+    "internal/app/engine/a197_external_opposite_buy_test.go:TestA197TheStageRunsAfterEveryJudgementOfTheCycle",
+    "internal/app/engine/a197_external_opposite_buy_test.go:TestA197OnePositionPerCycle",
+    "internal/app/engine/a197_external_opposite_buy_test.go:TestA197AParkedEngineOrderOnTheSymbolOpensNothing",
+    "internal/app/engine/a197_external_opposite_buy_test.go:TestA197MeasureTheRequestsOfOneCycle",
+    "internal/app/engine/a225_sellable_cap_test.go:TestA225AnA197ReadCycleDefersTheSellableRead"
+   ]
+  }
+ },
+ "internal-app-engine--exitobserver.givebackfailed": {
+  "B1": {
+   "taken": [
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218GivebackFailureDoesNotTouchTheJudgement",
+    "internal/app/engine/a218_trailing_floor_internal_test.go:TestA218GivebackMemoryIsCommittedOnlyAndPruned",
+    "internal/app/engine/a218_trailing_floor_internal_test.go:TestA218GivebackMarksOnlyWhatWasJudged",
+    "internal/app/engine/a218_trailing_floor_internal_test.go:TestA218GivebackFailureLinesAreClassedAndBounded",
+    "internal/app/engine/a226_panicking_sink_test.go:TestA226AFailedGivebackRecordLineSurvivesAPanickingSink",
+    "internal/app/engine/a226_panicking_sink_test.go:TestA226APanickingGivebackRecordHandlerLineSurvivesAPanickingSink",
+    "internal/app/engine/a226_panicking_sink_test.go:TestA226TheGivebackRepeatLineSurvivesAPanickingSink",
+    "internal/app/engine/a226_panicking_sink_test.go:TestA226WithAHealthySinkEveryLineIsWrittenAsBefore"
+   ],
+   "reached": []
+  },
+  "B2": {
+   "taken": [
+    "internal/app/engine/a218_trailing_floor_internal_test.go:TestA218GivebackFailureLinesAreClassedAndBounded",
+    "internal/app/engine/a226_panicking_sink_test.go:TestA226TheGivebackRepeatLineSurvivesAPanickingSink",
+    "internal/app/engine/a226_panicking_sink_test.go:TestA226WithAHealthySinkEveryLineIsWrittenAsBefore"
+   ],
+   "reached": [
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218GivebackFailureDoesNotTouchTheJudgement",
+    "internal/app/engine/a226_panicking_sink_test.go:TestA226AFailedGivebackRecordLineSurvivesAPanickingSink",
+    "internal/app/engine/a226_panicking_sink_test.go:TestA226APanickingGivebackRecordHandlerLineSurvivesAPanickingSink"
+   ]
+  }
+ }
+}

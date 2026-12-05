@@ -1,0 +1,207 @@
+# a227 사후 점검 원문(task 2.5 · 3.5, design D1 · V6). 생성: etc/state.sh · etc/sweep.sh
+
+## post/state.txt
+## when 2026-12-05T12:30:04+09:00
+## primary HEAD
+8d49705f9842212ed862791999d2a059a04e6ae4
+## primary status (porcelain --ignored, .codegraph/ · .sdd/ 제외 — 기존 sync 훅 · 병행 세션이 씀)
+6b8a1a8d820d5f6e615fc6670feec70f804cd5dbe30bcb425a2d178f4cc73c13  -
+9942
+## primary .gortex* count
+0
+## worktree HEAD / branch
+d2a2172521ba9bb1880cf9d26f93a10d946344f4
+tools/a227-gortex-isolated-trial
+## worktree protected-path diff vs base (생산 · 시험 · 설정 · 정본 — 0 이어야 함)
+## worktree .gortex* count
+0
+## global gortex counts
+0 /home/daniel/.claude.json
+0 /home/daniel/.claude/settings.json
+0 /home/daniel/.claude/CLAUDE.md
+0 /home/daniel/.codex/config.toml
+0 /home/daniel/.codex/AGENTS.md
+0 /home/daniel/.codex/hooks.json
+0 /home/daniel/.gitconfig
+## global sha (~/.claude.json 은 Claude 가 계속 고쳐 써서 제외)
+12a26de9d61bb64cbecfdd0b9991a19217b9adc0bd7be2d65f911e7423ffd46d  /home/daniel/.claude/settings.json
+d221fa205bc0fec2a22828c651cf726b4d30bae26c889f124dfc988e955674fd  /home/daniel/.claude/CLAUDE.md
+88d62e33bb5f9f1d0973030f6572ae373074ec3502ac09c8a997e9dd7c6321c2  /home/daniel/.codex/config.toml
+dbc34e5852d15940b35ef2441c4a863454dd789e6d3720d37ee47dc801f289f9  /home/daniel/.codex/AGENTS.md
+f204b501a87b94c7a144c5c93fce496406196524acee5ea0f1a528d88b5109c8  /home/daniel/.codex/hooks.json
+5cad700ce11521c00ba3ad9de81ab36afe36364939bc2ee74f5e56c48f1968db  /home/daniel/.gitconfig
+## absent (전부 No such file 이어야 함)
+cannot access '/home/daniel/.gortex': No such file or directory
+cannot access '/home/daniel/.claude/skills/gortex-*': No such file or directory
+cannot access '/home/daniel/.claude/commands/gortex-*': No such file or directory
+cannot access '/home/daniel/.claude/agents/gortex-*': No such file or directory
+cannot access '/home/daniel/.agents/skills/gortex-*': No such file or directory
+cannot access '/home/daniel/.codex/agents/gortex-*': No such file or directory
+cannot access '/run/user/1000/gortex.sock': No such file or directory
+cannot access '/tmp/gortex-*': No such file or directory
+cannot access '/home/daniel/.config/gortex': No such file or directory
+cannot access '/home/daniel/.local/share/gortex': No such file or directory
+cannot access '/home/daniel/.cache/gortex': No such file or directory
+## gortex processes
+none
+## modcache download entries
+22
+## gh state
+ls: cannot access '/home/daniel/.local/state/gh': No such file or directory
+ls: cannot access '/home/daniel/.cache/gh': No such file or directory
+/home/daniel/.config/gh:
+drwxrwx--x  2 daniel daniel 4096 2026-07-10 02:08:16.507447502 +0900 .
+drwxr-xr-x 58 daniel daniel 4096 2026-12-03 20:50:56.423508497 +0900 ..
+-rw-------  1 daniel daniel  902 2026-07-10 02:08:16.507447502 +0900 config.yml
+-rw-------  1 daniel daniel   88 2026-10-24 08:49:59.285841179 +0900 hosts.yml
+## go telemetry dir (허용 — 호스트 go 카운터)
+-rw-rw-r-- 1 daniel daniel 16384 2026-12-04 03:18:43.243072518 +0900 vscgo@v0.58.0-go1.26.5-linux-amd64-2026-12-03.v1.count
+-rw-rw-r-- 1 daniel daniel 16384 2026-12-04 22:42:41.079729614 +0900 vscgo@v0.58.0-go1.26.5-linux-amd64-2026-12-04.v1.count
+-rw-rw-r-- 1 daniel daniel     2 2026-07-23 10:34:42.664363039 +0900 weekends
+## ~/.cache/go-build size (병행 세션도 씀 — 참고용)
+1297645297
+## ~/.codegraph
+/home/daniel/.codegraph:
+drwxrwxr-x  4 daniel daniel 4096 2026-12-02 01:56:52.456314434 +0900 .
+drwxr-x--- 84 daniel daniel 4096 2026-12-05 12:28:12.724840844 +0900 ..
+lrwxrwxrwx  1 daniel daniel   39 2026-12-02 01:40:08.747610039 +0900 current -> /home/daniel/.codegraph/versions/v1.6.7
+-rw-------  1 daniel daniel   32 2026-12-02 01:56:52.456314434 +0900 daemon.key
+drwxrwxr-x  2 daniel daniel 4096 2026-12-04 03:22:10.327978935 +0900 daemons
+-rw-rw-r--  1 daniel daniel  184 2026-09-18 02:08:14.597344453 +0900 telemetry.json
+-rw-rw-r--  1 daniel daniel   79 2026-12-04 03:05:49.328479031 +0900 update-check.json
+drwxrwxr-x  3 daniel daniel 4096 2026-12-02 01:40:08.770610959 +0900 versions
+
+/home/daniel/.codegraph/daemons:
+drwxrwxr-x 2 daniel daniel 4096 2026-12-04 03:22:10.327978935 +0900 .
+drwxrwxr-x 4 daniel daniel 4096 2026-12-02 01:56:52.456314434 +0900 ..
+-rw------- 1 daniel daniel  194 2026-12-04 03:17:47.290912741 +0900 19a84b3723ac2024.json
+-rw------- 1 daniel daniel  276 2026-10-29 03:43:56.204732226 +0900 4f634ccb4d401937.json
+## ISO du
+2545131743
+## df /
+/dev/nvme0n1p3 441083543552 267408248832 151194247168  64% /
+
+## diff pre/state.txt post/state.txt
+1c1
+< ## when 2026-12-05T11:49:40+09:00
+---
+> ## when 2026-12-05T12:30:04+09:00
+59c59
+< 59556686607
+---
+> 1297645297
+63c63
+< drwxr-x--- 84 daniel daniel 4096 2026-12-05 11:49:09.823674578 +0900 ..
+---
+> drwxr-x--- 84 daniel daniel 4096 2026-12-05 12:28:12.724840844 +0900 ..
+77c77
+< 9594
+---
+> 2545131743
+79c79
+< /dev/nvme0n1p3 441083543552 385239293952 33363202048  93% /
+---
+> /dev/nvme0n1p3 441083543552 267408248832 151194247168  64% /
+
+## sweep-s1 — stamp 2026-12-05 11:50:08.792504367 +0900
+# 원문(경로 전부): /home/daniel/a227-gortex/post/sweep-s1.txt.cls sha256 0a2d5f4b85be33e0b0a8dfc2e83632d19db3bf6c38f3334c4f0fa49d0e84ceb8, raw /home/daniel/a227-gortex/post/sweep-s1.txt.raw sha256 bfda39f3e6589bfabfe4dbdcb5762c769cf511f8caa97979bdbc439cdc884d5d
+## sweep stamp=/home/daniel/a227-gortex/stamps/s1-download (2026-12-05 11:50:08.792504367 +0900) at 2026-12-05T12:33:24+09:00
+## counts
+    312 ALLOWED
+  23958 NOISE
+  24136 UNLISTED
+## UNLISTED (전부)
+# UNLISTED 접두별 수(~/.cache/go-build 는 256 하위 디렉터리를 한 줄로 묶음)
+  23873 /home/daniel/.cache/go-build/**
+    138 /home/daniel/tossos-work/a226/**
+     74 /tmp/srcimporter*_cgo_*.o
+     12 /tmp/a210-engine-home-2205948748/**
+      1 /tmp/systemd-private-fe8a7d794e564aa6ae5bc63d4286df47-systemd-resolved.service-Wo114W
+      1 /tmp/.s.PGSQL.5432.lock
+      1 /tmp/.s.PGSQL.5432
+      1 /tmp/RustDesk-1000/ipc.pid
+      1 /tmp/RustDesk-1000/ipc
+      1 /tmp/RustDesk-1000
+      1 /tmp/com.google.Chrome.scoped_dir.E6RKCf/logo.png
+      1 /tmp/com.google.Chrome.scoped_dir.E6RKCf/icon.png
+      1 /tmp/com.google.Chrome.scoped_dir.E6RKCf
+      1 /home/daniel/tossos-work/a227/tools/sdd/__pycache__/check_index_freshness.cpython-312.pyc
+      1 /home/daniel/tossos-work/a227/tools/sdd/__pycache__
+      1 /home/daniel/tossos-work/a227/tools/sdd
+      1 /home/daniel/tossos-work/a227
+      1 /home/daniel/.npm/_logs/2026-12-05T02_59_54_604Z-debug-0.log
+      1 /home/daniel/.npm/_logs
+      1 /home/daniel/.local/share/systemd/timers/stamp-tossos-attest.timer
+      1 /home/daniel/.local/share/logs/RustDesk/server/rustdesk_rCURRENT.log
+      1 /home/daniel/.local/share/logs/RustDesk/server
+      1 /home/daniel/.local/share/logs/RustDesk/check-hwcodec-config/rustdesk_rCURRENT.log
+      1 /home/daniel/.local/share/logs/RustDesk/check-hwcodec-config
+      1 /home/daniel/.claude/ponytail-statusline.sh
+      1 /home/daniel/.claude/ponytail-modes/19a84b3723ac2024799501caaeeca4ec9b6a310094274d9252245443be279fb4
+      1 /home/daniel/.claude/.ponytail-active
+      1 /home/daniel/.claude/cache/model-catalog/3130dd4c-bddc-4d39-926a-95e31c3ff897-9103a20f0732-cc.json
+      1 /home/daniel/.claude/cache/model-catalog
+      1 /home/daniel/.cache/uv/simple-v21/pypi/typedb-driver.rkyv
+      1 /home/daniel/.cache/uv/simple-v21/pypi/parse.rkyv
+      1 /home/daniel/.cache/uv/simple-v21/pypi
+      1 /home/daniel/.cache/uv/interpreter-v4/6d2168f0dfb77620/c046fd27fa767df4.msgpack
+      1 /home/daniel/.cache/uv/interpreter-v4/6d2168f0dfb77620/92ad83f140527d51.msgpack
+      1 /home/daniel/.cache/uv/interpreter-v4/6d2168f0dfb77620/8b3cae2495cac67d.msgpack
+      1 /home/daniel/.cache/uv/interpreter-v4/6d2168f0dfb77620/6e28b12ad6b545ee.msgpack
+      1 /home/daniel/.cache/uv/interpreter-v4/6d2168f0dfb77620/4efd7d759a1311db.msgpack
+      1 /home/daniel/.cache/uv/interpreter-v4/6d2168f0dfb77620/47cf4dda42b12500.msgpack
+      1 /home/daniel/.cache/uv/interpreter-v4/6d2168f0dfb77620
+      1 /home/daniel/.cache/uv/environments-v2
+      1 /home/daniel/.cache/uv/archive-v0
+      1 /home/daniel/.cache/uv
+      1 /home/daniel/.cache
+
+## sweep-s4 — stamp 2026-12-05 12:24:58.798984424 +0900
+# 원문(경로 전부): /home/daniel/a227-gortex/post/sweep-s4.txt.cls sha256 f225aaab22a647ba0555848d61eb720f6b142ef6c7b6205bee3533a740eb8951, raw /home/daniel/a227-gortex/post/sweep-s4.txt.raw sha256 c8792262af1703e14f40d43280a8a086ac739f80484c9c5e54c1e014bbdeb849
+## sweep stamp=/home/daniel/a227-gortex/stamps/s4-codegraph (2026-12-05 12:24:58.798984424 +0900) at 2026-12-05T12:33:33+09:00
+## counts
+     80 ALLOWED
+    239 NOISE
+     24 UNLISTED
+## UNLISTED (전부)
+# UNLISTED 접두별 수(~/.cache/go-build 는 256 하위 디렉터리를 한 줄로 묶음)
+     12 /home/daniel/.cache/go-build/**
+      1 /tmp/systemd-private-fe8a7d794e564aa6ae5bc63d4286df47-systemd-resolved.service-Wo114W
+      1 /home/daniel/tossos-work/a227/tools/sdd/__pycache__/check_index_freshness.cpython-312.pyc
+      1 /home/daniel/tossos-work/a227/tools/sdd/__pycache__
+      1 /home/daniel/tossos-work/a227/tools/sdd
+      1 /home/daniel/tossos-work/a227
+      1 /home/daniel/.cache/uv/interpreter-v4/6d2168f0dfb77620/c046fd27fa767df4.msgpack
+      1 /home/daniel/.cache/uv/interpreter-v4/6d2168f0dfb77620/8b3cae2495cac67d.msgpack
+      1 /home/daniel/.cache/uv/interpreter-v4/6d2168f0dfb77620/6e28b12ad6b545ee.msgpack
+      1 /home/daniel/.cache/uv/interpreter-v4/6d2168f0dfb77620/4efd7d759a1311db.msgpack
+      1 /home/daniel/.cache/uv/interpreter-v4/6d2168f0dfb77620/47cf4dda42b12500.msgpack
+      1 /home/daniel/.cache/uv/interpreter-v4/6d2168f0dfb77620
+      1 /home/daniel/.cache/uv
+
+## undo(되돌림) 원문
+## undo 2026-12-05T12:34:41+09:00 — V6 쓸기 UNLISTED 중 a227 이 만든 것(birth 12:24:59~12:25:06, make sdd-infra · make sdd-sync)만 지움
+6bce560f81f720a3909e45015088daa46814e4dc8d48bef8a4a3e9a3e4c3e287  /home/daniel/.cache/uv/interpreter-v4/6d2168f0dfb77620/c046fd27fa767df4.msgpack
+removed '/home/daniel/.cache/uv/interpreter-v4/6d2168f0dfb77620/c046fd27fa767df4.msgpack'
+b6e97d3fdcf521da03557c3c87edc3076a281c475440779af5ce5843011011e4  /home/daniel/.cache/uv/interpreter-v4/6d2168f0dfb77620/6e28b12ad6b545ee.msgpack
+removed '/home/daniel/.cache/uv/interpreter-v4/6d2168f0dfb77620/6e28b12ad6b545ee.msgpack'
+21e029507e8d70263a41b9ab229525f818c7d0033aba917a58483662569348d7  /home/daniel/.cache/uv/interpreter-v4/6d2168f0dfb77620/4efd7d759a1311db.msgpack
+removed '/home/daniel/.cache/uv/interpreter-v4/6d2168f0dfb77620/4efd7d759a1311db.msgpack'
+84e4d11a8248932aac15374e8d4e434fbfc0448fb9e71266778c076a242473a4  /home/daniel/.cache/uv/interpreter-v4/6d2168f0dfb77620/47cf4dda42b12500.msgpack
+removed '/home/daniel/.cache/uv/interpreter-v4/6d2168f0dfb77620/47cf4dda42b12500.msgpack'
+7c944cce9d6b1bd2d9d3a92a68accbbacbdea09ba1545d2f6eb0b5dcd363f7e4  /home/daniel/.cache/uv/interpreter-v4/6d2168f0dfb77620/8b3cae2495cac67d.msgpack
+removed '/home/daniel/.cache/uv/interpreter-v4/6d2168f0dfb77620/8b3cae2495cac67d.msgpack'
+total 16
+drwxrwxr-x 2 daniel daniel 4096 12월  5 12:25 .
+drwxrwxr-x 3 daniel daniel 4096 12월  5 12:25 ..
+-rw-rw-r-- 1 daniel daniel 7315 12월  5 12:25 check_index_freshness.cpython-312.pyc
+removed '/home/daniel/tossos-work/a227/tools/sdd/__pycache__/check_index_freshness.cpython-312.pyc'
+removed directory '/home/daniel/tossos-work/a227/tools/sdd/__pycache__'
+
+## 되돌린 뒤 재확인
+ls: cannot access '/home/daniel/tossos-work/a227/tools/sdd/__pycache__': No such file or directory
+ls: cannot access '/home/daniel/.cache/uv/interpreter-v4/6d2168f0dfb77620/c046fd27fa767df4.msgpack': No such file or directory
+ls: cannot access '/home/daniel/.cache/uv/interpreter-v4/6d2168f0dfb77620/6e28b12ad6b545ee.msgpack': No such file or directory
+ls: cannot access '/home/daniel/.cache/uv/interpreter-v4/6d2168f0dfb77620/4efd7d759a1311db.msgpack': No such file or directory
+ls: cannot access '/home/daniel/.cache/uv/interpreter-v4/6d2168f0dfb77620/47cf4dda42b12500.msgpack': No such file or directory
+ls: cannot access '/home/daniel/.cache/uv/interpreter-v4/6d2168f0dfb77620/8b3cae2495cac67d.msgpack': No such file or directory

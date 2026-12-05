@@ -1,0 +1,56 @@
+bash tools/gate.sh a216-common-exit-policy-selection-reaches-the-engine
+GATE: a216-common-exit-policy-selection-reaches-the-engine
+repo: /home/daniel/tossos-work/a216
+
+==> 1/11 tasks.md 확인
+OK: openspec/changes/a216-common-exit-policy-selection-reaches-the-engine/tasks.md
+
+==> 2/11 미완료 태스크 확인
+OK: 미완료 태스크 0건
+
+==> 3/11 짝 change 확인 (deploy-pair.txt)
+OK: 짝 선언 없음 — 이 change 는 혼자 배포한다
+
+==> 4/11 gstack 리뷰 기록 확인
+OK: openspec/changes/a216-common-exit-policy-selection-reaches-the-engine/review.md
+
+==> 5/11 Function Logic Map 증거 확인
+[logic-map] a216-common-exit-policy-selection-reaches-the-engine: base 4552d55d92b7 → landed-commit f7346787cf4e40d059f569a8b88fbaf8411669d5 required 8 function(s) — judged at HEAD 8181de686207
+[logic-map] a216-common-exit-policy-selection-reaches-the-engine: evidence complete or diff-proven exempt
+OK: Function Logic Map
+
+==> 6/11 make sdd-check
+make[1]: Entering directory '/home/daniel/tossos-work/a216'
+python3 tools/sdd/sdd_doctor.py
+[tools]
+  OK   rtk: rtk 1.1.0
+  OK   openspec: 1.16.0
+  OK   codegraph: 1.6.7
+  OK   codegraphcontext: Usage: codegraphcontext [OPTIONS] COMMAND [ARGS]...                            
+  OK   create-context-graph: create-context-graph, version 0.13.1
+  OK   ast-grep: ast-grep 0.45.0
+  OK   gbrain: gbrain 0.42.51.0
+  OK   docker: Docker version 29.9.2, build a82e528
+[skills]
+  OK   gstack: /home/daniel/.agents/skills/gstack
+  OK   superpowers: /home/daniel/.codex/.tmp/plugins/plugins/superpowers
+[python_modules]
+  FAIL typedb-driver: mode=local raw=/home/daniel/tossos-work/a216/.sdd/.venv/bin/python resolved=unresolved ([Errno 2] No such file or directory: '/home/daniel/tossos-work/a216/.sdd/.venv'); run `make sdd-infra`
+[files]
+  OK   .mcp.json: present
+  OK   .codex/config.toml: present
+  OK   .codex/hooks.json: present
+  OK   .claude/settings.json: present
+  OK   .githooks/pre-commit: present
+  OK   .githooks/post-commit: present
+  OK   .gbrain-source: present
+  OK   tools/sdd/gbrain_project.py: present
+  OK   tools/sdd-history/refresh_indexes.py: present
+[services]
+  OK   typedb(shared): running
+  OK   neo4j(shared): running
+make[1]: *** [Makefile:136: sdd-doctor] Error 1
+make[1]: Leaving directory '/home/daniel/tossos-work/a216'
+
+GATE FAIL: a216-common-exit-policy-selection-reaches-the-engine — make sdd-check 실패
+make: *** [Makefile:189: gate] Error 1

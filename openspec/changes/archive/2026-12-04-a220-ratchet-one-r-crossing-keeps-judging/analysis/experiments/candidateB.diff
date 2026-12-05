@@ -1,0 +1,31 @@
+--- a/internal/exitpolicy/recovery.go (HEAD 8faf9fbd6)	2026-12-04 10:31:18.233454524 +0900
++++ internal/exitpolicy/recovery.go	2026-12-04 10:31:18.227818259 +0900
+@@ -52,7 +52,7 @@
+ // 1 is reserved and never written. NULL is "recorded before this column existed",
+ // and leaving a number between it and the first stamped revision means a reader
+ // of the ledger who asks "where is 1?" finds this paragraph.
+-const RecoverySelectorRevision int64 = 2
++const RecoverySelectorRevision int64 = 3
+ 
+ type RecoverySource string
+ 
+@@ -310,9 +310,18 @@
+ 		return -1, nil
+ 	case ar > br:
+ 		return 1, nil
+-	default:
++	}
++	// a220 후보 B(스크래치 사본): 같은 ratchet 단계 안에서는 다음 목표(빈 값 = 마지막 뒤 = +∞)가 하위 단계임.
++	at, bt := strings.TrimSpace(a.NextTarget), strings.TrimSpace(b.NextTarget)
++	switch {
++	case at == bt:
+ 		return 0, nil
++	case at == "":
++		return 1, nil
++	case bt == "":
++		return -1, nil
+ 	}
++	return compareRecoveryDecimal(at, bt)
+ }
+ 
+ func sameRecoveryPolicy(a, b PolicyIdentity) bool {

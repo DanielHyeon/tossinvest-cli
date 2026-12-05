@@ -1,0 +1,123 @@
+{
+  "file": "internal/app/engine/a218_trailing_floor.go",
+  "source_sha256": "2854ca039a2bd3b2ee931e6aaa418c001151487905a9637fb7148564abbac4be",
+  "package": "engine",
+  "function": "trailingFloorMustYield",
+  "receiver": "ExitObserver",
+  "signature": "ExitObserver.trailingFloorMustYield(params=2, results=1)",
+  "start": {
+    "line": 157,
+    "column": 1
+  },
+  "end": {
+    "line": 171,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 158,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 161,
+        "column": 2
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "if",
+      "at": {
+        "line": 165,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 159,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 162,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 170,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 161,
+        "column": 6
+      },
+      "text": "Zero"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 161,
+        "column": 6
+      },
+      "text": "snapshot.ExecutableProposal"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 169,
+        "column": 15
+      },
+      "text": "exitpolicy.SelectRecoverySnapshot"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 165,
+        "column": 5
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 166,
+        "column": 3
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 167,
+        "column": 3
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 169,
+        "column": 2
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

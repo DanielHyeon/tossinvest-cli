@@ -1,0 +1,55 @@
+package exitpolicy
+
+import (
+	"errors"
+	"testing"
+)
+
+// a218 3차 증거 탐침: 저장 스냅숏(saved) 대비 재계산(recomputed)을 SelectRecoverySnapshot 에 넣어 B8 거부 여부를 잼.
+func snap(t *testing.T, obs, high, base string, level Level, taken string) ExitLineSnapshot {
+	t.Helper()
+	cfg := DefaultRatchetConfig()
+	in := RatchetSnapshotInput{
+		Context: SnapshotContext{PositionID: "p", PositionGeneration: 1, ObservationID: "o-" + obs + "-" + base, RemainingQuantity: "10"},
+		Input: RatchetInput{Entry: "100", InitialStop: "90", ObservedPrice: obs, HighWater: high, Baseline: base,
+			RealBreakeven: "100.5", TakenRatioTotal: taken, Level: level, Config: &cfg},
+	}
+	s, err := EvaluateRatchetSnapshot(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return s.ChangedFromState(high, base, level, NoRung)
+}
+
+func TestProbe(t *testing.T) {
+	cases := []struct {
+		name                         string
+		savedObs, savedHigh, savedBase string
+		savedLevel                   Level
+		obs, base                    string // recomputed: observed, evaluator input baseline (overlay or not)
+		taken                        string
+	}{
+		{"zoneA_overlay_r0.95", "109", "109", "100.5", LevelBreakeven, "109.5", "107.31", "0"},
+		{"zoneA_control_noOverlay_r0.95", "109", "109", "100.5", LevelBreakeven, "109.5", "100.5", "0"},
+		{"zoneA_overlay_flatHigh", "109", "109", "100.5", LevelBreakeven, "108", "106.82", "0"},
+		{"OFF_cross_1.0R_r0.9to1.05", "109", "109", "100.5", LevelBreakeven, "110.5", "100.5", "0"},
+		{"OFF_cross_1.0R_takenPos", "109", "109", "100.5", LevelBreakeven, "110.5", "100.5", "0.5"},
+		{"partialLock_overlay_r1.5", "114", "114", "102", LevelPartialLock, "115", "112.7", "0.5"},
+		{"halfRisk_overlay_r0.6", "106", "106", "95", LevelHalfRisk, "106.5", "104.37", "0"},
+	}
+	for _, c := range cases {
+		high := c.savedHigh
+		if c.obs > high { // 문자열 비교지만 아래 값들은 같은 자릿수라 안전함
+			high = c.obs
+		}
+		saved := snap(t, c.savedObs, c.savedHigh, c.savedBase, c.savedLevel, c.taken)
+		saved.ObservationID = "o-saved"
+		recomputed := snap(t, c.obs, c.savedHigh, c.base, c.savedLevel, c.taken)
+		_, src, err := SelectRecoverySnapshot(&saved, recomputed)
+		t.Logf("%-32s saved(level=%s next=%s/%s) recomputed(level=%s next=%s/%s cur=%s) -> src=%q err=%v B8=%v",
+			c.name, saved.RatchetLevel, saved.NextTarget, saved.NextProtection,
+			recomputed.RatchetLevel, recomputed.NextTarget, recomputed.NextProtection, recomputed.CurrentProtection,
+			src, err, errors.Is(err, ErrRecoveryIdentity))
+		_ = high
+	}
+}

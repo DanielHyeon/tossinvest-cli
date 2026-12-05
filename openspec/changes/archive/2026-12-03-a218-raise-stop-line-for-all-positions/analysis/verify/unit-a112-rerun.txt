@@ -1,0 +1,4 @@
+# 재실행 2026-12-03T17:53:33+09:00 · HEAD 5f7fc848a(GREEN 커밋 — 1차 실패 원인 = 미추적 새 .go 를 a112 수집기 신원 검사가 「compiled input is not approved」 로 거절)
+$ go test -count=1 ./tools/a112-mb-us-source
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a112-mb-us-source	445.166s
+rc=0

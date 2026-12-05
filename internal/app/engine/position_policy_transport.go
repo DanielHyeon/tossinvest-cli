@@ -289,6 +289,9 @@ func writePositionPolicyRPCError(w http.ResponseWriter, err error) {
 		status, code = http.StatusGone, "capability_stale"
 	case errors.Is(err, positionpolicy.ErrCapabilityInvalid):
 		status, code = http.StatusForbidden, "capability_invalid"
+	case errors.Is(err, positionpolicy.ErrLowerProtectionConfirmationRequired):
+		// a217 R3: 하향 확인 누락은 콘솔이 하향 전용 문구를 고를 수 있게 별도 코드로 보냄(감싼 기존 확인 오류보다 먼저 봄).
+		status, code = http.StatusBadRequest, "lower_confirmation_required"
 	case errors.Is(err, positionpolicy.ErrConfirmationRequired):
 		status, code = http.StatusBadRequest, "confirmation_required"
 	}

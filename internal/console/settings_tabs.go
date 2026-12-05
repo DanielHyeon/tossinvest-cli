@@ -226,41 +226,27 @@ func (c *Console) strategyEntries(r *http.Request) []entryPoint {
 	return out
 }
 
-// commonPolicySummary is the exit policy the optimization screen would show as
-// selected, through the same expression that screen uses.
-func (c *Console) commonPolicySummary(r *http.Request) string {
-	if c.opts.ExitPolicies == nil && c.opts.Optimization == nil {
-		return "미배선 — 이 빌드는 최적화 상태를 읽지 못한다"
+// commonPolicySummary 는 최적화 화면이 현재 선택으로 그리는 값(config — 다음 기동 값)을 같은 한 함수로 요약함(a216 D3).
+func (c *Console) commonPolicySummary(_ *http.Request) string {
+	cfg := loadConfigCommonPolicy(c.opts.ExitPolicies)
+	switch {
+	case !cfg.Known:
+		return "알 수 없음 — " + cfg.Reason
+	case cfg.Refused != "":
+		return cfg.Refused
 	}
-	var desired map[string]string
-	if c.opts.Optimization != nil {
-		if view, err := c.opts.Optimization.Read(r.Context()); err == nil {
-			desired = view.Snapshot.Desired
-		} else {
-			return "읽지 못함 — " + err.Error()
-		}
-	}
-	var legacy string
-	if c.opts.ExitPolicies != nil {
-		value, err := c.opts.ExitPolicies.Load()
-		if err != nil {
-			return "읽지 못함 — " + err.Error()
-		}
-		legacy = value.CommonPolicy
-	}
-	if selected := selectedCommonPolicy(desired, legacy); selected != "" {
+	if selected := selectedCommonPolicy(cfg); selected != "" {
 		return "공통 익절 정책 " + selected
 	}
 	return "공통 익절 정책 미지정"
 }
 
-// selectedCommonPolicy is the one expression both this summary and the
-// optimization screen resolve the selected policy with.
-func selectedCommonPolicy(desired map[string]string, legacy string) string {
-	if selected := desired["exit.common-policy"]; selected != "" {
-		return selected
+// selectedCommonPolicy 는 이 요약과 최적화 화면 타일이 현재 선택을 고르는 한 함수임 — config 값(trim)만, 모르거나 거부된 값은 선택 없음.
+func selectedCommonPolicy(cfg commonPolicyValue) string {
+	if !cfg.comparable() {
+		return ""
 	}
-	return legacy
+	return cfg.ID
 }
 
 // positionPolicySummary counts the states the position-policy screen lists.

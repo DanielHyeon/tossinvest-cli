@@ -1,0 +1,6 @@
+--- FAIL: TestRecoveryRefusesCrossedAxesAndPolicyDrift (0.00s)
+    recovery_test.go:62: derived-line error = <nil>, want identity mismatch
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy	0.218s
+FAIL
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	45.481s

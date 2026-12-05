@@ -1,0 +1,7 @@
+# 2026-12-02 진단 단계(ci.yml seam-tagged-tests steps[3].run)를 로컬에서 bash -e 로 실행 — PATH 첫 go 가 /usr/local/go 라 실패가 기대값
+/usr/local/go/bin/go
+/usr/local/go
+auto
+root 755 /usr/local/go
+::error::PATH 첫 go 가 /usr/local/go-ci/bin/go 가 아님: /usr/local/go/bin/go
+rc=1

@@ -1,0 +1,26 @@
+HEAD cc5031ce7689d843fae01730f9f99c141c3aed46
+worktree sha before {'internal/app/engine/exitloop.go': '773dd80d289c48cd1f1e08e031a711aec1e97c912b7ffe5b73bed0ee7e526db8', 'internal/app/engine/exit_after_clear.go': 'fe975c58f628f726125b59d4ce90e28938aeba03e5a356838e5584dcbfe1459e', 'internal/journal/exit_proposal_clears.go': '11e2ad68dabb1beb63e9292f0cb01e618c7925f24f013644052cc09afdfc8d48'}
+copy mutcopy-3443931
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	222.555s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	28.461s
+control ok=True failed=[]
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	228.598s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	28.472s
+M13 SURVIVED failed=[]
+--- FAIL: TestA221ACancelledSellStillWorkingKeepsTheHold (0.84s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	219.447s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	29.425s
+M14 CAUGHT failed=['TestA221ACancelledSellStillWorkingKeepsTheHold']
+--- FAIL: TestA221AnOrderAfterTheFirstReadKeepsTheHold (1.16s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	257.362s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	27.686s
+M15 CAUGHT failed=['TestA221AnOrderAfterTheFirstReadKeepsTheHold']
+--- FAIL: TestA221AQuarantineAfterTheHoldStopsTheReJudgement (1.16s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	244.588s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	33.343s
+M16 CAUGHT failed=['TestA221AQuarantineAfterTheHoldStopsTheReJudgement']
+--- FAIL: TestA221AReJudgementErrorIsTheCycleError (1.01s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	225.858s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	29.952s
+M18 CAUGHT failed=['TestA221AReJudgementErrorIsTheCycleError']
+worktree sha after {'internal/app/engine/exitloop.go': '773dd80d289c48cd1f1e08e031a711aec1e97c912b7ffe5b73bed0ee7e526db8', 'internal/app/engine/exit_after_clear.go': 'fe975c58f628f726125b59d4ce90e28938aeba03e5a356838e5584dcbfe1459e', 'internal/journal/exit_proposal_clears.go': '11e2ad68dabb1beb63e9292f0cb01e618c7925f24f013644052cc09afdfc8d48'}

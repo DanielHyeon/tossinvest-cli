@@ -126,6 +126,8 @@ func (s *PositionPolicyCommandService) Runtime(context.Context) (positionpolicy.
 		EffectiveKnown: true,
 		BlockSource:    positionpolicy.AdoptionBlockingTrackerProjection,
 		Blocks:         []positionpolicy.ReconcileBlock{},
+		// a216 D5: 기동 때 고정된 공통 정책을 「안다」 표지와 함께 노출함(읽기 전용).
+		CommonPolicy: s.commonPolicy, CommonPolicyKnown: true,
 	}
 	if s.blocks == nil {
 		return runtime, nil
@@ -184,11 +186,16 @@ func (s *PositionPolicyCommandService) Apply(ctx context.Context,
 	if err != nil {
 		return positionpolicy.State{}, err
 	}
+	// a217 F4: 「보호선 낮춰 적용」 REAPPLY 도 위험 확인이 필요함 — 하향 여부는 capability 에 묶인 요청이 정하고 Confirmed 는 문만 엶.
 	if (grant.request.Action == positionpolicy.ActionRelease ||
-		grant.request.Action == positionpolicy.ActionReadopt) && !apply.Confirmed {
+		grant.request.Action == positionpolicy.ActionReadopt || grant.request.LowersProtection()) && !apply.Confirmed {
 		// A missing UI danger acknowledgement is recoverable and therefore does
 		// not consume the grant. The engine checks the bound action rather than
 		// trusting a browser-provided action field.
+		if grant.request.LowersProtection() {
+			// a217 R3: 하향 선택의 확인 누락은 하향 전용 오류(같은 미소비 규칙 — 기존 확인 오류를 감쌈).
+			return positionpolicy.State{}, positionpolicy.ErrLowerProtectionConfirmationRequired
+		}
 		return positionpolicy.State{}, positionpolicy.ErrConfirmationRequired
 	}
 	// Once a capability reaches an authorized Apply attempt it is consumed
@@ -236,12 +243,13 @@ func (s *PositionPolicyCommandService) issueCapability(req positionpolicy.Reques
 	}
 	digest := sha256.Sum256(raw)
 	notBefore := now
-	if req.Action == positionpolicy.ActionRelease || req.Action == positionpolicy.ActionReadopt {
+	if req.Action == positionpolicy.ActionRelease || req.Action == positionpolicy.ActionReadopt || req.LowersProtection() {
 		notBefore = now.Add(positionPolicyCapabilityDelay)
 	}
 	s.capabilities = append(s.capabilities, positionPolicyCapability{
 		digest: digest, instanceID: s.instanceID, domain: positionPolicyCapabilityDomain,
-		request: req, before: preview.Before, after: preview.After,
+		// a217 M3: REAPPLY 는 preview 가 읽은 exit 진행 값을 요청에 묶어 쓰기 tx 가 현재 행과 비교하게 함.
+		request: bindReapplyExpectation(req, preview), before: preview.Before, after: preview.After,
 		issuedAt: now, notBefore: notBefore, expiresAt: now.Add(positionPolicyCapabilityTTL),
 	})
 	return base64.RawURLEncoding.EncodeToString(raw), nil

@@ -1,0 +1,320 @@
+.claude/CLAUDE.md:150:4. CodeGraphContext/GBrain 보조 문맥 교차검증
+.claude/CLAUDE.md:244:  (GBrain 단계를 피하는 변형도 거기 있다). 색인은 체크아웃마다(`<repo>/.codegraph/`, 연결 worktree 도
+.claude/settings.json:14:      "Bash(python3 tools/sdd/gbrain_project.py search *)",
+.codex/agents.md:149:4. CodeGraphContext/GBrain 보조 문맥 교차검증
+.codex/config.toml:8:[mcp_servers.gbrain]
+.codex/config.toml:10:args = ["tools/sdd/gbrain_project.py", "serve"]
+.gitignore:76:/.sdd/gbrain-home/
+.mcp.json:13:    "gbrain": {
+.mcp.json:16:        "tools/sdd/gbrain_project.py",
+AGENTS.md:15:4. CodeGraphContext, GBrain, memory, SDD Control Graph는 advisory다.
+CLAUDE.md:30:- CodeGraphContext, GBrain, SDD Control Graph는 advisory이며 현재 HEAD·OpenSpec·테스트를 대체하지 않는다.
+CLAUDE.md:34:## GBrain Search Guidance
+CLAUDE.md:36:이 worktree는 `.sdd/gbrain-home/`의 TossOS 전용 데이터 홈과 `.gbrain-source` source에 pin한다.
+CLAUDE.md:37:의미나 정확한 식별자를 모를 때 `python3 tools/sdd/gbrain_project.py search/query`, 심볼 관계는
+CLAUDE.md:50:- GBrain 실행 파일 진단: `setup-gbrain`; TossOS 전용 데이터 갱신: `make sdd-sync`
+Makefile:170:#   sdd-doctor               — rtk·openspec·codegraph·gbrain 등 로컬 설치 도구를 본다
+docs/WORKFLOW.md:39:| 과거 학습·의미 검색        | 파일 memory + GBrain                                    |
+docs/WORKFLOW.md:55:| 기억                | 파일 episodic + GBrain                 | 검증 전 episode와 의미 검색                         |
+docs/WORKFLOW.md:83:   `python3 tools/sdd/gbrain_project.py search "<키워드>"`로 과거 학습을 찾고 현재 증거로 재검증한다.
+docs/WORKFLOW.md:156:production 편집을 허용하지 않는다. GBrain은 식별자를 모르는 의미 검색과 과거 결정 recall에 쓰며
+docs/WORKFLOW.md:353:- 보조: `.sdd/gbrain-home/`의 독립 PGLite와 `.gbrain-source`로 pin한 TossOS GBrain source
+docs/WORKFLOW.md:444:등록하지 않고(`.mcp.json` · `.codex/config.toml` 은 codegraph · gbrain 만) CLI 로만 쓰며
+docs/WORKFLOW.md:564:초기화하고, 있으면 증분 sync하며, CodeGraphContext와 TossOS 전용 GBrain도 함께
+docs/WORKFLOW.md:601:make sdd-sync                # CodeGraph/CodeGraphContext/GBrain 증분 갱신 (CGC 는 TOSSOS_CGC_ENABLED=1 일 때만 — 「현재 상태」)
+docs/WORKFLOW.md:603:python3 tools/sdd/sdd_sync.py --full --no-gbrain  # GBrain 단계 없이 전체 재색인(.sdd/index-state.json 기록은 같이 남음)
+docs/WORKFLOW.md:610:CodeGraphContext/GBrain 불일치는 advisory 경고만 출력한다.
+docs/WORKFLOW.md:637:설치한 CLI(rtk·openspec·codegraph·gbrain)를 보고, `check_index_freshness.py`는
+docs/WORKFLOW.md:654:GBrain 실행 파일은 StockOS와 같은 전역 설치를 재사용하지만 데이터 홈은 TossOS 전용이다.
+docs/WORKFLOW.md:655:MCP와 CLI가 모두 `tools/sdd/gbrain_project.py`를 경유하므로 다른 프로젝트의 `gbrain serve`
+docs/WORKFLOW.md:659:### GBrain 단일 프로세스와 busy 복구
+docs/WORKFLOW.md:662:MCP를 초기화해도 `tools/sdd/gbrain_project.py`의
+docs/WORKFLOW.md:663:`.sdd/gbrain-home/.gbrain/tossos-process.lock` kernel flock이 먼저 시작한 GBrain만
+docs/WORKFLOW.md:665:`[gbrain-project] busy:` 진단을 반환한다. flock은 프로세스가 crash/SIGKILL로 종료되어도
+docs/WORKFLOW.md:668:동시에 여러 에이전트가 작업할 때 GBrain MCP는 한 세션만 사용할 수 있다. 다른 세션은
+docs/WORKFLOW.md:669:advisory GBrain 없이 CodeGraph hard evidence와 파일 memory를 사용한다. 활성 MCP 중
+docs/WORKFLOW.md:670:`make sdd-sync`를 실행하면 GBrain은 `advisory busy` warning으로 건너뛰고
+docs/WORKFLOW.md:671:CodeGraph/CodeGraphContext 동기화는 계속한다. GBrain freshness는 소유 세션 종료 후 다음
+docs/WORKFLOW.md:672:`make sdd-sync`에서 갱신된다. 이 예외는 exit 75와 `[gbrain-project] busy:`가 함께
+docs/WORKFLOW.md:674:GBrain freshness를 갱신하지 않고 기존처럼 incomplete로 보고한다.
+docs/WORKFLOW.md:679:pgrep -af 'gbrain serve'
+docs/WORKFLOW.md:680:cat .sdd/gbrain-home/.gbrain/brain.pglite/.gbrain-lock/lock
+docs/WORKFLOW.md:681:tr '\0' '\n' </proc/<pid>/environ | grep '^GBRAIN_HOME='
+docs/WORKFLOW.md:684:같은 `GBRAIN_HOME`의 `gbrain serve` 중 PGLite lock JSON의 `pid`가 살아 있고
+docs/WORKFLOW.md:686:복구가 필요하면 **비소유 GBrain 자식에만** 먼저 `SIGTERM`을 보내고 종료를 확인한다.
+docs/WORKFLOW.md:687:소유자, Codex/Claude 부모 프로세스, `.gbrain-lock` 디렉터리는 자동 종료·삭제하지 않는다.
+docs/WORKFLOW.md:689:stale heartbeat 정리는 GBrain 자체의 token-checked stale-lock recovery에 맡긴다.
+docs/WORKFLOW.md:763:CodeGraph/CodeGraphContext/GBrain freshness (CGC: 선택 — 현재 not-applicable(미가동))
+docs/WORKFLOW.md:777:5. CodeGraphContext/GBrain 보조 문맥 → evidence reconciliation (CGC: 선택 — 현재 not-applicable(미가동))
+docs/architecture-evidence/2026-10-15/verification.md:20:CodeGraphContext/GBrain 조회는 not-applicable: 이번 산출물은 새로운 동작·변경 영향 설계가 아니라 현재 소스 구조의 설명이며, 의미 검색 결과를 근거로 추가 채택하지 않았다.
+docs/frameworks/sdd.md:14:| 과거에 무엇을 배웠는가 | file memory + GBrain |
+docs/frameworks/sdd.md:26:GBrain 명령은 TossOS 전용 데이터 홈을 보장하는
+docs/frameworks/sdd.md:27:`python3 tools/sdd/gbrain_project.py <command...>` 형식으로 실행한다.
+docs/handoff/2026-10-19-manager-handoff.md:151:  `make sdd-infra` → `python3 tools/sdd/sdd_sync.py --no-gbrain` → `make gate CHANGE=…`.
+docs/memory/README.md:3:파일 기반 memory가 정본이고 GBrain은 보조 검색 계층이다.
+docs/memory/episodes/EP-TOS-20260730-004.md:3:change_id: serialize-project-gbrain-serve
+docs/memory/episodes/EP-TOS-20260730-004.md:6:summary: project-local PGLite GBrain은 모든 MCP·CLI 진입을 exec 상속 kernel flock으로 직렬화하고 활성 소유자 contention은 advisory로 격리해야 한다
+docs/memory/episodes/EP-TOS-20260730-004.md:12:`.sdd/gbrain-home`으로 `gbrain serve`를 띄웠다. 두 프로세스는 모두 살아 있었지만
+docs/memory/episodes/EP-TOS-20260730-004.md:18:프로젝트별 `GBRAIN_HOME` 분리는 다른 저장소와의 충돌만 막는다. 같은 저장소의
+docs/memory/episodes/EP-TOS-20260730-004.md:26:두 `gbrain serve`의 command, cwd, `GBRAIN_HOME`, open PGLite files와
+docs/memory/episodes/EP-TOS-20260730-004.md:27:`.gbrain-lock/lock` PID를 교차검증했다. project wrapper가 별도 POSIX flock을
+docs/memory/episodes/EP-TOS-20260730-004.md:29:실제 GBrain 프로세스가 종료되면 커널이 자동으로 소유권을 회수한다. 변경 전부터 살아
+docs/memory/episodes/EP-TOS-20260730-004.md:32:heartbeat가 stale이면 PID 재사용/holder wedge일 수 있으므로 실제 GBrain의 token-checked
+docs/memory/episodes/EP-TOS-20260730-004.md:35:실제 subprocess 회귀는 두 번째 `serve`가 실제 GBrain을 시작하지 않는 것, holder
+docs/memory/episodes/EP-TOS-20260730-004.md:39:전후 어느 시점에 contention이 생겨도 GBrain freshness를 갱신하지 않고 CodeGraph
+docs/memory/episodes/EP-TOS-20260730-004.md:43:busy로 끝났고, lock owner가 아닌 동일 홈의 중복 GBrain 자식만 SIGTERM으로 종료했다.
+docs/memory/episodes/EP-TOS-20260730-004.md:57:에이전트에 동시 GBrain MCP를 제공하지도 않으며, 그 요구는 HTTP broker 또는 local
+docs/memory/episodes/EP-TOS-20260730-004.md:59:부모 프로세스, `.gbrain-lock` 디렉터리를 자동 종료·삭제해도 된다는 승인도 아니다.
+docs/memory/ledger.jsonl:4:{"change_id": "serialize-project-gbrain-serve", "created_at": "2026-07-30", "id": "EP-TOS-20260730-004", "project": "tossos", "promotion_evidence": null, "source_path": "episodes/EP-TOS-20260730-004.md", "status": "episodic", "summary": "project-local PGLite GBrain은 모든 MCP·CLI 진입을 exec 상속 kernel flock으로 직렬화하고 활성 소유자 contention은 advisory로 격리해야 한다"}
+docs/pm/generated/00-master-tracker.md:11:    - STORY-TOS-a119 — Codex keeps its handoff fresh and starts GBrain once [archived] → `a119-codex-session-handoff-and-gbrain-startup`
+docs/pm/generated/00-master-tracker.md:34:    - STORY-TOS-034 — Serialize project GBrain service ownership [archived] → `serialize-project-gbrain-serve`
+docs/pm/generated/01-active-change-map.md:37:| `serialize-project-gbrain-serve` | STORY-TOS-034 | archived |
+docs/pm/generated/01-active-change-map.md:119:| `a119-codex-session-handoff-and-gbrain-startup` | STORY-TOS-a119 | archived |
+docs/pm/portfolio/stories/STORY-TOS-034.yaml:3:  "title": "Serialize project GBrain service ownership",
+docs/pm/portfolio/stories/STORY-TOS-034.yaml:7:    "change_id": "serialize-project-gbrain-serve",
+docs/pm/portfolio/stories/STORY-TOS-034.yaml:8:    "path": "openspec/changes/archive/2026-08-08-serialize-project-gbrain-serve"
+docs/pm/portfolio/stories/STORY-TOS-034.yaml:10:  "acceptance": ["The serialize-project-gbrain-serve OpenSpec contract and tasks are satisfied"]
+docs/pm/portfolio/stories/STORY-TOS-a119.yaml:3:  "title": "Codex keeps its handoff fresh and starts GBrain once",
+docs/pm/portfolio/stories/STORY-TOS-a119.yaml:7:    "change_id": "a119-codex-session-handoff-and-gbrain-startup",
+docs/pm/portfolio/stories/STORY-TOS-a119.yaml:8:    "path": "openspec/changes/archive/2026-09-25-a119-codex-session-handoff-and-gbrain-startup"
+docs/pm/portfolio/stories/STORY-TOS-a119.yaml:13:    "record": "openspec/changes/a119-codex-session-handoff-and-gbrain-startup/proposal.md"
+docs/pm/portfolio/stories/STORY-TOS-a119.yaml:18:    "A Codex workspace starts at most one TossOS GBrain MCP process for its project data home, leaving the wrapper's single-writer safety behavior unchanged",
+docs/pm/portfolio/stories/STORY-TOS-a119.yaml:19:    "Regression tests cover the accepted Codex event coverage and the single Codex-owned GBrain registration",
+openspec/changes/a087-a-protective-exit-is-a-market-order/analysis/gate-0.4-codegraph.md:7:  300초 타임아웃**(advisory, 미갱신 — 마지막 성공 2026-10-06 head `5ea91e15`). GBrain 은 `gbrain serve`(pid 23201)
+openspec/changes/a100-wire-fill-to-broker-protection/review.md:329:- `make sdd-sync`는 hard index를 갱신하고 `all indexes current`로 종료(GBrain busy advisory만 유지)
+openspec/changes/a100-wire-fill-to-broker-protection/tasks.md:58:  종료했다(GBrain busy는 advisory previous freshness 유지 경고).
+openspec/changes/a166-account-shared-rate-limit/analysis/time-namespace-lot/review.md:91:2. 남은 gbrain 프로세스(pid 1223578)는 Manager 확인 시점에 이미 스스로 끝났고 HEAD 는 `8406e552f` 그대로 — 조치 없음, 기록만.
+openspec/changes/a169-breakout-universes-are-compared-in-shadow/analysis/code-context/codegraph-baseline.md:14:  DB mtime 2026-10-28 05:46). **`make sdd-sync` 는 돌리지 않았다**(Manager 지시 — GBrain 단계의 `pull --ff-only` 가 worktree 를 전진시킴).
+openspec/changes/a169-breakout-universes-are-compared-in-shadow/analysis/code-context/codegraphcontext-context.md:3:not-applicable: `make sdd-sync` 의 codegraphcontext 단계가 이 worktree 에서 incomplete 로 끝났다(같은 실행에서 gbrain sync 도
+openspec/changes/a169-breakout-universes-are-compared-in-shadow/analysis/code-context/codegraphcontext-context.md:9:(2026-10-12)라 stale 이고 쓰지 않았다. GBrain MCP 는 이 세션에서 연결 실패(CONNECTION_CLOSED)였다 — 그 채널은 **안 봤다**.
+openspec/changes/a169-breakout-universes-are-compared-in-shadow/analysis/daily-session-lot/preedit/preedit.md:9:- 기존 근거: `../../daily-session-research/provenance.md`의 checkedDir/checkedFile 및 probe.startSession AST와 source hash. `runlock`은 배타적이지 않고 `enginelock`은 수명 flock만 제공한다. accountbudget helper는 비공개·전용이며 export 또는 기존 경로 수정 없음. CodeGraphContext/GBrain 신규 색인 미실행, 후보 문맥은 source 및 연구 AST로 확인; 보조 그래프가 hard evidence를 대체하지 않는다.
+openspec/changes/a169-breakout-universes-are-compared-in-shadow/review.md:92:- CodeGraphContext: not-applicable(색인 HEAD `9eea8bc2` stale, 미사용). GBrain: MCP 연결 실패 — 그 채널은 안 봤음.
+openspec/changes/a169-breakout-universes-are-compared-in-shadow/review.md:151:- 안 본 채널: GBrain(MCP 연결 실패), CodeGraphContext(색인 stale — 작성자 기록과 같음). 엔진의 RANKING · STOCK 그룹 사용량은 안 셈.
+openspec/changes/a169-breakout-universes-are-compared-in-shadow/review.md:198:- 기억/조사: ai-memory `a169 OR breakout OR universe`는 결과 0, GBrain은 `No brain configured`. `search-first` quick mode로 현재 저장소 코드·기존 OpenAPI 문서만 확인했다. 새 의존성·외부 구현 채택 없음. `impeccable`: N/A — 웹/콘솔 UI 변경 없음; CLI 보고서 계약은 spec·RED 목록으로만 검토했고, 사용자 지시상 렌더/시험은 실행하지 않았다.
+openspec/specs/gbrain-codex-mcp-startup/spec.md:1:# gbrain-codex-mcp-startup Specification
+openspec/specs/gbrain-codex-mcp-startup/spec.md:4:TBD - created by archiving change a119-codex-session-handoff-and-gbrain-startup. Update Purpose after archive.
+openspec/specs/gbrain-codex-mcp-startup/spec.md:8:registration that starts the TossOS GBrain project wrapper for its project data
+openspec/specs/gbrain-codex-mcp-startup/spec.md:9:home, and no registration that launches raw `gbrain` (which would bypass the
+openspec/specs/gbrain-codex-mcp-startup/spec.md:16:- **WHEN** the Codex-owned configuration would enable two registrations for the same TossOS GBrain project wrapper and data home
+openspec/specs/gbrain-codex-mcp-startup/spec.md:19:#### Scenario: A registration launches raw gbrain
+openspec/specs/gbrain-codex-mcp-startup/spec.md:20:- **WHEN** a Codex-owned registration would start `gbrain` directly instead of the project wrapper
+openspec/specs/sdd-workflow/spec.md:107:모든 신규 기능·동작 변경은 OpenSpec 계약, 현재 HEAD와 CodeGraph hard evidence, CodeGraphContext 보조 문맥, 기존 함수 내부 변경 시 Go AST·ast-grep Function Logic Map, Superpowers TDD, gstack 게이트 순서로 수행되어야 한다(SHALL). CodeGraphContext·GBrain·기억·관측 그래프는 advisory이며 OpenSpec, 현재 HEAD, 테스트, gstack을 대체해서는 안 된다(SHALL NOT).
+openspec/specs/sdd-workflow/spec.md:564:파일 기반 episodic memory를 primary 정본으로 사용하고 GBrain을 의미 검색 보조 계층으로 사용해야 한다(SHALL). 기억은 검증 전 자동으로 canonical 승격되어서는 안 되며(SHALL NOT), 시크릿·개인정보·검증되지 않은 실거래 수익 결론을 저장해서는 안 된다(SHALL NOT).
+openspec/specs/sdd-workflow/spec.md:605:### Requirement: 프로젝트 GBrain 단일 프로세스 소유권
+openspec/specs/sdd-workflow/spec.md:606:The TossOS project-local GBrain wrapper SHALL serialize MCP and CLI processes
+openspec/specs/sdd-workflow/spec.md:607:entering the same `GBRAIN_HOME` with a kernel-lifetime singleton lock. 살아 있는 소유자가
+openspec/specs/sdd-workflow/spec.md:611:#### Scenario: 두 에이전트가 동시에 GBrain MCP를 시작한다
+openspec/specs/sdd-workflow/spec.md:612:- **WHEN** 첫 번째 `gbrain serve`가 project singleton lock을 보유한 동안 두 번째 세션이 같은 wrapper로 `serve`를 시작하면
+openspec/specs/sdd-workflow/spec.md:613:- **THEN** 두 번째 실행은 실제 GBrain/PGLite를 시작하지 않고 exit 75와 busy 진단을 반환한다
+openspec/specs/sdd-workflow/spec.md:617:- **THEN** 커널은 소유권을 자동 회수하고 다음 wrapper 실행은 stale 파일 삭제 없이 GBrain을 시작할 수 있다
+openspec/specs/sdd-workflow/spec.md:619:#### Scenario: 변경 전 GBrain 소유자가 남아 있다
+openspec/specs/sdd-workflow/spec.md:624:- **WHEN** PGLite lock의 PID가 존재하더라도 `refreshed_at`이 GBrain steal grace보다 오래되었으면
+openspec/specs/sdd-workflow/spec.md:625:- **THEN** wrapper는 lock을 삭제하지 않고 실제 GBrain 실행에 넘겨 upstream stale-lock recovery가 소유권을 판정하게 한다
+openspec/specs/sdd-workflow/spec.md:627:### Requirement: GBrain contention의 advisory 격리
+openspec/specs/sdd-workflow/spec.md:628:SDD synchronization SHALL execute GBrain commands through the project wrapper and
+openspec/specs/sdd-workflow/spec.md:629:treat verified active-owner contention only as a GBrain freshness warning. 해당 contention은
+openspec/specs/sdd-workflow/spec.md:631:contention 이외의 GBrain 오류는 기존 incomplete 진단을 유지해야 한다.
+openspec/specs/sdd-workflow/spec.md:634:- **WHEN** project GBrain MCP가 singleton을 보유한 상태에서 SDD sync의 source probe가 실행되면
+openspec/specs/sdd-workflow/spec.md:637:#### Scenario: GBrain 자체 오류가 발생한다
+openspec/specs/sdd-workflow/spec.md:638:- **WHEN** singleton contention이 아닌 GBrain init, source registration 또는 sync 오류가 발생하면
+openspec/specs/sdd-workflow/spec.md:639:- **THEN** SDD sync는 해당 GBrain 오류를 incomplete failure로 보고하고 GBrain freshness를 갱신하지 않는다
+openspec/specs/sdd-workflow/spec.md:641:### Requirement: GBrain 중복 복구의 소유자 보존
+openspec/specs/sdd-workflow/spec.md:642:Operational recovery SHALL cross-check command line, `GBRAIN_HOME`, and the PGLite
+openspec/specs/sdd-workflow/spec.md:644:자동 복구는 동일 홈의 비소유 중복 `gbrain serve`에만 정상 종료 신호를 보낼 수 있으며,
+openspec/specs/sdd-workflow/spec.md:648:- **WHEN** 동일 홈의 두 `gbrain serve` 중 한 PID만 PGLite lock owner로 확인되면
+openspec/specs/sdd-workflow/spec.md:649:- **THEN** 복구 절차는 비소유 GBrain 자식에만 SIGTERM을 보내고 소유자와 부모 에이전트를 유지한다
+scripts/memory-recall.sh:12:if command -v gbrain >/dev/null 2>&1; then
+scripts/memory-recall.sh:13:  echo "[memory-recall] gbrain advisory: \"$QUERY\""
+scripts/memory-recall.sh:14:  "$PYTHON_BIN" "$ROOT/tools/sdd/gbrain_project.py" search "$QUERY" 2>/dev/null || true
+scripts/test_memory_scripts.py:14:    def test_recall_routes_gbrain_through_project_wrapper(self) -> None:
+scripts/test_memory_scripts.py:23:            fake_gbrain = directory / "gbrain"
+scripts/test_memory_scripts.py:24:            fake_gbrain.write_text("#!/usr/bin/env sh\nexit 0\n", encoding="utf-8")
+scripts/test_memory_scripts.py:26:            fake_gbrain.chmod(0o700)
+scripts/test_memory_scripts.py:44:            self.assertIn("tools/sdd/gbrain_project.py search query", calls)
+tools/sdd/check_agent_config_sync.py:112:        "Bash(python3 tools/sdd/gbrain_project.py *)",
+tools/sdd/check_agent_config_sync.py:114:        "mcp__gbrain__*",
+tools/sdd/check_index_freshness.py:17:ADVISORY_INDEXES = ("codegraphcontext", "gbrain")
+tools/sdd/gbrain_project.py:2:"""Run the shared GBrain CLI against TossOS' project-local data home."""
+tools/sdd/gbrain_project.py:15:GBRAIN_HOME = ROOT / ".sdd" / "gbrain-home"
+tools/sdd/gbrain_project.py:16:PROCESS_LOCK = GBRAIN_HOME / ".gbrain" / "tossos-process.lock"
+tools/sdd/gbrain_project.py:17:CONFIG_FILE = GBRAIN_HOME / ".gbrain" / "config.json"
+tools/sdd/gbrain_project.py:18:BRAIN_PATH = GBRAIN_HOME / ".gbrain" / "brain.pglite"
+tools/sdd/gbrain_project.py:19:PGLITE_LOCK = BRAIN_PATH / ".gbrain-lock" / "lock"
+tools/sdd/gbrain_project.py:21:BUSY_MARKER = "[gbrain-project] busy:"
+tools/sdd/gbrain_project.py:40:    env["GBRAIN_HOME"] = str(GBRAIN_HOME)
+tools/sdd/gbrain_project.py:66:        value = int(os.environ.get("GBRAIN_PGLITE_LOCK_STEAL_GRACE_SECONDS", ""))
+tools/sdd/gbrain_project.py:90:    command = f"gbrain {subcommand}" if subcommand else "gbrain"
+tools/sdd/gbrain_project.py:91:    home = metadata.get("home", str(GBRAIN_HOME))
+tools/sdd/gbrain_project.py:104:    """Acquire the one kernel-owned entry lock for this project GBrain.
+tools/sdd/gbrain_project.py:106:    The descriptor is deliberately inheritable so `execve(gbrain)` retains the
+tools/sdd/gbrain_project.py:129:                    "home": str(GBRAIN_HOME),
+tools/sdd/gbrain_project.py:136:        "command": "gbrain " + arguments[0],
+tools/sdd/gbrain_project.py:137:        "home": str(GBRAIN_HOME),
+tools/sdd/gbrain_project.py:153:    체크아웃 이름이 바뀌면 `GBRAIN_HOME` 은 `__file__` 에서 다시 계산되어 따라오는데,
+tools/sdd/gbrain_project.py:154:    그 홈 **안의** `config.json` 이 쥔 절대경로는 혼자 뒤처진다. 그러면 gbrain 은
+tools/sdd/gbrain_project.py:161:    in-memory 로 떨어져 조용히 휘발한다. gbrain 은 `GBRAIN_HOME` 자체도 절대경로만
+tools/sdd/gbrain_project.py:165:    뜻하고, 그 선택은 이 래퍼가 아니라 `gbrain init` 이 내리는 것이다.
+tools/sdd/gbrain_project.py:183:    executable = shutil.which("gbrain")
+tools/sdd/gbrain_project.py:185:        print("gbrain is not installed; run make sdd-doctor", file=sys.stderr)
+tools/sdd/gbrain_project.py:188:        print("usage: gbrain_project.py <gbrain args...>", file=sys.stderr)
+tools/sdd/gbrain_project.py:199:        print(f"gbrain execution failed: {exc}", file=sys.stderr)
+tools/sdd/sdd_doctor.py:22:    "gbrain": ("gbrain", "--version"),
+tools/sdd/sdd_doctor.py:34:    ".gbrain-source",
+tools/sdd/sdd_doctor.py:35:    "tools/sdd/gbrain_project.py",
+tools/sdd/sdd_sync.py:14:from gbrain_project import (
+tools/sdd/sdd_sync.py:17:    GBRAIN_HOME,
+tools/sdd/sdd_sync.py:22:GBRAIN_WRAPPER = ROOT / "tools" / "sdd" / "gbrain_project.py"
+tools/sdd/sdd_sync.py:24:# `gbrain sources list` answers these on stdout with returncode 0 when it cannot
+tools/sdd/sdd_sync.py:25:# reach the engine at all. Measured 2026-07-28: a wedged `gbrain serve` kept the
+tools/sdd/sdd_sync.py:54:    """`gbrain sources list` 가 이 source 아래에 찍은 로컬 경로를 읽어 돌려준다.
+tools/sdd/sdd_sync.py:63:    호출자는 모름을 표류로 읽지 않는다. 옛 gbrain 이 경로를 안 찍기 때문이고,
+tools/sdd/sdd_sync.py:82:def project_gbrain_command(*arguments: str) -> list[str]:
+tools/sdd/sdd_sync.py:83:    return [sys.executable, str(GBRAIN_WRAPPER), *arguments]
+tools/sdd/sdd_sync.py:86:def project_gbrain_busy(process: subprocess.CompletedProcess) -> bool:
+tools/sdd/sdd_sync.py:91:def run_project_gbrain(
+tools/sdd/sdd_sync.py:96:    command = project_gbrain_command(*arguments)
+tools/sdd/sdd_sync.py:118:def report_project_gbrain_busy(process: subprocess.CompletedProcess) -> None:
+tools/sdd/sdd_sync.py:121:        "[sdd-sync] WARN: GBrain advisory busy; "
+tools/sdd/sdd_sync.py:146:def sync(full: bool = False, include_gbrain: bool = True) -> list[str]:
+tools/sdd/sdd_sync.py:201:    if include_gbrain and shutil.which("gbrain"):
+tools/sdd/sdd_sync.py:202:        source = (ROOT / ".gbrain-source").read_text(encoding="utf-8").strip()
+tools/sdd/sdd_sync.py:203:        gbrain_env = project_environment()
+tools/sdd/sdd_sync.py:204:        config_file = GBRAIN_HOME / ".gbrain" / "config.json"
+tools/sdd/sdd_sync.py:206:            initialized = run_project_gbrain(
+tools/sdd/sdd_sync.py:209:                env=gbrain_env,
+tools/sdd/sdd_sync.py:211:            if initialized is not None and project_gbrain_busy(initialized):
+tools/sdd/sdd_sync.py:212:                report_project_gbrain_busy(initialized)
+tools/sdd/sdd_sync.py:216:                failures.append("gbrain project initialization")
+tools/sdd/sdd_sync.py:221:                project_gbrain_command("sources", "list"),
+tools/sdd/sdd_sync.py:227:                env=gbrain_env,
+tools/sdd/sdd_sync.py:230:            failures.append("gbrain engine locked during source probe")
+tools/sdd/sdd_sync.py:233:        if project_gbrain_busy(listed):
+tools/sdd/sdd_sync.py:234:            report_project_gbrain_busy(listed)
+tools/sdd/sdd_sync.py:241:            failures.append("gbrain engine unreachable")
+tools/sdd/sdd_sync.py:247:                print(f"[sdd-sync] GBrain source probe failed: {detail}")
+tools/sdd/sdd_sync.py:248:            failures.append("gbrain source probe")
+tools/sdd/sdd_sync.py:254:                f"[sdd-sync] GBrain source {source!r} is registered at {drifted},"
+tools/sdd/sdd_sync.py:257:                f"  python3 {GBRAIN_WRAPPER} sources remove {source}"
+tools/sdd/sdd_sync.py:259:                f"  python3 {GBRAIN_WRAPPER} sources add {source} --path {ROOT}"
+tools/sdd/sdd_sync.py:261:            failures.append("gbrain source path drifted")
+tools/sdd/sdd_sync.py:265:            added = run_project_gbrain(
+tools/sdd/sdd_sync.py:268:                env=gbrain_env,
+tools/sdd/sdd_sync.py:270:            if added is not None and project_gbrain_busy(added):
+tools/sdd/sdd_sync.py:271:                report_project_gbrain_busy(added)
+tools/sdd/sdd_sync.py:275:                failures.append("gbrain source registration")
+tools/sdd/sdd_sync.py:289:        synchronized = run_project_gbrain(
+tools/sdd/sdd_sync.py:292:            env=gbrain_env,
+tools/sdd/sdd_sync.py:294:        if synchronized is not None and project_gbrain_busy(synchronized):
+tools/sdd/sdd_sync.py:295:            report_project_gbrain_busy(synchronized)
+tools/sdd/sdd_sync.py:299:            failures.append("gbrain project sync")
+tools/sdd/sdd_sync.py:301:            successes.add("gbrain")
+tools/sdd/sdd_sync.py:302:    elif include_gbrain:
+tools/sdd/sdd_sync.py:303:        failures.append("gbrain missing")
+tools/sdd/sdd_sync.py:311:    parser.add_argument("--no-gbrain", action="store_true")
+tools/sdd/sdd_sync.py:313:    failures = sync(args.full, not args.no_gbrain)
+tools/sdd/test_ci_runs_portable_sdd_checks.py:28:#   sdd-doctor              : rtk·openspec·codegraph·gbrain 등 로컬 설치 도구를 본다
+tools/sdd/test_codex_gbrain_registration.py:1:"""Codex 가 TossOS GBrain wrapper 를 정확히 하나의 등록으로만 띄우는지 고정하는 회귀 시험.
+tools/sdd/test_codex_gbrain_registration.py:3:정적 시험(저장소 `.codex/config.toml`)과 호스트 로더 증거(`fixtures/codex_gbrain_registration.json`,
+tools/sdd/test_codex_gbrain_registration.py:16:FIXTURE = Path(__file__).resolve().parent / "fixtures" / "codex_gbrain_registration.json"
+tools/sdd/test_codex_gbrain_registration.py:17:WRAPPER = "tools/sdd/gbrain_project.py"
+tools/sdd/test_codex_gbrain_registration.py:26:def launches_raw_gbrain(server: dict) -> bool:
+tools/sdd/test_codex_gbrain_registration.py:27:    """wrapper 를 거치지 않고 gbrain 실행 파일을 직접 띄우는지 판정함(프로젝트 flock 우회)."""
+tools/sdd/test_codex_gbrain_registration.py:28:    return Path(server.get("command", "")).name == "gbrain"
+tools/sdd/test_codex_gbrain_registration.py:40:class CodexGbrainRegistrationTests(unittest.TestCase):
+tools/sdd/test_codex_gbrain_registration.py:46:        self.assertEqual(enabled_wrapper_servers(self.config), ["gbrain"])
+tools/sdd/test_codex_gbrain_registration.py:47:        server = self.config["mcp_servers"]["gbrain"]
+tools/sdd/test_codex_gbrain_registration.py:52:        # raw `gbrain serve` 는 wrapper 의 kernel flock·exit 75 busy 계약을 건너뜀.
+tools/sdd/test_codex_gbrain_registration.py:56:            if launches_raw_gbrain(server)
+tools/sdd/test_codex_gbrain_registration.py:74:            + '\n[mcp_servers.gbrain_copy]\ncommand = "python3"\n'
+tools/sdd/test_codex_gbrain_registration.py:77:        self.assertEqual(enabled_wrapper_servers(duplicate), ["gbrain", "gbrain_copy"])
+tools/sdd/test_codex_gbrain_registration.py:83:            '[mcp_servers.raw]\ncommand = "/usr/local/bin/gbrain"\nargs = ["serve"]\n'
+tools/sdd/test_codex_gbrain_registration.py:86:        self.assertTrue(launches_raw_gbrain(disabled["mcp_servers"]["raw"]))
+tools/sdd/test_gbrain_project.py:13:from gbrain_project import GBRAIN_HOME, project_environment
+tools/sdd/test_gbrain_project.py:16:class GBrainProjectTest(unittest.TestCase):
+tools/sdd/test_gbrain_project.py:19:        self.assertEqual(env["GBRAIN_HOME"], str(GBRAIN_HOME))
+tools/sdd/test_gbrain_project.py:21:            GBRAIN_HOME,
+tools/sdd/test_gbrain_project.py:22:            GBRAIN_HOME.parents[1] / ".sdd" / "gbrain-home",
+tools/sdd/test_gbrain_project.py:27:        script = root / "tools" / "sdd" / "gbrain_project.py"
+tools/sdd/test_gbrain_project.py:29:        shutil.copyfile(Path(__file__).with_name("gbrain_project.py"), script)
+tools/sdd/test_gbrain_project.py:31:        binary = Path(temporary) / "bin" / "gbrain"
+tools/sdd/test_gbrain_project.py:36:            "with open(os.environ['GBRAIN_TEST_CALLS'], 'a', encoding='utf-8') as f:\n"
+tools/sdd/test_gbrain_project.py:38:            "ready = os.environ.get('GBRAIN_TEST_READY')\n"
+tools/sdd/test_gbrain_project.py:44:            "    print('fake-gbrain ' + ' '.join(sys.argv[1:]))\n",
+tools/sdd/test_gbrain_project.py:51:        env["GBRAIN_TEST_CALLS"] = str(calls)
+tools/sdd/test_gbrain_project.py:62:    def test_duplicate_serve_exits_busy_before_starting_second_gbrain(self) -> None:
+tools/sdd/test_gbrain_project.py:66:            holder_env = env | {"GBRAIN_TEST_READY": str(ready)}
+tools/sdd/test_gbrain_project.py:86:                self.assertIn("[gbrain-project] busy:", contender.stderr)
+tools/sdd/test_gbrain_project.py:99:                env=env | {"GBRAIN_TEST_READY": str(ready)},
+tools/sdd/test_gbrain_project.py:116:            self.assertIn("fake-gbrain version", completed.stdout)
+tools/sdd/test_gbrain_project.py:124:                / "gbrain-home"
+tools/sdd/test_gbrain_project.py:125:                / ".gbrain"
+tools/sdd/test_gbrain_project.py:127:                / ".gbrain-lock"
+tools/sdd/test_gbrain_project.py:135:                "command": "gbrain --token=must-not-leak serve",
+tools/sdd/test_gbrain_project.py:149:            self.assertIn("command='gbrain serve'", completed.stderr)
+tools/sdd/test_gbrain_project.py:152:            self.assertFalse(calls.exists(), "the real gbrain executable was invoked")
+tools/sdd/test_gbrain_project.py:154:    def test_stale_legacy_heartbeat_is_left_for_gbrain_recovery(self) -> None:
+tools/sdd/test_gbrain_project.py:160:                / "gbrain-home"
+tools/sdd/test_gbrain_project.py:161:                / ".gbrain"
+tools/sdd/test_gbrain_project.py:163:                / ".gbrain-lock"
+tools/sdd/test_gbrain_project.py:171:                "command": "gbrain serve",
+tools/sdd/test_gbrain_project.py:184:            self.assertIn("fake-gbrain version", completed.stdout)
+tools/sdd/test_gbrain_project.py:209:                / "gbrain-home"
+tools/sdd/test_gbrain_project.py:210:                / ".gbrain"
+tools/sdd/test_gbrain_project.py:214:            self.assertIn('"command": "gbrain auth"', metadata)
+tools/sdd/test_gbrain_project.py:219:    # 2026-09-05 에 실제로 그랬다: 워크트리를 옮기자 래퍼는 `GBRAIN_HOME` 을
+tools/sdd/test_gbrain_project.py:221:    # 절대경로를 쥐고 있어서 gbrain 이 저장소 밖에 브레인을 새로 팠다. 42MB 짜리
+tools/sdd/test_gbrain_project.py:227:    # 휘발한다. gbrain 은 `GBRAIN_HOME` 자체도 절대경로만 받는다.
+tools/sdd/test_gbrain_project.py:234:            home = script.parents[2] / ".sdd" / "gbrain-home" / ".gbrain"
+tools/sdd/test_gbrain_project.py:236:            stale = "/mnt/D/project/axipient/TossOS/.sdd/gbrain-home/.gbrain/brain.pglite"
+tools/sdd/test_gbrain_project.py:270:    # (gbrain 의 pglite 엔진이 그렇게 읽는다). 래퍼가 친절하게 채우면 사람이 고른
+tools/sdd/test_gbrain_project.py:277:            home = script.parents[2] / ".sdd" / "gbrain-home" / ".gbrain"
+tools/sdd/test_sdd_doctor.py:308:            failures = sdd_sync.sync(include_gbrain=True)
+tools/sdd/test_sdd_doctor.py:311:        self.assertIn("gbrain missing", failures)
+tools/sdd/test_sdd_sync.py:18:    """`gbrain sources list` can fail while exiting 0.
+tools/sdd/test_sdd_sync.py:20:    Measured 2026-07-28: a wedged `gbrain serve` held the project lock and kept
+tools/sdd/test_sdd_sync.py:22:    answered `gbrain sources: connect timed out.` on stdout with returncode 0.
+tools/sdd/test_sdd_sync.py:25:    `sources add`. That said `gbrain source registration` failed, which is the
+tools/sdd/test_sdd_sync.py:33:            args=["gbrain", "sources", "list"],
+tools/sdd/test_sdd_sync.py:48:                failures = sdd_sync.sync(include_gbrain=False)
+tools/sdd/test_sdd_sync.py:55:        listed = self.completed("gbrain sources: connect timed out.\n")
+tools/sdd/test_sdd_sync.py:84:            probe.return_value = self.completed("gbrain sources: connect timed out.\n")
+tools/sdd/test_sdd_sync.py:88:        self.assertIn("gbrain engine unreachable", failures)
+tools/sdd/test_sdd_sync.py:89:        self.assertNotIn("gbrain source registration", failures)
+tools/sdd/test_sdd_sync.py:90:        self.assertNotIn("gbrain project sync", failures)
+tools/sdd/test_sdd_sync.py:91:        gbrain_calls = [
+tools/sdd/test_sdd_sync.py:92:            call.args[0] for call in run.call_args_list if call.args[0][0] == "gbrain"
+tools/sdd/test_sdd_sync.py:94:        self.assertEqual(gbrain_calls, [], "a command ran against a dead engine")
+tools/sdd/test_sdd_sync.py:98:            args=["gbrain-project", "sources", "list"],
+tools/sdd/test_sdd_sync.py:120:        self.assertIn("gbrain source probe", failures)
+tools/sdd/test_sdd_sync.py:121:        gbrain_calls = [
+tools/sdd/test_sdd_sync.py:124:            if "gbrain" in " ".join(call.args[0])
+tools/sdd/test_sdd_sync.py:126:        self.assertEqual(gbrain_calls, [])
+tools/sdd/test_sdd_sync.py:132:            wrapper = root / "tools" / "sdd" / "gbrain_project.py"
+tools/sdd/test_sdd_sync.py:135:                Path(__file__).with_name("gbrain_project.py"),
+tools/sdd/test_sdd_sync.py:138:            binary = Path(temporary) / "bin" / "gbrain"
+tools/sdd/test_sdd_sync.py:151:            with mock.patch.object(sdd_sync, "GBRAIN_WRAPPER", wrapper):
+tools/sdd/test_sdd_sync.py:152:                completed = sdd_sync.run_project_gbrain(
+tools/sdd/test_sdd_sync.py:160:        self.assertFalse(sdd_sync.project_gbrain_busy(completed))
+tools/sdd/test_sdd_sync.py:162:    def test_active_project_owner_is_advisory_and_skips_all_gbrain_work(self) -> None:
+tools/sdd/test_sdd_sync.py:164:            args=["gbrain-project", "sources", "list"],
+tools/sdd/test_sdd_sync.py:168:                "[gbrain-project] busy: owner pid=123 command='gbrain serve' "
+tools/sdd/test_sdd_sync.py:169:                "home=/tmp/project/.sdd/gbrain-home\n"
+tools/sdd/test_sdd_sync.py:200:        self.assertEqual(probe_command[1], str(sdd_sync.GBRAIN_WRAPPER))
+tools/sdd/test_sdd_sync.py:202:        gbrain_calls = [
+tools/sdd/test_sdd_sync.py:205:            if "gbrain" in " ".join(call.args[0])
+tools/sdd/test_sdd_sync.py:207:        self.assertEqual(gbrain_calls, [])
+tools/sdd/test_sdd_sync.py:222:            args=["gbrain-project", "sync"],
+tools/sdd/test_sdd_sync.py:225:            stderr="[gbrain-project] busy: owner pid=456 command='gbrain serve'\n",
+tools/sdd/test_sdd_sync.py:249:    def test_failed_source_registration_cannot_record_gbrain_freshness(self) -> None:
+tools/sdd/test_sdd_sync.py:258:            args=["gbrain-project", "sources", "add"],
+tools/sdd/test_sdd_sync.py:264:            args=["gbrain-project", "sync"],
+tools/sdd/test_sdd_sync.py:293:        self.assertIn("gbrain source registration", failures)
+tools/sdd/test_sdd_sync.py:336:            failures = sdd_sync.sync(full=full, include_gbrain=False)
+tools/sdd/test_sdd_sync.py:426:    gbrain 이 요구하는 복구가 파괴적(remove 가 페이지까지 지운다)이라 사람의 승인
+tools/sdd/test_sdd_sync.py:432:            args=["gbrain", "sources", "list"],
+tools/sdd/test_sdd_sync.py:456:        """옛 gbrain 은 경로를 안 찍는다. 그때는 '표류 아님'이 아니라 '모름'이다."""
+tools/sdd/test_sdd_sync.py:475:        self.assertIn("gbrain source path drifted", failures)
+tools/sdd/test_sdd_sync.py:476:        gbrain_calls = [
+tools/sdd/test_sdd_sync.py:479:            if "gbrain" in " ".join(call.args[0])
+tools/sdd/test_sdd_sync.py:482:            gbrain_calls, [], "표류한 등록에 대고 add/sync 를 불렀다"
+tools/sdd/test_sdd_sync.py:497:        self.assertNotIn("gbrain source path drifted", failures)

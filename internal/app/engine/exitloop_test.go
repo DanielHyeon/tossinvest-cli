@@ -56,7 +56,12 @@ func (f *fakePrices) Prices(_ context.Context, symbols []string) ([]domain.Quote
 	out := make([]domain.Quote, 0, len(symbols))
 	for _, s := range symbols {
 		if v, ok := f.last[s]; ok {
+			// a222 D4: 명시 맵(currencies)에 없는 기호는 기호 모양으로 꼬리표를 정함 — 숫자로만 된 기호(KR 종목 코드)는 KRW,
+			// 그 밖(US 티커)은 USD. 시장과 다른 꼬리표가 붙으면 청산 관측이 그 시세를 걸러 시험이 엉뚱한 이유로 바뀌기 때문임.
 			currency := "KRW"
+			if strings.IndexFunc(s, func(r rune) bool { return r < '0' || r > '9' }) >= 0 {
+				currency = "USD"
+			}
 			if configured, ok := f.currencies[s]; ok {
 				currency = configured
 			}
@@ -853,16 +858,17 @@ func TestABreachDisplacesAnOutstandingTakeProfit(t *testing.T) {
 	if len(h.submit.cancels) == 0 {
 		t.Fatal("the outstanding take-profit must be cancelled before the liquidation is submitted")
 	}
-	// a094 D−4.3: 매도의 취소 접수는 치움이 아니다 — 취소한 주기에는 손절을 내지 않고, 그 매도의 종결 체결 기록이
-	// 원장에 있는 다음 주기에 낸다(이 가짜 제출자는 취소와 함께 종결 스냅숏을 기록한다).
-	if len(h.submit.places) != 1 {
-		t.Fatalf("places = %d in the cancelling cycle, want only the partial — a cancel ack is not a close", len(h.submit.places))
+	// a094 D−4.3: 매도의 취소 접수는 치움이 아님 — 그 매도의 종결 체결 기록이 원장에 있어야 손절을 냄.
+	// a221 갱신(이유 하나 — 취소 주기 손절): 이 가짜 제출자는 취소와 함께 종결 스냅숏을 기록하므로, 취소한 주기 안의 치움 뒤
+	// 재판정이 그 종결 증거로 같은 주기에 손절을 냄(이전 기대: 취소 주기 places 1 → 다음 주기 2).
+	if len(h.submit.places) != 2 {
+		t.Fatalf("places = %d in the cancelling cycle, want the partial and then the liquidation in the same cycle", len(h.submit.places))
 	}
 	if cycle := h.observe(); cycle.Err != nil {
 		t.Fatalf("cycle error: %v", cycle.Err)
 	}
 	if len(h.submit.places) != 2 {
-		t.Fatalf("places = %d, want the partial and then the liquidation", len(h.submit.places))
+		t.Fatalf("places = %d after the next cycle, want no second liquidation", len(h.submit.places))
 	}
 	state := h.state(p.ID)
 	if state.PendingAction != string(exitpolicy.ActionBaselineBreach) {

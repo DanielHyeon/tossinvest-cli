@@ -1,0 +1,1 @@
+[logic-map] a218-raise-stop-line-for-all-positions: recorded `landed-commit.txt` = 4c7078de193351df647f0496533306e1751e41bf (base bad2ba5f5c1c) — computed from this change's own evidence, not chosen; commit it with the change

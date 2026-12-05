@@ -1,0 +1,8 @@
+{
+ "B1": [
+  "TestA216RuntimeReportsTheStartupCommonPolicyAsKnown"
+ ],
+ "B2": [
+  "TestPositionPolicyRuntimeReturnsStartupEffectiveAndSanitizedBlocks"
+ ]
+}

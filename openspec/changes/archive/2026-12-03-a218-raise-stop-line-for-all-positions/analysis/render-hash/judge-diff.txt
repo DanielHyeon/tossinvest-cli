@@ -1,0 +1,60 @@
+# a218 3.2 — a163 렌더 해시 갱신 근거(a163 판정 핀과 같은 렌더: 주석 미적재 · go/printer, 도구 render.go.txt = a217 과 같은 파일)
+# base = bad2ba5f5:internal/app/engine/exitloop.go, cur = 작업 트리(GREEN). 각 함수의 첫 줄은 sha256.
+
+## judge
+@@ -1,4 +1,4 @@
+-sha256 a3d5c5625182180a44789e394b3c9a93f0af05e70f37a8f41b004bd1052ab570
++sha256 c594d1d25c4fa09dabc0fd08a98063248ed616007ae8b5ed36ab63a04c16ff1c
+ func (o *ExitObserver) judge(ctx context.Context, m managed, quote observedQuote, observation cycleObservation, cycle *ExitCycle) error {
+ 	if !o.quoteUsable(quote) {
+ 		return nil
+@@ -15,11 +15,13 @@
+ 			return err
+ 		}
+ 	}
++	m = dropBreachedAdmittedFloor(m, quote)
+ 	breakEven, err := o.breakEven(m)
+ 	if err != nil {
+ 		o.alertRefused(ctx, m, err)
+ 		return nil
+ 	}
++	m = o.raiseTrailingFloor(m, quote, breakEven)
+ 	switch m.state.PolicyKind {
+ 	case journal.ExitPolicyLadder:
+ 		return o.judgeLadder(ctx, m, quote, observation, breakEven, cycle)
+
+## judgeLadder
+@@ -1,4 +1,4 @@
+-sha256 12a3a2b27be71f00697bfc0ea2474419e083dbabbe7dcf8fa58e8ccb884360b2
++sha256 7c768e18b7f7fa9652562d23975e34c92870c0941b874818a435a7e929787d3c
+ func (o *ExitObserver) judgeLadder(ctx context.Context, m managed, quote observedQuote, observation cycleObservation, breakEven string, cycle *ExitCycle) error {
+ 	ladder, err := o.ladderFor(m)
+ 	if err != nil {
+@@ -26,6 +26,9 @@
+ 		o.alertRefused(ctx, m, err)
+ 		return nil
+ 	}
++	if o.trailingFloorMustYield(m, snapshot) {
++		return o.judgeLadder(ctx, m.withoutTrailingFloor(), quote, observation, breakEven, cycle)
++	}
+ 	o.clearRefused(m.position.ID)
+ 	snapshot = snapshot.ChangedFromState(m.state.HighWater, m.state.Baseline, exitpolicy.Level(m.state.RatchetLevel), m.state.ActiveRung)
+ 	if !o.quoteUsable(quote) {
+
+## judgeRatchet
+@@ -1,4 +1,4 @@
+-sha256 de9209b6f33481e5634bf612b0224dcda3d4e629680d9b35b161b21b7bd37c47
++sha256 d686c0294efca3b717b338a49e43a72833fe614a5c8972d563090a14398ecb11
+ func (o *ExitObserver) judgeRatchet(ctx context.Context, m managed, quote observedQuote, observation cycleObservation, breakEven string, cycle *ExitCycle) error {
+ 	activeIdentity, err := exitpolicy.RatchetPolicyIdentity(o.ratchet)
+ 	if err != nil || !samePolicyIdentity(m.policyIdentity, activeIdentity) {
+@@ -19,6 +19,9 @@
+ 		o.alertRefused(ctx, m, err)
+ 		return nil
+ 	}
++	if o.trailingFloorMustYield(m, snapshot) {
++		return o.judgeRatchet(ctx, m.withoutTrailingFloor(), quote, observation, breakEven, cycle)
++	}
+ 	o.clearRefused(m.position.ID)
+ 	snapshot = snapshot.ChangedFromState(m.state.HighWater, m.state.Baseline, exitpolicy.Level(m.state.RatchetLevel), exitpolicy.NoRung)
+ 	if !o.quoteUsable(quote) {

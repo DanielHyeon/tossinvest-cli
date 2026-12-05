@@ -1,0 +1,17 @@
+# a223 3.3 패키지 시험(무태그, 순차, -count=1, GOFLAGS 기본 — trimpath 없음). 원문 로그는 worktree 밖 scratchpad 에 있음; 여기는 명령 · rc · 벽시계 · 마지막 줄.
+# 선택 근거: 지시된 engine · exitpolicy · journal · costs · risk + engine 에 추이 의존하는 비시험 패키지 cmd/tossctl(go list -deps -test 실측: cmd/tossctl 하나). 생산 diff 는 engine 패키지(exitloop.go · a218_giveback.go 주석)뿐.
+ 17:36:29 up 2 days, 16:14,  1 user,  load average: 17.04, 15.93, 12.37
+HEAD 3d6ec4725
+$ go test ./internal/costs -count=1
+rc=0 0s ok  	github.com/JungHoonGhae/tossinvest-cli/internal/costs	0.332s
+$ go test ./internal/risk -count=1
+rc=0 1s ok  	github.com/JungHoonGhae/tossinvest-cli/internal/risk	0.009s
+$ go test ./internal/exitpolicy -count=1
+rc=0 0s ok  	github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy	0.239s
+$ go test ./internal/journal -count=1
+rc=0 1252s ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	1248.747s
+$ go test ./internal/app/engine -count=1
+rc=0 1005s ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	1003.679s
+$ go test ./cmd/tossctl -count=1
+rc=0 110s ok  	github.com/JungHoonGhae/tossinvest-cli/cmd/tossctl	106.108s
+ 18:15:58 up 2 days, 16:54,  1 user,  load average: 8.41, 9.17, 11.13

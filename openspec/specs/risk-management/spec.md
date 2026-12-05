@@ -2,7 +2,9 @@
 
 ## Purpose
 Guardian 판정 체인(고정 순서·reason-code)·위험 기반 수량·발급 절차와 예약 권위·정책 수치 provenance·kill switch·운영 모드(모드×클래스 표) 요구사항.
+
 ## Requirements
+
 ### Requirement: Guardian 판정 체인
 모든 자동 진입 의도는 Guardian 판정 체인을 통과해야 하며(SHALL), 체인은 고정 순서로 평가되고 첫 실패에서 정지한다: kill switch/운영 모드 → 게이트 상태(진입 차단 latch: 401/403·SLO 위반·RECONCILE·recovery 미완료) → 심볼 allowlist → 구조적 손절 계약(No Stop=No Trade·보호적 stop·실질 본전 미달 target 거부) → 주문 크기 한도 → 최소 RR(신규 검사) → 현금 검증(비용 포함) → 당일 재진입 규칙 → 총 개방 노출 한도 → 일일 손실 한도 → 중복 주문 검사 → ALLOW. 각 거부는 안정적 reason-code로 기록된다(SHALL).
 
@@ -813,7 +815,7 @@ Sizing SHALL retain all Guardian and bucket caps, reject nonpositive per-share r
 - **THEN** final admitted quantity is zero and no order is dispatched
 
 ### Requirement: Admitted protection floor recovery preserves concurrent protection
-For a verified same-generation admission, recovery SHALL preserve a tighter existing baseline and historical initial risk provenance. Raising a weaker baseline SHALL first persist a compatible evaluated snapshot without cancelling or submitting orders, using an explicit floor-reconciliation suppression reason. The next real observation SHALL use the durable floor through the existing order path. Before selecting a recovery snapshot, the same journal transaction SHALL compare the observed effective snapshot ID, baseline, high-water, level/rung, current quantity, taken ratio and pending proposal fields, retaining existing lifecycle and generation checks. A stale or incompatible candidate SHALL leave existing protection unchanged rather than quarantine it.
+For a verified same-generation admission, recovery SHALL preserve a tighter existing baseline and historical initial risk provenance. Raising a weaker baseline SHALL first persist a compatible evaluated snapshot without cancelling or submitting orders, using an explicit floor-reconciliation suppression reason. When the observation is already below the stored baseline, the floor SHALL NOT be applied in that cycle, so the existing protection is judged and armed without suppression. The next real observation SHALL use the durable floor through the existing order path. Before selecting a recovery snapshot, the same journal transaction SHALL compare the observed effective snapshot ID, baseline, high-water, level/rung, current quantity, taken ratio and pending proposal fields, retaining existing lifecycle and generation checks. A stale or incompatible candidate SHALL leave existing protection unchanged rather than quarantine it.
 
 #### Scenario: Initial snapshot is absent and another writer advances state
 - **WHEN** a floor candidate was evaluated before a concurrent writer changes watermark, quantity or pending proposal while the effective snapshot ID remains empty
@@ -827,10 +829,13 @@ For a verified same-generation admission, recovery SHALL preserve a tighter exis
 - **WHEN** the position generation differs from the verified admission projection
 - **THEN** that admission is not returned as a usable seed or floor for the foreign position, while already-existing protection remains available
 
+#### Scenario: Stored stop already breached
+- **WHEN** an admitted floor would raise the baseline in a cycle whose observation is already below the stored baseline
+- **THEN** that cycle is judged and armed exactly as for a position without an admitted floor, with no floor-reconciliation suppression
+
 ### Requirement: Existing campaigns preserve their protection snapshots
 Policy changes SHALL apply only to new campaigns and SHALL NOT widen existing stops, rewrite historical rows or activate later legs.
 
 #### Scenario: Policy version changes
 - **WHEN** a new initial-stop policy is selected while an old campaign exists
 - **THEN** old campaign keeps its bound version and stop; new version requires fresh admission
-

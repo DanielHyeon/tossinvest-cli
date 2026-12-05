@@ -1,0 +1,18 @@
+# 적대적 리뷰어 재현 발췌(2026-12-02, 원본 scratchpad/a112-go125.log — 세션 스크래치, 저장소 밖)
+# 조건: 얕은 클론 · detached HEAD · env -i · go1.25.0 쓰기 금지 사본을 PATH 앞에(CI 수리 1차와 같은 모양)
+# 리뷰어 보고: git fetch --unshallow 뒤 PASS(그 실행 원문은 남지 않음 — 같은 기전은 verify/shallow-frozen-base.txt 에서 git 호출로 직접 확인)
+<scratchpad>/go125/go-ci/bin/go
+go version go1.25.0 linux/amd64
+<scratchpad>/go125/go-ci
+== tags=
+--- PASS: TestRealGoExecutionSnapshotRunsUnderSanitizedEnvironment (12.06s)
+    main_test.go:1045: trimpath collector did not complete offline identity preflight: a112 m-b1 measurement HOLD: pre-request identity: frozen base commit does not exist
+--- FAIL: TestTrimpathBuiltCollectorCompletesOfflineIdentityPreflightBeforeReader (47.22s)
+    main_test.go:1080: trimpath collector unexpectedly passed or missed cache HOLD: err=exit status 2 output=a112 m-b1 measurement HOLD: pre-request identity: frozen base commit does not exist
+--- FAIL: TestTrimpathBuiltCollectorProcessHoldsBeforeExternalReadOnMissingCache (56.30s)
+== tags=tossos_testseams
+--- PASS: TestRealGoExecutionSnapshotRunsUnderSanitizedEnvironment (28.03s)
+    main_test.go:1045: trimpath collector did not complete offline identity preflight: a112 m-b1 measurement HOLD: pre-request identity: frozen base commit does not exist
+--- FAIL: TestTrimpathBuiltCollectorCompletesOfflineIdentityPreflightBeforeReader (67.66s)
+    main_test.go:1080: trimpath collector unexpectedly passed or missed cache HOLD: err=exit status 2 output=a112 m-b1 measurement HOLD: pre-request identity: frozen base commit does not exist
+--- FAIL: TestTrimpathBuiltCollectorProcessHoldsBeforeExternalReadOnMissingCache (47.51s)

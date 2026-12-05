@@ -1,0 +1,32 @@
+# a218 mutation run · HEAD 901368a1d3707b70e8f45bc41c70b7ffb608ff55 · copy /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/mut/mut-3809985 · 2026-12-03T18:36:16+0900
+## reach: 1 mutants, every site found exactly once
+## control go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine
+rc=0
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	38.891s
+
+## M08b CAUGHT rc=1
+$ go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine
+99: positive control: baseline = 70351.40562248995, want 72100 × 0.98 = 70658
+--- FAIL: TestA218FloorTracksTheStoredHighWater (1.23s)
+    --- FAIL: TestA218FloorTracksTheStoredHighWater/quote_2.9_pct_up (0.38s)
+        a218_trailing_floor_test.go:111: baseline = 70351.40562248995 places=0, want 70658 and no sale
+    --- FAIL: TestA218FloorTracksTheStoredHighWater/quote_below_the_trigger (0.43s)
+        a218_trailing_floor_test.go:111: baseline = 70351.40562248995 places=0, want 70658 and no sale
+    --- FAIL: TestA218FloorTracksTheStoredHighWater/floor_at_or_above_the_quote (0.41s)
+        a218_trailing_floor_test.go:111: baseline = 70351.40562248995 places=0, want 60000 and no sale
+--- FAIL: TestA218BreachOfTheCommittedFloorSellsInTheSameCycle (0.37s)
+    a218_trailing_floor_test.go:122: floor cycle: baseline=70351.40562248995 err=<nil>
+--- FAIL: TestA218RungPromotionArmsWithoutTheFloorThenTheFloorCommits (0.50s)
+    a218_trailing_floor_test.go:145: next quiet cycle: {Deferred:false Observed:1 Judged:1 Proposed:0 Opened:0 Unmanaged:0 Escalated:false Unobserved:0 Err:<nil>} places=1 baseline=71750, want the floor 71892.8 committed
+--- FAIL: TestA218RatchetHalfRiskAndPartialLockTakeTheFloor (0.41s)
+    a218_trailing_floor_test.go:249: r 1.5 state = level PARTIAL_LOCK taken 0.4 baseline 70600, want PARTIAL_LOCK under the floor 71540
+--- FAIL: TestA218GivebackFailureDoesNotTouchTheJudgement (0.81s)
+    --- FAIL: TestA218GivebackFailureDoesNotTouchTheJudgement/panic (0.42s)
+        a218_trailing_floor_test.go:379: judgement moved by the failure: {PositionID:pos-656a6843ea765d207357d3a4 PolicyKind:RATCHET PolicyID:RATCHET LifecycleGeneration:1 LifecycleVersion:0 PolicyIdentity:{ID:RATCHET Version:1.0.0 Digest:sha256:e466b80c94435f8b737eeaf8458d2ffb70ec82d6407f0e6ed93c8dafa2a3f032} PositionGeneration:1 SnapshotStatus:EVALUATED Snapshot:{Snapshot:0x3636e4ea16c0 UnknownReason: Stale:false StaleReason:} EntryPrice:70000 InitialStop:60000 InitialRisk:10000 Baseline:70351.40562248995 HighWater:72500 RatchetLevel:NONE ActiveRung:-1 TakenRatioTotal:0 PendingAction: PendingLevel: PendingIntentID: Completed:false UpdatedAt:2026-03-30T01:00:03Z}
+    --- FAIL: TestA218GivebackFailureDoesNotTouchTheJudgement/closed (0.39s)
+        a218_trailing_floor_test.go:379: judgement moved by the failure: {PositionID:pos-656a6843ea765d207357d3a4 PolicyKind:RATCHET PolicyID:RATCHET LifecycleGeneration:1 LifecycleVersion:0 PolicyIdentity:{ID:RATCHET Version:1.0.0 Digest:sha256:e466b80c94435f8b737eeaf8458d2ffb70ec82d6407f0e6ed93c8dafa2a3f032} PositionGeneration:1 SnapshotStatus:EVALUATED Snapshot:{Snapshot:0x3636e4ea0380 UnknownReason: Stale:false StaleReason:} EntryPrice:70000 InitialStop:60000 InitialRisk:10000 Baseline:70351.40562248995 HighWater:72500 RatchetLevel:NONE ActiveRung:-1 TakenRatioTotal:0 PendingAction: PendingLevel: PendingIntentID: Completed:false UpdatedAt:2026-03-30T01:00:03Z}
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	42.875s
+FAIL
+
+## Go tree unchanged: HEAD 901368a1d3707b70e8f45bc41c70b7ffb608ff55 → 901368a1d3707b70e8f45bc41c70b7ffb608ff55, internal+cmd trees/status d07022507c278a5b9803b4a9c6bf349aa36b7e10+d0b2bfa9e6e791509bbfd221e5abe33c8a1f127e/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855

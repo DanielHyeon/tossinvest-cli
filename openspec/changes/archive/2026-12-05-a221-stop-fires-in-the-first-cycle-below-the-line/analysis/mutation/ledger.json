@@ -1,0 +1,276 @@
+{
+ "head": "3c53342c060cb226ccf7132e86c6f1a4caf9e06a",
+ "run": "^(TestA221|TestABreachDisplacesAnOutstandingTakeProfit|TestA220OneRCrossingKeepsJudging|TestA218OffJudgementsMatchTheHeadGolden|TestA163|TestA090|TestA094|TestA084|TestA198)",
+ "packages": [
+  "./internal/app/engine/",
+  "./internal/journal/"
+ ],
+ "mutants": [
+  {
+   "id": "M1",
+   "mutation": "재확인 삭제(취소 주기는 HEAD 대로 보류만)",
+   "file": "internal/app/engine/exitloop.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA218OffJudgementsMatchTheHeadGolden",
+    "TestA220OneRCrossingKeepsJudging",
+    "TestA221AQuarantineReJudgedPositionStopsInTheSameCycle",
+    "TestA221TheReJudgementDoesNotMarkAgain",
+    "TestA221TheReJudgementLeavesTheCycleBooksAlone",
+    "TestA221TheReJudgementRunsOnce",
+    "TestA221TheSameCycleStopEqualsTheNextCycleStop",
+    "TestA221TheSameCycleStopHoldsOverTheRealGateway",
+    "TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled",
+    "TestABreachDisplacesAnOutstandingTakeProfit"
+   ],
+   "evidence": [
+    "a218_off_golden_test.go:110: toggle-off judgements moved from the pre-edit HEAD:",
+    "a220_same_stage_recovery_test.go:140: N2 toggle=false cycle 4: placed [], want [sell x10]",
+    "a221_after_clear_test.go:161: c2 placed = [], want [005930 SELL x10] in the cycle the take-profit is cancelled",
+    "a221_after_clear_test.go:164: c2 judgement rows = [hold], want [hold stop] — the hold commits first, then the stop",
+    "a221_after_clear_test.go:161: c2 placed = [], want [005930 SELL x10] in the cycle the take-profit is cancelled",
+    "a221_after_clear_test.go:164: c2 judgement rows = [hold], want [hold stop] — the hold commits first, then the stop",
+    "a221_after_clear_test.go:161: c2 placed = [], want [005930 SELL x8] in the cycle the take-profit is cancelled",
+    "a221_after_clear_test.go:164: c2 judgement rows = [hold], want [hold stop] — the hold commits first, then the stop"
+   ]
+  },
+  {
+   "id": "M2",
+   "mutation": "후보 A: 재확인이 참이면 첫 판정을 치움으로 보고 첫 판 수량으로 무장",
+   "file": "internal/app/engine/exitloop.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA218OffJudgementsMatchTheHeadGolden",
+    "TestA220OneRCrossingKeepsJudging",
+    "TestA221AQuarantineReJudgedPositionStopsInTheSameCycle",
+    "TestA221AnUnchangedRereadIsNotJudgedAgain",
+    "TestA221TheReJudgementDoesNotMarkAgain",
+    "TestA221TheReJudgementLeavesTheCycleBooksAlone",
+    "TestA221TheReJudgementRunsOnce",
+    "TestA221TheSameCycleStopEqualsTheNextCycleStop",
+    "TestA221TheSameCycleStopHoldsOverTheRealGateway",
+    "TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled",
+    "TestABreachDisplacesAnOutstandingTakeProfit"
+   ],
+   "evidence": [
+    "a218_off_golden_test.go:110: toggle-off judgements moved from the pre-edit HEAD:",
+    "a220_same_stage_recovery_test.go:140: N2 toggle=false cycle 4: placed [], want [sell x10]",
+    "a221_after_clear_test.go:161: c2 placed = [], want [005930 SELL x10] in the cycle the take-profit is cancelled",
+    "a221_after_clear_test.go:164: c2 judgement rows = [hold], want [hold stop] — the hold commits first, then the stop",
+    "a221_after_clear_test.go:161: c2 placed = [], want [005930 SELL x10] in the cycle the take-profit is cancelled",
+    "a221_after_clear_test.go:164: c2 judgement rows = [hold], want [hold stop] — the hold commits first, then the stop",
+    "a221_after_clear_test.go:161: c2 placed = [], want [005930 SELL x8] in the cycle the take-profit is cancelled",
+    "a221_after_clear_test.go:164: c2 judgement rows = [hold], want [hold stop] — the hold commits first, then the stop"
+   ]
+  },
+  {
+   "id": "M3",
+   "mutation": "「그 밖의 원인 없음」(res.cleared) 조건 삭제",
+   "file": "internal/app/engine/exitloop.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA221AnotherCauseKeepsTheHold"
+   ],
+   "evidence": [
+    "a221_after_clear_test.go:265: c2 placed = [005930 SELL x10] rows = [hold stop], want no stop and exactly one hold",
+    "a221_after_clear_test.go:265: c2 placed = [] rows = [hold hold], want no stop and exactly one hold"
+   ]
+  },
+  {
+   "id": "M4",
+   "mutation": "재판정 판의 재확인 억제 삭제",
+   "file": "internal/app/engine/exitloop.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA221TheReJudgementDoesNotMarkAgain"
+   ],
+   "evidence": [
+    "a221_after_clear_test.go:516: after-clear marks at the end of the cycle = 1, want 0 — the re-judgement must not re-check"
+   ]
+  },
+  {
+   "id": "M5",
+   "mutation": "첫 판 보류 기록 생략(표시하고 바로 반환 — 후보 B 모양)",
+   "file": "internal/app/engine/exitloop.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA163TheJudgementFunctionsRenderExactlyAsBeforeTheChange",
+    "TestA218OffJudgementsMatchTheHeadGolden",
+    "TestA221AQuarantineReJudgedPositionStopsInTheSameCycle",
+    "TestA221AWriteBranchOnTheRereadHolds",
+    "TestA221AnExpiredQuoteCancelsTheReJudgement",
+    "TestA221AnUnchangedRereadIsNotJudgedAgain",
+    "TestA221TheReJudgementDoesNotMarkAgain",
+    "TestA221TheReJudgementRunsOnce",
+    "TestA221TheSameCycleStopHoldsOverTheRealGateway",
+    "TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled"
+   ],
+   "evidence": [
+    "a163_judgement_pin_test.go:126: ExitObserver.record renders 81119c095a4479e52af42040462ee9dd15e365f426a97105d8bd8d4749f0e0b0, want b30ec012e22f9ef159a9952c1961300294a7197b6243b2d6262b107a974dfec5 — a163 must not change a judgement function (design D7)",
+    "a218_off_golden_test.go:110: toggle-off judgements moved from the pre-edit HEAD:",
+    "a221_after_clear_test.go:164: c2 judgement rows = [stop], want [hold stop] — the hold commits first, then the stop",
+    "a221_after_clear_test.go:164: c2 judgement rows = [stop], want [hold stop] — the hold commits first, then the stop",
+    "a221_after_clear_test.go:164: c2 judgement rows = [stop], want [hold stop] — the hold commits first, then the stop",
+    "a221_after_clear_test.go:164: c2 judgement rows = [stop], want [hold stop] — the hold commits first, then the stop",
+    "a221_after_clear_test.go:164: c2 judgement rows = [stop], want [hold stop] — the hold commits first, then the stop",
+    "a221_after_clear_test.go:164: c2 judgement rows = [stop], want [hold stop] — the hold commits first, then the stop"
+   ]
+  },
+  {
+   "id": "M6",
+   "mutation": "다시 읽기를 workingSet 전체 재호출로(같은 cycle)",
+   "file": "internal/app/engine/exit_after_clear.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA221AWriteBranchOnTheRereadHolds"
+   ],
+   "evidence": [
+    "a221_after_clear_test.go:374: quarantine active=true err=<nil> after c2, want none written by the re-read",
+    "a221_after_clear_test.go:377: alerts in c2 = 2, want 0 — the re-read writes and announces nothing"
+   ]
+  },
+  {
+   "id": "M7",
+   "mutation": "재확인의 UnsettledOnSymbol 판정 삭제",
+   "file": "internal/app/engine/exit_after_clear.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA221AnotherCauseKeepsTheHold"
+   ],
+   "evidence": [
+    "a221_after_clear_test.go:265: c2 placed = [005930 SELL x10] rows = [hold stop], want no stop and exactly one hold"
+   ]
+  },
+  {
+   "id": "M8",
+   "mutation": "재확인의 허용식 판정 삭제(목록에서 빠짐만으로 참)",
+   "file": "internal/app/engine/exit_after_clear.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA221AnOrderWithoutTerminalEvidenceIsNotCleared"
+   ],
+   "evidence": [
+    "a221_after_clear_test.go:339: the read-only re-check calls a sell without terminal evidence closed"
+   ]
+  },
+  {
+   "id": "M9",
+   "mutation": "재판정을 settleUnobserved 뒤로(치환 둘: 호출 삭제 + settleUnobserved 뒤에 넣음)",
+   "file": "internal/app/engine/exitloop.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA221TheReJudgementSitsBeforeTheCycleBooks"
+   ],
+   "evidence": [
+    "a221_after_clear_test.go:648: reportSourceAge is not after judgeAfterClear in ObserveOnce"
+   ]
+  },
+  {
+   "id": "M10",
+   "mutation": "D2c 조건 삭제(발의 · 수량이 같아도 재판정)",
+   "file": "internal/app/engine/exit_after_clear.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA221AnUnchangedRereadIsNotJudgedAgain"
+   ],
+   "evidence": [
+    "a221_after_clear_test.go:398: clear streak = 0, want 1 — an unchanged re-read must not end it",
+    "a221_after_clear_test.go:401: delay running = false pending = false, want the timer and the proposal kept"
+   ]
+  },
+  {
+   "id": "M11",
+   "mutation": "재판정 판의 noteClearFailure 생략 삭제(D2d)",
+   "file": "internal/app/engine/exitloop.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA163TheJudgementFunctionsRenderExactlyAsBeforeTheChange",
+    "TestA221TheReJudgementRunsOnce"
+   ],
+   "evidence": [
+    "a163_judgement_pin_test.go:126: ExitObserver.record renders b77b1a7cb5515c61dc1ca888c9612baa552bf483662602ccbe5982e11e3b5877, want b30ec012e22f9ef159a9952c1961300294a7197b6243b2d6262b107a974dfec5 — a163 must not change a judgement function (design D7)",
+    "a221_after_clear_test.go:468: clear streak = 2, want 1 — one position fails to clear once per cycle (D2d)"
+   ]
+  },
+  {
+   "id": "M12",
+   "mutation": "D3-i 무산 갈래 삭제(손상 상태에서도 재판정)",
+   "file": "internal/app/engine/exit_after_clear.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA221AWriteBranchOnTheRereadHolds"
+   ],
+   "evidence": [
+    "a221_after_clear_test.go:371: c2 placed = [035720 SELL x10 005930 SELL x10] rows = [hold stop], want only the other position's stop and one hold for the corrupted one"
+   ]
+  },
+  {
+   "id": "M13",
+   "mutation": "다시 읽기의 세대(InstanceSeq) 비교 삭제",
+   "file": "internal/app/engine/exit_after_clear.go",
+   "verdict": "SURVIVED",
+   "failed_tests": [],
+   "evidence": []
+  },
+  {
+   "id": "M14",
+   "mutation": "재확인의 「취소한 매도가 아직 목록에 있음」 판정 삭제",
+   "file": "internal/app/engine/exit_after_clear.go",
+   "verdict": "SURVIVED",
+   "failed_tests": [],
+   "evidence": []
+  },
+  {
+   "id": "M15",
+   "mutation": "재확인의 「첫 읽기에 없던 주문」 판정 삭제",
+   "file": "internal/app/engine/exit_after_clear.go",
+   "verdict": "SURVIVED",
+   "failed_tests": [],
+   "evidence": []
+  },
+  {
+   "id": "M16",
+   "mutation": "다시 읽기의 활성 격리 무산 삭제",
+   "file": "internal/app/engine/exit_after_clear.go",
+   "verdict": "SURVIVED",
+   "failed_tests": [],
+   "evidence": []
+  },
+  {
+   "id": "M17",
+   "mutation": "허용식에서 ORDERS_CLOSED 삭제(journal 공유 판정)",
+   "file": "internal/journal/exit_proposal_clears.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA094TheClearReleasesAProposalWhoseOrdersClosedFirst",
+    "TestA218OffJudgementsMatchTheHeadGolden",
+    "TestA220OneRCrossingKeepsJudging",
+    "TestA221AQuarantineReJudgedPositionStopsInTheSameCycle",
+    "TestA221TheReJudgementLeavesTheCycleBooksAlone",
+    "TestA221TheReJudgementRunsOnce",
+    "TestA221TheSameCycleStopEqualsTheNextCycleStop",
+    "TestA221TheSameCycleStopHoldsOverTheRealGateway",
+    "TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled",
+    "TestABreachDisplacesAnOutstandingTakeProfit"
+   ],
+   "evidence": [
+    "a218_off_golden_test.go:110: toggle-off judgements moved from the pre-edit HEAD:",
+    "a220_same_stage_recovery_test.go:140: N2 toggle=false cycle 4: placed [], want [sell x10]",
+    "a221_after_clear_test.go:161: c2 placed = [], want [005930 SELL x10] in the cycle the take-profit is cancelled",
+    "a221_after_clear_test.go:164: c2 judgement rows = [hold], want [hold stop] — the hold commits first, then the stop",
+    "a221_after_clear_test.go:161: c2 placed = [], want [005930 SELL x10] in the cycle the take-profit is cancelled",
+    "a221_after_clear_test.go:164: c2 judgement rows = [hold], want [hold stop] — the hold commits first, then the stop",
+    "a221_after_clear_test.go:161: c2 placed = [], want [005930 SELL x8] in the cycle the take-profit is cancelled",
+    "a221_after_clear_test.go:164: c2 judgement rows = [hold], want [hold stop] — the hold commits first, then the stop"
+   ]
+  },
+  {
+   "id": "M18",
+   "mutation": "재판정 오류를 cycle.Err 로 올리지 않음",
+   "file": "internal/app/engine/exit_after_clear.go",
+   "verdict": "SURVIVED",
+   "failed_tests": [],
+   "evidence": []
+  }
+ ]
+}

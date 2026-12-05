@@ -1,0 +1,242 @@
+{
+  "file": "tools/a112-mb-us-source/main_test.go",
+  "source_sha256": "8008db70f4704cccfb00ce751439302ca80b4d42b4d03e45440aa756e5647bd0",
+  "package": "main",
+  "function": "realGoBinary",
+  "signature": "realGoBinary(params=1, results=1)",
+  "start": {
+    "line": 1540,
+    "column": 1
+  },
+  "end": {
+    "line": 1568,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 1542,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 1544,
+        "column": 3
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "if",
+      "at": {
+        "line": 1547,
+        "column": 3
+      }
+    },
+    {
+      "id": "B4",
+      "kind": "if",
+      "at": {
+        "line": 1553,
+        "column": 2
+      }
+    },
+    {
+      "id": "B5",
+      "kind": "if",
+      "at": {
+        "line": 1557,
+        "column": 2
+      }
+    },
+    {
+      "id": "B6",
+      "kind": "if",
+      "at": {
+        "line": 1561,
+        "column": 2
+      }
+    },
+    {
+      "id": "B7",
+      "kind": "if",
+      "at": {
+        "line": 1564,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 1550,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 1567,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 1541,
+        "column": 2
+      },
+      "text": "t.Helper"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1542,
+        "column": 17
+      },
+      "text": "os.Getenv"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1543,
+        "column": 16
+      },
+      "text": "readRegularNoFollow"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1545,
+        "column": 4
+      },
+      "text": "t.Fatalf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1547,
+        "column": 6
+      },
+      "text": "len"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1548,
+        "column": 4
+      },
+      "text": "t.Fatal"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1552,
+        "column": 15
+      },
+      "text": "exec.LookPath"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1554,
+        "column": 3
+      },
+      "text": "t.Skipf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1556,
+        "column": 14
+      },
+      "text": "filepath.EvalSymlinks"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1558,
+        "column": 3
+      },
+      "text": "t.Skipf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1560,
+        "column": 15
+      },
+      "text": "readRegularNoFollow"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1562,
+        "column": 3
+      },
+      "text": "t.Skipf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1564,
+        "column": 5
+      },
+      "text": "len"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1565,
+        "column": 3
+      },
+      "text": "t.Skip"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 1542,
+        "column": 5
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 1543,
+        "column": 3
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 1552,
+        "column": 2
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 1556,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 1560,
+        "column": 2
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

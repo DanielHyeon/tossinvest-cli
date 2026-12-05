@@ -1,0 +1,141 @@
+{
+  "file": "internal/exitpolicy/ladder.go",
+  "source_sha256": "ee9c91aa8a5d8f51fbb0143e1083f45dc27d3ff889acc662c0886a7e0f2e5526",
+  "package": "exitpolicy",
+  "function": "lockPrice",
+  "signature": "lockPrice(params=2, results=2)",
+  "start": {
+    "line": 503,
+    "column": 1
+  },
+  "end": {
+    "line": 510,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 505,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 506,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 509,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 504,
+        "column": 14
+      },
+      "text": "parseRat"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 506,
+        "column": 14
+      },
+      "text": "refusal"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 506,
+        "column": 43
+      },
+      "text": "err.Error"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 508,
+        "column": 12
+      },
+      "text": "Add"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 508,
+        "column": 12
+      },
+      "text": "new"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 508,
+        "column": 34
+      },
+      "text": "Quo"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 508,
+        "column": 34
+      },
+      "text": "new"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 509,
+        "column": 9
+      },
+      "text": "formatPrice"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 509,
+        "column": 21
+      },
+      "text": "Mul"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 509,
+        "column": 21
+      },
+      "text": "new"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 504,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 508,
+        "column": 2
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

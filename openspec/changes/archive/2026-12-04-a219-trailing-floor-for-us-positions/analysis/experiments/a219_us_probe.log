@@ -1,0 +1,35 @@
+=== RUN   TestA219ProbeUSBreakEven
+BE entry=0.5123 qty=1 US=0.5231779575328614 (×1.02123357) KR-rates=0.5148717871485944 (×1.00502008)
+BE entry=0.5123 qty=1000 US=0.5231779575328614 (×1.02123357) KR-rates=0.5148717871485943 (×1.00502008)
+BE entry=1.37 qty=100 US=1.3990899898887765 (×1.02123357) KR-rates=1.3768775100401607 (×1.00502008)
+BE entry=23.45 qty=3 US=23.947927199191103 (×1.02123357) KR-rates=23.567720883534136 (×1.00502008)
+BE entry=23.45 qty=0.25 US=23.947927199191103 (×1.02123357) KR-rates=23.567720883534136 (×1.00502008)
+BE entry=187.12 qty=1 US=191.0932254802831 (×1.02123357) KR-rates=188.0593574297189 (×1.00502008)
+BE entry=187.12 qty=37 US=191.09322548028317 (×1.02123357) KR-rates=188.0593574297189 (×1.00502008)
+BE entry=512.3 qty=2 US=523.1779575328615 (×1.02123357) KR-rates=514.8717871485943 (×1.00502008)
+crossover watermark/entry = 1.04207507
+--- PASS: TestA219ProbeUSBreakEven (0.00s)
+=== RUN   TestA219ProbeFloorOnUSPrices
+wm+1.5% q+1.5% (BE 위 아님)             BE=23.947927199191103 wm=23.80175 armed=true trail=23.325715 floor=23.947927199191103 quote=23.80175 → baseline 22.2775→22.2775 raised=false
+                                     giveback(kr-label)=0 giveback(us)=0
+wm+2.5% q+2.3% (BE<q)                BE=23.947927199191103 wm=24.03625 armed=true trail=23.555525 floor=23.947927199191103 quote=23.98935 → baseline 22.2775→23.947927199191103 raised=true
+                                     giveback(kr-label)=0 giveback(us)=0
+wm+2.13% q+2.125% (BE 바로 위)          BE=23.947927199191103 wm=23.949485 armed=true trail=23.4704953 floor=23.947927199191103 quote=23.948313 → baseline 22.2775→23.947927199191103 raised=true
+                                     giveback(kr-label)=0 giveback(us)=0
+wm+4.0% q+3.5% (본전 구간)               BE=23.947927199191103 wm=24.388 armed=true trail=23.90024 floor=23.947927199191103 quote=24.27075 → baseline 22.2775→23.947927199191103 raised=true
+                                     giveback(kr-label)=0 giveback(us)=0
+wm+5.0% q+4.5% (고점×0.98)             BE=23.947927199191103 wm=24.6225 armed=true trail=24.13005 floor=24.13005 quote=24.50525 → baseline 22.2775→24.13005 raised=true
+                                     giveback(kr-label)=0 giveback(us)=0
+wm+10% q+7% (고점×0.98 ≥ q? 아니오)       BE=23.947927199191103 wm=25.795 armed=true trail=25.2791 floor=25.2791 quote=25.0915 → baseline 22.2775→22.2775 raised=false
+                                     giveback(kr-label)=4 giveback(us)=0
+wm+10% q+7.7% (하한≥관측가)               BE=23.947927199191103 wm=25.795 armed=true trail=25.2791 floor=25.2791 quote=25.25 → baseline 22.2775→22.2775 raised=false
+                                     giveback(kr-label)=4 giveback(us)=0
+sub-dollar wm+3% q+2.5%              BE=0.5231779575328614 wm=0.527669 armed=true trail=0.51711562 floor=0.5231779575328614 quote=0.5251075 → baseline 0.48→0.5231779575328614 raised=true
+                                     giveback(kr-label)=0 giveback(us)=0
+sub-dollar wm+6% q+5%                BE=0.5231779575328614 wm=0.543038 armed=true trail=0.53217724 floor=0.53217724 quote=0.537915 → baseline 0.48→0.53217724 raised=true
+                                     giveback(kr-label)=1 giveback(us)=0
+high price wm+5% q+4%                BE=523.1779575328615 wm=537.915 armed=true trail=527.1567 floor=527.1567 quote=532.792 → baseline 486.68→527.1567 raised=true
+                                     giveback(kr-label)=1 giveback(us)=0
+--- PASS: TestA219ProbeFloorOnUSPrices (0.00s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	0.007s

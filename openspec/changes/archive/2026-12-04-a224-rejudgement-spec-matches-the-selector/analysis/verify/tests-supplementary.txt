@@ -1,0 +1,24 @@
+보조(design 「검증」 밖 — 시나리오 대조용). HEAD 6aa81a3803c8b163b1d1d26b1866c4b2b7c3f2ab · go version go1.26.5 linux/amd64
+$ go test ./internal/journal/ -run '^(TestAQuarantineWrittenBeforeTheColumnReadsAsUnknown|TestAQuarantineFromTheCurrentSelectorIsNotReJudged|TestANewQuarantineRecordsTheSelectorThatJudgedIt|TestAnOperatorOnlyQuarantineSurvivesAGenuineReJudgement)$' -count=1 -v
+=== RUN   TestANewQuarantineRecordsTheSelectorThatJudgedIt
+--- PASS: TestANewQuarantineRecordsTheSelectorThatJudgedIt (0.56s)
+=== RUN   TestAQuarantineWrittenBeforeTheColumnReadsAsUnknown
+--- PASS: TestAQuarantineWrittenBeforeTheColumnReadsAsUnknown (0.54s)
+=== RUN   TestAQuarantineFromTheCurrentSelectorIsNotReJudged
+--- PASS: TestAQuarantineFromTheCurrentSelectorIsNotReJudged (0.49s)
+=== RUN   TestAnOperatorOnlyQuarantineSurvivesAGenuineReJudgement
+--- PASS: TestAnOperatorOnlyQuarantineSurvivesAGenuineReJudgement (0.52s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	2.113s
+rc=0
+
+$ go test ./internal/app/engine/ -run '^(TestASupersededQuarantineIsReJudgedAndReleased|TestAQuarantineThisSelectorWroteIsStillSkipped|TestA220RevisionTwoQuarantineIsReJudgedAndReleased)$' -count=1 -v
+=== RUN   TestASupersededQuarantineIsReJudgedAndReleased
+--- PASS: TestASupersededQuarantineIsReJudgedAndReleased (0.83s)
+=== RUN   TestAQuarantineThisSelectorWroteIsStillSkipped
+--- PASS: TestAQuarantineThisSelectorWroteIsStillSkipped (0.81s)
+=== RUN   TestA220RevisionTwoQuarantineIsReJudgedAndReleased
+--- PASS: TestA220RevisionTwoQuarantineIsReJudgedAndReleased (2.04s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	3.680s
+rc=0

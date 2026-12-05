@@ -1,0 +1,7 @@
+# 2026-12-02T02:38:43+09:00 HEAD c261edb76 go=/usr/local/go/bin/go root 755 — 무태그
+--- PASS: TestRealGoExecutionSnapshotRunsUnderSanitizedEnvironment (14.59s)
+--- PASS: TestTrimpathBuiltCollectorCompletesOfflineIdentityPreflightBeforeReader (66.83s)
+--- PASS: TestTrimpathBuiltCollectorProcessHoldsBeforeExternalReadOnMissingCache (58.88s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a112-mb-us-source	140.315s
+rc=0

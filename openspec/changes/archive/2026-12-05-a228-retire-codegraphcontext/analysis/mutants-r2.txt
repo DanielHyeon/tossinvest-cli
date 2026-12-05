@@ -1,0 +1,32 @@
+# a228 r2 하네스 수리 확인(gstack r1 P1-1) — 2026-12-05T21:23:38+09:00, worktree HEAD 1bcbb2e96 + 워킹트리(수리한 mut_r1.py)
+# 수리: 비어 있지 않은 기존 경로 · 작업 트리 접두 경로는 SystemExit 거부(assert 아님), rmtree 0, shim 은 사본 안 .shim/, REPO 는 git rev-parse --show-toplevel, 닻 · 원복 검사도 SystemExit.
+
+## 1. 새 경로 재실행 — 판정이 mutants-r1.txt 와 같은지
+$ python3 openspec/changes/a228-retire-codegraphcontext/analysis/mut_r1.py /tmp/claude-1000/a228-fix2/copy   (실행 전 경로 없음 확인, rc 0)
+# copy=/tmp/claude-1000/a228-fix2/copy shim=/tmp/claude-1000/a228-fix2/copy/.shim python=3.12.3
+CONTROL tools/sdd rc=0 :: OK
+CONTROL tools/sdd-history rc=0 :: OK
+CAUGHT M6 sync: cgc via subprocess.Popen (bypasses mocks) :: shim=codegraphcontext update . --quiet | codegraphcontext update . --quiet | codegraphcontext update . --quiet | codegraphcontext update . --quiet | codegraphcontext update . --quiet | codegraphcontext update . --quiet | codegraphcontext update . --quiet
+    tools/sdd rc=1 :: FAILED (failures=1) :: FAIL: test_index_and_doctor_sources_name_no_codegraphcontext (test_sdd_sync.CodeGraphContextAbsentFromSourceTest.test_index_and_doctor_sources_name_no_codegraphcontext) (source='tools/sdd/sdd_sync.py')
+    tools/sdd-history rc=0 :: OK
+CAUGHT M9 refresh: cgc inside TOSSOS_CONTEXT_GRAPH_SYNC branch :: shim=-
+    tools/sdd rc=1 :: FAILED (failures=1) :: FAIL: test_index_and_doctor_sources_name_no_codegraphcontext (test_sdd_sync.CodeGraphContextAbsentFromSourceTest.test_index_and_doctor_sources_name_no_codegraphcontext) (source='tools/sdd-history/refresh_indexes.py')
+    tools/sdd-history rc=0 :: OK
+CAUGHT M11 doctor: cgc probe re-added under alias key 'cgc' :: shim=-
+    tools/sdd rc=1 :: FAILED (failures=1) :: FAIL: test_index_and_doctor_sources_name_no_codegraphcontext (test_sdd_sync.CodeGraphContextAbsentFromSourceTest.test_index_and_doctor_sources_name_no_codegraphcontext) (source='tools/sdd/sdd_doctor.py')
+    tools/sdd-history rc=0 :: OK
+# 대조: r1 과 같음 — 대조군 둘 rc 0, M6 · M9 · M11 CAUGHT, 셋 다 CodeGraphContextAbsentFromSourceTest 만 FAIL, M6 가짜 cgc 호출 있음 · M9 · M11 없음.
+
+## 2. 거부 동작 — rc ≠ 0 · 아무것도 안 지움(find 항목 수 전후)
+$ python3 mut_r1.py /tmp/claude-1000/a228-fix2/occupied   (전: 항목 4, 형제 /tmp/claude-1000/a228-fix2/shim-sibling 항목 2)
+거부: /tmp/claude-1000/a228-fix2/occupied 가 이미 있고 비어 있지 않음 — 없거나 빈 경로를 줄 것
+rc=1  (후: 항목 4, 형제 항목 2)
+$ python3 -O mut_r1.py /tmp/claude-1000/a228-fix2/occupied   (전: 항목 4, 형제 /tmp/claude-1000/a228-fix2/shim-sibling 항목 2)
+거부: /tmp/claude-1000/a228-fix2/occupied 가 이미 있고 비어 있지 않음 — 없거나 빈 경로를 줄 것
+rc=1  (후: 항목 4, 형제 항목 2)
+$ python3 -O mut_r1.py /tmp/claude-1000/a228-fix2/copy   (방금 쓴 사본, 전: 항목 51169)
+거부: /tmp/claude-1000/a228-fix2/copy 가 이미 있고 비어 있지 않음 — 없거나 빈 경로를 줄 것
+rc=1  (후: 항목 51169)
+$ python3 -O mut_r1.py /home/daniel/tossos-work/a228-zz-nonexistent   (작업 트리 접두)
+거부: 작업 트리 안 경로 /home/daniel/tossos-work/a228-zz-nonexistent
+rc=1  (경로 생성 여부: 없음)

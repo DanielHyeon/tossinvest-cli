@@ -1,0 +1,1 @@
+[logic-map] a219-trailing-floor-for-us-positions: recorded `landed-commit.txt` = caccd3cf7ca566161e56039fa0ebc1694074de1e (base 2a7fa2cadcff) — computed from this change's own evidence, not chosen; commit it with the change

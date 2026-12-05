@@ -1,0 +1,38 @@
+{
+ "head": "4e1ed9aec0a260b40485f6957b29d44b11ea6d98",
+ "run": "^(TestA221|TestABreachDisplacesAnOutstandingTakeProfit|TestA220OneRCrossingKeepsJudging|TestA218OffJudgementsMatchTheHeadGolden|TestA163|TestA090|TestA094|TestA084|TestA198)",
+ "packages": [
+  "./internal/app/engine/",
+  "./internal/journal/"
+ ],
+ "mutants": [
+  {
+   "id": "R1",
+   "mutation": "리뷰 R1: 다시 읽기의 전략 보호 불일치 무산을 오류만으로 줄임",
+   "file": "internal/app/engine/exit_after_clear.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA221AProtectionMismatchOnTheRereadHolds"
+   ],
+   "evidence": [
+    "a221_reread_protection_internal_test.go:42: the re-read re-judged a position whose exit no longer matches its admitted protection — want it to hold"
+   ]
+  },
+  {
+   "id": "R7",
+   "mutation": "리뷰 R7: 다시 읽기의 admittedFloorOverlay 생략",
+   "file": "internal/app/engine/exit_after_clear.go",
+   "verdict": "SURVIVED",
+   "failed_tests": [],
+   "evidence": []
+  },
+  {
+   "id": "R10",
+   "mutation": "리뷰 R10: 다시 읽기의 ExitEligible 검사 삭제",
+   "file": "internal/app/engine/exit_after_clear.go",
+   "verdict": "SURVIVED",
+   "failed_tests": [],
+   "evidence": []
+  }
+ ]
+}

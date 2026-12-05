@@ -1,0 +1,81 @@
+# 선택 시험(2026-12-03, worktree a217 HEAD dace86eac 무수정). 전체 시험 아님. rtk proxy go test -count=1 -v <pkg> -run <regex>
+# 결과: --- PASS 63 · --- FAIL 0
+--- PASS: TestLadderExitStateSnapshotsItsPolicyID (0.27s)
+--- PASS: TestLegacyLadderNullPolicyReadsAsDefaultV1 (0.24s)
+--- PASS: TestAdoptionPolicySnapshotSurvivesUntilExitStateRecovery (0.24s)
+--- PASS: TestPositionPolicyLifecycleAndAuditSurviveSIGKILLAtomically (0.48s)
+--- PASS: TestPositionPolicyCASAcrossCompetingProcessesHasOneWinner (0.28s)
+--- PASS: TestPositionPolicyOverrideCASAndAuditAreAtomic (0.25s)
+--- PASS: TestPositionPolicyReleaseRejectsPendingExitWithoutMutation (0.23s)
+--- PASS: TestPositionPolicyReleaseAndReadoptCreateFreshGeneration (0.23s)
+--- PASS: TestReadOnlyPositionPoliciesPreservesReleasedLifecycle (0.23s)
+--- PASS: TestPositionPolicyReleaseRemovesExactGenerationFromWorkingSet (0.24s)
+--- PASS: TestPositionPolicyReadoptResetsExitStateAtFreshT0 (0.23s)
+--- PASS: TestPositionPolicyReleaseAndReadoptRequireExternalAdoptionAtJournalBoundary (0.28s)
+--- PASS: TestReadoptedGenerationFillAndCompletionEventsStayGenerationTwo (0.27s)
+--- PASS: TestPositionPolicyReadoptRejectsIneligibleHolding (0.28s)
+--- PASS: TestLateOldGenerationJudgementIsQuarantined (0.26s)
+--- PASS: TestExitEventsCarryLifecycleGeneration (0.24s)
+--- PASS: TestPositionPolicyCommandsNeverRebindSavedExitSnapshot (0.21s)
+--- PASS: TestPositionPolicyRejectsFreeActorReasonAndUnknownState (0.23s)
+--- PASS: TestPositionPolicyConcurrentCASCommitsExactlyOneWinner (0.22s)
+--- PASS: TestPositionPolicyLifecycleAndAuditRollbackTogetherOnInjectedCrashPoint (0.24s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	5.196s
+--- PASS: TestPositionPolicyCommandServerStartsOverALeftover (0.02s)
+--- PASS: TestPositionPolicyRuntimeServerStartsOverALeftover (0.03s)
+--- PASS: TestA166ReadoptSharesEnginePriceHint (0.82s)
+--- PASS: TestA216RuntimeReportsTheStartupCommonPolicyAsKnown (0.00s)
+--- PASS: TestPositionPolicyRuntimeReturnsStartupEffectiveAndSanitizedBlocks (0.00s)
+--- PASS: TestPositionPolicyCommandServiceRequiresEngineOwnedJournal (0.00s)
+--- PASS: TestPositionPolicyServiceDerivesReadoptObservationInsideEngine (0.00s)
+--- PASS: TestPositionPolicyServiceRefusesIneligibleBeforePriceRead (0.00s)
+--- PASS: TestPositionPolicyCapabilityRequiresPreviewIsTimedAndOneTime (0.00s)
+--- PASS: TestPositionPolicyDangerousCapabilityRequiresServerSideConfirmation (0.00s)
+--- PASS: TestReadoptCapabilityHasShortFreshnessAndRejectsClockRollback (0.00s)
+--- PASS: TestPositionPolicyCapabilityRejectsExpiryOtherEngineStaleAndConcurrentReplay (0.00s)
+--- PASS: TestPositionPolicyServiceRequiresExternalAdoptedProvenanceForLifecycleActions (0.00s)
+--- PASS: TestPositionPolicyCommandEndpointDoesNotExposeRuntime (0.01s)
+--- PASS: TestPositionPolicyControlRejectsMissingBearerBeforeCommand (0.01s)
+--- PASS: TestPositionPolicyControlRejectsInsecureControlFilesystem (0.00s)
+--- PASS: TestPositionPolicyControlStrictlyBoundsAndFramesJSON (0.01s)
+--- PASS: TestNewSelfOpenedStateSnapshotsTheObserverCommonPolicy (0.26s)
+--- PASS: TestStoredPolicyWinsOverLaterObserverCommonPolicy (0.28s)
+--- PASS: TestARungTableSwappedUnderALivePositionIsRefused (0.24s)
+--- PASS: TestARungTableShorterThanTheStoredIndexIsRefused (0.24s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	1.938s
+--- PASS: TestA208FloorOnlyCopyKeepsTheHybridFloors (0.00s)
+--- PASS: TestA208FloorOnlyCopyIsAdoptionOnly (0.00s)
+--- PASS: TestA208AdoptedHybridRowsKeepTheirMeaning (0.00s)
+--- PASS: TestAStateFromAnotherPolicyIsRefused (0.00s)
+--- PASS: TestA208FloorOnlyCopyIsNotSelectable (0.00s)
+--- PASS: TestTripleMonotoneProperty (0.12s)
+--- PASS: TestTheLadderIsMonotoneToo (0.23s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy	0.237s
+--- PASS: TestPositionManagementShowsActualDesiredEffectiveAndEscapedBlocks (0.01s)
+--- PASS: TestPositionManagementKeepsEffectiveUnknownWhenRuntimeFails (0.00s)
+--- PASS: TestPositionManagementNamesTheStock (0.00s)
+--- PASS: TestPositionManagementStaysSilentAndCallsNobodyWhenTheNameIsUnknown (0.00s)
+--- PASS: TestPositionManagementIsInputFreeResponsiveAndExplicit (0.00s)
+--- PASS: TestPositionPolicyTokenTamperAndCSRFFailBeforeCommander (0.00s)
+--- PASS: TestPositionPolicyReleaseCarriesEngineCapabilityAndCheckbox (0.00s)
+--- PASS: TestPositionPolicyPreviewExplainsReleaseAndFreshReadoptSemantics (0.01s)
+--- PASS: TestPositionPolicyStaleReturns412AndNeverRetries (0.00s)
+--- PASS: TestPositionPolicyActiveExitConflictIs409 (0.00s)
+--- PASS: TestPositionManagementDoesNotOfferReadoptForIneligibleHolding (0.00s)
+--- PASS: TestPositionManagementOffersReleaseOnlyForExternalAdoption (0.01s)
+--- PASS: TestPositionPolicyBrowserCarriesOnlyOpaqueEngineCapabilityAtApply (0.00s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/console	0.081s
+--- PASS: TestDescriptorPinsSafeDefaultsAndStopRegistry (0.00s)
+--- PASS: TestUnsetDesiredAndEffectiveLabelsBothExplainInheritance (0.00s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/positionpolicy	0.003s
+
+# 실행한 명령(네 줄):
+# rtk proxy go test -count=1 -v ./internal/journal -run 'TestPositionPolicy|TestReadopted|TestLateOldGeneration|TestExitEventsCarryLifecycle|TestReadOnlyPositionPolicies|TestLadderExitStateSnapshotsItsPolicyID|TestLegacyLadderNullPolicy|TestAdoptionPolicySnapshotSurvives'
+# rtk proxy go test -count=1 -v ./internal/app/engine -run 'TestPositionPolicy|TestReadoptCapability|TestA166ReadoptShares|TestARungTable|TestStoredPolicyWins|TestNewSelfOpenedState|TestA216Runtime'
+# rtk proxy go test -count=1 -v ./internal/exitpolicy -run 'TestAStateFromAnotherPolicyIsRefused|TestTheLadderIsMonotoneToo|TestTripleMonotoneProperty|TestA208'
+# rtk proxy go test -count=1 -v ./internal/console ./internal/positionpolicy -run 'TestPositionPolicy|TestPositionManagement|TestUnsetDesired|TestDescriptorPins'

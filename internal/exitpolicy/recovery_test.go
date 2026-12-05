@@ -55,10 +55,28 @@ func TestRecoveryRefusesCrossedAxesAndPolicyDrift(t *testing.T) {
 		t.Fatalf("entry-axis error = %v, want identity mismatch", err)
 	}
 
+	// a220 D1: 같은 BREAKEVEN 단계에서 다음 목표가 앞선 후보(999 > 저장 130)는 순수 함수 수준에서 앞선 후보로 받아들여짐.
+	// 평가기와 다른 「앞선 위조 목표」 를 막는 것은 이제 호출자의 derivation 검증 몫임(design D4 · a220 시험 10).
 	sameStage := recoveryFixture(identity, "els_same_stage", "106", "116", LevelBreakeven)
 	sameStage.NextTarget = "999"
 	sameStage.finishIDs()
-	if _, _, err := SelectRecoverySnapshot(&saved, sameStage); !errors.Is(err, ErrRecoveryIdentity) {
+	if got, source, err := SelectRecoverySnapshot(&saved, sameStage); err != nil || source != RecoveryRecomputed || got != sameStage {
+		t.Fatalf("forward next target in the same stage: source=%s err=%v, want the whole recomputed candidate", source, err)
+	}
+
+	// 같은 단계에서 목표는 뒤로 가는데(120 < 130) 보호선 · 고점은 앞섬 → 엇갈림, 고르지 않음.
+	retreated := recoveryFixture(identity, "els_retreated", "106", "116", LevelBreakeven)
+	retreated.NextTarget = "120"
+	retreated.finishIDs()
+	if _, _, err := SelectRecoverySnapshot(&saved, retreated); !errors.Is(err, ErrRecoveryAmbiguous) {
+		t.Fatalf("retreated-target error = %v, want ambiguity", err)
+	}
+
+	// BREAKEVEN 의 같은 목표 · 다른 다음 보호선은 계속 정체성 불일치(D2 는 HALF_RISK 만 완화).
+	otherProtection := recoveryFixture(identity, "els_other_protection", "106", "116", LevelBreakeven)
+	otherProtection.NextProtection = "111"
+	otherProtection.finishIDs()
+	if _, _, err := SelectRecoverySnapshot(&saved, otherProtection); !errors.Is(err, ErrRecoveryIdentity) {
 		t.Fatalf("derived-line error = %v, want identity mismatch", err)
 	}
 }

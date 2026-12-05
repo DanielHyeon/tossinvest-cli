@@ -1,0 +1,58 @@
+package engine_test
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"testing"
+
+	"github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy"
+	"github.com/JungHoonGhae/tossinvest-cli/internal/obs"
+)
+
+type r2Stored struct {
+	Line              exitpolicy.ExitLineSnapshot         `json:"line"`
+	RecoveryPolicy    exitpolicy.RecoveryPolicyDefinition `json:"recovery_policy"`
+	ObservationSource string                              `json:"observation_source"`
+	ObservedAt        string                              `json:"observed_at"`
+	OutputDigest      string                              `json:"output_digest"`
+}
+
+// 시험 10 탐침: 저장 line 의 NextTarget 만 앞당기고 digest · 평탄화 열을 맞춘 뒤 보호선 아래 관측.
+func TestR2Forge(t *testing.T) {
+	ctx := context.Background()
+	h := a218Harness(t, false, nil)
+	p := h.entry("005930", "10", "70000", "68000", "70000")
+	a218Cycle(t, h, "005930", 71700)
+	a218Cycle(t, h, "005930", 71800)
+	db := openRaw(t, h)
+	var raw string
+	if err := db.QueryRowContext(ctx, `SELECT effective_snapshot_json FROM exit_states WHERE position_id=?`, p.ID).Scan(&raw); err != nil {
+		t.Fatal(err)
+	}
+	var s r2Stored
+	if err := json.Unmarshal([]byte(raw), &s); err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("saved next=%s/%s", s.Line.NextTarget, s.Line.NextProtection)
+	s.Line.NextTarget = "99999"
+	b, _ := json.Marshal(struct {
+		Line   exitpolicy.ExitLineSnapshot         `json:"line"`
+		Policy exitpolicy.RecoveryPolicyDefinition `json:"policy"`
+	}{s.Line, s.RecoveryPolicy})
+	s.OutputDigest = fmt.Sprintf("sha256:%x", sha256.Sum256(b))
+	nb, _ := json.Marshal(s)
+	if _, err := db.ExecContext(ctx, `UPDATE exit_states SET effective_snapshot_json=?, next_target=? WHERE position_id=?`, string(nb), s.Line.NextTarget, p.ID); err != nil {
+		t.Fatal(err)
+	}
+	for _, price := range []float64{69000, 69500, 67000} {
+		before := len(h.submit.places)
+		c := a218Cycle(t, h, "005930", price)
+		q, active, _ := h.journal.ActiveExitSnapshotQuarantine(ctx, p.ID, p.InstanceSeq)
+		st := h.state(p.ID)
+		t.Logf("price=%v proposed=%d newPlaces=%d active=%v reason=%s pending=%s alertsQ=%d refused=%d err=%v",
+			price, c.Proposed, len(h.submit.places)-before, active, q.Reason, st.PendingAction,
+			h.alerts.count(obs.EventExitSnapshotQuarantined), h.alerts.count(obs.EventExitJudgementRefused), c.Err)
+	}
+}

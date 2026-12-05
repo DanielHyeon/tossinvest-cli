@@ -1,0 +1,59 @@
+# a214 GREEN — 2026-12-03T02:32:27+09:00, Python 3.12.3, 작업 트리(2.2 편집 뒤 · 커밋 전, base HEAD 53e226cac)
+$ cd tools/sdd && python3 -m unittest -v test_sdd_without_gbrain test_sdd_sync test_sdd_doctor test_index_freshness
+test_claude_mcp_registers_no_gbrain_server (test_sdd_without_gbrain.AgentConfigWithoutGBrainTest.test_claude_mcp_registers_no_gbrain_server) ... ok
+test_claude_settings_allow_no_gbrain_command (test_sdd_without_gbrain.AgentConfigWithoutGBrainTest.test_claude_settings_allow_no_gbrain_command) ... ok
+test_codex_config_registers_no_gbrain_server (test_sdd_without_gbrain.AgentConfigWithoutGBrainTest.test_codex_config_registers_no_gbrain_server) ... ok
+test_doctor_passes_without_gbrain_or_its_source_file (test_sdd_without_gbrain.DoctorWithoutGBrainTest.test_doctor_passes_without_gbrain_or_its_source_file) ... ok
+test_a_fresh_hard_index_passes_without_any_gbrain_warning (test_sdd_without_gbrain.FreshnessWithoutGBrainTest.test_a_fresh_hard_index_passes_without_any_gbrain_warning) ... ok
+test_a_stale_hard_index_still_fails (test_sdd_without_gbrain.FreshnessWithoutGBrainTest.test_a_stale_hard_index_still_fails) ... ok
+test_a_missing_codegraph_still_fails (test_sdd_without_gbrain.SyncWithoutGBrainTest.test_a_missing_codegraph_still_fails) ... ok
+test_gbrain_missing_from_path_is_not_a_failure (test_sdd_without_gbrain.SyncWithoutGBrainTest.test_gbrain_missing_from_path_is_not_a_failure) ... ok
+test_gbrain_on_path_is_never_called (test_sdd_without_gbrain.SyncWithoutGBrainTest.test_gbrain_on_path_is_never_called) ... ok
+test_the_removed_no_gbrain_flag_is_rejected (test_sdd_without_gbrain.SyncWithoutGBrainTest.test_the_removed_no_gbrain_flag_is_rejected) ... ok
+test_context_stats_timeout_preserves_only_successful_hard_index (test_sdd_sync.CodeGraphContextFlagTest.test_context_stats_timeout_preserves_only_successful_hard_index) ... ok
+test_with_the_flag_a_failed_cgc_run_is_still_incomplete (test_sdd_sync.CodeGraphContextFlagTest.test_with_the_flag_a_failed_cgc_run_is_still_incomplete) ... ok
+test_with_the_flag_a_failed_stats_still_falls_back_to_index (test_sdd_sync.CodeGraphContextFlagTest.test_with_the_flag_a_failed_stats_still_falls_back_to_index) ... ok
+test_with_the_flag_a_missing_cli_is_still_a_failure (test_sdd_sync.CodeGraphContextFlagTest.test_with_the_flag_a_missing_cli_is_still_a_failure) ... ok
+test_with_the_flag_the_previous_update_path_runs (test_sdd_sync.CodeGraphContextFlagTest.test_with_the_flag_the_previous_update_path_runs) ... ok
+test_without_the_flag_a_full_sync_sends_no_codegraphcontext_command (test_sdd_sync.CodeGraphContextFlagTest.test_without_the_flag_a_full_sync_sends_no_codegraphcontext_command) ... ok
+test_without_the_flag_a_missing_cli_is_not_a_failure (test_sdd_sync.CodeGraphContextFlagTest.test_without_the_flag_a_missing_cli_is_not_a_failure) ... ok
+test_without_the_flag_no_codegraphcontext_command_runs (test_sdd_sync.CodeGraphContextFlagTest.test_without_the_flag_no_codegraphcontext_command_runs) ... ok
+test_absent_override_keeps_local_setup_hint (test_sdd_doctor.SDDDoctorTests.test_absent_override_keeps_local_setup_hint) ... ok
+test_absent_override_preserves_local_venv_command (test_sdd_doctor.SDDDoctorTests.test_absent_override_preserves_local_venv_command) ... ok
+test_an_optional_tool_failure_does_not_fail_doctor (test_sdd_doctor.SDDDoctorTests.test_an_optional_tool_failure_does_not_fail_doctor) ... ok
+test_both_path_boundaries_and_symlink_directions (test_sdd_doctor.SDDDoctorTests.test_both_path_boundaries_and_symlink_directions) ... ok
+test_command_timeout_fails_closed (test_sdd_doctor.SDDDoctorTests.test_command_timeout_fails_closed) ... ok
+test_explicit_invalid_values_fail_without_local_fallback (test_sdd_doctor.SDDDoctorTests.test_explicit_invalid_values_fail_without_local_fallback) ... ok
+test_explicit_mode_malformed_utf8_requirements_fails_without_driver_probe (test_sdd_doctor.SDDDoctorTests.test_explicit_mode_malformed_utf8_requirements_fails_without_driver_probe) ... ok
+test_explicit_mode_rejects_missing_and_mismatched_driver (test_sdd_doctor.SDDDoctorTests.test_explicit_mode_rejects_missing_and_mismatched_driver) ... ok
+test_explicit_mode_requires_exact_single_pinned_driver (test_sdd_doctor.SDDDoctorTests.test_explicit_mode_requires_exact_single_pinned_driver) ... ok
+test_lexical_boundary_normalizes_alias_and_dot_segments_before_resolving_links (test_sdd_doctor.SDDDoctorTests.test_lexical_boundary_normalizes_alias_and_dot_segments_before_resolving_links) ... ok
+test_missing_codegraphcontext_is_advisory (test_sdd_doctor.SDDDoctorTests.test_missing_codegraphcontext_is_advisory) ... ok
+test_missing_required_cli_still_fails_doctor (test_sdd_doctor.SDDDoctorTests.test_missing_required_cli_still_fails_doctor) ... ok
+test_missing_service_is_advisory (test_sdd_doctor.SDDDoctorTests.test_missing_service_is_advisory) ... ok
+test_nul_path_is_defensive_direct_helper_input_not_an_os_environment_case (test_sdd_doctor.SDDDoctorTests.test_nul_path_is_defensive_direct_helper_input_not_an_os_environment_case)
+NUL cannot occur in real os.environ; this only covers direct helper defense. ... ok
+test_required_cli_missing_has_install_hint (test_sdd_doctor.SDDDoctorTests.test_required_cli_missing_has_install_hint) ... ok
+test_service_timeout_is_advisory (test_sdd_doctor.SDDDoctorTests.test_service_timeout_is_advisory) ... ok
+test_symlink_loop_is_an_invalid_external_selection_and_safe_local_diagnostic (test_sdd_doctor.SDDDoctorTests.test_symlink_loop_is_an_invalid_external_selection_and_safe_local_diagnostic) ... ok
+test_sync_reports_all_missing_indexers (test_sdd_doctor.SDDDoctorTests.test_sync_reports_all_missing_indexers) ... ok
+test_missing_hard_index_fails_and_advisory_only_warns (test_index_freshness.IndexFreshnessTests.test_missing_hard_index_fails_and_advisory_only_warns) ... ok
+test_missing_physical_codegraph_database_is_unhealthy (test_index_freshness.IndexFreshnessTests.test_missing_physical_codegraph_database_is_unhealthy) ... ok
+test_recorded_hard_index_passes_with_stale_advisory_warning (test_index_freshness.IndexFreshnessTests.test_recorded_hard_index_passes_with_stale_advisory_warning) ... ok
+
+----------------------------------------------------------------------
+Ran 39 tests in 0.055s
+
+OK
+  codegraphcontext stats timed out
+  codegraphcontext stats timed out
+rc=0
+
+$ python3 -m unittest discover -v -s scripts -p 'test_memory_scripts.py'
+test_recall_searches_only_the_file_memory_index (test_memory_scripts.MemoryScriptTests.test_recall_searches_only_the_file_memory_index) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.006s
+
+OK
+rc=0

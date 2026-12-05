@@ -233,6 +233,14 @@ func (o *ExitObserver) noteExitOrder(t obs.EventType, warn, refusal, follow bool
 // endExitOrderCycle 은 ObserveOnce 의 defer 임 — 이 주기의 대기열을 쓰고, 따라가는 주문의 체결을 원장에서 읽음. 모든 return
 // 경로에서, 그 주기의 판정 · 제출 뒤에 돎. 반환값 cycle 은 이름 없는 결과라 이 함수가 바꿀 수 없음.
 func (o *ExitObserver) endExitOrderCycle(ctx context.Context) {
+	// a225 D2: a197 단계가 이 주기에 브로커를 읽을지(대기열이 비지 않음)는 그 단계가 대기열을 비우기 전에 잼 — 과대 근사는 a225 판독을 한 주기 미룰 뿐.
+	a197Reads := len(o.externalBuyQueue) > 0
+	// a197 D5: 외부 매수 치우기는 이 주기의 모든 판정 · 제출 뒤에, 전용 로거 유무와 무관하게 돎(아래 조기 반환 앞).
+	o.runExternalBuyStage(ctx)
+	// a225 D2: 확정 거절된 보호 손절의 매도가능 판독 — a197 바로 뒤, 전용 로거 유무와 무관하게(아래 조기 반환 앞).
+	o.runSellableStage(ctx, a197Reads)
+	// a207 D6: 막힘 해소 알림도 모든 판정 · 제출 뒤에, 전용 로거 유무와 무관하게 넘김.
+	o.flushUnblockNotices(ctx)
 	if o.opts.ExitOrderLog == nil {
 		return
 	}
@@ -241,6 +249,7 @@ func (o *ExitObserver) endExitOrderCycle(ctx context.Context) {
 	for _, q := range queue {
 		o.writeExitOrder(q.event, q.warn, q.line)
 	}
+	o.flushClearCancelFailures()
 	// 이 주기에 거절이 없던 포지션의 래치는 풂 — 래치는 연속한 주기의 같은 거절만 묶음.
 	for id := range o.exitOrderRefused {
 		if !o.exitOrderRefusedNow[id] {

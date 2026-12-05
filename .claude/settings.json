@@ -11,9 +11,6 @@
       "Bash(codegraph callees *)",
       "Bash(codegraph impact *)",
       "Bash(codegraph node *)",
-      "Bash(codegraphcontext stats *)",
-      "Bash(codegraphcontext report *)",
-      "Bash(python3 tools/sdd/gbrain_project.py search *)",
       "mcp__codegraph__codegraph_callers",
       "mcp__codegraph__codegraph_impact",
       "mcp__codegraph__codegraph_node"
@@ -26,7 +23,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 tools/sdd-history/agent_save_hook.py"
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/tools/sdd-history/agent_save_hook.py\""
           }
         ]
       },
@@ -35,7 +32,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "./save-session.sh > /dev/null 2>&1"
+            "command": "bash \"$CLAUDE_PROJECT_DIR/save-session.sh\" --hook > /dev/null 2>&1",
+            "async": true
           }
         ]
       },
@@ -47,6 +45,17 @@
             "command": "codegraph sync 2>/dev/null || true",
             "async": true,
             "statusMessage": "Updating codegraph index..."
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/save-session.sh\" > /dev/null 2>&1",
+            "async": true
           }
         ]
       }

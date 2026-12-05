@@ -1,0 +1,29 @@
+{
+  "file": "internal/app/engine/strategy_protection.go",
+  "source_sha256": "0ce061c8635dcafb3543ec5e68540270f9cf64f7c1f0bd602150c76b6ad7c064",
+  "package": "engine",
+  "function": "strategyProtectionMatchesExit",
+  "signature": "strategyProtectionMatchesExit(params=3, results=1)",
+  "start": {
+    "line": 9,
+    "column": 1
+  },
+  "end": {
+    "line": 13,
+    "column": 2
+  },
+  "branches": null,
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 10,
+        "column": 2
+      }
+    }
+  ],
+  "calls": null,
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}

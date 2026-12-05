@@ -117,7 +117,8 @@ func (s State) DesiredLabel() string {
 
 func (s State) EffectiveLabel() string {
 	if s.EffectivePolicyID == "" {
-		return "공통 정책 상속"
+		// a217 D7: effective 는 저장된 exit 정책이라 비어 있으면 「상속」이 아니라 저장된 정책이 없다는 사실임.
+		return "저장된 정책 없음"
 	}
 	return s.EffectivePolicyID
 }
@@ -134,6 +135,9 @@ type Request struct {
 	// ReAdoption is populated only by the engine-owned command service from an
 	// authoritative price read. Console and HTTP clients cannot choose it.
 	ReAdoption *ReAdoptionObservation `json:"re_adoption,omitempty"`
+	// Reapply 는 REAPPLY 만 실음(a217). LowerProtection 은 콘솔의 「보호선 낮춰 적용」 선택, Expected 는 엔진이
+	// preview 에서 읽은 exit 진행 값을 capability 에 결속한 것 — 쓰기 tx 가 현재 행과 비교함(design M3).
+	Reapply *ReapplyRequest `json:"reapply,omitempty"`
 }
 
 type ReAdoptionObservation struct {
@@ -155,6 +159,7 @@ func (r Request) Validate() error {
 		ActionInherit:  ReasonPolicyInherit,
 		ActionRelease:  ReasonRelease,
 		ActionReadopt:  ReasonReadopt,
+		ActionReapply:  ReasonPolicyReapply,
 	}[r.Action]
 	if wantReason == "" || r.Reason != wantReason {
 		return fmt.Errorf("%w: action/reason pair is not server-defined", ErrInvalidRequest)
@@ -163,6 +168,11 @@ func (r Request) Validate() error {
 	if r.Action == ActionOverride {
 		if _, ok := exitpolicy.CommonPolicyByID(policyID); !ok {
 			return fmt.Errorf("%w: unknown policy %q", ErrInvalidRequest, policyID)
+		}
+	} else if r.Action == ActionReapply {
+		// a217 §9: REAPPLY 만 등록 3 정책에 더해 편입 보호선 사본을 받음(OVERRIDE 는 위 갈래 그대로 등록 3 개).
+		if !IsReapplyTarget(policyID) {
+			return fmt.Errorf("%w: unknown re-apply policy %q", ErrInvalidRequest, policyID)
 		}
 	} else if policyID != "" {
 		return fmt.Errorf("%w: %s cannot carry a policy id", ErrInvalidRequest, r.Action)
@@ -183,6 +193,10 @@ func (r Request) Validate() error {
 	} else if r.ReAdoption != nil {
 		return fmt.Errorf("%w: only re-adopt may carry an engine observation", ErrInvalidRequest)
 	}
+	// a217: 하향 선택 · 결속 기대값은 REAPPLY 의 것 — 다른 명령이 실으면 거부함.
+	if r.Reapply != nil && r.Action != ActionReapply {
+		return fmt.Errorf("%w: only re-apply may carry re-apply fields", ErrInvalidRequest)
+	}
 	return nil
 }
 
@@ -196,6 +210,8 @@ type Preview struct {
 	// Capability is an engine-instance-local, one-time opaque mutation grant.
 	// Its bytes reveal no scope and Apply accepts no replacement scope fields.
 	Capability string `json:"capability,omitempty"`
+	// Reapply 는 REAPPLY preview 만 채움(a217 D4 · D7): 현재/새 보호선 · 새 rung · 하향 가능 여부 · 관측가 경고.
+	Reapply *ReapplyPreview `json:"reapply,omitempty"`
 }
 
 type ApplyRequest struct {

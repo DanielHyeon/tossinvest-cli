@@ -1,0 +1,32 @@
+2026-12-04T12:48:19+09:00
+d734beeadaeb9ae26704d38ac2b5aa77268b5d71
+ M openspec/changes/a220-ratchet-one-r-crossing-keeps-judging/analysis/function-logic/internal-exitpolicy--comparerecoverystage/ast.json
+ M openspec/changes/a220-ratchet-one-r-crossing-keeps-judging/analysis/function-logic/internal-exitpolicy--comparerecoverystage/branch-test-map.md
+ M openspec/changes/a220-ratchet-one-r-crossing-keeps-judging/analysis/function-logic/internal-exitpolicy--comparerecoverystage/function-logic-map.md
+ M openspec/changes/a220-ratchet-one-r-crossing-keeps-judging/analysis/function-logic/internal-exitpolicy--comparerecoverystage/risk-pattern-report.md
+ M openspec/changes/a220-ratchet-one-r-crossing-keeps-judging/analysis/function-logic/internal-exitpolicy--selectrecoverysnapshot/ast.json
+ M openspec/changes/a220-ratchet-one-r-crossing-keeps-judging/analysis/function-logic/internal-exitpolicy--selectrecoverysnapshot/branch-test-map.md
+ M openspec/changes/a220-ratchet-one-r-crossing-keeps-judging/analysis/function-logic/internal-exitpolicy--selectrecoverysnapshot/function-logic-map.md
+ M openspec/changes/a220-ratchet-one-r-crossing-keeps-judging/analysis/function-logic/internal-exitpolicy--selectrecoverysnapshot/risk-pattern-report.md
+ M openspec/changes/a220-ratchet-one-r-crossing-keeps-judging/analysis/function-logic/internal-exitpolicy--testrecoveryrefusescrossedaxesandpolicydrift/ast.json
+ M openspec/changes/a220-ratchet-one-r-crossing-keeps-judging/analysis/function-logic/internal-exitpolicy--testrecoveryrefusescrossedaxesandpolicydrift/branch-test-map.md
+ M openspec/changes/a220-ratchet-one-r-crossing-keeps-judging/analysis/function-logic/internal-exitpolicy--testrecoveryrefusescrossedaxesandpolicydrift/function-logic-map.md
+ M openspec/changes/a220-ratchet-one-r-crossing-keeps-judging/analysis/function-logic/internal-exitpolicy--testrecoveryrefusescrossedaxesandpolicydrift/risk-pattern-report.md
+?? openspec/changes/a220-ratchet-one-r-crossing-keeps-judging/analysis/harness/btm-coverage-post.json
+?? openspec/changes/a220-ratchet-one-r-crossing-keeps-judging/analysis/harness/btm-coverage-post.log
+?? openspec/changes/a220-ratchet-one-r-crossing-keeps-judging/analysis/harness/btm_coverage_post.py
+?? openspec/changes/a220-ratchet-one-r-crossing-keeps-judging/analysis/harness/gen_flm_post.py
+## untagged
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy	0.469s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	1038.612s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	881.842s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/exitquarantine	0.002s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/console	144.290s
+ok  	github.com/JungHoonGhae/tossinvest-cli/cmd/tossctl	85.711s
+rc_untagged=0
+## tagged tossos_testseams
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy	0.324s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	1097.256s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	1061.083s
+rc_tagged=0
+2026-12-04T13:23:57+09:00

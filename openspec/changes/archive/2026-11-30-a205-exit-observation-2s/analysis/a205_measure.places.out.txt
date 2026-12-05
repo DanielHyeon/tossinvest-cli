@@ -1,0 +1,7 @@
+# measured_at=2026-11-30T20:05:18+09:00 — Manager 쉘 창 08:15:29~08:16:18 KST(폴링 40초, 전체 약 49초) · KST 11-30 부분일
+## PLACE attempts 2026-11-29T23:15:29Z~2026-11-29T23:16:18Z: total=13
+opposite_pending_order_exists 13
+## PLACE attempts 2026-11-29T15:00:00Z~2026-11-30T14:59:59Z: total=543
+opposite_pending_order_exists 534
+broker_accepted 8
+dispatch_rejected_by_broker 1

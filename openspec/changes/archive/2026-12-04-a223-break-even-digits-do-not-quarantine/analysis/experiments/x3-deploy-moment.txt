@@ -1,0 +1,136 @@
+######## head
+    zz_a223_deploy_test.go:198: 
+S1-ratchet-BE-q5-e50000 seed: baseline=50251.00401606425 level=BREAKEVEN
+S1-ratchet-BE-q5-e50000 new-build cycle 1 @51750: quarantined=false reason="" baseline=50251.00401606425 level=BREAKEVEN rung=-1 next=52000/50251.00401606425 pending= placed=[] err=<nil> alerts=0
+S1-ratchet-BE-q5-e50000 new-build cycle 2 @47000: quarantined=false reason="" baseline=50251.00401606425 level=BREAKEVEN rung=-1 next=52000/50251.00401606425 pending=BASELINE_BREACH_EXIT placed=[sell x5] err=<nil> alerts=0
+S1-ratchet-BE-q5-e50000 new-build cycle 3 @46500: quarantined=false reason="" baseline=50251.00401606425 level=BREAKEVEN rung=-1 next=52000/50251.00401606425 pending=BASELINE_BREACH_EXIT placed=[] err=<nil> alerts=0
+S1on-ratchet-BE-q5-e50000-toggle seed: baseline=50666 level=BREAKEVEN
+S1on-ratchet-BE-q5-e50000-toggle new-build cycle 1 @51750: quarantined=false reason="" baseline=50666 level=BREAKEVEN rung=-1 next=52000/50666 pending= placed=[] err=<nil> alerts=0
+S1on-ratchet-BE-q5-e50000-toggle new-build cycle 2 @47000: quarantined=false reason="" baseline=50666 level=BREAKEVEN rung=-1 next=52000/50666 pending=BASELINE_BREACH_EXIT placed=[sell x5] err=<nil> alerts=0
+S1on-ratchet-BE-q5-e50000-toggle new-build cycle 3 @46500: quarantined=false reason="" baseline=50666 level=BREAKEVEN rung=-1 next=52000/50666 pending=BASELINE_BREACH_EXIT placed=[] err=<nil> alerts=0
+S2-ratchet-BE-q7-e70000 seed: baseline=70351.40562248997 level=BREAKEVEN
+S2-ratchet-BE-q7-e70000 new-build cycle 1 @71750: quarantined=false reason="" baseline=70351.40562248997 level=BREAKEVEN rung=-1 next=72000/70351.40562248997 pending= placed=[] err=<nil> alerts=0
+S2-ratchet-BE-q7-e70000 new-build cycle 2 @67000: quarantined=false reason="" baseline=70351.40562248997 level=BREAKEVEN rung=-1 next=72000/70351.40562248997 pending=BASELINE_BREACH_EXIT placed=[sell x7] err=<nil> alerts=0
+S2-ratchet-BE-q7-e70000 new-build cycle 3 @66500: quarantined=false reason="" baseline=70351.40562248997 level=BREAKEVEN rung=-1 next=72000/70351.40562248997 pending=BASELINE_BREACH_EXIT placed=[] err=<nil> alerts=0
+S3-ratchet-HALF-q5-e50000 seed: baseline=49000 level=HALF_RISK
+S3-ratchet-HALF-q5-e50000 new-build cycle 1 @51150: quarantined=false reason="" baseline=49000 level=HALF_RISK rung=-1 next=51600/50251.00401606425 pending= placed=[] err=<nil> alerts=0
+S3-ratchet-HALF-q5-e50000 new-build cycle 2 @47000: quarantined=false reason="" baseline=49000 level=HALF_RISK rung=-1 next=51600/50251.00401606425 pending=BASELINE_BREACH_EXIT placed=[sell x5] err=<nil> alerts=0
+S3-ratchet-HALF-q5-e50000 new-build cycle 3 @46500: quarantined=false reason="" baseline=49000 level=HALF_RISK rung=-1 next=51600/50251.00401606425 pending=BASELINE_BREACH_EXIT placed=[] err=<nil> alerts=0
+S4-ratchet-BE-to-partial-q5-e50000 seed: baseline=50251.00401606425 level=BREAKEVEN
+S4-ratchet-BE-to-partial-q5-e50000 new-build cycle 1 @52100: quarantined=false reason="" baseline=50251.00401606425 level=BREAKEVEN rung=-1 next=52400/50600 pending=RATCHET_PARTIAL placed=[sell x2] err=<nil> alerts=0
+S4-ratchet-BE-to-partial-q5-e50000 new-build cycle 2 @47000: quarantined=false reason="" baseline=50251.00401606425 level=BREAKEVEN rung=-1 next=52400/50600 pending= placed=[] err=<nil> alerts=0
+S4-ratchet-BE-to-partial-q5-e50000 new-build cycle 3 @46500: quarantined=false reason="" baseline=50251.00401606425 level=BREAKEVEN rung=-1 next=52400/50600 pending=BASELINE_BREACH_EXIT placed=[sell x5] err=<nil> alerts=0
+S5-ladder-floor-q5-e50000-toggle seed: baseline=50251.00401606425 level=NONE
+S5-ladder-floor-q5-e50000-toggle new-build cycle 1 @50850: quarantined=false reason="" baseline=50251.00401606425 level=NONE rung=0 next=51250/50500 pending= placed=[] err=<nil> alerts=0
+S5-ladder-floor-q5-e50000-toggle new-build cycle 2 @47000: quarantined=false reason="" baseline=50251.00401606425 level=NONE rung=0 next=51250/50500 pending=STOP_LOSS_LADDER placed=[sell x5] err=<nil> alerts=0
+S5-ladder-floor-q5-e50000-toggle new-build cycle 3 @46500: quarantined=false reason="" baseline=50251.00401606425 level=NONE rung=0 next=51250/50500 pending=STOP_LOSS_LADDER placed=[] err=<nil> alerts=0
+S6-ladder-off-q5-e50000 seed: baseline=50000 level=NONE
+S6-ladder-off-q5-e50000 new-build cycle 1 @50850: quarantined=false reason="" baseline=50000 level=NONE rung=0 next=51250/50500 pending= placed=[] err=<nil> alerts=0
+S6-ladder-off-q5-e50000 new-build cycle 2 @47000: quarantined=false reason="" baseline=50000 level=NONE rung=0 next=51250/50500 pending=STOP_LOSS_LADDER placed=[sell x5] err=<nil> alerts=0
+S6-ladder-off-q5-e50000 new-build cycle 3 @46500: quarantined=false reason="" baseline=50000 level=NONE rung=0 next=51250/50500 pending=STOP_LOSS_LADDER placed=[] err=<nil> alerts=0
+
+--- PASS: TestA223DeployPhase (1.45s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	1.460s
+######## cand-c
+    zz_a223_deploy_test.go:198: 
+S1-ratchet-BE-q5-e50000 seed: baseline=50251.00401606425 level=BREAKEVEN
+S1-ratchet-BE-q5-e50000 new-build cycle 1 @51750: quarantined=true reason="ambiguous_recovery" baseline=50251.00401606425 level=BREAKEVEN rung=-1 next=52000/50251.00401606425 pending= placed=[] err=engine: recording the exit judgement of pos-656a6843ea765d207357d3a4: journal: exit snapshot generation is quarantined: exitpolicy: recovery candidate identity mismatch: equal policy stage has different derived next lines alerts=1
+S1-ratchet-BE-q5-e50000 new-build cycle 2 @47000: quarantined=true reason="ambiguous_recovery" baseline=50251.00401606425 level=BREAKEVEN rung=-1 next=52000/50251.00401606425 pending= placed=[] err=<nil> alerts=1
+S1-ratchet-BE-q5-e50000 new-build cycle 3 @46500: quarantined=true reason="ambiguous_recovery" baseline=50251.00401606425 level=BREAKEVEN rung=-1 next=52000/50251.00401606425 pending= placed=[] err=<nil> alerts=1
+S1on-ratchet-BE-q5-e50000-toggle seed: baseline=50666 level=BREAKEVEN
+S1on-ratchet-BE-q5-e50000-toggle new-build cycle 1 @51750: quarantined=false reason="" baseline=50666 level=BREAKEVEN rung=-1 next=52000/50666 pending= placed=[] err=<nil> alerts=0
+S1on-ratchet-BE-q5-e50000-toggle new-build cycle 2 @47000: quarantined=false reason="" baseline=50666 level=BREAKEVEN rung=-1 next=52000/50666 pending=BASELINE_BREACH_EXIT placed=[sell x5] err=<nil> alerts=0
+S1on-ratchet-BE-q5-e50000-toggle new-build cycle 3 @46500: quarantined=false reason="" baseline=50666 level=BREAKEVEN rung=-1 next=52000/50666 pending=BASELINE_BREACH_EXIT placed=[] err=<nil> alerts=0
+S2-ratchet-BE-q7-e70000 seed: baseline=70351.40562248997 level=BREAKEVEN
+S2-ratchet-BE-q7-e70000 new-build cycle 1 @71750: quarantined=false reason="" baseline=70351.40562248997 level=BREAKEVEN rung=-1 next=72000/70351.40562248997 pending= placed=[] err=<nil> alerts=0
+S2-ratchet-BE-q7-e70000 new-build cycle 2 @67000: quarantined=false reason="" baseline=70351.40562248997 level=BREAKEVEN rung=-1 next=72000/70351.40562248997 pending=BASELINE_BREACH_EXIT placed=[sell x7] err=<nil> alerts=0
+S2-ratchet-BE-q7-e70000 new-build cycle 3 @66500: quarantined=false reason="" baseline=70351.40562248997 level=BREAKEVEN rung=-1 next=72000/70351.40562248997 pending=BASELINE_BREACH_EXIT placed=[] err=<nil> alerts=0
+S3-ratchet-HALF-q5-e50000 seed: baseline=49000 level=HALF_RISK
+S3-ratchet-HALF-q5-e50000 new-build cycle 1 @51150: quarantined=false reason="" baseline=49000 level=HALF_RISK rung=-1 next=51600/50251.00401606426 pending= placed=[] err=<nil> alerts=0
+S3-ratchet-HALF-q5-e50000 new-build cycle 2 @47000: quarantined=false reason="" baseline=49000 level=HALF_RISK rung=-1 next=51600/50251.00401606426 pending=BASELINE_BREACH_EXIT placed=[sell x5] err=<nil> alerts=0
+S3-ratchet-HALF-q5-e50000 new-build cycle 3 @46500: quarantined=false reason="" baseline=49000 level=HALF_RISK rung=-1 next=51600/50251.00401606426 pending=BASELINE_BREACH_EXIT placed=[] err=<nil> alerts=0
+S4-ratchet-BE-to-partial-q5-e50000 seed: baseline=50251.00401606425 level=BREAKEVEN
+S4-ratchet-BE-to-partial-q5-e50000 new-build cycle 1 @52100: quarantined=false reason="" baseline=50251.00401606426 level=BREAKEVEN rung=-1 next=52400/50600 pending=RATCHET_PARTIAL placed=[sell x2] err=<nil> alerts=0
+S4-ratchet-BE-to-partial-q5-e50000 new-build cycle 2 @47000: quarantined=false reason="" baseline=50251.00401606426 level=BREAKEVEN rung=-1 next=52400/50600 pending= placed=[] err=<nil> alerts=0
+S4-ratchet-BE-to-partial-q5-e50000 new-build cycle 3 @46500: quarantined=false reason="" baseline=50251.00401606426 level=BREAKEVEN rung=-1 next=52400/50600 pending=BASELINE_BREACH_EXIT placed=[sell x5] err=<nil> alerts=0
+S5-ladder-floor-q5-e50000-toggle seed: baseline=50251.00401606425 level=NONE
+S5-ladder-floor-q5-e50000-toggle new-build cycle 1 @50850: quarantined=false reason="" baseline=50251.00401606426 level=NONE rung=0 next=51250/50500 pending= placed=[] err=<nil> alerts=0
+S5-ladder-floor-q5-e50000-toggle new-build cycle 2 @47000: quarantined=false reason="" baseline=50251.00401606426 level=NONE rung=0 next=51250/50500 pending=STOP_LOSS_LADDER placed=[sell x5] err=<nil> alerts=0
+S5-ladder-floor-q5-e50000-toggle new-build cycle 3 @46500: quarantined=false reason="" baseline=50251.00401606426 level=NONE rung=0 next=51250/50500 pending=STOP_LOSS_LADDER placed=[] err=<nil> alerts=0
+S6-ladder-off-q5-e50000 seed: baseline=50000 level=NONE
+S6-ladder-off-q5-e50000 new-build cycle 1 @50850: quarantined=false reason="" baseline=50000 level=NONE rung=0 next=51250/50500 pending= placed=[] err=<nil> alerts=0
+S6-ladder-off-q5-e50000 new-build cycle 2 @47000: quarantined=false reason="" baseline=50000 level=NONE rung=0 next=51250/50500 pending=STOP_LOSS_LADDER placed=[sell x5] err=<nil> alerts=0
+S6-ladder-off-q5-e50000 new-build cycle 3 @46500: quarantined=false reason="" baseline=50000 level=NONE rung=0 next=51250/50500 pending=STOP_LOSS_LADDER placed=[] err=<nil> alerts=0
+
+--- PASS: TestA223DeployPhase (1.26s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	1.265s
+######## cand-a
+    zz_a223_deploy_test.go:198: 
+S1-ratchet-BE-q5-e50000 seed: baseline=50251.00401606425 level=BREAKEVEN
+S1-ratchet-BE-q5-e50000 new-build cycle 1 @51750: quarantined=true reason="ambiguous_recovery" baseline=50251.00401606425 level=BREAKEVEN rung=-1 next=52000/50251.00401606425 pending= placed=[] err=engine: recording the exit judgement of pos-656a6843ea765d207357d3a4: journal: exit snapshot generation is quarantined: exitpolicy: recovery candidate identity mismatch: equal policy stage has different derived next lines alerts=1
+S1-ratchet-BE-q5-e50000 new-build cycle 2 @47000: quarantined=true reason="ambiguous_recovery" baseline=50251.00401606425 level=BREAKEVEN rung=-1 next=52000/50251.00401606425 pending= placed=[] err=<nil> alerts=1
+S1-ratchet-BE-q5-e50000 new-build cycle 3 @46500: quarantined=true reason="ambiguous_recovery" baseline=50251.00401606425 level=BREAKEVEN rung=-1 next=52000/50251.00401606425 pending= placed=[] err=<nil> alerts=1
+S1on-ratchet-BE-q5-e50000-toggle seed: baseline=50666 level=BREAKEVEN
+S1on-ratchet-BE-q5-e50000-toggle new-build cycle 1 @51750: quarantined=false reason="" baseline=50666 level=BREAKEVEN rung=-1 next=52000/50666 pending= placed=[] err=<nil> alerts=0
+S1on-ratchet-BE-q5-e50000-toggle new-build cycle 2 @47000: quarantined=false reason="" baseline=50666 level=BREAKEVEN rung=-1 next=52000/50666 pending=BASELINE_BREACH_EXIT placed=[sell x5] err=<nil> alerts=0
+S1on-ratchet-BE-q5-e50000-toggle new-build cycle 3 @46500: quarantined=false reason="" baseline=50666 level=BREAKEVEN rung=-1 next=52000/50666 pending=BASELINE_BREACH_EXIT placed=[] err=<nil> alerts=0
+S2-ratchet-BE-q7-e70000 seed: baseline=70351.40562248997 level=BREAKEVEN
+S2-ratchet-BE-q7-e70000 new-build cycle 1 @71750: quarantined=false reason="" baseline=70351.40562248997 level=BREAKEVEN rung=-1 next=72000/70351.40562248997 pending= placed=[] err=<nil> alerts=0
+S2-ratchet-BE-q7-e70000 new-build cycle 2 @67000: quarantined=false reason="" baseline=70351.40562248997 level=BREAKEVEN rung=-1 next=72000/70351.40562248997 pending=BASELINE_BREACH_EXIT placed=[sell x7] err=<nil> alerts=0
+S2-ratchet-BE-q7-e70000 new-build cycle 3 @66500: quarantined=false reason="" baseline=70351.40562248997 level=BREAKEVEN rung=-1 next=72000/70351.40562248997 pending=BASELINE_BREACH_EXIT placed=[] err=<nil> alerts=0
+S3-ratchet-HALF-q5-e50000 seed: baseline=49000 level=HALF_RISK
+S3-ratchet-HALF-q5-e50000 new-build cycle 1 @51150: quarantined=false reason="" baseline=49000 level=HALF_RISK rung=-1 next=51600/50251.004016064258 pending= placed=[] err=<nil> alerts=0
+S3-ratchet-HALF-q5-e50000 new-build cycle 2 @47000: quarantined=false reason="" baseline=49000 level=HALF_RISK rung=-1 next=51600/50251.004016064258 pending=BASELINE_BREACH_EXIT placed=[sell x5] err=<nil> alerts=0
+S3-ratchet-HALF-q5-e50000 new-build cycle 3 @46500: quarantined=false reason="" baseline=49000 level=HALF_RISK rung=-1 next=51600/50251.004016064258 pending=BASELINE_BREACH_EXIT placed=[] err=<nil> alerts=0
+S4-ratchet-BE-to-partial-q5-e50000 seed: baseline=50251.00401606425 level=BREAKEVEN
+S4-ratchet-BE-to-partial-q5-e50000 new-build cycle 1 @52100: quarantined=false reason="" baseline=50251.004016064258 level=BREAKEVEN rung=-1 next=52400/50600 pending=RATCHET_PARTIAL placed=[sell x2] err=<nil> alerts=0
+S4-ratchet-BE-to-partial-q5-e50000 new-build cycle 2 @47000: quarantined=false reason="" baseline=50251.004016064258 level=BREAKEVEN rung=-1 next=52400/50600 pending= placed=[] err=<nil> alerts=0
+S4-ratchet-BE-to-partial-q5-e50000 new-build cycle 3 @46500: quarantined=false reason="" baseline=50251.004016064258 level=BREAKEVEN rung=-1 next=52400/50600 pending=BASELINE_BREACH_EXIT placed=[sell x5] err=<nil> alerts=0
+S5-ladder-floor-q5-e50000-toggle seed: baseline=50251.00401606425 level=NONE
+S5-ladder-floor-q5-e50000-toggle new-build cycle 1 @50850: quarantined=false reason="" baseline=50251.004016064258 level=NONE rung=0 next=51250/50500 pending= placed=[] err=<nil> alerts=0
+S5-ladder-floor-q5-e50000-toggle new-build cycle 2 @47000: quarantined=false reason="" baseline=50251.004016064258 level=NONE rung=0 next=51250/50500 pending=STOP_LOSS_LADDER placed=[sell x5] err=<nil> alerts=0
+S5-ladder-floor-q5-e50000-toggle new-build cycle 3 @46500: quarantined=false reason="" baseline=50251.004016064258 level=NONE rung=0 next=51250/50500 pending=STOP_LOSS_LADDER placed=[] err=<nil> alerts=0
+S6-ladder-off-q5-e50000 seed: baseline=50000 level=NONE
+S6-ladder-off-q5-e50000 new-build cycle 1 @50850: quarantined=false reason="" baseline=50000 level=NONE rung=0 next=51250/50500 pending= placed=[] err=<nil> alerts=0
+S6-ladder-off-q5-e50000 new-build cycle 2 @47000: quarantined=false reason="" baseline=50000 level=NONE rung=0 next=51250/50500 pending=STOP_LOSS_LADDER placed=[sell x5] err=<nil> alerts=0
+S6-ladder-off-q5-e50000 new-build cycle 3 @46500: quarantined=false reason="" baseline=50000 level=NONE rung=0 next=51250/50500 pending=STOP_LOSS_LADDER placed=[] err=<nil> alerts=0
+
+--- PASS: TestA223DeployPhase (1.30s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	1.307s
+######## cand-b
+    zz_a223_deploy_test.go:198: 
+S1-ratchet-BE-q5-e50000 seed: baseline=50251.00401606425 level=BREAKEVEN
+S1-ratchet-BE-q5-e50000 new-build cycle 1 @51750: quarantined=false reason="" baseline=50251.00401606425 level=BREAKEVEN rung=-1 next=52000/50251.00401606425 pending= placed=[] err=<nil> alerts=0
+S1-ratchet-BE-q5-e50000 new-build cycle 2 @47000: quarantined=false reason="" baseline=50251.00401606425 level=BREAKEVEN rung=-1 next=52000/50251.00401606425 pending=BASELINE_BREACH_EXIT placed=[sell x5] err=<nil> alerts=0
+S1-ratchet-BE-q5-e50000 new-build cycle 3 @46500: quarantined=false reason="" baseline=50251.00401606425 level=BREAKEVEN rung=-1 next=52000/50251.00401606425 pending=BASELINE_BREACH_EXIT placed=[] err=<nil> alerts=0
+S1on-ratchet-BE-q5-e50000-toggle seed: baseline=50666 level=BREAKEVEN
+S1on-ratchet-BE-q5-e50000-toggle new-build cycle 1 @51750: quarantined=false reason="" baseline=50666 level=BREAKEVEN rung=-1 next=52000/50666 pending= placed=[] err=<nil> alerts=0
+S1on-ratchet-BE-q5-e50000-toggle new-build cycle 2 @47000: quarantined=false reason="" baseline=50666 level=BREAKEVEN rung=-1 next=52000/50666 pending=BASELINE_BREACH_EXIT placed=[sell x5] err=<nil> alerts=0
+S1on-ratchet-BE-q5-e50000-toggle new-build cycle 3 @46500: quarantined=false reason="" baseline=50666 level=BREAKEVEN rung=-1 next=52000/50666 pending=BASELINE_BREACH_EXIT placed=[] err=<nil> alerts=0
+S2-ratchet-BE-q7-e70000 seed: baseline=70351.40562248997 level=BREAKEVEN
+S2-ratchet-BE-q7-e70000 new-build cycle 1 @71750: quarantined=false reason="" baseline=70351.40562248997 level=BREAKEVEN rung=-1 next=72000/70351.40562248997 pending= placed=[] err=<nil> alerts=0
+S2-ratchet-BE-q7-e70000 new-build cycle 2 @67000: quarantined=false reason="" baseline=70351.40562248997 level=BREAKEVEN rung=-1 next=72000/70351.40562248997 pending=BASELINE_BREACH_EXIT placed=[sell x7] err=<nil> alerts=0
+S2-ratchet-BE-q7-e70000 new-build cycle 3 @66500: quarantined=false reason="" baseline=70351.40562248997 level=BREAKEVEN rung=-1 next=72000/70351.40562248997 pending=BASELINE_BREACH_EXIT placed=[] err=<nil> alerts=0
+S3-ratchet-HALF-q5-e50000 seed: baseline=49000 level=HALF_RISK
+S3-ratchet-HALF-q5-e50000 new-build cycle 1 @51150: quarantined=false reason="" baseline=49000 level=HALF_RISK rung=-1 next=51600/50251.00401606425 pending= placed=[] err=<nil> alerts=0
+S3-ratchet-HALF-q5-e50000 new-build cycle 2 @47000: quarantined=false reason="" baseline=49000 level=HALF_RISK rung=-1 next=51600/50251.00401606425 pending=BASELINE_BREACH_EXIT placed=[sell x5] err=<nil> alerts=0
+S3-ratchet-HALF-q5-e50000 new-build cycle 3 @46500: quarantined=false reason="" baseline=49000 level=HALF_RISK rung=-1 next=51600/50251.00401606425 pending=BASELINE_BREACH_EXIT placed=[] err=<nil> alerts=0
+S4-ratchet-BE-to-partial-q5-e50000 seed: baseline=50251.00401606425 level=BREAKEVEN
+S4-ratchet-BE-to-partial-q5-e50000 new-build cycle 1 @52100: quarantined=false reason="" baseline=50251.00401606425 level=BREAKEVEN rung=-1 next=52400/50600 pending=RATCHET_PARTIAL placed=[sell x2] err=<nil> alerts=0
+S4-ratchet-BE-to-partial-q5-e50000 new-build cycle 2 @47000: quarantined=false reason="" baseline=50251.00401606425 level=BREAKEVEN rung=-1 next=52400/50600 pending= placed=[] err=<nil> alerts=0
+S4-ratchet-BE-to-partial-q5-e50000 new-build cycle 3 @46500: quarantined=false reason="" baseline=50251.00401606425 level=BREAKEVEN rung=-1 next=52400/50600 pending=BASELINE_BREACH_EXIT placed=[sell x5] err=<nil> alerts=0
+S5-ladder-floor-q5-e50000-toggle seed: baseline=50251.00401606425 level=NONE
+S5-ladder-floor-q5-e50000-toggle new-build cycle 1 @50850: quarantined=false reason="" baseline=50251.00401606425 level=NONE rung=0 next=51250/50500 pending= placed=[] err=<nil> alerts=0
+S5-ladder-floor-q5-e50000-toggle new-build cycle 2 @47000: quarantined=false reason="" baseline=50251.00401606425 level=NONE rung=0 next=51250/50500 pending=STOP_LOSS_LADDER placed=[sell x5] err=<nil> alerts=0
+S5-ladder-floor-q5-e50000-toggle new-build cycle 3 @46500: quarantined=false reason="" baseline=50251.00401606425 level=NONE rung=0 next=51250/50500 pending=STOP_LOSS_LADDER placed=[] err=<nil> alerts=0
+S6-ladder-off-q5-e50000 seed: baseline=50000 level=NONE
+S6-ladder-off-q5-e50000 new-build cycle 1 @50850: quarantined=false reason="" baseline=50000 level=NONE rung=0 next=51250/50500 pending= placed=[] err=<nil> alerts=0
+S6-ladder-off-q5-e50000 new-build cycle 2 @47000: quarantined=false reason="" baseline=50000 level=NONE rung=0 next=51250/50500 pending=STOP_LOSS_LADDER placed=[sell x5] err=<nil> alerts=0
+S6-ladder-off-q5-e50000 new-build cycle 3 @46500: quarantined=false reason="" baseline=50000 level=NONE rung=0 next=51250/50500 pending=STOP_LOSS_LADDER placed=[] err=<nil> alerts=0
+
+--- PASS: TestA223DeployPhase (1.45s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	1.461s

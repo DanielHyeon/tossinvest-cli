@@ -1,0 +1,19 @@
+{
+ "head": "14e2308b37d42be51fb7edc8494366c81a48e579",
+ "copy": "/tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/mut/mut-4171802",
+ "mutants": [
+  {
+   "id": "M10",
+   "what": "격리 검사를 쓰기 tx 밖(preview)으로만 — 쓰기 tx 는 격리를 안 봄",
+   "file": "internal/journal/a217_reapply.go",
+   "cmd": "go test -count=1 -run TestA217 ./internal/positionpolicy ./internal/journal ./internal/app/engine",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA217RefusalsWriteNothing (3.36s)",
+    "    --- FAIL: TestA217RefusalsWriteNothing/quarantined (0.23s)",
+    "--- FAIL: TestA217QuarantineCreatedAfterPreviewRefusesInsideTheWriteTransaction (0.27s)"
+   ]
+  }
+ ]
+}

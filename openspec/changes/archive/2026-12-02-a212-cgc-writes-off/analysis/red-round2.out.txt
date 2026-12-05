@@ -1,0 +1,58 @@
+# a212 2차 RED — HEAD d6884fdd8 + 시험 편집만(생산 코드 편집 전), 2026-12-02T03:06:14+09:00, Python 3.12.3
+$ python3 -m unittest discover -s tools/sdd -p 'test_*.py'
+..............................................................................F.......F........................source registration failed
+..[gbrain-project] busy: owner pid=456 command='gbrain serve'
+.schema read failed
+........
+======================================================================
+FAIL: test_an_optional_tool_failure_does_not_fail_doctor (test_sdd_doctor.SDDDoctorTests.test_an_optional_tool_failure_does_not_fail_doctor)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/daniel/tossos-work/a212/tools/sdd/test_sdd_doctor.py", line 297, in test_an_optional_tool_failure_does_not_fail_doctor
+    self.assertEqual(self._main_with_tool_statuses({"codegraphcontext": missing}), 0)
+AssertionError: 1 != 0
+
+======================================================================
+FAIL: test_missing_codegraphcontext_is_advisory (test_sdd_doctor.SDDDoctorTests.test_missing_codegraphcontext_is_advisory)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/daniel/tossos-work/a212/tools/sdd/test_sdd_doctor.py", line 291, in test_missing_codegraphcontext_is_advisory
+    self.assertIs(result["tools"]["codegraphcontext"].get("required"), False)
+AssertionError: None is not False
+
+----------------------------------------------------------------------
+Ran 122 tests in 11.969s
+
+FAILED (failures=2)
+codegraphcontext: 건너뜀 — TOSSOS_CGC_ENABLED≠1(docs/WORKFLOW.md 「CodeGraphContext 현재 상태」)
+[sdd-sync] GBrain source 'tossos-x' is registered at /mnt/D/project/axipient/TossOS, not /home/daniel/tossos-work/a212. Sync would read the old path. Repair is destructive (it deletes this source's pages, then re-indexes):
+  python3 /home/daniel/tossos-work/a212/tools/sdd/gbrain_project.py sources remove tossos-x --confirm-destructive
+  python3 /home/daniel/tossos-work/a212/tools/sdd/gbrain_project.py sources add tossos-x --path /home/daniel/tossos-work/a212
+codegraphcontext: 건너뜀 — TOSSOS_CGC_ENABLED≠1(docs/WORKFLOW.md 「CodeGraphContext 현재 상태」)
++ /usr/bin/python3 /home/daniel/tossos-work/a212/tools/sdd/gbrain_project.py sync --source tossos-x --strategy code --no-embed --yes
+SOURCES
+───────
+  default               federated          0 pages  never synced
+  tossos-x              isolated        4261 pages  never synced
+                        /home/daniel/tossos-work/a212
+[sdd-sync] WARN: GBrain advisory busy; keeping its previous freshness ([gbrain-project] busy: owner pid=123 command='gbrain serve' home=/tmp/project/.sdd/gbrain-home)
+codegraphcontext: 건너뜀 — TOSSOS_CGC_ENABLED≠1(docs/WORKFLOW.md 「CodeGraphContext 현재 상태」)
+  codegraphcontext stats timed out
+  codegraphcontext stats timed out
++ /usr/bin/python3 /home/daniel/tossos-work/a212/tools/sdd/gbrain_project.py sources add tossos-x --path /home/daniel/tossos-work/a212
+codegraphcontext: 건너뜀 — TOSSOS_CGC_ENABLED≠1(docs/WORKFLOW.md 「CodeGraphContext 현재 상태」)
+[sdd-sync] GBrain source probe failed: schema read failed
++ /usr/bin/python3 /home/daniel/tossos-work/a212/tools/sdd/gbrain_project.py sync --source tossos-x --strategy code --no-embed --yes
+[sdd-sync] WARN: GBrain advisory busy; keeping its previous freshness ([gbrain-project] busy: owner pid=456 command='gbrain serve')
++ /usr/bin/python3 /tmp/tmp2r0928qo/repo/tools/sdd/gbrain_project.py sources list
+rc=1
+$ python3 -m unittest discover -s tools/sdd-history -p 'test_*.py'
+...............................[sdd-hook] warning: offline
+...[commit-event] warning: offline
+..[context-graph] CCG adapter failed; its checkpoint was not advanced
+............
+----------------------------------------------------------------------
+Ran 48 tests in 4.631s
+
+OK
+rc=0

@@ -1,0 +1,3 @@
+$ go vet ./internal/app/engine && go vet -tags tossos_testseams ./internal/app/engine   (HEAD caccd3cf7)
+rc=0
+rc=0

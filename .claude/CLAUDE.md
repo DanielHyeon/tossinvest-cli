@@ -11,7 +11,7 @@
 2. **KISS (Keep It Simple, Stupid)**
 3. 버그 수정 시 **근본 원인** 파악 → 정석 수정 (증상 우회 금지)
 4. 코드 수정 후 반드시 관련 테스트 실행 확인
-5. 운영 반영 = 이미지 재빌드 + 컨테이너 재시작 (위 절차)
+5. 운영 반영 = 이미지 재빌드 + 컨테이너 재시작 (`docs/operations.md`의 `make image CHANGE=<change-id>`)
 6. DB 상태 확인은 Postgres 직접 쿼리
 7. 문서.코드.테스트 일치 → docs/WORKFLOW.md의 SDD 방법론을 반드시 따를것
 8. 직관적이고 명확한 한글 주석을 쉽게 이해할 수 있게 작성
@@ -108,8 +108,8 @@ TossOS는 실제 돈을 다루는 자동매매 제품이다. 아래 규칙은 �
 2. 작업은 Feature 가 아니라 Story 단위로 쪼갠다. Feature 하나가 Story 여럿을 갖고,
    capability 하나를 change 여럿이 단계적으로 구현하며, 1:1 은 Story↔change 에만 있다
    (`docs/WORKFLOW.md` PM 계층).
-3. memory recall → OpenSpec → CodeGraph hard evidence → CodeGraphContext 보조 문맥 →
-   Go AST/Function Logic Map → RED/GREEN/REFACTOR/VERIFY 순서를 따른다.
+3. memory recall → OpenSpec → CodeGraph hard evidence → Go AST/Function Logic Map →
+   RED/GREEN/REFACTOR/VERIFY 순서를 따른다.
 4. 기존 함수 내부 로직을 바꾸면 Function Logic Map과 Branch Test Map을 먼저 만든다.
    High-risk 기존 함수는 면제할 수 없다. **비례 원칙(2026-09-27 사용자 지시)**: 이 의무와
    변이 원장·다중 적대 리뷰는 High-risk 경로·게이트 판정을 직접 바꾸는 변경에만이고,
@@ -147,7 +147,7 @@ TossOS는 실제 돈을 다루는 자동매매 제품이다. 아래 규칙은 �
 1. docs/WORKFLOW.md → 이 문서 확인
 2. memory recall + openspec/specs/ + 진행 중 change 확인
 3. CodeGraph hard evidence + 현재 코드·기존 테스트 확인
-4. CodeGraphContext/GBrain 보조 문맥 교차검증
+4. CodeGraph ↔ 현재 HEAD 증거 조정(evidence reconciliation — `analysis/code-context/evidence-reconciliation.md`)
 5. 기존 함수 내부를 편집하거나 그 내부를 근거로 주장하면 Function Logic Map 작성
    (문서가 분기를 주장하는 시점이 이미 작성 시점이다 — 구현 task로 미루지 않는다)
 6. High-risk면 Pre-Edit 선언
@@ -179,22 +179,52 @@ TossOS는 실제 돈을 다루는 자동매매 제품이다. 아래 규칙은 �
 
 이 절은 SDD_SHARED 블록 **바깥**이다(`.codex/agents.md` 미러 대상이 아님).
 
-- **⚠ `codegraph affected` 는 이 저장소에서 Go 테스트를 못 찾는다. 기본값을 믿지 말 것.**
-  `affected` 는 공유 `isTestPath` 대신 CLI 안에 박힌 JS/TS 정규식 6개
-  (`.test.` · `.spec.` · `/__tests__/` · `/tests?/` · `/e2e/` · `/spec/`)로 테스트를 고른다.
-  Go 관례인 `foo_test.go` 는 밑줄 접미사라 **어느 패턴에도 걸리지 않는다**.
-  실측(2026-09-18, v1.6.0, `cmd/tossctl/adoptionsettings.go`):
-
-  ```text
-  기본 판별식          → 의존 1,732개를 탐색하고 테스트 1건
-                         (그마저 Go 가 아닌 auth-helper/tests/test_cli.py 가 /tests/ 로 걸린 것)
-  --filter '*_test.go' → 797건
-  ```
-  797 대 1 이다. **의존 탐색은 도달하고 판별식만 거른다** — 그래프가 빈 게 아니다.
-  → **우회(매번 이렇게)**: `codegraph affected <files> --filter '*_test.go'` 를 쓴다.
-  기본 실행만 보고 「영향받은 테스트 없음/거의 없음」이라 결론내지 않는다.
-  ※ upstream 수정은 issue #1507 → PR #1803(2026-09-08). 최신 릴리스 v1.6.0(2026-08-26)
-  이후라 **아직 어느 릴리스에도 없다.** 버전을 올린 뒤 재측정해 이 항목을 지운다.
+- **모든 TossOS 체크아웃 · 연결 worktree 에서 codegraph 설치 · 업그레이드(`codegraph upgrade` ·
+  `codegraph install` · 설치 스크립트)를 실행하지 않는다.** 다른 디렉터리(예: 홈)에서 실행하고, 실행 뒤
+  아래 점검을 한다. `.claude/CLAUDE.md` 는 안전 부트스트랩 정본이다.
+  코드가 하는 일(v1.6.7, `~/.codegraph/versions/v1.6.7/lib/dist/` 기준 — 읽기만 했고 실행 관찰은 아니다):
+  `codegraph upgrade` 는 성공하면 `selfHealPromptHook` 과 `selfHealInstalledSurfaces` 를 부르고
+  (`upgrade/index.js:310-318`), 후자는 물려받은 cwd 에서 `codegraph install --refresh` 를 돌린다
+  (`upgrade/index.js:374-386`). `--refresh` 는 이미 codegraph 가 설정된 대상만 전역 · 로컬 둘 다 다시 쓴다
+  (`bin/codegraph.js:2405-2418`, `installer/index.js:269-296`). 대상 경로는 cwd 기준이다
+  (`installer/targets/claude.js:57-78` — 로컬이면 cwd 의 `.mcp.json` · `.claude/settings.json` ·
+  `.claude/CLAUDE.md`, 전역이면 `~/.claude.json` · `~/.claude/settings.json` · `~/.claude/CLAUDE.md`).
+  - 로컬 `.mcp.json` 에 codegraph 항목이 있으면 `writeMcpEntry`(`claude.js:181-195`)가 그것을
+    `args: ['serve','--mcp']` + `alwaysLoad: true` 로 덮어쓴다(`claude.js:48-50`, `shared.js:59-65`) —
+    **`--path . --no-watch` 가 빠져 아래 항목이 금지한 갱신자 이중화가 된다.**
+  - `.claude/CLAUDE.md` 끝에 `<!-- CODEGRAPH_START -->` 블록을 붙인다(`shared.js:289-323`).
+  - Codex 대상은 cwd 의 `.codex/config.toml` 과 **루트 `AGENTS.md`** 를 쓴다(`codex.js:45-63`).
+  - 전역 Claude 에 codegraph 가 설정돼 있으면 `~/.claude/settings.json` 에 prompt hook 을 넣는다
+    (`selfHealPromptHook` → `defaultWirePromptHook`, `upgrade/index.js:387-392`, `621-627`).
+  끄는 환경변수: `CODEGRAPH_NO_INSTALL_REFRESH=1`(refresh 생략, `upgrade/index.js:375`),
+  `CODEGRAPH_NO_PROMPT_HOOK=1`(prompt hook 생략, `upgrade/index.js:388`).
+  **업그레이드 뒤 점검**: 각 체크아웃에서 `git status` · `git diff`, 그리고 git 밖 전역 파일
+  `~/.claude/settings.json` · `~/.claude.json` · `~/.claude/CLAUDE.md` · `~/.codex/config.toml` 에서
+  codegraph 변경을 확인하고 되돌린다.
+  관찰(2026-12-02 ArkOS 에서 실행한 업그레이드): 코드상으로는 위 파일들을 쓴다. 실제로는 ArkOS 의
+  `.claude/CLAUDE.md` · `.mcp.json`(01:41) · `.codex/config.toml`(01:42) **수정 시각 변화만** 관찰했다
+  (내용 변화 · CODEGRAPH 마커 · `AGENTS.md` 생성 없음; `.codex/config.toml` 은 ArkOS `.gitignore`
+  대상이라 git status 로 내용은 증명 못 함). 원인은 미확인이다. TossOS 파일은 바뀌지 않았다.
+- **`codegraph affected` 는 1.6.1 부터(1.6.7 에서 실측) Go `_test.go` 를 기본값으로 찾는다.**
+  실측(2026-12-02, v1.6.7, 1.6.0 측정과 같은 파일 `cmd/tossctl/adoptionsettings.go`):
+  기본 → `_test.go` 972건, `--filter '*_test.go'` → 972건(같다).
+  → **영향 범위를 볼 때는 기본값(filter 없음)을 쓴다.** `--filter '*_test.go'` 는 Python `test_*.py` 를 빼므로 Go 만 바뀐
+  경우에만 같은 결과다(실측 2026-12-02, v1.6.7: `tools/sdd/sdd_sync.py` 기본 2건
+  `test_sdd_doctor.py` · `test_sdd_sync.py`, filter 0건 「No test files affected」).
+  filter 를 붙인 실행만 보고 「영향 시험 없음」이라 결론내지 않는다.
+  affected 는 영향 범위 참고용이고 **시험 선택 도구로 쓰지 않는다** — 실측(2026-12-02 v1.6.7, `go list` 기대값 대조):
+  재현율 예 `internal/journal/lifecycle.go` 놓침 191 · 거짓 178, 정밀도 예 main 패키지 `cmd/tossctl/soak.go`
+  1,026 중 맞음 109 · 거짓 917; 추적된 `_test.go` 1,575 중 측정한 4 변경(depth 50 포화)으로도 미도달 306
+  (그중 `openspec/` 아래 13), 소스 읽기 패턴(`go/parser` · `ReadFile` · `runtime.Caller`) 111.
+  시험은 affected 로 고르지 않는다 — **기본은 게이트와 같은 `go test ./...`**(태그 시험은 `make test-seams`).
+  범위를 좁혀야 할 때만: 바뀐 패키지 + 그 패키지에 **추이(transitive) 의존**하는 패키지(`go list -deps -test` 로
+  계산 — 직접 importer 만으로는 빠진다, 예: `internal/journal` 직접 17 · 추이 21, 2026-12-02 실측) + **소스 ·
+  `testdata/` 를 읽는 census 시험**(디렉터리를 순회하는 `_test.go` 포함 — 리뷰 측정 74, `filepath.Walk` ·
+  `WalkDir` · `os.ReadDir` 기준 92; 예 `internal/accountbudgetruntime/a166_wiring_census_test.go` 는 파일명 `rg` 로
+  안 잡힌다, a192 사고). 확신이 없으면 `./...`. Python(`tools/**`)은 `make sdd-test` 의 해당 discover.
+  ※ 이력: 1.6.0 은 CLI 안에 박힌 JS/TS 전용 테스트 정규식을 써서 기본 1건 대 `--filter` 797건이었다
+  (2026-09-18). upstream 수정 PR #1803 은 1.6.1 에 들어갔다.
+  다음 codegraph 판에서 같은 두 파일(`adoptionsettings.go` · `tools/sdd/sdd_sync.py`)로 재측정해 수치를 갱신한다.
 - **색인 갱신자는 `PostToolUse(Write|Edit) → codegraph sync` 훅 하나다.**
   `.mcp.json` 의 `serve --mcp --path . --no-watch` 는 의도된 선택이고(이 저장소는 `/mnt/D` 위에 있다),
   watcher 를 켜면 갱신자가 둘이 된다. 2026-09-18 이전에는 이 훅이 없어서
@@ -205,3 +235,30 @@ TossOS는 실제 돈을 다루는 자동매매 제품이다. 아래 규칙은 �
   (여기 실측: **8 / 11,329 = 0.1%**). upstream 버그이고(issue #779 / PR #708) 수정은
   **1.0.0**(2026-06-12)부터다. 1.6.0 재색인 후 파일 간 해소 36.7%(go 34.7% · python 88.8% ·
   ts 93.3%), 엣지 123,131 → 143,869. 버전 없는 신뢰도 주장은 도구가 아니라 빌드에 대한 주장이다.
+  1.6.7 전체 재색인(2026-12-02, primary checkout `1713a1d8f`): `codegraph index .` rc 0 · 1분 40초 ·
+  파일 3,417 · 노드 59,142 · 엣지 202,023. `.codegraph/codegraph.db` 1,195,089,920 B →
+  252,432,384 B(전: Manager `ls -la` 01:44 KST — 1.6.7 sync 훅 뒤 · `codegraph index` 전,
+  후: `codegraph status` 의 240.74 MB 는 MiB 단위).
+- **codegraph 버전을 올린 뒤**에는 기댈 체크아웃마다 전체 재색인을 한다(`sync` 아님 — 1.6.3 릴리스
+  노트). 명령은 `docs/WORKFLOW.md` 「설치·동기화 명령」의 `make sdd-sync-full` 이 정본이다.
+  색인은 체크아웃마다(`<repo>/.codegraph/`, 연결 worktree 도
+  각자)이고 바이너리와 `~/.codegraph/daemons/*.json` 등록부만 전역이다.
+  재색인 뒤 MCP 서버를 새 버전으로 바꾼다. **새 Claude Code 세션을 연다**(실측 2026-12-02):
+  primary checkout 에서 띄운 headless `claude -p` 가 `codegraph serve --mcp` 둘을 띄웠고 둘 다 exe 가
+  `~/.codegraph/versions/v1.6.7/node` 였으며, `mcp__codegraph__codegraph_explore` 가 바르게 답했다
+  (`recordExitJudgementTx` → `internal/journal/exit_state.go` 397행). 직접 띄운
+  `codegraph serve --mcp --path . --no-watch` 도 serverInfo version 1.6.7 · tools [`codegraph_explore`] 를
+  알렸고 explore 가 「No CodeGraph project is loaded」 없이 결과를 돌려줬다.
+  VS Code 확장 세션에서는 `/mcp reconnect codegraph` 를 쓸 수 없다(실측 2026-12-02 「Reconnect, enable,
+  and disable aren't available in this session.」). 터미널 CLI 세션의 `/mcp reconnect codegraph` 와
+  VS Code 「Developer: Reload Window」 는 **미실측**이다(Reload Window 는 새 세션을 띄우므로 위와 같으리라
+  예상하지만 관찰하지 않았다).
+  ⚠ 1.6.0 → 1.6.7 에서는 설치기가 `versions/v1.6.0` 을 지워, 업그레이드 전에 뜬 `serve --mcp` 는
+  옛 버전으로 답하지 않고 실패했다 — `codegraph_explore` 가 「No CodeGraph project is loaded …
+  run 'codegraph init'」(projectPath 를 주면 「Cannot find module '../index'」)를 냈고, TossOS 데몬은
+  01:47 KST 에 SIGTERM 됐다(`.codegraph/daemon.log`). **MCP 오류 문구만으로 색인 없음을 결론내지 않는다 —
+  먼저 CLI 로 판별한다**: `codegraph status .` 가 통계를 내고 `.codegraph/codegraph.db` 가 있으면 색인은
+  있다. 정말 없으면(새 worktree 등) `codegraph init` 을 직접 부르지 말고 위 정본 명령을 쓴다(`.codegraph/`
+  가 없으면 그 명령이 `init` 을 부른다, `tools/sdd/sdd_sync.py:39-44`). 그다음 재연결하거나 새 세션을
+  연다. 1.6.3 릴리스 노트는 세션 중 업그레이드가 새 버전으로 넘어간다고 하므로 이후 업그레이드는 다르게
+  동작할 수 있다.

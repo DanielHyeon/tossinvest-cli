@@ -1,0 +1,46 @@
+{
+  "file": "internal/positionpolicy/model.go",
+  "source_sha256": "dc7b7532858e548717280806fc358497709e7cffd30446eac2bee1b775fd8500",
+  "package": "positionpolicy",
+  "function": "EffectiveLabel",
+  "receiver": "State",
+  "signature": "State.EffectiveLabel(params=0, results=1)",
+  "start": {
+    "line": 118,
+    "column": 1
+  },
+  "end": {
+    "line": 123,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 119,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 120,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 122,
+        "column": 2
+      }
+    }
+  ],
+  "calls": null,
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}

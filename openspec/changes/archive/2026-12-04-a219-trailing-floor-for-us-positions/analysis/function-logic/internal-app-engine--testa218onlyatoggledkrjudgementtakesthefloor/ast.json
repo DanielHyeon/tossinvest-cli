@@ -1,0 +1,456 @@
+{
+  "file": "internal/app/engine/a218_trailing_floor_internal_test.go",
+  "source_sha256": "1d6afd40fc2eb4f6f21e34b1360720ff14dc8dff79542de7c828984a04a9573f",
+  "package": "engine",
+  "function": "TestA218OnlyAToggledKRJudgementTakesTheFloor",
+  "signature": "TestA218OnlyAToggledKRJudgementTakesTheFloor(params=1, results=0)",
+  "start": {
+    "line": 97,
+    "column": 1
+  },
+  "end": {
+    "line": 141,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 100,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 105,
+        "column": 2
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "if",
+      "at": {
+        "line": 109,
+        "column": 2
+      }
+    },
+    {
+      "id": "B4",
+      "kind": "range",
+      "at": {
+        "line": 116,
+        "column": 2
+      }
+    },
+    {
+      "id": "B5",
+      "kind": "if",
+      "at": {
+        "line": 121,
+        "column": 3
+      }
+    },
+    {
+      "id": "B6",
+      "kind": "if",
+      "at": {
+        "line": 128,
+        "column": 2
+      }
+    },
+    {
+      "id": "B7",
+      "kind": "if",
+      "at": {
+        "line": 131,
+        "column": 2
+      }
+    },
+    {
+      "id": "B8",
+      "kind": "if",
+      "at": {
+        "line": 135,
+        "column": 2
+      }
+    },
+    {
+      "id": "B9",
+      "kind": "if",
+      "at": {
+        "line": 138,
+        "column": 2
+      }
+    }
+  ],
+  "returns": null,
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 98,
+        "column": 8
+      },
+      "text": "a218BreakEven"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 99,
+        "column": 11
+      },
+      "text": "a218Managed"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 100,
+        "column": 12
+      },
+      "text": "raiseTrailingFloor"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 100,
+        "column": 102
+      },
+      "text": "a218Quote"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 101,
+        "column": 3
+      },
+      "text": "t.Fatalf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 105,
+        "column": 12
+      },
+      "text": "raiseTrailingFloor"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 105,
+        "column": 102
+      },
+      "text": "a218Quote"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 105,
+        "column": 128
+      },
+      "text": "reflect.DeepEqual"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 106,
+        "column": 3
+      },
+      "text": "t.Fatalf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 109,
+        "column": 12
+      },
+      "text": "raiseTrailingFloor"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 109,
+        "column": 102
+      },
+      "text": "a218Quote"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 109,
+        "column": 128
+      },
+      "text": "reflect.DeepEqual"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 110,
+        "column": 3
+      },
+      "text": "t.Fatalf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 121,
+        "column": 13
+      },
+      "text": "o.raiseTrailingFloor"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 121,
+        "column": 40
+      },
+      "text": "a218Quote"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 121,
+        "column": 66
+      },
+      "text": "reflect.DeepEqual"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 122,
+        "column": 4
+      },
+      "text": "t.Errorf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 127,
+        "column": 10
+      },
+      "text": "a218BreakEven"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 129,
+        "column": 3
+      },
+      "text": "t.Fatalf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 131,
+        "column": 12
+      },
+      "text": "raiseTrailingFloor"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 131,
+        "column": 99
+      },
+      "text": "a218Quote"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 132,
+        "column": 3
+      },
+      "text": "t.Fatalf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 134,
+        "column": 8
+      },
+      "text": "time.Date"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 135,
+        "column": 14
+      },
+      "text": "givebackMarksFor"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 135,
+        "column": 35
+      },
+      "text": "a218Quote"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 135,
+        "column": 66
+      },
+      "text": "len"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 136,
+        "column": 3
+      },
+      "text": "t.Fatalf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 138,
+        "column": 14
+      },
+      "text": "givebackMarksFor"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 138,
+        "column": 38
+      },
+      "text": "a218Quote"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 138,
+        "column": 67
+      },
+      "text": "len"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 139,
+        "column": 3
+      },
+      "text": "t.Fatalf"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 98,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 99,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 100,
+        "column": 5
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 105,
+        "column": 5
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 109,
+        "column": 5
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 112,
+        "column": 2
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 113,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 114,
+        "column": 2
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 115,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 120,
+        "column": 3
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 121,
+        "column": 6
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 127,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 131,
+        "column": 5
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 134,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 135,
+        "column": 5
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 138,
+        "column": 5
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

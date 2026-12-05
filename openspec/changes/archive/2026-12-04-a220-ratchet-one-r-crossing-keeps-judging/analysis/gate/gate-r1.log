@@ -1,0 +1,53 @@
+bash tools/gate.sh a220-ratchet-one-r-crossing-keeps-judging
+GATE: a220-ratchet-one-r-crossing-keeps-judging
+repo: /home/daniel/tossos-work/a220
+
+==> 1/11 tasks.md 확인
+OK: openspec/changes/a220-ratchet-one-r-crossing-keeps-judging/tasks.md
+
+==> 2/11 미완료 태스크 확인
+OK: 미완료 태스크 0건
+
+==> 3/11 짝 change 확인 (deploy-pair.txt)
+OK: 짝 선언 없음 — 이 change 는 혼자 배포한다
+
+==> 4/11 gstack 리뷰 기록 확인
+OK: openspec/changes/a220-ratchet-one-r-crossing-keeps-judging/review.md
+
+==> 5/11 Function Logic Map 증거 확인
+[logic-map] a220-ratchet-one-r-crossing-keeps-judging: base 8faf9fbd6214 → landed-commit b80ec548402b4215760570e3ca4cf10d47100156 required 3 function(s) — judged at HEAD a84bcc287cf6
+[logic-map] a220-ratchet-one-r-crossing-keeps-judging: evidence complete or diff-proven exempt
+OK: Function Logic Map
+
+==> 6/11 make sdd-check
+make[1]: Entering directory '/home/daniel/tossos-work/a220'
+python3 tools/sdd/sdd_doctor.py
+[tools]
+  OK   rtk: rtk 1.1.0
+  OK   openspec: 1.16.0
+  OK   codegraph: 1.6.7
+  OK   codegraphcontext: Usage: codegraphcontext [OPTIONS] COMMAND [ARGS]...                            
+  OK   create-context-graph: create-context-graph, version 0.13.1
+  OK   ast-grep: ast-grep 0.45.0
+  OK   docker: Docker version 29.9.2, build a82e528
+[skills]
+  OK   gstack: /home/daniel/.agents/skills/gstack
+  OK   superpowers: /home/daniel/.codex/.tmp/plugins/plugins/superpowers
+[python_modules]
+  FAIL typedb-driver: mode=local raw=/home/daniel/tossos-work/a220/.sdd/.venv/bin/python resolved=unresolved ([Errno 2] No such file or directory: '/home/daniel/tossos-work/a220/.sdd/.venv'); run `make sdd-infra`
+[files]
+  OK   .mcp.json: present
+  OK   .codex/config.toml: present
+  OK   .codex/hooks.json: present
+  OK   .claude/settings.json: present
+  OK   .githooks/pre-commit: present
+  OK   .githooks/post-commit: present
+  OK   tools/sdd-history/refresh_indexes.py: present
+[services]
+  OK   typedb(shared): running
+  OK   neo4j(shared): running
+make[1]: *** [Makefile:136: sdd-doctor] Error 1
+make[1]: Leaving directory '/home/daniel/tossos-work/a220'
+
+GATE FAIL: a220-ratchet-one-r-crossing-keeps-judging — make sdd-check 실패
+make: *** [Makefile:189: gate] Error 1

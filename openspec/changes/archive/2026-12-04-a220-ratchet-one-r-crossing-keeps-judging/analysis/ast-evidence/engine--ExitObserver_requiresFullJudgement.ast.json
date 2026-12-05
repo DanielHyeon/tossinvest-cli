@@ -1,0 +1,55 @@
+{
+  "file": "internal/app/engine/exitloop.go",
+  "source_sha256": "4d7dd7832ada25a3b93ca0620f0791c038a3b9abe2898f63d5ecfa0d247cd95d",
+  "package": "engine",
+  "function": "requiresFullJudgement",
+  "receiver": "ExitObserver",
+  "signature": "ExitObserver.requiresFullJudgement(params=2, results=1)",
+  "start": {
+    "line": 1237,
+    "column": 1
+  },
+  "end": {
+    "line": 1242,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 1238,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 1239,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 1241,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 1241,
+        "column": 30
+      },
+      "text": "journal.SameExitOperationalLine"
+    }
+  ],
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}

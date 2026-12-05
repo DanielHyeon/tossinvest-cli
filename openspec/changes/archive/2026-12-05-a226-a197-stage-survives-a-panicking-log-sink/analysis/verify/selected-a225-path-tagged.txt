@@ -1,0 +1,283 @@
+# a226 Manager 추가 검증 — 선택 시험(tagged) TestA225|TestA226, HEAD f89a7085f, rc=0
+# 최상위 PASS 42 · FAIL 0, subtest PASS 43 · FAIL 0
+
+=== RUN   TestA225TheQueueOpensOnlyOnAProtectiveDispatchRejection
+--- PASS: TestA225TheQueueOpensOnlyOnAProtectiveDispatchRejection (0.00s)
+=== RUN   TestA225TheCapUsesTheMemoryOnce
+--- PASS: TestA225TheCapUsesTheMemoryOnce (0.00s)
+=== RUN   TestA225ATakeProfitConsumesTheMemoryButIsNotCapped
+--- PASS: TestA225ATakeProfitConsumesTheMemoryButIsNotCapped (0.00s)
+=== RUN   TestA225TheCapKeepsTheJudgedQuantityOutsideItsRule
+--- PASS: TestA225TheCapKeepsTheJudgedQuantityOutsideItsRule (0.00s)
+=== RUN   TestA225TheCapSitsAfterTheFloorAndBeforeTheGuardian
+--- PASS: TestA225TheCapSitsAfterTheFloorAndBeforeTheGuardian (0.00s)
+=== RUN   TestA225TheStageRunsAfterA197AndBeforeTheLoggerReturn
+--- PASS: TestA225TheStageRunsAfterA197AndBeforeTheLoggerReturn (0.00s)
+=== RUN   TestA225TheReadGoesThroughTheRetrierUnderADeadline
+--- PASS: TestA225TheReadGoesThroughTheRetrierUnderADeadline (0.00s)
+=== RUN   TestA225EvidenceP1StopSubmitsFullOverAWorkingSell
+=== RUN   TestA225EvidenceP1StopSubmitsFullOverAWorkingSell/engine
+    a225_evidence_probe_test.go:153: PROBE P1 source=engine live_before=1 placed=[005930 sell x10] cancels=0 err=<nil> pending="BASELINE_BREACH_EXIT"
+=== RUN   TestA225EvidenceP1StopSubmitsFullOverAWorkingSell/flatten-all
+    a225_evidence_probe_test.go:153: PROBE P1 source=flatten-all live_before=1 placed=[005930 sell x10] cancels=0 err=<nil> pending="BASELINE_BREACH_EXIT"
+--- PASS: TestA225EvidenceP1StopSubmitsFullOverAWorkingSell (0.57s)
+    --- PASS: TestA225EvidenceP1StopSubmitsFullOverAWorkingSell/engine (0.29s)
+    --- PASS: TestA225EvidenceP1StopSubmitsFullOverAWorkingSell/flatten-all (0.28s)
+=== RUN   TestA225ALedgerSellRefusalGoesOutWithinSellableNextCycle
+    a225_evidence_probe_test.go:204: cycle=1 placed=[005930 sell x10] rejected_total=1 reads=1 err=<nil> pending=""
+    a225_evidence_probe_test.go:204: cycle=2 placed=[005930 sell x6] rejected_total=1 reads=1 err=<nil> pending="BASELINE_BREACH_EXIT"
+    a225_evidence_probe_test.go:204: cycle=3 placed=[] rejected_total=1 reads=1 err=<nil> pending="BASELINE_BREACH_EXIT"
+--- PASS: TestA225ALedgerSellRefusalGoesOutWithinSellableNextCycle (0.37s)
+=== RUN   TestA225EvidenceP3BrokerStandInAcceptsWithinSellable
+    a225_evidence_probe_test.go:238: PROBE P3 placed=[005930 sell x10] rejected_total=0 err=<nil> pending="BASELINE_BREACH_EXIT" refused_alerts=0
+--- PASS: TestA225EvidenceP3BrokerStandInAcceptsWithinSellable (0.27s)
+=== RUN   TestA225EvidenceOpsQueries
+    a225_evidence_probe_test.go:361: OPS A(before-stop) Q1 rows=[engine|no_proposal|latest_day|1|1]
+    a225_evidence_probe_test.go:361: OPS A(before-stop) Q1d rows=[no_proposal|1]
+    a225_evidence_probe_test.go:361: OPS A(before-stop) Q2 rows=[]
+    a225_evidence_probe_test.go:361: OPS A(before-stop) Q3 rows=[]
+    a225_evidence_probe_test.go:361: OPS A(before-stop) Q4a rows=[]
+    a225_evidence_probe_test.go:361: OPS A(before-stop) Q4b rows=[]
+    a225_evidence_probe_test.go:361: OPS A(before-stop) Q4c rows=[engine|CONFIRMED|1]
+    a225_evidence_probe_test.go:361: OPS A(before-stop) Q4d rows=[exit_event:ADJUSTMENT_CLOSED|0]
+    a225_evidence_probe_test.go:372: OPS B(two-rejected-stops) Q1 rows=[engine|no_proposal|latest_day|1|1]
+    a225_evidence_probe_test.go:372: OPS B(two-rejected-stops) Q1d rows=[no_proposal|1]
+    a225_evidence_probe_test.go:372: OPS B(two-rejected-stops) Q2 rows=[FAILED_CONFIRMED|dispatch_rejected_by_broker|over_working_sell|2]
+    a225_evidence_probe_test.go:372: OPS B(two-rejected-stops) Q3 rows=[engine|dispatch_rejected_by_broker|insufficient-sellable-quantity|2]
+    a225_evidence_probe_test.go:372: OPS B(two-rejected-stops) Q4a rows=[]
+    a225_evidence_probe_test.go:372: OPS B(two-rejected-stops) Q4b rows=[]
+    a225_evidence_probe_test.go:372: OPS B(two-rejected-stops) Q4c rows=[engine|CONFIRMED|1 engine|FAILED_CONFIRMED|2]
+    a225_evidence_probe_test.go:372: OPS B(two-rejected-stops) Q4d rows=[exit_event:ADJUSTMENT_CLOSED|0]
+    a225_evidence_probe_test.go:381: OPS C(accepted-stop) Q1 rows=[engine|proposal_armed|latest_day|1|1]
+    a225_evidence_probe_test.go:381: OPS C(accepted-stop) Q1d rows=[proposal_armed|1]
+    a225_evidence_probe_test.go:381: OPS C(accepted-stop) Q2 rows=[CONFIRMED|broker_accepted|over_working_sell|1 FAILED_CONFIRMED|dispatch_rejected_by_broker|over_working_sell|2]
+    a225_evidence_probe_test.go:381: OPS C(accepted-stop) Q3 rows=[engine|dispatch_rejected_by_broker|insufficient-sellable-quantity|2]
+    a225_evidence_probe_test.go:381: OPS C(accepted-stop) Q4a rows=[]
+    a225_evidence_probe_test.go:381: OPS C(accepted-stop) Q4b rows=[]
+    a225_evidence_probe_test.go:381: OPS C(accepted-stop) Q4c rows=[engine|CONFIRMED|1 engine|FAILED_CONFIRMED|2 engine/test|CONFIRMED|1]
+    a225_evidence_probe_test.go:381: OPS C(accepted-stop) Q4d rows=[exit_event:ADJUSTMENT_CLOSED|0]
+--- PASS: TestA225EvidenceOpsQueries (0.38s)
+=== RUN   TestA225AStopRefusedOverAnAppSellGoesOutWithinSellableNextCycle
+    a225_sellable_cap_test.go:268: cycle placed=[999217 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:272: cycle placed=[999217 sell x6] rejected_total=1 reads_total=1 err=<nil>
+--- PASS: TestA225AStopRefusedOverAnAppSellGoesOutWithinSellableNextCycle (0.28s)
+=== RUN   TestA225AStopThatIsAcceptedReadsNothing
+    a225_sellable_cap_test.go:296: cycle placed=[005930 sell x10] rejected_total=0 reads_total=0 err=<nil>
+    a225_sellable_cap_test.go:297: cycle placed=[] rejected_total=0 reads_total=0 err=<nil>
+    a225_sellable_cap_test.go:298: cycle placed=[] rejected_total=0 reads_total=0 err=<nil>
+--- PASS: TestA225AStopThatIsAcceptedReadsNothing (0.30s)
+=== RUN   TestA225TheCapOnlyLowersAndNeverZeroes
+=== RUN   TestA225TheCapOnlyLowersAndNeverZeroes/nine_floors_to_nine_(2)
+    a225_sellable_cap_test.go:324: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:325: cycle placed=[005930 sell x9] rejected_total=2 reads_total=1 err=<nil>
+=== RUN   TestA225TheCapOnlyLowersAndNeverZeroes/zero_(2)
+    a225_sellable_cap_test.go:324: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:325: cycle placed=[005930 sell x10] rejected_total=2 reads_total=1 err=<nil>
+=== RUN   TestA225TheCapOnlyLowersAndNeverZeroes/below_one_share_(2)
+    a225_sellable_cap_test.go:324: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:325: cycle placed=[005930 sell x10] rejected_total=2 reads_total=1 err=<nil>
+=== RUN   TestA225TheCapOnlyLowersAndNeverZeroes/negative_(2)
+    a225_sellable_cap_test.go:324: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:325: cycle placed=[005930 sell x10] rejected_total=2 reads_total=1 err=<nil>
+=== RUN   TestA225TheCapOnlyLowersAndNeverZeroes/fraction_floors_(2b)
+    a225_sellable_cap_test.go:324: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:325: cycle placed=[005930 sell x5] rejected_total=1 reads_total=1 err=<nil>
+=== RUN   TestA225TheCapOnlyLowersAndNeverZeroes/equal_to_judged_(2c)
+    a225_sellable_cap_test.go:324: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:325: cycle placed=[005930 sell x10] rejected_total=2 reads_total=1 err=<nil>
+=== RUN   TestA225TheCapOnlyLowersAndNeverZeroes/above_judged_(2c)
+    a225_sellable_cap_test.go:324: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:325: cycle placed=[005930 sell x10] rejected_total=2 reads_total=1 err=<nil>
+=== RUN   TestA225TheCapOnlyLowersAndNeverZeroes/one_share_is_a_cap_(2)
+    a225_sellable_cap_test.go:324: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:325: cycle placed=[005930 sell x1] rejected_total=1 reads_total=1 err=<nil>
+--- PASS: TestA225TheCapOnlyLowersAndNeverZeroes (2.41s)
+    --- PASS: TestA225TheCapOnlyLowersAndNeverZeroes/nine_floors_to_nine_(2) (0.30s)
+    --- PASS: TestA225TheCapOnlyLowersAndNeverZeroes/zero_(2) (0.34s)
+    --- PASS: TestA225TheCapOnlyLowersAndNeverZeroes/below_one_share_(2) (0.30s)
+    --- PASS: TestA225TheCapOnlyLowersAndNeverZeroes/negative_(2) (0.29s)
+    --- PASS: TestA225TheCapOnlyLowersAndNeverZeroes/fraction_floors_(2b) (0.30s)
+    --- PASS: TestA225TheCapOnlyLowersAndNeverZeroes/equal_to_judged_(2c) (0.28s)
+    --- PASS: TestA225TheCapOnlyLowersAndNeverZeroes/above_judged_(2c) (0.29s)
+    --- PASS: TestA225TheCapOnlyLowersAndNeverZeroes/one_share_is_a_cap_(2) (0.31s)
+=== RUN   TestA225AFailedReadLeavesTheNextStopWhole
+    a225_sellable_cap_test.go:339: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:340: cycle placed=[005930 sell x10] rejected_total=2 reads_total=1 err=<nil>
+--- PASS: TestA225AFailedReadLeavesTheNextStopWhole (0.29s)
+=== RUN   TestA225TheReadIsCutWithinItsDeadline
+    a225_sellable_cap_test.go:352: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:359: cycle placed=[005930 sell x10] rejected_total=2 reads_total=1 err=<nil>
+--- PASS: TestA225TheReadIsCutWithinItsDeadline (1.80s)
+=== RUN   TestA225AMemoryNotUsedInTheNextCycleExpires
+    a225_sellable_cap_test.go:369: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:370: cycle placed=[] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:374: cycle placed=[005930 sell x10] rejected_total=2 reads_total=1 err=<nil>
+--- PASS: TestA225AMemoryNotUsedInTheNextCycleExpires (0.29s)
+=== RUN   TestA225AMemoryOlderThanTenSecondsIsNotUsed
+    a225_sellable_cap_test.go:382: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:383: cycle placed=[005930 sell x10] rejected_total=2 reads_total=2 err=<nil>
+    a225_sellable_cap_test.go:390: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:391: cycle placed=[005930 sell x6] rejected_total=1 reads_total=1 err=<nil>
+--- PASS: TestA225AMemoryOlderThanTenSecondsIsNotUsed (0.63s)
+=== RUN   TestA225FreshnessIsMeasuredFromTheReadRequest
+    a225_sellable_cap_test.go:399: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:400: cycle placed=[005930 sell x10] rejected_total=2 reads_total=2 err=<nil>
+--- PASS: TestA225FreshnessIsMeasuredFromTheReadRequest (0.30s)
+=== RUN   TestA225APositionClosedBeforeItsTurnIsNotRead
+    a225_sellable_cap_test.go:422: cycle placed=[005930 sell x10] rejected_total=1 reads_total=0 err=<nil>
+--- PASS: TestA225APositionClosedBeforeItsTurnIsNotRead (0.26s)
+=== RUN   TestA225RefusalsOutsideTheOpenConditionReadNothing
+=== RUN   TestA225RefusalsOutsideTheOpenConditionReadNothing/broker_auth_refusal
+    a225_sellable_cap_test.go:453: cycle placed=[005930 sell x10] rejected_total=1 reads_total=0 err=<nil>
+    a225_sellable_cap_test.go:454: cycle placed=[005930 sell x10] rejected_total=2 reads_total=0 err=<nil>
+=== RUN   TestA225RefusalsOutsideTheOpenConditionReadNothing/in_doubt
+    a225_sellable_cap_test.go:453: cycle placed=[005930 sell x10] rejected_total=0 reads_total=0 err=<nil>
+    a225_sellable_cap_test.go:454: cycle placed=[] rejected_total=0 reads_total=0 err=<nil>
+=== RUN   TestA225RefusalsOutsideTheOpenConditionReadNothing/not_dispatched
+    a225_sellable_cap_test.go:453: cycle placed=[005930 sell x10] rejected_total=0 reads_total=0 err=<nil>
+    a225_sellable_cap_test.go:454: cycle placed=[005930 sell x10] rejected_total=0 reads_total=0 err=<nil>
+=== RUN   TestA225RefusalsOutsideTheOpenConditionReadNothing/opposite_pending
+    a225_sellable_cap_test.go:453: cycle placed=[005930 sell x10] rejected_total=1 reads_total=0 err=<nil>
+    a225_sellable_cap_test.go:454: cycle placed=[005930 sell x10] rejected_total=2 reads_total=0 err=<nil>
+--- PASS: TestA225RefusalsOutsideTheOpenConditionReadNothing (1.15s)
+    --- PASS: TestA225RefusalsOutsideTheOpenConditionReadNothing/broker_auth_refusal (0.30s)
+    --- PASS: TestA225RefusalsOutsideTheOpenConditionReadNothing/in_doubt (0.27s)
+    --- PASS: TestA225RefusalsOutsideTheOpenConditionReadNothing/not_dispatched (0.28s)
+    --- PASS: TestA225RefusalsOutsideTheOpenConditionReadNothing/opposite_pending (0.30s)
+=== RUN   TestA225OneReadPerCycleAcrossRefusedPositions
+    a225_sellable_cap_test.go:470: cycle placed=[000660 sell x10 005930 sell x10] rejected_total=2 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:474: cycle placed=[000660 sell x6 005930 sell x10] rejected_total=3 reads_total=2 err=<nil>
+--- PASS: TestA225OneReadPerCycleAcrossRefusedPositions (0.41s)
+=== RUN   TestA225TheLongestUnreadPositionIsReadFirst
+    a225_sellable_cap_test.go:490: cycle placed=[000660 sell x10 005930 sell x10 035420 sell x10] rejected_total=3 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:491: cycle placed=[000660 sell x6 005930 sell x10 035420 sell x10] rejected_total=6 reads_total=2 err=<nil>
+    a225_sellable_cap_test.go:492: cycle placed=[000660 sell x10 005930 sell x6 035420 sell x10] rejected_total=9 reads_total=3 err=<nil>
+--- PASS: TestA225TheLongestUnreadPositionIsReadFirst (0.57s)
+=== RUN   TestA225AnA197ReadCycleDefersTheSellableRead
+    a225_sellable_cap_test.go:512: cycle placed=[000660 sell x10 005930 sell x10] rejected_total=2 reads_total=0 err=<nil>
+    a225_sellable_cap_test.go:516: cycle placed=[005930 sell x10] rejected_total=3 reads_total=1 err=<nil>
+--- PASS: TestA225AnA197ReadCycleDefersTheSellableRead (0.37s)
+=== RUN   TestA225AResubmissionBeforeTheReadClearsTheQueue
+    a225_sellable_cap_test.go:528: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:530: cycle placed=[005930 sell x6] rejected_total=2 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:535: cycle placed=[005930 sell x10] rejected_total=2 reads_total=1 err=<nil>
+--- PASS: TestA225AResubmissionBeforeTheReadClearsTheQueue (0.34s)
+=== RUN   TestA225TheConfirmedFloorWinsOverTheSellableCap
+=== RUN   TestA225TheConfirmedFloorWinsOverTheSellableCap/floor_above_sellable
+    a225_sellable_cap_test.go:553: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:555: cycle placed=[005930 sell x8] rejected_total=2 reads_total=1 err=<nil>
+=== RUN   TestA225TheConfirmedFloorWinsOverTheSellableCap/floor_below_sellable
+    a225_sellable_cap_test.go:553: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:555: cycle placed=[005930 sell x4] rejected_total=1 reads_total=1 err=<nil>
+=== RUN   TestA225TheConfirmedFloorWinsOverTheSellableCap/floor_at_judged
+    a225_sellable_cap_test.go:553: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:555: cycle placed=[005930 sell x10] rejected_total=2 reads_total=1 err=<nil>
+--- PASS: TestA225TheConfirmedFloorWinsOverTheSellableCap (0.96s)
+    --- PASS: TestA225TheConfirmedFloorWinsOverTheSellableCap/floor_above_sellable (0.32s)
+    --- PASS: TestA225TheConfirmedFloorWinsOverTheSellableCap/floor_below_sellable (0.29s)
+    --- PASS: TestA225TheConfirmedFloorWinsOverTheSellableCap/floor_at_judged (0.35s)
+=== RUN   TestA225ProductionWiringFillsTheSellableReader
+--- PASS: TestA225ProductionWiringFillsTheSellableReader (0.32s)
+=== RUN   TestA225TheStageRunsWithoutTheExitOrderLog
+    a225_sellable_cap_test.go:604: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:605: cycle placed=[005930 sell x6] rejected_total=1 reads_total=1 err=<nil>
+--- PASS: TestA225TheStageRunsWithoutTheExitOrderLog (0.29s)
+=== RUN   TestA225AMissingOrPanickingReaderIsAFailedRead
+=== RUN   TestA225AMissingOrPanickingReaderIsAFailedRead/nil_reader
+    a225_sellable_cap_test.go:613: cycle placed=[005930 sell x10] rejected_total=1 reads_total=0 err=<nil>
+    a225_sellable_cap_test.go:614: cycle placed=[005930 sell x10] rejected_total=2 reads_total=0 err=<nil>
+=== RUN   TestA225AMissingOrPanickingReaderIsAFailedRead/panicking_reader
+    a225_sellable_cap_test.go:623: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:624: cycle placed=[005930 sell x10] rejected_total=2 reads_total=1 err=<nil>
+--- PASS: TestA225AMissingOrPanickingReaderIsAFailedRead (0.61s)
+    --- PASS: TestA225AMissingOrPanickingReaderIsAFailedRead/nil_reader (0.31s)
+    --- PASS: TestA225AMissingOrPanickingReaderIsAFailedRead/panicking_reader (0.30s)
+=== RUN   TestA225TheSubmitPathLinesAreWrittenAfterThePlace
+=== RUN   TestA225TheSubmitPathLinesAreWrittenAfterThePlace/cap_line
+    a225_sellable_cap_test.go:665: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:673: cycle placed=[005930 sell x6] rejected_total=1 reads_total=1 err=<nil>
+=== RUN   TestA225TheSubmitPathLinesAreWrittenAfterThePlace/expiry_line
+    a225_sellable_cap_test.go:665: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:673: cycle placed=[005930 sell x10] rejected_total=2 reads_total=2 err=<nil>
+--- PASS: TestA225TheSubmitPathLinesAreWrittenAfterThePlace (0.60s)
+    --- PASS: TestA225TheSubmitPathLinesAreWrittenAfterThePlace/cap_line (0.31s)
+    --- PASS: TestA225TheSubmitPathLinesAreWrittenAfterThePlace/expiry_line (0.29s)
+=== RUN   TestA225APanickingSinkDoesNotStopTheStop
+=== RUN   TestA225APanickingSinkDoesNotStopTheStop/capped_stop
+    a225_sellable_cap_test.go:693: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+=== RUN   TestA225APanickingSinkDoesNotStopTheStop/expired_read
+    a225_sellable_cap_test.go:693: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+--- PASS: TestA225APanickingSinkDoesNotStopTheStop (0.60s)
+    --- PASS: TestA225APanickingSinkDoesNotStopTheStop/capped_stop (0.31s)
+    --- PASS: TestA225APanickingSinkDoesNotStopTheStop/expired_read (0.29s)
+=== RUN   TestA225APanickingSinkStaysInsideTheStage
+=== RUN   TestA225APanickingSinkStaysInsideTheStage/failed_read
+=== RUN   TestA225APanickingSinkStaysInsideTheStage/panicking_read
+--- PASS: TestA225APanickingSinkStaysInsideTheStage (0.65s)
+    --- PASS: TestA225APanickingSinkStaysInsideTheStage/failed_read (0.33s)
+    --- PASS: TestA225APanickingSinkStaysInsideTheStage/panicking_read (0.33s)
+=== RUN   TestA225EveryUnusedExpiryIsCounted
+    a225_sellable_cap_test.go:723: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:724: cycle placed=[] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:725: cycle placed=[005930 sell x10] rejected_total=2 reads_total=2 err=<nil>
+    a225_sellable_cap_test.go:726: cycle placed=[] rejected_total=2 reads_total=2 err=<nil>
+--- PASS: TestA225EveryUnusedExpiryIsCounted (0.34s)
+=== RUN   TestA225TheRemainderGoesOutAfterTheCappedStopFills
+    a225_sellable_cap_test.go:740: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:741: cycle placed=[005930 sell x6] rejected_total=1 reads_total=1 err=<nil>
+    a225_sellable_cap_test.go:755: cycle placed=[005930 sell x4] rejected_total=1 reads_total=1 err=<nil>
+--- PASS: TestA225TheRemainderGoesOutAfterTheCappedStopFills (0.34s)
+=== RUN   TestA226TheA197StageLineSurvivesAPanickingSink
+=== RUN   TestA226TheA197StageLineSurvivesAPanickingSink/read_failure_(L163_warn)/sink_keeps_panicking
+=== RUN   TestA226TheA197StageLineSurvivesAPanickingSink/read_failure_(L163_warn)/sink_panics_once
+=== RUN   TestA226TheA197StageLineSurvivesAPanickingSink/no_open-order_reader_(L155_warn)/sink_keeps_panicking
+=== RUN   TestA226TheA197StageLineSurvivesAPanickingSink/no_open-order_reader_(L155_warn)/sink_panics_once
+=== RUN   TestA226TheA197StageLineSurvivesAPanickingSink/empty_open-order_list_(L172_event)/sink_keeps_panicking
+=== RUN   TestA226TheA197StageLineSurvivesAPanickingSink/empty_open-order_list_(L172_event)/sink_panics_once
+--- PASS: TestA226TheA197StageLineSurvivesAPanickingSink (1.69s)
+    --- PASS: TestA226TheA197StageLineSurvivesAPanickingSink/read_failure_(L163_warn)/sink_keeps_panicking (0.29s)
+    --- PASS: TestA226TheA197StageLineSurvivesAPanickingSink/read_failure_(L163_warn)/sink_panics_once (0.30s)
+    --- PASS: TestA226TheA197StageLineSurvivesAPanickingSink/no_open-order_reader_(L155_warn)/sink_keeps_panicking (0.26s)
+    --- PASS: TestA226TheA197StageLineSurvivesAPanickingSink/no_open-order_reader_(L155_warn)/sink_panics_once (0.29s)
+    --- PASS: TestA226TheA197StageLineSurvivesAPanickingSink/empty_open-order_list_(L172_event)/sink_keeps_panicking (0.26s)
+    --- PASS: TestA226TheA197StageLineSurvivesAPanickingSink/empty_open-order_list_(L172_event)/sink_panics_once (0.30s)
+=== RUN   TestA226TheA197HandlerLineSurvivesAPanickingSink
+--- PASS: TestA226TheA197HandlerLineSurvivesAPanickingSink (0.30s)
+=== RUN   TestA226AReaderPanicIsStillContainedByTheStageHandler
+--- PASS: TestA226AReaderPanicIsStillContainedByTheStageHandler (0.31s)
+=== RUN   TestA226AFailedGivebackRecordLineSurvivesAPanickingSink
+--- PASS: TestA226AFailedGivebackRecordLineSurvivesAPanickingSink (0.25s)
+=== RUN   TestA226APanickingGivebackRecordHandlerLineSurvivesAPanickingSink
+--- PASS: TestA226APanickingGivebackRecordHandlerLineSurvivesAPanickingSink (0.26s)
+=== RUN   TestA226TheGivebackRepeatLineSurvivesAPanickingSink
+=== RUN   TestA226TheGivebackRepeatLineSurvivesAPanickingSink/sink_keeps_panicking
+=== RUN   TestA226TheGivebackRepeatLineSurvivesAPanickingSink/sink_panics_once_then_recovers
+--- PASS: TestA226TheGivebackRepeatLineSurvivesAPanickingSink (0.62s)
+    --- PASS: TestA226TheGivebackRepeatLineSurvivesAPanickingSink/sink_keeps_panicking (0.31s)
+    --- PASS: TestA226TheGivebackRepeatLineSurvivesAPanickingSink/sink_panics_once_then_recovers (0.31s)
+=== RUN   TestA226WithAHealthySinkEveryLineIsWrittenAsBefore
+=== RUN   TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a197_read_failure_(L163_warn)
+=== RUN   TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a197_no_open-order_reader_(L155_warn)
+=== RUN   TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a197_empty_open-order_list_(L172_event)
+=== RUN   TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a218_record_failure_(B1_io)
+=== RUN   TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a218_record_panic_handler_(B1_panic)
+=== RUN   TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a218_repeat_line_(B2)
+--- PASS: TestA226WithAHealthySinkEveryLineIsWrittenAsBefore (1.62s)
+    --- PASS: TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a197_read_failure_(L163_warn) (0.26s)
+    --- PASS: TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a197_no_open-order_reader_(L155_warn) (0.30s)
+    --- PASS: TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a197_empty_open-order_list_(L172_event) (0.27s)
+    --- PASS: TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a218_record_failure_(B1_io) (0.25s)
+    --- PASS: TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a218_record_panic_handler_(B1_panic) (0.23s)
+    --- PASS: TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a218_repeat_line_(B2) (0.31s)
+=== RUN   TestA226ControlsA129AndA225LinesAreContained
+=== RUN   TestA226ControlsA129AndA225LinesAreContained/a129_refused-order_line_(a197_toggle_off)/line_written_(positive_control)
+=== RUN   TestA226ControlsA129AndA225LinesAreContained/a225_sellable_read-failure_line/line_written_(positive_control)
+=== RUN   TestA226ControlsA129AndA225LinesAreContained/a129_refused-order_line_(a197_toggle_off)/panicking_sink
+=== RUN   TestA226ControlsA129AndA225LinesAreContained/a225_sellable_read-failure_line/panicking_sink
+--- PASS: TestA226ControlsA129AndA225LinesAreContained (1.06s)
+    --- PASS: TestA226ControlsA129AndA225LinesAreContained/a129_refused-order_line_(a197_toggle_off)/line_written_(positive_control) (0.26s)
+    --- PASS: TestA226ControlsA129AndA225LinesAreContained/a225_sellable_read-failure_line/line_written_(positive_control) (0.27s)
+    --- PASS: TestA226ControlsA129AndA225LinesAreContained/a129_refused-order_line_(a197_toggle_off)/panicking_sink (0.26s)
+    --- PASS: TestA226ControlsA129AndA225LinesAreContained/a225_sellable_read-failure_line/panicking_sink (0.26s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	21.823s

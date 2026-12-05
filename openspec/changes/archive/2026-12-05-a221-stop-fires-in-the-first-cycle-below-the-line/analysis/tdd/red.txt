@@ -1,0 +1,128 @@
+# a221 3.1 RED — 생산 코드 무편집(HEAD a31b8fec8, Go 소스 = base 412636f8d 바이트), 새 시험 3 파일만:
+#   internal/app/engine/a221_after_clear_test.go · a221_export_test.go(기존 필드 접근자 둘) · a221_admitted_floor_band_internal_test.go(태그)
+# 명령: rtk proxy go test -count=1 -tags tossos_testseams -run '^TestA221' -v ./internal/app/engine/
+#
+# 분류(design 「시험」 번호):
+#  RED(결함을 잼 — FAIL 이어야 함):
+#    1 · 2 · 3 · 9 · 15 TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled(RATCHET C6 · 절반 체결 x8 · H50 · H50 절반 x9 · BAL, 토글 OFF · ON — c2 손절 0)
+#    1v TestA221TheSameCycleStopHoldsOverTheRealGateway(실제 게이트웨이 미종결 판정 · CANCEL attempt)
+#    5b TestA221AnOrderWithoutTerminalEvidenceIsNotCleared — 「no order number」 판의 읽기 전용 재확인 단언(관측자에 재확인 창 없음으로 FAIL).
+#       end-to-end 보류 단언은 HEAD 에서도 참(불변식 — M8 은 D2c 가 end-to-end 를 가리므로 재확인 창 단언으로 잡음)
+#    7 TestA221TheReJudgementRunsOnce(보류 행 2 · 표시 창 없음)
+#    8 TestA221TheReJudgementLeavesTheCycleBooksAlone(고정물 단언: 재판정 판이 c3 에 손절하지 않음 — GREEN 뒤 장부 비교가 본 단언)
+#    12 TestA221AQuarantineReJudgedPositionStopsInTheSameCycle(c2 손절 0 — HEAD 는 c3; 격리 해제는 HEAD c2 보류 행이 이미 함)
+#    13 TestA221TheSameCycleStopEqualsTheNextCycleStop(같은 주기 손절 없음)
+#    14 TestA221TheReJudgementSitsBeforeTheCycleBooks(ObserveOnce 에 judgeAfterClear 없음)
+#  RED 아님(이유):
+#    4 TestA221ALateTerminalStillWaitsForTheEvidence — 회귀(종결 증거 늦음은 지금처럼 보류). M1 류 과잉 수리를 잡음.
+#    5 TestA221AnotherCauseKeepsTheHold — 회귀 3 하위 경우(취소 거절 · 앞 주기 취소 대기 · 재확인 때만 미종결), Cancel 수 = HEAD 실측(2 · 1 · 1). M3 · M7 이 잡아야 함.
+#       「취소 접수 조회 실패」 하위 경우는 실제 원장(ConfirmedCancelOf) 실패를 주입할 seam 이 없어 not-applicable — M3 은 나머지 둘로 잡힘.
+#    5c TestA221AWriteBranchOnTheRereadHolds — 불변식(손상이 보류 기록 뒤 · 재판정 앞에 생기면 보류 · 격리 쓰기 · 알림 0). M12 · M6 이 잡아야 함.
+#    5d TestA221AnUnchangedRereadIsNotJudgedAgain — 불변식(HEAD 보류 그대로). M10 이 잡아야 함.
+#    5e TestA221NoProposalCancelsNoSell — 대조(발의 없으면 매도 취소 0).
+#    6 TestA221AnExpiredQuoteCancelsTheReJudgement — 불변식(재판정 무산 = HEAD 보류 장부). M5 · 재판정 시세 재검사 삭제가 잡아야 함.
+#       「보유 0 · 닫힘」 무산 판은 같은 주기 안에서 보유를 0 으로 만드는 체결 주입이 하네스에 없어 not-applicable — 다시 읽기의 닫힘 · 수량 0 무산은 시험 5c 와 같은 갈래 함수로 덮음.
+#    10 TestA221ControlsKeepTheirFirstCycle · TestA221TheAdmittedFloorBandIsUnchanged(태그) — 대조(지금과 같음).
+#
+# 설계 전제와 다른 실측(문서 무편집 — 보고): design D2b · r1 P2-6 의 「소유가 모호해 LiveOrdersForSymbol 에서 빠짐」 은 같은 정본 범위에서는 일어나지 않음.
+#   LiveOrdersForSymbol 앞의 guardTrackedFillIdentity(fills.go L1732)가 「order id is confirmed for more than one intent in the same canonical scope」 오류를 냄 —
+#   COUNT(DISTINCT owner.intent_id)=1 거름은 그 가드 뒤라 같은 범위에서 닿지 않음. 목록에서 빠지되 종결 증거가 없는 실제 모양은 「접수 확정 · 주문 번호 없음」(AWAITING_CLOSE)으로 시험함.
+#
+=== RUN   TestA221TheAdmittedFloorBandIsUnchanged
+--- PASS: TestA221TheAdmittedFloorBandIsUnchanged (2.40s)
+=== RUN   TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled
+=== RUN   TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/RATCHET_C6/toggle=false
+    a221_after_clear_test.go:161: c2 placed = [], want [005930 SELL x10] in the cycle the take-profit is cancelled
+    a221_after_clear_test.go:164: c2 judgement rows = [hold], want [hold stop] — the hold commits first, then the stop
+=== RUN   TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/RATCHET_C6/toggle=true
+    a221_after_clear_test.go:161: c2 placed = [], want [005930 SELL x10] in the cycle the take-profit is cancelled
+    a221_after_clear_test.go:164: c2 judgement rows = [hold], want [hold stop] — the hold commits first, then the stop
+=== RUN   TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/RATCHET_half_filled_before_cancel/toggle=false
+    a221_after_clear_test.go:161: c2 placed = [], want [005930 SELL x8] in the cycle the take-profit is cancelled
+    a221_after_clear_test.go:164: c2 judgement rows = [hold], want [hold stop] — the hold commits first, then the stop
+=== RUN   TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/RATCHET_half_filled_before_cancel/toggle=true
+    a221_after_clear_test.go:161: c2 placed = [], want [005930 SELL x8] in the cycle the take-profit is cancelled
+    a221_after_clear_test.go:164: c2 judgement rows = [hold], want [hold stop] — the hold commits first, then the stop
+=== RUN   TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/LADDER_H50/toggle=false
+    a221_after_clear_test.go:161: c2 placed = [], want [005930 SELL x10] in the cycle the take-profit is cancelled
+    a221_after_clear_test.go:164: c2 judgement rows = [hold], want [hold stop] — the hold commits first, then the stop
+=== RUN   TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/LADDER_H50/toggle=true
+    a221_after_clear_test.go:161: c2 placed = [], want [005930 SELL x10] in the cycle the take-profit is cancelled
+    a221_after_clear_test.go:164: c2 judgement rows = [hold], want [hold stop] — the hold commits first, then the stop
+=== RUN   TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/LADDER_H50_half_filled_before_cancel/toggle=false
+    a221_after_clear_test.go:161: c2 placed = [], want [005930 SELL x9] in the cycle the take-profit is cancelled
+    a221_after_clear_test.go:164: c2 judgement rows = [hold], want [hold stop] — the hold commits first, then the stop
+=== RUN   TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/LADDER_H50_half_filled_before_cancel/toggle=true
+    a221_after_clear_test.go:161: c2 placed = [], want [005930 SELL x9] in the cycle the take-profit is cancelled
+    a221_after_clear_test.go:164: c2 judgement rows = [hold], want [hold stop] — the hold commits first, then the stop
+=== RUN   TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/LADDER_BAL/toggle=false
+    a221_after_clear_test.go:161: c2 placed = [], want [005930 SELL x10] in the cycle the take-profit is cancelled
+    a221_after_clear_test.go:164: c2 judgement rows = [hold], want [hold stop] — the hold commits first, then the stop
+=== RUN   TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/LADDER_BAL/toggle=true
+    a221_after_clear_test.go:161: c2 placed = [], want [005930 SELL x10] in the cycle the take-profit is cancelled
+    a221_after_clear_test.go:164: c2 judgement rows = [hold], want [hold stop] — the hold commits first, then the stop
+--- FAIL: TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled (8.53s)
+    --- FAIL: TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/RATCHET_C6/toggle=false (0.84s)
+    --- FAIL: TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/RATCHET_C6/toggle=true (0.85s)
+    --- FAIL: TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/RATCHET_half_filled_before_cancel/toggle=false (0.85s)
+    --- FAIL: TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/RATCHET_half_filled_before_cancel/toggle=true (0.85s)
+    --- FAIL: TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/LADDER_H50/toggle=false (0.86s)
+    --- FAIL: TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/LADDER_H50/toggle=true (0.86s)
+    --- FAIL: TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/LADDER_H50_half_filled_before_cancel/toggle=false (0.85s)
+    --- FAIL: TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/LADDER_H50_half_filled_before_cancel/toggle=true (0.88s)
+    --- FAIL: TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/LADDER_BAL/toggle=false (0.84s)
+    --- FAIL: TestA221TheStopFiresInTheCycleTheTakeProfitIsCancelled/LADDER_BAL/toggle=true (0.85s)
+=== RUN   TestA221TheSameCycleStopHoldsOverTheRealGateway
+    a221_after_clear_test.go:187: c2 placed = [] rows = [hold], want [005930 SELL x10] and [hold stop]
+--- FAIL: TestA221TheSameCycleStopHoldsOverTheRealGateway (0.90s)
+=== RUN   TestA221ALateTerminalStillWaitsForTheEvidence
+--- PASS: TestA221ALateTerminalStillWaitsForTheEvidence (0.93s)
+=== RUN   TestA221AnotherCauseKeepsTheHold
+=== RUN   TestA221AnotherCauseKeepsTheHold/another_sell's_cancel_is_refused
+=== RUN   TestA221AnotherCauseKeepsTheHold/another_sell's_earlier_cancel_awaits_its_close
+=== RUN   TestA221AnotherCauseKeepsTheHold/an_unsettled_attempt_appears_only_at_the_re-check
+--- PASS: TestA221AnotherCauseKeepsTheHold (2.76s)
+    --- PASS: TestA221AnotherCauseKeepsTheHold/another_sell's_cancel_is_refused (0.92s)
+    --- PASS: TestA221AnotherCauseKeepsTheHold/another_sell's_earlier_cancel_awaits_its_close (0.94s)
+    --- PASS: TestA221AnotherCauseKeepsTheHold/an_unsettled_attempt_appears_only_at_the_re-check (0.89s)
+=== RUN   TestA221AnOrderWithoutTerminalEvidenceIsNotCleared
+=== RUN   TestA221AnOrderWithoutTerminalEvidenceIsNotCleared/no_order_number
+    a221_after_clear_test.go:336: no read-only re-check on the observer (design D2b)
+=== RUN   TestA221AnOrderWithoutTerminalEvidenceIsNotCleared/shared_order_number
+--- FAIL: TestA221AnOrderWithoutTerminalEvidenceIsNotCleared (1.89s)
+    --- FAIL: TestA221AnOrderWithoutTerminalEvidenceIsNotCleared/no_order_number (0.96s)
+    --- PASS: TestA221AnOrderWithoutTerminalEvidenceIsNotCleared/shared_order_number (0.93s)
+=== RUN   TestA221AWriteBranchOnTheRereadHolds
+--- PASS: TestA221AWriteBranchOnTheRereadHolds (1.06s)
+=== RUN   TestA221AnUnchangedRereadIsNotJudgedAgain
+--- PASS: TestA221AnUnchangedRereadIsNotJudgedAgain (0.91s)
+=== RUN   TestA221NoProposalCancelsNoSell
+--- PASS: TestA221NoProposalCancelsNoSell (0.85s)
+=== RUN   TestA221AnExpiredQuoteCancelsTheReJudgement
+--- PASS: TestA221AnExpiredQuoteCancelsTheReJudgement (0.90s)
+=== RUN   TestA221TheReJudgementRunsOnce
+    a221_after_clear_test.go:465: c2 rows = [hold] unsettled calls = 1, want [hold hold] after exactly 3 calls
+    a221_after_clear_test.go:472: no after-clear marks on the observer (design D2)
+--- FAIL: TestA221TheReJudgementRunsOnce (0.85s)
+=== RUN   TestA221TheReJudgementLeavesTheCycleBooksAlone
+    a221_after_clear_test.go:501: fixture: re-judged run placed [], late run placed []
+--- FAIL: TestA221TheReJudgementLeavesTheCycleBooksAlone (1.91s)
+=== RUN   TestA221AQuarantineReJudgedPositionStopsInTheSameCycle
+=== RUN   TestA221AQuarantineReJudgedPositionStopsInTheSameCycle/toggle=false
+    a221_after_clear_test.go:537: c2 placed = [], want the stop in the same cycle
+=== RUN   TestA221AQuarantineReJudgedPositionStopsInTheSameCycle/toggle=true
+    a221_after_clear_test.go:537: c2 placed = [], want the stop in the same cycle
+--- FAIL: TestA221AQuarantineReJudgedPositionStopsInTheSameCycle (1.78s)
+    --- FAIL: TestA221AQuarantineReJudgedPositionStopsInTheSameCycle/toggle=false (0.90s)
+    --- FAIL: TestA221AQuarantineReJudgedPositionStopsInTheSameCycle/toggle=true (0.88s)
+=== RUN   TestA221TheSameCycleStopEqualsTheNextCycleStop
+    a221_after_clear_test.go:560: ladder "" settle "": placed []
+--- FAIL: TestA221TheSameCycleStopEqualsTheNextCycleStop (0.83s)
+=== RUN   TestA221TheReJudgementSitsBeforeTheCycleBooks
+    a221_after_clear_test.go:604: ObserveOnce has no top-level judgeAfterClear
+--- FAIL: TestA221TheReJudgementSitsBeforeTheCycleBooks (0.00s)
+=== RUN   TestA221ControlsKeepTheirFirstCycle
+--- PASS: TestA221ControlsKeepTheirFirstCycle (1.71s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	28.226s
+FAIL

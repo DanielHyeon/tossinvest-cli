@@ -1,0 +1,13 @@
+package engine
+
+import "strings"
+
+// a222 스크래치 측정 전용(design D1 술어).
+func a222QuoteCurrencyMismatch(currency, market string) bool {
+	qc := strings.ToUpper(strings.TrimSpace(currency))
+	if qc != "KRW" && qc != "USD" {
+		return false
+	}
+	mc, known := adoptionCurrency(market)
+	return known && qc != mc
+}

@@ -1,0 +1,49 @@
+=== RUN   TestA220Sweep
+    zz_a220_sweep_test.go:343: 
+        pairs=22326
+        ## current selector refusals by shape
+             16  refuse:B8 | BREAKEVEN→BREAKEVEN | taken=0->0 be=100.5->100.5 | next 110/100.5 → 112/103
+            120  refuse:B8 | BREAKEVEN→BREAKEVEN | taken=0->0 be=100.5->100.7 | next 110/100.5 → 110/100.7
+             16  refuse:B8 | BREAKEVEN→BREAKEVEN | taken=0->0 be=100.5->100.7 | next 110/100.5 → 112/103
+            136  refuse:B8 | BREAKEVEN→BREAKEVEN | taken=0->0.2 be=100.5->100.5 | next 110/100.5 → 112/103
+            136  refuse:B8 | BREAKEVEN→BREAKEVEN | taken=0->0.2 be=100.5->100.7 | next 110/100.5 → 112/103
+            208  refuse:B8 | HALF_RISK→HALF_RISK | taken=0->0 be=100.5->100.7 | next 108/100.5 → 108/100.7
+            208  refuse:B8 | HALF_RISK→HALF_RISK | taken=0->0.2 be=100.5->100.7 | next 108/100.5 → 108/100.7
+            208  refuse:B8 | HALF_RISK→HALF_RISK | taken=0.4->0.4 be=100.5->100.7 | next 108/100.5 → 108/100.7
+        ## candidate A vs current (changed outcomes)
+            304  refuse:B8 -> ok:recomputed | BREAKEVEN→BREAKEVEN
+        ## candidate B vs current (changed outcomes)
+            304  refuse:B8 -> ok:recomputed | BREAKEVEN→BREAKEVEN
+        ## candidate C vs current (changed outcomes)
+        ## candidate D vs current (changed outcomes)
+            424  refuse:B8 -> ok:recomputed | BREAKEVEN→BREAKEVEN
+            624  refuse:B8 -> ok:recomputed | HALF_RISK→HALF_RISK
+        ## candidate D2 vs current (changed outcomes)
+            304  refuse:B8 -> ok:recomputed | BREAKEVEN→BREAKEVEN
+            624  refuse:B8 -> ok:recomputed | HALF_RISK→HALF_RISK
+        ## candidate E vs current (changed outcomes)
+            424  refuse:B8 -> ok:recomputed | BREAKEVEN→BREAKEVEN
+            624  refuse:B8 -> ok:recomputed | HALF_RISK→HALF_RISK
+        ## totals current  map[ok:recomputed:21278 refuse:B8:1048]
+        ## totals A        map[ok:recomputed:21582 refuse:B8:744]
+        ## totals B        map[ok:recomputed:21582 refuse:B8:744]
+        ## totals C        map[ok:recomputed:21278 refuse:B8:1048]
+        ## totals D        map[ok:recomputed:22326]
+        ## totals D2       map[ok:recomputed:22206 refuse:B8:120]
+        ## totals E        map[ok:recomputed:22326]
+        ## N2 representative p1=109.00 p2=110.50 taken=0->0 be=100.5->100.5
+          saved   level=BREAKEVEN next=110/100.5 prot=100.5 hw=109 action=
+          recomp  level=BREAKEVEN next=112/103 prot=100.5 hw=110.5 action=RATCHET_PARTIAL
+          mutate recomputed position id             : current=refuse:other:exitpolicy: recovery candidate identity mismatch A=refuse:other:exitpolicy: recovery candidate identity mismatch B=refuse:other:exitpolicy: recovery candidate identity mismatch C=refuse:other:exitpolicy: recovery candidate identity mismatch D=refuse:other:exitpolicy: recovery candidate identity mismatch D2=refuse:other:exitpolicy: recovery candidate identity mismatch E=refuse:other:exitpolicy: recovery candidate identity mismatch
+          mutate recomputed position generation     : current=refuse:other:exitpolicy: recovery candidate identity mismatch A=refuse:other:exitpolicy: recovery candidate identity mismatch B=refuse:other:exitpolicy: recovery candidate identity mismatch C=refuse:other:exitpolicy: recovery candidate identity mismatch D=refuse:other:exitpolicy: recovery candidate identity mismatch D2=refuse:other:exitpolicy: recovery candidate identity mismatch E=refuse:other:exitpolicy: recovery candidate identity mismatch
+          mutate recomputed policy digest           : current=refuse:other:exitpolicy: recovery candidate identity mismatch A=refuse:other:exitpolicy: recovery candidate identity mismatch B=refuse:other:exitpolicy: recovery candidate identity mismatch C=refuse:other:exitpolicy: recovery candidate identity mismatch D=refuse:other:exitpolicy: recovery candidate identity mismatch D2=refuse:other:exitpolicy: recovery candidate identity mismatch E=refuse:other:exitpolicy: recovery candidate identity mismatch
+          mutate recomputed entry price             : current=refuse:other:exitpolicy: recovery candidate identity mismatch A=refuse:other:exitpolicy: recovery candidate identity mismatch B=refuse:other:exitpolicy: recovery candidate identity mismatch C=refuse:other:exitpolicy: recovery candidate identity mismatch D=refuse:other:exitpolicy: recovery candidate identity mismatch D2=refuse:other:exitpolicy: recovery candidate identity mismatch E=refuse:other:exitpolicy: recovery candidate identity mismatch
+          mutate recomputed initial stop            : current=refuse:other:exitpolicy: recovery candidate identity mismatch A=refuse:other:exitpolicy: recovery candidate identity mismatch B=refuse:other:exitpolicy: recovery candidate identity mismatch C=refuse:other:exitpolicy: recovery candidate identity mismatch D=refuse:other:exitpolicy: recovery candidate identity mismatch D2=refuse:other:exitpolicy: recovery candidate identity mismatch E=refuse:other:exitpolicy: recovery candidate identity mismatch
+          mutate recomputed high water below saved  : current=refuse:B8 A=refuse:B8 B=refuse:ambiguous C=refuse:B8 D=refuse:ambiguous D2=refuse:ambiguous E=ok:saved_monotone
+          mutate recomputed protection below saved  : current=refuse:B8 A=refuse:B8 B=refuse:ambiguous C=refuse:B8 D=refuse:ambiguous D2=refuse:ambiguous E=refuse:ambiguous
+          mutate recomputed next target backward    : current=refuse:B8 A=refuse:B8 B=refuse:ambiguous C=refuse:B8 D=refuse:ambiguous D2=refuse:ambiguous E=ok:recomputed
+          mutate recomputed next protection changed only: current=refuse:B8 A=refuse:B8 B=refuse:B8 C=refuse:B8 D=ok:recomputed D2=refuse:B8 E=ok:recomputed
+        
+--- PASS: TestA220Sweep (4.96s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy	4.972s

@@ -1,0 +1,54 @@
+{
+  "file": "internal/journal/exit_state.go",
+  "source_sha256": "e9b375b4fcc50c9a37448845333780d07676cfdb590419619868716551028c03",
+  "package": "journal",
+  "function": "RecordExitJudgementResult",
+  "receiver": "Journal",
+  "signature": "Journal.RecordExitJudgementResult(params=2, results=2)",
+  "start": {
+    "line": 390,
+    "column": 1
+  },
+  "end": {
+    "line": 395,
+    "column": 2
+  },
+  "branches": null,
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 394,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 393,
+        "column": 9
+      },
+      "text": "j.recordExitJudgementTx"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 392,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 393,
+        "column": 2
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

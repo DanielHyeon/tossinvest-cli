@@ -1,0 +1,13 @@
+# Manager 측정 원 출력(대화 도구 출력에서 옮김 — 집계만). 측정자: Manager(Fable) 세션, 운영 저널 python sqlite mode=ro.
+# 1) 08:15:29~08:16:18 KST 2026-11-30 — exit_states.last_observed_at 0.25s 폴링 40초
+has last_observed_at: True
+rows with last_observed_at: 130  rows updating in 40s: 4
+intervals n=66 min=2.12 p50=2.29 p90=2.35 max=2.37
+latest last_observed_at overall: 2026-11-29T23:16:18.011482761Z
+# 2) 08:16 KST 직후 stat (db 크기는 마지막 checkpoint 시점 값, mtime 이 그 시각)
+journal.db 68947968 mtime 2026-11-30 08:16:02.042661823 +0900
+journal.db-wal 4564992 mtime 2026-11-30 08:16:22.786008870 +0900
+# 3) 18:52 KST stat
+journal.db 73314304 mtime 2026-11-30 18:34:02.987865673 +0900
+journal.db-wal 4564992 mtime 2026-11-30 18:52:19.543091856 +0900
+pages 17899 psize 4096 free 0

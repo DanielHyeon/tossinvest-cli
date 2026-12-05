@@ -38,6 +38,9 @@ type clearResult struct {
 	// awaitingClose 는 매도 취소가 접수 확정됐지만 종결 체결 기록이 아직 없는 형태 B(D−4.3)임 — 지연 경보 본문이
 	// 체결 감지 복구 절차를 안내함(D−8.3).
 	awaitingClose bool
+	// closedOnReread 는 a221 D1 · D2b — 막은 원인이 이 주기 매도 취소뿐이고 첫 판의 읽기 전용 재확인이 그 매도들의 종결을 확인함.
+	// cleared 는 그대로 거짓(첫 판은 보류 갈래, D2) — record 가 보류 기록 커밋 뒤 치움 뒤 재판정을 표시함.
+	closedOnReread bool
 }
 
 // exitClearWhy 는 지연 경보의 사유 문장임. 형태 B 는 복구 절차 안내를 덧붙임(D−8.3 — 등급 · key · 빈도는 무변화).

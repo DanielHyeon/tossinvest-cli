@@ -1,0 +1,33 @@
+{
+ "head": "3ec94218a1930387e4909fdf81e5d964cef35fb5",
+ "go": "go version go1.26.5 linux/amd64",
+ "command": "go test -count=1 -tags tossos_testseams -run TestA219|TestA218 ./internal/app/engine",
+ "mutants": [
+  {
+   "id": "M12",
+   "label": "US 진입 배율 경계 cmp < 0 → cmp <= 0(정확히 진입 × 1.012 에서 여유 검사 없이 무장)",
+   "file": "internal/app/engine/a218_trailing_floor.go",
+   "verdict": "CAUGHT",
+   "rc": 1,
+   "killed_by": [
+    "TestA219USStillNeedsTheEntryTrigger"
+   ],
+   "seconds": 20.7
+  },
+  {
+   "id": "M13",
+   "label": "기록 경로 US 본전 실패 continue → break(뒤 포지션 기록 전부 누락)",
+   "file": "internal/app/engine/a218_giveback.go",
+   "verdict": "SURVIVED",
+   "rc": 0,
+   "killed_by": [],
+   "seconds": 20.1
+  }
+ ],
+ "control": {
+  "rc": 0,
+  "failed": [],
+  "seconds": 17.1
+ },
+ "worktree_unchanged": true
+}

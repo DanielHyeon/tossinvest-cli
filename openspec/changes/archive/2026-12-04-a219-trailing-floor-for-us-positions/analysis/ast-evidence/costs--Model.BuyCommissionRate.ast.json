@@ -1,0 +1,86 @@
+{
+  "file": "internal/costs/costs.go",
+  "source_sha256": "73239c460436dc0cf5d18457cb528f65e7ee794e467c67ace3637884b2213959",
+  "package": "costs",
+  "function": "BuyCommissionRate",
+  "receiver": "Model",
+  "signature": "Model.BuyCommissionRate(params=1, results=2)",
+  "start": {
+    "line": 392,
+    "column": 1
+  },
+  "end": {
+    "line": 401,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "switch",
+      "at": {
+        "line": 393,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "case",
+      "at": {
+        "line": 394,
+        "column": 2
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "case",
+      "at": {
+        "line": 396,
+        "column": 2
+      }
+    },
+    {
+      "id": "B4",
+      "kind": "case",
+      "at": {
+        "line": 398,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 395,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 397,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 399,
+        "column": 3
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 399,
+        "column": 13
+      },
+      "text": "unknownMarket"
+    }
+  ],
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}

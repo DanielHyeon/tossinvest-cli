@@ -52,7 +52,14 @@ var (
 // 1 is reserved and never written. NULL is "recorded before this column existed",
 // and leaving a number between it and the first stamped revision means a reader
 // of the ledger who asks "where is 1?" finds this paragraph.
-const RecoverySelectorRevision int64 = 2
+//
+// # 개정 이력
+//
+//	2  a084 — 첫 스탬프 판.
+//	3  a220 — 양쪽 rung 미활성 쌍에 한해: 같은 ratchet 단계(HALF_RISK 이상) 안에서 다음 목표를 하위 단계로 비교하고,
+//	   저장 후보가 HALF_RISK 인 같은 목표 · 다른 다음 보호선(본전 끝자리)을 거부하지 않음.
+//	   개정 2 가 1.0R 통과 · 수동 매도 주기에 내린 ambiguous_recovery 격리를 한 번 재판정하게 하려고 올림.
+const RecoverySelectorRevision int64 = 3
 
 type RecoverySource string
 
@@ -159,7 +166,12 @@ func SelectRecoverySnapshot(saved *ExitLineSnapshot, recomputed ExitLineSnapshot
 	if err != nil {
 		return ExitLineSnapshot{}, "", err
 	}
-	if stage == 0 && (saved.NextTarget != recomputed.NextTarget || saved.NextProtection != recomputed.NextProtection) {
+	// 같은 단계인데 다음 라인이 다르면 정체성 불일치로 거부함. 단 a220 D2: 양쪽 rung 미활성 · 저장 후보 HALF_RISK 이면
+	// 같은 목표의 다른 다음 보호선(Breakeven 후보의 보호선 = 비용 포함 본전, 수량에 따라 float 끝자리만 움직임)은
+	// 거부 사유로 삼지 않고 아래 단조 선택으로 넘김. BREAKEVEN 이상 · 래더 · rung 활성 쌍은 그대로 거부함.
+	halfRiskBreakEvenOnly := saved.ActiveRung == NoRung && recomputed.ActiveRung == NoRung && saved.RatchetLevel == LevelHalfRisk
+	if stage == 0 && (saved.NextTarget != recomputed.NextTarget ||
+		(saved.NextProtection != recomputed.NextProtection && !halfRiskBreakEvenOnly)) {
 		return ExitLineSnapshot{}, "", fmt.Errorf("%w: equal policy stage has different derived next lines", ErrRecoveryIdentity)
 	}
 	if protection >= 0 && high >= 0 && stage >= 0 {
@@ -265,7 +277,7 @@ func compareRecoveryDecimal(a, b string) (int, error) {
 
 // compareRecoveryStage reports how far a is ahead of b along the policy's own
 // stage axis: negative when b leads, positive when a leads, zero when they are
-// level.
+// level. 같은 level(≠ NONE)이면 NextTarget 하위 단계로 가름(a220 D1).
 //
 // It answers ordering only. Whether the two candidates are even the same thing
 // was settled by the caller, which has already required an identical position,
@@ -310,9 +322,25 @@ func compareRecoveryStage(a, b ExitLineSnapshot) (int, error) {
 		return -1, nil
 	case ar > br:
 		return 1, nil
-	default:
+	}
+	// a220 D1: 같은 ratchet level(HALF_RISK 이상)에서는 다음 목표를 같은 단계 안의 하위 단계로 비교함 —
+	// 1.0R 통과 · 엔진 밖 매도로 다음 목표만 앞으로 간 후보를 앞선 후보로 봄. NONE(래더 · RATCHET 시작 전)은
+	// 하위 단계를 보지 않고 0 을 돌려 호출자가 다음 라인 차이를 지금처럼 거부하게 둠.
+	if a.RatchetLevel == LevelNone {
 		return 0, nil
 	}
+	at, bt := strings.TrimSpace(a.NextTarget), strings.TrimSpace(b.NextTarget)
+	switch {
+	case at == bt:
+		return 0, nil
+	case at == "":
+		// 빈 다음 목표 = 마지막 라인 뒤라 값이 있는 목표보다 앞임.
+		return 1, nil
+	case bt == "":
+		return -1, nil
+	}
+	// 해석 불가 값은 오류 그대로 반환(fail-closed) — 호출자가 선택하지 않음.
+	return compareRecoveryDecimal(at, bt)
 }
 
 func sameRecoveryPolicy(a, b PolicyIdentity) bool {

@@ -1,0 +1,7 @@
+# 2026-12-02T02:41:04+09:00 — -tags tossos_testseams
+--- PASS: TestRealGoExecutionSnapshotRunsUnderSanitizedEnvironment (14.53s)
+--- PASS: TestTrimpathBuiltCollectorCompletesOfflineIdentityPreflightBeforeReader (54.75s)
+--- PASS: TestTrimpathBuiltCollectorProcessHoldsBeforeExternalReadOnMissingCache (57.76s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a112-mb-us-source	127.049s
+rc=0

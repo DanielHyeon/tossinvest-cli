@@ -1,0 +1,28 @@
+# 2026-12-02T02:45:11+09:00 git diff c261edb76 --stat -- '*.go' 'schemas/' (생산 · 시험 Go 모두, 작업 트리 포함)
+(빈 출력 = Go diff 0)
+# 바뀐 파일 전체
+.github/workflows/ci.yml
+docs/pm/generated/00-master-tracker.md
+docs/pm/generated/01-active-change-map.md
+docs/pm/generated/02-release-readiness.md
+docs/pm/portfolio/_registry.yaml
+docs/pm/portfolio/features/FEAT-TOS-001.yaml
+docs/pm/portfolio/stories/STORY-TOS-a213.yaml
+openspec/changes/a213-ci-green/.openspec.yaml
+openspec/changes/a213-ci-green/analysis/ast-evidence/realGoBinary.ast.json
+openspec/changes/a213-ci-green/analysis/ast-evidence/safeSourceGoDirectory.ast.json
+openspec/changes/a213-ci-green/analysis/ast-evidence/snapshotGoDistributionContext.ast.json
+openspec/changes/a213-ci-green/analysis/ci-logs/run-46699863759-excerpt.txt
+openspec/changes/a213-ci-green/analysis/ci-root-cause.md
+openspec/changes/a213-ci-green/analysis/verify/a112-three-seams.txt
+openspec/changes/a213-ci-green/analysis/verify/a112-three-untagged.txt
+openspec/changes/a213-ci-green/analysis/verify/go-diff.txt
+openspec/changes/a213-ci-green/analysis/verify/make-lint.txt
+openspec/changes/a213-ci-green/analysis/verify/make-sdd-check-ci.txt
+openspec/changes/a213-ci-green/analysis/verify/mode-bit-experiment.sh
+openspec/changes/a213-ci-green/analysis/verify/mode-bit-experiment.txt
+openspec/changes/a213-ci-green/analysis/verify/python-fstring.txt
+openspec/changes/a213-ci-green/base-commit.txt
+openspec/changes/a213-ci-green/proposal.md
+openspec/changes/a213-ci-green/review.md
+openspec/changes/a213-ci-green/tasks.md

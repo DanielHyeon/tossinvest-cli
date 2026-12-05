@@ -1,0 +1,54 @@
+{
+  "file": "internal/journal/adoption.go",
+  "source_sha256": "079cca30b4ad78500896e26339e162c660e1439cbd3f791aeac46e73255be7b0",
+  "package": "journal",
+  "function": "policyKindForID",
+  "signature": "policyKindForID(params=1, results=1)",
+  "start": {
+    "line": 469,
+    "column": 1
+  },
+  "end": {
+    "line": 474,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 470,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 471,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 473,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 470,
+        "column": 5
+      },
+      "text": "strings.TrimSpace"
+    }
+  ],
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}

@@ -1,0 +1,459 @@
+{
+ "head": "08bf2dd1e589ca7f5c8e1b7c0f45d1861378ac41",
+ "run": "^(TestA225|TestA087SubmitUsesOneChoice|TestA092ExitObserverGetsRecordOnly|TestA197|TestA129|TestA091|TestA221)",
+ "skip": "^TestA225EvidenceOpsQueries$",
+ "packages": [
+  "./internal/app/engine/"
+ ],
+ "mutants": [
+  {
+   "id": "M1",
+   "mutation": "확정 거절 검사 삭제",
+   "file": "internal/app/engine/a225_sellable_cap.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA225RefusalsOutsideTheOpenConditionReadNothing",
+    "TestA225TheQueueOpensOnlyOnAProtectiveDispatchRejection"
+   ],
+   "evidence": [
+    "a225_sellable_cap_internal_test.go:51: stop not dispatched with that reason: opens = true, want false",
+    "a225_sellable_cap_internal_test.go:51: stop in doubt: opens = true, want false",
+    "a225_sellable_cap_test.go:452: cycle placed=[005930 sell x10] rejected_total=0 reads_total=1 err=<nil>",
+    "a225_sellable_cap_test.go:453: cycle placed=[005930 sell x6] rejected_total=0 reads_total=1 err=<nil>",
+    "a225_sellable_cap_test.go:455: reads = 1, want none outside the open condition"
+   ]
+  },
+  {
+   "id": "M2",
+   "mutation": "사유 일치 → 불일치(인증 · 반대 미체결 사유에 열림)",
+   "file": "internal/app/engine/a225_sellable_cap.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease",
+    "TestA129GAFailingOrPanickingLoggerDoesNotStopTheExit",
+    "TestA225TheQueueOpensOnlyOnAProtectiveDispatchRejection"
+   ],
+   "evidence": [
+    "a225_sellable_cap_internal_test.go:51: stop refused by the broker: opens = false, want true",
+    "a225_sellable_cap_internal_test.go:51: stop refused for an opposite order: opens = true, want false",
+    "a225_sellable_cap_internal_test.go:51: stop refused for funding: opens = true, want false",
+    "a225_sellable_cap_internal_test.go:51: ladder stop refused by the broker: opens = false, want true",
+    "a225_sellable_cap_internal_test.go:51: stop refused for auth: opens = true, want false",
+    "a225_sellable_cap_internal_test.go:51: stop refused for consent: opens = true, want false",
+    "a129_exit_order_log_test.go:434: exit-order lines = 2, want exactly one: {\"time\":\"2026-03-30T01:00:05Z\",\"level\":\"WARN\",\"msg\":\"exit.proposal_capped\",\"event\":\"exit.proposal_capped\",\"subject\":\"exit\",\"severity\":\"normal\",\"origin\":\"exit\",\"stage\":\"a225_sellable_read_failed\",\"position_id\":\"pos-[redacted]\",\"symbol\":\"005930\",\"detail\":\"the sellable quantity could not be read within 1.5 s; the next stop goes out at the judged quantity\"}"
+   ]
+  },
+  {
+   "id": "M3a",
+   "mutation": "열 조건의 isProtective 제거(익절 거절에 열림)",
+   "file": "internal/app/engine/a225_sellable_cap.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA225TheQueueOpensOnlyOnAProtectiveDispatchRejection"
+   ],
+   "evidence": [
+    "a225_sellable_cap_internal_test.go:51: take profit refused by the broker: opens = true, want false"
+   ]
+  },
+  {
+   "id": "M3b",
+   "mutation": "상한의 isProtective 제거(익절에 상한)",
+   "file": "internal/app/engine/a225_sellable_cap.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA225ATakeProfitConsumesTheMemoryButIsNotCapped"
+   ],
+   "evidence": [
+    "a225_sellable_cap_internal_test.go:84: take profit = 6 capped=true, want 10 uncapped"
+   ]
+  },
+  {
+   "id": "M4",
+   "mutation": "min 삭제 — 매도가능 ≥ 판정 수량이어도 판독값 그대로",
+   "file": "internal/app/engine/a225_sellable_cap.go",
+   "verdict": "BUILD_FAILED",
+   "failed_tests": [],
+   "evidence": [
+    "FAIL\tgithub.com/JungHoonGhae/tossinvest-cli/internal/app/engine [build failed]",
+    "# github.com/JungHoonGhae/tossinvest-cli/internal/app/engine [github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.test]"
+   ]
+  },
+  {
+   "id": "M5",
+   "mutation": "1 ≤ 하한 삭제(0 을 기억 — 0 주 억제)",
+   "file": "internal/app/engine/a225_sellable_cap.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA225TheCapOnlyLowersAndNeverZeroes"
+   ],
+   "evidence": [
+    "a225_sellable_cap_test.go:324: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>",
+    "a225_sellable_cap_test.go:325: cycle placed=[] rejected_total=1 reads_total=1 err=<nil>",
+    "a225_sellable_cap_test.go:325: c2 placed = [], want [005930 sell x10]",
+    "a225_sellable_cap_test.go:324: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>",
+    "a225_sellable_cap_test.go:325: cycle placed=[] rejected_total=1 reads_total=1 err=<nil>",
+    "a225_sellable_cap_test.go:325: c2 placed = [], want [005930 sell x10]"
+   ]
+  },
+  {
+   "id": "M6",
+   "mutation": "floor 삭제(소수 판독값을 그대로 — 문자열화에서 반올림)",
+   "file": "internal/app/engine/a225_sellable_cap.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA225TheCapOnlyLowersAndNeverZeroes"
+   ],
+   "evidence": [
+    "a225_sellable_cap_test.go:324: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>",
+    "a225_sellable_cap_test.go:325: cycle placed=[005930 sell x6] rejected_total=1 reads_total=1 err=<nil>",
+    "a225_sellable_cap_test.go:325: c2 placed = [005930 sell x6], want [005930 sell x5]",
+    "a225_sellable_cap_test.go:324: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>",
+    "a225_sellable_cap_test.go:325: cycle placed=[005930 sell x10] rejected_total=2 reads_total=1 err=<nil>",
+    "a225_sellable_cap_test.go:325: c2 placed = [005930 sell x10], want [005930 sell x9]"
+   ]
+  },
+  {
+   "id": "M7",
+   "mutation": "10 초 낡음 검사 삭제",
+   "file": "internal/app/engine/a225_sellable_cap.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA225AMemoryOlderThanTenSecondsIsNotUsed",
+    "TestA225FreshnessIsMeasuredFromTheReadRequest",
+    "TestA225TheCapKeepsTheJudgedQuantityOutsideItsRule"
+   ],
+   "evidence": [
+    "a225_sellable_cap_internal_test.go:108: older than ten seconds: submit = 6 capped=true, want 10 uncapped",
+    "a225_sellable_cap_test.go:382: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>",
+    "a225_sellable_cap_test.go:383: cycle placed=[005930 sell x6] rejected_total=1 reads_total=1 err=<nil>",
+    "a225_sellable_cap_test.go:383: c2 placed = [005930 sell x6], want [005930 sell x10]",
+    "a225_sellable_cap_test.go:399: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>",
+    "a225_sellable_cap_test.go:400: cycle placed=[005930 sell x6] rejected_total=1 reads_total=1 err=<nil>",
+    "a225_sellable_cap_test.go:400: c2 placed = [005930 sell x6], want [005930 sell x10]"
+   ]
+  },
+  {
+   "id": "M8",
+   "mutation": "세대 검사 삭제",
+   "file": "internal/app/engine/a225_sellable_cap.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA225TheCapKeepsTheJudgedQuantityOutsideItsRule"
+   ],
+   "evidence": [
+    "a225_sellable_cap_internal_test.go:108: another generation: submit = 6 capped=true, want 10 uncapped"
+   ]
+  },
+  {
+   "id": "M10",
+   "mutation": "한 번 쓰기 삭제(submit 이 기억을 지우지 않음)",
+   "file": "internal/app/engine/a225_sellable_cap.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA225ATakeProfitConsumesTheMemoryButIsNotCapped",
+    "TestA225TheCapKeepsTheJudgedQuantityOutsideItsRule",
+    "TestA225TheCapUsesTheMemoryOnce"
+   ],
+   "evidence": [
+    "a225_sellable_cap_internal_test.go:76: second submit = 6 capped=true, want the judged 10",
+    "a225_sellable_cap_internal_test.go:87: the take-profit submit left the memory for a later stop",
+    "a225_sellable_cap_internal_test.go:111: older than ten seconds: the memory survived the submit",
+    "a225_sellable_cap_internal_test.go:111: sellable equals judged: the memory survived the submit",
+    "a225_sellable_cap_internal_test.go:111: sellable above judged: the memory survived the submit",
+    "a225_sellable_cap_internal_test.go:111: another generation: the memory survived the submit",
+    "a225_sellable_cap_internal_test.go:111: the confirmed floor applies: the memory survived the submit"
+   ]
+  },
+  {
+   "id": "M11",
+   "mutation": "판독 전 원장 재확인 삭제",
+   "file": "internal/app/engine/a225_sellable_cap.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA225APositionClosedBeforeItsTurnIsNotRead"
+   ],
+   "evidence": [
+    "a225_sellable_cap_test.go:422: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>",
+    "a225_sellable_cap_test.go:424: reads = 1, want none for a position closed before its turn"
+   ]
+  },
+  {
+   "id": "M12",
+   "mutation": "주기당 한 포지션 → 대기열 전부 판독",
+   "file": "internal/app/engine/a225_sellable_cap.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA225OneReadPerCycleAcrossRefusedPositions"
+   ],
+   "evidence": [
+    "a225_sellable_cap_test.go:469: cycle placed=[000660 sell x10 005930 sell x10] rejected_total=2 reads_total=2 err=<nil>",
+    "a225_sellable_cap_test.go:471: reads after two refusals = 2, want one per cycle"
+   ]
+  },
+  {
+   "id": "M13",
+   "mutation": "재판독 간격(10 초) 삭제",
+   "file": "internal/app/engine/a225_sellable_cap.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA225AFailedReadLeavesTheNextStopWhole",
+    "TestA225AMissingOrPanickingReaderIsAFailedRead",
+    "TestA225AResubmissionBeforeTheReadClearsTheQueue"
+   ],
+   "evidence": [
+    "a225_sellable_cap_test.go:339: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>",
+    "a225_sellable_cap_test.go:340: cycle placed=[005930 sell x10] rejected_total=2 reads_total=2 err=<nil>",
+    "a225_sellable_cap_test.go:342: reads = 2 read-failed lines = 1, want 1 and 1",
+    "a225_sellable_cap_test.go:505: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>",
+    "a225_sellable_cap_test.go:507: cycle placed=[005930 sell x6] rejected_total=2 reads_total=2 err=<nil>",
+    "a225_sellable_cap_test.go:509: reads after c2 = 2, want 1 (the re-read gap is 10 s)",
+    "a225_sellable_cap_test.go:600: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>",
+    "a225_sellable_cap_test.go:601: cycle placed=[005930 sell x10] rejected_total=2 reads_total=2 err=<nil>"
+   ]
+  },
+  {
+   "id": "M14",
+   "mutation": "a197 판독 주기 건너뛰기 삭제",
+   "file": "internal/app/engine/a225_sellable_cap.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA225AnA197ReadCycleDefersTheSellableRead"
+   ],
+   "evidence": [
+    "a225_sellable_cap_test.go:489: cycle placed=[000660 sell x10 005930 sell x10] rejected_total=2 reads_total=1 err=<nil>",
+    "a225_sellable_cap_test.go:491: a197 reads = 1 a225 reads = 1, want a197 to read and a225 to wait"
+   ]
+  },
+  {
+   "id": "M15",
+   "mutation": "판독을 submit 거절 갈래 안으로(판정 경로 브로커 호출)",
+   "file": "internal/app/engine/exitloop.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA225ALedgerSellRefusalGoesOutWithinSellableNextCycle",
+    "TestA225AMemoryOlderThanTenSecondsIsNotUsed",
+    "TestA225AResubmissionBeforeTheReadClearsTheQueue",
+    "TestA225AStopRefusedOverAnAppSellGoesOutWithinSellableNextCycle",
+    "TestA225AnA197ReadCycleDefersTheSellableRead",
+    "TestA225OneReadPerCycleAcrossRefusedPositions",
+    "TestA225TheCapOnlyLowersAndNeverZeroes",
+    "TestA225TheStageRunsWithoutTheExitOrderLog"
+   ],
+   "evidence": [
+    "a225_evidence_probe_test.go:204: cycle=1 placed=[005930 sell x10] rejected_total=1 reads=1 err=<nil> pending=\"\"",
+    "a225_evidence_probe_test.go:204: cycle=2 placed=[005930 sell x10] rejected_total=2 reads=1 err=<nil> pending=\"\"",
+    "a225_evidence_probe_test.go:206: cycle 2 placed = [005930 sell x10], want [005930 sell x6]",
+    "a225_sellable_cap_test.go:268: cycle placed=[999217 sell x10] rejected_total=1 reads_total=1 err=<nil>",
+    "a225_sellable_cap_test.go:272: cycle placed=[999217 sell x10] rejected_total=2 reads_total=1 err=<nil>",
+    "a225_sellable_cap_test.go:272: c2 placed = [999217 sell x10], want [999217 sell x6]",
+    "a225_sellable_cap_test.go:324: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>",
+    "a225_sellable_cap_test.go:325: cycle placed=[005930 sell x10] rejected_total=2 reads_total=1 err=<nil>"
+   ]
+  },
+  {
+   "id": "M16",
+   "mutation": "상한을 IssueReduction 뒤로",
+   "file": "internal/app/engine/exitloop.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA225AStopRefusedOverAnAppSellGoesOutWithinSellableNextCycle",
+    "TestA225TheCapSitsAfterTheFloorAndBeforeTheGuardian"
+   ],
+   "evidence": [
+    "a225_sellable_cap_internal_test.go:167: applyFloor=/tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/a225-impl/mutcopy-3136955/internal/app/engine/exitloop.go:1598:47 cap=/tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/a225-impl/mutcopy-3136955/internal/app/engine/exitloop.go:1636:27 line=/tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/a225-impl/mutcopy-3136955/internal/app/engine/exitloop.go:1605:10 guardian=/tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/a225-impl/mutcopy-3136955/internal/app/engine/exitloop.go:1616:17; the cap goes after the floor and before the order line and the Guardian",
+    "a225_sellable_cap_test.go:268: cycle placed=[999217 sell x10] rejected_total=1 reads_total=1 err=<nil>",
+    "a225_sellable_cap_test.go:272: cycle placed=[999217 sell x6] rejected_total=1 reads_total=1 err=<nil>",
+    "a225_sellable_cap_test.go:280: a129 order lines for the capped 6-share stop marked capped = 0, want 1"
+   ]
+  },
+  {
+   "id": "M17",
+   "mutation": "단계를 로거 조기 반환 뒤로",
+   "file": "internal/app/engine/exit_order_log.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA225ALedgerSellRefusalGoesOutWithinSellableNextCycle",
+    "TestA225TheStageRunsAfterA197AndBeforeTheLoggerReturn",
+    "TestA225TheStageRunsWithoutTheExitOrderLog"
+   ],
+   "evidence": [
+    "a225_sellable_cap_internal_test.go:198: queue read=/tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/a225-impl/mutcopy-3136955/internal/app/engine/exit_order_log.go:237:15 a197=/tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/a225-impl/mutcopy-3136955/internal/app/engine/exit_order_log.go:239:2 a225=/tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/a225-impl/mutcopy-3136955/internal/app/engine/exit_order_log.go:245:2 early return=/tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/a225-impl/mutcopy-3136955/internal/app/engine/exit_order_log.go:242:2; want queue read < a197 < a225 < the logger return",
+    "a225_evidence_probe_test.go:204: cycle=1 placed=[005930 sell x10] rejected_total=1 reads=0 err=<nil> pending=\"\"",
+    "a225_evidence_probe_test.go:204: cycle=2 placed=[005930 sell x10] rejected_total=2 reads=0 err=<nil> pending=\"\"",
+    "a225_evidence_probe_test.go:206: cycle 2 placed = [005930 sell x10], want [005930 sell x6]",
+    "a225_sellable_cap_test.go:581: cycle placed=[005930 sell x10] rejected_total=1 reads_total=0 err=<nil>",
+    "a225_sellable_cap_test.go:582: cycle placed=[005930 sell x10] rejected_total=2 reads_total=0 err=<nil>",
+    "a225_sellable_cap_test.go:582: c2 placed = [005930 sell x10], want [005930 sell x6]"
+   ]
+  },
+  {
+   "id": "M18",
+   "mutation": "공유 retrier 사용(exit 기록 전용 사본 대신)",
+   "file": "internal/app/engine/exitwiring.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA092ExitObserverGetsRecordOnlyAlertPaths",
+    "TestA225ProductionWiringFillsTheSellableReader"
+   ],
+   "evidence": [
+    "a092_exit_record_only_wiring_test.go:53: the exit loop shares the engine Retrier — a record-only announcer on it would change every other consumer",
+    "a225_sellable_cap_test.go:572: the sellable read would ride the shared retrier — the exit goroutine must use its record-only copy"
+   ]
+  },
+  {
+   "id": "M19a",
+   "mutation": "판독 시한 삭제",
+   "file": "internal/app/engine/a225_sellable_cap.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA225TheReadGoesThroughTheRetrierUnderADeadline",
+    "TestA225TheReadIsCutWithinItsDeadline"
+   ],
+   "evidence": [
+    "a225_sellable_cap_internal_test.go:233: /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/a225-impl/mutcopy-3136955/internal/app/engine/a225_sellable_cap.go:211:1: Retrier.Query=true deadline=false reads outside the retrier=0",
+    "a225_sellable_cap_test.go:352: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>",
+    "a225_sellable_cap_test.go:354: the cycle with a blocked sellable read took 8.063505915s, want it cut at the 1.5 s deadline"
+   ]
+  },
+  {
+   "id": "M19b",
+   "mutation": "판독 시한 확대(1.5 s → 8 s)",
+   "file": "internal/app/engine/a225_sellable_cap.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA225TheReadGoesThroughTheRetrierUnderADeadline",
+    "TestA225TheReadIsCutWithinItsDeadline"
+   ],
+   "evidence": [
+    "a225_sellable_cap_internal_test.go:236: sellableReadTimeout = 8s, want 1.5 s (design D2 safety condition)",
+    "a225_sellable_cap_test.go:352: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>",
+    "a225_sellable_cap_test.go:354: the cycle with a blocked sellable read took 8.033366257s, want it cut at the 1.5 s deadline"
+   ]
+  },
+  {
+   "id": "M20a",
+   "mutation": "신선도 기준을 판독 완료 시각으로",
+   "file": "internal/app/engine/a225_sellable_cap.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA225FreshnessIsMeasuredFromTheReadRequest"
+   ],
+   "evidence": [
+    "a225_sellable_cap_test.go:399: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>",
+    "a225_sellable_cap_test.go:400: cycle placed=[005930 sell x6] rejected_total=1 reads_total=1 err=<nil>",
+    "a225_sellable_cap_test.go:400: c2 placed = [005930 sell x6], want [005930 sell x10]"
+   ]
+  },
+  {
+   "id": "M20b",
+   "mutation": "신선도 기준을 FetchedAt 으로",
+   "file": "internal/app/engine/a225_sellable_cap.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA225FreshnessIsMeasuredFromTheReadRequest"
+   ],
+   "evidence": [
+    "a225_sellable_cap_test.go:399: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>",
+    "a225_sellable_cap_test.go:400: cycle placed=[005930 sell x6] rejected_total=1 reads_total=1 err=<nil>",
+    "a225_sellable_cap_test.go:400: c2 placed = [005930 sell x6], want [005930 sell x10]"
+   ]
+  },
+  {
+   "id": "M21",
+   "mutation": "단계 recover 삭제",
+   "file": "internal/app/engine/a225_sellable_cap.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA225AMissingOrPanickingReaderIsAFailedRead"
+   ],
+   "evidence": []
+  },
+  {
+   "id": "M22",
+   "mutation": "다음 주기 검사 삭제(단계 앞 기억 정리 삭제)",
+   "file": "internal/app/engine/a225_sellable_cap.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA225AMemoryNotUsedInTheNextCycleExpires"
+   ],
+   "evidence": [
+    "a225_sellable_cap_test.go:369: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>",
+    "a225_sellable_cap_test.go:370: cycle placed=[] rejected_total=1 reads_total=1 err=<nil>",
+    "a225_sellable_cap_test.go:372: expired lines = 0, want 1"
+   ]
+  },
+  {
+   "id": "M23",
+   "mutation": "확정 하한 적용 제출에도 a225 상한 사용",
+   "file": "internal/app/engine/a225_sellable_cap.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA225TheCapKeepsTheJudgedQuantityOutsideItsRule",
+    "TestA225TheConfirmedFloorWinsOverTheSellableCap"
+   ],
+   "evidence": [
+    "a225_sellable_cap_internal_test.go:108: the confirmed floor applies: submit = 6 capped=true, want 10 uncapped",
+    "a225_sellable_cap_internal_test.go:117: floor-capped submit = 6 capped=true, want 8 capped as the floor left it",
+    "a225_sellable_cap_test.go:530: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>",
+    "a225_sellable_cap_test.go:532: cycle placed=[005930 sell x6] rejected_total=1 reads_total=1 err=<nil>",
+    "a225_sellable_cap_test.go:532: c2 placed = [005930 sell x6], want [005930 sell x10]",
+    "a225_sellable_cap_test.go:530: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>",
+    "a225_sellable_cap_test.go:532: cycle placed=[005930 sell x6] rejected_total=1 reads_total=1 err=<nil>",
+    "a225_sellable_cap_test.go:532: c2 placed = [005930 sell x6], want [005930 sell x8]"
+   ]
+  },
+  {
+   "id": "M24",
+   "mutation": "submit 재도달 시 대기열 지움 삭제",
+   "file": "internal/app/engine/a225_sellable_cap.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA225AResubmissionBeforeTheReadClearsTheQueue"
+   ],
+   "evidence": [
+    "a225_sellable_cap_test.go:505: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>",
+    "a225_sellable_cap_test.go:507: cycle placed=[005930 sell x6] rejected_total=2 reads_total=1 err=<nil>",
+    "a225_sellable_cap_test.go:512: cycle placed=[005930 sell x10] rejected_total=2 reads_total=2 err=<nil>",
+    "a225_sellable_cap_test.go:514: reads after c3 = 2, want 1 (the accepted resubmission cleared the queue)"
+   ]
+  },
+  {
+   "id": "N1",
+   "mutation": "상한 제출의 capped 표시 삭제(a129 줄 · 확정 로그)",
+   "file": "internal/app/engine/a225_sellable_cap.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA225AStopRefusedOverAnAppSellGoesOutWithinSellableNextCycle",
+    "TestA225TheCapUsesTheMemoryOnce"
+   ],
+   "evidence": [
+    "a225_sellable_cap_internal_test.go:73: first submit = 6 capped=false, want 6 capped",
+    "a225_sellable_cap_test.go:268: cycle placed=[999217 sell x10] rejected_total=1 reads_total=1 err=<nil>",
+    "a225_sellable_cap_test.go:272: cycle placed=[999217 sell x6] rejected_total=1 reads_total=1 err=<nil>",
+    "a225_sellable_cap_test.go:280: a129 order lines for the capped 6-share stop marked capped = 0, want 1"
+   ]
+  },
+  {
+   "id": "N2",
+   "mutation": "가장 오래 안 읽은 것 먼저 → 대기열 첫 항목",
+   "file": "internal/app/engine/a225_sellable_cap.go",
+   "verdict": "SURVIVED",
+   "failed_tests": [],
+   "evidence": []
+  },
+  {
+   "id": "N3",
+   "mutation": "applyFloor 의 「하한 ≥ 수량」 갈래가 applies=false 를 돌려줌",
+   "file": "internal/app/engine/exitloop.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA225TheConfirmedFloorWinsOverTheSellableCap"
+   ],
+   "evidence": [
+    "a225_sellable_cap_test.go:530: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>",
+    "a225_sellable_cap_test.go:532: cycle placed=[005930 sell x6] rejected_total=1 reads_total=1 err=<nil>",
+    "a225_sellable_cap_test.go:532: c2 placed = [005930 sell x6], want [005930 sell x10]"
+   ]
+  }
+ ]
+}

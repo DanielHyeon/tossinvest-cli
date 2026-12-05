@@ -1,0 +1,5 @@
+# 재현: 저장소 go.mod · go.sum 을 빈 디렉터리에 복사해 module 이름만 a218probe 로 바꾸고 이 파일을 probe/main.go 로 둔 뒤
+#   GOFLAGS='-trimpath -mod=mod' GOPROXY=off GOWORK=off go run ./probe   (go1.26.5 linux/amd64, modernc.org/sqlite v1.54.0, 2026-12-03 두 번째 실행)
+BeginTx deadline=250ms elapsed=4.705s err=database is locked (5) (SQLITE_BUSY)
+BeginTx deadline=1s elapsed=4.456s err=database is locked (5) (SQLITE_BUSY)
+BeginTx (잠금 해제 뒤) elapsed=0s err=<nil>

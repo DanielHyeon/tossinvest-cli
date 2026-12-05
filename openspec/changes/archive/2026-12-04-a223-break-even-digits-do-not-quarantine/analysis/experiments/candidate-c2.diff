@@ -1,0 +1,19 @@
+--- a/internal/app/engine/exitloop.go
++++ b/internal/app/engine/exitloop.go
+@@ -1096,7 +1096,15 @@
+ 	if quantity == "" || isZeroQuantity(quantity) {
+ 		return "", fmt.Errorf("position %s holds no quantity to price a break-even against", m.position.ID)
+ 	}
+-	return o.opts.Costs.BreakEvenSellPrice(m.state.EntryPrice, quantity, market)
++	// a223 후보 c2: 같은 세대 · 같은 진입가의 저장 RATCHET 평가 입력에 본전이 있으면 그 문자열을 다시 씀(세대 안 본전 고정),
++	// 없으면(첫 판정 · LADDER) 수량 무관 본전 BreakEvenSellPrice(entry, "1", market).
++	if s := m.state.Snapshot.Snapshot; s != nil && s.RecoveryPolicy.Ratchet != nil &&
++		s.Line.PositionGeneration == m.position.InstanceSeq && s.Line.EntryPrice == m.state.EntryPrice {
++		if be := strings.TrimSpace(s.RecoveryPolicy.Ratchet.Evaluation.Input.RealBreakeven); be != "" {
++			return be, nil
++		}
++	}
++	return o.opts.Costs.BreakEvenSellPrice(m.state.EntryPrice, "1", market)
+ }
+ 
+ func (o *ExitObserver) judgeRatchet(ctx context.Context, m managed, quote observedQuote,

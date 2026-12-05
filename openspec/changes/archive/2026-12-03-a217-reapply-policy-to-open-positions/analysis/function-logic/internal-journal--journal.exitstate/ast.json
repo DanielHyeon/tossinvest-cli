@@ -1,0 +1,63 @@
+{
+  "file": "internal/journal/apply_hook.go",
+  "source_sha256": "7673c93c0d021fe31417423f52c9483dc38d45e976364880734cd0bbd6bc1a1c",
+  "package": "journal",
+  "function": "ExitState",
+  "receiver": "Journal",
+  "signature": "Journal.ExitState(params=2, results=2)",
+  "start": {
+    "line": 620,
+    "column": 1
+  },
+  "end": {
+    "line": 625,
+    "column": 2
+  },
+  "branches": null,
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 624,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 622,
+        "column": 17
+      },
+      "text": "scanVersionedExitStateResult"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 622,
+        "column": 46
+      },
+      "text": "j.db.QueryRowContext"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 623,
+        "column": 56
+      },
+      "text": "strings.TrimSpace"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 622,
+        "column": 2
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

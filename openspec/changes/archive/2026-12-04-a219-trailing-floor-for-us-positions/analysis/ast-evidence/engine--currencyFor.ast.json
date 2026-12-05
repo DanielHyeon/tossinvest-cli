@@ -1,0 +1,62 @@
+{
+  "file": "internal/app/engine/exitloop.go",
+  "source_sha256": "98101ac0c7c18488776c260ff21f8601e04cb783c41ac814a43817888b60f881",
+  "package": "engine",
+  "function": "currencyFor",
+  "signature": "currencyFor(params=1, results=1)",
+  "start": {
+    "line": 2123,
+    "column": 1
+  },
+  "end": {
+    "line": 2128,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 2124,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 2125,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 2127,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 2124,
+        "column": 5
+      },
+      "text": "strings.EqualFold"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 2124,
+        "column": 23
+      },
+      "text": "strings.TrimSpace"
+    }
+  ],
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}

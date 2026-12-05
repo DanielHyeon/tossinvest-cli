@@ -11,18 +11,50 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # a112 시험은 보관된 a112 base-commit 이 HEAD 의 조상인지 git 으로 확인함(identity.go
+      # validateFrozenBaseWith). 기본 depth 1 클론에는 그 커밋이 없어 시험이 실패하므로 전체 이력을 받음.
       - name: Checkout
         uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
 
       - name: Set up Go
         uses: actions/setup-go@v6
         with:
           go-version-file: go.mod
 
+      # a112 시험(tools/a112-mb-us-source)은 PATH 첫 `go` 의 배포 루트와 그 아래 디렉터리 ·
+      # 파일에 그룹 · 기타 쓰기 비트가 있으면 거절함(a112 의 safeSourceGoDirectory). setup-go 의
+      # tool cache 배포가 그 조건을 못 맞춰 main CI 가 100회 연속 실패했음. 가드는 그대로 두고
+      # 같은 배포를 root 소유 · 쓰기 금지 사본으로 옮겨 PATH 앞에 둠(로컬 /usr/local/go 와 같은 모양).
+      - name: Put a root-owned, non-writable Go copy first on PATH
+        run: |
+          stat -c 'setup-go GOROOT: %U %a %n' "$(go env GOROOT)"
+          sudo cp -a "$(go env GOROOT)" /usr/local/go-ci
+          sudo chown -R root:root /usr/local/go-ci
+          sudo chmod -R go-w /usr/local/go-ci
+          echo /usr/local/go-ci/bin >> "$GITHUB_PATH"
+
+      # 위 단계의 전제를 run 로그에 남기는 진단(GITHUB_PATH 는 다음 단계부터 적용됨).
+      - name: Show the Go distribution the tests will select
+        run: |
+          command -v go
+          go env GOROOT GOTOOLCHAIN
+          stat -c '%U %a %n' "$(go env GOROOT)"
+          # PATH 실수가 a112 가드 실패로 위장하지 않도록 여기서 먼저 끊음
+          test "$(command -v go)" = /usr/local/go-ci/bin/go || { echo "::error::PATH 첫 go 가 /usr/local/go-ci/bin/go 가 아님: $(command -v go)"; exit 1; }
+          test "$(go env GOROOT)" = /usr/local/go-ci || { echo "::error::GOROOT 가 /usr/local/go-ci 가 아님: $(go env GOROOT)"; exit 1; }
+
+      # a112 시험은 GOPROXY=off 로 `go mod verify` 를 돌려 go.mod 의 모든 모듈이 캐시에 있기를 요구함
+      # (identity.go verifyOfflineModuleClosure). `go test ./...` 는 linux 패키지를 안 주는 모듈
+      # (coninput · mousetrap 등)을 받지 않으므로, 빈 캐시 러너에서는 먼저 전부 받아 둠.
+      - name: Download every module in go.mod
+        run: go mod download
+
       - name: Set up Python
         uses: actions/setup-python@v6
         with:
-          python-version: "3.11"
+          python-version: "3.12"
 
       # `make test`, not a bare `go test`: the target owns the timeout, and
       # internal/journal already runs past Go's 600s per-package default (a084).
@@ -55,13 +87,45 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # a112 시험은 보관된 a112 base-commit 이 HEAD 의 조상인지 git 으로 확인함(identity.go
+      # validateFrozenBaseWith). 기본 depth 1 클론에는 그 커밋이 없어 시험이 실패하므로 전체 이력을 받음.
       - name: Checkout
         uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
 
       - name: Set up Go
         uses: actions/setup-go@v6
         with:
           go-version-file: go.mod
+
+      # a112 시험(tools/a112-mb-us-source)은 PATH 첫 `go` 의 배포 루트와 그 아래 디렉터리 ·
+      # 파일에 그룹 · 기타 쓰기 비트가 있으면 거절함(a112 의 safeSourceGoDirectory). setup-go 의
+      # tool cache 배포가 그 조건을 못 맞춰 main CI 가 100회 연속 실패했음. 가드는 그대로 두고
+      # 같은 배포를 root 소유 · 쓰기 금지 사본으로 옮겨 PATH 앞에 둠(로컬 /usr/local/go 와 같은 모양).
+      - name: Put a root-owned, non-writable Go copy first on PATH
+        run: |
+          stat -c 'setup-go GOROOT: %U %a %n' "$(go env GOROOT)"
+          sudo cp -a "$(go env GOROOT)" /usr/local/go-ci
+          sudo chown -R root:root /usr/local/go-ci
+          sudo chmod -R go-w /usr/local/go-ci
+          echo /usr/local/go-ci/bin >> "$GITHUB_PATH"
+
+      # 위 단계의 전제를 run 로그에 남기는 진단(GITHUB_PATH 는 다음 단계부터 적용됨).
+      - name: Show the Go distribution the tests will select
+        run: |
+          command -v go
+          go env GOROOT GOTOOLCHAIN
+          stat -c '%U %a %n' "$(go env GOROOT)"
+          # PATH 실수가 a112 가드 실패로 위장하지 않도록 여기서 먼저 끊음
+          test "$(command -v go)" = /usr/local/go-ci/bin/go || { echo "::error::PATH 첫 go 가 /usr/local/go-ci/bin/go 가 아님: $(command -v go)"; exit 1; }
+          test "$(go env GOROOT)" = /usr/local/go-ci || { echo "::error::GOROOT 가 /usr/local/go-ci 가 아님: $(go env GOROOT)"; exit 1; }
+
+      # a112 시험은 GOPROXY=off 로 `go mod verify` 를 돌려 go.mod 의 모든 모듈이 캐시에 있기를 요구함
+      # (identity.go verifyOfflineModuleClosure). `go test ./...` 는 linux 패키지를 안 주는 모듈
+      # (coninput · mousetrap 등)을 받지 않으므로, 빈 캐시 러너에서는 먼저 전부 받아 둠.
+      - name: Download every module in go.mod
+        run: go mod download
 
       # `make test-seams`, not a bare `go test -tags …`: 상한은 타깃이 갖는다.
       # 두 곳이 서로 다른 값을 말할 수 있으면 한 곳이 너무 많다 (주 job 과 같은 이유).
@@ -112,7 +176,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v6
         with:
-          python-version: "3.11"
+          python-version: "3.12"
 
       - name: Run portable SDD checks
         run: make sdd-check-ci
