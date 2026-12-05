@@ -268,7 +268,7 @@ v3 diff 의 추가 줄 전체를 다음 패턴으로 훑었다.
 
 ### P3-11 — 양성 대조 D 원문에 LAN 게이트웨이 · 인터페이스 이름이 남았다
 
-**자리**: `install/smoke.txt` 「양성 대조 D」 줄 `1.1.1.1 via 192.168.50.1 dev eno2 src <host> uid 1000`.
+**자리**: `install/smoke.txt` 「양성 대조 D」 줄 `1.1.1.1 via <gw> dev <nic> src <host> uid 1000`.
 
 **결함**: 호스트 주소는 `<host>` 로 가렸는데 게이트웨이 · NIC 이름은 남았다. 민감도는 낮다(사설 주소).
 

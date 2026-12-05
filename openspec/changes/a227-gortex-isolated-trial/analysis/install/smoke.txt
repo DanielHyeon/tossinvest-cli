@@ -162,7 +162,7 @@ A227 FD CHECK FAIL: fds=[0 1 2 ] stdio-sockets=1
 rc=97
 
 ### 양성 대조 D — 네트워크 단언의 구별력(패킷 0): 래퍼 밖에는 1.1.1.1 경로가 있음
-1.1.1.1 via 192.168.50.1 dev eno2 src <host> uid 1000 
+1.1.1.1 via <gw> dev <nic> src <host> uid 1000 
 
 ## log/tools-assert.txt
 ASSERT embedded-mode PASS stderr 「[gortex] no daemon available; embedded server indexing …」
