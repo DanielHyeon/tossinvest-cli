@@ -34,6 +34,19 @@ MUTATIONS = [
     ("--calibrate-x 도 compare 를 읽음", "        calibrate_x(j2, states)\n",
      "        j2, states = d2_add_compare(j2, states, D2_COMPARE_LEDGER, D2_COMPARE_STATES)\n        calibrate_x(j2, states)\n"),
     ("출처 요약 줄 제거", 'out(f"D2 입력 출처(창 안)', '(lambda s: None)(f"D2 입력 출처(창 안)'),
+    # 적대 리뷰(2026-12-06) 생존 변이 셋 + 새 집합 가드·시장별 요약
+    ("요약 창 거름 제거", "inside = [j for j in js if D2_START <= session_date(j) <= D2_END]", "inside = list(js)"),
+    ("요약 마지막 max→min", "(마지막 {max((d for x, d in ds if x == m)", "(마지막 {min((d for x, d in ds if x == m)"),
+    ("원장 가드 isfile→exists", GUARD, "((ledger, os.path.exists), (states_dir, os.path.isdir))"),
+    ("state 가드 isdir→exists", GUARD, "((ledger, os.path.isfile), (states_dir, os.path.exists))"),
+    ("가드 제거: 알 수 없는 state_rev", "    if odd:\n", "    if False:\n"),
+    ("알려진 집합에 None(없음) 허용", 'frozenset({"a128-s3", "initial-fields-v1"})', 'frozenset({"a128-s3", "initial-fields-v1", None})'),
+    ("알려진 집합에서 initial-fields-v1 뺌", 'frozenset({"a128-s3", "initial-fields-v1"})', 'frozenset({"a128-s3"})'),
+    ("판본 census 수집 제거", '            seen.add(r.get("state_rev"))\n', "            pass\n"),
+    ("d2_add_compare 가 seen 을 안 넘김", "state_rev=D2_COMPARE_STATE_REV, seen=seen)", "state_rev=D2_COMPARE_STATE_REV)"),
+    ("요약 시장 구분 제거(건수)", "{sum(1 for x, _ in ds if x == m)}개", "{len(ds)}개"),
+    ("요약 시장 구분 제거(마지막)", "(d for x, d in ds if x == m), default", "(d for x, d in ds), default"),
+    ("요약 고정 시장 목록 제거", 'sorted({"KR", "US"} | {x for x, _ in ds})', "sorted({x for x, _ in ds})"),
 ]
 
 

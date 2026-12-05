@@ -23,3 +23,9 @@ tools/a128-jev-shadow-probe/profile_eval.py:32:    loaded_states, unreadable = p
 Ran 3 tests in 0.002s
 
 OK
+## 재확인 — 적대 리뷰(2026-12-06) 수리 판(blob 1e43895a266f4c6698339f029c37bee846fe6be7), 측정 2026-12-06 KST
+# 사본 /tmp/claude-1000/a181-run2/prereg_eval.py, 원장 primary checkout 심링크(읽기 전용); legacy ledger.jsonl sha256 실행 전 = 후 = 726ccb9f…3d86
+--window in-sample stdout a4271a807f62a4114dda663e8b651c40f2e4e1f589c574a09a368808e3433157 stderr 0B (위 base·new 와 같음)
+--window out-of-sample stdout 390bc3fa54718b8e6eb76da23d6ffda4551d1143a3efa1b2761c1eeb028d539a stderr 0B (같음)
+--calibrate-x stdout 5f93e1ca1fd15b35e3c77a8250e0749e6bc4a537baa133fa6b475b7e39360ebd stderr 0B (같음)
+python3 -B -m unittest discover -s tools/a128-jev-shadow-probe -p test_profile_eval.py → Ran 3 tests, OK (load_ledger 새 인자 seen 은 기본값 None)

@@ -52,11 +52,12 @@ def parse_at(s: str) -> dt.datetime:
     return dt.datetime.fromisoformat(s.replace("Z", "+00:00"))
 
 
-def load_ledger(path: str, state_rev=None):
+def load_ledger(path: str, state_rev=None, seen=None):
     """J2 판단 행과 라벨 행을 읽음.
 
     state_rev 를 주면 그 입력 판본의 J2 행과 그 행의 라벨만 남김(compare 원장용 — 스냅숏마다 입력 프로필별로
     J2 를 한 행씩 쓰므로). 기본값 None 은 거르지 않는 기존 동작임(legacy 원장·다른 호출자).
+    seen(집합)을 주면 거르기 전 모든 J2 행의 state_rev 값(없으면 None)을 담음 — 원장을 두 번 읽지 않고 판본 census 를 하려는 것임.
 
     프로브가 지금도 덧붙이는 중이므로 마지막 줄이 잘려 있을 수 있음 — 마지막 줄의
     해석 실패만 건너뛰고 그 수를 셈. 중간 줄의 해석 실패는 원장 손상이므로 중단함.
@@ -75,6 +76,8 @@ def load_ledger(path: str, state_rev=None):
                 skipped += 1
                 continue
             raise
+        if seen is not None and r.get("kind") == "judgment" and r.get("question_id") == J2:
+            seen.add(r.get("state_rev"))
         if (r.get("kind") == "judgment" and r.get("question_id") == J2
                 and (state_rev is None or r.get("state_rev") == state_rev)):
             j2.append({
@@ -387,6 +390,8 @@ D2_RECEIPTS = os.path.join(HERE, "d2-receipts")
 D2_COMPARE_LEDGER = os.path.join(HERE, "shadow-ledger-compare", "ledger.jsonl")
 D2_COMPARE_STATES = os.path.join(HERE, "shadow-ledger-compare", "states")
 D2_COMPARE_STATE_REV = "a128-s3"
+# compare J2 의 알려진 입력 판본(실측 2026-12-06: 이 둘뿐, state_rev 없는 행 0). 밖의 값(없음 포함)이 보이면 멈춤.
+D2_COMPARE_KNOWN_REVS = frozenset({"a128-s3", "initial-fields-v1"})
 
 
 def d2_bin(v):
@@ -553,13 +558,21 @@ def d2_load_receipts(root=D2_RECEIPTS):
 def d2_add_compare(j2, states, ledger, states_dir, out=print):
     """legacy J2·state 에 compare 원장의 a128-s3 J2 행과 그 행의 state 만 더해 돌려줌. 라벨은 D2 가 안 쓰므로 버림.
 
-    입력 이상은 전부 종료함 — legacy 만으로 조용히 집계하면 고치려는 결함(2026-10-30 에서 멈춤)이 그대로 재발하기 때문임.
-    a128-s3 행 0 도 종료함 — state_rev 이름이 바뀌면 같은 결함이 조용히 돌아오기 때문임.
+    종료하는 경우(조용한 대체가 고치려는 결함 — 2026-10-30 에서 멈춤 — 자체이므로):
+    compare 원장 파일·state 폴더 없음 / compare J2 에 알려진 판본(D2_COMPARE_KNOWN_REVS) 밖 state_rev(없음 포함) —
+    프로브가 판본 이름을 바꾸면 옛 a128-s3 행이 남아 0행 가드는 못 잡음 / a128-s3 J2 행 0 — 처음부터 그 판본이 없는 원장 /
+    같은 (market, UTC 세션 날짜) 가 두 출처에 있음.
+    state 미적재·읽기 실패는 종료하지 않고 세어 출처 줄에 밝힘(legacy 적재 관례와 같음).
     """
     for path, exists in ((ledger, os.path.isfile), (states_dir, os.path.isdir)):
         if not exists(path):
             sys.exit(f"D2 compare 입력 없음: {path} (legacy 만으로 집계하지 않음)")
-    cj2, _, skipped = load_ledger(ledger, state_rev=D2_COMPARE_STATE_REV)
+    seen = set()
+    cj2, _, skipped = load_ledger(ledger, state_rev=D2_COMPARE_STATE_REV, seen=seen)
+    odd = seen - D2_COMPARE_KNOWN_REVS
+    if odd:
+        sys.exit(f"D2 compare 원장에 알 수 없는 J2 state_rev {sorted(map(repr, odd))}: {ledger} "
+                 f"(알려진 것 {sorted(D2_COMPARE_KNOWN_REVS)} — 판본이 바뀌었으면 부록 A 부터 고칠 것)")
     if not cj2:
         sys.exit(f"D2 compare 원장에 state_rev={D2_COMPARE_STATE_REV} J2 행이 없음: {ledger}")
     digests = {j["digest"] for j in cj2}
@@ -576,7 +589,9 @@ def d2_add_compare(j2, states, ledger, states_dir, out=print):
     def summary(js):
         inside = [j for j in js if D2_START <= session_date(j) <= D2_END]
         ds = sessions(inside)
-        return f"J2 {len(inside)}건·시장-날짜 {len(ds)}개(마지막 {max((d for _, d in ds), default='-')})"
+        per = " / ".join(f"{m} 시장-날짜 {sum(1 for x, _ in ds if x == m)}개(마지막 {max((d for x, d in ds if x == m), default='-')})"
+                         for m in sorted({"KR", "US"} | {x for x, _ in ds}))
+        return f"J2 {len(inside)}건 · {per}"
 
     out(f"D2 입력 출처(창 안): legacy {summary(j2)}; compare(state_rev={D2_COMPARE_STATE_REV}) {summary(cj2)}; "
         f"compare state {len(cstates)}개(미적재 {len(digests) - len(cstates)}, 읽기 실패 {unreadable}), 잘린 마지막 줄 {skipped}")
