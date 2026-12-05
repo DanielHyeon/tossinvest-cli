@@ -1,3 +1,14 @@
-# HEAD f6025a208: openspec validate a231-a128-prior-daily-bar-excludes-today --strict
+# HEAD 06a64517b(+ review/tasks 편집): openspec validate a231-a128-prior-daily-bar-excludes-today --strict
 Change 'a231-a128-prior-daily-bar-excludes-today' is valid
+rc=0
+# openspec validate a128-jev-shadow-judgment-probe --strict (issues.md 편집)
+Change 'a128-jev-shadow-judgment-probe' is valid
+rc=0
+# python3 tools/pm/generate_master_tracker.py --check
+[pm] hierarchy and generated trackers are current
+rc=0
+# python3 tools/logic-map/check_analysis.py --change a231-a128-prior-daily-bar-excludes-today
+[logic-map] a231-a128-prior-daily-bar-excludes-today: base 6bd2f0e5e97d → working tree (no landed-commit.txt in HEAD) required 7 function(s) — judged at HEAD 06a64517beb8
+[logic-map] a231-a128-prior-daily-bar-excludes-today: the target is the working tree, so this window also holds 5 commit(s) that landed after the base and every existing function they changed is required here too — `--record-landing` cannot narrow it: the working tree has uncommitted changes to tracked files — commit them first, because a recorded landing points at a commit and step 5 would then never compare those edits
+[logic-map] a231-a128-prior-daily-bar-excludes-today: evidence complete or diff-proven exempt
 rc=0

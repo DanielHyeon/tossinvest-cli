@@ -13,3 +13,16 @@ M3 stateRev back to a128-s3: rc=1 CAUGHT; failing: TestStateRevMarksTheMidnightB
 M4 unknown zone is not named: rc=1 CAUGHT; failing: TestAssembleStateNamesAnUnplaceableDailyBoundary
 restored copy: rc=0
 caught 6/6
+
+# ---- 적대 리뷰 r1 반영 뒤 재실행 2026-12-06T06:15:57+09:00 (X1 추가 — 날짜는 UTC 로, 자정은 시장 시간대로)
+# copy of 06a64517beb81e41584ef1d043da575dabb7ed47 at /tmp/claude-1000/a231-mut-893261; cmd: GOCACHE=<copy>-gocache go test ./tools/a128-jev-shadow-probe/ -count=1
+control (no mutation): rc=0 ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a128-jev-shadow-probe	7.243s
+M1 daily boundary back to open (caller): rc=1 CAUGHT; failing: TestPriorDailyBarExcludesTodaysLocalMidnightBar, TestPriorDailyBarExcludesTodaysLocalMidnightBar/KR, TestPriorDailyBarExcludesTodaysLocalMidnightBar/US, TestPriorDailyBarExcludesTodaysLocalMidnightBar/KR_early_open, TestCycleUsesYesterdaysCloseWhenTodaysBarIsStampedAtLocalMidnight, TestCycleUsesYesterdaysCloseWhenTodaysBarIsStampedAtLocalMidnight/open_09:00_KST, TestCycleUsesYesterdaysCloseWhenTodaysBarIsStampedAtLocalMidnight/open_08:00_KST
+M1b index boundary back to open: rc=1 CAUGHT; failing: TestCycleUsesYesterdaysCloseWhenTodaysBarIsStampedAtLocalMidnight, TestCycleUsesYesterdaysCloseWhenTodaysBarIsStampedAtLocalMidnight/open_09:00_KST, TestCycleUsesYesterdaysCloseWhenTodaysBarIsStampedAtLocalMidnight/open_08:00_KST
+M2 day start in UTC: rc=1 CAUGHT; failing: TestLocalDayStartTakesTheDateInTheMarketZone, TestPriorDailyBarExcludesTodaysLocalMidnightBar, TestPriorDailyBarExcludesTodaysLocalMidnightBar/KR, TestCycleUsesYesterdaysCloseWhenTodaysBarIsStampedAtLocalMidnight, TestCycleUsesYesterdaysCloseWhenTodaysBarIsStampedAtLocalMidnight/open_09:00_KST
+M2b day start in the open value's own zone: rc=1 CAUGHT; failing: TestLocalDayStartTakesTheDateInTheMarketZone, TestPriorDailyBarExcludesTodaysLocalMidnightBar, TestPriorDailyBarExcludesTodaysLocalMidnightBar/KR
+X1 date taken in UTC, midnight in market zone (적대 리뷰 r1 F1): rc=1 CAUGHT; failing: TestPriorDailyBarExcludesTodaysLocalMidnightBar, TestPriorDailyBarExcludesTodaysLocalMidnightBar/KR_early_open, TestLocalDayStartTakesTheDateInTheMarketZone, TestCycleUsesYesterdaysCloseWhenTodaysBarIsStampedAtLocalMidnight, TestCycleUsesYesterdaysCloseWhenTodaysBarIsStampedAtLocalMidnight/open_08:00_KST
+M3 stateRev back to a128-s3: rc=1 CAUGHT; failing: TestStateRevMarksTheMidnightBoundary
+M4 unknown zone is not named: rc=1 CAUGHT; failing: TestAssembleStateNamesAnUnplaceableDailyBoundary
+restored copy: rc=0
+caught 7/7
