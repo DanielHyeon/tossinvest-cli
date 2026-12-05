@@ -29,7 +29,7 @@
 
 ## 2. 구현자 기록 (2026-12-05, tasks 1.1·2.1·3.1~3.5)
 
-- **1.1 병합 미완.** `git merge origin/main`(c9f95db0c) 이 생성물·Story 목록 끝 줄에서 충돌
+- **1.1 병합 미완 → 해소(병합 커밋 2b963181d, tasks 1.1 재시도 기록).** `git merge origin/main`(c9f95db0c) 이 생성물·Story 목록 끝 줄에서 충돌
   (`docs/pm/generated/01-active-change-map.md`, `02-release-readiness.md`, `docs/pm/portfolio/_registry.yaml`) →
   지시대로 `git merge --abort` 후 보고. 편집 대상 blob 은 base·main 에서 같아(tasks 1.1) 2.x·3.x 는 병합과 독립.
 - **2.1 AST 대조**(`analysis/ast-evidence/base-ast-enumeration.txt`, 대상 git 객체 f9bf92e57): design 주장과 일치.
@@ -58,7 +58,9 @@
   `analysis/mutation.out.txt`(집합 가드 변이 6개 CAUGHT).
 - **m1 (minor) — 수리.** 출처 줄을 시장별로: `J2 N건 · KR 시장-날짜 a개(마지막 …) / US 시장-날짜 b개(마지막 …)`(legacy 도 같은 꼴,
   KR·US 는 0 이어도 표시). `analysis/d2-source-counts.txt` 를 새 판(blob 1e43895a2)으로 실 원장에서 다시 만듦 — 출처 줄만.
-  새 줄이 드러낸 것: compare a128-s3 의 US 시장-날짜는 5개, 마지막 2026-11-06(KR 은 23개, 마지막 2026-12-04). 원인은 이 change 범위 밖이라 보지 않음.
+  새 줄이 드러낸 것: compare a128-s3 의 US 시장-날짜는 5개, 마지막 2026-11-06(KR 은 23개, 마지막 2026-12-04).
+  원인 기록은 a128 `tasks.md` 363행 「(US 타이머 disabled, 중지 시점 미확인)」 — 원인 조사는 이 change 범위 밖.
+  **판정 전 사람이 알아야 할 사실(gstack G4)**: D2 US 칸 표본은 legacy 10-23~10-30 + compare 11-02~11-06 뿐이다(US 시장-날짜 legacy 5 + compare 5).
 - **m2 (minor) — 수리.** `d2_add_compare` docstring 을 spec 범위(없음·알 수 없는 판본·0행·겹침)로 줄이고, state 미적재·읽기 실패는
   종료하지 않고 세어 출력한다고 적음. 동작 변경 없음.
 - **m3 (minor) — 수리.** 부록 A 머리를 「초안 2026-11-09 — 결정 기록은 저장소에서 확인 못 함 · 2026-12-05 사용자가 이 change 진행을 승인 ·
@@ -73,3 +75,40 @@
 
 불변 재확인(`analysis/invariance.out.txt` 끝 절): 수리 판에서 `--window in-sample`·`--window out-of-sample`·`--calibrate-x` stdout sha256 이
 편집 전 값과 같음, `test_profile_eval` 3/3 OK. 생산 Go diff 0.
+
+## 4. gstack 리뷰(2026-12-06) 처분
+
+Manager 처분대로 수리·기록. 증거는 `analysis/` 아래. 생산 Go diff 0.
+
+- **G1 — 수리.** 판본 집합 가드(census)와 겹침 가드를 D2 창 안 행(UTC 세션 날짜 `D2_START`~`D2_END`)으로 한정. 창 끝 뒤 프로브 행이
+  판본을 늘리거나 날짜가 겹쳐도 「창 끝 뒤 한 번 판정」이 멈추지 않음. 창 판정은 `d2_add_compare` 안 `in_d2`(d2_trades 와 같은 정의)
+  하나를 census·겹침·출처 줄이 같이 씀. `load_ledger(seen=…)` 는 이제 J2 행마다 `{at, state_rev}` 를 담는 목록(기본값 None 은 그대로).
+  종료 문구: 「D2 compare 원장의 D2 창(2026-10-23~2026-12-24) 안 J2 에 알 수 없는 state_rev … — 창 안 입력 판본이 바뀐 것이므로 부록 A 부터 고칠 것」,
+  겹침 문구에 「D2 창 안에서」. spec 요구 본문(254자·294자 — 500자 아래)·시나리오 둘을 「창 안」으로, 새 시나리오 「창 끝 뒤 행은 판정을 멈추지 않는다」,
+  부록 A 3항 맞춤. 시험: `g1_outside_window_odd_rev_does_not_stop`(창 끝 뒤 a128-s4·없는 state_rev → rc 0),
+  `g1_outside_window_overlap_does_not_stop`(창 끝 뒤 (KR, 12-28) 겹침 → rc 0); 창 안 대응(`f_unknown_state_rev`·`f_missing_state_rev`·`c_overlap`)은 종료 유지.
+- **G2 — 수리.** 출처 줄 `미적재` = digest 수 − 적재 수 − 읽기 실패(이중 계산 제거), 문구 「compare 잘린 마지막 줄」. 새 시나리오
+  `g2_source_line_counts_holes`(깨진 state 1·없는 state 1·잘린 마지막 줄 1) → 「compare state 4개(미적재 1, 읽기 실패 1), compare 잘린 마지막 줄 1」 단언.
+  상수 0 변이 셋·이중 계산 되돌림 변이 모두 CAUGHT.
+- **G3 — 기록.** design 위험 절과 부록 A 「데이터 경로 사실」: compare a128-s3 KR 10:00 회차 종목 수 2026-11-13 부터 30(사전등록 2절 「보통 30종목」) → 45
+  (a128 `review.md` 49행 `--pool 45` · 7,920 → 11,880, 88~90행 「KR 은 11-13 부터 풀 45」). 코드는 규칙대로, 모집단 크기가 창 중간에 바뀜을 판정 해석에서 알아야 함.
+  (Manager 지시의 `review.md:88` 은 이 worktree 에서 발견 항목이 88행에서 시작해 「풀 45」 문구는 90행.)
+- **G4 — 기록.** 3절 m1 의 US 정지 줄에 a128 `tasks.md` 363행 인용과 「D2 US 칸 표본 = legacy 10-23~10-30 + compare 11-02~11-06 뿐」을 판정 전 사실로 명시.
+- **G5 — 수리.** 부록 A 머리의 고정 시각을 「a181 이 main 에 착지한 병합 커밋 시각(그 전의 브랜치 수정 이력은 git log 로 남음)」으로. 부록 밖 본문 `-` 줄 0
+  (`git diff $(git merge-base HEAD origin/main) -- <사전등록>` 의 `^-[^-]` 0, 변경 hunk 는 `@@ -133,3 +133,28 @@` 하나 — 부록 자리).
+- **n6 — 기록.** design 위험 절: 겹침 가드는 판단 행 날짜만 보고 legacy state 폴더는 통째로 합쳐짐 — 고아 state 가 창 안 compare 날짜에 있으면 `d2_index` 가 고를 수 있음.
+  2026-12-06 읽기 전용 재측정: legacy state 23550개, 최대 `observed_at` 2026-10-30T18:50:00Z, 판단 행이 안 가리키는 state 0 → 현재 영향 없음.
+- **n7 — 수리.** 판본 가드가 `isinstance(str)` 검사 뒤 집합 포함을 보고, 낯선 값은 `repr` 로 모음 → list 같은 해시 불가 `state_rev` 도 경로·값 문구로 종료.
+  시험 `n7_unhashable_state_rev`(편집 전 `TypeError: unhashable type: 'list'`). 변이 「str 검사 제거」 CAUGHT.
+- **n8 — 수리.** `analysis/harness/mutate_prereg_eval.py` 의 `ROOT` 를 `git rev-parse --show-toplevel` 유도로(`ast-evidence/enumerate_prereg_eval.py` 방식).
+  이번 변이 실행이 그 판으로 돎(대상 경로 해석·실제 파일 sha256 불변 단언 통과). archive 로 폴더 깊이가 바뀌어도 대상 경로는 저장소 루트 기준.
+- **n9 — 수리.** Story yaml acceptance 에 창 안 알 수 없는 판본 종료·창 밖 행 비종료·시장별 출처 줄 반영, tasks 1.2 체크(이 문서 1절이 freeze 리뷰 기록),
+  2절 「1.1 병합 미완」 뒤에 해소(2b963181d) 표기.
+- **n10 — 변경 없음.** 성능(실 `--d2` 19.85 s · maxrss 2085244 KB, compare 원장 541449628 B 를 한 번 읽음)과 advisory 라벨 거름 지적은 처분대로 그대로 둠.
+
+증거:
+- RED `analysis/red3.out.txt`(HEAD 76adefb34 생산 코드 + 새 시험: g1 둘·g2·n7·e 문구 실패, rc 1).
+- GREEN `python3 -I -B prereg_eval.py --self-test` → `Self-test OK` rc 0(판 blob 1bbdc6a0e).
+- 불변 `analysis/invariance.out.txt` 끝 절: `--window in-sample` a4271a80…·`out-of-sample` 390bc3fa…·`--calibrate-x` 5f93e1ca… 편집 전과 같음, `test_profile_eval` 3/3 OK.
+- 변이 `analysis/mutation.out.txt`: 37개 생존 0, 무변이 대조 GREEN, 사본 `/tmp/claude-1000/a181-mut3/`. 넣지 않은 후보 3(동등 2 · 창 끝 경계 `<=`→`<` 는 12-24 픽스처가 없어 생략 1 — 파일 머리에 사유).
+- 출처 수 `analysis/d2-source-counts.txt`: 실 원장 `--d2` 1회 rc 0, 출처 줄만(수치는 앞 판과 같음 — 문구만 「compare 잘린 마지막 줄」).

@@ -16,7 +16,8 @@
       `generate_master_tracker.py` 재생성. 그 밖 충돌 0. 확인: tracker `--check` rc 0 · registry a181 1건 · FEAT-TOS-006 에 a181 유지 ·
       prereg_eval `--self-test` OK · `openspec validate --strict` valid · `origin/main...HEAD` Go diff 0 · stat 21 파일(a181 디렉터리 +
       PM 등록분 6 + a181 대상 편집 a128 `prereg_eval.py`·사전등록 md 2).
-- [ ] 1.2 `tasks.md`·`review.md` 추가, Manager freeze 리뷰(light, 최대 2라운드) 기록.
+- [x] 1.2 `tasks.md`·`review.md` 추가, Manager freeze 리뷰(light, 최대 2라운드) 기록.
+      → review.md 1절(2026-12-05, 1라운드 동결).
 
 ## 2. 근거 (주장 전)
 
@@ -48,7 +49,9 @@
 - [x] 4.1 별도 적대 리뷰 → 처분 기록.
       → review.md 3절(2026-12-06): M1·m1·m2·m3·n1·n2 전부 수리. RED `analysis/red2.out.txt` → GREEN `--self-test` OK →
       불변 sha256 3개 동일(`invariance.out.txt` 끝 절) → 변이 29개 생존 0(`mutation.out.txt`) → 출처 수 재생성(`d2-source-counts.txt`).
-- [ ] 4.2 gstack 리뷰 → 처분 기록.
+- [x] 4.2 gstack 리뷰 → 처분 기록.
+      → review.md 4절(2026-12-06): G1·G2·G5·n7·n8·n9 수리, G3·G4·n6 기록, n10 변경 없음. RED `analysis/red3.out.txt` → GREEN `--self-test` OK →
+      불변 sha256 3개 동일(`invariance.out.txt` 끝 절) → 변이 37개 생존 0(`mutation.out.txt`) → 출처 수 재생성(`d2-source-counts.txt`).
 - [ ] 4.3 Manager 독립 검증.
 - [ ] 4.4 Opus 종결: origin/main 병합 → tracker 재생성 → sdd-sync → loadavg 확인 → `make gate CHANGE=a181-d2-reads-compare-ledger`
       → gate 기록 → archive → Story/PM `--check` → `openspec validate --all` → push. **D2 판정 실행(12-24 창 끝 뒤) 전에 main 착지.**
