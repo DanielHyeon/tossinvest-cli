@@ -23,4 +23,4 @@
 
 - [x] 4.1 구현 적대 리뷰(별도 에이전트) → 처분 → gstack review → 처분, `review.md`. 변이 원장 · 다중 적대 리뷰 `not-applicable — 시험 전용, 게이트 판정 불변`. — 적대 · gstack 둘 다 blocker · major 0, minor A1 · G1 과 nit A2 · G2 · G3 · G4 처분은 `review.md` 「구현 리뷰 처분」.
 - [x] 4.2 Manager 독립 검증. — `review.md` 「Manager 독립 검증」(Go diff 1 파일, `-count=50` ok, `check_analysis.py` rc 0, strict valid).
-- [ ] 4.3 착지 기록(필요 시) → origin/main merge → 완료 게이트(사용자 승인 범위) → archive(`--skip-specs`) → Story 경로 · PM sync → `openspec validate --all` → push. Manager main 병합.
+- [x] 4.3 착지 기록(필요 시) → origin/main merge → 완료 게이트(사용자 승인 범위) → archive(`--skip-specs`) → Story 경로 · PM sync → `openspec validate --all` → push. Manager main 병합. — 착지 `4c0d9d63f`(`landed-commit.txt`, 커밋 `3a6b0c02b`), origin/main `c9f95db0c` 병합 `83ec6d2d6`; gate 판정은 gate ② 가 이 줄을 세므로 체크 뒤 실행하고 결과는 `review.md` 「완료 게이트」에 기록(Manager 승인 종결 gate).
