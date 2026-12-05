@@ -1,7 +1,9 @@
-# a227 하네스 자기 시험(design D3 · TestA227*) — 실행 2026-12-05T12:27:19+09:00, HEAD d2a217252, go version go1.26.5 linux/amd64
+# a227 하네스 자기 시험(design D3 · TestA227*) — 재실행 2026-12-05T19:31:10+09:00, HEAD 38de2e10d, go version go1.26.5 linux/amd64 — 구현 리뷰 r1 F4: 커밋본으로 갈아 끼움
+# 대상 파일 sha256: harness_test.go ff504d2c89b8b99694ddc007ceb2193d2b700234b91bf2653435ea42280aa66a · answers.go 07a872784d5edf1c00fe39ad1744f78fb05e855f1a491803e761efa2717770fa · main.go 8ae871e6370429020eba11af3a9515b45f966096cb6318afcc66a9013a3b66bd · mutate.sh 74e5eacc017f0d039ee506b429ba95affea26f6016b2ff7176e4de78e2bb466d
+# 커밋본과 같음: yes
 # 명령: GOCACHE=$ISO/gocache-host GOFLAGS=-mod=readonly GOPROXY=off GOTOOLCHAIN=local GOWORK=off CGO_ENABLED=0 TMPDIR=$ISO/tmp-host go test -count=1 -v ./openspec/changes/a227-gortex-isolated-trial/analysis/_harness/
 === RUN   TestA227StaticCall
---- PASS: TestA227StaticCall (2.91s)
+--- PASS: TestA227StaticCall (0.09s)
 === RUN   TestA227FuncLitAttributedToEnclosing
 --- PASS: TestA227FuncLitAttributedToEnclosing (0.00s)
 === RUN   TestA227GenericNormalizedToOrigin
@@ -21,14 +23,14 @@
 === RUN   TestA227FuncRangesForNormalization
 --- PASS: TestA227FuncRangesForNormalization (0.00s)
 === RUN   TestA227FailedPackageExcluded
---- PASS: TestA227FailedPackageExcluded (0.01s)
+--- PASS: TestA227FailedPackageExcluded (0.02s)
 === RUN   TestA227SampleDeterministicAndDisjoint
 --- PASS: TestA227SampleDeterministicAndDisjoint (0.00s)
 PASS
-ok  	github.com/JungHoonGhae/tossinvest-cli/openspec/changes/a227-gortex-isolated-trial/analysis/_harness	2.926s
-rc=0
+ok  	github.com/JungHoonGhae/tossinvest-cli/openspec/changes/a227-gortex-isolated-trial/analysis/_harness	0.111s
+# rc=0
 
-# 변이 시험 — _harness/mutate.sh(사본 $ISO/tmp-host/mut/<변이>/ 에서 한 자리만 바꿔 go test, 저장소 파일 무변경), 실행 2026-12-05T12:29:02+09:00
+# 변이 시험 — _harness/mutate.sh(사본 $ISO/tmp-host/mut-f4/<변이>/ 에서 한 자리만 바꿔 go test, 저장소 파일 무변경), 실행 2026-12-05T19:31:11+09:00
 # 열: 변이 이름 · 바꾼 자리 수(1=닿음) · rc · 실패한 시험. control 은 무변이 대조군(GREEN 이어야 계측기 유효).
 control	sites=0	rc=0	failed=[]
 iface-dynamic	sites=1	rc=1	failed=[TestA227InterfaceCallIsDynamic ]
@@ -40,8 +42,10 @@ ref-dropped	sites=1	rc=1	failed=[TestA227MethodAndFuncValueAreRefs ]
 func-origin	sites=1	rc=0	failed=[]
 recv-origin	sites=1	rc=1	failed=[TestA227GenericNormalizedToOrigin TestA227InterfaceCallIsDynamic TestA227MethodAndFuncValueAreRefs ]
 test-file-flag	sites=1	rc=1	failed=[TestA227ExternalTestPackage TestA227InternalTestFile ]
-# func-origin 생존 처분: FuncKey 의 f = f.Origin() 를 빼도 키가 같음 — 메서드 키는 recvName 이 n.Origin() 으로 이미 정규화하고(그 변이 recv-origin 은 잡힘), 제네릭 함수 인스턴스는 f.Name() · f.Pkg() 가 원본과 같음. 동등 변이로 봄(행동 차이 없음).
+# rc=0
+# func-origin 생존 처분: FuncKey 의 f = f.Origin() 를 빼도 키가 같음 — 메서드 키는 recvName 이 n.Origin() 으로 이미 정규화하고(그 변이 recv-origin 은 잡힘), 제네릭 함수 인스턴스는 f.Name() · f.Pkg() 가 원본과 같음. 동등 변이로 봄(행동 차이 없음). (재실행에서도 같은 결과 — 처분 유지)
 
+# ── 아래는 2026-12-05 12:29 의 v3 metrics.py 기록(바꾸지 않음). 현재 test_metrics.py 는 14 시험이고 v4 변이 기록은 measure/metrics-mutation-v4.txt ──
 # metrics.py 자기 시험 — 명령: cd /tmp && PYTHONDONTWRITEBYTECODE=1 python3 -I -m unittest discover -s <_harness> -p test_metrics.py -v, 실행 2026-12-05T12:29:54+09:00
 test_classification_order_and_exclusions (test_metrics.TestA227Metrics.test_classification_order_and_exclusions) ... ok
 test_failed_package_file_is_excluded (test_metrics.TestA227Metrics.test_failed_package_file_is_excluded) ... ok
