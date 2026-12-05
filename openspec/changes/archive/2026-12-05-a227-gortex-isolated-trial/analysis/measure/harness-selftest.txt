@@ -1,0 +1,117 @@
+# a227 하네스 자기 시험(design D3 · TestA227*) — 재실행 2026-12-05T19:31:10+09:00, HEAD 38de2e10d, go version go1.26.5 linux/amd64 — 구현 리뷰 r1 F4: 커밋본으로 갈아 끼움
+# 대상 파일 sha256: harness_test.go ff504d2c89b8b99694ddc007ceb2193d2b700234b91bf2653435ea42280aa66a · answers.go 07a872784d5edf1c00fe39ad1744f78fb05e855f1a491803e761efa2717770fa · main.go 8ae871e6370429020eba11af3a9515b45f966096cb6318afcc66a9013a3b66bd · mutate.sh 74e5eacc017f0d039ee506b429ba95affea26f6016b2ff7176e4de78e2bb466d
+# 커밋본과 같음: yes
+# 명령: GOCACHE=$ISO/gocache-host GOFLAGS=-mod=readonly GOPROXY=off GOTOOLCHAIN=local GOWORK=off CGO_ENABLED=0 TMPDIR=$ISO/tmp-host go test -count=1 -v ./openspec/changes/a227-gortex-isolated-trial/analysis/_harness/
+=== RUN   TestA227StaticCall
+--- PASS: TestA227StaticCall (0.09s)
+=== RUN   TestA227FuncLitAttributedToEnclosing
+--- PASS: TestA227FuncLitAttributedToEnclosing (0.00s)
+=== RUN   TestA227GenericNormalizedToOrigin
+--- PASS: TestA227GenericNormalizedToOrigin (0.00s)
+=== RUN   TestA227InitPseudoCaller
+--- PASS: TestA227InitPseudoCaller (0.00s)
+=== RUN   TestA227InterfaceCallIsDynamic
+--- PASS: TestA227InterfaceCallIsDynamic (0.00s)
+=== RUN   TestA227MethodAndFuncValueAreRefs
+--- PASS: TestA227MethodAndFuncValueAreRefs (0.00s)
+=== RUN   TestA227InternalTestFile
+--- PASS: TestA227InternalTestFile (0.00s)
+=== RUN   TestA227ExternalTestPackage
+--- PASS: TestA227ExternalTestPackage (0.00s)
+=== RUN   TestA227InterfaceImplementations
+--- PASS: TestA227InterfaceImplementations (0.00s)
+=== RUN   TestA227FuncRangesForNormalization
+--- PASS: TestA227FuncRangesForNormalization (0.00s)
+=== RUN   TestA227FailedPackageExcluded
+--- PASS: TestA227FailedPackageExcluded (0.02s)
+=== RUN   TestA227SampleDeterministicAndDisjoint
+--- PASS: TestA227SampleDeterministicAndDisjoint (0.00s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/openspec/changes/a227-gortex-isolated-trial/analysis/_harness	0.111s
+# rc=0
+
+# 변이 시험 — _harness/mutate.sh(사본 $ISO/tmp-host/mut-f4/<변이>/ 에서 한 자리만 바꿔 go test, 저장소 파일 무변경), 실행 2026-12-05T19:31:11+09:00
+# 열: 변이 이름 · 바꾼 자리 수(1=닿음) · rc · 실패한 시험. control 은 무변이 대조군(GREEN 이어야 계측기 유효).
+control	sites=0	rc=0	failed=[]
+iface-dynamic	sites=1	rc=1	failed=[TestA227InterfaceCallIsDynamic ]
+universe-impls	sites=1	rc=1	failed=[TestA227InterfaceImplementations ]
+failed-pkg-kept	sites=1	rc=1	failed=[TestA227FailedPackageExcluded ]
+funclit-skipped	sites=1	rc=1	failed=[TestA227FuncLitAttributedToEnclosing ]
+init-key	sites=1	rc=1	failed=[TestA227InitPseudoCaller ]
+ref-dropped	sites=1	rc=1	failed=[TestA227MethodAndFuncValueAreRefs ]
+func-origin	sites=1	rc=0	failed=[]
+recv-origin	sites=1	rc=1	failed=[TestA227GenericNormalizedToOrigin TestA227InterfaceCallIsDynamic TestA227MethodAndFuncValueAreRefs ]
+test-file-flag	sites=1	rc=1	failed=[TestA227ExternalTestPackage TestA227InternalTestFile ]
+# rc=0
+# func-origin 생존 처분: FuncKey 의 f = f.Origin() 를 빼도 키가 같음 — 메서드 키는 recvName 이 n.Origin() 으로 이미 정규화하고(그 변이 recv-origin 은 잡힘), 제네릭 함수 인스턴스는 f.Name() · f.Pkg() 가 원본과 같음. 동등 변이로 봄(행동 차이 없음). (재실행에서도 같은 결과 — 처분 유지)
+
+# ── 아래는 2026-12-05 12:29 의 v3 metrics.py 기록(바꾸지 않음). 현재 test_metrics.py 는 14 시험이고 v4 변이 기록은 measure/metrics-mutation-v4.txt ──
+# metrics.py 자기 시험 — 명령: cd /tmp && PYTHONDONTWRITEBYTECODE=1 python3 -I -m unittest discover -s <_harness> -p test_metrics.py -v, 실행 2026-12-05T12:29:54+09:00
+test_classification_order_and_exclusions (test_metrics.TestA227Metrics.test_classification_order_and_exclusions) ... ok
+test_failed_package_file_is_excluded (test_metrics.TestA227Metrics.test_failed_package_file_is_excluded) ... ok
+test_first_json_ignores_trailing_note (test_metrics.TestA227Metrics.test_first_json_ignores_trailing_note) ... ok
+test_gortex_parser_keeps_only_edges_into_target (test_metrics.TestA227Metrics.test_gortex_parser_keeps_only_edges_into_target) ... ok
+test_test_excluded_cell (test_metrics.TestA227Metrics.test_test_excluded_cell) ... ok
+test_unexplained_output_is_fp (test_metrics.TestA227Metrics.test_unexplained_output_is_fp) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.003s
+
+OK
+
+# metrics.py 변이(사본 $ISO/tmp-host/mm/<변이>/, 한 자리만 바꿈) — 이름 · 바꾼 자리 수 · 결과
+control	sites=0	OK 
+tp-first	sites=1	FAIL: test_classification_order_and_exclusions FAIL: test_test_excluded_cell FAIL: test_unexplained_output_is_fp FAILED (failures=3) 
+outside-dropped	sites=1	FAIL: test_classification_order_and_exclusions FAILED (failures=1) 
+ref-before-fp	sites=1	FAIL: test_classification_order_and_exclusions FAILED (failures=1) 
+dynamic-off	sites=1	FAIL: test_classification_order_and_exclusions FAILED (failures=1) 
+line-first	sites=1	FAIL: test_classification_order_and_exclusions FAIL: test_unexplained_output_is_fp FAILED (failures=2) 
+harness-kept	sites=1	FAIL: test_classification_order_and_exclusions FAILED (failures=1) 
+test-drop	sites=1	OK 
+# test-drop 생존 처분: 시험 제외 칸에서 _test.go 출력을 정규화 전에 빼는 줄을 없애도, 분류 4 단계(호출자가 시험 함수면 test_excluded)가 같은 출력을 뺌 — 이중 방어라 행동 차이 없음. 차이는 시험 파일 출력이 정규화에 실패할 때 norm_fail 로 셀지 test_excluded 로 셀지뿐(판정 칸은 시험 포함이라 무관).
+
+# ── gstack v3 P3-2 처분 재실행 2026-12-05T20:18:56+09:00, go version go1.26.5 linux/amd64 — universeImpls 가 버린 패키지를 Result.UniverseDropped · summary.json universe_dropped(_count)에 적음 ──
+# 영향 범위: 구현 정답(impls.jsonl)만 — 엣지 · 함수 범위는 universeImpls 가 만들지 않음. 정답 세트(answers/A · B)는 다시 만들지 않음(Manager 지시).
+# 대상 파일 sha256: harness_test.go c7899ba02cd2df8bf567c1045b2c59da662e0dd1c87e165af8abbb77d183e593 · answers.go 26a9ab743a2ad01d4b154ac0aa38cd5cbe9212219f65fa588187847d74d99e68 · main.go c97215642f4306738b9c73100e65853cb5c46422d719936cf63620ca0e2c7216 · mutate.sh fe502cbf82bd9d80e73afa8e1089c2471d783919b42ca88b22ce7ac32388e31a
+# 명령: GOCACHE=<scratch> GOFLAGS="-mod=readonly -trimpath" GOPROXY=off GOTOOLCHAIN=local GOWORK=off CGO_ENABLED=0 TMPDIR=<scratch> go test -count=1 -v ./openspec/changes/a227-gortex-isolated-trial/analysis/_harness/
+=== RUN   TestA227StaticCall
+--- PASS: TestA227StaticCall (0.29s)
+=== RUN   TestA227FuncLitAttributedToEnclosing
+--- PASS: TestA227FuncLitAttributedToEnclosing (0.00s)
+=== RUN   TestA227GenericNormalizedToOrigin
+--- PASS: TestA227GenericNormalizedToOrigin (0.00s)
+=== RUN   TestA227InitPseudoCaller
+--- PASS: TestA227InitPseudoCaller (0.00s)
+=== RUN   TestA227InterfaceCallIsDynamic
+--- PASS: TestA227InterfaceCallIsDynamic (0.00s)
+=== RUN   TestA227MethodAndFuncValueAreRefs
+--- PASS: TestA227MethodAndFuncValueAreRefs (0.00s)
+=== RUN   TestA227InternalTestFile
+--- PASS: TestA227InternalTestFile (0.00s)
+=== RUN   TestA227ExternalTestPackage
+--- PASS: TestA227ExternalTestPackage (0.00s)
+=== RUN   TestA227InterfaceImplementations
+--- PASS: TestA227InterfaceImplementations (0.00s)
+=== RUN   TestA227FuncRangesForNormalization
+--- PASS: TestA227FuncRangesForNormalization (0.00s)
+=== RUN   TestA227FailedPackageExcluded
+--- PASS: TestA227FailedPackageExcluded (0.03s)
+=== RUN   TestA227UniverseDroppedRecorded
+--- PASS: TestA227UniverseDroppedRecorded (0.03s)
+=== RUN   TestA227SampleDeterministicAndDisjoint
+--- PASS: TestA227SampleDeterministicAndDisjoint (0.00s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/openspec/changes/a227-gortex-isolated-trial/analysis/_harness	0.349s
+# 변이 시험 — 같은 env 로 _harness/mutate.sh <scratch>/mut-go (저장소 파일 무변경)
+control	sites=0	rc=0	failed=[]
+iface-dynamic	sites=1	rc=1	failed=[TestA227InterfaceCallIsDynamic ]
+universe-impls	sites=1	rc=1	failed=[TestA227InterfaceImplementations TestA227UniverseDroppedRecorded ]
+failed-pkg-kept	sites=1	rc=1	failed=[TestA227FailedPackageExcluded ]
+funclit-skipped	sites=1	rc=1	failed=[TestA227FuncLitAttributedToEnclosing ]
+init-key	sites=1	rc=1	failed=[TestA227InitPseudoCaller ]
+ref-dropped	sites=1	rc=1	failed=[TestA227MethodAndFuncValueAreRefs ]
+func-origin	sites=1	rc=0	failed=[]
+recv-origin	sites=1	rc=1	failed=[TestA227GenericNormalizedToOrigin TestA227InterfaceCallIsDynamic TestA227MethodAndFuncValueAreRefs ]
+test-file-flag	sites=1	rc=1	failed=[TestA227ExternalTestPackage TestA227InternalTestFile ]
+universe-dropped-silent	sites=1	rc=1	failed=[TestA227UniverseDroppedRecorded ]
+# rc=0. 시험 13/13 PASS(+ TestA227UniverseDroppedRecorded). 변이 10 중 9 CAUGHT(새 universe-dropped-silent 포함), func-origin 생존은 위 처분(동등 변이) 그대로.

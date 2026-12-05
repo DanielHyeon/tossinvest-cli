@@ -1,0 +1,1 @@
+gate-r1 FAIL(⑧ make test-seams: internal/performance TestMaximumAttributionGenerationIntegrityScanMeetsP95Target p95=2.119s > 2s, a222 diff 0줄 · 같은 게이트 ⑦ 통과 · 20회 중 18회 1.28~1.61s) → Manager 처분 「1회 재실행」(a074 같은 시험 부하 flake 선례), r2 직전 1분 load 3.90 ≤ 8 → gate-r2 PASS(같은 HEAD ef8595a7a)

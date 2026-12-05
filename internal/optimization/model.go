@@ -63,6 +63,10 @@ var (
 	ErrCapabilityExpired     = errors.New("optimization: preview capability expired")
 	ErrConfirmationRequired  = errors.New("optimization: risk confirmation required")
 	ErrHistoricalKeyInactive = errors.New("optimization: historical key is no longer active")
+	// ErrExternalCommitFailed 는 BeforeCommit 훅이 실패해 적용을 rollback 했다는 뜻임(이력 불변, 원인 감쌈).
+	ErrExternalCommitFailed = errors.New("optimization: external commit hook failed, apply rolled back")
+	// ErrCommitAfterExternal 은 훅은 성공했는데 그 뒤 이력 commit 이 실패했다는 뜻임(훅의 외부 쓰기는 남았을 수 있음).
+	ErrCommitAfterExternal = errors.New("optimization: history commit failed after the external commit hook succeeded")
 )
 
 type DescriptorProvider interface {
@@ -168,6 +172,9 @@ type Preview struct {
 type ApplyRequest struct {
 	Capability string
 	Confirmed  bool
+	// BeforeCommit 은 a216 D2 의 commit 직전 훅임. 모든 검사 · 스냅숏 쓰기가 끝나 쓰기 잠금을 쥔 뒤 commit 바로 앞에서만
+	// 결과 스냅숏으로 한 번 불리고, 오류면 적용 전체를 rollback 함. 재전송(Replayed)은 훅에 닿지 않음. nil 이면 기존 동작.
+	BeforeCommit func(next Snapshot) error
 }
 
 type ApplyResult struct {

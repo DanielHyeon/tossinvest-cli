@@ -1,0 +1,80 @@
+# a213 3.2 — 병합 뒤 첫 main CI run 46744562890 요약
+# 출처: gh run view 46744562890 -R DanielHyeon/tossinvest-cli --json …(아래 JSON) + job 로그 gh api repos/DanielHyeon/tossinvest-cli/actions/jobs/<id>/logs
+# 받은 시각 2026-12-01T22:40:58Z. seam job 로그는 Manager 저장본(471줄)과 cmp 동일.
+# 비밀 점검: 세 로그에서 token/secret/authorization 줄은 GitHub 가 *** 로 가린 것뿐(원로그는 커밋하지 않음).
+
+## run · job · step
+url https://github.com/DanielHyeon/tossinvest-cli/actions/runs/46744562890
+event push headSha d477631e71f3936806b8533ba414d986c8f8ec95 createdAt 2026-12-01T21:03:15Z conclusion failure
+
+[sdd-checks] job 142990576241 conclusion=success 2026-12-01T21:03:18Z → 2026-12-01T21:05:11Z
+  1 Set up job: success
+  2 Checkout: success
+  3 Set up Go: success
+  4 Set up Python: success
+  5 Run portable SDD checks: success
+  8 Post Set up Python: success
+  9 Post Set up Go: success
+  10 Post Checkout: success
+  11 Complete job: success
+
+[test-and-build] job 142990576856 conclusion=success 2026-12-01T21:03:17Z → 2026-12-01T21:11:13Z
+  1 Set up job: success
+  2 Checkout: success
+  3 Set up Go: success
+  4 Put a root-owned, non-writable Go copy first on PATH: success
+  5 Show the Go distribution the tests will select: success
+  6 Download every module in go.mod: success
+  7 Set up Python: success
+  8 Run Go tests: success
+  9 Lint: success
+  10 Build CLI: success
+  11 Check auth helper syntax: success
+  12 WTS 카탈로그 분류기 sanity: success
+  22 Post Set up Python: success
+  23 Post Set up Go: success
+  24 Post Checkout: success
+  25 Complete job: success
+
+[seam-tagged-tests] job 142990577133 conclusion=failure 2026-12-01T21:03:17Z → 2026-12-01T21:12:37Z
+  1 Set up job: success
+  2 Checkout: success
+  3 Set up Go: success
+  4 Put a root-owned, non-writable Go copy first on PATH: success
+  5 Show the Go distribution the tests will select: success
+  6 Download every module in go.mod: success
+  7 Run seam-tagged Go tests: failure
+  8 Run the race detector on the four-family runtime: skipped
+  15 Post Set up Go: skipped
+  16 Post Checkout: success
+  17 Complete job: success
+
+## 패키지 요약(job 로그 줄 수 세기: 'ok  ' 패키지 줄 · FAIL 줄)
+test-and-build: ok 패키지 122 · FAIL 패키지 0 · '--- FAIL' 0
+seam-tagged-tests: ok 패키지 122 · FAIL 패키지 1 · '--- FAIL' 1
+
+## sdd-checks: make sdd-test 결과 줄(원문)
+2026-12-01T21:03:34.2768452Z make sdd-test
+2026-12-01T21:03:34.8339070Z Ran 15 tests in 0.283s
+2026-12-01T21:03:34.8340042Z OK
+2026-12-01T21:04:52.9615254Z Ran 503 tests in 78.013s
+2026-12-01T21:04:52.9615649Z OK
+2026-12-01T21:04:57.1018614Z Ran 122 tests in 4.036s
+2026-12-01T21:04:57.1018991Z OK (skipped=8)
+2026-12-01T21:05:01.9305482Z Ran 48 tests in 4.705s
+2026-12-01T21:05:01.9305757Z OK
+2026-12-01T21:05:02.0428857Z Ran 16 tests in 0.050s
+2026-12-01T21:05:02.0429775Z OK
+2026-12-01T21:05:02.0920679Z Ran 18 tests in 0.001s
+2026-12-01T21:05:02.0921156Z OK
+2026-12-01T21:05:04.3260203Z ok  	github.com/JungHoonGhae/tossinvest-cli/tools/logic-map	0.003s
+
+## a112 · engine 패키지 줄(원문)
+  2026-12-01T21:08:21.4247119Z ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	226.909s
+  2026-12-01T21:10:17.4508834Z ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a112-family-shadow	0.005s
+  2026-12-01T21:10:17.4509108Z ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a112-l1c-quote-probe	0.373s
+  2026-12-01T21:10:17.4509383Z ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a112-mb-us-source	108.511s
+  2026-12-01T21:11:18.8448563Z FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	400.627s
+  2026-12-01T21:12:34.6543757Z ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a112-family-shadow	0.008s
+  2026-12-01T21:12:34.6544163Z ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a112-l1c-quote-probe	0.385s
+  2026-12-01T21:12:34.6544561Z ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a112-mb-us-source	138.087s

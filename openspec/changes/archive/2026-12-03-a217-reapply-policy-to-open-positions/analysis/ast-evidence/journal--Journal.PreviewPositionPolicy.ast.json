@@ -1,0 +1,101 @@
+{
+  "file": "internal/journal/position_policy.go",
+  "source_sha256": "d50e9063ddde45715c63e1a7dc578133272abf656df0d63822de40e1e41cecee",
+  "package": "journal",
+  "function": "PreviewPositionPolicy",
+  "receiver": "Journal",
+  "signature": "Journal.PreviewPositionPolicy(params=2, results=2)",
+  "start": {
+    "line": 106,
+    "column": 1
+  },
+  "end": {
+    "line": 115,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 107,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 111,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 108,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 112,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 114,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 107,
+        "column": 12
+      },
+      "text": "req.Validate"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 110,
+        "column": 18
+      },
+      "text": "j.PositionPolicy"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 114,
+        "column": 9
+      },
+      "text": "previewPositionPolicy"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 107,
+        "column": 5
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 110,
+        "column": 2
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

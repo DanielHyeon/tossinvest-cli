@@ -1,0 +1,10 @@
+$ go test -count=1 -run '^(TestA087ProtectiveActionValuesFollowTypedActionSet|TestA087ProductionBoardAdmissionFlowIsOnlyLiteralNil|TestA087SubmitUsesOneChoiceAndMarksOnlyAfterPlace|TestA087RunSendsLowerLimitTokenBetweenObserveAndSleep|TestA111ObserverUsesClockLeaseHelpersForTheUseLease|TestA111FallbackSequenceRecoveryIsLazyAndPriceEvidenceUsesTheGateDuration)$' -v ./internal/app/engine   (GOFLAGS 없음 — -trimpath 는 runtime.Caller 경로를 모듈 경로로 바꿔 소스 읽기 시험이 깨짐)
+--- PASS: TestA087ProtectiveActionValuesFollowTypedActionSet (0.10s)
+--- PASS: TestA087ProductionBoardAdmissionFlowIsOnlyLiteralNil (3.16s)
+--- PASS: TestA087SubmitUsesOneChoiceAndMarksOnlyAfterPlace (0.00s)
+--- PASS: TestA087RunSendsLowerLimitTokenBetweenObserveAndSleep (0.00s)
+--- PASS: TestA111ObserverUsesClockLeaseHelpersForTheUseLease (0.00s)
+--- PASS: TestA111FallbackSequenceRecoveryIsLazyAndPriceEvidenceUsesTheGateDuration (0.01s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	3.276s
+rc=0

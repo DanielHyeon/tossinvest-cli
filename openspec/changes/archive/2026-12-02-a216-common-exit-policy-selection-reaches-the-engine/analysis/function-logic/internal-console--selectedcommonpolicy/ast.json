@@ -1,0 +1,54 @@
+{
+  "file": "internal/console/settings_tabs.go",
+  "source_sha256": "0fde260633a56d4abcf2512a8ec1971700a66c6d4d3fd21d644002d8ee126fd4",
+  "package": "console",
+  "function": "selectedCommonPolicy",
+  "signature": "selectedCommonPolicy(params=1, results=1)",
+  "start": {
+    "line": 245,
+    "column": 1
+  },
+  "end": {
+    "line": 250,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 246,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 247,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 249,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 246,
+        "column": 6
+      },
+      "text": "cfg.comparable"
+    }
+  ],
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}

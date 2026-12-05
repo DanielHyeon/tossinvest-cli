@@ -109,6 +109,7 @@ def check(root: Path = ROOT) -> list[str]:
         "Bash(openspec *)",
         "Bash(codegraph *)",
         "Bash(codegraphcontext *)",
+        "Bash(cgc *)",
         "Bash(python3 tools/sdd/gbrain_project.py *)",
         "mcp__codegraph__*",
         "mcp__gbrain__*",

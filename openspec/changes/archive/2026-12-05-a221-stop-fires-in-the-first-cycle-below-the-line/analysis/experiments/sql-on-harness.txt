@@ -1,0 +1,16 @@
+=== RUN   TestA221ManagerQueriesRunOnTheHarnessJournal
+    zz_a221_sql_test.go:63: C6 RATCHET — query 1: 1 rows
+            position_id=pos-656a6843ea765d207357d3a4 arm_suppressed_reason=working_order_not_cleared judged_action=BASELINE_BREACH_EXIT held_cycles=1 first_held_at=2026-03-30T01:00:02Z last_held_at=2026-03-30T01:00:02Z
+    zz_a221_sql_test.go:63: C6 RATCHET — query 2: 1 rows
+            position_id=pos-656a6843ea765d207357d3a4 arm_suppressed_reason=working_order_not_cleared armed_id=5 first_held_at=2026-03-30T01:00:02Z armed_at=2026-03-30T01:00:03Z held_cycles=1 delay_s=1
+    zz_a221_sql_test.go:63: C6 RATCHET — query 3: 0 rows
+    zz_a221_sql_test.go:63: C6 RATCHET — query 4: 0 rows
+    zz_a221_sql_test.go:63: LADDER H50 late terminal — query 1: 1 rows
+            position_id=pos-656a6843ea765d207357d3a4 arm_suppressed_reason=working_order_not_cleared judged_action=STOP_LOSS_LADDER held_cycles=2 first_held_at=2026-03-30T01:00:02Z last_held_at=2026-03-30T01:00:03Z
+    zz_a221_sql_test.go:63: LADDER H50 late terminal — query 2: 1 rows
+            position_id=pos-656a6843ea765d207357d3a4 arm_suppressed_reason=working_order_not_cleared armed_id=6 first_held_at=2026-03-30T01:00:02Z armed_at=2026-03-30T01:00:04Z held_cycles=2 delay_s=2
+    zz_a221_sql_test.go:63: LADDER H50 late terminal — query 3: 0 rows
+    zz_a221_sql_test.go:63: LADDER H50 late terminal — query 4: 0 rows
+--- PASS: TestA221ManagerQueriesRunOnTheHarnessJournal (3.62s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	3.629s

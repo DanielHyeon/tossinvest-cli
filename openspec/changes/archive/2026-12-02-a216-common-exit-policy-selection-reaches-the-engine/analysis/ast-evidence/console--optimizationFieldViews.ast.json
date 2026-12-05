@@ -1,0 +1,148 @@
+{
+  "file": "internal/console/optimization_view.go",
+  "source_sha256": "1f54437e13fb7b6235c1ffaf7864f9d829ef716042b9a5c8a8e4e9964ab02383",
+  "package": "console",
+  "function": "optimizationFieldViews",
+  "signature": "optimizationFieldViews(params=2, results=1)",
+  "start": {
+    "line": 232,
+    "column": 1
+  },
+  "end": {
+    "line": 246,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "range",
+      "at": {
+        "line": 234,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 245,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 233,
+        "column": 9
+      },
+      "text": "make"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 233,
+        "column": 42
+      },
+      "text": "len"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 236,
+        "column": 9
+      },
+      "text": "append"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 237,
+        "column": 10
+      },
+      "text": "displayUnit"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 237,
+        "column": 40
+      },
+      "text": "displaySettingState"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 238,
+        "column": 17
+      },
+      "text": "displayOption"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 239,
+        "column": 17
+      },
+      "text": "displayOption"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 240,
+        "column": 17
+      },
+      "text": "displayApplyTiming"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 240,
+        "column": 60
+      },
+      "text": "displaySafety"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 243,
+        "column": 33
+      },
+      "text": "append"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 243,
+        "column": 40
+      }
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 233,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 235,
+        "column": 3
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 236,
+        "column": 3
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

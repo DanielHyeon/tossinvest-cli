@@ -1,0 +1,12 @@
+# a228 archive 뒤 main spec 대조 — 2026-12-05T22:56:48+09:00
+$ python3 openspec/changes/archive/2026-12-05-a228-retire-codegraphcontext/analysis/specdiff.py <archive 직전 openspec/specs/sdd-workflow/spec.md 사본(HEAD 58de9938f)> openspec/specs/sdd-workflow/spec.md openspec/changes/archive/2026-12-05-a228-retire-codegraphcontext/specs/sdd-workflow/spec.md   (rc 0)
+# 음성 대조: 옛 spec 을 옛=새 로 넣으면 MODIFIED · ADDED · REMOVED · 순서 5 항목 FAIL(RESULT FAIL rc 1) — 아카이브 전 실측.
+OK   머리말 바이트 동일
+OK   MODIFIED 「Full SDD 권위 계층」 = delta 본문 그대로
+OK   MODIFIED 「Full SDD 단계의 완전한 실행」 = delta 본문 그대로
+OK   ADDED 「CodeGraphContext 는 TossOS SDD 에서 은퇴했다」 존재 · delta 본문 그대로
+OK   REMOVED 「CodeGraphContext 는 선택이고 TossOS 도구는 기본으로 부르지 않는다」 없음
+OK   나머지 18 블록 바이트 동일 · 순서 유지(새 쪽 18)
+OK   MODIFIED 포함 기존 블록 순서 유지(REMOVED 뺀 옛 순서 = ADDED 뺀 새 순서)
+블록 수: 옛 21 → 새 21 (MODIFIED 2 · ADDED 1 · REMOVED 1)
+RESULT PASS

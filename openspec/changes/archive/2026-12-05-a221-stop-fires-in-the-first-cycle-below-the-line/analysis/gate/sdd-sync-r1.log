@@ -1,0 +1,19 @@
+python3 tools/sdd/sdd_sync.py
+┌  Initializing CodeGraph
+│
+◆  Initialized in /home/daniel/tossos-work/a221
+│
+Scanning files...
+Parsing code...
+Resolving refs...
+Linking dynamic dispatch...
+│
+◆  Indexed 3,548 files
+│
+●  60,926 nodes, 207,251 edges in 19.0s
+│
+└  Done
+
++ codegraph init .
+codegraphcontext: 건너뜀 — TOSSOS_CGC_ENABLED≠1(docs/WORKFLOW.md 「CodeGraphContext 현재 상태」)
+[sdd-sync] all indexes current

@@ -1,0 +1,42 @@
+# a220 3.2 GREEN — recovery.go D1(compareRecoveryStage 같은 level ≠ NONE 하위 단계) · D2(SelectRecoverySnapshot B8, 양쪽 rung 미활성 · 저장 HALF_RISK) · D3(개정 3)
+# 같은 명령(red.txt 머리 참조). 시험 15 개 전부 PASS.
+# RED 뒤 시험 편집 1 건: TestA220IdentityAndUnparseableInputsAreStillRefused 의 「input digest」 축 변이를 「없음 · 형식 위반」 으로 바꿈.
+#   이유: SelectRecoverySnapshot B4 는 InputDigest 가 두 후보 모두 비어 있지 않은지만 보고 같음을 요구하지 않음(재계산은 관측이 달라 값이 원래 다름).
+#   RED 판에서 그 판이 통과한 것은 B8(다른 다음 목표) 덕이었음 — design 불변식 「identity 축(… · input digest) 불일치 → ErrRecoveryIdentity」 는 코드와 다른 전제(Manager 보고).
+#
+=== RUN   TestA220SameStageForwardTargetIsAForwardMove
+--- PASS: TestA220SameStageForwardTargetIsAForwardMove (0.00s)
+=== RUN   TestA220SameStageRetreatingTargetWithHigherWaterIsAmbiguous
+--- PASS: TestA220SameStageRetreatingTargetWithHigherWaterIsAmbiguous (0.00s)
+=== RUN   TestA220EmptyNextTargetIsTheLastLine
+--- PASS: TestA220EmptyNextTargetIsTheLastLine (0.00s)
+=== RUN   TestA220HalfRiskBreakEvenDigitsDoNotQuarantine
+--- PASS: TestA220HalfRiskBreakEvenDigitsDoNotQuarantine (0.00s)
+=== RUN   TestA220BreakevenSameTargetDifferentProtectionIsStillRefused
+--- PASS: TestA220BreakevenSameTargetDifferentProtectionIsStillRefused (0.00s)
+=== RUN   TestA220LevelNoneAndRungPairsKeepRefusingDifferentNextLines
+--- PASS: TestA220LevelNoneAndRungPairsKeepRefusingDifferentNextLines (0.00s)
+=== RUN   TestA220SameStageRetreatingTargetAloneKeepsTheSavedCandidate
+--- PASS: TestA220SameStageRetreatingTargetAloneKeepsTheSavedCandidate (0.00s)
+=== RUN   TestA220IdentityAndUnparseableInputsAreStillRefused
+--- PASS: TestA220IdentityAndUnparseableInputsAreStillRefused (0.00s)
+=== RUN   TestRecoveryRefusesCrossedAxesAndPolicyDrift
+--- PASS: TestRecoveryRefusesCrossedAxesAndPolicyDrift (0.00s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy	0.003s
+=== RUN   TestA220ForgedAheadSavedLineIsRefusedBeforeSelection
+--- PASS: TestA220ForgedAheadSavedLineIsRefusedBeforeSelection (0.25s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	0.255s
+=== RUN   TestA220OneRCrossingKeepsJudging
+--- PASS: TestA220OneRCrossingKeepsJudging (0.98s)
+=== RUN   TestA220ManualSellsInTheSameStageKeepJudging
+--- PASS: TestA220ManualSellsInTheSameStageKeepJudging (1.79s)
+=== RUN   TestA220ScaleInBreakEvenRiseIsStillQuarantinedLoudly
+--- PASS: TestA220ScaleInBreakEvenRiseIsStillQuarantinedLoudly (0.52s)
+=== RUN   TestA220ForgedAheadSavedLineIsRefusedLoudly
+--- PASS: TestA220ForgedAheadSavedLineIsRefusedLoudly (0.25s)
+=== RUN   TestA220RevisionTwoQuarantineIsReJudgedAndReleased
+--- PASS: TestA220RevisionTwoQuarantineIsReJudgedAndReleased (0.59s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	4.136s

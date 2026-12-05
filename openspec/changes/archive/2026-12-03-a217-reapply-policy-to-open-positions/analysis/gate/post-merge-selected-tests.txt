@@ -1,0 +1,8 @@
+# a217 origin/main 병합(8b7207080) 뒤 선택 시험 재실행 — 2026-12-03
+$ go test -count=1 -run 'TestA217|TestPositionPolicy|TestA163' ./internal/positionpolicy/ ./internal/positionpolicyrpc/ ./internal/journal/ ./internal/app/engine/ ./internal/console/
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/positionpolicy	0.004s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/positionpolicyrpc	0.003s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	14.227s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	15.625s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/console	2.610s
+rc=0

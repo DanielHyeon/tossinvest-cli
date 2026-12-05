@@ -1,0 +1,30 @@
+{
+  "file": "internal/positionpolicy/model.go",
+  "source_sha256": "dc7b7532858e548717280806fc358497709e7cffd30446eac2bee1b775fd8500",
+  "package": "positionpolicy",
+  "function": "ExternalLifecycleEligible",
+  "receiver": "State",
+  "signature": "State.ExternalLifecycleEligible(params=0, results=1)",
+  "start": {
+    "line": 107,
+    "column": 1
+  },
+  "end": {
+    "line": 109,
+    "column": 2
+  },
+  "branches": null,
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 108,
+        "column": 2
+      }
+    }
+  ],
+  "calls": null,
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}

@@ -1,0 +1,40 @@
+# a221 3.3 — a163 렌더 해시 갱신 근거(a163 판정 핀과 같은 렌더: 주석 미적재 · go/printer, 도구 render.go.txt = a218 과 같은 파일)
+# base = 412636f8d:internal/app/engine/exitloop.go, cur = 작업 트리(GREEN ed3696411). 첫 줄은 sha256. 나머지 고정 함수(judge · judgeLadder · judgeRatchet · noteHeldProposal · quoteUsable · refreshObservation · requiresFullJudgement · snapshotContext) 렌더 무변.
+
+## record
+@@ -1,4 +1,4 @@
+-sha256 f7077b2d94c926f6290454d3d5abfac2ea53bcf2760adcfee386cd3ff35721cc
++sha256 b30ec012e22f9ef159a9952c1961300294a7197b6243b2d6262b107a974dfec5
+ func (o *ExitObserver) record(ctx context.Context, m managed, snapshot exitpolicy.ExitLineSnapshot, recoveryPolicy exitpolicy.RecoveryPolicyDefinition, quote observedQuote, observation cycleObservation, cycle *ExitCycle) error {
+ 	if !o.quoteUsable(quote) {
+ 		return nil
+@@ -15,6 +15,7 @@
+ 			judgement.ObservationSource = "quote_fetched_at"
+ 		}
+ 	}
++	afterClear := false
+ 	if orderable && m.floorExpectedState != nil {
+ 		orderable = false
+ 		judgement.ArmSuppressedReason = journal.ArmSuppressedFloorReconciliation
+@@ -33,7 +34,10 @@
+ 			}
+ 			if !cleared.cleared {
+ 				o.noteDelay(ctx, m, cleared.why())
+-				o.noteClearFailure(ctx, m, cleared)
++				if !o.judgingAfterClear {
++					o.noteClearFailure(ctx, m, cleared)
++				}
++				afterClear = cleared.closedOnReread
+ 				orderable = false
+ 				judgement.ArmSuppressedReason = journal.ArmSuppressedWorkingOrder
+ 			} else {
+@@ -60,6 +64,9 @@
+ 		}
+ 		return fmt.Errorf("engine: recording the exit judgement of %s: %w", m.position.ID, err)
+ 	}
++	if afterClear {
++		o.markAfterClear(m.position.ID)
++	}
+ 	if recorded.ArmedProposal == nil || recorded.ArmOutcome != journal.ExitArmArmed {
+ 		return nil
+ 	}

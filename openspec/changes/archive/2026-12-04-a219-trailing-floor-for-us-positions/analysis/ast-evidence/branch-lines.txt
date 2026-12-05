@@ -1,0 +1,183 @@
+# 기계 생성: 각 ast.json 의 branches[] 를 그 줄의 소스 원문과 나란히 적음 (HEAD 2a7fa2cad)
+
+## clock--ParseMarket.ast.json  file=internal/clock/market.go 31-38 sha256=85264b6e9b4e branches=3 returns=2
+  B1    switch       L32: switch m := Market(strings.ToLower(strings.TrimSpace(s))); m {
+  B2    case         L33: case MarketKR, MarketUS:
+  B3    case         L35: default:
+
+## costs--Model.BreakEvenSellPriceWithFloor.ast.json  file=internal/costs/costs.go 552-586 sha256=73239c460436 branches=7 returns=8
+  B1    if           L554: if err != nil {
+  B2    if           L558: if err != nil {
+  B3    if           L562: if err != nil {
+  B4    if           L567: if err != nil {
+  B5    if           L571: if err != nil {
+  B6    if           L575: if err != nil {
+  B7    if           L581: if sellRate >= 1 {
+
+## costs--Model.BuyCommissionRate.ast.json  file=internal/costs/costs.go 392-401 sha256=73239c460436 branches=4 returns=3
+  B1    switch       L393: switch market {
+  B2    case         L394: case MarketKR:
+  B3    case         L396: case MarketUS:
+  B4    case         L398: default:
+
+## costs--Model.EstimateTradeCost.ast.json  file=internal/costs/costs.go 485-514 sha256=73239c460436 branches=5 returns=5
+  B1    if           L487: if err != nil {
+  B2    if           L491: if err != nil {
+  B3    if           L495: if err != nil {
+  B4    if           L499: if side == SideSell {
+  B5    if           L501: if err != nil {
+
+## costs--Model.FXConversionFeeRate.ast.json  file=internal/costs/costs.go 431-440 sha256=73239c460436 branches=4 returns=3
+  B1    switch       L432: switch market {
+  B2    case         L433: case MarketKR:
+  B3    case         L435: case MarketUS:
+  B4    case         L437: default:
+
+## costs--Model.SellSideRate.ast.json  file=internal/costs/costs.go 447-461 sha256=73239c460436 branches=3 returns=4
+  B1    if           L449: if err != nil {
+  B2    if           L453: if err != nil {
+  B3    if           L457: if err != nil {
+
+## costs--Model.SellTaxRate.ast.json  file=internal/costs/costs.go 418-427 sha256=73239c460436 branches=4 returns=3
+  B1    switch       L419: switch market {
+  B2    case         L420: case MarketKR:
+  B3    case         L422: case MarketUS:
+  B4    case         L424: default:
+
+## engine--ExitObserver.ObserveOnce.ast.json  file=internal/app/engine/exitloop.go 515-594 sha256=98101ac0c7c1 branches=8 returns=5
+  B1    if           L528: if o.opts.SLO != nil && o.opts.SLO.FillDetectionBehind() {
+  B2    if           L538: if err != nil {
+  B3    if           L543: if len(states) == 0 {
+  B4    if           L556: if err != nil {
+  B5    range        L565: for _, state := range states {
+  B6    if           L567: if !ok {
+  B7    if           L575: if !o.quoteUsable(quote) {
+  B8    if           L584: if err := o.judge(ctx, state, quote, observation, &cycle); err != nil && cycle.Err == nil {
+
+## engine--ExitObserver.Run.ast.json  file=internal/app/engine/exitloop.go 452-463 sha256=98101ac0c7c1 branches=3 returns=2
+  B1    for          L453: for {
+  B2    if           L454: if err := ctx.Err(); err != nil {
+  B3    if           L459: if err := o.clk.Sleep(ctx, o.Interval()); err != nil {
+
+## engine--ExitObserver.breakEven.ast.json  file=internal/app/engine/exitloop.go 1090-1100 sha256=98101ac0c7c1 branches=2 returns=3
+  B1    if           L1092: if err != nil {
+  B2    if           L1096: if quantity == "" || isZeroQuantity(quantity) {
+
+## engine--ExitObserver.judge.ast.json  file=internal/app/engine/exitloop.go 1034-1081 sha256=98101ac0c7c1 branches=9 returns=7
+  B1    if           L1036: if !o.quoteUsable(quote) {
+  B2    if           L1043: if o.noteHeldProposal(ctx, m) {
+  B3    if           L1046: if m.identityErr != nil {
+  B4    if           L1050: if m.reJudge {
+  B5    if           L1060: if err := o.opts.Journal.StampExitSnapshotQuarantineSelector(ctx,
+  B6    if           L1068: if err != nil {
+  B7    switch       L1075: switch m.state.PolicyKind {
+  B8    case         L1076: case journal.ExitPolicyLadder:
+  B9    case         L1078: default:
+
+## engine--ExitObserver.observe.ast.json  file=internal/app/engine/exitloop.go 915-986 sha256=98101ac0c7c1 branches=15 returns=6
+  B1    if           L922: if qerr != nil {
+  B2    range        L931: for _, symbol := range symbols {
+  B3    range        L935: for _, q := range quotes {
+  B4    if           L937: if _, needed := wanted[symbol]; !needed || q.Last <= 0 || math.IsNaN(q.Last) || math.IsInf(q.Last, 0) {
+  B5    if           L941: if q.FetchedAt.IsZero() {
+  B6    else         L944: } else if effectiveAt.After(validatedAt) ||
+  B7    if           L944: } else if effectiveAt.After(validatedAt) ||
+  B8    if           L951: if len(next) == 0 {
+  B9    if           L957: if err != nil {
+  B10   if           L960: if needsFallback {
+  B11   if           L966: if err != nil {
+  B12   for          L969: for {
+  B13   if           L971: if current >= maximum || o.observationSequence.CompareAndSwap(current, maximum) {
+  B14   range        L977: for symbol, quote := range out {
+  B15   if           L978: if quote.Source != "" {
+
+## engine--ExitObserver.quoteUsable.ast.json  file=internal/app/engine/exitloop.go 1265-1274 sha256=98101ac0c7c1 branches=1 returns=2
+  B1    if           L1270: if now.UTC().Before(quote.FetchedAt) {
+
+## engine--ExitObserver.raiseTrailingFloor.ast.json  file=internal/app/engine/a218_trailing_floor.go 68-111 sha256=a06a005f7ac0 branches=9 returns=9
+  B1    if           L70: if !o.opts.TrailingFloor || m.reJudge {
+  B2    if           L73: if market, err := clock.ParseMarket(m.position.Market); err != nil || market != clock.MarketKR {
+  B3    if           L77: if err != nil || !armed {
+  B4    if           L81: if err != nil {
+  B5    if           L86: if err != nil {
+  B6    if           L90: if err != nil {
+  B7    if           L94: if above, err := riskcalc.CompareDecimal(floor, m.state.Baseline); err != nil || above <= 0 {
+  B8    if           L98: if below, err := riskcalc.CompareDecimal(floor, quote.Price); err != nil || below >= 0 {
+  B9    if           L102: if m.floorExpectedState == nil {
+
+## engine--ExitObserver.recordGivebackMarks.ast.json  file=internal/app/engine/a218_giveback.go 71-118 sha256=a551817fded9 branches=13 returns=3
+  B1    if           L72: if !o.opts.TrailingFloor || o.opts.GivebackMarks == nil || g == nil || g.states == nil {
+  B2    if           L76: if recover() != nil {
+  B3    if           L80: if o.givebackMarked == nil {
+  B4    range        L85: for _, m := range g.states {
+  B5    if           L89: if !judged || m.identityErr != nil || o.refused[m.position.ID] {
+  B6    if           L93: if observedAt.IsZero() {
+  B7    range        L96: for _, mark := range givebackMarksFor(m, quote, observedAt) {
+  B8    if           L97: if !o.givebackMarked[givebackKeyOf(mark)] {
+  B9    range        L102: for key := range o.givebackMarked {
+  B10   if           L103: if !managedNow[key.position] {
+  B11   if           L107: if len(fresh) == 0 {
+  B12   if           L110: if err := o.opts.GivebackMarks.Record(ctx, fresh); err != nil {
+  B13   range        L115: for _, mark := range fresh {
+
+## engine--ExitObserver.sellIntent.ast.json  file=internal/app/engine/exitloop.go 1899-1925 sha256=98101ac0c7c1 branches=4 returns=4
+  B1    if           L1901: if price == "" {
+  B2    if           L1904: if price == "" {
+  B3    if           L1909: if err != nil {
+  B4    if           L1913: if err != nil {
+
+## engine--ExitObserver.trailingFloorMustYield.ast.json  file=internal/app/engine/a218_trailing_floor.go 135-149 sha256=a06a005f7ac0 branches=3 returns=3
+  B1    if           L136: if !m.trailing.raised {
+  B2    if           L139: if !snapshot.ExecutableProposal().Zero() {
+  B3    if           L143: if stored := m.state.Snapshot.Snapshot; stored != nil {
+
+## engine--currencyFor.ast.json  file=internal/app/engine/exitloop.go 2123-2128 sha256=98101ac0c7c1 branches=1 returns=2
+  B1    if           L2124: if strings.EqualFold(strings.TrimSpace(market), "us") {
+
+## engine--dropBreachedAdmittedFloor.ast.json  file=internal/app/engine/a218_trailing_floor.go 50-64 sha256=a06a005f7ac0 branches=2 returns=3
+  B1    if           L51: if m.floorExpectedState == nil {
+  B2    if           L55: if below, err := riskcalc.CompareDecimal(quote.Price, m.floorExpectedState.Baseline); err != nil || below >= 0 {
+
+## engine--exitFallbackLimit.ast.json  file=internal/app/engine/exit_lower_limit.go 294-299 sha256=9f676675fcda branches=1 returns=2
+  B1    if           L295: if price := strings.TrimSpace(observed); price != "" {
+
+## engine--exitLimitPrice.ast.json  file=internal/app/engine/exit_lower_limit.go 278-292 sha256=9f676675fcda branches=3 returns=4
+  B1    if           L281: if !isProtective(proposal) || !inKoreanLimitWindow(now) || !strings.EqualFold(strings.TrimSpace(m.position.Market), "kr") {
+  B2    if           L285: if !ok || board.attemptedOn(m.position.Market, m.position.Symbol, now) || !recordValidNow(now, record) {
+  B3    if           L288: if !positiveCanonicalInteger(record.price) || !decimalAtMost(record.price, strings.TrimSpace(observed)) {
+
+## engine--givebackMarksFor.ast.json  file=internal/app/engine/a218_giveback.go 35-57 sha256=a551817fded9 branches=5 returns=4
+  B1    if           L36: if market, err := clock.ParseMarket(m.position.Market); err != nil || market != clock.MarketKR {
+  B2    if           L40: if err != nil || !armed {
+  B3    range        L44: for _, th := range givebackThresholds {
+  B4    if           L46: if err != nil {
+  B5    if           L49: if cmp, err := riskcalc.CompareDecimal(quote.Price, limit); err != nil || cmp > 0 {
+
+## engine--trailingFloorWatermark.ast.json  file=internal/app/engine/a218_trailing_floor.go 114-128 sha256=a06a005f7ac0 branches=3 returns=4
+  B1    if           L116: if err != nil {
+  B2    if           L120: if err != nil {
+  B3    if           L124: if err != nil {
+
+## exitpolicy--ScaledPrice.ast.json  file=internal/exitpolicy/a218_scaled_price.go 8-18 sha256=3f32d10d4f99 branches=2 returns=3
+  B1    if           L10: if err != nil {
+  B2    if           L14: if err != nil {
+
+## exitpolicy--formatPrice.ast.json  file=internal/exitpolicy/decimal.go 138-143 sha256=eded0b568d7c branches=1 returns=2
+  B1    if           L139: if exact, ok := exactDecimal(r); ok {
+
+## exitpolicy--parseRat.ast.json  file=internal/exitpolicy/decimal.go 61-74 sha256=eded0b568d7c branches=3 returns=4
+  B1    if           L63: if raw == "" {
+  B2    if           L66: if !isPlainDecimal(raw) {
+  B3    if           L70: if !ok {
+
+## riskcalc--CompareDecimal.ast.json  file=internal/riskcalc/decimal.go 71-77 sha256=48643169c881 branches=1 returns=2
+  B1    if           L73: if err != nil {
+
+## riskcalc--parseDecimal.ast.json  file=internal/riskcalc/decimal.go 151-177 sha256=48643169c881 branches=7 returns=5
+  B1    if           L153: if raw == "" {
+  B2    switch       L158: switch raw[0] {
+  B3    case         L159: case '+':
+  B4    case         L161: case '-':
+  B5    if           L166: if strings.Contains(frac, ".") {
+  B6    if           L169: if ints == "" && frac == "" {
+  B7    if           L172: if !onlyDigits(ints) || !onlyDigits(frac) {

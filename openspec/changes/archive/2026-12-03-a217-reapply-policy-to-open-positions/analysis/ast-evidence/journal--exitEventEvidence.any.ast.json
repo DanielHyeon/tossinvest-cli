@@ -1,0 +1,30 @@
+{
+  "file": "internal/journal/exit_snapshot.go",
+  "source_sha256": "09af632ae5847ce05735e993d25567be079a73569754ab7c0f621bd22a0f5f4c",
+  "package": "journal",
+  "function": "any",
+  "receiver": "exitEventEvidence",
+  "signature": "exitEventEvidence.any(params=0, results=1)",
+  "start": {
+    "line": 381,
+    "column": 1
+  },
+  "end": {
+    "line": 388,
+    "column": 2
+  },
+  "branches": null,
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 382,
+        "column": 2
+      }
+    }
+  ],
+  "calls": null,
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}

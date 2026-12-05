@@ -1,0 +1,269 @@
+--- FAIL: TestRecoveryRefusesCrossedAxesAndPolicyDrift (0.00s)
+    recovery_test.go:62: derived-line error = <nil>, want identity mismatch
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy	0.506s
+--- FAIL: TestA087ExitSlippageQueryBindsTheDecisionPriceToItsOwnFill (0.40s)
+    a087_exit_slippage_query_test.go:109: exit_slippage.sql: found [], want exactly one
+2026/12/04 10:40:25 WARN an entry observation was lost; the verdict it measured is unaffected loss_kind=refusal_observation_lost count=1 reason_code=MIN_RR_NOT_MET
+panic: test timed out after 10m0s
+	running tests:
+		TestRecollectionSucceedsOnASecondSnapshot (0s)
+
+goroutine 100804 [running]:
+testing.(*M).startAlarm.func1()
+	/usr/local/go/src/testing/testing.go:2802 +0x354
+created by time.goFunc
+	/usr/local/go/src/time/sleep.go:215 +0x2d
+
+goroutine 1 [chan receive]:
+testing.(*T).Run(0x15e4ccd4c248, {0x10ce3fb?, 0x3b?}, 0x1206420)
+	/usr/local/go/src/testing/testing.go:2109 +0x4e5
+testing.runTests.func1(0x15e4ccd4c248)
+	/usr/local/go/src/testing/testing.go:2585 +0x3e
+testing.tRunner(0x15e4ccd4c248, 0x15e4ccc81c58)
+	/usr/local/go/src/testing/testing.go:2036 +0xea
+testing.runTests({0x10c7bd2, 0x26}, {0x10ecc0d, 0x37}, 0x15e4ccc4e1c8, {0x19d8e60, 0x489, 0x489}, {0xc2bca483a7fa7dae, 0x8bb2e25232, ...})
+	/usr/local/go/src/testing/testing.go:2583 +0x505
+testing.(*M).Run(0x15e4ccc875e0)
+	/usr/local/go/src/testing/testing.go:2443 +0x6ac
+main.main()
+	_testmain.go:2372 +0x9b
+
+goroutine 86026 [select, 2 minutes]:
+database/sql.(*DB).connectionOpener(0x15e4cd036f70, {0x121b118, 0x15e4ccdbab40})
+	/usr/local/go/src/database/sql/sql.go:1261 +0x89
+created by database/sql.OpenDB in goroutine 85998
+	/usr/local/go/src/database/sql/sql.go:841 +0x130
+
+goroutine 85072 [select, 2 minutes]:
+database/sql.(*DB).connectionOpener(0x15e4ccdefba0, {0x121b118, 0x15e4ccdba640})
+	/usr/local/go/src/database/sql/sql.go:1261 +0x89
+created by database/sql.OpenDB in goroutine 85048
+	/usr/local/go/src/database/sql/sql.go:841 +0x130
+
+goroutine 60903 [chan receive, 6 minutes]:
+testing.(*T).Parallel(0x15e4ccd4d208)
+	/usr/local/go/src/testing/testing.go:1803 +0x230
+github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestEntryDecisionIDIsNeverUpdated(0x15e4ccd4d208)
+	/tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/a220/copyB/internal/journal/adoption_static_test.go:155 +0x2a
+testing.tRunner(0x15e4ccd4d208, 0x12059e8)
+	/usr/local/go/src/testing/testing.go:2036 +0xea
+created by testing.(*T).Run in goroutine 1
+	/usr/local/go/src/testing/testing.go:2101 +0x4c5
+
+goroutine 100428 [runnable]:
+modernc.org/libc.(*TLS).Alloc(0x15e4ccd36210, 0x50?)
+	/home/daniel/go/pkg/mod/modernc.org/libc@v1.74.1/libc_musl.go:345 +0x1ab
+modernc.org/sqlite/lib._sqlite3WhereBegin(0x15e4ccd36210, 0x704d4bd98420, 0x704d4b84b928, 0x704d4b848ea8, 0x0, 0x0, 0x0, 0x4, 0x1)
+	/home/daniel/go/pkg/mod/modernc.org/sqlite@v1.54.0/lib/sqlite_g_0000000000003a80.go:26234 +0x8b
+modernc.org/sqlite/lib._sqlite3Update(0x15e4ccd36210, 0x704d4bd98420, 0x704d4b84b928, 0x704d4b76d028, 0x704d4b848ea8, 0xb, 0x0, 0x0, 0x0)
+	/home/daniel/go/pkg/mod/modernc.org/sqlite@v1.54.0/lib/sqlite_g_0000000000003a80.go:25366 +0x1ad0
+modernc.org/sqlite/lib._yy_reduce(0x15e4ccd36210, 0x704d4ba89028, 0x9f, 0x0?, {0x901978?, 0xccd36210?}, 0x704d4bd98420)
+	/home/daniel/go/pkg/mod/modernc.org/sqlite@v1.54.0/lib/sqlite_linux_amd64.go:29296 +0x27a5
+modernc.org/sqlite/lib._sqlite3Parser(0x15e4ccd36210, 0x704d4ba89028, 0x1, {0x704d4ba89020?, 0x806c80?})
+	/home/daniel/go/pkg/mod/modernc.org/sqlite@v1.54.0/lib/sqlite_g_000000000001feab.go:20909 +0xb1
+modernc.org/sqlite/lib._sqlite3RunParser(0x15e4ccd36210, 0x704d4bd98420, 0x704d68002628)
+	/home/daniel/go/pkg/mod/modernc.org/sqlite@v1.54.0/lib/sqlite_linux_amd64.go:17832 +0x3a5
+modernc.org/sqlite/lib._sqlite3NestedParse(0x15e4ccd36210, 0x704d4bd98420, 0x11990b2, 0x704d4b788030)
+	/home/daniel/go/pkg/mod/modernc.org/sqlite@v1.54.0/lib/sqlite_g_000000000002c488.go:302 +0x165
+modernc.org/sqlite/lib._sqlite3AlterFinishAddColumn(0x15e4ccd36210, 0x704d4bd98420, 0x704d4ba8d868)
+	/home/daniel/go/pkg/mod/modernc.org/sqlite@v1.54.0/lib/sqlite_linux_amd64.go:9949 +0x8f1
+modernc.org/sqlite/lib._yy_reduce(0x15e4ccd36210, 0x704d4ba8d828, 0x125, 0x0?, {0x15e400000000?, 0xcd21d178?}, 0x704d4bd98420)
+	/home/daniel/go/pkg/mod/modernc.org/sqlite@v1.54.0/lib/sqlite_linux_amd64.go:29984 +0x570c
+modernc.org/sqlite/lib._sqlite3Parser(0x15e4ccd36210, 0x704d4ba8d828, 0x1, {0x704d4ba8d820?, 0x8b31c5?})
+	/home/daniel/go/pkg/mod/modernc.org/sqlite@v1.54.0/lib/sqlite_g_000000000001feab.go:20909 +0xb1
+modernc.org/sqlite/lib._sqlite3RunParser(0x15e4ccd36210, 0x704d4bd98420, 0x704d4ba88020)
+	/home/daniel/go/pkg/mod/modernc.org/sqlite@v1.54.0/lib/sqlite_linux_amd64.go:17832 +0x3a5
+modernc.org/sqlite/lib._sqlite3Prepare(0x15e4ccd36210, 0x704d4bd91c28, 0x704d4ba88020, 0xffffffff, 0x80, 0x0, 0x704d80f29d40, 0x704d80f298a0)
+	/home/daniel/go/pkg/mod/modernc.org/sqlite@v1.54.0/lib/sqlite_linux_amd64.go:17469 +0x3ab
+modernc.org/sqlite/lib._sqlite3LockAndPrepare(0x15e4ccd36210, 0x704d4bd91c28, 0x704d4ba88020, 0xffffffff, 0x80, 0x0, 0x704d80f29d40, 0x704d80f298a0)
+	/home/daniel/go/pkg/mod/modernc.org/sqlite@v1.54.0/lib/sqlite.go:34018 +0x10b
+modernc.org/sqlite/lib.Xsqlite3_prepare_v2(...)
+	/home/daniel/go/pkg/mod/modernc.org/sqlite@v1.54.0/lib/sqlite.go:11557
+modernc.org/sqlite.(*conn).prepareV2(0x15e4ccc38120, 0x15e4cd21d310)
+	/home/daniel/go/pkg/mod/modernc.org/sqlite@v1.54.0/conn.go:696 +0x175
+modernc.org/sqlite.newStmt(0x15e4ccc38120, {0x1157f93?, 0x80ffffffff?})
+	/home/daniel/go/pkg/mod/modernc.org/sqlite@v1.54.0/stmt.go:33 +0x85
+modernc.org/sqlite.(*conn).prepare(...)
+	/home/daniel/go/pkg/mod/modernc.org/sqlite@v1.54.0/conn.go:1076
+modernc.org/sqlite.(*conn).exec(0x15e4ccc38120?, {0x121af90, 0x1a03f60}, {0x1157f93?, 0x981705?}, {0x1a03f60, 0x0, 0x0})
+	/home/daniel/go/pkg/mod/modernc.org/sqlite@v1.54.0/conn.go:1050 +0x6a
+modernc.org/sqlite.(*conn).ExecContext(0x704d4bd91c28?, {0x121af90?, 0x1a03f60?}, {0x1157f93?, 0x0?}, {0x1a03f60?, 0x704d80f29d40?, 0x0?})
+	/home/daniel/go/pkg/mod/modernc.org/sqlite@v1.54.0/conn.go:1320 +0x27
+database/sql.ctxDriverExec({0x121af90?, 0x1a03f60?}, {0x704d80e90230?, 0x15e4ccc38120?}, {0x0?, 0x0?}, {0x1157f93?, 0x15e4cd21d548?}, {0x1a03f60, 0x0, ...})
+	/usr/local/go/src/database/sql/ctxutil.go:31 +0xd7
+database/sql.(*DB).execDC.func2()
+	/usr/local/go/src/database/sql/sql.go:1713 +0x15c
+database/sql.withLock({0x1217988, 0x15e4ccdc0580}, 0x15e4cd21d740)
+	/usr/local/go/src/database/sql/sql.go:3572 +0x71
+database/sql.(*DB).execDC(0x621da0?, {0x121af90, 0x1a03f60}, 0x15e4ccdc0580, 0x121af90?, {0x1157f93, 0x608}, {0x0, 0x0, 0x0})
+	/usr/local/go/src/database/sql/sql.go:1708 +0x1f6
+database/sql.(*Tx).ExecContext(0x15e4ccc5ee80, {0x121af90, 0x1a03f60}, {0x1157f93, 0x608}, {0x0, 0x0, 0x0})
+	/usr/local/go/src/database/sql/sql.go:2516 +0xad
+github.com/JungHoonGhae/tossinvest-cli/internal/journal.(*Journal).applyMigration(0x15e4ccede120, {0x121af90, 0x1a03f60}, {0x61c480?, {0x1157f93?, 0x15e4cd1204b0?}})
+	/tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/a220/copyB/internal/journal/journal.go:310 +0x1b1
+github.com/JungHoonGhae/tossinvest-cli/internal/journal.(*Journal).migrate(0x15e4ccede120, {0x121af90, 0x1a03f60}, {{0x19d0b60?, 0x492432?, 0x50?}, 0x0?})
+	/tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/a220/copyB/internal/journal/journal.go:290 +0x235
+github.com/JungHoonGhae/tossinvest-cli/internal/journal.Open({0x121af90, 0x1a03f60}, {{0x15e4cd268370, 0x46}, {0x12197f0, 0x15e4ccf26380}, {0x1214ce0, 0x15e4cce721c8}, 0x0, 0x0, ...})
+	/tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/a220/copyB/internal/journal/journal.go:196 +0x637
+github.com/JungHoonGhae/tossinvest-cli/internal/journal.openReservationJournal(0x15e4ccee2488)
+	/tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/a220/copyB/internal/journal/reservations_test.go:30 +0x256
+github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestRecollectionSucceedsOnASecondSnapshot(0x15e4ccee2488)
+	/tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/a220/copyB/internal/journal/reservations_test.go:513 +0x2a
+testing.tRunner(0x15e4ccee2488, 0x1206420)
+	/usr/local/go/src/testing/testing.go:2036 +0xea
+created by testing.(*T).Run in goroutine 1
+	/usr/local/go/src/testing/testing.go:2101 +0x4c5
+
+goroutine 85039 [select, 2 minutes]:
+database/sql.(*DB).connectionOpener(0x15e4cd037110, {0x121b118, 0x15e4cce0c370})
+	/usr/local/go/src/database/sql/sql.go:1261 +0x89
+created by database/sql.OpenDB in goroutine 85074
+	/usr/local/go/src/database/sql/sql.go:841 +0x130
+
+goroutine 85854 [select, 2 minutes]:
+database/sql.(*DB).connectionOpener(0x15e4cd17f6c0, {0x121b118, 0x15e4ccec07d0})
+	/usr/local/go/src/database/sql/sql.go:1261 +0x89
+created by database/sql.OpenDB in goroutine 85847
+	/usr/local/go/src/database/sql/sql.go:841 +0x130
+
+goroutine 85846 [select, 2 minutes]:
+database/sql.(*DB).connectionOpener(0x15e4cd17e680, {0x121b118, 0x15e4ccec0550})
+	/usr/local/go/src/database/sql/sql.go:1261 +0x89
+created by database/sql.OpenDB in goroutine 85843
+	/usr/local/go/src/database/sql/sql.go:841 +0x130
+
+goroutine 85995 [select, 2 minutes]:
+database/sql.(*DB).connectionOpener(0x15e4ccde8dd0, {0x121b118, 0x15e4ccdba460})
+	/usr/local/go/src/database/sql/sql.go:1261 +0x89
+created by database/sql.OpenDB in goroutine 86003
+	/usr/local/go/src/database/sql/sql.go:841 +0x130
+
+goroutine 86750 [chan receive, 1 minutes]:
+testing.(*T).Parallel(0x15e4ccf8a008)
+	/usr/local/go/src/testing/testing.go:1803 +0x230
+github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestClassifyNamesTheProvenance(0x15e4ccf8a008)
+	/tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/a220/copyB/internal/journal/position_adjustments_test.go:541 +0x2a
+testing.tRunner(0x15e4ccf8a008, 0x1205808)
+	/usr/local/go/src/testing/testing.go:2036 +0xea
+created by testing.(*T).Run in goroutine 1
+	/usr/local/go/src/testing/testing.go:2101 +0x4c5
+
+goroutine 100429 [select]:
+database/sql.(*DB).connectionOpener(0x15e4cd17e5b0, {0x121b118, 0x15e4ccec0410})
+	/usr/local/go/src/database/sql/sql.go:1261 +0x89
+created by database/sql.OpenDB in goroutine 100428
+	/usr/local/go/src/database/sql/sql.go:841 +0x130
+
+goroutine 85938 [select, 2 minutes]:
+database/sql.(*DB).connectionOpener(0x15e4cce3bd40, {0x121b118, 0x15e4ccdbac80})
+	/usr/local/go/src/database/sql/sql.go:1261 +0x89
+created by database/sql.OpenDB in goroutine 85886
+	/usr/local/go/src/database/sql/sql.go:841 +0x130
+
+goroutine 100795 [chan receive]:
+database/sql.(*Tx).awaitDone(0x15e4ccc5ee80)
+	/usr/local/go/src/database/sql/sql.go:2212 +0x29
+created by database/sql.(*DB).beginDC in goroutine 100428
+	/usr/local/go/src/database/sql/sql.go:1925 +0x1ef
+
+goroutine 60902 [chan receive, 6 minutes]:
+testing.(*T).Parallel(0x15e4ccd4cfc8)
+	/usr/local/go/src/testing/testing.go:1803 +0x230
+github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestAdoptionIDIsWrittenOnlyByTheAdoptionAPI(0x15e4ccd4cfc8)
+	/tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/a220/copyB/internal/journal/adoption_static_test.go:109 +0x2a
+testing.tRunner(0x15e4ccd4cfc8, 0x1205480)
+	/usr/local/go/src/testing/testing.go:2036 +0xea
+created by testing.(*T).Run in goroutine 1
+	/usr/local/go/src/testing/testing.go:2101 +0x4c5
+
+goroutine 84975 [select, 2 minutes]:
+database/sql.(*DB).connectionOpener(0x15e4ccd25e10, {0x121b118, 0x15e4cce0c230})
+	/usr/local/go/src/database/sql/sql.go:1261 +0x89
+created by database/sql.OpenDB in goroutine 84968
+	/usr/local/go/src/database/sql/sql.go:841 +0x130
+
+goroutine 86002 [select, 2 minutes]:
+database/sql.(*DB).connectionOpener(0x15e4cd128680, {0x121b118, 0x15e4ccec0050})
+	/usr/local/go/src/database/sql/sql.go:1261 +0x89
+created by database/sql.OpenDB in goroutine 85981
+	/usr/local/go/src/database/sql/sql.go:841 +0x130
+
+goroutine 62095 [chan receive, 5 minutes]:
+testing.(*T).Parallel(0x15e4ccf8ab48)
+	/usr/local/go/src/testing/testing.go:1803 +0x230
+github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestNoExportedAPIHandsOutAnApplyTx(0x15e4ccf8ab48)
+	/tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/a220/copyB/internal/journal/apply_hook_test.go:632 +0x2a
+testing.tRunner(0x15e4ccf8ab48, 0x1205fb8)
+	/usr/local/go/src/testing/testing.go:2036 +0xea
+created by testing.(*T).Run in goroutine 1
+	/usr/local/go/src/testing/testing.go:2101 +0x4c5
+
+goroutine 86751 [chan receive, 1 minutes]:
+testing.(*T).Parallel(0x15e4ccf8a248)
+	/usr/local/go/src/testing/testing.go:1803 +0x230
+github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestTheAdjustmentKindsAreTheSchemasKinds(0x15e4ccf8a248)
+	/tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/a220/copyB/internal/journal/position_adjustments_test.go:567 +0x2a
+testing.tRunner(0x15e4ccf8a248, 0x1206a18)
+	/usr/local/go/src/testing/testing.go:2036 +0xea
+created by testing.(*T).Run in goroutine 1
+	/usr/local/go/src/testing/testing.go:2101 +0x4c5
+
+goroutine 85969 [select, 2 minutes]:
+database/sql.(*DB).connectionOpener(0x15e4ccde85b0, {0x121b118, 0x15e4ccec16d0})
+	/usr/local/go/src/database/sql/sql.go:1261 +0x89
+created by database/sql.OpenDB in goroutine 85960
+	/usr/local/go/src/database/sql/sql.go:841 +0x130
+
+goroutine 85916 [select, 2 minutes]:
+database/sql.(*DB).connectionOpener(0x15e4cd1296c0, {0x121b118, 0x15e4cce0d810})
+	/usr/local/go/src/database/sql/sql.go:1261 +0x89
+created by database/sql.OpenDB in goroutine 85908
+	/usr/local/go/src/database/sql/sql.go:841 +0x130
+
+goroutine 85979 [select, 2 minutes]:
+database/sql.(*DB).connectionOpener(0x15e4ccde92b0, {0x121b118, 0x15e4ccec19f0})
+	/usr/local/go/src/database/sql/sql.go:1261 +0x89
+created by database/sql.OpenDB in goroutine 85970
+	/usr/local/go/src/database/sql/sql.go:841 +0x130
+
+goroutine 85831 [select, 2 minutes]:
+database/sql.(*DB).connectionOpener(0x15e4ccf631e0, {0x121b118, 0x15e4cce0c5f0})
+	/usr/local/go/src/database/sql/sql.go:1261 +0x89
+created by database/sql.OpenDB in goroutine 84977
+	/usr/local/go/src/database/sql/sql.go:841 +0x130
+
+goroutine 85885 [select, 2 minutes]:
+database/sql.(*DB).connectionOpener(0x15e4cce3b110, {0x121b118, 0x15e4ccdbaaf0})
+	/usr/local/go/src/database/sql/sql.go:1261 +0x89
+created by database/sql.OpenDB in goroutine 85856
+	/usr/local/go/src/database/sql/sql.go:841 +0x130
+
+goroutine 85943 [select, 2 minutes]:
+database/sql.(*DB).connectionOpener(0x15e4cce85a00, {0x121b118, 0x15e4ccdbaf00})
+	/usr/local/go/src/database/sql/sql.go:1261 +0x89
+created by database/sql.OpenDB in goroutine 85935
+	/usr/local/go/src/database/sql/sql.go:841 +0x130
+
+goroutine 95310 [chan receive]:
+testing.(*T).Parallel(0x15e4ccf8ad88)
+	/usr/local/go/src/testing/testing.go:1803 +0x230
+github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestTheProjectedStatesAreTheSchemasStates(0x15e4ccf8ad88)
+	/tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/a220/copyB/internal/journal/position_projection_test.go:665 +0x2a
+testing.tRunner(0x15e4ccf8ad88, 0x1206a98)
+	/usr/local/go/src/testing/testing.go:2036 +0xea
+created by testing.(*T).Run in goroutine 1
+	/usr/local/go/src/testing/testing.go:2101 +0x4c5
+
+goroutine 62094 [chan receive, 5 minutes]:
+testing.(*T).Parallel(0x15e4ccf8a908)
+	/usr/local/go/src/testing/testing.go:1803 +0x230
+github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestGuardedExitColumnsAreWrittenOnlyByTheApplyHook(0x15e4ccf8a908)
+	/tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/a220/copyB/internal/journal/apply_hook_test.go:569 +0x2a
+testing.tRunner(0x15e4ccf8a908, 0x1205c68)
+	/usr/local/go/src/testing/testing.go:2036 +0xea
+created by testing.(*T).Run in goroutine 1
+	/usr/local/go/src/testing/testing.go:2101 +0x4c5
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/journal	600.021s
+FAIL
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	24.764s

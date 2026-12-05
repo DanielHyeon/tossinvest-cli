@@ -1,0 +1,3 @@
+9fdc96b6fb9ac1640a3b511d349260f376a22503db0da011e06d581aa35226cc  openspec/specs/common-exit-policy/spec.md
+2885305a8b131b7e4a8bb9f83b02a6008ea8ae0f5276df1dae50b46d49b34957  openspec/specs/exit-policy/spec.md
+f3a93ce17ffecc0710eecf03e34116216b59a37a4807b53ed1f176e79eaded23  openspec/specs/risk-management/spec.md

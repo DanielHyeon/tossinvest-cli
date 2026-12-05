@@ -1,0 +1,520 @@
+=== RUN   TestA218OffJudgementsMatchTheHeadGolden
+--- PASS: TestA218OffJudgementsMatchTheHeadGolden (1.40s)
+=== RUN   TestA218TriggerBoundaryRaisesToTheBreakEven
+--- PASS: TestA218TriggerBoundaryRaisesToTheBreakEven (0.43s)
+=== RUN   TestA218FloorTracksTheStoredHighWater
+=== RUN   TestA218FloorTracksTheStoredHighWater/quote_2.9_pct_up
+=== RUN   TestA218FloorTracksTheStoredHighWater/quote_below_the_trigger
+=== RUN   TestA218FloorTracksTheStoredHighWater/floor_at_or_above_the_quote
+--- PASS: TestA218FloorTracksTheStoredHighWater (1.24s)
+    --- PASS: TestA218FloorTracksTheStoredHighWater/quote_2.9_pct_up (0.43s)
+    --- PASS: TestA218FloorTracksTheStoredHighWater/quote_below_the_trigger (0.40s)
+    --- PASS: TestA218FloorTracksTheStoredHighWater/floor_at_or_above_the_quote (0.41s)
+=== RUN   TestA218BreachOfTheCommittedFloorSellsInTheSameCycle
+--- PASS: TestA218BreachOfTheCommittedFloorSellsInTheSameCycle (0.46s)
+=== RUN   TestA218RungPromotionArmsWithoutTheFloorThenTheFloorCommits
+--- PASS: TestA218RungPromotionArmsWithoutTheFloorThenTheFloorCommits (0.47s)
+=== RUN   TestA218ProtectiveProposalCycleIsJudgedAsOff
+--- PASS: TestA218ProtectiveProposalCycleIsJudgedAsOff (0.92s)
+=== RUN   TestA218RatchetBreakevenStageCommitsWithoutTheFloor
+--- PASS: TestA218RatchetBreakevenStageCommitsWithoutTheFloor (0.43s)
+=== RUN   TestA218RatchetPartialCrossingMatchesOff
+    a218_trailing_floor_test.go:212: OFF quarantined=false (evidence3 N2)
+--- PASS: TestA218RatchetPartialCrossingMatchesOff (0.94s)
+=== RUN   TestA218RatchetHalfRiskAndPartialLockTakeTheFloor
+--- PASS: TestA218RatchetHalfRiskAndPartialLockTakeTheFloor (0.50s)
+=== RUN   TestA218ReapplyKeepsTheCommittedFloor
+--- PASS: TestA218ReapplyKeepsTheCommittedFloor (0.38s)
+=== RUN   TestA218GivebackMarksRecordEachFirstCrossingOnce
+--- PASS: TestA218GivebackMarksRecordEachFirstCrossingOnce (0.47s)
+=== RUN   TestA218GivebackFailureDoesNotTouchTheJudgement
+=== RUN   TestA218GivebackFailureDoesNotTouchTheJudgement/panic
+=== RUN   TestA218GivebackFailureDoesNotTouchTheJudgement/closed
+--- PASS: TestA218GivebackFailureDoesNotTouchTheJudgement (0.66s)
+    --- PASS: TestA218GivebackFailureDoesNotTouchTheJudgement/panic (0.37s)
+    --- PASS: TestA218GivebackFailureDoesNotTouchTheJudgement/closed (0.30s)
+=== RUN   TestA218GivebackMarksNothingWhenOff
+--- PASS: TestA218GivebackMarksNothingWhenOff (0.26s)
+=== RUN   TestA218TheProductionAssemblyReadsTheLoadedToggleAndOwnsTheHandle
+=== RUN   TestA218TheProductionAssemblyReadsTheLoadedToggleAndOwnsTheHandle/loaded=true
+=== RUN   TestA218TheProductionAssemblyReadsTheLoadedToggleAndOwnsTheHandle/loaded=false
+--- PASS: TestA218TheProductionAssemblyReadsTheLoadedToggleAndOwnsTheHandle (0.56s)
+    --- PASS: TestA218TheProductionAssemblyReadsTheLoadedToggleAndOwnsTheHandle/loaded=true (0.28s)
+    --- PASS: TestA218TheProductionAssemblyReadsTheLoadedToggleAndOwnsTheHandle/loaded=false (0.28s)
+=== RUN   TestA218StartupAuditsTheLoadedTrailingFloorToggle
+--- PASS: TestA218StartupAuditsTheLoadedTrailingFloorToggle (0.30s)
+=== RUN   TestA219USLadderBelowTheMarginMatchesOff
+--- PASS: TestA219USLadderBelowTheMarginMatchesOff (0.49s)
+=== RUN   TestA219USBoundaryRaisesToTheBreakEven
+--- PASS: TestA219USBoundaryRaisesToTheBreakEven (0.23s)
+=== RUN   TestA219USFloorTracksTheHighWater
+=== RUN   TestA219USFloorTracksTheHighWater/quote_under_the_high_water
+=== RUN   TestA219USFloorTracksTheHighWater/floor_equal_to_the_quote
+=== RUN   TestA219USFloorTracksTheHighWater/floor_above_the_quote
+--- PASS: TestA219USFloorTracksTheHighWater (0.75s)
+    --- PASS: TestA219USFloorTracksTheHighWater/quote_under_the_high_water (0.24s)
+    --- PASS: TestA219USFloorTracksTheHighWater/floor_equal_to_the_quote (0.25s)
+    --- PASS: TestA219USFloorTracksTheHighWater/floor_above_the_quote (0.26s)
+=== RUN   TestA219USRatchetBreakevenStageCommitsWithoutTheFloor
+--- PASS: TestA219USRatchetBreakevenStageCommitsWithoutTheFloor (0.50s)
+=== RUN   TestA219USGivebackMarksStartOnlyAfterArming
+--- PASS: TestA219USGivebackMarksStartOnlyAfterArming (0.27s)
+=== RUN   TestA219USSubDollarBoundaryRaisesToTheBreakEven
+--- PASS: TestA219USSubDollarBoundaryRaisesToTheBreakEven (0.24s)
+=== RUN   TestA219OffLeavesUSPositionsAlone
+--- PASS: TestA219OffLeavesUSPositionsAlone (0.50s)
+=== RUN   TestA219MixedCycleUsesEachPositionsOwnBreakEven
+--- PASS: TestA219MixedCycleUsesEachPositionsOwnBreakEven (0.30s)
+=== RUN   TestA219DeploymentMomentPutsTheFloorJustUnderTheQuote
+--- PASS: TestA219DeploymentMomentPutsTheFloorJustUnderTheQuote (0.24s)
+=== RUN   TestA222ProbeLong
+    zz_a222_probe_test.go:103: 
+        === L1 US wrong quote then normal 103 over hours (market=us toggle=false policy=RATCHET)
+          cycle 1 +0s quote=102 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=80 hw=102 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 2 +0s quote=140000 currency=KRW | cancels+0 | observed=1 judged=0 proposed=0 places=[] | level=NONE rung=-1 baseline=80 hw=102 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 3 +5m0s quote=103 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=80 hw=103 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 4 +30m0s quote=103 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=80 hw=103 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 5 +2h0m0s quote=103 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=80 hw=103 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 6 +20h0m0s quote=103 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=80 hw=103 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 7 +1m0s quote=103 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=80 hw=103 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+        
+    zz_a222_probe_test.go:106: 
+        === L2 US pending take-profit, then wrong quote, then normal (market=us toggle=false policy=RATCHET)
+          cycle 1 +0s quote=102 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=80 hw=102 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 2 +0s quote=121 currency=USD | cancels+0 | observed=1 judged=1 proposed=1 places=[sell x4 @121 limit] | level=BREAKEVEN rung=-1 baseline=102.12335692618807 hw=121 taken=0 pending=RATCHET_PARTIAL | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 3 +0s quote=140000 currency=KRW | cancels+0 | observed=1 judged=0 proposed=0 places=[] | level=BREAKEVEN rung=-1 baseline=102.12335692618807 hw=121 taken=0 pending=RATCHET_PARTIAL | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 4 +0s quote=121 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=BREAKEVEN rung=-1 baseline=102.12335692618807 hw=121 taken=0 pending=RATCHET_PARTIAL | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 5 +5m0s quote=120 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=BREAKEVEN rung=-1 baseline=102.12335692618807 hw=121 taken=0 pending=RATCHET_PARTIAL | marks=0 | alerts refused=0 quarantined=0 | err=nil
+        
+    zz_a222_probe_test.go:109: 
+        === L4 US wrong quote, its order expires, then normal 103 (market=us toggle=false policy=RATCHET)
+          cycle 1 +0s quote=102 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=80 hw=102 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 2 +0s quote=140000 currency=KRW | cancels+0 | observed=1 judged=0 proposed=0 places=[] | level=NONE rung=-1 baseline=80 hw=102 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 3 +1h0m0s quote=103 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=80 hw=103 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 4 +1m0s quote=103 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=80 hw=103 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+        
+    zz_a222_probe_test.go:111: 
+        === L5 US pending take-profit, wrong quote, the take-profit expires, then normal 121 (market=us toggle=false policy=RATCHET)
+          cycle 1 +0s quote=102 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=80 hw=102 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 2 +0s quote=121 currency=USD | cancels+0 | observed=1 judged=1 proposed=1 places=[sell x4 @121 limit] | level=BREAKEVEN rung=-1 baseline=102.12335692618807 hw=121 taken=0 pending=RATCHET_PARTIAL | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 3 +0s quote=140000 currency=KRW | cancels+0 | observed=1 judged=0 proposed=0 places=[] | level=BREAKEVEN rung=-1 baseline=102.12335692618807 hw=121 taken=0 pending=RATCHET_PARTIAL | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          [order O-sell-2 expired unfilled] pending=RATCHET_PARTIAL
+          cycle 4 +1h0m0s quote=121 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=BREAKEVEN rung=-1 baseline=102.12335692618807 hw=121 taken=0 pending=RATCHET_PARTIAL | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 5 +1m0s quote=121 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=BREAKEVEN rung=-1 baseline=102.12335692618807 hw=121 taken=0 pending=RATCHET_PARTIAL | marks=0 | alerts refused=0 quarantined=0 | err=nil
+        
+    zz_a222_probe_test.go:113: 
+        === L5c control: same without the wrong quote (market=us toggle=false policy=RATCHET)
+          cycle 1 +0s quote=102 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=80 hw=102 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 2 +0s quote=121 currency=USD | cancels+0 | observed=1 judged=1 proposed=1 places=[sell x4 @121 limit] | level=BREAKEVEN rung=-1 baseline=102.12335692618807 hw=121 taken=0 pending=RATCHET_PARTIAL | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 3 +0s quote=121 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=BREAKEVEN rung=-1 baseline=102.12335692618807 hw=121 taken=0 pending=RATCHET_PARTIAL | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          [order O-sell-2 expired unfilled] pending=RATCHET_PARTIAL
+          cycle 4 +1h0m0s quote=121 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=BREAKEVEN rung=-1 baseline=102.12335692618807 hw=121 taken=0 pending=RATCHET_PARTIAL | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 5 +1m0s quote=121 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=BREAKEVEN rung=-1 baseline=102.12335692618807 hw=121 taken=0 pending=RATCHET_PARTIAL | marks=0 | alerts refused=0 quarantined=0 | err=nil
+        
+    zz_a222_probe_test.go:116: 
+        === L3 KR wrong quote then normal 70400 over hours (market=kr toggle=false policy=RATCHET)
+          cycle 1 +0s quote=70500 currency=KRW | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=68000 hw=70500 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 2 +0s quote=50.2 currency=USD | cancels+0 | observed=1 judged=0 proposed=0 places=[] | level=NONE rung=-1 baseline=68000 hw=70500 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 3 +5m0s quote=70400 currency=KRW | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=68000 hw=70500 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 4 +30m0s quote=70400 currency=KRW | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=68000 hw=70500 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 5 +2h0m0s quote=70400 currency=KRW | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=68000 hw=70500 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+        
+    zz_a222_probe_test.go:103: 
+        === L1 US wrong quote then normal 103 over hours (market=us toggle=false policy=LADDER)
+          cycle 1 +0s quote=102 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=0 baseline=100 hw=102 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 2 +0s quote=140000 currency=KRW | cancels+0 | observed=1 judged=0 proposed=0 places=[] | level=NONE rung=0 baseline=100 hw=102 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 3 +5m0s quote=103 currency=USD | cancels+0 | observed=1 judged=1 proposed=1 places=[sell x2 @103 limit] | level=NONE rung=1 baseline=101 hw=103 taken=0 pending=LADDER_PARTIAL | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 4 +30m0s quote=103 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=1 baseline=101 hw=103 taken=0 pending=LADDER_PARTIAL | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 5 +2h0m0s quote=103 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=1 baseline=101 hw=103 taken=0 pending=LADDER_PARTIAL | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 6 +20h0m0s quote=103 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=1 baseline=101 hw=103 taken=0 pending=LADDER_PARTIAL | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 7 +1m0s quote=103 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=1 baseline=101 hw=103 taken=0 pending=LADDER_PARTIAL | marks=0 | alerts refused=0 quarantined=0 | err=nil
+        
+    zz_a222_probe_test.go:106: 
+        === L2 US pending take-profit, then wrong quote, then normal (market=us toggle=false policy=LADDER)
+          cycle 1 +0s quote=102 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=0 baseline=100 hw=102 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 2 +0s quote=121 currency=USD | cancels+0 | observed=1 judged=1 proposed=1 places=[sell x10 @121 limit] | level=NONE rung=3 baseline=103.5 hw=121 taken=0 pending=LADDER_TAKE_PROFIT | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 3 +0s quote=140000 currency=KRW | cancels+0 | observed=1 judged=0 proposed=0 places=[] | level=NONE rung=3 baseline=103.5 hw=121 taken=0 pending=LADDER_TAKE_PROFIT | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 4 +0s quote=121 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=3 baseline=103.5 hw=121 taken=0 pending=LADDER_TAKE_PROFIT | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 5 +5m0s quote=120 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=3 baseline=103.5 hw=121 taken=0 pending=LADDER_TAKE_PROFIT | marks=0 | alerts refused=0 quarantined=0 | err=nil
+        
+    zz_a222_probe_test.go:109: 
+        === L4 US wrong quote, its order expires, then normal 103 (market=us toggle=false policy=LADDER)
+          cycle 1 +0s quote=102 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=0 baseline=100 hw=102 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 2 +0s quote=140000 currency=KRW | cancels+0 | observed=1 judged=0 proposed=0 places=[] | level=NONE rung=0 baseline=100 hw=102 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 3 +1h0m0s quote=103 currency=USD | cancels+0 | observed=1 judged=1 proposed=1 places=[sell x2 @103 limit] | level=NONE rung=1 baseline=101 hw=103 taken=0 pending=LADDER_PARTIAL | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 4 +1m0s quote=103 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=1 baseline=101 hw=103 taken=0 pending=LADDER_PARTIAL | marks=0 | alerts refused=0 quarantined=0 | err=nil
+        
+    zz_a222_probe_test.go:111: 
+        === L5 US pending take-profit, wrong quote, the take-profit expires, then normal 121 (market=us toggle=false policy=LADDER)
+          cycle 1 +0s quote=102 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=0 baseline=100 hw=102 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 2 +0s quote=121 currency=USD | cancels+0 | observed=1 judged=1 proposed=1 places=[sell x10 @121 limit] | level=NONE rung=3 baseline=103.5 hw=121 taken=0 pending=LADDER_TAKE_PROFIT | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 3 +0s quote=140000 currency=KRW | cancels+0 | observed=1 judged=0 proposed=0 places=[] | level=NONE rung=3 baseline=103.5 hw=121 taken=0 pending=LADDER_TAKE_PROFIT | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          [order O-sell-2 expired unfilled] pending=LADDER_TAKE_PROFIT
+          cycle 4 +1h0m0s quote=121 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=3 baseline=103.5 hw=121 taken=0 pending=LADDER_TAKE_PROFIT | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 5 +1m0s quote=121 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=3 baseline=103.5 hw=121 taken=0 pending=LADDER_TAKE_PROFIT | marks=0 | alerts refused=0 quarantined=0 | err=nil
+        
+    zz_a222_probe_test.go:113: 
+        === L5c control: same without the wrong quote (market=us toggle=false policy=LADDER)
+          cycle 1 +0s quote=102 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=0 baseline=100 hw=102 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 2 +0s quote=121 currency=USD | cancels+0 | observed=1 judged=1 proposed=1 places=[sell x10 @121 limit] | level=NONE rung=3 baseline=103.5 hw=121 taken=0 pending=LADDER_TAKE_PROFIT | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 3 +0s quote=121 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=3 baseline=103.5 hw=121 taken=0 pending=LADDER_TAKE_PROFIT | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          [order O-sell-2 expired unfilled] pending=LADDER_TAKE_PROFIT
+          cycle 4 +1h0m0s quote=121 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=3 baseline=103.5 hw=121 taken=0 pending=LADDER_TAKE_PROFIT | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 5 +1m0s quote=121 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=3 baseline=103.5 hw=121 taken=0 pending=LADDER_TAKE_PROFIT | marks=0 | alerts refused=0 quarantined=0 | err=nil
+        
+    zz_a222_probe_test.go:116: 
+        === L3 KR wrong quote then normal 70400 over hours (market=kr toggle=false policy=LADDER)
+          cycle 1 +0s quote=70500 currency=KRW | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=68000 hw=70500 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 2 +0s quote=50.2 currency=USD | cancels+0 | observed=1 judged=0 proposed=0 places=[] | level=NONE rung=-1 baseline=68000 hw=70500 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 3 +5m0s quote=70400 currency=KRW | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=68000 hw=70500 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 4 +30m0s quote=70400 currency=KRW | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=68000 hw=70500 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 5 +2h0m0s quote=70400 currency=KRW | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=68000 hw=70500 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+        
+    zz_a222_probe_test.go:103: 
+        === L1 US wrong quote then normal 103 over hours (market=us toggle=true policy=RATCHET)
+          cycle 1 +0s quote=102 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=80 hw=102 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 2 +0s quote=140000 currency=KRW | cancels+0 | observed=1 judged=0 proposed=0 places=[] | level=NONE rung=-1 baseline=80 hw=102 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 3 +5m0s quote=103 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=102.12335692618807 hw=103 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 4 +30m0s quote=103 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=102.12335692618807 hw=103 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 5 +2h0m0s quote=103 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=102.12335692618807 hw=103 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 6 +20h0m0s quote=103 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=102.12335692618807 hw=103 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 7 +1m0s quote=103 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=102.12335692618807 hw=103 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+        
+    zz_a222_probe_test.go:106: 
+        === L2 US pending take-profit, then wrong quote, then normal (market=us toggle=true policy=RATCHET)
+          cycle 1 +0s quote=102 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=80 hw=102 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 2 +0s quote=121 currency=USD | cancels+0 | observed=1 judged=1 proposed=1 places=[sell x4 @121 limit] | level=BREAKEVEN rung=-1 baseline=102.12335692618807 hw=121 taken=0 pending=RATCHET_PARTIAL | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 3 +0s quote=140000 currency=KRW | cancels+0 | observed=1 judged=0 proposed=0 places=[] | level=BREAKEVEN rung=-1 baseline=102.12335692618807 hw=121 taken=0 pending=RATCHET_PARTIAL | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 4 +0s quote=121 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=BREAKEVEN rung=-1 baseline=118.58 hw=121 taken=0 pending=RATCHET_PARTIAL | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 5 +5m0s quote=120 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=BREAKEVEN rung=-1 baseline=118.58 hw=121 taken=0 pending=RATCHET_PARTIAL | marks=1 | alerts refused=0 quarantined=0 | err=nil
+          mark bp=50 gen=1 hw=121 observed=120
+        
+    zz_a222_probe_test.go:109: 
+        === L4 US wrong quote, its order expires, then normal 103 (market=us toggle=true policy=RATCHET)
+          cycle 1 +0s quote=102 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=80 hw=102 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 2 +0s quote=140000 currency=KRW | cancels+0 | observed=1 judged=0 proposed=0 places=[] | level=NONE rung=-1 baseline=80 hw=102 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 3 +1h0m0s quote=103 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=102.12335692618807 hw=103 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 4 +1m0s quote=103 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=102.12335692618807 hw=103 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+        
+    zz_a222_probe_test.go:111: 
+        === L5 US pending take-profit, wrong quote, the take-profit expires, then normal 121 (market=us toggle=true policy=RATCHET)
+          cycle 1 +0s quote=102 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=80 hw=102 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 2 +0s quote=121 currency=USD | cancels+0 | observed=1 judged=1 proposed=1 places=[sell x4 @121 limit] | level=BREAKEVEN rung=-1 baseline=102.12335692618807 hw=121 taken=0 pending=RATCHET_PARTIAL | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 3 +0s quote=140000 currency=KRW | cancels+0 | observed=1 judged=0 proposed=0 places=[] | level=BREAKEVEN rung=-1 baseline=102.12335692618807 hw=121 taken=0 pending=RATCHET_PARTIAL | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          [order O-sell-2 expired unfilled] pending=RATCHET_PARTIAL
+          cycle 4 +1h0m0s quote=121 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=BREAKEVEN rung=-1 baseline=118.58 hw=121 taken=0 pending=RATCHET_PARTIAL | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 5 +1m0s quote=121 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=BREAKEVEN rung=-1 baseline=118.58 hw=121 taken=0 pending=RATCHET_PARTIAL | marks=0 | alerts refused=0 quarantined=0 | err=nil
+        
+    zz_a222_probe_test.go:113: 
+        === L5c control: same without the wrong quote (market=us toggle=true policy=RATCHET)
+          cycle 1 +0s quote=102 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=80 hw=102 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 2 +0s quote=121 currency=USD | cancels+0 | observed=1 judged=1 proposed=1 places=[sell x4 @121 limit] | level=BREAKEVEN rung=-1 baseline=102.12335692618807 hw=121 taken=0 pending=RATCHET_PARTIAL | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 3 +0s quote=121 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=BREAKEVEN rung=-1 baseline=118.58 hw=121 taken=0 pending=RATCHET_PARTIAL | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          [order O-sell-2 expired unfilled] pending=RATCHET_PARTIAL
+          cycle 4 +1h0m0s quote=121 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=BREAKEVEN rung=-1 baseline=118.58 hw=121 taken=0 pending=RATCHET_PARTIAL | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 5 +1m0s quote=121 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=BREAKEVEN rung=-1 baseline=118.58 hw=121 taken=0 pending=RATCHET_PARTIAL | marks=0 | alerts refused=0 quarantined=0 | err=nil
+        
+    zz_a222_probe_test.go:116: 
+        === L3 KR wrong quote then normal 70400 over hours (market=kr toggle=true policy=RATCHET)
+          cycle 1 +0s quote=70500 currency=KRW | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=68000 hw=70500 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 2 +0s quote=50.2 currency=USD | cancels+0 | observed=1 judged=0 proposed=0 places=[] | level=NONE rung=-1 baseline=68000 hw=70500 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 3 +5m0s quote=70400 currency=KRW | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=68000 hw=70500 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 4 +30m0s quote=70400 currency=KRW | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=68000 hw=70500 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 5 +2h0m0s quote=70400 currency=KRW | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=68000 hw=70500 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+        
+    zz_a222_probe_test.go:103: 
+        === L1 US wrong quote then normal 103 over hours (market=us toggle=true policy=LADDER)
+          cycle 1 +0s quote=102 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=0 baseline=100 hw=102 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 2 +0s quote=140000 currency=KRW | cancels+0 | observed=1 judged=0 proposed=0 places=[] | level=NONE rung=0 baseline=100 hw=102 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 3 +5m0s quote=103 currency=USD | cancels+0 | observed=1 judged=1 proposed=1 places=[sell x2 @103 limit] | level=NONE rung=1 baseline=101 hw=103 taken=0 pending=LADDER_PARTIAL | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 4 +30m0s quote=103 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=1 baseline=102.12335692618807 hw=103 taken=0 pending=LADDER_PARTIAL | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 5 +2h0m0s quote=103 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=1 baseline=102.12335692618807 hw=103 taken=0 pending=LADDER_PARTIAL | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 6 +20h0m0s quote=103 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=1 baseline=102.12335692618807 hw=103 taken=0 pending=LADDER_PARTIAL | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 7 +1m0s quote=103 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=1 baseline=102.12335692618807 hw=103 taken=0 pending=LADDER_PARTIAL | marks=0 | alerts refused=0 quarantined=0 | err=nil
+        
+    zz_a222_probe_test.go:106: 
+        === L2 US pending take-profit, then wrong quote, then normal (market=us toggle=true policy=LADDER)
+          cycle 1 +0s quote=102 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=0 baseline=100 hw=102 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 2 +0s quote=121 currency=USD | cancels+0 | observed=1 judged=1 proposed=1 places=[sell x10 @121 limit] | level=NONE rung=3 baseline=103.5 hw=121 taken=0 pending=LADDER_TAKE_PROFIT | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 3 +0s quote=140000 currency=KRW | cancels+0 | observed=1 judged=0 proposed=0 places=[] | level=NONE rung=3 baseline=103.5 hw=121 taken=0 pending=LADDER_TAKE_PROFIT | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 4 +0s quote=121 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=3 baseline=118.58 hw=121 taken=0 pending=LADDER_TAKE_PROFIT | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 5 +5m0s quote=120 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=3 baseline=118.58 hw=121 taken=0 pending=LADDER_TAKE_PROFIT | marks=1 | alerts refused=0 quarantined=0 | err=nil
+          mark bp=50 gen=1 hw=121 observed=120
+        
+    zz_a222_probe_test.go:109: 
+        === L4 US wrong quote, its order expires, then normal 103 (market=us toggle=true policy=LADDER)
+          cycle 1 +0s quote=102 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=0 baseline=100 hw=102 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 2 +0s quote=140000 currency=KRW | cancels+0 | observed=1 judged=0 proposed=0 places=[] | level=NONE rung=0 baseline=100 hw=102 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 3 +1h0m0s quote=103 currency=USD | cancels+0 | observed=1 judged=1 proposed=1 places=[sell x2 @103 limit] | level=NONE rung=1 baseline=101 hw=103 taken=0 pending=LADDER_PARTIAL | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 4 +1m0s quote=103 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=1 baseline=102.12335692618807 hw=103 taken=0 pending=LADDER_PARTIAL | marks=0 | alerts refused=0 quarantined=0 | err=nil
+        
+    zz_a222_probe_test.go:111: 
+        === L5 US pending take-profit, wrong quote, the take-profit expires, then normal 121 (market=us toggle=true policy=LADDER)
+          cycle 1 +0s quote=102 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=0 baseline=100 hw=102 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 2 +0s quote=121 currency=USD | cancels+0 | observed=1 judged=1 proposed=1 places=[sell x10 @121 limit] | level=NONE rung=3 baseline=103.5 hw=121 taken=0 pending=LADDER_TAKE_PROFIT | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 3 +0s quote=140000 currency=KRW | cancels+0 | observed=1 judged=0 proposed=0 places=[] | level=NONE rung=3 baseline=103.5 hw=121 taken=0 pending=LADDER_TAKE_PROFIT | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          [order O-sell-2 expired unfilled] pending=LADDER_TAKE_PROFIT
+          cycle 4 +1h0m0s quote=121 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=3 baseline=118.58 hw=121 taken=0 pending=LADDER_TAKE_PROFIT | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 5 +1m0s quote=121 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=3 baseline=118.58 hw=121 taken=0 pending=LADDER_TAKE_PROFIT | marks=0 | alerts refused=0 quarantined=0 | err=nil
+        
+    zz_a222_probe_test.go:113: 
+        === L5c control: same without the wrong quote (market=us toggle=true policy=LADDER)
+          cycle 1 +0s quote=102 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=0 baseline=100 hw=102 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 2 +0s quote=121 currency=USD | cancels+0 | observed=1 judged=1 proposed=1 places=[sell x10 @121 limit] | level=NONE rung=3 baseline=103.5 hw=121 taken=0 pending=LADDER_TAKE_PROFIT | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 3 +0s quote=121 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=3 baseline=118.58 hw=121 taken=0 pending=LADDER_TAKE_PROFIT | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          [order O-sell-2 expired unfilled] pending=LADDER_TAKE_PROFIT
+          cycle 4 +1h0m0s quote=121 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=3 baseline=118.58 hw=121 taken=0 pending=LADDER_TAKE_PROFIT | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 5 +1m0s quote=121 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=3 baseline=118.58 hw=121 taken=0 pending=LADDER_TAKE_PROFIT | marks=0 | alerts refused=0 quarantined=0 | err=nil
+        
+    zz_a222_probe_test.go:116: 
+        === L3 KR wrong quote then normal 70400 over hours (market=kr toggle=true policy=LADDER)
+          cycle 1 +0s quote=70500 currency=KRW | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=68000 hw=70500 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 2 +0s quote=50.2 currency=USD | cancels+0 | observed=1 judged=0 proposed=0 places=[] | level=NONE rung=-1 baseline=68000 hw=70500 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 3 +5m0s quote=70400 currency=KRW | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=68000 hw=70500 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 4 +30m0s quote=70400 currency=KRW | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=68000 hw=70500 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 5 +2h0m0s quote=70400 currency=KRW | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=68000 hw=70500 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+        
+--- PASS: TestA222ProbeLong (7.36s)
+=== RUN   TestA222Probe
+    zz_a222_probe_test.go:128: 
+        === U0 control: US all USD (market=us toggle=false policy=RATCHET)
+          cycle 1 +0s quote=102 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=80 hw=102 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 2 +0s quote=103 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=80 hw=103 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 3 +0s quote=101 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=80 hw=103 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+        
+    zz_a222_probe_test.go:129: 
+        === U1 US one KRW-tagged 140000 (market=us toggle=false policy=RATCHET)
+          cycle 1 +0s quote=102 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=80 hw=102 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 2 +0s quote=140000 currency=KRW | cancels+0 | observed=1 judged=0 proposed=0 places=[] | level=NONE rung=-1 baseline=80 hw=102 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 3 +0s quote=103 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=80 hw=103 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 4 +0s quote=101 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=80 hw=103 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+        
+    zz_a222_probe_test.go:130: 
+        === U1 tag-same: US 140000 tagged USD (market=us toggle=false policy=RATCHET)
+          cycle 1 +0s quote=102 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=80 hw=102 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 2 +0s quote=140000 currency=USD | cancels+0 | observed=1 judged=1 proposed=1 places=[sell x4 @140000 limit] | level=PROFIT_LOCK rung=-1 baseline=116 hw=140000 taken=0 pending=RATCHET_PARTIAL | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 3 +0s quote=103 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=PROFIT_LOCK rung=-1 baseline=116 hw=140000 taken=0 pending=RATCHET_PARTIAL | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 4 +0s quote=101 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=PROFIT_LOCK rung=-1 baseline=116 hw=140000 taken=0 pending=RATCHET_PARTIAL | marks=0 | alerts refused=0 quarantined=0 | err=nil
+        
+    zz_a222_probe_test.go:132: 
+        === U2 US one KRW-tagged 140000 as the FIRST observation (market=us toggle=false policy=RATCHET)
+          cycle 1 +0s quote=140000 currency=KRW | cancels+0 | observed=1 judged=0 proposed=0 places=[] | level=NONE rung=-1 baseline=80 hw=100 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 2 +0s quote=103 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=80 hw=103 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 3 +0s quote=101 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=80 hw=103 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+        
+    zz_a222_probe_test.go:134: 
+        === K0 control: KR all KRW (market=kr toggle=false policy=RATCHET)
+          cycle 1 +0s quote=70500 currency=KRW | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=68000 hw=70500 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 2 +0s quote=70400 currency=KRW | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=68000 hw=70500 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+        
+    zz_a222_probe_test.go:135: 
+        === K1 KR one USD-tagged 50.2 (market=kr toggle=false policy=RATCHET)
+          cycle 1 +0s quote=70500 currency=KRW | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=68000 hw=70500 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 2 +0s quote=50.2 currency=USD | cancels+0 | observed=1 judged=0 proposed=0 places=[] | level=NONE rung=-1 baseline=68000 hw=70500 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 3 +0s quote=70400 currency=KRW | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=68000 hw=70500 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+        
+    zz_a222_probe_test.go:136: 
+        === K1 tag-same: KR 50.2 tagged KRW (market=kr toggle=false policy=RATCHET)
+          cycle 1 +0s quote=70500 currency=KRW | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=68000 hw=70500 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 2 +0s quote=50.2 currency=KRW | cancels+0 | observed=1 judged=1 proposed=1 places=[sell x10 @50.2 limit] | level=NONE rung=-1 baseline=68000 hw=70500 taken=0 pending=BASELINE_BREACH_EXIT | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 3 +0s quote=70400 currency=KRW | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=68000 hw=70500 taken=0 pending=BASELINE_BREACH_EXIT | marks=0 | alerts refused=0 quarantined=0 | err=nil
+        
+    zz_a222_probe_test.go:138: 
+        === K2 KR normal price with empty currency (market=kr toggle=false policy=RATCHET)
+          cycle 1 +0s quote=70500 currency= | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=68000 hw=70500 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 2 +0s quote=67000 currency= | cancels+0 | observed=1 judged=1 proposed=1 places=[sell x10 @67000 limit] | level=NONE rung=-1 baseline=68000 hw=70500 taken=0 pending=BASELINE_BREACH_EXIT | marks=0 | alerts refused=0 quarantined=0 | err=nil
+        
+    zz_a222_probe_test.go:139: 
+        === U3 US normal price with unknown currency EUR (market=us toggle=false policy=RATCHET)
+          cycle 1 +0s quote=102 currency=EUR | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=80 hw=102 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 2 +0s quote=79 currency=EUR | cancels+0 | observed=1 judged=1 proposed=1 places=[sell x10 @79 limit] | level=NONE rung=-1 baseline=80 hw=102 taken=0 pending=BASELINE_BREACH_EXIT | marks=0 | alerts refused=0 quarantined=0 | err=nil
+        
+    zz_a222_probe_test.go:128: 
+        === U0 control: US all USD (market=us toggle=false policy=LADDER)
+          cycle 1 +0s quote=102 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=0 baseline=100 hw=102 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 2 +0s quote=103 currency=USD | cancels+0 | observed=1 judged=1 proposed=1 places=[sell x2 @103 limit] | level=NONE rung=1 baseline=101 hw=103 taken=0 pending=LADDER_PARTIAL | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 3 +0s quote=101 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=1 baseline=101 hw=103 taken=0 pending=LADDER_PARTIAL | marks=0 | alerts refused=0 quarantined=0 | err=nil
+        
+    zz_a222_probe_test.go:129: 
+        === U1 US one KRW-tagged 140000 (market=us toggle=false policy=LADDER)
+          cycle 1 +0s quote=102 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=0 baseline=100 hw=102 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 2 +0s quote=140000 currency=KRW | cancels+0 | observed=1 judged=0 proposed=0 places=[] | level=NONE rung=0 baseline=100 hw=102 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 3 +0s quote=103 currency=USD | cancels+0 | observed=1 judged=1 proposed=1 places=[sell x2 @103 limit] | level=NONE rung=1 baseline=101 hw=103 taken=0 pending=LADDER_PARTIAL | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 4 +0s quote=101 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=1 baseline=101 hw=103 taken=0 pending=LADDER_PARTIAL | marks=0 | alerts refused=0 quarantined=0 | err=nil
+        
+    zz_a222_probe_test.go:130: 
+        === U1 tag-same: US 140000 tagged USD (market=us toggle=false policy=LADDER)
+          cycle 1 +0s quote=102 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=0 baseline=100 hw=102 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 2 +0s quote=140000 currency=USD | cancels+0 | observed=1 judged=1 proposed=1 places=[sell x10 @140000 limit] | level=NONE rung=3 baseline=103.5 hw=140000 taken=0 pending=LADDER_TAKE_PROFIT | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 3 +0s quote=103 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=3 baseline=103.5 hw=140000 taken=0 pending=LADDER_TAKE_PROFIT | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 4 +0s quote=101 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=3 baseline=103.5 hw=140000 taken=0 pending=LADDER_TAKE_PROFIT | marks=0 | alerts refused=0 quarantined=0 | err=nil
+        
+    zz_a222_probe_test.go:132: 
+        === U2 US one KRW-tagged 140000 as the FIRST observation (market=us toggle=false policy=LADDER)
+          cycle 1 +0s quote=140000 currency=KRW | cancels+0 | observed=1 judged=0 proposed=0 places=[] | level=NONE rung=-1 baseline=80 hw=100 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 2 +0s quote=103 currency=USD | cancels+0 | observed=1 judged=1 proposed=1 places=[sell x2 @103 limit] | level=NONE rung=1 baseline=101 hw=103 taken=0 pending=LADDER_PARTIAL | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 3 +0s quote=101 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=1 baseline=101 hw=103 taken=0 pending=LADDER_PARTIAL | marks=0 | alerts refused=0 quarantined=0 | err=nil
+        
+    zz_a222_probe_test.go:134: 
+        === K0 control: KR all KRW (market=kr toggle=false policy=LADDER)
+          cycle 1 +0s quote=70500 currency=KRW | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=68000 hw=70500 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 2 +0s quote=70400 currency=KRW | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=68000 hw=70500 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+        
+    zz_a222_probe_test.go:135: 
+        === K1 KR one USD-tagged 50.2 (market=kr toggle=false policy=LADDER)
+          cycle 1 +0s quote=70500 currency=KRW | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=68000 hw=70500 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 2 +0s quote=50.2 currency=USD | cancels+0 | observed=1 judged=0 proposed=0 places=[] | level=NONE rung=-1 baseline=68000 hw=70500 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 3 +0s quote=70400 currency=KRW | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=68000 hw=70500 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+        
+    zz_a222_probe_test.go:136: 
+        === K1 tag-same: KR 50.2 tagged KRW (market=kr toggle=false policy=LADDER)
+          cycle 1 +0s quote=70500 currency=KRW | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=68000 hw=70500 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 2 +0s quote=50.2 currency=KRW | cancels+0 | observed=1 judged=1 proposed=1 places=[sell x10 @50.2 limit] | level=NONE rung=-1 baseline=68000 hw=70500 taken=0 pending=STOP_LOSS_LADDER | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 3 +0s quote=70400 currency=KRW | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=68000 hw=70500 taken=0 pending=STOP_LOSS_LADDER | marks=0 | alerts refused=0 quarantined=0 | err=nil
+        
+    zz_a222_probe_test.go:138: 
+        === K2 KR normal price with empty currency (market=kr toggle=false policy=LADDER)
+          cycle 1 +0s quote=70500 currency= | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=68000 hw=70500 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 2 +0s quote=67000 currency= | cancels+0 | observed=1 judged=1 proposed=1 places=[sell x10 @67000 limit] | level=NONE rung=-1 baseline=68000 hw=70500 taken=0 pending=STOP_LOSS_LADDER | marks=0 | alerts refused=0 quarantined=0 | err=nil
+        
+    zz_a222_probe_test.go:139: 
+        === U3 US normal price with unknown currency EUR (market=us toggle=false policy=LADDER)
+          cycle 1 +0s quote=102 currency=EUR | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=0 baseline=100 hw=102 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 2 +0s quote=79 currency=EUR | cancels+0 | observed=1 judged=1 proposed=1 places=[sell x10 @79 limit] | level=NONE rung=0 baseline=100 hw=102 taken=0 pending=STOP_LOSS_LADDER | marks=0 | alerts refused=0 quarantined=0 | err=nil
+        
+    zz_a222_probe_test.go:128: 
+        === U0 control: US all USD (market=us toggle=true policy=RATCHET)
+          cycle 1 +0s quote=102 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=80 hw=102 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 2 +0s quote=103 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=102.12335692618807 hw=103 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 3 +0s quote=101 currency=USD | cancels+0 | observed=1 judged=1 proposed=1 places=[sell x10 @101 limit] | level=NONE rung=-1 baseline=102.12335692618807 hw=103 taken=0 pending=BASELINE_BREACH_EXIT | marks=3 | alerts refused=0 quarantined=0 | err=nil
+          mark bp=50 gen=1 hw=103 observed=101
+          mark bp=100 gen=1 hw=103 observed=101
+          mark bp=150 gen=1 hw=103 observed=101
+        
+    zz_a222_probe_test.go:129: 
+        === U1 US one KRW-tagged 140000 (market=us toggle=true policy=RATCHET)
+          cycle 1 +0s quote=102 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=80 hw=102 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 2 +0s quote=140000 currency=KRW | cancels+0 | observed=1 judged=0 proposed=0 places=[] | level=NONE rung=-1 baseline=80 hw=102 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 3 +0s quote=103 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=102.12335692618807 hw=103 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 4 +0s quote=101 currency=USD | cancels+0 | observed=1 judged=1 proposed=1 places=[sell x10 @101 limit] | level=NONE rung=-1 baseline=102.12335692618807 hw=103 taken=0 pending=BASELINE_BREACH_EXIT | marks=3 | alerts refused=0 quarantined=0 | err=nil
+          mark bp=50 gen=1 hw=103 observed=101
+          mark bp=100 gen=1 hw=103 observed=101
+          mark bp=150 gen=1 hw=103 observed=101
+        
+    zz_a222_probe_test.go:130: 
+        === U1 tag-same: US 140000 tagged USD (market=us toggle=true policy=RATCHET)
+          cycle 1 +0s quote=102 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=80 hw=102 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 2 +0s quote=140000 currency=USD | cancels+0 | observed=1 judged=1 proposed=1 places=[sell x4 @140000 limit] | level=PROFIT_LOCK rung=-1 baseline=116 hw=140000 taken=0 pending=RATCHET_PARTIAL | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 3 +0s quote=103 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=PROFIT_LOCK rung=-1 baseline=116 hw=140000 taken=0 pending=RATCHET_PARTIAL | marks=4 | alerts refused=0 quarantined=0 | err=nil
+          cycle 4 +0s quote=101 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=PROFIT_LOCK rung=-1 baseline=116 hw=140000 taken=0 pending=RATCHET_PARTIAL | marks=4 | alerts refused=0 quarantined=0 | err=nil
+          mark bp=50 gen=1 hw=140000 observed=103
+          mark bp=100 gen=1 hw=140000 observed=103
+          mark bp=150 gen=1 hw=140000 observed=103
+          mark bp=200 gen=1 hw=140000 observed=103
+        
+    zz_a222_probe_test.go:132: 
+        === U2 US one KRW-tagged 140000 as the FIRST observation (market=us toggle=true policy=RATCHET)
+          cycle 1 +0s quote=140000 currency=KRW | cancels+0 | observed=1 judged=0 proposed=0 places=[] | level=NONE rung=-1 baseline=80 hw=100 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 2 +0s quote=103 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=102.12335692618807 hw=103 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 3 +0s quote=101 currency=USD | cancels+0 | observed=1 judged=1 proposed=1 places=[sell x10 @101 limit] | level=NONE rung=-1 baseline=102.12335692618807 hw=103 taken=0 pending=BASELINE_BREACH_EXIT | marks=3 | alerts refused=0 quarantined=0 | err=nil
+          mark bp=50 gen=1 hw=103 observed=101
+          mark bp=100 gen=1 hw=103 observed=101
+          mark bp=150 gen=1 hw=103 observed=101
+        
+    zz_a222_probe_test.go:134: 
+        === K0 control: KR all KRW (market=kr toggle=true policy=RATCHET)
+          cycle 1 +0s quote=70500 currency=KRW | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=68000 hw=70500 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 2 +0s quote=70400 currency=KRW | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=68000 hw=70500 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+        
+    zz_a222_probe_test.go:135: 
+        === K1 KR one USD-tagged 50.2 (market=kr toggle=true policy=RATCHET)
+          cycle 1 +0s quote=70500 currency=KRW | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=68000 hw=70500 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 2 +0s quote=50.2 currency=USD | cancels+0 | observed=1 judged=0 proposed=0 places=[] | level=NONE rung=-1 baseline=68000 hw=70500 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 3 +0s quote=70400 currency=KRW | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=68000 hw=70500 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+        
+    zz_a222_probe_test.go:136: 
+        === K1 tag-same: KR 50.2 tagged KRW (market=kr toggle=true policy=RATCHET)
+          cycle 1 +0s quote=70500 currency=KRW | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=68000 hw=70500 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 2 +0s quote=50.2 currency=KRW | cancels+0 | observed=1 judged=1 proposed=1 places=[sell x10 @50.2 limit] | level=NONE rung=-1 baseline=68000 hw=70500 taken=0 pending=BASELINE_BREACH_EXIT | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 3 +0s quote=70400 currency=KRW | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=68000 hw=70500 taken=0 pending=BASELINE_BREACH_EXIT | marks=0 | alerts refused=0 quarantined=0 | err=nil
+        
+    zz_a222_probe_test.go:138: 
+        === K2 KR normal price with empty currency (market=kr toggle=true policy=RATCHET)
+          cycle 1 +0s quote=70500 currency= | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=68000 hw=70500 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 2 +0s quote=67000 currency= | cancels+0 | observed=1 judged=1 proposed=1 places=[sell x10 @67000 limit] | level=NONE rung=-1 baseline=68000 hw=70500 taken=0 pending=BASELINE_BREACH_EXIT | marks=0 | alerts refused=0 quarantined=0 | err=nil
+        
+    zz_a222_probe_test.go:139: 
+        === U3 US normal price with unknown currency EUR (market=us toggle=true policy=RATCHET)
+          cycle 1 +0s quote=102 currency=EUR | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=80 hw=102 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 2 +0s quote=79 currency=EUR | cancels+0 | observed=1 judged=1 proposed=1 places=[sell x10 @79 limit] | level=NONE rung=-1 baseline=80 hw=102 taken=0 pending=BASELINE_BREACH_EXIT | marks=0 | alerts refused=0 quarantined=0 | err=nil
+        
+    zz_a222_probe_test.go:128: 
+        === U0 control: US all USD (market=us toggle=true policy=LADDER)
+          cycle 1 +0s quote=102 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=0 baseline=100 hw=102 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 2 +0s quote=103 currency=USD | cancels+0 | observed=1 judged=1 proposed=1 places=[sell x2 @103 limit] | level=NONE rung=1 baseline=101 hw=103 taken=0 pending=LADDER_PARTIAL | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 3 +0s quote=101 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=1 baseline=101 hw=103 taken=0 pending=LADDER_PARTIAL | marks=3 | alerts refused=0 quarantined=0 | err=nil
+          mark bp=50 gen=1 hw=103 observed=101
+          mark bp=100 gen=1 hw=103 observed=101
+          mark bp=150 gen=1 hw=103 observed=101
+        
+    zz_a222_probe_test.go:129: 
+        === U1 US one KRW-tagged 140000 (market=us toggle=true policy=LADDER)
+          cycle 1 +0s quote=102 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=0 baseline=100 hw=102 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 2 +0s quote=140000 currency=KRW | cancels+0 | observed=1 judged=0 proposed=0 places=[] | level=NONE rung=0 baseline=100 hw=102 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 3 +0s quote=103 currency=USD | cancels+0 | observed=1 judged=1 proposed=1 places=[sell x2 @103 limit] | level=NONE rung=1 baseline=101 hw=103 taken=0 pending=LADDER_PARTIAL | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 4 +0s quote=101 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=1 baseline=101 hw=103 taken=0 pending=LADDER_PARTIAL | marks=3 | alerts refused=0 quarantined=0 | err=nil
+          mark bp=50 gen=1 hw=103 observed=101
+          mark bp=100 gen=1 hw=103 observed=101
+          mark bp=150 gen=1 hw=103 observed=101
+        
+    zz_a222_probe_test.go:130: 
+        === U1 tag-same: US 140000 tagged USD (market=us toggle=true policy=LADDER)
+          cycle 1 +0s quote=102 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=0 baseline=100 hw=102 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 2 +0s quote=140000 currency=USD | cancels+0 | observed=1 judged=1 proposed=1 places=[sell x10 @140000 limit] | level=NONE rung=3 baseline=103.5 hw=140000 taken=0 pending=LADDER_TAKE_PROFIT | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 3 +0s quote=103 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=3 baseline=103.5 hw=140000 taken=0 pending=LADDER_TAKE_PROFIT | marks=4 | alerts refused=0 quarantined=0 | err=nil
+          cycle 4 +0s quote=101 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=3 baseline=103.5 hw=140000 taken=0 pending=LADDER_TAKE_PROFIT | marks=4 | alerts refused=0 quarantined=0 | err=nil
+          mark bp=50 gen=1 hw=140000 observed=103
+          mark bp=100 gen=1 hw=140000 observed=103
+          mark bp=150 gen=1 hw=140000 observed=103
+          mark bp=200 gen=1 hw=140000 observed=103
+        
+    zz_a222_probe_test.go:132: 
+        === U2 US one KRW-tagged 140000 as the FIRST observation (market=us toggle=true policy=LADDER)
+          cycle 1 +0s quote=140000 currency=KRW | cancels+0 | observed=1 judged=0 proposed=0 places=[] | level=NONE rung=-1 baseline=80 hw=100 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 2 +0s quote=103 currency=USD | cancels+0 | observed=1 judged=1 proposed=1 places=[sell x2 @103 limit] | level=NONE rung=1 baseline=101 hw=103 taken=0 pending=LADDER_PARTIAL | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 3 +0s quote=101 currency=USD | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=1 baseline=101 hw=103 taken=0 pending=LADDER_PARTIAL | marks=3 | alerts refused=0 quarantined=0 | err=nil
+          mark bp=50 gen=1 hw=103 observed=101
+          mark bp=100 gen=1 hw=103 observed=101
+          mark bp=150 gen=1 hw=103 observed=101
+        
+    zz_a222_probe_test.go:134: 
+        === K0 control: KR all KRW (market=kr toggle=true policy=LADDER)
+          cycle 1 +0s quote=70500 currency=KRW | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=68000 hw=70500 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 2 +0s quote=70400 currency=KRW | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=68000 hw=70500 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+        
+    zz_a222_probe_test.go:135: 
+        === K1 KR one USD-tagged 50.2 (market=kr toggle=true policy=LADDER)
+          cycle 1 +0s quote=70500 currency=KRW | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=68000 hw=70500 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 2 +0s quote=50.2 currency=USD | cancels+0 | observed=1 judged=0 proposed=0 places=[] | level=NONE rung=-1 baseline=68000 hw=70500 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 3 +0s quote=70400 currency=KRW | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=68000 hw=70500 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+        
+    zz_a222_probe_test.go:136: 
+        === K1 tag-same: KR 50.2 tagged KRW (market=kr toggle=true policy=LADDER)
+          cycle 1 +0s quote=70500 currency=KRW | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=68000 hw=70500 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 2 +0s quote=50.2 currency=KRW | cancels+0 | observed=1 judged=1 proposed=1 places=[sell x10 @50.2 limit] | level=NONE rung=-1 baseline=68000 hw=70500 taken=0 pending=STOP_LOSS_LADDER | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 3 +0s quote=70400 currency=KRW | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=68000 hw=70500 taken=0 pending=STOP_LOSS_LADDER | marks=0 | alerts refused=0 quarantined=0 | err=nil
+        
+    zz_a222_probe_test.go:138: 
+        === K2 KR normal price with empty currency (market=kr toggle=true policy=LADDER)
+          cycle 1 +0s quote=70500 currency= | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=-1 baseline=68000 hw=70500 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 2 +0s quote=67000 currency= | cancels+0 | observed=1 judged=1 proposed=1 places=[sell x10 @67000 limit] | level=NONE rung=-1 baseline=68000 hw=70500 taken=0 pending=STOP_LOSS_LADDER | marks=0 | alerts refused=0 quarantined=0 | err=nil
+        
+    zz_a222_probe_test.go:139: 
+        === U3 US normal price with unknown currency EUR (market=us toggle=true policy=LADDER)
+          cycle 1 +0s quote=102 currency=EUR | cancels+0 | observed=1 judged=1 proposed=0 places=[] | level=NONE rung=0 baseline=100 hw=102 taken=0 pending= | marks=0 | alerts refused=0 quarantined=0 | err=nil
+          cycle 2 +0s quote=79 currency=EUR | cancels+0 | observed=1 judged=1 proposed=1 places=[sell x10 @79 limit] | level=NONE rung=0 baseline=100 hw=102 taken=0 pending=STOP_LOSS_LADDER | marks=0 | alerts refused=0 quarantined=0 | err=nil
+        
+--- PASS: TestA222Probe (10.05s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	30.356s
+rc=0

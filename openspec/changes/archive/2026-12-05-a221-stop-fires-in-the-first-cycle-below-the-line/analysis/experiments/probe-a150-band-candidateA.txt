@@ -1,0 +1,8 @@
+=== RUN   TestA221ProbeAdmittedFloorBand
+    zz_a221_a150_probe_test.go:24: price=93 c1 fence=true judgedBase=95 | err=<nil> requests+0 | post base=95 pending="" | ev arm_supp="admitted_floor_reconciliation" action=""
+    zz_a221_a150_probe_test.go:24: price=93 c2 fence=false judgedBase=95 | err=<nil> requests+1 | post base=95 pending="STOP_LOSS_LADDER" | ev arm_supp="" action="STOP_LOSS_LADDER"
+    zz_a221_a150_probe_test.go:24: price=89 c1 fence=true judgedBase=95 | err=<nil> requests+1 | post base=90 pending="STOP_LOSS_LADDER" | ev arm_supp="" action="STOP_LOSS_LADDER"
+    zz_a221_a150_probe_test.go:24: price=89 c2 fence=true judgedBase=95 | err=<nil> requests+0 | post base=90 pending="STOP_LOSS_LADDER" | ev arm_supp="" action=""
+--- PASS: TestA221ProbeAdmittedFloorBand (2.43s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	2.438s

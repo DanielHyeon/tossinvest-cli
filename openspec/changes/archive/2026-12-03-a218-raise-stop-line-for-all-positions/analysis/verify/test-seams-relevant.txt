@@ -1,0 +1,10 @@
+# 2026-12-03T17:35:57+09:00
+$ go test -timeout 45m -count=1 -tags tossos_testseams ./cmd/tossctl ./internal/app/engine ./internal/execgw ./internal/journal ./internal/strategycoordinator ./internal/strategyproposal ./internal/strategyrouter
+ok  	github.com/JungHoonGhae/tossinvest-cli/cmd/tossctl	102.181s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	1292.167s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/execgw	439.405s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	1381.913s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategycoordinator	0.121s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyproposal	9.648s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyrouter	3.533s
+rc=0

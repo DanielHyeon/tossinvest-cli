@@ -1,0 +1,2 @@
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/costs	0.772s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/risk	0.024s

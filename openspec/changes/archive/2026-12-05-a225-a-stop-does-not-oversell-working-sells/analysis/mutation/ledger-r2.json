@@ -1,0 +1,42 @@
+{
+ "head": "22f725e253a1b57254897fe2c0394eaf02483cba",
+ "run": "^(TestA225|TestA087SubmitUsesOneChoice|TestA092ExitObserverGetsRecordOnly|TestA197|TestA129|TestA091|TestA221)",
+ "skip": "^TestA225EvidenceOpsQueries$",
+ "packages": [
+  "./internal/app/engine/"
+ ],
+ "mutants": [
+  {
+   "id": "M4",
+   "mutation": "min 삭제 — 매도가능 ≥ 판정 수량이어도 판독값 그대로(cmp 를 남겨 빌드 유지: -1/0/1 이라 `> 1` 은 늘 거짓)",
+   "file": "internal/app/engine/a225_sellable_cap.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA225TheCapKeepsTheJudgedQuantityOutsideItsRule",
+    "TestA225TheCapOnlyLowersAndNeverZeroes"
+   ],
+   "evidence": [
+    "a225_sellable_cap_internal_test.go:108: sellable equals judged: submit = 10 capped=true, want 10 uncapped",
+    "a225_sellable_cap_internal_test.go:108: sellable above judged: submit = 15 capped=true, want 10 uncapped",
+    "a225_sellable_cap_test.go:324: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>",
+    "a225_sellable_cap_test.go:325: cycle placed=[] rejected_total=1 reads_total=1 err=<nil>",
+    "a225_sellable_cap_test.go:325: c2 placed = [], want [005930 sell x10]"
+   ]
+  },
+  {
+   "id": "N2",
+   "mutation": "가장 오래 안 읽은 것 먼저 → 대기열 첫 항목",
+   "file": "internal/app/engine/a225_sellable_cap.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA225TheLongestUnreadPositionIsReadFirst"
+   ],
+   "evidence": [
+    "a225_sellable_cap_test.go:489: cycle placed=[000660 sell x10 005930 sell x10 035420 sell x10] rejected_total=3 reads_total=1 err=<nil>",
+    "a225_sellable_cap_test.go:490: cycle placed=[000660 sell x6 005930 sell x10 035420 sell x10] rejected_total=6 reads_total=2 err=<nil>",
+    "a225_sellable_cap_test.go:491: cycle placed=[000660 sell x10 005930 sell x6 035420 sell x10] rejected_total=9 reads_total=3 err=<nil>",
+    "a225_sellable_cap_test.go:497: reads = [000660 005930 000660], want the never-read position third, not the queue head"
+   ]
+  }
+ ]
+}

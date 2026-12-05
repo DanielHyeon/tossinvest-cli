@@ -1,0 +1,12 @@
+--- a/internal/app/engine/exitloop.go
++++ b/internal/app/engine/exitloop.go
+@@ -1096,7 +1096,8 @@
+ 	if quantity == "" || isZeroQuantity(quantity) {
+ 		return "", fmt.Errorf("position %s holds no quantity to price a break-even against", m.position.ID)
+ 	}
+-	return o.opts.Costs.BreakEvenSellPrice(m.state.EntryPrice, quantity, market)
++	// a223 후보 c: 수량 무관 본전 — Guardian · netrr · entryobservation 과 같은 BreakEvenSellPrice(entry, "1", market).
++	return o.opts.Costs.BreakEvenSellPrice(m.state.EntryPrice, "1", market)
+ }
+ 
+ func (o *ExitObserver) judgeRatchet(ctx context.Context, m managed, quote observedQuote,

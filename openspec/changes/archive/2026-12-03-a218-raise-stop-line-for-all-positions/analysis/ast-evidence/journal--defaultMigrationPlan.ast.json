@@ -1,0 +1,29 @@
+{
+  "file": "internal/journal/schema.go",
+  "source_sha256": "e68425dbe659bd6dd8088dfb6f636ed702900bd683ea3c815407521837174704",
+  "package": "journal",
+  "function": "defaultMigrationPlan",
+  "signature": "defaultMigrationPlan(params=0, results=1)",
+  "start": {
+    "line": 37,
+    "column": 1
+  },
+  "end": {
+    "line": 39,
+    "column": 2
+  },
+  "branches": null,
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 38,
+        "column": 2
+      }
+    }
+  ],
+  "calls": null,
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}

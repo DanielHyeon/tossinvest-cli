@@ -1,0 +1,27 @@
+--- FAIL: TestA219USBoundaryRaisesToTheBreakEven (0.77s)
+    a219_us_trailing_floor_test.go:136: baseline = 80 places=0, want the break-even 102.12335692618807 and no sale
+--- FAIL: TestA219USFloorTracksTheHighWater (2.39s)
+    --- FAIL: TestA219USFloorTracksTheHighWater/quote_under_the_high_water (0.79s)
+        a219_us_trailing_floor_test.go:156: baseline = 80 places=0, want 107.8 and no sale
+    --- FAIL: TestA219USFloorTracksTheHighWater/floor_equal_to_the_quote (0.78s)
+        a219_us_trailing_floor_test.go:156: baseline = 80 places=0, want 90 and no sale
+    --- FAIL: TestA219USFloorTracksTheHighWater/floor_above_the_quote (0.81s)
+        a219_us_trailing_floor_test.go:156: baseline = 80 places=0, want 90 and no sale
+--- FAIL: TestA219USRatchetBreakevenStageCommitsWithoutTheFloor (0.75s)
+    a219_us_trailing_floor_test.go:178: toggle true: state = {PositionID:pos-db94ef907b9900d513764958 PolicyKind:RATCHET PolicyID:RATCHET LifecycleGeneration:1 LifecycleVersion:0 PolicyIdentity:{ID:RATCHET Version:1.0.0 Digest:sha256:e466b80c94435f8b737eeaf8458d2ffb70ec82d6407f0e6ed93c8dafa2a3f032} PositionGeneration:1 SnapshotStatus:SEED Snapshot:{Snapshot:<nil> UnknownReason:not_evaluated_yet Stale:false StaleReason:} EntryPrice:100 InitialStop:95.2 InitialRisk:4.8 Baseline:95.2 HighWater:100 RatchetLevel:NONE ActiveRung:-1 TakenRatioTotal:0 PendingAction: PendingLevel: PendingIntentID: Completed:false UpdatedAt:2026-03-30T01:00:01Z} places=0, want BREAKEVEN at the break-even 102.12335692618807
+--- FAIL: TestA219USGivebackMarksStartOnlyAfterArming (0.72s)
+    a219_us_trailing_floor_test.go:211: marks = [], want [{50 1 104 103.4}]
+--- FAIL: TestA219USSubDollarBoundaryRaisesToTheBreakEven (0.73s)
+    a219_us_trailing_floor_test.go:228: baseline = 0.4, want the break-even 0.5231779575328614
+--- FAIL: TestA219OffLeavesUSPositionsAlone (1.57s)
+    a219_us_trailing_floor_test.go:248: positive control (toggle on): baseline = 80 marks = 0, want 102.12335692618807 and one
+--- FAIL: TestA219MixedCycleUsesEachPositionsOwnBreakEven (1.02s)
+    a219_us_trailing_floor_test.go:272: US A baseline = 80, want its own break-even 102.12335692618807
+--- FAIL: TestA219DeploymentMomentPutsTheFloorJustUnderTheQuote (0.78s)
+    a219_us_trailing_floor_test.go:296: baseline = 80 places=0, want the break-even 102.12335692618807 just under the quote 102.124
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	1194.723s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/position	0.102s
+ok  	github.com/JungHoonGhae/tossinvest-cli/cmd/tossctl	136.728s
+FAIL
+rc=1

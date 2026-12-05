@@ -1,0 +1,393 @@
+# a218 mutation run · HEAD 5efe712d59bf3dd45a12b7482e0a9de53d4d669f · copy /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/mut/mut-3109079 · 2026-12-03T18:05:36+0900
+## reach: 33 mutants, every site found exactly once
+## control go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine
+rc=0
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	106.380s
+
+## control go test -count=1 -tags tossos_testseams -run TestA218 ./internal/journal
+rc=0
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	4.236s
+
+## M01 CAUGHT rc=1
+$ go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine
+--- FAIL: TestA218TriggerBoundaryRaisesToTheBreakEven (0.62s)
+    a218_trailing_floor_test.go:92: +1.20% baseline = 68000, want 70351.40562248995 (err=<nil>)
+--- FAIL: TestA218ReapplyKeepsTheCommittedFloor (0.67s)
+    a218_trailing_floor_test.go:261: floor before REAPPLY = 9500, want 10050.20080321285 (err=<nil>)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	88.044s
+FAIL
+
+## M02 CAUGHT rc=1
+$ go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine
+--- FAIL: TestA218EngineEntryProtectionStaysMatchedAfterTheFloor (0.95s)
+    a218_trailing_floor_internal_test.go:225: baseline = 95 err=<nil>, want the cost-inclusive break-even 100.50200803212851
+--- FAIL: TestA218FloorCycleMeetsTheFenceWhenTheRowMoved (0.86s)
+    a218_trailing_floor_internal_test.go:269: floor cycle over a moved row: <nil>
+--- FAIL: TestA218TriggerBoundaryRaisesToTheBreakEven (0.88s)
+    a218_trailing_floor_test.go:92: +1.20% baseline = 68000, want 70351.40562248995 (err=<nil>)
+--- FAIL: TestA218BreachOfTheCommittedFloorSellsInTheSameCycle (0.61s)
+    a218_trailing_floor_test.go:122: floor cycle: baseline=60000 err=<nil>
+--- FAIL: TestA218RatchetHalfRiskAndPartialLockTakeTheFloor (0.57s)
+    a218_trailing_floor_test.go:232: HALF_RISK baseline = 69000, want 70351.40562248995 (err=<nil>)
+--- FAIL: TestA218ReapplyKeepsTheCommittedFloor (0.57s)
+    a218_trailing_floor_test.go:261: floor before REAPPLY = 9500, want 10050.20080321285 (err=<nil>)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	84.841s
+FAIL
+
+## M03 CAUGHT rc=1
+$ go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine
+--- FAIL: TestA218OnlyAToggledKRJudgementTakesTheFloor (0.00s)
+    a218_trailing_floor_internal_test.go:124: positive control: KR marks at 2.08% give-back = [], want 50 · 100 · 150 · 200 bp
+--- FAIL: TestA218GivebackMemoryIsCommittedOnlyAndPruned (0.72s)
+    a218_trailing_floor_internal_test.go:296: a failed write was remembered or not logged: memory=0 logs=""
+--- FAIL: TestA218FloorTracksTheStoredHighWater (1.81s)
+    --- FAIL: TestA218FloorTracksTheStoredHighWater/quote_below_the_trigger (0.62s)
+        a218_trailing_floor_test.go:111: baseline = 60000 places=0, want 70658 and no sale
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	61.789s
+FAIL
+
+## M04 CAUGHT rc=1
+$ go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine
+--- FAIL: TestA218OnlyAToggledKRJudgementTakesTheFloor (0.00s)
+    a218_trailing_floor_internal_test.go:104: a floor at or above the quote was applied: baseline 70658
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	56.910s
+FAIL
+
+## M05 CAUGHT rc=1
+$ go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine
+--- FAIL: TestA218FloorStaysBelowTheQuoteAndNeverFalls (0.00s)
+    a218_trailing_floor_internal_test.go:70: walk 0 step 27: a raise to 70351.40562248995 does not exceed the baseline 70351.40562248995
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	46.328s
+FAIL
+
+## M06 CAUGHT rc=1
+$ go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine
+--- FAIL: TestA218FloorStaysBelowTheQuoteAndNeverFalls (0.00s)
+    a218_trailing_floor_internal_test.go:74: walk 0 step 26: the raise did not fence the pre-raise row: {fitBaseline:68000 raised:true ownsFence:true}
+--- FAIL: TestA218FloorCycleMeetsTheFenceWhenTheRowMoved (0.41s)
+    a218_trailing_floor_internal_test.go:269: floor cycle over a moved row: <nil>
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	37.737s
+FAIL
+
+## M07 CAUGHT rc=1
+$ go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine
+--- FAIL: TestA218OnlyAToggledKRJudgementTakesTheFloor (0.00s)
+    a218_trailing_floor_internal_test.go:116: us position: judged input moved: {PositionID:a218-p PolicyKind: PolicyID: LifecycleGeneration:1 LifecycleVersion:0 PolicyIdentity:{ID: Version: Digest:} PositionGeneration:0 SnapshotStatus: Snapshot:{Snapshot:<nil> UnknownReason: Stale:false StaleReason:} EntryPrice:70000 InitialStop:68000 InitialRisk: Baseline:70658 HighWater:72100 RatchetLevel: ActiveRung:0 TakenRatioTotal: PendingAction: PendingLevel: PendingIntentID: Completed:false UpdatedAt:}
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	56.811s
+FAIL
+
+## M08 CAUGHT rc=1
+$ go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine [build failed]
+FAIL
+# github.com/JungHoonGhae/tossinvest-cli/internal/app/engine [github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.test]
+internal/app/engine/a218_trailing_floor.go:80:2: declared and not used: trail
+
+## M09 CAUGHT rc=1
+$ go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine
+--- FAIL: TestA218EngineEntryProtectionStaysMatchedAfterTheFloor (0.56s)
+    a218_trailing_floor_internal_test.go:225: baseline = 100 err=<nil>, want the cost-inclusive break-even 100.50200803212851
+--- FAIL: TestA218TriggerBoundaryRaisesToTheBreakEven (0.51s)
+    a218_trailing_floor_test.go:92: +1.20% baseline = 70000, want 70351.40562248995 (err=<nil>)
+--- FAIL: TestA218RatchetHalfRiskAndPartialLockTakeTheFloor (0.51s)
+    a218_trailing_floor_test.go:232: HALF_RISK baseline = 70000, want 70351.40562248995 (err=<nil>)
+--- FAIL: TestA218ReapplyKeepsTheCommittedFloor (0.44s)
+    a218_trailing_floor_test.go:261: floor before REAPPLY = 10000, want 10050.20080321285 (err=<nil>)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	51.647s
+FAIL
+
+## M10 CAUGHT rc=1
+$ go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine
+--- FAIL: TestA218RungPromotionArmsWithoutTheFloorThenTheFloorCommits (0.33s)
+    a218_trailing_floor_test.go:141: promotion cycle: {Deferred:false Observed:1 Judged:1 Proposed:0 Opened:0 Unmanaged:0 Escalated:false Unobserved:0 Err:<nil>} places=0 state={PositionID:pos-656a6843ea765d207357d3a4 PolicyKind:LADDER PolicyID:COMMON_LADDER_HYBRID_50 LifecycleGeneration:1 LifecycleVersion:0 PolicyIdentity:{ID:COMMON_LADDER_HYBRID_50 Version:1.0.0 Digest:sha256:a4e2df8f7971abfdf00beb8be840bd0370bccd5d6ef1ba56a757340013514e4a} PositionGeneration:1 SnapshotStatus:EVALUATED Snapshot:{Snapshot:0x330b9c4b2c40 UnknownReason: Stale:false StaleReason:} EntryPrice:70000 InitialStop:68000 InitialRisk:2000 Baseline:71892.8 HighWater:73360 RatchetLevel:NONE ActiveRung:2 TakenRatioTotal:0 PendingAction: PendingLevel: PendingIntentID: Completed:false UpdatedAt:2026-03-30T01:00:01Z}
+--- FAIL: TestA218ProtectiveProposalCycleIsJudgedAsOff (0.70s)
+    a218_trailing_floor_test.go:162: ON "err=false proposed=0 places=0 baseline=70840 pending=" vs OFF "err=false proposed=1 places=1 baseline=70840 pending=STOP_LOSS_LADDER", want the same stop armed at the rung lock
+--- FAIL: TestA218RatchetHalfRiskAndPartialLockTakeTheFloor (0.35s)
+    a218_trailing_floor_test.go:235: partial cycle: {Deferred:false Observed:1 Judged:1 Proposed:0 Opened:0 Unmanaged:0 Escalated:false Unobserved:0 Err:<nil>} order=""
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	38.310s
+FAIL
+
+## M11 CAUGHT rc=1
+$ go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine
+--- FAIL: TestA218RatchetBreakevenStageCommitsWithoutTheFloor (0.47s)
+    a218_trailing_floor_test.go:175: cycle 2: engine: recording the exit judgement of pos-656a6843ea765d207357d3a4: journal: exit observation refresh conflicts with current state: admitted floor recovery: exitpolicy: recovery candidate identity mismatch: equal policy stage has different derived next lines
+--- FAIL: TestA218RatchetPartialCrossingMatchesOff (0.99s)
+    a218_trailing_floor_test.go:210: ON differs from OFF:
+        ON (quarantined=true)
+        err=false proposed=0 baseline=70351.40562248995 hw=71700 level=BREAKEVEN pending= places=0
+        err=true proposed=0 baseline=70351.40562248995 hw=71700 level=BREAKEVEN pending= places=0
+        err=true proposed=0 baseline=70351.40562248995 hw=71700 level=BREAKEVEN pending= places=0
+        OFF (quarantined=true)
+        err=false proposed=0 baseline=70351.40562248995 hw=71700 level=BREAKEVEN pending= places=0
+        err=false proposed=0 baseline=70351.40562248995 hw=71800 level=BREAKEVEN pending= places=0
+        err=true proposed=0 baseline=70351.40562248995 hw=71800 level=BREAKEVEN pending= places=0
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	37.175s
+FAIL
+
+## M12 CAUGHT rc=1
+$ go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine
+--- FAIL: TestA218RungPromotionArmsWithoutTheFloorThenTheFloorCommits (0.38s)
+    a218_trailing_floor_test.go:141: promotion cycle: {Deferred:false Observed:1 Judged:1 Proposed:1 Opened:0 Unmanaged:0 Escalated:false Unobserved:0 Err:<nil>} places=1 state={PositionID:pos-656a6843ea765d207357d3a4 PolicyKind:LADDER PolicyID:COMMON_LADDER_HYBRID_50 LifecycleGeneration:1 LifecycleVersion:0 PolicyIdentity:{ID:COMMON_LADDER_HYBRID_50 Version:1.0.0 Digest:sha256:a4e2df8f7971abfdf00beb8be840bd0370bccd5d6ef1ba56a757340013514e4a} PositionGeneration:1 SnapshotStatus:EVALUATED Snapshot:{Snapshot:0x4f70dc77880 UnknownReason: Stale:false StaleReason:} EntryPrice:70000 InitialStop:68000 InitialRisk:2000 Baseline:71892.8 HighWater:73360 RatchetLevel:NONE ActiveRung:2 TakenRatioTotal:0 PendingAction:LADDER_PARTIAL PendingLevel:2 PendingIntentID:exit_0fcc1ca236ee8cf2c1feaed527bbb5dab835de09e28889db8bc672282efac702 Completed:false UpdatedAt:2026-03-30T01:00:01Z}
+--- FAIL: TestA218RatchetBreakevenStageCommitsWithoutTheFloor (0.34s)
+    a218_trailing_floor_test.go:175: cycle 2: engine: recording the exit judgement of pos-656a6843ea765d207357d3a4: journal: exit snapshot generation is quarantined: exitpolicy: recovery candidate identity mismatch: equal policy stage has different derived next lines
+--- FAIL: TestA218RatchetPartialCrossingMatchesOff (0.67s)
+    a218_trailing_floor_test.go:210: ON differs from OFF:
+        ON (quarantined=true)
+        err=false proposed=0 baseline=70351.40562248995 hw=71700 level=BREAKEVEN pending= places=0
+        err=true proposed=0 baseline=70351.40562248995 hw=71700 level=BREAKEVEN pending= places=0
+        err=false proposed=0 baseline=70351.40562248995 hw=71700 level=BREAKEVEN pending= places=0
+        OFF (quarantined=true)
+        err=false proposed=0 baseline=70351.40562248995 hw=71700 level=BREAKEVEN pending= places=0
+        err=false proposed=0 baseline=70351.40562248995 hw=71800 level=BREAKEVEN pending= places=0
+        err=true proposed=0 baseline=70351.40562248995 hw=71800 level=BREAKEVEN pending= places=0
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	39.887s
+FAIL
+
+## M13 CAUGHT rc=1
+$ go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine
+--- FAIL: TestA163TheJudgementFunctionsRenderExactlyAsBeforeTheChange (0.04s)
+    a163_judgement_pin_test.go:121: ExitObserver.judgeLadder renders 864a7d34a594d84eb0c433da06917b70b4dbe9170afe1972c313d3d65bb4c64b, want 7c768e18b7f7fa9652562d23975e34c92870c0941b874818a435a7e929787d3c — a163 must not change a judgement function (design D7)
+    a163_judgement_pin_test.go:121: ExitObserver.judgeRatchet renders 683e67f052b5fb9d07fc55c24fa1e075e35995da50e965bf97f301938611520c, want d686c0294efca3b717b338a49e43a72833fe614a5c8972d563090a14398ecb11 — a163 must not change a judgement function (design D7)
+--- FAIL: TestA218RungPromotionArmsWithoutTheFloorThenTheFloorCommits (0.37s)
+    a218_trailing_floor_test.go:141: promotion cycle: {Deferred:false Observed:1 Judged:1 Proposed:1 Opened:0 Unmanaged:0 Escalated:false Unobserved:0 Err:<nil>} places=1 state={PositionID:pos-656a6843ea765d207357d3a4 PolicyKind:LADDER PolicyID:COMMON_LADDER_HYBRID_50 LifecycleGeneration:1 LifecycleVersion:0 PolicyIdentity:{ID:COMMON_LADDER_HYBRID_50 Version:1.0.0 Digest:sha256:a4e2df8f7971abfdf00beb8be840bd0370bccd5d6ef1ba56a757340013514e4a} PositionGeneration:1 SnapshotStatus:EVALUATED Snapshot:{Snapshot:0x22410a22d340 UnknownReason: Stale:false StaleReason:} EntryPrice:70000 InitialStop:68000 InitialRisk:2000 Baseline:71892.8 HighWater:73360 RatchetLevel:NONE ActiveRung:2 TakenRatioTotal:0 PendingAction:LADDER_PARTIAL PendingLevel:2 PendingIntentID:exit_0fcc1ca236ee8cf2c1feaed527bbb5dab835de09e28889db8bc672282efac702 Completed:false UpdatedAt:2026-03-30T01:00:01Z}
+--- FAIL: TestA218RatchetBreakevenStageCommitsWithoutTheFloor (0.36s)
+    a218_trailing_floor_test.go:175: cycle 2: engine: recording the exit judgement of pos-656a6843ea765d207357d3a4: journal: exit snapshot generation is quarantined: exitpolicy: recovery candidate identity mismatch: equal policy stage has different derived next lines
+--- FAIL: TestA218RatchetPartialCrossingMatchesOff (0.75s)
+    a218_trailing_floor_test.go:210: ON differs from OFF:
+        ON (quarantined=true)
+        err=false proposed=0 baseline=70351.40562248995 hw=71700 level=BREAKEVEN pending= places=0
+        err=true proposed=0 baseline=70351.40562248995 hw=71700 level=BREAKEVEN pending= places=0
+        err=false proposed=0 baseline=70351.40562248995 hw=71700 level=BREAKEVEN pending= places=0
+        OFF (quarantined=true)
+        err=false proposed=0 baseline=70351.40562248995 hw=71700 level=BREAKEVEN pending= places=0
+        err=false proposed=0 baseline=70351.40562248995 hw=71800 level=BREAKEVEN pending= places=0
+        err=true proposed=0 baseline=70351.40562248995 hw=71800 level=BREAKEVEN pending= places=0
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	41.182s
+FAIL
+
+## M15 CAUGHT rc=1
+$ go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine
+--- FAIL: TestA218RevertKeepsTheAdmittedFloorAndItsFence (0.50s)
+    a218_trailing_floor_internal_test.go:201: state={PositionID:a150-exit-position PolicyKind:LADDER PolicyID:COMMON_LADDER_HYBRID_50 LifecycleGeneration:1 LifecycleVersion:0 PolicyIdentity:{ID:COMMON_LADDER_HYBRID_50 Version:1.0.0 Digest:sha256:a4e2df8f7971abfdf00beb8be840bd0370bccd5d6ef1ba56a757340013514e4a} PositionGeneration:1 SnapshotStatus:EVALUATED Snapshot:{Snapshot:0x143f9255ae00 UnknownReason: Stale:false StaleReason:} EntryPrice:100 InitialStop:90 InitialRisk:10 Baseline:101.2 HighWater:103 RatchetLevel:NONE ActiveRung:1 TakenRatioTotal:0 PendingAction:LADDER_PARTIAL PendingLevel:1 PendingIntentID:exit_08e9b4447e2238e2ff584117888e96f069769b03709ce394ae9668730cb3a83b Completed:false UpdatedAt:2026-08-04T02:00:00Z} requests=1 err=<nil>, want the a150 cycle unchanged by a218 (rung lock 101.2, floor reconciliation)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	41.281s
+FAIL
+
+## M16 CAUGHT rc=1
+$ go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine
+--- FAIL: TestA218OnlyAToggledKRJudgementTakesTheFloor (0.00s)
+    a218_trailing_floor_internal_test.go:116: re-judgement: judged input moved: {PositionID:a218-p PolicyKind: PolicyID: LifecycleGeneration:1 LifecycleVersion:0 PolicyIdentity:{ID: Version: Digest:} PositionGeneration:0 SnapshotStatus: Snapshot:{Snapshot:<nil> UnknownReason: Stale:false StaleReason:} EntryPrice:70000 InitialStop:68000 InitialRisk: Baseline:70658 HighWater:72100 RatchetLevel: ActiveRung:0 TakenRatioTotal: PendingAction: PendingLevel: PendingIntentID: Completed:false UpdatedAt:}
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	66.692s
+FAIL
+
+## M17 CAUGHT rc=1
+$ go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine
+eRung:-1 TakenRatioTotal:0 PendingAction: PendingLevel: PendingIntentID: Completed:false UpdatedAt:2026-08-04T02:00:00Z} requests=0 err=<nil>
+--- FAIL: TestA150StaleFloorCandidateDoesNotQuarantineExistingExit (0.55s)
+    a150_exit_protection_test.go:426: stale candidate: <nil>
+--- FAIL: TestA150FloorReconciliationPreservesExistingPendingSell (0.55s)
+    a150_exit_protection_test.go:483: state={PositionID:a150-exit-position PolicyKind:LADDER PolicyID:COMMON_LADDER_HYBRID_50 LifecycleGeneration:1 LifecycleVersion:0 PolicyIdentity:{ID:COMMON_LADDER_HYBRID_50 Version:1.0.0 Digest:sha256:a4e2df8f7971abfdf00beb8be840bd0370bccd5d6ef1ba56a757340013514e4a} PositionGeneration:1 SnapshotStatus:EVALUATED Snapshot:{Snapshot:0x2cf3d40fc700 UnknownReason: Stale:false StaleReason:} EntryPrice:100 InitialStop:90 InitialRisk:10 Baseline:90 HighWater:100 RatchetLevel:NONE ActiveRung:-1 TakenRatioTotal:0 PendingAction:LADDER_PARTIAL PendingLevel:0 PendingIntentID: Completed:false UpdatedAt:2026-08-04T02:00:00Z} requests=0 unsettled=0 err=<nil>
+--- FAIL: TestA150FloorSeedRejectsConcurrentLegacyProgress (1.48s)
+    --- FAIL: TestA150FloorSeedRejectsConcurrentLegacyProgress/watermark (0.52s)
+        a150_exit_protection_test.go:489: stale legacy seed: <nil>
+    --- FAIL: TestA150FloorSeedRejectsConcurrentLegacyProgress/fill (0.47s)
+        a150_exit_protection_test.go:489: stale legacy seed: <nil>
+    --- FAIL: TestA150FloorSeedRejectsConcurrentLegacyProgress/pending (0.49s)
+        a150_exit_protection_test.go:489: stale legacy seed: <nil>
+--- FAIL: TestA218FitCheckComparesThePreFloorValue (1.14s)
+    --- FAIL: TestA218FitCheckComparesThePreFloorValue/a150_and_a218:_compare_against_the_admitted_value (0.57s)
+        a218_trailing_floor_internal_test.go:179: rung 0: refused = true, want false (comparison value must be the admitted 95)
+--- FAIL: TestA218RevertKeepsTheAdmittedFloorAndItsFence (0.53s)
+    a218_trailing_floor_internal_test.go:201: state={PositionID:a150-exit-position PolicyKind:LADDER PolicyID:COMMON_LADDER_HYBRID_50 LifecycleGeneration:1 LifecycleVersion:0 PolicyIdentity:{ID:COMMON_LADDER_HYBRID_50 Version:1.0.0 Digest:sha256:a4e2df8f7971abfdf00beb8be840bd0370bccd5d6ef1ba56a757340013514e4a} PositionGeneration:1 SnapshotStatus:EVALUATED Snapshot:{Snapshot:0x2cf3d3ee2fc0 UnknownReason: Stale:false StaleReason:} EntryPrice:100 InitialStop:90 InitialRisk:10 Baseline:101.2 HighWater:103 RatchetLevel:NONE ActiveRung:1 TakenRatioTotal:0 PendingAction:LADDER_PARTIAL PendingLevel:1 PendingIntentID:exit_08e9b4447e2238e2ff584117888e96f069769b03709ce394ae9668730cb3a83b Completed:false UpdatedAt:2026-08-04T02:00:00Z} requests=1 err=<nil>, want the a150 cycle unchanged by a218 (rung lock 101.2, floor reconciliation)
+--- FAIL: TestA218AdmittedOnlyBreachStillWaitsOneCycle (0.51s)
+    a218_trailing_floor_internal_test.go:245: the admitted-floor-only breach was not held one cycle: requests=0
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	52.154s
+FAIL
+
+## M18 CAUGHT rc=1
+$ go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine
+--- FAIL: TestA163TheJudgementFunctionsRenderExactlyAsBeforeTheChange (0.03s)
+    a163_judgement_pin_test.go:121: ExitObserver.judge renders d9579e4189c50e069a47709191f00067831c67d472d2cdbbc386026ce886c813, want c594d1d25c4fa09dabc0fd08a98063248ed616007ae8b5ed36ab63a04c16ff1c — a163 must not change a judgement function (design D7)
+--- FAIL: TestA218BreachedStoredStopIsArmedInTheAdmittedFloorCycle (0.99s)
+    a218_admitted_floor_breach_test.go:103: stop below the stored baseline 90 was not armed in the same cycle: requests=[]
+--- FAIL: TestA218BreachedStoredStopClearsThePendingProposalInTheSameCycle (1.25s)
+    a218_admitted_floor_breach_test.go:133: stop below the stored baseline was not armed in the same cycle: requests=0
+--- FAIL: TestA218FitCheckKeepsTheAdmittedValueWhenTheFloorIsDropped (0.97s)
+    a218_admitted_floor_breach_test.go:157: stop below the stored baseline was not armed in the same cycle: requests=0
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	82.848s
+FAIL
+
+## M19 CAUGHT rc=1
+$ go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine
+--- FAIL: TestA163TheJudgementFunctionsRenderExactlyAsBeforeTheChange (0.04s)
+    a163_judgement_pin_test.go:121: ExitObserver.judge renders 5bb376a5a117f0ece62e846d9e2c82b020c7d2c0a16c6d05a64fde6ce67f813d, want c594d1d25c4fa09dabc0fd08a98063248ed616007ae8b5ed36ab63a04c16ff1c — a163 must not change a judgement function (design D7)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	79.918s
+FAIL
+
+## M20 CAUGHT rc=1
+$ go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine
+ung=-1 pending=/ taken=0 status=EVALUATED completed=false | events=2 last=//68000 | places=[] cancels=0
+        S1-ladder q=71500 c2 judged=1 proposed=0 opened=0 err=false | baseline=70000 hw=71500 level=NONE rung=0 pending=/ taken=0 status=EVALUATED completed=false | events=3 last=//70000 | places=[] cancels=0
+        S1-ladder q=72100 c3 judged=1 proposed=1 opened=0 err=false | baseline=70700 hw=72100 level=NONE rung=1 pending=LADDER_PARTIAL/1 taken=0 status=EVALUATED completed=false | events=4 last=LADDER_PARTIAL//70700 | places=[005930:2@72100] cancels=0
+        S1-ladder q=72300 c4 judged=1 proposed=0 opened=0 err=false | baseline=70700 hw=72300 level=NONE rung=1 pending=LADDER_PARTIAL/1 taken=0 status=EVALUATED completed=false | events=5 last=//70700 | places=[005930:2@72100] cancels=0
+        S1-ladder q=70600 c5 judged=1 proposed=0 opened=0 err=false | baseline=70700 hw=72300 level=NONE rung=1 pending=/ taken=0 status=EVALUATED completed=false | events=7 last=/working_order_not_cleared/70700 | places=[005930:2@72100] cancels=1
+        S2-ratchet q=72100 c1 judged=1 proposed=0 opened=1 err=false | baseline=60000 hw=72100 level=NONE rung=-1 pending=/ taken=0 status=EVALUATED completed=false | events=2 last=//60000 | places=[] cancels=0
+        S2-ratchet q=72500 c2 judged=1 proposed=0 opened=0 err=false | baseline=60000 hw=72500 level=NONE rung=-1 pending=/ taken=0 status=EVALUATED completed=false | events=3 last=//60000 | places=[] cancels=0
+        S2-ratchet q=71000 c3 judged=1 proposed=0 opened=0 err=false | baseline=60000 hw=72500 level=NONE rung=-1 pending=/ taken=0 status=EVALUATED completed=false | events=3 last=//60000 | places=[] cancels=0
+        S2-ratchet q=59000 c4 judged=1 proposed=1 opened=0 err=false | baseline=60000 hw=72500 level=NONE rung=-1 pending=BASELINE_BREACH_EXIT/NONE taken=0 status=EVALUATED completed=false | events=4 last=BASELINE_BREACH_EXIT//60000 | places=[000660:10@59000] cancels=0
+        S3-adopted q=10120 c1 judged=1 proposed=0 opened=1 err=false | baseline=9500 hw=10120 level=NONE rung=-1 pending=/ taken=0 status=EVALUATED completed=false | events=2 last=//9500 | places=[] cancels=0
+        S3-adopted q=10300 c2 judged=1 proposed=1 opened=0 err=false | baseline=10100 hw=10300 level=NONE rung=1 pending=LADDER_PARTIAL/1 taken=0 status=EVALUATED completed=false | events=3 last=LADDER_PARTIAL//10100 | places=[999217:2@10300] cancels=0
+        S3-adopted q=10150 c3 judged=1 proposed=0 opened=0 err=false | baseline=10100 hw=10300 level=NONE rung=1 pending=LADDER_PARTIAL/1 taken=0 status=EVALUATED completed=false | events=4 last=//10100 | places=[999217:2@10300] cancels=0
+        S3-adopted q=9400 c4 judged=1 proposed=0 opened=0 err=false | baseline=10100 hw=10300 level=NONE rung=1 pending=LADDER_PARTIAL/1 taken=0 status=EVALUATED completed=false | events=5 last=/working_order_not_cleared/10100 | places=[999217:2@10300] cancels=1
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	40.062s
+FAIL
+
+## M22 CAUGHT rc=1
+$ go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine
+--- FAIL: TestA163TheJudgementFunctionsRenderExactlyAsBeforeTheChange (0.04s)
+    a163_judgement_pin_test.go:121: ExitObserver.judge renders 1d3762ed88d145079b76b01468aa157748775a06fe1e282500bf532cabe7643a, want c594d1d25c4fa09dabc0fd08a98063248ed616007ae8b5ed36ab63a04c16ff1c — a163 must not change a judgement function (design D7)
+--- FAIL: TestA218GivebackRecordingRunsAfterTheCycleSettles (0.02s)
+    a218_trailing_floor_internal_test.go:360: ObserveOnce must end settleUnobserved → recordGivebackMarks → return, got reportSourceAge → settleUnobserved
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	39.953s
+FAIL
+
+## M23 CAUGHT rc=1
+$ go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine
+--- FAIL: TestA218GivebackRecordingRunsAfterTheCycleSettles (0.02s)
+    a218_trailing_floor_internal_test.go:360: ObserveOnce must end settleUnobserved → recordGivebackMarks → return, got recordGivebackMarks → settleUnobserved
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	49.953s
+FAIL
+
+## M24 CAUGHT rc=1
+$ go test -count=1 -tags tossos_testseams -run TestA218 ./internal/journal
+--- FAIL: TestA218GivebackWriterGivesUpQuicklyOnABusyJournal (5.55s)
+    a218_giveback_test.go:139: busy write returned err=journal: recording give-back marks: database is locked (5) (SQLITE_BUSY) after 5.007266709s, want a busy refusal well under the judgement's 5 s wait
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/journal	7.070s
+FAIL
+
+## M25 CAUGHT rc=1
+$ go test -count=1 -tags tossos_testseams -run TestA218 ./internal/journal
+--- FAIL: TestA218GivebackPanicRollsBackAndReleasesTheLock (4.89s)
+    a218_giveback_test.go:165: judgement-side write after the panic: err=database is locked (5) (SQLITE_BUSY) after 4.606793443s
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/journal	5.879s
+FAIL
+
+## M26 CAUGHT rc=1
+$ go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine
+--- FAIL: TestA218GivebackMemoryIsCommittedOnlyAndPruned (0.44s)
+    a218_trailing_floor_internal_test.go:296: a failed write was remembered or not logged: memory=4 logs="{\"time\":\"2026-12-03T09:29:22.227986025Z\",\"level\":\"WARN\",\"msg\":\"exit.giveback_mark_failed\",\"event\":\"exit.giveback_mark_failed\",\"subject\":\"exit\",\"severity\":\"normal\",\"detail\":\"recording give-back marks failed; retried on the next cycle\"}\n"
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	35.715s
+FAIL
+
+## M27 CAUGHT rc=1
+$ go test -count=1 -tags tossos_testseams -run TestA218 ./internal/journal
+--- FAIL: TestA218MigrationV37ToV38AddsOnlyTheMarksTable (0.38s)
+    a218_giveback_test.go:92: marks table definition = CREATE TABLE exit_giveback_marks (
+        	position_id          TEXT NOT NULL,
+        	instance_seq         INTEGER NOT NULL,
+        	lifecycle_generation INTEGER NOT NULL CHECK (lifecycle_generation >= 1),
+        	threshold_bp         INTEGER NOT NULL CHECK (threshold_bp IN (50,100,150,200)),
+        	high_water           TEXT NOT NULL,
+        	observed_price       TEXT NOT NULL,
+        	observed_at          TEXT NOT NULL,
+        	PRIMARY KEY (position_id, instance_seq, threshold_bp)
+        ) STRICT
+--- FAIL: TestA218GivebackMarksKeepTheFirstCrossingPerGeneration (0.34s)
+    a218_giveback_test.go:113: rows = 1/50/72100,1/100/71700, want 1/50/72100,1/100/71700,2/50/72050,3/50/1
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/journal	1.396s
+FAIL
+
+## M27b CAUGHT rc=1
+$ go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine
+--- FAIL: TestA218GivebackMarksRecordEachFirstCrossingOnce (0.41s)
+    a218_trailing_floor_test.go:353: after a new lifecycle generation marks = [{50 1 72500 72100} {100 1 72500 71700} {150 1 72500 71300} {200 1 72500 71050}], want 50 · 100 · 150 again under generation 2
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	35.658s
+FAIL
+
+## M28 CAUGHT rc=1
+$ go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine
+--- FAIL: TestA218FitCheckKeepsTheAdmittedValueWhenTheFloorIsDropped (0.48s)
+    a218_admitted_floor_breach_test.go:154: the rung-table defence refused the position in the cycle the admitted floor was dropped
+--- FAIL: TestA218FitCheckComparesThePreFloorValue (1.43s)
+    --- FAIL: TestA218FitCheckComparesThePreFloorValue/a218_only:_lock_above_the_stored_baseline_stays_refused_under_the_floor (0.45s)
+        a218_trailing_floor_internal_test.go:159: a swapped rung table was judged under the floor: refused=false hw=104
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	36.589s
+FAIL
+
+## M29 CAUGHT rc=1
+$ go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine
+--- FAIL: TestA218FitCheckComparesThePreFloorValue (0.88s)
+    --- FAIL: TestA218FitCheckComparesThePreFloorValue/a150_and_a218:_compare_against_the_admitted_value (0.43s)
+        a218_trailing_floor_internal_test.go:179: rung 0: refused = true, want false (comparison value must be the admitted 95)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	35.863s
+FAIL
+
+## M30 CAUGHT rc=1
+$ go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine
+--- FAIL: TestA218StartupAuditsTheLoadedTrailingFloorToggle (0.45s)
+    a218_trailing_floor_test.go:480: toggle audit rows = [], want the first start (→false) and the one change (false→true), none for the repeat
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	36.019s
+FAIL
+
+## M31 CAUGHT rc=1
+$ go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine
+--- FAIL: TestA218TheProductionAssemblyReadsTheLoadedToggleAndOwnsTheHandle (0.76s)
+    --- FAIL: TestA218TheProductionAssemblyReadsTheLoadedToggleAndOwnsTheHandle/loaded=false (0.39s)
+        a218_trailing_floor_test.go:421: TrailingFloor=false handle=true log=false, want the loaded false and a handle only when on
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	36.781s
+FAIL
+
+## M32 CAUGHT rc=1
+$ go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine
+--- FAIL: TestA218TheProductionAssemblyReadsTheLoadedToggleAndOwnsTheHandle (0.78s)
+    --- FAIL: TestA218TheProductionAssemblyReadsTheLoadedToggleAndOwnsTheHandle/loaded=true (0.39s)
+        a218_trailing_floor_test.go:435: the give-back handle outlived the engine context
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	37.063s
+FAIL
+
+## M33 CAUGHT rc=1
+$ go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine
+--- FAIL: TestA218FitCheckKeepsTheAdmittedValueWhenTheFloorIsDropped (0.47s)
+    a218_admitted_floor_breach_test.go:154: the rung-table defence refused the position in the cycle the admitted floor was dropped
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	36.532s
+FAIL
+
+## M34 CAUGHT rc=1
+$ go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine
+--- FAIL: TestA218RevertKeepsTheAdmittedFloorAndItsFence (0.51s)
+    a218_trailing_floor_internal_test.go:201: state={PositionID:a150-exit-position PolicyKind:LADDER PolicyID:COMMON_LADDER_HYBRID_50 LifecycleGeneration:1 LifecycleVersion:0 PolicyIdentity:{ID:COMMON_LADDER_HYBRID_50 Version:1.0.0 Digest:sha256:a4e2df8f7971abfdf00beb8be840bd0370bccd5d6ef1ba56a757340013514e4a} PositionGeneration:1 SnapshotStatus:EVALUATED Snapshot:{Snapshot:0xdf3ce090c40 UnknownReason: Stale:false StaleReason:} EntryPrice:100 InitialStop:90 InitialRisk:10 Baseline:101.2 HighWater:103 RatchetLevel:NONE ActiveRung:1 TakenRatioTotal:0 PendingAction:LADDER_PARTIAL PendingLevel:1 PendingIntentID:exit_50aaab594d494ee8e72368cdb675a28dab02229c44e9a19f81c48a5905a42f78 Completed:false UpdatedAt:2026-08-04T02:00:00Z} requests=1 err=<nil>, want the a150 cycle unchanged by a218 (rung lock 101.2, floor reconciliation)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	36.818s
+FAIL
+
+## Go tree unchanged: HEAD 5efe712d59bf3dd45a12b7482e0a9de53d4d669f → 5efe712d59bf3dd45a12b7482e0a9de53d4d669f, internal+cmd trees/status d07022507c278a5b9803b4a9c6bf349aa36b7e10+d0b2bfa9e6e791509bbfd221e5abe33c8a1f127e/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855

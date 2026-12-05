@@ -317,7 +317,13 @@ func TestListenConsumesALiveSSEStream(t *testing.T) {
 	go func() { _ = h.Run(ctx) }()
 	go func() { _ = h.Listen(ctx, listener) }()
 
-	waitFor(t, "the three actionable frames", func() bool { return h.Stats().Refreshes >= 3 })
+	// Refreshes 는 worker 고루틴, Ignored 는 청취 고루틴이 올리므로 Refreshes 만 기다리면 넷째 프레임 관측 전일 수 있음.
+	// Observe 는 Events 와 Ignored 를 같은 잠금 구간에서 올리므로 Events >= 4 면 넷째 프레임의 Ignored 판정은 끝나 있음.
+	// Ignored >= 1 을 기다리지 않는 이유: 분류 회귀가 아래 단언 대신 시한 초과로 바뀌어 진단이 흐려짐.
+	waitFor(t, "the three actionable frames and the fourth frame observed", func() bool {
+		s := h.Stats()
+		return s.Refreshes >= 3 && s.Events >= 4
+	})
 	if h.Stats().Ignored != 1 {
 		t.Fatalf("ignored = %d, want 1 (the web-push frame)", h.Stats().Ignored)
 	}

@@ -265,3 +265,81 @@ typed-confirmation을 유지한다 — 이 결정은 UI 표면에만 적용한�
 | 항목 | 사유 | 행선 |
 |---|---|---|
 | 배포 후 격리 생성 이벤트가 실제 사이클에서 발행되는지 실측(tasks 11.1) — 열린 포지션에 새 격리가 생긴 사이클의 critical 이벤트 · 구조 로그를 원장의 격리 행과 대조 | 새 격리가 열린 포지션에 자연히 생기기 전에는 측정 불가. 만들어 내려면 원장 대사를 어긋나게 해야 하므로 하지 않는다 | 사람 항목 — 다음 자연 격리 발생 때 읽기 전용 확인 |
+
+## a207 이월 · 미배정 후속 (a207 archive 뒤에도 남는 의무 — 2026-11-29)
+
+`a207-blocked-exit-retry-dedupe` 가 넘긴 것. 근거는 a207 `tasks.md` 3.2 처분(사용자 결정 2026-11-29 「1·1·1」 1번)과 `review.md` 「종결 기록」.
+
+| 항목 | 사유 | 행선 |
+|---|---|---|
+| 해소 알림의 원격 수신 실측(a207 tasks 3.2 의 남은 하나) — (가) 원격 수신처(알림 채널)에 해소 알림이 도착했는지. 로그 줄은 `RecordOnly.Notify` 가 `internal/obs/record_only.go:51` 에서 찍고 `:57` 에서 `Relay.Offer` 로 넘기기 전이라 전달을 증명하지 않음 | 2026-11-30 표본(a205 종결 1단계 읽기 전용 집계 — a205 `review.md` 「종결 기록」 · `analysis/a205_measure.growth.out.txt` · `a205_unblock_log.out.txt`)으로 나머지는 관측됨: 압축 행 531(LADDER_PARTIAL 528 · STOP_LOSS_LADDER 3)이 생산 술어(`internal/journal/a207_compact_evidence.go:27-47`)를 압축 행의 저장값에 대어 531/531 참, 압축 안 된 무장 행 12 는 0/12 참; engine.log `exit.proposal_unblocked` 3건(23:18:54Z · 00:05:21Z · 00:05:47Z)의 본문 거절 횟수 80 · 454 · 1(합 535 = 원장 거절 훅 535)이 각각 원장의 한 포지션 거절 구간과 맞고(세 포지션), 수용된 무장 행 중 직전 무장이 거절된 것 3 = 이벤트 3(놓침 0 · 중복 0 — (나) 「해소당 한 번」은 이 표본에서 측정됨). `engine.normal_alert_dropped` 줄 0(로그 파일 1 개, 회전 없음)이라 Publish 는 오류 없이 돌았음 — 원격 수신만 미확인 | 사람 항목 — 다음 해소 알림 때 알림 채널에서 도착을 읽기 전용 확인 |
+
+## a209 이월 · 미배정 후속 (a209 archive 뒤에도 남는 의무 — 2026-11-29)
+
+`a209-console-exit-evidence-counts-arming-rows-only` 가 넘긴 것. 근거는 a209 `design.md` §5 질문 1 「결정」과 `review.md` 「종결 기록」 3.2 한계.
+
+| 항목 | 사유 | 행선 |
+|---|---|---|
+| 압축 무장 행에 연결된 체결 주문의 `/orders` 표시 문구(`repeat_of_refused_proposal` — 「반복 거절(요약) — …」)가 운영자에게 오독되지 않는지 화면 확인 | 질문 1 은 기본안(바꾸지 않음)으로 결정. 2026-11-29 화면 확인에서 그 모양의 체결 주문이 0 건이라 판정 불가. 매매 영향 0, 문구 오독 위험만 | 사람 항목 — a207 이월 항목의 첫 압축 행이 체결로 이어진 뒤 `/orders` 읽기 전용 확인. 오독이면 a207 design D8 앵커 표시를 새 change 후보로 메모(2026-11-30, a205 종결 1단계): 자기 PLACE 가 `broker_accepted` 인 압축 행 3(STOP_LOSS_LADDER) 관측됨 — 그 주문의 체결 연결 · `/orders` 표시는 미측정 |
+
+## a205 이월 · 미배정 후속 (a205 archive 뒤에도 남는 의무 — 2026-11-30)
+
+`a205-exit-observation-2s` 가 넘긴 것. 근거는 a205 `design.md` 「남은 위험」(R1 · R1b · R2 · R3)과 `review.md` 구현 리뷰 r1 · r2(사람 결정으로 넘긴 것) · 「종결 기록」.
+
+| 항목 | 사유 | 행선 |
+|---|---|---|
+| R1 하한가 갱신기 읽기 시한 1s 에서 `/price-limits` 실패율 — 활성화 전 지연 분포 측정, 필요하면 시한 재배분(design D2 (다)) | 생산 갱신기는 admission `nil` 이라 꺼져 있음 — a166 admission 배선 뒤에만 생기는 조건부 위험. 지연 분포 미측정 | 사람 결정 — 하한가 admission 활성화 change 의 선행 조건 |
+| R1b 토큰 수신 지연 시 하한가 GET 이 다음 `/prices` 와 겹칠 수 있음 — 비중첩 강제 여부 | 5s 에도 있던 틈이 2s 에서 여유만 줄어듦. 강제는 새 가드라 a205 범위 밖 | 사람 결정 — R1 과 같은 change 에서 |
+| R2 막힌 손절 재제출 빈도 2.5배 + 표 밖 호출 · 버스트가 계좌 3 req/s(운영 예산 OFF)에 닿는 경계 — 감쇠 · admission 여부 | 2026-11-30 KST(20:05 까지 부분일) PLACE 543 중 거절 535(`opposite_pending_order_exists` 534 · `dispatch_rejected_by_broker` 1), 08:15:50~09:05:44 KST 의 거절 반복 구간(세 포지션)에서 생김 — 2s 주기의 재제출 빈도가 실제로 나타난 표본이지만 초당 요청률 · 3 req/s 경계는 재지 않음(a205 `analysis/a205_measure.places.out.txt`) | 사람 결정 — 감쇠 · admission 은 새 가드라 별도 change |
+| R3 미국 세션 몫 저널 성장 — journal.db 크기 · WAL checkpoint 관찰 | 2026-11-30 측정은 KR 정규 · NXT 구간뿐(두 checkpoint 08:16:02 · 18:34:02 사이 db +4,366,336 B). 미국 세션 · 같은 조건 5s 기준선 없음. 판정 기준이 없는 관찰 과제 | 사람 항목 — 미국 세션 뒤 `a205_measure.py growth` · `wal` 로 읽기 전용 재측정(a205 archive 뒤 경로는 archive 폴더) |
+
+## a206 이월 (2026-12-01)
+
+`a206-exit-events-snapshot-shrink` 가 넘긴 것. 근거는 a206 `review.md` 「종결 리뷰」(gstack 1~7 · 적대적 P3 2)와 「남은 위험」(archive 폴더).
+
+| 항목 | 사유 | 행선 |
+|---|---|---|
+| **(필수, 다음 `--apply` 전)** 대상 술어 수리 — 허용 목록 방식: 해소로 보는 것은 종결 상태 CONFIRMED · NOT_DISPATCHED · FAILED_CONFIRMED 뿐임. intent 의 attempt 중 이 셋 밖의 상태(RECORDED · DISPATCH_STARTED · ACKED · IN_DOUBT · UNRESOLVED_IN_DOUBT, 그리고 미래에 생길 상태)가 하나라도 있으면 제외함. RED 시험에 각 비해소 상태(다섯)를 넣음 | 술어(`internal/journal/a206_exit_evidence_compact.go` 의 `a206TargetSQL` 첫 NOT EXISTS — base `26c0603c7` 기준 53-54행, a211 이 허용 목록 술어로 고침)가 `broker_order_id` 빈 attempt 를 「미연결」로 봐서 나중에 확정될 attempt 의 판정 행도 비움. 전이 표(`internal/journal/lifecycle.go:43-47`)에서 RECORDED → DISPATCH_STARTED → ACKED → CONFIRMED, IN_DOUBT · UNRESOLVED_IN_DOUBT → CONFIRMED(`:46-47`) 가 열려 있음. 지금 RECORDED 가 안전한 것은 우연임 — 엔진 잠금 중에는 엔진이 돌지 않고, 다음 기동 때 `RecoverPending` 이 RECORDED 를 NOT_DISPATCHED 로 닫기 때문(`internal/journal/recovery.go:95-101`). 2026-12-01 실측 영향 후보 7행(전부 증거 NULL — 11-28 정비 탓인지 원래 NULL 인지 백업 삭제로 판별 불가). 수리 전 `exit-evidence-compact --apply` 재실행 금지 | **a211 에서 수리**(`a211-compaction-spares-unsettled-attempts` — 허용 목록 술어 · intent 행만 있고 attempt 0 인 행 제외 · 전제 P AST 증명, 시험 T1~T5 · T9 · T10). a211 착지 전 바이너리로는 실행 금지 — `docs/operations.md` runbook |
+| 시험 보강 — audit summary 값 · `outcome` 단언, 실패 경로 audit 줄 · `errors.Join` 경로 | gstack 2 · 3 — 지금 시험은 성공 경로 audit 내용을 단언하지 않음 | **a211 에서 수리**(T6 · T7 · T8, 끝 줄 실패 `errors.Join` 시험) |
+| audit 선기록 · 실패 summary — `outcome=started` 를 먼저 쓰고, 실패 경로 summary 의 미측정 0 값 정리 | gstack 4 — 커밋 뒤 VACUUM 중 프로세스가 죽으면 audit 0줄 | 시작 · 끝 줄 = **a211 에서 수리**(열기 전 시작 줄, 못 쓰면 거절 · 시작 줄 뒤 모든 경로 끝 줄). 실패 경로 summary 의 미측정 0 값 = **a211 비목표**(감사·재현성 분류 — 끝 줄의 `outcome=failed: …` 가 실패를 말함), 미배정 |
+| migrate 가 백업보다 먼저 도는 문제 — `journal.Open` 의 migrate 뒤 백업 | gstack 5 — 호스트 바이너리 스키마가 운영보다 새것이면 `user_version` 이 올라 옛 엔진이 기동 거절. `reconcile-resolve` 와 공통 패턴 | 사람 결정 — 두 명령 공통 change |
+| runbook — `docs/operations.md` 에 정비 명령 절차(닫힌 창 · 엔진 · 콘솔 정지 · 백업 · 검증 · 처분 순서, 백업 처분은 종결 리뷰 뒤) | gstack 7 | **a211 에서 수리**(`docs/operations.md` 「닫힌 포지션 판정 증거 정비」 — 바이너리 `vcs.revision` · SchemaVersion 대조 · 창 · audit 짝 · 백업 처분은 종결 리뷰 뒤) |
+| 성장 속도 재측정(a207 배포 뒤) · checkpoint busy 갈래 시험 공백 | a206 `review.md` 「남은 위험」(R-c 재발 성장 · 콘솔이 열려 있을 때의 checkpoint busy 한 줄 분기에 직접 시험 없음) | 재측정 = 사람 항목(읽기 전용). checkpoint busy 시험 = **a211 에서 수리**(`TestA211ABusyCheckpointAfterTheBackupStillWritesTheEndLine`) |
+
+## a211 이월 (2026-12-01)
+
+`a211-compaction-spares-unsettled-attempts` 가 넘긴 것. 근거는 a211 `review.md` 「종결 리뷰」(적대적 P3 3 · gstack P3 2, archive 폴더).
+
+| 항목 | 사유 | 행선 |
+|---|---|---|
+| archive 된 변이 하네스 루트 유도 — a211 `analysis/mutation_harness.py` 와 a203 `a140-ledger-quote-stats.py` 를 함께 `git rev-parse --show-toplevel` 유도로 고치고, `analysis/mutation-ledger.md:5` 명령 경로도 archive 경로로. 고친 뒤 실제로 돌려 볼 것 | P3-A — `ROOT = Path(__file__).resolve().parents[4]`(a211 `:25`)가 archive 뒤 `<repo>/openspec` 로 풀려 재실행이 `git archive … go.mod` 에서 rc 128 로 죽음(fail-closed, 거짓 CAUGHT 없음). 기록된 M1–M12 는 archive 전에 잰 것이라 유효. a203 스크립트는 같은 패턴만 확인, 미검증 | 미배정 — 도구 · 문서 change(High-risk 아님) |
+| position-ledger 요구 문구 — 「정비는 닫힌 포지션의 미연결 행…」(583자) 분할 · a206 시나리오 THEN 「나머지 미연결 행만 … NULL」을 「해소된 미연결 행」으로 다듬기 | P3-1 — strict >500자 WARNING +1(base 가 이미 [0] · [10] 으로 strict 실패, gate ⑪ 영향 없음). P3-2 — 오독 위험만, a211 시나리오와 SHALL 본문이 대상을 정의해 규범 충돌 없음 | 다음에 이 요구를 고치는 change 에서 함께 |
+
+## 도구 시범 — a227 Gortex 격리 시험 (2026-12-05 종결 · CGC 무대체 은퇴 결정)
+
+사용자 「codegraphcontext 대신 Gortex 사용을 검토 해줘」 → Manager 검토 → 「1번으로 진행해」 · 「Gortex 시험 change를 로드맵에 넣어줘」(2026-12-05).
+CodeGraphContext 는 (a228 이전 번호) SDD 4단계 **선택** 슬롯이었고 2026-12-02 부터 미가동이었다(공유 Kùzu 잠금, 유효 포착 2/56). a228 에서 은퇴했고 지금 4단계는 증거 조정이다(`docs/WORKFLOW.md` 「CodeGraphContext 은퇴(2026-12-05)」).
+이 시험은 그 빈 슬롯을 Gortex 로 채울 가치가 있는지 잰다. 대상 change id 는 `a227`(가칭)이다. 생산 코드 diff 는 0 이고, High-risk 는 아니다.
+
+| 단계 | 내용 | 멈춤 조건 · 승인 |
+|---|---|---|
+| 1 증거(설치 0) | `dependency-auditor` 수준 감사를 공개 소스 읽기로만 한다. 항목: 라이선스(README Apache-2.0 와 외부 글의 PolyForm 표기 불일치 해소), CVE, 전이 의존성, 배포 바이너리 출처, 텔레메트리 · 네트워크, `init` · `install` · 훅이 쓰는 파일 목록, MCP 쓰기 도구 목록, gopls 가 빌드 코드를 실행하는 조건 | OSI 라이선스가 아니거나 비활성화할 수 없는 외부 전송이 있으면 시험 중지 |
+| 2 설치 승인 | 증거를 사용자에게 보고하고 설치 승인을 받는다(CLAUDE.md 규칙 17) | 승인 전 다운로드 · 설치 금지 |
+| 3 격리 설치 | `gortex init` · `gortex install` 은 실행하지 않는다. 훅 없이(`--no-hooks`) 쓰고, 전용 `XDG_DATA_HOME` 을 쓰며, watcher 는 끈다. MCP 는 수동 등록한다. 저장소 `.mcp.json` · `.claude/` · `AGENTS.md` · `CLAUDE.md` 와 전역 `~/.claude*` 에는 변경 0 이어야 하고, 설치 전후 `git status` 와 전역 파일 diff 로 잰다 | 전용 디렉터리 밖에 쓰기가 생기면 되돌리고 중지 |
+| 4 측정 | 정답은 High-risk 함수 표본의 Go 호출 · 구현 엣지를 gopls 또는 `tools/logic-map` AST 로 뽑아 세운다. 이것과 Gortex · CodeGraph 1.6.7 의 재현율 · 정밀도를 비교한다(수치에 판 번호를 적는다). 색인 시간 · 디스크도 같이 잰다 | — |
+| 5 결정 | 사용자 결정: 채택(a228 이전 번호 SDD 4단계 슬롯 · 설치 절차를 `docs/WORKFLOW.md` 에 기록), 보류, 또는 CGC 무대체 은퇴 | CodeGraph(1 · 3단계 hard evidence)는 대체하지 않는다 |
+
+비목표: SDD 게이트 · `make sdd-sync` 변경, PreToolUse 훅(네이티브 읽기 · grep 거부), 다른 프로젝트 색인 공유.
+
+**결과(2026-12-05, a227 `analysis/report.md`):** 판정은 「가치 낮음」 이다. 판정 칸(무태그 · 시험 포함 · typecheck · 호출자)에서 Gortex v0.64.12 의 재현율은 0.996 으로 CodeGraph 1.6.7(0.984)보다 높다. 그러나 정밀도는 0.892 로 기준 미달이고, CodeGraph 가 놓친 엣지도 4 개(피호출 함수 1 개)뿐이라 기준 미달이다. 격리 단언은 PASS 다.
+**⚠ 정정(2026-12-05, 사용자 지적 「CodegraphContext와 비교 하라고 했던건데」):** 위 판정은 Gortex 와 **CodeGraph 1.6.7** 을 비교한 것이다. 요청은 **CGC 대체 비교**였다(Manager 설계 오류). Gortex 와 CGC 의 비교는 아직 없으므로, 아래 「보류」 결정은 재질의 대상이다.
+**(재질의 전) 사용자 결정 「1」 보류:** CGC 슬롯은 비워 둔다. 다음 Gortex 판에서 같은 하네스 · 표본 · 기준으로 다시 잰다(판 고정 · 다운로드 · 설치 재승인 필요). 관측된 위험: 응답 JSON 에 에이전트 지시문(「Session note」)이 붙는다. 기본 설정은 도구 30 개를 노출하고 데이터 파일까지 색인한다.
+**CGC 비교 결과(v4, 2026-12-05):** Gortex v0.64.12 대 CGC 0.6.13(Kùzu 백엔드 — 비기본 · 기본 버퍼 풀 · 격리 HOME) 축 A 판정 「혼재」 — Gortex 가 CGC 가 놓친 정적 정답 엣지 24 개를 찾지만 정밀도는 CGC(0.959)가 Gortex(0.892)보다 높다. 표본 함수 하나를 빼면 판정이 뒤집혀 근거가 약하다. CGC 색인 1 회 2:18:38 · RSS ≈ 27.3 GB 로 운영 엔진 메모리 보호선 위 155 MiB 까지 내려갔다.
+**사용자 결정(재질의 뒤, 2026-12-05) 「1번으로 진행해, 디렉터리 삭제도 승인」 — CGC 무대체 은퇴:** SDD 4단계 CodeGraphContext 슬롯을 없애고 CodeGraph 1.6.7 · `rg` 로 둔다. Gortex 는 채택하지 않는다. 실행(TossOS 문서 · spec · 도구에서 CGC 걷어내기)은 별도 change **a228** 로 한다 — 호스트 cgc 설치 · `~/.codegraphcontext` · redis 는 다른 프로젝트 공유라 건드리지 않는다. 측정 디렉터리 `/home/daniel/a227-gortex` 는 승인대로 삭제했다(재계산 재현 불가).
+
+## 미배정 아이디어 — OBV 전고점 돌파 신호 (2026-11-30 보류)
+
+- 출처: 사용자가 붙여 준 외부 문서 2건(BTC 1시간봉 「모멘텀 OBV」 SOP · 백테스트 보고서). 문서의 성과 수치는 검증되지 않은 주장이라 여기에 옮기지 않는다.
+- 쓸 수 있는 부분: OBV 가 lookback 안 전고점을 넘을 때의 진입 신호 하나. 계단식 추적 손절 · 50% 반익절은 기존 `internal/exitpolicy` ratchet · ladder 계열과 겹친다.
+- 보류 사유(Manager 검토, 사용자 「1」): OOS 구간 성과 · 거래 수 미제시, 「모멘텀 강도」 · 「원통 수렴」 · 「별표」 정의 없음(재현 불가), 체결 가정 모순(다음 봉 시가 vs `process_orders_on_close`), Short 절반은 TossOS 경로 없음, 100% equity 사이징 · 스윙 저점 손절은 안전 불변식 6 과 충돌, 계좌 공유 3 req/s 예산을 a169 측정과 다툼.
+- 다시 꺼낼 조건: a169 측정이 재개된 뒤, KR long-only 일봉 OBV 돌파 신호만의 주문 0 shadow 측정 proposal 로(칸별 n ≥ 30 · 평균 순 R > 0 기준, a169 Q8 과 같음).

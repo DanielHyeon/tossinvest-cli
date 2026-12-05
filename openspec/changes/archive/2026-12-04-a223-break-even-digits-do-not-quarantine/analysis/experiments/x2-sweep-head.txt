@@ -1,0 +1,20 @@
+    zz_a223_sweep_test.go:144: 
+RecoverySelectorRevision=3 pairs=527076
+## totals by BE class
+   131769  fall | ok:recomputed
+   131489  meaningful | ok:recomputed
+      280  meaningful | refuse:B8
+   131489  rise | ok:recomputed
+      280  rise | refuse:B8
+   131769  same | ok:recomputed
+## refusals by shape
+      108  refuse:B8 | e=10000 be=meaningful(+0.2%) | BREAKEVEN→BREAKEVEN | taken=0->0
+      108  refuse:B8 | e=10000 be=rise(q1→q7) | BREAKEVEN→BREAKEVEN | taken=0->0
+      108  refuse:B8 | e=50000 be=meaningful(+0.2%) | BREAKEVEN→BREAKEVEN | taken=0->0
+      108  refuse:B8 | e=50000 be=rise(q5→q1) | BREAKEVEN→BREAKEVEN | taken=0->0
+       64  refuse:B8 | e=70000 be=meaningful(+0.2%) | BREAKEVEN→BREAKEVEN | taken=0->0
+       64  refuse:B8 | e=70000 be=rise(q1→q7) | BREAKEVEN→BREAKEVEN | taken=0->0
+
+--- PASS: TestA223NoiseSweep (33.82s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy	33.827s

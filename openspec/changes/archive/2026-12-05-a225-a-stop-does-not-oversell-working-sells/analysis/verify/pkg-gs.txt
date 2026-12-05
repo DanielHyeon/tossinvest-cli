@@ -1,0 +1,94 @@
+# a225 gstack 수리 뒤 영향 패키지 43 개 — HEAD 9f7ce8a90, go test -count=1 -timeout 45m. 무태그 43 ok rc 0(performance flake 없음) / tossos_testseams 43 ok rc 0
+# 패키지: ./cmd/tossctl ./internal/app/engine ./internal/accountbudgetruntime ./internal/performance ./internal/campaignstateevidence ./internal/candidate ./internal/config ./internal/console ./internal/continuationlane ./internal/costs ./internal/enginelock ./internal/enginewatch ./internal/execgw ./internal/flatten ./internal/httpapi ./internal/journal ./internal/markout ./internal/measure ./internal/obs ./internal/official ./internal/position ./internal/positioncampaign ./internal/protection ./internal/protectionlifecycle ./internal/protectionreadiness ./internal/redact ./internal/reconcile ./internal/reversallane ./internal/scheduler ./internal/strategyengine ./internal/strategyevidence ./internal/strategyhandoff ./internal/strategymarket ./internal/strategyprojection ./internal/strategyprojectionrpc ./internal/strategyproposal ./internal/strategyrouter ./internal/strategyruntime ./internal/strategyshadow ./internal/strategyworker ./internal/testenv ./internal/verifylive ./internal/weeklyvaluelane
+
+## 무태그
+ok  	github.com/JungHoonGhae/tossinvest-cli/cmd/tossctl	103.282s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	1047.415s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/accountbudgetruntime	27.930s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/performance	36.809s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/campaignstateevidence	0.329s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/candidate	9.274s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/config	0.051s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/console	170.935s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/continuationlane	0.024s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/costs	0.469s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/enginelock	0.391s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/enginewatch	0.019s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/execgw	242.012s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/flatten	14.943s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/httpapi	0.744s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	1134.747s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/markout	0.011s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/measure	2.660s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/obs	47.424s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/official	5.912s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/position	0.045s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/positioncampaign	0.009s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/protection	7.977s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/protectionlifecycle	0.008s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/protectionreadiness	0.598s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/redact	1.108s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/reconcile	111.118s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/reversallane	0.052s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/scheduler	2.662s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyengine	1.176s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyevidence	4.837s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyhandoff	12.982s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategymarket	0.698s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyprojection	0.682s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyprojectionrpc	5.339s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyproposal	6.404s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyrouter	3.665s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyruntime	0.013s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyshadow	2.279s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyworker	2.858s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/testenv	0.913s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/verifylive	44.221s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/weeklyvaluelane	0.171s
+untagged rc=0
+
+## tossos_testseams
+ok  	github.com/JungHoonGhae/tossinvest-cli/cmd/tossctl	118.339s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	1294.984s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/accountbudgetruntime	31.109s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/performance	37.848s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/campaignstateevidence	0.345s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/candidate	10.211s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/config	0.056s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/console	196.500s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/continuationlane	0.464s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/costs	0.464s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/enginelock	0.402s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/enginewatch	0.017s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/execgw	350.657s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/flatten	16.133s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/httpapi	0.753s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	1242.670s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/markout	0.006s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/measure	2.887s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/obs	63.978s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/official	6.293s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/position	0.055s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/positioncampaign	0.010s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/protection	8.419s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/protectionlifecycle	0.010s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/protectionreadiness	0.615s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/redact	1.214s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/reconcile	140.282s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/reversallane	0.660s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/scheduler	2.717s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyengine	1.334s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyevidence	5.298s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyhandoff	13.814s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategymarket	0.904s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyprojection	0.751s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyprojectionrpc	5.620s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyproposal	10.864s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyrouter	5.135s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyruntime	0.011s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyshadow	2.416s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyworker	2.910s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/testenv	0.826s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/verifylive	64.464s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/weeklyvaluelane	0.426s
+tagged rc=0

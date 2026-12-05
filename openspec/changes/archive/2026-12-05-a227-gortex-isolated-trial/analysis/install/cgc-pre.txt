@@ -1,0 +1,53 @@
+# a227 v4 6.2 — CGC 사전 점검(W7 · X7) + 문법 캐시 사본(W1 · X1). 래퍼 밖, 읽기 · 복사만. cgc 실행 0.
+# 스크립트: $ISO/cgc/etc/pcheck.sh · pgrep-positive.sh (ISO=/home/daniel/a227-gortex). 공유 영역 원문 목록은 $ISO/cgc/log/shared-pre1.txt 에만 둠(경로 이름 커밋 안 함, 파일 내용 열기 0).
+# V6 쓸기 stamp: $ISO/cgc/stamps/v4-start (2026-12-05T14:25:01+09:00, 6.1b 시작 시각)
+
+## 1. 공유 영역 메타데이터 · cgc 프로세스(사전)
+## pcheck pre2 at 2026-12-05T14:30:42+09:00 (epoch 1796448642.214657568)
+shared-area entries=56 sha256=94ce06db28f39194ce982fa8a163f4207076eb642e371d965d5d641734f8c2a0 max_mtime=1796303876.5682280730
+cgc-procs: none
+
+## 2. pgrep 양성 대조(X7)
+positive-control pid=3333177 pgrep=[3333177,] -> DETECTED
+3333177 cgc                   1
+
+## 3. 문법 캐시 사본(X1 = r2 N1 install 블록 글자 그대로)
+## host cache before (stat %a %s %Y %n)
+700 4096 1796300647 /home/daniel/.cache/tree-sitter-language-pack/v1.28.1
+775 4096 1796300647 /home/daniel/.cache/tree-sitter-language-pack/v1.28.1/bundles
+664 29981 1796300644 /home/daniel/.cache/tree-sitter-language-pack/v1.28.1/manifest.json
+664 23711048 1796300647 /home/daniel/.cache/tree-sitter-language-pack/v1.28.1/bundles/linux-x86_64-ac760fc69a2fb084c23aa812791f7c85a86e672926002f37e912cd2ee3c6463e.tar.zst
+700 4096 1796300945 /home/daniel/.cache/tree-sitter-language-pack/v1.28.1/libs
+## X1 copy block (r2 N1 수리 글자 그대로)
+++ C=/home/daniel/a227-gortex/cgc/home/.cache/tree-sitter-language-pack/v1.28.1
+++ install -d -m 700 /home/daniel/a227-gortex/cgc/home/.cache /home/daniel/a227-gortex/cgc/home/.cache/tree-sitter-language-pack /home/daniel/a227-gortex/cgc/home/.cache/tree-sitter-language-pack/v1.28.1 /home/daniel/a227-gortex/cgc/home/.cache/tree-sitter-language-pack/v1.28.1/bundles
+++ install -m 600 /home/daniel/.cache/tree-sitter-language-pack/v1.28.1/manifest.json /home/daniel/a227-gortex/cgc/home/.cache/tree-sitter-language-pack/v1.28.1/
+++ install -m 600 /home/daniel/.cache/tree-sitter-language-pack/v1.28.1/bundles/linux-x86_64-ac760fc69a2fb084c23aa812791f7c85a86e672926002f37e912cd2ee3c6463e.tar.zst /home/daniel/a227-gortex/cgc/home/.cache/tree-sitter-language-pack/v1.28.1/bundles/
+++ stat -c '%a %n' /home/daniel/a227-gortex/cgc/home/.cache/tree-sitter-language-pack/v1.28.1 /home/daniel/a227-gortex/cgc/home/.cache/tree-sitter-language-pack/v1.28.1/bundles /home/daniel/a227-gortex/cgc/home/.cache/tree-sitter-language-pack/v1.28.1/manifest.json
+700 /home/daniel/a227-gortex/cgc/home/.cache/tree-sitter-language-pack/v1.28.1
+700 /home/daniel/a227-gortex/cgc/home/.cache/tree-sitter-language-pack/v1.28.1/bundles
+600 /home/daniel/a227-gortex/cgc/home/.cache/tree-sitter-language-pack/v1.28.1/manifest.json
+++ set +x
+## sha256 source / copy
+6d630fa7934ac8a24343b329a895f2e77ea2b6d9412747c8f14d7597907db17a  /home/daniel/.cache/tree-sitter-language-pack/v1.28.1/manifest.json
+ac760fc69a2fb084c23aa812791f7c85a86e672926002f37e912cd2ee3c6463e  /home/daniel/.cache/tree-sitter-language-pack/v1.28.1/bundles/linux-x86_64-ac760fc69a2fb084c23aa812791f7c85a86e672926002f37e912cd2ee3c6463e.tar.zst
+6d630fa7934ac8a24343b329a895f2e77ea2b6d9412747c8f14d7597907db17a  /home/daniel/a227-gortex/cgc/home/.cache/tree-sitter-language-pack/v1.28.1/manifest.json
+ac760fc69a2fb084c23aa812791f7c85a86e672926002f37e912cd2ee3c6463e  /home/daniel/a227-gortex/cgc/home/.cache/tree-sitter-language-pack/v1.28.1/bundles/linux-x86_64-ac760fc69a2fb084c23aa812791f7c85a86e672926002f37e912cd2ee3c6463e.tar.zst
+## host cache after
+700 4096 1796300647 /home/daniel/.cache/tree-sitter-language-pack/v1.28.1
+775 4096 1796300647 /home/daniel/.cache/tree-sitter-language-pack/v1.28.1/bundles
+664 29981 1796300644 /home/daniel/.cache/tree-sitter-language-pack/v1.28.1/manifest.json
+664 23711048 1796300647 /home/daniel/.cache/tree-sitter-language-pack/v1.28.1/bundles/linux-x86_64-ac760fc69a2fb084c23aa812791f7c85a86e672926002f37e912cd2ee3c6463e.tar.zst
+700 4096 1796300945 /home/daniel/.cache/tree-sitter-language-pack/v1.28.1/libs
+## copy tree
+drwxrwxr-x 4096 /home/daniel/a227-gortex/cgc/home
+drwx------ 4096 /home/daniel/a227-gortex/cgc/home/.cache
+drwx------ 4096 /home/daniel/a227-gortex/cgc/home/.cache/tree-sitter-language-pack
+drwx------ 4096 /home/daniel/a227-gortex/cgc/home/.cache/tree-sitter-language-pack/v1.28.1
+drwx------ 4096 /home/daniel/a227-gortex/cgc/home/.cache/tree-sitter-language-pack/v1.28.1/bundles
+-rw------- 23711048 /home/daniel/a227-gortex/cgc/home/.cache/tree-sitter-language-pack/v1.28.1/bundles/linux-x86_64-ac760fc69a2fb084c23aa812791f7c85a86e672926002f37e912cd2ee3c6463e.tar.zst
+-rw------- 29981 /home/daniel/a227-gortex/cgc/home/.cache/tree-sitter-language-pack/v1.28.1/manifest.json
+
+## 판정
+- 공유 영역: pre1(14:30:21) 대 pre2 목록 동일 여부 = SAME
+- 문법 캐시: 원본 · 사본 sha256 같음(번들 파일 이름의 해시 ac760fc6… 와도 같음), 사본 디렉터리 700, 호스트 캐시 stat(권한 · 크기 · mtime) 사전 · 사후 같음. 새 다운로드 0.

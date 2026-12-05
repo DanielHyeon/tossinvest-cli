@@ -1,0 +1,65 @@
+# a217 4.2 검증 원문 요약 — go1.26.5 linux/amd64 · 2026-12-03T09:17:41+09:00
+# 선택 근거: 바뀐 패키지(positionpolicy · journal · app/engine · console)의 추이 의존 패키지 24 개(go list -test -deps) + 소스 · testdata 를 읽는 census 시험 패키지(rg ParseDir/WalkDir/filepath.Walk/편집 파일명 — 43 디렉터리)가 사실상 저장소 전체라 ./... 와 같은 범위를 돌림(CLAUDE.md 「확신이 없으면 ./...」). journal · positionpolicy 는 (1) 에서 GREEN 커밋 e21057b1c 로 전체 통과했고 그 뒤 두 패키지 생산 · 시험 무편집(positionpolicy 는 시험 주석 이동만 — (7) 에서 재실행)이라 (2) 에서 뺌.
+
+## (1) 4 패키지 전체 — HEAD e21057b1c, go test -count=1 -timeout 30m ./internal/positionpolicy ./internal/journal ./internal/app/engine ./internal/console
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/positionpolicy	0.004s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	951.788s
+--- FAIL: TestA163TheJudgementFunctionsRenderExactlyAsBeforeTheChange (0.02s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	774.588s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/console	104.166s
+FAIL
+rc=1
+    a163_judgement_pin_test.go:110: ExitObserver.record renders f7077b2d94c926f6290454d3d5abfac2ea53bcf2760adcfee386cd3ff35721cc, want 0a776329cc53083ba44e4b93e5bce0e384ec88b9e540e317c10f4c28784686d5 — a163 must not change a judgement function (design D7)
+# → a163 판정 핀(ExitObserver.record 렌더 해시) — edit-surface 가 놓친 census. 14e2308b3 에서 이유 · 전후 렌더 diff 와 함께 해시 갱신(analysis/render-hash/).
+# 첫 시도(기본 timeout 10m)는 journal 이 600s 에서 잘림 — Makefile 과 같은 30m 로 다시 돌림(느림이지 매달림 아님).
+
+## (2) 나머지 131 패키지 — HEAD 92c78b9c3, go test -count=1 -timeout 30m -p 4 $(go list ./... | grep -v journal$ · positionpolicy$)
+ok 줄 120 · no test files 11 · FAIL 0
+rc=0
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/accountbudgetruntime	24.297s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	635.008s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/console	119.516s
+
+## (3) make lint — gofmt + go vet ./... + go vet -tags tossos_testseams ./...
+go vet ./...
+go vet -tags tossos_testseams ./...
+rc=0
+
+## (4) test-seams(해당 패키지)
+$ go test -count=1 -timeout 45m -tags tossos_testseams ./internal/app/engine
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	402.489s
+rc=0
+$ go test -count=1 -timeout 45m -tags tossos_testseams -run '<journal 태그 파일 3 개의 시험 19 개>' ./internal/journal
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	7.405s
+rc=0
+# positionpolicy · console 에는 tossos_testseams 태그 파일 없음(rg) — 태그 실행 해당 없음.
+
+## (5) openspec validate a217-reapply-policy-to-open-positions --strict
+Change 'a217-reapply-policy-to-open-positions' is valid
+
+## (6) python3 tools/logic-map/check_analysis.py --change a217-reapply-policy-to-open-positions
+[logic-map] a217-reapply-policy-to-open-positions: base dace86eac447 → working tree (no landed-commit.txt in HEAD) required 20 function(s) — judged at HEAD 8b8837f96913
+[logic-map] a217-reapply-policy-to-open-positions: evidence complete or diff-proven exempt
+
+## 실행 안 함
+- make gate · make test-race · make sdd-check/sdd-sync(전체 게이트 · CodeGraph fingerprint — 종결 단계 사용자 요청 시) · make test-seams 전체(./... 태그) · Python make sdd-test(tools/ 무편집)
+
+## (7) positionpolicy 재실행 — HEAD 8b8837f96
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/positionpolicy	0.003s
+
+## (8) 구현 리뷰 r1 처분 뒤 — HEAD aa29406ba
+$ make lint
+rc=0
+$ go test -count=1 -timeout 30m -p 4 ./internal/positionpolicy ./internal/positionpolicyrpc ./internal/journal ./internal/app/engine ./internal/console
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/positionpolicy	0.004s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/positionpolicyrpc	0.022s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	952.901s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	775.631s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/console	107.074s
+rc=0
+$ check_analysis.py --change a217-…
+[logic-map] a217-reapply-policy-to-open-positions: base dace86eac447 → working tree (no landed-commit.txt in HEAD) required 23 function(s) — judged at HEAD aa29406ba7e0
+[logic-map] a217-reapply-policy-to-open-positions: evidence complete or diff-proven exempt
+rc=0
+# 이 처분 뒤 나머지 패키지(./... 의 그 밖)는 다시 돌리지 않음 — 바뀐 것은 위 5 패키지와 그 시험뿐(정본 · 콘솔 문구 · RPC 코드 한 개).

@@ -1,0 +1,55 @@
+# a225 probe — base c95e5c8dc8422f3163ec701b62dc46f881148415 (main c95e5c8dc, 생산 코드 무변) · go version go1.26.5 linux/amd64 · 2026-12-04T13:52:42Z
+# 명령: go test -run 'TestA225Evidence' -v -count=1 -timeout 45m ./internal/app/engine/ ./internal/execgw/  (rtk proxy 로 원문 그대로)
+
+=== RUN   TestA225EvidenceP1StopSubmitsFullOverAWorkingSell
+=== RUN   TestA225EvidenceP1StopSubmitsFullOverAWorkingSell/engine
+    a225_evidence_probe_test.go:151: PROBE P1 source=engine live_before=1 placed=[005930 sell x10] cancels=0 err=<nil> pending="BASELINE_BREACH_EXIT"
+=== RUN   TestA225EvidenceP1StopSubmitsFullOverAWorkingSell/flatten-all
+    a225_evidence_probe_test.go:151: PROBE P1 source=flatten-all live_before=1 placed=[005930 sell x10] cancels=0 err=<nil> pending="BASELINE_BREACH_EXIT"
+--- PASS: TestA225EvidenceP1StopSubmitsFullOverAWorkingSell (0.62s)
+    --- PASS: TestA225EvidenceP1StopSubmitsFullOverAWorkingSell/engine (0.31s)
+    --- PASS: TestA225EvidenceP1StopSubmitsFullOverAWorkingSell/flatten-all (0.31s)
+=== RUN   TestA225EvidenceP2RejectedStopLoopsEveryCycle
+    a225_evidence_probe_test.go:197: PROBE P2 cycle=1 placed=[005930 sell x10] rejected_total=1 cancels=0 err=<nil> pending="" live_sells=1 refused_alerts=1 delayed_alerts=0
+    a225_evidence_probe_test.go:197: PROBE P2 cycle=2 placed=[005930 sell x10] rejected_total=2 cancels=0 err=<nil> pending="" live_sells=1 refused_alerts=2 delayed_alerts=0
+    a225_evidence_probe_test.go:197: PROBE P2 cycle=3 placed=[005930 sell x10] rejected_total=3 cancels=0 err=<nil> pending="" live_sells=1 refused_alerts=3 delayed_alerts=0
+    a225_evidence_probe_test.go:197: PROBE P2 cycle=4 placed=[005930 sell x10] rejected_total=4 cancels=0 err=<nil> pending="" live_sells=1 refused_alerts=4 delayed_alerts=0
+    a225_evidence_probe_test.go:197: PROBE P2 cycle=5 placed=[005930 sell x10] rejected_total=5 cancels=0 err=<nil> pending="" live_sells=1 refused_alerts=5 delayed_alerts=0
+--- PASS: TestA225EvidenceP2RejectedStopLoopsEveryCycle (0.47s)
+=== RUN   TestA225EvidenceP3BrokerStandInAcceptsWithinSellable
+    a225_evidence_probe_test.go:242: PROBE P3 placed=[005930 sell x10] rejected_total=0 err=<nil> pending="BASELINE_BREACH_EXIT" refused_alerts=0
+--- PASS: TestA225EvidenceP3BrokerStandInAcceptsWithinSellable (0.32s)
+=== RUN   TestA225EvidenceOpsQueries
+    a225_evidence_probe_test.go:349: OPS A(before-stop) Q1 rows=[engine|no_proposal|latest_day|1|1]
+    a225_evidence_probe_test.go:349: OPS A(before-stop) Q1d rows=[no_proposal|1]
+    a225_evidence_probe_test.go:349: OPS A(before-stop) Q2 rows=[]
+    a225_evidence_probe_test.go:349: OPS A(before-stop) Q3 rows=[]
+    a225_evidence_probe_test.go:349: OPS A(before-stop) Q4a rows=[]
+    a225_evidence_probe_test.go:349: OPS A(before-stop) Q4b rows=[]
+    a225_evidence_probe_test.go:349: OPS A(before-stop) Q4c rows=[engine|CONFIRMED|1]
+    a225_evidence_probe_test.go:349: OPS A(before-stop) Q4d rows=[exit_event:ADJUSTMENT_CLOSED|0]
+    a225_evidence_probe_test.go:360: OPS B(two-rejected-stops) Q1 rows=[engine|no_proposal|latest_day|1|1]
+    a225_evidence_probe_test.go:360: OPS B(two-rejected-stops) Q1d rows=[no_proposal|1]
+    a225_evidence_probe_test.go:360: OPS B(two-rejected-stops) Q2 rows=[FAILED_CONFIRMED|dispatch_rejected_by_broker|over_working_sell|2]
+    a225_evidence_probe_test.go:360: OPS B(two-rejected-stops) Q3 rows=[engine|dispatch_rejected_by_broker|insufficient-sellable-quantity|2]
+    a225_evidence_probe_test.go:360: OPS B(two-rejected-stops) Q4a rows=[]
+    a225_evidence_probe_test.go:360: OPS B(two-rejected-stops) Q4b rows=[]
+    a225_evidence_probe_test.go:360: OPS B(two-rejected-stops) Q4c rows=[engine|CONFIRMED|1 engine|FAILED_CONFIRMED|2]
+    a225_evidence_probe_test.go:360: OPS B(two-rejected-stops) Q4d rows=[exit_event:ADJUSTMENT_CLOSED|0]
+    a225_evidence_probe_test.go:369: OPS C(accepted-stop) Q1 rows=[engine|proposal_armed|latest_day|1|1]
+    a225_evidence_probe_test.go:369: OPS C(accepted-stop) Q1d rows=[proposal_armed|1]
+    a225_evidence_probe_test.go:369: OPS C(accepted-stop) Q2 rows=[CONFIRMED|broker_accepted|over_working_sell|1 FAILED_CONFIRMED|dispatch_rejected_by_broker|over_working_sell|2]
+    a225_evidence_probe_test.go:369: OPS C(accepted-stop) Q3 rows=[engine|dispatch_rejected_by_broker|insufficient-sellable-quantity|2]
+    a225_evidence_probe_test.go:369: OPS C(accepted-stop) Q4a rows=[]
+    a225_evidence_probe_test.go:369: OPS C(accepted-stop) Q4b rows=[]
+    a225_evidence_probe_test.go:369: OPS C(accepted-stop) Q4c rows=[engine|CONFIRMED|1 engine|FAILED_CONFIRMED|2 engine/test|CONFIRMED|1]
+    a225_evidence_probe_test.go:369: OPS C(accepted-stop) Q4d rows=[exit_event:ADJUSTMENT_CLOSED|0]
+--- PASS: TestA225EvidenceOpsQueries (0.38s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	1.794s
+=== RUN   TestA225EvidenceInsufficientSellableIsADefinitiveGenericRejection
+    a225_evidence_classify_internal_test.go:20: PROBE classify class=REJECTED reason=dispatch_rejected_by_broker detail_has_code=true
+--- PASS: TestA225EvidenceInsufficientSellableIsADefinitiveGenericRejection (0.00s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/execgw	0.006s
+# rc=0

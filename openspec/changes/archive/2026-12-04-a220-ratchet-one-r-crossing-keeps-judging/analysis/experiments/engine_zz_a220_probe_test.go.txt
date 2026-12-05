@@ -1,0 +1,136 @@
+package engine_test
+
+// a220 증거 탐침(임시 — 생산 패키지에 커밋하지 않음, change 디렉터리에 .go.txt 사본으로 보관).
+// N2: RATCHET BREAKEVEN · taken 0 에서 r 이 1.0R 을 넘는 주기가 엔진 · 저널 수준에서 격리를 만들고 그 뒤 손절 판정이 멈추는지 잼.
+// 합성 값: KR 005930 · 진입 70000 · 초기 손절 68000(1R = 2000) · 10 주. r = (max(고점, 관측가) − 70000) / 2000.
+
+import (
+	"context"
+	"fmt"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy"
+	"github.com/JungHoonGhae/tossinvest-cli/internal/journal"
+	"github.com/JungHoonGhae/tossinvest-cli/internal/obs"
+)
+
+type a220Step struct {
+	price float64
+	// sellBefore > 0 이면 이 주기 전에 엔진 밖 매도(수동 매도) 체결을 그 수량만큼 기록함.
+	sellBefore float64
+}
+
+func a220Run(t *testing.T, name string, on bool, ladderPolicy string, steps []a220Step) (quarantined bool, placesAfterQuarantine int) {
+	t.Helper()
+	ctx := context.Background()
+	h := a218Harness(t, on, nil)
+	p := h.entry("005930", "10", "70000", "68000", "70000")
+	if ladderPolicy != "" {
+		a218Seed(t, h, p, journal.ExitPolicyLadder, ladderPolicy, "70000", "68000", "")
+	}
+	var b strings.Builder
+	fmt.Fprintf(&b, "\n=== %s (toggle=%v policy=%s)\n", name, on, map[bool]string{true: ladderPolicy, false: "RATCHET(default)"}[ladderPolicy != ""])
+	quarantineCycle := -1
+	for i, st := range steps {
+		if st.sellBefore > 0 {
+			intent := fmt.Sprintf("i-manual-%d", i)
+			_, orderID := h.a094RecordSell(intent, st.sellBefore, st.price, journal.StateConfirmed)
+			if _, err := h.journal.RecordFill(ctx, journal.FillObservation{OrderID: orderID, AccountRef: exitAccount, Symbol: "005930",
+				Market: "kr", TradingDay: "2026-03-30", Side: "SELL", State: "CLOSED_FILLED", Terminal: true,
+				Quantity: decimalText(st.sellBefore), FilledQuantity: decimalText(st.sellBefore), AveragePrice: decimalText(st.price),
+				ObservedAt: h.clk.Now().Format(time.RFC3339)}); err != nil {
+				t.Fatalf("manual sell fill: %v", err)
+			}
+			s := h.state(p.ID)
+			fmt.Fprintf(&b, "  [manual SELL %v filled] taken=%s pending=%s\n", st.sellBefore, s.TakenRatioTotal, s.PendingAction)
+		}
+		before := len(h.submit.places)
+		c := a218Cycle(t, h, "005930", st.price)
+		s := h.state(p.ID)
+		q, active, err := h.journal.ActiveExitSnapshotQuarantine(ctx, p.ID, p.InstanceSeq)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if active && quarantineCycle < 0 {
+			quarantineCycle = i
+		}
+		errText := "nil"
+		if c.Err != nil {
+			errText = c.Err.Error()
+			if len(errText) > 160 {
+				errText = errText[:160] + "…"
+			}
+		}
+		newPlaces := len(h.submit.places) - before
+		var placed []string
+		for _, pl := range h.submit.places[before:] {
+			placed = append(placed, fmt.Sprintf("%s x%v @%v", pl.Intent.Side, pl.Intent.Quantity, pl.Intent.Price))
+		}
+		if quarantineCycle >= 0 && i > quarantineCycle {
+			placesAfterQuarantine += newPlaces
+		}
+		fmt.Fprintf(&b, "  cycle %d price=%v r=%.3f | proposed=%d newPlaces=%d %v | level=%s rung=%d baseline=%s hw=%s taken=%s pending=%s | quarantine=%v",
+			i+1, st.price, (st.price-70000)/2000, c.Proposed, newPlaces, placed, s.RatchetLevel, s.ActiveRung, s.Baseline, s.HighWater, s.TakenRatioTotal, s.PendingAction, active)
+		if active {
+			fmt.Fprintf(&b, "(v%d reason=%s selector_rev=%d evidence=%q)", q.Version, q.Reason, q.SelectorRevision, q.Evidence)
+		}
+		fmt.Fprintf(&b, " | alerts quarantined=%d refused=%d | err=%s\n",
+			h.alerts.count(obs.EventExitSnapshotQuarantined), h.alerts.count(obs.EventExitJudgementRefused), errText)
+	}
+	for _, e := range h.alerts.events {
+		if e.Type == obs.EventExitSnapshotQuarantined || e.Type == obs.EventExitJudgementRefused {
+			fmt.Fprintf(&b, "  alert %s title=%q\n", e.Type, e.Title)
+		}
+	}
+	fmt.Fprintf(&b, "  verdict: quarantined=%v firstQuarantineCycle=%d placesAfterQuarantine=%d\n", quarantineCycle >= 0, quarantineCycle+1, placesAfterQuarantine)
+	t.Log(b.String())
+	return quarantineCycle >= 0, placesAfterQuarantine
+}
+
+func TestA220Probe(t *testing.T) {
+	type tc struct {
+		name   string
+		on     bool
+		ladder string
+		steps  []a220Step
+		wantQ  bool
+	}
+	s := func(prices ...float64) []a220Step {
+		out := make([]a220Step, len(prices))
+		for i, p := range prices {
+			out[i] = a220Step{price: p}
+		}
+		return out
+	}
+	cases := []tc{
+		// N2 본 경우: BE(r .85 → .9) 뒤 1.05 통과 → 그 뒤 본전 아래(69000) · 초기 손절 아래(67000).
+		{"E1 N2 OFF: BE r.85 -> .90 -> 1.05 cross, then 69000, 67000", false, "", s(71700, 71800, 72100, 69000, 67000), true},
+		{"E1b N2 ON(a218 toggle): same path", true, "", s(71700, 71800, 72100, 69000, 67000), true},
+		// N2 변형: BE 단계에서 엔진 밖 수동 매도로 taken > 0 → 다음 주기(r .925, 1.0R 미통과).
+		{"E2 N2b OFF: BE r.90 then manual SELL 2 -> r.925, then 69000", false, "", []a220Step{{price: 71700}, {price: 71800}, {price: 71850, sellBefore: 2}, {price: 69000}, {price: 67000}}, true},
+		// N2c: HALF_RISK 에서 엔진 밖 수동 매도로 수량 10 → 7 — 본전 문자열이 부동소수 끝자리만 바뀜(70351.40562248995 → …97) →
+		// 다음 라인 Breakeven 의 NextProtection 이 달라짐(1.0R 통과 · taken 무관).
+		{"E3 N2c OFF: HALF_RISK r.60 then manual SELL 3 (qty 10->7) -> r.62, then 67500", false, "", []a220Step{{price: 71200}, {price: 71240, sellBefore: 3}, {price: 67500}}, true},
+		{"E3b control OFF: HALF_RISK r.60 then manual SELL 2 (qty 10->8, same break-even string) -> r.62, then 67500", false, "", []a220Step{{price: 71200}, {price: 71240, sellBefore: 2}, {price: 67500}}, false},
+		// 대조군.
+		{"C1 control OFF: BE r.85 -> .90 -> .95 (no cross), then 69000", false, "", s(71700, 71800, 71900, 69000), false},
+		{"C2 control OFF: HALF_RISK r.60 -> 1.05 (level changes in the same cycle)", false, "", s(71200, 72100), false},
+		{"C3 control OFF: BE r.90 -> 1.50 (BE -> PARTIAL_LOCK skip)", false, "", s(71700, 71800, 73000), false},
+		{"C4 control OFF: first observation at r 1.05 (no saved line at BE)", false, "", s(72100), false},
+		{"C5 control OFF: HALF_RISK r.6 -> PARTIAL_LOCK r1.25 -> PROFIT_LOCK r2.1", false, "", s(71200, 72500, 74200), false},
+		// 수리 뒤 E1 의 4 주기(본전 아래인데 발의 0)가 수리 탓인지 가르는 대조: 지금 코드에서 부분익절 대기 중 돌파.
+		{"C6 control OFF: first observation r 1.05 (partial pending), then 69000, 67000", false, "", s(72100, 69000, 67000), false},
+		{"L1 control OFF: LADDER HYBRID_50 rising through rungs", false, exitpolicy.CommonLadderHybrid50, s(70500, 71000, 71500, 72000, 72500, 73360, 74000, 75000), false},
+	}
+	for _, c := range cases {
+		q, after := a220Run(t, c.name, c.on, c.ladder, c.steps)
+		if q != c.wantQ {
+			t.Errorf("%s: quarantined=%v, want %v", c.name, q, c.wantQ)
+		}
+		if q && after != 0 {
+			t.Errorf("%s: %d orders placed after the quarantine", c.name, after)
+		}
+	}
+}

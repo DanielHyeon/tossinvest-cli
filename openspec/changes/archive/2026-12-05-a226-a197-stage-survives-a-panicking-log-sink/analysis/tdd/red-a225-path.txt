@@ -1,0 +1,19 @@
+# a226(Manager 추가) RED — a225OpsQueries 수정 전(이 파일 = base c7fec3694 바이트, HEAD a83733525)
+# 명령: rtk proxy go test -count=1 -v [-tags tossos_testseams] -run '^TestA225EvidenceOpsQueries$' ./internal/app/engine/
+# 원인: a225 archive(8c7b20451)가 ops-queries.sql 을 openspec/changes/archive/2026-12-05-a225-…/ 로 옮김 — 시험은 옛 활성 경로만 읽음. a225 게이트는 archive 전에 돌아 못 봄.
+
+## 무태그 (rc=1)
+=== RUN   TestA225EvidenceOpsQueries
+    a225_evidence_probe_test.go:345: reading ops-queries.sql: open ../../../openspec/changes/a225-a-stop-does-not-oversell-working-sells/analysis/ops-queries.sql: no such file or directory
+--- FAIL: TestA225EvidenceOpsQueries (0.25s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	0.252s
+FAIL
+
+## 태그 tossos_testseams (rc=1)
+=== RUN   TestA225EvidenceOpsQueries
+    a225_evidence_probe_test.go:345: reading ops-queries.sql: open ../../../openspec/changes/a225-a-stop-does-not-oversell-working-sells/analysis/ops-queries.sql: no such file or directory
+--- FAIL: TestA225EvidenceOpsQueries (0.24s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	0.249s
+FAIL

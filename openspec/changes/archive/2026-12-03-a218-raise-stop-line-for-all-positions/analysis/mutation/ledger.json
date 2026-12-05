@@ -1,0 +1,511 @@
+{
+ "head": "5efe712d59bf3dd45a12b7482e0a9de53d4d669f",
+ "copy": "/tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/mut/mut-3109079",
+ "mutants": [
+  {
+   "id": "M01",
+   "what": "트리거 경계 ≥ → >",
+   "files": [
+    "internal/app/engine/a218_trailing_floor.go"
+   ],
+   "cmd": "go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "expect": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA218TriggerBoundaryRaisesToTheBreakEven (0.62s)",
+    "--- FAIL: TestA218ReapplyKeepsTheCommittedFloor (0.67s)"
+   ]
+  },
+  {
+   "id": "M02",
+   "what": "watermark 에서 관측가 빼기(저장 고점만)",
+   "files": [
+    "internal/app/engine/a218_trailing_floor.go"
+   ],
+   "cmd": "go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "expect": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA218EngineEntryProtectionStaysMatchedAfterTheFloor (0.95s)",
+    "--- FAIL: TestA218FloorCycleMeetsTheFenceWhenTheRowMoved (0.86s)",
+    "--- FAIL: TestA218TriggerBoundaryRaisesToTheBreakEven (0.88s)",
+    "--- FAIL: TestA218BreachOfTheCommittedFloorSellsInTheSameCycle (0.61s)",
+    "--- FAIL: TestA218RatchetHalfRiskAndPartialLockTakeTheFloor (0.57s)",
+    "--- FAIL: TestA218ReapplyKeepsTheCommittedFloor (0.57s)"
+   ]
+  },
+  {
+   "id": "M03",
+   "what": "armed 를 관측가 기준으로",
+   "files": [
+    "internal/app/engine/a218_trailing_floor.go"
+   ],
+   "cmd": "go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "expect": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA218OnlyAToggledKRJudgementTakesTheFloor (0.00s)",
+    "--- FAIL: TestA218GivebackMemoryIsCommittedOnlyAndPruned (0.72s)",
+    "--- FAIL: TestA218FloorTracksTheStoredHighWater (1.81s)",
+    "    --- FAIL: TestA218FloorTracksTheStoredHighWater/quote_below_the_trigger (0.62s)"
+   ]
+  },
+  {
+   "id": "M04",
+   "what": "floor < quote 조건 제거",
+   "files": [
+    "internal/app/engine/a218_trailing_floor.go"
+   ],
+   "cmd": "go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "expect": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA218OnlyAToggledKRJudgementTakesTheFloor (0.00s)"
+   ]
+  },
+  {
+   "id": "M05",
+   "what": "floor > baseline 조건 제거",
+   "files": [
+    "internal/app/engine/a218_trailing_floor.go"
+   ],
+   "cmd": "go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "expect": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA218FloorStaysBelowTheQuoteAndNeverFalls (0.00s)"
+   ]
+  },
+  {
+   "id": "M06",
+   "what": "floorExpectedState(울타리)를 안 세움",
+   "files": [
+    "internal/app/engine/a218_trailing_floor.go"
+   ],
+   "cmd": "go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "expect": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA218FloorStaysBelowTheQuoteAndNeverFalls (0.00s)",
+    "--- FAIL: TestA218FloorCycleMeetsTheFenceWhenTheRowMoved (0.41s)"
+   ]
+  },
+  {
+   "id": "M07",
+   "what": "KR 조건 제거",
+   "files": [
+    "internal/app/engine/a218_trailing_floor.go"
+   ],
+   "cmd": "go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "expect": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA218OnlyAToggledKRJudgementTakesTheFloor (0.00s)"
+   ]
+  },
+  {
+   "id": "M08",
+   "what": "W 를 본전만으로(고점 추적 없음)",
+   "files": [
+    "internal/app/engine/a218_trailing_floor.go"
+   ],
+   "cmd": "go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "expect": "CAUGHT",
+   "failing": [
+    "FAIL\tgithub.com/JungHoonGhae/tossinvest-cli/internal/app/engine [build failed]"
+   ]
+  },
+  {
+   "id": "M09",
+   "what": "본전 대신 진입가",
+   "files": [
+    "internal/app/engine/a218_trailing_floor.go"
+   ],
+   "cmd": "go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "expect": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA218EngineEntryProtectionStaysMatchedAfterTheFloor (0.56s)",
+    "--- FAIL: TestA218TriggerBoundaryRaisesToTheBreakEven (0.51s)",
+    "--- FAIL: TestA218RatchetHalfRiskAndPartialLockTakeTheFloor (0.51s)",
+    "--- FAIL: TestA218ReapplyKeepsTheCommittedFloor (0.44s)"
+   ]
+  },
+  {
+   "id": "M10",
+   "what": "D3 (a) 발의 검사 제거",
+   "files": [
+    "internal/app/engine/a218_trailing_floor.go"
+   ],
+   "cmd": "go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "expect": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA218RungPromotionArmsWithoutTheFloorThenTheFloorCommits (0.33s)",
+    "--- FAIL: TestA218ProtectiveProposalCycleIsJudgedAsOff (0.70s)",
+    "--- FAIL: TestA218RatchetHalfRiskAndPartialLockTakeTheFloor (0.35s)"
+   ]
+  },
+  {
+   "id": "M11",
+   "what": "D3 (b) 복구 사전 검사 제거",
+   "files": [
+    "internal/app/engine/a218_trailing_floor.go"
+   ],
+   "cmd": "go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "expect": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA218RatchetBreakevenStageCommitsWithoutTheFloor (0.47s)",
+    "--- FAIL: TestA218RatchetPartialCrossingMatchesOff (0.99s)"
+   ]
+  },
+  {
+   "id": "M12",
+   "what": "D3 되돌림 누락(보호선을 하한 그대로 둔 채 표지만 지움)",
+   "files": [
+    "internal/app/engine/a218_trailing_floor.go"
+   ],
+   "cmd": "go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "expect": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA218RungPromotionArmsWithoutTheFloorThenTheFloorCommits (0.38s)",
+    "--- FAIL: TestA218RatchetBreakevenStageCommitsWithoutTheFloor (0.34s)",
+    "--- FAIL: TestA218RatchetPartialCrossingMatchesOff (0.67s)"
+   ]
+  },
+  {
+   "id": "M13",
+   "what": "되돌린 뒤 하한 판 평가 · 복구 정책으로 계속(재평가 없음)",
+   "files": [
+    "internal/app/engine/exitloop.go"
+   ],
+   "cmd": "go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "expect": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA163TheJudgementFunctionsRenderExactlyAsBeforeTheChange (0.04s)",
+    "--- FAIL: TestA218RungPromotionArmsWithoutTheFloorThenTheFloorCommits (0.37s)",
+    "--- FAIL: TestA218RatchetBreakevenStageCommitsWithoutTheFloor (0.36s)",
+    "--- FAIL: TestA218RatchetPartialCrossingMatchesOff (0.75s)"
+   ]
+  },
+  {
+   "id": "M15",
+   "what": "D3 되돌림이 a150 값 · 울타리까지 지움",
+   "files": [
+    "internal/app/engine/a218_trailing_floor.go"
+   ],
+   "cmd": "go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "expect": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA218RevertKeepsTheAdmittedFloorAndItsFence (0.50s)"
+   ]
+  },
+  {
+   "id": "M16",
+   "what": "reJudge 생략 제거",
+   "files": [
+    "internal/app/engine/a218_trailing_floor.go"
+   ],
+   "cmd": "go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "expect": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA218OnlyAToggledKRJudgementTakesTheFloor (0.00s)"
+   ]
+  },
+  {
+   "id": "M17",
+   "what": "D4 가격 조건 제거(a150 하한을 늘 뺌)",
+   "files": [
+    "internal/app/engine/a218_trailing_floor.go"
+   ],
+   "cmd": "go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "expect": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA150MismatchedStopCannotWeakenAdmittedProtection (1.51s)",
+    "    --- FAIL: TestA150MismatchedStopCannotWeakenAdmittedProtection/stop-90-latch-failure-false (0.58s)",
+    "    --- FAIL: TestA150MismatchedStopCannotWeakenAdmittedProtection/stop-90-latch-failure-true (0.49s)",
+    "--- FAIL: TestA150RaisedFloorPersistsAcrossRestartAndPendingSell (0.88s)",
+    "    --- FAIL: TestA150RaisedFloorPersistsAcrossRestartAndPendingSell/96 (0.44s)",
+    "    --- FAIL: TestA150RaisedFloorPersistsAcrossRestartAndPendingSell/94 (0.44s)",
+    "--- FAIL: TestA150StaleFloorCandidateDoesNotQuarantineExistingExit (0.55s)",
+    "--- FAIL: TestA150FloorReconciliationPreservesExistingPendingSell (0.55s)",
+    "--- FAIL: TestA150FloorSeedRejectsConcurrentLegacyProgress (1.48s)",
+    "    --- FAIL: TestA150FloorSeedRejectsConcurrentLegacyProgress/watermark (0.52s)",
+    "    --- FAIL: TestA150FloorSeedRejectsConcurrentLegacyProgress/fill (0.47s)",
+    "    --- FAIL: TestA150FloorSeedRejectsConcurrentLegacyProgress/pending (0.49s)"
+   ]
+  },
+  {
+   "id": "M18",
+   "what": "D4 를 원래대로(호출 제거)",
+   "files": [
+    "internal/app/engine/exitloop.go"
+   ],
+   "cmd": "go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "expect": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA163TheJudgementFunctionsRenderExactlyAsBeforeTheChange (0.03s)",
+    "--- FAIL: TestA218BreachedStoredStopIsArmedInTheAdmittedFloorCycle (0.99s)",
+    "--- FAIL: TestA218BreachedStoredStopClearsThePendingProposalInTheSameCycle (1.25s)",
+    "--- FAIL: TestA218FitCheckKeepsTheAdmittedValueWhenTheFloorIsDropped (0.97s)"
+   ]
+  },
+  {
+   "id": "M19",
+   "what": "D4 를 D1 뒤로 옮김",
+   "files": [
+    "internal/app/engine/exitloop.go"
+   ],
+   "cmd": "go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "expect": "EQUIVALENT? — D4 가 서는 주기는 관측가 < 저장 보호선 ≤ 판정 입력이라 D1 의 「하한 < 관측가 ∧ 하한 > 보호선」 이 거짓",
+   "failing": [
+    "--- FAIL: TestA163TheJudgementFunctionsRenderExactlyAsBeforeTheChange (0.04s)"
+   ]
+  },
+  {
+   "id": "M20",
+   "what": "토글 무시(항상 참)",
+   "files": [
+    "internal/app/engine/a218_trailing_floor.go"
+   ],
+   "cmd": "go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "expect": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA218OnlyAToggledKRJudgementTakesTheFloor (0.00s)",
+    "--- FAIL: TestA218OffJudgementsMatchTheHeadGolden (1.35s)"
+   ]
+  },
+  {
+   "id": "M22",
+   "what": "기록을 판정 경로 안으로(judge 에서 부름)",
+   "files": [
+    "internal/app/engine/exitloop.go"
+   ],
+   "cmd": "go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "expect": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA163TheJudgementFunctionsRenderExactlyAsBeforeTheChange (0.04s)",
+    "--- FAIL: TestA218GivebackRecordingRunsAfterTheCycleSettles (0.02s)"
+   ]
+  },
+  {
+   "id": "M23",
+   "what": "기록을 settleUnobserved 앞으로",
+   "files": [
+    "internal/app/engine/exitloop.go"
+   ],
+   "cmd": "go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "expect": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA218GivebackRecordingRunsAfterTheCycleSettles (0.02s)"
+   ]
+  },
+  {
+   "id": "M24",
+   "what": "전용 핸들 대신 판정 busy(5 s)",
+   "files": [
+    "internal/journal/a218_giveback.go"
+   ],
+   "cmd": "go test -count=1 -tags tossos_testseams -run TestA218 ./internal/journal",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "expect": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA218GivebackWriterGivesUpQuicklyOnABusyJournal (5.55s)"
+   ]
+  },
+  {
+   "id": "M25",
+   "what": "기록 tx 롤백 누락",
+   "files": [
+    "internal/journal/a218_giveback.go"
+   ],
+   "cmd": "go test -count=1 -tags tossos_testseams -run TestA218 ./internal/journal",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "expect": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA218GivebackPanicRollsBackAndReleasesTheLock (4.89s)"
+   ]
+  },
+  {
+   "id": "M26",
+   "what": "커밋 전 메모리 집합 갱신",
+   "files": [
+    "internal/app/engine/a218_giveback.go"
+   ],
+   "cmd": "go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "expect": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA218GivebackMemoryIsCommittedOnlyAndPruned (0.44s)"
+   ]
+  },
+  {
+   "id": "M27",
+   "what": "PK 의 lifecycle_generation 제거",
+   "files": [
+    "internal/journal/a218_giveback.go"
+   ],
+   "cmd": "go test -count=1 -tags tossos_testseams -run TestA218 ./internal/journal",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "expect": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA218MigrationV37ToV38AddsOnlyTheMarksTable (0.38s)",
+    "--- FAIL: TestA218GivebackMarksKeepTheFirstCrossingPerGeneration (0.34s)"
+   ]
+  },
+  {
+   "id": "M27b",
+   "what": "엔진 메모리 키의 lifecycle_generation 제거",
+   "files": [
+    "internal/app/engine/a218_giveback.go"
+   ],
+   "cmd": "go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "expect": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA218GivebackMarksRecordEachFirstCrossingOnce (0.41s)"
+   ]
+  },
+  {
+   "id": "M28",
+   "what": "표 교체 방어에 하한 값",
+   "files": [
+    "internal/app/engine/exitloop.go"
+   ],
+   "cmd": "go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "expect": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA218FitCheckKeepsTheAdmittedValueWhenTheFloorIsDropped (0.48s)",
+    "--- FAIL: TestA218FitCheckComparesThePreFloorValue (1.43s)",
+    "    --- FAIL: TestA218FitCheckComparesThePreFloorValue/a218_only:_lock_above_the_stored_baseline_stays_refused_under_the_floor (0.45s)"
+   ]
+  },
+  {
+   "id": "M29",
+   "what": "표 교체 방어에 a150 상향 전 값(저장 보호선)",
+   "files": [
+    "internal/app/engine/exitloop.go"
+   ],
+   "cmd": "go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "expect": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA218FitCheckComparesThePreFloorValue (0.88s)",
+    "    --- FAIL: TestA218FitCheckComparesThePreFloorValue/a150_and_a218:_compare_against_the_admitted_value (0.43s)"
+   ]
+  },
+  {
+   "id": "M30",
+   "what": "기동 audit 행 제거",
+   "files": [
+    "internal/app/engine/engine.go"
+   ],
+   "cmd": "go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "expect": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA218StartupAuditsTheLoadedTrailingFloorToggle (0.45s)"
+   ]
+  },
+  {
+   "id": "M31",
+   "what": "토글 거짓에도 전용 핸들을 엶",
+   "files": [
+    "internal/app/engine/a218_giveback.go"
+   ],
+   "cmd": "go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "expect": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA218TheProductionAssemblyReadsTheLoadedToggleAndOwnsTheHandle (0.76s)",
+    "    --- FAIL: TestA218TheProductionAssemblyReadsTheLoadedToggleAndOwnsTheHandle/loaded=false (0.39s)"
+   ]
+  },
+  {
+   "id": "M32",
+   "what": "Context.Close 가 전용 핸들을 안 닫음",
+   "files": [
+    "internal/app/engine/engine.go"
+   ],
+   "cmd": "go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "expect": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA218TheProductionAssemblyReadsTheLoadedToggleAndOwnsTheHandle (0.78s)",
+    "    --- FAIL: TestA218TheProductionAssemblyReadsTheLoadedToggleAndOwnsTheHandle/loaded=true (0.39s)"
+   ]
+  },
+  {
+   "id": "M33",
+   "what": "D4 가 표 교체 방어 비교값(a150 값)을 안 남김",
+   "files": [
+    "internal/app/engine/a218_trailing_floor.go"
+   ],
+   "cmd": "go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "expect": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA218FitCheckKeepsTheAdmittedValueWhenTheFloorIsDropped (0.47s)"
+   ]
+  },
+  {
+   "id": "M34",
+   "what": "a218 이 a150 울타리를 덮어씀",
+   "files": [
+    "internal/app/engine/a218_trailing_floor.go"
+   ],
+   "cmd": "go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "expect": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA218RevertKeepsTheAdmittedFloorAndItsFence (0.51s)"
+   ]
+  }
+ ]
+}

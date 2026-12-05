@@ -1,0 +1,26 @@
+{
+  "id": "STORY-TOS-a219",
+  "title": "a218 추적 하한 · 눌림 기록을 US 포지션에도 두되, US 는 watermark 가 비용 포함 본전 × 1.007 이상일 때만 무장해 본전 바로 아래 0 틈 손절을 피한다",
+  "feature": "FEAT-TOS-009",
+  "intent": "active",
+  "openspec": {
+    "change_id": "a219-trailing-floor-for-us-positions",
+    "path": "openspec/changes/archive/2026-12-04-a219-trailing-floor-for-us-positions"
+  },
+  "found_by": {
+    "date": "2026-12-04",
+    "how": "사용자 지시(2026-12-03 「US 하한도 켜두세요」 · 2026-12-04 「네」 · 「1」) 뒤 증거 수집에서 확인 — a218 의 KR 한정은 raiseTrailingFloor B2 · givebackMarksFor B1 두 줄뿐이고, a218 결정 ②(하한 < 관측가)가 켜자마자 매도를 막는다. 그러나 US 비용 포함 본전(DefaultModel ×1.02123357)이 트리거(+1.2%)보다 높아 관측가가 본전을 처음 넘는 주기에 하한 = 본전이 틈 ≈ 0 으로 커밋된다 — KR 무장 시 틈(≈ 0.7%)과 같은 여유를 두기로 결정(「1」).",
+    "record": "openspec/changes/archive/2026-12-04-a219-trailing-floor-for-us-positions/analysis/evidence.md"
+  },
+  "acceptance": [
+    "engine.exit_trailing_floor 가 참이면 US LADDER · RATCHET 포지션에서도 a218 하한 식(max(비용 포함 본전, watermark × 0.98), 보호선보다 높고 관측가보다 낮을 때만, 발의 없는 주기에만 커밋, 복구 선택 충돌 · 재판정 주기 생략)이 적용된다.",
+    "US 무장 조건은 watermark ≥ 진입가 × 1.012 이고 watermark ≥ 비용 포함 본전 × 1.007 이다(경계 포함). KR 무장 조건 · 하한 · 기록 결과는 a218 과 바이트 단위로 같다.",
+    "눌림 기록(exit_giveback_marks)은 추적 하한과 같은 무장 판정을 쓰며, US 무장 전에는 행이 없다.",
+    "토글이 거짓이면 US · KR 모두 하한 · 기록이 없다(a218 OFF golden 그대로). 스키마 · 설정 · 저널 변경은 없다.",
+    "High-risk 의무(Pre-Edit · FLM/BTM · RED/GREEN · 변이 · 적대 리뷰)를 거치고, 실계좌 주문을 내는 자동 시험이 없으며 픽스처는 합성 값만 쓴다."
+  ],
+  "limits": [
+    "US 비용 모형 실측 · 수정, 정규장 밖 US 세션 거르기, 튄 고가 · 배당락 보정, 시장별 토글 · 숫자 설정화는 포함하지 않는다.",
+    "토글이 운영에서 이미 켜져 있어 배포 즉시 열린 US 포지션에 적용된다. 배포는 사용자 승인(2026-12-04 「a219 끝나면 바로 배포까지 진행해」) 범위이고 롤백은 a218 이미지 핀(schema 38)이다."
+  ]
+}

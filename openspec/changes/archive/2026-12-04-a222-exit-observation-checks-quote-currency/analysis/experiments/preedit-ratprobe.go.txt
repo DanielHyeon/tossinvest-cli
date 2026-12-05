@@ -1,0 +1,17 @@
+package main
+
+import (
+	"fmt"
+	"math/big"
+)
+
+func main() {
+	for _, s := range []string{"100", "0.0029", "1e3", "Inf", "+Inf", "NaN", "0x10", "0x1p4", "1/20", "-5", "abc", "", " 100", "1,000", "0b101", "0o17", "017", "1_000", "+Infinity"} {
+		r, ok := new(big.Rat).SetString(s)
+		v := "<nil>"
+		if ok {
+			v = r.RatString()
+		}
+		fmt.Printf("%-12q ok=%v value=%s\n", s, ok, v)
+	}
+}

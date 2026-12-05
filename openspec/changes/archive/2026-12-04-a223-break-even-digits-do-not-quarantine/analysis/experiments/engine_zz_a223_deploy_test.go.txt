@@ -1,0 +1,199 @@
+package engine_test
+
+// a223 증거 탐침 X3(임시 — 생산 패키지에 커밋하지 않음, change 디렉터리에 .go.txt 사본으로 보관).
+// 배포 순간 재현: HEAD 빌드(옛 본전 계산)가 쓴 저널 파일을 후보 빌드가 그대로 열어 다음 주기를 판정함 — 두 빌드 · 한 DB 파일.
+//   A223_PHASE=write  : 시나리오마다 옛 빌드로 포지션을 만들고 관측 주기를 돌린 뒤 저널 파일을 A223_DIR 에 복사함
+//   A223_PHASE=read   : 같은 파일을 복사해 열고(쓰기 빌드와 다른 빌드) 배포 뒤 주기를 돌려 격리 · 보호선 · 주문을 기록함
+// 합성 값만(KR 005930, 가짜 제출기 — 실계좌 없음).
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/JungHoonGhae/tossinvest-cli/internal/app/engine"
+	"github.com/JungHoonGhae/tossinvest-cli/internal/clock"
+	"github.com/JungHoonGhae/tossinvest-cli/internal/costs"
+	"github.com/JungHoonGhae/tossinvest-cli/internal/execgw"
+	"github.com/JungHoonGhae/tossinvest-cli/internal/journal"
+	"github.com/JungHoonGhae/tossinvest-cli/internal/obs"
+)
+
+type a223Scenario struct {
+	name                string
+	ladder, toggle      bool
+	qty, entry, stop    string
+	before, after       []float64 // before = 옛 빌드 주기, after = 새 빌드 주기
+}
+
+func a223Scenarios() []a223Scenario {
+	return []a223Scenario{
+		// S1: BE(5) < BE(1) 인 진입가(50000) — 후보 c 는 배포 뒤 본전을 올림. RATCHET BREAKEVEN · taken 0 · r 0.85 → 0.875.
+		{name: "S1-ratchet-BE-q5-e50000", qty: "5", entry: "50000", stop: "48000", before: []float64{51700}, after: []float64{51750, 47000, 46500}},
+		{name: "S1on-ratchet-BE-q5-e50000-toggle", toggle: true, qty: "5", entry: "50000", stop: "48000", before: []float64{51700}, after: []float64{51750, 47000, 46500}},
+		// S2: BE(7) > BE(1) 인 진입가(70000) — 후보 c 는 본전을 낮춤(보호선 max 가 옛 값 유지).
+		{name: "S2-ratchet-BE-q7-e70000", qty: "7", entry: "70000", stop: "68000", before: []float64{71700}, after: []float64{71750, 67000, 66500}},
+		// S3: HALF_RISK(r 0.55) — 다음 보호선 = 본전(원값) → D2 가 받아들이는 쌍.
+		{name: "S3-ratchet-HALF-q5-e50000", qty: "5", entry: "50000", stop: "48000", before: []float64{51100}, after: []float64{51150, 47000, 46500}},
+		// S4: BREAKEVEN · taken 0 · r ≥ 1.0 직전 부분익절 대기 없음 경로는 다음 라인 고정 — 대조(r 0.95 → 1.05 부분익절).
+		{name: "S4-ratchet-BE-to-partial-q5-e50000", qty: "5", entry: "50000", stop: "48000", before: []float64{51900}, after: []float64{52100, 47000, 46500}},
+		// S5: LADDER(운영 열린 포지션 전부의 정책) 토글 ON — 하한 = 본전 구간(+1.6%) → 후보가 본전 끝자리를 바꾸면 하한 재상향.
+		{name: "S5-ladder-floor-q5-e50000-toggle", ladder: true, toggle: true, qty: "5", entry: "50000", stop: "48000", before: []float64{50800}, after: []float64{50850, 47000, 46500}},
+		// S6: LADDER 토글 OFF — 본전이 판정에 안 들어감(대조).
+		{name: "S6-ladder-off-q5-e50000", ladder: true, qty: "5", entry: "50000", stop: "48000", before: []float64{50800}, after: []float64{50850, 47000, 46500}},
+	}
+}
+
+type a223Meta struct {
+	PositionID  string
+	InstanceSeq int64
+	Baseline    string
+	Level       string
+	Effective   string
+}
+
+func a223CopyFile(t *testing.T, from, to string) {
+	t.Helper()
+	in, err := os.Open(from)
+	if err != nil {
+		if os.IsNotExist(err) {
+			return
+		}
+		t.Fatal(err)
+	}
+	defer in.Close()
+	out, err := os.Create(to)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := io.Copy(out, in); err != nil {
+		t.Fatal(err)
+	}
+	if err := out.Close(); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// a223SeededHarness 는 newExitHarness 와 같은 조립을 seed 저널 파일 사본 위에 함(시계만 1시간 뒤에서 시작).
+func a223SeededHarness(t *testing.T, seed string, toggle bool) *exitHarness {
+	t.Helper()
+	clk := clock.NewFake(exitNow.Add(time.Hour))
+	dbPath := filepath.Join(t.TempDir(), "journal.db")
+	for _, suffix := range []string{"", "-wal", "-shm"} {
+		a223CopyFile(t, seed+suffix, dbPath+suffix)
+	}
+	j, err := journal.Open(context.Background(), journal.Options{Path: dbPath, Clock: clk,
+		FSProber: journal.FixedFSProber(journal.FSInfo{Name: "ext4", Magic: journal.MagicExt})})
+	if err != nil {
+		t.Fatalf("journal.Open(seed): %v", err)
+	}
+	t.Cleanup(func() { _ = j.Close() })
+	if err := j.SetApplyHooks(journal.ApplyHooks{Project: journal.ProjectPosition, Exit: journal.ApplyExitFill}); err != nil {
+		t.Fatal(err)
+	}
+	gate := execgw.NewEntryGate(clk, map[execgw.RequiredQuery]time.Duration{execgw.QueryPrice: 15 * time.Second})
+	guardian, err := execgw.NewRiskGuardian(execgw.RiskGuardianOptions{Journal: j, Clock: clk, AccountRef: exitAccount,
+		Policy: exitPolicy(), Costs: costs.DefaultModel(), PolicyVersion: "test/v1"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := &exitHarness{t: t, dbPath: dbPath, journal: j, clk: clk, gate: gate,
+		prices: &fakePrices{last: map[string]float64{}}, submit: &fakeSubmitter{}, alerts: &fakeAlerts{},
+		floor: &fakeFloor{}, slo: &fakeSLO{}, ids: 1000}
+	opts := engine.ExitObserverOptions{Journal: j, Prices: h.prices,
+		Retrier:  &execgw.Retrier{Clock: clk, Gate: gate, Policy: execgw.RetryPolicy{MaxAttempts: 1, Budget: time.Second}},
+		Issuer:   guardian, Submit: h.submit, Alerts: h.alerts, Costs: costs.DefaultModel(), Floor: h.floor, SLO: h.slo,
+		Escalate: j, AccountRef: exitAccount, Clock: clk, TrailingFloor: toggle,
+		NewID: func() string { h.ids++; return fmt.Sprintf("exit-intent-%d", h.ids) }}
+	observer, err := engine.NewExitObserver(opts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	h.observer = observer
+	h.submit.record = h.recordSubmittedSell
+	h.submit.settle = h.settleCancelled
+	return h
+}
+
+func a223Line(t *testing.T, h *exitHarness, id string, seq int64, label string, c engine.ExitCycle, before int) string {
+	t.Helper()
+	q, active, err := h.journal.ActiveExitSnapshotQuarantine(context.Background(), id, seq)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := h.state(id)
+	var placed []string
+	for _, pl := range h.submit.places[before:] {
+		placed = append(placed, fmt.Sprintf("%s x%v", pl.Intent.Side, pl.Intent.Quantity))
+	}
+	next, nextProt := "", ""
+	if s.Snapshot.Snapshot != nil {
+		next, nextProt = s.Snapshot.Snapshot.Line.NextTarget, s.Snapshot.Snapshot.Line.NextProtection
+	}
+	return fmt.Sprintf("%s: quarantined=%v reason=%q baseline=%s level=%s rung=%d next=%s/%s pending=%s placed=%v err=%v alerts=%d",
+		label, active, q.Reason, s.Baseline, s.RatchetLevel, s.ActiveRung, next, nextProt, s.PendingAction, placed, c.Err,
+		h.alerts.count(obs.EventExitSnapshotQuarantined))
+}
+
+func TestA223DeployPhase(t *testing.T) {
+	phase, dir := os.Getenv("A223_PHASE"), os.Getenv("A223_DIR")
+	if phase == "" || dir == "" {
+		t.Skip("A223_PHASE / A223_DIR not set")
+	}
+	var log strings.Builder
+	for _, sc := range a223Scenarios() {
+		seed := filepath.Join(dir, sc.name+".db")
+		switch phase {
+		case "write":
+			h := a218Harness(t, sc.toggle, nil)
+			p := h.entry("005930", sc.qty, sc.entry, sc.stop, sc.entry)
+			if sc.ladder {
+				a218Seed(t, h, p, journal.ExitPolicyLadder, "", sc.entry, sc.stop, "")
+			}
+			for i, price := range sc.before {
+				before := len(h.submit.places)
+				c := a218Cycle(t, h, "005930", price)
+				fmt.Fprintln(&log, sc.name, a223Line(t, h, p.ID, p.InstanceSeq, fmt.Sprintf("old-build cycle %d @%v", i+1, price), c, before))
+			}
+			s := h.state(p.ID)
+			eff := ""
+			if s.Snapshot.Snapshot != nil {
+				raw, _ := json.Marshal(s.Snapshot.Snapshot)
+				eff = string(raw)
+			}
+			meta, _ := json.Marshal(a223Meta{PositionID: p.ID, InstanceSeq: p.InstanceSeq, Baseline: s.Baseline, Level: s.RatchetLevel, Effective: eff})
+			if err := h.journal.Close(); err != nil {
+				t.Fatal(err)
+			}
+			for _, suffix := range []string{"", "-wal", "-shm"} {
+				a223CopyFile(t, h.dbPath+suffix, seed+suffix)
+			}
+			if err := os.WriteFile(seed+".json", meta, 0o600); err != nil {
+				t.Fatal(err)
+			}
+		case "read":
+			raw, err := os.ReadFile(seed + ".json")
+			if err != nil {
+				t.Fatal(err)
+			}
+			var meta a223Meta
+			if err := json.Unmarshal(raw, &meta); err != nil {
+				t.Fatal(err)
+			}
+			h := a223SeededHarness(t, seed, sc.toggle)
+			fmt.Fprintf(&log, "%s seed: baseline=%s level=%s\n", sc.name, meta.Baseline, meta.Level)
+			for i, price := range sc.after {
+				before := len(h.submit.places)
+				c := a218Cycle(t, h, "005930", price)
+				fmt.Fprintln(&log, sc.name, a223Line(t, h, meta.PositionID, meta.InstanceSeq, fmt.Sprintf("new-build cycle %d @%v", i+1, price), c, before))
+			}
+		}
+	}
+	t.Log("\n" + log.String())
+}

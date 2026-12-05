@@ -1,0 +1,38 @@
+{
+  "file": "internal/journal/exit_observation_refresh.go",
+  "source_sha256": "08d1b43e2aa49d98e8651f027dde20ff6e55cdf3ea12e2771780c8460e873728",
+  "package": "journal",
+  "function": "SameExitOperationalLine",
+  "signature": "SameExitOperationalLine(params=2, results=1)",
+  "start": {
+    "line": 265,
+    "column": 1
+  },
+  "end": {
+    "line": 267,
+    "column": 2
+  },
+  "branches": null,
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 266,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 266,
+        "column": 9
+      },
+      "text": "sameExitOperationalLine"
+    }
+  ],
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}

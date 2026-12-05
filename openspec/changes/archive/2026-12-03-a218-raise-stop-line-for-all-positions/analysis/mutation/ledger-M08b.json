@@ -1,0 +1,30 @@
+{
+ "head": "901368a1d3707b70e8f45bc41c70b7ffb608ff55",
+ "copy": "/tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/mut/mut-3809985",
+ "mutants": [
+  {
+   "id": "M08b",
+   "what": "W 를 본전만으로(컴파일되는 판)",
+   "files": [
+    "internal/app/engine/a218_trailing_floor.go"
+   ],
+   "cmd": "go test -count=1 -tags tossos_testseams -run TestA218|TestA150|TestA163 ./internal/app/engine",
+   "rc": 1,
+   "verdict": "CAUGHT",
+   "expect": "CAUGHT",
+   "failing": [
+    "--- FAIL: TestA218OnlyAToggledKRJudgementTakesTheFloor (0.00s)",
+    "--- FAIL: TestA218FloorTracksTheStoredHighWater (1.23s)",
+    "    --- FAIL: TestA218FloorTracksTheStoredHighWater/quote_2.9_pct_up (0.38s)",
+    "    --- FAIL: TestA218FloorTracksTheStoredHighWater/quote_below_the_trigger (0.43s)",
+    "    --- FAIL: TestA218FloorTracksTheStoredHighWater/floor_at_or_above_the_quote (0.41s)",
+    "--- FAIL: TestA218BreachOfTheCommittedFloorSellsInTheSameCycle (0.37s)",
+    "--- FAIL: TestA218RungPromotionArmsWithoutTheFloorThenTheFloorCommits (0.50s)",
+    "--- FAIL: TestA218RatchetHalfRiskAndPartialLockTakeTheFloor (0.41s)",
+    "--- FAIL: TestA218GivebackFailureDoesNotTouchTheJudgement (0.81s)",
+    "    --- FAIL: TestA218GivebackFailureDoesNotTouchTheJudgement/panic (0.42s)",
+    "    --- FAIL: TestA218GivebackFailureDoesNotTouchTheJudgement/closed (0.39s)"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,93 @@
+# a216 4.2 — 검증 원문 (HEAD df30b047c, 2026-12-02T17:38:43+09:00)
+
+## make lint
+go vet ./...
+go vet -tags tossos_testseams ./...
+rc=0
+
+## openspec validate --strict
+Change 'a216-common-exit-policy-selection-reaches-the-engine' is valid
+rc=0
+
+## check_analysis
+[logic-map] a216-common-exit-policy-selection-reaches-the-engine: base 4552d55d92b7 → working tree (no landed-commit.txt in HEAD) required 8 function(s) — judged at HEAD df30b047ce45
+[logic-map] a216-common-exit-policy-selection-reaches-the-engine: the target is the working tree, so this window also holds 16 commit(s) that landed after the base and every existing function they changed is required here too — run `python3 tools/logic-map/check_analysis.py --change a216-common-exit-policy-selection-reaches-the-engine --record-landing` to let the gate compute `landed-commit.txt` from this change's evidence and record it, which narrows it to this change's own work; if no commit on this history is accepted as the landing, the command says so instead of recording
+[logic-map] a216-common-exit-policy-selection-reaches-the-engine: evidence complete or diff-proven exempt
+rc=0
+
+## 선택 시험 — a216 시험 전부 · a175 · 기존 최적화 콘솔 시험 · store · Runtime
+--- PASS: TestOptimizationHasOneNavigation (0.01s)
+--- PASS: TestOptimizationRelatedLinksAreLabelledPlainList (0.00s)
+--- PASS: TestOptimizationCategorySummaryFailsClosedForUnavailableLifecycle (0.00s)
+--- PASS: TestExitPresetsCompareInOneTable (0.01s)
+--- PASS: TestA216CommitFailureAfterTheSaveSaysTheConfigMayBeSaved (0.04s)
+--- PASS: TestA216NoticesFollowThePairwiseTruthTable (0.21s)
+--- PASS: TestA216ApplySavesTheConfigExactlyOnce (0.04s)
+--- PASS: TestA216RefusedAndReplayedAppliesNeverSave (0.04s)
+--- PASS: TestA216SaveFailureFailsTheApplyWith500 (0.03s)
+--- PASS: TestA216RollbackSavesTheEmptyValue (0.05s)
+--- PASS: TestA216SecondApplyOnTheSameBaseSavesNothing (0.04s)
+--- PASS: TestA216UnwiredSeamAppliesAndSaysItDidNotReachTheEngine (0.03s)
+--- PASS: TestA216TilesSelectTheConfigAndDisableTheHistoryChoice (0.07s)
+--- PASS: TestA216UnknownAndRejectedValuesNeverDriveANotice (0.18s)
+--- PASS: TestA216PreviewShowsTheRealBeforeAndFloorOnly (0.04s)
+--- PASS: TestOptimizationCandidateFiltersRenderDormantReadOnlyEvidenceState (0.00s)
+--- PASS: TestOptimizationShowsExactlySixCategoriesAndThreeOwnerPolicies (0.00s)
+--- PASS: TestOptimizationPreviewRequiresSessionAndCSRFAndNeverUsesLegacySave (0.00s)
+--- PASS: TestOptimizationLifecycleRejectsAClientInventedPolicy (0.00s)
+--- PASS: TestOptimizationUnknownCategoryFallsBackToOverviewWithoutMutation (0.00s)
+--- PASS: TestOptimizationLifecycleUnwiredRefusesPOSTInsteadOfLegacyBypass (0.00s)
+--- PASS: TestOptimizationApplyMapsCASConflictTo412WithoutRetry (0.00s)
+--- PASS: TestRiskPreviewWaitsThreeSecondsAndAppliesSameCapabilityExactlyOnce (0.04s)
+--- PASS: TestActualApplyCASConflictRendersInputFreeRecoveryWithoutRetry (0.04s)
+--- PASS: TestOptimizationScrollableTablesHaveKeyboardFocusIndicator (0.00s)
+--- PASS: TestOptimizationShowsExactlyThreePoliciesAndExternalBehavior (0.00s)
+--- PASS: TestOptimizationSaveRequiresSessionAndCSRF (0.00s)
+--- PASS: TestOptimizationRejectsAClientInventedPolicy (0.00s)
+--- PASS: TestOptimizationRequestBodyIsBounded (0.50s)
+--- PASS: TestOptimizationRejectsUnexpectedAndDuplicateFields (0.01s)
+--- PASS: TestOptimizationRejectsMultipartBeforeReadingPollutedValues (0.00s)
+--- PASS: TestOptimizationDOMHasNoArbitraryInputAndSubmitsOnlyOwnerOptions (0.01s)
+--- PASS: TestOptimizationReadOnlyCategoriesContainNoMutationControl (0.01s)
+--- PASS: TestOptimizationCategoryOrderMobileTouchFocusAndCSP (0.00s)
+--- PASS: TestOptimizationUsesOnePresetPreviewFlowWithoutClientDraft (0.00s)
+--- PASS: TestOptimizationConfigurationErrorIsReadOnlyAndSuppressesPresetControls (0.01s)
+--- PASS: TestOptimizationStaleEvidenceIsExplicitAndFailClosed (0.00s)
+--- PASS: TestOptimizationLoadingModelIsServerBlockingAndReadFailureIsFailClosed (0.01s)
+--- PASS: TestTheEntryPointsCarryTheTargetsCurrentLine (0.00s)
+--- PASS: TestEveryCapabilityTheConsoleReceivesIsEnumeratedAndDeclaresNothingButReads (0.02s)
+--- PASS: TestNoCapabilityReachesTheConsoleAroundOptions (0.02s)
+--- PASS: TestOptimizationNavigationLinksPairedRuntimeAndSchedule (0.00s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/console	1.557s
+rc=0
+--- PASS: TestA216HookRunsOnceWithTheResultSnapshot (0.04s)
+--- PASS: TestA216RefusedAndReplayedAppliesNeverReachTheHook (0.03s)
+--- PASS: TestA216HookErrorRollsBackAsExternalCommitFailed (0.03s)
+--- PASS: TestA216CommitFailureAfterTheHookIsCommitAfterExternal (0.03s)
+--- PASS: TestA216HookRunsInsideTheWriteLock (0.04s)
+--- PASS: TestApplyFailsClosedForTamperedCandidateMetadata (0.37s)
+--- PASS: TestApplyRejectsCorruptCandidateTimes (0.04s)
+--- PASS: TestApplyRejectsCandidateScheduleThatBypassesRiskWait (0.04s)
+--- PASS: TestApplyRejectsSelfConsistentCandidatePayloadTamperWithoutMAC (0.03s)
+--- PASS: TestApplyMACBindsCandidateIDRawPayloadAndReplayIntegers (0.11s)
+--- PASS: TestApplyIsVersionBoundOneShotCASAndAppendOnly (0.04s)
+--- PASS: TestConcurrentCandidatesAcrossConnectionsHaveOneCASWinner (0.04s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/optimization	0.822s
+rc=0
+--- PASS: TestPositionPolicyRuntimeServerStartsOverALeftover (0.03s)
+--- PASS: TestA216RuntimeReportsTheStartupCommonPolicyAsKnown (0.00s)
+--- PASS: TestPositionPolicyRuntimeReturnsStartupEffectiveAndSanitizedBlocks (0.00s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	0.045s
+--- PASS: TestA216OldEngineRuntimeDecodesAsUnknownCommonPolicy (0.00s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/positionpolicyrpc	0.005s
+rc=0
+
+## 실행하지 않은 범위
+- 전체 `go test ./...`, `make test-seams`(태그 시험), `make test-race`, `make gate`, `make sdd-check`/`sdd-sync` — 사용자 명시 요청 없음(WORKFLOW 「비례 원칙」 · tasks 머리말).
+- `cmd/tossctl` 은 `go vet` 와 선택 시험(-run 'PositionPolicy|ExitPolicy|Optimization|HTTPAPIApplication|ConsoleOptimization|Runtime')만 — `analysis/tdd/green-packages.txt`.
+- 선택 패키지 전체 실행(console · optimization · positionpolicy · positionpolicyrpc · config · app/engine)은 3.2 에서 1 회 — `analysis/tdd/green-packages.txt`. 그 뒤 생산 Go 는 바뀌지 않음(3.3 · 4.1 은 문서뿐).
+- `internal/httpapi` 는 `go vet` 만(ManagementRuntime · ApplyRequest 필드 추가의 컴파일 확인).

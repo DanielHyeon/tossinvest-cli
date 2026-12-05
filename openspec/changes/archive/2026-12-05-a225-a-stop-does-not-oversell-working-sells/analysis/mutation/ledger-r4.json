@@ -1,0 +1,26 @@
+{
+ "head": "9f7ce8a90f4e3707ce8cc1a84c45a6a7ac6fee57",
+ "run": "^(TestA225|TestA087SubmitUsesOneChoice|TestA092ExitObserverGetsRecordOnly|TestA197|TestA129|TestA091|TestA221)",
+ "skip": "^TestA225EvidenceOpsQueries$",
+ "packages": [
+  "./internal/app/engine/"
+ ],
+ "mutants": [
+  {
+   "id": "G1",
+   "mutation": "gstack P3-A — 판독 성공 시 expired 래치 해제 삭제",
+   "file": "internal/app/engine/a225_sellable_cap.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA225EveryUnusedExpiryIsCounted"
+   ],
+   "evidence": [
+    "a225_sellable_cap_test.go:723: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>",
+    "a225_sellable_cap_test.go:724: cycle placed=[] rejected_total=1 reads_total=1 err=<nil>",
+    "a225_sellable_cap_test.go:725: cycle placed=[005930 sell x10] rejected_total=2 reads_total=2 err=<nil>",
+    "a225_sellable_cap_test.go:726: cycle placed=[] rejected_total=2 reads_total=2 err=<nil>",
+    "a225_sellable_cap_test.go:731: expired lines = 1, want 2 (one per unused memory)"
+   ]
+  }
+ ]
+}

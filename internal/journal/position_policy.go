@@ -111,7 +111,12 @@ func (j *Journal) PreviewPositionPolicy(ctx context.Context, req positionpolicy.
 	if err != nil {
 		return positionpolicy.Preview{}, err
 	}
-	return previewPositionPolicy(current, req)
+	preview, err := previewPositionPolicy(current, req)
+	if err != nil || req.Action != positionpolicy.ActionReapply {
+		return preview, err
+	}
+	// a217 D4 · D7: REAPPLY 는 exit 행을 읽어 바뀌는 보호선 · rung · 하향 가능 여부 · 관측가 경고를 붙임.
+	return j.previewReapply(ctx, req, preview)
 }
 
 // ApplyPositionPolicy compares, appends the lifecycle/audit, and commits them as
@@ -179,6 +184,10 @@ func (j *Journal) ApplyPositionPolicy(ctx context.Context, req positionpolicy.Re
 	if err := j.runExitWriteHook("position_policy_after_state"); err != nil {
 		return positionpolicy.State{}, err
 	}
+	if req.Action == positionpolicy.ActionReapply {
+		// a217 D2 · M7: REAPPLY 는 기존 감사 표(CHECK 4 값)를 타지 않고, 같은 tx 에서 exit 행 · REAPPLIED 이벤트 · 동반 감사를 쓰고 commit 함.
+		return j.finishReapplyTx(ctx, tx, current, after, req)
+	}
 
 	beforeJSON, err := json.Marshal(current)
 	if err != nil {
@@ -208,7 +217,9 @@ func previewPositionPolicy(current positionpolicy.State, req positionpolicy.Requ
 		return positionpolicy.Preview{}, positionpolicy.ErrVersionMismatch
 	}
 	if current.PositionState == PositionClosing || current.HasPendingExit {
-		if req.Action == positionpolicy.ActionRelease || req.Action == positionpolicy.ActionReadopt {
+		// a217 D1: REAPPLY 도 미체결 청산 · CLOSING 중에는 정책을 바꾸지 않음(발의의 정체가 바뀌면 안 됨).
+		if req.Action == positionpolicy.ActionRelease || req.Action == positionpolicy.ActionReadopt ||
+			req.Action == positionpolicy.ActionReapply {
 			return positionpolicy.Preview{}, positionpolicy.ErrExitConflict
 		}
 	}
@@ -262,6 +273,17 @@ func previewPositionPolicy(current positionpolicy.State, req positionpolicy.Requ
 		if after.EffectivePolicyID == "" {
 			after.EffectivePolicyID = exitpolicy.RatchetPolicyID
 		}
+	case positionpolicy.ActionReapply:
+		// a217 D1: 외부 편입 · MANAGED 만. exit 행 판정(LADDER · 격리 · 최종 익절 · 사본 규칙)은 exit 행을 읽는 쪽(PlanReapply)이 함.
+		if !current.ExternalLifecycleEligible() {
+			return positionpolicy.Preview{}, positionpolicy.ErrIneligible
+		}
+		if current.Status != positionpolicy.StatusManaged {
+			return positionpolicy.Preview{}, positionpolicy.ErrUnknownState
+		}
+		// desired 와 exit state 정책(effective)이 함께 대상 정책이 됨 — generation · version 규칙은 OVERRIDE 와 같음(+1, 해제 없음).
+		after.DesiredPolicyID = strings.TrimSpace(req.PolicyID)
+		after.EffectivePolicyID = after.DesiredPolicyID
 	default:
 		return positionpolicy.Preview{}, positionpolicy.ErrInvalidRequest
 	}
@@ -327,9 +349,16 @@ func scanPositionPolicyScope(row rowScanner) (positionpolicy.State, error) {
 }
 
 func (j *Journal) PositionPolicyAudit(ctx context.Context, positionID string) ([]positionpolicy.AuditEvent, error) {
+	// a217 M7: REAPPLY 는 동반 표에 있음 — 기존 표 행(id 순) 다음에 동반 표 행(id 순)을 붙여 읽음.
+	// shortcut: 두 표 사이 시간순 병합 없음(created_at 은 RFC3339Nano 라 문자열 정렬이 틀림, 생산 읽기 0) — 화면이 읽게 되면 정렬 키를 정함(issues.md).
+	id := strings.TrimSpace(positionID)
 	rows, err := j.db.QueryContext(ctx, `SELECT id,position_id,adoption_generation,action,before_json,
-		after_json,actor,reason,created_at FROM position_policy_events WHERE position_id=? ORDER BY id`,
-		strings.TrimSpace(positionID))
+		after_json,actor,reason,created_at FROM (
+		SELECT 0 AS src,id,position_id,adoption_generation,action,before_json,after_json,actor,reason,created_at
+		  FROM position_policy_events WHERE position_id=?
+		UNION ALL
+		SELECT 1,id,position_id,adoption_generation,action,before_json,after_json,actor,reason,created_at
+		  FROM position_policy_reapply_events WHERE position_id=?) ORDER BY src,id`, id, id)
 	if err != nil {
 		return nil, err
 	}

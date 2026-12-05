@@ -1,0 +1,113 @@
+package exitpolicy
+
+import (
+	"errors"
+	"math/big"
+	"testing"
+)
+
+func r1(t *testing.T, saved, rec ExitLineSnapshot) (ExitLineSnapshot, RecoverySource, error) {
+	t.Helper()
+	return SelectRecoverySnapshot(&saved, rec)
+}
+
+func TestR1LadderNoRungDifferentTarget(t *testing.T) {
+	id := ladderIdentity(t)
+	saved := ladderRecoveryFixture(id, "a", "100", "110", NoRung)
+	div := ladderRecoveryFixture(id, "b", "100", "110", NoRung)
+	div.NextTarget = "999"
+	div.finishIDs()
+	_, src, err := r1(t, saved, div)
+	t.Logf("ladder NoRung same stage NextTarget 1110->999(lower!) : src=%s err=%v", src, err)
+	div.NextTarget = "9999"
+	div.finishIDs()
+	_, src, err = r1(t, saved, div)
+	t.Logf("ladder NoRung same stage NextTarget 1110->9999 : src=%s err=%v", src, err)
+	div.NextTarget = ""
+	div.finishIDs()
+	_, src, err = r1(t, saved, div)
+	t.Logf("ladder NoRung same stage NextTarget 1110->\"\" : src=%s err=%v", src, err)
+	// same target, different protection, ladder NoRung
+	p := ladderRecoveryFixture(id, "c", "100", "110", NoRung)
+	p.NextProtection = "105"
+	p.finishIDs()
+	_, src, err = r1(t, saved, p)
+	t.Logf("ladder NoRung same target diff NextProtection : src=%s err=%v identity=%v", src, err, errors.Is(err, ErrRecoveryIdentity))
+	// forged: ladder line claiming HALF_RISK level
+	f1 := ladderRecoveryFixture(id, "d", "100", "110", NoRung)
+	f1.RatchetLevel = LevelHalfRisk
+	f1.finishIDs()
+	f2 := f1
+	f2.ObservationID = "obs_e"
+	f2.NextProtection = "105"
+	f2.finishIDs()
+	_, src, err = r1(t, f1, f2)
+	t.Logf("ladder-policy pair forged HALF_RISK, diff NextProtection : src=%s err=%v", src, err)
+}
+
+func TestR1ForgedSavedAheadDropsRecomputedStop(t *testing.T) {
+	id, _ := LegacyRatchetPolicyIdentity()
+	saved := recoveryFixture(id, "s", "105", "110", LevelBreakeven)
+	saved.NextTarget = "999"
+	saved.finishIDs()
+	rec := recoveryFixture(id, "r", "105", "110", LevelBreakeven)
+	rec.ObservedPrice = "100"
+	rec.Action = ActionBaselineBreach
+	rec.Level = string(LevelBreakeven)
+	rec.Ratio = "1"
+	rec.ProjectedQuantity = "10"
+	rec.Orderable = true
+	rec.finishIDs()
+	got, src, err := r1(t, saved, rec)
+	t.Logf("forged saved ahead (999) vs recomputed with stop: src=%s action=%q err=%v", src, got.Action, err)
+}
+
+func TestR1WhitespaceAndEqualDecimal(t *testing.T) {
+	id, _ := LegacyRatchetPolicyIdentity()
+	saved := recoveryFixture(id, "s", "105", "110", LevelBreakeven)
+	for _, nt := range []string{" 130", "130.0", "130 "} {
+		rec := recoveryFixture(id, "r", "105", "111", LevelBreakeven)
+		rec.NextTarget = nt
+		rec.finishIDs()
+		_, src, err := r1(t, saved, rec)
+		t.Logf("NextTarget %q vs \"130\": src=%s err=%v", nt, src, err)
+	}
+}
+
+// 전수: 위조 포함 모든 조합에서 선택 결과가 두 후보 중 보호선 · 고점 최대값을 갖는지.
+func TestR1NeverLowers(t *testing.T) {
+	id, _ := LegacyRatchetPolicyIdentity()
+	prots := []string{"100", "105", "110"}
+	highs := []string{"110", "115", "120"}
+	levels := []Level{LevelHalfRisk, LevelBreakeven, LevelPartialLock}
+	targets := []string{"", "108", "110", "112"}
+	nps := []string{"", "100.5", "100.7"}
+	type c struct{ p, h string; l Level; nt, np string }
+	var all []c
+	for _, p := range prots { for _, h := range highs { for _, l := range levels { for _, nt := range targets { for _, np := range nps {
+		all = append(all, c{p, h, l, nt, np})
+	}}}}}
+	mk := func(x c, n string) ExitLineSnapshot {
+		s := recoveryFixture(id, n, x.p, x.h, x.l)
+		s.NextTarget, s.NextProtection = x.nt, x.np
+		s.finishIDs()
+		return s
+	}
+	cmp := func(a, b string) int { x, _ := new(big.Rat).SetString(a); y, _ := new(big.Rat).SetString(b); return x.Cmp(y) }
+	var pairs, ok, lowered, acceptedSameStageDiffTarget, savedPick int
+	for _, a := range all { for _, b := range all {
+		pairs++
+		s, r := mk(a, "s"), mk(b, "r")
+		got, src, err := SelectRecoverySnapshot(&s, r)
+		if err != nil { continue }
+		ok++
+		if src == RecoverySavedMonotone { savedPick++ }
+		if cmp(got.CurrentProtection, s.CurrentProtection) < 0 || cmp(got.CurrentProtection, r.CurrentProtection) < 0 ||
+			cmp(got.HighWater, s.HighWater) < 0 || cmp(got.HighWater, r.HighWater) < 0 {
+			lowered++
+		}
+		if a.l == b.l && a.nt != b.nt { acceptedSameStageDiffTarget++ }
+	}}
+	t.Logf("pairs=%d selected=%d savedPick=%d lowered=%d sameLevelDiffTargetAccepted=%d", pairs, ok, savedPick, lowered, acceptedSameStageDiffTarget)
+	if lowered != 0 { t.Fatalf("lowered %d", lowered) }
+}

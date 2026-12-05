@@ -1,0 +1,2 @@
+e916be08f53972884c4887ba8b4fcb3c90dd119a1dde90e8f3f16b0c728033c6  openspec/specs/sdd-workflow/spec.md
+6680efbec981767541f7758664b61d3ff6ccf428d8e5156c398cd7b36b2d66e7  openspec/specs/gbrain-codex-mcp-startup/spec.md

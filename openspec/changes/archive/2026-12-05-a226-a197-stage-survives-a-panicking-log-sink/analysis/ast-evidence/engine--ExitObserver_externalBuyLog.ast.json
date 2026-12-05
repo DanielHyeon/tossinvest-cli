@@ -1,0 +1,79 @@
+{
+  "file": "internal/app/engine/a197_external_opposite_buy.go",
+  "source_sha256": "3c2ca81b8254779824d084acbdf4eefa09c32be0f70b44fdd19411fc837eeae3",
+  "package": "engine",
+  "function": "externalBuyLog",
+  "receiver": "ExitObserver",
+  "signature": "ExitObserver.externalBuyLog(params=3, results=0)",
+  "start": {
+    "line": 440,
+    "column": 1
+  },
+  "end": {
+    "line": 450,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 441,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 445,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 442,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 447,
+        "column": 3
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 446,
+        "column": 3
+      },
+      "text": "o.opts.ExitOrderLog.Warn"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 449,
+        "column": 2
+      },
+      "text": "o.opts.ExitOrderLog.Event"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 444,
+        "column": 2
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

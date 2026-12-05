@@ -62,6 +62,15 @@ type Engine struct {
 	// 기본 꺼짐 — 키 없음 · 명시 false 는 꺼짐이고 꺼짐 = a163 이전 동작. 판정 입력이 아니며, 켜는 것은 사람(설정 편집 + 엔진 재기동).
 	// omitempty: 꺼져 있으면 `tossctl config show` 출력 바이트가 편집 전과 같음.
 	ExitSourceAgeReport bool `json:"exit_source_age_report,omitempty"`
+	// CancelExternalOppositeBuy 는 손절을 막는 외부 매수 미체결 취소를 켬(a197 design D8).
+	// 기본 꺼짐 — 키 없음 · 명시 false 는 꺼짐이고 꺼짐 = a197 이전 동작(조회 0 · 취소 0 · park 0). 엔진은 기동 때만 읽고, 켜는 것은 사람임.
+	// omitempty: 꺼져 있으면 `tossctl config show` 출력 바이트가 편집 전과 같음.
+	CancelExternalOppositeBuy bool `json:"cancel_external_opposite_buy,omitempty"`
+	// ExitTrailingFloor 는 KR · US 포지션의 고점 추적 손절 하한을 켬(a218 design D6 — +1.2% 부터 max(비용 포함 본전, 고점 × 0.98);
+	// US 는 a219 부터, 고점이 본전 × 1.007 이상이어야 무장).
+	// 기본 꺼짐 — 키 없음 · 명시 false 는 꺼짐이고 꺼짐 = a218 이전 동작(하한 · 재평가 · 눌림 기록 0). 엔진은 기동 때만 읽고, 켜는 것은 사람임.
+	// exit_policy 블록 밖이라 콘솔의 공통 정책 저장(값 범위 교체)이 이 키를 바꾸지 않음. omitempty: 꺼져 있으면 config show 바이트 무변.
+	ExitTrailingFloor bool `json:"exit_trailing_floor,omitempty"`
 }
 
 type ExitPolicy struct {
@@ -124,6 +133,15 @@ type Adoption struct {
 	// behaviour (§0.2).
 	IncludeSymbols []string `json:"include_symbols,omitempty"`
 
+	// FloorOnlyExit 가 참이면 새 자동 편입은 설정된 공통 정책의 보호선 표(트리거 · 보호선 · 러너 트레일)를 그대로 쓰고
+	// 부분익절만 0 인 편입 보호선 사본을 기록함(a208 D1, F3 사용자 결정). 사본이 없는 공통 정책이면 무시됨(FloorOnlyIgnored).
+	// 기본 거짓 · 설정 파일로만 켬(콘솔 저장은 이월만). omitempty 라 거짓이면 콘솔 저장 바이트가 a208 이전과 같음(§0.2).
+	FloorOnlyExit bool `json:"floor_only_exit,omitempty"`
+
+	// FloorOnlyIgnored 는 FloorOnlyExit 가 참인데 설정된 공통 정책에 편입 보호선 사본이 없어 토글이 무시될 때의 사유임(a208 F3).
+	// 로더가 공통 정책과 함께 파생하는 값이라 파일에 쓰지 않음(json:"-") — 기동 audit 행에만 쓰임.
+	FloorOnlyIgnored string `json:"-"`
+
 	// Rejected explains why the block was refused, and is empty when it was
 	// accepted. A refused block is zeroed, so `Enabled` is already false — this
 	// field exists so the engine can say *why* rather than silently ignoring what
@@ -179,6 +197,8 @@ type rawAdoption struct {
 	DefaultStopPct float64  `json:"default_stop_pct"`
 	ExcludeSymbols []string `json:"exclude_symbols"`
 	IncludeSymbols []string `json:"include_symbols"`
+	// a208: 키 없음과 명시 false 가 둘 다 거짓이라 포인터가 필요 없음.
+	FloorOnlyExit bool `json:"floor_only_exit"`
 }
 
 // AutomationGate is the master switch for unattended order placement.
@@ -273,6 +293,10 @@ type rawEngine struct {
 	Notifications  *rawNotifications  `json:"notifications"`
 	// a163: 선택 키 — 포인터인 이유는 Autostart 와 같음(키 없음과 명시 false 를 시험에서 가름, 둘 다 false).
 	ExitSourceAgeReport *bool `json:"exit_source_age_report"`
+	// a197: 선택 키 — 포인터인 이유는 위와 같음(키 없음과 명시 false 를 가름, 둘 다 false).
+	CancelExternalOppositeBuy *bool `json:"cancel_external_opposite_buy"`
+	// a218: 선택 키 — 포인터인 이유는 위와 같음(키 없음과 명시 false 를 가름, 둘 다 false).
+	ExitTrailingFloor *bool `json:"exit_trailing_floor"`
 }
 
 type rawExitPolicy struct {
@@ -294,6 +318,8 @@ func mergeAdoption(cfg *Engine, raw *rawAdoption) {
 	}
 	next.ExcludeSymbols = normaliseSymbols(raw.ExcludeSymbols)
 	next.IncludeSymbols = normaliseSymbols(raw.IncludeSymbols)
+	// a208: 검증 앞에서 옮김 — 거부되면 아래 전면 0 이 토글도 거짓으로 덮음.
+	next.FloorOnlyExit = raw.FloorOnlyExit
 
 	if why := next.validate(); why != "" {
 		cfg.Adoption = Adoption{Rejected: why}
@@ -340,6 +366,8 @@ func mergeEngine(cfg *Engine, raw *rawEngine) {
 		next.Rejected = next.validate()
 		cfg.ExitPolicy = next
 	}
+	// a208 F3: 편입 · 공통 정책 두 블록이 모두 병합된 뒤에야 판정 가능 — 토글 값은 그대로 두고 무시 사유만 파생함
+	cfg.Adoption.FloorOnlyIgnored = cfg.Adoption.floorOnlyIgnoredReason(cfg.ExitPolicy.CommonPolicy)
 	// Before the automation-gate early return below, not after: an engine with the
 	// gate off still runs a console and still has critical alerts to deliver, and
 	// a notification block silently ignored because the file has no
@@ -348,6 +376,14 @@ func mergeEngine(cfg *Engine, raw *rawEngine) {
 	// a163: 같은 이유로 조기 반환 앞 — automation_gate 키가 없는 파일에서 보고 토글이 조용히 무시되면 안 됨(design D8).
 	if raw.ExitSourceAgeReport != nil {
 		cfg.ExitSourceAgeReport = *raw.ExitSourceAgeReport
+	}
+	// a197: 같은 이유로 조기 반환 앞 — automation_gate 키가 없는 파일에서 토글이 조용히 무시되면 안 됨(design D8).
+	if raw.CancelExternalOppositeBuy != nil {
+		cfg.CancelExternalOppositeBuy = *raw.CancelExternalOppositeBuy
+	}
+	// a218: 같은 이유로 조기 반환 앞 — automation_gate 키가 없는 파일에서 토글이 조용히 무시되면 안 됨(design D6).
+	if raw.ExitTrailingFloor != nil {
+		cfg.ExitTrailingFloor = *raw.ExitTrailingFloor
 	}
 	if raw.AutomationGate == nil {
 		return

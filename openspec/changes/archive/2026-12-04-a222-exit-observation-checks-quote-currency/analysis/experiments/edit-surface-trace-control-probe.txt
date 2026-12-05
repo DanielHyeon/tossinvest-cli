@@ -1,0 +1,12 @@
+mismatch symbol=AAPL market=us tag=KRW filter=true
+mismatch symbol=AAPL market=us tag=KRW filter=true
+mismatch symbol=005930 market=kr tag=USD filter=true
+mismatch symbol=AAPL market=us tag=KRW filter=true
+mismatch symbol=AAPL market=us tag=KRW filter=true
+mismatch symbol=005930 market=kr tag=USD filter=true
+mismatch symbol=AAPL market=us tag=KRW filter=true
+mismatch symbol=AAPL market=us tag=KRW filter=true
+mismatch symbol=005930 market=kr tag=USD filter=true
+mismatch symbol=AAPL market=us tag=KRW filter=true
+mismatch symbol=AAPL market=us tag=KRW filter=true
+mismatch symbol=005930 market=kr tag=USD filter=true

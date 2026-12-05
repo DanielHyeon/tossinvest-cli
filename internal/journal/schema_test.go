@@ -93,6 +93,8 @@ func TestSchemaTablesAndColumns(t *testing.T) {
 		"entry_decision_observations",
 		"execution_corrections",
 		"exit_events",
+		// Schema v38 (a218 D5): 추적 하한 뒤 눌림 첫 통과 기록 — 정보성 동반 표, 판정 tx 밖에서만 씀.
+		"exit_giveback_marks",
 		"exit_snapshot_quarantines",
 		"exit_states",
 		"fill_events",
@@ -110,6 +112,8 @@ func TestSchemaTablesAndColumns(t *testing.T) {
 		"position_campaigns",
 		"position_policy_events",
 		"position_policy_lifecycles",
+		// a217 (v37): REAPPLY 감사 동반 표 — 기존 position_policy_events 무편집(design M7).
+		"position_policy_reapply_events",
 		"position_projection_versions",
 		"positions",
 		"protection_mutation_attempts",

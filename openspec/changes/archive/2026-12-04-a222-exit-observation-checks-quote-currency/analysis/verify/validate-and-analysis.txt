@@ -1,0 +1,14 @@
+# openspec validate --strict · check_analysis · tracker --check — HEAD b627e00b0 (+ 작업 트리 gofmt 정렬)
+$ openspec validate a222-exit-observation-checks-quote-currency --strict
+Change 'a222-exit-observation-checks-quote-currency' is valid
+rc=0
+
+$ python3 tools/logic-map/check_analysis.py --change a222-exit-observation-checks-quote-currency
+[logic-map] a222-exit-observation-checks-quote-currency: base 412636f8d9e2 → working tree (no landed-commit.txt in HEAD) required 3 function(s) — judged at HEAD b627e00b0ba0
+[logic-map] a222-exit-observation-checks-quote-currency: the target is the working tree, so this window also holds 14 commit(s) that landed after the base and every existing function they changed is required here too — `--record-landing` cannot narrow it: the working tree has uncommitted changes to tracked files — commit them first, because a recorded landing points at a commit and step 5 would then never compare those edits
+[logic-map] a222-exit-observation-checks-quote-currency: evidence complete or diff-proven exempt
+rc=0
+
+$ python3 tools/pm/generate_master_tracker.py --check
+[pm] hierarchy and generated trackers are current
+rc=0

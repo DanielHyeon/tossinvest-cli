@@ -1,0 +1,557 @@
+{
+ "internal-exitpolicy--comparerecoverystage": {
+  "B1": {
+   "taken": [
+    "internal/exitpolicy/a078_first_rung_test.go:TestFirstRungActivationIsAForwardMove",
+    "internal/exitpolicy/a078_first_rung_test.go:TestARecomputationThatLostItsRungKeepsTheSavedCandidate",
+    "internal/exitpolicy/a078_first_rung_test.go:TestCrossedAxesAcrossRungsAreStillRefused",
+    "internal/exitpolicy/a078_first_rung_test.go:TestEqualStageWithDifferentDerivedLinesIsStillRefused",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220LevelNoneAndRungPairsKeepRefusingDifferentNextLines",
+    "internal/journal/a078_first_rung_record_test.go:TestTheFirstRungActivationIsRecordedRatherThanQuarantined"
+   ],
+   "reached": [
+    "internal/exitpolicy/recovery_test.go:TestRecoverySelectsOneWholeCoherentSnapshot",
+    "internal/exitpolicy/recovery_test.go:TestRecoveryRefusesCrossedAxesAndPolicyDrift",
+    "internal/exitpolicy/a078_first_rung_test.go:TestRatchetLevelRankingIsUnchanged",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220SameStageForwardTargetIsAForwardMove",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220SameStageRetreatingTargetWithHigherWaterIsAmbiguous",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220EmptyNextTargetIsTheLastLine",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220HalfRiskBreakEvenDigitsDoNotQuarantine",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220BreakevenSameTargetDifferentProtectionIsStillRefused",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220SameStageRetreatingTargetAloneKeepsTheSavedCandidate",
+    "internal/journal/exit_snapshot_persistence_test.go:TestExitSnapshotPersistsWholeRecoveryCandidates",
+    "internal/journal/exit_snapshot_persistence_test.go:TestSavedMonotoneRecoveryCannotArmRecomputedOrder",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220OneRCrossingKeepsJudging",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220ManualSellsInTheSameStageKeepJudging",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220ScaleInBreakEvenRiseIsStillQuarantinedLoudly",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220ForgedAheadSavedLineIsRefusedLoudly",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220RevisionTwoQuarantineIsReJudgedAndReleased"
+   ]
+  },
+  "B2": {
+   "taken": [],
+   "reached": [
+    "internal/exitpolicy/a078_first_rung_test.go:TestFirstRungActivationIsAForwardMove",
+    "internal/exitpolicy/a078_first_rung_test.go:TestARecomputationThatLostItsRungKeepsTheSavedCandidate",
+    "internal/exitpolicy/a078_first_rung_test.go:TestCrossedAxesAcrossRungsAreStillRefused",
+    "internal/exitpolicy/a078_first_rung_test.go:TestEqualStageWithDifferentDerivedLinesIsStillRefused",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220LevelNoneAndRungPairsKeepRefusingDifferentNextLines",
+    "internal/journal/a078_first_rung_record_test.go:TestTheFirstRungActivationIsRecordedRatherThanQuarantined"
+   ]
+  },
+  "B3": {
+   "taken": [
+    "internal/exitpolicy/a078_first_rung_test.go:TestARecomputationThatLostItsRungKeepsTheSavedCandidate"
+   ],
+   "reached": []
+  },
+  "B4": {
+   "taken": [
+    "internal/exitpolicy/a078_first_rung_test.go:TestFirstRungActivationIsAForwardMove",
+    "internal/exitpolicy/a078_first_rung_test.go:TestCrossedAxesAcrossRungsAreStillRefused",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220LevelNoneAndRungPairsKeepRefusingDifferentNextLines",
+    "internal/journal/a078_first_rung_record_test.go:TestTheFirstRungActivationIsRecordedRatherThanQuarantined"
+   ],
+   "reached": []
+  },
+  "B5": {
+   "taken": [
+    "internal/exitpolicy/a078_first_rung_test.go:TestEqualStageWithDifferentDerivedLinesIsStillRefused",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220LevelNoneAndRungPairsKeepRefusingDifferentNextLines"
+   ],
+   "reached": []
+  },
+  "B6": {
+   "taken": [
+    "internal/exitpolicy/recovery_test.go:TestRecoverySelectsOneWholeCoherentSnapshot",
+    "internal/exitpolicy/recovery_test.go:TestRecoveryRefusesCrossedAxesAndPolicyDrift",
+    "internal/exitpolicy/a078_first_rung_test.go:TestRatchetLevelRankingIsUnchanged",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220SameStageForwardTargetIsAForwardMove",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220SameStageRetreatingTargetWithHigherWaterIsAmbiguous",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220EmptyNextTargetIsTheLastLine",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220HalfRiskBreakEvenDigitsDoNotQuarantine",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220BreakevenSameTargetDifferentProtectionIsStillRefused",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220LevelNoneAndRungPairsKeepRefusingDifferentNextLines",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220SameStageRetreatingTargetAloneKeepsTheSavedCandidate",
+    "internal/journal/exit_snapshot_persistence_test.go:TestExitSnapshotPersistsWholeRecoveryCandidates",
+    "internal/journal/exit_snapshot_persistence_test.go:TestSavedMonotoneRecoveryCannotArmRecomputedOrder",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220OneRCrossingKeepsJudging",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220ManualSellsInTheSameStageKeepJudging",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220ScaleInBreakEvenRiseIsStillQuarantinedLoudly",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220ForgedAheadSavedLineIsRefusedLoudly",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220RevisionTwoQuarantineIsReJudgedAndReleased"
+   ],
+   "reached": []
+  },
+  "B7": {
+   "taken": [
+    "internal/exitpolicy/recovery_test.go:TestRecoverySelectsOneWholeCoherentSnapshot",
+    "internal/exitpolicy/recovery_test.go:TestRecoveryRefusesCrossedAxesAndPolicyDrift",
+    "internal/exitpolicy/a078_first_rung_test.go:TestRatchetLevelRankingIsUnchanged",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220SameStageForwardTargetIsAForwardMove",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220SameStageRetreatingTargetWithHigherWaterIsAmbiguous",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220EmptyNextTargetIsTheLastLine",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220HalfRiskBreakEvenDigitsDoNotQuarantine",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220BreakevenSameTargetDifferentProtectionIsStillRefused",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220LevelNoneAndRungPairsKeepRefusingDifferentNextLines",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220SameStageRetreatingTargetAloneKeepsTheSavedCandidate",
+    "internal/journal/exit_snapshot_persistence_test.go:TestExitSnapshotPersistsWholeRecoveryCandidates",
+    "internal/journal/exit_snapshot_persistence_test.go:TestSavedMonotoneRecoveryCannotArmRecomputedOrder",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220OneRCrossingKeepsJudging",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220ManualSellsInTheSameStageKeepJudging",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220ScaleInBreakEvenRiseIsStillQuarantinedLoudly",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220ForgedAheadSavedLineIsRefusedLoudly",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220RevisionTwoQuarantineIsReJudgedAndReleased"
+   ],
+   "reached": []
+  },
+  "B8": {
+   "taken": [],
+   "reached": [
+    "internal/exitpolicy/recovery_test.go:TestRecoverySelectsOneWholeCoherentSnapshot",
+    "internal/exitpolicy/recovery_test.go:TestRecoveryRefusesCrossedAxesAndPolicyDrift",
+    "internal/exitpolicy/a078_first_rung_test.go:TestRatchetLevelRankingIsUnchanged",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220SameStageForwardTargetIsAForwardMove",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220SameStageRetreatingTargetWithHigherWaterIsAmbiguous",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220EmptyNextTargetIsTheLastLine",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220HalfRiskBreakEvenDigitsDoNotQuarantine",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220BreakevenSameTargetDifferentProtectionIsStillRefused",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220LevelNoneAndRungPairsKeepRefusingDifferentNextLines",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220SameStageRetreatingTargetAloneKeepsTheSavedCandidate",
+    "internal/journal/exit_snapshot_persistence_test.go:TestExitSnapshotPersistsWholeRecoveryCandidates",
+    "internal/journal/exit_snapshot_persistence_test.go:TestSavedMonotoneRecoveryCannotArmRecomputedOrder",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220OneRCrossingKeepsJudging",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220ManualSellsInTheSameStageKeepJudging",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220ScaleInBreakEvenRiseIsStillQuarantinedLoudly",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220ForgedAheadSavedLineIsRefusedLoudly",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220RevisionTwoQuarantineIsReJudgedAndReleased"
+   ]
+  },
+  "B9": {
+   "taken": [],
+   "reached": [
+    "internal/exitpolicy/recovery_test.go:TestRecoverySelectsOneWholeCoherentSnapshot",
+    "internal/exitpolicy/recovery_test.go:TestRecoveryRefusesCrossedAxesAndPolicyDrift",
+    "internal/exitpolicy/a078_first_rung_test.go:TestRatchetLevelRankingIsUnchanged",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220SameStageForwardTargetIsAForwardMove",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220SameStageRetreatingTargetWithHigherWaterIsAmbiguous",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220EmptyNextTargetIsTheLastLine",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220HalfRiskBreakEvenDigitsDoNotQuarantine",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220BreakevenSameTargetDifferentProtectionIsStillRefused",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220LevelNoneAndRungPairsKeepRefusingDifferentNextLines",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220SameStageRetreatingTargetAloneKeepsTheSavedCandidate",
+    "internal/journal/exit_snapshot_persistence_test.go:TestExitSnapshotPersistsWholeRecoveryCandidates",
+    "internal/journal/exit_snapshot_persistence_test.go:TestSavedMonotoneRecoveryCannotArmRecomputedOrder",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220OneRCrossingKeepsJudging",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220ManualSellsInTheSameStageKeepJudging",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220ScaleInBreakEvenRiseIsStillQuarantinedLoudly",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220ForgedAheadSavedLineIsRefusedLoudly",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220RevisionTwoQuarantineIsReJudgedAndReleased"
+   ]
+  },
+  "B10": {
+   "taken": [
+    "internal/exitpolicy/recovery_test.go:TestRecoverySelectsOneWholeCoherentSnapshot",
+    "internal/exitpolicy/a078_first_rung_test.go:TestRatchetLevelRankingIsUnchanged"
+   ],
+   "reached": []
+  },
+  "B11": {
+   "taken": [
+    "internal/exitpolicy/recovery_test.go:TestRecoverySelectsOneWholeCoherentSnapshot",
+    "internal/exitpolicy/recovery_test.go:TestRecoveryRefusesCrossedAxesAndPolicyDrift",
+    "internal/exitpolicy/a078_first_rung_test.go:TestRatchetLevelRankingIsUnchanged"
+   ],
+   "reached": []
+  },
+  "B12": {
+   "taken": [
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220LevelNoneAndRungPairsKeepRefusingDifferentNextLines",
+    "internal/journal/exit_snapshot_persistence_test.go:TestExitSnapshotPersistsWholeRecoveryCandidates",
+    "internal/journal/exit_snapshot_persistence_test.go:TestSavedMonotoneRecoveryCannotArmRecomputedOrder"
+   ],
+   "reached": [
+    "internal/exitpolicy/recovery_test.go:TestRecoveryRefusesCrossedAxesAndPolicyDrift",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220SameStageForwardTargetIsAForwardMove",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220SameStageRetreatingTargetWithHigherWaterIsAmbiguous",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220EmptyNextTargetIsTheLastLine",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220HalfRiskBreakEvenDigitsDoNotQuarantine",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220BreakevenSameTargetDifferentProtectionIsStillRefused",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220SameStageRetreatingTargetAloneKeepsTheSavedCandidate",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220OneRCrossingKeepsJudging",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220ManualSellsInTheSameStageKeepJudging",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220ScaleInBreakEvenRiseIsStillQuarantinedLoudly",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220ForgedAheadSavedLineIsRefusedLoudly",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220RevisionTwoQuarantineIsReJudgedAndReleased"
+   ]
+  },
+  "B13": {
+   "taken": [],
+   "reached": [
+    "internal/exitpolicy/recovery_test.go:TestRecoveryRefusesCrossedAxesAndPolicyDrift",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220SameStageForwardTargetIsAForwardMove",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220SameStageRetreatingTargetWithHigherWaterIsAmbiguous",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220EmptyNextTargetIsTheLastLine",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220HalfRiskBreakEvenDigitsDoNotQuarantine",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220BreakevenSameTargetDifferentProtectionIsStillRefused",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220SameStageRetreatingTargetAloneKeepsTheSavedCandidate",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220OneRCrossingKeepsJudging",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220ManualSellsInTheSameStageKeepJudging",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220ScaleInBreakEvenRiseIsStillQuarantinedLoudly",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220ForgedAheadSavedLineIsRefusedLoudly",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220RevisionTwoQuarantineIsReJudgedAndReleased"
+   ]
+  },
+  "B14": {
+   "taken": [
+    "internal/exitpolicy/recovery_test.go:TestRecoveryRefusesCrossedAxesAndPolicyDrift",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220HalfRiskBreakEvenDigitsDoNotQuarantine",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220BreakevenSameTargetDifferentProtectionIsStillRefused",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220OneRCrossingKeepsJudging",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220ManualSellsInTheSameStageKeepJudging",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220ScaleInBreakEvenRiseIsStillQuarantinedLoudly",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220ForgedAheadSavedLineIsRefusedLoudly",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220RevisionTwoQuarantineIsReJudgedAndReleased"
+   ],
+   "reached": []
+  },
+  "B15": {
+   "taken": [
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220EmptyNextTargetIsTheLastLine"
+   ],
+   "reached": []
+  },
+  "B16": {
+   "taken": [
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220EmptyNextTargetIsTheLastLine"
+   ],
+   "reached": []
+  }
+ },
+ "internal-exitpolicy--selectrecoverysnapshot": {
+  "B1": {
+   "taken": [
+    "internal/exitpolicy/recovery_test.go:TestRecoveryRefusesCrossedAxesAndPolicyDrift",
+    "internal/exitpolicy/a078_first_rung_test.go:TestAnUnrankedRatchetLevelIsStillRefused",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220IdentityAndUnparseableInputsAreStillRefused"
+   ],
+   "reached": [
+    "internal/exitpolicy/recovery_test.go:TestRecoverySelectsOneWholeCoherentSnapshot",
+    "internal/exitpolicy/a078_first_rung_test.go:TestFirstRungActivationIsAForwardMove",
+    "internal/exitpolicy/a078_first_rung_test.go:TestARecomputationThatLostItsRungKeepsTheSavedCandidate",
+    "internal/exitpolicy/a078_first_rung_test.go:TestCrossedAxesAcrossRungsAreStillRefused",
+    "internal/exitpolicy/a078_first_rung_test.go:TestIdentityDriftIsStillRefusedAcrossRungs",
+    "internal/exitpolicy/a078_first_rung_test.go:TestRatchetLevelRankingIsUnchanged",
+    "internal/exitpolicy/a078_first_rung_test.go:TestEqualStageWithDifferentDerivedLinesIsStillRefused",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220SameStageForwardTargetIsAForwardMove",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220SameStageRetreatingTargetWithHigherWaterIsAmbiguous",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220EmptyNextTargetIsTheLastLine",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220HalfRiskBreakEvenDigitsDoNotQuarantine",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220BreakevenSameTargetDifferentProtectionIsStillRefused",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220LevelNoneAndRungPairsKeepRefusingDifferentNextLines",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220SameStageRetreatingTargetAloneKeepsTheSavedCandidate",
+    "internal/journal/a078_first_rung_record_test.go:TestTheFirstRungActivationIsRecordedRatherThanQuarantined",
+    "internal/journal/a078_first_rung_record_test.go:TestAGenuinelyAmbiguousJudgementIsStillQuarantined",
+    "internal/journal/exit_snapshot_persistence_test.go:TestExitSnapshotPersistsWholeRecoveryCandidates",
+    "internal/journal/exit_snapshot_persistence_test.go:TestSavedMonotoneRecoveryCannotArmRecomputedOrder",
+    "internal/journal/exit_snapshot_persistence_test.go:TestExitSnapshotWriteStagesRollbackAsOneTransaction",
+    "internal/journal/exit_snapshot_persistence_test.go:TestExitSnapshotOutputDigestRejectsForgedDerivedLine",
+    "internal/journal/exit_snapshot_persistence_test.go:TestExitSnapshotDuplicateDecisionIsNotRearmed",
+    "internal/journal/exit_snapshot_persistence_test.go:TestExitSnapshotCorruptionIsPerPositionAndNeverRecomputed",
+    "internal/journal/exit_snapshot_persistence_test.go:TestReadOnlyExposesTypedSavedRecomputedEffectiveAndFreshness",
+    "internal/journal/exit_snapshot_persistence_test.go:TestEvaluatedTupleRequiresEveryNonOptionalFlattenedColumn",
+    "internal/journal/exit_snapshot_persistence_test.go:TestOrderableSnapshotMustArmItsExactProposal",
+    "internal/journal/exit_snapshot_persistence_test.go:TestTypedArmSuppressionPersistsOrderableSnapshotWithoutArming",
+    "internal/journal/exit_snapshot_persistence_test.go:TestExitEventReadRejectsForgedArmSuppressionEvidence",
+    "internal/journal/exit_snapshot_persistence_test.go:TestEvaluatedEventRequiresExactFlattenedTuple",
+    "internal/journal/a220_forged_saved_line_test.go:TestA220ForgedAheadSavedLineIsRefusedBeforeSelection",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220OneRCrossingKeepsJudging",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220ManualSellsInTheSameStageKeepJudging",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220ScaleInBreakEvenRiseIsStillQuarantinedLoudly",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220ForgedAheadSavedLineIsRefusedLoudly",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220RevisionTwoQuarantineIsReJudgedAndReleased"
+   ]
+  },
+  "B2": {
+   "taken": [
+    "internal/journal/a078_first_rung_record_test.go:TestTheFirstRungActivationIsRecordedRatherThanQuarantined",
+    "internal/journal/a078_first_rung_record_test.go:TestAGenuinelyAmbiguousJudgementIsStillQuarantined",
+    "internal/journal/exit_snapshot_persistence_test.go:TestExitSnapshotPersistsWholeRecoveryCandidates",
+    "internal/journal/exit_snapshot_persistence_test.go:TestSavedMonotoneRecoveryCannotArmRecomputedOrder",
+    "internal/journal/exit_snapshot_persistence_test.go:TestExitSnapshotWriteStagesRollbackAsOneTransaction",
+    "internal/journal/exit_snapshot_persistence_test.go:TestExitSnapshotOutputDigestRejectsForgedDerivedLine",
+    "internal/journal/exit_snapshot_persistence_test.go:TestExitSnapshotDuplicateDecisionIsNotRearmed",
+    "internal/journal/exit_snapshot_persistence_test.go:TestExitSnapshotCorruptionIsPerPositionAndNeverRecomputed",
+    "internal/journal/exit_snapshot_persistence_test.go:TestReadOnlyExposesTypedSavedRecomputedEffectiveAndFreshness",
+    "internal/journal/exit_snapshot_persistence_test.go:TestEvaluatedTupleRequiresEveryNonOptionalFlattenedColumn",
+    "internal/journal/exit_snapshot_persistence_test.go:TestOrderableSnapshotMustArmItsExactProposal",
+    "internal/journal/exit_snapshot_persistence_test.go:TestTypedArmSuppressionPersistsOrderableSnapshotWithoutArming",
+    "internal/journal/exit_snapshot_persistence_test.go:TestExitEventReadRejectsForgedArmSuppressionEvidence",
+    "internal/journal/exit_snapshot_persistence_test.go:TestEvaluatedEventRequiresExactFlattenedTuple",
+    "internal/journal/a220_forged_saved_line_test.go:TestA220ForgedAheadSavedLineIsRefusedBeforeSelection",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220OneRCrossingKeepsJudging",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220ManualSellsInTheSameStageKeepJudging",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220ScaleInBreakEvenRiseIsStillQuarantinedLoudly",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220ForgedAheadSavedLineIsRefusedLoudly",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220RevisionTwoQuarantineIsReJudgedAndReleased"
+   ],
+   "reached": [
+    "internal/exitpolicy/recovery_test.go:TestRecoverySelectsOneWholeCoherentSnapshot",
+    "internal/exitpolicy/recovery_test.go:TestRecoveryRefusesCrossedAxesAndPolicyDrift",
+    "internal/exitpolicy/a078_first_rung_test.go:TestFirstRungActivationIsAForwardMove",
+    "internal/exitpolicy/a078_first_rung_test.go:TestARecomputationThatLostItsRungKeepsTheSavedCandidate",
+    "internal/exitpolicy/a078_first_rung_test.go:TestCrossedAxesAcrossRungsAreStillRefused",
+    "internal/exitpolicy/a078_first_rung_test.go:TestIdentityDriftIsStillRefusedAcrossRungs",
+    "internal/exitpolicy/a078_first_rung_test.go:TestRatchetLevelRankingIsUnchanged",
+    "internal/exitpolicy/a078_first_rung_test.go:TestEqualStageWithDifferentDerivedLinesIsStillRefused",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220SameStageForwardTargetIsAForwardMove",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220SameStageRetreatingTargetWithHigherWaterIsAmbiguous",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220EmptyNextTargetIsTheLastLine",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220HalfRiskBreakEvenDigitsDoNotQuarantine",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220BreakevenSameTargetDifferentProtectionIsStillRefused",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220LevelNoneAndRungPairsKeepRefusingDifferentNextLines",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220SameStageRetreatingTargetAloneKeepsTheSavedCandidate",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220IdentityAndUnparseableInputsAreStillRefused"
+   ]
+  },
+  "B3": {
+   "taken": [],
+   "reached": [
+    "internal/exitpolicy/recovery_test.go:TestRecoverySelectsOneWholeCoherentSnapshot",
+    "internal/exitpolicy/recovery_test.go:TestRecoveryRefusesCrossedAxesAndPolicyDrift",
+    "internal/exitpolicy/a078_first_rung_test.go:TestFirstRungActivationIsAForwardMove",
+    "internal/exitpolicy/a078_first_rung_test.go:TestARecomputationThatLostItsRungKeepsTheSavedCandidate",
+    "internal/exitpolicy/a078_first_rung_test.go:TestCrossedAxesAcrossRungsAreStillRefused",
+    "internal/exitpolicy/a078_first_rung_test.go:TestIdentityDriftIsStillRefusedAcrossRungs",
+    "internal/exitpolicy/a078_first_rung_test.go:TestRatchetLevelRankingIsUnchanged",
+    "internal/exitpolicy/a078_first_rung_test.go:TestEqualStageWithDifferentDerivedLinesIsStillRefused",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220SameStageForwardTargetIsAForwardMove",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220SameStageRetreatingTargetWithHigherWaterIsAmbiguous",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220EmptyNextTargetIsTheLastLine",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220HalfRiskBreakEvenDigitsDoNotQuarantine",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220BreakevenSameTargetDifferentProtectionIsStillRefused",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220LevelNoneAndRungPairsKeepRefusingDifferentNextLines",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220SameStageRetreatingTargetAloneKeepsTheSavedCandidate",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220IdentityAndUnparseableInputsAreStillRefused",
+    "internal/journal/a078_first_rung_record_test.go:TestTheFirstRungActivationIsRecordedRatherThanQuarantined",
+    "internal/journal/exit_snapshot_persistence_test.go:TestExitSnapshotPersistsWholeRecoveryCandidates",
+    "internal/journal/exit_snapshot_persistence_test.go:TestSavedMonotoneRecoveryCannotArmRecomputedOrder",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220OneRCrossingKeepsJudging",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220ManualSellsInTheSameStageKeepJudging",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220ScaleInBreakEvenRiseIsStillQuarantinedLoudly",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220ForgedAheadSavedLineIsRefusedLoudly",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220RevisionTwoQuarantineIsReJudgedAndReleased"
+   ]
+  },
+  "B4": {
+   "taken": [
+    "internal/exitpolicy/recovery_test.go:TestRecoveryRefusesCrossedAxesAndPolicyDrift",
+    "internal/exitpolicy/a078_first_rung_test.go:TestIdentityDriftIsStillRefusedAcrossRungs",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220IdentityAndUnparseableInputsAreStillRefused"
+   ],
+   "reached": [
+    "internal/exitpolicy/recovery_test.go:TestRecoverySelectsOneWholeCoherentSnapshot",
+    "internal/exitpolicy/a078_first_rung_test.go:TestFirstRungActivationIsAForwardMove",
+    "internal/exitpolicy/a078_first_rung_test.go:TestARecomputationThatLostItsRungKeepsTheSavedCandidate",
+    "internal/exitpolicy/a078_first_rung_test.go:TestCrossedAxesAcrossRungsAreStillRefused",
+    "internal/exitpolicy/a078_first_rung_test.go:TestRatchetLevelRankingIsUnchanged",
+    "internal/exitpolicy/a078_first_rung_test.go:TestEqualStageWithDifferentDerivedLinesIsStillRefused",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220SameStageForwardTargetIsAForwardMove",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220SameStageRetreatingTargetWithHigherWaterIsAmbiguous",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220EmptyNextTargetIsTheLastLine",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220HalfRiskBreakEvenDigitsDoNotQuarantine",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220BreakevenSameTargetDifferentProtectionIsStillRefused",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220LevelNoneAndRungPairsKeepRefusingDifferentNextLines",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220SameStageRetreatingTargetAloneKeepsTheSavedCandidate",
+    "internal/journal/a078_first_rung_record_test.go:TestTheFirstRungActivationIsRecordedRatherThanQuarantined",
+    "internal/journal/exit_snapshot_persistence_test.go:TestExitSnapshotPersistsWholeRecoveryCandidates",
+    "internal/journal/exit_snapshot_persistence_test.go:TestSavedMonotoneRecoveryCannotArmRecomputedOrder",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220OneRCrossingKeepsJudging",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220ManualSellsInTheSameStageKeepJudging",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220ScaleInBreakEvenRiseIsStillQuarantinedLoudly",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220ForgedAheadSavedLineIsRefusedLoudly",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220RevisionTwoQuarantineIsReJudgedAndReleased"
+   ]
+  },
+  "B5": {
+   "taken": [],
+   "reached": [
+    "internal/exitpolicy/recovery_test.go:TestRecoverySelectsOneWholeCoherentSnapshot",
+    "internal/exitpolicy/recovery_test.go:TestRecoveryRefusesCrossedAxesAndPolicyDrift",
+    "internal/exitpolicy/a078_first_rung_test.go:TestFirstRungActivationIsAForwardMove",
+    "internal/exitpolicy/a078_first_rung_test.go:TestARecomputationThatLostItsRungKeepsTheSavedCandidate",
+    "internal/exitpolicy/a078_first_rung_test.go:TestCrossedAxesAcrossRungsAreStillRefused",
+    "internal/exitpolicy/a078_first_rung_test.go:TestRatchetLevelRankingIsUnchanged",
+    "internal/exitpolicy/a078_first_rung_test.go:TestEqualStageWithDifferentDerivedLinesIsStillRefused",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220SameStageForwardTargetIsAForwardMove",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220SameStageRetreatingTargetWithHigherWaterIsAmbiguous",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220EmptyNextTargetIsTheLastLine",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220HalfRiskBreakEvenDigitsDoNotQuarantine",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220BreakevenSameTargetDifferentProtectionIsStillRefused",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220LevelNoneAndRungPairsKeepRefusingDifferentNextLines",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220SameStageRetreatingTargetAloneKeepsTheSavedCandidate",
+    "internal/journal/a078_first_rung_record_test.go:TestTheFirstRungActivationIsRecordedRatherThanQuarantined",
+    "internal/journal/exit_snapshot_persistence_test.go:TestExitSnapshotPersistsWholeRecoveryCandidates",
+    "internal/journal/exit_snapshot_persistence_test.go:TestSavedMonotoneRecoveryCannotArmRecomputedOrder",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220OneRCrossingKeepsJudging",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220ManualSellsInTheSameStageKeepJudging",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220ScaleInBreakEvenRiseIsStillQuarantinedLoudly",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220ForgedAheadSavedLineIsRefusedLoudly",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220RevisionTwoQuarantineIsReJudgedAndReleased"
+   ]
+  },
+  "B6": {
+   "taken": [],
+   "reached": [
+    "internal/exitpolicy/recovery_test.go:TestRecoverySelectsOneWholeCoherentSnapshot",
+    "internal/exitpolicy/recovery_test.go:TestRecoveryRefusesCrossedAxesAndPolicyDrift",
+    "internal/exitpolicy/a078_first_rung_test.go:TestFirstRungActivationIsAForwardMove",
+    "internal/exitpolicy/a078_first_rung_test.go:TestARecomputationThatLostItsRungKeepsTheSavedCandidate",
+    "internal/exitpolicy/a078_first_rung_test.go:TestCrossedAxesAcrossRungsAreStillRefused",
+    "internal/exitpolicy/a078_first_rung_test.go:TestRatchetLevelRankingIsUnchanged",
+    "internal/exitpolicy/a078_first_rung_test.go:TestEqualStageWithDifferentDerivedLinesIsStillRefused",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220SameStageForwardTargetIsAForwardMove",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220SameStageRetreatingTargetWithHigherWaterIsAmbiguous",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220EmptyNextTargetIsTheLastLine",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220HalfRiskBreakEvenDigitsDoNotQuarantine",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220BreakevenSameTargetDifferentProtectionIsStillRefused",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220LevelNoneAndRungPairsKeepRefusingDifferentNextLines",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220SameStageRetreatingTargetAloneKeepsTheSavedCandidate",
+    "internal/journal/a078_first_rung_record_test.go:TestTheFirstRungActivationIsRecordedRatherThanQuarantined",
+    "internal/journal/exit_snapshot_persistence_test.go:TestExitSnapshotPersistsWholeRecoveryCandidates",
+    "internal/journal/exit_snapshot_persistence_test.go:TestSavedMonotoneRecoveryCannotArmRecomputedOrder",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220OneRCrossingKeepsJudging",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220ManualSellsInTheSameStageKeepJudging",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220ScaleInBreakEvenRiseIsStillQuarantinedLoudly",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220ForgedAheadSavedLineIsRefusedLoudly",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220RevisionTwoQuarantineIsReJudgedAndReleased"
+   ]
+  },
+  "B7": {
+   "taken": [],
+   "reached": [
+    "internal/exitpolicy/recovery_test.go:TestRecoverySelectsOneWholeCoherentSnapshot",
+    "internal/exitpolicy/recovery_test.go:TestRecoveryRefusesCrossedAxesAndPolicyDrift",
+    "internal/exitpolicy/a078_first_rung_test.go:TestFirstRungActivationIsAForwardMove",
+    "internal/exitpolicy/a078_first_rung_test.go:TestARecomputationThatLostItsRungKeepsTheSavedCandidate",
+    "internal/exitpolicy/a078_first_rung_test.go:TestCrossedAxesAcrossRungsAreStillRefused",
+    "internal/exitpolicy/a078_first_rung_test.go:TestRatchetLevelRankingIsUnchanged",
+    "internal/exitpolicy/a078_first_rung_test.go:TestEqualStageWithDifferentDerivedLinesIsStillRefused",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220SameStageForwardTargetIsAForwardMove",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220SameStageRetreatingTargetWithHigherWaterIsAmbiguous",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220EmptyNextTargetIsTheLastLine",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220HalfRiskBreakEvenDigitsDoNotQuarantine",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220BreakevenSameTargetDifferentProtectionIsStillRefused",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220LevelNoneAndRungPairsKeepRefusingDifferentNextLines",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220SameStageRetreatingTargetAloneKeepsTheSavedCandidate",
+    "internal/journal/a078_first_rung_record_test.go:TestTheFirstRungActivationIsRecordedRatherThanQuarantined",
+    "internal/journal/exit_snapshot_persistence_test.go:TestExitSnapshotPersistsWholeRecoveryCandidates",
+    "internal/journal/exit_snapshot_persistence_test.go:TestSavedMonotoneRecoveryCannotArmRecomputedOrder",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220OneRCrossingKeepsJudging",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220ManualSellsInTheSameStageKeepJudging",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220ScaleInBreakEvenRiseIsStillQuarantinedLoudly",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220ForgedAheadSavedLineIsRefusedLoudly",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220RevisionTwoQuarantineIsReJudgedAndReleased"
+   ]
+  },
+  "B8": {
+   "taken": [
+    "internal/exitpolicy/recovery_test.go:TestRecoveryRefusesCrossedAxesAndPolicyDrift",
+    "internal/exitpolicy/a078_first_rung_test.go:TestEqualStageWithDifferentDerivedLinesIsStillRefused",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220BreakevenSameTargetDifferentProtectionIsStillRefused",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220LevelNoneAndRungPairsKeepRefusingDifferentNextLines",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220OneRCrossingKeepsJudging",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220ManualSellsInTheSameStageKeepJudging",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220ScaleInBreakEvenRiseIsStillQuarantinedLoudly"
+   ],
+   "reached": [
+    "internal/exitpolicy/recovery_test.go:TestRecoverySelectsOneWholeCoherentSnapshot",
+    "internal/exitpolicy/a078_first_rung_test.go:TestFirstRungActivationIsAForwardMove",
+    "internal/exitpolicy/a078_first_rung_test.go:TestARecomputationThatLostItsRungKeepsTheSavedCandidate",
+    "internal/exitpolicy/a078_first_rung_test.go:TestCrossedAxesAcrossRungsAreStillRefused",
+    "internal/exitpolicy/a078_first_rung_test.go:TestRatchetLevelRankingIsUnchanged",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220SameStageForwardTargetIsAForwardMove",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220SameStageRetreatingTargetWithHigherWaterIsAmbiguous",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220EmptyNextTargetIsTheLastLine",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220HalfRiskBreakEvenDigitsDoNotQuarantine",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220SameStageRetreatingTargetAloneKeepsTheSavedCandidate",
+    "internal/journal/a078_first_rung_record_test.go:TestTheFirstRungActivationIsRecordedRatherThanQuarantined",
+    "internal/journal/exit_snapshot_persistence_test.go:TestExitSnapshotPersistsWholeRecoveryCandidates",
+    "internal/journal/exit_snapshot_persistence_test.go:TestSavedMonotoneRecoveryCannotArmRecomputedOrder",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220ForgedAheadSavedLineIsRefusedLoudly",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220RevisionTwoQuarantineIsReJudgedAndReleased"
+   ]
+  },
+  "B9": {
+   "taken": [
+    "internal/exitpolicy/recovery_test.go:TestRecoverySelectsOneWholeCoherentSnapshot",
+    "internal/exitpolicy/recovery_test.go:TestRecoveryRefusesCrossedAxesAndPolicyDrift",
+    "internal/exitpolicy/a078_first_rung_test.go:TestFirstRungActivationIsAForwardMove",
+    "internal/exitpolicy/a078_first_rung_test.go:TestRatchetLevelRankingIsUnchanged",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220SameStageForwardTargetIsAForwardMove",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220EmptyNextTargetIsTheLastLine",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220HalfRiskBreakEvenDigitsDoNotQuarantine",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220LevelNoneAndRungPairsKeepRefusingDifferentNextLines",
+    "internal/journal/a078_first_rung_record_test.go:TestTheFirstRungActivationIsRecordedRatherThanQuarantined",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220OneRCrossingKeepsJudging",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220ManualSellsInTheSameStageKeepJudging",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220ForgedAheadSavedLineIsRefusedLoudly",
+    "internal/app/engine/a220_same_stage_recovery_test.go:TestA220RevisionTwoQuarantineIsReJudgedAndReleased"
+   ],
+   "reached": [
+    "internal/exitpolicy/a078_first_rung_test.go:TestARecomputationThatLostItsRungKeepsTheSavedCandidate",
+    "internal/exitpolicy/a078_first_rung_test.go:TestCrossedAxesAcrossRungsAreStillRefused",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220SameStageRetreatingTargetWithHigherWaterIsAmbiguous",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220SameStageRetreatingTargetAloneKeepsTheSavedCandidate",
+    "internal/journal/exit_snapshot_persistence_test.go:TestExitSnapshotPersistsWholeRecoveryCandidates",
+    "internal/journal/exit_snapshot_persistence_test.go:TestSavedMonotoneRecoveryCannotArmRecomputedOrder"
+   ]
+  },
+  "B10": {
+   "taken": [
+    "internal/exitpolicy/recovery_test.go:TestRecoverySelectsOneWholeCoherentSnapshot",
+    "internal/exitpolicy/a078_first_rung_test.go:TestARecomputationThatLostItsRungKeepsTheSavedCandidate",
+    "internal/exitpolicy/a078_first_rung_test.go:TestRatchetLevelRankingIsUnchanged",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220EmptyNextTargetIsTheLastLine",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220SameStageRetreatingTargetAloneKeepsTheSavedCandidate",
+    "internal/journal/exit_snapshot_persistence_test.go:TestExitSnapshotPersistsWholeRecoveryCandidates",
+    "internal/journal/exit_snapshot_persistence_test.go:TestSavedMonotoneRecoveryCannotArmRecomputedOrder"
+   ],
+   "reached": [
+    "internal/exitpolicy/recovery_test.go:TestRecoveryRefusesCrossedAxesAndPolicyDrift",
+    "internal/exitpolicy/a078_first_rung_test.go:TestCrossedAxesAcrossRungsAreStillRefused",
+    "internal/exitpolicy/a220_same_stage_recovery_test.go:TestA220SameStageRetreatingTargetWithHigherWaterIsAmbiguous"
+   ]
+  }
+ },
+ "internal-exitpolicy--testrecoveryrefusescrossedaxesandpolicydrift": {
+  "B1": {
+   "taken": [],
+   "reached": []
+  },
+  "B2": {
+   "taken": [],
+   "reached": []
+  },
+  "B3": {
+   "taken": [],
+   "reached": []
+  },
+  "B4": {
+   "taken": [],
+   "reached": []
+  },
+  "B5": {
+   "taken": [],
+   "reached": []
+  },
+  "B6": {
+   "taken": [],
+   "reached": []
+  },
+  "B7": {
+   "taken": [],
+   "reached": []
+  }
+ }
+}

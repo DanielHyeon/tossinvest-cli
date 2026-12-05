@@ -1,0 +1,50 @@
+# a228 GREEN r1 — HEAD 26754182a(r1 수정 커밋 26754182a 뒤, 워킹트리 깨끗), 2026-12-05T21:09:06+09:00, Python 3.12.3
+$ python3 -m unittest discover -s tools/sdd -p test_*.py
+......................................................................................................
+----------------------------------------------------------------------
+Ran 102 tests in 30.715s
+
+OK
+rc=0
+
+$ python3 -m unittest discover -s tools/sdd-history -p test_*.py
+...............................[sdd-hook] warning: offline
+...[commit-event] warning: offline
+..[context-graph] CCG adapter failed; its checkpoint was not advanced
+...........
+----------------------------------------------------------------------
+Ran 47 tests in 8.104s
+
+OK
+rc=0
+
+$ python3 -m unittest tools.sdd.test_workflow_contract
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.015s
+
+OK
+rc=0
+
+$ python3 tools/sdd/check_agent_config_sync.py
+[agent-config] Claude/Codex safety bootstrap and workflow routing are synchronized
+rc=0
+
+$ python3 tools/pm/generate_master_tracker.py --check
+[pm] hierarchy and generated trackers are current
+rc=0
+
+$ openspec validate a228-retire-codegraphcontext --strict
+Change 'a228-retire-codegraphcontext' is valid
+rc=0
+
+$ rtk proxy rg -n -i 'codegraphcontext|\bcgc\b|TOSSOS_CGC_ENABLED' CLAUDE.md .claude/CLAUDE.md .codex/agents.md AGENTS.md docs/WORKFLOW.md docs/frameworks/sdd.md tools/ Makefile .githooks .github scripts openspec/specs | wc -l  (전수 · 분류는 analysis/residue.txt)
+63
+
+$ rtk proxy rg -n -i --hidden --max-depth 1 'codegraphcontext|\bcgc\b|TOSSOS_CGC_ENABLED' .
+rc=1
+$ rtk proxy rg -n -i --hidden 'codegraphcontext|\bcgc\b|TOSSOS_CGC_ENABLED' .ai-memory.toml .claude .codex .dockerignore .env.example .githooks .github .gitignore .mcp.json
+rc=1
+
+$ git diff --stat c8d5f7908..HEAD -- '*.go'
+rc=0 (빈 출력 = Go diff 0)

@@ -1,0 +1,56 @@
+bash tools/gate.sh a217-reapply-policy-to-open-positions
+GATE: a217-reapply-policy-to-open-positions
+repo: /home/daniel/tossos-work/a217
+
+==> 1/11 tasks.md 확인
+OK: openspec/changes/a217-reapply-policy-to-open-positions/tasks.md
+
+==> 2/11 미완료 태스크 확인
+OK: 미완료 태스크 0건
+
+==> 3/11 짝 change 확인 (deploy-pair.txt)
+OK: 짝 선언 없음 — 이 change 는 혼자 배포한다
+
+==> 4/11 gstack 리뷰 기록 확인
+OK: openspec/changes/a217-reapply-policy-to-open-positions/review.md
+
+==> 5/11 Function Logic Map 증거 확인
+[logic-map] a217-reapply-policy-to-open-positions: base dace86eac447 → landed-commit c3181096fdaa8280a02f0944ccd56cee18569fee required 23 function(s) — judged at HEAD 47db0c281b89
+[logic-map] a217-reapply-policy-to-open-positions: evidence complete or diff-proven exempt
+OK: Function Logic Map
+
+==> 6/11 make sdd-check
+make[1]: Entering directory '/home/daniel/tossos-work/a217'
+python3 tools/sdd/sdd_doctor.py
+[tools]
+  OK   rtk: rtk 1.1.0
+  OK   openspec: 1.16.0
+  OK   codegraph: 1.6.7
+  OK   codegraphcontext: Usage: codegraphcontext [OPTIONS] COMMAND [ARGS]...                            
+  OK   create-context-graph: create-context-graph, version 0.13.1
+  OK   ast-grep: ast-grep 0.45.0
+  OK   docker: Docker version 29.9.2, build a82e528
+[skills]
+  OK   gstack: /home/daniel/.agents/skills/gstack
+  OK   superpowers: /home/daniel/.codex/.tmp/plugins/plugins/superpowers
+[python_modules]
+  OK   typedb-driver: mode=local raw=/home/daniel/tossos-work/a217/.sdd/.venv/bin/python resolved=/home/daniel/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/bin/python3.13; typedb-driver 3.11.5
+[files]
+  OK   .mcp.json: present
+  OK   .codex/config.toml: present
+  OK   .codex/hooks.json: present
+  OK   .claude/settings.json: present
+  OK   .githooks/pre-commit: present
+  OK   .githooks/post-commit: present
+  OK   tools/sdd-history/refresh_indexes.py: present
+[services]
+  OK   typedb(shared): running
+  OK   neo4j(shared): running
+python3 tools/sdd/check_index_freshness.py
+[index-freshness] WARN: codegraphcontext advisory index is missing or stale
+[index-freshness] FAIL: CodeGraph hard-evidence index is missing or stale; run `make sdd-sync`
+make[1]: *** [Makefile:174: sdd-check] Error 1
+make[1]: Leaving directory '/home/daniel/tossos-work/a217'
+
+GATE FAIL: a217-reapply-policy-to-open-positions — make sdd-check 실패
+make: *** [Makefile:189: gate] Error 1

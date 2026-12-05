@@ -1,0 +1,70 @@
+{
+  "file": "internal/riskcalc/decimal.go",
+  "source_sha256": "48643169c8817c77a46898089e2ea7dd8b2546f1ea3796bc4c6cf3fc18e1877a",
+  "package": "riskcalc",
+  "function": "CompareDecimal",
+  "signature": "CompareDecimal(params=2, results=2)",
+  "start": {
+    "line": 71,
+    "column": 1
+  },
+  "end": {
+    "line": 77,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 73,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 74,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 76,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 72,
+        "column": 15
+      },
+      "text": "parseOperands"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 76,
+        "column": 9
+      },
+      "text": "compareDecimals"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 72,
+        "column": 2
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

@@ -1,0 +1,18 @@
+# a213 3.2 — TestTwoFamiliesRacingForOneOwnerScopeLeaveOneTransaction 로컬 재현 (cpu 축)
+# 측정 2026-12-01T22:40:10Z, HEAD e013b22dd, nproc 20, go version go1.26.5 linux/amd64
+
+## $ go test -tags tossos_testseams -run '^TestTwoFamiliesRacingForOneOwnerScopeLeaveOneTransaction$' -cpu=1 -count=5 ./internal/app/engine
+rc=1
+--- PASS: 0  --- FAIL: 5
+      5     a112_qfinal_family_test.go:194: both families reported success for one owner scope: [<nil> <nil>]
+      2 FAIL
+      1 FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	2.084s
+      1 --- FAIL: TestTwoFamiliesRacingForOneOwnerScopeLeaveOneTransaction (0.40s)
+      1 --- FAIL: TestTwoFamiliesRacingForOneOwnerScopeLeaveOneTransaction (0.41s)
+      2 --- FAIL: TestTwoFamiliesRacingForOneOwnerScopeLeaveOneTransaction (0.42s)
+      1 --- FAIL: TestTwoFamiliesRacingForOneOwnerScopeLeaveOneTransaction (0.43s)
+
+## $ go test -tags tossos_testseams -run '^TestTwoFamiliesRacingForOneOwnerScopeLeaveOneTransaction$' -cpu=2 -count=20 ./internal/app/engine
+rc=0
+--- PASS: 20  --- FAIL: 0
+      1 ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	9.305s

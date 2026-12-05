@@ -912,7 +912,8 @@ func (s *Store) apply(ctx context.Context, req ApplyRequest, actor string) (Appl
 		VALUES(?,?,?)`, candidateID, next.Version, now.Format(time.RFC3339Nano)); err != nil {
 		return ApplyResult{}, err
 	}
-	if err := tx.Commit(); err != nil {
+	// a216 D2: 훅이 있으면 쓰기 잠금 안에서 훅 → commit 순으로 확정함(a216_before_commit.go).
+	if err := commitApply(tx, req.BeforeCommit, next); err != nil {
 		return ApplyResult{}, err
 	}
 	return ApplyResult{Snapshot: cloneSnapshot(next)}, nil

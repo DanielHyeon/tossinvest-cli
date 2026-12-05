@@ -89,6 +89,20 @@ class AgentConfigTests(unittest.TestCase):
                 any("broad agent auto-approval" in error for error in errors)
             )
 
+    def test_retired_codegraphcontext_cli_and_alias_are_not_auto_approved(self):
+        # a228: CGC 는 은퇴했지만 호스트에 두 실행 파일이 남아 있어 공유 DB 쓰기를 승인 없이 열면 안 됨.
+        for permission in ("Bash(codegraphcontext *)", "Bash(cgc *)"):
+            with self.subTest(permission=permission), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                self.make_root(root)
+                settings = root / ".claude" / "settings.json"
+                settings.write_text(
+                    json.dumps({"permissions": {"allow": [permission]}}),
+                    encoding="utf-8",
+                )
+                errors = sync.check(root)
+                self.assertIn(f"broad agent auto-approval is forbidden: {permission}", errors)
+
 
 if __name__ == "__main__":
     unittest.main()

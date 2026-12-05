@@ -1,0 +1,108 @@
+{
+  "file": "internal/exitpolicy/a218_scaled_price.go",
+  "source_sha256": "3f32d10d4f992f8afade9cb866eb25859547dab3d858361b4f03da0f6df4d043",
+  "package": "exitpolicy",
+  "function": "ScaledPrice",
+  "signature": "ScaledPrice(params=2, results=2)",
+  "start": {
+    "line": 8,
+    "column": 1
+  },
+  "end": {
+    "line": 18,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 10,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 14,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 11,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 15,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 17,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 9,
+        "column": 12
+      },
+      "text": "parseRat"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 13,
+        "column": 12
+      },
+      "text": "parseRat"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 17,
+        "column": 9
+      },
+      "text": "formatPrice"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 17,
+        "column": 21
+      },
+      "text": "p.Mul"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 9,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 13,
+        "column": 2
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

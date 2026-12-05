@@ -1,0 +1,1 @@
+[logic-map] a222-exit-observation-checks-quote-currency: recorded `landed-commit.txt` = 10042732b23a9516c0fcad3bf3984927b2a8fc21 (base 412636f8d9e2) — computed from this change's own evidence, not chosen; commit it with the change

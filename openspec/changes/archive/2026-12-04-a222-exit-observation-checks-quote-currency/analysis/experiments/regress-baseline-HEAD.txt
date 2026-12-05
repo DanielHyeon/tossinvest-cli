@@ -1,0 +1,6 @@
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	998.956s
+
+real	16m39.684s
+user	3m2.966s
+sys	0m34.513s
+rc=0

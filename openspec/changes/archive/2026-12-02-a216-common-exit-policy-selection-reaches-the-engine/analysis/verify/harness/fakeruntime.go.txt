@@ -1,0 +1,32 @@
+// a216 4.3 실측 전용 — 엔진 대신 읽기 RPC(/v1/runtime)만 띄워 콘솔의 「실행 중 엔진 값」을 보이게 함. 주문 · 저널 없음.
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	"os/signal"
+
+	"github.com/JungHoonGhae/tossinvest-cli/internal/app/engine"
+	"github.com/JungHoonGhae/tossinvest-cli/internal/positionpolicy"
+)
+
+type reader struct{ policy string }
+
+func (r reader) Runtime(context.Context) (positionpolicy.ManagementRuntime, error) {
+	return positionpolicy.ManagementRuntime{EffectiveKnown: true, BlockSource: positionpolicy.AdoptionBlockingTrackerProjection,
+		Blocks: []positionpolicy.ReconcileBlock{}, CommonPolicy: r.policy, CommonPolicyKnown: true}, nil
+}
+
+func main() {
+	server, err := engine.StartPositionPolicyRuntimeServer(os.Args[1], reader{policy: os.Args[2]})
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	defer server.Close()
+	fmt.Println("runtime up")
+	stop := make(chan os.Signal, 1)
+	signal.Notify(stop, os.Interrupt)
+	<-stop
+}

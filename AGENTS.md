@@ -9,10 +9,9 @@
 
 1. `.claude/CLAUDE.md`의 `SDD_SHARED` 블록을 읽는다.
 2. `docs/WORKFLOW.md`, 관련 OpenSpec change/spec, 현재 코드·테스트를 읽는다.
-3. memory recall → OpenSpec → CodeGraph hard evidence → CodeGraphContext 보조 문맥 →
-   Go AST/Function Logic Map → RED/GREEN/REFACTOR/VERIFY → gstack/영향 범위 검증 →
-   PM/archive → episodic memory 순서를 따른다.
-4. CodeGraphContext, GBrain, memory, SDD Control Graph는 advisory다.
+3. memory recall → OpenSpec → CodeGraph hard evidence → Go AST/Function Logic Map →
+   RED/GREEN/REFACTOR/VERIFY → gstack/영향 범위 검증 → PM/archive → episodic memory 순서를 따른다.
+4. memory, SDD Control Graph는 advisory다.
 5. 기존 함수 내부 로직을 바꾸면 Function Logic Map과 Branch Test Map을 먼저 만든다.
    High-risk 함수는 면제할 수 없다.
 6. 영향 파일·호출자·불변식을 매핑하고 선택한 검증과 이유, 미실행 범위를 기록한다.

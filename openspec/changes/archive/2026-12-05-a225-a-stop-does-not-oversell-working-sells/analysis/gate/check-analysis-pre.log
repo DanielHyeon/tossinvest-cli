@@ -1,0 +1,9 @@
+[logic-map] a225-a-stop-does-not-oversell-working-sells: base c95e5c8dc842 → working tree (no landed-commit.txt in HEAD) required 11 function(s) — judged at HEAD 499b87a6db14
+[logic-map] a225-a-stop-does-not-oversell-working-sells: the target is the working tree, so this window also holds 45 commit(s) that landed after the base and every existing function they changed is required here too — `--record-landing` cannot narrow it: the working tree has uncommitted changes to tracked files — commit them first, because a recorded landing points at a commit and step 5 would then never compare those edits
+[logic-map] missing evidence for modified function internal/app/engine/a220_same_stage_recovery_test.go:TestA220OneRCrossingKeepsJudging
+[logic-map] missing evidence for modified function internal/app/engine/exitloop.go:ExitObserver.ObserveOnce
+[logic-map] missing evidence for modified function internal/app/engine/exitloop.go:ExitObserver.workingSet
+[logic-map] missing evidence for modified function internal/app/engine/exitloop.go:ExitObserver.record
+[logic-map] missing evidence for modified function internal/app/engine/exitloop.go:ExitObserver.clearTheSymbol
+[logic-map] missing evidence for modified function internal/app/engine/exitloop_test.go:TestABreachDisplacesAnOutstandingTakeProfit
+[logic-map] missing evidence for modified function internal/journal/exit_proposal_release.go:Journal.ReleaseClearedExitProposal

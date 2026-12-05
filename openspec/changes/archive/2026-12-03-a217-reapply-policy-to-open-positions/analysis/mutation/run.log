@@ -1,0 +1,310 @@
+# a217 mutation run · HEAD e21057b1cabb219c11f0ac328bacc06e58df40a7 · copy /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/mut/mut-4138328 · 2026-12-03T08:46:57+0900
+## control go test -count=1 -run TestA217 ./internal/positionpolicy ./internal/journal ./internal/app/engine
+rc=0
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/positionpolicy	0.005s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	10.985s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	3.626s
+
+## M1 CAUGHT rc=1
+$ go test -count=1 -run TestA217 ./internal/positionpolicy ./internal/journal ./internal/app/engine
+--- FAIL: TestA217PlanReapplyKeepsTheHigherProtectionUnlessLoweringIsApproved (0.00s)
+    a217_reapply_test.go:41: keep plan = {Identity:{ID:COMMON_LADDER_HYBRID_50 Version:1.0.0 Digest:sha256:a4e2df8f7971abfdf00beb8be840bd0370bccd5d6ef1ba56a757340013514e4a} ActiveRung:1 ComputedProtection:10120 AppliedProtection:10120 LoweringAvailable:true}, want rung 1 · P_new 10120 · applied 10200 · lowering available
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/positionpolicy	0.004s
+--- FAIL: TestA217ReapplyKeepsProgressAndProtectionWithoutApproval (0.32s)
+    a217_reapply_test.go:154: preview = &{Before:{PolicyKind:LADDER PolicyID:COMMON_LADDER_BALANCED PolicyVersion:1.0.0 PolicyDigest:sha256:81efea35eb31f02ef9736ceac920a4b895af4bcfad96b0884e41ad4190585a38 EntryPrice:10000 InitialStop:9500 Baseline:10200 HighWater:10420 ActiveRung:2 TakenRatioTotal:0.4375 Completed:false PendingAction: PendingLevel: PendingIntentID:} TargetPolicyID:COMMON_LADDER_HYBRID_50 TargetActiveRung:1 ComputedProtection:10120 AppliedProtection:10120 LoweringAvailable:true LowerProtection:false LastObservedPrice: ProtectionAtOrAboveLast:false}
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/journal	8.098s
+--- FAIL: TestA217KeepCapabilityNeverLowersEvenWhenConfirmed (0.31s)
+    a217_reapply_test.go:246: keep preview = &{Before:{PolicyKind:LADDER PolicyID:COMMON_LADDER_RUNNER PolicyVersion:1.0.0-adopted.1 PolicyDigest:sha256:97ae29e33c5c9530b43ecc2c2a830defc16a805904f5e28d7a96960623f9dd3f EntryPrice:10000 InitialStop:9500 Baseline:10200 HighWater:10460 ActiveRung:1 TakenRatioTotal:0 Completed:false PendingAction: PendingLevel: PendingIntentID:} TargetPolicyID:COMMON_LADDER_HYBRID_50 TargetActiveRung:1 ComputedProtection:10120 AppliedProtection:10120 LoweringAvailable:true LowerProtection:false LastObservedPrice:10460 ProtectionAtOrAboveLast:false}
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	2.281s
+FAIL
+
+## M2 CAUGHT rc=1
+$ go test -count=1 -run TestA217 ./internal/positionpolicy ./internal/journal ./internal/app/engine
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/positionpolicy	0.003s
+--- FAIL: TestA217ReapplyKeepsProgressAndProtectionWithoutApproval (0.27s)
+    a217_reapply_test.go:168: progress moved:
+        before={PositionID:p-a PolicyKind:LADDER PolicyID:COMMON_LADDER_BALANCED LifecycleGeneration:1 LifecycleVersion:0 PolicyIdentity:{ID:COMMON_LADDER_BALANCED Version:1.0.0 Digest:sha256:81efea35eb31f02ef9736ceac920a4b895af4bcfad96b0884e41ad4190585a38} PositionGeneration:7 SnapshotStatus:SEED Snapshot:{Snapshot:<nil> UnknownReason:not_evaluated_yet Stale:false StaleReason:} EntryPrice:10000 InitialStop:9500 InitialRisk:500 Baseline:10200 HighWater:10420 RatchetLevel:NONE ActiveRung:2 TakenRatioTotal:0.4375 PendingAction: PendingLevel: PendingIntentID: Completed:false UpdatedAt:2026-03-30T00:30:00Z}
+        after ={PositionID:p-a PolicyKind:LADDER PolicyID:COMMON_LADDER_HYBRID_50 LifecycleGeneration:2 LifecycleVersion:1 PolicyIdentity:{ID:COMMON_LADDER_HYBRID_50 Version:1.0.0 Digest:sha256:a4e2df8f7971abfdf00beb8be840bd0370bccd5d6ef1ba56a757340013514e4a} PositionGeneration:7 SnapshotStatus:SEED Snapshot:{Snapshot:<nil> UnknownReason:not_evaluated_yet Stale:false StaleReason:} EntryPrice:10000 InitialStop:9500 InitialRisk:500 Baseline:10200 HighWater:10420 RatchetLevel:NONE ActiveRung:1 TakenRatioTotal:0.4375 PendingAction: PendingLevel: PendingIntentID: Completed:false UpdatedAt:2026-12-03T01:00:00Z}
+--- FAIL: TestA217LateJudgementFromBeforeTheReapplyIsRefused (0.46s)
+    --- FAIL: TestA217LateJudgementFromBeforeTheReapplyIsRefused/no_lifecycle_row_(version_0) (0.23s)
+        a217_reapply_test.go:500: OpenExitStateResults = [] err=<nil>
+    --- FAIL: TestA217LateJudgementFromBeforeTheReapplyIsRefused/lifecycle_row_from_an_earlier_command (0.23s)
+        a217_reapply_test.go:500: OpenExitStateResults = [] err=<nil>
+--- FAIL: TestA217ReappliedPositionIsNotReadAsReadopted (0.23s)
+    a217_reapply_test.go:593: a REAPPLY was classified as a re-adoption
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/journal	7.715s
+--- FAIL: TestA217NextCycleJudgesWithTheReappliedLadder (0.28s)
+    a217_reapply_test.go:137: judged state = policy COMMON_LADDER_HYBRID_50 rung -1 baseline 9500 status SEED
+--- FAIL: TestA217FloorOnlyCopyTakesNoPartialAfterReapply (0.28s)
+    a217_reapply_test.go:157: copy state = policy COMMON_LADDER_HYBRID_50_ADOPTED_FLOOR_ONLY rung 0 baseline 10000
+--- FAIL: TestA217OpenStateCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded (0.28s)
+    a217_reapply_test.go:189: next cycle state: rung -1 baseline 9500
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	2.006s
+FAIL
+
+## M3 CAUGHT rc=1
+$ go test -count=1 -run TestA217 ./internal/positionpolicy ./internal/journal ./internal/app/engine
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/positionpolicy	0.005s
+--- FAIL: TestA217ReapplyKeepsProgressAndProtectionWithoutApproval (0.25s)
+    a217_reapply_test.go:168: progress moved:
+        before={PositionID:p-a PolicyKind:LADDER PolicyID:COMMON_LADDER_BALANCED LifecycleGeneration:1 LifecycleVersion:0 PolicyIdentity:{ID:COMMON_LADDER_BALANCED Version:1.0.0 Digest:sha256:81efea35eb31f02ef9736ceac920a4b895af4bcfad96b0884e41ad4190585a38} PositionGeneration:7 SnapshotStatus:SEED Snapshot:{Snapshot:<nil> UnknownReason:not_evaluated_yet Stale:false StaleReason:} EntryPrice:10000 InitialStop:9500 InitialRisk:500 Baseline:10200 HighWater:10420 RatchetLevel:NONE ActiveRung:2 TakenRatioTotal:0.4375 PendingAction: PendingLevel: PendingIntentID: Completed:false UpdatedAt:2026-03-30T00:30:00Z}
+        after ={PositionID:p-a PolicyKind:LADDER PolicyID:COMMON_LADDER_HYBRID_50 LifecycleGeneration:1 LifecycleVersion:1 PolicyIdentity:{ID:COMMON_LADDER_HYBRID_50 Version:1.0.0 Digest:sha256:a4e2df8f7971abfdf00beb8be840bd0370bccd5d6ef1ba56a757340013514e4a} PositionGeneration:7 SnapshotStatus:SEED Snapshot:{Snapshot:<nil> UnknownReason:not_evaluated_yet Stale:false StaleReason:} EntryPrice:10000 InitialStop:9500 InitialRisk:500 Baseline:10200 HighWater:10000 RatchetLevel:NONE ActiveRung:1 TakenRatioTotal:0 PendingAction: PendingLevel: PendingIntentID: Completed:false UpdatedAt:2026-12-03T01:00:00Z}
+--- FAIL: TestA217ReapplyRaisesProtection (0.28s)
+    a217_reapply_test.go:227: raised exit = rung 2 baseline 10200 taken 0
+--- FAIL: TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection (0.23s)
+    a217_reapply_test.go:611: copy exit = {PositionID:p-a PolicyKind:LADDER PolicyID:COMMON_LADDER_HYBRID_50_ADOPTED_FLOOR_ONLY LifecycleGeneration:1 LifecycleVersion:1 PolicyIdentity:{ID:COMMON_LADDER_HYBRID_50_ADOPTED_FLOOR_ONLY Version:1.0.0-adopted.1 Digest:sha256:cb8039a3b4f20f8482d4ad3d503137f626e4fb33ce6ffc9cbe407c68498998c5} PositionGeneration:7 SnapshotStatus:SEED Snapshot:{Snapshot:<nil> UnknownReason:not_evaluated_yet Stale:false StaleReason:} EntryPrice:10000 InitialStop:9500 InitialRisk:500 Baseline:10120 HighWater:10000 RatchetLevel:NONE ActiveRung:1 TakenRatioTotal:0 PendingAction: PendingLevel: PendingIntentID: Completed:false UpdatedAt:2026-12-03T01:00:00Z}
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/journal	7.649s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	2.058s
+FAIL
+
+## M4a CAUGHT rc=1
+$ go test -count=1 -run TestA217 ./internal/positionpolicy ./internal/journal ./internal/app/engine
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/positionpolicy	0.004s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	8.670s
+--- FAIL: TestA217LowerCapabilityRequiresConfirmationAndIsNotConsumedWithoutIt (0.29s)
+    a217_reapply_test.go:272: unconfirmed lower err = <nil>
+--- FAIL: TestA217LowerCapabilityWaitsThreeSeconds (0.29s)
+    a217_reapply_test.go:307: lowered baseline = 10200
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	2.085s
+FAIL
+
+## M4b CAUGHT rc=1
+$ go test -count=1 -run TestA217 ./internal/positionpolicy ./internal/journal ./internal/app/engine
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/positionpolicy	0.004s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	8.170s
+--- FAIL: TestA217KeepCapabilityNeverLowersEvenWhenConfirmed (0.29s)
+    a217_reapply_test.go:252: keep applied: baseline 10120 policy COMMON_LADDER_HYBRID_50
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	2.045s
+FAIL
+
+## M5 CAUGHT rc=1
+$ go test -count=1 -run TestA217 ./internal/positionpolicy ./internal/journal ./internal/app/engine
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/positionpolicy	0.004s
+--- FAIL: TestA217ExitMovedAfterPreviewRefusesTheApply (0.22s)
+    a217_reapply_test.go:399: apply after exit moved err = <nil>
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/journal	7.734s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	2.061s
+FAIL
+
+## M6 CAUGHT rc=1
+$ go test -count=1 -run TestA217 ./internal/positionpolicy ./internal/journal ./internal/app/engine
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/positionpolicy	0.003s
+--- FAIL: TestA217LateJudgementFromBeforeTheReapplyIsRefused (0.48s)
+    --- FAIL: TestA217LateJudgementFromBeforeTheReapplyIsRefused/no_lifecycle_row_(version_0) (0.23s)
+        a217_reapply_test.go:503: late judgement err = <nil>, want ErrExitLifecycleStale
+    --- FAIL: TestA217LateJudgementFromBeforeTheReapplyIsRefused/lifecycle_row_from_an_earlier_command (0.24s)
+        a217_reapply_test.go:503: late judgement err = <nil>, want ErrExitLifecycleStale
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/journal	7.712s
+--- FAIL: TestA217OpenStateCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded (0.32s)
+    a217_reapply_test.go:174: openState cycle: err=<nil> proposed=1 places=1, want the stale-lifecycle refusal and nothing armed
+--- FAIL: TestA217WorkingSetCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded (0.33s)
+    a217_reapply_test.go:205: working-set cycle: err=<nil> proposed=1 places=1
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	2.111s
+FAIL
+
+## M7 CAUGHT rc=1
+$ go test -count=1 -run TestA217 ./internal/positionpolicy ./internal/journal ./internal/app/engine
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/positionpolicy	0.003s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	8.122s
+--- FAIL: TestA217OpenStateCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded (0.32s)
+    a217_reapply_test.go:174: openState cycle: err=<nil> proposed=1 places=1, want the stale-lifecycle refusal and nothing armed
+--- FAIL: TestA217WorkingSetCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded (0.32s)
+    a217_reapply_test.go:205: working-set cycle: err=<nil> proposed=1 places=1
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	2.091s
+FAIL
+
+## M8 CAUGHT rc=1
+$ go test -count=1 -run TestA217 ./internal/positionpolicy ./internal/journal ./internal/app/engine
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/positionpolicy	0.004s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	8.204s
+--- FAIL: TestA217OpenStateCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded (0.34s)
+    a217_reapply_test.go:174: openState cycle: err=<nil> proposed=1 places=1, want the stale-lifecycle refusal and nothing armed
+--- FAIL: TestA217WorkingSetCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded (0.32s)
+    a217_reapply_test.go:205: working-set cycle: err=<nil> proposed=1 places=1
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	2.136s
+FAIL
+
+## M9 CAUGHT rc=1
+$ go test -count=1 -run TestA217 ./internal/positionpolicy ./internal/journal ./internal/app/engine
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/positionpolicy	0.003s
+--- FAIL: TestA217RefusalsWriteNothing (3.49s)
+    --- FAIL: TestA217RefusalsWriteNothing/quarantined (0.22s)
+        a217_reapply_test.go:313: preview err = <nil>, want position policy: active exit conflict: the position has an active exit snapshot quarantine — lift it first
+--- FAIL: TestA217QuarantineCreatedAfterPreviewRefusesInsideTheWriteTransaction (0.22s)
+    a217_reapply_test.go:421: apply after quarantine err = <nil>
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/journal	7.848s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	2.138s
+FAIL
+
+## M10 CAUGHT rc=1
+$ go test -count=1 -run TestA217 ./internal/positionpolicy ./internal/journal ./internal/app/engine
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/positionpolicy	0.004s
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/journal [build failed]
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine [build failed]
+FAIL
+# github.com/JungHoonGhae/tossinvest-cli/internal/journal
+internal/journal/a217_reapply.go:177:14: no new variables on left side of :=
+internal/journal/a217_reapply.go:177:17: cannot use tx.ExecContext(ctx, `UPDATE exit_states SET
+		policy_kind=?,policy_id=?,policy_version=?,policy_digest=?,active_rung=?,baseline_price=?,updated_at=?,
+		snapshot_status=?,snapshot_id=NULL,decision_id=NULL,observation_id=NULL,next_target=NULL,next_protection=NULL,
+		last_observation_source=NULL,last_observed_at=NULL,snapshot_action=NULL,snapshot_ratio=NULL,
+		projected_quantity=NULL,state_only=NULL,suppressed_reason=NULL,effective_snapshot_json=NULL
+		WHERE position_id=? AND completed=0`, ExitPolicyLadder, identity.ID, identity.Version, identity.Digest, nullableRung(plan.ActiveRung), plan.AppliedProtection, after.UpdatedAt, SnapshotStatusSeed, id) (value of interface type sql.Result) as ExitStateResult value in assignment
+internal/journal/a217_reapply.go:188:29: result.RowsAffected undefined (type ExitStateResult has no field or method RowsAffected)
+
+## M11 CAUGHT rc=1
+$ go test -count=1 -run TestA217 ./internal/positionpolicy ./internal/journal ./internal/app/engine
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/positionpolicy	0.004s
+--- FAIL: TestA217LateJudgementFromBeforeTheReapplyIsRefused (0.45s)
+    --- FAIL: TestA217LateJudgementFromBeforeTheReapplyIsRefused/no_lifecycle_row_(version_0) (0.23s)
+        a217_reapply_test.go:496: after REAPPLY baseline 10100 version 0
+    --- FAIL: TestA217LateJudgementFromBeforeTheReapplyIsRefused/lifecycle_row_from_an_earlier_command (0.22s)
+        a217_reapply_test.go:487: ExitState lifecycle version = 0, want 1
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/journal	7.870s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	2.091s
+FAIL
+
+## M11b CAUGHT rc=1
+$ go test -count=1 -run TestA217 ./internal/positionpolicy ./internal/journal ./internal/app/engine
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/positionpolicy	0.004s
+--- FAIL: TestA217LateJudgementFromBeforeTheReapplyIsRefused (0.52s)
+    --- FAIL: TestA217LateJudgementFromBeforeTheReapplyIsRefused/no_lifecycle_row_(version_0) (0.27s)
+        a217_reapply_test.go:500: OpenExitStateResults = [{State:{PositionID:p-a PolicyKind:LADDER PolicyID:COMMON_LADDER_BALANCED LifecycleGeneration:1 LifecycleVersion:0 PolicyIdentity:{ID:COMMON_LADDER_BALANCED Version:1.0.0 Digest:sha256:81efea35eb31f02ef9736ceac920a4b895af4bcfad96b0884e41ad4190585a38} PositionGeneration:7 SnapshotStatus:SEED Snapshot:{Snapshot:<nil> UnknownReason:not_evaluated_yet Stale:false StaleReason:} EntryPrice:10000 InitialStop:9500 InitialRisk:500 Baseline:10100 HighWater:10260 RatchetLevel:NONE ActiveRung:1 TakenRatioTotal:0 PendingAction: PendingLevel: PendingIntentID: Completed:false UpdatedAt:2026-12-03T01:00:00Z} Corruption:<nil>}] err=<nil>
+    --- FAIL: TestA217LateJudgementFromBeforeTheReapplyIsRefused/lifecycle_row_from_an_earlier_command (0.25s)
+        a217_reapply_test.go:500: OpenExitStateResults = [{State:{PositionID:p-a PolicyKind:LADDER PolicyID:COMMON_LADDER_BALANCED LifecycleGeneration:1 LifecycleVersion:0 PolicyIdentity:{ID:COMMON_LADDER_BALANCED Version:1.0.0 Digest:sha256:81efea35eb31f02ef9736ceac920a4b895af4bcfad96b0884e41ad4190585a38} PositionGeneration:7 SnapshotStatus:SEED Snapshot:{Snapshot:<nil> UnknownReason:not_evaluated_yet Stale:false StaleReason:} EntryPrice:10000 InitialStop:9500 InitialRisk:500 Baseline:10100 HighWater:10260 RatchetLevel:NONE ActiveRung:1 TakenRatioTotal:0 PendingAction: PendingLevel: PendingIntentID: Completed:false UpdatedAt:2026-12-03T01:00:00Z} Corruption:<nil>}] err=<nil>
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/journal	7.747s
+--- FAIL: TestA217NextCycleJudgesWithTheReappliedLadder (0.31s)
+    a217_reapply_test.go:132: next cycle after REAPPLY: err=engine: recording the exit judgement of pos-4cfb4adf26bf404ac0089a9f: journal: exit lifecycle generation is stale or released: lifecycle version 1 moved; judgement read version 0 proposed=0
+--- FAIL: TestA217FloorOnlyCopyTakesNoPartialAfterReapply (0.31s)
+    a217_reapply_test.go:153: copy cycle: err=engine: recording the exit judgement of pos-4cfb4adf26bf404ac0089a9f: journal: exit lifecycle generation is stale or released: lifecycle version 1 moved; judgement read version 0 proposed=0 places=0
+--- FAIL: TestA217OpenStateCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded (0.29s)
+    a217_reapply_test.go:186: next cycle: err=engine: recording the exit judgement of pos-4cfb4adf26bf404ac0089a9f: journal: exit lifecycle generation is stale or released: lifecycle version 1 moved; judgement read version 0 proposed=0
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	2.023s
+FAIL
+
+## M12 CAUGHT rc=1
+$ go test -count=1 -run TestA217 ./internal/positionpolicy ./internal/journal ./internal/app/engine
+--- FAIL: TestA217FinalTakeFullBoundaryIsTheLadderItself (0.00s)
+    a217_reapply_test.go:117: high 10700 → BALANCED err=<nil>, want ErrReapplyFinalTakePassed
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/positionpolicy	0.003s
+--- FAIL: TestA217RefusalsWriteNothing (3.29s)
+    --- FAIL: TestA217RefusalsWriteNothing/BALANCED_final_take_passed_at_+7_pct (0.23s)
+        a217_reapply_test.go:313: preview err = <nil>, want position policy: position is not exit eligible: the high water already passed the target's final full take-profit rung
+    --- FAIL: TestA217RefusalsWriteNothing/BALANCED_final_take_exactly_at_+6.0_pct (0.22s)
+        a217_reapply_test.go:313: preview err = <nil>, want position policy: position is not exit eligible: the high water already passed the target's final full take-profit rung
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/journal	7.665s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	2.084s
+FAIL
+
+## M13 CAUGHT rc=1
+$ go test -count=1 -run TestA217 ./internal/positionpolicy ./internal/journal ./internal/app/engine
+--- FAIL: TestA217FloorOnlyCopyRowsMoveOnlyToFloorOnlyLadders (0.00s)
+    a217_reapply_test.go:141: copy → COMMON_LADDER_HYBRID_50 err=<nil>, want ErrReapplyFloorOnlyTarget
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/positionpolicy	0.005s
+--- FAIL: TestA217RefusalsWriteNothing (3.30s)
+    --- FAIL: TestA217RefusalsWriteNothing/copy_row_to_HYBRID_50 (0.22s)
+        a217_reapply_test.go:313: preview err = <nil>, want position policy: position is not exit eligible: a floor-only copy row moves only to a ladder with no partial or final take-profit
+    --- FAIL: TestA217RefusalsWriteNothing/copy_row_to_BALANCED (0.23s)
+        a217_reapply_test.go:313: preview err = <nil>, want position policy: position is not exit eligible: a floor-only copy row moves only to a ladder with no partial or final take-profit
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/journal	7.640s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	2.093s
+FAIL
+
+## M14 CAUGHT rc=1
+$ go test -count=1 -run TestA217 ./internal/positionpolicy ./internal/journal ./internal/app/engine
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/positionpolicy	0.004s
+--- FAIL: TestA217ReapplyKeepsProgressAndProtectionWithoutApproval (0.31s)
+    a217_reapply_test.go:172: exit after = rung 1 baseline 10200 status EVALUATED
+--- FAIL: TestA217LateJudgementFromBeforeTheReapplyIsRefused (0.45s)
+    --- FAIL: TestA217LateJudgementFromBeforeTheReapplyIsRefused/no_lifecycle_row_(version_0) (0.23s)
+        a217_reapply_test.go:508: late judgement changed the row: policy COMMON_LADDER_BALANCED baseline 10100 rung 1
+    --- FAIL: TestA217LateJudgementFromBeforeTheReapplyIsRefused/lifecycle_row_from_an_earlier_command (0.22s)
+        a217_reapply_test.go:508: late judgement changed the row: policy COMMON_LADDER_BALANCED baseline 10100 rung 1
+--- FAIL: TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection (0.23s)
+    a217_reapply_test.go:615: copy → RUNNER: position policy: unknown lifecycle state: journal: exit snapshot is corrupt: evaluated snapshot tuple is incomplete
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/journal	7.817s
+--- FAIL: TestA217NextCycleJudgesWithTheReappliedLadder (0.29s)
+    a217_reapply_test.go:137: judged state = policy COMMON_LADDER_HYBRID_50 rung -1 baseline 9500 status EVALUATED
+--- FAIL: TestA217FloorOnlyCopyTakesNoPartialAfterReapply (0.30s)
+    a217_reapply_test.go:157: copy state = policy COMMON_LADDER_HYBRID_50_ADOPTED_FLOOR_ONLY rung 0 baseline 10000
+--- FAIL: TestA217OpenStateCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded (0.28s)
+    a217_reapply_test.go:180: after the refused judgement: policy COMMON_LADDER_HYBRID_50_ADOPTED_FLOOR_ONLY pending "" baseline 9500 status EVALUATED
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	2.087s
+FAIL
+
+## M15 CAUGHT rc=1
+$ go test -count=1 -run TestA217 ./internal/positionpolicy ./internal/journal ./internal/app/engine
+--- FAIL: TestA217ValidateAcceptsTheCopyOnlyForReapply (0.00s)
+    a217_reapply_test.go:181: override copy: err=<nil>, want ErrInvalidRequest
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/positionpolicy	0.003s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	7.887s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	2.192s
+FAIL
+
+## M16 CAUGHT rc=1
+$ go test -count=1 -run TestA217 ./internal/positionpolicy ./internal/journal ./internal/app/engine
+TestA217OldPolicyHeartbeatAfterReapplyIsRefused (0.22s)
+    a217_reapply_test.go:530: journal: auditing position policy command: constraint failed: CHECK constraint failed: action IN ('OVERRIDE','INHERIT','RELEASE','READOPT') (275)
+--- FAIL: TestA217ReappliedEventKeepsExitHistoryReadable (0.24s)
+    a217_reapply_test.go:552: journal: auditing position policy command: constraint failed: CHECK constraint failed: action IN ('OVERRIDE','INHERIT','RELEASE','READOPT') (275)
+--- FAIL: TestA217ReappliedPositionIsNotReadAsReadopted (0.21s)
+    a217_reapply_test.go:590: journal: auditing position policy command: constraint failed: CHECK constraint failed: action IN ('OVERRIDE','INHERIT','RELEASE','READOPT') (275)
+--- FAIL: TestA217HybridToTheFloorOnlyCopyKeepsRungAndProtection (0.22s)
+    a217_reapply_test.go:606: journal: auditing position policy command: constraint failed: CHECK constraint failed: action IN ('OVERRIDE','INHERIT','RELEASE','READOPT') (275)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/journal	7.627s
+--- FAIL: TestA217NextCycleJudgesWithTheReappliedLadder (0.29s)
+    a217_reapply_test.go:128: REAPPLY apply: journal: auditing position policy command: constraint failed: CHECK constraint failed: action IN ('OVERRIDE','INHERIT','RELEASE','READOPT') (275)
+--- FAIL: TestA217FloorOnlyCopyTakesNoPartialAfterReapply (0.26s)
+    a217_reapply_test.go:150: REAPPLY apply: journal: auditing position policy command: constraint failed: CHECK constraint failed: action IN ('OVERRIDE','INHERIT','RELEASE','READOPT') (275)
+--- FAIL: TestA217OpenStateCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded (0.30s)
+    a217_reapply_test.go:168: REAPPLY apply: journal: auditing position policy command: constraint failed: CHECK constraint failed: action IN ('OVERRIDE','INHERIT','RELEASE','READOPT') (275)
+--- FAIL: TestA217WorkingSetCycleJudgementIsRefusedWhenAReapplyLandsBeforeItIsRecorded (0.28s)
+    a217_reapply_test.go:202: REAPPLY apply: journal: auditing position policy command: constraint failed: CHECK constraint failed: action IN ('OVERRIDE','INHERIT','RELEASE','READOPT') (275)
+--- FAIL: TestA217KeepCapabilityNeverLowersEvenWhenConfirmed (0.28s)
+    a217_reapply_test.go:249: journal: auditing position policy command: constraint failed: CHECK constraint failed: action IN ('OVERRIDE','INHERIT','RELEASE','READOPT') (275)
+--- FAIL: TestA217LowerCapabilityRequiresConfirmationAndIsNotConsumedWithoutIt (0.29s)
+    a217_reapply_test.go:278: confirmed lower with the same capability: journal: auditing position policy command: constraint failed: CHECK constraint failed: action IN ('OVERRIDE','INHERIT','RELEASE','READOPT') (275)
+--- FAIL: TestA217LowerCapabilityWaitsThreeSeconds (0.28s)
+    a217_reapply_test.go:304: lower after 3s: journal: auditing position policy command: constraint failed: CHECK constraint failed: action IN ('OVERRIDE','INHERIT','RELEASE','READOPT') (275)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	1.990s
+FAIL
+
+## M17 CAUGHT rc=1
+$ go test -count=1 -run TestA217 ./internal/positionpolicy ./internal/journal ./internal/app/engine
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/positionpolicy	0.003s
+--- FAIL: TestA217RefusalsWriteNothing (3.40s)
+    --- FAIL: TestA217RefusalsWriteNothing/engine_entry (0.30s)
+        a217_reapply_test.go:313: preview err = <nil>, want position policy: position is not exit eligible
+    --- FAIL: TestA217RefusalsWriteNothing/engine_entry_to_the_copy (0.31s)
+        a217_reapply_test.go:313: preview err = <nil>, want position policy: position is not exit eligible
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/journal	7.641s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	2.087s
+FAIL
+

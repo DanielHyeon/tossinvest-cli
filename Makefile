@@ -126,7 +126,8 @@ cover:
 	go test -timeout 30m ./... -count=1 -coverprofile=coverage.out
 	go tool cover -func=coverage.out | tail -1
 
-# openspec 스펙/변경 검증 (SDD 게이트). openspec CLI 가 필요하다.
+# openspec 스펙/변경 저장소 전체 strict 검증 — 사람이 부채 목록을 보는 명령. openspec CLI 가 필요하다.
+# 완료 게이트 11단계는 이것을 판정에 쓰지 않는다(a190: tools/sdd/check_openspec_validate.py, 합계만 advisory).
 validate:
 	openspec validate --all --strict --no-interactive
 
@@ -166,7 +167,7 @@ sdd-check-ci:
 # 위 부분집합 + 러너로 옮길 수 없는 둘. 옮길 수 없다는 것은 측정한 것이다
 # (2026-09-02, 외부 도구를 지운 PATH 와 depth-1 클론에서 각각 exit 1):
 #
-#   sdd-doctor               — rtk·openspec·codegraph·gbrain 등 로컬 설치 도구를 본다
+#   sdd-doctor               — rtk·openspec·codegraph 등 로컬 설치 도구를 본다
 #   check_index_freshness.py — codegraph 실행 파일과 gitignore 된 `.sdd/index-state.json`
 #                              을 본다. 그 파일은 worktree 마다 다르므로 checkout 에 없다.
 sdd-check: sdd-doctor

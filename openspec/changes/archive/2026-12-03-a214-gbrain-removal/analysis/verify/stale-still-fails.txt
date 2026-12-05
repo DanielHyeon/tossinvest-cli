@@ -1,0 +1,4 @@
+# 실측: 위 로그를 작업 트리에 넣어 fingerprint 가 바뀐 직후(sync 없이) — CodeGraph stale 은 여전히 FAIL, GBrain 경고 없음. 2026-12-03T02:40:11+09:00
+[index-freshness] WARN: codegraphcontext advisory index is missing or stale
+[index-freshness] FAIL: CodeGraph hard-evidence index is missing or stale; run `make sdd-sync`
+rc=1

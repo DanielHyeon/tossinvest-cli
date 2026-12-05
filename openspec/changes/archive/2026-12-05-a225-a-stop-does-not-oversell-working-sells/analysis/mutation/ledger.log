@@ -1,0 +1,117 @@
+HEAD 08bf2dd1e589ca7f5c8e1b7c0f45d1861378ac41
+worktree sha before {'internal/app/engine/exitloop.go': '2fb0c7eec46f8a3130f8e5b70b3912296a4a65aa97fca41b4fa7914e49b4d861', 'internal/app/engine/a225_sellable_cap.go': '371cb430189b700ab60090f63bc99dd837d24a573488777684e2eb8d87ce50c9', 'internal/app/engine/exitwiring.go': '87f6bb2de4d58390ce380534110d7aa00d0798c524b813522a9dd2404ad51e2c', 'internal/app/engine/exit_order_log.go': '94bad31f75f709d72dd691ef4e8f4629e0939554b2a9110230bdad7a12d2f6fb'}
+copy mutcopy-3136955
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	69.235s
+control ok=True failed=[]
+--- FAIL: TestA225TheQueueOpensOnlyOnAProtectiveDispatchRejection (0.00s)
+--- FAIL: TestA225RefusalsOutsideTheOpenConditionReadNothing (1.13s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	69.027s
+M1 CAUGHT failed=['TestA225RefusalsOutsideTheOpenConditionReadNothing', 'TestA225TheQueueOpensOnlyOnAProtectiveDispatchRejection']
+--- FAIL: TestA225TheQueueOpensOnlyOnAProtectiveDispatchRejection (0.00s)
+--- FAIL: TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease (2.60s)
+--- FAIL: TestA129GAFailingOrPanickingLoggerDoesNotStopTheExit (0.53s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	26.374s
+M2 CAUGHT failed=['TestA129DEveryOtherOutcomeLeavesOneLineAfterItsRelease', 'TestA129GAFailingOrPanickingLoggerDoesNotStopTheExit', 'TestA225TheQueueOpensOnlyOnAProtectiveDispatchRejection']
+--- FAIL: TestA225TheQueueOpensOnlyOnAProtectiveDispatchRejection (0.00s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	69.300s
+M3a CAUGHT failed=['TestA225TheQueueOpensOnlyOnAProtectiveDispatchRejection']
+--- FAIL: TestA225ATakeProfitConsumesTheMemoryButIsNotCapped (0.00s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	69.335s
+M3b CAUGHT failed=['TestA225ATakeProfitConsumesTheMemoryButIsNotCapped']
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine [build failed]
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine [build failed]
+# github.com/JungHoonGhae/tossinvest-cli/internal/app/engine [github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.test]
+M4 BUILD_FAILED failed=[]
+--- FAIL: TestA225TheCapOnlyLowersAndNeverZeroes (2.50s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	73.998s
+M5 CAUGHT failed=['TestA225TheCapOnlyLowersAndNeverZeroes']
+--- FAIL: TestA225TheCapOnlyLowersAndNeverZeroes (2.53s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	72.734s
+M6 CAUGHT failed=['TestA225TheCapOnlyLowersAndNeverZeroes']
+--- FAIL: TestA225TheCapKeepsTheJudgedQuantityOutsideItsRule (0.00s)
+--- FAIL: TestA225AMemoryOlderThanTenSecondsIsNotUsed (0.37s)
+--- FAIL: TestA225FreshnessIsMeasuredFromTheReadRequest (0.33s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	75.122s
+M7 CAUGHT failed=['TestA225AMemoryOlderThanTenSecondsIsNotUsed', 'TestA225FreshnessIsMeasuredFromTheReadRequest', 'TestA225TheCapKeepsTheJudgedQuantityOutsideItsRule']
+--- FAIL: TestA225TheCapKeepsTheJudgedQuantityOutsideItsRule (0.00s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	77.517s
+M8 CAUGHT failed=['TestA225TheCapKeepsTheJudgedQuantityOutsideItsRule']
+--- FAIL: TestA225TheCapUsesTheMemoryOnce (0.00s)
+--- FAIL: TestA225ATakeProfitConsumesTheMemoryButIsNotCapped (0.00s)
+--- FAIL: TestA225TheCapKeepsTheJudgedQuantityOutsideItsRule (0.00s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	76.970s
+M10 CAUGHT failed=['TestA225ATakeProfitConsumesTheMemoryButIsNotCapped', 'TestA225TheCapKeepsTheJudgedQuantityOutsideItsRule', 'TestA225TheCapUsesTheMemoryOnce']
+--- FAIL: TestA225APositionClosedBeforeItsTurnIsNotRead (0.39s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	76.623s
+M11 CAUGHT failed=['TestA225APositionClosedBeforeItsTurnIsNotRead']
+--- FAIL: TestA225OneReadPerCycleAcrossRefusedPositions (0.32s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	74.133s
+M12 CAUGHT failed=['TestA225OneReadPerCycleAcrossRefusedPositions']
+--- FAIL: TestA225AFailedReadLeavesTheNextStopWhole (0.33s)
+--- FAIL: TestA225AResubmissionBeforeTheReadClearsTheQueue (0.29s)
+--- FAIL: TestA225AMissingOrPanickingReaderIsAFailedRead (0.67s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	78.221s
+M13 CAUGHT failed=['TestA225AFailedReadLeavesTheNextStopWhole', 'TestA225AMissingOrPanickingReaderIsAFailedRead', 'TestA225AResubmissionBeforeTheReadClearsTheQueue']
+--- FAIL: TestA225AnA197ReadCycleDefersTheSellableRead (0.35s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	75.917s
+M14 CAUGHT failed=['TestA225AnA197ReadCycleDefersTheSellableRead']
+--- FAIL: TestA225ALedgerSellRefusalGoesOutWithinSellableNextCycle (0.42s)
+--- FAIL: TestA225AStopRefusedOverAnAppSellGoesOutWithinSellableNextCycle (0.36s)
+--- FAIL: TestA225TheCapOnlyLowersAndNeverZeroes (2.70s)
+--- FAIL: TestA225AMemoryOlderThanTenSecondsIsNotUsed (0.93s)
+--- FAIL: TestA225OneReadPerCycleAcrossRefusedPositions (0.51s)
+--- FAIL: TestA225AnA197ReadCycleDefersTheSellableRead (0.42s)
+--- FAIL: TestA225AResubmissionBeforeTheReadClearsTheQueue (0.37s)
+--- FAIL: TestA225TheStageRunsWithoutTheExitOrderLog (0.33s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	77.641s
+M15 CAUGHT failed=['TestA225ALedgerSellRefusalGoesOutWithinSellableNextCycle', 'TestA225AMemoryOlderThanTenSecondsIsNotUsed', 'TestA225AResubmissionBeforeTheReadClearsTheQueue', 'TestA225AStopRefusedOverAnAppSellGoesOutWithinSellableNextCycle', 'TestA225AnA197ReadCycleDefersTheSellableRead', 'TestA225OneReadPerCycleAcrossRefusedPositions', 'TestA225TheCapOnlyLowersAndNeverZeroes', 'TestA225TheStageRunsWithoutTheExitOrderLog']
+--- FAIL: TestA225TheCapSitsAfterTheFloorAndBeforeTheGuardian (0.00s)
+--- FAIL: TestA225AStopRefusedOverAnAppSellGoesOutWithinSellableNextCycle (0.30s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	86.793s
+M16 CAUGHT failed=['TestA225AStopRefusedOverAnAppSellGoesOutWithinSellableNextCycle', 'TestA225TheCapSitsAfterTheFloorAndBeforeTheGuardian']
+--- FAIL: TestA225TheStageRunsAfterA197AndBeforeTheLoggerReturn (0.00s)
+--- FAIL: TestA225ALedgerSellRefusalGoesOutWithinSellableNextCycle (0.35s)
+--- FAIL: TestA225TheStageRunsWithoutTheExitOrderLog (0.31s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	74.386s
+M17 CAUGHT failed=['TestA225ALedgerSellRefusalGoesOutWithinSellableNextCycle', 'TestA225TheStageRunsAfterA197AndBeforeTheLoggerReturn', 'TestA225TheStageRunsWithoutTheExitOrderLog']
+--- FAIL: TestA092ExitObserverGetsRecordOnlyAlertPaths (0.31s)
+--- FAIL: TestA225ProductionWiringFillsTheSellableReader (0.28s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	76.828s
+M18 CAUGHT failed=['TestA092ExitObserverGetsRecordOnlyAlertPaths', 'TestA225ProductionWiringFillsTheSellableReader']
+--- FAIL: TestA225TheReadGoesThroughTheRetrierUnderADeadline (0.00s)
+--- FAIL: TestA225TheReadIsCutWithinItsDeadline (8.54s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	125.913s
+M19a CAUGHT failed=['TestA225TheReadGoesThroughTheRetrierUnderADeadline', 'TestA225TheReadIsCutWithinItsDeadline']
+--- FAIL: TestA225TheReadGoesThroughTheRetrierUnderADeadline (0.00s)
+--- FAIL: TestA225TheReadIsCutWithinItsDeadline (8.32s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	79.175s
+M19b CAUGHT failed=['TestA225TheReadGoesThroughTheRetrierUnderADeadline', 'TestA225TheReadIsCutWithinItsDeadline']
+--- FAIL: TestA225FreshnessIsMeasuredFromTheReadRequest (0.33s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	72.160s
+M20a CAUGHT failed=['TestA225FreshnessIsMeasuredFromTheReadRequest']
+--- FAIL: TestA225FreshnessIsMeasuredFromTheReadRequest (0.35s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	76.610s
+M20b CAUGHT failed=['TestA225FreshnessIsMeasuredFromTheReadRequest']
+--- FAIL: TestA225AMissingOrPanickingReaderIsAFailedRead (0.71s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	79.206s
+M21 CAUGHT failed=['TestA225AMissingOrPanickingReaderIsAFailedRead']
+--- FAIL: TestA225AMemoryNotUsedInTheNextCycleExpires (0.35s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	73.755s
+M22 CAUGHT failed=['TestA225AMemoryNotUsedInTheNextCycleExpires']
+--- FAIL: TestA225TheCapKeepsTheJudgedQuantityOutsideItsRule (0.00s)
+--- FAIL: TestA225TheConfirmedFloorWinsOverTheSellableCap (0.91s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	79.309s
+M23 CAUGHT failed=['TestA225TheCapKeepsTheJudgedQuantityOutsideItsRule', 'TestA225TheConfirmedFloorWinsOverTheSellableCap']
+--- FAIL: TestA225AResubmissionBeforeTheReadClearsTheQueue (0.37s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	74.784s
+M24 CAUGHT failed=['TestA225AResubmissionBeforeTheReadClearsTheQueue']
+--- FAIL: TestA225TheCapUsesTheMemoryOnce (0.00s)
+--- FAIL: TestA225AStopRefusedOverAnAppSellGoesOutWithinSellableNextCycle (0.32s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	72.814s
+N1 CAUGHT failed=['TestA225AStopRefusedOverAnAppSellGoesOutWithinSellableNextCycle', 'TestA225TheCapUsesTheMemoryOnce']
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	75.792s
+N2 SURVIVED failed=[]
+--- FAIL: TestA225TheConfirmedFloorWinsOverTheSellableCap (0.92s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	76.019s
+N3 CAUGHT failed=['TestA225TheConfirmedFloorWinsOverTheSellableCap']
+worktree sha after {'internal/app/engine/exitloop.go': '2fb0c7eec46f8a3130f8e5b70b3912296a4a65aa97fca41b4fa7914e49b4d861', 'internal/app/engine/a225_sellable_cap.go': '371cb430189b700ab60090f63bc99dd837d24a573488777684e2eb8d87ce50c9', 'internal/app/engine/exitwiring.go': '87f6bb2de4d58390ce380534110d7aa00d0798c524b813522a9dd2404ad51e2c', 'internal/app/engine/exit_order_log.go': '94bad31f75f709d72dd691ef4e8f4629e0939554b2a9110230bdad7a12d2f6fb'}

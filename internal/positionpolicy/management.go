@@ -125,6 +125,11 @@ type ManagementRuntime struct {
 	EffectiveKnown bool             `json:"effective_known"`
 	Blocks         []ReconcileBlock `json:"blocks"`
 	BlockSource    string           `json:"block_source"`
+	// CommonPolicy 는 엔진이 기동 때 config 에서 읽은 공통 익절 정책 ID 임(빈 값 = 기존 RATCHET). a216 D5.
+	CommonPolicy string `json:"common_policy"`
+	// CommonPolicyKnown 은 엔진이 CommonPolicy 를 실제로 알려 줬는지임. 이 필드를 모르는 옛 엔진의 응답은 거짓으로 풀려
+	// 콘솔이 빈 값을 RATCHET 으로 오인하지 않고 「알 수 없음」으로 그림.
+	CommonPolicyKnown bool `json:"common_policy_known"`
 }
 
 type ManagementStatus string

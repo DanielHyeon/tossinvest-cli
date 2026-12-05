@@ -1,0 +1,312 @@
+# a218 3.1 RED — go1.26.5 linux/amd64 · 2026-12-03T17:12:55+09:00 · HEAD dc5a1e737(Go 소스 = base bad2ba5f5 와 같은 바이트 — 그 뒤 a218 커밋은 문서뿐)
+# 실행 자리: 스크래치 사본(git archive HEAD → 시험 파일만 복사). 실제 작업 트리 무변. GOFLAGS=-trimpath · 전용 GOCACHE. 태그 tossos_testseams(a150 고정물이 그 태그 뒤).
+# design 시험 ↔ 이름: 1 TestA218OffJudgementsMatchTheHeadGolden(+ OnlyAToggledKRJudgementTakesTheFloor 구조) / 2 TriggerBoundaryRaisesToTheBreakEven / 3 · 4 FloorTracksTheStoredHighWater
+#   5 BreachOfTheCommittedFloorSellsInTheSameCycle / 6 BreachedStoredStopIsArmedInTheAdmittedFloorCycle / 6p BreachedStoredStopClearsThePendingProposalInTheSameCycle
+#   7 RungPromotionArmsWithoutTheFloorThenTheFloorCommits / 8 ProtectiveProposalCycleIsJudgedAsOff / 9 AdmittedOnlyBreachStillWaitsOneCycle
+#   10 RatchetBreakevenStageCommitsWithoutTheFloor / 10b RatchetPartialCrossingMatchesOff / 11 RatchetHalfRiskAndPartialLockTakeTheFloor / 12 EngineEntryProtectionStaysMatchedAfterTheFloor
+#   13 ReapplyKeepsTheCommittedFloor / 14 FloorStaysBelowTheQuoteAndNeverFalls / 15 (가)(나) FitCheckComparesThePreFloorValue · (다) FitCheckKeepsTheAdmittedValueWhenTheFloorIsDropped
+#   16 OnlyAToggledKRJudgementTakesTheFloor(US) · AnUnpricedBreakEvenIsRefusedAsBefore / 17 OnlyAToggledKRJudgementTakesTheFloor(re-judgement) / 18 RevertKeepsTheAdmittedFloorAndItsFence
+#   19 GivebackMarksRecordEachFirstCrossingOnce · GivebackFailureDoesNotTouchTheJudgement · GivebackMarksNothingWhenOff · GivebackMemoryIsCommittedOnlyAndPruned · GivebackRecordingRunsAfterTheCycleSettles(구조)
+#      + journal GivebackMarksKeepTheFirstCrossingPerGeneration · GivebackWriterGivesUpQuicklyOnABusyJournal · GivebackPanicRollsBackAndReleasesTheLock
+#   20 config TheTrailingFloorToggleDefaultsOff · SavingTheCommonExitPolicyKeepsTheToggle · AnOffToggleLeavesConfigShowByteIdentical · ThePublishedSchemaDeclares… + engine TheProductionAssemblyReadsTheLoadedToggleAndOwnsTheHandle · StartupAuditsTheLoadedTrailingFloorToggle
+#   21 journal MigrationV37ToV38AddsOnlyTheMarksTable + TestSchemaTablesAndColumns(표 목록) / 22 FloorCycleMeetsTheFenceWhenTheRowMoved / D1 표기 exitpolicy ScaledPriceRendersLikeTheEvaluator
+
+## (A0) 동작 RED — HEAD 원문 그대로 + HEAD 기호만 쓰는 시험 파일 둘(a218_admitted_floor_breach_test.go · a218_off_golden_test.go + 골든)
+#  6 · 6p · 15(다)는 지금 결함(a150 floor 보류가 이미 깨진 손절을 한 주기 미룸) 때문에 실패해야 함 — 기호 부재가 아님. 골든은 이 실행(A218_WRITE_GOLDEN=1)이 쓴 HEAD 출력이라 통과.
+$ go test -count=1 -tags tossos_testseams -v -run TestA218 ./internal/app/engine
+    a218_admitted_floor_breach_test.go:103: stop below the stored baseline 90 was not armed in the same cycle: requests=[]
+--- FAIL: TestA218BreachedStoredStopIsArmedInTheAdmittedFloorCycle (0.43s)
+    a218_admitted_floor_breach_test.go:133: stop below the stored baseline was not armed in the same cycle: requests=0
+--- FAIL: TestA218BreachedStoredStopClearsThePendingProposalInTheSameCycle (0.43s)
+    a218_admitted_floor_breach_test.go:157: stop below the stored baseline was not armed in the same cycle: requests=0
+--- FAIL: TestA218FitCheckKeepsTheAdmittedValueWhenTheFloorIsDropped (0.44s)
+--- PASS: TestA218OffJudgementsMatchTheHeadGolden (1.12s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	2.424s
+FAIL
+rc=1
+$ cmp: HEAD 가 다시 쓴 골든 vs 커밋할 골든
+golden identical
+
+## (A) 컴파일 RED — 생산 .go 무편집(HEAD) + 시험 파일 전부
+$ go test -count=1 -tags tossos_testseams -run "TestA218|TestSchemaTablesAndColumns|TestA217MigrationV36ToV37" ./internal/app/engine ./internal/journal ./internal/config ./internal/exitpolicy
+# github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy [github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy.test]
+internal/exitpolicy/a218_scaled_price_test.go:14:15: undefined: ScaledPrice
+internal/exitpolicy/a218_scaled_price_test.go:26:16: undefined: ScaledPrice
+# github.com/JungHoonGhae/tossinvest-cli/internal/config [github.com/JungHoonGhae/tossinvest-cli/internal/config.test]
+internal/config/a218_trailing_floor_test.go:33:18: cfg.Engine.ExitTrailingFloor undefined (type Engine has no field or method ExitTrailingFloor)
+internal/config/a218_trailing_floor_test.go:34:60: cfg.Engine.ExitTrailingFloor undefined (type Engine has no field or method ExitTrailingFloor)
+internal/config/a218_trailing_floor_test.go:38:26: DefaultFile().Engine.ExitTrailingFloor undefined (type Engine has no field or method ExitTrailingFloor)
+internal/config/a218_trailing_floor_test.go:53:17: cfg.Engine.ExitTrailingFloor undefined (type Engine has no field or method ExitTrailingFloor)
+internal/config/a218_trailing_floor_test.go:54:70: cfg.Engine.ExitTrailingFloor undefined (type Engine has no field or method ExitTrailingFloor)
+# github.com/JungHoonGhae/tossinvest-cli/internal/app/engine [github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.test]
+internal/app/engine/a218_trailing_floor_internal_test.go:52:47: unknown field TrailingFloor in struct literal of type ExitObserverOptions
+internal/app/engine/a218_trailing_floor_internal_test.go:63:13: o.raiseTrailingFloor undefined (type *ExitObserver has no field or method raiseTrailingFloor)
+internal/app/engine/a218_trailing_floor_internal_test.go:98:53: unknown field TrailingFloor in struct literal of type ExitObserverOptions
+internal/app/engine/a218_trailing_floor_internal_test.go:98:76: (&ExitObserver{…}).raiseTrailingFloor undefined (type *ExitObserver has no field or method raiseTrailingFloor)
+internal/app/engine/a218_trailing_floor_internal_test.go:109:48: unknown field TrailingFloor in struct literal of type ExitObserverOptions
+internal/app/engine/a218_trailing_floor_internal_test.go:110:15: o.raiseTrailingFloor undefined (type *ExitObserver has no field or method raiseTrailingFloor)
+internal/app/engine/a218_trailing_floor_internal_test.go:115:14: undefined: givebackMarksFor
+internal/app/engine/a218_trailing_floor_internal_test.go:118:14: undefined: givebackMarksFor
+internal/app/engine/a218_trailing_floor_internal_test.go:127:9: o.opts.TrailingFloor undefined (type ExitObserverOptions has no field or method TrailingFloor)
+internal/app/engine/a218_trailing_floor_internal_test.go:145:10: o.opts.TrailingFloor undefined (type ExitObserverOptions has no field or method TrailingFloor)
+internal/app/engine/a218_trailing_floor_internal_test.go:145:10: too many errors
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine [build failed]
+# github.com/JungHoonGhae/tossinvest-cli/internal/journal [github.com/JungHoonGhae/tossinvest-cli/internal/journal.test]
+internal/journal/a218_giveback_test.go:15:51: undefined: GivebackMark
+internal/journal/a218_giveback_test.go:16:9: undefined: GivebackMark
+internal/journal/a218_giveback_test.go:20:47: undefined: GivebackMarks
+internal/journal/a218_giveback_test.go:22:16: undefined: OpenGivebackMarks
+internal/journal/a218_giveback_test.go:101:32: undefined: GivebackMark
+internal/journal/a218_giveback_test.go:104:32: undefined: GivebackMark
+internal/journal/a218_giveback_test.go:108:32: undefined: GivebackMark
+internal/journal/a218_giveback_test.go:135:28: undefined: GivebackMark
+internal/journal/a218_giveback_test.go:161:27: undefined: GivebackMark
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/journal [build failed]
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/config [build failed]
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy [build failed]
+FAIL
+rc=1
+
+## (B) 단언 수준 RED — (A) + 선언만(동작 없음) 스텁: 옵션 필드 3 · ExitObserver 메모리 맵 · managed.trailing 필드 · 빈 raiseTrailingFloor /
+#   givebackMarksFor / recordGivebackMarks, journal GivebackMark · GivebackMarks(Record 는 'not implemented') · OpenGivebackMarks(테이블 없음), config 필드(병합 없음),
+#   audit · obs 상수, exitpolicy ScaledPrice('not implemented'). 스키마 · 판정 · 배선 · audit 기록 무편집. 스텁 diff:
+#   --- /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/rA/internal/app/engine/exitloop.go	2026-12-03 16:52:47.000000000 +0900
+#   +++ internal/app/engine/exitloop.go	2026-12-03 17:13:27.719576162 +0900
+#   @@ -261,6 +261,10 @@
+#    
+#    	// NewID mints intent ids. Defaults to 128 bits of randomness.
+#    	NewID func() string
+#   +
+#   +	TrailingFloor bool
+#   +	GivebackMarks *journal.GivebackMarks
+#   +	GivebackLog   *obs.Logger
+#    }
+#    
+#    // ExitObserver is the loop.
+#   @@ -334,6 +338,7 @@
+#    	refusalStreaks map[string]*refusalStreak
+#    	// unblockNotices 는 이 주기에 막힘이 풀린 포지션의 해소 알림임(a207 D6) — 확정 갈래는 넣기만 하고 주기 끝(endExitOrderCycle)이 넘김.
+#    	unblockNotices []obs.Event
+#   +	givebackMarked map[givebackKey]bool
+#    }
+#    
+#    // NewExitObserver validates the wiring and snapshots the common selection used
+#   @@ -589,6 +594,7 @@
+#    	// with nothing judged and left its stop unevaluated until a human or a new
+#    	// binary revision (개정 2, D8).
+#    	reJudgeVersion int64
+#   +	trailing       trailingFloorMark
+#    }
+#    
+#    // workingSet reconciles the held positions with the exit states, opening the
+#   --- /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/rA/internal/config/engine.go	2026-12-03 16:52:47.000000000 +0900
+#   +++ internal/config/engine.go	2026-12-03 17:13:27.721537343 +0900
+#   @@ -66,6 +66,7 @@
+#    	// 기본 꺼짐 — 키 없음 · 명시 false 는 꺼짐이고 꺼짐 = a197 이전 동작(조회 0 · 취소 0 · park 0). 엔진은 기동 때만 읽고, 켜는 것은 사람임.
+#    	// omitempty: 꺼져 있으면 `tossctl config show` 출력 바이트가 편집 전과 같음.
+#    	CancelExternalOppositeBuy bool `json:"cancel_external_opposite_buy,omitempty"`
+#   +	ExitTrailingFloor bool `json:"exit_trailing_floor,omitempty"`
+#    }
+#    
+#    type ExitPolicy struct {
+#   --- /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/rA/internal/audit/audit.go	2026-12-03 16:52:47.000000000 +0900
+#   +++ internal/audit/audit.go	2026-12-03 17:13:27.723590106 +0900
+#   @@ -111,6 +111,7 @@
+#    	//
+#    	// 자기 action 인 이유 — 이 스위치는 엔진이 사람의 매수 주문을 취소하도록 허가하므로 gate · 보고 action 과 섞지 않음.
+#    	ActionExternalOppositeBuyCancel = "exit.external_opposite_buy_cancel"
+#   +	ActionExitTrailingFloor = "exit.trailing_floor"
+#    	// Remote console authentication events are separate from setting changes.
+#    	ActionRemoteLogin       = "console.remote.login"
+#    	ActionRemoteLoginFailed = "console.remote.login_failed"
+#   --- /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/rA/internal/obs/event.go	2026-12-03 16:52:47.000000000 +0900
+#   +++ internal/obs/event.go	2026-12-03 17:13:27.725382505 +0900
+#   @@ -215,6 +215,7 @@
+#    	// EventExitSourceMissing 은 브로커 데이터 시각이 없거나 해독할 수 없는 관측의 일반 등급 알림임(a163 H4).
+#    	// Normal — critical 로 올리면 outbox 기록 실패가 진입 래치 · 모드 강화를 부름(보고 전용 신호가 진입을 막는 길, H2).
+#    	EventExitSourceMissing EventType = "exit.source_missing"
+#   +	EventExitGivebackMarkFailed EventType = "exit.giveback_mark_failed"
+#    	// EventExitJudgementRefused is an evaluation that could not run at all — an
+#    	// invariant violation in the stored state, or a price the policy cannot use
+#    	// (exitpolicy.ErrRefused). CRITICAL, and distinct from "nothing to do": the
+#   +++ internal/app/engine/a218_stub.go
+#   + package engine
+#   + 
+#   + // a218 3.1 (B) — 선언만(동작 없음): 단언 수준 RED 를 재기 위한 스크래치 사본 전용 파일. 저장소에 커밋하지 않음.
+#   + 
+#   + import (
+#   + 	"context"
+#   + 	"time"
+#   + 
+#   + 	"github.com/JungHoonGhae/tossinvest-cli/internal/journal"
+#   + )
+#   + 
+#   + type trailingFloorMark struct {
+#   + 	fitBaseline      string
+#   + 	raised, ownsFence bool
+#   + }
+#   + 
+#   + type givebackKey struct {
+#   + 	position          string
+#   + 	instance, gen int64
+#   + 	bp                int
+#   + }
+#   + 
+#   + func (o *ExitObserver) raiseTrailingFloor(m managed, _ observedQuote, _ string) managed { return m }
+#   + 
+#   + func givebackMarksFor(managed, observedQuote, time.Time) []journal.GivebackMark { return nil }
+#   + 
+#   + func (o *ExitObserver) recordGivebackMarks(context.Context, []managed, map[string]observedQuote, time.Time) {}
+#   +++ internal/journal/a218_stub.go
+#   + package journal
+#   + 
+#   + // a218 3.1 (B) — 선언만(동작 없음). 스크래치 사본 전용.
+#   + 
+#   + import (
+#   + 	"context"
+#   + 	"database/sql"
+#   + 	"errors"
+#   + 	"time"
+#   + )
+#   + 
+#   + type GivebackMark struct {
+#   + 	PositionID          string
+#   + 	InstanceSeq         int64
+#   + 	LifecycleGeneration int64
+#   + 	ThresholdBP         int
+#   + 	HighWater           string
+#   + 	ObservedPrice       string
+#   + 	ObservedAt          time.Time
+#   + }
+#   + 
+#   + type GivebackMarks struct {
+#   + 	db           *sql.DB
+#   + 	beforeCommit func()
+#   + }
+#   + 
+#   + func OpenGivebackMarks(_ context.Context, path string) (*GivebackMarks, error) {
+#   + 	db, err := sql.Open("sqlite", dsn(path, DefaultBusyTimeout))
+#   + 	return &GivebackMarks{db: db}, err
+#   + }
+#   + 
+#   + func (g *GivebackMarks) Record(context.Context, []GivebackMark) error { return errors.New("a218: not implemented") }
+#   + 
+#   + func (g *GivebackMarks) Close() error { return g.db.Close() }
+#   +++ internal/exitpolicy/a218_stub.go
+#   + package exitpolicy
+#   + 
+#   + import "errors"
+#   + 
+#   + // a218 3.1 (B) — 선언만. 스크래치 사본 전용.
+#   + func ScaledPrice(string, string) (string, error) { return "", errors.New("a218: not implemented") }
+$ go test -count=1 -tags tossos_testseams -v -run "TestA218|TestSchemaTablesAndColumns|TestA217MigrationV36ToV37" ./internal/app/engine ./internal/journal ./internal/config ./internal/exitpolicy
+    a218_admitted_floor_breach_test.go:103: stop below the stored baseline 90 was not armed in the same cycle: requests=[]
+--- FAIL: TestA218BreachedStoredStopIsArmedInTheAdmittedFloorCycle (0.52s)
+    a218_admitted_floor_breach_test.go:133: stop below the stored baseline was not armed in the same cycle: requests=0
+--- FAIL: TestA218BreachedStoredStopClearsThePendingProposalInTheSameCycle (0.49s)
+    a218_admitted_floor_breach_test.go:157: stop below the stored baseline was not armed in the same cycle: requests=0
+--- FAIL: TestA218FitCheckKeepsTheAdmittedValueWhenTheFloorIsDropped (0.51s)
+    a218_trailing_floor_internal_test.go:90: the walks never armed the floor — the property was checked on an empty sample
+--- FAIL: TestA218FloorStaysBelowTheQuoteAndNeverFalls (0.00s)
+    a218_trailing_floor_internal_test.go:99: positive control: baseline = 68000, want 72100 × 0.98 = 70658
+--- FAIL: TestA218OnlyAToggledKRJudgementTakesTheFloor (0.00s)
+--- PASS: TestA218AnUnpricedBreakEvenIsRefusedAsBefore (0.47s)
+--- PASS: TestA218FitCheckComparesThePreFloorValue (1.29s)
+    --- PASS: TestA218FitCheckComparesThePreFloorValue/a218_only:_lock_above_the_stored_baseline_stays_refused_under_the_floor (0.43s)
+    --- PASS: TestA218FitCheckComparesThePreFloorValue/a150_and_a218:_compare_against_the_admitted_value (0.85s)
+--- PASS: TestA218RevertKeepsTheAdmittedFloorAndItsFence (0.44s)
+    a218_trailing_floor_internal_test.go:220: baseline = 95 err=<nil>, want the cost-inclusive break-even 100.50200803212851
+--- FAIL: TestA218EngineEntryProtectionStaysMatchedAfterTheFloor (0.45s)
+--- PASS: TestA218AdmittedOnlyBreachStillWaitsOneCycle (0.45s)
+    a218_trailing_floor_internal_test.go:264: floor cycle over a moved row: <nil>
+--- FAIL: TestA218FloorCycleMeetsTheFenceWhenTheRowMoved (0.40s)
+    a218_trailing_floor_internal_test.go:291: a failed write was remembered or not logged: memory=0 logs=""
+--- FAIL: TestA218GivebackMemoryIsCommittedOnlyAndPruned (0.53s)
+    a218_trailing_floor_internal_test.go:355: ObserveOnce must end settleUnobserved → recordGivebackMarks → return, got reportSourceAge → settleUnobserved
+--- FAIL: TestA218GivebackRecordingRunsAfterTheCycleSettles (0.01s)
+--- PASS: TestA218OffJudgementsMatchTheHeadGolden (1.38s)
+    a218_trailing_floor_test.go:92: +1.20% baseline = 68000, want 70351.40562248995 (err=<nil>)
+--- FAIL: TestA218TriggerBoundaryRaisesToTheBreakEven (0.30s)
+    a218_trailing_floor_test.go:111: baseline = 60000 places=0, want 70658 and no sale
+    a218_trailing_floor_test.go:111: baseline = 60000 places=0, want 70658 and no sale
+--- FAIL: TestA218FloorTracksTheStoredHighWater (0.93s)
+    --- FAIL: TestA218FloorTracksTheStoredHighWater/quote_2.9_pct_up (0.30s)
+    --- FAIL: TestA218FloorTracksTheStoredHighWater/quote_below_the_trigger (0.31s)
+    --- PASS: TestA218FloorTracksTheStoredHighWater/floor_at_or_above_the_quote (0.32s)
+    a218_trailing_floor_test.go:122: floor cycle: baseline=60000 err=<nil>
+--- FAIL: TestA218BreachOfTheCommittedFloorSellsInTheSameCycle (0.31s)
+    a218_trailing_floor_test.go:145: next quiet cycle: {Deferred:false Observed:1 Judged:1 Proposed:0 Opened:0 Unmanaged:0 Escalated:false Unobserved:0 Err:<nil>} places=1 baseline=71750, want the floor 71892.8 committed
+--- FAIL: TestA218RungPromotionArmsWithoutTheFloorThenTheFloorCommits (0.37s)
+--- PASS: TestA218ProtectiveProposalCycleIsJudgedAsOff (0.73s)
+--- PASS: TestA218RatchetBreakevenStageCommitsWithoutTheFloor (0.37s)
+    a218_trailing_floor_test.go:212: OFF quarantined=true (evidence3 N2)
+--- PASS: TestA218RatchetPartialCrossingMatchesOff (0.73s)
+    a218_trailing_floor_test.go:232: HALF_RISK baseline = 69000, want 70351.40562248995 (err=<nil>)
+--- FAIL: TestA218RatchetHalfRiskAndPartialLockTakeTheFloor (0.35s)
+    a218_trailing_floor_test.go:261: floor before REAPPLY = 9500, want 10050.20080321285 (err=<nil>)
+--- FAIL: TestA218ReapplyKeepsTheCommittedFloor (0.34s)
+    a218_trailing_floor_test.go:336: SQL logic error: no such table: exit_giveback_marks (1)
+--- FAIL: TestA218GivebackMarksRecordEachFirstCrossingOnce (0.34s)
+    a218_trailing_floor_test.go:379: judgement moved by the failure: {PositionID:pos-656a6843ea765d207357d3a4 PolicyKind:RATCHET PolicyID:RATCHET LifecycleGeneration:1 LifecycleVersion:0 PolicyIdentity:{ID:RATCHET Version:1.0.0 Digest:sha256:e466b80c94435f8b737eeaf8458d2ffb70ec82d6407f0e6ed93c8dafa2a3f032} PositionGeneration:1 SnapshotStatus:EVALUATED Snapshot:{Snapshot:0x2cada24ff500 UnknownReason: Stale:false StaleReason:} EntryPrice:70000 InitialStop:60000 InitialRisk:10000 Baseline:60000 HighWater:72500 RatchetLevel:NONE ActiveRung:-1 TakenRatioTotal:0 PendingAction: PendingLevel: PendingIntentID: Completed:false UpdatedAt:2026-03-30T01:00:03Z}
+    a218_trailing_floor_test.go:379: judgement moved by the failure: {PositionID:pos-656a6843ea765d207357d3a4 PolicyKind:RATCHET PolicyID:RATCHET LifecycleGeneration:1 LifecycleVersion:0 PolicyIdentity:{ID:RATCHET Version:1.0.0 Digest:sha256:e466b80c94435f8b737eeaf8458d2ffb70ec82d6407f0e6ed93c8dafa2a3f032} PositionGeneration:1 SnapshotStatus:EVALUATED Snapshot:{Snapshot:0x2cada22e8a80 UnknownReason: Stale:false StaleReason:} EntryPrice:70000 InitialStop:60000 InitialRisk:10000 Baseline:60000 HighWater:72500 RatchetLevel:NONE ActiveRung:-1 TakenRatioTotal:0 PendingAction: PendingLevel: PendingIntentID: Completed:false UpdatedAt:2026-03-30T01:00:03Z}
+--- FAIL: TestA218GivebackFailureDoesNotTouchTheJudgement (0.68s)
+    --- FAIL: TestA218GivebackFailureDoesNotTouchTheJudgement/panic (0.38s)
+    --- FAIL: TestA218GivebackFailureDoesNotTouchTheJudgement/closed (0.30s)
+    a218_trailing_floor_test.go:395: SQL logic error: no such table: exit_giveback_marks (1)
+--- FAIL: TestA218GivebackMarksNothingWhenOff (0.34s)
+    a218_trailing_floor_test.go:421: TrailingFloor=false handle=false log=false, want the loaded true and a handle only when on
+    a218_trailing_floor_test.go:421: TrailingFloor=true handle=false log=false, want the loaded false and a handle only when on
+--- FAIL: TestA218TheProductionAssemblyReadsTheLoadedToggleAndOwnsTheHandle (0.67s)
+    --- FAIL: TestA218TheProductionAssemblyReadsTheLoadedToggleAndOwnsTheHandle/loaded=true (0.36s)
+    --- FAIL: TestA218TheProductionAssemblyReadsTheLoadedToggleAndOwnsTheHandle/loaded=false (0.31s)
+    a218_trailing_floor_test.go:469: start 1 loaded the toggle as false, want true
+--- FAIL: TestA218StartupAuditsTheLoadedTrailingFloorToggle (0.35s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	13.782s
+--- PASS: TestA217MigrationV36ToV37AddsOnlyTheCompanionTable (0.45s)
+    a218_giveback_test.go:73: Open at schema v38: journal: migration ended at version 37, want 38
+        the journal was backed up before the migration started: /tmp/TestA218MigrationV37ToV38AddsOnlyTheMarksTable1685614886/001/journal.db.v37-pre-v38.20260330T003000Z.bak
+        to restore: stop every engine/tossctl process, move /tmp/TestA218MigrationV37ToV38AddsOnlyTheMarksTable1685614886/001/journal.db and its -wal/-shm files aside (do not delete them), copy the backup into place as /tmp/TestA218MigrationV37ToV38AddsOnlyTheMarksTable1685614886/001/journal.db, chmod 600 it, and run the build that wrote that schema version. Reconcile open orders against the broker before enabling entries — the full procedure is in internal/journal/backup.go
+--- FAIL: TestA218MigrationV37ToV38AddsOnlyTheMarksTable (0.41s)
+    a218_giveback_test.go:102: a218: not implemented
+--- FAIL: TestA218GivebackMarksKeepTheFirstCrossingPerGeneration (0.34s)
+    a218_giveback_test.go:132: SQL logic error: no such table: exit_giveback_marks (1)
+--- FAIL: TestA218GivebackWriterGivesUpQuicklyOnABusyJournal (0.28s)
+    a218_giveback_test.go:165: judgement-side write after the panic: err=SQL logic error: no such table: exit_giveback_marks (1) after 55.604µs
+--- FAIL: TestA218GivebackPanicRollsBackAndReleasesTheLock (0.32s)
+    schema_test.go:194: tables = [alert_outbox attempt_transitions campaign_commands campaign_events campaign_legs campaign_order_watermarks decisions entry_decision_observations execution_corrections exit_events exit_snapshot_quarantines exit_states fill_events fill_snapshots flatten_sagas flatten_steps intents legacy_fill_event_bindings lineage_edges mutation_attempts operating_modes position_adjustments position_adoptions position_campaign_claims position_campaigns position_policy_events position_policy_lifecycles position_policy_reapply_events position_projection_versions positions protection_mutation_attempts protection_sagas reconcile_states risk_bucket_broker_zero_observations risk_bucket_entry_loss_lock_events risk_bucket_entry_loss_lock_releases risk_bucket_entry_loss_locks risk_bucket_events risk_bucket_fill_actual_evidence risk_bucket_fill_allocations risk_bucket_fill_allocations_v22 risk_bucket_fills risk_bucket_fills_v22 risk_bucket_final_decisions risk_bucket_latch_releases risk_bucket_order_reservations risk_bucket_orders risk_bucket_orders_v22 risk_bucket_owner_release_receipts risk_bucket_owners risk_bucket_policies risk_bucket_policy_records risk_bucket_reservations risk_bucket_scope_latches risk_bucket_snapshots risk_bucket_state_snapshots risk_reservations schema_meta scoped_execution_corrections scoped_fill_snapshots scoped_lineage_edges spent_nonces strategy_attempt_lineage strategy_attempt_refusals strategy_decision_lineage strategy_dispatch_leases strategy_dispatch_market_authorities strategy_dispatch_outcomes strategy_dispatch_owner_current strategy_dispatch_owner_epochs strategy_execution_lineage strategy_first_leg_bindings strategy_lane_latch_recoveries strategy_lane_latches strategy_weekly_first_leg_bindings strategy_weekly_market_reservations strategy_weekly_reservation_lifecycle_receipts strategy_weekly_reservation_receipts strategy_weekly_reservation_scopes trade_outcomes], want [alert_outbox attempt_transitions campaign_commands campaign_events campaign_legs campaign_order_watermarks decisions entry_decision_observations execution_corrections exit_events exit_giveback_marks exit_snapshot_quarantines exit_states fill_events fill_snapshots flatten_sagas flatten_steps intents legacy_fill_event_bindings lineage_edges mutation_attempts operating_modes position_adjustments position_adoptions position_campaign_claims position_campaigns position_policy_events position_policy_lifecycles position_policy_reapply_events position_projection_versions positions protection_mutation_attempts protection_sagas reconcile_states risk_bucket_broker_zero_observations risk_bucket_entry_loss_lock_events risk_bucket_entry_loss_lock_releases risk_bucket_entry_loss_locks risk_bucket_events risk_bucket_fill_actual_evidence risk_bucket_fill_allocations risk_bucket_fill_allocations_v22 risk_bucket_fills risk_bucket_fills_v22 risk_bucket_final_decisions risk_bucket_latch_releases risk_bucket_order_reservations risk_bucket_orders risk_bucket_orders_v22 risk_bucket_owner_release_receipts risk_bucket_owners risk_bucket_policies risk_bucket_policy_records risk_bucket_reservations risk_bucket_scope_latches risk_bucket_snapshots risk_bucket_state_snapshots risk_reservations schema_meta scoped_execution_corrections scoped_fill_snapshots scoped_lineage_edges spent_nonces strategy_attempt_lineage strategy_attempt_refusals strategy_decision_lineage strategy_dispatch_leases strategy_dispatch_market_authorities strategy_dispatch_outcomes strategy_dispatch_owner_current strategy_dispatch_owner_epochs strategy_execution_lineage strategy_first_leg_bindings strategy_lane_latch_recoveries strategy_lane_latches strategy_weekly_first_leg_bindings strategy_weekly_market_reservations strategy_weekly_reservation_lifecycle_receipts strategy_weekly_reservation_receipts strategy_weekly_reservation_scopes trade_outcomes]
+--- FAIL: TestSchemaTablesAndColumns (0.34s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/journal	2.171s
+    a218_trailing_floor_test.go:34: ExitTrailingFloor = false, want true
+    a218_trailing_floor_test.go:34: ExitTrailingFloor = false, want true
+--- FAIL: TestA218TheTrailingFloorToggleDefaultsOff (0.00s)
+    --- PASS: TestA218TheTrailingFloorToggleDefaultsOff/no_engine_block (0.00s)
+    --- PASS: TestA218TheTrailingFloorToggleDefaultsOff/no_key (0.00s)
+    --- PASS: TestA218TheTrailingFloorToggleDefaultsOff/explicit_false (0.00s)
+    --- FAIL: TestA218TheTrailingFloorToggleDefaultsOff/explicit_true (0.00s)
+    --- FAIL: TestA218TheTrailingFloorToggleDefaultsOff/true_without_automation_gate (0.00s)
+    a218_trailing_floor_test.go:54: after the console save: toggle=false policy=COMMON_LADDER_HYBRID_50
+--- FAIL: TestA218SavingTheCommonExitPolicyKeepsTheToggle (0.00s)
+--- PASS: TestA218AnOffToggleLeavesConfigShowByteIdentical (0.00s)
+    a218_trailing_floor_test.go:84: the published schema does not declare engine.exit_trailing_floor
+--- FAIL: TestA218ThePublishedSchemaDeclaresTheToggleOffByDefault (0.00s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/config	0.007s
+    a218_scaled_price_test.go:16: ScaledPrice(72100, 0.98) = "", a218: not implemented; want "70658"
+    a218_scaled_price_test.go:16: ScaledPrice(70000, 1.012) = "", a218: not implemented; want "70840"
+    a218_scaled_price_test.go:16: ScaledPrice(73360, 0.98) = "", a218: not implemented; want "71892.8"
+    a218_scaled_price_test.go:16: ScaledPrice(70351.40562248995, 1) = "", a218: not implemented; want "70351.40562248995"
+    a218_scaled_price_test.go:16: ScaledPrice(100.50, 1) = "", a218: not implemented; want "100.5"
+--- FAIL: TestA218ScaledPriceRendersLikeTheEvaluator (0.00s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy	0.005s
+FAIL
+rc=1
+
+## (B) 통과한 시험 — 이유(설계상 RED 아님)
+#  TestA218OffJudgementsMatchTheHeadGolden: 골든 = HEAD 출력(시험 1 — OFF 고정).
+#  TestA218AnUnpricedBreakEvenIsRefusedAsBefore · TestA218AdmittedOnlyBreachStillWaitsOneCycle · TestA218FitCheckComparesThePreFloorValue: 기존 동작 고정(하한 없이도 참 — 하한이 생긴 뒤 그 동작이 안 바뀜을 잼; 변이 원장이 결함 주입으로 RED 를 냄).
+#  TestA218ProtectiveProposalCycleIsJudgedAsOff · TestA218RatchetBreakevenStageCommitsWithoutTheFloor · TestA218RatchetPartialCrossingMatchesOff · TestA218RevertKeepsTheAdmittedFloorAndItsFence: D3 의 결과가 「OFF 와 같음」 이라 하한 부재에서도 참 — D3 를 빼는 변이가 RED 를 냄(4.1).
+#  TestA218AnOffToggleLeavesConfigShowByteIdentical · TestA217MigrationV36ToV37AddsOnlyTheCompanionTable: 꺼짐 바이트 무변 · v37 단계 버전 단언(상수 항만 뺌).

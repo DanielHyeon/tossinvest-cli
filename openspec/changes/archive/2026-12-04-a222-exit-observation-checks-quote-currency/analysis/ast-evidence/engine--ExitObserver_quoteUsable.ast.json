@@ -1,0 +1,87 @@
+{
+  "file": "internal/app/engine/exitloop.go",
+  "source_sha256": "4d7dd7832ada25a3b93ca0620f0791c038a3b9abe2898f63d5ecfa0d247cd95d",
+  "package": "engine",
+  "function": "quoteUsable",
+  "receiver": "ExitObserver",
+  "signature": "ExitObserver.quoteUsable(params=1, results=1)",
+  "start": {
+    "line": 1265,
+    "column": 1
+  },
+  "end": {
+    "line": 1274,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 1270,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 1271,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 1273,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 1269,
+        "column": 9
+      },
+      "text": "o.clk.Now"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1270,
+        "column": 5
+      },
+      "text": "Before"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1270,
+        "column": 5
+      },
+      "text": "now.UTC"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1273,
+        "column": 9
+      },
+      "text": "clock.LeaseElapsed"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 1269,
+        "column": 2
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

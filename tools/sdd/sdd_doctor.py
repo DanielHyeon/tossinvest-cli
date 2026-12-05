@@ -16,10 +16,8 @@ TOOLS = {
     "rtk": ("rtk", "--version"),
     "openspec": ("openspec", "--version"),
     "codegraph": ("codegraph", "--version"),
-    "codegraphcontext": ("codegraphcontext", "--help"),
     "create-context-graph": ("create-context-graph", "--version"),
     "ast-grep": ("ast-grep", "--version"),
-    "gbrain": ("gbrain", "--version"),
     "docker": ("docker", "--version"),
 }
 FILES = (
@@ -29,8 +27,6 @@ FILES = (
     ".claude/settings.json",
     ".githooks/pre-commit",
     ".githooks/post-commit",
-    ".gbrain-source",
-    "tools/sdd/gbrain_project.py",
     "tools/sdd-history/refresh_indexes.py",
 )
 

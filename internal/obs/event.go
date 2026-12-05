@@ -209,12 +209,19 @@ const (
 	// EventExitObservationOutage 가 critical 로 알림. 로그 줄은 SeverityOf 를 싣으므로 여기서 critical 타입을 쓰면
 	// 연속 시작 한 줄이 critical 표지를 닮.
 	EventExitPositionUnobserved EventType = "exit.position_unobserved"
+	// EventExitQuoteCurrencyMismatch 는 포지션 시장과 다른 알려진 통화(KRW · USD) 꼬리표가 붙었지만 숫자 규모가 맞아 그대로 판정한
+	// 시세의 경고 줄임(a222 — 포지션별 연속 구간마다 한 번). Normal — 등급표에 넣지 않음: 판정은 계속되므로 보호 상실이 아니고,
+	// 꼬리표 결함의 표지일 뿐임. 규모까지 엇갈린 시세는 판정하지 않고 EventExitPositionUnobserved(원인 quote_currency_mismatch)로 감.
+	EventExitQuoteCurrencyMismatch EventType = "exit.quote_currency_mismatch"
 	// EventExitSourceAge 는 판정된 포지션의 체결 나이 구간이 바뀐 순간의 줄임(a163 — 받은 시각 − 브로커 데이터 시각).
 	// Normal — 등급표에 넣지 않음: 보고이지 경보가 아니고, 판정은 이 값과 무관하게 받은 시각 기준으로 돎. 보고 토글이 켜졌을 때만 남.
 	EventExitSourceAge EventType = "exit.source_age"
 	// EventExitSourceMissing 은 브로커 데이터 시각이 없거나 해독할 수 없는 관측의 일반 등급 알림임(a163 H4).
 	// Normal — critical 로 올리면 outbox 기록 실패가 진입 래치 · 모드 강화를 부름(보고 전용 신호가 진입을 막는 길, H2).
 	EventExitSourceMissing EventType = "exit.source_missing"
+	// EventExitGivebackMarkFailed 는 a218 눌림 기록(정보성 동반 표) 쓰기의 실패 · 거둔 패닉 줄임. Normal — 등급표에 넣지 않음:
+	// 기록은 판정 · 발의와 무관하고(다음 주기에 다시 시도), 가격 · 수량은 싣지 않음.
+	EventExitGivebackMarkFailed EventType = "exit.giveback_mark_failed"
 	// EventExitJudgementRefused is an evaluation that could not run at all — an
 	// invariant violation in the stored state, or a price the policy cannot use
 	// (exitpolicy.ErrRefused). CRITICAL, and distinct from "nothing to do": the
@@ -255,6 +262,9 @@ const (
 	// gateway declined to submit. CRITICAL — the protection the policy asked for
 	// did not happen.
 	EventExitProposalRefused EventType = "exit.proposal_refused"
+	// EventExitProposalUnblocked 는 해제된 청산 발의가 이어진 뒤 그 포지션의 청산 제출이 브로커에 수용 확정된 사실임(a207 D6).
+	// Normal — 막힘의 경보는 거절 critical(EventExitProposalRefused)이 이미 했고, 이것은 풀렸다는 말 하나임.
+	EventExitProposalUnblocked EventType = "exit.proposal_unblocked"
 	// EventExitProposalCapped is a liquidation bounded by the RECONCILE confirmed
 	// floor, with the remainder left pending (exit-policy: 캡 발생은 알림된다).
 	// Normal: part of the exit did go, and the remainder re-proposes itself.

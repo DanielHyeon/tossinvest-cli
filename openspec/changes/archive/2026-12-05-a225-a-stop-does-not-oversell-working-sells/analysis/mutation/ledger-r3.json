@@ -1,0 +1,45 @@
+{
+ "head": "3edf89c6a7fb436978394b8af8b04cbff2809584",
+ "run": "^(TestA225|TestA087SubmitUsesOneChoice|TestA092ExitObserverGetsRecordOnly|TestA197|TestA129|TestA091|TestA221)",
+ "skip": "^TestA225EvidenceOpsQueries$",
+ "packages": [
+  "./internal/app/engine/"
+ ],
+ "mutants": [
+  {
+   "id": "R1",
+   "mutation": "리뷰 r1 P1-1 — a225 줄을 대기열 대신 동기로 씀(submit 안 · Place 앞)",
+   "file": "internal/app/engine/a225_sellable_cap.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA225TheSubmitPathLinesAreWrittenAfterThePlace"
+   ],
+   "evidence": [
+    "a225_sellable_cap_test.go:664: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>",
+    "a225_sellable_cap_test.go:672: cycle placed=[005930 sell x6] rejected_total=1 reads_total=1 err=<nil>",
+    "a225_sellable_cap_test.go:674: places in this cycle when the a225_sellable_cap line was written = 0, want 1 (the stop goes out before the line)",
+    "a225_sellable_cap_test.go:664: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>",
+    "a225_sellable_cap_test.go:672: cycle placed=[005930 sell x10] rejected_total=2 reads_total=2 err=<nil>",
+    "a225_sellable_cap_test.go:674: places in this cycle when the a225_sellable_expired line was written = 0, want 1 (the stop goes out before the line)"
+   ]
+  },
+  {
+   "id": "R2",
+   "mutation": "리뷰 r1 P2-1 — 줄 쓰기의 recover 삭제",
+   "file": "internal/app/engine/a225_sellable_cap.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA225APanickingSinkDoesNotStopTheStop",
+    "TestA225APanickingSinkStaysInsideTheStage"
+   ],
+   "evidence": [
+    "a225_sellable_cap_test.go:692: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>",
+    "a225_sellable_cap_test.go:639: panic escaped ObserveOnce: a129: the log sink panicked (places this cycle = 1)",
+    "a225_sellable_cap_test.go:692: cycle placed=[005930 sell x10] rejected_total=1 reads_total=1 err=<nil>",
+    "a225_sellable_cap_test.go:639: panic escaped ObserveOnce: a129: the log sink panicked (places this cycle = 1)",
+    "a225_sellable_cap_test.go:639: panic escaped ObserveOnce: a129: the log sink panicked (places this cycle = 1)",
+    "a225_sellable_cap_test.go:639: panic escaped ObserveOnce: a129: the log sink panicked (places this cycle = 1)"
+   ]
+  }
+ ]
+}

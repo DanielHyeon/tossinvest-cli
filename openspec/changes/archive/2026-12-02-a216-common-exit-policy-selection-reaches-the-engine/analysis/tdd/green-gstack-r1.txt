@@ -1,0 +1,11 @@
+# a216 gstack 리뷰 처분 반영 뒤 — 선택 패키지 시험 · lint · validate · check_analysis (2026-12-02T18:30:04+09:00)
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/console	71.962s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/optimization	4.121s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/config	0.033s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/positionpolicy	0.002s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/positionpolicyrpc	0.011s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	402.964s
+rc=0
+make lint rc=0 (gofmt · go vet ./... · go vet -tags tossos_testseams ./...)
+openspec validate --strict: valid
+check_analysis: required 8 · evidence complete or diff-proven exempt

@@ -1,0 +1,41 @@
+source GOROOT: /usr/local/go (root 755)
+== control (사본 그대로): daniel 755 /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/a213/go-copy
+   go on PATH: /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/a213/go-copy/bin/go, go env GOROOT: /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/a213/go-copy
+--- PASS: TestRealGoExecutionSnapshotRunsUnderSanitizedEnvironment (14.48s)
+--- PASS: TestTrimpathBuiltCollectorCompletesOfflineIdentityPreflightBeforeReader (54.22s)
+--- PASS: TestTrimpathBuiltCollectorProcessHoldsBeforeExternalReadOnMissingCache (56.81s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a112-mb-us-source	125.513s
+   rc=0
+== root g+w: daniel 775 /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/a213/go-copy
+   go on PATH: /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/a213/go-copy/bin/go, go env GOROOT: /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/a213/go-copy
+    main_test.go:717: selected Go distribution root is unsafe
+--- FAIL: TestRealGoExecutionSnapshotRunsUnderSanitizedEnvironment (0.05s)
+    main_test.go:1023: selected Go distribution root is unsafe
+--- FAIL: TestTrimpathBuiltCollectorCompletesOfflineIdentityPreflightBeforeReader (0.07s)
+    main_test.go:1070: selected Go distribution root is unsafe
+--- FAIL: TestTrimpathBuiltCollectorProcessHoldsBeforeExternalReadOnMissingCache (0.06s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a112-mb-us-source	0.186s
+FAIL
+   rc=1
+== after chmod -R go-w: daniel 755 /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/a213/go-copy
+   go on PATH: /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/a213/go-copy/bin/go, go env GOROOT: /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/a213/go-copy
+--- PASS: TestRealGoExecutionSnapshotRunsUnderSanitizedEnvironment (14.60s)
+--- PASS: TestTrimpathBuiltCollectorCompletesOfflineIdentityPreflightBeforeReader (53.93s)
+--- PASS: TestTrimpathBuiltCollectorProcessHoldsBeforeExternalReadOnMissingCache (54.86s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a112-mb-us-source	123.406s
+   rc=0
+== subdir src o+w: daniel 755 /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/a213/go-copy
+   go on PATH: /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/a213/go-copy/bin/go, go env GOROOT: /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bdaf-873fdfb91f01/scratchpad/a213/go-copy
+    main_test.go:717: selected Go distribution contains unsafe directory
+--- FAIL: TestRealGoExecutionSnapshotRunsUnderSanitizedEnvironment (0.08s)
+    main_test.go:1023: selected Go distribution contains unsafe directory
+--- FAIL: TestTrimpathBuiltCollectorCompletesOfflineIdentityPreflightBeforeReader (0.08s)
+    main_test.go:1070: selected Go distribution contains unsafe directory
+--- FAIL: TestTrimpathBuiltCollectorProcessHoldsBeforeExternalReadOnMissingCache (0.09s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a112-mb-us-source	0.260s
+FAIL
+   rc=1

@@ -1,0 +1,38 @@
+{
+ "label": "A-absent-history",
+ "banner": [],
+ "card": "기본값\n기존 RATCHET 유지\n콘솔 선택 · Desired\n콘솔에서 선택한 적 없음 — 이력에 이 키 없음(처음이거나 공통 정책 없는 버전으로 되돌린 뒤)\n다음 기동 값(config)\n하이브리드 50 · COMMON_LADDER_HYBRID_50\n실행 중 엔진 값 · Effective\n기존 RATCHET 유지\n단위\n해당 없음\n적용\n신규 포지션만\n안전 방향\n상황별 위험 확인 필요\nOwner\n기술 정보\n출처",
+ "notices": [
+  "다음 엔진 기동부터 적용 — 사람의 재기동뿐 아니라 자동 재시작·이미지 배포도 기동이다. 엔진 정지 동안 손절 없음, 사람이 재기동한다면 두 시장 닫힌 창에서."
+ ],
+ "noticeListRole": [
+  null
+ ],
+ "floorOnly": [
+  "편입 floor-only(다음 기동 값 기준): floor-only 유효 — 새 편입은 부분익절 없이 COMMON_LADDER_HYBRID_50 의 보호선 사본을 씀"
+ ],
+ "buttons": [
+  {
+   "option": "COMMON_LADDER_BALANCED",
+   "disabled": false,
+   "label": "이 preset 선택 · 미리보기",
+   "describedby": null,
+   "reason": null
+  },
+  {
+   "option": "COMMON_LADDER_RUNNER",
+   "disabled": false,
+   "label": "이 preset 선택 · 미리보기",
+   "describedby": null,
+   "reason": null
+  },
+  {
+   "option": "COMMON_LADDER_HYBRID_50",
+   "disabled": false,
+   "label": "다음 기동 값 — 콘솔 선택과 맞추기 위해 적용",
+   "describedby": null,
+   "reason": null
+  }
+ ],
+ "errors": []
+}

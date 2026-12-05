@@ -1,0 +1,66 @@
+{
+ "head": "cc5031ce7689d843fae01730f9f99c141c3aed46",
+ "run": "^(TestA221|TestABreachDisplacesAnOutstandingTakeProfit|TestA220OneRCrossingKeepsJudging|TestA218OffJudgementsMatchTheHeadGolden|TestA163|TestA090|TestA094|TestA084|TestA198)",
+ "packages": [
+  "./internal/app/engine/",
+  "./internal/journal/"
+ ],
+ "mutants": [
+  {
+   "id": "M13",
+   "mutation": "다시 읽기의 세대(InstanceSeq) 비교 삭제",
+   "file": "internal/app/engine/exit_after_clear.go",
+   "verdict": "SURVIVED",
+   "failed_tests": [],
+   "evidence": []
+  },
+  {
+   "id": "M14",
+   "mutation": "재확인의 「취소한 매도가 아직 목록에 있음」 판정 삭제",
+   "file": "internal/app/engine/exit_after_clear.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA221ACancelledSellStillWorkingKeepsTheHold"
+   ],
+   "evidence": [
+    "a221_reread_guards_test.go:61: fixture: cancels = 2, want the other intent's sell cancelled"
+   ]
+  },
+  {
+   "id": "M15",
+   "mutation": "재확인의 「첫 읽기에 없던 주문」 판정 삭제",
+   "file": "internal/app/engine/exit_after_clear.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA221AnOrderAfterTheFirstReadKeepsTheHold"
+   ],
+   "evidence": [
+    "a221_reread_guards_test.go:36: fixture: cancels = 1 unsettled calls = 3 live = [{O-a094-3 a221-after-read acct-exit kr 2026-03-30 005930 SELL 1 73000 KRW} {O-sell-5 exit_e0e97bb3fd7551f503b597dc306be991385cd9f991b6c6623dfbe254f10ef4ff acct-exit kr 2026-03-30 005930 SELL 10 69000 KRW}] err = <nil> — want the take-profit cancelled and the new sell working"
+   ]
+  },
+  {
+   "id": "M16",
+   "mutation": "다시 읽기의 활성 격리 무산 삭제",
+   "file": "internal/app/engine/exit_after_clear.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA221AQuarantineAfterTheHoldStopsTheReJudgement"
+   ],
+   "evidence": [
+    "a221_reread_guards_test.go:95: c2 placed = [035720 SELL x10 005930 SELL x10] rows = [hold stop] err = <nil>, want only the other stop, one hold and no error"
+   ]
+  },
+  {
+   "id": "M18",
+   "mutation": "재판정 오류를 cycle.Err 로 올리지 않음",
+   "file": "internal/app/engine/exit_after_clear.go",
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA221AReJudgementErrorIsTheCycleError"
+   ],
+   "evidence": [
+    "a221_reread_guards_test.go:137: c2 err = nil, want the re-judgement's working-order read failure (placed [035720 SELL x10] rows [hold])"
+   ]
+  }
+ ]
+}

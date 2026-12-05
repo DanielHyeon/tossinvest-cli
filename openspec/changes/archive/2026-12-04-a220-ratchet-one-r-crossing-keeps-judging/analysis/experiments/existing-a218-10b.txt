@@ -1,0 +1,5 @@
+=== RUN   TestA218RatchetPartialCrossingMatchesOff
+    a218_trailing_floor_test.go:212: OFF quarantined=true (evidence3 N2)
+--- PASS: TestA218RatchetPartialCrossingMatchesOff (0.84s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	0.844s

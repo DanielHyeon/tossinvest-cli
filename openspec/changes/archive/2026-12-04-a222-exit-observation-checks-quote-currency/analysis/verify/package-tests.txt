@@ -1,0 +1,18 @@
+# a222 4.3 — 영향 패키지 전체 시험(Go 코드 = b627e00b0 + a222_quote_currency_test.go gofmt 주석 정렬 1 줄, 커밋 전). GOFLAGS 없음, rtk proxy 원문
+# 무태그: rtk proxy go test -count=1 -timeout 45m ./internal/app/engine/ ./cmd/tossctl/ ./internal/position/ ./internal/official/ ./internal/enginewatch/ ./internal/obs/
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	989.969s
+ok  	github.com/JungHoonGhae/tossinvest-cli/cmd/tossctl	104.166s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/position	0.034s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/official	5.475s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/enginewatch	0.015s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/obs	57.748s
+rc=0
+
+# 태그: rtk proxy go test -count=1 -timeout 45m -tags tossos_testseams (같은 6 패키지)
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	1304.602s
+ok  	github.com/JungHoonGhae/tossinvest-cli/cmd/tossctl	127.177s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/position	0.034s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/official	6.909s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/enginewatch	0.014s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/obs	77.073s
+rc=0

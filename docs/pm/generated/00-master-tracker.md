@@ -14,7 +14,16 @@
     - STORY-TOS-a122 — Keep the Function Logic Map gate answerable after a merge [archived] → `a122-the-logic-map-gate-outlives-a-merge`
     - STORY-TOS-a123 — An empty window is derived, not declared [archived] → `a123-an-empty-window-is-derived-not-declared`
     - STORY-TOS-a125 — a063 is judged against its own base like every change [archived] → `a125-the-a063-exception-retires`
-    - STORY-TOS-a180 — Claude 세션 저장 훅 수리 — 어느 작업 폴더에서도 돌고 도구 호출을 막지 않음 [in_progress] → `a180-claude-session-save-hook-repair`
+    - STORY-TOS-a180 — Claude 세션 저장 훅 수리 — 어느 작업 폴더에서도 돌고 도구 호출을 막지 않음 [archived] → `a180-claude-session-save-hook-repair`
+    - STORY-TOS-a190 — 완료 게이트 11단계가 닫는 change 는 strict 로, 저장소 전체는 오류만 보고 판정할 수 없는 validate 는 실패로 친다 [archived] → `a190-the-completion-gate-validates-the-closing-change-strictly`
+    - STORY-TOS-a202 — 완료 게이트를 흔드는 기존 시험 2건(TestChildLockAndCrash · TestTheReplacedReaderIsClosed)이 자기 대상과 경합하지 않는다 [archived] → `a202-two-gate-tests-stop-racing-their-subject`
+    - STORY-TOS-a210 — 시험 바이너리가 운영 audit(~/.local/share/tossos/audit.log)에 쓰지 않는다 — cmd/tossctl · 엔진 시험의 데이터 · 설정 기본 경로는 상자 안에 갇힌다 [archived] → `a210-engine-tests-stop-writing-the-live-audit-log`
+    - STORY-TOS-a212 — TossOS 도구가 공유 CodeGraphContext DB 에 쓰지 않는다 — cgc 명령은 TOSSOS_CGC_ENABLED=1 일 때만, CGC 는 선택 계층 [archived] → `a212-cgc-writes-off`
+    - STORY-TOS-a213 — main CI 가 초록이 된다 — sdd-checks 는 Python 3.12, a112 시험은 전체 이력 checkout · 모듈 전부 받은 캐시 · root 소유 쓰기 금지 Go 사본으로 돈다(가드 · 시험 불변) [archived] → `a213-ci-green`
+    - STORY-TOS-a214 — GBrain 을 TossOS 개발 도구에서 제거한다 — sdd-sync · doctor · sdd-check · 게이트 ⑥ 이 GBrain 을 호출 · 요구 · 경고하지 않는다(데이터 · 전역 설치 무접촉) [archived] → `a214-gbrain-removal`
+    - STORY-TOS-a227 — Gortex v0.64.12 를 격리 설치해 CodeGraphContext 빈 슬롯(관련 문맥 · 누락 후보)을 채울 가치가 있는지 사전 등록 기준으로 잰다 [archived] → `a227-gortex-isolated-trial`
+    - STORY-TOS-a228 — CodeGraphContext 를 TossOS SDD 에서 은퇴시킨다 — 정본 지시 · 문서 · 도구에서 CGC 단계 · TOSSOS_CGC_ENABLED 갈래 삭제 [archived] → `a228-retire-codegraphcontext`
+    - STORY-TOS-a229 — filldetect 실 SSE 시험(TestListenConsumesALiveSSEStream)이 넷째 프레임 관측(Events >= 4)까지 기다린 뒤 Ignored 를 단언한다 [archived] → `a229-filldetect-live-sse-waits-for-ignored`
 - EPIC-TOS-005 — Secure delivery and engineering operations [active]
   - FEAT-TOS-007 — Secure remote access and signed releases [active]
     - STORY-TOS-031 — Enable trusted-network VPN console access [archived] → `enable-vpn-console-access`
@@ -39,12 +48,13 @@
     - STORY-TOS-009 — Reopen conditional verification chains correctly [archived] → `verify-reopens-conditional-chain`
     - STORY-TOS-010 — Verify the exact object a mutation plan will change [archived] → `verify-plans-the-object-it-mutates`
     - STORY-TOS-011 — Verify conditional orders await the object they hold [archived] → `verify-holds-what-it-awaits`
-    - STORY-TOS-012 — Verify conditional trigger observation [in_progress] → `verify-observes-the-trigger`
     - STORY-TOS-a164 — 브로커가 만료로 확인한 검증 조건주문을 검증 기록에서 양성 증거로만 닫는다 [archived] → `a164-verify-reconcile-closes-broker-expired-conditional`
     - STORY-TOS-a165 — 엔진 취소의 409 already-processing 은 같은 주기 지연 없이 확정 미수락으로 기록하고, CLI flatten 취소는 그것에 한해 유한 재시도한다(주문 접수 재전송은 a171) [archived] → `a165-safe-order-placement-retry`
     - STORY-TOS-a166 — 같은 계좌를 치는 모든 TossOS 프로세스가 하나의 3 req/s 예산을 나눠 쓰고, 엔진 폴링 GET 은 429 에 같은 주기 안 재시도하지 않는다 [in_progress] → `a166-account-shared-rate-limit`
-    - STORY-TOS-a168 — 검증 대사 읽기가 중복 키·모호한 성공 상태의 브로커 응답을 거절한다 [in_progress] → `a168-verify-read-decode-hardening`
+    - STORY-TOS-a168 — 검증 대사 읽기가 중복 키·모호한 성공 상태의 브로커 응답을 거절한다 [archived] → `a168-verify-read-decode-hardening`
     - STORY-TOS-a171 — 진입 접수의 결과 불명은 8s 창 안에서 조회 후 부재일 때만 같은 키로 재전송하고, 재전송 ACK 는 목록 대조 뒤에만 확정한다 [in_progress] → `a171-entry-place-ambiguous-resend`
+    - STORY-TOS-a189 — 그림자 측정 도구·M-B0 정적 가드가 a166 계좌 공유 요청 예산 배선을 이름 단위로 받아 main 의 go test 를 다시 통과시킴 [archived] → `a189-shadow-tool-guards-admit-the-account-budget`
+    - STORY-TOS-a191 — 체결 감지는 미체결 목록을 떠났는데 단건 조회가 살아 있다고 말하는 추적 주문을 종결 목록으로 확인해 깨끗한 종결일 때만 종결로 기록한다 [archived] → `a191-fill-detection-resolves-orders-that-left-the-open-list`
   - FEAT-TOS-003 — Engine interlocks and Guardian controls [active]
     - STORY-TOS-013 — Attest supervised mutation coverage [archived] → `attest-covers-supervised-mutations`
     - STORY-TOS-014 — Size the US Guardian risk tier [archived] → `size-us-guardian-tier`
@@ -68,6 +78,8 @@
     - STORY-TOS-a144 — Trigger verification does not require a TTL-edge measurement [archived] → `a144-separate-trigger-ttl-prerequisite`
     - STORY-TOS-a146 — A strategy entry the Guardian cannot size even one unit for is skipped, not treated as a lane fault [archived] → `a146-guardian-cap-zero-skips-the-entry`
     - STORY-TOS-a157 — A strategy first-leg binding defect is refused before Guardian sizing, so a zero cap cannot hide it [archived] → `a157-first-leg-binding-before-sizing`
+    - STORY-TOS-a196 — 능력 검증의 주문 범위 상실은 「재시작하면 기동이 거부된다」는 결과로 하루 한 번 알려지고, 감독 검증의 만료는 7일 전부터 미리 알려진다 [archived] → `a196-attestation-scope-loss-is-told-as-its-consequence-and-ahead-of-time`
+    - STORY-TOS-a199 — 낡은 능력 증명(attestation 만료·주문 endpoint 누락)으로 재시작한 엔진은 기동을 거부하지 않고 새 진입만 막은 청산 전용으로 떠서 손절·청산·대사를 계속한다 [archived] → `a199-a-stale-capability-proof-blocks-entry-not-exit`
 - EPIC-TOS-003 — Operator console and engine lifecycle [active]
   - FEAT-TOS-004 — Operator console controls and visibility [active]
     - STORY-TOS-018 — Require explicit console click approval [archived] → `console-click-approval`
@@ -84,7 +96,7 @@
     - STORY-TOS-a058 — Match StockOS holdings density and column alignment [archived] → `a058-match-stockos-holdings-density`
     - STORY-TOS-a060 — Make the console's soak restart use the profile the console is on [archived] → `a060-soak-restart-uses-this-profile`
     - STORY-TOS-a061 — Show instrument codes and names together in trade history [archived] → `a061-show-history-instrument-names`
-    - STORY-TOS-a063 — Renew capability attestation from the console profile [in_progress] → `a063-align-attestation-renewal-profile`
+    - STORY-TOS-a063 — Renew capability attestation from the console profile [archived] → `a063-align-attestation-renewal-profile`
     - STORY-TOS-a077 — Make the trading screens show the protection line and the stock name they already hold [archived] → `a077-screens-show-what-they-already-know`
     - STORY-TOS-a075 — Turn critical alert delivery on with one button, with no hand-edited config and no token to paste [archived] → `a075-alerts-turn-on-with-one-button`
     - STORY-TOS-a076 — Move the subscribe address to a phone by scanning it instead of typing it [archived] → `a076-the-subscribe-address-is-scannable`
@@ -101,6 +113,7 @@
     - STORY-TOS-a175 — 최적화·전략 화면 — 중복 내비 제거·중계 페이지 축소·프리셋/후보 필터/runtime/신호의 행렬화 [archived] → `a175-optimization-and-runtime-matrix-views`
     - STORY-TOS-a176 — 개요 화면 한 화면 요약 정돈과 /verify 단계 목록 구조화 [archived] → `a176-overview-summary-and-verify-steps`
     - STORY-TOS-a177 — 성과 이력 조회 창 표기 단일화 — 최적화 카테고리의 '최근 30일' 글자와 /performance-history 의 '최근 0일' 불일치 [archived] → `a177-performance-window-single-source`
+    - STORY-TOS-a209 — 콘솔 주문 화면의 청산 근거 연결은 무장 행만 센다 — 체결 · 거절 · 취소 훅 행 때문에 모호로 표시하지 않는다 [archived] → `a209-console-exit-evidence-counts-arming-rows-only`
   - FEAT-TOS-005 — Position adoption and common exit policy [active]
     - STORY-TOS-025 — Control automatic management of externally acquired positions [archived] → `console-adoption-controls`
     - STORY-TOS-026 — Optimize and configure the common exit policy [archived] → `add-common-exit-optimization`
@@ -109,6 +122,12 @@
     - STORY-TOS-a083 — Let a reconciliation quantity block release itself after the adjustment it earned [archived] → `a083-a-block-releases-itself`
     - STORY-TOS-a110 — Only the same unresolved reconciliation dispute becomes permanent [archived] → `a110-only-the-same-dispute-becomes-permanent`
     - STORY-TOS-a130 — An adopted trade whose quantity grew after adoption still freezes its outcome [archived] → `a130-an-adopted-trade-keeps-its-outcome`
+    - STORY-TOS-a192 — missing-order 종목 차단은 그것을 만든 주문들이 브로커 근거로 종결 확인되고 그 뒤의 대사가 그 종목에 차이를 보지 않을 때 엔진이 스스로 풀고 근거를 장부에 남긴다 [archived] → `a192-a-missing-order-block-is-released-by-the-orders-terminal-proof`
+    - STORY-TOS-a194 — 대사 차단 때문에 편입되지 못해 손절이 걸리지 않은 보유와, 운영자만 풀 수 있는 차단 자체가 운영자에게 알려진다 [archived] → `a194-a-holding-left-unprotected-by-a-reconcile-block-is-reported`
+    - STORY-TOS-a195 — 귀속 실패(ATTRIBUTION_FAILED) 종목 차단은 재조회 일치를 근거로 운영자 해제 명령이 풀 수 있다 [archived] → `a195-an-attribution-failed-block-can-be-released-by-the-operator`
+    - STORY-TOS-a200 — 수렴 조정이 닫은 포지션에 뒤늦게 닿은 엔진 청산 체결은 그 조정의 설명으로 인정되어 귀속 실패 차단을 만들지 않는다 [archived] → `a200-an-engine-exit-fill-after-a-convergence-close-is-recognised`
+    - STORY-TOS-a201 — 대사 주기 안에서 체결이 로컬 읽기를 앞질러 조정이 쓰이지 못한 종목의 수량 불일치 차단은, 체결 credit 으로 그 뒤의 재조회 일치에서 스스로 풀린다 [archived] → `a201-a-quantity-comparison-outrun-by-a-fill-does-not-block`
+    - STORY-TOS-a208 — 편입 보유는 부분익절 없이 보호선만 올린다(편입 RUNNER 사본, 유예 없음) — 손절 기준 · 즉시성은 그대로, 기본 OFF [archived] → `a208-adoption-floor-only-exit`
   - FEAT-TOS-009 — Exit line truth and position policy lifecycle [active]
     - STORY-TOS-a041 — Complete the authoritative take-profit and protection-line contract [archived] → `a041-complete-exit-line-contract`
     - STORY-TOS-a042 — Persist and recover exit-line snapshots [archived] → `a042-persist-exit-line-snapshots`
@@ -140,6 +159,24 @@
     - STORY-TOS-a135 — Capability attestation expiry and scope loss are announced before a restart [archived] → `a135-attestation-expiry-is-announced`
     - STORY-TOS-a163 — 시세의 브로커 데이터 시각을 보존하고 보고하되 손절 판정 자격은 바꾸지 않는다 [archived] → `a163-quote-freshness-uses-trade-time`
     - STORY-TOS-a167 — A protective-exit remainder that stays live is re-priced and re-ordered [in_progress] → `a167-a-protective-remainder-is-re-priced`
+    - STORY-TOS-a193 — 엔진이 도는 동안 IN_DOUBT 가 된 발주는 다음 재시작을 기다리지 않고 조회 대조로 해소되고, 못 풀고 오래 남으면 critical 로 알린다 [archived] → `a193-an-in-doubt-order-is-resolved-while-the-engine-runs`
+    - STORY-TOS-a197 — 브로커가 반대 미체결을 이유로 보호 손절을 거절하면, 기본 꺼진 토글이 켜진 엔진은 그 종목의 외부 매수 미체결을 취소해 손절이 나가게 한다 [archived] → `a197-an-external-opposite-buy-that-blocks-a-stop-loss-is-cancelled`
+    - STORY-TOS-a198 — 보호 청산의 길 치우기가 내는 취소는 주문 경로가 받아들이는 취소 결정으로 발행되어 실제로 나가고, 실패하면 원인과 함께 기록된다 [archived] → `a198-a-clearing-cancel-is-issued-as-a-cancel-decision`
+    - STORY-TOS-a205 — 청산 관측 주기를 KR·US 모두 5초에서 2초로 줄여 손절·익절 트리거를 늦게 보는 폭을 줄인다 [archived] → `a205-exit-observation-2s`
+    - STORY-TOS-a206 — 닫힌 포지션의 exit_events 판정 증거를 운영자 정비로 비워 운영 저널 용량을 줄인다 [archived] → `a206-exit-events-snapshot-shrink`
+    - STORY-TOS-a207 — 막힌 청산 재시도의 반복 판정은 압축 증거 행으로 기록하고, 막힘 해소를 한 번 알린다 — 재시도 빈도 · 즉시성은 그대로 [archived] → `a207-blocked-exit-retry-dedupe`
+    - STORY-TOS-a211 — exit_events 정비는 확정되지 않은 주문 시도의 판정 행을 남기고 시작 audit 를 먼저 쓴다 [archived] → `a211-compaction-spares-unsettled-attempts`
+    - STORY-TOS-a216 — 콘솔에서 고른 공통 익절·보호 정책이 config 에 저장되어 다음 엔진 기동에 닿고, 화면은 콘솔 선택 · 다음 기동 값 · 실행 중 엔진 값을 함께 보여 준다 [archived] → `a216-common-exit-policy-selection-reaches-the-engine`
+    - STORY-TOS-a217 — 직접 산(외부 편입) 종목의 열린 포지션에 고른 익절 정책을 진입가 · 고점 · 이미 한 익절을 유지한 채 다시 적용하고, 보호선은 명시 승인 없이 내려가지 않는다 [archived] → `a217-reapply-policy-to-open-positions`
+    - STORY-TOS-a218 — KR 의 모든 열린 포지션에서 고점을 따라 올라가는 손절 하한(비용 포함 본전 · 고점 대비 2.0%)을 정책 identity 를 바꾸지 않는 엔진 overlay 로 두고, a150 floor 보류가 손절을 늦추거나 익절을 잃는 결함을 고친다 [archived] → `a218-raise-stop-line-for-all-positions`
+    - STORY-TOS-a219 — a218 추적 하한 · 눌림 기록을 US 포지션에도 두되, US 는 watermark 가 비용 포함 본전 × 1.007 이상일 때만 무장해 본전 바로 아래 0 틈 손절을 피한다 [archived] → `a219-trailing-floor-for-us-positions`
+    - STORY-TOS-a220 — RATCHET 포지션이 같은 단계 안에서 다음 라인만 바뀌어도(1.0R 통과 · 수동 매도 · 본전 끝자리) 복구 선택이 격리하지 않아 손절 판정이 계속된다 [archived] → `a220-ratchet-one-r-crossing-keeps-judging`
+    - STORY-TOS-a221 — 작업 중 익절 매도를 취소한 관측 주기에 그 매도의 종결 증거가 이미 원장에 있으면 그 주기에 새로 읽은 보유 수량으로 손절을 낸다 [archived] → `a221-stop-fires-in-the-first-cycle-below-the-line`
+    - STORY-TOS-a222 — 청산 관측이 포지션 시장과 다른 알려진 통화(KRW · USD) 꼬리표에 가격 규모까지 진입가와 20 배 넘게 어긋난 시세로 판정하지 않고 그 주기를 미관측으로 기록해, 통화가 엇갈린 시세 한 번이 거짓 전량 매도를 만들지 않는다 [archived] → `a222-exit-observation-checks-quote-currency`
+    - STORY-TOS-a223 — 추가 매수로 보유 수량이 바뀌어도 엔진 본전이 수량 1 기준으로 같아 RATCHET 포지션이 격리되지 않고 손절 판정이 계속된다 [archived] → `a223-break-even-digits-do-not-quarantine`
+    - STORY-TOS-a224 — 격리 재판정 요구사항을 코드가 지키는 규칙(기록된 선택기 개정이 현재보다 낮을 때 · 선택기 사유 격리만)에 맞춘다 [archived] → `a224-rejudgement-spec-matches-the-selector`
+    - STORY-TOS-a225 — 원장 밖 매도(사람이 앱에서 건 매도)가 매도가능을 묶어 브로커가 확정 거절한 보호 손절은 그 주기 끝에 매도가능을 한 번 읽고, 다음 주기에 매도가능 수량을 넘지 않게 다시 내서 손절이 0 주로 반복되지 않는다 [archived] → `a225-a-stop-does-not-oversell-working-sells`
+    - STORY-TOS-a226 — 외부 반대 매수 치우기(a197)와 눌림 기록(a218)의 로그 줄 쓰기는 그 쓰기에서 패닉을 회수해, 로그 싱크가 패닉해도 청산 관측 루프(손절이 사는 루프)가 엔진 밖으로 패닉을 내보내지 않는다 [archived] → `a226-a197-stage-survives-a-panicking-log-sink`
   - FEAT-TOS-012 — Mobile and service API [active]
     - STORY-TOS-a051 — Add a mobile-ready HTTP API daemon [archived] → `a051-add-httpapi-daemon`
     - STORY-TOS-HTTP2-BODYLESS — Accept bodyless HTTP/2 API reads [archived] → `fix-http2-bodyless-reads`
@@ -148,7 +185,7 @@
     - STORY-TOS-a141 — MCP honors backend policy and preserves exact JSON numbers [archived] → `a141-mcp-respects-backend-and-exact-numbers`
     - STORY-TOS-a142 — WTS order lists fail closed and watchlists use dedicated reads [archived] → `a142-wts-read-contracts-fail-closed`
     - STORY-TOS-a143 — Official chart reads and public API snapshots remain compatible [archived] → `a143-official-read-compatibility`
-    - STORY-TOS-a187 — 엄격 호가·현재가 조회가 영문자가 섞인 한국 종목 코드를 받는다 [in_progress] → `a187-strict-quote-readers-accept-kr-alphanumeric-symbols`
+    - STORY-TOS-a187 — 엄격 호가·현재가 조회가 영문자가 섞인 한국 종목 코드를 받는다 [archived] → `a187-strict-quote-readers-accept-kr-alphanumeric-symbols`
 - EPIC-TOS-004 — Candidate discovery and entry quality [active]
   - FEAT-TOS-006 — Candidate discovery and signal refinement [active]
     - STORY-TOS-027 — Add candidate discovery [archived] → `add-candidate-discovery`
@@ -161,6 +198,7 @@
     - STORY-TOS-a147 — Validate Jev MFI trend on separately registered shadow sessions [archived] → `a147-validate-jev-mfi-trend`
     - STORY-TOS-a152 — Volume Profile 데이터 적합성 평가 [archived] → `a152-qualify-volume-profile-evidence`
     - STORY-TOS-a179 — Compare initial data fields and current Jev input on identical snapshots [archived] → `a179-compare-jev-input-profiles`
+    - STORY-TOS-a181 — D2 평가기가 live 로 옮겨 간 compare 원장의 a128-s3 행을 읽음 [archived] → `a181-d2-reads-compare-ledger`
     - STORY-TOS-a188 — 미국 프로브가 급상승 순위로도 판단 종목을 뽑아 추세 추종 조건 두 가지를 5세션 탐색한다 [in_progress] → `a188-us-gainers-ranking-exploration`
   - FEAT-TOS-010 — Strategy entry and market-aware scheduling [active]
     - STORY-TOS-a047 — Add the strategy entry engine [archived] → `a047-add-strategy-engine`
@@ -190,7 +228,6 @@
     - STORY-TOS-a140 — Breakout signals are measured in shadow before any entry wiring [archived] → `a140-breakout-signals-are-measured-in-shadow`
     - STORY-TOS-a150 — 전략별 초기 손절 수량 원장 청산 일관성 [archived] → `a150-bind-strategy-stop-sizing-and-exit`
     - STORY-TOS-a155 — 버전 전략 관측 전용 연결 [archived] → `a155-observe-versioned-strategy-decisions`
-    - STORY-TOS-a156 — 실거래 연결과 후속 진입 마감 복구 승인 [in_progress] → `a156-gate-live-strategy-policy-rollout`
     - STORY-TOS-a159 — 오프라인 부분 체결·보호 복구 회귀 검증 [archived] → `a159-verify-offline-protection-restart-contract`
     - STORY-TOS-a160 — 후속 진입용 캠페인 일관 읽기 스냅샷 [archived] → `a160-read-consistent-campaign-continuation-state`
     - STORY-TOS-a161 — 오프라인 캠페인 계획 및 위험 상태 보존 [archived] → `a161-preserve-offline-campaign-plan-risk-state`
@@ -198,3 +235,4 @@
     - STORY-TOS-a169 — breakout 그림자 신호를 같은 정의로 종목군 셋(거래대금 · 거래량 · 거래량 증가율)에서 다시 잰다 [in_progress] → `a169-breakout-universes-are-compared-in-shadow`
     - STORY-TOS-a170 — 검사 증거 가드가 a162 오프라인 평가를 이름으로 받고 그 평가의 런타임 소비자를 막는다 [archived] → `a170-inspection-guard-reconciles-offline-assessment`
     - STORY-TOS-a178 — a112 M-B1 수집기 — prescribed rebuild 실패 원인(시한 초과·명령 불일치·digest 불일치)을 구분해 보고 [archived] → `a178-a112-rebuild-failure-reported-separately`
+    - STORY-TOS-a203 — 돌파 KR(동결 v1)을 과거 KR 세션의 공식 1분봉으로 재생해 사전등록한 규칙으로 판정한다 [archived] → `a203-breakout-kr-is-replayed-on-past-sessions`

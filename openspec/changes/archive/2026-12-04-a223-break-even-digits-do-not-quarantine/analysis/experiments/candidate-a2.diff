@@ -1,0 +1,13 @@
+--- a/internal/exitpolicy/snapshot.go
++++ b/internal/exitpolicy/snapshot.go
+@@ -174,6 +174,10 @@
+ }
+ 
+ func EvaluateRatchetSnapshot(in RatchetSnapshotInput) (ExitLineSnapshot, error) {
++	// a223 후보 a2(배치 대조 — 평가기 안 반올림): 본전을 6 자리 올림해서 평가함.
++	if r, err := parseRat("real breakeven", in.Input.RealBreakeven); err == nil {
++		in.Input.RealBreakeven = ceilAt(r, 6)
++	}
+ 	cfg := DefaultRatchetConfig()
+ 	if in.Input.Config != nil {
+ 		cfg = *in.Input.Config

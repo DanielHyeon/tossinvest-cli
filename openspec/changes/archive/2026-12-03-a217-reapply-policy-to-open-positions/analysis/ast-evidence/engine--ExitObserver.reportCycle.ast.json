@@ -1,0 +1,48 @@
+{
+  "file": "internal/app/engine/exitloop.go",
+  "source_sha256": "0a799bac4f3ba8a8fc8a8be20f93f13d7dd02ca25b33f90740ceb20e9c638627",
+  "package": "engine",
+  "function": "reportCycle",
+  "receiver": "ExitObserver",
+  "signature": "ExitObserver.reportCycle(params=1, results=0)",
+  "start": {
+    "line": 466,
+    "column": 1
+  },
+  "end": {
+    "line": 472,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 467,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 468,
+        "column": 3
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 470,
+        "column": 2
+      },
+      "text": "o.logErr"
+    }
+  ],
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}

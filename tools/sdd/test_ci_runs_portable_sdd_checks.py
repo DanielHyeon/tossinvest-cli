@@ -25,7 +25,7 @@ WORKFLOW = ROOT / ".github" / "workflows" / "ci.yml"
 # 필요로 해서 러너로 옮길 수 없다고 **측정으로** 확인한 둘이다(2026-09-02, 외부 도구를
 # 지운 PATH + depth-1 클론에서 각각 exit 1):
 #
-#   sdd-doctor              : rtk·openspec·codegraph·gbrain 등 로컬 설치 도구를 본다
+#   sdd-doctor              : rtk·openspec·codegraph 등 로컬 설치 도구를 본다
 #   check_index_freshness.py: gitignore 된 `.sdd/index-state.json` 과 codegraph 실행 파일을 본다
 #
 # 이 목록은 허용이 아니라 **예외**다. 여기 없는 줄이 `sdd-check` 에 붙으면 시험이 깨지고,

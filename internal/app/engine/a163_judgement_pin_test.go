@@ -30,13 +30,37 @@ import (
 
 // a163JudgementRenderHashes 는 render-hash-base.txt 의 ExitObserver 행 열 개임(손으로 옮김 — 변경은 a163 계약 위반이므로
 // 갱신하려면 새 change 가 이유를 적어야 함).
+//
+// a189 갱신 — "record" 하나(이유): a166 9c4bdf4de 가 청산 정리 갈래의 clearTheSymbol 에 넘기는 context 에 계좌 예산
+// 우선순위 표지를 더함(Normal, isProtective 이면 Critical). 이전 값 f3458b84…efb499ea 는 9c4bdf4de 의 부모 렌더이고, 그 뒤
+// base 7d1e3163a 까지 record 렌더는 새 값 하나뿐임(rev-list 전수). 주석 없는 렌더 원문의 전·후 diff 는 clearTheSymbol 에
+// 넘기는 context 를 만드는 네 줄 추가와 그 호출의 첫 인자 ctx→clearCtx 한 곳뿐이고(그 밖의 조건식·대입식 바이트 동일),
+// logic-map AST 대조도 분기 18→19(우선순위를 고르는 if 하나)·return 6→6·빠진 항목 0 임. 나머지 아홉 값은 무변경
+// (엔진 생산 파일 전수 렌더).
+// 근거 원문 openspec/changes/a189-shadow-tool-guards-admit-the-account-budget/analysis/render-hash/.
+//
+// a217 갱신 — "record" 하나(이유): design M2 · M7 · G1 이 판정에 읽은 lifecycle version 을 싣게 함(정책 명령 뒤 늦은 판정 거부).
+// 주석 없는 렌더 전·후 diff 는 ExitJudgement 리터럴에 `LifecycleVersion: &m.state.LifecycleVersion` 필드 하나뿐(그 밖 바이트 동일),
+// 이전 값 0a776329…784686d5 는 a217 RED 커밋 51a17ed73 의 렌더임. 나머지 아홉 값 무변경. 근거 원문
+// openspec/changes/a217-reapply-policy-to-open-positions/analysis/render-hash/record-diff.txt.
+//
+// a218 갱신 — "judge" · "judgeLadder" · "judgeRatchet" 셋(이유): design D4 · D1 이 judge 에 두 대입(본전 앞 a150 하한 빼기,
+// 본전 뒤 KR 추적 하한)을, D3 이 두 judgeX 의 평가 실패 갈래 뒤에 「하한을 빼고 같은 함수를 다시 부르는」 if 하나씩을 더함.
+// 주석 없는 렌더 전·후 diff 는 그 다섯 줄 묶음뿐(그 밖의 바이트 동일), 이전 값은 base bad2ba5f5 의 렌더(a163 · a217 값 그대로).
+// 나머지 일곱 값 무변경(record · refreshObservation 등 — a218 은 record 를 고치지 않음). 근거 원문
+// openspec/changes/a218-raise-stop-line-for-all-positions/analysis/render-hash/judge-diff.txt.
+//
+// a221 갱신 — "record" 하나(이유): design D2 · D2d 가 첫 판 보류 기록 커밋 뒤에만 그 포지션을 치움 뒤 재판정 대상으로 표시하고
+// (afterClear 선언 · 대입 · 커밋 뒤 markAfterClear), 재판정 판에서는 noteClearFailure 를 다시 세지 않게 함(if 하나로 감쌈).
+// 주석 없는 렌더 전·후 diff 는 그 세 묶음뿐(그 밖의 바이트 동일), 이전 값 f7077b2d…35721cc 는 base 412636f8d 의 렌더(a217 값 그대로).
+// 나머지 아홉 값 무변경. 근거 원문 openspec/changes/a221-stop-fires-in-the-first-cycle-below-the-line/analysis/render-hash/record-diff.txt.
 var a163JudgementRenderHashes = map[string]string{
-	"judge":                 "a3d5c5625182180a44789e394b3c9a93f0af05e70f37a8f41b004bd1052ab570",
-	"judgeLadder":           "12a3a2b27be71f00697bfc0ea2474419e083dbabbe7dcf8fa58e8ccb884360b2",
-	"judgeRatchet":          "de9209b6f33481e5634bf612b0224dcda3d4e629680d9b35b161b21b7bd37c47",
+	"judge":                 "c594d1d25c4fa09dabc0fd08a98063248ed616007ae8b5ed36ab63a04c16ff1c",
+	"judgeLadder":           "7c768e18b7f7fa9652562d23975e34c92870c0941b874818a435a7e929787d3c",
+	"judgeRatchet":          "d686c0294efca3b717b338a49e43a72833fe614a5c8972d563090a14398ecb11",
 	"noteHeldProposal":      "2232f89dc1f62d1e63b83eacae0c9c65d44ecdd626a18d57cdd3f9aca38de015",
 	"quoteUsable":           "54da8fc5f48d567d5f0dba98b99b4e87ed0318d13340c5f0d172f72b846ff49b",
-	"record":                "f3458b84adf93b386bf17d6ae42e49d3a7d49e407829a7c7c10ea789efb499ea",
+	"record":                "b30ec012e22f9ef159a9952c1961300294a7197b6243b2d6262b107a974dfec5",
 	"refreshObservation":    "9cf96697467eb3c3d1b15bb6bc496a0bf5d9276b19583884dc2168beeeb2eeaa",
 	"requiresFullJudgement": "a0778e2b9397c7b93ba37dca99ff0ee11a8f92ff1ddca54781e6303f16ff49c6",
 	"snapshotContext":       "72e0ece21373fb4556fff202e5bea7e12e73a720440545f90780901c466aab86",

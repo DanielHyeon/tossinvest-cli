@@ -12,10 +12,13 @@ import (
 
 // TestMain pins the i18n locale to English before running this package's
 // tests so TestShortDescriptionsAreEnglish sees English Short strings
-// regardless of the host environment's TOSSCTL_LANG/LANG settings.
+// regardless of the host environment's TOSSCTL_LANG/LANG settings, and runs
+// them inside a temporary box so default data/config paths never reach the real
+// home directory (a210, a210_isolated_home_test.go).
 func TestMain(m *testing.M) {
 	i18n.SetLang("en")
-	os.Exit(m.Run())
+	// a210 — 시험 전체를 임시 상자 안에서 돌림(운영 audit · 설정 기본 경로 차단, a210_isolated_home_test.go)
+	os.Exit(a210RunBoxed(m))
 }
 
 // leafCommands walks the tree and returns commands that actually run (RunE/Run set).
@@ -139,13 +142,16 @@ func TestMutatingAnnotationOnTradeCommands(t *testing.T) {
 		"tossctl engine alerts ack":   true,
 		// a094 D−4.5: park(UNRESOLVED_IN_DOUBT) 해동 — 원장 전이와 발의 해제를 하는 운영자 해소(주문은 내지 않음). 같은 완화
 		// 명령 가족 계약이라 자동 실행 금지 표지를 단다.
-		"tossctl engine attempt-resolve":   true,
-		"tossctl order place":              true,
-		"tossctl order cancel":             true,
-		"tossctl order amend":              true,
-		"tossctl order conditional place":  true,
-		"tossctl order conditional cancel": true,
-		"tossctl order conditional modify": true,
+		"tossctl engine attempt-resolve": true,
+		// a206: 닫힌 포지션의 exit_events 판정 증거를 비우고 VACUUM 하는 정비(주문은 내지 않음). 원장 행을 고치는 운영자 명령이라
+		// 같은 가족의 자동 실행 금지 표지를 단다.
+		"tossctl engine exit-evidence-compact": true,
+		"tossctl order place":                  true,
+		"tossctl order cancel":                 true,
+		"tossctl order amend":                  true,
+		"tossctl order conditional place":      true,
+		"tossctl order conditional cancel":     true,
+		"tossctl order conditional modify":     true,
 	}
 	for _, c := range leafCommands(newRootCmd()) {
 		path := c.CommandPath()

@@ -1,0 +1,73 @@
+# a223 4.3 구현 리뷰 P3 수리 뒤 검증 — 작업 트리(base HEAD 9f525cc92) 기준, 2026-12-04
+## engine -run '^(TestA220|TestA223|TestA219)' 무태그
+--- PASS: TestA223BreakEvenIsTheOneShareBreakEvenAtEveryQuantity (0.00s)
+--- PASS: TestA223BreakEvenStillRefusesAPositionWithoutQuantity (0.00s)
+--- PASS: TestA223EngineBreakEvenEqualsTheNetRRBreakEven (0.00s)
+--- PASS: TestA219USLadderBelowTheMarginMatchesOff (1.61s)
+--- PASS: TestA219USBoundaryRaisesToTheBreakEven (0.73s)
+--- PASS: TestA219USFloorTracksTheHighWater (2.21s)
+--- PASS: TestA219USRatchetBreakevenStageCommitsWithoutTheFloor (1.45s)
+--- PASS: TestA219USGivebackMarksStartOnlyAfterArming (0.82s)
+--- PASS: TestA219USSubDollarBoundaryRaisesToTheBreakEven (0.73s)
+--- PASS: TestA219OffLeavesUSPositionsAlone (1.57s)
+--- PASS: TestA219MixedCycleUsesEachPositionsOwnBreakEven (1.07s)
+--- PASS: TestA219DeploymentMomentPutsTheFloorJustUnderTheQuote (0.70s)
+--- PASS: TestA220OneRCrossingKeepsJudging (3.73s)
+--- PASS: TestA220ManualSellsInTheSameStageKeepJudging (5.33s)
+--- PASS: TestA220ScaleInBreakEvenDigitsKeepJudging (1.84s)
+--- PASS: TestA220ForgedAheadSavedLineIsRefusedLoudly (0.79s)
+--- PASS: TestA220RevisionTwoQuarantineIsReJudgedAndReleased (1.70s)
+--- PASS: TestA223ScaleInKeepsTheBreakEvenAndTheStop (1.70s)
+--- PASS: TestA223ManualSellKeepsTheBreakEvenAndTheStop (1.64s)
+--- PASS: TestA223USScaleInKeepsTheBreakEvenAndTheStop (1.78s)
+--- PASS: TestA223OldBuildPerQuantityBreakEvenQuarantinesLoudlyAtDeploy (0.76s)
+--- PASS: TestA223OldBuildHalfRiskRowIsRecomputedAtDeploy (1.75s)
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	31.915s
+rc=0
+## engine -run '^(TestA220|TestA223|TestA219)' -tags tossos_testseams
+--- PASS: TestA219USArmsOnlyFromTheBreakEvenMargin (0.00s)
+--- PASS: TestA219USStillNeedsTheEntryTrigger (0.00s)
+--- PASS: TestA219USFloorTracksAndStaysUnderTheQuote (0.00s)
+--- PASS: TestA219OffAndReJudgementLeaveUSUntouched (1.03s)
+--- PASS: TestA219GivebackComputesEachUSBreakEvenOnly (1.06s)
+--- PASS: TestA219KRArmingIgnoresTheUSMargin (0.00s)
+--- PASS: TestA219USEntryTriggerBoundaryStillNeedsTheBreakEvenMargin (0.00s)
+--- PASS: TestA223BreakEvenIsTheOneShareBreakEvenAtEveryQuantity (0.00s)
+--- PASS: TestA223BreakEvenStillRefusesAPositionWithoutQuantity (0.00s)
+--- PASS: TestA223EngineBreakEvenEqualsTheNetRRBreakEven (0.00s)
+--- PASS: TestA219USLadderBelowTheMarginMatchesOff (1.40s)
+--- PASS: TestA219USBoundaryRaisesToTheBreakEven (0.70s)
+--- PASS: TestA219USFloorTracksTheHighWater (2.12s)
+--- PASS: TestA219USRatchetBreakevenStageCommitsWithoutTheFloor (1.45s)
+--- PASS: TestA219USGivebackMarksStartOnlyAfterArming (0.78s)
+--- PASS: TestA219USSubDollarBoundaryRaisesToTheBreakEven (0.67s)
+--- PASS: TestA219OffLeavesUSPositionsAlone (1.41s)
+--- PASS: TestA219MixedCycleUsesEachPositionsOwnBreakEven (0.94s)
+--- PASS: TestA219DeploymentMomentPutsTheFloorJustUnderTheQuote (0.70s)
+--- PASS: TestA220OneRCrossingKeepsJudging (3.75s)
+--- PASS: TestA220ManualSellsInTheSameStageKeepJudging (5.22s)
+--- PASS: TestA220ScaleInBreakEvenDigitsKeepJudging (1.88s)
+--- PASS: TestA220ForgedAheadSavedLineIsRefusedLoudly (0.77s)
+--- PASS: TestA220RevisionTwoQuarantineIsReJudgedAndReleased (1.76s)
+--- PASS: TestA223ScaleInKeepsTheBreakEvenAndTheStop (1.77s)
+--- PASS: TestA223ManualSellKeepsTheBreakEvenAndTheStop (1.63s)
+--- PASS: TestA223USScaleInKeepsTheBreakEvenAndTheStop (1.78s)
+--- PASS: TestA223OldBuildPerQuantityBreakEvenQuarantinesLoudlyAtDeploy (0.77s)
+--- PASS: TestA223OldBuildHalfRiskRowIsRecomputedAtDeploy (1.80s)
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	33.389s
+rc=0
+## exitpolicy 패키지(무태그 · 태그)
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy	0.277s
+rc=0
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy	0.236s
+tagged rc=0
+## make lint
+go vet ./...
+go vet -tags tossos_testseams ./...
+lint rc=0
+## openspec validate --strict
+Change 'a223-break-even-digits-do-not-quarantine' is valid
+## check_analysis
+[logic-map] a223-break-even-digits-do-not-quarantine: base 412636f8d9e2 → working tree (no landed-commit.txt in HEAD) required 3 function(s) — judged at HEAD 9f525cc92440
+[logic-map] a223-break-even-digits-do-not-quarantine: the target is the working tree, so this window also holds 12 commit(s) that landed after the base and every existing function they changed is required here too — `--record-landing` cannot narrow it: the working tree has uncommitted changes to tracked files — commit them first, because a recorded landing points at a commit and step 5 would then never compare those edits
+[logic-map] a223-break-even-digits-do-not-quarantine: evidence complete or diff-proven exempt

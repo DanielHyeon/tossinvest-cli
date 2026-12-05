@@ -1,0 +1,316 @@
+{
+ "internal-exitpolicy--comparerecoverystage": {
+  "B1": {
+   "taken": [
+    "internal/exitpolicy/a078_first_rung_test.go:TestFirstRungActivationIsAForwardMove",
+    "internal/exitpolicy/a078_first_rung_test.go:TestARecomputationThatLostItsRungKeepsTheSavedCandidate",
+    "internal/exitpolicy/a078_first_rung_test.go:TestCrossedAxesAcrossRungsAreStillRefused",
+    "internal/exitpolicy/a078_first_rung_test.go:TestEqualStageWithDifferentDerivedLinesIsStillRefused",
+    "internal/journal/a078_first_rung_record_test.go:TestTheFirstRungActivationIsRecordedRatherThanQuarantined"
+   ],
+   "reached": [
+    "internal/exitpolicy/recovery_test.go:TestRecoverySelectsOneWholeCoherentSnapshot",
+    "internal/exitpolicy/recovery_test.go:TestRecoveryRefusesCrossedAxesAndPolicyDrift",
+    "internal/exitpolicy/a078_first_rung_test.go:TestRatchetLevelRankingIsUnchanged",
+    "internal/journal/exit_snapshot_persistence_test.go:TestExitSnapshotPersistsWholeRecoveryCandidates",
+    "internal/journal/exit_snapshot_persistence_test.go:TestSavedMonotoneRecoveryCannotArmRecomputedOrder"
+   ]
+  },
+  "B2": {
+   "taken": [],
+   "reached": [
+    "internal/exitpolicy/a078_first_rung_test.go:TestFirstRungActivationIsAForwardMove",
+    "internal/exitpolicy/a078_first_rung_test.go:TestARecomputationThatLostItsRungKeepsTheSavedCandidate",
+    "internal/exitpolicy/a078_first_rung_test.go:TestCrossedAxesAcrossRungsAreStillRefused",
+    "internal/exitpolicy/a078_first_rung_test.go:TestEqualStageWithDifferentDerivedLinesIsStillRefused",
+    "internal/journal/a078_first_rung_record_test.go:TestTheFirstRungActivationIsRecordedRatherThanQuarantined"
+   ]
+  },
+  "B3": {
+   "taken": [
+    "internal/exitpolicy/a078_first_rung_test.go:TestARecomputationThatLostItsRungKeepsTheSavedCandidate"
+   ],
+   "reached": []
+  },
+  "B4": {
+   "taken": [
+    "internal/exitpolicy/a078_first_rung_test.go:TestFirstRungActivationIsAForwardMove",
+    "internal/exitpolicy/a078_first_rung_test.go:TestCrossedAxesAcrossRungsAreStillRefused",
+    "internal/journal/a078_first_rung_record_test.go:TestTheFirstRungActivationIsRecordedRatherThanQuarantined"
+   ],
+   "reached": []
+  },
+  "B5": {
+   "taken": [
+    "internal/exitpolicy/a078_first_rung_test.go:TestEqualStageWithDifferentDerivedLinesIsStillRefused"
+   ],
+   "reached": []
+  },
+  "B6": {
+   "taken": [
+    "internal/exitpolicy/recovery_test.go:TestRecoverySelectsOneWholeCoherentSnapshot",
+    "internal/exitpolicy/recovery_test.go:TestRecoveryRefusesCrossedAxesAndPolicyDrift",
+    "internal/exitpolicy/a078_first_rung_test.go:TestRatchetLevelRankingIsUnchanged",
+    "internal/journal/exit_snapshot_persistence_test.go:TestExitSnapshotPersistsWholeRecoveryCandidates",
+    "internal/journal/exit_snapshot_persistence_test.go:TestSavedMonotoneRecoveryCannotArmRecomputedOrder"
+   ],
+   "reached": []
+  },
+  "B7": {
+   "taken": [
+    "internal/exitpolicy/recovery_test.go:TestRecoverySelectsOneWholeCoherentSnapshot",
+    "internal/exitpolicy/recovery_test.go:TestRecoveryRefusesCrossedAxesAndPolicyDrift",
+    "internal/exitpolicy/a078_first_rung_test.go:TestRatchetLevelRankingIsUnchanged",
+    "internal/journal/exit_snapshot_persistence_test.go:TestExitSnapshotPersistsWholeRecoveryCandidates",
+    "internal/journal/exit_snapshot_persistence_test.go:TestSavedMonotoneRecoveryCannotArmRecomputedOrder"
+   ],
+   "reached": []
+  },
+  "B8": {
+   "taken": [],
+   "reached": [
+    "internal/exitpolicy/recovery_test.go:TestRecoverySelectsOneWholeCoherentSnapshot",
+    "internal/exitpolicy/recovery_test.go:TestRecoveryRefusesCrossedAxesAndPolicyDrift",
+    "internal/exitpolicy/a078_first_rung_test.go:TestRatchetLevelRankingIsUnchanged",
+    "internal/journal/exit_snapshot_persistence_test.go:TestExitSnapshotPersistsWholeRecoveryCandidates",
+    "internal/journal/exit_snapshot_persistence_test.go:TestSavedMonotoneRecoveryCannotArmRecomputedOrder"
+   ]
+  },
+  "B9": {
+   "taken": [],
+   "reached": [
+    "internal/exitpolicy/recovery_test.go:TestRecoverySelectsOneWholeCoherentSnapshot",
+    "internal/exitpolicy/recovery_test.go:TestRecoveryRefusesCrossedAxesAndPolicyDrift",
+    "internal/exitpolicy/a078_first_rung_test.go:TestRatchetLevelRankingIsUnchanged",
+    "internal/journal/exit_snapshot_persistence_test.go:TestExitSnapshotPersistsWholeRecoveryCandidates",
+    "internal/journal/exit_snapshot_persistence_test.go:TestSavedMonotoneRecoveryCannotArmRecomputedOrder"
+   ]
+  },
+  "B10": {
+   "taken": [
+    "internal/exitpolicy/recovery_test.go:TestRecoverySelectsOneWholeCoherentSnapshot",
+    "internal/exitpolicy/a078_first_rung_test.go:TestRatchetLevelRankingIsUnchanged"
+   ],
+   "reached": []
+  },
+  "B11": {
+   "taken": [
+    "internal/exitpolicy/recovery_test.go:TestRecoverySelectsOneWholeCoherentSnapshot",
+    "internal/exitpolicy/recovery_test.go:TestRecoveryRefusesCrossedAxesAndPolicyDrift",
+    "internal/exitpolicy/a078_first_rung_test.go:TestRatchetLevelRankingIsUnchanged"
+   ],
+   "reached": []
+  },
+  "B12": {
+   "taken": [
+    "internal/exitpolicy/recovery_test.go:TestRecoveryRefusesCrossedAxesAndPolicyDrift",
+    "internal/journal/exit_snapshot_persistence_test.go:TestExitSnapshotPersistsWholeRecoveryCandidates",
+    "internal/journal/exit_snapshot_persistence_test.go:TestSavedMonotoneRecoveryCannotArmRecomputedOrder"
+   ],
+   "reached": []
+  }
+ },
+ "internal-exitpolicy--selectrecoverysnapshot": {
+  "B1": {
+   "taken": [
+    "internal/exitpolicy/recovery_test.go:TestRecoveryRefusesCrossedAxesAndPolicyDrift",
+    "internal/exitpolicy/a078_first_rung_test.go:TestAnUnrankedRatchetLevelIsStillRefused"
+   ],
+   "reached": [
+    "internal/exitpolicy/recovery_test.go:TestRecoverySelectsOneWholeCoherentSnapshot",
+    "internal/exitpolicy/a078_first_rung_test.go:TestFirstRungActivationIsAForwardMove",
+    "internal/exitpolicy/a078_first_rung_test.go:TestARecomputationThatLostItsRungKeepsTheSavedCandidate",
+    "internal/exitpolicy/a078_first_rung_test.go:TestCrossedAxesAcrossRungsAreStillRefused",
+    "internal/exitpolicy/a078_first_rung_test.go:TestIdentityDriftIsStillRefusedAcrossRungs",
+    "internal/exitpolicy/a078_first_rung_test.go:TestRatchetLevelRankingIsUnchanged",
+    "internal/exitpolicy/a078_first_rung_test.go:TestEqualStageWithDifferentDerivedLinesIsStillRefused",
+    "internal/journal/a078_first_rung_record_test.go:TestTheFirstRungActivationIsRecordedRatherThanQuarantined",
+    "internal/journal/a078_first_rung_record_test.go:TestAGenuinelyAmbiguousJudgementIsStillQuarantined",
+    "internal/journal/exit_snapshot_persistence_test.go:TestExitSnapshotPersistsWholeRecoveryCandidates",
+    "internal/journal/exit_snapshot_persistence_test.go:TestSavedMonotoneRecoveryCannotArmRecomputedOrder",
+    "internal/journal/exit_snapshot_persistence_test.go:TestExitSnapshotWriteStagesRollbackAsOneTransaction",
+    "internal/journal/exit_snapshot_persistence_test.go:TestExitSnapshotOutputDigestRejectsForgedDerivedLine",
+    "internal/journal/exit_snapshot_persistence_test.go:TestExitSnapshotDuplicateDecisionIsNotRearmed",
+    "internal/journal/exit_snapshot_persistence_test.go:TestExitSnapshotCorruptionIsPerPositionAndNeverRecomputed",
+    "internal/journal/exit_snapshot_persistence_test.go:TestReadOnlyExposesTypedSavedRecomputedEffectiveAndFreshness",
+    "internal/journal/exit_snapshot_persistence_test.go:TestEvaluatedTupleRequiresEveryNonOptionalFlattenedColumn",
+    "internal/journal/exit_snapshot_persistence_test.go:TestOrderableSnapshotMustArmItsExactProposal",
+    "internal/journal/exit_snapshot_persistence_test.go:TestTypedArmSuppressionPersistsOrderableSnapshotWithoutArming",
+    "internal/journal/exit_snapshot_persistence_test.go:TestExitEventReadRejectsForgedArmSuppressionEvidence",
+    "internal/journal/exit_snapshot_persistence_test.go:TestEvaluatedEventRequiresExactFlattenedTuple"
+   ]
+  },
+  "B2": {
+   "taken": [
+    "internal/journal/a078_first_rung_record_test.go:TestTheFirstRungActivationIsRecordedRatherThanQuarantined",
+    "internal/journal/a078_first_rung_record_test.go:TestAGenuinelyAmbiguousJudgementIsStillQuarantined",
+    "internal/journal/exit_snapshot_persistence_test.go:TestExitSnapshotPersistsWholeRecoveryCandidates",
+    "internal/journal/exit_snapshot_persistence_test.go:TestSavedMonotoneRecoveryCannotArmRecomputedOrder",
+    "internal/journal/exit_snapshot_persistence_test.go:TestExitSnapshotWriteStagesRollbackAsOneTransaction",
+    "internal/journal/exit_snapshot_persistence_test.go:TestExitSnapshotOutputDigestRejectsForgedDerivedLine",
+    "internal/journal/exit_snapshot_persistence_test.go:TestExitSnapshotDuplicateDecisionIsNotRearmed",
+    "internal/journal/exit_snapshot_persistence_test.go:TestExitSnapshotCorruptionIsPerPositionAndNeverRecomputed",
+    "internal/journal/exit_snapshot_persistence_test.go:TestReadOnlyExposesTypedSavedRecomputedEffectiveAndFreshness",
+    "internal/journal/exit_snapshot_persistence_test.go:TestEvaluatedTupleRequiresEveryNonOptionalFlattenedColumn",
+    "internal/journal/exit_snapshot_persistence_test.go:TestOrderableSnapshotMustArmItsExactProposal",
+    "internal/journal/exit_snapshot_persistence_test.go:TestTypedArmSuppressionPersistsOrderableSnapshotWithoutArming",
+    "internal/journal/exit_snapshot_persistence_test.go:TestExitEventReadRejectsForgedArmSuppressionEvidence",
+    "internal/journal/exit_snapshot_persistence_test.go:TestEvaluatedEventRequiresExactFlattenedTuple"
+   ],
+   "reached": [
+    "internal/exitpolicy/recovery_test.go:TestRecoverySelectsOneWholeCoherentSnapshot",
+    "internal/exitpolicy/recovery_test.go:TestRecoveryRefusesCrossedAxesAndPolicyDrift",
+    "internal/exitpolicy/a078_first_rung_test.go:TestFirstRungActivationIsAForwardMove",
+    "internal/exitpolicy/a078_first_rung_test.go:TestARecomputationThatLostItsRungKeepsTheSavedCandidate",
+    "internal/exitpolicy/a078_first_rung_test.go:TestCrossedAxesAcrossRungsAreStillRefused",
+    "internal/exitpolicy/a078_first_rung_test.go:TestIdentityDriftIsStillRefusedAcrossRungs",
+    "internal/exitpolicy/a078_first_rung_test.go:TestRatchetLevelRankingIsUnchanged",
+    "internal/exitpolicy/a078_first_rung_test.go:TestEqualStageWithDifferentDerivedLinesIsStillRefused"
+   ]
+  },
+  "B3": {
+   "taken": [],
+   "reached": [
+    "internal/exitpolicy/recovery_test.go:TestRecoverySelectsOneWholeCoherentSnapshot",
+    "internal/exitpolicy/recovery_test.go:TestRecoveryRefusesCrossedAxesAndPolicyDrift",
+    "internal/exitpolicy/a078_first_rung_test.go:TestFirstRungActivationIsAForwardMove",
+    "internal/exitpolicy/a078_first_rung_test.go:TestARecomputationThatLostItsRungKeepsTheSavedCandidate",
+    "internal/exitpolicy/a078_first_rung_test.go:TestCrossedAxesAcrossRungsAreStillRefused",
+    "internal/exitpolicy/a078_first_rung_test.go:TestIdentityDriftIsStillRefusedAcrossRungs",
+    "internal/exitpolicy/a078_first_rung_test.go:TestRatchetLevelRankingIsUnchanged",
+    "internal/exitpolicy/a078_first_rung_test.go:TestEqualStageWithDifferentDerivedLinesIsStillRefused",
+    "internal/journal/a078_first_rung_record_test.go:TestTheFirstRungActivationIsRecordedRatherThanQuarantined",
+    "internal/journal/exit_snapshot_persistence_test.go:TestExitSnapshotPersistsWholeRecoveryCandidates",
+    "internal/journal/exit_snapshot_persistence_test.go:TestSavedMonotoneRecoveryCannotArmRecomputedOrder"
+   ]
+  },
+  "B4": {
+   "taken": [
+    "internal/exitpolicy/recovery_test.go:TestRecoveryRefusesCrossedAxesAndPolicyDrift",
+    "internal/exitpolicy/a078_first_rung_test.go:TestIdentityDriftIsStillRefusedAcrossRungs"
+   ],
+   "reached": [
+    "internal/exitpolicy/recovery_test.go:TestRecoverySelectsOneWholeCoherentSnapshot",
+    "internal/exitpolicy/a078_first_rung_test.go:TestFirstRungActivationIsAForwardMove",
+    "internal/exitpolicy/a078_first_rung_test.go:TestARecomputationThatLostItsRungKeepsTheSavedCandidate",
+    "internal/exitpolicy/a078_first_rung_test.go:TestCrossedAxesAcrossRungsAreStillRefused",
+    "internal/exitpolicy/a078_first_rung_test.go:TestRatchetLevelRankingIsUnchanged",
+    "internal/exitpolicy/a078_first_rung_test.go:TestEqualStageWithDifferentDerivedLinesIsStillRefused",
+    "internal/journal/a078_first_rung_record_test.go:TestTheFirstRungActivationIsRecordedRatherThanQuarantined",
+    "internal/journal/exit_snapshot_persistence_test.go:TestExitSnapshotPersistsWholeRecoveryCandidates",
+    "internal/journal/exit_snapshot_persistence_test.go:TestSavedMonotoneRecoveryCannotArmRecomputedOrder"
+   ]
+  },
+  "B5": {
+   "taken": [],
+   "reached": [
+    "internal/exitpolicy/recovery_test.go:TestRecoverySelectsOneWholeCoherentSnapshot",
+    "internal/exitpolicy/recovery_test.go:TestRecoveryRefusesCrossedAxesAndPolicyDrift",
+    "internal/exitpolicy/a078_first_rung_test.go:TestFirstRungActivationIsAForwardMove",
+    "internal/exitpolicy/a078_first_rung_test.go:TestARecomputationThatLostItsRungKeepsTheSavedCandidate",
+    "internal/exitpolicy/a078_first_rung_test.go:TestCrossedAxesAcrossRungsAreStillRefused",
+    "internal/exitpolicy/a078_first_rung_test.go:TestRatchetLevelRankingIsUnchanged",
+    "internal/exitpolicy/a078_first_rung_test.go:TestEqualStageWithDifferentDerivedLinesIsStillRefused",
+    "internal/journal/a078_first_rung_record_test.go:TestTheFirstRungActivationIsRecordedRatherThanQuarantined",
+    "internal/journal/exit_snapshot_persistence_test.go:TestExitSnapshotPersistsWholeRecoveryCandidates",
+    "internal/journal/exit_snapshot_persistence_test.go:TestSavedMonotoneRecoveryCannotArmRecomputedOrder"
+   ]
+  },
+  "B6": {
+   "taken": [],
+   "reached": [
+    "internal/exitpolicy/recovery_test.go:TestRecoverySelectsOneWholeCoherentSnapshot",
+    "internal/exitpolicy/recovery_test.go:TestRecoveryRefusesCrossedAxesAndPolicyDrift",
+    "internal/exitpolicy/a078_first_rung_test.go:TestFirstRungActivationIsAForwardMove",
+    "internal/exitpolicy/a078_first_rung_test.go:TestARecomputationThatLostItsRungKeepsTheSavedCandidate",
+    "internal/exitpolicy/a078_first_rung_test.go:TestCrossedAxesAcrossRungsAreStillRefused",
+    "internal/exitpolicy/a078_first_rung_test.go:TestRatchetLevelRankingIsUnchanged",
+    "internal/exitpolicy/a078_first_rung_test.go:TestEqualStageWithDifferentDerivedLinesIsStillRefused",
+    "internal/journal/a078_first_rung_record_test.go:TestTheFirstRungActivationIsRecordedRatherThanQuarantined",
+    "internal/journal/exit_snapshot_persistence_test.go:TestExitSnapshotPersistsWholeRecoveryCandidates",
+    "internal/journal/exit_snapshot_persistence_test.go:TestSavedMonotoneRecoveryCannotArmRecomputedOrder"
+   ]
+  },
+  "B7": {
+   "taken": [],
+   "reached": [
+    "internal/exitpolicy/recovery_test.go:TestRecoverySelectsOneWholeCoherentSnapshot",
+    "internal/exitpolicy/recovery_test.go:TestRecoveryRefusesCrossedAxesAndPolicyDrift",
+    "internal/exitpolicy/a078_first_rung_test.go:TestFirstRungActivationIsAForwardMove",
+    "internal/exitpolicy/a078_first_rung_test.go:TestARecomputationThatLostItsRungKeepsTheSavedCandidate",
+    "internal/exitpolicy/a078_first_rung_test.go:TestCrossedAxesAcrossRungsAreStillRefused",
+    "internal/exitpolicy/a078_first_rung_test.go:TestRatchetLevelRankingIsUnchanged",
+    "internal/exitpolicy/a078_first_rung_test.go:TestEqualStageWithDifferentDerivedLinesIsStillRefused",
+    "internal/journal/a078_first_rung_record_test.go:TestTheFirstRungActivationIsRecordedRatherThanQuarantined",
+    "internal/journal/exit_snapshot_persistence_test.go:TestExitSnapshotPersistsWholeRecoveryCandidates",
+    "internal/journal/exit_snapshot_persistence_test.go:TestSavedMonotoneRecoveryCannotArmRecomputedOrder"
+   ]
+  },
+  "B8": {
+   "taken": [
+    "internal/exitpolicy/recovery_test.go:TestRecoveryRefusesCrossedAxesAndPolicyDrift",
+    "internal/exitpolicy/a078_first_rung_test.go:TestEqualStageWithDifferentDerivedLinesIsStillRefused"
+   ],
+   "reached": [
+    "internal/exitpolicy/recovery_test.go:TestRecoverySelectsOneWholeCoherentSnapshot",
+    "internal/exitpolicy/a078_first_rung_test.go:TestFirstRungActivationIsAForwardMove",
+    "internal/exitpolicy/a078_first_rung_test.go:TestARecomputationThatLostItsRungKeepsTheSavedCandidate",
+    "internal/exitpolicy/a078_first_rung_test.go:TestCrossedAxesAcrossRungsAreStillRefused",
+    "internal/exitpolicy/a078_first_rung_test.go:TestRatchetLevelRankingIsUnchanged",
+    "internal/journal/a078_first_rung_record_test.go:TestTheFirstRungActivationIsRecordedRatherThanQuarantined",
+    "internal/journal/exit_snapshot_persistence_test.go:TestExitSnapshotPersistsWholeRecoveryCandidates",
+    "internal/journal/exit_snapshot_persistence_test.go:TestSavedMonotoneRecoveryCannotArmRecomputedOrder"
+   ]
+  },
+  "B9": {
+   "taken": [
+    "internal/exitpolicy/recovery_test.go:TestRecoverySelectsOneWholeCoherentSnapshot",
+    "internal/exitpolicy/a078_first_rung_test.go:TestFirstRungActivationIsAForwardMove",
+    "internal/exitpolicy/a078_first_rung_test.go:TestRatchetLevelRankingIsUnchanged",
+    "internal/journal/a078_first_rung_record_test.go:TestTheFirstRungActivationIsRecordedRatherThanQuarantined"
+   ],
+   "reached": [
+    "internal/exitpolicy/recovery_test.go:TestRecoveryRefusesCrossedAxesAndPolicyDrift",
+    "internal/exitpolicy/a078_first_rung_test.go:TestARecomputationThatLostItsRungKeepsTheSavedCandidate",
+    "internal/exitpolicy/a078_first_rung_test.go:TestCrossedAxesAcrossRungsAreStillRefused",
+    "internal/journal/exit_snapshot_persistence_test.go:TestExitSnapshotPersistsWholeRecoveryCandidates",
+    "internal/journal/exit_snapshot_persistence_test.go:TestSavedMonotoneRecoveryCannotArmRecomputedOrder"
+   ]
+  },
+  "B10": {
+   "taken": [
+    "internal/exitpolicy/recovery_test.go:TestRecoverySelectsOneWholeCoherentSnapshot",
+    "internal/exitpolicy/a078_first_rung_test.go:TestARecomputationThatLostItsRungKeepsTheSavedCandidate",
+    "internal/exitpolicy/a078_first_rung_test.go:TestRatchetLevelRankingIsUnchanged",
+    "internal/journal/exit_snapshot_persistence_test.go:TestExitSnapshotPersistsWholeRecoveryCandidates",
+    "internal/journal/exit_snapshot_persistence_test.go:TestSavedMonotoneRecoveryCannotArmRecomputedOrder"
+   ],
+   "reached": [
+    "internal/exitpolicy/recovery_test.go:TestRecoveryRefusesCrossedAxesAndPolicyDrift",
+    "internal/exitpolicy/a078_first_rung_test.go:TestCrossedAxesAcrossRungsAreStillRefused"
+   ]
+  }
+ },
+ "internal-exitpolicy--testrecoveryrefusescrossedaxesandpolicydrift": {
+  "B1": {
+   "taken": [],
+   "reached": []
+  },
+  "B2": {
+   "taken": [],
+   "reached": []
+  },
+  "B3": {
+   "taken": [],
+   "reached": []
+  },
+  "B4": {
+   "taken": [],
+   "reached": []
+  },
+  "B5": {
+   "taken": [],
+   "reached": []
+  }
+ }
+}

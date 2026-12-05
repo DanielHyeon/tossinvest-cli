@@ -1,0 +1,227 @@
+{
+ "rev": "ddc4494c52e333256d064dca535818cb98258db6",
+ "tags": "tossos_testseams",
+ "run": "^(TestA226|TestA197|TestA218|TestA129)",
+ "packages": [
+  "./internal/app/engine/"
+ ],
+ "mutants": [
+  {
+   "id": "M1",
+   "mutation": "externalBuyLog 의 회수 삭제",
+   "files": [
+    "internal/app/engine/a197_external_opposite_buy.go"
+   ],
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA226TheA197HandlerLineSurvivesAPanickingSink",
+    "TestA226TheA197StageLineSurvivesAPanickingSink",
+    "TestA226TheA197StageLineSurvivesAPanickingSink/empty_open-order_list_(L172_event)/sink_keeps_panicking",
+    "TestA226TheA197StageLineSurvivesAPanickingSink/empty_open-order_list_(L172_event)/sink_panics_once",
+    "TestA226TheA197StageLineSurvivesAPanickingSink/no_open-order_reader_(L155_warn)/sink_keeps_panicking",
+    "TestA226TheA197StageLineSurvivesAPanickingSink/no_open-order_reader_(L155_warn)/sink_panics_once",
+    "TestA226TheA197StageLineSurvivesAPanickingSink/read_failure_(L163_warn)/sink_keeps_panicking",
+    "TestA226TheA197StageLineSurvivesAPanickingSink/read_failure_(L163_warn)/sink_panics_once"
+   ],
+   "evidence": [
+    "a226_panicking_sink_test.go:131: escaped panic stack (engine · obs frames, innermost first):",
+    "a226_panicking_sink_test.go:214: panic escaped ObserveOnce from the a197 stage (read failure (L163 warn)): a226: the log sink panicked",
+    "a226_panicking_sink_test.go:226: a197 line attempts = 2 handler-line attempts = 1, want 1 and 0 (the write's own recover must take the panic)",
+    "a226_panicking_sink_test.go:131: escaped panic stack (engine · obs frames, innermost first):",
+    "a226_panicking_sink_test.go:214: panic escaped ObserveOnce from the a197 stage (no open-order reader (L155 warn)): a226: the log sink panicked",
+    "a226_panicking_sink_test.go:226: a197 line attempts = 2 handler-line attempts = 1, want 1 and 0 (the write's own recover must take the panic)",
+    "a226_panicking_sink_test.go:131: escaped panic stack (engine · obs frames, innermost first):",
+    "a226_panicking_sink_test.go:214: panic escaped ObserveOnce from the a197 stage (empty open-order list (L172 event)): a226: the log sink panicked"
+   ]
+  },
+  {
+   "id": "M2",
+   "mutation": "externalBuyLog 의 회수를 Warn 갈래에만(Event 갈래 무보호)",
+   "files": [
+    "internal/app/engine/a197_external_opposite_buy.go"
+   ],
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA226TheA197StageLineSurvivesAPanickingSink",
+    "TestA226TheA197StageLineSurvivesAPanickingSink/empty_open-order_list_(L172_event)/sink_panics_once"
+   ],
+   "evidence": [
+    "a226_panicking_sink_test.go:226: a197 line attempts = 2 handler-line attempts = 1, want 1 and 0 (the write's own recover must take the panic)"
+   ]
+  },
+  {
+   "id": "M9",
+   "mutation": "처리기 줄(L114)만 따로 감싸고 externalBuyLog 는 무보호",
+   "files": [
+    "internal/app/engine/a197_external_opposite_buy.go"
+   ],
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA226TheA197StageLineSurvivesAPanickingSink",
+    "TestA226TheA197StageLineSurvivesAPanickingSink/empty_open-order_list_(L172_event)/sink_panics_once",
+    "TestA226TheA197StageLineSurvivesAPanickingSink/no_open-order_reader_(L155_warn)/sink_panics_once",
+    "TestA226TheA197StageLineSurvivesAPanickingSink/read_failure_(L163_warn)/sink_panics_once"
+   ],
+   "evidence": [
+    "a226_panicking_sink_test.go:226: a197 line attempts = 2 handler-line attempts = 1, want 1 and 0 (the write's own recover must take the panic)",
+    "a226_panicking_sink_test.go:226: a197 line attempts = 2 handler-line attempts = 1, want 1 and 0 (the write's own recover must take the panic)",
+    "a226_panicking_sink_test.go:226: a197 line attempts = 2 handler-line attempts = 1, want 1 and 0 (the write's own recover must take the panic)"
+   ]
+  },
+  {
+   "id": "M3",
+   "mutation": "givebackFailed B1 쓰기 회수 삭제",
+   "files": [
+    "internal/app/engine/a218_giveback.go"
+   ],
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA226AFailedGivebackRecordLineSurvivesAPanickingSink",
+    "TestA226APanickingGivebackRecordHandlerLineSurvivesAPanickingSink"
+   ],
+   "evidence": [
+    "a226_panicking_sink_test.go:131: escaped panic stack (engine · obs frames, innermost first):",
+    "a226_panicking_sink_test.go:355: panic escaped ObserveOnce from the a218 failure line: a226: the log sink panicked",
+    "a226_panicking_sink_test.go:131: escaped panic stack (engine · obs frames, innermost first):",
+    "a226_panicking_sink_test.go:370: panic escaped ObserveOnce from the a218 record handler: a226: the log sink panicked"
+   ]
+  },
+  {
+   "id": "M4",
+   "mutation": "givebackFailed B2 쓰기 회수 삭제",
+   "files": [
+    "internal/app/engine/a218_giveback.go"
+   ],
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA226TheGivebackRepeatLineSurvivesAPanickingSink",
+    "TestA226TheGivebackRepeatLineSurvivesAPanickingSink/sink_panics_once_then_recovers"
+   ],
+   "evidence": [
+    "a226_panicking_sink_test.go:426: give-back lines written from the recovered repeat line through the interval = 2 ([map[class:panic detail:recording give-back marks failed; retried on the next cycle event:exit.giveback_mark_failed level:WARN msg:exit.giveback_mark_failed severity:normal subject:exit time:2026-03-30T01:10:12Z] map[class:io detail:recording give-back marks failed; retried on the next cycle event:exit.giveback_mark_failed level:WARN msg:exit.giveback_mark_failed severity:normal subject:exit time:2026-03-30T01:11:13Z]]), want 0"
+   ]
+  },
+  {
+   "id": "M5",
+   "mutation": "회수된 B2 쓰기 뒤 반복 집계 초기화 생략(초기화를 회수 클로저 안 · 쓰기 뒤로)",
+   "files": [
+    "internal/app/engine/a218_giveback.go"
+   ],
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA226TheGivebackRepeatLineSurvivesAPanickingSink",
+    "TestA226TheGivebackRepeatLineSurvivesAPanickingSink/sink_panics_once_then_recovers"
+   ],
+   "evidence": [
+    "a226_panicking_sink_test.go:426: give-back lines written from the recovered repeat line through the interval = 1 ([map[class:io detail:the same give-back record failure continues; counted since the previous line event:exit.giveback_mark_failed level:WARN msg:exit.giveback_mark_failed repeats:11 severity:normal subject:exit time:2026-03-30T01:11:13Z]]), want 0"
+   ]
+  },
+  {
+   "id": "M5p",
+   "mutation": "M5′ givebackFailed 를 함수 전체 defer 로 회수(쓰기 헬퍼 대신)",
+   "files": [
+    "internal/app/engine/a218_giveback.go"
+   ],
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA226TheGivebackRepeatLineSurvivesAPanickingSink",
+    "TestA226TheGivebackRepeatLineSurvivesAPanickingSink/sink_panics_once_then_recovers"
+   ],
+   "evidence": [
+    "a226_panicking_sink_test.go:426: give-back lines written from the recovered repeat line through the interval = 1 ([map[class:io detail:the same give-back record failure continues; counted since the previous line event:exit.giveback_mark_failed level:WARN msg:exit.giveback_mark_failed repeats:11 severity:normal subject:exit time:2026-03-30T01:11:13Z]]), want 0"
+   ]
+  },
+  {
+   "id": "M6a",
+   "mutation": "회수 안에서 줄을 버림 — a197(줄을 쓰지 않음)",
+   "files": [
+    "internal/app/engine/a197_external_opposite_buy.go"
+   ],
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA197AnIncompleteReadCancelsNothing",
+    "TestA197AnIncompleteReadCancelsNothing/a_repeated_cursor",
+    "TestA197AnIncompleteReadCancelsNothing/next_page_without_a_cursor",
+    "TestA197AnIncompleteReadCancelsNothing/pages_never_end",
+    "TestA197AnIncompleteReadCancelsNothing/read_error",
+    "TestA197AnIncompleteReadCancelsNothing/read_times_out",
+    "TestA197NoBuyMeansNoCancel",
+    "TestA197NoOpenOrderReaderCancelsNothing",
+    "TestA226AReaderPanicIsStillContainedByTheStageHandler",
+    "TestA226TheA197HandlerLineSurvivesAPanickingSink",
+    "TestA226TheA197StageLineSurvivesAPanickingSink",
+    "TestA226TheA197StageLineSurvivesAPanickingSink/empty_open-order_list_(L172_event)/sink_keeps_panicking",
+    "TestA226TheA197StageLineSurvivesAPanickingSink/empty_open-order_list_(L172_event)/sink_panics_once",
+    "TestA226TheA197StageLineSurvivesAPanickingSink/no_open-order_reader_(L155_warn)/sink_keeps_panicking",
+    "TestA226TheA197StageLineSurvivesAPanickingSink/no_open-order_reader_(L155_warn)/sink_panics_once",
+    "TestA226TheA197StageLineSurvivesAPanickingSink/read_failure_(L163_warn)/sink_keeps_panicking",
+    "TestA226TheA197StageLineSurvivesAPanickingSink/read_failure_(L163_warn)/sink_panics_once",
+    "TestA226WithAHealthySinkEveryLineIsWrittenAsBefore",
+    "TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a197_empty_open-order_list_(L172_event)",
+    "TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a197_no_open-order_reader_(L155_warn)",
+    "TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a197_read_failure_(L163_warn)"
+   ],
+   "evidence": [
+    "a197_external_opposite_buy_test.go:403: the stage did not report an unreadable list (an empty list is a different result): {\"time\":\"2026-03-30T01:00:00Z\",\"level\":\"WARN\",\"msg\":\"order.rejected\",\"event\":\"order.rejected\",\"subject\":\"order\",\"severity\":\"normal\",\"origin\":\"exit\",\"symbol\":\"005930\",\"market\":\"kr\",\"side\":\"SELL\",\"order_type\":\"LIMIT\",\"quantity\":\"10\",\"price\":\"67900\",\"price_source\":\"observed\",\"action\":\"BASELINE_BREACH_EXIT\",\"exit_level\":\"NONE\",\"observed_price\":\"67900\",\"baseline\":\"68000\",\"capped\":false,\"intent_id\":\"exit_d2753152031b91df4d534045ec0cb4eb78503884059a8bb957f0e1374d6b507e\",\"position_id\":\"pos-[redacted]\",\"attempt_id\":\"74da27bdfc6ec11b20987a556308e177\",\"order_id\":\"\",\"to_state\":\"FAILED_CONFIRMED\",\"reason\":\"opposite_pending_order_exists\"}",
+    "a197_external_opposite_buy_test.go:403: the stage did not report an unreadable list (an empty list is a different result): {\"time\":\"2026-03-30T01:00:00Z\",\"level\":\"WARN\",\"msg\":\"order.rejected\",\"event\":\"order.rejected\",\"subject\":\"order\",\"severity\":\"normal\",\"origin\":\"exit\",\"symbol\":\"005930\",\"market\":\"kr\",\"side\":\"SELL\",\"order_type\":\"LIMIT\",\"quantity\":\"10\",\"price\":\"67900\",\"price_source\":\"observed\",\"action\":\"BASELINE_BREACH_EXIT\",\"exit_level\":\"NONE\",\"observed_price\":\"67900\",\"baseline\":\"68000\",\"capped\":false,\"intent_id\":\"exit_d2753152031b91df4d534045ec0cb4eb78503884059a8bb957f0e1374d6b507e\",\"position_id\":\"pos-[redacted]\",\"attempt_id\":\"e3948fa308f532d133e481cbe27db297\",\"order_id\":\"\",\"to_state\":\"FAILED_CONFIRMED\",\"reason\":\"opposite_pending_order_exists\"}",
+    "a197_external_opposite_buy_test.go:403: the stage did not report an unreadable list (an empty list is a different result): {\"time\":\"2026-03-30T01:00:00Z\",\"level\":\"WARN\",\"msg\":\"order.rejected\",\"event\":\"order.rejected\",\"subject\":\"order\",\"severity\":\"normal\",\"origin\":\"exit\",\"symbol\":\"005930\",\"market\":\"kr\",\"side\":\"SELL\",\"order_type\":\"LIMIT\",\"quantity\":\"10\",\"price\":\"67900\",\"price_source\":\"observed\",\"action\":\"BASELINE_BREACH_EXIT\",\"exit_level\":\"NONE\",\"observed_price\":\"67900\",\"baseline\":\"68000\",\"capped\":false,\"intent_id\":\"exit_d2753152031b91df4d534045ec0cb4eb78503884059a8bb957f0e1374d6b507e\",\"position_id\":\"pos-[redacted]\",\"attempt_id\":\"535bce8a85b16c528b90ef96a0a58312\",\"order_id\":\"\",\"to_state\":\"FAILED_CONFIRMED\",\"reason\":\"opposite_pending_order_exists\"}",
+    "a197_external_opposite_buy_test.go:403: the stage did not report an unreadable list (an empty list is a different result): {\"time\":\"2026-03-30T01:00:00Z\",\"level\":\"WARN\",\"msg\":\"order.rejected\",\"event\":\"order.rejected\",\"subject\":\"order\",\"severity\":\"normal\",\"origin\":\"exit\",\"symbol\":\"005930\",\"market\":\"kr\",\"side\":\"SELL\",\"order_type\":\"LIMIT\",\"quantity\":\"10\",\"price\":\"67900\",\"price_source\":\"observed\",\"action\":\"BASELINE_BREACH_EXIT\",\"exit_level\":\"NONE\",\"observed_price\":\"67900\",\"baseline\":\"68000\",\"capped\":false,\"intent_id\":\"exit_d2753152031b91df4d534045ec0cb4eb78503884059a8bb957f0e1374d6b507e\",\"position_id\":\"pos-[redacted]\",\"attempt_id\":\"4a28bdfaf9ddedf64148e0be986169d8\",\"order_id\":\"\",\"to_state\":\"FAILED_CONFIRMED\",\"reason\":\"opposite_pending_order_exists\"}",
+    "a197_external_opposite_buy_test.go:403: the stage did not report an unreadable list (an empty list is a different result): {\"time\":\"2026-03-30T01:00:00Z\",\"level\":\"WARN\",\"msg\":\"order.rejected\",\"event\":\"order.rejected\",\"subject\":\"order\",\"severity\":\"normal\",\"origin\":\"exit\",\"symbol\":\"005930\",\"market\":\"kr\",\"side\":\"SELL\",\"order_type\":\"LIMIT\",\"quantity\":\"10\",\"price\":\"67900\",\"price_source\":\"observed\",\"action\":\"BASELINE_BREACH_EXIT\",\"exit_level\":\"NONE\",\"observed_price\":\"67900\",\"baseline\":\"68000\",\"capped\":false,\"intent_id\":\"exit_d2753152031b91df4d534045ec0cb4eb78503884059a8bb957f0e1374d6b507e\",\"position_id\":\"pos-[redacted]\",\"attempt_id\":\"22002578f4281af219bfeb1e112d5cf2\",\"order_id\":\"\",\"to_state\":\"FAILED_CONFIRMED\",\"reason\":\"opposite_pending_order_exists\"}",
+    "a197_external_opposite_buy_test.go:424: the stage did not report an empty target list: {\"time\":\"2026-03-30T01:00:00Z\",\"level\":\"WARN\",\"msg\":\"order.rejected\",\"event\":\"order.rejected\",\"subject\":\"order\",\"severity\":\"normal\",\"origin\":\"exit\",\"symbol\":\"005930\",\"market\":\"kr\",\"side\":\"SELL\",\"order_type\":\"LIMIT\",\"quantity\":\"10\",\"price\":\"67900\",\"price_source\":\"observed\",\"action\":\"BASELINE_BREACH_EXIT\",\"exit_level\":\"NONE\",\"observed_price\":\"67900\",\"baseline\":\"68000\",\"capped\":false,\"intent_id\":\"exit_d2753152031b91df4d534045ec0cb4eb78503884059a8bb957f0e1374d6b507e\",\"position_id\":\"pos-[redacted]\",\"attempt_id\":\"56f4d302c3b1e1912ea9f8793e91b0b9\",\"order_id\":\"\",\"to_state\":\"FAILED_CONFIRMED\",\"reason\":\"opposite_pending_order_exists\"}",
+    "a197_external_opposite_buy_test.go:665: the stage did not report the missing reader: {\"time\":\"2026-03-30T01:00:00Z\",\"level\":\"WARN\",\"msg\":\"order.rejected\",\"event\":\"order.rejected\",\"subject\":\"order\",\"severity\":\"normal\",\"origin\":\"exit\",\"symbol\":\"005930\",\"market\":\"kr\",\"side\":\"SELL\",\"order_type\":\"LIMIT\",\"quantity\":\"10\",\"price\":\"67900\",\"price_source\":\"observed\",\"action\":\"BASELINE_BREACH_EXIT\",\"exit_level\":\"NONE\",\"observed_price\":\"67900\",\"baseline\":\"68000\",\"capped\":false,\"intent_id\":\"exit_d2753152031b91df4d534045ec0cb4eb78503884059a8bb957f0e1374d6b507e\",\"position_id\":\"pos-[redacted]\",\"attempt_id\":\"5a403aac519318af02f7de11bf2376ee\",\"order_id\":\"\",\"to_state\":\"FAILED_CONFIRMED\",\"reason\":\"opposite_pending_order_exists\"}",
+    "a226_panicking_sink_test.go:211: no a197 line was attempted on the refused cycle — the case measures nothing"
+   ]
+  },
+  {
+   "id": "M6b",
+   "mutation": "회수 안에서 줄을 버림 — a218(givebackWarn 이 쓰지 않음)",
+   "files": [
+    "internal/app/engine/a226_log_write_recover.go"
+   ],
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA218GivebackFailureDoesNotTouchTheJudgement",
+    "TestA218GivebackFailureDoesNotTouchTheJudgement/closed",
+    "TestA218GivebackFailureDoesNotTouchTheJudgement/panic",
+    "TestA218GivebackFailureLinesAreClassedAndBounded",
+    "TestA218GivebackMarksOnlyWhatWasJudged",
+    "TestA218GivebackMemoryIsCommittedOnlyAndPruned",
+    "TestA226AFailedGivebackRecordLineSurvivesAPanickingSink",
+    "TestA226APanickingGivebackRecordHandlerLineSurvivesAPanickingSink",
+    "TestA226TheGivebackRepeatLineSurvivesAPanickingSink",
+    "TestA226TheGivebackRepeatLineSurvivesAPanickingSink/sink_keeps_panicking",
+    "TestA226TheGivebackRepeatLineSurvivesAPanickingSink/sink_panics_once_then_recovers",
+    "TestA226WithAHealthySinkEveryLineIsWrittenAsBefore",
+    "TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a218_record_failure_(B1_io)",
+    "TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a218_record_panic_handler_(B1_panic)",
+    "TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a218_repeat_line_(B2)"
+   ],
+   "evidence": [
+    "a218_trailing_floor_internal_test.go:311: a failed write was remembered or not logged: memory=0 logs=\"\"",
+    "a218_trailing_floor_internal_test.go:416: judged (control): write attempted = false, want true",
+    "a218_trailing_floor_internal_test.go:457: 50 identical failures wrote 1 line(s): [\"\"], want one io line",
+    "a218_trailing_floor_test.go:382: no failure line: \"\"",
+    "a218_trailing_floor_test.go:382: no failure line: \"\"",
+    "a226_panicking_sink_test.go:352: io failure-line attempts = 0, want 1 (the failed record must have tried its line)",
+    "a226_panicking_sink_test.go:367: panic-class line attempts = 0, want 1 (the record handler must have run)",
+    "a226_panicking_sink_test.go:398: give-back lines before the repeat interval = 0, want only the first io line"
+   ]
+  },
+  {
+   "id": "M7",
+   "mutation": "회수를 handleExternalBuy 전체로 넓힘",
+   "files": [
+    "internal/app/engine/a197_external_opposite_buy.go"
+   ],
+   "verdict": "CAUGHT",
+   "failed_tests": [
+    "TestA226AReaderPanicIsStillContainedByTheStageHandler",
+    "TestA226TheA197HandlerLineSurvivesAPanickingSink"
+   ],
+   "evidence": [
+    "a226_panicking_sink_test.go:256: reader calls = 1 handler-line attempts = 0, want 1 and 1 (the handler must have run)",
+    "a226_panicking_sink_test.go:276: reader calls = 1 a197 lines = [], want one warn handler line \"the external-buy stage panicked and was contained; nothing more is attempted this cycle\""
+   ]
+  }
+ ]
+}

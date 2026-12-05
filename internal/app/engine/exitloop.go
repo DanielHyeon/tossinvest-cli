@@ -95,13 +95,17 @@ import (
 )
 
 // DefaultExitObservationInterval is the observation period (exit-policy: 주기
-// 기본 5초).
-const DefaultExitObservationInterval = 5 * time.Second
+// 기본 2초). KR · US 가 한 루프 · 한 가격 배치라 두 시장을 함께 정함 — a205 에서 5초 → 2초(사용자 지시 2026-11-27).
+// 하한가 갱신기의 시한도 이 값에서 유도됨(lowerLimitReadTimeout — 2초면 읽기 1초 · 사전조회 1초, a205 design D2).
+// 콘솔에 같은 값의 사본이 둘 있음(internal/console lineRefreshInterval · engineRuntimeInterval — 콘솔은 이 패키지를 import 못 함).
+const DefaultExitObservationInterval = 2 * time.Second
 
 // DefaultExitObservationOutage is how long observation may fail before the
 // account is tightened (exit-policy: staleness 임계 기본 60초).
 //
-// It is four intervals, which is what makes a single failed read — or a single
+// It is a duration, not a cycle count: at the default interval it is thirty
+// intervals (twelve at the old five seconds — the "four" this comment used to
+// say was already wrong), which is what makes a single failed read — or a single
 // deferred cycle — not an incident while a persistent one is.
 const DefaultExitObservationOutage = 60 * time.Second
 
@@ -127,7 +131,7 @@ type PriceReader interface {
 // It is the Guardian path and not the plain issuer on purpose: exit-policy
 // requires a proposal to travel "Guardian 위험 감소 경로 경유", which is what
 // checks the one thing an exit can get wrong — selling more than the account
-// holds.
+// holds. Working-order cancels are minted by the plain execgw.Issuer instead, like manual flatten (a198 D2).
 type ReductionIssuer interface {
 	IssueReduction(ctx context.Context, req execgw.ReductionIssuance) (execgw.Issued, error)
 }
@@ -176,7 +180,7 @@ type ExitObserverOptions struct {
 	// Retrier runs that read under the matrix and stamps its freshness.
 	// Required — see the file header on QUERY_STALE.
 	Retrier *execgw.Retrier
-	// Issuer mints the reduction decisions. Required.
+	// Issuer mints the sell-submission reduction decisions (clearing cancels use execgw.Issuer — a198 D2). Required.
 	Issuer ReductionIssuer
 	// Submit is the order surface. Required.
 	Submit ExitSubmitter
@@ -228,6 +232,15 @@ type ExitObserverOptions struct {
 	// SourceAgeReport 는 체결 나이 보고 토글임(a163 design D8, 기본 false = 보고 없음 = a163 이전 동작). 판정 입력이 아님 —
 	// 보고 진입 함수(exit_source_age.go)만 읽음. 생산 배선(Context.ExitObserver)이 로드된 설정으로 호출자 값과 무관하게 덮음.
 	SourceAgeReport bool
+	// ExternalBuyCancel 은 손절을 막는 외부 매수 미체결 취소 토글임(a197 design D8, 기본 false = 조회 0 · 취소 0 · park 0 = a197 이전 동작).
+	// 생산 배선(Context.ExitObserver)이 로드된 설정으로 호출자 값과 무관하게 덮음. 기동 때만 읽음.
+	ExternalBuyCancel bool
+	// OpenOrders 는 그 단계가 종목의 미체결 목록을 읽는 판독기임(a197 D4). 생산 배선이 execgw.OfficialOrders 로 덮음.
+	// nil 이면 토글이 켜져 있어도 「읽지 못함」 — 취소 0.
+	OpenOrders execgw.OrderPager
+	// Sellable 은 확정 거절된 보호 손절 뒤 주기 끝에 종목의 매도가능 수량을 읽는 판독기임(a225 design D2). 생산 배선(Context.ExitObserver)이
+	// 엔진의 공식 판독기로 호출자 값과 무관하게 덮음. nil 이면 판독 실패로 처리 — 상한 0 = 종전 동작.
+	Sellable SellableReader
 
 	// AccountRef scopes everything. Required.
 	AccountRef string
@@ -251,6 +264,14 @@ type ExitObserverOptions struct {
 
 	// NewID mints intent ids. Defaults to 128 bits of randomness.
 	NewID func() string
+
+	// TrailingFloor 는 KR · US 추적 손절 하한 토글임(a218 design D6, US 는 a219 부터 — 기본 false = 하한 · 재평가 · 눌림 기록 0 = a218 이전 동작).
+	// 생산 배선(Context.ExitObserver)이 로드된 설정으로 호출자 값과 무관하게 덮음. 기동 때만 읽음.
+	TrailingFloor bool
+	// GivebackMarks 는 a218 눌림 기록 전용 저널 핸들임(design D5 — busy 50 ms). 생산 배선이 토글 참일 때만 열어 넣음. nil 이면 기록 0.
+	GivebackMarks *journal.GivebackMarks
+	// GivebackLog 는 눌림 기록 실패 줄(고정 문구)만 받는 싱크임 — Log 는 생산에서 nil 이라 따로 둠(UnobservedLog 와 같은 이유).
+	GivebackLog *obs.Logger
 }
 
 // ExitObserver is the loop.
@@ -260,6 +281,11 @@ type ExitObserver struct {
 	clk              clock.Clock
 	ratchet          exitpolicy.RatchetConfig
 	ladder           exitpolicy.LadderPolicy
+
+	// afterClearMarks 는 a221 D2 — 이 주기 첫 판 보류가 커밋된 뒤 치움이 확인돼 치움 뒤 재판정할 포지션들. judgeAfterClear 가 비움.
+	afterClearMarks map[string]bool
+	// judgingAfterClear 는 치움 뒤 재판정 판을 도는 중임 — 그 안에서는 재확인 · 표시 없음(최대 한 번), 연속 실패도 다시 세지 않음(D2d).
+	judgingAfterClear bool
 
 	// lastObserved is when a price read last succeeded. Zero means "not yet",
 	// which is measured from start so a loop that never reads escalates.
@@ -287,6 +313,9 @@ type ExitObserver struct {
 	clearStreak map[string]*clearStreak
 	// episodeRecorded 는 a094 의 명명 critical 을 한 프로세스에서 다시 적재하지 않게 하는 래치임(적재 중복 최적화).
 	episodeRecorded map[string]bool
+	// clearCancelLogged 는 a198 의 길 치우기 취소 실패 줄 중복 억제 표시임(key 포지션|주문 → 상태|사유). 메모리 — 재시작하면 다시 씀.
+	clearCancelLogged  map[string]string
+	clearCancelPending []clearCancelLine // 이 주기의 취소 실패 줄 — 주기 끝(endExitOrderCycle)에 씀(a198 D4 재결정)
 	// observationSequence distinguishes fallback observations when the quote
 	// source supplies no FetchedAt and a test/frozen clock does not advance.
 	observationSequence atomic.Uint64
@@ -311,6 +340,35 @@ type ExitObserver struct {
 	sourceAge map[string]*sourceAgeRecord
 	// sourceAgePanicLogged 는 거둔 보고 패닉의 고정 문구 줄을 연속의 첫 주기에만 쓰게 하는 래치임(a163, 같은 goroutine 소유).
 	sourceAgePanicLogged bool
+	// externalBuyQueue 는 이 주기에 보호 손절이 반대 미체결로 거절된 포지션임(a197 D1) — 판정 경로는 넣기만 하고 주기 끝(endExitOrderCycle)이
+	// 꺼내 씀. 같은 goroutine 소유 — 잠금 없음.
+	externalBuyQueue []externalBuyItem
+	// externalBuyTried 는 포지션별 마지막 처리 시각임(a197 D4 나 — 주기당 하나를 고를 때 가장 오래 처리 안 된 것 먼저). 메모리 — 재시작하면 잃음.
+	externalBuyTried map[string]time.Time
+	// refusalStreaks 는 포지션별로 이 프로세스가 센 연속 해제(거절 · 취소)임(a207 D5). release 가 원장의 released=true 를 받을 때만 더하고,
+	// 확정 수용이 떼어 해소 알림으로 넘김. 같은 goroutine 소유 — 잠금 없음. 메모리 — 재시작하면 0 부터 다시 셈.
+	refusalStreaks map[string]*refusalStreak
+	// unblockNotices 는 이 주기에 막힘이 풀린 포지션의 해소 알림임(a207 D6) — 확정 갈래는 넣기만 하고 주기 끝(endExitOrderCycle)이 넘김.
+	unblockNotices []obs.Event
+	// givebackMarked 는 a218 눌림 기록에서 커밋까지 끝난 (포지션 · instance · lifecycle generation · 임계) 키임 — 같은 주기 반복 쓰기를 줄임.
+	// 메모리 — 재시작하면 비고 저널의 PK 충돌 DO NOTHING(ON CONFLICT … DO NOTHING)이 중복을 막음. 같은 goroutine 소유 — 잠금 없음.
+	givebackMarked map[givebackKey]bool
+	// givebackFailClass · givebackFailRepeats · givebackFailLoggedAt 은 눌림 기록 실패 줄 묶기 상태임(a218 gstack 리뷰 P3-1, a218_giveback.go).
+	givebackFailClass    string
+	givebackFailRepeats  int
+	givebackFailLoggedAt time.Time
+	// quoteCurrencyWarned 는 a222 꼬리표만 엇갈린 시세 경고의 포지션별 래치임(연속 구간마다 한 줄). 같은 goroutine 소유 — 잠금 없음.
+	// 메모리 — 재시작하면 비어 다시 한 줄 씀.
+	quoteCurrencyWarned map[string]bool
+	// sellableQueue 는 보호 손절이 dispatch_rejected_by_broker 로 확정 거절된 포지션임(a225 D1) — 판정 경로는 넣기만 하고 주기 끝 단계가 꺼내 읽음.
+	// sellableMemo 는 그 판독의 기억(포지션 id → 세대 · 정수 매도가능 · 요청 시각, D3), sellableReadAt 은 포지션별 마지막 판독 요청 시각(D2 간격),
+	// sellableWarned 는 warn 줄의 stage · 포지션별 연속 구간 래치(D7). 같은 goroutine 소유 — 잠금 없음. 메모리 — 재시작하면 잃음(종전 동작).
+	sellableQueue  []externalBuyItem
+	sellableMemo   map[string]sellableMemory
+	sellableReadAt map[string]time.Time
+	sellableWarned map[string]bool
+	// sellableLines 는 이 주기의 a225 warn 줄 대기열임(리뷰 r1 P1-1) — submit 은 넣기만 하고 주기 끝 단계가 줄마다 recover 안에서 씀(a129 규칙).
+	sellableLines []sellableLine
 }
 
 // NewExitObserver validates the wiring and snapshots the common selection used
@@ -475,12 +533,17 @@ type ExitCycle struct {
 // ObserveOnce runs one cycle. It is exported for the tests and for a tracer
 // run, which drives the loop by hand rather than by clock.
 func (o *ExitObserver) ObserveOnce(ctx context.Context) ExitCycle {
+	// a218 D5 · 구현 리뷰 r1 P3-4: 눌림 기록은 맨 먼저 등록한 defer — 그래서 모든 return 경로에서 판정 · 제출 · settleUnobserved ·
+	// 아래 두 defer(주문 줄 · 보호 경보) 뒤 맨 마지막에 돎. 입력은 아래 순회가 채움(판정에 들어간 포지션과 그 판정이 쓴 시세만).
+	giveback := &givebackCycle{judged: map[string]observedQuote{}}
+	defer o.recordGivebackMarks(ctx, giveback)
 	// a129: 이 주기의 청산 주문 줄 쓰기 · 체결 따라가기는 모든 return 경로에서 판정 · 제출 뒤에 돎(원장 읽기만, 브로커 호출 0).
 	defer o.endExitOrderCycle(ctx)
 	var cycle ExitCycle
 	o.protectionAlerts = nil
 	defer o.flushStrategyProtectionAlerts(ctx)
 	observation := cycleObservation{at: o.clk.Now().UTC()}
+	giveback.at = observation.at
 
 	if o.opts.SLO != nil && o.opts.SLO.FillDetectionBehind() {
 		// Yield the whole cycle, and let the outage clock keep running. See the
@@ -496,6 +559,7 @@ func (o *ExitObserver) ObserveOnce(ctx context.Context) ExitCycle {
 		cycle.Err = err
 		return cycle
 	}
+	giveback.states = states
 	if len(states) == 0 {
 		// a090: 보유·대상 표시가 있는데 전부 탈락했으면 그 주기도 미관측으로 셈 — 표시가 없으면 기록을 비움.
 		o.settleUnobserved(ctx, &cycle)
@@ -528,18 +592,32 @@ func (o *ExitObserver) ObserveOnce(ctx context.Context) ExitCycle {
 			o.noteUnobservedCause(&cycle, state.position.ID, unobservedNoQuote)
 			continue
 		}
+		// a222: 시장과 다른 알려진 통화 꼬리표에 오규모 방향 숫자가 붙은 시세는 판정하지 않음 — 그 주기는 원인과 함께 미관측(a090 집계).
+		// 시장 · 진입가 · 고점을 함께 아는 첫 자리라 여기서 거름(observe 는 기호만 앎). 술어는 exit_quote_currency.go.
+		currency := quoteCurrencyCheck(quote.Currency, state.position.Market, state.state.EntryPrice, state.state.HighWater, quote.Price)
+		if currency == quoteCurrencyMisScaled {
+			o.noteUnobservedCause(&cycle, state.position.ID, unobservedQuoteCurrencyMismatch)
+			continue
+		}
 		if !o.quoteUsable(quote) {
 			// A quote that expired while an earlier position was handled is not a
 			// judgement. Keep its state untouched until the next one-batch cycle.
 			o.noteUnobservedCause(&cycle, state.position.ID, unobservedQuoteExpired)
 			continue
 		}
+		// a222: 꼬리표만 엇갈린 시세의 경고는 판정할 때만 — 임대 만료(위)로 거부된 시세에는 남기지 않음(r2 P2-2).
+		o.noteQuoteCurrency(state, currency, quote.Currency)
 		cycle.Judged++
+		giveback.judged[state.position.ID] = quote
 		o.noteJudged(&cycle, state)
 		if err := o.judge(ctx, state, quote, observation, &cycle); err != nil && cycle.Err == nil {
 			cycle.Err = err
 		}
 	}
+	// a221 D2: 치움 뒤 재판정은 모든 포지션의 첫 판 뒤 한 번 — reportSourceAge · settleUnobserved 앞(a090 · a163 순서, r1 P2-1).
+	o.judgeAfterClear(ctx, states, quotes, observation, &cycle)
+	// a222: 통화 경고 래치 정리 — a090 집계를 비우는 settleUnobserved 앞이어야 이번 주기 held 표시를 읽음.
+	o.pruneQuoteCurrencyWarned(&cycle)
 	// a163: 체결 나이 보고도 모든 판정 · 제출 뒤 한 번 — a090 집계를 비우는 settleUnobserved 앞이어야 판정된 포지션을 읽음.
 	// 토글 판단 · 패닉 격리는 그 함수 안(exit_source_age.go) — 이 줄은 토글과 무관하게 무조건임.
 	o.reportSourceAge(ctx, &cycle, states, quotes)
@@ -566,6 +644,8 @@ type managed struct {
 	// with nothing judged and left its stop unevaluated until a human or a new
 	// binary revision (개정 2, D8).
 	reJudgeVersion int64
+	// trailing 은 이 주기 a218 추적 하한이 판정 입력에 한 일임(a218_trailing_floor.go — 표 교체 방어 비교값 · D3 되돌림 값 · 울타리 소유).
+	trailing trailingFloorMark
 }
 
 // workingSet reconciles the held positions with the exit states, opening the
@@ -712,14 +792,8 @@ func (o *ExitObserver) workingSet(ctx context.Context, cycle *ExitCycle) ([]mana
 		// Evaluate the admitted stop as a floor without changing the historical
 		// entry, initial R, policy, or pending order. The normal snapshot and
 		// recovery transaction remains responsible for any durable transition.
-		var floorExpectedState *journal.ExitState
-		if protection.Policy != nil && protection.PositionGeneration == p.InstanceSeq {
-			if cmp, compareErr := riskcalc.CompareDecimal(protection.Risk.StopPrice, state.Baseline); compareErr == nil && cmp > 0 {
-				previous := state
-				floorExpectedState = &previous
-				state.Baseline = protection.Risk.StopPrice
-			}
-		}
+		// a221 D3-i: 치움 뒤 다시 읽기와 같은 유도 하나(exit_after_clear.go).
+		state, floorExpectedState := admittedFloorOverlay(p, state, protection)
 		out = append(out, managed{
 			position: p, state: state, policyIdentity: identity, identityErr: identityErr,
 			floorExpectedState: floorExpectedState,
@@ -857,6 +931,8 @@ type observedQuote struct {
 	// SourceTimestamp 는 브로커 데이터 시각 원문을 보고 경로까지 실어 나름(a163). 판정 · identity · 원장 시각은 읽지 않음 —
 	// 그 셋은 FetchedAt 임(design D2). 금지 census(a163_judgement_pin_test.go)가 읽는 자리를 셈.
 	SourceTimestamp string
+	// Currency 는 브로커 시세의 통화 꼬리표 원문임(a222 D3). ObserveOnce 의 통화 대조(exit_quote_currency.go)만 읽음 — 판정 · identity · 원장은 안 읽음.
+	Currency string
 }
 
 type cycleObservation struct {
@@ -899,7 +975,7 @@ func (o *ExitObserver) observe(ctx context.Context, symbols []string, observatio
 				continue
 			}
 			next[symbol] = observedQuote{Price: decimalOf(q.Last), FetchedAt: effectiveAt,
-				Source: source, leaseAnchor: leaseAnchor, SourceTimestamp: q.SourceTimestamp}
+				Source: source, leaseAnchor: leaseAnchor, SourceTimestamp: q.SourceTimestamp, Currency: q.Currency}
 		}
 		if len(next) == 0 {
 			return execgw.NewEvidenceInvalidError(fmt.Sprintf("no valid quote evidence for %d managed symbol(s)", len(symbols)))
@@ -1015,11 +1091,15 @@ func (o *ExitObserver) judge(ctx context.Context, m managed, quote observedQuote
 			return err
 		}
 	}
+	// a218 D4(토글 무관): 저장 손절선이 이미 깨진 주기는 a150 admitted floor 없이 판정 — 같은 주기에 손절을 무장함.
+	m = dropBreachedAdmittedFloor(m, quote)
 	breakEven, err := o.breakEven(m)
 	if err != nil {
 		o.alertRefused(ctx, m, err)
 		return nil
 	}
+	// a218 D1 · a219 D1: KR · US 추적 하한 — 본전이 계산된 뒤에만(US 무장은 그 본전 × 1.007 도 요구), 토글 거짓 · 재판정 주기면 무동작.
+	m = o.raiseTrailingFloor(m, quote, breakEven)
 
 	switch m.state.PolicyKind {
 	case journal.ExitPolicyLadder:
@@ -1029,13 +1109,13 @@ func (o *ExitObserver) judge(ctx context.Context, m managed, quote observedQuote
 	}
 }
 
-// breakEven is the cost-inclusive break-even sell price of the position, which
-// is the BREAKEVEN level's candidate.
+// breakEven 은 포지션의 비용 포함 본전 매도가임(BREAKEVEN 단계 후보 · 추적 하한 · US 무장 여유의 입력).
 //
-// It is priced against the frozen entry price and the position's *current*
-// quantity, because that is what a sale would actually be charged on. §0.3 is
-// not in play: this number can only raise a protective baseline, never withhold
-// a liquidation.
+// 동결된 진입가와 수량 1 로 매김(a223 D1) — Guardian · 순 RR · 진입 관측과 같은 정의. 비용이 전부 금액 비례라
+// 본전 식에서 수량이 약분되므로 현재 수량을 넣으면 float 잡음만 남고, 그 잡음이 추가 매수 · 수동 매도 때 끝자리를
+// 흔들어 RATCHET 복구 선택이 격리했음(a220 issues I1). 비례 전제는 costs 의 a223 시험이 고정함.
+// 수량 검사는 「보유가 있는가」 확인으로만 남김(생산 경로에서는 workingSet 이 먼저 거름).
+// §0.3 무관: 이 값은 보호선을 올릴 뿐 청산을 막지 않음(단 배포 · 롤백 순간 S1 모양은 격리 — 배포 전제 Q2 = 0).
 func (o *ExitObserver) breakEven(m managed) (string, error) {
 	market, err := clock.ParseMarket(m.position.Market)
 	if err != nil {
@@ -1045,7 +1125,7 @@ func (o *ExitObserver) breakEven(m managed) (string, error) {
 	if quantity == "" || isZeroQuantity(quantity) {
 		return "", fmt.Errorf("position %s holds no quantity to price a break-even against", m.position.ID)
 	}
-	return o.opts.Costs.BreakEvenSellPrice(m.state.EntryPrice, quantity, market)
+	return o.opts.Costs.BreakEvenSellPrice(m.state.EntryPrice, "1", market)
 }
 
 func (o *ExitObserver) judgeRatchet(ctx context.Context, m managed, quote observedQuote,
@@ -1085,6 +1165,11 @@ func (o *ExitObserver) judgeRatchet(ctx context.Context, m managed, quote observ
 	if err != nil {
 		o.alertRefused(ctx, m, err)
 		return nil
+	}
+	// a218 D3: 하한을 넣은 평가가 발의를 내거나 복구 선택이 거부하면 a218 이 바꾼 것만 되돌려 같은 관측가로 처음부터 다시 판정함
+	// (평가 입력 · 복구 정책 모두 되돌린 m 으로 새로 만듦 — 되돌린 m 에는 a218 표지가 없어 재귀는 한 번뿐).
+	if o.trailingFloorMustYield(m, snapshot) {
+		return o.judgeRatchet(ctx, m.withoutTrailingFloor(), quote, observation, breakEven, cycle)
 	}
 	o.clearRefused(m.position.ID)
 
@@ -1151,6 +1236,10 @@ func (o *ExitObserver) judgeLadder(ctx context.Context, m managed, quote observe
 	if err != nil {
 		o.alertRefused(ctx, m, err)
 		return nil
+	}
+	// a218 D3: judgeRatchet 과 같음 — 하한은 발의 없고 복구 선택이 받는 주기에만 커밋.
+	if o.trailingFloorMustYield(m, snapshot) {
+		return o.judgeLadder(ctx, m.withoutTrailingFloor(), quote, observation, breakEven, cycle)
 	}
 	o.clearRefused(m.position.ID)
 
@@ -1275,7 +1364,8 @@ func (o *ExitObserver) checkLadderPolicyStillFits(m managed, ladder exitpolicy.L
 	if err != nil {
 		return err
 	}
-	cmp, err := riskcalc.CompareDecimal(lock, m.state.Baseline)
+	// a218 D2: 비교값은 a218 하한 전 값(a150 이 올렸으면 그 값) — 하한이 표 교체를 가리지 않게.
+	cmp, err := riskcalc.CompareDecimal(lock, m.ladderFitBaseline())
 	if err != nil {
 		return err
 	}
@@ -1283,7 +1373,7 @@ func (o *ExitObserver) checkLadderPolicyStillFits(m managed, ladder exitpolicy.L
 		return fmt.Errorf(
 			"position %s stands on rung %d, whose configured lock %s is above the baseline %s it should "+
 				"already have set; the rung table was replaced under a live position",
-			m.position.ID, rung, lock, m.state.Baseline)
+			m.position.ID, rung, lock, m.ladderFitBaseline())
 	}
 	return nil
 }
@@ -1326,8 +1416,10 @@ func (o *ExitObserver) record(ctx context.Context, m managed, snapshot exitpolic
 		Snapshot:              snapshot, RecoveryPolicy: recoveryPolicy,
 		ReJudgingVersion: reJudgingVersion(m),
 		PositionID:       m.position.ID, LifecycleGeneration: m.state.LifecycleGeneration,
-		ObservedPrice: snapshot.ObservedPrice,
-		HighWater:     snapshot.HighWater, Baseline: snapshot.CurrentProtection,
+		// a217 M2 · G1: 읽은 lifecycle version 을 늘 실음(행 없음 = 0) — 그 사이 정책 명령이 커밋되면 기록 tx 가 거부함.
+		LifecycleVersion: &m.state.LifecycleVersion,
+		ObservedPrice:    snapshot.ObservedPrice,
+		HighWater:        snapshot.HighWater, Baseline: snapshot.CurrentProtection,
 		RatchetLevel: string(snapshot.RatchetLevel), ActiveRung: snapshot.ActiveRung,
 		Provenance: journal.ExitDecisionProvenance{
 			ObservationID: snapshot.ObservationID, SnapshotID: snapshot.SnapshotID,
@@ -1359,6 +1451,7 @@ func (o *ExitObserver) record(ctx context.Context, m managed, snapshot exitpolic
 	// and the baseline still advance, and only the proposal is withheld. §0.3 is
 	// why the withholding is noticed rather than silent — noteDelay is what turns
 	// a delayed liquidation into an alert once it passes its bound.
+	afterClear := false // a221 D2: 첫 판 재확인이 치움을 확인함 — 보류 기록 커밋 뒤에만 표시
 	if orderable && m.floorExpectedState != nil {
 		// Commit the admitted floor before touching any outstanding order. A fresh
 		// observation retries the protective proposal after this transaction.
@@ -1400,7 +1493,11 @@ func (o *ExitObserver) record(ctx context.Context, m managed, snapshot exitpolic
 				// 지연 경보의 사유는 형태 B(매도 취소의 종결 증거 대기)면 복구 절차를 안내함(a094 D−8.3 — 등급 · key ·
 				// 빈도 무변화). 연속 실패 트리거는 기존 타이머와 별개의 이른 경보임(D−2.7).
 				o.noteDelay(ctx, m, cleared.why())
-				o.noteClearFailure(ctx, m, cleared)
+				// a221 D2d: 치움 뒤 재판정 판의 재실패는 다시 세지 않음 — 한 주기 한 포지션의 연속 실패는 한 번.
+				if !o.judgingAfterClear {
+					o.noteClearFailure(ctx, m, cleared)
+				}
+				afterClear = cleared.closedOnReread
 				orderable = false
 				judgement.ArmSuppressedReason = journal.ArmSuppressedWorkingOrder
 			} else {
@@ -1444,6 +1541,10 @@ func (o *ExitObserver) record(ctx context.Context, m managed, snapshot exitpolic
 			o.announceQuarantineFromLedger(ctx, m.position)
 		}
 		return fmt.Errorf("engine: recording the exit judgement of %s: %w", m.position.ID, err)
+	}
+	if afterClear {
+		// a221 D2: 보류 행(격리 재판정 해제 포함)이 커밋된 뒤에만 — 기록이 거절 · 실패하면 재판정 없음(HEAD 와 같은 다음 주기).
+		o.markAfterClear(m.position.ID)
 	}
 	if recorded.ArmedProposal == nil || recorded.ArmOutcome != journal.ExitArmArmed {
 		return nil
@@ -1496,13 +1597,15 @@ func (o *ExitObserver) submit(ctx context.Context, m managed, proposal exitpolic
 	quantity, intentID, observed string, provenance journal.ExitDecisionProvenance) error {
 	// 보호/익절 구분은 호출자가 넘김 — applyFloor 는 제안이 손절인지 모름(a091 D2). 반환값은 그 구분과 무관함.
 	choice := exitLimitPrice(o.clk.Now(), m, proposal, observed, o.opts.lowerLimitBoard)
-	submitQuantity, capped, err := o.applyFloor(ctx, m, quantity, isProtective(proposal))
+	submitQuantity, capped, floorApplies, err := o.applyFloor(ctx, m, quantity, isProtective(proposal))
 	if err != nil {
 		// a129: 하한 산술 실패 — 해제 없음, 줄은 주기 끝에 씀(이하 모든 갈래 같음: noteExitOrder 는 대기열에 넣기만 함).
 		o.noteExitOrder(obs.EventOrderNotDispatched, true, true, false,
 			exitOrderLineFor(m, proposal, quantity, intentID, observed, choice, false).because(exitOrderFloorArithmeticFailed))
 		return err
 	}
+	// a225 D3 · D5 · D6: 매도가능 상한 자리 — 확정 하한 뒤 · 주문 줄 · Guardian 앞 한 곳(메모리만 읽음, 브로커 조회 0). 기억 · 대기열 소비도 여기서.
+	submitQuantity, capped = o.capAtSellable(m, proposal, submitQuantity, capped, floorApplies)
 	line := exitOrderLineFor(m, proposal, submitQuantity, intentID, observed, choice, capped)
 	if isZeroQuantity(submitQuantity) {
 		// The confirmed floor authorises nothing — an absent or stale snapshot
@@ -1527,7 +1630,7 @@ func (o *ExitObserver) submit(ctx context.Context, m managed, proposal exitpolic
 			proposal.Action, proposal.Level, m.position.ID),
 	})
 	if err != nil {
-		o.alertProposalRefused(ctx, m, proposal, err.Error())
+		o.alertProposalRefused(ctx, m, proposal, err.Error(), "", "")
 		releaseErr := o.release(ctx, m, intentID, journal.ProposalRefused)
 		o.noteExitOrder(obs.EventOrderNotDispatched, true, true, false, line.because(exitOrderGuardianRefused))
 		return releaseErr
@@ -1573,6 +1676,7 @@ func (o *ExitObserver) submit(ctx context.Context, m managed, proposal exitpolic
 			"level", proposal.Level,
 			"capped", capped)
 		o.noteExitOrder(obs.EventOrderConfirmed, false, false, true, line)
+		o.noteUnblocked(m, proposal, intentID) // a207 D6: Place 뒤 — 대기열에 넣기만 함
 		return nil
 	case out.State == journal.StateInDoubt || out.State == journal.StateUnresolvedInDoubt:
 		// The order may exist. The proposal stays armed and the resolver settles
@@ -1604,7 +1708,15 @@ func (o *ExitObserver) submit(ctx context.Context, m managed, proposal exitpolic
 		if detail == "" && err != nil {
 			detail = err.Error()
 		}
-		o.alertProposalRefused(ctx, m, proposal, detail)
+		o.alertProposalRefused(ctx, m, proposal, detail, out.State, out.Reason)
+		// a197 D1: 보호 손절이 반대 미체결로 확정 거절되면 주기 끝의 외부 매수 치우기에 넘김 — 여기서는 넣기만 함(브로커 호출 0).
+		if externalBuyOpens(proposal, out) {
+			o.noteExternalBuyBlock(m)
+		}
+		// a225 D1: 보호 손절이 dispatch_rejected_by_broker 로 확정 거절되면 주기 끝 매도가능 판독에 넘김 — 넣기만 함(브로커 호출 0).
+		if sellableCapOpens(proposal, out) {
+			o.noteSellableRefusal(m)
+		}
 		refusal := obs.EventOrderNotDispatched
 		if out.State == journal.StateFailedConfirmed {
 			refusal = obs.EventOrderRejected
@@ -1621,8 +1733,13 @@ func (o *ExitObserver) submit(ctx context.Context, m managed, proposal exitpolic
 // 해제는 원장의 판정 하나(ReleaseUnacceptedExitProposal)가 함 — 그 intent 의 attempt 가 전부 입증된 비수용이거나 하나도
 // 없고, 무장된 발의가 그 intent 일 때만(a094 D−2.5). 판정이 해제를 허락하지 않으면 발의는 무장된 채 남음.
 func (o *ExitObserver) release(ctx context.Context, m managed, intentID string, how journal.ProposalResolution) error {
-	if _, _, err := o.opts.Journal.ReleaseUnacceptedExitProposal(ctx, m.position.ID, intentID, how); err != nil {
+	_, released, err := o.opts.Journal.ReleaseUnacceptedExitProposal(ctx, m.position.ID, intentID, how)
+	if err != nil {
 		return fmt.Errorf("engine: releasing the exit proposal of %s: %w", m.position.ID, err)
+	}
+	if released {
+		// a207 D5: 원장이 실제로 풀었을 때만 연속 해제를 셈(메모리 — 해소 알림의 재료).
+		o.noteRefusalStreak(m, how)
 	}
 	return nil
 }
@@ -1643,7 +1760,7 @@ func (o *ExitObserver) release(ctx context.Context, m managed, intentID string, 
 //
 //   - 같은 종목에 미종결 attempt 가 있으면 치움 미완료(D−4.7). 판정은 주문 경로와 같은 함수(Submit.UnsettledOnSymbol).
 //   - 매도의 취소 접수는 치움이 아님(D−4.3). 그 매도가 종결 체결 기록으로 미체결 목록에서 빠질 때까지 미완료이고, 엔진
-//     취소가 이미 접수 확정된 매도는 다시 취소하지 않음. 매수 취소는 종전대로 접수로 치움.
+//     취소가 이미 접수 확정된 주문은 매도·매수 모두 다시 취소하지 않음(매수는 a198 D8). 매수 취소는 종전대로 접수로 치움.
 //   - 발의 해제는 원장 판정(ReleaseClearedExitProposal)이 함(D−3.2) — 그 intent 의 attempt 가 살아 있을 수 있거나 park
 //     이거나 종결 증거를 기다리면 해제하지 않고 치움 미완료임.
 func (o *ExitObserver) clearTheSymbol(ctx context.Context, m managed, withPending bool) (clearResult, error) {
@@ -1662,44 +1779,51 @@ func (o *ExitObserver) clearTheSymbol(ctx context.Context, m managed, withPendin
 		return clearResult{countable: !onlyEngineCancelsInFlight(unsettled, clearTargets(live, withPending))}, nil
 	}
 	res := clearResult{cleared: true, countable: true}
+	cancelledSells := map[string]bool{} // a221 D1: 이 주기에 취소 접수 확정된 매도
 	for _, order := range live {
 		buy := strings.EqualFold(strings.TrimSpace(order.Side), "BUY")
-		if !buy {
-			// 엔진 취소가 이미 접수 확정된 매도 — 종결 증거를 기다리는 중이며 다시 취소하지 않음. 발의 유무와 무관함(D−4.3-1):
-			// 발의가 풀린 뒤의 주기(withPending=false)에도 그 매도가 취소 전에 얼마나 체결됐는지 모르는 채 손절을 낼 수 없음.
-			_, waiting, err := o.opts.Journal.ConfirmedCancelOf(ctx, o.opts.AccountRef, order.Market, order.TradingDay, order.Symbol, order.OrderID)
-			if err != nil {
-				o.warnEpisode(obs.EventExitLiquidationDelayed, err, "reading the engine cancel of order "+order.OrderID)
-				res.cleared = false
-				continue
-			}
-			if waiting {
-				res.cleared, res.awaitingClose = false, true
-				continue
-			}
-			if !withPending {
-				continue
-			}
-		}
-		issued, err := o.opts.Issuer.IssueReduction(ctx, execgw.ReductionIssuance{
-			Intent: risk.Intent{
-				AccountRef: o.opts.AccountRef,
-				Market:     costs.Market(strings.ToLower(strings.TrimSpace(order.Market))),
-				Symbol:     order.Symbol,
-				Side:       risk.SideSell,
-				Quantity:   order.Quantity,
-			},
-			Account: risk.AccountState{HeldQuantity: order.Quantity},
-			Reason: fmt.Sprintf("cancelling the working %s order %s before liquidating position %s",
-				strings.ToUpper(strings.TrimSpace(order.Side)), order.OrderID, m.position.ID),
-		})
+		// 엔진 취소가 이미 접수 확정된 주문은 다시 취소하지 않음. 매도는 종결 증거를 기다림 — 발의 유무와 무관함(D−4.3-1):
+		// 발의가 풀린 뒤의 주기(withPending=false)에도 그 매도가 취소 전에 얼마나 체결됐는지 모르는 채 손절을 낼 수 없음.
+		// 매수는 취소 접수로 치워짐(a198 D8) — 다시 취소하면 계약상 409 already-canceled 가 오고, 치움 판정은 그대로 둠.
+		_, accepted, err := o.opts.Journal.ConfirmedCancelOf(ctx, o.opts.AccountRef, order.Market, order.TradingDay, order.Symbol, order.OrderID)
 		if err != nil {
+			o.warnEpisode(obs.EventExitLiquidationDelayed, err, "reading the engine cancel of order "+order.OrderID)
+			// 운영에서 warnEpisode 는 무기록이라(opts.Log nil) 원인을 운영 로그에도 남김 — 원문 오류는 싣지 않음(a198 r2).
+			o.noteClearCancelFailure(m, order, "", exitClearCancelLookupFailed, false)
 			res.cleared = false
+			continue
+		}
+		if accepted {
+			if !buy {
+				res.cleared, res.awaitingClose = false, true
+			}
+			continue
+		}
+		if !buy && !withPending {
 			continue
 		}
 		quantity, qerr := floatOf("working order quantity", order.Quantity)
 		price, perr := workingOrderPrice(order.Price)
 		if qerr != nil || perr != nil {
+			// a198 D4a: 읽을 수 없는 주문도 치우지 못한 사실을 운영 로그에 한 번 남김(원문 오류는 싣지 않음).
+			o.noteClearCancelFailure(m, order, "", exitClearCancelOrderUnreadable, false)
+			res.cleared = false
+			continue
+		}
+		// 취소 결정은 수동 flatten 과 같은 발행 함수로 냄(a198 D2) — 주문 생성 결정(멱등 키)을 실으면 원장이 취소를 거절함.
+		// 방향 · 수량은 취소할 그 주문의 것이고, 시계는 운영에서 게이트웨이와 같은 관측기 시계임.
+		decision, err := (&execgw.Issuer{Journal: o.opts.Journal, Clock: o.clk, AccountRef: o.opts.AccountRef}).
+			IssueReduction(ctx, execgw.ReductionRequest{
+				Kind:        journal.KindCancel,
+				Market:      strings.ToLower(strings.TrimSpace(order.Market)),
+				Symbol:      order.Symbol,
+				Side:        strings.ToUpper(strings.TrimSpace(order.Side)),
+				MaxQuantity: quantity,
+				Reason: fmt.Sprintf("cancelling the working %s order %s before liquidating position %s",
+					strings.ToUpper(strings.TrimSpace(order.Side)), order.OrderID, m.position.ID),
+			})
+		if err != nil {
+			o.noteClearCancelFailure(m, order, "", exitClearCancelDecisionFailed, false)
 			res.cleared = false
 			continue
 		}
@@ -1712,16 +1836,25 @@ func (o *ExitObserver) clearTheSymbol(ctx context.Context, m managed, withPendin
 				Price:    price,
 				Currency: order.Currency,
 			},
-			Decision: issued.Decision,
+			Decision: decision,
 		})
 		if err != nil || out.State != journal.StateConfirmed {
+			o.noteClearCancelFailure(m, order, out.State, string(out.Reason), out.AttemptID != "")
 			res.cleared = false
 			continue
 		}
+		o.noteClearCancelConfirmed(m, order)
 		if !buy {
 			// 매도의 취소 접수는 치움의 증거가 아님 — 취소 전에 얼마나 체결됐는지는 종결 체결 기록만 말함(D−4.3).
-			res.cleared, res.awaitingClose = false, true
+			// a221 D1: 「치움 아님」 은 순회 뒤에 적음 — 그때 res.cleared 가 참이면 막은 원인이 이 주기 매도 취소뿐임.
+			cancelledSells[order.OrderID] = true
 		}
+	}
+	if len(cancelledSells) > 0 {
+		// a221 D1 · D2b: 다른 원인이 없고 첫 판이면 원장만 다시 읽어 종결을 확인함(읽기 전용). 치움 판정은 그대로 「아님」 — 첫 판은
+		// HEAD 보류 갈래를 지나고(D2), 해제는 치움 뒤 재판정 판이 아래 HEAD 경로로 함.
+		res.closedOnReread = res.cleared && !o.judgingAfterClear && o.closedOnReread(ctx, m, withPending, live, cancelledSells)
+		res.cleared, res.awaitingClose = false, true
 	}
 	if !res.cleared {
 		return res, nil
@@ -1753,9 +1886,10 @@ func (o *ExitObserver) clearTheSymbol(ctx context.Context, m managed, withPendin
 // re-derives the same proposal from it, under the same level, from the ledger.
 //
 // protective 는 보고의 등급만 가름(a091) — 보호 청산이 0주로 깎이면 알림 켜진 엔진에서 critical 로 보고함. 반환값은 protective 와 무관함.
-func (o *ExitObserver) applyFloor(ctx context.Context, m managed, quantity string, protective bool) (string, bool, error) {
+// 셋째 반환값 applies 는 확정 하한이 이 제출에 적용됐는지(하한을 세우지 못한 RECONCILE 포함)임 — a225 상한을 쓸지 가름(design D6). 판독만, 수량 무관.
+func (o *ExitObserver) applyFloor(ctx context.Context, m managed, quantity string, protective bool) (string, bool, bool, error) {
 	if o.opts.Floor == nil {
-		return quantity, false, nil
+		return quantity, false, false, nil
 	}
 	floor, applies, err := o.opts.Floor.ConfirmedFloor(ctx, m.position.Market, m.position.Symbol)
 	if err != nil {
@@ -1765,28 +1899,28 @@ func (o *ExitObserver) applyFloor(ctx context.Context, m managed, quantity strin
 		o.reportZeroFloor(ctx, m, zeroFloor{
 			cause: classifyZero(ctx, riskcalc.ConfirmedFloor{}, err), proposed: quantity, protective: protective, err: err,
 		})
-		return "0", true, nil
+		return "0", true, true, nil
 	}
 	if !applies {
-		return quantity, false, nil
+		return quantity, false, false, nil
 	}
 	cmp, err := riskcalc.CompareDecimal(floor.Quantity, quantity)
 	if err != nil {
-		return "", false, fmt.Errorf("engine: comparing the confirmed floor of %s: %w", m.position.Symbol, err)
+		return "", false, true, fmt.Errorf("engine: comparing the confirmed floor of %s: %w", m.position.Symbol, err)
 	}
 	if cmp >= 0 {
-		return quantity, false, nil
+		return quantity, false, true, nil
 	}
 	remainder, err := riskcalc.SubDecimal(quantity, floor.Quantity)
 	if err != nil {
-		return "", false, fmt.Errorf("engine: sizing the capped remainder of %s: %w", m.position.Symbol, err)
+		return "", false, true, fmt.Errorf("engine: sizing the capped remainder of %s: %w", m.position.Symbol, err)
 	}
 	if isZeroQuantity(floor.Quantity) {
 		// 한 주도 나가지 않는 캡 — 「일부만 나갔다」는 거짓이고, 보호 청산이면 실패로 보고함(a091). 반환값은 부분 캡과 같은 모양.
 		o.reportZeroFloor(ctx, m, zeroFloor{
 			cause: classifyZero(ctx, floor, nil), proposed: quantity, protective: protective, floor: floor,
 		})
-		return floor.Quantity, true, nil
+		return floor.Quantity, true, true, nil
 	}
 	o.alert(ctx, obs.Event{
 		Type:  obs.EventExitProposalCapped,
@@ -1804,7 +1938,7 @@ func (o *ExitObserver) applyFloor(ctx context.Context, m managed, quantity strin
 			"floor_bound":     floor.Bound,
 		},
 	})
-	return floor.Quantity, true, nil
+	return floor.Quantity, true, true, nil
 }
 
 // sellIntent renders the order a proposal becomes.
@@ -1899,14 +2033,22 @@ func (o *ExitObserver) clearRefused(positionID string) { delete(o.refused, posit
 func (o *ExitObserver) label(symbol string) string { return o.opts.Names.Label(symbol) }
 
 func (o *ExitObserver) alertProposalRefused(ctx context.Context, m managed,
-	proposal exitpolicy.Proposal, detail string) {
+	proposal exitpolicy.Proposal, detail string, state journal.AttemptState, reason execgw.ReasonCode) {
+	// a197 D9: 브로커가 거절한 제출을 「브로커에 닿기 전」으로 말하지 않음 — 반대 미체결이면 원인과 할 일을 말함(토글 무관).
+	body := fmt.Sprintf("%s (단계 %s)가 브로커에 닿기 전에 거부됐다.\n원인: %s", proposal.Action, proposal.Level, detail)
+	switch {
+	case state == journal.StateFailedConfirmed && reason == execgw.ReasonOppositePendingOrder:
+		body = fmt.Sprintf("%s (단계 %s): 이 종목에 매수 미체결 주문이 있어 브로커가 이 청산 주문을 거절했다. 앱에서 그 매수 주문을 취소해야 청산이 나간다.\n원인: %s",
+			proposal.Action, proposal.Level, detail)
+	case state == journal.StateFailedConfirmed:
+		body = fmt.Sprintf("%s (단계 %s)를 브로커가 거절했다.\n원인: %s", proposal.Action, proposal.Level, detail)
+	}
 	o.alert(ctx, obs.Event{
 		Type: obs.EventExitProposalRefused,
 		Key: string(obs.EventExitProposalRefused) + "|" + m.position.ID + "|" +
 			string(proposal.Action) + "|" + proposal.Level,
 		Title: o.label(m.position.Symbol) + " 청산 주문이 제출되지 않았다",
-		Body: fmt.Sprintf("%s (단계 %s)가 브로커에 닿기 전에 거부됐다.\n원인: %s",
-			proposal.Action, proposal.Level, detail),
+		Body:  body,
 		Fields: map[string]any{
 			obs.FieldSymbol: m.position.Symbol,
 			"position_id":   m.position.ID,

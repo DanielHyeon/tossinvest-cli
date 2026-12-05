@@ -1,0 +1,2 @@
+cadence start=2026-11-30T18:56:07+09:00 poll=0.25s window=40s rows_seen=136 rows_changed=1 gaps=19
+gap_s min=2.07 p50=2.08 p90=2.09 max=2.15

@@ -26,6 +26,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strconv"
 	"sync"
 	"time"
 
@@ -243,6 +244,8 @@ type Context struct {
 
 	// exitLowerLimits 는 보호 청산 전용 하한가 스냅샷임. a166 전에는 admission nil로 휴면함.
 	exitLowerLimits *exitLowerLimitBoard
+	// givebackMarks 는 a218 눌림 기록 전용 저널 핸들임(design D5) — 토글이 참일 때만 ExitObserver 조립이 열고 Close 가 저널보다 먼저 닫음.
+	givebackMarks *journal.GivebackMarks
 
 	// normalRelay 는 exit 관측 goroutine 의 일반 등급 알림 유계 이관임(a092 C8). 처음 쓸 때 만들고(normal_relay_wiring.go),
 	// exit 관측기와 런타임 보조 실행자가 같은 인스턴스를 씀.
@@ -490,6 +493,17 @@ func NewContext(ctx context.Context, opts Options) (*Context, error) {
 		// start, and no order is placed off the record.
 		return nil, fmt.Errorf("engine: recording the automation-gate audit trail: %w", err)
 	}
+	// a197 D8: 외부 매수 취소 토글의 audit — 같은 단계 · 같은 실패 의미(기록 못 하면 기동 거절). recordGateSettings 목록 끝은 a163 핀이라
+	// 그 뒤에 따로 기록함(값이 바뀐 기동만 한 행).
+	if _, err := auditLog.RecordChange(audit.ActionExternalOppositeBuyCancel, "engine.cancel_external_opposite_buy",
+		strconv.FormatBool(cfg.Engine.CancelExternalOppositeBuy), ""); err != nil {
+		return nil, fmt.Errorf("engine: recording the automation-gate audit trail: %w", err)
+	}
+	// a218 D6: KR 추적 손절 하한 토글의 audit — a197 과 같은 단계 · 같은 실패 의미(기록 못 하면 기동 거절, 값이 바뀐 기동만 한 행).
+	if _, err := auditLog.RecordChange(audit.ActionExitTrailingFloor, "engine.exit_trailing_floor",
+		strconv.FormatBool(cfg.Engine.ExitTrailingFloor), ""); err != nil {
+		return nil, fmt.Errorf("engine: recording the engine.exit_trailing_floor audit row: %w", err)
+	}
 
 	// --- 1. account resolution (unconditional) ------------------------------
 	//
@@ -579,17 +593,19 @@ func NewContext(ctx context.Context, opts Options) (*Context, error) {
 	// and it runs *after* construction so that "a gateway exists" is something it
 	// verifies rather than assumes.
 	automation, err := runInterlock(status, gate, auditLog, opts.Logger, gateFacts{
-		guardian:  guardian,
-		trading:   cfg.Trading,
-		gateway:   wiring.gateway,
-		transport: path.broker,
-		now:       clk.Now(),
+		guardian:   guardian,
+		trading:    cfg.Trading,
+		gateway:    wiring.gateway,
+		transport:  path.broker,
+		entry:      wiring.entry,
+		orderProof: engineOrderProof(ctx, jrn),
+		now:        clk.Now(),
 	})
 	if err != nil {
 		_ = jrn.Close()
 		return nil, err
 	}
-	if !automation.Verified {
+	if !automation.RunsExitSide() { // a199: 청산 전용 기동도 Guardian 을 둠 — exit 관측이 그 위험 감소 발급을 씀
 		guardian = nil
 	}
 
@@ -635,6 +651,11 @@ func NewContext(ctx context.Context, opts Options) (*Context, error) {
 func (c *Context) Close() error {
 	if c == nil {
 		return nil
+	}
+	// a218 D5: 눌림 기록 전용 핸들(토글 참일 때만 열림)을 저널보다 먼저 닫음 — 같은 파일의 두 번째 연결.
+	if marks := c.givebackMarks; marks != nil {
+		c.givebackMarks = nil
+		_ = marks.Close()
 	}
 	j := c.Journal
 	c.Journal = nil

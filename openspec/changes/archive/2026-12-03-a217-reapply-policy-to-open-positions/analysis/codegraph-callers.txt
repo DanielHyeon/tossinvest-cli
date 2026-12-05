@@ -1,0 +1,163 @@
+# codegraph 1.6.7 CLI, primary checkout /mnt/D/Axipient/workspace/TossOS (HEAD dace86eac = 이 worktree base 와 같은 트리).
+# 이 worktree 는 색인이 없음(codegraph status: Not initialized) — init/sync 하지 않고 primary 색인을 읽기만 함.
+# primary 색인은 position_policy_command.go 를 a216 편집 전으로 보고 있음(경고 줄 · 줄 번호 2 어긋남: prepare 306 vs 현재 308, Apply 호출 206 vs 현재 208).
+# 명령: codegraph callers <symbol> -p .   (각 블록 머리)
+
+### codegraph callers PositionPolicyCommandService.prepare
+⚠ internal/app/engine/position_policy_command.go changed on disk after it was last indexed, so line numbers from it may be off. Run "codegraph sync" to update the index.
+
+Callers of "PositionPolicyCommandService.prepare" (1):
+
+method PositionPolicyCommandService::prepare (go) — internal/app/engine/position_policy_command.go:306
+method      Preview
+  internal/app/engine/position_policy_command.go:163
+
+### codegraph callers previewPositionPolicy
+
+Callers of "previewPositionPolicy" (2):
+
+function previewPositionPolicy (go) — internal/journal/position_policy.go:206
+method      ApplyPositionPolicy
+  internal/journal/position_policy.go:138
+
+method      PreviewPositionPolicy
+  internal/journal/position_policy.go:114
+
+### codegraph callers resetExitStateForReadoptTx
+
+Callers of "resetExitStateForReadoptTx" (1):
+
+function resetExitStateForReadoptTx (go) — internal/journal/apply_hook.go:709
+method      ApplyPositionPolicy
+  internal/journal/position_policy.go:145
+
+### codegraph callers ApplyPositionPolicy
+⚠ internal/app/engine/position_policy_command.go changed on disk after it was last indexed, so line numbers from it may be off. Run "codegraph sync" to update the index.
+
+Callers of "ApplyPositionPolicy" — 3 distinct definitions (narrow with --file):
+
+method positionPolicyRepository::ApplyPositionPolicy (go) — internal/app/engine/position_policy_command.go:50 (1):
+
+method      Apply
+  internal/app/engine/position_policy_command.go:206
+
+
+method fakePolicyRepository::ApplyPositionPolicy (go) — internal/app/engine/position_policy_command_test.go:99 (1):
+
+method      ApplyPositionPolicy
+  internal/app/engine/position_policy_command.go:50
+
+
+method Journal::ApplyPositionPolicy (go) — internal/journal/position_policy.go:120 (20):
+
+method      ApplyPositionPolicy
+  internal/app/engine/position_policy_command.go:50
+
+function    TestPositionPolicyRejectsFreeActorReasonAndUnknownState
+  internal/journal/position_policy_test.go:401, 406, 413
+
+function    TestExitEventsCarryLifecycleGeneration
+  internal/journal/position_policy_test.go:354, 357
+
+function    TestPositionPolicyReleaseAndReadoptCreateFreshGeneration
+  internal/journal/position_policy_test.go:132, 144, 162
+
+function    TestPositionPolicyConcurrentCASCommitsExactlyOneWinner
+  internal/journal/position_policy_test.go:434
+
+function    TestPositionPolicyReleaseRejectsPendingExitWithoutMutation
+  internal/journal/position_policy_test.go:120
+
+function    TestA130AReadoptedPositionIsRefused
+  internal/journal/a130_adopted_outcome_test.go:351, 363
+
+function    TestPositionPolicyReadoptRejectsIneligibleHolding
+  internal/journal/position_policy_test.go:317
+
+function    TestA111RefreshRejectsARealReleasedLifecycleAndPreservesItsTuple
+  internal/journal/a111_exit_observation_refresh_test.go:330
+
+function    TestPositionPolicyCommandsNeverRebindSavedExitSnapshot
+  internal/journal/position_policy_test.go:381
+
+function    TestReadOnlyPositionPoliciesPreservesReleasedLifecycle
+  internal/journal/position_policy_test.go:174
+
+function    TestLateOldGenerationJudgementIsQuarantined
+  internal/journal/position_policy_test.go:330, 333
+
+function    TestPositionPolicyOverrideCASAndAuditAreAtomic
+  internal/journal/position_policy_test.go:86, 103
+
+function    positionPolicyCASChild
+  internal/journal/position_policy_crash_linux_test.go:137
+
+function    TestPositionPolicyLifecycleAndAuditRollbackTogetherOnInjectedCrashPoint
+  internal/journal/position_policy_test.go:469
+
+function    TestPositionPolicyReleaseAndReadoptRequireExternalAdoptionAtJournalBoundary
+  internal/journal/position_policy_test.go:258
+
+function    positionPolicyCrashChild
+  internal/journal/position_policy_crash_linux_test.go:163
+
+function    TestPositionPolicyReadoptResetsExitStateAtFreshT0
+  internal/journal/position_policy_test.go:210, 214
+
+function    TestReadoptedGenerationFillAndCompletionEventsStayGenerationTwo
+  internal/journal/position_policy_test.go:268, 271
+
+function    TestPositionPolicyReleaseRemovesExactGenerationFromWorkingSet
+  internal/journal/position_policy_test.go:191
+
+### codegraph callers scanPositionPolicyScope
+
+Callers of "scanPositionPolicyScope" (2):
+
+function scanPositionPolicyScope (go) — internal/journal/position_policy.go:296
+function    queryPositionPolicies
+  internal/journal/position_policy.go:93
+
+function    positionPolicyTx
+  internal/journal/position_policy.go:276
+
+### codegraph callers DesiredLabel
+
+Callers of "DesiredLabel" (1):
+
+method State::DesiredLabel (go) — internal/positionpolicy/model.go:111
+function    TestUnsetDesiredAndEffectiveLabelsBothExplainInheritance
+  internal/positionpolicy/model_test.go:31, 32
+
+### codegraph callers ExitObserver.openState
+
+Callers of "ExitObserver.openState" (1):
+
+method ExitObserver::openState (go) — internal/app/engine/exitloop.go:797
+method      workingSet
+  internal/app/engine/exitloop.go:656
+
+### codegraph callers ExitObserver.ladderFor
+
+Callers of "ExitObserver.ladderFor" (1):
+
+method ExitObserver::ladderFor (go) — internal/app/engine/exitloop.go:1314
+method      judgeLadder
+  internal/app/engine/exitloop.go:1130
+
+### codegraph callers checkLadderPolicyStillFits
+
+Callers of "checkLadderPolicyStillFits" (1):
+
+method ExitObserver::checkLadderPolicyStillFits (go) — internal/app/engine/exitloop.go:1286
+method      judgeLadder
+  internal/app/engine/exitloop.go:1135
+
+### codegraph callers recordExitJudgementTx
+
+Callers of "recordExitJudgementTx" (1):
+
+method Journal::recordExitJudgementTx (go) — internal/journal/exit_state.go:397
+method      RecordExitJudgementResult
+  internal/journal/exit_state.go:393
+

@@ -1,0 +1,9 @@
+# 2026-12-02T03:06:31+09:00 a112 frozen base = 1e25b3a31b7109cf7688768000914ce04360a5a9 (archive a112 base-commit.txt)
+# validateFrozenBaseWith 의 두 git 호출(identity.go:530 · 533)을 actions/checkout 기본(depth 1, detached)과 같은 사본에서 직접 실행
+is-shallow: true HEAD=10330c07
+depth1  rev-parse --verify base^{commit}: rc=1
+fatal: Not a valid commit name 1e25b3a31b7109cf7688768000914ce04360a5a9
+depth1  merge-base --is-ancestor base HEAD: rc=128
+is-shallow: false
+full    rev-parse --verify base^{commit}: rc=0
+full    merge-base --is-ancestor base HEAD: rc=0

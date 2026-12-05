@@ -1,0 +1,63 @@
+{
+  "file": "internal/filldetect/hints.go",
+  "source_sha256": "c33dccdc0e07e3986f369b59a08f4c8ff44d7fbcd6f48c42b830772cd538cc9b",
+  "package": "filldetect",
+  "function": "Listen",
+  "receiver": "Hints",
+  "signature": "Hints.Listen(params=2, results=1)",
+  "start": {
+    "line": 192,
+    "column": 1
+  },
+  "end": {
+    "line": 197,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 193,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 194,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 196,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 194,
+        "column": 10
+      },
+      "text": "errors.New"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 196,
+        "column": 9
+      },
+      "text": "listener.ListenWithRetry"
+    }
+  ],
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}

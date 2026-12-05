@@ -1,0 +1,344 @@
+package exitpolicy
+
+// a220 증거 탐침(임시 — 생산 패키지에 커밋하지 않음, change 디렉터리에 .go.txt 사본으로 보관).
+// 순수 함수 전수: 엔진과 같은 순서(저장 line → 그 출력이 다음 입력)로 두 관측을 이어 SelectRecoverySnapshot 이 거부하는 쌍을 전부 세고,
+// 수리 후보 A · B · C(이 파일 안의 사본 — 생산 코드 아님)가 무엇을 새로 받아들이는지 잼. 합성 값: 진입 100 · 초기 손절 90(1R = 10).
+
+import (
+	"errors"
+	"fmt"
+	"math/big"
+	"sort"
+	"strings"
+	"testing"
+)
+
+type a220Pair struct {
+	label             string
+	saved, recomputed ExitLineSnapshot
+}
+
+func a220Eval(t *testing.T, obsID, observed, high, base string, level Level, taken, be string, pending Action) ExitLineSnapshot {
+	t.Helper()
+	cfg := DefaultRatchetConfig()
+	s, err := EvaluateRatchetSnapshot(RatchetSnapshotInput{
+		Context: SnapshotContext{PositionID: "p", PositionGeneration: 1, ObservationID: obsID, RemainingQuantity: "10"},
+		Input: RatchetInput{Entry: "100", InitialStop: "90", ObservedPrice: observed, HighWater: high, Baseline: base,
+			RealBreakeven: be, TakenRatioTotal: taken, Level: level, PendingAction: pending, Config: &cfg},
+	})
+	if err != nil {
+		t.Fatalf("eval %s: %v", obsID, err)
+	}
+	return s.ChangedFromState(high, base, level, NoRung)
+}
+
+func a220Price(cents int) string { return new(big.Rat).SetFrac64(int64(cents), 100).FloatString(2) }
+
+// a220Pairs 는 엔진 연쇄를 흉내 냄: 첫 판정(고점 = 진입, 보호선 = 초기 손절, NONE) → 저장 → 다음 관측.
+func a220Pairs(t *testing.T) []a220Pair {
+	var out []a220Pair
+	takens := [][2]string{{"0", "0"}, {"0", "0.2"}, {"0.4", "0.4"}}
+	bes := [][2]string{{"100.5", "100.5"}, {"100.5", "100.7"}}
+	for p1 := 9500; p1 <= 12500; p1 += 50 {
+		for _, tk := range takens {
+			for _, be := range bes {
+				saved := a220Eval(t, "o-saved", a220Price(p1), "100", "90", LevelNone, tk[0], be[0], "")
+				pending := Action("")
+				if saved.Orderable {
+					pending = saved.Action // 엔진은 발의를 무장하므로 다음 입력에 대기 발의가 실림
+				}
+				for p2 := 9500; p2 <= 12500; p2 += 50 {
+					rec := a220Eval(t, "o-rec", a220Price(p2), saved.HighWater, saved.CurrentProtection, saved.RatchetLevel, tk[1], be[1], pending)
+					out = append(out, a220Pair{fmt.Sprintf("p1=%s p2=%s taken=%s->%s be=%s->%s", a220Price(p1), a220Price(p2), tk[0], tk[1], be[0], be[1]), saved, rec})
+				}
+			}
+		}
+	}
+	return out
+}
+
+// --- 수리 후보 사본(생산 코드 아님) ------------------------------------------------------------------
+
+// 후보 A: B8 자리에서만 — 같은 단계 · 다음 라인이 다르면, ratchet(양쪽 rung 없음)이고 NextTarget 이 앞으로 갔고 보호선 · 고점이 내려가지 않았을 때만 재계산 채택.
+func a220CandidateA(saved *ExitLineSnapshot, rec ExitLineSnapshot) (ExitLineSnapshot, RecoverySource, error) {
+	sel, src, err := SelectRecoverySnapshot(saved, rec)
+	if err == nil || saved == nil || !strings.Contains(err.Error(), "equal policy stage has different derived next lines") {
+		return sel, src, err
+	}
+	if saved.ActiveRung != NoRung || rec.ActiveRung != NoRung || strings.TrimSpace(saved.NextTarget) == "" {
+		return sel, src, err
+	}
+	forward := strings.TrimSpace(rec.NextTarget) == ""
+	if !forward {
+		c, cerr := compareRecoveryDecimal(rec.NextTarget, saved.NextTarget)
+		if cerr != nil {
+			return ExitLineSnapshot{}, "", cerr
+		}
+		forward = c > 0
+	}
+	prot, _ := compareRecoveryDecimal(rec.CurrentProtection, saved.CurrentProtection)
+	high, _ := compareRecoveryDecimal(rec.HighWater, saved.HighWater)
+	if forward && prot >= 0 && high >= 0 {
+		return rec, RecoveryRecomputed, nil
+	}
+	return sel, src, err
+}
+
+// 후보 B: compareRecoveryStage 가 같은 ratchet 단계 안에서 NextTarget(빈 값 = 끝 = +∞)을 하위 단계로 비교. 나머지 SelectRecoverySnapshot 그대로.
+func a220StageB(a, b ExitLineSnapshot) (int, error) {
+	c, err := compareRecoveryStage(a, b)
+	if err != nil || c != 0 || a.ActiveRung != NoRung || b.ActiveRung != NoRung {
+		return c, err
+	}
+	at, bt := strings.TrimSpace(a.NextTarget), strings.TrimSpace(b.NextTarget)
+	switch {
+	case at == bt:
+		return 0, nil
+	case at == "":
+		return 1, nil
+	case bt == "":
+		return -1, nil
+	}
+	return compareRecoveryDecimal(at, bt)
+}
+
+func a220CandidateB(saved *ExitLineSnapshot, rec ExitLineSnapshot) (ExitLineSnapshot, RecoverySource, error) {
+	// SelectRecoverySnapshot 본문 사본 — compareRecoveryStage 자리만 a220StageB.
+	if err := validateRecoverySnapshot(rec); err != nil {
+		return ExitLineSnapshot{}, "", err
+	}
+	if saved == nil {
+		return rec, RecoveryRecomputed, nil
+	}
+	if err := validateRecoverySnapshot(*saved); err != nil {
+		return ExitLineSnapshot{}, "", err
+	}
+	if saved.PositionID != rec.PositionID || saved.PositionGeneration != rec.PositionGeneration ||
+		!sameRecoveryPolicy(saved.Policy, rec.Policy) || saved.EntryPrice != rec.EntryPrice ||
+		saved.InitialStop != rec.InitialStop || strings.TrimSpace(saved.InputDigest) == "" ||
+		strings.TrimSpace(rec.InputDigest) == "" {
+		return ExitLineSnapshot{}, "", ErrRecoveryIdentity
+	}
+	protection, err := compareRecoveryDecimal(rec.CurrentProtection, saved.CurrentProtection)
+	if err != nil {
+		return ExitLineSnapshot{}, "", err
+	}
+	high, err := compareRecoveryDecimal(rec.HighWater, saved.HighWater)
+	if err != nil {
+		return ExitLineSnapshot{}, "", err
+	}
+	stage, err := a220StageB(rec, *saved)
+	if err != nil {
+		return ExitLineSnapshot{}, "", err
+	}
+	if stage == 0 && (saved.NextTarget != rec.NextTarget || saved.NextProtection != rec.NextProtection) {
+		return ExitLineSnapshot{}, "", fmt.Errorf("%w: equal policy stage has different derived next lines", ErrRecoveryIdentity)
+	}
+	if protection >= 0 && high >= 0 && stage >= 0 {
+		return rec, RecoveryRecomputed, nil
+	}
+	if protection <= 0 && high <= 0 && stage <= 0 {
+		return *saved, RecoverySavedMonotone, nil
+	}
+	return ExitLineSnapshot{}, "", ErrRecoveryAmbiguous
+}
+
+// 후보 C(좁은 문구 그대로): 같은 단계에서 NextTarget 만 다르고 NextProtection 은 같으면 재계산 채택.
+func a220CandidateC(saved *ExitLineSnapshot, rec ExitLineSnapshot) (ExitLineSnapshot, RecoverySource, error) {
+	sel, src, err := SelectRecoverySnapshot(saved, rec)
+	if err == nil || saved == nil || !strings.Contains(err.Error(), "equal policy stage has different derived next lines") {
+		return sel, src, err
+	}
+	if saved.NextProtection == rec.NextProtection && saved.NextTarget != rec.NextTarget {
+		return rec, RecoveryRecomputed, nil
+	}
+	return sel, src, err
+}
+
+
+// 후보 D: B(NextTarget 하위 단계) + 같은 NextTarget 에서 NextProtection 만 다른 ratchet 쌍(RatchetLevel ≠ NONE — 래더는 늘 NONE)은
+// B8 로 거부하지 않고 보호선 · 고점 단조로 고름(Breakeven 후보 = 본전, Partial 후보 = 보호선을 그대로 따라가는 값이라서).
+func a220CandidateD(saved *ExitLineSnapshot, rec ExitLineSnapshot) (ExitLineSnapshot, RecoverySource, error) {
+	sel, src, err := a220CandidateB(saved, rec)
+	if err == nil || saved == nil || !strings.Contains(err.Error(), "equal policy stage has different derived next lines") {
+		return sel, src, err
+	}
+	if saved.RatchetLevel == LevelNone || saved.NextTarget != rec.NextTarget {
+		return sel, src, err
+	}
+	prot, _ := compareRecoveryDecimal(rec.CurrentProtection, saved.CurrentProtection)
+	high, _ := compareRecoveryDecimal(rec.HighWater, saved.HighWater)
+	if prot >= 0 && high >= 0 {
+		return rec, RecoveryRecomputed, nil
+	}
+	if prot <= 0 && high <= 0 {
+		return *saved, RecoverySavedMonotone, nil
+	}
+	return ExitLineSnapshot{}, "", ErrRecoveryAmbiguous
+}
+
+// 후보 E: ratchet(RatchetLevel ≠ NONE)이면 B8 자체를 건너뜀 — 단계 · 보호선 · 고점 단조만으로 고름.
+func a220CandidateE(saved *ExitLineSnapshot, rec ExitLineSnapshot) (ExitLineSnapshot, RecoverySource, error) {
+	sel, src, err := SelectRecoverySnapshot(saved, rec)
+	if err == nil || saved == nil || !strings.Contains(err.Error(), "equal policy stage has different derived next lines") {
+		return sel, src, err
+	}
+	if saved.RatchetLevel == LevelNone {
+		return sel, src, err
+	}
+	prot, _ := compareRecoveryDecimal(rec.CurrentProtection, saved.CurrentProtection)
+	high, _ := compareRecoveryDecimal(rec.HighWater, saved.HighWater)
+	if prot >= 0 && high >= 0 {
+		return rec, RecoveryRecomputed, nil
+	}
+	if prot <= 0 && high <= 0 {
+		return *saved, RecoverySavedMonotone, nil
+	}
+	return ExitLineSnapshot{}, "", ErrRecoveryAmbiguous
+}
+
+
+// 후보 D2: B + 같은 NextTarget 에서 NextProtection 만 다른 쌍은 HALF_RISK 에서만 보호선 · 고점 단조로 고름
+// (HALF_RISK 의 다음 후보 Breakeven 의 보호선 = 본전 — 수량에 따른 부분 소수 이동). BREAKEVEN 의 같은 목표 · 다른 보호선(Partial 보호선 = 현재 보호선)은
+// a218 D3 (b) 가 기대는 B8 거부를 그대로 둠.
+func a220CandidateD2(saved *ExitLineSnapshot, rec ExitLineSnapshot) (ExitLineSnapshot, RecoverySource, error) {
+	sel, src, err := a220CandidateB(saved, rec)
+	if err == nil || saved == nil || !strings.Contains(err.Error(), "equal policy stage has different derived next lines") {
+		return sel, src, err
+	}
+	if saved.RatchetLevel != LevelHalfRisk || saved.NextTarget != rec.NextTarget {
+		return sel, src, err
+	}
+	prot, _ := compareRecoveryDecimal(rec.CurrentProtection, saved.CurrentProtection)
+	high, _ := compareRecoveryDecimal(rec.HighWater, saved.HighWater)
+	if prot >= 0 && high >= 0 {
+		return rec, RecoveryRecomputed, nil
+	}
+	if prot <= 0 && high <= 0 {
+		return *saved, RecoverySavedMonotone, nil
+	}
+	return ExitLineSnapshot{}, "", ErrRecoveryAmbiguous
+}
+
+type a220Selector func(*ExitLineSnapshot, ExitLineSnapshot) (ExitLineSnapshot, RecoverySource, error)
+
+func a220Outcome(sel a220Selector, p a220Pair) string {
+	s := p.saved
+	_, src, err := sel(&s, p.recomputed)
+	switch {
+	case err == nil:
+		return "ok:" + string(src)
+	case errors.Is(err, ErrRecoveryAmbiguous):
+		return "refuse:ambiguous"
+	case strings.Contains(err.Error(), "equal policy stage"):
+		return "refuse:B8"
+	default:
+		return "refuse:other:" + err.Error()
+	}
+}
+
+func TestA220Sweep(t *testing.T) {
+	pairs := a220Pairs(t)
+	selectors := []struct {
+		name string
+		sel  a220Selector
+	}{{"current", SelectRecoverySnapshot}, {"A", a220CandidateA}, {"B", a220CandidateB}, {"C", a220CandidateC}, {"D", a220CandidateD}, {"D2", a220CandidateD2}, {"E", a220CandidateE}}
+
+	// 1. 현재 선택기의 거부 모양(저장 단계 → 재계산 단계, taken, 본전, 다음 라인)별 개수.
+	shapes := map[string]int{}
+	for _, p := range pairs {
+		o := a220Outcome(SelectRecoverySnapshot, p)
+		if !strings.HasPrefix(o, "refuse") {
+			continue
+		}
+		f := strings.Fields(p.label)
+		key := fmt.Sprintf("%s | %s→%s | %s %s | next %s/%s → %s/%s", o, p.saved.RatchetLevel, p.recomputed.RatchetLevel, f[2], f[3],
+			p.saved.NextTarget, p.saved.NextProtection, p.recomputed.NextTarget, p.recomputed.NextProtection)
+		shapes[key]++
+	}
+	keys := make([]string, 0, len(shapes))
+	for k := range shapes {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	var b strings.Builder
+	fmt.Fprintf(&b, "\npairs=%d\n## current selector refusals by shape\n", len(pairs))
+	for _, k := range keys {
+		fmt.Fprintf(&b, "  %5d  %s\n", shapes[k], k)
+	}
+
+	// 2. 후보별 결과 집계와 현재 대비 바뀐 쌍.
+	for _, s := range selectors[1:] {
+		changed := map[string]int{}
+		for _, p := range pairs {
+			cur, got := a220Outcome(SelectRecoverySnapshot, p), a220Outcome(s.sel, p)
+			if cur != got {
+				changed[fmt.Sprintf("%s -> %s | %s→%s", cur, got, p.saved.RatchetLevel, p.recomputed.RatchetLevel)]++
+			}
+		}
+		fmt.Fprintf(&b, "## candidate %s vs current (changed outcomes)\n", s.name)
+		ck := make([]string, 0, len(changed))
+		for k := range changed {
+			ck = append(ck, k)
+		}
+		sort.Strings(ck)
+		for _, k := range ck {
+			fmt.Fprintf(&b, "  %5d  %s\n", changed[k], k)
+		}
+	}
+	for _, s := range selectors {
+		count := map[string]int{}
+		for _, p := range pairs {
+			o := a220Outcome(s.sel, p)
+			if strings.HasPrefix(o, "refuse:other") {
+				o = "refuse:other"
+			}
+			count[o]++
+		}
+		fmt.Fprintf(&b, "## totals %-8s %v\n", s.name, count)
+	}
+
+	// 3. fail-open 점검: N2 대표 쌍의 identity 축을 하나씩 깨면 모든 후보가 여전히 거부하는가.
+	var n2 *a220Pair
+	for i := range pairs {
+		if pairs[i].label == "p1=109.00 p2=110.50 taken=0->0 be=100.5->100.5" {
+			n2 = &pairs[i]
+		}
+	}
+	if n2 == nil {
+		t.Fatal("N2 representative pair missing")
+	}
+	fmt.Fprintf(&b, "## N2 representative %s\n  saved   level=%s next=%s/%s prot=%s hw=%s action=%s\n  recomp  level=%s next=%s/%s prot=%s hw=%s action=%s\n",
+		n2.label, n2.saved.RatchetLevel, n2.saved.NextTarget, n2.saved.NextProtection, n2.saved.CurrentProtection, n2.saved.HighWater, n2.saved.Action,
+		n2.recomputed.RatchetLevel, n2.recomputed.NextTarget, n2.recomputed.NextProtection, n2.recomputed.CurrentProtection, n2.recomputed.HighWater, n2.recomputed.Action)
+	mutations := []struct {
+		name string
+		mut  func(*ExitLineSnapshot)
+	}{
+		{"position id", func(s *ExitLineSnapshot) { s.PositionID = "other" }},
+		{"position generation", func(s *ExitLineSnapshot) { s.PositionGeneration = 2 }},
+		{"policy digest", func(s *ExitLineSnapshot) { s.Policy.Digest = "sha256:" + strings.Repeat("0", 64) }},
+		{"entry price", func(s *ExitLineSnapshot) { s.EntryPrice = "101" }},
+		{"initial stop", func(s *ExitLineSnapshot) { s.InitialStop = "91" }},
+		{"high water below saved", func(s *ExitLineSnapshot) { s.HighWater = "108" }},
+		{"protection below saved", func(s *ExitLineSnapshot) { s.CurrentProtection = "100" }},
+		{"next target backward", func(s *ExitLineSnapshot) { s.NextTarget = "109" }},
+		{"next protection changed only", func(s *ExitLineSnapshot) { s.NextTarget = "110"; s.NextProtection = "99" }},
+	}
+	for _, m := range mutations {
+		rec := n2.recomputed
+		m.mut(&rec)
+		if m.name != "high water below saved" && m.name != "protection below saved" && m.name != "next target backward" {
+			rec.finishIDs() // identity 축은 id 를 다시 묶어 validate 를 통과시킨 뒤 B4 가 잡는지 봄
+		} else {
+			rec.finishIDs()
+		}
+		fmt.Fprintf(&b, "  mutate recomputed %-24s:", m.name)
+		for _, s := range selectors {
+			p := a220Pair{m.name, n2.saved, rec}
+			fmt.Fprintf(&b, " %s=%s", s.name, a220Outcome(s.sel, p))
+		}
+		b.WriteString("\n")
+	}
+	t.Log(b.String())
+}
