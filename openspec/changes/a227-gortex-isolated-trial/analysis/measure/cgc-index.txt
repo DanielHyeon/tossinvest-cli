@@ -1,4 +1,5 @@
 # a227 v4 6.4 — CGC 색인 · 완료 판정(X3) · DB 단언(X4). 결과: **rc 139(SIGSEGV, Kùzu 네이티브) — 색인 미완료. 6.5 질의 · 6.7 판정은 하지 않았다(Manager 결정 대기).**
+# 측정 설정 범위(gstack v4 P2-1): Kùzu 백엔드(비기본 — 0.6.13 기본은 falkordb) · 버퍼 풀 2048(index1·2) · tree-sitter · 격리 HOME. 「기본」 은 버퍼 풀에만 해당함. FalkorDB(Lite) 판은 재지 않음 — 엣지 추출은 쓰기(writer) 전에 파서 · 해소기(resolver)가 하므로 엣지는 백엔드와 무관할 개연성이 있지만, 이것은 측정하지 않았다. RSS kB 는 `time -v` kbytes = KiB.
 
 ## 명령(래퍼 안): /usr/bin/time -v -o $ISO/cgc/log/index1.time cgc index --no-progress /home/daniel/a227-gortex/cgc/snap/TossOS
 - 래퍼 $ISO/cgc/etc/cgc-sandbox.sh(cgc-smoke.txt 의 원문), CGC_EMBEDDED_BUFFER_POOL_MB=2048, 실행기 $ISO/cgc/etc/index-guarded.sh($ISO 9.8e9 B 디스크 감시).

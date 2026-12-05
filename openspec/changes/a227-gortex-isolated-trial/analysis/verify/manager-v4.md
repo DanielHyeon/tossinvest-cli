@@ -51,7 +51,9 @@ funcvalue_also_explains_fp 0 precision_if_funcvalue_excluded 0.9588477366255144
    - X4.2 의 목적은 「읽은 DB 가 색인한 DB 와 같은가」 를 보는 것이다. 셈 정의 차이 말고는 일치하므로 그 목적을 충족한다.
 3. **3 차 쓸기 UNLISTED 169,718 건(그중 `~/.cache/rustdesk-build` 169,382)**
    - **판단:** 분류는 구현자가 했다. Manager 는 경로 범주만 봤다. a227 래퍼 밖 단계는 python3 · git · install · find · du · stat · bwrap 뿐이고, RustDesk 빌드는 다른 세션이다. 멈춤 조건이 아니다.
+4. **2 차 쓸기 UNLISTED 31,370 건**(gstack v4 P3-3 처분 때 Manager 가 더한 판단 — 구현자가 옮겨 적음)
+   - **판단:** a227 이 아니다. 3 차와 같은 범주 근거다: 경로가 cargo · rustup · uv · vscode 범주이고 a227 경로는 없다(`install/cgc-post.txt` 2 차 분류). 멈춤 조건이 아니다.
 
 ## 3. 비용 위험(관측)
-index3(cgc 기본 풀)은 2:18:38 걸렸고 최대 RSS 26,698,936 kB 였다. 최소 MemAvailable 은 4,353,048 kB 로, 운영 엔진 보호 문턱 4,194,304 kB 보다 158,744 kB 위였다. 운영 컨테이너는 계속 healthy 였다.
+index3(Kùzu 백엔드 · cgc 기본 풀)은 2:18:38 걸렸고 최대 RSS 26,698,936 KiB(≈ 27.3 GB = 25.5 GiB) 였다. 10 초 표본 중 최소 MemAvailable 은 4,353,048 KiB 로, 운영 엔진 보호 문턱 4,194,304 KiB 보다 158,744 KiB(≈ 155 MiB) 위였다(표본 기준). 운영 컨테이너는 계속 healthy 였다(Manager 관측(docker ps, 원문 미커밋)).
 이 호스트에서 CGC 를 이 저장소에 다시 색인하는 것은 운영 엔진 메모리에 직접 위험하다. 재가동 · 재측정은 사람 결정 사항이다.

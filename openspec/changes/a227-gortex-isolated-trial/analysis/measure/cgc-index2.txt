@@ -1,4 +1,5 @@
 # a227 v4 6.4b — Manager 결정 Y1.1 재현 색인 1 회(같은 설정, DB 경로만 $ISO/cgc/db2/kuzudb). 결과: **rc 139 — 재현됨(2/2 크래시). 질의 0.**
+# 측정 설정 범위(gstack v4 P2-1): Kùzu 백엔드(비기본 — 0.6.13 기본은 falkordb) · 버퍼 풀 2048(index1·2) · tree-sitter · 격리 HOME. 「기본」 은 버퍼 풀에만 해당함. FalkorDB(Lite) 판은 재지 않음 — 엣지 추출은 쓰기(writer) 전에 파서 · 해소기(resolver)가 하므로 엣지는 백엔드와 무관할 개연성이 있지만, 이것은 측정하지 않았다. RSS kB 는 `time -v` kbytes = KiB.
 
 ## 설정 차이(index1 대비)
 - 래퍼 diff($ISO/cgc/log/cgc-sandbox.index1.sh → $ISO/cgc/etc/cgc-sandbox.sh, sha256 09db08df47450cd06f77b7d09c746e94a638400ff78d58ec31f2ca55d399a192): DB 디렉터리 선택 변수 A227_CGC_DBDIR(db|db2)를 더해 바인드 · CGC_RUNTIME_DB_PATH 만 db2 로 바뀜. 버퍼 풀 2048 · 사본 · env 나머지 · cwd 같음.

@@ -1,4 +1,5 @@
-# a227 v4 — Manager 결정 Y2 색인 3(index3): CGC_EMBEDDED_BUFFER_POOL_MB 미설정(cgc 기본) · DB $ISO/cgc/db3/kuzudb. 결과: **rc 0 — 완료(X3 · X4, 아래 §8). 2:18:38 · 최대 RSS 26,698,936 kB.**
+# a227 v4 — Manager 결정 Y2 색인 3(index3): CGC_EMBEDDED_BUFFER_POOL_MB 미설정(풀만 cgc 기본 — 백엔드는 Kùzu 명시) · DB $ISO/cgc/db3/kuzudb. 결과: **rc 0 — 완료(X3 · X4, 아래 §8). 2:18:38 · 최대 RSS 26,698,936 KiB(≈ 27.3 GB = 25.5 GiB).**
+# 측정 설정 범위(gstack v4 P2-1): Kùzu 백엔드(비기본 — 0.6.13 기본은 falkordb) · 기본 버퍼 풀(index3) · tree-sitter · 격리 HOME. 「기본」 은 버퍼 풀에만 해당함. FalkorDB(Lite) 판은 재지 않음 — 엣지 추출은 쓰기(writer) 전에 파서 · 해소기(resolver)가 하므로 엣지는 백엔드와 무관할 개연성이 있지만, 이것은 측정하지 않았다. RSS kB 는 `time -v` kbytes = KiB.
 
 ## 1. 설정 차이(index2 대비 — Y2.1 지시분만)
 - 래퍼: index2 판 $ISO/cgc/log/cgc-sandbox.index2.sh(sha256 09db08df47450cd06f77b7d09c746e94a638400ff78d58ec31f2ca55d399a192) → 현재 $ISO/cgc/etc/cgc-sandbox.sh(sha256 89070e0c55bbc509783bfb4f861813df8df8d50ab4ff3cdb01bb522e75b4a0e9). diff 원문:
@@ -181,7 +182,7 @@ rc=0
 3. CALLS ∪ HEURISTIC_CALLS = 91,697 + 21,937 = 113,634 > 0 → 충족.
 4. 배관 단언 same_pkg_direct 있음 → 충족. 보고용 cross_pkg · test_file 은 없음 → r2 N4 대로 CGC 측정값(해당 정답 엣지는 CGC FN)으로 셈, 미완료 사유 아님.
 5. 참고: .go File 노드 2,706 = 분모 2,706.
-6. DB(X4): db3/kuzudb 존재 · 344,649,728 B; read_only 로 열림 · File 28,674 > 0; global/db 부재; stderr DB 오류 줄 0. **X4.2 「Function 수 = 요약표 Function nodes」 는 글자상 불일치**: DB 25,623 대 요약표 25,202, 차 421. 차는 Python 파일마다 cgc 가 만드는 합성 `<module>` 함수로 설명된다 — 요약표는 그것을 뺀다(tools/indexing/pipeline.py:68-76 주석 · 코드), DB 의 `<module>` Function 은 421 개이고 전부 .py, 25,623 − 421 = 25,202. 그러므로 DB 와 요약표가 다른 그래프를 가리키는 것이 아니라 셈 정의 차이다. 판정 칸은 Go 만 질의하므로 영향 0. 이 해석은 구현자 판단(Manager 확인 필요).
+6. DB(X4): db3/kuzudb 존재 · 344,649,728 B; read_only 로 열림 · File 28,674 > 0; global/db 부재; stderr DB 오류 줄 0. **X4.2 「Function 수 = 요약표 Function nodes」 는 글자상 불일치**: DB 25,623 대 요약표 25,202, 차 421. 차는 Python 파일마다 cgc 가 만드는 합성 `<module>` 함수로 설명된다 — 요약표는 그것을 뺀다(tools/indexing/pipeline.py:68-76 주석 · 코드), DB 의 `<module>` Function 은 421 개이고 전부 .py, 25,623 − 421 = 25,202. 그러므로 DB 와 요약표가 다른 그래프를 가리키는 것이 아니라 셈 정의 차이다. 판정 칸은 Go 만 질의하므로 영향 0. 이 해석은 구현자 판단 → Manager 판단: 수용(verify/manager-v4.md §2.2).
 7. Buffer manager exception 0 → X9 재색인 조건 불해당.
 - 참고(판정 무관): 요약표 「CALLS edges 231357」 은 해소된 호출 그룹 합(pipeline.py:78 call_edges = Σ len(group))이고 DB 의 관계 수(CALLS 91,697 · HEURISTIC_CALLS 21,937)와 셈 단위가 다름. 원인 대조는 안 함.
 - **판정: 완료.** → 6.5 진행(Y2.4).

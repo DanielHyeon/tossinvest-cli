@@ -1,7 +1,7 @@
 # a227 v4 6.6 — 공유 영역 · cgc 프로세스 사후 점검(W7 · X7) + V6 쓸기 + 사본 대 git archive 차이. 래퍼 밖, 읽기만.
 # 주의: 색인이 rc 139 로 끝난 뒤의 1 차 사후 점검이다. 재색인 · 질의를 하면 다시 돈다.
 # 쓸기 시점(구현 리뷰 v4-r1 P3-7): V6 쓸기는 각 색인 · 질의가 끝난 **뒤에만** 돌았다(1 차 15:38 · 2 차 16:48 · 3 차 19:23 ~ 19:27). 색인 도중에 멈춤 조건을 걸 수는 없었고, W7 의 1 차 증거는 래퍼 구조 단언(cgc-smoke.txt)이다.
-# 분류 귀속(P3-2): 1 차 UNLISTED 418 = Manager 확인(Y1.5). 2 차 31,370 · 3 차 추가분 = 구현자 분류(2 차는 구현 리뷰 v4-r1 표본 확인), Manager 확인은 6.8.
+# 분류 귀속(P3-2): 1 차 UNLISTED 418 = Manager 확인(Y1.5). 2 차 31,370 · 3 차 추가분 = 구현자 분류(2 차는 구현 리뷰 v4-r1 표본 확인) + Manager 판단 a227 아님(verify/manager-v4.md §2.3 · §2.4 — gstack v4 P3-3).
 
 ## 1. 공유 영역 메타데이터(사전 pre1 · pre2 · pre3 · 색인 전 · 색인 후 · post1)
 pre1           entries=56 sha256=94ce06db28f39194ce982fa8a163f4207076eb642e371d965d5d641734f8c2a0
@@ -93,7 +93,7 @@ ALLOWED /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/301659bc-5238-4fe8-bda
 
 ## 6. 판정
 - 공유 영역 무변경 · 다른 cgc 프로세스 없음 · 구조 단언(cgc-smoke.txt) PASS → W7 통과.
-- UNLISTED 418 은 a227 단계가 아니다: 데스크톱 · 다른 세션 경로(reticle 14:34, dconf, ollama, gnome-shell, RustDesk, Xorg, wireplumber, ~/.claude/cache, npm 로그 · 캐시, node-compile-cache 376, postgres 소켓, systemd-resolved). a227 의 래퍼 밖 단계는 python3(-I -B) · git · install · find · du · stat · bwrap 뿐이고 node · npm · postgres 를 돌리지 않았다. cgc 는 --remount-ro / 래퍼 안이라 바인드 밖 쓰기가 구조적으로 EROFS 다. 멈춤 조건 해당 없음(구현자 판단 — Manager 확인 필요).
+- UNLISTED 418 은 a227 단계가 아니다: 데스크톱 · 다른 세션 경로(reticle 14:34, dconf, ollama, gnome-shell, RustDesk, Xorg, wireplumber, ~/.claude/cache, npm 로그 · 캐시, node-compile-cache 376, postgres 소켓, systemd-resolved). a227 의 래퍼 밖 단계는 python3(-I -B) · git · install · find · du · stat · bwrap 뿐이고 node · npm · postgres 를 돌리지 않았다. cgc 는 --remount-ro / 래퍼 안이라 바인드 밖 쓰기가 구조적으로 EROFS 다. 멈춤 조건 해당 없음(구현자 판단 → Manager 확인 Y1.5).
 - 허용 목록 안 쓰기: worktree change 디렉터리(커밋 대상 파일) · .codegraph/codegraph.db · .sdd/history(커밋 훅) · scratchpad.
 - $ISO 최대 3122760894 B(색인 중), 지금 3158309985 B — 10 GB 미만.
 - 호스트 문법 캐시 무변경(cgc-pre.txt stat 사전 · 사후 같음, 래퍼에 안 바인드).
@@ -148,7 +148,7 @@ cgc-procs: none
       1 /home/daniel/.cargo/.global-cache
       1 /home/daniel/.cargo
 ### 판정
-- 새 UNLISTED 는 다른 세션의 Rust 작업(~/.cargo 15,762+8,922 · ~/.rustup 4,639 · /tmp/proc-macro-srv* · rustix_test), ~/.cache/uv 1,290(16:39:25 ~ 16:39:26 — a227 는 uv 를 돌리지 않음), VS Code 확장 갱신, Codex · Claude 세션 파일, ~/.config/git/ignore 다. cgc · codegraph · kuzu · tree-sitter · a227 경로 0 건(이름에 'go/' 가 든 2 건은 crates.io 인덱스 캐시 ~/.cargo/registry/…/.cache/go/bj/gobject-sys). cgc 는 --remount-ro / 래퍼 안이라 바인드 밖 쓰기가 구조적으로 불가하다. 멈춤 조건 해당 없음(구현자 판단 — Manager 확인 필요).
+- 새 UNLISTED 는 다른 세션의 Rust 작업(~/.cargo 15,762+8,922 · ~/.rustup 4,639 · /tmp/proc-macro-srv* · rustix_test), ~/.cache/uv 1,290(16:39:25 ~ 16:39:26 — a227 는 uv 를 돌리지 않음), VS Code 확장 갱신, Codex · Claude 세션 파일, ~/.config/git/ignore 다. cgc · codegraph · kuzu · tree-sitter · a227 경로 0 건(이름에 'go/' 가 든 2 건은 crates.io 인덱스 캐시 ~/.cargo/registry/…/.cache/go/bj/gobject-sys). cgc 는 --remount-ro / 래퍼 안이라 바인드 밖 쓰기가 구조적으로 불가하다. 멈춤 조건 해당 없음(구현자 판단 → Manager 판단: a227 아님, verify/manager-v4.md §2.4).
 - $ISO: index2 중 최대 3,444,546,954 B, 지금 3494676942 B — 10 GB 미만.
 
 # 3 차 사후 점검(Y2 index3 · 질의 뒤, 2026-12-05 19:23 ~ 19:27)
@@ -216,12 +216,12 @@ END   index3-fncheck 1796466188.376941291 2026-12-05T19:23:08+09:00 rc=0
       1 /home/daniel/.bash_history/
 ### 이름 대조(cgc|codegraph|kuzu|tree-sitter|gortex|a227|relate)
 - ~/.cache/rustdesk-build/** 169,382: 다른 세션의 RustDesk 빌드(vcpkg 포트 이름에 tree-sitter 가 든 것 포함 17:59, 'a227' 은 git 객체 해시 우연 일치).
-- **⚠ 호스트 문법 캐시 변화(Manager 확인 필요):** ~/.cache/tree-sitter-language-pack/v1.28.1/libs/libtree_sitter_java_orchard.so(709,176 B) 새로 생김 · libs/ mtime 2026-12-05 17:25:27.233 — index3 실행 창(17:01:39 ~ 19:20:18) 안. 사전(cgc-pre.txt)에는 없던 파일이다.
+- **⚠ 호스트 문법 캐시 변화(Manager 판단: a227 이 쓴 것 아님, 쓴 주체 미확인 · 멈춤 조건 아님 — verify/manager-v4.md §2.1):** ~/.cache/tree-sitter-language-pack/v1.28.1/libs/libtree_sitter_java_orchard.so(709,176 B) 새로 생김 · libs/ mtime 2026-12-05 17:25:27.233 — index3 실행 창(17:01:39 ~ 19:20:18) 안. 사전(cgc-pre.txt)에는 없던 파일이다.
   - cgc(index3) 가 쓴 것이 아니라고 본 근거: 래퍼는 호스트 ~/.cache 를 바인드하지 않고 --remount-ro / 다(smoke: ~/.cache 부재 · EROFS 단언). cgc 의 HOME 은 $ISO/cgc/home 이며 격리 사본 libs/ 에는 java 가 없고 mtime 이 14:33:26 그대로다. 측정 사본에 .java 파일 0(cgc 요약표 확장자 목록에 .java 없음).
   - 같은 때 ~/.config/relate/telemetry-spool-….jsonl(309 B) 가 17:25:02 에 생겼다(메타데이터만 봄, 내용 안 열음). 다른 세션의 relate · tree-sitter 사용으로 보이나 **주체 미확인**. 공유 영역 ~/.codegraphcontext 는 무변경이고, pcheck(색인 전 17:01:39 · 후 19:20:26)에 다른 cgc 프로세스는 없었지만 그 사이 시점은 보지 않았다.
 - 그 밖: mesa_shader_cache · VS Code 확장 · docker buildx · gnome-software · fontconfig · flatpak · Chrome · RustDesk · systemd-resolved, Codex · Claude 세션 파일(~/.codex/config.toml · ~/.claude/.credentials.json 은 mtime 만 — 내용 안 열음). a227 단계는 node · npm · cargo · docker · relate 를 돌리지 않았다.
 ### 판정
-- 공유 영역 무변경 · 다른 cgc 프로세스 없음(점검 시점) · 구조 단언 PASS → W7 통과. 멈춤 조건(공유 영역 = ~/.codegraphcontext 변화) 해당 없음. 단 호스트 문법 캐시 변화는 X1 이 사전 · 사후 stat 으로 지키던 경로라 위에 적고 Manager 확인을 요청한다(구현자 판단: cgc 아님 — 구조적으로 불가).
+- 공유 영역 무변경 · 다른 cgc 프로세스 없음(점검 시점) · 구조 단언 PASS → W7 통과. 멈춤 조건(공유 영역 = ~/.codegraphcontext 변화) 해당 없음. 단 호스트 문법 캐시 변화는 X1 이 사전 · 사후 stat 으로 지키던 경로라 위에 적었다(구현자 판단: cgc 아님 — 구조적으로 불가. Manager 판단 같음 — verify/manager-v4.md §2.1).
 - $ISO: index3 중 최대 3,855,766,453 B, 쓸기 뒤 4,042,016,639 B — 10 GB 미만.
 
 ## gstack v4 P3-6 — completion.sh 엄격화 뒤 index3 재실행(2026-12-05 19:50:44–19:50:45 KST)
@@ -233,3 +233,26 @@ END   index3-fncheck 1796466188.376941291 2026-12-05T19:23:08+09:00 rc=0
 - 「옛 산출물 지움(재사용 거부)」 3 줄(stats · controls · completion json) 뒤 새로 만듦. 재실행 전 사본(scratchpad)과 cmp:
   index3-stats.json · index3-controls.json · index3-completion.json · index3-stats.out · index3-controls.out · index3-stats.err · index3-controls.err — 7 개 모두 바이트 동일.
 - 완료 판정 줄(재실행): judgment_files 133 = equal 133 · mismatch 0 · whole_file_missing [] / all_answer_files 2450 = equal 2450 · mismatch 0.
+
+## gstack v4 P3-4 — 비용 표 바이트 수 원값(2026-12-05T19:52:54+09:00 측정, 메타데이터만 — 내용 안 열음)
+$ rtk proxy du -sb ~/.local/share/uv/tools/codegraphcontext $ISO/cgc/home/.cache
+264054077	/home/daniel/.local/share/uv/tools/codegraphcontext
+30147197	/home/daniel/a227-gortex/cgc/home/.cache
+$ stat -c "%y %n" ~/.local/share/uv/tools/codegraphcontext  # venv 디렉터리 mtime(설치 · 변경 시각 아님 — 참고)
+2026-07-09 23:09:22.614612144 +0900 /home/daniel/.local/share/uv/tools/codegraphcontext
+$ find $ISO/cgc/home/.cache -type f -printf "%s %TY-%Tm-%Td %TT %P\n" | sort -k4
+23711048 2026-12-05 14:30:33.3896742550 tree-sitter-language-pack/v1.28.1/bundles/linux-x86_64-ac760fc69a2fb084c23aa812791f7c85a86e672926002f37e912cd2ee3c6463e.tar.zst
+0 2026-12-05 14:32:05.1524898000 tree-sitter-language-pack/v1.28.1/.download.lock
+478672 2026-12-05 14:33:26.7260532300 tree-sitter-language-pack/v1.28.1/libs/libtree_sitter_css_orchard.so
+233704 2026-12-05 14:32:05.2014907520 tree-sitter-language-pack/v1.28.1/libs/libtree_sitter_go.so
+383928 2026-12-05 14:33:25.4230285890 tree-sitter-language-pack/v1.28.1/libs/libtree_sitter_html.so
+834872 2026-12-05 14:33:25.5660312940 tree-sitter-language-pack/v1.28.1/libs/libtree_sitter_javascript_orchard.so
+867248 2026-12-05 14:33:19.0379076990 tree-sitter-language-pack/v1.28.1/libs/libtree_sitter_python_orchard.so
+1818224 2026-12-05 14:33:26.0250399760 tree-sitter-language-pack/v1.28.1/libs/libtree_sitter_tsx.so
+1789520 2026-12-05 14:33:26.4030471230 tree-sitter-language-pack/v1.28.1/libs/libtree_sitter_typescript.so
+29981 2026-12-05 14:30:33.3752257500 tree-sitter-language-pack/v1.28.1/manifest.json
+$ find $ISO/cgc/home/.cache -printf "%s\n" | 합계(파일+디렉터리 항목) · 파일만 합계 · libs/ 파일 합계
+all_entries 30167677
+files 30147197
+libs_files 6406168
+읽기: 「문법 캐시 사본 23,741,029 B」 = 복사한 두 파일(bundle 23,711,048 + manifest.json 29,981). du 30,147,197 B 는 격리 캐시 디렉터리 전체(사본 둘 + get_language 가 푼 libs/ 7 파일)다.

@@ -98,26 +98,28 @@
 
 > **이 측정은 Gortex 와 CGC 의 우열만 판정한다. 대체 여부는 판정하지 않는다.**
 >
-> **판정이 셈법에 민감함.** 사전 등록 셈법(Gortex 기본 출력 0.892)으로는 A2 가 거짓이라 「혼재」 다. 그러나 Gortex 를 `kind: calls` 만 세면(1.000) CGC 세 변형 모두에 대해 A2 가 참으로 뒤집힌다(아래 「민감도」).
+> **판정이 셈법에 민감함.** 사전 등록 셈법(Gortex 기본 출력 0.892)으로는 A2 가 거짓이라 「혼재」 다. 그러나 Gortex 를 `kind: calls` 만 세면(1.000) CGC 세 변형 모두에 대해 A2 가 참으로 뒤집혀 결과가 「나음」 이 된다(아래 「민감도」).
+>
+> **판정이 표본 함수 하나에도 민감함(판정에는 안 씀, gstack v4 P3-1 — `per-function.tsv` 판정 칸에서 40 함수를 하나씩 빼 재계산).** 뒤집히는 것은 둘뿐이다. `engine.Context.ExitObserver` 를 빼면 Gortex 만 찾은 엣지가 24 → 8(피호출 5)이라 A1 거짓 → 「나음 아님」. `exitpolicy.Action.Orderable` 을 빼면 Gortex 정밀도 246/255 = 0.9647058823529412, CGC 223/233 = 0.9570815450643777 이라 A2 참 → 「나음」. 나머지 38 함수는 어느 것을 빼도 「혼재」 그대로다.
 
 **관측(판정 아님, 잰 범위만 — Y2.4 · Y2.5):**
-- index1 · index2 는 격리 래퍼 안에서 버퍼 풀만 비기본값 2048 MiB(`CGC_EMBEDDED_BUFFER_POOL_MB=2048`, 운영 엔진 보호용으로 고른 값)로 돌렸다. 둘 다 SIGSEGV 로 끝났다(rc 139, 1:03:29 · 1:03:53, 최대 RSS 16,008,808 kB · 16,214,608 kB). cgc 0.6.13 의 실제 기본 풀은 이 호스트에서 4 GiB 이므로 이것은 「비기본 풀 2048 에서 2/2 크래시」 다.
-- index3 는 같은 래퍼에서 풀 env 를 설정하지 않고 돌렸다(cgc 기본). 시작 순간 MemAvailable 24,469,760 kB 로 계산한 예상 풀은 4,294,967,296 B 다. cgc 는 실제 값을 기본 로그 수준에서 찍지 않으므로 이 값은 소스 규칙으로 계산한 것이다. 결과는 **rc 0 완료**, 2:18:38 · 최대 RSS 26,698,936 kB 다(`measure/cgc-index3.txt`).
+- index1 · index2 는 격리 래퍼 안에서 버퍼 풀만 비기본값 2048 MiB(`CGC_EMBEDDED_BUFFER_POOL_MB=2048`, 운영 엔진 보호용으로 고른 값)로 돌렸다. 둘 다 SIGSEGV 로 끝났다(rc 139, 1:03:29 · 1:03:53, 최대 RSS 16,008,808 KiB · 16,214,608 KiB — `time -v` 의 kbytes 는 KiB, ≈ 16.39 GB · 16.60 GB). cgc 0.6.13 의 실제 기본 풀은 이 호스트에서 4 GiB 이므로 이것은 「비기본 풀 2048 에서 2/2 크래시」 다.
+- index3 는 같은 래퍼에서 풀 env 를 설정하지 않고 돌렸다(풀만 cgc 기본 — 백엔드는 세 판 모두 Kùzu 로 명시, 0.6.13 기본은 falkordb). 시작 순간 MemAvailable 24,469,760 kB 로 계산한 예상 풀은 4,294,967,296 B 다. cgc 는 실제 값을 기본 로그 수준에서 찍지 않으므로 이 값은 소스 규칙으로 계산한 것이다. 결과는 **rc 0 완료**, 2:18:38 · 최대 RSS 26,698,936 KiB(≈ 27.3 GB = 25.5 GiB) 다(`measure/cgc-index3.txt`).
 - 크래시 두 판은 같은 코드 위치(`_kuzu.cpython-314-x86_64-linux-gnu.so` + `0x64ebd2`)에서 끝났다. 다른 점도 있다.
   - 잘못된 주소값이 다르다. index1 은 `segfault at 108`(null 근처 역참조), index2 는 `general protection fault` 다.
-  - 직전 메모리 경로가 다르다. index1 은 15.9 GB 로 끝까지 높았다. index2 는 16.2 GB 에서 9.1 GB 로 3 분 동안 떨어진 뒤 끝났다.
+  - 직전 메모리 경로가 다르다. index1 은 끝까지 높았다(마지막 표본 15:35:53 rss 15,908,096 KiB ≈ 16.29 GB). index2 는 최대 16,214,608 KiB(≈ 16.60 GB, `time -v`) 뒤 떨어져 마지막 표본 16:45:51 에 9,109,148 KiB(≈ 9.33 GB)였다.
   - 결정성은 n = 2 로 확정되지 않았다.
 - 풀 크기와 크래시의 인과는 가르지 않았다. 표본은 2048 에서 크래시 2 회, 기본(계산값 4 GiB)에서 완료 1 회뿐이고, 래퍼 밖 대조군은 없다. 참고로 cgc 의 `core/database_embedded_kuzu.py:94-100` docstring 은 LadybugDB(Kùzu 계열)가 풀 예약을 뒷받침하지 못할 때 SIGSEGV 로 죽은 사례를 적어 두었다.
 - 같은 표본에서 Gortex v0.64.12 typecheck 는 `[gortex] indexed` 까지 192.1 s · 224.8 s, 최대 RSS 6.98 GB 였다(v3 비용 표).
 
 ## 축 A 판정 — 「혼재」
 
-질문(W8 표기): 「CGC 0.6.13(2026-12-03 설치, 주체 미확인) · 기본 설정(버퍼 풀 포함 — index3) · tree-sitter 모드 · 격리 래퍼 안 대신 Gortex v0.64.12 typecheck 를 쓸 만큼 Gortex 가 나은가」.
+질문(W8 표기): 「CGC 0.6.13(2026-12-03 설치, 주체 미확인) · Kùzu 백엔드(비기본 — 0.6.13 기본은 falkordb) · 기본 버퍼 풀(index3) · tree-sitter · 격리 HOME · 격리 래퍼 안 대신 Gortex v0.64.12 typecheck 를 쓸 만큼 Gortex 가 나은가」.
 
 | 축 A | 결과 |
 |---|---|
 | 나음(A1 ∧ A2 ∧ A3) | 「Gortex 가 CGC 보다 나음. 단 대체 · 무대체 은퇴 · 보류는 이 측정이 가르지 못함(슬롯 기여 판별 불가) — 비용 · 위험과 함께 사용자 결정」 |
-| **혼재(A1 ∧ ¬A2 ∧ A3)** | **「Gortex 가 정적 엣지를 24 개 더 찾지만 정밀도는 CGC 가 높음(Δ 0.06686167390774433) — 우열 판정 안 함, 사용자 결정」 ← 이번 결과** |
+| **혼재(A1 ∧ ¬A2 ∧ A3)** | **「Gortex 가 CGC 가 놓친 정적 정답 엣지 24 개를 찾지만(CGC 만 찾은 것 1 — TP 차 23) 정밀도는 CGC 가 높음(Δ 0.06686167390774433) — 우열 판정 안 함, 사용자 결정」 ← 이번 결과** |
 | 나음 아님(¬A1 ∧ A3) | 「CGC 대비 Gortex 의 재현 이득이 문턱 미만 — 대체 이득 없음」 |
 | 측정 불가(¬A3) | 「측정 불가」 |
 
@@ -139,7 +141,7 @@
   3. 격리 구조 단언 PASS(`cgc-smoke.txt`, 같은 래퍼 골격).
   4. CGC 정밀도가 None 이 아님.
 - **남은 단서 둘.**
-  - X4.2 「DB Function 수 = 요약표 Function nodes」 는 글자상 맞지 않는다(25,623 대 25,202). 차 421 은 cgc 가 Python 파일마다 만드는 합성 `<module>` 함수이고, 요약표는 그것을 뺀다(`tools/indexing/pipeline.py:68-76`). DB 실측 `<module>` 은 421 개이고 전부 `.py` 다. 그래서 셈 정의 차이로 읽었다(구현자 판단, Manager 확인 필요).
+  - X4.2 「DB Function 수 = 요약표 Function nodes」 는 글자상 맞지 않는다(25,623 대 25,202). 차 421 은 cgc 가 Python 파일마다 만드는 합성 `<module>` 함수이고, 요약표는 그것을 뺀다(`tools/indexing/pipeline.py:68-76`). DB 실측 `<module>` 은 421 개이고 전부 `.py` 다. 그래서 셈 정의 차이로 읽었다. **Manager 판단: 수용** — 셈 정의 차이 말고는 일치하므로 「읽은 DB = 색인한 DB」 라는 X4.2 의 목적을 충족한다(`verify/manager-v4.md` §2.2).
   - 보고용 양성 대조 `cross_pkg` · `test_file` 은 CGC 에 없다. r2 N4 에 따라 CGC FN 으로 셌다.
 - **CodeGraph 미탐 4 중 찾은 수(X2):** Gortex 4/4 · CGC 4/4(`TestA091*` → `ObserveOnce` 4 건). 축 B 는 X2 에 따라 판정에서 뺐다.
 - **앞선 「측정 불가」 의 성격(리뷰 v4-r1 P2, Y2.5).** index1 · index2 만으로 낸 직전 판정 「측정 불가」 는 다음 경로로 나왔다: 도구 측 실패 → CGC 출력 0 → 정밀도 None(TP + FP = 0) → X5 · N13 → A3 실패.
@@ -180,7 +182,7 @@
 | 호출자 B(`tossos_testseams`) · 시험 포함 | 0.9070631970260223 / 0.9277566539923955 | 0.9926 / 0.8725 | 0.9851 / 1.000 |
 | 피호출자 A · 시험 포함 | 0.9463087248322147 / 0.7877094972067039 | 0.9933 / 0.897 | 1.000 / 0.9933 |
 
-## 격리 · 공유 영역 (W7 · X7 · V6) — 통과(호스트 문법 캐시 변화 1 건은 Manager 확인 요청)
+## 격리 · 공유 영역 (W7 · X7 · V6) — 통과(호스트 문법 캐시 변화 1 건 — Manager 판단: a227 이 쓴 것 아님, `verify/manager-v4.md` §2.1)
 
 - smoke 단언은 전부 PASS 다(`install/cgc-smoke.txt`): 오프라인 `get_language('go')` · 캐시 700 · IP 리터럴 연결 실패 · 소켓 0 · PID 5 · `~/.codegraphcontext` · `~/.cache` 부재 · `--remount-ro` EROFS.
 - index3 래퍼가 smoke 판과 다른 곳은 둘뿐이다: DB 디렉터리 선택(db · db2 · db3)과 풀 env 생략 선택(`cgc-index3.txt` §1 diff 원문). 래퍼 안 env 전체를 덤프했고(§3), `CGC_EMBEDDED_BUFFER_POOL_MB` 는 없다.
@@ -189,29 +191,34 @@
 - **⚠ 호스트 문법 캐시:** `~/.cache/tree-sitter-language-pack/v1.28.1/libs/libtree_sitter_java_orchard.so` 가 index3 실행 창 안(17:25:27)에 새로 생겼다.
   - cgc 가 쓰지 않았다고 본 근거: 래퍼는 호스트 `~/.cache` 를 바인드하지 않는다. 격리 사본 libs/ 에는 java 가 없고 mtime 은 14:33:26 그대로다. 측정 사본에는 `.java` 가 없다.
   - 같은 때 `~/.config/relate/telemetry-spool-….jsonl`(17:25:02)이 생겼다. 주체는 미확인이다(`install/cgc-post.txt` 3 차).
+  - **Manager 판단(`verify/manager-v4.md` §2.1): a227 이 쓴 것이 아니다**(래퍼 바인드 · 캐시 디렉터리 생성 시각 12-03 · 12-03 에 받은 문법 · 측정 사본에 java 없음). 쓴 주체는 미확인(다른 세션)이고 멈춤 조건이 아니다.
+  - 한계: 실행 중 프로세스 회계(누가 그 순간 파일을 열었나)는 없다. 근거는 바인드 구조와 시각뿐이다.
 - V6 쓸기 UNLISTED 분류의 확인 주체는 차수마다 다르다.
   - 1 차 418: Manager 확인(Y1.5).
-  - 2 차 31,370: 구현자 분류 + 구현 리뷰 v4-r1 표본 확인.
-  - 3 차 추가 169,718(그중 169,382 가 다른 세션의 `~/.cache/rustdesk-build`): 구현자 분류.
-  - 2 차 · 3 차의 Manager 확인은 6.8 에서 한다.
+  - 2 차 31,370: 구현자 분류 + 구현 리뷰 v4-r1 표본 확인 + **Manager 판단: a227 아님** — 3 차와 같은 범주 근거(cargo · rustup · uv · vscode, a227 경로 없음)(`verify/manager-v4.md` §2.4).
+  - 3 차 추가 169,718(그중 169,382 가 다른 세션의 `~/.cache/rustdesk-build`): 구현자 분류 + **Manager 판단: a227 아님**, Manager 는 경로 범주만 봄(`verify/manager-v4.md` §2.3).
   - 쓸기는 각 실행이 끝난 뒤에만 돌았다(P3-7).
 - 운영 엔진 보호용 메모리 감시(MemAvailable < 4 GiB → cgc TERM)는 세 판 모두 발동하지 않았다. 판마다 덮은 범위가 다르다.
   - index1: 14:32 ~ 15:04 는 감시가 없었다.
   - index2: 시작 직후부터 덮었다.
   - index3: 0 초부터 10 초 간격으로 덮었다.
-  - 최소 MemAvailable: index2 10,918,416 kB, **index3 4,353,048 kB(문턱보다 158,744 kB 위, 19:17:35)**.
+  - 표본 중 최소 MemAvailable(표본 사이 최저점은 놓칠 수 있음): index2 10,918,416 KiB, **index3 4,353,048 KiB(10 초 표본 중 최소 — 문턱보다 158,744 KiB ≈ 155 MiB 위, 19:17:35)**. index3 표본 최대 RSS 26,640,680 KiB 는 `time -v` 최대 26,698,936 KiB 보다 작다.
 
 ## 비용
 
 | 항목 | Gortex v0.64.12(typecheck, 래퍼 안) | CodeGraph 1.6.7 | CGC 0.6.13(Kùzu · tree-sitter, 래퍼 안) |
 |---|---|---|---|
-| 설치 | 바이너리 327,928,792 B(새로 받음) | 이미 설치됨 | 이미 설치됨(venv 264,054,077 B), 문법 캐시 사본 23,741,029 B + 풀린 libs(디렉터리 `du` 30,147,197 B) |
+| 설치 | 바이너리 327,928,792 B(새로 받음) | 이미 설치됨 | 이미 설치됨(venv `du -sb` 264,054,077 B), 문법 캐시 사본 23,741,029 B(bundle 23,711,048 + manifest 29,981) + 풀린 libs/ 6,406,168 B = 격리 캐시 디렉터리 `du -sb` 30,147,197 B(원줄 `install/cgc-post.txt` 「P3-4」) |
 | 색인 대상 | 데이터 파일 제외 설정 | 저장소 | 28,674 파일(.go 2,706 · .md 15,577 · .json 7,161 · .txt 2,315 · .py 421 등 — cgc 기본 무시 규칙만) |
 | 색인 벽시계 | 192.1 s · 224.8 s(`[gortex] indexed` 까지), GOCACHE 예열 32.5 s 별도 | 30.94 s(`make sdd-sync`) | **index3(기본 풀) 2:18:38 완료**. 비기본 풀 2048: 1:03:29 · 1:03:53, 둘 다 rc 139 미완 |
-| 최대 RSS | 6.98 GB · 6.96 GB | 2.32 GB | index3 26,698,936 kB. index1 · 2: 16,008,808 kB · 16,214,608 kB |
+| 최대 RSS | 6.98 GB · 6.96 GB | 2.32 GB | index3 26,698,936 KiB(≈ 27.3 GB = 25.5 GiB). index1 · 2: 16,008,808 KiB · 16,214,608 KiB(≈ 16.39 · 16.60 GB) |
 | CPU 시간 | — | — | index3 User 5818.68 s + Sys 604.77 s. index1 · 2: User 2909.31 s + Sys 310.54 s · User 3154.91 s + Sys 445.32 s |
 | 디스크 | 세션 중 +3.31 GB, 영구 ≈ 0 | `.codegraph` 262 MB | index3 DB 344,649,728 B. 미완 DB 286,285,679 B · 286,278,607 B(db 만 1 GiB 읽기 버퍼로 열어 봤고 안 열림, db2 는 시도 안 함) |
-| 질의 지연 중앙값 | 9 ms | 91 ms(질의마다 CLI 프로세스) | 13.7 ms(`elapsed_s` 중앙값 0.0137, 최대 0.0304, 질의 80, 한 프로세스, 읽기 버퍼 1 GiB — X8 그대로 충분) |
+| 질의 지연 중앙값 | 9 ms(호출자만 14 ms) | 91 ms(질의마다 CLI 프로세스, 호출자만 93 ms) | 13.7 ms(`elapsed_s` 중앙값 0.0137, 최대 0.0304, 호출자 · 피호출자 섞은 질의 80, 호출자만 22.65 ms · 피호출자만 6.6 ms, 한 프로세스, 읽기 버퍼 1 GiB — X8 그대로 충분) |
+
+- **질의 지연은 도구 사이에 비교할 수 없다.** CGC 값은 하네스(`query_cgc.py`)가 Kùzu 를 직접 읽은 시간이다(cgc CLI · MCP 경로 아님). 대상 노드 조회는 빼고 쟀다. CodeGraph 는 질의마다 CLI 프로세스를 띄운 시간이고, Gortex 는 떠 있는 MCP 세션(`mcpdrive`)의 tools/call 응답 시간이다(`query_gortex.py`). 측정 경로가 셋 다 다르다.
+- 색인 비용도 색인 대상 범위가 다르다: Gortex 는 데이터 파일 제외 설정, CGC 는 `.md` 15,577 · `.json` 7,161 · `.txt` 2,315 까지 색인했다.
+- RSS 단위: `time -v` 의 kbytes 는 KiB 다. v3 칸의 Gortex 6.98 GB · 6.96 GB 는 원값 6,980,832 · 6,961,628 KiB(`install/smoke.txt`)를 10^6 으로 나눈 값이라 같은 셈이면 CGC index3 는 26.70 이다. 실제 GB 로는 Gortex ≈ 7.15 GB, CGC ≈ 27.3 GB 다(비율은 같음).
 
 ## 판 · SHA
 
@@ -220,6 +227,7 @@
   - Gortex v0.64.12(`bin/gortex` sha256 `f7f412a0…d03e`) · CodeGraph 1.6.7 · go1.26.5.
 - 측정 사본: `git archive 8d49705f9842212ed862791999d2a059a04e6ae4`(tree `57effbd76062261e89c19bacee1358ed4560eb10`) → `$ISO/cgc/snap/TossOS`.
 - 설정:
+  - 세 판 모두 Kùzu 백엔드(비기본 — 0.6.13 기본은 falkordb) · 기본 버퍼 풀(index3) / 버퍼 풀 2048(index1·2) · tree-sitter · 격리 HOME. 0.6.13 기본 백엔드는 falkordb 다(`cli/config_manager.py:86-87`, Unix 에서는 FalkorDB Lite — `core/__init__.py` docstring).
   - index3: `DEFAULT_DATABASE=kuzudb` · `CGC_RUNTIME_DB_TYPE=kuzudb` · `SCIP_INDEXER=false` · `ENABLE_AUTO_WATCH=false` · `CGC_IGNORE_PROJECT_ENV=1` · `CGC_RUNTIME_DB_PATH=$ISO/cgc/db3/kuzudb`, `CGC_EMBEDDED_BUFFER_POOL_MB` 없음, 격리 HOME(공유 `.env` 안 읽음).
   - index1 · index2: 같은 설정에 `CGC_EMBEDDED_BUFFER_POOL_MB=2048` 이 더해졌다. 다만 이 값은 래퍼 기본값과 호출 셸에 변수가 없었다는 데서 나온 추정이다(래퍼 안 env 덤프 없음 — `cgc-index2.txt` 미증명 2).
 - 원문:
@@ -229,23 +237,23 @@
 
 ## 위험 · 판 주의 (W8)
 
-1. **이 기준선은 「CGC 0.6.13(2026-12-03 설치, 주체 미확인) · 기본 설정(index3 — 버퍼 풀 포함) · tree-sitter 모드 · 격리 래퍼 안」 이다.** TossOS 가 CGC 를 쓰던 당시(~12-02)의 판 · 설정과 같다는 증거는 없다(공유 `.env` 는 안 읽음).
+1. **이 기준선은 「CGC 0.6.13(2026-12-03 설치, 주체 미확인) · Kùzu 백엔드(비기본 — 0.6.13 기본은 falkordb) · 기본 버퍼 풀(index3) / 버퍼 풀 2048(index1·2) · tree-sitter · 격리 HOME · 격리 래퍼 안」 이다.** 기본 백엔드 FalkorDB(Lite)는 재지 않았다(Y1.4 범위 밖). 엣지 추출은 쓰기(writer) 전에 파서 · 해소기(resolver)가 하므로 엣지는 백엔드와 무관할 개연성이 있지만, 이것은 측정하지 않았다. 비용 · 크래시 관측은 Kùzu 판에만 해당한다. TossOS 가 CGC 를 쓰던 당시(~12-02)의 판 · 설정과 같다는 증거는 없다(공유 `.env` 는 안 읽음).
 2. WORKFLOW 「CodeGraphContext 현재 상태」 는 12-03 이후 변화(0.6.13 · relate)를 반영하지 않는다.
 3. **운영 호스트 메모리.**
-   - 기본 설정 CGC 색인은 2 시간 넘게 돌며 최대 RSS 26.7 GB 를 썼다. 그동안 MemAvailable 은 운영 엔진 보호 문턱(4 GiB)보다 155 MiB 위까지 내려갔다. 같은 호스트에서 다시 색인하는 것(재가동 · 재측정)은 운영 엔진 메모리에 직접 위험하다.
+   - Kùzu 백엔드 · 기본 버퍼 풀(index3) CGC 색인은 2 시간 넘게 돌며 최대 RSS 26,698,936 KiB(≈ 27.3 GB = 25.5 GiB)를 썼다. 그동안 MemAvailable 은 운영 엔진 보호 문턱(4 GiB)보다 표본 기준 155 MiB 위까지 내려갔다(10 초 표본 중 최소 — 표본 사이 최저점은 놓칠 수 있음). FalkorDB(Lite) 판의 비용은 재지 않았다. 같은 호스트에서 다시 색인하는 것(재가동 · 재측정)은 운영 엔진 메모리에 직접 위험하다.
    - 비기본 풀 2048 에서는 2/2 크래시가 났다. 크래시 원인(Kùzu 결함 · 입력 · 풀 크기)은 가르지 않았다.
    - 세 판의 실행 창 모두에 NVIDIA 드라이버 `NV_ERR_NO_MEMORY` 커널 줄이 있었다(index1 41 · index2 10 · index3 121 줄). 관계는 확인하지 않았다.
 4. SCIP 모드는 측정하지 않았다(`scip-go` 미설치 — 외부 도구 도입은 사람 승인 사항).
 5. CGC FP · FN 손 확인 표본(각 3)은 모두 이름 기반 연결(같은 이름 · 다른 수신자, 시험 가짜)이었다. 표본이 작아 전체 원인 분포를 말하지는 못한다.
-6. **열린 질문(사람이 할 일):** 공유 설정 키 이름 대조 `grep -oE '^[A-Z_]+=' ~/.codegraphcontext/.env`(값 없음). 에이전트는 열지 않았다.
+6. **열린 질문(사람이 할 일):** 공유 설정 키 이름 대조 `grep -oE '^[A-Z_]+=' ~/.codegraphcontext/.env`(값 없음), 그리고 `DEFAULT_DATABASE` 값 확인 — TossOS 가 쓰던 CGC 의 백엔드가 falkordb 인지 kuzudb 인지(선택지 2 의 「현 설정」 이 무엇인지 정함). 에이전트는 열지 않았다.
 
 ## 사용자 결정 선택지
 
 1. **보류 유지.** CGC 슬롯은 지금처럼 비워 둔다(`not-applicable: CGC 미가동`). 다음 판(Gortex 또는 CGC)에서 같은 하네스 · 표본으로 다시 잰다.
-2. **CGC 를 현 설정으로 다시 가동한다.**
+2. **CGC 를 현 설정(= 이번에 잰 「Kùzu 백엔드(비기본 — 0.6.13 기본은 falkordb) · 기본 버퍼 풀(index3) · tree-sitter · 격리 HOME」)으로 다시 가동한다.** TossOS 가 쓰던 당시 백엔드는 확인되지 않았다(위험 6).
    - 근거 후보: 판정 칸 정밀도 0.9588 > Gortex 0.892.
-   - 대가: 재현율 0.9066 < Gortex 0.9961. 색인 2:18:38 · RSS 26.7 GB(위험 3). 비기본 풀 2048 에서는 2/2 크래시.
+   - 대가: 재현율 0.9066 < Gortex 0.9961. 색인 2:18:38 · RSS 26,698,936 KiB ≈ 27.3 GB(위험 3). 비기본 풀 2048 에서는 2/2 크래시.
 3. **Gortex 채택 change 를 연다.**
-   - 근거 후보: CGC 대비 정적 엣지 24 개(피호출 6) 추가, `calls` 만 셀 때 정밀도 1.0, 작은 색인 비용(192.1 s · 6.98 GB).
+   - 근거 후보: CGC 가 놓친 정적 정답 엣지 24 개(피호출 6)를 찾음(CGC 만 찾은 것 1 — TP 차 23), `calls` 만 셀 때 정밀도 1.0, 작은 색인 비용(192.1 s · 6.98 GB — 단 색인 대상 범위가 다름: Gortex 는 데이터 파일 제외, CGC 는 `.md` · `.json` · `.txt` 포함).
    - 대가: v3 D7(CodeGraph 대비)은 「가치 낮음」 이었고, 사전 등록 셈법의 A2 는 거짓이다. 별도 근거가 필요하다.
 4. **CGC 를 대체 없이 은퇴시킨다.** 슬롯은 CodeGraph 1.6.7 과 `rg` 로 둔다(이 측정은 슬롯 기여를 판별하지 못함 — X2).
