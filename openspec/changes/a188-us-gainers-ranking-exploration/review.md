@@ -39,3 +39,26 @@ design D1 은 `--ranking` 을 `runCommandWithOptions` 안의 지역 `FlagSet` �
 | 8 | nit 6 | 전역 `rankingType` 에 쓰는 병렬 시험은 현재 0 — 병렬인 `screen_test.go:267`·`judge_test.go:17` 은 대입 전에 거절되므로, 검사 순서를 바꾸면 경합 가능 | 기록만(Manager 처분). r1 뒤 대입은 `setRanking`(`runCommandWithOptions` B7, main.go:127) 안이고, 두 병렬 시험은 그보다 앞의 B4(키 없음)·B6(`--pool`)에서 반환함. 검사 순서를 바꿔 이들이 B7 을 지나게 되거나 값을 바꾸는 시험에 `t.Parallel` 을 붙이면 경합 — 그때는 D1 shortcut 대로 config 필드로 옮김 | 기록만 |
 
 추가로 본 위험(처분 대상 아님, 4.3 에서 확인): 스냅숏 설명상 `TOP_GAINERS` 의 `price.basePrice`·`changeRate` 는 `duration` 시작 시점 기준이고, 입력 상태의 기준가·변화율은 랭킹 행의 `lastPrice/basePrice` 로 계산됨(state.go:126) — `1d` 의 기준 시점이 전일 종가인지는 미실측.
+
+## gstack 리뷰 처분 (구현자, 2026-12-06 — Manager 처분 `df9065ca3` 대로)
+
+gstack 리뷰 발견 8건(blocker 0 · major 0 · minor 4 · nit 4). 문서 처분 4건은 Manager 가 design 「추록 2」·tasks 4.1 에 적었고,
+코드 처분 4건은 `runCommandWithOptions`·`probe.cycle` 을 고치지 않고 반영함(a166 census 키 재변경 없음).
+
+| # | 등급 | 지적 | 처분 | 커밋 |
+|---|---|---|---|---|
+| 1 | minor 1 | D6 이 「기본 원장과 다른 경로」까지 막는다고 읽힘 | 문서: D6 범위 정정 — 코드는 「기본 아닌 순위는 `--out` 명시」까지, 경로 구별은 운영 절차(4.1 단위 파일 절대경로 대조). 코드 변경 없음 | `df9065ca3` (Manager) |
+| 2 | minor 2 | 급상승 단위의 바이너리 판본이 정해지지 않음 | 문서: 4.1 전용 고정 바이너리(primary 빌드, `vcs.revision` 확인) · 단위별 `A128_PROBE_BIN` drop-in · `--config-dir` 명시, 공용 바이너리 무변경 | `df9065ca3` (Manager) |
+| 3 | minor 3 | 응답 `rankedAt`·duration 이 원장에 안 남음 | 문서: 알려진 한계로 기록, 4.1 절차에 첫 세션 `1d` 의미 확인(4.3) | `df9065ca3` (Manager) |
+| 4 | minor 4 | 계약 파서가 문형이 다른 금지 줄을 조용히 빠뜨릴 수 있음 | 코드: description 의 `unsupported-ranking-duration` 언급 수 ≠ 정규식 매칭 줄 수면 읽기 실패. 반증 시험 `TestA188RankingContractRefusesAnUnparsedForbiddenLine`(사본 스냅숏에 다른 문형 금지 줄 1개 추가 → 「2 … but 1 match」 오류), 변이 M10 CAUGHT | `484cdaa8b` |
+| 5 | nit 1 | `selection.go` 주석(5-6·35-36·228행)이 top 만 적음 | 코드(주석만): `<WORD>`·「기본 순위에서」로. `selectionRuleFor` 는 문서 주석만 바뀌어 `ast.json` 의 `source_sha256` 만 갱신(줄·분기 동일) | `484cdaa8b` |
+| 6 | nit 2 | 기본 경로 시험이 입력 상태 `ranking_type` 을 골든에만 기댐 | 코드(시험): `TestA188DefaultCycleWithPool45KeepsTheA184Name` 이 state 파일마다 `"ranking_type":"MARKET_TRADING_AMOUNT"` 단언(급상승 시험과 공용 헬퍼 `requireStatesRankingType`), 변이 M11 CAUGHT | `484cdaa8b` |
+| 7 | nit 3 | `TOP_GAINERS` 가 KR·BOTH 에서도 받아짐 | 기록만: 운영은 US 만, KR `1d` 의미 미실측. 거절 분기는 census 이유로 넣지 않음(추록 2 「시장 범위」) | `df9065ca3` (Manager) |
+| 8 | nit 4 | `rankingChoices` 가 손으로 기본값을 앞에 세우고 정렬 | 코드: `slices.Sorted(maps.Keys(rankings))`(이름순 — 지금 표에서 출력 동일, 거절 문구 시험 통과). `ranking.go` 는 base 에 없는 새 파일이라 FLM 대상 아님(check_analysis required 3 에 없음) | `484cdaa8b` |
+
+검증(HEAD `484cdaa8b`, 원문 `analysis/verify-3.3.txt`): 프로브 + `internal/accountbudgetruntime` go test ok, vet·gofmt 출력 0,
+strict validate valid, PM `--check` current, `check_analysis` rc 0(evidence complete). 변이(원문 `analysis/mutation-3.3.txt`):
+대조군 GREEN → M1~M11 11/11 CAUGHT → 원복 뒤 대조군 GREEN.
+
+3.3 「다른 계열 모델 리뷰」: `not-applicable` — Codex 등 외부 모델로 코드를 보내지 않음(외부 전송 0). Claude 적대 리뷰 r1 과
+gstack 리뷰 두 번으로 갈음하고, 처분은 위 두 표에 있음.

@@ -1,0 +1,20 @@
+# a188 gstack 리뷰 처분 검증 원문 — 2026-12-06T06:41:51+09:00, HEAD 484cdaa8b
+## go test -count=1 ./tools/a128-jev-shadow-probe/... ./internal/accountbudgetruntime/...  (rtk proxy)
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a128-jev-shadow-probe	7.408s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/accountbudgetruntime	32.299s
+# rc=0
+## go vet ./tools/a128-jev-shadow-probe/... ./internal/accountbudgetruntime/...
+# rc=0 (출력 없음 = 위반 0)
+## gofmt -l tools/a128-jev-shadow-probe internal/accountbudgetruntime (/usr/local/go/bin/gofmt)
+# rc=0 (출력 없음 = 미정렬 0)
+## openspec validate a188-us-gainers-ranking-exploration --strict
+Change 'a188-us-gainers-ranking-exploration' is valid
+# rc=0
+## python3 tools/pm/generate_master_tracker.py --check
+[pm] hierarchy and generated trackers are current
+# rc=0
+## python3 tools/logic-map/check_analysis.py --change a188-us-gainers-ranking-exploration
+[logic-map] a188-us-gainers-ranking-exploration: base 13af6c2e24f6 → working tree (no landed-commit.txt in HEAD) required 3 function(s) — judged at HEAD 484cdaa8b5d2
+[logic-map] a188-us-gainers-ranking-exploration: the target is the working tree, so this window also holds 16 commit(s) that landed after the base and every existing function they changed is required here too — run `python3 tools/logic-map/check_analysis.py --change a188-us-gainers-ranking-exploration --record-landing` to let the gate compute `landed-commit.txt` from this change's evidence and record it, which narrows it to this change's own work; if no commit on this history is accepted as the landing, the command says so instead of recording
+[logic-map] a188-us-gainers-ranking-exploration: evidence complete or diff-proven exempt
+# rc=0
