@@ -198,7 +198,7 @@
     - STORY-TOS-a147 — Validate Jev MFI trend on separately registered shadow sessions [archived] → `a147-validate-jev-mfi-trend`
     - STORY-TOS-a152 — Volume Profile 데이터 적합성 평가 [archived] → `a152-qualify-volume-profile-evidence`
     - STORY-TOS-a179 — Compare initial data fields and current Jev input on identical snapshots [archived] → `a179-compare-jev-input-profiles`
-    - STORY-TOS-a181 — D2 평가기가 live 로 옮겨 간 compare 원장의 a128-s3 행을 읽음 [in_progress] → `a181-d2-reads-compare-ledger`
+    - STORY-TOS-a181 — D2 평가기가 live 로 옮겨 간 compare 원장의 a128-s3 행을 읽음 [implemented] → `a181-d2-reads-compare-ledger`
   - FEAT-TOS-010 — Strategy entry and market-aware scheduling [active]
     - STORY-TOS-a047 — Add the strategy entry engine [archived] → `a047-add-strategy-engine`
     - STORY-TOS-a048 — Add market-aware strategy scheduling [archived] → `a048-add-market-aware-scheduler`
