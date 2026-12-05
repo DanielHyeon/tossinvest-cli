@@ -1,0 +1,68 @@
+{
+ "internal-app-engine--exitobserver.externalbuylog": {
+  "B1": {
+   "taken": [
+    "internal/app/engine/a197_external_opposite_buy_test.go:TestA197TheStageRunsWithoutTheDedicatedLogger"
+   ],
+   "reached": [
+    "internal/app/engine/a197_external_opposite_buy_test.go:TestA197AnExternalBuyIsCancelledAtTheCycleEndAndTheStopFollows",
+    "internal/app/engine/a197_external_opposite_buy_test.go:TestA197OneExternalBuyPerCycleAndNeverASell",
+    "internal/app/engine/a197_external_opposite_buy_test.go:TestA197AnEngineAttributedBuyIsNotATarget",
+    "internal/app/engine/a197_external_opposite_buy_test.go:TestA197AnUnreadableRowStopsEveryCancel",
+    "internal/app/engine/a197_external_opposite_buy_test.go:TestA197AnIncompleteReadCancelsNothing",
+    "internal/app/engine/a197_external_opposite_buy_test.go:TestA197NoBuyMeansNoCancel",
+    "internal/app/engine/a197_external_opposite_buy_test.go:TestA197ANumberIsCancelledOnceForItsLifetime",
+    "internal/app/engine/a197_external_opposite_buy_test.go:TestA197TheAttemptAlertCarriesNoAccountOrNumberAndHandsOver",
+    "internal/app/engine/a197_external_opposite_buy_test.go:TestA197AParkedCancelIsNotRetriedWhileTheBuyRemains",
+    "internal/app/engine/a197_external_opposite_buy_test.go:TestA197TheStageRunsAfterEveryJudgementOfTheCycle",
+    "internal/app/engine/a197_external_opposite_buy_test.go:TestA197OnePositionPerCycle",
+    "internal/app/engine/a197_external_opposite_buy_test.go:TestA197AParkedEngineOrderOnTheSymbolOpensNothing",
+    "internal/app/engine/a197_external_opposite_buy_test.go:TestA197MeasureTheRequestsOfOneCycle",
+    "internal/app/engine/a197_external_opposite_buy_test.go:TestA197NoOpenOrderReaderCancelsNothing",
+    "internal/app/engine/a197_external_opposite_buy_test.go:TestA197NotificationsOffWriteNoCritical",
+    "internal/app/engine/a225_sellable_cap_test.go:TestA225AnA197ReadCycleDefersTheSellableRead"
+   ]
+  },
+  "B2": {
+   "taken": [
+    "internal/app/engine/a197_external_opposite_buy_test.go:TestA197AnUnreadableRowStopsEveryCancel",
+    "internal/app/engine/a197_external_opposite_buy_test.go:TestA197AnIncompleteReadCancelsNothing",
+    "internal/app/engine/a197_external_opposite_buy_test.go:TestA197NoOpenOrderReaderCancelsNothing",
+    "internal/app/engine/a197_external_opposite_buy_test.go:TestA197NotificationsOffWriteNoCritical"
+   ],
+   "reached": [
+    "internal/app/engine/a197_external_opposite_buy_test.go:TestA197AnExternalBuyIsCancelledAtTheCycleEndAndTheStopFollows",
+    "internal/app/engine/a197_external_opposite_buy_test.go:TestA197OneExternalBuyPerCycleAndNeverASell",
+    "internal/app/engine/a197_external_opposite_buy_test.go:TestA197AnEngineAttributedBuyIsNotATarget",
+    "internal/app/engine/a197_external_opposite_buy_test.go:TestA197NoBuyMeansNoCancel",
+    "internal/app/engine/a197_external_opposite_buy_test.go:TestA197ANumberIsCancelledOnceForItsLifetime",
+    "internal/app/engine/a197_external_opposite_buy_test.go:TestA197TheAttemptAlertCarriesNoAccountOrNumberAndHandsOver",
+    "internal/app/engine/a197_external_opposite_buy_test.go:TestA197AParkedCancelIsNotRetriedWhileTheBuyRemains",
+    "internal/app/engine/a197_external_opposite_buy_test.go:TestA197TheStageRunsAfterEveryJudgementOfTheCycle",
+    "internal/app/engine/a197_external_opposite_buy_test.go:TestA197OnePositionPerCycle",
+    "internal/app/engine/a197_external_opposite_buy_test.go:TestA197AParkedEngineOrderOnTheSymbolOpensNothing",
+    "internal/app/engine/a197_external_opposite_buy_test.go:TestA197MeasureTheRequestsOfOneCycle",
+    "internal/app/engine/a225_sellable_cap_test.go:TestA225AnA197ReadCycleDefersTheSellableRead"
+   ]
+  }
+ },
+ "internal-app-engine--exitobserver.givebackfailed": {
+  "B1": {
+   "taken": [
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218GivebackFailureDoesNotTouchTheJudgement",
+    "internal/app/engine/a218_trailing_floor_internal_test.go:TestA218GivebackMemoryIsCommittedOnlyAndPruned",
+    "internal/app/engine/a218_trailing_floor_internal_test.go:TestA218GivebackMarksOnlyWhatWasJudged",
+    "internal/app/engine/a218_trailing_floor_internal_test.go:TestA218GivebackFailureLinesAreClassedAndBounded"
+   ],
+   "reached": []
+  },
+  "B2": {
+   "taken": [
+    "internal/app/engine/a218_trailing_floor_internal_test.go:TestA218GivebackFailureLinesAreClassedAndBounded"
+   ],
+   "reached": [
+    "internal/app/engine/a218_trailing_floor_test.go:TestA218GivebackFailureDoesNotTouchTheJudgement"
+   ]
+  }
+ }
+}

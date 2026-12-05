@@ -56,6 +56,12 @@
 - defer: 없음
 - 관심 호출 자리: `o.opts.UnobservedLog.Warn` L318, `o.opts.UnobservedLog.Event` L321
 
+## engine.ExitObserver.noteExternalBuyBlock — `internal/app/engine/a197_external_opposite_buy.go` L73-88, source_sha256 `3c2ca81b82547798…`
+
+- 분기: B1 if L74, B2 range L77, B3 if L78
+- 반환: L75, L79
+- defer: 없음
+
 ## engine.ExitObserver.recordExternalBuyCritical — `internal/app/engine/a197_external_opposite_buy.go` L426-437, source_sha256 `3c2ca81b82547798…`
 
 - 분기: B1 if L429, B2 if L433
