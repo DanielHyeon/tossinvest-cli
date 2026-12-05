@@ -27,7 +27,7 @@
   `logUnobserved`(a090, 탐침 (e) 로 재현), `logZeroFloor`, `c.Log` 를 넘겨받는 부품 12 자리, 인증 기한 감시 `attestation_watch.go:356`(관측 루프 밖) — 는 이 change 가 고치지 않는다.
   spec 요구는 a197 단계 · a218 기록으로 한정한다.
 
-## 시험 (RED 는 탐침 `a226_evidence_probe_test.go` 를 뒤집어 정식 시험으로)
+## 시험 (RED 는 탐침 `a226_evidence_probe_test.go` 를 뒤집어 정식 시험으로 — 탐침은 `42f1b6116` 에서 추가하고 `ddc4494c5` 에서 삭제했으며, 원문은 `analysis/probe.txt`)
 
 새 싱크 타입(쓰기 시도 수를 세고, 정한 횟수만 패닉하는 싱크)은 **새 시험 파일**에 둔다 — 기존 `a129Sink` 는 패닉 검사가 `onWrite` 앞이라 시도를 못 세고, 고치면 gate ⑤ 대상이 된다(r1 P3-5).
 
