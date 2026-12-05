@@ -223,3 +223,13 @@ END   index3-fncheck 1796466188.376941291 2026-12-05T19:23:08+09:00 rc=0
 ### 판정
 - 공유 영역 무변경 · 다른 cgc 프로세스 없음(점검 시점) · 구조 단언 PASS → W7 통과. 멈춤 조건(공유 영역 = ~/.codegraphcontext 변화) 해당 없음. 단 호스트 문법 캐시 변화는 X1 이 사전 · 사후 stat 으로 지키던 경로라 위에 적고 Manager 확인을 요청한다(구현자 판단: cgc 아님 — 구조적으로 불가).
 - $ISO: index3 중 최대 3,855,766,453 B, 쓸기 뒤 4,042,016,639 B — 10 GB 미만.
+
+## gstack v4 P3-6 — completion.sh 엄격화 뒤 index3 재실행(2026-12-05 19:50:44–19:50:45 KST)
+- 변경: `set -euo pipefail` · `: "${1:?tag}"`(인자 없이 부르면 「line 6: 1: tag」 rc 1 확인) · 접두사를 `_harness/cgc_prefix.txt` 에서 읽고 빈 값 · 비디렉터리면 rc 2 ·
+  `${t}-{stats,controls,completion}.json` 을 먼저 지움(옛 산출물 재사용 거부 — run.sh 는 늘 rc 0 이라 질의가 실패하면 json 이 없어 다음 단계에서 멈춤).
+  sha256 8e006ef1…(이전) → fd17839fcf8805c8ad076d049ce17701b3a853727bc21ddeeb1fb3d57a3cdea3, install/etc/cgc/SHA256SUMS 갱신(13 파일 sha256sum -c OK).
+- 실행: `A227_CGC_DBDIR=db3 bash etc/completion.sh index3` rc 0. cgc 색인은 돌리지 않음 — 래퍼 안 query_cgc.py(kuzu read_only) stats · controls 만. 실행 전 MemAvailable 30,457 MiB(free -m).
+  windows.txt: index3-stats 19:50:44–19:50:44 rc=0 · index3-controls 19:50:44–19:50:45 rc=0. 전체 출력 $ISO/cgc/log/completion-index3-rerun.txt.
+- 「옛 산출물 지움(재사용 거부)」 3 줄(stats · controls · completion json) 뒤 새로 만듦. 재실행 전 사본(scratchpad)과 cmp:
+  index3-stats.json · index3-controls.json · index3-completion.json · index3-stats.out · index3-controls.out · index3-stats.err · index3-controls.err — 7 개 모두 바이트 동일.
+- 완료 판정 줄(재실행): judgment_files 133 = equal 133 · mismatch 0 · whole_file_missing [] / all_answer_files 2450 = equal 2450 · mismatch 0.
