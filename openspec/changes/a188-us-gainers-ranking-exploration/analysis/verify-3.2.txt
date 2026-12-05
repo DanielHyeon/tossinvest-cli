@@ -1,0 +1,25 @@
+# a188 3.2 검증 원문 — 2026-12-06T06:01:56+09:00, HEAD 90055f81e
+## go test -count=1 ./tools/a128-jev-shadow-probe/... ./internal/accountbudgetruntime/...  (rtk proxy)
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a128-jev-shadow-probe	4.361s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/accountbudgetruntime	23.636s
+# rc=0
+## base 기존 실패 2건 재확인: go test -count=1 -v -run '^(TestImportsStayInsideTheAllowlist|TestNoMutatingOrAccountSurfaceIsNamed)$' ./tools/a128-jev-shadow-probe/
+--- PASS: TestImportsStayInsideTheAllowlist (0.01s)
+--- PASS: TestNoMutatingOrAccountSurfaceIsNamed (0.01s)
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a128-jev-shadow-probe	0.010s
+# rc=0
+## go vet ./tools/a128-jev-shadow-probe/... ./internal/accountbudgetruntime/...
+# rc=0 (출력 없음 = 위반 0)
+## gofmt -l tools/a128-jev-shadow-probe internal/accountbudgetruntime (/usr/local/go/bin/gofmt)
+# rc=0 (출력 없음 = 미정렬 0)
+## openspec validate a188-us-gainers-ranking-exploration --strict
+Change 'a188-us-gainers-ranking-exploration' is valid
+# rc=0
+## python3 tools/pm/generate_master_tracker.py --check
+[pm] hierarchy and generated trackers are current
+# rc=0
+## python3 tools/logic-map/check_analysis.py --change a188-us-gainers-ranking-exploration
+[logic-map] a188-us-gainers-ranking-exploration: base 13af6c2e24f6 → working tree (no landed-commit.txt in HEAD) required 2 function(s) — judged at HEAD 90055f81e4b7
+[logic-map] a188-us-gainers-ranking-exploration: the target is the working tree, so this window also holds 5 commit(s) that landed after the base and every existing function they changed is required here too — run `python3 tools/logic-map/check_analysis.py --change a188-us-gainers-ranking-explorat
+[logic-map] a188-us-gainers-ranking-exploration: evidence complete or diff-proven exempt
+# rc=0

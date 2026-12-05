@@ -1,0 +1,13 @@
+# a188 3.1 사본 변이 — 2026-12-06T06:01:56+09:00
+# 명령: python3 -I openspec/changes/a188-us-gainers-ranking-exploration/analysis/harness/mutate.py
+기준 HEAD 90055f81e4b7f18d38e8b8c45b7d5fbd1b1c3fa5, 사본 /tmp/claude-1000/a188-mut-575801
+control: GREEN (7 PASS 줄, FAIL 0)
+M1 기본 이름이 바뀜(top → amount): CAUGHT — FAIL ['TestA188DefaultCycleBytesUnchanged', 'TestA188DefaultCycleWithPool45KeepsTheA184Name', 'TestA188SelectionRuleNames', 'TestSelectionSeedReproduces']
+M2 급상승 이름이 기본과 같아짐(gainers → top): CAUGHT — FAIL ['TestA188GainersCycleIsASeparateLot', 'TestA188SelectionRuleNames']
+M3 옵션 검사 삭제: CAUGHT — FAIL ['TestA188UnknownRankingIsRefusedBeforeAnyRequest']
+M4 기본값이 급상승으로 바뀜(플래그 기본값): CAUGHT — FAIL ['TestA188RunSetsTheRankingBeforeCredentials']
+M5 기본값이 급상승으로 바뀜(패키지 변수 초기값): CAUGHT — FAIL ['TestA188DefaultCycleBytesUnchanged', 'TestA188DefaultCycleWithPool45KeepsTheA184Name', 'TestSelectionSeedReproduces']
+M6 기동 대입 삭제: CAUGHT — FAIL ['TestA188RunSetsTheRankingBeforeCredentials']
+원복 뒤 대조군: GREEN
+끝: 판정 이상 0건
+# rc=0
