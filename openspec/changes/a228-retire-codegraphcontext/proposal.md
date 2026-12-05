@@ -60,7 +60,7 @@
 ## Acceptance
 
 1. `rg -n -i 'codegraphcontext|\bcgc\b|TOSSOS_CGC_ENABLED'` 를 `CLAUDE.md .claude/CLAUDE.md .codex/agents.md AGENTS.md docs/WORKFLOW.md docs/frameworks/sdd.md tools/ Makefile .githooks .github scripts openspec/specs`
-   에 돌린 결과가 (가) WORKFLOW 「CodeGraphContext 은퇴」 절, (나) `check_agent_config_sync.py` 금지 목록 한 줄, (다) 아래 2·3 의 「부르지 않음」 시험뿐이다 — 전수 목록을 `analysis/residue.txt` 에 남긴다.
+   에 돌린 결과가 (가) WORKFLOW 「CodeGraphContext 은퇴」 절, (나) `check_agent_config_sync.py` 금지 목록 한 줄, (다) 아래 2·3 의 「부르지 않음」 시험, (라) `openspec/specs/sdd-workflow/spec.md` 의 줄 — archive 전에는 이 delta 가 MODIFIED · REMOVED 로 바꿀 블록 안의 줄만, archive 뒤에는 ADDED 「CodeGraphContext 는 TossOS SDD 에서 은퇴했다」 블록만(Manager 판단 2026-12-05, 구현 보고 「남은 판단」 1)뿐이다 — 전수 목록을 `analysis/residue.txt` 에 남긴다.
 2. 시험: `TOSSOS_CGC_ENABLED` 미설정 · `1` 둘 다에서 `sdd_sync.sync`(full 포함) · `refresh_indexes.refresh` 가 `codegraphcontext` 를 하나도 실행하지 않고, sync 출력 · failures · successes 에 CGC 가 없다.
 3. 시험: `sdd_doctor` 결과에 `codegraphcontext` 키가 없다. `check_index_freshness` 가 CGC 경고를 내지 않는다(codegraph hard 판정 시험은 그대로 통과).
 4. `python3 -m unittest discover -s tools/sdd` · `discover -s tools/sdd-history` · `tools.sdd.test_workflow_contract` · `check_agent_config_sync.py` rc 0. 영향 범위 밖은 돌리지 않는다(전체 게이트는 종결 때 사용자 승인 범위).
