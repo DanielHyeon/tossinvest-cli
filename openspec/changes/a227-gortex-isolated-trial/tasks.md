@@ -30,8 +30,8 @@
 ## 4. 보고와 검증
 
 - [x] 4.1 `analysis/report.md`: D7 사전 등록 기준 판정, 수치(판 · SHA 표시), 위험, 사용자 결정 선택지.
-- [ ] 4.2 구현 적대 리뷰 → gstack review → Manager 독립 검증(수치 표본 재계산).
-- [ ] 4.3 변이 원장 · 다중 적대 리뷰: `not-applicable — 생산 diff 0 · 도구 시험(비례 원칙)`. 하네스 자기 시험은 3.1 로 갈음.
+- [ ] 4.2 구현 적대 리뷰 → gstack review → Manager 독립 검증(수치 표본 재계산). — 2026-12-05: 구현 리뷰 r1(`review/impl-review-r1.md`) · gstack(`review/gstack-v3.md`, 처분 완료)은 있음. **Manager 의 v3 독립 재계산 기록이 없어 미완**(report 머리의 「Manager 가 판정 칸 값을 대조」 는 재계산 기록이 아니고, `verify/manager-v4.md` 는 CGC 칸만 다룸).
+- [x] 4.3 변이 원장 · 다중 적대 리뷰: `not-applicable — 생산 diff 0 · 도구 시험(비례 원칙)`. 하네스 자기 시험은 3.1 로 갈음.
 
 ## 5. 종결
 
@@ -51,4 +51,4 @@
 - [x] 6.5 `query_cgc.py` 질의 → `analysis/measure/cgc.jsonl`, 지표(D10)에 CGC 열 추가 · 범주별 손 확인 → `analysis/measure/`. (Y2 index3 DB 로 실행 — 질의 80 · 읽기 버퍼 1 GiB, 판정 칸 CGC TP 233 · FP 10 · FN 24 · 정밀도 0.9588477366255144, 축 A 「혼재」. index1 · index2 의 「not-applicable — 2/2 크래시」 는 Y2 로 대체됨.)
 - [x] 6.6 공유 DB · cgc 프로세스 사후 점검 + V6 쓸기 → `analysis/install/cgc-post.txt`.
 - [x] 6.7 `analysis/report.md` v4 절: 머리 한 줄(X2) · 축 A 판정(X2 표) · 민감도(X5) · CodeGraph 미탐 4 중 찾은 수 · 판 표기(W8) · 수치(판 · SHA) · 사용자 결정 선택지.
-- [ ] 6.8 구현 적대 리뷰(v4 범위 + r1 P3 7 처분) → gstack review → Manager 독립 검증(CGC 수치 표본 재계산).
+- [x] 6.8 구현 적대 리뷰(v4 범위 + r1 P3 7 처분) → gstack review → Manager 독립 검증(CGC 수치 표본 재계산). — `review/impl-review-v4-r1.md` · `review/gstack-v4.md`(처분 631dd7090 · 0fd0b7006 · 53aa2792e · 4b6273f6a) · `verify/manager-v4.md`.
