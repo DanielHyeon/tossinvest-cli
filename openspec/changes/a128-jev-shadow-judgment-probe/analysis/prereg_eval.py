@@ -928,19 +928,31 @@ def d2_compare_self_test():
                      "l2": state("L2", old_at, [("10:00", 20), ("14:10", 20)], -1.0)}
     # compare: 같은 회차에 initial 행을 a128-s3 행보다 먼저 둠 — state_rev 거름이 빠지면 첫 행 p 0.1 이 뽑혀 신호가 뒤집힘.
     # initial state(i1)는 더 늦게 관측했고 종가 999 라 digest 거름이 빠지면 build_bars 가 그 봉을 골라 순수익이 바뀜.
-    # state_rev 없는 행(M)·J1 질문 행(J)은 들어오면 날짜 줄의 n 이 늘어남.
+    # J1 질문 행(J)은 들어오면 날짜 줄의 n 이 늘어남.
+    # 출처 줄용 a128-s3 행: K2(KR 11-04)·U1(US 11-05)는 창 안이지만 목록 회차가 아니라(KST 12:00 · ET 13:00) 거래가 안 생김 —
+    # KR 날짜가 둘이라 「마지막」이 max 인지, US 가 따로 세어지는지 가림. X(12-28)는 창 밖이라 출처 줄 건수에서 빠져야 함.
+    late_kr, late_us, outside = "2026-11-04T03:00:00Z", "2026-11-05T18:00:00Z", "2026-12-28T01:00:00Z"
     compare_rows = [row("I", new_at, "N", 0.1, "i1", rev="initial-fields-v1"), row("S", new_at, "N", 0.7, "s1"),
-                    row("M", new_at, "M", 0.9, "m1", rev=None), row("J", new_at, "J", 0.9, "j1", q="j1_up_within_horizon")]
+                    row("J", new_at, "J", 0.9, "j1", q="j1_up_within_horizon"),
+                    row("K2", late_kr, "K2", 0.9, "k2"), row("U1", late_us, "U1", 0.9, "u1", market="US"),
+                    row("X", outside, "X", 0.9, "x1")]
     compare_states = {"i1": state("N", "2026-11-03T01:05:00Z", [("10:00", 999), ("14:10", 999)], -9.0),
                       "s1": state("N", new_at, [("10:00", 30), ("14:10", 33)], -2.0),
-                      "m1": state("M", new_at, [("10:00", 40), ("14:10", 40)], -2.0),
-                      "j1": state("J", new_at, [("10:00", 50), ("14:10", 50)], -2.0)}
+                      "j1": state("J", new_at, [("10:00", 50), ("14:10", 50)], -2.0),
+                      "k2": state("K2", late_kr, [], -2.0), "u1": state("U1", late_us, [], 0.0, market="US"),
+                      "x1": state("X", outside, [], -2.0)}
     labels = [label("I", 0.5), label("S", -0.5), label("M", 0.25), label("J", 0.125)]
+    # 알려진 판본({a128-s3, initial-fields-v1}) 밖 compare J2 — 이름이 바뀐 판본(a128-s4)·state_rev 없는 행(M)
+    renamed_rows = [row("S", new_at, "N", 0.7, "s1"), row("R1", new_at, "R1", 0.9, "r1", rev="a128-s4"),
+                    row("R2", late_kr, "R2", 0.9, "r2", rev="a128-s4")]
+    missing_rev_rows = compare_rows + [row("M", new_at, "M", 0.9, "m1", rev=None)]
 
     with tempfile.TemporaryDirectory() as tmp:
         legacy = put(os.path.join(tmp, "legacy"), legacy_rows, legacy_states)
         compare = put(os.path.join(tmp, "compare"), compare_rows + labels, compare_states)
         compare_nolabel = put(os.path.join(tmp, "compare-nolabel"), compare_rows, compare_states)
+        renamed = put(os.path.join(tmp, "renamed"), renamed_rows, {"s1": compare_states["s1"]})
+        missing_rev = put(os.path.join(tmp, "missing-rev"), missing_rev_rows, compare_states)
         only_initial = put(os.path.join(tmp, "only-initial"), compare_rows[:1] + labels[:1], {"i1": compare_states["i1"]})
         overlap = put(os.path.join(tmp, "overlap"), legacy_rows + [row("O", new_at, "O", 0.2, "o1", rev=None)],
                       {**legacy_states, "o1": state("O", new_at, [("10:00", 1), ("14:10", 1)], -2.0)})
@@ -986,6 +998,22 @@ def d2_compare_self_test():
         def a_states_absent():
             refused(["--d2"], [absent], cmp=(compare[0], absent))
 
+        def a_ledger_is_dir():
+            # 원장 자리에 폴더 — 「있음」이 아니라 「파일임」을 봐야 함
+            refused(["--d2"], [compare[1]], cmp=(compare[1], compare[1]))
+
+        def a_states_is_file():
+            refused(["--d2"], [compare[0]], cmp=(compare[0], compare[0]))
+
+        def f_unknown_state_rev():
+            # a128-s3 행이 남아 있어도 낯선 판본이 섞이면 멈춰야 함(0행 가드는 이 경우를 못 잡음)
+            refused(["--d2"], ["a128-s4", renamed[0]], cmp=renamed)
+
+        def f_missing_state_rev():
+            refused(["--d2"], ["None", missing_rev[0]], cmp=missing_rev)
+            # 로더 자체도 state_rev 없는 행을 a128-s3 로 치지 않음(집합 가드 뒤의 거름)
+            assert {j["id"] for j in load_ledger(missing_rev[0], state_rev="a128-s3")[0]} == {"S", "K2", "U1", "X"}
+
         def b_no_a128s3_rows():
             refused(["--d2"], [only_initial[0]], cmp=only_initial)
 
@@ -1005,9 +1033,12 @@ def d2_compare_self_test():
         def e_source_counts_line():
             res, text = run(["--d2"])
             lines = [s for s in text.splitlines() if s.startswith("D2 입력 출처")]
-            assert len(lines) == 1, lines
-            assert "legacy J2 2건·시장-날짜 1개" in lines[0], lines
-            assert "compare(state_rev=a128-s3) J2 1건·시장-날짜 1개" in lines[0], lines
+            # 줄 전체를 단언 — 창 거름(X 제외)·시장별 분리·「마지막」= 가장 늦은 날짜·state 수까지 함께 고정함
+            assert lines == ["D2 입력 출처(창 안): "
+                             "legacy J2 2건 · KR 시장-날짜 1개(마지막 2026-10-30) / US 시장-날짜 0개(마지막 -); "
+                             "compare(state_rev=a128-s3) J2 3건 · KR 시장-날짜 2개(마지막 2026-11-04) / "
+                             "US 시장-날짜 1개(마지막 2026-11-05); "
+                             "compare state 4개(미적재 0, 읽기 실패 0), 잘린 마지막 줄 0"], lines
 
         def n1_labels_do_not_mix():
             # D2 집계는 라벨을 쓰지 않음 — compare 라벨이 있든 없든 --d2 출력이 같아야 함
@@ -1024,7 +1055,8 @@ def d2_compare_self_test():
             assert res == 0 and "compare" not in text, (res, text)
 
         fails = []
-        for check in (a_ledger_absent, a_states_absent, b_no_a128s3_rows, c_overlap, d_only_a128s3_and_its_state,
+        for check in (a_ledger_absent, a_states_absent, a_ledger_is_dir, a_states_is_file, f_unknown_state_rev,
+                      f_missing_state_rev, b_no_a128s3_rows, c_overlap, d_only_a128s3_and_its_state,
                       e_source_counts_line, n1_labels_do_not_mix, window_and_calibrate_ignore_compare):
             try:
                 check()

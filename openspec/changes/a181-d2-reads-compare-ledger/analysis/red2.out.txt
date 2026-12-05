@@ -1,0 +1,41 @@
+# a181 적대 리뷰(2026-12-06) 수리 RED — HEAD 4fa7f87b5 의 생산 코드 + 새 시험만 더한 판
+# 측정 2026-12-06T00:20:10+09:00, 실행 판 blob 139f27db92722053986cb7668349c62ee558b6f5
+# HEAD 판 대비 diff(시험 함수 d2_compare_self_test 안만 — 생산 함수 변경 0):
+#    .../analysis/prereg_eval.py                        | 48 ++++++++++++++++++----
+#    1 file changed, 40 insertions(+), 8 deletions(-)
+#   @@ -931 +931,4 @@ def d2_compare_self_test():
+#   @@ -933 +936,3 @@ def d2_compare_self_test():
+#   @@ -936,2 +941,3 @@ def d2_compare_self_test():
+#   @@ -938,0 +945,4 @@ def d2_compare_self_test():
+#   @@ -943,0 +954,2 @@ def d2_compare_self_test():
+#   @@ -988,0 +1001,16 @@ def d2_compare_self_test():
+#   @@ -1008,3 +1036,6 @@ def d2_compare_self_test():
+#   @@ -1027 +1058,2 @@ def d2_compare_self_test():
+# 명령: cd /tmp/claude-1000/a181-red2 && python3 -I -B <worktree>/openspec/changes/a128-jev-shadow-judgment-probe/analysis/prereg_eval.py --self-test
+# ---- 출력 원문 ----
+Traceback (most recent call last):
+  File "/home/daniel/tossos-work/a181-d2-compare-ledger/openspec/changes/a128-jev-shadow-judgment-probe/analysis/prereg_eval.py", line 1096, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/daniel/tossos-work/a181-d2-compare-ledger/openspec/changes/a128-jev-shadow-judgment-probe/analysis/prereg_eval.py", line 1077, in main
+    self_test()
+  File "/home/daniel/tossos-work/a181-d2-compare-ledger/openspec/changes/a128-jev-shadow-judgment-probe/analysis/prereg_eval.py", line 765, in self_test
+    d2_compare_self_test()
+  File "/home/daniel/tossos-work/a181-d2-compare-ledger/openspec/changes/a128-jev-shadow-judgment-probe/analysis/prereg_eval.py", line 1065, in d2_compare_self_test
+    assert not fails, "D2 compare 시나리오 실패:\n" + "\n".join(fails)
+           ^^^^^^^^^
+AssertionError: D2 compare 시나리오 실패:
+f_unknown_state_rev: AssertionError: 종료하지 않고 rc=0 로 집계함(legacy 만으로 조용히 진행)
+f_missing_state_rev: AssertionError: 종료하지 않고 rc=0 로 집계함(legacy 만으로 조용히 진행)
+e_source_counts_line: AssertionError: ['D2 입력 출처(창 안): legacy J2 2건·시장-날짜 1개(마지막 2026-10-30); compare(state_rev=a128-s3) J2 3건·시장-날짜 3개(마지막 2026-11-05); compare state 4개(미적재 0, 읽기 실패 0), 잘린 마지막 줄 0']
+rc=1
+# ---- 해석 ----
+# f_unknown_state_rev (M1): a128-s3 1행 + a128-s4 2행 compare 에서 편집 전 판은 rc=0 으로 집계함 — 리뷰 재현과 같은 결함
+#   (판본 이름이 바뀌어도 a128-s3 0행 가드는 못 잡음). 단언 문구의 「legacy 만으로」는 refused() 공용 문구이고 실제 결함은
+#   「낯선 판본을 조용히 버리고 진행」임.
+# f_missing_state_rev (M1, 실 원장 census: compare J2 state_rev = a128-s3 35566 · initial-fields-v1 35565, 키 없음 0 → 없음도 거절):
+#   state_rev 없는 compare J2 행이 있어도 rc=0 — 같은 결함.
+# e_source_counts_line (m1·n1): 출처 줄이 시장을 합쳐 「시장-날짜 3개(마지막 2026-11-05)」로 씀 — KR·US 구분 없음.
+#   창 밖 X(12-28)는 편집 전 판에서도 빠짐(창 거름은 있음; 이빨은 변이 「요약 창 거름 제거」로 잼).
+# a_ledger_is_dir / a_states_is_file (n1): 편집 전 판에서도 통과 — RED 대상 아님. 생존 변이 isfile→exists 를 잡는 시험임(변이로 잼).
+# d·n1·window/calibrate·기존 a/b/c: 바뀐 픽스처(M 행을 기본 compare 에서 뺌, K2·U1·X 추가)에서도 통과.
