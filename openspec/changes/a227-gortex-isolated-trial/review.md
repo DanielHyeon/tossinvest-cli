@@ -21,3 +21,19 @@
 | P3-5 `tar -t` 판정 없음, 두 출처 = 둘 다 GitHub | 수용 | 위험 |
 | P3-6 gh 상태 · `GIT_CEILING_DIRECTORIES` · git init 전역 설정 | 수용 | D1 |
 | P3-7 하네스가 어떤 게이트에서도 안 돎 | 수용 | D3 자기 시험 기록 |
+
+## Freeze r2 (최종, 2026-12-05, 원문 `analysis/review/freeze-r2.md`)
+
+판정 BLOCKER 0 · P1 1 · P2 6 · P3 7. r1 15 건 중 닫힘 6 · 부분 8 · 안 닫힘 1(P3-2 → V7 로 닫음). B1 은 D1 래퍼를 재현한 실측으로 닫혔다(소켓 0, docker 연결 실패, PID 4, 래퍼 안 `go list -deps -test -export` rc 0).
+
+| 발견 | 처분 | 반영 |
+|---|---|---|
+| N1 [P1] Gortex 기본은 시험 파일을 type-check 안 함 | 수용 — env 추가, 판정 칸 유지 | V1 |
+| N2 소켓 · 네트워크 단언이 공허할 수 있음 | 수용 | V2 양성 대조 |
+| N3 embedded 는 항상 DEGRADED | 수용 | V3 |
+| N5 정책 파일 쓰기 가능 | 수용 | V4 |
+| N7 · N8 기준 2 쏠림 · 정규화 실패 · 실패 패키지 편향 | 수용 | V5 |
+| N9 목록 밖 쓰기를 판정 못 함 | 수용 | V6 |
+| N4 · N6 · N10 · N11 · N12 · N13 | 수용 | V7, proposal |
+
+**Manager freeze(2026-12-05):** r2 가 최종 회차다. P1 1 은 env 한 줄과 단언으로 처분했고 재설계는 없다. 구현은 design v3(D1 ~ D7 + V1 ~ V7, V 가 우선) 기준이다.

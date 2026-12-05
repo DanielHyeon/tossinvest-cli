@@ -1,4 +1,4 @@
-# a227 Design (v2 — freeze r1 처분 반영)
+# a227 Design (v3 — freeze r1 · r2 처분 반영)
 
 근거: `analysis/evidence.md`(1단계, 설치 0) · `analysis/review/freeze-r1.md`. 사용자 승인 「1번 승인 Gortex」(2026-12-05).
 **design 이 evidence 의 「3단계 격리 설치 절차 초안」 보다 우선한다.** 초안과 다르면 이 문서를 따른다(초안의 3-2 clone · 3-3 config · 3-4 래퍼는 아래로 대체됨).
@@ -45,7 +45,7 @@
 - **D4 표본(r1 P2-3).** 표본 목록 · 시드 · 선정 스크립트는 커밋한다.
   - (가) Manager 지정 12 함수(모두 base `8d49705f9` 에 있음 — Manager `rg -F` 확인):
     - `engine.(*ExitObserver).ObserveOnce` · `submit` · `applyFloor` · `endExitOrderCycle` · `runExternalBuyStage` · `capAtSellable` · `recordGivebackMarks` · `noteExitOrder` · `writeExitOrder`
-    - `execgw.(*Issuer).IssueReduction`(구체 타입 메서드 — 인터페이스 `ReductionIssuer` 경유 호출은 「동적」 범주)
+    - `execgw.(*Issuer).IssueReduction`(구체 타입 메서드 — 인터페이스 `engine.ReductionIssuer` 경유 호출은 「동적」 범주)
     - `journal.(*Journal).recordExitJudgementTx`
     - `engine.(*Context).ExitObserver`
   - (나) 고정 시드 무작위 28 함수: High-risk 패키지 `internal/app/engine` · `internal/execgw` · `internal/journal` · `internal/exitpolicy` · `internal/riskcalc` · `internal/protection` · `internal/reconcile` · `internal/auth` 의 비시험 FuncDecl 전체에서 뽑는다. **호출자 수로 거르지 않는다.** 정적 호출자 0 인 함수(동적으로만 불림 · 죽은 함수)도 표본에 남겨, 그 함수에 대해 도구가 낸 호출자를 「동적 · 참조로 설명됨」 과 「설명 안 됨(FP)」 으로 가른다.
@@ -86,3 +86,25 @@
 - 체크섬 「두 출처」(checksums.txt · GitHub API 다이제스트)는 둘 다 GitHub 이다. 전송 무결성만 보이고 진위(서명)는 못 보인다(r1 P3-5). 보고서에 「서명 검증 안 함」 과 함께 적는다. `tar -t` 목록은 판정한다: 기대 항목만 있어야 하고, 절대경로 · `..` 이 0 이어야 한다.
 - v0.64.12 의 embedded operator 자세 가드 누락은 D1 래퍼(사본 · `$ISO` 일부만 쓰기 가능)와 D2 단언으로 막는다. 사본에 쓰기가 생겨도 사본이라 허용하되 기록한다.
 - evidence 가 인용한 `gortex-src/` 사본은 세션 임시 폴더에만 있다(커밋 안 함, r1 P3-4). 코드 근거는 `zzet/gortex` 태그 `v0.64.12` 의 경로 · 줄로 다시 읽을 수 있다.
+
+## r2 보정 (v3 — 아래가 위 D 항목보다 우선, Manager freeze 2026-12-05)
+
+- **V1 시험 파일 type-check(r2 N1 P1).** 래퍼 env 에 `GORTEX_GO_TYPES_TESTS=1` 을 넣는다(v0.64.12 `shared_server.go:505,1058-1061` — 없으면 시험 파일은 tree-sitter 로만 잡힘). 판정 칸(D7: 무태그 + 시험 포함 · typecheck · 호출자)은 그대로다. 연기 시험에 「`_test.go` 안의 정적 호출자 하나가 go-types 등급으로 나옴」 단언을 더한다. 시험 제외 칸은 참고로 같이 낸다.
+- **V2 격리 단언의 양성 대조(r2 N2).** 소켓은 `find / -xdev -printf '%Y %p\n'` 의 `s` 줄로 센다. 래퍼 안에서 `/proc/self/fd` 가 0 · 1 · 2 뿐인지 확인한다. 네트워크는 IP 리터럴 연결(예: `1.1.1.1:443`)의 실패로 단언한다(DNS 실패는 증거가 아님). 단언 스크립트를 한 번은 docker 소켓을 바인드한 양성 대조군으로 돌려 「탐지됨」 을 기록한다(그 대조군에서 보내는 요청은 `_ping` 하나뿐).
+- **V3 색인 완료 판정(r2 N3).** embedded 의 `DEGRADED:` 노트(`mcp_index.go:97`, 항상 붙음)는 판정 기준이 아니다. 측정 전에 v0.64.12 소스에서 go-types(semantic) 완료 로그 문자열과, 지연 enrich 가 동기인지를 찾아 `analysis/install/completion.md` 에 인용한다. 「미완료」 는 그 완료 표지가 없거나, 판정 칸 출력의 go-types 등급 엣지가 0 인 경우로 정한다.
+- **V4 도구 정책 파일 읽기 전용(r2 N5).** 측정 사본 루트의 `.gortex.yaml` 과 `xdg/config/gortex/config.yaml` 을 래퍼에서 `--ro-bind` 로 덮는다.
+- **V5 D7 · D3 편향(r2 N7 · N8).**
+  - D7 기준 2 는 「CodeGraph 가 놓치고 Gortex 가 찾은 정적 정답 호출자 엣지 ≥ 10, 그 엣지들이 **서로 다른 피호출 함수 3 개 이상**에 걸침」 으로 바꾼다.
+  - 정규화 실패는 그 도구의 FN 으로 센다(보수 방향). 수는 따로 보고한다.
+  - type-check 실패 패키지는 정답과 **두 도구 출력 모두**에서 뺀다. 표본 함수가 속한 패키지 또는 그 호출자 패키지 중 실패 비율이 5% 를 넘으면 판정은 「측정 불가」 다.
+- **V6 쓰기 판정(r2 N9).**
+  - 래퍼 인자 끝에 `--remount-ro /` 를 둔다. 허용 바인드 밖 쓰기는 EROFS 로 드러나게 한다(tmpfs `/tmp` · `/run` 은 래퍼 안 전용이라 허용).
+  - 래퍼 밖 단계마다 시작 전에 stamp 파일을 만들고, 끝에 `find $HOME /tmp -xdev -newer <stamp>` 쓸기를 한다. 결과가 허용 목록 밖이면 멈춘다. 허용 목록은 `$ISO` · `/home/daniel/tossos-work/a227`(`.codegraph/` · `.sdd/` · change 디렉터리) · `~/.config/go/telemetry`(호스트 go 텔레메트리 카운터) · gh 상태 · 세션 scratchpad 이다.
+  - 쓸기 원문을 `analysis/install/` 에 남긴다.
+- **V7 기타(r2 P3).**
+  - GOCACHE 예열은 Gortex 와 같은 플래그(`-trimpath` 포함 — v0.64.12 소스에서 확인해 인용)로 한다.
+  - CodeGraph 일치 단언은 `git diff --stat <base> HEAD -- '*.go' ':!openspec'` 빈 출력이다(하네스는 `openspec/` 아래).
+  - D4 (나) 시드 `20261205`. 모집단은 구성 (A) 의 파일만이다(그 밖 태그 파일 제외).
+  - `tar` 판정: 항목 유형이 일반 파일 · 디렉터리뿐이고, 링크 · 절대경로 · `..` 이 0 이어야 한다.
+  - `/usr/bin/time -v` 는 래퍼 **안**에서 gortex 를 감싼다.
+  - `get_call_chain` 을 쓰면 depth · limit 값을 기록한다.

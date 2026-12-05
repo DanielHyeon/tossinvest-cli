@@ -9,7 +9,7 @@
 - [x] 1.1 증거(`analysis/evidence.md`, 설치 0).
 - [x] 1.1b Manager OpenSpec(proposal · design · tasks, `skip_specs: true` — 생산 diff 0 · 계약 변경 0).
 - [ ] 1.2 Story `STORY-TOS-a227`(FEAT-TOS-001, 도구 선례 a202 · a212) 등록, tracker 재생성 + `--check`.
-- [ ] 1.3 Manager freeze — r1: BLOCKER 1 · P1 2 · P2 5 · P3 7 → design v2. r2(최종) 뒤 freeze.
+- [x] 1.3 Manager freeze — r1: BLOCKER 1 · P1 2 · P2 5 · P3 7 → design v2. r2(최종): BLOCKER 0 · P1 1 · P2 6 · P3 7 → design v3(V1 ~ V7). freeze 2026-12-05.
 
 ## 2. 격리 설치
 

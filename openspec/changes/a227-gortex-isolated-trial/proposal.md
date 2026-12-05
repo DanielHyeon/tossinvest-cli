@@ -14,7 +14,7 @@ SDD 4단계 「관련 문맥 · 누락 후보」 슬롯은 CodeGraphContext(CGC)
 
 ## What Changes
 
-- 저장소 밖 전용 디렉터리 `/home/daniel/a227-gortex` 에 Gortex v0.64.12 를 격리해 둔다. 실행은 bwrap 으로 네트워크를 차단하고, 루트를 읽기 전용으로 두며, `env -i` 로 환경을 비운다. 읽기 도구 allowlist 만 쓰고 install · init · daemon 은 쓰지 않는다.
+- 저장소 밖 전용 디렉터리 `/home/daniel/a227-gortex` 에 Gortex v0.64.12 를 격리해 둔다. 실행은 bwrap `--unshare-all`(네트워크 · PID · IPC 분리)로 하고, 필요한 경로만 읽기 전용으로 연다(소켓 · `$HOME` 비노출, design D1 · V2 · V6). `env -i` 로 환경을 비운다. 읽기 도구 allowlist 만 쓰고 install · init · daemon 은 쓰지 않는다.
 - 고정 SHA 의 TossOS 사본(`git archive`)을 색인한다. 원본 체크아웃과 전역 설정은 변경 0 이어야 하고, 설치 전후 점검으로 잰다.
 - 정답 세트를 만든다. High-risk 패키지에서 고른 함수 표본의 Go 호출 엣지(호출자 · 피호출자)와 인터페이스 구현 엣지를 `go/types` 로 뽑는다. 하네스는 표준 라이브러리만 쓴다.
 - 그 정답에 대해 Gortex v0.64.12(typecheck 모드, callgraph 모드)와 CodeGraph 1.6.7 의 재현율 · 정밀도를 비교한다. 색인 시간 · 디스크 · 메모리도 잰다.
