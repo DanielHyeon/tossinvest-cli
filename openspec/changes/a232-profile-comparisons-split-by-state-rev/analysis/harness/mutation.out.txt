@@ -1,0 +1,13 @@
+# 사본 a232-mut-2745386-kbmxt9tq (gettempdir 아래) · ROOT HEAD 3dc8ad3b2
+대조군 go: rc=0 GREEN
+대조군 py-pe: rc=0 GREEN
+대조군 py-pr: rc=0 GREEN
+G1 묶음 열쇠 제거(판본 무시): rc=1 CAUGHT (기대 문구 '--- FAIL: TestA232ProfileComparisonSplitsByStateRev')
+G2 단일 판본 분기 제거(늘 블록): rc=1 CAUGHT (기대 문구 '--- FAIL: TestA232SingleStateRevOutputIsUnchanged')
+G3 판본 둘 이상에서도 단일 취급(합계로 되돌림 시도): rc=1 CAUGHT (기대 문구 '--- FAIL: TestA232ProfileComparisonSplitsByStateRev')
+P1 묶음 열쇠 제거(판본 무시): rc=1 CAUGHT (기대 문구 'FAIL: test_two_state_revs_are_reported_apart_without_a_total')
+P2 단일 판본 분기 제거(늘 블록): rc=1 CAUGHT (기대 문구 'FAIL: test_single_state_rev_result_is_unchanged')
+R1 legacy 가드 제거: rc=1 CAUGHT (기대 문구 'l_legacy_unknown_state_rev_stops_every_command: AssertionError')
+R2 알려진 판본 집합에 a128-s5 추가: rc=1 CAUGHT (기대 문구 'l_legacy_unknown_state_rev_stops_every_command: AssertionError')
+작업 트리 대상 파일 sha 전후 동일 = True
+판정: ALL CAUGHT

@@ -1,0 +1,25 @@
+# a232 2.5 검증 2026-12-05T22:17:41Z HEAD 3dc8ad3b2
+$ go test ./tools/a128-jev-shadow-probe/... -count=1
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a128-jev-shadow-probe	4.199s
+rc=0
+$ go vet ./tools/a128-jev-shadow-probe/...
+rc=0
+$ gofmt -l tools/a128-jev-shadow-probe/
+rc=0 (빈 목록 = 위반 0)
+$ python3 -I -B prereg_eval.py --self-test
+self-test OK
+rc=0
+$ python3 -B -m unittest discover -s tools/a128-jev-shadow-probe -p test_*.py
+Ran 6 tests in 0.006s
+
+OK
+rc=0
+$ check_analysis.py --change a232-…
+[logic-map] a232-profile-comparisons-split-by-state-rev: evidence complete or diff-proven exempt
+rc=0
+$ openspec validate --strict
+Change 'a232-profile-comparisons-split-by-state-rev' is valid
+rc=0
+$ generate_master_tracker.py --check
+[pm] hierarchy and generated trackers are current
+rc=0

@@ -19,13 +19,26 @@
 
 ## 2. RED / GREEN
 
-- [ ] 2.1 RED: G5 · P3 — s3 · s5 짝이 섞인 픽스처에서 판본별 블록 · 합계 없음, 단일 판본 픽스처에서 출력 불변(편집 전 출력 고정);
+- [x] 2.1 RED: G5 · P3 — s3 · s5 짝이 섞인 픽스처에서 판본별 블록 · 합계 없음, 단일 판본 픽스처에서 출력 불변(편집 전 출력 고정);
       P2 — legacy 픽스처에 `a128-s5` J2 행이 있으면 종료(경로 · 값 · 수). 편집 전 실패 원문 기록.
-- [ ] 2.2 GREEN 최소 구현. FLM 재생성, `check_analysis.py --change a232-profile-comparisons-split-by-state-rev` rc 0.
-- [ ] 2.3 변이(사본, 대조군 먼저): 묶음 열쇠 제거, 단일 판본 분기 제거, legacy 가드 제거 · 집합에 값 추가 → 각각 실패.
-- [ ] 2.4 불변(필수): 실 원장(읽기 전용) `prereg_eval.py --window in-sample` · `--calibrate-x` · `--d2` stdout sha 편집 전후 동일,
+      근거: `analysis/tdd/red.txt`(커밋 e986ed9dd). Go `TestA232ProfileComparisonSplitsByStateRev` FAIL(합계 한 줄) ·
+      `TestA232SingleStateRevOutputIsUnchanged` PASS(편집 전 출력 문자열 고정), Python `test_profile_eval_state_rev` 두 판본 FAIL ·
+      ERROR(KeyError by_state_rev) · 판본 하나 sha 고정 PASS, `prereg_eval --self-test` `l_legacy_unknown_state_rev_stops_every_command` FAIL(rc 0 집계).
+- [x] 2.2 GREEN 최소 구현. FLM 재생성, `check_analysis.py --change a232-profile-comparisons-split-by-state-rev` rc 0.
+      근거: 커밋 3dc8ad3b2 — 새 파일 `a232_state_rev_split.go`(pairedByStateRev), `renderProfileComparison` paired 누적 · 머리 · J2 줄만 편집,
+      profile_eval `summarize_pairs`(하류 무편집 이동) · `by_rev`, prereg_eval `LEGACY_KNOWN_REVS` · `legacy_rev_guard` · main 두 줄.
+      FLM 편집 후 판(분기 35, `harness/btm-coverage-post.json`), check_analysis rc 0(required 1 · evidence complete).
+- [x] 2.3 변이(사본, 대조군 먼저): 묶음 열쇠 제거, 단일 판본 분기 제거, legacy 가드 제거 · 집합에 값 추가 → 각각 실패.
+      근거: `analysis/harness/mutate.py` → `mutation.out.txt`. 대조군 go · py-pe · py-pr GREEN 뒤 변이 7(G1 · G2 · G3 · P1 · P2 · R1 · R2)
+      전부 기대 문구로 CAUGHT, ERROR · SURVIVED 0, 작업 트리 대상 sha 전후 동일.
+- [x] 2.4 불변(필수): 실 원장(읽기 전용) `prereg_eval.py --window in-sample` · `--calibrate-x` · `--d2` stdout sha 편집 전후 동일,
       `profile_eval.py` 와 프로브 `report` 의 실 compare 원장 출력도 편집 전후 동일(sha 만 기록, 수치 옮기지 않음).
-- [ ] 2.5 `go test ./tools/a128-jev-shadow-probe/...`, vet, gofmt, `prereg_eval.py --self-test`, profile_eval 시험, strict validate, PM `--check`.
+      근거: `analysis/harness/invariance.py` → `invariance.out.txt`(base d540d652b ↔ 작업 트리 3dc8ad3b2, primary 원장 · state · 영수증 심링크).
+      판정 IDENTICAL — prereg_eval `--window in-sample` · `--calibrate-x` · `--d2`, profile_eval(compare), 프로브 `report --compare`
+      다섯 모두 base = new(rc 0), 입력 지문 전후 동일. 수치는 옮기지 않음(sha · 바이트 수만).
+- [x] 2.5 `go test ./tools/a128-jev-shadow-probe/...`, vet, gofmt, `prereg_eval.py --self-test`, profile_eval 시험, strict validate, PM `--check`.
+      근거: `analysis/verify.txt` — go test ok · vet rc 0 · gofmt 빈 목록 · `--self-test` OK · unittest 6 OK · check_analysis rc 0 ·
+      strict valid · PM `--check` rc 0.
 
 ## 3. 리뷰 · 종결
 
