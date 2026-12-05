@@ -1,0 +1,19 @@
+대상 판: 6bd2f0e5e (src sha256 dc0c47fcb1afd121cc6aaf69a47f4523ae388ed94fe1494c9d4abc359f6b8539), 사본 /tmp/claude-1000/a230-mut/a230-mut-647715-ms38r0wu/prereg_eval.py
+대조군(무변이): rc=0 self-test OK
+CAUGHT  d2_trades 시작 <=→<: rc=1 KeyError: ('KR', '10:00', '2026-10-23', 'X')
+SURVIVED d2_trades 끝 <=→<: rc=0 self-test OK
+SURVIVED in_d2 시작 <=→<: rc=0 self-test OK
+SURVIVED in_d2 끝 <=→<: rc=0 self-test OK
+SURVIVED d2_trades 끝 하루 넓힘(12-25): rc=0 self-test OK
+CAUGHT  d2_trades 시작 하루 넓힘(10-22): rc=1 AssertionError
+SURVIVED in_d2 끝 하루 넓힘(12-25): rc=0 self-test OK
+SURVIVED in_d2 시작 하루 넓힘(10-22): rc=0 self-test OK
+SURVIVED 판본 census 만 창 끝 제외: rc=0 self-test OK
+SURVIVED 겹침만 창 끝 제외: rc=0 self-test OK
+SURVIVED A in_d2 끝=시각(19:00Z 미만): rc=0 self-test OK
+SURVIVED B d2_trades 끝=시각(19:00Z 미만): rc=0 self-test OK
+SURVIVED I in_d2 끝 12-24 US 18:00Z 이후 제외: rc=0 self-test OK
+SURVIVED G summary 만 창 끝 제외: rc=0 self-test OK
+SURVIVED H d2_trades 날짜=시장 현지 날짜: rc=0 self-test OK
+변이 15개, CAUGHT 아님(SURVIVED+ERROR) 13개, 실제 파일 sha256 불변 c604fba5d7abd398009948a7028e28e816701e08f10fe291634ccb4c7ec87c61 = c604fba5d7abd398009948a7028e28e816701e08f10fe291634ccb4c7ec87c61
+rc=1

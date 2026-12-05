@@ -1,0 +1,20 @@
+# base = 6bd2f0e5e:openspec/changes/a128-jev-shadow-judgment-probe/analysis/prereg_eval.py, new = 작업 트리. 데이터 = primary checkout openspec/changes/a128-jev-shadow-judgment-probe/analysis/ (심링크, 읽기 전용)
+src sha256 base dc0c47fcb1afd121cc6aaf69a47f4523ae388ed94fe1494c9d4abc359f6b8539 new c604fba5d7abd398009948a7028e28e816701e08f10fe291634ccb4c7ec87c61
+AST: d2_self_test 밖 최상위 노드 동일 = True
+입력 전 shadow-ledger/ledger.jsonl: 726ccb9f80da72fcbeb53d7d034e25df95c82a4fcfa33c6838fab588f0f93d86
+입력 전 shadow-ledger-compare/ledger.jsonl: d1655241d44be9026f237c25e5ead6ad2b7e071d165fbebf9ab8c307c665b93b
+입력 전 shadow-ledger/states: (23550, 1793386242578778500)
+입력 전 shadow-ledger-compare/states: (71280, 1796361673158169600)
+입력 전 d2-receipts: (2, 1792762892784011200)
+base --window in-sample: rc=0 stdout sha256 a4271a807f62a4114dda663e8b651c40f2e4e1f589c574a09a368808e3433157 2952B stderr 0B
+new --window in-sample: rc=0 stdout sha256 a4271a807f62a4114dda663e8b651c40f2e4e1f589c574a09a368808e3433157 2952B stderr 0B
+base --calibrate-x: rc=0 stdout sha256 5f93e1ca1fd15b35e3c77a8250e0749e6bc4a537baa133fa6b475b7e39360ebd 364B stderr 0B
+new --calibrate-x: rc=0 stdout sha256 5f93e1ca1fd15b35e3c77a8250e0749e6bc4a537baa133fa6b475b7e39360ebd 364B stderr 0B
+base --d2: rc=0 stdout sha256 6662ae214421146c25f6028dcdfc2047252a9703ad261ada8d45bcb721b52f1c 8775B stderr 0B
+new --d2: rc=0 stdout sha256 6662ae214421146c25f6028dcdfc2047252a9703ad261ada8d45bcb721b52f1c 8775B stderr 0B
+입력 전후 동일 = True
+--window in-sample: base = new True
+--calibrate-x: base = new True
+--d2: base = new True
+판정: IDENTICAL
+rc=0

@@ -912,6 +912,78 @@ def d2_self_test():
                 json.dump(body, fh)
             assert d2_type("X", d2_load_receipts(tmp)[1]) == "ETF"
 
+    # a230: 창 끝 경계 — 12-24 세션은 안, 12-25 세션은 밖(d2_trades). 위 픽스처와 섞지 않고 따로 돌림(위 missing 단언 보존).
+    # KR 10:00 KST = 01:00Z, US 10:00 EST = 15:00Z(목록 회차). 세션 날짜 = UTC 날짜.
+    edge_states, edge_j2 = {}, []
+    for day in ("2026-12-24", "2026-12-25"):
+        n = day[-2:]
+        edge_states.update({
+            f"ki{n}": st("KR", "IDX", f"{day}T01:00:00", idx=-4.0),
+            f"kb{n}": st("KR", "K", f"{day}T05:10:00", [("10:00", 100), ("14:10", 110)]),
+            f"ui{n}": st("US", "IDX", f"{day}T15:00:00", idx=-4.0),
+            # US 라벨(KST): 10:00 ET = 다음 날 00:00 KST, 11:00 ET = 01:00 KST(d2_label_time 이 다음 날로 넘김)
+            f"ub{n}": st("US", "S", f"{day}T16:10:00", [("00:00", 40), ("01:00", 44)]),
+        })
+        edge_j2 += [jd("K", "KR", f"{day}T01:00:00", 0.7), jd("S", "US", f"{day}T15:00:00", 0.7)]
+    t3, m3 = d2_trades(edge_j2, edge_states, {}, {})
+    # <=→< 이면 12-24 거래가 빠지고, 창을 넓히면 12-25 거래·결측이 섞임
+    assert {(t["market"], t["entry"], t["date"], t["symbol"]) for t in t3} == {
+        ("KR", "10:00", "2026-12-24", "K"), ("US", "10:00", "2026-12-24", "S")}, ("끝 거래", t3)
+    assert all(abs(t["net"] - (0.10 - COST_RT[t["market"]])) < 1e-12 for t in t3), ("끝 거래", t3)
+    # 13:00 진입은 지수 결측으로 빠짐(관측이 10:00 회차뿐 — 3시간 전) — exit_missing 규칙은 이 시험 범위 밖. 12-24 하루치만 세어야 함
+    assert m3 == {"KR-13:00:index_missing_dates": 1, "US-13:00:index_missing_dates": 1}, ("끝 결측", m3)
+    # 창 끝은 시각(D2_FINAL_AFTER 19:00Z)이 아니라 UTC 날짜임: 12-24 US 18:59 ET(23:59:59Z) 행도 「프로브가 돈 날」로 셈.
+    # 목록 회차가 아닌 행이라 거래는 없고 결측(no_list_dates)으로만 드러남. 바로 다음 순간(12-25 00:00Z)은 밖.
+    t4, m4 = d2_trades([jd("S", "US", "2026-12-24T23:59:59", 0.7), jd("S", "US", "2026-12-25T00:00:00", 0.7)],
+                       edge_states, {}, {})
+    assert t4 == [] and m4 == {"US:no_list_dates": 1}, ("늦은 행 결측", t4, m4)
+    # 12-25 00:00Z 행 하나만이면 거래 · 결측 모두 0 — 세션 날짜가 시장 현지 날짜(ET 12-24 19:00)로 바뀌면 창 안으로 들어와 걸림
+    t5 = d2_trades([jd("S", "US", "2026-12-25T00:00:00", 0.7)], edge_states, {}, {})
+    assert t5 == ([], {}), ("자정 뒤 행 밖", t5)
+
+    # a230: in_d2(compare 가드)의 두 경계. 안쪽 시각의 낯선 판본·두 출처 겹침은 종료, 바깥 시각만이면 진행.
+    # 시작 경계도 함께 둠 — 기존 compare 픽스처(d2_compare_self_test)에는 10-22·10-23 행이 없어 in_d2 시작 비교를 아무도 안 잼.
+    # UTC 자정 양옆(23:59:59Z / 00:00:00Z) 쌍은 「창 = UTC 날짜」를 고정함 — 시각 기준(19:00Z 미만 등)으로 바뀌면 걸림.
+    def guard(cmp_rows, legacy_j2, lines=None):
+        """compare 원장을 임시 파일로 써서 d2_add_compare 를 돌림. 반환: SystemExit 문구, 종료 안 하면 None."""
+        with tempfile.TemporaryDirectory() as root:
+            os.makedirs(os.path.join(root, "states"))
+            led = os.path.join(root, "ledger.jsonl")
+            with open(led, "w", encoding="utf-8") as fh:
+                fh.write("".join(json.dumps(r) + "\n" for r in cmp_rows))
+            try:
+                d2_add_compare(legacy_j2, {}, led, os.path.join(root, "states"),
+                               out=(lambda s: None) if lines is None else lines.append)
+            except SystemExit as e:
+                return str(e.code)
+            return None
+
+    def crow(i, at, mkt, rev):
+        return {"kind": "judgment", "question_id": J2, "id": i, "at": at + "Z", "market": mkt, "symbol": i, "p": 0.1,
+                "base_price": 1.0, "state_digest": "sha256:" + i, "state_rev": rev}
+
+    base_row = crow("base", "2026-11-03T01:00:00", "KR", "a128-s3")  # 창 한가운데 a128-s3 행 — 0행 가드에 안 걸리게 함
+    for mkt, inside, outside in (("KR", "2026-12-24T01:00:00", "2026-12-25T01:00:00"),
+                                 ("US", "2026-12-24T15:00:00", "2026-12-25T15:00:00"),
+                                 ("US", "2026-12-24T23:59:59", "2026-12-25T00:00:00"),
+                                 ("KR", "2026-10-23T01:00:00", "2026-10-22T01:00:00"),
+                                 ("US", "2026-10-23T15:00:00", "2026-10-22T15:00:00"),
+                                 ("US", "2026-10-23T00:00:00", "2026-10-22T23:59:59")):
+        odd_in = guard([base_row, crow("odd", inside, mkt, "a128-s4")], [])
+        assert odd_in is not None and "a128-s4" in odd_in, ("판본 안", inside, mkt, odd_in)
+        assert guard([base_row, crow("odd", outside, mkt, "a128-s4")], []) is None, ("판본 밖", outside, mkt)
+        for at, stop in ((inside, True), (outside, False)):
+            both = guard([base_row, crow("c", at, mkt, "a128-s3")], [jd("L", mkt, at, 0.1)])
+            assert (both is not None) == stop, ("겹침", at, mkt, both)
+            assert not stop or ("D2 입력 겹침" in both and f"('{mkt}', '{at[:10]}')" in both), ("겹침", both)
+    # 출처 줄(summary)도 같은 창 — 겹침 없는 12-24 늦은 US 행은 세고 12-25 자정 행은 안 셈(집계 수치가 아닌 출처 줄만 봄)
+    lines = []
+    assert guard([base_row, crow("u24", "2026-12-24T23:59:59", "US", "a128-s3"),
+                  crow("u25", "2026-12-25T00:00:00", "US", "a128-s3")], [], lines) is None, ("출처 줄", lines)
+    want = ("compare(state_rev=a128-s3) J2 2건 · KR 시장-날짜 1개(마지막 2026-11-03) / "
+            "US 시장-날짜 1개(마지막 2026-12-24);")
+    assert len(lines) == 1 and want in lines[0], ("출처 줄", lines)
+
 
 def d2_compare_self_test():
     """D2 compare 입력(a181) 합성 픽스처. 판정 경로(main --d2)를 통째로 돌려 출력·종료로 단언함.
