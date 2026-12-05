@@ -35,3 +35,4 @@ run ref-dropped answers.go 'if !ok || callIdents[id] {' 'if !ok || callIdents[id
 run func-origin answers.go '	f = f.Origin()' '	_ = f.Origin()'
 run recv-origin answers.go 'return n.Origin().Obj().Name()' 'return n.String()'
 run test-file-flag answers.go 'isTest := strings.HasSuffix(fname, "_test.go")' 'isTest := false'
+run universe-dropped-silent answers.go 'res.UniverseDropped = append(res.UniverseDropped, p.ImportPath+": "+err.Error())' '_ = err'

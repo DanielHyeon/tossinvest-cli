@@ -3,6 +3,7 @@
 package main
 
 import (
+	"strings"
 	"sync"
 	"testing"
 )
@@ -160,6 +161,22 @@ func TestA227FailedPackageExcluded(t *testing.T) {
 	}
 	for _, e := range r.Edges {
 		t.Fatalf("실패 패키지의 엣지가 정답에 남음: %+v", e)
+	}
+}
+
+// gstack v3 P3-2: export data 가 없는 패키지(type-check 실패)는 universe 구현 셈에서 빠지되 이름이 기록돼야 함.
+func TestA227UniverseDroppedRecorded(t *testing.T) {
+	modulePrefix = "example.com/fixbad"
+	defer func() { modulePrefix = "example.com/fix" }()
+	r, err := Build("testdata/fixbad", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(r.UniverseDropped) != 1 || !strings.HasPrefix(r.UniverseDropped[0], "example.com/fixbad/bad: ") {
+		t.Fatalf("universe 에서 버린 패키지가 기록되지 않음: %v", r.UniverseDropped)
+	}
+	if d := fix(t).UniverseDropped; len(d) != 0 {
+		t.Fatalf("정상 고정물에서 버린 패키지가 생김: %v", d)
 	}
 }
 

@@ -69,3 +69,49 @@ line-first	sites=1	FAIL: test_classification_order_and_exclusions FAIL: test_une
 harness-kept	sites=1	FAIL: test_classification_order_and_exclusions FAILED (failures=1) 
 test-drop	sites=1	OK 
 # test-drop 생존 처분: 시험 제외 칸에서 _test.go 출력을 정규화 전에 빼는 줄을 없애도, 분류 4 단계(호출자가 시험 함수면 test_excluded)가 같은 출력을 뺌 — 이중 방어라 행동 차이 없음. 차이는 시험 파일 출력이 정규화에 실패할 때 norm_fail 로 셀지 test_excluded 로 셀지뿐(판정 칸은 시험 포함이라 무관).
+
+# ── gstack v3 P3-2 처분 재실행 2026-12-05T20:18:56+09:00, go version go1.26.5 linux/amd64 — universeImpls 가 버린 패키지를 Result.UniverseDropped · summary.json universe_dropped(_count)에 적음 ──
+# 영향 범위: 구현 정답(impls.jsonl)만 — 엣지 · 함수 범위는 universeImpls 가 만들지 않음. 정답 세트(answers/A · B)는 다시 만들지 않음(Manager 지시).
+# 대상 파일 sha256: harness_test.go c7899ba02cd2df8bf567c1045b2c59da662e0dd1c87e165af8abbb77d183e593 · answers.go 26a9ab743a2ad01d4b154ac0aa38cd5cbe9212219f65fa588187847d74d99e68 · main.go c97215642f4306738b9c73100e65853cb5c46422d719936cf63620ca0e2c7216 · mutate.sh fe502cbf82bd9d80e73afa8e1089c2471d783919b42ca88b22ce7ac32388e31a
+# 명령: GOCACHE=<scratch> GOFLAGS="-mod=readonly -trimpath" GOPROXY=off GOTOOLCHAIN=local GOWORK=off CGO_ENABLED=0 TMPDIR=<scratch> go test -count=1 -v ./openspec/changes/a227-gortex-isolated-trial/analysis/_harness/
+=== RUN   TestA227StaticCall
+--- PASS: TestA227StaticCall (0.29s)
+=== RUN   TestA227FuncLitAttributedToEnclosing
+--- PASS: TestA227FuncLitAttributedToEnclosing (0.00s)
+=== RUN   TestA227GenericNormalizedToOrigin
+--- PASS: TestA227GenericNormalizedToOrigin (0.00s)
+=== RUN   TestA227InitPseudoCaller
+--- PASS: TestA227InitPseudoCaller (0.00s)
+=== RUN   TestA227InterfaceCallIsDynamic
+--- PASS: TestA227InterfaceCallIsDynamic (0.00s)
+=== RUN   TestA227MethodAndFuncValueAreRefs
+--- PASS: TestA227MethodAndFuncValueAreRefs (0.00s)
+=== RUN   TestA227InternalTestFile
+--- PASS: TestA227InternalTestFile (0.00s)
+=== RUN   TestA227ExternalTestPackage
+--- PASS: TestA227ExternalTestPackage (0.00s)
+=== RUN   TestA227InterfaceImplementations
+--- PASS: TestA227InterfaceImplementations (0.00s)
+=== RUN   TestA227FuncRangesForNormalization
+--- PASS: TestA227FuncRangesForNormalization (0.00s)
+=== RUN   TestA227FailedPackageExcluded
+--- PASS: TestA227FailedPackageExcluded (0.03s)
+=== RUN   TestA227UniverseDroppedRecorded
+--- PASS: TestA227UniverseDroppedRecorded (0.03s)
+=== RUN   TestA227SampleDeterministicAndDisjoint
+--- PASS: TestA227SampleDeterministicAndDisjoint (0.00s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/openspec/changes/a227-gortex-isolated-trial/analysis/_harness	0.349s
+# 변이 시험 — 같은 env 로 _harness/mutate.sh <scratch>/mut-go (저장소 파일 무변경)
+control	sites=0	rc=0	failed=[]
+iface-dynamic	sites=1	rc=1	failed=[TestA227InterfaceCallIsDynamic ]
+universe-impls	sites=1	rc=1	failed=[TestA227InterfaceImplementations TestA227UniverseDroppedRecorded ]
+failed-pkg-kept	sites=1	rc=1	failed=[TestA227FailedPackageExcluded ]
+funclit-skipped	sites=1	rc=1	failed=[TestA227FuncLitAttributedToEnclosing ]
+init-key	sites=1	rc=1	failed=[TestA227InitPseudoCaller ]
+ref-dropped	sites=1	rc=1	failed=[TestA227MethodAndFuncValueAreRefs ]
+func-origin	sites=1	rc=0	failed=[]
+recv-origin	sites=1	rc=1	failed=[TestA227GenericNormalizedToOrigin TestA227InterfaceCallIsDynamic TestA227MethodAndFuncValueAreRefs ]
+test-file-flag	sites=1	rc=1	failed=[TestA227ExternalTestPackage TestA227InternalTestFile ]
+universe-dropped-silent	sites=1	rc=1	failed=[TestA227UniverseDroppedRecorded ]
+# rc=0. 시험 13/13 PASS(+ TestA227UniverseDroppedRecorded). 변이 10 중 9 CAUGHT(새 universe-dropped-silent 포함), func-origin 생존은 위 처분(동등 변이) 그대로.

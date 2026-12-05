@@ -82,6 +82,8 @@ type Result struct {
 	FailedFiles []string            `json:"failed_files"` // 실패 패키지의 파일(저장소 상대)
 	OutOfConfig []string            `json:"out_of_config"`
 	ListErrors  map[string]string   `json:"list_errors"`
+	// gstack v3 P3-2: universeImpls 가 export data 를 못 불러와 버린 패키지("경로: 오류"). 구현 정답(impls)에만 영향 — 엣지 · 함수 범위는 무관.
+	UniverseDropped []string `json:"universe_dropped"`
 }
 
 // GoList 는 `go list -deps -test -export -json` 을 dir 에서 돌려 항목을 돌려줌. env 는 부모 환경(래퍼 밖, design D1 단계 3).
@@ -478,9 +480,11 @@ func universeImpls(pkgs []*listPkg, rel func(string) string, res *Result) {
 			continue
 		}
 		tp, err := imp.Import(p.ImportPath)
-		if err == nil {
-			loaded = append(loaded, tp)
+		if err != nil {
+			res.UniverseDropped = append(res.UniverseDropped, p.ImportPath+": "+err.Error())
+			continue
 		}
+		loaded = append(loaded, tp)
 	}
 	var ifaces []*types.TypeName
 	for _, tp := range loaded {

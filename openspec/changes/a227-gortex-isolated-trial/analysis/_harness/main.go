@@ -109,6 +109,7 @@ func runAnswers(dir, tags, out string) error {
 		"module": mp, "tags": tags, "edge_counts": counts, "funcs": len(res.Funcs), "impls": len(res.Impls),
 		"checked": len(res.Checked), "failed": res.Failed, "failed_files": len(res.FailedFiles),
 		"out_of_config_files": len(res.OutOfConfig), "list_errors": res.ListErrors, "go_list_stderr": ListStderr,
+		"universe_dropped_count": len(res.UniverseDropped), "universe_dropped": res.UniverseDropped, // gstack v3 P3-2(impls 만 영향)
 	}
 	b, _ := json.MarshalIndent(summary, "", " ")
 	if err := os.WriteFile(filepath.Join(out, "summary.json"), b, 0o644); err != nil {
