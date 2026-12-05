@@ -174,6 +174,7 @@
     - STORY-TOS-a223 — 추가 매수로 보유 수량이 바뀌어도 엔진 본전이 수량 1 기준으로 같아 RATCHET 포지션이 격리되지 않고 손절 판정이 계속된다 [archived] → `a223-break-even-digits-do-not-quarantine`
     - STORY-TOS-a224 — 격리 재판정 요구사항을 코드가 지키는 규칙(기록된 선택기 개정이 현재보다 낮을 때 · 선택기 사유 격리만)에 맞춘다 [archived] → `a224-rejudgement-spec-matches-the-selector`
     - STORY-TOS-a225 — 원장 밖 매도(사람이 앱에서 건 매도)가 매도가능을 묶어 브로커가 확정 거절한 보호 손절은 그 주기 끝에 매도가능을 한 번 읽고, 다음 주기에 매도가능 수량을 넘지 않게 다시 내서 손절이 0 주로 반복되지 않는다 [archived] → `a225-a-stop-does-not-oversell-working-sells`
+    - STORY-TOS-a226 — 외부 반대 매수 치우기(a197)와 눌림 기록(a218)의 로그 줄 쓰기는 그 쓰기에서 패닉을 회수해, 로그 싱크가 패닉해도 청산 관측 루프(손절이 사는 루프)가 엔진 밖으로 패닉을 내보내지 않는다 [archived] → `a226-a197-stage-survives-a-panicking-log-sink`
   - FEAT-TOS-012 — Mobile and service API [active]
     - STORY-TOS-a051 — Add a mobile-ready HTTP API daemon [archived] → `a051-add-httpapi-daemon`
     - STORY-TOS-HTTP2-BODYLESS — Accept bodyless HTTP/2 API reads [archived] → `fix-http2-bodyless-reads`

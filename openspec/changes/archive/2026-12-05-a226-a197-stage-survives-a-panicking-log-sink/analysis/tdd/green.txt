@@ -1,0 +1,114 @@
+# a226 3.2 GREEN — 수리 뒤(externalBuyLog 회수 한 줄 · givebackFailed 쓰기 두 곳 → givebackWarn(새 파일 a226_log_write_recover.go))
+# 명령: red.txt 와 같음(무태그 · 태그). 집계(두 모드 같음): 최상위 8 PASS · subtest 18 PASS, rc 0.
+
+## 무태그 (rc 0)
+=== RUN   TestA226TheA197StageLineSurvivesAPanickingSink
+=== RUN   TestA226TheA197StageLineSurvivesAPanickingSink/read_failure_(L163_warn)/sink_keeps_panicking
+=== RUN   TestA226TheA197StageLineSurvivesAPanickingSink/read_failure_(L163_warn)/sink_panics_once
+=== RUN   TestA226TheA197StageLineSurvivesAPanickingSink/no_open-order_reader_(L155_warn)/sink_keeps_panicking
+=== RUN   TestA226TheA197StageLineSurvivesAPanickingSink/no_open-order_reader_(L155_warn)/sink_panics_once
+=== RUN   TestA226TheA197StageLineSurvivesAPanickingSink/empty_open-order_list_(L172_event)/sink_keeps_panicking
+=== RUN   TestA226TheA197StageLineSurvivesAPanickingSink/empty_open-order_list_(L172_event)/sink_panics_once
+--- PASS: TestA226TheA197StageLineSurvivesAPanickingSink (1.66s)
+    --- PASS: TestA226TheA197StageLineSurvivesAPanickingSink/read_failure_(L163_warn)/sink_keeps_panicking (0.25s)
+    --- PASS: TestA226TheA197StageLineSurvivesAPanickingSink/read_failure_(L163_warn)/sink_panics_once (0.27s)
+    --- PASS: TestA226TheA197StageLineSurvivesAPanickingSink/no_open-order_reader_(L155_warn)/sink_keeps_panicking (0.26s)
+    --- PASS: TestA226TheA197StageLineSurvivesAPanickingSink/no_open-order_reader_(L155_warn)/sink_panics_once (0.31s)
+    --- PASS: TestA226TheA197StageLineSurvivesAPanickingSink/empty_open-order_list_(L172_event)/sink_keeps_panicking (0.30s)
+    --- PASS: TestA226TheA197StageLineSurvivesAPanickingSink/empty_open-order_list_(L172_event)/sink_panics_once (0.29s)
+=== RUN   TestA226TheA197HandlerLineSurvivesAPanickingSink
+--- PASS: TestA226TheA197HandlerLineSurvivesAPanickingSink (0.28s)
+=== RUN   TestA226AReaderPanicIsStillContainedByTheStageHandler
+--- PASS: TestA226AReaderPanicIsStillContainedByTheStageHandler (0.28s)
+=== RUN   TestA226AFailedGivebackRecordLineSurvivesAPanickingSink
+--- PASS: TestA226AFailedGivebackRecordLineSurvivesAPanickingSink (0.26s)
+=== RUN   TestA226APanickingGivebackRecordHandlerLineSurvivesAPanickingSink
+--- PASS: TestA226APanickingGivebackRecordHandlerLineSurvivesAPanickingSink (0.26s)
+=== RUN   TestA226TheGivebackRepeatLineSurvivesAPanickingSink
+=== RUN   TestA226TheGivebackRepeatLineSurvivesAPanickingSink/sink_keeps_panicking
+=== RUN   TestA226TheGivebackRepeatLineSurvivesAPanickingSink/sink_panics_once_then_recovers
+--- PASS: TestA226TheGivebackRepeatLineSurvivesAPanickingSink (0.57s)
+    --- PASS: TestA226TheGivebackRepeatLineSurvivesAPanickingSink/sink_keeps_panicking (0.26s)
+    --- PASS: TestA226TheGivebackRepeatLineSurvivesAPanickingSink/sink_panics_once_then_recovers (0.31s)
+=== RUN   TestA226WithAHealthySinkEveryLineIsWrittenAsBefore
+=== RUN   TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a197_read_failure_(L163_warn)
+=== RUN   TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a197_no_open-order_reader_(L155_warn)
+=== RUN   TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a197_empty_open-order_list_(L172_event)
+=== RUN   TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a218_record_failure_(B1_io)
+=== RUN   TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a218_record_panic_handler_(B1_panic)
+=== RUN   TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a218_repeat_line_(B2)
+--- PASS: TestA226WithAHealthySinkEveryLineIsWrittenAsBefore (1.49s)
+    --- PASS: TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a197_read_failure_(L163_warn) (0.25s)
+    --- PASS: TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a197_no_open-order_reader_(L155_warn) (0.25s)
+    --- PASS: TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a197_empty_open-order_list_(L172_event) (0.25s)
+    --- PASS: TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a218_record_failure_(B1_io) (0.24s)
+    --- PASS: TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a218_record_panic_handler_(B1_panic) (0.23s)
+    --- PASS: TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a218_repeat_line_(B2) (0.27s)
+=== RUN   TestA226ControlsA129AndA225LinesAreContained
+=== RUN   TestA226ControlsA129AndA225LinesAreContained/a129_refused-order_line_(a197_toggle_off)/line_written_(positive_control)
+=== RUN   TestA226ControlsA129AndA225LinesAreContained/a225_sellable_read-failure_line/line_written_(positive_control)
+=== RUN   TestA226ControlsA129AndA225LinesAreContained/a129_refused-order_line_(a197_toggle_off)/panicking_sink
+=== RUN   TestA226ControlsA129AndA225LinesAreContained/a225_sellable_read-failure_line/panicking_sink
+--- PASS: TestA226ControlsA129AndA225LinesAreContained (1.01s)
+    --- PASS: TestA226ControlsA129AndA225LinesAreContained/a129_refused-order_line_(a197_toggle_off)/line_written_(positive_control) (0.25s)
+    --- PASS: TestA226ControlsA129AndA225LinesAreContained/a225_sellable_read-failure_line/line_written_(positive_control) (0.24s)
+    --- PASS: TestA226ControlsA129AndA225LinesAreContained/a129_refused-order_line_(a197_toggle_off)/panicking_sink (0.26s)
+    --- PASS: TestA226ControlsA129AndA225LinesAreContained/a225_sellable_read-failure_line/panicking_sink (0.26s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	5.808s
+
+## 태그 tossos_testseams (rc 0)
+=== RUN   TestA226TheA197StageLineSurvivesAPanickingSink
+=== RUN   TestA226TheA197StageLineSurvivesAPanickingSink/read_failure_(L163_warn)/sink_keeps_panicking
+=== RUN   TestA226TheA197StageLineSurvivesAPanickingSink/read_failure_(L163_warn)/sink_panics_once
+=== RUN   TestA226TheA197StageLineSurvivesAPanickingSink/no_open-order_reader_(L155_warn)/sink_keeps_panicking
+=== RUN   TestA226TheA197StageLineSurvivesAPanickingSink/no_open-order_reader_(L155_warn)/sink_panics_once
+=== RUN   TestA226TheA197StageLineSurvivesAPanickingSink/empty_open-order_list_(L172_event)/sink_keeps_panicking
+=== RUN   TestA226TheA197StageLineSurvivesAPanickingSink/empty_open-order_list_(L172_event)/sink_panics_once
+--- PASS: TestA226TheA197StageLineSurvivesAPanickingSink (1.69s)
+    --- PASS: TestA226TheA197StageLineSurvivesAPanickingSink/read_failure_(L163_warn)/sink_keeps_panicking (0.27s)
+    --- PASS: TestA226TheA197StageLineSurvivesAPanickingSink/read_failure_(L163_warn)/sink_panics_once (0.30s)
+    --- PASS: TestA226TheA197StageLineSurvivesAPanickingSink/no_open-order_reader_(L155_warn)/sink_keeps_panicking (0.26s)
+    --- PASS: TestA226TheA197StageLineSurvivesAPanickingSink/no_open-order_reader_(L155_warn)/sink_panics_once (0.29s)
+    --- PASS: TestA226TheA197StageLineSurvivesAPanickingSink/empty_open-order_list_(L172_event)/sink_keeps_panicking (0.26s)
+    --- PASS: TestA226TheA197StageLineSurvivesAPanickingSink/empty_open-order_list_(L172_event)/sink_panics_once (0.30s)
+=== RUN   TestA226TheA197HandlerLineSurvivesAPanickingSink
+--- PASS: TestA226TheA197HandlerLineSurvivesAPanickingSink (0.29s)
+=== RUN   TestA226AReaderPanicIsStillContainedByTheStageHandler
+--- PASS: TestA226AReaderPanicIsStillContainedByTheStageHandler (0.30s)
+=== RUN   TestA226AFailedGivebackRecordLineSurvivesAPanickingSink
+--- PASS: TestA226AFailedGivebackRecordLineSurvivesAPanickingSink (0.25s)
+=== RUN   TestA226APanickingGivebackRecordHandlerLineSurvivesAPanickingSink
+--- PASS: TestA226APanickingGivebackRecordHandlerLineSurvivesAPanickingSink (0.28s)
+=== RUN   TestA226TheGivebackRepeatLineSurvivesAPanickingSink
+=== RUN   TestA226TheGivebackRepeatLineSurvivesAPanickingSink/sink_keeps_panicking
+=== RUN   TestA226TheGivebackRepeatLineSurvivesAPanickingSink/sink_panics_once_then_recovers
+--- PASS: TestA226TheGivebackRepeatLineSurvivesAPanickingSink (0.65s)
+    --- PASS: TestA226TheGivebackRepeatLineSurvivesAPanickingSink/sink_keeps_panicking (0.30s)
+    --- PASS: TestA226TheGivebackRepeatLineSurvivesAPanickingSink/sink_panics_once_then_recovers (0.35s)
+=== RUN   TestA226WithAHealthySinkEveryLineIsWrittenAsBefore
+=== RUN   TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a197_read_failure_(L163_warn)
+=== RUN   TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a197_no_open-order_reader_(L155_warn)
+=== RUN   TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a197_empty_open-order_list_(L172_event)
+=== RUN   TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a218_record_failure_(B1_io)
+=== RUN   TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a218_record_panic_handler_(B1_panic)
+=== RUN   TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a218_repeat_line_(B2)
+--- PASS: TestA226WithAHealthySinkEveryLineIsWrittenAsBefore (1.57s)
+    --- PASS: TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a197_read_failure_(L163_warn) (0.27s)
+    --- PASS: TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a197_no_open-order_reader_(L155_warn) (0.27s)
+    --- PASS: TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a197_empty_open-order_list_(L172_event) (0.26s)
+    --- PASS: TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a218_record_failure_(B1_io) (0.23s)
+    --- PASS: TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a218_record_panic_handler_(B1_panic) (0.24s)
+    --- PASS: TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a218_repeat_line_(B2) (0.29s)
+=== RUN   TestA226ControlsA129AndA225LinesAreContained
+=== RUN   TestA226ControlsA129AndA225LinesAreContained/a129_refused-order_line_(a197_toggle_off)/line_written_(positive_control)
+=== RUN   TestA226ControlsA129AndA225LinesAreContained/a225_sellable_read-failure_line/line_written_(positive_control)
+=== RUN   TestA226ControlsA129AndA225LinesAreContained/a129_refused-order_line_(a197_toggle_off)/panicking_sink
+=== RUN   TestA226ControlsA129AndA225LinesAreContained/a225_sellable_read-failure_line/panicking_sink
+--- PASS: TestA226ControlsA129AndA225LinesAreContained (1.03s)
+    --- PASS: TestA226ControlsA129AndA225LinesAreContained/a129_refused-order_line_(a197_toggle_off)/line_written_(positive_control) (0.26s)
+    --- PASS: TestA226ControlsA129AndA225LinesAreContained/a225_sellable_read-failure_line/line_written_(positive_control) (0.25s)
+    --- PASS: TestA226ControlsA129AndA225LinesAreContained/a129_refused-order_line_(a197_toggle_off)/panicking_sink (0.26s)
+    --- PASS: TestA226ControlsA129AndA225LinesAreContained/a225_sellable_read-failure_line/panicking_sink (0.26s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	6.062s

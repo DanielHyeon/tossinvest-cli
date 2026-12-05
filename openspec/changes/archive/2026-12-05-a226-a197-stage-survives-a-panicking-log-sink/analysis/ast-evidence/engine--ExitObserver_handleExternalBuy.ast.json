@@ -1,0 +1,443 @@
+{
+  "file": "internal/app/engine/a197_external_opposite_buy.go",
+  "source_sha256": "3c2ca81b8254779824d084acbdf4eefa09c32be0f70b44fdd19411fc837eeae3",
+  "package": "engine",
+  "function": "handleExternalBuy",
+  "receiver": "ExitObserver",
+  "signature": "ExitObserver.handleExternalBuy(params=2, results=0)",
+  "start": {
+    "line": 135,
+    "column": 1
+  },
+  "end": {
+    "line": 226,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 140,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 144,
+        "column": 2
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "if",
+      "at": {
+        "line": 149,
+        "column": 2
+      }
+    },
+    {
+      "id": "B4",
+      "kind": "if",
+      "at": {
+        "line": 154,
+        "column": 2
+      }
+    },
+    {
+      "id": "B5",
+      "kind": "if",
+      "at": {
+        "line": 162,
+        "column": 2
+      }
+    },
+    {
+      "id": "B6",
+      "kind": "if",
+      "at": {
+        "line": 167,
+        "column": 2
+      }
+    },
+    {
+      "id": "B7",
+      "kind": "if",
+      "at": {
+        "line": 171,
+        "column": 2
+      }
+    },
+    {
+      "id": "B8",
+      "kind": "if",
+      "at": {
+        "line": 196,
+        "column": 2
+      }
+    },
+    {
+      "id": "B9",
+      "kind": "switch",
+      "at": {
+        "line": 211,
+        "column": 2
+      }
+    },
+    {
+      "id": "B10",
+      "kind": "case",
+      "at": {
+        "line": 212,
+        "column": 2
+      }
+    },
+    {
+      "id": "B11",
+      "kind": "case",
+      "at": {
+        "line": 215,
+        "column": 2
+      }
+    },
+    {
+      "id": "B12",
+      "kind": "case",
+      "at": {
+        "line": 217,
+        "column": 2
+      }
+    },
+    {
+      "id": "B13",
+      "kind": "case",
+      "at": {
+        "line": 222,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 142,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 146,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 152,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 156,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 164,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 169,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 173,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 198,
+        "column": 3
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 137,
+        "column": 8
+      },
+      "text": "accountbudget.WithPriority"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 139,
+        "column": 20
+      },
+      "text": "o.opts.Journal.Positions"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 141,
+        "column": 3
+      },
+      "text": "o.externalBuyLog"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 144,
+        "column": 6
+      },
+      "text": "externalBuyItemCurrent"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 148,
+        "column": 17
+      },
+      "text": "o.engineOrderParkedOn"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 151,
+        "column": 3
+      },
+      "text": "o.externalBuyLog"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 155,
+        "column": 3
+      },
+      "text": "o.externalBuyLog"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 161,
+        "column": 14
+      },
+      "text": "o.readExternalBuyRows"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 163,
+        "column": 3
+      },
+      "text": "o.externalBuyLog"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 166,
+        "column": 24
+      },
+      "text": "o.pickExternalBuyTarget"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 168,
+        "column": 3
+      },
+      "text": "o.externalBuyLog"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 172,
+        "column": 3
+      },
+      "text": "o.externalBuyLog"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 177,
+        "column": 2
+      },
+      "text": "o.recordExternalBuyCritical"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 178,
+        "column": 10
+      },
+      "text": "o.label"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 179,
+        "column": 9
+      },
+      "text": "fmt.Sprintf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 186,
+        "column": 19
+      },
+      "text": "IssueReduction"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 193,
+        "column": 12
+      },
+      "text": "fmt.Sprintf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 197,
+        "column": 3
+      },
+      "text": "o.recordExternalBuyUncleared"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 200,
+        "column": 14
+      },
+      "text": "o.opts.Submit.Cancel"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 214,
+        "column": 3
+      },
+      "text": "o.externalBuyLog"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 216,
+        "column": 3
+      },
+      "text": "o.parkExternalBuyCancel"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 217,
+        "column": 7
+      },
+      "text": "externalBuyCancelHeld"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 220,
+        "column": 3
+      },
+      "text": "o.recordExternalBuyUncleared"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 221,
+        "column": 4
+      },
+      "text": "fmt.Sprintf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 223,
+        "column": 3
+      },
+      "text": "o.recordExternalBuyUncleared"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 224,
+        "column": 4
+      },
+      "text": "fmt.Sprintf"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": "=",
+      "at": {
+        "line": 137,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 139,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 148,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 161,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 166,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 186,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 200,
+        "column": 2
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

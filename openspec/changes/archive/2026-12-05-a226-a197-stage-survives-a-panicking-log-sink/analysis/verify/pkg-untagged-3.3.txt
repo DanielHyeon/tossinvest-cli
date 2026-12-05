@@ -1,0 +1,34 @@
+# a226 3.3 영향 패키지 시험(untagged) — HEAD ddc4494c5, go test -count=1 -timeout 45m <목록>, GOFLAGS 없음, rc 1
+# 목록(25) = go list -deps -test 로 internal/app/engine 에 추이 의존하는 패키지(cmd/tossctl · internal/app/engine — 무태그 · 태그 같음) + engine 소스 경로를 읽는 census 시험 패키지(rg 'internal/app/engine' *_test.go) + a166 배선 census internal/accountbudgetruntime
+# 목록: ./cmd/tossctl ./internal/accountbudgetruntime ./internal/app/engine ./internal/campaignstateevidence ./internal/candidate ./internal/config ./internal/console ./internal/costs ./internal/execgw ./internal/journal ./internal/measure ./internal/obs ./internal/performance ./internal/position ./internal/protection ./internal/reconcile ./internal/soak ./internal/strategyengine ./internal/strategyflow ./internal/strategyhandoff ./internal/strategyprojection ./internal/strategyworker ./internal/testenv ./internal/verifylive ./internal/weeklyvaluelane 
+# 결과: 24 ok · 1 FAIL(internal/app/engine) — 유일한 실패 TestA225EvidenceOpsQueries: a225 archive(8c7b20451)가 옮긴 openspec/changes/a225-…/analysis/ops-queries.sql 을 옛 경로로 읽음 — base c7fec3694 에 그 경로 없음(git cat-file -e 실패) = base 결함, a226 무관(issues 12). 그 밖 engine 시험 FAIL 0.
+
+ok  	github.com/JungHoonGhae/tossinvest-cli/cmd/tossctl	96.862s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/accountbudgetruntime	28.515s
+--- FAIL: TestA225EvidenceOpsQueries (0.84s)
+    a225_evidence_probe_test.go:345: reading ops-queries.sql: open ../../../openspec/changes/a225-a-stop-does-not-oversell-working-sells/analysis/ops-queries.sql: no such file or directory
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	1154.351s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/campaignstateevidence	0.895s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/candidate	9.760s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/config	0.068s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/console	158.757s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/costs	1.170s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/execgw	225.368s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	1279.034s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/measure	3.784s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/obs	41.981s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/performance	33.428s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/position	0.049s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/protection	8.510s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/reconcile	100.372s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/soak	1.284s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyengine	1.869s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyflow	0.284s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyhandoff	12.757s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyprojection	1.464s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyworker	2.085s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/testenv	1.154s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/verifylive	35.074s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/weeklyvaluelane	0.113s
+FAIL

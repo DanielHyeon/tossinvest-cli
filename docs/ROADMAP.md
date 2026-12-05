@@ -315,7 +315,7 @@ typed-confirmation을 유지한다 — 이 결정은 UI 표면에만 적용한�
 | archive 된 변이 하네스 루트 유도 — a211 `analysis/mutation_harness.py` 와 a203 `a140-ledger-quote-stats.py` 를 함께 `git rev-parse --show-toplevel` 유도로 고치고, `analysis/mutation-ledger.md:5` 명령 경로도 archive 경로로. 고친 뒤 실제로 돌려 볼 것 | P3-A — `ROOT = Path(__file__).resolve().parents[4]`(a211 `:25`)가 archive 뒤 `<repo>/openspec` 로 풀려 재실행이 `git archive … go.mod` 에서 rc 128 로 죽음(fail-closed, 거짓 CAUGHT 없음). 기록된 M1–M12 는 archive 전에 잰 것이라 유효. a203 스크립트는 같은 패턴만 확인, 미검증 | 미배정 — 도구 · 문서 change(High-risk 아님) |
 | position-ledger 요구 문구 — 「정비는 닫힌 포지션의 미연결 행…」(583자) 분할 · a206 시나리오 THEN 「나머지 미연결 행만 … NULL」을 「해소된 미연결 행」으로 다듬기 | P3-1 — strict >500자 WARNING +1(base 가 이미 [0] · [10] 으로 strict 실패, gate ⑪ 영향 없음). P3-2 — 오독 위험만, a211 시나리오와 SHALL 본문이 대상을 정의해 규범 충돌 없음 | 다음에 이 요구를 고치는 change 에서 함께 |
 
-## 도구 시범 — a227 Gortex 격리 시험 (2026-12-05 진행 중)
+## 도구 시범 — a227 Gortex 격리 시험 (2026-12-05 측정 완료 · 비교 기준선 오류로 결정 재질의)
 
 사용자 「codegraphcontext 대신 Gortex 사용을 검토 해줘」 → Manager 검토 → 「1번으로 진행해」 · 「Gortex 시험 change를 로드맵에 넣어줘」(2026-12-05).
 CodeGraphContext 는 SDD 4단계 **선택** 슬롯이고 2026-12-02 부터 미가동이다(공유 Kùzu 잠금, 유효 포착 2/56 — `docs/WORKFLOW.md` 「CodeGraphContext 현재 상태」).
@@ -330,6 +330,10 @@ CodeGraphContext 는 SDD 4단계 **선택** 슬롯이고 2026-12-02 부터 미�
 | 5 결정 | 사용자 결정: 채택(SDD 4단계 슬롯 · 설치 절차를 `docs/WORKFLOW.md` 에 기록), 보류, 또는 CGC 무대체 은퇴 | CodeGraph(1 · 3단계 hard evidence)는 대체하지 않는다 |
 
 비목표: SDD 게이트 · `make sdd-sync` 변경, PreToolUse 훅(네이티브 읽기 · grep 거부), 다른 프로젝트 색인 공유.
+
+**결과(2026-12-05, a227 `analysis/report.md`):** 판정은 「가치 낮음」 이다. 판정 칸(무태그 · 시험 포함 · typecheck · 호출자)에서 Gortex v0.64.12 의 재현율은 0.996 으로 CodeGraph 1.6.7(0.984)보다 높다. 그러나 정밀도는 0.892 로 기준 미달이고, CodeGraph 가 놓친 엣지도 4 개(피호출 함수 1 개)뿐이라 기준 미달이다. 격리 단언은 PASS 다.
+**⚠ 정정(2026-12-05, 사용자 지적 「CodegraphContext와 비교 하라고 했던건데」):** 위 판정은 Gortex 와 **CodeGraph 1.6.7** 을 비교한 것이다. 요청은 **CGC 대체 비교**였다(Manager 설계 오류). Gortex 와 CGC 의 비교는 아직 없으므로, 아래 「보류」 결정은 재질의 대상이다.
+**(재질의 전) 사용자 결정 「1」 보류:** CGC 슬롯은 비워 둔다. 다음 Gortex 판에서 같은 하네스 · 표본 · 기준으로 다시 잰다(판 고정 · 다운로드 · 설치 재승인 필요). 관측된 위험: 응답 JSON 에 에이전트 지시문(「Session note」)이 붙는다. 기본 설정은 도구 30 개를 노출하고 데이터 파일까지 색인한다.
 
 ## 미배정 아이디어 — OBV 전고점 돌파 신호 (2026-11-30 보류)
 
