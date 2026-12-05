@@ -19,7 +19,7 @@ a227 완료 게이트 r1(2026-12-05, HEAD d8e2ce3b1)이 ⑧ `make test-seams` �
 - `Ignored++` 는 SSE 청취 고루틴이 부르는 `Hints.Observe`(`Listen` → `listener.ListenWithRetry(ctx, h.Observe)` 196 행)의 B1(127 행)에서 오른다.
 - 서버는 행동 가능한 프레임 셋 뒤에 web-push 프레임을 보낸다. 셋째 프레임의 refresh 가 끝나 `Refreshes` 가 3 이 된 순간, 청취 고루틴이 넷째 프레임을 아직 `Observe` 하지 않았을 수 있다 — 그때 `Ignored` 는 0.
 
-같은 파일의 다른 `waitFor` 다섯 자리(115 · 147 · 158 · 177 · 239 · 270 행)는 기다린 값과 단언 값이 같은 카운터 · 같은 고루틴 결과이거나, 잉여 확인에 sleep 을 둔다 — 이 경합 모양은 320 행 하나다.
+같은 파일의 다른 `waitFor` 여섯 자리(115 · 147 · 158 · 177 · 239 · 270 행)는 기다린 값과 단언 값이 같은 카운터 · 같은 고루틴 결과이거나, 잉여 확인에 sleep 을 둔다 — 이 경합 모양은 320 행 하나다.
 
 ## What Changes
 
