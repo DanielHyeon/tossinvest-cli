@@ -315,6 +315,22 @@ typed-confirmation을 유지한다 — 이 결정은 UI 표면에만 적용한�
 | archive 된 변이 하네스 루트 유도 — a211 `analysis/mutation_harness.py` 와 a203 `a140-ledger-quote-stats.py` 를 함께 `git rev-parse --show-toplevel` 유도로 고치고, `analysis/mutation-ledger.md:5` 명령 경로도 archive 경로로. 고친 뒤 실제로 돌려 볼 것 | P3-A — `ROOT = Path(__file__).resolve().parents[4]`(a211 `:25`)가 archive 뒤 `<repo>/openspec` 로 풀려 재실행이 `git archive … go.mod` 에서 rc 128 로 죽음(fail-closed, 거짓 CAUGHT 없음). 기록된 M1–M12 는 archive 전에 잰 것이라 유효. a203 스크립트는 같은 패턴만 확인, 미검증 | 미배정 — 도구 · 문서 change(High-risk 아님) |
 | position-ledger 요구 문구 — 「정비는 닫힌 포지션의 미연결 행…」(583자) 분할 · a206 시나리오 THEN 「나머지 미연결 행만 … NULL」을 「해소된 미연결 행」으로 다듬기 | P3-1 — strict >500자 WARNING +1(base 가 이미 [0] · [10] 으로 strict 실패, gate ⑪ 영향 없음). P3-2 — 오독 위험만, a211 시나리오와 SHALL 본문이 대상을 정의해 규범 충돌 없음 | 다음에 이 요구를 고치는 change 에서 함께 |
 
+## 도구 시범 — a227 Gortex 격리 시험 (2026-12-05 진행 중)
+
+사용자 「codegraphcontext 대신 Gortex 사용을 검토 해줘」 → Manager 검토 → 「1번으로 진행해」 · 「Gortex 시험 change를 로드맵에 넣어줘」(2026-12-05).
+CodeGraphContext 는 SDD 4단계 **선택** 슬롯이고 2026-12-02 부터 미가동이다(공유 Kùzu 잠금, 유효 포착 2/56 — `docs/WORKFLOW.md` 「CodeGraphContext 현재 상태」).
+이 시험은 그 빈 슬롯을 Gortex 로 채울 가치가 있는지 잰다. 대상 change id 는 `a227`(가칭)이다. 생산 코드 diff 는 0 이고, High-risk 는 아니다.
+
+| 단계 | 내용 | 멈춤 조건 · 승인 |
+|---|---|---|
+| 1 증거(설치 0) | `dependency-auditor` 수준 감사를 공개 소스 읽기로만 한다. 항목: 라이선스(README Apache-2.0 와 외부 글의 PolyForm 표기 불일치 해소), CVE, 전이 의존성, 배포 바이너리 출처, 텔레메트리 · 네트워크, `init` · `install` · 훅이 쓰는 파일 목록, MCP 쓰기 도구 목록, gopls 가 빌드 코드를 실행하는 조건 | OSI 라이선스가 아니거나 비활성화할 수 없는 외부 전송이 있으면 시험 중지 |
+| 2 설치 승인 | 증거를 사용자에게 보고하고 설치 승인을 받는다(CLAUDE.md 규칙 17) | 승인 전 다운로드 · 설치 금지 |
+| 3 격리 설치 | `gortex init` · `gortex install` 은 실행하지 않는다. 훅 없이(`--no-hooks`) 쓰고, 전용 `XDG_DATA_HOME` 을 쓰며, watcher 는 끈다. MCP 는 수동 등록한다. 저장소 `.mcp.json` · `.claude/` · `AGENTS.md` · `CLAUDE.md` 와 전역 `~/.claude*` 에는 변경 0 이어야 하고, 설치 전후 `git status` 와 전역 파일 diff 로 잰다 | 전용 디렉터리 밖에 쓰기가 생기면 되돌리고 중지 |
+| 4 측정 | 정답은 High-risk 함수 표본의 Go 호출 · 구현 엣지를 gopls 또는 `tools/logic-map` AST 로 뽑아 세운다. 이것과 Gortex · CodeGraph 1.6.7 의 재현율 · 정밀도를 비교한다(수치에 판 번호를 적는다). 색인 시간 · 디스크도 같이 잰다 | — |
+| 5 결정 | 사용자 결정: 채택(SDD 4단계 슬롯 · 설치 절차를 `docs/WORKFLOW.md` 에 기록), 보류, 또는 CGC 무대체 은퇴 | CodeGraph(1 · 3단계 hard evidence)는 대체하지 않는다 |
+
+비목표: SDD 게이트 · `make sdd-sync` 변경, PreToolUse 훅(네이티브 읽기 · grep 거부), 다른 프로젝트 색인 공유.
+
 ## 미배정 아이디어 — OBV 전고점 돌파 신호 (2026-11-30 보류)
 
 - 출처: 사용자가 붙여 준 외부 문서 2건(BTC 1시간봉 「모멘텀 OBV」 SOP · 백테스트 보고서). 문서의 성과 수치는 검증되지 않은 주장이라 여기에 옮기지 않는다.
