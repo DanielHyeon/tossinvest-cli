@@ -33,3 +33,11 @@
 - `python3 tools/logic-map/check_analysis.py --change a229-filldetect-live-sse-waits-for-ignored` rc 0(「evidence complete or diff-proven exempt」).
 - `openspec validate --strict` valid.
 - 변이 원장 · 다중 적대 리뷰: `not-applicable — 시험 전용, 게이트 판정 불변(비례 원칙)`.
+
+## 완료 게이트 (2026-12-05~06, Manager 승인 종결 gate)
+
+- `make gate CHANGE=a229-filldetect-live-sse-waits-for-ignored` r1 — HEAD `0eb0b660b`(착지 `4c0d9d63f` · origin/main `c9f95db0c` 병합 뒤), 시작 전 loadavg 5.29(nproc 20). **rc 0, `GATE PASS: a229-filldetect-live-sse-waits-for-ignored`**, 11/11 OK, `--- FAIL` 0, 재실행 없음.
+- ⑤ 원문: `base 56291c86bf8f → landed-commit 4c0d9d63f7937b40d3911911e1e2e5895d0397c7 required 1 function(s) — judged at HEAD 0eb0b660b8e5` · `evidence complete or diff-proven exempt`.
+- ⑦ · ⑧ 의 `internal/filldetect`: `ok … 12.889s` · `ok … 12.920s`.
+- ⑪ advisory(판정 아님): `저장소 전체 strict 5 passed, 48 failed (53 items)`.
+- 원문: `analysis/gate/gate-r1.log`(sha256 `3c3035a6…f6f98b`) · `gate-r1.rc` · `gate-r1.meta` · `record-landing.log` · `sdd-sync.log`.
