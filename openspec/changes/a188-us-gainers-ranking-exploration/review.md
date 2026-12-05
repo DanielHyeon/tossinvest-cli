@@ -42,19 +42,19 @@ design D1 은 `--ranking` 을 `runCommandWithOptions` 안의 지역 `FlagSet` �
 
 ## gstack 리뷰 처분 (구현자, 2026-12-06 — Manager 처분 `df9065ca3` 대로)
 
-gstack 리뷰 발견 8건(blocker 0 · major 0 · minor 4 · nit 4). 문서 처분 4건은 Manager 가 design 「추록 2」·tasks 4.1 에 적었고,
+gstack 리뷰 발견 8건(blocker 0 · major 0 · minor 4 · nit 4). 「지적」 칸은 Manager 가 전달한 원문 요지(2026-12-06)대로임. 문서 처분 4건은 Manager 가 design 「추록 2」·tasks 4.1 에 적었고,
 코드 처분 4건은 `runCommandWithOptions`·`probe.cycle` 을 고치지 않고 반영함(a166 census 키 재변경 없음).
 
 | # | 등급 | 지적 | 처분 | 커밋 |
 |---|---|---|---|---|
-| 1 | minor 1 | D6 이 「기본 원장과 다른 경로」까지 막는다고 읽힘 | 문서: D6 범위 정정 — 코드는 「기본 아닌 순위는 `--out` 명시」까지, 경로 구별은 운영 절차(4.1 단위 파일 절대경로 대조). 코드 변경 없음 | `df9065ca3` (Manager) |
-| 2 | minor 2 | 급상승 단위의 바이너리 판본이 정해지지 않음 | 문서: 4.1 전용 고정 바이너리(primary 빌드, `vcs.revision` 확인) · 단위별 `A128_PROBE_BIN` drop-in · `--config-dir` 명시, 공용 바이너리 무변경 | `df9065ca3` (Manager) |
-| 3 | minor 3 | 응답 `rankedAt`·duration 이 원장에 안 남음 | 문서: 알려진 한계로 기록, 4.1 절차에 첫 세션 `1d` 의미 확인(4.3) | `df9065ca3` (Manager) |
-| 4 | minor 4 | 계약 파서가 문형이 다른 금지 줄을 조용히 빠뜨릴 수 있음 | 코드: description 의 `unsupported-ranking-duration` 언급 수 ≠ 정규식 매칭 줄 수면 읽기 실패. 반증 시험 `TestA188RankingContractRefusesAnUnparsedForbiddenLine`(사본 스냅숏에 다른 문형 금지 줄 1개 추가 → 「2 … but 1 match」 오류), 변이 M10 CAUGHT | `484cdaa8b` |
-| 5 | nit 1 | `selection.go` 주석(5-6·35-36·228행)이 top 만 적음 | 코드(주석만): `<WORD>`·「기본 순위에서」로. `selectionRuleFor` 는 문서 주석만 바뀌어 `ast.json` 의 `source_sha256` 만 갱신(줄·분기 동일) | `484cdaa8b` |
-| 6 | nit 2 | 기본 경로 시험이 입력 상태 `ranking_type` 을 골든에만 기댐 | 코드(시험): `TestA188DefaultCycleWithPool45KeepsTheA184Name` 이 state 파일마다 `"ranking_type":"MARKET_TRADING_AMOUNT"` 단언(급상승 시험과 공용 헬퍼 `requireStatesRankingType`), 변이 M11 CAUGHT | `484cdaa8b` |
-| 7 | nit 3 | `TOP_GAINERS` 가 KR·BOTH 에서도 받아짐 | 기록만: 운영은 US 만, KR `1d` 의미 미실측. 거절 분기는 census 이유로 넣지 않음(추록 2 「시장 범위」) | `df9065ca3` (Manager) |
-| 8 | nit 4 | `rankingChoices` 가 손으로 기본값을 앞에 세우고 정렬 | 코드: `slices.Sorted(maps.Keys(rankings))`(이름순 — 지금 표에서 출력 동일, 거절 문구 시험 통과). `ranking.go` 는 base 에 없는 새 파일이라 FLM 대상 아님(check_analysis required 3 에 없음) | `484cdaa8b` |
+| 1 | minor 1 | D6 가드가 `--out` 명시만 봄(경로가 기본 원장과 같아도 통과) | 문서: D6 범위 정정 — 코드는 「기본 아닌 순위는 `--out` 명시」까지, 경로 구별은 운영 절차(4.1 단위 파일 절대경로 대조). 코드 변경 없음 | `df9065ca3` (Manager) |
+| 2 | minor 2 | tasks 4.1 에 고정 바이너리 지정 누락(`run-probe.sh` 가 `go run` 으로 떨어짐) | 문서: 4.1 전용 고정 바이너리(primary 빌드, `vcs.revision` 확인) · 단위별 `A128_PROBE_BIN` drop-in · `--config-dir` 명시, 공용 바이너리 무변경 | `df9065ca3` (Manager) |
+| 3 | minor 3 | 급상승 `1d` 랭킹의 `rankedAt`·duration 이 원장에 안 남음 | 문서: 알려진 한계로 기록, 4.1 절차에 첫 세션 `1d` 의미 확인(4.3) | `df9065ca3` (Manager) |
+| 4 | minor 4 | 계약 파서가 문형 다른 금지 줄을 조용히 빠뜨림 | 코드: description 의 `unsupported-ranking-duration` 언급 수 ≠ 정규식 매칭 줄 수면 읽기 실패. 반증 시험 `TestA188RankingContractRefusesAnUnparsedForbiddenLine`(사본 스냅숏에 다른 문형 금지 줄 1개 추가 → 「2 … but 1 match」 오류), 변이 M10 CAUGHT | `484cdaa8b` |
+| 5 | nit 1 | `selection.go` 주석(5-6·35-36·228행)이 옛 고정값 | 코드(주석만): `<WORD>`·「기본 순위에서」로. `selectionRuleFor` 는 문서 주석만 바뀌어 `ast.json` 의 `source_sha256` 만 갱신(줄·분기 동일) | `484cdaa8b` |
+| 6 | nit 2 | 기본 경로 `ranking_type` 을 골든만 고정 | 코드(시험): `TestA188DefaultCycleWithPool45KeepsTheA184Name` 이 state 파일마다 `"ranking_type":"MARKET_TRADING_AMOUNT"` 단언(급상승 시험과 공용 헬퍼 `requireStatesRankingType`), 변이 M11 CAUGHT | `484cdaa8b` |
+| 7 | nit 3 | `TOP_GAINERS` 를 KR·BOTH 에서도 받음 | 기록만: 운영은 US 만, KR `1d` 의미 미실측. 거절 분기는 census 이유로 넣지 않음(추록 2 「시장 범위」) | `df9065ca3` (Manager) |
+| 8 | nit 4 | `rankingChoices` 축약 가능 | 코드: `slices.Sorted(maps.Keys(rankings))`(이름순 — 지금 표에서 출력 동일, 거절 문구 시험 통과). `ranking.go` 는 base 에 없는 새 파일이라 FLM 대상 아님(check_analysis required 3 에 없음) | `484cdaa8b` |
 
 검증(HEAD `484cdaa8b`, 원문 `analysis/verify-3.3.txt`): 프로브 + `internal/accountbudgetruntime` go test ok, vet·gofmt 출력 0,
 strict validate valid, PM `--check` current, `check_analysis` rc 0(evidence complete). 변이(원문 `analysis/mutation-3.3.txt`):
@@ -62,3 +62,20 @@ strict validate valid, PM `--check` current, `check_analysis` rc 0(evidence comp
 
 3.3 「다른 계열 모델 리뷰」: `not-applicable` — Codex 등 외부 모델로 코드를 보내지 않음(외부 전송 0). Claude 적대 리뷰 r1 과
 gstack 리뷰 두 번으로 갈음하고, 처분은 위 두 표에 있음.
+
+## Manager 독립 검증 (2026-12-06, HEAD 9ca065f76)
+
+Manager 실측을 구현자가 같은 명령으로 다시 돌려 일치를 확인함(HEAD `9ca065f76`).
+
+- HEAD = `origin/feat/a188-us-gainers-ranking-exploration` = `9ca065f76`. `git status --short` 는 기존 미추적 `openspec/config.yaml` 1줄뿐.
+- base `13af6c2e2` 대비 change 디렉터리 · PM 밖 변경: `internal/accountbudgetruntime/testdata/a166-wiring/shapes.json` 1 +
+  `tools/a128-jev-shadow-probe/` 10 파일(`a188_contract_test.go` · `a188_default_bytes_test.go` · `a188_ranking_test.go` · `collect.go` ·
+  `helpers_test.go` · `main.go` · `ranking.go` · `screen.go` · `selection.go` · `testdata/a188-default-cycle.golden`).
+- shapes.json 키 90 → 90, 바뀐 키 `tools/a128-jev-shadow-probe/main.go||runCommandWithOptions` 하나, 추가 · 삭제 0.
+- 순위 표: 기본 `MARKET_TRADING_AMOUNT` → (top, realtime), `TOP_GAINERS` → (gainers, 1d).
+- `go test -count=1` 프로브 · `internal/accountbudgetruntime` ok(rc 0), `go vet` rc 0, `gofmt -l` 0줄,
+  `check_analysis` 「evidence complete or diff-proven exempt」 rc 0, strict validate valid, PM `--check` current(rc 0),
+  `analysis/mutation-3.3.txt` 「끝: 판정 이상 0건」 rc 0.
+- 공용 고정 바이너리 `~/.local/share/tossos-a128/bin/a128-jev-shadow-probe` mtime 2026-12-02 01:41:57 KST 그대로(재빌드 없음).
+
+판정: 코드 단계 완료. 4.x(운영 5세션)는 사람 승인 대기 — 사용자 결정 「1b」(US 타이머 재가동 안 함)와 충돌하므로 Manager 가 사용자에게 다시 물음.

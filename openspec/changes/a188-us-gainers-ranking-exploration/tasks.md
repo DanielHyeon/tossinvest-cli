@@ -26,7 +26,7 @@
 - [x] 3.2 `go test ./tools/a128-jev-shadow-probe/...`, vet, gofmt, strict validate, PM check 원문을 기록한다. 이 패키지의 base 기존 실패 2건(`TestImportsStayInsideTheAllowlist`, `TestNoMutatingOrAccountSurfaceIsNamed`)은 그대로 두고 그 외 FAIL 0 을 확인한다. 전체 gate 는 사용자가 요청할 때만 실행한다.
   - 근거: `analysis/verify-3.2.txt` — 패키지 시험 + `internal/accountbudgetruntime` ok, FAIL 0. base 기존 실패 2건은 병합 뒤 둘 다 PASS(main 에서 static_test.go 가 바뀜). vet·gofmt 출력 0, strict validate valid, PM check current, check_analysis rc 0. 전체 gate 는 안 돌림.
 - [x] 3.3 다른 계열 모델 리뷰를 받고 처리 결과를 `review.md` 에 기록한다. 변이 원장·다중 적대 리뷰의 전면 적용은 비례 원칙에 따라 하지 않는다(주문·사이징·Guardian 경로가 아닌 측정 도구) — a184 입력 보호에 해당하는 기본 경로 불변만 변이로 본다. — 근거: `review.md` 「적대 리뷰 r1 처분」·「gstack 리뷰 처분」 표(코드 `484cdaa8b`, 변이 11/11 CAUGHT); 다른 계열 모델은 `not-applicable`(외부 전송 0 — Claude 적대 리뷰 · gstack 리뷰로 갈음).
-- [ ] 3.4 Manager 가 diff 와 시험 원문을 재검증한다.
+- [x] 3.4 Manager 가 diff 와 시험 원문을 재검증한다. — 근거: `review.md` 「Manager 독립 검증(2026-12-06, HEAD 9ca065f76)」(구현자 재실행 일치, 판정 코드 단계 완료; 4.x 는 사람 승인 대기).
 
 ## 4. 5세션 탐색 (사람 승인 뒤)
 
