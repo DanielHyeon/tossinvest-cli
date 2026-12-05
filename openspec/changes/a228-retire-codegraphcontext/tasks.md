@@ -77,7 +77,9 @@
 
 - [x] 5.1 구현 적대 리뷰(별도 에이전트) → 처분 → gstack review → 처분, `review.md`. 변이 원장 · 다중 적대 리뷰는 `not-applicable — 도구 · 문서, 게이트 판정 불변`.
 - [x] 5.2 Manager 독립 검증. — PASS(review.md 「Manager 독립 검증」, HEAD 4c761248f).
-- [ ] 5.3 착지 기록(필요 시) → origin/main merge → 완료 게이트(사용자 승인 범위) → archive → Story 경로 · PM sync → `openspec validate --all` → push. Manager main 병합.
-  — (r1 P2-2) origin/main merge 뒤 a227 인용(WORKFLOW 은퇴 절 · proposal · Story)을 a227 archive 경로로 교체.
-  — (r1 P3-2 · gstack r1 P3-2) merge 뒤 `docs/ROADMAP.md` a227 절(321 · 330 행 근처)의 「SDD 4단계 선택 슬롯」 · 「CodeGraphContext 현재 상태」 포인터를 은퇴 사실과 새 번호(4단계 = 증거 조정)에 맞게 고침.
-  — (gstack r1 P3-4) 종결 때 Manager: 파일 기억 `tossos-tool-and-memory-dispositions.md` 의 CGC 줄 정정 · Hindsight(`tossos-dev-episodes`)에 은퇴 사실 retain(a212 사실 대체).
+- [x] 5.3 착지 기록(필요 시) → origin/main merge → 완료 게이트(사용자 승인 범위) → archive → Story 경로 · PM sync → `openspec validate --all` → push. Manager main 병합.
+  — 착지 기록 불가(`check_analysis.py --record-landing` rc 1 「no `revision: current` evidence pins a landing」) · 병합 `91cd8b40f`(origin/main 8a59e9874, 충돌 5 = PM registry · FEAT-TOS-001 · generated 3, 양쪽 Story 유지 · tracker 재생성) ·
+    ⑤ `check_analysis.py` required 0 · review.md 「Function Logic Map: not-applicable」 뒤 rc 0 · 게이트 · archive 는 이 체크 뒤 커밋에 기록(게이트 2단계가 이 줄도 셈).
+  — [x] (r1 P2-2) origin/main merge 뒤 a227 인용(WORKFLOW 은퇴 절 · proposal · Story)을 a227 archive 경로로 교체. — `openspec/changes/archive/2026-12-05-a227-gortex-isolated-trial/analysis/report.md` 로 3 곳.
+  — [x] (r1 P3-2 · gstack r1 P3-2) merge 뒤 `docs/ROADMAP.md` a227 절(321 · 330 행 근처)의 「SDD 4단계 선택 슬롯」 · 「CodeGraphContext 현재 상태」 포인터를 은퇴 사실과 새 번호(4단계 = 증거 조정)에 맞게 고침. — 321 행 「(a228 이전 번호) … 선택 슬롯이었고 … a228 에서 은퇴, 지금 4단계는 증거 조정(「CodeGraphContext 은퇴(2026-12-05)」)」, 330 행 「a228 이전 번호 SDD 4단계 슬롯」. 종결 문단은 그대로.
+  — [ ] (gstack r1 P3-4, Manager 종결 뒤) 종결 때 Manager: 파일 기억 `tossos-tool-and-memory-dispositions.md` 의 CGC 줄 정정 · Hindsight(`tossos-dev-episodes`)에 은퇴 사실 retain(a212 사실 대체).

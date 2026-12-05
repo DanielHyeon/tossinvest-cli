@@ -9,7 +9,7 @@
   },
   "found_by": {
     "date": "2026-12-05",
-    "how": "a227 측정(CGC 0.6.13 색인 1 회 2:18:38 · RSS ≈ 27.3 GB, 판정 칸 재현율 CGC 0.907 < CodeGraph 1.6.7 0.984, 대체 도구 없음) 뒤 사용자 결정 2026-12-05 「1번으로 진행해, 디렉터리 삭제도 승인」 — CGC 무대체 은퇴(a227 analysis/report.md · ROADMAP a227 절).",
+    "how": "a227 측정(CGC 0.6.13 색인 1 회 2:18:38 · RSS ≈ 27.3 GB, 판정 칸 재현율 CGC 0.907 < CodeGraph 1.6.7 0.984, 대체 도구 없음) 뒤 사용자 결정 2026-12-05 「1번으로 진행해, 디렉터리 삭제도 승인」 — CGC 무대체 은퇴(openspec/changes/archive/2026-12-05-a227-gortex-isolated-trial/analysis/report.md · ROADMAP a227 절).",
     "record": "openspec/changes/a228-retire-codegraphcontext/proposal.md"
   },
   "acceptance": [

@@ -3,7 +3,7 @@
 ## Why
 
 2026-12-05 사용자 결정 「1번으로 진행해, 디렉터리 삭제도 승인」 — a227 측정 뒤 「CGC 무대체 은퇴」
-(`openspec/changes/a227-gortex-isolated-trial/analysis/report.md` 「사용자 결정 … CGC 무대체 은퇴」, ROADMAP a227 절).
+(`openspec/changes/archive/2026-12-05-a227-gortex-isolated-trial/analysis/report.md` 「사용자 결정 … CGC 무대체 은퇴」, ROADMAP a227 절).
 근거(a227 측정, Manager 독립 재계산 일치):
 
 - 이 호스트에서 CGC 0.6.13(Kùzu) 색인 1 회 2:18:38 · RSS ≈ 27.3 GB — 운영 엔진 메모리 보호선 위 155 MiB 까지 내려감.

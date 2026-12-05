@@ -419,7 +419,7 @@ StockOS와 동일하게 CodeGraph는 현재 코드 구조의 **hard evidence**�
 - CodeGraphContext(CGC)는 TossOS SDD 에서 **은퇴**했고 대체 도구는 없다. SDD 순서에 CGC 단계가 없고,
   `make sdd-sync` · 에이전트 저장 훅 · post-commit · `make sdd-doctor` · `make sdd-check` 는 CGC 를 부르지 · 요구하지 ·
   경고하지 않는다. 옛 플래그 `TOSSOS_CGC_ENABLED` 도 읽지 않는다.
-- 근거는 a227 측정이다(`openspec/changes/a227-gortex-isolated-trial/analysis/report.md`, `docs/ROADMAP.md` a227 절):
+- 근거는 a227 측정이다(`openspec/changes/archive/2026-12-05-a227-gortex-isolated-trial/analysis/report.md`, `docs/ROADMAP.md` a227 절):
   이 호스트에서 CGC 0.6.13 색인 1 회 2:18:38 · RSS ≈ 27.3 GB, 판정 칸 재현율 CGC 0.907 < CodeGraph 1.6.7 0.984,
   2026-12-02 부터 공유 DB 고장으로 미가동(유효 포착 2/56).
 - 호스트의 cgc 설치 · `~/.codegraphcontext` · redis 는 다른 프로젝트와 공유하므로 TossOS 에이전트는 건드리지 않는다

@@ -1,5 +1,7 @@
 # a228 review
 
+- **Function Logic Map: not-applicable** — 기존 Go 함수 본문 변경 0(생산 · 시험 모두, `git diff --stat c8d5f7908..HEAD -- '*.go'` 의 a228 자기 몫 0). 편집한 함수는 Python(`tools/sdd` · `tools/sdd-history`)뿐이고 `tools/logic-map` 은 Go 전용. base `c8d5f7908` 에서 gate ⑤ `check_analysis.py` 실측 「required 0 function(s) — judged at HEAD 91cd8b40fa87」(병합한 a227 Go 는 archive 된 `analysis/_harness/` 새 파일뿐).
+
 ## proposal-freeze (2026-12-05) — 경량 리뷰(WORKFLOW 「리뷰 게이트」: 도구 · 문서 change = validate + Manager 셀프리뷰 + 기록)
 
 - 보이스: Manager 셀프리뷰. `openspec validate a228-retire-codegraphcontext --strict` → valid.
