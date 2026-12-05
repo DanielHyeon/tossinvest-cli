@@ -13,8 +13,8 @@ a179(`9abcb631a`, 2026-10-31)가 프로브의 기본 `--input-profile` 을 `comp
 ## What Changes
 
 - `--d2` 경로만 legacy 원장·state 에 더해 compare 원장의 J2 판단 중 `state_rev == "a128-s3"` 인 행과 그 행의 state 를 읽는다.
-- compare 원장·state 폴더가 없거나 a128-s3 행이 0 이거나 같은 (market, UTC 세션 날짜) 가 두 출처에 있으면 이유를 밝혀 멈춘다.
-- 출처별 행·날짜 수를 한 줄로 출력한다.
+- compare 원장·state 폴더가 없거나, compare J2 에 알려진 판본(`a128-s3`·`initial-fields-v1`) 밖 `state_rev`(없음 포함)가 있거나, a128-s3 행이 0 이거나 같은 (market, UTC 세션 날짜) 가 두 출처에 있으면 이유를 밝혀 멈춘다.
+- 출처별 행 수와 시장별 날짜 수를 한 줄로 출력한다.
 - D2 사전등록 문서에 부록을 덧붙인다. 본문은 고치지 않는다.
 
 ## Non-goals

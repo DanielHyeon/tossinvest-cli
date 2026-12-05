@@ -45,7 +45,9 @@
 
 ## 4. 리뷰·종결
 
-- [ ] 4.1 별도 적대 리뷰 → 처분 기록.
+- [x] 4.1 별도 적대 리뷰 → 처분 기록.
+      → review.md 3절(2026-12-06): M1·m1·m2·m3·n1·n2 전부 수리. RED `analysis/red2.out.txt` → GREEN `--self-test` OK →
+      불변 sha256 3개 동일(`invariance.out.txt` 끝 절) → 변이 29개 생존 0(`mutation.out.txt`) → 출처 수 재생성(`d2-source-counts.txt`).
 - [ ] 4.2 gstack 리뷰 → 처분 기록.
 - [ ] 4.3 Manager 독립 검증.
 - [ ] 4.4 Opus 종결: origin/main 병합 → tracker 재생성 → sdd-sync → loadavg 확인 → `make gate CHANGE=a181-d2-reads-compare-ledger`

@@ -134,7 +134,7 @@ python3 -I prereg_eval.py --self-test     # 자가 시험(D2 픽스처 포함)
 
 표준 라이브러리만 쓰며 원장·state·영수증 파일을 읽기만 함.
 
-## 부록 A. 데이터 경로 변경 (2026-11-09, 사용자 결정, change `a181-d2-reads-compare-ledger`)
+## 부록 A. 데이터 경로 변경 (change `a181-d2-reads-compare-ledger`; 초안 2026-11-09 — 결정 기록은 저장소에서 확인 못 함 · 2026-12-05 사용자가 이 change 진행을 승인 · 이 부록을 더한 커밋 시각이 고정 시각)
 
 이 부록은 **데이터 경로만** 바꿈. 창 진행 중에 덧붙였고, 위 본문은 한 글자도 고치지 않았음.
 
@@ -148,8 +148,9 @@ python3 -I prereg_eval.py --self-test     # 자가 시험(D2 픽스처 포함)
      compare 는 스냅숏마다 J2 를 두 행 쓰는데, `a128-s3` 은 legacy 와 같은 입력이고 `initial-fields-v1` 은 줄인 입력임.
      `initial-fields-v1` 이거나 `state_rev` 가 없는 compare 행은 쓰지 않음.
   3. 양쪽 출처 규칙 — 두 출처가 모두 필요함(compare 는 11-02 부터이므로 compare 만 읽으면 10-23~10-30 이 빠짐). compare 원장·state 폴더가
-     없거나, compare 에 `a128-s3` J2 행이 없거나, 같은 (market, UTC 세션 날짜) 가 두 출처에 모두 있으면 평가기는 이유를 밝히고 멈춤
-     (legacy 만으로 조용히 집계하지 않음). 실행 출력에 출처별 행·날짜 수를 한 줄로 보고함.
+     없거나, compare J2 에 알려진 판본(`a128-s3`·`initial-fields-v1`) 밖 `state_rev`(없음 포함)가 있거나,
+     compare 에 `a128-s3` J2 행이 없거나, 같은 (market, UTC 세션 날짜) 가 두 출처에 모두 있으면 평가기는 이유를 밝히고 멈춤
+     (legacy 만으로 조용히 집계하지 않음). 실행 출력에 출처별 행 수와 시장별 날짜 수를 한 줄로 보고함.
 - **바뀌지 않은 것**: 규칙·구간·비용·창·판정 조건은 그대로임. 2~8절의 목록 고정, 진입·청산, 지수 등락, 구간 B1~B4, 왕복 비용, 창
   2026-10-23~2026-12-24, 판정 조건과 창 끝 뒤 한 번 판정은 모두 불변임.
 - 10-22 사전등록(`prereg-2026-10-22-j2-warning-hypotheses.md`)과 `--window`·`--calibrate-x` 는 이 부록의 대상이 아니며 legacy 원장만 읽음.
