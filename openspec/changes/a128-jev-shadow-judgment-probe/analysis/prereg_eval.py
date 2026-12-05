@@ -57,7 +57,8 @@ def load_ledger(path: str, state_rev=None, seen=None):
 
     state_rev 를 주면 그 입력 판본의 J2 행과 그 행의 라벨만 남김(compare 원장용 — 스냅숏마다 입력 프로필별로
     J2 를 한 행씩 쓰므로). 기본값 None 은 거르지 않는 기존 동작임(legacy 원장·다른 호출자).
-    seen(집합)을 주면 거르기 전 모든 J2 행의 state_rev 값(없으면 None)을 담음 — 원장을 두 번 읽지 않고 판본 census 를 하려는 것임.
+    seen(목록)을 주면 거르기 전 모든 J2 행의 {at, state_rev(없으면 None)} 를 담음 — 원장을 두 번 읽지 않고 판본 census 를 하려는 것임.
+    창 판정·해시 가능 여부는 호출자가 봄(값을 그대로 담음).
 
     프로브가 지금도 덧붙이는 중이므로 마지막 줄이 잘려 있을 수 있음 — 마지막 줄의
     해석 실패만 건너뛰고 그 수를 셈. 중간 줄의 해석 실패는 원장 손상이므로 중단함.
@@ -77,7 +78,7 @@ def load_ledger(path: str, state_rev=None, seen=None):
                 continue
             raise
         if seen is not None and r.get("kind") == "judgment" and r.get("question_id") == J2:
-            seen.add(r.get("state_rev"))
+            seen.append({"at": parse_at(r["at"]), "state_rev": r.get("state_rev")})
         if (r.get("kind") == "judgment" and r.get("question_id") == J2
                 and (state_rev is None or r.get("state_rev") == state_rev)):
             j2.append({
@@ -559,20 +560,28 @@ def d2_add_compare(j2, states, ledger, states_dir, out=print):
     """legacy J2·state 에 compare 원장의 a128-s3 J2 행과 그 행의 state 만 더해 돌려줌. 라벨은 D2 가 안 쓰므로 버림.
 
     종료하는 경우(조용한 대체가 고치려는 결함 — 2026-10-30 에서 멈춤 — 자체이므로):
-    compare 원장 파일·state 폴더 없음 / compare J2 에 알려진 판본(D2_COMPARE_KNOWN_REVS) 밖 state_rev(없음 포함) —
+    compare 원장 파일·state 폴더 없음 / D2 창 안 compare J2 에 알려진 판본(D2_COMPARE_KNOWN_REVS) 밖 state_rev(없음 포함) —
     프로브가 판본 이름을 바꾸면 옛 a128-s3 행이 남아 0행 가드는 못 잡음 / a128-s3 J2 행 0 — 처음부터 그 판본이 없는 원장 /
-    같은 (market, UTC 세션 날짜) 가 두 출처에 있음.
+    같은 (market, UTC 세션 날짜) 가 D2 창 안에서 두 출처에 있음.
+    판본·겹침 가드를 창 안으로 한정하는 이유: 창 끝 뒤에도 프로브가 원장에 덧붙이므로, 창 밖 행이 사전등록된
+    「창 끝 뒤 한 번 판정」을 멈추게 하면 안 됨(gstack G1). 창 밖 행은 D2 집계(d2_trades)에도 안 들어감.
     state 미적재·읽기 실패는 종료하지 않고 세어 출처 줄에 밝힘(legacy 적재 관례와 같음).
     """
+    def in_d2(js):
+        """D2 창(UTC 세션 날짜 D2_START~D2_END) 안 행만 남김 — d2_trades 의 창 판정과 같은 정의."""
+        return [j for j in js if D2_START <= session_date(j) <= D2_END]
+
     for path, exists in ((ledger, os.path.isfile), (states_dir, os.path.isdir)):
         if not exists(path):
             sys.exit(f"D2 compare 입력 없음: {path} (legacy 만으로 집계하지 않음)")
-    seen = set()
+    seen = []
     cj2, _, skipped = load_ledger(ledger, state_rev=D2_COMPARE_STATE_REV, seen=seen)
-    odd = seen - D2_COMPARE_KNOWN_REVS
+    # 알려진 판본은 문자열뿐이라 str 검사를 먼저 함 — list 같은 해시 불가 값도 TypeError 없이 repr 로 밝혀 멈춤(gstack n7)
+    odd = sorted({repr(s["state_rev"]) for s in in_d2(seen)
+                  if not (isinstance(s["state_rev"], str) and s["state_rev"] in D2_COMPARE_KNOWN_REVS)})
     if odd:
-        sys.exit(f"D2 compare 원장에 알 수 없는 J2 state_rev {sorted(map(repr, odd))}: {ledger} "
-                 f"(알려진 것 {sorted(D2_COMPARE_KNOWN_REVS)} — 판본이 바뀌었으면 부록 A 부터 고칠 것)")
+        sys.exit(f"D2 compare 원장의 D2 창({D2_START}~{D2_END}) 안 J2 에 알 수 없는 state_rev {', '.join(odd)}: {ledger} "
+                 f"(알려진 것 {sorted(D2_COMPARE_KNOWN_REVS)} — 창 안 입력 판본이 바뀐 것이므로 부록 A 부터 고칠 것)")
     if not cj2:
         sys.exit(f"D2 compare 원장에 state_rev={D2_COMPARE_STATE_REV} J2 행이 없음: {ledger}")
     digests = {j["digest"] for j in cj2}
@@ -582,19 +591,21 @@ def d2_add_compare(j2, states, ledger, states_dir, out=print):
         return {(j["market"], session_date(j)) for j in js}
 
     # 같은 (market, UTC 세션 날짜) 가 두 출처에서 오면 그날 목록이 섞임 — 어느 쪽이 맞는지 임의로 고르지 않고 멈춤
-    both = sorted(sessions(j2) & sessions(cj2))
+    both = sorted(sessions(in_d2(j2)) & sessions(in_d2(cj2)))
     if both:
-        sys.exit(f"D2 입력 겹침: 같은 (market, UTC 세션 날짜) 가 legacy 와 compare 에 모두 있음: {both}")
+        sys.exit(f"D2 입력 겹침: 같은 (market, UTC 세션 날짜) 가 D2 창 안에서 legacy 와 compare 에 모두 있음: {both}")
 
     def summary(js):
-        inside = [j for j in js if D2_START <= session_date(j) <= D2_END]
+        inside = in_d2(js)
         ds = sessions(inside)
         per = " / ".join(f"{m} 시장-날짜 {sum(1 for x, _ in ds if x == m)}개(마지막 {max((d for x, d in ds if x == m), default='-')})"
                          for m in sorted({"KR", "US"} | {x for x, _ in ds}))
         return f"J2 {len(inside)}건 · {per}"
 
+    # 미적재 = 파일이 없는 digest 만 — 읽기 실패(깨진 파일)는 따로 세므로 빼서 이중 계산을 막음(gstack G2)
     out(f"D2 입력 출처(창 안): legacy {summary(j2)}; compare(state_rev={D2_COMPARE_STATE_REV}) {summary(cj2)}; "
-        f"compare state {len(cstates)}개(미적재 {len(digests) - len(cstates)}, 읽기 실패 {unreadable}), 잘린 마지막 줄 {skipped}")
+        f"compare state {len(cstates)}개(미적재 {len(digests) - len(cstates) - unreadable}, 읽기 실패 {unreadable}), "
+        f"compare 잘린 마지막 줄 {skipped}")
     return j2 + cj2, {**states, **cstates}
 
 
