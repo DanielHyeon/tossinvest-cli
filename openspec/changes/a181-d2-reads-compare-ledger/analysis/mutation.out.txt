@@ -1,0 +1,23 @@
+# a181 3.4 변이 — 측정 2026-12-05T23:32:20+09:00, 대상 blob 3ab0b1c99ed5b3b93477bb05c338b4976863f648, 하네스 blob 7747b8a1889f4f2c70e15d7c7bb31dd344c4528b
+# 명령: cd /tmp/claude-1000/a181-mut && TMPDIR=/tmp/claude-1000/a181-mut python3 -I -B <worktree>/openspec/changes/a181-d2-reads-compare-ledger/analysis/harness/mutate_prereg_eval.py
+사본: /tmp/claude-1000/a181-mut/tmpp84s_4om/prereg_eval.py, 대상 sha256 a9c21bc0c11b3d90fd303f52024747c0db2a579a1f47e53ad889022c145e4285
+대조군(무변이): rc=0 self-test OK
+CAUGHT  state_rev 필터 제거: rc=1 b_no_a128s3_rows: AssertionError: 종료하지 않고 rc=0 로 집계함(legacy 만으로 조용히 진행) | d_only_a128s3_and_its_state: AssertionError: 출력에 없음: '   2026-11-03 지수 -2.00% 차이 0분 n=1 날짜 평균 +9.50%' | e_source_counts_line: AssertionError: ['D2 입력 출처(창 안): legacy J2 2건·시장-날짜 1개(마지막 2026-10-30); compare(state_rev=a128-s3) J2 3건·시장-날짜 1개(마지막 2026-11-03); compare state 3개(미적재 0, 읽기 실패 0), 잘린 마지막 줄 0'] | n1_labels_do_not_mix
+CAUGHT  state_rev 없는 행 허용: rc=1 d_only_a128s3_and_its_state: AssertionError: 출력에 없음: '   2026-11-03 지수 -2.00% 차이 0분 n=1 날짜 평균 +9.50%' | e_source_counts_line: AssertionError: ['D2 입력 출처(창 안): legacy J2 2건·시장-날짜 1개(마지막 2026-10-30); compare(state_rev=a128-s3) J2 2건·시장-날짜 1개(마지막 2026-11-03); compare state 2개(미적재 0, 읽기 실패 0), 잘린 마지막 줄 0'] | n1_labels_do_not_mix: AssertionError:
+CAUGHT  state_rev 상수를 initial-fields-v1 로: rc=1 b_no_a128s3_rows: AssertionError: 종료하지 않고 rc=0 로 집계함(legacy 만으로 조용히 진행) | d_only_a128s3_and_its_state: AssertionError: 출력에 없음: '   2026-11-03 지수 -2.00% 차이 0분 n=1 날짜 평균 +9.50%' | e_source_counts_line: AssertionError: ['D2 입력 출처(창 안): legacy J2 2건·시장-날짜 1개(마지막 2026-10-30); compare(state_rev=initial-fields-v1) J2 1건·시장-날짜 1개(마지막 2026-11-03); compare state 1개(미적재 0, 읽기 실패 0), 잘린 마지막 줄 0']
+CAUGHT  main 에서 compare 출처 제거: rc=1 a_ledger_absent: AssertionError: 종료하지 않고 rc=0 로 집계함(legacy 만으로 조용히 진행) | a_states_absent: AssertionError: 종료하지 않고 rc=0 로 집계함(legacy 만으로 조용히 진행) | b_no_a128s3_rows: AssertionError: 종료하지 않고 rc=0 로 집계함(legacy 만으로 조용히 진행) | c_overlap: AssertionError: 종료하지 않고 rc=0 로 집계함(legacy 만으로 조용히 진행) | d_only_a128s3_and_its_state: AssertionError: 출력에 없음: '   2026-11-03 지수 -2.00% 차이 0분 n=1 날짜 평균 +9.50%' | e_source_
+CAUGHT  병합에서 compare 행 제거: rc=1 d_only_a128s3_and_its_state: AssertionError: 출력에 없음: '   2026-11-03 지수 -2.00% 차이 0분 n=1 날짜 평균 +9.50%'
+CAUGHT  병합에서 compare state 제거: rc=1 d_only_a128s3_and_its_state: AssertionError: 출력에 없음: '   2026-11-03 지수 -2.00% 차이 0분 n=1 날짜 평균 +9.50%'
+CAUGHT  병합에서 legacy 행 제거: rc=1 d_only_a128s3_and_its_state: AssertionError: 출력에 없음: '   2026-10-30 지수 -1.00% 차이 0분 n=2 날짜 평균 +4.50%'
+CAUGHT  state digest 한정 제거: rc=1 d_only_a128s3_and_its_state: AssertionError: 출력에 없음: '   2026-11-03 지수 -2.00% 차이 0분 n=1 날짜 평균 +9.50%'
+CAUGHT  라벨 거름 제거: rc=1 n1_labels_do_not_mix: AssertionError:
+CAUGHT  legacy 에도 state_rev 필터: rc=1 c_overlap: AssertionError: 종료하지 않고 rc=0 로 집계함(legacy 만으로 조용히 진행) | d_only_a128s3_and_its_state: AssertionError: 출력에 없음: '   2026-10-30 지수 -1.00% 차이 0분 n=2 날짜 평균 +4.50%' | e_source_counts_line: AssertionError: ['D2 입력 출처(창 안): legacy J2 0건·시장-날짜 0개(마지막 -); compare(state_rev=a128-s3) J2 1건·시장-날짜 1개(마지막 2026-11-03); compare state 1개(미적재 0, 읽기 실패 0), 잘린 마지막 줄 0']
+CAUGHT  가드 제거: compare 원장 없음: rc=1 a_ledger_absent: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/claude-1000/a181-mut/tmpp0yqbovx/absent'
+CAUGHT  가드 제거: compare state 폴더 없음: rc=1 a_states_absent: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/claude-1000/a181-mut/tmpdfv4n665/absent'
+CAUGHT  가드 제거: a128-s3 행 0: rc=1 b_no_a128s3_rows: AssertionError: 종료하지 않고 rc=0 로 집계함(legacy 만으로 조용히 진행)
+CAUGHT  가드 제거: 두 출처 겹침: rc=1 c_overlap: AssertionError: 종료하지 않고 rc=0 로 집계함(legacy 만으로 조용히 진행)
+CAUGHT  --window 도 compare 를 읽음: rc=1 window_and_calibrate_ignore_compare: AssertionError: ('D2 compare 입력 없음: /tmp/claude-1000/a181-mut/tmp9cy1ztuj/absent (legacy 만으로 집계하지 않음)', '원장 J2 2건, 라벨 0건, 잘린 마지막 줄 0, state 2개(읽기 실패 0)\n')
+CAUGHT  --calibrate-x 도 compare 를 읽음: rc=1 window_and_calibrate_ignore_compare: AssertionError: ('D2 compare 입력 없음: /tmp/claude-1000/a181-mut/tmp9ca042dm/absent (legacy 만으로 집계하지 않음)', '원장 J2 2건, 라벨 0건, 잘린 마지막 줄 0, state 2개(읽기 실패 0)\n')
+CAUGHT  출처 요약 줄 제거: rc=1 e_source_counts_line: AssertionError: []
+변이 17개, 생존 0개, 실제 파일 sha256 불변 a9c21bc0c11b3d90fd303f52024747c0db2a579a1f47e53ad889022c145e4285
+rc=0

@@ -9,6 +9,7 @@
 | compare state 는 a128-s3 J2 행의 digest 만 읽음 | `build_bars`·`d2_index` 는 넘겨받은 state 전부를 쓰므로 폴더째 읽으면 initial-fields-v1 state 가 봉·지수에 섞인다 | 폴더 전체 적재 |
 | 없음·겹침·a128-s3 0행은 `sys.exit` | 조용한 대체가 고치려는 결함 자체다. 0행 조건은 `state_rev` 이름이 바뀌면 같은 결함이 재발하므로 넣었다 | 경고만 출력 |
 | 겹침 판정 단위 = (market, UTC 세션 날짜) | D2 의 날짜 표본 단위이고 한 날짜가 두 출처에서 오면 목록이 섞인다 | 행 단위 중복 제거: 어느 쪽이 맞는지 임의로 고르게 된다 |
+| `load_ledger(state_rev=…)` 는 남긴 J2 행의 라벨만 돌려줌 | review N1 — D2 집계는 라벨을 안 쓰지만(2.1 AST: `evaluate_d2`·`d2_trades` 에 `labels` 없음) compare 라벨의 절반은 initial-fields-v1 판단 것이라 나중 소비자가 섞을 수 있다 | 라벨 그대로 반환: 판단과 라벨의 판본이 어긋난다 |
 | `load_ledger(state_rev=None)`, `load_states(only=None)` | 기본값이 기존 동작이라 다른 호출자와 `--window` 출력이 그대로다 | 별도 로더 복제 |
 
 ## 위험

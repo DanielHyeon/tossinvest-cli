@@ -176,4 +176,4 @@
 | `a177-performance-window-single-source` | STORY-TOS-a177 | archived |
 | `a178-a112-rebuild-failure-reported-separately` | STORY-TOS-a178 | archived |
 | `a179-compare-jev-input-profiles` | STORY-TOS-a179 | archived |
-| `a181-d2-reads-compare-ledger` | STORY-TOS-a181 | designed |
+| `a181-d2-reads-compare-ledger` | STORY-TOS-a181 | in_progress |

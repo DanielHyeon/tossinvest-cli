@@ -26,3 +26,21 @@
 - N3. 부록은 「데이터 경로만 변경」이다. 규칙·구간·비용·창·판정 조건 문장을 건드리면 새 사전등록이 필요하다(§0 8행).
   부록 diff 가 본문을 바꾸지 않음을 리뷰에서 확인.
 - N4. D2 판정 실행(US 12-24 세션 청산 뒤) 전에 main 에 착지해야 한다.
+
+## 2. 구현자 기록 (2026-12-05, tasks 1.1·2.1·3.1~3.5)
+
+- **1.1 병합 미완.** `git merge origin/main`(c9f95db0c) 이 생성물·Story 목록 끝 줄에서 충돌
+  (`docs/pm/generated/01-active-change-map.md`, `02-release-readiness.md`, `docs/pm/portfolio/_registry.yaml`) →
+  지시대로 `git merge --abort` 후 보고. 편집 대상 blob 은 base·main 에서 같아(tasks 1.1) 2.x·3.x 는 병합과 독립.
+- **2.1 AST 대조**(`analysis/ast-evidence/base-ast-enumeration.txt`, 대상 git 객체 f9bf92e57): design 주장과 일치.
+  - `build_bars` L160 `For st in states.values()` · 거름은 L161 `observed_at is None` 뿐 → 넘겨받은 state 전부를 씀.
+  - `d2_index` L421 `For st in states.values()` · 거름은 L422 `observed_at is None or index_pct is None` 뿐.
+  - `load_ledger` L75 J2 조건 = `kind == 'judgment' and question_id == J2`(state_rev 없음), L82 라벨은 모든 `label` 행.
+  - `load_states` L90-92 폴더의 `*.json` 전부. 모듈 문자열 상수에 `shadow-ledger-compare`·`state_rev` 없음 → `--d2` 는 legacy 만 읽음.
+  - `evaluate_d2`·`d2_trades`·`d2_books`·`d2_index` 에 `labels` 이름 없음 → D2 집계는 라벨을 안 씀(N1 의 근거).
+- **초안 대비 바뀐 것.** (1) `load_ledger(state_rev=…)` 가 라벨도 남긴 J2 행 것만 돌려줌(N1, design 표에 행 추가).
+  (2) 시험을 `d2_compare_self_test` 로 다시 씀 — 함수 직접 호출 대신 `main(["--d2"])` 를 돌려, 편집 전 판에서도
+  같은 시험이 「legacy 만으로 조용히 집계」 결함으로 실패하게 함(RED). 생산 편집(`d2_add_compare` 등)은 초안과 같음.
+- **RED 한계.** 혼입 방지((d) 의 initial 배제)와 N1 은 편집 전 판이 compare 를 아예 안 읽어 대상 동작으로 실패할 수 없음 —
+  이빨은 변이로 잼(`analysis/mutation.out.txt`: state_rev 거름·없는 행 허용·digest 거름·라벨 거름 제거 모두 CAUGHT).
+- 생산 Go diff 0. 원장·state·영수증은 primary checkout 것을 저장소 밖 심링크로 읽기만 함.

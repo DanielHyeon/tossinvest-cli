@@ -2,7 +2,8 @@
 """prereg_eval.py 의 D2 compare 입력 변이 하네스(a181). 임시 사본만 변이하고 실제 파일은 읽기만 함.
 
 무변이 사본이 GREEN 이 아니면 멈춤 — 사본이 애초에 깨져 있으면 모든 변이가 CAUGHT 로 찍히기 때문임.
-사용: python3 -I -B mutate_prereg_eval.py
+사용: TMPDIR=<저장소 밖 디렉터리> python3 -I -B mutate_prereg_eval.py
+사본은 tempfile 로 만들고 저장소 안이면 멈춤 — 실수로 실제 트리에 변이 파일이 남지 않게 함.
 """
 import hashlib
 import pathlib
@@ -22,6 +23,7 @@ MUTATIONS = [
     ("병합에서 compare state 제거", "return j2 + cj2, {**states, **cstates}", "return j2 + cj2, states"),
     ("병합에서 legacy 행 제거", "return j2 + cj2, {**states, **cstates}", "return cj2, {**states, **cstates}"),
     ("state digest 한정 제거", "load_states(states_dir, only=digests)", "load_states(states_dir)"),
+    ("라벨 거름 제거", "labels = {k: v for k, v in labels.items() if k in kept}", "labels = {k: v for k, v in labels.items()}"),
     ("legacy 에도 state_rev 필터", "j2, labels, skipped = load_ledger(LEDGER)", "j2, labels, skipped = load_ledger(LEDGER, state_rev=D2_COMPARE_STATE_REV)"),
     ("가드 제거: compare 원장 없음", GUARD, "((states_dir, os.path.isdir),)"),
     ("가드 제거: compare state 폴더 없음", GUARD, "((ledger, os.path.isfile),)"),
@@ -37,7 +39,12 @@ MUTATIONS = [
 
 def run(path):
     done = subprocess.run([sys.executable, "-I", "-B", str(path), "--self-test"], capture_output=True, text=True, timeout=120)
-    tail = (done.stderr.strip().splitlines() or done.stdout.strip().splitlines() or ["(출력 없음)"])[-1]
+    # 시나리오 묶음 실패면 실패한 시나리오 이름을 전부 보여 줌 — 변이가 의도한 시험에 닿았는지 보려는 것임
+    err = done.stderr.strip()
+    if "시나리오 실패:" in err:
+        # 문구는 traceback 의 소스 줄에도 나오므로 마지막 것(실제 예외 문구) 뒤만 씀
+        return done.returncode, " | ".join(err.rsplit("시나리오 실패:", 1)[1].strip().splitlines())
+    tail = (err.splitlines() or done.stdout.strip().splitlines() or ["(출력 없음)"])[-1]
     return done.returncode, tail
 
 
@@ -46,7 +53,9 @@ def main():
     before = hashlib.sha256(TARGET.read_bytes()).hexdigest()
     survived = 0
     with tempfile.TemporaryDirectory() as tmp:
-        copy = pathlib.Path(tmp) / "prereg_eval.py"
+        copy = pathlib.Path(tmp).resolve() / "prereg_eval.py"
+        assert ROOT not in copy.parents, f"사본이 저장소 안: {copy}"
+        print(f"사본: {copy}, 대상 sha256 {before}")
         copy.write_text(source, encoding="utf-8")
         rc, tail = run(copy)
         print(f"대조군(무변이): rc={rc} {tail}")
@@ -61,7 +70,7 @@ def main():
                 print(f"하네스 결함: {name}: {tail}")
                 return 2
             survived += rc == 0
-            print(f"{'CAUGHT ' if rc else 'SURVIVED'} {name}: rc={rc} {tail[:150]}")
+            print(f"{'CAUGHT ' if rc else 'SURVIVED'} {name}: rc={rc} {tail[:400]}")
     assert hashlib.sha256(TARGET.read_bytes()).hexdigest() == before, "실제 파일이 바뀜"
     print(f"변이 {len(MUTATIONS)}개, 생존 {survived}개, 실제 파일 sha256 불변 {before}")
     return 1 if survived else 0

@@ -52,8 +52,11 @@ def parse_at(s: str) -> dt.datetime:
     return dt.datetime.fromisoformat(s.replace("Z", "+00:00"))
 
 
-def load_ledger(path: str):
+def load_ledger(path: str, state_rev=None):
     """J2 판단 행과 라벨 행을 읽음.
+
+    state_rev 를 주면 그 입력 판본의 J2 행과 그 행의 라벨만 남김(compare 원장용 — 스냅숏마다 입력 프로필별로
+    J2 를 한 행씩 쓰므로). 기본값 None 은 거르지 않는 기존 동작임(legacy 원장·다른 호출자).
 
     프로브가 지금도 덧붙이는 중이므로 마지막 줄이 잘려 있을 수 있음 — 마지막 줄의
     해석 실패만 건너뛰고 그 수를 셈. 중간 줄의 해석 실패는 원장 손상이므로 중단함.
@@ -72,7 +75,8 @@ def load_ledger(path: str):
                 skipped += 1
                 continue
             raise
-        if r.get("kind") == "judgment" and r.get("question_id") == J2:
+        if (r.get("kind") == "judgment" and r.get("question_id") == J2
+                and (state_rev is None or r.get("state_rev") == state_rev)):
             j2.append({
                 "id": r["id"], "at": parse_at(r["at"]), "market": r["market"],
                 "symbol": r["symbol"], "p": float(r["p"]),
@@ -81,14 +85,21 @@ def load_ledger(path: str):
             })
         elif r.get("kind") == "label":
             labels[r["judgment_id"]] = r.get("realized_return")
+    if state_rev is not None:
+        # 라벨은 판단보다 나중 줄에 오므로 다 읽은 뒤 거름 — 다른 입력 프로필 판단의 라벨이 섞이지 않게 함
+        kept = {j["id"] for j in j2}
+        labels = {k: v for k, v in labels.items() if k in kept}
     return j2, labels, skipped
 
 
-def load_states(dirpath: str):
-    """state 파일 전부를 digest(hex) → 필요한 필드로 읽음. 쓰는 중인 파일은 건너뛰고 셈."""
+def load_states(dirpath: str, only=None):
+    """state 파일을 digest(hex) → 필요한 필드로 읽음. 쓰는 중인 파일은 건너뛰고 셈.
+
+    only(digest 집합)를 주면 그 digest 만 읽음 — compare 폴더에는 다른 입력 프로필의 state 가 함께 있고
+    D2 의 build_bars·d2_index 는 넘겨받은 state 전부를 쓰기 때문임. 기본값 None 은 폴더 전체(기존 동작)임."""
     states, unreadable = {}, 0
     for name in sorted(os.listdir(dirpath)):
-        if not name.endswith(".json"):
+        if not name.endswith(".json") or (only is not None and name[:-5] not in only):
             continue
         try:
             with open(os.path.join(dirpath, name), "rb") as fh:
@@ -372,6 +383,10 @@ D2_BINS = ("B1 <=-3", "B2 (-3,-1]", "B3 (-1,0)", "B4 >=0")
 D2_TYPE_GROUP = {"STOCK": "STOCK", "FOREIGN_STOCK": "STOCK", "ETF": "ETF", "FOREIGN_ETF": "ETF", "ETN": "ETN",
                  "DEPOSITARY_RECEIPT": "기타", "INFRASTRUCTURE_FUND": "기타", "REIT": "기타", "STOCK_WARRANTS": "기타"}
 D2_RECEIPTS = os.path.join(HERE, "d2-receipts")
+# a179(2026-10-31) 뒤 live 원장이 compare 로 옮겨 감. legacy 와 입력이 같은 a128-s3 행만 D2 에 더함(D2 사전등록 부록 A).
+D2_COMPARE_LEDGER = os.path.join(HERE, "shadow-ledger-compare", "ledger.jsonl")
+D2_COMPARE_STATES = os.path.join(HERE, "shadow-ledger-compare", "states")
+D2_COMPARE_STATE_REV = "a128-s3"
 
 
 def d2_bin(v):
@@ -533,6 +548,39 @@ def d2_load_receipts(root=D2_RECEIPTS):
         flat = raw.get("types") if isinstance(raw.get("types"), dict) else raw
         types = {k: v for k, v in flat.items() if isinstance(v, str)}
     return receipts, types
+
+
+def d2_add_compare(j2, states, ledger, states_dir, out=print):
+    """legacy J2·state 에 compare 원장의 a128-s3 J2 행과 그 행의 state 만 더해 돌려줌. 라벨은 D2 가 안 쓰므로 버림.
+
+    입력 이상은 전부 종료함 — legacy 만으로 조용히 집계하면 고치려는 결함(2026-10-30 에서 멈춤)이 그대로 재발하기 때문임.
+    a128-s3 행 0 도 종료함 — state_rev 이름이 바뀌면 같은 결함이 조용히 돌아오기 때문임.
+    """
+    for path, exists in ((ledger, os.path.isfile), (states_dir, os.path.isdir)):
+        if not exists(path):
+            sys.exit(f"D2 compare 입력 없음: {path} (legacy 만으로 집계하지 않음)")
+    cj2, _, skipped = load_ledger(ledger, state_rev=D2_COMPARE_STATE_REV)
+    if not cj2:
+        sys.exit(f"D2 compare 원장에 state_rev={D2_COMPARE_STATE_REV} J2 행이 없음: {ledger}")
+    digests = {j["digest"] for j in cj2}
+    cstates, unreadable = load_states(states_dir, only=digests)
+
+    def sessions(js):
+        return {(j["market"], session_date(j)) for j in js}
+
+    # 같은 (market, UTC 세션 날짜) 가 두 출처에서 오면 그날 목록이 섞임 — 어느 쪽이 맞는지 임의로 고르지 않고 멈춤
+    both = sorted(sessions(j2) & sessions(cj2))
+    if both:
+        sys.exit(f"D2 입력 겹침: 같은 (market, UTC 세션 날짜) 가 legacy 와 compare 에 모두 있음: {both}")
+
+    def summary(js):
+        inside = [j for j in js if D2_START <= session_date(j) <= D2_END]
+        ds = sessions(inside)
+        return f"J2 {len(inside)}건·시장-날짜 {len(ds)}개(마지막 {max((d for _, d in ds), default='-')})"
+
+    out(f"D2 입력 출처(창 안): legacy {summary(j2)}; compare(state_rev={D2_COMPARE_STATE_REV}) {summary(cj2)}; "
+        f"compare state {len(cstates)}개(미적재 {len(digests) - len(cstates)}, 읽기 실패 {unreadable}), 잘린 마지막 줄 {skipped}")
+    return j2 + cj2, {**states, **cstates}
 
 
 def evaluate_d2(j2, states, receipts, types, now, out=print):
@@ -1004,6 +1052,7 @@ def main(argv=None):
         calibrate_x(j2, states)
         return 0
     if a.d2:
+        j2, states = d2_add_compare(j2, states, D2_COMPARE_LEDGER, D2_COMPARE_STATES)
         receipts, types = d2_load_receipts()
         evaluate_d2(j2, states, receipts, types, dt.datetime.now(dt.timezone.utc))
         return 0
