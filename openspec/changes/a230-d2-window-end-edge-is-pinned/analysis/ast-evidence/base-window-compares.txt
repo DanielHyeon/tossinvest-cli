@@ -1,0 +1,39 @@
+# 대상 git 객체 6bd2f0e5e:openspec/changes/a128-jev-shadow-judgment-probe/analysis/prereg_eval.py, 줄 1160, 최상위 함수 37개
+상수 L379: D2_START, D2_END = ('2026-10-23', '2026-12-24')
+상수 L381: D2_FINAL_AFTER = dt.datetime(2026, 12, 24, 19, 0, tzinfo=dt.timezone.utc)
+
+## session_date  (줄 149-152)
+  L152: Return j['at'].date().isoformat()
+  창 관련 호출: []
+
+## d2_trades  (줄 484-535)
+  L535: Return (trades, missing)
+  L493: [창 비교] d2_trades: D2_START <= d <= D2_END  ops=['LtE', 'LtE']
+  L497: [기타 비교] d2_trades: loc.hour == 10  ops=['Eq']
+  L497: [기타 비교] d2_trades: loc.minute < 10  ops=['Lt']
+  L514: [기타 비교] d2_trades: market == 'KR'  ops=['Eq']
+  L516: [기타 비교] d2_trades: o <= t_in  ops=['LtE']
+  L517: [기타 비교] d2_trades: t_in - obs[-1][0] > D2_LAG_MAX  ops=['Gt']
+  L524: [기타 비교] d2_trades: pin is None  ops=['Is']
+  L528: [기타 비교] d2_trades: pout is None  ops=['Is']
+  L532: [기타 비교] d2_trades: p >= P_STRONG  ops=['GtE']
+  창 관련 호출: ['session_date']
+
+## d2_add_compare  (줄 559-609)
+  L609: Return (j2 + cj2, {**states, **cstates})
+  L572: Return [j for j in js if D2_START <= session_date(j) <= D2_END]
+  L591: Return {(j['market'], session_date(j)) for j in js}
+  L603: Return f'J2 {len(inside)}건 · {per}'
+  L572: [창 비교] d2_add_compare.in_d2: D2_START <= session_date(j) <= D2_END  ops=['LtE', 'LtE']
+  L581: [기타 비교] d2_add_compare: s['state_rev'] in D2_COMPARE_KNOWN_REVS  ops=['In']
+  L601: [기타 비교] d2_add_compare.summary: x == m  ops=['Eq']
+  L601: [기타 비교] d2_add_compare.summary: x == m  ops=['Eq']
+  창 관련 호출: ['in_d2', 'session_date']
+
+## 모듈 전체 창 상수 비교 연산자 자리: 4개
+  L493: d2_trades: D2_START LtE d
+  L493: d2_trades: d LtE D2_END
+  L572: d2_add_compare.in_d2: D2_START LtE session_date(j)
+  L572: d2_add_compare.in_d2: session_date(j) LtE D2_END
+대상 두 함수(d2_trades · d2_add_compare.in_d2) 밖 자리: 없음
+창 상수 이름이 나오는 줄(전부): ['L379 (모듈)', 'L493 d2_trades', 'L572 d2_add_compare.in_d2', 'L583 d2_add_compare', 'L616 evaluate_d2']

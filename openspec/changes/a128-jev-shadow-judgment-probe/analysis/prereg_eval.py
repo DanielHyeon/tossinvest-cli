@@ -912,6 +912,57 @@ def d2_self_test():
                 json.dump(body, fh)
             assert d2_type("X", d2_load_receipts(tmp)[1]) == "ETF"
 
+    # a230: 창 끝 경계 — 12-24 세션은 안, 12-25 세션은 밖(d2_trades). 위 픽스처와 섞지 않고 따로 돌림(위 missing 단언 보존).
+    # KR 10:00 KST = 01:00Z. US 10:00 EST = 15:00Z(12-24 은 13:00 ET 조기 폐장이라 10:00·11:00 ET 봉만 씀). 세션 날짜 = UTC 날짜.
+    edge_states, edge_j2 = {}, []
+    for day in ("2026-12-24", "2026-12-25"):
+        n = day[-2:]
+        edge_states.update({
+            f"ki{n}": st("KR", "IDX", f"{day}T01:00:00", idx=-4.0),
+            f"kb{n}": st("KR", "K", f"{day}T05:10:00", [("10:00", 100), ("14:10", 110)]),
+            f"ui{n}": st("US", "IDX", f"{day}T15:00:00", idx=-4.0),
+            # US 라벨(KST): 10:00 ET = 다음 날 00:00 KST, 11:00 ET = 01:00 KST(d2_label_time 이 다음 날로 넘김)
+            f"ub{n}": st("US", "S", f"{day}T16:10:00", [("00:00", 40), ("01:00", 44)]),
+        })
+        edge_j2 += [jd("K", "KR", f"{day}T01:00:00", 0.7), jd("S", "US", f"{day}T15:00:00", 0.7)]
+    t3, m3 = d2_trades(edge_j2, edge_states, {}, {})
+    # <=→< 이면 12-24 거래가 빠지고, 창을 넓히면 12-25 거래·결측이 섞임
+    assert {(t["market"], t["entry"], t["date"], t["symbol"]) for t in t3} == {
+        ("KR", "10:00", "2026-12-24", "K"), ("US", "10:00", "2026-12-24", "S")}, t3
+    assert all(abs(t["net"] - (0.10 - COST_RT[t["market"]])) < 1e-12 for t in t3), t3
+    # 13:00 진입은 지수 관측(10:00 회차뿐)이 3시간 전이라 결측 — 12-24 하루치만 세어야 함
+    assert m3 == {"KR-13:00:index_missing_dates": 1, "US-13:00:index_missing_dates": 1}, m3
+
+    # a230: in_d2(compare 가드)의 두 경계. 안쪽 날(12-24 · 10-23)의 낯선 판본·두 출처 겹침은 종료, 바깥 날(12-25 · 10-22)만이면 진행.
+    # 시작 경계도 함께 둠 — 기존 compare 픽스처(d2_compare_self_test)에는 10-22·10-23 행이 없어 in_d2 시작 비교를 아무도 안 잼.
+    def guard(cmp_rows, legacy_j2):
+        """compare 원장을 임시 파일로 써서 d2_add_compare 를 돌림. 반환: SystemExit 문구, 종료 안 하면 None."""
+        with tempfile.TemporaryDirectory() as root:
+            os.makedirs(os.path.join(root, "states"))
+            led = os.path.join(root, "ledger.jsonl")
+            with open(led, "w", encoding="utf-8") as fh:
+                fh.write("".join(json.dumps(r) + "\n" for r in cmp_rows))
+            try:
+                d2_add_compare(legacy_j2, {}, led, os.path.join(root, "states"), out=lambda s: None)
+            except SystemExit as e:
+                return str(e.code)
+            return None
+
+    def crow(i, at, mkt, rev):
+        return {"kind": "judgment", "question_id": J2, "id": i, "at": at, "market": mkt, "symbol": i, "p": 0.1,
+                "base_price": 1.0, "state_digest": "sha256:" + i, "state_rev": rev}
+
+    base_row = crow("base", "2026-11-03T01:00:00Z", "KR", "a128-s3")  # 창 한가운데 a128-s3 행 — 0행 가드에 안 걸리게 함
+    for inside, outside in (("2026-12-24", "2026-12-25"), ("2026-10-23", "2026-10-22")):
+        for mkt, hm in (("KR", "01:00:00"), ("US", "15:00:00")):
+            odd_in = guard([base_row, crow("odd", f"{inside}T{hm}Z", mkt, "a128-s4")], [])
+            assert odd_in is not None and "a128-s4" in odd_in, (inside, mkt, odd_in)
+            assert guard([base_row, crow("odd", f"{outside}T{hm}Z", mkt, "a128-s4")], []) is None, (outside, mkt)
+            for day, stop in ((inside, True), (outside, False)):
+                both = guard([base_row, crow("c", f"{day}T{hm}Z", mkt, "a128-s3")], [jd("L", mkt, f"{day}T{hm}", 0.1)])
+                assert (both is not None) == stop, (day, mkt, both)
+                assert not stop or ("D2 입력 겹침" in both and f"('{mkt}', '{day}')" in both), both
+
 
 def d2_compare_self_test():
     """D2 compare 입력(a181) 합성 픽스처. 판정 경로(main --d2)를 통째로 돌려 출력·종료로 단언함.

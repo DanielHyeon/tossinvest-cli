@@ -1,0 +1,14 @@
+대상 판: 작업 트리 (src sha256 5bbb5e34b50b077da327f4cd7c5c34b41ef5a5efa50c905e74189bd7e9793311), 사본 /tmp/claude-1000/a230-mut/a230-mut-441196-pwbuny1w/prereg_eval.py
+대조군(무변이): rc=0 self-test OK
+CAUGHT  d2_trades 시작 <=→<: rc=1 KeyError: ('KR', '10:00', '2026-10-23', 'X')
+CAUGHT  d2_trades 끝 <=→<: rc=1 AssertionError: []
+CAUGHT  in_d2 시작 <=→<: rc=1 AssertionError: ('2026-10-23', 'KR', None)
+CAUGHT  in_d2 끝 <=→<: rc=1 AssertionError: ('2026-12-24', 'KR', None)
+CAUGHT  d2_trades 끝 하루 넓힘(12-25): rc=1 AssertionError: [{'market': 'KR', 'entry': '10:00', 'date': '2026-12-24', 'symbol': 'K', 'signal': True, 'type': '미분류', 'net': 0.09500000000000008, 'idx': -4.0, 'lag_min': 0.0, 'src': ('state', 'state')}, {'market': 'KR', 'entry': '10:00', 'date': '2026-12-25', 'symbol': 'K', 'signal': True, 'type':
+CAUGHT  d2_trades 시작 하루 넓힘(10-22): rc=1 AssertionError
+CAUGHT  in_d2 끝 하루 넓힘(12-25): rc=1 AssertionError: ('2026-12-25', 'KR')
+CAUGHT  in_d2 시작 하루 넓힘(10-22): rc=1 AssertionError: ('2026-10-22', 'KR')
+CAUGHT  판본 census 만 창 끝 제외: rc=1 AssertionError: ('2026-12-24', 'KR', None)
+CAUGHT  겹침만 창 끝 제외: rc=1 AssertionError: ('2026-12-24', 'KR', None)
+변이 10개, 생존 0개, 실제 파일 sha256 불변 5bbb5e34b50b077da327f4cd7c5c34b41ef5a5efa50c905e74189bd7e9793311 = 5bbb5e34b50b077da327f4cd7c5c34b41ef5a5efa50c905e74189bd7e9793311
+rc=0
