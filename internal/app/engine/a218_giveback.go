@@ -138,19 +138,20 @@ const givebackRepeatEvery = 10 * time.Minute
 
 // givebackFailed 는 실패 줄을 씀 — 고정 문구 + 종류(class: busy · check · io · panic · canceled)만, 가격 · 수량 · 계좌 원문 없음.
 // 종류가 바뀌면 바로 한 줄, 같은 종류가 이어지면 givebackRepeatEvery 마다 반복 횟수 한 줄. 싱크가 nil 이면 버림(nil-safe).
+// 줄 쓰기는 givebackWarn(쓰기마다 recover — a226)을 지남: 처리기(L79)가 이 함수를 다시 부르므로 무보호 쓰기는 재패닉 사슬이 됨.
 func (o *ExitObserver) givebackFailed(class string) {
 	now := o.clk.Now()
 	if class != o.givebackFailClass {
 		o.givebackFailClass, o.givebackFailRepeats, o.givebackFailLoggedAt = class, 0, now
-		o.opts.GivebackLog.Warn(obs.EventExitGivebackMarkFailed, "class", class,
+		o.givebackWarn("class", class,
 			obs.FieldDetail, "recording give-back marks failed; retried on the next cycle")
 		return
 	}
 	o.givebackFailRepeats++
 	if now.Sub(o.givebackFailLoggedAt) >= givebackRepeatEvery {
-		o.opts.GivebackLog.Warn(obs.EventExitGivebackMarkFailed, "class", class, "repeats", o.givebackFailRepeats,
+		o.givebackWarn("class", class, "repeats", o.givebackFailRepeats,
 			obs.FieldDetail, "the same give-back record failure continues; counted since the previous line")
-		o.givebackFailRepeats, o.givebackFailLoggedAt = 0, now
+		o.givebackFailRepeats, o.givebackFailLoggedAt = 0, now // 쓰기가 회수돼도 돎 — 다음 반복 줄은 정상 쓰기 뒤와 같은 간격(a226 D2)
 	}
 }
 
