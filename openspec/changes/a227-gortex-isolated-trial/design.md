@@ -1,4 +1,4 @@
-# a227 Design (v5 — v3 freeze r1 · r2 처분 + CGC 기준선 확장 v4 + v4 freeze r1 처분)
+# a227 Design (v6 — v3 freeze r1 · r2 처분 + CGC 기준선 확장 v4 + v4 freeze r1 · r2 처분, 최종 freeze)
 
 근거: `analysis/evidence.md`(1단계, 설치 0) · `analysis/review/freeze-r1.md`. 사용자 승인 「1번 승인 Gortex」(2026-12-05).
 **design 이 evidence 의 「3단계 격리 설치 절차 초안」 보다 우선한다.** 초안과 다르면 이 문서를 따른다(초안의 3-2 clone · 3-3 config · 3-4 래퍼는 아래로 대체됨).
@@ -217,3 +217,29 @@ r1 판정: BLOCKER 1 · P1 3 · P2 5 · P3 7. 모두 받아들인다.
   - base 는 change 루트 `base-commit.txt`(`8d49705f9842212ed862791999d2a059a04e6ae4`)다.
   - 사본 쓰기 위험 인용은 `cli/project_config.py:37-40` 이 아니라 `.cgcignore` 자동 생성(`core/cgcignore.py:93-100`)이다. base 에 추적되는 `.cgcignore` 가 있어 생기지 않을 것으로 본다. 사후에 사본과 `git archive` 의 차이 목록을 기록한다.
   - 질의는 W3 의 읽기 전용 Kùzu 경로로 하므로 `cgc query` 잠금 · 재기동 문제는 해당 없다.
+
+## v4 freeze r2 처분 (v6 — 최종 freeze. 아래 X1 ~ X10 이 W1 ~ W9 · D8 ~ D11 보다 우선, `analysis/review/freeze-v4-r2.md`)
+
+r2 판정: BLOCKER 0 · P1 3 · P2 6 · P3 10. 모두 받아들인다. 수리 문구는 r2 파일의 해당 「수리」 블록을 **글자 그대로** 정본으로 쓴다(아래는 요약과 우선순위다). freeze 상한 2 라운드에 도달했으므로 Manager freeze 한다(2026-12-05).
+
+- **X1 캐시 권한(N1, W1 복사 단계 대체).** r2 N1 의 `install -d -m 700` · `install -m 600` 블록으로 복사한다. smoke 단언에 「`stat -c %a $C` = 700」 을 더한다. `Refusing to use cache directory` 가 나오면 허용하는 수리는 `chmod 700 $C` 하나뿐이다. `TREE_SITTER_LANGUAGE_PACK_CACHE_DIR` 는 쓰지 않는다.
+- **X2 판정은 축 A 만 — 축 B 폐기(N2 · N8, W6 대체).**
+  - **축 B 를 뺀 사유(원문):** 판정 칸에서 CodeGraph 1.6.7 미탐 정적 정답 엣지 = 4(피호출 1, `ObserveOnce`, metrics.json `codegraph|callers|A|tests` fn=4). 어떤 도구도 ≥ 10 · ≥ 3 에 닿을 수 없으므로, 이 표본에서 슬롯 기여는 판별되지 않는다. v5 W6 의 「첫째 칸 도달 불가 — Gortex 축 B 가 이미 미달이므로」 는 불완전한 설명이었다(CGC 에게도 원리적으로 미달). 보고에는 각 도구가 「CodeGraph 미탐 4 중 찾은 수」 만 숫자로 낸다(Gortex 4/4 · CGC x/4).
+  - **결과표:** r2 N2 수리 2 의 네 줄(나음 · 혼재 · 나음 아님 · 측정 불가)을 그대로 쓴다. A1 · A2 · A3 의 정의는 W6 축 A 를 따르되, A3 은 X3 · X5 를 반영한다.
+  - **보고서 머리 한 줄:** 「이 측정은 Gortex 와 CGC 의 우열만 판정한다. 대체 여부는 판정하지 않는다.」 사용자에게도 CGC 측정 전에 같은 문장으로 알린다(Manager 보고).
+- **X3 완료 판정 정의(N3 · N4 · N19, W2 대체 · 보충).**
+  - **W2.2:** r2 N3 수리의 집합 정의를 쓴다. 정답 정의 줄 = `funcs.jsonl`(구성 A)에서 `file == F` 인 행의 `start` 를 중복 없이 모은 것이고, `init` 이 참이면서 사본의 그 줄이 `func` 로 시작하지 않는 행은 뺀다. 개수가 아니라 집합을 비교한다. `plan-cgc.md` 에 r2 예측(133/133 · 전체 2,450/2,450)을 적는다.
+  - **「미완료」 는 환경 원인에만 쓴다:** r2 N4 수리 문구 그대로다. 그 밖의 것은 CGC 측정값(FN)으로 센다. 양성 대조 셋 중 「같은 패키지 직접 호출」 하나만 배관 단언이고 나머지 둘은 보고용이다.
+  - **Go 파싱 실패 세기:** stderr 의 `Error parsing <…>.go with go parser` 줄과 `Failed to initialize parser for go` 로 센다(N19). 요약표의 「Files failed to parse」 는 언어를 가르지 않는다. 개별 파일 파싱 예외는 N4 에 따라 CGC 측정값이다(그 파일의 정답 엣지는 CGC FN). 파서 초기화 실패만 미완료다.
+- **X4 DB 단언(N5, W4 단언 · D8 로그 줄 단언 대체).** r2 N5 수리 1 ~ 4(DB 경로 존재 · 크기, read_only 열기와 노드 수 대조, HOME 아래 global/db 부재, stderr 오류 0 줄)를 쓴다. D8 · W4 의 INFO 로그 줄 단언은 폐기한다(기본 실행에서 출력 안 됨).
+- **X5 셈법 · 정규화(N7 · N9 · N10 · N11 · N13 · N14 · N16).**
+  - **민감도:** `precision_not_in_package_as_fp` 를 낸다(N7). W3.1 의 둘째 민감도는 「`confidence_label = 'EXTRACTED'` 만」 으로 바꾼다(N10 — 「`CALLS` 만」 과 「tier ≤ 7」 은 같은 집합). 어느 민감도로든 A2 가 뒤집히면 보고서 머리에 「판정이 셈법에 민감함」 을 적는다.
+  - **떼기 실패:** 원래 절대경로 그대로 metrics 에 넘긴다(→ `norm_fail`). 5 % 문턱은 분자 Σ `norm_fail`(떼기 실패 포함), 분모 Σ 판정 칸 `raw_items`(중복 제거 전)다(N9 · N14). `test_metrics.py` 에 「사본 밖 절대경로 → norm_fail」 을 더한다.
+  - **호출 줄 대체 순서:** `r.line_number > 0` → Function 호출자의 `c.line_number` → 이름이다. 셋 다 실패하면 `norm_fail` 이다(N11).
+  - **None 처리:** CGC 판정 칸 정밀도가 None(TP + FP = 0)이면 A3 실패, 곧 측정 불가다(N13).
+  - **비 Go 호출자:** CGC 열에서만 FP 로 세고 수를 적는다(N16).
+- **X6 범주 이름 · 사실 정정(N15, W5 보충).** 범주 이름은 `no_answer_range`(정답 범위 없는 `.go`)다. 계산식은 `base .go − funcs.jsonl 파일 − out_of_config` 이다. 내역: archive 35 + 진행 중 a087 `//go:build ignore` 2 + 패키지 안 함수 없는 파일 24. 범주를 넣은 뒤 v3 수치 불변 재확인(W5)은 그대로다.
+- **X7 pgrep(N6, W7 대체).** `pgrep -af '(^|[ /])(cgc|codegraphcontext)( |$)'` 를 쓴다. 양성 대조(scratchpad 의 shebang 스크립트 `cgc` + sleep)를 한 번 돌려 잡히는지 기록한다. 자기 셸 · pgrep 은 pid 로 뺀다. pid · comm · etimes 만 남긴다.
+- **X8 `query_cgc.py` 실행 조건(N12).** `env -i`, `python -I`, `kuzu` 만 import 한다. `codegraphcontext` import 금지는 코드 주석과 grep 단언으로 둔다. `buffer_pool_size` 를 1 GiB 로 명시한다. 래퍼 안에서 돌린다.
+- **X9 버퍼 풀(N18).** 색인 중 Kùzu `Buffer manager exception` 이 나면 환경 원인이다. 한 번에 한해 `CGC_EMBEDDED_BUFFER_POOL_MB=4096` 으로 다시 색인하고 두 판을 모두 기록한다. 그 이상은 올리지 않는다(운영 엔진과 메모리를 같이 씀).
+- **X10 tasks 동기(N17).** tasks 6.2 · 6.3 문장에 W1 · X1 · W4 · X4 · W7 · X7 을 넣는다.
