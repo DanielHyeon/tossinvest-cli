@@ -35,7 +35,7 @@
 
 ## 5. 종결
 
-- [ ] 5.1 착지 기록(필요 시) → 완료 게이트 → archive(`--skip-specs`) → Story 경로 · PM sync → `openspec validate --all` → push. Manager main 병합.
+- [x] 5.1 착지 기록(필요 시) → 완료 게이트 → archive(`--skip-specs`) → Story 경로 · PM sync → `openspec validate --all` → push. Manager main 병합. — 착지 기록 불가(번들 0) · 병합 `154d220e5`(origin/main c8d5f7908, 충돌 3 = PM registry · generated 2) · base 재고정 `60bdc938b`(승인 `a16c522dd`) · ⑤ required 0 · rc 0 · 게이트 · archive 는 이 체크 뒤 커밋에 기록.
   - 2026-12-05 Manager 승인 base 재고정 `8d49705f9` → `c8d5f7908`(WORKFLOW 「사람 승인 base 재고정」): 착지 기록 불가(`revision: current` 번들 0) · 병합 `154d220e5` 뒤 ⑤ required 3(a226 착지 몫 externalBuyLog · givebackFailed · a225OpsQueries) rc 1. 귀속 실측(종결 에이전트 · Manager 독립): 자기 Go 커밋 2 는 `_harness/` 새 파일뿐, 디렉터리 밖 `.go` 0 — 근거 `review.md` 「Manager 승인 — base 재고정」.
 - [x] 5.2 `/home/daniel/a227-gortex` 처분은 사용자 결정 뒤(채택이면 유지, 아니면 삭제 — 삭제는 승인 뒤). — 2026-12-05 사용자 「1번으로 진행해, 디렉터리 삭제도 승인」(CGC 무대체 은퇴): 삭제함(rc 0, 4.1 GB). 재계산 입력이 사라져 재현 불가 — `report.md` 「사용자 결정 … CGC 무대체 은퇴」.
 

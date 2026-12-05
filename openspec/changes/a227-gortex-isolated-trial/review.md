@@ -1,5 +1,7 @@
 # a227 Review
 
+- **Function Logic Map: not-applicable** — 기존 Go 함수 본문 변경 0(생산 · 시험 모두). a227 의 Go 는 change 디렉터리 `analysis/_harness/` 의 새 파일뿐(`go test ./...` 밖). 재고정 base `c8d5f7908` 에서 gate ⑤ `check_analysis.py` 실측 「required 0 function(s) — judged at HEAD 60bdc938b923」.
+
 ## Freeze r1 (2026-12-05, 원문 `analysis/review/freeze-r1.md`)
 
 판정 BLOCKER 1 · P1 2 · P2 5 · P3 7.
