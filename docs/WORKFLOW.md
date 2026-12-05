@@ -423,8 +423,9 @@ StockOS와 동일하게 CodeGraph는 현재 코드 구조의 **hard evidence**�
   이 호스트에서 CGC 0.6.13 색인 1 회 2:18:38 · RSS ≈ 27.3 GB, 판정 칸 재현율 CGC 0.907 < CodeGraph 1.6.7 0.984,
   2026-12-02 부터 공유 DB 고장으로 미가동(유효 포착 2/56).
 - 호스트의 cgc 설치 · `~/.codegraphcontext` · redis 는 다른 프로젝트와 공유하므로 TossOS 에이전트는 건드리지 않는다
-  (정리는 사람 결정). a228 이전 코드를 가진 연결 worktree 는 `TOSSOS_CGC_ENABLED=1` 이면 여전히 cgc 를 부르므로
-  그 플래그를 켜지 않는다.
+  (정리는 사람 결정). a212 이전 코드를 가진 worktree 는 플래그와 무관하게(저장 훅 · post-commit 의
+  `codegraphcontext update`, `make sdd-sync` 의 stats 실패 시 `index .`), a212~a227 코드는 `TOSSOS_CGC_ENABLED=1` 일 때
+  cgc 를 부른다 — 그런 worktree 에서 작업하려면 origin/main 을 merge 하거나 정리한다(정리는 사람 결정).
 - 옛 change 의 CGC 산출물(`codegraphcontext-context.md`)과 `not-applicable: CGC 미가동` 줄은 이력으로 둔다.
   a228 뒤 change 는 CGC 몫의 사유 줄을 남기지 않는다.
 

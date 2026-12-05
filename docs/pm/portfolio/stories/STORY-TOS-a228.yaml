@@ -13,7 +13,7 @@
     "record": "openspec/changes/a228-retire-codegraphcontext/proposal.md"
   },
   "acceptance": [
-    "정본 지시 · 문서 · 도구 · Makefile · 훅 · CI · scripts · openspec/specs 의 codegraphcontext · cgc · TOSSOS_CGC_ENABLED 잔여는 WORKFLOW 「CodeGraphContext 은퇴」 절 · check_agent_config_sync.py 금지 목록 한 줄 · 「부르지 않음」 시험뿐이다(analysis/residue.txt).",
+    "정본 지시 · 문서 · 도구 · Makefile · 훅 · CI · scripts · openspec/specs 의 codegraphcontext · cgc · TOSSOS_CGC_ENABLED 잔여는 WORKFLOW 「CodeGraphContext 은퇴」 절 · check_agent_config_sync.py 금지 목록 한 줄 · 「부르지 않음」 시험 · openspec/specs/sdd-workflow/spec.md 의 줄(archive 전에는 delta 가 MODIFIED · REMOVED 로 바꿀 블록 안만, archive 뒤에는 ADDED 「CodeGraphContext 는 TossOS SDD 에서 은퇴했다」 블록만)뿐이다(analysis/residue.txt).",
     "TOSSOS_CGC_ENABLED 미설정 · 1 둘 다에서 sdd_sync.sync(full 포함) · refresh_indexes.refresh 가 codegraphcontext 를 하나도 실행하지 않고 sync 출력 · failures · successes 에 CGC 가 없다(시험).",
     "sdd_doctor 결과에 codegraphcontext 키가 없고 check_index_freshness 가 CGC 경고를 내지 않는다(codegraph hard 판정 시험 불변).",
     "tools/sdd · tools/sdd-history discover · tools.sdd.test_workflow_contract · check_agent_config_sync.py rc 0, openspec validate --strict 통과.",

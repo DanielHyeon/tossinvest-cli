@@ -3,8 +3,10 @@ from __future__ import annotations
 import contextlib
 import io
 import os
+import re
 import subprocess
 import unittest
+from pathlib import Path
 from unittest import mock
 
 import sdd_sync
@@ -91,6 +93,35 @@ class CodeGraphContextRetiredTest(unittest.TestCase):
         self.assertEqual(failures, ["codegraph missing"])
         self.assertEqual(commands, [])
         self.assertEqual(recorded, set())
+
+
+class CodeGraphContextAbsentFromSourceTest(unittest.TestCase):
+    """a228: 은퇴한 CGC 는 색인 · 점검 도구 원문(주석 포함)에 한 글자도 남지 않아야 함.
+
+    행동 시험은 mock 한 호출 경로(subprocess.run · run · run_command)와 시험이 켠 환경 갈래만 봄.
+    `subprocess.Popen` 처럼 mock 밖으로 나가는 호출, 시험이 끈 갈래(TOSSOS_CONTEXT_GRAPH_SYNC) 안의 호출,
+    doctor 의 다른 키 이름(`cgc`)으로 되살린 탐침은 행동 시험을 통과함 — 그래서 원문 토큰을 직접 셈.
+    """
+
+    ROOT = Path(__file__).resolve().parents[2]
+    SOURCES = (
+        "tools/sdd/sdd_sync.py",
+        "tools/sdd-history/refresh_indexes.py",
+        "tools/sdd/sdd_doctor.py",
+        "tools/sdd/check_index_freshness.py",
+    )
+    TOKEN = re.compile(r"codegraphcontext|\bcgc\b", re.IGNORECASE)
+
+    def test_index_and_doctor_sources_name_no_codegraphcontext(self) -> None:
+        for relative in self.SOURCES:
+            with self.subTest(source=relative):
+                text = (self.ROOT / relative).read_text(encoding="utf-8")
+                hits = [
+                    f"{number}: {line.strip()}"
+                    for number, line in enumerate(text.splitlines(), 1)
+                    if self.TOKEN.search(line)
+                ]
+                self.assertEqual(hits, [], f"{relative} 에 은퇴한 CGC 토큰이 남았음")
 
 
 if __name__ == "__main__":

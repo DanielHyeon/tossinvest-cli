@@ -14,7 +14,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 STATE = ROOT / ".sdd" / "index-state.json"
 HARD_INDEX = "codegraph"
-# HARD_INDEX 밖의 옛 index-state 기록(a214 · a228 이전 색인 등)은 읽지 않음.
 
 
 def repository_fingerprint(root: Path = ROOT) -> str:
@@ -108,6 +107,7 @@ def check(root: Path = ROOT, state_path: Path | None = None) -> list[str]:
     state = load_state(path).get("indexes", {})
     current = repository_fingerprint(root)
     errors: list[str] = []
+    # HARD_INDEX 기록만 판정함 — 그 밖의 옛 기록(a214 · a228 이전 색인 등)은 남아 있어도 읽지 않음.
     hard = state.get(HARD_INDEX, {})
     if hard.get("fingerprint") != current:
         errors.append("CodeGraph hard-evidence index is missing or stale; run `make sdd-sync`")
