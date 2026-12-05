@@ -69,7 +69,7 @@ def main():
     cache.mkdir(parents=True, exist_ok=True)
     try:
         arc = subprocess.run(["git", "-C", str(root), "archive", "HEAD", "go.mod", "go.sum", "cmd", "internal", "tools",
-                              "docs/migration/openapi.latest.json"]  # rig mock 이 랭킹 계약을 이 스냅숏에서 읽음,
+                              "docs/migration/openapi.latest.json"],  # rig mock 이 랭킹 계약을 이 스냅숏에서 읽음
                              check=True, stdout=subprocess.PIPE).stdout
         subprocess.run(["tar", "-x", "-C", str(base)], input=arc, check=True)
         print(f"기준 HEAD {head}, 사본 {base}")
