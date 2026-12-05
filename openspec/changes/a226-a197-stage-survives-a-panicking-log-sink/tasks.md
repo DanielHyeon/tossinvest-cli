@@ -12,8 +12,8 @@
 - [ ] 1.2 Story `STORY-TOS-a226`(FEAT-TOS-009) 등록, registry · FEAT, tracker 재생성.
 - [ ] 1.3 편집 표면: `externalBuyLog` · `givebackFailed` 와 호출 자리 전수(AST), 깨질 시험 목록, census 영향(a129 · a197 · a218 시험).
 - [ ] 1.4 FLM/BTM pre-edit 번들(`externalBuyLog` · `givebackFailed` — gate ⑤).
-- [ ] 1.5 `openspec validate --strict`, proposal-freeze 적대 리뷰(최대 2회) — `review.md`.
-- [ ] 1.6 Manager freeze.
+- [x] 1.5 `openspec validate --strict`, proposal-freeze 적대 리뷰(최대 2회) — `review.md`. r1: BLOCKER 0 · P1 1 · P2 3 · P3 7 → design v2. r2(최종): BLOCKER 0 · P1 0 · P2 1 · P3 3 → 문구 · 시험 모드.
+- [x] 1.6 Manager freeze(2026-12-05, r2 처분 뒤 — `review.md` 끝).
 
 ## 2. Pre-Edit
 
@@ -21,13 +21,13 @@
 
 ## 3. RED → GREEN
 
-- [ ] 3.1 RED: design 시험 1~8 — 탐침 `a226_evidence_probe_test.go` 를 정식 시험으로 뒤집고, 탐침 (e)(a090, 범위 밖)는 스위트에서 뺌. 실패 원문 `analysis/tdd/red.txt`(대조 · 회귀 시험은 이유 표시).
+- [ ] 3.1 RED: design 시험 1~8(1 · 5 는 두 모드, 3 · 4 는 계속 패닉 싱크) — 탐침 `a226_evidence_probe_test.go` 를 정식 시험으로 뒤집고, 탐침 (e)(a090, 범위 밖)는 스위트에서 뺌. 실패 원문 `analysis/tdd/red.txt`(대조 · 회귀 시험은 이유 표시).
 - [ ] 3.2 GREEN: `externalBuyLog` · `givebackFailed` 의 쓰기 회수(design D1 · D2 · D3), 한글 주석.
 - [ ] 3.3 편집 뒤 번들 재생성, 영향 패키지 시험(추이 의존 · census 포함, 무태그 · `-tags tossos_testseams`).
 
 ## 4. 검증
 
-- [ ] 4.1 변이 원장 M1~M6(+ FLM 이 찾은 분기), 사본에서, 무변이 대조군 GREEN.
+- [ ] 4.1 변이 원장 M1~M7 · M5′ · M9(+ FLM 이 찾은 분기), 사본에서, 무변이 대조군 GREEN.
 - [ ] 4.2 선택 시험 · `make lint` · `make test-seams` 해당 · strict · check_analysis.
 - [ ] 4.3 구현 적대 리뷰 → gstack review.
 - [ ] 4.4 Manager 독립 검증.
