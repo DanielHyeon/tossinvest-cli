@@ -1101,6 +1101,10 @@ def d2_compare_self_test():
         legacy_new_rev = put(os.path.join(tmp, "legacy-new-rev"),
                              legacy_rows + [row("L5", old_at, "L5", 0.9, "l5", rev="a128-s5"),
                                             row("L6", old_at, "L6", 0.9, "l6", rev="a128-s5")], legacy_states)
+        # 빈 문자열 · 옛 이름 밖 판본(a128-s4)도 알려진 판본이 아님 — 집합에 잘못 들어가면 걸리게(적대 리뷰 1차 G-d)
+        legacy_odd_revs = put(os.path.join(tmp, "legacy-odd-revs"),
+                              legacy_rows + [{**row("L8", old_at, "L8", 0.9, "l8", rev=None), "state_rev": ""},   # row() 는 빈 판본을 빼므로 직접 넣음
+                                             row("L9", old_at, "L9", 0.9, "l9", rev="a128-s4")], legacy_states)
         legacy_new_rev_j1 = put(os.path.join(tmp, "legacy-new-rev-j1"),
                                 legacy_rows + [row("L7", old_at, "L7", 0.9, "l7", rev="a128-s5", q="j1_up_within_horizon")],
                                 legacy_states)
@@ -1217,6 +1221,8 @@ def d2_compare_self_test():
                 for w in ("'a128-s5' 2행", legacy_new_rev[0]):
                     assert w in res, (argv, w, res)
                 assert text == "", (argv, "종료 전에 출력함", text)
+            res, text = run(["--window", "in-sample"], leg=legacy_odd_revs)
+            assert isinstance(res, str) and "'' 1행" in res and "'a128-s4' 1행" in res and text == "", (res, text)
 
         def l_legacy_known_revs_and_j1_do_not_stop():
             res, text = run(["--d2"], leg=legacy_new_rev_j1)

@@ -1,0 +1,155 @@
+# a232 적대 리뷰 1차 RED — 생산 코드 = f1d028871(current 판본만으로 나눔) + 새 · 고친 시험. 2026-12-05T22:28:50Z
+
+$ go test ./tools/a128-jev-shadow-probe/ -run TestA232 -count=1 -v
+=== RUN   TestA232SingleStateRevOutputIsUnchanged
+--- PASS: TestA232SingleStateRevOutputIsUnchanged (0.00s)
+=== RUN   TestA232ProfileComparisonSplitsByStateRev
+    a232_state_rev_split_test.go:97: revs ["a128-s5" "a128-s3" "a128-s3" "a128-s3"] (render 0): split output wrong:
+        # Input profile comparison
+        
+        Paired question rows: split by current state_rev below (no total); unpaired: 1; duplicate groups: 1.
+        Invalid judgment rows: 1; invalid failure sources: 0.
+        Observations with both requests failed: 0; one failed: 0.
+        current: judgments 7; realized 1; label gaps 0; pending 6; failed requests 0.
+        initial: judgments 4; realized 0; label gaps 1; pending 3; failed requests 0.
+        
+        ## current state_rev "a128-s3"
+        
+        Paired question rows: 2.
+        J2 mean initial-current: -0.100000; threshold 0.6 crossings: 0 / 1.
+        
+        ## current state_rev "a128-s5"
+        
+        Paired question rows: 1.
+        J2 mean initial-current: 0.020000; threshold 0.6 crossings: 1 / 1.
+        
+        want:
+        # Input profile comparison
+        
+        Paired question rows: split by current state_rev below (no total); unpaired: 1; duplicate groups: 1.
+        Invalid judgment rows: 1; invalid failure sources: 0.
+        Observations with both requests failed: 0; one failed: 0.
+        current: judgments 7; realized 1; label gaps 0; pending 6; failed requests 0.
+        initial: judgments 4; realized 0; label gaps 1; pending 3; failed requests 0.
+        
+        ## current state_rev "a128-s3", initial state_rev "initial-fields-v1"
+        
+        Paired question rows: 2.
+        J2 mean initial-current: -0.100000; threshold 0.6 crossings: 0 / 1.
+        
+        ## current state_rev "a128-s5", initial state_rev "initial-fields-v1"
+        
+        Paired question rows: 1.
+        J2 mean initial-current: 0.020000; threshold 0.6 crossings: 1 / 1.
+--- FAIL: TestA232ProfileComparisonSplitsByStateRev (0.00s)
+=== RUN   TestA232ProfileComparisonSplitsByInitialStateRev
+    a232_state_rev_split_test.go:113: initial v1 · v2 (render 0): split output wrong:
+        # Input profile comparison
+        
+        Paired question rows: 3; unpaired: 1; duplicate groups: 1.
+        Invalid judgment rows: 1; invalid failure sources: 0.
+        Observations with both requests failed: 0; one failed: 0.
+        current: judgments 7; realized 1; label gaps 0; pending 6; failed requests 0.
+        initial: judgments 4; realized 0; label gaps 1; pending 3; failed requests 0.
+        J2 mean initial-current: -0.040000; threshold 0.6 crossings: 1 / 2.
+        
+        want:
+        # Input profile comparison
+        
+        Paired question rows: split by current state_rev below (no total); unpaired: 1; duplicate groups: 1.
+        Invalid judgment rows: 1; invalid failure sources: 0.
+        Observations with both requests failed: 0; one failed: 0.
+        current: judgments 7; realized 1; label gaps 0; pending 6; failed requests 0.
+        initial: judgments 4; realized 0; label gaps 1; pending 3; failed requests 0.
+        
+        ## current state_rev "a128-s5", initial state_rev "initial-fields-v1"
+        
+        Paired question rows: 2.
+        J2 mean initial-current: 0.020000; threshold 0.6 crossings: 1 / 1.
+        
+        ## current state_rev "a128-s5", initial state_rev "initial-fields-v2"
+        
+        Paired question rows: 1.
+        J2 mean initial-current: -0.100000; threshold 0.6 crossings: 0 / 1.
+--- FAIL: TestA232ProfileComparisonSplitsByInitialStateRev (0.00s)
+=== RUN   TestA232ZeroPairOutputIsUnchanged
+--- PASS: TestA232ZeroPairOutputIsUnchanged (0.00s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a128-jev-shadow-probe	0.004s
+FAIL
+rc=1
+
+$ python3 -m unittest test_profile_eval_state_rev -v  (cwd tools/a128-jev-shadow-probe)
+test_absent_state_rev_is_its_own_block (test_profile_eval_state_rev.StateRevSplitTest.test_absent_state_rev_is_its_own_block) ... FAIL
+test_blocks_are_sorted_whatever_the_insertion_order (test_profile_eval_state_rev.StateRevSplitTest.test_blocks_are_sorted_whatever_the_insertion_order) ... FAIL
+test_initial_state_revs_are_reported_apart (test_profile_eval_state_rev.StateRevSplitTest.test_initial_state_revs_are_reported_apart) ... FAIL
+test_single_state_rev_result_is_unchanged (test_profile_eval_state_rev.StateRevSplitTest.test_single_state_rev_result_is_unchanged) ... ok
+test_two_state_revs_are_reported_apart_without_a_total (test_profile_eval_state_rev.StateRevSplitTest.test_two_state_revs_are_reported_apart_without_a_total) ... FAIL
+
+======================================================================
+FAIL: test_absent_state_rev_is_its_own_block (test_profile_eval_state_rev.StateRevSplitTest.test_absent_state_rev_is_its_own_block)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/daniel/tossos-work/a232/tools/a128-jev-shadow-probe/test_profile_eval_state_rev.py", line 78, in test_absent_state_rev_is_its_own_block
+    self.assertEqual(list(got["by_state_rev"]), ["|initial-fields-v1", S3])
+AssertionError: Lists differ: ['', 'a128-s3'] != ['|initial-fields-v1', 'a128-s3|initial-fields-v1']
+
+First differing element 0:
+''
+'|initial-fields-v1'
+
+- ['', 'a128-s3']
++ ['|initial-fields-v1', 'a128-s3|initial-fields-v1']
+
+======================================================================
+FAIL: test_blocks_are_sorted_whatever_the_insertion_order (test_profile_eval_state_rev.StateRevSplitTest.test_blocks_are_sorted_whatever_the_insertion_order)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/daniel/tossos-work/a232/tools/a128-jev-shadow-probe/test_profile_eval_state_rev.py", line 83, in test_blocks_are_sorted_whatever_the_insertion_order
+    self.assertEqual(list(got["by_state_rev"]), [S3, S5])
+AssertionError: Lists differ: ['a128-s3', 'a128-s5'] != ['a128-s3|initial-fields-v1', 'a128-s5|initial-fields-v1']
+
+First differing element 0:
+'a128-s3'
+'a128-s3|initial-fields-v1'
+
+- ['a128-s3', 'a128-s5']
++ ['a128-s3|initial-fields-v1', 'a128-s5|initial-fields-v1']
+
+======================================================================
+FAIL: test_initial_state_revs_are_reported_apart (test_profile_eval_state_rev.StateRevSplitTest.test_initial_state_revs_are_reported_apart)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/daniel/tossos-work/a232/tools/a128-jev-shadow-probe/test_profile_eval_state_rev.py", line 88, in test_initial_state_revs_are_reported_apart
+    self.assertEqual(set(got) - {"by_state_rev"}, LEDGER_LEVEL, got)
+AssertionError: Items in the first set but not the second:
+'price_missing'
+'paired_stockdays'
+'us_selection_rule'
+'us_entry_time_difference_stockdays'
+'groups' : {'us_selection_rule': 'first flagged observation per profile, otherwise first paired observation; same-observation labels are shared', 'us_entry_time_difference_stockdays': 0, 'paired_stockdays': 2, 'price_missing': {}, 'groups': {'KR/current/signal/미분류': {'stockdays': 1, 'dates': 1, 'gross_date_equal': 0.10000000000000009, 'net_date_equal': 0.09500000000000008, 'gross_stockday_equal': 0.10000000000000009, 'net_stockday_equal': 0.09500000000000008}, 'KR/initial/signal/미분류': {'stockdays': 1, 'dates': 1, 'gross_date_equal': 0.10000000000000009, 'net_date_equal': 0.09500000000000008, 'gross_stockday_equal': 0.10000000000000009, 'net_stockday_equal': 0.09500000000000008}, 'US/current/signal/미분류': {'stockdays': 1, 'dates': 1, 'gross_date_equal': 0.01, 'net_date_equal': -0.011000000000000001, 'gross_stockday_equal': 0.01, 'net_stockday_equal': -0.011000000000000001}, 'US/initial/non-signal/미분류': {'stockdays': 1, 'dates': 1, 'gross_date_equal': 0.01, 'net_date_equal': -0.011000000000000001, 'gross_stockday_equal': 0.01, 'net_stockday_equal': -0.011000000000000001}}, 'rejected_pair_groups': 0, 'invalid_rows': 0, 'missing_source_states': 0, 'unreadable_states': 0}
+
+======================================================================
+FAIL: test_two_state_revs_are_reported_apart_without_a_total (test_profile_eval_state_rev.StateRevSplitTest.test_two_state_revs_are_reported_apart_without_a_total)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/daniel/tossos-work/a232/tools/a128-jev-shadow-probe/test_profile_eval_state_rev.py", line 68, in test_two_state_revs_are_reported_apart_without_a_total
+    self.assertEqual(list(blocks), [S3, S5])
+AssertionError: Lists differ: ['a128-s3', 'a128-s5'] != ['a128-s3|initial-fields-v1', 'a128-s5|initial-fields-v1']
+
+First differing element 0:
+'a128-s3'
+'a128-s3|initial-fields-v1'
+
+- ['a128-s3', 'a128-s5']
++ ['a128-s3|initial-fields-v1', 'a128-s5|initial-fields-v1']
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.006s
+
+FAILED (failures=4)
+rc=1
+
+$ prereg_eval.py --self-test  (G-d 단언 추가 — 가드가 이미 있으므로 PASS 가 기대값)
+self-test OK
+rc=0

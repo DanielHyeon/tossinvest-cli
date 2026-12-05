@@ -1,0 +1,18 @@
+package main
+
+import (
+	"os"
+	"testing"
+)
+
+func TestDumpZeroPairBase(t *testing.T) {
+	full := a232Rows("a128-s3", "a128-s3", "a128-s3", "a128-s3")
+	var only []judgmentRow
+	for _, r := range full.Judgments {
+		if r.ID == "z1" || r.ID == "v1" || r.ID == "v2" || r.ID == "v3" || r.ID == "bad" {
+			only = append(only, r)
+		}
+	}
+	os.WriteFile(os.Getenv("DUMP")+".empty", []byte(renderProfileComparison(ledgerContents{})), 0o644)
+	os.WriteFile(os.Getenv("DUMP")+".unpaired", []byte(renderProfileComparison(ledgerContents{Judgments: only, Labels: map[string]labelRow{}})), 0o644)
+}
