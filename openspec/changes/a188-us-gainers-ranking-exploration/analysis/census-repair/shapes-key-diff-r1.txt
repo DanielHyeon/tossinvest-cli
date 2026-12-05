@@ -1,0 +1,34 @@
+# a188 r1 census 고정값 재갱신 — 키별 비교 원문, HEAD d6af84d07 대 작업 트리, 2026-12-06T06:14:31+09:00
+# 같은 키 하나(1차 갱신 90055f81e). 기존 값이 f10af551f 의 main.go 에서 뽑은 값과 정확히 1회 일치함을 단언한 뒤 바꿈(shapejson.go.txt).
+## git diff --numstat
+1	1	internal/accountbudgetruntime/testdata/a166-wiring/shapes.json
+## 키별 비교
+shapes.json: keys HEAD 90 now 90, added [], removed [], changed ['tools/a128-jev-shadow-probe/main.go||runCommandWithOptions'], unchanged 89
+sites.json: entries HEAD 120 now 120, identical True
+## 바뀐 키의 값 차이(디코드한 함수 본문, HEAD → 작업 트리)
+--- HEAD
++++ worktree
+@@ -20,3 +20,3 @@
+ 	ranking := flags.String("ranking", defaultRanking,
+-		`official ranking to sample from: "MARKET_TRADING_AMOUNT" (default) or "TOP_GAINERS"; a non-default ranking is a separate selection rule`)
++		"official ranking to sample from: "+rankingChoices()+"; a non-default ranking is a separate selection rule and needs --out")
+ 	if err := flags.Parse(args); err != nil {
+@@ -47,6 +47,5 @@
+ 
+-	if err := validateRanking(*ranking); err != nil {
++	if err := setRanking(*ranking, explicitOut); err != nil {
+ 		return err
+ 	}
+-	rankingType = *ranking
+ 
+@@ -131,5 +130,5 @@
+ 	p.restorePending(existing)
+-	p.logf("ledger %s · markets %v · model %s · interval %s · pool %d random of top %d within the order cap (%s) · "+
++	p.logf("ledger %s · markets %v · model %s · interval %s · pool %d random of %s %d (%s, duration %s) within the order cap (%s) · "+
+ 		"finalists %d by J1 after excluding J2 ≥ %.1f · rule %s · horizon %dm · restored %d pending",
+-		ledgerDir, markets, judge.model, *interval, *pool, rankingFetch, configFile,
++		ledgerDir, markets, judge.model, *interval, *pool, rankings[rankingType].word, rankingFetch, rankingType, rankingDuration, configFile,
+ 		*top, redFlagExclusionP, selectionRuleFor(*top, *pool), *horizon, p.pendingCount())
+
+## sites.json 바이트 비교
+sites.json 무변경(git diff --quiet rc 0)

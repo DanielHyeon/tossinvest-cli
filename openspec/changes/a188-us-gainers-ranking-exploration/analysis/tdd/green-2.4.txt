@@ -1,0 +1,29 @@
+# a188 2.4 GREEN — 2026-12-06T06:15:59+09:00, HEAD d6af84d07 + 작업 트리(ranking.go: TOP_GAINERS 1d · setRanking --out 검사, shapes.json 같은 키 재갱신)
+# 명령: go test -count=1 -run 'TestA188|TestSelectionSeedReproduces' -v ./tools/a128-jev-shadow-probe/  (rtk proxy)
+=== RUN   TestA188RankingContractIsReadFromTheSnapshot
+--- PASS: TestA188RankingContractIsReadFromTheSnapshot (0.00s)
+=== RUN   TestA188RankingTableFitsTheContract
+--- PASS: TestA188RankingTableFitsTheContract (0.00s)
+=== RUN   TestA188RigRefusesTheForbiddenRankingDuration
+--- PASS: TestA188RigRefusesTheForbiddenRankingDuration (0.01s)
+=== RUN   TestA188DefaultCycleBytesUnchanged
+--- PASS: TestA188DefaultCycleBytesUnchanged (0.13s)
+=== RUN   TestA188SelectionRuleNames
+--- PASS: TestA188SelectionRuleNames (0.00s)
+=== RUN   TestA188GainersCycleIsASeparateLot
+--- PASS: TestA188GainersCycleIsASeparateLot (0.06s)
+=== RUN   TestA188DefaultCycleWithPool45KeepsTheA184Name
+--- PASS: TestA188DefaultCycleWithPool45KeepsTheA184Name (0.06s)
+=== RUN   TestA188RunSetsTheRankingBeforeCredentials
+--- PASS: TestA188RunSetsTheRankingBeforeCredentials (0.00s)
+=== RUN   TestA188NonDefaultRankingNeedsAnExplicitOut
+--- PASS: TestA188NonDefaultRankingNeedsAnExplicitOut (0.00s)
+=== RUN   TestA188UnknownRankingIsRefusedBeforeAnyRequest
+--- PASS: TestA188UnknownRankingIsRefusedBeforeAnyRequest (0.00s)
+=== RUN   TestSelectionSeedReproduces
+=== PAUSE TestSelectionSeedReproduces
+=== CONT  TestSelectionSeedReproduces
+--- PASS: TestSelectionSeedReproduces (1.21s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a128-jev-shadow-probe	1.479s
+# rc=0

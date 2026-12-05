@@ -19,7 +19,8 @@ type rankingSpec struct {
 // 기본 순위는 옛 이름 「top」과 realtime 을 그대로 씀 — a184 2판이 그 이름을 고정값과 대조하므로 바꾸면 그날 정지함.
 var rankings = map[string]rankingSpec{
 	defaultRanking: {word: "top", duration: "realtime"},
-	"TOP_GAINERS":  {word: "gainers", duration: "realtime"},
+	// 급상승은 realtime 을 공식 API 가 400 으로 거절함(스냅숏 /api/v1/rankings 설명) — 1d 를 씀(design D2').
+	"TOP_GAINERS": {word: "gainers", duration: "1d"},
 }
 
 // rankingType·rankingDuration 은 판단 종목을 뽑는 공식 순위와 그 기간 — 기동 때 setRanking 이 한 번만 정함(design D1).
@@ -51,6 +52,10 @@ func setRanking(name string, explicitOut bool) error {
 	spec, ok := rankings[name]
 	if !ok {
 		return fmt.Errorf("--ranking must be %s, got %q", rankingChoices(), name)
+	}
+	// 기본이 아닌 순위는 다른 로트 — 프로필 기본 원장에 섞이면 a184 가 정지하고 재기동 때 상대 로트 행까지 라벨될 수 있음(D6).
+	if name != defaultRanking && !explicitOut {
+		return fmt.Errorf("--ranking %s writes a separate lot; pass --out with a ledger directory of its own", name)
 	}
 	rankingType, rankingDuration = name, spec.duration
 	return nil
