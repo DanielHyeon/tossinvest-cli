@@ -456,16 +456,19 @@ archive와 PM sync, 검증된 memory 승격 순서로 수행해야 한다(MUST).
 TossOS SDD 는 CodeGraphContext 를 쓰지 않아야 한다(MUST NOT) — 2026-12-05 사용자 결정(a227 「CGC 무대체 은퇴」).
 Full SDD 단계와 권위 계층에 CodeGraphContext 단계는 없고, change 는 그 몫으로 산출물이나 `not-applicable` 줄을 남기지 않는다.
 TossOS 도구(`make sdd-sync`, 저장 훅 · post-commit 색인 갱신, `make sdd-doctor`, `make sdd-check`)는 환경 변수와 무관하게
-`codegraphcontext` 를 실행 · 탐침해서는 안 되고(MUST NOT), CodeGraphContext 를 실패 · 경고 · 신선도 기록에 넣어서는 안 된다(MUST NOT).
-호스트에 설치된 cgc 와 공유 DB 는 다른 프로젝트 몫이라 TossOS 가 바꾸지 않는다.
+`codegraphcontext` 를 실행 · 탐침해서는 안 되고(MUST NOT), CodeGraphContext 를 실패 · 경고에 넣거나 신선도를 새로 기록해서는 안 된다(MUST NOT).
 
 #### Scenario: 색인 갱신
 - **WHEN** `TOSSOS_CGC_ENABLED` 가 `1` 이든 아니든 `make sdd-sync`(`--full` 포함)나 저장 훅 · post-commit 의 색인 갱신이 돌면
-- **THEN** `codegraphcontext` 명령은 하나도 실행되지 않고, 출력 · 실패 목록 · `.sdd/index-state.json` 에 CodeGraphContext 가 나타나지 않는다
+- **THEN** `codegraphcontext` 명령은 하나도 실행되지 않고, 출력 · 실패 목록에 CodeGraphContext 가 나타나지 않으며 `.sdd/index-state.json` 에 CodeGraphContext 신선도를 새로 쓰지 않는다
 
 #### Scenario: 도구 점검과 신선도 검사
 - **WHEN** `make sdd-doctor` 나 `make sdd-check` 를 실행하면
 - **THEN** CodeGraphContext 항목 · 탐침 · advisory 경고가 없고, `codegraphcontext` CLI 설치 여부가 결과를 바꾸지 않는다
+
+#### Scenario: 남아 있는 옛 신선도 기록
+- **WHEN** `.sdd/index-state.json` 에 a228 이전에 쓴 CodeGraphContext 기록이 남아 있으면
+- **THEN** `make sdd-check` 는 그 기록을 판정에 읽지 않고, 그것 때문에 오류도 경고도 내지 않는다
 
 ## REMOVED Requirements
 
