@@ -9,14 +9,14 @@
 - [x] 1.1 증거(`analysis/evidence.md`, 설치 0).
 - [x] 1.1b Manager OpenSpec(proposal · design · tasks, `skip_specs: true` — 생산 diff 0 · 계약 변경 0).
 - [ ] 1.2 Story `STORY-TOS-a227`(FEAT-TOS-001, 도구 선례 a202 · a212) 등록, tracker 재생성 + `--check`.
-- [ ] 1.3 Manager freeze(경량 적대 리뷰 1회 — 측정 설계 D3 ~ D7).
+- [ ] 1.3 Manager freeze — r1: BLOCKER 1 · P1 2 · P2 5 · P3 7 → design v2. r2(최종) 뒤 freeze.
 
 ## 2. 격리 설치
 
 - [ ] 2.1 사전 측정(증거 3-0) → `analysis/install/pre.txt`.
 - [ ] 2.2 다운로드 · 체크섬 두 출처 대조 · `tar -t` 확인 · 설치(증거 3-1, cosign 없음 — 「서명 검증 안 함」 기록).
-- [ ] 2.3 측정 사본(design D1 `git archive`), 래퍼 · config(증거 3-3 · 3-4), 래퍼 안 `go list -deps ./...` 가능 여부.
-- [ ] 2.4 MCP 연기 시험(design D2) → `analysis/install/smoke.txt`.
+- [ ] 2.3 측정 사본(design D1 `git archive`), 래퍼 · config(design D1 · D2 — 증거 3-3 · 3-4 초안 대체), 래퍼 안 `go list -deps -test -export ./...`(GOCACHE 예열).
+- [ ] 2.4 격리 · 도구 단언(design D2 전 항목) → `analysis/install/smoke.txt`. 하나라도 실패하면 멈춤.
 - [ ] 2.5 사후 점검(증거 3-6 전 항목) → `analysis/install/post.txt`. 멈춤 조건 판정.
 
 ## 3. 정답 세트와 측정
