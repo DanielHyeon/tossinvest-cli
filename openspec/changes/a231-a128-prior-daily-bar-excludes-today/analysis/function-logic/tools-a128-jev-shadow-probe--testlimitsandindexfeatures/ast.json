@@ -1,0 +1,245 @@
+{
+  "file": "tools/a128-jev-shadow-probe/features_test.go",
+  "source_sha256": "e833972f77e9b0c864cddb78ec87c0ba8639ec5f7b6c2f8f011635e775b6e895",
+  "package": "main",
+  "function": "TestLimitsAndIndexFeatures",
+  "signature": "TestLimitsAndIndexFeatures(params=1, results=0)",
+  "start": {
+    "line": 151,
+    "column": 1
+  },
+  "end": {
+    "line": 176,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 154,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 159,
+        "column": 2
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "if",
+      "at": {
+        "line": 167,
+        "column": 2
+      }
+    },
+    {
+      "id": "B4",
+      "kind": "if",
+      "at": {
+        "line": 173,
+        "column": 2
+      }
+    }
+  ],
+  "returns": null,
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 152,
+        "column": 2
+      },
+      "text": "t.Parallel"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 153,
+        "column": 12
+      },
+      "text": "priceLimitFeatures"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 155,
+        "column": 3
+      },
+      "text": "t.Fatalf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 157,
+        "column": 2
+      },
+      "text": "sameFloat"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 157,
+        "column": 46
+      },
+      "text": "fp"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 158,
+        "column": 2
+      },
+      "text": "sameFloat"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 158,
+        "column": 46
+      },
+      "text": "fp"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 159,
+        "column": 5
+      },
+      "text": "priceLimitFeatures"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 160,
+        "column": 3
+      },
+      "text": "t.Fatal"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 163,
+        "column": 11
+      },
+      "text": "indexFeatures"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 166,
+        "column": 3
+      },
+      "text": "at"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 166,
+        "column": 13
+      },
+      "text": "at"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 168,
+        "column": 3
+      },
+      "text": "t.Fatalf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 170,
+        "column": 2
+      },
+      "text": "sameFloat"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 170,
+        "column": 59
+      },
+      "text": "fp"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 171,
+        "column": 2
+      },
+      "text": "sameFloat"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 171,
+        "column": 55
+      },
+      "text": "fp"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 172,
+        "column": 10
+      },
+      "text": "indexFeatures"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 172,
+        "column": 49
+      },
+      "text": "at"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 172,
+        "column": 59
+      },
+      "text": "at"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 174,
+        "column": 3
+      },
+      "text": "t.Fatalf"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 153,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 163,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 172,
+        "column": 2
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

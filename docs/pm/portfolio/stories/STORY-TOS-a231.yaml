@@ -1,0 +1,22 @@
+{
+  "id": "STORY-TOS-a231",
+  "title": "a128 프로브의 직전 일봉 경계가 오늘 세션 날짜 현지 00:00 보다 앞선 봉만 씀(오늘 부분 일봉 제외, state_rev a128-s5)",
+  "feature": "FEAT-TOS-006",
+  "intent": "active",
+  "openspec": {
+    "change_id": "a231-a128-prior-daily-bar-excludes-today",
+    "path": "openspec/changes/a231-a128-prior-daily-bar-excludes-today"
+  },
+  "found_by": {
+    "date": "2026-10-28",
+    "how": "a169 독립 리뷰가 a128 dailyFeatures 의 candle.Time.Before(open) 경계가 자기 날짜 00:00 KST 로 찍힌 오늘 부분 일봉을 직전 봉으로 넣는 것을 커밋된 KR state 영수증으로 보임(a128 issues.md §1). 사용자 2026-12-06 「이 부분 수정」.",
+    "record": "openspec/changes/a128-jev-shadow-judgment-probe/issues.md"
+  },
+  "acceptance": [
+    "KR · US 각각 오늘 세션 날짜 현지 00:00 에 찍힌 일봉은 직전 봉에서 빠지고 last_prior_bar_at 은 직전 거래일 봉이다",
+    "월요일 세션의 직전 봉은 금요일 봉이다",
+    "stateRev 가 a128-s5 로 바뀌어 옛 행과 한 로트로 섞이지 않는다",
+    "편집 전 코드에서 RED 원문, 사본 변이(경계를 open 으로 · 시간대를 UTC 로 · stateRev 되돌림)가 각각 실패, check_analysis.py rc 0",
+    "고정 바이너리 · 타이머 · 원장 · state 는 바뀌지 않는다"
+  ]
+}

@@ -216,3 +216,4 @@
 | `a227-gortex-isolated-trial` | STORY-TOS-a227 | archived |
 | `a228-retire-codegraphcontext` | STORY-TOS-a228 | archived |
 | `a229-filldetect-live-sse-waits-for-ignored` | STORY-TOS-a229 | archived |
+| `a231-a128-prior-daily-bar-excludes-today` | STORY-TOS-a231 | in_progress |

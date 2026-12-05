@@ -1,0 +1,45 @@
+tracked_state_files 13650
+KR observation_local_dates 9: 2026-10-12 2026-10-14 2026-10-15 2026-10-16 2026-10-19 2026-10-20 2026-10-21 2026-10-22 2026-10-23
+US observation_local_dates 8: 2026-10-13 2026-10-14 2026-10-15 2026-10-16 2026-10-19 2026-10-20 2026-10-21 2026-10-22
+# daily.last_prior_bar_at vs observation local date
+KR daily_absent 34
+KR same_local_date 7406
+US daily_absent 60
+US same_local_date 6150
+# local clock of last_prior_bar_at (market tz)
+KR 00:00:00 +0900 7406
+US 00:00:00 -0400 6150
+# Monday observations: weekday of last_prior_bar_at
+KR obs_mon bar_Mon same_local_date 1019
+US obs_mon bar_Mon same_local_date 990
+# index change_today_pct vs WTS major index change_pct_vs_base
+KR KOSDAQ agrees_with_wts_within_0.1pp 5070
+KR KOSDAQ differs_from_wts 900
+KR KOSDAQ not_comparable 1440
+KR KOSPI agrees_with_wts_within_0.1pp 4710
+KR KOSPI differs_from_wts 1260
+KR KOSPI not_comparable 1440
+# index agreement by observation local date
+KR 2026-10-16 KOSDAQ agrees 960
+KR 2026-10-16 KOSDAQ differs 30
+KR 2026-10-16 KOSPI agrees 870
+KR 2026-10-16 KOSPI differs 120
+KR 2026-10-19 KOSDAQ agrees 150
+KR 2026-10-19 KOSDAQ differs 870
+KR 2026-10-19 KOSPI agrees 150
+KR 2026-10-19 KOSPI differs 870
+KR 2026-10-20 KOSDAQ agrees 990
+KR 2026-10-20 KOSPI agrees 960
+KR 2026-10-20 KOSPI differs 30
+KR 2026-10-21 KOSDAQ agrees 990
+KR 2026-10-21 KOSPI agrees 930
+KR 2026-10-21 KOSPI differs 60
+KR 2026-10-22 KOSDAQ agrees 990
+KR 2026-10-22 KOSPI agrees 870
+KR 2026-10-22 KOSPI differs 120
+KR 2026-10-23 KOSDAQ agrees 990
+KR 2026-10-23 KOSPI agrees 930
+KR 2026-10-23 KOSPI differs 60
+# index defect signature: change_today_pct == 0 exactly while WTS |change| > 0.3pp
+KR 2026-10-19 Mon 09:57 KOSDAQ 30
+KR 2026-10-19 Mon 09:57 KOSPI 30

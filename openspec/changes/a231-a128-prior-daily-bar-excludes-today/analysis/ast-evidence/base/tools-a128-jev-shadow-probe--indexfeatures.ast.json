@@ -1,0 +1,224 @@
+{
+  "file": "tools/a128-jev-shadow-probe/features.go",
+  "source_sha256": "f50e63429d7cd7e244a2fea307c6be31eb10bf7597289863abfe7b7bc1bde89b",
+  "package": "main",
+  "function": "indexFeatures",
+  "signature": "indexFeatures(params=6, results=1)",
+  "start": {
+    "line": 265,
+    "column": 1
+  },
+  "end": {
+    "line": 290,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "range",
+      "at": {
+        "line": 269,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 271,
+        "column": 3
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "range",
+      "at": {
+        "line": 279,
+        "column": 2
+      }
+    },
+    {
+      "id": "B4",
+      "kind": "if",
+      "at": {
+        "line": 281,
+        "column": 3
+      }
+    },
+    {
+      "id": "B5",
+      "kind": "if",
+      "at": {
+        "line": 284,
+        "column": 3
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 289,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 270,
+        "column": 17
+      },
+      "text": "time.Parse"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 271,
+        "column": 20
+      },
+      "text": "stamp.Before"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 271,
+        "column": 42
+      },
+      "text": "stamp.After"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 275,
+        "column": 23
+      },
+      "text": "pctChange"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 276,
+        "column": 12
+      },
+      "text": "at.Add"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 280,
+        "column": 17
+      },
+      "text": "time.Parse"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 281,
+        "column": 21
+      },
+      "text": "stamp.After"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 281,
+        "column": 42
+      },
+      "text": "stamp.After"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 281,
+        "column": 65
+      },
+      "text": "stamp.Before"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 281,
+        "column": 78
+      },
+      "text": "target.Add"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 284,
+        "column": 6
+      },
+      "text": "stamp.After"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 288,
+        "column": 21
+      },
+      "text": "pctChange"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 266,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 270,
+        "column": 3
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 272,
+        "column": 4
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 275,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 276,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 280,
+        "column": 3
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 285,
+        "column": 4
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 288,
+        "column": 2
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}
