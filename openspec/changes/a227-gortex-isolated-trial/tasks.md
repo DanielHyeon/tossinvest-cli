@@ -1,0 +1,39 @@
+# a227 Tasks
+
+> 도구 시험(생산 diff 0, High-risk 아님 — 비례 원칙). 사용자 「1번 승인 Gortex」(2026-12-05): v0.64.12 다운로드 · 격리 설치 · 측정, 서명은 체크섬 두 출처만.
+> 범위: 측정 보고까지 + 완료 게이트 · archive · Manager main 병합. 채택(WORKFLOW · spec · `.mcp.json`)은 별도 change. 실주문 · 운영 config · 저널 접근 0.
+> 멈춤 조건(design D1)에 걸리면 되돌리고 Manager 에 보고. 로그는 worktree 밖(`/home/daniel/a227-gortex/log`).
+
+## 1. 계약과 증거
+
+- [x] 1.1 증거(`analysis/evidence.md`, 설치 0).
+- [x] 1.1b Manager OpenSpec(proposal · design · tasks, `skip_specs: true` — 생산 diff 0 · 계약 변경 0).
+- [ ] 1.2 Story `STORY-TOS-a227`(FEAT-TOS-001, 도구 선례 a202 · a212) 등록, tracker 재생성 + `--check`.
+- [ ] 1.3 Manager freeze(경량 적대 리뷰 1회 — 측정 설계 D3 ~ D7).
+
+## 2. 격리 설치
+
+- [ ] 2.1 사전 측정(증거 3-0) → `analysis/install/pre.txt`.
+- [ ] 2.2 다운로드 · 체크섬 두 출처 대조 · `tar -t` 확인 · 설치(증거 3-1, cosign 없음 — 「서명 검증 안 함」 기록).
+- [ ] 2.3 측정 사본(design D1 `git archive`), 래퍼 · config(증거 3-3 · 3-4), 래퍼 안 `go list -deps ./...` 가능 여부.
+- [ ] 2.4 MCP 연기 시험(design D2) → `analysis/install/smoke.txt`.
+- [ ] 2.5 사후 점검(증거 3-6 전 항목) → `analysis/install/post.txt`. 멈춤 조건 판정.
+
+## 3. 정답 세트와 측정
+
+- [ ] 3.1 하네스(`analysis/_harness/`, 표준 라이브러리만) — 정답 호출자 · 피호출자 · 구현, 두 구성, 자기 시험(작은 고정물로 각 범주 1건 이상).
+- [ ] 3.2 표본(design D4) 확정 · 커밋.
+- [ ] 3.3 Gortex 색인 2 모드(typecheck · callgraph) 질의 + 비용 측정.
+- [ ] 3.4 CodeGraph 1.6.7 질의(a227 worktree 색인, `make sdd-sync` 뒤 HEAD 일치 확인).
+- [ ] 3.5 지표(design D6) · 범주별 손 확인 → `analysis/measure/`. 측정 뒤 사후 점검 한 번 더.
+
+## 4. 보고와 검증
+
+- [ ] 4.1 `analysis/report.md`: D7 사전 등록 기준 판정, 수치(판 · SHA 표시), 위험, 사용자 결정 선택지.
+- [ ] 4.2 구현 적대 리뷰 → gstack review → Manager 독립 검증(수치 표본 재계산).
+- [ ] 4.3 변이 원장 · 다중 적대 리뷰: `not-applicable — 생산 diff 0 · 도구 시험(비례 원칙)`. 하네스 자기 시험은 3.1 로 갈음.
+
+## 5. 종결
+
+- [ ] 5.1 착지 기록(필요 시) → 완료 게이트 → archive(`--skip-specs`) → Story 경로 · PM sync → `openspec validate --all` → push. Manager main 병합.
+- [ ] 5.2 `/home/daniel/a227-gortex` 처분은 사용자 결정 뒤(채택이면 유지, 아니면 삭제 — 삭제는 승인 뒤).
