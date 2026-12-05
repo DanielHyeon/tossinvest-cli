@@ -12,6 +12,7 @@
   다시 쓰므로, 싱크가 패닉하면 처리기에서 재패닉해 `endExitOrderCycle` → `ObserveOnce` 밖으로 나간다. 운영 `ExitOrderLog` 를 무보호로 쓰는 곳은 이 함수뿐이다(census §4).
 - **a218 눌림 기록** — `givebackFailed`(`GivebackLog` = 엔진 로거)가 recover 없이 쓴다. 기록 실패 줄(본문)과 기록 패닉 회수 처리기의 줄(같은 함수) 둘 다
   `ObserveOnce` 의 마지막 defer 에서 밖으로 나간다.
+  기존 a218 요구 「그 실패 · 패닉은 판정과 발의에 영향을 주어서는 안 된다」(exit-policy 「추적 하한 이후의 눌림을 기록한다」)가 로그 싱크 패닉에서 깨져 있다 — 이 change 는 그 약속의 수리다.
 
 탐침(`analysis/probe.txt`, 무태그 · `tossos_testseams` 같음): a197 판독 실패 줄 · 판독기 없음 줄 · 빈 목록 줄, a218 기록 실패 · 기록 패닉 뒤 실패 줄 — 다섯 다
 「panic escaped ObserveOnce」. 대조 a129 주문 줄 · a225 판독 실패 줄은 같은 싱크에서 회수된다.
@@ -38,7 +39,7 @@
 
 ## Non-goals
 
-- 같은 싱크의 다른 무보호 쓰기 — a090 미관측 집계 줄(`logUnobserved`, 탐침 (e) 로 같은 결함 재현), 시세 통화 경고(`noteQuoteCurrency`), 확정 하한 0 보고(`logZeroFloor`),
+- 같은 싱크의 다른 무보호 쓰기 — 시세 통화 경고(`noteQuoteCurrency`, 판정 순회 안이라 위험 순위가 더 높음 — 다음 후보 1순위), a090 미관측 집계 줄(`logUnobserved`, 탐침 (e) 로 같은 결함 재현), 확정 하한 0 보고(`logZeroFloor`),
   엔진 로거 `c.Log` 를 넘겨받는 부품(census: 범위 밖 12 자리) — issues 로, 별도 change 후보.
 - 막힌(멈춘) 쓰기의 시한 — recover 로 닫히지 않는 별도 성질(a129 줄과 같음). `recordExternalBuyCritical` 의 알림 꺼짐 줄이 취소 결정 앞이라 막히면 취소 · 다음 주기 손절이 늦는 것도 종전 그대로(issues).
 - stderr 끊긴 파이프의 SIGPIPE 정지(recover 로 못 막음, 추정) — issues.
