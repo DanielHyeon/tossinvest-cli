@@ -77,7 +77,7 @@ T = [
      [("ops-queries.sql 위치", "활성 change 또는 archive 아래 정확히 하나", "openspec/changes(작업 트리, 시험 cwd = 패키지 디렉터리)", "0 · 2 이상이면 t.Fatalf(post)")],
      "불변식: 생산 코드 무관(시험 헬퍼). 나눈 질의 · 라벨은 파일 내용이 같으면 편집 전과 같음.",
      "- Safe edit boundary: 파일을 찾는 앞부분만. 나누기 분기 무편집.\n- High-risk impact: 없음(시험 헬퍼 — gate ⑤ 대상이라 번들).",
-     "`TestA225EvidenceOpsQueries`(호출 자리 L307 — rg; 시험 파일은 커버리지 계측 밖이라 분기별 커버리지 없음)"),
+     "`TestA225EvidenceOpsQueries`(호출 자리 base L307 · 편집 뒤 L323 — rg; 시험 파일은 커버리지 계측 밖이라 분기별 커버리지 없음)"),
 ]
 
 
