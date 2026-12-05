@@ -1,15 +1,15 @@
 # Function Logic Map: `ExitObserver.externalBuyLog`
 
-- Source: `internal/app/engine/a197_external_opposite_buy.go` (440-450)
+- Source: `internal/app/engine/a197_external_opposite_buy.go` (440-454)
 - Qualified: `ExitObserver.externalBuyLog`
-- Revision: `current` — 편집 전 판(Go 소스 = base `c7fec3694` 와 같은 바이트 — HEAD 의 Go 차이는 증거 탐침 시험 파일 하나뿐), `source_sha256` 3c2ca81b82547798…
-- AST evidence: `ast.json` — AST branches 2 · returns 2 · calls 2
+- Revision: `current` — 편집 후 판(a226 3.1 RED · 3.2 GREEN — freeze `5d8cf023d` 기준), `source_sha256` 3bc2ae004b57c487…
+- AST evidence: `ast.json` — AST branches 2 · returns 2 · calls 4
 - Risk scan: `risk-pattern-report.md`
-- 시험 대응: `analysis/harness/btm-coverage-pre.json`(분기별 커버리지 실측, `harness/btm_coverage.py pre`). 손으로 고른 대응 0.
+- 시험 대응: `analysis/harness/btm-coverage-post.json`(분기별 커버리지 실측, `harness/btm_coverage.py post`). 손으로 고른 대응 0.
 
 **역할.** a197 외부 반대 매수 치우기 단계의 결과 줄을 전용 청산 로거 `ExitOrderLog` 에 씀. 호출 자리 9(AST — `runExternalBuyStage` 처리기 L114, `handleExternalBuy` L141 · L151 · L155 · L163 · L168 · L172 · L214, `recordExternalBuyCritical` L430). 로거 nil 이면 반환(B1), warn 이면 `Warn`(B2 L446) 아니면 `Event`(L449). 편집 전에는 recover 가 없어 싱크 패닉이 호출자로 올라가고, 처리기 L114 가 같은 함수로 다시 써 재패닉 → `endExitOrderCycle` → `ObserveOnce` 밖(probe (a)(b)).
 
-**a226 편집 예정(design).** D1: 로거 nil 반환(B1) 뒤에 그 쓰기만 감싼 회수 한 줄(`defer func() { _ = recover() }()` — 선례 `writeExitOrder` · `writeSellableLine` 과 같은 모양) — 두 갈래(Warn · Event) 모두 회수 안. 함수 본문이 인자 조립과 쓰기뿐이라 함수 전체 defer 와 쓰기 헬퍼의 행동이 같음(design D1 r1 P3-3). 호출 자리 9 · 처리기(L112-116) · 호출자 본문 무편집(넓히면 판독기 · 취소 패닉을 삼킴 — M7). 분기 · 반환 · 인자 무편집.
+**a226 편집 결과(3.1 · 3.2).** 3.2: B1 반환 뒤 · 인자 조립 앞에 `defer func() { _ = recover() }()` 한 줄 + 한글 주석(a129 규칙 · 처리기 재패닉 사슬). 분기 B1 · B2 · 반환 · 인자 · 문구 무편집, 호출 자리 9 무편집.
 
 ## Inputs and invariants
 
@@ -23,23 +23,25 @@
 
 ## Branches and early returns
 
-Exact AST return positions: 442:3, 447:3
+Exact AST return positions: 442:3, 451:3
 
 | Branch | Anchor | Condition(소스 원문) | Mutation/side effect | Return/error | Required test |
 |---|---|---|---|---|---|
 | B1 | `if at 441:2` | `if o.opts.ExitOrderLog == nil {` | 원문 참조 | return(L442) | taken: `TestA197TheStageRunsWithoutTheDedicatedLogger` |
-| B2 | `if at 445:2` | `if warn {` | 원문 참조 | return(L447) | taken: `TestA197AnUnreadableRowStopsEveryCancel`, `TestA197AnIncompleteReadCancelsNothing` 외 2 |
+| B2 | `if at 449:2` | `if warn {` | 원문 참조 | return(L451) | taken: `TestA197AnUnreadableRowStopsEveryCancel`, `TestA197AnIncompleteReadCancelsNothing` 외 6 |
 
 ## Calls and live bindings
 
 | Callee | Why called | Error/timeout/retry contract | Evidence |
 |---|---|---|---|
-| `o.opts.ExitOrderLog.Warn` | 기계 열거(pre-edit) | 원문 L446 참조 | AST L446 |
-| `o.opts.ExitOrderLog.Event` | 기계 열거(pre-edit) | 원문 L449 참조 | AST L449 |
+| `<call: 함수 리터럴>` | 기계 열거(post-edit) | 원문 L447 참조 | AST L447 |
+| `recover` | 기계 열거(post-edit) | 원문 L447 참조 | AST L447 |
+| `o.opts.ExitOrderLog.Warn` | 기계 열거(post-edit) | 원문 L450 참조 | AST L450 |
+| `o.opts.ExitOrderLog.Event` | 기계 열거(post-edit) | 원문 L453 참조 | AST L453 |
 
 ## State mutations and fallbacks
 
-- 상태 변경은 위 분기 원문과 호출 표가 전부임. a226 편집 뒤(3.3) 다시 만듦.
+- 상태 변경은 위 분기 원문과 호출 표가 전부임. 편집 전 판은 git 역사의 1.4 커밋.
 
 ## Safety conclusion
 
