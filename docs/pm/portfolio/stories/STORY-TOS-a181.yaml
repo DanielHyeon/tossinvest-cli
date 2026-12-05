@@ -5,12 +5,12 @@
   "intent": "active",
   "openspec": {
     "change_id": "a181-d2-reads-compare-ledger",
-    "path": "openspec/changes/a181-d2-reads-compare-ledger"
+    "path": "openspec/changes/archive/2026-12-06-a181-d2-reads-compare-ledger"
   },
   "found_by": {
     "date": "2026-11-08",
     "how": "a179(9abcb631a)가 프로브 기본 출력을 shadow-ledger-compare 로 옮긴 뒤 prereg_eval.py --d2 가 legacy 원장만 읽어 10-30 에서 조용히 멈춘 것을 Manager 가 실측함. 사용자가 데이터 경로만 바꾸는 부록을 결정함",
-    "record": "openspec/changes/a181-d2-reads-compare-ledger/proposal.md"
+    "record": "openspec/changes/archive/2026-12-06-a181-d2-reads-compare-ledger/proposal.md"
   },
   "acceptance": [
     "--d2 는 legacy 원장·state 를 지금처럼 읽고 compare 원장의 J2 판단 중 state_rev 가 a128-s3 인 행과 그 state 를 더한다",
