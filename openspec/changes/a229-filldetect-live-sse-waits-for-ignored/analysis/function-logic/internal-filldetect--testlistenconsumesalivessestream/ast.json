@@ -1,6 +1,6 @@
 {
   "file": "internal/filldetect/hints_test.go",
-  "source_sha256": "6d8504ca22db28c0024c9b5d673fdb3ac2b1ca176dc5ea80521152a1b05c1ee7",
+  "source_sha256": "f5f13ab10c2d4cfe1add42ffc54db8465a78b925af0e0ca45be87acf1e2a3ae6",
   "package": "filldetect_test",
   "function": "TestListenConsumesALiveSSEStream",
   "signature": "TestListenConsumesALiveSSEStream(params=1, results=0)",
@@ -9,7 +9,7 @@
     "column": 1
   },
   "end": {
-    "line": 324,
+    "line": 330,
     "column": 2
   },
   "branches": [
@@ -33,7 +33,7 @@
       "id": "B3",
       "kind": "if",
       "at": {
-        "line": 321,
+        "line": 327,
         "column": 2
       }
     }
@@ -49,8 +49,8 @@
     {
       "kind": "return",
       "at": {
-        "line": 320,
-        "column": 58
+        "line": 325,
+        "column": 3
       }
     }
   ],
@@ -248,7 +248,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 320,
+        "line": 323,
         "column": 2
       },
       "text": "waitFor"
@@ -256,15 +256,15 @@
     {
       "kind": "call",
       "at": {
-        "line": 320,
-        "column": 65
+        "line": 324,
+        "column": 8
       },
       "text": "h.Stats"
     },
     {
       "kind": "call",
       "at": {
-        "line": 321,
+        "line": 327,
         "column": 5
       },
       "text": "h.Stats"
@@ -272,7 +272,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 322,
+        "line": 328,
         "column": 3
       },
       "text": "t.Fatalf"
@@ -280,7 +280,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 322,
+        "line": 328,
         "column": 57
       },
       "text": "h.Stats"
@@ -348,6 +348,13 @@
       "at": {
         "line": 318,
         "column": 14
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 324,
+        "column": 3
       }
     }
   ],

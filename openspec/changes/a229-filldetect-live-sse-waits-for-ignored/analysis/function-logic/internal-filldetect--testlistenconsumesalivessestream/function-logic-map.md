@@ -1,7 +1,7 @@
 # Function Logic Map: `TestListenConsumesALiveSSEStream`
 
 - Source: `internal/filldetect/hints_test.go` (283-324, base `56291c86b`)
-- AST evidence: `ast.json`(편집 전, revision base — `go run ./tools/logic-map`, source sha `6d8504ca…`)
+- AST evidence: `ast.json`(**편집 뒤** 재추출, revision current, 283-330, source sha `f5f13ab1…` — 편집 전 갈래는 아래 「편집 전」 표와 커밋 `8258bf00c` 의 같은 파일, sha `6d8504ca…`)
 - Risk scan: `risk-pattern-report.md`(매칭 0)
 - 위험 등급: Low — 시험 함수. 생산 `Hints.Observe` · `Hints.Listen` · `Hints.Run` · `Hints.work`(`internal/filldetect/hints.go`)는 부르기만 하고 바꾸지 않는다(그 AST 는 `../../ast-evidence/`).
 - 생산 호출자: 없음(시험).
@@ -40,10 +40,21 @@
 
 - 메모리 안 픽스처와 loopback httptest 서버만. 실 네트워크 · 파일 · 운영 설정 · 주문 없음. 폴백 없음.
 
-## a229 편집 — 계획
+## Branches and early returns — 편집 뒤(현재, 283-330)
 
-- 320 대기 술어를 `Refreshes >= 3 && Events >= 4` 로(Stats 한 번 읽어 지역 변수), 「왜」 한글 주석. B3 단언 · 문구 · `waitFor` 불변.
-- 예상 편집 뒤 AST: 분기 3(B1 · B2 · B3) 불변, 반환 2(295 · 대기 클로저) — 클로저 안 줄 번호만 이동.
+| Branch | Condition | Mutation/side effect | Return/error | Required test |
+|---|---|---|---|---|
+| B1 | if 293 `!ok` | `t.Error`(294) | return 295 | 이 시험(닿지 않는 방어 갈래) |
+| B2 | range 297 프레임 4 개 | `fmt.Fprintf` + `flusher.Flush` | — | 이 시험 |
+| (반환) | 325 **새** 대기 술어 `s := h.Stats(); return s.Refreshes >= 3 && s.Events >= 4` — a229 | 없음 | bool, 2 s 안에 거짓이면 `waitFor` 「timed out waiting for the three actionable frames and the fourth frame observed」 | 사본 지연 5/5 PASS `../../green.out.txt` [2] |
+| B3 | if 327 `h.Stats().Ignored != 1` | 없음 | `t.Fatalf("ignored = %d, want 1 (the web-push frame)")`(328) — 문구 불변 | 반증 사본 5/5 「ignored = 0, want 1」 `../../green.out.txt` [3] |
+
+반환 좌표(AST, 편집 뒤): 295 · 325. 분기 3 개 불변(B3 만 321 → 327 로 이동).
+
+## a229 편집 — 적용됨
+
+- 320 의 한 줄 대기를 `Refreshes >= 3 && Events >= 4` 술어(Stats 한 번 읽어 지역 변수 `s`)로, 「왜」 한글 주석 세 줄(320-322). 대기 이름은 넷째 프레임 관측을 포함하게 바꿈. B3 단언 · 문구 · `waitFor` 불변.
+- 편집 뒤 실측: 분기 3(B1 · B2 · B3), 반환 2(295 · 325) — 계획과 같음.
 
 ## Safety conclusion
 

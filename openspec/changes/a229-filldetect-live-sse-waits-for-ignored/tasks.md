@@ -11,12 +11,12 @@
 ## 2. RED
 
 - [x] 2.1 FLM 번들: `scaffold_analysis.py --change a229-filldetect-live-sse-waits-for-ignored --file internal/filldetect/hints_test.go --func TestListenConsumesALiveSSEStream` → ast.json · risk-pattern-report · FLM · BTM 을 채움(TODO 0). — `analysis/function-logic/internal-filldetect--testlistenconsumesalivessestream/`(편집 전 ast.json revision base, sha `6d8504ca…`; risk 매칭 0), `check_analysis.py` rc 0(required 0 — 편집 전).
-- [ ] 2.2 결정적 RED 하네스(Acceptance 1): 사본(git 밖, 실제 저장소 아님 단언)에서 넷째 프레임 앞 지연 → 현재 시험 FAIL 원문. 하네스는 `analysis/harness/` 에 커밋, 결과 `analysis/red.out.txt`.
+- [x] 2.2 결정적 RED 하네스(Acceptance 1): 사본(git 밖, 실제 저장소 아님 단언)에서 넷째 프레임 앞 지연 → 현재 시험 FAIL 원문. 하네스는 `analysis/harness/` 에 커밋, 결과 `analysis/red.out.txt`. — `analysis/harness/copy_harness.py`(사본 `/tmp/claude-1000/a229-red/<이름>`, 비지 않은 기존 디렉터리 · git 저장소 안 · 뿌리 밖은 SystemExit, 지우는 것 없음). `red.out.txt`: [1] 무변이 5/5 PASS(rc 0), [2] 50 ms 지연 5/5 `hints_test.go:325: ignored = 0, want 1 (the web-push frame)`(rc 1).
 
 ## 3. GREEN
 
-- [ ] 3.1 320 행 대기 조건 `Refreshes >= 3 && Events >= 4`(한글 주석: 왜 Events 를 기다리는지 — 같은 잠금 구간).
-- [ ] 3.2 같은 하네스로 지연 사본 PASS, 반증 사본(Acceptance 2) FAIL 문구 확인 → `analysis/green.out.txt`.
+- [x] 3.1 320 행 대기 조건 `Refreshes >= 3 && Events >= 4`(한글 주석: 왜 Events 를 기다리는지 — 같은 잠금 구간). — `internal/filldetect/hints_test.go` 320-326(Stats 한 번 읽어 `s`), B3 단언 · 문구 불변, `go vet` · gofmt 깨끗.
+- [x] 3.2 같은 하네스로 지연 사본 PASS, 반증 사본(Acceptance 2) FAIL 문구 확인 → `analysis/green.out.txt`. — [1] 무변이 대조 5/5 PASS, [2] 50 ms 지연 5/5 PASS(rc 0), [3] web-push → pending-order-refresh 5/5 `hints_test.go:328: ignored = 0, want 1 (the web-push frame)`(rc 1, 「timed out」 0).
 - [ ] 3.3 Acceptance 3 · 4 실행 원문 `analysis/verify.out.txt`. FLM 번들 갱신(편집 후 source hash).
 
 ## 4. 리뷰 · 종결
