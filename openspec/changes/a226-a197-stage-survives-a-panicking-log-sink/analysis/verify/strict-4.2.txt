@@ -1,0 +1,3 @@
+# a226 4.2 — openspec validate a226-a197-stage-survives-a-panicking-log-sink --strict (HEAD ddc4494c5)
+Change 'a226-a197-stage-survives-a-panicking-log-sink' is valid
+rc=0
