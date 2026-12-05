@@ -64,3 +64,12 @@ Manager 실측(HEAD eccbb8e62)을 종결 에이전트가 같은 명령으로 다
 | `analysis/mutation.out.txt` 끝 줄 | 변이 15, CAUGHT 아님 0 | `변이 15개, CAUGHT 아님(SURVIVED+ERROR) 0개, 실제 파일 sha256 불변 c604fba5…7c61` |
 
 판정: 일치. `--self-test` 실행 뒤 `git status --short` 0줄.
+
+## 완료 게이트 (2026-12-06, Manager 승인 종결 gate)
+
+- `make gate CHANGE=a230-d2-window-end-edge-is-pinned` r1 — HEAD `cb5c22b3b`(origin/main = base `6bd2f0e5e` 라 병합 · base 재고정 없음), 시작 전 loadavg 3.76(nproc 20).
+  **rc 0, `GATE PASS: a230-d2-window-end-edge-is-pinned`**, 11/11 OK, `--- FAIL` 0, 재실행 없음.
+- ⑤ 원문: `base 6bd2f0e5e97d → working tree (no landed-commit.txt in HEAD) required 0 function(s) — judged at HEAD cb5c22b3b5fd` · `evidence complete or diff-proven exempt`.
+- ⑦ · ⑧ 의 `internal/filldetect`: `ok … 12.133s` · `ok … 12.788s`.
+- ⑪ (가) `a230-d2-window-end-edge-is-pinned strict valid` · (나) 저장소 전체 오류 0. advisory(판정 아님): `저장소 전체 strict 5 passed, 48 failed (53 items)`.
+- 원문: `analysis/gate/gate-r1.log`(sha256 `f37a7bf8…f5976115`) · `gate-r1.rc` · `gate-r1.meta` · `sdd-sync.log`.

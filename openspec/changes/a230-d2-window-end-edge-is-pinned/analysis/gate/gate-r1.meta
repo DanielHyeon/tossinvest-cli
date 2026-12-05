@@ -1,0 +1,5 @@
+head=cb5c22b3b5fd107e906563065b1f472ac3fa222b
+log_sha256=f37a7bf813221b1b4239859adebfc6fa77ef83a4a03898dadde92edcf5976115
+start=2026-12-06T06:09:52+09:00 end=2026-12-06T06:56:14+09:00
+loadavg_before=3.76 4.51 3.98 4/4483 749695 (nproc 20)
+rc=0 — GATE PASS 11/11, --- FAIL 0, 재실행 없음. 선행: origin/main = base 6bd2f0e5e(병합 · base 재고정 없음) · sdd-infra rc 0(.venv 없음 → 생성) · sdd-sync rc 0(codegraph init, HEAD 불변 cb5c22b3b)
