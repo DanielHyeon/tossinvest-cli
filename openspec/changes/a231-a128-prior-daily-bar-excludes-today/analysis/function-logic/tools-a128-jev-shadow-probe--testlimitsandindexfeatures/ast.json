@@ -1,15 +1,15 @@
 {
   "file": "tools/a128-jev-shadow-probe/features_test.go",
-  "source_sha256": "804d3282bfb01c6cba0dadebe2b5943ba0cbeb8b570bda278efcf6ffab5f198d",
+  "source_sha256": "33e059ee41b7f839fd17c8cedb61c079bad0aa72a087bbd024b622363f2cdc0e",
   "package": "main",
   "function": "TestLimitsAndIndexFeatures",
   "signature": "TestLimitsAndIndexFeatures(params=1, results=0)",
   "start": {
-    "line": 151,
+    "line": 152,
     "column": 1
   },
   "end": {
-    "line": 176,
+    "line": 177,
     "column": 2
   },
   "branches": [
@@ -17,7 +17,7 @@
       "id": "B1",
       "kind": "if",
       "at": {
-        "line": 154,
+        "line": 155,
         "column": 2
       }
     },
@@ -25,7 +25,7 @@
       "id": "B2",
       "kind": "if",
       "at": {
-        "line": 159,
+        "line": 160,
         "column": 2
       }
     },
@@ -33,7 +33,7 @@
       "id": "B3",
       "kind": "if",
       "at": {
-        "line": 167,
+        "line": 168,
         "column": 2
       }
     },
@@ -41,7 +41,7 @@
       "id": "B4",
       "kind": "if",
       "at": {
-        "line": 173,
+        "line": 174,
         "column": 2
       }
     }
@@ -51,7 +51,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 152,
+        "line": 153,
         "column": 2
       },
       "text": "t.Parallel"
@@ -59,7 +59,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 153,
+        "line": 154,
         "column": 12
       },
       "text": "priceLimitFeatures"
@@ -67,26 +67,10 @@
     {
       "kind": "call",
       "at": {
-        "line": 155,
+        "line": 156,
         "column": 3
       },
       "text": "t.Fatalf"
-    },
-    {
-      "kind": "call",
-      "at": {
-        "line": 157,
-        "column": 2
-      },
-      "text": "sameFloat"
-    },
-    {
-      "kind": "call",
-      "at": {
-        "line": 157,
-        "column": 46
-      },
-      "text": "fp"
     },
     {
       "kind": "call",
@@ -108,6 +92,22 @@
       "kind": "call",
       "at": {
         "line": 159,
+        "column": 2
+      },
+      "text": "sameFloat"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 159,
+        "column": 46
+      },
+      "text": "fp"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 160,
         "column": 5
       },
       "text": "priceLimitFeatures"
@@ -115,7 +115,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 160,
+        "line": 161,
         "column": 3
       },
       "text": "t.Fatal"
@@ -123,7 +123,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 163,
+        "line": 164,
         "column": 11
       },
       "text": "indexFeatures"
@@ -131,7 +131,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 166,
+        "line": 167,
         "column": 3
       },
       "text": "localDayStart"
@@ -139,7 +139,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 166,
+        "line": 167,
         "column": 17
       },
       "text": "at"
@@ -147,7 +147,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 166,
+        "line": 167,
         "column": 33
       },
       "text": "at"
@@ -155,7 +155,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 166,
+        "line": 167,
         "column": 43
       },
       "text": "at"
@@ -163,7 +163,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 168,
+        "line": 169,
         "column": 3
       },
       "text": "t.Fatalf"
@@ -171,7 +171,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 170,
+        "line": 171,
         "column": 2
       },
       "text": "sameFloat"
@@ -179,7 +179,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 170,
+        "line": 171,
         "column": 59
       },
       "text": "fp"
@@ -187,7 +187,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 171,
+        "line": 172,
         "column": 2
       },
       "text": "sameFloat"
@@ -195,7 +195,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 171,
+        "line": 172,
         "column": 55
       },
       "text": "fp"
@@ -203,7 +203,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 172,
+        "line": 173,
         "column": 10
       },
       "text": "indexFeatures"
@@ -211,7 +211,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 172,
+        "line": 173,
         "column": 49
       },
       "text": "localDayStart"
@@ -219,7 +219,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 172,
+        "line": 173,
         "column": 63
       },
       "text": "at"
@@ -227,7 +227,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 172,
+        "line": 173,
         "column": 79
       },
       "text": "at"
@@ -235,7 +235,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 172,
+        "line": 173,
         "column": 89
       },
       "text": "at"
@@ -243,7 +243,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 174,
+        "line": 175,
         "column": 3
       },
       "text": "t.Fatalf"
@@ -253,21 +253,21 @@
     {
       "kind": ":=",
       "at": {
-        "line": 153,
+        "line": 154,
         "column": 2
       }
     },
     {
       "kind": ":=",
       "at": {
-        "line": 163,
+        "line": 164,
         "column": 2
       }
     },
     {
       "kind": ":=",
       "at": {
-        "line": 172,
+        "line": 173,
         "column": 2
       }
     }

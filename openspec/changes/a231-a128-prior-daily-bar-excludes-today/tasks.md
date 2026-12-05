@@ -10,7 +10,8 @@
       `tools/logic-map` 으로 만듦(`analysis/function-logic/`).
       근거: 편집 전 번들 6(dailyFeatures · indexFeatures · assembleState · probe.readMarketContext · 시험 TestLimitsAndIndexFeatures ·
       TestWTSInputsReachTheStateWithinTheirBudget), base AST 사본 `analysis/ast-evidence/base/`, check_analysis rc 0(required 0 — 편집 전).
-- [ ] 1.3 Manager freeze 리뷰 기록(`review.md`, light, 최대 2라운드).
+- [x] 1.3 Manager freeze 리뷰 기록(`review.md`, light, 최대 2라운드).
+      근거: review.md §1 Manager freeze 리뷰 r1(2026-12-06, freeze).
 
 ## 2. 실측 (GREEN 전 필수)
 

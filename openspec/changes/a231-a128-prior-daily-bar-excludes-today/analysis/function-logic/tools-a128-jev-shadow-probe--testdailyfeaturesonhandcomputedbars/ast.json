@@ -1,0 +1,333 @@
+{
+  "file": "tools/a128-jev-shadow-probe/features_test.go",
+  "source_sha256": "33e059ee41b7f839fd17c8cedb61c079bad0aa72a087bbd024b622363f2cdc0e",
+  "package": "main",
+  "function": "TestDailyFeaturesOnHandComputedBars",
+  "signature": "TestDailyFeaturesOnHandComputedBars(params=1, results=0)",
+  "start": {
+    "line": 126,
+    "column": 1
+  },
+  "end": {
+    "line": 150,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 130,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 147,
+        "column": 2
+      }
+    }
+  ],
+  "returns": null,
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 127,
+        "column": 2
+      },
+      "text": "t.Parallel"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 129,
+        "column": 9
+      },
+      "text": "dailyFeatures"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 129,
+        "column": 23
+      },
+      "text": "dailyFixture"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 129,
+        "column": 39
+      },
+      "text": "localDayStart"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 129,
+        "column": 53
+      },
+      "text": "at"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 131,
+        "column": 3
+      },
+      "text": "t.Fatalf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 133,
+        "column": 2
+      },
+      "text": "sameFloat"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 133,
+        "column": 45
+      },
+      "text": "fp"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 134,
+        "column": 2
+      },
+      "text": "sameFloat"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 134,
+        "column": 45
+      },
+      "text": "fp"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 135,
+        "column": 2
+      },
+      "text": "sameFloat"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 135,
+        "column": 47
+      },
+      "text": "fp"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 136,
+        "column": 2
+      },
+      "text": "sameFloat"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 136,
+        "column": 40
+      },
+      "text": "fp"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 137,
+        "column": 2
+      },
+      "text": "sameFloat"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 137,
+        "column": 38
+      },
+      "text": "fp"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 138,
+        "column": 2
+      },
+      "text": "sameFloat"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 138,
+        "column": 48
+      },
+      "text": "fp"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 139,
+        "column": 2
+      },
+      "text": "sameFloat"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 139,
+        "column": 46
+      },
+      "text": "fp"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 140,
+        "column": 2
+      },
+      "text": "sameFloat"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 140,
+        "column": 74
+      },
+      "text": "fp"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 142,
+        "column": 11
+      },
+      "text": "dailyFeatures"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 142,
+        "column": 25
+      },
+      "text": "dailyFixture"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 142,
+        "column": 45
+      },
+      "text": "localDayStart"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 142,
+        "column": 59
+      },
+      "text": "at"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 143,
+        "column": 2
+      },
+      "text": "sameFloat"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 143,
+        "column": 65
+      },
+      "text": "fp"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 144,
+        "column": 2
+      },
+      "text": "sameFloat"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 145,
+        "column": 2
+      },
+      "text": "sameFloat"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 146,
+        "column": 11
+      },
+      "text": "dailyFeatures"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 146,
+        "column": 30
+      },
+      "text": "localDayStart"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 146,
+        "column": 44
+      },
+      "text": "at"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 148,
+        "column": 3
+      },
+      "text": "t.Fatalf"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 129,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 142,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 146,
+        "column": 2
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

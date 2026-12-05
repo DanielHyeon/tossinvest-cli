@@ -7,6 +7,7 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"testing"
 	"time"
 
@@ -44,18 +45,23 @@ func mustLocation(t *testing.T, market string) *time.Location {
 // 직전 봉이 금요일 봉이며 PriorBars 가 오늘 봉을 세지 않음을 봄(assembleState 경유 — 시간대 선택까지).
 func TestPriorDailyBarExcludesTodaysLocalMidnightBar(t *testing.T) {
 	t.Parallel()
+	monday := []string{"2026-10-12", "2026-10-13", "2026-10-14", "2026-10-15", "2026-10-16", "2026-10-19"}
+	// 화 08:00 KST 개장(--session 이른 창) = 월 23:00Z — UTC 날짜는 하루 앞이라 날짜를 시장 현지에서 취해야 월요일 봉이 남음.
+	tuesday := []string{"2026-10-13", "2026-10-14", "2026-10-15", "2026-10-16", "2026-10-19", "2026-10-20"}
 	for _, tc := range []struct {
-		market       string
-		open         time.Time // 2026-10-19(월) 정규장 개장, UTC 표기
-		wantLastBar  string    // 금 10-16 현지 00:00 의 UTC
-		wantReturn1d float64   // base 106 대 금요일 종가 104
+		name, market string
+		open         time.Time // 정규장 개장, UTC 표기
+		days         []string  // 오래된 것부터, 마지막이 오늘
+		wantLastBar  string    // 직전 거래일 현지 00:00 의 UTC
+		wantReturn1d float64   // base 106 대 직전 봉 종가 104
 	}{
-		{"KR", time.Date(2026, 10, 19, 0, 0, 0, 0, time.UTC), "2026-10-15T15:00:00Z", 1.9231},   // 09:00 KST
-		{"US", time.Date(2026, 10, 19, 13, 30, 0, 0, time.UTC), "2026-10-16T04:00:00Z", 1.9231}, // 09:30 EDT
+		{"KR", "KR", time.Date(2026, 10, 19, 0, 0, 0, 0, time.UTC), monday, "2026-10-15T15:00:00Z", 1.9231},              // 월 09:00 KST → 금
+		{"US", "US", time.Date(2026, 10, 19, 13, 30, 0, 0, time.UTC), monday, "2026-10-16T04:00:00Z", 1.9231},            // 월 09:30 EDT → 금
+		{"KR early open", "KR", time.Date(2026, 10, 19, 23, 0, 0, 0, time.UTC), tuesday, "2026-10-18T15:00:00Z", 1.9231}, // 화 08:00 KST → 월
 	} {
-		t.Run(tc.market, func(t *testing.T) {
+		t.Run(tc.name, func(t *testing.T) {
 			loc := mustLocation(t, tc.market)
-			bars := midnightBars(loc, "2026-10-12", "2026-10-13", "2026-10-14", "2026-10-15", "2026-10-16", "2026-10-19")
+			bars := midnightBars(loc, tc.days...)
 			state := assembleState(marketInputs{
 				Market: tc.market, ObservedAt: tc.open.Add(time.Hour), Session: session{Open: tc.open, Close: tc.open.Add(6 * time.Hour)},
 				Rank: domain.RankingItem{Symbol: "X"}, LastPrice: 106, DailyBars: bars,
@@ -64,11 +70,21 @@ func TestPriorDailyBarExcludesTodaysLocalMidnightBar(t *testing.T) {
 				t.Fatalf("daily block missing: %v", state.MissingInputs)
 			}
 			if state.Daily.LastPriorBarAt != tc.wantLastBar || state.Daily.PriorBars != 5 {
-				t.Fatalf("last prior bar %q (want %q, Friday), prior bars %d (want 5 — today's bar left out)",
+				t.Fatalf("last prior bar %q (want %q, the previous trading day), prior bars %d (want 5 — today's bar left out)",
 					state.Daily.LastPriorBarAt, tc.wantLastBar, state.Daily.PriorBars)
 			}
-			sameFloat(t, "return_1d vs Friday", state.Daily.Return1dPct, fp(tc.wantReturn1d))
+			sameFloat(t, "return_1d vs the previous trading day", state.Daily.Return1dPct, fp(tc.wantReturn1d))
 		})
+	}
+}
+
+// TestLocalDayStartTakesTheDateInTheMarketZone 는 날짜를 UTC 가 아니라 시장 현지에서 취함을 봄 — KR 08:00 개장
+// (= 전날 23:00Z)의 세션 날짜는 KST 날짜(10-19)이고 그 00:00 은 10-18T15:00Z.
+func TestLocalDayStartTakesTheDateInTheMarketZone(t *testing.T) {
+	t.Parallel()
+	got := localDayStart(time.Date(2026, 10, 18, 23, 0, 0, 0, time.UTC), mustLocation(t, "KR"))
+	if want := time.Date(2026, 10, 18, 15, 0, 0, 0, time.UTC); !got.Equal(want) {
+		t.Fatalf("localDayStart = %s, want %s", got.UTC().Format(time.RFC3339), want.Format(time.RFC3339))
 	}
 }
 
@@ -112,12 +128,22 @@ func (s midnightIndexSource) Candles(ctx context.Context, symbol, interval strin
 }
 
 // TestCycleUsesYesterdaysCloseWhenTodaysBarIsStampedAtLocalMidnight 는 수집 경로(readMarketContext · readSymbolContext →
-// assembleState)를 통째로 돌려 지수 오늘 등락이 어제 종가 대비이고 종목 직전 봉이 어제임을 봄. rig 세션 개장 09:00 KST.
+// assembleState)를 통째로 돌려 지수 오늘 등락이 어제 종가 대비이고 종목 직전 봉이 어제임을 봄. 세션 개장 09:00 · 08:00 KST.
 func TestCycleUsesYesterdaysCloseWhenTodaysBarIsStampedAtLocalMidnight(t *testing.T) {
 	t.Parallel()
+	for _, open := range []int{9, 8} { // 8 = --session 이른 KR 창(08:00 KST = 전날 23:00Z — UTC 날짜가 하루 앞)
+		t.Run(fmt.Sprintf("open %02d:00 KST", open), func(t *testing.T) {
+			t.Parallel()
+			cycleUsesYesterdaysClose(t, session{Open: at(open, 0), Close: at(15, 30), Source: sessionSourceCalendar})
+		})
+	}
+}
+
+func cycleUsesYesterdaysClose(t *testing.T, sess session) {
+	t.Helper()
 	rig := newTestRig(t)
 	rig.probe.src = midnightIndexSource{rig.probe.src}
-	if err := rig.probe.cycle(context.Background(), "KR", rig.session(), at(10, 0)); err != nil {
+	if err := rig.probe.cycle(context.Background(), "KR", sess, at(10, 0)); err != nil {
 		t.Fatal(err)
 	}
 	states := outboundStates(t, rig)

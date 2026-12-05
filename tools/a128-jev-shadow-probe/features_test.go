@@ -125,7 +125,8 @@ func dailyFixture() []domain.Candle {
 
 func TestDailyFeaturesOnHandComputedBars(t *testing.T) {
 	t.Parallel()
-	got := dailyFeatures(dailyFixture(), at(9, 0), 130)
+	// 경계 = 오늘 세션 날짜의 현지 00:00(a231). 픽스처의 09:00 표기 오늘 봉은 그보다 늦어 빠짐.
+	got := dailyFeatures(dailyFixture(), localDayStart(at(9, 0), kst), 130)
 	if got.PriorBars != 21 || got.LastPriorBarAt != "2026-10-06T00:00:00Z" {
 		t.Fatalf("prior bars %d, last prior %q", got.PriorBars, got.LastPriorBarAt)
 	}
@@ -138,11 +139,11 @@ func TestDailyFeaturesOnHandComputedBars(t *testing.T) {
 	sameFloat(t, "vs_low_20d", got.VsLow20dPct, fp(30))
 	sameFloat(t, "avg_volume_20d (today's bar left out)", got.AvgVolume20d, fp(1000))
 
-	short := dailyFeatures(dailyFixture()[:8], at(9, 0), 130) // 시각 없는 봉 + 오늘 + 직전 6 일
+	short := dailyFeatures(dailyFixture()[:8], localDayStart(at(9, 0), kst), 130) // 시각 없는 봉 + 오늘 + 직전 6 일
 	sameFloat(t, "return_5d with 6 prior bars", short.Return5dPct, fp(11.1111))
 	sameFloat(t, "return_20d with 6 prior bars", short.Return20dPct, nil)
 	sameFloat(t, "high_20d with 6 prior bars", short.High20d, nil)
-	empty := dailyFeatures(nil, at(9, 0), 130)
+	empty := dailyFeatures(nil, localDayStart(at(9, 0), kst), 130)
 	if empty.PriorBars != 0 || empty.Return1dPct != nil || empty.High20d != nil {
 		t.Fatalf("no bars must carry no features: %+v", empty)
 	}

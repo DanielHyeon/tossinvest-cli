@@ -6,6 +6,7 @@
   직전 거래일 봉을 `candle.Time.Before(open)`(오늘 정규장 개장보다 앞선 봉)으로 고름. 일봉이 **자기 날짜 00:00(시장 현지)** 으로
   찍히므로 오늘의 부분 일봉이 「직전 봉」으로 들어감.
 - 증거(커밋된 영수증): a128 `analysis/shadow-ledger/states/` 의 KR state 7,406 개(관측일 8 일) 전부에서 `daily.last_prior_bar_at` 이
+  (KR 관측일은 9 일이지만 10-12 의 30 state 는 daily 블록이 없어 daily 기준 8 일 — a231 2.2 실측, 적대 리뷰 r1 N2)
   관측일 당일 00:00 KST(issues.md §1, a169 design §4.2). 결과: 1 · 5 · 20 일 수익률과 20 일 고저 · 평균 거래량이 하루씩 밀리고,
   부분 봉 값이 관측 시각마다 달라져 Jev 입력에 종목별 잡음이 들어감.
 - 같은 경계(`stamp.Before(open)`)가 지수 일봉(`indexFeatures`, `change_today_pct` 의 기준 종가)에도 있음. 정정의 단위는 값이므로

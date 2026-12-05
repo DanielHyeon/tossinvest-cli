@@ -32,6 +32,8 @@ MUTANTS = [
     ("M2b day start in the open value's own zone", f"{PKG}/daybound.go",
      "y, m, d := t.In(loc).Date()\n\treturn time.Date(y, m, d, 0, 0, 0, 0, loc)",
      "y, m, d := t.Date()\n\treturn time.Date(y, m, d, 0, 0, 0, 0, t.Location())"),
+    ("X1 date taken in UTC, midnight in market zone (적대 리뷰 r1 F1)", f"{PKG}/daybound.go",
+     "y, m, d := t.In(loc).Date()", "y, m, d := t.UTC().Date()"),
     ("M3 stateRev back to a128-s3", f"{PKG}/features.go",
      'stateRev = "a128-s5"', 'stateRev = "a128-s3"'),
     ("M4 unknown zone is not named", f"{PKG}/state.go",
