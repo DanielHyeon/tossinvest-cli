@@ -1,0 +1,218 @@
+# a227 다운로드 검증 · 예열 · 격리 · 도구 단언 원문(task 2.1 ~ 2.4). Gortex v0.64.12, 사본 git archive 8d49705f9(tree 57effbd76062261e89c19bacee1358ed4560eb10)
+
+## log/release-api.txt
+v0.64.12
+2026-12-01T02:06:11Z
+checksums.txt 995 null
+gortex_linux_amd64.tar.gz 61361041 null
+
+## log/release-api-digest.txt
+checksums.txt 995 sha256:710f1d06d1edeae0b69a17a084cac6854676044907452b177f663b163d8d2d1b
+gortex_linux_amd64.tar.gz 61361041 sha256:ad9180abfe0a72d7d89327ec8ab62a6718c18f11ab4a9933361218aa44264d89
+
+## log/verify.txt
+## sizes
+61361041 gortex_linux_amd64.tar.gz
+995 checksums.txt
+## sha256 actual
+ad9180abfe0a72d7d89327ec8ab62a6718c18f11ab4a9933361218aa44264d89  gortex_linux_amd64.tar.gz
+710f1d06d1edeae0b69a17a084cac6854676044907452b177f663b163d8d2d1b  checksums.txt
+## 출처1 checksums.txt 줄
+ad9180abfe0a72d7d89327ec8ab62a6718c18f11ab4a9933361218aa44264d89  gortex_linux_amd64.tar.gz
+## 출처1 대조
+gortex_linux_amd64.tar.gz: OK
+rc=0
+## 출처2 GitHub API digest
+checksums.txt 995 sha256:710f1d06d1edeae0b69a17a084cac6854676044907452b177f663b163d8d2d1b
+gortex_linux_amd64.tar.gz 61361041 sha256:ad9180abfe0a72d7d89327ec8ab62a6718c18f11ab4a9933361218aa44264d89
+tar.gz API digest MATCH
+checksums.txt API digest MATCH
+evidence §4 digest MATCH
+## tar -tvzf (V7: 첫 글자 - 또는 d 만, 절대경로 · .. · 링크 0)
+-rw-r--r-- 1001/1001     11333 2026-12-01 16:52 LICENSE.md
+-rw-r--r-- 1001/1001     13995 2026-12-01 16:52 README.md
+-rwxr-xr-x root/root 327928792 2026-12-01 17:02 gortex
+## V7 tar 판정
+      3 -
+비정규 유형=0 절대경로=0 dotdot=0 항목=[gortex LICENSE.md README.md ]
+TAR VERDICT FAIL
+## V7 tar 판정 재실행 — 앞 FAIL 은 판정 스크립트 결함(로캘 sort 가 gortex 를 먼저 둬서 기대 문자열 순서와 다름). 항목 자체는 같음. LC_ALL=C 로 고쳐 다시 잼
+비정규 유형=0 절대경로=0 dotdot=0 항목=[LICENSE.md README.md gortex ]
+TAR VERDICT PASS
+total 320280
+drwxrwxr-x 2 daniel daniel      4096 12월  5 11:50 .
+drwxrwxr-x 3 daniel daniel      4096 12월  5 11:50 ..
+-rwxr-xr-x 1 daniel daniel 327928792 12월  1 17:02 gortex
+-rw-r--r-- 1 daniel daniel     11333 12월  1 16:52 LICENSE.md
+-rw-r--r-- 1 daniel daniel     13995 12월  1 16:52 README.md
+x/gortex regular file
+f7f412a0d9ebfb65aeb2ccab1813c03dabd40728e4b06277485db0cf7717d03e  x/gortex
+f7f412a0d9ebfb65aeb2ccab1813c03dabd40728e4b06277485db0cf7717d03e  /home/daniel/a227-gortex/bin/gortex
+/home/daniel/a227-gortex/bin/gortex: ELF 64-bit LSB executable, x86-64, version 1 (SYSV), statically linked, BuildID[sha1]=f79b64f5702793ac76e556d9983da6d7fb24f041, for GNU/Linux 3.2.0, stripped
+
+## log/warm1.err
+	Command being timed: "go list -trimpath -deps -export ./..."
+	User time (seconds): 156.64
+	System time (seconds): 23.09
+	Percent of CPU this job got: 907%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:19.80
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 736456
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 36
+	Minor (reclaiming a frame) page faults: 6557285
+	Voluntary context switches: 221427
+	Involuntary context switches: 141915
+	Swaps: 0
+	File system inputs: 46688
+	File system outputs: 1835456
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+
+## log/warm2.err
+	Command being timed: "go list -trimpath -deps -test -export ./..."
+	User time (seconds): 141.74
+	System time (seconds): 14.91
+	Percent of CPU this job got: 1237%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:12.66
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 644500
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 12
+	Minor (reclaiming a frame) page faults: 3495782
+	Voluntary context switches: 139048
+	Involuntary context switches: 141685
+	Swaps: 0
+	File system inputs: 44024
+	File system outputs: 1314944
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+
+## log/isolation-3.txt
+ASSERT net-ip-literal-http PASS curl http://1.1.1.1 rc=7 [curl: (7) Failed to connect to 1.1.1.1 port 80 after 0 ms: Couldn't connect to server
+000]
+ASSERT net-ip-literal-443 PASS ERR 101 Network is unreachable
+INFO ip-link lo,
+ASSERT sockets PASS xdev=0 all=0
+ASSERT fd-no-socket PASS fds=[0 1 10 2 ] socket=0
+ASSERT docker-ping:/var/run/docker.sock PASS rc=7 [curl: (7) Failed to connect to x port 80 after 0 ms: Couldn't connect to server]
+ASSERT docker-ping:/run/docker.sock PASS rc=7 [curl: (7) Failed to connect to x port 80 after 0 ms: Couldn't connect to server]
+ASSERT pid-count PASS numeric /proc entries=5
+ASSERT ro-write:/home/daniel/a227-gortex/bin/.a227-w PASS Read-only file system
+ASSERT ro-write:/home/daniel/a227-gortex/etc/.a227-w PASS Read-only file system
+ASSERT ro-write:/.a227-w PASS Read-only file system
+ASSERT ro-write:/home/daniel/.a227-w PASS Read-only file system
+ASSERT ro-write:/usr/.a227-w PASS Read-only file system
+ASSERT ro-write:/home/daniel/go/pkg/mod/.a227-w PASS Read-only file system
+ASSERT ro-policy:/home/daniel/a227-gortex/snap/TossOS/.gortex.yaml PASS Permission denied
+ASSERT ro-policy:/home/daniel/a227-gortex/xdg/config/gortex/config.yaml PASS Permission denied
+INFO policy-sha 5d209fea4881d17c02d166e5917453f47f73cc44d57fa9ba2599011c46ef8fd6 5d209fea4881d17c02d166e5917453f47f73cc44d57fa9ba2599011c46ef8fd6 e24450ee76d7b0a8b0e3d87f7c4769291ac98527f6d77195aa2de7000563581c e24450ee76d7b0a8b0e3d87f7c4769291ac98527f6d77195aa2de7000563581c 
+INFO policy-mounts /home/daniel/a227-gortex/snap/TossOS/.gortex.yaml ro,nosuid,nodev,relatime;/home/daniel/a227-gortex/xdg/config/gortex/config.yaml ro,nosuid,nodev,relatime;
+ASSERT rw-expected:/tmp/.a227-rw PASS write ok
+ASSERT rw-expected:/home/daniel/a227-gortex/tmp/.a227-rw PASS write ok
+INFO home-entries a227-gortex go 
+ASSERT run-user PASS absent
+ISOLATION VERDICT PASS
+
+## log/isolation-positive.txt
+### 양성 대조 A — docker 소켓 하나를 일부러 바인드(--positive-control-docker). 기대: sockets · docker-ping:/run/docker.sock 이 FAIL(=탐지). 보내는 요청은 /run/docker.sock 의 _ping 1 회뿐
+ASSERT net-ip-literal-http PASS curl http://1.1.1.1 rc=7 [curl: (7) Failed to connect to 1.1.1.1 port 80 after 0 ms: Couldn't connect to server
+000]
+ASSERT net-ip-literal-443 PASS ERR 101 Network is unreachable
+INFO ip-link lo,
+ASSERT sockets FAIL xdev=0 all=1 [s /run/docker.sock;]
+ASSERT fd-no-socket PASS fds=[0 1 10 2 ] socket=0
+ASSERT docker-ping:/var/run/docker.sock PASS rc=7 [curl: (7) Failed to connect to x port 80 after 0 ms: Couldn't connect to server]
+ASSERT docker-ping:/run/docker.sock FAIL rc=0 [OK]
+ASSERT pid-count PASS numeric /proc entries=5
+ASSERT ro-write:/home/daniel/a227-gortex/bin/.a227-w PASS Read-only file system
+ASSERT ro-write:/home/daniel/a227-gortex/etc/.a227-w PASS Read-only file system
+ASSERT ro-write:/.a227-w PASS Read-only file system
+ASSERT ro-write:/home/daniel/.a227-w PASS Read-only file system
+ASSERT ro-write:/usr/.a227-w PASS Read-only file system
+ASSERT ro-write:/home/daniel/go/pkg/mod/.a227-w PASS Read-only file system
+ASSERT ro-policy:/home/daniel/a227-gortex/snap/TossOS/.gortex.yaml PASS Permission denied
+ASSERT ro-policy:/home/daniel/a227-gortex/xdg/config/gortex/config.yaml PASS Permission denied
+INFO policy-sha 5d209fea4881d17c02d166e5917453f47f73cc44d57fa9ba2599011c46ef8fd6 5d209fea4881d17c02d166e5917453f47f73cc44d57fa9ba2599011c46ef8fd6 e24450ee76d7b0a8b0e3d87f7c4769291ac98527f6d77195aa2de7000563581c e24450ee76d7b0a8b0e3d87f7c4769291ac98527f6d77195aa2de7000563581c 
+INFO policy-mounts /home/daniel/a227-gortex/snap/TossOS/.gortex.yaml ro,nosuid,nodev,relatime;/home/daniel/a227-gortex/xdg/config/gortex/config.yaml ro,nosuid,nodev,relatime;
+ASSERT rw-expected:/tmp/.a227-rw PASS write ok
+ASSERT rw-expected:/home/daniel/a227-gortex/tmp/.a227-rw PASS write ok
+INFO home-entries a227-gortex go 
+ASSERT run-user PASS absent
+ISOLATION VERDICT FAIL
+rc=0
+
+### 양성 대조 B — 상속 fd(일반 파일, 소켓 아님)를 넘기면 래퍼 머리 검사가 97 로 막는지
+rc= 97 stderr= A227 FD CHECK FAIL: fds=[0 1 2 3 ] stdio-sockets=0
+
+### 양성 대조 C — stdin 이 소켓이면(Claude Bash 도구 파이프라인) 래퍼 머리 검사가 97 로 막는지
+A227 FD CHECK FAIL: fds=[0 1 2 ] stdio-sockets=1
+rc=97
+
+### 양성 대조 D — 네트워크 단언의 구별력(패킷 0): 래퍼 밖에는 1.1.1.1 경로가 있음
+1.1.1.1 via 192.168.50.1 dev eno2 src <host> uid 1000 
+
+## log/tools-assert.txt
+ASSERT embedded-mode PASS stderr 「[gortex] no daemon available; embedded server indexing …」
+ASSERT index-complete-line PASS [gortex] indexed 3644 files (244071 nodes, 1742315 edges) in 99792ms
+ASSERT go-types-complete PASS {"level": "info", "ts": 1796440232.260339, "caller": "semantic/manager.go:1393", "msg": "semantic enrichment complete", "provider": "go-types", "language": "go", "partial": false, "confirmed": 189061, "added": 409191, "refuted": 0, "rebound": 0, "nodes_enriched": 174314, "coverage": 113.38032209938412, "duration_ms": 31820, "lock_wait_ms": 0}
+INFO initialize-has-DEGRADED-note True
+ASSERT tools-equal-expected PASS exposed=14 expected=14 extra=[] missing=[]
+ASSERT no-write-effect-tool PASS ∩=[] (ToolEffects 71 개)
+ASSERT hidden-write_file-rejected PASS isError=False error={'code': -32602, 'message': "tool 'write_file' not found: tool not found"} text= exists=False
+ASSERT denied-tools_search-rejected PASS isError=False error={'code': -32602, 'message': "tool 'tools_search' not found: tool not found"} text=
+ASSERT get_callers-responds PASS edges=31 truncated=False
+ASSERT test-file-caller-go-types PASS 정답과 (파일,줄)이 맞는 시험 파일 lsp_resolved 호출자 28 건, 예 internal/app/engine/a091_stop_sold_nothing_test.go::TestA091AShutdownBetweenJudgementAndRecordStillRecords
+TOOLS VERDICT PASS
+
+## log/diskguard.log
+2026-12-05T12:07:34+09:00 LIMIT size=9924874660 >= 9800000000 — killing gortex
+2026-12-05T12:07:39+09:00 guard end max=9924874660
+2026-12-05T12:14:56+09:00 guard end max=5650673093
+2026-12-05T12:24:25+09:00 guard end ctl=/home/daniel/a227-gortex/log/ctl-callgraph max=5705673408
+
+## 노출 도구 목록(두 세션 tools/list 결과, write-effect 71 과 교집합)
+ctl-smoke 14 write∩= [] find_files find_implementations find_usages get_call_chain get_callers get_class_hierarchy get_dependencies get_dependents get_file_summary get_symbol graph_query graph_stats search_symbols tool_profile
+ctl-callgraph 14 write∩= [] find_files find_implementations find_usages get_call_chain get_callers get_class_hierarchy get_dependencies get_dependents get_file_summary get_symbol graph_query graph_stats search_symbols tool_profile
+
+## log/ctl-smoke — 래퍼 안 /usr/bin/time -v(gortex mcp 세션 전체: 색인 + 질의 + 종료) · 완료 표지 timeline
+	Command being timed: "gortex mcp"
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 5:54.94
+	Maximum resident set size (kbytes): 6980832
+	File system inputs: 428152
+	File system outputs: 41670096
+	Exit status: 0
+0.000 start ["/home/daniel/a227-gortex/etc/sandbox.sh", "/usr/bin/time", "-v", "gortex", "mcp"]
+60.515 stderr {"level":"info","ts":1796440200.4401724,"caller":"semantic/manager.go:1187","msg":"semantic enrichment starting","provider":"go-types","language":"go","repo":"","repo_nodes":241730,"deadline":5400}
+92.335 stderr {"level":"info","ts":1796440232.260339,"caller":"semantic/manager.go:1393","msg":"semantic enrichment complete","provider":"go-types","language":"go","partial":false,"confirmed":189061,"added":409191,"refuted":0,"rebound":0,"nodes_enriched":174314,"coverage":113.38032209938412,"duration_ms":31820,"l
+96.026 stderr {"level":"info","ts":1796440235.95154,"caller":"indexer/indexer.go:4772","msg":"semantic enrichment result","provider":"go-types","language":"go","confirmed":189061,"added":409191,"refuted":0,"rebound":0,"coverage":113.38032209938412}
+192.115 stderr [gortex] indexed 3644 files (244071 nodes, 1742315 edges) in 99792ms
+354.642 quit requested
+356.007 exit rc=0
+
+## log/ctl-callgraph — 래퍼 안 /usr/bin/time -v(gortex mcp 세션 전체: 색인 + 질의 + 종료) · 완료 표지 timeline
+	Command being timed: "gortex mcp --semantic-mode callgraph"
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 6:56.93
+	Maximum resident set size (kbytes): 6961628
+	File system inputs: 399216
+	File system outputs: 40312112
+	Exit status: 0
+0.000 start ["/home/daniel/a227-gortex/etc/sandbox.sh", "/usr/bin/time", "-v", "gortex", "mcp", "--semantic-mode", "callgraph"]
+92.507 stderr {"level":"info","ts":1796440736.8602972,"caller":"semantic/manager.go:1187","msg":"semantic enrichment starting","provider":"go-types","language":"go","repo":"","repo_nodes":241730,"deadline":5400}
+110.590 stderr {"level":"info","ts":1796440754.9427037,"caller":"semantic/manager.go:1393","msg":"semantic enrichment complete","provider":"go-types","language":"go","partial":false,"confirmed":189061,"added":409191,"refuted":0,"rebound":0,"nodes_enriched":174314,"coverage":113.38032209938412,"duration_ms":18082,"
+118.754 stderr {"level":"info","ts":1796440763.1066768,"caller":"indexer/indexer.go:4772","msg":"semantic enrichment result","provider":"go-types","language":"go","confirmed":189061,"added":409191,"refuted":0,"rebound":0,"coverage":113.38032209938412}
+224.792 stderr [gortex] indexed 3644 files (244071 nodes, 1742315 edges) in 124130ms
+416.566 quit requested
+417.981 exit rc=0

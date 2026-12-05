@@ -1,0 +1,4 @@
+# a227 사용자 수준 config — 원본은 $ISO/etc/config.yaml, 래퍼가 $ISO/xdg/config/gortex/config.yaml 위에 ro 로 덮음(V4).
+# v0.64.12 GlobalMCPConfig 는 allow_embedded 하나만 읽음(internal/config/global.go:160-168).
+mcp:
+  allow_embedded: true
