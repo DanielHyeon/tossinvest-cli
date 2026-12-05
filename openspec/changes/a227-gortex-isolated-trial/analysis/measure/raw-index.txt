@@ -1,0 +1,18 @@
+# a227 커밋하지 않은 큰 원문 — 경로 · 크기 · sha256 (2026-12-05T12:35:28+09:00). 정답은 _harness 로 다시 만들 수 있음(go run . answers …, 사본 8d49705f9).
+802419	ea090aa7195da786edfb7adb176f16a1496078e090cf6417a981cb2a8b9f17bd	/home/daniel/a227-gortex/measure/gortex-callgraph.jsonl
+76407325	f14394b6e50bc8623bfdec5c535895c35da6e72bd2973e5aa21861fbdc7442c9	/home/daniel/a227-gortex/answers/A/edges.jsonl
+7131759	d111966a593230ebdb1aa2d8bcc7c91b4b4bb1a118aa682e43f77ae06fdb84f0	/home/daniel/a227-gortex/answers/A/funcs.jsonl
+287178	8d8f1e72ed40439e2ab903ad172b868ca816c55540ff73ccb64b21e62b433cc1	/home/daniel/a227-gortex/answers/A/impls.jsonl
+32883	aed36dba12af4a591dfb97532e8aa9fd527f1f4bc05761d0efd94b29d721243b	/home/daniel/a227-gortex/answers/A/packages.json
+83694301	5aa4cfcb625b17661941cdef5c204f2c476420a708b150bb406377dbef8245c5	/home/daniel/a227-gortex/answers/B/edges.jsonl
+7792394	b492b68733ba6f217fe92d84a85e757c3f39d142135b70f59d81a6128a5f03ba	/home/daniel/a227-gortex/answers/B/funcs.jsonl
+299273	895157eaa870d270d2b7c8243e266e8907b2246e5f71c51973749e64ae01d7f3	/home/daniel/a227-gortex/answers/B/impls.jsonl
+25773	81014db8afc5a449f6e6d4751e8e43bf50ac8a2b3657f572d71595394229935f	/home/daniel/a227-gortex/answers/B/packages.json
+32777	4d2444695957b1fc7fad7b27b020ba5a3ed12d1d0e1381feec71d54201b75a36	/home/daniel/a227-gortex/log/ctl-smoke/stderr.log
+36301	8c403bdffa52a7bf423ac3451011c5af1263d5fd8c8ab61f093a20b4bdd0df17	/home/daniel/a227-gortex/log/ctl-callgraph/stderr.log
+382	7c1d3ff3355cc8971d0b139d7648ff5023067f1d33a5bf9ce7f70453c8c4bbbc	/home/daniel/a227-gortex/log/sdd-infra.txt
+1213	6c17ab9e0911582ab7e6c7219bda4d1dfb6995e50cec221858fee42b6d8b7ee7	/home/daniel/a227-gortex/log/sdd-sync.txt
+327928792	f7f412a0d9ebfb65aeb2ccab1813c03dabd40728e4b06277485db0cf7717d03e	/home/daniel/a227-gortex/bin/gortex
+61361041	ad9180abfe0a72d7d89327ec8ab62a6718c18f11ab4a9933361218aa44264d89	/home/daniel/a227-gortex/dl/gortex_linux_amd64.tar.gz
+995	710f1d06d1edeae0b69a17a084cac6854676044907452b177f663b163d8d2d1b	/home/daniel/a227-gortex/dl/checksums.txt
+# gortex-callgraph.jsonl 은 gortex-typecheck.jsonl 과 질의 130 건 중 126 건의 파싱 결과가 같고, 나머지 4 건(find_implementations)은 순서만 다름(집합 동일) — 측정 시 대조.

@@ -1,0 +1,1021 @@
+{
+ "gortex-typecheck|callers|A|tests": {
+  "functions": 40,
+  "truth_edges": 257,
+  "tp": 256,
+  "fp": 31,
+  "fn": 1,
+  "micro_recall": 0.9961089494163424,
+  "micro_recall_excl_largest": 0.9945652173913043,
+  "largest_fn": "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle",
+  "largest_truth": 73,
+  "macro_recall": 0.9916666666666666,
+  "macro_n": 40,
+  "precision": 0.89198606271777,
+  "precision_normfail_as_fp": 0.89198606271777,
+  "excluded_from_precision": {
+   "dynamic": 0,
+   "ref": 0,
+   "outside": 19,
+   "harness": 0,
+   "failed_pkg": 0,
+   "norm_fail": 0,
+   "test_excluded": 0
+  },
+  "tp_lsp_resolved": 256,
+  "truncated_any": false,
+  "by_category_kind_origin": {
+   "FP|references|ast_inferred": 22,
+   "FP|references|text_matched": 9,
+   "TP|calls|lsp_resolved": 256
+  }
+ },
+ "gortex-typecheck|callers|A|notests": {
+  "functions": 40,
+  "truth_edges": 71,
+  "tp": 70,
+  "fp": 10,
+  "fn": 1,
+  "micro_recall": 0.9859154929577465,
+  "micro_recall_excl_largest": 0.9846153846153847,
+  "largest_fn": "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.inDoubtSettle.record",
+  "largest_truth": 6,
+  "macro_recall": 0.9864864864864865,
+  "macro_n": 37,
+  "precision": 0.875,
+  "precision_normfail_as_fp": 0.875,
+  "excluded_from_precision": {
+   "dynamic": 0,
+   "ref": 0,
+   "outside": 0,
+   "harness": 0,
+   "failed_pkg": 0,
+   "norm_fail": 0,
+   "test_excluded": 226
+  },
+  "tp_lsp_resolved": 70,
+  "truncated_any": false,
+  "by_category_kind_origin": {
+   "FP|references|ast_inferred": 7,
+   "FP|references|text_matched": 3,
+   "TP|calls|lsp_resolved": 70
+  }
+ },
+ "gortex-typecheck|callers|B|tests": {
+  "functions": 40,
+  "truth_edges": 269,
+  "tp": 267,
+  "fp": 39,
+  "fn": 2,
+  "micro_recall": 0.9925650557620818,
+  "micro_recall_excl_largest": 0.9948717948717949,
+  "largest_fn": "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle",
+  "largest_truth": 74,
+  "macro_recall": 0.9913288288288289,
+  "macro_n": 40,
+  "precision": 0.8725490196078431,
+  "precision_normfail_as_fp": 0.8725490196078431,
+  "excluded_from_precision": {
+   "dynamic": 0,
+   "ref": 0,
+   "outside": 0,
+   "harness": 0,
+   "failed_pkg": 0,
+   "norm_fail": 0,
+   "test_excluded": 0
+  },
+  "tp_lsp_resolved": 256,
+  "truncated_any": false,
+  "by_category_kind_origin": {
+   "FP|references|ast_inferred": 22,
+   "FP|references|text_matched": 17,
+   "TP|calls|ast_inferred": 1,
+   "TP|calls|ast_resolved": 10,
+   "TP|calls|lsp_resolved": 256
+  }
+ },
+ "gortex-typecheck|callers|B|notests": {
+  "functions": 40,
+  "truth_edges": 71,
+  "tp": 70,
+  "fp": 10,
+  "fn": 1,
+  "micro_recall": 0.9859154929577465,
+  "micro_recall_excl_largest": 0.9846153846153847,
+  "largest_fn": "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.inDoubtSettle.record",
+  "largest_truth": 6,
+  "macro_recall": 0.9864864864864865,
+  "macro_n": 37,
+  "precision": 0.875,
+  "precision_normfail_as_fp": 0.875,
+  "excluded_from_precision": {
+   "dynamic": 0,
+   "ref": 0,
+   "outside": 0,
+   "harness": 0,
+   "failed_pkg": 0,
+   "norm_fail": 0,
+   "test_excluded": 226
+  },
+  "tp_lsp_resolved": 70,
+  "truncated_any": false,
+  "by_category_kind_origin": {
+   "FP|references|ast_inferred": 7,
+   "FP|references|text_matched": 3,
+   "TP|calls|lsp_resolved": 70
+  }
+ },
+ "gortex-typecheck|callees|A|tests": {
+  "functions": 40,
+  "truth_edges": 149,
+  "tp": 148,
+  "fp": 17,
+  "fn": 1,
+  "micro_recall": 0.9932885906040269,
+  "micro_recall_excl_largest": 0.9920634920634921,
+  "largest_fn": "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.submit",
+  "largest_truth": 23,
+  "macro_recall": 0.9655172413793104,
+  "macro_n": 29,
+  "precision": 0.896969696969697,
+  "precision_normfail_as_fp": 0.891566265060241,
+  "excluded_from_precision": {
+   "dynamic": 1,
+   "ref": 0,
+   "outside": 123,
+   "harness": 0,
+   "failed_pkg": 0,
+   "norm_fail": 1,
+   "test_excluded": 0
+  },
+  "tp_lsp_resolved": 148,
+  "truncated_any": false,
+  "by_category_kind_origin": {
+   "FP|calls|ast_inferred": 14,
+   "FP|calls|ast_resolved": 1,
+   "FP|calls|text_matched": 2,
+   "TP|calls|lsp_resolved": 148,
+   "dynamic|calls|ast_inferred": 1
+  }
+ },
+ "gortex-typecheck|callees|A|notests": {
+  "functions": 40,
+  "truth_edges": 149,
+  "tp": 148,
+  "fp": 8,
+  "fn": 1,
+  "micro_recall": 0.9932885906040269,
+  "micro_recall_excl_largest": 0.9920634920634921,
+  "largest_fn": "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.submit",
+  "largest_truth": 23,
+  "macro_recall": 0.9655172413793104,
+  "macro_n": 29,
+  "precision": 0.9487179487179487,
+  "precision_normfail_as_fp": 0.9426751592356688,
+  "excluded_from_precision": {
+   "dynamic": 1,
+   "ref": 0,
+   "outside": 123,
+   "harness": 0,
+   "failed_pkg": 0,
+   "norm_fail": 1,
+   "test_excluded": 9
+  },
+  "tp_lsp_resolved": 148,
+  "truncated_any": false,
+  "by_category_kind_origin": {
+   "FP|calls|ast_inferred": 7,
+   "FP|calls|text_matched": 1,
+   "TP|calls|lsp_resolved": 148,
+   "dynamic|calls|ast_inferred": 1,
+   "test_excluded|calls|ast_inferred": 7,
+   "test_excluded|calls|ast_resolved": 1,
+   "test_excluded|calls|text_matched": 1
+  }
+ },
+ "gortex-typecheck|callees|B|tests": {
+  "functions": 40,
+  "truth_edges": 149,
+  "tp": 148,
+  "fp": 17,
+  "fn": 1,
+  "micro_recall": 0.9932885906040269,
+  "micro_recall_excl_largest": 0.9920634920634921,
+  "largest_fn": "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.submit",
+  "largest_truth": 23,
+  "macro_recall": 0.9655172413793104,
+  "macro_n": 29,
+  "precision": 0.896969696969697,
+  "precision_normfail_as_fp": 0.891566265060241,
+  "excluded_from_precision": {
+   "dynamic": 1,
+   "ref": 0,
+   "outside": 123,
+   "harness": 0,
+   "failed_pkg": 0,
+   "norm_fail": 1,
+   "test_excluded": 0
+  },
+  "tp_lsp_resolved": 148,
+  "truncated_any": false,
+  "by_category_kind_origin": {
+   "FP|calls|ast_inferred": 14,
+   "FP|calls|ast_resolved": 1,
+   "FP|calls|text_matched": 2,
+   "TP|calls|lsp_resolved": 148,
+   "dynamic|calls|ast_inferred": 1
+  }
+ },
+ "gortex-typecheck|callees|B|notests": {
+  "functions": 40,
+  "truth_edges": 149,
+  "tp": 148,
+  "fp": 8,
+  "fn": 1,
+  "micro_recall": 0.9932885906040269,
+  "micro_recall_excl_largest": 0.9920634920634921,
+  "largest_fn": "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.submit",
+  "largest_truth": 23,
+  "macro_recall": 0.9655172413793104,
+  "macro_n": 29,
+  "precision": 0.9487179487179487,
+  "precision_normfail_as_fp": 0.9426751592356688,
+  "excluded_from_precision": {
+   "dynamic": 1,
+   "ref": 0,
+   "outside": 123,
+   "harness": 0,
+   "failed_pkg": 0,
+   "norm_fail": 1,
+   "test_excluded": 9
+  },
+  "tp_lsp_resolved": 148,
+  "truncated_any": false,
+  "by_category_kind_origin": {
+   "FP|calls|ast_inferred": 7,
+   "FP|calls|text_matched": 1,
+   "TP|calls|lsp_resolved": 148,
+   "dynamic|calls|ast_inferred": 1,
+   "test_excluded|calls|ast_inferred": 7,
+   "test_excluded|calls|ast_resolved": 1,
+   "test_excluded|calls|text_matched": 1
+  }
+ },
+ "gortex-typecheck|implementations|A": {
+  "github.com/JungHoonGhae/tossinvest-cli/internal/execgw.OrderPager": {
+   "truth": 17,
+   "tp": 17,
+   "fp_or_unmatched": 4,
+   "unmatched": [
+    {
+     "file": "internal/verifylive/fake_broker_test.go",
+     "name": "fakeBroker"
+    },
+    {
+     "file": "internal/app/engine/a136_manual_buy_refresh_internal_test.go",
+     "name": "a136Pages"
+    },
+    {
+     "file": "internal/official/client.go",
+     "name": "Client"
+    },
+    {
+     "file": "internal/console/fake_broker_test.go",
+     "name": "fakeBroker"
+    }
+   ],
+   "missed": []
+  },
+  "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ReductionIssuer": {
+   "truth": 4,
+   "tp": 4,
+   "fp_or_unmatched": 1,
+   "unmatched": [
+    {
+     "file": "internal/execgw/issue.go",
+     "name": "Issuer"
+    }
+   ],
+   "missed": []
+  },
+  "github.com/JungHoonGhae/tossinvest-cli/internal/obs.Publisher": {
+   "truth": 41,
+   "tp": 41,
+   "fp_or_unmatched": 2,
+   "unmatched": [
+    {
+     "file": "internal/execgw/manual_buy.go",
+     "name": "ManualBuyBoard"
+    },
+    {
+     "file": "internal/httpapi/stream.go",
+     "name": "Stream"
+    }
+   ],
+   "missed": []
+  },
+  "github.com/JungHoonGhae/tossinvest-cli/internal/reconcile.ReconcileStore": {
+   "truth": 28,
+   "tp": 28,
+   "fp_or_unmatched": 0,
+   "unmatched": [],
+   "missed": []
+  },
+  "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitAlerter": {
+   "truth": 20,
+   "tp": 20,
+   "fp_or_unmatched": 2,
+   "unmatched": [
+    {
+     "file": "internal/app/engine/a159_protection_restart_test.go",
+     "name": "a159Alerts"
+    },
+    {
+     "file": "internal/filldetect/a191_closed_lookup_test.go",
+     "name": "a191Alerts"
+    }
+   ],
+   "missed": []
+  }
+ },
+ "gortex-callgraph|callers|A|tests": {
+  "functions": 40,
+  "truth_edges": 257,
+  "tp": 256,
+  "fp": 31,
+  "fn": 1,
+  "micro_recall": 0.9961089494163424,
+  "micro_recall_excl_largest": 0.9945652173913043,
+  "largest_fn": "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle",
+  "largest_truth": 73,
+  "macro_recall": 0.9916666666666666,
+  "macro_n": 40,
+  "precision": 0.89198606271777,
+  "precision_normfail_as_fp": 0.89198606271777,
+  "excluded_from_precision": {
+   "dynamic": 0,
+   "ref": 0,
+   "outside": 19,
+   "harness": 0,
+   "failed_pkg": 0,
+   "norm_fail": 0,
+   "test_excluded": 0
+  },
+  "tp_lsp_resolved": 256,
+  "truncated_any": false,
+  "by_category_kind_origin": {
+   "FP|references|ast_inferred": 22,
+   "FP|references|text_matched": 9,
+   "TP|calls|lsp_resolved": 256
+  }
+ },
+ "gortex-callgraph|callers|A|notests": {
+  "functions": 40,
+  "truth_edges": 71,
+  "tp": 70,
+  "fp": 10,
+  "fn": 1,
+  "micro_recall": 0.9859154929577465,
+  "micro_recall_excl_largest": 0.9846153846153847,
+  "largest_fn": "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.inDoubtSettle.record",
+  "largest_truth": 6,
+  "macro_recall": 0.9864864864864865,
+  "macro_n": 37,
+  "precision": 0.875,
+  "precision_normfail_as_fp": 0.875,
+  "excluded_from_precision": {
+   "dynamic": 0,
+   "ref": 0,
+   "outside": 0,
+   "harness": 0,
+   "failed_pkg": 0,
+   "norm_fail": 0,
+   "test_excluded": 226
+  },
+  "tp_lsp_resolved": 70,
+  "truncated_any": false,
+  "by_category_kind_origin": {
+   "FP|references|ast_inferred": 7,
+   "FP|references|text_matched": 3,
+   "TP|calls|lsp_resolved": 70
+  }
+ },
+ "gortex-callgraph|callers|B|tests": {
+  "functions": 40,
+  "truth_edges": 269,
+  "tp": 267,
+  "fp": 39,
+  "fn": 2,
+  "micro_recall": 0.9925650557620818,
+  "micro_recall_excl_largest": 0.9948717948717949,
+  "largest_fn": "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle",
+  "largest_truth": 74,
+  "macro_recall": 0.9913288288288289,
+  "macro_n": 40,
+  "precision": 0.8725490196078431,
+  "precision_normfail_as_fp": 0.8725490196078431,
+  "excluded_from_precision": {
+   "dynamic": 0,
+   "ref": 0,
+   "outside": 0,
+   "harness": 0,
+   "failed_pkg": 0,
+   "norm_fail": 0,
+   "test_excluded": 0
+  },
+  "tp_lsp_resolved": 256,
+  "truncated_any": false,
+  "by_category_kind_origin": {
+   "FP|references|ast_inferred": 22,
+   "FP|references|text_matched": 17,
+   "TP|calls|ast_inferred": 1,
+   "TP|calls|ast_resolved": 10,
+   "TP|calls|lsp_resolved": 256
+  }
+ },
+ "gortex-callgraph|callers|B|notests": {
+  "functions": 40,
+  "truth_edges": 71,
+  "tp": 70,
+  "fp": 10,
+  "fn": 1,
+  "micro_recall": 0.9859154929577465,
+  "micro_recall_excl_largest": 0.9846153846153847,
+  "largest_fn": "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.inDoubtSettle.record",
+  "largest_truth": 6,
+  "macro_recall": 0.9864864864864865,
+  "macro_n": 37,
+  "precision": 0.875,
+  "precision_normfail_as_fp": 0.875,
+  "excluded_from_precision": {
+   "dynamic": 0,
+   "ref": 0,
+   "outside": 0,
+   "harness": 0,
+   "failed_pkg": 0,
+   "norm_fail": 0,
+   "test_excluded": 226
+  },
+  "tp_lsp_resolved": 70,
+  "truncated_any": false,
+  "by_category_kind_origin": {
+   "FP|references|ast_inferred": 7,
+   "FP|references|text_matched": 3,
+   "TP|calls|lsp_resolved": 70
+  }
+ },
+ "gortex-callgraph|callees|A|tests": {
+  "functions": 40,
+  "truth_edges": 149,
+  "tp": 148,
+  "fp": 17,
+  "fn": 1,
+  "micro_recall": 0.9932885906040269,
+  "micro_recall_excl_largest": 0.9920634920634921,
+  "largest_fn": "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.submit",
+  "largest_truth": 23,
+  "macro_recall": 0.9655172413793104,
+  "macro_n": 29,
+  "precision": 0.896969696969697,
+  "precision_normfail_as_fp": 0.891566265060241,
+  "excluded_from_precision": {
+   "dynamic": 1,
+   "ref": 0,
+   "outside": 123,
+   "harness": 0,
+   "failed_pkg": 0,
+   "norm_fail": 1,
+   "test_excluded": 0
+  },
+  "tp_lsp_resolved": 148,
+  "truncated_any": false,
+  "by_category_kind_origin": {
+   "FP|calls|ast_inferred": 14,
+   "FP|calls|ast_resolved": 1,
+   "FP|calls|text_matched": 2,
+   "TP|calls|lsp_resolved": 148,
+   "dynamic|calls|ast_inferred": 1
+  }
+ },
+ "gortex-callgraph|callees|A|notests": {
+  "functions": 40,
+  "truth_edges": 149,
+  "tp": 148,
+  "fp": 8,
+  "fn": 1,
+  "micro_recall": 0.9932885906040269,
+  "micro_recall_excl_largest": 0.9920634920634921,
+  "largest_fn": "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.submit",
+  "largest_truth": 23,
+  "macro_recall": 0.9655172413793104,
+  "macro_n": 29,
+  "precision": 0.9487179487179487,
+  "precision_normfail_as_fp": 0.9426751592356688,
+  "excluded_from_precision": {
+   "dynamic": 1,
+   "ref": 0,
+   "outside": 123,
+   "harness": 0,
+   "failed_pkg": 0,
+   "norm_fail": 1,
+   "test_excluded": 9
+  },
+  "tp_lsp_resolved": 148,
+  "truncated_any": false,
+  "by_category_kind_origin": {
+   "FP|calls|ast_inferred": 7,
+   "FP|calls|text_matched": 1,
+   "TP|calls|lsp_resolved": 148,
+   "dynamic|calls|ast_inferred": 1,
+   "test_excluded|calls|ast_inferred": 7,
+   "test_excluded|calls|ast_resolved": 1,
+   "test_excluded|calls|text_matched": 1
+  }
+ },
+ "gortex-callgraph|callees|B|tests": {
+  "functions": 40,
+  "truth_edges": 149,
+  "tp": 148,
+  "fp": 17,
+  "fn": 1,
+  "micro_recall": 0.9932885906040269,
+  "micro_recall_excl_largest": 0.9920634920634921,
+  "largest_fn": "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.submit",
+  "largest_truth": 23,
+  "macro_recall": 0.9655172413793104,
+  "macro_n": 29,
+  "precision": 0.896969696969697,
+  "precision_normfail_as_fp": 0.891566265060241,
+  "excluded_from_precision": {
+   "dynamic": 1,
+   "ref": 0,
+   "outside": 123,
+   "harness": 0,
+   "failed_pkg": 0,
+   "norm_fail": 1,
+   "test_excluded": 0
+  },
+  "tp_lsp_resolved": 148,
+  "truncated_any": false,
+  "by_category_kind_origin": {
+   "FP|calls|ast_inferred": 14,
+   "FP|calls|ast_resolved": 1,
+   "FP|calls|text_matched": 2,
+   "TP|calls|lsp_resolved": 148,
+   "dynamic|calls|ast_inferred": 1
+  }
+ },
+ "gortex-callgraph|callees|B|notests": {
+  "functions": 40,
+  "truth_edges": 149,
+  "tp": 148,
+  "fp": 8,
+  "fn": 1,
+  "micro_recall": 0.9932885906040269,
+  "micro_recall_excl_largest": 0.9920634920634921,
+  "largest_fn": "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.submit",
+  "largest_truth": 23,
+  "macro_recall": 0.9655172413793104,
+  "macro_n": 29,
+  "precision": 0.9487179487179487,
+  "precision_normfail_as_fp": 0.9426751592356688,
+  "excluded_from_precision": {
+   "dynamic": 1,
+   "ref": 0,
+   "outside": 123,
+   "harness": 0,
+   "failed_pkg": 0,
+   "norm_fail": 1,
+   "test_excluded": 9
+  },
+  "tp_lsp_resolved": 148,
+  "truncated_any": false,
+  "by_category_kind_origin": {
+   "FP|calls|ast_inferred": 7,
+   "FP|calls|text_matched": 1,
+   "TP|calls|lsp_resolved": 148,
+   "dynamic|calls|ast_inferred": 1,
+   "test_excluded|calls|ast_inferred": 7,
+   "test_excluded|calls|ast_resolved": 1,
+   "test_excluded|calls|text_matched": 1
+  }
+ },
+ "gortex-callgraph|implementations|A": {
+  "github.com/JungHoonGhae/tossinvest-cli/internal/execgw.OrderPager": {
+   "truth": 17,
+   "tp": 17,
+   "fp_or_unmatched": 4,
+   "unmatched": [
+    {
+     "file": "internal/verifylive/fake_broker_test.go",
+     "name": "fakeBroker"
+    },
+    {
+     "file": "internal/app/engine/a136_manual_buy_refresh_internal_test.go",
+     "name": "a136Pages"
+    },
+    {
+     "file": "internal/official/client.go",
+     "name": "Client"
+    },
+    {
+     "file": "internal/console/fake_broker_test.go",
+     "name": "fakeBroker"
+    }
+   ],
+   "missed": []
+  },
+  "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ReductionIssuer": {
+   "truth": 4,
+   "tp": 4,
+   "fp_or_unmatched": 1,
+   "unmatched": [
+    {
+     "file": "internal/execgw/issue.go",
+     "name": "Issuer"
+    }
+   ],
+   "missed": []
+  },
+  "github.com/JungHoonGhae/tossinvest-cli/internal/obs.Publisher": {
+   "truth": 41,
+   "tp": 41,
+   "fp_or_unmatched": 2,
+   "unmatched": [
+    {
+     "file": "internal/execgw/manual_buy.go",
+     "name": "ManualBuyBoard"
+    },
+    {
+     "file": "internal/httpapi/stream.go",
+     "name": "Stream"
+    }
+   ],
+   "missed": []
+  },
+  "github.com/JungHoonGhae/tossinvest-cli/internal/reconcile.ReconcileStore": {
+   "truth": 28,
+   "tp": 28,
+   "fp_or_unmatched": 0,
+   "unmatched": [],
+   "missed": []
+  },
+  "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitAlerter": {
+   "truth": 20,
+   "tp": 20,
+   "fp_or_unmatched": 2,
+   "unmatched": [
+    {
+     "file": "internal/app/engine/a159_protection_restart_test.go",
+     "name": "a159Alerts"
+    },
+    {
+     "file": "internal/filldetect/a191_closed_lookup_test.go",
+     "name": "a191Alerts"
+    }
+   ],
+   "missed": []
+  }
+ },
+ "codegraph|callers|A|tests": {
+  "functions": 40,
+  "truth_edges": 257,
+  "tp": 253,
+  "fp": 0,
+  "fn": 4,
+  "micro_recall": 0.9844357976653697,
+  "micro_recall_excl_largest": 0.9782608695652174,
+  "largest_fn": "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle",
+  "largest_truth": 73,
+  "macro_recall": 0.9966666666666667,
+  "macro_n": 40,
+  "precision": 1.0,
+  "precision_normfail_as_fp": 1.0,
+  "excluded_from_precision": {
+   "dynamic": 0,
+   "ref": 0,
+   "outside": 17,
+   "harness": 0,
+   "failed_pkg": 0,
+   "norm_fail": 0,
+   "test_excluded": 0
+  },
+  "tp_lsp_resolved": 0,
+  "truncated_any": false,
+  "by_category_kind_origin": {
+   "TP|calls|exact-match": 32,
+   "TP|calls|instance-method": 221
+  }
+ },
+ "codegraph|callers|A|notests": {
+  "functions": 40,
+  "truth_edges": 71,
+  "tp": 71,
+  "fp": 0,
+  "fn": 0,
+  "micro_recall": 1.0,
+  "micro_recall_excl_largest": 1.0,
+  "largest_fn": "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.inDoubtSettle.record",
+  "largest_truth": 6,
+  "macro_recall": 1.0,
+  "macro_n": 37,
+  "precision": 1.0,
+  "precision_normfail_as_fp": 1.0,
+  "excluded_from_precision": {
+   "dynamic": 0,
+   "ref": 0,
+   "outside": 0,
+   "harness": 0,
+   "failed_pkg": 0,
+   "norm_fail": 0,
+   "test_excluded": 312
+  },
+  "tp_lsp_resolved": 0,
+  "truncated_any": false,
+  "by_category_kind_origin": {
+   "TP|calls|exact-match": 31,
+   "TP|calls|instance-method": 40
+  }
+ },
+ "codegraph|callers|B|tests": {
+  "functions": 40,
+  "truth_edges": 269,
+  "tp": 265,
+  "fp": 0,
+  "fn": 4,
+  "micro_recall": 0.9851301115241635,
+  "micro_recall_excl_largest": 0.9794871794871794,
+  "largest_fn": "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle",
+  "largest_truth": 74,
+  "macro_recall": 0.996774193548387,
+  "macro_n": 40,
+  "precision": 1.0,
+  "precision_normfail_as_fp": 1.0,
+  "excluded_from_precision": {
+   "dynamic": 0,
+   "ref": 0,
+   "outside": 0,
+   "harness": 0,
+   "failed_pkg": 0,
+   "norm_fail": 0,
+   "test_excluded": 0
+  },
+  "tp_lsp_resolved": 0,
+  "truncated_any": false,
+  "by_category_kind_origin": {
+   "TP|calls|exact-match": 36,
+   "TP|calls|instance-method": 229
+  }
+ },
+ "codegraph|callers|B|notests": {
+  "functions": 40,
+  "truth_edges": 71,
+  "tp": 71,
+  "fp": 0,
+  "fn": 0,
+  "micro_recall": 1.0,
+  "micro_recall_excl_largest": 1.0,
+  "largest_fn": "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.inDoubtSettle.record",
+  "largest_truth": 6,
+  "macro_recall": 1.0,
+  "macro_n": 37,
+  "precision": 1.0,
+  "precision_normfail_as_fp": 1.0,
+  "excluded_from_precision": {
+   "dynamic": 0,
+   "ref": 0,
+   "outside": 0,
+   "harness": 0,
+   "failed_pkg": 0,
+   "norm_fail": 0,
+   "test_excluded": 312
+  },
+  "tp_lsp_resolved": 0,
+  "truncated_any": false,
+  "by_category_kind_origin": {
+   "TP|calls|exact-match": 31,
+   "TP|calls|instance-method": 40
+  }
+ },
+ "codegraph|callees|A|tests": {
+  "functions": 40,
+  "truth_edges": 149,
+  "tp": 149,
+  "fp": 1,
+  "fn": 0,
+  "micro_recall": 1.0,
+  "micro_recall_excl_largest": 1.0,
+  "largest_fn": "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.submit",
+  "largest_truth": 23,
+  "macro_recall": 1.0,
+  "macro_n": 29,
+  "precision": 0.9933333333333333,
+  "precision_normfail_as_fp": 0.9551282051282052,
+  "excluded_from_precision": {
+   "dynamic": 4,
+   "ref": 0,
+   "outside": 0,
+   "harness": 0,
+   "failed_pkg": 0,
+   "norm_fail": 6,
+   "test_excluded": 0
+  },
+  "tp_lsp_resolved": 0,
+  "truncated_any": false,
+  "by_category_kind_origin": {
+   "FP|calls|instance-method": 1,
+   "TP|calls|exact-match": 61,
+   "TP|calls|import": 8,
+   "TP|calls|instance-method": 80,
+   "dynamic|calls|instance-method": 4
+  }
+ },
+ "codegraph|callees|A|notests": {
+  "functions": 40,
+  "truth_edges": 149,
+  "tp": 149,
+  "fp": 1,
+  "fn": 0,
+  "micro_recall": 1.0,
+  "micro_recall_excl_largest": 1.0,
+  "largest_fn": "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.submit",
+  "largest_truth": 23,
+  "macro_recall": 1.0,
+  "macro_n": 29,
+  "precision": 0.9933333333333333,
+  "precision_normfail_as_fp": 0.9551282051282052,
+  "excluded_from_precision": {
+   "dynamic": 4,
+   "ref": 0,
+   "outside": 0,
+   "harness": 0,
+   "failed_pkg": 0,
+   "norm_fail": 6,
+   "test_excluded": 0
+  },
+  "tp_lsp_resolved": 0,
+  "truncated_any": false,
+  "by_category_kind_origin": {
+   "FP|calls|instance-method": 1,
+   "TP|calls|exact-match": 61,
+   "TP|calls|import": 8,
+   "TP|calls|instance-method": 80,
+   "dynamic|calls|instance-method": 4
+  }
+ },
+ "codegraph|callees|B|tests": {
+  "functions": 40,
+  "truth_edges": 149,
+  "tp": 149,
+  "fp": 1,
+  "fn": 0,
+  "micro_recall": 1.0,
+  "micro_recall_excl_largest": 1.0,
+  "largest_fn": "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.submit",
+  "largest_truth": 23,
+  "macro_recall": 1.0,
+  "macro_n": 29,
+  "precision": 0.9933333333333333,
+  "precision_normfail_as_fp": 0.9551282051282052,
+  "excluded_from_precision": {
+   "dynamic": 4,
+   "ref": 0,
+   "outside": 0,
+   "harness": 0,
+   "failed_pkg": 0,
+   "norm_fail": 6,
+   "test_excluded": 0
+  },
+  "tp_lsp_resolved": 0,
+  "truncated_any": false,
+  "by_category_kind_origin": {
+   "FP|calls|instance-method": 1,
+   "TP|calls|exact-match": 61,
+   "TP|calls|import": 8,
+   "TP|calls|instance-method": 80,
+   "dynamic|calls|instance-method": 4
+  }
+ },
+ "codegraph|callees|B|notests": {
+  "functions": 40,
+  "truth_edges": 149,
+  "tp": 149,
+  "fp": 1,
+  "fn": 0,
+  "micro_recall": 1.0,
+  "micro_recall_excl_largest": 1.0,
+  "largest_fn": "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.submit",
+  "largest_truth": 23,
+  "macro_recall": 1.0,
+  "macro_n": 29,
+  "precision": 0.9933333333333333,
+  "precision_normfail_as_fp": 0.9551282051282052,
+  "excluded_from_precision": {
+   "dynamic": 4,
+   "ref": 0,
+   "outside": 0,
+   "harness": 0,
+   "failed_pkg": 0,
+   "norm_fail": 6,
+   "test_excluded": 0
+  },
+  "tp_lsp_resolved": 0,
+  "truncated_any": false,
+  "by_category_kind_origin": {
+   "FP|calls|instance-method": 1,
+   "TP|calls|exact-match": 61,
+   "TP|calls|import": 8,
+   "TP|calls|instance-method": 80,
+   "dynamic|calls|instance-method": 4
+  }
+ },
+ "codegraph|implementations|A": {
+  "github.com/JungHoonGhae/tossinvest-cli/internal/execgw.OrderPager": {
+   "truth": 17,
+   "tp": 17,
+   "fp_or_unmatched": 0,
+   "unmatched": [],
+   "missed": []
+  },
+  "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ReductionIssuer": {
+   "truth": 4,
+   "tp": 4,
+   "fp_or_unmatched": 2,
+   "unmatched": [
+    {
+     "file": "internal/app/engine/a146_cap_zero_characterization_test.go",
+     "name": "a146CountingGuardian"
+    },
+    {
+     "file": "internal/app/engine/a157_first_leg_admit_testseam_test.go",
+     "name": "a157EscalationCounter"
+    }
+   ],
+   "missed": []
+  },
+  "github.com/JungHoonGhae/tossinvest-cli/internal/obs.Publisher": {
+   "truth": 41,
+   "tp": 40,
+   "fp_or_unmatched": 0,
+   "unmatched": [],
+   "missed": [
+    "github.com/JungHoonGhae/tossinvest-cli/internal/obs_test.failingPublisher"
+   ]
+  },
+  "github.com/JungHoonGhae/tossinvest-cli/internal/reconcile.ReconcileStore": {
+   "truth": 28,
+   "tp": 28,
+   "fp_or_unmatched": 0,
+   "unmatched": [],
+   "missed": []
+  },
+  "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitAlerter": {
+   "truth": 20,
+   "tp": 20,
+   "fp_or_unmatched": 2,
+   "unmatched": [
+    {
+     "file": "internal/app/engine/a159_protection_restart_test.go",
+     "name": "a159Alerts"
+    },
+    {
+     "file": "internal/filldetect/a191_closed_lookup_test.go",
+     "name": "a191Alerts"
+    }
+   ],
+   "missed": []
+  }
+ },
+ "criterion2": {
+  "gortex_only_edges": 4,
+  "distinct_callees": 1,
+  "edges": [
+   [
+    "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA091AShutdownBetweenJudgementAndRecordStillRecords",
+    "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.ObserveOnce"
+   ],
+   [
+    "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA091AShutdownLeavesOnlyALine",
+    "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.ObserveOnce"
+   ],
+   [
+    "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA091OnlyACancellationOnlyFailureIsSuppressed",
+    "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.ObserveOnce"
+   ],
+   [
+    "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA091ShutdownWaitsForTheReportWithoutADeadline",
+    "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.ObserveOnce"
+   ]
+  ]
+ },
+ "codegraph_only_edges": {
+  "count": 1,
+  "distinct_callees": 1,
+  "edges": [
+   [
+    "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.cancellationOnly",
+    "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.cancellationOnly"
+   ]
+  ]
+ }
+}

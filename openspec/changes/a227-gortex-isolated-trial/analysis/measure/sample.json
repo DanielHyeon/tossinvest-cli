@@ -1,0 +1,246 @@
+{
+ "population_including_designated": 2217,
+ "rows": [
+  {
+   "key": "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.ObserveOnce",
+   "file": "internal/app/engine/exitloop.go",
+   "start": 535,
+   "group": "designated"
+  },
+  {
+   "key": "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.submit",
+   "file": "internal/app/engine/exitloop.go",
+   "start": 1596,
+   "group": "designated"
+  },
+  {
+   "key": "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.applyFloor",
+   "file": "internal/app/engine/exitloop.go",
+   "start": 1890,
+   "group": "designated"
+  },
+  {
+   "key": "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.endExitOrderCycle",
+   "file": "internal/app/engine/exit_order_log.go",
+   "start": 235,
+   "group": "designated"
+  },
+  {
+   "key": "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.runExternalBuyStage",
+   "file": "internal/app/engine/a197_external_opposite_buy.go",
+   "start": 104,
+   "group": "designated"
+  },
+  {
+   "key": "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.capAtSellable",
+   "file": "internal/app/engine/a225_sellable_cap.go",
+   "start": 108,
+   "group": "designated"
+  },
+  {
+   "key": "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.recordGivebackMarks",
+   "file": "internal/app/engine/a218_giveback.go",
+   "start": 73,
+   "group": "designated"
+  },
+  {
+   "key": "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.noteExitOrder",
+   "file": "internal/app/engine/exit_order_log.go",
+   "start": 198,
+   "group": "designated"
+  },
+  {
+   "key": "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.writeExitOrder",
+   "file": "internal/app/engine/exit_order_log.go",
+   "start": 267,
+   "group": "designated"
+  },
+  {
+   "key": "github.com/JungHoonGhae/tossinvest-cli/internal/execgw.Issuer.IssueReduction",
+   "file": "internal/execgw/issue.go",
+   "start": 86,
+   "group": "designated"
+  },
+  {
+   "key": "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Journal.recordExitJudgementTx",
+   "file": "internal/journal/exit_state.go",
+   "start": 401,
+   "group": "designated"
+  },
+  {
+   "key": "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.Context.ExitObserver",
+   "file": "internal/app/engine/exitwiring.go",
+   "start": 319,
+   "group": "designated"
+  },
+  {
+   "key": "github.com/JungHoonGhae/tossinvest-cli/internal/journal.readOrderTerminalProof",
+   "file": "internal/journal/reconcile_order_terminal_release.go",
+   "start": 151,
+   "group": "random"
+  },
+  {
+   "key": "github.com/JungHoonGhae/tossinvest-cli/internal/journal.SegmentedAggregates.Note",
+   "file": "internal/journal/trade_analytics.go",
+   "start": 135,
+   "group": "random"
+  },
+  {
+   "key": "github.com/JungHoonGhae/tossinvest-cli/internal/journal.SendTracker.set",
+   "file": "internal/journal/dispatch.go",
+   "start": 260,
+   "group": "random"
+  },
+  {
+   "key": "github.com/JungHoonGhae/tossinvest-cli/internal/journal.decodeStrategyflowRiskBinding",
+   "file": "internal/journal/strategyflow_projection.go",
+   "start": 193,
+   "group": "random"
+  },
+  {
+   "key": "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.attestationWatch.checkOnce",
+   "file": "internal/app/engine/attestation_watch.go",
+   "start": 316,
+   "group": "random"
+  },
+  {
+   "key": "github.com/JungHoonGhae/tossinvest-cli/internal/riskcalc.addDecimals",
+   "file": "internal/riskcalc/decimal.go",
+   "start": 224,
+   "group": "random"
+  },
+  {
+   "key": "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.invokeStrategyCycle",
+   "file": "internal/app/engine/strategy_entry_supervisor.go",
+   "start": 1136,
+   "group": "random"
+  },
+  {
+   "key": "github.com/JungHoonGhae/tossinvest-cli/internal/protection.Controller.EntryAllowed",
+   "file": "internal/protection/controller.go",
+   "start": 117,
+   "group": "random"
+  },
+  {
+   "key": "github.com/JungHoonGhae/tossinvest-cli/internal/execgw.RiskGuardian.ManualBuyBoard",
+   "file": "internal/execgw/manual_buy.go",
+   "start": 80,
+   "group": "random"
+  },
+  {
+   "key": "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.inDoubtSettle.record",
+   "file": "internal/app/engine/in_doubt_settle.go",
+   "start": 361,
+   "group": "random"
+  },
+  {
+   "key": "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Journal.BackfillTradeOutcome",
+   "file": "internal/journal/trade_outcomes.go",
+   "start": 889,
+   "group": "random"
+  },
+  {
+   "key": "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.ExitObserver.noteExternalBuyBlock",
+   "file": "internal/app/engine/a197_external_opposite_buy.go",
+   "start": 73,
+   "group": "random"
+  },
+  {
+   "key": "github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy.Action.Orderable",
+   "file": "internal/exitpolicy/ratchet.go",
+   "start": 111,
+   "group": "random"
+  },
+  {
+   "key": "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.cancellationOnly",
+   "file": "internal/app/engine/exit_stop_sold_nothing.go",
+   "start": 71,
+   "group": "random"
+  },
+  {
+   "key": "github.com/JungHoonGhae/tossinvest-cli/internal/protection.validExpireDate",
+   "file": "internal/protection/domain.go",
+   "start": 396,
+   "group": "random"
+  },
+  {
+   "key": "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Attempt.Settle",
+   "file": "internal/journal/durability.go",
+   "start": 519,
+   "group": "random"
+  },
+  {
+   "key": "github.com/JungHoonGhae/tossinvest-cli/internal/journal.scanAlerts",
+   "file": "internal/journal/outbox.go",
+   "start": 581,
+   "group": "random"
+  },
+  {
+   "key": "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.inDoubtSettle.noteFirstSight",
+   "file": "internal/app/engine/in_doubt_settle.go",
+   "start": 240,
+   "group": "random"
+  },
+  {
+   "key": "github.com/JungHoonGhae/tossinvest-cli/internal/reconcile.symbolsInDispute",
+   "file": "internal/reconcile/mismatch.go",
+   "start": 582,
+   "group": "random"
+  },
+  {
+   "key": "github.com/JungHoonGhae/tossinvest-cli/internal/journal.Journal.ExternalCancelIssued",
+   "file": "internal/journal/a197_external_cancel_issued.go",
+   "start": 18,
+   "group": "random"
+  },
+  {
+   "key": "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.classifyZero",
+   "file": "internal/app/engine/exit_stop_sold_nothing.go",
+   "start": 53,
+   "group": "random"
+  },
+  {
+   "key": "github.com/JungHoonGhae/tossinvest-cli/internal/protection.Repository.MarkReplaceActive",
+   "file": "internal/protection/repository.go",
+   "start": 317,
+   "group": "random"
+  },
+  {
+   "key": "github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.exitOnlyStart",
+   "file": "internal/app/engine/exit_only_start.go",
+   "start": 155,
+   "group": "random"
+  },
+  {
+   "key": "github.com/JungHoonGhae/tossinvest-cli/internal/journal.enterReconcileScopeInTx",
+   "file": "internal/journal/position_projection.go",
+   "start": 385,
+   "group": "random"
+  },
+  {
+   "key": "github.com/JungHoonGhae/tossinvest-cli/internal/riskcalc.addDigits",
+   "file": "internal/riskcalc/decimal.go",
+   "start": 310,
+   "group": "random"
+  },
+  {
+   "key": "github.com/JungHoonGhae/tossinvest-cli/internal/reconcile.persistencePriority",
+   "file": "internal/reconcile/mismatch.go",
+   "start": 1177,
+   "group": "random"
+  },
+  {
+   "key": "github.com/JungHoonGhae/tossinvest-cli/internal/journal.readReapplyExitTx",
+   "file": "internal/journal/a217_reapply.go",
+   "start": 84,
+   "group": "random"
+  },
+  {
+   "key": "github.com/JungHoonGhae/tossinvest-cli/internal/journal.verifyStrategyReceiptBindingTx",
+   "file": "internal/journal/strategy_lineage.go",
+   "start": 672,
+   "group": "random"
+  }
+ ],
+ "seed": 20261205
+}
