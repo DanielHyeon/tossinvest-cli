@@ -6,7 +6,8 @@
 치환(정확히 1 회 일치 단언)을 적용해 선택 시험을 돌림. 무변이 대조군이 GREEN 이 아니면 멈춤(한 번에 한 판).
 실제 worktree 의 대상 파일 sha 와 HEAD 는 시작 · 끝에 같아야 함(사본만 변이). GOFLAGS 없음(소스를 읽는 구조 시험이 있음).
 FLM 이 찾은 새 분기: 0 — 편집은 분기를 더하지 않음(post AST branches externalBuyLog 2 · givebackFailed 2 = pre 와 같음), 그래서 N 변이 없음.
-사용: python3 -I mutation_ledger.py <worktree> <scratch-dir> <rev> <tags(빈 값 = 무태그)> <출력 이름> [<id,id…>]
+Manager 추가(a225OpsQueries 수리): P1 · P2 — 사본에 a225 archive 의 ops-queries.sql 도 넣고(시험이 ../../../openspec 를 읽음), 선택 시험은 7 번째 인자로 바꿈.
+사용: python3 -I mutation_ledger.py <worktree> <scratch-dir> <rev> <tags(빈 값 = 무태그)> <출력 이름> [<id,id…> [<-run 정규식>]]
 """
 import hashlib
 import json
@@ -23,14 +24,17 @@ REV = sys.argv[3]
 TAGS = sys.argv[4]
 STEM = sys.argv[5]
 ONLY = set(sys.argv[6].split(",")) if len(sys.argv) > 6 else None
+RUN_ARG = sys.argv[7] if len(sys.argv) > 7 else None
 OUT = ROOT / "openspec/changes/a226-a197-stage-survives-a-panicking-log-sink/analysis/mutation"
 A197 = "internal/app/engine/a197_external_opposite_buy.go"
 A218 = "internal/app/engine/a218_giveback.go"
 HELP = "internal/app/engine/a226_log_write_recover.go"
-TARGETS = [A197, A218, HELP]
+OPS = "internal/app/engine/a225_evidence_probe_test.go"
+OPS_SQL = "openspec/changes/archive/2026-12-05-a225-a-stop-does-not-oversell-working-sells/analysis/ops-queries.sql"
+TARGETS = [A197, A218, HELP, OPS]
 
 # 선택 시험: a226 전부 + 같은 함수를 지나는 a197 · a218 · a129(주기 끝 줄).
-RUN = "^(TestA226|TestA197|TestA218|TestA129)"
+RUN = RUN_ARG or "^(TestA226|TestA197|TestA218|TestA129)"
 PACKAGES = ["./internal/app/engine/"]
 
 REC = "\t// 회수는 쓰기에만 — 판독기 · 취소의 패닉은 종전대로 단계 처리기가 받고 그 처리기 줄이 남음.\n\tdefer func() { _ = recover() }()\n"
@@ -72,6 +76,9 @@ MUTANTS = [
     ("M7", "회수를 handleExternalBuy 전체로 넓힘", [
         (A197, "\tctx = accountbudget.WithPriority(ctx, accountbudget.Critical)\n\n\tpositions, err := o.opts.Journal.Positions(",
          "\tctx = accountbudget.WithPriority(ctx, accountbudget.Critical)\n\tdefer func() { _ = recover() }()\n\n\tpositions, err := o.opts.Journal.Positions(")]),
+    ("P1", "a225OpsQueries 의 archive 패턴 삭제(활성 경로만)", [
+        (OPS, '\t\tfilepath.Join("..", "..", "..", "openspec", "changes", "archive", "*-"+rel),\n', "")]),
+    ("P2", "a225OpsQueries 의 일치 개수 검사 삭제", [(OPS, "\tif len(found) != 1 {\n", "\tif false {\n")]),
 ]
 
 
@@ -101,7 +108,7 @@ def main() -> None:
     if copy.exists():
         shutil.rmtree(copy)
     copy.mkdir(parents=True)
-    archive = subprocess.run(["git", "archive", rev, "go.mod", "go.sum", "internal", "cmd"], cwd=ROOT, capture_output=True, check=True)
+    archive = subprocess.run(["git", "archive", rev, "go.mod", "go.sum", "internal", "cmd", OPS_SQL], cwd=ROOT, capture_output=True, check=True)
     subprocess.run(["tar", "-x", "-C", str(copy)], input=archive.stdout, check=True)
     pristine = {t: (copy / t).read_bytes() for t in TARGETS}
     pristine_sha = {t: hashlib.sha256(b).hexdigest() for t, b in pristine.items()}

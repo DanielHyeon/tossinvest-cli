@@ -20,6 +20,16 @@
 10. 싱크가 패닉하는 동안 a197 · a218 의 해당 줄은 유실됨 — 운영자가 이 줄로는 그 사실을 알 수 없음(다른 줄도 같은 싱크라 같은 처지). a198 처럼 「다음 주기 다시 씀」 보충은 하지 않음(design D3).
 11. (tasks 4.5 목록 밖 — census §2.1a 기록을 옮김) `givebackMarksHandle` 의 `c.Log.Warn`(`a218_giveback.go:168`)은 같은 이벤트(`exit.giveback_mark_failed`)를 무보호로 씀 — 기동 경로(관측자 조립, census §2.1a)라
     ObserveOnce 밖으로 나가는 결함은 아니고 이 change 범위 밖. 패닉하면 engineRuntime 조립 실패 쪽(호출 사슬 미추적).
-12. (구현 중 발견 — base 결함, a226 무관) **`TestA225EvidenceOpsQueries` 가 base 에서 FAIL** — a225 archive(`8c7b20451`)가 `analysis/ops-queries.sql` 을
-    `openspec/changes/archive/2026-12-05-a225-…/` 로 옮겼는데 시험(`internal/app/engine/a225_evidence_probe_test.go:345`)은 옛 경로를 읽음(`base c7fec3694` 에 그 경로 없음 — `git cat-file -e` 실패).
-    a226 영향 패키지 시험(무태그 · 태그)에서 engine 패키지의 유일한 실패(`analysis/verify/pkg-*-3.3.txt`). 고치면 a225 시험 함수 본문 편집이라 gate ⑤ 범위가 늘어 이 change 에서 손대지 않음 — main 수리 대상.
+12. **[a226 에서 수리 — Manager 결정 2026-12-05] `TestA225EvidenceOpsQueries` 가 base 에서 FAIL** — a225 archive(`8c7b20451`)가 `analysis/ops-queries.sql` 을
+    `openspec/changes/archive/2026-12-05-a225-…/` 로 옮겼는데 시험 헬퍼 `a225OpsQueries` 는 옛 활성 경로만 읽음(base `c7fec3694` 에 그 경로 없음 — `git cat-file -e` 실패, RED `analysis/tdd/red-a225-path.txt`).
+    a226 게이트 ⑦ 을 막으므로 a226 에서 활성 · archive 두 glob + 「정확히 하나」 검사로 고침(커밋 `f89a7085f`, 변이 P1 CAUGHT · P2 SURVIVED 사유는 `analysis/mutation/ledger.md`).
+    **교훈**: 게이트 → archive 순서라, change 디렉터리를 읽는 시험은 archive 뒤에 깨져도 게이트가 못 본다 — 그런 시험은 처음부터 활성 · archive 둘 다 찾게 쓸 것.
+13. **같은 함정 자리 세기(2026-12-05, HEAD `f89a7085f`, Go 시험 · `internal` `cmd` `tools`, 수리 없음 — 개수 · 자리만)**:
+    - Manager 패턴 `rg -n '"openspec", "changes", "a2[0-9][0-9]-|openspec/changes/a2[0-9][0-9]-' --glob '*_test.go'` → 5 줄, **전부 주석**(파일 읽기 0):
+      `a226_panicking_sink_test.go:5` · `a225_evidence_probe_test.go:4` · `a163_judgement_pin_test.go:45` · `:51` · `:56`(a163 셋은 a217 · a218 · a221 의 옛 활성 경로를 근거 문장으로 인용 — 읽지 않음, 문장만 낡음).
+      이 패턴은 `"changes",` 줄바꿈 `"a225-…"` 처럼 두 줄로 나뉜 Join 을 못 잡음(a225 원래 모양이 그랬음).
+    - 넓힌 검색(`"openspec"` · `openspec/changes` 를 쓰는 주석 아닌 Go 시험 줄 전수): **활성 경로만 읽는 시험 0**(a225 가 유일했고 고침).
+      두 경로 다 찾음 3 — `internal/journal/a087_exit_slippage_query_test.go:21-22` · `internal/app/engine/a225_evidence_probe_test.go:253-254` · `internal/strategyflow/seal_census_test.go:388`(`*/review.md` 두 glob).
+      archive 경로를 고정해 읽음 8 줄 / 7 파일(a112 goldens — 이미 archive 라 이 함정 아님): `strategyprojection/a112_lane_coordinator_children_test.go:19` · `strategyworker/golden_contract_test.go:17` ·
+      `breakoutlane/guard_test.go:18` · `:37` · `breakoutlane/a112_rvol_counterfactual_edges_test.go:87` · `breakoutlane/a112_transition_producer_census_test.go:66` · `strategyarbiter/golden_contract_test.go:12` · `strategycoordinator/golden_contract_test.go:13`.
+      Python 시험(`tools/`)의 change 경로는 임시 디렉터리 고정물뿐(실제 change 디렉터리 읽기 0).

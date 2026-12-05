@@ -1,0 +1,14 @@
+rev f89a7085f8eb796ec4d0c2000d3c6ad55a2c8528
+tags tossos_testseams
+worktree HEAD before f89a7085f8eb796ec4d0c2000d3c6ad55a2c8528
+worktree sha before {'internal/app/engine/a197_external_opposite_buy.go': '3bc2ae004b57c487ba0ea657ae03ac35e4c634dfb39dc9fe58a7058d60c9377c', 'internal/app/engine/a218_giveback.go': '5adc4566bb0844b415cc343b4b133b3b2da90945ae5831fea77bbce84bb89833', 'internal/app/engine/a226_log_write_recover.go': 'c59580aac5b67c61cd5af311f69bbd7d4f82f7977690dda510ef030a46723e8c', 'internal/app/engine/a225_evidence_probe_test.go': '3e11e9080205e901a3a2e507cb6c282f9dbffc034f65b54d313a46260f89df36'}
+copy mutcopy-4174226
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	0.359s
+control ok=True failed=[]
+--- FAIL: TestA225EvidenceOpsQueries (0.25s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	0.256s
+P1 CAUGHT failed=['TestA225EvidenceOpsQueries']
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	0.342s
+P2 SURVIVED failed=[]
+worktree HEAD after f89a7085f8eb796ec4d0c2000d3c6ad55a2c8528
+worktree sha after {'internal/app/engine/a197_external_opposite_buy.go': '3bc2ae004b57c487ba0ea657ae03ac35e4c634dfb39dc9fe58a7058d60c9377c', 'internal/app/engine/a218_giveback.go': '5adc4566bb0844b415cc343b4b133b3b2da90945ae5831fea77bbce84bb89833', 'internal/app/engine/a226_log_write_recover.go': 'c59580aac5b67c61cd5af311f69bbd7d4f82f7977690dda510ef030a46723e8c', 'internal/app/engine/a225_evidence_probe_test.go': '3e11e9080205e901a3a2e507cb6c282f9dbffc034f65b54d313a46260f89df36'}

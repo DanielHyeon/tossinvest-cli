@@ -84,3 +84,7 @@ AST: 분기 B1 if L143(종류 변경 → 래치 갱신 L144 → `o.opts.Giveback
 ## 5. 경계 — 하지 않는 것
 
 같은 싱크의 다른 무보호 쓰기(`noteQuoteCurrency` 판정 순회 안 L609 · `logUnobserved` · `logZeroFloor` · `c.Log` 넘겨받는 부품 · `attestation_watch.go:356`)는 무편집(design D5 → issues).
+
+## 6. Manager 추가(2026-12-05) — 시험 파일 기존 함수 `a225OpsQueries`
+
+`internal/app/engine/a225_evidence_probe_test.go` 의 `a225OpsQueries`(base L246-272, AST branches 5, 호출 자리 `TestA225EvidenceOpsQueries` 하나 — rg)도 편집함 — 활성 경로만 읽어 a225 archive 뒤 base 에서 FAIL(게이트 ⑦ 을 막음). 활성 · archive glob 두 패턴 + 「정확히 하나」 검사(선례 `internal/journal/a087_exit_slippage_query_test.go:22`), 나누기 루프 무편집. 번들 `function-logic/internal-app-engine--a225opsqueries/`(gate ⑤ 대상 셋째).

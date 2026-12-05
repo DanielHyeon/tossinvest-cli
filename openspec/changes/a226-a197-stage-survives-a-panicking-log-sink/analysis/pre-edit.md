@@ -41,3 +41,7 @@ Pre-Edit Gate:
 ## design 과 구현이 갈리는 곳
 
 없음(편집 전 기준). 구현 중 찾은 것은 verify · issues 에 적는다.
+
+## Manager 추가(2026-12-05) — `a225OpsQueries`
+
+시험 헬퍼 `engine_test.a225OpsQueries`(시험 파일 기존 함수 — gate ⑤ 번들 셋째): ops-queries.sql 을 활성 · archive 두 glob 으로 찾고 일치가 정확히 하나가 아니면 `t.Fatalf`. 생산 코드 · 불변식 무관(시험 경로만), 롤백 = 커밋 되돌림. RED 원문 `analysis/tdd/red-a225-path.txt`.
