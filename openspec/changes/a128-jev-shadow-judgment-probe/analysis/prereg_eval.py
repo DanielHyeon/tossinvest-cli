@@ -961,6 +961,13 @@ def d2_compare_self_test():
     renamed_rows = [row("S", new_at, "N", 0.7, "s1"), row("R1", new_at, "R1", 0.9, "r1", rev="a128-s4"),
                     row("R2", late_kr, "R2", 0.9, "r2", rev="a128-s4")]
     missing_rev_rows = compare_rows + [row("M", new_at, "M", 0.9, "m1", rev=None)]
+    # gstack G1: 창 끝 뒤(12-28) 의 낯선 판본·state_rev 없는 행과 그날의 두 출처 겹침은 「창 끝 뒤 한 번 판정」을 멈추면 안 됨
+    late_odd_rows = compare_rows + [row("Z1", outside, "Z1", 0.9, "z1", rev="a128-s4"),
+                                    row("Z2", outside, "Z2", 0.9, "z2", rev=None)]
+    # gstack n7: 해시할 수 없는 state_rev(list) 도 TypeError 가 아니라 경로·값 문구로 멈춰야 함
+    unhashable_rows = compare_rows + [row("H", new_at, "H", 0.9, "h1", rev=["a128-s3"])]
+    # gstack G2: 깨진 state(b1)·없는 state(q1)·잘린 마지막 줄을 각각 하나씩 — 출처 줄이 0 이 아닌 값을 따로 세는지
+    holes_rows = compare_rows + [row("B", late_kr, "B", 0.9, "b1"), row("Q", late_kr, "Q", 0.9, "q1")]
 
     with tempfile.TemporaryDirectory() as tmp:
         legacy = put(os.path.join(tmp, "legacy"), legacy_rows, legacy_states)
@@ -968,6 +975,16 @@ def d2_compare_self_test():
         compare_nolabel = put(os.path.join(tmp, "compare-nolabel"), compare_rows, compare_states)
         renamed = put(os.path.join(tmp, "renamed"), renamed_rows, {"s1": compare_states["s1"]})
         missing_rev = put(os.path.join(tmp, "missing-rev"), missing_rev_rows, compare_states)
+        late_odd = put(os.path.join(tmp, "late-odd"), late_odd_rows, compare_states)
+        # legacy 에 창 끝 뒤 KR 12-28 행(LX) — compare 의 X(KR 12-28)와 창 밖에서만 겹침
+        late_overlap = put(os.path.join(tmp, "late-overlap"),
+                           legacy_rows + [row("LX", outside, "LX", 0.2, "lx", rev=None)], legacy_states)
+        unhashable = put(os.path.join(tmp, "unhashable"), unhashable_rows, compare_states)
+        holes = put(os.path.join(tmp, "holes"), holes_rows, compare_states)
+        with open(os.path.join(holes[1], "b1.json"), "w", encoding="utf-8") as fh:
+            fh.write("{깨짐")
+        with open(holes[0], "a", encoding="utf-8") as fh:
+            fh.write('{"kind": "judg')   # 프로브가 쓰는 중인 마지막 줄
         only_initial = put(os.path.join(tmp, "only-initial"), compare_rows[:1] + labels[:1], {"i1": compare_states["i1"]})
         overlap = put(os.path.join(tmp, "overlap"), legacy_rows + [row("O", new_at, "O", 0.2, "o1", rev=None)],
                       {**legacy_states, "o1": state("O", new_at, [("10:00", 1), ("14:10", 1)], -2.0)})
@@ -1053,7 +1070,26 @@ def d2_compare_self_test():
                              "legacy J2 2건 · KR 시장-날짜 1개(마지막 2026-10-30) / US 시장-날짜 0개(마지막 -); "
                              "compare(state_rev=a128-s3) J2 3건 · KR 시장-날짜 2개(마지막 2026-11-04) / "
                              "US 시장-날짜 1개(마지막 2026-11-05); "
-                             "compare state 4개(미적재 0, 읽기 실패 0), 잘린 마지막 줄 0"], lines
+                             "compare state 4개(미적재 0, 읽기 실패 0), compare 잘린 마지막 줄 0"], lines
+
+        # 창 안의 같은 모양(f_unknown_state_rev·f_missing_state_rev·c_overlap)은 종료 — 창 밖은 집계까지 가야 함
+        def g1_outside_window_odd_rev_does_not_stop():
+            res, text = run(["--d2"], cmp=late_odd)
+            assert res == 0 and "=== D2" in text, res
+
+        def g1_outside_window_overlap_does_not_stop():
+            res, text = run(["--d2"], leg=late_overlap)
+            assert res == 0 and "=== D2" in text, res
+
+        def g2_source_line_counts_holes():
+            res, text = run(["--d2"], cmp=holes)
+            assert res == 0, res
+            want = "compare state 4개(미적재 1, 읽기 실패 1), compare 잘린 마지막 줄 1"
+            lines = [s for s in text.splitlines() if s.startswith("D2 입력 출처")]
+            assert len(lines) == 1 and lines[0].endswith(want), lines
+
+        def n7_unhashable_state_rev():
+            refused(["--d2"], ["['a128-s3']", unhashable[0]], cmp=unhashable)
 
         def n1_labels_do_not_mix():
             # D2 집계는 라벨을 쓰지 않음 — compare 라벨이 있든 없든 --d2 출력이 같아야 함
@@ -1072,7 +1108,9 @@ def d2_compare_self_test():
         fails = []
         for check in (a_ledger_absent, a_states_absent, a_ledger_is_dir, a_states_is_file, f_unknown_state_rev,
                       f_missing_state_rev, b_no_a128s3_rows, c_overlap, d_only_a128s3_and_its_state,
-                      e_source_counts_line, n1_labels_do_not_mix, window_and_calibrate_ignore_compare):
+                      e_source_counts_line, g1_outside_window_odd_rev_does_not_stop,
+                      g1_outside_window_overlap_does_not_stop, g2_source_line_counts_holes,
+                      n7_unhashable_state_rev, n1_labels_do_not_mix, window_and_calibrate_ignore_compare):
             try:
                 check()
             except Exception as e:  # 시나리오별 이유를 모음 — 문구가 RED 의 증거임
