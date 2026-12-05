@@ -6,7 +6,8 @@
 #  감시 종료 12:14:56 은 세션 끝 뒤임 — gstack v3 P3-6.)
 # gstack v3 P3-6: du 가 실패해 크기가 비면 상한 검사가 영영 참이 되지 않으므로 그때는 기록하고 gortex 를 끊음(fail closed).
 #  이 줄은 커밋 사본에서만 고쳤고 이 판으로 다시 돌리지 않았음 — 실행된 판은 du 실패 검사 없이 돌았음(diskguard.log 에 du 실패 흔적 없음).
-ISO=/home/daniel/a227-gortex; lim=$1; log=$2; ctl=$3; max=0; end=$(( $(date +%s) + 10800 ))
+ISO=${A227_ISO:-/home/daniel/a227-gortex}; lim=$1;  # A227_ISO: gstack v3 P3-9
+ log=$2; ctl=$3; max=0; end=$(( $(date +%s) + 10800 ))
 while ! grep -q 'exit rc' "$ctl/timeline.txt" 2>/dev/null && [ "$(date +%s)" -lt "$end" ]; do
   s=$(du -sb "$ISO" 2>/dev/null | cut -f1)
   if [ -z "$s" ]; then echo "$(date -Is) du 실패 — 크기 모름, gortex 를 끊음" >> "$log"; pkill -TERM -f "gortex mcp"; sleep 5; pkill -KILL -f "gortex mcp"; break; fi

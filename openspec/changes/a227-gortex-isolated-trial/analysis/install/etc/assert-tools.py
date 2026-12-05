@@ -4,7 +4,7 @@
 줄마다 「ASSERT <이름> PASS|FAIL <근거>」, 끝 줄 「TOOLS VERDICT PASS|FAIL」."""
 import json, os, sys, time
 ctl, edges_path = sys.argv[1], sys.argv[2]
-ISO = "/home/daniel/a227-gortex"
+ISO = os.environ.get("A227_ISO", "/home/daniel/a227-gortex")  # gstack v3 P3-9
 EXPECTED = set("graph_stats,search_symbols,find_files,get_symbol,get_file_summary,get_callers,get_call_chain,find_usages,find_implementations,get_class_hierarchy,get_dependencies,get_dependents,graph_query,tool_profile".split(","))
 WRITE = set(open(ISO + "/etc/write-effect-tools.txt").read().split())
 fail = []

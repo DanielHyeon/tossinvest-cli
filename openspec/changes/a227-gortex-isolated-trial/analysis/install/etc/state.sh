@@ -2,9 +2,10 @@
 # a227 사전 · 사후 상태 스냅숏(evidence 3-0 · 3-6 + design D1 · V6 추가 항목). 래퍼 밖에서 읽기만 함.
 # 사용: state.sh <출력파일>. 같은 스크립트를 사전 · 사후에 돌리고 diff 로 비교함.
 set -u
-ISO=/home/daniel/a227-gortex
+ISO=${A227_ISO:-/home/daniel/a227-gortex}  # gstack v3 P3-9: 재측정 때 바꿀 곳은 env A227_ISO 하나(기본값 = 이번 실행 경로)
 TOSS=/mnt/D/Axipient/workspace/TossOS
-WT=/home/daniel/tossos-work/a227
+WT=${A227_WT:-/home/daniel/tossos-work/a227}
+BASE=${A227_BASE:-8d49705f9}  # 측정 사본 base(gstack v3 P3-9)
 out=$1
 {
 echo "## when $(date -Is)"
@@ -15,7 +16,7 @@ git -C "$TOSS" status --porcelain=v1 --ignored | grep -v -E "^(!!|\?\?) (\.codeg
 echo "## primary .gortex* count"; find "$TOSS" -xdev -name '.gortex*' -not -path "$TOSS/.git/*" 2>/dev/null | wc -l
 echo "## worktree HEAD / branch"; git -C "$WT" rev-parse HEAD; git -C "$WT" branch --show-current
 echo "## worktree protected-path diff vs base (생산 · 시험 · 설정 · 정본 — 0 이어야 함)"
-git -C "$WT" diff --stat 8d49705f9 HEAD -- . ':!openspec/changes/a227-gortex-isolated-trial' ':!docs/pm' | tail -3
+git -C "$WT" diff --stat "$BASE" HEAD -- . ':!openspec/changes/a227-gortex-isolated-trial' ':!docs/pm' | tail -3
 echo "## worktree .gortex* count"; find "$WT" -name '.gortex*' 2>/dev/null | wc -l
 echo "## global gortex counts"
 for f in ~/.claude.json ~/.claude/settings.json ~/.claude/CLAUDE.md ~/.codex/config.toml ~/.codex/AGENTS.md ~/.codex/hooks.json ~/.gitconfig; do

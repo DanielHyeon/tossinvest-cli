@@ -2,7 +2,7 @@
 # a227 격리 단언(design D2 · V2). 반드시 sandbox.sh 안에서 돎: sandbox.sh /usr/bin/sh $ISO/etc/assert-isolation.sh
 # 각 줄 「ASSERT <이름> PASS|FAIL <근거>」, 끝 줄 「ISOLATION VERDICT PASS|FAIL」.
 # 양성 대조(sandbox.sh --positive-control-docker …)에서는 socket · docker 두 단언이 FAIL(=탐지됨)이어야 함.
-ISO=/home/daniel/a227-gortex
+ISO=${A227_ISO:-/home/daniel/a227-gortex}  # gstack v3 P3-9: 재측정 때 바꿀 곳은 env A227_ISO 하나(기본값 = 이번 실행 경로)
 SNAP=$ISO/snap/TossOS
 fail=0
 ok()  { echo "ASSERT $1 PASS $2"; }

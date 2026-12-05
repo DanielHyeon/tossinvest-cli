@@ -13,7 +13,7 @@
 # 사용: sandbox.sh [--positive-control-docker] <명령> [인자…]
 #   --positive-control-docker : V2 양성 대조 전용 — docker 소켓 하나를 일부러 바인드함(그때 보내는 요청은 _ping 하나뿐)
 set -euo pipefail
-ISO=/home/daniel/a227-gortex
+ISO=${A227_ISO:-/home/daniel/a227-gortex}  # gstack v3 P3-9: 재측정 때 바꿀 곳은 env A227_ISO 하나(기본값 = 이번 실행 경로)
 SNAP=$ISO/snap/TossOS
 extra=()
 if [ "${1:-}" = "--positive-control-docker" ]; then extra=(--ro-bind /var/run/docker.sock /run/docker.sock); shift; fi

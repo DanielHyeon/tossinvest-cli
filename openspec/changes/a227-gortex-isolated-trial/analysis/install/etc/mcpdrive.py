@@ -10,7 +10,7 @@ sandbox.sh 안의 `gortex mcp`(embedded, stdio)를 자식으로 띄우고 JSON-R
 """
 import json, os, subprocess, sys, threading, time
 
-ISO = "/home/daniel/a227-gortex"
+ISO = os.environ.get("A227_ISO", "/home/daniel/a227-gortex")  # gstack v3 P3-9
 ctl = sys.argv[1]
 gargs = sys.argv[2:]
 os.makedirs(ctl, exist_ok=True)
