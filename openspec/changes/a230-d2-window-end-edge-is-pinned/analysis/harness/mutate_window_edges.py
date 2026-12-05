@@ -54,6 +54,9 @@ MUTATIONS = [
      r"^AssertionError: \('판본 안', '2026-12-24T23:59:59'"),
     ("G summary 만 창 끝 제외", SUMMARY, "        inside = [j for j in in_d2(js) if session_date(j) < D2_END]\n",
      r"^AssertionError: \('출처 줄'"),
+    # gstack 리뷰(2026-12-06) 1 — d2_trades 의 세션 날짜를 UTC 가 아닌 시장 현지 날짜로
+    ("H d2_trades 날짜=시장 현지 날짜", "        d = session_date(j)\n        if not",
+     '        d = j["at"].astimezone(d2_tz(j["market"])).date().isoformat()\n        if not', r"^AssertionError: \('자정 뒤 행 밖'"),
 ]
 
 

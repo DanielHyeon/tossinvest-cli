@@ -31,3 +31,19 @@
 306e1c1a…bed. base 시험(`analysis/mutation-base.out.txt`) — 14 중 12 CAUGHT 아님. `--self-test` rc 0.
 불변: `analysis/invariance.out.txt` 는 bad4cbc94 판(src 5bbb5e34…)으로 잰 것 — 이번 편집도 `d2_self_test` 안뿐이라 재실행 안 함,
 `d2_self_test` 밖 최상위 노드 AST 가 base 와 동일함(True)을 34723a638 판에서 다시 확인함.
+
+## 3. gstack 리뷰 처분 (2026-12-06, blocker 0 · major 0 · minor 2 · nit 4)
+
+| # | 등급 | 발견 | 처분 | 커밋 |
+|---|------|------|------|------|
+| 1 | minor | 주석 「바로 다음 순간(12-25 00:00Z)은 밖」을 단독으로 재는 단언이 없음(늦은 행과 묶여 있음) | 반영: 12-25T00:00Z US 한 행만 넣어 `d2_trades == ([], {})` 단언(꼬리표 「자정 뒤 행 밖」), 변이 H(d2_trades 날짜 = 시장 현지 날짜) CAUGHT | 이 커밋 |
+| 2 | minor | tasks 3.2 근거 줄에 옛 숫자(10 · 8)가 남음 | 반영: 현재 판 15 · 0(base 13)으로 정정, 옛 판은 r0(bad4cbc94) · r1(34723a638) 이력으로 표시 | 이 커밋 |
+| 3 | nit | `analysis/invariance.out.txt` 가 옛 판(src 5bbb5e34…)의 기록 | 반영: 현재 판(src c604fba5…)으로 재실행해 덮어씀 — 판정 IDENTICAL, sha 만 | 이 커밋 |
+| 4 | nit | 옛 픽스처 몫 지적 | 그대로 둠 — 범위 밖(기존 d2_self_test 픽스처), 기록만 | — |
+| 5 | nit | `invariance_real_ledger.py` 의 중복 `shutil.rmtree` 두 줄(TemporaryDirectory 가 이미 정리) | 반영: 두 줄과 `import shutil` 삭제(3 재실행 전) | 이 커밋 |
+| 6 | nit | tasks 4.1 · 4.2 미체크 | 반영: 4.1(근거 §2) · 4.2(근거 §3) 체크 | 이 커밋 |
+
+재실행(이 커밋 판, `prereg_eval.py` src sha256 c604fba5d7ab…7c61): 변이 `analysis/mutation.out.txt` — 대조군 rc=0 self-test OK,
+변이 15개 · CAUGHT 아님 0개, 실제 파일 sha 불변. base 시험 `analysis/mutation-base.out.txt` — 15 중 13 CAUGHT 아님(H 도 SURVIVED).
+불변 `analysis/invariance.out.txt` — d2_self_test 밖 AST 동일 True, 세 인자 stdout sha base = new, 입력 전후 동일, 판정 IDENTICAL.
+§2 끝의 재실행 문단은 r1 판(34723a638) 기록으로 둠.

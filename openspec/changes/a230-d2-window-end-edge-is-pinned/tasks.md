@@ -26,19 +26,23 @@
       그 위에서 `--self-test` rc 0 「self-test OK」 — 새 단언은 편집 전 판정 코드로 통과함.
 - [x] 3.2 변이: 사본(저장소 밖)에서 무변이 대조군 GREEN 먼저, 그다음 2.1 이 센 창 비교 자리마다 `<=`→`<` 하나씩 → 각각
       `--self-test` 실패. 시작 경계 변이는 기존 픽스처로 잡히는지도 함께 기록. 원문은 `analysis/`.
-      근거: `analysis/harness/mutate_window_edges.py` → `analysis/mutation.out.txt`(대조군 GREEN, 변이 10 · 생존 0, 실제 파일 sha 불변).
-      `analysis/mutation-base.out.txt`(같은 변이를 base 시험으로: 생존 8 — 기존 픽스처는 d2_trades 시작 두 변이만 잡음).
-      적대 리뷰 r1 반영(34723a638): 변이 14(A · B · I · G 추가) · 기대 문구 확인 · CAUGHT 아님 0. 처분은 `review.md` §2.
-      변이 10 = 네 자리 `<=`→`<` + 네 자리 하루 넓힘 + in_d2 쓰는 두 가드(판본 census · 겹침)를 각각 창 끝에서만 좁힘.
+      근거(현재 판, src sha256 c604fba5…7c61): `analysis/harness/mutate_window_edges.py` → `analysis/mutation.out.txt`(대조군 GREEN,
+      변이 15 · CAUGHT 아님 0, 변이마다 기대 단언 꼬리표 확인, 실제 파일 sha 불변). `analysis/mutation-base.out.txt`(같은 15 변이를 base
+      시험으로: CAUGHT 아님 13 — 기존 픽스처는 d2_trades 시작 두 변이만 잡음).
+      변이 15 = 네 자리 `<=`→`<` + 네 자리 하루 넓힘 + in_d2 쓰는 두 가드를 창 끝에서만 좁힘 2 + 적대 리뷰 A · B · I · G 4
+      + gstack H(d2_trades 날짜 = 시장 현지 날짜) 1. 처분은 `review.md` §2 · §3.
+      이력: r0 판(bad4cbc94)은 변이 10 · 생존 0(base 시험 생존 8), r1 판(34723a638)은 변이 14 · CAUGHT 아님 0(base 12).
 - [x] 3.3 불변: 실 원장(읽기 전용) `--window in-sample` · `--calibrate-x` · `--d2` 출력이 편집 전후 바이트 동일(sha 만 기록,
       `--d2` 집계 수치 · 판정 칸은 문서에 옮기지 않음 — 사전등록 §8).
       근거: `analysis/harness/invariance_real_ledger.py` → `analysis/invariance.out.txt` 판정 IDENTICAL(세 인자 stdout sha 동일,
-      입력 원장 sha · 폴더 지문 전후 동일). sha 만 기록.
+      입력 원장 sha · 폴더 지문 전후 동일). sha 만 기록. gstack 리뷰 3 반영으로 현재 판(src c604fba5…7c61)에서 다시 잼.
 
 ## 4. 리뷰 · 종결
 
-- [ ] 4.1 별도 적대 리뷰 → 처분 기록.
-- [ ] 4.2 gstack 리뷰 → 처분 기록.
+- [x] 4.1 별도 적대 리뷰 → 처분 기록.
+      근거: `review.md` §2(8건 전부 반영, 34723a638 · c8669aaf1).
+- [x] 4.2 gstack 리뷰 → 처분 기록.
+      근거: `review.md` §3(6건 — 반영 5 · 범위 밖 기록 1).
 - [ ] 4.3 Manager 독립 검증.
 - [ ] 4.4 Opus 종결: origin/main 병합 → (필요 시 base 재고정) → tasks 체크 → tracker 재생성 → sdd-infra · sdd-sync → loadavg
       → `make gate CHANGE=a230-d2-window-end-edge-is-pinned` → gate 기록 → archive(`--skip-specs`) → Story 경로 · PM `--check`

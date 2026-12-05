@@ -12,7 +12,6 @@ import ast
 import hashlib
 import os
 import pathlib
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -80,8 +79,6 @@ def main(argv):
                 res[(ver, " ".join(a))] = (h, done.returncode)
                 print(f"{ver} {' '.join(a)}: rc={done.returncode} stdout sha256 {h} {len(done.stdout)}B "
                       f"stderr {len(done.stderr)}B", flush=True)
-        shutil.rmtree(tmp / "base")
-        shutil.rmtree(tmp / "new")
     post = inputs()
     print(f"입력 전후 동일 = {pre == post}")
     ok = same_ast and pre == post

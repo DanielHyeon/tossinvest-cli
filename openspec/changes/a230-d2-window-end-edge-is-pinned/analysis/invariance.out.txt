@@ -1,5 +1,5 @@
 # base = 6bd2f0e5e:openspec/changes/a128-jev-shadow-judgment-probe/analysis/prereg_eval.py, new = 작업 트리. 데이터 = primary checkout openspec/changes/a128-jev-shadow-judgment-probe/analysis/ (심링크, 읽기 전용)
-src sha256 base dc0c47fcb1afd121cc6aaf69a47f4523ae388ed94fe1494c9d4abc359f6b8539 new 5bbb5e34b50b077da327f4cd7c5c34b41ef5a5efa50c905e74189bd7e9793311
+src sha256 base dc0c47fcb1afd121cc6aaf69a47f4523ae388ed94fe1494c9d4abc359f6b8539 new c604fba5d7abd398009948a7028e28e816701e08f10fe291634ccb4c7ec87c61
 AST: d2_self_test 밖 최상위 노드 동일 = True
 입력 전 shadow-ledger/ledger.jsonl: 726ccb9f80da72fcbeb53d7d034e25df95c82a4fcfa33c6838fab588f0f93d86
 입력 전 shadow-ledger-compare/ledger.jsonl: d1655241d44be9026f237c25e5ead6ad2b7e071d165fbebf9ab8c307c665b93b
