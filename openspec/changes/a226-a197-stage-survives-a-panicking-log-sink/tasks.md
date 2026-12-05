@@ -36,4 +36,4 @@
 
 ## 5. 종결
 
-- [ ] 5.1 착지 기록 → origin/main merge(필요 시 — 위 종결 함정) → 완료 게이트 → archive → Story 경로 · PM sync → `openspec validate --all`.
+- [x] 5.1 착지 기록 → origin/main merge(필요 시 — 위 종결 함정) → 완료 게이트 → archive → Story 경로 · PM sync → `openspec validate --all`. — 착지 `959e01cbf`(landed 0f4f9ed0d, 도구 계산) · 병합 `1dd3ad26d`(origin/main 8d49705f9, docs/ROADMAP.md 만 — Go 0) · 게이트 · archive 는 이 체크 뒤 커밋에 기록.
