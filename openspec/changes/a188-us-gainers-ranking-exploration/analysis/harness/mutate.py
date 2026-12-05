@@ -2,7 +2,7 @@
 """a188 3.1 사본 변이 — 기본 경로 불변과 옵션 검사를 시험이 잡는지 잼.
 
 HEAD 를 git archive 로 저장소 밖 <임시 디렉터리>/a188-mut-<pid>/ 에 풀고(임시 디렉터리는 tempfile.gettempdir() — TMPDIR 을 따름)(작업 트리 무편집), 전용 GOCACHE ·
-GOFLAGS=-trimpath 로 돌림. 무변이 대조군이 GREEN 이 아니면 멈춤. 변이마다 대상 문자열 1회 단언 → 적용 → 빌드 →
+GOFLAGS=-trimpath 로 돌림. 무변이 대조군이 GREEN 이 아니면 멈춤. 변이마다 대상 문자열 1회 단언 → 적용 → 컴파일(시험 파일 포함) →
 시험 → 기대 시험의 FAIL 단언 → 원복 확인.
 -trimpath 에서는 소스 경로를 runtime.Caller 로 찾는 static_test.go 5개가 「no source files found」로 실패하므로,
 시험 범위는 a188 시험과 기존 규칙 이름 시험(-run 아래 정규식)으로 한정함.
@@ -36,7 +36,7 @@ MUTANTS = [
      ["TestA188RankingTableFitsTheContract", "TestA188GainersCycleIsASeparateLot", "TestA188RunSetsTheRankingBeforeCredentials"]),
     ("M8", "--out 검사 삭제(D6)", RANKING, OUT_GUARD, "",
      ["TestA188NonDefaultRankingNeedsAnExplicitOut"]),
-    ("M9", "rig mock 의 금지 조합 제거", CONTRACT, 'if err != nil || c.forbidden[q.Get("type")][q.Get("duration")] {', 'if err != nil {',
+    ("M9", "rig mock 의 금지 조합 제거", CONTRACT, 'if err != nil || c.forbidden[q.Get("type")][q.Get("duration")] {', 'if err != nil || c.forbidden[q.Get("type")][q.Get("duration")] && false {',
      ["TestA188RigRefusesTheForbiddenRankingDuration"]),
 ]
 
@@ -86,7 +86,7 @@ def main():
             original = target.read_text()
             check(original.count(old) == 1, f"{mid}: TARGET-COUNT {original.count(old)} {old!r}")
             target.write_text(original.replace(old, new, 1))
-            brc, bout = go(base, ["build", "-o", os.devnull, PKG], cache)
+            brc, bout = go(base, ["test", "-count=1", "-run", "^$", PKG], cache)  # 시험 파일까지 컴파일되는지(변이가 유효한지) 먼저 봄
             rc, out = (1, "") if brc else go(base, test, cache)
             target.write_text(original)
             check(target.read_text() == original, f"{mid}: 원복 실패")
