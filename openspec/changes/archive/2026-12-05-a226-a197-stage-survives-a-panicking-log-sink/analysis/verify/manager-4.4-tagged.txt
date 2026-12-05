@@ -1,0 +1,32 @@
+ok  	github.com/JungHoonGhae/tossinvest-cli/cmd/tossctl	115.085s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/accountbudgetruntime	34.491s
+--- FAIL: TestA091TheReportFitsItsShare (30.18s)
+    --- FAIL: TestA091TheReportFitsItsShare/a_busy_connection_pool,_B7 (6.89s)
+        a091_replay_test.go:328: cell "a busy connection pool, B7": 20 cycles, observed worst 880.099456ms (share 750ms), contention ops 210
+        a091_replay_test.go:359: observed worst 880.099456ms exceeds the 750ms share — STOP and report (design D5 acceptance (i))
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	1387.286s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/campaignstateevidence	0.842s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/candidate	14.426s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/config	0.070s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/console	176.761s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/costs	1.327s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/execgw	326.879s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	1324.409s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/measure	4.160s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/obs	65.628s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/performance	35.110s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/position	0.048s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/protection	11.938s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/reconcile	123.022s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/soak	1.387s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyengine	2.021s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyflow	0.371s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyhandoff	10.394s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyprojection	1.616s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyworker	2.281s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/testenv	1.229s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/verifylive	70.897s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/weeklyvaluelane	0.715s
+FAIL
+rc=1

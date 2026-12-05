@@ -1,0 +1,52 @@
+rev ddc4494c52e333256d064dca535818cb98258db6
+tags (none)
+worktree HEAD before ddc4494c52e333256d064dca535818cb98258db6
+worktree sha before {'internal/app/engine/a197_external_opposite_buy.go': '3bc2ae004b57c487ba0ea657ae03ac35e4c634dfb39dc9fe58a7058d60c9377c', 'internal/app/engine/a218_giveback.go': '5adc4566bb0844b415cc343b4b133b3b2da90945ae5831fea77bbce84bb89833', 'internal/app/engine/a226_log_write_recover.go': 'c59580aac5b67c61cd5af311f69bbd7d4f82f7977690dda510ef030a46723e8c'}
+copy mutcopy-3616408
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	92.494s
+control ok=True failed=[]
+--- FAIL: TestA226TheA197StageLineSurvivesAPanickingSink (5.10s)
+--- FAIL: TestA226TheA197HandlerLineSurvivesAPanickingSink (0.80s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	107.916s
+M1 CAUGHT failed=['TestA226TheA197HandlerLineSurvivesAPanickingSink', 'TestA226TheA197StageLineSurvivesAPanickingSink', 'TestA226TheA197StageLineSurvivesAPanickingSink/empty_open-order_list_(L172_event)/sink_keeps_panicking', 'TestA226TheA197StageLineSurvivesAPanickingSink/empty_open-order_list_(L172_event)/sink_panics_once', 'TestA226TheA197StageLineSurvivesAPanickingSink/no_open-order_reader_(L155_warn)/sink_keeps_panicking', 'TestA226TheA197StageLineSurvivesAPanickingSink/no_open-order_reader_(L155_warn)/sink_panics_once', 'TestA226TheA197StageLineSurvivesAPanickingSink/read_failure_(L163_warn)/sink_keeps_panicking', 'TestA226TheA197StageLineSurvivesAPanickingSink/read_failure_(L163_warn)/sink_panics_once']
+--- FAIL: TestA226TheA197StageLineSurvivesAPanickingSink (4.86s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	105.604s
+M2 CAUGHT failed=['TestA226TheA197StageLineSurvivesAPanickingSink', 'TestA226TheA197StageLineSurvivesAPanickingSink/empty_open-order_list_(L172_event)/sink_panics_once']
+--- FAIL: TestA226TheA197StageLineSurvivesAPanickingSink (6.25s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	113.674s
+M9 CAUGHT failed=['TestA226TheA197StageLineSurvivesAPanickingSink', 'TestA226TheA197StageLineSurvivesAPanickingSink/empty_open-order_list_(L172_event)/sink_panics_once', 'TestA226TheA197StageLineSurvivesAPanickingSink/no_open-order_reader_(L155_warn)/sink_panics_once', 'TestA226TheA197StageLineSurvivesAPanickingSink/read_failure_(L163_warn)/sink_panics_once']
+--- FAIL: TestA226AFailedGivebackRecordLineSurvivesAPanickingSink (0.83s)
+--- FAIL: TestA226APanickingGivebackRecordHandlerLineSurvivesAPanickingSink (0.85s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	122.201s
+M3 CAUGHT failed=['TestA226AFailedGivebackRecordLineSurvivesAPanickingSink', 'TestA226APanickingGivebackRecordHandlerLineSurvivesAPanickingSink']
+--- FAIL: TestA226TheGivebackRepeatLineSurvivesAPanickingSink (2.00s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	112.730s
+M4 CAUGHT failed=['TestA226TheGivebackRepeatLineSurvivesAPanickingSink', 'TestA226TheGivebackRepeatLineSurvivesAPanickingSink/sink_panics_once_then_recovers']
+--- FAIL: TestA226TheGivebackRepeatLineSurvivesAPanickingSink (1.92s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	111.586s
+M5 CAUGHT failed=['TestA226TheGivebackRepeatLineSurvivesAPanickingSink', 'TestA226TheGivebackRepeatLineSurvivesAPanickingSink/sink_panics_once_then_recovers']
+--- FAIL: TestA226TheGivebackRepeatLineSurvivesAPanickingSink (2.20s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	117.405s
+M5p CAUGHT failed=['TestA226TheGivebackRepeatLineSurvivesAPanickingSink', 'TestA226TheGivebackRepeatLineSurvivesAPanickingSink/sink_panics_once_then_recovers']
+--- FAIL: TestA197AnIncompleteReadCancelsNothing (8.78s)
+--- FAIL: TestA197NoBuyMeansNoCancel (1.12s)
+--- FAIL: TestA197NoOpenOrderReaderCancelsNothing (1.13s)
+--- FAIL: TestA226TheA197StageLineSurvivesAPanickingSink (5.32s)
+--- FAIL: TestA226TheA197HandlerLineSurvivesAPanickingSink (0.83s)
+--- FAIL: TestA226AReaderPanicIsStillContainedByTheStageHandler (0.84s)
+--- FAIL: TestA226WithAHealthySinkEveryLineIsWrittenAsBefore (5.02s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	111.353s
+M6a CAUGHT failed=['TestA197AnIncompleteReadCancelsNothing', 'TestA197AnIncompleteReadCancelsNothing/a_repeated_cursor', 'TestA197AnIncompleteReadCancelsNothing/next_page_without_a_cursor', 'TestA197AnIncompleteReadCancelsNothing/pages_never_end', 'TestA197AnIncompleteReadCancelsNothing/read_error', 'TestA197AnIncompleteReadCancelsNothing/read_times_out', 'TestA197NoBuyMeansNoCancel', 'TestA197NoOpenOrderReaderCancelsNothing', 'TestA226AReaderPanicIsStillContainedByTheStageHandler', 'TestA226TheA197HandlerLineSurvivesAPanickingSink', 'TestA226TheA197StageLineSurvivesAPanickingSink', 'TestA226TheA197StageLineSurvivesAPanickingSink/empty_open-order_list_(L172_event)/sink_keeps_panicking', 'TestA226TheA197StageLineSurvivesAPanickingSink/empty_open-order_list_(L172_event)/sink_panics_once', 'TestA226TheA197StageLineSurvivesAPanickingSink/no_open-order_reader_(L155_warn)/sink_keeps_panicking', 'TestA226TheA197StageLineSurvivesAPanickingSink/no_open-order_reader_(L155_warn)/sink_panics_once', 'TestA226TheA197StageLineSurvivesAPanickingSink/read_failure_(L163_warn)/sink_keeps_panicking', 'TestA226TheA197StageLineSurvivesAPanickingSink/read_failure_(L163_warn)/sink_panics_once', 'TestA226WithAHealthySinkEveryLineIsWrittenAsBefore', 'TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a197_empty_open-order_list_(L172_event)', 'TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a197_no_open-order_reader_(L155_warn)', 'TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a197_read_failure_(L163_warn)']
+--- FAIL: TestA218GivebackFailureDoesNotTouchTheJudgement (1.56s)
+--- FAIL: TestA226AFailedGivebackRecordLineSurvivesAPanickingSink (0.74s)
+--- FAIL: TestA226APanickingGivebackRecordHandlerLineSurvivesAPanickingSink (0.75s)
+--- FAIL: TestA226TheGivebackRepeatLineSurvivesAPanickingSink (1.75s)
+--- FAIL: TestA226WithAHealthySinkEveryLineIsWrittenAsBefore (4.79s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	110.174s
+M6b CAUGHT failed=['TestA218GivebackFailureDoesNotTouchTheJudgement', 'TestA218GivebackFailureDoesNotTouchTheJudgement/closed', 'TestA218GivebackFailureDoesNotTouchTheJudgement/panic', 'TestA226AFailedGivebackRecordLineSurvivesAPanickingSink', 'TestA226APanickingGivebackRecordHandlerLineSurvivesAPanickingSink', 'TestA226TheGivebackRepeatLineSurvivesAPanickingSink', 'TestA226TheGivebackRepeatLineSurvivesAPanickingSink/sink_keeps_panicking', 'TestA226TheGivebackRepeatLineSurvivesAPanickingSink/sink_panics_once_then_recovers', 'TestA226WithAHealthySinkEveryLineIsWrittenAsBefore', 'TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a218_record_failure_(B1_io)', 'TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a218_record_panic_handler_(B1_panic)', 'TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a218_repeat_line_(B2)']
+--- FAIL: TestA226TheA197HandlerLineSurvivesAPanickingSink (0.81s)
+--- FAIL: TestA226AReaderPanicIsStillContainedByTheStageHandler (0.79s)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	111.240s
+M7 CAUGHT failed=['TestA226AReaderPanicIsStillContainedByTheStageHandler', 'TestA226TheA197HandlerLineSurvivesAPanickingSink']
+worktree HEAD after ddc4494c52e333256d064dca535818cb98258db6
+worktree sha after {'internal/app/engine/a197_external_opposite_buy.go': '3bc2ae004b57c487ba0ea657ae03ac35e4c634dfb39dc9fe58a7058d60c9377c', 'internal/app/engine/a218_giveback.go': '5adc4566bb0844b415cc343b4b133b3b2da90945ae5831fea77bbce84bb89833', 'internal/app/engine/a226_log_write_recover.go': 'c59580aac5b67c61cd5af311f69bbd7d4f82f7977690dda510ef030a46723e8c'}

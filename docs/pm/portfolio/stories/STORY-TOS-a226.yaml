@@ -1,0 +1,26 @@
+{
+  "id": "STORY-TOS-a226",
+  "title": "외부 반대 매수 치우기(a197)와 눌림 기록(a218)의 로그 줄 쓰기는 그 쓰기에서 패닉을 회수해, 로그 싱크가 패닉해도 청산 관측 루프(손절이 사는 루프)가 엔진 밖으로 패닉을 내보내지 않는다",
+  "feature": "FEAT-TOS-009",
+  "intent": "active",
+  "openspec": {
+    "change_id": "a226-a197-stage-survives-a-panicking-log-sink",
+    "path": "openspec/changes/archive/2026-12-05-a226-a197-stage-survives-a-panicking-log-sink"
+  },
+  "found_by": {
+    "date": "2026-12-05",
+    "how": "a225 종결 뒤 같은 싱크 쓰기 전수(census) · 탐침(base c7fec3694, 무태그 · tossos_testseams 같음): a197 판독 실패 줄 · 판독기 없음 줄 · 빈 목록 줄, a218 기록 실패 · 기록 패닉 뒤 실패 줄 다섯이 패닉하는 싱크에서 「panic escaped ObserveOnce」 — 처리기(runExternalBuyStage L114 · recordGivebackMarks L79)가 같은 무보호 함수로 다시 써 재패닉. 대조 a129 주문 줄 · a225 판독 실패 줄은 회수됨. 현실성(코드만): 지금 생산 싱크에서 패닉 경로 미발견(추정, 잠복 결함). 사용자 결정 「a197 결함도 별도 change로 진행해」 · 「a218도 같이 포함해서 진행해」(2026-12-05).",
+    "record": "openspec/changes/a226-a197-stage-survives-a-panicking-log-sink/analysis/probe.txt"
+  },
+  "acceptance": [
+    "a197 단계의 줄 쓰기(externalBuyLog — 일반 줄 8 자리와 패닉 회수 처리기 줄 하나가 모두 지나는 한 함수)는 그 쓰기만 감싼 recover 안에서 한다: 계속 패닉하는 싱크에서 판독 실패 · 판독기 없음 · 빈 목록 줄을 쓰는 주기와, 판독기 패닉 뒤 처리기 줄을 쓰는 주기의 패닉이 ObserveOnce 밖으로 나가지 않는다. 한 번만 패닉하는 싱크에서는 그 주기 a197 줄 쓰기 시도가 1 회이고 처리기 줄이 없으며, 같은 주기 a129 거절 줄은 쓰이고, 다음 주기에 그 포지션의 보호 손절이 다시 제출된다.",
+    "a218 눌림 기록 실패 줄(givebackFailed 두 갈래)은 각 쓰기만 감싼 recover 안에서 쓰고, 래치 상태의 갱신 순서 · 값은 종전 그대로다(반복 줄 갈래의 집계 초기화는 회수된 쓰기 뒤에도 돈다 — 함수 전체 defer 금지): 계속 패닉하는 싱크에서 기록 실패 · 기록 중 패닉 · 반복 줄 주기의 패닉이 밖으로 나가지 않고, 한 번만 패닉한 반복 줄 뒤 싱크가 회복되면 반복 간격 안에는 새 줄 0, 간격 뒤에는 회수 시점부터 센 repeats 한 줄이다.",
+    "쓰기 회수는 쓰기 밖의 패닉(미체결 판독 · 취소 · 원장 · 기록 핸들)을 삼키지 않는다 — 싱크가 정상이고 판독기가 패닉하면 처리기 줄이 종전 문구로 쓰인다. 싱크가 정상이면 각 줄의 문구 · 필드 · 반복 줄 간격은 종전과 바이트 같다.",
+    "High-risk 인접(청산 관측 루프 생존) 의무(Pre-Edit · FLM/BTM · RED/GREEN · 변이 원장 · 적대 리뷰)를 거치고, 실계좌 주문을 내는 자동 시험 없이 합성 값 · 패닉 싱크만 쓴다. 스키마 · config · 토글 · 원장 · 알림 변경은 없다."
+  ],
+  "limits": [
+    "같은 싱크의 다른 무보호 쓰기(noteQuoteCurrency — 판정 순회 안이라 다음 후보 1순위, a090 logUnobserved, logZeroFloor, c.Log 를 넘겨받는 부품, 인증 기한 감시)는 고치지 않는다 — issues.",
+    "막힌(멈춘) 쓰기의 시한과 SIGPIPE 정지(추정)는 recover 로 닫히지 않아 바뀌지 않는다. 싱크가 패닉하는 동안 해당 줄은 유실된다.",
+    "토글과 무관한 결함 수리지만 토글 OFF 면 두 함수가 불리지 않아 변화 0. 운영 배포는 별도 승인이고 롤백은 직전 이미지(스키마 같음)다."
+  ]
+}

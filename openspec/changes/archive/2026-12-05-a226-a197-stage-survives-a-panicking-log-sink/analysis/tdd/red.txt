@@ -1,0 +1,324 @@
+# a226 3.1 RED — 수리 전(생산 Go = base c7fec3694 바이트, 시험만 새 파일 a226_panicking_sink_test.go · 탐침 삭제)
+# 명령: rtk proxy go test -count=1 -v -run 'TestA226' ./internal/app/engine/   (무태그)
+#       rtk proxy go test -count=1 -v -tags tossos_testseams -run 'TestA226' ./internal/app/engine/   (태그)
+# HEAD b5ccdc53d + 작업 트리(시험 파일). 두 모드의 판정 줄(--- PASS/FAIL)은 같음(diff 0).
+#
+# 집계(두 모드 같음): 최상위 8 — FAIL 5 · PASS 3, subtest 18 — FAIL 8 · PASS 10.
+#   FAIL(의도된 RED):
+#     시험 1  TestA226TheA197StageLineSurvivesAPanickingSink — (가) 계속 패닉 3 갈래 「panic escaped」, (나) 한 번 패닉 3 갈래 「attempts = 2 handler = 1」
+#     시험 2  TestA226TheA197HandlerLineSurvivesAPanickingSink — 「panic escaped」(판독기 패닉 → 처리기 L114 재패닉)
+#     시험 3  TestA226AFailedGivebackRecordLineSurvivesAPanickingSink — 「panic escaped」(L121 → B1 → 처리기 L79 → B1)
+#     시험 4  TestA226APanickingGivebackRecordHandlerLineSurvivesAPanickingSink — 「panic escaped」(처리기 L79 → B1)
+#     시험 5  TestA226TheGivebackRepeatLineSurvivesAPanickingSink — (가) 「panic escaped」(B2 → L79 → B1), (나) 간격 안 새 줄 2(panic · io)
+#   PASS(수리 전에도 — 대조 · 회귀, 이유):
+#     시험 6  TestA226WithAHealthySinkEveryLineIsWrittenAsBefore — 양성 대조: 싱크 정상이면 종전 줄이 그대로 쓰임(수리는 이것을 바꾸지 않아야 함 — M6 를 잡음)
+#     시험 7  TestA226ControlsA129AndA225LinesAreContained — 대조: a129 · a225 줄은 이미 쓰기마다 회수됨(탐침 (d) 승계)
+#     시험 8  TestA226AReaderPanicIsStillContainedByTheStageHandler — 회귀 핀: 싱크 정상 + 판독기 패닉 → 처리기 줄(종전 동작, M7 을 잡음)
+#   시험 1 (나)의 (다) a129 줄 1 · (라) 다음 주기 재제출은 수리 전에도 참(한 번 패닉은 처리기가 받음) — 같은 subtest 의 (나) 단언이 FAIL 시킴.
+#   탐침 (e)(a090 logUnobserved — 범위 밖)는 스위트에 없음 — 원문은 analysis/probe.txt.
+
+## 무태그 (rc 1)
+=== RUN   TestA226TheA197StageLineSurvivesAPanickingSink
+=== RUN   TestA226TheA197StageLineSurvivesAPanickingSink/read_failure_(L163_warn)/sink_keeps_panicking
+    a226_panicking_sink_test.go:131: escaped panic stack (engine · obs frames, innermost first):
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.(*a226Sink).Write(0x313f9be3bd60, {0x313f9bfde000?, 0x15a, 0x313f9bf9a480?})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/obs.(*Logger).emit(0x313f9bd9cd98, {0x17b30d0, 0x22d42a0}, 0x4, {0x162b69a, 0x18}, {0x313f9bf75968, 0xa, 0x80?})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/obs.(*Logger).Warn(...)
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).externalBuyLog(0x313f9bdd6a08, {{0x313f9bdd3280, 0x1c}, 0x1, {0x313f9c00cf8a, 0x2}, {0x313f9c00cf90, 0x6}}, 0x1, {0x16ae9d4, ...})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).runExternalBuyStage.func1()
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.(*a226Sink).Write(0x313f9be3bd60, {0x313f9bfde000?, 0x154, 0x313f9bf9a2d0?})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/obs.(*Logger).emit(0x313f9bd9cd98, {0x17b30d0, 0x22d42a0}, 0x4, {0x162b69a, 0x18}, {0x313f9bf76870, 0xa, 0x0?})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/obs.(*Logger).Warn(...)
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).externalBuyLog(0x313f9bdd6a08, {{0x313f9bdd3280, 0x1c}, 0x1, {0x313f9c00cf8a, 0x2}, {0x313f9c00cf90, 0x6}}, 0x1, {0x16a9240, ...})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).handleExternalBuy(0x313f9bdd6a08, {0x17b30d0?, 0x22d42a0?}, {{0x313f9bdd3280, 0x1c}, 0x1, {0x313f9c00cf8a, 0x2}, {0x313f9c00cf90, 0x6}})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).runExternalBuyStage(0x313f9bdd6a08, {0x17b30d0, 0x22d42a0})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).endExitOrderCycle(0x313f9bdd6a08, {0x17b30d0, 0x22d42a0})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).ObserveOnce(0x313f9bdd6a08, {0x17b30d0, 0x22d42a0})
+    a226_panicking_sink_test.go:214: panic escaped ObserveOnce from the a197 stage (read failure (L163 warn)): a226: the log sink panicked
+=== RUN   TestA226TheA197StageLineSurvivesAPanickingSink/read_failure_(L163_warn)/sink_panics_once
+    a226_panicking_sink_test.go:226: a197 line attempts = 2 handler-line attempts = 1, want 1 and 0 (the write's own recover must take the panic)
+=== RUN   TestA226TheA197StageLineSurvivesAPanickingSink/no_open-order_reader_(L155_warn)/sink_keeps_panicking
+    a226_panicking_sink_test.go:131: escaped panic stack (engine · obs frames, innermost first):
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.(*a226Sink).Write(0x313f9c0b6b90, {0x313f9bfde400?, 0x15a, 0x313f9c15cd50?})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/obs.(*Logger).emit(0x313f9c0c65d0, {0x17b30d0, 0x22d42a0}, 0x4, {0x162b69a, 0x18}, {0x313f9bf19968, 0xa, 0x66ddb0?})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/obs.(*Logger).Warn(...)
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).externalBuyLog(0x313f9bfccf08, {{0x313f9c121ae0, 0x1c}, 0x1, {0x313f9bed80aa, 0x2}, {0x313f9bed80b0, 0x6}}, 0x1, {0x16ae9d4, ...})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).runExternalBuyStage.func1()
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.(*a226Sink).Write(0x313f9c0b6b90, {0x313f9bfde400?, 0x158, 0x313f9c15cba0?})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/obs.(*Logger).emit(0x313f9c0c65d0, {0x17b30d0, 0x22d42a0}, 0x4, {0x162b69a, 0x18}, {0x313f9bf1a870, 0xa, 0x9?})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/obs.(*Logger).Warn(...)
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).externalBuyLog(0x313f9bfccf08, {{0x313f9c121ae0, 0x1c}, 0x1, {0x313f9bed80aa, 0x2}, {0x313f9bed80b0, 0x6}}, 0x1, {0x16ad01f, ...})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).handleExternalBuy(0x313f9bfccf08, {0x17b30d0?, 0x22d42a0?}, {{0x313f9c121ae0, 0x1c}, 0x1, {0x313f9bed80aa, 0x2}, {0x313f9bed80b0, 0x6}})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).runExternalBuyStage(0x313f9bfccf08, {0x17b30d0, 0x22d42a0})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).endExitOrderCycle(0x313f9bfccf08, {0x17b30d0, 0x22d42a0})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).ObserveOnce(0x313f9bfccf08, {0x17b30d0, 0x22d42a0})
+    a226_panicking_sink_test.go:214: panic escaped ObserveOnce from the a197 stage (no open-order reader (L155 warn)): a226: the log sink panicked
+=== RUN   TestA226TheA197StageLineSurvivesAPanickingSink/no_open-order_reader_(L155_warn)/sink_panics_once
+    a226_panicking_sink_test.go:226: a197 line attempts = 2 handler-line attempts = 1, want 1 and 0 (the write's own recover must take the panic)
+=== RUN   TestA226TheA197StageLineSurvivesAPanickingSink/empty_open-order_list_(L172_event)/sink_keeps_panicking
+    a226_panicking_sink_test.go:131: escaped panic stack (engine · obs frames, innermost first):
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.(*a226Sink).Write(0x313f9bf19040, {0x313f9bfde800?, 0x15a, 0x313f9bf9a3d8?})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/obs.(*Logger).emit(0x313f9c0e2468, {0x17b30d0, 0x22d42a0}, 0x4, {0x162b69a, 0x18}, {0x313f9be9d968, 0xa, 0x80?})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/obs.(*Logger).Warn(...)
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).externalBuyLog(0x313f9bf78008, {{0x313f9c1fe260, 0x1c}, 0x1, {0x313f9bd9ed9a, 0x2}, {0x313f9bd9eda0, 0x6}}, 0x1, {0x16ae9d4, ...})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).runExternalBuyStage.func1()
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.(*a226Sink).Write(0x313f9bf19040, {0x313f9bfde800?, 0x13b, 0x313f9bf9a228?})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/obs.(*Logger).emit(0x313f9c0e2468, {0x17b30d0, 0x22d42a0}, 0x0, {0x162b69a, 0x18}, {0x313f9be9e870, 0xa, 0x0?})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/obs.(*Logger).Event(...)
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).externalBuyLog(0x313f9bf78008, {{0x313f9c1fe260, 0x1c}, 0x1, {0x313f9bd9ed9a, 0x2}, {0x313f9bd9eda0, 0x6}}, 0x0, {0x16802e3, ...})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).handleExternalBuy(0x313f9bf78008, {0x17b30d0?, 0x22d42a0?}, {{0x313f9c1fe260, 0x1c}, 0x1, {0x313f9bd9ed9a, 0x2}, {0x313f9bd9eda0, 0x6}})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).runExternalBuyStage(0x313f9bf78008, {0x17b30d0, 0x22d42a0})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).endExitOrderCycle(0x313f9bf78008, {0x17b30d0, 0x22d42a0})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).ObserveOnce(0x313f9bf78008, {0x17b30d0, 0x22d42a0})
+    a226_panicking_sink_test.go:214: panic escaped ObserveOnce from the a197 stage (empty open-order list (L172 event)): a226: the log sink panicked
+=== RUN   TestA226TheA197StageLineSurvivesAPanickingSink/empty_open-order_list_(L172_event)/sink_panics_once
+    a226_panicking_sink_test.go:226: a197 line attempts = 2 handler-line attempts = 1, want 1 and 0 (the write's own recover must take the panic)
+--- FAIL: TestA226TheA197StageLineSurvivesAPanickingSink (1.61s)
+    --- FAIL: TestA226TheA197StageLineSurvivesAPanickingSink/read_failure_(L163_warn)/sink_keeps_panicking (0.27s)
+    --- FAIL: TestA226TheA197StageLineSurvivesAPanickingSink/read_failure_(L163_warn)/sink_panics_once (0.28s)
+    --- FAIL: TestA226TheA197StageLineSurvivesAPanickingSink/no_open-order_reader_(L155_warn)/sink_keeps_panicking (0.25s)
+    --- FAIL: TestA226TheA197StageLineSurvivesAPanickingSink/no_open-order_reader_(L155_warn)/sink_panics_once (0.27s)
+    --- FAIL: TestA226TheA197StageLineSurvivesAPanickingSink/empty_open-order_list_(L172_event)/sink_keeps_panicking (0.26s)
+    --- FAIL: TestA226TheA197StageLineSurvivesAPanickingSink/empty_open-order_list_(L172_event)/sink_panics_once (0.29s)
+=== RUN   TestA226TheA197HandlerLineSurvivesAPanickingSink
+    a226_panicking_sink_test.go:131: escaped panic stack (engine · obs frames, innermost first):
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.(*a226Sink).Write(0x313f9c108b90, {0x313f9becc000?, 0x15a, 0x313f9c32cd38?})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/obs.(*Logger).emit(0x313f9c100d50, {0x17b30d0, 0x22d42a0}, 0x4, {0x162b69a, 0x18}, {0x313f9c35a450, 0xa, 0x17a9aa0?})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/obs.(*Logger).Warn(...)
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).externalBuyLog(0x313f9c322008, {{0x313f9c31d1e0, 0x1c}, 0x1, {0x313f9c0abb7a, 0x2}, {0x313f9c0abb80, 0x6}}, 0x1, {0x16ae9d4, ...})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).runExternalBuyStage.func1()
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).readExternalBuyRows(0x313f9c322008, {0x17b3920?, 0x313f9c3074a0?}, {{0x313f9c31d1e0, 0x1c}, 0x1, {0x313f9c0abb7a, 0x2}, {0x313f9c0abb80, 0x6}})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).handleExternalBuy(0x313f9c322008, {0x17b30d0?, 0x22d42a0?}, {{0x313f9c31d1e0, 0x1c}, 0x1, {0x313f9c0abb7a, 0x2}, {0x313f9c0abb80, 0x6}})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).runExternalBuyStage(0x313f9c322008, {0x17b30d0, 0x22d42a0})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).endExitOrderCycle(0x313f9c322008, {0x17b30d0, 0x22d42a0})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).ObserveOnce(0x313f9c322008, {0x17b30d0, 0x22d42a0})
+    a226_panicking_sink_test.go:259: panic escaped ObserveOnce from the a197 stage handler: a226: the log sink panicked
+--- FAIL: TestA226TheA197HandlerLineSurvivesAPanickingSink (0.26s)
+=== RUN   TestA226AReaderPanicIsStillContainedByTheStageHandler
+--- PASS: TestA226AReaderPanicIsStillContainedByTheStageHandler (0.29s)
+=== RUN   TestA226AFailedGivebackRecordLineSurvivesAPanickingSink
+    a226_panicking_sink_test.go:131: escaped panic stack (engine · obs frames, innermost first):
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.(*a226Sink).Write(0x313f9c0107d0, {0x313f9becc000?, 0xf1, 0x313f9c116280?})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/obs.(*Logger).emit(0x313f9bd9d638, {0x17b30d0, 0x22d42a0}, 0x4, {0x162d6d1, 0x19}, {0x313f9c06d838, 0x4, 0x3b?})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/obs.(*Logger).Warn(...)
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).givebackFailed(0x313f9c05e008, {0x16104c8, 0x5})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).recordGivebackMarks.func1()
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.(*a226Sink).Write(0x313f9c0107d0, {0x313f9becc000?, 0xee, 0x313f9c116100?})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/obs.(*Logger).emit(0x313f9bd9d638, {0x17b30d0, 0x22d42a0}, 0x4, {0x162d6d1, 0x19}, {0x313f9c06e720, 0x4, 0x49fb54?})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/obs.(*Logger).Warn(...)
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).givebackFailed(0x313f9c05e008, {0x160f7f0, 0x2})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).recordGivebackMarks(0x313f9c05e008, {0x17b30d0, 0x22d42a0}, 0x313f9c06f870)
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).ObserveOnce(0x313f9c05e008, {0x17b30d0, 0x22d42a0})
+    a226_panicking_sink_test.go:355: panic escaped ObserveOnce from the a218 failure line: a226: the log sink panicked
+--- FAIL: TestA226AFailedGivebackRecordLineSurvivesAPanickingSink (0.23s)
+=== RUN   TestA226APanickingGivebackRecordHandlerLineSurvivesAPanickingSink
+    a226_panicking_sink_test.go:131: escaped panic stack (engine · obs frames, innermost first):
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.(*a226Sink).Write(0x313f9bfeeb90, {0x313f9bfdec00?, 0xf1, 0x313f9bca9180?})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/obs.(*Logger).emit(0x313f9bc98900, {0x17b30d0, 0x22d42a0}, 0x4, {0x162d6d1, 0x19}, {0x313f9be9e180, 0x4, 0x0?})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/obs.(*Logger).Warn(...)
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).givebackFailed(0x313f9bf78008, {0x16104c8, 0x5})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).recordGivebackMarks.func1()
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).recordGivebackMarks(0x313f9bf78008, {0x17b30d0, 0x22d42a0}, 0x313f9be9f880)
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).ObserveOnce(0x313f9bf78008, {0x17b30d0, 0x22d42a0})
+    a226_panicking_sink_test.go:370: panic escaped ObserveOnce from the a218 record handler: a226: the log sink panicked
+--- FAIL: TestA226APanickingGivebackRecordHandlerLineSurvivesAPanickingSink (0.23s)
+=== RUN   TestA226TheGivebackRepeatLineSurvivesAPanickingSink
+=== RUN   TestA226TheGivebackRepeatLineSurvivesAPanickingSink/sink_keeps_panicking
+    a226_panicking_sink_test.go:131: escaped panic stack (engine · obs frames, innermost first):
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.(*a226Sink).Write(0x313f9bf59ae0, {0x313f9be06800?, 0xf1, 0x313f9c1aa400?})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/obs.(*Logger).emit(0x313f9c05b6e0, {0x17b30d0, 0x22d42a0}, 0x4, {0x162d6d1, 0x19}, {0x313f9be9d9a8, 0x4, 0x48d2a5?})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/obs.(*Logger).Warn(...)
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).givebackFailed(0x313f9bdd6f08, {0x16104c8, 0x5})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).recordGivebackMarks.func1()
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.(*a226Sink).Write(0x313f9bf59ae0, {0x313f9be06800?, 0x10c, 0x313f9c1aa280?})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/obs.(*Logger).emit(0x313f9c05b6e0, {0x17b30d0, 0x22d42a0}, 0x4, {0x162d6d1, 0x19}, {0x313f9be9e830, 0x6, 0x49fb54?})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/obs.(*Logger).Warn(...)
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).givebackFailed(0x313f9bdd6f08, {0x160f7f0, 0x2})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).recordGivebackMarks(0x313f9bdd6f08, {0x17b30d0, 0x22d42a0}, 0x313f9be9f9e0)
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).ObserveOnce(0x313f9bdd6f08, {0x17b30d0, 0x22d42a0})
+    a226_panicking_sink_test.go:405: panic escaped ObserveOnce from the a218 repeat line: a226: the log sink panicked
+=== RUN   TestA226TheGivebackRepeatLineSurvivesAPanickingSink/sink_panics_once_then_recovers
+    a226_panicking_sink_test.go:426: give-back lines written from the recovered repeat line through the interval = 2 ([map[class:panic detail:recording give-back marks failed; retried on the next cycle event:exit.giveback_mark_failed level:WARN msg:exit.giveback_mark_failed severity:normal subject:exit time:2026-03-30T01:10:12Z] map[class:io detail:recording give-back marks failed; retried on the next cycle event:exit.giveback_mark_failed level:WARN msg:exit.giveback_mark_failed severity:normal subject:exit time:2026-03-30T01:11:13Z]]), want 0
+--- FAIL: TestA226TheGivebackRepeatLineSurvivesAPanickingSink (0.57s)
+    --- FAIL: TestA226TheGivebackRepeatLineSurvivesAPanickingSink/sink_keeps_panicking (0.27s)
+    --- FAIL: TestA226TheGivebackRepeatLineSurvivesAPanickingSink/sink_panics_once_then_recovers (0.30s)
+=== RUN   TestA226WithAHealthySinkEveryLineIsWrittenAsBefore
+=== RUN   TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a197_read_failure_(L163_warn)
+=== RUN   TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a197_no_open-order_reader_(L155_warn)
+=== RUN   TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a197_empty_open-order_list_(L172_event)
+=== RUN   TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a218_record_failure_(B1_io)
+=== RUN   TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a218_record_panic_handler_(B1_panic)
+=== RUN   TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a218_repeat_line_(B2)
+--- PASS: TestA226WithAHealthySinkEveryLineIsWrittenAsBefore (1.56s)
+    --- PASS: TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a197_read_failure_(L163_warn) (0.27s)
+    --- PASS: TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a197_no_open-order_reader_(L155_warn) (0.26s)
+    --- PASS: TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a197_empty_open-order_list_(L172_event) (0.29s)
+    --- PASS: TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a218_record_failure_(B1_io) (0.23s)
+    --- PASS: TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a218_record_panic_handler_(B1_panic) (0.24s)
+    --- PASS: TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a218_repeat_line_(B2) (0.27s)
+=== RUN   TestA226ControlsA129AndA225LinesAreContained
+=== RUN   TestA226ControlsA129AndA225LinesAreContained/a129_refused-order_line_(a197_toggle_off)/line_written_(positive_control)
+=== RUN   TestA226ControlsA129AndA225LinesAreContained/a225_sellable_read-failure_line/line_written_(positive_control)
+=== RUN   TestA226ControlsA129AndA225LinesAreContained/a129_refused-order_line_(a197_toggle_off)/panicking_sink
+=== RUN   TestA226ControlsA129AndA225LinesAreContained/a225_sellable_read-failure_line/panicking_sink
+--- PASS: TestA226ControlsA129AndA225LinesAreContained (1.01s)
+    --- PASS: TestA226ControlsA129AndA225LinesAreContained/a129_refused-order_line_(a197_toggle_off)/line_written_(positive_control) (0.27s)
+    --- PASS: TestA226ControlsA129AndA225LinesAreContained/a225_sellable_read-failure_line/line_written_(positive_control) (0.25s)
+    --- PASS: TestA226ControlsA129AndA225LinesAreContained/a129_refused-order_line_(a197_toggle_off)/panicking_sink (0.25s)
+    --- PASS: TestA226ControlsA129AndA225LinesAreContained/a225_sellable_read-failure_line/panicking_sink (0.25s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	5.770s
+FAIL
+
+## 태그 tossos_testseams (rc 1)
+=== RUN   TestA226TheA197StageLineSurvivesAPanickingSink
+=== RUN   TestA226TheA197StageLineSurvivesAPanickingSink/read_failure_(L163_warn)/sink_keeps_panicking
+    a226_panicking_sink_test.go:131: escaped panic stack (engine · obs frames, innermost first):
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.(*a226Sink).Write(0x361c7197bd60, {0x361c71946800?, 0x15a, 0x361c71887608?})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/obs.(*Logger).emit(0x361c719a1230, {0x18ee350, 0x24dff20}, 0x4, {0x1751712, 0x18}, {0x361c71c8d968, 0xa, 0x80?})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/obs.(*Logger).Warn(...)
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).externalBuyLog(0x361c719eca08, {{0x361c71c1f040, 0x1c}, 0x1, {0x361c71cb24fa, 0x2}, {0x361c71cb2500, 0x6}}, 0x1, {0x17e2fb0, ...})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).runExternalBuyStage.func1()
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.(*a226Sink).Write(0x361c7197bd60, {0x361c71946800?, 0x154, 0x361c71887458?})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/obs.(*Logger).emit(0x361c719a1230, {0x18ee350, 0x24dff20}, 0x4, {0x1751712, 0x18}, {0x361c71c8e870, 0xa, 0x0?})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/obs.(*Logger).Warn(...)
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).externalBuyLog(0x361c719eca08, {{0x361c71c1f040, 0x1c}, 0x1, {0x361c71cb24fa, 0x2}, {0x361c71cb2500, 0x6}}, 0x1, {0x17dc96d, ...})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).handleExternalBuy(0x361c719eca08, {0x18ee350?, 0x24dff20?}, {{0x361c71c1f040, 0x1c}, 0x1, {0x361c71cb24fa, 0x2}, {0x361c71cb2500, 0x6}})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).runExternalBuyStage(0x361c719eca08, {0x18ee350, 0x24dff20})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).endExitOrderCycle(0x361c719eca08, {0x18ee350, 0x24dff20})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).ObserveOnce(0x361c719eca08, {0x18ee350, 0x24dff20})
+    a226_panicking_sink_test.go:214: panic escaped ObserveOnce from the a197 stage (read failure (L163 warn)): a226: the log sink panicked
+=== RUN   TestA226TheA197StageLineSurvivesAPanickingSink/read_failure_(L163_warn)/sink_panics_once
+    a226_panicking_sink_test.go:226: a197 line attempts = 2 handler-line attempts = 1, want 1 and 0 (the write's own recover must take the panic)
+=== RUN   TestA226TheA197StageLineSurvivesAPanickingSink/no_open-order_reader_(L155_warn)/sink_keeps_panicking
+    a226_panicking_sink_test.go:131: escaped panic stack (engine · obs frames, innermost first):
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.(*a226Sink).Write(0x361c71aae820, {0x361c719bc800?, 0x15a, 0x361c7199b5d8?})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/obs.(*Logger).emit(0x361c71bc4c60, {0x18ee350, 0x24dff20}, 0x4, {0x1751712, 0x18}, {0x361c71b0d968, 0xa, 0x80?})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/obs.(*Logger).Warn(...)
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).externalBuyLog(0x361c71c5c008, {{0x361c719e8280, 0x1c}, 0x1, {0x361c71a7d69a, 0x2}, {0x361c71a7d6a0, 0x6}}, 0x1, {0x17e2fb0, ...})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).runExternalBuyStage.func1()
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.(*a226Sink).Write(0x361c71aae820, {0x361c719bc800?, 0x158, 0x361c7199b428?})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/obs.(*Logger).emit(0x361c71bc4c60, {0x18ee350, 0x24dff20}, 0x4, {0x1751712, 0x18}, {0x361c71b0e870, 0xa, 0x9?})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/obs.(*Logger).Warn(...)
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).externalBuyLog(0x361c71c5c008, {{0x361c719e8280, 0x1c}, 0x1, {0x361c71a7d69a, 0x2}, {0x361c71a7d6a0, 0x6}}, 0x1, {0x17e10a1, ...})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).handleExternalBuy(0x361c71c5c008, {0x18ee350?, 0x24dff20?}, {{0x361c719e8280, 0x1c}, 0x1, {0x361c71a7d69a, 0x2}, {0x361c71a7d6a0, 0x6}})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).runExternalBuyStage(0x361c71c5c008, {0x18ee350, 0x24dff20})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).endExitOrderCycle(0x361c71c5c008, {0x18ee350, 0x24dff20})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).ObserveOnce(0x361c71c5c008, {0x18ee350, 0x24dff20})
+    a226_panicking_sink_test.go:214: panic escaped ObserveOnce from the a197 stage (no open-order reader (L155 warn)): a226: the log sink panicked
+=== RUN   TestA226TheA197StageLineSurvivesAPanickingSink/no_open-order_reader_(L155_warn)/sink_panics_once
+    a226_panicking_sink_test.go:226: a197 line attempts = 2 handler-line attempts = 1, want 1 and 0 (the write's own recover must take the panic)
+=== RUN   TestA226TheA197StageLineSurvivesAPanickingSink/empty_open-order_list_(L172_event)/sink_keeps_panicking
+    a226_panicking_sink_test.go:131: escaped panic stack (engine · obs frames, innermost first):
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.(*a226Sink).Write(0x361c71bcd090, {0x361c719bcc00?, 0x15a, 0x361c71eb0930?})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/obs.(*Logger).emit(0x361c71c885a0, {0x18ee350, 0x24dff20}, 0x4, {0x1751712, 0x18}, {0x361c71ac1968, 0xa, 0x80?})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/obs.(*Logger).Warn(...)
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).externalBuyLog(0x361c71bc7408, {{0x361c71e969c0, 0x1c}, 0x1, {0x361c71ccb35a, 0x2}, {0x361c71ccb360, 0x6}}, 0x1, {0x17e2fb0, ...})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).runExternalBuyStage.func1()
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.(*a226Sink).Write(0x361c71bcd090, {0x361c719bcc00?, 0x13b, 0x361c71eb0780?})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/obs.(*Logger).emit(0x361c71c885a0, {0x18ee350, 0x24dff20}, 0x0, {0x1751712, 0x18}, {0x361c71ac2870, 0xa, 0x0?})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/obs.(*Logger).Event(...)
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).externalBuyLog(0x361c71bc7408, {{0x361c71e969c0, 0x1c}, 0x1, {0x361c71ccb35a, 0x2}, {0x361c71ccb360, 0x6}}, 0x0, {0x17ad415, ...})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).handleExternalBuy(0x361c71bc7408, {0x18ee350?, 0x24dff20?}, {{0x361c71e969c0, 0x1c}, 0x1, {0x361c71ccb35a, 0x2}, {0x361c71ccb360, 0x6}})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).runExternalBuyStage(0x361c71bc7408, {0x18ee350, 0x24dff20})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).endExitOrderCycle(0x361c71bc7408, {0x18ee350, 0x24dff20})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).ObserveOnce(0x361c71bc7408, {0x18ee350, 0x24dff20})
+    a226_panicking_sink_test.go:214: panic escaped ObserveOnce from the a197 stage (empty open-order list (L172 event)): a226: the log sink panicked
+=== RUN   TestA226TheA197StageLineSurvivesAPanickingSink/empty_open-order_list_(L172_event)/sink_panics_once
+    a226_panicking_sink_test.go:226: a197 line attempts = 2 handler-line attempts = 1, want 1 and 0 (the write's own recover must take the panic)
+--- FAIL: TestA226TheA197StageLineSurvivesAPanickingSink (1.69s)
+    --- FAIL: TestA226TheA197StageLineSurvivesAPanickingSink/read_failure_(L163_warn)/sink_keeps_panicking (0.26s)
+    --- FAIL: TestA226TheA197StageLineSurvivesAPanickingSink/read_failure_(L163_warn)/sink_panics_once (0.28s)
+    --- FAIL: TestA226TheA197StageLineSurvivesAPanickingSink/no_open-order_reader_(L155_warn)/sink_keeps_panicking (0.30s)
+    --- FAIL: TestA226TheA197StageLineSurvivesAPanickingSink/no_open-order_reader_(L155_warn)/sink_panics_once (0.29s)
+    --- FAIL: TestA226TheA197StageLineSurvivesAPanickingSink/empty_open-order_list_(L172_event)/sink_keeps_panicking (0.27s)
+    --- FAIL: TestA226TheA197StageLineSurvivesAPanickingSink/empty_open-order_list_(L172_event)/sink_panics_once (0.29s)
+=== RUN   TestA226TheA197HandlerLineSurvivesAPanickingSink
+    a226_panicking_sink_test.go:131: escaped panic stack (engine · obs frames, innermost first):
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.(*a226Sink).Write(0x361c7185ed20, {0x361c71c36000?, 0x15a, 0x361c71eb02b8?})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/obs.(*Logger).emit(0x361c71d82780, {0x18ee350, 0x24dff20}, 0x4, {0x1751712, 0x18}, {0x361c71ed2450, 0xa, 0x18e49c0?})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/obs.(*Logger).Warn(...)
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).externalBuyLog(0x361c71bc6f08, {{0x361c71d80f60, 0x1c}, 0x1, {0x361c7185b5aa, 0x2}, {0x361c7185b5b0, 0x6}}, 0x1, {0x17e2fb0, ...})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).runExternalBuyStage.func1()
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).readExternalBuyRows(0x361c71bc6f08, {0x18eec48?, 0x361c71c16360?}, {{0x361c71d80f60, 0x1c}, 0x1, {0x361c7185b5aa, 0x2}, {0x361c7185b5b0, 0x6}})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).handleExternalBuy(0x361c71bc6f08, {0x18ee350?, 0x24dff20?}, {{0x361c71d80f60, 0x1c}, 0x1, {0x361c7185b5aa, 0x2}, {0x361c7185b5b0, 0x6}})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).runExternalBuyStage(0x361c71bc6f08, {0x18ee350, 0x24dff20})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).endExitOrderCycle(0x361c71bc6f08, {0x18ee350, 0x24dff20})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).ObserveOnce(0x361c71bc6f08, {0x18ee350, 0x24dff20})
+    a226_panicking_sink_test.go:259: panic escaped ObserveOnce from the a197 stage handler: a226: the log sink panicked
+--- FAIL: TestA226TheA197HandlerLineSurvivesAPanickingSink (0.27s)
+=== RUN   TestA226AReaderPanicIsStillContainedByTheStageHandler
+--- PASS: TestA226AReaderPanicIsStillContainedByTheStageHandler (0.29s)
+=== RUN   TestA226AFailedGivebackRecordLineSurvivesAPanickingSink
+    a226_panicking_sink_test.go:131: escaped panic stack (engine · obs frames, innermost first):
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.(*a226Sink).Write(0x361c71a773b0, {0x361c71c36800?, 0xf1, 0x361c71c68c00?})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/obs.(*Logger).emit(0x361c71f125a0, {0x18ee350, 0x24dff20}, 0x4, {0x1753972, 0x19}, {0x361c71be1838, 0x4, 0x48d2a5?})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/obs.(*Logger).Warn(...)
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).givebackFailed(0x361c71c92f08, {0x1734aaf, 0x5})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).recordGivebackMarks.func1()
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.(*a226Sink).Write(0x361c71a773b0, {0x361c71c36800?, 0xee, 0x361c71c68a20?})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/obs.(*Logger).emit(0x361c71f125a0, {0x18ee350, 0x24dff20}, 0x4, {0x1753972, 0x19}, {0x361c71be2720, 0x4, 0x49fb54?})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/obs.(*Logger).Warn(...)
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).givebackFailed(0x361c71c92f08, {0x1733d98, 0x2})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).recordGivebackMarks(0x361c71c92f08, {0x18ee350, 0x24dff20}, 0x361c71be3870)
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).ObserveOnce(0x361c71c92f08, {0x18ee350, 0x24dff20})
+    a226_panicking_sink_test.go:355: panic escaped ObserveOnce from the a218 failure line: a226: the log sink panicked
+--- FAIL: TestA226AFailedGivebackRecordLineSurvivesAPanickingSink (0.26s)
+=== RUN   TestA226APanickingGivebackRecordHandlerLineSurvivesAPanickingSink
+    a226_panicking_sink_test.go:131: escaped panic stack (engine · obs frames, innermost first):
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.(*a226Sink).Write(0x361c71c24190, {0x361c71c36800?, 0xf1, 0x361c71883ec0?})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/obs.(*Logger).emit(0x361c71d82e28, {0x18ee350, 0x24dff20}, 0x4, {0x1753972, 0x19}, {0x361c71a5a180, 0x4, 0x0?})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/obs.(*Logger).Warn(...)
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).givebackFailed(0x361c71c93408, {0x1734aaf, 0x5})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).recordGivebackMarks.func1()
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).recordGivebackMarks(0x361c71c93408, {0x18ee350, 0x24dff20}, 0x361c71a5b880)
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).ObserveOnce(0x361c71c93408, {0x18ee350, 0x24dff20})
+    a226_panicking_sink_test.go:370: panic escaped ObserveOnce from the a218 record handler: a226: the log sink panicked
+--- FAIL: TestA226APanickingGivebackRecordHandlerLineSurvivesAPanickingSink (0.27s)
+=== RUN   TestA226TheGivebackRepeatLineSurvivesAPanickingSink
+=== RUN   TestA226TheGivebackRepeatLineSurvivesAPanickingSink/sink_keeps_panicking
+    a226_panicking_sink_test.go:131: escaped panic stack (engine · obs frames, innermost first):
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.(*a226Sink).Write(0x361c71c25860, {0x361c71adc400?, 0xf1, 0x361c71cf63e0?})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/obs.(*Logger).emit(0x361c71bc4b40, {0x18ee350, 0x24dff20}, 0x4, {0x1753972, 0x19}, {0x361c71ab79a8, 0x4, 0x48d2a5?})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/obs.(*Logger).Warn(...)
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).givebackFailed(0x361c71c5ca08, {0x1734aaf, 0x5})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).recordGivebackMarks.func1()
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.(*a226Sink).Write(0x361c71c25860, {0x361c71adc400?, 0x10c, 0x361c71cf6240?})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/obs.(*Logger).emit(0x361c71bc4b40, {0x18ee350, 0x24dff20}, 0x4, {0x1753972, 0x19}, {0x361c71ab8830, 0x6, 0x49fb54?})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/obs.(*Logger).Warn(...)
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).givebackFailed(0x361c71c5ca08, {0x1733d98, 0x2})
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).recordGivebackMarks(0x361c71c5ca08, {0x18ee350, 0x24dff20}, 0x361c71ab99e0)
+        	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine.(*ExitObserver).ObserveOnce(0x361c71c5ca08, {0x18ee350, 0x24dff20})
+    a226_panicking_sink_test.go:405: panic escaped ObserveOnce from the a218 repeat line: a226: the log sink panicked
+=== RUN   TestA226TheGivebackRepeatLineSurvivesAPanickingSink/sink_panics_once_then_recovers
+    a226_panicking_sink_test.go:426: give-back lines written from the recovered repeat line through the interval = 2 ([map[class:panic detail:recording give-back marks failed; retried on the next cycle event:exit.giveback_mark_failed level:WARN msg:exit.giveback_mark_failed severity:normal subject:exit time:2026-03-30T01:10:12Z] map[class:io detail:recording give-back marks failed; retried on the next cycle event:exit.giveback_mark_failed level:WARN msg:exit.giveback_mark_failed severity:normal subject:exit time:2026-03-30T01:11:13Z]]), want 0
+--- FAIL: TestA226TheGivebackRepeatLineSurvivesAPanickingSink (0.65s)
+    --- FAIL: TestA226TheGivebackRepeatLineSurvivesAPanickingSink/sink_keeps_panicking (0.29s)
+    --- FAIL: TestA226TheGivebackRepeatLineSurvivesAPanickingSink/sink_panics_once_then_recovers (0.36s)
+=== RUN   TestA226WithAHealthySinkEveryLineIsWrittenAsBefore
+=== RUN   TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a197_read_failure_(L163_warn)
+=== RUN   TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a197_no_open-order_reader_(L155_warn)
+=== RUN   TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a197_empty_open-order_list_(L172_event)
+=== RUN   TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a218_record_failure_(B1_io)
+=== RUN   TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a218_record_panic_handler_(B1_panic)
+=== RUN   TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a218_repeat_line_(B2)
+--- PASS: TestA226WithAHealthySinkEveryLineIsWrittenAsBefore (1.62s)
+    --- PASS: TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a197_read_failure_(L163_warn) (0.27s)
+    --- PASS: TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a197_no_open-order_reader_(L155_warn) (0.27s)
+    --- PASS: TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a197_empty_open-order_list_(L172_event) (0.27s)
+    --- PASS: TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a218_record_failure_(B1_io) (0.28s)
+    --- PASS: TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a218_record_panic_handler_(B1_panic) (0.24s)
+    --- PASS: TestA226WithAHealthySinkEveryLineIsWrittenAsBefore/a218_repeat_line_(B2) (0.29s)
+=== RUN   TestA226ControlsA129AndA225LinesAreContained
+=== RUN   TestA226ControlsA129AndA225LinesAreContained/a129_refused-order_line_(a197_toggle_off)/line_written_(positive_control)
+=== RUN   TestA226ControlsA129AndA225LinesAreContained/a225_sellable_read-failure_line/line_written_(positive_control)
+=== RUN   TestA226ControlsA129AndA225LinesAreContained/a129_refused-order_line_(a197_toggle_off)/panicking_sink
+=== RUN   TestA226ControlsA129AndA225LinesAreContained/a225_sellable_read-failure_line/panicking_sink
+--- PASS: TestA226ControlsA129AndA225LinesAreContained (1.06s)
+    --- PASS: TestA226ControlsA129AndA225LinesAreContained/a129_refused-order_line_(a197_toggle_off)/line_written_(positive_control) (0.26s)
+    --- PASS: TestA226ControlsA129AndA225LinesAreContained/a225_sellable_read-failure_line/line_written_(positive_control) (0.27s)
+    --- PASS: TestA226ControlsA129AndA225LinesAreContained/a129_refused-order_line_(a197_toggle_off)/panicking_sink (0.26s)
+    --- PASS: TestA226ControlsA129AndA225LinesAreContained/a225_sellable_read-failure_line/panicking_sink (0.28s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	6.107s
+FAIL

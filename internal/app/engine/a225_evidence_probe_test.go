@@ -245,8 +245,24 @@ func TestA225EvidenceP3BrokerStandInAcceptsWithinSellable(t *testing.T) {
 // a225OpsQueries 는 analysis/ops-queries.sql 을 「-- Qn:」 머리 단위로 나눔(주석 줄 제외, `;` 로 끝나는 줄에서 닫음).
 func a225OpsQueries(t *testing.T) (labels []string, queries map[string]string) {
 	t.Helper()
-	raw, err := os.ReadFile(filepath.Join("..", "..", "..", "openspec", "changes",
-		"a225-a-stop-does-not-oversell-working-sells", "analysis", "ops-queries.sql"))
+	// 활성 change 와 archive 아래를 둘 다 찾음(a226) — 게이트는 archive 전에 돌므로, 활성 경로만 읽으면 archive 뒤에 깨져도 게이트가 못 봄.
+	// 일치가 정확히 하나가 아니면 실패(0 개 · 2 개 이상을 조용히 넘기지 않음) — 선례 internal/journal/a087_exit_slippage_query_test.go.
+	const rel = "a225-a-stop-does-not-oversell-working-sells/analysis/ops-queries.sql"
+	var found []string
+	for _, pattern := range []string{
+		filepath.Join("..", "..", "..", "openspec", "changes", rel),
+		filepath.Join("..", "..", "..", "openspec", "changes", "archive", "*-"+rel),
+	} {
+		matches, err := filepath.Glob(pattern)
+		if err != nil {
+			t.Fatal(err)
+		}
+		found = append(found, matches...)
+	}
+	if len(found) != 1 {
+		t.Fatalf("ops-queries.sql: found %v, want exactly one", found)
+	}
+	raw, err := os.ReadFile(found[0])
 	if err != nil {
 		t.Fatalf("reading ops-queries.sql: %v", err)
 	}
