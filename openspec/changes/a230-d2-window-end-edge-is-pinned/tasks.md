@@ -7,7 +7,8 @@
 - [x] 1.1 `base-commit.txt` 고정(origin/main 6bd2f0e5e), Story 등록, tracker 재생성.
       근거: `base-commit.txt`(capture_change_base.py, 6bd2f0e5e97d…), `docs/pm/portfolio/stories/STORY-TOS-a230.yaml` ·
       `_registry.yaml` · `FEAT-TOS-006.yaml`, `generate_master_tracker.py --check` rc 0.
-- [ ] 1.2 Manager freeze 리뷰 기록(`review.md`, light, 최대 2라운드).
+- [x] 1.2 Manager freeze 리뷰 기록(`review.md`, light, 최대 2라운드).
+      근거: `review.md` §1 Manager freeze r1(판정 freeze).
 
 ## 2. 근거
 
@@ -27,6 +28,7 @@
       `--self-test` 실패. 시작 경계 변이는 기존 픽스처로 잡히는지도 함께 기록. 원문은 `analysis/`.
       근거: `analysis/harness/mutate_window_edges.py` → `analysis/mutation.out.txt`(대조군 GREEN, 변이 10 · 생존 0, 실제 파일 sha 불변).
       `analysis/mutation-base.out.txt`(같은 변이를 base 시험으로: 생존 8 — 기존 픽스처는 d2_trades 시작 두 변이만 잡음).
+      적대 리뷰 r1 반영(34723a638): 변이 14(A · B · I · G 추가) · 기대 문구 확인 · CAUGHT 아님 0. 처분은 `review.md` §2.
       변이 10 = 네 자리 `<=`→`<` + 네 자리 하루 넓힘 + in_d2 쓰는 두 가드(판본 census · 겹침)를 각각 창 끝에서만 좁힘.
 - [x] 3.3 불변: 실 원장(읽기 전용) `--window in-sample` · `--calibrate-x` · `--d2` 출력이 편집 전후 바이트 동일(sha 만 기록,
       `--d2` 집계 수치 · 판정 칸은 문서에 옮기지 않음 — 사전등록 §8).

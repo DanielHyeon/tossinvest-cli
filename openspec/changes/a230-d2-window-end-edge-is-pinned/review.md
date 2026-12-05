@@ -11,3 +11,23 @@
 - 범위: 시험 전용 · skip_specs. 판정 실행 금지(창 끝 전).
 - memory recall: Hindsight `a181-close-2026-12-06` 의 남은 한계 5) 와 일치.
 - 판정: freeze. 열린 질문 없음.
+- 순서 역전 기록: proposal(ee41c430c)이 창 비교 자리(493 · 572행 두 자리)를 AST 산출물(bad4cbc94,
+  `analysis/ast-evidence/base-window-compares.txt`)보다 먼저 주장함. AST 가 사후 확인함 — 연산자 자리 4개, 두 함수 밖 자리 0.
+
+## 2. 적대 리뷰 r1 처분 (2026-12-06, blocker 0 · major 0 · minor 4 · nit 4 — 전부 반영)
+
+| # | 등급 | 발견 | 처분 | 커밋 |
+|---|------|------|------|------|
+| 1 | minor | in_d2 · d2_trades 가 UTC 자정 경계와 「끝 = 시각」 변이(A · B · I)를 안 잼 | 반영: 가드에 12-24T23:59:59Z/12-25T00:00Z · 10-23T00:00Z/10-22T23:59:59Z 쌍, d2_trades 에 12-24 US 23:59:59Z 늦은 행(no_list_dates). A · B · I CAUGHT | 34723a638 |
+| 2 | minor | summary(출처 줄)의 in_d2 를 아무 시험도 안 잼(변이 G 생존) | 반영: 12-24 늦은 US 행은 세고 12-25 자정 행은 안 세는 출처 줄 단언. G CAUGHT | 34723a638 |
+| 3 | minor | proposal Why · What Changes 가 실측과 다름(k0 는 d2_trades 시작만 고정, in_d2 시작은 base 에서 생존) | 반영: proposal 정정(Manager 허용) | 이 커밋 |
+| 4 | minor | proposal 이 AST 산출물보다 먼저 자리를 주장(순서 역전) | 반영: §1 끝에 기록 | 이 커밋 |
+| 5 | nit | 13:00 ET 주석이 조기 폐장 · exit 규칙을 시험하는 것처럼 읽힘 | 반영: 「13:00 진입은 지수 결측으로 빠짐 — exit_missing 규칙은 이 시험 범위 밖」 | 34723a638 |
+| 6 | nit | 하네스가 rc 만 보고 CAUGHT 로 셈 | 반영: 변이별 기대 실패 문구(단언 꼬리표) 정규식, 다른 예외는 ERROR | 34723a638 |
+| 7 | nit | 사본 위치 가드가 primary checkout 을 안 막음 | 반영: `git worktree list --porcelain` 첫 항목도 막음 | 34723a638 |
+| 8 | nit | tasks 1.2 미체크 | 반영: 근거 §1 | 이 커밋 |
+
+재실행(34723a638 판): 변이 `analysis/mutation.out.txt` — 대조군 rc=0 self-test OK, 변이 14개 · CAUGHT 아님 0개, 실제 파일 sha256 불변
+306e1c1a…bed. base 시험(`analysis/mutation-base.out.txt`) — 14 중 12 CAUGHT 아님. `--self-test` rc 0.
+불변: `analysis/invariance.out.txt` 는 bad4cbc94 판(src 5bbb5e34…)으로 잰 것 — 이번 편집도 `d2_self_test` 안뿐이라 재실행 안 함,
+`d2_self_test` 밖 최상위 노드 AST 가 base 와 동일함(True)을 34723a638 판에서 다시 확인함.
