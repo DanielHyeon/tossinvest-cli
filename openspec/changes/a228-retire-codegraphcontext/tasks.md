@@ -23,9 +23,13 @@
 
 ## 3. 구현(GREEN)
 
-- [ ] 3.1 `sdd_sync.py` CGC 단계 · 플래그 삭제. `refresh_indexes.py` cgc 줄 · 플래그 삭제.
-- [ ] 3.2 `sdd_doctor.py` 탐침 삭제 — `OPTIONAL_TOOLS` 소비자가 없으면 장치 삭제. `check_index_freshness.py` CGC 삭제 — `ADVISORY_INDEXES` 가 비면 장치 삭제. 지운 장치 · 남긴 장치와 그 이유를 `analysis/dead-code.md` 에.
-- [ ] 3.3 GREEN 원문 `analysis/green.out.txt` — Acceptance 4 의 명령 전부.
+- [x] 3.1 `sdd_sync.py` CGC 단계 · 플래그 삭제. `refresh_indexes.py` cgc 줄 · 플래그 삭제.
+  — `sync()` 는 codegraph 단계 + `record_index_state` 만(실패 처리 불변), 0 자리가 된 `import os` 삭제. `refresh()` 는 codegraph sync 줄 뒤 바로 이벤트 갈래.
+- [x] 3.2 `sdd_doctor.py` 탐침 삭제 — `OPTIONAL_TOOLS` 소비자가 없으면 장치 삭제. `check_index_freshness.py` CGC 삭제 — `ADVISORY_INDEXES` 가 비면 장치 삭제. 지운 장치 · 남긴 장치와 그 이유를 `analysis/dead-code.md` 에.
+  — `OPTIONAL_TOOLS`(2 자리 · 원소 CGC 하나) · rc 거름 `required is not False`(a212 `c83866c36`) 삭제, 표시용 WARN 은 services 가 써서 남김.
+    `ADVISORY_INDEXES`(2 자리 · 원소 CGC 하나) · `warnings` 반환 · WARN 출력 삭제, `check()` 는 errors 만(외부 호출자 0, 시험 2 자리 갱신).
+- [x] 3.3 GREEN 원문 `analysis/green.out.txt` — Acceptance 4 의 명령 전부.
+  — `tools/sdd` Ran 101 OK rc 0 · `tools/sdd-history` Ran 47 OK rc 0 · `tools.sdd.test_workflow_contract` Ran 4 OK rc 0 · `check_agent_config_sync.py` rc 0.
 
 ## 4. 문서
 

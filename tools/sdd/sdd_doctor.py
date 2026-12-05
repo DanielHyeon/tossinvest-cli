@@ -16,13 +16,10 @@ TOOLS = {
     "rtk": ("rtk", "--version"),
     "openspec": ("openspec", "--version"),
     "codegraph": ("codegraph", "--version"),
-    "codegraphcontext": ("codegraphcontext", "--help"),
     "create-context-graph": ("create-context-graph", "--version"),
     "ast-grep": ("ast-grep", "--version"),
     "docker": ("docker", "--version"),
 }
-# 없어도 doctor 를 실패시키지 않는 선택 도구(WARN 표시) — CGC 는 a212 부터 선택 계층임.
-OPTIONAL_TOOLS = frozenset({"codegraphcontext"})
 FILES = (
     ".mcp.json",
     ".codex/config.toml",
@@ -199,8 +196,6 @@ def _driver_status(root: Path) -> dict:
 
 def report(root: Path = ROOT) -> dict:
     tools = {name: command_status(name, command) for name, command in TOOLS.items()}
-    for name in OPTIONAL_TOOLS:
-        tools[name]["required"] = False
     typedb_driver = _driver_status(root)
     files = {
         value: {"ok": (root / value).exists(), "detail": "present" if (root / value).exists() else "missing"}
@@ -232,12 +227,10 @@ def main() -> int:
             for name, status in values.items():
                 marker = "OK" if status["ok"] else "WARN" if status.get("required") is False else "FAIL"
                 print(f"  {marker:4} {name}: {status['detail']}")
-    # `required: False` 인 항목(선택 도구)은 WARN 만 내고 rc 판정에서 빠짐.
     required = [
         status["ok"]
         for group in ("tools", "skills", "python_modules", "files")
         for status in result[group].values()
-        if status.get("required") is not False
     ]
     return 0 if all(required) else 1
 
