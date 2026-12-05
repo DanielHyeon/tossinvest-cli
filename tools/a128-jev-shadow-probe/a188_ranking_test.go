@@ -68,7 +68,13 @@ func TestA188GainersCycleIsASeparateLot(t *testing.T) {
 			t.Errorf("judgment %s selection = %+v", row.ID, row.Selection)
 		}
 	}
-	states, _ := filepath.Glob(filepath.Join(rig.dir, statesDirName, "*.json"))
+	requireStatesRankingType(t, rig.dir, "TOP_GAINERS")
+}
+
+// requireStatesRankingType 은 원장의 입력 상태 파일마다 ranking_type 이 want 인지 봄 — 파일 0 개도 실패.
+func requireStatesRankingType(t *testing.T, dir, want string) {
+	t.Helper()
+	states, _ := filepath.Glob(filepath.Join(dir, statesDirName, "*.json"))
 	if len(states) == 0 {
 		t.Fatal("no state files")
 	}
@@ -77,8 +83,8 @@ func TestA188GainersCycleIsASeparateLot(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if !strings.Contains(string(body), `"ranking_type":"TOP_GAINERS"`) {
-			t.Errorf("%s does not record ranking_type TOP_GAINERS", filepath.Base(path))
+		if !strings.Contains(string(body), `"ranking_type":"`+want+`"`) {
+			t.Errorf("%s does not record ranking_type %s", filepath.Base(path), want)
 		}
 	}
 }
@@ -99,6 +105,8 @@ func TestA188DefaultCycleWithPool45KeepsTheA184Name(t *testing.T) {
 			t.Errorf("judgment %s selection = %+v", row.ID, row.Selection)
 		}
 	}
+	// 골든과 별개로 입력 상태도 기본 순위를 적는지 봄(gstack nit 2).
+	requireStatesRankingType(t, rig.dir, "MARKET_TRADING_AMOUNT")
 }
 
 // run 은 --ranking 을 읽어 자격증명보다 먼저 rankingType 에 대입함 — 빠지면 기본값. 자격증명이 없는 빈 config 디렉터리라

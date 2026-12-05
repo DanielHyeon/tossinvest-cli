@@ -16,6 +16,7 @@ RUN = "^(TestA188|TestSelectionSeedReproduces)"
 RANKING = "tools/a128-jev-shadow-probe/ranking.go"
 MAIN = "tools/a128-jev-shadow-probe/main.go"
 CONTRACT = "tools/a128-jev-shadow-probe/a188_contract_test.go"
+COLLECT = "tools/a128-jev-shadow-probe/collect.go"
 GUARD = '\tspec, ok := rankings[name]\n\tif !ok {\n\t\treturn fmt.Errorf("--ranking must be %s, got %q", rankingChoices(), name)\n\t}\n'
 OUT_GUARD = '\tif name != defaultRanking && !explicitOut {\n\t\treturn fmt.Errorf("--ranking %s writes a separate lot; pass --out with a ledger directory of its own", name)\n\t}\n'
 # (id, 설명, 파일, 옛 문자열, 새 문자열, 잡아야 할 시험들)
@@ -38,6 +39,10 @@ MUTANTS = [
      ["TestA188NonDefaultRankingNeedsAnExplicitOut"]),
     ("M9", "rig mock 의 금지 조합 제거", CONTRACT, 'if err != nil || c.forbidden[q.Get("type")][q.Get("duration")] {', 'if err != nil || c.forbidden[q.Get("type")][q.Get("duration")] && false {',
      ["TestA188RigRefusesTheForbiddenRankingDuration"]),
+    ("M10", "계약 파서의 언급 수 · 매칭 수 대조 제거(gstack minor 4)", CONTRACT, "mentions != len(matches) {", "mentions != len(matches) && false {",
+     ["TestA188RankingContractRefusesAnUnparsedForbiddenLine"]),
+    ("M11", "입력 상태 ranking_type 을 비움(gstack nit 2)", COLLECT, "RankingType: rankingType, Rank: item,", 'RankingType: "", Rank: item,',
+     ["TestA188DefaultCycleWithPool45KeepsTheA184Name", "TestA188GainersCycleIsASeparateLot"]),
 ]
 
 

@@ -70,7 +70,12 @@ func readRankingContract(path string) (rankingContract, error) {
 			}
 		}
 	}
-	for _, m := range unsupportedDurationLine.FindAllStringSubmatch(op.Description, -1) {
+	matches := unsupportedDurationLine.FindAllStringSubmatch(op.Description, -1)
+	// 문형이 다른 금지 줄을 조용히 빠뜨리지 않게: 금지 코드가 나온 횟수와 정규식이 읽은 줄 수가 같아야 함(한 줄에 두 번이면 거절 — fail-closed).
+	if mentions := strings.Count(op.Description, "unsupported-ranking-duration"); mentions != len(matches) {
+		return rankingContract{}, fmt.Errorf("%s: %d description lines mention unsupported-ranking-duration but %d match the parser", path, mentions, len(matches))
+	}
+	for _, m := range matches {
 		for _, typ := range strings.Split(m[1], " / ") {
 			typ = strings.Trim(typ, "`")
 			if c.forbidden[typ] == nil {
@@ -120,6 +125,26 @@ func TestA188RankingContractIsReadFromTheSnapshot(t *testing.T) {
 	if len(c.forbidden) != 2 || !c.forbidden["TOP_GAINERS"]["realtime"] || !c.forbidden["TOP_LOSERS"]["realtime"] ||
 		len(c.forbidden["TOP_GAINERS"]) != 1 || len(c.forbidden["TOP_LOSERS"]) != 1 {
 		t.Fatalf("forbidden = %v", c.forbidden)
+	}
+}
+
+// 스냅숏 문장의 금지 줄 문형이 바뀌면 파서가 그 줄을 조용히 건너뛰지 않고 읽기 실패로 멈춤(gstack minor 4 반증).
+func TestA188RankingContractRefusesAnUnparsedForbiddenLine(t *testing.T) {
+	raw, err := os.ReadFile(filepath.FromSlash(openAPISnapshot))
+	if err != nil {
+		t.Fatal(err)
+	}
+	const known = "- `TOP_GAINERS` / `TOP_LOSERS` 는 `duration=realtime` 을 지원하지 않습니다 (400 `unsupported-ranking-duration`).\\n"
+	const reworded = known + "- `MARKET_TRADING_VOLUME` 은 `duration=1d` 도 막힙니다 (400 `unsupported-ranking-duration`).\\n"
+	if strings.Count(string(raw), known) != 1 {
+		t.Fatalf("snapshot no longer holds the known forbidden line %q", known)
+	}
+	path := filepath.Join(t.TempDir(), "openapi.json")
+	if err := os.WriteFile(path, []byte(strings.Replace(string(raw), known, reworded, 1)), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := readRankingContract(path); err == nil || !strings.Contains(err.Error(), "2 description lines mention unsupported-ranking-duration but 1 match") {
+		t.Fatalf("err = %v, want the mention/match count refusal", err)
 	}
 }
 

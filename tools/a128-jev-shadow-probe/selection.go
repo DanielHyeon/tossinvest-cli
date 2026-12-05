@@ -2,8 +2,8 @@ package main
 
 // selection.go 는 사이클마다 판단할 종목을 고르는 표본 선택 규칙을 담당함(tasks.md 1.5·1.6).
 //
-// 규칙 jev_screen<K>_of_random<POOL>_of_top100_le_order_cap (1.6, 기본 K=10·POOL=30):
-//  1. official MARKET_TRADING_AMOUNT 랭킹 상위 100 을 받음.
+// 규칙 jev_screen<K>_of_random<POOL>_of_<WORD>100_le_order_cap (1.6, 기본 K=10·POOL=30; WORD 는 ranking.go 의 순위 표 — 기본 top, 급상승 gainers):
+//  1. official 랭킹(기본 순위에서 MARKET_TRADING_AMOUNT, --ranking 으로 바꿈) 상위 100 을 받음.
 //  2. 1주 가격(랭킹 행의 lastPrice)을 주문 상한 통화로 환산해 상한 이하인 종목만 남김 —
 //     엔진이 실제로 살 수 있는 집합에서 표본을 뜨기 위함. 상한 = config
 //     `engine.automation_gate.max_order_notional`(+ `limit_currency`), Guardian 이 1회 주문에 거는
@@ -32,7 +32,7 @@ import (
 )
 
 const (
-	// selectionRule 은 기본값(--top 10 · --pool 30)의 규칙 id. 다른 K·POOL 은 selectionRuleFor 가 id 에 넣어
+	// selectionRule 은 기본 순위에서 기본값(--top 10 · --pool 30)의 규칙 id. 다른 K·POOL·순위는 selectionRuleFor 가 id 에 넣어
 	// 다른 로트로 갈라짐(모집단이 다르므로 같은 이름을 쓰면 안 됨).
 	selectionRule = "jev_screen10_of_random30_of_top100_le_order_cap"
 	// legacyRandomRule 은 1.5 규칙(선별 없이 무작위 10 을 판단)의 로트 이름 — 더 만들지 않고 옛 행만 이 이름.
@@ -225,7 +225,7 @@ func pickSample(candidates []domain.RankingItem, k int, seed uint64) []domain.Ra
 	return picked
 }
 
-// selectionRuleFor 는 결선 k·풀 pool 의 규칙 id — (10, 30) 이면 selectionRule 과 같음.
+// selectionRuleFor 는 결선 k·풀 pool 의 규칙 id — 기본 순위에서 (10, 30) 이면 selectionRule 과 같음.
 // 모집단 낱말은 순위에서 옴(기본 「top」, 급상승 「gainers」 — a188 D3): 모집단이 다르면 이름도 달라 로트가 섞이지 않음.
 func selectionRuleFor(k, pool int) string {
 	return fmt.Sprintf("jev_screen%d_of_random%d_of_%s%d_le_order_cap", k, pool, rankings[rankingType].word, rankingFetch)

@@ -2,7 +2,8 @@ package main
 
 import (
 	"fmt"
-	"sort"
+	"maps"
+	"slices"
 	"strings"
 )
 
@@ -31,17 +32,10 @@ var (
 	rankingDuration = rankings[defaultRanking].duration
 )
 
-// rankingChoices 는 허용값을 따옴표로 묶어 기본값 먼저 「or」로 이은 문구(거절 문구·도움말 공용).
+// rankingChoices 는 허용값을 따옴표로 묶어 이름순으로 「or」로 이은 문구(거절 문구·도움말 공용).
 func rankingChoices() string {
-	names := make([]string, 0, len(rankings))
-	for name := range rankings {
-		if name != defaultRanking {
-			names = append(names, name)
-		}
-	}
-	sort.Strings(names)
-	quoted := []string{fmt.Sprintf("%q", defaultRanking)}
-	for _, name := range names {
+	var quoted []string
+	for _, name := range slices.Sorted(maps.Keys(rankings)) {
 		quoted = append(quoted, fmt.Sprintf("%q", name))
 	}
 	return strings.Join(quoted, " or ")
