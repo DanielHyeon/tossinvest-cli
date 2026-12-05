@@ -29,8 +29,9 @@ import (
 
 const (
 	// stateRev 는 state 모양의 판본 — 바뀌면 p 의 모집단이 달라지므로 원장 행에 적고 보고서가 로트를 가름.
-	// s1(필드 없음) = 1.6 까지의 state, s2 = 1.7 확장, s3 = 1.8 WTS 조회 입력(뉴스·KR 종목 수급·주요 지수 — wts.go).
-	stateRev = "a128-s3"
+	// s1(필드 없음) = 1.6 까지의 state, s2 = 1.7 확장, s3 = 1.8 WTS 조회 입력(뉴스·KR 종목 수급·주요 지수 — wts.go),
+	// s5 = a231 직전 일봉 경계를 오늘 현지 00:00 으로(오늘 부분 봉 제외 — 모양은 같고 값의 정의가 바뀜. s4 는 「질문 추가 s4」 이름과 겹쳐 건너뜀).
+	stateRev = "a128-s5"
 
 	recentBarCount    = 30  // state 에 싣는 최근 1분봉 수
 	minuteFetchCount  = 120 // 1분봉 요청 수(60분 수익률 + 창 고저·VWAP 용)
@@ -209,15 +210,14 @@ func volumeAcceleration(session []minuteBar, n int) *float64 {
 	return ptr(round(recent/float64(n)/earlierAvg, 3))
 }
 
-// dailyFeatures 는 직전 거래일 봉(시각 < 오늘 개장)만 씀 — 오늘 봉은 캐시된 응답에서 낡으므로 버림(오늘의
-// 움직임은 intraday 가 실음).
-// 일봉 timestamp 의 의미(여는/닫는 시각)는 실측되지 않았음 — 이 경계는 「닫는 시각(전일 장 마감 또는 자정)」과
-// 「개장 시각」 두 해석 모두에서 같은 답을 냄. 「자기 날짜의 자정」 표기라면 오늘 봉이 직전으로 섞이므로
+// dailyFeatures 는 직전 거래일 봉(시각 < dayStart = 오늘 세션 날짜의 시장 현지 00:00, localDayStart)만 씀 —
+// 오늘 봉은 캐시된 응답에서 낡으므로 버림(오늘의 움직임은 intraday 가 실음).
+// 일봉은 자기 거래일 현지 자정으로 찍힘(a231 영수증) — 옛 경계 「< 오늘 개장」은 오늘 부분 봉을 직전으로 넣었음.
 // last_prior_bar_at 을 state 에 남겨 원장의 state 파일로 다시 검증할 수 있게 함.
-func dailyFeatures(candles []domain.Candle, open time.Time, base float64) *DailyState {
+func dailyFeatures(candles []domain.Candle, dayStart time.Time, base float64) *DailyState {
 	var prior []domain.Candle
 	for _, candle := range candles {
-		if !candle.Time.IsZero() && candle.Time.Before(open) {
+		if !candle.Time.IsZero() && candle.Time.Before(dayStart) {
 			prior = append(prior, candle)
 		}
 	}
@@ -259,16 +259,17 @@ func priceLimitFeatures(limits domain.PriceLimits, base float64) *PriceLimitStat
 	}
 }
 
-// indexFeatures 는 지수 하나. 오늘 등락 = 시각이 개장보다 이른 가장 늦은 일봉 종가 대비, 30분 등락 = 닫힌 시각이
-// [판단-35분, 판단-30분] 안이고 개장 뒤인 가장 늦은 1분봉 종가 대비(지수 봉 timestamp 의미는 종목 봉과 같다고
-// 보지만 실측되지 않음 — 1분 차이).
-func indexFeatures(symbol string, last float64, daily, minute []domain.MarketIndicatorCandle, open, at time.Time) IndexState {
+// indexFeatures 는 지수 하나. 오늘 등락 = 시각이 dayStart(오늘 세션 날짜의 시장 현지 00:00)보다 이른 가장 늦은
+// 일봉 종가 대비 — 오늘 지수 봉이 개장 전 시각으로 찍혀 직전 종가로 쓰인 영수증이 있음(a231, 2026-10-19).
+// 30분 등락 = 닫힌 시각이 [판단-35분, 판단-30분] 안이고 개장 뒤인 가장 늦은 1분봉 종가 대비(지수 봉 timestamp
+// 의미는 종목 봉과 같다고 보지만 실측되지 않음 — 1분 차이).
+func indexFeatures(symbol string, last float64, daily, minute []domain.MarketIndicatorCandle, dayStart, open, at time.Time) IndexState {
 	out := IndexState{Symbol: symbol, Last: last}
 	var priorAt time.Time
 	var priorClose float64
 	for _, candle := range daily {
 		stamp, err := time.Parse(time.RFC3339, candle.Timestamp)
-		if err == nil && stamp.Before(open) && stamp.After(priorAt) {
+		if err == nil && stamp.Before(dayStart) && stamp.After(priorAt) {
 			priorAt, priorClose = stamp, candle.Close
 		}
 	}

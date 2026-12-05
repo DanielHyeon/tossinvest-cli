@@ -1,6 +1,6 @@
 {
   "file": "tools/a128-jev-shadow-probe/collect.go",
-  "source_sha256": "bc78735ffc509faaa6ba64d48f5b1723e2228df3655b18e37f7ed1e9e02d500a",
+  "source_sha256": "dd8a0cc0183e174bf0ffc140361a49ca491731397a5e1730c5e3c37782b04830",
   "package": "main",
   "function": "readMarketContext",
   "receiver": "probe",
@@ -445,6 +445,14 @@
         "column": 37
       },
       "text": "indexFeatures"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 759,
+        "column": 80
+      },
+      "text": "localDayStart"
     },
     {
       "kind": "call",

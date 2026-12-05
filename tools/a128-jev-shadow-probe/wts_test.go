@@ -191,8 +191,8 @@ func TestWTSInputsReachTheStateWithinTheirBudget(t *testing.T) {
 		t.Fatalf("news scopes requested = %v, want %v", wts.scopes, newsFeedScopes)
 	}
 	for _, row := range rig.contents(t).Judgments {
-		if row.StateRev != "a128-s3" {
-			t.Fatalf("state_rev = %q, want a128-s3", row.StateRev)
+		if row.StateRev != stateRev {
+			t.Fatalf("state_rev = %q, want %q", row.StateRev, stateRev)
 		}
 		for _, prefix := range []string{"news:", "investor_flows_per_stock:"} {
 			if hasPrefix(row.CollectionGaps, prefix) {

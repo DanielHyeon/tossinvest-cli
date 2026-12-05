@@ -163,13 +163,13 @@ func TestLimitsAndIndexFeatures(t *testing.T) {
 	index := indexFeatures("KOSPI", 2600,
 		[]domain.MarketIndicatorCandle{{Timestamp: "2026-10-07T09:00:00+09:00", Close: 2590}, {Timestamp: "2026-10-06T09:00:00+09:00", Close: 2500}},
 		[]domain.MarketIndicatorCandle{{Timestamp: "2026-10-07T09:31:00+09:00", Close: 2595}, {Timestamp: "2026-10-07T09:30:00+09:00", Close: 2590}},
-		at(9, 0), at(10, 0))
+		localDayStart(at(9, 0), kst), at(9, 0), at(10, 0))
 	if index.Symbol != "KOSPI" || index.Last != 2600 {
 		t.Fatalf("index = %+v", index)
 	}
 	sameFloat(t, "index change today", index.ChangeTodayPct, fp(4))
 	sameFloat(t, "index change 30m", index.Change30mPct, fp(0.3861))
-	bare := indexFeatures("KOSDAQ", 800, nil, nil, at(9, 0), at(10, 0))
+	bare := indexFeatures("KOSDAQ", 800, nil, nil, localDayStart(at(9, 0), kst), at(9, 0), at(10, 0))
 	if bare.ChangeTodayPct != nil || bare.Change30mPct != nil {
 		t.Fatalf("an index without bars must carry no changes: %+v", bare)
 	}

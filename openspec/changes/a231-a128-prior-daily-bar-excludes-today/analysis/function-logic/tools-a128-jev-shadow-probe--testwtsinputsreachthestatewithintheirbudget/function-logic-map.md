@@ -1,10 +1,11 @@
 # Function Logic Map: `TestWTSInputsReachTheStateWithinTheirBudget`
+
 - Source: `tools/a128-jev-shadow-probe/wts_test.go` (178-271)
 - Qualified function: `TestWTSInputsReachTheStateWithinTheirBudget` (시험 함수)
-- Revision: `current` (편집 전 = base 6bd2f0e5e 의 소스, `source_sha256` 04f03867e279bc6a…)
+- Revision: `current` (편집 뒤 = a231 GREEN 워킹트리(편집 전 AST 는 `analysis/ast-evidence/base/` · 커밋 e019faa09), `source_sha256` 8ab32d733e68c365…)
 - AST evidence: `ast.json` — AST branches 26, 반환 0
 - Risk scan: `risk-pattern-report.md`
-- 편집: (계획) B5 의 하드코딩 `"a128-s3"` 를 상수 `stateRev` 로(판본을 올려도 이 시험이 판본 이름이 아니라 「현재 판본이 실림」을 봄 — a188 병합 시 골든 충돌도 줄임).
+- 편집: B5 의 하드코딩 `"a128-s3"` 를 상수 `stateRev` 로(판본 이름이 아니라 「현재 판본이 실림」을 봄 — a188 병합 시 골든 충돌도 줄임).
 
 ## Inputs and invariants
 
@@ -22,7 +23,7 @@
 | B2 | `if at 186:2` `if first.BrokerReads != 20 \|\| first.WTSRequests != len(newsFeedScopes)+1+2*2 {` | t.Fatalf | 없음 | `TestWTSInputsReachTheStateWithinTheirBudget` |
 | B3 | `if at 190:2` `if !reflect.DeepEqual(wts.scopes, newsFeedScopes) {` | t.Fatalf | 없음 | `TestWTSInputsReachTheStateWithinTheirBudget` |
 | B4 | `range at 193:2` `for _, row := range rig.contents(t).Judgments {` | 행 순회 | 없음 | `TestWTSInputsReachTheStateWithinTheirBudget` |
-| B5 | `if at 194:3` `if row.StateRev != "a128-s3" {` | t.Fatalf | 없음 | `TestWTSInputsReachTheStateWithinTheirBudget` |
+| B5 | `if at 194:3` `if row.StateRev != stateRev {` | t.Fatalf | 없음 | `TestWTSInputsReachTheStateWithinTheirBudget` |
 | B6 | `range at 197:3` `for _, prefix := range []string{"news:", "investor_flows_per_stock:"} {` | 접두 순회 | 없음 | `TestWTSInputsReachTheStateWithinTheirBudget` |
 | B7 | `if at 198:4` `if hasPrefix(row.CollectionGaps, prefix) {` | t.Fatalf | 없음 | `TestWTSInputsReachTheStateWithinTheirBudget` |
 | B8 | `range at 204:3` `for _, gap := range row.CollectionGaps {` | 결손 순회 | 없음 | `TestWTSInputsReachTheStateWithinTheirBudget` |

@@ -1,15 +1,15 @@
 {
   "file": "tools/a128-jev-shadow-probe/features.go",
-  "source_sha256": "f50e63429d7cd7e244a2fea307c6be31eb10bf7597289863abfe7b7bc1bde89b",
+  "source_sha256": "ef9f22dc4b9fd5956bba2ed4e0ed1dccf6878e1095b2a52c346d5c49c109f6e2",
   "package": "main",
   "function": "indexFeatures",
-  "signature": "indexFeatures(params=6, results=1)",
+  "signature": "indexFeatures(params=7, results=1)",
   "start": {
-    "line": 265,
+    "line": 266,
     "column": 1
   },
   "end": {
-    "line": 290,
+    "line": 291,
     "column": 2
   },
   "branches": [
@@ -17,7 +17,7 @@
       "id": "B1",
       "kind": "range",
       "at": {
-        "line": 269,
+        "line": 270,
         "column": 2
       }
     },
@@ -25,7 +25,7 @@
       "id": "B2",
       "kind": "if",
       "at": {
-        "line": 271,
+        "line": 272,
         "column": 3
       }
     },
@@ -33,7 +33,7 @@
       "id": "B3",
       "kind": "range",
       "at": {
-        "line": 279,
+        "line": 280,
         "column": 2
       }
     },
@@ -41,7 +41,7 @@
       "id": "B4",
       "kind": "if",
       "at": {
-        "line": 281,
+        "line": 282,
         "column": 3
       }
     },
@@ -49,7 +49,7 @@
       "id": "B5",
       "kind": "if",
       "at": {
-        "line": 284,
+        "line": 285,
         "column": 3
       }
     }
@@ -58,7 +58,7 @@
     {
       "kind": "return",
       "at": {
-        "line": 289,
+        "line": 290,
         "column": 2
       }
     }
@@ -67,7 +67,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 270,
+        "line": 271,
         "column": 17
       },
       "text": "time.Parse"
@@ -75,7 +75,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 271,
+        "line": 272,
         "column": 20
       },
       "text": "stamp.Before"
@@ -83,15 +83,15 @@
     {
       "kind": "call",
       "at": {
-        "line": 271,
-        "column": 42
+        "line": 272,
+        "column": 46
       },
       "text": "stamp.After"
     },
     {
       "kind": "call",
       "at": {
-        "line": 275,
+        "line": 276,
         "column": 23
       },
       "text": "pctChange"
@@ -99,7 +99,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 276,
+        "line": 277,
         "column": 12
       },
       "text": "at.Add"
@@ -107,7 +107,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 280,
+        "line": 281,
         "column": 17
       },
       "text": "time.Parse"
@@ -115,7 +115,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 281,
+        "line": 282,
         "column": 21
       },
       "text": "stamp.After"
@@ -123,7 +123,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 281,
+        "line": 282,
         "column": 42
       },
       "text": "stamp.After"
@@ -131,7 +131,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 281,
+        "line": 282,
         "column": 65
       },
       "text": "stamp.Before"
@@ -139,7 +139,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 281,
+        "line": 282,
         "column": 78
       },
       "text": "target.Add"
@@ -147,7 +147,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 284,
+        "line": 285,
         "column": 6
       },
       "text": "stamp.After"
@@ -155,7 +155,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 288,
+        "line": 289,
         "column": 21
       },
       "text": "pctChange"
@@ -165,33 +165,26 @@
     {
       "kind": ":=",
       "at": {
-        "line": 266,
+        "line": 267,
         "column": 2
       }
     },
     {
       "kind": ":=",
       "at": {
-        "line": 270,
+        "line": 271,
         "column": 3
       }
     },
     {
       "kind": "=",
       "at": {
-        "line": 272,
+        "line": 273,
         "column": 4
       }
     },
     {
       "kind": "=",
-      "at": {
-        "line": 275,
-        "column": 2
-      }
-    },
-    {
-      "kind": ":=",
       "at": {
         "line": 276,
         "column": 2
@@ -200,21 +193,28 @@
     {
       "kind": ":=",
       "at": {
-        "line": 280,
+        "line": 277,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 281,
         "column": 3
       }
     },
     {
       "kind": "=",
       "at": {
-        "line": 285,
+        "line": 286,
         "column": 4
       }
     },
     {
       "kind": "=",
       "at": {
-        "line": 288,
+        "line": 289,
         "column": 2
       }
     }

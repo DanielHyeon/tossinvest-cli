@@ -756,7 +756,7 @@ func (p *probe) readMarketContext(ctx context.Context, market string, sess sessi
 		} else {
 			minute = page.Candles
 		}
-		out.Indices = append(out.Indices, indexFeatures(symbol, last, daily, minute, sess.Open, at))
+		out.Indices = append(out.Indices, indexFeatures(symbol, last, daily, minute, localDayStart(sess.Open, loc), sess.Open, at))
 
 		// 시장 투자자 매매(1d)는 하루 한 번 — 당일 기록은 장중 잠정치라 하루 첫 읽기의 값이 남음. 기록 날짜를
 		// state 에 싣어 Jev 가 어느 날의 흐름인지 알게 함(첫 읽기가 개장 직후면 전일 기록일 수 있음).

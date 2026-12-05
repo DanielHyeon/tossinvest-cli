@@ -1,10 +1,11 @@
 # Function Logic Map: `probe.readMarketContext`
+
 - Source: `tools/a128-jev-shadow-probe/collect.go` (703-783)
 - Qualified function: `probe.readMarketContext` (메서드 `(*probe).readMarketContext`)
-- Revision: `current` (편집 전 = base 6bd2f0e5e 의 소스, `source_sha256` bc78735ffc509faa…)
+- Revision: `current` (편집 뒤 = a231 GREEN 워킹트리(편집 전 AST 는 `analysis/ast-evidence/base/` · 커밋 e019faa09), `source_sha256` dd8a0cc0183e174b…)
 - AST evidence: `ast.json` — AST branches 15, 반환 12
 - Risk scan: `risk-pattern-report.md`
-- 편집: (계획) 759행 `indexFeatures` 호출에 `localDayStart(sess.Open, loc)` 를 넘김 — `loc` 은 730행이 이미 얻음. 분기 · 반환 불변.
+- 편집: 759행 `indexFeatures` 호출에 `localDayStart(sess.Open, loc)` 를 넘김(`loc` 은 729행이 이미 얻음). 분기 15 · 반환 12 좌표 불변.
 
 ## Inputs and invariants
 
@@ -27,7 +28,7 @@ Exact AST return positions: 711:4, 713:3, 717:3, 720:3, 723:3, 731:3, 744:5, 746
 | B3 | `if at 722:2` `if err != nil {` | — | index prices 결손 | `TestReadFailuresBecomeMissingInputsNotGaps` |
 | B4 | `range at 726:2` `for _, indicator := range prices.Indicators {` | lastBySymbol | 없음 | `TestCycleReadsTheRicherStateWithinItsCallBudget` |
 | B5 | `if at 730:2` `if err != nil {` | — | 시간대 결손 | — (KR · US 외 시장은 호출 안 됨) |
-| B6 | `range at 735:2` `for _, symbol := range symbols {` | 지수별 처리 | 없음 | `TestCycleReadsTheRicherStateWithinItsCallBudget` |
+| B6 | `range at 735:2` `for _, symbol := range symbols {` | 지수별 처리 | 없음 | `TestCycleReadsTheRicherStateWithinItsCallBudget` · `TestCycleUsesYesterdaysCloseWhenTodaysBarIsStampedAtLocalMidnight` |
 | B7 | `if at 737:3` `if last <= 0 {` | 결손 이름 | continue | — (직접 시험 없음) |
 | B8 | `if at 742:3` `if candles, err := dayCached(ctx, p, market+"\|"+day+"\|index-daily\|"+symbol, func() ([]domain.MarketIndic…` | 결손 이름 | 없음 | — (직접 시험 없음) |
 | B9 | `else at 749:10` `} else {` | `daily = candles` | 없음 | `TestCycleReadsTheRicherStateWithinItsCallBudget` |
@@ -45,7 +46,7 @@ Exact AST return positions: 711:4, 713:3, 717:3, 720:3, 723:3, 731:3, 744:5, 746
 | `p.readMajorIndices` · `withMajor` | WTS 주요 지수 | 실패는 결손 이름 | AST |
 | `p.src.MarketIndicatorPrices` · `p.src.MarketIndicatorCandles` · `p.src.MarketInvestorTrading` (`withRateLimitRetry` · `dayCached`) | 공식 지수 읽기 | rate-limit 재시도 후 실패 → 결손 이름 | AST |
 | `marketLocation` · `at.In` · `Format` | 현지 날짜 캐시 열쇠 | 시간대 실패 → 결손 | AST |
-| `indexFeatures` | 지수 특징 — **편집 자리(인자)** | 순수 | AST |
+| `indexFeatures` · `localDayStart` | 지수 특징 — 직전 종가 경계 = 세션 날짜 현지 00:00 | 순수 | AST |
 | `reasonOf` · `append` · `len` | 결손 문구 | 순수 | AST |
 
 ## State mutations and fallbacks

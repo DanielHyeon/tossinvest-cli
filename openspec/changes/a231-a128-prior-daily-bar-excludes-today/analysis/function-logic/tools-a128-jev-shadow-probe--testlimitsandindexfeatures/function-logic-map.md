@@ -1,10 +1,11 @@
 # Function Logic Map: `TestLimitsAndIndexFeatures`
+
 - Source: `tools/a128-jev-shadow-probe/features_test.go` (151-176)
 - Qualified function: `TestLimitsAndIndexFeatures` (시험 함수)
-- Revision: `current` (편집 전 = base 6bd2f0e5e 의 소스, `source_sha256` e833972f77e9b0c8…)
+- Revision: `current` (편집 뒤 = a231 GREEN 워킹트리(편집 전 AST 는 `analysis/ast-evidence/base/` · 커밋 e019faa09), `source_sha256` 804d3282bfb01c6c…)
 - AST evidence: `ast.json` — AST branches 4, 반환 0
 - Risk scan: `risk-pattern-report.md`
-- 편집: (계획) `indexFeatures` 의 새 인자 `dayStart` 를 두 호출에 넘김(`localDayStart(at(9, 0), kst)`). 기대값 불변(픽스처 09:00 표기는 두 경계에서 같은 답).
+- 편집: 두 `indexFeatures` 호출에 새 인자 `localDayStart(at(9, 0), kst)` 를 넘김. 기대값 불변(09:00 표기 픽스처는 두 경계에서 같은 답).
 
 ## Inputs and invariants
 

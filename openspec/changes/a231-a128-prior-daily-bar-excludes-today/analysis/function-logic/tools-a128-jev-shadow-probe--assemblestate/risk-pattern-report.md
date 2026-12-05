@@ -2,6 +2,6 @@
 
 | Rule | Location | Message |
 |---|---|---|
-| go-float64-cast | `tools/a128-jev-shadow-probe/state.go:206` | float64 conversion in money or quantity paths needs precision evidence. |
+| go-float64-cast | `tools/a128-jev-shadow-probe/state.go:211` | float64 conversion in money or quantity paths needs precision evidence. |
 
 > Findings are review candidates, not automatic defect verdicts.

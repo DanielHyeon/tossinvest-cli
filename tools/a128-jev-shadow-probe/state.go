@@ -146,7 +146,12 @@ func assembleState(in marketInputs) PublicState {
 		state.Intraday = intradayFeatures(in.MinuteBars, in.Session.Open, in.ObservedAt, in.LastPrice)
 	}
 	if in.DailyBars != nil {
-		state.Daily = dailyFeatures(in.DailyBars, in.Session.Open, in.LastPrice)
+		// 직전 봉 경계 = 세션 날짜의 시장 현지 00:00(a231). 시간대를 모르면 경계를 지어내지 않고 결손으로 이름을 남김.
+		if loc, err := marketLocation(in.Market); err != nil {
+			state.MissingInputs = append(state.MissingInputs, "daily_bars: "+reasonOf(err))
+		} else {
+			state.Daily = dailyFeatures(in.DailyBars, localDayStart(in.Session.Open, loc), in.LastPrice)
+		}
 	}
 	if in.Warnings != nil {
 		types := []string{}

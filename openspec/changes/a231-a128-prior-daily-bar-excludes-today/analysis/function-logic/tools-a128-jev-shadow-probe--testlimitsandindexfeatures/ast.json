@@ -1,6 +1,6 @@
 {
   "file": "tools/a128-jev-shadow-probe/features_test.go",
-  "source_sha256": "e833972f77e9b0c864cddb78ec87c0ba8639ec5f7b6c2f8f011635e775b6e895",
+  "source_sha256": "804d3282bfb01c6cba0dadebe2b5943ba0cbeb8b570bda278efcf6ffab5f198d",
   "package": "main",
   "function": "TestLimitsAndIndexFeatures",
   "signature": "TestLimitsAndIndexFeatures(params=1, results=0)",
@@ -134,13 +134,29 @@
         "line": 166,
         "column": 3
       },
+      "text": "localDayStart"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 166,
+        "column": 17
+      },
       "text": "at"
     },
     {
       "kind": "call",
       "at": {
         "line": 166,
-        "column": 13
+        "column": 33
+      },
+      "text": "at"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 166,
+        "column": 43
       },
       "text": "at"
     },
@@ -198,13 +214,29 @@
         "line": 172,
         "column": 49
       },
+      "text": "localDayStart"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 172,
+        "column": 63
+      },
       "text": "at"
     },
     {
       "kind": "call",
       "at": {
         "line": 172,
-        "column": 59
+        "column": 79
+      },
+      "text": "at"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 172,
+        "column": 89
       },
       "text": "at"
     },

@@ -9,7 +9,7 @@
 | B2 | `if at 186:2` | 요청 수 | `TestWTSInputsReachTheStateWithinTheirBudget` | 해당 없음(분기 무변경) | PASS |
 | B3 | `if at 190:2` | 뉴스 범위 | `TestWTSInputsReachTheStateWithinTheirBudget` | 해당 없음(분기 무변경) | PASS |
 | B4 | `range at 193:2` | 판단 행 | `TestWTSInputsReachTheStateWithinTheirBudget` | 해당 없음(분기 무변경) | PASS |
-| B5 | `if at 194:3` | state_rev 단언 — **편집 자리** | `TestWTSInputsReachTheStateWithinTheirBudget` | stateRev 만 올리면 이 줄이 실패할 것(3.1 에서 관측) | PASS |
+| B5 | `if at 194:3` | state_rev = 현재 stateRev | `TestWTSInputsReachTheStateWithinTheirBudget` | 해당 없음(시험 편집 — 하드코딩을 고치지 않으면 stateRev 를 올린 뒤 실패) | PASS |
 | B6 | `range at 197:3` | 결손 접두 | `TestWTSInputsReachTheStateWithinTheirBudget` | 해당 없음(분기 무변경) | PASS |
 | B7 | `if at 198:4` | 뉴스 · 수급 결손 이름 없음 | `TestWTSInputsReachTheStateWithinTheirBudget` | 해당 없음(분기 무변경) | PASS |
 | B8 | `range at 204:3` | market_context 결손 | `TestWTSInputsReachTheStateWithinTheirBudget` | 해당 없음(분기 무변경) | PASS |
