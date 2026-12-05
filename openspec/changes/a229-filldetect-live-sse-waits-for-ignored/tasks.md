@@ -17,7 +17,7 @@
 
 - [x] 3.1 320 행 대기 조건 `Refreshes >= 3 && Events >= 4`(한글 주석: 왜 Events 를 기다리는지 — 같은 잠금 구간). — `internal/filldetect/hints_test.go` 320-326(Stats 한 번 읽어 `s`), B3 단언 · 문구 불변, `go vet` · gofmt 깨끗.
 - [x] 3.2 같은 하네스로 지연 사본 PASS, 반증 사본(Acceptance 2) FAIL 문구 확인 → `analysis/green.out.txt`. — [1] 무변이 대조 5/5 PASS, [2] 50 ms 지연 5/5 PASS(rc 0), [3] web-push → pending-order-refresh 5/5 `hints_test.go:328: ignored = 0, want 1 (the web-push frame)`(rc 1, 「timed out」 0).
-- [ ] 3.3 Acceptance 3 · 4 실행 원문 `analysis/verify.out.txt`. FLM 번들 갱신(편집 후 source hash).
+- [x] 3.3 Acceptance 3 · 4 실행 원문 `analysis/verify.out.txt`. FLM 번들 갱신(편집 후 source hash). — HEAD `4c0d9d63f` 에서: `-count=200` PASS 200/200(rc 0), `-race -count=50` PASS 50/50 · DATA RACE 0(rc 0), `go test ./internal/filldetect/...` 무태그 · `tossos_testseams` 둘 다 ok(rc 0), `check_analysis.py` rc 0(required 1 — 「evidence complete or diff-proven exempt」; 번들 ast.json 편집 뒤 sha `f5f13ab1…`), `openspec validate --strict` valid, 생산 Go diff 0 줄(`*.go` 전체 diff 는 `internal/filldetect/hints_test.go` 하나).
 
 ## 4. 리뷰 · 종결
 
