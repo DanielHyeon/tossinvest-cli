@@ -1,4 +1,4 @@
-# a227 Design (v4 — v3 freeze r1 · r2 처분 + CGC 기준선 확장)
+# a227 Design (v5 — v3 freeze r1 · r2 처분 + CGC 기준선 확장 v4 + v4 freeze r1 처분)
 
 근거: `analysis/evidence.md`(1단계, 설치 0) · `analysis/review/freeze-r1.md`. 사용자 승인 「1번 승인 Gortex」(2026-12-05).
 **design 이 evidence 의 「3단계 격리 설치 절차 초안」 보다 우선한다.** 초안과 다르면 이 문서를 따른다(초안의 3-2 clone · 3-3 config · 3-4 래퍼는 아래로 대체됨).
@@ -165,3 +165,55 @@
 - CGC 는 tree-sitter 이름 해소라, 동명 함수에 대해 FP 가 많을 수 있다. 그것은 측정 대상이지 하네스 결함이 아니다. 하네스 결함과 가르기 위해 FP 범주별 3 건을 손으로 확인한다.
 - `cgc index` 가 사본 안에 프로젝트 설정 디렉터리를 만들 수 있다(`cli/project_config.py:37-40`). 사본이라 허용하되 기록한다.
 - 다른 프로젝트 세션이 공유 DB 를 쓰는 중이면 사전 · 사후 메타데이터가 바뀔 수 있다. 원인을 프로세스 목록으로 가르고, 가를 수 없으면 「판정 보류」 로 Manager 에 보고한다.
+
+## v4 freeze r1 처분 (v5 — 아래 W1 ~ W9 가 D8 ~ D11 보다 우선, `analysis/review/freeze-v4-r1.md`)
+
+r1 판정: BLOCKER 1 · P1 3 · P2 5 · P3 7. 모두 받아들인다.
+
+- **W1 문법 캐시(B1).** v4 근거의 「네트워크를 쓰는 코드는 셋뿐」 은 틀렸다. cgc 가 부르는 `tree_sitter_language_pack` 1.28.1 의 네이티브 확장(`_native.abi3.so`)이 문법 번들을 실행 중에 GitHub 에서 내려받는다(리뷰 실측: 래퍼 안 빈 HOME 에서 `get_language('go')` 가 `DownloadError`). 래퍼 netns 가 그것을 막으므로, 아래처럼 미리 채운 캐시로 대체한다.
+  - **래퍼 밖 단계(V6 허용 목록에 더함):** 호스트 `~/.cache/tree-sitter-language-pack/v1.28.1/` 의 `manifest.json` 과 `bundles/*.tar.zst` 를 `$ISO/cgc/home/.cache/tree-sitter-language-pack/v1.28.1/` 로 **복사**한다(바인드 아님 — 풀기가 `libs/` · `.download.lock` 을 쓴다). 원본 · 사본 sha256 을 `cgc-pre.txt` 에 적는다. 새 다운로드 0, 호스트 캐시 무변경이다. 이것은 「설치」 가 아니라 기존 캐시의 사본이다.
+  - **smoke 맨 앞 단언:** 래퍼 안에서 cgc venv python 으로 오프라인 `tree_sitter_language_pack.get_language('go')` 가 성공하고 `libs/libtree_sitter_go.so` 가 생긴다. 실패하면 멈춘다(래퍼에 네트워크나 호스트 `~/.cache` 를 여는 것으로 풀지 않는다).
+  - **위험:** 번들 출처(12-03 21:24 누가 받았는지)는 미확인이고 패키지 자체 무결성 확인에 기댄다.
+- **W2 완료 판정(P1-1, D9 완료 판정을 대체).** 색인 직후 · 질의 전에 아래를 전부 보고, 하나라도 어긋나면 「미완료」 다.
+  1. `cgc index` 요약표(Function nodes · CALLS edges · parse failure 수)와 `failed to parse` 경고 줄을 원문으로 남긴다. **Go 파싱 실패는 0** 이어야 한다.
+  2. **관련 파일 누락 0:** 표본 40 함수의 정의 파일과 판정 칸 정답 호출자 파일 전부에서, 정답 FuncDecl 수(`funcs.jsonl`)와 그 파일 경로의 Function 노드 수가 같아야 한다. 저장소 전체 대조는 참고 수치로 낸다.
+  3. `CALLS ∪ HEURISTIC_CALLS` 총수 > 0 이어야 한다. 양성 대조 엣지 3 개(같은 패키지 직접 호출 · 패키지 간 호출 · 시험 파일 호출 — 정답에서 **질의 전에** 골라 `plan-cgc.md` 에 고정)가 그래프에 있어야 한다.
+  4. 파일 수 대조는 남기되, 분모는 「`.go` 2,706(cgc 무시 규칙 — 기본 패턴 · 전역 · 저장소 `.cgcignore` · `.gitignore`, `tools/indexing/discovery.py:86-146` — 적용 뒤 제외 0, 리뷰 실측)」 로 적는다.
+- **W3 질의 면 · 셈법 고정(P1-2 · P2-4).** CGC 첫 질의 **전에** `analysis/measure/plan-cgc.md` 를 커밋한다. 지위는 v3 `plan.md` 와 같고, 내용은 아래 다섯이다.
+  1. **원칙 「에이전트가 보는 면」:** Gortex 를 `get_callers` 기본 출력(references 포함, 정밀도 0.892)으로 판정했으므로, CGC 판정 칸은 그 도구가 기본으로 보여 주는 집합인 `CALLS ∪ HEURISTIC_CALLS`(`analyze callers` · MCP 가 둘 다 씀)다. **민감도 표**를 같이 낸다: Gortex calls 만(1.000) 대 CGC `CALLS` 만, 그리고 CGC `resolution_tier ≤ 7` 만. 셈법에 따라 축 A 판정이 뒤집히면 보고서 머리에 「판정이 셈법에 민감함」 을 적는다(판정 자체는 사전 등록 셈법으로 한다).
+  2. **질의:** `cgc analyze callers` 와 `cgc query` 의 stdout 은 쓰지 않는다. `analyze callers` 는 대상을 이름 · 경로로만 고르고, 결과가 비면 저장소 전체 이름 검색으로 조용히 넘어간다(`tools/code_finder.py:713-747`). `cgc query` 는 Rich 접기 · 마크업이 JSON 을 깬다(`cli_helpers.py:609`, 리뷰 실측).
+  3. **읽기 경로:** 래퍼 안에서 cgc venv python 으로 `kuzu.Database(<W4 경로>, read_only=True)` 를 직접 열어, 행을 JSON 줄로 쓰는 하네스 `query_cgc.py` 를 쓴다. 질의는 대상 `t:Function` 을 `t.path`(절대) + `t.line_number`(정의 줄)로 고르고, `(c)-[r:CALLS|HEURISTIC_CALLS]->(t)` 의 `label(c), c.name, c.path, c.line_number, r.line_number, label(r), r.resolution_tier, r.confidence, r.confidence_label` 을 돌려준다. 대상 노드가 0 개 또는 2 개 이상이면 「노드 없음 / 모호」 로 적고 그 함수의 정답은 FN 이다. 질의는 순차로만 한다.
+  4. **정규화:** `(호출자 파일, r.line_number = 호출 줄)` 로 한다(File 호출자 → `<pkg>.init` 처리). 경로 접두사 `$ISO/cgc/snap/TossOS/` 떼기는 하네스에 두고, 떼기 실패 수를 따로 센다.
+  5. CGC Go 이름 규칙(리뷰 2절 — `tools/languages/go.py` `_find_functions` · `_extract_receiver` · `_get_parent_context`)을 하네스 주석에 인용한다.
+- **W4 DB 경로 · 방어 env(P2-1 · P3-4 · P3-5).**
+  - **DB 경로:** env 에 `CGC_RUNTIME_DB_PATH=$ISO/cgc/db/kuzudb` 를 넣는다(HOME 밖). 근거는 `cli/cli_helpers.py:170-171` 과 `config_manager.py:870-895` 이다. `KUZUDB_PATH` 는 CLI 경로에서 무시된다(`core/database_embedded_kuzu.py:187-190`). 단언: 색인 로그의 `Initializing KùzuDB at <그 경로>` 원문, 그 경로 생성, `$ISO/cgc/home/.codegraphcontext/global/db` 부재.
+  - **방어 env:** `ENABLE_AUTO_WATCH=false`, `CGC_IGNORE_PROJECT_ENV=1`, `CGC_EMBEDDED_BUFFER_POOL_MB=2048`(고정 — 운영 엔진이 같은 호스트에서 돈다), `GIT_CEILING_DIRECTORIES=$ISO/cgc/snap`, `GIT_CONFIG_NOSYSTEM=1`, `GIT_CONFIG_GLOBAL=/dev/null`.
+  - **cwd:** 래퍼 안 cwd 는 빈 디렉터리 `$ISO/cgc/cwd` 다. `_load_credentials` 가 cwd 의 `mcp.json` 을 읽는다(`cli/main.py:342-357`).
+- **W5 정규화 범주 · 측정 불가 문턱(P2-2).** CGC 측정 **전에** 하네스에 범주 `not_in_package` 를 넣는다. 대상은 `go list` 패키지 밖 `.go`(리뷰 실측 61 개: `openspec/changes/archive/**` 37 — 생산 함수 변이 사본 포함 — 와 함수 없는 파일 24)이고, 「구성 밖」 과 같이 정밀도 분모에서 빼고 따로 센다. 목록은 계산식으로 만들고 계산식을 커밋한다. 넣은 뒤 v3 수치(Gortex · CodeGraph 판정 칸)가 바뀌지 않음을 다시 돌려 기록한다(바뀌면 멈추고 보고). D11 에 「판정 칸 CGC 원출력 중 `norm_fail` 비율 > 5 % 이면 측정 불가」 를 더하고, `precision_normfail_as_fp` 를 같이 낸다.
+- **W6 판정 — 두 축 사전 등록(P1-3, D11 을 대체).** CGC 측정 전에 고정한다. Gortex · CodeGraph 수치는 이미 공개돼 있다.
+  - **축 A — 사용자 원문 질문 「CGC 대신 Gortex」:**
+    - 기준: (A1) CGC 가 놓치고 Gortex 가 찾은 정적 정답 호출자 엣지 ≥ 10 이고 피호출 함수 ≥ 3 개에 걸친다. (A2) Gortex 판정 칸 정밀도 0.892 ≥ CGC 판정 칸 정밀도(W3 셈법). (A3) CGC 측정 「완료」(W2) · `norm_fail` ≤ 5 %(W5) · 격리 구조 단언 통과(W7).
+    - v4 기준 1(재현율 Gortex ≥ CGC)은 A1 에 포함되므로 뺀다(Gortex 256/257 — A1 이면 CGC TP ≤ 247).
+    - 결과는 「Gortex 가 CGC 보다 나음 / 나음 아님 / 측정 불가」 만 말한다.
+  - **축 B — 슬롯 기여:** 각 도구가 CodeGraph 1.6.7 위에 더한 정적 정답 호출자 엣지 수와 피호출 수다. 문턱은 D7 V5 와 같은 ≥ 10 · ≥ 3 이다. Gortex 는 이미 4 · 1(미달)이다.
+  - **결과 → 선택지(미리 적음, 최종 결정은 사용자):**
+
+    | 축 A | 축 B | 결과 |
+    |---|---|---|
+    | 나음 | Gortex 충족 | 「대체 change 를 열 가치 있음」 |
+    | 나음 | Gortex 미달 | 「Gortex 가 CGC 보다 낫지만 CodeGraph 위 기여가 낮음 — 대체보다 CGC 무대체 은퇴 쪽 근거」 |
+    | 나음 아님 | — | 「대체 이득 없음」 — CGC 축 B 결과로 「CGC 복구 · 유지」 와 「무대체 은퇴」 를 가르는 근거를 같이 냄 |
+    | 측정 불가 | — | 「측정 불가」 |
+
+    현재 Gortex 축 B 가 이미 미달이므로, 첫째 칸은 도달할 수 없다. 이 사실은 보고서에 미리 적는다.
+- **W7 격리 · 공유 영역 점검(P2-5 · P3-1 · P3-6).**
+  - **1차 증거는 구조 단언이다:** 래퍼 안에서 `test ! -e /home/daniel/.codegraphcontext`, `--remount-ro /`, 빈 HOME 을 확인한다.
+  - **메타데이터 비교는 2차다.** 변화가 있으면 경로 · 크기 · mtime 과 그 시각에 살아 있던 프로세스(pid · comm · etimes — cmdline 은 남기지 않음)를 기록한다. cgc 래퍼 실행 시간 창 밖이거나 redis · relate 소유 파일(`global/db/temp-*.rdb` · `falkordb` · `db/relate/`)이면 「설명됨」 이다. 창 안의 설명 안 되는 변화만 멈춤이다.
+  - **`pgrep`:** `pgrep -af '^(/[^ ]*/)?(cgc|codegraphcontext)( |$)'` 로 실행 파일 이름에 고정한다.
+  - **python 심링크:** 바인드는 실제 경로 `cpython-3.14.5-…` 에 하고, `--symlink <실제> <중간 경로 …/cpython-3.14-linux-x86_64-gnu>` 를 더한다(리뷰 실측 — 없으면 rc 127).
+  - **WORKFLOW 예외 명시:** WORKFLOW 「CodeGraphContext 현재 상태」 는 「`codegraphcontext` 명령은 직접 실행 · 설치하지 않는다」 와 「에이전트는 `~/.codegraphcontext` · redis · cgc 프로세스를 건드리지 않는다」 를 정한다. 사용자 「1번으로 진행해」(cgc 실행 승인)는 **이 래퍼 안 실행에만 한정된 예외**다. 공유 영역 · redis · 다른 cgc 프로세스는 여전히 건드리지 않는다.
+- **W8 기준선 판 · 설정 표기(P2-3).** 보고서와 축 A 질문 문장에 「CGC 0.6.13(2026-12-03 설치, 주체 미확인) · 기본 설정 · tree-sitter 모드」 를 적는다. 위험에는 둘을 적는다: 「TossOS 사용 당시(~12-02) 판 · 설정과 같다는 증거 없음(공유 `.env` 는 안 읽음)」, 「WORKFLOW 현재 상태가 12-03 이후 변화(0.6.13 · relate) 를 반영 안 함」. 설정 키 이름 대조(`grep -oE '^[A-Z_]+=' ~/.codegraphcontext/.env`, 값 없음)는 사람이 할 일로 보고서의 열린 질문에 둔다.
+- **W9 인용 정정(P3-2 · P3-3 · P3-7).**
+  - base 는 change 루트 `base-commit.txt`(`8d49705f9842212ed862791999d2a059a04e6ae4`)다.
+  - 사본 쓰기 위험 인용은 `cli/project_config.py:37-40` 이 아니라 `.cgcignore` 자동 생성(`core/cgcignore.py:93-100`)이다. base 에 추적되는 `.cgcignore` 가 있어 생기지 않을 것으로 본다. 사후에 사본과 `git archive` 의 차이 목록을 기록한다.
+  - 질의는 W3 의 읽기 전용 Kùzu 경로로 하므로 `cgc query` 잠금 · 재기동 문제는 해당 없다.

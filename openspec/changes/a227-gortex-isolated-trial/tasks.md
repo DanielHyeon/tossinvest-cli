@@ -40,7 +40,8 @@
 
 ## 6. v4 — CGC 기준선(사용자 「1번으로 진행해」 2026-12-05, cgc 실행 승인 포함; design D8 ~ D11)
 
-- [ ] 6.1 Manager OpenSpec v4(design D8 ~ D11 · tasks 6) → freeze 리뷰(≤ 2 라운드, 브리프에 「사용자 원문 질문과 판정 기준이 맞는가」).
+- [ ] 6.1 Manager OpenSpec v4(design D8 ~ D11 · tasks 6) → freeze 리뷰(≤ 2 라운드, 브리프에 「사용자 원문 질문과 판정 기준이 맞는가」). r1: BLOCKER 1 · P1 3 · P2 5 · P3 7 → design v5(W1 ~ W9).
+- [ ] 6.1b 하네스 선행(W5): `not_in_package` 범주 + v3 수치 불변 재확인, `plan-cgc.md`(W3 · W2-3 양성 대조 엣지) 커밋 — CGC 첫 질의 전.
 - [ ] 6.2 공유 DB · cgc 프로세스 사전 점검(D8, 메타데이터만) → `analysis/install/cgc-pre.txt`.
 - [ ] 6.3 CGC 측정 사본 · 래퍼 · env(D8) · 격리 단언 + 백엔드 · 빈 HOME 단언 → `analysis/install/cgc-smoke.txt`. 하나라도 실패하면 멈춤.
 - [ ] 6.4 CGC 색인(D9, `/usr/bin/time -v`) · 완료 판정 → `analysis/measure/cgc-index.txt`.
