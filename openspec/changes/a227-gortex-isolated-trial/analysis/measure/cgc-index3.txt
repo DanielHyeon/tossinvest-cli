@@ -1,0 +1,211 @@
+# a227 v4 — Manager 결정 Y2 색인 3(index3): CGC_EMBEDDED_BUFFER_POOL_MB 미설정(cgc 기본) · DB $ISO/cgc/db3/kuzudb. 결과: **rc 0 — 완료(X3 · X4, 아래 §8). 2:18:38 · 최대 RSS 26,698,936 kB.**
+
+## 1. 설정 차이(index2 대비 — Y2.1 지시분만)
+- 래퍼: index2 판 $ISO/cgc/log/cgc-sandbox.index2.sh(sha256 09db08df47450cd06f77b7d09c746e94a638400ff78d58ec31f2ca55d399a192) → 현재 $ISO/cgc/etc/cgc-sandbox.sh(sha256 89070e0c55bbc509783bfb4f861813df8df8d50ab4ff3cdb01bb522e75b4a0e9). diff 원문:
+```
+13a14
+> # Manager Y2: A227_CGC_POOL_MB=default 면 CGC_EMBEDDED_BUFFER_POOL_MB 를 env 에 넣지 않음(cgc 기본 = min(4GiB, max(256MiB, MemAvailable/2))).
+23,24c24,25
+< case "$DBD" in db|db2) ;; *) echo "dbdir must be db or db2 (Y1)" >&2; exit 2;; esac
+< case "$POOL" in 2048|4096) ;; *) echo "pool must be 2048 or 4096 (X9)" >&2; exit 2;; esac
+---
+> case "$DBD" in db|db2|db3) ;; *) echo "dbdir must be db, db2 or db3 (Y1 · Y2)" >&2; exit 2;; esac
+> case "$POOL" in 2048|4096) POOLENV=(CGC_EMBEDDED_BUFFER_POOL_MB="$POOL");; default) POOLENV=();; *) echo "pool must be 2048, 4096 or default (X9 · Y2)" >&2; exit 2;; esac
+42c43
+<     ENABLE_AUTO_WATCH=false CGC_IGNORE_PROJECT_ENV=1 CGC_EMBEDDED_BUFFER_POOL_MB="$POOL" \
+---
+>     ENABLE_AUTO_WATCH=false CGC_IGNORE_PROJECT_ENV=1 ${POOLENV[@]+"${POOLENV[@]}"} \
+```
+- 실행기: index2 판 $ISO/cgc/log/index-guarded.index2.sh(sha256 266c0bd5…, mtime 15:41:59 그대로 보존) → index3 전용 $ISO/cgc/etc/index-guarded3.sh(sha256 684b4c523f397dfb85f892199dadb9b18270857cb0c92f2cae859a106a86836d). 다른 점: 메모리 감시를 색인 띄우기 전에 걸고 10 초마다 모든 표본 기록(index2 는 20 초), 시작 MemAvailable · 예상 풀 기록, 래퍼 안 env · meminfo 덤프를 같은 래퍼 호출 안에서 cgc 직전에 남김(/usr/bin/sh -c '…; exec "$@"' 한 겹). 디스크 감시 · pcheck 전후 · run.sh 는 같음.
+- 사본 · cwd · 격리 HOME(index1 부트스트랩 그대로 재사용 — index2 와 같음) · 질의 하네스 같음. db3 는 빈 디렉터리에서 시작.
+
+## 2. 시작 순간(Y2.2)
+host_start 2026-12-05T17:01:39+09:00 MemAvailable_kB=24469760 expected_pool_bytes=4294967296 (min(4GiB, max(256MiB, avail//2)))
+- 래퍼 안(cgc 직전, $ISO/cgc/log/index3.meminfo-inside — 마지막 줄은 래퍼 안 date, UTC):
+  MemTotal:       40747308 kB
+  MemAvailable:   24491496 kB
+  2026-12-05T08:01:39+00:00
+  래퍼 안 값으로 계산한 예상 풀 = 4294967296 B
+- cgc 는 /sys 가 바인드되지 않아 cgroup 상한을 못 읽음(_cgroup_available_bytes → None) → host MemAvailable 만 씀(core/database_embedded_kuzu.py:34-87). 실제 풀 값은 cgc 가 INFO 로그로만 찍고(같은 파일 226-229) 기본 로그 수준에선 안 나와 **직접 관측 안 됨** — 위 계산값(4,294,967,296 B = 상한 4 GiB, avail/2 ≈ 11.7 GiB 라 상한에 걸림)은 소스 규칙으로 계산한 것.
+
+## 3. 래퍼 안 env 전체($ISO/cgc/log/index3.env-inside, 값 포함 — 시크릿 없음). CGC_EMBEDDED_BUFFER_POOL_MB 없음.
+```
+CGC_IGNORE_PROJECT_ENV=1
+CGC_RUNTIME_DB_PATH=/home/daniel/a227-gortex/cgc/db3/kuzudb
+CGC_RUNTIME_DB_TYPE=kuzudb
+DEFAULT_DATABASE=kuzudb
+ENABLE_AUTO_WATCH=false
+GIT_CEILING_DIRECTORIES=/home/daniel/a227-gortex/cgc/snap
+GIT_CONFIG_GLOBAL=/dev/null
+GIT_CONFIG_NOSYSTEM=1
+HOME=/home/daniel/a227-gortex/cgc/home
+LANG=C.UTF-8
+PATH=/home/daniel/.local/share/uv/tools/codegraphcontext/bin:/usr/bin:/bin
+PWD=/home/daniel/a227-gortex/cgc/cwd
+SCIP_INDEXER=false
+```
+
+## 4. 실행 창 · rc(셸에서 잰 rc)
+START index3 1796457699.471798088 2026-12-05T17:01:39+09:00
+END   index3 1796466018.010590531 2026-12-05T19:20:18+09:00 rc=0
+
+## 5. stdout 원문
+```
+Resolving context...
+Initializing services and database connection...
+Services initialized.
+Starting indexing for: /home/daniel/a227-gortex/cgc/snap/TossOS
+Skipped 2550 unresolved call relationship(s): ambiguous_function_target=2550
+┏━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ Call      ┃ Reason                    ┃ Location                             ┃
+┡━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ err.Error │ ambiguous_function_target │ /home/daniel/a227-gortex/cgc/snap/To │
+│           │                           │ ssOS/cmd/tossctl/a094_attempt_resolv │
+│           │                           │ e_test.go:77                         │
+│ err.Error │ ambiguous_function_target │ /home/daniel/a227-gortex/cgc/snap/To │
+│           │                           │ ssOS/cmd/tossctl/a094_attempt_resolv │
+│           │                           │ e_test.go:87                         │
+│ t.Error   │ ambiguous_function_target │ /home/daniel/a227-gortex/cgc/snap/To │
+│           │                           │ ssOS/cmd/tossctl/a109_the_request_pa │
+│           │                           │ th_never_dials_test.go:328           │
+│ t.Error   │ ambiguous_function_target │ /home/daniel/a227-gortex/cgc/snap/To │
+│           │                           │ ssOS/cmd/tossctl/a109_the_request_pa │
+│           │                           │ th_never_dials_test.go:324           │
+│ t.Error   │ ambiguous_function_target │ /home/daniel/a227-gortex/cgc/snap/To │
+│           │                           │ ssOS/cmd/tossctl/a109_the_request_pa │
+│           │                           │ th_never_dials_test.go:320           │
+└───────────┴───────────────────────────┴──────────────────────────────────────┘
+                          CGC Index Execution Summary                           
++------------------------------------------------------------------------------+
+| Metric                | Value                                                |
+|-----------------------+------------------------------------------------------|
+| Total scanned files   | 28674                                                |
+| Files by extension    | .cjs (javascript): 1, .css (css): 1, .dockerignore   |
+|                       | (generic): 1, .gitignore (generic): 3, .go (go):     |
+|                       | 2706, .html (html): 1, .js (javascript): 2, .json    |
+|                       | (generic): 7161, .md (generic): 15577, .mjs          |
+|                       | (javascript): 7, .ps1 (generic): 1, .py (python):    |
+|                       | 421, .sh (generic): 47, .toml (generic): 3, .ts      |
+|                       | (typescript): 14, .tsx (tsx): 13, .txt (generic):    |
+|                       | 2315, .yaml (generic): 382, .yml (generic): 16,      |
+|                       | Dockerfile (generic): 1, Makefile (generic): 1       |
+| Function nodes        | 25202                                                |
+| Class nodes           | 150                                                  |
+| CALLS edges           | 231357                                               |
+| Serialization seconds | 7912.11                                              |
++------------------------------------------------------------------------------+
+Successfully finished indexing: /home/daniel/a227-gortex/cgc/snap/TossOS in 
+7992.94 seconds
+```
+## stderr 원문
+```
+No configuration file found. Using defaults.
+Using database: kuzudb (source: runtime-env (CGC_RUNTIME_DB_TYPE))
+```
+
+## 6. /usr/bin/time -v 원문
+```
+	Command being timed: "cgc index --no-progress /home/daniel/a227-gortex/cgc/snap/TossOS"
+	User time (seconds): 5818.68
+	System time (seconds): 604.77
+	Percent of CPU this job got: 77%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:18:38
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 26698936
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 3242220
+	Minor (reclaiming a frame) page faults: 10186001
+	Voluntary context switches: 116190836
+	Involuntary context switches: 1193697
+	Swaps: 0
+	File system inputs: 37669440
+	File system outputs: 10434936
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+```
+
+## 7. 커널 로그(journalctl -k, 17:01:39 ~ 19:20:30)
+- 전체 2969 줄. segfault · traps · oom-killer · killed process 줄: 0 개.
+- NVIDIA NVRM NV_ERR_NO_MEMORY 줄: 121 개(index1 창 41 · index2 창 10 과 같은 종류, 관계 미확인). 그 밖은 USB 장치 연결 줄(17:16:39~).
+
+## 8. 완료 판정 재료($ISO/cgc/etc/completion.sh index3, A227_CGC_DBDIR=db3 — 원문 $ISO/cgc/log/index3.completion.txt)
+```
+## 1. rc · stderr 판정 줄 수(X3 · X4.4 · X9)
+START index3-envcheck 1796457675.804952700 2026-12-05T17:01:15+09:00
+END   index3-envcheck 1796457675.828592012 2026-12-05T17:01:15+09:00 rc=0
+START index3 1796457699.471798088 2026-12-05T17:01:39+09:00
+END   index3 1796466018.010590531 2026-12-05T19:20:18+09:00 rc=0
+Error parsing .*\.go with go parser	stdout=0	stderr=0
+Failed to initialize parser for go	stdout=0	stderr=0
+DownloadError	stdout=0	stderr=0
+Database Configuration Error	stdout=0	stderr=0
+Failed to initialize KùzuDB	stdout=0	stderr=0
+Buffer manager exception	stdout=0	stderr=0
+Traceback	stdout=0	stderr=0
+failed to parse	stdout=0	stderr=0
+## 2. DB(X4.1 · X4.3)
+regular file 344649728 2026-12-05 19:20:12.939133576 +0900 /home/daniel/a227-gortex/cgc/db3/kuzudb
+total 336584
+drwxrwxr-x  2 daniel daniel      4096 12월  5 19:20 .
+drwxrwxr-x 11 daniel daniel      4096 12월  5 17:01 ..
+-rw-r--r--  1 daniel daniel 344649728 12월  5 19:20 kuzudb
+344649728	/home/daniel/a227-gortex/cgc/db3
+X4.3 PASS $ISO/cgc/home/.codegraphcontext/global/db 부재
+HOME tree: drwxrwxr-x 4096 ;drwxrwxr-x 4096 .codegraphcontext;-rw-rw-r-- 1 .codegraphcontext/.first_run_done;drwxrwxr-x 4096 .codegraphcontext/logs;drwxrwxr-x 4096 .codegraphcontext/global;-rw-rw-r-- 310 .codegraphcontext/global/.cgcignore;-rw-rw-r-- 57 .codegraphcontext/config.yaml;
+## 3. query_cgc.py stats(X4.2) · controls(W2.3) — 래퍼 안, python -I
+rc=0
+{"counts": {"File": 28674, "Function": 25623, "CALLS": 91697, "HEURISTIC_CALLS": 21937, "go_File": 2706}, "function_rows": 25623, "cgc_module_loaded": false}
+rc=0
+{"same_pkg_direct": [true, 1], "cross_pkg": [false, 1], "test_file": [false, 1], "cgc_module_loaded": false}
+## 4. W2.2 집합 대조(host, metrics.py completion)
+{"counts": {"File": 28674, "Function": 25623, "CALLS": 91697, "HEURISTIC_CALLS": 21937, "go_File": 2706}, "judgment_files": {"files": 133, "equal": 133, "mismatch": 0, "whole_file_missing": []}, "all_answer_files": {"files": 2450, "equal": 2450, "mismatch": 0, "whole_file_missing": []}}
+```
+- 양성 대조 상세($ISO/cgc/log/index3-controls.json): same_pkg_direct present=true(행 [Function classifyZero …/exit_stop_sold_nothing.go 53 55 CALLS 2 0.95 EXTRACTED]), cross_pkg present=false(target_nodes 1, 행 0), test_file present=false(target_nodes 1, 행 0).
+- 보조 질의($ISO/cgc/log/index3-modulecount.out, 래퍼 안 · kuzu read_only 1 GiB · cgc 모듈 import 0):
+  MATCH (f:Function) WHERE f.name = "<module>" RETURN count(f) => 421
+  MATCH (f:Function) WHERE f.name = "<module>" AND f.path ENDS WITH ".py" RETURN count(f) => 421
+  MATCH (f:Function) RETURN count(f) => 25623
+  MATCH ()-[r:CALLS]->() RETURN count(r) => 91697
+  MATCH ()-[r:HEURISTIC_CALLS]->() RETURN count(r) => 21937
+  cgc_module_loaded False
+
+### X3 · X4 대조(plan-cgc.md §4)
+1. rc 0 · 요약표 있음 · stderr 의 Go 파싱 실패 줄 0 · 파서 초기화 실패 0 → 충족.
+2. W2.2 집합 대조: 판정 대상 133/133 · 정답 있는 파일 전체 2,450/2,450 일치 — 리뷰 r2 예측(133/133 · 2,450/2,450)과 같음 → 충족.
+3. CALLS ∪ HEURISTIC_CALLS = 91,697 + 21,937 = 113,634 > 0 → 충족.
+4. 배관 단언 same_pkg_direct 있음 → 충족. 보고용 cross_pkg · test_file 은 없음 → r2 N4 대로 CGC 측정값(해당 정답 엣지는 CGC FN)으로 셈, 미완료 사유 아님.
+5. 참고: .go File 노드 2,706 = 분모 2,706.
+6. DB(X4): db3/kuzudb 존재 · 344,649,728 B; read_only 로 열림 · File 28,674 > 0; global/db 부재; stderr DB 오류 줄 0. **X4.2 「Function 수 = 요약표 Function nodes」 는 글자상 불일치**: DB 25,623 대 요약표 25,202, 차 421. 차는 Python 파일마다 cgc 가 만드는 합성 `<module>` 함수로 설명된다 — 요약표는 그것을 뺀다(tools/indexing/pipeline.py:68-76 주석 · 코드), DB 의 `<module>` Function 은 421 개이고 전부 .py, 25,623 − 421 = 25,202. 그러므로 DB 와 요약표가 다른 그래프를 가리키는 것이 아니라 셈 정의 차이다. 판정 칸은 Go 만 질의하므로 영향 0. 이 해석은 구현자 판단(Manager 확인 필요).
+7. Buffer manager exception 0 → X9 재색인 조건 불해당.
+- 참고(판정 무관): 요약표 「CALLS edges 231357」 은 해소된 호출 그룹 합(pipeline.py:78 call_edges = Σ len(group))이고 DB 의 관계 수(CALLS 91,697 · HEURISTIC_CALLS 21,937)와 셈 단위가 다름. 원인 대조는 안 함.
+- **판정: 완료.** → 6.5 진행(Y2.4).
+
+## 9. 메모리 감시(Y2.3 — 0 초부터, 10 초 간격, 전체 833 줄, 발동 0 회)
+memguard start 2026-12-05T17:01:39+09:00 threshold_kb=4194304 interval_s=10
+17:01:39 cgc_pid=none avail_kb=24490276
+17:01:49 cgc_pid=360564 rss_kb=360592 avail_kb=24942160
+…
+19:19:46 cgc_pid=360564 rss_kb=24777656 avail_kb=7263912
+19:19:56 cgc_pid=360564 rss_kb=25269340 avail_kb=7678848
+19:20:06 cgc_pid=360564 rss_kb=25897008 avail_kb=5975592
+19:20:16 cgc_pid=360564 rss_kb=0 avail_kb=18878184
+19:20:26 cgc_pid=360564 exited avail_kb=29941664
+memguard end 2026-12-05T19:20:26+09:00
+- 표본 중 최소 MemAvailable 4353048 kB(19:17:35) — 문턱 4,194,304 kB 와의 차 158744 kB. 표본 중 최대 RSS 26640680 kB(19:18:46).
+- ⚠ 운영 엔진 보호 여유: 색인 끝 무렵(19:17 ~ 19:20) MemAvailable 이 문턱 위 약 155 MiB 까지 내려갔다. 감시가 발동했다면 이 판은 「환경 원인 — 재시도 안 함」(Y2.3)이 됐을 것이다.
+
+## 10. 디스크 감시: guard end max_iso_bytes=3855766453 at 2026-12-05T19:20:24+09:00
+
+## 11. 공유 영역 · cgc 프로세스(색인 전 · 후)
+## pcheck index3-before at 2026-12-05T17:01:39+09:00 (epoch 1796457699.397956690)
+shared-area entries=56 sha256=94ce06db28f39194ce982fa8a163f4207076eb642e371d965d5d641734f8c2a0 max_mtime=1796303876.5682280730
+cgc-procs: none
+## pcheck index3-after at 2026-12-05T19:20:26+09:00 (epoch 1796466026.403301543)
+shared-area entries=56 sha256=94ce06db28f39194ce982fa8a163f4207076eb642e371d965d5d641734f8c2a0 max_mtime=1796303876.5682280730
+cgc-procs: none
