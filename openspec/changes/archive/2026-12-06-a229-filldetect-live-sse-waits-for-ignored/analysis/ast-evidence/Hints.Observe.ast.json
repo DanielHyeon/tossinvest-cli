@@ -1,0 +1,133 @@
+{
+  "file": "internal/filldetect/hints.go",
+  "source_sha256": "c33dccdc0e07e3986f369b59a08f4c8ff44d7fbcd6f48c42b830772cd538cc9b",
+  "package": "filldetect",
+  "function": "Observe",
+  "receiver": "Hints",
+  "signature": "Hints.Observe(params=1, results=0)",
+  "start": {
+    "line": 121,
+    "column": 1
+  },
+  "end": {
+    "line": 143,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 127,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "select",
+      "at": {
+        "line": 134,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 130,
+        "column": 3
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 122,
+        "column": 2
+      },
+      "text": "h.ensure"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 124,
+        "column": 15
+      },
+      "text": "TopicFor"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 125,
+        "column": 2
+      },
+      "text": "h.mu.Lock"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 129,
+        "column": 3
+      },
+      "text": "h.mu.Unlock"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 132,
+        "column": 2
+      },
+      "text": "h.mu.Unlock"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 139,
+        "column": 3
+      },
+      "text": "h.mu.Lock"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 141,
+        "column": 3
+      },
+      "text": "h.mu.Unlock"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 124,
+        "column": 2
+      }
+    },
+    {
+      "kind": "++",
+      "at": {
+        "line": 126,
+        "column": 2
+      }
+    },
+    {
+      "kind": "++",
+      "at": {
+        "line": 128,
+        "column": 3
+      }
+    },
+    {
+      "kind": "++",
+      "at": {
+        "line": 140,
+        "column": 3
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

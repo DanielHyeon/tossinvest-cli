@@ -1,0 +1,21 @@
+{
+  "id": "STORY-TOS-a229",
+  "title": "filldetect 실 SSE 시험(TestListenConsumesALiveSSEStream)이 넷째 프레임 관측(Events >= 4)까지 기다린 뒤 Ignored 를 단언한다",
+  "feature": "FEAT-TOS-001",
+  "intent": "active",
+  "openspec": {
+    "change_id": "a229-filldetect-live-sse-waits-for-ignored",
+    "path": "openspec/changes/archive/2026-12-06-a229-filldetect-live-sse-waits-for-ignored"
+  },
+  "found_by": {
+    "date": "2026-12-05",
+    "how": "a227 완료 게이트 r1(HEAD d8e2ce3b1) ⑧ make test-seams 가 a227 과 무관한 internal/filldetect TestListenConsumesALiveSSEStream 으로 실패(hints_test.go:322 ignored = 0, want 1). 단독 -count=300 실패 0 — 부하 때만 드러나는 시험 경합. 사용자 「1번으로 진행해」(2026-12-05, a227 · a228 종결 보고의 후속 후보 1).",
+    "record": "openspec/changes/archive/2026-12-05-a227-gortex-isolated-trial/analysis/gate/gate-r1.log"
+  },
+  "acceptance": [
+    "사본에서 서버의 넷째(web-push) 프레임 앞에 지연을 넣으면 고치기 전 시험은 ignored = 0, want 1 로 실패하고 고친 시험은 통과한다(하네스 · 결과 analysis/).",
+    "사본에서 web-push 프레임을 pending-order-refresh 로 바꾸면 고친 시험이 시한 초과가 아니라 ignored = 0, want 1 로 실패한다.",
+    "TestListenConsumesALiveSSEStream -count=200 · -race -count=50 · internal/filldetect 패키지 전체(무태그 · tossos_testseams) 통과.",
+    "check_analysis.py rc 0, openspec validate --strict 통과, 생산 Go diff 0."
+  ]
+}

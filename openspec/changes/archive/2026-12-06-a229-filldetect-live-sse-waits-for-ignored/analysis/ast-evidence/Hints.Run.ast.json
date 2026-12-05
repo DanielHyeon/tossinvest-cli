@@ -1,0 +1,143 @@
+{
+  "file": "internal/filldetect/hints.go",
+  "source_sha256": "c33dccdc0e07e3986f369b59a08f4c8ff44d7fbcd6f48c42b830772cd538cc9b",
+  "package": "filldetect",
+  "function": "Run",
+  "receiver": "Hints",
+  "signature": "Hints.Run(params=1, results=1)",
+  "start": {
+    "line": 168,
+    "column": 1
+  },
+  "end": {
+    "line": 184,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 169,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "range",
+      "at": {
+        "line": 175,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 170,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 183,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 169,
+        "column": 12
+      },
+      "text": "h.Validate"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 172,
+        "column": 2
+      },
+      "text": "h.ensure"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 176,
+        "column": 3
+      },
+      "text": "wg.Add"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 177,
+        "column": 6
+      }
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 178,
+        "column": 10
+      },
+      "text": "wg.Done"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 179,
+        "column": 4
+      },
+      "text": "h.work"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 182,
+        "column": 2
+      },
+      "text": "wg.Wait"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 183,
+        "column": 9
+      },
+      "text": "ctx.Err"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 169,
+        "column": 5
+      }
+    }
+  ],
+  "go_statements": [
+    {
+      "kind": "go",
+      "at": {
+        "line": 177,
+        "column": 3
+      }
+    }
+  ],
+  "defers": [
+    {
+      "kind": "defer",
+      "at": {
+        "line": 178,
+        "column": 4
+      },
+      "text": "wg.Done"
+    }
+  ]
+}

@@ -1,0 +1,388 @@
+{
+  "file": "internal/filldetect/hints_test.go",
+  "source_sha256": "6d8504ca22db28c0024c9b5d673fdb3ac2b1ca176dc5ea80521152a1b05c1ee7",
+  "package": "filldetect_test",
+  "function": "TestListenConsumesALiveSSEStream",
+  "signature": "TestListenConsumesALiveSSEStream(params=1, results=0)",
+  "start": {
+    "line": 283,
+    "column": 1
+  },
+  "end": {
+    "line": 324,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 293,
+        "column": 3
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "range",
+      "at": {
+        "line": 297,
+        "column": 3
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "if",
+      "at": {
+        "line": 321,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 295,
+        "column": 4
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 320,
+        "column": 58
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 284,
+        "column": 9
+      },
+      "text": "clock.NewFake"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 285,
+        "column": 13
+      },
+      "text": "newBlockingRefresh"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 286,
+        "column": 2
+      },
+      "text": "close"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 289,
+        "column": 9
+      },
+      "text": "httptest.NewServer"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 289,
+        "column": 28
+      },
+      "text": "http.HandlerFunc"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 290,
+        "column": 3
+      },
+      "text": "Set"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 290,
+        "column": 3
+      },
+      "text": "w.Header"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 291,
+        "column": 3
+      },
+      "text": "w.WriteHeader"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 294,
+        "column": 4
+      },
+      "text": "t.Error"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 303,
+        "column": 4
+      },
+      "text": "fmt.Fprintf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 303,
+        "column": 43
+      },
+      "text": "len"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 304,
+        "column": 4
+      },
+      "text": "flusher.Flush"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 306,
+        "column": 5
+      },
+      "text": "Done"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 306,
+        "column": 5
+      },
+      "text": "r.Context"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 308,
+        "column": 8
+      },
+      "text": "srv.Close"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 310,
+        "column": 14
+      },
+      "text": "push.NewListener"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 312,
+        "column": 3
+      },
+      "text": "push.WithStreamURL"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 315,
+        "column": 17
+      },
+      "text": "context.WithCancel"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 315,
+        "column": 36
+      },
+      "text": "context.Background"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 316,
+        "column": 8
+      },
+      "text": "cancel"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 317,
+        "column": 5
+      }
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 317,
+        "column": 18
+      },
+      "text": "h.Run"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 318,
+        "column": 5
+      }
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 318,
+        "column": 18
+      },
+      "text": "h.Listen"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 320,
+        "column": 2
+      },
+      "text": "waitFor"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 320,
+        "column": 65
+      },
+      "text": "h.Stats"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 321,
+        "column": 5
+      },
+      "text": "h.Stats"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 322,
+        "column": 3
+      },
+      "text": "t.Fatalf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 322,
+        "column": 57
+      },
+      "text": "h.Stats"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 284,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 285,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 287,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 289,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 292,
+        "column": 3
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 310,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 315,
+        "column": 2
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 317,
+        "column": 14
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 318,
+        "column": 14
+      }
+    }
+  ],
+  "go_statements": [
+    {
+      "kind": "go",
+      "at": {
+        "line": 317,
+        "column": 2
+      }
+    },
+    {
+      "kind": "go",
+      "at": {
+        "line": 318,
+        "column": 2
+      }
+    }
+  ],
+  "defers": [
+    {
+      "kind": "defer",
+      "at": {
+        "line": 308,
+        "column": 2
+      },
+      "text": "srv.Close"
+    },
+    {
+      "kind": "defer",
+      "at": {
+        "line": 316,
+        "column": 2
+      },
+      "text": "cancel"
+    }
+  ]
+}
