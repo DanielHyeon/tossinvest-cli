@@ -1,0 +1,22 @@
+{
+  "id": "STORY-TOS-a227",
+  "title": "Gortex v0.64.12 를 격리 설치해 CodeGraphContext 빈 슬롯(관련 문맥 · 누락 후보)을 채울 가치가 있는지 사전 등록 기준으로 잰다",
+  "feature": "FEAT-TOS-001",
+  "intent": "active",
+  "openspec": {
+    "change_id": "a227-gortex-isolated-trial",
+    "path": "openspec/changes/a227-gortex-isolated-trial"
+  },
+  "found_by": {
+    "date": "2026-12-05",
+    "how": "CGC 미가동(2026-12-02, 공유 Kùzu 잠금 · 가동 중 유효 포착 2/56) 뒤 사용자 「codegraphcontext 대신 Gortex 사용을 검토 해줘」 → Manager 검토 → 「1번으로 진행해」 → 1단계 증거(설치 0, 조건부 가능) → 사용자 승인 2026-12-05 「1번 승인 Gortex」(v0.64.12 바이너리 다운로드 · 격리 설치 · 측정, 서명은 체크섬 두 출처 대조만).",
+    "record": "openspec/changes/a227-gortex-isolated-trial/analysis/evidence.md"
+  },
+  "acceptance": [
+    "Gortex v0.64.12 는 저장소 밖 /home/daniel/a227-gortex 에 체크섬 두 출처 대조와 tar 항목 판정 뒤에만 설치되고, bwrap --unshare-all 래퍼(필요 경로만 · --remount-ro /) 안에서만 돈다. install · init · track · daemon · upgrade 는 0 이다.",
+    "격리 단언(IP 리터럴 연결 실패 · 소켓 0 · fd 0/1/2 · PID ≤ 10 · ro 쓰기 실패)과 도구 단언(노출 = 기대 집합, 쓰기 효과 도구 ∩ = ∅, 숨긴 쓰기 도구 거절)이 양성 대조와 함께 원문으로 남는다.",
+    "표준 라이브러리만 쓰는 go/types 정답 하네스(자기 시험 TestA227*)로 표본 40 함수의 정적 호출자 정답을 만들고, Gortex(typecheck · callgraph)와 CodeGraph 1.6.7 의 재현율 · 정밀도를 판 · 사본 SHA 와 함께 보고한다.",
+    "판정은 design D7(V5 보정) 사전 등록 기준으로만 내고 「채택 change 를 열 가치 있음」 · 「가치 낮음」 · 「측정 불가」 중 하나다. 결정은 사용자가 한다.",
+    "생산 코드 · 시험 · go.mod · .mcp.json · .claude/ · AGENTS.md · CLAUDE.md · docs/WORKFLOW.md 와 전역 ~/.claude* · ~/.codex 변경 0(사전 · 사후 점검)."
+  ]
+}
