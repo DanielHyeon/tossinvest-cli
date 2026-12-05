@@ -53,7 +53,8 @@ def evaluate(ledger, states_dir, types=None):
             continue
         key = tuple(r.get(k) for k in ("cohort", "source_state_digest", "market", "symbol", "at", "question_id", "question_rev", "question_digest", "model_requested", "model_answered", "horizon_minutes", "base_price"))
         grouped[key][r["input_profile"]].append(r)
-    stockdays = collections.defaultdict(list)
+    # 짝은 current 행의 state_rev(없으면 빈 값)로 나눠 주식-일에 모음 — 판본이 다른 짝을 한 집계로 섞지 않음(a232 design D1)
+    by_rev = collections.defaultdict(lambda: collections.defaultdict(list))
     rejected = 0
     for pair in grouped.values():
         if len(pair["current"]) != 1 or len(pair["initial"]) != 1:
@@ -63,7 +64,16 @@ def evaluate(ledger, states_dir, types=None):
         j = {"at": prereg.parse_at(a["at"]), "market": a["market"], "symbol": a["symbol"], "digest": a["state_digest"].split(":", 1)[-1]}
         if prereg.in_window(j, all_states) is not True:
             continue
-        stockdays[prereg.stockday(j)].append((j["at"], a, b))
+        by_rev[a.get("state_rev") or ""][prereg.stockday(j)].append((j["at"], a, b))
+    ledger_level = {"rejected_pair_groups": rejected, "invalid_rows": invalid_rows, "missing_source_states": len(sources - set(source_states)), "unreadable_states": unreadable}
+    # 판본이 하나 이하면 편집 전과 같은 결과(design D2), 둘 이상이면 판본 이름 순 블록만 — 판본을 합친 집계 키는 맨 위에 없음
+    if len(by_rev) <= 1:
+        return {**summarize_pairs(next(iter(by_rev.values()), {}), bars, labels, types), **ledger_level}
+    return {**ledger_level, "by_state_rev": {rev: summarize_pairs(stockdays, bars, labels, types) for rev, stockdays in sorted(by_rev.items())}}
+
+
+def summarize_pairs(stockdays, bars, labels, types):
+    """주식-일별 짝 후보로 시장 · 프로필 · 신호 · 유형 집계를 만듦(편집 전 evaluate 의 하류를 그대로 옮김 — 판본마다 같은 계산)."""
     groups = collections.defaultdict(list)
     missing = collections.Counter()
     us_entry_time_difference_stockdays = 0
@@ -94,7 +104,7 @@ def evaluate(ledger, states_dir, types=None):
                 continue
             side = "signal" if flagged else "non-signal"
             groups[(market, profile, side, kind, date)].append(ret)
-    result = {"us_selection_rule": "first flagged observation per profile, otherwise first paired observation; same-observation labels are shared", "us_entry_time_difference_stockdays": us_entry_time_difference_stockdays, "paired_stockdays": len(stockdays), "rejected_pair_groups": rejected, "invalid_rows": invalid_rows, "missing_source_states": len(sources - set(source_states)), "unreadable_states": unreadable, "price_missing": dict(missing), "groups": {}}
+    result = {"us_selection_rule": "first flagged observation per profile, otherwise first paired observation; same-observation labels are shared", "us_entry_time_difference_stockdays": us_entry_time_difference_stockdays, "paired_stockdays": len(stockdays), "price_missing": dict(missing), "groups": {}}
     summaries = collections.defaultdict(list)
     for (market, profile, side, kind, date), values in groups.items():
         summaries[(market, profile, side, kind)].append((date, statistics.fmean(values), len(values)))

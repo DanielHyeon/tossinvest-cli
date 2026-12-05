@@ -45,6 +45,10 @@ OOS_EXTENSION = ["2026-10-29", "2026-10-30"]  # 결측 세션 대체 상한 2
 KST = dt.timezone(dt.timedelta(hours=9))
 
 
+# legacy 원장(shadow-ledger)의 J2 입력 판본 — 2026-12-06 실측(None · a128-s2 · a128-s3, a232 proposal). 밖의 판본이 오면 --window ·
+# --calibrate-x · --d2 의 legacy 집계가 판본을 조용히 섞으므로 멈춤(a232 design D3). compare 경로는 D2_COMPARE_KNOWN_REVS 가 따로 봄.
+LEGACY_KNOWN_REVS = frozenset({None, "a128-s2", "a128-s3"})
+
 # ---------------------------------------------------------------- 적재(읽기 전용)
 
 def parse_at(s: str) -> dt.datetime:
@@ -94,6 +98,22 @@ def load_ledger(path: str, state_rev=None, seen=None):
         kept = {j["id"] for j in j2}
         labels = {k: v for k, v in labels.items() if k in kept}
     return j2, labels, skipped
+
+
+def legacy_rev_guard(path, seen):
+    """legacy 원장 J2 의 판본 census(seen — load_ledger 한 번 읽기에서 모음)에 알려진 판본 밖 값이 있으면 경로 · 값 · 행 수로 종료함.
+
+    창으로 한정하지 않음: legacy 경로의 세 명령(--window · --calibrate-x · --d2)이 모두 원장 전체를 읽으므로 어디든 섞이면 안 됨.
+    알려진 값은 None 과 문자열뿐이라 그 검사를 먼저 함 — list 같은 해시 불가 값도 TypeError 없이 repr 로 밝힘(a181 n7 관례).
+    """
+    odd = {}
+    for s in seen:
+        v = s["state_rev"]
+        if not ((v is None or isinstance(v, str)) and v in LEGACY_KNOWN_REVS):
+            odd[repr(v)] = odd.get(repr(v), 0) + 1
+    if odd:
+        sys.exit(f"legacy 원장 J2 에 알 수 없는 state_rev {', '.join(f'{k} {n}행' for k, n in sorted(odd.items()))}: {path} "
+                 f"(알려진 것 {sorted(LEGACY_KNOWN_REVS, key=repr)} — 입력 판본이 섞이므로 집계하지 않음)")
 
 
 def load_states(dirpath: str, only=None):
@@ -1233,7 +1253,9 @@ def main(argv=None):
     if a.self_test:
         self_test()
         return 0
-    j2, labels, skipped = load_ledger(LEDGER)
+    seen = []
+    j2, labels, skipped = load_ledger(LEDGER, seen=seen)
+    legacy_rev_guard(LEDGER, seen)
     states, unreadable = load_states(STATES)
     print(f"원장 J2 {len(j2)}건, 라벨 {len(labels)}건, 잘린 마지막 줄 {skipped}, "
           f"state {len(states)}개(읽기 실패 {unreadable})")
