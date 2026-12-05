@@ -1,0 +1,69 @@
+=== a229 GREEN 2026-12-05T23:07:09+09:00 — 편집 뒤 시험(task 3.1)
+=== [1] 무변이 대조군 (실패면 멈춤)
+source=/home/daniel/tossos-work/a229 source-HEAD=8258bf00c3cea02f64b937ae2dba30fe479b488a
+source internal/filldetect/hints_test.go sha256=f5f13ab10c2d4cfe1add42ffc54db8465a78b925af0e0ca45be87acf1e2a3ae6
+copy=/tmp/claude-1000/a229-red/green-none variant=none
+--- copy diff vs source (variant)
+copy internal/filldetect/hints_test.go:321: // Observe 는 Events 와 Ignored 를 같은 잠금 구간에서 올리므로 Events >= 4 면 넷째 프레임의 Ignored 판정은 끝나 있음.
+copy internal/filldetect/hints_test.go:323: waitFor(t, "the three actionable frames and the fourth frame observed", func() bool {
+copy internal/filldetect/hints_test.go:325: return s.Refreshes >= 3 && s.Events >= 4
+--- go test ./internal/filldetect/ -run TestListenConsumesALiveSSEStream -count=5
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/filldetect	0.018s
+go test rc=0
+=== [2] 넷째 프레임 앞 50 ms 지연 (Acceptance 1 — PASS 기대)
+source=/home/daniel/tossos-work/a229 source-HEAD=8258bf00c3cea02f64b937ae2dba30fe479b488a
+source internal/filldetect/hints_test.go sha256=f5f13ab10c2d4cfe1add42ffc54db8465a78b925af0e0ca45be87acf1e2a3ae6
+copy=/tmp/claude-1000/a229-red/green-delay variant=delay
+--- copy diff vs source (variant)
+--- /home/daniel/tossos-work/a229/internal/filldetect/hints_test.go	2026-12-05 23:06:56.403991266 +0900
++++ /tmp/claude-1000/a229-red/green-delay/internal/filldetect/hints_test.go	2026-12-05 23:07:19.081613143 +0900
+@@ -300,6 +300,9 @@
+ 			`{"type":"share-holdings","msg":{"stockCode":"US20181228002"}}`,
+ 			`{"type":"web-push","msg":{"title":"주문 성공"}}`,
+ 		} {
++			if frame == `{"type":"web-push","msg":{"title":"주문 성공"}}` {
++				time.Sleep(50 * time.Millisecond)
++			}
+ 			fmt.Fprintf(w, "id: %d\ndata: %s\n\n", len(frame), frame)
+ 			flusher.Flush()
+ 		}
+copy internal/filldetect/hints_test.go:324: // Observe 는 Events 와 Ignored 를 같은 잠금 구간에서 올리므로 Events >= 4 면 넷째 프레임의 Ignored 판정은 끝나 있음.
+copy internal/filldetect/hints_test.go:326: waitFor(t, "the three actionable frames and the fourth frame observed", func() bool {
+copy internal/filldetect/hints_test.go:328: return s.Refreshes >= 3 && s.Events >= 4
+--- go test ./internal/filldetect/ -run TestListenConsumesALiveSSEStream -count=5
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/filldetect	0.271s
+go test rc=0
+=== [3] 반증: web-push → pending-order-refresh (Acceptance 2 — 「ignored = 0, want 1」 FAIL 기대, 시한 초과 아님)
+source=/home/daniel/tossos-work/a229 source-HEAD=8258bf00c3cea02f64b937ae2dba30fe479b488a
+source internal/filldetect/hints_test.go sha256=f5f13ab10c2d4cfe1add42ffc54db8465a78b925af0e0ca45be87acf1e2a3ae6
+copy=/tmp/claude-1000/a229-red/green-falsify variant=falsify
+--- copy diff vs source (variant)
+--- /home/daniel/tossos-work/a229/internal/filldetect/hints_test.go	2026-12-05 23:06:56.403991266 +0900
++++ /tmp/claude-1000/a229-red/green-falsify/internal/filldetect/hints_test.go	2026-12-05 23:07:21.482729777 +0900
+@@ -298,7 +298,7 @@
+ 			`{"type":"purchase-price-refresh","msg":{"stockCode":"US20181228002"},"key":"1"}`,
+ 			`{"type":"pending-order-refresh","key":"1"}`,
+ 			`{"type":"share-holdings","msg":{"stockCode":"US20181228002"}}`,
+-			`{"type":"web-push","msg":{"title":"주문 성공"}}`,
++			`{"type":"pending-order-refresh","msg":{"title":"주문 성공"}}`,
+ 		} {
+ 			fmt.Fprintf(w, "id: %d\ndata: %s\n\n", len(frame), frame)
+ 			flusher.Flush()
+copy internal/filldetect/hints_test.go:321: // Observe 는 Events 와 Ignored 를 같은 잠금 구간에서 올리므로 Events >= 4 면 넷째 프레임의 Ignored 판정은 끝나 있음.
+copy internal/filldetect/hints_test.go:323: waitFor(t, "the three actionable frames and the fourth frame observed", func() bool {
+copy internal/filldetect/hints_test.go:325: return s.Refreshes >= 3 && s.Events >= 4
+--- go test ./internal/filldetect/ -run TestListenConsumesALiveSSEStream -count=5
+--- FAIL: TestListenConsumesALiveSSEStream (0.00s)
+    hints_test.go:328: ignored = 0, want 1 (the web-push frame)
+--- FAIL: TestListenConsumesALiveSSEStream (0.00s)
+    hints_test.go:328: ignored = 0, want 1 (the web-push frame)
+--- FAIL: TestListenConsumesALiveSSEStream (0.00s)
+    hints_test.go:328: ignored = 0, want 1 (the web-push frame)
+--- FAIL: TestListenConsumesALiveSSEStream (0.00s)
+    hints_test.go:328: ignored = 0, want 1 (the web-push frame)
+--- FAIL: TestListenConsumesALiveSSEStream (0.00s)
+    hints_test.go:328: ignored = 0, want 1 (the web-push frame)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/filldetect	0.019s
+FAIL
+go test rc=1

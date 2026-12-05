@@ -1,0 +1,43 @@
+=== a229 RED 2026-12-05T23:06:10+09:00 — 편집 전 시험(base 56291c86b 과 같은 hints_test.go)
+=== [1] 무변이 대조군
+source=/home/daniel/tossos-work/a229 source-HEAD=8258bf00c3cea02f64b937ae2dba30fe479b488a
+source internal/filldetect/hints_test.go sha256=6d8504ca22db28c0024c9b5d673fdb3ac2b1ca176dc5ea80521152a1b05c1ee7
+copy=/tmp/claude-1000/a229-red/red-none variant=none
+--- copy diff vs source (variant)
+copy internal/filldetect/hints_test.go:320: waitFor(t, "the three actionable frames", func() bool { return h.Stats().Refreshes >= 3 })
+--- go test ./internal/filldetect/ -run TestListenConsumesALiveSSEStream -count=5
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/filldetect	0.029s
+go test rc=0
+=== [2] 넷째 프레임 앞 50 ms 지연
+source=/home/daniel/tossos-work/a229 source-HEAD=8258bf00c3cea02f64b937ae2dba30fe479b488a
+source internal/filldetect/hints_test.go sha256=6d8504ca22db28c0024c9b5d673fdb3ac2b1ca176dc5ea80521152a1b05c1ee7
+copy=/tmp/claude-1000/a229-red/red-delay variant=delay
+--- copy diff vs source (variant)
+--- /home/daniel/tossos-work/a229/internal/filldetect/hints_test.go	2026-12-05 23:00:41.158164390 +0900
++++ /tmp/claude-1000/a229-red/red-delay/internal/filldetect/hints_test.go	2026-12-05 23:06:39.374277039 +0900
+@@ -300,6 +300,9 @@
+ 			`{"type":"share-holdings","msg":{"stockCode":"US20181228002"}}`,
+ 			`{"type":"web-push","msg":{"title":"주문 성공"}}`,
+ 		} {
++			if frame == `{"type":"web-push","msg":{"title":"주문 성공"}}` {
++				time.Sleep(50 * time.Millisecond)
++			}
+ 			fmt.Fprintf(w, "id: %d\ndata: %s\n\n", len(frame), frame)
+ 			flusher.Flush()
+ 		}
+copy internal/filldetect/hints_test.go:323: waitFor(t, "the three actionable frames", func() bool { return h.Stats().Refreshes >= 3 })
+--- go test ./internal/filldetect/ -run TestListenConsumesALiveSSEStream -count=5
+--- FAIL: TestListenConsumesALiveSSEStream (0.05s)
+    hints_test.go:325: ignored = 0, want 1 (the web-push frame)
+--- FAIL: TestListenConsumesALiveSSEStream (0.05s)
+    hints_test.go:325: ignored = 0, want 1 (the web-push frame)
+--- FAIL: TestListenConsumesALiveSSEStream (0.05s)
+    hints_test.go:325: ignored = 0, want 1 (the web-push frame)
+--- FAIL: TestListenConsumesALiveSSEStream (0.05s)
+    hints_test.go:325: ignored = 0, want 1 (the web-push frame)
+--- FAIL: TestListenConsumesALiveSSEStream (0.05s)
+    hints_test.go:325: ignored = 0, want 1 (the web-push frame)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/filldetect	0.272s
+FAIL
+go test rc=1

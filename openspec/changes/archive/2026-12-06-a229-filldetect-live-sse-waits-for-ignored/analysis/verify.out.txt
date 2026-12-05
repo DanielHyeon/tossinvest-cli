@@ -1,0 +1,528 @@
+=== a229 verify 2026-12-05T23:08:50+09:00 HEAD 4c0d9d63f7937b40d3911911e1e2e5895d0397c7 (GOFLAGS=-trimpath, GOCACHE=/tmp/claude-1000/a229-gocache)
+=== $ rtk proxy go test -v ./internal/filldetect/ -run TestListenConsumesALiveSSEStream -count=200
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.01s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.01s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.01s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.01s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.01s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.01s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.01s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.01s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.01s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.01s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.01s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.01s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.01s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.01s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.01s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.01s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.01s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.01s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/filldetect	0.705s
+=== rc=0
+=== $ rtk proxy go test -v -race ./internal/filldetect/ -run TestListenConsumesALiveSSEStream -count=50
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.01s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/filldetect	1.252s
+=== rc=0
+=== $ rtk proxy go test -count=1 ./internal/filldetect/...
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/filldetect	10.513s
+=== rc=0
+=== $ rtk proxy go test -count=1 -tags tossos_testseams ./internal/filldetect/...
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/filldetect	10.602s
+=== rc=0
+=== $ python3 tools/logic-map/check_analysis.py --change a229-filldetect-live-sse-waits-for-ignored
+[logic-map] a229-filldetect-live-sse-waits-for-ignored: base 56291c86bf8f → working tree (no landed-commit.txt in HEAD) required 1 function(s) — judged at HEAD 4c0d9d63f793
+[logic-map] a229-filldetect-live-sse-waits-for-ignored: the target is the working tree, so this window also holds 4 commit(s) that landed after the base and every existing function they changed is required here too — run `python3 tools/logic-map/check_analysis.py --change a229-filldetect-live-sse-waits-for-ignored --record-landing` to let the gate compute `landed-commit.txt` from this change's evidence and record it, which narrows it to this change's own work; if no commit on this history is accepted as the landing, the command says so instead of recording
+[logic-map] a229-filldetect-live-sse-waits-for-ignored: evidence complete or diff-proven exempt
+=== rc=0
+=== $ openspec validate a229-filldetect-live-sse-waits-for-ignored --strict
+Change 'a229-filldetect-live-sse-waits-for-ignored' is valid
+ℹ [INFO] file: skip_specs is set in .openspec.yaml: change declares no spec-level behavior changes, zero deltas accepted
+=== rc=0
+=== $ git diff --name-only 56291c86b.. -- '*.go' ':!*_test.go' ':!openspec/**' | wc -l
+0
+=== $ git diff --name-only 56291c86b.. -- '*.go'
+internal/filldetect/hints_test.go

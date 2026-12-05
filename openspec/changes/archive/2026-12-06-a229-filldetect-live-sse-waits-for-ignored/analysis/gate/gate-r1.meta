@@ -1,0 +1,4 @@
+head=0eb0b660b8e51597659fb773c286559596910e94
+log_sha256=3c3035a6dd8852f7eec3c5b9c475148249362c5c14ea8a14828af16852f6f98b
+loadavg_before=5.29 10.96 14.69 4/4323 1953384 (nproc 20)
+rc=0 — GATE PASS 11/11, --- FAIL 0, 재실행 없음. 선행: record-landing rc 0(4c0d9d63f) · sdd-infra rc 0(.venv 없음 → 생성) · sdd-sync rc 0(codegraph init — 이 worktree 첫 색인, HEAD 불변)
