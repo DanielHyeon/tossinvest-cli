@@ -6,7 +6,8 @@
 ## 1. 계약
 
 - [x] 1.1 Manager: proposal · spec delta(sdd-workflow MODIFIED 2 · ADDED 1 · REMOVED 1) · tasks. 기억 회고(Hindsight `tossos-dev-episodes` — a212 「TOSSOS_CGC_ENABLED=1 일 때만」 사실, 현재 코드와 일치).
-- [ ] 1.2 Story `STORY-TOS-a228` 을 registry · `FEAT-TOS-001`(도구 선례 a212) 에 등록, tracker 재생성 + `--check`, `openspec validate a228-retire-codegraphcontext --strict`.
+- [x] 1.2 Story `STORY-TOS-a228` 을 registry · `FEAT-TOS-001`(도구 선례 a212) 에 등록, tracker 재생성 + `--check`, `openspec validate a228-retire-codegraphcontext --strict`.
+  — `docs/pm/portfolio/stories/STORY-TOS-a228.yaml` · registry · `FEAT-TOS-001` 등록, `generate_master_tracker.py` rc 0 · `--check` rc 0(「hierarchy and generated trackers are current」), strict 「valid」 rc 0.
 
 ## 2. 시험(RED)
 
