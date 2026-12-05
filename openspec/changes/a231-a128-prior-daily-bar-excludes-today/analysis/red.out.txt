@@ -1,0 +1,37 @@
+# a231 3.1 RED — 편집 전 생산 코드(HEAD e019faa09, features.go sha256 f50e63429d7cd7e2, state.go 970b28eb42d3841a, collect.go bc78735ffc509faa) + 새 시험 daybound_test.go
+# 2026-12-06T05:57:55+09:00 cmd: rtk proxy go test ./tools/a128-jev-shadow-probe/ -run '<4 tests>' -v -count=1 → rc=1
+=== RUN   TestPriorDailyBarExcludesTodaysLocalMidnightBar
+=== PAUSE TestPriorDailyBarExcludesTodaysLocalMidnightBar
+=== RUN   TestAssembleStateNamesAnUnplaceableDailyBoundary
+=== PAUSE TestAssembleStateNamesAnUnplaceableDailyBoundary
+=== RUN   TestCycleUsesYesterdaysCloseWhenTodaysBarIsStampedAtLocalMidnight
+=== PAUSE TestCycleUsesYesterdaysCloseWhenTodaysBarIsStampedAtLocalMidnight
+=== RUN   TestStateRevMarksTheMidnightBoundary
+=== PAUSE TestStateRevMarksTheMidnightBoundary
+=== CONT  TestPriorDailyBarExcludesTodaysLocalMidnightBar
+=== CONT  TestCycleUsesYesterdaysCloseWhenTodaysBarIsStampedAtLocalMidnight
+=== RUN   TestPriorDailyBarExcludesTodaysLocalMidnightBar/KR
+=== CONT  TestStateRevMarksTheMidnightBoundary
+=== CONT  TestAssembleStateNamesAnUnplaceableDailyBoundary
+=== NAME  TestStateRevMarksTheMidnightBoundary
+    daybound_test.go:146: stateRev = "a128-s3", want a128-s5
+--- FAIL: TestStateRevMarksTheMidnightBoundary (0.00s)
+=== NAME  TestPriorDailyBarExcludesTodaysLocalMidnightBar/KR
+    daybound_test.go:67: last prior bar "2026-10-18T15:00:00Z" (want "2026-10-15T15:00:00Z", Friday), prior bars 6 (want 5 — today's bar left out)
+=== RUN   TestPriorDailyBarExcludesTodaysLocalMidnightBar/US
+=== NAME  TestAssembleStateNamesAnUnplaceableDailyBoundary
+    daybound_test.go:85: an unknown market's daily boundary must be named, not guessed: daily &{PriorBars:1 LastPriorBarAt:2026-10-16T00:00:00Z Return1dPct:0x356fa509c170 Return5dPct:<nil> Return20dPct:<nil> High20d:<nil> Low20d:<nil> VsHigh20dPct:<nil> VsLow20dPct:<nil> AvgVolume20d:<nil>}, missing [news: not read]
+--- FAIL: TestAssembleStateNamesAnUnplaceableDailyBoundary (0.00s)
+=== NAME  TestPriorDailyBarExcludesTodaysLocalMidnightBar/US
+    daybound_test.go:67: last prior bar "2026-10-19T04:00:00Z" (want "2026-10-16T04:00:00Z", Friday), prior bars 6 (want 5 — today's bar left out)
+--- FAIL: TestPriorDailyBarExcludesTodaysLocalMidnightBar (0.00s)
+    --- FAIL: TestPriorDailyBarExcludesTodaysLocalMidnightBar/KR (0.00s)
+    --- FAIL: TestPriorDailyBarExcludesTodaysLocalMidnightBar/US (0.00s)
+=== NAME  TestCycleUsesYesterdaysCloseWhenTodaysBarIsStampedAtLocalMidnight
+    daybound_test.go:133: 005930 KOSPI change_today vs yesterday's close = 0.3861, want 4
+    daybound_test.go:133: 005930 KOSDAQ change_today vs yesterday's close = 1.2658, want 25
+    daybound_test.go:136: 005930: daily = &{PriorBars:3 LastPriorBarAt:2026-10-06T15:00:00Z Return1dPct:0x356fa531b030 Return5dPct:<nil> Return20dPct:<nil> High20d:<nil> Low20d:<nil> VsHigh20dPct:<nil> VsLow20dPct:<nil> AvgVolume20d:<nil>} (want last prior bar 10-06 00:00 KST, 2 prior bars)
+--- FAIL: TestCycleUsesYesterdaysCloseWhenTodaysBarIsStampedAtLocalMidnight (0.03s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a128-jev-shadow-probe	0.040s
+FAIL
