@@ -36,8 +36,9 @@
 > 그래서 **primary 의 main 이 바뀌는 순간 모든 worktree 에 설치된다** — main 병합이 곧 설치다.
 > 구현 · 시험 · 리뷰 · 검증 중에는 primary 체크아웃과 그 `.githooks/` 를 만지지 않고, 시험은 임시 저장소의 `core.hooksPath` 로만 돈다.
 
-- [ ] 5.0 tossos-0b(a233 구현 세션)가 로트 종료를 보고하기 전에는 6.1 의 main 병합을 하지 않는다(그 세션이 커밋하는 중에 strict 검사가 걸려 멈추지 않게).
-- [ ] 5.2 설치 직후 확인: 경고가 있는 옛 change(예: a087)를 건드리는 커밋을 버릴 worktree 에서 만들어 **실제로 막히는지** 보고,
+- [x] 5.0 tossos-0b(a233 구현 세션)가 로트 종료를 보고하기 전에는 6.1 의 main 병합을 하지 않는다(그 세션이 커밋하는 중에 strict 검사가 걸려 멈추지 않게).
+      — 충족: 2026-12-07 tossos-0b 로트 종료 보고(a233 HEAD 17bb8b7d9, Manager 전달).
+- 5.2 (체크박스 없음 — 설치 뒤 Manager 몫. main 병합이 곧 설치이고 그때는 이미 archive 뒤라 이 change 의 gate 밖이다. 설치 전 같은 확인은 4.3 끝에서 끝 a087 rc 1 로 함) 설치 직후 확인: 경고가 있는 옛 change(예: a087)를 건드리는 커밋을 버릴 worktree 에서 만들어 **실제로 막히는지** 보고,
       원문 출력을 `analysis/measurements/` 에 기록해 사람에게 보낸다. 그 커밋 시도는 남기지 않는다(막히므로 커밋이 생기지 않음을 `git log` 로 확인).
 
 ## 미결(이 change 에서 구현하지 않음)
@@ -49,5 +50,7 @@
 
 ## 6. 종결
 
-- [ ] 6.1 Opus 종결(5.0 충족 뒤): origin/main 병합 → 착지 기록 → tracker 재생성 → sdd-sync → `make gate CHANGE=a234-precommit-strict-openspec-validate`
+- [x] 6.1 Opus 종결(5.0 충족 뒤): origin/main 병합 → 착지 기록 → tracker 재생성 → sdd-sync → `make gate CHANGE=a234-precommit-strict-openspec-validate`
       → gate 기록 → archive(spec `sdd-workflow` 반영) → Story/PM `--check` → push. Manager `--no-ff` main 병합.
+      — origin/main(559babdd7)은 base 와 같아 병합할 것 없음(fetch 뒤 `HEAD..origin/main` 0) · 착지 기록 불가(`--record-landing` rc 1, 고정 번들 0) ·
+        ⑤ required 0 · review.md 「Function Logic Map: not-applicable」. 게이트 · archive · push 결과는 이 체크 뒤 커밋에 기록(게이트 2단계가 이 줄도 셈).

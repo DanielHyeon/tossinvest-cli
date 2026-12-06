@@ -1,5 +1,7 @@
 # Review — a234
 
+- **Function Logic Map: not-applicable** — 기존 Go 함수 본문 변경 0(`git diff --stat 559babdd7..HEAD -- '*.go'` 빈 출력). 바꾼 것은 sh 훅 · Python 시험 · 하네스 · 문서뿐이고 `tools/logic-map` 은 Go 전용. gate ⑤ `check_analysis.py` 실측 「required 0 function(s) — judged at HEAD 6f6392df7e92」. 착지 기록 불가(`--record-landing` rc 1 「no `revision: current` evidence pins a landing」 — 고정 번들 0).
+
 ## 적대 리뷰 r1 처분
 
 - 리뷰어가 재현에 쓴 스크립트는 Manager 세션 스크래치패드의 `lib.sh`, `t1~t17.sh`, `mut.sh` 다.
