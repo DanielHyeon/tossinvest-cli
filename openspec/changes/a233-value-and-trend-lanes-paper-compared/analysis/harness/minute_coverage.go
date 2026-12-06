@@ -20,7 +20,7 @@ import (
 	"github.com/JungHoonGhae/tossinvest-cli/internal/official"
 )
 
-const maxAttempts = 28 // 사용자 상한 30 아래로 둔 하드 스톱
+var maxAttempts = 28 // 사용자 상한 30 아래로 둔 하드 스톱(--volume-reconcile 은 자기 상한을 씀)
 
 var attempts int
 
@@ -32,6 +32,7 @@ type session struct {
 func main() {
 	configDir := flag.String("config-dir", "", "Open API 자격 · 토큰 캐시 디렉터리(필수 — 기본 경로로 떨어지면 토큰 전쟁 위험)")
 	krEdges := flag.Bool("kr-edges", false, "005930 2026-12-04 장 시작 · 마감 주변 봉 원문만 출력(2회 호출)")
+	volRecon := flag.Bool("volume-reconcile", false, "ONEQ · AAPL 1분봉 거래량 합 vs 일봉 거래량 대조(US 2026-11-30~12-04, 상한 58 시도)")
 	flag.Parse()
 	if *configDir == "" {
 		fail(errors.New("--config-dir 필수"))
@@ -64,6 +65,10 @@ func main() {
 			}
 		}
 		fmt.Printf("attempts=%d\n", attempts)
+		return
+	}
+	if *volRecon {
+		volumeReconcile(ctx, client)
 		return
 	}
 	ny, _ := time.LoadLocation("America/New_York")
@@ -254,4 +259,115 @@ func daily(ctx context.Context, c *official.Client, sym string) {
 		before = *env.Result.NextBefore
 	}
 	fmt.Printf("\n== %s 1d pages<=2 total_bars=%d newest=%s oldest=%s\n", sym, total, newest, oldest)
+}
+
+// reconCap 은 사용자 상한 60 아래로 둔 정지선. 한 호출이 재시도로 여러 시도를 쓸 수 있어 여유를 둠.
+const reconCap = 58
+
+// volumeReconcile 은 분봉 누락이 "체결 없음"인지 "피드 공백"인지 가리려고
+// ET 날짜별 1분봉 거래량 합을 같은 API 의 일봉 거래량과 비교함. 상한 도달 시 fail 대신 멈추고 부분 결과를 표시함.
+func volumeReconcile(ctx context.Context, c *official.Client) {
+	ny, _ := time.LoadLocation("America/New_York")
+	seoul, _ := time.LoadLocation("Asia/Seoul")
+	var days []time.Time // ET 자정, 2026-11-30(월)~12-04(금)
+	for i := 0; i < 5; i++ {
+		days = append(days, time.Date(2026, 11, 30+i, 0, 0, 0, 0, ny))
+	}
+	start, end := days[0], days[4].AddDate(0, 0, 1)
+	capHit := false
+	fmt.Printf("run_start_utc=%s cap=%d\n", time.Now().UTC().Format(time.RFC3339), reconCap)
+	for _, sym := range []string{"ONEQ", "AAPL"} {
+		// 일봉: 최신부터 8개(adjusted=false — 분봉 strict 읽기와 같은 비조정 기준).
+		daily := map[string]float64{}
+		if attempts >= reconCap {
+			capHit = true
+		} else {
+			time.Sleep(400 * time.Millisecond)
+			ch, err := c.Candles(ctx, sym, "1d", 8, "", false)
+			if err != nil {
+				fmt.Printf("%s 1d ERROR %v\n", sym, err)
+			}
+			for _, k := range ch.Candles {
+				d := k.Time.In(ny).Format("2006-01-02")
+				fmt.Printf("%s 1d timestamp=%s ET=%s vol=%.0f\n", sym, k.Time.Format(time.RFC3339), k.Time.In(ny).Format("2006-01-02 15:04 MST"), k.Volume)
+				daily[d] = k.Volume
+			}
+		}
+		// 분봉: ET 12-05 00:00 이하 닫는 시각부터 ET 11-30 00:00 까지 거슬러 읽음(중복 이름표는 한 번만 셈).
+		seen := map[int64]bar{}
+		before := end.In(seoul).Format(time.RFC3339)
+		pages, dup := 0, 0
+		var oldest time.Time
+		for {
+			if attempts >= reconCap {
+				capHit = true
+				break
+			}
+			time.Sleep(400 * time.Millisecond)
+			p, err := c.StrictMinuteCandles(ctx, "US", sym, 200, before)
+			if err != nil {
+				fmt.Printf("%s 1m page=%d ERROR %v\n", sym, pages, err)
+				break
+			}
+			pages++
+			for _, k := range p.Candles {
+				t, _ := time.Parse(time.RFC3339, k.Timestamp)
+				v, _ := strconv.ParseFloat(k.Volume, 64)
+				if _, ok := seen[t.Unix()]; ok {
+					dup++
+					continue
+				}
+				seen[t.Unix()] = bar{k.Timestamp, t, v}
+				if oldest.IsZero() || t.Before(oldest) {
+					oldest = t
+				}
+			}
+			if p.Terminal || len(p.Candles) == 0 || !oldest.After(start) || p.NextBefore == "" {
+				break
+			}
+			before = p.NextBefore
+		}
+		fmt.Printf("%s 1m pages=%d unique_bars=%d duplicate_labels=%d oldest=%s attempts_so_far=%d\n", sym, pages, len(seen), dup, oldest.In(ny).Format("2006-01-02 15:04 MST"), attempts)
+		fmt.Printf("%-4s %-10s %6s %6s %6s %14s %14s %14s %14s %9s %9s %9s %s\n", "sym", "ET_date", "n_reg", "n_ext", "n_all", "V_reg", "V_ext", "V_all", "V_day", "reg/day", "ext/day", "all/day", "coverage")
+		for _, d := range days {
+			o, cl := d.Add(9*time.Hour+30*time.Minute), d.Add(16*time.Hour)
+			eo, ec := d.Add(4*time.Hour), d.Add(20*time.Hour)
+			next := d.AddDate(0, 0, 1)
+			var nReg, nExt, nAll int
+			var vReg, vExt, vAll float64
+			for _, b := range seen {
+				// 닫는 시각 이름표 기준 반열린 구간 (a, b].
+				in := func(a, z time.Time) bool { return b.t.After(a) && !b.t.After(z) }
+				if in(d, next) {
+					nAll++
+					vAll += b.vol
+				}
+				if in(eo, ec) {
+					nExt++
+					vExt += b.vol
+				}
+				if in(o, cl) {
+					nReg++
+					vReg += b.vol
+				}
+			}
+			cov := "complete"
+			if oldest.IsZero() || oldest.After(d) {
+				cov = "INCOMPLETE(fetch did not reach ET 00:00)"
+			}
+			vd, ok := daily[d.Format("2006-01-02")]
+			ratio := func(v float64) string {
+				if !ok || vd == 0 {
+					return "n/a"
+				}
+				return fmt.Sprintf("%.4f", v/vd)
+			}
+			vds := "missing"
+			if ok {
+				vds = fmt.Sprintf("%.0f", vd)
+			}
+			fmt.Printf("%-4s %-10s %6d %6d %6d %14.0f %14.0f %14.0f %14s %9s %9s %9s %s\n", sym, d.Format("2006-01-02"), nReg, nExt, nAll, vReg, vExt, vAll, vds, ratio(vReg), ratio(vExt), ratio(vAll), cov)
+		}
+	}
+	fmt.Printf("run_end_utc=%s attempts=%d cap_hit=%v\n", time.Now().UTC().Format(time.RFC3339), attempts, capHit)
 }

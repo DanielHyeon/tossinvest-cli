@@ -1,0 +1,67 @@
+# a233 ONEQ 1분봉 거래량 합 vs 일봉 거래량 대조 — 공식 Open API GET /api/v1/candles 만(읽기 전용). 시크릿 · 계좌 값 없음(공개 시세).
+# 질문: ONEQ 정규장 분봉 누락(minute-coverage-2026-12-07.txt run 2)이 "체결 없음"인가 "피드 공백"인가.
+# 방법(리뷰어 제안): ET 날짜별 1분봉 거래량 합을 같은 API 의 1d 봉 거래량과 비교. 1% 안 → 진짜 무체결 분, 크게 모자람 → 피드 불완전.
+#   AAPL 은 보정 대조군: AAPL 의 V_reg/V_day 또는 V_all/V_day 가 ≈1.00 이어야 방법이 보정됐다고 봄.
+# 정의(닫는 시각 이름표 기준, 반열린 구간 (a, b], ET = America/New_York, 해당 주 EST = UTC-5):
+#   V_reg = (09:30, 16:00] ET 봉 거래량 합   V_ext = (04:00, 20:00] ET   V_all = (00:00, 24:00] ET (그 ET 날짜 전체, 야간 포함)
+#   V_day = 1d 봉 volume(adjusted=false). 1d 봉 timestamp 는 그 ET 날짜의 00:00 EST(= 같은 날 14:00+09:00 KST) 를 담음 — 아래 원문 줄.
+#   n_* = 각 구간 봉 개수. 분봉은 ET 2026-12-05 00:00 이하 닫는 시각부터 ET 2026-11-30 00:00 이전까지 before 페이지로 거슬러 읽음(중복 이름표 0).
+#   coverage=complete 는 가장 오래된 받은 봉이 그 날 ET 00:00 이전이라는 뜻(누락 판정 아님).
+# 세션: US 2026-11-30(월)~12-04(금), run 2 와 같은 5일.
+# worktree HEAD(실행 시): 2b50811e6 (하네스 변경은 이 커밋에 포함)
+# 시장 상태 확인: 2026-12-07 월 04:32:12 KST / 2026-12-06 일 14:32:12 EST — KR · US 정규장 모두 닫힘
+# a184 timer 다음 실행: Mon 2026-12-07 09:40:00 KST tossos-a184-signal.timer; Mon 2026-12-07 16:30:00 KST tossos-a184-evaluate.timer
+# 토큰 캐시 mtime(전, stat 만):
+#   /home/daniel/.config/tossctl-a184/openapi-token.json 902 2026-12-07 04:23:00.637352835 +0900
+#   /home/daniel/.config/tossctl/openapi-token.json 897 2026-12-06 21:26:33.603670725 +0900
+#   /home/daniel/.cache/tossctl/openapi-token.json 904 2026-10-19 09:55:18.866741876 +0900
+# 명령: go run openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/minute_coverage.go --config-dir $HOME/.config/tossctl-a184 --volume-reconcile
+# 호출 상한: 하네스 정지선 58 시도(사용자 상한 60). attempts 는 HTTP 시도 수(관측자 계수, 재시도 포함).
+
+run_start_utc=2026-12-06T19:32:16Z cap=58
+ONEQ 1d timestamp=2026-11-24T14:00:00+09:00 ET=2026-11-24 00:00 EST vol=555157
+ONEQ 1d timestamp=2026-11-25T14:00:00+09:00 ET=2026-11-25 00:00 EST vol=721649
+ONEQ 1d timestamp=2026-11-27T14:00:00+09:00 ET=2026-11-27 00:00 EST vol=211017
+ONEQ 1d timestamp=2026-11-30T14:00:00+09:00 ET=2026-11-30 00:00 EST vol=614854
+ONEQ 1d timestamp=2026-12-01T14:00:00+09:00 ET=2026-12-01 00:00 EST vol=398074
+ONEQ 1d timestamp=2026-12-02T14:00:00+09:00 ET=2026-12-02 00:00 EST vol=221229
+ONEQ 1d timestamp=2026-12-03T14:00:00+09:00 ET=2026-12-03 00:00 EST vol=366815
+ONEQ 1d timestamp=2026-12-04T14:00:00+09:00 ET=2026-12-04 00:00 EST vol=602477
+ONEQ 1m pages=3 unique_bars=600 duplicate_labels=0 oldest=2026-11-27 11:31 EST attempts_so_far=4
+sym  ET_date     n_reg  n_ext  n_all          V_reg          V_ext          V_all          V_day   reg/day   ext/day   all/day coverage
+ONEQ 2026-11-30    111    123    126         192203         192658         192867         614854    0.3126    0.3133    0.3137 complete
+ONEQ 2026-12-01    113    120    123         165421         165740         165776         398074    0.4156    0.4164    0.4164 complete
+ONEQ 2026-12-02     87     93     94          90940          92147          92155         221229    0.4111    0.4165    0.4166 complete
+ONEQ 2026-12-03     89    101    102         154917         156180         156181         366815    0.4223    0.4258    0.4258 complete
+ONEQ 2026-12-04     93    107    107         238823         239461         239461         602477    0.3964    0.3975    0.3975 complete
+AAPL 1d timestamp=2026-11-24T14:00:00+09:00 ET=2026-11-24 00:00 EST vol=41270446
+AAPL 1d timestamp=2026-11-25T14:00:00+09:00 ET=2026-11-25 00:00 EST vol=54285255
+AAPL 1d timestamp=2026-11-27T14:00:00+09:00 ET=2026-11-27 00:00 EST vol=22683910
+AAPL 1d timestamp=2026-11-30T14:00:00+09:00 ET=2026-11-30 00:00 EST vol=62214861
+AAPL 1d timestamp=2026-12-01T14:00:00+09:00 ET=2026-12-01 00:00 EST vol=38480745
+AAPL 1d timestamp=2026-12-02T14:00:00+09:00 ET=2026-12-02 00:00 EST vol=30797279
+AAPL 1d timestamp=2026-12-03T14:00:00+09:00 ET=2026-12-03 00:00 EST vol=33543945
+AAPL 1d timestamp=2026-12-04T14:00:00+09:00 ET=2026-12-04 00:00 EST vol=34402411
+AAPL 1m pages=33 unique_bars=6600 duplicate_labels=0 oldest=2026-11-29 22:27 EST attempts_so_far=38
+sym  ET_date     n_reg  n_ext  n_all          V_reg          V_ext          V_all          V_day   reg/day   ext/day   all/day coverage
+AAPL 2026-11-30    390    926   1370       25981556       55603771       55664813       62214861    0.4176    0.8937    0.8947 complete
+AAPL 2026-12-01    390    929   1357       19824881       35122190       35190758       38480745    0.5152    0.9127    0.9145 complete
+AAPL 2026-12-02    390    908   1295       17135413       24615685       24651964       30797279    0.5564    0.7993    0.8005 complete
+AAPL 2026-12-03    390    897   1349       25639127       34712998       34823314       33543945    0.7643    1.0349    1.0381 complete
+AAPL 2026-12-04    390    922   1146       22795425       28326432       28375434       34402411    0.6626    0.8234    0.8248 complete
+run_end_utc=2026-12-06T19:32:35Z attempts=38 cap_hit=false
+rc=0 elapsed_wall_s=19.036693118 
+stderr: 0 bytes
+# 토큰 캐시 mtime(후, stat 만):
+#   /home/daniel/.config/tossctl-a184/openapi-token.json 902 2026-12-07 04:23:00.637352835 +0900
+#   /home/daniel/.config/tossctl/openapi-token.json 897 2026-12-06 21:26:33.603670725 +0900
+#   /home/daniel/.cache/tossctl/openapi-token.json 904 2026-10-19 09:55:18.866741876 +0900
+#   (세 파일 모두 전과 같음 — 토큰 갱신 · 새 캐시 없음)
+# 호출 수: 38 시도(1d 2 + ONEQ 1m 3쪽 + AAPL 1m 33쪽), cap_hit=false. wall 19.0 s(go run 빌드 포함).
+
+# 1% 규칙 대조(숫자만):
+#   AAPL(대조군): V_reg/V_day 0.4176~0.7643, V_all/V_day 0.8005~1.0381 — 5일 중 어느 날도 어느 합도 1.00±0.01 안에 들지 않음 → 보정 미성립.
+#   ONEQ: V_reg/V_day 0.3126~0.4223, V_all/V_day 0.3137~0.4258 — 5일 모두 1% 규칙 밖.
+#   ONEQ n_reg(111,113,87,89,93)는 run 2 의 close-label returned 수와 같음.
+# 측정 못 한 것: 1d 봉 거래량이 어떤 창 · 어떤 체결 집합(통합 테이프 · 장 마감 경매 · 단주 등)을 세는지 — API 응답에 정의 없음.
+#   ET 날짜 외 다른 창(예: 전일 20:00~당일 20:00 ET, KST 날짜)은 이번 실행에서 합산하지 않음(봉 원문을 저장하지 않아 재호출 필요).
