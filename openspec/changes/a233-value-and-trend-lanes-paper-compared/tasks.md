@@ -6,14 +6,14 @@
 
 ## 1. 착수
 
-- [ ] 1.1 측정(`analysis/measurements/minute-coverage-2026-12-07.txt`) 결과로 design D2(config dir·토큰 캐시)·D4(US 진입) 「측정 대기」를 채우고,
+- [x] 1.1 측정(`analysis/measurements/minute-coverage-2026-12-07.txt`) 결과로 design D2(config dir·토큰 캐시)·D4(US 진입) 「측정 대기」를 채우고,
       사람에게 design 과 측정값을 보여 D10 기본값 5개와 US 진입 방식을 확정받는다.
-- [ ] 1.2 Manager freeze 리뷰(light, 최대 2라운드)를 `review.md` 에 기록한다. `base-commit.txt` 를 고정한다.
+- [x] 1.2 Manager freeze 리뷰(light, 최대 2라운드)를 `review.md` 에 기록한다. `base-commit.txt` 를 고정한다.
 
 ## 2. 근거
 
 - [x] 2.1 `evaluateEvidence` AST(`analysis/ast-evidence/`)와 코드 사실 영수증 — proposal 의 분기 주장 근거.
-- [ ] 2.2 공식 API 범위 영수증과 측정 기록을 change 에 커밋한다(하네스는 `//go:build ignore`).
+- [x] 2.2 공식 API 범위 영수증과 측정 기록을 change 에 커밋한다(하네스는 `//go:build ignore`).
 
 ## 3. RED / GREEN (모듈별, 시험 먼저)
 
