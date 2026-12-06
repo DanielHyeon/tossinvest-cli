@@ -876,17 +876,32 @@ func TestPlaceBuyHoldReasons(t *testing.T) {
 		onlyEvent("averaging", log, EventHeld, "averaging_cash_floor")
 	})
 
-	t.Run("equity unavailable", func(t *testing.T) {
-		a := NewLedger().Accounts[0]
-		a.Positions = []Position{{Market: MarketKR, Symbol: "X", Sector: "C27", Qty: "10", AvgPrice: "1000.0000", Invested: "10000", LastBuyPrice: "1000", LastBuyQty: "10", Tranche: 1}}
-		log := DayLog{Trades: map[string][]Trade{}}
-		if _, err := a.placeBuy(c, entry, filled, ratio("1"), map[string]*big.Rat{}, offense, &log); err != nil {
-			t.Fatal(err)
+	t.Run("equity unavailable buys nothing", func(t *testing.T) {
+		// 사용자 4번 「미확정 상태에서는 신규 주문 금지」: 오류 없이 지나가는 남은 경로(placeBuy 의 equity_unavailable)에서
+		// 신규 · 레그 · 물타기 · 차수 매수가 모두 0 임을 고정함(평가 가격 없는 보유 종목 X).
+		for _, cs := range []struct {
+			name string
+			acct int
+			o    Order
+		}{
+			{"new entry", 0, entry},
+			{"A tranche 2", 0, Order{Market: MarketKR, Symbol: "X", Sector: "C27", Side: SideBuy, Kind: OrderEntry, Budget: "100000", Tranche: 2, SignalDate: "2026-02-24"}},
+			{"B leg 2", 1, Order{Market: MarketKR, Symbol: "X", Sector: "C27", Side: SideBuy, Kind: OrderLimit, Budget: "100000", Limit: "1270", Leg: 2, SignalDate: "2026-02-24"}},
+			{"B averaging", 1, Order{Market: MarketKR, Symbol: "X", Sector: "C27", Side: SideBuy, Kind: OrderLimit, Qty: "10", Limit: "1270", AveragingTranche: 1, SignalDate: "2026-02-24"}},
+		} {
+			a := NewLedger().Accounts[cs.acct]
+			a.Positions = []Position{{Market: MarketKR, Symbol: "X", Sector: "C27", Qty: "10", AvgPrice: "1000.0000", Invested: "10000", LastBuyPrice: "1000", LastBuyQty: "10", Tranche: 1,
+				Legs: 1, LastLegPrice: "1000", LastLegDate: "2026-02-18"}}
+			log := DayLog{Trades: map[string][]Trade{}}
+			bought, err := a.placeBuy(c, cs.o, filled, ratio("1"), map[string]*big.Rat{}, offense, &log)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if bought || len(log.Trades[a.ID]) != 0 || a.HoldCounts["KR:equity_unavailable"] != 1 {
+				t.Errorf("%s: bought %v trades %+v hold counts %v", cs.name, bought, log.Trades[a.ID], a.HoldCounts)
+			}
+			onlyEvent(cs.name, log, EventHeld, "equity_unavailable")
 		}
-		if len(log.Trades[AccountA]) != 0 || a.HoldCounts["KR:equity_unavailable"] != 1 {
-			t.Errorf("trades %+v hold counts %v", log.Trades[AccountA], a.HoldCounts)
-		}
-		onlyEvent("equity", log, EventHeld, "equity_unavailable")
 	})
 
 	t.Run("qty zero names the binding cap", func(t *testing.T) {

@@ -579,6 +579,19 @@ func TestSignalPhaseMissingHeldDailyIsHardError(t *testing.T) {
 	if len(out.Accounts) != 0 || out.Progress[MarketKR].LastJudged.Regime != "" {
 		t.Errorf("ledger returned on error: %+v", out.Progress)
 	}
+	// 사용자 4번 「미확정 상태에서는 신규 주문 금지」: 미확정 날의 반환 원장에는 주문이 0이고, 그 원장으로는 다음 날 체결 단계를 돌릴 수 없음(매수 체결 0).
+	orders := 0
+	for _, a := range out.Accounts {
+		orders += len(a.Orders)
+	}
+	if orders != 0 {
+		t.Errorf("unconfirmed day produced %d orders", orders)
+	}
+	next := in
+	next.Date = in.TradingDays[len(in.TradingDays)-1]
+	if _, _, err := FillPhase(out, next, fillsFor(MarketKR, next.Date, nil, map[string][]Bar{})); err == nil {
+		t.Errorf("fill phase ran on the ledger of an unconfirmed day")
+	}
 	for _, cs := range []struct {
 		name string
 		bars []DailyBar

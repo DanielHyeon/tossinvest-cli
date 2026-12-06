@@ -450,6 +450,15 @@ Manager 독립 검증(2026-12-07 06:0x KST, worktree `a233-lot2` 미커밋 트�
 - 변이(구현자 하네스 `lot1a-fillphase-mutate.py`, 무변이 대조군 전후 GREEN): mxM1 체결 가드 삭제 · mxM2 신호 가드 삭제 · mxM3 체결 가드가 보유만(대기 주문 제외) · mxM4 신호 가드를 후보까지 넓힘 → **4/4 CAUGHT**(M4 는 `TestSignalPhaseMissingCandidateDailyIsNotAnError` 가 잡음). 하네스 합계 CAUGHT 69 · RETIRED 1 · SURVIVED 0 · INVALID 0.
   신호 단계 「보유만」 변이는 넣지 않음 — 체결 단계 뒤 원장의 주문은 보유 종목의 이월 시가 매도뿐이라(매수는 이월 없음) 보유 ∪ 주문 = 보유, 동등 변이.
 - gstack 리뷰: 생략(작은 수리 — Manager 지시 「다시 안 돌려도 된다」).
+- 실제 커밋: `d382634b4`(push 됨).
+
+### 16.2 후속 A — 사용자 넷째 답 4번 「미확정 상태에서는 신규 주문 금지(축소를 잃는 것보다 없는 데이터로 사는 게 나쁨)」
+
+16.1 수리(하드 오류 → 원장 미전진)가 이 조건을 만족함을 시험 이름으로 고정함(생산 코드 변경 0).
+- `TestSignalPhaseMissingHeldDailyIsHardError`: 보유 종목 일봉 없음 → 반환 원장의 주문 0, 그 원장으로 다음 날 `FillPhase` 가 돌지 못함(오류 — 매수 체결 0).
+- 오류 없이 지나가는 남은 경로는 `placeBuy` 의 `held equity_unavailable` 하나(체결 단계 안에서는 `fillMarks` 가드로 닿지 않고 단위 시험만 닿음).
+  `TestPlaceBuyHoldReasons/equity_unavailable_buys_nothing` 이 그 경로에서 신규 진입 · A 차수 2 · B 레그 2 · B 물타기 넷 모두 매수 0 · `held equity_unavailable` 임을 고정함.
+- 외부 리뷰: 사용자 6번 「이번 로트는 변이로 갈음 수용, archive · main 병합 전에는 1회 필수」 — 16.1 · 16.2 · 16.3 은 gstack · Codex 없이 변이로 갈음함. **병합 전 외부 리뷰 1회가 남음.**
 
 ## 17. 공시 응답 표본(tasks 3.9.1) — Manager 독립 검증(2026-12-07)
 
