@@ -1,0 +1,60 @@
+# a233 tasks 3.7 RED (로트 2a) — 껍데기 구현(영값 반환), 시험 먼저
+# HEAD(커밋 전): 0cb00e80f  시각: 2026-12-07T05:38:21+09:00
+# 명령: rtk proxy go test -count=1 -v -run '^TestForm4' ./tools/a233-lane-paper-compare/...
+# 주: TestForm4NotInDecisionInputs 는 구조 시험이라 껍데기에서도 통과함(RED 신호 아님)
+
+=== RUN   TestForm4ClusterTable
+=== RUN   TestForm4ClusterTable/third_officer
+    form4_test.go:53: result = {Symbol: Status: Reason: Cluster:<nil> Reporters:[] WindowStart: WindowEnd:}, want cluster true
+=== RUN   TestForm4ClusterTable/same_reporter_again
+    form4_test.go:53: result = {Symbol: Status: Reason: Cluster:<nil> Reporters:[] WindowStart: WindowEnd:}, want cluster false
+=== RUN   TestForm4ClusterTable/code_A
+    form4_test.go:53: result = {Symbol: Status: Reason: Cluster:<nil> Reporters:[] WindowStart: WindowEnd:}, want cluster false
+=== RUN   TestForm4ClusterTable/code_M
+    form4_test.go:53: result = {Symbol: Status: Reason: Cluster:<nil> Reporters:[] WindowStart: WindowEnd:}, want cluster false
+=== RUN   TestForm4ClusterTable/code_F
+    form4_test.go:53: result = {Symbol: Status: Reason: Cluster:<nil> Reporters:[] WindowStart: WindowEnd:}, want cluster false
+=== RUN   TestForm4ClusterTable/code_S
+    form4_test.go:53: result = {Symbol: Status: Reason: Cluster:<nil> Reporters:[] WindowStart: WindowEnd:}, want cluster false
+=== RUN   TestForm4ClusterTable/lowercase_p
+    form4_test.go:53: result = {Symbol: Status: Reason: Cluster:<nil> Reporters:[] WindowStart: WindowEnd:}, want cluster false
+=== RUN   TestForm4ClusterTable/ten_percent_owner_only
+    form4_test.go:53: result = {Symbol: Status: Reason: Cluster:<nil> Reporters:[] WindowStart: WindowEnd:}, want cluster false
+=== RUN   TestForm4ClusterTable/ten_percent_owner_and_director
+    form4_test.go:53: result = {Symbol: Status: Reason: Cluster:<nil> Reporters:[] WindowStart: WindowEnd:}, want cluster true
+=== RUN   TestForm4ClusterTable/no_relationship
+    form4_test.go:53: result = {Symbol: Status: Reason: Cluster:<nil> Reporters:[] WindowStart: WindowEnd:}, want cluster false
+=== RUN   TestForm4ClusterTable/day_30_(window_start)
+    form4_test.go:53: result = {Symbol: Status: Reason: Cluster:<nil> Reporters:[] WindowStart: WindowEnd:}, want cluster true
+=== RUN   TestForm4ClusterTable/day_31
+    form4_test.go:53: result = {Symbol: Status: Reason: Cluster:<nil> Reporters:[] WindowStart: WindowEnd:}, want cluster false
+=== NAME  TestForm4ClusterTable
+    form4_test.go:64: reporters = []
+--- FAIL: TestForm4ClusterTable (0.00s)
+    --- FAIL: TestForm4ClusterTable/third_officer (0.00s)
+    --- FAIL: TestForm4ClusterTable/same_reporter_again (0.00s)
+    --- FAIL: TestForm4ClusterTable/code_A (0.00s)
+    --- FAIL: TestForm4ClusterTable/code_M (0.00s)
+    --- FAIL: TestForm4ClusterTable/code_F (0.00s)
+    --- FAIL: TestForm4ClusterTable/code_S (0.00s)
+    --- FAIL: TestForm4ClusterTable/lowercase_p (0.00s)
+    --- FAIL: TestForm4ClusterTable/ten_percent_owner_only (0.00s)
+    --- FAIL: TestForm4ClusterTable/ten_percent_owner_and_director (0.00s)
+    --- FAIL: TestForm4ClusterTable/no_relationship (0.00s)
+    --- FAIL: TestForm4ClusterTable/day_30_(window_start) (0.00s)
+    --- FAIL: TestForm4ClusterTable/day_31 (0.00s)
+=== RUN   TestForm4UnavailableIsNotZero
+    form4_test.go:74: result = {Symbol: Status: Reason: Cluster:<nil> Reporters:[] WindowStart: WindowEnd:}
+--- FAIL: TestForm4UnavailableIsNotZero (0.00s)
+=== RUN   TestForm4RejectsBadInput
+    form4_test.go:96: bad as-of: accepted
+    form4_test.go:96: future date: accepted
+    form4_test.go:96: empty reporter: accepted
+    form4_test.go:96: bad date: accepted
+--- FAIL: TestForm4RejectsBadInput (0.00s)
+=== RUN   TestForm4NotInDecisionInputs
+--- PASS: TestForm4NotInDecisionInputs (0.00s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.003s
+FAIL
+# rc=1

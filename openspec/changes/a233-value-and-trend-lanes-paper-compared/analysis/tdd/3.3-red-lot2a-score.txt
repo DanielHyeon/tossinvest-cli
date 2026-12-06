@@ -1,0 +1,68 @@
+# a233 tasks 3.3 RED (로트 2a) — 껍데기 구현(영값 반환), 시험 먼저
+# HEAD(커밋 전): 0cb00e80f  시각: 2026-12-07T05:38:21+09:00
+# 명령: rtk proxy go test -count=1 -v -run '^TestScore' ./tools/a233-lane-paper-compare/...
+# 주: TestForm4NotInDecisionInputs 는 구조 시험이라 껍데기에서도 통과함(RED 신호 아님)
+
+=== RUN   TestScoreGrowthTable
+    score_test.go:32: growth {revCur:101 revPrev:100 oiCur:11 oiPrev:10 want:2} = -1, want 2
+    score_test.go:32: growth {revCur:101 revPrev:100 oiCur:9 oiPrev:10 want:1} = -1, want 1
+    score_test.go:32: growth {revCur:99 revPrev:100 oiCur:11 oiPrev:10 want:1} = -1, want 1
+    score_test.go:32: growth {revCur:99 revPrev:100 oiCur:9 oiPrev:10 want:0} = -1, want 0
+    score_test.go:32: growth {revCur:100 revPrev:100 oiCur:11 oiPrev:10 want:1} = -1, want 1
+    score_test.go:32: growth {revCur:100 revPrev:100 oiCur:10 oiPrev:10 want:0} = -1, want 0
+    score_test.go:32: growth {revCur:-5 revPrev:-10 oiCur:-1 oiPrev:-2 want:2} = -1, want 2
+--- FAIL: TestScoreGrowthTable (0.00s)
+=== RUN   TestScoreProfitabilityTable
+    score_test.go:55: profitability opm 0.20 roe "0.05" = -1, want 2
+    score_test.go:55: profitability opm 0.1999 roe "0.05" = -1, want 1
+    score_test.go:55: profitability opm 0.05 roe "0.15" = -1, want 2
+    score_test.go:55: profitability opm 0.05 roe "0.1499" = -1, want 1
+    score_test.go:55: profitability opm 0.10 roe "0.05" = -1, want 1
+    score_test.go:55: profitability opm 0.05 roe "0.10" = -1, want 1
+    score_test.go:55: profitability opm 0.0999 roe "0.0999" = -1, want 0
+    score_test.go:55: profitability opm 0.0999 roe "" = -1, want 0
+    score_test.go:55: profitability opm 0.20 roe "" = -1, want 2
+    score_test.go:55: profitability opm -0.5 roe "0.15" = -1, want 2
+--- FAIL: TestScoreProfitabilityTable (0.00s)
+=== RUN   TestScoreLeverageTable
+    score_test.go:69: leverage "0" = -1, want 2
+    score_test.go:69: leverage "1" = -1, want 2
+    score_test.go:69: leverage "1.0001" = -1, want 1
+    score_test.go:69: leverage "2" = -1, want 1
+    score_test.go:69: leverage "2.0001" = -1, want 0
+    score_test.go:69: leverage "" = -1, want 0
+--- FAIL: TestScoreLeverageTable (0.00s)
+=== RUN   TestScoreYieldTable
+    score_test.go:83: yield 0.02 = -1, want 2
+    score_test.go:83: yield 0.0201 = -1, want 2
+    score_test.go:83: yield 0.0199 = -1, want 1
+    score_test.go:83: yield 0.0001 = -1, want 1
+    score_test.go:83: yield 0 = -1, want 0
+--- FAIL: TestScoreYieldTable (0.00s)
+=== RUN   TestScoreEvaluateFull
+    score_test.go:114: items = 0, want 6 (항목 7 은 다른 로트)
+--- FAIL: TestScoreEvaluateFull (0.00s)
+=== RUN   TestScoreMissingIsNotZero
+=== RUN   TestScoreMissingIsNotZero/prior-year_quarter
+    score_test.go:173: items = 0
+=== RUN   TestScoreMissingIsNotZero/equity
+    score_test.go:173: items = 0
+=== RUN   TestScoreMissingIsNotZero/revenue_nonpositive
+    score_test.go:173: items = 0
+=== RUN   TestScoreMissingIsNotZero/liabilities
+    score_test.go:173: items = 0
+=== RUN   TestScoreMissingIsNotZero/dps
+    score_test.go:173: items = 0
+--- FAIL: TestScoreMissingIsNotZero (0.00s)
+    --- FAIL: TestScoreMissingIsNotZero/prior-year_quarter (0.00s)
+    --- FAIL: TestScoreMissingIsNotZero/equity (0.00s)
+    --- FAIL: TestScoreMissingIsNotZero/revenue_nonpositive (0.00s)
+    --- FAIL: TestScoreMissingIsNotZero/liabilities (0.00s)
+    --- FAIL: TestScoreMissingIsNotZero/dps (0.00s)
+=== RUN   TestScoreNonPositiveEquity
+    score_test.go:195: items = 0
+--- FAIL: TestScoreNonPositiveEquity (0.00s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.002s
+FAIL
+# rc=1

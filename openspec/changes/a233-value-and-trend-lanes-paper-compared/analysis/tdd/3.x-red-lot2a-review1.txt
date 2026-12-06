@@ -1,0 +1,150 @@
+# a233 로트 2a — gstack 리뷰 1회차 지적의 회귀 시험 RED(수리 전 코드)
+# HEAD(커밋 전): 0cb00e80f  시각: 2026-12-07T05:51:06+09:00
+# 명령: rtk proxy go test -count=1 -v ./tools/a233-lane-paper-compare/...
+# 기대 RED: EarnNotHeldReasonRejectsBrokenRecord(fail-open), bps nonpositive with net income missing(ROE 순서), empty industry peer count. 나머지 추가 행은 구멍 메우기라 통과가 정상.
+
+=== RUN   TestEarnWindowEdges
+=== RUN   TestEarnWindowEdges/trading-day_estimate
+=== RUN   TestEarnWindowEdges/weekend_estimate
+=== RUN   TestEarnWindowEdges/holiday_inside_window
+=== RUN   TestEarnNotHeldReasonBoundaries
+=== RUN   TestEarnActualAndEstimateError
+=== RUN   TestEarnPriorYearMissingHolds
+=== RUN   TestEarnNotHeldReasonRejectsBrokenRecord
+    earnings_test.go:114: zero record: "" accepted
+    earnings_test.go:114: no window start: "" accepted
+    earnings_test.go:114: no window end: "" accepted
+    earnings_test.go:114: unknown status: "" accepted
+--- FAIL: TestEarnNotHeldReasonRejectsBrokenRecord (0.00s)
+=== RUN   TestEarnRejectsBadInput
+=== RUN   TestFinBasePasses
+=== RUN   TestFinBoundaryTable
+=== RUN   TestFinBoundaryTable/operating_income_-1
+=== RUN   TestFinBoundaryTable/operating_income_0
+=== RUN   TestFinBoundaryTable/net_income_-1
+=== RUN   TestFinBoundaryTable/equity_below_paid-in
+=== RUN   TestFinBoundaryTable/equity_equals_paid-in
+=== RUN   TestFinBoundaryTable/roe_14.99
+=== RUN   TestFinBoundaryTable/roe_15.00
+=== RUN   TestFinBoundaryTable/roe_15.01
+=== RUN   TestFinBoundaryTable/bps_nonpositive
+=== RUN   TestFinBoundaryTable/manufacturing_100
+=== RUN   TestFinBoundaryTable/manufacturing_100.01
+=== RUN   TestFinBoundaryTable/construction_600
+=== RUN   TestFinBoundaryTable/construction_600.01
+=== RUN   TestFinBoundaryTable/wholesale_equals_average
+=== RUN   TestFinBoundaryTable/wholesale_above_average
+=== RUN   TestFinBoundaryTable/manufacturing_above_average_under_cap
+=== RUN   TestFinBoundaryTable/quick_66.99
+=== RUN   TestFinBoundaryTable/quick_67
+=== RUN   TestFinBoundaryTable/cb_same_day
+=== RUN   TestFinBoundaryTable/cb_exactly_12_months
+=== RUN   TestFinBoundaryTable/cb_12_months_+_1_day
+=== RUN   TestFinBoundaryTable/cb_unchecked
+=== RUN   TestFinBoundaryTable/cb_unchecked_with_in-window_filing
+=== RUN   TestFinBoundaryTable/bps_zero
+=== RUN   TestFinBoundaryTable/bps_nonpositive_with_net_income_missing
+    finfilter_test.go:179: status "hold" reasons [], want "exclude" [bps_nonpositive]
+=== RUN   TestFinBoundaryTable/total_equity_zero
+=== RUN   TestFinBoundaryTable/total_equity_negative
+=== RUN   TestFinBoundaryTable/current_liabilities_zero
+=== RUN   TestFinBoundaryTable/current_liabilities_negative
+=== RUN   TestFinBoundaryTable/current_assets_missing
+=== RUN   TestFinBoundaryTable/missing_plus_exclusion
+=== RUN   TestFinBoundaryTable/quarter_report_missing
+=== RUN   TestFinBoundaryTable/industry_code_missing
+=== RUN   TestFinBoundaryTable/peers_4
+--- FAIL: TestFinBoundaryTable (0.00s)
+    --- FAIL: TestFinBoundaryTable/bps_nonpositive_with_net_income_missing (0.00s)
+=== RUN   TestFinHoldReasons
+=== RUN   TestFinHoldReasons/peers_4
+=== RUN   TestFinHoldReasons/other_industry_peer_not_counted
+=== RUN   TestFinHoldReasons/peer_without_equity_not_counted
+=== RUN   TestFinHoldReasons/peer_with_nonpositive_equity_not_counted
+=== RUN   TestFinHoldReasons/industry_code_missing_(a)
+=== RUN   TestFinHoldReasons/industry_code_missing_(b)
+=== RUN   TestFinHoldReasons/cb_unchecked
+=== RUN   TestFinHoldReasons/quick_input
+=== RUN   TestFinHoldReasons/ttm_input
+=== RUN   TestFinHoldReasons/roe_input
+=== RUN   TestFinHoldReasons/capital_input
+=== RUN   TestFinHoldReasons/debt_input
+=== RUN   TestFinIndustryAverageIsMeanOfCountedPeers
+    finfilter_test.go:262: empty industry: peers 5 avg "", want 0 ""
+--- FAIL: TestFinIndustryAverageIsMeanOfCountedPeers (0.00s)
+=== RUN   TestFinReasonsOnNonPositiveRows
+=== RUN   TestFinRejectsBadInput
+=== RUN   TestFinKSICSections
+=== RUN   TestForm4ClusterTable
+=== RUN   TestForm4ClusterTable/third_officer
+=== RUN   TestForm4ClusterTable/same_reporter_again
+=== RUN   TestForm4ClusterTable/code_A
+=== RUN   TestForm4ClusterTable/code_M
+=== RUN   TestForm4ClusterTable/code_F
+=== RUN   TestForm4ClusterTable/code_S
+=== RUN   TestForm4ClusterTable/lowercase_p
+=== RUN   TestForm4ClusterTable/ten_percent_owner_only
+=== RUN   TestForm4ClusterTable/ten_percent_owner_and_director
+=== RUN   TestForm4ClusterTable/no_relationship
+=== RUN   TestForm4ClusterTable/day_30_(window_start)
+=== RUN   TestForm4ClusterTable/day_31
+=== RUN   TestForm4UnavailableIsNotZero
+=== RUN   TestForm4RejectsBadInput
+=== RUN   TestForm4NotInDecisionInputs
+=== RUN   TestExtendedHoursBarsDoNotChangePrices
+=== RUN   TestExtendedHoursBarsDoNotChangePrices/KR_stock
+=== RUN   TestExtendedHoursBarsDoNotChangePrices/KR_index_gap
+=== RUN   TestExtendedHoursBarsDoNotChangePrices/US_stock_2026-12-04
+=== RUN   TestExtendedHoursBarsDoNotChangePrices/US_ONEQ_gap_2026-12-04
+=== RUN   TestExtendedHoursBarsDoNotChangePrices/US_stock_2026-07-01
+=== RUN   TestExtendedHoursBarsDoNotChangePrices/US_ONEQ_gap_2026-07-01
+=== RUN   TestZeroVolumeBarsAreEmpty
+=== RUN   TestUSProxyGapOffsets
+=== RUN   TestEntryDayExitPrimitive
+=== RUN   TestReviewFollowUps
+=== RUN   TestDailyHistoryRecordsOldestAndFirstMA200Date
+=== RUN   TestDailyDateUsesMarketTimezone
+=== RUN   TestRegime199Versus200Bars
+=== RUN   TestRegimeRules
+=== RUN   TestDailyRejectsBadInput
+=== RUN   TestRegimeRejectsBadAsOfAndEmpty
+=== RUN   TestScoreGrowthTable
+=== RUN   TestScoreProfitabilityTable
+=== RUN   TestScoreLeverageTable
+=== RUN   TestScoreYieldTable
+=== RUN   TestScoreEvaluateFull
+=== RUN   TestScoreMissingIsNotZero
+=== RUN   TestScoreMissingIsNotZero/prior-year_quarter
+=== RUN   TestScoreMissingIsNotZero/equity
+=== RUN   TestScoreMissingIsNotZero/revenue_nonpositive
+=== RUN   TestScoreMissingIsNotZero/liabilities
+=== RUN   TestScoreMissingIsNotZero/dps
+=== RUN   TestScoreConfirmedZeroDividend
+=== RUN   TestScoreRejectsBadInput
+=== RUN   TestScoreNonPositiveEquity
+=== RUN   TestRegularSessionBoundaryTable
+=== RUN   TestRegularBarsOnMeasuredKREdges
+=== RUN   TestRegularBarsRejectsBadInput
+=== RUN   TestValFairValueGoldenAndFloor
+=== RUN   TestValFairValueGoldenAndFloor/quick_golden
+=== RUN   TestValFairValueGoldenAndFloor/precise_exact
+=== RUN   TestValFairValueGoldenAndFloor/precise_floor
+=== RUN   TestValFairValueGoldenAndFloor/precise_negative_floor
+=== RUN   TestValFairValueGoldenAndFloor/quick_floor
+=== RUN   TestValDecideBoundaries
+=== RUN   TestValTTMQuarterReversal
+=== RUN   TestValTTMOtherQuarters
+=== RUN   TestValMissingIsHoldNotZero
+=== RUN   TestValMissingIsHoldNotZero/quarter_report_absent
+=== RUN   TestValMissingIsHoldNotZero/item_absent
+=== RUN   TestValMissingIsHoldNotZero/equity_absent
+=== RUN   TestValMissingIsHoldNotZero/shares_absent
+=== RUN   TestValMissingIsHoldNotZero/dps_absent
+=== RUN   TestValConfirmedZeroDividend
+=== RUN   TestValRejectsBadInput
+=== RUN   TestValSignedCumulative
+=== RUN   TestValValidateRecordModel
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.081s
+FAIL
+# rc=1

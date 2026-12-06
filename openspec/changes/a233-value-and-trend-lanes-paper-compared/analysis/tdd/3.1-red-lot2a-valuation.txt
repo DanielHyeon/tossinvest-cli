@@ -1,0 +1,79 @@
+# a233 tasks 3.1 RED (로트 2a) — 껍데기 구현(영값 반환), 시험 먼저
+# HEAD(커밋 전): 0cb00e80f  시각: 2026-12-07T05:38:34+09:00
+# 명령: rtk proxy go test -count=1 -v -run '^TestVal' ./tools/a233-lane-paper-compare/...
+
+=== RUN   TestValFairValueGoldenAndFloor
+=== RUN   TestValFairValueGoldenAndFloor/quick_golden
+    valuation_test.go:115: fair value = <nil>, want 20893
+=== RUN   TestValFairValueGoldenAndFloor/precise_exact
+    valuation_test.go:115: fair value = <nil>, want 9360
+=== RUN   TestValFairValueGoldenAndFloor/precise_floor
+    valuation_test.go:115: fair value = <nil>, want 8
+=== RUN   TestValFairValueGoldenAndFloor/precise_negative_floor
+    valuation_test.go:115: fair value = <nil>, want -5
+=== RUN   TestValFairValueGoldenAndFloor/quick_floor
+    valuation_test.go:115: fair value = <nil>, want 2
+=== NAME  TestValFairValueGoldenAndFloor
+    valuation_test.go:120: unknown model accepted
+--- FAIL: TestValFairValueGoldenAndFloor (0.00s)
+    --- FAIL: TestValFairValueGoldenAndFloor/quick_golden (0.00s)
+    --- FAIL: TestValFairValueGoldenAndFloor/precise_exact (0.00s)
+    --- FAIL: TestValFairValueGoldenAndFloor/precise_floor (0.00s)
+    --- FAIL: TestValFairValueGoldenAndFloor/precise_negative_floor (0.00s)
+    --- FAIL: TestValFairValueGoldenAndFloor/quick_floor (0.00s)
+=== RUN   TestValDecideBoundaries
+    valuation_test.go:141: fair 15001: upside <nil> decision "", want 15001/10000 "buy_candidate"
+    valuation_test.go:141: fair 15000: upside <nil> decision "", want 1/2 "buy_candidate"
+    valuation_test.go:141: fair 14999: upside <nil> decision "", want 4999/10000 "ready"
+    valuation_test.go:141: fair 13000: upside <nil> decision "", want 3/10 "ready"
+    valuation_test.go:141: fair 12999: upside <nil> decision "", want 2999/10000 "none"
+    valuation_test.go:141: fair 9000: upside <nil> decision "", want -1/10 "none"
+--- FAIL: TestValDecideBoundaries (0.00s)
+=== RUN   TestValTTMQuarterReversal
+    valuation_test.go:152: records = 0, want 2
+--- FAIL: TestValTTMQuarterReversal (0.00s)
+=== RUN   TestValTTMOtherQuarters
+    valuation_test.go:202: 2026 Q1: []
+    valuation_test.go:202: 2026 Q2: []
+    valuation_test.go:202: 2025 Q4: []
+--- FAIL: TestValTTMOtherQuarters (0.00s)
+=== RUN   TestValMissingIsHoldNotZero
+=== RUN   TestValMissingIsHoldNotZero/quarter_report_absent
+    valuation_test.go:234: records = 0
+=== RUN   TestValMissingIsHoldNotZero/item_absent
+    valuation_test.go:234: records = 0
+=== RUN   TestValMissingIsHoldNotZero/equity_absent
+    valuation_test.go:234: records = 0
+=== RUN   TestValMissingIsHoldNotZero/shares_absent
+    valuation_test.go:234: records = 0
+=== RUN   TestValMissingIsHoldNotZero/dps_absent
+    valuation_test.go:234: records = 0
+--- FAIL: TestValMissingIsHoldNotZero (0.00s)
+    --- FAIL: TestValMissingIsHoldNotZero/quarter_report_absent (0.00s)
+    --- FAIL: TestValMissingIsHoldNotZero/item_absent (0.00s)
+    --- FAIL: TestValMissingIsHoldNotZero/equity_absent (0.00s)
+    --- FAIL: TestValMissingIsHoldNotZero/shares_absent (0.00s)
+    --- FAIL: TestValMissingIsHoldNotZero/dps_absent (0.00s)
+=== RUN   TestValRejectsBadInput
+    valuation_test.go:267: zero shares: accepted
+    valuation_test.go:267: zero price: accepted
+    valuation_test.go:267: bad dps: accepted
+    valuation_test.go:267: quarter 0: accepted
+    valuation_test.go:267: quarter 5: accepted
+    valuation_test.go:267: duplicate report: accepted
+    valuation_test.go:267: unknown kind: accepted
+    valuation_test.go:267: bad value: accepted
+--- FAIL: TestValRejectsBadInput (0.00s)
+=== RUN   TestValSignedCumulative
+    valuation_test.go:283: records = [], want EPS 38
+--- FAIL: TestValSignedCumulative (0.00s)
+=== RUN   TestValValidateRecordModel
+    valuation_test.go:296: model "": err <nil>, want unknown_valuation_model
+    valuation_test.go:296: model "laneB-precise-v2": err <nil>, want unknown_valuation_model
+    valuation_test.go:296: model "LANEB-PRECISE-V1": err <nil>, want unknown_valuation_model
+    valuation_test.go:296: model "laneB-precise-v1 ": err <nil>, want unknown_valuation_model
+--- FAIL: TestValValidateRecordModel (0.00s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.003s
+FAIL
+# rc=1

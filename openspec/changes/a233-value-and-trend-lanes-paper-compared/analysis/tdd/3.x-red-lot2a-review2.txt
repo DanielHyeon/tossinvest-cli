@@ -1,0 +1,12 @@
+# a233 로트 2a — gstack 리뷰 2회차 지적 2·3 의 회귀 시험 RED(수리 전 코드)
+# HEAD(커밋 전): 0cb00e80f  시각: 2026-12-07T05:55:53+09:00
+# 명령: rtk proxy go test -count=1 -v -run '^Test(Earn|Fin)' ./tools/a233-lane-paper-compare/...
+
+    earnings_test.go:115: inverted window: "" accepted
+--- FAIL: TestEarnNotHeldReasonRejectsBrokenRecord (0.00s)
+    finfilter_test.go:183: status "exclude" reasons [capital_impaired], want "exclude" [capital_impaired total_equity_nonpositive total_equity_nonpositive]
+--- FAIL: TestFinBoundaryTable (0.00s)
+    --- FAIL: TestFinBoundaryTable/total_equity_negative_with_liabilities_missing (0.00s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.010s
+FAIL

@@ -1,0 +1,39 @@
+# a233 tasks 3.7 GREEN (로트 2a)
+# HEAD(커밋 전): 0cb00e80f  시각: 2026-12-07T05:41:36+09:00
+# 명령: rtk proxy go test -count=1 -v -run '^TestForm4' ./tools/a233-lane-paper-compare/...
+
+=== RUN   TestForm4ClusterTable
+=== RUN   TestForm4ClusterTable/third_officer
+=== RUN   TestForm4ClusterTable/same_reporter_again
+=== RUN   TestForm4ClusterTable/code_A
+=== RUN   TestForm4ClusterTable/code_M
+=== RUN   TestForm4ClusterTable/code_F
+=== RUN   TestForm4ClusterTable/code_S
+=== RUN   TestForm4ClusterTable/lowercase_p
+=== RUN   TestForm4ClusterTable/ten_percent_owner_only
+=== RUN   TestForm4ClusterTable/ten_percent_owner_and_director
+=== RUN   TestForm4ClusterTable/no_relationship
+=== RUN   TestForm4ClusterTable/day_30_(window_start)
+=== RUN   TestForm4ClusterTable/day_31
+--- PASS: TestForm4ClusterTable (0.00s)
+    --- PASS: TestForm4ClusterTable/third_officer (0.00s)
+    --- PASS: TestForm4ClusterTable/same_reporter_again (0.00s)
+    --- PASS: TestForm4ClusterTable/code_A (0.00s)
+    --- PASS: TestForm4ClusterTable/code_M (0.00s)
+    --- PASS: TestForm4ClusterTable/code_F (0.00s)
+    --- PASS: TestForm4ClusterTable/code_S (0.00s)
+    --- PASS: TestForm4ClusterTable/lowercase_p (0.00s)
+    --- PASS: TestForm4ClusterTable/ten_percent_owner_only (0.00s)
+    --- PASS: TestForm4ClusterTable/ten_percent_owner_and_director (0.00s)
+    --- PASS: TestForm4ClusterTable/no_relationship (0.00s)
+    --- PASS: TestForm4ClusterTable/day_30_(window_start) (0.00s)
+    --- PASS: TestForm4ClusterTable/day_31 (0.00s)
+=== RUN   TestForm4UnavailableIsNotZero
+--- PASS: TestForm4UnavailableIsNotZero (0.00s)
+=== RUN   TestForm4RejectsBadInput
+--- PASS: TestForm4RejectsBadInput (0.00s)
+=== RUN   TestForm4NotInDecisionInputs
+--- PASS: TestForm4NotInDecisionInputs (0.00s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.005s
+# rc=0
