@@ -1,0 +1,79 @@
+# a233 측정 B 후속 — 지수 일봉 출처 · 12-04 종목 종가 4건(+ 조건부 051910). 공식 Open API 시세 GET 만(읽기 전용). 시크릿 · 계좌 값 없음.
+# 사람 승인: 5 시도, 결론이 안 나면 +4 로 총 9 시도(Manager 전달). 이전 기록 kr-daily-source-2026-12-07.txt 는 고치지 않음.
+# 핵심 질문: KOSPI 지수 일봉 종가 = 정규장 15:30 봉 종가인가(국면 판정이 지수 일봉 종가를 씀). 그리고 12-04 종목 일봉 종가 = 20:00 봉 종가인가.
+# 하네스: analysis/harness/minute_coverage.go --kr-followup [--cache-only] (미커밋). 하드 캡 followCap = 9(이 실행 하나 기준, 이전 실행 수와 별개).
+#   캡은 "새 호출 시작" 기준이라 한 호출 안의 401 재시도는 막지 못함 — 401 · 429 가 한 번이라도 보이면 즉시 정지.
+#   2단계(051910 일봉 1 + before D+1 09:10 n200 최대 3쪽)는 1단계 종가 비교가 하나라도 F 일 때만 코드가 실행함.
+# worktree HEAD(실행 시): 246196a24
+# 명령: cd /home/daniel/tossos-work/a233 && go run openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/minute_coverage.go --config-dir $HOME/.config/tossctl-a184 --kr-followup > (파일)
+# 실행 시각: 2026-12-07 06:13:52 KST ~ 2026-12-07 06:13:54 KST, rc=0
+# 시도 수: 1단계 5(지수 일봉 1 + 종목 1분봉 4, 전부 HTTP 200) / 2단계 0(안 돌림) → 합계 5 / 상한 9. 401 · 429 · 전송 오류 0.
+# 대조에 쓴 기존 캐시(실호출 0): idx-KOSPI-1m-before-20261204T0941-n60 · …T1541-n30(측정 A), kr-<sym>-1d-before-latest-n12-adjfalse(측정 B).
+# 토큰 캐시 mtime(전, stat 만):
+#   2026-12-07 04:23:00.637352835 +0900 /home/daniel/.config/tossctl-a184/openapi-token.json
+#   2026-12-06 21:26:33.603670725 +0900 /home/daniel/.config/tossctl/openapi-token.json
+#   2026-10-19 09:55:18.866741876 +0900 /home/daniel/.cache/tossctl/openapi-token.json
+# 토큰 캐시 mtime(후):
+#   2026-12-07 04:23:00.637352835 +0900 /home/daniel/.config/tossctl-a184/openapi-token.json
+#   2026-12-06 21:26:33.603670725 +0900 /home/daniel/.config/tossctl/openapi-token.json
+#   2026-10-19 09:55:18.866741876 +0900 /home/daniel/.cache/tossctl/openapi-token.json
+#   (세 파일 모두 전과 같음 — 엔진 쪽 두 파일 변화 없음, a184 캐시도 갱신 없음)
+# stderr:
+#   run_start_utc=2026-12-06T21:13:52Z cap_this_run=9 cache_only=false
+#   cache MISS→LIVE idx-KOSPI-1d-before-latest-n12.json.gz attempts=1 statuses=[200]
+#   cache MISS→LIVE kr-005930-1m-before-20261204T2001-n200-adjfalse.json.gz attempts=1 statuses=[200]
+#   cache MISS→LIVE kr-000660-1m-before-20261204T2001-n200-adjfalse.json.gz attempts=1 statuses=[200]
+#   cache MISS→LIVE kr-035420-1m-before-20261204T2001-n200-adjfalse.json.gz attempts=1 statuses=[200]
+#   cache MISS→LIVE kr-005380-1m-before-20261204T2001-n200-adjfalse.json.gz attempts=1 statuses=[200]
+#   run_end_utc=2026-12-06T21:13:54Z attempts_this_run=5 halt=""
+#
+# == 표준 출력 원문(결정적)
+== 1단계 (1) KOSPI 지수 일봉 vs 지수 1분봉(측정 A 캐시)
+GET /api/v1/market-indicators/KOSPI/candles interval=1d count=12 before=(없음) error=<nil> body_bytes=1920
+result.nextBefore="2026-11-18T00:00:00.000+09:00"
+result.candles (원문, 응답 순서):
+  {"timestamp":"2026-12-04T00:00:00.000+09:00","openPrice":"5619.51","highPrice":"5682.55","lowPrice":"5226.87","closePrice":"5241.55","volume":"261714000"}
+  {"timestamp":"2026-12-03T00:00:00.000+09:00","openPrice":"5355.54","highPrice":"5548.02","lowPrice":"5351.82","closePrice":"5518.27","volume":"280400000"}
+  {"timestamp":"2026-12-02T00:00:00.000+09:00","openPrice":"5383.17","highPrice":"5461.1","lowPrice":"5307.91","closePrice":"5348.86","volume":"288742000"}
+  {"timestamp":"2026-12-01T00:00:00.000+09:00","openPrice":"5275.4","highPrice":"5393.06","lowPrice":"5220.55","closePrice":"5284.58","volume":"249028000"}
+  {"timestamp":"2026-11-30T00:00:00.000+09:00","openPrice":"5012.87","highPrice":"5221.17","lowPrice":"5012.87","closePrice":"5221.17","volume":"255468000"}
+  {"timestamp":"2026-11-27T00:00:00.000+09:00","openPrice":"4728.8","highPrice":"4922.94","lowPrice":"4682.43","closePrice":"4915.68","volume":"187629000"}
+  {"timestamp":"2026-11-26T00:00:00.000+09:00","openPrice":"4745.1","highPrice":"4817.77","lowPrice":"4704.65","closePrice":"4711.21","volume":"170996000"}
+  {"timestamp":"2026-11-25T00:00:00.000+09:00","openPrice":"4809","highPrice":"4823.36","lowPrice":"4672.55","closePrice":"4697.51","volume":"205391000"}
+  {"timestamp":"2026-11-24T00:00:00.000+09:00","openPrice":"4880.16","highPrice":"5065.74","lowPrice":"4880.16","closePrice":"5006.03","volume":"194134000"}
+  {"timestamp":"2026-11-23T00:00:00.000+09:00","openPrice":"4734.9","highPrice":"4759.88","lowPrice":"4586.8","closePrice":"4708.54","volume":"218577000"}
+  {"timestamp":"2026-11-20T00:00:00.000+09:00","openPrice":"4928.51","highPrice":"4971.31","lowPrice":"4831.69","closePrice":"4869.96","volume":"206729000"}
+  {"timestamp":"2026-11-19T00:00:00.000+09:00","openPrice":"5090.04","highPrice":"5137.89","lowPrice":"4963.61","closePrice":"5137.89","volume":"195695000"}
+KOSPI 2026-12-04 일봉.close=5241.55  15:30 1분봉.close=5241.55  같음=T
+KOSPI 2026-12-04 일봉.open=5619.51  09:01 1분봉.open=5619.51  같음=T
+KOSPI 2026-12-03 일봉.close=5518.27  15:30 1분봉.close=5518.27  같음=T
+
+== 1단계 (2) 12-04 종목 종가 vs 20:00 봉 · 마지막 체결 봉 (일봉은 측정 B 캐시 kr-<sym>-1d-before-latest-n12)
+005930 2026-12-04 C_day=190900 | 20:00 봉 raw=2026-12-04T20:00:00.000+09:00 C=190900 V=53094 | 마지막체결=190900(20:00 vol=53094) | C==20:00 T  C==마지막체결 T | 받은 쪽=12-04 16:41~12-04 20:00(200봉)
+000660 2026-12-04 C_day=1268000 | 20:00 봉 raw=2026-12-04T20:00:00.000+09:00 C=1268000 V=18975 | 마지막체결=1268000(20:00 vol=18975) | C==20:00 T  C==마지막체결 T | 받은 쪽=12-04 16:41~12-04 20:00(200봉)
+035420 2026-12-04 C_day=162600 | 20:00 봉 raw=2026-12-04T20:00:00.000+09:00 C=162600 V=484 | 마지막체결=162600(20:00 vol=484) | C==20:00 T  C==마지막체결 T | 받은 쪽=12-04 16:41~12-04 20:00(200봉)
+005380 2026-12-04 C_day=271000 | 20:00 봉 raw=2026-12-04T20:00:00.000+09:00 C=271000 V=812 | 마지막체결=271000(20:00 vol=812) | C==20:00 T  C==마지막체결 T | 받은 쪽=12-04 16:41~12-04 20:00(200봉)
+
+== 2단계(051910) 조건: 1단계 종가 어긋남=false
+2단계 안 돌림 — 불필요(1단계 종가 가설 전부 일치)
+
+# == 캐시 재실행(--cache-only, 2026-12-07 06:13:59 KST, rc=0): cache HIT 5 · MISS 0 → 시도 0.
+#   표준 출력 sha256: 실호출 c911210e5ba6fc55ddcc2374040bbb40a7eb624cf1a1a939b4c934fb437988a8 = 캐시 c911210e5ba6fc55ddcc2374040bbb40a7eb624cf1a1a939b4c934fb437988a8 (cmp 동일)
+# == 새로 저장한 원문 5 파일: bars/idx-KOSPI-1d-before-latest-n12.json.gz, bars/kr-{005930,000660,035420,005380}-1m-before-20261204T2001-n200-adjfalse.json.gz
+#   (bars/ 전체 92 파일, 압축 144297 B)
+#
+# == 판정(위 출력에서 읽음)
+# 1) KOSPI 지수 일봉: 종가 = 15:30 1분봉 종가 2/2(12-04 5241.55 = 5241.55, 12-03 5518.27 = 5518.27),
+#    시가 = 09:01 1분봉 시가 1/1(12-04 5619.51 = 5619.51). 지수 일봉 고가 5682.55 · 저가 5226.87(12-04)은 1분봉 전 구간을 안 받아 대조 안 함.
+#    → 표본 2일 기준 지수 일봉 O · C 는 정규장 09:01 봉 시가 · 15:30 봉 종가와 같음(종목 일봉이 NXT 08:01 · 20:00 에서 오는 것과 다름).
+# 2) 12-04 종목 4건: 일봉 종가 = 20:00 봉 종가 4/4, = 마지막 체결 봉 종가 4/4(마지막 체결 봉이 4건 모두 20:00 봉 — 둘을 가르지 못함).
+#    035420 12-04 C_day 162600 은 20:00 봉 종가 162600(거래량 484)과 같음 — 이전 기록의 「15:16 봉 종가에만 나타남」은 받은 창이 15:16~15:45 · 08:01~09:10 뿐이라서였고,
+#    20:00 봉으로 설명됨(15:16 봉 값과 같은 것은 우연 일치로 보임 — 추측).
+#    측정 B 와 합치면 KR 일봉 종가 == 20:00 봉 종가 40/40, 시가 == 08:01 봉 시가 40/40(4종목 × 10거래일).
+# 3) 2단계: 안 돌림 — 불필요(1단계 종가 가설 3 + 4 비교 전부 T, 어긋남 0).
+#
+# == 안 잰 것
+# - 051910(2단계 미실행이라 이번에도 없음).
+# - 지수 일봉 비교는 2일(12-03 · 12-04) · 시가 1일뿐. 다른 날짜, KOSDAQ, 지수 일봉 고가 · 저가 · 거래량(261,714,000 등)과 1분봉 합 대조.
+# - 08:01 이 아닌 첫 체결 · 20:00 이 아닌 마지막 체결인 날(표본에 없음) — 「첫/마지막 체결」 대 「08:01/20:00 고정 이름표」는 여전히 못 가름.
+# - 측정 B 모드(--kr-daily-source)의 누적 캡 90 은 이번 후속 5 시도가 kr- 캐시 파일로 더해져 이제 kr- 합 90 — 그 모드로 새 실호출은 더 안 됨(캐시 재실행은 됨).

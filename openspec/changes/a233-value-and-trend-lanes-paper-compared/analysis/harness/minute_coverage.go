@@ -6,13 +6,17 @@
 package main
 
 import (
+	"bytes"
+	"compress/gzip"
 	"context"
 	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
+	"io"
 	"math"
 	"os"
+	"path/filepath"
 	"sort"
 	"strconv"
 	"strings"
@@ -37,6 +41,14 @@ func main() {
 	dailyDepth := flag.Bool("daily-depth", false, "ONEQ(/candles 1d) · KOSPI(/market-indicators/KOSPI/candles 1d) 일봉 이력 깊이(상한 12 호출)")
 	volRecon := flag.Bool("volume-reconcile", false, "ONEQ · AAPL 1분봉 거래량 합 vs 일봉 거래량 대조(US 2026-11-30~12-04, 상한 58 시도)")
 	krRecon := flag.Bool("kr-volume-reconcile", false, "005930(12-02~04) · 000660(12-04) 1분봉 구간별 합 · OHLC vs 일봉 대조(NXT 섞임, 상한 24 시도)")
+	kospiShape := flag.Bool("kospi-1m-shape", false, "KOSPI 지수 1분봉(/market-indicators/KOSPI/candles 1m) 모양 — 2026-12-04 두 창(상한 2 시도)")
+	krSource := flag.Bool("kr-daily-source", false, "KR 일봉 시가 · 종가 출처 대조(종목 × 거래일, 상한 90 시도)")
+	krProbe := flag.Bool("kr-page-probe", false, "1분봉 쪽 크기 상한 확인: 005930 before 2026-12-04 15:45 count 1000 한 번(--kr-daily-source 상한에 포함)")
+	flag.BoolVar(&cacheOnly, "cache-only", false, "응답 캐시에 없으면 호출하지 않고 실패")
+	flag.StringVar(&cacheDir, "cache-dir", "openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/measurements/bars", "응답 원문 캐시 디렉터리")
+	symList := flag.String("symbols", "005930,000660,035420,005380", "--kr-daily-source 종목(쉼표)")
+	nDays := flag.Int("days", 10, "--kr-daily-source 거래일 수(2026-12-04 이하 최근)")
+	followup := flag.Bool("kr-followup", false, "후속: KOSPI 지수 일봉 vs 캐시된 지수 1분봉 + 12-04 종목 20:00 창 4건, 어긋나면 051910 조건부(이번 실행 하드 캡 9 시도)")
 	flag.Parse()
 	if *configDir == "" {
 		fail(errors.New("--config-dir 필수"))
@@ -81,6 +93,22 @@ func main() {
 	}
 	if *krRecon {
 		krVolumeReconcile(ctx, client)
+		return
+	}
+	if *kospiShape {
+		kospi1mShape(ctx, client)
+		return
+	}
+	if *krProbe {
+		krPageProbe(ctx, client)
+		return
+	}
+	if *followup {
+		krFollowup(ctx, client)
+		return
+	}
+	if *krSource {
+		krDailySource(ctx, client, strings.Split(*symList, ","), *nDays)
 		return
 	}
 	ny, _ := time.LoadLocation("America/New_York")
@@ -754,4 +782,937 @@ func last(s []string) string {
 		return "-"
 	}
 	return s[len(s)-1]
+}
+
+// ---------------------------------------------------------------------------
+// 응답 원문 캐시(--kospi-1m-shape · --kr-page-probe · --kr-daily-source 공용)
+// ---------------------------------------------------------------------------
+
+var (
+	cacheOnly bool
+	cacheDir  string
+	haltWhy   string // 401 · 429 · 상한 정지 사유 — 설정되면 이후 실호출 없음
+)
+
+// cacheReq 는 캐시 키가 되는 요청 파라미터 전부. 파일 이름은 이것에서만 유도함.
+type cacheReq struct {
+	Endpoint string `json:"endpoint"` // "candles" = /api/v1/candles, "indicator" = /api/v1/market-indicators/{sym}/candles
+	Symbol   string `json:"symbol"`
+	Interval string `json:"interval"`
+	Count    int    `json:"count"`
+	Before   string `json:"before"`
+	Adjusted *bool  `json:"adjusted,omitempty"`
+}
+
+// cacheEntry 는 마지막 HTTP 시도의 본문을 그대로(AttemptTrace.Body) 담음 — 파싱 전 원문.
+type cacheEntry struct {
+	Request   cacheReq        `json:"request"`
+	FetchedAt string          `json:"fetched_at_utc"`
+	Attempts  int             `json:"attempts"`
+	Statuses  []int           `json:"http_statuses"`
+	Error     string          `json:"error,omitempty"`
+	Body      json.RawMessage `json:"body,omitempty"`
+	BodyText  string          `json:"body_text,omitempty"` // JSON 이 아닌 본문일 때만
+}
+
+func cacheName(r cacheReq) string {
+	prefix := "kr"
+	if r.Endpoint == "indicator" {
+		prefix = "idx"
+	}
+	before := "latest"
+	if r.Before != "" {
+		t, err := time.Parse(time.RFC3339, r.Before)
+		if err != nil {
+			fail(fmt.Errorf("before 형식 오류 %q", r.Before))
+		}
+		seoul, _ := time.LoadLocation("Asia/Seoul")
+		before = t.In(seoul).Format("20060102T1504")
+	}
+	adj := ""
+	if r.Adjusted != nil {
+		adj = fmt.Sprintf("-adj%v", *r.Adjusted)
+	}
+	return fmt.Sprintf("%s-%s-%s-before-%s-n%d%s.json.gz", prefix, r.Symbol, r.Interval, before, r.Count, adj)
+}
+
+// liveSpent 는 prefix 캐시 파일에 기록된 실시도 수 합 — 상한을 실행 단위가 아니라 측정 단위(여러 실행 합)로 지키려는 것.
+func liveSpent(prefix string) int {
+	names, _ := filepath.Glob(filepath.Join(cacheDir, prefix+"*.json.gz"))
+	n := 0
+	for _, p := range names {
+		if e, err := readEntry(p); err == nil {
+			n += e.Attempts
+		} else {
+			fail(fmt.Errorf("캐시 파일 읽기 실패 %s: %w", p, err))
+		}
+	}
+	return n
+}
+
+func readEntry(path string) (cacheEntry, error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return cacheEntry{}, err
+	}
+	defer f.Close()
+	zr, err := gzip.NewReader(f)
+	if err != nil {
+		return cacheEntry{}, err
+	}
+	b, err := io.ReadAll(zr)
+	if err != nil {
+		return cacheEntry{}, err
+	}
+	var e cacheEntry
+	return e, json.Unmarshal(b, &e)
+}
+
+// cachedGet 은 캐시가 있으면 호출 0 으로 그 본문을, 없으면 실호출 1회 후 결과(오류 포함)를 캐시에 남김.
+// budget 은 이 실행에서 새 호출을 시작할 수 있는 시도 수 상한(호출 시작 전 attempts+1 <= budget).
+// 한 호출 안의 401 재시도(최대 +2 시도)는 막을 수 없으므로 B 는 호출자가 여유 2 를 빼서 넘기고, A(상한 2)는 여유 없이 넘김 — 401 이면 그 뒤 즉시 정지.
+func cachedGet(ctx context.Context, c *official.Client, r cacheReq, budget int) ([]byte, error) {
+	path := filepath.Join(cacheDir, cacheName(r))
+	if e, err := readEntry(path); err == nil {
+		fmt.Fprintf(os.Stderr, "cache HIT %s\n", filepath.Base(path))
+		body := []byte(e.Body)
+		if e.BodyText != "" {
+			body = []byte(e.BodyText)
+		}
+		halt(e.Statuses)
+		if e.Error != "" {
+			return body, errors.New(e.Error)
+		}
+		return body, nil
+	} else if !errors.Is(err, os.ErrNotExist) {
+		fail(fmt.Errorf("캐시 파일 손상 %s: %w", path, err))
+	}
+	if cacheOnly {
+		return nil, fmt.Errorf("cache miss %s (--cache-only)", filepath.Base(path))
+	}
+	if haltWhy != "" {
+		return nil, fmt.Errorf("정지됨: %s", haltWhy)
+	}
+	if attempts+1 > budget {
+		haltWhy = fmt.Sprintf("상한 도달(이번 실행 attempts=%d, 남은 몫=%d)", attempts, budget)
+		return nil, errors.New(haltWhy)
+	}
+	time.Sleep(400 * time.Millisecond) // 공유 쿼터 배려(최소 250ms 지시 이상)
+	var statuses []int
+	var last []byte
+	n := 0
+	pctx := official.WithAttemptObserver(ctx, func(t official.AttemptTrace) {
+		attempts++
+		n++
+		statuses = append(statuses, t.StatusCode)
+		last = t.Body
+	})
+	var err error
+	switch r.Endpoint {
+	case "candles":
+		_, err = c.Candles(pctx, r.Symbol, r.Interval, r.Count, r.Before, *r.Adjusted)
+	case "indicator":
+		_, err = c.MarketIndicatorCandles(pctx, r.Symbol, r.Interval, r.Count, r.Before)
+	default:
+		fail(fmt.Errorf("알 수 없는 endpoint %q", r.Endpoint))
+	}
+	e := cacheEntry{Request: r, FetchedAt: time.Now().UTC().Format(time.RFC3339Nano), Attempts: n, Statuses: statuses}
+	if err != nil {
+		e.Error = err.Error()
+	}
+	if json.Valid(last) {
+		e.Body = last
+	} else {
+		e.BodyText = string(last)
+	}
+	writeEntry(path, e)
+	fmt.Fprintf(os.Stderr, "cache MISS→LIVE %s attempts=%d statuses=%v\n", filepath.Base(path), n, statuses)
+	halt(statuses)
+	return last, err
+}
+
+// halt 는 401 · 429 가 한 번이라도 보이면 이후 실호출을 막음(사용자 안전 규칙 4).
+func halt(statuses []int) {
+	for _, s := range statuses {
+		if s == 401 || s == 429 {
+			haltWhy = fmt.Sprintf("HTTP %d 관측 — 즉시 정지", s)
+		}
+	}
+}
+
+// writeEntry 는 gzip 헤더 시각 0 · 이름 없음(기본값)으로 써서 같은 내용이면 같은 바이트가 되게 함.
+func writeEntry(path string, e cacheEntry) {
+	b, err := json.Marshal(e)
+	if err != nil {
+		fail(err)
+	}
+	var buf bytes.Buffer
+	zw := gzip.NewWriter(&buf)
+	if _, err := zw.Write(b); err != nil {
+		fail(err)
+	}
+	if err := zw.Close(); err != nil {
+		fail(err)
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		fail(err)
+	}
+	if err := os.WriteFile(path, buf.Bytes(), 0o644); err != nil {
+		fail(err)
+	}
+}
+
+// ---------------------------------------------------------------------------
+// 측정 A — KOSPI 지수 1분봉 모양
+// ---------------------------------------------------------------------------
+
+func kospi1mShape(ctx context.Context, c *official.Client) {
+	seoul, _ := time.LoadLocation("Asia/Seoul")
+	budget := 2 - liveSpent("idx-KOSPI-1m-")
+	fmt.Printf("run_start_utc=%s cap=2 prior_live_attempts=%d\n", time.Now().UTC().Format(time.RFC3339), 2-budget)
+	for _, q := range []struct {
+		before string
+		n      int
+	}{{"2026-12-04T09:41:00+09:00", 60}, {"2026-12-04T15:41:00+09:00", 30}} {
+		r := cacheReq{Endpoint: "indicator", Symbol: "KOSPI", Interval: "1m", Count: q.n, Before: q.before}
+		body, err := cachedGet(ctx, c, r, budget)
+		fmt.Printf("\n== GET /api/v1/market-indicators/KOSPI/candles interval=1m count=%d before=%s\n", q.n, q.before)
+		fmt.Printf("error=%v body_bytes=%d\n", err, len(body))
+		var top map[string]json.RawMessage
+		if json.Unmarshal(body, &top) != nil {
+			fmt.Printf("raw_body(non-JSON)=%s\n", body)
+			continue
+		}
+		var res map[string]json.RawMessage
+		for _, k := range sortedKeys(top) {
+			if k != "result" {
+				fmt.Printf("top.%s=%s\n", k, top[k])
+			}
+		}
+		if json.Unmarshal(top["result"], &res) != nil {
+			fmt.Printf("top.result=%s\n", top["result"])
+			continue
+		}
+		for _, k := range sortedKeys(res) {
+			if k != "candles" {
+				fmt.Printf("result.%s=%s\n", k, res[k])
+			}
+		}
+		var cands []json.RawMessage
+		_ = json.Unmarshal(res["candles"], &cands)
+		fmt.Printf("result.candles (원문, 응답 순서):\n")
+		for _, cd := range cands {
+			fmt.Printf("  %s\n", cd)
+		}
+		shapeSummary(cands, seoul)
+		if haltWhy != "" {
+			fmt.Printf("HALT %s\n", haltWhy)
+			break
+		}
+	}
+	fmt.Printf("\nrun_end_utc=%s attempts_this_run=%d\n", time.Now().UTC().Format(time.RFC3339), attempts)
+}
+
+func sortedKeys(m map[string]json.RawMessage) []string {
+	var ks []string
+	for k := range m {
+		ks = append(ks, k)
+	}
+	sort.Strings(ks)
+	return ks
+}
+
+// shapeSummary 는 (a) 이름표 규약 (b) 거래량 필드 (c) 정규장 밖 봉 (d) 빈 분 처리를 기계적으로 셈.
+func shapeSummary(cands []json.RawMessage, loc *time.Location) {
+	fieldCount := map[string]int{}
+	volKind := map[string]int{} // absent · null · empty-string · zero · positive · unparsable
+	var labels []time.Time
+	vol := map[int64]string{}
+	var firstRaw, lastRaw string
+	for i, cd := range cands {
+		var m map[string]json.RawMessage
+		if json.Unmarshal(cd, &m) != nil {
+			volKind["candle-not-object"]++
+			continue
+		}
+		for k := range m {
+			fieldCount[k]++
+		}
+		var ts string
+		_ = json.Unmarshal(m["timestamp"], &ts)
+		if i == 0 {
+			firstRaw = ts
+		}
+		lastRaw = ts
+		t, err := time.Parse(time.RFC3339, ts)
+		if err != nil {
+			volKind["timestamp-unparsable"]++
+			continue
+		}
+		labels = append(labels, t)
+		kind := "absent"
+		if v, ok := m["volume"]; ok {
+			s := strings.TrimSpace(string(v))
+			switch {
+			case s == "null":
+				kind = "null"
+			case strings.HasPrefix(s, `"`):
+				var str string
+				_ = json.Unmarshal(v, &str)
+				kind = classifyNum(str, "string")
+			default:
+				kind = classifyNum(s, "number")
+			}
+		}
+		volKind[kind]++
+		vol[t.Unix()] = kind
+	}
+	fmt.Printf("-- summary: candles=%d first(응답순)=%s last(응답순)=%s\n", len(cands), firstRaw, lastRaw)
+	fmt.Printf("   fields(키 → 나온 봉 수)=%v\n   volume_kind=%v\n", fieldCount, volKind)
+	sort.Slice(labels, func(i, j int) bool { return labels[i].Before(labels[j]) })
+	var hm []string
+	offsets := map[string]int{}
+	spacing := map[int]int{}
+	for i, t := range labels {
+		hm = append(hm, t.In(loc).Format("01-02 15:04"))
+		offsets[t.Format("-07:00")]++
+		if i > 0 {
+			spacing[int(t.Sub(labels[i-1])/time.Minute)]++
+		}
+	}
+	fmt.Printf("   labels_sorted_KST=%s\n   tz_offsets=%v spacing_minutes=%v\n", strings.Join(hm, ","), offsets, spacing)
+	day := time.Date(2026, 12, 4, 0, 0, 0, 0, loc)
+	at := func(h, m int) time.Time { return day.Add(time.Duration(h)*time.Hour + time.Duration(m)*time.Minute) }
+	var outside []string
+	for _, t := range labels {
+		if t.Before(at(9, 1)) || t.After(at(15, 30)) {
+			outside = append(outside, t.In(loc).Format("01-02 15:04"))
+		}
+	}
+	fmt.Printf("   (c) outside_12-04_09:01..15:30=%d %v\n", len(outside), outside)
+	has := func(t time.Time) string {
+		if k, ok := vol[t.Unix()]; ok {
+			return "present(vol=" + k + ")"
+		}
+		return "absent"
+	}
+	fmt.Printf("   (a) label 09:00=%s 09:01=%s 15:30=%s 15:31=%s\n", has(at(9, 0)), has(at(9, 1)), has(at(15, 30)), has(at(15, 31)))
+	missing, notTraded := 0, 0
+	var miss []string
+	covered := len(labels) > 0 && !labels[0].After(at(9, 1)) && !labels[len(labels)-1].Before(at(9, 35))
+	if covered {
+		for m := 1; m <= 35; m++ {
+			k, ok := vol[at(9, m).Unix()]
+			if !ok {
+				missing++
+				miss = append(miss, at(9, m).Format("15:04"))
+			} else if k != "positive" {
+				notTraded++
+			}
+		}
+		fmt.Printf("   (d) 09:01..09:35 (35분): missing=%d %v present_but_volume_not_positive=%d\n", missing, miss, notTraded)
+	} else {
+		fmt.Printf("   (d) 09:01..09:35 창이 이 응답 범위 밖 — 이 쪽에서는 셈 안 함\n")
+	}
+}
+
+func classifyNum(s, typ string) string {
+	if s == "" {
+		return "empty-" + typ
+	}
+	v, err := strconv.ParseFloat(s, 64)
+	switch {
+	case err != nil:
+		return "unparsable-" + typ
+	case v == 0:
+		return "zero-" + typ
+	default:
+		return "positive"
+	}
+}
+
+// ---------------------------------------------------------------------------
+// 측정 B — KR 일봉 시가 · 종가 출처
+// ---------------------------------------------------------------------------
+
+const bCap = 90 // 사용자 상한(측정 B 전체, 여러 실행 합)
+
+type wirePage struct {
+	Result struct {
+		Candles []struct {
+			Timestamp  string `json:"timestamp"`
+			OpenPrice  string `json:"openPrice"`
+			HighPrice  string `json:"highPrice"`
+			LowPrice   string `json:"lowPrice"`
+			ClosePrice string `json:"closePrice"`
+			Volume     string `json:"volume"`
+		} `json:"candles"`
+		NextBefore *string `json:"nextBefore"`
+	} `json:"result"`
+}
+
+func parseBars(body []byte) ([]krBar, string, error) {
+	var p wirePage
+	if err := json.Unmarshal(body, &p); err != nil {
+		return nil, "", err
+	}
+	pf := func(s string) float64 { v, _ := strconv.ParseFloat(s, 64); return v }
+	var out []krBar
+	for _, k := range p.Result.Candles {
+		t, err := time.Parse(time.RFC3339, k.Timestamp)
+		if err != nil {
+			return nil, "", fmt.Errorf("timestamp %q: %w", k.Timestamp, err)
+		}
+		out = append(out, krBar{k.Timestamp, t, pf(k.OpenPrice), pf(k.HighPrice), pf(k.LowPrice), pf(k.ClosePrice), pf(k.Volume)})
+	}
+	nb := ""
+	if p.Result.NextBefore != nil {
+		nb = *p.Result.NextBefore
+	}
+	return out, nb, nil
+}
+
+var adjFalse = false
+
+func krPageProbe(ctx context.Context, c *official.Client) {
+	budget := bCap - liveSpent("kr-") - 2
+	r := cacheReq{Endpoint: "candles", Symbol: "005930", Interval: "1m", Count: 1000, Before: "2026-12-04T15:45:00+09:00", Adjusted: &adjFalse}
+	body, err := cachedGet(ctx, c, r, budget)
+	fmt.Printf("probe %s error=%v body_bytes=%d\n", cacheName(r), err, len(body))
+	bars, nb, perr := parseBars(body)
+	if err != nil || perr != nil {
+		fmt.Printf("raw_body=%s parse_err=%v\n", body, perr)
+	}
+	if len(bars) > 0 {
+		fmt.Printf("bars=%d first(응답순)=%s last(응답순)=%s nextBefore=%q\n", len(bars), bars[0].raw, bars[len(bars)-1].raw, nb)
+	}
+	fmt.Printf("attempts_this_run=%d prior_live_attempts=%d\n", attempts, bCap-2-budget)
+}
+
+// krDailySource 는 종목 · 거래일마다 일봉 O · C 를 1분봉의 후보 이름표 값과 대조함.
+// 1분봉 쪽: M(D) = before D 09:10 n200(D-1 17:51~20:00 + D 08:01~09:10, 밤사이 이어 붙음 전제 — 출력에서 검사),
+// P(D) = before D 15:45 n30(15:16~15:45). 창 (iii)(D 의 17:51~20:00)은 다음 거래일의 M 에서 얻고, 가장 최근 날짜는 안 잼.
+// 표준 출력은 결정적(캐시 재실행과 비교용), 시각 · 시도 수 · 캐시 적중은 표준 오류로.
+func krDailySource(ctx context.Context, c *official.Client, syms []string, nDays int) {
+	seoul, _ := time.LoadLocation("Asia/Seoul")
+	budget := bCap - liveSpent("kr-") - 2 // 여유 2 = 마지막 호출의 401 재시도 몫
+	fmt.Fprintf(os.Stderr, "run_start_utc=%s cap=%d prior_live_attempts=%d cache_only=%v\n", time.Now().UTC().Format(time.RFC3339), bCap, bCap-2-budget, cacheOnly)
+	last := time.Date(2026, 12, 4, 0, 0, 0, 0, seoul)
+	type symData struct {
+		sym   string
+		daily map[string]krBar
+		dates []time.Time // 최신 → 과거, nDays 개
+		prev  map[string]float64
+		bars  map[int64]krBar
+		conf  int
+	}
+	var all []*symData
+	// 1) 일봉: count 12(adjusted=false) — 2026-12-04 이하 최근 nDays + 전일 종가 1개를 응답에서 고름(달력 가정 없음).
+	for _, sym := range syms {
+		r := cacheReq{Endpoint: "candles", Symbol: sym, Interval: "1d", Count: 12, Before: "", Adjusted: &adjFalse}
+		body, err := cachedGet(ctx, c, r, budget)
+		if err != nil {
+			fmt.Printf("%s 1d ERROR %v\n", sym, err)
+			continue
+		}
+		bars, _, perr := parseBars(body)
+		if perr != nil {
+			fmt.Printf("%s 1d PARSE ERROR %v\n", sym, perr)
+			continue
+		}
+		sd := &symData{sym: sym, daily: map[string]krBar{}, prev: map[string]float64{}, bars: map[int64]krBar{}}
+		var ds []time.Time
+		for _, b := range bars {
+			d := b.t.In(seoul)
+			d = time.Date(d.Year(), d.Month(), d.Day(), 0, 0, 0, 0, seoul)
+			fmt.Printf("%s 1d %s O=%.0f H=%.0f L=%.0f C=%.0f V=%.0f\n", sym, b.raw, b.o, b.h, b.l, b.c, b.v)
+			sd.daily[d.Format("2006-01-02")] = b
+			if !d.After(last) {
+				ds = append(ds, d)
+			}
+		}
+		sort.Slice(ds, func(i, j int) bool { return ds[i].After(ds[j]) })
+		for i := 0; i < len(ds) && i < nDays; i++ {
+			sd.dates = append(sd.dates, ds[i])
+			if i+1 < len(ds) {
+				sd.prev[ds[i].Format("2006-01-02")] = sd.daily[ds[i+1].Format("2006-01-02")].c
+			}
+		}
+		all = append(all, sd)
+	}
+	// 2) 계획: 종목마다 날짜당 M · P 두 쪽.
+	type page struct {
+		sd *symData
+		r  cacheReq
+	}
+	var plan []page
+	miss := 0
+	for _, sd := range all {
+		for _, d := range sd.dates {
+			for _, q := range []struct {
+				h, m, n int
+			}{{9, 10, 200}, {15, 45, 30}} {
+				r := cacheReq{Endpoint: "candles", Symbol: sd.sym, Interval: "1m", Count: q.n, Before: d.Add(time.Duration(q.h)*time.Hour + time.Duration(q.m)*time.Minute).Format(time.RFC3339), Adjusted: &adjFalse}
+				plan = append(plan, page{sd, r})
+				if _, err := os.Stat(filepath.Join(cacheDir, cacheName(r))); err != nil {
+					miss++
+				}
+			}
+		}
+	}
+	fmt.Printf("\nPLAN symbols=%d days_per_symbol=%d minute_pages=%d (종목 · 날짜마다 M: before D 09:10 n200, P: before D 15:45 n30)\n", len(all), nDays, len(plan))
+	fmt.Fprintf(os.Stderr, "plan_minute_pages=%d not_cached=%d attempts_so_far=%d budget_this_run=%d\n", len(plan), miss, attempts, budget)
+	if !cacheOnly && attempts+miss > budget {
+		fmt.Fprintf(os.Stderr, "계획이 상한을 넘음 — 분봉 호출 없이 멈춤\n")
+		return
+	}
+	// 3) 분봉 쪽 받기 — 오류면 그 쪽만 빼고, 401 · 429 · 상한이면 이후 전부 멈춤.
+	contig, contigN := 0, 0
+	for _, p := range plan {
+		body, err := cachedGet(ctx, c, p.r, budget)
+		if err != nil {
+			fmt.Printf("PAGE %s ERROR %v\n", cacheName(p.r), err)
+			if haltWhy != "" {
+				fmt.Printf("HALT %s\n", haltWhy)
+				break
+			}
+			continue
+		}
+		bars, _, perr := parseBars(body)
+		if perr != nil {
+			fmt.Printf("PAGE %s PARSE ERROR %v\n", cacheName(p.r), perr)
+			continue
+		}
+		for _, b := range bars {
+			if old, ok := p.sd.bars[b.t.Unix()]; ok && (old.o != b.o || old.h != b.h || old.l != b.l || old.c != b.c || old.v != b.v) { // time.Time 은 == 비교 불가(Location 포인터)
+				p.sd.conf++
+			}
+			p.sd.bars[b.t.Unix()] = b
+		}
+		// 밤사이 이어 붙음 검사(M 쪽만): 응답 안에서 D 08:01 봉 바로 다음(과거 쪽)이 전 거래일 20:00 봉인가.
+		if p.r.Count == 200 {
+			contigN++
+			for i := 0; i+1 < len(bars); i++ {
+				a, z := bars[i].t.In(seoul), bars[i+1].t.In(seoul)
+				if a.Format("15:04") == "08:01" && z.Format("15:04") == "20:00" {
+					contig++
+					break
+				}
+			}
+		}
+	}
+	fmt.Printf("night_contiguity: M 쪽 %d 개 중 %d 개에서 'D 08:01 다음 봉 = 전 거래일 20:00'\n", contigN, contig)
+	// 4) 대조
+	type hyp struct {
+		name     string
+		t, f, na int
+	}
+	oh := []*hyp{{name: "O==첫체결봉(08:01~ vol>0).open"}, {name: "O==09:01.open"}, {name: "O==09:01.close"}, {name: "O==전일종가(참고)"}}
+	ch := []*hyp{{name: "C==15:31.close"}, {name: "C==15:30.close"}, {name: "C==15:20.close"}, {name: "C==마지막체결봉(~20:00 vol>0).close"}, {name: "C==20:00.close"}}
+	tri := func(h *hyp, ok bool, a, b float64) string {
+		switch {
+		case !ok:
+			h.na++
+			return "-"
+		case a == b:
+			h.t++
+			return "T"
+		default:
+			h.f++
+			return "F"
+		}
+	}
+	var exc []string
+	cases := 0
+	fmt.Printf("\n%-6s %-10s %8s %8s | %-14s %8s %8s %8s | %8s %8s %8s %-14s %8s | O:첫 0901o 0901c 전일 | C:1531 1530 1520 마지막 2000\n",
+		"sym", "date", "O_day", "C_day", "첫체결(이름표)", "0901.o", "0901.c", "전일C", "1531.c", "1530.c", "1520.c", "마지막(이름표)", "2000.c")
+	for _, sd := range all {
+		dates := append([]time.Time(nil), sd.dates...)
+		sort.Slice(dates, func(i, j int) bool { return dates[i].Before(dates[j]) })
+		for _, d := range dates {
+			ds := d.Format("2006-01-02")
+			dv := sd.daily[ds]
+			cases++
+			at := func(h, m int) (krBar, bool) {
+				b, ok := sd.bars[d.Add(time.Duration(h)*time.Hour+time.Duration(m)*time.Minute).Unix()]
+				return b, ok
+			}
+			// 첫 체결: 08:01 부터 위로, 빈 이름표를 만나면(받은 창 끝) 못 잼.
+			var firstB, lastB krBar
+			firstOK, lastOK := false, false
+			for m := 8*60 + 1; m <= 20*60; m++ {
+				b, ok := at(0, m)
+				if !ok {
+					break
+				}
+				if b.v > 0 {
+					firstB, firstOK = b, true
+					break
+				}
+			}
+			for m := 20 * 60; m >= 8*60+1; m-- {
+				b, ok := at(0, m)
+				if !ok {
+					break
+				}
+				if b.v > 0 {
+					lastB, lastOK = b, true
+					break
+				}
+			}
+			b0901, ok0901 := at(9, 1)
+			b1520, ok1520 := at(15, 20)
+			b1530, ok1530 := at(15, 30)
+			b1531, ok1531 := at(15, 31)
+			b2000, ok2000 := at(20, 0)
+			pc, okPC := sd.prev[ds]
+			ov := []string{tri(oh[0], firstOK, dv.o, firstB.o), tri(oh[1], ok0901, dv.o, b0901.o), tri(oh[2], ok0901, dv.o, b0901.c), tri(oh[3], okPC, dv.o, pc)}
+			cv := []string{tri(ch[0], ok1531, dv.c, b1531.c), tri(ch[1], ok1530, dv.c, b1530.c), tri(ch[2], ok1520, dv.c, b1520.c), tri(ch[3], lastOK, dv.c, lastB.c), tri(ch[4], ok2000, dv.c, b2000.c)}
+			lab := func(ok bool, b krBar) string {
+				if !ok {
+					return "-"
+				}
+				return fmt.Sprintf("%.0f(%s)", b.o, b.t.In(seoul).Format("15:04"))
+			}
+			labC := func(ok bool, b krBar) string {
+				if !ok {
+					return "-"
+				}
+				return fmt.Sprintf("%.0f(%s)", b.c, b.t.In(seoul).Format("15:04"))
+			}
+			val := func(ok bool, v float64) string {
+				if !ok {
+					return "-"
+				}
+				return fmt.Sprintf("%.0f", v)
+			}
+			fmt.Printf("%-6s %-10s %8.0f %8.0f | %-14s %8s %8s %8s | %8s %8s %8s %-14s %8s | %s | %s\n", sd.sym, ds, dv.o, dv.c,
+				lab(firstOK, firstB), val(ok0901, b0901.o), val(ok0901, b0901.c), val(okPC, pc),
+				val(ok1531, b1531.c), val(ok1530, b1530.c), val(ok1520, b1520.c), labC(lastOK, lastB), val(ok2000, b2000.c),
+				strings.Join(ov, " "), strings.Join(cv, " "))
+			// 예외: 해당 쪽 가설이 하나도 T 가 아니면 그 값이 그날 받은 봉의 시가 · 종가 중 어느 이름표에 처음 나오는지 찾음.
+			for _, x := range []struct {
+				kind string
+				v    float64
+				res  []string
+			}{{"O", dv.o, ov}, {"C", dv.c, cv}} {
+				if strings.Contains(strings.Join(x.res, ""), "T") {
+					continue
+				}
+				exc = append(exc, fmt.Sprintf("%s %s %s_day=%.0f 결과=%s 받은 봉 중 첫 등장=%s 받은 창=%s", sd.sym, ds, x.kind, x.v, strings.Join(x.res, ""), firstSeen(sd.bars, d, x.v, seoul), windows(sd.bars, d, seoul)))
+			}
+		}
+	}
+	fmt.Printf("\n가설별 집계 (T/F/못잼, 전체 %d 건)\n", cases)
+	for _, h := range append(oh, ch...) {
+		fmt.Printf("  %-36s T=%d F=%d 못잼=%d  → %d/%d\n", h.name, h.t, h.f, h.na, h.t, cases)
+	}
+	fmt.Printf("\n예외(해당 쪽 가설 T 0개) %d 건\n", len(exc))
+	for _, e := range exc {
+		fmt.Printf("  %s\n", e)
+	}
+	for _, sd := range all {
+		fmt.Printf("bars_merged %s=%d label_conflicts=%d\n", sd.sym, len(sd.bars), sd.conf)
+	}
+	fmt.Fprintf(os.Stderr, "run_end_utc=%s attempts_this_run=%d halt=%q\n", time.Now().UTC().Format(time.RFC3339), attempts, haltWhy)
+}
+
+// firstSeen 은 그날(KST) 받은 봉을 시각 순으로 훑어 v 가 시가 또는 종가로 처음 나오는 이름표를 돌려줌.
+func firstSeen(bars map[int64]krBar, d time.Time, v float64, loc *time.Location) string {
+	var bs []krBar
+	for _, b := range bars {
+		if b.t.After(d) && b.t.Before(d.AddDate(0, 0, 1)) {
+			bs = append(bs, b)
+		}
+	}
+	sort.Slice(bs, func(i, j int) bool { return bs[i].t.Before(bs[j].t) })
+	var hits []string
+	for _, b := range bs {
+		if b.o == v {
+			hits = append(hits, b.t.In(loc).Format("15:04")+".open")
+		}
+		if b.c == v {
+			hits = append(hits, b.t.In(loc).Format("15:04")+".close")
+		}
+	}
+	if len(hits) == 0 {
+		return "받은 창 안에 없음"
+	}
+	return fmt.Sprintf("%s (총 %d 곳)", hits[0], len(hits))
+}
+
+// windows 는 그날 받은 봉의 연속 구간(이름표)을 적음 — "없음"이 어느 범위에 대한 말인지 남기려는 것.
+func windows(bars map[int64]krBar, d time.Time, loc *time.Location) string {
+	var ts []time.Time
+	for _, b := range bars {
+		if b.t.After(d) && b.t.Before(d.AddDate(0, 0, 1)) {
+			ts = append(ts, b.t)
+		}
+	}
+	sort.Slice(ts, func(i, j int) bool { return ts[i].Before(ts[j]) })
+	var out []string
+	for i := 0; i < len(ts); {
+		j := i
+		for j+1 < len(ts) && ts[j+1].Sub(ts[j]) == time.Minute {
+			j++
+		}
+		out = append(out, ts[i].In(loc).Format("15:04")+"~"+ts[j].In(loc).Format("15:04"))
+		i = j + 1
+	}
+	return strings.Join(out, ",")
+}
+
+// ---------------------------------------------------------------------------
+// 후속 측정 — 지수 일봉 종가 · 시가 출처 + 12-04 종목 종가 4건 + 조건부 051910
+// ---------------------------------------------------------------------------
+
+// followCap 은 이 실행 하나의 하드 캡(사람 승인 9 시도, 이전 실행 수와 별개로 셈). 1단계 5 + 2단계 최대 4.
+// 한 호출 안의 401 재시도는 막을 수 없어 캡은 "새 호출 시작" 기준이고, 401 · 429 가 보이면 즉시 정지함.
+const followCap = 9
+
+func krFollowup(ctx context.Context, c *official.Client) {
+	seoul, _ := time.LoadLocation("Asia/Seoul")
+	fmt.Fprintf(os.Stderr, "run_start_utc=%s cap_this_run=%d cache_only=%v\n", time.Now().UTC().Format(time.RFC3339), followCap, cacheOnly)
+	day := func(m, d int) time.Time { return time.Date(2026, time.Month(m), d, 0, 0, 0, 0, seoul) }
+	hm := func(d time.Time, h, m int) time.Time {
+		return d.Add(time.Duration(h)*time.Hour + time.Duration(m)*time.Minute)
+	}
+	mismatch := false
+	eq := func(a, b float64) string {
+		if a == b {
+			return "T"
+		}
+		return "F"
+	}
+	// 캐시된 응답 본문(실호출 0)에서 봉을 읽음 — 측정 A 의 지수 1분봉 재사용.
+	cachedBars := func(r cacheReq) map[int64]krBar {
+		e, err := readEntry(filepath.Join(cacheDir, cacheName(r)))
+		if err != nil {
+			fail(fmt.Errorf("기존 캐시 필요 %s: %w", cacheName(r), err))
+		}
+		bars, _, err := parseBars(e.Body)
+		if err != nil {
+			fail(err)
+		}
+		m := map[int64]krBar{}
+		for _, b := range bars {
+			m[b.t.Unix()] = b
+		}
+		return m
+	}
+	byDay := func(bars []krBar) map[string]krBar {
+		m := map[string]krBar{}
+		for _, b := range bars {
+			m[b.t.In(seoul).Format("2006-01-02")] = b
+		}
+		return m
+	}
+
+	// 1단계 (1) KOSPI 지수 일봉 1 시도.
+	fmt.Printf("== 1단계 (1) KOSPI 지수 일봉 vs 지수 1분봉(측정 A 캐시)\n")
+	ir := cacheReq{Endpoint: "indicator", Symbol: "KOSPI", Interval: "1d", Count: 12}
+	body, err := cachedGet(ctx, c, ir, followCap)
+	fmt.Printf("GET /api/v1/market-indicators/KOSPI/candles interval=1d count=12 before=(없음) error=%v body_bytes=%d\n", err, len(body))
+	var top map[string]json.RawMessage
+	var res map[string]json.RawMessage
+	var cands []json.RawMessage
+	if json.Unmarshal(body, &top) == nil && json.Unmarshal(top["result"], &res) == nil {
+		for _, k := range sortedKeys(res) {
+			if k != "candles" {
+				fmt.Printf("result.%s=%s\n", k, res[k])
+			}
+		}
+		_ = json.Unmarshal(res["candles"], &cands)
+	} else {
+		fmt.Printf("raw_body=%s\n", body)
+	}
+	fmt.Printf("result.candles (원문, 응답 순서):\n")
+	for _, cd := range cands {
+		fmt.Printf("  %s\n", cd)
+	}
+	idxDaily := map[string]krBar{}
+	if err == nil {
+		bars, _, perr := parseBars(body)
+		if perr != nil {
+			fmt.Printf("PARSE ERROR %v\n", perr)
+		}
+		idxDaily = byDay(bars)
+	}
+	m1 := cachedBars(cacheReq{Endpoint: "indicator", Symbol: "KOSPI", Interval: "1m", Count: 60, Before: "2026-12-04T09:41:00+09:00"})
+	m2 := cachedBars(cacheReq{Endpoint: "indicator", Symbol: "KOSPI", Interval: "1m", Count: 30, Before: "2026-12-04T15:41:00+09:00"})
+	for k, v := range m2 {
+		m1[k] = v
+	}
+	for _, q := range []struct {
+		d     time.Time
+		field string
+		h, m  int
+	}{{day(12, 4), "close", 15, 30}, {day(12, 4), "open", 9, 1}, {day(12, 3), "close", 15, 30}} {
+		dv, okD := idxDaily[q.d.Format("2006-01-02")]
+		b, okB := m1[hm(q.d, q.h, q.m).Unix()]
+		dval, bval := dv.c, b.c
+		if q.field == "open" {
+			dval, bval = dv.o, b.o
+		}
+		v := "-"
+		if okD && okB {
+			v = eq(dval, bval)
+			if q.field == "close" && v == "F" {
+				mismatch = true
+			}
+		}
+		fmt.Printf("KOSPI %s 일봉.%s=%s  %02d:%02d 1분봉.%s=%s  같음=%s\n", q.d.Format("2006-01-02"), q.field, fmtF(okD, dval), q.h, q.m, q.field, fmtF(okB, bval), v)
+	}
+
+	// 1단계 (2) 12-04 종목 4건: before 20:01 n200 → 16:41~20:00.
+	fmt.Printf("\n== 1단계 (2) 12-04 종목 종가 vs 20:00 봉 · 마지막 체결 봉 (일봉은 측정 B 캐시 kr-<sym>-1d-before-latest-n12)\n")
+	d4 := day(12, 4)
+	for _, sym := range []string{"005930", "000660", "035420", "005380"} {
+		daily := byDayList(cachedBars(cacheReq{Endpoint: "candles", Symbol: sym, Interval: "1d", Count: 12, Adjusted: &adjFalse}), seoul)
+		r := cacheReq{Endpoint: "candles", Symbol: sym, Interval: "1m", Count: 200, Before: "2026-12-04T20:01:00+09:00", Adjusted: &adjFalse}
+		body, err := cachedGet(ctx, c, r, followCap)
+		if err != nil {
+			fmt.Printf("%s ERROR %v\n", sym, err)
+			if haltWhy != "" {
+				fmt.Printf("HALT %s\n", haltWhy)
+				break
+			}
+			continue
+		}
+		bars, _, perr := parseBars(body)
+		if perr != nil {
+			fmt.Printf("%s PARSE ERROR %v\n", sym, perr)
+			continue
+		}
+		m := map[int64]krBar{}
+		for _, b := range bars {
+			m[b.t.Unix()] = b
+		}
+		if mm := closeCheck(sym, d4, daily, m, seoul, bars); mm {
+			mismatch = true
+		}
+	}
+
+	// 2단계(조건부): 지수 종가 ≠ 15:30 이거나 종목 종가 ≠ 20:00 일 때만.
+	fmt.Printf("\n== 2단계(051910) 조건: 1단계 종가 어긋남=%v\n", mismatch)
+	if !mismatch || haltWhy != "" {
+		fmt.Printf("2단계 안 돌림 — %s\n", map[bool]string{true: "1단계에서 정지(" + haltWhy + ")", false: "불필요(1단계 종가 가설 전부 일치)"}[haltWhy != ""])
+	} else {
+		dr := cacheReq{Endpoint: "candles", Symbol: "051910", Interval: "1d", Count: 12, Adjusted: &adjFalse}
+		body, err := cachedGet(ctx, c, dr, followCap)
+		var daily map[string]krBar
+		if err == nil {
+			bars, _, _ := parseBars(body)
+			daily = byDay(bars)
+			for _, b := range bars {
+				fmt.Printf("051910 1d %s O=%.0f H=%.0f L=%.0f C=%.0f V=%.0f\n", b.raw, b.o, b.h, b.l, b.c, b.v)
+			}
+		} else {
+			fmt.Printf("051910 1d ERROR %v\n", err)
+		}
+		// D+1 = 12-04 · 12-03 · 12-02: 한 쪽이 D 의 17:51~20:00 과 D+1 의 08:01~09:10 을 함께 줌.
+		for _, pair := range [][2]time.Time{{day(12, 3), day(12, 4)}, {day(12, 2), day(12, 3)}, {day(12, 1), day(12, 2)}} {
+			if err != nil || haltWhy != "" {
+				break
+			}
+			r := cacheReq{Endpoint: "candles", Symbol: "051910", Interval: "1m", Count: 200, Before: hm(pair[1], 9, 10).Format(time.RFC3339), Adjusted: &adjFalse}
+			body, perr := cachedGet(ctx, c, r, followCap)
+			if perr != nil {
+				fmt.Printf("051910 page ERROR %v\n", perr)
+				continue
+			}
+			bars, _, _ := parseBars(body)
+			m := map[int64]krBar{}
+			for _, b := range bars {
+				m[b.t.Unix()] = b
+			}
+			closeCheck("051910", pair[0], daily, m, seoul, bars)
+			openCheck("051910", pair[1], daily, m, seoul)
+		}
+	}
+	fmt.Fprintf(os.Stderr, "run_end_utc=%s attempts_this_run=%d halt=%q\n", time.Now().UTC().Format(time.RFC3339), attempts, haltWhy)
+}
+
+func fmtF(ok bool, v float64) string {
+	if !ok {
+		return "-"
+	}
+	return strconv.FormatFloat(v, 'f', -1, 64)
+}
+
+func byDayList(m map[int64]krBar, loc *time.Location) map[string]krBar {
+	out := map[string]krBar{}
+	for _, b := range m {
+		out[b.t.In(loc).Format("2006-01-02")] = b
+	}
+	return out
+}
+
+// closeCheck 는 D 의 일봉 종가를 20:00 봉 종가 · 마지막 체결 봉(20:00 부터 아래로 거래량>0 첫 봉) 종가와 비교하고 어긋나면 true.
+func closeCheck(sym string, d time.Time, daily map[string]krBar, m map[int64]krBar, loc *time.Location, page []krBar) bool {
+	dv, okD := daily[d.Format("2006-01-02")]
+	b2000, ok2000 := m[d.Add(20*time.Hour).Unix()]
+	var last krBar
+	okLast := false
+	for t := d.Add(20 * time.Hour); t.After(d.Add(8 * time.Hour)); t = t.Add(-time.Minute) {
+		b, ok := m[t.Unix()]
+		if !ok {
+			break
+		}
+		if b.v > 0 {
+			last, okLast = b, true
+			break
+		}
+	}
+	rng := "-"
+	if len(page) > 0 {
+		rng = page[len(page)-1].t.In(loc).Format("01-02 15:04") + "~" + page[0].t.In(loc).Format("01-02 15:04")
+	}
+	t2000, tLast := "-", "-"
+	mm := false
+	if okD && ok2000 {
+		t2000 = map[bool]string{true: "T", false: "F"}[dv.c == b2000.c]
+		mm = mm || dv.c != b2000.c
+	}
+	if okD && okLast {
+		tLast = map[bool]string{true: "T", false: "F"}[dv.c == last.c]
+		mm = mm || dv.c != last.c
+	}
+	lastLab := "-"
+	if okLast {
+		lastLab = fmt.Sprintf("%.0f(%s vol=%.0f)", last.c, last.t.In(loc).Format("15:04"), last.v)
+	}
+	fmt.Printf("%s %s C_day=%s | 20:00 봉 raw=%s C=%s V=%s | 마지막체결=%s | C==20:00 %s  C==마지막체결 %s | 받은 쪽=%s(%d봉)\n",
+		sym, d.Format("2006-01-02"), fmtF(okD, dv.c), b2000.raw, fmtF(ok2000, b2000.c), fmtF(ok2000, b2000.v), lastLab, t2000, tLast, rng, len(page))
+	return mm
+}
+
+// openCheck 는 D 의 일봉 시가를 08:01 봉 시가 · 첫 체결 봉(08:01 부터 위로 거래량>0 첫 봉) 시가와 비교함.
+func openCheck(sym string, d time.Time, daily map[string]krBar, m map[int64]krBar, loc *time.Location) {
+	dv, okD := daily[d.Format("2006-01-02")]
+	b0801, ok0801 := m[d.Add(8*time.Hour+time.Minute).Unix()]
+	var first krBar
+	okFirst := false
+	for t := d.Add(8*time.Hour + time.Minute); !t.After(d.Add(20 * time.Hour)); t = t.Add(time.Minute) {
+		b, ok := m[t.Unix()]
+		if !ok {
+			break
+		}
+		if b.v > 0 {
+			first, okFirst = b, true
+			break
+		}
+	}
+	firstLab, tFirst, t0801 := "-", "-", "-"
+	if okFirst {
+		firstLab = fmt.Sprintf("%.0f(%s vol=%.0f)", first.o, first.t.In(loc).Format("15:04"), first.v)
+		if okD {
+			tFirst = map[bool]string{true: "T", false: "F"}[dv.o == first.o]
+		}
+	}
+	if okD && ok0801 {
+		t0801 = map[bool]string{true: "T", false: "F"}[dv.o == b0801.o]
+	}
+	fmt.Printf("%s %s O_day=%s | 08:01 봉 O=%s V=%s | 첫체결=%s | O==08:01 %s  O==첫체결 %s\n",
+		sym, d.Format("2006-01-02"), fmtF(okD, dv.o), fmtF(ok0801, b0801.o), fmtF(ok0801, b0801.v), firstLab, t0801, tFirst)
 }

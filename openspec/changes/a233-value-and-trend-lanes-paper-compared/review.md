@@ -98,3 +98,259 @@ Manager 독립 검증(2026-12-07, worktree `d85015499` + 미커밋 GREEN):
 - 생산 diff: `git diff --stat 162ddec8b -- internal cmd go.mod go.sum` 0, 도구의 `go list -deps` 에 저장소 내부 패키지는 자기 자신뿐.
 - 미실행: 전체 시험·`make gate`·`make lint`(비례 원칙 — 새 도구 디렉터리만). 3.6.1 의 「계좌 기록」 바이트 동일과 3.6.2 의 `inputs.json`·리포트 기록은 계좌·상태 디렉터리가 생기는 로트 1 몫이라 tasks 3.6.1·3.6.2 는 열어 둔다.
 - 판정: tasks 3.0 완료.
+
+## 6. 사람 결정 반영(2026-12-07) — 5절의 「대기」 항목 처분
+
+5절 표의 「사람 결정 대기」·「사람 승인 대기」 넷과 구현자가 드러낸 설계 모순은 아래로 닫혔다. 문서 수정: `design.md` D1·D2·D3·D4·D7·D8·D9·D10·D11,
+`proposal.md` 실행 시각·국면·결정 표 13~18, `specs/lane-paper-comparison/spec.md`(요구사항 3 추가·3 수정), `tasks.md` 3.4·3.6.1·3.6.2·3.9·3.10·3.11·5.1.
+`openspec validate a233-value-and-trend-lanes-paper-compared --strict` rc 0.
+
+| 5절 항목 | 사람 결정 | 반영 자리 |
+|---|---|---|
+| 적대 #1 (15:31 봉) | **3a** — 15:31 봉은 정규장, 15:32 이후 제외. 로트 0 경계 표 한 줄 수정 승인 | D4, spec 「국내 종가 동시호가 봉」, 로트 1a 가 로트 0 시험·코드 수정 |
+| 적대 #2 (조기 폐장 달력) | 승인 — 공식 달력에서 정규장 창 | D3, tasks 3.10 |
+| 적대 #4 (잘린 분봉) | 승인 — 개장 분 도달 증명, 실패한 날 `판정 불가`, 직전 값 채움 0 | D3·D4, spec 「보유 종목의 분봉을 받지 못함」 |
+| 적대 #5 (낡은 봉) | 승인 — 마지막 봉 날짜 기록, 2거래일 이상 낡으면 `판정 불가` | D7, spec 「마지막 봉이 낡음」 |
+| 적대 #6 (KOSPI 지수 분봉) | **6a** — 지금 측정(호출 1~2). 0·빈 값이면 대체 근거를 새로 물음 | `analysis/measurements/kospi-1m-shape-2026-12-07.txt`(측정 중) |
+| D1 모순 | **4a** — `internal/orderintent`·`internal/trading` 만 금지 목록에서 빼고 세 겹 단언 | D1, spec 시나리오 둘 추가, tasks 3.11 |
+| 미정의 국면 조합 | **5b** — 중립 70%, 사유 문구 고정, 30% 초과 시 리포트 경고 | D7·D9, spec 「국면 판정은 근거 봉과 미정의 조합을 드러낸다」 |
+| Manager 변이의 199 경계 | slice panic 이 아니라 단언으로 실패하게 | tasks 3.6.2, 로트 1a |
+
+같은 답에서 온 새 규칙(5절에 없던 것):
+
+- **1a** 손절·익절은 모든 보유일에 정규장 분봉 순서로(고가·저가 선후), 손절 체결가 min(손절가, 그 분봉 시가), 체결 없는 분에 체결 0.
+  근거 측정 `analysis/measurements/kr-daily-vs-minute-2026-12-07.txt` — KR 일봉은 NXT 포함.
+- **2a** KR 회차 둘(15:45 청산 전용, 20:30 진입·국면·후보), 진입 체결은 다음 거래일 09:35 분봉.
+- 일봉 시가·종가 출처 확정 측정(5종목 × 10거래일, 약 90 호출, 봉 원문 저장·캐시 재측정) — 확정 전 「종가 출처 미확정」.
+- a169 점수 표시용 전환 — `tools/a140-breakout-signal-shadow/` 의 일이라 이 change 밖(별도 change 로 정의).
+
+Manager 가 문서를 고치다 찾은 것(사람 확인 대기 — design D10 대기 13):
+
+- design D1 의 「a182 게이트 사본 + 원본 대조」는 문서에서만 성립했다. 실측: 원본 `tools/a182-kr-crash-day-rule-replay/gate.go` 는 브랜치
+  `feat/a182-kr-crash-day-rule-replay`(`e0890b870`)·`feat/a184-kr-jev-warning-live-lane`(`2a12b2449`)에만 있고
+  `git merge-base --is-ancestor feat/a182-kr-crash-day-rule-replay HEAD` rc 1 — 이 change 의 트리에는 대조할 원본이 없다.
+  그 함수 `marketHoursBlocked` 의 KR 창은 평일 KST 08:30~16:00 이라 사람이 정한 15:45 청산 회차를 막는다.
+- 기본 처분: 같은 모양의 함수를 도구에 두되 KR 끝 15:40, 원본 대조 대신 경계 표 시험. 대안: a182 창 그대로 + 청산 회차 16:05(a184 16:30 의 25분 앞).
+- 원인: OpenSpec 을 쓰기 전에 「사본」이 가리키는 파일이 현재 트리에 있는지 확인하지 않았다(기억 `tossos-manager-design-from-docs` 의 재발).
+
+Manager 가 정한 것(사람 지시가 아닌 설계 선택 — 틀리면 고친다):
+
+- KR 날짜 디렉터리의 단계별 하위 디렉터리 `exit/`·`entry/`(D8).
+- 달력을 못 받은 날은 그 시장 `판정 불가`(기본 창으로 대신하지 않음, D3). 거부되는 정상 입력: 달력 API 가 실패한 거래일 전체.
+- 진입 수량 = 신호 시점 예산 ÷ 체결가, 체결 시점에 현금 20%·상한 재확인(D4).
+
+## 7. 측정 두 건(6a · 일봉 출처) — Manager 독립 검증(2026-12-07 05:50 KST)
+
+- 측정자: Opus 5.5(하네스 `analysis/harness/minute_coverage.go` 에 플래그 추가). 실호출 A 2 시도 · B 85 시도(상한 90), 401·429 0.
+- Manager 재현(실호출 0): `--kr-daily-source --cache-only` rc 0, `attempts_this_run=0`, 표준 출력 sha256 앞 16자 `e3e2604b23d6fd16`(기록과 같음),
+  세 토큰 파일 mtime 전후 `cmp` 동일.
+- Manager 독립 집계(하네스를 거치지 않고 `bars/*.json.gz` 원문을 직접 읽음): 40건 중 일봉 시가 == 08:01 봉 시가(거래량 > 0) 40,
+  일봉 종가 == 20:00 봉 종가 36(20:00 봉 없음 4 = 12-04), 일봉 시가 == 09:01 시가 0, 일봉 종가 == 15:31 종가 0, 예외 0.
+  KOSPI 지수 12-04: 09:01~09:35 빠진 분 0·0거래량 0, 15:30 봉 종가 5241.55·거래량 17768000, 15:31 봉 없음, 0거래량 봉은 15:22~15:29.
+- 지시와 다른 점: 5종목이 아니라 4종목(쪽 상한 200 → 5×10 은 105 시도). 12-04 의 20:00 창 4건 미측정.
+- 안 잰 것: KOSPI **지수 일봉** 종가의 출처(국면이 쓰는 값), 051910, NXT 비대상 종목, 12-04 외의 지수 09:01~09:35.
+- 알려진 한계: 공식 클라이언트는 한 호출 안에서 401 뒤 최대 2회 재시도한다 — 하네스의 상한은 호출 단위라 그만큼 넘을 수 있었다(실제 401 은 0).
+
+## 8. 로트 2a (tasks 3.1 · 3.2 재무 필터 · 3.3 채점 2·3·4·6 + US 실적 구간 · 3.7 집계) — gstack 처분과 Manager 독립 검증
+
+- 구현: Opus 5.5, worktree `a233-lot2`(브랜치 `feat/a233-lot2-disclosure`, base `0cb00e80f`). 새 파일만: `valuation` · `finfilter` · `score` · `earnings` · `form4`
+  (+ 각 `_test.go`), 로트 0 파일 · `internal/` · `cmd/` · `go.mod` diff 0. RED/GREEN 원문 `analysis/tdd/3.{1,2,3,7}-*-lot2a-*.txt`,
+  구현자 변이 35/35 CAUGHT(`analysis/mutation/lot2a-sanity.md`).
+- gstack `review` 2회차(1회차 전문가 3 + 적대 + 레드팀, 2회차 적대만 — Codex 외부 리뷰·security·performance·탐색 QA 는 안 돌림).
+  수리 5건(영값 실적 레코드 fail-open, 순이익 결측이 BPS ≤ 0 제외를 가림, 빈 업종 코드, 뒤집힌 구간, 부채 결측이 자본 ≤ 0 제외를 가림) + 시험 보강 6.
+  2회차 뒤 수리 2건은 3회차 리뷰를 받지 않았다(상한 2) — 회귀 시험과 변이 M34·M35 로만 확인.
+- 완료 범위: tasks **3.1 만 완료**. 3.2 는 차트 조건, 3.3 은 진입 조건·목표가·항목 7, 3.7 은 「플래그 켬/끔 결정 바이트 동일」이 남아 열어 둔다.
+
+Manager 독립 검증(2026-12-07 06:0x KST, worktree `a233-lot2` 미커밋 트리):
+
+- `go build -o /dev/null` rc 0 · `go vet` rc 0 · `gofmt -l` 0줄 · `rtk proxy go test -count=1 -v ./tools/a233-lane-paper-compare/...` rc 0 —
+  최상위 PASS 49 · 하위 PASS 83 · FAIL 0(구현자 보고 132 와 같음).
+- 변이(구현자 하네스와 별개, 사본 `tools/a233-mgr-mut2-<pid>`, 무변이 대조군 전·후 rc 0, 원본 sha 불변·사본 삭제): **12/12 잡힘**, 전부 단언 문구로 실패(panic 0).
+
+| 변이 | 실패한 시험(첫 문구) |
+|---|---|
+| TTM 4분기 → 3분기 | `TestFinBasePasses` 외 — `ROE = 3/20, want 1/5` |
+| 분기 이월 때 연도 안 내림 | `TestValSignedCumulative` 외 — HOLD `input_missing` |
+| 정밀식 BPS 계수 0.45 → 0.5 | `TestValFairValueGoldenAndFloor` — `fair value = 9810, want 9360` |
+| 상승여력 30% 경계 `>=` → `>` | `TestValDecideBoundaries` |
+| 부채비율 100% 경계 `<=` → `<` | `TestScoreLeverageTable` |
+| 배당수익률 2% 경계 `>=` → `>` | `TestScoreYieldTable` |
+| 영업이익 보합을 증가로 | `TestScoreGrowthTable` |
+| 추정일 당일을 「뒤 거래일」에 셈 | `TestEarnWindowEdges` 외 |
+| 구간 끝날 제외 | `TestEarnNotHeldReasonBoundaries` |
+| 임원 **또는** 이사 → **그리고** | `TestForm4ClusterTable` |
+| 다른 업종 비교 기업도 셈 | `TestFinHoldReasons` — `want hold industry_peers_below_5` |
+| 자본잠식 `<` → `<=` | `TestFinBoundaryTable` |
+
+- 구현 중 사고(구현자 보고): `go build ./tools/a233-lane-paper-compare/...` 가 worktree 루트에 실행 파일을 만든다 — 지웠고 이후 `-o /dev/null`.
+  같은 이름의 untracked 파일이 `a233` worktree 루트에도 있다(로트 1a 쪽) — 커밋에서 빼고 지운다.
+- 구현자가 보고만 하고 구현하지 않은 것 중 **사람 결정 필요**:
+  1. 음수일 수 없는 대차 항목이 음수거나 유동부채 ≤ 0 이면 재무 필터가 조용히 통과한다(정규화기가 부호를 틀리거나 0 을 써 넣으면 통과).
+     처분안: 음수는 오류, 유동부채 ≤ 0 은 보류. 거부되는 정상 입력: 유동 구분이 없는 은행·보험(보류가 됨).
+  2. KSIC 개정판: 10차(C = 10~34, F = 41~42) 기준으로 짰고 OpenDART `induty_code` 가 어느 개정판인지는 미확인 — tasks 5.2 실측 항목에 넣는다.
+- 통합 로트로 넘기는 것(정책 아님): 보고서·주식수·DPS 통화 일치, 판정일(as-of)과 접수일로 미래 보고서 차단, 비교 기업의 회계 기간·중복·극단값,
+  `EarnNotHeldReason` 에 종목의 모든 분기 구간 넘기기, Form 4 CIK 정규화, 상태 문자열 대소문자(`HOLD`/`hold`)는 상수로만 비교.
+- 미실행: 전체 시험·`make gate`·`make lint`(비례 원칙). 판정: 로트 2a 배정 범위 완료, tasks 3.1 체크.
+
+## 9. 사람 결정(2026-12-07 둘째 답) — 6·8절의 대기 항목 처분
+
+| 항목 | 사람 결정 | 반영 |
+|---|---|---|
+| 정규장 차단 창(6절) | 15:40 자체 함수 승인. 정의 한 곳, 정규장 정의(09:01~15:31)와 순서를 시험으로 묶을 것 | design D1·D10-20, tasks 3.11, 로트 3 에 전달 |
+| a169 점수(6절) | 별도 change 만들지 않음. a169 의 보류된 design 재작성 입력 절에 「표시용·판정 미사용」「20일 거래량에 NXT 포함」 기록 | a169 change 문서(이 change 밖) |
+| 추가 측정(7절) | 5회 승인, 결론이 안 나면 총 9회까지 | `analysis/measurements/kr-daily-source-followup-2026-12-07.txt`(측정 중) |
+| 재무 필터 깨진 숫자(8절) | 음수는 오류. 유동부채 ≤ 0 은 금융·보험(K)이면 그 항목 「적용 불가」 통과, 아니면 보류. 리포트 목록 + 기여 분석 제외. K 판정은 5.2 실측에 | design D6·D9·D10-21, tasks 3.2·3.9·5.2, 로트 2a 후속 |
+| 3.7·3.2·3.3 잔여 | 열어 둠. 3.7 은 통과 전에 반드시 닫음 | tasks 그대로 |
+
+- 다른 Manager 세션(tossos-f5)이 `HANDOFF.md`(246196a24)로 넘긴 받기 속도 결정(한도 미상 모드·401 즉시 멈춤·`stopped_403`·하루 1,500)을
+  design D11·tasks 3.13·7.1(d) 에 옮겼다. 그 세션은 strict validate pre-commit 을 별도 change a234 로 다룬다(문서만, 미구현).
+- Manager 해석으로 넣은 것: K 업종의 유동부채 **결측**도 적용 불가·통과(사람은 ≤ 0 만 말했다). 사람 확인 대상.
+
+## 10. 후속 측정(5 시도) — Manager 독립 검증(2026-12-07 06:2x KST)
+
+- 측정자 Opus 5.5, 1단계 5 시도(전부 HTTP 200) · 2단계 0(1단계가 전부 가설과 맞아 불필요). 승인 상한 9.
+- Manager 독립 대조(`bars/` 원문 직접 읽음): KOSPI 지수 일봉 12-04 종가 5241.55 == 15:30 봉 종가, 12-04 시가 5619.51 == 09:01 봉 시가,
+  12-03 종가 5518.27 == 15:30 봉 종가. 종목 4건(005930 190900 · 000660 1268000 · 035420 162600 · 005380 271000) 일봉 종가 == 20:00 봉 종가,
+  마지막 체결 봉은 4건 모두 20:00. 다섯 파일의 `attempts` 합 5.
+- 재현(실호출 0): `--kr-followup --cache-only` rc 0 · `attempts_this_run=0` · 표준 출력 sha256 앞 12자 `c911210e5ba6`(기록과 같음), a184 토큰 mtime 04:23:00 그대로.
+- 결론: 국면이 쓰는 KOSPI 지수 일봉은 정규장 값(표본 2일), KR 종목 일봉은 NXT 08:01 시가 ~ 20:00 종가(40/40). 표지 문구 변경은 사람 확정 뒤.
+
+## 11. 로트 3 (tasks 3.10 공식 어댑터 · 3.11 안전 시험) — Manager 독립 검증 1차(2026-12-07)
+
+- 구현자 Opus 5.5, worktree `a233-lot3`(브랜치 `feat/a233-lot3-official`), RED 커밋 `4e78fdbb5`, GREEN 미커밋. gstack `review` 2회차.
+  구현자 자체 변이 31/31. gstack 이 잡은 CRITICAL: KR 달력의 정규장 창을 `Today.RegularMarket` 에서 읽고 있었다 —
+  KR 은 `Today.Integrated.RegularMarket` 에 있다(수리됨, `TestOfficialCalendar`).
+- Manager 재실행(로트 worktree, 실호출 0): `go build -o /dev/null` · `go vet` · `gofmt -l` rc 0 / 출력 없음.
+  `rtk proxy go test -count=1 -v ./tools/a233-lane-paper-compare/...` rc 0 — 최상위 36 · 하위 50 PASS, FAIL 0.
+  RED 재현: `git archive 4e78fdbb5` 사본에서 FAIL 13, panic 0.
+  `git diff --stat main -- internal cmd go.mod go.sum` 빈 출력, 로트 0 파일 diff 0.
+- 폐포(도구 + 13): settingmeta · exitpolicy · version · config · app/paths · domain · clock · accountbudget · orderintent · redact ·
+  orderlineage · trading · official. 금지 패키지 0.
+- Manager 변이(패키지 사본, 무변이 대조군 앞뒤 GREEN, 원본 sha 불변, 사본 삭제) — 13 중 **12 잡힘 · 1 생존**:
+
+| 변이 | 잡은 시험 |
+|---|---|
+| 호출 상한 `>=` → `>` | `TestOfficialCallCapIsExact` |
+| 개장 분 도달 증명을 strict(`Before`)로 | `TestOfficialMinuteZeroVolumeOpenBarCountsAsReached` |
+| 다음 쪽 before = 마지막 이름표(+1분 삭제) | `TestOfficialMinuteReachesOpenInTwoPages` |
+| 분봉 쪽 상한 검사 삭제 | `TestOfficialMinuteUnreachedIsUndecidable` |
+| 일봉 쪽 상한 검사 삭제 | `TestOfficialDailyBackfill` |
+| 달력 날짜 불일치 검사 끔 | `TestOfficialCalendar` |
+| 차단 창 시작 경계 | `TestMarketHoursBlockedBoundaryTable` |
+| 일요일을 평일로 | `TestMarketHoursBlockedBoundaryTable` |
+| `orderintent` 심볼 사용 | `TestOfficialOrderPackagesSymbolWhitelist` |
+| `ModifyConditionalOrderRef` 메서드 값 | `TestOfficialNoOrderMethodNamedInSource` |
+| 별칭 import 로 주문 메서드 | `TestOfficialNoOrderMethodNamedInSource` |
+| `internal/journal` blank import | `TestOfficialClosureHasNoForbiddenPackages` |
+| **정규장 창 끝 == 시작 허용**(`!End.After(Start)` → `End.Before(Start)`) | **생존 — 시험 없음** |
+
+- Manager 가 찾은 것(구현자 보고에 없던 것): 개장 분 도달 증명이 「가장 이른 봉 ≤ 첫 이름표」뿐이라 **전날 봉만 와도 ok** 가 된다.
+- 후속 지시(같은 구현자, 시험 먼저): 생존 변이 시험(KR · US), 달력 창의 현지 날짜 검사, 도달 증명에 「정규장 창 안 봉 ≥ 1」(`no_session_bars`),
+  일봉 `AsOf` 컷오프(미래 봉 차단) + 가장 새 봉 날짜 반환, 엔진 기본 설정 디렉터리 거부(토큰 전쟁), 호출 상한을 HTTP 시도 단위로,
+  취소된 ctx 는 결과가 아니라 오류. 구현하지 않고 기록만: 휴장일 분류 · KR `integrated` 모양 실측(5.2), 원문 쪽 OHLCV 형식 검증(아래 층이 거절),
+  형 정리(통합 로트).
+- **설계 구멍(사람 결정 필요)**: design D3 의 유니버스(KOSPI 시총 상위 200 · US 상위 500)는 종목 목록이 필요한데 `internal/official` 에
+  `/api/v1/stocks/all` 을 읽는 메서드가 없다(`/api/v1/stocks` · `/stocks/{symbol}/warnings` 뿐, `c.get` 은 비공개).
+  생산 diff 0 을 지키면 이 change 안에서 못 만든다.
+- 판정: 1차 미완 — 후속 수리 뒤 재검증하고 GREEN 커밋.
+- 미실행: 전체 시험 · `make gate` · `make lint`(비례 원칙), 실호출.
+- **2차(같은 날)**: 구현자 수리 뒤 재실행 — 최상위 45(하위 포함 103) PASS, FAIL 0, SKIP 0, panic 0, 생산 diff 0. 실호출 0.
+  새 사유 코드 `regular_market_off_date` · `no_session_bars` · `no_bars_as_of`. 호출 상한은 HTTP 시도 단위(한 논리 호출 안의 401 재시도로
+  많아야 2 시도 초과 — 주석에 명시), 취소된 ctx 는 결과가 아니라 오류. 구현자 변이 누계 47/47.
+  Manager 변이(사본, 대조군 앞뒤 rc 0 — `GOFLAGS=-trimpath` 를 쓰면 정적 시험이 사본 경로를 못 찾아 대조군이 깨져서 뺐다) 12 중
+  10 잡힘 · 1 무효(빌드 실패: 일봉 날짜를 UTC 로) · **1 생존**:
+  길이 0 창 허용(1차 생존 변이) → `TestOfficialCalendar` 가 잡음 / AsOf 당일 봉 버림 · LatestDate 를 가장 옛 봉으로 →
+  `TestOfficialDailyAsOfCutoffIsByteIdentical` / 심링크 안 풀고 비교 → `TestOfficialOpenRefusesEngineDefaultConfigDir` /
+  시도 상한 `>=` → `>` → `TestOfficialCallCapCountsHTTPAttempts` / KR 도 `today.regularMarket` → `TestOfficialCalendar` /
+  토큰 캐시 없어도 열기 · 환경변수 키 읽기 · 빈 config-dir → `TestOfficialOpenRefuses` / 차단 창 KR 끝 15:50 →
+  `TestMarketHoursKRLastLabelBlockEndExitRunOrder` / **달력 창 끝의 현지 날짜 검사 삭제 → 생존(시작 쪽만 시험됨)**.
+- 3차 지시: 창 끝 날짜 시험, 일봉은 항상 한 쪽 가득 요청하고 가장 새 `Want` 개로 자름(AsOf 가 며칠 늦어도 한 쪽),
+  인증 실패 걸쇠(사람 지시 「401 즉시 멈춤 · 토큰 재발급 반복 금지」 — 첫 인증 실패 뒤 모든 호출을 서버 요청 없이 `official_auth_stopped`).
+  조건이 맞으면 로컬 커밋까지, 커밋된 트리는 통합 전에 Manager 가 다시 검증한다.
+- 통합 로트로 넘기는 것: 일봉 요청의 시장 · 종목은 종목 목록 한 행에서 만든다(KR 봉을 US 로 넣으면 하루 look-ahead),
+  **끝 쪽 도달 증명**(받은 분봉이 장 끝까지 왔는지 — KR 은 0 거래량 자리채움이 있는 지수 봉의 가장 새 이름표로 본다, US 는 5.2 에서 자리채움 여부 실측),
+  백테스트의 먼 과거 AsOf 는 일봉 `before` 의미 실측(5.2) 뒤, 같은 날 일봉 둘은 아래 층(`regime.go`)이 거절.
+- 하지 않는 것: 엔진 키 거부를 경로 밖(자격 복사 · 하드링크)까지 넓히기 — 엔진 자격 파일을 읽어야 한다. runbook(5.1)에 「전용 키 디렉터리」로 적는다.
+
+## 12. 로트 2a 후속(음수 거절 · 금융업 적용 불가) — Manager 독립 검증 1차(2026-12-07)
+
+- 구현자 Opus 5.5, worktree `a233-lot2`, `finfilter.go` · `finfilter_test.go` 만(미커밋). gstack `review` 1회차, 구현자 변이 16/16.
+- Manager 재실행: `go build -o /dev/null` · `go vet` · `gofmt -l` rc 0 / 출력 없음. `rtk proxy go test -count=1 -v` rc 0 —
+  최상위 51 · 하위 102 PASS, FAIL 0, panic 0. `git diff --stat main -- internal cmd go.mod go.sum` 빈 출력.
+- Manager 변이(패키지 사본, 대조군 앞뒤 rc 0, 원본 sha · HEAD 불변, 사본 삭제) — 12 중 **10 잡힘 · 2 생존**:
+
+| 변이 | 결과 |
+|---|---|
+| cap nil 가드 삭제 | 잡힘 — 단 panic(nil 역참조)으로만 |
+| 적용 불가를 종합에서 보류로 | `TestFinQuickRatioByIndustry` |
+| 자본금 / 부채총계 / 유동자산 음수 검사 빠짐(셋) | `TestFinRejectsNegativeBalanceItems` — `negative <필드> accepted` |
+| K 유동부채 0 을 적용 불가에서 뺌 | `TestFinQuickRatioByIndustry` |
+| 적용 불가 사유 비움 | `TestFinQuickRatioByIndustry` |
+| 비교 기업 자본 결측을 음수 검사보다 먼저 | `TestFinRejectsNegativeBalanceItems` |
+| 오류 문구에서 필드 이름 뺌 | `TestFinRejectsNegativeBalanceItems` |
+| 비-K 유동부채 음수를 계산으로 | `TestFinBoundaryTable` · `TestFinQuickRatioByIndustry` |
+| **`finNonNegative` `< 0` → `<= 0`** | **생존** — 비교 기업 부채총계 0 시험 없음 |
+| **`readNonNeg` `>= 0` → `> 0`** | **생존** — 같은 부호 판정이 두 곳에 있어 서로를 가림 |
+
+- 처분: 부호 판정을 `finNonNegative` 한 곳으로(판정이 둘이면 반증이 죽는다) + 비교 기업 0 시험. 구현자 보고 1번 채택 —
+  K + 유동부채 결측인데 유동자산 · 재고자산이 있으면 결측 보류(design D6 에 반영). 형식이 깨진 비교 기업 부채 → 오류는 그대로.
+  비교 기업 결함의 영향 범위(중분류 전체)는 통합 로트가 종목별 격리로 받는다(design D6).
+- 판정: 1차 미완 — 수리 뒤 생존 변이 둘 재실행.
+- **2차(같은 날)**: 구현자 수리 뒤 재실행 — 최상위 51 · 하위 104 PASS, FAIL 0, panic 0, 생산 diff 0. 부호 판정은 `finNonNegative` 한 곳.
+  Manager 변이 재실행(사본, 대조군 앞뒤 rc 0): `< 0` → `<= 0` 잡힘(`TestFinBoundaryTable` · `TestFinRejectsNegativeBalanceItems`),
+  「K 결측이면 늘 적용 불가」 · 「K 값 있는 0 이하를 보류로」 · 「적용 불가를 종합 보류로」 셋 모두 `TestFinQuickRatioByIndustry` 가 잡음.
+  둘째 생존 변이(`>= 0` → `> 0`)는 그 판정이 코드에서 없어져 대상이 없다. 구현자 변이 21/21.
+- 판정: 완료. 로컬 커밋 `a068f1549`(브랜치 `feat/a233-lot2-disclosure`, 12 파일, push 안 함). 재무 필터 규칙은 tasks 3.2 의 일부라 체크는 그대로 둔다.
+
+## 13. 로트 1a (tasks 3.4 · 3.5 · 3.6 · 3.6.1 · 3.6.3 규칙 부분) — Manager 독립 검증 1차(2026-12-07)
+
+- 구현자 Opus 5.5, worktree `a233`(미커밋). gstack `review` 2회차(두 회차 모두 수정이 있었고 상한 2회라 수렴 판정 없이 멈춤),
+  구현자 변이 34/34. gstack 이 잡은 CRITICAL 셋(수리됨): US 소수 고가가 분수 문자열로 저장돼 US 실행이 멈춤 / 체결 입력의 달력이
+  다른 날이면 봉이 전부 버려져 손절 판정이 조용히 빠짐 / 거래일 건너뛰기를 받아들임.
+- **절차 이탈(구현자 고지)**: 계좌 · 레인 · 하루 전진 모듈은 구현을 시험보다 먼저 썼다. 모듈별 RED 원문이 없고 변이로 대신했다.
+  달력 · 국면만 RED → GREEN 원문이 있다(`analysis/tdd/3.4-*-calendar-regime.txt`). 후속 수리는 시험 먼저로 지시했다.
+- Manager 재실행: `go build -o /dev/null` · `go vet` · `gofmt -l` rc 0 / 출력 없음. `rtk proxy go test -count=1 -v` rc 0 —
+  최상위 53 · 하위 6 PASS, FAIL 0, SKIP 0, panic 0. `git diff --stat main -- internal cmd go.mod go.sum` 빈 출력. 루트 실행 파일 없음.
+- Manager 변이(패키지 사본, 대조군 앞뒤 rc 0, 원본 sha · HEAD 불변, 사본 삭제) — 18 중 **16 잡힘 · 2 생존**:
+
+| 변이 | 잡은 시험 |
+|---|---|
+| A 목표가 경계 `>=` → `>` | `TestExitOverBarsLaneA` 외 |
+| B 단계 수량을 항상 1/7 | `TestExitOverBarsLaneB` |
+| 지수 갭 −3% 경계 / 종목 갭 −2% 경계 | `TestEntryGapRules` |
+| 체결 봉 없는 날의 시가 매도를 소멸 | `TestExitPhaseDayTwo` — `orders = [], want 1` |
+| 배당락일 아닌 날도 적립 | `TestDividendCashNoReinvest` |
+| 5b 조합을 방어로 | `TestRegimeRules` |
+| 199봉을 200봉처럼 통과 | `TestRegime199Versus200Bars` — 단언(panic 아님) |
+| 정규장 끝 + 1분 포함 / 개장 이름표 포함 | `TestExtendedHoursLedgerIdentical` 외 5 |
+| 0 거래량 분에도 체결 | `TestExitPhaseDayTwo` 외 2 |
+| 체결 봉 자신도 청산 판정 | `TestMinuteFillsCalendarAndMissing` |
+| 종목 40% 를 업종 묶음 없이 | `TestBuyRoomBoundaries` 외 |
+| US 에 레인 B 후보 허용 | `TestDayPhaseOrder` |
+| 낡음 판정에서 관측일 제외 | `TestRegimeStaleLastBar` |
+| 거래일 목록에 없는 D 허용 | `TestDayInputGuards` |
+| **국면이 같아도 악화로 셈(`>` → `>=`)** | **생존 — 시험 없음** |
+| 전량 손절 뒤 `return` → `continue` | 생존 — 동등(다음 반복이 포지션 없음으로 끝남) |
+
+- 후속 지시: 생존 변이 시험(국면 유지 · 개선일에 축소 매도 없음 · B 신규 허용), 구현자가 적은 미시험 분기 넷, 비보유 후보의 일봉 결함은
+  그 종목만 판정 불가(보유 · 대기 주문 · 지수 · 달력 · 장부 결함은 하드 오류 유지), 죽은 둘째 구현 `EntryDayExit` 삭제, `slices.Contains`.
+- **사람 결정 대기(코드 손대지 않음)**:
+  1. 추가 매수(레그 · 물타기 · A 차수)가 청산 단계가 하루 분봉을 다 본 **뒤에** 체결된다 — 10:00 물타기로 평단이 내려갔어야 할 포지션이
+     13:00 에 옛 손절가로 손절되고 물타기는 `position_closed` 로 버려진다(B 대 B-noavg 가 B 에 불리하게 편향). 또 09:35 체결의 상한 확인이
+     그날 뒤에 일어난 매도 현금을 포함한다(미래 참조). 사람 결정 2a(두 회차 분리)에서 나온 구조.
+  2. 데이터 결손으로 생긴 「판정 불가 → 방어」가 악화로 세어져 A 축소 매도 · B 신규 차단을 일으킨다.
+  3. proposal 「국면 악화 시 총 노출 30% 이하」 대 design D7 「새 상한까지」(구현은 D7: 공격 90 · 중립 70 · 방어 50%).
+- 통합 · 다음 로트로 넘기는 것: 한 `Ledger` 에 KR · US 가 함께 있음 ↔ D8 `days/<market>/<D>/`(3.8), 정지 종목에 배정된 축소 매도가 체결되지
+  않아 상한 초과가 이어짐(Low), 차트 조건의 52주 이력 대 250봉 백필(3.13), 호가 단위 미모델.
+- 그대로 두는 것: 익절은 갭 상승에서도 지정가 체결(spec 「지정가」 — 보수 방향), 손절가 · 익절가 올림.
+- 판정: 1차 미완 — 후속 수리 뒤 재검증.
+- **2차(같은 날)**: 구현자 후속 수리(시험 먼저 — RED `analysis/tdd/3.4-red-lot1a-review3.txt`) 뒤 재실행 — 최상위 55 · 하위 10 PASS,
+  FAIL 0, SKIP 0, panic 0, 생산 diff 0, 루트 실행 파일 없음. 구현자 변이 41/41(그중 둘은 panic 으로 잡힘: equity · qty_zero 가드 삭제).
+  Manager 변이 재실행(사본, 대조군 앞뒤 rc 0) 8/8: 1차 생존 변이(국면 같아도 악화) → `TestWorsenedComparesWithPreviousRegime`,
+  대기 주문 종목 결함 안 봄 · 보유 종목 결함 안 봄 · 결함 이벤트 미기록 · 결함을 「일봉 없음」으로 → `TestDailyDefectScope`(+`TestDayInputGuards`),
+  회귀 확인 셋(A 목표가 경계 · 0 거래량 분 체결 · 정규장 끝 + 1분) 그대로 잡힘.
+- 바뀐 것: 비보유 · 무주문 종목의 일봉 결함은 그 종목만 `daily_invalid`(이벤트 `signal_unavailable`, 오류 문구는 detail), 보유 · 대기 주문 종목이면
+  하드 오류. 둘째 구현 `EntryDayExit` 삭제(그 시험 8 경우는 전부 `exitOverBars` · `MinuteFills` 시험과 중복이라 옮긴 것 0), `slices.Contains`.
+- 판정: 로트 1a 배정 범위 구현 완료 — 단 사람 결정 대기 셋(위 1 · 2 · 3)이 3.4 · 3.5 의 계산을 바꿀 수 있어 **tasks 3.4 · 3.5 · 3.6 · 3.6.3 은
+  체크하지 않는다**(3.6.3 은 배당 달력 쓰기 · 리포트 문구가 남음). 3.6.1 · 3.6.2 만 체크.
+- 미실행: 전체 시험 · `make gate` · `make lint`(비례 원칙), gstack 재리뷰(후속 수리분 — 간단한 수리).

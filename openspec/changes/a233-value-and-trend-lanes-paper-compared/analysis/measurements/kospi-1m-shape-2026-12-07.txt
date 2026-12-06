@@ -1,0 +1,159 @@
+# a233 측정 A(6a) — KOSPI 지수 1분봉 모양. 공식 Open API GET /api/v1/market-indicators/KOSPI/candles 만(읽기 전용 시세). 시크릿 · 계좌 값 없음.
+# 질문: MarketIndicatorCandles(ctx, "KOSPI", "1m", count, before) 가 1분봉을 주는가; (a) 이름표가 종가 시각인가 시가 시각인가 (b) 거래량 필드
+#   (c) 정규장 밖(08:00~09:00, 15:31 이후) 봉이 섞이는가 (d) 체결 없는 분이 빠지는가 0 으로 채워지는가.
+# 하네스: analysis/harness/minute_coverage.go --kospi-1m-shape (미커밋). 응답 원문(AttemptTrace.Body 그대로)을 analysis/measurements/bars/idx-KOSPI-1m-*.json.gz 에 저장.
+#   before 형식은 기존 --kr-edges 와 같은 RFC3339(+09:00) — MarketIndicatorCandles 는 url.Values 로 "+" 를 %2B 로 인코딩(market_reads.go:470).
+# worktree HEAD(실행 시): 0cb00e80f
+# 명령: cd /home/daniel/tossos-work/a233 && go run openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/minute_coverage.go --config-dir $HOME/.config/tossctl-a184 --kospi-1m-shape > (파일)
+# 실행 시각: 2026-12-07 05:42:09 KST ~ 2026-12-07 05:42:11 KST, rc=0, stderr 아래
+# 호출 상한: 2 시도(코드 하드 캡, 캐시 파일에 기록된 실시도 합으로 셈). 실제: 2 시도, HTTP 상태 [200] [200], 401 · 429 0.
+#   (앞선 1회 실행은 상한 판정 버그 — 여유 3 을 상한 2 에 적용 — 로 호출 0 번에 멈춤. 버그 고친 뒤 이 실행이 첫 실호출.)
+# 토큰 캐시 mtime(전, stat 만):
+#   2026-12-07 04:23:00.637352835 +0900 /home/daniel/.config/tossctl-a184/openapi-token.json
+#   2026-12-06 21:26:33.603670725 +0900 /home/daniel/.config/tossctl/openapi-token.json
+#   2026-10-19 09:55:18.866741876 +0900 /home/daniel/.cache/tossctl/openapi-token.json
+# 토큰 캐시 mtime(후):
+#   2026-12-07 04:23:00.637352835 +0900 /home/daniel/.config/tossctl-a184/openapi-token.json
+#   2026-12-06 21:26:33.603670725 +0900 /home/daniel/.config/tossctl/openapi-token.json
+#   2026-10-19 09:55:18.866741876 +0900 /home/daniel/.cache/tossctl/openapi-token.json
+#   (세 파일 모두 전과 같음 — 엔진 쪽 두 파일 변화 없음, a184 캐시도 갱신 없음)
+# stderr:
+#   cache MISS→LIVE idx-KOSPI-1m-before-20261204T0941-n60.json.gz attempts=1 statuses=[200]
+#   cache MISS→LIVE idx-KOSPI-1m-before-20261204T1541-n30.json.gz attempts=1 statuses=[200]
+#   
+#   real	0m1.335s
+#   user	0m0.578s
+#   sys	0m0.189s
+
+run_start_utc=2026-12-06T20:42:10Z cap=2 prior_live_attempts=0
+
+== GET /api/v1/market-indicators/KOSPI/candles interval=1m count=60 before=2026-12-04T09:41:00+09:00
+error=<nil> body_bytes=9164
+result.nextBefore="2026-12-03T15:11:00.000+09:00"
+result.candles (원문, 응답 순서):
+  {"timestamp":"2026-12-04T09:41:00.000+09:00","openPrice":"5633.52","highPrice":"5642.87","lowPrice":"5633.52","closePrice":"5642.87","volume":"1004000"}
+  {"timestamp":"2026-12-04T09:40:00.000+09:00","openPrice":"5642.61","highPrice":"5642.61","lowPrice":"5631.09","closePrice":"5631.09","volume":"1162000"}
+  {"timestamp":"2026-12-04T09:39:00.000+09:00","openPrice":"5659.09","highPrice":"5659.09","lowPrice":"5647.39","closePrice":"5647.39","volume":"1052000"}
+  {"timestamp":"2026-12-04T09:38:00.000+09:00","openPrice":"5663.47","highPrice":"5663.47","lowPrice":"5656.99","closePrice":"5656.99","volume":"982000"}
+  {"timestamp":"2026-12-04T09:37:00.000+09:00","openPrice":"5655.51","highPrice":"5663.66","lowPrice":"5654.67","closePrice":"5663.66","volume":"1095000"}
+  {"timestamp":"2026-12-04T09:36:00.000+09:00","openPrice":"5651.97","highPrice":"5655.84","lowPrice":"5650.43","closePrice":"5655.12","volume":"1010000"}
+  {"timestamp":"2026-12-04T09:35:00.000+09:00","openPrice":"5641.6","highPrice":"5650.23","lowPrice":"5641.6","closePrice":"5649.64","volume":"957000"}
+  {"timestamp":"2026-12-04T09:34:00.000+09:00","openPrice":"5637.83","highPrice":"5642.69","lowPrice":"5637.83","closePrice":"5640.65","volume":"1084000"}
+  {"timestamp":"2026-12-04T09:33:00.000+09:00","openPrice":"5639.53","highPrice":"5643.52","lowPrice":"5637.02","closePrice":"5640.81","volume":"1055000"}
+  {"timestamp":"2026-12-04T09:32:00.000+09:00","openPrice":"5637.15","highPrice":"5643.09","lowPrice":"5637.15","closePrice":"5642.2","volume":"830000"}
+  {"timestamp":"2026-12-04T09:31:00.000+09:00","openPrice":"5633.63","highPrice":"5637.09","lowPrice":"5633.55","closePrice":"5637.09","volume":"1127000"}
+  {"timestamp":"2026-12-04T09:30:00.000+09:00","openPrice":"5629.73","highPrice":"5632.03","lowPrice":"5628.73","closePrice":"5630.85","volume":"1064000"}
+  {"timestamp":"2026-12-04T09:29:00.000+09:00","openPrice":"5618.19","highPrice":"5631.08","lowPrice":"5618.19","closePrice":"5631.08","volume":"848000"}
+  {"timestamp":"2026-12-04T09:28:00.000+09:00","openPrice":"5618.46","highPrice":"5618.46","lowPrice":"5613.39","closePrice":"5618.34","volume":"1025000"}
+  {"timestamp":"2026-12-04T09:27:00.000+09:00","openPrice":"5613.29","highPrice":"5618","lowPrice":"5613.29","closePrice":"5617.79","volume":"840000"}
+  {"timestamp":"2026-12-04T09:26:00.000+09:00","openPrice":"5608.7","highPrice":"5614.64","lowPrice":"5606.83","closePrice":"5614.64","volume":"861000"}
+  {"timestamp":"2026-12-04T09:25:00.000+09:00","openPrice":"5598.82","highPrice":"5608.3","lowPrice":"5598.47","closePrice":"5608.3","volume":"1009000"}
+  {"timestamp":"2026-12-04T09:24:00.000+09:00","openPrice":"5595.08","highPrice":"5598.57","lowPrice":"5592.23","closePrice":"5598.57","volume":"1251000"}
+  {"timestamp":"2026-12-04T09:23:00.000+09:00","openPrice":"5600.11","highPrice":"5600.11","lowPrice":"5594.22","closePrice":"5598.38","volume":"1108000"}
+  {"timestamp":"2026-12-04T09:22:00.000+09:00","openPrice":"5582.89","highPrice":"5599.12","lowPrice":"5581.67","closePrice":"5599.12","volume":"1443000"}
+  {"timestamp":"2026-12-04T09:21:00.000+09:00","openPrice":"5586.36","highPrice":"5586.87","lowPrice":"5581.68","closePrice":"5584.64","volume":"1281000"}
+  {"timestamp":"2026-12-04T09:20:00.000+09:00","openPrice":"5586.24","highPrice":"5591.03","lowPrice":"5583.72","closePrice":"5591.03","volume":"1169000"}
+  {"timestamp":"2026-12-04T09:19:00.000+09:00","openPrice":"5582.33","highPrice":"5582.61","lowPrice":"5578.7","closePrice":"5582.07","volume":"1444000"}
+  {"timestamp":"2026-12-04T09:18:00.000+09:00","openPrice":"5601.07","highPrice":"5601.07","lowPrice":"5581.66","closePrice":"5581.66","volume":"1516000"}
+  {"timestamp":"2026-12-04T09:17:00.000+09:00","openPrice":"5600.27","highPrice":"5605.82","lowPrice":"5600.27","closePrice":"5601.72","volume":"1354000"}
+  {"timestamp":"2026-12-04T09:16:00.000+09:00","openPrice":"5604.29","highPrice":"5604.29","lowPrice":"5597.45","closePrice":"5602.05","volume":"1289000"}
+  {"timestamp":"2026-12-04T09:15:00.000+09:00","openPrice":"5598.16","highPrice":"5606.98","lowPrice":"5598.16","closePrice":"5606.98","volume":"1319000"}
+  {"timestamp":"2026-12-04T09:14:00.000+09:00","openPrice":"5593.98","highPrice":"5594.81","lowPrice":"5588.91","closePrice":"5594.81","volume":"1351000"}
+  {"timestamp":"2026-12-04T09:13:00.000+09:00","openPrice":"5602.56","highPrice":"5602.56","lowPrice":"5591.23","closePrice":"5593.36","volume":"1273000"}
+  {"timestamp":"2026-12-04T09:12:00.000+09:00","openPrice":"5623.51","highPrice":"5623.51","lowPrice":"5608.18","closePrice":"5612.72","volume":"1501000"}
+  {"timestamp":"2026-12-04T09:11:00.000+09:00","openPrice":"5620","highPrice":"5623.35","lowPrice":"5616.79","closePrice":"5623.35","volume":"1651000"}
+  {"timestamp":"2026-12-04T09:10:00.000+09:00","openPrice":"5618.12","highPrice":"5622.86","lowPrice":"5615.3","closePrice":"5619.77","volume":"1752000"}
+  {"timestamp":"2026-12-04T09:09:00.000+09:00","openPrice":"5604.25","highPrice":"5610.5","lowPrice":"5601.88","closePrice":"5608.21","volume":"1555000"}
+  {"timestamp":"2026-12-04T09:08:00.000+09:00","openPrice":"5606.65","highPrice":"5606.65","lowPrice":"5600.29","closePrice":"5601.44","volume":"1910000"}
+  {"timestamp":"2026-12-04T09:07:00.000+09:00","openPrice":"5588.59","highPrice":"5605.62","lowPrice":"5588.59","closePrice":"5603.1","volume":"1716000"}
+  {"timestamp":"2026-12-04T09:06:00.000+09:00","openPrice":"5584.12","highPrice":"5593.36","lowPrice":"5583.59","closePrice":"5583.59","volume":"1971000"}
+  {"timestamp":"2026-12-04T09:05:00.000+09:00","openPrice":"5600.63","highPrice":"5600.93","lowPrice":"5583.26","closePrice":"5584.89","volume":"2215000"}
+  {"timestamp":"2026-12-04T09:04:00.000+09:00","openPrice":"5608.46","highPrice":"5608.46","lowPrice":"5599.33","closePrice":"5605.34","volume":"2002000"}
+  {"timestamp":"2026-12-04T09:03:00.000+09:00","openPrice":"5599.07","highPrice":"5604.8","lowPrice":"5599.07","closePrice":"5604.8","volume":"2149000"}
+  {"timestamp":"2026-12-04T09:02:00.000+09:00","openPrice":"5607.75","highPrice":"5614.26","lowPrice":"5604.99","closePrice":"5604.99","volume":"2241000"}
+  {"timestamp":"2026-12-04T09:01:00.000+09:00","openPrice":"5619.51","highPrice":"5620.07","lowPrice":"5607.8","closePrice":"5607.8","volume":"5205000"}
+  {"timestamp":"2026-12-03T15:30:00.000+09:00","openPrice":"5493.76","highPrice":"5518.27","lowPrice":"5493.76","closePrice":"5518.27","volume":"26675000"}
+  {"timestamp":"2026-12-03T15:29:00.000+09:00","openPrice":"5493.76","highPrice":"5493.76","lowPrice":"5493.76","closePrice":"5493.76","volume":"0"}
+  {"timestamp":"2026-12-03T15:28:00.000+09:00","openPrice":"5493.76","highPrice":"5493.76","lowPrice":"5493.76","closePrice":"5493.76","volume":"0"}
+  {"timestamp":"2026-12-03T15:27:00.000+09:00","openPrice":"5493.76","highPrice":"5493.76","lowPrice":"5493.76","closePrice":"5493.76","volume":"0"}
+  {"timestamp":"2026-12-03T15:26:00.000+09:00","openPrice":"5493.76","highPrice":"5493.76","lowPrice":"5493.76","closePrice":"5493.76","volume":"0"}
+  {"timestamp":"2026-12-03T15:25:00.000+09:00","openPrice":"5493.76","highPrice":"5493.76","lowPrice":"5493.76","closePrice":"5493.76","volume":"0"}
+  {"timestamp":"2026-12-03T15:24:00.000+09:00","openPrice":"5493.76","highPrice":"5493.76","lowPrice":"5493.76","closePrice":"5493.76","volume":"0"}
+  {"timestamp":"2026-12-03T15:23:00.000+09:00","openPrice":"5493.76","highPrice":"5493.76","lowPrice":"5493.76","closePrice":"5493.76","volume":"0"}
+  {"timestamp":"2026-12-03T15:22:00.000+09:00","openPrice":"5493.76","highPrice":"5493.76","lowPrice":"5493.76","closePrice":"5493.76","volume":"0"}
+  {"timestamp":"2026-12-03T15:21:00.000+09:00","openPrice":"5493.76","highPrice":"5493.76","lowPrice":"5493.76","closePrice":"5493.76","volume":"146000"}
+  {"timestamp":"2026-12-03T15:20:00.000+09:00","openPrice":"5490.61","highPrice":"5492.93","lowPrice":"5489.99","closePrice":"5492.93","volume":"730000"}
+  {"timestamp":"2026-12-03T15:19:00.000+09:00","openPrice":"5486.01","highPrice":"5489.54","lowPrice":"5486.01","closePrice":"5489.54","volume":"502000"}
+  {"timestamp":"2026-12-03T15:18:00.000+09:00","openPrice":"5486.65","highPrice":"5487.86","lowPrice":"5485.49","closePrice":"5486.39","volume":"601000"}
+  {"timestamp":"2026-12-03T15:17:00.000+09:00","openPrice":"5487.67","highPrice":"5487.67","lowPrice":"5485.84","closePrice":"5485.89","volume":"589000"}
+  {"timestamp":"2026-12-03T15:16:00.000+09:00","openPrice":"5495.14","highPrice":"5495.14","lowPrice":"5484.9","closePrice":"5484.9","volume":"729000"}
+  {"timestamp":"2026-12-03T15:15:00.000+09:00","openPrice":"5495.04","highPrice":"5496.24","lowPrice":"5494.63","closePrice":"5494.99","volume":"521000"}
+  {"timestamp":"2026-12-03T15:14:00.000+09:00","openPrice":"5492.46","highPrice":"5494.55","lowPrice":"5492.31","closePrice":"5494.55","volume":"530000"}
+  {"timestamp":"2026-12-03T15:13:00.000+09:00","openPrice":"5488.46","highPrice":"5493.71","lowPrice":"5487.43","closePrice":"5492.98","volume":"601000"}
+  {"timestamp":"2026-12-03T15:12:00.000+09:00","openPrice":"5482.43","highPrice":"5485.75","lowPrice":"5481.81","closePrice":"5485.75","volume":"536000"}
+-- summary: candles=60 first(응답순)=2026-12-04T09:41:00.000+09:00 last(응답순)=2026-12-03T15:12:00.000+09:00
+   fields(키 → 나온 봉 수)=map[closePrice:60 highPrice:60 lowPrice:60 openPrice:60 timestamp:60 volume:60]
+   volume_kind=map[positive:52 zero-string:8]
+   labels_sorted_KST=12-03 15:12,12-03 15:13,12-03 15:14,12-03 15:15,12-03 15:16,12-03 15:17,12-03 15:18,12-03 15:19,12-03 15:20,12-03 15:21,12-03 15:22,12-03 15:23,12-03 15:24,12-03 15:25,12-03 15:26,12-03 15:27,12-03 15:28,12-03 15:29,12-03 15:30,12-04 09:01,12-04 09:02,12-04 09:03,12-04 09:04,12-04 09:05,12-04 09:06,12-04 09:07,12-04 09:08,12-04 09:09,12-04 09:10,12-04 09:11,12-04 09:12,12-04 09:13,12-04 09:14,12-04 09:15,12-04 09:16,12-04 09:17,12-04 09:18,12-04 09:19,12-04 09:20,12-04 09:21,12-04 09:22,12-04 09:23,12-04 09:24,12-04 09:25,12-04 09:26,12-04 09:27,12-04 09:28,12-04 09:29,12-04 09:30,12-04 09:31,12-04 09:32,12-04 09:33,12-04 09:34,12-04 09:35,12-04 09:36,12-04 09:37,12-04 09:38,12-04 09:39,12-04 09:40,12-04 09:41
+   tz_offsets=map[+09:00:60] spacing_minutes=map[1:58 1051:1]
+   (c) outside_12-04_09:01..15:30=19 [12-03 15:12 12-03 15:13 12-03 15:14 12-03 15:15 12-03 15:16 12-03 15:17 12-03 15:18 12-03 15:19 12-03 15:20 12-03 15:21 12-03 15:22 12-03 15:23 12-03 15:24 12-03 15:25 12-03 15:26 12-03 15:27 12-03 15:28 12-03 15:29 12-03 15:30]
+   (a) label 09:00=absent 09:01=present(vol=positive) 15:30=absent 15:31=absent
+   (d) 09:01..09:35 (35분): missing=0 [] present_but_volume_not_positive=0
+
+== GET /api/v1/market-indicators/KOSPI/candles interval=1m count=30 before=2026-12-04T15:41:00+09:00
+error=<nil> body_bytes=4582
+result.nextBefore="2026-12-04T15:00:00.000+09:00"
+result.candles (원문, 응답 순서):
+  {"timestamp":"2026-12-04T15:30:00.000+09:00","openPrice":"5256.25","highPrice":"5256.25","lowPrice":"5241.51","closePrice":"5241.55","volume":"17768000"}
+  {"timestamp":"2026-12-04T15:29:00.000+09:00","openPrice":"5256.25","highPrice":"5256.25","lowPrice":"5256.25","closePrice":"5256.25","volume":"0"}
+  {"timestamp":"2026-12-04T15:28:00.000+09:00","openPrice":"5256.25","highPrice":"5256.25","lowPrice":"5256.25","closePrice":"5256.25","volume":"0"}
+  {"timestamp":"2026-12-04T15:27:00.000+09:00","openPrice":"5256.25","highPrice":"5256.25","lowPrice":"5256.25","closePrice":"5256.25","volume":"0"}
+  {"timestamp":"2026-12-04T15:26:00.000+09:00","openPrice":"5256.25","highPrice":"5256.25","lowPrice":"5256.25","closePrice":"5256.25","volume":"0"}
+  {"timestamp":"2026-12-04T15:25:00.000+09:00","openPrice":"5256.25","highPrice":"5256.25","lowPrice":"5256.25","closePrice":"5256.25","volume":"0"}
+  {"timestamp":"2026-12-04T15:24:00.000+09:00","openPrice":"5256.25","highPrice":"5256.25","lowPrice":"5256.25","closePrice":"5256.25","volume":"0"}
+  {"timestamp":"2026-12-04T15:23:00.000+09:00","openPrice":"5256.25","highPrice":"5256.25","lowPrice":"5256.25","closePrice":"5256.25","volume":"0"}
+  {"timestamp":"2026-12-04T15:22:00.000+09:00","openPrice":"5256.25","highPrice":"5256.25","lowPrice":"5256.25","closePrice":"5256.25","volume":"0"}
+  {"timestamp":"2026-12-04T15:21:00.000+09:00","openPrice":"5256.25","highPrice":"5256.25","lowPrice":"5256.25","closePrice":"5256.25","volume":"114000"}
+  {"timestamp":"2026-12-04T15:20:00.000+09:00","openPrice":"5261.34","highPrice":"5261.34","lowPrice":"5257.42","closePrice":"5260.48","volume":"773000"}
+  {"timestamp":"2026-12-04T15:19:00.000+09:00","openPrice":"5264.38","highPrice":"5264.81","lowPrice":"5261.53","closePrice":"5261.53","volume":"560000"}
+  {"timestamp":"2026-12-04T15:18:00.000+09:00","openPrice":"5266.83","highPrice":"5270.45","lowPrice":"5266.83","closePrice":"5268.78","volume":"513000"}
+  {"timestamp":"2026-12-04T15:17:00.000+09:00","openPrice":"5277.27","highPrice":"5277.27","lowPrice":"5266.43","closePrice":"5267.09","volume":"552000"}
+  {"timestamp":"2026-12-04T15:16:00.000+09:00","openPrice":"5267.74","highPrice":"5275.8","lowPrice":"5267.74","closePrice":"5275.66","volume":"687000"}
+  {"timestamp":"2026-12-04T15:15:00.000+09:00","openPrice":"5257.9","highPrice":"5266.6","lowPrice":"5257.9","closePrice":"5263.67","volume":"639000"}
+  {"timestamp":"2026-12-04T15:14:00.000+09:00","openPrice":"5250.83","highPrice":"5256.54","lowPrice":"5250.83","closePrice":"5256.54","volume":"569000"}
+  {"timestamp":"2026-12-04T15:13:00.000+09:00","openPrice":"5250.12","highPrice":"5251.93","lowPrice":"5248.87","closePrice":"5250.05","volume":"551000"}
+  {"timestamp":"2026-12-04T15:12:00.000+09:00","openPrice":"5255.07","highPrice":"5257.86","lowPrice":"5251.66","closePrice":"5251.66","volume":"520000"}
+  {"timestamp":"2026-12-04T15:11:00.000+09:00","openPrice":"5262.56","highPrice":"5262.56","lowPrice":"5255.68","closePrice":"5256.68","volume":"662000"}
+  {"timestamp":"2026-12-04T15:10:00.000+09:00","openPrice":"5264.47","highPrice":"5264.47","lowPrice":"5261.43","closePrice":"5262.76","volume":"567000"}
+  {"timestamp":"2026-12-04T15:09:00.000+09:00","openPrice":"5258.01","highPrice":"5263.22","lowPrice":"5258.01","closePrice":"5263.22","volume":"523000"}
+  {"timestamp":"2026-12-04T15:08:00.000+09:00","openPrice":"5256.07","highPrice":"5259.73","lowPrice":"5256.07","closePrice":"5258","volume":"523000"}
+  {"timestamp":"2026-12-04T15:07:00.000+09:00","openPrice":"5251.43","highPrice":"5260.67","lowPrice":"5251.43","closePrice":"5258.09","volume":"504000"}
+  {"timestamp":"2026-12-04T15:06:00.000+09:00","openPrice":"5261.31","highPrice":"5261.31","lowPrice":"5252.63","closePrice":"5252.63","volume":"685000"}
+  {"timestamp":"2026-12-04T15:05:00.000+09:00","openPrice":"5257.5","highPrice":"5261.83","lowPrice":"5253.3","closePrice":"5261.83","volume":"622000"}
+  {"timestamp":"2026-12-04T15:04:00.000+09:00","openPrice":"5254.57","highPrice":"5259.34","lowPrice":"5254.57","closePrice":"5257.79","volume":"758000"}
+  {"timestamp":"2026-12-04T15:03:00.000+09:00","openPrice":"5235.71","highPrice":"5253.79","lowPrice":"5235.71","closePrice":"5253.79","volume":"826000"}
+  {"timestamp":"2026-12-04T15:02:00.000+09:00","openPrice":"5226.87","highPrice":"5235.05","lowPrice":"5226.87","closePrice":"5235.05","volume":"605000"}
+  {"timestamp":"2026-12-04T15:01:00.000+09:00","openPrice":"5232.93","highPrice":"5232.93","lowPrice":"5229.43","closePrice":"5229.43","volume":"670000"}
+-- summary: candles=30 first(응답순)=2026-12-04T15:30:00.000+09:00 last(응답순)=2026-12-04T15:01:00.000+09:00
+   fields(키 → 나온 봉 수)=map[closePrice:30 highPrice:30 lowPrice:30 openPrice:30 timestamp:30 volume:30]
+   volume_kind=map[positive:22 zero-string:8]
+   labels_sorted_KST=12-04 15:01,12-04 15:02,12-04 15:03,12-04 15:04,12-04 15:05,12-04 15:06,12-04 15:07,12-04 15:08,12-04 15:09,12-04 15:10,12-04 15:11,12-04 15:12,12-04 15:13,12-04 15:14,12-04 15:15,12-04 15:16,12-04 15:17,12-04 15:18,12-04 15:19,12-04 15:20,12-04 15:21,12-04 15:22,12-04 15:23,12-04 15:24,12-04 15:25,12-04 15:26,12-04 15:27,12-04 15:28,12-04 15:29,12-04 15:30
+   tz_offsets=map[+09:00:30] spacing_minutes=map[1:29]
+   (c) outside_12-04_09:01..15:30=0 []
+   (a) label 09:00=absent 09:01=absent 15:30=present(vol=positive) 15:31=absent
+   (d) 09:01..09:35 창이 이 응답 범위 밖 — 이 쪽에서는 셈 안 함
+
+run_end_utc=2026-12-06T20:42:11Z attempts_this_run=2
+
+# 사실 요약(위 원문 · summary 줄에서 읽음, 2026-12-04 하루 · 두 창만)
+# 0) 1분봉을 준다: 두 요청 모두 HTTP 200, 봉 60 · 30 개, 간격 1분(spacing 1:58 · 1:29, 밤사이 한 번 1051분).
+# (a) 이름표 = 봉 종가 시각: 12-04 첫 봉 이름표 09:01(09:00 이름표 없음), 마지막 봉 15:30(15:31 이름표 없음, before=15:41 인데도 최신이 15:30).
+#     전일 12-03 도 15:30 봉 다음(과거 쪽) 봉이 15:29, 그 다음 12-04 09:01 — 정규장 390분 = 09:01~15:30 이름표(전체 390 개는 이번에 세지 않음, 두 창만 받음).
+#     종목 1분봉과 다른 점: 종가 단일가 체결로 보이는 큰 거래량이 15:30 봉에 실림(12-04 17,768,000 · 12-03 26,675,000). 종목은 15:31 봉에 실렸음(이전 측정).
+# (b) 거래량 필드: 90 봉 전부에 "volume" 키가 있고 JSON 문자열. 양수 74 · "0" 16 · 빈 문자열 0 · null 0 · 키 없음 0.
+#     "0" 은 15:22~15:29 의 8 분(12-03 · 12-04 둘 다) — 그 봉은 O=H=L=C 가 직전 값으로 고정. 15:21 은 양수(114,000 · 146,000).
+#     관측된 거래량 값은 모두 1,000 의 배수(단위 정의는 응답에 없음 — 측정 아님).
+# (c) 정규장 밖 봉: 없음. 12-04 09:01 바로 앞(과거 쪽) 봉이 12-03 15:30(08:00~09:00 봉 0 개), before=15:41 응답의 최신 봉이 15:30(15:31 이후 0 개).
+# (d) 체결 없는 분: 빠지지 않고 "0" 거래량 봉으로 채워짐(15:22~15:29, 이름표 연속). 12-04 09:01~09:35 는 35 분 모두 있고 모두 거래량 양수(missing 0, 비양수 0).
+# 그 밖: nextBefore = 응답 가장 오래된 봉 - 1분(2026-12-03T15:11 · 2026-12-04T15:00).
+# 안 잰 것: 다른 날짜의 09:01~09:35(표본 1일), 장중 다른 시간대의 0 거래량 분, 지수 일봉과 1분봉 대조, KOSDAQ.
