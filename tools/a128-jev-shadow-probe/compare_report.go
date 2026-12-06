@@ -47,7 +47,7 @@ func renderProfileComparison(c ledgerContents) string {
 		}
 	}
 	unpaired, duplicate := 0, 0
-	byRev := pairedByStateRev{} // 짝 집계는 current 판본별로만 셈(a232)
+	byRev := pairedByStateRev{} // 짝 집계는 (current, initial) state_rev 짝별로만 셈(a232)
 	for _, g := range groups {
 		if len(g.current) > 1 || len(g.initial) > 1 {
 			duplicate++
@@ -127,7 +127,7 @@ func renderProfileComparison(c ledgerContents) string {
 	if single {
 		fmt.Fprintf(&b, "# Input profile comparison\n\nPaired question rows: %d; unpaired: %d; duplicate groups: %d.\n", total.paired, unpaired, duplicate)
 	} else {
-		fmt.Fprintf(&b, "# Input profile comparison\n\nPaired question rows: split by current state_rev below (no total); unpaired: %d; duplicate groups: %d.\n", unpaired, duplicate)
+		fmt.Fprintf(&b, "# Input profile comparison\n\nPaired question rows: split by state_rev combination (current, initial) below (no total); unpaired: %d; duplicate groups: %d.\n", unpaired, duplicate)
 	}
 	fmt.Fprintf(&b, "Invalid judgment rows: %d; invalid failure sources: %d.\n", invalid, invalidGaps)
 	fmt.Fprintf(&b, "Observations with both requests failed: %d; one failed: %d.\n", bothFailed, oneFailed)
