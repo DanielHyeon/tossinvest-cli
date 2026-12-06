@@ -53,7 +53,7 @@ def evaluate(ledger, states_dir, types=None):
             continue
         key = tuple(r.get(k) for k in ("cohort", "source_state_digest", "market", "symbol", "at", "question_id", "question_rev", "question_digest", "model_requested", "model_answered", "horizon_minutes", "base_price"))
         grouped[key][r["input_profile"]].append(r)
-    # 짝은 current 행의 state_rev(없으면 빈 값)로 나눠 주식-일에 모음 — 판본이 다른 짝을 한 집계로 섞지 않음(a232 design D1)
+    # 짝은 (current 행, initial 행) state_rev 짝(없으면 빈 값)으로 나눠 주식-일에 모음 — 판본이 다른 짝을 한 집계로 섞지 않음(a232 design D1)
     by_rev = collections.defaultdict(lambda: collections.defaultdict(list))
     rejected = 0
     for pair in grouped.values():
@@ -64,12 +64,13 @@ def evaluate(ledger, states_dir, types=None):
         j = {"at": prereg.parse_at(a["at"]), "market": a["market"], "symbol": a["symbol"], "digest": a["state_digest"].split(":", 1)[-1]}
         if prereg.in_window(j, all_states) is not True:
             continue
-        by_rev[a.get("state_rev") or ""][prereg.stockday(j)].append((j["at"], a, b))
+        by_rev[(a.get("state_rev") or "", b.get("state_rev") or "")][prereg.stockday(j)].append((j["at"], a, b))
     ledger_level = {"rejected_pair_groups": rejected, "invalid_rows": invalid_rows, "missing_source_states": len(sources - set(source_states)), "unreadable_states": unreadable}
-    # 판본이 하나 이하면 편집 전과 같은 결과(design D2), 둘 이상이면 판본 이름 순 블록만 — 판본을 합친 집계 키는 맨 위에 없음
+    # 판본 짝이 하나 이하면 편집 전과 같은 결과(design D2), 둘 이상이면 (current, initial) 순 블록만 — 판본을 합친 집계 키는 맨 위에 없음.
+    # 블록 열쇠는 "<current>|<initial>" 문자열(JSON 열쇠라 튜플 불가), 정렬은 튜플로 함
     if len(by_rev) <= 1:
         return {**summarize_pairs(next(iter(by_rev.values()), {}), bars, labels, types), **ledger_level}
-    return {**ledger_level, "by_state_rev": {rev: summarize_pairs(stockdays, bars, labels, types) for rev, stockdays in sorted(by_rev.items())}}
+    return {**ledger_level, "by_state_rev": {"|".join(rev): summarize_pairs(stockdays, bars, labels, types) for rev, stockdays in sorted(by_rev.items())}}
 
 
 def summarize_pairs(stockdays, bars, labels, types):

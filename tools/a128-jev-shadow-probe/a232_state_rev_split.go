@@ -12,17 +12,21 @@ type pairedStats struct {
 	delta                  float64
 }
 
-// pairedByStateRev 는 짝 집계를 current 행의 state_rev 로 나눔(a232 design D1).
-// 짝 열쇠에 넣지 않는 이유: initial 행은 늘 initial-fields-v1 이라 열쇠에 넣으면 짝이 안 됨. 짝이 된 뒤 current 쪽 판본으로 묶음.
-// 판본이 다른 짝(재빌드 전 a128-s3 · 뒤 a128-s5)을 한 합계로 섞으면 p 의 모집단이 다른 수치가 조용히 합쳐짐.
-type pairedByStateRev map[string]*pairedStats
+// revPair 는 한 쌍의 (current 행 state_rev, initial 행 state_rev) — 짝 집계의 묶음 열쇠.
+type revPair struct{ current, initial string }
 
-// add 는 한 쌍을 current 판본 묶음에 더함. J2 행이면 initial-current 차이와 0.6 교차를 셈(편집 전 renderProfileComparison 과 같은 식).
+// pairedByStateRev 는 짝 집계를 (current 판본, initial 판본) 짝으로 나눔(a232 design D1).
+// 짝 열쇠에 넣지 않는 이유: current 와 initial 의 판본 값이 서로 달라(a128-s3 ↔ initial-fields-v1) 열쇠에 넣으면 짝이 안 됨.
+// 짝이 된 뒤 두 쪽 판본으로 묶음 — 어느 쪽 입력 모양이 바뀌어도(재빌드 뒤 a128-s5, initial-fields-v2) 모집단이 다른 수치를 한 합계로 섞지 않음.
+type pairedByStateRev map[revPair]*pairedStats
+
+// add 는 한 쌍을 판본 짝 묶음에 더함. J2 행이면 initial-current 차이와 0.6 교차를 셈(편집 전 renderProfileComparison 과 같은 식).
 func (m pairedByStateRev) add(current, initial judgmentRow) {
-	s := m[current.StateRev]
+	key := revPair{current.StateRev, initial.StateRev}
+	s := m[key]
 	if s == nil {
 		s = &pairedStats{}
-		m[current.StateRev] = s
+		m[key] = s
 	}
 	s.paired++
 	if current.QuestionID == screenRedFlagQuestion {
@@ -35,8 +39,8 @@ func (m pairedByStateRev) add(current, initial judgmentRow) {
 	}
 }
 
-// single 은 판본이 하나 이하일 때 그 집계와 true 를 돌려줌(짝 0 이면 0 값) — 이때 출력은 편집 전과 바이트 같음(design D2).
-// 판본이 둘 이상이면 합계를 만들지 않고 false.
+// single 은 판본 짝이 하나 이하일 때 그 집계와 true 를 돌려줌(짝 0 이면 0 값) — 이때 출력은 편집 전과 바이트 같음(design D2).
+// 판본 짝이 둘 이상이면 합계를 만들지 않고 false.
 func (m pairedByStateRev) single() (pairedStats, bool) {
 	if len(m) > 1 {
 		return pairedStats{}, false
@@ -56,16 +60,21 @@ func writeJ2Line(b *strings.Builder, s pairedStats) {
 	}
 }
 
-// writePairedByStateRev 는 판본이 둘 이상일 때 판본 이름 순으로 판본마다 블록(이름 · 짝 수 · J2 줄)을 씀. 판본을 합친 줄은 없음.
-// 이름은 %q — 옛 행의 빈 판본도 `""` 로 보이게 함.
+// writePairedByStateRev 는 판본 짝이 둘 이상일 때 (current, initial) 이름 순으로 짝마다 블록(이름 · 짝 수 · J2 줄)을 씀.
+// 판본을 합친 줄은 없음. 이름은 %q — 옛 행의 빈 판본도 `""` 로 보이게 함.
 func writePairedByStateRev(b *strings.Builder, m pairedByStateRev) {
-	revs := make([]string, 0, len(m))
+	revs := make([]revPair, 0, len(m))
 	for rev := range m {
 		revs = append(revs, rev)
 	}
-	sort.Strings(revs)
+	sort.Slice(revs, func(i, j int) bool {
+		if revs[i].current != revs[j].current {
+			return revs[i].current < revs[j].current
+		}
+		return revs[i].initial < revs[j].initial
+	})
 	for _, rev := range revs {
-		fmt.Fprintf(b, "\n## current state_rev %q\n\nPaired question rows: %d.\n", rev, m[rev].paired)
+		fmt.Fprintf(b, "\n## current state_rev %q, initial state_rev %q\n\nPaired question rows: %d.\n", rev.current, rev.initial, m[rev].paired)
 		writeJ2Line(b, *m[rev])
 	}
 }
