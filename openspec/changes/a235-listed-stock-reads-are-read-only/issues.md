@@ -13,9 +13,10 @@
 
 ## 3. required 엄격 검사가 거절할 수 있는 정상 입력
 
-- 목록 5 필드 · 상세 8 필드 중 하나라도 키 없음 · null 이면(symbol 은 빈 문자열도) 묶음 전체가 `ErrServer` 로 실패한다.
-- 브로커가 일부 종목(신규 상장 · 상폐 예정 · ETN 등)에 `sharesOutstanding` 을 안 주면 그 종목이 든 200 묶음 전체가 실패한다.
-- 실응답에서 그렇게 나오면 「행 단위 보류」로 바꿀지는 사람 결정이다(design D1). 임의로 풀지 않는다.
+- 목록 5 필드 · 상세 7 필드(`sharesOutstanding` 제외) 중 하나라도 키 없음 · null 이면(symbol 은 빈 문자열도) 묶음 전체가 `ErrServer` 로 실패한다.
+- `sharesOutstanding` 은 사람 결정(2026-12-07 넷째 답 1번)으로 **행 단위 결측 표시**가 됐다 — 키 없음 · null · `""` · 0 · 음수 · 숫자 아님은
+  `SharesOutstandingMissing = true`, 원문 그대로, 묶음은 실패하지 않는다(design D1). 「음수 · 숫자 아님 = 결측」은 Manager 해석.
+- 나머지 필드가 실응답에서 빠져 나오면 「행 단위 보류」로 바꿀지는 사람 결정이다(design D1). 임의로 풀지 않는다.
 - 이 오류는 `ErrServer` 라 `ShouldFallback` 이 true 이고 `internal/execgw/retry.go:81` 의 재시도 대상이다 — 결정적 위반이므로 재시도해도 같은 결과다. 소비자가 그 경로를 타면 rate budget 만 쓴다.
 
 ## 4. 읽기 전용 못의 범위
@@ -28,6 +29,7 @@
 
 - `{"result":null}` 은 이제 `ErrServer` 실패다(후속 수리). `{"result":[]}` 은 0 행 · 오류 없음 — 「필터에 맞는 종목 0」을 실패로 볼지는 소비자가 정한다.
 - 응답 행은 **Symbol 키로만** 요청 종목과 맞춘다(순서로 맞추면 행 누락 시 오귀속). 요청한 종목 중 응답에 없는 것을 세어 보고 · 보류한다.
-- `sharesOutstanding` 은 원문 문자열이다 — decimal · 양수 · 길이(스냅숏 maxLength 30) 검사는 소비자 몫. 파싱 실패를 0 으로 다루면 그 종목이 순위에서 조용히 빠진다.
+- `sharesOutstanding` 은 원문 문자열이다 — 「양의 decimal 인가」는 읽는 쪽(`SharesOutstandingMissing`)이 판정하고, 크기 · 길이(스냅숏 maxLength 30) · 그럴듯함은 소비자 몫.
+  소비자는 결측 종목을 0 으로 계산하지 말고 순위에서 빼고 **세어 보고**한다(조용히 빠지면 후보군이 줄어든 것을 아무도 모른다).
 - 종목 패턴은 소문자를 허용하고 중복을 거르지 않는다 — 대소문자 · 중복 정리는 호출 전에.
 - `/api/v1/stocks` 는 기존 `Stocks`(`cmd/tossctl/instrument_names.go:93`, `internal/ops/read_operations.go:198`)와 rate limit 그룹 `STOCK` 을 공유한다. US 수천 종목 ÷ 200 의 연속 호출이 다른 읽기의 429 를 부를 수 있다 — D4 · a233 에서 호출 간격을 정한다.

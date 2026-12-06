@@ -206,6 +206,17 @@ func TestA235ListedStocksDeclarationsArePinned(t *testing.T) {
 						for _, n := range s.Names {
 							vars = append(vars, n.Name)
 						}
+						// 패키지 var 초기화식은 regexp.MustCompile(문자열 리터럴) 하나뿐 — 초기화식 안에서 다른 일을 못 하게.
+						if len(s.Names) != 1 || len(s.Values) != 1 {
+							t.Fatalf("package var %v is not one name with one initializer", s.Names)
+						}
+						call, ok := s.Values[0].(*ast.CallExpr)
+						if !ok || a235Expr(t, fset, call.Fun) != "regexp.MustCompile" || len(call.Args) != 1 {
+							t.Fatalf("package var %s is not initialised by regexp.MustCompile(<literal>)", s.Names[0].Name)
+						}
+						if lit, ok := call.Args[0].(*ast.BasicLit); !ok || lit.Kind != token.STRING {
+							t.Fatalf("package var %s pattern is not a string literal", s.Names[0].Name)
+						}
 					}
 				}
 			}
@@ -232,8 +243,8 @@ func TestA235ListedStocksDeclarationsArePinned(t *testing.T) {
 		t.Fatalf("exported functions = %v, want none", funcs)
 	}
 	sort.Strings(vars)
-	if !reflect.DeepEqual(vars, []string{"stockDetailSymbolPattern"}) {
-		t.Fatalf("package vars = %v, want [stockDetailSymbolPattern]", vars)
+	if !reflect.DeepEqual(vars, []string{"sharesOutstandingPattern", "stockDetailSymbolPattern"}) {
+		t.Fatalf("package vars = %v, want [sharesOutstandingPattern stockDetailSymbolPattern]", vars)
 	}
 }
 

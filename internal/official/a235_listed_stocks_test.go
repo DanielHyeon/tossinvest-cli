@@ -8,6 +8,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -136,6 +137,9 @@ func TestA235FixturesVaryEveryField(t *testing.T) {
 		rv := reflect.ValueOf(rows)
 		ft := rv.Type().Elem()
 		for f := 0; f < ft.NumField(); f++ {
+			if ft.Field(f).Name == "SharesOutstandingMissing" {
+				continue // 결측 표시의 두 값은 TestA235MissingSharesOutstandingIsMarkedNotZeroFilled 등이 따로 단언
+			}
 			distinct := map[any]bool{}
 			for i := 0; i < rv.Len(); i++ {
 				distinct[rv.Index(i).Field(f).Interface()] = true
@@ -317,7 +321,8 @@ func TestA235TwoHundredSymbolsAreOneRequest(t *testing.T) {
 // 읽기 전체를 ErrServer 로 실패시키고 행은 0개, 오류에 행 번호와 필드 이름이 나옴.
 func TestA235ARowMissingARequiredFieldFailsTheWholeRead(t *testing.T) {
 	listed := []string{"symbol", "name", "securityType", "isCommonShare", "isinCode"}
-	detail := []string{"symbol", "name", "market", "currency", "status", "securityType", "isCommonShare", "sharesOutstanding"}
+	// sharesOutstanding 은 묶음 실패가 아니라 행 단위 결측 표시(사람 결정 2026-12-07 넷째 답 1번) — 나머지 7 필드만 묶음 실패.
+	detail := []string{"symbol", "name", "market", "currency", "status", "securityType", "isCommonShare"}
 	type read struct {
 		name   string
 		body   string
@@ -454,14 +459,17 @@ func a235SortedKeys(m map[string]bool) []string {
 func a235LowerFirst(s string) string { return strings.ToLower(s[:1]) + s[1:] }
 
 // (i) 두 경로의 메서드는 get 뿐, (ii) 코드가 검사하는 required 집합 = ListedStock.required,
-// (iii) StockDetail 이 싣는 8 필드 ⊆ StockInfo.required 이고 코드가 그 8 개를 전부 검사함,
+// (iii) StockDetail 이 싣는 wire 8 필드 ⊆ StockInfo.required 이고 코드가 sharesOutstanding 을 뺀 7 개를 묶음 실패로 검사함
+//
+//	(sharesOutstanding 은 행 단위 결측 표시 — SharesOutstandingMissing 은 wire 필드가 아님),
+//
 // (iv) 스냅숏 응답 예시가 실제 디코더를 통과하고 공개 필드가 예시 값과 같음.
 // 「코드가 검사하는 집합」은 소스를 읽지 않고 행동으로 잼 — 예시 행에서 키 하나를 지워 읽기가 그 키 이름으로 실패하면 검사됨.
 func TestA235SnapshotContractIsWhatTheCodeChecks(t *testing.T) {
 	doc := a235Snapshot(t)
 	type read struct {
 		path, schema string
-		carried      map[string]bool // 공개 구조체가 싣는 JSON 키
+		carried      map[string]bool // 싣는 wire JSON 키
 		call         func(c *Client, example []map[string]any) ([]any, error)
 	}
 	fieldKeys := func(v any) map[string]bool {
@@ -469,6 +477,15 @@ func TestA235SnapshotContractIsWhatTheCodeChecks(t *testing.T) {
 		rt := reflect.TypeOf(v)
 		for i := 0; i < rt.NumField(); i++ {
 			out[a235LowerFirst(rt.Field(i).Name)] = true
+		}
+		return out
+	}
+	// 상세는 공개 구조체에 wire 아닌 결측 표시가 있어 wire 구조체의 json 태그로 셈.
+	wireKeys := func(v any) map[string]bool {
+		out := map[string]bool{}
+		rt := reflect.TypeOf(v)
+		for i := 0; i < rt.NumField(); i++ {
+			out[rt.Field(i).Tag.Get("json")] = true
 		}
 		return out
 	}
@@ -481,7 +498,7 @@ func TestA235SnapshotContractIsWhatTheCodeChecks(t *testing.T) {
 			}
 			return out, err
 		}},
-		{"/api/v1/stocks", "StockInfo", fieldKeys(StockDetail{}), func(c *Client, example []map[string]any) ([]any, error) {
+		{"/api/v1/stocks", "StockInfo", wireKeys(apiStockDetail{}), func(c *Client, example []map[string]any) ([]any, error) {
 			symbols := make([]string, len(example))
 			for i, row := range example {
 				symbols[i] = row["symbol"].(string)
@@ -538,7 +555,11 @@ func TestA235SnapshotContractIsWhatTheCodeChecks(t *testing.T) {
 				rv := reflect.ValueOf(row)
 				for f := 0; f < rv.NumField(); f++ {
 					key := a235LowerFirst(rv.Type().Field(f).Name)
-					if got, want := rv.Field(f).Interface(), env.Result[i][key]; got != want {
+					want := env.Result[i][key]
+					if key == "sharesOutstandingMissing" {
+						want = false // 스냅숏 예시는 전부 양의 decimal
+					}
+					if got := rv.Field(f).Interface(); got != want {
 						t.Fatalf("%s example %s row %d %s = %#v, want %#v", rd.path, name, i, key, got, want)
 					}
 				}
@@ -552,13 +573,118 @@ func TestA235SnapshotContractIsWhatTheCodeChecks(t *testing.T) {
 					checked[key] = true
 				}
 			}
-			want := rd.carried
+			// (iii) 상세의 묶음 실패 검사 집합 = wire 8 필드 − sharesOutstanding(행 단위 결측 표시).
+			want := map[string]bool{}
+			for k := range rd.carried {
+				if k != "sharesOutstanding" {
+					want[k] = true
+				}
+			}
 			if rd.schema == "ListedStock" {
 				want = required // (ii) 목록은 required 전부가 검사 집합
 			}
 			if !reflect.DeepEqual(checked, want) {
 				t.Fatalf("%s example %s: code checks %v, want %v", rd.path, name, a235SortedKeys(checked), a235SortedKeys(want))
 			}
+		}
+	}
+}
+
+// a235DetailBodyWithShares 는 sharesOutstanding 원문 모양(value · absent=키 없음 · null)마다 상세 행 하나를 만든 응답 본문임.
+// 다른 필드는 행마다 다르게 둬 결측 행이 이웃 행을 건드리지 않음을 함께 잼.
+type a235Shares struct {
+	raw  string
+	kind string // "value" · "absent" · "null"
+}
+
+func a235DetailBodyWithShares(t *testing.T, shares []a235Shares) (string, []string) {
+	t.Helper()
+	var rows []map[string]any
+	var symbols []string
+	for i, sh := range shares {
+		sym := fmt.Sprintf("S%03d", i)
+		row := map[string]any{
+			"symbol": sym, "name": "종목" + sym, "englishName": "E" + sym, "isinCode": "KR" + sym, "market": []string{"KOSPI", "NASDAQ"}[i%2],
+			"securityType": []string{"STOCK", "ETF"}[i%2], "isCommonShare": i%3 != 0, "status": []string{"ACTIVE", "SCHEDULED"}[i%2],
+			"currency": []string{"KRW", "USD"}[i%2],
+		}
+		switch sh.kind {
+		case "value":
+			row["sharesOutstanding"] = sh.raw
+		case "null":
+			row["sharesOutstanding"] = nil
+		}
+		rows = append(rows, row)
+		symbols = append(symbols, sym)
+	}
+	out, err := json.Marshal(map[string]any{"result": rows})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(out), symbols
+}
+
+// a235WantDetail 은 a235DetailBodyWithShares 가 만든 i 번째 행의 기대값임(결측 판정은 인자로 받음).
+func a235WantDetail(i int, text string, missing bool) StockDetail {
+	sym := fmt.Sprintf("S%03d", i)
+	return StockDetail{
+		Symbol: sym, Name: "종목" + sym, Market: []string{"KOSPI", "NASDAQ"}[i%2], Currency: []string{"KRW", "USD"}[i%2],
+		Status: []string{"ACTIVE", "SCHEDULED"}[i%2], SecurityType: []string{"STOCK", "ETF"}[i%2], IsCommonShare: i%3 != 0,
+		SharesOutstanding: text, SharesOutstandingMissing: missing,
+	}
+}
+
+// 스펙 시나리오 「Missing or zero shares outstanding is marked, not zero-filled」 — 값 · 키 없음 · null · "0" 네 행이 전부 돌아오고,
+// 첫 행만 결측 아님, 값 없는 행은 빈 원문, "0" 행은 원문 "0" 그대로 결측, 어느 행도 읽는 쪽이 지어낸 글이 없음.
+// 같은 묶음의 다른 행 필드는 그대로(결측이 묶음을 실패시키거나 이웃 행을 바꾸지 않음).
+func TestA235MissingSharesOutstandingIsMarkedNotZeroFilled(t *testing.T) {
+	body, symbols := a235DetailBodyWithShares(t, []a235Shares{
+		{"5969782550", "value"}, {"", "absent"}, {"", "null"}, {"0", "value"},
+	})
+	srv, _ := a235RecordingServer(t, http.StatusOK, body, false)
+	rows, err := a235Client(t, srv).StockDetails(context.Background(), symbols)
+	if err != nil {
+		t.Fatalf("a missing shares outstanding failed the batch: %v", err)
+	}
+	want := []StockDetail{
+		a235WantDetail(0, "5969782550", false),
+		a235WantDetail(1, "", true),
+		a235WantDetail(2, "", true),
+		a235WantDetail(3, "0", true),
+	}
+	if !reflect.DeepEqual(rows, want) {
+		t.Fatalf("rows = %+v\nwant %+v", rows, want)
+	}
+}
+
+// 스펙 시나리오 「Only a positive decimal counts as a value」 — tasks 2.4 의 표 전체. 결측 행도 원문 그대로 돌아옴.
+func TestA235OnlyAPositiveDecimalCountsAsSharesOutstanding(t *testing.T) {
+	cases := []struct {
+		raw     string
+		missing bool
+	}{
+		{"", true}, {"0", true}, {"0.0", true}, {"000", true}, {"-5", true}, {"1e5", true}, {" 5", true}, {"5 ", true}, {"abc", true},
+		{"+5", true}, {"1,000", true}, {".5", true}, {"5.", true},
+		{"1", false}, {"5969782550", false}, {"0.5", false}, {"10", false}, {"000123", false},
+	}
+	shares := make([]a235Shares, len(cases))
+	want := make([]StockDetail, len(cases))
+	for i, tc := range cases {
+		shares[i] = a235Shares{tc.raw, "value"}
+		want[i] = a235WantDetail(i, tc.raw, tc.missing)
+	}
+	body, symbols := a235DetailBodyWithShares(t, shares)
+	srv, _ := a235RecordingServer(t, http.StatusOK, body, false)
+	rows, err := a235Client(t, srv).StockDetails(context.Background(), symbols)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(rows) != len(want) {
+		t.Fatalf("%d rows, want %d", len(rows), len(want))
+	}
+	for i := range want {
+		if rows[i] != want[i] {
+			t.Fatalf("sharesOutstanding %q: got %+v, want %+v", cases[i].raw, rows[i], want[i])
 		}
 	}
 }

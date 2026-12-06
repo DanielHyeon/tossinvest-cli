@@ -86,3 +86,8 @@
 - 판정: **구현 검증 PASS**(tasks 3.2). 남은 것은 사람 확인(1.4 — 둘째 메서드 포함), 실응답 대조(4), 종결(5 — 완료 게이트 실행 여부는 사람 답 대기: 「CI 는 하지 말고 깃에 커밋하고 푸시 할것」이 완료 게이트를 포함하는지).
 - 안 한 것: 전체 시험 · `make gate` · `make lint` · `make sdd-sync`/`sdd-check`, 구현 뒤 별도 적대 리뷰(비례 원칙 — proposal Impact 의 `not-applicable` 사유), Codex 외부 패스.
 
+## 2.4 발행주식수 결측 표시(2026-12-07, 넷째 답 1번)
+
+- 구현: `StockDetail.SharesOutstandingMissing`, 비공개 판정 함수 `sharesOutstandingMissing` 하나, 패키지 var `sharesOutstandingPattern`. 시험 `TestA235MissingSharesOutstandingIsMarkedNotZeroFilled` · `TestA235OnlyAPositiveDecimalCountsAsSharesOutstanding`, D2 ① var 이름 둘 + `regexp.MustCompile(문자열 리터럴)` 초기화식 고정. RED `analysis/tdd/red-missing-shares.txt` → GREEN `green-missing-shares.txt`, 변이 38/38 CAUGHT(`analysis/verify/mutation.txt`, 결측 M1~M7).
+- gstack 리뷰 생략: 넷째 답 6번 — 이 로트는 변이(결측 규칙 7종 포함 38/38)로 갈음, archive · main 병합 전 외부 리뷰 1회는 Manager(tasks 5.0).
+

@@ -1,0 +1,64 @@
+== 1단계: 시험만 고친 상태(필드 없음) — 컴파일 실패
+# github.com/JungHoonGhae/tossinvest-cli/internal/official [github.com/JungHoonGhae/tossinvest-cli/internal/official.test]
+internal/official/a235_listed_stocks_test.go:633:28: unknown field SharesOutstandingMissing in struct literal of type StockDetail
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/official [build failed]
+FAIL
+
+== 2단계: StockDetail 에 SharesOutstandingMissing 필드만 추가(판정 · 결측 규칙 없음) — 2026-12-07 08:42:46 KST
+=== RUN   TestA235ListedStocksDeclarationsArePinned
+    a235_listed_stocks_read_only_test.go:247: package vars = [stockDetailSymbolPattern], want [sharesOutstandingPattern stockDetailSymbolPattern]
+--- FAIL: TestA235ListedStocksDeclarationsArePinned (0.00s)
+=== RUN   TestA235ListedStocksFileReachesNothingButGet
+--- PASS: TestA235ListedStocksFileReachesNothingButGet (0.00s)
+=== RUN   TestA235ReadOnlyJudgeNamesEachPlantedViolation
+--- PASS: TestA235ReadOnlyJudgeNamesEachPlantedViolation (0.00s)
+=== RUN   TestA235OnlyGetsLeaveTheClient
+--- PASS: TestA235OnlyGetsLeaveTheClient (0.00s)
+=== RUN   TestA235FixturesVaryEveryField
+--- PASS: TestA235FixturesVaryEveryField (0.00s)
+=== RUN   TestA235ListedStocksSendsOneGetAndReturnsRowsVerbatim
+--- PASS: TestA235ListedStocksSendsOneGetAndReturnsRowsVerbatim (0.00s)
+=== RUN   TestA235ListedStocksSendsOnlyTheFiltersThatAreSet
+--- PASS: TestA235ListedStocksSendsOnlyTheFiltersThatAreSet (0.00s)
+=== RUN   TestA235StockDetailsCarriesSharesOutstandingVerbatim
+--- PASS: TestA235StockDetailsCarriesSharesOutstandingVerbatim (0.00s)
+=== RUN   TestA235NullResultFailsWhileAnEmptyListDoesNot
+--- PASS: TestA235NullResultFailsWhileAnEmptyListDoesNot (0.00s)
+=== RUN   TestA235InvalidInputIsRefusedBeforeAnyRequest
+=== RUN   TestA235InvalidInputIsRefusedBeforeAnyRequest/empty_market
+=== RUN   TestA235InvalidInputIsRefusedBeforeAnyRequest/zero_symbols
+=== RUN   TestA235InvalidInputIsRefusedBeforeAnyRequest/201_symbols
+=== RUN   TestA235InvalidInputIsRefusedBeforeAnyRequest/comma_inside_a_symbol
+=== RUN   TestA235InvalidInputIsRefusedBeforeAnyRequest/empty_symbol
+=== RUN   TestA235InvalidInputIsRefusedBeforeAnyRequest/space
+=== RUN   TestA235InvalidInputIsRefusedBeforeAnyRequest/newline
+=== RUN   TestA235InvalidInputIsRefusedBeforeAnyRequest/non-ASCII
+=== RUN   TestA235InvalidInputIsRefusedBeforeAnyRequest/query_injection
+--- PASS: TestA235InvalidInputIsRefusedBeforeAnyRequest (0.00s)
+    --- PASS: TestA235InvalidInputIsRefusedBeforeAnyRequest/empty_market (0.00s)
+    --- PASS: TestA235InvalidInputIsRefusedBeforeAnyRequest/zero_symbols (0.00s)
+    --- PASS: TestA235InvalidInputIsRefusedBeforeAnyRequest/201_symbols (0.00s)
+    --- PASS: TestA235InvalidInputIsRefusedBeforeAnyRequest/comma_inside_a_symbol (0.00s)
+    --- PASS: TestA235InvalidInputIsRefusedBeforeAnyRequest/empty_symbol (0.00s)
+    --- PASS: TestA235InvalidInputIsRefusedBeforeAnyRequest/space (0.00s)
+    --- PASS: TestA235InvalidInputIsRefusedBeforeAnyRequest/newline (0.00s)
+    --- PASS: TestA235InvalidInputIsRefusedBeforeAnyRequest/non-ASCII (0.00s)
+    --- PASS: TestA235InvalidInputIsRefusedBeforeAnyRequest/query_injection (0.00s)
+=== RUN   TestA235TwoHundredSymbolsAreOneRequest
+--- PASS: TestA235TwoHundredSymbolsAreOneRequest (0.00s)
+=== RUN   TestA235ARowMissingARequiredFieldFailsTheWholeRead
+--- PASS: TestA235ARowMissingARequiredFieldFailsTheWholeRead (0.03s)
+=== RUN   TestA235BrokerErrorsKeepTheirClassification
+--- PASS: TestA235BrokerErrorsKeepTheirClassification (0.00s)
+=== RUN   TestA235SnapshotContractIsWhatTheCodeChecks
+    a235_listed_stocks_test.go:587: /api/v1/stocks example krxStock: code checks [currency isCommonShare market name securityType sharesOutstanding status symbol], want [currency isCommonShare market name securityType status symbol]
+--- FAIL: TestA235SnapshotContractIsWhatTheCodeChecks (0.02s)
+=== RUN   TestA235MissingSharesOutstandingIsMarkedNotZeroFilled
+    a235_listed_stocks_test.go:647: a missing shares outstanding failed the batch: official: server error: GET /api/v1/stocks row 1: required field "sharesOutstanding" is missing or null
+--- FAIL: TestA235MissingSharesOutstandingIsMarkedNotZeroFilled (0.00s)
+=== RUN   TestA235OnlyAPositiveDecimalCountsAsSharesOutstanding
+    a235_listed_stocks_test.go:687: sharesOutstanding "": got {Symbol:S000 Name:종목S000 Market:KOSPI Currency:KRW Status:ACTIVE SecurityType:STOCK IsCommonShare:false SharesOutstanding: SharesOutstandingMissing:false}, want {Symbol:S000 Name:종목S000 Market:KOSPI Currency:KRW Status:ACTIVE SecurityType:STOCK IsCommonShare:false SharesOutstanding: SharesOutstandingMissing:true}
+--- FAIL: TestA235OnlyAPositiveDecimalCountsAsSharesOutstanding (0.00s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/official	0.079s
+FAIL

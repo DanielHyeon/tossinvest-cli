@@ -1,5 +1,5 @@
-# a235 선택 시험(후속) — 2026-12-07T08:26:53+09:00 HEAD c551cf2f0 + 미커밋 후속
+# a235 선택 시험(tasks 2.4) — 2026-12-07T08:44:41+09:00 HEAD 631d48b14 + 미커밋 2.4
 $ go test -count=1 ./internal/official/ ./internal/accountbudgetruntime/
-ok  	github.com/JungHoonGhae/tossinvest-cli/internal/official	4.182s
-ok  	github.com/JungHoonGhae/tossinvest-cli/internal/accountbudgetruntime	23.207s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/official	4.132s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/accountbudgetruntime	22.975s
 rc=0

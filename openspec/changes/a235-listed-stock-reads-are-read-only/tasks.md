@@ -9,7 +9,8 @@
 - [x] 1.1 Manager OpenSpec(proposal · design · spec · tasks), 기존 GET 경로 AST 산출물 3개(`analysis/ast-evidence/`).
 - [x] 1.2 Story `STORY-TOS-a235` 등록(FEAT 는 `docs/WORKFLOW.md` PM 계층 · a233 선례를 따라 고른다), registry · tracker 재생성.
 - [x] 1.3 `openspec validate a235-listed-stock-reads-are-read-only --strict` rc 0(파이프 없이 rc 로 판정).
-- [ ] 1.4 사람 확인: 둘째 메서드(`StockDetails` — 발행주식수)를 이 change 에 넣는 것(Manager 가 요청해 둠 — 답이 「빼라」면 그 메서드와 시험을 뺀다).
+- [x] 1.4 사람 확인: 둘째 메서드(`StockDetails` — 발행주식수)를 이 change 에 넣는 것 — **포함**(2026-12-07 넷째 답 1번, 원문: 「포함 — 단 읽기 전용임을
+      시험으로 박고, 값이 없거나 0이면 결측으로 표시(0으로 채우지 말 것), 화이트리스트 심볼 목록은 시험에 고정」). 조건 셋은 design D1 「발행주식수 결측」 · D2 에 옮김.
 
 ## 2. RED → GREEN
 
@@ -17,6 +18,11 @@
       (컴파일 실패도 RED 다 — 원문 그대로, `rtk proxy` 로 잘리지 않게).
 - [x] 2.2 GREEN: 최소 구현, 한글 주석(의도 · 명사형 종결). 출력 `analysis/tdd/green.txt`.
 - [x] 2.3 선택 시험(design D5) · `go vet` · `gofmt -l` 결과를 `analysis/verify/` 에 원문으로.
+
+- [x] 2.4 발행주식수 결측(design D1, 넷째 답 1번): RED(`analysis/tdd/red-missing-shares.txt`) → GREEN(`green-missing-shares.txt`). spec 시나리오
+      「Missing or zero shares outstanding is marked, not zero-filled」 · 결측/값 있음 표(키 없음 · null · `""` · `"0"` · `"0.0"` · `"000"` · `"-5"` · `"1e5"` · `" 5"` · `"abc"`
+      대 `"1"` · `"5969782550"` · `"0.5"` · `"10"`) · D2 ① `var` 이름 둘 · 허용 목록이 시험 리터럴임. 기존 「`sharesOutstanding` 키 없음 = 묶음 실패」 시험은 새 계약으로 바꾼다.
+      변이(design D5 결측 줄) 전부 CAUGHT, `analysis/verify/mutation.txt` 갱신.
 
 ## 3. 검증
 
@@ -26,9 +32,12 @@
 
 ## 4. 실응답 대조 — 사람 승인 뒤
 
-- [ ] 4.1 승인 범위(호출 수 · 시각) 기록 → design D4 대로 4회 이내 실행, 원문 저장, 원문 재생 시험 추가. 승인이 없으면 사람 결정대로 표지를 남긴다.
+- [ ] 4.1 승인 범위 기록됨(design D4 「승인 기록」 — 4회, 재시도 포함 총 6, 2026-12-07 09:00 KST 이후) → 실행, 원문 저장, 원문 재생 시험 추가, 발행주식수 결측 행 수 기록.
 
 ## 5. 종결
 
-- [ ] 5.1 커밋 · push → origin/main merge → 완료 게이트 → archive → Story 경로 · PM sync(Opus). main `--no-ff` 병합은 Manager.
+- [ ] 5.0 외부 리뷰 1회(넷째 답 6번 — 원문 「archive·main 병합 전에는 1회 필수」): Codex(`codex exec … </dev/null`)로 이 change 의 diff 를 리뷰, 처분을 `review.md` 에.
+- [ ] 5.1 커밋 · push → origin/main merge → 완료 게이트(로컬) → archive → Story 경로 · PM sync(Opus). main `--no-ff` 병합은 Manager.
+      CI(넷째 답 3번 — 원문 「포함하되 조건부 — 그 저장소에 실제 도는 워크플로가 있을 때만. 없으면 로컬 게이트로 닫고 "CI 없음"을 review.md에 명시」):
+      `ci.yml` 은 main push · pull_request 에서 돈다(2026-12-07 08:32 실측) → main 병합 push 뒤 그 run 의 결론을 `review.md` 에 적는다.
 - [ ] 5.2 a233 에 알림: `design.md` 58 행 정정(목록은 `stocks/all`, 발행주식수는 `stocks`), `officialReader` · 화이트리스트에 두 메서드 추가.

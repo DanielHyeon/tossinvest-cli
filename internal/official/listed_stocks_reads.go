@@ -25,6 +25,9 @@ const (
 // 콤마가 든 종목은 묶음의 뜻을 바꾸므로 요청 전에 거절함.
 var stockDetailSymbolPattern = regexp.MustCompile(`^[A-Za-z0-9.\-]+$`)
 
+// sharesOutstandingPattern 은 발행주식수 값의 모양임 — 부호 · 지수 · 공백 · 콤마 없는 decimal 만.
+var sharesOutstandingPattern = regexp.MustCompile(`^[0-9]+(\.[0-9]+)?$`)
+
 // ListedStocksQuery 는 종목 목록 질의임. 빈 값 · nil 필터는 보내지 않아 브로커 기본값을 따름.
 type ListedStocksQuery struct {
 	Market       string // 필수. 값의 옳고 그름은 브로커가 판정(400)
@@ -44,7 +47,9 @@ type ListedStock struct {
 type StockDetail struct {
 	Symbol, Name, Market, Currency, Status, SecurityType string
 	IsCommonShare                                        bool
-	SharesOutstanding                                    string // 브로커 decimal 문자열 원문 — 해석은 읽는 쪽
+	SharesOutstanding                                    string // 브로커 decimal 문자열 원문(키 없음 · null 이면 "") — 해석은 읽는 쪽
+	// SharesOutstandingMissing 은 양의 decimal 이 아닌 발행주식수(키 없음 · null · 0 · 형식 밖) 표시임 — 0 으로 채우지 않음.
+	SharesOutstandingMissing bool
 }
 
 // apiListedStock · apiStockDetail 은 wire 행임. 포인터로 받아 키 없음 · null 을 기본값(false · "")과 가름 —
@@ -144,7 +149,8 @@ func (c *Client) StockDetails(ctx context.Context, symbols []string) ([]StockDet
 	}
 	out := make([]StockDetail, 0, len(raw))
 	for i, r := range raw {
-		// 싣는 8 필드는 전부 StockInfo.required — 하나라도 없으면 묶음 전체 실패.
+		// sharesOutstanding 을 뺀 7 필드는 StockInfo.required — 하나라도 없으면 묶음 전체 실패.
+		// sharesOutstanding 은 행 단위 결측 표시(아래) — 한 종목의 값 결측이 묶음 전체를 버리지 않게.
 		missing := ""
 		switch {
 		case r.Symbol == nil || *r.Symbol == "":
@@ -161,18 +167,28 @@ func (c *Client) StockDetails(ctx context.Context, symbols []string) ([]StockDet
 			missing = "securityType"
 		case r.IsCommonShare == nil:
 			missing = "isCommonShare"
-		case r.SharesOutstanding == nil:
-			missing = "sharesOutstanding"
 		}
 		if missing != "" {
 			return nil, requiredFieldError(stockDetailsPath, i, missing)
 		}
+		// 원문은 그대로 — 키 없음 · null 만 "" 이고 "0" 같은 원문을 지우거나 지어내지 않음.
+		shares := ""
+		if r.SharesOutstanding != nil {
+			shares = *r.SharesOutstanding
+		}
 		out = append(out, StockDetail{
 			Symbol: *r.Symbol, Name: *r.Name, Market: *r.Market, Currency: *r.Currency, Status: *r.Status,
-			SecurityType: *r.SecurityType, IsCommonShare: *r.IsCommonShare, SharesOutstanding: *r.SharesOutstanding,
+			SecurityType: *r.SecurityType, IsCommonShare: *r.IsCommonShare, SharesOutstanding: shares,
+			SharesOutstandingMissing: sharesOutstandingMissing(r.SharesOutstanding),
 		})
 	}
 	return out, nil
+}
+
+// sharesOutstandingMissing 은 발행주식수 결측 판정의 유일한 자리임.
+// 값 = 형식(sharesOutstandingPattern) 안이고 1~9 숫자가 하나 이상(양수) — 그 밖(키 없음 · null · 0 · 0.0 · 음수 · 지수 등)은 결측.
+func sharesOutstandingMissing(raw *string) bool {
+	return raw == nil || !sharesOutstandingPattern.MatchString(*raw) || !strings.ContainsAny(*raw, "123456789")
 }
 
 // nullResultError 는 {"result":null} 응답을 ErrServer 로 분류함.
