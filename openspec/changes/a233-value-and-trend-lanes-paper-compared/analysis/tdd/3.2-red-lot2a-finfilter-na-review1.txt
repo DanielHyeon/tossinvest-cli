@@ -1,0 +1,52 @@
+# RED a233 3.2 lot2a 후속 gstack 리뷰 1회차 수리 전 — 2026-12-07T06:21:02+09:00, HEAD a0083b94c + 미커밋
+# cmd: rtk proxy go test -count=1 -run 'TestFinRejectsNegativeBalanceItems|TestFinQuickRatioByIndustry' -v ./tools/a233-lane-paper-compare/...
+=== RUN   TestFinRejectsNegativeBalanceItems
+=== RUN   TestFinRejectsNegativeBalanceItems/total_liabilities
+=== RUN   TestFinRejectsNegativeBalanceItems/current_assets
+=== RUN   TestFinRejectsNegativeBalanceItems/inventories
+=== RUN   TestFinRejectsNegativeBalanceItems/paid_in_capital
+=== NAME  TestFinRejectsNegativeBalanceItems
+    finfilter_test.go:372: malformed peer liabilities: err a233: bad peer total liabilities decimal "1,000", want error naming P003
+--- FAIL: TestFinRejectsNegativeBalanceItems (0.00s)
+    --- PASS: TestFinRejectsNegativeBalanceItems/total_liabilities (0.00s)
+    --- PASS: TestFinRejectsNegativeBalanceItems/current_assets (0.00s)
+    --- PASS: TestFinRejectsNegativeBalanceItems/inventories (0.00s)
+    --- PASS: TestFinRejectsNegativeBalanceItems/paid_in_capital (0.00s)
+=== RUN   TestFinQuickRatioByIndustry
+=== RUN   TestFinQuickRatioByIndustry/K_current_liabilities_zero
+=== RUN   TestFinQuickRatioByIndustry/K_current_liabilities_negative
+=== RUN   TestFinQuickRatioByIndustry/K_current_liabilities_nil
+=== RUN   TestFinQuickRatioByIndustry/K_no_current_split_at_all
+=== RUN   TestFinQuickRatioByIndustry/K_insurance_division_65
+=== RUN   TestFinQuickRatioByIndustry/K_holding_division_66
+=== RUN   TestFinQuickRatioByIndustry/K_current_liabilities_positive
+=== RUN   TestFinQuickRatioByIndustry/K_current_liabilities_positive,_current_assets_missing
+=== RUN   TestFinQuickRatioByIndustry/K_with_exclusion_elsewhere
+=== RUN   TestFinQuickRatioByIndustry/division_63_current_liabilities_zero
+=== RUN   TestFinQuickRatioByIndustry/division_67_current_liabilities_zero
+=== RUN   TestFinQuickRatioByIndustry/non-K_current_liabilities_zero
+=== RUN   TestFinQuickRatioByIndustry/non-K_current_liabilities_negative
+=== RUN   TestFinQuickRatioByIndustry/non-K_current_liabilities_nil
+=== RUN   TestFinQuickRatioByIndustry/empty_industry_code_current_liabilities_zero
+=== NAME  TestFinQuickRatioByIndustry
+    finfilter_test.go:471: not-applicable quick missing = [], want [2025/FY current_assets 2025/FY current_liabilities 2025/FY inventories]
+--- FAIL: TestFinQuickRatioByIndustry (0.00s)
+    --- PASS: TestFinQuickRatioByIndustry/K_current_liabilities_zero (0.00s)
+    --- PASS: TestFinQuickRatioByIndustry/K_current_liabilities_negative (0.00s)
+    --- PASS: TestFinQuickRatioByIndustry/K_current_liabilities_nil (0.00s)
+    --- PASS: TestFinQuickRatioByIndustry/K_no_current_split_at_all (0.00s)
+    --- PASS: TestFinQuickRatioByIndustry/K_insurance_division_65 (0.00s)
+    --- PASS: TestFinQuickRatioByIndustry/K_holding_division_66 (0.00s)
+    --- PASS: TestFinQuickRatioByIndustry/K_current_liabilities_positive (0.00s)
+    --- PASS: TestFinQuickRatioByIndustry/K_current_liabilities_positive,_current_assets_missing (0.00s)
+    --- PASS: TestFinQuickRatioByIndustry/K_with_exclusion_elsewhere (0.00s)
+    --- PASS: TestFinQuickRatioByIndustry/division_63_current_liabilities_zero (0.00s)
+    --- PASS: TestFinQuickRatioByIndustry/division_67_current_liabilities_zero (0.00s)
+    --- PASS: TestFinQuickRatioByIndustry/non-K_current_liabilities_zero (0.00s)
+    --- PASS: TestFinQuickRatioByIndustry/non-K_current_liabilities_negative (0.00s)
+    --- PASS: TestFinQuickRatioByIndustry/non-K_current_liabilities_nil (0.00s)
+    --- PASS: TestFinQuickRatioByIndustry/empty_industry_code_current_liabilities_zero (0.00s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.005s
+FAIL
+rc=1

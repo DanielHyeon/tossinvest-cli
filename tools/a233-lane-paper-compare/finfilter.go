@@ -7,10 +7,12 @@ import (
 )
 
 // 레인 B 재무 필터 결과 상태. 검사 하나라도 exclude 면 제외, 아니고 하나라도 hold 면 보류.
+// not_applicable 은 검사 상태에만 쓰고 종합 판정에서는 통과와 같게 셈(사람 결정 2026-12-07).
 const (
-	FinStatusPass    = "pass"
-	FinStatusExclude = "exclude"
-	FinStatusHold    = "hold"
+	FinStatusPass          = "pass"
+	FinStatusExclude       = "exclude"
+	FinStatusHold          = "hold"
+	FinStatusNotApplicable = "not_applicable"
 )
 
 // 검사 이름(결과 Checks 의 순서 = 이 순서).
@@ -43,6 +45,7 @@ const (
 	FinReasonCBUnchecked        = "convertible_bond_unchecked"
 	FinReasonNoSectionCap       = "section_without_cap"
 	FinReasonCurrentLiabZero    = "current_liabilities_nonpositive"
+	FinReasonNoCurrentSplit     = "financial_no_current_classification"
 )
 
 // FinPeer 는 업종 평균 부채비율의 비교 기업 하나임(최근 분기말 값).
@@ -92,6 +95,8 @@ type FinResult struct {
 	PeerCount       int        `json:"industry_peer_count"`
 	PeerSkipped     int        `json:"industry_peer_skipped"`
 	IndustryAverage string     `json:"industry_average_debt_ratio,omitempty"`
+	// NotApplicable 은 적용 불가로 통과한 검사 이름 목록(검사 순서)임. 리포트가 항목별 기여 분석에서 뺄 때 씀.
+	NotApplicable []string `json:"not_applicable,omitempty"`
 }
 
 var (
@@ -101,9 +106,12 @@ var (
 	finCBWindowYear = 1                   // 전환사채 발행결정 공시를 보는 기간(년)
 )
 
-// finKSICSections 는 부채비율 절대 상한이 있는 KSIC 대분류와 그 중분류(앞 2자리) 범위임 — 범위 표는 이 한 곳에만 둠.
-// 출처: 통계청 한국표준산업분류 제10차 개정(2017) 대분류 C 제조업 = 중분류 10~34, F 건설업 = 41~42.
-// 상한은 사람 확정(2026-12-07, design D6 (b)): 제조 100% 이하, 건설 600% 이하. 그 밖 업종은 업종 평균(a)만 봄.
+// finKSICSections 는 필터가 따로 다루는 KSIC 대분류와 그 중분류(앞 2자리) 범위임 — 범위 표는 이 한 곳에만 둠.
+// 출처: 통계청 한국표준산업분류 제10차 개정(2017) 대분류 C 제조업 = 중분류 10~34, F 건설업 = 41~42,
+// K 금융 및 보험업 = 64(금융업)·65(보험 및 연금업)·66(금융 및 보험 관련 서비스업). 11차 개정 대조는 안 했음.
+// 상한은 사람 확정(2026-12-07, design D6 (b)): 제조 100% 이하, 건설 600% 이하. cap nil 은 상한 없음(업종 평균(a)만 봄).
+// K 는 유동/비유동 구분이 없는 것이 정상이라 유동부채 ≤ 0 이면 당좌비율 적용 불가(사람 결정 2026-12-07).
+// 유동부채 결측은 유동자산 · 재고자산도 다 없을 때만 적용 불가이고, 하나라도 있으면 추출 누락이라 결측 보류(Manager 결정 2026-12-07).
 var finKSICSections = []struct {
 	section string
 	lo, hi  int
@@ -111,7 +119,10 @@ var finKSICSections = []struct {
 }{
 	{"C", 10, 34, big.NewRat(1, 1)},
 	{"F", 41, 42, big.NewRat(6, 1)},
+	{finSectionFinancial, 64, 66, nil},
 }
+
+const finSectionFinancial = "K"
 
 // finDivision 은 KSIC 코드 앞 2자리(중분류)임. 빈 코드는 ""(결측), 숫자가 아니면 오류.
 func finDivision(code string) (string, error) {
@@ -124,7 +135,7 @@ func finDivision(code string) (string, error) {
 	return code[:2], nil
 }
 
-// finSection 은 KSIC 코드의 대분류 중 상한이 있는 C·F 만 돌려주고 그 밖은 "" 임.
+// finSection 은 KSIC 코드의 대분류 중 표에 있는 C·F·K 만 돌려주고 그 밖(빈 코드 포함)은 "" 임.
 func finSection(code string) string {
 	div, err := finDivision(code)
 	if err != nil || div == "" {
@@ -147,6 +158,14 @@ func finRatio(a, b *big.Rat) *big.Rat {
 	return new(big.Rat).Quo(a, b)
 }
 
+// finNonNegative 는 음수일 수 없는 대차 항목의 음수를 오류로 거절함. 오류에 필드 이름과 입력 값 문자열을 담음.
+func finNonNegative(owner, field string, v *big.Rat, raw string) error {
+	if v != nil && v.Sign() < 0 {
+		return fmt.Errorf("a233: %s %s is negative: %q", owner, field, raw)
+	}
+	return nil
+}
+
 func finHold(check, reason string, missing []string) FinCheck {
 	return FinCheck{Check: check, Status: FinStatusHold, Reason: reason, Missing: missing}
 }
@@ -162,6 +181,7 @@ func finCompare(check string, v *big.Rat, exclude bool, reason string) FinCheck 
 
 // finIndustryAverage 는 같은 KSIC 중분류 비교 기업의 부채비율(부채총계 ÷ 자본총계) 단순 평균임.
 // 값이 빠졌거나 자본총계 ≤ 0(비율 정의 안 됨)인 기업은 세지 않고 skipped 로 셈. 종목 자신이 섞이면 호출자 결함이라 오류.
+// 같은 중분류 기업의 부채총계가 음수이거나 형식이 깨졌으면 자본총계 결측으로 건너뛸 기업이어도 자료 결함이라 오류(기업 기호를 담음).
 func finIndustryAverage(in FinInput, div string) (avg *big.Rat, count, skipped int, err error) {
 	sum := new(big.Rat)
 	for _, p := range in.Peers {
@@ -175,15 +195,23 @@ func finIndustryAverage(in FinInput, div string) (avg *big.Rat, count, skipped i
 		if pd != div {
 			continue
 		}
-		if p.TotalLiabilities == nil || p.TotalEquity == nil {
+		if p.TotalLiabilities == nil {
 			skipped++
 			continue
 		}
-		l, err := valParseSigned("peer total liabilities", *p.TotalLiabilities)
+		// 부채총계는 자본총계 결측으로 건너뛸 기업이어도 먼저 읽어 음수를 거절함(음수는 결측이 아니라 자료 결함).
+		l, err := valParseSigned("peer "+p.Symbol+" total liabilities", *p.TotalLiabilities)
 		if err != nil {
 			return nil, 0, 0, err
 		}
-		e, err := valParseSigned("peer total equity", *p.TotalEquity)
+		if err := finNonNegative("peer "+p.Symbol, valItemLiabilities.name, l, *p.TotalLiabilities); err != nil {
+			return nil, 0, 0, err
+		}
+		if p.TotalEquity == nil {
+			skipped++
+			continue
+		}
+		e, err := valParseSigned("peer "+p.Symbol+" total equity", *p.TotalEquity)
 		if err != nil {
 			return nil, 0, 0, err
 		}
@@ -203,6 +231,7 @@ func finIndustryAverage(in FinInput, div string) (avg *big.Rat, count, skipped i
 
 // FinEvaluate 는 레인 B 재무 필터임. 검사 여덟을 정해진 순서로 모두 돌려 기록하고,
 // 하나라도 제외면 제외(결측이 섞여 있어도 이미 확정된 제외는 제외), 아니고 하나라도 보류면 보류, 모두 통과면 통과.
+// 적용 불가(not_applicable)는 통과와 같게 세고 그 검사 이름만 NotApplicable 에 남김. 음수일 수 없는 대차 항목의 음수는 오류임.
 // 결측은 통과도 제외도 아닌 보류임 — 0 으로 채우지 않음.
 func FinEvaluate(in FinInput) (FinResult, error) {
 	res := FinResult{Symbol: in.Symbol}
@@ -245,11 +274,27 @@ func FinEvaluate(in FinInput) (FinResult, error) {
 
 	// 최근 분기말 대차 값.
 	read := func(it valItem) (*big.Rat, error) { return vr.read(y, k, it) }
+	// readNonNeg 는 음수일 수 없는 항목(자본금·부채총계·유동자산·재고자산)을 읽고 음수면 오류(사람 결정 2026-12-07).
+	// 오류에 담을 입력 문자열은 (연도, 종류) 보고서에서 직접 읽음 — 리더 내부 기록 순서에 기대지 않음(중복 보고서는 리더가 이미 거절).
+	// 유동부채 음수는 오류가 아니라 당좌비율 규칙에서 다룸.
+	readNonNeg := func(it valItem) (*big.Rat, error) {
+		v, err := read(it)
+		if err != nil || v == nil { // 부호 판정은 finNonNegative 한 곳에만 둠(두 곳에 두면 서로를 가림)
+			return v, err
+		}
+		raw := ""
+		for i := range in.Reports {
+			if r := &in.Reports[i]; r.FiscalYear == y && r.Kind == k {
+				raw = *it.get(r)
+			}
+		}
+		return v, finNonNegative(in.Symbol, fmt.Sprintf("%d/%s %s", y, k, it.name), v, raw)
+	}
 	totalEq, err := read(valItemTotalEquity)
 	if err != nil {
 		return res, err
 	}
-	paidIn, err := read(valItemPaidIn)
+	paidIn, err := readNonNeg(valItemPaidIn)
 	if err != nil {
 		return res, err
 	}
@@ -281,7 +326,7 @@ func FinEvaluate(in FinInput) (FinResult, error) {
 	}
 
 	// 5·6. 부채비율 = 부채총계 ÷ 자본총계. (a) 업종 평균 이하 **그리고** (b) 대분류 절대 상한 이하여야 통과(사람 확정 D6).
-	liab, err := read(valItemLiabilities)
+	liab, err := readNonNeg(valItemLiabilities)
 	if err != nil {
 		return res, err
 	}
@@ -329,18 +374,22 @@ func FinEvaluate(in FinInput) (FinResult, error) {
 	default:
 		capDebtCheck = FinCheck{Check: FinCheckDebtCap, Status: FinStatusPass, Reason: FinReasonNoSectionCap}
 		for _, s := range finKSICSections {
-			if s.section == res.Section {
+			if s.section == res.Section && s.cap != nil {
 				capDebtCheck = debtCheck(FinCheckDebtCap, s.cap, FinReasonDebtAboveCap)
 			}
 		}
 	}
 
-	// 7. 당좌비율 = (유동자산 − 재고자산) ÷ 유동부채 < 67% 이면 제외. 유동부채 ≤ 0 이면 비율이 무한대라 통과.
-	ca, err := read(valItemCurAssets)
+	// 7. 당좌비율 = (유동자산 − 재고자산) ÷ 유동부채 < 67% 이면 제외(사람 결정 2026-12-07):
+	//    K 금융·보험 + 유동부채 ≤ 0(값 있음) → 적용 불가(통과로 셈, 유동 구분 없음이 정상),
+	//    K + 유동부채 결측 + 유동자산 · 재고자산 모두 결측 → 적용 불가(유동 구분 자체가 없음 — Manager 결정),
+	//    K + 유동부채 결측인데 유동자산 · 재고자산 중 하나라도 있음 → 유동 구분이 있다는 증거라 추출 누락으로 보고 결측 보류,
+	//    그 밖 업종(빈 코드 포함) + 유동부채 ≤ 0 → 보류, 결측 → 보류.
+	ca, err := readNonNeg(valItemCurAssets)
 	if err != nil {
 		return res, err
 	}
-	inv, err := read(valItemInventories)
+	inv, err := readNonNeg(valItemInventories)
 	if err != nil {
 		return res, err
 	}
@@ -351,10 +400,12 @@ func FinEvaluate(in FinInput) (FinResult, error) {
 	_, quickMissing := vr.take()
 	var quickCheck FinCheck
 	switch {
+	case res.Section == finSectionFinancial && (cl != nil && cl.Sign() <= 0 || cl == nil && ca == nil && inv == nil):
+		quickCheck = FinCheck{Check: FinCheckQuickRatio, Status: FinStatusNotApplicable, Reason: FinReasonNoCurrentSplit, Missing: quickMissing}
 	case len(quickMissing) > 0:
 		quickCheck = finHold(FinCheckQuickRatio, FinReasonInputMissing, quickMissing)
 	case cl.Sign() <= 0:
-		quickCheck = FinCheck{Check: FinCheckQuickRatio, Status: FinStatusPass, Reason: FinReasonCurrentLiabZero}
+		quickCheck = finHold(FinCheckQuickRatio, FinReasonCurrentLiabZero, nil)
 	default:
 		qr := new(big.Rat).Quo(new(big.Rat).Sub(ca, inv), cl)
 		quickCheck = finCompare(FinCheckQuickRatio, qr, qr.Cmp(finQuickMin) < 0, FinReasonQuickBelow)
@@ -391,6 +442,8 @@ func FinEvaluate(in FinInput) (FinResult, error) {
 			if res.Status == FinStatusPass {
 				res.Status = FinStatusHold
 			}
+		case FinStatusNotApplicable: // 종합에서는 통과와 같음 — 목록에만 남김
+			res.NotApplicable = append(res.NotApplicable, c.Check)
 		}
 	}
 	return res, nil

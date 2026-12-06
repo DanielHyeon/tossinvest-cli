@@ -1,0 +1,16 @@
+CAUGHT rc=1 panic=False M10
+CAUGHT rc=1 panic=False M11
+CAUGHT rc=1 panic=False M12
+CAUGHT rc=1 panic=False M13
+CAUGHT rc=1 panic=False M14
+CAUGHT rc=1 panic=False M15
+CAUGHT rc=1 panic=False M16
+CAUGHT rc=1 panic=False M17
+CAUGHT rc=1 panic=False M18
+CAUGHT rc=1 panic=False M19
+CAUGHT rc=1 panic=False M29
+CAUGHT rc=1 panic=False M30
+SKIP M31: pattern found 0 times
+CAUGHT rc=1 panic=False M32
+CAUGHT rc=1 panic=True M33
+CAUGHT rc=1 panic=False M35

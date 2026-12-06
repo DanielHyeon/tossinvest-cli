@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -62,6 +63,9 @@ func TestFinBasePasses(t *testing.T) {
 	}
 	if got := finCheckOf(t, r, FinCheckROE).Value; got != "1/5" {
 		t.Fatalf("ROE = %s, want 1/5", got)
+	}
+	if r.NotApplicable != nil {
+		t.Fatalf("not applicable = %v, want none", r.NotApplicable)
 	}
 }
 
@@ -159,9 +163,9 @@ func TestFinBoundaryTable(t *testing.T) {
 		{"total equity negative with liabilities missing", func(in *FinInput) {
 			finFY(in).TotalEquity, finFY(in).TotalLiabilities = valS("-100"), nil
 		}, FinStatusExclude, []string{FinReasonCapitalImpaired, FinReasonEquityNonPositive, FinReasonEquityNonPositive}},
-		// 유동부채 ≤ 0 은 당좌비율 무한대 → 통과(사유 기록).
-		{"current liabilities zero", func(in *FinInput) { finFY(in).CurrentLiabilities = valS("0") }, FinStatusPass, nil},
-		{"current liabilities negative", func(in *FinInput) { finFY(in).CurrentLiabilities = valS("-1") }, FinStatusPass, nil},
+		// 비-금융(제조)에서 유동부채 ≤ 0 은 보류(사람 결정 2026-12-07 — 이전의 「무한대라 통과」를 바꿈).
+		{"current liabilities zero", func(in *FinInput) { finFY(in).CurrentLiabilities = valS("0") }, FinStatusHold, nil},
+		{"current liabilities negative", func(in *FinInput) { finFY(in).CurrentLiabilities = valS("-1") }, FinStatusHold, nil},
 		{"current assets missing", func(in *FinInput) { finFY(in).CurrentAssets = nil }, FinStatusHold, nil},
 		{"missing plus exclusion", func(in *FinInput) {
 			finFY(in).CurrentAssets = nil
@@ -274,8 +278,8 @@ func TestFinReasonsOnNonPositiveRows(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := finCheckOf(t, r, FinCheckQuickRatio); got.Reason != FinReasonCurrentLiabZero {
-		t.Fatalf("quick check = %+v", got)
+	if got := finCheckOf(t, r, FinCheckQuickRatio); got.Status != FinStatusHold || got.Reason != FinReasonCurrentLiabZero {
+		t.Fatalf("quick check = %+v, want hold %s", got, FinReasonCurrentLiabZero)
 	}
 }
 
@@ -302,10 +306,188 @@ func TestFinKSICSections(t *testing.T) {
 	cases := map[string]string{
 		"09": "", "10": "C", "10110": "C", "26": "C", "33": "C", "34": "C", "35": "",
 		"40": "", "41": "F", "42": "F", "42xyz": "F", "43": "", "46": "",
+		// K 금융 및 보험업 = 64~66. 63(J 정보서비스)·67·68(L 부동산)은 K 범위 밖임.
+		"63": "", "64": "K", "64121": "K", "65": "K", "66": "K", "67": "", "68": "",
 	}
 	for code, want := range cases {
 		if got := finSection(code); got != want {
 			t.Errorf("finSection(%q) = %q, want %q", code, got, want)
 		}
+	}
+}
+
+// TestFinRejectsNegativeBalanceItems 는 음수일 수 없는 대차 항목의 음수를 오류로 거절하고
+// 오류 문구에 필드 이름과 입력 값 문자열이 들어감을 고정함(사람 결정 2026-12-07). 0 은 오류가 아님.
+func TestFinRejectsNegativeBalanceItems(t *testing.T) {
+	fields := []struct {
+		name string
+		set  func(r *ValReport, v *string)
+	}{
+		{"total_liabilities", func(r *ValReport, v *string) { r.TotalLiabilities = v }},
+		{"current_assets", func(r *ValReport, v *string) { r.CurrentAssets = v }},
+		{"inventories", func(r *ValReport, v *string) { r.Inventories = v }},
+		{"paid_in_capital", func(r *ValReport, v *string) { r.PaidInCapital = v }},
+	}
+	for _, f := range fields {
+		t.Run(f.name, func(t *testing.T) {
+			in := finBase()
+			f.set(finFY(&in), valS("-1.5"))
+			_, err := FinEvaluate(in)
+			if err == nil {
+				t.Fatalf("negative %s accepted", f.name)
+			}
+			if msg := err.Error(); !strings.Contains(msg, f.name) || !strings.Contains(msg, `"-1.5"`) {
+				t.Fatalf("error %q does not name field %s and value \"-1.5\"", msg, f.name)
+			}
+			// 금융업(유동 구분 없음)이어도 음수는 오류임.
+			in = finBase()
+			in.IndustryCode, in.Peers = "64121", finPeers(5, "64", "100", "100")
+			f.set(finFY(&in), valS("-1.5"))
+			if _, err := FinEvaluate(in); err == nil {
+				t.Fatalf("financial: negative %s accepted", f.name)
+			}
+			in = finBase()
+			f.set(finFY(&in), valS("0"))
+			if _, err := FinEvaluate(in); err != nil {
+				t.Fatalf("zero %s rejected: %v", f.name, err)
+			}
+		})
+	}
+	// 비교 기업의 부채총계 음수도 오류 — 자본총계가 빠져 건너뛸 기업이어도 마찬가지.
+	for name, eq := range map[string]*string{"with equity": valS("100"), "equity missing": nil} {
+		in := finBase()
+		in.Peers[2].TotalLiabilities, in.Peers[2].TotalEquity = valS("-7"), eq
+		_, err := FinEvaluate(in)
+		if err == nil {
+			t.Fatalf("peer %s: negative liabilities accepted", name)
+		}
+		if msg := err.Error(); !strings.Contains(msg, "P002") || !strings.Contains(msg, "total_liabilities") || !strings.Contains(msg, `"-7"`) {
+			t.Fatalf("peer %s: error %q does not name peer, field and value", name, msg)
+		}
+	}
+	// 형식이 깨진 비교 기업 부채총계도 오류이고 문구에 그 기업 기호가 있어야 함(자본총계 결측이어도 — 읽기를 건너뛰기보다 앞에 둠).
+	in := finBase()
+	in.Peers[3].TotalLiabilities, in.Peers[3].TotalEquity = valS("1,000"), nil
+	if _, err := FinEvaluate(in); err == nil || !strings.Contains(err.Error(), "P003") {
+		t.Fatalf("malformed peer liabilities: err %v, want error naming P003", err)
+	}
+	// 비교 기업 부채총계 "0" 은 음수가 아니라 받아들여지고 평균에 0 으로 셈(오류 아님).
+	in = finBase()
+	in.Peers = finPeers(5, "26", "0", "100")
+	if r, err := FinEvaluate(in); err != nil || r.PeerCount != 5 || r.IndustryAverage != "0" {
+		t.Fatalf("zero peer liabilities: err %v peers %d avg %q, want nil 5 \"0\"", err, r.PeerCount, r.IndustryAverage)
+	}
+	// 다른 중분류 비교 기업은 이 종목의 비교 기업이 아니라 음수여도 읽지 않음(오류 아님, 세지도 않음).
+	in = finBase()
+	in.Peers = append(in.Peers, FinPeer{Symbol: "X001", IndustryCode: "41000", TotalLiabilities: valS("-7"), TotalEquity: valS("100")})
+	if r, err := FinEvaluate(in); err != nil || r.Status != FinStatusPass || r.PeerCount != 5 {
+		t.Fatalf("other-division negative peer: err %v status %s peers %d, want pass 5", err, r.Status, r.PeerCount)
+	}
+}
+
+// TestFinQuickRatioByIndustry 는 유동부채 ≤ 0 · 결측의 당좌비율 처리를 업종(K 금융·보험 대 그 밖)별로 고정함.
+// K 는 유동/비유동 구분이 없는 것이 정상이라 적용 불가 · 통과, 그 밖은 보류(사람 결정 2026-12-07,
+// K 의 nil 처리는 Manager 해석 — 유동자산·재고자산이 하나라도 있으면 유동 구분이 있다는 증거라 결측 보류, 2026-12-07).
+func TestFinQuickRatioByIndustry(t *testing.T) {
+	financial := func(in *FinInput) { in.IndustryCode, in.Peers = "64121", finPeers(5, "64", "100", "100") }
+	cases := []struct {
+		name          string
+		edit          func(in *FinInput)
+		status        string // 종합
+		quickStatus   string
+		quickReason   string
+		notApplicable []string
+		missing       []string // nil 이 아니면 당좌 검사의 Missing 도 대조
+	}{
+		// 유동부채 값이 있고 ≤ 0 이면 유동자산이 있어도 적용 불가(사람 결정 그대로). base 는 유동자산 · 재고자산이 있음.
+		{"K current liabilities zero", func(in *FinInput) { financial(in); finFY(in).CurrentLiabilities = valS("0") },
+			FinStatusPass, FinStatusNotApplicable, FinReasonNoCurrentSplit, []string{FinCheckQuickRatio}, nil},
+		{"K current liabilities negative", func(in *FinInput) { financial(in); finFY(in).CurrentLiabilities = valS("-1") },
+			FinStatusPass, FinStatusNotApplicable, FinReasonNoCurrentSplit, []string{FinCheckQuickRatio}, nil},
+		// 유동부채만 빠지고 유동자산 · 재고자산이 있으면 추출 누락 — 결측 보류.
+		{"K current liabilities nil, current assets present", func(in *FinInput) { financial(in); finFY(in).CurrentLiabilities = nil },
+			FinStatusHold, FinStatusHold, FinReasonInputMissing, nil, []string{"2025/FY current_liabilities"}},
+		{"K current liabilities nil, only inventories present", func(in *FinInput) {
+			financial(in)
+			finFY(in).CurrentAssets, finFY(in).CurrentLiabilities = nil, nil
+		}, FinStatusHold, FinStatusHold, FinReasonInputMissing, nil, []string{"2025/FY current_assets", "2025/FY current_liabilities"}},
+		{"K current liabilities nil, only current assets present", func(in *FinInput) {
+			financial(in)
+			finFY(in).Inventories, finFY(in).CurrentLiabilities = nil, nil
+		}, FinStatusHold, FinStatusHold, FinReasonInputMissing, nil, []string{"2025/FY current_liabilities", "2025/FY inventories"}},
+		// 은행 재무제표처럼 유동자산 · 재고자산 · 유동부채가 다 없어도 적용 불가.
+		{"K no current split at all", func(in *FinInput) {
+			financial(in)
+			finFY(in).CurrentAssets, finFY(in).Inventories, finFY(in).CurrentLiabilities = nil, nil, nil
+		}, FinStatusPass, FinStatusNotApplicable, FinReasonNoCurrentSplit, []string{FinCheckQuickRatio}, nil},
+		{"K insurance division 65", func(in *FinInput) {
+			in.IndustryCode, in.Peers = "65110", finPeers(5, "65", "100", "100")
+			finFY(in).CurrentLiabilities = valS("0")
+		}, FinStatusPass, FinStatusNotApplicable, FinReasonNoCurrentSplit, []string{FinCheckQuickRatio}, nil},
+		{"K holding division 66", func(in *FinInput) {
+			in.IndustryCode, in.Peers = "66199", finPeers(5, "66", "100", "100")
+			finFY(in).CurrentAssets, finFY(in).Inventories, finFY(in).CurrentLiabilities = nil, nil, nil
+		}, FinStatusPass, FinStatusNotApplicable, FinReasonNoCurrentSplit, []string{FinCheckQuickRatio}, nil},
+		// K 라도 유동부채가 양수면 평소처럼 계산함.
+		{"K current liabilities positive", financial, FinStatusPass, FinStatusPass, "", nil, nil},
+		// K 라도 유동부채가 양수인데 유동자산이 없으면 결측 보류(적용 불가가 아님).
+		{"K current liabilities positive, current assets missing", func(in *FinInput) { financial(in); finFY(in).CurrentAssets = nil },
+			FinStatusHold, FinStatusHold, FinReasonInputMissing, nil, nil},
+		// K 인데 다른 검사가 제외면 종합은 제외 — 적용 불가가 제외를 가리지 않음.
+		{"K with exclusion elsewhere", func(in *FinInput) {
+			financial(in)
+			finFY(in).CurrentLiabilities = valS("0")
+			finFY(in).OperatingIncome = valS("-1")
+		}, FinStatusExclude, FinStatusNotApplicable, FinReasonNoCurrentSplit, []string{FinCheckQuickRatio}, nil},
+		// K 경계 밖(63 · 67) 은 비-K 규칙.
+		{"division 63 current liabilities zero", func(in *FinInput) {
+			in.IndustryCode, in.Peers = "63120", finPeers(5, "63", "100", "100")
+			finFY(in).CurrentLiabilities = valS("0")
+		}, FinStatusHold, FinStatusHold, FinReasonCurrentLiabZero, nil, nil},
+		{"division 67 current liabilities zero", func(in *FinInput) {
+			in.IndustryCode, in.Peers = "67000", finPeers(5, "67", "100", "100")
+			finFY(in).CurrentLiabilities = valS("0")
+		}, FinStatusHold, FinStatusHold, FinReasonCurrentLiabZero, nil, nil},
+		{"non-K current liabilities zero", func(in *FinInput) { finFY(in).CurrentLiabilities = valS("0") },
+			FinStatusHold, FinStatusHold, FinReasonCurrentLiabZero, nil, nil},
+		{"non-K current liabilities negative", func(in *FinInput) { finFY(in).CurrentLiabilities = valS("-1") },
+			FinStatusHold, FinStatusHold, FinReasonCurrentLiabZero, nil, nil},
+		{"non-K current liabilities nil", func(in *FinInput) { finFY(in).CurrentLiabilities = nil },
+			FinStatusHold, FinStatusHold, FinReasonInputMissing, nil, nil},
+		// 업종 코드가 비면 K 로 보지 않음 → 보류.
+		{"empty industry code current liabilities zero", func(in *FinInput) {
+			in.IndustryCode = ""
+			finFY(in).CurrentLiabilities = valS("0")
+		}, FinStatusHold, FinStatusHold, FinReasonCurrentLiabZero, nil, nil},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			in := finBase()
+			c.edit(&in)
+			r, err := FinEvaluate(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			q := finCheckOf(t, r, FinCheckQuickRatio)
+			if r.Status != c.status || q.Status != c.quickStatus || q.Reason != c.quickReason || !reflect.DeepEqual(r.NotApplicable, c.notApplicable) {
+				t.Fatalf("status %q quick %+v not-applicable %v, want %q %s/%s %v\nchecks %+v",
+					r.Status, q, r.NotApplicable, c.status, c.quickStatus, c.quickReason, c.notApplicable, r.Checks)
+			}
+			if c.missing != nil && !reflect.DeepEqual(q.Missing, c.missing) {
+				t.Fatalf("quick missing = %v, want %v", q.Missing, c.missing)
+			}
+		})
+	}
+	// 적용 불가로 통과해도 빠진 항목 목록은 기록에 남음(조용히 버리지 않음).
+	in := finBase()
+	financial(&in)
+	finFY(&in).CurrentAssets, finFY(&in).Inventories, finFY(&in).CurrentLiabilities = nil, nil, nil
+	r, err := FinEvaluate(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []string{"2025/FY current_assets", "2025/FY current_liabilities", "2025/FY inventories"}
+	if q := finCheckOf(t, r, FinCheckQuickRatio); !reflect.DeepEqual(q.Missing, want) {
+		t.Fatalf("not-applicable quick missing = %v, want %v", q.Missing, want)
 	}
 }
