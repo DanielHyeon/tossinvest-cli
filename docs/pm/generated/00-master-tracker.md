@@ -186,6 +186,7 @@
     - STORY-TOS-a142 — WTS order lists fail closed and watchlists use dedicated reads [archived] → `a142-wts-read-contracts-fail-closed`
     - STORY-TOS-a143 — Official chart reads and public API snapshots remain compatible [archived] → `a143-official-read-compatibility`
     - STORY-TOS-a187 — 엄격 호가·현재가 조회가 영문자가 섞인 한국 종목 코드를 받는다 [archived] → `a187-strict-quote-readers-accept-kr-alphanumeric-symbols`
+    - STORY-TOS-a235 — 공식 클라이언트가 종목 목록(/api/v1/stocks/all)과 종목 상세 · 발행주식수(/api/v1/stocks)를 읽기 전용 메서드로 읽는다 [in_progress] → `a235-listed-stock-reads-are-read-only`
 - EPIC-TOS-004 — Candidate discovery and entry quality [active]
   - FEAT-TOS-006 — Candidate discovery and signal refinement [active]
     - STORY-TOS-027 — Add candidate discovery [archived] → `add-candidate-discovery`

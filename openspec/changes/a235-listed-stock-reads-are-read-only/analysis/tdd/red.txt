@@ -1,0 +1,17 @@
+# a235 RED — 2026-12-07T08:07:19+09:00 HEAD 139452abe, 구현 파일 listed_stocks_reads.go 없음
+$ go test -count=1 -run 'TestA235' ./internal/official/
+# github.com/JungHoonGhae/tossinvest-cli/internal/official [github.com/JungHoonGhae/tossinvest-cli/internal/official.test]
+internal/official/a235_listed_stocks_read_only_test.go:300:17: c.ListedStocks undefined (type *Client has no field or method ListedStocks)
+internal/official/a235_listed_stocks_read_only_test.go:301:6: undefined: ListedStocksQuery
+internal/official/a235_listed_stocks_read_only_test.go:305:40: c.StockDetails undefined (type *Client has no field or method StockDetails)
+internal/official/a235_listed_stocks_test.go:110:34: a235Client(t, srv).ListedStocks undefined (type *Client has no field or method ListedStocks)
+internal/official/a235_listed_stocks_test.go:111:3: undefined: ListedStocksQuery
+internal/official/a235_listed_stocks_test.go:115:12: undefined: ListedStock
+internal/official/a235_listed_stocks_test.go:133:9: undefined: ListedStocksQuery
+internal/official/a235_listed_stocks_test.go:136:4: undefined: ListedStocksQuery
+internal/official/a235_listed_stocks_test.go:137:4: undefined: ListedStocksQuery
+internal/official/a235_listed_stocks_test.go:138:4: undefined: ListedStocksQuery
+internal/official/a235_listed_stocks_test.go:138:4: too many errors
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/official [build failed]
+FAIL
+rc=1

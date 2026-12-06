@@ -1,0 +1,107 @@
+#!/usr/bin/env python3
+"""a235 사본 변이 하네스 — internal/official 을 internal/a235-mut-<pid> 로 복사해 사본에만 변이를 심음.
+
+원본 파일에는 손대지 않음(시작 · 끝 sha256 단언). 무변이 대조군이 GREEN 이 아니면 멈춤.
+사본에서는 소스 경로를 읽는 다른 시험(a112 정적 시험 등)이 깨질 수 있어 -run TestA235 로 a235 시험만 돌림.
+사용: python3 mutate.py  (저장소 루트는 이 파일 위치에서 git 으로 유도)
+실행 중에는 같은 worktree 에서 다른 go test · gate 를 돌리지 않음 — 사본이 소스 전수 시험(a112 · a166 census)에 잡힘.
+"""
+import hashlib
+import os
+import re
+import shutil
+import signal
+import subprocess
+import sys
+from pathlib import Path
+
+# 저장소 루트는 git 으로 유도 — 아카이브로 깊이가 바뀌어도 그대로 돎.
+ROOT = Path(subprocess.run(["git", "-C", str(Path(__file__).resolve().parent), "rev-parse", "--show-toplevel"],
+                          capture_output=True, text=True, check=True).stdout.strip())
+SRC_DIR = ROOT / "internal" / "official"
+TARGET = "listed_stocks_reads.go"
+
+# (이름, 바꿀 원문, 바꿀 글) — 원문은 사본 파일에 정확히 한 번 있어야 함.
+MUTANTS = [
+    ("ListedStocks c.get→c.post", "if err := c.get(ctx, listedStocksPath, v, &raw)", "if err := c.post(ctx, listedStocksPath, v, &raw)"),
+    ("StockDetails c.get→c.getAcct", "if err := c.get(ctx, stockDetailsPath, v, &raw)", "if err := c.getAcct(ctx, stockDetailsPath, v, &raw)"),
+    ("c.accountSeq.Store 삽입", "\tvar raw []apiListedStock\n", "\tc.accountSeq.Store(1)\n\tvar raw []apiListedStock\n"),
+    ("별칭 d := c", "\tvar raw []apiStockDetail\n\tif err := c.get(", "\tvar raw []apiStockDetail\n\td := c\n\tif err := d.get("),
+    ("목록 required isCommonShare 검사 삭제", "\t\tcase r.IsCommonShare == nil:\n\t\t\tmissing = \"isCommonShare\"\n\t\tcase r.IsinCode", "\t\tcase r.IsinCode"),
+    ("상세 required sharesOutstanding 검사 삭제", "\t\tcase r.SharesOutstanding == nil:\n\t\t\tmissing = \"sharesOutstanding\"\n", ""),
+    ("symbol 빈 문자열 검사 삭제(목록)", "\t\tcase r.Symbol == nil || *r.Symbol == \"\":\n\t\t\tmissing = \"symbol\"\n\t\tcase r.Name == nil:\n\t\t\tmissing = \"name\"\n\t\tcase r.SecurityType", "\t\tcase r.Symbol == nil:\n\t\t\tmissing = \"symbol\"\n\t\tcase r.Name == nil:\n\t\t\tmissing = \"name\"\n\t\tcase r.SecurityType"),
+    ("200 상한 삭제", "len(symbols) == 0 || len(symbols) > stockDetailsMaxSymbols", "len(symbols) == 0"),
+    ("빈 market 거절 삭제", "\tif q.Market == \"\" {\n\t\treturn nil, fmt.Errorf(\"official: listed stocks: market is required\")\n\t}\n", ""),
+    ("종목 패턴 완화(콤마 허용)", "`^[A-Za-z0-9.\\-]+$`", "`^[A-Za-z0-9.,\\-]+$`"),
+    ("종목 패턴 앵커 제거", "`^[A-Za-z0-9.\\-]+$`", "`[A-Za-z0-9.\\-]+`"),
+    ("빈 Status 그대로 전송", "\tif q.Status != \"\" {\n\t\tv.Set(\"status\", q.Status)\n\t}\n", "\tv.Set(\"status\", q.Status)\n"),
+    ("CommonShare 미전송", "\t\tv.Set(\"commonShare\", strconv.FormatBool(*q.CommonShare))\n", "\t\t_ = strconv.FormatBool(*q.CommonShare)\n"),
+    ("오류에 ErrServer 누락", "return fmt.Errorf(\"%w: GET %s row %d: required field %q is missing or null\", ErrServer, path, row, field)", "return fmt.Errorf(\"GET %s row %d: required field %q is missing or null\", path, row, field)"),
+    ("요청 전 거절이 ErrServer 를 감쌈", "fmt.Errorf(\"official: listed stocks: market is required\")", "fmt.Errorf(\"%w: listed stocks: market is required\", ErrServer)"),
+    ("같은 패키지 생성자 호출(New)", "\tv := url.Values{}\n\tv.Set(\"market\"", "\t_ = New(Credentials{}, \"\")\n\tv := url.Values{}\n\tv.Set(\"market\""),
+    ("import os + 패키지 var", "\t\"strings\"\n)\n", "\t\"strings\"\n\t\"os\"\n)\n\nvar a235Leak = os.Args\n"),
+    ("exported 함수 추가", "// requiredFieldError ", "func Leak() {}\n\n// requiredFieldError "),
+    ("go 문 추가", "\tout := make([]StockDetail, 0, len(raw))\n", "\tgo func() {}()\n\tout := make([]StockDetail, 0, len(raw))\n"),
+    ("행 하나 건너뛰기(검사 대신 continue)", "\t\tif missing != \"\" {\n\t\t\treturn nil, requiredFieldError(listedStocksPath, i, missing)\n\t\t}\n", "\t\tif missing != \"\" {\n\t\t\t_ = i\n\t\t\tcontinue\n\t\t}\n"),
+]
+
+
+def sha(p: Path) -> str:
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+def run(pkg: str) -> tuple[int, list[str], str]:
+    proc = subprocess.run(
+        ["go", "test", "-count=1", "-run", "TestA235", "-v", pkg],
+        cwd=ROOT, capture_output=True, text=True, timeout=600,
+    )
+    out = proc.stdout + proc.stderr
+    failed = sorted(set(re.findall(r"^--- FAIL: (TestA235\w+)", out, re.M)))
+    return proc.returncode, failed, out
+
+
+def main() -> int:
+    head = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
+    orig_sha = sha(SRC_DIR / TARGET)
+    # 남은 사본이 있으면 소스 전수 시험(a112 · a166 census)을 깨므로 시작 거절, SIGTERM 에도 finally 정리가 돌게 함.
+    leftovers = sorted((ROOT / "internal").glob("a235-mut-*"))
+    if leftovers:
+        print(f"남은 사본 {leftovers} — 지우고 다시 실행")
+        return 1
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
+    copy = ROOT / "internal" / f"a235-mut-{os.getpid()}"
+    shutil.copytree(SRC_DIR, copy)
+    pkg = "./" + str(copy.relative_to(ROOT))
+    target = copy / TARGET
+    base = target.read_text()
+    print(f"HEAD {head}  원본 {TARGET} sha256 {orig_sha}  사본 {pkg}")
+    try:
+        rc, failed, out = run(pkg)
+        print(f"무변이 대조군(전): rc={rc} failed={failed}")
+        if rc != 0:
+            print(out)
+            return 1
+        for name, old, new in MUTANTS:
+            n = base.count(old)
+            if n != 1:
+                print(f"[{name}] 원문 {n}회 — 심지 못함(하네스 결함)")
+                return 1
+            target.write_text(base.replace(old, new, 1))
+            rc, failed, out = run(pkg)
+            build = "build failed" in out
+            verdict = "CAUGHT" if rc != 0 else "SURVIVED"
+            detail = "컴파일 실패" if build and not failed else ", ".join(failed)
+            print(f"[{name}] {verdict} rc={rc} — {detail}")
+            target.write_text(base)
+        rc, failed, out = run(pkg)
+        print(f"무변이 대조군(후): rc={rc} failed={failed}")
+    finally:
+        shutil.rmtree(copy)
+    end_sha = sha(SRC_DIR / TARGET)
+    end_head = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
+    print(f"끝: 원본 sha256 {end_sha} ({'같음' if end_sha == orig_sha else '다름!'}), HEAD {end_head} ({'같음' if end_head == head else '다름!'}), 사본 삭제 {not copy.exists()}")
+    return 0 if end_sha == orig_sha and end_head == head else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

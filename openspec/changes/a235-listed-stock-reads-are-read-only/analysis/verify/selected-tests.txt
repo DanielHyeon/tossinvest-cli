@@ -1,0 +1,5 @@
+# a235 선택 시험(최종) — 2026-12-07T08:18:30+09:00 HEAD 139452abe + 미커밋 a235 파일
+$ go test -count=1 ./internal/official/ ./internal/accountbudgetruntime/
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/official	6.003s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/accountbudgetruntime	32.790s
+rc=0

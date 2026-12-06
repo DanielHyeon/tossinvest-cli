@@ -1,0 +1,7 @@
+# 2026-12-07T08:19:03+09:00
+$ go vet ./internal/official/ ./internal/accountbudgetruntime/
+rc=0
+$ gofmt -l internal/official/
+rc=0 (출력 줄 0 = 서식 위반 0)
+$ command -v gofmt
+/usr/local/go/bin/gofmt

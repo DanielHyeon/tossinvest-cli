@@ -1,0 +1,34 @@
+# a235 Issues
+
+## 1. 실응답 미대조
+
+두 경로의 기대값은 동결 스냅숏 `docs/migration/openapi.latest.json`(문서)뿐이다. 실제 브로커 응답은 한 번도 받지 않았다(tasks 4 — 사람 승인 뒤).
+스냅숏 자체도 required 를 다 지키지 않는다: `/api/v1/stocks` 의 `etf` 예시 행(069500)에 required `englishName` 이 없다(2026-12-07 측정).
+`StockDetail` 은 `englishName` 을 싣지 않아 디코드는 성공하지만, 브로커가 「required」를 늘 지킨다는 가정은 문서 안에서부터 깨져 있다.
+
+## 2. 모르는 종목 응답 계약 미측정
+
+`symbols` 에 모르는 · 상폐 종목이 섞이면 브로커가 행을 빼는지, 400 을 주는지, null 필드 행을 주는지 모른다.
+`StockDetails` 는 행 수 · 순서 · 요청 종목과의 대응을 검사하지 않는다(design D1). 행이 빠져도 오류가 아니다.
+
+## 3. required 엄격 검사가 거절할 수 있는 정상 입력
+
+- 목록 5 필드 · 상세 8 필드 중 하나라도 키 없음 · null 이면(symbol 은 빈 문자열도) 묶음 전체가 `ErrServer` 로 실패한다.
+- 브로커가 일부 종목(신규 상장 · 상폐 예정 · ETN 등)에 `sharesOutstanding` 을 안 주면 그 종목이 든 200 묶음 전체가 실패한다.
+- 실응답에서 그렇게 나오면 「행 단위 보류」로 바꿀지는 사람 결정이다(design D1). 임의로 풀지 않는다.
+- 이 오류는 `ErrServer` 라 `ShouldFallback` 이 true 이고 `internal/execgw/retry.go:81` 의 재시도 대상이다 — 결정적 위반이므로 재시도해도 같은 결과다. 소비자가 그 경로를 타면 rate budget 만 쓴다.
+
+## 4. 읽기 전용 못의 범위
+
+- 못(design D2)은 `internal/official/listed_stocks_reads.go` **한 파일**만 지킨다. 다른 파일에 `Client` 메서드를 더하는 것은 못 막는다 — a233 화이트리스트 층의 몫.
+- **알려진 구멍(review R1, 실측):** 판정 함수가 `Client` 식별자를 어디서나 허용해, 파일 안에서 `&Client{}` · `new(Client)` 로 만든 값의 `post` · `deleteAcct` 호출을 위반으로 보지 않는다.
+  영값 Client 는 `c.tm` 이 nil 이라 `send` 에서 요청 전에 패닉하므로 오늘 나가는 요청은 없지만, 그것은 우연이다. 규칙 추가 여부는 Manager 결정.
+- 토큰 갱신(401 → `POST /oauth2/token` · 토큰 캐시 파일 쓰기)은 기존 인증 경로로 「상태를 쓰지 않는다」의 유일한 예외다(design D2 ③ 이 이름을 적어 둠).
+
+## 5. 소비자(a233)가 막아야 할 것 — 적대 리뷰 R3~R6
+
+- `{"result":null}` 은 0 행 · nil 오류로 성공한다(기존 `unwrapAndDecode`). 「목록 0 행」을 실패로 볼지는 소비자가 정한다.
+- 응답 행은 **Symbol 키로만** 요청 종목과 맞춘다(순서로 맞추면 행 누락 시 오귀속). 요청한 종목 중 응답에 없는 것을 세어 보고 · 보류한다.
+- `sharesOutstanding` 은 원문 문자열이다 — decimal · 양수 · 길이(스냅숏 maxLength 30) 검사는 소비자 몫. 파싱 실패를 0 으로 다루면 그 종목이 순위에서 조용히 빠진다.
+- 종목 패턴은 소문자를 허용하고 중복을 거르지 않는다 — 대소문자 · 중복 정리는 호출 전에.
+- `/api/v1/stocks` 는 기존 `Stocks`(`cmd/tossctl/instrument_names.go:93`, `internal/ops/read_operations.go:198`)와 rate limit 그룹 `STOCK` 을 공유한다. US 수천 종목 ÷ 200 의 연속 호출이 다른 읽기의 429 를 부를 수 있다 — D4 · a233 에서 호출 간격을 정한다.

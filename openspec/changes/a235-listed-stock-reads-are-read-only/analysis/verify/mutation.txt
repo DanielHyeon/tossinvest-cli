@@ -1,0 +1,27 @@
+# a235 사본 변이 — 2026-12-07T08:17:08+09:00 (gofmt 뒤 시험 · 하네스 루트 git 유도판)
+$ python3 openspec/changes/a235-listed-stock-reads-are-read-only/analysis/verify/mutate.py
+HEAD 139452abecac977d571c39bebc76729979889b83  원본 listed_stocks_reads.go sha256 0c1870a18d24e9bb6e189a4040933b5eaea4c5198334c5e791beb24c8b378a77  사본 ./internal/a235-mut-2225760
+무변이 대조군(전): rc=0 failed=[]
+[ListedStocks c.get→c.post] CAUGHT rc=1 — TestA235ListedStocksFileReachesNothingButGet, TestA235ListedStocksSendsOneGetAndReturnsRowsVerbatim, TestA235ListedStocksSendsOnlyTheFiltersThatAreSet, TestA235OnlyGetsLeaveTheClient
+[StockDetails c.get→c.getAcct] CAUGHT rc=1 — TestA235ARowMissingARequiredFieldFailsTheWholeRead, TestA235ListedStocksFileReachesNothingButGet, TestA235OnlyGetsLeaveTheClient, TestA235SnapshotContractIsWhatTheCodeChecks, TestA235StockDetailsCarriesSharesOutstandingVerbatim, TestA235TwoHundredSymbolsAreOneRequest
+[c.accountSeq.Store 삽입] CAUGHT rc=1 — TestA235ListedStocksFileReachesNothingButGet
+[별칭 d := c] CAUGHT rc=1 — TestA235ListedStocksFileReachesNothingButGet
+[목록 required isCommonShare 검사 삭제] CAUGHT rc=1 — TestA235ARowMissingARequiredFieldFailsTheWholeRead
+[상세 required sharesOutstanding 검사 삭제] CAUGHT rc=1 — TestA235ARowMissingARequiredFieldFailsTheWholeRead
+[symbol 빈 문자열 검사 삭제(목록)] CAUGHT rc=1 — TestA235ARowMissingARequiredFieldFailsTheWholeRead
+[200 상한 삭제] CAUGHT rc=1 — TestA235InvalidInputIsRefusedBeforeAnyRequest
+[빈 market 거절 삭제] CAUGHT rc=1 — TestA235InvalidInputIsRefusedBeforeAnyRequest
+[종목 패턴 완화(콤마 허용)] CAUGHT rc=1 — TestA235InvalidInputIsRefusedBeforeAnyRequest
+[종목 패턴 앵커 제거] CAUGHT rc=1 — TestA235InvalidInputIsRefusedBeforeAnyRequest
+[빈 Status 그대로 전송] CAUGHT rc=1 — TestA235ListedStocksSendsOneGetAndReturnsRowsVerbatim, TestA235ListedStocksSendsOnlyTheFiltersThatAreSet, TestA235OnlyGetsLeaveTheClient
+[CommonShare 미전송] CAUGHT rc=1 — TestA235ListedStocksSendsOneGetAndReturnsRowsVerbatim, TestA235ListedStocksSendsOnlyTheFiltersThatAreSet, TestA235OnlyGetsLeaveTheClient
+[오류에 ErrServer 누락] CAUGHT rc=1 — TestA235ARowMissingARequiredFieldFailsTheWholeRead
+[요청 전 거절이 ErrServer 를 감쌈] CAUGHT rc=1 — TestA235InvalidInputIsRefusedBeforeAnyRequest
+[같은 패키지 생성자 호출(New)] CAUGHT rc=1 — TestA235ListedStocksFileReachesNothingButGet
+[import os + 패키지 var] CAUGHT rc=1 — TestA235ListedStocksDeclarationsArePinned, TestA235ListedStocksFileReachesNothingButGet
+[exported 함수 추가] CAUGHT rc=1 — TestA235ListedStocksDeclarationsArePinned
+[go 문 추가] CAUGHT rc=1 — TestA235ListedStocksDeclarationsArePinned
+[행 하나 건너뛰기(검사 대신 continue)] CAUGHT rc=1 — TestA235ARowMissingARequiredFieldFailsTheWholeRead, TestA235SnapshotContractIsWhatTheCodeChecks
+무변이 대조군(후): rc=0 failed=[]
+끝: 원본 sha256 0c1870a18d24e9bb6e189a4040933b5eaea4c5198334c5e791beb24c8b378a77 (같음), HEAD 139452abecac977d571c39bebc76729979889b83 (같음), 사본 삭제 True
+rc=0
