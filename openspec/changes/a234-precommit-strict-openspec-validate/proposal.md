@@ -27,7 +27,7 @@
 
 - 위 7개 옛 change(a087 · a100 · a107 · a166 · a167 · a169 · a171)를 건드리는 커밋 — 경고를 먼저 고쳐야 커밋된다.
 - `openspec` CLI 가 없는 환경(예: 설치 안 된 샌드박스)에서 `openspec/changes/` 를 건드리는 커밋.
-- 우회는 git 기본 `--no-verify` 뿐이고 이 change 는 우회 환경변수를 만들지 않는다.
+- 이 change 는 우회 환경변수를 만들지 않는다(우회 경로는 What Changes 참조).
 
 ## Non-goals
 
