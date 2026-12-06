@@ -26,8 +26,8 @@
 
 ## 4. 리뷰
 
-- [ ] 4.1 별도 적대 리뷰 → 처분을 `review.md` 에 기록.
-- [ ] 4.2 gstack 리뷰 → 처분 기록.
+- [x] 4.1 별도 적대 리뷰 → 처분을 `review.md` 에 기록.
+- [x] 4.2 gstack 리뷰 → 처분 기록.
 - [ ] 4.3 Manager 독립 검증(시험 재실행 · 임시 저장소에서 `core.hooksPath=<a234 worktree>/.githooks` 로 실제 커밋 1회 — 이 worktree 의 커밋은 아직 primary 의 옛 훅을 쓴다).
 
 ## 5. 설치 시점(사람 지시 2026-12-07)

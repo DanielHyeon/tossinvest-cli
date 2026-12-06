@@ -59,3 +59,61 @@
 - **octopus**: merge 해결 커밋 판정은 첫 MERGE_HEAD 만 본다(`shortcut:` 주석). `merge --no-commit` octopus 에서는 대상이 넓어질 수 있다. 다만 넓어지는 쪽이라 경고를 놓치지는 않는다.
 - **timeout**: `timeout 120` 이 실제로 걸리는지는 시험도 변이도 재지 않았다.
 - **이름 규칙**: `[A-Za-z0-9._-]` 밖의 이름(한글 · 공백 등)을 가진 change 는 커밋할 수 없다. 저장소의 현재 change 이름은 모두 이 규칙 안이다(`openspec/changes/` 목록 기준, 2026-12-07).
+
+## gstack 리뷰 r2
+
+- 실행: 구현자(Opus)가 2026-12-07 에 gstack `review` 스킬을 범위 `eab7096b1..43992063b`(diff 1,771줄, `.txt` 빼면 927줄)로 돌렸다.
+  REVIEW_START `9c479513-6ba4-4019-bf90-823b921bdad2`, 적대 패스 PASS_START `1e57dd30-5566-4f0f-983b-8d117cbb3086`.
+- 전문가: testing · maintainability · security · performance · simplification. 이어서 red team 과 적대 패스(네이티브 서브에이전트)를 돌렸다.
+  performance · simplification 발견은 아래 표에 합쳤다(따로 처분할 것 없음).
+- 돌리지 않은 것:
+  - Codex 외부 리뷰(외부 전송 0).
+  - GBrain 동기화(TossOS 규칙).
+  - gstack 업그레이드(1.98 → 1.109 안내를 무시함).
+  - PR 생성 · push.
+  - 탐색 QA 단계 전체.
+- RED 출력:
+  - `analysis/tdd/r2-red.txt`: 시험 20~23 을 r1 훅에 돌린 결과. 20 은 이미 통과(고정용), 21 · 22 · 23 은 실패.
+  - `r2-red-b.txt`: 시험 24~26, 셋 다 실패.
+  - `r2-red-c.txt`: 시험 27 을 r1 훅과 LC_ALL=C 를 뺀 r2 훅에 돌림. 둘 다 실패.
+- GREEN: `r2-green.txt` 28개 OK. CI 모사에서는 `OK (skipped=13)`.
+- 변이: `analysis/mutation/mutation-r2.txt`. CAUGHT 23, SURVIVED-동등 4(R-nit · X2 · X3 · X4, 데모 첨부), 판정 실패 0.
+  무변이 대조군은 GREEN 이고 건너뜀 0 이다.
+
+| # | 출처 | 발견 | 처분 | 무엇을 했나 | 시험 · 변이 | 커밋 |
+| --- | --- | --- | --- | --- | --- | --- |
+| G1 | testing | change 를 안 건드린 커밋에서 기억 검사가 실패할 때, 대상 0 조기 종료(`exit "$status"`)를 고정하는 시험이 없음 | 고침(시험만) | 훅은 이미 맞음 | 20. 변이 R2-G1(`exit 0`) CAUGHT(20) | `c19700226` · `9349ed8be` |
+| G2 | security · 적대 F1 | `openspec/changes/<id>` 자체가 symlink 면 id 가 안 잡혀 조용히 통과함. `openspec/changes` 를 통째로 symlink 로 바꾸면 change 가 「archive 로 옮긴 원본」 처럼 빠짐. gitlink 도 같음 | 고침 | id 추출에서 끝 `/` 요구를 뺌. 인덱스 조회와 꺼낼 대상도 끝 `/` 없이 함. 모드 120000 · 160000 이면 거절. 스테이징 경로에 `openspec` · `openspec/changes` 자체가 있으면 거절 | 21 · 24 · 25. 변이 R2-G2a · R2-G2b(21), R2-G2c(24), R2-G2d(25), R-m3(18 · 21 · 25) 모두 CAUGHT | `ff6cec840` |
+| G3 | 적대 F2 | UTF-8 로캘의 sed 가 UTF-8 아닌 바이트가 든 줄을 버려 그 change 가 조용히 빠짐 | 고침 | id 추출 `sed` 와 `sort -u` 를 `LC_ALL=C` 로 돌림 | 22(id 안 바이트) · 27(정상 id 의 change 안 파일 이름의 바이트). 변이 R2-G3 CAUGHT(27) | `ff6cec840` · `d63b4edb9` |
+| G4 | red team(심각, 확신 8) | 충돌 merge 에서 남의 경고 change 가 **자동 병합**되면(두 부모 모두와 다름) r1 의 교집합이 그 change 를 대상으로 잡아 해결 커밋을 막음(a166 같은 실제 경우) | 고침 | MERGE_HEAD 가 있으면 대상을 `git merge-tree --write-tree HEAD MERGE_HEAD` 의 자동 병합 트리와 다른 경로로 좁힘(사람이 해결하며 만든 변경). merge-tree 가 트리를 못 내면 좁히지 않고 전부 검증함 | 11 · 12 · 23 · 26. 변이 R-M2(11 · 23), R2-G4(r1 교집합으로 되돌림 → 23), R2-G4b · R2-G4c(26) CAUGHT | `ff6cec840` |
+| G5 | 적대 F3 | `merge --squash` 뒤 커밋은 좁혀지지 않음 | 문서 | MERGE_HEAD 가 없어 들어온 change 를 전부 검증함(실측 훅 1회, MERGE_HEAD 없음). 더 많이 검증하는 쪽이라 고치지 않음. WORKFLOW 에 적음 | `analysis/measurements/r2-hook-calls.txt` | `3b92cdee8` |
+| G6 | 적대 F4 | 충돌 rebase 를 `--continue` 로 이으면 pre-commit 이 돌지 않음. 충돌 cherry-pick 은 1회 돎 | 문서 | 실측으로 확인함(git 2.43: 충돌 rebase 0회 · 충돌 cherry-pick 1회 · squash 1회). WORKFLOW 문장을 고침 | `measure_r2_hook_calls.sh` · `r2-hook-calls.txt` | `3b92cdee8` |
+| G7 | 적대 F5 | Ctrl-C 로 끊으면 `timeout` 이 자기 프로세스 그룹에서 돌린 openspec 이 고아로 남을 수 있음 | 문서(INVESTIGATE) | 판정에는 영향이 없음(커밋은 이미 중단됨). `timeout --foreground` 는 재지 않은 변경이라 넣지 않음 → 남은 위험 | — | 이 커밋 |
+| G8 | 적대 F6 | 경로 단위로 좁히므로, 파일마다 한 부모와 같은 change(파일 A 는 ours, 파일 B 는 theirs)는 합쳐진 상태가 검증되지 않음 | 문서 | 자동 병합 트리 기준(G4)에서도 같음 → 남은 위험. 닫는 change 는 완료 게이트 ⑪ 이 strict 로 다시 봄 | — | 이 커밋 |
+| G9 | red team | 설치(main 병합) 직후 a166 같은 경고 change 를 건드리는 커밋이 막힘 | 문서 · Manager 결정 | 5.0 · 5.2 조건 그대로. 설치 시점은 Manager · 사람이 정함 | — | — |
+| G10 | red team(확신 4) | `openspec/config.yaml` · 스키마 파일은 꺼내지 않음 — 그 파일이 판정에 영향을 주면 커밋될 트리와 다르게 판정될 수 있음 | 문서 | 남은 위험. 2.1 실측에서 꺼낸 범위(대상 change + `openspec/specs/`)로 실제 change 판정이 저장소 뿌리와 같았음 | — | 이 커밋 |
+| G11 | maintainability | design.md D1 · D2 · D5 가 3.2 판에 머묾(`-z` 입력, 끝 `/` 추출, 시험 1~9) | 고침(문서) | D1 · D2 · D5 를 현재 훅과 시험 1~27 에 맞춤 | — | `3b92cdee8` |
+| G12 | maintainability | `run_mutations.py` 의 죽은 변수 `T` | 고침 | 지움 | — | `9349ed8be` |
+| Gate | gate scan RH-14 | 시험 · 하네스의 `git commit --no-verify` 2곳(`run_mutations.py` · `test_precommit_openspec.py`) | **open**(사람 결정) | 권고 B(유지 — 사유 있음). 둘 다 임시 저장소에서 시험 전제를 커밋할 때만 쓰고, 실제 게이트를 우회하지 않음(`commit_base` · `demo`). 사람 결정 전까지 open | — | — |
+
+### r2 로 바뀐 동작(행동 변화)
+
+- 충돌 merge 해결 커밋은 r1 의 「두 부모 모두와 다른 경로」 대신 「자동 병합 결과와 다른 경로」 만 본다.
+  그래서 자동 병합된 파일은 이제 대상이 아니다. 해결하며 사람이 고친 파일만 대상이다.
+- `openspec/changes/` 바로 아래의 일반 파일(예: `openspec/changes/README.md`)도 이제 id 로 잡힌다.
+  openspec 이 「change 아님」 으로 실패하므로 그 커밋은 막힌다. 저장소에는 지금 그런 파일이 없다(`awk -F/ 'NF==3'` 결과 0).
+  임시 저장소 실측: `openspec validate … -- README.md` 가 rc 1 을 냈고, 훅 rc 도 1 이었다.
+- merge 해결 커밋마다 `git merge-tree --write-tree` 가 자동 병합 트리 객체를 저장소 객체 DB 에 쓴다.
+  참조되지 않으므로 `git gc` 가 지운다.
+
+### r2 남은 위험(위 r1 「남은 위험」 에 더함)
+
+- **CI**: openspec 이 없는 PATH 에서는 28개 중 13개를 건너뛴다(`r2-green.txt` 의 CI 모사).
+  r2 에서 추가한 시험 가운데 CI 에서 도는 것은 20 · 21 · 22 · 24 · 25 · 26 · 27 이다. 이 시험들은 가짜 openspec 으로 잰다.
+  23 은 진짜 CLI 가 필요하다.
+- **충돌 rebase**: `rebase --continue` 로 이은 커밋은 검사하지 않는다(G6 실측 0회).
+- **합쳐진 상태(G8)**: change 의 파일이 각각 한쪽 부모와 같으면 merge 결과의 조합은 검증하지 않는다.
+- **Ctrl-C(G7)**: 끊긴 openspec 이 고아로 남을 수 있다(미재현).
+- **config · 스키마(G10)**: `openspec/config.yaml` · 스키마는 꺼내지 않는다.
+- **octopus**: 첫 MERGE_HEAD 만 본다. merge-tree 도 두 갈래로만 돌린다(`shortcut:`).
+- **`sort -u` 의 LC_ALL=C**: 이 부분만 변이로 재지 않았다. id 는 이름 규칙(ASCII) 안에서만 쓰이므로, 정렬 로캘이 판정에 닿는 경로를 찾지 못했다.
