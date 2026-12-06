@@ -271,6 +271,14 @@ Manager 독립 검증(2026-12-07 06:0x KST, worktree `a233-lot2` 미커밋 트�
   **끝 쪽 도달 증명**(받은 분봉이 장 끝까지 왔는지 — KR 은 0 거래량 자리채움이 있는 지수 봉의 가장 새 이름표로 본다, US 는 5.2 에서 자리채움 여부 실측),
   백테스트의 먼 과거 AsOf 는 일봉 `before` 의미 실측(5.2) 뒤, 같은 날 일봉 둘은 아래 층(`regime.go`)이 거절.
 - 하지 않는 것: 엔진 키 거부를 경로 밖(자격 복사 · 하드링크)까지 넓히기 — 엔진 자격 파일을 읽어야 한다. runbook(5.1)에 「전용 키 디렉터리」로 적는다.
+- **3차(같은 날)**: 로컬 커밋 `e511ec36d` 의 트리를 재실행 — 최상위 51(하위 포함 114) PASS, FAIL 0, panic 0, 생산 diff 0. 구현자 변이 누계 57/57.
+  새 사유 `official_auth_stopped`, 새 메서드 `AuthStopped()`. 분류는 `officialErrorOutcome` 한 곳, 걸쇠는 그 사유 코드만 본다.
+  Manager 변이(사본, 대조군 앞뒤 rc 0) 6 중 4 잡힘 · 1 무효 · 1 생존: 창 끝 날짜 검사 삭제(2차 생존 변이) →
+  `TestOfficialCalendarWindowEndingNextDayIsOffDate` / 걸쇠 안 걸기 → `TestOfficialAuthFailureLatches` / 자르기를 가장 옛 쪽으로 · 쪽 크기 1 →
+  `TestOfficialDailyKeepsNewestWant` 외 / 무효: `ErrAuth` 분기를 닿지 않는 자리에 심음 — 닿는 자리(`ErrAuth` 분기 자체를 끔)로 다시 심어
+  `TestOfficialAuthFailureLatches` 가 잡음 / **생존: `blocked()` 에서 걸쇠와 상한의 순서 뒤바꿈**(둘 다 걸렸을 때 사유) → 통합 보강 커밋에서 닫음.
+- 판정: 로트 3 배정 범위 완료. tasks 3.10(OpenDART · EDGAR 파서)· 3.11(비밀 누출 · 키 파일 권한 · 연락처)은 로트 2b 몫이 남아 체크하지 않는다.
+- 남은 위험: 걸쇠는 어댑터 인스턴스(프로세스) 하나에만 걸린다 — 다시 띄우면 토큰 교환을 다시 시도한다. 실행 단위 멈춤 · 기록은 통합 로트가 `AuthStopped()` 로.
 
 ## 12. 로트 2a 후속(음수 거절 · 금융업 적용 불가) — Manager 독립 검증 1차(2026-12-07)
 
@@ -354,3 +362,38 @@ Manager 독립 검증(2026-12-07 06:0x KST, worktree `a233-lot2` 미커밋 트�
 - 판정: 로트 1a 배정 범위 구현 완료 — 단 사람 결정 대기 셋(위 1 · 2 · 3)이 3.4 · 3.5 의 계산을 바꿀 수 있어 **tasks 3.4 · 3.5 · 3.6 · 3.6.3 은
   체크하지 않는다**(3.6.3 은 배당 달력 쓰기 · 리포트 문구가 남음). 3.6.1 · 3.6.2 만 체크.
 - 미실행: 전체 시험 · `make gate` · `make lint`(비례 원칙), gstack 재리뷰(후속 수리분 — 간단한 수리).
+
+## 14. 로트 통합(1a + 2a + 3) — Manager 독립 검증(2026-12-07)
+
+- 통합자 Opus 5.5. 병합 `a7adefde9`(로트 2a — 충돌 0 · 맞춤 0), `724b287a3`(로트 3 — 텍스트 충돌 0, 컴파일 오류 2: 로트 1a 에서 `sessionOf` 가
+  없어짐), 보강 `17bb8b7d9`. 맞춤은 로트 3 파일만: 시간대를 로트 1a 시장 표에서 읽음 / `officialDailyBars` 가 OHLCV 여섯 필드를 다 옮김
+  (로트 1a 규칙이 시가 · 고가 · 저가 · 거래량을 읽는다 — 종가만 옮기면 빈 값이 들어갔을 것) / 순서 시험의 `close+1` 삭제(로트 1a 의 close 가 이미
+  15:31 을 포함 — 그대로면 15:32 로 이중 가산).
+- 보강: 「KR 마지막 정규장 이름표 < 차단 창 끝 15:40 < 청산 회차 15:45」 시험이 마지막 이름표를 `IsRegularLabel` 이 참을 내는 가장 늦은 분으로
+  유도하고 15:31 참 · 15:32 거짓을 단언한다(사람 조건 — 차단 창과 15:31 봉 규칙을 한 시험으로). `TestOfficialAuthStopOutranksCallCap`.
+  두 시험은 처음부터 통과해 RED 가 없고 통합자 변이 3/3 으로 입증(누계 60/60).
+- Manager 재실행(통합 HEAD `17bb8b7d9` = origin 의 같은 브랜치): `go build -o /dev/null` · `go vet` · `gofmt -l` rc 0 / 출력 없음.
+  `rtk proxy go test -count=1 -v` rc 0 — 최상위 130 · 하위 포함 295 PASS, FAIL 0, SKIP 0, panic 0.
+  `git diff --stat main -- internal cmd go.mod go.sum` 빈 출력. `openspec validate … --strict` rc 0(파이프 없이).
+  `go list -deps` 폐포(저장소 안 15): settingmeta · exitpolicy · version · config · app/paths · clock · **costs** · domain · accountbudget ·
+  orderintent · redact · orderlineage · trading · official + 도구. 로트 3 단독 14 에서 `internal/costs`(로트 1a 수수료 모델) 하나 늘었고 금지 목록에 없다.
+- 판정: 통합 완료 · push 됨. 남은 로트: 1b(상태 디렉터리 · verify · 리포트 · 백테스트 — 사람 결정 대기 항목에 걸림), 2b(OpenDART · EDGAR 파서 ·
+  비밀 누출 시험 · 배당 달력), self-test(3.12), 3.7 켬/끔 바이트 동일.
+- 미실행: 전체 시험 · `make gate` · `make lint`(비례 원칙), 실호출, 통합분 gstack 리뷰(기계적 통합 — tasks 4.1 · 4.2 가 change 전체에 대해 따로 한다).
+
+## 15. 사람 결정(2026-12-07 셋째 답) — 11 · 13 · 14절의 대기 항목 처분
+
+| 항목 | 사람 결정 | 반영 |
+|---|---|---|
+| 추가 매수의 시간 순서(13절 1) | 승인 — 그날 체결은 15:45 회차가 분봉 시간 순서로 한 번에, 20:30 은 국면 · 후보 · 주문만. 조건: 같은 분봉은 **손절 → 매도 → 매수** 순서를 시험으로 고정, 체결 없는 분은 「체결 없음」 | design D4 · D8(`fills/` · `signals/`) · D10-27, spec 새 요구사항 + 시나리오 4, tasks 3.4, proposal 결정 8 |
+| 국면 악화 축소 목표(13절 3) | design 쪽 — 새 국면 상한까지(v4 §1-1). 30% 는 기각. 정리할 종목 먼저 → 남은 것을 상한까지, 원장에 국면 판정 · 상한 한 줄 | design D7 · D10-28, spec 시나리오, proposal 본문 |
+| 데이터 결손 방어(13절 2) | 승인 — 신규 매수만 막고 축소 매도 없음 | design D7 · D10-29, spec 시나리오 2 |
+| 종목 목록 읽기(11절) | 승인 — 별도 작은 change. 조건: 주문 · 상태를 쓰지 않음을 시그니처와 시험으로 | design D10-30, 새 change(a233 밖) |
+| 종가 출처 | 확정으로 받음 — 근거 한 줄과 함께 | design D10-31(시장별 표지 — US 는 5.2 까지 미확정 유지) |
+| a169 main 병합 | 예 | a169 브랜치 → main `--no-ff` |
+| 금융업 유동부채 결측 | 승인(유동자산 · 재고자산 있으면 보류, 둘 다 없으면 적용 불가) | 구현됨(`a068f1549`), design D6 · D10-32 |
+| OpenDART · EDGAR 파서 | 표본 먼저 — OpenDART 약 8회 · EDGAR 약 6회 승인, 연락처 파일 내용 지정 | design D10-33, tasks 3.9.1 |
+
+- Manager 해석으로 넣은 것(사람 확인 대상): (1) D+1 시가 매도를 같은 분봉 순서의 「매도」 칸에 둠(손절과 겹치면 손절가 체결 — 보수 방향),
+  (2) 악화 비교의 기준을 「마지막으로 판정된 국면」으로(판정 불가일이 끼면 진짜 악화가 가려지는 것을 막음), (3) 데이터 결손일에 막는 것은
+  새 포지션이고 기존 보유분의 추가 매수는 방어일과 같은 규칙, (4) 종가 출처 표지를 시장별로 나눠 US 는 미확정 유지.
