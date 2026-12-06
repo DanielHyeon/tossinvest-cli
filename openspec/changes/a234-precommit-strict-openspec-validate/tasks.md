@@ -40,6 +40,13 @@
 - [ ] 5.2 설치 직후 확인: 경고가 있는 옛 change(예: a087)를 건드리는 커밋을 버릴 worktree 에서 만들어 **실제로 막히는지** 보고,
       원문 출력을 `analysis/measurements/` 에 기록해 사람에게 보낸다. 그 커밋 시도는 남기지 않는다(막히므로 커밋이 생기지 않음을 `git log` 로 확인).
 
+## 미결(이 change 에서 구현하지 않음)
+
+체크박스 없음 — 이 change 의 완료 조건이 아니다(사용자 결정 2026-12-07).
+
+- (a) 같은 strict 검사를 CI 에 다는 것 — 훅이 뚫린 자리(rebase · 충돌 없는 merge · amend · `--no-verify`)를 CI 가 막는 것이 원래 구조다.
+- (b) `timeout 120` 이 실제로 걸리는지 미측정 — 안 걸리면 멈춘 openspec 이 커밋을 오래 붙잡는다.
+
 ## 6. 종결
 
 - [ ] 6.1 Opus 종결(5.0 충족 뒤): origin/main 병합 → 착지 기록 → tracker 재생성 → sdd-sync → `make gate CHANGE=a234-precommit-strict-openspec-validate`

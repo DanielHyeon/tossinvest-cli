@@ -140,3 +140,11 @@
 - `timeout 120` 실발동 · Ctrl-C 고아 · 충돌 rebase 무검사는 r1/r2 남은 위험 그대로.
 - gate RH-14(시험 픽스처의 `--no-verify` 2곳)는 사람 결정 대기.
 - 끝에서 끝 버릴 저장소 `scratchpad/v43-e2e-918350` 은 작업 디렉터리 삭제 안전 검사에 걸려 지우지 못함(세션 scratchpad 안, 저장소 밖).
+
+## 사용자 결정 — RH-14 유지 + 조건 (2026-12-07)
+
+| 항목 | 처분 | 무엇을 했나 | 확인 | 커밋 |
+| --- | --- | --- | --- | --- |
+| gate RH-14: 시험 · 하네스의 `--no-verify` | **유지(사용자 결정)**, 조건 2개 | (1) `--no-verify` 커밋을 파일마다 한 자리로 모음: 시험은 `Repo.commit_base`(init 커밋도 이것을 씀), 하네스는 `fixture_commit`. 그 앞에 가드를 둠 — 대상 저장소의 resolve 한 절대경로가 그 시험 · 데모가 만든 임시 루트 아래가 아니면 git 을 부르기 전에 `AssertionError`. 하네스는 시작할 때 `check_guard()` 로 가드를 스스로 확인함(존재하지 않는 밖 경로 → `AssertionError`). (2) 두 자리에 한글 이유 주석 「경고가 이미 있는 상태를 시험 전제로 만들기 위해 훅을 건너뜀 — 임시 저장소 전용」 | 시험 28: 밖 경로 → `AssertionError`, mock 한 `git` 호출 0회. RED `analysis/tdd/r3-red.txt`(rc 1, 「AssertionError not raised」) → GREEN `r3-green.txt` 29개 OK · CI 모사 `OK (skipped=13)`. 변이 `mutation-r3.txt`: CAUGHT 23 · SURVIVED-동등 4 · 판정 실패 0(데모도 가드를 거친 커밋으로 돎). `make sdd-test` rc 0, strict validate rc 0 | `47104af1b` |
+| 문서: 훅의 성격 | 문서 | proposal What Changes 와 WORKFLOW a234 줄에 적음: 「훅은 잊지 않게 하는 장치이지 강제 장치가 아니다. `rebase --continue` · 충돌 없는 merge · cherry-pick 일부 · amend · `--no-verify` 로 우회될 수 있고, 한 번 우회된 것은 실패가 아니라 정상 동작이다」 | — | 이 커밋 |
+| 미결 | 문서 | tasks.md 「## 미결(이 change 에서 구현하지 않음)」 절을 체크박스 없이 만듦(gate 2단계 정규식 `^ {0,3}- \[ \]` 에 안 걸림): (a) 같은 strict 검사를 CI 에 다는 것, (b) `timeout 120` 실발동 미측정 | — | 이 커밋 |
