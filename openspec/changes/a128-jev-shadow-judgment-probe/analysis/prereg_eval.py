@@ -45,6 +45,10 @@ OOS_EXTENSION = ["2026-10-29", "2026-10-30"]  # 결측 세션 대체 상한 2
 KST = dt.timezone(dt.timedelta(hours=9))
 
 
+# legacy 원장(shadow-ledger)의 J2 입력 판본 — 2026-12-06 실측(None · a128-s2 · a128-s3, a232 proposal). 밖의 판본이 오면 --window ·
+# --calibrate-x · --d2 의 legacy 집계가 판본을 조용히 섞으므로 멈춤(a232 design D3). compare 경로는 D2_COMPARE_KNOWN_REVS 가 따로 봄.
+LEGACY_KNOWN_REVS = frozenset({None, "a128-s2", "a128-s3"})
+
 # ---------------------------------------------------------------- 적재(읽기 전용)
 
 def parse_at(s: str) -> dt.datetime:
@@ -94,6 +98,22 @@ def load_ledger(path: str, state_rev=None, seen=None):
         kept = {j["id"] for j in j2}
         labels = {k: v for k, v in labels.items() if k in kept}
     return j2, labels, skipped
+
+
+def legacy_rev_guard(path, seen):
+    """legacy 원장 J2 의 판본 census(seen — load_ledger 한 번 읽기에서 모음)에 알려진 판본 밖 값이 있으면 경로 · 값 · 행 수로 종료함.
+
+    창으로 한정하지 않음: legacy 경로의 세 명령(--window · --calibrate-x · --d2)이 모두 원장 전체를 읽으므로 어디든 섞이면 안 됨.
+    알려진 값은 None 과 문자열뿐이라 그 검사를 먼저 함 — list 같은 해시 불가 값도 TypeError 없이 repr 로 밝힘(a181 n7 관례).
+    """
+    odd = {}
+    for s in seen:
+        v = s["state_rev"]
+        if not ((v is None or isinstance(v, str)) and v in LEGACY_KNOWN_REVS):
+            odd[repr(v)] = odd.get(repr(v), 0) + 1
+    if odd:
+        sys.exit(f"legacy 원장 J2 에 알 수 없는 state_rev {', '.join(f'{k} {n}행' for k, n in sorted(odd.items()))}: {path} "
+                 f"(알려진 것 {sorted(LEGACY_KNOWN_REVS, key=repr)} — 입력 판본이 섞이므로 집계하지 않음)")
 
 
 def load_states(dirpath: str, only=None):
@@ -1076,6 +1096,21 @@ def d2_compare_self_test():
                     [row("CK", kr_at, "K", 0.7, "c1"), row("CU", us_at, "U", 0.7, "c2", market="US")],
                     {"c1": state("K", kr_at, [], 0.0), "c2": state("U", us_at, [], 0.0, market="US")})
         absent = os.path.join(tmp, "absent")
+        # a232: legacy 원장에 알려진 판본({None, a128-s2, a128-s3}) 밖 J2 두 행 — 어느 명령이든 집계 없이 경로 · 값 · 수로 멈춰야 함.
+        # 같은 판본의 J1 행만이면 판본 census(J2) 밖이라 지금처럼 돎.
+        legacy_new_rev = put(os.path.join(tmp, "legacy-new-rev"),
+                             legacy_rows + [row("L5", old_at, "L5", 0.9, "l5", rev="a128-s5"),
+                                            row("L6", old_at, "L6", 0.9, "l6", rev="a128-s5")], legacy_states)
+        # 빈 문자열 · 옛 이름 밖 판본(a128-s4)도 알려진 판본이 아님 — 집합에 잘못 들어가면 걸리게(적대 리뷰 1차 G-d)
+        legacy_odd_revs = put(os.path.join(tmp, "legacy-odd-revs"),
+                              legacy_rows + [{**row("L8", old_at, "L8", 0.9, "l8", rev=None), "state_rev": ""},   # row() 는 빈 판본을 빼므로 직접 넣음
+                                             row("L9", old_at, "L9", 0.9, "l9", rev="a128-s4")], legacy_states)
+        # 해시할 수 없는 값(list)도 TypeError 가 아니라 경로 · repr 값 · 수로 멈춰야 함(gstack #5 — compare 가드 n7 과 같은 모양)
+        legacy_unhashable_rev = put(os.path.join(tmp, "legacy-unhashable-rev"),
+                                    legacy_rows + [row("LH", old_at, "LH", 0.9, "lh", rev=["a128-s3"])], legacy_states)
+        legacy_new_rev_j1 = put(os.path.join(tmp, "legacy-new-rev-j1"),
+                                legacy_rows + [row("L7", old_at, "L7", 0.9, "l7", rev="a128-s5", q="j1_up_within_horizon")],
+                                legacy_states)
 
         def run(argv, leg=legacy, cmp=compare):
             """전역 경로를 픽스처로 바꿔 main 을 돌림. 반환: (종료 코드 또는 SystemExit 문구, stdout)."""
@@ -1182,6 +1217,25 @@ def d2_compare_self_test():
             # 인자 없는 호출(기존 소비자)은 지금처럼 라벨 전부
             assert load_ledger(compare[0])[1] == {"I": 0.5, "S": -0.5, "M": 0.25, "J": 0.125}
 
+        def l_legacy_unknown_state_rev_stops_every_command():
+            for argv in (["--window", "in-sample"], ["--calibrate-x"], ["--d2"]):
+                res, text = run(argv, leg=legacy_new_rev)
+                assert isinstance(res, str), (argv, f"종료하지 않고 rc={res} 로 집계함(legacy 판본을 섞음)")
+                for w in ("'a128-s5' 2행", legacy_new_rev[0]):
+                    assert w in res, (argv, w, res)
+                assert text == "", (argv, "종료 전에 출력함", text)
+            res, text = run(["--window", "in-sample"], leg=legacy_odd_revs)
+            assert isinstance(res, str) and "'' 1행" in res and "'a128-s4' 1행" in res and text == "", (res, text)
+
+        def l_legacy_unhashable_state_rev():
+            res, text = run(["--window", "in-sample"], leg=legacy_unhashable_rev)
+            assert isinstance(res, str), f"종료하지 않고 rc={res} 로 집계함"
+            assert "['a128-s3'] 1행" in res and legacy_unhashable_rev[0] in res and text == "", (res, text)
+
+        def l_legacy_known_revs_and_j1_do_not_stop():
+            res, text = run(["--d2"], leg=legacy_new_rev_j1)
+            assert res == 0 and "=== D2" in text, res
+
         def window_and_calibrate_ignore_compare():
             res, text = run(["--window", "in-sample"], cmp=(absent, absent))
             assert res == 0 and "compare" not in text, (res, text)
@@ -1193,7 +1247,9 @@ def d2_compare_self_test():
                       f_missing_state_rev, b_no_a128s3_rows, c_overlap, d_only_a128s3_and_its_state,
                       e_source_counts_line, g1_outside_window_odd_rev_does_not_stop,
                       g1_outside_window_overlap_does_not_stop, g2_source_line_counts_holes,
-                      n7_unhashable_state_rev, n1_labels_do_not_mix, window_and_calibrate_ignore_compare):
+                      n7_unhashable_state_rev, n1_labels_do_not_mix, window_and_calibrate_ignore_compare,
+                      l_legacy_unknown_state_rev_stops_every_command, l_legacy_unhashable_state_rev,
+                      l_legacy_known_revs_and_j1_do_not_stop):
             try:
                 check()
             except Exception as e:  # 시나리오별 이유를 모음 — 문구가 RED 의 증거임
@@ -1212,7 +1268,9 @@ def main(argv=None):
     if a.self_test:
         self_test()
         return 0
-    j2, labels, skipped = load_ledger(LEDGER)
+    seen = []
+    j2, labels, skipped = load_ledger(LEDGER, seen=seen)
+    legacy_rev_guard(LEDGER, seen)
     states, unreadable = load_states(STATES)
     print(f"원장 J2 {len(j2)}건, 라벨 {len(labels)}건, 잘린 마지막 줄 {skipped}, "
           f"state {len(states)}개(읽기 실패 {unreadable})")

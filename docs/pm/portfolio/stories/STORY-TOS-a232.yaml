@@ -1,0 +1,21 @@
+{
+  "id": "STORY-TOS-a232",
+  "title": "입력 프로필 비교(프로브 보고 · profile_eval)가 current state_rev 별로 따로 세고, prereg_eval legacy 경로가 모르는 판본을 거절한다",
+  "feature": "FEAT-TOS-006",
+  "intent": "active",
+  "openspec": {
+    "change_id": "a232-profile-comparisons-split-by-state-rev",
+    "path": "openspec/changes/archive/2026-12-06-a232-profile-comparisons-split-by-state-rev"
+  },
+  "found_by": {
+    "date": "2026-12-06",
+    "how": "a231 state-rev census 가 a128-s5 행을 옛 행과 조용히 한 합계로 섞는 자리 3곳(G5 · P3 · P2)을 찾음. 고정 바이너리 재빌드(a128 issues §1 선행 조건 (a)) 전에 고쳐야 함.",
+    "record": "openspec/changes/a231-a128-prior-daily-bar-excludes-today/analysis/state-rev-census.md (branch fix/a231)"
+  },
+  "acceptance": [
+    "renderProfileComparison · profile_eval.evaluate: current state_rev 가 둘 이상이면 판본마다 이름 단 블록, 합계 없음. 하나면 출력 바이트 불변.",
+    "prereg_eval.py legacy 경로: 알려진 판본({None, a128-s2, a128-s3}) 밖 J2 행이 있으면 경로 · 값 · 행 수를 밝혀 집계 없이 종료.",
+    "사본 변이(묶음 열쇠 제거 · 단일 판본 분기 제거 · legacy 가드 제거 · 집합에 값 추가)가 각각 시험을 실패시킨다.",
+    "실 원장 --window in-sample · --calibrate-x · --d2, profile_eval, 프로브 report --compare 출력이 편집 전후 바이트 동일(sha256 만 기록)."
+  ]
+}

@@ -46,8 +46,8 @@ func renderProfileComparison(c ledgerContents) string {
 			g.initial = append(g.initial, row)
 		}
 	}
-	paired, unpaired, duplicate, crossings, nJ2 := 0, 0, 0, 0, 0
-	delta := 0.0
+	unpaired, duplicate := 0, 0
+	byRev := pairedByStateRev{} // 짝 집계는 (current, initial) state_rev 짝별로만 셈(a232)
 	for _, g := range groups {
 		if len(g.current) > 1 || len(g.initial) > 1 {
 			duplicate++
@@ -57,15 +57,7 @@ func renderProfileComparison(c ledgerContents) string {
 			unpaired++
 			continue
 		}
-		paired++
-		if g.current[0].QuestionID == screenRedFlagQuestion {
-			a, b := g.current[0].P, g.initial[0].P
-			delta += b - a
-			nJ2++
-			if (a >= 0.6) != (b >= 0.6) {
-				crossings++
-			}
-		}
+		byRev.add(g.current[0], g.initial[0])
 	}
 	count := map[string]int{}
 	realized, labelGaps, pending := map[string]int{}, map[string]int{}, map[string]int{}
@@ -131,16 +123,21 @@ func renderProfileComparison(c ledgerContents) string {
 	keys := []string{"current", "initial"}
 	sort.Strings(keys)
 	var b strings.Builder
-	fmt.Fprintf(&b, "# Input profile comparison\n\nPaired question rows: %d; unpaired: %d; duplicate groups: %d.\n", paired, unpaired, duplicate)
+	total, single := byRev.single()
+	if single {
+		fmt.Fprintf(&b, "# Input profile comparison\n\nPaired question rows: %d; unpaired: %d; duplicate groups: %d.\n", total.paired, unpaired, duplicate)
+	} else {
+		fmt.Fprintf(&b, "# Input profile comparison\n\nPaired question rows: split by state_rev combination (current, initial) below (no total); unpaired: %d; duplicate groups: %d.\n", unpaired, duplicate)
+	}
 	fmt.Fprintf(&b, "Invalid judgment rows: %d; invalid failure sources: %d.\n", invalid, invalidGaps)
 	fmt.Fprintf(&b, "Observations with both requests failed: %d; one failed: %d.\n", bothFailed, oneFailed)
 	for _, k := range keys {
 		fmt.Fprintf(&b, "%s: judgments %d; realized %d; label gaps %d; pending %d; failed requests %d.\n", k, count[k], realized[k], labelGaps[k], pending[k], failures[k])
 	}
-	if nJ2 > 0 {
-		fmt.Fprintf(&b, "J2 mean initial-current: %.6f; threshold 0.6 crossings: %d / %d.\n", delta/float64(nJ2), crossings, nJ2)
+	if single {
+		writeJ2Line(&b, total)
 	} else {
-		fmt.Fprintln(&b, "J2 difference: unavailable (no paired J2 rows).")
+		writePairedByStateRev(&b, byRev)
 	}
 	return b.String()
 }

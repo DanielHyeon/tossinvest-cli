@@ -8,6 +8,7 @@ import json
 import os
 import pathlib
 import statistics
+import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location("prereg_eval", ROOT / "openspec/changes/a128-jev-shadow-judgment-probe/analysis/prereg_eval.py")
@@ -53,7 +54,8 @@ def evaluate(ledger, states_dir, types=None):
             continue
         key = tuple(r.get(k) for k in ("cohort", "source_state_digest", "market", "symbol", "at", "question_id", "question_rev", "question_digest", "model_requested", "model_answered", "horizon_minutes", "base_price"))
         grouped[key][r["input_profile"]].append(r)
-    stockdays = collections.defaultdict(list)
+    # 짝은 (current 행, initial 행) state_rev 짝(없으면 빈 값)으로 나눠 주식-일에 모음 — 판본이 다른 짝을 한 집계로 섞지 않음(a232 design D1)
+    by_rev = collections.defaultdict(lambda: collections.defaultdict(list))
     rejected = 0
     for pair in grouped.values():
         if len(pair["current"]) != 1 or len(pair["initial"]) != 1:
@@ -63,7 +65,28 @@ def evaluate(ledger, states_dir, types=None):
         j = {"at": prereg.parse_at(a["at"]), "market": a["market"], "symbol": a["symbol"], "digest": a["state_digest"].split(":", 1)[-1]}
         if prereg.in_window(j, all_states) is not True:
             continue
-        stockdays[prereg.stockday(j)].append((j["at"], a, b))
+        by_rev[(pair_rev(a.get("state_rev") or ""), pair_rev(b.get("state_rev") or ""))][prereg.stockday(j)].append((j["at"], a, b))
+    ledger_level = {"rejected_pair_groups": rejected, "invalid_rows": invalid_rows, "missing_source_states": len(sources - set(source_states)), "unreadable_states": unreadable}
+    # 판본 짝이 하나 이하면 편집 전과 같은 결과(design D2), 둘 이상이면 (current, initial) 순 블록만 — 판본을 합친 집계 키는 맨 위에 없음.
+    # 블록 열쇠는 "<current>|<initial>" 문자열(JSON 열쇠라 튜플 불가), 정렬은 튜플로 함
+    if len(by_rev) <= 1:
+        return {**summarize_pairs(next(iter(by_rev.values()), {}), bars, labels, types), **ledger_level}
+    return {**ledger_level, "by_state_rev": {"|".join(rev): summarize_pairs(stockdays, bars, labels, types) for rev, stockdays in sorted(by_rev.items())}}
+
+
+def pair_rev(value):
+    """묶음 열쇠에 쓸 state_rev 를 돌려줌. 문자열이 아니거나 '|' 가 들면 값을 밝혀 종료함(gstack #2).
+
+    by_state_rev 열쇠가 "<current>|<initial>" 이라 '|' 가 든 값은 두 짝을 같은 열쇠로 만들 수 있고, 비문자열은 이을 수 없음.
+    거짓으로 평가되는 값은 호출자가 이미 "" 로 바꿈(design Risks N2).
+    """
+    if not isinstance(value, str) or "|" in value:
+        sys.exit(f"profile_eval: state_rev {value!r} 는 묶음 열쇠로 쓸 수 없음(문자열이 아니거나 '|' 포함) — 집계하지 않음")
+    return value
+
+
+def summarize_pairs(stockdays, bars, labels, types):
+    """주식-일별 짝 후보로 시장 · 프로필 · 신호 · 유형 집계를 만듦(편집 전 evaluate 의 하류를 그대로 옮김 — 판본마다 같은 계산)."""
     groups = collections.defaultdict(list)
     missing = collections.Counter()
     us_entry_time_difference_stockdays = 0
@@ -94,7 +117,7 @@ def evaluate(ledger, states_dir, types=None):
                 continue
             side = "signal" if flagged else "non-signal"
             groups[(market, profile, side, kind, date)].append(ret)
-    result = {"us_selection_rule": "first flagged observation per profile, otherwise first paired observation; same-observation labels are shared", "us_entry_time_difference_stockdays": us_entry_time_difference_stockdays, "paired_stockdays": len(stockdays), "rejected_pair_groups": rejected, "invalid_rows": invalid_rows, "missing_source_states": len(sources - set(source_states)), "unreadable_states": unreadable, "price_missing": dict(missing), "groups": {}}
+    result = {"us_selection_rule": "first flagged observation per profile, otherwise first paired observation; same-observation labels are shared", "us_entry_time_difference_stockdays": us_entry_time_difference_stockdays, "paired_stockdays": len(stockdays), "price_missing": dict(missing), "groups": {}}
     summaries = collections.defaultdict(list)
     for (market, profile, side, kind, date), values in groups.items():
         summaries[(market, profile, side, kind)].append((date, statistics.fmean(values), len(values)))

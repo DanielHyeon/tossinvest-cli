@@ -1,0 +1,88 @@
+# a232 2.1 RED — 편집 전 생산 코드(base d540d652b) + 새 시험. 2026-12-05T22:10:47Z HEAD 2bafb5a12
+
+$ go test ./tools/a128-jev-shadow-probe/ -run TestA232 -count=1 -v
+=== RUN   TestA232SingleStateRevOutputIsUnchanged
+--- PASS: TestA232SingleStateRevOutputIsUnchanged (0.00s)
+=== RUN   TestA232ProfileComparisonSplitsByStateRev
+    a232_state_rev_split_test.go:76: revs ["a128-s5" "a128-s3" "a128-s3" "a128-s3"]: split output wrong:
+        # Input profile comparison
+        
+        Paired question rows: 3; unpaired: 1; duplicate groups: 1.
+        Invalid judgment rows: 1; invalid failure sources: 0.
+        Observations with both requests failed: 0; one failed: 0.
+        current: judgments 7; realized 1; label gaps 0; pending 6; failed requests 0.
+        initial: judgments 4; realized 0; label gaps 1; pending 3; failed requests 0.
+        J2 mean initial-current: -0.040000; threshold 0.6 crossings: 1 / 2.
+        
+        want:
+        # Input profile comparison
+        
+        Paired question rows: split by current state_rev below (no total); unpaired: 1; duplicate groups: 1.
+        Invalid judgment rows: 1; invalid failure sources: 0.
+        Observations with both requests failed: 0; one failed: 0.
+        current: judgments 7; realized 1; label gaps 0; pending 6; failed requests 0.
+        initial: judgments 4; realized 0; label gaps 1; pending 3; failed requests 0.
+        
+        ## current state_rev "a128-s3"
+        
+        Paired question rows: 2.
+        J2 mean initial-current: -0.100000; threshold 0.6 crossings: 0 / 1.
+        
+        ## current state_rev "a128-s5"
+        
+        Paired question rows: 1.
+        J2 mean initial-current: 0.020000; threshold 0.6 crossings: 1 / 1.
+--- FAIL: TestA232ProfileComparisonSplitsByStateRev (0.00s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a128-jev-shadow-probe	0.003s
+FAIL
+rc=1
+
+$ python3 -m unittest test_profile_eval_state_rev -v  (cwd tools/a128-jev-shadow-probe)
+test_absent_state_rev_is_its_own_block (test_profile_eval_state_rev.StateRevSplitTest.test_absent_state_rev_is_its_own_block) ... ERROR
+test_single_state_rev_result_is_unchanged (test_profile_eval_state_rev.StateRevSplitTest.test_single_state_rev_result_is_unchanged) ... ok
+test_two_state_revs_are_reported_apart_without_a_total (test_profile_eval_state_rev.StateRevSplitTest.test_two_state_revs_are_reported_apart_without_a_total) ... FAIL
+
+======================================================================
+ERROR: test_absent_state_rev_is_its_own_block (test_profile_eval_state_rev.StateRevSplitTest.test_absent_state_rev_is_its_own_block)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/daniel/tossos-work/a232/tools/a128-jev-shadow-probe/test_profile_eval_state_rev.py", line 77, in test_absent_state_rev_is_its_own_block
+    self.assertEqual(list(got["by_state_rev"]), ["", "a128-s3"])
+                          ~~~^^^^^^^^^^^^^^^^
+KeyError: 'by_state_rev'
+
+======================================================================
+FAIL: test_two_state_revs_are_reported_apart_without_a_total (test_profile_eval_state_rev.StateRevSplitTest.test_two_state_revs_are_reported_apart_without_a_total)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/daniel/tossos-work/a232/tools/a128-jev-shadow-probe/test_profile_eval_state_rev.py", line 65, in test_two_state_revs_are_reported_apart_without_a_total
+    self.assertEqual(set(got) - {"by_state_rev"}, LEDGER_LEVEL, got)
+AssertionError: Items in the first set but not the second:
+'us_selection_rule'
+'price_missing'
+'groups'
+'paired_stockdays'
+'us_entry_time_difference_stockdays' : {'us_selection_rule': 'first flagged observation per profile, otherwise first paired observation; same-observation labels are shared', 'us_entry_time_difference_stockdays': 0, 'paired_stockdays': 2, 'rejected_pair_groups': 0, 'invalid_rows': 0, 'missing_source_states': 0, 'unreadable_states': 0, 'price_missing': {}, 'groups': {'KR/current/signal/미분류': {'stockdays': 1, 'dates': 1, 'gross_date_equal': 0.10000000000000009, 'net_date_equal': 0.09500000000000008, 'gross_stockday_equal': 0.10000000000000009, 'net_stockday_equal': 0.09500000000000008}, 'KR/initial/signal/미분류': {'stockdays': 1, 'dates': 1, 'gross_date_equal': 0.10000000000000009, 'net_date_equal': 0.09500000000000008, 'gross_stockday_equal': 0.10000000000000009, 'net_stockday_equal': 0.09500000000000008}, 'US/current/signal/미분류': {'stockdays': 1, 'dates': 1, 'gross_date_equal': 0.01, 'net_date_equal': -0.011000000000000001, 'gross_stockday_equal': 0.01, 'net_stockday_equal': -0.011000000000000001}, 'US/initial/non-signal/미분류': {'stockdays': 1, 'dates': 1, 'gross_date_equal': 0.01, 'net_date_equal': -0.011000000000000001, 'gross_stockday_equal': 0.01, 'net_stockday_equal': -0.011000000000000001}}}
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.004s
+
+FAILED (failures=1, errors=1)
+rc=1
+
+$ python3 -I -B prereg_eval.py --self-test
+Traceback (most recent call last):
+  File "/home/daniel/tossos-work/a232/openspec/changes/a128-jev-shadow-judgment-probe/analysis/prereg_eval.py", line 1253, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/daniel/tossos-work/a232/openspec/changes/a128-jev-shadow-judgment-probe/analysis/prereg_eval.py", line 1234, in main
+    self_test()
+  File "/home/daniel/tossos-work/a232/openspec/changes/a128-jev-shadow-judgment-probe/analysis/prereg_eval.py", line 791, in self_test
+    d2_compare_self_test()
+  File "/home/daniel/tossos-work/a232/openspec/changes/a128-jev-shadow-judgment-probe/analysis/prereg_eval.py", line 1222, in d2_compare_self_test
+    assert not fails, "D2 compare 시나리오 실패:\n" + "\n".join(fails)
+           ^^^^^^^^^
+AssertionError: D2 compare 시나리오 실패:
+l_legacy_unknown_state_rev_stops_every_command: AssertionError: (['--window', 'in-sample'], '종료하지 않고 rc=0 로 집계함(legacy 판본을 섞음)')
+rc=1

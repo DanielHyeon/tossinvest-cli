@@ -217,3 +217,4 @@
 | STORY-TOS-a228 | 5 |
 | STORY-TOS-a229 | 4 |
 | STORY-TOS-a230 | 4 |
+| STORY-TOS-a232 | 4 |

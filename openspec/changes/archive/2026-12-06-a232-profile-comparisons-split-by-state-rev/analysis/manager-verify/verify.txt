@@ -1,0 +1,23 @@
+## go test
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a128-jev-shadow-probe	4.562s
+rc=0
+## A232 tests -v
+--- PASS: TestA232SingleStateRevOutputIsUnchanged (0.00s)
+--- PASS: TestA232ProfileComparisonSplitsByStateRev (0.00s)
+--- PASS: TestA232ProfileComparisonSplitsByInitialStateRev (0.00s)
+--- PASS: TestA232ZeroPairOutputIsUnchanged (0.00s)
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a128-jev-shadow-probe	0.004s
+## vet
+rc=0
+## gofmt
+rc=0
+## self-test
+self-test OK
+## unittest
+Ran 10 tests in 0.009s
+
+OK
+## validate
+Change 'a232-profile-comparisons-split-by-state-rev' is valid
+## pm
+[pm] hierarchy and generated trackers are current

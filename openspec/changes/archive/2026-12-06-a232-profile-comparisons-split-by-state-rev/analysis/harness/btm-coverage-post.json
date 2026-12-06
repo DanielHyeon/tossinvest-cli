@@ -1,0 +1,446 @@
+{
+ "tools-a128-jev-shadow-probe--renderprofilecomparison": {
+  "B1": {
+   "taken": [
+    "profile_cycle_test.go:TestCompareReportRejectsMismatchesAndDuplicates",
+    "profile_cycle_test.go:TestCompareReportDistinguishesLabelsAndInvalidRows",
+    "profile_cycle_test.go:TestOneProfileFailureKeepsOtherResult",
+    "profile_cycle_test.go:TestComparisonRejectsTamperedStoredState",
+    "a232_state_rev_split_test.go:TestA232SingleStateRevOutputIsUnchanged",
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByStateRev",
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByInitialStateRev",
+    "a232_state_rev_split_test.go:TestA232ZeroPairOutputIsUnchanged"
+   ],
+   "reached": [
+    "profile_cycle_test.go:TestBothProfileFailuresKeepSourceAndAreCounted"
+   ]
+  },
+  "B2": {
+   "taken": [],
+   "reached": [
+    "profile_cycle_test.go:TestCompareReportRejectsMismatchesAndDuplicates",
+    "profile_cycle_test.go:TestCompareReportDistinguishesLabelsAndInvalidRows",
+    "profile_cycle_test.go:TestOneProfileFailureKeepsOtherResult",
+    "profile_cycle_test.go:TestComparisonRejectsTamperedStoredState",
+    "a232_state_rev_split_test.go:TestA232SingleStateRevOutputIsUnchanged",
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByStateRev",
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByInitialStateRev",
+    "a232_state_rev_split_test.go:TestA232ZeroPairOutputIsUnchanged"
+   ]
+  },
+  "B3": {
+   "taken": [
+    "profile_cycle_test.go:TestCompareReportDistinguishesLabelsAndInvalidRows",
+    "profile_cycle_test.go:TestComparisonRejectsTamperedStoredState",
+    "a232_state_rev_split_test.go:TestA232SingleStateRevOutputIsUnchanged",
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByStateRev",
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByInitialStateRev",
+    "a232_state_rev_split_test.go:TestA232ZeroPairOutputIsUnchanged"
+   ],
+   "reached": [
+    "profile_cycle_test.go:TestCompareReportRejectsMismatchesAndDuplicates",
+    "profile_cycle_test.go:TestOneProfileFailureKeepsOtherResult"
+   ]
+  },
+  "B4": {
+   "taken": [
+    "profile_cycle_test.go:TestCompareReportRejectsMismatchesAndDuplicates",
+    "profile_cycle_test.go:TestCompareReportDistinguishesLabelsAndInvalidRows",
+    "profile_cycle_test.go:TestOneProfileFailureKeepsOtherResult",
+    "profile_cycle_test.go:TestComparisonRejectsTamperedStoredState",
+    "a232_state_rev_split_test.go:TestA232SingleStateRevOutputIsUnchanged",
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByStateRev",
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByInitialStateRev",
+    "a232_state_rev_split_test.go:TestA232ZeroPairOutputIsUnchanged"
+   ],
+   "reached": []
+  },
+  "B5": {
+   "taken": [
+    "profile_cycle_test.go:TestCompareReportRejectsMismatchesAndDuplicates",
+    "profile_cycle_test.go:TestCompareReportDistinguishesLabelsAndInvalidRows",
+    "profile_cycle_test.go:TestComparisonRejectsTamperedStoredState",
+    "a232_state_rev_split_test.go:TestA232SingleStateRevOutputIsUnchanged",
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByStateRev",
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByInitialStateRev",
+    "a232_state_rev_split_test.go:TestA232ZeroPairOutputIsUnchanged"
+   ],
+   "reached": [
+    "profile_cycle_test.go:TestOneProfileFailureKeepsOtherResult"
+   ]
+  },
+  "B6": {
+   "taken": [
+    "profile_cycle_test.go:TestCompareReportRejectsMismatchesAndDuplicates",
+    "profile_cycle_test.go:TestCompareReportDistinguishesLabelsAndInvalidRows",
+    "profile_cycle_test.go:TestOneProfileFailureKeepsOtherResult",
+    "profile_cycle_test.go:TestComparisonRejectsTamperedStoredState",
+    "a232_state_rev_split_test.go:TestA232SingleStateRevOutputIsUnchanged",
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByStateRev",
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByInitialStateRev",
+    "a232_state_rev_split_test.go:TestA232ZeroPairOutputIsUnchanged"
+   ],
+   "reached": []
+  },
+  "B7": {
+   "taken": [
+    "profile_cycle_test.go:TestCompareReportRejectsMismatchesAndDuplicates",
+    "profile_cycle_test.go:TestCompareReportDistinguishesLabelsAndInvalidRows",
+    "profile_cycle_test.go:TestOneProfileFailureKeepsOtherResult",
+    "profile_cycle_test.go:TestComparisonRejectsTamperedStoredState",
+    "a232_state_rev_split_test.go:TestA232SingleStateRevOutputIsUnchanged",
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByStateRev",
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByInitialStateRev",
+    "a232_state_rev_split_test.go:TestA232ZeroPairOutputIsUnchanged"
+   ],
+   "reached": [
+    "profile_cycle_test.go:TestBothProfileFailuresKeepSourceAndAreCounted"
+   ]
+  },
+  "B8": {
+   "taken": [
+    "profile_cycle_test.go:TestCompareReportRejectsMismatchesAndDuplicates",
+    "a232_state_rev_split_test.go:TestA232SingleStateRevOutputIsUnchanged",
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByStateRev",
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByInitialStateRev",
+    "a232_state_rev_split_test.go:TestA232ZeroPairOutputIsUnchanged"
+   ],
+   "reached": [
+    "profile_cycle_test.go:TestCompareReportDistinguishesLabelsAndInvalidRows",
+    "profile_cycle_test.go:TestOneProfileFailureKeepsOtherResult",
+    "profile_cycle_test.go:TestComparisonRejectsTamperedStoredState"
+   ]
+  },
+  "B9": {
+   "taken": [
+    "profile_cycle_test.go:TestCompareReportRejectsMismatchesAndDuplicates",
+    "profile_cycle_test.go:TestCompareReportDistinguishesLabelsAndInvalidRows",
+    "profile_cycle_test.go:TestOneProfileFailureKeepsOtherResult",
+    "a232_state_rev_split_test.go:TestA232SingleStateRevOutputIsUnchanged",
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByStateRev",
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByInitialStateRev",
+    "a232_state_rev_split_test.go:TestA232ZeroPairOutputIsUnchanged"
+   ],
+   "reached": [
+    "profile_cycle_test.go:TestComparisonRejectsTamperedStoredState"
+   ]
+  },
+  "B10": {
+   "taken": [
+    "profile_cycle_test.go:TestCompareReportRejectsMismatchesAndDuplicates",
+    "profile_cycle_test.go:TestCompareReportDistinguishesLabelsAndInvalidRows",
+    "profile_cycle_test.go:TestOneProfileFailureKeepsOtherResult",
+    "profile_cycle_test.go:TestComparisonRejectsTamperedStoredState",
+    "a232_state_rev_split_test.go:TestA232SingleStateRevOutputIsUnchanged",
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByStateRev",
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByInitialStateRev",
+    "a232_state_rev_split_test.go:TestA232ZeroPairOutputIsUnchanged"
+   ],
+   "reached": [
+    "profile_cycle_test.go:TestBothProfileFailuresKeepSourceAndAreCounted"
+   ]
+  },
+  "B11": {
+   "taken": [
+    "profile_cycle_test.go:TestCompareReportRejectsMismatchesAndDuplicates",
+    "profile_cycle_test.go:TestCompareReportDistinguishesLabelsAndInvalidRows",
+    "profile_cycle_test.go:TestOneProfileFailureKeepsOtherResult",
+    "profile_cycle_test.go:TestComparisonRejectsTamperedStoredState",
+    "a232_state_rev_split_test.go:TestA232SingleStateRevOutputIsUnchanged",
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByStateRev",
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByInitialStateRev",
+    "a232_state_rev_split_test.go:TestA232ZeroPairOutputIsUnchanged"
+   ],
+   "reached": []
+  },
+  "B12": {
+   "taken": [
+    "profile_cycle_test.go:TestCompareReportRejectsMismatchesAndDuplicates",
+    "profile_cycle_test.go:TestCompareReportDistinguishesLabelsAndInvalidRows",
+    "profile_cycle_test.go:TestOneProfileFailureKeepsOtherResult",
+    "profile_cycle_test.go:TestComparisonRejectsTamperedStoredState",
+    "a232_state_rev_split_test.go:TestA232SingleStateRevOutputIsUnchanged",
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByStateRev",
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByInitialStateRev",
+    "a232_state_rev_split_test.go:TestA232ZeroPairOutputIsUnchanged"
+   ],
+   "reached": []
+  },
+  "B13": {
+   "taken": [
+    "profile_cycle_test.go:TestCompareReportDistinguishesLabelsAndInvalidRows",
+    "a232_state_rev_split_test.go:TestA232SingleStateRevOutputIsUnchanged",
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByStateRev",
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByInitialStateRev"
+   ],
+   "reached": []
+  },
+  "B14": {
+   "taken": [
+    "profile_cycle_test.go:TestCompareReportDistinguishesLabelsAndInvalidRows",
+    "a232_state_rev_split_test.go:TestA232SingleStateRevOutputIsUnchanged",
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByStateRev",
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByInitialStateRev"
+   ],
+   "reached": []
+  },
+  "B15": {
+   "taken": [
+    "profile_cycle_test.go:TestCompareReportDistinguishesLabelsAndInvalidRows",
+    "a232_state_rev_split_test.go:TestA232SingleStateRevOutputIsUnchanged",
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByStateRev",
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByInitialStateRev"
+   ],
+   "reached": []
+  },
+  "B16": {
+   "taken": [
+    "profile_cycle_test.go:TestBothProfileFailuresKeepSourceAndAreCounted",
+    "profile_cycle_test.go:TestOneProfileFailureKeepsOtherResult"
+   ],
+   "reached": [
+    "profile_cycle_test.go:TestCompareReportRejectsMismatchesAndDuplicates",
+    "profile_cycle_test.go:TestCompareReportDistinguishesLabelsAndInvalidRows",
+    "profile_cycle_test.go:TestComparisonRejectsTamperedStoredState",
+    "a232_state_rev_split_test.go:TestA232SingleStateRevOutputIsUnchanged",
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByStateRev",
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByInitialStateRev",
+    "a232_state_rev_split_test.go:TestA232ZeroPairOutputIsUnchanged"
+   ]
+  },
+  "B17": {
+   "taken": [
+    "profile_cycle_test.go:TestBothProfileFailuresKeepSourceAndAreCounted",
+    "profile_cycle_test.go:TestOneProfileFailureKeepsOtherResult"
+   ],
+   "reached": []
+  },
+  "B18": {
+   "taken": [],
+   "reached": [
+    "profile_cycle_test.go:TestBothProfileFailuresKeepSourceAndAreCounted",
+    "profile_cycle_test.go:TestOneProfileFailureKeepsOtherResult"
+   ]
+  },
+  "B19": {
+   "taken": [],
+   "reached": [
+    "profile_cycle_test.go:TestCompareReportRejectsMismatchesAndDuplicates",
+    "profile_cycle_test.go:TestBothProfileFailuresKeepSourceAndAreCounted",
+    "profile_cycle_test.go:TestCompareReportDistinguishesLabelsAndInvalidRows",
+    "profile_cycle_test.go:TestOneProfileFailureKeepsOtherResult",
+    "profile_cycle_test.go:TestComparisonRejectsTamperedStoredState",
+    "a232_state_rev_split_test.go:TestA232SingleStateRevOutputIsUnchanged",
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByStateRev",
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByInitialStateRev",
+    "a232_state_rev_split_test.go:TestA232ZeroPairOutputIsUnchanged"
+   ]
+  },
+  "B20": {
+   "taken": [
+    "profile_cycle_test.go:TestCompareReportRejectsMismatchesAndDuplicates",
+    "profile_cycle_test.go:TestBothProfileFailuresKeepSourceAndAreCounted",
+    "profile_cycle_test.go:TestCompareReportDistinguishesLabelsAndInvalidRows",
+    "profile_cycle_test.go:TestOneProfileFailureKeepsOtherResult",
+    "profile_cycle_test.go:TestComparisonRejectsTamperedStoredState",
+    "a232_state_rev_split_test.go:TestA232SingleStateRevOutputIsUnchanged",
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByStateRev",
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByInitialStateRev",
+    "a232_state_rev_split_test.go:TestA232ZeroPairOutputIsUnchanged"
+   ],
+   "reached": []
+  },
+  "B21": {
+   "taken": [
+    "profile_cycle_test.go:TestBothProfileFailuresKeepSourceAndAreCounted",
+    "profile_cycle_test.go:TestOneProfileFailureKeepsOtherResult"
+   ],
+   "reached": [
+    "profile_cycle_test.go:TestCompareReportRejectsMismatchesAndDuplicates",
+    "profile_cycle_test.go:TestCompareReportDistinguishesLabelsAndInvalidRows",
+    "profile_cycle_test.go:TestComparisonRejectsTamperedStoredState",
+    "a232_state_rev_split_test.go:TestA232SingleStateRevOutputIsUnchanged",
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByStateRev",
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByInitialStateRev",
+    "a232_state_rev_split_test.go:TestA232ZeroPairOutputIsUnchanged"
+   ]
+  },
+  "B22": {
+   "taken": [
+    "profile_cycle_test.go:TestCompareReportRejectsMismatchesAndDuplicates",
+    "profile_cycle_test.go:TestCompareReportDistinguishesLabelsAndInvalidRows",
+    "profile_cycle_test.go:TestOneProfileFailureKeepsOtherResult",
+    "profile_cycle_test.go:TestComparisonRejectsTamperedStoredState",
+    "a232_state_rev_split_test.go:TestA232SingleStateRevOutputIsUnchanged",
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByStateRev",
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByInitialStateRev",
+    "a232_state_rev_split_test.go:TestA232ZeroPairOutputIsUnchanged"
+   ],
+   "reached": []
+  },
+  "B23": {
+   "taken": [
+    "profile_cycle_test.go:TestCompareReportRejectsMismatchesAndDuplicates",
+    "profile_cycle_test.go:TestCompareReportDistinguishesLabelsAndInvalidRows",
+    "profile_cycle_test.go:TestOneProfileFailureKeepsOtherResult",
+    "profile_cycle_test.go:TestComparisonRejectsTamperedStoredState",
+    "a232_state_rev_split_test.go:TestA232SingleStateRevOutputIsUnchanged",
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByStateRev",
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByInitialStateRev",
+    "a232_state_rev_split_test.go:TestA232ZeroPairOutputIsUnchanged"
+   ],
+   "reached": [
+    "profile_cycle_test.go:TestBothProfileFailuresKeepSourceAndAreCounted"
+   ]
+  },
+  "B24": {
+   "taken": [
+    "profile_cycle_test.go:TestCompareReportRejectsMismatchesAndDuplicates",
+    "profile_cycle_test.go:TestCompareReportDistinguishesLabelsAndInvalidRows",
+    "profile_cycle_test.go:TestOneProfileFailureKeepsOtherResult",
+    "profile_cycle_test.go:TestComparisonRejectsTamperedStoredState",
+    "a232_state_rev_split_test.go:TestA232SingleStateRevOutputIsUnchanged",
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByStateRev",
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByInitialStateRev",
+    "a232_state_rev_split_test.go:TestA232ZeroPairOutputIsUnchanged"
+   ],
+   "reached": []
+  },
+  "B25": {
+   "taken": [
+    "profile_cycle_test.go:TestBothProfileFailuresKeepSourceAndAreCounted",
+    "profile_cycle_test.go:TestOneProfileFailureKeepsOtherResult"
+   ],
+   "reached": [
+    "profile_cycle_test.go:TestCompareReportRejectsMismatchesAndDuplicates",
+    "profile_cycle_test.go:TestCompareReportDistinguishesLabelsAndInvalidRows",
+    "profile_cycle_test.go:TestComparisonRejectsTamperedStoredState",
+    "a232_state_rev_split_test.go:TestA232SingleStateRevOutputIsUnchanged",
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByStateRev",
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByInitialStateRev",
+    "a232_state_rev_split_test.go:TestA232ZeroPairOutputIsUnchanged"
+   ]
+  },
+  "B26": {
+   "taken": [
+    "profile_cycle_test.go:TestBothProfileFailuresKeepSourceAndAreCounted",
+    "profile_cycle_test.go:TestOneProfileFailureKeepsOtherResult"
+   ],
+   "reached": []
+  },
+  "B27": {
+   "taken": [
+    "profile_cycle_test.go:TestCompareReportRejectsMismatchesAndDuplicates",
+    "profile_cycle_test.go:TestBothProfileFailuresKeepSourceAndAreCounted",
+    "profile_cycle_test.go:TestCompareReportDistinguishesLabelsAndInvalidRows",
+    "profile_cycle_test.go:TestOneProfileFailureKeepsOtherResult",
+    "profile_cycle_test.go:TestComparisonRejectsTamperedStoredState",
+    "a232_state_rev_split_test.go:TestA232SingleStateRevOutputIsUnchanged",
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByStateRev",
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByInitialStateRev",
+    "a232_state_rev_split_test.go:TestA232ZeroPairOutputIsUnchanged"
+   ],
+   "reached": []
+  },
+  "B28": {
+   "taken": [
+    "profile_cycle_test.go:TestBothProfileFailuresKeepSourceAndAreCounted"
+   ],
+   "reached": [
+    "profile_cycle_test.go:TestCompareReportRejectsMismatchesAndDuplicates",
+    "profile_cycle_test.go:TestCompareReportDistinguishesLabelsAndInvalidRows",
+    "profile_cycle_test.go:TestOneProfileFailureKeepsOtherResult",
+    "profile_cycle_test.go:TestComparisonRejectsTamperedStoredState",
+    "a232_state_rev_split_test.go:TestA232SingleStateRevOutputIsUnchanged",
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByStateRev",
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByInitialStateRev",
+    "a232_state_rev_split_test.go:TestA232ZeroPairOutputIsUnchanged"
+   ]
+  },
+  "B29": {
+   "taken": [
+    "profile_cycle_test.go:TestCompareReportRejectsMismatchesAndDuplicates",
+    "profile_cycle_test.go:TestCompareReportDistinguishesLabelsAndInvalidRows",
+    "profile_cycle_test.go:TestOneProfileFailureKeepsOtherResult",
+    "profile_cycle_test.go:TestComparisonRejectsTamperedStoredState",
+    "a232_state_rev_split_test.go:TestA232SingleStateRevOutputIsUnchanged",
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByStateRev",
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByInitialStateRev",
+    "a232_state_rev_split_test.go:TestA232ZeroPairOutputIsUnchanged"
+   ],
+   "reached": []
+  },
+  "B30": {
+   "taken": [
+    "profile_cycle_test.go:TestOneProfileFailureKeepsOtherResult"
+   ],
+   "reached": [
+    "profile_cycle_test.go:TestCompareReportRejectsMismatchesAndDuplicates",
+    "profile_cycle_test.go:TestCompareReportDistinguishesLabelsAndInvalidRows",
+    "profile_cycle_test.go:TestComparisonRejectsTamperedStoredState",
+    "a232_state_rev_split_test.go:TestA232SingleStateRevOutputIsUnchanged",
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByStateRev",
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByInitialStateRev",
+    "a232_state_rev_split_test.go:TestA232ZeroPairOutputIsUnchanged"
+   ]
+  },
+  "B31": {
+   "taken": [
+    "profile_cycle_test.go:TestCompareReportRejectsMismatchesAndDuplicates",
+    "profile_cycle_test.go:TestBothProfileFailuresKeepSourceAndAreCounted",
+    "profile_cycle_test.go:TestCompareReportDistinguishesLabelsAndInvalidRows",
+    "profile_cycle_test.go:TestOneProfileFailureKeepsOtherResult",
+    "profile_cycle_test.go:TestComparisonRejectsTamperedStoredState",
+    "a232_state_rev_split_test.go:TestA232SingleStateRevOutputIsUnchanged",
+    "a232_state_rev_split_test.go:TestA232ZeroPairOutputIsUnchanged"
+   ],
+   "reached": [
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByStateRev",
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByInitialStateRev"
+   ]
+  },
+  "B32": {
+   "taken": [
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByStateRev",
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByInitialStateRev"
+   ],
+   "reached": []
+  },
+  "B33": {
+   "taken": [
+    "profile_cycle_test.go:TestCompareReportRejectsMismatchesAndDuplicates",
+    "profile_cycle_test.go:TestBothProfileFailuresKeepSourceAndAreCounted",
+    "profile_cycle_test.go:TestCompareReportDistinguishesLabelsAndInvalidRows",
+    "profile_cycle_test.go:TestOneProfileFailureKeepsOtherResult",
+    "profile_cycle_test.go:TestComparisonRejectsTamperedStoredState",
+    "a232_state_rev_split_test.go:TestA232SingleStateRevOutputIsUnchanged",
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByStateRev",
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByInitialStateRev",
+    "a232_state_rev_split_test.go:TestA232ZeroPairOutputIsUnchanged"
+   ],
+   "reached": []
+  },
+  "B34": {
+   "taken": [
+    "profile_cycle_test.go:TestCompareReportRejectsMismatchesAndDuplicates",
+    "profile_cycle_test.go:TestBothProfileFailuresKeepSourceAndAreCounted",
+    "profile_cycle_test.go:TestCompareReportDistinguishesLabelsAndInvalidRows",
+    "profile_cycle_test.go:TestOneProfileFailureKeepsOtherResult",
+    "profile_cycle_test.go:TestComparisonRejectsTamperedStoredState",
+    "a232_state_rev_split_test.go:TestA232SingleStateRevOutputIsUnchanged",
+    "a232_state_rev_split_test.go:TestA232ZeroPairOutputIsUnchanged"
+   ],
+   "reached": [
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByStateRev",
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByInitialStateRev"
+   ]
+  },
+  "B35": {
+   "taken": [
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByStateRev",
+    "a232_state_rev_split_test.go:TestA232ProfileComparisonSplitsByInitialStateRev"
+   ],
+   "reached": []
+  }
+ }
+}

@@ -1,0 +1,25 @@
+# base = d540d652b, new = 작업 트리(HEAD 2633a1d16). 데이터 = primary checkout openspec/changes/a128-jev-shadow-judgment-probe/analysis/ (심링크, 읽기 전용)
+openspec/changes/a128-jev-shadow-judgment-probe/analysis/prereg_eval.py: 바뀐 최상위 노드 ['<If@1231>', '<If@1289>', 'LEGACY_KNOWN_REVS', 'd2_compare_self_test', 'legacy_rev_guard', 'main']
+tools/a128-jev-shadow-probe/profile_eval.py: 바뀐 최상위 노드 ['<Expr@15>', '<Expr@16>', '<If@120>', '<If@143>', '<Import@11>', 'evaluate', 'pair_rev', 'summarize_pairs']
+입력 전 shadow-ledger/ledger.jsonl: 726ccb9f80da72fcbeb53d7d034e25df95c82a4fcfa33c6838fab588f0f93d86
+입력 전 shadow-ledger-compare/ledger.jsonl: d1655241d44be9026f237c25e5ead6ad2b7e071d165fbebf9ab8c307c665b93b
+입력 전 shadow-ledger/states: (23550, 1793386242578778500)
+입력 전 shadow-ledger-compare/states: (71280, 1796361673158169600)
+입력 전 d2-receipts: (2, 1792762892784011200)
+base prereg_eval --window in-sample: rc=0 stdout sha256 a4271a807f62a4114dda663e8b651c40f2e4e1f589c574a09a368808e3433157 2952B stderr 0B
+new prereg_eval --window in-sample: rc=0 stdout sha256 a4271a807f62a4114dda663e8b651c40f2e4e1f589c574a09a368808e3433157 2952B stderr 0B
+base prereg_eval --calibrate-x: rc=0 stdout sha256 5f93e1ca1fd15b35e3c77a8250e0749e6bc4a537baa133fa6b475b7e39360ebd 364B stderr 0B
+new prereg_eval --calibrate-x: rc=0 stdout sha256 5f93e1ca1fd15b35e3c77a8250e0749e6bc4a537baa133fa6b475b7e39360ebd 364B stderr 0B
+base prereg_eval --d2: rc=0 stdout sha256 6662ae214421146c25f6028dcdfc2047252a9703ad261ada8d45bcb721b52f1c 8775B stderr 0B
+new prereg_eval --d2: rc=0 stdout sha256 6662ae214421146c25f6028dcdfc2047252a9703ad261ada8d45bcb721b52f1c 8775B stderr 0B
+base profile_eval compare: rc=0 stdout sha256 349c4576e132c7a155e673106875628f475550fd7fdc8cfb7a186cbab011ddd1 2786B stderr 0B
+new profile_eval compare: rc=0 stdout sha256 349c4576e132c7a155e673106875628f475550fd7fdc8cfb7a186cbab011ddd1 2786B stderr 0B
+base probe report --compare: rc=0 stdout sha256 4947917d1aea56b7f1c6edbe4b049a7be9c419f1241e4c59855a0283062d197c 460B stderr 0B
+new probe report --compare: rc=0 stdout sha256 4947917d1aea56b7f1c6edbe4b049a7be9c419f1241e4c59855a0283062d197c 460B stderr 0B
+입력 전후 동일 = True
+prereg_eval --calibrate-x: base = new True
+prereg_eval --d2: base = new True
+prereg_eval --window in-sample: base = new True
+probe report --compare: base = new True
+profile_eval compare: base = new True
+판정: IDENTICAL
