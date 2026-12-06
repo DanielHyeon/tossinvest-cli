@@ -442,6 +442,69 @@ class PrecommitOpenspecTest(unittest.TestCase):
         hook = self.repo.git("hook", "run", "pre-commit", env=self.repo.env_fake(), check=False)
         self.assertNotEqual(hook.returncode, 0, hook.stderr)
 
+    # ---- gstack 리뷰 r2 처분 -----------------------------------------------------
+
+    def test_20_memory_failure_without_change_blocks(self) -> None:
+        """⑳ (r2 testing) change 를 안 건드린 커밋에서도 기억 검사 실패가 커밋을 막는다(대상 0 조기 종료가 rc 를 버리지 않음)."""
+        write(self.repo.path / "scripts" / "memory_index.py", MEMORY_FAIL)
+        self.repo.commit_base("scripts/memory_index.py")
+        env = self.repo.env_fake()
+        write(self.repo.path / "README.md", "바뀐 내용\n")
+        self.repo.git("add", "README.md")
+        r = self.repo.judge(env)
+        self.repo.assert_blocked(r)
+        self.assertIn("memory stub FAIL", r["hook"].stderr)
+        self.assertEqual(self.repo.calls(), [])
+
+    def test_21_symlinked_change_root_is_refused(self) -> None:
+        """㉑ (r2 security · adversarial F1) `openspec/changes/<id>` 자체가 symlink → id 가 안 잡혀 조용히 통과하지 않고 실패."""
+        change_files(self.repo.path / "elsewhere" / "x300", "x300", warn=True)
+        (self.repo.path / "openspec" / "changes").mkdir(parents=True, exist_ok=True)
+        os.symlink("../../elsewhere/x300", self.repo.path / "openspec" / "changes" / "x300")
+        self.repo.git("add", "-A")
+        self.assertIn("120000", self.repo.git("ls-files", "-s", "--", "openspec/changes/x300").stdout)
+        r = self.repo.judge(self.repo.env_fake())
+        self.repo.assert_blocked(r)
+        self.assertIn("symlink", r["hook"].stderr)
+        self.assertIn("x300", r["hook"].stderr)
+
+    def test_22_non_utf8_id_is_refused_under_utf8_locale(self) -> None:
+        """㉒ (r2 adversarial F2) UTF-8 아닌 바이트가 든 id — UTF-8 로캘의 sed 가 그 줄을 버려 조용히 통과하지 않고 「검증 못 함」."""
+        name = os.fsdecode(b"bad\xffx")
+        change_files(self.repo.path / "openspec" / "changes" / name, "badx", warn=True)
+        self.repo.git("add", "-A")
+        env = {**self.repo.env_fake(), "LC_ALL": "C.UTF-8"}
+        r = self.repo.judge(env)
+        self.repo.assert_blocked(r)
+        self.assertIn("검증 못 함", r["hook"].stderr)
+        self.assertEqual(self.repo.calls(), [])
+
+    @NEEDS_OPENSPEC
+    def test_23_merge_auto_merged_file_in_others_change_not_blocked(self) -> None:
+        """㉓ (r2 red-team) 충돌 merge 에서 남의 경고 change 파일이 **자동 병합**(두 부모 어느 쪽과도 다름)돼도
+        해결자가 그 결과를 바꾸지 않았으면 해결 커밋이 만든 변경이 아니므로 막지 않는다."""
+        tasks = self.repo.path / "openspec" / "changes" / WARN_ID / "tasks.md"
+        self.repo.change(WARN_ID, warn=True)
+        self.repo.commit_base("openspec/")
+        self.repo.git("checkout", "-q", "-b", "feat")
+        write(tasks, tasks.read_text(encoding="utf-8").replace("## 1. 작업", "## 1. 작업(feat)"))
+        write(self.repo.path / "README.md", "feat\n")
+        self.repo.commit_base("openspec/", "README.md")
+        self.repo.git("checkout", "-q", "main")
+        write(tasks, tasks.read_text(encoding="utf-8") + "- [x] 1.2 main\n")
+        write(self.repo.path / "README.md", "main\n")
+        self.repo.commit_base("openspec/", "README.md")
+        self.repo.git("checkout", "-q", "feat")
+        self.assertNotEqual(self.repo.git("merge", "main", check=False).returncode, 0)
+        status = self.repo.git("status", "--porcelain").stdout
+        self.assertIn(f"M  openspec/changes/{WARN_ID}/tasks.md", status)  # 자동 병합 — 충돌 아님
+        self.assertIn("UU README.md", status)
+        write(self.repo.path / "README.md", "resolved\n")
+        self.repo.git("add", "README.md")
+        r = self.repo.judge(self.repo.env_real())
+        self.repo.assert_passed(r)
+        self.assertNotIn(WARN_ID, r["hook"].stderr)
+
 
 class HookModeTest(unittest.TestCase):
     def test_hook_is_executable_in_the_index(self) -> None:
