@@ -3,73 +3,87 @@
 | id | 파일 | 변이 | 판정 | 처음 실패한 시험 | 복원 sha256(앞 12) |
 |---|---|---|---|---|---|
 | mx01-averaging-on-noavg | laneb.go | 'if a.ID != AccountB {' → 'if a.ID == AccountA {' | CAUGHT | TestBAndNoAvgByteIdentical (0.05s) | 7f99ce26787b |
-| mx02-field-check-removed | account.go | 'case id != AccountA && (leg == 0) == (tranche == 0):' → 'case false:' | CAUGHT | TestCheckRecordsBuyFields (0.00s) | badd72d248d1 |
-| mx03-cash-floor-removed | account.go | 'cashMin       = ratio("0.2")' → 'cashMin       = ratio("0")' | CAUGHT | TestPlaceBuyHoldReasons (0.00s) | badd72d248d1 |
-| mx04-regime-cap-removed | account.go | '{"regime_cap", sub(mul(regimeCap, b.equity), b.exposure)},' → '{"regime_cap", sub(mul(ratio("100"), b.equity), b.exposure)},' | CAUGHT | TestUnjudgedNextDayAddsUseDefenseCap (0.02s) | badd72d248d1 |
-| mx05-stock-cap-removed | account.go | '{"stock_cap", sub(mul(stockMax, b.equity), orZero(b.group[sector]))},' → '{"stock_cap", sub(mul(ratio("100"), b.equity), orZero(b.group[sector]))},' | CAUGHT | TestPlaceBuyReducesOrHolds (0.00s) | badd72d248d1 |
-| mx06-stop-ignores-gap-open | account.go | 'if bar.open.Cmp(stop) < 0 {' → 'if false {' | CAUGHT | TestEntryDayExitAfterEntryLabel (0.02s) | badd72d248d1 |
-| mx07-stop-strict | account.go | 'if bar.low.Cmp(stop) > 0 {' → 'if bar.low.Cmp(stop) >= 0 {' | CAUGHT | TestExitOverBarsLaneA (0.00s) | badd72d248d1 |
-| mx08-b-step-sells-all | account.go | 'qty := ceilTo(quo(mustRat(a.Positions[j].Qty), big.NewRat(int64(laneBSteps-k+1), 1)), qtyUnit[m])' → 'qty := mustRat(a.Positions[j].Qty)' | CAUGHT | TestBAndNoAvgByteIdentical (0.06s) | badd72d248d1 |
-| mx09-held-entry-carried | account_day.go | 'log.event(a, m, o.Symbol, EventHeld, out.Reason, "")' → 'a.Orders = append(a.Orders, o); log.event(a, m, o.Symbol, EventHeld, out.Reason, "")' | CAUGHT | TestEntryHeldNoCarry (0.03s) | be9ee8554d23 |
-| mx10-qty-round-not-floor | account_day.go | 'qty = floorTo(quo(minRat(budget, room), price), unit)' → 'qty = roundTo(quo(minRat(budget, room), price), unit)' | CAUGHT | TestEntryDayExitAfterEntryLabel (0.02s) | be9ee8554d23 |
+| mx02-field-check-removed | account.go | 'case id != AccountA && (leg == 0) == (tranche == 0):' → 'case false:' | CAUGHT | TestCheckRecordsBuyFields (0.00s) | 4d7e53ac4260 |
+| mx03-cash-floor-removed | account.go | 'cashMin       = ratio("0.2")' → 'cashMin       = ratio("0")' | CAUGHT | TestPlaceBuyHoldReasons (0.00s) | 4d7e53ac4260 |
+| mx04-regime-cap-removed | account.go | '{"regime_cap", sub(mul(regimeCap, b.equity), b.exposure)},' → '{"regime_cap", sub(mul(ratio("100"), b.equity), b.exposure)},' | CAUGHT | TestUnjudgedNextDayAddsUseDefenseCap (0.01s) | 4d7e53ac4260 |
+| mx05-stock-cap-removed | account.go | '{"stock_cap", sub(mul(stockMax, b.equity), orZero(b.group[sector]))},' → '{"stock_cap", sub(mul(ratio("100"), b.equity), orZero(b.group[sector]))},' | CAUGHT | TestPlaceBuyReducesOrHolds (0.00s) | 4d7e53ac4260 |
+| mx06-stop-ignores-gap-open | account.go | 'if bar.open.Cmp(stop) < 0 {' → 'if false {' | CAUGHT | TestEntryDayExitAfterEntryLabel (0.02s) | 4d7e53ac4260 |
+| mx07-stop-strict | account.go | 'if bar.low.Cmp(stop) > 0 {' → 'if bar.low.Cmp(stop) >= 0 {' | CAUGHT | TestExitOverBarsLaneA (0.00s) | 4d7e53ac4260 |
+| mx08-b-step-sells-all | account.go | 'qty := ceilTo(quo(mustRat(a.Positions[j].Qty), big.NewRat(int64(laneBSteps-k+1), 1)), qtyUnit[m])' → 'qty := mustRat(a.Positions[j].Qty)' | CAUGHT | TestBAndNoAvgByteIdentical (0.07s) | 4d7e53ac4260 |
+| mx09-held-entry-carried | account_day.go | 'log.event(a, m, o.Symbol, EventHeld, out.Reason, "")' → 'a.Orders = append(a.Orders, o); log.event(a, m, o.Symbol, EventHeld, out.Reason, "")' | CAUGHT | TestEntryHeldNoCarry (0.04s) | 03e05bfa0006 |
+| mx10-qty-round-not-floor | account_day.go | 'qty = floorTo(quo(minRat(budget, room), price), unit)' → 'qty = roundTo(quo(minRat(budget, room), price), unit)' | CAUGHT | TestEntryDayExitAfterEntryLabel (0.02s) | 03e05bfa0006 |
 | mx11-dividend-not-credited | dividend.go | 'a.Cash[m] = fmtMoney(m, add(a.cash(m), amount))' → 'a.Cash[m] = fmtMoney(m, a.cash(m))' | CAUGHT | TestDividendCashNoReinvest (0.00s) | 8c6b3ea29e11 |
-| mx12-KR-1531-excluded | session.go | 'entry: 9*60 + 35, auctionLabelMin: 1},' → 'entry: 9*60 + 35, auctionLabelMin: 0},' | CAUGHT | TestMinuteFillsCalendarAndMissing (0.00s) | d3253e38575b |
+| mx12-KR-1531-excluded | session.go | 'entry: 9*60 + 35, auctionLabelMin: 1},' → 'entry: 9*60 + 35, auctionLabelMin: 0},' | CAUGHT | TestMinuteFillsCalendarAndMissing (0.00s) | 6c8b1518d2a0 |
 | mx13-adds-rerun-exits | account_day.go | 한 타임라인으로 개념 소멸(기존 보유분 추가도 다음 봉부터 새 평단으로 잼) — mxF05 가 대신 잼 | RETIRED | - | - |
 | mx14-reduce-gain-first | lanea.go | 'items[i].ret.Cmp(items[j].ret)' → 'items[j].ret.Cmp(items[i].ret)' | CAUGHT | TestRegimeWorsening (0.01s) | 809bee75582c |
 | mx15-b-worsened-not-blocked | laneb.go | 'if c.worsened {' → 'if false && c.worsened {' | CAUGHT | TestRegimeWorsening (0.01s) | 7f99ce26787b |
-| mx16-gap-4pct-strict | account_day.go | 'case chg.Cmp(ratio("-0.04")) <= 0:' → 'case chg.Cmp(ratio("-0.04")) < 0:' | CAUGHT | TestEntryGapRules (0.00s) | be9ee8554d23 |
-| mx17-phase-order-unchecked | account_day.go | 'if pr.Date != in.Date \|\| pr.Stage != StageFills {' → 'if false {' | CAUGHT | TestDayPhaseOrder (0.02s) | be9ee8554d23 |
-| mx18-stale-3-days | regime.go | 'regimeStaleTradingDays = 2' → 'regimeStaleTradingDays = 3' | CAUGHT | TestWorsenedComparedWithLastJudged (0.00s) | 2c8b97cba836 |
-| mx19-daily-limit-3 | account.go | 'newBuysPerDay = 2' → 'newBuysPerDay = 3' | CAUGHT | TestLaneADailyLimitAndPriority (0.01s) | badd72d248d1 |
-| mx20-no-regular-filter | session.go | 'if !s.isRegular(d, min) {' → 'if _ = d; false {' | CAUGHT | TestExtendedHoursLedgerIdentical (0.03s) | d3253e38575b |
-| mx21-high52-ratstring | lanea.go | 'High52: fmtPrice(m, ceilTo(sig.high52, priceUnit[m])),' → 'High52: sig.high52.RatString(),' | CAUGHT | TestExtendedHoursLedgerIdentical (0.07s) | 809bee75582c |
+| mx16-gap-4pct-strict | account_day.go | 'case chg.Cmp(ratio("-0.04")) <= 0:' → 'case chg.Cmp(ratio("-0.04")) < 0:' | CAUGHT | TestEntryGapRules (0.00s) | 03e05bfa0006 |
+| mx17-phase-order-unchecked | account_day.go | 'if pr.Date != in.Date \|\| pr.Stage != StageFills {' → 'if false {' | CAUGHT | TestDayPhaseOrder (0.03s) | 03e05bfa0006 |
+| mx18-stale-3-days | regime.go | 'regimeStaleTradingDays = 2' → 'regimeStaleTradingDays = 3' | CAUGHT | TestWorsenedComparedWithLastJudged (0.01s) | 2c8b97cba836 |
+| mx19-daily-limit-3 | account.go | 'newBuysPerDay = 2' → 'newBuysPerDay = 3' | CAUGHT | TestLaneADailyLimitAndPriority (0.01s) | 4d7e53ac4260 |
+| mx20-no-regular-filter | session.go | 'if !s.isRegular(d, min) {' → 'if _ = d; false {' | CAUGHT | TestExtendedHoursLedgerIdentical (0.05s) | 6c8b1518d2a0 |
+| mx21-high52-ratstring | lanea.go | 'High52: fmtPrice(m, ceilTo(sig.high52, priceUnit[m])),' → 'High52: sig.high52.RatString(),' | CAUGHT | TestExtendedHoursLedgerIdentical (0.09s) | 809bee75582c |
 | mx22-us-cap-on-5b | lanea.go | '&& r.Code != CodeBelow20Above200 {' → '{' | CAUGHT | TestLaneAFractionAndCap (0.00s) | 809bee75582c |
 | mx23-halted-blocks-account | laneb.go | 'b, ok := a.book(m, c.marks)' → 'b, ok := a.book(m, c.closeD)' | CAUGHT | TestHaltedHoldingDoesNotBlockSells (0.00s) | 7f99ce26787b |
-| mx24-fills-day-unchecked | fill.go | 'if f.Cal != nil && (f.Cal.Market != m \|\| f.Cal.Day != day) {' → 'if false {' | CAUGHT | TestDayInputGuards (0.06s) | dc959e3cd21d |
-| mx25-day-skip-allowed | account_day.go | 'prevTradingDay(in.TradingDays, in.Date) != pr.Date' → 'in.Date <= pr.Date' | CAUGHT | TestDayInputGuards (0.06s) | be9ee8554d23 |
-| mx26-zero-price-allowed | session.go | 'if err == nil && r.Sign() <= 0 {' → 'if false {' | CAUGHT | TestDayInputGuards (0.06s) | d3253e38575b |
-| mx27-order-shape-unchecked | account.go | 'if err := checkOrderShape(a.ID, o); err != nil {' → 'if err := error(nil); err != nil {' | CAUGHT | TestCheckRecordsShapes (0.00s) | badd72d248d1 |
-| mx28a-duplicate-dividend-allowed | account_day.go | 'if err := dup("dividend " + d.Symbol + " " + d.ExDate); err != nil {' → 'if err := dup("dividend " + d.Symbol + " " + d.ExDate); false && err != nil {' | CAUGHT | TestDayInputGuards (0.06s) | be9ee8554d23 |
-| mx28b-duplicate-candidate-allowed | account_day.go | 'if err := checkCandidates(in); err != nil {' → 'if err := checkCandidates(in); false && err != nil {' | CAUGHT | TestDayInputGuards (0.05s) | be9ee8554d23 |
-| mx29-target-half-repeats | account.go | 'if p.TargetHit \|\| p.Target == "" \|\|' → 'if p.Target == "" \|\|' | CAUGHT | TestExitOverBarsLaneA (0.00s) | badd72d248d1 |
+| mx24-fills-day-unchecked | fill.go | 'if f.Cal != nil && (f.Cal.Market != m \|\| f.Cal.Day != day) {' → 'if false {' | CAUGHT | TestDayInputGuards (0.08s) | ce3c372baae1 |
+| mx25-day-skip-allowed | account_day.go | 'prevTradingDay(in.TradingDays, in.Date) != pr.Date' → 'in.Date <= pr.Date' | CAUGHT | TestDayInputGuards (0.11s) | 03e05bfa0006 |
+| mx26-zero-price-allowed | session.go | 'if err == nil && r.Sign() <= 0 {' → 'if false {' | CAUGHT | TestDayInputGuards (0.08s) | 6c8b1518d2a0 |
+| mx27-order-shape-unchecked | account.go | 'if err := checkOrderShape(a.ID, o); err != nil {' → 'if err := error(nil); err != nil {' | CAUGHT | TestCheckRecordsShapes (0.00s) | 4d7e53ac4260 |
+| mx28a-duplicate-dividend-allowed | account_day.go | 'if err := dup("dividend " + d.Symbol + " " + d.ExDate); err != nil {' → 'if err := dup("dividend " + d.Symbol + " " + d.ExDate); false && err != nil {' | CAUGHT | TestDayInputGuards (0.08s) | 03e05bfa0006 |
+| mx28b-duplicate-candidate-allowed | account_day.go | 'if err := checkCandidates(in); err != nil {' → 'if err := checkCandidates(in); false && err != nil {' | CAUGHT | TestDayInputGuards (0.08s) | 03e05bfa0006 |
+| mx29-target-half-repeats | account.go | 'if p.TargetHit \|\| p.Target == "" \|\|' → 'if p.Target == "" \|\|' | CAUGHT | TestExitOverBarsLaneA (0.00s) | 4d7e53ac4260 |
 | mx30-a-reentry-no-wait | lanea.go | 'if c.tradingDaysSince(st.Date) < reentryWaitDays \|\| sig.Entry != EntryRecovery {' → 'if _ = st; false {' | CAUGHT | TestReentryWait (0.01s) | 809bee75582c |
 | mx31-b-reentry-no-14days | laneb.go | 'if !daysAfter(st.Date, c.in.Date, reentryDays) \|\| !weeklyBottom(s) {' → 'if _ = st; !weeklyBottom(s) {' | CAUGHT | TestReentryWait (0.01s) | 7f99ce26787b |
-| mx32-position-closed-unchecked | account_day.go | '!pb.o.New && !h {' → 'false && !h {' | CAUGHT | TestPendingAddAfterStopIsDropped (0.03s) | be9ee8554d23 |
-| mx33-duplicate-position-allowed | account.go | 'if key := string(p.Market) + ":" + p.Symbol; seen[key] {' → 'if key := string(p.Market) + ":" + p.Symbol; false {' | CAUGHT | TestCheckRecordsShapes (0.00s) | badd72d248d1 |
-| mx34-worsened-ge | account_day.go | 'regimeRank[r.Regime] > regimeRank[lastJudged.Regime]' → 'regimeRank[r.Regime] >= regimeRank[lastJudged.Regime]' | CAUGHT | TestWorsenedComparesWithPreviousRegime (0.01s) | be9ee8554d23 |
-| mx35-averaging-cash-floor-shrinks | account_day.go | 'log.event(a, m, o.Symbol, EventHeld, "averaging_cash_floor", "")' → 'if true { qty = sub(qty, unit); continue }; log.event(a, m, o.Symbol, EventHeld, "averaging_cash_floor", "")' | CAUGHT | TestPlaceBuyHoldReasons (0.00s) | be9ee8554d23 |
-| mx36-equity-guard-removed | account_day.go | 'b, ok := a.book(m, marks)' → 'b, _ := a.book(m, marks); ok := true' | CAUGHT | TestPlaceBuyHoldReasons (0.00s) | be9ee8554d23 |
-| mx37-qty-zero-guard-removed | account_day.go | 'if qty.Sign() <= 0 {' → 'if false {' | CAUGHT | TestPlaceBuyHoldReasons (0.00s) | be9ee8554d23 |
-| mx38-entry-exit-unavailable-unrecorded | account_day.go | 'log.event(a, m, pb.o.Symbol, EventExitUnavailable, why, "") // 신규 진입분' → '_ = why // 신규 진입분' | CAUGHT | TestPlaceBuyHoldReasons (0.00s) | be9ee8554d23 |
-| mx39-held-defect-skipped | account_day.go | 'return Ledger{}, DayLog{}, fmt.Errorf("a233: %s", msg)' → '_ = msg; continue' | CAUGHT | TestDayInputGuards (0.05s) | be9ee8554d23 |
-| mx40-nonheld-defect-hard | account_day.go | 'c.invalid[sym] = fmt.Sprintf("daily %s: %v", sym, err)' → 'return nil, fmt.Errorf("a233: daily %s: %w", sym, err)' | CAUGHT | TestDailyDefectScope (0.01s) | be9ee8554d23 |
-| mxF01-buy-before-stop | account_day.go | 같은 이름표에서 ③ 매수를 ① 손절 앞에 | CAUGHT | TestPendingAddAfterStopIsDropped (0.03s) | be9ee8554d23 |
-| mxF02-sell-after-buy | account_day.go | 같은 이름표에서 ② 매도를 ③ 매수 뒤에 | CAUGHT | TestSameBarTakeProfitFundsBuy (0.01s) | be9ee8554d23 |
-| mxF03-stop-after-sell | account_day.go | 같은 이름표에서 ① 손절을 ② 매도 뒤에 | CAUGHT | TestOpenSellAndStopFirstBarStopWins (0.00s) | be9ee8554d23 |
-| mxF04-cap-uses-end-of-day-cash | account_day.go | 매수 상한·현금 확인을 그날 마지막 이름표(모든 매도 뒤 현금)로 | CAUGHT | TestEntryDayExitAfterEntryLabel (0.01s) | be9ee8554d23 |
-| mxF05-buy-bar-exit-judged | account_day.go | 매수한 봉에서 바로 손절·익절 판정 | CAUGHT | TestBuyBarNotExitJudged (0.00s) | be9ee8554d23 |
-| mxF06-signal-phase-fills | account_day.go | 신호 단계가 종가로 1주 체결을 만듦 | CAUGHT | TestBAndNoAvgByteIdentical (0.06s) | be9ee8554d23 |
-| mxF07-unjudged-counts-as-worsening | account_day.go | 판정 불가일을 악화로 셈 | CAUGHT | TestUnjudgedRegimeBlocksNewOnly (0.00s) | be9ee8554d23 |
-| mxF08-worsening-vs-previous-day | account_day.go | 악화를 마지막 판정 국면이 아니라 전날 국면과 비교 | CAUGHT | TestWorsenedComparedWithLastJudged (0.00s) | be9ee8554d23 |
+| mx32-position-closed-unchecked | account_day.go | '!pb.o.New && !h {' → 'false && !h {' | CAUGHT | TestPendingAddAfterStopIsDropped (0.03s) | 03e05bfa0006 |
+| mx33-duplicate-position-allowed | account.go | 'if key := string(p.Market) + ":" + p.Symbol; seen[key] {' → 'if key := string(p.Market) + ":" + p.Symbol; false {' | CAUGHT | TestCheckRecordsShapes (0.00s) | 4d7e53ac4260 |
+| mx34-worsened-ge | account_day.go | 'regimeRank[r.Regime] > regimeRank[lastJudged.Regime]' → 'regimeRank[r.Regime] >= regimeRank[lastJudged.Regime]' | CAUGHT | TestWorsenedComparesWithPreviousRegime (0.01s) | 03e05bfa0006 |
+| mx35-averaging-cash-floor-shrinks | account_day.go | 'log.event(a, m, o.Symbol, EventHeld, "averaging_cash_floor", "")' → 'if true { qty = sub(qty, unit); continue }; log.event(a, m, o.Symbol, EventHeld, "averaging_cash_floor", "")' | CAUGHT | TestPlaceBuyHoldReasons (0.00s) | 03e05bfa0006 |
+| mx36-equity-guard-removed | account_day.go | 'b, ok := a.book(m, marks)' → 'b, _ := a.book(m, marks); ok := true' | CAUGHT | TestPlaceBuyHoldReasons (0.00s) | 03e05bfa0006 |
+| mx37-qty-zero-guard-removed | account_day.go | 'if qty.Sign() <= 0 {' → 'if false {' | CAUGHT | TestPlaceBuyHoldReasons (0.00s) | 03e05bfa0006 |
+| mx38-entry-exit-unavailable-unrecorded | account_day.go | 'log.event(a, m, pb.o.Symbol, EventExitUnavailable, why, "") // 신규 진입분' → '_ = why // 신규 진입분' | CAUGHT | TestPlaceBuyHoldReasons (0.00s) | 03e05bfa0006 |
+| mx39-held-defect-skipped | account_day.go | 'return Ledger{}, DayLog{}, fmt.Errorf("a233: %s", msg)' → '_ = msg; continue' | CAUGHT | TestDayInputGuards (0.06s) | 03e05bfa0006 |
+| mx40-nonheld-defect-hard | account_day.go | 'c.invalid[sym] = fmt.Sprintf("daily %s: %v", sym, err)' → 'return nil, fmt.Errorf("a233: daily %s: %w", sym, err)' | CAUGHT | TestDailyDefectScope (0.02s) | 03e05bfa0006 |
+| mxF01-buy-before-stop | account_day.go | 같은 이름표에서 ③ 매수를 ① 손절 앞에 | CAUGHT | TestPendingAddAfterStopIsDropped (0.05s) | 03e05bfa0006 |
+| mxF02-sell-after-buy | account_day.go | 같은 이름표에서 ② 매도를 ③ 매수 뒤에 | CAUGHT | TestSameBarTakeProfitFundsBuy (0.01s) | 03e05bfa0006 |
+| mxF03-stop-after-sell | account_day.go | 같은 이름표에서 ① 손절을 ② 매도 뒤에 | CAUGHT | TestOpenSellAndStopFirstBarStopWins (0.00s) | 03e05bfa0006 |
+| mxF04-cap-uses-end-of-day-cash | account_day.go | 매수 상한·현금 확인을 그날 마지막 이름표(모든 매도 뒤 현금)로 | CAUGHT | TestEntryDayExitAfterEntryLabel (0.02s) | 03e05bfa0006 |
+| mxF05-buy-bar-exit-judged | account_day.go | 매수한 봉에서 바로 손절·익절 판정 | CAUGHT | TestBuyBarNotExitJudged (0.00s) | 03e05bfa0006 |
+| mxF06-signal-phase-fills | account_day.go | 신호 단계가 종가로 1주 체결을 만듦 | CAUGHT | TestBAndNoAvgByteIdentical (0.06s) | 03e05bfa0006 |
+| mxF07-unjudged-counts-as-worsening | account_day.go | 판정 불가일을 악화로 셈 | CAUGHT | TestUnjudgedRegimeBlocksNewOnly (0.00s) | 03e05bfa0006 |
+| mxF08-worsening-vs-previous-day | account_day.go | 악화를 마지막 판정 국면이 아니라 전날 국면과 비교 | CAUGHT | TestWorsenedComparedWithLastJudged (0.00s) | 03e05bfa0006 |
 | mxF09-reduce-ignores-reason-sells | lanea.go | 축소가 사유 매도를 빼지 않음 | CAUGHT | TestRegimeReduceAfterReasonSells (0.00s) | 809bee75582c |
-| mxF10-us-close-source-confirmed | regime.go | US 종가 출처 표지를 확정 문구로 | CAUGHT | TestCloseSourcePerMarket (0.00s) | 2c8b97cba836 |
+| mxF10-us-close-source-confirmed | regime.go | US 종가 출처 표지를 확정 문구로 | CAUGHT | TestCleanInputByteIdenticalToBefore (0.10s) | 2c8b97cba836 |
 | mxF11-a-unjudged-not-blocked | lanea.go | 판정 불가일 A 신규 허용 | CAUGHT | TestUnjudgedRegimeBlocksNewOnly (0.00s) | 809bee75582c |
 | mxF12-b-unjudged-not-blocked | laneb.go | 판정 불가일 B 신규 허용 | CAUGHT | TestUnjudgedRegimeBlocksNewOnly (0.00s) | 7f99ce26787b |
 | mxF13-reduce-event-missing | lanea.go | regime_reduce 이벤트 없음 | CAUGHT | TestRegimeReduceAfterReasonSells (0.00s) | 809bee75582c |
-| mxF14-fill-uses-day-bar | account_day.go | 체결 단계 평가 가격에 D 일봉 사용 | CAUGHT | TestDailyDefectScope (0.03s) | be9ee8554d23 |
-| mxF15-open-sell-not-carried | account_day.go | 분봉 없는 보유 종목의 시가 매도를 이월하지 않음 | CAUGHT | TestExitPhaseDayTwo (0.01s) | be9ee8554d23 |
-| mxF16-last-judged-follows-unjudged | account_day.go | 판정 불가일이 마지막 판정 국면을 바꿈 | CAUGHT | TestWorsenedComparedWithLastJudged (0.00s) | be9ee8554d23 |
-| mxF17-stop-uses-old-average | account_day.go | 물타기 뒤 손절 판정을 건너뜀(새 평단 손절 미적용) | CAUGHT | TestBuyJudgedFromNextBar (0.01s) | be9ee8554d23 |
-| mxF18-progress-regime-is-last-judged | account_day.go | 하루 끝 Regime(다음 날 체결 상한)에 마지막 판정 국면을 적음 | CAUGHT | TestWorsenedComparedWithLastJudged (0.00s) | be9ee8554d23 |
-| mxF19-fill-cap-from-last-judged | account_day.go | 체결 상한을 마지막 판정 국면으로 | CAUGHT | TestUnjudgedNextDayAddsUseDefenseCap (0.01s) | be9ee8554d23 |
-| mxF20-unjudged-keeps-last-regime | account_day.go | 판정 불가일 국면을 방어 대신 마지막 판정 국면으로 | CAUGHT | TestWorsenedComparedWithLastJudged (0.00s) | be9ee8554d23 |
-| mxF21-marks-use-valid-day-bar | account_day.go | 정상인 D 일봉이 있으면 D 종가로 평가(깨졌을 때만 D−1) | CAUGHT | TestFillMarksUseDayBeforeEvenWithValidDayBar (0.01s) | be9ee8554d23 |
-| mxF22-buys-symbol-desc | account_day.go | ③ 매수 칸 종목 내림차순 | CAUGHT | TestSameLabelBuysInSymbolOrder (0.01s) | be9ee8554d23 |
-| mxF23-new-entry-keeps-stop-record | account_day.go | 신규 진입이 옛 손절 기록을 지우지 않음 | CAUGHT | TestNewEntryClearsOldStopRecord (0.01s) | be9ee8554d23 |
-| mxF24-slots-symbol-desc | account_day.go | ①·② 칸 종목 내림차순 | CAUGHT | TestSameLabelStopsInSymbolOrder (0.00s) | be9ee8554d23 |
+| mxF14-fill-uses-day-bar | account_day.go | 체결 단계 평가 가격에 D 일봉 사용 | CAUGHT | TestDailyDefectScope (0.03s) | 03e05bfa0006 |
+| mxF15-open-sell-not-carried | account_day.go | 분봉 없는 보유 종목의 시가 매도를 이월하지 않음 | CAUGHT | TestExitPhaseDayTwo (0.01s) | 03e05bfa0006 |
+| mxF16-last-judged-follows-unjudged | account_day.go | 판정 불가일이 마지막 판정 국면을 바꿈 | CAUGHT | TestWorsenedComparedWithLastJudged (0.01s) | 03e05bfa0006 |
+| mxF17-stop-uses-old-average | account_day.go | 물타기 뒤 손절 판정을 건너뜀(새 평단 손절 미적용) | CAUGHT | TestBuyJudgedFromNextBar (0.01s) | 03e05bfa0006 |
+| mxF18-progress-regime-is-last-judged | account_day.go | 하루 끝 Regime(다음 날 체결 상한)에 마지막 판정 국면을 적음 | CAUGHT | TestWorsenedComparedWithLastJudged (0.00s) | 03e05bfa0006 |
+| mxF19-fill-cap-from-last-judged | account_day.go | 체결 상한을 마지막 판정 국면으로 | CAUGHT | TestUnjudgedNextDayAddsUseDefenseCap (0.02s) | 03e05bfa0006 |
+| mxF20-unjudged-keeps-last-regime | account_day.go | 판정 불가일 국면을 방어 대신 마지막 판정 국면으로 | CAUGHT | TestWorsenedComparedWithLastJudged (0.00s) | 03e05bfa0006 |
+| mxF21-marks-use-valid-day-bar | account_day.go | 정상인 D 일봉이 있으면 D 종가로 평가(깨졌을 때만 D−1) | CAUGHT | TestFillMarksUseDayBeforeEvenWithValidDayBar (0.01s) | 03e05bfa0006 |
+| mxF22-buys-symbol-desc | account_day.go | ③ 매수 칸 종목 내림차순 | CAUGHT | TestSameLabelBuysInSymbolOrder (0.01s) | 03e05bfa0006 |
+| mxF23-new-entry-keeps-stop-record | account_day.go | 신규 진입이 옛 손절 기록을 지우지 않음 | CAUGHT | TestNewEntryClearsOldStopRecord (0.00s) | 03e05bfa0006 |
+| mxF24-slots-symbol-desc | account_day.go | ①·② 칸 종목 내림차순 | CAUGHT | TestSameLabelStopsInSymbolOrder (0.00s) | 03e05bfa0006 |
 | mxF25-reduce-event-regime-cap | lanea.go | regime_reduce 기록의 cap 을 laneACap 대신 RegimeCap 으로 | CAUGHT | TestRegimeReduceEventUSCap (0.00s) | 809bee75582c |
-| mxM1-fill-missing-daily-guard-removed | account_day.go | 체결 단계 일봉 없음 가드 삭제(조용히 건너뜀) | CAUGHT | TestFillPhaseMissingDailyIsHardError (0.02s) | be9ee8554d23 |
-| mxM2-signal-missing-daily-guard-removed | account_day.go | 신호 단계 일봉 없음 가드 삭제 | CAUGHT | TestSignalPhaseMissingHeldDailyIsHardError (0.00s) | be9ee8554d23 |
-| mxM3-fill-guard-held-only | account_day.go | 체결 단계 가드가 보유만 보고 대기 주문 종목을 뺌 | CAUGHT | TestDailyDefectScope (0.07s) | be9ee8554d23 |
-| mxM4-signal-guard-widened-to-candidates | account_day.go | 신호 단계 가드를 후보 종목까지 넓힘(정상 입력 거절) | CAUGHT | TestDayInputGuards (0.05s) | be9ee8554d23 |
-# 합계: CAUGHT 69 · RETIRED 1
+| mxM1-fill-missing-daily-guard-removed | account_day.go | 체결 단계 일봉 없음 가드 삭제(조용히 건너뜀) | CAUGHT | TestFillPhaseMissingDailyIsHardError (0.02s) | 03e05bfa0006 |
+| mxM2-signal-missing-daily-guard-removed | account_day.go | 신호 단계 일봉 없음 가드 삭제 | CAUGHT | TestSignalPhaseMissingHeldDailyIsHardError (0.00s) | 03e05bfa0006 |
+| mxM3-fill-guard-held-only | account_day.go | 체결 단계 가드가 보유만 보고 대기 주문 종목을 뺌 | CAUGHT | TestDailyDefectScope (0.07s) | 03e05bfa0006 |
+| mxM4-signal-guard-widened-to-candidates | account_day.go | 신호 단계 가드를 후보 종목까지 넓힘(정상 입력 거절) | CAUGHT | TestDayInputGuards (0.06s) | 03e05bfa0006 |
+| mxM5-laneA-equity-unavailable-nil | lanea.go | (Manager f5) laneASignals 평가 불가를 오류 대신 nil | CAUGHT | TestLaneSignalsEquityUnavailableIsAnError (0.00s) | 809bee75582c |
+| mxM6-laneB-equity-unavailable-nil | laneb.go | (Manager f6) laneBSignals 평가 불가를 오류 대신 nil | CAUGHT | TestLaneSignalsEquityUnavailableIsAnError (0.00s) | 7f99ce26787b |
+| mxM7-signal-guard-first-symbol-only | account_day.go | (Manager f7) 신호 단계 일봉 없음 가드가 계좌 첫 종목만 봄 | CAUGHT | TestMissingDailyNotFirstSymbolIsHardError (0.00s) | 03e05bfa0006 |
+| mxM8-fill-guard-first-symbol-only | account_day.go | (Manager f8) 체결 단계 일봉 없음 가드가 첫 종목만 봄 | CAUGHT | TestMissingDailyNotFirstSymbolIsHardError (0.00s) | 03e05bfa0006 |
+| mxB1-bad-bar-forward-filled | session.go | 결함 봉을 직전 봉 값으로 채움 | CAUGHT | TestDayInputGuards (0.06s) | 6c8b1518d2a0 |
+| mxB2-delayed-marked-plain | account.go | 못 잰 구간 뒤 손절도 보통 손절로 표시 | CAUGHT | TestDelayedStopOnNextValidBar (0.01s) | 4d7e53ac4260 |
+| mxB3-mark-never-cleared | account.go | 안 닿아도 표시를 안 풂(다음 보통 손절이 지연으로 찍힘) | CAUGHT | TestDelayedStopMarkClearsOnValidBar (0.01s) | 4d7e53ac4260 |
+| mxB4-delayed-price-fixed-to-stop | account.go | 지연 손절 체결가를 손절가로 고정(갭 시가 무시) | CAUGHT | TestDelayedStopOnNextValidBar (0.00s) | 4d7e53ac4260 |
+| mxB5-limit-skips-bad-bar | minute.go | 지정가 판정 구간 결함 봉을 건너뛰고 뒤 유효 봉에서 체결 | CAUGHT | TestBadBarBlocksBuys (0.01s) | 2f5945853629 |
+| mxB5b-limit-entry-bar-bad-ignored | minute.go | 지정가 기준 봉(진입 시각) 결함을 무시하고 뒤 유효 봉에서 체결 | CAUGHT | TestBadBarBlocksBuys (0.01s) | 2f5945853629 |
+| mxB6-mark-dropped-across-days | account.go | 원장 필드를 날 넘길 때 버림 | CAUGHT | TestDelayedStopCarriesAcrossDays (0.00s) | 4d7e53ac4260 |
+| mxB7-dropped-bar-low-judges-stop | session.go | 버린 봉의 원문 저가로 판정(못 잰 구간 가격을 지어냄) | CAUGHT | TestDelayedStopOnNextValidBar (0.00s) | 6c8b1518d2a0 |
+| mxB8-bad-bar-stops-fill-phase | account_day.go | 값 결함 봉이 체결 단계를 멈춤(옛 동작) | CAUGHT | TestDayInputGuards (0.06s) | 03e05bfa0006 |
+# 합계: CAUGHT 82 · RETIRED 1
+rc=0

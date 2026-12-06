@@ -49,7 +49,8 @@ type minuteBar struct {
 	min                    int // 현지 자정부터의 분(이름표)
 	raw                    Bar
 	open, high, low, close *big.Rat
-	traded                 bool // 거래량 > 0. 0거래량 자리채움 봉은 빈 봉(D4)
+	traded                 bool  // 거래량 > 0. 0거래량 자리채움 봉은 빈 봉(D4)
+	bad                    error // 값 결함(가격·거래량 파싱 실패) — 그 봉만 버림: 체결 0 · 직전 값 채움 0(사용자 넷째 답 5번)
 }
 
 func (b minuteBar) label() string { return hhmm(b.min) }
@@ -121,6 +122,7 @@ func parseDecimal(field, v string) (*big.Rat, error) {
 
 // regular 는 정규장 봉만 해석해 이름표 오름차순으로 돌려줌. 정규장 밖 봉은 시각만 확인하고 버림
 // (가격 문자열이 깨져 있어도 결과에 영향을 주지 않게 함). 정규장 안 중복 이름표는 고르지 않고 거절함.
+// 정규장 안 봉의 값 결함은 오류가 아니라 그 봉에 bad 로 표시함(이름표는 알므로 결함 자리를 셀 수 있음) — 시각 결함은 여전히 오류.
 func regular(cal SessionDay, bars []Bar) (session, []minuteBar, error) {
 	s, err := cal.session()
 	if err != nil {
@@ -142,14 +144,21 @@ func regular(cal SessionDay, bars []Bar) (session, []minuteBar, error) {
 			dst  **big.Rat
 		}{{"open", b.Open, &mb.open}, {"high", b.High, &mb.high}, {"low", b.Low, &mb.low}, {"close", b.Close, &mb.close}} {
 			if *f.dst, err = parsePrice(f.name, f.v); err != nil {
-				return s, nil, err
+				mb.bad = err
+				break
 			}
 		}
-		vol, err := parseDecimal("volume", b.Volume)
-		if err != nil {
-			return s, nil, err
+		if mb.bad == nil {
+			vol, err := parseDecimal("volume", b.Volume)
+			if err != nil {
+				mb.bad = err
+			} else {
+				mb.traded = vol.Sign() > 0
+			}
 		}
-		mb.traded = vol.Sign() > 0
+		if mb.bad != nil {
+			mb.open, mb.high, mb.low, mb.close = nil, nil, nil, nil
+		}
 		out = append(out, mb)
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].min < out[j].min })
@@ -169,6 +178,9 @@ func RegularBars(cal SessionDay, bars []Bar) ([]Bar, error) {
 	}
 	out := make([]Bar, len(rb))
 	for i, b := range rb {
+		if b.bad != nil {
+			return nil, b.bad // 내보내는 봉 목록은 결함을 그대로 오류로 둠(받는 쪽이 결함 봉을 정상 봉으로 쓰지 않게)
+		}
 		out[i] = b.raw
 	}
 	return out, nil

@@ -614,15 +614,17 @@ func TestDayInputGuards(t *testing.T) {
 	if _, _, err := SignalPhase(exited, dupA); err == nil || !strings.Contains(err.Error(), "duplicate day input candidate A P") {
 		t.Errorf("duplicate candidate: err = %v", err)
 	}
-	// 0 가격 봉: 분봉은 보유 종목 청산에서, 일봉은 신호 단계에서 오류(나눗셈 panic 아님).
+	// 0 가격 봉: 분봉은 값 결함 봉으로 그 봉만 버림(사용자 넷째 답 5번 — 단계는 계속, minute_invalid), 일봉은 신호 단계에서 오류(나눗셈 panic 아님).
 	held, _, err := AdvanceDay(done, in(300), w.fills(t, d[300], false))
 	if err != nil {
 		t.Fatal(err)
 	}
 	zero := w.fills(t, d[301], false)
 	zero.Stocks["P"] = minuteDay(t, MarketKR, d[301], "1270", map[string]Bar{"10:00": {Open: "1270", High: "1270", Low: "0", Close: "1270", Volume: "100"}})
-	if _, _, err := FillPhase(held, in(301), zero); err == nil || !strings.Contains(err.Error(), "price must be positive") {
-		t.Errorf("zero minute price: err = %v", err)
+	if _, zlog, err := FillPhase(held, in(301), zero); err != nil {
+		t.Errorf("zero minute price stopped the fill phase: %v", err)
+	} else if e := eventsOf([]DayLog{zlog}, EventMinuteInvalid); len(e) == 0 || e[0].Symbol != "P" || e[0].Detail != "dropped=1 first=10:00" {
+		t.Errorf("zero minute price: minute_invalid events %+v", e)
 	}
 	mid, _, err := FillPhase(held, in(301), w.fills(t, d[301], false))
 	if err != nil {

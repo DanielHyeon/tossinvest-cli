@@ -1,0 +1,44 @@
+# 3.4 로트 1a 후속 B(분봉 결함 · 지연 손절) + Manager 사본 변이 f5~f8 시험 보강 GREEN
+# 시각: 2026-12-07T08:49:28+09:00  HEAD: 898d93159 + 작업 트리(이 파일을 담는 커밋)
+# gofmt -l (0줄이어야 함):
+gofmt_lines=0
+# go vet:
+vet_rc=0
+# go build -o /dev/null:
+build_rc=0
+# 선택 시험(-v):
+=== RUN   TestDayInputGuards
+--- PASS: TestDayInputGuards (0.07s)
+=== RUN   TestDelayedStopOnNextValidBar
+--- PASS: TestDelayedStopOnNextValidBar (0.01s)
+=== RUN   TestDelayedStopMarkClearsOnValidBar
+--- PASS: TestDelayedStopMarkClearsOnValidBar (0.01s)
+=== RUN   TestDelayedStopCarriesAcrossDays
+--- PASS: TestDelayedStopCarriesAcrossDays (0.00s)
+=== RUN   TestDroppedBarPriceNeverFills
+--- PASS: TestDroppedBarPriceNeverFills (0.00s)
+=== RUN   TestBadBarDoesNotStopOtherStops
+--- PASS: TestBadBarDoesNotStopOtherStops (0.00s)
+=== RUN   TestBadBarBlocksBuys
+--- PASS: TestBadBarBlocksBuys (0.01s)
+=== RUN   TestBadIndexBarGapNotApplied
+--- PASS: TestBadIndexBarGapNotApplied (0.00s)
+=== RUN   TestTakeProfitAfterBadBarIsNotMarked
+--- PASS: TestTakeProfitAfterBadBarIsNotMarked (0.00s)
+=== RUN   TestCleanInputByteIdenticalToBefore
+--- PASS: TestCleanInputByteIdenticalToBefore (0.11s)
+=== RUN   TestSignalPhaseMissingHeldDailyIsHardError
+--- PASS: TestSignalPhaseMissingHeldDailyIsHardError (0.00s)
+=== RUN   TestSignalPhaseMissingCandidateDailyIsNotAnError
+--- PASS: TestSignalPhaseMissingCandidateDailyIsNotAnError (0.00s)
+=== RUN   TestFillPhaseMissingDailyIsHardError
+--- PASS: TestFillPhaseMissingDailyIsHardError (0.02s)
+=== RUN   TestMissingDailyNotFirstSymbolIsHardError
+--- PASS: TestMissingDailyNotFirstSymbolIsHardError (0.01s)
+=== RUN   TestLaneSignalsEquityUnavailableIsAnError
+--- PASS: TestLaneSignalsEquityUnavailableIsAnError (0.00s)
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.262s
+# 패키지 전체(-v) 개수:
+rc=0
+top_pass=162 sub_pass=165 fail=0
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	1.248s

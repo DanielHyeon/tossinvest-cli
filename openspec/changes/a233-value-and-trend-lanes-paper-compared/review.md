@@ -459,6 +459,67 @@ Manager 독립 검증(2026-12-07 06:0x KST, worktree `a233-lot2` 미커밋 트�
 - 오류 없이 지나가는 남은 경로는 `placeBuy` 의 `held equity_unavailable` 하나(체결 단계 안에서는 `fillMarks` 가드로 닿지 않고 단위 시험만 닿음).
   `TestPlaceBuyHoldReasons/equity_unavailable_buys_nothing` 이 그 경로에서 신규 진입 · A 차수 2 · B 레그 2 · B 물타기 넷 모두 매수 0 · `held equity_unavailable` 임을 고정함.
 - 외부 리뷰: 사용자 6번 「이번 로트는 변이로 갈음 수용, archive · main 병합 전에는 1회 필수」 — 16.1 · 16.2 · 16.3 은 gstack · Codex 없이 변이로 갈음함. **병합 전 외부 리뷰 1회가 남음.**
+- Manager 사본 변이(`898d93159`) SURVIVED 4(f5 · f6 레인 함수 평가 불가 → nil, f7 · f8 가드가 첫 종목만)는 16.3 커밋의 시험 보강으로 닫음 — 아래 16.3 「시험 보강」.
+
+### 16.3 후속 B — 사용자 넷째 답 5번 「보유 손절은 다음 유효 봉에서 즉시 평가, 체결가는 min(손절가, 그 봉 시가), "지연 손절"로 표시」
+
+16 처분 2(「분봉 값 결함은 체결 단계를 멈춘다 — 그대로 둔다」)를 이 결정이 대체함(design D10-39).
+RED `analysis/tdd/3.4-red-lot1a-delayed-stop.txt` → GREEN `analysis/tdd/3.4-green-lot1a-delayed-stop.txt`.
+
+- 규칙 → 코드:
+  1. 값 결함(가격 · 거래량 파싱 실패): `regular()` 가 오류 대신 그 봉에 `bad` 를 달고 가격을 비움(직전 값 채움 0). 시각 결함 · 이름표 중복 · 달력 불일치 · **일봉** 결함은 그대로 하드 오류.
+     `fillDay` 는 결함 봉을 체결에 안 쓰고 종목 · 날마다 `minute_invalid` 이벤트 한 줄(사유 빈칸, Detail `dropped=N first=HH:MM`, 계좌마다 — 그 종목을 보유 · 대기한 계좌의 기록에).
+     내보내는 `RegularBars` 는 결함을 그대로 오류로 둠. `fills.Matches` 실패는 그대로 하드 오류.
+  2. 지연 손절: 보유 종목에 결함 봉(① 칸) · 그날 분봉 통째 `exit_unavailable`(신규 진입분 포함)이 생기면 원장 포지션 `stop_unjudged: true`(`Position.StopUnjudged`).
+     다음 유효 봉의 `stopAt` 이 같은 규칙 · 같은 체결가(min(손절가, 시가))로 재고, 닿으면 그 체결만 사유 `delayed_stop`, 안 닿으면 표시를 풂. 포지션이 닫히면 표시도 사라짐.
+     칸 순서 불변(지연 손절도 ①). 시가 매도는 첫 **유효** 봉, 익절은 유효 봉에서만 · 표시 없음. `CheckRecords` 는 `delayed_stop` 이 손절 매도가 아니면 거절.
+  3. 매수: 진입 기준 봉(KR 09:35 · US 10:00 ET) 결함 → `held minute_invalid`(이월 없음). 지정가는 기준 봉 결함 또는 기준 봉 뒤 체결 전 결함 봉 → `minute_invalid` 미체결(뒤 유효 봉으로 넘어가지 않음).
+  4. 갭: 지수 · 종목 시가 판정 구간의 결함 봉 → `판정 불가 — 갭 조건 미적용`(D10-6 (b) 처분 그대로, 새 규칙 없음).
+  5. 결함 0 입력은 바이트 동일: `testdata/a233-lot1a-clean-ledger-golden.json`(세계 kr · kr_avg · us, 299~301일 원장 + 기록).
+- 서명: `Fills` · `tradedBars` 서명 변경 0. `minuteBar.bad error` 추가, 새 함수 `badAt`, `(*Account).markStopUnjudged`. 새 코드 `EventMinuteInvalid` · `ReasonMinuteInvalid` = `minute_invalid`, `TradeReasonDelayedStop` = `delayed_stop`.
+- 시험(시나리오 대응은 아래 표): `TestDelayedStopOnNextValidBar` · `TestDelayedStopMarkClearsOnValidBar` · `TestDelayedStopCarriesAcrossDays` · `TestDroppedBarPriceNeverFills` ·
+  `TestBadBarDoesNotStopOtherStops` · `TestBadBarBlocksBuys` · `TestBadIndexBarGapNotApplied` · `TestTakeProfitAfterBadBarIsNotMarked` · `TestCleanInputByteIdenticalToBefore`.
+  `TestDayInputGuards` 의 「분봉 가격 0 → 오류」 기대는 새 계약(오류 없음 · `minute_invalid`)으로 바꿈.
+- 시험 보강(Manager 사본 변이 f5~f8): `TestMissingDailyNotFirstSymbolIsHardError`(체결 · 신호 단계, 사전순 뒤 종목 · 둘째 계좌에만 · 보유 뒤 대기 매수 → 오류 · 원장 없음),
+  `TestLaneSignalsEquityUnavailableIsAnError`(레인 A · B 함수를 평가 가격 없는 `dayCtx` 로 직접 불러 오류 · 매수 주문 증가 0 — 사용자 넷째 답 4번의 둘째 못).
+
+| spec 시나리오 | 시험 |
+|---|---|
+| 손절 봉이 깨졌고 다음 봉이 손절가 아래로 열림 | `TestDelayedStopOnNextValidBar/open below stop fills at open` |
+| 다음 유효 봉이 손절가 위에서 열려 저가가 닿음 | `TestDelayedStopOnNextValidBar/open above stop fills at stop` |
+| 하루를 통째로 못 받은 다음 날 | `TestDelayedStopCarriesAcrossDays` |
+| 다음 유효 봉에서 닿지 않음 | `TestDelayedStopMarkClearsOnValidBar` (+ 못 잰 구간 가격 미사용 `TestDroppedBarPriceNeverFills`) |
+| 깨진 봉이 다른 종목을 멈추지 않음 | `TestBadBarDoesNotStopOtherStops` |
+| 깨진 봉이 없으면 결과가 같음 | `TestCleanInputByteIdenticalToBefore` |
+| 진입 기준 봉이 깨짐 | `TestBadBarBlocksBuys`(첫 장면 — 진입 09:35) |
+| 지정가 판정 구간에 깨진 봉 | `TestBadBarBlocksBuys`(둘째 · 셋째 장면 — 물타기 지정가, 구간 중간 · 기준 봉) |
+| 보유 종목의 일봉이 없음 | `TestSignalPhaseMissingHeldDailyIsHardError` · `TestMissingDailyNotFirstSymbolIsHardError` · `TestLaneSignalsEquityUnavailableIsAnError` |
+| 보유하지 않은 후보의 일봉이 없음 | `TestSignalPhaseMissingCandidateDailyIsNotAnError` |
+
+- 변이(구현자 하네스 `lot1a-fillphase-mutate.py`, 무변이 대조군 전후 rc 0, 복원 sha256 대조): 하네스 전체 **CAUGHT 82 · RETIRED 1 · SURVIVED 0 · INVALID 0 · NOT APPLIED 0**
+  (출력 `analysis/mutation/lot1a-fillphase-mutations-output.txt`). 첫 실행에서 mxF01~F03 은 ① 칸 주석이 바뀌어 NOT APPLIED → 자르는 표지를 고쳐 다시 심어 CAUGHT,
+  mxB5b 는 SURVIVED → `TestBadBarBlocksBuys` 셋째 장면 추가 뒤 CAUGHT.
+
+| 변이 | 바꾼 것 | 잡은 시험(처음) |
+|---|---|---|
+| mxB1 | 결함 봉을 직전 봉 값으로 채움 | `TestDayInputGuards` (+ `TestDelayedStop*`) |
+| mxB2 | 못 잰 구간 뒤 손절도 보통 손절 표시 | `TestDelayedStopOnNextValidBar` |
+| mxB3 | 표시를 안 풂(다음 보통 손절이 지연으로) | `TestDelayedStopMarkClearsOnValidBar` |
+| mxB4 | 지연 손절 체결가를 손절가로 고정 | `TestDelayedStopOnNextValidBar` |
+| mxB5 | 지정가 구간 결함 봉을 건너뛰고 뒤 유효 봉에서 매수 | `TestBadBarBlocksBuys` |
+| mxB5b | 지정가 기준 봉 결함 무시 → 뒤 유효 봉에서 매수 | `TestBadBarBlocksBuys` |
+| mxB6 | 원장 필드 `json:"-"`(날 넘길 때 버림) | `TestDelayedStopCarriesAcrossDays` |
+| mxB7 | 버린 봉의 원문 저가로 손절 판정 | `TestDelayedStopOnNextValidBar` · `TestDroppedBarPriceNeverFills` |
+| mxB8 | 결함 봉이 체결 단계를 멈춤(옛 동작) | `TestDayInputGuards` |
+| mxM5 · mxM6 (Manager f5 · f6) | 레인 A · B 평가 불가 → nil | `TestLaneSignalsEquityUnavailableIsAnError` |
+| mxM7 (f7) | 신호 가드가 계좌 첫 종목만 | `TestMissingDailyNotFirstSymbolIsHardError` |
+| mxM8 (f8) | 체결 가드가 첫 종목만 | `TestMissingDailyNotFirstSymbolIsHardError` |
+
+- 재실행(GREEN 파일): gofmt 0줄 · vet rc 0 · build `-o /dev/null` rc 0 · 패키지 `go test -count=1 -v` rc 0 — top 162 PASS · sub 165 PASS · FAIL 0(16.1 대비 +11).
+  `internal` · `cmd` · `go.mod` · `go.sum` diff 0, `official*.go` · `markethours*` · 공시 계산 파일 diff 0.
+- 보고만(안 고침): `official.go:291` 주석 「어댑터는 값의 10진 형식을 검증하지 않음 — 받는 층의 parseDecimal 이 거절함」은 분봉에 한해 낡음(이제 그 봉만 버림 · `minute_invalid`). 일봉 · 지수 일봉은 여전히 거절.
+- 골든 한계: 바이트 동일 골든은 `898d93159` + 선언만(쓰지 않는 상수 · omitempty false 필드) 코드로 씀 — 깨끗한 `898d93159` 체크아웃에서 따로 대조하지는 않음.
+- 외부 리뷰: 사용자 6번에 따라 변이로 갈음(gstack · Codex 미실행). **archive · main 병합 전 외부 리뷰 1회가 남음.**
 
 ## 17. 공시 응답 표본(tasks 3.9.1) — Manager 독립 검증(2026-12-07)
 

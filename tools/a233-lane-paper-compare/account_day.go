@@ -453,6 +453,7 @@ func (a *Account) fillDay(c *dayCtx, fills Fills, marks map[string]*big.Rat, cap
 	}
 	sort.Strings(syms)
 	at := map[string]map[int]minuteBar{}
+	bad := map[string]map[int]bool{} // 값 결함 봉 자리(체결 0 — 보유 종목은 손절을 못 잰 구간)
 	first := map[string]int{}
 	unavailable := map[string]string{}
 	minSet := map[int]bool{}
@@ -465,18 +466,34 @@ func (a *Account) fillDay(c *dayCtx, fills Fills, marks map[string]*big.Rat, cap
 			unavailable[sym] = why
 			if held[sym] {
 				log.event(a, m, sym, EventExitUnavailable, why, "")
+				a.markStopUnjudged(m, sym) // 그날 통째로 못 잼 → 다음 거래일 첫 유효 봉에서 지연 손절 판정
 			}
 			continue
 		}
-		at[sym] = map[int]minuteBar{}
+		at[sym], bad[sym] = map[int]minuteBar{}, map[int]bool{}
+		nBad, firstBad := 0, ""
 		for _, b := range bars {
-			at[sym][b.min] = b
 			minSet[b.min] = true
+			if b.bad != nil {
+				if nBad == 0 {
+					firstBad = b.label()
+				}
+				nBad++
+				bad[sym][b.min] = true
+				continue
+			}
+			at[sym][b.min] = b
+			if _, ok := first[sym]; !ok {
+				first[sym] = b.min // 시가 매도는 첫 「유효」 체결 봉에서
+			}
 		}
-		if len(bars) > 0 {
-			first[sym] = bars[0].min
-		} else if o, ok := sells[sym]; ok && held[sym] {
-			log.event(a, m, sym, EventHeld, "open_sell_no_trade_bar", o.Reason)
+		if nBad > 0 {
+			log.event(a, m, sym, EventMinuteInvalid, "", fmt.Sprintf("dropped=%d first=%s", nBad, firstBad))
+		}
+		if _, ok := first[sym]; !ok {
+			if o, ok := sells[sym]; ok && held[sym] {
+				log.event(a, m, sym, EventHeld, "open_sell_no_trade_bar", o.Reason)
+			}
 		}
 	}
 	// 매수 주문의 체결 후보(이름표·가격)는 체결 seam 으로 구함. 못 채우면 그날 소멸(이월 없음).
@@ -520,8 +537,12 @@ func (a *Account) fillDay(c *dayCtx, fills Fills, marks map[string]*big.Rat, cap
 	}
 	sort.Ints(mins)
 	for _, mn := range mins {
-		// ① 손절(전 종목)
+		// ① 손절(전 종목). 결함 봉은 체결 0 이고 보유 중이면 「못 잰 구간」으로 표시함.
 		for _, sym := range syms {
+			if bad[sym][mn] {
+				a.markStopUnjudged(m, sym)
+				continue
+			}
 			bar, ok := at[sym][mn]
 			if !ok {
 				continue
@@ -580,6 +601,7 @@ func (a *Account) fillDay(c *dayCtx, fills Fills, marks map[string]*big.Rat, cap
 				a.dropStops(m, pb.o.Symbol)
 				if why := unavailable[pb.o.Symbol]; why != "" {
 					log.event(a, m, pb.o.Symbol, EventExitUnavailable, why, "") // 신규 진입분의 진입 뒤 청산 판정 불가
+					a.markStopUnjudged(m, pb.o.Symbol)
 				}
 			}
 		}
@@ -591,6 +613,13 @@ func (a *Account) fillDay(c *dayCtx, fills Fills, marks map[string]*big.Rat, cap
 	}
 	a.Orders = append(a.Orders, sortedSells(sells)...)
 	return nil
+}
+
+// markStopUnjudged 는 보유 중인 종목에 「손절을 못 잰 구간」 표시를 남김(보유가 아니면 아무것도 안 함).
+func (a *Account) markStopUnjudged(m Market, symbol string) {
+	if i, ok := a.position(m, symbol); ok {
+		a.Positions[i].StopUnjudged = true
+	}
 }
 
 // entryWithGap 은 레인 A 진입가와 갭 조건(지수 -3% 절반·-4% 매수 없음, 종목 -2% 절반)을 적용한 예산 배율임.

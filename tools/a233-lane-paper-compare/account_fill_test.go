@@ -11,12 +11,13 @@ import (
 
 // fillBench 는 체결 단계 하나를 돌릴 최소 입력임: 거래일 [D−1, D], 종목마다 D−1 일봉 하나(평가 가격), 그날 분봉.
 type fillBench struct {
-	t      *testing.T
-	days   []string
-	l      Ledger
-	daily  map[string][]DailyBar
-	base   map[string]string         // 종목 → 분봉 기본 가격
-	minute map[string]map[string]Bar // 종목 → 이름표 → 덮어쓸 봉
+	t       *testing.T
+	days    []string
+	l       Ledger
+	daily   map[string][]DailyBar
+	base    map[string]string         // 종목 → 분봉 기본 가격
+	minute  map[string]map[string]Bar // 종목 → 이름표 → 덮어쓸 봉
+	indexOv map[string]Bar            // 지수 분봉 이름표 → 덮어쓸 봉
 }
 
 func newFillBench(t *testing.T) *fillBench {
@@ -51,7 +52,7 @@ func (b *fillBench) runErr() (Ledger, DayLog, error) {
 		stocks[sym] = minuteDay(b.t, MarketKR, d, p, b.minute[sym])
 	}
 	in := DayInput{Market: MarketKR, Date: d, TradingDays: b.days, Daily: b.daily}
-	return FillPhase(b.l, in, fillsFor(MarketKR, d, minuteDay(b.t, MarketKR, d, "2500", nil), stocks))
+	return FillPhase(b.l, in, fillsFor(MarketKR, d, minuteDay(b.t, MarketKR, d, "2500", b.indexOv), stocks))
 }
 
 func bPosition(sym, qty, avg string) Position {
@@ -670,6 +671,107 @@ func TestFillPhaseMissingDailyIsHardError(t *testing.T) {
 	l2, log2 := halted.run()
 	if jsonOf(t, l1) != jsonOf(t, l2) || jsonOf(t, log1) != jsonOf(t, log2) {
 		t.Errorf("halted holding marked differently:\n%s\n%s", jsonOf(t, log1), jsonOf(t, log2))
+	}
+}
+
+// TestMissingDailyNotFirstSymbolIsHardError 는 일봉 없는 종목이 계좌의 첫 종목이 아닐 때(사전순 뒤 · 둘째 계좌에만 · 대기 주문이 보유 뒤)도
+// 체결 · 신호 단계가 오류이고 원장을 돌려주지 않음을 고정함(Manager 사본 변이 f7 · f8 — 「첫 종목만 검사」가 살아남았음).
+func TestMissingDailyNotFirstSymbolIsHardError(t *testing.T) {
+	full := func(t *testing.T) []DailyBar {
+		return dailyFor(t, MarketKR, tradingDays(t, "2025-01-01", 260), flatSpecs("1000", 260))
+	}
+	for _, cs := range []struct {
+		name string
+		set  func(l *Ledger)
+		sym  string
+	}{
+		{"later symbol in the same account", func(l *Ledger) {
+			l.Accounts[0].Positions = append(l.Accounts[0].Positions, Position{Market: MarketKR, Symbol: "Z", Sector: "C26", Qty: "10", AvgPrice: "1000.0000", Invested: "0", LastBuyPrice: "1000", LastBuyQty: "10", Tranche: 1})
+		}, "Z"},
+		{"only in the second account", func(l *Ledger) { l.Accounts[1].Positions = []Position{bPosition("Q", "100", "1000.0000")} }, "Q"},
+	} {
+		l, in := missingDailyWorld(t, full(t), nil)
+		cs.set(&l)
+		out, _, err := SignalPhase(l, in)
+		if err == nil || !strings.Contains(err.Error(), "signal phase") || !strings.Contains(err.Error(), "daily "+cs.sym) {
+			t.Errorf("signal %s: err %v, want a signal-phase error naming %s", cs.name, err, cs.sym)
+		}
+		if len(out.Accounts) != 0 || out.Progress[MarketKR].LastJudged.Regime != "" {
+			t.Errorf("signal %s: ledger returned on error", cs.name)
+		}
+	}
+	for _, cs := range []struct {
+		name string
+		set  func(b *fillBench)
+		sym  string
+	}{
+		{"later held symbol in the same account", func(b *fillBench) {
+			b.stock("S", "1000", "1000", nil)
+			b.stock("T", "1000", "1000", nil)
+			b.l.Accounts[1].Positions = []Position{bPosition("S", "100", "1000.0000"), bPosition("T", "100", "1000.0000")}
+		}, "T"},
+		{"only in the second account", func(b *fillBench) {
+			b.stock("S", "1000", "1000", nil)
+			b.stock("T", "1000", "1000", nil)
+			b.l.Accounts[0].Positions = []Position{bPosition("S", "100", "1000.0000")}
+			b.l.Accounts[1].Positions = []Position{bPosition("T", "100", "1000.0000")}
+		}, "T"},
+		{"pending buy after a held symbol", func(b *fillBench) {
+			b.stock("S", "1000", "1000", nil)
+			b.stock("P", "1270", "1270", nil)
+			b.l.Accounts[0].Positions = []Position{bPosition("S", "100", "1000.0000")}
+			b.l.Accounts[0].Orders = []Order{{Market: MarketKR, Symbol: "P", Sector: "C26", Side: SideBuy, Kind: OrderEntry, Budget: "800000", New: true, Tranche: 1, High52: "1400", SignalDate: b.days[0]}}
+		}, "P"},
+	} {
+		b := newFillBench(t)
+		cs.set(b)
+		delete(b.daily, cs.sym)
+		out, _, err := b.runErr()
+		if err == nil || !strings.Contains(err.Error(), "fill phase") || !strings.Contains(err.Error(), "daily "+cs.sym) {
+			t.Errorf("fill %s: err %v, want a fill-phase error naming %s", cs.name, err, cs.sym)
+		}
+		if len(out.Accounts) != 0 {
+			t.Errorf("fill %s: ledger returned on error", cs.name)
+		}
+	}
+}
+
+// TestLaneSignalsEquityUnavailableIsAnError 는 사용자 넷째 답 4번 「미확정 상태에서는 신규 주문 금지」의 둘째 못임: 보유 종목의 평가 가격이 없는
+// dayCtx 로 레인 함수를 직접 부르면 오류이고 매수 주문이 하나도 늘지 않음(SignalPhase 가드가 사라져도 이 줄이 막음 — Manager 사본 변이 f5 · f6).
+func TestLaneSignalsEquityUnavailableIsAnError(t *testing.T) {
+	ghost := Position{Market: MarketKR, Symbol: "Z", Sector: "C26", Qty: "10", AvgPrice: "1000.0000", Invested: "0", LastBuyPrice: "1000", LastBuyQty: "10", Tranche: 1, Legs: 1, LastLegPrice: "1000", LastLegDate: "2026-01-20"}
+	buys := func(a *Account) int {
+		n := 0
+		for _, o := range a.Orders {
+			if o.Side == SideBuy {
+				n++
+			}
+		}
+		return n
+	}
+	for _, id := range []string{AccountA, AccountB} {
+		b, c := laneBHolding(t, AccountB, "940", "2025-02-21", candB("S", "0.9"), nil)
+		a := b
+		if id == AccountA {
+			l := NewLedger()
+			a = &l.Accounts[0]
+			a.Cash[MarketKR] = "2700000"
+		}
+		a.Positions = append(a.Positions, ghost)
+		before := buys(a)
+		log := DayLog{Trades: map[string][]Trade{}}
+		var err error
+		if id == AccountA {
+			err = a.laneASignals(c, evalLaneA(c), &log)
+		} else {
+			err = a.laneBSignals(c, evalLaneB(c), &log)
+		}
+		if err == nil || !strings.Contains(err.Error(), "equity unavailable") {
+			t.Errorf("%s: err %v, want equity unavailable", id, err)
+		}
+		if n := buys(a); n != before {
+			t.Errorf("%s: buy orders %d → %d on an unconfirmed day", id, before, n)
+		}
 	}
 }
 

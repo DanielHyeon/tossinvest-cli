@@ -2,7 +2,7 @@
 """a233 로트 1a 재작업(체결 단계 한 타임라인 · 국면 축소 목표 · 데이터 결손 · 시장별 종가 출처) 변이 하네스.
 
 옛 하네스 lot1a-mutate.sh 의 mx01–mx40 을 그 파일의 LIST 에서 그대로 읽고(재작업으로 옮겨진 원문만 아래 ANCHOR 로 다시 심음),
-재작업 변이 mxF* 를 더함. 변이마다: 원본 백업 → 바꿈(원문이 정확히 한 번 있어야 함) → 패키지 시험 전체 → 원본 바이트 복원 → sha256 대조.
+재작업 변이 mxF* · 후속 수리 mxM* · 후속 B(분봉 결함 · 지연 손절) mxB* 를 더함. 변이마다: 원본 백업 → 바꿈(원문이 정확히 한 번 있어야 함) → 패키지 시험 전체 → 원본 바이트 복원 → sha256 대조.
 git 으로 되돌리지 않음. 무변이 대조군이 GREEN 이 아니면 멈춤.
 판정: CAUGHT = 시험 실패 줄 있음 · INVALID = 빌드 실패 또는 실패 줄 없는 비정상 종료(닿지 않음) · SURVIVED = 시험 통과.
 사용: python3 lot1a-fillphase-mutate.py <스크래치 디렉터리>   (저장소 루트는 git 으로 유도)
@@ -76,7 +76,7 @@ def old_list():
 
 
 # 체결 단계 이름표 루프의 세 칸(① 손절 · ② 매도 · ③ 매수) 블록을 잘라 순서를 바꾸는 변이.
-SLOT1, SLOT2, SLOT3 = "\t\t// ① 손절(전 종목)\n", "\t\t// ② 매도", "\t\t// ③ 매수\n"
+SLOT1, SLOT2, SLOT3 = "\t\t// ① 손절(전 종목)", "\t\t// ② 매도", "\t\t// ③ 매수\n"
 LOOP_END = "\t}\n\tfor sym := range sells {"
 
 
@@ -177,6 +177,53 @@ NEW = [
          "\tfor _, cd := range in.CandidatesA {\n\t\tif len(c.series[cd.Symbol]) == 0 {\n\t\t\treturn Ledger{}, DayLog{}, fmt.Errorf(\"a233: mutant candidate %s\", cd.Symbol)\n\t\t}\n\t}\n"
          "\tfor _, a := range prev.Accounts {\n\t\tfor _, sym := range a.symbols(m) {"),
      "신호 단계 가드를 후보 종목까지 넓힘(정상 입력 거절)"),
+    # Manager 사본 변이 f5~f8(2026-12-07, 898d93159 에서 SURVIVED 4) — 시험 보강 뒤 같은 변이를 이 하네스로 다시 잼
+    ("mxM5-laneA-equity-unavailable-nil", "lanea.go",
+     sub("\t\treturn fmt.Errorf(\"a233: %s account %s: equity unavailable (a held symbol has no mark)\", m, a.ID)\n",
+         "\t\t_ = fmt.Errorf\n\t\treturn nil\n"),
+     "(Manager f5) laneASignals 평가 불가를 오류 대신 nil"),
+    ("mxM6-laneB-equity-unavailable-nil", "laneb.go",
+     sub("\t\treturn fmt.Errorf(\"a233: %s account %s: equity unavailable (a held symbol has no mark)\", m, a.ID)\n",
+         "\t\t_ = fmt.Errorf\n\t\treturn nil\n"),
+     "(Manager f6) laneBSignals 평가 불가를 오류 대신 nil"),
+    ("mxM7-signal-guard-first-symbol-only", "account_day.go",
+     sub("if len(c.series[sym]) == 0 {", "if len(c.series[sym]) == 0 && sym == a.symbols(m)[0] {"),
+     "(Manager f7) 신호 단계 일봉 없음 가드가 계좌 첫 종목만 봄"),
+    ("mxM8-fill-guard-first-symbol-only", "account_day.go",
+     sub("if n == 0 {\n\t\t\t\treturn nil, fmt.Errorf(\"a233: %s fill phase",
+         "if n == 0 && len(marks) == 0 {\n\t\t\t\treturn nil, fmt.Errorf(\"a233: %s fill phase"),
+     "(Manager f8) 체결 단계 일봉 없음 가드가 첫 종목만 봄"),
+    # 후속 B(사용자 넷째 답 5번, 2026-12-07): 분봉 값 결함 = 그 봉만 버림 · 보유 손절은 다음 유효 봉에서 지연 손절
+    ("mxB1-bad-bar-forward-filled", "session.go",
+     sub("\t\tif mb.bad != nil {\n\t\t\tmb.open, mb.high, mb.low, mb.close = nil, nil, nil, nil\n\t\t}\n",
+         "\t\tif mb.bad != nil && len(out) > 0 {\n\t\t\tp := out[len(out)-1]\n"
+         "\t\t\tmb.open, mb.high, mb.low, mb.close, mb.traded, mb.bad = p.open, p.high, p.low, p.close, p.traded, nil\n"
+         "\t\t\tmb.raw.Open, mb.raw.Close = p.raw.Open, p.raw.Close\n"
+         "\t\t} else if mb.bad != nil {\n\t\t\tmb.open, mb.high, mb.low, mb.close = nil, nil, nil, nil\n\t\t}\n"),
+     "결함 봉을 직전 봉 값으로 채움"),
+    ("mxB2-delayed-marked-plain", "account.go", sub("\t\treason = TradeReasonDelayedStop\n", "\t\treason = \"\"\n"),
+     "못 잰 구간 뒤 손절도 보통 손절로 표시"),
+    ("mxB3-mark-never-cleared", "account.go", sub("\t\ta.Positions[i].StopUnjudged = false\n", ""),
+     "안 닿아도 표시를 안 풂(다음 보통 손절이 지연으로 찍힘)"),
+    ("mxB4-delayed-price-fixed-to-stop", "account.go", sub("\tif bar.open.Cmp(stop) < 0 {", "\tif bar.open.Cmp(stop) < 0 && !p.StopUnjudged {"),
+     "지연 손절 체결가를 손절가로 고정(갭 시가 무시)"),
+    ("mxB5-limit-skips-bad-bar", "minute.go",
+     sub("\t\tif b.bad != nil {\n\t\t\treturn Outcome{Status: StatusUnavailable, Reason: ReasonMinuteInvalid}, nil\n\t\t}\n\t\tif b.traded && b.low.Cmp(lim) <= 0 {",
+         "\t\tif b.bad != nil {\n\t\t\tcontinue\n\t\t}\n\t\tif b.traded && b.low.Cmp(lim) <= 0 {"),
+     "지정가 판정 구간 결함 봉을 건너뛰고 뒤 유효 봉에서 체결"),
+    ("mxB5b-limit-entry-bar-bad-ignored", "minute.go",
+     sub("\tif badAt(rb, s.entry) {\n\t\treturn Outcome{Status: StatusUnavailable, Reason: ReasonMinuteInvalid}, nil\n\t}\n", ""),
+     "지정가 기준 봉(진입 시각) 결함을 무시하고 뒤 유효 봉에서 체결"),
+    ("mxB6-mark-dropped-across-days", "account.go", sub('`json:"stop_unjudged,omitempty"`', '`json:"-"`'),
+     "원장 필드를 날 넘길 때 버림"),
+    ("mxB7-dropped-bar-low-judges-stop", "session.go",
+     sub("\t\tif mb.bad != nil {\n\t\t\tmb.open, mb.high, mb.low, mb.close = nil, nil, nil, nil\n\t\t}\n",
+         "\t\tif mb.bad != nil {\n\t\t\tif lo, e := parsePrice(\"low\", b.Low); e == nil {\n"
+         "\t\t\t\tmb.open, mb.high, mb.low, mb.close, mb.traded, mb.bad = lo, lo, lo, lo, true, nil\n\t\t\t}\n\t\t}\n"),
+     "버린 봉의 원문 저가로 판정(못 잰 구간 가격을 지어냄)"),
+    ("mxB8-bad-bar-stops-fill-phase", "account_day.go",
+     sub("\t\t\tif b.bad != nil {\n\t\t\t\tif nBad == 0 {", "\t\t\tif b.bad != nil {\n\t\t\t\treturn b.bad\n\t\t\t}\n\t\t\tif false {\n\t\t\t\tif nBad == 0 {"),
+     "값 결함 봉이 체결 단계를 멈춤(옛 동작)"),
 ]
 
 

@@ -1,0 +1,36 @@
+# 3.4 로트 1a 후속 B(분봉 결함 · 지연 손절, 사용자 넷째 답 5번) RED — 시험 먼저
+# 시각: 2026-12-07T08:37:01+09:00  HEAD: 898d93159 + 선언만(상수 ReasonMinuteInvalid · EventMinuteInvalid, Position.StopUnjudged omitempty — 동작 변화 0) + 골든(이 코드로 씀)
+# 명령: rtk proxy go test -count=1 -run 'TestDelayedStopOnNextValidBar|TestDelayedStopMarkClearsOnValidBar|TestDelayedStopCarriesAcrossDays|TestBadBarDoesNotStopOtherStops|TestBadBarBlocksBuys|TestBadIndexBarGapNotApplied|TestTakeProfitAfterBadBarIsNotMarked|TestCleanInputByteIdenticalToBefore' -v ./tools/a233-lane-paper-compare/...
+=== RUN   TestDelayedStopOnNextValidBar
+    account_delayed_test.go:43: open above stop fills at stop: a233: bad open decimal "abc"
+--- FAIL: TestDelayedStopOnNextValidBar (0.00s)
+=== RUN   TestDelayedStopMarkClearsOnValidBar
+    account_delayed_test.go:61: a233: bad open decimal "abc"
+--- FAIL: TestDelayedStopMarkClearsOnValidBar (0.00s)
+=== RUN   TestDelayedStopCarriesAcrossDays
+    account_delayed_test.go:96: mark not in the ledger JSON: {"market":"KR","symbol":"S","sector":"C26","qty":"100","avg_price":"1000.0000","invested":"0","entry_date":"","legs":1,"last_leg_price":"1000.0000","last_leg_date":"2026-01-20","last_buy_price":"1000.0000","last_buy_qty":"100"}
+    account_delayed_test.go:108: day 2 B trades "09:01 S stop 100@850 ", want the delayed stop at 09:01
+--- FAIL: TestDelayedStopCarriesAcrossDays (0.01s)
+=== RUN   TestBadBarDoesNotStopOtherStops
+    account_delayed_test.go:120: a bad bar stopped the fill phase: a233: bad open decimal "abc"
+--- FAIL: TestBadBarDoesNotStopOtherStops (0.00s)
+=== RUN   TestBadBarBlocksBuys
+    account_delayed_test.go:135: a233: bad open decimal "abc"
+--- FAIL: TestBadBarBlocksBuys (0.00s)
+=== RUN   TestBadIndexBarGapNotApplied
+    account_delayed_test.go:168: a bad index bar stopped the fill phase: a233: bad open decimal "abc"
+--- FAIL: TestBadIndexBarGapNotApplied (0.00s)
+=== RUN   TestTakeProfitAfterBadBarIsNotMarked
+    account_delayed_test.go:185: a233: bad open decimal "abc"
+--- FAIL: TestTakeProfitAfterBadBarIsNotMarked (0.00s)
+=== RUN   TestCleanInputByteIdenticalToBefore
+--- PASS: TestCleanInputByteIdenticalToBefore (0.24s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.297s
+FAIL
+rc=1
+
+# 덧붙임(구현 뒤 추가된 시험 — RED 대신 변이로 실패를 확인함, 출력은 analysis/mutation/lot1a-fillphase-mutations-output.txt):
+# - TestDroppedBarPriceNeverFills (Manager 지시: design D10-39 「못 잰 구간 가격 미사용」) — mxB7(버린 봉 원문 저가로 판정)에서 FAIL.
+# - TestBadBarBlocksBuys 셋째 장면(지정가 기준 봉 09:35 결함) — 첫 하네스 실행에서 mxB5b SURVIVED → 장면 추가 뒤 CAUGHT.
+# - TestMissingDailyNotFirstSymbolIsHardError · TestLaneSignalsEquityUnavailableIsAnError (Manager 사본 변이 f5~f8 SURVIVED, 898d93159) — mxM5~mxM8 에서 FAIL.

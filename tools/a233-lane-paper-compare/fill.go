@@ -18,6 +18,7 @@ type Fills interface {
 	// Limit 은 레인 B 지정가 매수의 체결임.
 	Limit(symbol, limit string) (Outcome, error)
 	// Bars 는 그날 정규장 실제 체결 분봉을 시간 순서로 돌려줌(after 이름표 뒤만, "" 이면 첫 봉부터).
+	// 값 결함 봉도 bad 가 표시된 채 그 자리에 들어 있음(체결에 쓰지 않음 — 받는 쪽이 지연 손절 · minute_invalid 를 셈).
 	// unavailable 이 비어 있지 않으면 그 종목의 그날 청산 판정은 판정 불가임(일봉으로 대신하지 않음).
 	Bars(symbol, after string) (bars []minuteBar, unavailable string, err error)
 	// Matches 는 체결 입력이 그 시장·날짜의 것인지 확인함. 다른 날 달력이면 모든 봉이 정규장 밖으로 버려져
@@ -29,6 +30,7 @@ const (
 	ReasonCalendarMissing   = "calendar_missing"   // 그날 달력 입력을 못 받음 → 가격 판정 불가
 	ReasonMarketHoliday     = "market_holiday"     // 휴장일
 	ReasonMinuteUnavailable = "minute_unavailable" // 그 종목·지수의 1분봉 조회 실패(확인 불가)
+	ReasonMinuteInvalid     = "minute_invalid"     // 분봉 값 결함(파싱 실패) — 그 봉만 버림, 매수 기준 봉·지정가 구간이면 그날 미체결
 )
 
 // MinuteFills 는 실시간 체결 구현임(design D4). Cal 이 nil 이면 모든 가격 판정이 판정 불가임(로트 0 리뷰 적대 #2).
@@ -114,7 +116,7 @@ func (f MinuteFills) Bars(symbol, after string) ([]minuteBar, string, error) {
 	return tradedBars(cal, bars, after)
 }
 
-// tradedBars 는 정규장 실제 체결 봉(0거래량 자리채움 제외)만 after 이름표 뒤로 시간 순서대로 돌려줌.
+// tradedBars 는 정규장 실제 체결 봉(0거래량 자리채움 제외)과 값 결함 봉(bad 표시)을 after 이름표 뒤로 시간 순서대로 돌려줌.
 // 체결 없는 분에는 체결을 만들지 않음(사람 결정 1a).
 func tradedBars(cal SessionDay, bars []Bar, after string) ([]minuteBar, string, error) {
 	start := -1
@@ -131,7 +133,7 @@ func tradedBars(cal SessionDay, bars []Bar, after string) ([]minuteBar, string, 
 	}
 	out := make([]minuteBar, 0, len(rb))
 	for _, b := range rb {
-		if b.traded && b.min > start {
+		if (b.traded || b.bad != nil) && b.min > start {
 			out = append(out, b)
 		}
 	}

@@ -45,14 +45,24 @@ const (
 // gapProxyMaxOffsetMin 은 ONEQ 첫·마지막 체결 오프셋 α·β 의 상한(분)임(design D4, 사람 확정 6b).
 const gapProxyMaxOffsetMin = 5
 
-// tradedAt 은 이름표 min 의 실제 체결 봉을 찾음. 없거나 0거래량이면 빈 봉임 — 직전 값으로 채우지 않음.
+// tradedAt 은 이름표 min 의 실제 체결 봉을 찾음. 없거나 0거래량이거나 값 결함이면 빈 봉임 — 직전 값으로 채우지 않음.
 func tradedAt(rb []minuteBar, min int) (minuteBar, bool) {
 	for _, b := range rb {
 		if b.min == min {
-			return b, b.traded
+			return b, b.traded && b.bad == nil
 		}
 	}
 	return minuteBar{}, false
+}
+
+// badAt 은 이름표 min 의 봉이 값 결함인지임.
+func badAt(rb []minuteBar, min int) bool {
+	for _, b := range rb {
+		if b.min == min {
+			return b.bad != nil
+		}
+	}
+	return false
 }
 
 // EntryPrice 는 레인 A 시장가 진입가 = 진입 시각 이름표 봉(KR 09:35, US 10:00 ET)의 종가임.
@@ -61,6 +71,9 @@ func EntryPrice(cal SessionDay, bars []Bar) (Outcome, error) {
 	s, rb, err := regular(cal, bars)
 	if err != nil {
 		return Outcome{}, err
+	}
+	if badAt(rb, s.entry) {
+		return Outcome{Status: StatusHeld, Reason: ReasonMinuteInvalid, Label: hhmm(s.entry)}, nil // 기준 봉 결함 → 그날 미체결
 	}
 	if b, ok := tradedAt(rb, s.entry); ok {
 		return Outcome{Status: StatusFilled, Label: b.label(), Price: b.raw.Close}, nil
@@ -78,6 +91,10 @@ func SessionOpen(cal SessionDay, bars []Bar) (Outcome, error) {
 	for _, b := range rb {
 		if b.min > s.entry {
 			break
+		}
+		if b.bad != nil {
+			// 첫 체결 봉보다 앞의 결함 봉이 진짜 첫 체결이었을 수 있어 시가를 모름 → 판정 불가(갭 조건 미적용).
+			return Outcome{Status: StatusUnavailable, Reason: ReasonMinuteInvalid}, nil
 		}
 		if b.traded {
 			return Outcome{Status: StatusOK, Label: b.label(), Price: b.raw.Open}, nil
@@ -98,6 +115,9 @@ func KRIndexGap(cal SessionDay, bars []Bar) (GapResult, error) {
 	}
 	var first, last minuteBar
 	for min := s.open + 1; min <= s.entry; min++ {
+		if badAt(rb, min) {
+			return GapResult{Status: StatusUnavailable, Reason: ReasonMinuteInvalid}, nil
+		}
 		b, ok := tradedAt(rb, min)
 		if !ok {
 			return GapResult{Status: StatusUnavailable, Reason: ReasonGapIndexMinuteMissing}, nil
@@ -123,6 +143,9 @@ func USProxyGap(cal SessionDay, bars []Bar) (GapResult, error) {
 	}
 	var trades []minuteBar
 	for _, b := range rb {
+		if b.min <= s.entry && b.bad != nil {
+			return GapResult{Status: StatusUnavailable, Reason: ReasonMinuteInvalid}, nil
+		}
 		if b.min <= s.entry && b.traded {
 			trades = append(trades, b)
 		}
@@ -158,11 +181,21 @@ func LimitFill(cal SessionDay, bars []Bar, limit string) (Outcome, error) {
 	if err != nil {
 		return Outcome{}, err
 	}
+	if badAt(rb, s.entry) {
+		return Outcome{Status: StatusUnavailable, Reason: ReasonMinuteInvalid}, nil
+	}
 	if b, ok := tradedAt(rb, s.entry); ok && b.close.Cmp(lim) <= 0 {
 		return Outcome{Status: StatusFilled, Label: b.label(), Price: b.raw.Close}, nil
 	}
 	for _, b := range rb {
-		if b.min > s.entry && b.traded && b.low.Cmp(lim) <= 0 {
+		if b.min <= s.entry {
+			continue
+		}
+		// 판정 구간의 결함 봉에서 지정가에 닿았을 수 있으므로 뒤의 유효 봉으로 체결하지 않고 그날 미체결.
+		if b.bad != nil {
+			return Outcome{Status: StatusUnavailable, Reason: ReasonMinuteInvalid}, nil
+		}
+		if b.traded && b.low.Cmp(lim) <= 0 {
 			return Outcome{Status: StatusFilled, Label: b.label(), Price: limit}, nil
 		}
 	}

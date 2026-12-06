@@ -87,3 +87,7 @@ RED `../tdd/3.4-red-lot1a-review3.txt` → GREEN `../tdd/3.4-green-lot1a-review3
   mxF22 → `TestSameLabelBuysInSymbolOrder`, mxF23 → `TestNewEntryClearsOldStopRecord`, mxF24 → `TestSameLabelStopsInSymbolOrder`, mxF25 → `TestRegimeReduceEventUSCap`.
 - 후속 수리(일봉 없음 = 하드 오류): mxM1(체결 가드 삭제) · mxM2(신호 가드 삭제) · mxM3(체결 가드가 보유만) · mxM4(신호 가드를 후보까지) → 4/4 CAUGHT.
   합계 CAUGHT 69 · RETIRED 1. 신호 단계 「보유만」 변이는 동등(체결 단계 뒤 주문 = 보유 종목의 이월 매도뿐)이라 넣지 않음.
+- 후속 B(사용자 넷째 답 5번 — 분봉 결함 · 지연 손절, 2026-12-07) + Manager 사본 변이 f5~f8 시험 보강: mxB1~B8 · mxB5b · mxM5~M8 추가, **합계 CAUGHT 82 · RETIRED 1 · SURVIVED 0 · INVALID 0 · NOT APPLIED 0**.
+  첫 실행: mxF01~F03 NOT APPLIED(① 칸 주석에 결함 봉 문장이 붙어 자르는 표지 `SLOT1` 이 안 맞음 → 표지를 접두사로 고쳐 CAUGHT),
+  mxB5b SURVIVED(지정가 기준 봉 결함 장면 없음 → `TestBadBarBlocksBuys` 셋째 장면 추가 뒤 CAUGHT). mxB1 · mxB8 의 첫 실패가 `TestDayInputGuards` 인 것은
+  그 시험이 결함 봉 이벤트(`minute_invalid` 1줄)를 단언하기 때문 — 지연 손절 시험들도 같이 실패함(로그).

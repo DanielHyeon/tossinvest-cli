@@ -31,6 +31,9 @@ const (
 	TradeStop       = "stop"
 	TradeTakeProfit = "take_profit"
 	TradeOpenSell   = "open_sell"
+
+	// TradeReasonDelayedStop 은 손절을 못 잰 구간 뒤 첫 유효 봉에서 체결된 손절의 표시임(리포트 문구 「지연 손절」, 사용자 넷째 답 5번).
+	TradeReasonDelayedStop = "delayed_stop"
 )
 
 // 공통 규칙 상수(v4 §1, design D7). 사람이 바꿀 수 있게 한곳에 모음.
@@ -105,6 +108,9 @@ type Position struct {
 	LastBuyPrice        string `json:"last_buy_price"`
 	LastBuyQty          string `json:"last_buy_qty"`
 	DividendUnreflected bool   `json:"dividend_unreflected,omitempty"` // 보유 중 배당 정보를 못 얻은 적이 있음(배당 미반영)
+	// StopUnjudged 는 손절을 못 잰 구간(결함 봉 · 그날 분봉 없음)이 생겼음 — 다음 유효 봉에서 바로 재고 거기서 체결된 손절만
+	// delayed_stop 으로 표시함(사용자 넷째 답 5번). 유효 봉을 한 번 재거나 포지션이 닫히면 지워짐. 날을 넘기므로 원장 필드임.
+	StopUnjudged bool `json:"stop_unjudged,omitempty"`
 }
 
 // Order 는 다음 거래일에 낼 주문임(신호는 D 일 장 마감 뒤, 주문은 D+1 일 — design D4·D8).
@@ -178,6 +184,7 @@ const (
 	EventDividend            = "dividend"             // 배당 현금 적립
 	EventDividendUnreflected = "dividend_unreflected" // 배당 미반영(정보 없음)
 	EventRegimeReduce        = "regime_reduce"        // 국면 악화일 레인 A 축소 기록(이전→새 국면, 상한, 노출, 사유 매도 몫, 추가 축소 몫)
+	EventMinuteInvalid       = "minute_invalid"       // 종목·날마다 값 결함 분봉을 버림(버린 봉 수 · 첫 결함 이름표)
 
 	DetailGapNotApplied = "판정 불가 — 갭 조건 미적용"
 )
@@ -296,6 +303,10 @@ func CheckRecords(l Ledger, log DayLog) error {
 			return fmt.Errorf("a233: trades for unknown account %q", id)
 		}
 		for _, t := range ts {
+			// 지연 손절 표시는 손절 매도에만 붙음(익절·시가 매도에 붙으면 리포트가 지연 손절을 잘못 셈).
+			if t.Reason == TradeReasonDelayedStop && (t.Kind != TradeStop || t.Side != SideSell) {
+				return fmt.Errorf("a233: account %s trade %s %s: delayed_stop on a non-stop trade", id, t.Symbol, t.Kind)
+			}
 			if t.Side == SideBuy {
 				if err := checkBuyFields(id, t.Symbol, t.Leg, t.AveragingTranche); err != nil {
 					return err
@@ -649,14 +660,20 @@ func (a *Account) stopAt(m Market, symbol string, bar minuteBar, date string) (T
 		stopRatio = laneBStop
 	}
 	stop := ceilTo(mul(mustRat(p.AvgPrice), stopRatio), priceUnit[m])
+	// 못 잰 구간 뒤 첫 유효 봉: 판정·체결가는 같고 체결되면 지연 손절 표시, 안 닿으면 표시를 풂(한 번 잼).
+	reason := ""
+	if p.StopUnjudged {
+		reason = TradeReasonDelayedStop
+	}
 	if bar.low.Cmp(stop) > 0 {
+		a.Positions[i].StopUnjudged = false
 		return Trade{}, false, nil
 	}
 	price := fmtPrice(m, stop)
 	if bar.open.Cmp(stop) < 0 {
 		price = bar.raw.Open
 	}
-	t, err := a.sellFill(m, symbol, mustRat(p.Qty), price, TradeStop, "", bar.label())
+	t, err := a.sellFill(m, symbol, mustRat(p.Qty), price, TradeStop, reason, bar.label())
 	if err != nil {
 		return Trade{}, false, err
 	}
