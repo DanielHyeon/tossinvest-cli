@@ -1,0 +1,44 @@
+# a233 tasks 3.3 RED (로트 2a) — 껍데기 구현(영값 반환), 시험 먼저
+# HEAD(커밋 전): 0cb00e80f  시각: 2026-12-07T05:38:21+09:00
+# 명령: rtk proxy go test -count=1 -v -run '^TestEarn' ./tools/a233-lane-paper-compare/...
+# 주: TestForm4NotInDecisionInputs 는 구조 시험이라 껍데기에서도 통과함(RED 신호 아님)
+
+=== RUN   TestEarnWindowEdges
+=== RUN   TestEarnWindowEdges/trading-day_estimate
+    earnings_test.go:39: record = {Symbol: Quarter: Status: Reason: EstimatedDate: WindowStart: WindowEnd: ActualDate: EstimateError:<nil>}, want est 2026-10-30 window 2026-10-27~2026-11-04
+=== RUN   TestEarnWindowEdges/weekend_estimate
+    earnings_test.go:39: record = {Symbol: Quarter: Status: Reason: EstimatedDate: WindowStart: WindowEnd: ActualDate: EstimateError:<nil>}, want est 2026-10-31 window 2026-10-28~2026-11-04
+=== RUN   TestEarnWindowEdges/holiday_inside_window
+    earnings_test.go:39: record = {Symbol: Quarter: Status: Reason: EstimatedDate: WindowStart: WindowEnd: ActualDate: EstimateError:<nil>}, want est 2026-11-24 window 2026-11-19~2026-11-30
+--- FAIL: TestEarnWindowEdges (0.00s)
+    --- FAIL: TestEarnWindowEdges/trading-day_estimate (0.00s)
+    --- FAIL: TestEarnWindowEdges/weekend_estimate (0.00s)
+    --- FAIL: TestEarnWindowEdges/holiday_inside_window (0.00s)
+=== RUN   TestEarnNotHeldReasonBoundaries
+    earnings_test.go:60: 2026-10-27: "" <nil>, want "earnings_window_estimate"
+    earnings_test.go:60: 2026-10-30: "" <nil>, want "earnings_window_estimate"
+    earnings_test.go:60: 2026-11-04: "" <nil>, want "earnings_window_estimate"
+    earnings_test.go:64: bad day accepted
+--- FAIL: TestEarnNotHeldReasonBoundaries (0.00s)
+=== RUN   TestEarnActualAndEstimateError
+    earnings_test.go:81: actual 2026-10-27: {Symbol: Quarter: Status: Reason: EstimatedDate: WindowStart: WindowEnd: ActualDate: EstimateError:<nil>}, want estimate_error false
+    earnings_test.go:81: actual 2026-11-04: {Symbol: Quarter: Status: Reason: EstimatedDate: WindowStart: WindowEnd: ActualDate: EstimateError:<nil>}, want estimate_error false
+    earnings_test.go:81: actual 2026-10-26: {Symbol: Quarter: Status: Reason: EstimatedDate: WindowStart: WindowEnd: ActualDate: EstimateError:<nil>}, want estimate_error true
+    earnings_test.go:81: actual 2026-11-05: {Symbol: Quarter: Status: Reason: EstimatedDate: WindowStart: WindowEnd: ActualDate: EstimateError:<nil>}, want estimate_error true
+--- FAIL: TestEarnActualAndEstimateError (0.00s)
+=== RUN   TestEarnPriorYearMissingHolds
+    earnings_test.go:92: record = {Symbol: Quarter: Status: Reason: EstimatedDate: WindowStart: WindowEnd: ActualDate: EstimateError:<nil>}
+--- FAIL: TestEarnPriorYearMissingHolds (0.00s)
+=== RUN   TestEarnRejectsBadInput
+    earnings_test.go:116: bad prior: accepted
+    earnings_test.go:116: bad actual: accepted
+    earnings_test.go:116: window past end: accepted
+    earnings_test.go:116: window past start: accepted
+    earnings_test.go:116: unsorted days: accepted
+    earnings_test.go:116: duplicate day: accepted
+    earnings_test.go:116: bad day: accepted
+--- FAIL: TestEarnRejectsBadInput (0.00s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.002s
+FAIL
+# rc=1

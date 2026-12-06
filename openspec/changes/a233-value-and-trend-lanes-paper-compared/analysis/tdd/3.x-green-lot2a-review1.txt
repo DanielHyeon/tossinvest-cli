@@ -1,0 +1,269 @@
+# a233 로트 2a — gstack 리뷰 1회차 수리 뒤 GREEN
+# HEAD(커밋 전): 0cb00e80f  시각: 2026-12-07T05:52:09+09:00
+# 명령: rtk proxy go test -count=1 -v ./tools/a233-lane-paper-compare/...
+
+=== RUN   TestEarnWindowEdges
+=== RUN   TestEarnWindowEdges/trading-day_estimate
+=== RUN   TestEarnWindowEdges/weekend_estimate
+=== RUN   TestEarnWindowEdges/holiday_inside_window
+--- PASS: TestEarnWindowEdges (0.00s)
+    --- PASS: TestEarnWindowEdges/trading-day_estimate (0.00s)
+    --- PASS: TestEarnWindowEdges/weekend_estimate (0.00s)
+    --- PASS: TestEarnWindowEdges/holiday_inside_window (0.00s)
+=== RUN   TestEarnNotHeldReasonBoundaries
+--- PASS: TestEarnNotHeldReasonBoundaries (0.00s)
+=== RUN   TestEarnActualAndEstimateError
+--- PASS: TestEarnActualAndEstimateError (0.00s)
+=== RUN   TestEarnPriorYearMissingHolds
+--- PASS: TestEarnPriorYearMissingHolds (0.00s)
+=== RUN   TestEarnNotHeldReasonRejectsBrokenRecord
+--- PASS: TestEarnNotHeldReasonRejectsBrokenRecord (0.00s)
+=== RUN   TestEarnRejectsBadInput
+--- PASS: TestEarnRejectsBadInput (0.00s)
+=== RUN   TestFinBasePasses
+--- PASS: TestFinBasePasses (0.00s)
+=== RUN   TestFinBoundaryTable
+=== RUN   TestFinBoundaryTable/operating_income_-1
+=== RUN   TestFinBoundaryTable/operating_income_0
+=== RUN   TestFinBoundaryTable/net_income_-1
+=== RUN   TestFinBoundaryTable/equity_below_paid-in
+=== RUN   TestFinBoundaryTable/equity_equals_paid-in
+=== RUN   TestFinBoundaryTable/roe_14.99
+=== RUN   TestFinBoundaryTable/roe_15.00
+=== RUN   TestFinBoundaryTable/roe_15.01
+=== RUN   TestFinBoundaryTable/bps_nonpositive
+=== RUN   TestFinBoundaryTable/manufacturing_100
+=== RUN   TestFinBoundaryTable/manufacturing_100.01
+=== RUN   TestFinBoundaryTable/construction_600
+=== RUN   TestFinBoundaryTable/construction_600.01
+=== RUN   TestFinBoundaryTable/wholesale_equals_average
+=== RUN   TestFinBoundaryTable/wholesale_above_average
+=== RUN   TestFinBoundaryTable/manufacturing_above_average_under_cap
+=== RUN   TestFinBoundaryTable/quick_66.99
+=== RUN   TestFinBoundaryTable/quick_67
+=== RUN   TestFinBoundaryTable/cb_same_day
+=== RUN   TestFinBoundaryTable/cb_exactly_12_months
+=== RUN   TestFinBoundaryTable/cb_12_months_+_1_day
+=== RUN   TestFinBoundaryTable/cb_unchecked
+=== RUN   TestFinBoundaryTable/cb_unchecked_with_in-window_filing
+=== RUN   TestFinBoundaryTable/bps_zero
+=== RUN   TestFinBoundaryTable/bps_nonpositive_with_net_income_missing
+=== RUN   TestFinBoundaryTable/total_equity_zero
+=== RUN   TestFinBoundaryTable/total_equity_negative
+=== RUN   TestFinBoundaryTable/current_liabilities_zero
+=== RUN   TestFinBoundaryTable/current_liabilities_negative
+=== RUN   TestFinBoundaryTable/current_assets_missing
+=== RUN   TestFinBoundaryTable/missing_plus_exclusion
+=== RUN   TestFinBoundaryTable/quarter_report_missing
+=== RUN   TestFinBoundaryTable/industry_code_missing
+=== RUN   TestFinBoundaryTable/peers_4
+--- PASS: TestFinBoundaryTable (0.00s)
+    --- PASS: TestFinBoundaryTable/operating_income_-1 (0.00s)
+    --- PASS: TestFinBoundaryTable/operating_income_0 (0.00s)
+    --- PASS: TestFinBoundaryTable/net_income_-1 (0.00s)
+    --- PASS: TestFinBoundaryTable/equity_below_paid-in (0.00s)
+    --- PASS: TestFinBoundaryTable/equity_equals_paid-in (0.00s)
+    --- PASS: TestFinBoundaryTable/roe_14.99 (0.00s)
+    --- PASS: TestFinBoundaryTable/roe_15.00 (0.00s)
+    --- PASS: TestFinBoundaryTable/roe_15.01 (0.00s)
+    --- PASS: TestFinBoundaryTable/bps_nonpositive (0.00s)
+    --- PASS: TestFinBoundaryTable/manufacturing_100 (0.00s)
+    --- PASS: TestFinBoundaryTable/manufacturing_100.01 (0.00s)
+    --- PASS: TestFinBoundaryTable/construction_600 (0.00s)
+    --- PASS: TestFinBoundaryTable/construction_600.01 (0.00s)
+    --- PASS: TestFinBoundaryTable/wholesale_equals_average (0.00s)
+    --- PASS: TestFinBoundaryTable/wholesale_above_average (0.00s)
+    --- PASS: TestFinBoundaryTable/manufacturing_above_average_under_cap (0.00s)
+    --- PASS: TestFinBoundaryTable/quick_66.99 (0.00s)
+    --- PASS: TestFinBoundaryTable/quick_67 (0.00s)
+    --- PASS: TestFinBoundaryTable/cb_same_day (0.00s)
+    --- PASS: TestFinBoundaryTable/cb_exactly_12_months (0.00s)
+    --- PASS: TestFinBoundaryTable/cb_12_months_+_1_day (0.00s)
+    --- PASS: TestFinBoundaryTable/cb_unchecked (0.00s)
+    --- PASS: TestFinBoundaryTable/cb_unchecked_with_in-window_filing (0.00s)
+    --- PASS: TestFinBoundaryTable/bps_zero (0.00s)
+    --- PASS: TestFinBoundaryTable/bps_nonpositive_with_net_income_missing (0.00s)
+    --- PASS: TestFinBoundaryTable/total_equity_zero (0.00s)
+    --- PASS: TestFinBoundaryTable/total_equity_negative (0.00s)
+    --- PASS: TestFinBoundaryTable/current_liabilities_zero (0.00s)
+    --- PASS: TestFinBoundaryTable/current_liabilities_negative (0.00s)
+    --- PASS: TestFinBoundaryTable/current_assets_missing (0.00s)
+    --- PASS: TestFinBoundaryTable/missing_plus_exclusion (0.00s)
+    --- PASS: TestFinBoundaryTable/quarter_report_missing (0.00s)
+    --- PASS: TestFinBoundaryTable/industry_code_missing (0.00s)
+    --- PASS: TestFinBoundaryTable/peers_4 (0.00s)
+=== RUN   TestFinHoldReasons
+=== RUN   TestFinHoldReasons/peers_4
+=== RUN   TestFinHoldReasons/other_industry_peer_not_counted
+=== RUN   TestFinHoldReasons/peer_without_equity_not_counted
+=== RUN   TestFinHoldReasons/peer_with_nonpositive_equity_not_counted
+=== RUN   TestFinHoldReasons/industry_code_missing_(a)
+=== RUN   TestFinHoldReasons/industry_code_missing_(b)
+=== RUN   TestFinHoldReasons/cb_unchecked
+=== RUN   TestFinHoldReasons/quick_input
+=== RUN   TestFinHoldReasons/ttm_input
+=== RUN   TestFinHoldReasons/roe_input
+=== RUN   TestFinHoldReasons/capital_input
+=== RUN   TestFinHoldReasons/debt_input
+--- PASS: TestFinHoldReasons (0.00s)
+    --- PASS: TestFinHoldReasons/peers_4 (0.00s)
+    --- PASS: TestFinHoldReasons/other_industry_peer_not_counted (0.00s)
+    --- PASS: TestFinHoldReasons/peer_without_equity_not_counted (0.00s)
+    --- PASS: TestFinHoldReasons/peer_with_nonpositive_equity_not_counted (0.00s)
+    --- PASS: TestFinHoldReasons/industry_code_missing_(a) (0.00s)
+    --- PASS: TestFinHoldReasons/industry_code_missing_(b) (0.00s)
+    --- PASS: TestFinHoldReasons/cb_unchecked (0.00s)
+    --- PASS: TestFinHoldReasons/quick_input (0.00s)
+    --- PASS: TestFinHoldReasons/ttm_input (0.00s)
+    --- PASS: TestFinHoldReasons/roe_input (0.00s)
+    --- PASS: TestFinHoldReasons/capital_input (0.00s)
+    --- PASS: TestFinHoldReasons/debt_input (0.00s)
+=== RUN   TestFinIndustryAverageIsMeanOfCountedPeers
+--- PASS: TestFinIndustryAverageIsMeanOfCountedPeers (0.00s)
+=== RUN   TestFinReasonsOnNonPositiveRows
+--- PASS: TestFinReasonsOnNonPositiveRows (0.00s)
+=== RUN   TestFinRejectsBadInput
+--- PASS: TestFinRejectsBadInput (0.00s)
+=== RUN   TestFinKSICSections
+--- PASS: TestFinKSICSections (0.00s)
+=== RUN   TestForm4ClusterTable
+=== RUN   TestForm4ClusterTable/third_officer
+=== RUN   TestForm4ClusterTable/same_reporter_again
+=== RUN   TestForm4ClusterTable/code_A
+=== RUN   TestForm4ClusterTable/code_M
+=== RUN   TestForm4ClusterTable/code_F
+=== RUN   TestForm4ClusterTable/code_S
+=== RUN   TestForm4ClusterTable/lowercase_p
+=== RUN   TestForm4ClusterTable/ten_percent_owner_only
+=== RUN   TestForm4ClusterTable/ten_percent_owner_and_director
+=== RUN   TestForm4ClusterTable/no_relationship
+=== RUN   TestForm4ClusterTable/day_30_(window_start)
+=== RUN   TestForm4ClusterTable/day_31
+--- PASS: TestForm4ClusterTable (0.00s)
+    --- PASS: TestForm4ClusterTable/third_officer (0.00s)
+    --- PASS: TestForm4ClusterTable/same_reporter_again (0.00s)
+    --- PASS: TestForm4ClusterTable/code_A (0.00s)
+    --- PASS: TestForm4ClusterTable/code_M (0.00s)
+    --- PASS: TestForm4ClusterTable/code_F (0.00s)
+    --- PASS: TestForm4ClusterTable/code_S (0.00s)
+    --- PASS: TestForm4ClusterTable/lowercase_p (0.00s)
+    --- PASS: TestForm4ClusterTable/ten_percent_owner_only (0.00s)
+    --- PASS: TestForm4ClusterTable/ten_percent_owner_and_director (0.00s)
+    --- PASS: TestForm4ClusterTable/no_relationship (0.00s)
+    --- PASS: TestForm4ClusterTable/day_30_(window_start) (0.00s)
+    --- PASS: TestForm4ClusterTable/day_31 (0.00s)
+=== RUN   TestForm4UnavailableIsNotZero
+--- PASS: TestForm4UnavailableIsNotZero (0.00s)
+=== RUN   TestForm4RejectsBadInput
+--- PASS: TestForm4RejectsBadInput (0.00s)
+=== RUN   TestForm4NotInDecisionInputs
+--- PASS: TestForm4NotInDecisionInputs (0.00s)
+=== RUN   TestExtendedHoursBarsDoNotChangePrices
+=== RUN   TestExtendedHoursBarsDoNotChangePrices/KR_stock
+=== RUN   TestExtendedHoursBarsDoNotChangePrices/KR_index_gap
+=== RUN   TestExtendedHoursBarsDoNotChangePrices/US_stock_2026-12-04
+=== RUN   TestExtendedHoursBarsDoNotChangePrices/US_ONEQ_gap_2026-12-04
+=== RUN   TestExtendedHoursBarsDoNotChangePrices/US_stock_2026-07-01
+=== RUN   TestExtendedHoursBarsDoNotChangePrices/US_ONEQ_gap_2026-07-01
+--- PASS: TestExtendedHoursBarsDoNotChangePrices (0.04s)
+    --- PASS: TestExtendedHoursBarsDoNotChangePrices/KR_stock (0.01s)
+    --- PASS: TestExtendedHoursBarsDoNotChangePrices/KR_index_gap (0.00s)
+    --- PASS: TestExtendedHoursBarsDoNotChangePrices/US_stock_2026-12-04 (0.01s)
+    --- PASS: TestExtendedHoursBarsDoNotChangePrices/US_ONEQ_gap_2026-12-04 (0.00s)
+    --- PASS: TestExtendedHoursBarsDoNotChangePrices/US_stock_2026-07-01 (0.01s)
+    --- PASS: TestExtendedHoursBarsDoNotChangePrices/US_ONEQ_gap_2026-07-01 (0.00s)
+=== RUN   TestZeroVolumeBarsAreEmpty
+--- PASS: TestZeroVolumeBarsAreEmpty (0.02s)
+=== RUN   TestUSProxyGapOffsets
+--- PASS: TestUSProxyGapOffsets (0.00s)
+=== RUN   TestEntryDayExitPrimitive
+--- PASS: TestEntryDayExitPrimitive (0.01s)
+=== RUN   TestReviewFollowUps
+--- PASS: TestReviewFollowUps (0.01s)
+=== RUN   TestDailyHistoryRecordsOldestAndFirstMA200Date
+--- PASS: TestDailyHistoryRecordsOldestAndFirstMA200Date (0.00s)
+=== RUN   TestDailyDateUsesMarketTimezone
+--- PASS: TestDailyDateUsesMarketTimezone (0.00s)
+=== RUN   TestRegime199Versus200Bars
+--- PASS: TestRegime199Versus200Bars (0.00s)
+=== RUN   TestRegimeRules
+--- PASS: TestRegimeRules (0.00s)
+=== RUN   TestDailyRejectsBadInput
+--- PASS: TestDailyRejectsBadInput (0.00s)
+=== RUN   TestRegimeRejectsBadAsOfAndEmpty
+--- PASS: TestRegimeRejectsBadAsOfAndEmpty (0.00s)
+=== RUN   TestScoreGrowthTable
+--- PASS: TestScoreGrowthTable (0.00s)
+=== RUN   TestScoreProfitabilityTable
+--- PASS: TestScoreProfitabilityTable (0.00s)
+=== RUN   TestScoreLeverageTable
+--- PASS: TestScoreLeverageTable (0.00s)
+=== RUN   TestScoreYieldTable
+--- PASS: TestScoreYieldTable (0.00s)
+=== RUN   TestScoreEvaluateFull
+--- PASS: TestScoreEvaluateFull (0.00s)
+=== RUN   TestScoreMissingIsNotZero
+=== RUN   TestScoreMissingIsNotZero/prior-year_quarter
+=== RUN   TestScoreMissingIsNotZero/equity
+=== RUN   TestScoreMissingIsNotZero/revenue_nonpositive
+=== RUN   TestScoreMissingIsNotZero/liabilities
+=== RUN   TestScoreMissingIsNotZero/dps
+--- PASS: TestScoreMissingIsNotZero (0.00s)
+    --- PASS: TestScoreMissingIsNotZero/prior-year_quarter (0.00s)
+    --- PASS: TestScoreMissingIsNotZero/equity (0.00s)
+    --- PASS: TestScoreMissingIsNotZero/revenue_nonpositive (0.00s)
+    --- PASS: TestScoreMissingIsNotZero/liabilities (0.00s)
+    --- PASS: TestScoreMissingIsNotZero/dps (0.00s)
+=== RUN   TestScoreConfirmedZeroDividend
+--- PASS: TestScoreConfirmedZeroDividend (0.00s)
+=== RUN   TestScoreRejectsBadInput
+--- PASS: TestScoreRejectsBadInput (0.00s)
+=== RUN   TestScoreNonPositiveEquity
+--- PASS: TestScoreNonPositiveEquity (0.00s)
+=== RUN   TestRegularSessionBoundaryTable
+--- PASS: TestRegularSessionBoundaryTable (0.00s)
+=== RUN   TestRegularBarsOnMeasuredKREdges
+--- PASS: TestRegularBarsOnMeasuredKREdges (0.00s)
+=== RUN   TestRegularBarsRejectsBadInput
+--- PASS: TestRegularBarsRejectsBadInput (0.00s)
+=== RUN   TestValFairValueGoldenAndFloor
+=== RUN   TestValFairValueGoldenAndFloor/quick_golden
+=== RUN   TestValFairValueGoldenAndFloor/precise_exact
+=== RUN   TestValFairValueGoldenAndFloor/precise_floor
+=== RUN   TestValFairValueGoldenAndFloor/precise_negative_floor
+=== RUN   TestValFairValueGoldenAndFloor/quick_floor
+--- PASS: TestValFairValueGoldenAndFloor (0.00s)
+    --- PASS: TestValFairValueGoldenAndFloor/quick_golden (0.00s)
+    --- PASS: TestValFairValueGoldenAndFloor/precise_exact (0.00s)
+    --- PASS: TestValFairValueGoldenAndFloor/precise_floor (0.00s)
+    --- PASS: TestValFairValueGoldenAndFloor/precise_negative_floor (0.00s)
+    --- PASS: TestValFairValueGoldenAndFloor/quick_floor (0.00s)
+=== RUN   TestValDecideBoundaries
+--- PASS: TestValDecideBoundaries (0.00s)
+=== RUN   TestValTTMQuarterReversal
+--- PASS: TestValTTMQuarterReversal (0.00s)
+=== RUN   TestValTTMOtherQuarters
+--- PASS: TestValTTMOtherQuarters (0.00s)
+=== RUN   TestValMissingIsHoldNotZero
+=== RUN   TestValMissingIsHoldNotZero/quarter_report_absent
+=== RUN   TestValMissingIsHoldNotZero/item_absent
+=== RUN   TestValMissingIsHoldNotZero/equity_absent
+=== RUN   TestValMissingIsHoldNotZero/shares_absent
+=== RUN   TestValMissingIsHoldNotZero/dps_absent
+--- PASS: TestValMissingIsHoldNotZero (0.00s)
+    --- PASS: TestValMissingIsHoldNotZero/quarter_report_absent (0.00s)
+    --- PASS: TestValMissingIsHoldNotZero/item_absent (0.00s)
+    --- PASS: TestValMissingIsHoldNotZero/equity_absent (0.00s)
+    --- PASS: TestValMissingIsHoldNotZero/shares_absent (0.00s)
+    --- PASS: TestValMissingIsHoldNotZero/dps_absent (0.00s)
+=== RUN   TestValConfirmedZeroDividend
+--- PASS: TestValConfirmedZeroDividend (0.00s)
+=== RUN   TestValRejectsBadInput
+--- PASS: TestValRejectsBadInput (0.00s)
+=== RUN   TestValSignedCumulative
+--- PASS: TestValSignedCumulative (0.00s)
+=== RUN   TestValValidateRecordModel
+--- PASS: TestValValidateRecordModel (0.00s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.084s
+# rc=0

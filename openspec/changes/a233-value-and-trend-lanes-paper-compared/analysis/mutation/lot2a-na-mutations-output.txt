@@ -1,0 +1,135 @@
+CONTROL rc=0
+CAUGHT rc=1 panic=False N1 K 판정 항상 참
+    --- FAIL: TestFinBoundaryTable (0.00s)
+    --- FAIL: TestFinBoundaryTable/current_liabilities_zero (0.00s)
+    finfilter_test.go:187: status "pass" reasons [], want "hold" []
+    --- FAIL: TestFinBoundaryTable/current_liabilities_negative (0.00s)
+    finfilter_test.go:187: status "pass" reasons [], want "hold" []
+    --- FAIL: TestFinReasonsOnNonPositiveRows (0.00s)
+    finfilter_test.go:282: quick check = {Check:quick_ratio Status:not_applicable Reason:financial_no_current_classification Value: Missing:[]}, want hold current_liabilities_nonpositive
+    --- FAIL: TestFinQuickRatioByIndustry (0.00s)
+CAUGHT rc=1 panic=False N2 K 판정 항상 거짓
+    --- FAIL: TestFinQuickRatioByIndustry (0.00s)
+    --- FAIL: TestFinQuickRatioByIndustry/K_current_liabilities_zero (0.00s)
+    finfilter_test.go:473: status "hold" quick {Check:quick_ratio Status:hold Reason:current_liabilities_nonpositive Value: Missing:[]} not-applicable [], want "pass" not_applicable/financial_no_current_classification [quick_ratio]
+    --- FAIL: TestFinQuickRatioByIndustry/K_current_liabilities_negative (0.00s)
+    finfilter_test.go:473: status "hold" quick {Check:quick_ratio Status:hold Reason:current_liabilities_nonpositive Value: Missing:[]} not-applicable [], want "pass" not_applicable/financial_no_current_classification [quick_ratio]
+    --- FAIL: TestFinQuickRatioByIndustry/K_no_current_split_at_all (0.00s)
+    finfilter_test.go:473: status "hold" quick {Check:quick_ratio Status:hold Reason:input_missing Value: Missing:[2025/FY current_assets 2025/FY current_liabilities 2025/FY inventories]} not-applicable [], want "pass" not_applicable/financial_no_current_classification [quick_ratio]
+    --- FAIL: TestFinQuickRatioByIndustry/K_insurance_division_65 (0.00s)
+CAUGHT rc=1 panic=False N3 음수 검사 삭제(공통 함수)
+    --- FAIL: TestFinRejectsNegativeBalanceItems (0.00s)
+    --- FAIL: TestFinRejectsNegativeBalanceItems/total_liabilities (0.00s)
+    finfilter_test.go:337: negative total_liabilities accepted
+    --- FAIL: TestFinRejectsNegativeBalanceItems/current_assets (0.00s)
+    finfilter_test.go:337: negative current_assets accepted
+    --- FAIL: TestFinRejectsNegativeBalanceItems/inventories (0.00s)
+    finfilter_test.go:337: negative inventories accepted
+    --- FAIL: TestFinRejectsNegativeBalanceItems/paid_in_capital (0.00s)
+CAUGHT rc=1 panic=False N4 비교 기업 음수 검사 무력화
+    --- FAIL: TestFinRejectsNegativeBalanceItems (0.00s)
+    finfilter_test.go:362: peer equity missing: negative liabilities accepted
+CAUGHT rc=1 panic=False N5 재고자산 음수 검사 빠짐
+    --- FAIL: TestFinRejectsNegativeBalanceItems (0.00s)
+    --- FAIL: TestFinRejectsNegativeBalanceItems/inventories (0.00s)
+    finfilter_test.go:337: negative inventories accepted
+CAUGHT rc=1 panic=False N6 not_applicable 을 pass 로 표기
+    --- FAIL: TestFinQuickRatioByIndustry (0.00s)
+    --- FAIL: TestFinQuickRatioByIndustry/K_current_liabilities_zero (0.00s)
+    finfilter_test.go:473: status "pass" quick {Check:quick_ratio Status:pass Reason:financial_no_current_classification Value: Missing:[]} not-applicable [], want "pass" not_applicable/financial_no_current_classification [quick_ratio]
+    --- FAIL: TestFinQuickRatioByIndustry/K_current_liabilities_negative (0.00s)
+    finfilter_test.go:473: status "pass" quick {Check:quick_ratio Status:pass Reason:financial_no_current_classification Value: Missing:[]} not-applicable [], want "pass" not_applicable/financial_no_current_classification [quick_ratio]
+    --- FAIL: TestFinQuickRatioByIndustry/K_no_current_split_at_all (0.00s)
+    finfilter_test.go:473: status "pass" quick {Check:quick_ratio Status:pass Reason:financial_no_current_classification Value: Missing:[2025/FY current_assets 2025/FY current_liabilities 2025/FY inventories]} not-applicable [], want "pass" not_applicable/financial_no_current_classification [quick_ratio]
+    --- FAIL: TestFinQuickRatioByIndustry/K_insurance_division_65 (0.00s)
+CAUGHT rc=1 panic=False N7 nil 을 ≤ 0 과 다르게(유동 구분 없는 K 도 결측 보류로)
+    --- FAIL: TestFinQuickRatioByIndustry (0.00s)
+    --- FAIL: TestFinQuickRatioByIndustry/K_no_current_split_at_all (0.00s)
+    finfilter_test.go:473: status "hold" quick {Check:quick_ratio Status:hold Reason:input_missing Value: Missing:[2025/FY current_assets 2025/FY current_liabilities 2025/FY inventories]} not-applicable [], want "pass" not_applicable/financial_no_current_classification [quick_ratio]
+    --- FAIL: TestFinQuickRatioByIndustry/K_holding_division_66 (0.00s)
+    finfilter_test.go:473: status "hold" quick {Check:quick_ratio Status:hold Reason:input_missing Value: Missing:[2025/FY current_assets 2025/FY current_liabilities 2025/FY inventories]} not-applicable [], want "pass" not_applicable/financial_no_current_classification [quick_ratio]
+CAUGHT rc=1 panic=False N8 비-K 유동부채 ≤ 0 을 통과로 되돌림
+    --- FAIL: TestFinBoundaryTable (0.00s)
+    --- FAIL: TestFinBoundaryTable/current_liabilities_zero (0.00s)
+    finfilter_test.go:187: status "pass" reasons [], want "hold" []
+    --- FAIL: TestFinBoundaryTable/current_liabilities_negative (0.00s)
+    finfilter_test.go:187: status "pass" reasons [], want "hold" []
+    --- FAIL: TestFinReasonsOnNonPositiveRows (0.00s)
+    finfilter_test.go:282: quick check = {Check:quick_ratio Status:pass Reason:current_liabilities_nonpositive Value: Missing:[]}, want hold current_liabilities_nonpositive
+    --- FAIL: TestFinQuickRatioByIndustry (0.00s)
+CAUGHT rc=1 panic=False N9 적용 불가 목록 누락
+    --- FAIL: TestFinQuickRatioByIndustry (0.00s)
+    --- FAIL: TestFinQuickRatioByIndustry/K_current_liabilities_zero (0.00s)
+    finfilter_test.go:473: status "pass" quick {Check:quick_ratio Status:not_applicable Reason:financial_no_current_classification Value: Missing:[]} not-applicable [], want "pass" not_applicable/financial_no_current_classification [quick_ratio]
+    --- FAIL: TestFinQuickRatioByIndustry/K_current_liabilities_negative (0.00s)
+    finfilter_test.go:473: status "pass" quick {Check:quick_ratio Status:not_applicable Reason:financial_no_current_classification Value: Missing:[]} not-applicable [], want "pass" not_applicable/financial_no_current_classification [quick_ratio]
+    --- FAIL: TestFinQuickRatioByIndustry/K_no_current_split_at_all (0.00s)
+    finfilter_test.go:473: status "pass" quick {Check:quick_ratio Status:not_applicable Reason:financial_no_current_classification Value: Missing:[2025/FY current_assets 2025/FY current_liabilities 2025/FY inventories]} not-applicable [], want "pass" not_applicable/financial_no_current_classification [quick_ratio]
+    --- FAIL: TestFinQuickRatioByIndustry/K_insurance_division_65 (0.00s)
+CAUGHT rc=1 panic=False N10 K 범위 64~65 로 축소
+    --- FAIL: TestFinKSICSections (0.00s)
+    finfilter_test.go:314: finSection("66") = "", want "K"
+    --- FAIL: TestFinQuickRatioByIndustry (0.00s)
+    --- FAIL: TestFinQuickRatioByIndustry/K_holding_division_66 (0.00s)
+    finfilter_test.go:473: status "hold" quick {Check:quick_ratio Status:hold Reason:input_missing Value: Missing:[2025/FY current_assets 2025/FY current_liabilities 2025/FY inventories]} not-applicable [], want "pass" not_applicable/financial_no_current_classification [quick_ratio]
+CAUGHT rc=1 panic=False N11 K 범위 63~66 으로 확대
+    --- FAIL: TestFinKSICSections (0.00s)
+    finfilter_test.go:314: finSection("63") = "K", want ""
+    --- FAIL: TestFinQuickRatioByIndustry (0.00s)
+    --- FAIL: TestFinQuickRatioByIndustry/division_63_current_liabilities_zero (0.00s)
+    finfilter_test.go:473: status "pass" quick {Check:quick_ratio Status:not_applicable Reason:financial_no_current_classification Value: Missing:[]} not-applicable [quick_ratio], want "hold" hold/current_liabilities_nonpositive []
+CAUGHT rc=1 panic=False N12 적용 불가 검사에서 결측 목록 버림
+    --- FAIL: TestFinQuickRatioByIndustry (0.00s)
+    finfilter_test.go:491: not-applicable quick missing = [], want [2025/FY current_assets 2025/FY current_liabilities 2025/FY inventories]
+CAUGHT rc=1 panic=False N13 오류 문구의 입력 값 문자열 비움
+    --- FAIL: TestFinRejectsNegativeBalanceItems (0.00s)
+    --- FAIL: TestFinRejectsNegativeBalanceItems/total_liabilities (0.00s)
+    finfilter_test.go:340: error "a233: 000001 2025/FY total_liabilities is negative: \"\"" does not name field total_liabilities and value "-1.5"
+    --- FAIL: TestFinRejectsNegativeBalanceItems/current_assets (0.00s)
+    finfilter_test.go:340: error "a233: 000001 2025/FY current_assets is negative: \"\"" does not name field current_assets and value "-1.5"
+    --- FAIL: TestFinRejectsNegativeBalanceItems/inventories (0.00s)
+    finfilter_test.go:340: error "a233: 000001 2025/FY inventories is negative: \"\"" does not name field inventories and value "-1.5"
+    --- FAIL: TestFinRejectsNegativeBalanceItems/paid_in_capital (0.00s)
+CAUGHT rc=1 panic=False N14 비교 기업 형식 오류 문구에서 기호 빠짐
+    --- FAIL: TestFinRejectsNegativeBalanceItems (0.00s)
+    finfilter_test.go:372: malformed peer liabilities: err a233: bad peer total liabilities decimal "1,000", want error naming P003
+CAUGHT rc=1 panic=False N15 다른 중분류 비교 기업 음수도 오류(읽기를 업종 거름 앞으로)
+    --- FAIL: TestFinRejectsNegativeBalanceItems (0.00s)
+    finfilter_test.go:384: other-division negative peer: err negative status  peers 0, want pass 5
+CAUGHT rc=1 panic=False N16 K 판정에 결측 전체 포함
+    --- FAIL: TestFinQuickRatioByIndustry (0.00s)
+    --- FAIL: TestFinQuickRatioByIndustry/K_current_liabilities_nil,_current_assets_present (0.00s)
+    finfilter_test.go:473: status "pass" quick {Check:quick_ratio Status:not_applicable Reason:financial_no_current_classification Value: Missing:[2025/FY current_liabilities]} not-applicable [quick_ratio], want "hold" hold/input_missing []
+    --- FAIL: TestFinQuickRatioByIndustry/K_current_liabilities_nil,_only_inventories_present (0.00s)
+    finfilter_test.go:473: status "pass" quick {Check:quick_ratio Status:not_applicable Reason:financial_no_current_classification Value: Missing:[2025/FY current_assets 2025/FY current_liabilities]} not-applicable [quick_ratio], want "hold" hold/input_missing []
+    --- FAIL: TestFinQuickRatioByIndustry/K_current_liabilities_nil,_only_current_assets_present (0.00s)
+    finfilter_test.go:473: status "pass" quick {Check:quick_ratio Status:not_applicable Reason:financial_no_current_classification Value: Missing:[2025/FY current_liabilities 2025/FY inventories]} not-applicable [quick_ratio], want "hold" hold/input_missing []
+    --- FAIL: TestFinQuickRatioByIndustry/K_current_liabilities_positive,_current_assets_missing (0.00s)
+CAUGHT rc=1 panic=False N17 finNonNegative 부호 판정 < 0 → <= 0
+    --- FAIL: TestFinBoundaryTable (0.00s)
+    --- FAIL: TestFinBoundaryTable/total_equity_zero (0.00s)
+    finfilter_test.go:184: a233: 000001 2025/FY paid_in_capital is negative: "0"
+    --- FAIL: TestFinRejectsNegativeBalanceItems (0.00s)
+    --- FAIL: TestFinRejectsNegativeBalanceItems/total_liabilities (0.00s)
+    finfilter_test.go:352: zero total_liabilities rejected: a233: 000001 2025/FY total_liabilities is negative: "0"
+    --- FAIL: TestFinRejectsNegativeBalanceItems/current_assets (0.00s)
+    finfilter_test.go:352: zero current_assets rejected: a233: 000001 2025/FY current_assets is negative: "0"
+CAUGHT rc=1 panic=False N18 K nil 판정에서 유동자산 조건 삭제
+    --- FAIL: TestFinQuickRatioByIndustry (0.00s)
+    --- FAIL: TestFinQuickRatioByIndustry/K_current_liabilities_nil,_only_current_assets_present (0.00s)
+    finfilter_test.go:473: status "pass" quick {Check:quick_ratio Status:not_applicable Reason:financial_no_current_classification Value: Missing:[2025/FY current_liabilities 2025/FY inventories]} not-applicable [quick_ratio], want "hold" hold/input_missing []
+CAUGHT rc=1 panic=False N19 K nil 판정에서 재고자산 조건 삭제
+    --- FAIL: TestFinQuickRatioByIndustry (0.00s)
+    --- FAIL: TestFinQuickRatioByIndustry/K_current_liabilities_nil,_only_inventories_present (0.00s)
+    finfilter_test.go:473: status "pass" quick {Check:quick_ratio Status:not_applicable Reason:financial_no_current_classification Value: Missing:[2025/FY current_assets 2025/FY current_liabilities]} not-applicable [quick_ratio], want "hold" hold/input_missing []
+CAUGHT rc=1 panic=False N20 옛 규칙 복귀(K nil 이면 항상 적용 불가)
+    --- FAIL: TestFinQuickRatioByIndustry (0.00s)
+    --- FAIL: TestFinQuickRatioByIndustry/K_current_liabilities_nil,_current_assets_present (0.00s)
+    finfilter_test.go:473: status "pass" quick {Check:quick_ratio Status:not_applicable Reason:financial_no_current_classification Value: Missing:[2025/FY current_liabilities]} not-applicable [quick_ratio], want "hold" hold/input_missing []
+    --- FAIL: TestFinQuickRatioByIndustry/K_current_liabilities_nil,_only_inventories_present (0.00s)
+    finfilter_test.go:473: status "pass" quick {Check:quick_ratio Status:not_applicable Reason:financial_no_current_classification Value: Missing:[2025/FY current_assets 2025/FY current_liabilities]} not-applicable [quick_ratio], want "hold" hold/input_missing []
+    --- FAIL: TestFinQuickRatioByIndustry/K_current_liabilities_nil,_only_current_assets_present (0.00s)
+    finfilter_test.go:473: status "pass" quick {Check:quick_ratio Status:not_applicable Reason:financial_no_current_classification Value: Missing:[2025/FY current_liabilities 2025/FY inventories]} not-applicable [quick_ratio], want "hold" hold/input_missing []
+CAUGHT rc=1 panic=False N17b 비교 기업 경로만 0 을 거절
+    --- FAIL: TestFinRejectsNegativeBalanceItems (0.00s)
+    finfilter_test.go:378: zero peer liabilities: err zero peers 0 avg "", want nil 5 "0"
