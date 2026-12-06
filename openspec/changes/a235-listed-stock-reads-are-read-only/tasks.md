@@ -21,7 +21,7 @@
 ## 3. 검증
 
 - [x] 3.1 구현자 gstack `review`(최대 2회) — 처분을 `review.md` 에.
-- [ ] 3.2 Manager 독립 검증(시험 재실행 · 사본 변이, design D5) — `review.md`.
+- [x] 3.2 Manager 독립 검증(시험 재실행 · 사본 변이, design D5) — `review.md`.
 - [x] 3.3 `issues.md`: 실응답 미대조 항목, 모르는 종목 응답 계약 미측정, required 엄격 검사가 거절할 수 있는 정상 입력, 읽기 전용 못의 범위(이 파일).
 
 ## 4. 실응답 대조 — 사람 승인 뒤

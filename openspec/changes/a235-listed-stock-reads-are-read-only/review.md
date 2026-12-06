@@ -76,3 +76,13 @@
 - `mutate.py` 에 M6 · M9 · M11 · M14 · M15 와 같은 종류(목록 IsCommonShare · 상세 Status · 양쪽 SecurityType 고정, status 상수, null 검사 삭제 둘) 12 개를 더해
   재실행: **32/32 CAUGHT**(`analysis/verify/mutation.txt`), 무변이 대조군 전후 GREEN, 원본 sha · HEAD 불변, 사본 삭제.
 - gstack 리뷰 재실행 생략: Manager 지시 — 작은 수리(생산 코드는 null 가드 4줄 × 2 + 오류 함수 1개, 나머지는 시험 · 하네스), 변이 32/32 로 갈음.
+
+## 3.2 Manager 검증 2차(2026-12-07) — 후속 커밋 `d3584e837`
+
+- 생산 diff(`c551cf2f0..d3584e837`)는 두 메서드의 `raw == nil` 가드(각 3줄)와 `nullResultError` 뿐 — design D1 의 null 규칙 그대로, 기존 Go 함수 본문 편집 0.
+- 재실행: `go test -count=1 ./internal/official/ ./internal/accountbudgetruntime/` 둘 다 ok(rc 0), `go vet ./internal/official/` rc 0, `gofmt -l internal/official/` 0줄, strict rc 0. 로컬 HEAD = origin(`d3584e837`), 작업 트리 변화 0.
+- 1차와 **같은 변이 16개**를 같은 하네스로 다시 심음(사본 `internal/a235-mgr-mut-<pid>`, `-run TestA235`, 무변이 대조군 전후 rc 0, 원본 sha `ca8e330dd6899398` 전후 동일, HEAD 동일, 사본 삭제): **16 CAUGHT · 0 SURVIVED.**
+  1차에 살아남았던 다섯이 잡힌 시험 — M6 `TestA235ListedStocksSendsOnlyTheFiltersThatAreSet`, M9 · M14 `TestA235ListedStocksFileReachesNothingButGet`, M11 `TestA235StockDetailsCarriesSharesOutstandingVerbatim`, M15 `TestA235ListedStocksSendsOnlyTheFiltersThatAreSet`.
+- 판정: **구현 검증 PASS**(tasks 3.2). 남은 것은 사람 확인(1.4 — 둘째 메서드 포함), 실응답 대조(4), 종결(5 — 완료 게이트 실행 여부는 사람 답 대기: 「CI 는 하지 말고 깃에 커밋하고 푸시 할것」이 완료 게이트를 포함하는지).
+- 안 한 것: 전체 시험 · `make gate` · `make lint` · `make sdd-sync`/`sdd-check`, 구현 뒤 별도 적대 리뷰(비례 원칙 — proposal Impact 의 `not-applicable` 사유), Codex 외부 패스.
+
