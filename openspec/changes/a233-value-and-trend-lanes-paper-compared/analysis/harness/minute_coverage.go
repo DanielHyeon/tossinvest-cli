@@ -11,7 +11,9 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"math"
 	"os"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -34,6 +36,7 @@ func main() {
 	krEdges := flag.Bool("kr-edges", false, "005930 2026-12-04 장 시작 · 마감 주변 봉 원문만 출력(2회 호출)")
 	dailyDepth := flag.Bool("daily-depth", false, "ONEQ(/candles 1d) · KOSPI(/market-indicators/KOSPI/candles 1d) 일봉 이력 깊이(상한 12 호출)")
 	volRecon := flag.Bool("volume-reconcile", false, "ONEQ · AAPL 1분봉 거래량 합 vs 일봉 거래량 대조(US 2026-11-30~12-04, 상한 58 시도)")
+	krRecon := flag.Bool("kr-volume-reconcile", false, "005930(12-02~04) · 000660(12-04) 1분봉 구간별 합 · OHLC vs 일봉 대조(NXT 섞임, 상한 24 시도)")
 	flag.Parse()
 	if *configDir == "" {
 		fail(errors.New("--config-dir 필수"))
@@ -74,6 +77,10 @@ func main() {
 	}
 	if *volRecon {
 		volumeReconcile(ctx, client)
+		return
+	}
+	if *krRecon {
+		krVolumeReconcile(ctx, client)
 		return
 	}
 	ny, _ := time.LoadLocation("America/New_York")
@@ -501,6 +508,238 @@ func dailyDepthRun(ctx context.Context, c *official.Client) {
 		}
 	}
 	fmt.Printf("run_end_utc=%s attempts=%d\n", time.Now().UTC().Format(time.RFC3339), attempts)
+}
+
+// krCap 은 --kr-volume-reconcile 전용 하드 상한(사용자 지시 24 시도).
+const krCap = 24
+
+type krBar struct {
+	raw           string
+	t             time.Time
+	o, h, l, c, v float64
+}
+
+// krVolumeReconcile 은 KR 일봉(거래량 · OHLC)에 NXT 프리 · 애프터 체결이 섞이는지 보려고
+// 그날 1분봉을 구간별(닫는 시각 이름표, KST)로 나눠 합한 값을 같은 API 의 일봉(adjusted=false)과 대조함.
+// 오류(401 · 429 · 타임아웃 포함)는 재시도 없이 그 자리에서 전체를 멈추고 부분 결과만 표시함.
+func krVolumeReconcile(ctx context.Context, c *official.Client) {
+	seoul, _ := time.LoadLocation("Asia/Seoul")
+	day := func(d int) time.Time { return time.Date(2026, 12, d, 0, 0, 0, 0, seoul) }
+	plan := []struct {
+		sym  string
+		days []time.Time
+	}{{"005930", []time.Time{day(2), day(3), day(4)}}, {"000660", []time.Time{day(4)}}}
+	stopped := ""
+	// next 는 상한 · 오류 정지를 한 곳에서 판정함. 한 호출이 401 재시도로 2 시도를 쓸 수 있어 여유 2 를 둠.
+	next := func() bool {
+		if stopped != "" {
+			return false
+		}
+		if attempts+2 > krCap {
+			stopped = fmt.Sprintf("상한 도달(attempts=%d, cap=%d)", attempts, krCap)
+			fmt.Println(stopped)
+			return false
+		}
+		time.Sleep(400 * time.Millisecond)
+		return true
+	}
+	pf := func(s string) float64 { v, _ := strconv.ParseFloat(s, 64); return v }
+	fmt.Printf("run_start_utc=%s cap=%d\n", time.Now().UTC().Format(time.RFC3339), krCap)
+	for _, p := range plan {
+		// 일봉: 원문 시각 · 값을 보려고 관측자로 본문을 직접 읽음(관측자는 덮어쓰기라 여기서도 셈).
+		daily := map[string]krBar{}
+		if next() {
+			var body []byte
+			pctx := official.WithAttemptObserver(ctx, func(t official.AttemptTrace) { attempts++; body = t.Body })
+			n := krDailyCount(p.days[0], time.Now().In(seoul))
+			if _, err := c.Candles(pctx, p.sym, "1d", n, "", false); err != nil {
+				stopped = fmt.Sprintf("%s 1d ERROR %v", p.sym, err)
+				fmt.Println(stopped)
+			} else {
+				var env struct {
+					Result struct {
+						Candles []struct {
+							Timestamp  string `json:"timestamp"`
+							OpenPrice  string `json:"openPrice"`
+							HighPrice  string `json:"highPrice"`
+							LowPrice   string `json:"lowPrice"`
+							ClosePrice string `json:"closePrice"`
+							Volume     string `json:"volume"`
+						} `json:"candles"`
+					} `json:"result"`
+				}
+				if err := json.Unmarshal(body, &env); err != nil {
+					fmt.Printf("%s 1d body unmarshal ERROR %v\n", p.sym, err)
+				}
+				for _, k := range env.Result.Candles {
+					t, err := time.Parse(time.RFC3339, k.Timestamp)
+					fmt.Printf("%s 1d count=%d timestamp=%s parse_err=%v O=%s H=%s L=%s C=%s V=%s\n", p.sym, n, k.Timestamp, err != nil, k.OpenPrice, k.HighPrice, k.LowPrice, k.ClosePrice, k.Volume)
+					if err == nil {
+						daily[t.In(seoul).Format("2006-01-02")] = krBar{k.Timestamp, t, pf(k.OpenPrice), pf(k.HighPrice), pf(k.LowPrice), pf(k.ClosePrice), pf(k.Volume)}
+					}
+				}
+			}
+		}
+		for _, d := range p.days {
+			// 분봉: 그날 20:01 KST 부터 08:00 KST 이전 봉에 닿을 때까지 거슬러 읽음(중복 이름표는 한 번만 셈).
+			seen := map[int64]krBar{}
+			dup, unparsed, pages := 0, 0, 0
+			var oldest time.Time
+			before := d.Add(20*time.Hour + time.Minute).Format(time.RFC3339)
+			for next() {
+				pg, err := c.StrictMinuteCandles(ctx, "KR", p.sym, 200, before)
+				if err != nil {
+					stopped = fmt.Sprintf("%s %s 1m page=%d ERROR %v", p.sym, d.Format("2006-01-02"), pages, err)
+					fmt.Println(stopped)
+					break
+				}
+				pages++
+				for _, k := range pg.Candles {
+					t, err := time.Parse(time.RFC3339, k.Timestamp)
+					if err != nil {
+						unparsed++
+						continue
+					}
+					if _, ok := seen[t.Unix()]; ok {
+						dup++
+						continue
+					}
+					seen[t.Unix()] = krBar{k.Timestamp, t, pf(k.Open), pf(k.High), pf(k.Low), pf(k.Close), pf(k.Volume)}
+					if oldest.IsZero() || t.Before(oldest) {
+						oldest = t
+					}
+				}
+				if pg.Terminal || len(pg.Candles) == 0 || pg.NextBefore == "" || oldest.Before(d.Add(8*time.Hour)) {
+					break
+				}
+				before = pg.NextBefore
+			}
+			krReport(p.sym, d, seen, dup, unparsed, pages, oldest, daily)
+		}
+	}
+	fmt.Printf("run_end_utc=%s attempts=%d stopped=%q\n", time.Now().UTC().Format(time.RFC3339), attempts, stopped)
+}
+
+// krDailyCount 는 from 부터 마지막 완료 거래일까지의 평일 수(NXT 08:00 개장 전이면 오늘 제외).
+// shortcut: 이 구간(2026-12-02~)에 KR 휴장일이 없다는 전제, 다른 날짜로 쓰면 휴장 달력으로 바꿀 것.
+func krDailyCount(from, now time.Time) int {
+	end := now
+	if now.Hour() < 8 {
+		end = now.AddDate(0, 0, -1)
+	}
+	n := 0
+	for d := from; !d.After(end); d = d.AddDate(0, 0, 1) {
+		if wd := d.Weekday(); wd != time.Saturday && wd != time.Sunday {
+			n++
+		}
+	}
+	return n
+}
+
+// krReport 는 한 종목 · 날짜의 구간별 봉 수 · 0거래량 봉 수 · 거래량 합과 OHLC 대조를 출력함.
+// 구간(닫는 시각 이름표, 반열린 (a, b], 같은 KST 날짜): pre = (00:00, 09:00], reg = (09:00, 15:30], aft = (15:30, 24:00).
+// 가격 집계는 거래량 > 0 봉만 씀(KR 0거래량 봉은 자리채움이라 체결이 아님).
+func krReport(sym string, d time.Time, seen map[int64]krBar, dup, unparsed, pages int, oldest time.Time, daily map[string]krBar) {
+	date := d.Format("2006-01-02")
+	var bars []krBar
+	for _, b := range seen {
+		if b.t.After(d) && b.t.Before(d.AddDate(0, 0, 1)) {
+			bars = append(bars, b)
+		}
+	}
+	sort.Slice(bars, func(i, j int) bool { return bars[i].t.Before(bars[j].t) })
+	type agg struct {
+		n, zero      int
+		vol, hi, lo  float64
+		first, last  *krBar // 거래량 > 0 첫 · 마지막 봉
+		lfirst, llst string // 모든 봉(0거래량 포함) 첫 · 마지막 이름표
+	}
+	const pre, reg, aft, all = 0, 1, 2, 3
+	var a [4]agg
+	var b1531 *krBar
+	for i := range bars {
+		b := &bars[i]
+		k := aft
+		if !b.t.After(d.Add(9 * time.Hour)) {
+			k = pre
+		} else if !b.t.After(d.Add(15*time.Hour + 30*time.Minute)) {
+			k = reg
+		}
+		if b.t.Equal(d.Add(15*time.Hour + 31*time.Minute)) {
+			b1531 = b
+		}
+		for _, x := range []*agg{&a[k], &a[all]} {
+			x.n++
+			hm := b.t.In(d.Location()).Format("15:04")
+			if x.lfirst == "" {
+				x.lfirst = hm
+			}
+			x.llst = hm
+			if b.v == 0 {
+				x.zero++
+				continue
+			}
+			x.vol += b.v
+			if x.first == nil {
+				x.first, x.hi, x.lo = b, b.h, b.l
+			}
+			x.last = b
+			x.hi, x.lo = math.Max(x.hi, b.h), math.Min(x.lo, b.l)
+		}
+	}
+	hm := func(b *krBar) string {
+		if b == nil {
+			return "-"
+		}
+		return b.t.In(d.Location()).Format("15:04")
+	}
+	dv, ok := daily[date]
+	ratio := func(v float64) string {
+		if !ok || dv.v == 0 {
+			return "n/a"
+		}
+		return fmt.Sprintf("%.4f", v/dv.v)
+	}
+	cov := "complete"
+	if oldest.IsZero() || !oldest.Before(d.Add(8*time.Hour)) {
+		cov = "INCOMPLETE(fetch did not reach before 08:00 KST)"
+	}
+	vds := "missing"
+	if ok {
+		vds = fmt.Sprintf("%.0f", dv.v)
+	}
+	v1531 := 0.0
+	if b1531 != nil {
+		v1531 = b1531.v
+	}
+	fmt.Printf("\n%-6s %-10s %5s %5s %5s %5s %5s %5s %5s %5s %5s %12s %12s %12s %12s %12s %9s %9s %9s %4s %4s %s\n",
+		"sym", "date", "pages", "n_pre", "n_reg", "n_aft", "n_all", "z_pre", "z_reg", "z_aft", "z_all", "V_pre", "V_reg", "V_aft", "V_all", "V_day", "reg/day", "all/day", "regA/day", "dup", "unp", "coverage")
+	fmt.Printf("%-6s %-10s %5d %5d %5d %5d %5d %5d %5d %5d %5d %12.0f %12.0f %12.0f %12.0f %12s %9s %9s %9s %4d %4d %s\n",
+		sym, date, pages, a[pre].n, a[reg].n, a[aft].n, a[all].n, a[pre].zero, a[reg].zero, a[aft].zero, a[all].zero,
+		a[pre].vol, a[reg].vol, a[aft].vol, a[all].vol, vds, ratio(a[reg].vol), ratio(a[all].vol), ratio(a[reg].vol+v1531), dup, unparsed, cov)
+	if len(bars) > 0 {
+		fmt.Printf("  fetched_range(this date)=%s .. %s oldest_fetched=%s\n", bars[0].raw, bars[len(bars)-1].raw, oldest.Format(time.RFC3339))
+	}
+	fmt.Printf("  bounds labels(all bars) pre=%s..%s reg=%s..%s aft=%s..%s | traded(vol>0) pre=%s..%s reg=%s..%s aft=%s..%s\n",
+		a[pre].lfirst, a[pre].llst, a[reg].lfirst, a[reg].llst, a[aft].lfirst, a[aft].llst,
+		hm(a[pre].first), hm(a[pre].last), hm(a[reg].first), hm(a[reg].last), hm(a[aft].first), hm(a[aft].last))
+	if b1531 != nil {
+		fmt.Printf("  bar_15:31 raw=%s O=%.0f H=%.0f L=%.0f C=%.0f V=%.0f (regA = reg + this bar)\n", b1531.raw, b1531.o, b1531.h, b1531.l, b1531.c, b1531.v)
+	}
+	if a[reg].first == nil || !ok {
+		fmt.Printf("  OHLC n/a (reg traded bars=%v daily=%v)\n", a[reg].first != nil, ok)
+		return
+	}
+	r := a[reg]
+	fmt.Printf("  OHLC day O=%.0f H=%.0f L=%.0f C=%.0f | reg O=%.0f(%s) H=%.0f L=%.0f C=%.0f(%s) | all H=%.0f L=%.0f | bar_15:31 C=%s\n",
+		dv.o, dv.h, dv.l, dv.c, r.first.o, hm(r.first), r.hi, r.lo, r.last.c, hm(r.last), a[all].hi, a[all].lo, func() string {
+			if b1531 == nil {
+				return "-"
+			}
+			return fmt.Sprintf("%.0f", b1531.c)
+		}())
+	fmt.Printf("  same_reg H=%v L=%v O=%v C=%v | same_all H=%v L=%v | C_day==C_15:31=%v\n",
+		dv.h == r.hi, dv.l == r.lo, dv.o == r.first.o, dv.c == r.last.c, dv.h == a[all].hi, dv.l == a[all].lo, b1531 != nil && dv.c == b1531.c)
 }
 
 func first(s []string) string {
