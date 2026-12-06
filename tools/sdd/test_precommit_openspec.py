@@ -447,11 +447,13 @@ class HookModeTest(unittest.TestCase):
     def test_hook_is_executable_in_the_index(self) -> None:
         """(r1 M1) 훅의 **인덱스** 모드가 100755 — 시험 픽스처의 chmod 와 무관하게 저장소에 기록된 모드를 본다.
         100644 면 ext4 체크아웃(연결 worktree 등)에서 git 이 훅을 실행하지 않고 건너뛴다."""
-        out = subprocess.run(
-            ["git", "-C", str(ROOT), "ls-files", "-s", "--", ".githooks/pre-commit"],
-            capture_output=True, text=True, check=True,
-        ).stdout
-        self.assertTrue(out.startswith("100755 "), out)
+        for cmd in (["ls-files", "-s"], ["ls-tree", "HEAD"]):
+            # 인덱스와 HEAD 둘 다 — core.fileMode=false 에서 경로 제한 커밋이 인덱스는 100755 인 채 HEAD 에 100644 를 쓴 적이 있음(r1)
+            out = subprocess.run(
+                ["git", "-C", str(ROOT), *cmd, "--", ".githooks/pre-commit"],
+                capture_output=True, text=True, check=True,
+            ).stdout
+            self.assertTrue(out.startswith("100755 "), f"{cmd}: {out}")
 
 
 if __name__ == "__main__":
