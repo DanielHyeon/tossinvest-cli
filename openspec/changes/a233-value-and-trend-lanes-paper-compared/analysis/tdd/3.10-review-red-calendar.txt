@@ -1,0 +1,12 @@
+# 리뷰 R1 (red-team · adversarial 공통 지적) — KR 달력 창 자리: today.integrated.regularMarket
+# 명령: rtk proxy go test -count=1 -run '^(TestOfficialCalendar|TestOfficialEntryPoints|TestOfficialCallCap)' ./tools/a233-lane-paper-compare/
+# 시각: 2026-12-07T06:10:50+09:00 HEAD 4e78fdbb5 (GREEN 미커밋)
+--- FAIL: TestOfficialCalendar (0.00s)
+    official_test.go:560: 정상일 = {Status:undecidable Reason:regular_market_missing Day:{Date: RegularStart:0001-01-01 00:00:00 +0000 UTC RegularEnd:0001-01-01 00:00:00 +0000 UTC PreviousBusinessDay: NextBusinessDay:}}, want ok {Date:2026-12-04 RegularStart:2026-12-04 09:00:00 +0900 KST RegularEnd:2026-12-04 15:30:00 +0900 KST PreviousBusinessDay:2026-12-03 NextBusinessDay:2026-12-07}
+--- FAIL: TestOfficialCallCapIsExact (0.02s)
+    --- FAIL: TestOfficialCallCapIsExact/실행_전체_상한 (0.01s)
+        official_test.go:614: 상한 안 호출 = undecidable, ok/, want ok
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.082s
+FAIL
+rc=1

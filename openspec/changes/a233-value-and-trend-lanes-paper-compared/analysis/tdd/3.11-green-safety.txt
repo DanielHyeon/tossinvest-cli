@@ -1,0 +1,28 @@
+# a233 로트 3 GREEN — 3.11 정규장 차단·안전 세 겹·폐포. worktree /home/daniel/tossos-work/a233-lot3 브랜치 feat/a233-lot3-official HEAD 4e78fdbb5(RED) + 미커밋 GREEN, 리뷰 R1 수리 + Manager 지시(2026-12-07) 반영 — 차단 창 상수 한 곳 · KR 순서 시험, 2026-12-07 06:15:14 KST
+# 명령: rtk proxy go test -count=1 -v -run '^(TestMarketHours|TestOfficial(Reader|Trap|EntryPoints|Closure|NoOrder|ForbiddenList|OrderPackages))' ./tools/a233-lane-paper-compare/...
+=== RUN   TestMarketHoursBlockedBoundaryTable
+--- PASS: TestMarketHoursBlockedBoundaryTable (0.00s)
+=== RUN   TestMarketHoursKRLastLabelBlockEndExitRunOrder
+--- PASS: TestMarketHoursKRLastLabelBlockEndExitRunOrder (0.00s)
+=== RUN   TestMarketHoursBlockedFailsClosedOnZoneError
+--- PASS: TestMarketHoursBlockedFailsClosedOnZoneError (0.00s)
+=== RUN   TestOfficialReaderMethodSetIsExactlyTheReads
+--- PASS: TestOfficialReaderMethodSetIsExactlyTheReads (0.00s)
+=== RUN   TestOfficialTrapMirrorsEveryForbiddenMethod
+--- PASS: TestOfficialTrapMirrorsEveryForbiddenMethod (0.00s)
+=== RUN   TestOfficialEntryPointsNeverCallOrderMethods
+--- PASS: TestOfficialEntryPointsNeverCallOrderMethods (0.03s)
+=== RUN   TestOfficialClosureHasNoForbiddenPackages
+    static_official_test.go:135: 폐포의 저장소 내부 패키지 14개: [internal/settingmeta internal/exitpolicy internal/version internal/config internal/app/paths internal/domain internal/clock internal/accountbudget internal/orderintent internal/redact internal/orderlineage internal/trading internal/official tools/a233-lane-paper-compare]
+--- PASS: TestOfficialClosureHasNoForbiddenPackages (0.03s)
+=== RUN   TestOfficialNoOrderMethodNamedInSource
+--- PASS: TestOfficialNoOrderMethodNamedInSource (0.00s)
+=== RUN   TestOfficialForbiddenListCoversEveryWriteMethod
+    static_official_test.go:275: 공개 쓰기 메서드 7개: [CancelConditionalOrder CancelOrder CreateConditionalOrder ModifyConditionalOrder ModifyConditionalOrderRef ModifyOrder PlaceOrder] (쓰기 원시 포함 전체 11개)
+--- PASS: TestOfficialForbiddenListCoversEveryWriteMethod (0.00s)
+=== RUN   TestOfficialOrderPackagesSymbolWhitelist
+    static_official_test.go:352: 타입 검사 2772 식 · 소요 104ms
+--- PASS: TestOfficialOrderPackagesSymbolWhitelist (0.10s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.173s
+rc=0

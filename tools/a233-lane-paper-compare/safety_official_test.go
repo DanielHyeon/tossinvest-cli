@@ -170,17 +170,17 @@ var officialEntryPoints = []struct {
 		_, _ = a.Minute(ctx, req)
 	}},
 	{"daily-stock", func(ctx context.Context, a *officialAdapter) {
-		_, _ = a.Daily(ctx, officialDailyRequest{Symbol: "ONEQ", Want: 250, MaxPages: 3})
+		_, _ = a.Daily(ctx, officialDailyRequest{Market: "US", AsOf: officialTestAsOf, Symbol: "ONEQ", Want: 250, MaxPages: 3})
 	}},
 	{"daily-index", func(ctx context.Context, a *officialAdapter) {
-		_, _ = a.Daily(ctx, officialDailyRequest{Index: true, Symbol: "KOSPI", Want: 250, MaxPages: 3})
+		_, _ = a.Daily(ctx, officialDailyRequest{Index: true, Market: "KR", AsOf: officialTestAsOf, Symbol: "KOSPI", Want: 250, MaxPages: 3})
 	}},
 	{"calendar", func(ctx context.Context, a *officialAdapter) { _, _ = a.Calendar(ctx, "KR", "2026-12-04") }},
 	{"calendar-closed", func(ctx context.Context, a *officialAdapter) { _, _ = a.Calendar(ctx, "KR", "2026-12-25") }},
 	{"page-cap", func(ctx context.Context, a *officialAdapter) { _, _ = a.Minute(ctx, officialKRRequest("005930", 1)) }},
 	{"error-path", func(ctx context.Context, a *officialAdapter) { _, _ = a.Minute(ctx, officialKRRequest("000660", 3)) }}, // fixture 에 없는 종목 → 404
 	{"call-cap", func(ctx context.Context, a *officialAdapter) {
-		for i := 0; i < 20; i++ { // 상한(아래 maxCalls)을 넘길 만큼 부름
+		for i := 0; i < 20; i++ { // 상한(아래 시도 상한)을 넘길 만큼 부름
 			_, _ = a.Calendar(ctx, "KR", "2026-12-04")
 		}
 	}},
@@ -199,13 +199,18 @@ func TestOfficialEntryPointsNeverCallOrderMethods(t *testing.T) {
 	a, trap := officialTestAdapter(t, f, 25)
 	ctx := context.Background()
 	for _, ep := range officialEntryPoints {
+		before := f.hitCount()
 		ep.run(ctx, a)
 		if got := trap.orderCalls(); len(got) != 0 {
 			t.Fatalf("진입점 %s 가 주문 메서드를 부름: %v", ep.name, got)
 		}
+		// 진입점마다 서버에 닿아야 「주문 0」 이 그 진입점을 잰 것임 — 합계만 보면 call-cap 행이 빈 행을 가림.
+		if f.hitCount() == before {
+			t.Fatalf("진입점 %s 가 서버에 한 번도 닿지 않음 — 이 행의 주문 0 은 아무것도 안 잼", ep.name)
+		}
 	}
 	// 표본이 비면 「0 번 불림」 은 아무것도 안 잰 것 — 모든 진입점이 실제로 서버에 닿았고 상한까지 갔는지 확인.
-	if a.calls != 25 || f.hitCount() != 25 {
-		t.Fatalf("호출 어댑터 %d · 서버 %d, want 상한 25 까지 소진", a.calls, f.hitCount())
+	if a.Attempts() != 25 || f.hitCount() != 25 {
+		t.Fatalf("호출 어댑터 %d · 서버 %d, want 상한 25 까지 소진", a.Attempts(), f.hitCount())
 	}
 }

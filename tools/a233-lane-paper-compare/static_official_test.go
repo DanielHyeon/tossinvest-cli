@@ -373,7 +373,12 @@ func officialWatchedTypeNames(t types.Type, seen map[types.Type]bool) []string {
 		}
 		return out
 	case *types.Alias:
-		return officialWatchedTypeNames(types.Unalias(tt), seen)
+		// trading.MutationResult 는 domain.MutationResult 의 별칭임 — 별칭 자신의 패키지를 먼저 봐야 trading 참조가 보임.
+		var out []string
+		if obj := tt.Obj(); obj.Pkg() != nil && officialWatchedPackages[obj.Pkg().Path()] {
+			out = append(out, obj.Pkg().Name()+"."+obj.Name())
+		}
+		return append(out, officialWatchedTypeNames(types.Unalias(tt), seen)...)
 	case *types.Pointer:
 		return officialWatchedTypeNames(tt.Elem(), seen)
 	case *types.Slice:

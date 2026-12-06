@@ -1,0 +1,55 @@
+# a233 로트 3 리뷰 2 RED — Manager 후속 지시(2026-12-07). worktree /home/daniel/tossos-work/a233-lot3 HEAD 4e78fdbb5 + 미커밋(GREEN 1차 + 이번 시험·스텁: 요청 필드 Market·AsOf, 결과 LatestDate, 사유 상수 3, Attempts() 는 아직 논리 호출 수), 2026-12-07 06:23:32 KST
+# 길이 0 창 행(KR·US 2026-12-10)은 생존 변이를 죽이는 보강이라 지금 코드에서도 통과함 — RED 대상 아님(TestOfficialCalendar 의 실패는 현지 날짜 행 때문).
+# 명령: rtk proxy go test -count=1 -v -run '^(TestOfficialCalendar$|TestOfficialMinuteNeedsABarInsideTheSession|TestOfficialDaily(AsOf|DateIsMarketLocal|RejectsBad)|TestOfficialOpenRefusesEngineDefaultConfigDir|TestOfficialCallCapCountsHTTPAttempts|TestOfficialCanceledContextReturnsError)' ./tools/a233-lane-paper-compare/...
+=== RUN   TestOfficialMinuteNeedsABarInsideTheSession
+=== RUN   TestOfficialMinuteNeedsABarInsideTheSession/index=false
+    official_review2_test.go:43: 전날 봉만 = ok/ bars=200, want undecidable/no_session_bars 봉 없음
+=== RUN   TestOfficialMinuteNeedsABarInsideTheSession/index=true
+    official_review2_test.go:43: 전날 봉만 = ok/ bars=200, want undecidable/no_session_bars 봉 없음
+--- FAIL: TestOfficialMinuteNeedsABarInsideTheSession (0.01s)
+    --- FAIL: TestOfficialMinuteNeedsABarInsideTheSession/index=false (0.01s)
+    --- FAIL: TestOfficialMinuteNeedsABarInsideTheSession/index=true (0.00s)
+=== RUN   TestOfficialDailyAsOfCutoffIsByteIdentical
+    official_review2_test.go:59: n=302 결과 = ok/ bars=250 latest="" err=<nil>, want ok 250봉 latest 2025-10-27
+--- FAIL: TestOfficialDailyAsOfCutoffIsByteIdentical (0.00s)
+=== RUN   TestOfficialDailyDateIsMarketLocal
+=== RUN   TestOfficialDailyDateIsMarketLocal/US_+09:00_14:00_봉은_ET_그날
+    official_review2_test.go:114: 결과 = ok/ latest="" bars=1, want ok/ latest="2026-12-04" bars=1
+=== RUN   TestOfficialDailyDateIsMarketLocal/US_날짜는_ET_로_자름
+    official_review2_test.go:114: 결과 = ok/ latest="" bars=3, want ok/ latest="2026-12-04" bars=2
+=== RUN   TestOfficialDailyDateIsMarketLocal/KR_지수는_KST_로_자름
+    official_review2_test.go:114: 결과 = ok/ latest="" bars=2, want ok/ latest="2026-12-04" bars=1
+=== RUN   TestOfficialDailyDateIsMarketLocal/AsOf_이전_봉이_없으면_판정_불가
+    official_review2_test.go:114: 결과 = ok/ latest="" bars=1, want undecidable/no_bars_as_of latest="" bars=0
+--- FAIL: TestOfficialDailyDateIsMarketLocal (0.00s)
+    --- FAIL: TestOfficialDailyDateIsMarketLocal/US_+09:00_14:00_봉은_ET_그날 (0.00s)
+    --- FAIL: TestOfficialDailyDateIsMarketLocal/US_날짜는_ET_로_자름 (0.00s)
+    --- FAIL: TestOfficialDailyDateIsMarketLocal/KR_지수는_KST_로_자름 (0.00s)
+    --- FAIL: TestOfficialDailyDateIsMarketLocal/AsOf_이전_봉이_없으면_판정_불가 (0.00s)
+=== RUN   TestOfficialDailyRejectsBadAsOfOrMarket
+    official_review2_test.go:133: 요청 {Index:false Market:US Symbol:ONEQ AsOf: Want:1 MaxPages:1} 를 받아들임: {Status:unconfirmed Reason:official_api_404 Bars:[] Pages:0 HistoryEnd:false LatestDate:}
+--- FAIL: TestOfficialDailyRejectsBadAsOfOrMarket (0.00s)
+=== RUN   TestOfficialOpenRefusesEngineDefaultConfigDir
+    official_review2_test.go:187: 그대로(/tmp/TestOfficialOpenRefusesEngineDefaultConfigDir106998649/001/tossctl): 엔진 기본 디렉터리를 받아들임
+    official_review2_test.go:187: 끝 슬래시(/tmp/TestOfficialOpenRefusesEngineDefaultConfigDir106998649/001/tossctl/): 엔진 기본 디렉터리를 받아들임
+    official_review2_test.go:187: 점 경로(/tmp/TestOfficialOpenRefusesEngineDefaultConfigDir106998649/001/tossctl/./): 엔진 기본 디렉터리를 받아들임
+    official_review2_test.go:187: 심링크(/tmp/TestOfficialOpenRefusesEngineDefaultConfigDir106998649/004/engine-link): 엔진 기본 디렉터리를 받아들임
+    official_review2_test.go:187: 상대 경로(../../../../../../tmp/TestOfficialOpenRefusesEngineDefaultConfigDir106998649/001/tossctl): 엔진 기본 디렉터리를 받아들임
+--- FAIL: TestOfficialOpenRefusesEngineDefaultConfigDir (0.00s)
+=== RUN   TestOfficialCallCapCountsHTTPAttempts
+    official_review2_test.go:232: 시도 어댑터 1 · GET 2 · POST 1, want 2·2·1
+--- FAIL: TestOfficialCallCapCountsHTTPAttempts (0.00s)
+=== RUN   TestOfficialCanceledContextReturnsError
+    official_review2_test.go:276: minute-stock: status="unconfirmed" err=<nil>, want 오류 context.Canceled · 빈 결과
+    official_review2_test.go:276: minute-index: status="unconfirmed" err=<nil>, want 오류 context.Canceled · 빈 결과
+    official_review2_test.go:276: daily-stock: status="unconfirmed" err=<nil>, want 오류 context.Canceled · 빈 결과
+    official_review2_test.go:276: daily-index: status="unconfirmed" err=<nil>, want 오류 context.Canceled · 빈 결과
+    official_review2_test.go:276: calendar: status="unconfirmed" err=<nil>, want 오류 context.Canceled · 빈 결과
+--- FAIL: TestOfficialCanceledContextReturnsError (0.00s)
+=== RUN   TestOfficialCalendar
+    official_test.go:607: KR 2026-12-11 = {Status:ok Reason: Day:{Date:2026-12-11 RegularStart:2026-12-12 09:00:00 +0900 KST RegularEnd:2026-12-12 15:30:00 +0900 KST PreviousBusinessDay: NextBusinessDay:}}, want undecidable/regular_market_off_date 이고 기본 창으로 채우지 않음
+--- FAIL: TestOfficialCalendar (0.00s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.025s
+FAIL
+rc=1

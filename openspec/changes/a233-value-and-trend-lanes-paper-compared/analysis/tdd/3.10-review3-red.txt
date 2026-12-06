@@ -1,0 +1,56 @@
+# a233 3.10 review3 RED — 2026-12-07T06:38:23+09:00 HEAD 4e78fdbb5
+# 시험: official_review3_test.go 신규 + official_test.go Backfill 쪽 크기 기대 200,200
+# 대상: 수리 전 논리(쪽 크기 = 남은 개수 · 자르기 없음 · 걸쇠 없음 · APIError 401 = official_api_401)에
+#       컴파일용 스텁만(사유 상수 official_auth/official_auth_stopped · authStopped 필드 · AuthStopped() 는 늘 거짓)
+# 명령: rtk proxy go test -count=1 -v -run 'Review3|WindowEndingNextDay|FullPageReachesStale|KeepsNewestWant|AuthFailureLatches|RateLimitAndServerError|APIError401|DailyBackfill|DailyAsOfCutoff' ./tools/a233-lane-paper-compare/
+=== RUN   TestOfficialDailyAsOfCutoffIsByteIdentical
+--- PASS: TestOfficialDailyAsOfCutoffIsByteIdentical (0.01s)
+=== RUN   TestOfficialCalendarWindowEndingNextDayIsOffDate
+--- PASS: TestOfficialCalendarWindowEndingNextDayIsOffDate (0.00s)
+=== RUN   TestOfficialDailyFullPageReachesStaleAsOfInOnePage
+    official_review3_test.go:48: 결과 = undecidable/page_cap pages=3 요청 3 bars=0 latest="" end=false, want ok 1쪽 1요청 그날 1봉(2025-10-24)
+--- FAIL: TestOfficialDailyFullPageReachesStaleAsOfInOnePage (0.00s)
+=== RUN   TestOfficialDailyKeepsNewestWant
+--- PASS: TestOfficialDailyKeepsNewestWant (0.00s)
+=== RUN   TestOfficialAuthFailureLatches
+=== RUN   TestOfficialAuthFailureLatches/토큰_교환_실패
+    official_review3_test.go:177: 첫 호출 = unconfirmed/official_auth GET 0 POST 1 걸쇠 false, want unconfirmed/official_auth GET 0 POST 1 걸쇠 참
+=== RUN   TestOfficialAuthFailureLatches/GET_401
+    official_review3_test.go:177: 첫 호출 = unconfirmed/official_auth GET 2 POST 1 걸쇠 false, want unconfirmed/official_auth GET 2 POST 1 걸쇠 참
+--- FAIL: TestOfficialAuthFailureLatches (0.00s)
+    --- FAIL: TestOfficialAuthFailureLatches/토큰_교환_실패 (0.00s)
+    --- FAIL: TestOfficialAuthFailureLatches/GET_401 (0.00s)
+=== RUN   TestOfficialRateLimitAndServerErrorDoNotLatch
+=== RUN   TestOfficialRateLimitAndServerErrorDoNotLatch/Too_Many_Requests
+=== RUN   TestOfficialRateLimitAndServerErrorDoNotLatch/Internal_Server_Error
+=== RUN   TestOfficialRateLimitAndServerErrorDoNotLatch/Bad_Gateway
+--- PASS: TestOfficialRateLimitAndServerErrorDoNotLatch (0.00s)
+    --- PASS: TestOfficialRateLimitAndServerErrorDoNotLatch/Too_Many_Requests (0.00s)
+    --- PASS: TestOfficialRateLimitAndServerErrorDoNotLatch/Internal_Server_Error (0.00s)
+    --- PASS: TestOfficialRateLimitAndServerErrorDoNotLatch/Bad_Gateway (0.00s)
+=== RUN   TestOfficialErrorOutcomeAPIError401IsAuth
+    official_review3_test.go:221: APIError 401 = unconfirmed/official_api_401, want unconfirmed/official_auth
+--- FAIL: TestOfficialErrorOutcomeAPIError401IsAuth (0.00s)
+=== RUN   TestOfficialDailyBackfill
+=== RUN   TestOfficialDailyBackfill/ONEQ
+    official_test.go:473: 쪽 크기 200,50 want 200,200(늘 최대 크기)
+=== RUN   TestOfficialDailyBackfill/KOSPI
+    official_test.go:473: 쪽 크기 200,50 want 200,200(늘 최대 크기)
+=== RUN   TestOfficialDailyBackfill/평소_1봉은_1쪽
+=== RUN   TestOfficialDailyBackfill/쪽_상한
+=== RUN   TestOfficialDailyBackfill/이력_끝(120봉)
+--- FAIL: TestOfficialDailyBackfill (0.01s)
+    --- FAIL: TestOfficialDailyBackfill/ONEQ (0.00s)
+    --- FAIL: TestOfficialDailyBackfill/KOSPI (0.00s)
+    --- PASS: TestOfficialDailyBackfill/평소_1봉은_1쪽 (0.00s)
+    --- PASS: TestOfficialDailyBackfill/쪽_상한 (0.00s)
+    --- PASS: TestOfficialDailyBackfill/이력_끝(120봉) (0.00s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.036s
+FAIL
+# rc=1
+# 판독: FAIL 4 = 수리 대상(일봉 쪽 크기 1 로 3쪽 소모 → page_cap / Backfill 쪽 크기 200,50 / 걸쇠 없음 / APIError 401 분류).
+# 수리 전에도 PASS 인 셋은 의도: WindowEndingNextDay 는 끝 조건 삭제 변이를 죽이는 행(조건은 이미 있음),
+# KeepsNewestWant 는 수리 뒤 「자르기」 를 고정(수리 전엔 남은 개수만 받아 자를 것이 없음),
+# RateLimitAndServerErrorDoNotLatch 는 걸쇠 과잉(429·5xx)을 막는 음성 대조 — 셋 다 변이로 실효를 잼(3.11-mutations.txt).
+# 순서 공개: 구현을 먼저 적은 뒤, 수리 전 논리를 제자리에 복원해 이 RED 를 냈고 GREEN 파일(sha256 a0c6a94a…)로 되돌림.

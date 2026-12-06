@@ -238,6 +238,9 @@ func officialTestAdapter(t *testing.T, f *officialFixture, maxCalls int) (*offic
 	return newOfficialAdapter(trap, maxCalls), trap
 }
 
+// officialTestAsOf 는 일봉 시험의 기준 날짜임 — 기본 fixture 일봉(2025-01-01 부터 300개)이 전부 이 날짜 이전이라 모두 남음.
+const officialTestAsOf = "2026-12-04"
+
 func officialKR(day string, hh, mm int) time.Time {
 	d, _ := time.ParseInLocation("2006-01-02", day, officialTestKST)
 	return d.Add(time.Duration(hh)*time.Hour + time.Duration(mm)*time.Minute)
@@ -285,8 +288,8 @@ func TestOfficialMinuteReachesOpenInTwoPages(t *testing.T) {
 	if got.Status != officialStatusOK || got.Reason != "" || got.Pages != 2 {
 		t.Fatalf("결과 = %s/%s pages=%d, want ok pages=2", got.Status, got.Reason, got.Pages)
 	}
-	if n := f.hitCount(); n != 2 || a.calls != 2 {
-		t.Fatalf("호출 수 서버 %d · 어댑터 %d, want 2·2", n, a.calls)
+	if n := f.hitCount(); n != 2 || a.Attempts() != 2 {
+		t.Fatalf("호출 수 서버 %d · 어댑터 %d, want 2·2", n, a.Attempts())
 	}
 	if b := f.hit(0).Query().Get("before"); b != "2026-12-04T15:32:00+09:00" {
 		t.Fatalf("첫 before = %q, want 마지막 정규장 이름표 다음 분 2026-12-04T15:32:00+09:00", b)
@@ -437,7 +440,7 @@ func TestOfficialMinuteZeroVolumeOpenBarCountsAsReached(t *testing.T) {
 	}
 }
 
-// 일봉 백필: 250봉에 닿을 때까지 200 + 50 두 쪽, 평소(1봉)는 한 쪽. 종목은 /candles 1d(adjusted=true), 지수는 market-indicators.
+// 일봉 백필: 250봉에 닿을 때까지 200 + 200 두 쪽(늘 최대 크기)에서 가장 새 250봉, 평소(1봉)는 한 쪽. 종목은 /candles 1d(adjusted=true), 지수는 market-indicators.
 func TestOfficialDailyBackfill(t *testing.T) {
 	first := time.Date(2025, 1, 1, 14, 0, 0, 0, officialTestKST)
 	for _, tc := range []struct {
@@ -455,15 +458,19 @@ func TestOfficialDailyBackfill(t *testing.T) {
 			s := officialDailySeries(cur, first, 300)
 			f.series[tc.key] = s
 			a, _ := officialTestAdapter(t, f, 10)
-			got, err := a.Daily(context.Background(), officialDailyRequest{Index: tc.index, Symbol: tc.sym, Want: 250, MaxPages: 3})
+			mkt := "US"
+			if tc.index {
+				mkt = "KR"
+			}
+			got, err := a.Daily(context.Background(), officialDailyRequest{Index: tc.index, Market: mkt, AsOf: officialTestAsOf, Symbol: tc.sym, Want: 250, MaxPages: 3})
 			if err != nil {
 				t.Fatal(err)
 			}
 			if got.Status != officialStatusOK || got.Pages != 2 || len(got.Bars) != 250 || got.HistoryEnd {
 				t.Fatalf("결과 = %s/%s pages=%d bars=%d end=%v, want ok 2쪽 250봉", got.Status, got.Reason, got.Pages, len(got.Bars), got.HistoryEnd)
 			}
-			if c0, c1 := f.hit(0).Query().Get("count"), f.hit(1).Query().Get("count"); c0 != "200" || c1 != "50" {
-				t.Fatalf("쪽 크기 %s,%s want 200,50", c0, c1)
+			if c0, c1 := f.hit(0).Query().Get("count"), f.hit(1).Query().Get("count"); c0 != "200" || c1 != "200" {
+				t.Fatalf("쪽 크기 %s,%s want 200,200(늘 최대 크기)", c0, c1)
 			}
 			if !tc.index {
 				if q := f.hit(0).Query(); q.Get("adjusted") != "true" || q.Get("interval") != "1d" {
@@ -486,7 +493,7 @@ func TestOfficialDailyBackfill(t *testing.T) {
 		f := newOfficialFixture(t)
 		f.series[officialStockKey("ONEQ", "1d")] = officialDailySeries("USD", first, 300)
 		a, _ := officialTestAdapter(t, f, 10)
-		got, err := a.Daily(context.Background(), officialDailyRequest{Symbol: "ONEQ", Want: 1, MaxPages: 3})
+		got, err := a.Daily(context.Background(), officialDailyRequest{Market: "US", AsOf: officialTestAsOf, Symbol: "ONEQ", Want: 1, MaxPages: 3})
 		if err != nil || got.Status != officialStatusOK || len(got.Bars) != 1 || f.hitCount() != 1 {
 			t.Fatalf("결과 = %+v err=%v 요청 %d, want ok 1봉 1요청", got, err, f.hitCount())
 		}
@@ -495,7 +502,7 @@ func TestOfficialDailyBackfill(t *testing.T) {
 		f := newOfficialFixture(t)
 		f.series[officialStockKey("ONEQ", "1d")] = officialDailySeries("USD", first, 300)
 		a, _ := officialTestAdapter(t, f, 10)
-		got, err := a.Daily(context.Background(), officialDailyRequest{Symbol: "ONEQ", Want: 250, MaxPages: 1})
+		got, err := a.Daily(context.Background(), officialDailyRequest{Market: "US", AsOf: officialTestAsOf, Symbol: "ONEQ", Want: 250, MaxPages: 1})
 		if err != nil || got.Status != officialStatusUndecidable || got.Reason != officialReasonPageCap || got.Bars != nil {
 			t.Fatalf("결과 = %+v err=%v, want undecidable/page_cap 봉 없음", got, err)
 		}
@@ -504,7 +511,7 @@ func TestOfficialDailyBackfill(t *testing.T) {
 		f := newOfficialFixture(t)
 		f.series[officialStockKey("ONEQ", "1d")] = officialDailySeries("USD", first, 120)
 		a, _ := officialTestAdapter(t, f, 10)
-		got, err := a.Daily(context.Background(), officialDailyRequest{Symbol: "ONEQ", Want: 250, MaxPages: 3})
+		got, err := a.Daily(context.Background(), officialDailyRequest{Market: "US", AsOf: officialTestAsOf, Symbol: "ONEQ", Want: 250, MaxPages: 3})
 		if err != nil || got.Status != officialStatusOK || !got.HistoryEnd || len(got.Bars) != 120 || f.hitCount() != 1 {
 			t.Fatalf("결과 = %s/%s end=%v bars=%d 요청 %d err=%v, want ok 이력끝 120봉 1요청", got.Status, got.Reason, got.HistoryEnd, len(got.Bars), f.hitCount(), err)
 		}
@@ -519,15 +526,28 @@ func TestOfficialDailyBarsKeepsTimestampAndClose(t *testing.T) {
 	}
 }
 
+// KR 정규장은 today.integrated.regularMarket, US 는 today.regularMarket 에 있음(OpenAPI KrMarketDay·UsMarketDay 스키마,
+// internal/scheduler/calendar.go adaptCalendarDay 와 같은 갈래). 반대쪽 자리에 있는 창은 그 나라의 창이 아님.
 const (
 	officialCalendarKROpen = `{"previousBusinessDay":{"date":"2026-12-03"},
-		"today":{"date":"2026-12-04","regularMarket":{"startTime":"2026-12-04T09:00:00+09:00","endTime":"2026-12-04T15:30:00+09:00"}},
+		"today":{"date":"2026-12-04","integrated":{"regularMarket":{"startTime":"2026-12-04T09:00:00+09:00","endTime":"2026-12-04T15:30:00+09:00"}}},
 		"nextBusinessDay":{"date":"2026-12-07"}}`
 	officialCalendarKRShifted = `{"previousBusinessDay":{"date":"2026-12-04"},
-		"today":{"date":"2026-12-07","regularMarket":{"startTime":"2026-12-07T09:00:00+09:00","endTime":"2026-12-07T15:30:00+09:00"}},
+		"today":{"date":"2026-12-07","integrated":{"regularMarket":{"startTime":"2026-12-07T09:00:00+09:00","endTime":"2026-12-07T15:30:00+09:00"}}},
 		"nextBusinessDay":{"date":"2026-12-08"}}`
-	officialCalendarKRNull     = `{"previousBusinessDay":{"date":"2026-12-24"},"today":{"date":"2026-12-25","regularMarket":null},"nextBusinessDay":{"date":"2026-12-28"}}`
-	officialCalendarKRInverted = `{"today":{"date":"2026-12-04","regularMarket":{"startTime":"2026-12-04T15:30:00+09:00","endTime":"2026-12-04T09:00:00+09:00"}}}`
+	officialCalendarKRNull         = `{"previousBusinessDay":{"date":"2026-12-24"},"today":{"date":"2026-12-25","integrated":null},"nextBusinessDay":{"date":"2026-12-28"}}`
+	officialCalendarKRTopLevelOnly = `{"today":{"date":"2026-12-03","regularMarket":{"startTime":"2026-12-03T09:00:00+09:00","endTime":"2026-12-03T15:30:00+09:00"}}}`
+	officialCalendarUSOpen         = `{"previousBusinessDay":{"date":"2026-12-07"},
+		"today":{"date":"2026-12-08","regularMarket":{"startTime":"2026-12-08T09:30:00-05:00","endTime":"2026-12-08T16:00:00-05:00"}},
+		"nextBusinessDay":{"date":"2026-12-09"}}`
+	officialCalendarUSIntegratedOnly = `{"today":{"date":"2026-12-09","integrated":{"regularMarket":{"startTime":"2026-12-09T09:30:00-05:00","endTime":"2026-12-09T16:00:00-05:00"}}}}`
+	officialCalendarUSInverted       = `{"today":{"date":"2026-12-04","regularMarket":{"startTime":"2026-12-04T16:00:00-05:00","endTime":"2026-12-04T09:30:00-05:00"}}}`
+	// 길이 0 창(끝 == 시작) — 뒤집힌 창과 같이 판정 불가.
+	officialCalendarKRZero = `{"today":{"date":"2026-12-10","integrated":{"regularMarket":{"startTime":"2026-12-10T09:00:00+09:00","endTime":"2026-12-10T09:00:00+09:00"}}}}`
+	officialCalendarUSZero = `{"today":{"date":"2026-12-10","regularMarket":{"startTime":"2026-12-10T09:30:00-05:00","endTime":"2026-12-10T09:30:00-05:00"}}}`
+	// 창이 그 시장 현지 날짜 밖 — KR 은 다음 날 창, US 는 +09:00 표기로는 요청 날짜지만 ET 로는 전날 저녁에 시작함.
+	officialCalendarKROffDate = `{"today":{"date":"2026-12-11","integrated":{"regularMarket":{"startTime":"2026-12-12T09:00:00+09:00","endTime":"2026-12-12T15:30:00+09:00"}}}}`
+	officialCalendarUSOffDate = `{"today":{"date":"2026-12-11","regularMarket":{"startTime":"2026-12-11T09:30:00+09:00","endTime":"2026-12-11T16:00:00+09:00"}}}`
 )
 
 func TestOfficialCalendar(t *testing.T) {
@@ -535,8 +555,15 @@ func TestOfficialCalendar(t *testing.T) {
 	f.calendar["KR|2026-12-04"] = officialCalendarKROpen
 	f.calendar["KR|2026-12-05"] = officialCalendarKRShifted
 	f.calendar["KR|2026-12-25"] = officialCalendarKRNull
-	f.calendar["US|2026-12-04"] = officialCalendarKRInverted
-	a, _ := officialTestAdapter(t, f, 10)
+	f.calendar["KR|2026-12-03"] = officialCalendarKRTopLevelOnly
+	f.calendar["US|2026-12-08"] = officialCalendarUSOpen
+	f.calendar["US|2026-12-09"] = officialCalendarUSIntegratedOnly
+	f.calendar["US|2026-12-04"] = officialCalendarUSInverted
+	f.calendar["KR|2026-12-10"] = officialCalendarKRZero
+	f.calendar["US|2026-12-10"] = officialCalendarUSZero
+	f.calendar["KR|2026-12-11"] = officialCalendarKROffDate
+	f.calendar["US|2026-12-11"] = officialCalendarUSOffDate
+	a, _ := officialTestAdapter(t, f, 20)
 	ctx := context.Background()
 
 	got, err := a.Calendar(ctx, "KR", "2026-12-04")
@@ -549,10 +576,28 @@ func TestOfficialCalendar(t *testing.T) {
 		!got.Day.RegularEnd.Equal(want.RegularEnd) || got.Day.PreviousBusinessDay != want.PreviousBusinessDay || got.Day.NextBusinessDay != want.NextBusinessDay {
 		t.Fatalf("정상일 = %+v, want ok %+v", got, want)
 	}
+	us, err := a.Calendar(ctx, "US", "2026-12-08")
+	if err != nil {
+		t.Fatal(err)
+	}
+	et, err := time.LoadLocation("America/New_York")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if us.Status != officialStatusOK || !us.Day.RegularStart.Equal(time.Date(2026, 12, 8, 9, 30, 0, 0, et)) ||
+		!us.Day.RegularEnd.Equal(time.Date(2026, 12, 8, 16, 0, 0, 0, et)) {
+		t.Fatalf("US 정상일 = %+v, want ok 09:30~16:00 ET", us)
+	}
 	for _, tc := range []struct{ country, date, status, reason string }{
 		{"KR", "2026-12-05", officialStatusClosed, officialReasonDateMismatch},
 		{"KR", "2026-12-25", officialStatusUndecidable, officialReasonRegularMissing},
+		{"KR", "2026-12-03", officialStatusUndecidable, officialReasonRegularMissing}, // KR 인데 US 자리에만 창 — 받아들이면 안 됨
+		{"US", "2026-12-09", officialStatusUndecidable, officialReasonRegularMissing}, // US 인데 KR 자리에만 창
 		{"US", "2026-12-04", officialStatusUndecidable, officialReasonRegularInvalid},
+		{"KR", "2026-12-10", officialStatusUndecidable, officialReasonRegularInvalid}, // 길이 0 창
+		{"US", "2026-12-10", officialStatusUndecidable, officialReasonRegularInvalid}, // 길이 0 창
+		{"KR", "2026-12-11", officialStatusUndecidable, officialReasonRegularOffDate},
+		{"US", "2026-12-11", officialStatusUndecidable, officialReasonRegularOffDate}, // KST 날짜로 보면 통과하는 창
 	} {
 		got, err := a.Calendar(ctx, tc.country, tc.date)
 		if err != nil {
@@ -568,8 +613,8 @@ func TestOfficialCalendar(t *testing.T) {
 	if _, err := a.Calendar(ctx, "KR", "2026-12-4"); err == nil {
 		t.Fatal("형식이 틀린 날짜를 받아들임")
 	}
-	if n := f.hitCount(); n != 4 || a.calls != 4 {
-		t.Fatalf("호출 서버 %d · 어댑터 %d, want 4·4(거절한 입력은 호출하지 않음)", n, a.calls)
+	if n := f.hitCount(); n != 11 || a.Attempts() != 11 {
+		t.Fatalf("호출 서버 %d · 어댑터 %d, want 11·11(거절한 입력은 호출하지 않음)", n, a.Attempts())
 	}
 }
 
@@ -584,7 +629,7 @@ func TestOfficialCallCapIsExact(t *testing.T) {
 		ctx := context.Background()
 		cal, _ := a.Calendar(ctx, "KR", "2026-12-04")
 		min1, _ := a.Minute(ctx, officialKRRequest("005930", 3))
-		day, _ := a.Daily(ctx, officialDailyRequest{Symbol: "ONEQ", Want: 1, MaxPages: 1})
+		day, _ := a.Daily(ctx, officialDailyRequest{Market: "US", AsOf: officialTestAsOf, Symbol: "ONEQ", Want: 1, MaxPages: 1})
 		cal2, _ := a.Calendar(ctx, "KR", "2026-12-04")
 		if cal.Status != officialStatusOK || min1.Status != officialStatusOK {
 			t.Fatalf("상한 안 호출 = %s, %s/%s, want ok", cal.Status, min1.Status, min1.Reason)
@@ -597,8 +642,8 @@ func TestOfficialCallCapIsExact(t *testing.T) {
 		if day.Bars != nil || !cal2.Day.RegularStart.IsZero() {
 			t.Fatal("상한 뒤 결과에 값이 채워짐")
 		}
-		if n := f.hitCount(); n != 3 || a.calls != 3 {
-			t.Fatalf("호출 서버 %d · 어댑터 %d, want 정확히 3·3", n, a.calls)
+		if n := f.hitCount(); n != 3 || a.Attempts() != 3 {
+			t.Fatalf("호출 서버 %d · 어댑터 %d, want 정확히 3·3", n, a.Attempts())
 		}
 	})
 	t.Run("쪽 사이에서 상한", func(t *testing.T) {
@@ -641,11 +686,11 @@ func TestOfficialErrorsCarryNoBodyURLOrSecret(t *testing.T) {
 			return r, r.Status, r.Reason
 		},
 		"daily-stock": func(a *officialAdapter) (any, string, string) {
-			r, _ := a.Daily(ctx, officialDailyRequest{Symbol: "ONEQ", Want: 5, MaxPages: 2})
+			r, _ := a.Daily(ctx, officialDailyRequest{Market: "US", AsOf: officialTestAsOf, Symbol: "ONEQ", Want: 5, MaxPages: 2})
 			return r, r.Status, r.Reason
 		},
 		"daily-index": func(a *officialAdapter) (any, string, string) {
-			r, _ := a.Daily(ctx, officialDailyRequest{Index: true, Symbol: "KOSPI", Want: 5, MaxPages: 2})
+			r, _ := a.Daily(ctx, officialDailyRequest{Index: true, Market: "KR", AsOf: officialTestAsOf, Symbol: "KOSPI", Want: 5, MaxPages: 2})
 			return r, r.Status, r.Reason
 		},
 		"calendar": func(a *officialAdapter) (any, string, string) {
@@ -679,6 +724,38 @@ func TestOfficialErrorsCarryNoBodyURLOrSecret(t *testing.T) {
 	}
 }
 
+// 원문 해석: 일봉·지수 봉은 AttemptTrace 본문을 다시 읽음 — 열쇠가 없거나 null 이 아닌 빈 커서면 판정 불가.
+// 가격이 숫자이거나 result 가 없으면 공식 클라이언트의 해석이 먼저 실패함(official_server) — 어느 쪽이든 봉은 넘기지 않음
+// (float 로 받아 문자열로 포맷한 값을 「원문」 이라 부르지 않음).
+func TestOfficialRawPageRejectsNonStringValues(t *testing.T) {
+	const ts = `"timestamp":"2026-12-04T00:00:00.000+09:00"`
+	cases := []struct{ name, body, status, reason string }{
+		{"숫자 가격", `{"result":{"candles":[{` + ts + `,"openPrice":1,"highPrice":"2","lowPrice":"1","closePrice":"1.5","volume":"9"}],"nextBefore":null}}`,
+			officialStatusUnconfirmed, "official_server"},
+		{"거래량 없음", `{"result":{"candles":[{` + ts + `,"openPrice":"1","highPrice":"2","lowPrice":"1","closePrice":"1.5"}],"nextBefore":null}}`,
+			officialStatusUndecidable, officialReasonBadPage},
+		{"빈 거래량", `{"result":{"candles":[{` + ts + `,"openPrice":"1","highPrice":"2","lowPrice":"1","closePrice":"1.5","volume":""}],"nextBefore":null}}`,
+			officialStatusUndecidable, officialReasonBadPage},
+		{"빈 커서", `{"result":{"candles":[{` + ts + `,"openPrice":"1","highPrice":"2","lowPrice":"1","closePrice":"1.5","volume":"9"}],"nextBefore":""}}`,
+			officialStatusUndecidable, officialReasonBadPage},
+		{"result 없음", `{"candles":[]}`, officialStatusUnconfirmed, "official_server"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			f := newOfficialFixture(t)
+			f.fail = func(w http.ResponseWriter, r *http.Request) bool { _, _ = w.Write([]byte(tc.body)); return true }
+			a, _ := officialTestAdapter(t, f, 10)
+			got, err := a.Daily(context.Background(), officialDailyRequest{Index: true, Market: "KR", AsOf: officialTestAsOf, Symbol: "KOSPI", Want: 5, MaxPages: 2})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got.Status != tc.status || got.Reason != tc.reason || got.Bars != nil {
+				t.Fatalf("결과 = %+v, want %s/%s 봉 없음", got, tc.status, tc.reason)
+			}
+		})
+	}
+}
+
 // 생성 경계: --config-dir 없음 · 토큰 캐시 없음 · 자격 없음은 거부(실호출 0 — 거부는 클라이언트 생성 전).
 func TestOfficialOpenRefuses(t *testing.T) {
 	if c, err := officialOpen(""); err == nil || c != nil {
@@ -700,5 +777,11 @@ func TestOfficialOpenRefuses(t *testing.T) {
 	}
 	if c, err := officialOpen(noCreds); err == nil || c != nil {
 		t.Fatalf("자격 파일 없는 디렉터리를 받아들임: %v", err)
+	}
+	// 환경변수 키는 무시함 — 엔진 키가 환경에 있어도 이 도구의 캐시에 섞이지 않아야 함(LoadCredentials 는 환경을 먼저 봄).
+	t.Setenv("TOSSCTL_OPENAPI_KEY", "env-k")
+	t.Setenv("TOSSCTL_OPENAPI_SECRET", "env-s")
+	if c, err := officialOpen(noCreds); err == nil || c != nil {
+		t.Fatalf("자격 파일이 없는데 환경변수 키로 열림: %v", err)
 	}
 }

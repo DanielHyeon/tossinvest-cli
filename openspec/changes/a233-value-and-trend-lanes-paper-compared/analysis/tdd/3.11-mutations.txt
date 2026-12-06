@@ -1,0 +1,699 @@
+# a233 로트 3 변이(tasks 3.11 C-5) — 2026-12-07 06:00:14 KST, worktree /home/daniel/tossos-work/a233-lot3, HEAD 4e78fdbb5(RED) + 미커밋 GREEN
+# 방법: 패키지 디렉터리를 tools/a233-lot3-mut-<pid>/ 로 복사한 사본에서만 변이 · 사본 패키지 전체 시험(go test -count=1 -v) · 원본 tree sha 전·후 대조 · 끝나면 사본 삭제.
+# 판정: rc=1 이고 --- FAIL 이 있으면 잡힘(CAUGHT). M0 은 무변이 대조군 — 사본에서 GREEN(rc=0)이어야 함(아래 "모든 시험 통과" 는 대조군에서는 기대값).
+# 각 변이 아래: 실패한 최상위 시험 이름, 그리고 실패한 시험(하위 포함)마다 첫 단언 문구(최대 8줄). panic 은 0건(있으면 '!! panic' 줄이 찍힘).
+# 요약: 변이 25개(Ma~Ms) 모두 잡힘, 살아남은 것 0. 대조군 M0 통과. 원본 sha 같음, 사본 삭제됨.
+# 주의: Mc2(reflect + 문자열 쪼개기)는 겹 1·2 가 못 보고 겹 3(가짜 reader 계수기)만 잡음 — 겹 1 의 한계 실측.
+
+## 하네스 원문(세션 scratchpad 에서 실행한 그대로)
+```bash
+#!/usr/bin/env bash
+# a233 로트 3 변이 하네스 — 원본 패키지를 tools/a233-lot3-mut-<pid>/ 사본으로 복사해 사본만 바꿈. 원본 sha 를 전·후 대조.
+set -euo pipefail
+REPO=/home/daniel/tossos-work/a233-lot3
+SRC=$REPO/tools/a233-lane-paper-compare
+MUTREL=tools/a233-lot3-mut-$$
+MUT=$REPO/$MUTREL
+LOG=$(mktemp -d)
+tree_sha() { (cd "$1" && find . -type f | LC_ALL=C sort | xargs sha256sum | sha256sum | cut -c1-16); }
+[ "$(git -C "$REPO" rev-parse --show-toplevel)" = "$REPO" ] || { echo "toplevel 불일치"; exit 2; }
+BEFORE=$(tree_sha "$SRC")
+echo "원본 tree sha(전) $BEFORE · 사본 $MUTREL · HEAD $(git -C "$REPO" rev-parse --short HEAD)"
+fresh() { rm -rf "$MUT"; cp -r "$SRC" "$MUT"; }
+# replace FILE OLD NEW — 정확히 한 번 나오는 문자열만 바꿈(0번·여러 번이면 하네스 중단 = 변이가 닿지 않음)
+replace() { python3 -I - "$MUT/$1" "$2" "$3" <<'PY'
+import sys
+p, old, new = sys.argv[1:4]
+s = open(p, encoding="utf-8").read()
+n = s.count(old)
+if n != 1:
+    sys.exit(f"변이 대상 문자열 {n}회: {old!r}")
+open(p, "w", encoding="utf-8").write(s.replace(old, new))
+PY
+}
+addfile() { printf '%s\n' "$2" > "$MUT/$1"; }
+runit() { # NAME — 사본 패키지 전체 시험, 실패 시험 이름과 각 실패의 첫 단언 줄을 출력
+  local name=$1 out="$LOG/$1.txt" rc=0
+  (cd "$REPO" && rtk proxy go test -count=1 -v "./$MUTREL/" >"$out" 2>&1) || rc=$?
+  echo "### $name rc=$rc"
+  if grep -q '^panic:' "$out"; then echo "  !! panic 있음"; grep -m3 '^panic:' "$out" | sed 's/^/  /'; fi
+  if [ $rc -eq 0 ]; then echo "  결과: 모든 시험 통과 (SURVIVED)"; return; fi
+  if ! grep -q -- '--- FAIL' "$out"; then echo "  빌드/기타 실패:"; head -15 "$out" | sed 's/^/  /'; return; fi
+  grep -E -- '^--- FAIL' "$out" | sed 's/ (.*//; s/^/  /'
+  grep -E -- '--- FAIL' "$out" | sed -E 's/.*--- FAIL: ([^ ]+).*/\1/' > "$out.fails" || true
+  awk -v F="$out.fails" 'BEGIN{while((getline l < F)>0) fail[l]=1} /^=== (RUN|CONT)/{t=$3} /_test\.go:[0-9]+: /{ if((t in fail) && !(t in seen)){seen[t]=1; sub(/^[ \t]+/,""); print "    [" t "] " $0} }' "$out" > "$out.msgs" || true
+  head -8 "$out.msgs"; n=$(wc -l < "$out.msgs"); [ "$n" -gt 8 ] && echo "    … 실패 문구 $n 줄 중 8 줄만 표시" || true
+}
+
+fresh; runit M0-무변이-대조군
+
+fresh; addfile mut_a.go 'package main
+import (
+	"context"
+	"github.com/JungHoonGhae/tossinvest-cli/internal/official"
+	"github.com/JungHoonGhae/tossinvest-cli/internal/orderintent"
+)
+func officialMutA(c *official.Client) { _, _ = c.PlaceOrder(context.Background(), orderintent.PlaceIntent{}) }'
+runit Ma-도구소스에-PlaceOrder-호출
+
+fresh; addfile mut_b.go 'package main
+import "github.com/JungHoonGhae/tossinvest-cli/internal/trading"
+var officialMutB trading.MutationResult'
+runit Mb1-trading-심볼-직접참조
+
+fresh; addfile mut_b2.go 'package main
+import (
+	"context"
+	"github.com/JungHoonGhae/tossinvest-cli/internal/official"
+)
+func officialMutB2(c *official.Client) string { r, _ := c.CancelOrder(context.Background(), "x"); return r.Status }'
+runit Mb2-trading-간접참조-import-없음
+
+fresh; replace official.go '	beforeAt := req.LastLabel.Add(time.Minute)
+' '	if o, ok := a.r.(interface {
+		CancelConditionalOrder(context.Context, string) error
+	}); ok {
+		_ = o.CancelConditionalOrder(ctx, "mut")
+	}
+	beforeAt := req.LastLabel.Add(time.Minute)
+'
+runit Mc1-어댑터가-타입단언으로-주문메서드-호출
+
+fresh; replace official.go '	"os"
+' '	"os"
+	"reflect"
+'
+replace official.go '	beforeAt := req.LastLabel.Add(time.Minute)
+' '	if m := reflect.ValueOf(a.r).MethodByName("Cancel" + "ConditionalOrder"); m.IsValid() {
+		m.Call([]reflect.Value{reflect.ValueOf(ctx), reflect.ValueOf("mut")})
+	}
+	beforeAt := req.LastLabel.Add(time.Minute)
+'
+runit Mc2-reflect-이름쪼개기로-주문메서드-호출
+
+fresh; replace static_official_test.go '"ModifyConditionalOrder", "ModifyConditionalOrderRef",' '"ModifyConditionalOrder",'
+runit Md-금지목록에서-이름하나-삭제
+
+fresh; replace markethours.go '15*time.Hour + 40*time.Minute' '16 * time.Hour'
+runit Me1-KR끝-1540을-1600으로
+
+fresh; replace markethours.go 'tod <= w.end' 'tod < w.end'
+runit Me2-끝-포함을-미포함으로
+
+fresh; replace markethours.go 'tod >= w.start' 'tod > w.start'
+runit Me3-시작-포함을-미포함으로
+
+fresh; replace markethours.go '		if local.Weekday() == time.Saturday || local.Weekday() == time.Sunday {
+			continue
+		}
+' ''
+runit Me4-주말-건너뛰기-삭제
+
+fresh; replace markethours.go '		if err != nil {
+			return true
+		}' '		if err != nil {
+			continue
+		}'
+runit Me5-시간대-실패-fail-open
+
+fresh; replace official.go 'if !merged.oldest.After(req.FirstLabel) {' 'if true {'
+runit Mf-도달증명-항상-참
+
+fresh; replace official.go '	if a.calls >= a.maxCalls {' '	if false {'
+runit Mg-호출상한-검사-삭제
+
+fresh; replace static_official_test.go '"internal/execgw", "internal/journal",' '"internal/execgw", "internal/trading", "internal/journal",'
+runit Mh-폐포금지목록에-trading-재추가-양성대조
+
+fresh; replace official.go '"official_api_" + strconv.Itoa(apiErr.Code)' '"official_api_" + apiErr.Error()'
+runit Mi-오류-본문을-사유에-실음
+
+fresh; replace official.go '			if prev.bar != b {' '			if false {'
+runit Mj-중복-값-충돌-무시
+
+fresh; replace official.go '	if resp.Today.Date != date {' '	if false {'
+runit Mk-달력-날짜불일치-무시
+
+fresh; replace official.go '	beforeAt := req.LastLabel.Add(time.Minute)' '	beforeAt := req.LastLabel'
+runit Ml-before를-마지막이름표로
+
+fresh; replace official.go '		return officialMinuteResult{Status: status, Reason: reason, Pages: res.Pages}, nil' '		return officialMinuteResult{Status: status, Reason: reason, Pages: res.Pages, Bars: merged.sorted()}, nil'
+runit Mm-판정불가에-일부봉-반환
+
+fresh; replace official.go 'err != nil || !fi.Mode().IsRegular()' 'false && (err != nil || !fi.Mode().IsRegular())'
+runit Mn-토큰캐시-없음-거부-삭제
+
+fresh; replace official.go 'officialDailyAdjusted = true' 'officialDailyAdjusted = false'
+runit Mo-일봉-adjusted-false
+
+fresh; replace official.go 'count := min(officialPageSize, req.Want-len(merged.byAt))' 'count := officialPageSize'
+runit Mp-일봉-쪽크기-남은개수-무시
+
+fresh; replace official.go '			if f == nil || *f == "" {' '			if f == nil {'
+runit Mq-빈-문자열-값-허용
+
+fresh; replace official.go '		if !next.Before(beforeAt) {
+			return fail(officialStatusUndecidable, officialReasonNoProgress)
+		}
+		before, beforeAt = p.next, next
+	}
+}' '		before, beforeAt = p.next, next
+	}
+}'
+runit Mr-분봉-커서-후퇴검사-삭제
+
+fresh; replace official.go ' || (!upper.IsZero() && at.After(upper))' ''
+runit Ms-쪽-포함상한-검사-삭제
+
+rm -rf "$MUT"
+AFTER=$(tree_sha "$SRC")
+echo "원본 tree sha(후) $AFTER — $( [ "$BEFORE" = "$AFTER" ] && echo 같음 || echo 다름!! )"
+[ -e "$MUT" ] && echo "사본 남음!!" || echo "사본 삭제됨"
+```
+
+## 출력 원문
+원본 tree sha(전) cb50449b5b6ead3c · 사본 tools/a233-lot3-mut-3542148 · HEAD 4e78fdbb5
+### M0-무변이-대조군 rc=0
+  결과: 모든 시험 통과 (SURVIVED)
+### Ma-도구소스에-PlaceOrder-호출 rc=1
+  --- FAIL: TestOfficialNoOrderMethodNamedInSource
+  --- FAIL: TestOfficialOrderPackagesSymbolWhitelist
+    [TestOfficialNoOrderMethodNamedInSource] static_official_test.go:151: /home/daniel/tossos-work/a233-lot3/tools/a233-lot3-mut-3542148/mut_a.go:7:50: 도구 소스가 PlaceOrder 를 이름으로 씀 — 주문 메서드 호출·참조 금지
+    [TestOfficialOrderPackagesSymbolWhitelist] static_official_test.go:350: 도구 소스가 화이트리스트(빈 목록)에 없는 import github.com/JungHoonGhae/tossinvest-cli/internal/orderintent 를 참조함: [/home/daniel/tossos-work/a233-lot3/tools/a233-lot3-mut-3542148/mut_a.go:5:2]
+### Mb1-trading-심볼-직접참조 rc=1
+  --- FAIL: TestOfficialOrderPackagesSymbolWhitelist
+    [TestOfficialOrderPackagesSymbolWhitelist] static_official_test.go:350: 도구 소스가 화이트리스트(빈 목록)에 없는 import github.com/JungHoonGhae/tossinvest-cli/internal/trading 를 참조함: [/home/daniel/tossos-work/a233-lot3/tools/a233-lot3-mut-3542148/mut_b.go:2:8]
+### Mb2-trading-간접참조-import-없음 rc=1
+  --- FAIL: TestOfficialNoOrderMethodNamedInSource
+  --- FAIL: TestOfficialOrderPackagesSymbolWhitelist
+    [TestOfficialNoOrderMethodNamedInSource] static_official_test.go:151: /home/daniel/tossos-work/a233-lot3/tools/a233-lot3-mut-3542148/mut_b2.go:6:59: 도구 소스가 CancelOrder 를 이름으로 씀 — 주문 메서드 호출·참조 금지
+    [TestOfficialOrderPackagesSymbolWhitelist] static_official_test.go:350: 도구 소스가 화이트리스트(빈 목록)에 없는 trading.MutationResult 를 참조함: [/home/daniel/tossos-work/a233-lot3/tools/a233-lot3-mut-3542148/mut_b2.go:6:106 /home/daniel/tossos-work/a233-lot3/tools/a233-lot3-mut-3542148/mut_b2.go:6:57 /home/daniel/tossos-work/a233-lot3/tools/a233-lot3-mut-3542148/mut_b2.go:6:57]
+### Mc1-어댑터가-타입단언으로-주문메서드-호출 rc=1
+  --- FAIL: TestOfficialMinuteReachesOpenInTwoPages
+  --- FAIL: TestOfficialMinuteUnreachedIsUndecidable
+  --- FAIL: TestOfficialMinuteIndexPageBoundaryDuplicates
+  --- FAIL: TestOfficialMinuteUSPassesExtendedHoursThrough
+  --- FAIL: TestOfficialMinuteZeroVolumeOpenBarCountsAsReached
+  --- FAIL: TestOfficialCallCapIsExact
+  --- FAIL: TestOfficialErrorsCarryNoBodyURLOrSecret
+  --- FAIL: TestOfficialEntryPointsNeverCallOrderMethods
+  --- FAIL: TestOfficialNoOrderMethodNamedInSource
+    [TestOfficialMinuteReachesOpenInTwoPages] official_test.go:230: 주문 메서드가 불림: map[CancelConditionalOrder:1] — 어댑터는 읽기만 해야 함
+    [TestOfficialMinuteUnreachedIsUndecidable/쪽_상한] official_test.go:230: 주문 메서드가 불림: map[CancelConditionalOrder:1] — 어댑터는 읽기만 해야 함
+    [TestOfficialMinuteUnreachedIsUndecidable/빈_쪽] official_test.go:230: 주문 메서드가 불림: map[CancelConditionalOrder:1] — 어댑터는 읽기만 해야 함
+    [TestOfficialMinuteUnreachedIsUndecidable/이력_끝(10:00_부터만)] official_test.go:230: 주문 메서드가 불림: map[CancelConditionalOrder:1] — 어댑터는 읽기만 해야 함
+    [TestOfficialMinuteUnreachedIsUndecidable/개장_다음_분(09:02)부터만] official_test.go:230: 주문 메서드가 불림: map[CancelConditionalOrder:1] — 어댑터는 읽기만 해야 함
+    [TestOfficialMinuteUnreachedIsUndecidable/종목_같은_쪽_반복(stuck)] official_test.go:230: 주문 메서드가 불림: map[CancelConditionalOrder:1] — 어댑터는 읽기만 해야 함
+    [TestOfficialMinuteUnreachedIsUndecidable/종목_커서가_before_그대로(echo)] official_test.go:230: 주문 메서드가 불림: map[CancelConditionalOrder:1] — 어댑터는 읽기만 해야 함
+    [TestOfficialMinuteUnreachedIsUndecidable/지수_같은_쪽_반복(stuck)] official_test.go:230: 주문 메서드가 불림: map[CancelConditionalOrder:1] — 어댑터는 읽기만 해야 함
+    … 실패 문구 27 줄 중 8 줄만 표시
+### Mc2-reflect-이름쪼개기로-주문메서드-호출 rc=1
+  --- FAIL: TestOfficialMinuteReachesOpenInTwoPages
+  --- FAIL: TestOfficialMinuteUnreachedIsUndecidable
+  --- FAIL: TestOfficialMinuteIndexPageBoundaryDuplicates
+  --- FAIL: TestOfficialMinuteUSPassesExtendedHoursThrough
+  --- FAIL: TestOfficialMinuteZeroVolumeOpenBarCountsAsReached
+  --- FAIL: TestOfficialCallCapIsExact
+  --- FAIL: TestOfficialErrorsCarryNoBodyURLOrSecret
+  --- FAIL: TestOfficialEntryPointsNeverCallOrderMethods
+    [TestOfficialMinuteReachesOpenInTwoPages] official_test.go:230: 주문 메서드가 불림: map[CancelConditionalOrder:1] — 어댑터는 읽기만 해야 함
+    [TestOfficialMinuteUnreachedIsUndecidable/쪽_상한] official_test.go:230: 주문 메서드가 불림: map[CancelConditionalOrder:1] — 어댑터는 읽기만 해야 함
+    [TestOfficialMinuteUnreachedIsUndecidable/빈_쪽] official_test.go:230: 주문 메서드가 불림: map[CancelConditionalOrder:1] — 어댑터는 읽기만 해야 함
+    [TestOfficialMinuteUnreachedIsUndecidable/이력_끝(10:00_부터만)] official_test.go:230: 주문 메서드가 불림: map[CancelConditionalOrder:1] — 어댑터는 읽기만 해야 함
+    [TestOfficialMinuteUnreachedIsUndecidable/개장_다음_분(09:02)부터만] official_test.go:230: 주문 메서드가 불림: map[CancelConditionalOrder:1] — 어댑터는 읽기만 해야 함
+    [TestOfficialMinuteUnreachedIsUndecidable/종목_같은_쪽_반복(stuck)] official_test.go:230: 주문 메서드가 불림: map[CancelConditionalOrder:1] — 어댑터는 읽기만 해야 함
+    [TestOfficialMinuteUnreachedIsUndecidable/종목_커서가_before_그대로(echo)] official_test.go:230: 주문 메서드가 불림: map[CancelConditionalOrder:1] — 어댑터는 읽기만 해야 함
+    [TestOfficialMinuteUnreachedIsUndecidable/지수_같은_쪽_반복(stuck)] official_test.go:230: 주문 메서드가 불림: map[CancelConditionalOrder:1] — 어댑터는 읽기만 해야 함
+    … 실패 문구 26 줄 중 8 줄만 표시
+### Md-금지목록에서-이름하나-삭제 rc=1
+  --- FAIL: TestOfficialForbiddenListCoversEveryWriteMethod
+    [TestOfficialForbiddenListCoversEveryWriteMethod] static_official_test.go:273: internal/official 공개 쓰기 메서드 [CancelConditionalOrder CancelOrder CreateConditionalOrder ModifyConditionalOrder ModifyConditionalOrderRef ModifyOrder PlaceOrder] ≠ 금지 목록 [CancelConditionalOrder CancelOrder CreateConditionalOrder ModifyConditionalOrder ModifyOrder PlaceOrder] — 목록에 없는 쓰기 메서드가 있거나 목록이 낡음
+### Me1-KR끝-1540을-1600으로 rc=1
+  --- FAIL: TestMarketHoursBlockedBoundaryTable
+    [TestMarketHoursBlockedBoundaryTable] markethours_test.go:53: KST 15:40:01 통과 (2026-12-08T06:40:01Z): marketHoursBlocked = true, want false
+### Me2-끝-포함을-미포함으로 rc=1
+  --- FAIL: TestMarketHoursBlockedBoundaryTable
+    [TestMarketHoursBlockedBoundaryTable] markethours_test.go:53: KST 15:40:00 차단 (2026-12-08T06:40:00Z): marketHoursBlocked = false, want true
+### Me3-시작-포함을-미포함으로 rc=1
+  --- FAIL: TestMarketHoursBlockedBoundaryTable
+    [TestMarketHoursBlockedBoundaryTable] markethours_test.go:53: KST 08:30:00 차단 (2026-12-07T23:30:00Z): marketHoursBlocked = false, want true
+### Me4-주말-건너뛰기-삭제 rc=1
+  --- FAIL: TestMarketHoursBlockedBoundaryTable
+    [TestMarketHoursBlockedBoundaryTable] markethours_test.go:53: KST 토요일 10:00 통과(ET 금 20:00) (2026-12-12T01:00:00Z): marketHoursBlocked = true, want false
+### Me5-시간대-실패-fail-open rc=1
+  --- FAIL: TestMarketHoursBlockedFailsClosedOnZoneError
+    [TestMarketHoursBlockedFailsClosedOnZoneError] markethours_test.go:65: 시간대 로드 실패인데 통과시킴 — fail-closed 여야 함
+### Mf-도달증명-항상-참 rc=1
+  --- FAIL: TestOfficialMinuteReachesOpenInTwoPages
+  --- FAIL: TestOfficialMinuteUnreachedIsUndecidable
+  --- FAIL: TestOfficialMinuteIndexPageBoundaryDuplicates
+  --- FAIL: TestOfficialMinuteUSPassesExtendedHoursThrough
+  --- FAIL: TestOfficialMinuteZeroVolumeOpenBarCountsAsReached
+  --- FAIL: TestOfficialCallCapIsExact
+    [TestOfficialMinuteReachesOpenInTwoPages] official_test.go:286: 결과 = ok/ pages=1, want ok pages=2
+    [TestOfficialMinuteUnreachedIsUndecidable/쪽_상한] official_test.go:350: 결과 = ok/, want undecidable/page_cap
+    [TestOfficialMinuteUnreachedIsUndecidable/이력_끝(10:00_부터만)] official_test.go:350: 결과 = ok/, want undecidable/history_end
+    [TestOfficialMinuteUnreachedIsUndecidable/개장_다음_분(09:02)부터만] official_test.go:350: 결과 = ok/, want undecidable/history_end
+    [TestOfficialMinuteUnreachedIsUndecidable/종목_같은_쪽_반복(stuck)] official_test.go:350: 결과 = ok/, want undecidable/official_contract:CANDLE_ORDER_INVALID
+    [TestOfficialMinuteUnreachedIsUndecidable/지수_같은_쪽_반복(stuck)] official_test.go:350: 결과 = ok/, want undecidable/bad_page
+    [TestOfficialMinuteUnreachedIsUndecidable/지수_커서가_before_그대로(echo)] official_test.go:350: 결과 = ok/, want undecidable/no_progress
+    [TestOfficialMinuteUnreachedIsUndecidable/지수_쪽_상한] official_test.go:350: 결과 = ok/, want undecidable/page_cap
+    … 실패 문구 14 줄 중 8 줄만 표시
+### Mg-호출상한-검사-삭제 rc=1
+  --- FAIL: TestOfficialCallCapIsExact
+  --- FAIL: TestOfficialEntryPointsNeverCallOrderMethods
+    [TestOfficialCallCapIsExact/실행_전체_상한] official_test.go:594: daily 상한 뒤 = [ok ], want unconfirmed/call_cap
+    [TestOfficialCallCapIsExact/쪽_사이에서_상한] official_test.go:610: 결과 = ok/ bars=400 요청 2, want unconfirmed/call_cap 봉 없음 요청 1
+    [TestOfficialEntryPointsNeverCallOrderMethods] safety_official_test.go:209: 호출 어댑터 34 · 서버 34, want 상한 25 까지 소진
+### Mh-폐포금지목록에-trading-재추가-양성대조 rc=1
+  --- FAIL: TestOfficialClosureHasNoForbiddenPackages
+    [TestOfficialClosureHasNoForbiddenPackages] static_official_test.go:125: 폐포에 금지 패키지 internal/trading 가 있음
+### Mi-오류-본문을-사유에-실음 rc=1
+  빌드/기타 실패:
+  # github.com/JungHoonGhae/tossinvest-cli/tools/a233-lot3-mut-3542148 [github.com/JungHoonGhae/tossinvest-cli/tools/a233-lot3-mut-3542148.test]
+  tools/a233-lot3-mut-3542148/official.go:17:2: "strconv" imported and not used
+  FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lot3-mut-3542148 [build failed]
+  FAIL
+### Mj-중복-값-충돌-무시 rc=1
+  빌드/기타 실패:
+  # github.com/JungHoonGhae/tossinvest-cli/tools/a233-lot3-mut-3542148 [github.com/JungHoonGhae/tossinvest-cli/tools/a233-lot3-mut-3542148.test]
+  tools/a233-lot3-mut-3542148/official.go:294:6: declared and not used: prev
+  FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lot3-mut-3542148 [build failed]
+  FAIL
+### Mk-달력-날짜불일치-무시 rc=1
+  --- FAIL: TestOfficialCalendar
+    [TestOfficialCalendar] official_test.go:562: KR 2026-12-05 = {Status:ok Reason: Day:{Date:2026-12-05 RegularStart:2026-12-07 09:00:00 +0900 KST RegularEnd:2026-12-07 15:30:00 +0900 KST PreviousBusinessDay:2026-12-04 NextBusinessDay:2026-12-08}}, want closed/today_date_mismatch 이고 기본 창으로 채우지 않음
+### Ml-before를-마지막이름표로 rc=1
+  --- FAIL: TestOfficialMinuteReachesOpenInTwoPages
+  --- FAIL: TestOfficialMinuteUnreachedIsUndecidable
+  --- FAIL: TestOfficialMinuteUSPassesExtendedHoursThrough
+    [TestOfficialMinuteReachesOpenInTwoPages] official_test.go:292: 첫 before = "2026-12-04T15:31:00+09:00", want 마지막 정규장 이름표 다음 분 2026-12-04T15:32:00+09:00
+    [TestOfficialMinuteUnreachedIsUndecidable/종목_같은_쪽_반복(stuck)] official_test.go:356: 서버 요청 1, want 2(무한 반복 없음)
+    [TestOfficialMinuteUnreachedIsUndecidable/지수_같은_쪽_반복(stuck)] official_test.go:356: 서버 요청 1, want 2(무한 반복 없음)
+    [TestOfficialMinuteUSPassesExtendedHoursThrough] official_test.go:411: 첫 before = "2026-12-05T06:00:00+09:00", want 16:01 ET 를 KST 로 적은 2026-12-05T06:01:00+09:00
+### Mm-판정불가에-일부봉-반환 rc=1
+  --- FAIL: TestOfficialMinuteUnreachedIsUndecidable
+  --- FAIL: TestOfficialCallCapIsExact
+    [TestOfficialMinuteUnreachedIsUndecidable/쪽_상한] official_test.go:353: 판정 불가인데 봉 200개를 돌려줌 — 일부 봉도 넘기지 않아야 함
+    [TestOfficialMinuteUnreachedIsUndecidable/빈_쪽] official_test.go:353: 판정 불가인데 봉 0개를 돌려줌 — 일부 봉도 넘기지 않아야 함
+    [TestOfficialMinuteUnreachedIsUndecidable/이력_끝(10:00_부터만)] official_test.go:353: 판정 불가인데 봉 333개를 돌려줌 — 일부 봉도 넘기지 않아야 함
+    [TestOfficialMinuteUnreachedIsUndecidable/개장_다음_분(09:02)부터만] official_test.go:353: 판정 불가인데 봉 391개를 돌려줌 — 일부 봉도 넘기지 않아야 함
+    [TestOfficialMinuteUnreachedIsUndecidable/종목_같은_쪽_반복(stuck)] official_test.go:353: 판정 불가인데 봉 200개를 돌려줌 — 일부 봉도 넘기지 않아야 함
+    [TestOfficialMinuteUnreachedIsUndecidable/종목_커서가_before_그대로(echo)] official_test.go:353: 판정 불가인데 봉 0개를 돌려줌 — 일부 봉도 넘기지 않아야 함
+    [TestOfficialMinuteUnreachedIsUndecidable/지수_같은_쪽_반복(stuck)] official_test.go:353: 판정 불가인데 봉 200개를 돌려줌 — 일부 봉도 넘기지 않아야 함
+    [TestOfficialMinuteUnreachedIsUndecidable/지수_커서가_before_그대로(echo)] official_test.go:353: 판정 불가인데 봉 200개를 돌려줌 — 일부 봉도 넘기지 않아야 함
+    … 실패 문구 11 줄 중 8 줄만 표시
+### Mn-토큰캐시-없음-거부-삭제 rc=1
+  --- FAIL: TestOfficialOpenRefuses
+    [TestOfficialOpenRefuses] official_test.go:724: 토큰 캐시 없는 디렉터리를 받아들임: <nil>
+### Mo-일봉-adjusted-false rc=1
+  --- FAIL: TestOfficialDailyBackfill
+    [TestOfficialDailyBackfill/ONEQ] official_test.go:470: 일봉 질의 map[adjusted:[false] count:[200] interval:[1d] symbol:[ONEQ]], want interval=1d adjusted=true
+### Mp-일봉-쪽크기-남은개수-무시 rc=1
+  --- FAIL: TestOfficialDailyBackfill
+    [TestOfficialDailyBackfill/ONEQ] official_test.go:463: 결과 = ok/ pages=2 bars=300 end=true, want ok 2쪽 250봉
+    [TestOfficialDailyBackfill/KOSPI] official_test.go:463: 결과 = ok/ pages=2 bars=300 end=true, want ok 2쪽 250봉
+    [TestOfficialDailyBackfill/평소_1봉은_1쪽] official_test.go:491: 결과 = {Status:ok Reason: Bars:[{Timestamp:2025-04-11T14:00:00.000+09:00 Open:150.1 High:150.9 Low:149.01 Close:150.5 Volume:7100} {Timestamp:2025-04-12T14:00:00.000+09:00 Open:151.1 High:151.9 Low:150.01 Close:151.5 Volume:7101} {Timestamp:2025-04-13T14:00:00.000+09:00 Open:152.1 High:152.9 Low:151.01 Close:152.5 Volume:7102} {Timestamp:2025-04-14T14:00:00.000+09:00 Open:153.1 High:153.9 Low:152.01 Close:153.5 Volume:7103} {Timestamp:2025-04-15T14:00:00.000+09:00 Open:154.1 High:154.9 Low:153.01 Close:154.5 Volume:7104} {Timestamp:2025-04-16T14:00:00.000+09:00 Open:155.1 High:155.9 Low:154.01 Close:155.5 Volume:7105} {Timestamp:2025-04-17T14:00:00.000+09:00 Open:156.1 High:156.9 Low:155.01 Close:156.5 Volume:7106} {Timestamp:2025-04-18T14:00:00.000+09:00 Open:157.1 High:157.9 Low:156.01 Close:157.5 Volume:7107} {Timestamp:2025-04-19T14:00:00.000+09:00 Open:158.1 High:158.9 Low:157.01 Close:158.5 Volume:7108} {Timestamp:2025-04-20T14:00:00.000+09:00 Open:159.1 High:159.9 Low:158.01 Close:159.5 Volume:7109} {Timestamp:2025-04-21T14:00:00.000+09:00 Open:160.1 High:160.9 Low:159.01 Close:160.5 Volume:7110} {Timestamp:2025-04-22T14:00:00.000+09:00 Open:161.1 High:161.9 Low:160.01 Close:161.5 Volume:7111} {Timestamp:2025-04-23T14:00:00.000+09:00 Open:162.1 High:162.9 Low:161.01 Close:162.5 Volume:7112} {Timestamp:2025-04-24T14:00:00.000+09:00 Open:163.1 High:163.9 Low:162.01 Close:163.5 Volume:7113} {Timestamp:2025-04-25T14:00:00.000+09:00 Open:164.1 High:164.9 Low:163.01 Close:164.5 Volume:7114} {Timestamp:2025-04-26T14:00:00.000+09:00 Open:165.1 High:165.9 Low:164.01 Close:165.5 Volume:7115} {Timestamp:2025-04-27T14:00:00.000+09:00 Open:166.1 High:166.9 Low:165.01 Close:166.5 Volume:7116} {Timestamp:2025-04-28T14:00:00.000+09:00 Open:167.1 High:167.9 Low:166.01 Close:167.5 Volume:7117} {Timestamp:2025-04-29T14:00:00.000+09:00 Open:168.1 High:168.9 Low:167.01 Close:168.5 Volume:7118} {Timestamp:2025-04-30T14:00:00.000+09:00 Open:169.1 High:169.9 Low:168.01 Close:169.5 Volume:7119} {Timestamp:2025-05-01T14:00:00.000+09:00 Open:170.1 High:170.9 Low:169.01 Close:170.5 Volume:7120} {Timestamp:2025-05-02T14:00:00.000+09:00 Open:171.1 High:171.9 Low:170.01 Close:171.5 Volume:7121} {Timestamp:2025-05-03T14:00:00.000+09:00 Open:172.1 High:172.9 Low:171.01 Close:172.5 Volume:7122} {Timestamp:2025-05-04T14:00:00.000+09:00 Open:173.1 High:173.9 Low:172.01 Close:173.5 Volume:7123} {Timestamp:2025-05-05T14:00:00.000+09:00 Open:174.1 High:174.9 Low:173.01 Close:174.5 Volume:7124} {Timestamp:2025-05-06T14:00:00.000+09:00 Open:175.1 High:175.9 Low:174.01 Close:175.5 Volume:7125} {Timestamp:2025-05-07T14:00:00.000+09:00 Open:176.1 High:176.9 Low:175.01 Close:176.5 Volume:7126} {Timestamp:2025-05-08T14:00:00.000+09:00 Open:177.1 High:177.9 Low:176.01 Close:177.5 Volume:7127} {Timestamp:2025-05-09T14:00:00.000+09:00 Open:178.1 High:178.9 Low:177.01 Close:178.5 Volume:7128} {Timestamp:2025-05-10T14:00:00.000+09:00 Open:179.1 High:179.9 Low:178.01 Close:179.5 Volume:7129} {Timestamp:2025-05-11T14:00:00.000+09:00 Open:180.1 High:180.9 Low:179.01 Close:180.5 Volume:7130} {Timestamp:2025-05-12T14:00:00.000+09:00 Open:181.1 High:181.9 Low:180.01 Close:181.5 Volume:7131} {Timestamp:2025-05-13T14:00:00.000+09:00 Open:182.1 High:182.9 Low:181.01 Close:182.5 Volume:7132} {Timestamp:2025-05-14T14:00:00.000+09:00 Open:183.1 High:183.9 Low:182.01 Close:183.5 Volume:7133} {Timestamp:2025-05-15T14:00:00.000+09:00 Open:184.1 High:184.9 Low:183.01 Close:184.5 Volume:7134} {Timestamp:2025-05-16T14:00:00.000+09:00 Open:185.1 High:185.9 Low:184.01 Close:185.5 Volume:7135} {Timestamp:2025-05-17T14:00:00.000+09:00 Open:186.1 High:186.9 Low:185.01 Close:186.5 Volume:7136} {Timestamp:2025-05-18T14:00:00.000+09:00 Open:187.1 High:187.9 Low:186.01 Close:187.5 Volume:7137} {Timestamp:2025-05-19T14:00:00.000+09:00 Open:188.1 High:188.9 Low:187.01 Close:188.5 Volume:7138} {Timestamp:2025-05-20T14:00:00.000+09:00 Open:189.1 High:189.9 Low:188.01 Close:189.5 Volume:7139} {Timestamp:2025-05-21T14:00:00.000+09:00 Open:190.1 High:190.9 Low:189.01 Close:190.5 Volume:7140} {Timestamp:2025-05-22T14:00:00.000+09:00 Open:191.1 High:191.9 Low:190.01 Close:191.5 Volume:7141} {Timestamp:2025-05-23T14:00:00.000+09:00 Open:192.1 High:192.9 Low:191.01 Close:192.5 Volume:7142} {Timestamp:2025-05-24T14:00:00.000+09:00 Open:193.1 High:193.9 Low:192.01 Close:193.5 Volume:7143} {Timestamp:2025-05-25T14:00:00.000+09:00 Open:194.1 High:194.9 Low:193.01 Close:194.5 Volume:7144} {Timestamp:2025-05-26T14:00:00.000+09:00 Open:195.1 High:195.9 Low:194.01 Close:195.5 Volume:7145} {Timestamp:2025-05-27T14:00:00.000+09:00 Open:196.1 High:196.9 Low:195.01 Close:196.5 Volume:7146} {Timestamp:2025-05-28T14:00:00.000+09:00 Open:197.1 High:197.9 Low:196.01 Close:197.5 Volume:7147} {Timestamp:2025-05-29T14:00:00.000+09:00 Open:198.1 High:198.9 Low:197.01 Close:198.5 Volume:7148} {Timestamp:2025-05-30T14:00:00.000+09:00 Open:199.1 High:199.9 Low:198.01 Close:199.5 Volume:7149} {Timestamp:2025-05-31T14:00:00.000+09:00 Open:200.1 High:200.9 Low:199.01 Close:200.5 Volume:7150} {Timestamp:2025-06-01T14:00:00.000+09:00 Open:201.1 High:201.9 Low:200.01 Close:201.5 Volume:7151} {Timestamp:2025-06-02T14:00:00.000+09:00 Open:202.1 High:202.9 Low:201.01 Close:202.5 Volume:7152} {Timestamp:2025-06-03T14:00:00.000+09:00 Open:203.1 High:203.9 Low:202.01 Close:203.5 Volume:7153} {Timestamp:2025-06-04T14:00:00.000+09:00 Open:204.1 High:204.9 Low:203.01 Close:204.5 Volume:7154} {Timestamp:2025-06-05T14:00:00.000+09:00 Open:205.1 High:205.9 Low:204.01 Close:205.5 Volume:7155} {Timestamp:2025-06-06T14:00:00.000+09:00 Open:206.1 High:206.9 Low:205.01 Close:206.5 Volume:7156} {Timestamp:2025-06-07T14:00:00.000+09:00 Open:207.1 High:207.9 Low:206.01 Close:207.5 Volume:7157} {Timestamp:2025-06-08T14:00:00.000+09:00 Open:208.1 High:208.9 Low:207.01 Close:208.5 Volume:7158} {Timestamp:2025-06-09T14:00:00.000+09:00 Open:209.1 High:209.9 Low:208.01 Close:209.5 Volume:7159} {Timestamp:2025-06-10T14:00:00.000+09:00 Open:210.1 High:210.9 Low:209.01 Close:210.5 Volume:7160} {Timestamp:2025-06-11T14:00:00.000+09:00 Open:211.1 High:211.9 Low:210.01 Close:211.5 Volume:7161} {Timestamp:2025-06-12T14:00:00.000+09:00 Open:212.1 High:212.9 Low:211.01 Close:212.5 Volume:7162} {Timestamp:2025-06-13T14:00:00.000+09:00 Open:213.1 High:213.9 Low:212.01 Close:213.5 Volume:7163} {Timestamp:2025-06-14T14:00:00.000+09:00 Open:214.1 High:214.9 Low:213.01 Close:214.5 Volume:7164} {Timestamp:2025-06-15T14:00:00.000+09:00 Open:215.1 High:215.9 Low:214.01 Close:215.5 Volume:7165} {Timestamp:2025-06-16T14:00:00.000+09:00 Open:216.1 High:216.9 Low:215.01 Close:216.5 Volume:7166} {Timestamp:2025-06-17T14:00:00.000+09:00 Open:217.1 High:217.9 Low:216.01 Close:217.5 Volume:7167} {Timestamp:2025-06-18T14:00:00.000+09:00 Open:218.1 High:218.9 Low:217.01 Close:218.5 Volume:7168} {Timestamp:2025-06-19T14:00:00.000+09:00 Open:219.1 High:219.9 Low:218.01 Close:219.5 Volume:7169} {Timestamp:2025-06-20T14:00:00.000+09:00 Open:220.1 High:220.9 Low:219.01 Close:220.5 Volume:7170} {Timestamp:2025-06-21T14:00:00.000+09:00 Open:221.1 High:221.9 Low:220.01 Close:221.5 Volume:7171} {Timestamp:2025-06-22T14:00:00.000+09:00 Open:222.1 High:222.9 Low:221.01 Close:222.5 Volume:7172} {Timestamp:2025-06-23T14:00:00.000+09:00 Open:223.1 High:223.9 Low:222.01 Close:223.5 Volume:7173} {Timestamp:2025-06-24T14:00:00.000+09:00 Open:224.1 High:224.9 Low:223.01 Close:224.5 Volume:7174} {Timestamp:2025-06-25T14:00:00.000+09:00 Open:225.1 High:225.9 Low:224.01 Close:225.5 Volume:7175} {Timestamp:2025-06-26T14:00:00.000+09:00 Open:226.1 High:226.9 Low:225.01 Close:226.5 Volume:7176} {Timestamp:2025-06-27T14:00:00.000+09:00 Open:227.1 High:227.9 Low:226.01 Close:227.5 Volume:7177} {Timestamp:2025-06-28T14:00:00.000+09:00 Open:228.1 High:228.9 Low:227.01 Close:228.5 Volume:7178} {Timestamp:2025-06-29T14:00:00.000+09:00 Open:229.1 High:229.9 Low:228.01 Close:229.5 Volume:7179} {Timestamp:2025-06-30T14:00:00.000+09:00 Open:230.1 High:230.9 Low:229.01 Close:230.5 Volume:7180} {Timestamp:2025-07-01T14:00:00.000+09:00 Open:231.1 High:231.9 Low:230.01 Close:231.5 Volume:7181} {Timestamp:2025-07-02T14:00:00.000+09:00 Open:232.1 High:232.9 Low:231.01 Close:232.5 Volume:7182} {Timestamp:2025-07-03T14:00:00.000+09:00 Open:233.1 High:233.9 Low:232.01 Close:233.5 Volume:7183} {Timestamp:2025-07-04T14:00:00.000+09:00 Open:234.1 High:234.9 Low:233.01 Close:234.5 Volume:7184} {Timestamp:2025-07-05T14:00:00.000+09:00 Open:235.1 High:235.9 Low:234.01 Close:235.5 Volume:7185} {Timestamp:2025-07-06T14:00:00.000+09:00 Open:236.1 High:236.9 Low:235.01 Close:236.5 Volume:7186} {Timestamp:2025-07-07T14:00:00.000+09:00 Open:237.1 High:237.9 Low:236.01 Close:237.5 Volume:7187} {Timestamp:2025-07-08T14:00:00.000+09:00 Open:238.1 High:238.9 Low:237.01 Close:238.5 Volume:7188} {Timestamp:2025-07-09T14:00:00.000+09:00 Open:239.1 High:239.9 Low:238.01 Close:239.5 Volume:7189} {Timestamp:2025-07-10T14:00:00.000+09:00 Open:240.1 High:240.9 Low:239.01 Close:240.5 Volume:7190} {Timestamp:2025-07-11T14:00:00.000+09:00 Open:241.1 High:241.9 Low:240.01 Close:241.5 Volume:7191} {Timestamp:2025-07-12T14:00:00.000+09:00 Open:242.1 High:242.9 Low:241.01 Close:242.5 Volume:7192} {Timestamp:2025-07-13T14:00:00.000+09:00 Open:243.1 High:243.9 Low:242.01 Close:243.5 Volume:7193} {Timestamp:2025-07-14T14:00:00.000+09:00 Open:244.1 High:244.9 Low:243.01 Close:244.5 Volume:7194} {Timestamp:2025-07-15T14:00:00.000+09:00 Open:245.1 High:245.9 Low:244.01 Close:245.5 Volume:7195} {Timestamp:2025-07-16T14:00:00.000+09:00 Open:246.1 High:246.9 Low:245.01 Close:246.5 Volume:7196} {Timestamp:2025-07-17T14:00:00.000+09:00 Open:247.1 High:247.9 Low:246.01 Close:247.5 Volume:7197} {Timestamp:2025-07-18T14:00:00.000+09:00 Open:248.1 High:248.9 Low:247.01 Close:248.5 Volume:7198} {Timestamp:2025-07-19T14:00:00.000+09:00 Open:249.1 High:249.9 Low:248.01 Close:249.5 Volume:7199} {Timestamp:2025-07-20T14:00:00.000+09:00 Open:250.1 High:250.9 Low:249.01 Close:250.5 Volume:7200} {Timestamp:2025-07-21T14:00:00.000+09:00 Open:251.1 High:251.9 Low:250.01 Close:251.5 Volume:7201} {Timestamp:2025-07-22T14:00:00.000+09:00 Open:252.1 High:252.9 Low:251.01 Close:252.5 Volume:7202} {Timestamp:2025-07-23T14:00:00.000+09:00 Open:253.1 High:253.9 Low:252.01 Close:253.5 Volume:7203} {Timestamp:2025-07-24T14:00:00.000+09:00 Open:254.1 High:254.9 Low:253.01 Close:254.5 Volume:7204} {Timestamp:2025-07-25T14:00:00.000+09:00 Open:255.1 High:255.9 Low:254.01 Close:255.5 Volume:7205} {Timestamp:2025-07-26T14:00:00.000+09:00 Open:256.1 High:256.9 Low:255.01 Close:256.5 Volume:7206} {Timestamp:2025-07-27T14:00:00.000+09:00 Open:257.1 High:257.9 Low:256.01 Close:257.5 Volume:7207} {Timestamp:2025-07-28T14:00:00.000+09:00 Open:258.1 High:258.9 Low:257.01 Close:258.5 Volume:7208} {Timestamp:2025-07-29T14:00:00.000+09:00 Open:259.1 High:259.9 Low:258.01 Close:259.5 Volume:7209} {Timestamp:2025-07-30T14:00:00.000+09:00 Open:260.1 High:260.9 Low:259.01 Close:260.5 Volume:7210} {Timestamp:2025-07-31T14:00:00.000+09:00 Open:261.1 High:261.9 Low:260.01 Close:261.5 Volume:7211} {Timestamp:2025-08-01T14:00:00.000+09:00 Open:262.1 High:262.9 Low:261.01 Close:262.5 Volume:7212} {Timestamp:2025-08-02T14:00:00.000+09:00 Open:263.1 High:263.9 Low:262.01 Close:263.5 Volume:7213} {Timestamp:2025-08-03T14:00:00.000+09:00 Open:264.1 High:264.9 Low:263.01 Close:264.5 Volume:7214} {Timestamp:2025-08-04T14:00:00.000+09:00 Open:265.1 High:265.9 Low:264.01 Close:265.5 Volume:7215} {Timestamp:2025-08-05T14:00:00.000+09:00 Open:266.1 High:266.9 Low:265.01 Close:266.5 Volume:7216} {Timestamp:2025-08-06T14:00:00.000+09:00 Open:267.1 High:267.9 Low:266.01 Close:267.5 Volume:7217} {Timestamp:2025-08-07T14:00:00.000+09:00 Open:268.1 High:268.9 Low:267.01 Close:268.5 Volume:7218} {Timestamp:2025-08-08T14:00:00.000+09:00 Open:269.1 High:269.9 Low:268.01 Close:269.5 Volume:7219} {Timestamp:2025-08-09T14:00:00.000+09:00 Open:270.1 High:270.9 Low:269.01 Close:270.5 Volume:7220} {Timestamp:2025-08-10T14:00:00.000+09:00 Open:271.1 High:271.9 Low:270.01 Close:271.5 Volume:7221} {Timestamp:2025-08-11T14:00:00.000+09:00 Open:272.1 High:272.9 Low:271.01 Close:272.5 Volume:7222} {Timestamp:2025-08-12T14:00:00.000+09:00 Open:273.1 High:273.9 Low:272.01 Close:273.5 Volume:7223} {Timestamp:2025-08-13T14:00:00.000+09:00 Open:274.1 High:274.9 Low:273.01 Close:274.5 Volume:7224} {Timestamp:2025-08-14T14:00:00.000+09:00 Open:275.1 High:275.9 Low:274.01 Close:275.5 Volume:7225} {Timestamp:2025-08-15T14:00:00.000+09:00 Open:276.1 High:276.9 Low:275.01 Close:276.5 Volume:7226} {Timestamp:2025-08-16T14:00:00.000+09:00 Open:277.1 High:277.9 Low:276.01 Close:277.5 Volume:7227} {Timestamp:2025-08-17T14:00:00.000+09:00 Open:278.1 High:278.9 Low:277.01 Close:278.5 Volume:7228} {Timestamp:2025-08-18T14:00:00.000+09:00 Open:279.1 High:279.9 Low:278.01 Close:279.5 Volume:7229} {Timestamp:2025-08-19T14:00:00.000+09:00 Open:280.1 High:280.9 Low:279.01 Close:280.5 Volume:7230} {Timestamp:2025-08-20T14:00:00.000+09:00 Open:281.1 High:281.9 Low:280.01 Close:281.5 Volume:7231} {Timestamp:2025-08-21T14:00:00.000+09:00 Open:282.1 High:282.9 Low:281.01 Close:282.5 Volume:7232} {Timestamp:2025-08-22T14:00:00.000+09:00 Open:283.1 High:283.9 Low:282.01 Close:283.5 Volume:7233} {Timestamp:2025-08-23T14:00:00.000+09:00 Open:284.1 High:284.9 Low:283.01 Close:284.5 Volume:7234} {Timestamp:2025-08-24T14:00:00.000+09:00 Open:285.1 High:285.9 Low:284.01 Close:285.5 Volume:7235} {Timestamp:2025-08-25T14:00:00.000+09:00 Open:286.1 High:286.9 Low:285.01 Close:286.5 Volume:7236} {Timestamp:2025-08-26T14:00:00.000+09:00 Open:287.1 High:287.9 Low:286.01 Close:287.5 Volume:7237} {Timestamp:2025-08-27T14:00:00.000+09:00 Open:288.1 High:288.9 Low:287.01 Close:288.5 Volume:7238} {Timestamp:2025-08-28T14:00:00.000+09:00 Open:289.1 High:289.9 Low:288.01 Close:289.5 Volume:7239} {Timestamp:2025-08-29T14:00:00.000+09:00 Open:290.1 High:290.9 Low:289.01 Close:290.5 Volume:7240} {Timestamp:2025-08-30T14:00:00.000+09:00 Open:291.1 High:291.9 Low:290.01 Close:291.5 Volume:7241} {Timestamp:2025-08-31T14:00:00.000+09:00 Open:292.1 High:292.9 Low:291.01 Close:292.5 Volume:7242} {Timestamp:2025-09-01T14:00:00.000+09:00 Open:293.1 High:293.9 Low:292.01 Close:293.5 Volume:7243} {Timestamp:2025-09-02T14:00:00.000+09:00 Open:294.1 High:294.9 Low:293.01 Close:294.5 Volume:7244} {Timestamp:2025-09-03T14:00:00.000+09:00 Open:295.1 High:295.9 Low:294.01 Close:295.5 Volume:7245} {Timestamp:2025-09-04T14:00:00.000+09:00 Open:296.1 High:296.9 Low:295.01 Close:296.5 Volume:7246} {Timestamp:2025-09-05T14:00:00.000+09:00 Open:297.1 High:297.9 Low:296.01 Close:297.5 Volume:7247} {Timestamp:2025-09-06T14:00:00.000+09:00 Open:298.1 High:298.9 Low:297.01 Close:298.5 Volume:7248} {Timestamp:2025-09-07T14:00:00.000+09:00 Open:299.1 High:299.9 Low:298.01 Close:299.5 Volume:7249} {Timestamp:2025-09-08T14:00:00.000+09:00 Open:300.1 High:300.9 Low:299.01 Close:300.5 Volume:7250} {Timestamp:2025-09-09T14:00:00.000+09:00 Open:301.1 High:301.9 Low:300.01 Close:301.5 Volume:7251} {Timestamp:2025-09-10T14:00:00.000+09:00 Open:302.1 High:302.9 Low:301.01 Close:302.5 Volume:7252} {Timestamp:2025-09-11T14:00:00.000+09:00 Open:303.1 High:303.9 Low:302.01 Close:303.5 Volume:7253} {Timestamp:2025-09-12T14:00:00.000+09:00 Open:304.1 High:304.9 Low:303.01 Close:304.5 Volume:7254} {Timestamp:2025-09-13T14:00:00.000+09:00 Open:305.1 High:305.9 Low:304.01 Close:305.5 Volume:7255} {Timestamp:2025-09-14T14:00:00.000+09:00 Open:306.1 High:306.9 Low:305.01 Close:306.5 Volume:7256} {Timestamp:2025-09-15T14:00:00.000+09:00 Open:307.1 High:307.9 Low:306.01 Close:307.5 Volume:7257} {Timestamp:2025-09-16T14:00:00.000+09:00 Open:308.1 High:308.9 Low:307.01 Close:308.5 Volume:7258} {Timestamp:2025-09-17T14:00:00.000+09:00 Open:309.1 High:309.9 Low:308.01 Close:309.5 Volume:7259} {Timestamp:2025-09-18T14:00:00.000+09:00 Open:310.1 High:310.9 Low:309.01 Close:310.5 Volume:7260} {Timestamp:2025-09-19T14:00:00.000+09:00 Open:311.1 High:311.9 Low:310.01 Close:311.5 Volume:7261} {Timestamp:2025-09-20T14:00:00.000+09:00 Open:312.1 High:312.9 Low:311.01 Close:312.5 Volume:7262} {Timestamp:2025-09-21T14:00:00.000+09:00 Open:313.1 High:313.9 Low:312.01 Close:313.5 Volume:7263} {Timestamp:2025-09-22T14:00:00.000+09:00 Open:314.1 High:314.9 Low:313.01 Close:314.5 Volume:7264} {Timestamp:2025-09-23T14:00:00.000+09:00 Open:315.1 High:315.9 Low:314.01 Close:315.5 Volume:7265} {Timestamp:2025-09-24T14:00:00.000+09:00 Open:316.1 High:316.9 Low:315.01 Close:316.5 Volume:7266} {Timestamp:2025-09-25T14:00:00.000+09:00 Open:317.1 High:317.9 Low:316.01 Close:317.5 Volume:7267} {Timestamp:2025-09-26T14:00:00.000+09:00 Open:318.1 High:318.9 Low:317.01 Close:318.5 Volume:7268} {Timestamp:2025-09-27T14:00:00.000+09:00 Open:319.1 High:319.9 Low:318.01 Close:319.5 Volume:7269} {Timestamp:2025-09-28T14:00:00.000+09:00 Open:320.1 High:320.9 Low:319.01 Close:320.5 Volume:7270} {Timestamp:2025-09-29T14:00:00.000+09:00 Open:321.1 High:321.9 Low:320.01 Close:321.5 Volume:7271} {Timestamp:2025-09-30T14:00:00.000+09:00 Open:322.1 High:322.9 Low:321.01 Close:322.5 Volume:7272} {Timestamp:2025-10-01T14:00:00.000+09:00 Open:323.1 High:323.9 Low:322.01 Close:323.5 Volume:7273} {Timestamp:2025-10-02T14:00:00.000+09:00 Open:324.1 High:324.9 Low:323.01 Close:324.5 Volume:7274} {Timestamp:2025-10-03T14:00:00.000+09:00 Open:325.1 High:325.9 Low:324.01 Close:325.5 Volume:7275} {Timestamp:2025-10-04T14:00:00.000+09:00 Open:326.1 High:326.9 Low:325.01 Close:326.5 Volume:7276} {Timestamp:2025-10-05T14:00:00.000+09:00 Open:327.1 High:327.9 Low:326.01 Close:327.5 Volume:7277} {Timestamp:2025-10-06T14:00:00.000+09:00 Open:328.1 High:328.9 Low:327.01 Close:328.5 Volume:7278} {Timestamp:2025-10-07T14:00:00.000+09:00 Open:329.1 High:329.9 Low:328.01 Close:329.5 Volume:7279} {Timestamp:2025-10-08T14:00:00.000+09:00 Open:330.1 High:330.9 Low:329.01 Close:330.5 Volume:7280} {Timestamp:2025-10-09T14:00:00.000+09:00 Open:331.1 High:331.9 Low:330.01 Close:331.5 Volume:7281} {Timestamp:2025-10-10T14:00:00.000+09:00 Open:332.1 High:332.9 Low:331.01 Close:332.5 Volume:7282} {Timestamp:2025-10-11T14:00:00.000+09:00 Open:333.1 High:333.9 Low:332.01 Close:333.5 Volume:7283} {Timestamp:2025-10-12T14:00:00.000+09:00 Open:334.1 High:334.9 Low:333.01 Close:334.5 Volume:7284} {Timestamp:2025-10-13T14:00:00.000+09:00 Open:335.1 High:335.9 Low:334.01 Close:335.5 Volume:7285} {Timestamp:2025-10-14T14:00:00.000+09:00 Open:336.1 High:336.9 Low:335.01 Close:336.5 Volume:7286} {Timestamp:2025-10-15T14:00:00.000+09:00 Open:337.1 High:337.9 Low:336.01 Close:337.5 Volume:7287} {Timestamp:2025-10-16T14:00:00.000+09:00 Open:338.1 High:338.9 Low:337.01 Close:338.5 Volume:7288} {Timestamp:2025-10-17T14:00:00.000+09:00 Open:339.1 High:339.9 Low:338.01 Close:339.5 Volume:7289} {Timestamp:2025-10-18T14:00:00.000+09:00 Open:340.1 High:340.9 Low:339.01 Close:340.5 Volume:7290} {Timestamp:2025-10-19T14:00:00.000+09:00 Open:341.1 High:341.9 Low:340.01 Close:341.5 Volume:7291} {Timestamp:2025-10-20T14:00:00.000+09:00 Open:342.1 High:342.9 Low:341.01 Close:342.5 Volume:7292} {Timestamp:2025-10-21T14:00:00.000+09:00 Open:343.1 High:343.9 Low:342.01 Close:343.5 Volume:7293} {Timestamp:2025-10-22T14:00:00.000+09:00 Open:344.1 High:344.9 Low:343.01 Close:344.5 Volume:7294} {Timestamp:2025-10-23T14:00:00.000+09:00 Open:345.1 High:345.9 Low:344.01 Close:345.5 Volume:7295} {Timestamp:2025-10-24T14:00:00.000+09:00 Open:346.1 High:346.9 Low:345.01 Close:346.5 Volume:7296} {Timestamp:2025-10-25T14:00:00.000+09:00 Open:347.1 High:347.9 Low:346.01 Close:347.5 Volume:7297} {Timestamp:2025-10-26T14:00:00.000+09:00 Open:348.1 High:348.9 Low:347.01 Close:348.5 Volume:7298} {Timestamp:2025-10-27T14:00:00.000+09:00 Open:349.1 High:349.9 Low:348.01 Close:349.5 Volume:7299}] Pages:1 HistoryEnd:false} err=<nil> 요청 1, want ok 1봉 1요청
+### Mq-빈-문자열-값-허용 rc=1
+  --- FAIL: TestOfficialRawPageRejectsNonStringValues
+    [TestOfficialRawPageRejectsNonStringValues/빈_거래량] official_test.go:708: 결과 = {Status:ok Reason: Bars:[{Timestamp:2026-12-04T00:00:00.000+09:00 Open:1 High:2 Low:1 Close:1.5 Volume:}] Pages:1 HistoryEnd:true}, want undecidable/bad_page 봉 없음
+### Mr-분봉-커서-후퇴검사-삭제 rc=1
+  --- FAIL: TestOfficialMinuteUnreachedIsUndecidable
+    [TestOfficialMinuteUnreachedIsUndecidable/지수_커서가_before_그대로(echo)] official_test.go:356: 서버 요청 2, want 1(무한 반복 없음)
+### Ms-쪽-포함상한-검사-삭제 rc=1
+  --- FAIL: TestOfficialMinuteUnreachedIsUndecidable
+    [TestOfficialMinuteUnreachedIsUndecidable/지수_같은_쪽_반복(stuck)] official_test.go:350: 결과 = undecidable/no_progress, want undecidable/bad_page
+원본 tree sha(후) cb50449b5b6ead3c — 같음
+사본 삭제됨
+
+# ── 리뷰 R1 수리 뒤 추가 변이 (2026-12-07 06:12:07 KST) — 제자리 변이 · 사본 백업 복원 · sha256 앞 16자로 복원 확인
+# 원본 official.go b0d8aa611ef7c510 · safety_official_test.go 5f835b4bd5f12b52, 전후 같음(restored-ok)
+# Mk1 KR 이 최상위 today.regularMarket 을 읽음(분기 조건 "KR"→"XX")   → CAUGHT  TestOfficialCalendar official_test.go:560 정상일 = undecidable/regular_market_missing
+# Mk2 US 도 integrated 자리를 읽음(분기 조건 → true)                   → CAUGHT  TestOfficialCalendar official_test.go:572 US 정상일 = undecidable/regular_market_missing
+# Mn1 officialOpen 이 os.Getenv 로 환경변수 키를 씀                      → CAUGHT  TestOfficialOpenRefuses official_test.go:764 자격 파일이 없는데 환경변수 키로 열림
+# Mn2 (대조 — 시험 표 변이) error-path 행 종목을 "" 로(서버 미도달 행)   → CAUGHT  TestOfficialEntryPointsNeverCallOrderMethods safety_official_test.go:209 진입점 error-path 가 서버에 한 번도 닿지 않음
+#     수리 전 단언(합계 25 만)은 call-cap 행이 빈 행을 메워 이 변이를 통과시켰음(testing 리뷰 지적).
+# 합계: 리뷰 전 25/25 + 리뷰 뒤 4/4 CAUGHT
+
+# ── C-5 변이 목록 추가 (Manager 지시 2026-12-07: KR 차단 창 끝 자체 상수 · 순서 시험) 2026-12-07 06:15:14 KST
+# 제자리 변이 · 사본 백업 복원 · sha256 앞 16자 확인. 명령: rtk proxy go test -count=1 -v -run '^TestMarketHours' ./tools/a233-lane-paper-compare/
+# Mo1 창 끝 15:25(마지막 정규장 이름표 앞) → CAUGHT TestMarketHoursKRLastLabelBlockEndExitRunOrder :78 순서 단언 · :90 · :97 사람 값 고정
+# Mo2 창 끝 16:00(청산 회차 이상)        → CAUGHT TestMarketHoursKRLastLabelBlockEndExitRunOrder :82 순서 단언 · :93 · :97 사람 값 고정
+# 경계 표 시험은 두 변이 모두 PASS — 상수에서 유도하므로 의도된 결과(순서·사람 값은 순서 시험이 잼). 순서 단언(:78/:82)은 사람 값 고정(:97) 없이도 독립으로 실패함(전부 Errorf).
+# 원문 출력:
+#   ## 창 끝 15:25 로 줄임 (marketHoursKRBlockEnd = 15*time.Hour + 25*time.Minute)
+#   --- PASS: TestMarketHoursBlockedBoundaryTable (0.00s)
+#       markethours_test.go:78: 차단 창 끝 15:25:00 가 KR 마지막 정규장 이름표 15:31:00 이하 — 정규장 끝 봉을 받는 시각에 run 이 열림
+#       markethours_test.go:90: KR 마지막 정규장 이름표 15:31:00 가 차단 창 밖
+#       markethours_test.go:97: KR 차단 창 끝 = 15:25:00, 사람 결정 값과 다름
+#   --- FAIL: TestMarketHoursKRLastLabelBlockEndExitRunOrder (0.00s)
+#   --- PASS: TestMarketHoursBlockedFailsClosedOnZoneError (0.00s)
+#   FAIL
+#   FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.004s
+#   FAIL
+#   
+#   ## 창 끝 16:00 으로 되돌림 (marketHoursKRBlockEnd = 16 * time.Hour)
+#   --- PASS: TestMarketHoursBlockedBoundaryTable (0.00s)
+#       markethours_test.go:82: 차단 창 끝 16:00:00 가 청산 회차 15:45:00 이상 — 청산 회차가 막힘
+#       markethours_test.go:93: 청산 회차 15:45:00 가 차단됨
+#       markethours_test.go:97: KR 차단 창 끝 = 16:00:00, 사람 결정 값과 다름
+#   --- FAIL: TestMarketHoursKRLastLabelBlockEndExitRunOrder (0.00s)
+#   --- PASS: TestMarketHoursBlockedFailsClosedOnZoneError (0.00s)
+#   FAIL
+#   FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.003s
+#   FAIL
+#   
+#   before 00ed54ba2bd56a91 after 00ed54ba2bd56a91
+#   restored-ok
+#   ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.003s
+# 합계: 리뷰 전 25/25 + 리뷰 뒤 4/4 + C-5 2/2 CAUGHT
+
+# ── 리뷰 2 변이 (Manager 후속 지시 2026-12-07) 2026-12-07 06:25:24 KST — 사본 tools/a233-lot3-mut-<pid>/ 에서만 변이, 무변이 대조군 먼저, 원본 tree sha 전·후 대조
+# 하네스 스크립트 원문:
+#   #!/usr/bin/env bash
+#   # a233 로트 3 변이 하네스 — 원본 패키지를 tools/a233-lot3-mut-<pid>/ 사본으로 복사해 사본만 바꿈. 원본 sha 를 전·후 대조.
+#   set -euo pipefail
+#   REPO=/home/daniel/tossos-work/a233-lot3
+#   SRC=$REPO/tools/a233-lane-paper-compare
+#   MUTREL=tools/a233-lot3-mut-$$
+#   MUT=$REPO/$MUTREL
+#   LOG=$(mktemp -d)
+#   tree_sha() { (cd "$1" && find . -type f | LC_ALL=C sort | xargs sha256sum | sha256sum | cut -c1-16); }
+#   [ "$(git -C "$REPO" rev-parse --show-toplevel)" = "$REPO" ] || { echo "toplevel 불일치"; exit 2; }
+#   BEFORE=$(tree_sha "$SRC")
+#   echo "원본 tree sha(전) $BEFORE · 사본 $MUTREL · HEAD $(git -C "$REPO" rev-parse --short HEAD)"
+#   fresh() { rm -rf "$MUT"; cp -r "$SRC" "$MUT"; }
+#   # replace FILE OLD NEW — 정확히 한 번 나오는 문자열만 바꿈(0번·여러 번이면 하네스 중단 = 변이가 닿지 않음)
+#   replace() { python3 -I - "$MUT/$1" "$2" "$3" <<'PY'
+#   import sys
+#   p, old, new = sys.argv[1:4]
+#   s = open(p, encoding="utf-8").read()
+#   n = s.count(old)
+#   if n != 1:
+#       sys.exit(f"변이 대상 문자열 {n}회: {old!r}")
+#   open(p, "w", encoding="utf-8").write(s.replace(old, new))
+#   PY
+#   }
+#   addfile() { printf '%s\n' "$2" > "$MUT/$1"; }
+#   runit() { # NAME — 사본 패키지 전체 시험, 실패 시험 이름과 각 실패의 첫 단언 줄을 출력
+#     local name=$1 out="$LOG/$1.txt" rc=0
+#     (cd "$REPO" && rtk proxy go test -count=1 -v "./$MUTREL/" >"$out" 2>&1) || rc=$?
+#     echo "### $name rc=$rc"
+#     if grep -q '^panic:' "$out"; then echo "  !! panic 있음"; grep -m3 '^panic:' "$out" | sed 's/^/  /'; fi
+#     if [ $rc -eq 0 ]; then echo "  결과: 모든 시험 통과 (SURVIVED)"; return; fi
+#     if ! grep -q -- '--- FAIL' "$out"; then echo "  빌드/기타 실패:"; head -15 "$out" | sed 's/^/  /'; return; fi
+#     grep -E -- '^--- FAIL' "$out" | sed 's/ (.*//; s/^/  /'
+#     grep -E -- '--- FAIL' "$out" | sed -E 's/.*--- FAIL: ([^ ]+).*/\1/' > "$out.fails" || true
+#     awk -v F="$out.fails" 'BEGIN{while((getline l < F)>0) fail[l]=1} /^=== (RUN|CONT)/{t=$3} /_test\.go:[0-9]+: /{ if((t in fail) && !(t in seen)){seen[t]=1; sub(/^[ \t]+/,""); print "    [" t "] " $0} }' "$out" > "$out.msgs" || true
+#     head -8 "$out.msgs"; n=$(wc -l < "$out.msgs"); [ "$n" -gt 8 ] && echo "    … 실패 문구 $n 줄 중 8 줄만 표시" || true
+#   }
+#   
+#   fresh; runit M0-무변이-대조군
+#   
+#   fresh; replace official.go 'rm.StartTime.IsZero() || !rm.EndTime.After(rm.StartTime)' 'rm.StartTime.IsZero() || rm.EndTime.Before(rm.StartTime)'
+#   runit Mv1-길이0-창-허용
+#   
+#   fresh; replace official.go '	if rm.StartTime.In(s.loc).Format("2006-01-02") != date || rm.EndTime.In(s.loc).Format("2006-01-02") != date {' '	if _ = s; false {'
+#   runit Mv2-현지날짜-검사-삭제
+#   
+#   fresh; replace official.go '			if !merged.anyWithin(req.FirstLabel, req.LastLabel) {' '			if false {'
+#   runit Mv3-no_session_bars-검사-삭제
+#   
+#   fresh; replace official.go '			if localDate(b) <= req.AsOf {' '			if true {'
+#   runit Mv4-AsOf-컷오프-삭제
+#   
+#   fresh; replace official.go '			if localDate(b) <= req.AsOf {' '			if localDate(b) >= req.AsOf {'
+#   runit Mv5-AsOf-부등호-뒤집기
+#   
+#   fresh; replace official.go '	if officialSameDir(configDir, def.ConfigDir) {' '	if _ = def; false {'
+#   runit Mv6-엔진-기본디렉터리-거부-삭제
+#   
+#   fresh; replace official.go 'func (a *officialAdapter) capped() bool { return a.attempts >= a.maxAttempts }' 'func (a *officialAdapter) capped() bool {
+#   	if a.attempts >= a.maxAttempts {
+#   		return true
+#   	}
+#   	a.attempts++
+#   	return false
+#   }'
+#   replace official.go '		a.attempts++
+#   		if also != nil {' '		if also != nil {'
+#   runit Mv7-상한을-논리호출로-되돌림
+#   
+#   fresh; replace official.go '	p, err := a.r.StrictMinuteCandles(a.observe(ctx, nil),' '	p, err := a.r.StrictMinuteCandles(ctx,'
+#   runit Mv8-Strict-경로-시도-미계수
+#   
+#   fresh; replace official.go '		if err := ctx.Err(); err != nil {
+#   			return officialMinuteResult{}, err' '		if err := ctx.Err(); false && err != nil {
+#   			return officialMinuteResult{}, err'
+#   runit Mv9a-Minute-ctx-검사-삭제
+#   
+#   fresh; replace official.go '		if err := ctx.Err(); err != nil {
+#   			return officialDailyResult{}, err' '		if err := ctx.Err(); false && err != nil {
+#   			return officialDailyResult{}, err'
+#   runit Mv9b-Daily-ctx-검사-삭제
+#   
+#   fresh; replace official.go '	if cerr := ctx.Err(); cerr != nil {' '	if cerr := ctx.Err(); false && cerr != nil {'
+#   runit Mv9c-Calendar-ctx-검사-삭제
+#   
+#   rm -rf "$MUT"
+#   AFTER=$(tree_sha "$SRC")
+#   echo "원본 tree sha(후) $AFTER — $( [ "$BEFORE" = "$AFTER" ] && echo 같음 || echo '!! 다름')"
+#   [ ! -e "$MUT" ] && echo "사본 삭제됨"
+# 출력 원문:
+#   원본 tree sha(전) bf1823db238b8a7d · 사본 tools/a233-lot3-mut-3900059 · HEAD 4e78fdbb5
+#   ### M0-무변이-대조군 rc=0
+#     결과: 모든 시험 통과 (SURVIVED)
+#   ### Mv1-길이0-창-허용 rc=1
+#     --- FAIL: TestOfficialCalendar
+#       [TestOfficialCalendar] official_test.go:607: KR 2026-12-10 = {Status:ok Reason: Day:{Date:2026-12-10 RegularStart:2026-12-10 09:00:00 +0900 KST RegularEnd:2026-12-10 09:00:00 +0900 KST PreviousBusinessDay: NextBusinessDay:}}, want undecidable/regular_market_invalid 이고 기본 창으로 채우지 않음
+#   ### Mv2-현지날짜-검사-삭제 rc=1
+#     --- FAIL: TestOfficialCalendar
+#       [TestOfficialCalendar] official_test.go:607: KR 2026-12-11 = {Status:ok Reason: Day:{Date:2026-12-11 RegularStart:2026-12-12 09:00:00 +0900 KST RegularEnd:2026-12-12 15:30:00 +0900 KST PreviousBusinessDay: NextBusinessDay:}}, want undecidable/regular_market_off_date 이고 기본 창으로 채우지 않음
+#   ### Mv3-no_session_bars-검사-삭제 rc=1
+#     --- FAIL: TestOfficialMinuteNeedsABarInsideTheSession
+#       [TestOfficialMinuteNeedsABarInsideTheSession/index=false] official_review2_test.go:43: 전날 봉만 = ok/ bars=200, want undecidable/no_session_bars 봉 없음
+#       [TestOfficialMinuteNeedsABarInsideTheSession/index=true] official_review2_test.go:43: 전날 봉만 = ok/ bars=200, want undecidable/no_session_bars 봉 없음
+#   ### Mv4-AsOf-컷오프-삭제 rc=1
+#     --- FAIL: TestOfficialDailyAsOfCutoffIsByteIdentical
+#     --- FAIL: TestOfficialDailyDateIsMarketLocal
+#       [TestOfficialDailyAsOfCutoffIsByteIdentical] official_review2_test.go:59: n=302 결과 = ok/ bars=250 latest="2025-10-29" err=<nil>, want ok 250봉 latest 2025-10-27
+#       [TestOfficialDailyDateIsMarketLocal/US_날짜는_ET_로_자름] official_review2_test.go:114: 결과 = ok/ latest="2026-12-05" bars=3, want ok/ latest="2026-12-04" bars=2
+#       [TestOfficialDailyDateIsMarketLocal/KR_지수는_KST_로_자름] official_review2_test.go:114: 결과 = ok/ latest="2026-12-05" bars=2, want ok/ latest="2026-12-04" bars=1
+#       [TestOfficialDailyDateIsMarketLocal/AsOf_이전_봉이_없으면_판정_불가] official_review2_test.go:114: 결과 = ok/ latest="2026-12-05" bars=1, want undecidable/no_bars_as_of latest="" bars=0
+#   ### Mv5-AsOf-부등호-뒤집기 rc=1
+#     --- FAIL: TestOfficialDailyAsOfCutoffIsByteIdentical
+#     --- FAIL: TestOfficialDailyDateIsMarketLocal
+#     --- FAIL: TestOfficialDailyBackfill
+#       [TestOfficialDailyAsOfCutoffIsByteIdentical] official_review2_test.go:59: n=302 결과 = ok/ bars=3 latest="2025-10-29" err=<nil>, want ok 250봉 latest 2025-10-27
+#       [TestOfficialDailyDateIsMarketLocal/US_날짜는_ET_로_자름] official_review2_test.go:114: 결과 = ok/ latest="2026-12-05" bars=2, want ok/ latest="2026-12-04" bars=2
+#       [TestOfficialDailyDateIsMarketLocal/KR_지수는_KST_로_자름] official_review2_test.go:114: 결과 = ok/ latest="2026-12-05" bars=2, want ok/ latest="2026-12-04" bars=1
+#       [TestOfficialDailyDateIsMarketLocal/AsOf_이전_봉이_없으면_판정_불가] official_review2_test.go:114: 결과 = ok/ latest="2026-12-05" bars=1, want undecidable/no_bars_as_of latest="" bars=0
+#       [TestOfficialDailyBackfill/ONEQ] official_test.go:470: 결과 = undecidable/no_bars_as_of pages=2 bars=0 end=false, want ok 2쪽 250봉
+#       [TestOfficialDailyBackfill/KOSPI] official_test.go:470: 결과 = undecidable/no_bars_as_of pages=2 bars=0 end=false, want ok 2쪽 250봉
+#       [TestOfficialDailyBackfill/평소_1봉은_1쪽] official_test.go:498: 결과 = {Status:undecidable Reason:page_cap Bars:[] Pages:3 HistoryEnd:false LatestDate:} err=<nil> 요청 3, want ok 1봉 1요청
+#       [TestOfficialDailyBackfill/이력_끝(120봉)] official_test.go:516: 결과 = undecidable/no_bars_as_of end=false bars=0 요청 1 err=<nil>, want ok 이력끝 120봉 1요청
+#   ### Mv6-엔진-기본디렉터리-거부-삭제 rc=1
+#     --- FAIL: TestOfficialOpenRefusesEngineDefaultConfigDir
+#       [TestOfficialOpenRefusesEngineDefaultConfigDir] official_review2_test.go:187: 그대로(/tmp/TestOfficialOpenRefusesEngineDefaultConfigDir679566099/001/tossctl): 엔진 기본 디렉터리를 받아들임
+#   ### Mv7-상한을-논리호출로-되돌림 rc=1
+#     --- FAIL: TestOfficialCallCapCountsHTTPAttempts
+#       [TestOfficialCallCapCountsHTTPAttempts] official_review2_test.go:232: 시도 어댑터 1 · GET 2 · POST 1, want 2·2·1
+#   ### Mv8-Strict-경로-시도-미계수 rc=1
+#     --- FAIL: TestOfficialMinuteReachesOpenInTwoPages
+#     --- FAIL: TestOfficialCallCapIsExact
+#     --- FAIL: TestOfficialEntryPointsNeverCallOrderMethods
+#       [TestOfficialMinuteReachesOpenInTwoPages] official_test.go:292: 호출 수 서버 2 · 어댑터 0, want 2·2
+#       [TestOfficialCallCapIsExact/실행_전체_상한] official_test.go:639: daily 상한 뒤 = [ok ], want unconfirmed/call_cap
+#       [TestOfficialCallCapIsExact/쪽_사이에서_상한] official_test.go:655: 결과 = ok/ bars=400 요청 2, want unconfirmed/call_cap 봉 없음 요청 1
+#       [TestOfficialEntryPointsNeverCallOrderMethods] safety_official_test.go:214: 호출 어댑터 25 · 서버 31, want 상한 25 까지 소진
+#   ### Mv9a-Minute-ctx-검사-삭제 rc=1
+#     --- FAIL: TestOfficialCanceledContextReturnsError
+#       [TestOfficialCanceledContextReturnsError] official_review2_test.go:276: minute-stock: status="unconfirmed" err=<nil>, want 오류 context.Canceled · 빈 결과
+#   ### Mv9b-Daily-ctx-검사-삭제 rc=1
+#     --- FAIL: TestOfficialCanceledContextReturnsError
+#       [TestOfficialCanceledContextReturnsError] official_review2_test.go:276: daily-stock: status="unconfirmed" err=<nil>, want 오류 context.Canceled · 빈 결과
+#   ### Mv9c-Calendar-ctx-검사-삭제 rc=1
+#     --- FAIL: TestOfficialCanceledContextReturnsError
+#       [TestOfficialCanceledContextReturnsError] official_review2_test.go:276: calendar: status="unconfirmed" err=<nil>, want 오류 context.Canceled · 빈 결과
+#   원본 tree sha(후) bf1823db238b8a7d — 같음
+#   사본 삭제됨
+# 합계: 리뷰 전 25/25 + 리뷰 1 4/4 + C-5 2/2 + 리뷰 2 12/12 CAUGHT (대조군 M0 GREEN)
+
+# ── 리뷰 2 1회차 처분 뒤 변이 2026-12-07 06:31:01 KST — 같은 사본 하네스(앞 절 스크립트의 머리 + 아래 변이)
+#   fresh; replace official.go '		if !b.at.Before(from) && !b.at.After(to) {' '		if !b.at.Before(from) {'
+#   runit Mw1-anyWithin-상한-삭제
+#   
+#   fresh; replace official.go '		if !b.at.Before(from) && !b.at.After(to) {' '		if b.at.After(from) && !b.at.After(to) {'
+#   runit Mw2-anyWithin-하한-배타
+#   
+#   fresh; replace official.go '		return nil, errors.New("a233: 엔진 기본 설정 디렉터리를 계산하지 못해 거부")' '		def.ConfigDir = ""'
+#   runit Mw3-기본디렉터리-계산실패에도-열기
+#   
+#   fresh; replace official.go '		// 취소된 실행은 상한 결과도 남기지 않음 — Minute·Daily 와 같게 오류로 멈춤.
+#   		if err := ctx.Err(); err != nil {
+#   			return officialCalendarResult{}, err
+#   		}
+#   ' ''
+#   runit Mw4-Calendar-상한분기-ctx검사-삭제
+#   
+#   rm -rf "$MUT"
+#   AFTER=$(tree_sha "$SRC")
+#   echo "원본 tree sha(후) $AFTER — $( [ "$BEFORE" = "$AFTER" ] && echo 같음 || echo '!! 다름')"
+#   [ ! -e "$MUT" ] && echo "사본 삭제됨"
+# 출력 원문:
+#   원본 tree sha(전) 4722d0d9f89133fe · 사본 tools/a233-lot3-mut-3979946 · HEAD 4e78fdbb5
+#   ### M0-무변이-대조군 rc=0
+#     결과: 모든 시험 통과 (SURVIVED)
+#   ### Mw1-anyWithin-상한-삭제 rc=1
+#     --- FAIL: TestOfficialMinuteSessionWindowBounds
+#       [TestOfficialMinuteSessionWindowBounds/마지막_이름표_다음_분_봉] official_review2_test.go:72: 결과 = ok/, want undecidable/no_session_bars
+#   ### Mw2-anyWithin-하한-배타 rc=1
+#     --- FAIL: TestOfficialMinuteSessionWindowBounds
+#       [TestOfficialMinuteSessionWindowBounds/첫_이름표_봉] official_review2_test.go:72: 결과 = undecidable/no_session_bars, want ok/
+#   ### Mw3-기본디렉터리-계산실패에도-열기 rc=1
+#     --- FAIL: TestOfficialOpenRefusesWhenDefaultDirUnknown
+#       [TestOfficialOpenRefusesWhenDefaultDirUnknown] official_review2_test.go:236: 기본 디렉터리를 모르는데 열림
+#   ### Mw4-Calendar-상한분기-ctx검사-삭제 rc=1
+#     --- FAIL: TestOfficialCanceledContextReturnsError
+#       [TestOfficialCanceledContextReturnsError] official_review2_test.go:330: 상한+취소 calendar: {Status:unconfirmed Reason:call_cap Day:{Date: RegularStart:0001-01-01 00:00:00 +0000 UTC RegularEnd:0001-01-01 00:00:00 +0000 UTC PreviousBusinessDay: NextBusinessDay:}} err=<nil>, want 오류 context.Canceled
+#   원본 tree sha(후) 4722d0d9f89133fe — 같음
+#   사본 삭제됨
+# 합계: 리뷰 전 25/25 + 리뷰 1 4/4 + C-5 2/2 + 리뷰 2 12/12 + 리뷰 2 처분 4/4 = 47/47 CAUGHT
+
+## review3 — 2026-12-07T06:39:47+09:00 · HEAD 4e78fdbb5 · 사본 하네스 mut4.sh(사본 tools/a233-lot3-mut-<pid>/, -trimpath 없음)
+# 새 변이 Mx1~Mx10(수리 셋) + 기존 Mv1~Mv9c · Mw1~Mw4 재실행. 무변이 대조군 먼저. 판정: 단언 실패(--- FAIL)로만 CAUGHT, 빌드 실패·panic 0.
+# 출력 전문(시험 이름 · 각 실패의 첫 단언 줄):
+원본 tree sha(전) 64aa2cfa083db861 · 사본 tools/a233-lot3-mut-4059636 · HEAD 4e78fdbb5
+### M0-무변이-대조군 rc=0
+  결과: 모든 시험 통과 (SURVIVED)
+### Mx1-현지날짜-끝조건-삭제 rc=1
+  --- FAIL: TestOfficialCalendarWindowEndingNextDayIsOffDate
+    [TestOfficialCalendarWindowEndingNextDayIsOffDate] official_review3_test.go:29: KR 끝이 다음 날인 창 = {Status:ok Reason: Day:{Date:2026-12-14 RegularStart:2026-12-14 09:00:00 +0900 KST RegularEnd:2026-12-15 15:30:00 +0900 KST PreviousBusinessDay: NextBusinessDay:}}, want undecidable/regular_market_off_date
+### Mx2-일봉-자르기-삭제 rc=1
+  --- FAIL: TestOfficialDailyAsOfCutoffIsByteIdentical
+  --- FAIL: TestOfficialDailyFullPageReachesStaleAsOfInOnePage
+  --- FAIL: TestOfficialDailyKeepsNewestWant
+  --- FAIL: TestOfficialDailyBackfill
+    [TestOfficialDailyAsOfCutoffIsByteIdentical] official_review2_test.go:88: n=302 결과 = ok/ bars=300 latest="2025-10-27" err=<nil>, want ok 250봉 latest 2025-10-27
+    [TestOfficialDailyFullPageReachesStaleAsOfInOnePage] official_review3_test.go:48: 결과 = ok/ pages=1 요청 1 bars=197 latest="2025-10-24" end=false, want ok 1쪽 1요청 그날 1봉(2025-10-24)
+    [TestOfficialDailyKeepsNewestWant] official_review3_test.go:68: 결과 = ok/ bars=300 end=false, want ok 정확히 250봉 · 이력 끝 아님
+    [TestOfficialDailyBackfill/ONEQ] official_test.go:470: 결과 = ok/ pages=2 bars=300 end=false, want ok 2쪽 250봉
+    [TestOfficialDailyBackfill/KOSPI] official_test.go:470: 결과 = ok/ pages=2 bars=300 end=false, want ok 2쪽 250봉
+    [TestOfficialDailyBackfill/평소_1봉은_1쪽] official_test.go:498: 결과 = {Status:ok Reason: Bars:[{Timestamp:2025-04-11T14:00:00.000+09:00 Open:150.1 High:150.9 Low:149.01 Close:150.5 Volume:7100} {Timestamp:2025-04-12T14:00:00.000+09:00 Open:151.1 High:151.9 Low:150.01 Close:151.5 Volume:7101} {Timestamp:2025-04-13T14:00:00.000+09:00 Open:152.1 High:152.9 Low:151.01 Close:152.5 Volume:7102} {Timestamp:2025-04-14T14:00:00.000+09:00 Open:153.1 High:153.9 Low:152.01 Close:153.5 Volume:7103} {Timestamp:2025-04-15T14:00:00.000+09:00 Open:154.1 High:154.9 Low:153.01 Close:154.5 Volume:7104} {Timestamp:2025-04-16T14:00:00.000+09:00 Open:155.1 High:155.9 Low:154.01 Close:155.5 Volume:7105} {Timestamp:2025-04-17T14:00:00.000+09:00 Open:156.1 High:156.9 Low:155.01 Close:156.5 Volume:7106} {Timestamp:2025-04-18T14:00:00.000+09:00 Open:157.1 High:157.9 Low:156.01 Close:157.5 Volume:7107} {Timestamp:2025-04-19T14:00:00.000+09:00 Open:158.1 High:158.9 Low:157.01 Close:158.5 Volume:7108} {Timestamp:2025-04-20T14:00:00.000+09:00 Open:159.1 High:159.9 Low:158.01 Close:159.5 Volume:7109} {Timestamp:2025-04-21T14:00:00.000+09:00 Open:160.1 High:160.9 Low:159.01 Close:160.5 Volume:7110} {Timestamp:2025-04-22T14:00:00.000+09:00 Open:161.1 High:161.9 Low:160.01 Close:161.5 Volume:7111} {Timestamp:2025-04-23T14:00:00.000+09:00 Open:162.1 High:162.9 Low:161.01 Close:162.5 Volume:7112} {Timestamp:2025-04-24T14:00:00.000+09:00 Open:163.1 High:163.9 Low:162.01 Close:163.5 Volume:7113} {Timestamp:2025-04-25T14:00:00.000+09:00 Open:164.1 High:164.9 Low:163.01 Close:164.5 Volume:7114} {Timestamp:2025-04-26T14:00:00.000+09:00 Open:165.1 High:165.9 Low:164.01 Close:165.5 Volume:7115} {Timestamp:2025-04-27T14:00:00.000+09:00 Open:166.1 High:166.9 Low:165.01 Close:166.5 Volume:7116} {Timestamp:2025-04-28T14:00:00.000+09:00 Open:167.1 High:167.9 Low:166.01 Close:167.5 Volume:7117} {Timestamp:2025-04-29T14:00:00.000+09:00 Open:168.1 High:168.9 Low:167.01 Close:168.5 Volume:7118} {Timestamp:2025-04-30T14:00:00.000+09:00 Open:169.1 High:169.9 Low:168.01 Close:169.5 Volume:7119} {Timestamp:2025-05-01T14:00:00.000+09:00 Open:170.1 High:170.9 Low:169.01 Close:170.5 Volume:7120} {Timestamp:2025-05-02T14:00:00.000+09:00 Open:171.1 High:171.9 Low:170.01 Close:171.5 Volume:7121} {Timestamp:2025-05-03T14:00:00.000+09:00 Open:172.1 High:172.9 Low:171.01 Close:172.5 Volume:7122} {Timestamp:2025-05-04T14:00:00.000+09:00 Open:173.1 High:173.9 Low:172.01 Close:173.5 Volume:7123} {Timestamp:2025-05-05T14:00:00.000+09:00 Open:174.1 High:174.9 Low:173.01 Close:174.5 Volume:7124} {Timestamp:2025-05-06T14:00:00.000+09:00 Open:175.1 High:175.9 Low:174.01 Close:175.5 Volume:7125} {Timestamp:2025-05-07T14:00:00.000+09:00 Open:176.1 High:176.9 Low:175.01 Close:176.5 Volume:7126} {Timestamp:2025-05-08T14:00:00.000+09:00 Open:177.1 High:177.9 Low:176.01 Close:177.5 Volume:7127} {Timestamp:2025-05-09T14:00:00.000+09:00 Open:178.1 High:178.9 Low:177.01 Close:178.5 Volume:7128} {Timestamp:2025-05-10T14:00:00.000+09:00 Open:179.1 High:179.9 Low:178.01 Close:179.5 Volume:7129} {Timestamp:2025-05-11T14:00:00.000+09:00 Open:180.1 High:180.9 Low:179.01 Close:180.5 Volume:7130} {Timestamp:2025-05-12T14:00:00.000+09:00 Open:181.1 High:181.9 Low:180.01 Close:181.5 Volume:7131} {Timestamp:2025-05-13T14:00:00.000+09:00 Open:182.1 High:182.9 Low:181.01 Close:182.5 Volume:7132} {Timestamp:2025-05-14T14:00:00.000+09:00 Open:183.1 High:183.9 Low:182.01 Close:183.5 Volume:7133} {Timestamp:2025-05-15T14:00:00.000+09:00 Open:184.1 High:184.9 Low:183.01 Close:184.5 Volume:7134} {Timestamp:2025-05-16T14:00:00.000+09:00 Open:185.1 High:185.9 Low:184.01 Close:185.5 Volume:7135} {Timestamp:2025-05-17T14:00:00.000+09:00 Open:186.1 High:186.9 Low:185.01 Close:186.5 Volume:7136} {Timestamp:2025-05-18T14:00:00.000+09:00 Open:187.1 High:187.9 Low:186.01 Close:187.5 Volume:7137} {Timestamp:2025-05-19T14:00:00.000+09:00 Open:188.1 High:188.9 Low:187.01 Close:188.5 Volume:7138} {Timestamp:2025-05-20T14:00:00.000+09:00 Open:189.1 High:189.9 Low:188.01 Close:189.5 Volume:7139} {Timestamp:2025-05-21T14:00:00.000+09:00 Open:190.1 High:190.9 Low:189.01 Close:190.5 Volume:7140} {Timestamp:2025-05-22T14:00:00.000+09:00 Open:191.1 High:191.9 Low:190.01 Close:191.5 Volume:7141} {Timestamp:2025-05-23T14:00:00.000+09:00 Open:192.1 High:192.9 Low:191.01 Close:192.5 Volume:7142} {Timestamp:2025-05-24T14:00:00.000+09:00 Open:193.1 High:193.9 Low:192.01 Close:193.5 Volume:7143} {Timestamp:2025-05-25T14:00:00.000+09:00 Open:194.1 High:194.9 Low:193.01 Close:194.5 Volume:7144} {Timestamp:2025-05-26T14:00:00.000+09:00 Open:195.1 High:195.9 Low:194.01 Close:195.5 Volume:7145} {Timestamp:2025-05-27T14:00:00.000+09:00 Open:196.1 High:196.9 Low:195.01 Close:196.5 Volume:7146} {Timestamp:2025-05-28T14:00:00.000+09:00 Open:197.1 High:197.9 Low:196.01 Close:197.5 Volume:7147} {Timestamp:2025-05-29T14:00:00.000+09:00 Open:198.1 High:198.9 Low:197.01 Close:198.5 Volume:7148} {Timestamp:2025-05-30T14:00:00.000+09:00 Open:199.1 High:199.9 Low:198.01 Close:199.5 Volume:7149} {Timestamp:2025-05-31T14:00:00.000+09:00 Open:200.1 High:200.9 Low:199.01 Close:200.5 Volume:7150} {Timestamp:2025-06-01T14:00:00.000+09:00 Open:201.1 High:201.9 Low:200.01 Close:201.5 Volume:7151} {Timestamp:2025-06-02T14:00:00.000+09:00 Open:202.1 High:202.9 Low:201.01 Close:202.5 Volume:7152} {Timestamp:2025-06-03T14:00:00.000+09:00 Open:203.1 High:203.9 Low:202.01 Close:203.5 Volume:7153} {Timestamp:2025-06-04T14:00:00.000+09:00 Open:204.1 High:204.9 Low:203.01 Close:204.5 Volume:7154} {Timestamp:2025-06-05T14:00:00.000+09:00 Open:205.1 High:205.9 Low:204.01 Close:205.5 Volume:7155} {Timestamp:2025-06-06T14:00:00.000+09:00 Open:206.1 High:206.9 Low:205.01 Close:206.5 Volume:7156} {Timestamp:2025-06-07T14:00:00.000+09:00 Open:207.1 High:207.9 Low:206.01 Close:207.5 Volume:7157} {Timestamp:2025-06-08T14:00:00.000+09:00 Open:208.1 High:208.9 Low:207.01 Close:208.5 Volume:7158} {Timestamp:2025-06-09T14:00:00.000+09:00 Open:209.1 High:209.9 Low:208.01 Close:209.5 Volume:7159} {Timestamp:2025-06-10T14:00:00.000+09:00 Open:210.1 High:210.9 Low:209.01 Close:210.5 Volume:7160} {Timestamp:2025-06-11T14:00:00.000+09:00 Open:211.1 High:211.9 Low:210.01 Close:211.5 Volume:7161} {Timestamp:2025-06-12T14:00:00.000+09:00 Open:212.1 High:212.9 Low:211.01 Close:212.5 Volume:7162} {Timestamp:2025-06-13T14:00:00.000+09:00 Open:213.1 High:213.9 Low:212.01 Close:213.5 Volume:7163} {Timestamp:2025-06-14T14:00:00.000+09:00 Open:214.1 High:214.9 Low:213.01 Close:214.5 Volume:7164} {Timestamp:2025-06-15T14:00:00.000+09:00 Open:215.1 High:215.9 Low:214.01 Close:215.5 Volume:7165} {Timestamp:2025-06-16T14:00:00.000+09:00 Open:216.1 High:216.9 Low:215.01 Close:216.5 Volume:7166} {Timestamp:2025-06-17T14:00:00.000+09:00 Open:217.1 High:217.9 Low:216.01 Close:217.5 Volume:7167} {Timestamp:2025-06-18T14:00:00.000+09:00 Open:218.1 High:218.9 Low:217.01 Close:218.5 Volume:7168} {Timestamp:2025-06-19T14:00:00.000+09:00 Open:219.1 High:219.9 Low:218.01 Close:219.5 Volume:7169} {Timestamp:2025-06-20T14:00:00.000+09:00 Open:220.1 High:220.9 Low:219.01 Close:220.5 Volume:7170} {Timestamp:2025-06-21T14:00:00.000+09:00 Open:221.1 High:221.9 Low:220.01 Close:221.5 Volume:7171} {Timestamp:2025-06-22T14:00:00.000+09:00 Open:222.1 High:222.9 Low:221.01 Close:222.5 Volume:7172} {Timestamp:2025-06-23T14:00:00.000+09:00 Open:223.1 High:223.9 Low:222.01 Close:223.5 Volume:7173} {Timestamp:2025-06-24T14:00:00.000+09:00 Open:224.1 High:224.9 Low:223.01 Close:224.5 Volume:7174} {Timestamp:2025-06-25T14:00:00.000+09:00 Open:225.1 High:225.9 Low:224.01 Close:225.5 Volume:7175} {Timestamp:2025-06-26T14:00:00.000+09:00 Open:226.1 High:226.9 Low:225.01 Close:226.5 Volume:7176} {Timestamp:2025-06-27T14:00:00.000+09:00 Open:227.1 High:227.9 Low:226.01 Close:227.5 Volume:7177} {Timestamp:2025-06-28T14:00:00.000+09:00 Open:228.1 High:228.9 Low:227.01 Close:228.5 Volume:7178} {Timestamp:2025-06-29T14:00:00.000+09:00 Open:229.1 High:229.9 Low:228.01 Close:229.5 Volume:7179} {Timestamp:2025-06-30T14:00:00.000+09:00 Open:230.1 High:230.9 Low:229.01 Close:230.5 Volume:7180} {Timestamp:2025-07-01T14:00:00.000+09:00 Open:231.1 High:231.9 Low:230.01 Close:231.5 Volume:7181} {Timestamp:2025-07-02T14:00:00.000+09:00 Open:232.1 High:232.9 Low:231.01 Close:232.5 Volume:7182} {Timestamp:2025-07-03T14:00:00.000+09:00 Open:233.1 High:233.9 Low:232.01 Close:233.5 Volume:7183} {Timestamp:2025-07-04T14:00:00.000+09:00 Open:234.1 High:234.9 Low:233.01 Close:234.5 Volume:7184} {Timestamp:2025-07-05T14:00:00.000+09:00 Open:235.1 High:235.9 Low:234.01 Close:235.5 Volume:7185} {Timestamp:2025-07-06T14:00:00.000+09:00 Open:236.1 High:236.9 Low:235.01 Close:236.5 Volume:7186} {Timestamp:2025-07-07T14:00:00.000+09:00 Open:237.1 High:237.9 Low:236.01 Close:237.5 Volume:7187} {Timestamp:2025-07-08T14:00:00.000+09:00 Open:238.1 High:238.9 Low:237.01 Close:238.5 Volume:7188} {Timestamp:2025-07-09T14:00:00.000+09:00 Open:239.1 High:239.9 Low:238.01 Close:239.5 Volume:7189} {Timestamp:2025-07-10T14:00:00.000+09:00 Open:240.1 High:240.9 Low:239.01 Close:240.5 Volume:7190} {Timestamp:2025-07-11T14:00:00.000+09:00 Open:241.1 High:241.9 Low:240.01 Close:241.5 Volume:7191} {Timestamp:2025-07-12T14:00:00.000+09:00 Open:242.1 High:242.9 Low:241.01 Close:242.5 Volume:7192} {Timestamp:2025-07-13T14:00:00.000+09:00 Open:243.1 High:243.9 Low:242.01 Close:243.5 Volume:7193} {Timestamp:2025-07-14T14:00:00.000+09:00 Open:244.1 High:244.9 Low:243.01 Close:244.5 Volume:7194} {Timestamp:2025-07-15T14:00:00.000+09:00 Open:245.1 High:245.9 Low:244.01 Close:245.5 Volume:7195} {Timestamp:2025-07-16T14:00:00.000+09:00 Open:246.1 High:246.9 Low:245.01 Close:246.5 Volume:7196} {Timestamp:2025-07-17T14:00:00.000+09:00 Open:247.1 High:247.9 Low:246.01 Close:247.5 Volume:7197} {Timestamp:2025-07-18T14:00:00.000+09:00 Open:248.1 High:248.9 Low:247.01 Close:248.5 Volume:7198} {Timestamp:2025-07-19T14:00:00.000+09:00 Open:249.1 High:249.9 Low:248.01 Close:249.5 Volume:7199} {Timestamp:2025-07-20T14:00:00.000+09:00 Open:250.1 High:250.9 Low:249.01 Close:250.5 Volume:7200} {Timestamp:2025-07-21T14:00:00.000+09:00 Open:251.1 High:251.9 Low:250.01 Close:251.5 Volume:7201} {Timestamp:2025-07-22T14:00:00.000+09:00 Open:252.1 High:252.9 Low:251.01 Close:252.5 Volume:7202} {Timestamp:2025-07-23T14:00:00.000+09:00 Open:253.1 High:253.9 Low:252.01 Close:253.5 Volume:7203} {Timestamp:2025-07-24T14:00:00.000+09:00 Open:254.1 High:254.9 Low:253.01 Close:254.5 Volume:7204} {Timestamp:2025-07-25T14:00:00.000+09:00 Open:255.1 High:255.9 Low:254.01 Close:255.5 Volume:7205} {Timestamp:2025-07-26T14:00:00.000+09:00 Open:256.1 High:256.9 Low:255.01 Close:256.5 Volume:7206} {Timestamp:2025-07-27T14:00:00.000+09:00 Open:257.1 High:257.9 Low:256.01 Close:257.5 Volume:7207} {Timestamp:2025-07-28T14:00:00.000+09:00 Open:258.1 High:258.9 Low:257.01 Close:258.5 Volume:7208} {Timestamp:2025-07-29T14:00:00.000+09:00 Open:259.1 High:259.9 Low:258.01 Close:259.5 Volume:7209} {Timestamp:2025-07-30T14:00:00.000+09:00 Open:260.1 High:260.9 Low:259.01 Close:260.5 Volume:7210} {Timestamp:2025-07-31T14:00:00.000+09:00 Open:261.1 High:261.9 Low:260.01 Close:261.5 Volume:7211} {Timestamp:2025-08-01T14:00:00.000+09:00 Open:262.1 High:262.9 Low:261.01 Close:262.5 Volume:7212} {Timestamp:2025-08-02T14:00:00.000+09:00 Open:263.1 High:263.9 Low:262.01 Close:263.5 Volume:7213} {Timestamp:2025-08-03T14:00:00.000+09:00 Open:264.1 High:264.9 Low:263.01 Close:264.5 Volume:7214} {Timestamp:2025-08-04T14:00:00.000+09:00 Open:265.1 High:265.9 Low:264.01 Close:265.5 Volume:7215} {Timestamp:2025-08-05T14:00:00.000+09:00 Open:266.1 High:266.9 Low:265.01 Close:266.5 Volume:7216} {Timestamp:2025-08-06T14:00:00.000+09:00 Open:267.1 High:267.9 Low:266.01 Close:267.5 Volume:7217} {Timestamp:2025-08-07T14:00:00.000+09:00 Open:268.1 High:268.9 Low:267.01 Close:268.5 Volume:7218} {Timestamp:2025-08-08T14:00:00.000+09:00 Open:269.1 High:269.9 Low:268.01 Close:269.5 Volume:7219} {Timestamp:2025-08-09T14:00:00.000+09:00 Open:270.1 High:270.9 Low:269.01 Close:270.5 Volume:7220} {Timestamp:2025-08-10T14:00:00.000+09:00 Open:271.1 High:271.9 Low:270.01 Close:271.5 Volume:7221} {Timestamp:2025-08-11T14:00:00.000+09:00 Open:272.1 High:272.9 Low:271.01 Close:272.5 Volume:7222} {Timestamp:2025-08-12T14:00:00.000+09:00 Open:273.1 High:273.9 Low:272.01 Close:273.5 Volume:7223} {Timestamp:2025-08-13T14:00:00.000+09:00 Open:274.1 High:274.9 Low:273.01 Close:274.5 Volume:7224} {Timestamp:2025-08-14T14:00:00.000+09:00 Open:275.1 High:275.9 Low:274.01 Close:275.5 Volume:7225} {Timestamp:2025-08-15T14:00:00.000+09:00 Open:276.1 High:276.9 Low:275.01 Close:276.5 Volume:7226} {Timestamp:2025-08-16T14:00:00.000+09:00 Open:277.1 High:277.9 Low:276.01 Close:277.5 Volume:7227} {Timestamp:2025-08-17T14:00:00.000+09:00 Open:278.1 High:278.9 Low:277.01 Close:278.5 Volume:7228} {Timestamp:2025-08-18T14:00:00.000+09:00 Open:279.1 High:279.9 Low:278.01 Close:279.5 Volume:7229} {Timestamp:2025-08-19T14:00:00.000+09:00 Open:280.1 High:280.9 Low:279.01 Close:280.5 Volume:7230} {Timestamp:2025-08-20T14:00:00.000+09:00 Open:281.1 High:281.9 Low:280.01 Close:281.5 Volume:7231} {Timestamp:2025-08-21T14:00:00.000+09:00 Open:282.1 High:282.9 Low:281.01 Close:282.5 Volume:7232} {Timestamp:2025-08-22T14:00:00.000+09:00 Open:283.1 High:283.9 Low:282.01 Close:283.5 Volume:7233} {Timestamp:2025-08-23T14:00:00.000+09:00 Open:284.1 High:284.9 Low:283.01 Close:284.5 Volume:7234} {Timestamp:2025-08-24T14:00:00.000+09:00 Open:285.1 High:285.9 Low:284.01 Close:285.5 Volume:7235} {Timestamp:2025-08-25T14:00:00.000+09:00 Open:286.1 High:286.9 Low:285.01 Close:286.5 Volume:7236} {Timestamp:2025-08-26T14:00:00.000+09:00 Open:287.1 High:287.9 Low:286.01 Close:287.5 Volume:7237} {Timestamp:2025-08-27T14:00:00.000+09:00 Open:288.1 High:288.9 Low:287.01 Close:288.5 Volume:7238} {Timestamp:2025-08-28T14:00:00.000+09:00 Open:289.1 High:289.9 Low:288.01 Close:289.5 Volume:7239} {Timestamp:2025-08-29T14:00:00.000+09:00 Open:290.1 High:290.9 Low:289.01 Close:290.5 Volume:7240} {Timestamp:2025-08-30T14:00:00.000+09:00 Open:291.1 High:291.9 Low:290.01 Close:291.5 Volume:7241} {Timestamp:2025-08-31T14:00:00.000+09:00 Open:292.1 High:292.9 Low:291.01 Close:292.5 Volume:7242} {Timestamp:2025-09-01T14:00:00.000+09:00 Open:293.1 High:293.9 Low:292.01 Close:293.5 Volume:7243} {Timestamp:2025-09-02T14:00:00.000+09:00 Open:294.1 High:294.9 Low:293.01 Close:294.5 Volume:7244} {Timestamp:2025-09-03T14:00:00.000+09:00 Open:295.1 High:295.9 Low:294.01 Close:295.5 Volume:7245} {Timestamp:2025-09-04T14:00:00.000+09:00 Open:296.1 High:296.9 Low:295.01 Close:296.5 Volume:7246} {Timestamp:2025-09-05T14:00:00.000+09:00 Open:297.1 High:297.9 Low:296.01 Close:297.5 Volume:7247} {Timestamp:2025-09-06T14:00:00.000+09:00 Open:298.1 High:298.9 Low:297.01 Close:298.5 Volume:7248} {Timestamp:2025-09-07T14:00:00.000+09:00 Open:299.1 High:299.9 Low:298.01 Close:299.5 Volume:7249} {Timestamp:2025-09-08T14:00:00.000+09:00 Open:300.1 High:300.9 Low:299.01 Close:300.5 Volume:7250} {Timestamp:2025-09-09T14:00:00.000+09:00 Open:301.1 High:301.9 Low:300.01 Close:301.5 Volume:7251} {Timestamp:2025-09-10T14:00:00.000+09:00 Open:302.1 High:302.9 Low:301.01 Close:302.5 Volume:7252} {Timestamp:2025-09-11T14:00:00.000+09:00 Open:303.1 High:303.9 Low:302.01 Close:303.5 Volume:7253} {Timestamp:2025-09-12T14:00:00.000+09:00 Open:304.1 High:304.9 Low:303.01 Close:304.5 Volume:7254} {Timestamp:2025-09-13T14:00:00.000+09:00 Open:305.1 High:305.9 Low:304.01 Close:305.5 Volume:7255} {Timestamp:2025-09-14T14:00:00.000+09:00 Open:306.1 High:306.9 Low:305.01 Close:306.5 Volume:7256} {Timestamp:2025-09-15T14:00:00.000+09:00 Open:307.1 High:307.9 Low:306.01 Close:307.5 Volume:7257} {Timestamp:2025-09-16T14:00:00.000+09:00 Open:308.1 High:308.9 Low:307.01 Close:308.5 Volume:7258} {Timestamp:2025-09-17T14:00:00.000+09:00 Open:309.1 High:309.9 Low:308.01 Close:309.5 Volume:7259} {Timestamp:2025-09-18T14:00:00.000+09:00 Open:310.1 High:310.9 Low:309.01 Close:310.5 Volume:7260} {Timestamp:2025-09-19T14:00:00.000+09:00 Open:311.1 High:311.9 Low:310.01 Close:311.5 Volume:7261} {Timestamp:2025-09-20T14:00:00.000+09:00 Open:312.1 High:312.9 Low:311.01 Close:312.5 Volume:7262} {Timestamp:2025-09-21T14:00:00.000+09:00 Open:313.1 High:313.9 Low:312.01 Close:313.5 Volume:7263} {Timestamp:2025-09-22T14:00:00.000+09:00 Open:314.1 High:314.9 Low:313.01 Close:314.5 Volume:7264} {Timestamp:2025-09-23T14:00:00.000+09:00 Open:315.1 High:315.9 Low:314.01 Close:315.5 Volume:7265} {Timestamp:2025-09-24T14:00:00.000+09:00 Open:316.1 High:316.9 Low:315.01 Close:316.5 Volume:7266} {Timestamp:2025-09-25T14:00:00.000+09:00 Open:317.1 High:317.9 Low:316.01 Close:317.5 Volume:7267} {Timestamp:2025-09-26T14:00:00.000+09:00 Open:318.1 High:318.9 Low:317.01 Close:318.5 Volume:7268} {Timestamp:2025-09-27T14:00:00.000+09:00 Open:319.1 High:319.9 Low:318.01 Close:319.5 Volume:7269} {Timestamp:2025-09-28T14:00:00.000+09:00 Open:320.1 High:320.9 Low:319.01 Close:320.5 Volume:7270} {Timestamp:2025-09-29T14:00:00.000+09:00 Open:321.1 High:321.9 Low:320.01 Close:321.5 Volume:7271} {Timestamp:2025-09-30T14:00:00.000+09:00 Open:322.1 High:322.9 Low:321.01 Close:322.5 Volume:7272} {Timestamp:2025-10-01T14:00:00.000+09:00 Open:323.1 High:323.9 Low:322.01 Close:323.5 Volume:7273} {Timestamp:2025-10-02T14:00:00.000+09:00 Open:324.1 High:324.9 Low:323.01 Close:324.5 Volume:7274} {Timestamp:2025-10-03T14:00:00.000+09:00 Open:325.1 High:325.9 Low:324.01 Close:325.5 Volume:7275} {Timestamp:2025-10-04T14:00:00.000+09:00 Open:326.1 High:326.9 Low:325.01 Close:326.5 Volume:7276} {Timestamp:2025-10-05T14:00:00.000+09:00 Open:327.1 High:327.9 Low:326.01 Close:327.5 Volume:7277} {Timestamp:2025-10-06T14:00:00.000+09:00 Open:328.1 High:328.9 Low:327.01 Close:328.5 Volume:7278} {Timestamp:2025-10-07T14:00:00.000+09:00 Open:329.1 High:329.9 Low:328.01 Close:329.5 Volume:7279} {Timestamp:2025-10-08T14:00:00.000+09:00 Open:330.1 High:330.9 Low:329.01 Close:330.5 Volume:7280} {Timestamp:2025-10-09T14:00:00.000+09:00 Open:331.1 High:331.9 Low:330.01 Close:331.5 Volume:7281} {Timestamp:2025-10-10T14:00:00.000+09:00 Open:332.1 High:332.9 Low:331.01 Close:332.5 Volume:7282} {Timestamp:2025-10-11T14:00:00.000+09:00 Open:333.1 High:333.9 Low:332.01 Close:333.5 Volume:7283} {Timestamp:2025-10-12T14:00:00.000+09:00 Open:334.1 High:334.9 Low:333.01 Close:334.5 Volume:7284} {Timestamp:2025-10-13T14:00:00.000+09:00 Open:335.1 High:335.9 Low:334.01 Close:335.5 Volume:7285} {Timestamp:2025-10-14T14:00:00.000+09:00 Open:336.1 High:336.9 Low:335.01 Close:336.5 Volume:7286} {Timestamp:2025-10-15T14:00:00.000+09:00 Open:337.1 High:337.9 Low:336.01 Close:337.5 Volume:7287} {Timestamp:2025-10-16T14:00:00.000+09:00 Open:338.1 High:338.9 Low:337.01 Close:338.5 Volume:7288} {Timestamp:2025-10-17T14:00:00.000+09:00 Open:339.1 High:339.9 Low:338.01 Close:339.5 Volume:7289} {Timestamp:2025-10-18T14:00:00.000+09:00 Open:340.1 High:340.9 Low:339.01 Close:340.5 Volume:7290} {Timestamp:2025-10-19T14:00:00.000+09:00 Open:341.1 High:341.9 Low:340.01 Close:341.5 Volume:7291} {Timestamp:2025-10-20T14:00:00.000+09:00 Open:342.1 High:342.9 Low:341.01 Close:342.5 Volume:7292} {Timestamp:2025-10-21T14:00:00.000+09:00 Open:343.1 High:343.9 Low:342.01 Close:343.5 Volume:7293} {Timestamp:2025-10-22T14:00:00.000+09:00 Open:344.1 High:344.9 Low:343.01 Close:344.5 Volume:7294} {Timestamp:2025-10-23T14:00:00.000+09:00 Open:345.1 High:345.9 Low:344.01 Close:345.5 Volume:7295} {Timestamp:2025-10-24T14:00:00.000+09:00 Open:346.1 High:346.9 Low:345.01 Close:346.5 Volume:7296} {Timestamp:2025-10-25T14:00:00.000+09:00 Open:347.1 High:347.9 Low:346.01 Close:347.5 Volume:7297} {Timestamp:2025-10-26T14:00:00.000+09:00 Open:348.1 High:348.9 Low:347.01 Close:348.5 Volume:7298} {Timestamp:2025-10-27T14:00:00.000+09:00 Open:349.1 High:349.9 Low:348.01 Close:349.5 Volume:7299}] Pages:1 HistoryEnd:false LatestDate:2025-10-27} err=<nil> 요청 1, want ok 1봉 1요청
+### Mx3-가장-옛-Want개-남김 rc=1
+  --- FAIL: TestOfficialDailyAsOfCutoffIsByteIdentical
+  --- FAIL: TestOfficialDailyFullPageReachesStaleAsOfInOnePage
+  --- FAIL: TestOfficialDailyKeepsNewestWant
+  --- FAIL: TestOfficialDailyBackfill
+    [TestOfficialDailyAsOfCutoffIsByteIdentical] official_review2_test.go:88: n=302 결과 = ok/ bars=250 latest="2025-09-07" err=<nil>, want ok 250봉 latest 2025-10-27
+    [TestOfficialDailyFullPageReachesStaleAsOfInOnePage] official_review3_test.go:48: 결과 = ok/ pages=1 요청 1 bars=1 latest="2025-04-11" end=false, want ok 1쪽 1요청 그날 1봉(2025-10-24)
+    [TestOfficialDailyKeepsNewestWant] official_review3_test.go:71: 봉 범위 2025-01-01T14:00:00.000+09:00~2025-09-07T14:00:00.000+09:00, want 2025-02-20T14:00:00.000+09:00~2025-10-27T14:00:00.000+09:00(가장 새 250)
+    [TestOfficialDailyBackfill/ONEQ] official_test.go:483: 가장 오래된 봉 = {Timestamp:2025-01-01T14:00:00.000+09:00 Open:50.1 High:50.9 Low:49.01 Close:50.5 Volume:7000}, want 응답 원문 {Timestamp:2025-02-20T14:00:00.000+09:00 Open:100.1 High:100.9 Low:99.01 Close:100.5 Volume:7050}
+    [TestOfficialDailyBackfill/KOSPI] official_test.go:483: 가장 오래된 봉 = {Timestamp:2025-01-01T14:00:00.000+09:00 Open:50.1 High:50.9 Low:49.01 Close:50.5 Volume:7000}, want 응답 원문 {Timestamp:2025-02-20T14:00:00.000+09:00 Open:100.1 High:100.9 Low:99.01 Close:100.5 Volume:7050}
+### Mx4-쪽크기-남은개수로-되돌림 rc=1
+  --- FAIL: TestOfficialDailyFullPageReachesStaleAsOfInOnePage
+  --- FAIL: TestOfficialDailyBackfill
+    [TestOfficialDailyFullPageReachesStaleAsOfInOnePage] official_review3_test.go:48: 결과 = undecidable/page_cap pages=3 요청 3 bars=0 latest="" end=false, want ok 1쪽 1요청 그날 1봉(2025-10-24)
+    [TestOfficialDailyBackfill/ONEQ] official_test.go:473: 쪽 크기 200,50 want 200,200(늘 최대 크기)
+    [TestOfficialDailyBackfill/KOSPI] official_test.go:473: 쪽 크기 200,50 want 200,200(늘 최대 크기)
+### Mx5-이력끝-무조건 rc=1
+  --- FAIL: TestOfficialDailyKeepsNewestWant
+  --- FAIL: TestOfficialDailyBackfill
+    [TestOfficialDailyKeepsNewestWant] official_review3_test.go:68: 결과 = ok/ bars=250 end=true, want ok 정확히 250봉 · 이력 끝 아님
+    [TestOfficialDailyBackfill/ONEQ] official_test.go:470: 결과 = ok/ pages=2 bars=250 end=true, want ok 2쪽 250봉
+    [TestOfficialDailyBackfill/KOSPI] official_test.go:470: 결과 = ok/ pages=2 bars=250 end=true, want ok 2쪽 250봉
+### Mx6-걸쇠-삭제 rc=1
+  --- FAIL: TestOfficialAuthFailureLatches
+    [TestOfficialAuthFailureLatches/토큰_교환_실패] official_review3_test.go:177: 첫 호출 = unconfirmed/official_auth GET 0 POST 1 걸쇠 false, want unconfirmed/official_auth GET 0 POST 1 걸쇠 참
+    [TestOfficialAuthFailureLatches/GET_401] official_review3_test.go:177: 첫 호출 = unconfirmed/official_auth GET 2 POST 1 걸쇠 false, want unconfirmed/official_auth GET 2 POST 1 걸쇠 참
+### Mx7-걸쇠-사전검사-삭제 rc=1
+  --- FAIL: TestOfficialAuthFailureLatches
+    [TestOfficialAuthFailureLatches/토큰_교환_실패] official_review3_test.go:183: 걸쇠 뒤 호출 0 = unconfirmed/official_auth, want unconfirmed/official_auth_stopped
+    [TestOfficialAuthFailureLatches/GET_401] official_review3_test.go:183: 걸쇠 뒤 호출 0 = unconfirmed/official_auth, want unconfirmed/official_auth_stopped
+### Mx8-429에도-걸쇠 rc=1
+  --- FAIL: TestOfficialRateLimitAndServerErrorDoNotLatch
+    [TestOfficialRateLimitAndServerErrorDoNotLatch/Too_Many_Requests] official_review3_test.go:208: 호출 0 = unconfirmed/official_rate_limited 걸쇠 true, want unconfirmed/official_rate_limited 걸쇠 거짓
+### Mx9-5xx에도-걸쇠 rc=1
+  --- FAIL: TestOfficialRateLimitAndServerErrorDoNotLatch
+    [TestOfficialRateLimitAndServerErrorDoNotLatch/Internal_Server_Error] official_review3_test.go:208: 호출 0 = unconfirmed/official_server 걸쇠 true, want unconfirmed/official_server 걸쇠 거짓
+    [TestOfficialRateLimitAndServerErrorDoNotLatch/Bad_Gateway] official_review3_test.go:208: 호출 0 = unconfirmed/official_server 걸쇠 true, want unconfirmed/official_server 걸쇠 거짓
+### Mx10-APIError401-분류-삭제 rc=1
+  --- FAIL: TestOfficialErrorOutcomeAPIError401IsAuth
+    [TestOfficialErrorOutcomeAPIError401IsAuth] official_review3_test.go:221: APIError 401 = unconfirmed/official_api_401, want unconfirmed/official_auth
+### Mv1-길이0-창-허용 rc=1
+  --- FAIL: TestOfficialCalendar
+    [TestOfficialCalendar] official_test.go:607: KR 2026-12-10 = {Status:ok Reason: Day:{Date:2026-12-10 RegularStart:2026-12-10 09:00:00 +0900 KST RegularEnd:2026-12-10 09:00:00 +0900 KST PreviousBusinessDay: NextBusinessDay:}}, want undecidable/regular_market_invalid 이고 기본 창으로 채우지 않음
+### Mv2-현지날짜-검사-삭제 rc=1
+  --- FAIL: TestOfficialCalendarWindowEndingNextDayIsOffDate
+  --- FAIL: TestOfficialCalendar
+    [TestOfficialCalendarWindowEndingNextDayIsOffDate] official_review3_test.go:29: KR 끝이 다음 날인 창 = {Status:ok Reason: Day:{Date:2026-12-14 RegularStart:2026-12-14 09:00:00 +0900 KST RegularEnd:2026-12-15 15:30:00 +0900 KST PreviousBusinessDay: NextBusinessDay:}}, want undecidable/regular_market_off_date
+    [TestOfficialCalendar] official_test.go:607: KR 2026-12-11 = {Status:ok Reason: Day:{Date:2026-12-11 RegularStart:2026-12-12 09:00:00 +0900 KST RegularEnd:2026-12-12 15:30:00 +0900 KST PreviousBusinessDay: NextBusinessDay:}}, want undecidable/regular_market_off_date 이고 기본 창으로 채우지 않음
+### Mv3-no_session_bars-검사-삭제 rc=1
+  --- FAIL: TestOfficialMinuteNeedsABarInsideTheSession
+  --- FAIL: TestOfficialMinuteSessionWindowBounds
+    [TestOfficialMinuteNeedsABarInsideTheSession/index=false] official_review2_test.go:43: 전날 봉만 = ok/ bars=200, want undecidable/no_session_bars 봉 없음
+    [TestOfficialMinuteNeedsABarInsideTheSession/index=true] official_review2_test.go:43: 전날 봉만 = ok/ bars=200, want undecidable/no_session_bars 봉 없음
+    [TestOfficialMinuteSessionWindowBounds/마지막_이름표_다음_분_봉] official_review2_test.go:72: 결과 = ok/, want undecidable/no_session_bars
+### Mv4-AsOf-컷오프-삭제 rc=1
+  --- FAIL: TestOfficialDailyAsOfCutoffIsByteIdentical
+  --- FAIL: TestOfficialDailyDateIsMarketLocal
+  --- FAIL: TestOfficialDailyFullPageReachesStaleAsOfInOnePage
+    [TestOfficialDailyAsOfCutoffIsByteIdentical] official_review2_test.go:88: n=302 결과 = ok/ bars=250 latest="2025-10-29" err=<nil>, want ok 250봉 latest 2025-10-27
+    [TestOfficialDailyDateIsMarketLocal/US_날짜는_ET_로_자름] official_review2_test.go:143: 결과 = ok/ latest="2026-12-05" bars=3, want ok/ latest="2026-12-04" bars=2
+    [TestOfficialDailyDateIsMarketLocal/KR_지수는_KST_로_자름] official_review2_test.go:143: 결과 = ok/ latest="2026-12-05" bars=2, want ok/ latest="2026-12-04" bars=1
+    [TestOfficialDailyDateIsMarketLocal/AsOf_이전_봉이_없으면_판정_불가] official_review2_test.go:143: 결과 = ok/ latest="2026-12-05" bars=1, want undecidable/no_bars_as_of latest="" bars=0
+    [TestOfficialDailyFullPageReachesStaleAsOfInOnePage] official_review3_test.go:48: 결과 = ok/ pages=1 요청 1 bars=1 latest="2025-10-27" end=false, want ok 1쪽 1요청 그날 1봉(2025-10-24)
+### Mv5-AsOf-부등호-뒤집기 rc=1
+  --- FAIL: TestOfficialDailyAsOfCutoffIsByteIdentical
+  --- FAIL: TestOfficialDailyDateIsMarketLocal
+  --- FAIL: TestOfficialDailyFullPageReachesStaleAsOfInOnePage
+  --- FAIL: TestOfficialDailyKeepsNewestWant
+  --- FAIL: TestOfficialDailyBackfill
+    [TestOfficialDailyAsOfCutoffIsByteIdentical] official_review2_test.go:88: n=302 결과 = ok/ bars=3 latest="2025-10-29" err=<nil>, want ok 250봉 latest 2025-10-27
+    [TestOfficialDailyDateIsMarketLocal/US_날짜는_ET_로_자름] official_review2_test.go:143: 결과 = ok/ latest="2026-12-05" bars=2, want ok/ latest="2026-12-04" bars=2
+    [TestOfficialDailyDateIsMarketLocal/KR_지수는_KST_로_자름] official_review2_test.go:143: 결과 = ok/ latest="2026-12-05" bars=2, want ok/ latest="2026-12-04" bars=1
+    [TestOfficialDailyDateIsMarketLocal/AsOf_이전_봉이_없으면_판정_불가] official_review2_test.go:143: 결과 = ok/ latest="2026-12-05" bars=1, want undecidable/no_bars_as_of latest="" bars=0
+    [TestOfficialDailyFullPageReachesStaleAsOfInOnePage] official_review3_test.go:48: 결과 = ok/ pages=1 요청 1 bars=1 latest="2025-10-27" end=false, want ok 1쪽 1요청 그날 1봉(2025-10-24)
+    [TestOfficialDailyKeepsNewestWant] official_review3_test.go:68: 결과 = undecidable/no_bars_as_of bars=0 end=false, want ok 정확히 250봉 · 이력 끝 아님
+    [TestOfficialDailyBackfill/ONEQ] official_test.go:470: 결과 = undecidable/no_bars_as_of pages=2 bars=0 end=false, want ok 2쪽 250봉
+    [TestOfficialDailyBackfill/KOSPI] official_test.go:470: 결과 = undecidable/no_bars_as_of pages=2 bars=0 end=false, want ok 2쪽 250봉
+    … 실패 문구 10 줄 중 8 줄만 표시
+### Mv6-엔진-기본디렉터리-거부-삭제 rc=1
+  --- FAIL: TestOfficialOpenRefusesEngineDefaultConfigDir
+    [TestOfficialOpenRefusesEngineDefaultConfigDir] official_review2_test.go:216: 끝 슬래시(/tmp/TestOfficialOpenRefusesEngineDefaultConfigDir2465356906/001/tossctl/): 엔진 기본 디렉터리를 받아들임
+### Mv7-상한을-논리호출로-되돌림 rc=1
+  --- FAIL: TestOfficialCallCapCountsHTTPAttempts
+    [TestOfficialCallCapCountsHTTPAttempts] official_review2_test.go:280: 시도 어댑터 1 · GET 2 · POST 1, want 2·2·1
+### Mv8-Strict-경로-시도-미계수 rc=1
+  --- FAIL: TestOfficialMinuteReachesOpenInTwoPages
+  --- FAIL: TestOfficialCallCapIsExact
+  --- FAIL: TestOfficialEntryPointsNeverCallOrderMethods
+    [TestOfficialMinuteReachesOpenInTwoPages] official_test.go:292: 호출 수 서버 2 · 어댑터 0, want 2·2
+    [TestOfficialCallCapIsExact/실행_전체_상한] official_test.go:639: daily 상한 뒤 = [ok ], want unconfirmed/call_cap
+    [TestOfficialCallCapIsExact/쪽_사이에서_상한] official_test.go:655: 결과 = ok/ bars=400 요청 2, want unconfirmed/call_cap 봉 없음 요청 1
+    [TestOfficialEntryPointsNeverCallOrderMethods] safety_official_test.go:214: 호출 어댑터 25 · 서버 31, want 상한 25 까지 소진
+### Mv9a-Minute-ctx-검사-삭제 rc=1
+  --- FAIL: TestOfficialCanceledContextReturnsError
+    [TestOfficialCanceledContextReturnsError] official_review2_test.go:324: minute-index: status="unconfirmed" err=<nil>, want 오류 context.Canceled · 빈 결과
+### Mv9b-Daily-ctx-검사-삭제 rc=1
+  --- FAIL: TestOfficialCanceledContextReturnsError
+    [TestOfficialCanceledContextReturnsError] official_review2_test.go:324: daily-stock: status="unconfirmed" err=<nil>, want 오류 context.Canceled · 빈 결과
+### Mv9c-Calendar-ctx-검사-삭제 rc=1
+  --- FAIL: TestOfficialCanceledContextReturnsError
+    [TestOfficialCanceledContextReturnsError] official_review2_test.go:324: calendar: status="unconfirmed" err=<nil>, want 오류 context.Canceled · 빈 결과
+### Mw1-anyWithin-상한-삭제 rc=1
+  --- FAIL: TestOfficialMinuteSessionWindowBounds
+    [TestOfficialMinuteSessionWindowBounds/마지막_이름표_다음_분_봉] official_review2_test.go:72: 결과 = ok/, want undecidable/no_session_bars
+### Mw2-anyWithin-하한-배타 rc=1
+  --- FAIL: TestOfficialMinuteSessionWindowBounds
+    [TestOfficialMinuteSessionWindowBounds/첫_이름표_봉] official_review2_test.go:72: 결과 = undecidable/no_session_bars, want ok/
+### Mw3-기본디렉터리-계산실패에도-열기 rc=1
+  --- FAIL: TestOfficialOpenRefusesWhenDefaultDirUnknown
+    [TestOfficialOpenRefusesWhenDefaultDirUnknown] official_review2_test.go:236: 기본 디렉터리를 모르는데 열림
+### Mw4-Calendar-상한분기-ctx검사-삭제 rc=1
+  --- FAIL: TestOfficialCanceledContextReturnsError
+    [TestOfficialCanceledContextReturnsError] official_review2_test.go:330: 상한+취소 calendar: {Status:unconfirmed Reason:call_cap Day:{Date: RegularStart:0001-01-01 00:00:00 +0000 UTC RegularEnd:0001-01-01 00:00:00 +0000 UTC PreviousBusinessDay: NextBusinessDay:}} err=<nil>, want 오류 context.Canceled
+원본 tree sha(후) 64aa2cfa083db861 — 같음
+사본 삭제됨
+# 요약: 대조군 M0 통과 · 새 변이 10/10 CAUGHT · 재실행 15/15 CAUGHT · 원본 tree sha 전후 같음 · 사본 삭제
+# 누적(서로 다른 변이): 이전 47/47 + 새 10 = 57/57 CAUGHT
