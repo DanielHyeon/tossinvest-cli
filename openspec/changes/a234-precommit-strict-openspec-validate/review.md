@@ -117,3 +117,26 @@
 - **config · 스키마(G10)**: `openspec/config.yaml` · 스키마는 꺼내지 않는다.
 - **octopus**: 첫 MERGE_HEAD 만 본다. merge-tree 도 두 갈래로만 돌린다(`shortcut:`).
 - **`sort -u` 의 LC_ALL=C**: 이 부분만 변이로 재지 않았다. id 는 이름 규칙(ASCII) 안에서만 쓰이므로, 정렬 로캘이 판정에 닿는 경로를 찾지 못했다.
+
+## Manager 독립 검증 r3 (tasks 4.3, 2026-12-07, HEAD 940c11269 → 이 기록 커밋)
+
+원문은 `analysis/verify/4.3-*.txt`. 구현자 주장을 다시 돌려 확인함.
+
+| 확인 | 결과 |
+|---|---|
+| 자체 시험 `python3 -m unittest -v tools/sdd/test_precommit_openspec.py` | rc 0, Ran 28, OK |
+| `openspec validate a234-… --strict --no-interactive`(파이프 없음) | rc 0, is valid |
+| 변이 하네스 재실행(`run_mutations.py`) | rc 0, 대조군 rc 0 · 실패 0 · 건너뜀 0, CAUGHT 23 · SURVIVED-동등 4(R-nit · X2 · X3 · X4) · 판정 실패 0. 실행 전후 훅 blob 같음, `/tmp/a234-mut-*` 잔여 0 |
+| 훅 모드 | 인덱스 · HEAD 둘 다 100755(blob 35928d28) |
+| 끝에서 끝(버릴 저장소: HEAD 의 `.githooks` · `scripts/memory_index.py` · `docs/memory` · `openspec/specs` · a087 · a234 만 꺼냄, `core.hooksPath=.githooks`, 진짜 기억 검사 · 진짜 openspec 1.16.0) | a087 을 건드린 커밋 **rc 1 · HEAD 그대로**(경고 전문 출력) / a234 를 건드린 커밋 rc 0 / README 만 바꾼 커밋 rc 0 · openspec 줄 없음 |
+| primary 체크아웃 | `git status -- .githooks` 변경 0, `.githooks` 마지막 커밋 b12669558(2026-07-27) 그대로 |
+| `.git/config` | `core.hooksPath` = `/mnt/D/Axipient/workspace/TossOS/.githooks` 그대로, `branch.feat/a234*` 항목 없음(rc 1). Manager 가 06:15 에 쓴 추적 두 줄은 사람 승인 뒤 `--unset-upstream` 으로 지움(전후 `branch.*` 비교에서 그 두 줄만 빠짐) |
+| a233 | a233 브랜치에 a234 커밋 0(`merge-base --is-ancestor eab7096b1` 거짓). a233 worktree 파일 쓰기 0 은 Manager 가 HANDOFF.md 한 건(246196a24, a234 와 무관)만 썼다는 것까지 — 그 밖은 커밋 기록으로만 확인 |
+
+판정: 4.3 통과. 남은 것은 5.0(tossos-0b 로트 종료 보고) → 6.1 종결(main 병합 = 설치) → 5.2(설치 직후 실제 차단 실측).
+
+남은 위험(이 검증이 못 본 것):
+- 끝에서 끝 저장소에서 `post-commit` 은 100644 라 「ignored」 힌트가 났다. 범위 밖으로 둠(r1 처분).
+- `timeout 120` 실발동 · Ctrl-C 고아 · 충돌 rebase 무검사는 r1/r2 남은 위험 그대로.
+- gate RH-14(시험 픽스처의 `--no-verify` 2곳)는 사람 결정 대기.
+- 끝에서 끝 버릴 저장소 `scratchpad/v43-e2e-918350` 은 작업 디렉터리 삭제 안전 검사에 걸려 지우지 못함(세션 scratchpad 안, 저장소 밖).
