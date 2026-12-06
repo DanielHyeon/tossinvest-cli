@@ -1,0 +1,53 @@
+# a233 공식 Open API 시세 범위 영수증 — docs/migration/openapi.latest.json (info.version 1.2.24, 커밋 926d67a2f 2026-10-16), 읽기만 함(실호출 0)
+## 1. Market Indicators 태그 설명 원문
+국내 주요 지수(코스피·코스닥)와 한국 국채 금리 시세, KRX 투자자별 매매대금을 조회하는 그룹입니다. 투자자별 매매대금은
+코스피·코스닥을 대상으로 개인·외국인·기관·기타법인 분류(기관 세부 분류 포함)의 매수·매도 거래대금을
+제공합니다. 계좌와 무관한 정보로 토큰만으로 호출 가능합니다.
+
+이 그룹의 모든 엔드포인트는 아래 **심볼 카탈로그**의 8종 심볼만 지원하며, 카탈로그에 없는 심볼은 400 `unsupported-symbol` 로 응답합니다.
+개별 종목(예: `005930`, `AAPL`)의 시세는 본 그룹이 아닌 Market Data 그룹(`GET /api/v1/prices`, `/candles`)을 사용하세요.
+
+#### 심볼 카탈로그
+
+| 심볼 | 명칭 | 자산 유형 | 표시 단위 | 비고 |
+|------|------|----------|----------|------|
+| `KOSPI` | 코스피 | `INDEX` | 포인트 | 투자자별 매매대금 지원 |
+| `KOSDAQ` | 코스닥 | `INDEX` | 포인트 | 투자자별 매매대금 지원 |
+| `KR_BOND_2Y` | 한국 국채 2년 | `BOND` | % | 수익률(금리), 예: `3.25` = 3.25% |
+| `KR_BOND_3Y` | 한국 국채 3년 | `BOND` | % | |
+| `KR_BOND_5Y` | 한국 국채 5년 | `BOND` | % | |
+| `KR_BOND_10Y` | 한국 국채 10년 | `BOND` | % | |
+| `KR_BOND_20Y` | 한국 국채 20년 | `BOND` | % | |
+| `KR_BOND_30Y` | 한국 국채 30년 | `BOND` | % | |
+
+> 캔들 차트(`/candles`)의 분봉(`1m`)은 지수(`KOSPI`·`KOSDAQ`)만 지원합니다. 국채(`KR_BOND_*`)는 일봉(`1d`)만 지원하며, 분봉 요청 시 400 `invalid-request` 로 응답합니다.
+## 2. /api/v1/candles
+종목의 캔들(OHLCV) 차트 데이터를 조회합니다. 최대 200개 봉을 반환합니다.
+
+봉은 최신순(`timestamp` 내림차순)으로 정렬됩니다 — 배열의 첫 요소가 가장 최근 봉, 마지막 요소가 가장 오래된 봉입니다.
+
+**Rate Limits Group**: `MARKET_DATA_CHART`
+
+ param #/components/parameters/SymbolQuery None 
+ param interval {'type': 'string', 'enum': ['1m', '1d']} 봉 단위
+ param count {'type': 'integer', 'default': 100, 'minimum': 1, 'maximum': 200} 조회 봉 수 (최대 200)
+ param before {'type': 'string', 'format': 'date-time'} 페이지네이션 상한 (inclusive, ISO 8601). 이 시각과 같거나 이전인 봉만 반환합니다. 미지정 시 가장 최신 봉부터 반환.
+다음 페이지 요청 시 이전 응답의 `nextBefore` 값을 그대로 전달합니다.
+타임존 오프셋의 `+` 는 쿼리스트링에서 `%2B` 로 URL 인코
+ param adjusted {'type': 'boolean', 'default': True} 수정주가 적용 여부. `true` 면 수정주가 적용, `false` 면 미적용.
+ SymbolQuery: 종목 심볼. KRX: 6자리 종목코드 (숫자 또는 영문·숫자 조합; 예: 005930, 0101N0), US: 영문 티커 (예: AAPL). 영문 대/소문자, 숫자, '.', '-' 만 허용한다.
+## 3. /api/v1/stocks/all
+ param market {'type': 'string', 'enum': ['KOSPI', 'KOSDAQ', 'NYSE', 'NASDAQ', 'AMEX', 'KR_ETC', 'US_ETC']}
+ param status {'type': 'string', 'enum': ['SCHEDULED', 'ACTIVE', 'DELISTED'], 'default': 'ACTIVE'}
+ param securityType {'type': 'string', 'enum': ['STOCK', 'FOREIGN_STOCK', 'DEPOSITARY_RECEIPT', 'INFRASTRUCTURE_FUND', 'REIT', 'ETF', 'FOREIGN_ETF', 'ETN', 'STOCK_WARRANTS']}
+ param commonShare {'type': 'boolean'}
+ 예시 필드: "sharesOutstanding": "5919637922", "leverageFactor": null, "
+200:func strictMinuteMarketCurrency(market string) (string, error) {
+201-	switch market {
+202-	case "KR":
+203-		return "KRW", nil
+204-	case "US":
+205-		return "USD", nil
+206-	default:
+207-		return "", strictMinuteRefuse(StrictReasonMarket, `market must be exactly "KR" or "US", got `+strconv.Quote(market))
+208-	}
