@@ -15,7 +15,8 @@
       `base-ast-enumeration.txt`(base blob d540d652b). 열쇠 주장 일치: G5 fmt.Sprintf 12 필드 · 함수 안 `StateRev` 0줄, P3 `key` 12 필드 ·
       `state_rev` 0, P2 legacy 호출 `main` 의 `load_ledger(LEDGER)`(state_rev · seen 없음). 차이 하나: proposal 의 G5 「39행」은 실제 **37행**(gstack 리뷰 뒤 proposal 정정)
       (AST call 좌표 37:10) — 인용 줄 번호만 다르고 열쇠 내용은 같음.
-- [ ] 1.3 Manager freeze 리뷰 기록(`review.md`, light, 최대 2라운드).
+- [x] 1.3 Manager freeze 리뷰 기록(`review.md`, light, 최대 2라운드).
+      근거: `review.md` §1(r1, 판정 freeze).
 
 ## 2. RED / GREEN
 
@@ -46,8 +47,11 @@
 
 ## 3. 리뷰 · 종결
 
-- [ ] 3.1 별도 적대 리뷰 → 처분.
-- [ ] 3.2 gstack 리뷰 → 처분.
-- [ ] 3.3 Manager 독립 검증.
+- [x] 3.1 별도 적대 리뷰 → 처분.
+      근거: `review.md` §2(차단 0, F1 · G-a~G-d · N1 · N4 · N5 수정, F2 · F3 · N2 · N3 기록만).
+- [x] 3.2 gstack 리뷰 → 처분.
+      근거: `review.md` §3(critical 0, #2~#6 · advisory 수정, #1 기록만, #7 not-applicable).
+- [x] 3.3 Manager 독립 검증.
+      근거: `review.md` §4, 원문 `analysis/manager-verify/`(verify.txt · invariance.txt · check_analysis.txt).
 - [ ] 3.4 Opus 종결: origin/main 병합 → 착지 기록 또는 base 재고정 → tasks 체크 → tracker → sdd-infra · sdd-sync → loadavg →
       `make gate CHANGE=a232-profile-comparisons-split-by-state-rev` → 기록 → archive(spec 반영) → Story · PM → validate --all → push.

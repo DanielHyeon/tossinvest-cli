@@ -45,3 +45,22 @@
 - **Python FLM/BTM: not-applicable** — `profile_eval.evaluate` · `prereg_eval.main` 은 고쳤지만 `tools/logic-map` 은 Go 전용이고, 이 change 는
   High-risk 가 아님(오프라인 분석 도구). 대신 `analysis/ast-evidence/`(편집 전 Python AST 열거)와 변이(`harness/mutate.py`)로 갈음함.
 - **후속 후보**: `tools/a128-jev-shadow-probe` unittest 와 `prereg_eval.py --self-test` 를 `make sdd-test` · CI 에 넣을지(게이트 변경 — 별도 change).
+
+## 4. Manager 독립 검증 (2026-12-06, HEAD 2633a1d16)
+
+Manager 가 각 항목을 다시 돌림. 원문은 `analysis/manager-verify/`(verify.txt · invariance.txt · check_analysis.txt, 무편집 사본).
+
+- go test ok, A232 시험 4개 PASS(`-v`).
+- vet rc 0, gofmt 빈 출력.
+- `prereg_eval.py --self-test` OK, unittest 10 OK.
+- strict validate valid, PM `--check` current.
+- 불변: 다섯 출력 base = new, IDENTICAL, 입력 전후 동일 = True.
+- check_analysis rc 0, evidence complete.
+- 작업 트리 깨끗, HEAD = origin.
+
+구현자 기록(`analysis/verify.txt`, `analysis/harness/invariance.out.txt`)과 일치함(불변 sha · 판정 줄 diff 0).
+새 시험의 base 코드 대상 RED 는 다시 돌리지 않음 — 적대 리뷰(§2, 검증된 참 목록)가 이미 확인함.
+
+## 완료 게이트
+
+(게이트 실행 뒤 기록)
