@@ -1,0 +1,13 @@
+# a233 3.0 gstack 리뷰 후속 — 회귀 시험 먼저(수리 전). 날짜 형식 검증(A3) 만 실패해야 함, 나머지 추가 사례는 현재 동작을 못 박는 시험
+# 시각: 2026-12-07T05:19:44+09:00
+=== RUN   TestReviewFollowUps
+    minute_test.go:392: EntryPrice accepted day "2026-12-4"
+    minute_test.go:392: EntryPrice accepted day "garbage"
+    minute_test.go:392: EntryPrice accepted day ""
+--- FAIL: TestReviewFollowUps (0.01s)
+=== RUN   TestRegimeRejectsBadAsOfAndEmpty
+--- PASS: TestRegimeRejectsBadAsOfAndEmpty (0.00s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.007s
+FAIL
+rc=1

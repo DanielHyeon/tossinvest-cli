@@ -228,6 +228,15 @@ func TestZeroVolumeBarsAreEmpty(t *testing.T) {
 		}
 	}
 
+	// 첫 봉 09:01 이 0거래량이면 시가는 다음 실제 체결 봉(09:02)의 시가임.
+	open, err := SessionOpen(MarketKR, "2026-12-04", replaceLabel(krStockDay(t), "09:01", flatBar("", "500", "0")))
+	if err != nil {
+		t.Fatalf("SessionOpen: %v", err)
+	}
+	if want := (Outcome{Status: StatusOK, Label: "09:02", Price: "1000"}); open != want {
+		t.Errorf("SessionOpen with zero-volume 09:01 = %+v, want %+v", open, want)
+	}
+
 	// KOSPI 지수 09:01~09:35 에 빈 봉(없음·0거래량)이 하나라도 있으면 갭 판정 불가.
 	for name, bars := range map[string][]Bar{
 		"missing 09:20":     dropLabel(krIndexDay(t), "09:20"),
@@ -262,6 +271,9 @@ func TestUSProxyGapOffsets(t *testing.T) {
 		{"beta 6 early", mk("09:31", "09:54", "10:01"), GapResult{Status: StatusUnavailable, Reason: ReasonGapProxyLastEarly, AlphaMin: intp(1), BetaMin: intp(6)}},
 		{"beta 0 at 10:00", mk("09:31", "10:00"), GapResult{Status: StatusOK, OpenLabel: "09:31", Open: "80", CurrentLabel: "10:00", Current: "80", AlphaMin: intp(1), BetaMin: intp(0)}},
 		{"no trade until 10:00", mk("10:01", "11:00"), GapResult{Status: StatusUnavailable, Reason: ReasonGapProxyFirstLate}},
+		// 0거래량 봉은 체결이 아니므로 첫·마지막 체결로 치지 않음(D4 빈 봉 정의는 US 에도 같음).
+		{"zero-volume bars are not trades", append(mk("09:36", "09:54"), dayBars(t, MarketUS, day, []string{"09:31", "09:59"}, "1", "0", nil)...),
+			GapResult{Status: StatusUnavailable, Reason: ReasonGapProxyFirstLate, AlphaMin: intp(6), BetaMin: intp(6)}},
 	}
 	for _, c := range cases {
 		got, err := USProxyGap(day, c.bars)
@@ -330,4 +342,57 @@ func dropLabel(bars []Bar, hhmm string) []Bar {
 		}
 	}
 	return out
+}
+
+// TestReviewFollowUps 는 gstack 리뷰(2026-12-07)가 짚은 시험 구멍을 고정함.
+func TestReviewFollowUps(t *testing.T) {
+	day := "2026-12-04"
+	// 지정가: 진입 전 봉(09:20)과 09:35 봉 저가가 지정가 아래여도 그 봉들로 체결하지 않음(09:35 는 종가만 봄).
+	bars := dayBars(t, MarketKR, day, regularLabels(MarketKR), "1000", "100", map[string]Bar{
+		"09:20": {Open: "1000", High: "1000", Low: "980", Close: "1000", Volume: "10"},
+		"09:35": {Open: "1001", High: "1002", Low: "995", Close: "1000", Volume: "300"},
+		"10:10": {Open: "1000", High: "1000", Low: "985", Close: "995", Volume: "700"},
+	})
+	if got, err := LimitFill(MarketKR, day, bars, "996"); err != nil || got != (Outcome{Status: StatusFilled, Label: "10:10", Price: "996"}) {
+		t.Errorf("LimitFill pre-entry bars: got %+v err %v, want filled 10:10 @996", got, err)
+	}
+
+	// 시가: 진입 시각까지 체결이 없으면 판정 불가(진입 뒤 봉을 시가로 쓰지 않음).
+	if got, err := SessionOpen(MarketKR, day, dayBars(t, MarketKR, day, []string{"09:36"}, "1000", "10", nil)); err != nil || got != (Outcome{Status: StatusUnavailable, Reason: ReasonOpenMinuteMissing}) {
+		t.Errorf("SessionOpen after entry only: got %+v err %v, want unavailable/%s", got, err, ReasonOpenMinuteMissing)
+	}
+
+	// 진입일 손절·익절은 경계값에서 닿은 것으로 봄(저가 = 손절가, 고가 = 익절가).
+	for name, c := range map[string]struct {
+		ov   Bar
+		want Outcome
+	}{
+		"low equals stop": {Bar{Open: "900", High: "900", Low: "880", Close: "890", Volume: "10"}, Outcome{Status: StatusStop, Label: "11:00", Price: "880"}},
+		"high equals tp":  {Bar{Open: "1150", High: "1200", Low: "1150", Close: "1190", Volume: "10"}, Outcome{Status: StatusTakeProfit, Label: "11:00", Price: "1200"}},
+	} {
+		bs := dayBars(t, MarketKR, day, regularLabels(MarketKR), "1000", "100", map[string]Bar{"11:00": c.ov})
+		if got, err := EntryDayExit(MarketKR, day, bs, "09:35", "880", "1200"); err != nil || got != c.want {
+			t.Errorf("%s: got %+v err %v, want %+v", name, got, err, c.want)
+		}
+	}
+
+	// 10진 표기: big.Rat 은 받지만 공식 응답 형식이 아닌 값(지수·분수·부호)은 거절함.
+	for _, v := range []string{"1e3", "1/3", "-5", "+5", ""} {
+		if _, err := LimitFill(MarketKR, day, nil, v); err == nil {
+			t.Errorf("limit %q accepted", v)
+		}
+		if _, err := RegularBars(MarketKR, day, []Bar{{Timestamp: "2026-12-04T09:35:00.000+09:00", Open: "1", High: "1", Low: "1", Close: "1", Volume: v}}); err == nil {
+			t.Errorf("volume %q accepted", v)
+		}
+	}
+
+	// 날짜 형식이 틀리면 「보류」로 위장하지 않고 오류를 냄.
+	for _, d := range []string{"2026-12-4", "garbage", ""} {
+		if _, err := EntryPrice(MarketKR, d, krStockDay(t)); err == nil {
+			t.Errorf("EntryPrice accepted day %q", d)
+		}
+		if _, err := IsRegularLabel(MarketKR, d, "2026-12-04T09:35:00.000+09:00"); err == nil {
+			t.Errorf("IsRegularLabel accepted day %q", d)
+		}
+	}
 }

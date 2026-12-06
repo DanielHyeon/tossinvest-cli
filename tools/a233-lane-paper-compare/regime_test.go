@@ -60,9 +60,17 @@ func TestDailyHistoryRecordsOldestAndFirstMA200Date(t *testing.T) {
 			t.Errorf("%s: DailyHistory = %+v, want %+v", m, got, want)
 		}
 	}
-	// 200개 미만이면 첫 계산일은 비어 있음(지어내지 않음).
-	bars, dates := dailySeries(t, MarketKR, "2026-01-05", seq(100, 1, 199))
+	// 정확히 200개면 마지막 봉 날짜가 첫 계산일, 200개 미만이면 비어 있음(지어내지 않음).
+	bars, dates := dailySeries(t, MarketKR, "2026-01-05", seq(100, 1, 200))
 	got, err := DailyHistory(MarketKR, bars)
+	if err != nil {
+		t.Fatalf("DailyHistory 200: %v", err)
+	}
+	if want := (History{Bars: 200, OldestDate: dates[0], FirstMA200Date: dates[199]}); got != want {
+		t.Errorf("DailyHistory 200 = %+v, want %+v", got, want)
+	}
+	bars, dates = dailySeries(t, MarketKR, "2026-01-05", seq(100, 1, 199))
+	got, err = DailyHistory(MarketKR, bars)
 	if err != nil {
 		t.Fatalf("DailyHistory 199: %v", err)
 	}
@@ -169,5 +177,18 @@ func TestDailyRejectsBadInput(t *testing.T) {
 		if _, err := RegimeAt(MarketKR, bars, "2026-12-04"); err == nil {
 			t.Errorf("%s: RegimeAt accepted bad input", name)
 		}
+	}
+}
+
+// TestRegimeRejectsBadAsOfAndEmpty 는 형식이 틀린 asOf(문자열 정렬로 미래 봉을 세게 됨)와 빈 입력을 거절함을 봄.
+func TestRegimeRejectsBadAsOfAndEmpty(t *testing.T) {
+	bars, _ := dailySeries(t, MarketKR, "2025-01-02", seq(100, 1, 250))
+	for _, d := range []string{"2025-9-1", "garbage"} {
+		if _, err := RegimeAt(MarketKR, bars, d); err == nil {
+			t.Errorf("RegimeAt accepted as-of %q", d)
+		}
+	}
+	if _, err := DailyHistory(MarketKR, nil); err == nil {
+		t.Errorf("DailyHistory accepted empty input")
 	}
 }

@@ -1,0 +1,663 @@
+# 무변이 대조군(전)
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.067s
+control_before=GREEN
+
+=== m1a-no-filter  (session.go)  '		if !s.isRegular(d, min, day) {' -> '		if _ = d; false {'
+--- FAIL: TestExtendedHoursBarsDoNotChangePrices (0.03s)
+    --- FAIL: TestExtendedHoursBarsDoNotChangePrices/KR_stock (0.01s)
+        minute_test.go:122: EntryPrice: a233: duplicate regular bar label 2026-12-04 10:00
+    --- FAIL: TestExtendedHoursBarsDoNotChangePrices/KR_index_gap (0.00s)
+        minute_test.go:148: KRIndexGap mixed: a233: duplicate regular bar label 2026-12-04 10:00
+    --- FAIL: TestExtendedHoursBarsDoNotChangePrices/US_stock_2026-12-04 (0.01s)
+        minute_test.go:164: EntryPrice: a233: duplicate regular bar label 2026-12-04 09:31
+    --- FAIL: TestExtendedHoursBarsDoNotChangePrices/US_ONEQ_gap_2026-12-04 (0.00s)
+        minute_test.go:186: USProxyGap mixed: a233: duplicate regular bar label 2026-12-04 19:59
+    --- FAIL: TestExtendedHoursBarsDoNotChangePrices/US_stock_2026-07-01 (0.01s)
+        minute_test.go:164: EntryPrice: a233: duplicate regular bar label 2026-07-01 09:31
+    --- FAIL: TestExtendedHoursBarsDoNotChangePrices/US_ONEQ_gap_2026-07-01 (0.00s)
+        minute_test.go:186: USProxyGap mixed: a233: duplicate regular bar label 2026-07-01 19:59
+--- FAIL: TestRegularBarsOnMeasuredKREdges (0.00s)
+    session_test.go:86: regular labels (ascending)
+         got 08:46 08:47 08:48 08:49 08:50 08:51 08:52 08:53 08:54 08:55 08:56 08:57 08:58 08:59 09:00 09:01 09:02 09:03 09:04 09:05 15:16 15:17 15:18 15:19 15:20 15:21 15:22 15:23 15:24 15:25 15:26 15:27 15:28 15:29 15:30 15:31 15:32 15:33 15:34 15:35
+        want 09:01 09:02 09:03 09:04 09:05 15:16 15:17 15:18 15:19 15:20 15:21 15:22 15:23 15:24 15:25 15:26 15:27 15:28 15:29 15:30
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.057s
+FAIL
+verdict[m1a-no-filter]=CAUGHT
+restored[m1a-no-filter]=sha256-ok
+
+=== m1b-session-bounds-only-removed  (session.go)  '	return d == day && min > s.open && min <= s.close' -> '	return d == day'
+--- FAIL: TestExtendedHoursBarsDoNotChangePrices (0.03s)
+    --- FAIL: TestExtendedHoursBarsDoNotChangePrices/KR_stock (0.01s)
+        minute_test.go:124: extended-hours bars changed KR stock outcomes
+             with: {"Entry":{"status":"filled","label":"09:35","price":"1000"},"Open":{"status":"ok","label":"08:00","price":"10000.0000"},"Limit990":{"status":"filled","label":"10:10","price":"990"},"Limit950":{"status":"filled","label":"15:31","price":"950"},"Limit1000":{"status":"filled","label":"09:35","price":"1000"},"Exit":{"status":"stop","label":"15:31","price":"100.0000"}}
+              w/o: {"Entry":{"status":"filled","label":"09:35","price":"1000"},"Open":{"status":"ok","label":"09:01","price":"1010"},"Limit990":{"status":"filled","label":"10:10","price":"990"},"Limit950":{"status":"expired","reason":"limit_not_reached"},"Limit1000":{"status":"filled","label":"09:35","price":"1000"},"Exit":{"status":"none"}}
+    --- FAIL: TestExtendedHoursBarsDoNotChangePrices/US_stock_2026-12-04 (0.01s)
+        minute_test.go:166: extended-hours bars changed US stock outcomes
+             with: {"Entry":{"status":"filled","label":"10:00","price":"100.5"},"Open":{"status":"ok","label":"04:01","price":"1000.0000"},"Exit":{"status":"stop","label":"16:01","price":"10.0000"}}
+              w/o: {"Entry":{"status":"filled","label":"10:00","price":"100.5"},"Open":{"status":"ok","label":"09:31","price":"101"},"Exit":{"status":"none"}}
+    --- FAIL: TestExtendedHoursBarsDoNotChangePrices/US_ONEQ_gap_2026-12-04 (0.00s)
+        minute_test.go:189: extended-hours bars changed ONEQ gap
+             with: {"status":"ok","open_label":"04:01","open":"795.0000","current_label":"09:58","current":"79.20","alpha_min":-329,"beta_min":2}
+              w/o: {"status":"ok","open_label":"09:33","open":"80.10","current_label":"09:58","current":"79.20","alpha_min":3,"beta_min":2}
+    --- FAIL: TestExtendedHoursBarsDoNotChangePrices/US_stock_2026-07-01 (0.01s)
+        minute_test.go:166: extended-hours bars changed US stock outcomes
+             with: {"Entry":{"status":"filled","label":"10:00","price":"100.5"},"Open":{"status":"ok","label":"04:01","price":"1000.0000"},"Exit":{"status":"stop","label":"16:01","price":"10.0000"}}
+              w/o: {"Entry":{"status":"filled","label":"10:00","price":"100.5"},"Open":{"status":"ok","label":"09:31","price":"101"},"Exit":{"status":"none"}}
+    --- FAIL: TestExtendedHoursBarsDoNotChangePrices/US_ONEQ_gap_2026-07-01 (0.00s)
+        minute_test.go:189: extended-hours bars changed ONEQ gap
+             with: {"status":"ok","open_label":"04:01","open":"795.0000","current_label":"09:58","current":"79.20","alpha_min":-329,"beta_min":2}
+              w/o: {"status":"ok","open_label":"09:33","open":"80.10","current_label":"09:58","current":"79.20","alpha_min":3,"beta_min":2}
+--- FAIL: TestRegularSessionBoundaryTable (0.00s)
+    session_test.go:55: KR 09:00 out: IsRegularLabel(KR, 2026-12-04, 2026-12-04T09:00:00.000+09:00) = true, want false
+    session_test.go:55: KR 15:31 out: IsRegularLabel(KR, 2026-12-04, 2026-12-04T15:31:00.000+09:00) = true, want false
+    session_test.go:55: US EST 09:30 out: IsRegularLabel(US, 2026-12-04, 2026-12-04T23:30:00.000+09:00) = true, want false
+    session_test.go:55: US EST 16:01 out: IsRegularLabel(US, 2026-12-04, 2026-12-05T06:01:00.000+09:00) = true, want false
+    session_test.go:55: US EST 22:31KST is 08:31 ET out: IsRegularLabel(US, 2026-12-04, 2026-12-04T22:31:00.000+09:00) = true, want false
+    session_test.go:55: US EDT 09:30 out: IsRegularLabel(US, 2026-07-01, 2026-07-01T22:30:00.000+09:00) = true, want false
+    session_test.go:55: US EDT 16:01 out: IsRegularLabel(US, 2026-07-01, 2026-07-02T05:01:00.000+09:00) = true, want false
+    session_test.go:55: US EDT 06:00KST is 17:00 ET out: IsRegularLabel(US, 2026-07-01, 2026-07-02T06:00:00.000+09:00) = true, want false
+    session_test.go:55: US DST-start 16:01 out: IsRegularLabel(US, 2026-03-09, 2026-03-10T05:01:00.000+09:00) = true, want false
+    session_test.go:55: US DST-end 09:30 out: IsRegularLabel(US, 2026-11-02, 2026-11-02T23:30:00.000+09:00) = true, want false
+--- FAIL: TestRegularBarsOnMeasuredKREdges (0.00s)
+    session_test.go:86: regular labels (ascending)
+         got 08:46 08:47 08:48 08:49 08:50 08:51 08:52 08:53 08:54 08:55 08:56 08:57 08:58 08:59 09:00 09:01 09:02 09:03 09:04 09:05 15:16 15:17 15:18 15:19 15:20 15:21 15:22 15:23 15:24 15:25 15:26 15:27 15:28 15:29 15:30 15:31 15:32 15:33 15:34 15:35
+        want 09:01 09:02 09:03 09:04 09:05 15:16 15:17 15:18 15:19 15:20 15:21 15:22 15:23 15:24 15:25 15:26 15:27 15:28 15:29 15:30
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.066s
+FAIL
+verdict[m1b-session-bounds-only-removed]=CAUGHT
+restored[m1b-session-bounds-only-removed]=sha256-ok
+
+=== m1c-day-check-removed  (session.go)  '	return d == day && min > s.open && min <= s.close' -> '	return min > s.open && min <= s.close'
+--- FAIL: TestExtendedHoursBarsDoNotChangePrices (0.03s)
+    --- FAIL: TestExtendedHoursBarsDoNotChangePrices/KR_stock (0.01s)
+        minute_test.go:122: EntryPrice: a233: duplicate regular bar label 2026-12-04 10:00
+    --- FAIL: TestExtendedHoursBarsDoNotChangePrices/KR_index_gap (0.00s)
+        minute_test.go:148: KRIndexGap mixed: a233: duplicate regular bar label 2026-12-04 10:00
+    --- FAIL: TestExtendedHoursBarsDoNotChangePrices/US_stock_2026-12-04 (0.01s)
+        minute_test.go:164: EntryPrice: a233: duplicate regular bar label 2026-12-04 09:31
+    --- FAIL: TestExtendedHoursBarsDoNotChangePrices/US_ONEQ_gap_2026-12-04 (0.00s)
+        minute_test.go:189: extended-hours bars changed ONEQ gap
+             with: {"status":"ok","open_label":"09:31","open":"7.9500","current_label":"09:59","current":"795.0000","alpha_min":1,"beta_min":1}
+              w/o: {"status":"ok","open_label":"09:33","open":"80.10","current_label":"09:58","current":"79.20","alpha_min":3,"beta_min":2}
+    --- FAIL: TestExtendedHoursBarsDoNotChangePrices/US_stock_2026-07-01 (0.01s)
+        minute_test.go:164: EntryPrice: a233: duplicate regular bar label 2026-07-01 09:31
+    --- FAIL: TestExtendedHoursBarsDoNotChangePrices/US_ONEQ_gap_2026-07-01 (0.00s)
+        minute_test.go:189: extended-hours bars changed ONEQ gap
+             with: {"status":"ok","open_label":"09:31","open":"7.9500","current_label":"09:59","current":"795.0000","alpha_min":1,"beta_min":1}
+              w/o: {"status":"ok","open_label":"09:33","open":"80.10","current_label":"09:58","current":"79.20","alpha_min":3,"beta_min":2}
+--- FAIL: TestRegularSessionBoundaryTable (0.00s)
+    session_test.go:55: KR other day 12:00 out: IsRegularLabel(KR, 2026-12-04, 2026-12-03T12:00:00.000+09:00) = true, want false
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.058s
+FAIL
+verdict[m1c-day-check-removed]=CAUGHT
+restored[m1c-day-check-removed]=sha256-ok
+
+=== m2a-KR-start-earlier  (session.go)  '{loc: kst, open: 9 * 60,' -> '{loc: kst, open: 9*60 - 1,'
+--- FAIL: TestExtendedHoursBarsDoNotChangePrices (0.04s)
+    --- FAIL: TestExtendedHoursBarsDoNotChangePrices/KR_stock (0.01s)
+        minute_test.go:124: extended-hours bars changed KR stock outcomes
+             with: {"Entry":{"status":"filled","label":"09:35","price":"1000"},"Open":{"status":"ok","label":"09:00","price":"100.0000"},"Limit990":{"status":"filled","label":"10:10","price":"990"},"Limit950":{"status":"expired","reason":"limit_not_reached"},"Limit1000":{"status":"filled","label":"09:35","price":"1000"},"Exit":{"status":"none"}}
+              w/o: {"Entry":{"status":"filled","label":"09:35","price":"1000"},"Open":{"status":"ok","label":"09:01","price":"1010"},"Limit990":{"status":"filled","label":"10:10","price":"990"},"Limit950":{"status":"expired","reason":"limit_not_reached"},"Limit1000":{"status":"filled","label":"09:35","price":"1000"},"Exit":{"status":"none"}}
+    --- FAIL: TestExtendedHoursBarsDoNotChangePrices/KR_index_gap (0.00s)
+        minute_test.go:151: extended-hours bars changed KR index gap
+             with: {"status":"ok","open_label":"09:00","open":"250.0000","current_label":"09:35","current":"2450"}
+              w/o: {"status":"unavailable","reason":"gap_index_minute_missing"}
+--- FAIL: TestRegularSessionBoundaryTable (0.00s)
+    session_test.go:55: KR 09:00 out: IsRegularLabel(KR, 2026-12-04, 2026-12-04T09:00:00.000+09:00) = true, want false
+--- FAIL: TestRegularBarsOnMeasuredKREdges (0.00s)
+    session_test.go:86: regular labels (ascending)
+         got 09:00 09:01 09:02 09:03 09:04 09:05 15:16 15:17 15:18 15:19 15:20 15:21 15:22 15:23 15:24 15:25 15:26 15:27 15:28 15:29 15:30
+        want 09:01 09:02 09:03 09:04 09:05 15:16 15:17 15:18 15:19 15:20 15:21 15:22 15:23 15:24 15:25 15:26 15:27 15:28 15:29 15:30
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.070s
+FAIL
+verdict[m2a-KR-start-earlier]=CAUGHT
+restored[m2a-KR-start-earlier]=sha256-ok
+
+=== m2b-KR-start-later  (session.go)  '{loc: kst, open: 9 * 60,' -> '{loc: kst, open: 9*60 + 1,'
+--- FAIL: TestExtendedHoursBarsDoNotChangePrices (0.04s)
+    --- FAIL: TestExtendedHoursBarsDoNotChangePrices/KR_stock (0.01s)
+        minute_test.go:135: KR stock outcomes
+             got {"Entry":{"status":"filled","label":"09:35","price":"1000"},"Open":{"status":"ok","label":"09:02","price":"1000"},"Limit990":{"status":"filled","label":"10:10","price":"990"},"Limit950":{"status":"expired","reason":"limit_not_reached"},"Limit1000":{"status":"filled","label":"09:35","price":"1000"},"Exit":{"status":"none"}}
+            want {"Entry":{"status":"filled","label":"09:35","price":"1000"},"Open":{"status":"ok","label":"09:01","price":"1010"},"Limit990":{"status":"filled","label":"10:10","price":"990"},"Limit950":{"status":"expired","reason":"limit_not_reached"},"Limit1000":{"status":"filled","label":"09:35","price":"1000"},"Exit":{"status":"none"}}
+    --- FAIL: TestExtendedHoursBarsDoNotChangePrices/KR_index_gap (0.00s)
+        minute_test.go:155: KR index gap
+             got {"status":"ok","open_label":"09:02","open":"2500","current_label":"09:35","current":"2450"}
+            want {"status":"ok","open_label":"09:01","open":"2510","current_label":"09:35","current":"2450"}
+--- FAIL: TestZeroVolumeBarsAreEmpty (0.02s)
+    minute_test.go:252: missing 09:01: KRIndexGap = {"status":"ok","open_label":"09:02","open":"2500","current_label":"09:35","current":"2450"}, want unavailable/gap_index_minute_missing without prices
+--- FAIL: TestRegularSessionBoundaryTable (0.00s)
+    session_test.go:55: KR 09:01 in: IsRegularLabel(KR, 2026-12-04, 2026-12-04T09:01:00.000+09:00) = false, want true
+--- FAIL: TestRegularBarsOnMeasuredKREdges (0.00s)
+    session_test.go:86: regular labels (ascending)
+         got 09:02 09:03 09:04 09:05 15:16 15:17 15:18 15:19 15:20 15:21 15:22 15:23 15:24 15:25 15:26 15:27 15:28 15:29 15:30
+        want 09:01 09:02 09:03 09:04 09:05 15:16 15:17 15:18 15:19 15:20 15:21 15:22 15:23 15:24 15:25 15:26 15:27 15:28 15:29 15:30
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.070s
+FAIL
+verdict[m2b-KR-start-later]=CAUGHT
+restored[m2b-KR-start-later]=sha256-ok
+
+=== m2c-KR-end-earlier  (session.go)  'close: 15*60 + 30,' -> 'close: 15*60 + 29,'
+--- FAIL: TestRegularSessionBoundaryTable (0.00s)
+    session_test.go:55: KR 15:30 in: IsRegularLabel(KR, 2026-12-04, 2026-12-04T15:30:00.000+09:00) = false, want true
+--- FAIL: TestRegularBarsOnMeasuredKREdges (0.00s)
+    session_test.go:86: regular labels (ascending)
+         got 09:01 09:02 09:03 09:04 09:05 15:16 15:17 15:18 15:19 15:20 15:21 15:22 15:23 15:24 15:25 15:26 15:27 15:28 15:29
+        want 09:01 09:02 09:03 09:04 09:05 15:16 15:17 15:18 15:19 15:20 15:21 15:22 15:23 15:24 15:25 15:26 15:27 15:28 15:29 15:30
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.072s
+FAIL
+verdict[m2c-KR-end-earlier]=CAUGHT
+restored[m2c-KR-end-earlier]=sha256-ok
+
+=== m2d-KR-end-later  (session.go)  'close: 15*60 + 30,' -> 'close: 15*60 + 31,'
+--- FAIL: TestExtendedHoursBarsDoNotChangePrices (0.04s)
+    --- FAIL: TestExtendedHoursBarsDoNotChangePrices/KR_stock (0.01s)
+        minute_test.go:124: extended-hours bars changed KR stock outcomes
+             with: {"Entry":{"status":"filled","label":"09:35","price":"1000"},"Open":{"status":"ok","label":"09:01","price":"1010"},"Limit990":{"status":"filled","label":"10:10","price":"990"},"Limit950":{"status":"filled","label":"15:31","price":"950"},"Limit1000":{"status":"filled","label":"09:35","price":"1000"},"Exit":{"status":"stop","label":"15:31","price":"100.0000"}}
+              w/o: {"Entry":{"status":"filled","label":"09:35","price":"1000"},"Open":{"status":"ok","label":"09:01","price":"1010"},"Limit990":{"status":"filled","label":"10:10","price":"990"},"Limit950":{"status":"expired","reason":"limit_not_reached"},"Limit1000":{"status":"filled","label":"09:35","price":"1000"},"Exit":{"status":"none"}}
+--- FAIL: TestRegularSessionBoundaryTable (0.00s)
+    session_test.go:55: KR 15:31 out: IsRegularLabel(KR, 2026-12-04, 2026-12-04T15:31:00.000+09:00) = true, want false
+--- FAIL: TestRegularBarsOnMeasuredKREdges (0.00s)
+    session_test.go:86: regular labels (ascending)
+         got 09:01 09:02 09:03 09:04 09:05 15:16 15:17 15:18 15:19 15:20 15:21 15:22 15:23 15:24 15:25 15:26 15:27 15:28 15:29 15:30 15:31
+        want 09:01 09:02 09:03 09:04 09:05 15:16 15:17 15:18 15:19 15:20 15:21 15:22 15:23 15:24 15:25 15:26 15:27 15:28 15:29 15:30
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.075s
+FAIL
+verdict[m2d-KR-end-later]=CAUGHT
+restored[m2d-KR-end-later]=sha256-ok
+
+=== m2e-US-start-earlier  (session.go)  'open: 9*60 + 30, close: 16 * 60' -> 'open: 9*60 + 29, close: 16 * 60'
+--- FAIL: TestExtendedHoursBarsDoNotChangePrices (0.04s)
+    --- FAIL: TestExtendedHoursBarsDoNotChangePrices/US_stock_2026-12-04 (0.01s)
+        minute_test.go:166: extended-hours bars changed US stock outcomes
+             with: {"Entry":{"status":"filled","label":"10:00","price":"100.5"},"Open":{"status":"ok","label":"09:30","price":"10.0000"},"Exit":{"status":"none"}}
+              w/o: {"Entry":{"status":"filled","label":"10:00","price":"100.5"},"Open":{"status":"ok","label":"09:31","price":"101"},"Exit":{"status":"none"}}
+    --- FAIL: TestExtendedHoursBarsDoNotChangePrices/US_ONEQ_gap_2026-12-04 (0.00s)
+        minute_test.go:189: extended-hours bars changed ONEQ gap
+             with: {"status":"ok","open_label":"09:30","open":"7.9500","current_label":"09:58","current":"79.20","alpha_min":1,"beta_min":2}
+              w/o: {"status":"ok","open_label":"09:33","open":"80.10","current_label":"09:58","current":"79.20","alpha_min":4,"beta_min":2}
+    --- FAIL: TestExtendedHoursBarsDoNotChangePrices/US_stock_2026-07-01 (0.01s)
+        minute_test.go:166: extended-hours bars changed US stock outcomes
+             with: {"Entry":{"status":"filled","label":"10:00","price":"100.5"},"Open":{"status":"ok","label":"09:30","price":"10.0000"},"Exit":{"status":"none"}}
+              w/o: {"Entry":{"status":"filled","label":"10:00","price":"100.5"},"Open":{"status":"ok","label":"09:31","price":"101"},"Exit":{"status":"none"}}
+    --- FAIL: TestExtendedHoursBarsDoNotChangePrices/US_ONEQ_gap_2026-07-01 (0.00s)
+        minute_test.go:189: extended-hours bars changed ONEQ gap
+             with: {"status":"ok","open_label":"09:30","open":"7.9500","current_label":"09:58","current":"79.20","alpha_min":1,"beta_min":2}
+              w/o: {"status":"ok","open_label":"09:33","open":"80.10","current_label":"09:58","current":"79.20","alpha_min":4,"beta_min":2}
+--- FAIL: TestUSProxyGapOffsets (0.00s)
+    minute_test.go:284: alpha 5 ok:
+         got {"status":"unavailable","reason":"gap_proxy_first_trade_late","alpha_min":6,"beta_min":2}
+        want {"status":"ok","open_label":"09:35","open":"80","current_label":"09:58","current":"80","alpha_min":5,"beta_min":2}
+    minute_test.go:284: alpha 6 late:
+         got {"status":"unavailable","reason":"gap_proxy_first_trade_late","alpha_min":7,"beta_min":2}
+        want {"status":"unavailable","reason":"gap_proxy_first_trade_late","alpha_min":6,"beta_min":2}
+    minute_test.go:284: beta 5 ok:
+         got {"status":"ok","open_label":"09:31","open":"80","current_label":"09:55","current":"80","alpha_min":2,"beta_min":5}
+        want {"status":"ok","open_label":"09:31","open":"80","current_label":"09:55","current":"80","alpha_min":1,"beta_min":5}
+    minute_test.go:284: beta 6 early:
+         got {"status":"unavailable","reason":"gap_proxy_last_trade_early","alpha_min":2,"beta_min":6}
+        want {"status":"unavailable","reason":"gap_proxy_last_trade_early","alpha_min":1,"beta_min":6}
+    minute_test.go:284: beta 0 at 10:00:
+         got {"status":"ok","open_label":"09:31","open":"80","current_label":"10:00","current":"80","alpha_min":2,"beta_min":0}
+        want {"status":"ok","open_label":"09:31","open":"80","current_label":"10:00","current":"80","alpha_min":1,"beta_min":0}
+    minute_test.go:284: zero-volume bars are not trades:
+         got {"status":"unavailable","reason":"gap_proxy_first_trade_late","alpha_min":7,"beta_min":6}
+        want {"status":"unavailable","reason":"gap_proxy_first_trade_late","alpha_min":6,"beta_min":6}
+--- FAIL: TestRegularSessionBoundaryTable (0.00s)
+    session_test.go:55: US EST 09:30 out: IsRegularLabel(US, 2026-12-04, 2026-12-04T23:30:00.000+09:00) = true, want false
+    session_test.go:55: US EDT 09:30 out: IsRegularLabel(US, 2026-07-01, 2026-07-01T22:30:00.000+09:00) = true, want false
+    session_test.go:55: US DST-end 09:30 out: IsRegularLabel(US, 2026-11-02, 2026-11-02T23:30:00.000+09:00) = true, want false
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.076s
+FAIL
+verdict[m2e-US-start-earlier]=CAUGHT
+restored[m2e-US-start-earlier]=sha256-ok
+
+=== m2f-US-start-later  (session.go)  'open: 9*60 + 30, close: 16 * 60' -> 'open: 9*60 + 31, close: 16 * 60'
+--- FAIL: TestExtendedHoursBarsDoNotChangePrices (0.04s)
+    --- FAIL: TestExtendedHoursBarsDoNotChangePrices/US_stock_2026-12-04 (0.01s)
+        minute_test.go:174: US stock outcomes
+             got {"Entry":{"status":"filled","label":"10:00","price":"100.5"},"Open":{"status":"ok","label":"09:32","price":"100"},"Exit":{"status":"none"}}
+            want {"Entry":{"status":"filled","label":"10:00","price":"100.5"},"Open":{"status":"ok","label":"09:31","price":"101"},"Exit":{"status":"none"}}
+    --- FAIL: TestExtendedHoursBarsDoNotChangePrices/US_ONEQ_gap_2026-12-04 (0.00s)
+        minute_test.go:193: ONEQ gap
+             got {"status":"ok","open_label":"09:33","open":"80.10","current_label":"09:58","current":"79.20","alpha_min":2,"beta_min":2}
+            want {"status":"ok","open_label":"09:33","open":"80.10","current_label":"09:58","current":"79.20","alpha_min":3,"beta_min":2}
+    --- FAIL: TestExtendedHoursBarsDoNotChangePrices/US_stock_2026-07-01 (0.01s)
+        minute_test.go:174: US stock outcomes
+             got {"Entry":{"status":"filled","label":"10:00","price":"100.5"},"Open":{"status":"ok","label":"09:32","price":"100"},"Exit":{"status":"none"}}
+            want {"Entry":{"status":"filled","label":"10:00","price":"100.5"},"Open":{"status":"ok","label":"09:31","price":"101"},"Exit":{"status":"none"}}
+    --- FAIL: TestExtendedHoursBarsDoNotChangePrices/US_ONEQ_gap_2026-07-01 (0.00s)
+        minute_test.go:193: ONEQ gap
+             got {"status":"ok","open_label":"09:33","open":"80.10","current_label":"09:58","current":"79.20","alpha_min":2,"beta_min":2}
+            want {"status":"ok","open_label":"09:33","open":"80.10","current_label":"09:58","current":"79.20","alpha_min":3,"beta_min":2}
+--- FAIL: TestUSProxyGapOffsets (0.00s)
+    minute_test.go:284: alpha 5 ok:
+         got {"status":"ok","open_label":"09:35","open":"80","current_label":"09:58","current":"80","alpha_min":4,"beta_min":2}
+        want {"status":"ok","open_label":"09:35","open":"80","current_label":"09:58","current":"80","alpha_min":5,"beta_min":2}
+    minute_test.go:284: alpha 6 late:
+         got {"status":"ok","open_label":"09:36","open":"80","current_label":"09:58","current":"80","alpha_min":5,"beta_min":2}
+        want {"status":"unavailable","reason":"gap_proxy_first_trade_late","alpha_min":6,"beta_min":2}
+    minute_test.go:284: beta 5 ok:
+         got {"status":"unavailable","reason":"gap_proxy_first_trade_late","alpha_min":24,"beta_min":5}
+        want {"status":"ok","open_label":"09:31","open":"80","current_label":"09:55","current":"80","alpha_min":1,"beta_min":5}
+    minute_test.go:284: beta 6 early:
+         got {"status":"unavailable","reason":"gap_proxy_first_trade_late","alpha_min":23,"beta_min":6}
+        want {"status":"unavailable","reason":"gap_proxy_last_trade_early","alpha_min":1,"beta_min":6}
+    minute_test.go:284: beta 0 at 10:00:
+         got {"status":"unavailable","reason":"gap_proxy_first_trade_late","alpha_min":29,"beta_min":0}
+        want {"status":"ok","open_label":"09:31","open":"80","current_label":"10:00","current":"80","alpha_min":1,"beta_min":0}
+    minute_test.go:284: zero-volume bars are not trades:
+         got {"status":"unavailable","reason":"gap_proxy_last_trade_early","alpha_min":5,"beta_min":6}
+        want {"status":"unavailable","reason":"gap_proxy_first_trade_late","alpha_min":6,"beta_min":6}
+--- FAIL: TestRegularSessionBoundaryTable (0.00s)
+    session_test.go:55: US EST 09:31 in: IsRegularLabel(US, 2026-12-04, 2026-12-04T23:31:00.000+09:00) = false, want true
+    session_test.go:55: US EDT 09:31 in: IsRegularLabel(US, 2026-07-01, 2026-07-01T22:31:00.000+09:00) = false, want true
+    session_test.go:55: US DST-start 09:31 in: IsRegularLabel(US, 2026-03-09, 2026-03-09T22:31:00.000+09:00) = false, want true
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.076s
+FAIL
+verdict[m2f-US-start-later]=CAUGHT
+restored[m2f-US-start-later]=sha256-ok
+
+=== m2g-US-end-earlier  (session.go)  'close: 16 * 60, entry' -> 'close: 16*60 - 1, entry'
+--- FAIL: TestRegularSessionBoundaryTable (0.00s)
+    session_test.go:55: US EST 16:00 in: IsRegularLabel(US, 2026-12-04, 2026-12-05T06:00:00.000+09:00) = false, want true
+    session_test.go:55: US EDT 16:00 in: IsRegularLabel(US, 2026-07-01, 2026-07-02T05:00:00.000+09:00) = false, want true
+    session_test.go:55: US DST-end 16:00 in: IsRegularLabel(US, 2026-11-02, 2026-11-03T06:00:00.000+09:00) = false, want true
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.069s
+FAIL
+verdict[m2g-US-end-earlier]=CAUGHT
+restored[m2g-US-end-earlier]=sha256-ok
+
+=== m2h-US-end-later  (session.go)  'close: 16 * 60, entry' -> 'close: 16*60 + 1, entry'
+--- FAIL: TestExtendedHoursBarsDoNotChangePrices (0.03s)
+    --- FAIL: TestExtendedHoursBarsDoNotChangePrices/US_stock_2026-12-04 (0.01s)
+        minute_test.go:166: extended-hours bars changed US stock outcomes
+             with: {"Entry":{"status":"filled","label":"10:00","price":"100.5"},"Open":{"status":"ok","label":"09:31","price":"101"},"Exit":{"status":"stop","label":"16:01","price":"10.0000"}}
+              w/o: {"Entry":{"status":"filled","label":"10:00","price":"100.5"},"Open":{"status":"ok","label":"09:31","price":"101"},"Exit":{"status":"none"}}
+    --- FAIL: TestExtendedHoursBarsDoNotChangePrices/US_stock_2026-07-01 (0.01s)
+        minute_test.go:166: extended-hours bars changed US stock outcomes
+             with: {"Entry":{"status":"filled","label":"10:00","price":"100.5"},"Open":{"status":"ok","label":"09:31","price":"101"},"Exit":{"status":"stop","label":"16:01","price":"10.0000"}}
+              w/o: {"Entry":{"status":"filled","label":"10:00","price":"100.5"},"Open":{"status":"ok","label":"09:31","price":"101"},"Exit":{"status":"none"}}
+--- FAIL: TestRegularSessionBoundaryTable (0.00s)
+    session_test.go:55: US EST 16:01 out: IsRegularLabel(US, 2026-12-04, 2026-12-05T06:01:00.000+09:00) = true, want false
+    session_test.go:55: US EDT 16:01 out: IsRegularLabel(US, 2026-07-01, 2026-07-02T05:01:00.000+09:00) = true, want false
+    session_test.go:55: US DST-start 16:01 out: IsRegularLabel(US, 2026-03-09, 2026-03-10T05:01:00.000+09:00) = true, want false
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.073s
+FAIL
+verdict[m2h-US-end-later]=CAUGHT
+restored[m2h-US-end-later]=sha256-ok
+
+=== m2i-op-start-ge  (session.go)  '	return d == day && min > s.open && min <= s.close' -> '	return d == day && min >= s.open && min <= s.close'
+--- FAIL: TestExtendedHoursBarsDoNotChangePrices (0.04s)
+    --- FAIL: TestExtendedHoursBarsDoNotChangePrices/KR_stock (0.01s)
+        minute_test.go:124: extended-hours bars changed KR stock outcomes
+             with: {"Entry":{"status":"filled","label":"09:35","price":"1000"},"Open":{"status":"ok","label":"09:00","price":"100.0000"},"Limit990":{"status":"filled","label":"10:10","price":"990"},"Limit950":{"status":"expired","reason":"limit_not_reached"},"Limit1000":{"status":"filled","label":"09:35","price":"1000"},"Exit":{"status":"none"}}
+              w/o: {"Entry":{"status":"filled","label":"09:35","price":"1000"},"Open":{"status":"ok","label":"09:01","price":"1010"},"Limit990":{"status":"filled","label":"10:10","price":"990"},"Limit950":{"status":"expired","reason":"limit_not_reached"},"Limit1000":{"status":"filled","label":"09:35","price":"1000"},"Exit":{"status":"none"}}
+    --- FAIL: TestExtendedHoursBarsDoNotChangePrices/US_stock_2026-12-04 (0.01s)
+        minute_test.go:166: extended-hours bars changed US stock outcomes
+             with: {"Entry":{"status":"filled","label":"10:00","price":"100.5"},"Open":{"status":"ok","label":"09:30","price":"10.0000"},"Exit":{"status":"none"}}
+              w/o: {"Entry":{"status":"filled","label":"10:00","price":"100.5"},"Open":{"status":"ok","label":"09:31","price":"101"},"Exit":{"status":"none"}}
+    --- FAIL: TestExtendedHoursBarsDoNotChangePrices/US_ONEQ_gap_2026-12-04 (0.00s)
+        minute_test.go:189: extended-hours bars changed ONEQ gap
+             with: {"status":"ok","open_label":"09:30","open":"7.9500","current_label":"09:58","current":"79.20","alpha_min":0,"beta_min":2}
+              w/o: {"status":"ok","open_label":"09:33","open":"80.10","current_label":"09:58","current":"79.20","alpha_min":3,"beta_min":2}
+    --- FAIL: TestExtendedHoursBarsDoNotChangePrices/US_stock_2026-07-01 (0.01s)
+        minute_test.go:166: extended-hours bars changed US stock outcomes
+             with: {"Entry":{"status":"filled","label":"10:00","price":"100.5"},"Open":{"status":"ok","label":"09:30","price":"10.0000"},"Exit":{"status":"none"}}
+              w/o: {"Entry":{"status":"filled","label":"10:00","price":"100.5"},"Open":{"status":"ok","label":"09:31","price":"101"},"Exit":{"status":"none"}}
+    --- FAIL: TestExtendedHoursBarsDoNotChangePrices/US_ONEQ_gap_2026-07-01 (0.00s)
+        minute_test.go:189: extended-hours bars changed ONEQ gap
+             with: {"status":"ok","open_label":"09:30","open":"7.9500","current_label":"09:58","current":"79.20","alpha_min":0,"beta_min":2}
+              w/o: {"status":"ok","open_label":"09:33","open":"80.10","current_label":"09:58","current":"79.20","alpha_min":3,"beta_min":2}
+--- FAIL: TestRegularSessionBoundaryTable (0.00s)
+    session_test.go:55: KR 09:00 out: IsRegularLabel(KR, 2026-12-04, 2026-12-04T09:00:00.000+09:00) = true, want false
+    session_test.go:55: US EST 09:30 out: IsRegularLabel(US, 2026-12-04, 2026-12-04T23:30:00.000+09:00) = true, want false
+    session_test.go:55: US EDT 09:30 out: IsRegularLabel(US, 2026-07-01, 2026-07-01T22:30:00.000+09:00) = true, want false
+    session_test.go:55: US DST-end 09:30 out: IsRegularLabel(US, 2026-11-02, 2026-11-02T23:30:00.000+09:00) = true, want false
+--- FAIL: TestRegularBarsOnMeasuredKREdges (0.00s)
+    session_test.go:86: regular labels (ascending)
+         got 09:00 09:01 09:02 09:03 09:04 09:05 15:16 15:17 15:18 15:19 15:20 15:21 15:22 15:23 15:24 15:25 15:26 15:27 15:28 15:29 15:30
+        want 09:01 09:02 09:03 09:04 09:05 15:16 15:17 15:18 15:19 15:20 15:21 15:22 15:23 15:24 15:25 15:26 15:27 15:28 15:29 15:30
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.069s
+FAIL
+verdict[m2i-op-start-ge]=CAUGHT
+restored[m2i-op-start-ge]=sha256-ok
+
+=== m2j-op-end-lt  (session.go)  '	return d == day && min > s.open && min <= s.close' -> '	return d == day && min > s.open && min < s.close'
+--- FAIL: TestRegularSessionBoundaryTable (0.00s)
+    session_test.go:55: KR 15:30 in: IsRegularLabel(KR, 2026-12-04, 2026-12-04T15:30:00.000+09:00) = false, want true
+    session_test.go:55: US EST 16:00 in: IsRegularLabel(US, 2026-12-04, 2026-12-05T06:00:00.000+09:00) = false, want true
+    session_test.go:55: US EDT 16:00 in: IsRegularLabel(US, 2026-07-01, 2026-07-02T05:00:00.000+09:00) = false, want true
+    session_test.go:55: US DST-end 16:00 in: IsRegularLabel(US, 2026-11-02, 2026-11-03T06:00:00.000+09:00) = false, want true
+--- FAIL: TestRegularBarsOnMeasuredKREdges (0.00s)
+    session_test.go:86: regular labels (ascending)
+         got 09:01 09:02 09:03 09:04 09:05 15:16 15:17 15:18 15:19 15:20 15:21 15:22 15:23 15:24 15:25 15:26 15:27 15:28 15:29
+        want 09:01 09:02 09:03 09:04 09:05 15:16 15:17 15:18 15:19 15:20 15:21 15:22 15:23 15:24 15:25 15:26 15:27 15:28 15:29 15:30
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.072s
+FAIL
+verdict[m2j-op-end-lt]=CAUGHT
+restored[m2j-op-end-lt]=sha256-ok
+
+=== m2k-US-no-DST  (session.go)  'mustLoadLocation("America/New_York")' -> 'time.FixedZone("EST", -5*3600)'
+--- FAIL: TestExtendedHoursBarsDoNotChangePrices (0.03s)
+    --- FAIL: TestExtendedHoursBarsDoNotChangePrices/US_stock_2026-07-01 (0.01s)
+        minute_test.go:166: extended-hours bars changed US stock outcomes
+             with: {"Entry":{"status":"filled","label":"10:00","price":"100"},"Open":{"status":"ok","label":"09:31","price":"100"},"Exit":{"status":"stop","label":"15:01","price":"10.0000"}}
+              w/o: {"Entry":{"status":"filled","label":"10:00","price":"100"},"Open":{"status":"ok","label":"09:31","price":"100"},"Exit":{"status":"none"}}
+    --- FAIL: TestExtendedHoursBarsDoNotChangePrices/US_ONEQ_gap_2026-07-01 (0.00s)
+        minute_test.go:193: ONEQ gap
+             got {"status":"unavailable","reason":"gap_proxy_first_trade_late"}
+            want {"status":"ok","open_label":"09:33","open":"80.10","current_label":"09:58","current":"79.20","alpha_min":3,"beta_min":2}
+--- FAIL: TestDailyHistoryRecordsOldestAndFirstMA200Date (0.00s)
+    regime_test.go:60: US: DailyHistory = {Bars:250 OldestDate:2025-11-03 FirstMA200Date:2026-08-06}, want {Bars:250 OldestDate:2025-11-03 FirstMA200Date:2026-08-07}
+--- FAIL: TestDailyDateUsesMarketTimezone (0.00s)
+    regime_test.go:93: OldestDate = "2025-05-04", want 2025-05-05
+--- FAIL: TestRegularSessionBoundaryTable (0.00s)
+    session_test.go:55: US EDT 09:31 in: IsRegularLabel(US, 2026-07-01, 2026-07-01T22:31:00.000+09:00) = false, want true
+    session_test.go:55: US EDT 16:01 out: IsRegularLabel(US, 2026-07-01, 2026-07-02T05:01:00.000+09:00) = true, want false
+    session_test.go:55: US EDT 06:00KST is 17:00 ET out: IsRegularLabel(US, 2026-07-01, 2026-07-02T06:00:00.000+09:00) = true, want false
+    session_test.go:55: US DST-start 09:31 in: IsRegularLabel(US, 2026-03-09, 2026-03-09T22:31:00.000+09:00) = false, want true
+    session_test.go:55: US DST-start 16:01 out: IsRegularLabel(US, 2026-03-09, 2026-03-10T05:01:00.000+09:00) = true, want false
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.068s
+FAIL
+verdict[m2k-US-no-DST]=CAUGHT
+restored[m2k-US-no-DST]=sha256-ok
+
+=== m3a-lt200-to-le200  (regime.go)  '	if n < ma200Days {' -> '	if n <= ma200Days {'
+--- FAIL: TestRegime199Versus200Bars (0.00s)
+    regime_test.go:124: 200 available: RegimeAt = {AsOf:2025-10-08 Regime:defense Reason:ma200_unavailable Bars:200}, want {AsOf:2025-10-08 Regime:offense Reason: Bars:200}
+--- FAIL: TestRegimeRules (0.00s)
+    regime_test.go:161: offense rising: RegimeAt = {AsOf:2025-10-08 Regime:defense Reason:ma200_unavailable Bars:200}, want {AsOf:2025-10-08 Regime:offense Reason: Bars:200}
+    regime_test.go:161: neutral: RegimeAt = {AsOf:2025-10-08 Regime:defense Reason:ma200_unavailable Bars:200}, want {AsOf:2025-10-08 Regime:neutral Reason: Bars:200}
+    regime_test.go:161: defense falling: RegimeAt = {AsOf:2025-10-08 Regime:defense Reason:ma200_unavailable Bars:200}, want {AsOf:2025-10-08 Regime:defense Reason: Bars:200}
+    regime_test.go:161: flat equals ma: RegimeAt = {AsOf:2025-10-08 Regime:defense Reason:ma200_unavailable Bars:200}, want {AsOf:2025-10-08 Regime:defense Reason: Bars:200}
+    regime_test.go:161: below 20 above 200: RegimeAt = {AsOf:2025-10-08 Regime:defense Reason:ma200_unavailable Bars:200}, want {AsOf:2025-10-08 Regime:defense Reason:regime_rule_undefined Bars:200}
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.072s
+FAIL
+verdict[m3a-lt200-to-le200]=CAUGHT
+restored[m3a-lt200-to-le200]=sha256-ok
+
+=== m3b-lt200-to-lt199  (regime.go)  '	if n < ma200Days {' -> '	if n < ma200Days-1 {'
+--- FAIL: TestRegime199Versus200Bars (0.00s)
+panic: runtime error: slice bounds out of range [-1:] [recovered, repanicked]
+
+goroutine 85 [running]:
+testing.tRunner.func1.2({0x5d4680, 0x3be55d076288})
+	/usr/local/go/src/testing/testing.go:1974 +0x232
+testing.tRunner.func1()
+	/usr/local/go/src/testing/testing.go:1977 +0x349
+panic({0x5d4680?, 0x3be55d076288?})
+	/usr/local/go/src/runtime/panic.go:860 +0x13a
+github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare.mean({0x3be55d357008, 0xc7, 0xfa}, 0xc8)
+	/home/daniel/tossos-work/a233/tools/a233-lane-paper-compare/regime.go:93 +0x111
+github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare.RegimeAt({0x5e7031, 0x2}, {0x3be55d351808, 0xfa, 0x12f}, {0x3be55d3a0e10, 0xa})
+	/home/daniel/tossos-work/a233/tools/a233-lane-paper-compare/regime.go:119 +0x35c
+github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare.TestRegime199Versus200Bars(0x3be55d15ab48)
+	/home/daniel/tossos-work/a233/tools/a233-lane-paper-compare/regime_test.go:119 +0x47c
+testing.tRunner(0x3be55d15ab48, 0x65b280)
+	/usr/local/go/src/testing/testing.go:2036 +0xea
+created by testing.(*T).Run in goroutine 1
+	/usr/local/go/src/testing/testing.go:2101 +0x4c5
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.071s
+FAIL
+verdict[m3b-lt200-to-lt199]=CAUGHT
+restored[m3b-lt200-to-lt199]=sha256-ok
+
+=== m3c-future-bars-counted  (regime.go)  '	n := sort.Search(len(dc), func(i int) bool { return dc[i].date > asOf })' -> '	n := len(dc)'
+--- FAIL: TestRegime199Versus200Bars (0.00s)
+    regime_test.go:124: 199 available (future bars present): RegimeAt = {AsOf:2025-10-07 Regime:offense Reason: Bars:250}, want {AsOf:2025-10-07 Regime:defense Reason:ma200_unavailable Bars:199}
+    regime_test.go:124: 200 available: RegimeAt = {AsOf:2025-10-08 Regime:offense Reason: Bars:250}, want {AsOf:2025-10-08 Regime:offense Reason: Bars:200}
+    regime_test.go:124: 201 available: RegimeAt = {AsOf:2025-10-09 Regime:offense Reason: Bars:250}, want {AsOf:2025-10-09 Regime:offense Reason: Bars:201}
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.072s
+FAIL
+verdict[m3c-future-bars-counted]=CAUGHT
+restored[m3c-future-bars-counted]=sha256-ok
+
+=== m3d-history-ge-to-gt  (regime.go)  '	if len(dc) >= ma200Days {' -> '	if len(dc) > ma200Days {'
+--- FAIL: TestDailyHistoryRecordsOldestAndFirstMA200Date (0.00s)
+    regime_test.go:70: DailyHistory 200 = {Bars:200 OldestDate:2026-01-05 FirstMA200Date:}, want {Bars:200 OldestDate:2026-01-05 FirstMA200Date:2026-10-09}
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.070s
+FAIL
+verdict[m3d-history-ge-to-gt]=CAUGHT
+restored[m3d-history-ge-to-gt]=sha256-ok
+
+=== m3e-history-201st  (regime.go)  '		h.FirstMA200Date = dc[ma200Days-1].date' -> '		h.FirstMA200Date = dc[ma200Days].date'
+--- FAIL: TestDailyHistoryRecordsOldestAndFirstMA200Date (0.00s)
+    regime_test.go:60: KR: DailyHistory = {Bars:250 OldestDate:2025-11-03 FirstMA200Date:2026-08-10}, want {Bars:250 OldestDate:2025-11-03 FirstMA200Date:2026-08-07}
+    regime_test.go:60: US: DailyHistory = {Bars:250 OldestDate:2025-11-03 FirstMA200Date:2026-08-10}, want {Bars:250 OldestDate:2025-11-03 FirstMA200Date:2026-08-07}
+panic: runtime error: index out of range [200] with length 200 [recovered, repanicked]
+
+goroutine 35 [running]:
+testing.tRunner.func1.2({0x5d4680, 0x1ea69b5e2b8})
+	/usr/local/go/src/testing/testing.go:1974 +0x232
+testing.tRunner.func1()
+	/usr/local/go/src/testing/testing.go:1977 +0x349
+panic({0x5d4680?, 0x1ea69b5e2b8?})
+	/usr/local/go/src/runtime/panic.go:860 +0x13a
+github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare.DailyHistory({0x5e7031?, 0x5e7031?}, {0x1ea69e66c08?, 0x5e88a9?, 0xa?})
+	/home/daniel/tossos-work/a233/tools/a233-lane-paper-compare/regime.go:85 +0x1ae
+github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare.TestDailyHistoryRecordsOldestAndFirstMA200Date(0x1ea69cba6c8)
+	/home/daniel/tossos-work/a233/tools/a233-lane-paper-compare/regime_test.go:65 +0x3da
+testing.tRunner(0x1ea69cba6c8, 0x65b260)
+	/usr/local/go/src/testing/testing.go:2036 +0xea
+created by testing.(*T).Run in goroutine 1
+	/usr/local/go/src/testing/testing.go:2101 +0x4c5
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.069s
+FAIL
+verdict[m3e-history-201st]=CAUGHT
+restored[m3e-history-201st]=sha256-ok
+
+=== m3f-history-199  (regime.go)  '	if len(dc) >= ma200Days {' -> '	if len(dc) >= ma200Days-1 {'
+--- FAIL: TestDailyHistoryRecordsOldestAndFirstMA200Date (0.00s)
+panic: runtime error: index out of range [199] with length 199 [recovered, repanicked]
+
+goroutine 98 [running]:
+testing.tRunner.func1.2({0x5d4680, 0x1945b1c4a270})
+	/usr/local/go/src/testing/testing.go:1974 +0x232
+testing.tRunner.func1()
+	/usr/local/go/src/testing/testing.go:1977 +0x349
+panic({0x5d4680?, 0x1945b1c4a270?})
+	/usr/local/go/src/runtime/panic.go:860 +0x13a
+github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare.DailyHistory({0x5e7031?, 0x5e7031?}, {0x1945b1ec9208?, 0x5e88a9?, 0xa?})
+	/home/daniel/tossos-work/a233/tools/a233-lane-paper-compare/regime.go:85 +0x1ae
+github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare.TestDailyHistoryRecordsOldestAndFirstMA200Date(0x1945b1d7e6c8)
+	/home/daniel/tossos-work/a233/tools/a233-lane-paper-compare/regime_test.go:73 +0x605
+testing.tRunner(0x1945b1d7e6c8, 0x65b260)
+	/usr/local/go/src/testing/testing.go:2036 +0xea
+created by testing.(*T).Run in goroutine 1
+	/usr/local/go/src/testing/testing.go:2101 +0x4c5
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.070s
+FAIL
+verdict[m3f-history-199]=CAUGHT
+restored[m3f-history-199]=sha256-ok
+
+=== m4a-zero-volume-traded  (session.go)  '		mb.traded = vol.Sign() > 0' -> '		mb.traded = vol.Sign() >= 0'
+--- FAIL: TestExtendedHoursBarsDoNotChangePrices (0.04s)
+    --- FAIL: TestExtendedHoursBarsDoNotChangePrices/KR_stock (0.01s)
+        minute_test.go:135: KR stock outcomes
+             got {"Entry":{"status":"filled","label":"09:35","price":"1000"},"Open":{"status":"ok","label":"09:01","price":"1010"},"Limit990":{"status":"filled","label":"09:50","price":"990"},"Limit950":{"status":"filled","label":"09:50","price":"950"},"Limit1000":{"status":"filled","label":"09:35","price":"1000"},"Exit":{"status":"stop","label":"09:50","price":"500"}}
+            want {"Entry":{"status":"filled","label":"09:35","price":"1000"},"Open":{"status":"ok","label":"09:01","price":"1010"},"Limit990":{"status":"filled","label":"10:10","price":"990"},"Limit950":{"status":"expired","reason":"limit_not_reached"},"Limit1000":{"status":"filled","label":"09:35","price":"1000"},"Exit":{"status":"none"}}
+--- FAIL: TestZeroVolumeBarsAreEmpty (0.01s)
+    minute_test.go:213: zero-volume bars changed KR outcomes
+         with: {"Entry":{"status":"filled","label":"09:35","price":"1000"},"Open":{"status":"ok","label":"09:01","price":"1010"},"Limit990":{"status":"filled","label":"09:50","price":"990"},"Limit950":{"status":"filled","label":"09:50","price":"950"},"Limit1000":{"status":"filled","label":"09:35","price":"1000"},"Exit":{"status":"stop","label":"09:50","price":"500"}}
+          w/o: {"Entry":{"status":"filled","label":"09:35","price":"1000"},"Open":{"status":"ok","label":"09:01","price":"1010"},"Limit990":{"status":"filled","label":"10:10","price":"990"},"Limit950":{"status":"expired","reason":"limit_not_reached"},"Limit1000":{"status":"filled","label":"09:35","price":"1000"},"Exit":{"status":"none"}}
+--- FAIL: TestUSProxyGapOffsets (0.00s)
+    minute_test.go:284: zero-volume bars are not trades:
+         got {"status":"ok","open_label":"09:31","open":"1","current_label":"09:59","current":"1","alpha_min":1,"beta_min":1}
+        want {"status":"unavailable","reason":"gap_proxy_first_trade_late","alpha_min":6,"beta_min":6}
+--- FAIL: TestEntryDayExitPrimitive (0.01s)
+    minute_test.go:320: zero-volume bar ignored: got {Status:stop Reason: Label:11:00 Price:100}, want {Status:none Reason: Label: Price:}
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.065s
+FAIL
+verdict[m4a-zero-volume-traded]=CAUGHT
+restored[m4a-zero-volume-traded]=sha256-ok
+
+=== m4b-tradedAt-ignores-flag  (minute.go)  '			return b, b.traded' -> '			return b, true'
+--- FAIL: TestZeroVolumeBarsAreEmpty (0.02s)
+    minute_test.go:227: zero-volume entry bar: EntryPrice = {Status:filled Reason: Label:09:35 Price:1000}, want {Status:held Reason:entry_minute_missing Label:09:35 Price:}
+    minute_test.go:252: zero-volume 09:20: KRIndexGap = {"status":"ok","open_label":"09:01","open":"2510","current_label":"09:35","current":"2450"}, want unavailable/gap_index_minute_missing without prices
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.067s
+FAIL
+verdict[m4b-tradedAt-ignores-flag]=CAUGHT
+restored[m4b-tradedAt-ignores-flag]=sha256-ok
+
+=== m4c-limit-uses-zero-vol  (minute.go)  '		if b.min > s.entry && b.traded && b.low.Cmp(lim) <= 0 {' -> '		if b.min > s.entry && b.low.Cmp(lim) <= 0 {'
+--- FAIL: TestExtendedHoursBarsDoNotChangePrices (0.04s)
+    --- FAIL: TestExtendedHoursBarsDoNotChangePrices/KR_stock (0.01s)
+        minute_test.go:135: KR stock outcomes
+             got {"Entry":{"status":"filled","label":"09:35","price":"1000"},"Open":{"status":"ok","label":"09:01","price":"1010"},"Limit990":{"status":"filled","label":"09:50","price":"990"},"Limit950":{"status":"filled","label":"09:50","price":"950"},"Limit1000":{"status":"filled","label":"09:35","price":"1000"},"Exit":{"status":"none"}}
+            want {"Entry":{"status":"filled","label":"09:35","price":"1000"},"Open":{"status":"ok","label":"09:01","price":"1010"},"Limit990":{"status":"filled","label":"10:10","price":"990"},"Limit950":{"status":"expired","reason":"limit_not_reached"},"Limit1000":{"status":"filled","label":"09:35","price":"1000"},"Exit":{"status":"none"}}
+--- FAIL: TestZeroVolumeBarsAreEmpty (0.01s)
+    minute_test.go:213: zero-volume bars changed KR outcomes
+         with: {"Entry":{"status":"filled","label":"09:35","price":"1000"},"Open":{"status":"ok","label":"09:01","price":"1010"},"Limit990":{"status":"filled","label":"09:50","price":"990"},"Limit950":{"status":"filled","label":"09:50","price":"950"},"Limit1000":{"status":"filled","label":"09:35","price":"1000"},"Exit":{"status":"none"}}
+          w/o: {"Entry":{"status":"filled","label":"09:35","price":"1000"},"Open":{"status":"ok","label":"09:01","price":"1010"},"Limit990":{"status":"filled","label":"10:10","price":"990"},"Limit950":{"status":"expired","reason":"limit_not_reached"},"Limit1000":{"status":"filled","label":"09:35","price":"1000"},"Exit":{"status":"none"}}
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.062s
+FAIL
+verdict[m4c-limit-uses-zero-vol]=CAUGHT
+restored[m4c-limit-uses-zero-vol]=sha256-ok
+
+=== m4d-exit-uses-zero-vol  (minute.go)  '		if b.min <= entry || !b.traded {' -> '		if b.min <= entry {'
+--- FAIL: TestExtendedHoursBarsDoNotChangePrices (0.03s)
+    --- FAIL: TestExtendedHoursBarsDoNotChangePrices/KR_stock (0.01s)
+        minute_test.go:135: KR stock outcomes
+             got {"Entry":{"status":"filled","label":"09:35","price":"1000"},"Open":{"status":"ok","label":"09:01","price":"1010"},"Limit990":{"status":"filled","label":"10:10","price":"990"},"Limit950":{"status":"expired","reason":"limit_not_reached"},"Limit1000":{"status":"filled","label":"09:35","price":"1000"},"Exit":{"status":"stop","label":"09:50","price":"500"}}
+            want {"Entry":{"status":"filled","label":"09:35","price":"1000"},"Open":{"status":"ok","label":"09:01","price":"1010"},"Limit990":{"status":"filled","label":"10:10","price":"990"},"Limit950":{"status":"expired","reason":"limit_not_reached"},"Limit1000":{"status":"filled","label":"09:35","price":"1000"},"Exit":{"status":"none"}}
+--- FAIL: TestZeroVolumeBarsAreEmpty (0.01s)
+    minute_test.go:213: zero-volume bars changed KR outcomes
+         with: {"Entry":{"status":"filled","label":"09:35","price":"1000"},"Open":{"status":"ok","label":"09:01","price":"1010"},"Limit990":{"status":"filled","label":"10:10","price":"990"},"Limit950":{"status":"expired","reason":"limit_not_reached"},"Limit1000":{"status":"filled","label":"09:35","price":"1000"},"Exit":{"status":"stop","label":"09:50","price":"500"}}
+          w/o: {"Entry":{"status":"filled","label":"09:35","price":"1000"},"Open":{"status":"ok","label":"09:01","price":"1010"},"Limit990":{"status":"filled","label":"10:10","price":"990"},"Limit950":{"status":"expired","reason":"limit_not_reached"},"Limit1000":{"status":"filled","label":"09:35","price":"1000"},"Exit":{"status":"none"}}
+--- FAIL: TestEntryDayExitPrimitive (0.01s)
+    minute_test.go:320: zero-volume bar ignored: got {Status:stop Reason: Label:11:00 Price:100}, want {Status:none Reason: Label: Price:}
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.062s
+FAIL
+verdict[m4d-exit-uses-zero-vol]=CAUGHT
+restored[m4d-exit-uses-zero-vol]=sha256-ok
+
+=== m4e-oneq-uses-zero-vol  (minute.go)  '		if b.min <= s.entry && b.traded {' -> '		if b.min <= s.entry {'
+--- FAIL: TestUSProxyGapOffsets (0.00s)
+    minute_test.go:284: zero-volume bars are not trades:
+         got {"status":"ok","open_label":"09:31","open":"1","current_label":"09:59","current":"1","alpha_min":1,"beta_min":1}
+        want {"status":"unavailable","reason":"gap_proxy_first_trade_late","alpha_min":6,"beta_min":6}
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.066s
+FAIL
+verdict[m4e-oneq-uses-zero-vol]=CAUGHT
+restored[m4e-oneq-uses-zero-vol]=sha256-ok
+
+=== m4f-open-uses-zero-vol  (minute.go)  '		if b.traded {' -> '		if true {'
+--- FAIL: TestZeroVolumeBarsAreEmpty (0.02s)
+    minute_test.go:237: SessionOpen with zero-volume 09:01 = {Status:ok Reason: Label:09:01 Price:500}, want {Status:ok Reason: Label:09:02 Price:1000}
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.068s
+FAIL
+verdict[m4f-open-uses-zero-vol]=CAUGHT
+restored[m4f-open-uses-zero-vol]=sha256-ok
+
+=== m5a-limit-sees-pre-entry  (minute.go)  '		if b.min > s.entry && b.traded && b.low.Cmp(lim) <= 0 {' -> '		if b.traded && b.low.Cmp(lim) <= 0 {'
+--- FAIL: TestReviewFollowUps (0.00s)
+    minute_test.go:357: LimitFill pre-entry bars: got {Status:filled Reason: Label:09:20 Price:996} err <nil>, want filled 10:10 @996
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.066s
+FAIL
+verdict[m5a-limit-sees-pre-entry]=CAUGHT
+restored[m5a-limit-sees-pre-entry]=sha256-ok
+
+=== m5b-limit-sees-entry-low  (minute.go)  '		if b.min > s.entry && b.traded && b.low.Cmp(lim) <= 0 {' -> '		if b.min >= s.entry && b.traded && b.low.Cmp(lim) <= 0 {'
+--- FAIL: TestReviewFollowUps (0.00s)
+    minute_test.go:357: LimitFill pre-entry bars: got {Status:filled Reason: Label:09:35 Price:996} err <nil>, want filled 10:10 @996
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.069s
+FAIL
+verdict[m5b-limit-sees-entry-low]=CAUGHT
+restored[m5b-limit-sees-entry-low]=sha256-ok
+
+=== m5c-open-lookahead  (minute.go)  '		if b.min > s.entry {' -> '		if false && b.min > s.entry {'
+--- FAIL: TestReviewFollowUps (0.00s)
+    minute_test.go:362: SessionOpen after entry only: got {Status:ok Reason: Label:09:36 Price:1000} err <nil>, want unavailable/open_minute_missing
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.068s
+FAIL
+verdict[m5c-open-lookahead]=CAUGHT
+restored[m5c-open-lookahead]=sha256-ok
+
+=== m5d-stop-strict  (minute.go)  '		if b.low.Cmp(st) <= 0 {' -> '		if b.low.Cmp(st) < 0 {'
+--- FAIL: TestReviewFollowUps (0.00s)
+    minute_test.go:375: low equals stop: got {Status:none Reason: Label: Price:} err <nil>, want {Status:stop Reason: Label:11:00 Price:880}
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.071s
+FAIL
+verdict[m5d-stop-strict]=CAUGHT
+restored[m5d-stop-strict]=sha256-ok
+
+=== m5e-tp-strict  (minute.go)  '		if b.high.Cmp(tp) >= 0 {' -> '		if b.high.Cmp(tp) > 0 {'
+--- FAIL: TestReviewFollowUps (0.00s)
+    minute_test.go:375: high equals tp: got {Status:none Reason: Label: Price:} err <nil>, want {Status:take_profit Reason: Label:11:00 Price:1200}
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.068s
+FAIL
+verdict[m5e-tp-strict]=CAUGHT
+restored[m5e-tp-strict]=sha256-ok
+
+=== m5f-no-plain-decimal  (session.go)  '	if !plainDecimal.MatchString(v) {' -> '	if false && !plainDecimal.MatchString(v) {'
+--- FAIL: TestReviewFollowUps (0.00s)
+    minute_test.go:382: limit "1e3" accepted
+    minute_test.go:385: volume "1e3" accepted
+    minute_test.go:382: limit "1/3" accepted
+    minute_test.go:385: volume "1/3" accepted
+    minute_test.go:382: limit "-5" accepted
+    minute_test.go:385: volume "-5" accepted
+    minute_test.go:382: limit "+5" accepted
+    minute_test.go:385: volume "+5" accepted
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.053s
+FAIL
+verdict[m5f-no-plain-decimal]=CAUGHT
+restored[m5f-no-plain-decimal]=sha256-ok
+
+=== m5g-no-day-check  (session.go)  '	if _, err := time.Parse("2006-01-02", day); err != nil {' -> '	if _, err := time.Parse("2006-01-02", day); false && err != nil {'
+--- FAIL: TestReviewFollowUps (0.00s)
+    minute_test.go:392: EntryPrice accepted day "2026-12-4"
+    minute_test.go:395: IsRegularLabel accepted day "2026-12-4"
+    minute_test.go:392: EntryPrice accepted day "garbage"
+    minute_test.go:395: IsRegularLabel accepted day "garbage"
+    minute_test.go:392: EntryPrice accepted day ""
+    minute_test.go:395: IsRegularLabel accepted day ""
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.073s
+FAIL
+verdict[m5g-no-day-check]=CAUGHT
+restored[m5g-no-day-check]=sha256-ok
+
+=== m5h-no-asof-check  (regime.go)  '	if _, err := time.Parse("2006-01-02", asOf); err != nil {' -> '	if _, err := time.Parse("2006-01-02", asOf); false && err != nil {'
+--- FAIL: TestRegimeRejectsBadAsOfAndEmpty (0.00s)
+    regime_test.go:188: RegimeAt accepted as-of "2025-9-1"
+    regime_test.go:188: RegimeAt accepted as-of "garbage"
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.071s
+FAIL
+verdict[m5h-no-asof-check]=CAUGHT
+restored[m5h-no-asof-check]=sha256-ok
+
+# 무변이 대조군(후)
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.069s
+control_after=GREEN

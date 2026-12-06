@@ -1,7 +1,5 @@
 package main
 
-import "errors"
-
 // Market 은 시장 구분임. 정규장 시각·시간대·진입 시각이 시장마다 다름.
 type Market string
 
@@ -10,7 +8,8 @@ const (
 	MarketUS Market = "US"
 )
 
-// Bar 는 공식 1분봉 하나를 받은 문자열 그대로 담음(internal/official.RawMinuteCandle 과 같은 모양).
+// Bar 는 공식 1분봉 하나를 받은 문자열 그대로 담음.
+// internal/official.RawMinuteCandle 의 시각·가격·거래량 필드와 같음(Currency 제외, json 이름표 다름 — 어댑터가 필드별로 옮김).
 // 시각은 KR·US 모두 +09:00(KST)로 오고, 이름표는 봉이 닫히는 시각임(측정 2026-12-07).
 type Bar struct {
 	Timestamp string `json:"timestamp"`
@@ -27,5 +26,3 @@ type DailyBar struct {
 	Timestamp string `json:"timestamp"`
 	Close     string `json:"close"`
 }
-
-var errNotImplemented = errors.New("a233: not implemented")
