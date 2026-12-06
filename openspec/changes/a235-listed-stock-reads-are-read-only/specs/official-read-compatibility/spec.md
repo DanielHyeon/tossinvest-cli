@@ -1,0 +1,33 @@
+## ADDED Requirements
+
+### Requirement: Listed-stock universe reads are read-only
+
+The official client SHALL offer a listed-stock read (`GET /api/v1/stocks/all`) and a stock-detail read (`GET /api/v1/stocks`) that return broker rows verbatim. Each read MUST issue only GET requests to its own path, MUST NOT send an account header or a request body, and MUST NOT write client, order, or journal state. A row missing a field the contract marks required SHALL fail the whole read.
+
+#### Scenario: Listed stocks of one market
+- **WHEN** the listed-stock read is called with market `KOSPI`, security type `STOCK` and common-share `true`
+- **THEN** exactly one `GET /api/v1/stocks/all?commonShare=true&market=KOSPI&securityType=STOCK` is sent and the rows are returned in broker order with every field unchanged
+
+#### Scenario: Market is required
+- **WHEN** the listed-stock read is called with an empty market
+- **THEN** an error is returned and no request is sent
+
+#### Scenario: Stock details carry shares outstanding verbatim
+- **WHEN** the stock-detail read is called for `005930,AAPL`
+- **THEN** exactly one `GET /api/v1/stocks?symbols=005930%2CAAPL` is sent and each row's `sharesOutstanding` is the broker's decimal text unchanged
+
+#### Scenario: Symbol batch bounds
+- **WHEN** the stock-detail read is called with zero symbols, more than 200 symbols, or a symbol outside `[A-Za-z0-9.-]+`
+- **THEN** an error is returned and no request is sent
+
+#### Scenario: A row without a required field
+- **WHEN** a listed-stock row has no `isCommonShare` key, or a stock-detail row has no `sharesOutstanding` key
+- **THEN** the read returns an error naming the field and returns no rows
+
+#### Scenario: Nothing but GET leaves the client
+- **WHEN** either read runs against a recording server, including a 401 that forces a token refresh
+- **THEN** every `/api/` request is a GET to that read's path with an empty body and no `X-Tossinvest-Account` header
+
+#### Scenario: Existing stock metadata output is unchanged
+- **WHEN** the existing stock-metadata read (`Stocks`) is written as JSON after this change
+- **THEN** the output is byte-identical to the output before this change
