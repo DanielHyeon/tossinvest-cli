@@ -21,6 +21,7 @@ a233 에서 `openspec validate … --strict | tail -1` 로 결과를 줄여 보�
 
 from __future__ import annotations
 
+import json
 import os
 import shutil
 import subprocess
@@ -37,6 +38,9 @@ NEEDS_OPENSPEC = unittest.skipUnless(OPENSPEC, "openspec CLI 가 PATH 에 없다
 BARE_PATH = "/usr/bin:/bin"
 # openspec 1.16.0 은 기본으로 사용 통계를 보낸다. 시험은 끄고 돈다(훅도 끈다 — 시험 5 에서 단언).
 QUIET = {"OPENSPEC_TELEMETRY": "0", "DO_NOT_TRACK": "1"}
+
+# 훅이 부르는 openspec 인자(id 앞까지). `--type change` 는 spec 과 같은 이름의 change 를, `--` 는 `-` 로 시작하는 이름을 막는다.
+ARGV = ["validate", "--strict", "--no-interactive", "--type", "change", "--"]
 
 WARN_ID = "a901-warn"
 CLEAN_ID = "a902-clean"
@@ -132,6 +136,26 @@ class Repo:
         """시험 전제를 훅 없이 커밋해 둔다(훅이 판정할 대상이 아님)."""
         self.git("add", "--", *paths)
         self.git("commit", "-q", "--no-verify", "-m", "fixture")
+
+    def merge_conflict(self, cid: str, *, warn: bool) -> None:
+        """남(main)이 change `cid` 를 고친 뒤, feat 에서 main 을 merge 하면 README 만 충돌하는 상태를 만든다.
+        끝나면 MERGE_HEAD 가 있고 README 는 해결 · 스테이징까지 된 상태다."""
+        self.change(cid, warn=warn)
+        self.commit_base("openspec/")
+        self.git("checkout", "-q", "-b", "feat")
+        write(self.path / "README.md", "branch\n")
+        self.commit_base("README.md")
+        self.git("checkout", "-q", "main")
+        write(self.path / "README.md", "main\n")
+        with open(self.path / "openspec" / "changes" / cid / "tasks.md", "a", encoding="utf-8") as f:
+            f.write("- [x] 1.2 main 이 고침\n")
+        self.commit_base("README.md", "openspec/")
+        self.git("checkout", "-q", "feat")
+        m = self.git("merge", "main", check=False)
+        self.case.assertNotEqual(m.returncode, 0, m.stdout)  # README 충돌
+        self.case.assertEqual(self.git("rev-parse", "-q", "--verify", "MERGE_HEAD", check=False).returncode, 0)
+        write(self.path / "README.md", "resolved\n")
+        self.git("add", "README.md")
 
     # ---- 환경 ---------------------------------------------------------------
 
@@ -241,9 +265,11 @@ class PrecommitOpenspecTest(unittest.TestCase):
         calls = self.repo.calls()
         self.assertEqual(len(calls), 2, calls)  # hook run 1 + commit 1
         for line in calls:
-            self.assertIn(f'"argv": ["validate", "{CLEAN_ID}", "--strict", "--no-interactive"]', line)
+            self.assertIn(f'"argv": {json.dumps(ARGV + [CLEAN_ID], ensure_ascii=False)}', line)
             self.assertIn('"telemetry": "0"', line)
             self.assertNotIn(str(self.repo.path), line)  # cwd 는 작업 트리가 아니다
+        # 출력하는 명령 문구가 실제로 부른 argv 와 같다(r1 nit)
+        self.assertIn(f"pre-commit: openspec {' '.join(ARGV)} {CLEAN_ID}\n", r["hook"].stderr)
 
     @NEEDS_OPENSPEC
     def test_6_untouched_warning_change_does_not_block(self) -> None:
@@ -304,6 +330,128 @@ class PrecommitOpenspecTest(unittest.TestCase):
         self.repo.assert_blocked(r)
         self.assertIn(WARN_TEXT, r["hook"].stderr)
         self.assertIn(f"Change '{CLEAN_ID}' is valid", r["hook"].stderr)
+
+    # ---- 적대 리뷰 r1 처분 -------------------------------------------------------
+
+    @NEEDS_OPENSPEC
+    def test_11_merge_resolution_not_blocked_by_others_warning_change(self) -> None:
+        """⑪ (r1 M2) 충돌 merge 해결 커밋 — main 이 고친 남의 경고 change 는 해결 커밋이 만든 변경이 아니므로 막지 않는다."""
+        self.repo.merge_conflict(WARN_ID, warn=True)
+        r = self.repo.judge(self.repo.env_real())
+        self.repo.assert_passed(r)
+        self.assertNotIn(WARN_ID, r["hook"].stderr)
+
+    @NEEDS_OPENSPEC
+    def test_12_merge_resolution_that_edits_warning_change_blocks(self) -> None:
+        """⑫ (r1 M2) 해결하면서 경고 change 를 직접 고치면(두 부모 어느 쪽과도 다름) 검증해 막는다."""
+        self.repo.merge_conflict(WARN_ID, warn=True)
+        with open(self.repo.path / "openspec" / "changes" / WARN_ID / "tasks.md", "a", encoding="utf-8") as f:
+            f.write("- [x] 1.3 해결하며 고침\n")
+        self.repo.git("add", "openspec/")
+        r = self.repo.judge(self.repo.env_real())
+        self.repo.assert_blocked(r)
+        self.assertIn(WARN_TEXT, r["hook"].stderr)
+
+    @NEEDS_OPENSPEC
+    def test_13_rename_between_changes_validates_the_change_left_behind(self) -> None:
+        """⑬ (r1 M3-X1) a1 의 유일한 spec 을 a2 로 옮김 → 떠난 a1 이 delta 0 으로 깨지므로 막는다."""
+        self.repo.change("a1", warn=False)
+        self.repo.change("a2", warn=False)
+        self.repo.commit_base("openspec/")
+        (self.repo.path / "openspec" / "changes" / "a2" / "specs" / "moved").mkdir()
+        self.repo.git("mv", "openspec/changes/a1/specs/widget/spec.md", "openspec/changes/a2/specs/moved/spec.md")
+        r = self.repo.judge(self.repo.env_real())
+        self.repo.assert_blocked(r)
+        self.assertIn("Change 'a1' has issues", r["hook"].stderr)
+
+    def test_14_id_with_space_is_refused_not_skipped(self) -> None:
+        """⑭ (r1 m1) 공백이 든 id → 단어로 쪼개 조용히 건너뛰지 않고 「검증 못 함」 으로 실패."""
+        self.repo.change("a903 warn", warn=True)
+        self.repo.git("add", "-A")
+        r = self.repo.judge(self.repo.env_fake())
+        self.repo.assert_blocked(r)
+        self.assertIn("검증 못 함", r["hook"].stderr)
+        self.assertIn("a903 warn", r["hook"].stderr)
+
+    def test_15_id_starting_with_dash_is_refused(self) -> None:
+        """⑮ (r1 m1) `--help` 같은 id → openspec 옵션으로 읽히지 않게 「검증 못 함」 으로 실패."""
+        self.repo.change("--help", warn=True)
+        self.repo.git("add", "-A")
+        r = self.repo.judge(self.repo.env_fake())
+        self.repo.assert_blocked(r)
+        self.assertIn("검증 못 함", r["hook"].stderr)
+        self.assertEqual(self.repo.calls(), [], "검증 못 하는 id 로 openspec 을 불렀다")
+
+    @NEEDS_OPENSPEC
+    def test_16_change_named_like_a_spec_is_validated_as_change(self) -> None:
+        """⑯ (r1 m4) main spec 과 같은 이름의 깨끗한 change → 「Ambiguous」 가 아니라 change 로 검증해 통과."""
+        write(
+            self.repo.path / "openspec" / "specs" / "widget" / "spec.md",
+            "# widget Specification\n\n## Purpose\n위젯 기록 규칙을 정한다. 이 문단은 목적 절이 너무 짧다는 경고를 피하려고 길게 쓴 설명이다.\n\n"
+            "## Requirements\n### Requirement: 위젯은 응답한다\n위젯은 응답해야 한다(SHALL).\n\n"
+            "#### Scenario: 요청\n- **WHEN** 요청이 오면\n- **THEN** 응답한다\n",
+        )
+        self.repo.commit_base("openspec/")
+        self.repo.change("widget", warn=False)
+        self.repo.git("add", "-A")
+        r = self.repo.judge(self.repo.env_real())
+        self.repo.assert_passed(r)
+        self.assertIn("Change 'widget' is valid", r["hook"].stderr)
+
+    @NEEDS_OPENSPEC
+    def test_17_intent_to_add_file_is_not_judged(self) -> None:
+        """⑰ (r1 m2) `add -N` 한 경고 spec 은 커밋에 안 들어가므로 판정하지 않는다 — 깨끗한 커밋은 통과."""
+        base = self.repo.change(CLEAN_ID, warn=False)
+        self.repo.git("add", "-A")
+        other = base / "specs" / "other" / "spec.md"
+        write(other, f"## ADDED Requirements\n### Requirement: 다른 것\n{LONG}\n\n#### Scenario: s\n- **WHEN** a\n- **THEN** b\n")
+        self.repo.git("add", "-N", str(other.relative_to(self.repo.path)))
+        r = self.repo.judge(self.repo.env_real())
+        self.repo.assert_passed(r)
+        tree = self.repo.git("ls-tree", "-r", "--name-only", "HEAD").stdout
+        self.assertNotIn("specs/other/spec.md", tree)
+
+    def test_18_symlink_inside_change_is_refused(self) -> None:
+        """⑱ (r1 m3) change 아래 symlink 는 꺼낸 자리에서 가리키는 곳이 달라 판정을 믿을 수 없으므로 실패."""
+        base = self.repo.change(CLEAN_ID, warn=False)
+        write(self.repo.path / "docs" / "linked.md", f"## ADDED Requirements\n### Requirement: 링크\n{LONG}\n")
+        link = base / "specs" / "linked" / "spec.md"
+        link.parent.mkdir(parents=True)
+        os.symlink("../../../../../docs/linked.md", link)
+        self.repo.git("add", "-A")
+        self.assertIn("120000", self.repo.git("ls-files", "-s", "--", str(link.relative_to(self.repo.path))).stdout)
+        r = self.repo.judge(self.repo.env_fake())
+        self.repo.assert_blocked(r)
+        self.assertIn("symlink", r["hook"].stderr)
+
+    def test_19_unmerged_index_fails_closed(self) -> None:
+        """⑲ (r1 nit) 인덱스에 미해결 충돌이 있으면 커밋될 트리를 만들 수 없음 → git 실패를 통과로 두지 않는다.
+        `git commit` 은 훅 전에 스스로 거절하므로 `git hook run` 만 잰다."""
+        tasks = self.repo.path / "openspec" / "changes" / CLEAN_ID / "tasks.md"
+        self.repo.change(CLEAN_ID, warn=False)
+        self.repo.commit_base("openspec/")
+        self.repo.git("checkout", "-q", "-b", "feat")
+        write(tasks, "## 1. 작업\n\n- [x] 1.1 feat 쪽\n")
+        self.repo.commit_base("openspec/")
+        self.repo.git("checkout", "-q", "main")
+        write(tasks, "## 1. 작업\n\n- [x] 1.1 main 쪽\n")
+        self.repo.commit_base("openspec/")
+        self.repo.git("checkout", "-q", "feat")
+        self.assertNotEqual(self.repo.git("merge", "main", check=False).returncode, 0)
+        self.assertIn("UU", self.repo.git("status", "--porcelain").stdout)
+        hook = self.repo.git("hook", "run", "pre-commit", env=self.repo.env_fake(), check=False)
+        self.assertNotEqual(hook.returncode, 0, hook.stderr)
+
+
+class HookModeTest(unittest.TestCase):
+    def test_hook_is_executable_in_the_index(self) -> None:
+        """(r1 M1) 훅의 **인덱스** 모드가 100755 — 시험 픽스처의 chmod 와 무관하게 저장소에 기록된 모드를 본다.
+        100644 면 ext4 체크아웃(연결 worktree 등)에서 git 이 훅을 실행하지 않고 건너뛴다."""
+        out = subprocess.run(
+            ["git", "-C", str(ROOT), "ls-files", "-s", "--", ".githooks/pre-commit"],
+            capture_output=True, text=True, check=True,
+        ).stdout
+        self.assertTrue(out.startswith("100755 "), out)
 
 
 if __name__ == "__main__":
