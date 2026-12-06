@@ -1,0 +1,5 @@
+# a234 archive 뒤 main spec 대조 — 옛 29784B → 새 30657B
+OK   옛 spec 이 새 spec 의 앞부분 그대로
+OK   ADDED 「커밋은 건드린 OpenSpec change 를 strict 로 검증한다」 = delta 본문 그대로 존재
+OK   그 블록을 빼면 옛 spec 과 같음(다른 변경 0)
+RESULT PASS

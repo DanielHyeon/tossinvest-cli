@@ -1,9 +1,96 @@
 #!/usr/bin/env sh
 
 # Index freshness is explicit (`make sdd-sync`) and post-commit observation is
-# detached. The only synchronous check is local tracked-memory validation.
+# detached. Synchronous checks: local tracked-memory validation, then strict
+# OpenSpec validation of the changes this commit touches (a234).
 
 REPO="$(git rev-parse --show-toplevel 2>/dev/null)" || exit 0
+status=0
 if command -v python3 >/dev/null 2>&1; then
-  python3 "$REPO/scripts/memory_index.py" check --memory-root "$REPO/docs/memory"
+  # 뒤 검사가 앞 검사의 실패를 덮지 않도록 rc 를 따로 모음
+  python3 "$REPO/scripts/memory_index.py" check --memory-root "$REPO/docs/memory" || status=1
 fi
+
+fail() { echo "pre-commit: $*" >&2; exit 1; }
+
+# 경로를 한 줄에 하나씩 받음. quotePath=false 라 공백 · 한글은 그대로이고, 줄바꿈 · 따옴표 · 역슬래시가 든
+# 경로만 "…" 로 감싸여 나옴 — 그 이름은 아래 이름 검사에서 「검증 못 함」 으로 걸림.
+# --no-renames: 파일을 다른 change 로 옮겨도 떠난 쪽 change 가 목록에서 빠지지 않게 함.
+staged() { git -c core.quotePath=false diff --cached --no-renames --name-only "$@"; }
+
+# 이번 커밋이 만든 변경만 대상으로 함 — 저장소 전체 strict 는 옛 change · main spec 경고로 모든 커밋을 막음.
+paths="$(staged)" || fail "git diff --cached 실패"
+if merge_head="$(git rev-parse -q --verify MERGE_HEAD)"; then
+  # merge 해결 커밋은 git 이 스스로 만든 자동 병합 결과와 다른 경로만 사람이 만든 변경임 — 남이 고친 change 가
+  # 자동 병합(두 부모 모두와 다름)으로 들어와도 떠안지 않음(r2). merge-tree rc 1 은 「충돌 있음」이고 첫 줄 트리는 그대로 나옴.
+  # shortcut: 첫 MERGE_HEAD 만 봄(octopus 는 충돌 시 커밋이 안 됨), `merge --no-commit` octopus 면 대상이 넓어질 수 있음.
+  auto="$(git merge-tree --write-tree HEAD "$merge_head")"
+  if [ $? -le 1 ] && [ -n "$auto" ]; then
+    paths="$(staged "${auto%%
+*}")" || fail "git diff --cached <자동 병합 트리> 실패"
+  else
+    # 자동 병합 트리를 못 만들면(옛 git · 커밋 아닌 MERGE_HEAD) 좁히지 않음 — 더 많이 검증하는 쪽
+    echo "pre-commit: git merge-tree 실패 — merge 대상을 좁히지 않고 전부 검증함" >&2
+  fi
+fi
+# openspec · openspec/changes 자리를 symlink 등으로 바꾸면 아래 id 추출 · 인덱스 조회가 change 를 못 봄
+if printf '%s\n' "$paths" | grep -x -e openspec -e openspec/changes >&2; then
+  fail "openspec · openspec/changes 자리의 디렉터리 아닌 항목은 검증 못 함"
+fi
+
+set -f  # id 에 글롭 문자가 있어도 파일 이름으로 펼치지 않음
+# LC_ALL=C: UTF-8 로케일의 sed 는 UTF-8 아닌 바이트가 든 줄을 버려 그 change 가 조용히 빠짐(r2 실측)
+ids="" specs=""
+while IFS= read -r id; do
+  case "$id" in
+    '' | archive) continue ;; # archive 는 옮겨진 결과라 검증하지 않음
+    -* | *[!A-Za-z0-9._-]*)
+      # openspec 인자로 안전하게 넘길 수 없는 이름은 건너뛰지 않고 실패로 알림
+      printf "pre-commit: 검증 못 함 — change 이름 '%s' 은 [A-Za-z0-9._-] 밖의 글자를 갖거나 - 로 시작함\n" "$id" >&2
+      status=1
+      continue
+      ;;
+  esac
+  # 끝 / 없이 찾음 — change 자리 자체가 symlink · gitlink 여도 빠지지 않고 아래에서 거절됨
+  left="$(git ls-files -- ":(literal)openspec/changes/$id")" || fail "git ls-files 실패"
+  [ -n "$left" ] || continue # 인덱스에서 사라진 change(archive 로 옮긴 원본)
+  ids="$ids $id"
+  specs="$specs :(literal)openspec/changes/$id"
+done <<EOF
+$(printf '%s\n' "$paths" | LC_ALL=C sed -n 's#^"\{0,1\}openspec/changes/\([^/]*\).*#\1#p' | LC_ALL=C sort -u)
+EOF
+[ -n "$ids" ] || exit "$status"
+
+if ! command -v openspec >/dev/null 2>&1; then
+  # 검사 0 을 위반 0 으로 통과시키지 않음(fail-closed)
+  echo "pre-commit: openspec CLI 없음 — 설치 후 다시 커밋. 검증 대상:$ids" >&2
+  exit 1
+fi
+
+tmp="$(mktemp -d)" || fail "임시 디렉터리를 만들 수 없음"
+trap 'rm -rf "$tmp"' EXIT
+# 인덱스가 아니라 커밋될 트리에서 꺼냄 — intent-to-add 항목은 트리에 안 들어가므로 판정에서도 빠짐.
+# openspec 은 MODIFIED delta 를 main spec 과 대조하므로 openspec/specs/ 도 함께 꺼냄(2.1 실측).
+tree="$(git write-tree)" || fail "git write-tree 실패 — 커밋될 트리를 만들 수 없음"
+GIT_INDEX_FILE="$tmp/index" git read-tree "$tree" || fail "git read-tree 실패"
+entries="$(GIT_INDEX_FILE="$tmp/index" git ls-files -s -- $specs)" || fail "git ls-files -s 실패"
+if printf '%s\n' "$entries" | grep '^1[26]0000 ' >&2; then
+  # symlink 는 꺼낸 자리에서 가리키는 곳이 달라지고 gitlink 는 꺼낼 내용이 없어 커밋될 내용을 판정할 수 없음
+  # (change 자리 자체가 symlink 인 경우 포함 — specs 가 끝 / 없이 그 항목을 고름)
+  fail "change 아래 symlink(모드 120000) · gitlink(모드 160000)는 검증 못 함"
+fi
+GIT_INDEX_FILE="$tmp/index" git ls-files -z -- openspec/specs/ $specs >"$tmp/list" || fail "git ls-files 실패"
+GIT_INDEX_FILE="$tmp/index" git checkout-index --prefix="$tmp/root/" -z --stdin <"$tmp/list" ||
+  fail "git checkout-index 실패"
+
+# 사용 통계 전송을 끔 — 커밋마다 외부로 나가지 않게 함
+export OPENSPEC_TELEMETRY=0 DO_NOT_TRACK=1
+for id in $ids; do
+  echo "pre-commit: openspec validate --strict --no-interactive --type change -- $id" >&2
+  # 멈춘 openspec 이 커밋을 무기한 붙잡지 않게 함. 시간 초과(rc 124)도 실패로 침
+  (cd "$tmp/root" && timeout 120 openspec validate --strict --no-interactive --type change -- "$id") >&2
+  rc=$?
+  [ "$rc" -ne 124 ] || echo "pre-commit: openspec 시간 초과(120초) — $id" >&2
+  [ "$rc" -eq 0 ] || status=1
+done
+exit "$status"

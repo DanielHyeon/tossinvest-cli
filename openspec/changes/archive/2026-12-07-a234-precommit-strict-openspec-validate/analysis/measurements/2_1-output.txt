@@ -1,0 +1,61 @@
+# a234 2.1 실측 — 2026-12-07T06:16:27+09:00 · openspec 1.16.0 · HEAD eab7096b1
+
+## (a) ee8f6f8e4 의 a233 change 만 꺼내 strict / 비 strict
+꺼낸 파일:
+./openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/ast-evidence/schema--evaluateevidence.ast.json
+./openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/minute_coverage.go
+./openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/measurements/daily-depth-2026-12-07.txt
+./openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/measurements/minute-coverage-2026-12-07.txt
+./openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/measurements/oneq-volume-reconcile-2026-12-07.txt
+./openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/receipts/code-facts-2026-12-07.txt
+./openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/receipts/official-api-coverage-2026-12-07.txt
+./openspec/changes/a233-value-and-trend-lanes-paper-compared/base-commit.txt
+./openspec/changes/a233-value-and-trend-lanes-paper-compared/design.md
+./openspec/changes/a233-value-and-trend-lanes-paper-compared/.openspec.yaml
+./openspec/changes/a233-value-and-trend-lanes-paper-compared/proposal.md
+./openspec/changes/a233-value-and-trend-lanes-paper-compared/review.md
+./openspec/changes/a233-value-and-trend-lanes-paper-compared/specs/lane-paper-comparison/spec.md
+./openspec/changes/a233-value-and-trend-lanes-paper-compared/tasks.md
+--- --strict rc=1
+Change 'a233-value-and-trend-lanes-paper-compared' has issues
+⚠ [WARNING] lane-paper-comparison/spec.md: ADDED "리포트는 한계를 먼저 쓰고 우열을 단정하지 않는다": Requirement text is very long (>500 characters). Move examples and edge cases into scenarios, or split it into separate requirements that each state one behavior.
+Next steps:
+  - Ensure change has deltas in specs/: use headers ## ADDED/MODIFIED/REMOVED/RENAMED Requirements
+  - Each requirement MUST include at least one #### Scenario: block
+  - Debug parsed deltas: openspec show a233-value-and-trend-lanes-paper-compared --json --deltas-only
+--- --strict 없음 rc=0
+Change 'a233-value-and-trend-lanes-paper-compared' is valid
+⚠ [WARNING] lane-paper-comparison/spec.md: ADDED "리포트는 한계를 먼저 쓰고 우열을 단정하지 않는다": Requirement text is very long (>500 characters). Move examples and edge cases into scenarios, or split it into separate requirements that each state one behavior.
+
+## (b) checkout-index 로 꺼낸 파일 집합별 판정
+인덱스 파일 수: openspec/ 전체 41288 · openspec/specs/ 42 · openspec/changes/archive/ 25463
+openspec/ 바로 아래 추적 파일: openspec/project.md 
+openspec/config.yaml 추적 여부: 0개 · 작업 트리 존재: 없음
+
+### (b1) change 디렉터리만 vs openspec/ 전체 — a166(MODIFIED delta 있음)
+change 만 rc=1
+openspec/ 전체 rc=1
+diff(change 만 → 전체):
+4d3
+< ℹ [INFO] order-execution/spec.md: Archive would refuse this delta: order-execution: target spec does not exist; only ADDED requirements are allowed for new specs. MODIFIED and RENAMED operations require an existing spec.
+
+### (b2) openspec/specs/ + change 디렉터리 vs openspec/ 전체 — 진행 중 change 전수
+a087-a-protective-exit-is-a-market-order min_rc=1 full_rc=1 출력 SAME
+a100-wire-fill-to-broker-protection min_rc=1 full_rc=1 출력 SAME
+a105-protection-supervision-goes-wired min_rc=0 full_rc=0 출력 SAME
+a107-retire-the-second-protection-core min_rc=1 full_rc=1 출력 SAME
+a128-jev-shadow-judgment-probe min_rc=0 full_rc=0 출력 SAME
+a166-account-shared-rate-limit min_rc=1 full_rc=1 출력 SAME
+a167-a-protective-remainder-is-re-priced min_rc=1 full_rc=1 출력 SAME
+a169-breakout-universes-are-compared-in-shadow min_rc=1 full_rc=1 출력 SAME
+a171-entry-place-ambiguous-resend min_rc=1 full_rc=1 출력 SAME
+a234-precommit-strict-openspec-validate min_rc=0 full_rc=0 출력 SAME
+verify-execution-capability min_rc=0 full_rc=0 출력 SAME
+
+## (c) change 하나(a234-precommit-strict-openspec-validate) 꺼내기 + 검증 소요 5회
+run1 extract_ms=304 validate_ms=149 total_ms=453
+run2 extract_ms=287 validate_ms=158 total_ms=445
+run3 extract_ms=282 validate_ms=151 total_ms=434
+run4 extract_ms=262 validate_ms=163 total_ms=426
+run5 extract_ms=270 validate_ms=155 total_ms=426
+중앙값 validate_ms=155 total_ms=434

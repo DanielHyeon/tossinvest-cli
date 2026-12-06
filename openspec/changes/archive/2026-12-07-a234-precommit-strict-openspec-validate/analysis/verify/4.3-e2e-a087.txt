@@ -1,0 +1,9 @@
+valid
+pre-commit: openspec validate --strict --no-interactive --type change -- a087-a-protective-exit-is-a-market-order
+Change 'a087-a-protective-exit-is-a-market-order' has issues
+⚠ [WARNING] order-execution/spec.md: Text above the first "## " section is not carried into the main spec by archive. Move it into a requirement, or into proposal.md or design.md.
+⚠ [WARNING] order-execution/spec.md: ADDED "국내 정규장의 보호 청산은 그날 하한가 지정가로 제출한다": Requirement text is very long (>500 characters). Move examples and edge cases into scenarios, or split it into separate requirements that each state one behavior.
+Next steps:
+  - Ensure change has deltas in specs/: use headers ## ADDED/MODIFIED/REMOVED/RENAMED Requirements
+  - Each requirement MUST include at least one #### Scenario: block
+  - Debug parsed deltas: openspec show a087-a-protective-exit-is-a-market-order --json --deltas-only
