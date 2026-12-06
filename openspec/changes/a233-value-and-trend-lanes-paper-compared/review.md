@@ -519,6 +519,24 @@ RED `analysis/tdd/3.4-red-lot1a-delayed-stop.txt` → GREEN `analysis/tdd/3.4-gr
   `internal` · `cmd` · `go.mod` · `go.sum` diff 0, `official*.go` · `markethours*` · 공시 계산 파일 diff 0.
 - 보고만(안 고침): `official.go:291` 주석 「어댑터는 값의 10진 형식을 검증하지 않음 — 받는 층의 parseDecimal 이 거절함」은 분봉에 한해 낡음(이제 그 봉만 버림 · `minute_invalid`). 일봉 · 지수 일봉은 여전히 거절.
 - 골든 한계: 바이트 동일 골든은 `898d93159` + 선언만(쓰지 않는 상수 · omitempty false 필드) 코드로 씀 — 깨끗한 `898d93159` 체크아웃에서 따로 대조하지는 않음.
+- 실제 커밋: `0f1da9a21`(push 됨).
+
+#### 16.3.1 Manager 검증 14 변이 · 생존 5 · 보강
+
+Manager 사본 변이(`0f1da9a21`, 패키지 시험 ok · vet rc 0, 무변이 대조군 전후 GREEN) 14: CAUGHT 9 · **SURVIVED 5**. 생산 코드는 그대로 두고 시험만 더해 닫음.
+
+| 변이 | 바꾼 것 | 닫은 시험 |
+|---|---|---|
+| g5 | `fillDay` ③ 신규 진입분 `exit_unavailable` 의 `markStopUnjudged` 삭제 | `TestNewEntryExitUnavailableDelayedStopNextDay`(첫날 stubFills 로 표시, 다음 거래일 09:01 시가 1000 에 `delayed_stop`) |
+| g10 | `SessionOpen` 결함 봉 검사 삭제(뒤 봉 시가 사용) | `TestBadStockOpenBarGapNotApplied`(09:01 결함 · 09:02 시가 1400 → `stock:minute_invalid`, 진입 629@1270 전량 — 1400 으로 쟀다면 -9% 절반) |
+| g12 | `USProxyGap` 결함 봉 검사 삭제 | `TestUSProxyGapBadBar`(09:40 결함, 유효 봉만이면 100 → 95 -5% 인 값 → `판정 불가 minute_invalid`) |
+| g14 | `CheckRecords` 의 `delayed_stop` 검사 끔 | `TestCheckRecordsDelayedStopOnlyOnStopSells`(익절 · 시가 매도 · 진입 매수 거절 + 가드 문구, 손절 매도 통과) |
+| g17 | `regular()` 결함 봉 가격 비우기 삭제 | `TestRegularBadBarHasNoPrices`(저가만 깨진 봉 → 네 가격 nil · traded false — 오늘 읽는 곳 0 인 우연한 안전을 못 박음) |
+
+- g5 경로 메모: 유일한 생산 `Fills` 구현 `MinuteFills` 는 진입(`Entry`)과 청산(`Bars`)이 같은 종목 분봉을 쓰므로 「진입 체결 + 그날 청산 판정 불가」 조합이 생기지 않음 — 이 경로는 지금 seam(stubFills)으로만 닿음.
+- 같은 변이를 구현자 하네스에 mxG5 · G10 · G12 · G14 · G17 로 더해 다시 잼: 5/5 CAUGHT, 하네스 합계 **CAUGHT 87 · RETIRED 1 · SURVIVED 0 · INVALID 0 · NOT APPLIED 0**(무변이 대조군 전후 rc 0, 출력 `analysis/mutation/lot1a-fillphase-mutations-output.txt`).
+  재실행: gofmt 0줄 · vet · build `-o /dev/null` rc 0 · 패키지 top 167 · sub 165 PASS · FAIL 0(GREEN 파일 덧붙임 절).
+- `official.go:291` 주석만 새 계약으로 고침(분봉은 그 봉만 버리고 `minute_invalid`, 일봉은 `parseDecimal` 거절) — 코드 줄 변경 0.
 - 외부 리뷰: 사용자 6번에 따라 변이로 갈음(gstack · Codex 미실행). **archive · main 병합 전 외부 리뷰 1회가 남음.**
 
 ## 17. 공시 응답 표본(tasks 3.9.1) — Manager 독립 검증(2026-12-07)

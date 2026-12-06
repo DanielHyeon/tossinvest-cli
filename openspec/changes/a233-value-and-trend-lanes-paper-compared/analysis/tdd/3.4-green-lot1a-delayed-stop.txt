@@ -42,3 +42,21 @@ ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.262s
 rc=0
 top_pass=162 sub_pass=165 fail=0
 ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	1.248s
+
+# === 덧붙임: Manager 사본 변이 g5·g10·g12·g14·g17 시험 보강 GREEN (2026-12-07T08:58:57+09:00, HEAD 0f1da9a21 + 작업 트리) ===
+gofmt_lines=0
+vet_rc=0
+build_rc=0
+=== RUN   TestNewEntryExitUnavailableDelayedStopNextDay
+--- PASS: TestNewEntryExitUnavailableDelayedStopNextDay (0.00s)
+=== RUN   TestBadStockOpenBarGapNotApplied
+--- PASS: TestBadStockOpenBarGapNotApplied (0.01s)
+=== RUN   TestUSProxyGapBadBar
+--- PASS: TestUSProxyGapBadBar (0.00s)
+=== RUN   TestCheckRecordsDelayedStopOnlyOnStopSells
+--- PASS: TestCheckRecordsDelayedStopOnlyOnStopSells (0.00s)
+=== RUN   TestRegularBadBarHasNoPrices
+--- PASS: TestRegularBadBarHasNoPrices (0.00s)
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.016s
+rc=0
+top_pass=167 sub_pass=165 fail=0

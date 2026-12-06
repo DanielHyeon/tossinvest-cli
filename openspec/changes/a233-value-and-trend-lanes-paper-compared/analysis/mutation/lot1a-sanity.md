@@ -91,3 +91,5 @@ RED `../tdd/3.4-red-lot1a-review3.txt` → GREEN `../tdd/3.4-green-lot1a-review3
   첫 실행: mxF01~F03 NOT APPLIED(① 칸 주석에 결함 봉 문장이 붙어 자르는 표지 `SLOT1` 이 안 맞음 → 표지를 접두사로 고쳐 CAUGHT),
   mxB5b SURVIVED(지정가 기준 봉 결함 장면 없음 → `TestBadBarBlocksBuys` 셋째 장면 추가 뒤 CAUGHT). mxB1 · mxB8 의 첫 실패가 `TestDayInputGuards` 인 것은
   그 시험이 결함 봉 이벤트(`minute_invalid` 1줄)를 단언하기 때문 — 지연 손절 시험들도 같이 실패함(로그).
+- Manager 사본 변이(`0f1da9a21`) SURVIVED 5(g5 · g10 · g12 · g14 · g17)를 시험 5개로 닫고 mxG5 · G10 · G12 · G14 · G17 로 다시 잼 → 5/5 CAUGHT,
+  **합계 CAUGHT 87 · RETIRED 1 · SURVIVED 0 · INVALID 0 · NOT APPLIED 0**. 생산 코드 변경 0(`official.go:291` 주석만).

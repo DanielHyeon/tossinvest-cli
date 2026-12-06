@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"math/big"
 	"os"
 	"strings"
 	"testing"
@@ -258,5 +259,104 @@ func TestCleanInputByteIdenticalToBefore(t *testing.T) {
 	}
 	if !strings.Contains(got, `"kind":"stop"`) && !strings.Contains(got, `"kind":"take_profit"`) {
 		t.Errorf("golden has no exits — the comparison would be vacuous")
+	}
+}
+
+// TestNewEntryExitUnavailableDelayedStopNextDay 는 그날 산 종목의 진입 뒤 분봉이 판정 불가(exit_unavailable)면 원장에 stop_unjudged 가
+// 남고, 다음 거래일 첫 유효 봉에서 손절가에 닿으면 delayed_stop 임을 고정함(Manager 사본 변이 g5).
+// MinuteFills 에서는 진입과 청산이 같은 분봉을 써서 이 조합이 안 생기므로 첫날은 stubFills 로 fillDay 를 직접 부름.
+func TestNewEntryExitUnavailableDelayedStopNextDay(t *testing.T) {
+	days := tradingDays(t, "2026-02-24", 3)
+	l := NewLedger()
+	a := &l.Accounts[0]
+	a.Orders = []Order{{Market: MarketKR, Symbol: "S", Sector: "C26", Side: SideBuy, Kind: OrderEntry, Budget: "800000", New: true, Tranche: 1, High52: "1272", SignalDate: days[0]}}
+	log1 := DayLog{Trades: map[string][]Trade{}}
+	c := &dayCtx{in: DayInput{Market: MarketKR, Date: days[1]}}
+	fills := stubFills{entry: Outcome{Status: StatusFilled, Label: "09:35", Price: "1270"}, open: Outcome{Status: StatusOK, Price: "1270"}, why: ReasonMinuteUnavailable}
+	if err := a.fillDay(c, fills, map[string]*big.Rat{}, RegimeResult{Regime: RegimeOffense}, GapResult{Status: StatusOK, Open: "2500", Current: "2500"}, &log1); err != nil {
+		t.Fatal(err)
+	}
+	if len(a.Positions) != 1 || !a.Positions[0].StopUnjudged {
+		t.Fatalf("day 1 positions %+v, want S marked stop_unjudged", a.Positions)
+	}
+	l.Progress[MarketKR] = MarketProgress{Date: days[1], Stage: StageDone, Regime: RegimeResult{Regime: RegimeOffense}, LastJudged: RegimeResult{Regime: RegimeOffense}}
+	daily := map[string][]DailyBar{"S": dailyFor(t, MarketKR, days[:2], []dspec{flatSpec("1270", "1000"), flatSpec("1270", "1000")})}
+	in2 := DayInput{Market: MarketKR, Date: days[2], TradingDays: days, Daily: daily}
+	stocks := map[string][]Bar{"S": minuteDay(t, MarketKR, days[2], "1270", map[string]Bar{"09:01": {Open: "1000", High: "1000", Low: "990", Close: "995", Volume: "100"}})}
+	_, log2, err := FillPhase(l, in2, fillsFor(MarketKR, days[2], minuteDay(t, MarketKR, days[2], "2500", nil), stocks))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ts := log2.Trades[AccountA]; len(ts) != 1 || ts[0].Label != "09:01" || ts[0].Kind != TradeStop || ts[0].Price != "1000" || ts[0].Reason != TradeReasonDelayedStop {
+		t.Errorf("day 2 A trades %v, want a 09:01 delayed stop at the open 1000", bTrades(ts))
+	}
+}
+
+// TestBadStockOpenBarGapNotApplied 는 종목 첫 체결 봉 자리(09:01)가 결함이면 종목 갭이 「판정 불가 — 갭 조건 미적용」(stock:minute_invalid)이고
+// 뒤 봉(09:02 시가 1400)으로 갭을 계산하지 않음을 고정함 — 1400 이면 진입 1270 이 -9% 라 절반으로 줄었을 것(Manager 사본 변이 g10).
+func TestBadStockOpenBarGapNotApplied(t *testing.T) {
+	b := newFillBench(t)
+	b.stock("P", "1270", "1270", map[string]Bar{"09:01": badBar(), "09:02": {Open: "1400", High: "1400", Low: "1270", Close: "1270", Volume: "100"}})
+	b.l.Accounts[0].Orders = []Order{{Market: MarketKR, Symbol: "P", Sector: "C26", Side: SideBuy, Kind: OrderEntry, Budget: "800000", New: true, Tranche: 1, High52: "1400", SignalDate: b.days[0]}}
+	_, log, err := b.runErr()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if e := eventsOf([]DayLog{log}, EventGapNotApplied); len(e) != 1 || e[0].Reason != "stock:"+ReasonMinuteInvalid || e[0].Detail != DetailGapNotApplied {
+		t.Errorf("gap events %+v, want stock:minute_invalid", e)
+	}
+	if got := bTrades(log.Trades[AccountA]); len(got) != 1 || !strings.HasPrefix(got[0], "09:35 P entry 629@1270") {
+		t.Errorf("A trades %v, want the full 09:35 entry (gap not applied)", got)
+	}
+}
+
+// TestUSProxyGapBadBar 는 ONEQ 판정 구간(10:00 ET 이하)에 결함 봉이 하나라도 있으면 판정 불가(minute_invalid)임을 고정함 —
+// 유효 봉만으로 재면 09:31 100 → 10:00 95(-5%)라 갭이 걸리는 값(Manager 사본 변이 g12).
+func TestUSProxyGapBadBar(t *testing.T) {
+	day := "2026-12-04"
+	bars := dayBars(t, MarketUS, day, []string{"09:31", "09:40", "10:00"}, "100", "100", map[string]Bar{
+		"09:40": badBar(),
+		"10:00": {Open: "95", High: "95", Low: "95", Close: "95", Volume: "100"},
+	})
+	got, err := USProxyGap(StandardSession(MarketUS, day), bars)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := (GapResult{Status: StatusUnavailable, Reason: ReasonMinuteInvalid}); jsonOf(t, got) != jsonOf(t, want) {
+		t.Errorf("USProxyGap = %s, want %s", jsonOf(t, got), jsonOf(t, want))
+	}
+}
+
+// TestCheckRecordsDelayedStopOnlyOnStopSells 는 delayed_stop 사유가 손절 매도에만 허용됨을 고정함(Manager 사본 변이 g14).
+func TestCheckRecordsDelayedStopOnlyOnStopSells(t *testing.T) {
+	rec := func(id string, tr Trade) DayLog {
+		tr.Market, tr.Symbol, tr.Reason = MarketKR, "X", TradeReasonDelayedStop
+		return DayLog{Trades: map[string][]Trade{id: {tr}}}
+	}
+	if err := CheckRecords(NewLedger(), rec(AccountB, Trade{Side: SideSell, Kind: TradeStop})); err != nil {
+		t.Errorf("delayed stop sell rejected: %v", err)
+	}
+	for name, log := range map[string]DayLog{
+		"take profit": rec(AccountB, Trade{Side: SideSell, Kind: TradeTakeProfit}),
+		"open sell":   rec(AccountB, Trade{Side: SideSell, Kind: TradeOpenSell}),
+		"entry buy":   rec(AccountA, Trade{Side: SideBuy, Kind: TradeEntry}),
+	} {
+		if err := CheckRecords(NewLedger(), log); err == nil || !strings.Contains(err.Error(), "delayed_stop on a non-stop trade") {
+			t.Errorf("%s: err %v, want the delayed_stop guard", name, err)
+		}
+	}
+}
+
+// TestRegularBadBarHasNoPrices 는 결함 봉의 네 가격이 전부 비어 있음을 고정함: 저가만 깨져도 먼저 읽힌 시가 · 고가를 남기지 않음 —
+// 누가 결함 봉의 남은 값을 읽으면 nil 로 드러나게(오늘 읽는 곳 0, 우연이 지키는 안전을 못 박음 — Manager 사본 변이 g17).
+func TestRegularBadBarHasNoPrices(t *testing.T) {
+	day := "2026-12-04"
+	bars := dayBars(t, MarketKR, day, []string{"09:01"}, "1000", "100", map[string]Bar{"09:01": {Open: "1000", High: "1000", Low: "x", Close: "1000", Volume: "100"}})
+	_, rb, err := regular(StandardSession(MarketKR, day), bars)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(rb) != 1 || rb[0].bad == nil || rb[0].open != nil || rb[0].high != nil || rb[0].low != nil || rb[0].close != nil || rb[0].traded {
+		t.Errorf("bad bar %+v, want bad set and no prices", rb)
 	}
 }

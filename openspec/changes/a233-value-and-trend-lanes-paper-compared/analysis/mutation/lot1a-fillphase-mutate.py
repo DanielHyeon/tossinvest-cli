@@ -224,6 +224,19 @@ NEW = [
     ("mxB8-bad-bar-stops-fill-phase", "account_day.go",
      sub("\t\t\tif b.bad != nil {\n\t\t\t\tif nBad == 0 {", "\t\t\tif b.bad != nil {\n\t\t\t\treturn b.bad\n\t\t\t}\n\t\t\tif false {\n\t\t\t\tif nBad == 0 {"),
      "값 결함 봉이 체결 단계를 멈춤(옛 동작)"),
+    # Manager 사본 변이(0f1da9a21) SURVIVED 5 — 시험 보강 뒤 같은 변이를 다시 잼
+    ("mxG5-new-entry-unavailable-not-marked", "account_day.go", sub("\t\t\t\t\ta.markStopUnjudged(m, pb.o.Symbol)\n", ""),
+     "(Manager g5) 신규 진입분 exit_unavailable 에 표시 안 남김"),
+    ("mxG10-session-open-skips-bad-bar", "minute.go",
+     sub("\t\tif b.bad != nil {\n\t\t\t// 첫 체결 봉보다 앞의 결함 봉이", "\t\tif false {\n\t\t\t// 첫 체결 봉보다 앞의 결함 봉이"),
+     "(Manager g10) SessionOpen 결함 봉 검사 삭제(뒤 봉 시가 사용)"),
+    ("mxG12-proxy-gap-ignores-bad-bar", "minute.go", sub("if b.min <= s.entry && b.bad != nil {", "if false {"),
+     "(Manager g12) USProxyGap 결함 봉 검사 삭제(유효 봉만으로 판정)"),
+    ("mxG14-checkrecords-delayed-unchecked", "account.go",
+     sub("if t.Reason == TradeReasonDelayedStop && (t.Kind != TradeStop || t.Side != SideSell) {", "if false {"),
+     "(Manager g14) CheckRecords 의 delayed_stop 검사 끔"),
+    ("mxG17-bad-bar-keeps-parsed-prices", "session.go", sub("\t\t\tmb.open, mb.high, mb.low, mb.close = nil, nil, nil, nil\n", ""),
+     "(Manager g17) 결함 봉의 먼저 읽힌 가격을 남김"),
 ]
 
 

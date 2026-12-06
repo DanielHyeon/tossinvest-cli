@@ -288,7 +288,7 @@ func (a *officialAdapter) minutePage(ctx context.Context, req officialMinuteRequ
 }
 
 // officialRawCandle 은 공식 봉 하나의 원문임. 포인터라 열쇠가 없거나 null 인 것을 가려냄, 문자열이 아닌 값(숫자)은 해석 오류.
-// 어댑터는 값의 10진 형식을 검증하지 않음 — 받는 층의 parseDecimal(session.go·regime.go)이 거절함.
+// 어댑터는 값의 10진 형식을 검증하지 않음 — 받는 층이 처리함: 분봉(session.go)은 그 봉만 버리고 minute_invalid 로 남김, 일봉(regime.go)은 parseDecimal 이 거절함.
 type officialRawCandle struct {
 	Timestamp  *string `json:"timestamp"`
 	OpenPrice  *string `json:"openPrice"`
