@@ -24,7 +24,7 @@
     - STORY-TOS-a227 — Gortex v0.64.12 를 격리 설치해 CodeGraphContext 빈 슬롯(관련 문맥 · 누락 후보)을 채울 가치가 있는지 사전 등록 기준으로 잰다 [archived] → `a227-gortex-isolated-trial`
     - STORY-TOS-a228 — CodeGraphContext 를 TossOS SDD 에서 은퇴시킨다 — 정본 지시 · 문서 · 도구에서 CGC 단계 · TOSSOS_CGC_ENABLED 갈래 삭제 [archived] → `a228-retire-codegraphcontext`
     - STORY-TOS-a229 — filldetect 실 SSE 시험(TestListenConsumesALiveSSEStream)이 넷째 프레임 관측(Events >= 4)까지 기다린 뒤 Ignored 를 단언한다 [archived] → `a229-filldetect-live-sse-waits-for-ignored`
-    - STORY-TOS-a234 — 커밋이 건드린 OpenSpec change 를 pre-commit 훅이 스테이징된 바이트로 strict 검증하고, 경고가 하나라도 있으면 커밋을 실패시킨다 [implemented] → `a234-precommit-strict-openspec-validate`
+    - STORY-TOS-a234 — 커밋이 건드린 OpenSpec change 를 pre-commit 훅이 스테이징된 바이트로 strict 검증하고, 경고가 하나라도 있으면 커밋을 실패시킨다 [archived] → `a234-precommit-strict-openspec-validate`
 - EPIC-TOS-005 — Secure delivery and engineering operations [active]
   - FEAT-TOS-007 — Secure remote access and signed releases [active]
     - STORY-TOS-031 — Enable trusted-network VPN console access [archived] → `enable-vpn-console-access`
