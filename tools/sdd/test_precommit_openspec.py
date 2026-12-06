@@ -28,6 +28,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 HOOK = ROOT / ".githooks" / "pre-commit"
@@ -88,6 +89,7 @@ class Repo:
         self._tmp = tempfile.TemporaryDirectory(prefix="a234-precommit-")
         case.addCleanup(self._tmp.cleanup)
         top = Path(self._tmp.name).resolve()
+        self.top = top
         self.path = top / "repo"
         self.bin = top / "bin"
         self.log = top / "openspec-calls.log"
@@ -109,8 +111,7 @@ class Repo:
         write(self.path / "openspec" / "project.md", "# 시험 프로젝트\n")
         write(self.path / "openspec" / "specs" / ".keep", "")
         write(self.path / "README.md", "시험 저장소\n")
-        self.git("add", "-A")
-        self.git("commit", "-q", "--no-verify", "-m", "init")
+        self.commit_base(".")
         self.case = case
 
     # ---- git ----------------------------------------------------------------
@@ -135,7 +136,12 @@ class Repo:
 
     def commit_base(self, *paths: str) -> None:
         """시험 전제를 훅 없이 커밋해 둔다(훅이 판정할 대상이 아님)."""
+        # 가드: 대상이 이 시험의 임시 루트 밖이면 git 을 부르기 전에 실패(시험 28)
+        target = self.path.resolve()
+        if not target.is_relative_to(self.top):
+            raise AssertionError(f"--no-verify 대상 {target} 이 임시 루트 {self.top} 밖이다")
         self.git("add", "--", *paths)
+        # 경고가 이미 있는 상태를 시험 전제로 만들기 위해 훅을 건너뜀 — 임시 저장소 전용
         self.git("commit", "-q", "--no-verify", "-m", "fixture")
 
     def merge_conflict(self, cid: str, *, warn: bool) -> None:
@@ -553,6 +559,16 @@ class PrecommitOpenspecTest(unittest.TestCase):
         self.repo.assert_passed(r)
         self.assertEqual({json.loads(c)["argv"][-1] for c in self.repo.calls()}, {CLEAN_ID})
 
+
+    def test_28_no_verify_guard_refuses_path_outside_temp_root(self) -> None:
+        """㉘ (RH-14 유지 조건) `--no-verify` 시험 전제 커밋은 대상이 이 시험의 임시 루트 밖이면 git 을 부르기 전에 실패한다."""
+        outside = tempfile.TemporaryDirectory(prefix="a234-outside-")
+        self.addCleanup(outside.cleanup)
+        self.repo.path = Path(outside.name).resolve()
+        with mock.patch.object(self.repo, "git") as git:
+            with self.assertRaises(AssertionError):
+                self.repo.commit_base("README.md")
+        git.assert_not_called()
 
 class HookModeTest(unittest.TestCase):
     def test_hook_is_executable_in_the_index(self) -> None:

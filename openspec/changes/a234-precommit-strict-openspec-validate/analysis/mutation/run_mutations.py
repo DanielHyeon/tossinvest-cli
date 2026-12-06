@@ -127,10 +127,20 @@ def git(repo: Path, *args: str, check: bool = True) -> subprocess.CompletedProce
                           env={**os.environ, **QUIET}, check=check)
 
 
+def fixture_commit(repo: Path, root: Path, *args: str) -> None:
+    """시험 전제 커밋. 가드: 대상이 데모가 만든 임시 루트 밖이면 git 을 부르기 전에 실패."""
+    target = repo.resolve()
+    if not target.is_relative_to(root.resolve()):
+        raise AssertionError(f"--no-verify 대상 {target} 이 임시 루트 {root} 밖이다")
+    # 경고가 이미 있는 상태를 시험 전제로 만들기 위해 훅을 건너뜀 — 임시 저장소 전용
+    git(repo, "commit", "-q", "--no-verify", *args)
+
+
 def demo(hook_text: str, setup) -> tuple[int, str]:
     """임시 저장소에 훅 사본을 걸고 setup 으로 스테이징한 뒤 `git hook run pre-commit` 의 rc · 출력을 돌려준다."""
     with tempfile.TemporaryDirectory(prefix="a234-mutdemo-") as d:
-        repo = Path(d).resolve() / "repo"
+        root = Path(d).resolve()
+        repo = root / "repo"
         repo.mkdir()
         git(repo, "init", "-q", "-b", "main")
         assert Path(git(repo, "rev-parse", "--show-toplevel").stdout.strip()).resolve() == repo
@@ -143,8 +153,8 @@ def demo(hook_text: str, setup) -> tuple[int, str]:
         (repo / "scripts" / "memory_index.py").write_text("import sys\nsys.exit(0)\n", encoding="utf-8")
         (repo / "openspec" / "specs").mkdir(parents=True)
         (repo / "openspec" / "specs" / ".keep").write_text("", encoding="utf-8")
-        git(repo, "add", "-A"); git(repo, "commit", "-q", "--no-verify", "-m", "init")
-        setup(repo)
+        git(repo, "add", "-A"); fixture_commit(repo, root, "-m", "init")
+        setup(repo, root)
         r = git(repo, "hook", "run", "pre-commit", check=False)
         return r.returncode, r.stdout + r.stderr
 
@@ -163,19 +173,19 @@ def clean_change(repo: Path, cid: str, spec_body: str | None = None) -> None:
         "#### Scenario: 기록\n- **WHEN** 응답하면\n- **THEN** 기록한다\n")
 
 
-def setup_x2(repo: Path) -> None:
+def setup_x2(repo: Path, root: Path) -> None:
     # main spec 에 없는 요구사항을 MODIFIED 하는 change(리뷰어 t11 과 같은 모양)
     put(repo / "openspec" / "specs" / "widget" / "spec.md",
         "# widget Specification\n\n## Purpose\n위젯 기록 규칙을 정한다. 이 문단은 목적 절이 너무 짧다는 경고를 피하려고 길게 쓴 설명이다.\n\n"
         "## Requirements\n### Requirement: 위젯은 응답을 기록한다\n위젯은 응답을 기록해야 한다(SHALL).\n\n"
         "#### Scenario: 기록\n- **WHEN** 응답하면\n- **THEN** 기록한다\n")
-    git(repo, "add", "-A"); git(repo, "commit", "-q", "--no-verify", "-m", "spec")
+    git(repo, "add", "-A"); fixture_commit(repo, root, "-m", "spec")
     clean_change(repo, "a3", "## MODIFIED Requirements\n### Requirement: 없는 요구사항\n위젯은 응답을 기록해야 한다(SHALL).\n\n"
                  "#### Scenario: 기록\n- **WHEN** 응답하면\n- **THEN** 기록한다\n")
     git(repo, "add", "-A")
 
 
-def setup_glob(repo: Path) -> None:
+def setup_glob(repo: Path, root: Path) -> None:
     # 글롭 · pathspec 마법 글자가 든 id 두 개와, 그 글롭에 걸릴 수 있는 정상 id 하나
     clean_change(repo, "a9*")
     clean_change(repo, ":(glob)a9")
@@ -183,22 +193,34 @@ def setup_glob(repo: Path) -> None:
     git(repo, "add", "-A")
 
 
-def setup_unmerged(repo: Path) -> None:
+def setup_unmerged(repo: Path, root: Path) -> None:
     # change 파일이 충돌한 채(UU) 인덱스가 남은 merge — 시험 19 와 같은 모양
     tasks = repo / "openspec" / "changes" / "a5" / "tasks.md"
     clean_change(repo, "a5")
-    git(repo, "add", "-A"); git(repo, "commit", "-q", "--no-verify", "-m", "base")
+    git(repo, "add", "-A"); fixture_commit(repo, root, "-m", "base")
     git(repo, "checkout", "-q", "-b", "feat")
-    put(tasks, "## 1. 작업\n\n- [x] 1.1 feat 쪽\n"); git(repo, "commit", "-q", "--no-verify", "-am", "feat")
+    put(tasks, "## 1. 작업\n\n- [x] 1.1 feat 쪽\n"); fixture_commit(repo, root, "-am", "feat")
     git(repo, "checkout", "-q", "main")
-    put(tasks, "## 1. 작업\n\n- [x] 1.1 main 쪽\n"); git(repo, "commit", "-q", "--no-verify", "-am", "main")
+    put(tasks, "## 1. 작업\n\n- [x] 1.1 main 쪽\n"); fixture_commit(repo, root, "-am", "main")
     git(repo, "checkout", "-q", "feat")
     assert git(repo, "merge", "main", check=False).returncode != 0
     assert "UU" in git(repo, "status", "--porcelain").stdout
 
 
+def check_guard() -> None:
+    """fixture_commit 가드 자기 점검. 밖 경로는 존재하지 않는 곳이라 가드가 깨져도 git 이 실패할 뿐 쓰지 않음."""
+    outside = Path(tempfile.gettempdir()) / f"a234-not-a-repo-{os.getpid()}"
+    assert not outside.exists(), outside
+    try:
+        fixture_commit(outside, WORK, "-m", "x")
+    except AssertionError:
+        return
+    raise SystemExit("fixture_commit 가드가 임시 루트 밖 경로를 막지 않았다")
+
+
 def main() -> int:
     assert not WORK.exists(), WORK
+    check_guard()
     for rel in (HOOK_REL, TEST_REL):
         (WORK / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(SRC / rel, WORK / rel)
