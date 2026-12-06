@@ -542,6 +542,17 @@ class PrecommitOpenspecTest(unittest.TestCase):
         self.assertIn("merge-tree 실패", hook.stderr)
         self.assertEqual([json.loads(c)["argv"][-1] for c in self.repo.calls()], [CLEAN_ID])
 
+    def test_27_non_utf8_file_name_inside_change_keeps_its_id(self) -> None:
+        """㉗ (r2 adversarial F2) 정상 id 의 change 안 파일 이름에 UTF-8 아닌 바이트가 있어도 UTF-8 로캘에서 id 가
+        「id + 나머지 바이트」 로 깨지지 않고 그 change 를 검증한다(LC_ALL=C 추출)."""
+        base = self.repo.change(CLEAN_ID, warn=False)
+        write(base / os.fsdecode(b"note\xff.md"), "메모\n")
+        self.repo.git("add", "-A")
+        env = {**self.repo.env_fake(), "LC_ALL": "C.UTF-8"}
+        r = self.repo.judge(env)
+        self.repo.assert_passed(r)
+        self.assertEqual({json.loads(c)["argv"][-1] for c in self.repo.calls()}, {CLEAN_ID})
+
 
 class HookModeTest(unittest.TestCase):
     def test_hook_is_executable_in_the_index(self) -> None:
