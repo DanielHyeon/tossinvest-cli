@@ -1,0 +1,22 @@
+{
+  "id": "STORY-TOS-a234",
+  "title": "커밋이 건드린 OpenSpec change 를 pre-commit 훅이 스테이징된 바이트로 strict 검증하고, 경고가 하나라도 있으면 커밋을 실패시킨다",
+  "feature": "FEAT-TOS-001",
+  "intent": "active",
+  "openspec": {
+    "change_id": "a234-precommit-strict-openspec-validate",
+    "path": "openspec/changes/a234-precommit-strict-openspec-validate"
+  },
+  "found_by": {
+    "date": "2026-12-07",
+    "how": "a233 에서 validate 출력을 | tail 로 줄여 strict 실패를 놓친 채 커밋(ee8f6f8e4). 사람 지시로 커밋 경로에 강제.",
+    "record": "openspec/changes/a233-value-and-trend-lanes-paper-compared/review.md (r4)"
+  },
+  "acceptance": [
+    "건드린 change 만 스테이징 바이트로 --strict 검증, 실패 · 경고 시 커밋 실패, 출력 전문.",
+    "change 를 안 건드리면 openspec 실행 0.",
+    "openspec 없음 + change 스테이징 → 실패.",
+    "기억 검사 실패는 계속 커밋 실패.",
+    "변이 4개 각각 CAUGHT."
+  ]
+}
