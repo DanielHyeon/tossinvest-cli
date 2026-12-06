@@ -1,0 +1,670 @@
+# a233 공시 원문 표본 — OpenDART · EDGAR (2026-12-07)
+
+상한: OpenDART 9 · EDGAR 6. 사람 승인 약 8회 — 형식 오류로 실패한 1회 + 표본 8회 = 9회, Manager 해석 · 사용자에게 보고됨.
+
+생성: `analysis/harness/disclosure_samples.py` — `--cache-only` 로 다시 만들면 이 파일과 바이트가 같아야 함.
+원문 캐시: `~/.cache/tossos-a233/disclosure-samples/raw/` · 커밋 대상: `analysis/measurements/disclosure-samples/`.
+비밀: OpenDART 키 · EDGAR 연락처 · 전체 URL 은 기록하지 않음(호스트 · 경로 · 키 뺀 매개변수만). 요청 헤더는 저장하지 않음.
+값은 전부 응답 본문 · 헤더에서 읽은 것이고, 응답에 없으면 「이 표본에 없음」으로 적음.
+
+## 1. 호출 표
+
+| # | id | 엔드포인트 | 매개변수(키 없음) | HTTP | DART status / message | 본문 바이트 | sha256[:12] | ms | 받은 시각(UTC) |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | dart-00-invalid-key | opendart.fss.or.kr corpCode.xml(보존) | `/api/corpCode.xml` | 200 | 100 / 잘못된 인증키입니다.발급받은 인증키(40자리) — 53자 줄 전체를 키로 보낸 호출(키 파일 `이름=값` 줄을 그대로 보냄) — HTTP 200 + XML 오류 본문 fixture | 172 (전송 172, 압축 없음) | 7942c345d1ae | 46 | 2026-12-06T22:58:28.355444Z |
+| 2 | dart-01 | opendart.fss.or.kr corpCode.xml | `/api/corpCode.xml` | 200 | zip 본문 | 3642453 (전송 3642453, 압축 없음) | 07c3523ebe3f | 411 | 2026-12-06T23:02:43.429289Z |
+| 3 | dart-02 | opendart.fss.or.kr company.json | `{"corp_code": "00688996"}` | 200 | 000 / 정상 | 501 (전송 501, 압축 없음) | f17d76ef63c3 | 78 | 2026-12-06T23:02:45.044977Z |
+| 4 | dart-03 | opendart.fss.or.kr fnlttSinglAcntAll.json | `{"bsns_year": "2025", "corp_code": "00126380", "fs_div": "CFS", "reprt_code": "11011"}` | 200 | 000 / 정상 | 114947 (전송 114947, 압축 없음) | d2888e542f91 | 124 | 2026-12-06T23:02:46.323773Z |
+| 5 | dart-04 | opendart.fss.or.kr fnlttSinglAcntAll.json | `{"bsns_year": "2026", "corp_code": "00126380", "fs_div": "CFS", "reprt_code": "11014"}` | 200 | 000 / 정상 | 103255 (전송 103255, 압축 없음) | 2ed2a5d4defa | 90 | 2026-12-06T23:02:47.650030Z |
+| 6 | dart-05 | opendart.fss.or.kr fnlttSinglAcntAll.json | `{"bsns_year": "2025", "corp_code": "00688996", "fs_div": "CFS", "reprt_code": "11011"}` | 200 | 000 / 정상 | 169525 (전송 169525, 압축 없음) | 7dc7349ff1c0 | 113 | 2026-12-06T23:02:48.942130Z |
+| 7 | dart-06 | opendart.fss.or.kr alotMatter.json | `{"bsns_year": "2025", "corp_code": "00126380", "reprt_code": "11011"}` | 200 | 000 / 정상 | 3354 (전송 3354, 압축 없음) | 794dc1d22533 | 74 | 2026-12-06T23:02:50.258463Z |
+| 8 | dart-07 | opendart.fss.or.kr stockTotqySttus.json | `{"bsns_year": "2025", "corp_code": "00126380", "reprt_code": "11011"}` | 200 | 000 / 정상 | 1602 (전송 1602, 압축 없음) | ea7904830f1c | 78 | 2026-12-06T23:02:51.534119Z |
+| 9 | dart-08 | opendart.fss.or.kr list.json | `{"bgn_de": "20261123", "end_de": "20261207", "page_count": "100", "page_no": "1", "pblntf_ty": "B"}` | 200 | 000 / 정상 | 24401 (전송 24401, 압축 없음) | 9c037dc38f37 | 124 | 2026-12-06T23:02:52.813274Z |
+| 10 | edgar-01 | www.sec.gov files/company_tickers.json | `/files/company_tickers.json` | 200 | — | 791425 (전송 217454, gzip) | 28df77f049ca | 86 | 2026-12-06T23:02:54.138433Z |
+| 11 | edgar-02 | data.sec.gov submissions(AAPL) | `/submissions/CIK0000320193.json` | 200 | — | 163708 (전송 28390, gzip) | ca5b426d5a33 | 43 | 2026-12-06T23:02:55.428494Z |
+| 12 | edgar-03 | data.sec.gov companyfacts(AAPL) | `/api/xbrl/companyfacts/CIK0000320193.json` | 200 | — | 3859564 (전송 277466, gzip) | f085735b4d08 | 46 | 2026-12-06T23:02:56.673425Z |
+| 13 | edgar-04 | www.sec.gov Archives Form 4(AAPL) | `/Archives/edgar/data/320193/000114036126046868/form4.xml` | 200 | — | 3294 (전송 968, gzip) | 72cb28aed8e5 | 33 | 2026-12-06T23:02:57.928256Z |
+| 14 | edgar-05 | data.sec.gov submissions(JPM) | `/submissions/CIK0000019617.json` | 200 | — | 4630236 (전송 467441, gzip) | 00db97dca71f | 44 | 2026-12-06T23:02:59.162579Z |
+| 15 | edgar-06 | www.sec.gov Archives Form 4(JPM) | `/Archives/edgar/data/19617/000122520826008974/doc4.xml` | 200 | — | 7271 (전송 1000, gzip) | 756091cb41b9 | 47 | 2026-12-06T23:03:00.421125Z |
+
+## 2. 누계 · 상한 · 멈춤
+
+- opendart: 누계 9 / 상한 9 (호스트별: opendart.fss.or.kr 9) · 남은 상한 0
+- edgar: 누계 6 / 상한 6 (호스트별: data.sec.gov 3, www.sec.gov 3) · 남은 상한 0
+- 멈춤(그룹별): 없음
+- 못 받은 것: 없음
+- 받았지만 오류 응답: 없음
+
+## 3. 응답 헤더 — 한도 · 재시도 · 캐시
+
+한도 · 캐시 관련으로 본 헤더 이름 패턴: `limit|retry|cache|^age$|expires|etag|last-modified|throttl|quota|^x-`(대소문자 무시).
+
+- dart-00-invalid-key 헤더 이름 전체(4): Connection, Set-Cookie, Date, Content-Type
+  - 한도 · 재시도 · 캐시 관련 헤더: 없음
+- dart-01 헤더 이름 전체(11): Cache-Control, Cache-Control, Connection, Set-Cookie, Pragma, Expires, Content-Transfer-Encoding, Content-Disposition, Date, Content-Type, Content-Length
+  - `Cache-Control: no-cache`
+  - `Cache-Control: no-store`
+  - `Expires: 0`
+- dart-02 헤더 이름 전체(8): Cache-Control, Cache-Control, Connection, Set-Cookie, Pragma, Expires, Date, Content-Type
+  - `Cache-Control: no-cache`
+  - `Cache-Control: no-store`
+  - `Expires: Thu, 01 Jan 1970 00:00:00 GMT`
+- dart-03 헤더 이름 전체(8): Cache-Control, Cache-Control, Connection, Set-Cookie, Pragma, Expires, Date, Content-Type
+  - `Cache-Control: no-cache`
+  - `Cache-Control: no-store`
+  - `Expires: Thu, 01 Jan 1970 00:00:00 GMT`
+- dart-04 헤더 이름 전체(8): Cache-Control, Cache-Control, Connection, Set-Cookie, Pragma, Expires, Date, Content-Type
+  - `Cache-Control: no-cache`
+  - `Cache-Control: no-store`
+  - `Expires: Thu, 01 Jan 1970 00:00:00 GMT`
+- dart-05 헤더 이름 전체(8): Cache-Control, Cache-Control, Connection, Set-Cookie, Pragma, Expires, Date, Content-Type
+  - `Cache-Control: no-cache`
+  - `Cache-Control: no-store`
+  - `Expires: Thu, 01 Jan 1970 00:00:00 GMT`
+- dart-06 헤더 이름 전체(8): Cache-Control, Cache-Control, Connection, Set-Cookie, Pragma, Expires, Date, Content-Type
+  - `Cache-Control: no-cache`
+  - `Cache-Control: no-store`
+  - `Expires: Thu, 01 Jan 1970 00:00:00 GMT`
+- dart-07 헤더 이름 전체(8): Cache-Control, Cache-Control, Connection, Set-Cookie, Pragma, Expires, Date, Content-Type
+  - `Cache-Control: no-cache`
+  - `Cache-Control: no-store`
+  - `Expires: Thu, 01 Jan 1970 00:00:00 GMT`
+- dart-08 헤더 이름 전체(8): Cache-Control, Cache-Control, Connection, Set-Cookie, Pragma, Expires, Date, Content-Type
+  - `Cache-Control: no-cache`
+  - `Cache-Control: no-store`
+  - `Expires: Thu, 01 Jan 1970 00:00:00 GMT`
+- edgar-01 헤더 이름 전체(18): Server, Content-Type, X-Content-Type-Options, Last-Modified, Content-Encoding, X-Request-ID, X-AH-Environment, X-Age, Accept-Ranges, Content-Length, Cache-Control, Expires, Date, Connection, Vary, Strict-Transport-Security, Set-Cookie, Set-Cookie
+  - `X-Content-Type-Options: nosniff`
+  - `Last-Modified: Fri, 04 Dec 2026 21:03:46 GMT`
+  - `X-Request-ID: v-34977488-f026-11f1-b65b-5fd2da5d2cc9`
+  - `X-AH-Environment: prod`
+  - `X-Age: 0`
+  - `Cache-Control: max-age=46`
+  - `Expires: Sun, 06 Dec 2026 23:03:40 GMT`
+- edgar-02 헤더 이름 전체(11): x-amzn-RequestId, Access-Control-Allow-Origin, x-amz-apigw-id, X-Amzn-Trace-Id, Content-Type, Vary, Content-Encoding, Content-Length, Date, Connection, Strict-Transport-Security
+  - `x-amzn-RequestId: b7973775-54b2-49b1-8d7e-0128fd2ba95b`
+  - `x-amz-apigw-id: H_FoWGBUoAMEInA=`
+  - `X-Amzn-Trace-Id: Root=1-6b15e968-9be97313a6a613a29075320c`
+- edgar-03 헤더 이름 전체(10): x-amzn-RequestId, x-amz-apigw-id, X-Amzn-Trace-Id, Content-Type, Vary, Content-Encoding, Content-Length, Date, Connection, Strict-Transport-Security
+  - `x-amzn-RequestId: 32e474cc-fb3c-476c-8727-b29b8b1a8c15`
+  - `x-amz-apigw-id: H_Fo9EdJoAMEByw=`
+  - `X-Amzn-Trace-Id: Root=1-6b15e96c-f287fb1c0c92675ca66dc9fa`
+- edgar-04 헤더 이름 전체(20): Content-Type, x-amz-id-2, x-amz-request-id, x-amz-replication-status, Last-Modified, x-amz-server-side-encryption, x-amz-meta-mode, x-amz-version-id, Accept-Ranges, X-Frame-Options, X-Xss-Protection, X-Content-Type-Options, Content-Encoding, Content-Length, Date, Connection, Vary, Strict-Transport-Security, Set-Cookie, Set-Cookie
+  - `x-amz-id-2: xvBVgJe2irApExzjziV7ASaYreYnt8loPS/F4S3dbBKIUjbfyFtOVp+VDVEgRjkvHqHNOlxy8ZSPiRNJcAjZ8eCeW7SYaTY6`
+  - `x-amz-request-id: BZ1DS15AMVV1YWSK`
+  - `x-amz-replication-status: COMPLETED`
+  - `Last-Modified: Thu, 03 Dec 2026 23:35:41 GMT`
+  - `x-amz-server-side-encryption: AES256`
+  - `x-amz-meta-mode: 33188`
+  - `x-amz-version-id: E0XAgI_X4tEx7EPgTWYEHvOAdVkbomF1`
+  - `X-Frame-Options: SAMEORIGIN`
+  - `X-Xss-Protection: 1; mode=block`
+  - `X-Content-Type-Options: nosniff`
+- edgar-05 헤더 이름 전체(11): x-amzn-RequestId, Access-Control-Allow-Origin, x-amz-apigw-id, X-Amzn-Trace-Id, Content-Type, Vary, Content-Encoding, Content-Length, Date, Connection, Strict-Transport-Security
+  - `x-amzn-RequestId: 6350987c-a03d-48a0-856f-e834bf9116bd`
+  - `x-amz-apigw-id: H_Fr-GrJIAMEByw=`
+  - `X-Amzn-Trace-Id: Root=1-6b15e97f-72e7ad796818cc1d91b99876`
+- edgar-06 헤더 이름 전체(20): Content-Type, x-amz-request-id, x-amz-id-2, Accept-Ranges, Last-Modified, x-amz-meta-mode, x-amz-version-id, x-amz-server-side-encryption, x-amz-replication-status, X-Frame-Options, X-Xss-Protection, X-Content-Type-Options, Content-Encoding, Content-Length, Date, Connection, Vary, Strict-Transport-Security, Set-Cookie, Set-Cookie
+  - `x-amz-request-id: JS8TB34K73DYGBK6`
+  - `x-amz-id-2: oltECymVZoiP03MS9PJEFSJ9gJbwgKJbBykOgCR7Xuak74Na+pYeauIsvgkEQez7SuUU3dCp2ZQ=`
+  - `Last-Modified: Fri, 13 Nov 2026 21:34:13 GMT`
+  - `x-amz-meta-mode: 33188`
+  - `x-amz-version-id: YL7IsHxwCmsLyKVvWlUPfaHldFP4ySL.`
+  - `x-amz-server-side-encryption: AES256`
+  - `x-amz-replication-status: COMPLETED`
+  - `X-Frame-Options: SAMEORIGIN`
+  - `X-Xss-Protection: 1; mode=block`
+  - `X-Content-Type-Options: nosniff`
+
+- 한도 수치 헤더(`*RateLimit*` · `Retry-After` · quota · throttle 이름): 전 응답에 없음
+
+## 4. 커밋 대상 저장 형태
+
+- dart-00-invalid-key: 원문 gz 171 바이트 → 원문 그대로(`.body.gz`)
+- dart-01: 원문 gz 3643581 바이트 → 발췌(`.excerpt.gz`)
+- dart-02: 원문 gz 386 바이트 → 원문 그대로(`.body.gz`)
+- dart-03: 원문 gz 7962 바이트 → 원문 그대로(`.body.gz`)
+- dart-04: 원문 gz 7449 바이트 → 원문 그대로(`.body.gz`)
+- dart-05: 원문 gz 10671 바이트 → 원문 그대로(`.body.gz`)
+- dart-06: 원문 gz 554 바이트 → 원문 그대로(`.body.gz`)
+- dart-07: 원문 gz 488 바이트 → 원문 그대로(`.body.gz`)
+- dart-08: 원문 gz 3329 바이트 → 원문 그대로(`.body.gz`)
+- edgar-01: 원문 gz 213714 바이트 → 원문 그대로(`.body.gz`)
+- edgar-02: 원문 gz 27564 바이트 → 원문 그대로(`.body.gz`)
+- edgar-03: 원문 gz 261063 바이트 → 원문 그대로(`.body.gz`)
+- edgar-04: 원문 gz 966 바이트 → 원문 그대로(`.body.gz`)
+- edgar-05: 원문 gz 439951 바이트 → 원문 그대로(`.body.gz`)
+- edgar-06: 원문 gz 998 바이트 → 원문 그대로(`.body.gz`)
+- 발췌 규칙 dart-01: zip 첫 멤버 CORPCODE.xml 의 루트 <result> 아래 <list> 중 문서 순서 첫 3개 + stock_code 005930·105560 행만 남김; 각 행은 자식 태그 → 텍스트 그대로. 원문 크기 · SHA-256 은 `dart-01.meta.json`(`body_bytes` · `body_sha256`)에 있음.
+
+## 5. OpenDART 모양
+
+### dart-01 corpCode.xml
+
+- zip 멤버: CORPCODE.xml(30433188 B)
+- XML 루트 `<result>`, `<list>` 120161개, stock_code 가 비지 않은 행 4024개
+- `<list>` 자식 태그: corp_code, corp_name, corp_eng_name, stock_code, modify_date
+- stock_code 005930 행 1개: {"corp_code": "00126380", "corp_name": "삼성전자", "corp_eng_name": "SAMSUNG ELECTRONICS CO,.LTD", "stock_code": "005930", "modify_date": "20251201"}
+- stock_code 105560 행 1개: {"corp_code": "00688996", "corp_name": "KB금융", "corp_eng_name": "KB Financial Group Inc.", "stock_code": "105560", "modify_date": "20261123"}
+- 이후 요청에 쓴 corp_code: {"005930": "00126380", "105560": "00688996"}
+
+### dart-02 company.json(KB금융)
+
+- 최상위 키: status, message, corp_code, corp_name, corp_name_eng, stock_name, stock_code, ceo_nm, corp_cls, jurir_no, bizr_no, adres, hm_url, ir_url, phn_no, fax_no, induty_code, est_dt, acc_mt
+- status/message: 000 / 정상
+- corp_name: '(주)KB금융지주'
+- stock_code: '105560'
+- corp_cls: 'Y'
+- induty_code: '64992'(자릿수 5)
+- 삼성전자 company.json 은 이번 표본에 없음(요청 목록 밖)
+
+### dart-03 fnlttSinglAcntAll 삼성전자 2025 사업보고서(11011) CFS
+
+- 최상위 키: status, message, list
+- status/message: 000 / 정상
+- list 길이: 229
+- 항목 필드(등장 순서 합집합): rcept_no, reprt_code, bsns_year, corp_code, sj_div, sj_nm, account_id, account_nm, account_detail, thstrm_nm, thstrm_amount, frmtrm_nm, frmtrm_amount, bfefrmtrm_nm, bfefrmtrm_amount, ord, currency, thstrm_add_amount
+- sj_div(sj_nm) 별 행 수: BS(재무상태표) 52, IS(손익계산서) 17, CIS(포괄손익계산서) 13, CF(현금흐름표) 42, SCE(자본변동표) 105
+- 대상 계정 행(account_id 가 대상 id 이거나 account_nm 이 대상 이름) — 금액 필드는 `*_amount` · `*_nm` · `*_dt` · currency:
+  - BS `ifrs-full_CurrentAssets` 「유동자산」 detail='-' {"thstrm_nm": "제 57 기", "thstrm_amount": "247684612000000", "frmtrm_nm": "제 56 기", "frmtrm_amount": "227062266000000", "bfefrmtrm_nm": "제 55 기", "bfefrmtrm_amount": "195936557000000", "currency": "KRW"}
+  - BS `ifrs-full_Inventories` 「재고자산」 detail='-' {"thstrm_nm": "제 57 기", "thstrm_amount": "52636828000000", "frmtrm_nm": "제 56 기", "frmtrm_amount": "51754865000000", "bfefrmtrm_nm": "제 55 기", "bfefrmtrm_amount": "51625874000000", "currency": "KRW"}
+  - BS `ifrs-full_Equity` 「자본총계」 detail='-' {"thstrm_nm": "제 57 기", "thstrm_amount": "436320337000000", "frmtrm_nm": "제 56 기", "frmtrm_amount": "402192070000000", "bfefrmtrm_nm": "제 55 기", "bfefrmtrm_amount": "363677865000000", "currency": "KRW"}
+  - BS `ifrs-full_IssuedCapital` 「자본금」 detail='-' {"thstrm_nm": "제 57 기", "thstrm_amount": "897514000000", "frmtrm_nm": "제 56 기", "frmtrm_amount": "897514000000", "bfefrmtrm_nm": "제 55 기", "bfefrmtrm_amount": "897514000000", "currency": "KRW"}
+  - BS `ifrs-full_CurrentLiabilities` 「유동부채」 detail='-' {"thstrm_nm": "제 57 기", "thstrm_amount": "106411348000000", "frmtrm_nm": "제 56 기", "frmtrm_amount": "93326299000000", "bfefrmtrm_nm": "제 55 기", "bfefrmtrm_amount": "75719452000000", "currency": "KRW"}
+  - BS `ifrs-full_Liabilities` 「부채총계」 detail='-' {"thstrm_nm": "제 57 기", "thstrm_amount": "130621773000000", "frmtrm_nm": "제 56 기", "frmtrm_amount": "112339878000000", "bfefrmtrm_nm": "제 55 기", "bfefrmtrm_amount": "92228115000000", "currency": "KRW"}
+  - IS `dart_OperatingIncomeLoss` 「영업이익」 detail='-' {"thstrm_nm": "제 57 기", "thstrm_amount": "43601051000000", "thstrm_add_amount": "", "frmtrm_nm": "제 56 기", "frmtrm_amount": "32725961000000", "bfefrmtrm_nm": "제 55 기", "bfefrmtrm_amount": "6566976000000", "currency": "KRW"}
+  - IS `ifrs-full_ProfitLoss` 「당기순이익」 detail='-' {"thstrm_nm": "제 57 기", "thstrm_amount": "45206805000000", "thstrm_add_amount": "", "frmtrm_nm": "제 56 기", "frmtrm_amount": "34451351000000", "bfefrmtrm_nm": "제 55 기", "bfefrmtrm_amount": "15487100000000", "currency": "KRW"}
+  - CIS `ifrs-full_ProfitLoss` 「당기순이익」 detail='-' {"thstrm_nm": "제 57 기", "thstrm_amount": "45206805000000", "thstrm_add_amount": "", "frmtrm_nm": "제 56 기", "frmtrm_amount": "34451351000000", "bfefrmtrm_nm": "제 55 기", "bfefrmtrm_amount": "15487100000000", "currency": "KRW"}
+  - CF `ifrs-full_ProfitLoss` 「당기순이익」 detail='-' {"thstrm_nm": "제 57 기", "thstrm_amount": "45206805000000", "frmtrm_nm": "제 56 기", "frmtrm_amount": "34451351000000", "bfefrmtrm_nm": "제 55 기", "bfefrmtrm_amount": "15487100000000", "currency": "KRW"}
+  - SCE `ifrs-full_Equity` 「자본총계」 detail='자본 [구성요소]|지배기업의 소유주에게 귀속되는 지분 [구성요소]|자본금 [구성요소]' {"thstrm_nm": "제 57 기", "thstrm_amount": "897514000000", "frmtrm_nm": "제 56 기", "frmtrm_amount": "897514000000", "bfefrmtrm_nm": "제 55 기", "bfefrmtrm_amount": "897514000000", "currency": "KRW"}
+  - SCE `ifrs-full_Equity` 「자본총계」 detail='자본 [구성요소]|지배기업의 소유주에게 귀속되는 지분 [구성요소]|이익잉여금 [구성요소]' {"thstrm_nm": "제 57 기", "thstrm_amount": "402135600000000", "frmtrm_nm": "제 56 기", "frmtrm_amount": "370513188000000", "bfefrmtrm_nm": "제 55 기", "bfefrmtrm_amount": "346652238000000", "currency": "KRW"}
+  - SCE `ifrs-full_Equity` 「자본총계」 detail='자본 [구성요소]|지배기업의 소유주에게 귀속되는 지분 [구성요소]|기타자본구성요소 [구성요소]' {"thstrm_nm": "제 57 기", "thstrm_amount": "16876248000000", "frmtrm_nm": "제 56 기", "frmtrm_amount": "15873008000000", "bfefrmtrm_nm": "제 55 기", "bfefrmtrm_amount": "1280130000000", "currency": "KRW"}
+  - SCE `ifrs-full_Equity` 「자본총계」 detail='자본 [구성요소]|지배기업의 소유주에게 귀속되는 지분 [구성요소]' {"thstrm_nm": "제 57 기", "thstrm_amount": "424313255000000", "frmtrm_nm": "제 56 기", "frmtrm_amount": "391687603000000", "bfefrmtrm_nm": "제 55 기", "bfefrmtrm_amount": "353233775000000", "currency": "KRW"}
+  - SCE `ifrs-full_Equity` 「자본총계」 detail='자본 [구성요소]|비지배지분 [구성요소]' {"thstrm_nm": "제 57 기", "thstrm_amount": "12007082000000", "frmtrm_nm": "제 56 기", "frmtrm_amount": "10504467000000", "bfefrmtrm_nm": "제 55 기", "bfefrmtrm_amount": "10444090000000", "currency": "KRW"}
+  - SCE `ifrs-full_Equity` 「자본총계」 detail='연결재무제표 [member]' {"thstrm_nm": "제 57 기", "thstrm_amount": "436320337000000", "frmtrm_nm": "제 56 기", "frmtrm_amount": "402192070000000", "bfefrmtrm_nm": "제 55 기", "bfefrmtrm_amount": "363677865000000", "currency": "KRW"}
+  - SCE `ifrs-full_Equity` 「자본총계」 detail='자본 [구성요소]|지배기업의 소유주에게 귀속되는 지분 [구성요소]|주식발행초과금 [구성요소]' {"thstrm_nm": "제 57 기", "thstrm_amount": "4403893000000", "frmtrm_nm": "제 56 기", "frmtrm_amount": "4403893000000", "bfefrmtrm_nm": "제 55 기", "bfefrmtrm_amount": "4403893000000", "currency": "KRW"}
+  - SCE `ifrs-full_ProfitLoss` 「당기순이익」 detail='자본 [구성요소]|지배기업의 소유주에게 귀속되는 지분 [구성요소]' {"thstrm_nm": "제 57 기", "thstrm_amount": "44260956000000", "frmtrm_nm": "제 56 기", "frmtrm_amount": "33621363000000", "bfefrmtrm_nm": "제 55 기", "bfefrmtrm_amount": "14473401000000", "currency": "KRW"}
+  - SCE `ifrs-full_ProfitLoss` 「당기순이익」 detail='자본 [구성요소]|비지배지분 [구성요소]' {"thstrm_nm": "제 57 기", "thstrm_amount": "945849000000", "frmtrm_nm": "제 56 기", "frmtrm_amount": "829988000000", "bfefrmtrm_nm": "제 55 기", "bfefrmtrm_amount": "1013699000000", "currency": "KRW"}
+  - SCE `ifrs-full_ProfitLoss` 「당기순이익」 detail='연결재무제표 [member]' {"thstrm_nm": "제 57 기", "thstrm_amount": "45206805000000", "frmtrm_nm": "제 56 기", "frmtrm_amount": "34451351000000", "bfefrmtrm_nm": "제 55 기", "bfefrmtrm_amount": "15487100000000", "currency": "KRW"}
+  - SCE `ifrs-full_ProfitLoss` 「당기순이익」 detail='자본 [구성요소]|지배기업의 소유주에게 귀속되는 지분 [구성요소]|기타자본구성요소 [구성요소]' {"thstrm_nm": "제 57 기", "thstrm_amount": "0", "frmtrm_nm": "제 56 기", "frmtrm_amount": "0", "bfefrmtrm_nm": "제 55 기", "bfefrmtrm_amount": "0", "currency": "KRW"}
+  - SCE `ifrs-full_ProfitLoss` 「당기순이익」 detail='자본 [구성요소]|지배기업의 소유주에게 귀속되는 지분 [구성요소]|주식발행초과금 [구성요소]' {"thstrm_nm": "제 57 기", "thstrm_amount": "0", "frmtrm_nm": "제 56 기", "frmtrm_amount": "0", "bfefrmtrm_nm": "제 55 기", "bfefrmtrm_amount": "0", "currency": "KRW"}
+  - SCE `ifrs-full_ProfitLoss` 「당기순이익」 detail='자본 [구성요소]|지배기업의 소유주에게 귀속되는 지분 [구성요소]|자본금 [구성요소]' {"thstrm_nm": "제 57 기", "thstrm_amount": "0", "frmtrm_nm": "제 56 기", "frmtrm_amount": "0", "bfefrmtrm_nm": "제 55 기", "bfefrmtrm_amount": "0", "currency": "KRW"}
+  - SCE `ifrs-full_ProfitLoss` 「당기순이익」 detail='자본 [구성요소]|지배기업의 소유주에게 귀속되는 지분 [구성요소]|이익잉여금 [구성요소]' {"thstrm_nm": "제 57 기", "thstrm_amount": "44260956000000", "frmtrm_nm": "제 56 기", "frmtrm_amount": "33621363000000", "bfefrmtrm_nm": "제 55 기", "bfefrmtrm_amount": "14473401000000", "currency": "KRW"}
+- 대상 account_id 중 이 응답에 없는 것: 없음
+
+### dart-04 fnlttSinglAcntAll 삼성전자 2026 3분기보고서(11014) CFS
+
+- 최상위 키: status, message, list
+- status/message: 000 / 정상
+- list 길이: 223
+- 항목 필드(등장 순서 합집합): rcept_no, reprt_code, bsns_year, corp_code, sj_div, sj_nm, account_id, account_nm, account_detail, thstrm_nm, thstrm_amount, frmtrm_nm, frmtrm_amount, ord, currency, thstrm_add_amount, frmtrm_q_nm, frmtrm_q_amount, frmtrm_add_amount
+- sj_div(sj_nm) 별 행 수: BS(재무상태표) 49, IS(손익계산서) 17, CIS(포괄손익계산서) 13, CF(현금흐름표) 39, SCE(자본변동표) 105
+- 대상 계정 행(account_id 가 대상 id 이거나 account_nm 이 대상 이름) — 금액 필드는 `*_amount` · `*_nm` · `*_dt` · currency:
+  - BS `ifrs-full_CurrentAssets` 「유동자산」 detail='-' {"thstrm_nm": "제 58 기 3분기말", "thstrm_amount": "414446231000000", "frmtrm_nm": "제 57 기말", "frmtrm_amount": "247684612000000", "currency": "KRW"}
+  - BS `ifrs-full_Inventories` 「재고자산」 detail='-' {"thstrm_nm": "제 58 기 3분기말", "thstrm_amount": "71995171000000", "frmtrm_nm": "제 57 기말", "frmtrm_amount": "52636828000000", "currency": "KRW"}
+  - BS `ifrs-full_Equity` 「자본총계」 detail='-' {"thstrm_nm": "제 58 기 3분기말", "thstrm_amount": "614111577000000", "frmtrm_nm": "제 57 기말", "frmtrm_amount": "436320337000000", "currency": "KRW"}
+  - BS `ifrs-full_IssuedCapital` 「자본금」 detail='-' {"thstrm_nm": "제 58 기 3분기말", "thstrm_amount": "897514000000", "frmtrm_nm": "제 57 기말", "frmtrm_amount": "897514000000", "currency": "KRW"}
+  - BS `ifrs-full_CurrentLiabilities` 「유동부채」 detail='-' {"thstrm_nm": "제 58 기 3분기말", "thstrm_amount": "133767049000000", "frmtrm_nm": "제 57 기말", "frmtrm_amount": "106411348000000", "currency": "KRW"}
+  - BS `ifrs-full_Liabilities` 「부채총계」 detail='-' {"thstrm_nm": "제 58 기 3분기말", "thstrm_amount": "177730304000000", "frmtrm_nm": "제 57 기말", "frmtrm_amount": "130621773000000", "currency": "KRW"}
+  - IS `dart_OperatingIncomeLoss` 「영업이익」 detail='-' {"thstrm_nm": "제 58 기 3분기", "thstrm_amount": "107440482000000", "thstrm_add_amount": "254165691000000", "frmtrm_q_nm": "제 57 기 3분기", "frmtrm_q_amount": "12166062000000", "frmtrm_add_amount": "23527391000000", "currency": "KRW"}
+  - IS `ifrs-full_ProfitLoss` 「분기순이익」 detail='-' {"thstrm_nm": "제 58 기 3분기", "thstrm_amount": "75136138000000", "thstrm_add_amount": "193985871000000", "frmtrm_q_nm": "제 57 기 3분기", "frmtrm_q_amount": "12225747000000", "frmtrm_add_amount": "25565060000000", "currency": "KRW"}
+  - CIS `ifrs-full_ProfitLoss` 「분기순이익」 detail='-' {"thstrm_nm": "제 58 기 3분기", "thstrm_amount": "75136138000000", "thstrm_add_amount": "193985871000000", "frmtrm_q_nm": "제 57 기 3분기", "frmtrm_q_amount": "12225747000000", "frmtrm_add_amount": "25565060000000", "currency": "KRW"}
+  - CF `ifrs-full_ProfitLoss` 「분기순이익」 detail='-' {"thstrm_nm": "제 58 기 3분기", "thstrm_amount": "193985871000000", "frmtrm_q_nm": "제 57 기 3분기", "frmtrm_q_amount": "12225747000000", "frmtrm_amount": "25565060000000", "currency": "KRW"}
+  - SCE `ifrs-full_Equity` 「자본총계」 detail='자본의 구성요소 [도메인]|지배기업 소유주지분|자본금' {"thstrm_nm": "제 58 기 3분기", "thstrm_amount": "897514000000", "frmtrm_q_nm": "제 57 기 3분기", "frmtrm_q_amount": "897514000000", "currency": "KRW"}
+  - SCE `ifrs-full_Equity` 「자본총계」 detail='자본의 구성요소 [도메인]|지배기업 소유주지분|이익잉여금' {"thstrm_nm": "제 58 기 3분기", "thstrm_amount": "581883670000000", "frmtrm_q_nm": "제 57 기 3분기", "frmtrm_q_amount": "385279270000000", "currency": "KRW"}
+  - SCE `ifrs-full_Equity` 「자본총계」 detail='자본의 구성요소 [도메인]|지배기업 소유주지분|기타자본항목' {"thstrm_nm": "제 58 기 3분기", "thstrm_amount": "18258907000000", "frmtrm_q_nm": "제 57 기 3분기", "frmtrm_q_amount": "11420467000000", "currency": "KRW"}
+  - SCE `ifrs-full_Equity` 「자본총계」 detail='자본의 구성요소 [도메인]|지배기업 소유주지분' {"thstrm_nm": "제 58 기 3분기", "thstrm_amount": "605443984000000", "frmtrm_q_nm": "제 57 기 3분기", "frmtrm_q_amount": "402001144000000", "currency": "KRW"}
+  - SCE `ifrs-full_Equity` 「자본총계」 detail='자본의 구성요소 [도메인]|비지배지분' {"thstrm_nm": "제 58 기 3분기", "thstrm_amount": "8667593000000", "frmtrm_q_nm": "제 57 기 3분기", "frmtrm_q_amount": "11500350000000", "currency": "KRW"}
+  - SCE `ifrs-full_Equity` 「자본총계」 detail='연결재무제표 [member]' {"thstrm_nm": "제 58 기 3분기", "thstrm_amount": "614111577000000", "frmtrm_q_nm": "제 57 기 3분기", "frmtrm_q_amount": "413501494000000", "frmtrm_amount": "436320337000000", "currency": "KRW"}
+  - SCE `ifrs-full_Equity` 「자본총계」 detail='자본의 구성요소 [도메인]|지배기업 소유주지분|주식발행초과금' {"thstrm_nm": "제 58 기 3분기", "thstrm_amount": "4403893000000", "frmtrm_q_nm": "제 57 기 3분기", "frmtrm_q_amount": "4403893000000", "currency": "KRW"}
+  - SCE `ifrs-full_ProfitLoss` 「분기순이익」 detail='자본의 구성요소 [도메인]|지배기업 소유주지분' {"thstrm_nm": "제 58 기 3분기", "thstrm_amount": "193578792000000", "frmtrm_q_nm": "제 57 기 3분기", "frmtrm_q_amount": "24968902000000", "currency": "KRW"}
+  - SCE `ifrs-full_ProfitLoss` 「분기순이익」 detail='자본의 구성요소 [도메인]|비지배지분' {"thstrm_nm": "제 58 기 3분기", "thstrm_amount": "407079000000", "frmtrm_q_nm": "제 57 기 3분기", "frmtrm_q_amount": "596158000000", "currency": "KRW"}
+  - SCE `ifrs-full_ProfitLoss` 「분기순이익」 detail='연결재무제표 [member]' {"thstrm_nm": "제 58 기 3분기", "thstrm_amount": "75136138000000", "frmtrm_q_nm": "제 57 기 3분기", "frmtrm_q_amount": "12225747000000", "currency": "KRW"}
+  - SCE `ifrs-full_ProfitLoss` 「분기순이익」 detail='자본의 구성요소 [도메인]|지배기업 소유주지분|기타자본항목' {"thstrm_nm": "제 58 기 3분기", "thstrm_amount": "0", "frmtrm_q_nm": "제 57 기 3분기", "frmtrm_q_amount": "0", "currency": "KRW"}
+  - SCE `ifrs-full_ProfitLoss` 「분기순이익」 detail='자본의 구성요소 [도메인]|지배기업 소유주지분|주식발행초과금' {"thstrm_nm": "제 58 기 3분기", "thstrm_amount": "0", "frmtrm_q_nm": "제 57 기 3분기", "frmtrm_q_amount": "0", "currency": "KRW"}
+  - SCE `ifrs-full_ProfitLoss` 「분기순이익」 detail='자본의 구성요소 [도메인]|지배기업 소유주지분|자본금' {"thstrm_nm": "제 58 기 3분기", "thstrm_amount": "0", "frmtrm_q_nm": "제 57 기 3분기", "frmtrm_q_amount": "0", "currency": "KRW"}
+  - SCE `ifrs-full_ProfitLoss` 「분기순이익」 detail='자본의 구성요소 [도메인]|지배기업 소유주지분|이익잉여금' {"thstrm_nm": "제 58 기 3분기", "thstrm_amount": "193578792000000", "frmtrm_q_nm": "제 57 기 3분기", "frmtrm_q_amount": "24968902000000", "currency": "KRW"}
+- 대상 account_id 중 이 응답에 없는 것: 없음
+
+### dart-05 fnlttSinglAcntAll KB금융 2025 사업보고서(11011) CFS
+
+- 최상위 키: status, message, list
+- status/message: 000 / 정상
+- list 길이: 349
+- 항목 필드(등장 순서 합집합): rcept_no, reprt_code, bsns_year, corp_code, sj_div, sj_nm, account_id, account_nm, account_detail, thstrm_nm, thstrm_amount, frmtrm_nm, frmtrm_amount, bfefrmtrm_nm, bfefrmtrm_amount, ord, currency, thstrm_add_amount
+- sj_div(sj_nm) 별 행 수: BS(재무상태표) 42, CIS(포괄손익계산서) 49, CF(현금흐름표) 69, SCE(자본변동표) 189
+- 대상 계정 행(account_id 가 대상 id 이거나 account_nm 이 대상 이름) — 금액 필드는 `*_amount` · `*_nm` · `*_dt` · currency:
+  - BS `ifrs-full_Equity` 「자본총계」 detail='-' {"thstrm_nm": "제 18 기", "thstrm_amount": "60829989000000", "frmtrm_nm": "제 17 기", "frmtrm_amount": "59815181000000", "bfefrmtrm_nm": "제 16 기", "bfefrmtrm_amount": "58636190000000", "currency": "KRW"}
+  - BS `ifrs-full_IssuedCapital` 「자본금」 detail='-' {"thstrm_nm": "제 18 기", "thstrm_amount": "2090558000000", "frmtrm_nm": "제 17 기", "frmtrm_amount": "2090558000000", "bfefrmtrm_nm": "제 16 기", "bfefrmtrm_amount": "2090558000000", "currency": "KRW"}
+  - BS `ifrs-full_Liabilities` 「부채총계」 detail='-' {"thstrm_nm": "제 18 기", "thstrm_amount": "737093044000000", "frmtrm_nm": "제 17 기", "frmtrm_amount": "698030351000000", "bfefrmtrm_nm": "제 16 기", "bfefrmtrm_amount": "657089226000000", "currency": "KRW"}
+  - CIS `ifrs-full_ProfitLoss` 「당기순이익」 detail='-' {"thstrm_nm": "제 18 기", "thstrm_amount": "5840715000000", "thstrm_add_amount": "", "frmtrm_nm": "제 17 기", "frmtrm_amount": "5028606000000", "bfefrmtrm_nm": "제 16 기", "bfefrmtrm_amount": "4526334000000", "currency": "KRW"}
+  - CIS `ifrs-full_ProfitLossFromOperatingActivities` 「영업이익」 detail='-' {"thstrm_nm": "제 18 기", "thstrm_amount": "8517711000000", "thstrm_add_amount": "", "frmtrm_nm": "제 17 기", "frmtrm_amount": "8045261000000", "bfefrmtrm_nm": "제 16 기", "bfefrmtrm_amount": "6385021000000", "currency": "KRW"}
+  - CF `ifrs-full_ProfitLoss` 「당기순이익」 detail='-' {"thstrm_nm": "제 18 기", "thstrm_amount": "5840715000000", "frmtrm_nm": "제 17 기", "frmtrm_amount": "5028606000000", "bfefrmtrm_nm": "제 16 기", "bfefrmtrm_amount": "4526334000000", "currency": "KRW"}
+  - SCE `ifrs-full_ProfitLoss` 「당기순이익」 detail='연결재무제표 [member]' {"thstrm_nm": "제 18 기", "thstrm_amount": "5840715000000", "frmtrm_nm": "제 17 기", "frmtrm_amount": "5028606000000", "bfefrmtrm_nm": "제 16 기", "bfefrmtrm_amount": "4526334000000", "currency": "KRW"}
+  - SCE `ifrs-full_ProfitLoss` 「당기순이익」 detail='자본|비지배지분' {"thstrm_nm": "제 18 기", "thstrm_amount": "7553000000", "frmtrm_nm": "제 17 기", "frmtrm_amount": "-49615000000", "bfefrmtrm_nm": "제 16 기", "bfefrmtrm_amount": "-68501000000", "currency": "KRW"}
+  - SCE `ifrs-full_ProfitLoss` 「당기순이익」 detail='자본|지배기업주주지분' {"thstrm_nm": "제 18 기", "thstrm_amount": "5833162000000", "frmtrm_nm": "제 17 기", "frmtrm_amount": "5078221000000", "bfefrmtrm_nm": "제 16 기", "bfefrmtrm_amount": "4594835000000", "currency": "KRW"}
+  - SCE `ifrs-full_ProfitLoss` 「당기순이익」 detail='자본|지배기업주주지분|기타포괄손익누계액' {"thstrm_nm": "제 18 기", "thstrm_amount": "0", "frmtrm_nm": "제 17 기", "frmtrm_amount": "0", "bfefrmtrm_nm": "제 16 기", "bfefrmtrm_amount": "0", "currency": "KRW"}
+  - SCE `ifrs-full_ProfitLoss` 「당기순이익」 detail='자본|지배기업주주지분|신종자본증권' {"thstrm_nm": "제 18 기", "thstrm_amount": "0", "frmtrm_nm": "제 17 기", "frmtrm_amount": "0", "bfefrmtrm_nm": "제 16 기", "bfefrmtrm_amount": "0", "currency": "KRW"}
+  - SCE `ifrs-full_ProfitLoss` 「당기순이익」 detail='자본|지배기업주주지분|이익잉여금' {"thstrm_nm": "제 18 기", "thstrm_amount": "5833162000000", "frmtrm_nm": "제 17 기", "frmtrm_amount": "5078221000000", "bfefrmtrm_nm": "제 16 기", "bfefrmtrm_amount": "4594835000000", "currency": "KRW"}
+  - SCE `ifrs-full_ProfitLoss` 「당기순이익」 detail='자본|지배기업주주지분|자기주식' {"thstrm_nm": "제 18 기", "thstrm_amount": "0", "frmtrm_nm": "제 17 기", "frmtrm_amount": "0", "bfefrmtrm_nm": "제 16 기", "bfefrmtrm_amount": "0", "currency": "KRW"}
+  - SCE `ifrs-full_ProfitLoss` 「당기순이익」 detail='자본|지배기업주주지분|자본금' {"thstrm_nm": "제 18 기", "thstrm_amount": "0", "frmtrm_nm": "제 17 기", "frmtrm_amount": "0", "bfefrmtrm_nm": "제 16 기", "bfefrmtrm_amount": "0", "currency": "KRW"}
+  - SCE `ifrs-full_ProfitLoss` 「당기순이익」 detail='자본|지배기업주주지분|자본잉여금' {"thstrm_nm": "제 18 기", "thstrm_amount": "0", "frmtrm_nm": "제 17 기", "frmtrm_amount": "0", "bfefrmtrm_nm": "제 16 기", "bfefrmtrm_amount": "0", "currency": "KRW"}
+  - SCE `ifrs-full_Equity` 「자본총계」 detail='연결재무제표 [member]' {"thstrm_nm": "제 18 기", "thstrm_amount": "60829989000000", "frmtrm_nm": "제 17 기", "frmtrm_amount": "59815181000000", "bfefrmtrm_nm": "제 16 기", "bfefrmtrm_amount": "58636190000000", "currency": "KRW"}
+  - SCE `ifrs-full_Equity` 「자본총계」 detail='자본|비지배지분' {"thstrm_nm": "제 18 기", "thstrm_amount": "1781778000000", "frmtrm_nm": "제 17 기", "frmtrm_amount": "1926229000000", "bfefrmtrm_nm": "제 16 기", "bfefrmtrm_amount": "1943506000000", "currency": "KRW"}
+  - SCE `ifrs-full_Equity` 「자본총계」 detail='자본|지배기업주주지분' {"thstrm_nm": "제 18 기", "thstrm_amount": "59048211000000", "frmtrm_nm": "제 17 기", "frmtrm_amount": "57888952000000", "bfefrmtrm_nm": "제 16 기", "bfefrmtrm_amount": "56692684000000", "currency": "KRW"}
+  - SCE `ifrs-full_Equity` 「자본총계」 detail='자본|지배기업주주지분|기타포괄손익누계액' {"thstrm_nm": "제 18 기", "thstrm_amount": "-467456000000", "frmtrm_nm": "제 17 기", "frmtrm_amount": "496922000000", "bfefrmtrm_nm": "제 16 기", "bfefrmtrm_amount": "2152644000000", "currency": "KRW"}
+  - SCE `ifrs-full_Equity` 「자본총계」 detail='자본|지배기업주주지분|신종자본증권' {"thstrm_nm": "제 18 기", "thstrm_amount": "4359388000000", "frmtrm_nm": "제 17 기", "frmtrm_amount": "5082578000000", "bfefrmtrm_nm": "제 16 기", "bfefrmtrm_amount": "5032803000000", "currency": "KRW"}
+  - SCE `ifrs-full_Equity` 「자본총계」 detail='자본|지배기업주주지분|이익잉여금' {"thstrm_nm": "제 18 기", "thstrm_amount": "38333741000000", "frmtrm_nm": "제 17 기", "frmtrm_amount": "34808220000000", "bfefrmtrm_nm": "제 16 기", "bfefrmtrm_amount": "31934600000000", "currency": "KRW"}
+  - SCE `ifrs-full_Equity` 「자본총계」 detail='자본|지배기업주주지분|자기주식' {"thstrm_nm": "제 18 기", "thstrm_amount": "-1901538000000", "frmtrm_nm": "제 17 기", "frmtrm_amount": "-1236060000000", "bfefrmtrm_nm": "제 16 기", "bfefrmtrm_amount": "-1165837000000", "currency": "KRW"}
+  - SCE `ifrs-full_Equity` 「자본총계」 detail='자본|지배기업주주지분|자본금' {"thstrm_nm": "제 18 기", "thstrm_amount": "2090558000000", "frmtrm_nm": "제 17 기", "frmtrm_amount": "2090558000000", "bfefrmtrm_nm": "제 16 기", "bfefrmtrm_amount": "2090558000000", "currency": "KRW"}
+  - SCE `ifrs-full_Equity` 「자본총계」 detail='자본|지배기업주주지분|자본잉여금' {"thstrm_nm": "제 18 기", "thstrm_amount": "16633518000000", "frmtrm_nm": "제 17 기", "frmtrm_amount": "16646734000000", "bfefrmtrm_nm": "제 16 기", "bfefrmtrm_amount": "16647916000000", "currency": "KRW"}
+- 대상 account_id 중 이 응답에 없는 것: 유동자산(ifrs-full_CurrentAssets), 유동부채(ifrs-full_CurrentLiabilities), 재고자산(ifrs-full_Inventories), 영업이익(dart_OperatingIncomeLoss)
+- KB금융 유동/Current 가 이름에 든 행: 4개
+  - BS `ifrs-full_CurrentTaxAssets` 「당기법인세자산」
+  - BS `ifrs-full_CurrentTaxLiabilities` 「당기법인세부채」
+  - CF `dart_AdjustmentsForDecreaseincreaseInCurrentTaxAssets` 「당기법인세자산」
+  - CF `dart_AdjustmentsForIncreasedecreaseInCurrentTaxLiabilities` 「당기법인세부채」
+- KB금융 재무상태표(BS) 행 42개의 account_id · account_nm(순서대로):
+  - `dart_CashAndDuefromBanks` 「현금 및 예치금」
+  - `dart_LoansAtAmortisedCost` 「상각후원가 측정 대출채권」
+  - `-표준계정코드 미사용-` 「매각예정자산」
+  - `-표준계정코드 미사용-` 「매각예정처분자산집단」
+  - `-표준계정코드 미사용-` 「투자금융자산」
+  - `ifrs-full_Assets` 「자산총계」
+  - `ifrs-full_CurrentTaxAssets` 「당기법인세자산」
+  - `ifrs-full_DeferredTaxAssets` 「이연법인세자산」
+  - `ifrs-full_DerivativeFinancialAssets` 「파생상품자산」
+  - `ifrs-full_FinancialAssetsAtFairValueThroughProfitOrLoss` 「당기손익-공정가치 측정 금융자산」
+  - `ifrs-full_InsuranceContractsIssuedThatAreAssets` 「보험계약자산」
+  - `ifrs-full_IntangibleAssetsAndGoodwill` 「무형자산」
+  - `ifrs-full_InvestmentAccountedForUsingEquityMethod` 「관계기업 및 공동기업 투자」
+  - `ifrs-full_InvestmentProperty` 「투자부동산」
+  - `ifrs-full_OtherAssets` 「기타자산」
+  - `ifrs-full_PropertyPlantAndEquipment` 「유형자산」
+  - `ifrs-full_RecognisedAssetsDefinedBenefitPlan` 「순확정급여자산」
+  - `ifrs-full_ReinsuranceContractsHeldThatAreAssets` 「재보험계약자산」
+  - `ifrs-full_Equity` 「자본총계」
+  - `ifrs-full_EquityAttributableToOwnersOfParent` 「지배기업주주지분」
+  - `dart_CapitalSurplus` 「자본잉여금」
+  - `dart_HybridBonds` 「신종자본증권」
+  - `ifrs-full_AccumulatedOtherComprehensiveIncome` 「기타포괄손익누계액」
+  - `ifrs-full_IssuedCapital` 「자본금」
+  - `ifrs-full_RetainedEarnings` 「이익잉여금」
+  - `ifrs-full_TreasuryShares` 「자기주식」
+  - `ifrs-full_NoncontrollingInterests` 「비지배지분」
+  - `ifrs-full_EquityAndLiabilities` 「부채와자본총계」
+  - `ifrs-full_BondsIssued` 「사채」
+  - `ifrs-full_CurrentTaxLiabilities` 「당기법인세부채」
+  - `ifrs-full_DeferredTaxLiabilities` 「이연법인세부채」
+  - `ifrs-full_DepositsFromCustomers` 「예수부채」
+  - `ifrs-full_DerivativeFinancialLiabilities` 「파생상품부채」
+  - `ifrs-full_FinancialLiabilitiesAtFairValueThroughProfitOrLoss` 「당기손익-공정가치 측정 금융부채」
+  - `ifrs-full_InsuranceContractsIssuedThatAreLiabilities` 「보험계약부채」
+  - `ifrs-full_Liabilities` 「부채총계」
+  - `ifrs-full_LiabilitiesIncludedInDisposalGroupsClassifiedAsHeldForSale` 「매각예정처분부채집단」
+  - `ifrs-full_OtherBorrowings` 「차입부채」
+  - `ifrs-full_OtherLiabilities` 「기타부채」
+  - `ifrs-full_OtherProvisions` 「충당부채」
+  - `ifrs-full_RecognisedLiabilitiesDefinedBenefitPlan` 「순확정급여부채」
+  - `ifrs-full_ReinsuranceContractsHeldThatAreLiabilities` 「재보험계약부채」
+
+### 사업보고서 vs 3분기보고서 필드 차이
+
+- 사업보고서에만: bfefrmtrm_nm, bfefrmtrm_amount
+- 3분기보고서에만: frmtrm_q_nm, frmtrm_q_amount, frmtrm_add_amount
+- dart-03 첫 행의 기간 이름 필드: {"thstrm_nm": "제 57 기", "frmtrm_nm": "제 56 기", "bfefrmtrm_nm": "제 55 기"}
+- dart-04 첫 행의 기간 이름 필드: {"thstrm_nm": "제 58 기 3분기말", "frmtrm_nm": "제 57 기말"}
+
+### dart-06 alotMatter.json(배당에 관한 사항) 삼성전자 2025 11011
+
+- 최상위 키: status, message, list
+- status/message: 000 / 정상
+- list 길이: 15
+- 항목 필드(등장 순서 합집합): rcept_no, corp_cls, corp_code, corp_name, se, stock_knd, thstrm, frmtrm, lwfr, stlm_dt
+  - {"se": "주당액면가액(원)", "stock_knd": "-", "thstrm": "100", "frmtrm": "100", "lwfr": "100", "stlm_dt": "2025-12-31"}
+  - {"se": "(연결)당기순이익(백만원)", "stock_knd": "-", "thstrm": "44,260,956", "frmtrm": "33,621,363", "lwfr": "14,473,401", "stlm_dt": "2025-12-31"}
+  - {"se": "(별도)당기순이익(백만원)", "stock_knd": "-", "thstrm": "33,686,601", "frmtrm": "23,582,565", "lwfr": "25,397,099", "stlm_dt": "2025-12-31"}
+  - {"se": "(연결)주당순이익(원)", "stock_knd": "-", "thstrm": "6,605", "frmtrm": "4,950", "lwfr": "2,131", "stlm_dt": "2025-12-31"}
+  - {"se": "현금배당금총액(백만원)", "stock_knd": "-", "thstrm": "11,107,906", "frmtrm": "9,810,767", "lwfr": "9,809,438", "stlm_dt": "2025-12-31"}
+  - {"se": "주식배당금총액(백만원)", "stock_knd": "-", "thstrm": "-", "frmtrm": "-", "lwfr": "-", "stlm_dt": "2025-12-31"}
+  - {"se": "(연결)현금배당성향(%)", "stock_knd": "-", "thstrm": "25.10", "frmtrm": "29.20", "lwfr": "67.80", "stlm_dt": "2025-12-31"}
+  - {"se": "현금배당수익률(%)", "stock_knd": "보통주", "thstrm": "1.50", "frmtrm": "2.70", "lwfr": "1.90", "stlm_dt": "2025-12-31"}
+  - {"se": "현금배당수익률(%)", "stock_knd": "우선주", "thstrm": "1.90", "frmtrm": "3.30", "lwfr": "2.40", "stlm_dt": "2025-12-31"}
+  - {"se": "주식배당수익률(%)", "stock_knd": "보통주", "thstrm": "-", "frmtrm": "-", "lwfr": "-", "stlm_dt": "2025-12-31"}
+  - {"se": "주식배당수익률(%)", "stock_knd": "우선주", "thstrm": "-", "frmtrm": "-", "lwfr": "-", "stlm_dt": "2025-12-31"}
+  - {"se": "주당 현금배당금(원)", "stock_knd": "보통주", "thstrm": "1,668", "frmtrm": "1,446", "lwfr": "1,444", "stlm_dt": "2025-12-31"}
+  - {"se": "주당 현금배당금(원)", "stock_knd": "우선주", "thstrm": "1,669", "frmtrm": "1,447", "lwfr": "1,445", "stlm_dt": "2025-12-31"}
+  - {"se": "주당 주식배당(주)", "stock_knd": "보통주", "thstrm": "-", "frmtrm": "-", "lwfr": "-", "stlm_dt": "2025-12-31"}
+  - {"se": "주당 주식배당(주)", "stock_knd": "우선주", "thstrm": "-", "frmtrm": "-", "lwfr": "-", "stlm_dt": "2025-12-31"}
+- 필드 이름 · se 값에 「배당락」: 이 표본에 없음
+- 필드 이름 · se 값에 「기준일」: 이 표본에 없음
+- 필드 이름 · se 값에 「주당」: 주당액면가액(원), (연결)주당순이익(원), 주당 현금배당금(원), 주당 주식배당(주)
+
+### dart-07 stockTotqySttus.json(주식의 총수) 삼성전자 2025 11011
+
+- 최상위 키: status, message, list
+- status/message: 000 / 정상
+- list 길이: 4
+- 항목 필드(등장 순서 합집합): rcept_no, corp_cls, corp_code, corp_name, se, isu_stock_totqy, now_to_isu_stock_totqy, now_to_dcrs_stock_totqy, redc, profit_incnr, rdmstk_repy, etc, istc_totqy, tesstk_co, distb_stock_co, stlm_dt
+  - {"se": "보통주", "isu_stock_totqy": "20,000,000,000", "now_to_isu_stock_totqy": "7,780,466,850", "now_to_dcrs_stock_totqy": "1,860,828,928", "redc": "-", "profit_incnr": "1,860,828,928", "rdmstk_repy": "-", "etc": "-", "istc_totqy": "5,919,637,922", "tesstk_co": "91,828,987", "distb_stock_co": "5,827,808,935", "stlm_dt": "2025-12-31"}
+  - {"se": "우선주", "isu_stock_totqy": "5,000,000,000", "now_to_isu_stock_totqy": "1,194,671,350", "now_to_dcrs_stock_totqy": "378,696,686", "redc": "-", "profit_incnr": "378,696,686", "rdmstk_repy": "-", "etc": "-", "istc_totqy": "815,974,664", "tesstk_co": "13,603,461", "distb_stock_co": "802,371,203", "stlm_dt": "2025-12-31"}
+  - {"se": "합계", "isu_stock_totqy": "25,000,000,000", "now_to_isu_stock_totqy": "8,975,138,200", "now_to_dcrs_stock_totqy": "2,239,525,614", "redc": "-", "profit_incnr": "2,239,525,614", "rdmstk_repy": "-", "etc": "-", "istc_totqy": "6,735,612,586", "tesstk_co": "105,432,448", "distb_stock_co": "6,630,180,138", "stlm_dt": "2025-12-31"}
+  - {"se": "비고", "isu_stock_totqy": "-", "now_to_isu_stock_totqy": "-", "now_to_dcrs_stock_totqy": "-", "redc": "-", "profit_incnr": "자사주소각", "rdmstk_repy": "-", "etc": "-", "istc_totqy": "-", "tesstk_co": "-", "distb_stock_co": "-", "stlm_dt": "2025-12-31"}
+
+### dart-08 list.json(공시 검색) pblntf_ty=B 20261123~20261207
+
+- 최상위 키: status, message, page_no, page_count, total_count, total_page, list
+- status/message: 000 / 정상
+- list 길이: 100
+- 항목 필드(등장 순서 합집합): corp_code, corp_name, stock_code, corp_cls, report_nm, rcept_no, flr_nm, rcept_dt, rm
+- page_no: 1
+- page_count: 100
+- total_count: 396
+- total_page: 4
+- report_nm 에 「전환사채」가 든 행: 18개
+  - {"corp_cls": "K", "corp_name": "라닉스", "stock_code": "317120", "report_nm": "주요사항보고서(전환사채권발행결정)", "rcept_no": "20261204000645", "rcept_dt": "20261204", "rm": ""}
+  - {"corp_cls": "K", "corp_name": "애드바이오텍", "stock_code": "179530", "report_nm": "[기재정정]주요사항보고서(전환사채권발행결정)", "rcept_no": "20261204000470", "rcept_dt": "20261204", "rm": ""}
+  - {"corp_cls": "K", "corp_name": "에코글로우", "stock_code": "159910", "report_nm": "주요사항보고서(자기전환사채만기전취득결정)", "rcept_no": "20261204000414", "rcept_dt": "20261204", "rm": ""}
+  - {"corp_cls": "E", "corp_name": "다원메닥스", "stock_code": "", "report_nm": "[기재정정]주요사항보고서(전환사채권발행결정)", "rcept_no": "20261204000412", "rcept_dt": "20261204", "rm": ""}
+  - {"corp_cls": "K", "corp_name": "애드바이오텍", "stock_code": "179530", "report_nm": "[기재정정]주요사항보고서(자기전환사채만기전취득결정)", "rcept_no": "20261204000355", "rcept_dt": "20261204", "rm": ""}
+  - {"corp_cls": "K", "corp_name": "큐리언트", "stock_code": "115180", "report_nm": "주요사항보고서(전환사채권발행결정)", "rcept_no": "20261203000456", "rcept_dt": "20261203", "rm": ""}
+  - {"corp_cls": "K", "corp_name": "큐리언트", "stock_code": "115180", "report_nm": "주요사항보고서(전환사채권발행결정)", "rcept_no": "20261203000455", "rcept_dt": "20261203", "rm": ""}
+  - {"corp_cls": "K", "corp_name": "아이텍", "stock_code": "119830", "report_nm": "[기재정정]주요사항보고서(자기전환사채매도결정)", "rcept_no": "20261203000415", "rcept_dt": "20261203", "rm": ""}
+  - {"corp_cls": "K", "corp_name": "MSDI", "stock_code": "123010", "report_nm": "[기재정정]주요사항보고서(전환사채권발행결정)", "rcept_no": "20261203000263", "rcept_dt": "20261203", "rm": ""}
+  - {"corp_cls": "K", "corp_name": "알파칩스", "stock_code": "117670", "report_nm": "주요사항보고서(전환사채권발행결정)", "rcept_no": "20261203000118", "rcept_dt": "20261203", "rm": ""}
+  - {"corp_cls": "Y", "corp_name": "엘앤에프", "stock_code": "066970", "report_nm": "[기재정정]주요사항보고서(전환사채권발행결정)", "rcept_no": "20261202000450", "rcept_dt": "20261203", "rm": ""}
+  - {"corp_cls": "Y", "corp_name": "아시아나항공", "stock_code": "020560", "report_nm": "[기재정정]주요사항보고서(전환사채권발행결정)", "rcept_no": "20261202000394", "rcept_dt": "20261202", "rm": ""}
+  - {"corp_cls": "Y", "corp_name": "아시아나항공", "stock_code": "020560", "report_nm": "[기재정정]주요사항보고서(전환사채권발행결정)", "rcept_no": "20261202000387", "rcept_dt": "20261202", "rm": ""}
+  - {"corp_cls": "K", "corp_name": "한울앤제주", "stock_code": "276730", "report_nm": "[기재정정]주요사항보고서(전환사채권발행결정)", "rcept_no": "20261202000365", "rcept_dt": "20261202", "rm": ""}
+  - {"corp_cls": "K", "corp_name": "핑거스토리", "stock_code": "417180", "report_nm": "주요사항보고서(자기전환사채만기전취득결정)", "rcept_no": "20261202000240", "rcept_dt": "20261202", "rm": ""}
+  - {"corp_cls": "K", "corp_name": "광진실업", "stock_code": "026910", "report_nm": "[기재정정]주요사항보고서(전환사채권발행결정)", "rcept_no": "20261202000212", "rcept_dt": "20261202", "rm": ""}
+  - {"corp_cls": "Y", "corp_name": "엘앤에프", "stock_code": "066970", "report_nm": "주요사항보고서(전환사채권발행결정)", "rcept_no": "20261201000440", "rcept_dt": "20261202", "rm": "정"}
+  - {"corp_cls": "K", "corp_name": "씨메스로보틱스", "stock_code": "475400", "report_nm": "주요사항보고서(전환사채권발행결정)", "rcept_no": "20261201000430", "rcept_dt": "20261201", "rm": ""}
+- report_nm 별 행 수(이 쪽 100행):
+  - 13 × '주요사항보고서(유상증자결정)'
+  - 9 × '[기재정정]주요사항보고서(유상증자결정)'
+  - 8 × '[기재정정]주요사항보고서(전환사채권발행결정)'
+  - 6 × '주요사항보고서(자기주식취득결정)'
+  - 6 × '주요사항보고서(전환사채권발행결정)'
+  - 5 × '주요사항보고서(자기주식취득신탁계약체결결정)'
+  - 4 × '주요사항보고서(자기주식처분결정)'
+  - 4 × '타인을위한채무보증결정'
+  - 3 × '[기재정정]주요사항보고서(회사합병결정)'
+  - 3 × '[첨부정정]주요사항보고서(주식교환ㆍ이전결정)'
+  - 3 × '유상증자결정'
+  - 3 × '주요사항보고서(자기주식취득신탁계약해지결정)'
+  - 2 × '[기재정정]주요사항보고서(감자결정)'
+  - 2 × '[기재정정]주요사항보고서(자기주식처분결정)'
+  - 2 × '[기재정정]주요사항보고서(주식교환ㆍ이전결정)'
+  - 2 × '[첨부정정]주요사항보고서(회사합병결정)'
+  - 2 × '주요사항보고서(무상증자결정)'
+  - 2 × '주요사항보고서(상각형조건부자본증권발행결정)'
+  - 2 × '주요사항보고서(소송등의제기)'
+  - 2 × '주요사항보고서(유형자산양도결정)'
+  - 2 × '주요사항보고서(자기전환사채만기전취득결정)'
+  - 2 × '주요사항보고서(자본으로인정되는채무증권발행결정)'
+  - 1 × '[기재정정]주요사항보고서(영업양수결정)'
+  - 1 × '[기재정정]주요사항보고서(자기전환사채만기전취득결정)'
+  - 1 × '[기재정정]주요사항보고서(자기전환사채매도결정)'
+  - 1 × '[기재정정]주요사항보고서(자본으로인정되는채무증권발행결정)'
+  - 1 × '[기재정정]주요사항보고서(주권관련사채권양도결정)'
+  - 1 × '[기재정정]주요사항보고서(타법인주식및출자증권양수결정)'
+  - 1 × '[기재정정]주요사항보고서(회사분할결정)'
+  - 1 × '[첨부추가]주요사항보고서(자기주식처분결정)'
+  - 1 × '감자결정'
+  - 1 × '비유동자산취득결정'
+  - 1 × '영업양도결정'
+  - 1 × '주요사항보고서(영업양도결정)'
+  - 1 × '주요사항보고서(영업정지)'
+- corp_cls 값별 행 수: {'K': 55, 'Y': 23, 'E': 17, 'N': 5}
+
+## 6. EDGAR 모양
+
+### edgar-01 company_tickers.json
+
+- 최상위: 객체, 키 10341개(첫 키 '0'), 값 필드: cik_str, ticker, title
+- 첫 항목: {"cik_str": 320193, "ticker": "AAPL", "title": "Apple Inc."}
+- AAPL: [{"cik_str": 320193, "ticker": "AAPL", "title": "Apple Inc."}] · 지시 값 320193 과 같음
+- JPM: [{"cik_str": 19617, "ticker": "JPM", "title": "JPMORGAN CHASE & CO"}] · 지시 값 19617 과 같음
+- cik_str 타입: int
+- 이후 요청에 쓴 CIK: {"AAPL": 320193, "JPM": 19617}(없으면 지시 값)
+
+### edgar-02 submissions Apple
+
+- 최상위 키: cik, entityType, sic, sicDescription, ownerOrg, insiderTransactionForOwnerExists, insiderTransactionForIssuerExists, name, tickers, exchanges, ein, lei, description, website, investorWebsite, category, fiscalYearEnd, stateOfIncorporation, stateOfIncorporationDescription, addresses, phone, flags, formerNames, filings
+- cik: '0000320193' · name: 'Apple Inc.' · sic: '3571' · sicDescription: 'Electronic Computers'
+- filings 키: recent, files
+- filings.recent 키: accessionNumber, filingDate, reportDate, acceptanceDateTime, act, form, fileNumber, filmNumber, items, core_type, size, isXBRL, isInlineXBRL, isXBRLNumeric, primaryDocument, primaryDocDescription
+- filings.recent 배열 길이: [1001]
+- filings.files: [{"name": "CIK0000320193-submissions-001.json", "filingCount": 1287, "filingFrom": "1994-01-26", "filingTo": "2015-10-07"}]
+- recent 의 form 별 행 수(상위 15): 4 592, 8-K 102, 144 53, 424B2 44, 10-Q 33, PX14A6G 27, FWP 22, SC 13G/A 22, 10-K 12, DEFA14A 12, 3 11, SD 11, DEF 14A 11, NO ACT 7, 25-NSE 5
+- 첫 4 행: {"accessionNumber": "0001140361-26-046868", "filingDate": "2026-12-03", "reportDate": "2026-12-01", "acceptanceDateTime": "2026-12-03T23:35:15.000Z", "act": "", "form": "4", "fileNumber": "", "filmNumber": "", "items": "", "core_type": "4", "size": 4822, "isXBRL": 0, "isInlineXBRL": 0, "isXBRLNumeric": 0, "primaryDocument": "xslF345X06/form4.xml", "primaryDocDescription": "FORM 4"}
+- 첫 8-K 행: {"accessionNumber": "0001140361-26-042798", "filingDate": "2026-11-09", "reportDate": "2026-11-05", "acceptanceDateTime": "2026-11-09T21:30:40.000Z", "act": "34", "form": "8-K", "fileNumber": "001-36743", "filmNumber": "261536464", "items": "8.01,9.01", "core_type": "XBRL", "size": 1029343, "isXBRL": 1, "isInlineXBRL": 1, "isXBRLNumeric": 0, "primaryDocument": "ef20085077_8k.htm", "primaryDocDescription": ""}
+- 첫 10-Q 행: {"accessionNumber": "0000320193-26-000020", "filingDate": "2026-07-31", "reportDate": "2026-06-27", "acceptanceDateTime": "2026-07-31T10:01:02.000Z", "act": "34", "form": "10-Q", "fileNumber": "001-36743", "filmNumber": "261225227", "items": "", "core_type": "XBRL", "size": 5946811, "isXBRL": 1, "isInlineXBRL": 1, "isXBRLNumeric": 1, "primaryDocument": "aapl-20260627.htm", "primaryDocDescription": "10-Q"}
+- 첫 10-K 행: {"accessionNumber": "0000320193-26-000026", "filingDate": "2026-11-03", "reportDate": "2026-09-26", "acceptanceDateTime": "2026-11-03T13:05:15.000Z", "act": "34", "form": "10-K", "fileNumber": "001-36743", "filmNumber": "261514222", "items": "", "core_type": "XBRL", "size": 10902198, "isXBRL": 1, "isInlineXBRL": 1, "isXBRLNumeric": 1, "primaryDocument": "aapl-20260926.htm", "primaryDocDescription": "10-K"}
+- 8-K items 값별 행 수: {"8.01,9.01": 23, "2.02,9.01": 46, "5.02": 12, "5.07,9.01": 2, "5.07": 7, "7.01": 1, "5.03,9.01": 4, "7.01,9.01": 3, "5.02,5.03,9.01": 2, "5.02,5.07,9.01": 2}
+- 8-K 중 items 에 2.02 포함: 46행
+- primaryDocument 의 xsl 접두 예(Form 4): ['xslF345X06/form4.xml', 'xslF345X06/form4.xml', 'xslF345X06/form4.xml']
+
+### edgar-03 companyfacts Apple
+
+- 최상위 키: cik, entityName, facts
+- taxonomy(개념 수): dei(2), us-gaap(512), ffd(6)
+- us-gaap:EarningsPerShareBasic — label 'Earnings Per Share, Basic', units: USD/shares(341건)
+  - USD/shares 항목 필드: start, end, val, accn, fy, fp, form, filed, frame
+  - USD/shares 가장 늦게 filed 된 항목: {"start": "2025-09-28", "end": "2026-09-26", "val": 9.01, "accn": "0000320193-26-000026", "fy": 2026, "fp": "FY", "form": "10-K", "filed": "2026-11-03", "frame": "CY2026"}
+- us-gaap:EarningsPerShareDiluted — label 'Earnings Per Share, Diluted', units: USD/shares(341건)
+  - USD/shares 항목 필드: start, end, val, accn, fy, fp, form, filed, frame
+  - USD/shares 가장 늦게 filed 된 항목: {"start": "2025-09-28", "end": "2026-09-26", "val": 8.98, "accn": "0000320193-26-000026", "fy": 2026, "fp": "FY", "form": "10-K", "filed": "2026-11-03", "frame": "CY2026"}
+- us-gaap:StockholdersEquity — label "Stockholders' Equity Attributable to Parent", units: USD(268건)
+  - USD 항목 필드: end, val, accn, fy, fp, form, filed, frame
+  - USD 가장 늦게 filed 된 항목: {"end": "2026-09-26", "val": 112093000000, "accn": "0000320193-26-000026", "fy": 2026, "fp": "FY", "form": "10-K", "filed": "2026-11-03", "frame": "CY2026Q3I"}
+- us-gaap:Liabilities — label 'Liabilities', units: USD(146건)
+  - USD 항목 필드: end, val, accn, fy, fp, form, filed, frame
+  - USD 가장 늦게 filed 된 항목: {"end": "2026-09-26", "val": 292455000000, "accn": "0000320193-26-000026", "fy": 2026, "fp": "FY", "form": "10-K", "filed": "2026-11-03", "frame": "CY2026Q3I"}
+- us-gaap:LiabilitiesAndStockholdersEquity — label 'Liabilities and Equity', units: USD(146건)
+  - USD 항목 필드: end, val, accn, fy, fp, form, filed, frame
+  - USD 가장 늦게 filed 된 항목: {"end": "2026-09-26", "val": 404548000000, "accn": "0000320193-26-000026", "fy": 2026, "fp": "FY", "form": "10-K", "filed": "2026-11-03", "frame": "CY2026Q3I"}
+- us-gaap:CommonStockDividendsPerShareDeclared — label 'Common Stock, Dividends, Per Share, Declared', units: USD/shares(309건)
+  - USD/shares 항목 필드: start, end, val, accn, fy, fp, form, filed, frame
+  - USD/shares 가장 늦게 filed 된 항목: {"start": "2025-09-28", "end": "2026-09-26", "val": 1.06, "accn": "0000320193-26-000026", "fy": 2026, "fp": "FY", "form": "10-K", "filed": "2026-11-03", "frame": "CY2026"}
+- us-gaap:CommonStockDividendsPerShareCashPaid — label 'Common Stock, Dividends, Per Share, Cash Paid', units: USD/shares(1건)
+  - USD/shares 항목 필드: start, end, val, accn, fy, fp, form, filed
+  - USD/shares 가장 늦게 filed 된 항목: {"start": "2012-09-30", "end": "2013-03-30", "val": 5.3, "accn": "0001193125-13-168288", "fy": 2013, "fp": "Q2", "form": "10-Q", "filed": "2013-04-24"}
+- us-gaap:PaymentsOfDividends — label 'Payments of Dividends', units: USD(231건)
+  - USD 항목 필드: start, end, val, accn, fy, fp, form, filed, frame
+  - USD 가장 늦게 filed 된 항목: {"start": "2025-09-28", "end": "2026-09-26", "val": 15721000000, "accn": "0000320193-26-000026", "fy": 2026, "fp": "FY", "form": "10-K", "filed": "2026-11-03", "frame": "CY2026"}
+- us-gaap:PaymentsOfDividendsCommonStock — label 'Payments of Ordinary Dividends, Common Stock', units: USD(25건)
+  - USD 항목 필드: start, end, val, accn, fy, fp, form, filed, frame
+  - USD 가장 늦게 filed 된 항목: {"start": "2017-10-01", "end": "2017-12-30", "val": 3232000000, "accn": "0000320193-18-000007", "fy": 2018, "fp": "Q1", "form": "10-Q", "filed": "2018-02-02", "frame": "CY2017Q4"}
+- us-gaap:DividendsCommonStock: 이 표본에 없음
+- us-gaap:DividendsCommonStockCash: 이 표본에 없음
+- us-gaap 개념 중 이름에 Dividend: CommonStockDividendsPerShareCashPaid, CommonStockDividendsPerShareDeclared, Dividends, InvestmentIncomeInterestAndDividend, PaymentsOfDividends, PaymentsOfDividendsCommonStock, ShareBasedCompensationArrangementByShareBasedPaymentAwardFairValueAssumptionsExpectedDividendRate
+- dei 개념: EntityCommonStockSharesOutstanding, EntityPublicFloat
+
+### edgar-04 Form 4 XML Apple
+
+- 경로: `/Archives/edgar/data/320193/000114036126046868/form4.xml` · HTTP 200 · Content-Type: text/xml
+- 루트 `<ownershipDocument>`, 서로 다른 요소 경로 57개
+- transactionCode: `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction/transactionCoding/transactionCode` = 'S'
+- isDirector: `/ownershipDocument/reportingOwner/reportingOwnerRelationship/isDirector` = 'false'
+- isOfficer: `/ownershipDocument/reportingOwner/reportingOwnerRelationship/isOfficer` = 'true'
+- isTenPercentOwner: `/ownershipDocument/reportingOwner/reportingOwnerRelationship/isTenPercentOwner` = 'false'
+- officerTitle: `/ownershipDocument/reportingOwner/reportingOwnerRelationship/officerTitle` = 'SVP, GC and Government Affairs'
+- transactionDate: `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction/transactionDate` = ''; `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction/transactionDate/value` = '2026-12-01'
+- transactionShares: `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction/transactionAmounts/transactionShares` = ''; `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction/transactionAmounts/transactionShares/value` = '2398'
+- transactionPricePerShare: `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction/transactionAmounts/transactionPricePerShare` = ''; `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction/transactionAmounts/transactionPricePerShare/value` = '350.93'
+- transactionAcquiredDisposedCode: `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction/transactionAmounts/transactionAcquiredDisposedCode` = ''; `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction/transactionAmounts/transactionAcquiredDisposedCode/value` = 'D'
+- periodOfReport: `/ownershipDocument/periodOfReport` = '2026-12-01'
+- aff10b5One: `/ownershipDocument/aff10b5One` = 'true'
+- transactionCode 값 전부(문서 순서): ['S']
+- 요소 경로 전체(첫 값):
+  - `/ownershipDocument`
+  - `/ownershipDocument/schemaVersion` = 'X0609'
+  - `/ownershipDocument/documentType` = '4'
+  - `/ownershipDocument/periodOfReport` = '2026-12-01'
+  - `/ownershipDocument/issuer`
+  - `/ownershipDocument/issuer/issuerCik` = '0000320193'
+  - `/ownershipDocument/issuer/issuerName` = 'Apple Inc.'
+  - `/ownershipDocument/issuer/issuerTradingSymbol` = 'AAPL'
+  - `/ownershipDocument/issuer/issuerForeignTradingSymbol`
+  - `/ownershipDocument/reportingOwner`
+  - `/ownershipDocument/reportingOwner/reportingOwnerId`
+  - `/ownershipDocument/reportingOwner/reportingOwnerId/rptOwnerCik` = '0001780525'
+  - `/ownershipDocument/reportingOwner/reportingOwnerId/rptOwnerName` = 'Newstead Jennifer'
+  - `/ownershipDocument/reportingOwner/reportingOwnerAddress`
+  - `/ownershipDocument/reportingOwner/reportingOwnerAddress/rptOwnerNonUSAddressFlag` = 'false'
+  - `/ownershipDocument/reportingOwner/reportingOwnerAddress/rptOwnerStreet1` = 'ONE APPLE PARK WAY'
+  - `/ownershipDocument/reportingOwner/reportingOwnerAddress/rptOwnerStreet2`
+  - `/ownershipDocument/reportingOwner/reportingOwnerAddress/rptOwnerCity` = 'CUPERTINO'
+  - `/ownershipDocument/reportingOwner/reportingOwnerAddress/rptOwnerState` = 'CA'
+  - `/ownershipDocument/reportingOwner/reportingOwnerAddress/rptOwnerZipCode` = '95014'
+  - `/ownershipDocument/reportingOwner/reportingOwnerAddress/rptOwnerStateDescription`
+  - `/ownershipDocument/reportingOwner/reportingOwnerRelationship`
+  - `/ownershipDocument/reportingOwner/reportingOwnerRelationship/isDirector` = 'false'
+  - `/ownershipDocument/reportingOwner/reportingOwnerRelationship/isOfficer` = 'true'
+  - `/ownershipDocument/reportingOwner/reportingOwnerRelationship/isTenPercentOwner` = 'false'
+  - `/ownershipDocument/reportingOwner/reportingOwnerRelationship/isOther` = 'false'
+  - `/ownershipDocument/reportingOwner/reportingOwnerRelationship/officerTitle` = 'SVP, GC and Government Affairs'
+  - `/ownershipDocument/aff10b5One` = 'true'
+  - `/ownershipDocument/nonDerivativeTable`
+  - `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction`
+  - `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction/securityTitle`
+  - `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction/securityTitle/value` = 'Common Stock'
+  - `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction/securityTitle/footnoteId`
+  - `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction/transactionDate`
+  - `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction/transactionDate/value` = '2026-12-01'
+  - `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction/transactionCoding`
+  - `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction/transactionCoding/transactionFormType` = '4'
+  - `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction/transactionCoding/transactionCode` = 'S'
+  - `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction/transactionCoding/equitySwapInvolved` = 'false'
+  - `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction/transactionAmounts`
+  - `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction/transactionAmounts/transactionShares`
+  - `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction/transactionAmounts/transactionShares/value` = '2398'
+  - `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction/transactionAmounts/transactionPricePerShare`
+  - `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction/transactionAmounts/transactionPricePerShare/value` = '350.93'
+  - `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction/transactionAmounts/transactionAcquiredDisposedCode`
+  - `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction/transactionAmounts/transactionAcquiredDisposedCode/value` = 'D'
+  - `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction/postTransactionAmounts`
+  - `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction/postTransactionAmounts/sharesOwnedFollowingTransaction`
+  - `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction/postTransactionAmounts/sharesOwnedFollowingTransaction/value` = '20404'
+  - `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction/ownershipNature`
+  - `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction/ownershipNature/directOrIndirectOwnership`
+  - `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction/ownershipNature/directOrIndirectOwnership/value` = 'D'
+  - `/ownershipDocument/footnotes`
+  - `/ownershipDocument/footnotes/footnote` = 'This transaction was made pursuant to a Rule 10b5-1 trading plan adopted by the reporting person on May 5, 2026.'
+  - `/ownershipDocument/ownerSignature`
+  - `/ownershipDocument/ownerSignature/signatureName` = '/s/ Sam Whittington, Attorney-in-Fact for Jennifer Newstead'
+  - `/ownershipDocument/ownerSignature/signatureDate` = '2026-12-03'
+
+### edgar-05 submissions JPMorgan
+
+- 최상위 키: cik, entityType, sic, sicDescription, ownerOrg, insiderTransactionForOwnerExists, insiderTransactionForIssuerExists, name, tickers, exchanges, ein, lei, description, website, investorWebsite, category, fiscalYearEnd, stateOfIncorporation, stateOfIncorporationDescription, addresses, phone, flags, formerNames, filings
+- cik: '0000019617' · name: 'JPMORGAN CHASE & CO' · sic: '6021' · sicDescription: 'National Commercial Banks'
+- filings 키: recent, files
+- filings.recent 키: accessionNumber, filingDate, reportDate, acceptanceDateTime, act, form, fileNumber, filmNumber, items, core_type, size, isXBRL, isInlineXBRL, isXBRLNumeric, primaryDocument, primaryDocDescription
+- filings.recent 배열 길이: [26397]
+- filings.files: [{"name": "CIK0000019617-submissions-001.json", "filingCount": 2048, "filingFrom": "2025-11-07", "filingTo": "2025-12-04"}, {"name": "CIK0000019617-submissions-002.json", "filingCount": 2044, "filingFrom": "2025-10-07", "filingTo": "2025-11-06"}, {"name": "CIK0000019617-submissions-003.json", "filingCount": 2198, "filingFrom": "2025-09-03", "filingTo": "2025-10-06"}, {"name": "CIK0000019617-submissions-004.json", "filingCount": 2020, "filingFrom": "2025-08-01", "filingTo": "2025-09-02"}, {"name": "CIK0000019617-submissions-005.json", "filingCount": 2121, "filingFrom": "2025-06-27", "filingTo": "2025-07-31"}, {"name": "CIK0000019617-submissions-006.json", "filingCount": 2002, "filingFrom": "2025-05-20", "filingTo": "2025-06-26"}, {"name": "CIK0000019617-submissions-007.json", "filingCount": 2046, "filingFrom": "2025-04-10", "filingTo": "2025-05-19"}, {"name": "CIK0000019617-submissions-008.json", "filingCount": 2026, "filingFrom": "2025-03-10", "filingTo": "2025-04-09"}, {"name": "CIK0000019617-submissions-009.json", "filingCount": 2174, "filingFrom": "2025-02-04", "filingTo": "2025-03-07"}, {"name": "CIK0000019617-submissions-010.json", "filingCount": 2026, "filingFrom": "2024-12-26", "filingTo": "2025-02-03"}, {"name": "CIK0000019617-submissions-011.json", "filingCount": 2050, "filingFrom": "2024-11-20", "filingTo": "2024-12-23"}, {"name": "CIK0000019617-submissions-012.json", "filingCount": 2029, "filingFrom": "2024-10-17", "filingTo": "2024-11-19"}, {"name": "CIK0000019617-submissions-013.json", "filingCount": 2001, "filingFrom": "2024-09-10", "filingTo": "2024-10-16"}, {"name": "CIK0000019617-submissions-014.json", "filingCount": 2146, "filingFrom": "2024-08-02", "filingTo": "2024-09-09"}, {"name": "CIK0000019617-submissions-015.json", "filingCount": 2112, "filingFrom": "2024-07-01", "filingTo": "2024-08-01"}, {"name": "CIK0000019617-submissions-016.json", "filingCount": 2089, "filingFrom": "2024-05-29", "filingTo": "2024-06-28"}, {"name": "CIK0000019617-submissions-017.json", "filingCount": 2052, "filingFrom": "2024-04-17", "filingTo": "2024-05-28"}, {"name": "CIK0000019617-submissions-018.json", "filingCount": 2013, "filingFrom": "2024-03-11", "filingTo": "2024-04-16"}, {"name": "CIK0000019617-submissions-019.json", "filingCount": 2026, "filingFrom": "2024-02-01", "filingTo": "2024-03-08"}, {"name": "CIK0000019617-submissions-020.json", "filingCount": 2031, "filingFrom": "2023-12-26", "filingTo": "2024-01-31"}, {"name": "CIK0000019617-submissions-021.json", "filingCount": 2028, "filingFrom": "2023-11-08", "filingTo": "2023-12-22"}, {"name": "CIK0000019617-submissions-022.json", "filingCount": 2091, "filingFrom": "2023-10-04", "filingTo": "2023-11-07"}, {"name": "CIK0000019617-submissions-023.json", "filingCount": 2115, "filingFrom": "2023-08-31", "filingTo": "2023-10-03"}, {"name": "CIK0000019617-submissions-024.json", "filingCount": 2024, "filingFrom": "2023-07-28", "filingTo": "2023-08-30"}, {"name": "CIK0000019617-submissions-025.json", "filingCount": 2024, "filingFrom": "2023-06-13", "filingTo": "2023-07-27"}, {"name": "CIK0000019617-submissions-026.json", "filingCount": 2191, "filingFrom": "2023-05-02", "filingTo": "2023-06-12"}, {"name": "CIK0000019617-submissions-027.json", "filingCount": 2024, "filingFrom": "2023-03-24", "filingTo": "2023-05-01"}, {"name": "CIK0000019617-submissions-028.json", "filingCount": 2019, "filingFrom": "2023-02-10", "filingTo": "2023-03-23"}, {"name": "CIK0000019617-submissions-029.json", "filingCount": 2026, "filingFrom": "2022-12-30", "filingTo": "2023-02-09"}, {"name": "CIK0000019617-submissions-030.json", "filingCount": 2034, "filingFrom": "2022-11-04", "filingTo": "2022-12-29"}, {"name": "CIK0000019617-submissions-031.json", "filingCount": 2048, "filingFrom": "2022-09-29", "filingTo": "2022-11-03"}, {"name": "CIK0000019617-submissions-032.json", "filingCount": 2080, "filingFrom": "2022-08-23", "filingTo": "2022-09-28"}, {"name": "CIK0000019617-submissions-033.json", "filingCount": 2022, "filingFrom": "2022-07-14", "filingTo": "2022-08-22"}, {"name": "CIK0000019617-submissions-034.json", "filingCount": 2056, "filingFrom": "2022-06-01", "filingTo": "2022-07-13"}, {"name": "CIK0000019617-submissions-035.json", "filingCount": 2031, "filingFrom": "2022-04-21", "filingTo": "2022-05-31"}, {"name": "CIK0000019617-submissions-036.json", "filingCount": 2190, "filingFrom": "2022-03-02", "filingTo": "2022-04-20"}, {"name": "CIK0000019617-submissions-037.json", "filingCount": 2029, "filingFrom": "2022-01-12", "filingTo": "2022-03-01"}, {"name": "CIK0000019617-submissions-038.json", "filingCount": 2042, "filingFrom": "2021-11-12", "filingTo": "2022-01-11"}, {"name": "CIK0000019617-submissions-039.json", "filingCount": 2008, "filingFrom": "2021-09-22", "filingTo": "2021-11-10"}, {"name": "CIK0000019617-submissions-040.json", "filingCount": 2002, "filingFrom": "2021-07-14", "filingTo": "2021-09-21"}, {"name": "CIK0000019617-submissions-041.json", "filingCount": 2029, "filingFrom": "2021-05-07", "filingTo": "2021-07-13"}, {"name": "CIK0000019617-submissions-042.json", "filingCount": 2008, "filingFrom": "2021-03-09", "filingTo": "2021-05-06"}, {"name": "CIK0000019617-submissions-043.json", "filingCount": 2011, "filingFrom": "2021-01-14", "filingTo": "2021-03-08"}, {"name": "CIK0000019617-submissions-044.json", "filingCount": 2005, "filingFrom": "2020-10-16", "filingTo": "2021-01-13"}, {"name": "CIK0000019617-submissions-045.json", "filingCount": 2011, "filingFrom": "2020-07-09", "filingTo": "2020-10-15"}, {"name": "CIK0000019617-submissions-046.json", "filingCount": 2009, "filingFrom": "2020-04-22", "filingTo": "2020-07-08"}, {"name": "CIK0000019617-submissions-047.json", "filingCount": 2017, "filingFrom": "2020-02-05", "filingTo": "2020-04-21"}, {"name": "CIK0000019617-submissions-048.json", "filingCount": 2011, "filingFrom": "2019-11-21", "filingTo": "2020-02-04"}, {"name": "CIK0000019617-submissions-049.json", "filingCount": 2010, "filingFrom": "2019-08-28", "filingTo": "2019-11-20"}, {"name": "CIK0000019617-submissions-050.json", "filingCount": 2012, "filingFrom": "2019-05-03", "filingTo": "2019-08-27"}, {"name": "CIK0000019617-submissions-051.json", "filingCount": 2016, "filingFrom": "2019-01-17", "filingTo": "2019-05-02"}, {"name": "CIK0000019617-submissions-052.json", "filingCount": 2007, "filingFrom": "2018-09-26", "filingTo": "2019-01-16"}, {"name": "CIK0000019617-submissions-053.json", "filingCount": 2095, "filingFrom": "2018-05-02", "filingTo": "2018-09-25"}, {"name": "CIK0000019617-submissions-054.json", "filingCount": 2005, "filingFrom": "2018-01-08", "filingTo": "2018-05-01"}, {"name": "CIK0000019617-submissions-055.json", "filingCount": 2009, "filingFrom": "2017-08-03", "filingTo": "2018-01-05"}, {"name": "CIK0000019617-submissions-056.json", "filingCount": 2010, "filingFrom": "2017-03-14", "filingTo": "2017-08-02"}, {"name": "CIK0000019617-submissions-057.json", "filingCount": 2007, "filingFrom": "2016-10-11", "filingTo": "2017-03-13"}, {"name": "CIK0000019617-submissions-058.json", "filingCount": 2021, "filingFrom": "2016-04-28", "filingTo": "2016-10-07"}, {"name": "CIK0000019617-submissions-059.json", "filingCount": 2015, "filingFrom": "2015-10-02", "filingTo": "2016-04-27"}, {"name": "CIK0000019617-submissions-060.json", "filingCount": 2004, "filingFrom": "2015-04-21", "filingTo": "2015-10-01"}, {"name": "CIK0000019617-submissions-061.json", "filingCount": 2012, "filingFrom": "2014-11-05", "filingTo": "2015-04-20"}, {"name": "CIK0000019617-submissions-062.json", "filingCount": 2010, "filingFrom": "2014-04-11", "filingTo": "2014-11-04"}, {"name": "CIK0000019617-submissions-063.json", "filingCount": 2006, "filingFrom": "2013-09-10", "filingTo": "2014-04-10"}, {"name": "CIK0000019617-submissions-064.json", "filingCount": 2005, "filingFrom": "2013-01-25", "filingTo": "2013-09-09"}, {"name": "CIK0000019617-submissions-065.json", "filingCount": 2005, "filingFrom": "2012-04-09", "filingTo": "2013-01-24"}, {"name": "CIK0000019617-submissions-066.json", "filingCount": 2003, "filingFrom": "2011-05-24", "filingTo": "2012-04-06"}, {"name": "CIK0000019617-submissions-067.json", "filingCount": 2005, "filingFrom": "2010-04-08", "filingTo": "2011-05-23"}, {"name": "CIK0000019617-submissions-068.json", "filingCount": 2013, "filingFrom": "2008-10-30", "filingTo": "2010-04-07"}, {"name": "CIK0000019617-submissions-069.json", "filingCount": 2005, "filingFrom": "2008-01-22", "filingTo": "2008-10-29"}, {"name": "CIK0000019617-submissions-070.json", "filingCount": 2014, "filingFrom": "2007-01-30", "filingTo": "2008-01-18"}, {"name": "CIK0000019617-submissions-071.json", "filingCount": 2007, "filingFrom": "2004-07-01", "filingTo": "2007-01-29"}, {"name": "CIK0000019617-submissions-072.json", "filingCount": 1636, "filingFrom": "1994-01-20", "filingTo": "2004-06-29"}]
+- recent 의 form 별 행 수(상위 15): 424B2 22953, FWP 1769, 424B3 1259, 4 130, SCHEDULE 13G/A 109, SCHEDULE 13G 43, 144 38, 424B8 32, 8-K 26, SCHEDULE 13D/A 12, DEFA14A 6, 13F-HR 4, 10-Q 3, 11-K 1, 13F-HR/A 1
+- 첫 4 행: {"accessionNumber": "0001225208-26-008974", "filingDate": "2026-11-13", "reportDate": "2026-11-12", "acceptanceDateTime": "2026-11-13T21:32:30.000Z", "act": "", "form": "4", "fileNumber": "", "filmNumber": "", "items": "", "core_type": "4", "size": 12533, "isXBRL": 0, "isInlineXBRL": 0, "isXBRLNumeric": 0, "primaryDocument": "xslF345X06/doc4.xml", "primaryDocDescription": ""}
+- 첫 8-K 행: {"accessionNumber": "0000019617-26-000407", "filingDate": "2026-11-17", "reportDate": "2026-11-17", "acceptanceDateTime": "2026-11-17T13:00:28.000Z", "act": "34", "form": "8-K", "fileNumber": "001-05805", "filmNumber": "261564022", "items": "5.02", "core_type": "XBRL", "size": 724044, "isXBRL": 1, "isInlineXBRL": 1, "isXBRLNumeric": 0, "primaryDocument": "jpm-20261117.htm", "primaryDocDescription": "8-K"}
+- 첫 10-Q 행: {"accessionNumber": "0001628280-26-069523", "filingDate": "2026-11-03", "reportDate": "2026-09-30", "acceptanceDateTime": "2026-11-03T21:17:12.000Z", "act": "34", "form": "10-Q", "fileNumber": "001-05805", "filmNumber": "261517706", "items": "", "core_type": "XBRL", "size": 50643765, "isXBRL": 1, "isInlineXBRL": 1, "isXBRLNumeric": 1, "primaryDocument": "jpm-20260930.htm", "primaryDocDescription": "10-Q"}
+- 첫 10-K 행: {"accessionNumber": "0001628280-26-008131", "filingDate": "2026-02-13", "reportDate": "2025-12-31", "acceptanceDateTime": "2026-02-13T21:20:00.000Z", "act": "34", "form": "10-K", "fileNumber": "001-05805", "filmNumber": "26633173", "items": "", "core_type": "XBRL", "size": 64896112, "isXBRL": 1, "isInlineXBRL": 1, "isXBRLNumeric": null, "primaryDocument": "jpm-20251231.htm", "primaryDocDescription": "10-K"}
+- 8-K items 값별 행 수: {"5.02": 4, "8.01,9.01": 8, "7.01,9.01": 6, "2.02,9.01": 4, "5.03": 2, "5.07": 1, "3.03,5.03,8.01,9.01": 1}
+- 8-K 중 items 에 2.02 포함: 4행
+- primaryDocument 의 xsl 접두 예(Form 4): ['xslF345X06/doc4.xml', 'xslF345X06/doc4.xml', 'xslF345X06/doc4.xml']
+
+### edgar-06 Form 4 XML JPMorgan
+
+- 경로: `/Archives/edgar/data/19617/000122520826008974/doc4.xml` · HTTP 200 · Content-Type: text/xml
+- 루트 `<ownershipDocument>`, 서로 다른 요소 경로 67개
+- transactionCode: `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction/transactionCoding/transactionCode` = 'G'
+- isDirector: 이 표본에 없음
+- isOfficer: `/ownershipDocument/reportingOwner/reportingOwnerRelationship/isOfficer` = '1'
+- isTenPercentOwner: 이 표본에 없음
+- officerTitle: `/ownershipDocument/reportingOwner/reportingOwnerRelationship/officerTitle` = 'Co-President; CEO CIB'
+- transactionDate: `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction/transactionDate` = ''; `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction/transactionDate/value` = '2026-11-12'
+- transactionShares: `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction/transactionAmounts/transactionShares` = ''; `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction/transactionAmounts/transactionShares/value` = '872.0000'
+- transactionPricePerShare: `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction/transactionAmounts/transactionPricePerShare` = ''; `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction/transactionAmounts/transactionPricePerShare/value` = '0.0000'
+- transactionAcquiredDisposedCode: `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction/transactionAmounts/transactionAcquiredDisposedCode` = ''; `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction/transactionAmounts/transactionAcquiredDisposedCode/value` = 'D'
+- periodOfReport: `/ownershipDocument/periodOfReport` = '2026-11-12'
+- aff10b5One: `/ownershipDocument/aff10b5One` = '0'
+- transactionCode 값 전부(문서 순서): ['G', 'G', 'G']
+- 요소 경로 전체(첫 값):
+  - `/ownershipDocument`
+  - `/ownershipDocument/schemaVersion` = 'X0609'
+  - `/ownershipDocument/documentType` = '4'
+  - `/ownershipDocument/periodOfReport` = '2026-11-12'
+  - `/ownershipDocument/issuer`
+  - `/ownershipDocument/issuer/issuerCik` = '0000019617'
+  - `/ownershipDocument/issuer/issuerName` = 'JPMORGAN CHASE & CO'
+  - `/ownershipDocument/issuer/issuerTradingSymbol` = 'JPM'
+  - `/ownershipDocument/issuer/issuerForeignTradingSymbol`
+  - `/ownershipDocument/reportingOwner`
+  - `/ownershipDocument/reportingOwner/reportingOwnerId`
+  - `/ownershipDocument/reportingOwner/reportingOwnerId/rptOwnerCik` = '0001539649'
+  - `/ownershipDocument/reportingOwner/reportingOwnerId/rptOwnerName` = 'Petno Douglas B'
+  - `/ownershipDocument/reportingOwner/reportingOwnerAddress`
+  - `/ownershipDocument/reportingOwner/reportingOwnerAddress/rptOwnerNonUSAddressFlag` = 'false'
+  - `/ownershipDocument/reportingOwner/reportingOwnerAddress/rptOwnerStreet1` = '270 PARK AVENUE'
+  - `/ownershipDocument/reportingOwner/reportingOwnerAddress/rptOwnerStreet2`
+  - `/ownershipDocument/reportingOwner/reportingOwnerAddress/rptOwnerCity` = 'NEW YORK'
+  - `/ownershipDocument/reportingOwner/reportingOwnerAddress/rptOwnerState` = 'NY'
+  - `/ownershipDocument/reportingOwner/reportingOwnerAddress/rptOwnerZipCode` = '10017-2014'
+  - `/ownershipDocument/reportingOwner/reportingOwnerAddress/rptOwnerStateDescription`
+  - `/ownershipDocument/reportingOwner/reportingOwnerRelationship`
+  - `/ownershipDocument/reportingOwner/reportingOwnerRelationship/isOfficer` = '1'
+  - `/ownershipDocument/reportingOwner/reportingOwnerRelationship/officerTitle` = 'Co-President; CEO CIB'
+  - `/ownershipDocument/aff10b5One` = '0'
+  - `/ownershipDocument/nonDerivativeTable`
+  - `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction`
+  - `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction/securityTitle`
+  - `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction/securityTitle/value` = 'Common Stock'
+  - `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction/transactionDate`
+  - `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction/transactionDate/value` = '2026-11-12'
+  - `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction/transactionCoding`
+  - `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction/transactionCoding/transactionFormType` = '4'
+  - `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction/transactionCoding/transactionCode` = 'G'
+  - `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction/transactionCoding/equitySwapInvolved` = '0'
+  - `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction/transactionAmounts`
+  - `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction/transactionAmounts/transactionShares`
+  - `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction/transactionAmounts/transactionShares/value` = '872.0000'
+  - `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction/transactionAmounts/transactionPricePerShare`
+  - `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction/transactionAmounts/transactionPricePerShare/value` = '0.0000'
+  - `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction/transactionAmounts/transactionAcquiredDisposedCode`
+  - `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction/transactionAmounts/transactionAcquiredDisposedCode/value` = 'D'
+  - `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction/postTransactionAmounts`
+  - `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction/postTransactionAmounts/sharesOwnedFollowingTransaction`
+  - `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction/postTransactionAmounts/sharesOwnedFollowingTransaction/value` = '222883.0000'
+  - `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction/ownershipNature`
+  - `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction/ownershipNature/directOrIndirectOwnership`
+  - `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction/ownershipNature/directOrIndirectOwnership/value` = 'D'
+  - `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction/ownershipNature/natureOfOwnership`
+  - `/ownershipDocument/nonDerivativeTable/nonDerivativeTransaction/ownershipNature/natureOfOwnership/value` = 'By Family Trusts'
+  - `/ownershipDocument/nonDerivativeTable/nonDerivativeHolding`
+  - `/ownershipDocument/nonDerivativeTable/nonDerivativeHolding/securityTitle`
+  - `/ownershipDocument/nonDerivativeTable/nonDerivativeHolding/securityTitle/value` = 'Common Stock'
+  - `/ownershipDocument/nonDerivativeTable/nonDerivativeHolding/postTransactionAmounts`
+  - `/ownershipDocument/nonDerivativeTable/nonDerivativeHolding/postTransactionAmounts/sharesOwnedFollowingTransaction`
+  - `/ownershipDocument/nonDerivativeTable/nonDerivativeHolding/postTransactionAmounts/sharesOwnedFollowingTransaction/value` = '16502.0000'
+  - `/ownershipDocument/nonDerivativeTable/nonDerivativeHolding/ownershipNature`
+  - `/ownershipDocument/nonDerivativeTable/nonDerivativeHolding/ownershipNature/directOrIndirectOwnership`
+  - `/ownershipDocument/nonDerivativeTable/nonDerivativeHolding/ownershipNature/directOrIndirectOwnership/value` = 'I'
+  - `/ownershipDocument/nonDerivativeTable/nonDerivativeHolding/ownershipNature/natureOfOwnership`
+  - `/ownershipDocument/nonDerivativeTable/nonDerivativeHolding/ownershipNature/natureOfOwnership/value` = 'By GRAT'
+  - `/ownershipDocument/derivativeTable`
+  - `/ownershipDocument/footnotes`
+  - `/ownershipDocument/remarks` = 'poapetno.txt'
+  - `/ownershipDocument/ownerSignature`
+  - `/ownershipDocument/ownerSignature/signatureName` = '/s/ Denise G. Connors under POA'
+  - `/ownershipDocument/ownerSignature/signatureDate` = '2026-11-13'
+
+- Form 4 선택(submissions 에서 form == '4' 인 첫 행, xsl 접두 제거): {"AAPL": {"accession": "0001140361-26-046868", "doc": "form4.xml", "filingDate": "2026-12-03"}, "JPM": {"accession": "0001225208-26-008974", "doc": "doc4.xml", "filingDate": "2026-11-13"}}
+
+## 7. 배당락일을 구조화 값으로 주는가(HANDOFF Q2)
+
+- OpenDART alotMatter 필드 · se 값 중 배당락/기준일 패턴: 없음(이 표본)
+- EDGAR companyfacts 개념 이름 중 ExDividend/RecordDate 패턴: 없음(이 표본)
+- EDGAR edgar-02 submissions 키 중 배당 관련 패턴: 없음(이 표본)
+- EDGAR edgar-05 submissions 키 중 배당 관련 패턴: 없음(이 표본)
+- 판정은 위 패턴 매치 결과만 근거로 함 — 「현금·현물배당결정」 공시 본문 · 8-K Item 8.01 본문은 이번 14회에 없음(미측정).

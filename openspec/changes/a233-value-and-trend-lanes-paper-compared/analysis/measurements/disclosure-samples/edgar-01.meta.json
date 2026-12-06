@@ -1,0 +1,96 @@
+{
+ "body_bytes": 791425,
+ "body_sha256": "28df77f049ca1dc84b6d2d90cc7e3de9475d5429965ba9804f1c860bbd2cc1cc",
+ "content_encoding": "gzip",
+ "dart_message": null,
+ "dart_status": null,
+ "elapsed_ms": 86,
+ "endpoint": "files/company_tickers.json",
+ "error_kind": null,
+ "group": "edgar",
+ "headers": [
+  [
+   "Server",
+   "nginx"
+  ],
+  [
+   "Content-Type",
+   "application/json"
+  ],
+  [
+   "X-Content-Type-Options",
+   "nosniff"
+  ],
+  [
+   "Last-Modified",
+   "Fri, 04 Dec 2026 21:03:46 GMT"
+  ],
+  [
+   "Content-Encoding",
+   "gzip"
+  ],
+  [
+   "X-Request-ID",
+   "v-34977488-f026-11f1-b65b-5fd2da5d2cc9"
+  ],
+  [
+   "X-AH-Environment",
+   "prod"
+  ],
+  [
+   "X-Age",
+   "0"
+  ],
+  [
+   "Accept-Ranges",
+   "bytes"
+  ],
+  [
+   "Content-Length",
+   "217454"
+  ],
+  [
+   "Cache-Control",
+   "max-age=46"
+  ],
+  [
+   "Expires",
+   "Sun, 06 Dec 2026 23:03:40 GMT"
+  ],
+  [
+   "Date",
+   "Sun, 06 Dec 2026 23:02:54 GMT"
+  ],
+  [
+   "Connection",
+   "close"
+  ],
+  [
+   "Vary",
+   "Accept-Encoding"
+  ],
+  [
+   "Strict-Transport-Security",
+   "max-age=31536000 ; includeSubDomains ; preload"
+  ],
+  [
+   "Set-Cookie",
+   "_abck=<값 생략>"
+  ],
+  [
+   "Set-Cookie",
+   "bm_sz=<값 생략>"
+  ]
+ ],
+ "host": "www.sec.gov",
+ "http_status": 200,
+ "id": "edgar-01",
+ "params": {},
+ "path": "/files/company_tickers.json",
+ "received_utc": "2026-12-06T23:02:54.138433Z",
+ "stored": {
+  "file": "edgar-01.body.gz",
+  "form": "raw-gz"
+ },
+ "wire_bytes": 217454
+}

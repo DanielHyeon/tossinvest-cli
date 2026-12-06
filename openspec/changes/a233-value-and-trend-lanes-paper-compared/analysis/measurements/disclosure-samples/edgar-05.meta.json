@@ -1,0 +1,68 @@
+{
+ "body_bytes": 4630236,
+ "body_sha256": "00db97dca71fe46fe9889f45510eda9687f1fb17c9cf26336eadf93281f83136",
+ "content_encoding": "gzip",
+ "dart_message": null,
+ "dart_status": null,
+ "elapsed_ms": 44,
+ "endpoint": "submissions(JPM)",
+ "error_kind": null,
+ "group": "edgar",
+ "headers": [
+  [
+   "x-amzn-RequestId",
+   "6350987c-a03d-48a0-856f-e834bf9116bd"
+  ],
+  [
+   "Access-Control-Allow-Origin",
+   "*"
+  ],
+  [
+   "x-amz-apigw-id",
+   "H_Fr-GrJIAMEByw="
+  ],
+  [
+   "X-Amzn-Trace-Id",
+   "Root=1-6b15e97f-72e7ad796818cc1d91b99876"
+  ],
+  [
+   "Content-Type",
+   "application/json"
+  ],
+  [
+   "Vary",
+   "Accept-Encoding"
+  ],
+  [
+   "Content-Encoding",
+   "gzip"
+  ],
+  [
+   "Content-Length",
+   "467441"
+  ],
+  [
+   "Date",
+   "Sun, 06 Dec 2026 23:02:59 GMT"
+  ],
+  [
+   "Connection",
+   "close"
+  ],
+  [
+   "Strict-Transport-Security",
+   "max-age=31536000 ; preload"
+  ]
+ ],
+ "host": "data.sec.gov",
+ "http_status": 200,
+ "id": "edgar-05",
+ "params": {},
+ "path": "/submissions/CIK0000019617.json",
+ "received_utc": "2026-12-06T23:02:59.162579Z",
+ "stored": {
+  "file": "edgar-05.body.gz",
+  "form": "raw-gz"
+ },
+ "wire_bytes": 467441
+}
