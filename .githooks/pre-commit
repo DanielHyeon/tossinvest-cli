@@ -11,18 +11,41 @@ if command -v python3 >/dev/null 2>&1; then
   python3 "$REPO/scripts/memory_index.py" check --memory-root "$REPO/docs/memory" || status=1
 fi
 
-# 이번 커밋이 건드린 change 만 대상으로 함 — 저장소 전체 strict 는 옛 change · main spec 경고로 모든 커밋을 막음.
+fail() { echo "pre-commit: $*" >&2; exit 1; }
+
+# 경로를 한 줄에 하나씩 받음. quotePath=false 라 공백 · 한글은 그대로이고, 줄바꿈 · 따옴표 · 역슬래시가 든
+# 경로만 "…" 로 감싸여 나옴 — 그 이름은 아래 이름 검사에서 「검증 못 함」 으로 걸림.
 # --no-renames: 파일을 다른 change 로 옮겨도 떠난 쪽 change 가 목록에서 빠지지 않게 함.
-# archive 는 옮겨진 결과라 검증하지 않고, 인덱스에서 사라진 change(archive 로 옮긴 원본)도 건너뜀.
+staged() { git -c core.quotePath=false diff --cached --no-renames --name-only "$@"; }
+
+# 이번 커밋이 만든 변경만 대상으로 함 — 저장소 전체 strict 는 옛 change · main spec 경고로 모든 커밋을 막음.
+paths="$(staged)" || fail "git diff --cached 실패"
+if merge_head="$(git rev-parse -q --verify MERGE_HEAD)"; then
+  # merge 해결 커밋은 두 부모 어느 쪽과도 다른 경로만 이 커밋이 만든 변경임 — 남이 고친 change 를 떠안지 않음.
+  # shortcut: 첫 MERGE_HEAD 만 봄(octopus 는 충돌 시 커밋이 안 됨), `merge --no-commit` octopus 면 대상이 넓어질 수 있음.
+  theirs="$(staged "$merge_head")" || fail "git diff --cached MERGE_HEAD 실패"
+  paths="$({ printf '%s\n' "$paths" | sort -u; printf '%s\n' "$theirs" | sort -u; } | sort | uniq -d)"
+fi
+
 set -f  # id 에 글롭 문자가 있어도 파일 이름으로 펼치지 않음
 ids="" specs=""
-for id in $(git diff --cached --no-renames --name-only -z | tr '\0' '\n' |
-  sed -n 's#^openspec/changes/\([^/]*\)/.*#\1#p' | sort -u); do
-  [ "$id" = archive ] && continue
-  [ -n "$(git ls-files -- ":(literal)openspec/changes/$id/")" ] || continue
+while IFS= read -r id; do
+  case "$id" in
+    '' | archive) continue ;; # archive 는 옮겨진 결과라 검증하지 않음
+    -* | *[!A-Za-z0-9._-]*)
+      # openspec 인자로 안전하게 넘길 수 없는 이름은 건너뛰지 않고 실패로 알림
+      printf "pre-commit: 검증 못 함 — change 이름 '%s' 은 [A-Za-z0-9._-] 밖의 글자를 갖거나 - 로 시작함\n" "$id" >&2
+      status=1
+      continue
+      ;;
+  esac
+  left="$(git ls-files -- ":(literal)openspec/changes/$id/")" || fail "git ls-files 실패"
+  [ -n "$left" ] || continue # 인덱스에서 사라진 change(archive 로 옮긴 원본)
   ids="$ids $id"
   specs="$specs :(literal)openspec/changes/$id/"
-done
+done <<EOF
+$(printf '%s\n' "$paths" | sed -n 's#^"\{0,1\}openspec/changes/\([^/]*\)/.*#\1#p' | sort -u)
+EOF
 [ -n "$ids" ] || exit "$status"
 
 if ! command -v openspec >/dev/null 2>&1; then
@@ -31,17 +54,29 @@ if ! command -v openspec >/dev/null 2>&1; then
   exit 1
 fi
 
-# 작업 트리가 아니라 커밋될 바이트를 판정하려고 인덱스 내용을 꺼냄.
-# openspec 은 MODIFIED delta 를 main spec 과 대조하므로 openspec/specs/ 도 함께 꺼냄(2.1 실측).
-tmp="$(mktemp -d)" || exit 1
+tmp="$(mktemp -d)" || fail "임시 디렉터리를 만들 수 없음"
 trap 'rm -rf "$tmp"' EXIT
-git ls-files -z -- openspec/specs/ $specs |
-  git checkout-index --prefix="$tmp/" -z --stdin || exit 1
+# 인덱스가 아니라 커밋될 트리에서 꺼냄 — intent-to-add 항목은 트리에 안 들어가므로 판정에서도 빠짐.
+# openspec 은 MODIFIED delta 를 main spec 과 대조하므로 openspec/specs/ 도 함께 꺼냄(2.1 실측).
+tree="$(git write-tree)" || fail "git write-tree 실패 — 커밋될 트리를 만들 수 없음"
+GIT_INDEX_FILE="$tmp/index" git read-tree "$tree" || fail "git read-tree 실패"
+entries="$(GIT_INDEX_FILE="$tmp/index" git ls-files -s -- $specs)" || fail "git ls-files -s 실패"
+if printf '%s\n' "$entries" | grep '^120000 ' >&2; then
+  # symlink 는 꺼낸 자리에서 가리키는 곳이 달라져 커밋될 내용을 판정할 수 없음
+  fail "change 아래 symlink(모드 120000)는 검증 못 함"
+fi
+GIT_INDEX_FILE="$tmp/index" git ls-files -z -- openspec/specs/ $specs >"$tmp/list" || fail "git ls-files 실패"
+GIT_INDEX_FILE="$tmp/index" git checkout-index --prefix="$tmp/root/" -z --stdin <"$tmp/list" ||
+  fail "git checkout-index 실패"
 
 # 사용 통계 전송을 끔 — 커밋마다 외부로 나가지 않게 함
 export OPENSPEC_TELEMETRY=0 DO_NOT_TRACK=1
 for id in $ids; do
-  echo "pre-commit: openspec validate $id --strict" >&2
-  (cd "$tmp" && openspec validate "$id" --strict --no-interactive) >&2 || status=1
+  echo "pre-commit: openspec validate --strict --no-interactive --type change -- $id" >&2
+  # 멈춘 openspec 이 커밋을 무기한 붙잡지 않게 함. 시간 초과(rc 124)도 실패로 침
+  (cd "$tmp/root" && timeout 120 openspec validate --strict --no-interactive --type change -- "$id") >&2
+  rc=$?
+  [ "$rc" -ne 124 ] || echo "pre-commit: openspec 시간 초과(120초) — $id" >&2
+  [ "$rc" -eq 0 ] || status=1
 done
 exit "$status"
