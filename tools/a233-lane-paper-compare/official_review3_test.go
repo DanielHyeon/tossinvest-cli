@@ -224,3 +224,27 @@ func TestOfficialErrorOutcomeAPIError401IsAuth(t *testing.T) {
 		t.Fatalf("APIError 404 = %s, want official_api_404", reason)
 	}
 }
+
+// 상한에 닿았고 걸쇠도 걸렸으면 사유는 auth_stopped — 실행을 멈추는 사유가 일시적 사유(call_cap)에 가려지면 안 됨.
+func TestOfficialAuthStopOutranksCallCap(t *testing.T) {
+	a := newOfficialAdapter(&officialTrapReader{}, 0) // 상한 0 = 이미 닿음, 서버 없음(호출되면 nil 클라이언트로 죽음)
+	a.authStopped = true
+	ctx := context.Background()
+	d, err := a.Daily(ctx, officialDailyRequest{Market: "US", AsOf: officialTestAsOf, Symbol: "ONEQ", Want: 5, MaxPages: 2})
+	if err != nil {
+		t.Fatal(err)
+	}
+	m, err := a.Minute(ctx, officialKRRequest("005930", 3))
+	if err != nil {
+		t.Fatal(err)
+	}
+	c, err := a.Calendar(ctx, "KR", "2026-12-04")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, r := range map[string][2]string{"daily": {d.Status, d.Reason}, "minute": {m.Status, m.Reason}, "calendar": {c.Status, c.Reason}} {
+		if r[0] != officialStatusUnconfirmed || r[1] != officialReasonAuthStopped {
+			t.Errorf("%s = %s/%s, want unconfirmed/%s(상한보다 걸쇠가 먼저)", name, r[0], r[1], officialReasonAuthStopped)
+		}
+	}
+}

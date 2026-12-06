@@ -697,3 +697,41 @@ echo "원본 tree sha(후) $AFTER — $( [ "$BEFORE" = "$AFTER" ] && echo 같음
 사본 삭제됨
 # 요약: 대조군 M0 통과 · 새 변이 10/10 CAUGHT · 재실행 15/15 CAUGHT · 원본 tree sha 전후 같음 · 사본 삭제
 # 누적(서로 다른 변이): 이전 47/47 + 새 10 = 57/57 CAUGHT
+
+## 통합 보강 — 2026-12-07T06:43:56+09:00 · HEAD 724b287a3(로트 2a · 3 병합 뒤) · 사본 하네스 mut5.sh(사본 tools/a233-int-mut-<pid>/)
+# 보강 시험은 현재 코드에서 통과(순서가 이미 맞음) — 실효는 변이로 잼. My1 은 Manager 재검증의 생존 변이.
+원본 tree sha(전) f6026eeb84572fd2 · 사본 tools/a233-int-mut-4154985 · HEAD 724b287a3
+### M0-무변이-대조군 rc=0
+  결과: 모든 시험 통과 (SURVIVED)
+### My1-걸쇠-상한-순서-뒤바꿈 rc=1
+  --- FAIL: TestOfficialAuthStopOutranksCallCap
+    [TestOfficialAuthStopOutranksCallCap] official_review3_test.go:247: daily = unconfirmed/call_cap, want unconfirmed/official_auth_stopped(상한보다 걸쇠가 먼저)
+### My2-KR-동시호가-이름표-제외 rc=1
+  --- FAIL: TestMinuteFillsCalendarAndMissing
+  --- FAIL: TestMarketHoursKRLastLabelBlockEndExitRunOrder
+  --- FAIL: TestRegularSessionBoundaryTable
+  --- FAIL: TestRegularBarsOnMeasuredKREdges
+  --- FAIL: TestSessionCalendarInput
+    [TestMinuteFillsCalendarAndMissing] fill_test.go:53: Bars: 389 bars 09:01..15:30, want 390 09:01..15:31
+    [TestMarketHoursKRLastLabelBlockEndExitRunOrder] markethours_test.go:81: IsRegularLabel(KR 2026-12-08, 2026-12-08T15:31:00+09:00) = false err=<nil>, want true
+    [TestRegularSessionBoundaryTable] session_test.go:57: KR 15:31 in: IsRegularLabel(KR, 2026-12-04, 2026-12-04T15:31:00.000+09:00) = false, want true
+    [TestRegularBarsOnMeasuredKREdges] session_test.go:89: regular labels (ascending)
+    [TestSessionCalendarInput] session_test.go:141: KR late close 16:31 in: IsRegularLabel = false, want true
+### My3-KR-동시호가-이름표-2분 rc=1
+  --- FAIL: TestExtendedHoursLedgerIdentical
+  --- FAIL: TestMinuteFillsCalendarAndMissing
+  --- FAIL: TestMarketHoursKRLastLabelBlockEndExitRunOrder
+  --- FAIL: TestExtendedHoursBarsDoNotChangePrices
+  --- FAIL: TestRegularSessionBoundaryTable
+  --- FAIL: TestRegularBarsOnMeasuredKREdges
+  --- FAIL: TestSessionCalendarInput
+    [TestExtendedHoursLedgerIdentical] account_day_test.go:511: KR: ledger differs with extended-hours bars:
+    [TestMinuteFillsCalendarAndMissing] fill_test.go:53: Bars: 391 bars 09:01..15:32, want 390 09:01..15:31
+    [TestMarketHoursKRLastLabelBlockEndExitRunOrder] markethours_test.go:81: IsRegularLabel(KR 2026-12-08, 2026-12-08T15:32:00+09:00) = true err=<nil>, want false
+    [TestExtendedHoursBarsDoNotChangePrices/KR_stock] minute_test.go:138: extended-hours bars changed KR stock outcomes
+    [TestRegularSessionBoundaryTable] session_test.go:57: KR 15:32 out: IsRegularLabel(KR, 2026-12-04, 2026-12-04T15:32:00.000+09:00) = true, want false
+    [TestRegularBarsOnMeasuredKREdges] session_test.go:89: regular labels (ascending)
+    [TestSessionCalendarInput] session_test.go:141: KR late close 16:32 out: IsRegularLabel = true, want false
+원본 tree sha(후) f6026eeb84572fd2 — 같음
+사본 삭제됨
+# 요약: 대조군 통과 · 3/3 CAUGHT · 누적 60/60

@@ -66,14 +66,35 @@ func TestMarketHoursBlockedBoundaryTable(t *testing.T) {
 }
 
 // KR 순서 고정: 마지막 정규장 이름표 < 차단 창 끝 < 청산 회차(사람 결정 2026-12-07 · 2a).
-// 마지막 정규장 이름표는 로트 1a 세션에서 읽음(close 가 이미 종가 동시호가 봉 15:31 까지 넣은 값 — 여기서 더하지 않음).
+// 마지막 정규장 이름표는 실제 판정 함수 IsRegularLabel 이 참을 내는 가장 늦은 분으로 유도함(상수 사본·손 가산 없음).
 // 단언은 전부 Errorf — 앞 단언이 실패해도 뒤 단언이 각자 판정을 남기게 함(사람 값 고정이 순서 단언을 가리지 않게).
 func TestMarketHoursKRLastLabelBlockEndExitRunOrder(t *testing.T) {
-	s, err := StandardSession(MarketKR, "2026-12-08").session()
-	if err != nil {
-		t.Fatal(err)
+	const day = "2026-12-08" // 평일(화)
+	cal := StandardSession(MarketKR, day)
+	label := func(min int) string { return fmt.Sprintf("%sT%02d:%02d:00+09:00", day, min/60, min%60) }
+	// 종가 동시호가 체결 봉(15:31)은 정규장, 그다음 분(15:32)은 아님 — 사람 결정 3a 를 판정 함수로 확인함.
+	for _, c := range []struct {
+		ts   string
+		want bool
+	}{{day + "T15:31:00+09:00", true}, {day + "T15:32:00+09:00", false}} {
+		if got, err := IsRegularLabel(cal, c.ts); err != nil || got != c.want {
+			t.Errorf("IsRegularLabel(KR %s, %s) = %v err=%v, want %v", day, c.ts, got, err, c.want)
+		}
 	}
-	lastLabel := time.Duration(s.close) * time.Minute
+	last := -1
+	for m := 0; m < 24*60; m++ {
+		ok, err := IsRegularLabel(cal, label(m))
+		if err != nil {
+			t.Fatalf("IsRegularLabel(%s): %v", label(m), err)
+		}
+		if ok {
+			last = m
+		}
+	}
+	if last < 0 {
+		t.Fatal("KR 평일에 정규장 이름표가 하나도 없음")
+	}
+	lastLabel := time.Duration(last) * time.Minute
 	if !(lastLabel < marketHoursKRBlockEnd) {
 		t.Errorf("차단 창 끝 %s 가 KR 마지막 정규장 이름표 %s 이하 — 정규장 끝 봉을 받는 시각에 run 이 열림",
 			marketHoursClock(marketHoursKRBlockEnd), marketHoursClock(lastLabel))
@@ -99,9 +120,6 @@ func TestMarketHoursKRLastLabelBlockEndExitRunOrder(t *testing.T) {
 	if marketHoursKRExitRun != 15*time.Hour+45*time.Minute {
 		t.Errorf("KR 청산 회차 = %s, 사람 결정 2a 값과 다름", marketHoursClock(marketHoursKRExitRun))
 	}
-	// 병합 뒤 통합 로트 자리: 로트 0 에 「정규장 끝 + 1분 이름표까지」 규칙이 들어오면 여기에
-	// IsRegularLabel(MarketKR, day, <정규장 끝+1분 이름표>) == true, <정규장 끝+2분 이름표> == false 단언을 덧붙임.
-	// 지금 트리의 로트 0 은 끝+1분 이름표를 정규장으로 보지 않아 넣으면 실패하므로 넣지 않음.
 }
 
 // 시간대를 못 읽으면 막음(fail-closed) — 언제 돌렸는지 모르면 실행하지 않음.
