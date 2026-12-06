@@ -5,7 +5,8 @@
 
 ## 1. 착수
 
-- [ ] 1.1 Manager 가 proposal · design 을 사람에게 보이고 「건드린 change 만 · spec 제외 · 옛 change 7개 막힘」 을 확인받는다.
+- [x] 1.1 Manager 가 proposal · design 을 사람에게 보이고 「건드린 change 만 · spec 제외 · 옛 change 7개 막힘」 을 확인받는다.
+      (사람 승인 2026-12-07: 설계 동의 · 옛 change 7개는 막히는 채로 둠 · 구현은 이 세션 Opus · **설치는 미룸**.)
 
 ## 2. 실측
 
@@ -24,9 +25,19 @@
 
 - [ ] 4.1 별도 적대 리뷰 → 처분을 `review.md` 에 기록.
 - [ ] 4.2 gstack 리뷰 → 처분 기록.
-- [ ] 4.3 Manager 독립 검증(시험 재실행 · 이 브랜치에서 실제 커밋 1회로 훅 발동 확인).
+- [ ] 4.3 Manager 독립 검증(시험 재실행 · 임시 저장소에서 `core.hooksPath=<a234 worktree>/.githooks` 로 실제 커밋 1회 — 이 worktree 의 커밋은 아직 primary 의 옛 훅을 쓴다).
 
-## 5. 종결
+## 5. 설치 시점(사람 지시 2026-12-07)
 
-- [ ] 5.1 Opus 종결: origin/main 병합 → 착지 기록 → tracker 재생성 → sdd-sync → `make gate CHANGE=a234-precommit-strict-openspec-validate`
+> `core.hooksPath` 는 primary 체크아웃의 절대경로 `/mnt/D/Axipient/workspace/TossOS/.githooks`(`.git/config`)다.
+> 그래서 **primary 의 main 이 바뀌는 순간 모든 worktree 에 설치된다** — main 병합이 곧 설치다.
+> 구현 · 시험 · 리뷰 · 검증 중에는 primary 체크아웃과 그 `.githooks/` 를 만지지 않고, 시험은 임시 저장소의 `core.hooksPath` 로만 돈다.
+
+- [ ] 5.0 tossos-0b(a233 구현 세션)가 로트 종료를 보고하기 전에는 6.1 의 main 병합을 하지 않는다(그 세션이 커밋하는 중에 strict 검사가 걸려 멈추지 않게).
+- [ ] 5.2 설치 직후 확인: 경고가 있는 옛 change(예: a087)를 건드리는 커밋을 버릴 worktree 에서 만들어 **실제로 막히는지** 보고,
+      원문 출력을 `analysis/measurements/` 에 기록해 사람에게 보낸다. 그 커밋 시도는 남기지 않는다(막히므로 커밋이 생기지 않음을 `git log` 로 확인).
+
+## 6. 종결
+
+- [ ] 6.1 Opus 종결(5.0 충족 뒤): origin/main 병합 → 착지 기록 → tracker 재생성 → sdd-sync → `make gate CHANGE=a234-precommit-strict-openspec-validate`
       → gate 기록 → archive(spec `sdd-workflow` 반영) → Story/PM `--check` → push. Manager `--no-ff` main 병합.
