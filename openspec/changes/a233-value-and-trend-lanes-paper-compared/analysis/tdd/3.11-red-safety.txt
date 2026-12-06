@@ -1,0 +1,39 @@
+# a233 로트 3 RED — 3.11 정규장 차단·안전 세 겹·폐포. worktree /home/daniel/tossos-work/a233-lot3 브랜치 feat/a233-lot3-official HEAD 0cb00e80f + 미커밋 스텁·시험, 2026-12-07 05:54:39 KST
+# 스텁: official.go 의 Minute·Daily·Calendar·officialOpen 은 errOfficialNotImplemented, officialDailyBars 는 nil, markethours.go 의 marketHoursBlocked 는 false
+# 명령: rtk proxy go test -count=1 -v -run '^(TestMarketHours|TestOfficial(Reader|Trap|EntryPoints|Closure|NoOrder|ForbiddenList|OrderPackages))' ./tools/a233-lane-paper-compare/...
+=== RUN   TestMarketHoursBlockedBoundaryTable
+    markethours_test.go:53: KST 08:30:00 차단 (2026-12-07T23:30:00Z): marketHoursBlocked = false, want true
+    markethours_test.go:53: KST 12:00 차단 (2026-12-08T03:00:00Z): marketHoursBlocked = false, want true
+    markethours_test.go:53: KST 15:40:00 차단 (2026-12-08T06:40:00Z): marketHoursBlocked = false, want true
+    markethours_test.go:53: EST 09:00:00 차단 (2026-12-08T14:00:00Z): marketHoursBlocked = false, want true
+    markethours_test.go:53: EST 16:30:00 차단 (2026-12-08T21:30:00Z): marketHoursBlocked = false, want true
+    markethours_test.go:53: EDT 09:00:00 차단 (2026-07-08T13:00:00Z): marketHoursBlocked = false, want true
+    markethours_test.go:53: EDT 16:30:00 차단 (2026-07-08T20:30:00Z): marketHoursBlocked = false, want true
+    markethours_test.go:53: KST 월 08:30 차단(ET 는 일요일 18:30) (2026-12-06T23:30:00Z): marketHoursBlocked = false, want true
+    markethours_test.go:53: ET 금 16:00 차단(KST 는 토요일 06:00) (2026-12-11T21:00:00Z): marketHoursBlocked = false, want true
+--- FAIL: TestMarketHoursBlockedBoundaryTable (0.00s)
+=== RUN   TestMarketHoursBlockedFailsClosedOnZoneError
+    markethours_test.go:65: 시간대 로드 실패인데 통과시킴 — fail-closed 여야 함
+--- FAIL: TestMarketHoursBlockedFailsClosedOnZoneError (0.00s)
+=== RUN   TestOfficialReaderMethodSetIsExactlyTheReads
+--- PASS: TestOfficialReaderMethodSetIsExactlyTheReads (0.00s)
+=== RUN   TestOfficialTrapMirrorsEveryForbiddenMethod
+--- PASS: TestOfficialTrapMirrorsEveryForbiddenMethod (0.00s)
+=== RUN   TestOfficialEntryPointsNeverCallOrderMethods
+    safety_official_test.go:209: 호출 어댑터 0 · 서버 0, want 상한 25 까지 소진
+--- FAIL: TestOfficialEntryPointsNeverCallOrderMethods (0.00s)
+=== RUN   TestOfficialClosureHasNoForbiddenPackages
+    static_official_test.go:135: 폐포의 저장소 내부 패키지 13개: [internal/domain internal/clock internal/accountbudget internal/orderintent internal/redact internal/settingmeta internal/exitpolicy internal/version internal/config internal/orderlineage internal/trading internal/official tools/a233-lane-paper-compare]
+--- PASS: TestOfficialClosureHasNoForbiddenPackages (0.03s)
+=== RUN   TestOfficialNoOrderMethodNamedInSource
+--- PASS: TestOfficialNoOrderMethodNamedInSource (0.00s)
+=== RUN   TestOfficialForbiddenListCoversEveryWriteMethod
+    static_official_test.go:275: 공개 쓰기 메서드 7개: [CancelConditionalOrder CancelOrder CreateConditionalOrder ModifyConditionalOrder ModifyConditionalOrderRef ModifyOrder PlaceOrder] (쓰기 원시 포함 전체 11개)
+--- PASS: TestOfficialForbiddenListCoversEveryWriteMethod (0.01s)
+=== RUN   TestOfficialOrderPackagesSymbolWhitelist
+    static_official_test.go:352: 타입 검사 1454 식 · 소요 84ms
+--- PASS: TestOfficialOrderPackagesSymbolWhitelist (0.08s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.127s
+FAIL
+rc=1

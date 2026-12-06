@@ -1,0 +1,117 @@
+# a233 로트 3 GREEN — 3.10 공식 어댑터. worktree /home/daniel/tossos-work/a233-lot3 브랜치 feat/a233-lot3-official HEAD 4e78fdbb5(RED) + 미커밋 GREEN, 리뷰 R1 수리 + Manager 지시(2026-12-07) 반영 — 차단 창 상수 한 곳 · KR 순서 시험, 2026-12-07 06:15:14 KST
+# 명령: rtk proxy go test -count=1 -v -run '^TestOfficial(Minute|Daily|Calendar|CallCap|Errors|RawPage|Open)' ./tools/a233-lane-paper-compare/...
+=== RUN   TestOfficialMinuteReachesOpenInTwoPages
+--- PASS: TestOfficialMinuteReachesOpenInTwoPages (0.01s)
+=== RUN   TestOfficialMinuteUnreachedIsUndecidable
+=== RUN   TestOfficialMinuteUnreachedIsUndecidable/쪽_상한
+=== RUN   TestOfficialMinuteUnreachedIsUndecidable/빈_쪽
+=== RUN   TestOfficialMinuteUnreachedIsUndecidable/이력_끝(10:00_부터만)
+=== RUN   TestOfficialMinuteUnreachedIsUndecidable/개장_다음_분(09:02)부터만
+=== RUN   TestOfficialMinuteUnreachedIsUndecidable/종목_같은_쪽_반복(stuck)
+=== RUN   TestOfficialMinuteUnreachedIsUndecidable/종목_커서가_before_그대로(echo)
+=== RUN   TestOfficialMinuteUnreachedIsUndecidable/지수_같은_쪽_반복(stuck)
+=== RUN   TestOfficialMinuteUnreachedIsUndecidable/지수_커서가_before_그대로(echo)
+=== RUN   TestOfficialMinuteUnreachedIsUndecidable/지수_빈_쪽
+=== RUN   TestOfficialMinuteUnreachedIsUndecidable/지수_쪽_상한
+--- PASS: TestOfficialMinuteUnreachedIsUndecidable (0.05s)
+    --- PASS: TestOfficialMinuteUnreachedIsUndecidable/쪽_상한 (0.01s)
+    --- PASS: TestOfficialMinuteUnreachedIsUndecidable/빈_쪽 (0.00s)
+    --- PASS: TestOfficialMinuteUnreachedIsUndecidable/이력_끝(10:00_부터만) (0.01s)
+    --- PASS: TestOfficialMinuteUnreachedIsUndecidable/개장_다음_분(09:02)부터만 (0.01s)
+    --- PASS: TestOfficialMinuteUnreachedIsUndecidable/종목_같은_쪽_반복(stuck) (0.01s)
+    --- PASS: TestOfficialMinuteUnreachedIsUndecidable/종목_커서가_before_그대로(echo) (0.01s)
+    --- PASS: TestOfficialMinuteUnreachedIsUndecidable/지수_같은_쪽_반복(stuck) (0.00s)
+    --- PASS: TestOfficialMinuteUnreachedIsUndecidable/지수_커서가_before_그대로(echo) (0.00s)
+    --- PASS: TestOfficialMinuteUnreachedIsUndecidable/지수_빈_쪽 (0.00s)
+    --- PASS: TestOfficialMinuteUnreachedIsUndecidable/지수_쪽_상한 (0.00s)
+=== RUN   TestOfficialMinuteIndexPageBoundaryDuplicates
+=== RUN   TestOfficialMinuteIndexPageBoundaryDuplicates/overlap
+=== RUN   TestOfficialMinuteIndexPageBoundaryDuplicates/conflict
+--- PASS: TestOfficialMinuteIndexPageBoundaryDuplicates (0.01s)
+    --- PASS: TestOfficialMinuteIndexPageBoundaryDuplicates/overlap (0.00s)
+    --- PASS: TestOfficialMinuteIndexPageBoundaryDuplicates/conflict (0.00s)
+=== RUN   TestOfficialMinuteUSPassesExtendedHoursThrough
+--- PASS: TestOfficialMinuteUSPassesExtendedHoursThrough (0.01s)
+=== RUN   TestOfficialMinuteZeroVolumeOpenBarCountsAsReached
+--- PASS: TestOfficialMinuteZeroVolumeOpenBarCountsAsReached (0.01s)
+=== RUN   TestOfficialDailyBackfill
+=== RUN   TestOfficialDailyBackfill/ONEQ
+=== RUN   TestOfficialDailyBackfill/KOSPI
+=== RUN   TestOfficialDailyBackfill/평소_1봉은_1쪽
+=== RUN   TestOfficialDailyBackfill/쪽_상한
+=== RUN   TestOfficialDailyBackfill/이력_끝(120봉)
+--- PASS: TestOfficialDailyBackfill (0.01s)
+    --- PASS: TestOfficialDailyBackfill/ONEQ (0.00s)
+    --- PASS: TestOfficialDailyBackfill/KOSPI (0.00s)
+    --- PASS: TestOfficialDailyBackfill/평소_1봉은_1쪽 (0.00s)
+    --- PASS: TestOfficialDailyBackfill/쪽_상한 (0.00s)
+    --- PASS: TestOfficialDailyBackfill/이력_끝(120봉) (0.00s)
+=== RUN   TestOfficialDailyBarsKeepsTimestampAndClose
+--- PASS: TestOfficialDailyBarsKeepsTimestampAndClose (0.00s)
+=== RUN   TestOfficialCalendar
+--- PASS: TestOfficialCalendar (0.00s)
+=== RUN   TestOfficialCallCapIsExact
+=== RUN   TestOfficialCallCapIsExact/실행_전체_상한
+=== RUN   TestOfficialCallCapIsExact/쪽_사이에서_상한
+--- PASS: TestOfficialCallCapIsExact (0.01s)
+    --- PASS: TestOfficialCallCapIsExact/실행_전체_상한 (0.01s)
+    --- PASS: TestOfficialCallCapIsExact/쪽_사이에서_상한 (0.01s)
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/429/minute-stock
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/429/minute-index
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/429/daily-stock
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/429/daily-index
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/429/calendar
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/500/daily-index
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/500/calendar
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/500/minute-stock
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/500/minute-index
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/500/daily-stock
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/transport/minute-stock
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/transport/minute-index
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/transport/daily-stock
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/transport/daily-index
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/transport/calendar
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/400/minute-index
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/400/daily-stock
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/400/daily-index
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/400/calendar
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/400/minute-stock
+--- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret (0.02s)
+    --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/429/minute-stock (0.00s)
+    --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/429/minute-index (0.00s)
+    --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/429/daily-stock (0.00s)
+    --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/429/daily-index (0.00s)
+    --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/429/calendar (0.00s)
+    --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/500/daily-index (0.00s)
+    --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/500/calendar (0.00s)
+    --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/500/minute-stock (0.00s)
+    --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/500/minute-index (0.00s)
+    --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/500/daily-stock (0.00s)
+    --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/transport/minute-stock (0.00s)
+    --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/transport/minute-index (0.00s)
+    --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/transport/daily-stock (0.00s)
+    --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/transport/daily-index (0.00s)
+    --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/transport/calendar (0.00s)
+    --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/400/minute-index (0.00s)
+    --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/400/daily-stock (0.00s)
+    --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/400/daily-index (0.00s)
+    --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/400/calendar (0.00s)
+    --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/400/minute-stock (0.00s)
+=== RUN   TestOfficialRawPageRejectsNonStringValues
+=== RUN   TestOfficialRawPageRejectsNonStringValues/숫자_가격
+=== RUN   TestOfficialRawPageRejectsNonStringValues/거래량_없음
+=== RUN   TestOfficialRawPageRejectsNonStringValues/빈_거래량
+=== RUN   TestOfficialRawPageRejectsNonStringValues/빈_커서
+=== RUN   TestOfficialRawPageRejectsNonStringValues/result_없음
+--- PASS: TestOfficialRawPageRejectsNonStringValues (0.00s)
+    --- PASS: TestOfficialRawPageRejectsNonStringValues/숫자_가격 (0.00s)
+    --- PASS: TestOfficialRawPageRejectsNonStringValues/거래량_없음 (0.00s)
+    --- PASS: TestOfficialRawPageRejectsNonStringValues/빈_거래량 (0.00s)
+    --- PASS: TestOfficialRawPageRejectsNonStringValues/빈_커서 (0.00s)
+    --- PASS: TestOfficialRawPageRejectsNonStringValues/result_없음 (0.00s)
+=== RUN   TestOfficialOpenRefuses
+--- PASS: TestOfficialOpenRefuses (0.00s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.155s
+rc=0

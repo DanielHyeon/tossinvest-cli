@@ -1,0 +1,151 @@
+# a233 로트 3 RED — 3.10 공식 어댑터. worktree /home/daniel/tossos-work/a233-lot3 브랜치 feat/a233-lot3-official HEAD 0cb00e80f + 미커밋 스텁·시험, 2026-12-07 05:54:39 KST
+# 스텁: official.go 의 Minute·Daily·Calendar·officialOpen 은 errOfficialNotImplemented, officialDailyBars 는 nil, markethours.go 의 marketHoursBlocked 는 false
+# 명령: rtk proxy go test -count=1 -v -run '^TestOfficial(Minute|Daily|Calendar|CallCap|Errors|Open)' ./tools/a233-lane-paper-compare/...
+=== RUN   TestOfficialMinuteReachesOpenInTwoPages
+    official_test.go:283: not implemented
+--- FAIL: TestOfficialMinuteReachesOpenInTwoPages (0.00s)
+=== RUN   TestOfficialMinuteUnreachedIsUndecidable
+=== RUN   TestOfficialMinuteUnreachedIsUndecidable/쪽_상한
+    official_test.go:347: not implemented
+=== RUN   TestOfficialMinuteUnreachedIsUndecidable/빈_쪽
+    official_test.go:347: not implemented
+=== RUN   TestOfficialMinuteUnreachedIsUndecidable/이력_끝(10:00_부터만)
+    official_test.go:347: not implemented
+=== RUN   TestOfficialMinuteUnreachedIsUndecidable/개장_다음_분(09:02)부터만
+    official_test.go:347: not implemented
+=== RUN   TestOfficialMinuteUnreachedIsUndecidable/종목_같은_쪽_반복(stuck)
+    official_test.go:347: not implemented
+=== RUN   TestOfficialMinuteUnreachedIsUndecidable/종목_커서가_before_그대로(echo)
+    official_test.go:347: not implemented
+=== RUN   TestOfficialMinuteUnreachedIsUndecidable/지수_같은_쪽_반복(stuck)
+    official_test.go:347: not implemented
+=== RUN   TestOfficialMinuteUnreachedIsUndecidable/지수_커서가_before_그대로(echo)
+    official_test.go:347: not implemented
+=== RUN   TestOfficialMinuteUnreachedIsUndecidable/지수_빈_쪽
+    official_test.go:347: not implemented
+=== RUN   TestOfficialMinuteUnreachedIsUndecidable/지수_쪽_상한
+    official_test.go:347: not implemented
+--- FAIL: TestOfficialMinuteUnreachedIsUndecidable (0.01s)
+    --- FAIL: TestOfficialMinuteUnreachedIsUndecidable/쪽_상한 (0.00s)
+    --- FAIL: TestOfficialMinuteUnreachedIsUndecidable/빈_쪽 (0.00s)
+    --- FAIL: TestOfficialMinuteUnreachedIsUndecidable/이력_끝(10:00_부터만) (0.00s)
+    --- FAIL: TestOfficialMinuteUnreachedIsUndecidable/개장_다음_분(09:02)부터만 (0.00s)
+    --- FAIL: TestOfficialMinuteUnreachedIsUndecidable/종목_같은_쪽_반복(stuck) (0.00s)
+    --- FAIL: TestOfficialMinuteUnreachedIsUndecidable/종목_커서가_before_그대로(echo) (0.00s)
+    --- FAIL: TestOfficialMinuteUnreachedIsUndecidable/지수_같은_쪽_반복(stuck) (0.00s)
+    --- FAIL: TestOfficialMinuteUnreachedIsUndecidable/지수_커서가_before_그대로(echo) (0.00s)
+    --- FAIL: TestOfficialMinuteUnreachedIsUndecidable/지수_빈_쪽 (0.00s)
+    --- FAIL: TestOfficialMinuteUnreachedIsUndecidable/지수_쪽_상한 (0.00s)
+=== RUN   TestOfficialMinuteIndexPageBoundaryDuplicates
+=== RUN   TestOfficialMinuteIndexPageBoundaryDuplicates/overlap
+    official_test.go:377: not implemented
+=== RUN   TestOfficialMinuteIndexPageBoundaryDuplicates/conflict
+    official_test.go:377: not implemented
+--- FAIL: TestOfficialMinuteIndexPageBoundaryDuplicates (0.00s)
+    --- FAIL: TestOfficialMinuteIndexPageBoundaryDuplicates/overlap (0.00s)
+    --- FAIL: TestOfficialMinuteIndexPageBoundaryDuplicates/conflict (0.00s)
+=== RUN   TestOfficialMinuteUSPassesExtendedHoursThrough
+    official_test.go:405: not implemented
+--- FAIL: TestOfficialMinuteUSPassesExtendedHoursThrough (0.00s)
+=== RUN   TestOfficialMinuteZeroVolumeOpenBarCountsAsReached
+    official_test.go:433: not implemented
+--- FAIL: TestOfficialMinuteZeroVolumeOpenBarCountsAsReached (0.00s)
+=== RUN   TestOfficialDailyBackfill
+=== RUN   TestOfficialDailyBackfill/ONEQ
+    official_test.go:460: not implemented
+=== RUN   TestOfficialDailyBackfill/KOSPI
+    official_test.go:460: not implemented
+=== RUN   TestOfficialDailyBackfill/평소_1봉은_1쪽
+    official_test.go:491: 결과 = {Status: Reason: Bars:[] Pages:0 HistoryEnd:false} err=not implemented 요청 0, want ok 1봉 1요청
+=== RUN   TestOfficialDailyBackfill/쪽_상한
+    official_test.go:500: 결과 = {Status: Reason: Bars:[] Pages:0 HistoryEnd:false} err=not implemented, want undecidable/page_cap 봉 없음
+=== RUN   TestOfficialDailyBackfill/이력_끝(120봉)
+    official_test.go:509: 결과 = / end=false bars=0 요청 0 err=not implemented, want ok 이력끝 120봉 1요청
+--- FAIL: TestOfficialDailyBackfill (0.00s)
+    --- FAIL: TestOfficialDailyBackfill/ONEQ (0.00s)
+    --- FAIL: TestOfficialDailyBackfill/KOSPI (0.00s)
+    --- FAIL: TestOfficialDailyBackfill/평소_1봉은_1쪽 (0.00s)
+    --- FAIL: TestOfficialDailyBackfill/쪽_상한 (0.00s)
+    --- FAIL: TestOfficialDailyBackfill/이력_끝(120봉) (0.00s)
+=== RUN   TestOfficialDailyBarsKeepsTimestampAndClose
+    official_test.go:518: 변환 = [], want [{Timestamp:2026-12-04T00:00:00.000+09:00 Close:1.5}]
+--- FAIL: TestOfficialDailyBarsKeepsTimestampAndClose (0.00s)
+=== RUN   TestOfficialCalendar
+    official_test.go:544: not implemented
+--- FAIL: TestOfficialCalendar (0.00s)
+=== RUN   TestOfficialCallCapIsExact
+=== RUN   TestOfficialCallCapIsExact/실행_전체_상한
+    official_test.go:590: 상한 안 호출 = , /, want ok
+=== RUN   TestOfficialCallCapIsExact/쪽_사이에서_상한
+    official_test.go:610: 결과 = / bars=0 요청 0, want unconfirmed/call_cap 봉 없음 요청 1
+--- FAIL: TestOfficialCallCapIsExact (0.00s)
+    --- FAIL: TestOfficialCallCapIsExact/실행_전체_상한 (0.00s)
+    --- FAIL: TestOfficialCallCapIsExact/쪽_사이에서_상한 (0.00s)
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/400/daily-index
+    official_test.go:664: 결과 = /, want unconfirmed/official_api_400
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/400/calendar
+    official_test.go:664: 결과 = /, want unconfirmed/official_api_400
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/400/minute-stock
+    official_test.go:664: 결과 = /, want unconfirmed/official_api_400
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/400/minute-index
+    official_test.go:664: 결과 = /, want unconfirmed/official_api_400
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/400/daily-stock
+    official_test.go:664: 결과 = /, want unconfirmed/official_api_400
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/429/daily-index
+    official_test.go:664: 결과 = /, want unconfirmed/official_rate_limited
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/429/calendar
+    official_test.go:664: 결과 = /, want unconfirmed/official_rate_limited
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/429/minute-stock
+    official_test.go:664: 결과 = /, want unconfirmed/official_rate_limited
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/429/minute-index
+    official_test.go:664: 결과 = /, want unconfirmed/official_rate_limited
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/429/daily-stock
+    official_test.go:664: 결과 = /, want unconfirmed/official_rate_limited
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/500/minute-index
+    official_test.go:664: 결과 = /, want unconfirmed/official_server
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/500/daily-stock
+    official_test.go:664: 결과 = /, want unconfirmed/official_server
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/500/daily-index
+    official_test.go:664: 결과 = /, want unconfirmed/official_server
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/500/calendar
+    official_test.go:664: 결과 = /, want unconfirmed/official_server
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/500/minute-stock
+    official_test.go:664: 결과 = /, want unconfirmed/official_server
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/transport/calendar
+    official_test.go:664: 결과 = /, want unconfirmed/official_transport
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/transport/minute-stock
+    official_test.go:664: 결과 = /, want unconfirmed/official_transport
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/transport/minute-index
+    official_test.go:664: 결과 = /, want unconfirmed/official_transport
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/transport/daily-stock
+    official_test.go:664: 결과 = /, want unconfirmed/official_transport
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/transport/daily-index
+    official_test.go:664: 결과 = /, want unconfirmed/official_transport
+--- FAIL: TestOfficialErrorsCarryNoBodyURLOrSecret (0.00s)
+    --- FAIL: TestOfficialErrorsCarryNoBodyURLOrSecret/400/daily-index (0.00s)
+    --- FAIL: TestOfficialErrorsCarryNoBodyURLOrSecret/400/calendar (0.00s)
+    --- FAIL: TestOfficialErrorsCarryNoBodyURLOrSecret/400/minute-stock (0.00s)
+    --- FAIL: TestOfficialErrorsCarryNoBodyURLOrSecret/400/minute-index (0.00s)
+    --- FAIL: TestOfficialErrorsCarryNoBodyURLOrSecret/400/daily-stock (0.00s)
+    --- FAIL: TestOfficialErrorsCarryNoBodyURLOrSecret/429/daily-index (0.00s)
+    --- FAIL: TestOfficialErrorsCarryNoBodyURLOrSecret/429/calendar (0.00s)
+    --- FAIL: TestOfficialErrorsCarryNoBodyURLOrSecret/429/minute-stock (0.00s)
+    --- FAIL: TestOfficialErrorsCarryNoBodyURLOrSecret/429/minute-index (0.00s)
+    --- FAIL: TestOfficialErrorsCarryNoBodyURLOrSecret/429/daily-stock (0.00s)
+    --- FAIL: TestOfficialErrorsCarryNoBodyURLOrSecret/500/minute-index (0.00s)
+    --- FAIL: TestOfficialErrorsCarryNoBodyURLOrSecret/500/daily-stock (0.00s)
+    --- FAIL: TestOfficialErrorsCarryNoBodyURLOrSecret/500/daily-index (0.00s)
+    --- FAIL: TestOfficialErrorsCarryNoBodyURLOrSecret/500/calendar (0.00s)
+    --- FAIL: TestOfficialErrorsCarryNoBodyURLOrSecret/500/minute-stock (0.00s)
+    --- FAIL: TestOfficialErrorsCarryNoBodyURLOrSecret/transport/calendar (0.00s)
+    --- FAIL: TestOfficialErrorsCarryNoBodyURLOrSecret/transport/minute-stock (0.00s)
+    --- FAIL: TestOfficialErrorsCarryNoBodyURLOrSecret/transport/minute-index (0.00s)
+    --- FAIL: TestOfficialErrorsCarryNoBodyURLOrSecret/transport/daily-stock (0.00s)
+    --- FAIL: TestOfficialErrorsCarryNoBodyURLOrSecret/transport/daily-index (0.00s)
+=== RUN   TestOfficialOpenRefuses
+--- PASS: TestOfficialOpenRefuses (0.00s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.019s
+FAIL
+rc=1
