@@ -1,0 +1,56 @@
+# 3.4 로트 1a 재작업 GREEN — 체결 단계 한 타임라인(① 손절 → ② 매도 → ③ 매수) · 국면 축소 목표 · 데이터 결손 · 시장별 종가 출처
+# 시각: 2026-12-07T08:21:33+09:00  HEAD: f545a0aed + 미커밋 재작업(gstack 리뷰 1회차 시험 6개 추가·1개 보강 포함)
+# gofmt -l tools/a233-lane-paper-compare:
+gofmt_lines=0
+# go vet:
+vet_rc=0
+# go build -o /dev/null:
+build_rc=0
+# 명령: rtk proxy go test -count=1 -run 'TestSameBarAveragingAndStopStopWins|TestAveragingThenStopUsesNewAverage|TestLaterSellCashNotUsedForEarlierBuy|TestSameBarTakeProfitFundsBuy|TestOpenSellAndStopFirstBarStopWins|TestBuyBarNotExitJudged|TestFillPhaseIgnoresDayBar|TestSignalPhaseMakesNoTrades|TestRegimeReduceAfterReasonSells|TestUnjudgedRegimeBlocksNewOnly|TestWorsenedComparedWithLastJudged|TestCloseSourcePerMarket|TestBuyJudgedFromNextBar|TestUnjudgedNextDayAddsUseDefenseCap|TestFillMarksUseDayBeforeEvenWithValidDayBar|TestSameLabelBuysInSymbolOrder|TestNewEntryClearsOldStopRecord|TestSameLabelStopsInSymbolOrder|TestRegimeReduceEventUSCap' -v ./tools/a233-lane-paper-compare/...
+=== RUN   TestBuyJudgedFromNextBar
+--- PASS: TestBuyJudgedFromNextBar (0.02s)
+=== RUN   TestSameBarAveragingAndStopStopWins
+--- PASS: TestSameBarAveragingAndStopStopWins (0.00s)
+=== RUN   TestAveragingThenStopUsesNewAverage
+--- PASS: TestAveragingThenStopUsesNewAverage (0.01s)
+=== RUN   TestLaterSellCashNotUsedForEarlierBuy
+--- PASS: TestLaterSellCashNotUsedForEarlierBuy (0.01s)
+=== RUN   TestSameBarTakeProfitFundsBuy
+--- PASS: TestSameBarTakeProfitFundsBuy (0.01s)
+=== RUN   TestOpenSellAndStopFirstBarStopWins
+--- PASS: TestOpenSellAndStopFirstBarStopWins (0.00s)
+=== RUN   TestBuyBarNotExitJudged
+--- PASS: TestBuyBarNotExitJudged (0.00s)
+=== RUN   TestFillPhaseIgnoresDayBar
+--- PASS: TestFillPhaseIgnoresDayBar (0.04s)
+=== RUN   TestSignalPhaseMakesNoTrades
+--- PASS: TestSignalPhaseMakesNoTrades (0.03s)
+=== RUN   TestRegimeReduceAfterReasonSells
+--- PASS: TestRegimeReduceAfterReasonSells (0.00s)
+=== RUN   TestUnjudgedRegimeBlocksNewOnly
+--- PASS: TestUnjudgedRegimeBlocksNewOnly (0.00s)
+=== RUN   TestWorsenedComparedWithLastJudged
+--- PASS: TestWorsenedComparedWithLastJudged (0.00s)
+=== RUN   TestCloseSourcePerMarket
+--- PASS: TestCloseSourcePerMarket (0.00s)
+=== RUN   TestUnjudgedNextDayAddsUseDefenseCap
+--- PASS: TestUnjudgedNextDayAddsUseDefenseCap (0.01s)
+=== RUN   TestFillMarksUseDayBeforeEvenWithValidDayBar
+--- PASS: TestFillMarksUseDayBeforeEvenWithValidDayBar (0.02s)
+=== RUN   TestSameLabelBuysInSymbolOrder
+--- PASS: TestSameLabelBuysInSymbolOrder (0.01s)
+=== RUN   TestNewEntryClearsOldStopRecord
+--- PASS: TestNewEntryClearsOldStopRecord (0.01s)
+=== RUN   TestSameLabelStopsInSymbolOrder
+--- PASS: TestSameLabelStopsInSymbolOrder (0.00s)
+=== RUN   TestRegimeReduceEventUSCap
+--- PASS: TestRegimeReduceEventUSCap (0.00s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.217s
+rc=0
+# 패키지 전체: rtk proxy go test -count=1 -v ./tools/a233-lane-paper-compare/...
+rc=0
+top_pass=148 top_fail=0 sub_pass=165 sub_fail=0
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	1.140s
+# 기준(재작업 전 HEAD 17bb8b7d9): top 130 · sub 165. 차이 +18 = 새 시험 18(재작업 12 + 리뷰 6). TestEntryDayExitsOnlyForNewPositions → TestBuyJudgedFromNextBar 는 이름 바꿈.

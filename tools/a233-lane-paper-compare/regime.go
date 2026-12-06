@@ -40,13 +40,16 @@ const (
 	ReasonBelow20Above200 = "20일선 아래·200일선 위 — 중립 70%"
 	CodeBelow20Above200   = "below20_above200"
 
-	// DailyCloseSource 는 일봉 종가 출처 표지임 — KR 일봉 종가가 15:30 종가인지 NXT 마지막 체결인지 실측 중(사람 결정 7).
-	// 확정되면 이 한 자리 값만 바꿈.
-	DailyCloseSource = "종가 출처 미확정"
-
 	// regimeStaleTradingDays 는 마지막 봉이 관측일보다 이만큼(거래일) 이상 낡으면 판정 불가로 두는 문턱임(사람 결정 5).
 	regimeStaleTradingDays = 2
 )
+
+// dailyCloseSource 는 시장별 일봉 종가 출처 표지임(design D10-31). KR 은 실측으로 확정(사람 확정 2026-12-07),
+// US 는 아직 미확정이라 그 문구를 그대로 실음. 바뀌면 이 표 한 곳만 고침.
+var dailyCloseSource = map[Market]string{
+	MarketKR: "KR 종목 일봉 = NXT 08:01 시가 ~ 20:00 종가 · KOSPI 지수 일봉 = 정규장(측정 2026-12-07)",
+	MarketUS: "종가 출처 미확정",
+}
 
 // regimeCaps 는 국면별 총 노출 상한임(v4 §1: 공격 90% / 중립 70% / 방어 50%).
 var regimeCaps = map[string]string{RegimeOffense: "0.9", RegimeNeutral: "0.7", RegimeDefense: "0.5"}
@@ -153,7 +156,7 @@ func RegimeAt(m Market, bars []DailyBar, asOf string, tradingDays []string) (Reg
 	}
 	n := sort.Search(len(dc), func(i int) bool { return dc[i].date > asOf })
 	avail := dc[:n]
-	r := RegimeResult{AsOf: asOf, Bars: n, CloseSource: DailyCloseSource}
+	r := RegimeResult{AsOf: asOf, Bars: n, CloseSource: dailyCloseSource[m]}
 	if n > 0 {
 		r.LastBarDate = avail[n-1].date
 	}

@@ -22,7 +22,7 @@ func laneAScenario(t *testing.T, m Market, specs map[string][]dspec) (scenario, 
 
 func ctxFor(t *testing.T, in DayInput) *dayCtx {
 	t.Helper()
-	c, _, err := newDayCtx(in, RegimeResult{})
+	c, err := newDayCtx(in, RegimeResult{})
 	if err != nil {
 		t.Fatalf("newDayCtx: %v", err)
 	}
@@ -91,7 +91,7 @@ func TestLaneAPriceRules(t *testing.T) {
 		if s.Total != nil {
 			total = *s.Total
 		}
-		if s.Reason != c.reason || s.Pass != (c.reason == "") || s.Entry != c.entry || total != c.total || s.CloseSource != DailyCloseSource {
+		if s.Reason != c.reason || s.Pass != (c.reason == "") || s.Entry != c.entry || total != c.total || s.CloseSource != dailyCloseSource[MarketKR] {
 			t.Errorf("%s: signal = {pass %v reason %q entry %q total %d src %q}, want {reason %q entry %q total %d}",
 				c.sym, s.Pass, s.Reason, s.Entry, total, s.CloseSource, c.reason, c.entry, c.total)
 		}

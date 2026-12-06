@@ -8,7 +8,7 @@ import (
 	"time"
 )
 
-// account_day_test.go 는 하루 전진(청산 단계·진입·신호 단계)의 통합 시험임. 입력은 전부 코드로 만듦(외부 호출 없음).
+// account_day_test.go 는 하루 전진(체결 단계·신호 단계)의 통합 시험임. 입력은 전부 코드로 만듦(외부 호출 없음).
 
 // world 는 한 시장 여러 날 시나리오임. 신호일 days[299], 체결일 days[300], 둘째 날 days[301].
 type world struct {
@@ -122,7 +122,7 @@ func eventsOf(logs []DayLog, kind string) []Event {
 	return out
 }
 
-// TestDayPhaseOrder 는 단계 순서 강제를 고정함(사람 결정 2a): 청산 단계 없이 진입·신호 단계 거부, 같은 날·지난 날 재실행 거부,
+// TestDayPhaseOrder 는 단계 순서 강제를 고정함(사람 결정 2a): 체결 단계 없이 신호 단계 거부, 같은 날·지난 날 재실행 거부,
 // 다른 날 진입 단계 거부, US 에 레인 B 후보가 오면 거부.
 func TestDayPhaseOrder(t *testing.T) {
 	w := krWorld(t, dspec{"1050", "1060", "990", "1050", "1000"})
@@ -130,33 +130,33 @@ func TestDayPhaseOrder(t *testing.T) {
 	in := func(i int) DayInput { return w.sc.input(d[i], w.candA, w.candB) }
 	f := w.fills(t, d[299], false)
 	l := NewLedger()
-	if _, _, err := EntryPhase(l, in(299), f); err == nil || !strings.Contains(err.Error(), "needs its exit phase first") {
-		t.Errorf("entry phase without exit phase: err = %v", err)
+	if _, _, err := SignalPhase(l, in(299)); err == nil || !strings.Contains(err.Error(), "needs its fill phase first") {
+		t.Errorf("signal phase without fill phase: err = %v", err)
 	}
-	mid, _, err := ExitPhase(l, in(299), f)
+	mid, _, err := FillPhase(l, in(299), f)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if mid.Progress[MarketKR].Stage != StageExits {
+	if mid.Progress[MarketKR].Stage != StageFills {
 		t.Errorf("progress after exits = %+v", mid.Progress[MarketKR])
 	}
-	if _, _, err := ExitPhase(mid, in(299), f); err == nil {
-		t.Errorf("exit phase twice accepted")
+	if _, _, err := FillPhase(mid, in(299), f); err == nil {
+		t.Errorf("fill phase twice accepted")
 	}
-	if _, _, err := EntryPhase(mid, in(300), f); err == nil {
-		t.Errorf("entry phase for another day accepted")
+	if _, _, err := SignalPhase(mid, in(300)); err == nil {
+		t.Errorf("signal phase for another day accepted")
 	}
-	done, _, err := EntryPhase(mid, in(299), f)
+	done, _, err := SignalPhase(mid, in(299))
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, i := range []int{299, 298} {
-		if _, _, err := ExitPhase(done, in(i), f); err == nil {
-			t.Errorf("exit phase for %s after done %s accepted", d[i], d[299])
+		if _, _, err := FillPhase(done, in(i), f); err == nil {
+			t.Errorf("fill phase for %s after done %s accepted", d[i], d[299])
 		}
 	}
-	if _, _, err := EntryPhase(done, in(299), f); err == nil {
-		t.Errorf("entry phase rerun accepted")
+	if _, _, err := SignalPhase(done, in(299)); err == nil {
+		t.Errorf("signal phase rerun accepted")
 	}
 	// 실패한 호출은 입력 장부를 바꾸지 않음(복사본에서 계산).
 	if jsonOf(t, l) != jsonOf(t, NewLedger()) {
@@ -280,7 +280,7 @@ func TestExitPhaseDayTwo(t *testing.T) {
 			stocks["P"] = newestFirst(c.bars)
 		}
 		in := DayInput{Market: MarketKR, Date: day, TradingDays: []string{prev, day}, Dividends: []DividendInput{{Symbol: "P", ExDate: day, PerShare: sPtr("10")}}}
-		l, log, err := ExitPhase(start(), in, fillsFor(MarketKR, day, nil, stocks))
+		l, log, err := FillPhase(start(), in, fillsFor(MarketKR, day, nil, stocks))
 		if err != nil {
 			t.Fatalf("%s: %v", c.name, err)
 		}
@@ -301,7 +301,7 @@ func TestExitPhaseDayTwo(t *testing.T) {
 		if c.event == "" && len(log.Events) != 1 {
 			t.Errorf("%s: events = %+v, want dividend only", c.name, log.Events)
 		}
-		if l.Progress[MarketKR].Stage != StageExits || l.Progress[MarketKR].Date != day {
+		if l.Progress[MarketKR].Stage != StageFills || l.Progress[MarketKR].Date != day {
 			t.Errorf("%s: progress = %+v", c.name, l.Progress[MarketKR])
 		}
 	}
@@ -381,7 +381,7 @@ func TestPlaceBuyReducesOrHolds(t *testing.T) {
 	a.Positions = []Position{{Market: MarketKR, Symbol: "X", Sector: "C26", Qty: "1000", AvgPrice: "1000.0000", Invested: "1000000", LastBuyPrice: "1000", LastBuyQty: "1000"}}
 	o := Order{Market: MarketKR, Symbol: "S", Sector: "C26", Side: SideBuy, Kind: OrderEntry, Budget: "800000", New: true, Tranche: 1, High52: "1272", SignalDate: "2026-02-24"}
 	log := DayLog{Trades: map[string][]Trade{}}
-	if err := a.placeBuy(c, o, Outcome{Status: StatusFilled, Label: "09:35", Price: "1270"}, ratio("1"), marks, RegimeResult{Regime: RegimeOffense}, stubFills{}, &log); err != nil {
+	if _, err := a.placeBuy(c, o, Outcome{Status: StatusFilled, Label: "09:35", Price: "1270"}, ratio("1"), marks, RegimeResult{Regime: RegimeOffense}, &log); err != nil {
 		t.Fatal(err)
 	}
 	if ts := log.Trades[AccountA]; len(ts) != 1 || ts[0].Qty != "157" {
@@ -396,7 +396,7 @@ func TestPlaceBuyReducesOrHolds(t *testing.T) {
 	b.Positions = []Position{{Market: MarketKR, Symbol: "S", Sector: "C26", Qty: "1000", AvgPrice: "1000.0000", Invested: "1000000", LastBuyPrice: "1000", LastBuyQty: "291", Legs: 1, LastLegPrice: "1000", LastLegDate: "2026-02-20"}}
 	avg := Order{Market: MarketKR, Symbol: "S", Sector: "C26", Side: SideBuy, Kind: OrderLimit, Qty: "300", Limit: "990", AveragingTranche: 1, SignalDate: "2026-02-24"}
 	log = DayLog{Trades: map[string][]Trade{}}
-	if err := b.placeBuy(c, avg, Outcome{Status: StatusFilled, Label: "10:00", Price: "990"}, ratio("1"), marks, RegimeResult{Regime: RegimeOffense}, stubFills{}, &log); err != nil {
+	if _, err := b.placeBuy(c, avg, Outcome{Status: StatusFilled, Label: "10:00", Price: "990"}, ratio("1"), marks, RegimeResult{Regime: RegimeOffense}, &log); err != nil {
 		t.Fatal(err)
 	}
 	if len(log.Trades[AccountB]) != 0 || b.Cash[MarketKR] != "2000000" || b.Positions[0].Tranches != 0 {
@@ -491,13 +491,18 @@ func TestBAndNoAvgByteIdentical(t *testing.T) {
 	}
 
 	// 체결일 종가 1000 ≤ 1029 × 0.98 → B 만 물타기 300주(291 × 1.03 올림) 지정가 990, 둘째 날 10:30 저가 985 에 체결.
+	// 한 타임라인이라 물타기 뒤 B 는 새 평단 1009.2030 의 +3% 단계(1040)를 다음 봉 10:31 에 닿고,
+	// B-noavg 는 옛 평단 1029 의 +3% 단계(1060)를 11:00 에 닿음(사람 결정 2026-12-07 셋째: 물타기 뒤 판정은 새 평단).
 	_, logs = krWorld(t, dspec{"1050", "1060", "990", "1000", "1000"}).run(t, 299, 301, false)
 	b, n = tradesOf(logs, AccountB), tradesOf(logs, AccountBNoAvg)
-	if len(b) != 3 || b[2].AveragingTranche != 1 || b[2].Qty != "300" || b[2].Price != "990" || b[2].Leg != 0 {
+	if len(b) != 3 || b[1].AveragingTranche != 1 || b[1].Qty != "300" || b[1].Price != "990" || b[1].Leg != 0 {
 		t.Errorf("B trades with averaging = %+v", b)
 	}
-	if len(n) != 2 || jsonOf(t, b[:2]) != jsonOf(t, n) {
-		t.Errorf("B-noavg trades = %+v, want B's first two", n)
+	if !eqSold(soldOf(b[2:]), []sold{{TradeTakeProfit, "10:31", "1040", "85"}}) {
+		t.Errorf("B after averaging = %+v, want the 10:31 step 1 at the new average", soldOf(b[2:]))
+	}
+	if !eqSold(soldOf(n), want) || jsonOf(t, b[:1]) != jsonOf(t, n[:1]) {
+		t.Errorf("B-noavg trades = %+v, want B's leg then the 11:00 step 1 at the old average", n)
 	}
 }
 
@@ -523,41 +528,40 @@ func TestExtendedHoursLedgerIdentical(t *testing.T) {
 	}
 }
 
-// TestEntryDayExitsOnlyForNewPositions 는 진입·신호 단계의 진입일 청산이 신규 진입분에만 돎을 고정함(사람 결정 2a).
-// 기존 보유분 추가(레그·물타기·A 차수)는 그날 청산을 청산 단계가 이미 쟀으므로 같은 분봉을 다시 판정하지 않음.
-func TestEntryDayExitsOnlyForNewPositions(t *testing.T) {
-	day := "2026-02-25"
-	c := &dayCtx{in: DayInput{Market: MarketKR, Date: day}}
-	crash := mkBars(t, MarketKR, day, [][6]string{{"10:30", "800", "800", "700", "750", "100"}}) // 어떤 손절가보다도 아래
-	marks := map[string]*big.Rat{"S": ratio("1000")}
+// TestBuyJudgedFromNextBar 는 매수 뒤 청산 판정 시점을 고정함(사람 결정 2026-12-07 셋째, design D4):
+// 신규 진입·레그 추가·물타기 모두 매수한 봉에서는 그 매수분을 재지 않고, 다음 체결 봉부터 포지션 전체를 새 평단으로 잼.
+// (옛 규칙 「기존 보유분 추가는 진입일 청산을 다시 판정하지 않음」은 한 타임라인으로 바뀌며 없어짐.)
+func TestBuyJudgedFromNextBar(t *testing.T) {
 	cases := []struct {
 		name  string
 		pos   bool
 		order Order
-		kinds []string
 	}{
-		{"new leg 1 is exit-judged", false, Order{Kind: OrderLimit, Budget: "300000", Limit: "1000", New: true, Leg: 1}, []string{TradeLimit, TradeStop}},
-		{"leg 2 add is not re-judged", true, Order{Kind: OrderLimit, Budget: "300000", Limit: "1000", Leg: 2}, []string{TradeLimit}},
-		{"averaging add is not re-judged", true, Order{Kind: OrderLimit, Qty: "100", Limit: "1000", AveragingTranche: 1}, []string{TradeLimit}},
+		{"new leg 1", false, Order{Kind: OrderLimit, Budget: "300000", Limit: "1000", New: true, Leg: 1}},
+		{"leg 2 add", true, Order{Kind: OrderLimit, Budget: "300000", Limit: "1000", Leg: 2}},
+		{"averaging add", true, Order{Kind: OrderLimit, Qty: "100", Limit: "1000", AveragingTranche: 1}},
 	}
 	for _, cs := range cases {
-		a := NewLedger().Accounts[1]
+		b := newFillBench(t)
+		// 기본 1010(+3% 단계 1030 아래) · 10:00 저가 995 → 지정가 1000 체결 · 10:30 시가 800 → 손절가 850 아래라 시가 800 에 전량.
+		b.stock("S", "1000", "1010", map[string]Bar{
+			"10:00": {Open: "1005", High: "1010", Low: "995", Close: "1000", Volume: "100"},
+			"10:30": {Open: "800", High: "800", Low: "700", Close: "750", Volume: "100"},
+		})
+		acc := &b.l.Accounts[1]
 		if cs.pos {
-			a.Positions = []Position{{Market: MarketKR, Symbol: "S", Sector: "C26", Qty: "100", AvgPrice: "1000.0000", Invested: "100000",
-				LastBuyPrice: "1000", LastBuyQty: "100", Legs: 1, LastLegPrice: "1000", LastLegDate: "2026-02-18"}}
+			acc.Positions = []Position{bPosition("S", "100", "1000.0000")}
 		}
 		o := cs.order
-		o.Market, o.Symbol, o.Sector, o.Side, o.SignalDate = MarketKR, "S", "C26", SideBuy, "2026-02-24"
-		log := DayLog{Trades: map[string][]Trade{}}
-		if err := a.placeBuy(c, o, Outcome{Status: StatusFilled, Label: "10:00", Price: "1000"}, ratio("1"), marks, RegimeResult{Regime: RegimeOffense}, stubFills{bars: crash}, &log); err != nil {
-			t.Fatal(err)
-		}
-		var kinds []string
+		o.Market, o.Symbol, o.Sector, o.Side, o.SignalDate = MarketKR, "S", "C26", SideBuy, b.days[0]
+		acc.Orders = []Order{o}
+		_, log := b.run()
+		var got []string
 		for _, tr := range log.Trades[AccountB] {
-			kinds = append(kinds, tr.Kind)
+			got = append(got, tr.Label+" "+tr.Kind)
 		}
-		if jsonOf(t, kinds) != jsonOf(t, cs.kinds) {
-			t.Errorf("%s: trades %v, want %v", cs.name, kinds, cs.kinds)
+		if strings.Join(got, ",") != "10:00 limit,10:30 stop" {
+			t.Errorf("%s: trades %v, want the 10:00 buy then the 10:30 stop", cs.name, got)
 		}
 	}
 }
@@ -596,16 +600,16 @@ func TestDayInputGuards(t *testing.T) {
 		{"duplicate dividend", dupDiv, w.fills(t, d[300], false), "duplicate day input dividend P"},
 	}
 	for _, c := range cases {
-		if _, _, err := ExitPhase(done, c.in, c.f); err == nil || !strings.Contains(err.Error(), c.want) {
+		if _, _, err := FillPhase(done, c.in, c.f); err == nil || !strings.Contains(err.Error(), c.want) {
 			t.Errorf("%s: err = %v, want %q", c.name, err, c.want)
 		}
 	}
-	// 후보 중복은 진입·신호 단계만 거절함 — 청산 단계(그날 손절)는 그 입력 때문에 멈추지 않음.
-	exited, _, err := ExitPhase(done, dupA, w.fills(t, d[300], false))
+	// 후보 중복은 신호 단계만 거절함 — 체결 단계(그날 손절)는 그 입력 때문에 멈추지 않음.
+	exited, _, err := FillPhase(done, dupA, w.fills(t, d[300], false))
 	if err != nil {
-		t.Fatalf("exit phase stopped by an entry-only duplicate: %v", err)
+		t.Fatalf("fill phase stopped by a signal-only duplicate: %v", err)
 	}
-	if _, _, err := EntryPhase(exited, dupA, w.fills(t, d[300], false)); err == nil || !strings.Contains(err.Error(), "duplicate day input candidate A P") {
+	if _, _, err := SignalPhase(exited, dupA); err == nil || !strings.Contains(err.Error(), "duplicate day input candidate A P") {
 		t.Errorf("duplicate candidate: err = %v", err)
 	}
 	// 0 가격 봉: 분봉은 보유 종목 청산에서, 일봉은 신호 단계에서 오류(나눗셈 panic 아님).
@@ -615,16 +619,16 @@ func TestDayInputGuards(t *testing.T) {
 	}
 	zero := w.fills(t, d[301], false)
 	zero.Stocks["P"] = minuteDay(t, MarketKR, d[301], "1270", map[string]Bar{"10:00": {Open: "1270", High: "1270", Low: "0", Close: "1270", Volume: "100"}})
-	if _, _, err := ExitPhase(held, in(301), zero); err == nil || !strings.Contains(err.Error(), "price must be positive") {
+	if _, _, err := FillPhase(held, in(301), zero); err == nil || !strings.Contains(err.Error(), "price must be positive") {
 		t.Errorf("zero minute price: err = %v", err)
 	}
-	mid, _, err := ExitPhase(held, in(301), w.fills(t, d[301], false))
+	mid, _, err := FillPhase(held, in(301), w.fills(t, d[301], false))
 	if err != nil {
 		t.Fatal(err)
 	}
 	bad := in(301)
 	bad.Daily = map[string][]DailyBar{"P": dailyFor(t, MarketKR, d[:1], []dspec{{"0", "1", "0", "0", "1"}})}
-	if _, _, err := EntryPhase(mid, bad, w.fills(t, d[301], false)); err == nil || !strings.Contains(err.Error(), "price must be positive") {
+	if _, _, err := SignalPhase(mid, bad); err == nil || !strings.Contains(err.Error(), "price must be positive") {
 		t.Errorf("zero daily price: err = %v", err)
 	}
 }
@@ -718,7 +722,7 @@ func TestReentryWait(t *testing.T) {
 	}
 }
 
-// TestPendingAddAfterStopIsDropped 는 청산 단계에서 손절로 닫힌 종목의 추가 매수(레그 2)가 그날 체결되지 않고
+// TestPendingAddAfterStopIsDropped 는 체결 단계에서 손절로 닫힌 종목의 추가 매수(레그 2)가 그날 체결되지 않고
 // position_closed 로 남음을 고정함(닫힌 포지션을 추가분으로 다시 여는 것을 막음).
 func TestPendingAddAfterStopIsDropped(t *testing.T) {
 	w := krWorld(t, dspec{"1050", "1060", "990", "1050", "1000"})
@@ -789,7 +793,7 @@ func TestWorsenedComparesWithPreviousRegime(t *testing.T) {
 	}
 	for _, cs := range cases {
 		sc := scenario{m: MarketKR, days: days, index: dailyFor(t, MarketKR, days, cs.index), daily: daily}
-		c, _, err := newDayCtx(sc.input(days[299], nil, []CandidateB{candB("N", "0.9")}), RegimeResult{Regime: cs.prev})
+		c, err := newDayCtx(sc.input(days[299], nil, []CandidateB{candB("N", "0.9")}), RegimeResult{Regime: cs.prev})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -861,7 +865,7 @@ func TestPlaceBuyHoldReasons(t *testing.T) {
 		}
 		avg := Order{Market: MarketKR, Symbol: "S", Sector: "C26", Side: SideBuy, Kind: OrderLimit, Qty: "500", Limit: "595", AveragingTranche: 1, SignalDate: "2026-02-24"}
 		log := DayLog{Trades: map[string][]Trade{}}
-		if err := b.placeBuy(c, avg, Outcome{Status: StatusFilled, Label: "10:00", Price: "595"}, ratio("1"), marks, offense, stubFills{}, &log); err != nil {
+		if _, err := b.placeBuy(c, avg, Outcome{Status: StatusFilled, Label: "10:00", Price: "595"}, ratio("1"), marks, offense, &log); err != nil {
 			t.Fatal(err)
 		}
 		if len(log.Trades[AccountB]) != 0 || b.Cash[MarketKR] != "500000" || b.Positions[0].Tranches != 0 {
@@ -874,7 +878,7 @@ func TestPlaceBuyHoldReasons(t *testing.T) {
 		a := NewLedger().Accounts[0]
 		a.Positions = []Position{{Market: MarketKR, Symbol: "X", Sector: "C27", Qty: "10", AvgPrice: "1000.0000", Invested: "10000", LastBuyPrice: "1000", LastBuyQty: "10", Tranche: 1}}
 		log := DayLog{Trades: map[string][]Trade{}}
-		if err := a.placeBuy(c, entry, filled, ratio("1"), map[string]*big.Rat{}, offense, stubFills{}, &log); err != nil {
+		if _, err := a.placeBuy(c, entry, filled, ratio("1"), map[string]*big.Rat{}, offense, &log); err != nil {
 			t.Fatal(err)
 		}
 		if len(log.Trades[AccountA]) != 0 || a.HoldCounts["KR:equity_unavailable"] != 1 {
@@ -888,7 +892,7 @@ func TestPlaceBuyHoldReasons(t *testing.T) {
 		a := NewLedger().Accounts[0]
 		a.Cash[MarketKR] = "100"
 		log := DayLog{Trades: map[string][]Trade{}}
-		if err := a.placeBuy(c, entry, filled, ratio("1"), map[string]*big.Rat{}, offense, stubFills{}, &log); err != nil {
+		if _, err := a.placeBuy(c, entry, filled, ratio("1"), map[string]*big.Rat{}, offense, &log); err != nil {
 			t.Fatal(err)
 		}
 		if len(log.Trades[AccountA]) != 0 || len(a.Positions) != 0 || a.Cash[MarketKR] != "100" {
@@ -898,9 +902,12 @@ func TestPlaceBuyHoldReasons(t *testing.T) {
 	})
 
 	t.Run("entry day exit unavailable", func(t *testing.T) {
+		// 진입은 체결됐지만 그 종목 분봉 조회가 판정 불가 → 진입 뒤 청산 판정 불가(exit_unavailable)를 남김.
 		a := NewLedger().Accounts[0]
+		a.Orders = []Order{entry}
 		log := DayLog{Trades: map[string][]Trade{}}
-		if err := a.placeBuy(c, entry, filled, ratio("1"), map[string]*big.Rat{}, offense, stubFills{why: ReasonMinuteUnavailable}, &log); err != nil {
+		fills := stubFills{entry: filled, open: Outcome{Status: StatusOK, Price: "1270"}, why: ReasonMinuteUnavailable}
+		if err := a.fillDay(c, fills, map[string]*big.Rat{}, offense, GapResult{Status: StatusOK, Open: "2500", Current: "2500"}, &log); err != nil {
 			t.Fatal(err)
 		}
 		if ts := log.Trades[AccountA]; len(ts) != 1 || ts[0].Kind != TradeEntry {
@@ -980,14 +987,20 @@ func TestDailyDefectScope(t *testing.T) {
 		l    Ledger
 		day  int
 	}{{"pending order", pending, 300}, {"held", held, 301}} {
-		in := with(cs.day, "P", broken)
 		f := w.fills(t, d[cs.day], false)
-		mid, _, err := ExitPhase(cs.l, in, f)
-		if err != nil {
-			t.Fatal(err)
+		// D−1 이하 결함: 체결 단계가 평가 가격을 만들 때 하드 오류.
+		if _, _, err := FillPhase(cs.l, with(cs.day, "P", broken), f); err == nil || !strings.Contains(err.Error(), "daily P") {
+			t.Errorf("%s: fill phase P defect err = %v, want hard error", cs.name, err)
 		}
-		if _, _, err := EntryPhase(mid, in, f); err == nil || !strings.Contains(err.Error(), "daily P") {
-			t.Errorf("%s: P defect err = %v, want hard error", cs.name, err)
+		// D 봉만 결함: 체결 단계는 D 봉을 안 쓰므로 통과하고, 신호 단계가 하드 오류.
+		dBad := append(append([]DailyBar{}, w.sc.daily["P"][:cs.day]...), dailyFor(t, MarketKR, d[cs.day:cs.day+1], []dspec{{"0", "1", "0", "0", "1"}})...)
+		in := with(cs.day, "P", dBad)
+		mid, _, err := FillPhase(cs.l, in, f)
+		if err != nil {
+			t.Fatalf("%s: D-bar-only defect stopped the fill phase: %v", cs.name, err)
+		}
+		if _, _, err := SignalPhase(mid, in); err == nil || !strings.Contains(err.Error(), "daily P") {
+			t.Errorf("%s: signal phase P defect err = %v, want hard error", cs.name, err)
 		}
 	}
 }

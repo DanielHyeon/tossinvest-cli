@@ -1,0 +1,50 @@
+# 3.4 로트 1a 재작업(체결 단계 시간 순서 · 국면 축소 목표 · 데이터 결손 · 종가 출처) RED — 시험 먼저
+# 시각: 2026-12-07T07:58:35+09:00  HEAD: f545a0aed + 미커밋 1단계(이름 바꿈: FillPhase/SignalPhase — 체결 순서는 옛 「청산 전부 뒤 매수」 그대로)
+# 명령: rtk proxy go test -count=1 -run 'TestSameBarAveragingAndStopStopWins|TestAveragingThenStopUsesNewAverage|TestLaterSellCashNotUsedForEarlierBuy|TestSameBarTakeProfitFundsBuy|TestOpenSellAndStopFirstBarStopWins|TestBuyBarNotExitJudged|TestFillPhaseIgnoresDayBar|TestSignalPhaseMakesNoTrades|TestRegimeReduceAfterReasonSells|TestUnjudgedRegimeBlocksNewOnly|TestWorsenedComparedWithLastJudged|TestCloseSourcePerMarket' -v ./tools/a233-lane-paper-compare/...
+=== RUN   TestSameBarAveragingAndStopStopWins
+--- PASS: TestSameBarAveragingAndStopStopWins (0.00s)
+=== RUN   TestAveragingThenStopUsesNewAverage
+    account_fill_test.go:99: B trades = [13:00 stop 100@850], want only the 10:00 averaging fill (no stop at 13:00)
+    account_fill_test.go:103: position = [], want 200 @950
+--- FAIL: TestAveragingThenStopUsesNewAverage (0.00s)
+=== RUN   TestLaterSellCashNotUsedForEarlierBuy
+    account_fill_test.go:137: A trades with the later sale = [11:00 take_profit 500@2200 09:35 entry 629@1270], want the 11:00 take profit after the entry
+--- FAIL: TestLaterSellCashNotUsedForEarlierBuy (0.02s)
+=== RUN   TestSameBarTakeProfitFundsBuy
+--- PASS: TestSameBarTakeProfitFundsBuy (0.02s)
+=== RUN   TestOpenSellAndStopFirstBarStopWins
+    account_fill_test.go:171: A trades = [09:01 open_sell 100@900], want the 09:01 stop at 880 only
+--- FAIL: TestOpenSellAndStopFirstBarStopWins (0.00s)
+=== RUN   TestBuyBarNotExitJudged
+--- PASS: TestBuyBarNotExitJudged (0.01s)
+=== RUN   TestFillPhaseIgnoresDayBar
+--- PASS: TestFillPhaseIgnoresDayBar (0.04s)
+=== RUN   TestSignalPhaseMakesNoTrades
+--- PASS: TestSignalPhaseMakesNoTrades (0.04s)
+=== RUN   TestRegimeReduceAfterReasonSells
+    account_fill_test.go:304: reason sells enough: regime_reduce events [], want one offense→defense "cap=0.50 exposure=1450000 reason_sells=900000 reduce=0"
+    account_fill_test.go:304: reduce only the shortfall: regime_reduce events [], want one offense→defense "cap=0.50 exposure=1920000 reason_sells=270000 reduce=640200"
+--- FAIL: TestRegimeReduceAfterReasonSells (0.00s)
+=== RUN   TestUnjudgedRegimeBlocksNewOnly
+    account_fill_test.go:341: A new entry on an unjudged day: orders [{Market:KR Symbol:P Sector:C26 Side:buy Kind:entry Budget:800000 Qty: Limit: New:true Leg:0 AveragingTranche:0 Tranche:1 Inverse:false High52:1272 Reason: SignalDate:2026-02-24}] events []
+    account_fill_test.go:351: B orders [{Market:KR Symbol:L Sector:C26 Side:buy Kind:limit Budget:310500 Qty: Limit:1029 New:false Leg:2 AveragingTranche:0 Tranche:0 Inverse:false High52: Reason: SignalDate:2026-02-24} {Market:KR Symbol:N Sector:C26 Side:buy Kind:limit Budget:310500 Qty: Limit:1029 New:true Leg:1 AveragingTranche:0 Tranche:0 Inverse:false High52: Reason: SignalDate:2026-02-24}], want only the L leg 2 add
+    account_fill_test.go:354: B events [], want N not_held regime_unavailable
+--- FAIL: TestUnjudgedRegimeBlocksNewOnly (0.00s)
+=== RUN   TestWorsenedComparedWithLastJudged
+    account_fill_test.go:389: 2025-12-30: regime_reduce "" (want "offense→defense"), last judged "defense" (want "defense"), regime {AsOf:2025-12-30 Regime:defense Reason: Code: Bars:260 LastBarDate:2025-12-30 CloseSource:종가 출처 미확정}
+--- FAIL: TestWorsenedComparedWithLastJudged (0.00s)
+=== RUN   TestCloseSourcePerMarket
+    account_fill_test.go:406: KR regime close source = "종가 출처 미확정", want "KR 종목 일봉 = NXT 08:01 시가 ~ 20:00 종가 · KOSPI 지수 일봉 = 정규장(측정 2026-12-07)"
+    account_fill_test.go:409: KR lane A signal close source = "종가 출처 미확정", want "KR 종목 일봉 = NXT 08:01 시가 ~ 20:00 종가 · KOSPI 지수 일봉 = 정규장(측정 2026-12-07)"
+    account_fill_test.go:415: lane B signal close source = "종가 출처 미확정"
+--- FAIL: TestCloseSourcePerMarket (0.00s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.154s
+FAIL
+rc=1
+# 주석(RED 뒤 추가): 7 FAIL · 5 PASS. RED 시점에 이미 통과한 5개의 이유 —
+#  - SameBarAveragingAndStopStopWins · SameBarTakeProfitFundsBuy · BuyBarNotExitJudged: 옛 「청산 전부 → 매수」 순서도 같은 봉 손절·익절을
+#    매수 앞에 두고, 진입일 청산이 체결 이름표 뒤 봉만 봤으므로 같은 결과. 시간 순서가 갈리는 사례(뒤 봉 매도 · 물타기 뒤 새 평단 · 첫 봉 시가 매도 대 손절)는 FAIL 셋이 잼.
+#  - FillPhaseIgnoresDayBar: 1단계(이름 바꿈)에서 fillMarks 가 D 일봉을 버리도록 이미 옮김.
+#  - SignalPhaseMakesNoTrades: 1단계에서 진입 체결을 FillPhase 로 옮겨 이미 성립.
+#  둘(1단계 산출물)의 반증은 변이 원장(mxF*)이 맡음.

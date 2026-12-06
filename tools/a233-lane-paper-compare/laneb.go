@@ -95,7 +95,7 @@ func weeklyBottom(s []dayBar) bool {
 func evalLaneB(c *dayCtx) []CandidateSignal {
 	out := make([]CandidateSignal, 0, len(c.in.CandidatesB))
 	for _, cand := range c.in.CandidatesB {
-		sig := CandidateSignal{Lane: "B", Symbol: cand.Symbol, CloseSource: DailyCloseSource}
+		sig := CandidateSignal{Lane: "B", Symbol: cand.Symbol, CloseSource: dailyCloseSource[c.in.Market]}
 		sig.Reason = laneBCheck(c, cand, &sig)
 		sig.Pass = sig.Reason == ""
 		out = append(out, sig)
@@ -182,6 +182,10 @@ func (a *Account) laneBSignals(c *dayCtx, sigs []CandidateSignal, log *DayLog) e
 	newCount := 0
 	for _, sig := range sortedB(sigs) {
 		if _, held := a.position(m, sig.Symbol); held || !sig.Pass {
+			continue
+		}
+		if c.unjudged {
+			log.event(a, m, sig.Symbol, EventNotHeld, "regime_unavailable", "") // 데이터 결손 국면: 새 포지션 주문 없음
 			continue
 		}
 		if c.worsened {

@@ -257,6 +257,30 @@ func eqSold(a, b []sold) bool {
 	return true
 }
 
+// exitOverBars 는 시험용으로 한 종목의 체결 분봉을 시간 순서로 돌며 손절 → 익절을 잼(fillDay 의 ①·② 순서와 같음, 시가 매도 없음).
+// 손절이 나면 그 봉에서 멈춤.
+func (a *Account) exitOverBars(m Market, symbol string, bars []minuteBar, date string) ([]Trade, error) {
+	var out []Trade
+	for _, bar := range bars {
+		t, hit, err := a.stopAt(m, symbol, bar, date)
+		if err != nil {
+			return out, err
+		}
+		if hit {
+			return append(out, t), nil
+		}
+		ts, err := a.takeProfitAt(m, symbol, bar)
+		if err != nil {
+			return out, err
+		}
+		out = append(out, ts...)
+		if _, ok := a.position(m, symbol); !ok {
+			return out, nil
+		}
+	}
+	return out, nil
+}
+
 // TestExitOverBarsLaneA 는 레인 A 장중 청산을 분봉 시간 순서로 고정함(사람 결정 1a): -12% 손절 전량,
 // 체결가 min(손절가, 그 분봉 시가), 목표가 1/2 익절, 같은 분봉에 둘 다 닿으면 손절 먼저, 0거래량 봉은 체결 없음.
 // 평단 1000, 10주, 손절가 880, 목표가 1200.

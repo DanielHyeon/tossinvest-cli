@@ -69,3 +69,19 @@
 
 RED `../tdd/3.4-red-lot1a-review3.txt` → GREEN `../tdd/3.4-green-lot1a-review3.txt`. 일봉 결함 범위(TestDailyDefectScope)만 RED 가 실제로 실패했고,
 국면 비교·미시험 분기 넷의 시험은 이미 있는 코드의 공백을 메우는 시험이라 구현 전에도 통과함 — 그 증거는 mx34~38 임.
+
+## 재작업(사람 결정 2026-12-07 셋째 — 체결 단계 한 타임라인 · 국면 축소 목표 · 데이터 결손 · 시장별 종가 출처)
+
+하네스 `lot1a-fillphase-mutate.py`(옛 LIST 를 그대로 읽고 옮겨진 원문만 다시 심음 + mxF01~F17), 출력 `lot1a-fillphase-mutations-output.txt`.
+무변이 대조군 전·후 GREEN, 변이마다 원본 sha256 복원 확인. 결과: **CAUGHT 65 · INVALID 0 · SURVIVED 0 · RETIRED 1**
+(첫 판 57 + gstack 리뷰 1회차 Testing 전문가가 찾은 생존 변이 8개(mxF18~F25)를 시험 6개 추가·1개 보강 뒤 다시 잼).
+
+- 다시 심음(뜻 같음, 원문만 이동): mx06·07·08(stopAt/takeProfitAt 로 분리), mx09·32·38(fillDay), mx17(StageFills), mx29, mx34(lastJudged).
+- mx40 첫 판 INVALID(newDayCtx 반환값이 둘로 줄어 옛 치환이 빌드 실패) → 두 값 반환으로 다시 심어 CAUGHT.
+- mx13 은퇴: 「기존 보유분 추가는 진입일 청산을 재판정하지 않음」은 한 타임라인에서 개념이 없어짐(추가분도 다음 봉부터 새 평단으로 잼).
+  그 자리는 mxF05(매수 봉 즉시 판정)와 `TestBuyJudgedFromNextBar`(옛 `TestEntryDayExitsOnlyForNewPositions` 를 새 계약으로 다시 씀)가 잼.
+- 약한 곳(잡히긴 함): mxF14(체결 단계가 D 일봉으로 평가)는 `TestDailyDefectScope` 만 잡고 `TestFillPhaseIgnoresDayBar` 는 못 잡음 —
+  그 시험의 장면에서 D 종가가 상한을 바꾸지 않음. mxF17(물타기 뒤 손절 건너뜀)은 `TestBuyJudgedFromNextBar` 만 잡음.
+- 리뷰 1회차 생존 변이 → 시험: mxF18·F20(판정 불가일 하루 끝 Regime 이 방어) → `TestWorsenedComparedWithLastJudged` 에 Regime 단언 추가,
+  mxF19(체결 상한을 LastJudged 로) → `TestUnjudgedNextDayAddsUseDefenseCap`, mxF21(정상 D 봉 종가로 평가) → `TestFillMarksUseDayBeforeEvenWithValidDayBar`,
+  mxF22 → `TestSameLabelBuysInSymbolOrder`, mxF23 → `TestNewEntryClearsOldStopRecord`, mxF24 → `TestSameLabelStopsInSymbolOrder`, mxF25 → `TestRegimeReduceEventUSCap`.

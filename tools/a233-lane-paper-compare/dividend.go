@@ -6,7 +6,7 @@ import "fmt"
 // 배당락일에 그날 장 시작 보유 수량 × 주당 금액을 그 시장 현금에 더함 — 재투자 0, 세전.
 // 주당 금액이 없으면 적립하지 않고 「배당 미반영」으로 표시함(0 으로 채워 「배당 없음」처럼 보이게 하지 않음).
 
-// applyDividends 는 청산 단계 맨 앞(장 시작 보유 기준)에서 부름.
+// applyDividends 는 체결 단계 맨 앞(장 시작 보유 기준)에서 부름.
 func (a *Account) applyDividends(in DayInput, log *DayLog) error {
 	m := in.Market
 	for _, d := range in.Dividends {

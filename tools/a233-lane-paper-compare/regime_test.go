@@ -107,10 +107,10 @@ func TestRegime199Versus200Bars(t *testing.T) {
 		asOf string
 		want RegimeResult
 	}{
-		{"199 available (future bars present)", bars, dates, dates[198], RegimeResult{AsOf: dates[198], Regime: RegimeDefense, Reason: ReasonMA200Unavailable, Code: ReasonMA200Unavailable, Bars: 199, LastBarDate: dates[198], CloseSource: DailyCloseSource}},
-		{"200 available", bars, dates, dates[199], RegimeResult{AsOf: dates[199], Regime: RegimeOffense, Bars: 200, LastBarDate: dates[199], CloseSource: DailyCloseSource}},
-		{"201 available", bars, dates, dates[200], RegimeResult{AsOf: dates[200], Regime: RegimeOffense, Bars: 201, LastBarDate: dates[200], CloseSource: DailyCloseSource}},
-		{"199-bar fixture", only199, dates199, dates199[198], RegimeResult{AsOf: dates199[198], Regime: RegimeDefense, Reason: ReasonMA200Unavailable, Code: ReasonMA200Unavailable, Bars: 199, LastBarDate: dates199[198], CloseSource: DailyCloseSource}},
+		{"199 available (future bars present)", bars, dates, dates[198], RegimeResult{AsOf: dates[198], Regime: RegimeDefense, Reason: ReasonMA200Unavailable, Code: ReasonMA200Unavailable, Bars: 199, LastBarDate: dates[198], CloseSource: dailyCloseSource[MarketKR]}},
+		{"200 available", bars, dates, dates[199], RegimeResult{AsOf: dates[199], Regime: RegimeOffense, Bars: 200, LastBarDate: dates[199], CloseSource: dailyCloseSource[MarketKR]}},
+		{"201 available", bars, dates, dates[200], RegimeResult{AsOf: dates[200], Regime: RegimeOffense, Bars: 201, LastBarDate: dates[200], CloseSource: dailyCloseSource[MarketKR]}},
+		{"199-bar fixture", only199, dates199, dates199[198], RegimeResult{AsOf: dates199[198], Regime: RegimeDefense, Reason: ReasonMA200Unavailable, Code: ReasonMA200Unavailable, Bars: 199, LastBarDate: dates199[198], CloseSource: dailyCloseSource[MarketKR]}},
 	}
 	for _, c := range cases {
 		got, err := RegimeAt(MarketKR, c.bars, c.asOf, c.days)
@@ -170,7 +170,7 @@ func TestRegimeRules(t *testing.T) {
 		if err != nil {
 			t.Fatalf("%s: RegimeAt: %v", c.name, err)
 		}
-		c.want.AsOf, c.want.Bars, c.want.LastBarDate, c.want.CloseSource = dates[len(dates)-1], len(c.closes), dates[len(dates)-1], DailyCloseSource
+		c.want.AsOf, c.want.Bars, c.want.LastBarDate, c.want.CloseSource = dates[len(dates)-1], len(c.closes), dates[len(dates)-1], dailyCloseSource[MarketKR]
 		if got != c.want {
 			t.Errorf("%s: RegimeAt = %+v, want %+v", c.name, got, c.want)
 		}
@@ -192,9 +192,9 @@ func TestRegimeStaleLastBar(t *testing.T) {
 		asOf string
 		want RegimeResult
 	}{
-		{"fresh", days[249], RegimeResult{AsOf: days[249], Regime: RegimeOffense, Bars: 250, LastBarDate: last, CloseSource: DailyCloseSource}},
-		{"1 trading day stale", days[250], RegimeResult{AsOf: days[250], Regime: RegimeOffense, Bars: 250, LastBarDate: last, CloseSource: DailyCloseSource}},
-		{"2 trading days stale", days[251], RegimeResult{AsOf: days[251], Regime: RegimeDefense, Reason: ReasonRegimeBarStale, Code: ReasonRegimeBarStale, Bars: 250, LastBarDate: last, CloseSource: DailyCloseSource}},
+		{"fresh", days[249], RegimeResult{AsOf: days[249], Regime: RegimeOffense, Bars: 250, LastBarDate: last, CloseSource: dailyCloseSource[MarketKR]}},
+		{"1 trading day stale", days[250], RegimeResult{AsOf: days[250], Regime: RegimeOffense, Bars: 250, LastBarDate: last, CloseSource: dailyCloseSource[MarketKR]}},
+		{"2 trading days stale", days[251], RegimeResult{AsOf: days[251], Regime: RegimeDefense, Reason: ReasonRegimeBarStale, Code: ReasonRegimeBarStale, Bars: 250, LastBarDate: last, CloseSource: dailyCloseSource[MarketKR]}},
 	}
 	for _, c := range cases {
 		got, err := RegimeAt(MarketKR, bars, c.asOf, days)

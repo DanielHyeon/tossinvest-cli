@@ -181,7 +181,7 @@ func laneATarget(m Market, high52 string, fill *big.Rat) string {
 func evalLaneA(c *dayCtx) []CandidateSignal {
 	out := make([]CandidateSignal, 0, len(c.in.CandidatesA))
 	for _, cand := range c.in.CandidatesA {
-		sig := CandidateSignal{Lane: "A", Symbol: cand.Symbol, CloseSource: DailyCloseSource}
+		sig := CandidateSignal{Lane: "A", Symbol: cand.Symbol, CloseSource: dailyCloseSource[c.in.Market]}
 		sig.Reason = laneACheck(c, cand, &sig)
 		sig.Pass = sig.Reason == ""
 		out = append(out, sig)
@@ -298,11 +298,20 @@ func (a *Account) laneASignals(c *dayCtx, sigs []CandidateSignal, log *DayLog) e
 		}
 	}
 	if c.worsened {
-		a.reduceTo(c, b, laneACap(m, c.regime), sells)
+		// 국면 악화일: 사유 매도(이평 이탈 등)를 먼저 정하고, 남은 노출이 새 상한을 넘을 때만 남은 포지션을 손실 큰 순서로 줄임.
+		// 그날 한 줄 regime_reduce 로 이전→새 국면·상한·악화 전 노출·사유 매도액·추가 축소액(0 가능)을 남김.
+		capRatio := laneACap(m, c.regime)
+		reasonSells, reduce := a.reduceTo(c, b, capRatio, sells)
+		log.event(a, m, "", EventRegimeReduce, c.prevRegime+"→"+c.regime.Regime,
+			fmt.Sprintf("cap=%s exposure=%s reason_sells=%s reduce=%s", capRatio.FloatString(2), fmtMoney(m, b.exposure), fmtMoney(m, reasonSells), fmtMoney(m, reduce)))
 	}
 	newCount := 0
 	for _, sig := range sortedA(sigs) {
 		if _, held := a.position(m, sig.Symbol); held || !sig.Pass {
+			continue
+		}
+		if c.unjudged {
+			log.event(a, m, sig.Symbol, EventNotHeld, "regime_unavailable", "") // 데이터 결손 국면: 새 포지션 주문 없음
 			continue
 		}
 		if st, ok := a.stopRecord(m, sig.Symbol); ok {
@@ -344,8 +353,8 @@ func sortedA(sigs []CandidateSignal) []CandidateSignal {
 }
 
 // reduceTo 는 국면이 악화된 날 총 노출을 새 상한까지 줄이는 D+1 시가 매도를 정함(손실 큰 종목부터, design D7).
-// 이미 잡힌 매도 수량은 줄인 몫으로 셈.
-func (a *Account) reduceTo(c *dayCtx, b book, cap *big.Rat, sells map[string]*Order) {
+// 이미 잡힌 사유 매도 수량은 줄인 몫으로 셈. 사유 매도액과 추가 축소액(전날 종가 평가)을 돌려줌.
+func (a *Account) reduceTo(c *dayCtx, b book, cap *big.Rat, sells map[string]*Order) (*big.Rat, *big.Rat) {
 	m := c.in.Market
 	type item struct {
 		p   Position
@@ -354,13 +363,16 @@ func (a *Account) reduceTo(c *dayCtx, b book, cap *big.Rat, sells map[string]*Or
 	}
 	var items []item
 	after := new(big.Rat).Set(b.exposure)
+	reasonSells, reduce := new(big.Rat), new(big.Rat)
 	for _, p := range a.Positions {
 		if p.Market != m {
 			continue
 		}
 		px := c.marks[p.Symbol]
 		if o, ok := sells[p.Symbol]; ok {
-			after.Sub(after, mul(minRat(mustRat(o.Qty), mustRat(p.Qty)), px))
+			v := mul(minRat(mustRat(o.Qty), mustRat(p.Qty)), px)
+			after.Sub(after, v)
+			reasonSells.Add(reasonSells, v)
 		}
 		items = append(items, item{p: p, ret: sub(quo(px, mustRat(p.AvgPrice)), ratio("1")), px: px})
 	}
@@ -373,7 +385,7 @@ func (a *Account) reduceTo(c *dayCtx, b book, cap *big.Rat, sells map[string]*Or
 	target := mul(cap, b.equity)
 	for _, it := range items {
 		if after.Cmp(target) <= 0 {
-			return
+			break
 		}
 		held := mustRat(it.p.Qty)
 		already := new(big.Rat)
@@ -387,5 +399,7 @@ func (a *Account) reduceTo(c *dayCtx, b book, cap *big.Rat, sells map[string]*Or
 		need := minRat(left, ceilTo(quo(sub(after, target), it.px), qtyUnit[m]))
 		mergeSell(sells, m, it.p.Symbol, add(already, need), "regime_reduce", c.in.Date)
 		after.Sub(after, mul(need, it.px))
+		reduce.Add(reduce, mul(need, it.px))
 	}
+	return reasonSells, reduce
 }

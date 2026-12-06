@@ -60,13 +60,9 @@ func parseSeries(m Market, bars []DailyBar) ([]dayBar, error) {
 	return out, nil
 }
 
-// upTo 는 date 이하 봉만 남김(룩어헤드 방지). before 는 date 미만.
+// upTo 는 date 이하 봉만 남김(룩어헤드 방지).
 func upTo(s []dayBar, date string) []dayBar {
 	return s[:sort.Search(len(s), func(i int) bool { return s[i].date > date })]
-}
-
-func before(s []dayBar, date string) []dayBar {
-	return s[:sort.Search(len(s), func(i int) bool { return s[i].date >= date })]
 }
 
 // meanOf 는 마지막 n 개 값의 평균임. 모자라면 오류(0 으로 채우지 않음).

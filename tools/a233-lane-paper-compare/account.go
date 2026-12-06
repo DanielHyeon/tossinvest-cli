@@ -58,15 +58,16 @@ type Ledger struct {
 	Progress map[Market]MarketProgress `json:"progress"`
 }
 
-// MarketProgress 는 시장 하나의 마지막 진행 지점임. 청산 단계 없이 진입·신호 단계를 부르는 것을 막는 데 씀.
+// MarketProgress 는 시장 하나의 마지막 진행 지점임. 체결 단계 없이 신호 단계를 부르는 것을 막는 데 씀.
 type MarketProgress struct {
-	Date   string       `json:"date"`
-	Stage  string       `json:"stage"`  // StageExits = 청산 단계까지, StageDone = 하루 끝
-	Regime RegimeResult `json:"regime"` // 마지막 신호 시점(Stage done 의 Date 장 마감) 국면
+	Date       string       `json:"date"`
+	Stage      string       `json:"stage"`       // StageFills = 체결 단계까지, StageDone = 하루 끝
+	Regime     RegimeResult `json:"regime"`      // 마지막 신호 시점(Stage done 의 Date 장 마감) 국면 — 판정 불가면 방어(체결 상한에 씀)
+	LastJudged RegimeResult `json:"last_judged"` // 마지막으로 판정된 국면(데이터 결손 판정 불가일은 건너뜀) — 악화 비교의 기준
 }
 
 const (
-	StageExits = "exits"
+	StageFills = "fills"
 	StageDone  = "done"
 )
 
@@ -176,6 +177,7 @@ const (
 	EventSignalUnavailable   = "signal_unavailable"   // 그날 신호 계산 불가(일봉 없음 등)
 	EventDividend            = "dividend"             // 배당 현금 적립
 	EventDividendUnreflected = "dividend_unreflected" // 배당 미반영(정보 없음)
+	EventRegimeReduce        = "regime_reduce"        // 국면 악화일 레인 A 축소 기록(이전→새 국면, 상한, 노출, 사유 매도 몫, 추가 축소 몫)
 
 	DetailGapNotApplied = "판정 불가 — 갭 조건 미적용"
 )
@@ -184,7 +186,7 @@ const (
 type DayLog struct {
 	Trades  map[string][]Trade `json:"trades"`
 	Events  []Event            `json:"events"`
-	Signals []CandidateSignal  `json:"signals,omitempty"` // 레인별 후보 판정(진입·신호 단계)
+	Signals []CandidateSignal  `json:"signals,omitempty"` // 레인별 후보 판정(신호 단계)
 }
 
 func (l *DayLog) merge(o DayLog) {
@@ -634,67 +636,75 @@ var (
 	maxAveraging = 3
 )
 
-// exitOverBars 는 정규장 체결 분봉을 시간 순서로 보며 한 종목의 손절·익절을 잼(진입일·둘째 날 이후 공통 원시 함수).
-// 손절이 닿은 분의 체결가 = min(손절가, 그 분봉 시가). 같은 분봉에 손절·익절이 둘 다 닿으면 손절 먼저.
-// 레인 B 의 +3% 단계 여러 개가 한 분봉에 닿으면 단계마다 그 지정가에 체결. 포지션이 닫히면 멈춤.
-func (a *Account) exitOverBars(m Market, symbol string, bars []minuteBar, date string) ([]Trade, error) {
+// stopAt 은 한 체결 분봉에서 보유 종목 하나의 손절을 잼(장중 정지 주문): 저가 ≤ 손절가면 전량을 min(손절가, 그 분봉 시가)에 팔고
+// 재진입 대기 기록을 남김. 손절가는 지금 평단 기준(물타기·레그로 바뀐 평단은 다음 봉부터 반영됨).
+func (a *Account) stopAt(m Market, symbol string, bar minuteBar, date string) (Trade, bool, error) {
+	i, ok := a.position(m, symbol)
+	if !ok {
+		return Trade{}, false, nil
+	}
+	p := a.Positions[i]
+	stopRatio := laneAStop
+	if laneOf(a.ID) == "B" {
+		stopRatio = laneBStop
+	}
+	stop := ceilTo(mul(mustRat(p.AvgPrice), stopRatio), priceUnit[m])
+	if bar.low.Cmp(stop) > 0 {
+		return Trade{}, false, nil
+	}
+	price := fmtPrice(m, stop)
+	if bar.open.Cmp(stop) < 0 {
+		price = bar.raw.Open
+	}
+	t, err := a.sellFill(m, symbol, mustRat(p.Qty), price, TradeStop, "", bar.label())
+	if err != nil {
+		return Trade{}, false, err
+	}
+	a.Stops = append(a.Stops, StopRecord{Market: m, Symbol: symbol, Date: date})
+	return t, true, nil
+}
+
+// takeProfitAt 은 한 체결 분봉에서 보유 종목 하나의 익절을 잼: 레인 A 는 목표가 1/2(한 번만), 레인 B 는 평단 +3%×7 단계
+// (한 분봉에 여러 단계가 닿으면 단계마다 그 지정가에 체결, 단계 수량 = 남은 수량 ÷ 남은 단계 수 올림).
+func (a *Account) takeProfitAt(m Market, symbol string, bar minuteBar) ([]Trade, error) {
+	i, ok := a.position(m, symbol)
+	if !ok {
+		return nil, nil
+	}
+	p := a.Positions[i]
+	if laneOf(a.ID) == "A" {
+		if p.TargetHit || p.Target == "" || bar.high.Cmp(mustRat(p.Target)) < 0 {
+			return nil, nil
+		}
+		half := ceilTo(quo(mustRat(p.Qty), ratio("2")), qtyUnit[m])
+		t, err := a.sellFill(m, symbol, half, p.Target, TradeTakeProfit, "target_half", bar.label())
+		if err != nil {
+			return nil, err
+		}
+		if j, ok := a.position(m, symbol); ok {
+			a.Positions[j].TargetHit = true
+		}
+		return []Trade{t}, nil
+	}
+	avg := mustRat(p.AvgPrice)
 	var out []Trade
-	for _, bar := range bars {
-		i, ok := a.position(m, symbol)
+	for k := p.SellSteps + 1; k <= laneBSteps; k++ {
+		j, ok := a.position(m, symbol)
 		if !ok {
-			return out, nil
+			break
 		}
-		p := a.Positions[i]
-		avg := mustRat(p.AvgPrice)
-		stopRatio := laneAStop
-		if laneOf(a.ID) == "B" {
-			stopRatio = laneBStop
+		level := ceilTo(mul(avg, add(ratio("1"), mul(laneBStep, big.NewRat(int64(k), 1)))), priceUnit[m])
+		if bar.high.Cmp(level) < 0 {
+			break
 		}
-		stop := ceilTo(mul(avg, stopRatio), priceUnit[m])
-		if bar.low.Cmp(stop) <= 0 {
-			price := fmtPrice(m, stop)
-			if bar.open.Cmp(stop) < 0 {
-				price = bar.raw.Open
-			}
-			t, err := a.sellFill(m, symbol, mustRat(p.Qty), price, TradeStop, "", bar.label())
-			if err != nil {
-				return out, err
-			}
-			a.Stops = append(a.Stops, StopRecord{Market: m, Symbol: symbol, Date: date})
-			return append(out, t), nil
+		qty := ceilTo(quo(mustRat(a.Positions[j].Qty), big.NewRat(int64(laneBSteps-k+1), 1)), qtyUnit[m])
+		t, err := a.sellFill(m, symbol, qty, fmtPrice(m, level), TradeTakeProfit, fmt.Sprintf("step_%d", k), bar.label())
+		if err != nil {
+			return out, err
 		}
-		if laneOf(a.ID) == "A" {
-			if !p.TargetHit && p.Target != "" && bar.high.Cmp(mustRat(p.Target)) >= 0 {
-				half := ceilTo(quo(mustRat(p.Qty), ratio("2")), qtyUnit[m])
-				t, err := a.sellFill(m, symbol, half, p.Target, TradeTakeProfit, "target_half", bar.label())
-				if err != nil {
-					return out, err
-				}
-				out = append(out, t)
-				if j, ok := a.position(m, symbol); ok {
-					a.Positions[j].TargetHit = true
-				}
-			}
-			continue
-		}
-		for k := p.SellSteps + 1; k <= laneBSteps; k++ {
-			j, ok := a.position(m, symbol)
-			if !ok {
-				return out, nil
-			}
-			level := ceilTo(mul(avg, add(ratio("1"), mul(laneBStep, big.NewRat(int64(k), 1)))), priceUnit[m])
-			if bar.high.Cmp(level) < 0 {
-				break
-			}
-			qty := ceilTo(quo(mustRat(a.Positions[j].Qty), big.NewRat(int64(laneBSteps-k+1), 1)), qtyUnit[m])
-			t, err := a.sellFill(m, symbol, qty, fmtPrice(m, level), TradeTakeProfit, fmt.Sprintf("step_%d", k), bar.label())
-			if err != nil {
-				return out, err
-			}
-			out = append(out, t)
-			if j, ok := a.position(m, symbol); ok {
-				a.Positions[j].SellSteps = k
-			}
+		out = append(out, t)
+		if j, ok := a.position(m, symbol); ok {
+			a.Positions[j].SellSteps = k
 		}
 	}
 	return out, nil

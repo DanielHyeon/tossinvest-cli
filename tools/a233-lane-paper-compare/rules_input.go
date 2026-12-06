@@ -4,7 +4,8 @@ package main
 // 이 도구의 가격 규칙이 계산하지 않고 통합 로트가 채움. 값이 없으면 nil 로 두고 0 으로 채우지 않음 — 그 규칙은 보류함.
 
 // DayInput 은 한 시장 하루(D)의 입력임.
-// 청산 단계(ExitPhase)는 Market·Date·TradingDays(직전 거래일 확인)·Dividends 만 읽고, 진입·신호 단계(EntryPhase)는 나머지를 읽음.
+// 체결 단계(FillPhase)는 Market·Date·TradingDays(직전 거래일 확인)·Dividends 와 보유·대기 종목의 D−1 이하 일봉(평가 가격)만 읽고,
+// 신호 단계(SignalPhase)는 나머지를 읽음.
 type DayInput struct {
 	Market      Market                `json:"market"`
 	Date        string                `json:"date"`         // 시장 현지 날짜 D

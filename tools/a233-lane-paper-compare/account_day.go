@@ -8,20 +8,23 @@ import (
 )
 
 // account_day.go 는 계좌 하루 전진임(사람 결정 2a, 2026-12-07). 하루를 두 단계 순수 함수로 나눔:
-//   - ExitPhase(KR 15:45 회차): 장 시작 보유 종목의 배당·시가 매도·장중 손절/익절(정규장 분봉 시간 순서).
-//   - EntryPhase(KR 20:30 회차): 전날 신호의 진입 체결(그날 09:35 분봉), 신규 진입분의 진입일 청산, 닫힌 일봉으로 국면·후보·다음 날 주문.
-// 청산 단계 없이 진입·신호 단계를 부르면 거부함(순서 강제). US 는 AdvanceDay 로 두 단계를 한 번에 이음.
+//   - FillPhase(체결 단계): 그날 체결 전부 — 배당, 보유 종목의 손절·익절·시가 매도, 전날 신호의 매수(신규·레그·물타기·차수)와
+//     매수 뒤 청산을 계좌별 정규장 분봉 한 타임라인으로 계산(사람 결정 2026-12-07 셋째, design D4). D 일봉은 쓰지 않음.
+//   - SignalPhase(신호 단계): 닫힌 일봉으로 국면·후보·다음 날 주문만 정함 — 체결을 만들지 않음.
+// 체결 단계 없이 신호 단계를 부르면 거부함(순서 강제). US 는 AdvanceDay 로 두 단계를 한 번에 이음.
 // 두 함수 모두 (전날 상태, 그날 입력, 체결 seam) → (새 상태, 기록)이고 시각·파일·네트워크를 읽지 않음.
 
-// dayCtx 는 진입·신호 단계 한 번의 공통 계산(입력에서만 나옴)임.
+// dayCtx 는 신호 단계 한 번의 공통 계산(입력에서만 나옴)임.
 type dayCtx struct {
-	in       DayInput
-	series   map[string][]dayBar // D 이하 봉
-	closeD   map[string]*big.Rat // D 일 종가(D 봉이 있는 종목만)
-	marks    map[string]*big.Rat // D 이하 마지막 종가 — 신호 단계 평가 가격(거래정지 등으로 D 봉이 없는 보유 종목도 평가해 다른 종목 매도를 막지 않음)
-	regime   RegimeResult        // D 마감 국면
-	worsened bool                // 직전 신호일 국면보다 한 단계 이상 악화
-	invalid  map[string]string   // 일봉 해석 실패 종목 → 오류 문구(비보유·대기 주문 없는 종목만 여기 남음, EntryPhase 가 확인)
+	in         DayInput
+	series     map[string][]dayBar // D 이하 봉
+	closeD     map[string]*big.Rat // D 일 종가(D 봉이 있는 종목만)
+	marks      map[string]*big.Rat // D 이하 마지막 종가 — 신호 단계 평가 가격(거래정지 등으로 D 봉이 없는 보유 종목도 평가해 다른 종목 매도를 막지 않음)
+	regime     RegimeResult        // D 마감 국면
+	worsened   bool                // 마지막으로 판정된 국면보다 한 단계 이상 악화
+	unjudged   bool                // 데이터 결손(낡은 봉·200봉 미만)으로 판정 불가 — 악화로 세지 않고 새 포지션을 만들지 않음
+	prevRegime string              // 악화 비교의 기준(마지막으로 판정된 국면, 없으면 "")
+	invalid    map[string]string   // 일봉 해석 실패 종목 → 오류 문구(비보유·대기 주문 없는 종목만 여기 남음, SignalPhase 가 확인)
 }
 
 var regimeRank = map[string]int{RegimeOffense: 0, RegimeNeutral: 1, RegimeDefense: 2}
@@ -146,10 +149,10 @@ func (a *Account) dropStops(m Market, symbol string) {
 	a.Stops = keep
 }
 
-// checkDayInput 은 두 단계 공통 입력 확인임: 시장·날짜 형식, D 가 거래일 목록에 있음, 체결 입력이 같은 시장·날짜임,
-// 배당 중복 없음(현금을 두 번 더함). 후보 중복은 진입·신호 단계만 봄(checkCandidates) — 청산 단계가 쓰지 않는 입력 때문에
+// checkDayInput 은 두 단계 공통 입력 확인임: 시장·날짜 형식, D 가 거래일 목록에 있음, 배당 중복 없음(현금을 두 번 더함).
+// 체결 입력의 시장·날짜 대조는 체결 단계가 함. 후보 중복은 신호 단계만 봄(checkCandidates) — 체결 단계가 쓰지 않는 입력 때문에
 // 그날 손절을 멈추지 않게 함.
-func checkDayInput(in DayInput, fills Fills) error {
+func checkDayInput(in DayInput) error {
 	if _, ok := markets[in.Market]; !ok {
 		return fmt.Errorf("a233: unknown market %q", in.Market)
 	}
@@ -158,9 +161,6 @@ func checkDayInput(in DayInput, fills Fills) error {
 	}
 	if !slices.Contains(in.TradingDays, in.Date) {
 		return fmt.Errorf("a233: %s %s is not in the trading-day list", in.Market, in.Date)
-	}
-	if err := fills.Matches(in.Market, in.Date); err != nil {
-		return err
 	}
 	seen := map[string]bool{}
 	dup := func(key string) error {
@@ -208,91 +208,100 @@ func prevTradingDay(days []string, day string) string {
 	return prev
 }
 
-// ExitPhase 는 청산 단계임: 그날 장 시작 보유 종목의 배당, 대기 시가 매도(정규장 첫 체결 분봉 시가), 장중 손절·익절.
-// 분봉을 못 받은 종목은 그날 청산 판정 불가로 기록하고 시가 매도는 다음 거래일로 넘김(청산 의무라 소멸시키지 않음).
-func ExitPhase(prev Ledger, in DayInput, fills Fills) (Ledger, DayLog, error) {
+// FillPhase 는 체결 단계임(KR 15:45 회차, design D4 — 사람 결정 2026-12-07 둘째): 그날 일어나는 체결 전부를 냄 —
+// 장 시작 보유 종목의 배당·대기 시가 매도·장중 손절/익절과, 전날 신호가 낸 매수. D 일 일봉은 쓰지 않음(15:45 에는 KR 일봉이 안 닫힘):
+// 평가 가격은 D−1 종가. 분봉을 못 받은 보유 종목은 그날 청산 판정 불가로 기록하고 시가 매도는 다음 거래일로 넘김.
+func FillPhase(prev Ledger, in DayInput, fills Fills) (Ledger, DayLog, error) {
 	if err := CheckRecords(prev, DayLog{}); err != nil {
 		return Ledger{}, DayLog{}, err
 	}
-	if err := checkDayInput(in, fills); err != nil {
+	if err := checkDayInput(in); err != nil {
+		return Ledger{}, DayLog{}, err
+	}
+	if err := fills.Matches(in.Market, in.Date); err != nil {
 		return Ledger{}, DayLog{}, err
 	}
 	m := in.Market
 	pr := prev.Progress[m]
 	// 하루도 건너뛰지 않음: 직전 진행일이 D 바로 앞 거래일이어야 함(빠진 날의 손절·배당이 조용히 사라지지 않게, design D8 순서대로 메우기).
 	if pr.Date != "" && (pr.Stage != StageDone || prevTradingDay(in.TradingDays, in.Date) != pr.Date) {
-		return Ledger{}, DayLog{}, fmt.Errorf("a233: %s exit phase for %s needs the previous trading day done (progress %s %q)", m, in.Date, pr.Date, pr.Stage)
+		return Ledger{}, DayLog{}, fmt.Errorf("a233: %s fill phase for %s needs the previous trading day done (progress %s %q)", m, in.Date, pr.Date, pr.Stage)
+	}
+	marks, err := fillMarks(prev, in)
+	if err != nil {
+		return Ledger{}, DayLog{}, err
 	}
 	next, err := cloneLedger(prev)
 	if err != nil {
 		return Ledger{}, DayLog{}, err
 	}
 	log := DayLog{Trades: map[string][]Trade{}, Events: []Event{}}
+	idx, err := fills.IndexGap()
+	if err != nil {
+		return Ledger{}, DayLog{}, err
+	}
+	c := &dayCtx{in: in}
 	for i := range next.Accounts {
 		a := &next.Accounts[i]
 		if err := a.applyDividends(in, &log); err != nil {
 			return Ledger{}, DayLog{}, err
 		}
-		sells := a.takeSells(m)
-		var symbols []string
-		for _, p := range a.Positions {
-			if p.Market == m {
-				symbols = append(symbols, p.Symbol)
-			}
+		if err := a.fillDay(c, fills, marks, pr.Regime, idx, &log); err != nil {
+			return Ledger{}, DayLog{}, err
 		}
-		for _, sym := range symbols {
-			bars, why, err := fills.Bars(sym, "")
-			if err != nil {
-				return Ledger{}, DayLog{}, err
-			}
-			if why != "" {
-				log.event(a, m, sym, EventExitUnavailable, why, "")
-				continue
-			}
-			if o, ok := sells[sym]; ok {
-				if len(bars) == 0 {
-					log.event(a, m, sym, EventHeld, "open_sell_no_trade_bar", o.Reason)
-					continue
-				}
-				t, err := a.sellFill(m, sym, mustRat(o.Qty), bars[0].raw.Open, TradeOpenSell, o.Reason, bars[0].label())
-				if err != nil {
-					return Ledger{}, DayLog{}, err
-				}
-				log.trade(a, t)
-				delete(sells, sym)
-			}
-			ts, err := a.exitOverBars(m, sym, bars, in.Date)
-			if err != nil {
-				return Ledger{}, DayLog{}, err
-			}
-			log.trade(a, ts...)
-		}
-		for sym := range sells {
-			if _, held := a.position(m, sym); !held {
-				delete(sells, sym) // 손절 등으로 이미 닫힌 종목의 시가 매도는 지움
-			}
-		}
-		a.Orders = append(a.Orders, sortedSells(sells)...)
 	}
-	next.Progress[m] = MarketProgress{Date: in.Date, Stage: StageExits, Regime: pr.Regime}
+	next.Progress[m] = MarketProgress{Date: in.Date, Stage: StageFills, Regime: pr.Regime, LastJudged: pr.LastJudged}
 	if err := CheckRecords(next, log); err != nil {
 		return Ledger{}, DayLog{}, err
 	}
 	return next, log, nil
 }
 
-// EntryPhase 는 진입·신호 단계임. 청산 단계를 마친 같은 날에만 돌아감.
-func EntryPhase(prev Ledger, in DayInput, fills Fills) (Ledger, DayLog, error) {
+// fillMarks 는 체결 단계의 평가 가격(D−1 이하 마지막 종가)임. 어느 계좌든 보유하거나 대기 주문을 둔 종목만 해석하고,
+// D 일 이후 봉은 해석 전에 버림(체결 단계 결과가 D 봉 유무와 무관하게 함). 그 종목들의 일봉 결함은 하드 오류.
+func fillMarks(l Ledger, in DayInput) (map[string]*big.Rat, error) {
+	mi := markets[in.Market]
+	marks := map[string]*big.Rat{}
+	for _, a := range l.Accounts {
+		for _, sym := range a.symbols(in.Market) {
+			if _, done := marks[sym]; done {
+				continue
+			}
+			var keep []DailyBar
+			for _, b := range in.Daily[sym] {
+				d, err := dailyDate(mi, b.Timestamp)
+				if err != nil {
+					return nil, fmt.Errorf("a233: daily %s: %w", sym, err)
+				}
+				if d < in.Date {
+					keep = append(keep, b)
+				}
+			}
+			s, err := parseSeries(in.Market, keep)
+			if err != nil {
+				return nil, fmt.Errorf("a233: daily %s: %w", sym, err)
+			}
+			if n := len(s); n > 0 {
+				marks[sym] = s[n-1].close
+			}
+		}
+	}
+	return marks, nil
+}
+
+// SignalPhase 는 신호 단계임(KR 20:30 회차): 닫힌 일봉으로 국면·후보·다음 날 주문만 계산하고 체결은 만들지 않음.
+// 체결 단계를 마친 같은 날에만 돌아감.
+func SignalPhase(prev Ledger, in DayInput) (Ledger, DayLog, error) {
 	if err := CheckRecords(prev, DayLog{}); err != nil {
 		return Ledger{}, DayLog{}, err
 	}
-	if err := checkDayInput(in, fills); err != nil {
+	if err := checkDayInput(in); err != nil {
 		return Ledger{}, DayLog{}, err
 	}
 	m := in.Market
 	pr := prev.Progress[m]
-	if pr.Date != in.Date || pr.Stage != StageExits {
-		return Ledger{}, DayLog{}, fmt.Errorf("a233: %s entry phase for %s needs its exit phase first (progress %s %q)", m, in.Date, pr.Date, pr.Stage)
+	if pr.Date != in.Date || pr.Stage != StageFills {
+		return Ledger{}, DayLog{}, fmt.Errorf("a233: %s signal phase for %s needs its fill phase first (progress %s %q)", m, in.Date, pr.Date, pr.Stage)
 	}
 	if err := checkCandidates(in); err != nil {
 		return Ledger{}, DayLog{}, err
@@ -300,11 +309,11 @@ func EntryPhase(prev Ledger, in DayInput, fills Fills) (Ledger, DayLog, error) {
 	if m == MarketUS && len(in.CandidatesB) > 0 {
 		return Ledger{}, DayLog{}, fmt.Errorf("a233: lane B is KR only, got %d US candidates", len(in.CandidatesB))
 	}
-	c, marks, err := newDayCtx(in, pr.Regime)
+	c, err := newDayCtx(in, pr.LastJudged)
 	if err != nil {
 		return Ledger{}, DayLog{}, err
 	}
-	// 보유 종목·대기 주문 종목의 일봉 결함은 평가·체결 상한을 조용히 틀리게 하므로 단계 전체를 멈춤.
+	// 보유 종목·대기 주문 종목의 일봉 결함은 평가·상한을 조용히 틀리게 하므로 단계 전체를 멈춤.
 	for _, a := range prev.Accounts {
 		for _, sym := range a.symbols(m) {
 			if msg, bad := c.invalid[sym]; bad {
@@ -325,15 +334,6 @@ func EntryPhase(prev Ledger, in DayInput, fills Fills) (Ledger, DayLog, error) {
 	for _, sym := range bad {
 		log.event(nil, m, sym, EventSignalUnavailable, "daily_invalid", c.invalid[sym])
 	}
-	idx, err := fills.IndexGap()
-	if err != nil {
-		return Ledger{}, DayLog{}, err
-	}
-	for i := range next.Accounts {
-		if err := next.Accounts[i].fillBuys(c, fills, marks, pr.Regime, idx, &log); err != nil {
-			return Ledger{}, DayLog{}, err
-		}
-	}
 	sigsA := evalLaneA(c)
 	sigsB := evalLaneB(c)
 	for i := range next.Accounts {
@@ -349,20 +349,24 @@ func EntryPhase(prev Ledger, in DayInput, fills Fills) (Ledger, DayLog, error) {
 		}
 	}
 	log.Signals = append(sigsA, sigsB...)
-	next.Progress[m] = MarketProgress{Date: in.Date, Stage: StageDone, Regime: c.regime}
+	lastJudged := pr.LastJudged
+	if !c.unjudged {
+		lastJudged = c.regime
+	}
+	next.Progress[m] = MarketProgress{Date: in.Date, Stage: StageDone, Regime: c.regime, LastJudged: lastJudged}
 	if err := CheckRecords(next, log); err != nil {
 		return Ledger{}, DayLog{}, err
 	}
 	return next, log, nil
 }
 
-// AdvanceDay 는 청산 단계와 진입·신호 단계를 차례로 적용함(US 하루, 또는 시험).
+// AdvanceDay 는 체결 단계와 신호 단계를 차례로 적용함(US 하루, 또는 시험).
 func AdvanceDay(prev Ledger, in DayInput, fills Fills) (Ledger, DayLog, error) {
-	mid, l1, err := ExitPhase(prev, in, fills)
+	mid, l1, err := FillPhase(prev, in, fills)
 	if err != nil {
 		return Ledger{}, DayLog{}, err
 	}
-	out, l2, err := EntryPhase(mid, in, fills)
+	out, l2, err := SignalPhase(mid, in)
 	if err != nil {
 		return Ledger{}, DayLog{}, err
 	}
@@ -370,14 +374,14 @@ func AdvanceDay(prev Ledger, in DayInput, fills Fills) (Ledger, DayLog, error) {
 	return out, l1, nil
 }
 
-// newDayCtx 는 일봉을 해석하고 D 마감 국면을 판정함. marks 는 D 전 마지막 종가(D 장중 체결 시점의 평가 가격).
-func newDayCtx(in DayInput, prevRegime RegimeResult) (*dayCtx, map[string]*big.Rat, error) {
+// newDayCtx 는 일봉을 해석하고 D 마감 국면을 판정함. 악화는 마지막으로 판정된 국면(lastJudged)과 비교함 —
+// 데이터 결손 판정 불가일은 악화로 세지 않고 기준도 바꾸지 않음(사람 결정 2026-12-07 셋째, design D7).
+func newDayCtx(in DayInput, lastJudged RegimeResult) (*dayCtx, error) {
 	c := &dayCtx{in: in, series: map[string][]dayBar{}, closeD: map[string]*big.Rat{}, marks: map[string]*big.Rat{}, invalid: map[string]string{}}
-	marks := map[string]*big.Rat{}
 	for sym, bars := range in.Daily {
 		s, err := parseSeries(in.Market, bars)
 		if err != nil {
-			// 종목 하나의 결함은 그 종목만 판정 불가 — 보유·대기 주문 종목이면 EntryPhase 가 하드 오류로 바꿈.
+			// 종목 하나의 결함은 그 종목만 판정 불가 — 보유·대기 주문 종목이면 SignalPhase 가 하드 오류로 바꿈.
 			c.invalid[sym] = fmt.Sprintf("daily %s: %v", sym, err)
 			continue
 		}
@@ -389,26 +393,27 @@ func newDayCtx(in DayInput, prevRegime RegimeResult) (*dayCtx, map[string]*big.R
 				c.closeD[sym] = s[n-1].close
 			}
 		}
-		if b := before(s, in.Date); len(b) > 0 {
-			marks[sym] = b[len(b)-1].close
-		}
 	}
 	r, err := RegimeAt(in.Market, in.IndexDaily, in.Date, in.TradingDays)
 	if err != nil {
-		return nil, nil, err
+		return nil, err
 	}
-	c.regime = r
-	if prevRegime.Regime != "" {
-		c.worsened = regimeRank[r.Regime] > regimeRank[prevRegime.Regime]
+	c.regime, c.prevRegime = r, lastJudged.Regime
+	c.unjudged = r.Code == ReasonMA200Unavailable || r.Code == ReasonRegimeBarStale
+	if !c.unjudged && lastJudged.Regime != "" {
+		c.worsened = regimeRank[r.Regime] > regimeRank[lastJudged.Regime]
 	}
-	return c, marks, nil
+	return c, nil
 }
 
-// fillBuys 는 전날 신호의 매수 주문을 그날 체결함(이월 없음 — 못 채우면 소멸하고 다음 날 신호를 다시 계산).
-// 수량 = 예산 ÷ 체결가 내림. 체결 시점에 현금 20%·국면·종목·레그 상한을 다시 확인해 넘치면 줄이고 사유를 남김.
-// 물타기는 고정 수량이라 상한을 넘으면 하지 않음(spec 「넘기게 하는 물타기는 하지 않아야 한다」).
-func (a *Account) fillBuys(c *dayCtx, fills Fills, marks map[string]*big.Rat, sigRegime RegimeResult, idx GapResult, log *DayLog) error {
+// fillDay 는 한 계좌의 그날 체결 전부를 정규장 분봉 이름표 시간 순서로 한 번에 계산함(design D4, 사람 결정 2026-12-07 둘째).
+// 계좌의 관련 종목(보유 ∪ 대기 매수 ∪ 대기 매도) 체결 봉을 이름표 순으로 합쳐 돌고, 같은 이름표 안은 고정 순서:
+// ① 손절(전 종목) → ② 매도(시가 매도 · A 목표 절반 · B 단계 익절) → ③ 매수(신규 · 레그 · 물타기 · 차수), 각 칸 안은 종목 코드 오름차순.
+// 그래서 어떤 이름표의 매수 상한·현금 확인은 앞선 체결과 같은 이름표의 ①·② 까지만 반영하고(뒤의 매도 현금을 쓰지 않음),
+// 매수한 봉에서는 그 매수분의 손절·익절을 재지 않음(다음 봉부터 새 평단으로). 체결 없는 분에는 체결을 만들지 않음.
+func (a *Account) fillDay(c *dayCtx, fills Fills, marks map[string]*big.Rat, capRegime RegimeResult, idx GapResult, log *DayLog) error {
 	m := c.in.Market
+	sells := a.takeSells(m)
 	var buys []Order
 	keep := a.Orders[:0]
 	for _, o := range a.Orders {
@@ -419,19 +424,73 @@ func (a *Account) fillBuys(c *dayCtx, fills Fills, marks map[string]*big.Rat, si
 		keep = append(keep, o)
 	}
 	a.Orders = keep
+	held := map[string]bool{}
+	for _, p := range a.Positions {
+		if p.Market == m {
+			held[p.Symbol] = true
+		}
+	}
+	// 종목별 정규장 체결 봉(이름표 분 → 봉)과 첫 체결 봉(시가 매도 자리).
+	symSet := map[string]bool{}
+	for sym := range held {
+		symSet[sym] = true
+	}
+	for sym := range sells {
+		symSet[sym] = true
+	}
 	for _, o := range buys {
-		if _, held := a.position(m, o.Symbol); !o.New && !held {
-			log.event(a, m, o.Symbol, EventHeld, "position_closed", "")
+		symSet[o.Symbol] = true
+	}
+	syms := make([]string, 0, len(symSet))
+	for sym := range symSet {
+		syms = append(syms, sym)
+	}
+	sort.Strings(syms)
+	at := map[string]map[int]minuteBar{}
+	first := map[string]int{}
+	unavailable := map[string]string{}
+	minSet := map[int]bool{}
+	for _, sym := range syms {
+		bars, why, err := fills.Bars(sym, "")
+		if err != nil {
+			return err
+		}
+		if why != "" {
+			unavailable[sym] = why
+			if held[sym] {
+				log.event(a, m, sym, EventExitUnavailable, why, "")
+			}
 			continue
 		}
+		at[sym] = map[int]minuteBar{}
+		for _, b := range bars {
+			at[sym][b.min] = b
+			minSet[b.min] = true
+		}
+		if len(bars) > 0 {
+			first[sym] = bars[0].min
+		} else if o, ok := sells[sym]; ok && held[sym] {
+			log.event(a, m, sym, EventHeld, "open_sell_no_trade_bar", o.Reason)
+		}
+	}
+	// 매수 주문의 체결 후보(이름표·가격)는 체결 seam 으로 구함. 못 채우면 그날 소멸(이월 없음).
+	type pendingBuy struct {
+		o      Order
+		out    Outcome
+		factor *big.Rat
+		min    int
+	}
+	var pend []pendingBuy
+	for _, o := range buys {
 		factor := ratio("1")
 		var out Outcome
 		var err error
 		if o.Kind == OrderEntry {
-			if out, factor, err = a.entryWithGap(m, o.Symbol, fills, idx, log); err != nil {
-				return err
-			}
-		} else if out, err = fills.Limit(o.Symbol, o.Limit); err != nil {
+			out, factor, err = a.entryWithGap(m, o.Symbol, fills, idx, log)
+		} else {
+			out, err = fills.Limit(o.Symbol, o.Limit)
+		}
+		if err != nil {
 			return err
 		}
 		if out.Status != StatusFilled {
@@ -441,10 +500,90 @@ func (a *Account) fillBuys(c *dayCtx, fills Fills, marks map[string]*big.Rat, si
 			log.event(a, m, o.Symbol, EventHeld, out.Reason, "")
 			continue
 		}
-		if err := a.placeBuy(c, o, out, factor, marks, sigRegime, fills, log); err != nil {
+		mn, err := clockMinute("fill label", out.Label)
+		if err != nil {
 			return err
 		}
+		pend = append(pend, pendingBuy{o: o, out: out, factor: factor, min: mn})
+		minSet[mn] = true
 	}
+	sort.SliceStable(pend, func(i, j int) bool { return pend[i].o.Symbol < pend[j].o.Symbol })
+	mins := make([]int, 0, len(minSet))
+	for mn := range minSet {
+		mins = append(mins, mn)
+	}
+	sort.Ints(mins)
+	for _, mn := range mins {
+		// ① 손절(전 종목)
+		for _, sym := range syms {
+			bar, ok := at[sym][mn]
+			if !ok {
+				continue
+			}
+			if _, h := a.position(m, sym); !h {
+				continue
+			}
+			t, hit, err := a.stopAt(m, sym, bar, c.in.Date)
+			if err != nil {
+				return err
+			}
+			if hit {
+				log.trade(a, t)
+			}
+		}
+		// ② 매도: 그 종목 첫 체결 봉의 시가 매도, 그다음 익절
+		for _, sym := range syms {
+			bar, ok := at[sym][mn]
+			if !ok {
+				continue
+			}
+			if _, h := a.position(m, sym); !h {
+				continue
+			}
+			if o, ok := sells[sym]; ok && first[sym] == mn {
+				t, err := a.sellFill(m, sym, mustRat(o.Qty), bar.raw.Open, TradeOpenSell, o.Reason, bar.label())
+				if err != nil {
+					return err
+				}
+				log.trade(a, t)
+				delete(sells, sym)
+				if _, h := a.position(m, sym); !h {
+					continue
+				}
+			}
+			ts, err := a.takeProfitAt(m, sym, bar)
+			if err != nil {
+				return err
+			}
+			log.trade(a, ts...)
+		}
+		// ③ 매수
+		for _, pb := range pend {
+			if pb.min != mn {
+				continue
+			}
+			if _, h := a.position(m, pb.o.Symbol); !pb.o.New && !h {
+				log.event(a, m, pb.o.Symbol, EventHeld, "position_closed", "")
+				continue
+			}
+			bought, err := a.placeBuy(c, pb.o, pb.out, pb.factor, marks, capRegime, log)
+			if err != nil {
+				return err
+			}
+			if bought && pb.o.New {
+				a.dropStops(m, pb.o.Symbol)
+				if why := unavailable[pb.o.Symbol]; why != "" {
+					log.event(a, m, pb.o.Symbol, EventExitUnavailable, why, "") // 신규 진입분의 진입 뒤 청산 판정 불가
+				}
+			}
+		}
+	}
+	for sym := range sells {
+		if _, h := a.position(m, sym); !h {
+			delete(sells, sym) // 손절 등으로 이미 닫힌 종목의 시가 매도는 지움
+		}
+	}
+	a.Orders = append(a.Orders, sortedSells(sells)...)
 	return nil
 }
 
@@ -489,13 +628,14 @@ func (a *Account) entryWithGap(m Market, symbol string, fills Fills, idx GapResu
 	return out, factor, nil
 }
 
-// placeBuy 는 체결가가 정해진 매수의 수량을 상한 안에서 정하고 장부에 넣은 뒤, 체결 분봉 뒤로 진입일 손절·익절을 잼.
-func (a *Account) placeBuy(c *dayCtx, o Order, out Outcome, factor *big.Rat, marks map[string]*big.Rat, sigRegime RegimeResult, fills Fills, log *DayLog) error {
+// placeBuy 는 체결가가 정해진 매수의 수량을 지금 장부(그 이름표까지의 체결 반영) 기준 상한 안에서 정하고 장부에 넣음.
+// 수량 = 예산 ÷ 체결가 내림, 넘치면 줄이고 사유를 남김. 물타기는 고정 수량이라 상한을 넘으면 하지 않음. 산 여부를 돌려줌.
+func (a *Account) placeBuy(c *dayCtx, o Order, out Outcome, factor *big.Rat, marks map[string]*big.Rat, sigRegime RegimeResult, log *DayLog) (bool, error) {
 	m := c.in.Market
 	b, ok := a.book(m, marks)
 	if !ok {
 		log.event(a, m, o.Symbol, EventHeld, "equity_unavailable", "")
-		return nil
+		return false, nil
 	}
 	capRatio := ratio(RegimeCap(sigRegime.Regime))
 	if a.ID == AccountA {
@@ -508,7 +648,7 @@ func (a *Account) placeBuy(c *dayCtx, o Order, out Outcome, factor *big.Rat, mar
 	cash := a.cash(m)
 	room, binding, err := buyRoom(m, b, cash, o.Sector, o.Symbol, capRatio, legCap)
 	if err != nil {
-		return err
+		return false, err
 	}
 	price := mustRat(out.Price)
 	unit := qtyUnit[m]
@@ -517,7 +657,7 @@ func (a *Account) placeBuy(c *dayCtx, o Order, out Outcome, factor *big.Rat, mar
 		qty = mustRat(o.Qty)
 		if roundTo(mul(price, qty), moneyUnit[m]).Cmp(room) > 0 {
 			log.event(a, m, o.Symbol, EventHeld, "averaging_"+binding, "")
-			return nil
+			return false, nil
 		}
 	} else {
 		budget := mul(mustRat(o.Budget), factor)
@@ -529,7 +669,7 @@ func (a *Account) placeBuy(c *dayCtx, o Order, out Outcome, factor *big.Rat, mar
 	for qty.Sign() > 0 {
 		fits, f, err := fitsCash(m, b, cash, roundTo(mul(price, qty), moneyUnit[m]))
 		if err != nil {
-			return err
+			return false, err
 		}
 		if fits {
 			fee = f
@@ -537,37 +677,18 @@ func (a *Account) placeBuy(c *dayCtx, o Order, out Outcome, factor *big.Rat, mar
 		}
 		if o.AveragingTranche > 0 {
 			log.event(a, m, o.Symbol, EventHeld, "averaging_cash_floor", "")
-			return nil
+			return false, nil
 		}
 		qty = sub(qty, unit)
 	}
 	if qty.Sign() <= 0 {
 		log.event(a, m, o.Symbol, EventHeld, "qty_zero:"+binding, "")
-		return nil
+		return false, nil
 	}
 	// 줄인 기록은 현금 바닥 재확인 뒤 최종 수량으로 남김(재확인이 더 줄일 수 있음).
 	if want != nil && qty.Cmp(want) < 0 {
 		log.event(a, m, o.Symbol, EventBuyReduced, binding, fmt.Sprintf("%s→%s", fmtQty(m, want), fmtQty(m, qty)))
 	}
 	log.trade(a, a.buyFill(o, c.in.Date, out.Price, out.Label, qty, fee))
-	if !o.New {
-		// 기존 보유분 추가(레그·물타기·A 차수)는 그날 청산을 청산 단계가 이미 잼 — 다시 재면 한 분봉을 두 번 판정함.
-		return nil
-	}
-	a.dropStops(m, o.Symbol)
-	// 신규 진입분의 진입일 청산: 체결 분봉 뒤 정규장 분봉만(사람 결정 2a).
-	bars, why, err := fills.Bars(o.Symbol, out.Label)
-	if err != nil {
-		return err
-	}
-	if why != "" {
-		log.event(a, m, o.Symbol, EventExitUnavailable, why, "")
-		return nil
-	}
-	ts, err := a.exitOverBars(m, o.Symbol, bars, c.in.Date)
-	if err != nil {
-		return err
-	}
-	log.trade(a, ts...)
-	return nil
+	return true, nil
 }
