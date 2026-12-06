@@ -10,16 +10,19 @@
 
 ## 2. 실측
 
-- [ ] 2.1 `analysis/measurements/` 에 기록: (a) ee8f6f8e4 의 a233 change 를 꺼내 `--strict` rc 1 · `--strict` 없이 rc 0 재현,
+- [x] 2.1 `analysis/measurements/` 에 기록: (a) ee8f6f8e4 의 a233 change 를 꺼내 `--strict` rc 1 · `--strict` 없이 rc 0 재현,
       (b) `git checkout-index` 로 꺼낸 최소 파일 집합에서 `openspec validate <id> --strict` 가 도는지(필요한 뿌리 파일 목록),
       (c) change 하나 검증 소요 시간(5회 중앙값).
+      → `measure_2_1.sh` · `2_1-output.txt`: (a) strict rc 1 · 비 strict rc 0 재현, (b) 필요한 것은 `openspec/specs/` + `openspec/changes/<id>/`
+      (change 만 꺼내면 MODIFIED delta 에 INFO 한 줄이 더 붙음; 진행 중 change 11/11 이 openspec/ 전체와 rc · 출력 동일; `project.md` · `config.yaml` 불필요,
+      `config.yaml` 은 추적 0 · 작업 트리 없음), (c) 꺼내기 + 검증 중앙값 434 ms(검증만 155 ms).
 
 ## 3. RED / GREEN
 
-- [ ] 3.1 design D5 시험 1~9 를 먼저 쓰고 RED 출력을 `analysis/tdd/` 에 커밋한다.
-- [ ] 3.2 `.githooks/pre-commit` 구현(design D1~D4) → GREEN. 한글 주석은 「왜」 만.
-- [ ] 3.3 design D5 변이 4개를 사본에서 실행해 각각 CAUGHT 를 `analysis/mutation/` 에 기록(무변이 대조군 GREEN 먼저).
-- [ ] 3.4 `docs/WORKFLOW.md` 에 한 줄: 커밋이 건드린 change 는 훅이 strict 로 검증함, 우회는 `--no-verify` 뿐이고 쓰지 않음.
+- [x] 3.1 design D5 시험 1~9 를 먼저 쓰고 RED 출력을 `analysis/tdd/` 에 커밋한다.
+- [x] 3.2 `.githooks/pre-commit` 구현(design D1~D4) → GREEN. 한글 주석은 「왜」 만.
+- [x] 3.3 design D5 변이 4개를 사본에서 실행해 각각 CAUGHT 를 `analysis/mutation/` 에 기록(무변이 대조군 GREEN 먼저).
+- [x] 3.4 `docs/WORKFLOW.md` 에 한 줄: 커밋이 건드린 change 는 훅이 strict 로 검증함, 우회는 `--no-verify` 뿐이고 쓰지 않음.
 
 ## 4. 리뷰
 
