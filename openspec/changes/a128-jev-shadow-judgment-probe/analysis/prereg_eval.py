@@ -1105,6 +1105,9 @@ def d2_compare_self_test():
         legacy_odd_revs = put(os.path.join(tmp, "legacy-odd-revs"),
                               legacy_rows + [{**row("L8", old_at, "L8", 0.9, "l8", rev=None), "state_rev": ""},   # row() 는 빈 판본을 빼므로 직접 넣음
                                              row("L9", old_at, "L9", 0.9, "l9", rev="a128-s4")], legacy_states)
+        # 해시할 수 없는 값(list)도 TypeError 가 아니라 경로 · repr 값 · 수로 멈춰야 함(gstack #5 — compare 가드 n7 과 같은 모양)
+        legacy_unhashable_rev = put(os.path.join(tmp, "legacy-unhashable-rev"),
+                                    legacy_rows + [row("LH", old_at, "LH", 0.9, "lh", rev=["a128-s3"])], legacy_states)
         legacy_new_rev_j1 = put(os.path.join(tmp, "legacy-new-rev-j1"),
                                 legacy_rows + [row("L7", old_at, "L7", 0.9, "l7", rev="a128-s5", q="j1_up_within_horizon")],
                                 legacy_states)
@@ -1224,6 +1227,11 @@ def d2_compare_self_test():
             res, text = run(["--window", "in-sample"], leg=legacy_odd_revs)
             assert isinstance(res, str) and "'' 1행" in res and "'a128-s4' 1행" in res and text == "", (res, text)
 
+        def l_legacy_unhashable_state_rev():
+            res, text = run(["--window", "in-sample"], leg=legacy_unhashable_rev)
+            assert isinstance(res, str), f"종료하지 않고 rc={res} 로 집계함"
+            assert "['a128-s3'] 1행" in res and legacy_unhashable_rev[0] in res and text == "", (res, text)
+
         def l_legacy_known_revs_and_j1_do_not_stop():
             res, text = run(["--d2"], leg=legacy_new_rev_j1)
             assert res == 0 and "=== D2" in text, res
@@ -1240,7 +1248,8 @@ def d2_compare_self_test():
                       e_source_counts_line, g1_outside_window_odd_rev_does_not_stop,
                       g1_outside_window_overlap_does_not_stop, g2_source_line_counts_holes,
                       n7_unhashable_state_rev, n1_labels_do_not_mix, window_and_calibrate_ignore_compare,
-                      l_legacy_unknown_state_rev_stops_every_command, l_legacy_known_revs_and_j1_do_not_stop):
+                      l_legacy_unknown_state_rev_stops_every_command, l_legacy_unhashable_state_rev,
+                      l_legacy_known_revs_and_j1_do_not_stop):
             try:
                 check()
             except Exception as e:  # 시나리오별 이유를 모음 — 문구가 RED 의 증거임

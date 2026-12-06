@@ -1,4 +1,4 @@
-"""a232 P3: profile_eval 짝 집계가 current 행의 state_rev 별로 따로 셈(판본 하나면 결과 불변)."""
+"""a232 P3: profile_eval 짝 집계가 (current 행, initial 행) state_rev 짝별로 따로 셈(판본 짝 하나면 결과 불변)."""
 import hashlib
 import importlib.util
 import json
@@ -81,6 +81,21 @@ class StateRevSplitTest(unittest.TestCase):
         # 첫 짝이 a128-s5 라 dict 삽입 순서는 s5 → s3 — 정렬이 빠지면 순서가 뒤집힘(적대 리뷰 1차 G-c)
         got = self.run_revs(("a128-s5", "a128-s3", "a128-s3"))
         self.assertEqual(list(got["by_state_rev"]), [S3, S5])
+
+    def test_absent_initial_state_rev_is_its_own_block(self):
+        # initial 행에 state_rev 가 없으면 빈 값 — 판본 짝이 둘이면 "a128-s3|" 블록이 따로 생김(gstack #6)
+        got = self.run_revs(("a128-s3",) * 3, (None, "initial-fields-v1", "initial-fields-v1"))
+        self.assertEqual(list(got["by_state_rev"]), ["a128-s3|", S3])
+
+    def test_unusable_state_rev_exits_naming_the_value(self):
+        # "|" 가 든 값은 "<c>|<i>" 열쇠를 모호하게 하고, 문자열이 아닌 값은 이을 수 없음 — 집계 없이 값을 밝혀 멈춤(gstack #2)
+        for revs, want in ((("a|b", "a128-s3", "a128-s3"), "'a|b'"), ((["a128-s3"], "a128-s3", "a128-s3"), "['a128-s3']")):
+            with self.assertRaises(SystemExit) as cm:
+                self.run_revs(revs)
+            self.assertIn(want, str(cm.exception.code), revs)
+        with self.assertRaises(SystemExit) as cm:
+            self.run_revs(("a128-s3",) * 3, ("initial|x", "initial-fields-v1", "initial-fields-v1"))
+        self.assertIn("'initial|x'", str(cm.exception.code))
 
     def test_initial_state_revs_are_reported_apart(self):
         # current 가 모두 a128-s5 여도 initial 판본(v1 · v2)이 다르면 따로 셈(적대 리뷰 1차 F1)

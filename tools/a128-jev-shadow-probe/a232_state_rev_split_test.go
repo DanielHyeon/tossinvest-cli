@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -58,10 +59,8 @@ func TestA232SingleStateRevOutputIsUnchanged(t *testing.T) {
 
 // a232Label 은 판본 블록 머리(current · initial 판본 짝)임.
 func a232Label(current, initial string) string {
-	return "\n## current state_rev " + strconvQuote(current) + ", initial state_rev " + strconvQuote(initial) + "\n\nPaired question rows: "
+	return "\n## current state_rev " + strconv.Quote(current) + ", initial state_rev " + strconv.Quote(initial) + "\n\nPaired question rows: "
 }
-
-func strconvQuote(s string) string { return fmt.Sprintf("%q", s) }
 
 // a232RenderStable 은 같은 원장을 20번 그려 매번 want 와 같은지 봄 — 맵 순회 순서에 기대는 정렬 누락을 확률이 아니라 확정으로 잡으려는 것.
 func a232RenderStable(t *testing.T, name string, c ledgerContents, want string) {
@@ -77,7 +76,7 @@ func a232RenderStable(t *testing.T, name string, c ledgerContents, want string) 
 	}
 }
 
-const a232SplitHead = "# Input profile comparison\n\nPaired question rows: split by current state_rev below (no total); unpaired: 1; duplicate groups: 1.\n" + a232Head
+const a232SplitHead = "# Input profile comparison\n\nPaired question rows: split by state_rev combination (current, initial) below (no total); unpaired: 1; duplicate groups: 1.\n" + a232Head
 
 // TestA232ProfileComparisonSplitsByStateRev 는 짝의 (current 판본, initial 판본)이 둘 이상이면 짝마다 이름 단 블록을 판본 이름 순으로 내고
 // 판본을 합친 짝 수 · J2 줄을 내지 않음을 봄(design D1 · D2). 빈 판본(옛 행)도 따로 묶임.
