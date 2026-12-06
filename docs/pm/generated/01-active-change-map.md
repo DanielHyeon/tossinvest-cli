@@ -217,4 +217,4 @@
 | `a228-retire-codegraphcontext` | STORY-TOS-a228 | archived |
 | `a229-filldetect-live-sse-waits-for-ignored` | STORY-TOS-a229 | archived |
 | `a230-d2-window-end-edge-is-pinned` | STORY-TOS-a230 | archived |
-| `a232-profile-comparisons-split-by-state-rev` | STORY-TOS-a232 | implemented |
+| `a232-profile-comparisons-split-by-state-rev` | STORY-TOS-a232 | archived |
