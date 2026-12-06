@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""a234 tasks 3.3 변이 하네스. design.md D5 끝의 변이 4개(+보강 3개)를 훅 **사본**에 하나씩 적용해 시험이 잡는지 잰다.
+"""a234 변이 하네스(3.3 → r1 개정). 훅 **사본**에 변이를 하나씩 적용해 **기대한 시험이** 실패하는지 잰다.
 
-실행: python3 run_mutations.py <저장소 뿌리> > mutation-3.3.txt
+실행: python3 run_mutations.py <저장소 뿌리> > mutation-r1.txt
 - 사본은 /tmp/a234-mut-<pid>/ 에 `.githooks/pre-commit` 과 `tools/sdd/test_precommit_openspec.py` 만 같은 배치로 둔다.
   시험은 자기 위치에서 ROOT 를 유도하므로 사본의 훅을 잰다. 저장소 원본은 읽기만 함.
+  `HookModeTest` 는 ROOT 의 git 인덱스를 읽으므로(사본은 git 저장소가 아님) `PrecommitOpenspecTest` 만 돈다.
 - 무변이 대조군이 먼저 GREEN(건너뜀 0)이어야 하고, 아니면 멈춤.
-- 변이마다 대상 문자열이 정확히 기대 횟수만큼 있는지, 적용 뒤 바이트가 실제로 바뀌었는지 단언함.
+- 변이마다 대상 문자열이 기대 횟수만큼 있는지, 적용 뒤 바이트가 실제로 바뀌었는지 단언함.
+- 판정: CAUGHT = rc≠0 이고 기대 시험이 모두 실패 시험에 듦. CAUGHT-기대밖 = rc≠0 이지만 기대 시험 일부가 통과(하네스 실패).
+  SURVIVED = rc 0. 동등으로 선언한 변이(사유 적음)는 SURVIVED-동등 으로 적고, 그 판정 근거를 실측 데모로 함께 낸다.
 """
 
 from __future__ import annotations
@@ -17,34 +20,66 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 SRC = Path(sys.argv[1]).resolve()
 WORK = Path(f"/tmp/a234-mut-{os.getpid()}")
 HOOK_REL = Path(".githooks/pre-commit")
 TEST_REL = Path("tools/sdd/test_precommit_openspec.py")
+QUIET = {"OPENSPEC_TELEMETRY": "0", "DO_NOT_TRACK": "1"}
 
-# (id, 설명, 바꿀 문자열, 새 문자열, 기대 출현 횟수, 기대로 잡을 시험)
+T = "test_"
+# (id, 설명, [(바꿀 문자열, 새 문자열, 기대 출현 횟수)], 기대로 실패할 시험 접두어 목록, 동등 사유 또는 None)
 MUTANTS = [
-    ("M1", "대상 필터 제거 — 스테이징이 아니라 인덱스의 모든 change 를 대상으로",
-     "git diff --cached --no-renames --name-only -z | tr '\\0' '\\n' |",
-     "git ls-files -z -- openspec/changes/ | tr '\\0' '\\n' |", 1, "5 · 6"),
-    ("M2", "checkout-index 대신 작업 트리 사용 — openspec 을 저장소 뿌리에서 실행",
-     '(cd "$tmp" && openspec', '(cd "$REPO" && openspec', 1, "3 · 4 · 5"),
+    ("M1", "대상 필터 제거 — 스테이징이 아니라 인덱스의 모든 파일을 대상으로",
+     [('paths="$(staged)" ||', 'paths="$(git ls-files)" ||', 1)], ["test_6_"], None),
+    ("M2", "커밋될 트리 대신 작업 트리 사용 — openspec 을 저장소 뿌리에서 실행",
+     [('(cd "$tmp/root" && timeout', '(cd "$REPO" && timeout', 1)], ["test_3_", "test_4_", "test_5_"], None),
     ("M3", "rc 합치기를 마지막 명령 rc 로 — 두 자리 모두",
-     "|| status=1", "; status=$?", 2, "8 · 10"),
+     [('--memory-root "$REPO/docs/memory" || status=1', '--memory-root "$REPO/docs/memory"; status=$?', 1),
+      ('[ "$rc" -eq 0 ] || status=1', 'status=$rc', 1)], ["test_8_", "test_10_"], None),
     ("M4", "openspec 없음 갈래를 통과로",
-     '검증 대상:$ids" >&2\n  exit 1', '검증 대상:$ids" >&2\n  exit 0', 1, "7"),
-    # 보강: M1 의 다른 절반(archive · 삭제된 change 거름)과 M3 의 자리별 고정
+     [('검증 대상:$ids" >&2\n  exit 1', '검증 대상:$ids" >&2\n  exit 0', 1)], ["test_7_"], None),
     ("M1b", "(보강) archive · 인덱스에서 사라진 change 거름 제거",
-     '  [ "$id" = archive ] && continue\n  [ -n "$(git ls-files -- ":(literal)openspec/changes/$id/")" ] || continue\n',
-     "", 1, "9"),
-    # M3a 첫 정의(기억 검사 자리만 `; status=$?`)는 status 가 0 에서 시작해 판정이 같은 동등 변이였음(2026-12-07 첫 판 SURVIVED).
-    # 그 자리에서 판정을 바꾸는 변이는 rc 를 버리는 것이라 그것으로 바꿈.
+     [("    '' | archive) continue ;;", "    '') continue ;;", 1),
+      ('  [ -n "$left" ] || continue', '  :', 1)], ["test_9_"], None),
     ("M3a", "(보강) 기억 검사 rc 를 버림 — 옛 훅처럼 뒤 명령이 앞 실패를 덮음",
-     '--memory-root "$REPO/docs/memory" || status=1', '--memory-root "$REPO/docs/memory"', 1, "8"),
+     [('--memory-root "$REPO/docs/memory" || status=1', '--memory-root "$REPO/docs/memory"', 1)], ["test_8_"], None),
     ("M3b", "(보강) openspec 루프 자리만 마지막 rc 로",
-     "--strict --no-interactive) >&2 || status=1", "--strict --no-interactive) >&2; status=$?", 1, "10"),
+     [('[ "$rc" -eq 0 ] || status=1', 'status=$rc', 1)], ["test_10_"], None),
+    # ---- r1 처분 고정 ----
+    ("R-M2", "(r1 M2) merge 해결 커밋의 두 부모 교집합 제거",
+     [('  paths="$({ printf', '  : "$({ printf', 1)], ["test_11_"], None),
+    ("R-m1", "(r1 m1) 이름 검사 제거",
+     [("    -* | *[!A-Za-z0-9._-]*)", "    __never__)", 1)], ["test_14_", "test_15_"], None),
+    ("R-m4", "(r1 m4) --type change 제거(호출만)",
+     [('timeout 120 openspec validate --strict --no-interactive --type change --', 'timeout 120 openspec validate --strict --no-interactive --', 1)],
+     ["test_16_"], None),
+    ("R-m2", "(r1 m2) 커밋될 트리 대신 인덱스 사본에서 꺼냄(intent-to-add 가 빈 파일로 들어감)",
+     [('GIT_INDEX_FILE="$tmp/index" git read-tree "$tree" || fail "git read-tree 실패"',
+       'cp "${GIT_INDEX_FILE:-$(git rev-parse --git-path index)}" "$tmp/index" || fail "git read-tree 실패"', 1)],
+     ["test_17_"], None),
+    ("R-m3", "(r1 m3) symlink 거절 제거",
+     [("grep '^120000 '", "grep '^999999 '", 1)], ["test_18_"], None),
+    ("R-nit", "(r1 nit) write-tree 실패를 무시",
+     [('tree="$(git write-tree)" || fail', 'tree="$(git write-tree)" || true', 1)], [],
+     "뒤의 read-tree 가 빈 트리 이름에 실패해 같은 자리에서 막음 — 판정이 같음(가드가 둘). 아래 데모 R-nit 가 실측"),
+    # ---- 리뷰어 X1~X5 ----
+    ("X1", "(리뷰어) --no-renames 제거",
+     [("diff --cached --no-renames --name-only", "diff --cached --name-only", 1)], ["test_13_"], None),
+    ("X2", "(리뷰어) openspec/specs/ 꺼내기 제거",
+     [('git ls-files -z -- openspec/specs/ $specs', 'git ls-files -z -- $specs', 1)], [],
+     "openspec 1.16.0 은 main spec 이 없을 때 MODIFIED delta 에 INFO 한 줄만 바꾸고 rc 는 같음 — 아래 데모 X2 가 실측"),
+    ("X3", "(리뷰어) set -f 제거",
+     [("set -f  #", ": #", 1)], [],
+     "이름 검사가 글롭 문자(* ? [)가 든 id 를 먼저 거절해 펼칠 이름이 남지 않음 — 아래 데모 X3 가 실측"),
+    ("X4", "(리뷰어) ls-files 의 :(literal) 제거",
+     [('git ls-files -- ":(literal)openspec/changes/$id/"', 'git ls-files -- "openspec/changes/$id/"', 1)], [],
+     "이름 검사가 pathspec 마법 글자(: * ? [)가 든 id 를 먼저 거절함 — 아래 데모 X4 가 실측"),
+    ("X5", "(리뷰어) --strict 제거",
+     [('openspec validate --strict --no-interactive --type change -- "$id"', 'openspec validate --no-interactive --type change -- "$id"', 1)],
+     ["test_1_"], None),
 ]
 
 
@@ -53,13 +88,89 @@ def sha(p: Path) -> str:
 
 
 def run_tests() -> tuple[int, str]:
-    env = {**os.environ, "OPENSPEC_TELEMETRY": "0", "DO_NOT_TRACK": "1"}
-    r = subprocess.run([sys.executable, str(WORK / TEST_REL), "-v"], capture_output=True, text=True, env=env, cwd=WORK)
+    env = {**os.environ, **QUIET}
+    r = subprocess.run([sys.executable, str(WORK / TEST_REL), "PrecommitOpenspecTest", "-v"],
+                       capture_output=True, text=True, env=env, cwd=WORK)
     return r.returncode, r.stdout + r.stderr
 
 
 def failed(out: str) -> list[str]:
     return sorted(set(re.findall(r"^(?:FAIL|ERROR): (test_\w+)", out, re.M)))
+
+
+def git(repo: Path, *args: str, check: bool = True) -> subprocess.CompletedProcess:
+    return subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True,
+                          env={**os.environ, **QUIET}, check=check)
+
+
+def demo(hook_text: str, setup) -> tuple[int, str]:
+    """임시 저장소에 훅 사본을 걸고 setup 으로 스테이징한 뒤 `git hook run pre-commit` 의 rc · 출력을 돌려준다."""
+    with tempfile.TemporaryDirectory(prefix="a234-mutdemo-") as d:
+        repo = Path(d).resolve() / "repo"
+        repo.mkdir()
+        git(repo, "init", "-q", "-b", "main")
+        assert Path(git(repo, "rev-parse", "--show-toplevel").stdout.strip()).resolve() == repo
+        git(repo, "config", "user.name", "t"); git(repo, "config", "user.email", "t@t.invalid")
+        (repo / ".githooks").mkdir()
+        (repo / ".githooks" / "pre-commit").write_text(hook_text, encoding="utf-8")
+        (repo / ".githooks" / "pre-commit").chmod(0o755)
+        git(repo, "config", "core.hooksPath", str(repo / ".githooks"))
+        (repo / "scripts").mkdir()
+        (repo / "scripts" / "memory_index.py").write_text("import sys\nsys.exit(0)\n", encoding="utf-8")
+        (repo / "openspec" / "specs").mkdir(parents=True)
+        (repo / "openspec" / "specs" / ".keep").write_text("", encoding="utf-8")
+        git(repo, "add", "-A"); git(repo, "commit", "-q", "--no-verify", "-m", "init")
+        setup(repo)
+        r = git(repo, "hook", "run", "pre-commit", check=False)
+        return r.returncode, r.stdout + r.stderr
+
+
+def put(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+
+
+def clean_change(repo: Path, cid: str, spec_body: str | None = None) -> None:
+    base = repo / "openspec" / "changes" / cid
+    put(base / "proposal.md", "## Why\n시험 픽스처의 change 다.\n\n## What Changes\n- 위젯이 응답을 기록한다.\n")
+    put(base / "tasks.md", "## 1. 작업\n\n- [x] 1.1 끝났다\n")
+    put(base / "specs" / "widget" / "spec.md", spec_body or
+        "## ADDED Requirements\n### Requirement: 위젯은 응답을 기록한다\n위젯은 응답을 기록해야 한다(SHALL).\n\n"
+        "#### Scenario: 기록\n- **WHEN** 응답하면\n- **THEN** 기록한다\n")
+
+
+def setup_x2(repo: Path) -> None:
+    # main spec 에 없는 요구사항을 MODIFIED 하는 change(리뷰어 t11 과 같은 모양)
+    put(repo / "openspec" / "specs" / "widget" / "spec.md",
+        "# widget Specification\n\n## Purpose\n위젯 기록 규칙을 정한다. 이 문단은 목적 절이 너무 짧다는 경고를 피하려고 길게 쓴 설명이다.\n\n"
+        "## Requirements\n### Requirement: 위젯은 응답을 기록한다\n위젯은 응답을 기록해야 한다(SHALL).\n\n"
+        "#### Scenario: 기록\n- **WHEN** 응답하면\n- **THEN** 기록한다\n")
+    git(repo, "add", "-A"); git(repo, "commit", "-q", "--no-verify", "-m", "spec")
+    clean_change(repo, "a3", "## MODIFIED Requirements\n### Requirement: 없는 요구사항\n위젯은 응답을 기록해야 한다(SHALL).\n\n"
+                 "#### Scenario: 기록\n- **WHEN** 응답하면\n- **THEN** 기록한다\n")
+    git(repo, "add", "-A")
+
+
+def setup_glob(repo: Path) -> None:
+    # 글롭 · pathspec 마법 글자가 든 id 두 개와, 그 글롭에 걸릴 수 있는 정상 id 하나
+    clean_change(repo, "a9*")
+    clean_change(repo, ":(glob)a9")
+    clean_change(repo, "a9-ok")
+    git(repo, "add", "-A")
+
+
+def setup_unmerged(repo: Path) -> None:
+    # change 파일이 충돌한 채(UU) 인덱스가 남은 merge — 시험 19 와 같은 모양
+    tasks = repo / "openspec" / "changes" / "a5" / "tasks.md"
+    clean_change(repo, "a5")
+    git(repo, "add", "-A"); git(repo, "commit", "-q", "--no-verify", "-m", "base")
+    git(repo, "checkout", "-q", "-b", "feat")
+    put(tasks, "## 1. 작업\n\n- [x] 1.1 feat 쪽\n"); git(repo, "commit", "-q", "--no-verify", "-am", "feat")
+    git(repo, "checkout", "-q", "main")
+    put(tasks, "## 1. 작업\n\n- [x] 1.1 main 쪽\n"); git(repo, "commit", "-q", "--no-verify", "-am", "main")
+    git(repo, "checkout", "-q", "feat")
+    assert git(repo, "merge", "main", check=False).returncode != 0
+    assert "UU" in git(repo, "status", "--porcelain").stdout
 
 
 def main() -> int:
@@ -71,11 +182,12 @@ def main() -> int:
     hook = WORK / HOOK_REL
     original = hook.read_text(encoding="utf-8")
     head = subprocess.run(["git", "-C", str(SRC), "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
-    print(f"# a234 3.3 변이 — 원본 {SRC} HEAD {head} · 훅 sha256 {sha(SRC / HOOK_REL)} · 사본 {WORK}")
+    print(f"# a234 변이(r1 개정) — 원본 {SRC} HEAD {head} · 훅 sha256 {sha(SRC / HOOK_REL)} · 사본 {WORK}")
+    print("# 실행 시험: PrecommitOpenspecTest(HookModeTest 는 사본이 git 저장소가 아니라 제외)")
 
     try:
         rc, out = run_tests()
-        skipped = "skipped" in out
+        skipped = re.search(r"\.\.\. skipped|skipped=", out) is not None  # 시험 이름의 "skipped" 는 세지 않음
         print(f"\n## 대조군(무변이) rc={rc} 실패={failed(out)} 건너뜀={'있음' if skipped else '없음'}")
         print(out.strip().splitlines()[-1])
         if rc != 0 or skipped:
@@ -83,29 +195,50 @@ def main() -> int:
             print(out)
             return 2
 
+        texts: dict[str, str] = {}
         verdicts = []
-        for mid, desc, old, new, count, expect in MUTANTS:
-            hook.write_text(original, encoding="utf-8")
-            n = original.count(old)
-            assert n == count, f"{mid}: 대상 {n}회(기대 {count})"
-            mutated = original.replace(old, new)
+        for mid, desc, edits, expect, equiv in MUTANTS:
+            mutated = original
+            for old, new, count in edits:
+                n = mutated.count(old)
+                assert n == count, f"{mid}: 대상 {old!r} {n}회(기대 {count})"
+                mutated = mutated.replace(old, new)
             assert mutated != original, mid
             hook.write_text(mutated, encoding="utf-8")
             assert sha(hook) != sha(SRC / HOOK_REL), f"{mid}: 사본이 바뀌지 않았다"
+            texts[mid] = mutated
             rc, out = run_tests()
             fails = failed(out)
-            verdict = "CAUGHT" if rc != 0 and fails else "SURVIVED"
-            verdicts.append((mid, verdict))
-            print(f"\n## {mid} {desc}\n- 기대로 잡을 시험: {expect}\n- rc={rc} 판정={verdict} 실패 시험={fails}")
+            missing = [e for e in expect if not any(f.startswith(e) for f in fails)]
+            if rc != 0 and fails and not missing:
+                verdict = "CAUGHT"
+            elif rc != 0:
+                verdict = "CAUGHT-기대밖"
+            else:
+                verdict = "SURVIVED-동등" if equiv else "SURVIVED"
+            verdicts.append((mid, verdict, expect, fails))
+            print(f"\n## {mid} {desc}\n- 기대로 실패할 시험: {expect or '없음'}" + (f"\n- 동등 사유: {equiv}" if equiv else ""))
+            print(f"- rc={rc} 판정={verdict} 실패 시험={fails}" + (f" 기대인데 통과={missing}" if missing and rc != 0 else ""))
             print("```diff")
             sys.stdout.writelines(difflib.unified_diff(original.splitlines(True), mutated.splitlines(True), "원본", mid, n=0))
             print("```")
         hook.write_text(original, encoding="utf-8")
         assert sha(hook) == sha(SRC / HOOK_REL)
+
+        print("\n## 동등 선언 데모(실측) — `git hook run pre-commit` 의 rc 와 원문 출력")
+        for label, mid, setup in (("X2 MODIFIED delta, main spec 에 없는 요구사항", "X2", setup_x2),
+                                  ("X3 글롭 id", "X3", setup_glob), ("X4 pathspec 마법 id", "X4", setup_glob),
+                                  ("R-nit 미해결 충돌 인덱스", "R-nit", setup_unmerged)):
+            for name, text in (("원본", original), (mid, texts[mid])):
+                rc, out = demo(text, setup)
+                print(f"\n### {label} — {name} rc={rc}\n```\n{out.rstrip()}\n```")
+
         print("\n## 요약")
-        for mid, v in verdicts:
-            print(f"{mid} {v}")
-        return 0 if all(v == "CAUGHT" for _, v in verdicts) else 1
+        for mid, v, expect, fails in verdicts:
+            print(f"{mid} {v} 기대={expect or '-'} 실패={fails}")
+        bad = [m for m, v, *_ in verdicts if v in ("SURVIVED", "CAUGHT-기대밖")]
+        print(f"\n판정 실패(SURVIVED · CAUGHT-기대밖): {bad or '없음'}")
+        return 0 if not bad else 1
     finally:
         shutil.rmtree(WORK, ignore_errors=True)
 
