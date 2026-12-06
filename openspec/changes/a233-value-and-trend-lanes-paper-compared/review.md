@@ -55,3 +55,46 @@
   경고를 못 봤고 `6ca6837f9` 에서 고침. 이후 validate 는 파이프 없이 rc 로 판정.
 - 구현 배정: 사용자 지시(2026-12-07) 「구현은 다른 세션에서」 — Manager 가 띄운 로트 1 구현자는 파일 읽기 단계에서 중지(코드·커밋 0, 작업 트리 깨끗).
 - 판정: freeze 유지. base-commit `6a58cdd29a8195a1936b0da5419d13a67d05fe17`.
+
+## 5. 로트 0 (tasks 3.0) — gstack 리뷰 처분과 Manager 독립 검증 (2026-12-07)
+
+- 구현: Opus 5.5. RED 커밋 `d85015499`(스텁 `errNotImplemented` 10곳) → GREEN → 변이 34개(CAUGHT 34, `analysis/mutation/3.0-mutations.md`).
+- gstack `review` 1회차(2회차·Codex 외부 리뷰·탐색 QA 는 돌리지 않음).
+
+| 출처 | 지적 | 처분 |
+|---|---|---|
+| 시험 T1~T6 | `LimitFill` 진입 전 봉·09:35 저가, `SessionOpen` 룩어헤드, `plainDecimal` 형식, 손절·익절 등호, 거래량 형식·빈 일봉, 잘못된 asOf | 수리 — 시험 추가 + 변이 m5a~h 로 잡힘 확인 |
+| 적대 #3 | 형식이 틀린 세션 날짜가 「보류」로 위장 | 수리 — 회귀 RED(`analysis/tdd/3.0-review-red-day-validation.txt`) → `checkDay` |
+| 적대 #7·#8 | 진입 전 봉 지정가 체결, `SetString` 이 정규식보다 먼저 | 수리 |
+| 유지보수 | `Bar` 주석의 「같음」 표현 | 수리 |
+| 적대 #1 | KR 종가 동시호가 체결이 15:31 이름표 봉에 실리는데 (09:00, 15:30] 이 이를 뺌 | **사람 결정 대기** — 측정 `analysis/measurements/kr-daily-vs-minute-2026-12-07.txt` 가 4/4 건에서 확인 |
+| 적대 #2 | 조기 폐장·지연 개장 달력 없음(US 2026-12-24 13:00 ET 폐장일의 장후 봉이 정규장으로 셈) | 수용 — 로트 1 에서 정규장 창을 공식 달력(`TypedMarketCalendar`) 입력으로 받는다. spec 「정규장 밖 봉은 가격 계산에 쓰이지 않는다」의 범위 안 |
+| 적대 #4 | 잘린 분봉과 무거래를 구분 못 함 | 수용 — 로트 1 어댑터(3.10)가 정규장 개장 분까지 닿았음을 증명하고, 못 닿으면 `확인 불가` |
+| 적대 #5 | `RegimeAt` 이 낡은 마지막 봉을 표시 없이 씀 | 수용 — 로트 1 에서 마지막 봉 날짜를 결과에 싣고 asOf 와 다르면 판정 불가 |
+| 적대 #6 | KOSPI 지수 1분봉의 거래량·이름표 형태 미측정(0거래량이면 KR 갭이 항상 판정 불가) | **사람 승인 대기** — 실호출 1~2회 필요 |
+| 적대 #9 | 변이 하네스가 worktree 원본을 직접 바꿈 | 기록 — sha 복원 34/34 확인됨. Manager 재현은 사본에서 함 |
+| 적대 #10 | 체결 0건이면 α·β 가 nil | 기록 — `gap_proxy_first_trade_late` 로 판정 불가는 남음 |
+
+- 구현자가 드러낸 설계 모순: design D1 은 `internal/official` 을 읽기로 쓰라 하면서 금지 목록에 `internal/orderintent`·`internal/trading` 을 넣었다.
+  `go list -deps ./internal/official` 에 그 둘이 있다(`internal/official/orders_write.go:10-11`). 둘은 동시에 참일 수 없다 — **사람 결정 대기**.
+  로트 0 은 `internal/official` 을 import 하지 않고 자체 `Bar` 타입을 썼다(도구의 저장소 내부 의존 0).
+- 구현자가 정한 모호함 중 사람 확인이 필요한 것: 국면 규칙에 없는 조합(20일선 아래·200일선 위)을 `defense` + `regime_rule_undefined` 로 둠 — v4 에 정의가 없다.
+
+Manager 독립 검증(2026-12-07, worktree `d85015499` + 미커밋 GREEN):
+
+- RED: `git archive d85015499` 로 뽑은 사본에서 `go test` → `--- FAIL` 10건(구현자 목록과 같음), `ok` 0.
+- GREEN: `go build` rc 0 · `go vet` rc 0 · `gofmt -l` 0줄 · `go test -count=1 ./tools/a233-lane-paper-compare/...` ok.
+- 변이(구현자 하네스와 별개, 사본 `tools/a233-mgr-mut-<pid>`, 무변이 대조군 전·후 ok, 끝난 뒤 사본 = 원본·삭제): 6/6 잡힘.
+
+| 변이 | 실패한 시험 |
+|---|---|
+| 정규장 판정을 `return true` 로 | `TestExtendedHoursBarsDoNotChangePrices`·`TestRegularSessionBoundaryTable`·`TestRegularBarsOnMeasuredKREdges` |
+| KR 마감 15:30 → 15:31 | 같은 셋 |
+| `n < 200` → `n < 199` | `TestRegime199Versus200Bars`(단언이 아니라 slice 범위 panic 으로 실패) |
+| 0거래량 봉을 체결로 | `TestZeroVolumeBarsAreEmpty` |
+| 진입 봉 자체로 진입일 청산 | `TestEntryDayExitPrimitive` |
+| US 를 EST 고정(서머타임 무시) | `TestExtendedHoursBarsDoNotChangePrices`·`TestDailyHistoryRecordsOldestAndFirstMA200Date`·`TestDailyDateUsesMarketTimezone` |
+
+- 생산 diff: `git diff --stat 162ddec8b -- internal cmd go.mod go.sum` 0, 도구의 `go list -deps` 에 저장소 내부 패키지는 자기 자신뿐.
+- 미실행: 전체 시험·`make gate`·`make lint`(비례 원칙 — 새 도구 디렉터리만). 3.6.1 의 「계좌 기록」 바이트 동일과 3.6.2 의 `inputs.json`·리포트 기록은 계좌·상태 디렉터리가 생기는 로트 1 몫이라 tasks 3.6.1·3.6.2 는 열어 둔다.
+- 판정: tasks 3.0 완료.
