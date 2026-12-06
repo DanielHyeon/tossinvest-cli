@@ -1,0 +1,36 @@
+# a233 코드 사실 영수증 — HEAD 559babdd7910f3a967ec6acd97d200d632b0d9be, 2026-12-07T03:42:37+09:00
+## 1. weekly 적정가 증거(EquityValueMinor) 생산자 — internal/weeklyvaluelane 밖 비시험 Go
+$ rg -n "EquityValueMinor\s*[:=]" --type go -g "!*_test.go" | grep -v ^internal/weeklyvaluelane/
+(0건)
+## 2. ModelID 리터럴 값 (전체 Go)
+$ rg -n "ModelID:\s*\"" --type go
+(0건)
+## 3. OpenDART/EDGAR 호출 코드 — 호스트 문자열 (Go·Python, internal tools cmd)
+$ rg -n -i "opendart\.fss|dart\.fss\.or\.kr|data\.sec\.gov|sec\.gov/" --type go --type py internal tools cmd
+internal/strategyevidence/source.go:122:		p.EndpointIdentity = "https://data.sec.gov/submissions/CIK##########.json"
+internal/strategyevidence/source.go:131:		p.EndpointIdentity = "https://opendart.fss.or.kr/api/list.json"
+internal/strategyevidence/source.go:176:		if p.ContractID != secContractID || p.EndpointIdentity != "https://data.sec.gov/submissions/CIK##########.json" || p.Method != "GET" || p.SchemaVersion != "sec-submissions-v1" || p.CredentialRequired || !validSECRequestIdentity(p.RequestIdentity) {
+internal/strategyevidence/source.go:180:		if p.ContractID != dartContractID || p.EndpointIdentity != "https://opendart.fss.or.kr/api/list.json" || p.Method != "GET" || p.SchemaVersion != "opendart-list-json-v1" || p.RequestIdentity != "credential-provider" || !p.CredentialRequired {
+internal/strategyevidence/source_hardening_test.go:40:		URL: "https://opendart.fss.or.kr/api/list.json?crtfc_key=" + leakedCredential + "&page_no=1",
+internal/strategyevidence/source_hardening_test.go:72:			if strings.Contains(message, "crtfc_key") || strings.Contains(message, "opendart.fss.or.kr") {
+internal/strategyevidence/official_source_test.go:20:	if sec.EndpointIdentity != "https://data.sec.gov/submissions/CIK##########.json" || sec.CredentialRequired || sec.PageSize != 100 {
+internal/strategyevidence/official_source_test.go:27:	if dart.EndpointIdentity != "https://opendart.fss.or.kr/api/list.json" || !dart.CredentialRequired || dart.PageSize != 100 {
+## 4. strategyshadow 의 weekly 언급 (비시험)
+$ rg -n -i weekly internal/strategyshadow -g "!*_test.go"
+internal/strategyshadow/testdata/strategy-family-shadow-KR.json:1:{"schema_version":"strategy-four-family-shadow:v1","domain":"TossOS/strategy-four-family-shadow/sha256-pin/v1","generation":1,"market":"KR","route_manifest_digest":"sha256:0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c4b5a69788796a5b4c3d2e1f0","calibration_digest":"sha256:calibration-shadow-kr-v1","calendar_version":"kr-regular-2026.10","risk_policy_digest":"sha256:a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90","build_digest":"tossos-shadow-build-1","actor":"golden-operator","approved_at":"2026-10-05T00:00:00Z","issued_at":"2026-10-05T00:30:00Z","expires_at":"2026-10-05T23:00:00Z","revoked":false,"descriptors":[{"family":"BREAKOUT_RETEST","horizon":"SHORT","lane_id":"kr_short_breakout_retest_v1","lane_version":"v1","shadow":"OFF"},{"family":"CONTINUATION","horizon":"SHORT","lane_id":"kr_short_flow_continuation_v1","lane_version":"v1","shadow":"ON"},{"family":"REVERSAL","horizon":"SHORT","lane_id":"kr_short_absorption_reversal_v1","lane_version":"v1","shadow":"ON"},{"family":"WEEKLY_VALUE","horizon":"WEEKLY","lane_id":"kr_weekly_disclosure_value_v1","lane_version":"v1","shadow":"OFF"}]}
+## 5. 레인 계약 — 정확히 8 레인 · 계열 4종
+7:Production strategy runtime은 continuation, reversal, weekly-value와 breakout-retest의 KR/US lane instance 정확히 8개를 `(market, family, lane_id, lane_version)` key로 감독해야 한다 (SHALL). 각 instance는 자체 cadence, bounded queue, deadline, health, consecutive-failure counter와 entry-only latch를 가져야 하며 (SHALL), 한 instance의 wait, timeout, panic, stale evidence 또는 latch가 peer instance의 evaluation cycle이나 state를 변경해서는 안 된다 (MUST NOT).
+29:KR/US market coordinator는 동일 `(account, market, symbol, position_generation)`의 current sealed proposals를 모아 active owner를 먼저 보존해야 한다 (SHALL). Family는 exact enum `{CONTINUATION, REVERSAL, WEEKLY_VALUE, BREAKOUT_RETEST}`이어야 한다 (SHALL). Active owner가 없을 때 eligible ON proposal은 동일한 approved arbitration score version/calibration digest의 integer `score_ppm` 범위 0..1,000,000에서만 비교해야 하며 (SHALL), highest unique proposal 최대 하나만 shared dispatch에 전달해야 한다 (SHALL). Singleton proposal도 approved score/calibration authority가 없으면 production dispatch에 전달해서는 안 된다 (MUST NOT). 최고점 tie, incomparable/uncalibrated score, multiple owner, stale owner revision은 fail-closed refusal이어야 한다 (SHALL).
+## 6. 시장 국면(지수 이평) 게이트 — 비시험 Go
+$ rg -n -i "regime|국면|ma200|sma200|200.?day|200일" --type go -g "!*_test.go" internal
+(0건)
+## 7. strategyevidence Transport 구현 (Go 전체) — 생산 구현 0, 시험만
+$ rg -n "Do\(\w* ?context\.Context, \w* ?(strategyevidence\.)?TransportRequest" --type go .
+./internal/strategyevidence/source_test.go:201:func (b *blockingTransport) Do(ctx context.Context, _ TransportRequest, _ Credential) (TransportResponse, error) {
+./internal/strategyevidence/source_test.go:227:func (f *fakeTransport) Do(_ context.Context, _ TransportRequest, credential Credential) (TransportResponse, error) {
+./internal/strategyevidence/source.go:300:	Do(context.Context, TransportRequest, Credential) (TransportResponse, error)
+./internal/strategyevidence/source_hardening_test.go:32:func (t *leakingTransport) Do(context.Context, TransportRequest, Credential) (TransportResponse, error) {
+./internal/strategyevidence/official_source_test.go:378:func (t *scriptedOfficialTransport) Do(ctx context.Context, request TransportRequest, credential Credential) (TransportResponse, error) {
+## 8. strategyevidence 출처 계약의 엔드포인트 (공시 목록뿐, 재무제표 0)
+122:		p.EndpointIdentity = "https://data.sec.gov/submissions/CIK##########.json"
+131:		p.EndpointIdentity = "https://opendart.fss.or.kr/api/list.json"
