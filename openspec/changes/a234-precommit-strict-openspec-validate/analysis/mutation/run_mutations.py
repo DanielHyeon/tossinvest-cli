@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""a234 변이 하네스(3.3 → r1 개정). 훅 **사본**에 변이를 하나씩 적용해 **기대한 시험이** 실패하는지 잰다.
+"""a234 변이 하네스(3.3 → r1 → r2 개정). 훅 **사본**에 변이를 하나씩 적용해 **기대한 시험이** 실패하는지 잰다.
 
-실행: python3 run_mutations.py <저장소 뿌리> > mutation-r1.txt
+실행: python3 run_mutations.py <저장소 뿌리> > mutation-r2.txt
 - 사본은 /tmp/a234-mut-<pid>/ 에 `.githooks/pre-commit` 과 `tools/sdd/test_precommit_openspec.py` 만 같은 배치로 둔다.
   시험은 자기 위치에서 ROOT 를 유도하므로 사본의 훅을 잰다. 저장소 원본은 읽기만 함.
   `HookModeTest` 는 ROOT 의 git 인덱스를 읽으므로(사본은 git 저장소가 아님) `PrecommitOpenspecTest` 만 돈다.
@@ -29,7 +29,6 @@ HOOK_REL = Path(".githooks/pre-commit")
 TEST_REL = Path("tools/sdd/test_precommit_openspec.py")
 QUIET = {"OPENSPEC_TELEMETRY": "0", "DO_NOT_TRACK": "1"}
 
-T = "test_"
 # (id, 설명, [(바꿀 문자열, 새 문자열, 기대 출현 횟수)], 기대로 실패할 시험 접두어 목록, 동등 사유 또는 None)
 MUTANTS = [
     ("M1", "대상 필터 제거 — 스테이징이 아니라 인덱스의 모든 파일을 대상으로",
@@ -49,8 +48,8 @@ MUTANTS = [
     ("M3b", "(보강) openspec 루프 자리만 마지막 rc 로",
      [('[ "$rc" -eq 0 ] || status=1', 'status=$rc', 1)], ["test_10_"], None),
     # ---- r1 처분 고정 ----
-    ("R-M2", "(r1 M2) merge 해결 커밋의 두 부모 교집합 제거",
-     [('  paths="$({ printf', '  : "$({ printf', 1)], ["test_11_"], None),
+    ("R-M2", "(r1 M2 · r2 개정) merge 해결 커밋의 좁히기 제거 — 늘 전부 검증",
+     [('  if [ $? -le 1 ] && [ -n "$auto" ]; then', '  if false; then', 1)], ["test_11_", "test_23_"], None),
     ("R-m1", "(r1 m1) 이름 검사 제거",
      [("    -* | *[!A-Za-z0-9._-]*)", "    __never__)", 1)], ["test_14_", "test_15_"], None),
     ("R-m4", "(r1 m4) --type change 제거(호출만)",
@@ -61,7 +60,7 @@ MUTANTS = [
        'cp "${GIT_INDEX_FILE:-$(git rev-parse --git-path index)}" "$tmp/index" || fail "git read-tree 실패"', 1)],
      ["test_17_"], None),
     ("R-m3", "(r1 m3) symlink 거절 제거",
-     [("grep '^120000 '", "grep '^999999 '", 1)], ["test_18_"], None),
+     [("grep '^1[26]0000 '", "grep '^999999 '", 1)], ["test_18_", "test_21_", "test_25_"], None),
     ("R-nit", "(r1 nit) write-tree 실패를 무시",
      [('tree="$(git write-tree)" || fail', 'tree="$(git write-tree)" || true', 1)], [],
      "뒤의 read-tree 가 빈 트리 이름에 실패해 같은 자리에서 막음 — 판정이 같음(가드가 둘). 아래 데모 R-nit 가 실측"),
@@ -75,11 +74,36 @@ MUTANTS = [
      [("set -f  #", ": #", 1)], [],
      "이름 검사가 글롭 문자(* ? [)가 든 id 를 먼저 거절해 펼칠 이름이 남지 않음 — 아래 데모 X3 가 실측"),
     ("X4", "(리뷰어) ls-files 의 :(literal) 제거",
-     [('git ls-files -- ":(literal)openspec/changes/$id/"', 'git ls-files -- "openspec/changes/$id/"', 1)], [],
+     [('git ls-files -- ":(literal)openspec/changes/$id"', 'git ls-files -- "openspec/changes/$id"', 1)], [],
      "이름 검사가 pathspec 마법 글자(: * ? [)가 든 id 를 먼저 거절함 — 아래 데모 X4 가 실측"),
     ("X5", "(리뷰어) --strict 제거",
      [('openspec validate --strict --no-interactive --type change -- "$id"', 'openspec validate --no-interactive --type change -- "$id"', 1)],
      ["test_1_"], None),
+    # ---- gstack 리뷰 r2 처분 고정 ----
+    ("R2-G1", "(r2 testing) 대상 0 조기 종료가 기억 검사 rc 를 버림",
+     [('[ -n "$ids" ] || exit "$status"', '[ -n "$ids" ] || exit 0', 1)], ["test_20_"], None),
+    ("R2-G2a", "(r2 security) change 자리 조회를 끝 / 로 되돌림 — change 자리 symlink 가 「사라진 change」로 빠짐",
+     [('git ls-files -- ":(literal)openspec/changes/$id")"', 'git ls-files -- ":(literal)openspec/changes/$id/")"', 1)],
+     ["test_21_"], None),
+    ("R2-G2b", "(r2 security) 꺼낼 대상을 끝 / 로 되돌림 — change 자리 symlink 항목이 거절 검사에 안 보임",
+     [('specs="$specs :(literal)openspec/changes/$id"', 'specs="$specs :(literal)openspec/changes/$id/"', 1)],
+     ["test_21_"], None),
+    ("R2-G2c", "(r2 security) openspec · openspec/changes 자리 거절 제거",
+     [("grep -x -e openspec -e openspec/changes >&2", "grep -x -e __never__ >&2", 1)], ["test_24_"], None),
+    ("R2-G2d", "(r2 security) gitlink(160000) 거절 제거",
+     [("grep '^1[26]0000 '", "grep '^120000 '", 1)], ["test_25_"], None),
+    ("R2-G3", "(r2 adversarial F2) id 추출 sed 의 LC_ALL=C 제거 — 시험 22(id 안 바이트)는 끝 / 를 요구하지 않는 추출식이 "
+     "따로 막으므로(UTF-8 sed 가 「id 일부 + 나머지」 를 내 이름 검사에 걸림) 시험 27(파일 이름 안 바이트)이 잡음",
+     [("LC_ALL=C sed -n", "sed -n", 1)], ["test_27_"], None),
+    ("R2-G4", "(r2 red-team) 자동 병합 트리 대신 r1 의 두 부모 교집합",
+     [('    paths="$(staged "${auto%%\n*}")" || fail "git diff --cached <자동 병합 트리> 실패"',
+       '    theirs="$(staged "$merge_head")"; paths="$({ printf \'%s\\n\' "$paths" | sort -u; '
+       'printf \'%s\\n\' "$theirs" | sort -u; } | sort | uniq -d)"', 1)], ["test_23_"], None),
+    ("R2-G4b", "(r2) merge-tree 실패를 「대상 0」으로",
+     [('    echo "pre-commit: git merge-tree 실패', '    paths=""; echo "pre-commit: git merge-tree 실패', 1)],
+     ["test_26_"], None),
+    ("R2-G4c", "(r2) merge-tree 빈 출력 검사 제거 — 빈 트리 이름으로 diff",
+     [('  if [ $? -le 1 ] && [ -n "$auto" ]; then', '  if [ $? -le 1 ]; then', 1)], ["test_26_"], None),
 ]
 
 
@@ -182,7 +206,7 @@ def main() -> int:
     hook = WORK / HOOK_REL
     original = hook.read_text(encoding="utf-8")
     head = subprocess.run(["git", "-C", str(SRC), "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
-    print(f"# a234 변이(r1 개정) — 원본 {SRC} HEAD {head} · 훅 sha256 {sha(SRC / HOOK_REL)} · 사본 {WORK}")
+    print(f"# a234 변이(r2 개정) — 원본 {SRC} HEAD {head} · 훅 sha256 {sha(SRC / HOOK_REL)} · 사본 {WORK}")
     print("# 실행 시험: PrecommitOpenspecTest(HookModeTest 는 사본이 git 저장소가 아니라 제외)")
 
     try:
