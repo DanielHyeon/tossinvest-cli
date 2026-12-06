@@ -119,7 +119,7 @@
 근거(코드 사실 — main `559babdd7` 에서 읽음, 재작성 때 현재 HEAD 로 다시 확인할 것):
 
 - `a169U2Union` 은 제외되지 않은 후보를 `Score.RatioPPM` 내림차순으로 정렬해 앞에서 `n` 개를 고른다
-  (`tools/a140-breakout-signal-shadow/a169_u2_union.go:102-105` 정렬, `:120-126` 선택). 즉 점수가 U2 의 선정 기준이다.
+  (`tools/a140-breakout-signal-shadow/a169_u2_union.go:102-105` 정렬, `:121-127` 선택). 즉 점수가 U2 의 선정 기준이다.
 - `a169U2Union` 의 호출자는 시험 파일뿐이다(`a169_u2_union_test.go` 13곳, 비-시험 0). 지금 도는 어떤 판정도 이 점수를 쓰지 않는다.
 - 점수의 분모는 오늘을 뺀 직전 20 거래일 **일봉 거래량** 합이다(`a169_u2_score.go:56-70`).
 
