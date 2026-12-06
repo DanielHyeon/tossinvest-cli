@@ -115,6 +115,19 @@
 2. 거래량에서 나온 모든 항목(점수의 분모 `S20`, 비율, 보고서의 거래량 열)에 **「NXT 포함」**을 표기한다.
 3. 지금 정의의 U2(proposal 표 「거래량 증가율 상위 30」, Q3)는 이 점수를 **선정 기준 자체**로 쓴다. 1번과 양립하지 않으므로
    재작성은 U2 를 어떻게 둘지(종목군에서 빼기 / 다른 선정 기준) **사람에게 묻고 시작한다** — 여기서 정하지 않는다.
+4. **strict 경고 3건을 같은 재작성에서 닫는다**(사람 결정 2026-12-07 — 지금은 막히는 채로 둔다). `openspec validate
+   a169-breakout-universes-are-compared-in-shadow --strict` 는 rc 1 이다(non-strict rc 0). strict pre-commit(a234)이 설치된 뒤에는
+   이 change 를 만지는 첫 커밋이 아래 셋을 함께 닫아야 통과한다.
+
+strict 경고 원문(openspec 1.16.0, 브랜치 `docs/a169-rewrite-input-score-display-only` `f26f1f83c` 에서 실행 — a169 의 spec 은 main
+`559babdd7` 과 같다). 셋 다 같은 문구다: `Requirement text is very long (>500 characters). Move examples and edge cases into
+scenarios, or split it into separate requirements that each state one behavior.`
+
+- `breakout-retest-strategy-lane/spec.md`: ADDED "breakout universe variants are measured against the a140 baseline without changing the signal"
+- `official-read-compatibility/spec.md`: ADDED "dormant shadow session storage preserves same-day interruption state"
+- `official-read-compatibility/spec.md`: ADDED "an optional measurement observation fence starts from a stable current cursor"
+
+닫는 방법: 요구사항 본문의 예시 · 경계 조건을 시나리오로 옮기거나, 한 요구사항이 한 행동만 말하도록 나눈다.
 
 근거(코드 사실 — main `559babdd7` 에서 읽음, 재작성 때 현재 HEAD 로 다시 확인할 것):
 
@@ -129,7 +142,7 @@
   ÷ 정규장 1분봉 합 0.7755~0.8460(005930 3일 · 000660 1일, 커밋 `848573bbb` 의
   `openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/measurements/kr-daily-vs-minute-2026-12-07.txt`).
 - 같은 change 의 확대 측정(4종목 × 10거래일, 미커밋 시점 기록): 일봉 시가 = 08:01 봉(NXT 프리 첫 분) 시가 40/40,
-  일봉 종가 = 20:00 봉(NXT 애프터 마지막 분) 종가 36/36(4건 못 잼).
+  일봉 종가 = 20:00 봉(NXT 애프터 마지막 분) 종가 36/36(4건 못 잼) — 못 잰 4건은 후속 측정에서 4/4 일치해 40/40.
 
 안 잰 것: 점수의 분자(랭킹 응답의 당일 누적 `tradingVolume`)가 NXT 를 포함하는지. 분모만 NXT 를 포함하고 분자가 정규장만이면 비율이
 체계적으로 낮게 나온다 — Q3 의 「첫 세션에 1분봉 합과 대조」를 할 때 정규장 합과 전체 합 **둘 다**와 대조할 것.
