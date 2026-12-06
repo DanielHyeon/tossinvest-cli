@@ -1,0 +1,391 @@
+package main
+
+import (
+	"fmt"
+	"math/big"
+	"sort"
+)
+
+// lanea.go 는 레인 A(질·추세)의 가격 규칙임(proposal 「레인 A 규칙」, design D5).
+// 공시 채점 항목 2·3·4·6 은 입력(CandidateA)이고, 여기서는 항목 7·진입 조건·추격 금지·수량 비율·목표가·이평 매도만 계산함.
+
+var (
+	laneAPass       = 8             // 만점 10 중 8 이상이면 매수 후보
+	laneAFull       = 10            // 10점이면 목표 비중의 2/3
+	volumeBreakout  = ratio("1.5")  // 거래량 20일 평균 1.5배
+	chaseBand       = ratio("0.97") // 저항 3% 아래부터 추격 금지(「2~3%」의 넓은 쪽)
+	nearHighBand    = ratio("0.9")  // 52주 고가 대비 -10% 이내
+	targetUp        = ratio("1.2")  // 목표가 매입가 +20%
+	oneThird        = big.NewRat(1, 3)
+	twoThirds       = big.NewRat(2, 3)
+	reentryWaitDays = 2 // 손절 뒤 2거래일 뒤 20일선 회복 시 재진입
+)
+
+const (
+	EntryPullback = "pullback" // 20일선 위 눌림: 종가 > 20일선, 저가 ≤ 20일선
+	EntryRecovery = "recovery" // 20일선 회복 돌파: 전일 종가 ≤ 전일 20일선, 종가 > 20일선, 거래량 ≥ 20일 평균 × 1.5
+)
+
+// CandidateSignal 은 레인 후보 하나의 그날 신호 판정임(계좌와 무관 — B 와 B-noavg 가 같은 값을 받음).
+// Pass 는 레인 규칙 통과, Reason 은 통과 못 한 첫 사유(미보유 사유).
+type CandidateSignal struct {
+	Lane        string `json:"lane"`
+	Symbol      string `json:"symbol"`
+	Pass        bool   `json:"pass"`
+	Reason      string `json:"reason,omitempty"`
+	Item7       *int   `json:"item7,omitempty"`
+	Total       *int   `json:"total,omitempty"`
+	Entry       string `json:"entry,omitempty"`
+	Inverse     bool   `json:"inverse,omitempty"`
+	Upside      string `json:"upside,omitempty"`
+	Ready       bool   `json:"ready,omitempty"` // 레인 B 상승여력 30~50%: 「준비」 기록만
+	CloseSource string `json:"close_source"`
+	mcap        *big.Rat
+	upside      *big.Rat
+	high52      *big.Rat
+	sector      string
+}
+
+// laneAItem7 은 채점 항목 7(수급·차트, 0~2점)임: 일(종가 > 20일선)·주(주봉 종가 > 20주선)·월(월봉 종가 > 10개월선)이 모두 참이고
+// 52주 고가 대비 -10% 이내면 2, 역배열(5 < 20 < 60 < 120일선)이면 0, 그 밖 1. s 는 D 이하 봉.
+func laneAItem7(s []dayBar) (score int, inverse bool, h52 *big.Rat, err error) {
+	h52, err = high52(s)
+	if err != nil {
+		return 0, false, nil, err
+	}
+	ma := map[int]*big.Rat{}
+	for _, n := range []int{5, 20, 60, 120} {
+		if ma[n], err = maClose(s, n); err != nil {
+			return 0, false, nil, err
+		}
+	}
+	wk, err := meanOf(periodCloses(weeks(s)), 20)
+	if err != nil {
+		return 0, false, nil, err
+	}
+	mo, err := meanOf(periodCloses(months(s)), 10)
+	if err != nil {
+		return 0, false, nil, err
+	}
+	last := s[len(s)-1]
+	w, mth := weeks(s), months(s)
+	allUp := last.close.Cmp(ma[20]) > 0 &&
+		w[len(w)-1].close.Cmp(wk) > 0 &&
+		mth[len(mth)-1].close.Cmp(mo) > 0 &&
+		last.close.Cmp(mul(nearHighBand, h52)) >= 0
+	inverse = ma[5].Cmp(ma[20]) < 0 && ma[20].Cmp(ma[60]) < 0 && ma[60].Cmp(ma[120]) < 0
+	switch {
+	case allUp:
+		return 2, inverse, h52, nil
+	case inverse:
+		return 0, inverse, h52, nil
+	}
+	return 1, inverse, h52, nil
+}
+
+// cross 는 전일·당일 종가와 n 일선으로 위로(up) 또는 아래로 뚫었는지 봄.
+func cross(s []dayBar, n int, up bool) (bool, error) {
+	if len(s) < 2 {
+		return false, fmt.Errorf("a233: cross needs 2 bars")
+	}
+	ma, err := maClose(s, n)
+	if err != nil {
+		return false, err
+	}
+	pma, err := maClose(s[:len(s)-1], n)
+	if err != nil {
+		return false, err
+	}
+	c, pc := s[len(s)-1].close, s[len(s)-2].close
+	if up {
+		return pc.Cmp(pma) <= 0 && c.Cmp(ma) > 0, nil
+	}
+	return pc.Cmp(pma) >= 0 && c.Cmp(ma) < 0, nil
+}
+
+// volumeSurge 는 D 거래량 ≥ 직전 20봉 평균 × 1.5 인지 봄.
+func volumeSurge(s []dayBar) (bool, error) {
+	av, err := avgVolume(s, avgVolumeBars)
+	if err != nil {
+		return false, err
+	}
+	return s[len(s)-1].vol.Cmp(mul(volumeBreakout, av)) >= 0, nil
+}
+
+// laneAEntryKind 는 진입 조건임: 20일선 위 눌림, 또는 거래량 1.5배를 동반한 20일선 회복(돌파는 거래량이 있어야만).
+func laneAEntryKind(s []dayBar) (string, error) {
+	ma20, err := maClose(s, 20)
+	if err != nil {
+		return "", err
+	}
+	last := s[len(s)-1]
+	if last.close.Cmp(ma20) > 0 && last.low.Cmp(ma20) <= 0 {
+		return EntryPullback, nil
+	}
+	up, err := cross(s, 20, true)
+	if err != nil {
+		return "", err
+	}
+	surge, err := volumeSurge(s)
+	if err != nil {
+		return "", err
+	}
+	if up && surge {
+		return EntryRecovery, nil
+	}
+	return "", nil
+}
+
+// laneAChasing 은 저항(D 전 60봉 고가 최댓값 = 전고점, 60일선) 바로 아래(저항 × 0.97 ≤ 종가 < 저항)인지 봄 — 추격 금지.
+func laneAChasing(s []dayBar) (bool, error) {
+	if len(s) < priorHighBars+1 {
+		return false, fmt.Errorf("a233: prior high needs %d bars, have %d", priorHighBars+1, len(s))
+	}
+	ma60, err := maClose(s, 60)
+	if err != nil {
+		return false, err
+	}
+	c := s[len(s)-1].close
+	for _, r := range []*big.Rat{maxHigh(s[len(s)-1-priorHighBars : len(s)-1]), ma60} {
+		if r.Cmp(c) > 0 && c.Cmp(mul(chaseBand, r)) >= 0 {
+			return true, nil
+		}
+	}
+	return false, nil
+}
+
+// laneAFraction 은 1차 수량 비율(목표 비중 40% 대비)임: 역배열 1/3, US 2/3, 10점 2/3, 8~9점 1/3.
+func laneAFraction(m Market, total int, inverse bool) *big.Rat {
+	switch {
+	case inverse:
+		return oneThird
+	case m == MarketUS || total >= laneAFull:
+		return twoThirds
+	}
+	return oneThird
+}
+
+// laneATarget 은 목표가 = min(52주 고가, 매입가 × 1.2)(가격 단위 올림)임.
+// 52주 고가가 매입가 이하이면(이미 고점 위에서 삼) 52주 고가 목표는 뜻이 없어 +20% 를 씀.
+func laneATarget(m Market, high52 string, fill *big.Rat) string {
+	up := ceilTo(mul(fill, targetUp), priceUnit[m])
+	if high52 != "" {
+		if h := ceilTo(mustRat(high52), priceUnit[m]); h.Cmp(fill) > 0 && h.Cmp(up) < 0 {
+			return fmtPrice(m, h)
+		}
+	}
+	return fmtPrice(m, up)
+}
+
+// evalLaneA 는 레인 A 후보 전부의 그날 판정임(입력만 씀 — 계좌 상태와 무관).
+func evalLaneA(c *dayCtx) []CandidateSignal {
+	out := make([]CandidateSignal, 0, len(c.in.CandidatesA))
+	for _, cand := range c.in.CandidatesA {
+		sig := CandidateSignal{Lane: "A", Symbol: cand.Symbol, CloseSource: DailyCloseSource}
+		sig.Reason = laneACheck(c, cand, &sig)
+		sig.Pass = sig.Reason == ""
+		out = append(out, sig)
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].Symbol < out[j].Symbol })
+	return out
+}
+
+func laneACheck(c *dayCtx, cand CandidateA, sig *CandidateSignal) string {
+	items := []*int{cand.Item2, cand.Item3, cand.Item4, cand.Item6}
+	for _, it := range items {
+		if it == nil || *it < 0 || *it > 2 {
+			return "input_missing"
+		}
+	}
+	if cand.Sector == nil || cand.MarketCap == nil {
+		return "input_missing"
+	}
+	mcap, err := parseDecimal("market cap", *cand.MarketCap)
+	if err != nil {
+		return "input_invalid"
+	}
+	sig.mcap, sig.sector = mcap, *cand.Sector
+	s, why := c.seriesAt(cand.Symbol)
+	if why != "" {
+		return why
+	}
+	item7, inverse, h52, err := laneAItem7(s)
+	if err != nil {
+		return "history_short"
+	}
+	total := *cand.Item2 + *cand.Item3 + *cand.Item4 + *cand.Item6 + item7
+	sig.Item7, sig.Total, sig.Inverse, sig.high52 = &item7, &total, inverse, h52
+	if total < laneAPass {
+		return "total_below_8"
+	}
+	kind, err := laneAEntryKind(s)
+	if err != nil {
+		return "history_short"
+	}
+	sig.Entry = kind
+	if kind == "" {
+		return "no_entry_setup"
+	}
+	chasing, err := laneAChasing(s)
+	if err != nil {
+		return "history_short"
+	}
+	if chasing {
+		return "near_resistance"
+	}
+	if c.in.Market == MarketUS {
+		switch {
+		case cand.USEarningsWindow == nil:
+			return "earnings_window_unknown"
+		case *cand.USEarningsWindow:
+			return "earnings_window_estimate" // 미보유 사유: 실적 추정 구간(design D5)
+		}
+	}
+	return ""
+}
+
+// laneACap 은 레인 A 의 총 노출 상한임: 국면 상한, US 는 ONEQ 가 200일선 위가 아니면(아래·판정 불가) 50% 이하.
+// 「20일선 아래·200일선 위」 중립(사람 결정 5b)은 200일선 위라 50% 제한을 걸지 않음.
+func laneACap(m Market, r RegimeResult) *big.Rat {
+	cap := ratio(RegimeCap(r.Regime))
+	if m == MarketUS && r.Regime != RegimeOffense && r.Code != CodeBelow20Above200 {
+		cap = minRat(cap, usBelow200Cap)
+	}
+	return cap
+}
+
+// laneASignals 는 계좌 A 의 D 마감 신호 → D+1 주문임: 이평 매도, 국면 악화 축소, 역배열 2·3차, 신규 진입(하루 2건).
+func (a *Account) laneASignals(c *dayCtx, sigs []CandidateSignal, log *DayLog) error {
+	m := c.in.Market
+	b, ok := a.book(m, c.marks)
+	if !ok {
+		log.event(a, m, "", EventSignalUnavailable, "equity_unavailable", "")
+		return nil
+	}
+	sells := a.takeSells(m)
+	var buys []Order
+	for _, p := range a.Positions {
+		if p.Market != m {
+			continue
+		}
+		s, why := c.seriesAt(p.Symbol)
+		if why != "" {
+			log.event(a, m, p.Symbol, EventSignalUnavailable, why, "")
+			continue
+		}
+		qty := mustRat(p.Qty)
+		last := s[len(s)-1]
+		ma20, err20 := maClose(s, 20)
+		down60, err60 := cross(s, 60, false)
+		surge, errV := volumeSurge(s)
+		switch {
+		case err20 == nil && p.TargetHit && last.close.Cmp(ma20) < 0:
+			mergeSell(sells, m, p.Symbol, qty, "ma20_break", c.in.Date)
+			continue
+		case err60 == nil && errV == nil && down60 && surge:
+			mergeSell(sells, m, p.Symbol, ceilTo(quo(qty, ratio("2")), qtyUnit[m]), "ma60_break_volume", c.in.Date)
+			continue
+		}
+		if p.Inverse && (p.Tranche == 1 || p.Tranche == 2) {
+			n := 20
+			if p.Tranche == 2 {
+				n = 60
+			}
+			if up, err := cross(s, n, true); err == nil && up {
+				buys = append(buys, Order{Market: m, Symbol: p.Symbol, Sector: p.Sector, Side: SideBuy, Kind: OrderEntry,
+					Budget: fmtMoney(m, floorTo(mul(mul(stockMax, oneThird), b.equity), moneyUnit[m])), Tranche: p.Tranche + 1, SignalDate: c.in.Date})
+			}
+		}
+	}
+	if c.worsened {
+		a.reduceTo(c, b, laneACap(m, c.regime), sells)
+	}
+	newCount := 0
+	for _, sig := range sortedA(sigs) {
+		if _, held := a.position(m, sig.Symbol); held || !sig.Pass {
+			continue
+		}
+		if st, ok := a.stopRecord(m, sig.Symbol); ok {
+			if c.tradingDaysSince(st.Date) < reentryWaitDays || sig.Entry != EntryRecovery {
+				log.event(a, m, sig.Symbol, EventNotHeld, "reentry_wait", "")
+				continue
+			}
+		}
+		if newCount == newBuysPerDay {
+			log.event(a, m, sig.Symbol, EventNotHeld, "daily_new_buy_limit", "")
+			continue
+		}
+		newCount++
+		frac := laneAFraction(m, *sig.Total, sig.Inverse)
+		buys = append(buys, Order{Market: m, Symbol: sig.Symbol, Sector: sig.sector, Side: SideBuy, Kind: OrderEntry,
+			Budget: fmtMoney(m, floorTo(mul(mul(stockMax, frac), b.equity), moneyUnit[m])), New: true, Tranche: 1,
+			Inverse: sig.Inverse, High52: fmtPrice(m, ceilTo(sig.high52, priceUnit[m])), SignalDate: c.in.Date})
+	}
+	a.Orders = append(append(a.Orders, sortedSells(sells)...), buys...)
+	return nil
+}
+
+// sortedA 는 하루 2건 우선순위: 점수 내림차순 → 시가총액 내림차순 → 종목 코드(결정적).
+func sortedA(sigs []CandidateSignal) []CandidateSignal {
+	out := append([]CandidateSignal(nil), sigs...)
+	sort.SliceStable(out, func(i, j int) bool {
+		if !out[i].Pass || !out[j].Pass {
+			return out[i].Pass && !out[j].Pass
+		}
+		if *out[i].Total != *out[j].Total {
+			return *out[i].Total > *out[j].Total
+		}
+		if c := out[i].mcap.Cmp(out[j].mcap); c != 0 {
+			return c > 0
+		}
+		return out[i].Symbol < out[j].Symbol
+	})
+	return out
+}
+
+// reduceTo 는 국면이 악화된 날 총 노출을 새 상한까지 줄이는 D+1 시가 매도를 정함(손실 큰 종목부터, design D7).
+// 이미 잡힌 매도 수량은 줄인 몫으로 셈.
+func (a *Account) reduceTo(c *dayCtx, b book, cap *big.Rat, sells map[string]*Order) {
+	m := c.in.Market
+	type item struct {
+		p   Position
+		ret *big.Rat
+		px  *big.Rat
+	}
+	var items []item
+	after := new(big.Rat).Set(b.exposure)
+	for _, p := range a.Positions {
+		if p.Market != m {
+			continue
+		}
+		px := c.marks[p.Symbol]
+		if o, ok := sells[p.Symbol]; ok {
+			after.Sub(after, mul(minRat(mustRat(o.Qty), mustRat(p.Qty)), px))
+		}
+		items = append(items, item{p: p, ret: sub(quo(px, mustRat(p.AvgPrice)), ratio("1")), px: px})
+	}
+	sort.SliceStable(items, func(i, j int) bool {
+		if c := items[i].ret.Cmp(items[j].ret); c != 0 {
+			return c < 0
+		}
+		return items[i].p.Symbol < items[j].p.Symbol
+	})
+	target := mul(cap, b.equity)
+	for _, it := range items {
+		if after.Cmp(target) <= 0 {
+			return
+		}
+		held := mustRat(it.p.Qty)
+		already := new(big.Rat)
+		if o, ok := sells[it.p.Symbol]; ok {
+			already = minRat(mustRat(o.Qty), held)
+		}
+		left := sub(held, already)
+		if left.Sign() == 0 {
+			continue
+		}
+		need := minRat(left, ceilTo(quo(sub(after, target), it.px), qtyUnit[m]))
+		mergeSell(sells, m, it.p.Symbol, add(already, need), "regime_reduce", c.in.Date)
+		after.Sub(after, mul(need, it.px))
+	}
+}

@@ -1,0 +1,532 @@
+# 무변이 대조군(전)
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.474s
+control_before=GREEN
+
+=== mx01-averaging-on-noavg  (laneb.go)  '	if a.ID != AccountB {' -> '	if a.ID == AccountA {'
+--- FAIL: TestBAndNoAvgByteIdentical (0.04s)
+    account_day_test.go:494: AdvanceDay 2026-02-25: a233: account B-noavg buy S carries averaging_tranche 1
+--- FAIL: TestLaneBAveraging (0.01s)
+    laneb_test.go:151: noavg skips silently: orders [{"market":"","symbol":"","side":"buy","kind":"limit","qty":"303","limit":"989","averaging_tranche":1,"signal_date":""}], want null
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.447s
+FAIL
+verdict[mx01-averaging-on-noavg]=CAUGHT
+restored[mx01-averaging-on-noavg]=sha256-ok
+
+=== mx02-field-check-removed  (account.go)  '	case id != AccountA && (leg == 0) == (tranche == 0):' -> '	case false:'
+--- FAIL: TestCheckRecordsBuyFields (0.00s)
+    account_test.go:100: B both: trade CheckRecords err = <nil>, want ok=false
+    account_test.go:115: B both: order CheckRecords err = <nil>, want ok=false
+    account_test.go:100: B neither: trade CheckRecords err = <nil>, want ok=false
+    account_test.go:115: B neither: order CheckRecords err = <nil>, want ok=false
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.438s
+FAIL
+verdict[mx02-field-check-removed]=CAUGHT
+restored[mx02-field-check-removed]=sha256-ok
+
+=== mx03-cash-floor-removed  (account.go)  '	cashMin       = ratio("0.2")' -> '	cashMin       = ratio("0")'
+--- FAIL: TestPlaceBuyHoldReasons (0.00s)
+    --- FAIL: TestPlaceBuyHoldReasons/averaging_cash_floor_all_or_nothing (0.00s)
+        account_day_test.go:860: fixture: room 1994494/5 binding regime_cap err <nil>, want cash_floor room ≥ 297500
+--- FAIL: TestBuyRoomBoundaries (0.00s)
+    account_test.go:216: other sector not grouped: buyRoom = 400000.000000000000000000 (stock_cap), want 399600.3996003996003996 (cash_floor)
+    account_test.go:216: cash exactly 20%: buyRoom = 100000.000000000000000000 (regime_cap), want 0 (cash_floor)
+    account_test.go:216: cash 20% + 1001: buyRoom = 101126.000000000000000000 (regime_cap), want 1000 (cash_floor)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.450s
+FAIL
+verdict[mx03-cash-floor-removed]=CAUGHT
+restored[mx03-cash-floor-removed]=sha256-ok
+
+=== mx04-regime-cap-removed  (account.go)  '{"regime_cap", sub(mul(regimeCap, b.equity), b.exposure)},' -> '{"regime_cap", sub(mul(ratio("100"), b.equity), b.exposure)},'
+--- FAIL: TestBuyRoomBoundaries (0.00s)
+    account_test.go:216: regime neutral full: buyRoom = 99900.099900099900099900 (cash_floor), want 0 (regime_cap)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.455s
+FAIL
+verdict[mx04-regime-cap-removed]=CAUGHT
+restored[mx04-regime-cap-removed]=sha256-ok
+
+=== mx05-stock-cap-removed  (account.go)  '{"stock_cap", sub(mul(stockMax, b.equity), orZero(b.group[sector]))},' -> '{"stock_cap", sub(mul(ratio("100"), b.equity), orZero(b.group[sector]))},'
+--- FAIL: TestPlaceBuyReducesOrHolds (0.00s)
+    account_day_test.go:388: A trades = [{Market:KR Symbol:S Side:buy Kind:entry Reason: Label:09:35 Price:1270 Qty:629 Amount:798830 Fee:799 Leg:0 AveragingTranche:0 Tranche:1 AvgPrice:1270.0000 PositionQty:629 Invested:798830}], want 157 shares
+    account_day_test.go:391: A events = [], want buy_reduced stock_cap 629→157
+    account_day_test.go:403: averaging over cap traded: [{Market:KR Symbol:S Side:buy Kind:limit Reason: Label:10:00 Price:990 Qty:300 Amount:297000 Fee:297 Leg:0 AveragingTranche:1 Tranche:0 AvgPrice:997.6923 PositionQty:1300 Invested:1297000}] cash 1702703
+    account_day_test.go:406: B events = [], want held averaging_stock_cap
+--- FAIL: TestPlaceBuyHoldReasons (0.00s)
+    account_day_test.go:897: qty zero: events [{Account:A Market:KR Symbol:S Kind:held Reason:qty_zero:cash_floor Detail:}], want one held qty_zero:stock_cap
+--- FAIL: TestBuyRoomBoundaries (0.00s)
+    account_test.go:216: stock 39.99%: buyRoom = 399700.299700299700299700 (cash_floor), want 100 (stock_cap)
+    account_test.go:216: stock 40%: buyRoom = 399600.399600399600399600 (cash_floor), want 0 (stock_cap)
+    account_test.go:216: stock 40.01%: buyRoom = 399500.499500499500499500 (cash_floor), want 0 (stock_cap)
+    account_test.go:216: same sector two stocks: buyRoom = 400599.400599400599400599 (cash_floor), want 1000 (stock_cap)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.463s
+FAIL
+verdict[mx05-stock-cap-removed]=CAUGHT
+restored[mx05-stock-cap-removed]=sha256-ok
+
+=== mx06-stop-ignores-gap-open  (account.go)  '			if bar.open.Cmp(stop) < 0 {' -> '			if false {'
+--- FAIL: TestEntryDayExitAfterEntryLabel (0.02s)
+    account_day_test.go:237: A trades = [{kind:entry label:09:35 price:1270 qty:629} {kind:take_profit label:10:00 price:1272 qty:315} {kind:stop label:10:30 price:1118 qty:314}], want [{kind:entry label:09:35 price:1270 qty:629} {kind:take_profit label:10:00 price:1272 qty:315} {kind:stop label:10:30 price:1110 qty:314}]
+--- FAIL: TestExitPhaseDayTwo (0.01s)
+    account_day_test.go:289: gap below stop fills at bar open: trades = [{kind:open_sell label:09:01 price:1270 qty:50} {kind:stop label:11:00 price:1118 qty:50}], want [{kind:open_sell label:09:01 price:1270 qty:50} {kind:stop label:11:00 price:1100 qty:50}]
+--- FAIL: TestExitOverBarsLaneA (0.00s)
+    account_test.go:289: gap below stop fills at open: exits = [{kind:stop label:09:01 price:880 qty:10}], want [{kind:stop label:09:01 price:850 qty:10}]
+--- FAIL: TestExitOverBarsLaneB (0.00s)
+    account_test.go:335: gap down open 840: exits = [{kind:stop label:09:01 price:850 qty:70}], want [{kind:stop label:09:01 price:840 qty:70}]
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.487s
+FAIL
+verdict[mx06-stop-ignores-gap-open]=CAUGHT
+restored[mx06-stop-ignores-gap-open]=sha256-ok
+
+=== mx07-stop-strict  (account.go)  '		if bar.low.Cmp(stop) <= 0 {' -> '		if bar.low.Cmp(stop) < 0 {'
+--- FAIL: TestExitOverBarsLaneA (0.00s)
+    account_test.go:289: stop touched: exits = [], want [{kind:stop label:09:10 price:880 qty:10}]
+    account_test.go:293: stop touched: stop record = false, want true
+    account_test.go:289: target then stop: exits = [{kind:take_profit label:09:10 price:1200 qty:5}], want [{kind:take_profit label:09:10 price:1200 qty:5} {kind:stop label:10:00 price:880 qty:5}]
+    account_test.go:293: target then stop: stop record = false, want true
+--- FAIL: TestExitOverBarsLaneB (0.00s)
+    account_test.go:335: stop first same bar: exits = [{kind:take_profit label:09:10 price:1030 qty:10}], want [{kind:stop label:09:10 price:850 qty:70}]
+    account_test.go:338: stop first same bar: sell steps = 1, want 0
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.471s
+FAIL
+verdict[mx07-stop-strict]=CAUGHT
+restored[mx07-stop-strict]=sha256-ok
+
+=== mx08-b-step-sells-all  (account.go)  '			qty := ceilTo(quo(mustRat(a.Positions[j].Qty), big.NewRat(int64(laneBSteps-k+1), 1)), qtyUnit[m])' -> '			qty := mustRat(a.Positions[j].Qty)'
+--- FAIL: TestBAndNoAvgByteIdentical (0.06s)
+    account_day_test.go:482: B trades = [{kind:limit label:10:00 price:1029 qty:291} {kind:take_profit label:11:00 price:1060 qty:291}], want [{kind:limit label:10:00 price:1029 qty:291} {kind:take_profit label:11:00 price:1060 qty:42}]
+    account_day_test.go:497: B trades with averaging = [{Market:KR Symbol:S Side:buy Kind:limit Reason: Label:10:00 Price:1029 Qty:291 Amount:299439 Fee:299 Leg:1 AveragingTranche:0 Tranche:0 AvgPrice:1029.0000 PositionQty:291 Invested:299439} {Market:KR Symbol:S Side:sell Kind:take_profit Reason:step_1 Label:11:00 Price:1060 Qty:291 Amount:308460 Fee:1234 Leg:0 AveragingTranche:0 Tranche:0 AvgPrice:1029.0000 PositionQty:0 Invested:299439}]
+--- FAIL: TestExitOverBarsLaneB (0.00s)
+    account_test.go:335: step 1: exits = [{kind:take_profit label:09:10 price:1030 qty:70}], want [{kind:take_profit label:09:10 price:1030 qty:10}]
+    account_test.go:335: steps 1-2 one bar: exits = [{kind:take_profit label:09:10 price:1030 qty:70}], want [{kind:take_profit label:09:10 price:1030 qty:10} {kind:take_profit label:09:10 price:1060 qty:10}]
+    account_test.go:335: all 7 one bar: exits = [{kind:take_profit label:09:10 price:1030 qty:70}], want [{kind:take_profit label:09:10 price:1030 qty:10} {kind:take_profit label:09:10 price:1060 qty:10} {kind:take_profit label:09:10 price:1090 qty:10} {kind:take_profit label:09:10 price:1120 qty:10} {kind:take_profit label:09:10 price:1150 qty:10} {kind:take_profit label:09:10 price:1180 qty:10} {kind:take_profit label:09:10 price:1210 qty:10}]
+    account_test.go:335: step 3 after 2 done: exits = [{kind:take_profit label:09:10 price:1090 qty:50}], want [{kind:take_profit label:09:10 price:1090 qty:10}]
+    account_test.go:335: step then stop: exits = [{kind:take_profit label:09:10 price:1030 qty:70}], want [{kind:take_profit label:09:10 price:1030 qty:10} {kind:stop label:09:11 price:850 qty:60}]
+    account_test.go:345: 3 shares over 7 steps: trades [{kind:take_profit label:09:10 price:1030 qty:3}], still held false — want 3 sells of 1 and closed
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.469s
+FAIL
+verdict[mx08-b-step-sells-all]=CAUGHT
+restored[mx08-b-step-sells-all]=sha256-ok
+
+=== mx09-held-entry-carried  (account_day.go)  '			log.event(a, m, o.Symbol, EventHeld, out.Reason, "")' -> '			a.Orders = append(a.Orders, o); log.event(a, m, o.Symbol, EventHeld, out.Reason, "")'
+--- FAIL: TestEntryHeldNoCarry (0.03s)
+    account_day_test.go:206: 09:35 bar empty: held entry carried to next day: {Market:KR Symbol:P Sector:C26 Side:buy Kind:entry Budget:800000 Qty: Limit: New:true Leg:0 AveragingTranche:0 Tranche:1 Inverse:false High52:1272 Reason: SignalDate:2026-02-24}
+    account_day_test.go:206: minute fetch failed: held entry carried to next day: {Market:KR Symbol:P Sector:C26 Side:buy Kind:entry Budget:800000 Qty: Limit: New:true Leg:0 AveragingTranche:0 Tranche:1 Inverse:false High52:1272 Reason: SignalDate:2026-02-24}
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.466s
+FAIL
+verdict[mx09-held-entry-carried]=CAUGHT
+restored[mx09-held-entry-carried]=sha256-ok
+
+=== mx10-qty-round-not-floor  (account_day.go)  '		qty = floorTo(quo(minRat(budget, room), price), unit)' -> '		qty = roundTo(quo(minRat(budget, room), price), unit)'
+--- FAIL: TestEntryDayExitAfterEntryLabel (0.02s)
+    account_day_test.go:237: A trades = [{kind:entry label:09:35 price:1270 qty:630} {kind:take_profit label:10:00 price:1272 qty:315} {kind:stop label:10:30 price:1110 qty:315}], want [{kind:entry label:09:35 price:1270 qty:629} {kind:take_profit label:10:00 price:1272 qty:315} {kind:stop label:10:30 price:1110 qty:314}]
+--- FAIL: TestBAndNoAvgByteIdentical (0.05s)
+    account_day_test.go:482: B trades = [{kind:limit label:10:00 price:1029 qty:292} {kind:take_profit label:11:00 price:1060 qty:42}], want [{kind:limit label:10:00 price:1029 qty:291} {kind:take_profit label:11:00 price:1060 qty:42}]
+    account_day_test.go:497: B trades with averaging = [{Market:KR Symbol:S Side:buy Kind:limit Reason: Label:10:00 Price:1029 Qty:292 Amount:300468 Fee:300 Leg:1 AveragingTranche:0 Tranche:0 AvgPrice:1029.0000 PositionQty:292 Invested:300468} {Market:KR Symbol:S Side:sell Kind:take_profit Reason:step_1 Label:11:00 Price:1060 Qty:42 Amount:44520 Fee:178 Leg:0 AveragingTranche:0 Tranche:0 AvgPrice:1029.0000 PositionQty:250 Invested:300468} {Market:KR Symbol:S Side:buy Kind:limit Reason: Label:10:30 Price:990 Qty:301 Amount:297990 Fee:298 Leg:0 AveragingTranche:1 Tranche:0 AvgPrice:1007.6951 PositionQty:551 Invested:598458}]
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.512s
+FAIL
+verdict[mx10-qty-round-not-floor]=CAUGHT
+restored[mx10-qty-round-not-floor]=sha256-ok
+
+=== mx11-dividend-not-credited  (dividend.go)  '		a.Cash[m] = fmtMoney(m, add(a.cash(m), amount))' -> '		a.Cash[m] = fmtMoney(m, a.cash(m))'
+--- FAIL: TestDividendCashNoReinvest (0.00s)
+    account_test.go:405: cash = 3000000, want 3003610 (3,000,000 + 10 × 361)
+    account_test.go:424: US cash = 100.00, want 100.30
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.492s
+FAIL
+verdict[mx11-dividend-not-credited]=CAUGHT
+restored[mx11-dividend-not-credited]=sha256-ok
+
+=== mx12-KR-1531-excluded  (session.go)  'entry: 9*60 + 35, auctionLabelMin: 1},' -> 'entry: 9*60 + 35, auctionLabelMin: 0},'
+--- FAIL: TestMinuteFillsCalendarAndMissing (0.00s)
+    fill_test.go:53: Bars: 389 bars 09:01..15:30, want 390 09:01..15:31
+--- FAIL: TestRegularSessionBoundaryTable (0.00s)
+    session_test.go:57: KR 15:31 in: IsRegularLabel(KR, 2026-12-04, 2026-12-04T15:31:00.000+09:00) = false, want true
+--- FAIL: TestRegularBarsOnMeasuredKREdges (0.00s)
+    session_test.go:89: regular labels (ascending)
+         got 09:01 09:02 09:03 09:04 09:05 15:16 15:17 15:18 15:19 15:20 15:21 15:22 15:23 15:24 15:25 15:26 15:27 15:28 15:29 15:30
+        want 09:01 09:02 09:03 09:04 09:05 15:16 15:17 15:18 15:19 15:20 15:21 15:22 15:23 15:24 15:25 15:26 15:27 15:28 15:29 15:30 15:31
+--- FAIL: TestSessionCalendarInput (0.00s)
+    session_test.go:141: KR late close 16:31 in: IsRegularLabel = false, want true
+    session_test.go:141: KR early close 13:00+1 in: IsRegularLabel = false, want true
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.445s
+FAIL
+verdict[mx12-KR-1531-excluded]=CAUGHT
+restored[mx12-KR-1531-excluded]=sha256-ok
+
+=== mx13-adds-rerun-exits  (account_day.go)  '	if !o.New {' -> '	if false {'
+--- FAIL: TestEntryDayExitsOnlyForNewPositions (0.00s)
+    account_day_test.go:560: leg 2 add is not re-judged: trades [limit stop], want [limit]
+    account_day_test.go:560: averaging add is not re-judged: trades [limit stop], want [limit]
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.456s
+FAIL
+verdict[mx13-adds-rerun-exits]=CAUGHT
+restored[mx13-adds-rerun-exits]=sha256-ok
+
+=== mx14-reduce-gain-first  (lanea.go)  'items[i].ret.Cmp(items[j].ret)' -> 'items[j].ret.Cmp(items[i].ret)'
+--- FAIL: TestRegimeWorsening (0.01s)
+    account_day_test.go:454: loss first: orders [{"market":"","symbol":"Y","side":"","kind":"","qty":"455","reason":"regime_reduce","signal_date":""}], want [{"market":"","symbol":"X","side":"","kind":"","qty":"556","reason":"regime_reduce","signal_date":""}]
+    account_day_test.go:454: spills to next: orders [{"market":"","symbol":"Y","side":"","kind":"","qty":"382","reason":"regime_reduce","signal_date":""}], want [{"market":"","symbol":"X","side":"","kind":"","qty":"300","reason":"regime_reduce","signal_date":""},{"market":"","symbol":"Y","side":"","kind":"","qty":"137","reason":"regime_reduce","signal_date":""}]
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.445s
+FAIL
+verdict[mx14-reduce-gain-first]=CAUGHT
+restored[mx14-reduce-gain-first]=sha256-ok
+
+=== mx15-b-worsened-not-blocked  (laneb.go)  '		if c.worsened {' -> '		if false && c.worsened {'
+--- FAIL: TestRegimeWorsening (0.01s)
+    account_day_test.go:470: lane B worsened=true: orders [{Market:KR Symbol:N Sector:C26 Side:buy Kind:limit Budget:300000 Qty: Limit:1029 New:true Leg:1 AveragingTranche:0 Tranche:0 Inverse:false High52: Reason: SignalDate:2026-02-24}] events []
+--- FAIL: TestWorsenedComparesWithPreviousRegime (0.01s)
+    account_day_test.go:822: worsened control: lane B orders [{Market:KR Symbol:N Sector:C26 Side:buy Kind:limit Budget:300000 Qty: Limit:1029 New:true Leg:1 AveragingTranche:0 Tranche:0 Inverse:false High52: Reason: SignalDate:2026-02-24}] events [], want blocked=true
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.442s
+FAIL
+verdict[mx15-b-worsened-not-blocked]=CAUGHT
+restored[mx15-b-worsened-not-blocked]=sha256-ok
+
+=== mx16-gap-4pct-strict  (account_day.go)  '		case chg.Cmp(ratio("-0.04")) <= 0:' -> '		case chg.Cmp(ratio("-0.04")) < 0:'
+--- FAIL: TestEntryGapRules (0.00s)
+    account_day_test.go:358: index -4%: status filled factor 1/2, want held 1
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.475s
+FAIL
+verdict[mx16-gap-4pct-strict]=CAUGHT
+restored[mx16-gap-4pct-strict]=sha256-ok
+
+=== mx17-phase-order-unchecked  (account_day.go)  '	if pr.Date != in.Date || pr.Stage != StageExits {' -> '	if false {'
+--- FAIL: TestDayPhaseOrder (0.03s)
+    account_day_test.go:134: entry phase without exit phase: err = <nil>
+    account_day_test.go:159: entry phase rerun accepted
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.477s
+FAIL
+verdict[mx17-phase-order-unchecked]=CAUGHT
+restored[mx17-phase-order-unchecked]=sha256-ok
+
+=== mx18-stale-3-days  (regime.go)  '	regimeStaleTradingDays = 2' -> '	regimeStaleTradingDays = 3'
+--- FAIL: TestRegimeStaleLastBar (0.00s)
+    regime_test.go:206: 2 trading days stale: RegimeAt = {AsOf:2025-12-19 Regime:offense Reason: Code: Bars:250 LastBarDate:2025-12-17 CloseSource:종가 출처 미확정}, want {AsOf:2025-12-19 Regime:defense Reason:regime_bar_stale Code:regime_bar_stale Bars:250 LastBarDate:2025-12-17 CloseSource:종가 출처 미확정}
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.454s
+FAIL
+verdict[mx18-stale-3-days]=CAUGHT
+restored[mx18-stale-3-days]=sha256-ok
+
+=== mx19-daily-limit-3  (account.go)  '	newBuysPerDay = 2 ' -> '	newBuysPerDay = 3  '
+--- FAIL: TestLaneADailyLimitAndPriority (0.00s)
+    lanea_test.go:200: orders: len 3, want 2: [{Market:KR Symbol:P3 Sector:C26 Side:buy Kind:entry Budget:800000 Qty: Limit: New:true Leg:0 AveragingTranche:0 Tranche:1 Inverse:false High52:1272 Reason: SignalDate:2025-12-30} {Market:KR Symbol:P4 Sector:C26 Side:buy Kind:entry Budget:800000 Qty: Limit: New:true Leg:0 AveragingTranche:0 Tranche:1 Inverse:false High52:1272 Reason: SignalDate:2025-12-30} {Market:KR Symbol:P2 Sector:C26 Side:buy Kind:entry Budget:800000 Qty: Limit: New:true Leg:0 AveragingTranche:0 Tranche:1 Inverse:false High52:1272 Reason: SignalDate:2025-12-30}]
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.477s
+FAIL
+verdict[mx19-daily-limit-3]=CAUGHT
+restored[mx19-daily-limit-3]=sha256-ok
+
+=== mx20-no-regular-filter  (session.go)  '		if !s.isRegular(d, min) {' -> '		if _ = d; false {'
+--- FAIL: TestExtendedHoursLedgerIdentical (0.03s)
+    account_day_test.go:509: AdvanceDay 2026-02-24: a233: duplicate regular bar label 2026-02-24 10:00
+--- FAIL: TestMinuteFillsCalendarAndMissing (0.00s)
+    fill_test.go:49: Bars: a233: duplicate regular bar label 2026-12-04 10:00 
+--- FAIL: TestExtendedHoursBarsDoNotChangePrices (0.03s)
+    --- FAIL: TestExtendedHoursBarsDoNotChangePrices/KR_stock (0.01s)
+        minute_test.go:136: EntryPrice: a233: duplicate regular bar label 2026-12-04 10:00
+    --- FAIL: TestExtendedHoursBarsDoNotChangePrices/KR_index_gap (0.00s)
+        minute_test.go:161: KRIndexGap mixed: a233: duplicate regular bar label 2026-12-04 10:00
+    --- FAIL: TestExtendedHoursBarsDoNotChangePrices/US_stock_2026-12-04 (0.01s)
+        minute_test.go:177: EntryPrice: a233: duplicate regular bar label 2026-12-04 09:31
+    --- FAIL: TestExtendedHoursBarsDoNotChangePrices/US_ONEQ_gap_2026-12-04 (0.00s)
+        minute_test.go:198: USProxyGap mixed: a233: duplicate regular bar label 2026-12-04 19:59
+    --- FAIL: TestExtendedHoursBarsDoNotChangePrices/US_stock_2026-07-01 (0.01s)
+        minute_test.go:177: EntryPrice: a233: duplicate regular bar label 2026-07-01 09:31
+    --- FAIL: TestExtendedHoursBarsDoNotChangePrices/US_ONEQ_gap_2026-07-01 (0.00s)
+        minute_test.go:198: USProxyGap mixed: a233: duplicate regular bar label 2026-07-01 19:59
+--- FAIL: TestRegularBarsOnMeasuredKREdges (0.00s)
+    session_test.go:89: regular labels (ascending)
+         got 08:46 08:47 08:48 08:49 08:50 08:51 08:52 08:53 08:54 08:55 08:56 08:57 08:58 08:59 09:00 09:01 09:02 09:03 09:04 09:05 15:16 15:17 15:18 15:19 15:20 15:21 15:22 15:23 15:24 15:25 15:26 15:27 15:28 15:29 15:30 15:31 15:32 15:33 15:34 15:35
+        want 09:01 09:02 09:03 09:04 09:05 15:16 15:17 15:18 15:19 15:20 15:21 15:22 15:23 15:24 15:25 15:26 15:27 15:28 15:29 15:30 15:31
+--- FAIL: TestSessionCalendarInput (0.00s)
+    session_test.go:151: EntryPrice late open = {Status:filled Reason: Label:09:35 Price:1000}, want {Status:held Reason:entry_minute_missing Label:09:35 Price:}
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.416s
+FAIL
+verdict[mx20-no-regular-filter]=CAUGHT
+restored[mx20-no-regular-filter]=sha256-ok
+
+=== mx21-high52-ratstring  (lanea.go)  'High52: fmtPrice(m, ceilTo(sig.high52, priceUnit[m])),' -> 'High52: sig.high52.RatString(),'
+--- FAIL: TestExtendedHoursLedgerIdentical (0.06s)
+    account_day_test.go:508: AdvanceDay 2026-02-24: a233: account A order AAPL: a233: bad high52 decimal "127237/100"
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.428s
+FAIL
+verdict[mx21-high52-ratstring]=CAUGHT
+restored[mx21-high52-ratstring]=sha256-ok
+
+=== mx22-us-cap-on-5b  (lanea.go)  ' && r.Code != CodeBelow20Above200 {' -> ' {'
+--- FAIL: TestLaneAFractionAndCap (0.00s)
+    lanea_test.go:165: laneACap(US, below20_above200) = 1/2, want 7/10
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.469s
+FAIL
+verdict[mx22-us-cap-on-5b]=CAUGHT
+restored[mx22-us-cap-on-5b]=sha256-ok
+
+=== mx23-halted-blocks-account  (laneb.go)  'b, ok := a.book(m, c.marks)' -> 'b, ok := a.book(m, c.closeD)'
+--- FAIL: TestHaltedHoldingDoesNotBlockSells (0.00s)
+    account_day_test.go:654: orders = [], want S logic-stop sell 100
+    account_day_test.go:657: events = [{Account:B Market:KR Symbol: Kind:signal_unavailable Reason:equity_unavailable Detail:}], want H signal_unavailable daily_bar_missing
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.521s
+FAIL
+verdict[mx23-halted-blocks-account]=CAUGHT
+restored[mx23-halted-blocks-account]=sha256-ok
+
+=== mx24-fills-day-unchecked  (fill.go)  'if f.Cal != nil && (f.Cal.Market != m || f.Cal.Day != day) {' -> 'if false {'
+--- FAIL: TestDayInputGuards (0.04s)
+    account_day_test.go:600: fills of another day: err = <nil>, want "does not match day input"
+    account_day_test.go:600: fills of another market: err = <nil>, want "does not match day input"
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.480s
+FAIL
+verdict[mx24-fills-day-unchecked]=CAUGHT
+restored[mx24-fills-day-unchecked]=sha256-ok
+
+=== mx25-day-skip-allowed  (account_day.go)  'prevTradingDay(in.TradingDays, in.Date) != pr.Date' -> 'in.Date <= pr.Date'
+--- FAIL: TestDayInputGuards (0.04s)
+    account_day_test.go:600: skipped trading day: err = <nil>, want "needs the previous trading day done"
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.480s
+FAIL
+verdict[mx25-day-skip-allowed]=CAUGHT
+restored[mx25-day-skip-allowed]=sha256-ok
+
+=== mx26-zero-price-allowed  (session.go)  'if err == nil && r.Sign() <= 0 {' -> 'if false {'
+--- FAIL: TestDayInputGuards (0.04s)
+    account_day_test.go:619: zero minute price: err = <nil>
+    account_day_test.go:628: zero daily price: err = <nil>
+--- FAIL: TestDailyDefectScope (0.05s)
+    account_day_test.go:946: Q signal = {Lane:A Symbol:Q Pass:false Reason:daily_bar_missing Item7:<nil> Total:<nil> Entry: Inverse:false Upside: Ready:false CloseSource:종가 출처 미확정 mcap:0x261e99d7ed40 upside:<nil> high52:<nil> sector:C26}, want daily_invalid
+    account_day_test.go:968: events = [], want one Q daily_invalid with the parse error as detail
+    account_day_test.go:990: pending order: P defect err = <nil>, want hard error
+    account_day_test.go:990: held: P defect err = <nil>, want hard error
+--- FAIL: TestCheckRecordsShapes (0.00s)
+    account_test.go:165: zero average price: err = <nil>, want "price must be positive"
+    account_test.go:165: zero quantity: err = <nil>, want "price must be positive"
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.490s
+FAIL
+verdict[mx26-zero-price-allowed]=CAUGHT
+restored[mx26-zero-price-allowed]=sha256-ok
+
+=== mx27-order-shape-unchecked  (account.go)  'if err := checkOrderShape(a.ID, o); err != nil {' -> 'if err := error(nil); err != nil {'
+--- FAIL: TestCheckRecordsShapes (0.00s)
+    account_test.go:165: sell without qty: err = <nil>, want "sell needs kind open and qty"
+    account_test.go:165: sell not at open: err = <nil>, want "sell needs kind open and qty"
+    account_test.go:165: A buy without budget: err = <nil>, want "lane A buy needs kind entry and budget"
+    account_test.go:165: B leg without limit: err = <nil>, want "lane B leg needs kind limit, budget and limit"
+    account_test.go:165: averaging without qty: err = <nil>, want "averaging buy needs kind limit, qty and limit"
+    account_test.go:165: unknown side: err = <nil>, want "unknown side"
+    account_test.go:165: unknown market: err = <nil>, want "unknown market"
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.459s
+FAIL
+verdict[mx27-order-shape-unchecked]=CAUGHT
+restored[mx27-order-shape-unchecked]=sha256-ok
+
+=== mx28a-duplicate-dividend-allowed  (account_day.go)  'if err := dup("dividend " + d.Symbol + " " + d.ExDate); err != nil {' -> 'if err := dup("dividend " + d.Symbol + " " + d.ExDate); false && err != nil {'
+--- FAIL: TestDayInputGuards (0.04s)
+    account_day_test.go:600: duplicate dividend: err = <nil>, want "duplicate day input dividend P"
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.517s
+FAIL
+verdict[mx28a-duplicate-dividend-allowed]=CAUGHT
+restored[mx28a-duplicate-dividend-allowed]=sha256-ok
+
+=== mx28b-duplicate-candidate-allowed  (account_day.go)  'if err := checkCandidates(in); err != nil {' -> 'if err := checkCandidates(in); false && err != nil {'
+--- FAIL: TestDayInputGuards (0.05s)
+    account_day_test.go:609: duplicate candidate: err = <nil>
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.515s
+FAIL
+verdict[mx28b-duplicate-candidate-allowed]=CAUGHT
+restored[mx28b-duplicate-candidate-allowed]=sha256-ok
+
+=== mx29-target-half-repeats  (account.go)  'if !p.TargetHit && p.Target != "" &&' -> 'if p.Target != "" &&'
+--- FAIL: TestExitOverBarsLaneA (0.00s)
+    account_test.go:289: target half only once: exits = [{kind:take_profit label:09:10 price:1200 qty:5} {kind:take_profit label:09:20 price:1200 qty:3}], want [{kind:take_profit label:09:10 price:1200 qty:5}]
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.490s
+FAIL
+verdict[mx29-target-half-repeats]=CAUGHT
+restored[mx29-target-half-repeats]=sha256-ok
+
+=== mx30-a-reentry-no-wait  (lanea.go)  'if c.tradingDaysSince(st.Date) < reentryWaitDays || sig.Entry != EntryRecovery {' -> 'if _ = st; false {'
+--- FAIL: TestReentryWait (0.01s)
+    account_day_test.go:685: A 1 trading day: orders [{Market:KR Symbol:REC Sector:C26 Side:buy Kind:entry Budget:800000 Qty: Limit: New:true Leg:0 AveragingTranche:0 Tranche:1 Inverse:false High52:1262 Reason: SignalDate:2025-12-30}] events []
+    account_day_test.go:685: A 2 trading days pullback: orders [{Market:KR Symbol:PULL Sector:C26 Side:buy Kind:entry Budget:800000 Qty: Limit: New:true Leg:0 AveragingTranche:0 Tranche:1 Inverse:false High52:1272 Reason: SignalDate:2025-12-30}] events []
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.470s
+FAIL
+verdict[mx30-a-reentry-no-wait]=CAUGHT
+restored[mx30-a-reentry-no-wait]=sha256-ok
+
+=== mx31-b-reentry-no-14days  (laneb.go)  'if !daysAfter(st.Date, c.in.Date, reentryDays) || !weeklyBottom(s) {' -> 'if _ = st; !weeklyBottom(s) {'
+--- FAIL: TestReentryWait (0.01s)
+    account_day_test.go:716: B 13 days: orders [{Market:KR Symbol:N Sector:C26 Side:buy Kind:limit Budget:300000 Qty: Limit:1029 New:true Leg:1 AveragingTranche:0 Tranche:0 Inverse:false High52: Reason: SignalDate:2026-02-24}] events []
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.462s
+FAIL
+verdict[mx31-b-reentry-no-14days]=CAUGHT
+restored[mx31-b-reentry-no-14days]=sha256-ok
+
+=== mx32-position-closed-unchecked  (account_day.go)  'if _, held := a.position(m, o.Symbol); !o.New && !held {' -> 'if _, held := a.position(m, o.Symbol); false && !held {'
+--- FAIL: TestPendingAddAfterStopIsDropped (0.02s)
+    account_day_test.go:739: B trades [stop limit], want stop only
+    account_day_test.go:742: leg 2 reopened a stopped position
+    account_day_test.go:749: no position_closed event: [{Account:B-noavg Market:KR Symbol:S Kind:not_held Reason:reentry_wait Detail:}]
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.480s
+FAIL
+verdict[mx32-position-closed-unchecked]=CAUGHT
+restored[mx32-position-closed-unchecked]=sha256-ok
+
+=== mx33-duplicate-position-allowed  (account.go)  'if key := string(p.Market) + ":" + p.Symbol; seen[key] {' -> 'if key := string(p.Market) + ":" + p.Symbol; false {'
+--- FAIL: TestCheckRecordsShapes (0.00s)
+    account_test.go:165: same symbol twice: err = <nil>, want "holds KR:S twice"
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.463s
+FAIL
+verdict[mx33-duplicate-position-allowed]=CAUGHT
+restored[mx33-duplicate-position-allowed]=sha256-ok
+
+=== mx34-worsened-ge  (account_day.go)  'regimeRank[r.Regime] > regimeRank[prevRegime.Regime]' -> 'regimeRank[r.Regime] >= regimeRank[prevRegime.Regime]'
+--- FAIL: TestWorsenedComparesWithPreviousRegime (0.01s)
+    account_day_test.go:812: same offense: lane A reduce orders [{Market:KR Symbol:X Sector: Side:sell Kind:open Budget: Qty:73 Limit: New:false Leg:0 AveragingTranche:0 Tranche:0 Inverse:false High52: Reason:regime_reduce SignalDate:2026-02-24}], want reduce=false
+    account_day_test.go:822: same offense: lane B orders [] events [{Account:B Market:KR Symbol:N Kind:not_held Reason:regime_worsened Detail:}], want blocked=false
+    account_day_test.go:812: same defense: lane A reduce orders [{Market:KR Symbol:X Sector: Side:sell Kind:open Budget: Qty:1000 Limit: New:false Leg:0 AveragingTranche:0 Tranche:0 Inverse:false High52: Reason:regime_reduce SignalDate:2026-02-24} {Market:KR Symbol:Y Sector: Side:sell Kind:open Budget: Qty:23 Limit: New:false Leg:0 AveragingTranche:0 Tranche:0 Inverse:false High52: Reason:regime_reduce SignalDate:2026-02-24}], want reduce=false
+    account_day_test.go:822: same defense: lane B orders [] events [{Account:B Market:KR Symbol:N Kind:not_held Reason:regime_worsened Detail:}], want blocked=false
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.463s
+FAIL
+verdict[mx34-worsened-ge]=CAUGHT
+restored[mx34-worsened-ge]=sha256-ok
+
+=== mx35-averaging-cash-floor-shrinks  (account_day.go)  'log.event(a, m, o.Symbol, EventHeld, "averaging_cash_floor", "")' -> 'if true { qty = sub(qty, unit); continue }; log.event(a, m, o.Symbol, EventHeld, "averaging_cash_floor", "")'
+--- FAIL: TestPlaceBuyHoldReasons (0.00s)
+    account_day_test.go:870: averaging: events [], want one held averaging_cash_floor
+    --- FAIL: TestPlaceBuyHoldReasons/averaging_cash_floor_all_or_nothing (0.00s)
+        account_day_test.go:868: averaging under the fee-rounded cash floor traded: [{Market:KR Symbol:S Side:buy Kind:limit Reason: Label:10:00 Price:595 Qty:499 Amount:296905 Fee:297 Leg:0 AveragingTranche:1 Tranche:0 AvgPrice:595.8100 PositionQty:500 Invested:296905}] cash 202798
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.466s
+FAIL
+verdict[mx35-averaging-cash-floor-shrinks]=CAUGHT
+restored[mx35-averaging-cash-floor-shrinks]=sha256-ok
+
+=== mx36-equity-guard-removed  (account_day.go)  'b, ok := a.book(m, marks)' -> 'b, _ := a.book(m, marks); ok := true'
+--- FAIL: TestPlaceBuyHoldReasons (0.00s)
+    --- FAIL: TestPlaceBuyHoldReasons/equity_unavailable (0.00s)
+panic: runtime error: invalid memory address or nil pointer dereference [recovered, repanicked]
+[signal SIGSEGV: segmentation violation code=0x1 addr=0x0 pc=0x5705dd]
+
+goroutine 68 [running]:
+testing.tRunner.func1.2({0x626de0, 0x89d280})
+	/usr/local/go/src/testing/testing.go:1974 +0x232
+testing.tRunner.func1()
+	/usr/local/go/src/testing/testing.go:1977 +0x349
+panic({0x626de0?, 0x89d280?})
+	/usr/local/go/src/runtime/panic.go:860 +0x13a
+math/big.(*Rat).Mul(0x147f7282f78, 0x147f71a0140, 0x0)
+	/usr/local/go/src/math/big/rat.go:540 +0x1fd
+github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare.mul(...)
+	/home/daniel/tossos-work/a233/tools/a233-lane-paper-compare/rules.go:195
+github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare.buyRoom({0x65a912, 0x2}, {0x0?, 0x0?, 0x0?, 0x0?}, 0x147f746da40, {0x65aa5d, 0x3}, {0x65a8f8, ...}, ...)
+	/home/daniel/tossos-work/a233/tools/a233-lane-paper-compare/account.go:522 +0x18e
+github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare.(*Account).placeBuy(_, _, {{0x65a912, 0x2}, {0x65a8f8, 0x1}, {0x65aa5d, 0x3}, {0x65aa4e, 0x3}, ...}, ...)
+	/home/daniel/tossos-work/a233/tools/a233-lane-paper-compare/account_day.go:509 +0x270
+github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare.TestPlaceBuyHoldReasons.func3(0x147f7294908)
+	/home/daniel/tossos-work/a233/tools/a233-lane-paper-compare/account_day_test.go:877 +0x7d2
+testing.tRunner(0x147f7294908, 0x147f77215f0)
+	/usr/local/go/src/testing/testing.go:2036 +0xea
+created by testing.(*T).Run in goroutine 66
+	/usr/local/go/src/testing/testing.go:2101 +0x4c5
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.302s
+FAIL
+verdict[mx36-equity-guard-removed]=CAUGHT
+restored[mx36-equity-guard-removed]=sha256-ok
+
+=== mx37-qty-zero-guard-removed  (account_day.go)  'if qty.Sign() <= 0 {' -> 'if false {'
+--- FAIL: TestPlaceBuyHoldReasons (0.00s)
+    --- FAIL: TestPlaceBuyHoldReasons/qty_zero_names_the_binding_cap (0.00s)
+panic: runtime error: invalid memory address or nil pointer dereference [recovered, repanicked]
+[signal SIGSEGV: segmentation violation code=0x1 addr=0x28 pc=0x570252]
+
+goroutine 148 [running]:
+testing.tRunner.func1.2({0x626de0, 0x89d280})
+	/usr/local/go/src/testing/testing.go:1974 +0x232
+testing.tRunner.func1()
+	/usr/local/go/src/testing/testing.go:1977 +0x349
+panic({0x626de0?, 0x89d280?})
+	/usr/local/go/src/runtime/panic.go:860 +0x13a
+math/big.(*Rat).Sub(0x3e4fba6430f0, 0x3e4fba643130, 0x0)
+	/usr/local/go/src/math/big/rat.go:516 +0xf2
+github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare.sub(...)
+	/home/daniel/tossos-work/a233/tools/a233-lane-paper-compare/rules.go:196
+github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare.(*Account).buyFill(_, {{0x65a912, 0x2}, {0x65a8f8, 0x1}, {0x65aa5d, 0x3}, {0x65aa4e, 0x3}, {0x65b017, ...}, ...}, ...)
+	/home/daniel/tossos-work/a233/tools/a233-lane-paper-compare/account.go:565 +0x1d3
+github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare.(*Account).placeBuy(_, _, {{0x65a912, 0x2}, {0x65a8f8, 0x1}, {0x65aa5d, 0x3}, {0x65aa4e, 0x3}, ...}, ...)
+	/home/daniel/tossos-work/a233/tools/a233-lane-paper-compare/account_day.go:552 +0x10a5
+github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare.TestPlaceBuyHoldReasons.func4(0x3e4fba658b48)
+	/home/daniel/tossos-work/a233/tools/a233-lane-paper-compare/account_day_test.go:891 +0x74a
+testing.tRunner(0x3e4fba658b48, 0x3e4fbaa7ef70)
+	/usr/local/go/src/testing/testing.go:2036 +0xea
+created by testing.(*T).Run in goroutine 145
+	/usr/local/go/src/testing/testing.go:2101 +0x4c5
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.310s
+FAIL
+verdict[mx37-qty-zero-guard-removed]=CAUGHT
+restored[mx37-qty-zero-guard-removed]=sha256-ok
+
+=== mx38-entry-exit-unavailable-unrecorded  (account_day.go)  'log.event(a, m, o.Symbol, EventExitUnavailable, why, "")' -> '_ = why'
+--- FAIL: TestPlaceBuyHoldReasons (0.00s)
+    account_day_test.go:909: exit unavailable: events [], want one exit_unavailable minute_unavailable
+    --- FAIL: TestPlaceBuyHoldReasons/entry_day_exit_unavailable (0.00s)
+        account_day_test.go:911: hold counts map[]
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.484s
+FAIL
+verdict[mx38-entry-exit-unavailable-unrecorded]=CAUGHT
+restored[mx38-entry-exit-unavailable-unrecorded]=sha256-ok
+
+=== mx39-held-defect-skipped  (account_day.go)  'return Ledger{}, DayLog{}, fmt.Errorf("a233: %s", msg)' -> '_ = msg; continue'
+--- FAIL: TestDayInputGuards (0.03s)
+    account_day_test.go:628: zero daily price: err = <nil>
+--- FAIL: TestDailyDefectScope (0.05s)
+    account_day_test.go:990: pending order: P defect err = <nil>, want hard error
+    account_day_test.go:990: held: P defect err = <nil>, want hard error
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.499s
+FAIL
+verdict[mx39-held-defect-skipped]=CAUGHT
+restored[mx39-held-defect-skipped]=sha256-ok
+
+=== mx40-nonheld-defect-hard  (account_day.go)  'c.invalid[sym] = fmt.Sprintf("daily %s: %v", sym, err)' -> 'return nil, nil, fmt.Errorf("a233: daily %s: %w", sym, err)'
+--- FAIL: TestDailyDefectScope (0.01s)
+    account_day_test.go:943: non-held defect stopped the day: a233: daily Q: a233: daily open price must be positive, got "0"
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.439s
+FAIL
+verdict[mx40-nonheld-defect-hard]=CAUGHT
+restored[mx40-nonheld-defect-hard]=sha256-ok
+
+# 무변이 대조군(후)
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.456s
+control_after=GREEN

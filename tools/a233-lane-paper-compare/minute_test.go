@@ -60,7 +60,8 @@ func oneqDay(t *testing.T, day string) []Bar {
 
 // krStockOutcomes 는 국내 종목 하루의 진입가·시가·지정가 체결 셋·진입일 손절/익절을 한 덩어리로 모음.
 type krStockOutcomes struct {
-	Entry, Open, Limit990, Limit950, Limit1000, Exit Outcome
+	Entry, Open, Limit990, Limit950, Limit1000 Outcome
+	Exit                                       []Trade
 }
 
 func computeKRStock(t *testing.T, bars []Bar) krStockOutcomes {
@@ -68,45 +69,58 @@ func computeKRStock(t *testing.T, bars []Bar) krStockOutcomes {
 	var o krStockOutcomes
 	var err error
 	day := "2026-12-04"
-	if o.Entry, err = EntryPrice(MarketKR, day, bars); err != nil {
+	if o.Entry, err = EntryPrice(StandardSession(MarketKR, day), bars); err != nil {
 		t.Fatalf("EntryPrice: %v", err)
 	}
-	if o.Open, err = SessionOpen(MarketKR, day, bars); err != nil {
+	if o.Open, err = SessionOpen(StandardSession(MarketKR, day), bars); err != nil {
 		t.Fatalf("SessionOpen: %v", err)
 	}
-	if o.Limit990, err = LimitFill(MarketKR, day, bars, "990"); err != nil {
+	if o.Limit990, err = LimitFill(StandardSession(MarketKR, day), bars, "990"); err != nil {
 		t.Fatalf("LimitFill 990: %v", err)
 	}
-	if o.Limit950, err = LimitFill(MarketKR, day, bars, "950"); err != nil {
+	if o.Limit950, err = LimitFill(StandardSession(MarketKR, day), bars, "950"); err != nil {
 		t.Fatalf("LimitFill 950: %v", err)
 	}
-	if o.Limit1000, err = LimitFill(MarketKR, day, bars, "1000"); err != nil {
+	if o.Limit1000, err = LimitFill(StandardSession(MarketKR, day), bars, "1000"); err != nil {
 		t.Fatalf("LimitFill 1000: %v", err)
 	}
 	// 레인 A 손절 -12%(880)·목표가 +20%(1200).
-	if o.Exit, err = EntryDayExit(MarketKR, day, bars, "09:35", "880", "1200"); err != nil {
-		t.Fatalf("EntryDayExit: %v", err)
-	}
+	o.Exit = exitAfter(t, MarketKR, day, bars, "09:35", "1000", "1200")
 	return o
 }
 
+// exitAfter 는 실제 청산 경로(MinuteFills.Bars → exitOverBars)로 진입 이름표 뒤 정규장 체결 분봉의 손절·익절을 잼(레인 A 10주).
+func exitAfter(t *testing.T, m Market, day string, bars []Bar, after, avg, target string) []Trade {
+	t.Helper()
+	bs, why, err := fillsFor(m, day, nil, map[string][]Bar{"S": bars}).Bars("S", after)
+	if err != nil || why != "" {
+		t.Fatalf("Bars: %v %s", err, why)
+	}
+	a := accountWith(AccountA, Position{Qty: "10", AvgPrice: avg, Target: target})
+	a.Positions[0].Market = m
+	ts, err := a.exitOverBars(m, "S", bs, day)
+	if err != nil {
+		t.Fatalf("exitOverBars: %v", err)
+	}
+	return ts
+}
+
 type usStockOutcomes struct {
-	Entry, Open, Exit Outcome
+	Entry, Open Outcome
+	Exit        []Trade
 }
 
 func computeUSStock(t *testing.T, day string, bars []Bar) usStockOutcomes {
 	t.Helper()
 	var o usStockOutcomes
 	var err error
-	if o.Entry, err = EntryPrice(MarketUS, day, bars); err != nil {
+	if o.Entry, err = EntryPrice(StandardSession(MarketUS, day), bars); err != nil {
 		t.Fatalf("EntryPrice: %v", err)
 	}
-	if o.Open, err = SessionOpen(MarketUS, day, bars); err != nil {
+	if o.Open, err = SessionOpen(StandardSession(MarketUS, day), bars); err != nil {
 		t.Fatalf("SessionOpen: %v", err)
 	}
-	if o.Exit, err = EntryDayExit(MarketUS, day, bars, "10:00", "88.44", "120.6"); err != nil {
-		t.Fatalf("EntryDayExit: %v", err)
-	}
+	o.Exit = exitAfter(t, MarketUS, day, bars, "10:00", "100.5", "120.6") // 손절가 88.44
 	return o
 }
 
@@ -129,7 +143,6 @@ func TestExtendedHoursBarsDoNotChangePrices(t *testing.T) {
 			Limit990:  Outcome{Status: StatusFilled, Label: "10:10", Price: "990"},
 			Limit950:  Outcome{Status: StatusExpired, Reason: ReasonLimitNotReached},
 			Limit1000: Outcome{Status: StatusFilled, Label: "09:35", Price: "1000"},
-			Exit:      Outcome{Status: StatusNone},
 		})
 		if clean != want {
 			t.Fatalf("KR stock outcomes\n got %s\nwant %s", clean, want)
@@ -139,11 +152,11 @@ func TestExtendedHoursBarsDoNotChangePrices(t *testing.T) {
 	t.Run("KR index gap", func(t *testing.T) {
 		regular := newestFirst(krIndexDay(t))
 		mixed := newestFirst(krIndexDay(t), poisonBars(t, MarketKR, "2026-12-04", "2500", krPoison))
-		g1, err := KRIndexGap("2026-12-04", regular)
+		g1, err := KRIndexGap(StandardSession(MarketKR, "2026-12-04"), regular)
 		if err != nil {
 			t.Fatalf("KRIndexGap: %v", err)
 		}
-		g2, err := KRIndexGap("2026-12-04", mixed)
+		g2, err := KRIndexGap(StandardSession(MarketKR, "2026-12-04"), mixed)
 		if err != nil {
 			t.Fatalf("KRIndexGap mixed: %v", err)
 		}
@@ -168,7 +181,6 @@ func TestExtendedHoursBarsDoNotChangePrices(t *testing.T) {
 			want := jsonOf(t, usStockOutcomes{
 				Entry: Outcome{Status: StatusFilled, Label: "10:00", Price: "100.5"},
 				Open:  Outcome{Status: StatusOK, Label: "09:31", Price: "101"},
-				Exit:  Outcome{Status: StatusNone},
 			})
 			if clean != want {
 				t.Fatalf("US stock outcomes\n got %s\nwant %s", clean, want)
@@ -177,11 +189,11 @@ func TestExtendedHoursBarsDoNotChangePrices(t *testing.T) {
 		t.Run("US ONEQ gap "+day, func(t *testing.T) {
 			regular := newestFirst(oneqDay(t, day))
 			mixed := newestFirst(oneqDay(t, day), poisonBars(t, MarketUS, day, "79.50", usPoison))
-			g1, err := USProxyGap(day, regular)
+			g1, err := USProxyGap(StandardSession(MarketUS, day), regular)
 			if err != nil {
 				t.Fatalf("USProxyGap: %v", err)
 			}
-			g2, err := USProxyGap(day, mixed)
+			g2, err := USProxyGap(StandardSession(MarketUS, day), mixed)
 			if err != nil {
 				t.Fatalf("USProxyGap mixed: %v", err)
 			}
@@ -218,7 +230,7 @@ func TestZeroVolumeBarsAreEmpty(t *testing.T) {
 		"zero-volume entry bar": func(bs []Bar) []Bar { return replaceLabel(bs, "09:35", flatBar("", "1000", "0")) },
 		"missing entry bar":     func(bs []Bar) []Bar { return dropLabel(bs, "09:35") },
 	} {
-		got, err := EntryPrice(MarketKR, "2026-12-04", mutate(krStockDay(t)))
+		got, err := EntryPrice(StandardSession(MarketKR, "2026-12-04"), mutate(krStockDay(t)))
 		if err != nil {
 			t.Fatalf("%s: EntryPrice: %v", name, err)
 		}
@@ -229,7 +241,7 @@ func TestZeroVolumeBarsAreEmpty(t *testing.T) {
 	}
 
 	// 첫 봉 09:01 이 0거래량이면 시가는 다음 실제 체결 봉(09:02)의 시가임.
-	open, err := SessionOpen(MarketKR, "2026-12-04", replaceLabel(krStockDay(t), "09:01", flatBar("", "500", "0")))
+	open, err := SessionOpen(StandardSession(MarketKR, "2026-12-04"), replaceLabel(krStockDay(t), "09:01", flatBar("", "500", "0")))
 	if err != nil {
 		t.Fatalf("SessionOpen: %v", err)
 	}
@@ -244,7 +256,7 @@ func TestZeroVolumeBarsAreEmpty(t *testing.T) {
 		"missing 09:01":     dropLabel(krIndexDay(t), "09:01"),
 		"missing 09:35":     dropLabel(krIndexDay(t), "09:35"),
 	} {
-		got, err := KRIndexGap("2026-12-04", bars)
+		got, err := KRIndexGap(StandardSession(MarketKR, "2026-12-04"), bars)
 		if err != nil {
 			t.Fatalf("%s: KRIndexGap: %v", name, err)
 		}
@@ -276,48 +288,12 @@ func TestUSProxyGapOffsets(t *testing.T) {
 			GapResult{Status: StatusUnavailable, Reason: ReasonGapProxyFirstLate, AlphaMin: intp(6), BetaMin: intp(6)}},
 	}
 	for _, c := range cases {
-		got, err := USProxyGap(day, c.bars)
+		got, err := USProxyGap(StandardSession(MarketUS, day), c.bars)
 		if err != nil {
 			t.Fatalf("%s: USProxyGap: %v", c.name, err)
 		}
 		if jsonOf(t, got) != jsonOf(t, c.want) {
 			t.Errorf("%s:\n got %s\nwant %s", c.name, jsonOf(t, got), jsonOf(t, c.want))
-		}
-	}
-}
-
-// TestEntryDayExitPrimitive 는 진입일 손절·익절 원시 함수의 체결 규칙을 고정함(design D4 매도, 분봉 적용).
-// 진입 시각 이하 봉은 보지 않음, 손절 체결가 = min(손절가, 그 봉 시가), 같은 봉에 둘 다 닿으면 손절 먼저.
-func TestEntryDayExitPrimitive(t *testing.T) {
-	base := func(ov map[string]Bar) []Bar {
-		return dayBars(t, MarketKR, "2026-12-04", regularLabels(MarketKR), "1000", "100", ov)
-	}
-	cases := []struct {
-		name string
-		bars []Bar
-		want Outcome
-	}{
-		{"bars at or before entry ignored", base(map[string]Bar{
-			"09:30": {Open: "1000", High: "1300", Low: "800", Close: "1000", Volume: "10"},
-			"09:35": {Open: "1000", High: "1300", Low: "800", Close: "1000", Volume: "10"},
-		}), Outcome{Status: StatusNone}},
-		{"stop at stop price", base(map[string]Bar{"11:00": {Open: "900", High: "900", Low: "870", Close: "875", Volume: "10"}}),
-			Outcome{Status: StatusStop, Label: "11:00", Price: "880"}},
-		{"stop gap below fills at open", base(map[string]Bar{"11:00": {Open: "860", High: "870", Low: "850", Close: "855", Volume: "10"}}),
-			Outcome{Status: StatusStop, Label: "11:00", Price: "860"}},
-		{"take profit at limit", base(map[string]Bar{"13:00": {Open: "1150", High: "1210", Low: "1150", Close: "1190", Volume: "10"}}),
-			Outcome{Status: StatusTakeProfit, Label: "13:00", Price: "1200"}},
-		{"same bar stop first", base(map[string]Bar{"13:00": {Open: "1000", High: "1250", Low: "870", Close: "1000", Volume: "10"}}),
-			Outcome{Status: StatusStop, Label: "13:00", Price: "880"}},
-		{"zero-volume bar ignored", base(map[string]Bar{"11:00": flatBar("", "100", "0")}), Outcome{Status: StatusNone}},
-	}
-	for _, c := range cases {
-		got, err := EntryDayExit(MarketKR, "2026-12-04", c.bars, "09:35", "880", "1200")
-		if err != nil {
-			t.Fatalf("%s: EntryDayExit: %v", c.name, err)
-		}
-		if got != c.want {
-			t.Errorf("%s: got %+v, want %+v", c.name, got, c.want)
 		}
 	}
 }
@@ -353,45 +329,31 @@ func TestReviewFollowUps(t *testing.T) {
 		"09:35": {Open: "1001", High: "1002", Low: "995", Close: "1000", Volume: "300"},
 		"10:10": {Open: "1000", High: "1000", Low: "985", Close: "995", Volume: "700"},
 	})
-	if got, err := LimitFill(MarketKR, day, bars, "996"); err != nil || got != (Outcome{Status: StatusFilled, Label: "10:10", Price: "996"}) {
+	if got, err := LimitFill(StandardSession(MarketKR, day), bars, "996"); err != nil || got != (Outcome{Status: StatusFilled, Label: "10:10", Price: "996"}) {
 		t.Errorf("LimitFill pre-entry bars: got %+v err %v, want filled 10:10 @996", got, err)
 	}
 
 	// 시가: 진입 시각까지 체결이 없으면 판정 불가(진입 뒤 봉을 시가로 쓰지 않음).
-	if got, err := SessionOpen(MarketKR, day, dayBars(t, MarketKR, day, []string{"09:36"}, "1000", "10", nil)); err != nil || got != (Outcome{Status: StatusUnavailable, Reason: ReasonOpenMinuteMissing}) {
+	if got, err := SessionOpen(StandardSession(MarketKR, day), dayBars(t, MarketKR, day, []string{"09:36"}, "1000", "10", nil)); err != nil || got != (Outcome{Status: StatusUnavailable, Reason: ReasonOpenMinuteMissing}) {
 		t.Errorf("SessionOpen after entry only: got %+v err %v, want unavailable/%s", got, err, ReasonOpenMinuteMissing)
-	}
-
-	// 진입일 손절·익절은 경계값에서 닿은 것으로 봄(저가 = 손절가, 고가 = 익절가).
-	for name, c := range map[string]struct {
-		ov   Bar
-		want Outcome
-	}{
-		"low equals stop": {Bar{Open: "900", High: "900", Low: "880", Close: "890", Volume: "10"}, Outcome{Status: StatusStop, Label: "11:00", Price: "880"}},
-		"high equals tp":  {Bar{Open: "1150", High: "1200", Low: "1150", Close: "1190", Volume: "10"}, Outcome{Status: StatusTakeProfit, Label: "11:00", Price: "1200"}},
-	} {
-		bs := dayBars(t, MarketKR, day, regularLabels(MarketKR), "1000", "100", map[string]Bar{"11:00": c.ov})
-		if got, err := EntryDayExit(MarketKR, day, bs, "09:35", "880", "1200"); err != nil || got != c.want {
-			t.Errorf("%s: got %+v err %v, want %+v", name, got, err, c.want)
-		}
 	}
 
 	// 10진 표기: big.Rat 은 받지만 공식 응답 형식이 아닌 값(지수·분수·부호)은 거절함.
 	for _, v := range []string{"1e3", "1/3", "-5", "+5", ""} {
-		if _, err := LimitFill(MarketKR, day, nil, v); err == nil {
+		if _, err := LimitFill(StandardSession(MarketKR, day), nil, v); err == nil {
 			t.Errorf("limit %q accepted", v)
 		}
-		if _, err := RegularBars(MarketKR, day, []Bar{{Timestamp: "2026-12-04T09:35:00.000+09:00", Open: "1", High: "1", Low: "1", Close: "1", Volume: v}}); err == nil {
+		if _, err := RegularBars(StandardSession(MarketKR, day), []Bar{{Timestamp: "2026-12-04T09:35:00.000+09:00", Open: "1", High: "1", Low: "1", Close: "1", Volume: v}}); err == nil {
 			t.Errorf("volume %q accepted", v)
 		}
 	}
 
 	// 날짜 형식이 틀리면 「보류」로 위장하지 않고 오류를 냄.
 	for _, d := range []string{"2026-12-4", "garbage", ""} {
-		if _, err := EntryPrice(MarketKR, d, krStockDay(t)); err == nil {
+		if _, err := EntryPrice(StandardSession(MarketKR, d), krStockDay(t)); err == nil {
 			t.Errorf("EntryPrice accepted day %q", d)
 		}
-		if _, err := IsRegularLabel(MarketKR, d, "2026-12-04T09:35:00.000+09:00"); err == nil {
+		if _, err := IsRegularLabel(StandardSession(MarketKR, d), "2026-12-04T09:35:00.000+09:00"); err == nil {
 			t.Errorf("IsRegularLabel accepted day %q", d)
 		}
 	}

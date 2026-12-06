@@ -1,0 +1,53 @@
+package main
+
+// rules_input.go 는 계좌 하루 전진이 받는 입력 구조임. 공시에서 오는 값(점수·상승여력·필터·업종·시총·논리 손절·실적 구간)은
+// 이 도구의 가격 규칙이 계산하지 않고 통합 로트가 채움. 값이 없으면 nil 로 두고 0 으로 채우지 않음 — 그 규칙은 보류함.
+
+// DayInput 은 한 시장 하루(D)의 입력임.
+// 청산 단계(ExitPhase)는 Market·Date·TradingDays(직전 거래일 확인)·Dividends 만 읽고, 진입·신호 단계(EntryPhase)는 나머지를 읽음.
+type DayInput struct {
+	Market      Market                `json:"market"`
+	Date        string                `json:"date"`         // 시장 현지 날짜 D
+	TradingDays []string              `json:"trading_days"` // 그 시장 거래일 목록(오름차순, D 포함) — 국면 낡음 판정·재진입 거래일 수
+	IndexDaily  []DailyBar            `json:"index_daily"`  // 국면용 지수 일봉(KR KOSPI, US ONEQ), D 이하
+	Daily       map[string][]DailyBar `json:"daily"`        // 종목별 일봉(시가·고가·저가·종가·거래량), D 이하 — 보유 종목과 후보 모두
+	CandidatesA []CandidateA          `json:"candidates_a"`
+	CandidatesB []CandidateB          `json:"candidates_b"` // KR 전용(US 에 값이 있으면 거부)
+	Dividends   []DividendInput       `json:"dividends"`
+}
+
+// CandidateA 는 레인 A 후보 하나의 공시 입력임(KR KOSPI 시총 상위 200, US 시총 상위 500).
+// 레인 A 총점 = Item2 + Item3 + Item4 + Item6 + 가격 규칙이 계산하는 항목 7(만점 10, 8 이상 매수 후보).
+// 점수 필드 하나라도 nil 이면 매수 후보가 아님.
+type CandidateA struct {
+	Symbol    string  `json:"symbol"`
+	Sector    *string `json:"sector"`     // 업종 코드(KR KSIC 중분류 2자리, US SIC 2자리). 같은 업종은 한 종목으로 셈. nil = 결측 → 보류
+	MarketCap *string `json:"market_cap"` // 시가총액(그 시장 통화, 음 아닌 10진 문자열). 우선순위 2순위. nil = 결측 → 보류
+	Item2     *int    `json:"item2"`      // 항목 2 실적(0~2점)
+	Item3     *int    `json:"item3"`      // 항목 3 수익성(0~2점)
+	Item4     *int    `json:"item4"`      // 항목 4 재무(0~2점)
+	Item6     *int    `json:"item6"`      // 항목 6 주주환원(0~2점, 배당만)
+	// USEarningsWindow 는 US 만 씀: true = 실적 발표 추정 구간(±3 거래일) 또는 직전 연도 8-K 없음 → 신규 매수 안 함,
+	// false = 구간 밖, nil = 결측 → 보류. KR 은 무시함.
+	USEarningsWindow *bool `json:"us_earnings_window"`
+}
+
+// CandidateB 는 레인 B 후보(또는 보유 종목) 하나의 공시 입력임(KR 전용).
+type CandidateB struct {
+	Symbol     string  `json:"symbol"`
+	Sector     *string `json:"sector"`      // 업종 코드(KSIC 중분류 2자리). nil = 결측 → 보류
+	MarketCap  *string `json:"market_cap"`  // 시가총액(원, 10진 문자열). 우선순위 2순위. nil = 결측 → 보류
+	Upside     *string `json:"upside"`      // 상승여력 = (적정가 − 관측가) ÷ 관측가, 비율 10진(0.5 = 50%, 음수 허용). nil = HOLD(입력 결측)
+	FilterPass *bool   `json:"filter_pass"` // 재무 필터 통과 여부. nil = 보류
+	// LogicStop 은 논리 손절 사유임: nil = 판정 불가(신규 매수·물타기 안 함, 정리도 안 함), "" = 사유 없음,
+	// 그 밖 = 사유 코드(보유 중이면 다음 거래일 시가에 전량 정리, 물타기 금지).
+	LogicStop *string `json:"logic_stop"`
+}
+
+// DividendInput 은 배당락일 하나임. PerShare 가 nil 이면 배당 미반영(0 으로 채워 「배당 없음」처럼 보이게 하지 않음).
+type DividendInput struct {
+	Symbol   string  `json:"symbol"`
+	ExDate   string  `json:"ex_date"`          // 배당락일(시장 현지 날짜)
+	PerShare *string `json:"per_share"`        // 주당 금액(그 시장 통화, 세전)
+	Reason   string  `json:"reason,omitempty"` // PerShare 가 없는 사유
+}

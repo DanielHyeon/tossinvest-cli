@@ -1,0 +1,36 @@
+# a233 로트 1a GREEN — 달력 입력·KR 15:31·국면(낡은 봉·중립 조합·평균 오류·종가 출처 표지)
+# HEAD: 0cb00e80f (미커밋)  시각: 2026-12-07T05:38:56+09:00
+# 명령: rtk proxy go test -count=1 -v ./tools/a233-lane-paper-compare/... -run 'Session|Regular|Regime|MovingAverage|ExtendedHours|ZeroVolume|DailyHistory'
+=== RUN   TestExtendedHoursBarsDoNotChangePrices
+=== RUN   TestExtendedHoursBarsDoNotChangePrices/KR_stock
+=== RUN   TestExtendedHoursBarsDoNotChangePrices/KR_index_gap
+=== RUN   TestExtendedHoursBarsDoNotChangePrices/US_stock_2026-12-04
+=== RUN   TestExtendedHoursBarsDoNotChangePrices/US_ONEQ_gap_2026-12-04
+=== RUN   TestExtendedHoursBarsDoNotChangePrices/US_stock_2026-07-01
+=== RUN   TestExtendedHoursBarsDoNotChangePrices/US_ONEQ_gap_2026-07-01
+--- PASS: TestExtendedHoursBarsDoNotChangePrices (0.04s)
+=== RUN   TestZeroVolumeBarsAreEmpty
+--- PASS: TestZeroVolumeBarsAreEmpty (0.02s)
+=== RUN   TestDailyHistoryRecordsOldestAndFirstMA200Date
+--- PASS: TestDailyHistoryRecordsOldestAndFirstMA200Date (0.00s)
+=== RUN   TestRegime199Versus200Bars
+--- PASS: TestRegime199Versus200Bars (0.00s)
+=== RUN   TestMovingAverageNeedsEnoughBars
+--- PASS: TestMovingAverageNeedsEnoughBars (0.00s)
+=== RUN   TestRegimeRules
+--- PASS: TestRegimeRules (0.00s)
+=== RUN   TestRegimeStaleLastBar
+--- PASS: TestRegimeStaleLastBar (0.00s)
+=== RUN   TestRegimeRejectsBadAsOfAndEmpty
+--- PASS: TestRegimeRejectsBadAsOfAndEmpty (0.00s)
+=== RUN   TestRegularSessionBoundaryTable
+--- PASS: TestRegularSessionBoundaryTable (0.00s)
+=== RUN   TestRegularBarsOnMeasuredKREdges
+--- PASS: TestRegularBarsOnMeasuredKREdges (0.00s)
+=== RUN   TestRegularBarsRejectsBadInput
+--- PASS: TestRegularBarsRejectsBadInput (0.00s)
+=== RUN   TestSessionCalendarInput
+--- PASS: TestSessionCalendarInput (0.00s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.067s
+rc=0

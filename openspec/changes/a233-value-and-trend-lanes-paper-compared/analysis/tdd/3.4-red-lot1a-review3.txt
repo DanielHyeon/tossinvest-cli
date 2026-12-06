@@ -1,0 +1,47 @@
+# 3.4 로트 1a 후속 수리(Manager 독립 검증) RED — 시험 먼저, 구현 전
+# 시각: 2026-12-07T06:33:58+09:00  HEAD: 246196a24
+# 명령: rtk proxy go test -count=1 -run 'TestWorsenedComparesWithPreviousRegime|TestPlaceBuyHoldReasons|TestDailyDefectScope|TestExtendedHoursBarsDoNotChangePrices|TestZeroVolumeBarsAreEmpty|TestReviewFollowUps' -v ./tools/a233-lane-paper-compare/...
+=== RUN   TestWorsenedComparesWithPreviousRegime
+--- PASS: TestWorsenedComparesWithPreviousRegime (0.01s)
+=== RUN   TestPlaceBuyHoldReasons
+=== RUN   TestPlaceBuyHoldReasons/averaging_cash_floor_all_or_nothing
+=== RUN   TestPlaceBuyHoldReasons/equity_unavailable
+=== RUN   TestPlaceBuyHoldReasons/qty_zero_names_the_binding_cap
+=== RUN   TestPlaceBuyHoldReasons/entry_day_exit_unavailable
+--- PASS: TestPlaceBuyHoldReasons (0.00s)
+    --- PASS: TestPlaceBuyHoldReasons/averaging_cash_floor_all_or_nothing (0.00s)
+    --- PASS: TestPlaceBuyHoldReasons/equity_unavailable (0.00s)
+    --- PASS: TestPlaceBuyHoldReasons/qty_zero_names_the_binding_cap (0.00s)
+    --- PASS: TestPlaceBuyHoldReasons/entry_day_exit_unavailable (0.00s)
+=== RUN   TestDailyDefectScope
+    account_day_test.go:943: non-held defect stopped the day: a233: daily Q: a233: daily open price must be positive, got "0"
+--- FAIL: TestDailyDefectScope (0.01s)
+=== RUN   TestExtendedHoursBarsDoNotChangePrices
+=== RUN   TestExtendedHoursBarsDoNotChangePrices/KR_stock
+=== RUN   TestExtendedHoursBarsDoNotChangePrices/KR_index_gap
+=== RUN   TestExtendedHoursBarsDoNotChangePrices/US_stock_2026-12-04
+=== RUN   TestExtendedHoursBarsDoNotChangePrices/US_ONEQ_gap_2026-12-04
+=== RUN   TestExtendedHoursBarsDoNotChangePrices/US_stock_2026-07-01
+=== RUN   TestExtendedHoursBarsDoNotChangePrices/US_ONEQ_gap_2026-07-01
+--- PASS: TestExtendedHoursBarsDoNotChangePrices (0.04s)
+    --- PASS: TestExtendedHoursBarsDoNotChangePrices/KR_stock (0.01s)
+    --- PASS: TestExtendedHoursBarsDoNotChangePrices/KR_index_gap (0.00s)
+    --- PASS: TestExtendedHoursBarsDoNotChangePrices/US_stock_2026-12-04 (0.01s)
+    --- PASS: TestExtendedHoursBarsDoNotChangePrices/US_ONEQ_gap_2026-12-04 (0.00s)
+    --- PASS: TestExtendedHoursBarsDoNotChangePrices/US_stock_2026-07-01 (0.01s)
+    --- PASS: TestExtendedHoursBarsDoNotChangePrices/US_ONEQ_gap_2026-07-01 (0.00s)
+=== RUN   TestZeroVolumeBarsAreEmpty
+--- PASS: TestZeroVolumeBarsAreEmpty (0.01s)
+=== RUN   TestReviewFollowUps
+--- PASS: TestReviewFollowUps (0.00s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.086s
+FAIL
+rc=1
+
+# 판독(구현자 주석)
+# - TestDailyDefectScope: 기대대로 RED — 비보유 후보 Q 의 일봉 결함이 단계 전체를 멈춤(수리 3번 전 동작).
+# - TestWorsenedComparesWithPreviousRegime · TestPlaceBuyHoldReasons: 구현 전에도 PASS — 이 둘은 이미 있는 코드의
+#   시험 공백(생존 변이 `>`→`>=`, 미시험 분기 넷)을 메우는 시험이라 RED 가 나올 수 없음. 시험이 그 분기를 실제로 잡는다는
+#   증거는 RED 대신 변이 mx34~mx38(lot1a-mutations-output.txt)임.
+# - minute_test.go 의 진입일 청산 단언을 실제 경로(MinuteFills.Bars → exitOverBars)로 바꾼 뒤에도 PASS(EntryDayExit 삭제 전).

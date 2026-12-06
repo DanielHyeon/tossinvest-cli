@@ -43,14 +43,15 @@ func flatBar(ts, price, vol string) Bar {
 	return Bar{Timestamp: ts, Open: price, High: price, Low: price, Close: price, Volume: vol}
 }
 
-// regularLabels 는 정규장 이름표 전부(KR 09:01~15:30, US 09:31~16:00, 각 390개)를 현지 HH:MM 으로 만듦.
+// regularLabels 는 정규장 이름표 전부(KR 09:01~15:31 391개 — 15:31 은 종가 동시호가 체결 봉, US 09:31~16:00 390개)를
+// 현지 HH:MM 으로 만듦.
 func regularLabels(m Market) []string {
-	start := 9*60 + 1
+	start, n := 9*60+1, 391
 	if m == MarketUS {
-		start = 9*60 + 31
+		start, n = 9*60+31, 390
 	}
-	out := make([]string, 0, 390)
-	for i := 0; i < 390; i++ {
+	out := make([]string, 0, n)
+	for i := 0; i < n; i++ {
 		mm := start + i
 		out = append(out, fmt.Sprintf("%02d:%02d", mm/60, mm%60))
 	}
@@ -87,11 +88,11 @@ type poison struct {
 	factor    string
 }
 
-// 국내 NXT 프리(08:00~08:50)·애프터(15:40~20:00), 경계 밖 이름표 09:00·15:31, 전날 저녁,
+// 국내 NXT 프리(08:00~08:50)·애프터(15:40~20:00), 경계 밖 이름표 09:00·15:32, 전날 저녁,
 // 그리고 전날·다음날의 정규장 시각 봉(날짜 확인이 빠지면 오늘 정규장으로 섞임).
 var krPoison = []poison{
 	{"10:00", -1, "0.1"}, {"19:59", -1, "0.1"}, {"10:00", 1, "10"}, {"08:00", 0, "10"}, {"08:30", 0, "0.1"}, {"08:50", 0, "10"},
-	{"09:00", 0, "0.1"}, {"15:31", 0, "0.1"}, {"15:45", 0, "10"}, {"16:00", 0, "0.1"},
+	{"09:00", 0, "0.1"}, {"15:32", 0, "0.1"}, {"15:45", 0, "10"}, {"16:00", 0, "0.1"},
 	{"19:59", 0, "10"}, {"20:00", 0, "0.1"},
 }
 

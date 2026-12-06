@@ -95,30 +95,28 @@ func TestDailyDateUsesMarketTimezone(t *testing.T) {
 }
 
 // TestRegime199Versus200Bars 는 「그날 쓸 수 있는 봉」이 199개면 판정 불가 → 방어 + ma200_unavailable,
-// 200개면 계산됨을 고정함(design D7). 미래 봉(asOf 뒤)은 세지 않음.
+// 200개면 계산됨을 고정함(design D7). 미래 봉(asOf 뒤)은 세지 않음. 경계가 어긋나면 panic 이 아니라 단언으로 실패해야 함
+// (로트 0 리뷰 c) — 평균 함수가 봉 부족을 오류로 돌려주므로 RegimeAt 오류도 단언 문구로 보고함.
 func TestRegime199Versus200Bars(t *testing.T) {
 	bars, dates := dailySeries(t, MarketKR, "2025-01-02", seq(100, 1, 250)) // 오르는 지수 → 계산되면 공격
+	only199, dates199 := dailySeries(t, MarketKR, "2025-01-02", seq(100, 1, 199))
 	cases := []struct {
 		name string
 		bars []DailyBar
+		days []string
 		asOf string
 		want RegimeResult
 	}{
-		{"199 available (future bars present)", bars, dates[198], RegimeResult{AsOf: dates[198], Regime: RegimeDefense, Reason: ReasonMA200Unavailable, Bars: 199}},
-		{"200 available", bars, dates[199], RegimeResult{AsOf: dates[199], Regime: RegimeOffense, Bars: 200}},
-		{"201 available", bars, dates[200], RegimeResult{AsOf: dates[200], Regime: RegimeOffense, Bars: 201}},
+		{"199 available (future bars present)", bars, dates, dates[198], RegimeResult{AsOf: dates[198], Regime: RegimeDefense, Reason: ReasonMA200Unavailable, Code: ReasonMA200Unavailable, Bars: 199, LastBarDate: dates[198], CloseSource: DailyCloseSource}},
+		{"200 available", bars, dates, dates[199], RegimeResult{AsOf: dates[199], Regime: RegimeOffense, Bars: 200, LastBarDate: dates[199], CloseSource: DailyCloseSource}},
+		{"201 available", bars, dates, dates[200], RegimeResult{AsOf: dates[200], Regime: RegimeOffense, Bars: 201, LastBarDate: dates[200], CloseSource: DailyCloseSource}},
+		{"199-bar fixture", only199, dates199, dates199[198], RegimeResult{AsOf: dates199[198], Regime: RegimeDefense, Reason: ReasonMA200Unavailable, Code: ReasonMA200Unavailable, Bars: 199, LastBarDate: dates199[198], CloseSource: DailyCloseSource}},
 	}
-	only199, dates199 := dailySeries(t, MarketKR, "2025-01-02", seq(100, 1, 199))
-	cases = append(cases, struct {
-		name string
-		bars []DailyBar
-		asOf string
-		want RegimeResult
-	}{"199-bar fixture", only199, dates199[198], RegimeResult{AsOf: dates199[198], Regime: RegimeDefense, Reason: ReasonMA200Unavailable, Bars: 199}})
 	for _, c := range cases {
-		got, err := RegimeAt(MarketKR, c.bars, c.asOf)
+		got, err := RegimeAt(MarketKR, c.bars, c.asOf, c.days)
 		if err != nil {
-			t.Fatalf("%s: RegimeAt: %v", c.name, err)
+			t.Errorf("%s: RegimeAt error %q, want %+v", c.name, err, c.want)
+			continue
 		}
 		if got != c.want {
 			t.Errorf("%s: RegimeAt = %+v, want %+v", c.name, got, c.want)
@@ -126,8 +124,24 @@ func TestRegime199Versus200Bars(t *testing.T) {
 	}
 }
 
+// TestMovingAverageNeedsEnoughBars 는 평균 함수가 봉이 모자라면 slice panic 대신 오류 문구를 돌려줌을 고정함.
+func TestMovingAverageNeedsEnoughBars(t *testing.T) {
+	bars, _ := dailySeries(t, MarketKR, "2025-01-02", seq(100, 1, 199))
+	dc, err := dailyCloses(MarketKR, bars)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := mean(dc, 200); err == nil || err.Error() != "a233: average of 200 bars needs 200, have 199" {
+		t.Errorf("mean(199 bars, 200) error = %v, want %q", err, "a233: average of 200 bars needs 200, have 199")
+	}
+	if got, err := mean(dc, 199); err != nil || got.RatString() != "199" {
+		t.Errorf("mean(199 bars, 199) = %v, %v, want 199", got, err)
+	}
+}
+
 // TestRegimeRules 는 국면 규칙을 고정함: 공격(20·200일선 위)·중립(20일선 위·200일선 아래)·방어(둘 다 아래).
-// 「위」는 종가 > 이평(같으면 위가 아님). 규칙에 없는 조합(20일선 아래·200일선 위)은 방어 + 사유.
+// 「위」는 종가 > 이평(같으면 위가 아님). 규칙에 없던 조합(20일선 아래·200일선 위)은 사람 결정 5b(2026-12-07)로
+// 중립 70% — 사유 문구는 정해진 문자열, 날 수를 셀 수 있게 별도 코드.
 func TestRegimeRules(t *testing.T) {
 	cat := func(parts ...[]string) []string {
 		var out []string
@@ -147,19 +161,53 @@ func TestRegimeRules(t *testing.T) {
 		{"defense falling", seq(300, -1, 200), RegimeResult{Regime: RegimeDefense}},
 		// 종가 = 이평 이면 위가 아님 → 둘 다 아래 → 방어.
 		{"flat equals ma", repeat("100", 200), RegimeResult{Regime: RegimeDefense}},
-		// 180일 100 뒤 20일 200~181: 종가 181 < 20일선 190.5, > 200일선 109.05 — proposal 규칙에 없는 조합.
-		{"below 20 above 200", cat(repeat("100", 180), seq(200, -1, 20)), RegimeResult{Regime: RegimeDefense, Reason: ReasonRegimeRuleUndefined}},
+		// 180일 100 뒤 20일 200~181: 종가 181 < 20일선 190.5, > 200일선 109.05.
+		{"below 20 above 200", cat(repeat("100", 180), seq(200, -1, 20)), RegimeResult{Regime: RegimeNeutral, Reason: "20일선 아래·200일선 위 — 중립 70%", Code: CodeBelow20Above200}},
 	}
 	for _, c := range cases {
 		bars, dates := dailySeries(t, MarketKR, "2025-01-02", c.closes)
-		got, err := RegimeAt(MarketKR, bars, dates[len(dates)-1])
+		got, err := RegimeAt(MarketKR, bars, dates[len(dates)-1], dates)
 		if err != nil {
 			t.Fatalf("%s: RegimeAt: %v", c.name, err)
 		}
-		c.want.AsOf, c.want.Bars = dates[len(dates)-1], len(c.closes)
+		c.want.AsOf, c.want.Bars, c.want.LastBarDate, c.want.CloseSource = dates[len(dates)-1], len(c.closes), dates[len(dates)-1], DailyCloseSource
 		if got != c.want {
 			t.Errorf("%s: RegimeAt = %+v, want %+v", c.name, got, c.want)
 		}
+	}
+	if RegimeCap(RegimeOffense) != "0.9" || RegimeCap(RegimeNeutral) != "0.7" || RegimeCap(RegimeDefense) != "0.5" {
+		t.Errorf("RegimeCap = %s/%s/%s, want 0.9/0.7/0.5", RegimeCap(RegimeOffense), RegimeCap(RegimeNeutral), RegimeCap(RegimeDefense))
+	}
+}
+
+// TestRegimeStaleLastBar 는 마지막 봉이 관측일 기준 2거래일 이상 낡으면 판정 불가(방어 + 사유)임을 고정함(사람 결정 5, 로트 0 리뷰 적대 #5).
+// 1거래일 낡은 것은 판정함. 거래일 목록은 입력이고, 관측일이 목록에 없으면 거절함.
+func TestRegimeStaleLastBar(t *testing.T) {
+	bars, dates := dailySeries(t, MarketKR, "2025-01-02", seq(100, 1, 250))
+	// 거래일 목록은 봉 날짜보다 2일 더 감(마지막 두 거래일 봉이 오지 않은 상황).
+	_, days := dailySeries(t, MarketKR, "2025-01-02", seq(100, 1, 252))
+	last := dates[249]
+	cases := []struct {
+		name string
+		asOf string
+		want RegimeResult
+	}{
+		{"fresh", days[249], RegimeResult{AsOf: days[249], Regime: RegimeOffense, Bars: 250, LastBarDate: last, CloseSource: DailyCloseSource}},
+		{"1 trading day stale", days[250], RegimeResult{AsOf: days[250], Regime: RegimeOffense, Bars: 250, LastBarDate: last, CloseSource: DailyCloseSource}},
+		{"2 trading days stale", days[251], RegimeResult{AsOf: days[251], Regime: RegimeDefense, Reason: ReasonRegimeBarStale, Code: ReasonRegimeBarStale, Bars: 250, LastBarDate: last, CloseSource: DailyCloseSource}},
+	}
+	for _, c := range cases {
+		got, err := RegimeAt(MarketKR, bars, c.asOf, days)
+		if err != nil {
+			t.Errorf("%s: RegimeAt error %v", c.name, err)
+			continue
+		}
+		if got != c.want {
+			t.Errorf("%s: RegimeAt = %+v, want %+v", c.name, got, c.want)
+		}
+	}
+	if _, err := RegimeAt(MarketKR, bars, "2026-12-26", days); err == nil {
+		t.Errorf("RegimeAt accepted an as-of date missing from the trading-day list")
 	}
 }
 
@@ -174,7 +222,7 @@ func TestDailyRejectsBadInput(t *testing.T) {
 		if _, err := DailyHistory(MarketKR, bars); err == nil {
 			t.Errorf("%s: DailyHistory accepted bad input", name)
 		}
-		if _, err := RegimeAt(MarketKR, bars, "2026-12-04"); err == nil {
+		if _, err := RegimeAt(MarketKR, bars, "2026-12-04", []string{"2026-12-04"}); err == nil {
 			t.Errorf("%s: RegimeAt accepted bad input", name)
 		}
 	}
@@ -184,7 +232,7 @@ func TestDailyRejectsBadInput(t *testing.T) {
 func TestRegimeRejectsBadAsOfAndEmpty(t *testing.T) {
 	bars, _ := dailySeries(t, MarketKR, "2025-01-02", seq(100, 1, 250))
 	for _, d := range []string{"2025-9-1", "garbage"} {
-		if _, err := RegimeAt(MarketKR, bars, d); err == nil {
+		if _, err := RegimeAt(MarketKR, bars, d, []string{d}); err == nil {
 			t.Errorf("RegimeAt accepted as-of %q", d)
 		}
 	}

@@ -1,0 +1,198 @@
+package main
+
+import (
+	"fmt"
+	"math/big"
+	"regexp"
+	"sort"
+	"time"
+)
+
+// rules.go 는 일봉 이력과 이평·주봉·월봉·52주 고가 계산임. 레인 A·B 규칙과 (다음 로트의) 백테스트가 같은 함수를 씀.
+
+// dayBar 는 종목 일봉 하나를 해석한 값임.
+type dayBar struct {
+	date                        string
+	open, high, low, close, vol *big.Rat
+	rawClose                    string
+}
+
+// 규칙 상수(design D5·D6, proposal 레인 A·B). 사람이 바꿀 수 있게 한곳에 모음.
+const (
+	bars52Weeks   = 250 // 「52주」 = 최근 250 거래일 봉(달력 날짜 대신 거래일 수로 — 휴장 수에 따라 흔들리지 않게 함)
+	priorHighBars = 60  // 레인 A 저항 「전고점」 = D 전 60 거래일 고가 최댓값
+	avgVolumeBars = 20  // 거래량 20일 평균(D 제외 직전 20봉)
+)
+
+// parseSeries 는 종목 일봉을 시장 현지 날짜 오름차순으로 해석함. 시가·고가·저가·종가·거래량 중 하나라도 없으면 거절함.
+func parseSeries(m Market, bars []DailyBar) ([]dayBar, error) {
+	mi, ok := markets[m]
+	if !ok {
+		return nil, fmt.Errorf("a233: unknown market %q", m)
+	}
+	out := make([]dayBar, 0, len(bars))
+	for _, b := range bars {
+		date, err := dailyDate(mi, b.Timestamp)
+		if err != nil {
+			return nil, err
+		}
+		d := dayBar{date: date, rawClose: b.Close}
+		for _, f := range []struct {
+			name string
+			v    string
+			dst  **big.Rat
+		}{{"daily open", b.Open, &d.open}, {"daily high", b.High, &d.high}, {"daily low", b.Low, &d.low}, {"daily close", b.Close, &d.close}} {
+			if *f.dst, err = parsePrice(f.name, f.v); err != nil {
+				return nil, err
+			}
+		}
+		if d.vol, err = parseDecimal("daily volume", b.Volume); err != nil {
+			return nil, err
+		}
+		out = append(out, d)
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].date < out[j].date })
+	for i := 1; i < len(out); i++ {
+		if out[i].date == out[i-1].date {
+			return nil, fmt.Errorf("a233: duplicate daily bar date %s", out[i].date)
+		}
+	}
+	return out, nil
+}
+
+// upTo 는 date 이하 봉만 남김(룩어헤드 방지). before 는 date 미만.
+func upTo(s []dayBar, date string) []dayBar {
+	return s[:sort.Search(len(s), func(i int) bool { return s[i].date > date })]
+}
+
+func before(s []dayBar, date string) []dayBar {
+	return s[:sort.Search(len(s), func(i int) bool { return s[i].date >= date })]
+}
+
+// meanOf 는 마지막 n 개 값의 평균임. 모자라면 오류(0 으로 채우지 않음).
+func meanOf(vals []*big.Rat, n int) (*big.Rat, error) {
+	if n <= 0 || n > len(vals) {
+		return nil, fmt.Errorf("a233: average of %d bars needs %d, have %d", n, n, len(vals))
+	}
+	sum := new(big.Rat)
+	for _, v := range vals[len(vals)-n:] {
+		sum.Add(sum, v)
+	}
+	return sum.Quo(sum, big.NewRat(int64(n), 1)), nil
+}
+
+func closes(s []dayBar) []*big.Rat {
+	out := make([]*big.Rat, len(s))
+	for i, b := range s {
+		out[i] = b.close
+	}
+	return out
+}
+
+// maClose 는 n 일 종가 이평임.
+func maClose(s []dayBar, n int) (*big.Rat, error) { return meanOf(closes(s), n) }
+
+// avgVolume 은 마지막 봉(D)을 뺀 직전 n 봉의 평균 거래량임.
+func avgVolume(s []dayBar, n int) (*big.Rat, error) {
+	if len(s) == 0 {
+		return nil, fmt.Errorf("a233: no bars for average volume")
+	}
+	vols := make([]*big.Rat, 0, len(s)-1)
+	for _, b := range s[:len(s)-1] {
+		vols = append(vols, b.vol)
+	}
+	return meanOf(vols, n)
+}
+
+// period 는 주봉·월봉 하나임(고가 = 기간 최고, 저가 = 기간 최저, 종가 = 기간 마지막 종가). 진행 중인 기간도 포함함.
+type period struct {
+	key              string
+	high, low, close *big.Rat
+}
+
+func group(s []dayBar, key func(string) string) []period {
+	var out []period
+	for _, b := range s {
+		k := key(b.date)
+		if n := len(out); n > 0 && out[n-1].key == k {
+			p := &out[n-1]
+			if b.high.Cmp(p.high) > 0 {
+				p.high = b.high
+			}
+			if b.low.Cmp(p.low) < 0 {
+				p.low = b.low
+			}
+			p.close = b.close
+			continue
+		}
+		out = append(out, period{key: k, high: b.high, low: b.low, close: b.close})
+	}
+	return out
+}
+
+// isoWeek 는 날짜의 ISO 주 키("2026-W49")임. 날짜 형식은 해석 단계에서 이미 확인됨.
+func isoWeek(date string) string {
+	t, err := time.Parse("2006-01-02", date)
+	if err != nil {
+		return ""
+	}
+	y, w := t.ISOWeek()
+	return fmt.Sprintf("%04d-W%02d", y, w)
+}
+
+func weeks(s []dayBar) []period  { return group(s, isoWeek) }
+func months(s []dayBar) []period { return group(s, func(d string) string { return d[:7] }) }
+
+func periodCloses(p []period) []*big.Rat {
+	out := make([]*big.Rat, len(p))
+	for i, x := range p {
+		out[i] = x.close
+	}
+	return out
+}
+
+// high52 는 최근 250 거래일 고가 최댓값임. 봉이 모자라면 오류.
+func high52(s []dayBar) (*big.Rat, error) {
+	if len(s) < bars52Weeks {
+		return nil, fmt.Errorf("a233: 52-week high needs %d bars, have %d", bars52Weeks, len(s))
+	}
+	return maxHigh(s[len(s)-bars52Weeks:]), nil
+}
+
+func maxHigh(s []dayBar) *big.Rat {
+	h := s[0].high
+	for _, b := range s[1:] {
+		if b.high.Cmp(h) > 0 {
+			h = b.high
+		}
+	}
+	return h
+}
+
+// signedDecimal 은 음수를 허용하는 10진 표기임(상승여력 입력 전용).
+var signedDecimal = regexp.MustCompile(`^-?[0-9]+(\.[0-9]+)?$`)
+
+func parseSigned(field, v string) (*big.Rat, error) {
+	if !signedDecimal.MatchString(v) {
+		return nil, fmt.Errorf("a233: bad %s decimal %q", field, v)
+	}
+	r, ok := new(big.Rat).SetString(v)
+	if !ok {
+		return nil, fmt.Errorf("a233: bad %s decimal %q", field, v)
+	}
+	return r, nil
+}
+
+// ratio 는 10진 비율 상수를 Rat 으로 만듦(코드 안 상수 전용 — 잘못되면 빌드 결함이라 panic).
+func ratio(v string) *big.Rat {
+	r, ok := new(big.Rat).SetString(v)
+	if !ok {
+		panic("a233: bad ratio constant " + v)
+	}
+	return r
+}
+
+func mul(a, b *big.Rat) *big.Rat { return new(big.Rat).Mul(a, b) }
+func sub(a, b *big.Rat) *big.Rat { return new(big.Rat).Sub(a, b) }
+func add(a, b *big.Rat) *big.Rat { return new(big.Rat).Add(a, b) }
+func quo(a, b *big.Rat) *big.Rat { return new(big.Rat).Quo(a, b) }

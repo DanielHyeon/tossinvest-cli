@@ -1,0 +1,36 @@
+# a233 로트 1a RED — 달력 입력·KR 15:31(사람 결정 3a)·국면(낡은 봉·중립 조합·평균 오류·종가 출처 표지)
+# HEAD: 0cb00e80f (미커밋 작업 트리)  시각: 2026-12-07T05:38:18+09:00
+# 명령: rtk proxy go test -count=1 ./tools/a233-lane-paper-compare/... -run 'Session|Regular|Regime|MovingAverage|ExtendedHours|ZeroVolume|DailyHistory'
+# 코드: calendar.go 는 서명 리팩터만(KR 동시호가 이름표 0분), regime.go 는 컴파일용 스텁
+--- FAIL: TestRegime199Versus200Bars (0.00s)
+    regime_test.go:122: 199 available (future bars present): RegimeAt = {AsOf:2025-10-07 Regime:defense Reason:ma200_unavailable Code: Bars:199 LastBarDate: CloseSource:}, want {AsOf:2025-10-07 Regime:defense Reason:ma200_unavailable Code:ma200_unavailable Bars:199 LastBarDate:2025-10-07 CloseSource:stub}
+    regime_test.go:122: 200 available: RegimeAt = {AsOf:2025-10-08 Regime:offense Reason: Code: Bars:200 LastBarDate: CloseSource:}, want {AsOf:2025-10-08 Regime:offense Reason: Code: Bars:200 LastBarDate:2025-10-08 CloseSource:stub}
+    regime_test.go:122: 201 available: RegimeAt = {AsOf:2025-10-09 Regime:offense Reason: Code: Bars:201 LastBarDate: CloseSource:}, want {AsOf:2025-10-09 Regime:offense Reason: Code: Bars:201 LastBarDate:2025-10-09 CloseSource:stub}
+    regime_test.go:122: 199-bar fixture: RegimeAt = {AsOf:2025-10-07 Regime:defense Reason:ma200_unavailable Code: Bars:199 LastBarDate: CloseSource:}, want {AsOf:2025-10-07 Regime:defense Reason:ma200_unavailable Code:ma200_unavailable Bars:199 LastBarDate:2025-10-07 CloseSource:stub}
+--- FAIL: TestMovingAverageNeedsEnoughBars (0.00s)
+    regime_test.go:135: mean(199 bars, 200) error = a233: not implemented, want "a233: average of 200 bars needs 200, have 199"
+--- FAIL: TestRegimeRules (0.00s)
+    regime_test.go:175: offense rising: RegimeAt = {AsOf:2025-10-08 Regime:offense Reason: Code: Bars:200 LastBarDate: CloseSource:}, want {AsOf:2025-10-08 Regime:offense Reason: Code: Bars:200 LastBarDate:2025-10-08 CloseSource:stub}
+    regime_test.go:175: neutral: RegimeAt = {AsOf:2025-10-08 Regime:neutral Reason: Code: Bars:200 LastBarDate: CloseSource:}, want {AsOf:2025-10-08 Regime:neutral Reason: Code: Bars:200 LastBarDate:2025-10-08 CloseSource:stub}
+    regime_test.go:175: defense falling: RegimeAt = {AsOf:2025-10-08 Regime:defense Reason: Code: Bars:200 LastBarDate: CloseSource:}, want {AsOf:2025-10-08 Regime:defense Reason: Code: Bars:200 LastBarDate:2025-10-08 CloseSource:stub}
+    regime_test.go:175: flat equals ma: RegimeAt = {AsOf:2025-10-08 Regime:defense Reason: Code: Bars:200 LastBarDate: CloseSource:}, want {AsOf:2025-10-08 Regime:defense Reason: Code: Bars:200 LastBarDate:2025-10-08 CloseSource:stub}
+    regime_test.go:175: below 20 above 200: RegimeAt = {AsOf:2025-10-08 Regime:defense Reason:regime_rule_undefined Code: Bars:200 LastBarDate: CloseSource:}, want {AsOf:2025-10-08 Regime:neutral Reason:20일선 아래·200일선 위 — 중립 70% Code:below20_above200 Bars:200 LastBarDate:2025-10-08 CloseSource:stub}
+    regime_test.go:179: RegimeCap = //, want 0.9/0.7/0.5
+--- FAIL: TestRegimeStaleLastBar (0.00s)
+    regime_test.go:206: fresh: RegimeAt = {AsOf:2025-12-17 Regime:offense Reason: Code: Bars:250 LastBarDate: CloseSource:}, want {AsOf:2025-12-17 Regime:offense Reason: Code: Bars:250 LastBarDate:2025-12-17 CloseSource:stub}
+    regime_test.go:206: 1 trading day stale: RegimeAt = {AsOf:2025-12-18 Regime:offense Reason: Code: Bars:250 LastBarDate: CloseSource:}, want {AsOf:2025-12-18 Regime:offense Reason: Code: Bars:250 LastBarDate:2025-12-17 CloseSource:stub}
+    regime_test.go:206: 2 trading days stale: RegimeAt = {AsOf:2025-12-19 Regime:offense Reason: Code: Bars:250 LastBarDate: CloseSource:}, want {AsOf:2025-12-19 Regime:defense Reason:regime_bar_stale Code:regime_bar_stale Bars:250 LastBarDate:2025-12-17 CloseSource:stub}
+    regime_test.go:210: RegimeAt accepted an as-of date missing from the trading-day list
+--- FAIL: TestRegularSessionBoundaryTable (0.00s)
+    session_test.go:57: KR 15:31 in: IsRegularLabel(KR, 2026-12-04, 2026-12-04T15:31:00.000+09:00) = false, want true
+--- FAIL: TestRegularBarsOnMeasuredKREdges (0.00s)
+    session_test.go:89: regular labels (ascending)
+         got 09:01 09:02 09:03 09:04 09:05 15:16 15:17 15:18 15:19 15:20 15:21 15:22 15:23 15:24 15:25 15:26 15:27 15:28 15:29 15:30
+        want 09:01 09:02 09:03 09:04 09:05 15:16 15:17 15:18 15:19 15:20 15:21 15:22 15:23 15:24 15:25 15:26 15:27 15:28 15:29 15:30 15:31
+--- FAIL: TestSessionCalendarInput (0.00s)
+    session_test.go:141: KR late close 16:31 in: IsRegularLabel = false, want true
+    session_test.go:141: KR early close 13:00+1 in: IsRegularLabel = false, want true
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.061s
+FAIL
+rc=1

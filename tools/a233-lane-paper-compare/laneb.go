@@ -1,0 +1,259 @@
+package main
+
+import (
+	"math/big"
+	"sort"
+	"time"
+)
+
+// laneb.go 는 레인 B(가치 공식)의 가격 규칙임(proposal 「레인 B 규칙」, design D6, tasks 3.5). KR 전용.
+// 적정가·상승여력·재무 필터·논리 손절은 입력(CandidateB)이고, 여기서는 차트 조건·레그·물타기·재진입을 계산함.
+
+var (
+	laneBBuy        = ratio("0.5")  // 상승여력 50% 이상만 매수
+	laneBReady      = ratio("0.3")  // 30~50% 는 「준비」 기록만
+	legDiscount     = ratio("0.98") // 정규 레그 지정가 = 관측 종가 × 0.98
+	legBudget       = ratio("0.1")  // 정규 레그 하나 = 총자산 10%(3레그 합 30%)
+	legCapRatio     = ratio("0.3")  // 정규 레그 합계(종목 평가액) 30% 이하
+	maxLegs         = 3
+	avgTrigger      = ratio("0.98") // 직전 매수 체결가 대비 종가 -2% 이하면 물타기 발동
+	avgPrice        = ratio("0.99") // 물타기 지정가 = 종가 × 0.99
+	avgPriceDefense = ratio("0.98") // 국면 방어면 × 0.98
+	avgQtyGrowth    = ratio("1.03") // 수량 = 직전 차수 × 1.03 올림
+	chartRatioLow   = ratio("2")    // 1~2년 주봉 최고 ÷ 최저 2~3배
+	chartRatioHigh  = ratio("3")
+	sidewaysMax     = ratio("0.25") // 26주 주봉 종가 범위 ≤ 25%
+	chartMinWeeks   = 52            // 「1~2년」: 최소 52주, 최대 104주
+	chartMaxWeeks   = 104
+	sidewaysWeeks   = 26
+	reentryDays     = 14 // 손절 2주 뒤(달력 일)
+)
+
+// laneBChart 는 차트 조건(모두 참이어야 매수)이고 실패 사유를 돌려줌. s 는 D 이하 봉.
+func laneBChart(s []dayBar) string {
+	w := weeks(s)
+	if len(w) < chartMinWeeks {
+		return "history_short"
+	}
+	span := w[max(0, len(w)-chartMaxWeeks):]
+	hi, lo := span[0].high, span[0].low
+	for _, p := range span[1:] {
+		if p.high.Cmp(hi) > 0 {
+			hi = p.high
+		}
+		if p.low.Cmp(lo) < 0 {
+			lo = p.low
+		}
+	}
+	if lo.Sign() == 0 {
+		return "chart_range_ratio"
+	}
+	if r := quo(hi, lo); r.Cmp(chartRatioLow) < 0 || r.Cmp(chartRatioHigh) > 0 {
+		return "chart_range_ratio"
+	}
+	recent := w[len(w)-sidewaysWeeks:]
+	cmax, cmin := recent[0].close, recent[0].close
+	for _, p := range recent[1:] {
+		if p.close.Cmp(cmax) > 0 {
+			cmax = p.close
+		}
+		if p.close.Cmp(cmin) < 0 {
+			cmin = p.close
+		}
+	}
+	if quo(sub(cmax, cmin), cmin).Cmp(sidewaysMax) > 0 {
+		return "chart_not_sideways"
+	}
+	if s[len(s)-1].close.Cmp(quo(add(cmax, cmin), ratio("2"))) > 0 {
+		return "chart_above_mid"
+	}
+	return ""
+}
+
+// weeklyBottom 은 재진입의 주봉 바닥 확인임: 최근 2주 주봉 저가가 그 앞 4주 최저가 이상.
+func weeklyBottom(s []dayBar) bool {
+	w := weeks(s)
+	if len(w) < 6 {
+		return false
+	}
+	prior := w[len(w)-6]
+	low := prior.low
+	for _, p := range w[len(w)-5 : len(w)-2] {
+		if p.low.Cmp(low) < 0 {
+			low = p.low
+		}
+	}
+	for _, p := range w[len(w)-2:] {
+		if p.low.Cmp(low) < 0 {
+			return false
+		}
+	}
+	return true
+}
+
+// evalLaneB 는 레인 B 후보 전부의 그날 판정임(입력만 씀 — B 와 B-noavg 가 같은 값을 받음).
+func evalLaneB(c *dayCtx) []CandidateSignal {
+	out := make([]CandidateSignal, 0, len(c.in.CandidatesB))
+	for _, cand := range c.in.CandidatesB {
+		sig := CandidateSignal{Lane: "B", Symbol: cand.Symbol, CloseSource: DailyCloseSource}
+		sig.Reason = laneBCheck(c, cand, &sig)
+		sig.Pass = sig.Reason == ""
+		out = append(out, sig)
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].Symbol < out[j].Symbol })
+	return out
+}
+
+func laneBCheck(c *dayCtx, cand CandidateB, sig *CandidateSignal) string {
+	if cand.Sector == nil || cand.MarketCap == nil || cand.Upside == nil || cand.FilterPass == nil || cand.LogicStop == nil {
+		return "input_missing"
+	}
+	mcap, err := parseDecimal("market cap", *cand.MarketCap)
+	if err != nil {
+		return "input_invalid"
+	}
+	up, err := parseSigned("upside", *cand.Upside)
+	if err != nil {
+		return "input_invalid"
+	}
+	sig.mcap, sig.upside, sig.sector, sig.Upside = mcap, up, *cand.Sector, *cand.Upside
+	switch {
+	case *cand.LogicStop != "":
+		return "logic_stop"
+	case !*cand.FilterPass:
+		return "filter_failed"
+	case up.Cmp(laneBBuy) < 0:
+		sig.Ready = up.Cmp(laneBReady) >= 0
+		return "upside_below_50"
+	}
+	s, why := c.seriesAt(cand.Symbol)
+	if why != "" {
+		return why
+	}
+	return laneBChart(s)
+}
+
+// laneBSignals 는 계좌 B·B-noavg 의 D 마감 신호 → D+1 주문임: 논리 손절 정리, 물타기(B 만), 정규 레그 2·3, 신규 레그 1(하루 2건).
+// 두 계좌는 같은 sigs·입력을 받고 물타기 단계에서만 갈림.
+func (a *Account) laneBSignals(c *dayCtx, sigs []CandidateSignal, log *DayLog) error {
+	m := c.in.Market
+	b, ok := a.book(m, c.marks)
+	if !ok {
+		log.event(a, m, "", EventSignalUnavailable, "equity_unavailable", "")
+		return nil
+	}
+	pass := map[string]bool{}
+	for _, sig := range sigs {
+		pass[sig.Symbol] = sig.Pass
+	}
+	inputs := map[string]CandidateB{}
+	for _, cand := range c.in.CandidatesB {
+		inputs[cand.Symbol] = cand
+	}
+	sells := a.takeSells(m)
+	var buys []Order
+	for _, p := range a.Positions {
+		if p.Market != m {
+			continue
+		}
+		cand := inputs[p.Symbol]
+		if cand.LogicStop != nil && *cand.LogicStop != "" {
+			mergeSell(sells, m, p.Symbol, mustRat(p.Qty), "logic_stop:"+*cand.LogicStop, c.in.Date)
+			continue
+		}
+		s, why := c.seriesAt(p.Symbol)
+		if why != "" {
+			log.event(a, m, p.Symbol, EventSignalUnavailable, why, "")
+			continue
+		}
+		closeD := s[len(s)-1].close
+		if closeD.Cmp(mul(mustRat(p.LastBuyPrice), avgTrigger)) <= 0 {
+			if o, ok := a.averaging(c, p, closeD, log); ok {
+				buys = append(buys, o)
+			}
+			continue
+		}
+		if p.Legs < maxLegs && isoWeek(c.in.Date) > isoWeek(p.LastLegDate) && closeD.Cmp(mustRat(p.LastLegPrice)) >= 0 && pass[p.Symbol] {
+			buys = append(buys, Order{Market: m, Symbol: p.Symbol, Sector: p.Sector, Side: SideBuy, Kind: OrderLimit,
+				Budget: fmtMoney(m, floorTo(mul(legBudget, b.equity), moneyUnit[m])), Limit: fmtPrice(m, floorTo(mul(closeD, legDiscount), priceUnit[m])),
+				Leg: p.Legs + 1, SignalDate: c.in.Date})
+		}
+	}
+	newCount := 0
+	for _, sig := range sortedB(sigs) {
+		if _, held := a.position(m, sig.Symbol); held || !sig.Pass {
+			continue
+		}
+		if c.worsened {
+			log.event(a, m, sig.Symbol, EventNotHeld, "regime_worsened", "")
+			continue
+		}
+		if st, ok := a.stopRecord(m, sig.Symbol); ok {
+			s, _ := c.seriesAt(sig.Symbol)
+			if !daysAfter(st.Date, c.in.Date, reentryDays) || !weeklyBottom(s) {
+				log.event(a, m, sig.Symbol, EventNotHeld, "reentry_wait", "")
+				continue
+			}
+		}
+		if newCount == newBuysPerDay {
+			log.event(a, m, sig.Symbol, EventNotHeld, "daily_new_buy_limit", "")
+			continue
+		}
+		newCount++
+		closeD := c.closeD[sig.Symbol]
+		buys = append(buys, Order{Market: m, Symbol: sig.Symbol, Sector: sig.sector, Side: SideBuy, Kind: OrderLimit,
+			Budget: fmtMoney(m, floorTo(mul(legBudget, b.equity), moneyUnit[m])), Limit: fmtPrice(m, floorTo(mul(closeD, legDiscount), priceUnit[m])),
+			New: true, Leg: 1, SignalDate: c.in.Date})
+	}
+	a.Orders = append(append(a.Orders, sortedSells(sells)...), buys...)
+	return nil
+}
+
+// averaging 은 물타기 주문을 만듦(B 만). 3차를 마쳤으면 averaging_exhausted, 논리 손절 판정 불가면 금지.
+// B-noavg 는 이 단계를 건너뜀(기록도 남기지 않음 — 두 계좌의 차이가 물타기 규칙의 효과만 되게 함).
+func (a *Account) averaging(c *dayCtx, p Position, closeD *big.Rat, log *DayLog) (Order, bool) {
+	if a.ID != AccountB {
+		return Order{}, false
+	}
+	m := c.in.Market
+	switch cand := c.candB(p.Symbol); {
+	case p.Tranches >= maxAveraging:
+		log.event(a, m, p.Symbol, EventAveragingExhausted, "", "")
+		return Order{}, false
+	case cand.LogicStop == nil:
+		log.event(a, m, p.Symbol, EventAveragingBlocked, "logic_stop_unknown", "")
+		return Order{}, false
+	}
+	disc := avgPrice
+	if c.regime.Regime == RegimeDefense {
+		disc = avgPriceDefense
+	}
+	return Order{Market: m, Symbol: p.Symbol, Sector: p.Sector, Side: SideBuy, Kind: OrderLimit,
+		Qty:   fmtQty(m, ceilTo(mul(mustRat(p.LastBuyQty), avgQtyGrowth), qtyUnit[m])),
+		Limit: fmtPrice(m, floorTo(mul(closeD, disc), priceUnit[m])), AveragingTranche: p.Tranches + 1, SignalDate: c.in.Date}, true
+}
+
+// sortedB 는 하루 2건 우선순위: 상승여력 내림차순 → 시가총액 내림차순 → 종목 코드(결정적).
+func sortedB(sigs []CandidateSignal) []CandidateSignal {
+	out := append([]CandidateSignal(nil), sigs...)
+	sort.SliceStable(out, func(i, j int) bool {
+		if !out[i].Pass || !out[j].Pass {
+			return out[i].Pass && !out[j].Pass
+		}
+		if c := out[i].upside.Cmp(out[j].upside); c != 0 {
+			return c > 0
+		}
+		if c := out[i].mcap.Cmp(out[j].mcap); c != 0 {
+			return c > 0
+		}
+		return out[i].Symbol < out[j].Symbol
+	})
+	return out
+}
+
+// daysAfter 는 to 가 from 보다 n 달력 일 이상 뒤인지 봄.
+func daysAfter(from, to string, n int) bool {
+	f, err1 := time.Parse("2006-01-02", from)
+	t, err2 := time.Parse("2006-01-02", to)
+	return err1 == nil && err2 == nil && !t.Before(f.AddDate(0, 0, n))
+}
