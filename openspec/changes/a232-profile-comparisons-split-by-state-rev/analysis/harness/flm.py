@@ -40,13 +40,14 @@ PLAN = {"pre": "design D1 · D2: 짝 열쇠는 그대로 두고, 짝이 된 묶�
                "행 계수 · 관측 실패 · invalid 계수 루프 무편집.",
         "post": "2.2: paired 루프(L51-69)의 paired · delta · nJ2 · crossings 누적을 `byRev.add(current, initial)`(새 파일 "
                 "`a232_state_rev_split.go` 의 `pairedByStateRev`)로 바꾸고, 머리 줄의 paired 와 J2 줄을 `byRev.single()` · "
-                "`writePairedByStateRev` 로 냄. 판본 하나 이하면 형식 문자열 · 숫자 그대로. duplicate · unpaired 분기 · 행 계수 · 관측 실패 루프 무편집."}
+                "`writePairedByStateRev` 로 냄. 묶음 열쇠는 (current, initial) state_rev 짝(적대 리뷰 1차 F1 — 새 파일만 바뀜, 이 함수 무편집). "
+                "판본 짝 하나 이하면 형식 문자열 · 숫자 그대로. duplicate · unpaired 분기 · 행 계수 · 관측 실패 루프 무편집."}
 INPUTS = [("`c.Judgments`", "판단 행(InputProfile current · initial · 빈 값)", "readLedger → verifyComparisonStates(digest 불일치면 StateDigest 비움)",
            "프로필 밖 행은 짝 루프에서 continue, 잘못된 행은 invalid++"),
           ("`row.StateRev`", "current: 프로브 stateRev(a128-s3 · 재빌드 뒤 a128-s5) · 옛 행 빈 값 / initial: `initial-fields-v1`",
-           "collect.go L562 · L566", "짝 열쇠에 없음 — 묶음 열쇠(post)"),
+           "collect.go L562 · L566", "짝 열쇠에 없음 — (current, initial) 짝이 묶음 열쇠(post)"),
           ("`c.Labels` · `c.Gaps`", "라벨 · 수집 실패 행", "readLedger", "—")]
-INVARIANT = ("불변식: 짝 판정(열쇠 · 정확히 한 쌍)은 판본과 무관함. paired 묶음의 current StateRev 가 하나 이하이면 출력 바이트가 편집 전과 같음"
+INVARIANT = ("불변식: 짝 판정(열쇠 · 정확히 한 쌍)은 판본과 무관함. paired 묶음의 (current, initial) StateRev 짝이 하나 이하이면 출력 바이트가 편집 전과 같음"
              "(실 compare 원장 sha 대조 — analysis/harness/invariance.py). 둘 이상이면 paired · J2 수치를 판본마다 따로만 냄(합계 줄 없음).")
 SAFETY = ("- Safe edit boundary: paired 누적과 그 출력 두 줄만. 짝 열쇠 · duplicate/unpaired 분기 · 행 계수 · 관측 실패 무편집.\n"
           "- High-risk impact: no — 오프라인 측정 도구의 보고서 출력(주문 · 엔진 · internal/ 무관).")
@@ -96,7 +97,8 @@ def coverage(scratch: Path, mode: str) -> None:
         taken, reached = [], []
         for key, blocks in hits.items():
             mine = [x for x in blocks if x[0] == FILE]
-            # else 몸통 블록은 `{` 자리(AST else 좌표 - 1 열)에서 시작함 — a226 판은 `> col` 만 봐서 else 를 「본문 미실행」 으로 적었음
+            # AST else 좌표는 `{` 의 열이고, 커버 블록은 그보다 한 열 앞(`{` 앞 공백, 예 `\t\t} else {` 에서 AST 45:10 · 블록 45.9)에서
+            # 시작함 — a226 판은 `> col` 만 봐서 else 를 「본문 미실행」 으로 적었음
             lo = col - 1 if b["kind"] == "else" else col + 1
             if any((x[1] == line and x[2] >= lo) or (brace > line and x[1] == brace) for x in mine):
                 taken.append(key)

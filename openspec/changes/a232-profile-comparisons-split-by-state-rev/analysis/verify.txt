@@ -1,6 +1,6 @@
-# a232 2.5 검증 2026-12-05T22:17:41Z HEAD 3dc8ad3b2
+# a232 2.5 검증(적대 리뷰 1차 반영 뒤) 2026-12-05T22:36:02Z HEAD 6381a3231 + 작업 트리
 $ go test ./tools/a128-jev-shadow-probe/... -count=1
-ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a128-jev-shadow-probe	4.199s
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a128-jev-shadow-probe	4.136s
 rc=0
 $ go vet ./tools/a128-jev-shadow-probe/...
 rc=0
@@ -10,7 +10,7 @@ $ python3 -I -B prereg_eval.py --self-test
 self-test OK
 rc=0
 $ python3 -B -m unittest discover -s tools/a128-jev-shadow-probe -p test_*.py
-Ran 6 tests in 0.006s
+Ran 8 tests in 0.007s
 
 OK
 rc=0

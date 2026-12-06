@@ -32,28 +32,50 @@ PY_COPY = [PE, f"{PKG}/test_profile_eval.py", f"{PKG}/test_profile_eval_state_re
 # (이름, 종류, 파일, 앵커, 바꿀 글, 기대 실패 문구)
 MUTANTS = [
     ("G1 묶음 열쇠 제거(판본 무시)", "go", GO_SPLIT,
-     "\ts := m[current.StateRev]\n\tif s == nil {\n\t\ts = &pairedStats{}\n\t\tm[current.StateRev] = s",
-     "\ts := m[\"\"]\n\tif s == nil {\n\t\ts = &pairedStats{}\n\t\tm[\"\"] = s",
+     "\tkey := revPair{current.StateRev, initial.StateRev}\n", "\tkey := revPair{}\n",
      "--- FAIL: TestA232ProfileComparisonSplitsByStateRev"),
+    ("G1b 묶음 열쇠에서 initial 판본 제거(F1)", "go", GO_SPLIT,
+     "\tkey := revPair{current.StateRev, initial.StateRev}\n", "\tkey := revPair{current.StateRev, \"\"}\n",
+     "--- FAIL: TestA232ProfileComparisonSplitsByInitialStateRev"),
     ("G2 단일 판본 분기 제거(늘 블록)", "go", GO_REPORT,
      "\ttotal, single := byRev.single()\n", "\ttotal, single := byRev.single()\n\tsingle = false\n",
      "--- FAIL: TestA232SingleStateRevOutputIsUnchanged"),
-    ("G3 판본 둘 이상에서도 단일 취급(합계로 되돌림 시도)", "go", f"{PKG}/a232_state_rev_split.go",
+    ("G3 판본 둘 이상에서도 단일 취급(합계로 되돌림 시도)", "go", GO_SPLIT,
      "\tif len(m) > 1 {\n\t\treturn pairedStats{}, false\n\t}", "\tif len(m) > 99 {\n\t\treturn pairedStats{}, false\n\t}",
      "--- FAIL: TestA232ProfileComparisonSplitsByStateRev"),
+    ("G4 블록 정렬 제거(G-a, 맵 순서)", "go", GO_SPLIT,
+     "\tsort.Slice(revs, func(i, j int) bool {", "\tsort.Slice(revs[:0], func(i, j int) bool {",
+     "--- FAIL: TestA232ProfileComparisonSplitsBy"),
+    ("G5 짝 0 에서 single false(G-b)", "go", GO_SPLIT,
+     "\treturn pairedStats{}, true\n}", "\treturn pairedStats{}, false\n}",
+     "--- FAIL: TestA232ZeroPairOutputIsUnchanged"),
     ("P1 묶음 열쇠 제거(판본 무시)", "py-pe", PE,
-     'by_rev[a.get("state_rev") or ""]', 'by_rev[""]',
+     'by_rev[(a.get("state_rev") or "", b.get("state_rev") or "")]', 'by_rev[("", "")]',
      "FAIL: test_two_state_revs_are_reported_apart_without_a_total"),
+    ("P1b 묶음 열쇠에서 initial 판본 제거(F1)", "py-pe", PE,
+     'by_rev[(a.get("state_rev") or "", b.get("state_rev") or "")]', 'by_rev[(a.get("state_rev") or "", "")]',
+     "FAIL: test_initial_state_revs_are_reported_apart"),
     ("P2 단일 판본 분기 제거(늘 블록)", "py-pe", PE,
      "    if len(by_rev) <= 1:\n", "    if False:\n",
      "FAIL: test_single_state_rev_result_is_unchanged"),
+    ("P3 블록 정렬 제거(G-c)", "py-pe", PE,
+     "for rev, stockdays in sorted(by_rev.items())}}", "for rev, stockdays in by_rev.items()}}",
+     "FAIL: test_blocks_are_sorted_whatever_the_insertion_order"),
     ("R1 legacy 가드 제거", "py-pr", PR,
      "    legacy_rev_guard(LEDGER, seen)\n", "    pass\n",
      "l_legacy_unknown_state_rev_stops_every_command: AssertionError"),
     ("R2 알려진 판본 집합에 a128-s5 추가", "py-pr", PR,
      'LEGACY_KNOWN_REVS = frozenset({None, "a128-s2", "a128-s3"})', 'LEGACY_KNOWN_REVS = frozenset({None, "a128-s2", "a128-s3", "a128-s5"})',
      "l_legacy_unknown_state_rev_stops_every_command: AssertionError"),
+    ("R3 알려진 판본 집합에 \"\" 추가(G-d)", "py-pr", PR,
+     'LEGACY_KNOWN_REVS = frozenset({None, "a128-s2", "a128-s3"})', 'LEGACY_KNOWN_REVS = frozenset({None, "a128-s2", "a128-s3", ""})',
+     "l_legacy_unknown_state_rev_stops_every_command: AssertionError"),
+    ("R4 알려진 판본 집합에 a128-s4 추가(G-d)", "py-pr", PR,
+     'LEGACY_KNOWN_REVS = frozenset({None, "a128-s2", "a128-s3"})', 'LEGACY_KNOWN_REVS = frozenset({None, "a128-s2", "a128-s3", "a128-s4"})',
+     "l_legacy_unknown_state_rev_stops_every_command: AssertionError"),
 ]
+# G4 는 맵 순서에 기대는 변이라 여러 번 돌려 매번 잡히는지 봄(적대 리뷰 1차 G-a — 앞 판 시험은 4 번에 1 번꼴로 살아남음)
+REPEAT = {"G4 블록 정렬 제거(G-a, 맵 순서)": 5}
 
 
 def sha(p):
@@ -111,12 +133,13 @@ def main():
             src = (ROOT / rel).read_text(encoding="utf-8")
             n = src.count(old)
             assert n == 1, f"{name}: 앵커가 {n}번"
-            rc, out = run(kind, tmp, rel, src.replace(old, new))
-            verdict = "SURVIVED" if rc == 0 else ("CAUGHT" if want in out else "ERROR")
-            ok &= verdict == "CAUGHT"
-            print(f"{name}: rc={rc} {verdict} (기대 문구 {want!r})")
-            if verdict != "CAUGHT":
-                print(out[-2000:])
+            for attempt in range(REPEAT.get(name, 1)):
+                rc, out = run(kind, tmp, rel, src.replace(old, new))
+                verdict = "SURVIVED" if rc == 0 else ("CAUGHT" if want in out else "ERROR")
+                ok &= verdict == "CAUGHT"
+                print(f"{name}{f' #{attempt + 1}' if REPEAT.get(name, 1) > 1 else ''}: rc={rc} {verdict} (기대 문구 {want!r})")
+                if verdict != "CAUGHT":
+                    print(out[-2000:])
     after = {t: sha(ROOT / t) for t in targets}
     print(f"작업 트리 대상 파일 sha 전후 동일 = {before == after}")
     ok &= before == after

@@ -10,12 +10,14 @@
     `StateRev` 가 없어 s3 짝과 s5 짝을 한 합계(paired · crossings · delta)로 셈.
   - **P3** `tools/a128-jev-shadow-probe/profile_eval.py` 짝 열쇠(`key = tuple(...)`, 12개 필드)에 `state_rev` 가 없음.
   - **P2** `openspec/changes/a128-jev-shadow-judgment-probe/analysis/prereg_eval.py` `load_ledger` 의 legacy 경로(`state_rev=None`)는
-    판본을 보지 않음. 지금 legacy 원장의 J2 판본은 `None` 180 · `a128-s2` 4,860 · `a128-s3` 73,740 행뿐(2026-12-06 Manager 실측, 읽기 전용).
+    판본을 보지 않음. 지금 legacy 원장의 J2(`j2_hold_off_red_flag`) 판본은 `None` 90 · `a128-s2` 2,430 · `a128-s3` 21,030 행뿐
+    (2026-12-06 07:27 KST 구현자 재실측, 읽기 전용 — primary `shadow-ledger/ledger.jsonl` 의 `kind == judgment` 행을 `question_id == j2_hold_off_red_flag` 로
+    거른 `state_rev` 별 행 수, `python3 -I` 로 한 줄씩 `json.loads`. 앞 판의 180 · 4,860 · 73,740 은 J1–J4 전 질문 합계였음 — 적대 리뷰 1차 N1).
 
 ## What Changes
 
-- G5 · P3: 짝을 **current 쪽 행의 `state_rev` 별로 따로** 셈(initial 쪽은 `initial-fields-v1` 로 같으므로 짝 열쇠가 아니라 묶음 열쇠).
-  원장에 current 판본이 하나뿐이면 출력은 지금과 **바이트까지 같음**. 둘 이상이면 판본마다 이름을 단 블록으로 따로 냄(합계 없음).
+- G5 · P3: 짝을 **(current 행, initial 행) `state_rev` 짝별로 따로** 셈(두 값이 서로 달라 짝 열쇠가 아니라 묶음 열쇠 — 적대 리뷰 1차 F1).
+  짝의 판본 짝(current, initial)이 하나뿐이면 출력은 지금과 **바이트까지 같음**. 둘 이상이면 판본 짝마다 이름을 단 블록으로 따로 냄(합계 없음).
 - P2: legacy 경로가 알려진 판본 집합(`None`, `a128-s2`, `a128-s3` — 위 실측) 밖의 J2 행을 만나면 경로와 값을 밝혀 종료함.
   `--window` · `--calibrate-x` · `--d2` 의 지금 실 원장 출력은 바이트까지 같아야 함(**D2 판정 도구이므로 필수**).
 

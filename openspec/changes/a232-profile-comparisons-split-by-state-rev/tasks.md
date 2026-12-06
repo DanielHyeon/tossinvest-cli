@@ -39,6 +39,8 @@
 - [x] 2.5 `go test ./tools/a128-jev-shadow-probe/...`, vet, gofmt, `prereg_eval.py --self-test`, profile_eval 시험, strict validate, PM `--check`.
       근거: `analysis/verify.txt` — go test ok · vet rc 0 · gofmt 빈 목록 · `--self-test` OK · unittest 6 OK · check_analysis rc 0 ·
       strict valid · PM `--check` rc 0.
+      적대 리뷰 1차 반영(review.md §2): RED `analysis/tdd/red2.txt` → GREEN, 변이 14종(G4 5 회 반복) 전부 CAUGHT · 대조군 GREEN
+      (`harness/mutation.out.txt`), 실 원장 불변 다섯 출력 IDENTICAL 재확인(`harness/invariance.out.txt`), `analysis/verify.txt` 재실행.
 
 ## 3. 리뷰 · 종결
 
