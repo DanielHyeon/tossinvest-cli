@@ -51,3 +51,9 @@
 206-	default:
 207-		return "", strictMinuteRefuse(StrictReasonMarket, `market must be exactly "KR" or "US", got `+strconv.Quote(market))
 208-	}
+
+## 배당 범위 (2026-12-07 추가) — 같은 파일, 경로·스키마 키에서 'dividend'·'배당' 대소문자 무시 검색
+info.version 1.2.24
+paths: []
+keys: []
+문자열 전체 출현 수: 0
