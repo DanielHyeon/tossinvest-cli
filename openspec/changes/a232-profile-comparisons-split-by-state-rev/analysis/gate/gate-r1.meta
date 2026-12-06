@@ -1,0 +1,5 @@
+head=af3bc91ff6aeae10ddd72fe818a84f203a114d56
+log_sha256=7a4bea2f53eb56b9c724137c9d0616890844dbbfaed857f4dac787c87b59a305
+start=2026-12-06T09:49:42+09:00 end=2026-12-06T10:36:58+09:00
+loadavg_before=3.55 2.92 2.45 2/4483 450333 (nproc 20)
+rc=0 — GATE PASS 11/11, --- FAIL 0, 재실행 없음. 선행: origin/main = base d540d652b(merge already up to date) · --record-landing → landed-commit 2633a1d16 · sdd-infra rc 0(.venv 없음 → 생성) · sdd-sync rc 0(codegraph init, HEAD 불변 af3bc91ff)

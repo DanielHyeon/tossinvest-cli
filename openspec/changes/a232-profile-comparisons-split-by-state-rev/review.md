@@ -61,6 +61,13 @@ Manager 가 각 항목을 다시 돌림. 원문은 `analysis/manager-verify/`(ve
 구현자 기록(`analysis/verify.txt`, `analysis/harness/invariance.out.txt`)과 일치함(불변 sha · 판정 줄 diff 0).
 새 시험의 base 코드 대상 RED 는 다시 돌리지 않음 — 적대 리뷰(§2, 검증된 참 목록)가 이미 확인함.
 
-## 완료 게이트
+## 완료 게이트 (2026-12-06, Manager 승인 종결 gate)
 
-(게이트 실행 뒤 기록)
+- `make gate CHANGE=a232-profile-comparisons-split-by-state-rev` r1 — HEAD `af3bc91ff`(origin/main = base `d540d652b` 라 병합은 already up to date,
+  `--record-landing` → `landed-commit.txt` = `2633a1d16`), 시작 전 loadavg 3.55(nproc 20).
+  **rc 0, `GATE PASS: a232-profile-comparisons-split-by-state-rev`**, 11/11 OK, `--- FAIL` 0, 재실행 없음.
+- ⑤ 원문: `base d540d652b9e3 → landed-commit 2633a1d16b2d0ac14e84e89636eeb7bbc247f57f required 1 function(s) — judged at HEAD af3bc91ff6ae` ·
+  `evidence complete or diff-proven exempt`.
+- ⑦ · ⑧ 의 `tools/a128-jev-shadow-probe`: `ok … 5.232s` · `ok … 9.039s`.
+- ⑪ (가) `a232-profile-comparisons-split-by-state-rev strict valid` · (나) 저장소 전체 오류 0. advisory(판정 아님): `저장소 전체 strict 5 passed, 48 failed (53 items)`.
+- 원문: `analysis/gate/gate-r1.log`(sha256 `7a4bea2f…87b59a305`) · `gate-r1.rc` · `gate-r1.meta` · `sdd-sync.log`.
