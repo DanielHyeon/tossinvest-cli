@@ -32,6 +32,7 @@ type session struct {
 func main() {
 	configDir := flag.String("config-dir", "", "Open API 자격 · 토큰 캐시 디렉터리(필수 — 기본 경로로 떨어지면 토큰 전쟁 위험)")
 	krEdges := flag.Bool("kr-edges", false, "005930 2026-12-04 장 시작 · 마감 주변 봉 원문만 출력(2회 호출)")
+	dailyDepth := flag.Bool("daily-depth", false, "ONEQ(/candles 1d) · KOSPI(/market-indicators/KOSPI/candles 1d) 일봉 이력 깊이(상한 12 호출)")
 	volRecon := flag.Bool("volume-reconcile", false, "ONEQ · AAPL 1분봉 거래량 합 vs 일봉 거래량 대조(US 2026-11-30~12-04, 상한 58 시도)")
 	flag.Parse()
 	if *configDir == "" {
@@ -65,6 +66,10 @@ func main() {
 			}
 		}
 		fmt.Printf("attempts=%d\n", attempts)
+		return
+	}
+	if *dailyDepth {
+		dailyDepthRun(ctx, client)
 		return
 	}
 	if *volRecon {
@@ -370,4 +375,144 @@ func volumeReconcile(ctx context.Context, c *official.Client) {
 		}
 	}
 	fmt.Printf("run_end_utc=%s attempts=%d cap_hit=%v\n", time.Now().UTC().Format(time.RFC3339), attempts, capHit)
+}
+
+// depthCap 은 --daily-depth 모드 전체 호출 상한(사용자 지시 12). symbolBudget 은 ONEQ 가 다 써서 KOSPI 를 못 재는 일을 막으려는 몫.
+const (
+	depthCap     = 12
+	symbolBudget = 6
+	depthTarget  = 2000
+)
+
+// dailyDepthRun 은 일봉을 before 로 거슬러 읽어 API 가 주는 이력의 끝(빈 · 짧은 쪽)을 찾음.
+// 이력 끝에 닿지 못하고 몫 · 상한에서 멈추면 그렇게 표시하고, 그때 200번째 오래된 봉은 하한이 아니라 "미확정"임.
+func dailyDepthRun(ctx context.Context, c *official.Client) {
+	ny, _ := time.LoadLocation("America/New_York")
+	seoul, _ := time.LoadLocation("Asia/Seoul")
+	type page struct {
+		ts         []string // 최신 → 과거
+		nextBefore string
+	}
+	// ONEQ: /candles 는 domain.Chart 가 nextBefore · 원문 timestamp 를 버리므로 본문을 직접 읽음.
+	oneq := func(before string) (page, error) {
+		var body []byte
+		pctx := official.WithAttemptObserver(ctx, func(t official.AttemptTrace) { attempts++; body = t.Body }) // 관측자는 덮어쓰기라 여기서 셈
+		if _, err := c.Candles(pctx, "ONEQ", "1d", 200, before, true); err != nil {
+			return page{}, err
+		}
+		var env struct {
+			Result struct {
+				Candles []struct {
+					Timestamp string `json:"timestamp"`
+				} `json:"candles"`
+				NextBefore *string `json:"nextBefore"`
+			} `json:"result"`
+		}
+		if err := json.Unmarshal(body, &env); err != nil {
+			return page{}, err
+		}
+		var p page
+		for _, k := range env.Result.Candles {
+			p.ts = append(p.ts, k.Timestamp)
+		}
+		if env.Result.NextBefore != nil {
+			p.nextBefore = *env.Result.NextBefore
+		}
+		return p, nil
+	}
+	kospi := func(before string) (page, error) {
+		r, err := c.MarketIndicatorCandles(ctx, "KOSPI", "1d", 200, before)
+		if err != nil {
+			return page{}, err
+		}
+		p := page{nextBefore: r.NextBefore}
+		for _, k := range r.Candles {
+			p.ts = append(p.ts, k.Timestamp)
+		}
+		return p, nil
+	}
+	fmt.Printf("run_start_utc=%s cap=%d per_symbol_budget=%d target=%d\n", time.Now().UTC().Format(time.RFC3339), depthCap, symbolBudget, depthTarget)
+	for _, sp := range []struct {
+		name  string
+		loc   *time.Location
+		fetch func(string) (page, error)
+	}{{"ONEQ", ny, oneq}, {"KOSPI", seoul, kospi}} {
+		startAttempts := attempts
+		budgetEnd := startAttempts + symbolBudget
+		if sp.name == "KOSPI" {
+			budgetEnd = depthCap // KOSPI 는 남은 상한 전부
+		}
+		seen := map[string]bool{}
+		var all []string // 최신 → 과거, 중복 제거
+		before, stop, pages, dup := "", "", 0, 0
+		for {
+			if attempts >= depthCap || attempts >= budgetEnd {
+				stop = fmt.Sprintf("CAP(attempts=%d, symbol budget end=%d, total cap=%d)", attempts, budgetEnd, depthCap)
+				break
+			}
+			time.Sleep(400 * time.Millisecond)
+			p, err := sp.fetch(before)
+			if err != nil {
+				stop = "ERROR " + err.Error()
+				break
+			}
+			pages++
+			for _, t := range p.ts {
+				if seen[t] {
+					dup++
+					continue
+				}
+				seen[t] = true
+				all = append(all, t)
+			}
+			fmt.Printf("%s page=%d got=%d first=%s last=%s nextBefore=%q\n", sp.name, pages, len(p.ts), first(p.ts), last(p.ts), p.nextBefore)
+			if len(p.ts) == 0 {
+				stop = "HISTORY_END(empty page)"
+				break
+			}
+			if len(p.ts) < 200 {
+				stop = fmt.Sprintf("HISTORY_END(short page %d<200)", len(p.ts))
+				break
+			}
+			if p.nextBefore == "" {
+				stop = "HISTORY_END(nextBefore null)"
+				break
+			}
+			if len(all) >= depthTarget {
+				stop = fmt.Sprintf("TARGET(%d bars reached)", depthTarget)
+				break
+			}
+			before = p.nextBefore
+		}
+		local := func(raw string) string {
+			t, err := time.Parse(time.RFC3339, raw)
+			if err != nil {
+				return "unparsed"
+			}
+			return t.In(sp.loc).Format("2006-01-02 15:04 MST")
+		}
+		ma := "n/a(<200 bars)"
+		if len(all) >= 200 {
+			ma = fmt.Sprintf("%s local=%s", all[len(all)-200], local(all[len(all)-200]))
+		}
+		fmt.Printf("== %s total_bars=%d duplicate_labels=%d pages=%d calls=%d stop=%s\n", sp.name, len(all), dup, pages, attempts-startAttempts, stop)
+		if len(all) > 0 {
+			fmt.Printf("   newest=%s local=%s\n   oldest=%s local=%s\n   200th_oldest=%s\n", all[0], local(all[0]), all[len(all)-1], local(all[len(all)-1]), ma)
+		}
+	}
+	fmt.Printf("run_end_utc=%s attempts=%d\n", time.Now().UTC().Format(time.RFC3339), attempts)
+}
+
+func first(s []string) string {
+	if len(s) == 0 {
+		return "-"
+	}
+	return s[0]
+}
+
+func last(s []string) string {
+	if len(s) == 0 {
+		return "-"
+	}
+	return s[len(s)-1]
 }

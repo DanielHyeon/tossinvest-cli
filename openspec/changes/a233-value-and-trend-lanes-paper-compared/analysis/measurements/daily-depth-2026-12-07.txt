@@ -1,0 +1,53 @@
+# a233 일봉 이력 깊이 측정 — 공식 Open API 읽기 전용 GET 만. 시크릿 · 계좌 값 없음(공개 시세).
+# 배경: minute-coverage-2026-12-07.txt 의 "ONEQ 1d 400 bars, oldest 2025-05-05" 는 하네스 상한(pages<=2)이었고 API 한계가 아님.
+# 대상: ONEQ = GET /api/v1/candles interval=1d count=200 adjusted=true
+#       KOSPI = GET /api/v1/market-indicators/KOSPI/candles interval=1d count=200
+# 방법: before 없이 최신 쪽부터 읽고 응답 nextBefore 를 다음 before 로 넘겨 거슬러 읽음.
+#   멈춤 조건: 빈 쪽 · 200 미만 쪽 · nextBefore null(= 이력 끝) / 심볼당 2000봉 / 호출 상한.
+#   호출 상한 12(사용자 지시). ONEQ 가 다 써서 KOSPI 를 못 재는 일을 막으려고 ONEQ 몫 6, KOSPI 는 남은 상한 전부(=6).
+#   200th_oldest = 받은 봉 중 오래된 쪽에서 200번째 봉. 이력 끝에 닿았을 때만 "API 이력으로 200일 이평을 처음 낼 수 있는 날"이 됨.
+# 실행 시 worktree HEAD: 453bfb96d (하네스 --daily-depth 모드는 이 측정 파일과 같은 커밋에 들어감)
+# 시장 상태 확인: 2026-12-07 월 04:35:53 KST / 2026-12-06 일 14:35:53 EST — KR · US 정규장 모두 닫힘
+# 명령: go run openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/minute_coverage.go --config-dir $HOME/.config/tossctl-a184 --daily-depth
+# 토큰 캐시 mtime(전, stat 만):
+#   /home/daniel/.config/tossctl-a184/openapi-token.json 902 2026-12-07 04:23:00.637352835 +0900
+#   /home/daniel/.config/tossctl/openapi-token.json 897 2026-12-06 21:26:33.603670725 +0900
+#   /home/daniel/.cache/tossctl/openapi-token.json 904 2026-10-19 09:55:18.866741876 +0900
+
+run_start_utc=2026-12-06T19:35:54Z cap=12 per_symbol_budget=6 target=2000
+ONEQ page=1 got=200 first=2026-12-04T14:00:00.000+09:00 last=2026-02-20T14:00:00.000+09:00 nextBefore="2026-02-19T14:00:00.000+09:00"
+ONEQ page=2 got=200 first=2026-02-19T14:00:00.000+09:00 last=2025-05-05T13:00:00.000+09:00 nextBefore="2025-05-02T13:00:00.000+09:00"
+ONEQ page=3 got=200 first=2025-05-02T13:00:00.000+09:00 last=2024-07-17T13:00:00.000+09:00 nextBefore="2024-07-16T13:00:00.000+09:00"
+ONEQ page=4 got=200 first=2024-07-16T13:00:00.000+09:00 last=2023-09-28T13:00:00.000+09:00 nextBefore="2023-09-27T13:00:00.000+09:00"
+ONEQ page=5 got=200 first=2023-09-27T13:00:00.000+09:00 last=2022-12-09T14:00:00.000+09:00 nextBefore="2022-12-08T14:00:00.000+09:00"
+ONEQ page=6 got=200 first=2022-12-08T14:00:00.000+09:00 last=2022-02-24T14:00:00.000+09:00 nextBefore="2022-02-23T14:00:00.000+09:00"
+== ONEQ total_bars=1200 duplicate_labels=0 pages=6 calls=6 stop=CAP(attempts=6, symbol budget end=6, total cap=12)
+   newest=2026-12-04T14:00:00.000+09:00 local=2026-12-04 00:00 EST
+   oldest=2022-02-24T14:00:00.000+09:00 local=2022-02-24 00:00 EST
+   200th_oldest=2022-12-08T14:00:00.000+09:00 local=2022-12-08 00:00 EST
+KOSPI page=1 got=200 first=2026-12-04T00:00:00.000+09:00 last=2026-02-10T00:00:00.000+09:00 nextBefore="2026-02-09T00:00:00.000+09:00"
+KOSPI page=2 got=200 first=2026-02-09T00:00:00.000+09:00 last=2025-04-16T00:00:00.000+09:00 nextBefore="2025-04-15T00:00:00.000+09:00"
+KOSPI page=3 got=200 first=2025-04-15T00:00:00.000+09:00 last=2024-06-19T00:00:00.000+09:00 nextBefore="2024-06-18T00:00:00.000+09:00"
+KOSPI page=4 got=200 first=2024-06-18T00:00:00.000+09:00 last=2023-08-22T00:00:00.000+09:00 nextBefore="2023-08-21T00:00:00.000+09:00"
+KOSPI page=5 got=200 first=2023-08-21T00:00:00.000+09:00 last=2022-11-02T00:00:00.000+09:00 nextBefore="2022-11-01T00:00:00.000+09:00"
+KOSPI page=6 got=200 first=2022-11-01T00:00:00.000+09:00 last=2022-01-07T00:00:00.000+09:00 nextBefore="2022-01-06T00:00:00.000+09:00"
+== KOSPI total_bars=1200 duplicate_labels=0 pages=6 calls=6 stop=CAP(attempts=12, symbol budget end=12, total cap=12)
+   newest=2026-12-04T00:00:00.000+09:00 local=2026-12-04 00:00 KST
+   oldest=2022-01-07T00:00:00.000+09:00 local=2022-01-07 00:00 KST
+   200th_oldest=2022-11-01T00:00:00.000+09:00 local=2022-11-01 00:00 KST
+run_end_utc=2026-12-06T19:35:59Z attempts=12
+rc=0 elapsed_wall_s=5.999042815
+stderr: 0 bytes
+# 토큰 캐시 mtime(후, stat 만):
+#   /home/daniel/.config/tossctl-a184/openapi-token.json 902 2026-12-07 04:23:00.637352835 +0900
+#   /home/daniel/.config/tossctl/openapi-token.json 897 2026-12-06 21:26:33.603670725 +0900
+#   /home/daniel/.cache/tossctl/openapi-token.json 904 2026-10-19 09:55:18.866741876 +0900
+#   (세 파일 모두 전과 같음 — 토큰 갱신 · 새 캐시 없음)
+
+# 요약(숫자만):
+#   ONEQ : 1200봉, newest 2026-12-04(ET), oldest 받은 것 2022-02-24(ET), 6 호출, 멈춤 = 호출 몫(이력 끝 아님 — 6쪽 모두 200개, nextBefore 있음).
+#   KOSPI: 1200봉, newest 2026-12-04(KST), oldest 받은 것 2022-01-07(KST), 6 호출, 멈춤 = 총 상한 12(이력 끝 아님).
+#   두 심볼 모두 API 이력은 최소한 위 oldest 까지 있음. 진짜 끝은 측정 못 함.
+#   200th_oldest(ONEQ 2022-12-08, KOSPI 2022-11-01)는 이번에 받은 창의 값이라 "200일 이평을 처음 낼 수 있는 날"이 아님 — 이력이 더 길면 그보다 이름.
+# 관측: nextBefore 는 그 쪽 마지막 봉 바로 이전 거래일 봉의 timestamp 이고, 쪽끼리 중복 이름표 0.
+#   ONEQ 1d timestamp 는 ET 자정(EST 날 14:00+09:00, EDT 날 13:00+09:00), KOSPI 1d timestamp 는 KST 자정(00:00+09:00).
