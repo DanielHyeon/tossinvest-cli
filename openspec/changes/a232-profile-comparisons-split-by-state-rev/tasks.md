@@ -53,5 +53,7 @@
       근거: `review.md` §3(critical 0, #2~#6 · advisory 수정, #1 기록만, #7 not-applicable).
 - [x] 3.3 Manager 독립 검증.
       근거: `review.md` §4, 원문 `analysis/manager-verify/`(verify.txt · invariance.txt · check_analysis.txt).
-- [ ] 3.4 Opus 종결: origin/main 병합 → 착지 기록 또는 base 재고정 → tasks 체크 → tracker → sdd-infra · sdd-sync → loadavg →
+- [x] 3.4 Opus 종결: origin/main 병합 → 착지 기록 또는 base 재고정 → tasks 체크 → tracker → sdd-infra · sdd-sync → loadavg →
       `make gate CHANGE=a232-profile-comparisons-split-by-state-rev` → 기록 → archive(spec 반영) → Story · PM → validate --all → push.
+      근거: origin/main 병합은 already up to date(merge-base = base d540d652b), `--record-landing` 이 `landed-commit.txt` = 2633a1d16 기록,
+      게이트 결과는 `review.md` 「완료 게이트」 · `analysis/gate/`.

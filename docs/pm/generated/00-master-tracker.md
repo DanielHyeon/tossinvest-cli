@@ -200,7 +200,7 @@
     - STORY-TOS-a179 — Compare initial data fields and current Jev input on identical snapshots [archived] → `a179-compare-jev-input-profiles`
     - STORY-TOS-a181 — D2 평가기가 live 로 옮겨 간 compare 원장의 a128-s3 행을 읽음 [archived] → `a181-d2-reads-compare-ledger`
     - STORY-TOS-a230 — D2 창 끝 경계(12-24 세션 포함 · 12-25 제외)를 d2_self_test 시나리오와 변이 기록으로 고정한다 [archived] → `a230-d2-window-end-edge-is-pinned`
-    - STORY-TOS-a232 — 입력 프로필 비교(프로브 보고 · profile_eval)가 current state_rev 별로 따로 세고, prereg_eval legacy 경로가 모르는 판본을 거절한다 [in_progress] → `a232-profile-comparisons-split-by-state-rev`
+    - STORY-TOS-a232 — 입력 프로필 비교(프로브 보고 · profile_eval)가 current state_rev 별로 따로 세고, prereg_eval legacy 경로가 모르는 판본을 거절한다 [implemented] → `a232-profile-comparisons-split-by-state-rev`
   - FEAT-TOS-010 — Strategy entry and market-aware scheduling [active]
     - STORY-TOS-a047 — Add the strategy entry engine [archived] → `a047-add-strategy-engine`
     - STORY-TOS-a048 — Add market-aware strategy scheduling [archived] → `a048-add-market-aware-scheduler`
