@@ -24,7 +24,8 @@
 | nit 출력 명령 문구가 실제 명령과 다름 | 채택 | 출력 문구를 실제 argv 와 같게 함 | 5 가 출력 줄과 가짜 openspec 이 받은 argv 를 둘 다 단언함 | `df6e3b270` · `adead9bfa` |
 | nit openspec 이 멈추면 커밋이 무기한 붙잡힘 | 채택 | `timeout 120`. rc 124 면 「시간 초과」 를 출력하고 실패함 | **시험 없음**(120초 대기 시험은 두지 않음). 변이로도 재지 않음 | `adead9bfa` |
 | nit git diff · ls-files · write-tree 실패가 열린 통과 | 채택 | 출력을 변수나 파일로 받고 rc 를 확인해 `fail` 함(diff · MERGE_HEAD diff · ls-files · write-tree · read-tree · checkout-index) | 19(미해결 충돌 인덱스 → `git hook run` 실패). 변이 R-nit 는 SURVIVED-동등: write-tree 를 무시해도 뒤의 read-tree 가 같은 자리에서 막음(데모 rc 1 = 1) | `df6e3b270` · `adead9bfa` |
-| 미재현 항목 | — | r1 원문을 받지 못해 어떤 항목이 미재현이었는지 구현자는 모름 → **Manager 가 채울 것** | — | — |
+| 미재현 U1 SIGINT 로 끊긴 훅이 임시 디렉터리를 남기는가(dash 는 신호 사망 시 EXIT trap 미실행 가능) | 미재현 | 리뷰어 1차 시도 판정 불명, 2차는 넓은 `pkill` 패턴이 권한 분류기에 거부돼 중단(남은 프로세스 0 은 `pgrep` 확인). 기각 아님 — **남은 위험**: 끊긴 커밋마다 `$TMPDIR` 에 사본이 남을 수 있음(디스크만, 판정 영향 없음) | — | Manager 2026-12-07 r1 원문으로 채움 |
+| 미재현 U2 `git diff --cached`·`ls-files` 실패 시 대상 0개로 열린 통과(sh 에 pipefail 없음) | 코드 읽기만, 유발 방법 못 찾음 | nit 처분(git 명령 출력을 변수로 받아 rc 확인)으로 닫음 — 시험 19(미해결 충돌 인덱스에서 실패) | adead9bfa | Manager 2026-12-07 r1 원문으로 채움 |
 
 ### 리뷰어 변이 X1~X5 (`mut.sh` → `run_mutations.py` 에 넣음)
 
