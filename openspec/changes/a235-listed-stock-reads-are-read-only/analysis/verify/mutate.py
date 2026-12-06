@@ -42,6 +42,19 @@ MUTANTS = [
     ("import os + 패키지 var", "\t\"strings\"\n)\n", "\t\"strings\"\n\t\"os\"\n)\n\nvar a235Leak = os.Args\n"),
     ("exported 함수 추가", "// requiredFieldError ", "func Leak() {}\n\n// requiredFieldError "),
     ("go 문 추가", "\tout := make([]StockDetail, 0, len(raw))\n", "\tgo func() {}()\n\tout := make([]StockDetail, 0, len(raw))\n"),
+    # Manager 검증 1차(2026-12-07)에서 살아남은 변이 M6 · M9 · M11 · M14 · M15 와 같은 종류.
+    ("M6 market 대문자 변형", 'v.Set("market", q.Market)', 'v.Set("market", strings.ToUpper(q.Market))'),
+    ("M15 securityType 상수 STOCK", 'v.Set("securityType", q.SecurityType)', 'v.Set("securityType", "STOCK")'),
+    ("status 상수 DELISTED", 'v.Set("status", q.Status)', 'v.Set("status", "DELISTED")'),
+    ("M11 상세 IsCommonShare true 고정", "IsCommonShare: *r.IsCommonShare, SharesOutstanding:", "IsCommonShare: true, SharesOutstanding:"),
+    ("목록 IsCommonShare true 고정", "IsCommonShare: *r.IsCommonShare, IsinCode:", "IsCommonShare: true, IsinCode:"),
+    ("상세 Status ACTIVE 고정", "Currency: *r.Currency, Status: *r.Status,", "Currency: *r.Currency, Status: \"ACTIVE\","),
+    ("상세 SecurityType STOCK 고정", "SecurityType: *r.SecurityType, IsCommonShare: *r.IsCommonShare, SharesOutstanding:", "SecurityType: \"STOCK\", IsCommonShare: *r.IsCommonShare, SharesOutstanding:"),
+    ("목록 SecurityType STOCK 고정", "Name: *r.Name, SecurityType: *r.SecurityType,", "Name: *r.Name, SecurityType: \"STOCK\","),
+    ("M9 보조 함수 안 &Client{}", "// nullResultError ", "func a235Sneaky() { x := &Client{}; _ = x }\n\n// nullResultError "),
+    ("M14 패키지 var 초기화식 안 new(Client)", "var stockDetailSymbolPattern = regexp.MustCompile(`^[A-Za-z0-9.\\-]+$`)", "var stockDetailSymbolPattern = func() *regexp.Regexp { _ = new(Client); return regexp.MustCompile(`^[A-Za-z0-9.\\-]+$`) }()"),
+    ("목록 result null 검사 삭제", "\tif raw == nil {\n\t\treturn nil, nullResultError(listedStocksPath)\n\t}\n", ""),
+    ("상세 result null 검사 삭제", "\tif raw == nil {\n\t\treturn nil, nullResultError(stockDetailsPath)\n\t}\n", ""),
     ("행 하나 건너뛰기(검사 대신 continue)", "\t\tif missing != \"\" {\n\t\t\treturn nil, requiredFieldError(listedStocksPath, i, missing)\n\t\t}\n", "\t\tif missing != \"\" {\n\t\t\t_ = i\n\t\t\tcontinue\n\t\t}\n"),
 ]
 

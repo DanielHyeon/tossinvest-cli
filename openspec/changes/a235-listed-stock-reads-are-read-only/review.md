@@ -34,3 +34,45 @@
 - R1 은 design D2 ② 의 「파일이 닿을 수 있는 것 전부」 주장과 어긋남 — 규칙을 더할지 결정 필요.
 - design D2 ② 의 허용 집합 정정: `go/parser` 는 import 한 패키지 이름도 `ast.File.Unresolved` 에 남김(go1.26.5 실측 — `context` · `url` · `fmt` 가 목록에 나옴).
   그래서 시험은 허용 집합에 허용 import 6 개의 패키지 이름을 더함(`a235AllowedUnresolved`). design 문서는 고치지 않음.
+
+## 3.2 Manager 검증 1차 (2026-12-07, 커밋 `c551cf2f0`)
+
+- 선택 시험 · vet · gofmt · strict 재실행 통과, 기존 Go 파일 diff 0, 생산 코드 design D1 일치.
+- 사본 변이 16 — 하네스는 **Manager 세션 스크래치패드(저장소 밖)** 에 있음. 무변이 대조군 전후 rc 0, 원본 sha `0c1870a18d24e9bb` 전후 동일, HEAD 동일, 사본 삭제.
+
+| 변이 | 결과 |
+|---|---|
+| M1 목록 경로 → /api/v1/orders | CAUGHT |
+| M2 상한 `>` → `>=` | CAUGHT |
+| M3 0개 거절 삭제 | CAUGHT |
+| M4 상세 name 검사 삭제 | CAUGHT |
+| M5 목록 isinCode 검사 삭제 | CAUGHT |
+| M6 `v.Set("market", strings.ToUpper(q.Market))` | **SURVIVED** — 시험의 market 이 전부 대문자 |
+| M7 구분자 `;` | CAUGHT |
+| M8 Market 에 Currency | CAUGHT |
+| M9 `func a235Sneaky() { x := &Client{}; _ = x }` | **SURVIVED** — 판정 함수가 `Client` 를 어디서나 허용(R1) |
+| M10 위반 때 앞 행 반환 | CAUGHT |
+| M11 `StockDetail.IsCommonShare` true 고정 | **SURVIVED** — 상세 fixture 가 전부 true |
+| M12 상한 201 | CAUGHT |
+| M13 상세 경로 → /stocks/all | CAUGHT |
+| M14 패키지 `var` 초기화식 안 `new(Client)` | **SURVIVED** — R1 과 같은 구멍 |
+| M15 `v.Set("securityType", "STOCK")` 고정 | **SURVIVED** — 시험의 유형이 전부 STOCK |
+| M16 CommonShare 뒤집기 | CAUGHT |
+
+결정: R1 은 넣는다(사용자 조건의 못이 뚫린 것), `{"result":null}` 은 읽기 실패(R3 중 이 부분만, design D1 · spec 시나리오 추가), 살아남은 변이는 시험으로 닫는다.
+
+## 후속 수리 (2026-12-07, 커밋은 이 절과 같은 커밋)
+
+- RED → GREEN: `analysis/tdd/red-followup.txt`
+  - (a) 새 시험 + 생산 코드 `c551cf2f0`: `TestA235NullResultFailsWhileAnEmptyListDoesNot` FAIL.
+  - (b) 판정 함수에서 Client 규칙만 뺀 사본: `TestA235ReadOnlyJudgeNamesEachPlantedViolation` FAIL(「composite literal: no violations」).
+- 생산 코드: 두 메서드에서 디코드 뒤 `raw == nil` 이면 `nullResultError` — `%w: GET <path>: result is null`(ErrServer). `[]` 은 0행 · 오류 없음.
+- 판정 함수: `Client` 미해소 식별자가 메서드 수신자 타입 자리 밖이면 「Client used outside a method receiver type」.
+  대조군 6 모양(`&Client{}` · `new(Client)` · `(*Client).post` · `func h(x *Client)` · 패키지 `var` 초기화식 `new(Client)` · M9 보조 함수)이
+  모두 위반을 내고 **그 위반 전부가 이 규칙 문구**임을 단언. 수신자 선언만 있는 탐침은 위반 0.
+- 값 다양화: 목록 fixture 에 ETF 행(맨 앞 — 브로커 정렬도 깸), 상세 fixture 에 `005935`(우선주 · DELISTED) · `069500`(ETF · SCHEDULED) 행.
+  `TestA235FixturesVaryEveryField` 가 두 fixture 의 공개 필드마다 서로 다른 값이 둘 이상임을 고정.
+  필터 시험에 `kospi` · `Nasdaq`+`ETF` · `AMEX`+`SCHEDULED`+`REIT` 추가.
+- `mutate.py` 에 M6 · M9 · M11 · M14 · M15 와 같은 종류(목록 IsCommonShare · 상세 Status · 양쪽 SecurityType 고정, status 상수, null 검사 삭제 둘) 12 개를 더해
+  재실행: **32/32 CAUGHT**(`analysis/verify/mutation.txt`), 무변이 대조군 전후 GREEN, 원본 sha · HEAD 불변, 사본 삭제.
+- gstack 리뷰 재실행 생략: Manager 지시 — 작은 수리(생산 코드는 null 가드 4줄 × 2 + 오류 함수 1개, 나머지는 시험 · 하네스), 변이 32/32 로 갈음.

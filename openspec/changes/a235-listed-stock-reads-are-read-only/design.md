@@ -56,6 +56,9 @@ func (c *Client) StockDetails(ctx context.Context, symbols []string) ([]StockDet
   기본값(false · "")으로 조용히 채우지 않는다 — `isCommonShare` 가 빠진 행이 「우선주」로 읽혀 후보군에서 말없이 빠지는 것이 그 모양이다.
   - **이 가드가 거절하는 정상 입력:** 브로커가 실제로 일부 종목에 `sharesOutstanding`(등)을 안 주면 그 종목이 든 묶음(최대 200) 전체가 실패한다.
     스냅숏은 required · non-nullable 이라 적지만 실응답은 안 쟀다(D4). 실제로 그렇다면 「행 단위 보류」로 바꾸는 것은 사람 결정이다 — 임의로 풀지 않는다.
+- **`result` 가 null 이면 읽기 실패(`ErrServer`):** 계약은 배열이다. 기존 `unwrapAndDecode` 는 `{"result":null}` 을 오류 없이 통과시켜
+  0행 성공이 된다(구현 리뷰 R3, 2026-12-07) — 「목록이 비었다」와 「브로커가 목록을 안 줬다」가 같은 모양이 된다. 디코드 뒤 슬라이스가 nil 이면
+  (빈 배열 `[]` 은 nil 이 아니다) 위반으로 본다. 빈 배열은 정상(필터에 맞는 종목 0)이라 거절하지 않는다.
 - 요청 전 거절 오류는 `ErrServer` · `ErrAuth` · `ErrTransport` 어느 것도 감싸지 않는다(호출자의 인증 정지 · 재시도 분류가 오작동하지 않게).
 - 응답 행 수 · 순서 · 요청 종목과의 대응은 검사하지 않는다(모르는 종목의 계약을 안 쟀다 — 추측을 가드로 세우지 않는다). 행은 브로커 순서 그대로.
 - 기존 `Stocks` 를 넓히지 않는 이유: `domain.Quote` 출력(a163 골든 · a169 `security_type`)이 걸려 있고 기존 함수 본문 편집이 된다.
@@ -74,10 +77,16 @@ func (c *Client) StockDetails(ctx context.Context, symbols []string) ([]StockDet
      `net/http` · `os` · `reflect` · `unsafe` 0.
    - 메서드 수신자 식별자의 **모든 사용**이 `c.get(…)` 호출의 수신자 자리다. 그 밖의 사용(`c.post` · `c.getAcct` · `c.hc` · `c.accountSeq` · `d := c` ·
      인자로 넘김)은 위반 — 별칭으로 돌아가는 길을 사용 자리 수로 닫는다.
-   - 파일 밖 패키지 식별자: `go/parser` 의 미해소 식별자(`ast.File.Unresolved`)가 Go universe ∪ {`Client`, `ErrServer`} 안에 있다.
-     (`buildOrderCreate` · `New` · `postWithHeaders` 같은 같은-패키지 이름은 여기서 걸린다.)
+   - 파일 밖 패키지 식별자: `go/parser` 의 미해소 식별자(`ast.File.Unresolved`)가 Go universe ∪ {`Client`, `ErrServer`} ∪ 허용 import 의
+     패키지 이름 안에 있다. (`buildOrderCreate` · `New` · `postWithHeaders` 같은 같은-패키지 이름은 여기서 걸린다.)
+     **정정(구현 실측 2026-12-07, go1.26.5):** `Unresolved` 에는 import 한 패키지 이름(`context` · `url` · `fmt` …)도 들어간다 — 처음 적은
+     「universe ∪ {`Client`, `ErrServer`}」만으로는 실제 파일도 위반이 된다. 패키지 이름은 import 허용 목록이 먼저 거른다.
+   - **`Client` 식별자는 메서드 수신자 타입 자리에서만 나온다**(구현 리뷰 R1 · Manager 변이 M9 · M14 로 실측한 구멍, 2026-12-07):
+     위 규칙만으로는 `x := &Client{}; x.post(…)` · `new(Client).deleteAcct(…)` · `(*Client).post` · `func h(x *Client)` 가 위반 0 이었다.
+     오늘 요청이 안 나가는 것은 영값 `Client` 의 `tm` 이 nil 이라 먼저 패닉하기 때문이다 — 우연이 닫아 둔 문이다.
+     수신자 선언 밖의 `Client` 사용(복합 리터럴 · `new` · 메서드 식 · 인자 · 변수 · 필드 타입 · 패키지 `var` 초기화식)은 전부 위반.
    - **양성 대조군:** 같은 판정 함수에 위반을 심은 소스 문자열(`c.post` · `c.getAcct` · `d := c` · `c.accountSeq.Store(1)` · `buildOrderCreate(…)` · `import "os"` ·
-     `import ".../internal/orderintent"`)을 넣어 각각 그 위반이 이름과 함께 나오는지 단언한다. 실제 파일은 위반 0.
+     `import ".../internal/orderintent"` · `&Client{}` · `new(Client)` · `(*Client).post` · `func h(x *Client)` · 패키지 `var` 초기화식의 `new(Client)`)을 넣어 각각 그 위반이 이름과 함께 나오는지 단언한다. 실제 파일은 위반 0.
 
 ③ **나간 요청 전수(행동):** 실제 `Client`(`New` + `WithBaseURL` + `WithHTTPClient`)를 요청을 전부 기록하는 `httptest` 서버에 붙인다 — 생산 경로가 직접 돈다.
    메서드마다 (a) 정상, (b) 첫 응답 401 → 토큰 갱신 → 200. 단언: `/api/` 요청은 전부 `GET`, 경로는 그 메서드의 경로 하나, 질의는 기대 문자열 그대로,

@@ -24,6 +24,10 @@ The official client SHALL offer a listed-stock read (`GET /api/v1/stocks/all`) a
 - **WHEN** a listed-stock row has no `isCommonShare` key, or a stock-detail row has no `sharesOutstanding` key
 - **THEN** the read returns an error naming the field and returns no rows
 
+#### Scenario: A null result is not an empty list
+- **WHEN** the broker answers `{"result":null}` to either read
+- **THEN** the read returns an error, while `{"result":[]}` returns zero rows without error
+
 #### Scenario: Nothing but GET leaves the client
 - **WHEN** either read runs against a recording server, including a 401 that forces a token refresh
 - **THEN** every `/api/` request is a GET to that read's path with an empty body and no `X-Tossinvest-Account` header

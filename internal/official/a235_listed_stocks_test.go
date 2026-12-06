@@ -91,18 +91,61 @@ func a235APIRequests(seen []a235Seen) []a235Seen {
 	return out
 }
 
+// 행 고정값은 필드마다 서로 다른 값을 둘 이상 가짐 — 필드 뒤바뀜 · 상수 고정 변이가 통과하지 않게
+// (TestA235FixturesVaryEveryField 가 이 성질을 고정). 브로커 순서(symbol 오름차순)를 일부러 깨 둬 재정렬도 잡힘.
 const a235ListedBody = `{"result":[` +
+	`{"symbol":"069500","name":"KODEX 200","securityType":"ETF","isCommonShare":true,"isinCode":"KR7069500007"},` +
 	`{"symbol":"000660","name":"SK하이닉스","securityType":"STOCK","isCommonShare":true,"isinCode":"KR7000660001"},` +
 	`{"symbol":"005930","name":"삼성전자","securityType":"STOCK","isCommonShare":true,"isinCode":"KR7005930003"},` +
 	`{"symbol":"005935","name":"삼성전자우","securityType":"STOCK","isCommonShare":false,"isinCode":"KR7005931001"}]}`
+
+var a235ListedWant = []ListedStock{
+	{Symbol: "069500", Name: "KODEX 200", SecurityType: "ETF", IsCommonShare: true, IsinCode: "KR7069500007"},
+	{Symbol: "000660", Name: "SK하이닉스", SecurityType: "STOCK", IsCommonShare: true, IsinCode: "KR7000660001"},
+	{Symbol: "005930", Name: "삼성전자", SecurityType: "STOCK", IsCommonShare: true, IsinCode: "KR7005930003"},
+	{Symbol: "005935", Name: "삼성전자우", SecurityType: "STOCK", IsCommonShare: false, IsinCode: "KR7005931001"},
+}
 
 const a235DetailBody = `{"result":[` +
 	`{"symbol":"005930","name":"삼성전자","englishName":"SamsungElec","isinCode":"KR7005930003","market":"KOSPI",` +
 	`"securityType":"STOCK","isCommonShare":true,"status":"ACTIVE","currency":"KRW","sharesOutstanding":"5919637922"},` +
 	`{"symbol":"AAPL","name":"애플","englishName":"APPLE INC","isinCode":"US0378331005","market":"NASDAQ",` +
-	`"securityType":"STOCK","isCommonShare":true,"status":"ACTIVE","currency":"USD","sharesOutstanding":"14702703000.50"}]}`
+	`"securityType":"STOCK","isCommonShare":true,"status":"ACTIVE","currency":"USD","sharesOutstanding":"14702703000.50"},` +
+	`{"symbol":"005935","name":"삼성전자우","englishName":"SamsungElec(1P)","isinCode":"KR7005931001","market":"KOSPI",` +
+	`"securityType":"STOCK","isCommonShare":false,"status":"DELISTED","currency":"KRW","sharesOutstanding":"815974664"},` +
+	`{"symbol":"069500","name":"KODEX 200","englishName":"KODEX 200","isinCode":"KR7069500007","market":"KOSPI",` +
+	`"securityType":"ETF","isCommonShare":true,"status":"SCHEDULED","currency":"KRW","sharesOutstanding":"184150000"}]}`
+
+var a235DetailWant = []StockDetail{
+	{Symbol: "005930", Name: "삼성전자", Market: "KOSPI", Currency: "KRW", Status: "ACTIVE", SecurityType: "STOCK",
+		IsCommonShare: true, SharesOutstanding: "5919637922"},
+	{Symbol: "AAPL", Name: "애플", Market: "NASDAQ", Currency: "USD", Status: "ACTIVE", SecurityType: "STOCK",
+		IsCommonShare: true, SharesOutstanding: "14702703000.50"},
+	{Symbol: "005935", Name: "삼성전자우", Market: "KOSPI", Currency: "KRW", Status: "DELISTED", SecurityType: "STOCK",
+		IsCommonShare: false, SharesOutstanding: "815974664"},
+	{Symbol: "069500", Name: "KODEX 200", Market: "KOSPI", Currency: "KRW", Status: "SCHEDULED", SecurityType: "ETF",
+		IsCommonShare: true, SharesOutstanding: "184150000"},
+}
 
 func a235BoolPtr(b bool) *bool { return &b }
+
+// 행 고정값의 성질 고정 — 공개 필드마다 서로 다른 값이 둘 이상이어야 값 단언이 상수 고정 · 뒤바뀜을 가름
+// (Manager 변이 M11: 상세 행이 전부 isCommonShare=true 라 true 고정이 통과했음).
+func TestA235FixturesVaryEveryField(t *testing.T) {
+	for name, rows := range map[string]any{"listed": a235ListedWant, "detail": a235DetailWant} {
+		rv := reflect.ValueOf(rows)
+		ft := rv.Type().Elem()
+		for f := 0; f < ft.NumField(); f++ {
+			distinct := map[any]bool{}
+			for i := 0; i < rv.Len(); i++ {
+				distinct[rv.Index(i).Field(f).Interface()] = true
+			}
+			if len(distinct) < 2 {
+				t.Fatalf("%s fixture: field %s has a single value %v", name, ft.Field(f).Name, distinct)
+			}
+		}
+	}
+}
 
 // 스펙 시나리오 「Listed stocks of one market」 — GET 하나, 질의 문자열 그대로, 행은 브로커 순서 · 원문 그대로.
 func TestA235ListedStocksSendsOneGetAndReturnsRowsVerbatim(t *testing.T) {
@@ -112,13 +155,8 @@ func TestA235ListedStocksSendsOneGetAndReturnsRowsVerbatim(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := []ListedStock{
-		{Symbol: "000660", Name: "SK하이닉스", SecurityType: "STOCK", IsCommonShare: true, IsinCode: "KR7000660001"},
-		{Symbol: "005930", Name: "삼성전자", SecurityType: "STOCK", IsCommonShare: true, IsinCode: "KR7005930003"},
-		{Symbol: "005935", Name: "삼성전자우", SecurityType: "STOCK", IsCommonShare: false, IsinCode: "KR7005931001"},
-	}
-	if !reflect.DeepEqual(rows, want) {
-		t.Fatalf("rows = %+v\nwant %+v", rows, want)
+	if !reflect.DeepEqual(rows, a235ListedWant) {
+		t.Fatalf("rows = %+v\nwant %+v", rows, a235ListedWant)
 	}
 	api := a235APIRequests(seen())
 	wantReq := []a235Seen{{method: http.MethodGet, path: "/api/v1/stocks/all", query: "commonShare=true&market=KOSPI&securityType=STOCK"}}
@@ -128,13 +166,17 @@ func TestA235ListedStocksSendsOneGetAndReturnsRowsVerbatim(t *testing.T) {
 }
 
 // 빈 필터는 보내지 않음(브로커 기본값) · false 는 「우선주만」이라 보내야 함.
+// 값은 브로커가 판정하므로 원문 그대로 — 소문자 market · STOCK 아닌 유형 · 둘째 status 로 변형 · 상수 고정을 가름(Manager 변이 M6 · M15).
 func TestA235ListedStocksSendsOnlyTheFiltersThatAreSet(t *testing.T) {
 	cases := []struct {
 		q     ListedStocksQuery
 		query string
 	}{
 		{ListedStocksQuery{Market: "KOSDAQ"}, "market=KOSDAQ"},
+		{ListedStocksQuery{Market: "kospi"}, "market=kospi"},
+		{ListedStocksQuery{Market: "Nasdaq", SecurityType: "ETF"}, "market=Nasdaq&securityType=ETF"},
 		{ListedStocksQuery{Market: "NASDAQ", Status: "DELISTED"}, "market=NASDAQ&status=DELISTED"},
+		{ListedStocksQuery{Market: "AMEX", Status: "SCHEDULED", SecurityType: "REIT"}, "market=AMEX&securityType=REIT&status=SCHEDULED"},
 		{ListedStocksQuery{Market: "KOSPI", CommonShare: a235BoolPtr(false)}, "commonShare=false&market=KOSPI"},
 	}
 	for _, tc := range cases {
@@ -152,23 +194,55 @@ func TestA235ListedStocksSendsOnlyTheFiltersThatAreSet(t *testing.T) {
 // 스펙 시나리오 「Stock details carry shares outstanding verbatim」 — 발행주식수는 해석 없이 브로커 decimal 문자열 그대로.
 func TestA235StockDetailsCarriesSharesOutstandingVerbatim(t *testing.T) {
 	srv, seen := a235RecordingServer(t, http.StatusOK, a235DetailBody, false)
-	rows, err := a235Client(t, srv).StockDetails(context.Background(), []string{"005930", "AAPL"})
+	rows, err := a235Client(t, srv).StockDetails(context.Background(), []string{"005930", "AAPL", "005935", "069500"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := []StockDetail{
-		{Symbol: "005930", Name: "삼성전자", Market: "KOSPI", Currency: "KRW", Status: "ACTIVE", SecurityType: "STOCK",
-			IsCommonShare: true, SharesOutstanding: "5919637922"},
-		{Symbol: "AAPL", Name: "애플", Market: "NASDAQ", Currency: "USD", Status: "ACTIVE", SecurityType: "STOCK",
-			IsCommonShare: true, SharesOutstanding: "14702703000.50"},
-	}
-	if !reflect.DeepEqual(rows, want) {
-		t.Fatalf("rows = %+v\nwant %+v", rows, want)
+	if !reflect.DeepEqual(rows, a235DetailWant) {
+		t.Fatalf("rows = %+v\nwant %+v", rows, a235DetailWant)
 	}
 	api := a235APIRequests(seen())
-	wantReq := []a235Seen{{method: http.MethodGet, path: "/api/v1/stocks", query: "symbols=005930%2CAAPL"}}
+	wantReq := []a235Seen{{method: http.MethodGet, path: "/api/v1/stocks", query: "symbols=005930%2CAAPL%2C005935%2C069500"}}
 	if !reflect.DeepEqual(api, wantReq) {
 		t.Fatalf("api requests = %+v, want %+v", api, wantReq)
+	}
+}
+
+// 스펙 시나리오 「A null result is not an empty list」 — `{"result":null}` 은 「브로커가 목록을 안 줬다」라 ErrServer 실패,
+// `{"result":[]}` 은 「필터에 맞는 종목 0」이라 0행 · 오류 없음. 둘이 같은 모양이 되면 후보군이 조용히 빔(구현 리뷰 R3).
+func TestA235NullResultFailsWhileAnEmptyListDoesNot(t *testing.T) {
+	reads := []struct {
+		name, path string
+		call       func(*Client) (int, error)
+	}{
+		{"ListedStocks", "/api/v1/stocks/all", func(c *Client) (int, error) {
+			rows, err := c.ListedStocks(context.Background(), ListedStocksQuery{Market: "KOSPI"})
+			if rows == nil && err == nil {
+				return -1, nil // 0행 성공은 nil 이 아닌 빈 슬라이스여야 함
+			}
+			return len(rows), err
+		}},
+		{"StockDetails", "/api/v1/stocks", func(c *Client) (int, error) {
+			rows, err := c.StockDetails(context.Background(), []string{"005930"})
+			if rows == nil && err == nil {
+				return -1, nil
+			}
+			return len(rows), err
+		}},
+	}
+	for _, rd := range reads {
+		srv, _ := a235RecordingServer(t, http.StatusOK, `{"result":null}`, false)
+		n, err := rd.call(a235Client(t, srv))
+		if err == nil || !errors.Is(err, ErrServer) || n != 0 {
+			t.Fatalf("%s null result: rows=%d err=%v, want no rows and an ErrServer error", rd.name, n, err)
+		}
+		if !strings.Contains(err.Error(), rd.path) || !strings.Contains(err.Error(), "result is null") {
+			t.Fatalf("%s null result: err %q does not name the path and \"result is null\"", rd.name, err)
+		}
+		srv, _ = a235RecordingServer(t, http.StatusOK, `{"result":[]}`, false)
+		if n, err := rd.call(a235Client(t, srv)); err != nil || n != 0 {
+			t.Fatalf("%s empty list: rows=%d err=%v, want 0 rows (non-nil) and no error", rd.name, n, err)
+		}
 	}
 }
 

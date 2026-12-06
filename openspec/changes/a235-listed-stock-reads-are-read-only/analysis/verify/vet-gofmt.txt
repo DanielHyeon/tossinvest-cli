@@ -1,4 +1,4 @@
-# 2026-12-07T08:19:03+09:00
+# 2026-12-07T08:27:17+09:00
 $ go vet ./internal/official/ ./internal/accountbudgetruntime/
 rc=0
 $ gofmt -l internal/official/

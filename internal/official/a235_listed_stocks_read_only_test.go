@@ -41,7 +41,8 @@ var a235AllowedUnresolved = map[string]bool{
 // listedStocksReadOnlyViolations 는 읽기 파일 소스 하나를 받아 읽기 전용 위반을 이름과 함께 전부 돌려줌(D2 ②).
 // 실제 파일과 위반을 심은 대조군 소스에 같은 함수를 씀 — 판정이 둘로 갈라지지 않게.
 func listedStocksReadOnlyViolations(src []byte) []string {
-	f, err := parser.ParseFile(token.NewFileSet(), a235ReadsFile, src, 0)
+	fset := token.NewFileSet()
+	f, err := parser.ParseFile(fset, a235ReadsFile, src, 0)
 	if err != nil {
 		return []string{"parse: " + err.Error()}
 	}
@@ -68,8 +69,26 @@ func listedStocksReadOnlyViolations(src []byte) []string {
 			}
 		}
 	}
+	// Client 는 메서드 수신자 타입 자리에서만 허용 — 그 밖(복합 리터럴 · new · 메서드 식 · 인자 · 변수 · 필드 · 패키지 var 초기화식)에서
+	// 손에 쥔 Client 값은 수신자 규칙 밖이라 post · deleteAcct 를 부를 수 있음(구현 리뷰 R1 · Manager 변이 M9 · M14).
+	receiverTypes := map[*ast.Ident]bool{}
+	for _, decl := range f.Decls {
+		if fd, ok := decl.(*ast.FuncDecl); ok && fd.Recv != nil {
+			for _, field := range fd.Recv.List {
+				ast.Inspect(field.Type, func(n ast.Node) bool {
+					if id, ok := n.(*ast.Ident); ok {
+						receiverTypes[id] = true
+					}
+					return true
+				})
+			}
+		}
+	}
 	// 파일 밖 이름: universe ∪ 허용 목록 밖은 위반(같은 패키지의 New · buildOrderCreate · postWithHeaders 등).
 	for _, id := range f.Unresolved {
+		if id.Name == "Client" && !receiverTypes[id] {
+			out = append(out, fmt.Sprintf("Client used outside a method receiver type (line %d)", fset.Position(id.Pos()).Line))
+		}
 		if types.Universe.Lookup(id.Name) == nil && !a235AllowedUnresolved[id.Name] {
 			out = append(out, "unresolved identifier "+id.Name)
 		}
@@ -246,16 +265,42 @@ func (c *Client) Probe(ctx context.Context) error {
 	/*BODY*/
 	return nil
 }
+
+/*DECL*/
 `
 
 // D2 ② 양성 대조군 — 같은 판정 함수가 심은 위반 하나하나를 그 이름으로 보고하는지 단언.
 // 「위반 ≥ 1」이 아니라 문구로 가름: 다른 규칙이 우연히 잡아 주는 것을 통과로 치지 않음.
 func TestA235ReadOnlyJudgeNamesEachPlantedViolation(t *testing.T) {
-	plant := func(imp, body string) []byte {
-		return []byte(strings.Replace(strings.Replace(a235ProbeTemplate, "/*IMPORT*/", imp, 1), "/*BODY*/", body, 1))
+	plant := func(imp, body, decl string) []byte {
+		src := strings.Replace(a235ProbeTemplate, "/*IMPORT*/", imp, 1)
+		src = strings.Replace(src, "/*BODY*/", body, 1)
+		return []byte(strings.Replace(src, "/*DECL*/", decl, 1))
 	}
-	if v := listedStocksReadOnlyViolations(plant("", "")); len(v) != 0 {
+	// 수신자 선언(func (c *Client) Probe)만 있는 탐침은 위반 0 — Client 규칙이 수신자 자리를 위반으로 세지 않음.
+	if v := listedStocksReadOnlyViolations(plant("", "", "")); len(v) != 0 {
 		t.Fatalf("clean probe has violations: %v", v)
+	}
+	// Client 규칙 대조군 — 각 모양이 「이 규칙의 문구」로 걸리는지, 그리고 다른 규칙 문구로는 안 걸리는지(우연한 통과 금지) 단언.
+	const clientRule = "Client used outside a method receiver type"
+	clientCases := []struct{ name, body, decl string }{
+		{"composite literal", "x := &Client{}\n\t_ = x.post(ctx, \"/api/v1/orders\", nil, nil)", ""},
+		{"new", `_ = new(Client).deleteAcct(ctx, "/api/v1/orders/1", nil)`, ""},
+		{"method expression", "f := (*Client).post\n\t_ = f", ""},
+		{"function parameter", "", "func h(x *Client) { _ = x.post(context.Background(), \"/api/v1/orders\", nil, nil) }"},
+		{"package var initializer", "", "var leak = new(Client)"},
+		{"helper function local (M9)", "", "func a235Sneaky() { x := &Client{}; _ = x }"},
+	}
+	for _, tc := range clientCases {
+		v := listedStocksReadOnlyViolations(plant("", tc.body, tc.decl))
+		if len(v) == 0 {
+			t.Fatalf("%s: no violations", tc.name)
+		}
+		for _, s := range v {
+			if !strings.HasPrefix(s, clientRule) {
+				t.Fatalf("%s: violation %q is not the Client rule (all: %q)", tc.name, s, v)
+			}
+		}
 	}
 	cases := []struct {
 		name, imp, body, want string
@@ -276,7 +321,7 @@ func TestA235ReadOnlyJudgeNamesEachPlantedViolation(t *testing.T) {
 			`import "github.com/JungHoonGhae/tossinvest-cli/internal/orderintent" is not allowed`},
 	}
 	for _, tc := range cases {
-		v := listedStocksReadOnlyViolations(plant(tc.imp, tc.body))
+		v := listedStocksReadOnlyViolations(plant(tc.imp, tc.body, ""))
 		found := false
 		for _, s := range v {
 			found = found || strings.Contains(s, tc.want)

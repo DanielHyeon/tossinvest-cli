@@ -90,6 +90,10 @@ func (c *Client) ListedStocks(ctx context.Context, q ListedStocksQuery) ([]Liste
 	if err := c.get(ctx, listedStocksPath, v, &raw); err != nil {
 		return nil, err
 	}
+	// 계약은 배열 — null 을 0행으로 받으면 「목록이 비었다」와 「브로커가 목록을 안 줬다」가 같아짐. 빈 배열 [] 은 nil 이 아님.
+	if raw == nil {
+		return nil, nullResultError(listedStocksPath)
+	}
 	out := make([]ListedStock, 0, len(raw))
 	for i, r := range raw {
 		// required 5 전부 검사, symbol 은 빈 문자열도 위반.
@@ -134,6 +138,10 @@ func (c *Client) StockDetails(ctx context.Context, symbols []string) ([]StockDet
 	if err := c.get(ctx, stockDetailsPath, v, &raw); err != nil {
 		return nil, err
 	}
+	// 계약은 배열 — null 을 0행으로 받으면 「목록이 비었다」와 「브로커가 목록을 안 줬다」가 같아짐. 빈 배열 [] 은 nil 이 아님.
+	if raw == nil {
+		return nil, nullResultError(stockDetailsPath)
+	}
 	out := make([]StockDetail, 0, len(raw))
 	for i, r := range raw {
 		// 싣는 8 필드는 전부 StockInfo.required — 하나라도 없으면 묶음 전체 실패.
@@ -165,6 +173,11 @@ func (c *Client) StockDetails(ctx context.Context, symbols []string) ([]StockDet
 		})
 	}
 	return out, nil
+}
+
+// nullResultError 는 {"result":null} 응답을 ErrServer 로 분류함.
+func nullResultError(path string) error {
+	return fmt.Errorf("%w: GET %s: result is null", ErrServer, path)
 }
 
 // requiredFieldError 는 응답 계약 위반을 ErrServer 로 분류함 — 행 번호 · 필드 이름을 실어 어느 행이 깼는지 남김.
