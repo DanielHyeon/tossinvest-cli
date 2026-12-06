@@ -161,6 +161,22 @@ NEW = [
     ("mxF25-reduce-event-regime-cap", "lanea.go",
      sub("capRatio.FloatString(2), fmtMoney(m, b.exposure)", "ratio(RegimeCap(c.regime.Regime)).FloatString(2), fmtMoney(m, b.exposure)"),
      "regime_reduce 기록의 cap 을 laneACap 대신 RegimeCap 으로"),
+    # 후속 수리(Manager 지시 2026-12-07): 보유·대기 종목 일봉 없음 = 하드 오류
+    ("mxM1-fill-missing-daily-guard-removed", "account_day.go",
+     sub("if n == 0 {\n\t\t\t\treturn nil, fmt.Errorf(\"a233: %s fill phase",
+         "if n == 0 {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tif false {\n\t\t\t\treturn nil, fmt.Errorf(\"a233: %s fill phase"),
+     "체결 단계 일봉 없음 가드 삭제(조용히 건너뜀)"),
+    ("mxM2-signal-missing-daily-guard-removed", "account_day.go", sub("if len(c.series[sym]) == 0 {", "if false {"),
+     "신호 단계 일봉 없음 가드 삭제"),
+    ("mxM3-fill-guard-held-only", "account_day.go",
+     sub("for _, sym := range a.symbols(in.Market) {",
+         "for _, p := range a.Positions {\n\t\t\tsym := p.Symbol\n\t\t\tif p.Market != in.Market {\n\t\t\t\tcontinue\n\t\t\t}"),
+     "체결 단계 가드가 보유만 보고 대기 주문 종목을 뺌"),
+    ("mxM4-signal-guard-widened-to-candidates", "account_day.go",
+     sub("\tfor _, a := range prev.Accounts {\n\t\tfor _, sym := range a.symbols(m) {",
+         "\tfor _, cd := range in.CandidatesA {\n\t\tif len(c.series[cd.Symbol]) == 0 {\n\t\t\treturn Ledger{}, DayLog{}, fmt.Errorf(\"a233: mutant candidate %s\", cd.Symbol)\n\t\t}\n\t}\n"
+         "\tfor _, a := range prev.Accounts {\n\t\tfor _, sym := range a.symbols(m) {"),
+     "신호 단계 가드를 후보 종목까지 넓힘(정상 입력 거절)"),
 ]
 
 

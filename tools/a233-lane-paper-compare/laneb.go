@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"math/big"
 	"sort"
 	"time"
@@ -139,8 +140,8 @@ func (a *Account) laneBSignals(c *dayCtx, sigs []CandidateSignal, log *DayLog) e
 	m := c.in.Market
 	b, ok := a.book(m, c.marks)
 	if !ok {
-		log.event(a, m, "", EventSignalUnavailable, "equity_unavailable", "")
-		return nil
+		// SignalPhase 가 보유·대기 종목의 일봉 없음을 먼저 거절하므로 닿지 않음 — 닿으면 축소·주문이 조용히 빠지지 않게 오류.
+		return fmt.Errorf("a233: %s account %s: equity unavailable (a held symbol has no mark)", m, a.ID)
 	}
 	pass := map[string]bool{}
 	for _, sig := range sigs {

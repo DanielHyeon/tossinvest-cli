@@ -281,9 +281,12 @@ func fillMarks(l Ledger, in DayInput) (map[string]*big.Rat, error) {
 			if err != nil {
 				return nil, fmt.Errorf("a233: daily %s: %w", sym, err)
 			}
-			if n := len(s); n > 0 {
-				marks[sym] = s[n-1].close
+			// 보유·대기 종목의 평가 가격이 없으면 상한·현금 확인이 조용히 빠지므로 단계를 멈춤(일봉 없음도 결함).
+			n := len(s)
+			if n == 0 {
+				return nil, fmt.Errorf("a233: %s fill phase for %s: daily %s has no bar before the day (held or pending)", in.Market, in.Date, sym)
 			}
+			marks[sym] = s[n-1].close
 		}
 	}
 	return marks, nil
@@ -313,11 +316,14 @@ func SignalPhase(prev Ledger, in DayInput) (Ledger, DayLog, error) {
 	if err != nil {
 		return Ledger{}, DayLog{}, err
 	}
-	// 보유 종목·대기 주문 종목의 일봉 결함은 평가·상한을 조용히 틀리게 하므로 단계 전체를 멈춤.
+	// 보유 종목·대기 주문 종목의 일봉 결함(해석 실패·봉 없음)은 평가·상한을 조용히 틀리게 하므로 단계 전체를 멈춤.
 	for _, a := range prev.Accounts {
 		for _, sym := range a.symbols(m) {
 			if msg, bad := c.invalid[sym]; bad {
 				return Ledger{}, DayLog{}, fmt.Errorf("a233: %s", msg)
+			}
+			if len(c.series[sym]) == 0 {
+				return Ledger{}, DayLog{}, fmt.Errorf("a233: %s signal phase for %s: daily %s has no bar up to the day (held or pending)", m, in.Date, sym)
 			}
 		}
 	}

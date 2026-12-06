@@ -55,7 +55,8 @@
 
 | 데이터 | 출처 | 갱신 | 예산(하루) |
 |---|---|---|---|
-| 종목 목록·발행주식수 | 공식 `/api/v1/stocks/all`(KOSPI, NYSE, NASDAQ; `securityType=STOCK`, `commonShare=true`) | 주 1회(월요일 실행) | 수 페이지 |
+| 종목 목록 | 공식 `/api/v1/stocks/all`(KOSPI, NYSE, NASDAQ; `securityType=STOCK`, `commonShare=true`) — 행은 `symbol · name · securityType · isCommonShare · isinCode` 뿐(**시장 · 발행주식수 없음**) | 주 1회(월요일 실행) | 시장당 1 |
+| 발행주식수(시가총액 = 발행주식수 × 종가) | 공식 `/api/v1/stocks`(`sharesOutstanding`, 한 번에 최대 200 종목) | 주 1회(월요일 실행) | 종목 수 ÷ 200 |
 | 일봉(종목·ONEQ) | 공식 `/api/v1/candles` `1d` | 매일 1페이지, 최초 250봉 백필 2페이지 | 후보 수 × 1 |
 | KOSPI 지수 일봉 | 공식 `/api/v1/market-indicators/KOSPI/candles` `1d` | 매일 | 1 |
 | 1분봉 | 공식 `/api/v1/candles` `1m` — 그날 진입 후보·지정가 후보·**장 시작 시점 보유 종목**(D4 매도)과 ONEQ · KOSPI 지수만 | 매일 | (후보 수 + 보유 종목 수) × 2 (`before` = 정규장 마지막 이름표 다음 분) |
@@ -65,6 +66,9 @@
 | US 재무 | EDGAR companyfacts | 새 10-Q·10-K 가 submissions 에 뜰 때만 | 변경분만 |
 | US Form 4 | EDGAR submissions → Form 4 XML | 매일 | 후보 500 + 새 Form 4 수 |
 
+- **정정(2026-12-07, 동결 스냅숏 `docs/migration/openapi.latest.json` 확인):** 처음 표는 「종목 목록·발행주식수」를 `/stocks/all` 한 곳에서 받는다고 적었으나
+  그 응답(`ListedStock`)에는 발행주식수가 없다. 두 읽기 메서드는 change `a235-listed-stock-reads-are-read-only`(`Client.ListedStocks` · `Client.StockDetails`,
+  읽기 전용 못 3종)가 더한다 — a233 은 그 메서드를 `officialReader` · 화이트리스트에 넣어 쓴다. 두 경로의 실응답은 아직 안 쟀다(a235 tasks 4 · 5.2).
 - 1분봉은 반드시 `before` 를 그날 정규장 마지막 이름표 다음 분으로 주고 읽는다. 거기서부터 거꾸로 2쪽(400봉)이면 정규장 390분에 닿는다.
   `before` 없이 최신부터 읽으면 US 는 시간외 봉 때문에 하루 약 7쪽이 든다(측정 2026-12-07: AAPL 하루 1,146~1,370봉).
   - **개장 분 도달 증명(사람 승인 2026-12-07)**: 어댑터는 받은 봉의 가장 이른 이름표가 정규장 첫 이름표(KR 09:01, US 09:31 ET) 이하임을

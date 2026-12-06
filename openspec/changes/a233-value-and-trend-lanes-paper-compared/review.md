@@ -397,3 +397,68 @@ Manager 독립 검증(2026-12-07 06:0x KST, worktree `a233-lot2` 미커밋 트�
 - Manager 해석으로 넣은 것(사람 확인 대상): (1) D+1 시가 매도를 같은 분봉 순서의 「매도」 칸에 둠(손절과 겹치면 손절가 체결 — 보수 방향),
   (2) 악화 비교의 기준을 「마지막으로 판정된 국면」으로(판정 불가일이 끼면 진짜 악화가 가려지는 것을 막음), (3) 데이터 결손일에 막는 것은
   새 포지션이고 기존 보유분의 추가 매수는 방어일과 같은 규칙, (4) 종가 출처 표지를 시장별로 나눠 US 는 미확정 유지.
+
+## 16. 로트 1a 재작업(셋째 답 반영 — 체결 단계 한 타임라인 · 국면 축소 · 데이터 결손 국면) — Manager 독립 검증(2026-12-07)
+
+대상 커밋 `621185250`(push 됨). 사용자 지시(2026-12-07 「CI 는 하지 말고 깃에 커밋하고 푸시 할것」)로 커밋 · push 가 Manager 검증보다 먼저다 — 검증은 push 뒤에 했고 고칠 것은 후속 커밋으로 간다.
+
+- 재실행(잘리지 않은 출력): `go build` rc 0, `go vet` rc 0, `gofmt -l` 0줄, `go test -count=1 -v ./tools/a233-lane-paper-compare/` rc 0 — top 148 PASS · sub 165 PASS · FAIL 0. `internal` · `cmd` · `go.mod` · `go.sum` diff 0(`17bb8b7d9..621185250`). strict rc 0.
+- 코드 대조: `FillPhase` 가 그날 체결 전부(배당 · 손절 · 시가 매도 · 익절 · 전날 신호의 매수)를 내고 `SignalPhase` 는 `fills` 인자가 없다. `fillDay` 는 이름표 오름차순, 같은 이름표 안 ① 손절 → ② 시가 매도 · 익절 → ③ 매수, 칸 안 종목 오름차순. 체결 단계 평가는 D 미만 일봉만(`fillMarks` `d < in.Date`). 악화 비교는 `LastJudged`, 판정 불가일은 기준을 안 바꾼다. 축소 목표는 `laneACap(m, 새 국면)`.
+- Manager 변이 14(사본 `tools/a233-mgr-mut2-<pid>`, 무변이 대조군 전후 rc 0, 원본 sha · HEAD 동일, 사본 삭제 — 하네스는 Manager 세션 스크래치패드): **14 CAUGHT · 0 SURVIVED.**
+
+| 변이 | 잡은 시험(일부) |
+|---|---|
+| m2 닫힌 포지션에 물타기 허용 | `TestPendingAddAfterStopIsDropped` · `TestSameBarAveragingAndStopStopWins` |
+| m3 이름표 역순 | `TestAveragingThenStopUsesNewAverage` 외 6 |
+| m5 체결 단계가 `LastJudged` 를 지움 | `TestWorsenedComparedWithLastJudged` |
+| m6 판정 불가일에도 `LastJudged` 갱신 | `TestWorsenedComparedWithLastJudged` |
+| m7 악화 비교 `>` → `>=` | `TestWorsenedComparesWithPreviousRegime` |
+| m8 판정 불가일 A 신규 진입 허용 | `TestUnjudgedRegimeBlocksNewOnly` |
+| m9 축소 순서를 수익 큰 종목부터 | `TestRegimeWorsening` |
+| m10 축소 목표를 30% 로(기각된 값) | `TestRegimeReduceAfterReasonSells` · `TestRegimeReduceEventUSCap` · `TestRegimeWorsening` |
+| m11 체결 단계 평가에 D 봉 포함 | `TestDailyDefectScope` · `TestFillMarksUseDayBeforeEvenWithValidDayBar` |
+| m13 체결 단계 상한을 늘 공격 국면으로 | `TestUnjudgedNextDayAddsUseDefenseCap` |
+| m14 같은 봉 익절에 첫 봉을 넣음 | `TestBAndNoAvgByteIdentical` 외 5 |
+| m15 악화일 축소 안 함 | `TestRegimeReduceAfterReasonSells` 외 4 |
+| m16 신호 단계가 체결 단계 없이 돎 | `TestDayPhaseOrder` |
+| m17 거래일 건너뛰기 허용 | `TestDayInputGuards` · `TestDayPhaseOrder` |
+
+- 구현자 변이 65 CAUGHT · gstack 리뷰 1회(Testing 전문가 + 적대)가 찾은 시험 공백 8은 시험 6 추가 · 1 보강으로 닫힘(구현자 보고). gstack 2회차 · Codex 외부 패스는 미실행.
+- **구현자가 보고만 한 것의 처분**
+  1. 보유 · 대기 주문 종목의 일봉이 **아예 없으면**(시리즈 없음 · 빈 시리즈) 하드 오류가 아니라 `equity_unavailable` 로 그 계좌의 그날 매수가 사라지고, 악화일이면 축소 판정이 빠진 채 `LastJudged` 만 전진해 **축소가 영구히 사라진다**(적대 리뷰 E1 · E2 재현, 코드 대조: `laneASignals` 의 조기 반환 뒤 `SignalPhase` 가 `lastJudged = c.regime`). → **수리한다(Manager 결정 — 새 정책 아님):** 이미 정한 계약 「보유 · 대기 주문 종목의 일봉 결함은 하드 오류」의 가장 큰 결함이 「없음」이다. 두 단계 모두 하드 오류로 하고 원장은 전진하지 않는다. 매매정지 종목은 옛 일봉이 남아 있어 막히지 않는다(마지막 종가로 평가 — 아래 4).
+  2. 대기 매수 종목 · 지수의 **분봉 값 결함**(파싱 실패 — 조회 실패는 `minute_unavailable` 사유라 해당 없음)이 `FillPhase` 전체를 멈춘다. → 그대로 둔다: 일봉 결함 규칙과 같은 처분(보유 · 대기 주문 종목의 결함 = 단계 정지)이고, 정지는 조용한 건너뛰기가 아니라 그날 미확정이다(다음 실행이 순서대로 메운다). 봉 원문 캐시 때문에 같은 결함이 반복될 수 있다 — 5.2 실측에서 빈도를 보고 사람이 결정할 항목으로 HANDOFF 에 둔다.
+  3. 같은 이름표의 매수는 종목 오름차순으로 현금을 쓴다(신호 우선순위 아님). → 문서(D4 「칸 안은 종목 오름차순」)대로다. 하루 2건 우선순위는 신호 단계에서 이미 적용된다.
+  4. 평가 가격은 「D−1 이하 마지막 종가」라 매매정지 · 결손 종목은 며칠 묵은 종가로 평가된다(표시 없음). → 로트 1b 리포트(3.9)에서 「묵은 평가 가격」 종목 · 일수를 표시한다(기록만, 동작 변화 없음).
+  5. 악화일에도 A 신규 진입은 막지 않는다(상한 안에서만 체결 — `buyRoom` `regime_cap`). → 그대로(v4 에 금지 규칙 없음).
+- tasks: 3.4 는 후속 수리(위 1) 뒤 체크. 3.5 · 3.6 은 통합 로트의 물타기 · 갭 통합 시험과 함께.
+- 이름 바뀜: `ExitPhase` → `FillPhase`, `EntryPhase` → `SignalPhase`(위 절들의 옛 이름은 당시 기록이라 고치지 않음).
+
+### 16.1 후속 수리 — 보유 · 대기 종목 일봉 없음 = 하드 오류(위 처분 1)
+
+커밋: 이 소절을 담은 커밋(부모 `621185250`, sha 는 그 커밋 메시지 · 구현자 보고). RED `analysis/tdd/3.4-red-lot1a-missing-daily.txt` → GREEN `analysis/tdd/3.4-green-lot1a-missing-daily.txt`
+(top 151 · sub 165 PASS · FAIL 0, gofmt 0줄 · vet · build rc 0).
+
+- 코드: `fillMarks` 가 보유 · 대기 종목의 D 미만 봉 0개면 `fill phase … daily <종목> has no bar before the day` 오류. `SignalPhase` 가 보유 · 대기 종목의 D 이하 봉 0개면
+  `signal phase … daily <종목> has no bar up to the day` 오류. 둘 다 원장 · 진행(`LastJudged` 포함)을 돌려주지 않음.
+- `laneASignals` · `laneBSignals` 의 `equity_unavailable` 조기 반환은 오류 반환으로 바꿈. 닿지 않음의 근거: 두 함수의 호출자는 `SignalPhase` 뿐이고,
+  `book` 이 실패하는 유일한 조건은 보유 종목의 `c.marks` 없음인데, `c.marks[sym]` 은 `c.series[sym]` 이 비어 있지 않을 때 설정되고 새 가드가 `prev`(체결 단계 뒤 원장)의 보유 ∪ 주문 종목 전부에서 그것을 먼저 요구함.
+- 그대로 둔 다른 경로: `placeBuy` 의 `held equity_unavailable`(체결 단계). `FillPhase` 안에서는 `fillMarks` 가 보유 ∪ 대기 종목 전부의 평가 가격을 요구하고 그날 산 종목도 대기 종목이라 닿지 않지만,
+  지시 범위(레인 두 함수) 밖이라 이벤트 그대로 둠 — 직접 부르는 단위 시험(`TestPlaceBuyHoldReasons` 「equity unavailable」)만 닿음.
+- 시험: `TestSignalPhaseMissingHeldDailyIsHardError`(악화일 보유 종목 일봉 없음 → 오류 · 원장 없음, 같은 입력에 일봉을 채우면 `regime_reduce`, 마지막 봉이 며칠 전인 보유 종목은 오류 아님 · 그 종가로 평가),
+  `TestSignalPhaseMissingCandidateDailyIsNotAnError`(보유 · 대기 아닌 후보의 일봉 없음은 `daily_missing` 만), `TestFillPhaseMissingDailyIsHardError`(보유 · 대기 매수 · D 봉 하나뿐 → 오류, 매매정지 모양은 D−1 봉과 바이트 동일).
+  `TestExitPhaseDayTwo` 는 입력에 P 의 D−1 일봉을 더함(이제 필수 입력).
+- 변이(구현자 하네스 `lot1a-fillphase-mutate.py`, 무변이 대조군 전후 GREEN): mxM1 체결 가드 삭제 · mxM2 신호 가드 삭제 · mxM3 체결 가드가 보유만(대기 주문 제외) · mxM4 신호 가드를 후보까지 넓힘 → **4/4 CAUGHT**(M4 는 `TestSignalPhaseMissingCandidateDailyIsNotAnError` 가 잡음). 하네스 합계 CAUGHT 69 · RETIRED 1 · SURVIVED 0 · INVALID 0.
+  신호 단계 「보유만」 변이는 넣지 않음 — 체결 단계 뒤 원장의 주문은 보유 종목의 이월 시가 매도뿐이라(매수는 이월 없음) 보유 ∪ 주문 = 보유, 동등 변이.
+- gstack 리뷰: 생략(작은 수리 — Manager 지시 「다시 안 돌려도 된다」).
+
+## 17. 공시 응답 표본(tasks 3.9.1) — Manager 독립 검증(2026-12-07)
+
+대상 커밋 `ca732fcd7`(브랜치 `feat/a233-lot2b-samples`, Manager 가 비밀 검사 뒤 push).
+
+- 호출: OpenDART 9(형식 오류 1 + 표본 8) · EDGAR 6. 사람 승인은 「OpenDART 약 8회 · EDGAR 약 6회 … 한도를 아끼려고 줄이지 마세요」 — OpenDART 9 는 Manager 해석이고 사용자에게 보고했다. 누계 파일 `{"data.sec.gov":3,"opendart.fss.or.kr":9,"www.sec.gov":3}`.
+  - 첫 호출 실패 원인: 키 파일이 `이름=값` 한 줄(53 바이트 · `=` 1개 · 마지막 영숫자 연속 40자 — 내용 출력 없이 모양만 잼)인데 줄 전체를 키로 보냄 → HTTP 200 · status 100. 하네스가 값 40자만 쓰도록 고쳤고(받는 모양 둘: 40자 영숫자 · `이름=40자 영숫자`), 실패 응답은 `dart-00-invalid-key` 로 보존했다.
+- 비밀 검사(Manager, 커밋된 트리 대상): 커밋의 32 파일 + 압축 안 본문 15 = 47 blob 에서 키 40자 값 · 53자 줄 · 연락처 줄 · 이메일 · 이름 · 이메일 로컬 부분(대소문자 · URL 인코딩 형태 포함) **0건**. `crtfc_key=` 0건 · `authorization` 0건. 양성 대조군: 알려진 문자열 `ifrs-full_Equity` 가 압축 본문 15 중 3에서 발견(검사기가 압축 안을 읽음).
+- 재현: `--cache-only` rc 0, 요약 sha256 앞 16자 `42da748308845dfa` 전후 동일, 누계 파일 전후 동일(실호출 0), 작업 트리 변화 0.
+- 표본이 정한 것(파서 로트 2b 입력): OpenDART 는 오류도 HTTP 200(본문 판정) · `sj_div` 로 먼저 거름 · 계정은 `account_id` · 3분기보고서 IS 는 단독/누적 필드가 따로 · KB금융은 유동 구분 행 없음 · `induty_code` 5자리 문자열 · `list.json` 쪽 넘김 필수 · 전환사채는 정확 일치. EDGAR 는 Form 4 참거짓 `true/false/1/0` · `primaryDocument` 접두 제거.
+- **표본에 없던 것:** 구조화된 배당 기준일 · 배당락일(두 출처 모두 — HANDOFF Q2 규칙대로 「기준일도 없으면 배당 미반영」이 전 종목에 적용된다), 한도 헤더(전 응답 0 — D3 보수적 하한 유지), 반기 · 1분기 보고서 모양, 삼성 `induty_code`, AAPL 외 회사의 us-gaap 개념.
+

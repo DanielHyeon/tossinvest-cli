@@ -85,3 +85,5 @@ RED `../tdd/3.4-red-lot1a-review3.txt` → GREEN `../tdd/3.4-green-lot1a-review3
 - 리뷰 1회차 생존 변이 → 시험: mxF18·F20(판정 불가일 하루 끝 Regime 이 방어) → `TestWorsenedComparedWithLastJudged` 에 Regime 단언 추가,
   mxF19(체결 상한을 LastJudged 로) → `TestUnjudgedNextDayAddsUseDefenseCap`, mxF21(정상 D 봉 종가로 평가) → `TestFillMarksUseDayBeforeEvenWithValidDayBar`,
   mxF22 → `TestSameLabelBuysInSymbolOrder`, mxF23 → `TestNewEntryClearsOldStopRecord`, mxF24 → `TestSameLabelStopsInSymbolOrder`, mxF25 → `TestRegimeReduceEventUSCap`.
+- 후속 수리(일봉 없음 = 하드 오류): mxM1(체결 가드 삭제) · mxM2(신호 가드 삭제) · mxM3(체결 가드가 보유만) · mxM4(신호 가드를 후보까지) → 4/4 CAUGHT.
+  합계 CAUGHT 69 · RETIRED 1. 신호 단계 「보유만」 변이는 동등(체결 단계 뒤 주문 = 보유 종목의 이월 매도뿐)이라 넣지 않음.

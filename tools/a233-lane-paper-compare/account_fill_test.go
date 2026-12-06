@@ -35,17 +35,23 @@ func (b *fillBench) stock(sym, mark, base string, ov map[string]Bar) {
 
 func (b *fillBench) run() (Ledger, DayLog) {
 	b.t.Helper()
+	l, log, err := b.runErr()
+	if err != nil {
+		b.t.Fatalf("FillPhase: %v", err)
+	}
+	return l, log
+}
+
+// runErr 는 run 과 같되 체결 단계 오류를 돌려줌(거절 시험용).
+func (b *fillBench) runErr() (Ledger, DayLog, error) {
+	b.t.Helper()
 	d := b.days[1]
 	stocks := map[string][]Bar{}
 	for sym, p := range b.base {
 		stocks[sym] = minuteDay(b.t, MarketKR, d, p, b.minute[sym])
 	}
 	in := DayInput{Market: MarketKR, Date: d, TradingDays: b.days, Daily: b.daily}
-	l, log, err := FillPhase(b.l, in, fillsFor(MarketKR, d, minuteDay(b.t, MarketKR, d, "2500", nil), stocks))
-	if err != nil {
-		b.t.Fatalf("FillPhase: %v", err)
-	}
-	return l, log
+	return FillPhase(b.l, in, fillsFor(MarketKR, d, minuteDay(b.t, MarketKR, d, "2500", nil), stocks))
 }
 
 func bPosition(sym, qty, avg string) Position {
@@ -538,4 +544,126 @@ func TestRegimeReduceEventUSCap(t *testing.T) {
 	if len(e) != 1 || e[0].Reason != "offense→neutral" || !strings.HasPrefix(e[0].Detail, "cap=0.50 ") {
 		t.Errorf("regime_reduce events %+v, want offense→neutral cap=0.50", e)
 	}
+}
+
+// missingDailyWorld 는 국면이 공격 → 방어로 악화되는 날(days[259], 지수 하락)의 신호 단계 입력임. A 가 P 를 보유(노출 > 방어 50%).
+// pDaily 가 nil 이면 P 일봉이 통째로 빠짐.
+func missingDailyWorld(t *testing.T, pDaily []DailyBar, cands []CandidateA) (Ledger, DayInput) {
+	t.Helper()
+	days := tradingDays(t, "2025-01-01", 260)
+	falling := make([]dspec, 260)
+	for i := range falling {
+		falling[i] = flatSpec(fmt.Sprint(2400-i), "1")
+	}
+	l := NewLedger()
+	l.Progress[MarketKR] = MarketProgress{Date: days[259], Stage: StageFills, Regime: RegimeResult{Regime: RegimeOffense}, LastJudged: RegimeResult{Regime: RegimeOffense}}
+	a := &l.Accounts[0]
+	a.Cash[MarketKR] = "100000"
+	a.Positions = []Position{{Market: MarketKR, Symbol: "P", Sector: "C26", Qty: "1000", AvgPrice: "1000.0000", Invested: "0", LastBuyPrice: "1000", LastBuyQty: "1000", Tranche: 1}}
+	daily := map[string][]DailyBar{}
+	if pDaily != nil {
+		daily["P"] = pDaily
+	}
+	return l, DayInput{Market: MarketKR, Date: days[259], TradingDays: days, IndexDaily: dailyFor(t, MarketKR, days, falling), Daily: daily, CandidatesA: cands}
+}
+
+// TestSignalPhaseMissingHeldDailyIsHardError 는 「보유·대기 종목의 일봉 결함은 하드 오류」의 빈칸(일봉 없음)을 고정함(Manager 지시 2026-12-07, 리뷰 E1·E2):
+// 악화일에 보유 종목 일봉이 통째로 빠지면 신호 단계가 오류이고 원장을 돌려주지 않음(LastJudged 전진 없음) — 같은 입력에 일봉을 채워
+// 다시 돌리면 regime_reduce 가 나옴(축소가 조용히 사라지지 않음). 마지막 봉이 며칠 전인 보유 종목(매매정지 모양)은 오류가 아니고 그 종가로 평가됨.
+func TestSignalPhaseMissingHeldDailyIsHardError(t *testing.T) {
+	l, in := missingDailyWorld(t, nil, nil)
+	out, _, err := SignalPhase(l, in)
+	if err == nil || !strings.Contains(err.Error(), "signal phase") || !strings.Contains(err.Error(), "daily P") {
+		t.Fatalf("missing held daily: err %v, want a signal-phase error naming P", err)
+	}
+	if len(out.Accounts) != 0 || out.Progress[MarketKR].LastJudged.Regime != "" {
+		t.Errorf("ledger returned on error: %+v", out.Progress)
+	}
+	for _, cs := range []struct {
+		name string
+		bars []DailyBar
+	}{
+		{"daily filled", dailyFor(t, MarketKR, in.TradingDays, flatSpecs("1000", 260))},
+		{"halted: last bar days ago", dailyFor(t, MarketKR, in.TradingDays[:255], flatSpecs("1000", 255))},
+	} {
+		l, in := missingDailyWorld(t, cs.bars, nil)
+		_, log, err := SignalPhase(l, in)
+		if err != nil {
+			t.Fatalf("%s: %v", cs.name, err)
+		}
+		e := eventsOf([]DayLog{log}, EventRegimeReduce)
+		if len(e) != 1 || e[0].Reason != "offense→defense" || !strings.Contains(e[0].Detail, "exposure=1000000 ") {
+			t.Errorf("%s: regime_reduce %+v, want offense→defense with P marked at its last close 1000", cs.name, e)
+		}
+	}
+}
+
+// TestSignalPhaseMissingCandidateDailyIsNotAnError 는 거절하지 말아야 할 정상 입력을 고정함: 보유도 대기도 아닌 후보 종목의 일봉 없음은
+// 그 종목만 판정 불가(daily_missing)이고 단계는 계속 감.
+func TestSignalPhaseMissingCandidateDailyIsNotAnError(t *testing.T) {
+	l, in := missingDailyWorld(t, dailyFor(t, MarketKR, tradingDays(t, "2025-01-01", 260), flatSpecs("1000", 260)), []CandidateA{candA("Q")})
+	_, log, err := SignalPhase(l, in)
+	if err != nil {
+		t.Fatalf("candidate without daily stopped the phase: %v", err)
+	}
+	if s := sigOf(t, log.Signals, "Q"); s.Pass || s.Reason != "daily_missing" {
+		t.Errorf("Q signal %+v, want daily_missing", s)
+	}
+}
+
+// TestFillPhaseMissingDailyIsHardError 는 체결 단계에서 보유 종목 · 대기 매수 종목의 평가 가격(D 미만 일봉)이 없으면 오류임을 고정함.
+// D 봉 하나뿐인 종목도 D 미만 봉이 0개라 같음. 마지막 봉이 며칠 전인 보유 종목은 오류가 아니고 그 종가로 평가됨(D−1 봉과 바이트 동일).
+func TestFillPhaseMissingDailyIsHardError(t *testing.T) {
+	held := func() *fillBench {
+		b := newFillBench(t)
+		b.stock("S", "1000", "1000", nil)
+		b.l.Accounts[1].Positions = []Position{bPosition("S", "100", "1000.0000")}
+		return b
+	}
+	pending := func() *fillBench {
+		b := newFillBench(t)
+		b.stock("P", "1270", "1270", nil)
+		b.l.Accounts[0].Orders = []Order{{Market: MarketKR, Symbol: "P", Sector: "C26", Side: SideBuy, Kind: OrderEntry, Budget: "800000", New: true, Tranche: 1, High52: "1400", SignalDate: b.days[0]}}
+		return b
+	}
+	for _, cs := range []struct {
+		name string
+		b    *fillBench
+		sym  string
+		dBar bool // D 봉 하나만 남김
+	}{
+		{"held symbol without daily", held(), "S", false},
+		{"pending buy symbol without daily", pending(), "P", false},
+		{"held symbol with only the day-D bar", held(), "S", true},
+	} {
+		if cs.dBar {
+			cs.b.daily[cs.sym] = dailyFor(t, MarketKR, cs.b.days[1:], []dspec{flatSpec("1000", "1000")})
+		} else {
+			delete(cs.b.daily, cs.sym)
+		}
+		out, _, err := cs.b.runErr()
+		if err == nil || !strings.Contains(err.Error(), "fill phase") || !strings.Contains(err.Error(), "daily "+cs.sym) {
+			t.Errorf("%s: err %v, want a fill-phase error naming %s", cs.name, err, cs.sym)
+		}
+		if len(out.Accounts) != 0 {
+			t.Errorf("%s: ledger returned on error", cs.name)
+		}
+	}
+	// 매매정지 모양: X 의 마지막 봉이 D−1 보다 여러 날 앞(종가 2000)이어도 D−1 종가 2000 일 때와 바이트 동일.
+	plain := laterSellBench(t, nil)
+	halted := laterSellBench(t, nil)
+	halted.daily["X"] = dailyFor(t, MarketKR, []string{"2026-01-20"}, []dspec{flatSpec("2000", "1000")})
+	l1, log1 := plain.run()
+	l2, log2 := halted.run()
+	if jsonOf(t, l1) != jsonOf(t, l2) || jsonOf(t, log1) != jsonOf(t, log2) {
+		t.Errorf("halted holding marked differently:\n%s\n%s", jsonOf(t, log1), jsonOf(t, log2))
+	}
+}
+
+func flatSpecs(price string, n int) []dspec {
+	out := make([]dspec, n)
+	for i := range out {
+		out[i] = flatSpec(price, "1000")
+	}
+	return out
 }

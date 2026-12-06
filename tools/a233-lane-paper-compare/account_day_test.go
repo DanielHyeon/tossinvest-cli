@@ -279,7 +279,9 @@ func TestExitPhaseDayTwo(t *testing.T) {
 		if c.bars != nil {
 			stocks["P"] = newestFirst(c.bars)
 		}
-		in := DayInput{Market: MarketKR, Date: day, TradingDays: []string{prev, day}, Dividends: []DividendInput{{Symbol: "P", ExDate: day, PerShare: sPtr("10")}}}
+		// P 의 D−1 일봉(평가 가격)은 체결 단계 필수 입력임(보유 종목 일봉 없음 = 하드 오류).
+		in := DayInput{Market: MarketKR, Date: day, TradingDays: []string{prev, day}, Dividends: []DividendInput{{Symbol: "P", ExDate: day, PerShare: sPtr("10")}},
+			Daily: map[string][]DailyBar{"P": dailyFor(t, MarketKR, []string{prev}, []dspec{flatSpec("1270", "1000")})}}
 		l, log, err := FillPhase(start(), in, fillsFor(MarketKR, day, nil, stocks))
 		if err != nil {
 			t.Fatalf("%s: %v", c.name, err)
