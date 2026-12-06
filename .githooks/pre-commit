@@ -21,13 +21,25 @@ staged() { git -c core.quotePath=false diff --cached --no-renames --name-only "$
 # 이번 커밋이 만든 변경만 대상으로 함 — 저장소 전체 strict 는 옛 change · main spec 경고로 모든 커밋을 막음.
 paths="$(staged)" || fail "git diff --cached 실패"
 if merge_head="$(git rev-parse -q --verify MERGE_HEAD)"; then
-  # merge 해결 커밋은 두 부모 어느 쪽과도 다른 경로만 이 커밋이 만든 변경임 — 남이 고친 change 를 떠안지 않음.
+  # merge 해결 커밋은 git 이 스스로 만든 자동 병합 결과와 다른 경로만 사람이 만든 변경임 — 남이 고친 change 가
+  # 자동 병합(두 부모 모두와 다름)으로 들어와도 떠안지 않음(r2). merge-tree rc 1 은 「충돌 있음」이고 첫 줄 트리는 그대로 나옴.
   # shortcut: 첫 MERGE_HEAD 만 봄(octopus 는 충돌 시 커밋이 안 됨), `merge --no-commit` octopus 면 대상이 넓어질 수 있음.
-  theirs="$(staged "$merge_head")" || fail "git diff --cached MERGE_HEAD 실패"
-  paths="$({ printf '%s\n' "$paths" | sort -u; printf '%s\n' "$theirs" | sort -u; } | sort | uniq -d)"
+  auto="$(git merge-tree --write-tree HEAD "$merge_head")"
+  if [ $? -le 1 ] && [ -n "$auto" ]; then
+    paths="$(staged "${auto%%
+*}")" || fail "git diff --cached <자동 병합 트리> 실패"
+  else
+    # 자동 병합 트리를 못 만들면(옛 git · 커밋 아닌 MERGE_HEAD) 좁히지 않음 — 더 많이 검증하는 쪽
+    echo "pre-commit: git merge-tree 실패 — merge 대상을 좁히지 않고 전부 검증함" >&2
+  fi
+fi
+# openspec · openspec/changes 자리를 symlink 등으로 바꾸면 아래 id 추출 · 인덱스 조회가 change 를 못 봄
+if printf '%s\n' "$paths" | grep -x -e openspec -e openspec/changes >&2; then
+  fail "openspec · openspec/changes 자리의 디렉터리 아닌 항목은 검증 못 함"
 fi
 
 set -f  # id 에 글롭 문자가 있어도 파일 이름으로 펼치지 않음
+# LC_ALL=C: UTF-8 로케일의 sed 는 UTF-8 아닌 바이트가 든 줄을 버려 그 change 가 조용히 빠짐(r2 실측)
 ids="" specs=""
 while IFS= read -r id; do
   case "$id" in
@@ -39,12 +51,13 @@ while IFS= read -r id; do
       continue
       ;;
   esac
-  left="$(git ls-files -- ":(literal)openspec/changes/$id/")" || fail "git ls-files 실패"
+  # 끝 / 없이 찾음 — change 자리 자체가 symlink · gitlink 여도 빠지지 않고 아래에서 거절됨
+  left="$(git ls-files -- ":(literal)openspec/changes/$id")" || fail "git ls-files 실패"
   [ -n "$left" ] || continue # 인덱스에서 사라진 change(archive 로 옮긴 원본)
   ids="$ids $id"
-  specs="$specs :(literal)openspec/changes/$id/"
+  specs="$specs :(literal)openspec/changes/$id"
 done <<EOF
-$(printf '%s\n' "$paths" | sed -n 's#^"\{0,1\}openspec/changes/\([^/]*\)/.*#\1#p' | sort -u)
+$(printf '%s\n' "$paths" | LC_ALL=C sed -n 's#^"\{0,1\}openspec/changes/\([^/]*\).*#\1#p' | LC_ALL=C sort -u)
 EOF
 [ -n "$ids" ] || exit "$status"
 
@@ -61,9 +74,10 @@ trap 'rm -rf "$tmp"' EXIT
 tree="$(git write-tree)" || fail "git write-tree 실패 — 커밋될 트리를 만들 수 없음"
 GIT_INDEX_FILE="$tmp/index" git read-tree "$tree" || fail "git read-tree 실패"
 entries="$(GIT_INDEX_FILE="$tmp/index" git ls-files -s -- $specs)" || fail "git ls-files -s 실패"
-if printf '%s\n' "$entries" | grep '^120000 ' >&2; then
-  # symlink 는 꺼낸 자리에서 가리키는 곳이 달라져 커밋될 내용을 판정할 수 없음
-  fail "change 아래 symlink(모드 120000)는 검증 못 함"
+if printf '%s\n' "$entries" | grep '^1[26]0000 ' >&2; then
+  # symlink 는 꺼낸 자리에서 가리키는 곳이 달라지고 gitlink 는 꺼낼 내용이 없어 커밋될 내용을 판정할 수 없음
+  # (change 자리 자체가 symlink 인 경우 포함 — specs 가 끝 / 없이 그 항목을 고름)
+  fail "change 아래 symlink(모드 120000) · gitlink(모드 160000)는 검증 못 함"
 fi
 GIT_INDEX_FILE="$tmp/index" git ls-files -z -- openspec/specs/ $specs >"$tmp/list" || fail "git ls-files 실패"
 GIT_INDEX_FILE="$tmp/index" git checkout-index --prefix="$tmp/root/" -z --stdin <"$tmp/list" ||

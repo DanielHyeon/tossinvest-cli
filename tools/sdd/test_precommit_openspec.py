@@ -120,6 +120,7 @@ class Repo:
             ["git", "-C", str(self.path), *args],
             capture_output=True,
             text=True,
+            errors="surrogateescape",  # 시험 22 의 UTF-8 아닌 이름이 출력에 그대로 나옴
             env=env if env is not None else {**os.environ, **QUIET},
             check=check,
         )
@@ -504,6 +505,42 @@ class PrecommitOpenspecTest(unittest.TestCase):
         r = self.repo.judge(self.repo.env_real())
         self.repo.assert_passed(r)
         self.assertNotIn(WARN_ID, r["hook"].stderr)
+
+    def test_24_symlinked_changes_dir_is_refused(self) -> None:
+        """㉔ (r2 security) `openspec/changes` 자체를 symlink 로 바꿈 → 원래 change 가 「archive 로 옮긴 원본」처럼 빠져
+        조용히 통과하지 않고 실패."""
+        self.repo.change(WARN_ID, warn=True)
+        self.repo.commit_base("openspec/")
+        changes = self.repo.path / "openspec" / "changes"
+        changes.rename(self.repo.path / "elsewhere")
+        os.symlink("../elsewhere", changes)
+        self.repo.git("add", "-A", "--", "openspec")
+        self.assertIn("120000", self.repo.git("ls-files", "-s", "--", "openspec/changes").stdout)
+        r = self.repo.judge(self.repo.env_fake())
+        self.repo.assert_blocked(r)
+        self.assertIn("openspec/changes", r["hook"].stderr)
+
+    def test_25_gitlink_inside_change_is_refused(self) -> None:
+        """㉕ (r2 security) change 아래 gitlink(모드 160000)는 꺼낼 내용이 없어 판정을 믿을 수 없으므로 실패."""
+        self.repo.change(CLEAN_ID, warn=False)
+        self.repo.git("add", "-A")
+        sub = f"openspec/changes/{CLEAN_ID}/specs/sub"
+        self.repo.git("update-index", "--add", "--cacheinfo", f"160000,{self.repo.head()},{sub}")
+        self.assertIn("160000", self.repo.git("ls-files", "-s", "--", sub).stdout)
+        r = self.repo.judge(self.repo.env_fake())
+        self.repo.assert_blocked(r)
+        self.assertIn("gitlink", r["hook"].stderr)
+
+    def test_26_merge_tree_failure_validates_without_narrowing(self) -> None:
+        """㉖ (r2) merge-tree 가 실패하면(여기서는 MERGE_HEAD 가 커밋이 아님) 좁히지 않고 이 커밋의 change 를 전부 검증한다 —
+        실패를 「대상 0」 으로 두지 않음. `git commit` 은 MERGE_HEAD 를 스스로 읽으므로 `git hook run` 만 잰다."""
+        self.repo.change(CLEAN_ID, warn=False)
+        self.repo.git("add", "-A")
+        tree = self.repo.git("write-tree").stdout.strip()
+        (self.repo.path / ".git" / "MERGE_HEAD").write_text(tree + "\n", encoding="utf-8")
+        hook = self.repo.git("hook", "run", "pre-commit", env=self.repo.env_fake(), check=False)
+        self.assertIn("merge-tree 실패", hook.stderr)
+        self.assertEqual([json.loads(c)["argv"][-1] for c in self.repo.calls()], [CLEAN_ID])
 
 
 class HookModeTest(unittest.TestCase):
