@@ -13,7 +13,7 @@
       근거: `analysis/function-logic/tools-a128-jev-shadow-probe--renderprofilecomparison/`(편집 전 판, ast.json = `pre-design/` 와 cmp 동일,
       분기 35, BTM 은 `analysis/harness/flm.py coverage pre` 커버리지 실측), `analysis/ast-evidence/enumerate_a232.py` →
       `base-ast-enumeration.txt`(base blob d540d652b). 열쇠 주장 일치: G5 fmt.Sprintf 12 필드 · 함수 안 `StateRev` 0줄, P3 `key` 12 필드 ·
-      `state_rev` 0, P2 legacy 호출 `main` 의 `load_ledger(LEDGER)`(state_rev · seen 없음). 차이 하나: proposal 의 G5 「39행」은 실제 **37행**
+      `state_rev` 0, P2 legacy 호출 `main` 의 `load_ledger(LEDGER)`(state_rev · seen 없음). 차이 하나: proposal 의 G5 「39행」은 실제 **37행**(gstack 리뷰 뒤 proposal 정정)
       (AST call 좌표 37:10) — 인용 줄 번호만 다르고 열쇠 내용은 같음.
 - [ ] 1.3 Manager freeze 리뷰 기록(`review.md`, light, 최대 2라운드).
 
@@ -41,6 +41,8 @@
       strict valid · PM `--check` rc 0.
       적대 리뷰 1차 반영(review.md §2): RED `analysis/tdd/red2.txt` → GREEN, 변이 14종(G4 5 회 반복) 전부 CAUGHT · 대조군 GREEN
       (`harness/mutation.out.txt`), 실 원장 불변 다섯 출력 IDENTICAL 재확인(`harness/invariance.out.txt`), `analysis/verify.txt` 재실행.
+      gstack 리뷰 반영(review.md §3): RED `analysis/tdd/red3.txt` → GREEN, 변이 18종(G4 5 회 반복) 전부 CAUGHT · 대조군 GREEN,
+      불변 다섯 출력 IDENTICAL 재확인, `analysis/verify.txt` 재실행, FLM 번들 갱신(머리 줄 문구 · L50 주석).
 
 ## 3. 리뷰 · 종결
 

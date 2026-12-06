@@ -1,6 +1,6 @@
-# a232 2.5 검증(적대 리뷰 1차 반영 뒤) 2026-12-05T22:36:02Z HEAD 6381a3231 + 작업 트리
+# a232 3단계 검증(gstack 리뷰 반영 뒤) 2026-12-06T00:42:40Z HEAD 09af88ebb + 작업 트리
 $ go test ./tools/a128-jev-shadow-probe/... -count=1
-ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a128-jev-shadow-probe	4.136s
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a128-jev-shadow-probe	4.368s
 rc=0
 $ go vet ./tools/a128-jev-shadow-probe/...
 rc=0
@@ -10,11 +10,15 @@ $ python3 -I -B prereg_eval.py --self-test
 self-test OK
 rc=0
 $ python3 -B -m unittest discover -s tools/a128-jev-shadow-probe -p test_*.py
-Ran 8 tests in 0.007s
+..........
+----------------------------------------------------------------------
+Ran 10 tests in 0.009s
 
 OK
 rc=0
 $ check_analysis.py --change a232-…
+[logic-map] a232-profile-comparisons-split-by-state-rev: base d540d652b9e3 → working tree (no landed-commit.txt in HEAD) required 1 function(s) — judged at HEAD 09af88ebb058
+[logic-map] a232-profile-comparisons-split-by-state-rev: the target is the working tree, so this window also holds 9 commit(s) that landed after the base and every existing function they changed is required here too — `--record-landing` cannot narrow it: the working tree has uncommitted changes to tracked files — commit them first, because a recorded landing points at a commit and step 5 would then never compare those edits
 [logic-map] a232-profile-comparisons-split-by-state-rev: evidence complete or diff-proven exempt
 rc=0
 $ openspec validate --strict

@@ -5,7 +5,7 @@
 - a231(a128 일봉 경계 수정, `stateRev` a128-s3 → a128-s5, branch 완료 · D2 판정 뒤 착지)의 census 가 새 판본 행을 옛 행과
   **조용히 한 합계로 섞는** 자리 3곳을 찾음(a231 `analysis/state-rev-census.md` 35~42행). 고정 바이너리를 재빌드해 a128-s5 행이
   생기는 순간부터 해당되므로 재빌드 전에 고쳐야 함(a128 `issues.md` §1 선행 조건 (a), a231 branch).
-  - **G5** `tools/a128-jev-shadow-probe/compare_report.go` `renderProfileComparison`: current ↔ initial 짝 열쇠(39행
+  - **G5** `tools/a128-jev-shadow-probe/compare_report.go` `renderProfileComparison`: current ↔ initial 짝 열쇠(37행
     `fmt.Sprintf(...)`, AST 편집 전 산출물 `analysis/pre-design/renderProfileComparison.ast.json` — 분기 35, source sha 6ffe3b0a…)에
     `StateRev` 가 없어 s3 짝과 s5 짝을 한 합계(paired · crossings · delta)로 셈.
   - **P3** `tools/a128-jev-shadow-probe/profile_eval.py` 짝 열쇠(`key = tuple(...)`, 12개 필드)에 `state_rev` 가 없음.

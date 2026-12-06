@@ -1,6 +1,6 @@
-# base = d540d652b, new = 작업 트리(HEAD 6381a3231). 데이터 = primary checkout openspec/changes/a128-jev-shadow-judgment-probe/analysis/ (심링크, 읽기 전용)
-openspec/changes/a128-jev-shadow-judgment-probe/analysis/prereg_eval.py: 바뀐 최상위 노드 ['<If@1231>', '<If@1280>', 'LEGACY_KNOWN_REVS', 'd2_compare_self_test', 'legacy_rev_guard', 'main']
-tools/a128-jev-shadow-probe/profile_eval.py: 바뀐 최상위 노드 ['<If@120>', '<If@131>', 'evaluate', 'summarize_pairs']
+# base = d540d652b, new = 작업 트리(HEAD 09af88ebb). 데이터 = primary checkout openspec/changes/a128-jev-shadow-judgment-probe/analysis/ (심링크, 읽기 전용)
+openspec/changes/a128-jev-shadow-judgment-probe/analysis/prereg_eval.py: 바뀐 최상위 노드 ['<If@1231>', '<If@1289>', 'LEGACY_KNOWN_REVS', 'd2_compare_self_test', 'legacy_rev_guard', 'main']
+tools/a128-jev-shadow-probe/profile_eval.py: 바뀐 최상위 노드 ['<Expr@15>', '<Expr@16>', '<If@120>', '<If@143>', '<Import@11>', 'evaluate', 'pair_rev', 'summarize_pairs']
 입력 전 shadow-ledger/ledger.jsonl: 726ccb9f80da72fcbeb53d7d034e25df95c82a4fcfa33c6838fab588f0f93d86
 입력 전 shadow-ledger-compare/ledger.jsonl: d1655241d44be9026f237c25e5ead6ad2b7e071d165fbebf9ab8c307c665b93b
 입력 전 shadow-ledger/states: (23550, 1793386242578778500)

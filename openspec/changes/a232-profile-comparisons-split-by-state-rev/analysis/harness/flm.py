@@ -41,6 +41,7 @@ PLAN = {"pre": "design D1 · D2: 짝 열쇠는 그대로 두고, 짝이 된 묶�
         "post": "2.2: paired 루프(L51-69)의 paired · delta · nJ2 · crossings 누적을 `byRev.add(current, initial)`(새 파일 "
                 "`a232_state_rev_split.go` 의 `pairedByStateRev`)로 바꾸고, 머리 줄의 paired 와 J2 줄을 `byRev.single()` · "
                 "`writePairedByStateRev` 로 냄. 묶음 열쇠는 (current, initial) state_rev 짝(적대 리뷰 1차 F1 — 새 파일만 바뀜, 이 함수 무편집). "
+                "gstack 리뷰 #3 · #4: 나눈 머리 줄 문구를 「split by state_rev combination (current, initial)」 로, L50 주석을 판본 짝으로(분기 · 계산 무편집). "
                 "판본 짝 하나 이하면 형식 문자열 · 숫자 그대로. duplicate · unpaired 분기 · 행 계수 · 관측 실패 루프 무편집."}
 INPUTS = [("`c.Judgments`", "판단 행(InputProfile current · initial · 빈 값)", "readLedger → verifyComparisonStates(digest 불일치면 StateDigest 비움)",
            "프로필 밖 행은 짝 루프에서 continue, 잘못된 행은 invalid++"),

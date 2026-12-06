@@ -26,6 +26,9 @@ initial 쪽도 묶음 열쇠에 넣는 이유(적대 리뷰 1차 F1): current �
 - (F3, 수용) 나눈 출력에서도 프로필별 행 계수 · unpaired · duplicate · invalid · 관측 실패 줄은 판본을 합쳐 셈 — 짝 통계가 아니므로 spec 범위 밖.
 - (N2, 수용) Python 은 거짓으로 평가되는 비문자열 `state_rev` 를 `""` 로 합침 — 생산자는 문자열만 씀.
 - (N3, 수용) 블록 순서는 문자열 정렬 — 표시 순서일 뿐임.
+- (gstack #1, 수용) legacy 가드는 창이 아니라 원장 전체 J2 를 봄(D3) — legacy 원장은 2026-10-31 뒤 쓰기가 없고 프로브는 `--input-profile current`
+  일 때만 거기 씀(live KR 유닛은 compare). 그런 행이 생기면 세 명령이 모두 멈추지만 틀린 수치 없이 경로 · 값을 밝히는 fail-closed 임.
+  compare 가드(a181)만 창으로 한정한 이유: compare 원장은 재빌드 뒤에도 계속 쓰이고 legacy 원장은 얼어 있음.
 - `prereg_eval.py` 는 D2 판정 도구 — 편집 전후 실 원장 `--window in-sample` · `--calibrate-x` · `--d2` stdout sha 동일이 완료 조건.
   `--d2` 집계 수치 · 판정 칸은 문서에 옮기지 않음(사전등록 §8).
 - G5 출력 형식이 프로브 보고서 골든(`testdata/`)에 걸려 있으면 단일 판본 불변으로 지켜짐을 시험이 보임.

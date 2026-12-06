@@ -2,14 +2,14 @@
 
 - Source: `tools/a128-jev-shadow-probe/compare_report.go` (25-143)
 - Qualified: `renderProfileComparison`
-- Revision: `current` — 편집 후 판(a232 2.1 RED · 2.2 GREEN), `source_sha256` 3c7098ecbb7b010d…
+- Revision: `current` — 편집 후 판(a232 2.1 RED · 2.2 GREEN), `source_sha256` 281d01adb593aa18…
 - AST evidence: `ast.json` — AST branches 35 · returns 2 · calls 24
 - Risk scan: `risk-pattern-report.md`
 - 시험 대응: `analysis/harness/btm-coverage-post.json`(분기별 커버리지 실측, `harness/flm.py coverage`). 손으로 고른 대응 0.
 
 **역할.** 프로브 `report --compare`(및 기본 원장 report 끝)의 「입력 프로필 비교」 절을 만듦. current ↔ initial 판단을 같은 조건 열쇠(L37 fmt.Sprintf — 12 필드, `StateRev` 없음: initial 행은 `initial-fields-v1` 이므로 넣으면 짝이 안 됨)로 묶고, 정확히 한 쌍인 묶음만 paired · J2 delta · 0.6 crossings 로 셈. 행 계수(프로필별 judgments · realized · label gaps · pending · failed) · 관측 실패(both · one)는 짝과 따로 셈. 호출 자리 2(main.go reportCommand L278 · L285 — rg), 둘 다 `verifyComparisonStates` 를 거친 원장.
 
-**a232 편집 결과(2.1 · 2.2).** 2.2: paired 루프(L51-69)의 paired · delta · nJ2 · crossings 누적을 `byRev.add(current, initial)`(새 파일 `a232_state_rev_split.go` 의 `pairedByStateRev`)로 바꾸고, 머리 줄의 paired 와 J2 줄을 `byRev.single()` · `writePairedByStateRev` 로 냄. 묶음 열쇠는 (current, initial) state_rev 짝(적대 리뷰 1차 F1 — 새 파일만 바뀜, 이 함수 무편집). 판본 짝 하나 이하면 형식 문자열 · 숫자 그대로. duplicate · unpaired 분기 · 행 계수 · 관측 실패 루프 무편집.
+**a232 편집 결과(2.1 · 2.2).** 2.2: paired 루프(L51-69)의 paired · delta · nJ2 · crossings 누적을 `byRev.add(current, initial)`(새 파일 `a232_state_rev_split.go` 의 `pairedByStateRev`)로 바꾸고, 머리 줄의 paired 와 J2 줄을 `byRev.single()` · `writePairedByStateRev` 로 냄. 묶음 열쇠는 (current, initial) state_rev 짝(적대 리뷰 1차 F1 — 새 파일만 바뀜, 이 함수 무편집). gstack 리뷰 #3 · #4: 나눈 머리 줄 문구를 「split by state_rev combination (current, initial)」 로, L50 주석을 판본 짝으로(분기 · 계산 무편집). 판본 짝 하나 이하면 형식 문자열 · 숫자 그대로. duplicate · unpaired 분기 · 행 계수 · 관측 실패 루프 무편집.
 
 ## Inputs and invariants
 

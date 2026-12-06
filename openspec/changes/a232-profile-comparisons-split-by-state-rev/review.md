@@ -27,3 +27,21 @@
 
 - FLM: 이번 수정은 새 파일(`a232_state_rev_split.go`)만 바꿔 `renderProfileComparison` 본문은 무편집. ast.json 그대로(source sha 동일),
   `flm.py` 의 역할 · 편집 · 불변식 문장을 판본 짝으로 고치고 커버리지 post(새 시험 포함 28 시험)로 다시 그림. check_analysis rc 0.
+
+## 3. gstack 리뷰 (2026-12-06) — critical 0 · informational 7 · advisory 1, Manager 처분 → 구현자 반영
+
+| 발견 | 처분 | 근거 |
+|---|---|---|
+| **#1** `legacy_rev_guard` 가 창이 아니라 원장 전체 J2 를 봄 — 재빌드 뒤 창 밖 s5 행 하나가 `--window` · `--calibrate-x` · `--d2` 를 모두 멈춤 | 기록만(D3 · spec 유지). design Risks 한 줄 | Manager 읽기 전용 실측(2026-12-06): legacy `shadow-ledger/ledger.jsonl` 마지막 수정 2026-10-31 04:50. 프로브는 `--input-profile current` 일 때만 legacy 에 씀(`profile.go:125-142` resolveProfileOutput, `main.go:83` 기본 `compare`), live KR 유닛 ExecStart 에 `--input-profile` 없음. 사람이 `current` 실행을 다시 켜야만 생기는 시나리오이고, 생겨도 틀린 수치 없이 경로 · 값을 밝혀 멈춤(fail-closed). compare 가드(a181)만 창으로 한정한 이유는 compare 원장은 재빌드 뒤에도 계속 쓰이고 legacy 원장은 얼어 있기 때문 |
+| **#2** `"\|".join` 열쇠가 `\|` 가 든 값 · 비문자열 판본에서 모호하거나 깨짐 | 수정 — `profile_eval.pair_rev` 가 문자열이 아니거나 `\|` 가 든 current · initial 판본을 값 repr 로 밝혀 `sys.exit` | `test_unusable_state_rev_exits_naming_the_value`(RED `tdd/red3.txt` FAIL → GREEN). 변이 P4(`\|` 검사 제거) · P5(비문자열 검사 제거) CAUGHT |
+| **#3** 나눈 머리 줄 「split by current state_rev」 가 (current, initial) 규칙과 어긋남 | 수정 — `compare_report.go` 머리 줄을 `Paired question rows: split by state_rev combination (current, initial) below (no total); …` 로. `a232SplitHead` · `INPUT-PROFILES.md` 같은 문구. 단일 조합 출력 무변경 | RED `TestA232ProfileComparisonSplitsByStateRev` · `ByInitialStateRev` FAIL → GREEN. 기존 골든 · `TestA232SingleStateRevOutputIsUnchanged` · 실 원장 IDENTICAL. FLM 번들 갱신(분기 35 그대로) |
+| **#4** `compare_report.go:50` 주석 · `test_profile_eval_state_rev.py` 머리 docstring 이 current 판본만 말함 | 수정 — 둘 다 (current, initial) 짝으로 | diff |
+| **#5** legacy 가드에 해시 불가 판본(list) 시험 없음 | 수정 — `--self-test` `l_legacy_unhashable_state_rev`: `"['a128-s3'] 1행"` · 원장 경로 · 출력 없음 단언 | 변이 R5(`if v not in LEGACY_KNOWN_REVS`) CAUGHT(TypeError) |
+| **#6** initial 판본 없음(빈 값) 블록 시험 없음 | 수정 — `test_absent_initial_state_rev_is_its_own_block`(`("a128-s3",)*3, (None, "initial-fields-v1", "initial-fields-v1")` → `["a128-s3\|", "a128-s3\|initial-fields-v1"]`) | 변이 P6(`b.get("state_rev") or ""` → `b.get("state_rev")`) CAUGHT(`pair_rev` 가 None 으로 종료) |
+| **#7** `make sdd-test` · CI 가 `tools/a128-jev-shadow-probe` unittest 와 `prereg_eval.py --self-test` 를 안 돌림(a179 이전부터) | not-applicable — 게이트 구성 변경은 별도 결정이라 이 change 에서 안 함. 이 시험들은 수동 실행 전용: `python3 -B -m unittest discover -s tools/a128-jev-shadow-probe -p 'test_*.py'` · `python3 -I -B openspec/changes/a128-jev-shadow-judgment-probe/analysis/prereg_eval.py --self-test`, 기록 `analysis/verify.txt` | 후속 후보 줄(아래) |
+| advisory: 시험 도우미 `strconvQuote` | 수정 — `strconv.Quote` | diff |
+| (이월) proposal G5 인용 「39행」 | 수정 — 「37행」(AST call 좌표 37:10) | `proposal.md` |
+
+- **Python FLM/BTM: not-applicable** — `profile_eval.evaluate` · `prereg_eval.main` 은 고쳤지만 `tools/logic-map` 은 Go 전용이고, 이 change 는
+  High-risk 가 아님(오프라인 분석 도구). 대신 `analysis/ast-evidence/`(편집 전 Python AST 열거)와 변이(`harness/mutate.py`)로 갈음함.
+- **후속 후보**: `tools/a128-jev-shadow-probe` unittest 와 `prereg_eval.py --self-test` 를 `make sdd-test` · CI 에 넣을지(게이트 변경 — 별도 change).
