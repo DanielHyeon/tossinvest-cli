@@ -811,3 +811,38 @@ change 를 닫기 전 외부 리뷰 1회는 그대로 남는다(D10 40, tasks 6.
 ### 21.5 tasks
 
 - 3.8 · 3.9 체크. `run` 명령의 배선(공급자 = 공식 API · 공시)은 3.10 배선 로트, `self-test` 는 3.12.
+
+## 22. 열린 task 격차 감사와 배선 로트 분할(2026-12-07, HEAD `afbacf0f4` 기준 읽기 전용 감사 → 병합 뒤 `4a5d931c7`)
+
+방법: Opus 에이전트의 읽기 전용 감사(쓰기 · 커밋 · 실호출 0, `go/types` 로 비시험 파일의 사용처 0 인 객체 52 개 열거, 고른 시험 묶음 PASS 54 · FAIL 0).
+Manager 가 아래 「대조」 칸의 항목을 코드에서 직접 다시 읽었다. 나머지는 감사 보고 그대로이며 **Manager 미대조**다.
+
+### 22.1 task 처분
+| task | 판단 | 근거 |
+|---|---|---|
+| 3.2 | 미체크 | 계산 · 경계 시험은 있음. D10 45 「전환사채 포함 → 보류」가 재무 필터에 닿지 않음(`DartCBList.Held` 를 읽는 곳 0, `FinInput` 에 실을 자리 없음) → W3 |
+| 3.3 | 미체크 | 총점 정확히 8 경계 행 없음(7 · 9 만) + `ScoreEvaluate` · `EarnEstimate` 호출자 0 → W2 |
+| 3.5 · 3.6 | 미체크(감사는 「체크 가능」) | §16 의 「통합 로트의 물타기 · 갭 통합 시험과 함께」가 남음 — W1 의 `run` 끝단 시험 뒤에 체크 |
+| 3.6.3 | 미체크 | 배당 달력 쓰기 코드 0(`dividendCalendarFromDisclosure` 호출자 0), 날짜 미상 배당이 리포트 「배당 미반영」 집계에서 빠짐 → W3 |
+| 3.7 | 미체크 | Form 4 켬/끔 비교가 타입 트리 · AST 검사뿐(행동 시험 없음). 비교 대상은 Ledger · Trades · Events(`accounts.json` 은 `InputsSHA256` 때문에 바이트가 다름) → W2 |
+| 3.10 · 3.10.1 · 3.11 | 미체크 | `run` 미배선 → W1 |
+| 3.12 · 3.13 | 코드 없음 | `cli.go` 가 `self-test` 를 거부하는 분기만 |
+
+### 22.2 감사가 보고한 설계 빈칸과 처분
+| # | 내용 | Manager 대조 | 처분 |
+|---|---|---|---|
+| 1 | `ValRecord.Upside` 는 분수 표기(`up.RatString()`), `CandidateB.Upside` 는 10진만 받음(`signedDecimal`) | 확인 — `valuation.go:406` · `rules.go:169` · `laneb.go:116` | W3: 입력이 정확한 유리수 표기를 받게 함(10진 반올림으로 50% 경계가 뒤집히지 않게) |
+| 2 | `Supplier(day, stage)` 에 직전 원장이 없음 | 확인 — `state.go:66` · `:372-395` | design D12: `prev` 를 넘김(W1) |
+| 3 | 응답 SHA-256 · 조회 시각을 꺼낼 길 없음 | 확인 — `official.WithHTTPClient` 있음(`internal/official/client.go:75`) | design D12: RoundTripper(W1) |
+| 4 | D10 50(가격 통과 종목에만 공시 호출)과 D6 (a) 업종 평균(비교 기업 재무 필요)이 부딪힘, 비교 집합 정의 없음 | 확인 — design 235행 · 493행, `FinInput.Peers` | **사람 결정 대기**(W3 선행) |
+| 5 | 공시 문서 캐시 없음, 정기보고서 목록 조회 없음 | 확인(캐시) — `disclosure_http.go:5` 주석 「캐시(design 이 요구하지 않음)」는 D10 50 과 어긋남. 목록 조회는 미대조 | W2 · W3 |
+| 6 | 날짜 미상 배당이 「배당 미반영」 집계에 안 잡힘, 시장별 분리 없음 | 미대조 | W3 |
+| 7 | 논리 손절(`CandidateB.LogicStop`)을 만드는 코드 0 — nil 이면 레인 B 는 매수하지 않음 | 확인 — `laneb.go:109 · 122 · 161 · 228`, proposal 112~113행 | **사람 결정 대기**(정의 확인 · 감사의견 출처) |
+| 8 | 감사의견 공시 조회 메서드 없음(D3 65행) | 확인 — design 65행, 표본 없음 | **사람 결정 대기**(실호출 표본 승인 또는 보류) |
+| 9 | `StockDetail` 에 가격이 없어 순위용 시가총액에 전 종목 가격이 필요 | Manager 발견 — `listed_stocks_reads.go` `StockDetail` | design D12: 순위는 `Prices` 현재가, 값은 D 종가로 재계산 |
+
+### 22.3 한 일
+- origin/main(`ce5b4ed3b`, a235) → a233 병합 `4a5d931c7`: `git merge-tree` 사전 계산 충돌 0, 병합 뒤 `go vet` rc 0 · 도구 패키지 PASS 276 · FAIL 0 ·
+  `internal/official` 의 a235 시험 ok. `internal/ cmd/ go.mod go.sum` 의 origin/main 대비 diff 0.
+- design D12 추가(`b9c30cd8a`). W1 을 Opus 구현 에이전트에 위임(브랜치 `feat/a233-w1-run-base`).
+- 미실행: 전체 시험 · `make gate` · `make lint`(비례 원칙 — 요청 없음).
