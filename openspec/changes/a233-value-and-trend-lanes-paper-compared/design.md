@@ -793,12 +793,6 @@
   그 종목 결측. KR 배당 연도 = 최신이 사업보고서면 그해, 아니면 전년. 결정적(그 종목만 결측): 모양 불일치 · 표본 밖 모양 · 본문 상한 · submissions 범위 부족 · 013 ·
   401/403/429 밖 4xx. 5xx · 429 · 전송 오류 · 상한은 일시(단계 미기록).
 
-## FLM · 위험 등급
-
-- 기존 Go 함수 편집 0 → Function Logic Map `not-applicable`(사유: 새 도구 디렉터리만 추가). `evaluateEvidence` AST 는 proposal 의 주장 근거로만 쓴다.
-- 오프라인 관측 도구(주문·손절·사이징 경로 아님) → 변이 원장·다중 적대 리뷰 `not-applicable`. 시험 + 적대 리뷰 1 + gstack 1.
-
-
 ### D12 추가 3 — W2b 검증 뒤 W2c 에 더한 것(Manager, 2026-12-08, review §28 — 사람 지시 아님, 이의가 오면 그 답으로 바꾼다)
 
 - **Form 4 는 단계 존재를 좌우하지 않는다**: Form 4 는 기록만(D5)이므로 Form 4 읽기의 상한 · 5xx · 전송 오류는 그 종목 Form 4 「확인 불가」(사유 기록)로 두고 단계는 쓴다. 후보의 `disclosure_gap` 은 Form 4 실패로 바뀌지 않는다.
@@ -809,3 +803,8 @@
 - **표지가 겹치면** `refresh_deferred` > `response_format_error`(일부만 받은 종목은 통째로 갱신 못 함 — D10 72). `backfill_no_original` 은 메우기 단계에서만 생긴다.
 - 기업개황 `fetched_at` 이 지금보다 미래면 없는 것으로 본다(만료 계산이 음수가 되어 영영 안 지워지는 것을 막음).
 - 메우기에서 시장 전체 표(corpCode · 티커 표)의 그날 원문이 없으면 단계를 버리지 않고 가격 통과 후보 전원을 `backfill_no_original` 로 쓴다(앞으로 도는 단계의 「시장 전체 표 실패 → 단계 미기록」 과 다르다 — 메우기는 다시 돌려도 받을 수 없다).
+
+## FLM · 위험 등급
+
+- 기존 Go 함수 편집 0 → Function Logic Map `not-applicable`(사유: 새 도구 디렉터리만 추가). `evaluateEvidence` AST 는 proposal 의 주장 근거로만 쓴다.
+- 오프라인 관측 도구(주문·손절·사이징 경로 아님) → 변이 원장·다중 적대 리뷰 `not-applicable`. 시험 + 적대 리뷰 1 + gstack 1.
