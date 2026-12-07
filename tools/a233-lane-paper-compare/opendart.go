@@ -169,6 +169,8 @@ func (c *discClient) dartCompany(ctx context.Context, corp string) (DartCompany,
 type DiscReport struct {
 	Report  ValReport `json:"report"`
 	Missing []string  `json:"missing,omitempty"`
+	// Basis 는 항목 → 값의 근거(EDGAR 만): 값을 읽은 us-gaap 개념 이름, 또는 사실 없이 정한 값의 근거 코드(재고 0 = no_inventory_concept).
+	Basis map[string]string `json:"basis,omitempty"`
 }
 
 // 결측 사유.

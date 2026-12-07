@@ -14,10 +14,11 @@ const (
 const (
 	DPSBasisReported     = "reported"       // 공시에 적힌 값 그대로
 	DPSBasisNoDividend3y = "no_dividend_3y" // 최근 3개 회계연도 어디에도 배당 값이 없어 0 으로 판정함
+	DPSBasisCashPaid     = "cash_paid"      // 선언이 아니라 지급 기준 값(US CommonStockDividendsPerShareCashPaid, D10 56)
 )
 
 // DiscDPS 는 공시에서 읽은 주당 배당 · 그 근거 · 결측 사유임. 값이 있으면 근거가 반드시 있고(근거 없는 0 금지),
-// 값이 없으면 사유가 반드시 있음. 만드는 길은 아래 세 함수뿐임.
+// 값이 없으면 사유가 반드시 있음. 만드는 길은 아래 네 함수뿐임.
 type DiscDPS struct {
 	DPS       *ValFact `json:"dps,omitempty"`
 	DPSBasis  string   `json:"dps_basis,omitempty"`
@@ -25,6 +26,9 @@ type DiscDPS struct {
 }
 
 func dpsReported(f ValFact) DiscDPS { return DiscDPS{DPS: &f, DPSBasis: DPSBasisReported} }
+
+// dpsCashPaid 는 지급 기준 값임(선언 값이 아님 — 리포트 문구로 이어짐, D10 56).
+func dpsCashPaid(f ValFact) DiscDPS { return DiscDPS{DPS: &f, DPSBasis: DPSBasisCashPaid} }
 
 // dpsNoDividend3y 는 무배당 판정임 — 값은 0 으로 고정하고 근거를 붙임.
 func dpsNoDividend3y(f ValFact) DiscDPS {

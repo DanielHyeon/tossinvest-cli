@@ -27,6 +27,7 @@ var (
 	edgarValShape    = regexp.MustCompile(`^-?[0-9]+(\.[0-9]+)?$`) // companyfacts val: 정수 또는 소수(표본 int 154 · float 75), 지수 표기 없음
 	edgarForm4Doc    = regexp.MustCompile(`^xsl[A-Za-z0-9]+/([A-Za-z0-9_-]+\.xml)$`)
 	edgarTxCodeShape = regexp.MustCompile(`^[A-Z]$`)
+	edgarSICShape    = regexp.MustCompile(`^[0-9]{4}$`) // 표본 AAPL "3571" · JPM "6021"(JSON 문자열)
 )
 
 // ---- 티커 → CIK ----
@@ -84,11 +85,13 @@ type EdgarSubmissions struct {
 	Filings     []EdgarFiling `json:"filings"`
 	CoveredFrom string        `json:"covered_from,omitempty"`
 	OlderFiles  int           `json:"older_files"`
+	SIC         string        `json:"sic,omitempty"` // 숫자 4자리일 때만, 아니면 ""(없음 — fail-closed)
 }
 
 func parseEdgarSubmissions(body []byte, cik int) (EdgarSubmissions, error) {
 	var d struct {
-		Cik     *string `json:"cik"`
+		Cik     *string         `json:"cik"`
+		Sic     json.RawMessage `json:"sic"`
 		Filings struct {
 			Recent struct {
 				Accession *[]string `json:"accessionNumber"`
@@ -121,6 +124,10 @@ func parseEdgarSubmissions(body []byte, cik int) (EdgarSubmissions, error) {
 		}
 	}
 	out := EdgarSubmissions{OlderFiles: len(d.Filings.Files)}
+	// SIC 가 없거나 · 문자열이 아니거나 · 숫자 4자리가 아니면 ""(없음) — 해석 실패로 올리지 않음(SIC 하나로 Form 4 · 8-K 까지 잃지 않게, D10 54)
+	if s := ""; json.Unmarshal(d.Sic, &s) == nil && edgarSICShape.MatchString(s) {
+		out.SIC = s
+	}
 	var lastOlder string
 	for i, f := range d.Filings.Files {
 		if f.FilingTo == nil {
@@ -322,27 +329,42 @@ const (
 )
 
 // US 개념 표(us-gaap, 단위 USD). 지배주주 순이익 = NetIncomeLoss, 지배주주 자본 = StockholdersEquity.
-// 자본총계 · 납입자본 · 유동자산 · 재고 · 유동부채는 표에 없음(not_mapped — 보고 대상).
+// 자본총계 · 유동자산 · 유동부채는 사람 확정 매핑(D10 53). concepts 는 우선순위 순 — 앞 개념이 그 접수번호 · 기말에 사실이 없을 때만 다음을 봄.
+// 재고는 접두 규칙(D10 55)이라 표 밖(edgarInventory), 납입자본은 US 에서 쓰지 않음(D10 47 — not_used_us).
 var edgarConcepts = []struct {
-	field, concept string
-	flow           bool
-	set            func(*ValReport, *string)
+	field    string
+	concepts []string
+	flow     bool
+	set      func(*ValReport, *string)
 }{
-	{"revenue", "RevenueFromContractWithCustomerExcludingAssessedTax", true, func(r *ValReport, v *string) { r.Revenue = v }},
-	{"operating_income", "OperatingIncomeLoss", true, func(r *ValReport, v *string) { r.OperatingIncome = v }},
-	{"net_income_owners", "NetIncomeLoss", true, func(r *ValReport, v *string) { r.NetIncomeOwners = v }},
-	{"equity_owners", "StockholdersEquity", false, func(r *ValReport, v *string) { r.EquityOwners = v }},
-	{"total_liabilities", "Liabilities", false, func(r *ValReport, v *string) { r.TotalLiabilities = v }},
+	{"revenue", []string{"RevenueFromContractWithCustomerExcludingAssessedTax"}, true, func(r *ValReport, v *string) { r.Revenue = v }},
+	{"operating_income", []string{"OperatingIncomeLoss"}, true, func(r *ValReport, v *string) { r.OperatingIncome = v }},
+	{"net_income_owners", []string{"NetIncomeLoss"}, true, func(r *ValReport, v *string) { r.NetIncomeOwners = v }},
+	{"equity_owners", []string{"StockholdersEquity"}, false, func(r *ValReport, v *string) { r.EquityOwners = v }},
+	{"total_liabilities", []string{"Liabilities"}, false, func(r *ValReport, v *string) { r.TotalLiabilities = v }},
+	{"total_equity", []string{"StockholdersEquity", "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"}, false, func(r *ValReport, v *string) { r.TotalEquity = v }},
+	{"current_assets", []string{"AssetsCurrent"}, false, func(r *ValReport, v *string) { r.CurrentAssets = v }},
+	{"current_liabilities", []string{"LiabilitiesCurrent"}, false, func(r *ValReport, v *string) { r.CurrentLiabilities = v }},
 }
 
-var edgarUnmapped = []string{"current_assets", "current_liabilities", "inventories", "paid_in_capital", "total_equity"}
+const (
+	edgarInventoryConcept = "InventoryNet"
+	edgarInventoryPrefix  = "Inventory"                            // 대소문자 그대로(D10 55)
+	edgarDPSCashPaid      = "CommonStockDividendsPerShareCashPaid" // 주당 배당 2순위(D10 56), 단위 USD/shares
+)
 
 const edgarDPSConcept = "CommonStockDividendsPerShareDeclared" // 단위 USD/shares
+
+const (
+	edgarBasisNoInventory        = "no_inventory_concept"  // 회사 companyfacts 에 Inventory 접두 개념이 하나도 없어 0 으로 정함(D10 55)
+	edgarMissInventoryDetailOnly = "inventory_detail_only" // InventoryNet 없이 세부 Inventory 개념만 있음 — 결측(D10 55)
+	edgarPaidInNotUsed           = "not_used_us"           // US 는 납입자본을 쓰지 않음(D10 47)
+)
 
 // edgarDividendEvidence 는 「배당 이력 있음」의 증거로 세는 us-gaap 개념들임(Manager 해석, 2026-12-07 — 사람 원문 「무배당과 정보없음은 다릅니다」).
 // 무배당 0 은 이 목록 어디에도 세 10-K 접수번호의 0 이 아닌 사실이 없을 때만. 주당 값은 edgarDPSConcept 에서만 읽음(다른 개념에서 짓지 않음).
 var edgarDividendEvidence = []string{
-	edgarDPSConcept, "CommonStockDividendsPerShareCashPaid", "PaymentsOfDividends", "PaymentsOfDividendsCommonStock",
+	edgarDPSConcept, edgarDPSCashPaid, "PaymentsOfDividends", "PaymentsOfDividendsCommonStock",
 	"PaymentsOfOrdinaryDividends", "Dividends", "DividendsCommonStock", "DividendsCommonStockCash", "DividendsCash",
 }
 
@@ -411,6 +433,34 @@ func edgarPick(facts []edgarRawFact, accn string, a edgarAccn, flow bool) (strin
 	return string(hits[0].Val), ""
 }
 
+// edgarPickOrdered 는 우선순위 개념들 중 그 접수번호 · 기말에 사실이 있는 첫 개념의 값과 그 개념 이름임.
+// 앞 개념이 concept_absent(개념이 없거나 그 기말 사실이 없음)일 때만 다음을 봄 — 충돌 · 기간 불일치는 뒤 개념으로 가리지 않음.
+func edgarPickOrdered(byConcept map[string][]edgarRawFact, concepts []string, accn string, a edgarAccn, flow bool) (v, concept, reason string) {
+	for _, c := range concepts {
+		if v, reason = edgarPick(byConcept[c], accn, a, flow); reason != "concept_absent" {
+			return v, c, reason
+		}
+	}
+	return "", "", reason
+}
+
+// edgarInventory 는 재고 값 · 근거 · 결측 사유임(D10 55). InventoryNet 사실이 그 기말에 있으면 그 값,
+// 회사 companyfacts 전체에 Inventory 접두 개념이 하나도 없으면 0(근거 no_inventory_concept), InventoryNet 없이 세부 개념만 있으면
+// inventory_detail_only, InventoryNet 개념은 있는데 그 기말 사실이 없으면 그 사유(결측 — 0 으로 채우지 않음).
+// 회사 전체에서 봄(접수번호 하나보다 넓어 0 을 덜 만듦 — Manager 해석).
+func edgarInventory(facts []edgarRawFact, hasNet, hasPrefix bool, accn string, a edgarAccn) (v, basis, reason string) {
+	v, reason = edgarPick(facts, accn, a, false)
+	switch {
+	case reason == "":
+		return v, edgarInventoryConcept, ""
+	case !hasPrefix:
+		return "0", edgarBasisNoInventory, ""
+	case !hasNet:
+		return "", "", edgarMissInventoryDetailOnly
+	}
+	return "", "", reason
+}
+
 // parseEdgarFacts 는 companyfacts 를 정기보고서들로 풂. 10-K · 10-Q 만(10-K/A 등 정정 · 8-K 는 버림), 판정일까지 접수된 것만,
 // 접수번호마다 기말 = 그 접수번호 사실 중 가장 늦은 end(비교 기간 사실도 같은 접수번호를 씀 — 표본).
 // 같은 (회계연도, 종류) 를 두 접수번호가 주장하면 둘 다 버림. 주당 배당은 판정일까지 가장 늦게 접수된 10-K 의 연간 값.
@@ -458,12 +508,24 @@ func parseEdgarFacts(body []byte, cik int, asOf, observedAt string) (EdgarFacts,
 		return nil
 	}
 	for _, c := range edgarConcepts {
-		if err := read(c.concept, "USD"); err != nil {
+		for _, concept := range c.concepts {
+			if err := read(concept, "USD"); err != nil {
+				return EdgarFacts{}, err
+			}
+		}
+	}
+	if err := read(edgarInventoryConcept, "USD"); err != nil {
+		return EdgarFacts{}, err
+	}
+	for _, c := range []string{edgarDPSConcept, edgarDPSCashPaid} {
+		if err := read(c, "USD/shares"); err != nil {
 			return EdgarFacts{}, err
 		}
 	}
-	if err := read(edgarDPSConcept, "USD/shares"); err != nil {
-		return EdgarFacts{}, err
+	_, hasNet := us[edgarInventoryConcept]
+	hasPrefix := false
+	for k := range us {
+		hasPrefix = hasPrefix || strings.HasPrefix(k, edgarInventoryPrefix)
 	}
 
 	// 접수번호별 머리(fy · fp · form · filed 일치 확인)와 기말.
@@ -526,16 +588,22 @@ func parseEdgarFacts(body []byte, cik int, asOf, observedAt string) (EdgarFacts,
 		accn := byKey[key][0]
 		a := accns[accn]
 		r := DiscReport{Report: ValReport{FiscalYear: a.fy, Kind: a.kind, Currency: "USD", FilingID: accn, Period: key, ObservedAt: observedAt}}
+		r.Basis = map[string]string{}
 		for _, c := range edgarConcepts {
-			if v, reason := edgarPick(byConcept[c.concept], accn, *a, c.flow); reason != "" {
+			if v, concept, reason := edgarPickOrdered(byConcept, c.concepts, accn, *a, c.flow); reason != "" {
 				r.Missing = append(r.Missing, c.field+": "+reason)
 			} else {
 				c.set(&r.Report, &v)
+				r.Basis[c.field] = concept
 			}
 		}
-		for _, f := range edgarUnmapped {
-			r.Missing = append(r.Missing, f+": not_mapped")
+		if v, basis, reason := edgarInventory(byConcept[edgarInventoryConcept], hasNet, hasPrefix, accn, *a); reason != "" {
+			r.Missing = append(r.Missing, "inventories: "+reason)
+		} else {
+			r.Report.Inventories = &v
+			r.Basis["inventories"] = basis
 		}
+		r.Missing = append(r.Missing, "paid_in_capital: "+edgarPaidInNotUsed)
 		slices.Sort(r.Missing)
 		out.Reports = append(out.Reports, r)
 		if a.kind == ValKindFY && (latestFY == "" || a.filed > accns[latestFY].filed) {
@@ -556,23 +624,27 @@ func parseEdgarFacts(body []byte, cik int, asOf, observedAt string) (EdgarFacts,
 			evidence = append(evidence, facts...)
 		}
 	}
-	out.DiscDPS = edgarDPS(byConcept[edgarDPSConcept], evidence, accns, byKey, latestFY, observedAt)
+	out.DiscDPS = edgarDPS(byConcept, evidence, accns, byKey, latestFY, observedAt)
 	return out, nil
 }
 
-// edgarDPS 는 판정일까지 가장 늦게 접수된 10-K 의 주당 배당임(D10 44). 그 10-K 에 값이 있으면 그 값,
-// 배당 개념 자체가 없으면(concept_absent) 회계연도 fy · fy−1 · fy−2 의 10-K(각각 한 접수번호)를 보고
+// edgarDPS 는 판정일까지 가장 늦게 접수된 10-K 의 주당 배당임(D10 44 · 56). 그 10-K 에 Declared 값이 있으면 그 값(reported),
+// Declared 사실이 없고 CashPaid 값이 있으면 그 값(cash_paid — 지급 기준 표시),
+// 둘 다 없으면(concept_absent) 회계연도 fy · fy−1 · fy−2 의 10-K(각각 한 접수번호)를 보고
 // 셋 어디에도 배당 증거(edgarDividendEvidence 의 0 이 아닌 사실)가 없을 때만 0(no_dividend_3y), 하나라도 있으면 결측,
 // 세 해 중 빈 해가 있으면 결측. 증거는 그 접수번호의 모든 기간을 셈(최근 10-K 의 비교 기간 값도 이력임).
-func edgarDPS(dps, evidence []edgarRawFact, accns map[string]*edgarAccn, byKey map[string][]string, latestFY, observedAt string) DiscDPS {
+func edgarDPS(byConcept map[string][]edgarRawFact, evidence []edgarRawFact, accns map[string]*edgarAccn, byKey map[string][]string, latestFY, observedAt string) DiscDPS {
 	if latestFY == "" {
 		return dpsMissing("dps_no_annual_report")
 	}
 	a := accns[latestFY]
 	f := ValFact{Name: "dps", Unit: "USD", FilingID: latestFY, Period: a.end, ObservedAt: observedAt}
-	v, reason := edgarPick(dps, latestFY, *a, true)
+	v, concept, reason := edgarPickOrdered(byConcept, []string{edgarDPSConcept, edgarDPSCashPaid}, latestFY, *a, true)
 	if reason == "" {
 		f.Value = v
+		if concept == edgarDPSCashPaid {
+			return dpsCashPaid(f)
+		}
 		return dpsReported(f)
 	}
 	if reason != "concept_absent" {

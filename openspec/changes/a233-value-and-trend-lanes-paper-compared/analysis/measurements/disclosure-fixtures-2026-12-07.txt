@@ -46,3 +46,26 @@
   원문 그대로(dart-11.body.gz) · meta body_sha256 일치
 - dart-12-fnltt-kb-2026-11012.json: 164441 B sha256=4ae8b444663c3b7a
   원문 그대로(dart-12.body.gz) · meta body_sha256 일치
+
+## 추가 — US 재무 매핑 fixture(D10 53~56, analysis/harness/us_balance_fixture.py — 커밋된 edgar-03.body.gz 만 읽음, 두 번 실행 바이트 같음)
+
+# edgar-03b-companyfacts-aapl-balance.json — 원문 us-gaap 개념 512개 중 후보 15개
+- us-gaap:AssetsCurrent USD 18/146
+- us-gaap:CommonStockDividendsPerShareCashPaid USD/shares 0/1 → 뺌(거른 뒤 0)
+- us-gaap:CommonStockDividendsPerShareDeclared USD/shares 38/309
+- us-gaap:EarningsPerShareBasic USD/shares 37/341
+- us-gaap:InventoryFinishedGoodsNetOfReserves USD 12/38
+- us-gaap:InventoryNet USD 18/146
+- us-gaap:InventoryPartsAndComponentsNetOfReserves USD 2/22
+- us-gaap:Liabilities USD 18/146
+- us-gaap:LiabilitiesCurrent USD 18/146
+- us-gaap:NetIncomeLoss USD 37/341
+- us-gaap:OperatingIncomeLoss USD 29/237
+- us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax USD 26/120
+- us-gaap:StockholdersEquity USD 44/268
+- us-gaap:InventoryWorkInProcessAndRawMaterialsNetOfReserves USD 0/2 → 뺌(거른 뒤 0)
+- us-gaap:InventoryRawMaterialsAndPurchasedPartsNetOfReserves USD 10/14
+- us-gaap:StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest 원문에 없음
+- 출력 62420 B sha256=f68a5731893df9cb
+- 파생본(표본에 없는 모양)은 us_financial_test.go 의 usDerive 가 이 파일의 개념 키를 지우거나 · 이름을 바꾸거나 · 복사하거나 · 한 접수번호 사실을 빼서 만듦(숫자 안 지음). 이름 바꿈 둘: StockholdersEquity → …IncludingPortionAttributableToNoncontrollingInterest, CommonStockDividendsPerShareDeclared → …CashPaid(원문 AAPL 에 비지배 포함 개념은 없고, CashPaid 는 2025 년 이후 접수분이 0개).
+- JPM companyfacts 표본은 없음 — 금융업 실모양은 안 쟀음.

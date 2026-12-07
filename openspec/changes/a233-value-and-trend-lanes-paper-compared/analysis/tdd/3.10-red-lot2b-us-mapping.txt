@@ -1,0 +1,70 @@
+--- FAIL: TestEdgarSubmissionsSIC (0.00s)
+    us_financial_test.go:113: aapl sic = "" <nil>
+--- FAIL: TestFinSICFinancialBoundaries (0.00s)
+    us_financial_test.go:151: finSICFinancial("6999") = false, want true
+    us_financial_test.go:151: finSICFinancial("6000") = false, want true
+    us_financial_test.go:151: finSICFinancial("6021") = false, want true
+    us_financial_test.go:151: finSICFinancial("6998") = false, want true
+--- FAIL: TestEdgarUSBalanceMappingAAPL (0.00s)
+    us_financial_test.go:163: 2026 FY = {FiscalYear:2026 Kind:FY Currency:USD FilingID:0000320193-26-000026 Period:2026 FY ObservedAt:2026-12-07T08:00:00+09:00 Revenue:0x2811fc194640 OperatingIncome:0x2811fc194650 NetIncomeOwners:0x2811fc194660 EquityOwners:0x2811fc194670 TotalEquity:<nil> PaidInCapital:<nil> TotalLiabilities:0x2811fc194680 CurrentAssets:<nil> Inventories:<nil> CurrentLiabilities:<nil>}
+--- FAIL: TestEdgarUSDerivedShapes (0.03s)
+    us_financial_test.go:230: no Inventory prefix concept → 0 with basis: inventories = <nil>, want "0"
+    us_financial_test.go:233: no Inventory prefix concept → 0 with basis: basis inventories = "", want "no_inventory_concept"
+    us_financial_test.go:242: no Inventory prefix concept → 0 with basis: missing inventories = "not_mapped", want "" (all [current_assets: not_mapped current_liabilities: not_mapped inventories: not_mapped paid_in_capital: not_mapped total_equity: not_mapped])
+    us_financial_test.go:242: detail concepts only → missing: missing inventories = "not_mapped", want "inventory_detail_only" (all [current_assets: not_mapped current_liabilities: not_mapped inventories: not_mapped paid_in_capital: not_mapped total_equity: not_mapped])
+    us_financial_test.go:242: InventoryNet without fact at that end → missing: missing inventories = "not_mapped", want "concept_absent" (all [current_assets: not_mapped current_liabilities: not_mapped inventories: not_mapped paid_in_capital: not_mapped total_equity: not_mapped])
+    us_financial_test.go:242: InventoryNet key with no facts at all, no other prefix → missing (not 0): missing inventories = "not_mapped", want "concept_absent" (all [current_assets: not_mapped current_liabilities: not_mapped inventories: not_mapped paid_in_capital: not_mapped total_equity: not_mapped])
+    us_financial_test.go:242: current both absent: missing current_assets = "not_mapped", want "concept_absent" (all [current_assets: not_mapped current_liabilities: not_mapped inventories: not_mapped paid_in_capital: not_mapped total_equity: not_mapped])
+    us_financial_test.go:242: current both absent (liabilities): missing current_liabilities = "not_mapped", want "concept_absent" (all [current_assets: not_mapped current_liabilities: not_mapped inventories: not_mapped paid_in_capital: not_mapped total_equity: not_mapped])
+    us_financial_test.go:230: current liabilities only absent: current_assets = <nil>, want "173857000000"
+    us_financial_test.go:233: current liabilities only absent: basis current_assets = "", want "AssetsCurrent"
+    us_financial_test.go:242: current liabilities only absent: missing current_assets = "not_mapped", want "" (all [current_assets: not_mapped current_liabilities: not_mapped inventories: not_mapped paid_in_capital: not_mapped total_equity: not_mapped])
+    us_financial_test.go:230: noncontrolling-inclusive concept only: total_equity = <nil>, want "112093000000"
+    us_financial_test.go:233: noncontrolling-inclusive concept only: basis total_equity = "", want "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"
+    us_financial_test.go:242: noncontrolling-inclusive concept only: missing total_equity = "not_mapped", want "" (all [current_assets: not_mapped current_liabilities: not_mapped equity_owners: concept_absent inventories: not_mapped paid_in_capital: not_mapped total_equity: not_mapped])
+    us_financial_test.go:230: both equity concepts → first: total_equity = <nil>, want "112093000000"
+    us_financial_test.go:233: both equity concepts → first: basis total_equity = "", want "StockholdersEquity"
+    us_financial_test.go:242: both equity concepts → first: missing total_equity = "not_mapped", want "" (all [current_assets: not_mapped current_liabilities: not_mapped inventories: not_mapped paid_in_capital: not_mapped total_equity: not_mapped])
+    us_financial_test.go:230: first concept present but no fact at that end → second: total_equity = <nil>, want "112093000000"
+    us_financial_test.go:233: first concept present but no fact at that end → second: basis total_equity = "", want "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"
+    us_financial_test.go:242: first concept present but no fact at that end → second: missing total_equity = "not_mapped", want "" (all [current_assets: not_mapped current_liabilities: not_mapped equity_owners: concept_absent inventories: not_mapped paid_in_capital: not_mapped total_equity: not_mapped])
+    us_financial_test.go:242: first lacks that end, no second → missing: missing total_equity = "not_mapped", want "concept_absent" (all [current_assets: not_mapped current_liabilities: not_mapped equity_owners: concept_absent inventories: not_mapped paid_in_capital: not_mapped total_equity: not_mapped])
+    us_financial_test.go:248: 2026 Q3 total equity basis = ""
+--- FAIL: TestEdgarDPSCashPaidSecondPriority (0.01s)
+    us_financial_test.go:277: cash paid only → paid basis: dps "" basis "" reason "dps_history_short"
+    us_financial_test.go:277: declared lacks that 10-K, cash paid has it → paid: dps "" basis "" reason "dps_history_short"
+--- FAIL: TestFinUSCapitalImpairment (0.00s)
+    us_financial_test.go:310: positive: {Check:capital_impairment Status:exclude Reason:capital_impaired Value:1 Missing:[]}
+    us_financial_test.go:310: paid-in not used: equity below paid-in still passes: {Check:capital_impairment Status:exclude Reason:capital_impaired Value:1 Missing:[]}
+    us_financial_test.go:310: paid-in absent does not hold: {Check:capital_impairment Status:hold Reason:input_missing Value: Missing:[2025/FY paid_in_capital]}
+--- FAIL: TestFinUSQuickRatio (0.00s)
+    us_financial_test.go:380: both absent, SIC 6021 → not applicable: {Check:quick_ratio Status:hold Reason:input_missing Value: Missing:[2025/FY current_assets 2025/FY current_liabilities]}
+    us_financial_test.go:383: both absent, SIC 6021 → not applicable: not applicable list []
+    us_financial_test.go:389: both absent, SIC 6021 → not applicable: result sic ""
+    us_financial_test.go:380: both absent, inventory absent too, SIC 6021: {Check:quick_ratio Status:hold Reason:input_missing Value: Missing:[2025/FY current_assets 2025/FY current_liabilities 2025/FY inventories]}
+    us_financial_test.go:383: both absent, inventory absent too, SIC 6021: not applicable list []
+    us_financial_test.go:389: both absent, inventory absent too, SIC 6021: result sic ""
+    us_financial_test.go:389: both absent, SIC 5999: result sic ""
+    us_financial_test.go:380: both absent, SIC 6000: {Check:quick_ratio Status:hold Reason:input_missing Value: Missing:[2025/FY current_assets 2025/FY current_liabilities]}
+    us_financial_test.go:383: both absent, SIC 6000: not applicable list []
+    us_financial_test.go:389: both absent, SIC 6000: result sic ""
+    us_financial_test.go:380: both absent, SIC 6999: {Check:quick_ratio Status:hold Reason:input_missing Value: Missing:[2025/FY current_assets 2025/FY current_liabilities]}
+    us_financial_test.go:383: both absent, SIC 6999: not applicable list []
+    us_financial_test.go:389: both absent, SIC 6999: result sic ""
+    us_financial_test.go:389: both absent, SIC 7000: result sic ""
+    us_financial_test.go:389: both absent, SIC 3571: result sic ""
+    us_financial_test.go:386: both absent, SIC absent → missing (fail-closed): missing [2025/FY current_assets 2025/FY current_liabilities]
+    us_financial_test.go:389: current assets only absent, SIC 6021 → missing: result sic ""
+    us_financial_test.go:389: current liabilities only absent, SIC 6021 → missing: result sic ""
+    us_financial_test.go:389: both present, SIC 6021 → computed: result sic ""
+    us_financial_test.go:389: liabilities 0, SIC 6021 → KR K rule not applied: result sic ""
+--- FAIL: TestFinMarketGuards (0.00s)
+    us_financial_test.go:423: case 0 accepted: market "JP" industry "26410" sic ""
+    us_financial_test.go:423: case 1 accepted: market "US" industry "26410" sic "3571"
+    us_financial_test.go:423: case 2 accepted: market "" industry "26410" sic "3571"
+    us_financial_test.go:423: case 3 accepted: market "KR" industry "26410" sic "6021"
+--- FAIL: TestFinUSFromAAPLSample (0.00s)
+    us_financial_test.go:444: capital = {Check:capital_impairment Status:hold Reason:input_missing Value: Missing:[2026/FY paid_in_capital 2026/FY total_equity]}
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	1.460s
+FAIL
