@@ -1,8 +1,9 @@
 package main
 
 // opendart_audit.go 는 OpenDART 「회계감사인의 명칭 및 감사의견」(accnutAdtorNmNdAdtOpinion, 개발가이드 apiId 2020009)의
-// 조회 · 해석 · 당기 「적정」 판정임(design D10 67, S1 로트). 근거 모양은 표본 dart-13~15(2026-12-07)뿐임.
-// 판정 편입(논리 손절 · 재무 필터 · CandidateB)은 이 파일 밖이고 아직 없음 — D10 67 「판정 편입은 표본 확인 다음」.
+// 조회 · 해석 · 당기 감사의견 세 갈래 판정(비적정 · 통과 · 확인 불가)임(design D10 67 · 73, S1 · S3 로트).
+// 근거 모양은 표본 dart-13~15 · 18~21(2026-12-07)뿐임.
+// 판정 편입(논리 손절 · 재무 필터 · CandidateB · 리포트)은 이 파일 밖이고 아직 없음 — W3 몫(D10 73). 「비적정 → 보유 정리」 규칙도 없음(사람 결정 대기).
 // 원문 값은 그대로 보존함(의견 문자열을 다른 값으로 바꾸지 않음). 오류 문구에는 필드 이름 · 행 번호만 실음.
 
 import (
@@ -11,7 +12,6 @@ import (
 	"errors"
 	"fmt"
 	"net/url"
-	"slices"
 	"strconv"
 	"strings"
 )
@@ -80,29 +80,66 @@ func parseDartAudit(body []byte, corp string, year int) (DartAudit, error) {
 const (
 	dartAuditRowsAbsent     = "audit_rows_absent"          // 응답에 행이 없음
 	dartAuditCurrentAbsent  = "audit_current_row_absent"   // 기간 이름에 「(당기)」가 든 행이 없음
-	dartAuditOpinionAbsent  = "audit_opinion_absent"       // 당기 행의 adt_opinion 키가 없거나 빈 값(반기 표본)
-	dartAuditOpinionUnknown = "audit_opinion_unrecognized" // 당기 의견이 아래 「적정」 문자열이 아님 — 한정 · 거절 등으로 읽지 않음
+	dartAuditOpinionAbsent  = "audit_opinion_absent"       // 당기 행의 adt_opinion 키가 없거나 공백뿐 · 빈 값(반기 표본)
+	dartAuditOpinionUnknown = "audit_opinion_unrecognized" // 당기 의견에 비적정 낱말도 「적정」도 없음
 )
 
 // dartAuditCurrentMark 는 당기 행 표지임(표본 세 응답의 당기 행 모두 이 글자를 담고, 전기 · 전전기 행은 담지 않음).
 const dartAuditCurrentMark = "(당기)"
 
-// dartAuditCleanOpinions 는 표본에서 실제로 본 「적정」 문자열뿐임(dart-13 · 15 「적정의견」, dart-14 「적정」).
-// 목록 밖 문자열은 정확히 같지 않으면(공백 포함) 모두 확인 불가 — 문자열 목록을 지어내지 않음.
-var dartAuditCleanOpinions = []string{"적정의견", "적정"}
+// dartAuditNonCleanWords 는 비적정 낱말임(사람 결정 D10 73 「부적정·비적정·한정·의견거절」). 공백을 지운 의견 표기에서 부분 문자열로 찾음 —
+// 표본 표기가 「의견거절」 · 「(별도)의견거절\n\n우리는 …」(긴 감사보고서 문단) · 「한정의견」처럼 제각각이라 정확 일치로는 샘(D10 73).
+// 「부적정」 · 「비적정」 안에도 「적정」이 들어 있으므로 이 낱말을 「적정」보다 먼저 봄.
+// 낱말이 둘 이상 들어 있으면 이 목록 순서의 앞 낱말을 기록함(판정은 어느 쪽이든 비적정 — 기록 낱말만 정함).
+var dartAuditNonCleanWords = []string{"부적정", "비적정", "한정", "의견거절"}
 
-// DartAuditVerdict 는 당기 감사의견 판정임. Clean 이 false 면 Unconfirmed 에 사유가 있음(「부적정」 판정은 없음 — 확인 불가뿐).
+// dartAuditCleanWord 는 통과 낱말임 — 비적정 낱말이 없을 때만 봄(표본 표기 「적정」 · 「적정의견」).
+const dartAuditCleanWord = "적정"
+
+// DartAuditOutcome 은 당기 감사의견 판정의 세 갈래임.
+type DartAuditOutcome string
+
+const (
+	DartAuditNonClean    DartAuditOutcome = "nonclean"    // 비적정 낱말이 있음(우선)
+	DartAuditPass        DartAuditOutcome = "pass"        // 비적정 낱말 없이 「적정」이 있음
+	DartAuditUnconfirmed DartAuditOutcome = "unconfirmed" // 둘 다 없음 · 행 없음 · 당기 행 없음 — 사유는 Unconfirmed
+)
+
+// DartAuditVerdict 는 당기 감사의견 판정임. 비적정이면 걸린 낱말 · 그 행의 의견 원문 · 접수번호를 남김(W3 이 기록에 실음).
 type DartAuditVerdict struct {
-	Clean       bool   `json:"clean"`
-	Unconfirmed string `json:"unconfirmed,omitempty"`
-	FilingID    string `json:"filing_id,omitempty"`
+	Outcome      DartAuditOutcome `json:"outcome"`
+	Unconfirmed  string           `json:"unconfirmed,omitempty"`   // 확인 불가 사유
+	NonCleanWord string           `json:"nonclean_word,omitempty"` // 비적정일 때 걸린 낱말
+	OpinionRaw   string           `json:"opinion_raw,omitempty"`   // 비적정일 때 그 당기 행의 adt_opinion 원문(공백 포함 그대로)
+	FilingID     string           `json:"filing_id,omitempty"`
 }
 
-// dartAuditCurrentClean 은 당기 행 전부가 표본에서 본 「적정」 문자열일 때만 Clean 으로 둠.
-// 당기 행끼리 하나라도 모르는 문자열이면 unrecognized(빈 값보다 우선 — 실제 비적정일 수 있는 쪽을 앞에 둠), 빈 값 · 키 없음이면 absent.
-// 전기 · 전전기 행은 판정에 쓰지 않음(원문은 Rows 에 남음).
-func dartAuditCurrentClean(a DartAudit) DartAuditVerdict {
-	v := DartAuditVerdict{FilingID: a.FilingID}
+// dartAuditClassify 는 의견 표기 하나를 세 갈래로 나눔. 공백(띄어쓰기 · 줄바꿈 · 탭 등 유니코드 공백)을 전부 지운 뒤 부분 문자열로 봄 —
+// 「의견 거절」 · 「적정 의견」처럼 띄어 쓴 표기가 확인 불가로 새지 않게 함. 반환 word 는 비적정일 때 걸린 낱말, reason 은 확인 불가 사유.
+func dartAuditClassify(op *string) (out DartAuditOutcome, word, reason string) {
+	if op == nil {
+		return DartAuditUnconfirmed, "", dartAuditOpinionAbsent
+	}
+	s := strings.Join(strings.Fields(*op), "")
+	if s == "" {
+		return DartAuditUnconfirmed, "", dartAuditOpinionAbsent
+	}
+	for _, w := range dartAuditNonCleanWords {
+		if strings.Contains(s, w) {
+			return DartAuditNonClean, w, ""
+		}
+	}
+	if strings.Contains(s, dartAuditCleanWord) {
+		return DartAuditPass, "", ""
+	}
+	return DartAuditUnconfirmed, "", dartAuditOpinionUnknown
+}
+
+// dartAuditCurrentVerdict 는 당기 행(기간 이름에 「(당기)」)만 보고 판정함. 당기 행이 여럿이면(삼성 · 다이나믹디자인처럼 기간마다 두 행)
+// 하나라도 비적정이면 비적정 → 아니면 하나라도 확인 불가면 확인 불가(모르는 표기가 빈 값보다 우선 — 실제 비적정일 수 있는 쪽을 앞에) →
+// 전부 통과일 때만 통과. 전기 · 전전기 행은 판정에 쓰지 않음(원문은 Rows 에 남음).
+func dartAuditCurrentVerdict(a DartAudit) DartAuditVerdict {
+	v := DartAuditVerdict{Outcome: DartAuditUnconfirmed, FilingID: a.FilingID}
 	if len(a.Rows) == 0 {
 		v.Unconfirmed = dartAuditRowsAbsent
 		return v
@@ -113,11 +150,16 @@ func dartAuditCurrentClean(a DartAudit) DartAuditVerdict {
 			continue
 		}
 		current++
+		out, word, reason := dartAuditClassify(r.Opinion)
 		switch {
-		case r.Opinion == nil || *r.Opinion == "":
-			absent = true
-		case !slices.Contains(dartAuditCleanOpinions, *r.Opinion):
+		case out == DartAuditNonClean:
+			// 첫 비적정 행에서 끝냄 — 뒤 행이 무엇이든 결과는 비적정
+			v.Outcome, v.NonCleanWord, v.OpinionRaw = DartAuditNonClean, word, *r.Opinion
+			return v
+		case reason == dartAuditOpinionUnknown:
 			unknown = true
+		case reason == dartAuditOpinionAbsent:
+			absent = true
 		}
 	}
 	switch {
@@ -128,7 +170,7 @@ func dartAuditCurrentClean(a DartAudit) DartAuditVerdict {
 	case absent:
 		v.Unconfirmed = dartAuditOpinionAbsent
 	default:
-		v.Clean = true
+		v.Outcome = DartAuditPass
 	}
 	return v
 }
