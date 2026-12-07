@@ -97,6 +97,9 @@ type LaneAScore struct {
 // 상태 계층에 문자열로 두고, 같음은 TestDiscFormatReasonsMatchClient 가 고정함.
 var discFormatReasons = []string{"not_json", "schema", "unmeasured_shape", "body_too_large"}
 
+// discBackfillMiss 는 결측 사유 하나(<문서>_<사유>)가 메우기 원문 없음인지임 — 후보 표지(apply)와 리포트 건수가 같은 판정을 씀.
+func discBackfillMiss(why string) bool { return strings.HasSuffix(why, "_"+disclosureGapBackfill) }
+
 // discFormatMiss 는 결측 사유 하나(<문서>_<사유>)가 응답 형식 오류인지임 — 후보 표지(apply)와 리포트 건수가 같은 판정을 씀.
 func discFormatMiss(why string) bool {
 	return slices.ContainsFunc(discFormatReasons, func(r string) bool { return strings.HasSuffix(why, "_"+r) })

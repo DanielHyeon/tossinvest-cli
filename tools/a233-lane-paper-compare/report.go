@@ -31,7 +31,8 @@ const (
 	reportDividendBasis = "배당은 세전 · 현금 적립 · 재투자 없음(D10-7)"
 	reportNoRecord      = "이 기간 기록 없음"
 	reportForm4Note     = "Form 4 클러스터 플래그는 기록만이고 어느 레인의 매수 판정에도 쓰지 않음"
-	// reportFillNoDisc 는 체결 단계 매매의 표시임(D10 71 — KR 체결 회차는 공시 세션을 열지 않음, US 체결도 공시를 부르지 않음).
+	// reportFillNoDisc 는 체결 단계 매매의 표시임(D10 71 — 체결 단계는 공시를 쓰지 않음. KR 체결 회차가 여는 캐시 전용 세션은
+	// 빠진 지난 신호 단계를 메울 때만 쓰고 실호출 0 — D10 72).
 	reportFillNoDisc = "공시 없이 집행"
 	// reportLimitUSDividendSample 은 D10 51 「배당 증거 개념 9 개 목록 승인 — AAPL 1곳 표본에서 고른 것이라는 한계를 리포트 한계 머리말에 적는다」의 문장임.
 	reportLimitUSDividendSample = "US 배당 증거 개념 9 개 목록은 AAPL 1곳 표본에서 고른 것 — 다른 회사의 배당 개념 이름이 다르면 결측으로 남음(D10 51)"
@@ -583,6 +584,7 @@ func (r *reporter) head(b *strings.Builder) {
 	r.universeLines(line)
 	r.laneAScoreLine(line)
 	r.formatErrorLine(line)
+	r.disclosureGapLines(line)
 	r.dpsBasisLine(line)
 	r.usEarningsReasonLine(line)
 	r.notApplicableLine(line)
@@ -1298,6 +1300,48 @@ func (r *reporter) formatErrorLine(line func(string, ...any)) {
 		parts = append(parts, fmt.Sprintf("%s 문서 %d · 종목·일 %d", m, docs, rows))
 	}
 	line("공시 응답 형식 오류(응답 형식 오류 — 문서 건수 · 종목·일 건수): %s", strings.Join(parts, " · "))
+}
+
+// disclosureGapLines 는 사람 결정 D10 72 의 두 줄임(시장별, 신호 단계 기록 기준):
+//   - 공시 원문 없음(메우기): 그날 원문이 없어 결측이 난 종목 · 일 건수(<문서>_backfill_no_original 사유가 하나라도 있는 기록 수).
+//   - 공시 갱신 못 함(한도): 종목 · 일 건수와 단계 날짜별 종목 전부(「그날 갱신을 못 한 종목이 있으면 리포트에 건수와 종목을 남깁니다」).
+func (r *reporter) disclosureGapLines(line func(string, ...any)) {
+	var bf, df []string
+	for _, m := range []Market{MarketKR, MarketUS} {
+		recorded, nb, nd := false, 0, 0
+		var days []string
+		for _, l := range r.stages(m, stageSignals) {
+			if l.in.LaneAScores == nil {
+				continue
+			}
+			recorded = true
+			var syms []string
+			for _, s := range l.in.LaneAScores {
+				if slices.ContainsFunc(s.Missing, discBackfillMiss) {
+					nb++
+				}
+				if slices.Contains(s.Missing, disclosureGapDeferred) {
+					syms = append(syms, s.Symbol)
+				}
+			}
+			if len(syms) > 0 {
+				nd += len(syms)
+				days = append(days, l.ref.day+": "+strings.Join(syms, " "))
+			}
+		}
+		if !recorded {
+			bf, df = append(bf, string(m)+" "+reportNoRecord), append(df, string(m)+" "+reportNoRecord)
+			continue
+		}
+		bf = append(bf, fmt.Sprintf("%s %d", m, nb))
+		d := fmt.Sprintf("%s %d", m, nd)
+		if len(days) > 0 {
+			d += "(" + strings.Join(days, "; ") + ")"
+		}
+		df = append(df, d)
+	}
+	line("공시 원문 없음(메우기 — 종목·일 건수): %s", strings.Join(bf, " · "))
+	line("공시 갱신 못 함(한도 — 종목·일 건수와 종목): %s", strings.Join(df, " · "))
 }
 
 // dpsBasisLine 은 시장별 주당 배당 근거 건수임(종목 · 일) — 지급 기준(cash_paid)은 선언 값이 아님을 표시(D10 56).

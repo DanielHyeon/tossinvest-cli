@@ -4,7 +4,6 @@ package main
 // 둘 다 가격 선판정을 통과한 후보만 봄(D10 70 ③ · D10 71). 판정 입력은 CandidateA.USEarningsWindow 하나이고 Form 4 는 기록만.
 
 import (
-	"context"
 	"fmt"
 	"slices"
 	"time"
@@ -41,29 +40,6 @@ func (f *usFuture) get() ([]string, error) {
 		}
 	}
 	return f.days, nil
-}
-
-// usLaneARecords 는 US 가격 통과 후보 하나의 실적 구간(후보 필드 + 기록)과 Form 4 기록을 붙임.
-// submissions 가 없으면(CIK 없음 · 결정적 실패) 실적 구간 nil · Form 4 확인 불가(같은 사유). 일시 실패는 오류(단계 미기록).
-func usLaneARecords(ctx context.Context, ds *discSession, in *StageInput, rec *LaneAScore, cand *CandidateA, cik int, sub EdgarSubmissions, subWhy string, fut *usFuture) error {
-	if subWhy != "" {
-		rec.USEarnings = subWhy
-		in.Form4 = append(in.Form4, Form4Result{Symbol: cand.Symbol, Status: Form4StatusUnavailable, Reason: subWhy})
-		return nil
-	}
-	future, err := fut.get()
-	if err != nil {
-		return err
-	}
-	w, recs, why := usEarnings(cand.Symbol, sub, in.Day.Date, in.Day.TradingDays, future)
-	cand.USEarningsWindow, rec.USEarnings = w, why
-	in.Earnings = append(in.Earnings, recs...)
-	f4, err := ds.edgarForm4(ctx, cand.Symbol, cik, sub, in.Day.Date)
-	if err != nil {
-		return err
-	}
-	in.Form4 = append(in.Form4, f4)
-	return nil
 }
 
 // usEst 는 추정일 하나임(from = 그 추정의 근거 8-K 접수일).

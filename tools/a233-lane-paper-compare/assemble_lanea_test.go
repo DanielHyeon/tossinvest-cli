@@ -322,10 +322,32 @@ func TestAssembleLaneADeterministicVsTransient(t *testing.T) {
 			t.Errorf("samsung %+v", s)
 		}
 	})
+	// W2c(사람 결정 D10 72): 한도(429 걸쇠 · 상한 · OpenDART 020)는 오류가 아니라 남은 종목 refresh_deferred — 단계는 씀(옛 행 「429 latch」 · 「call cap」 을 옮김).
 	for name, mut := range map[string]func(d dartDocs) int{
-		"5xx":          func(d dartDocs) int { d.status["fnltt 00126380 2026 11013"] = 503; return 100 },
-		"429 latch":    func(d dartDocs) int { d.status["alot 00126380 2025"] = 429; return 100 },
-		"call cap":     func(d dartDocs) int { return 4 },
+		"429 latch": func(d dartDocs) int { d.status["alot 00126380 2025"] = 429; return 100 },
+		"call cap":  func(d dartDocs) int { return 4 },
+		"dart 020": func(d dartDocs) int {
+			d.docs["fnltt 00126380 2026 11013"] = []byte(`{"status":"020","message":"합성"}`)
+			return 100
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			docs := samsungDocs(t)
+			cap := mut(docs)
+			in, err := run(t, docs, cap)
+			if err != nil {
+				t.Fatalf("limit dropped the stage: %v", err)
+			}
+			assertDeferred(t, in, "005930")
+			assertDeferred(t, in, "105560")
+		})
+	}
+	for name, mut := range map[string]func(d dartDocs) int{
+		"5xx": func(d dartDocs) int { d.status["fnltt 00126380 2026 11013"] = 503; return 100 },
+		"dart 800": func(d dartDocs) int {
+			d.docs["fnltt 00126380 2026 11013"] = []byte(`{"status":"800","message":"합성"}`)
+			return 100
+		},
 		"corpCode bad": func(d dartDocs) int { d.docs["corpcode"] = dartTestZip(t, "OTHER.xml", "x"); return 100 },
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -462,7 +484,8 @@ func TestAssembleLaneAKRMissingReasons(t *testing.T) {
 }
 
 // TestAssembleLaneAUSDeterministicVsTransient 는 US 조립의 실패 가름을 고정함(리뷰 지적 — KR 만 시험): submissions 4xx 는 그 종목 업종만 결측이고
-// 채점은 계속, companyfacts 5xx · 티커 표 5xx · 공시 상한은 오류(단계를 쓰지 않음 — 다시 받을 수 있던 입력을 한 번만 쓰는 단계에 굳히지 않음).
+// 채점은 계속, companyfacts 5xx · 티커 표 5xx 는 오류(단계를 쓰지 않음 — 다시 받을 수 있던 입력을 한 번만 쓰는 단계에 굳히지 않음).
+// 공시 상한은 W2c(D10 72)부터 오류가 아니라 refresh_deferred(단계는 씀).
 func TestAssembleLaneAUSDeterministicVsTransient(t *testing.T) {
 	run := func(t *testing.T, status map[string]int, maxCalls int) (StageInput, error) {
 		t.Helper()
@@ -498,12 +521,22 @@ func TestAssembleLaneAUSDeterministicVsTransient(t *testing.T) {
 		"submissions 5xx":  {map[string]int{edgarDataHost + "/submissions/CIK0000320193.json": 503}, 10},
 		"companyfacts 5xx": {map[string]int{edgarDataHost + "/api/xbrl/companyfacts/CIK0000320193.json": 503}, 10},
 		"tickers 5xx":      {map[string]int{edgarWWWHost + "/files/company_tickers.json": 503}, 10},
-		"call cap":         {nil, 2},
 	} {
 		t.Run(name, func(t *testing.T) {
 			if in, err := run(t, c.status, c.maxCalls); err == nil {
 				t.Fatalf("no error; scores %+v", in.LaneAScores)
 			}
 		})
+	}
+	// W2c(D10 72): 공시 상한은 오류가 아니라 그 종목 refresh_deferred(실적 까닭도 같은 사유) — 단계는 씀(옛 행 「call cap」 을 옮김).
+	in, err = run(t, nil, 2)
+	if err != nil {
+		t.Fatalf("call cap dropped the stage: %v", err)
+	}
+	if a := scoreOf(t, in, "AAPL"); !slices.Equal(a.Missing, []string{disclosureGapDeferred}) || a.USEarnings != disclosureGapDeferred || candOf(t, in, "AAPL").DisclosureGap != disclosureGapDeferred {
+		t.Errorf("call cap: %+v", a)
+	}
+	if f := form4Of(t, in, "AAPL"); f.Status != Form4StatusUnavailable || f.Reason != disclosureGapDeferred {
+		t.Errorf("call cap form 4 %+v, want refresh_deferred without a Form 4 fetch", f)
 	}
 }

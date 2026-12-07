@@ -45,17 +45,18 @@ const (
 
 // 확인 불가 사유.
 const (
-	discReasonCallCap    = "call_cap"         // 그룹 상한에 닿음 — 요청 안 함
-	discReasonStopped    = "group_stopped"    // 그룹 걸쇠가 걸려 있음 — 요청 안 함
-	discReasonHTTP       = "http_status"      // 200 이 아닌 응답(3xx 제외)
-	discReasonRedirect   = "redirect"         // 3xx — 따라가지 않음
-	discReasonTimeout    = "timeout"          // 타임아웃
-	discReasonTransport  = "transport"        // 연결 등 전송 실패
-	discReasonTooLarge   = "body_too_large"   // 본문 상한 초과
-	discReasonDartStatus = "dart_status"      // OpenDART 본문 status 가 000 이 아님(HTTP 200 이어도)
-	discReasonSchema     = "schema"           // 본문이 기대한 모양이 아님
-	discReasonUnmeasured = "unmeasured_shape" // 표본에 없는 모양 — 추측으로 해석하지 않음
-	discReasonNotJSON    = "not_json"         // 200 본문이 재시도 뒤에도 JSON 으로 읽히지 않음(사람 결정 D10 71 — 그 문서만 결측)
+	discReasonCallCap    = "call_cap"             // 그룹 상한에 닿음 — 요청 안 함
+	discReasonStopped    = "group_stopped"        // 그룹 걸쇠가 걸려 있음 — 요청 안 함
+	discReasonHTTP       = "http_status"          // 200 이 아닌 응답(3xx 제외)
+	discReasonRedirect   = "redirect"             // 3xx — 따라가지 않음
+	discReasonTimeout    = "timeout"              // 타임아웃
+	discReasonTransport  = "transport"            // 연결 등 전송 실패
+	discReasonTooLarge   = "body_too_large"       // 본문 상한 초과
+	discReasonDartStatus = "dart_status"          // OpenDART 본문 status 가 000 이 아님(HTTP 200 이어도)
+	discReasonSchema     = "schema"               // 본문이 기대한 모양이 아님
+	discReasonUnmeasured = "unmeasured_shape"     // 표본에 없는 모양 — 추측으로 해석하지 않음
+	discReasonNotJSON    = "not_json"             // 200 본문이 재시도 뒤에도 JSON 으로 읽히지 않음(사람 결정 D10 71 — 그 문서만 결측)
+	discReasonBackfill   = "backfill_no_original" // 메우기 단계에 그 단계 날짜의 저장된 원문이 없음 — 요청 안 함(사람 결정 D10 72)
 )
 
 // discError 는 공시 출처 한 요청의 「확인 불가」 사유임. 요청 · 본문의 값은 싣지 않음(Detail 은 상태 코드 · 고정 문구뿐).
@@ -218,6 +219,9 @@ func withDartKey(q url.Values, key string) url.Values {
 const (
 	dartStatusOK     = "000"
 	dartStatusNoData = "013"
+	// dartStatusLimit 은 OpenDART 문서의 「요청 제한 초과」임(표본에 없음 — 기존 시험도 「한도 · 합성」으로 둠). 걸쇠는 다른 status 와 같고,
+	// 공시 한도(discLimit — D10 72)로 가르는 데에만 씀.
+	dartStatusLimit = "020"
 )
 
 var dartStatusShape = regexp.MustCompile(`^[0-9]{3}$`)

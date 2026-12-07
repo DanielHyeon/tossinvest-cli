@@ -106,14 +106,11 @@ func runCommand(vals map[string]string, state string, stdout io.Writer) error {
 	case m == MarketUS && stage != "":
 		return usage("US 는 --stage 없음(한 회차가 체결 → 신호를 차례로 씀)")
 	}
-	// KR 체결 회차는 공시를 부르지 않으므로 공시 인자를 받지 않음(D10 71 — 다른 시장 상한 인자와 같은 사용법 오류). 세션도 열지 않음.
+	// KR 체결 회차는 공시를 부르지 않으므로 공시 상한 인자를 받지 않음(D10 71 — 다른 시장 상한 인자와 같은 사용법 오류).
+	// 캐시 인자는 받음(선택 — D10 72): 그 실행이 지난 신호 단계를 메우면 캐시 전용 세션으로 그날 원문만 읽음(키 · HTTP 0).
 	krFills := m == MarketKR && stage == StageFills
-	if krFills {
-		for _, a := range []string{"--disclosure-cache", discCapArg[MarketKR]} {
-			if vals[a] != "" {
-				return usage(fmt.Sprintf("KR --stage fills 는 %s 를 받지 않음(체결 회차는 공시를 부르지 않음)", a))
-			}
-		}
+	if krFills && vals[discCapArg[MarketKR]] != "" {
+		return usage(fmt.Sprintf("KR --stage fills 는 %s 를 받지 않음(체결 회차는 공시를 부르지 않음)", discCapArg[MarketKR]))
 	}
 	// 호출 상한은 design 에 수치가 없음(첫 실호출에서 정함, D3) — 지어내지 않고 실행하는 사람이 정함.
 	maxCalls, err := strconv.Atoi(vals["--max-calls"])
@@ -137,7 +134,9 @@ func runCommand(vals map[string]string, state string, stdout io.Writer) error {
 		if cacheDir == "" {
 			return usage("--disclosure-cache 필수(상태 디렉터리 밖 공시 문서 캐시)")
 		}
-		// 단계 디렉터리는 한 번만 쓰므로 캐시를 그 안에 섞지 않음(design D12 추가 「상태 디렉터리 밖 경로」).
+	}
+	// 단계 디렉터리는 한 번만 쓰므로 캐시를 그 안에 섞지 않음(design D12 추가 「상태 디렉터리 밖 경로」) — KR 체결 회차의 선택 캐시도 같음.
+	if cacheDir != "" {
 		if in, err := insideDir(cacheDir, state); err != nil || in {
 			return usage("--disclosure-cache 는 상태 디렉터리 밖이어야 함")
 		}
@@ -174,11 +173,15 @@ func runCommand(vals map[string]string, state string, stdout io.Writer) error {
 	if n := len(refs); stages[0] == stageSignals && (n == 0 || refs[n-1].day != day) {
 		return fmt.Errorf("a233: %s %s signals needs that day's fills written just before", m, day)
 	}
-	var ds *discSession // KR 체결 회차는 nil(공시 세션 없음)
-	if !krFills {
-		if ds, err = runDeps.discOpen(m, cacheDir, discMax, runDeps.now); err != nil {
-			return err
-		}
+	var ds *discSession
+	if krFills {
+		// 캐시 전용 세션(키를 읽지 않음 · 요청 0 — 지난 신호 단계 메우기용). 캐시 인자가 없으면 아무 원문도 읽지 않아 가격 통과 후보 전원 결측.
+		ds, err = openCacheOnlySession(m, cacheDir, runDeps.now)
+	} else {
+		ds, err = runDeps.discOpen(m, cacheDir, discMax, runDeps.now)
+	}
+	if err != nil {
+		return err
 	}
 	rec := &sourceRecorder{now: runDeps.now}
 	r, err := runDeps.open(configDir, rec)
@@ -187,19 +190,14 @@ func runCommand(vals map[string]string, state string, stdout io.Writer) error {
 	}
 	a := newOfficialAdapter(r, maxCalls)
 	// failed 는 호출 뒤 실패에 시도 수를 붙이고, 호출 상한에 닿았으면 다음 행동을 알려 줌(결정 A — 상한 수치는 실행하는 사람이 정함).
-	// 공시 상한은 오류 사슬의 *discError(call_cap)로 가름 — 받은 문서는 캐시에 남아 다시 돌리면 이어서 받음.
+	// 공시 상한은 단계를 버리지 않으므로(D10 72 — 남은 종목 refresh_deferred) 여기 오지 않음: 「올려 다시 실행」 문구는 단계 미기록 경로(공식 상한)에만 둠.
 	failed := func(err error) error {
-		var de *discError
-		discCap := errors.As(err, &de) && de.Reason == discReasonCallCap
 		err = fmt.Errorf("%w (HTTP attempts %d)", err, a.Attempts())
-		if ds != nil {
+		if !krFills {
 			err = fmt.Errorf("%w (disclosure HTTP attempts %d)", err, ds.group(m).calls)
 		}
 		if a.Transient() == officialReasonCallCap {
 			err = fmt.Errorf("%w — 호출 상한 도달: --max-calls 를 올려 다시 실행", err)
-		}
-		if discCap {
-			err = fmt.Errorf("%w — 공시 호출 상한 도달: %s 를 올려 다시 실행", err, capArg)
 		}
 		return err
 	}
@@ -218,7 +216,11 @@ func runCommand(vals map[string]string, state string, stdout io.Writer) error {
 		}
 		fmt.Fprintf(stdout, "run: %s %s %s 씀\n", m, day, st)
 	}
-	if ds != nil {
+	// 공시 한도로 갱신 못 한 종목(D10 72 — 조용히 넘어가지 않게, 리포트에도 남음). 실행이 성공한 뒤에만 — 버린 단계의 줄은 내지 않음.
+	for _, line := range sup.deferred {
+		fmt.Fprintln(stdout, line)
+	}
+	if !krFills {
 		fmt.Fprintf(stdout, "run: 공시 HTTP 시도 %d / 상한 %d\n", ds.group(m).calls, discMax)
 	}
 	fmt.Fprintf(stdout, "run: HTTP 시도 %d / 상한 %d\n", a.Attempts(), maxCalls)

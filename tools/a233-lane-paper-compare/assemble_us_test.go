@@ -221,7 +221,8 @@ func TestAssembleLaneAUSEarningsAndForm4(t *testing.T) {
 }
 
 // TestAssembleLaneAUSForm4Failures 는 Form 4 실패의 가름을 고정함: 결정적(4xx)은 그 종목 Form 4 만 확인 불가(form4_<사유>)이고 단계 · 실적 구간은 그대로,
-// 일시(5xx)는 오류(단계 미기록 — 다른 공시 일시 실패와 같음). Form 4 는 판정에 들어가지 않으므로 후보 필드는 같음.
+// 일시(5xx)도 W2c(design D12 추가 3)부터 그 종목 Form 4 만 확인 불가(form4_http_status)이고 단계는 씀 — Form 4 는 기록만이라 단계 존재를 좌우하지 않음.
+// Form 4 는 판정에 들어가지 않으므로 후보 필드는 같음.
 func TestAssembleLaneAUSForm4Failures(t *testing.T) {
 	ctx := context.Background()
 	p := "/Archives/edgar/data/320193/000114036126046868/form4.xml"
@@ -238,8 +239,10 @@ func TestAssembleLaneAUSForm4Failures(t *testing.T) {
 	}
 	in = usAAPLWorld(t, "2026-12-07")
 	s, _ = usSession(t, t.TempDir(), &discMem{resp: usAAPLDocs(t, map[string]int{p: 503})}, usFutureSynth, nil)
-	if err := (laneADisc{}).Assemble(ctx, s, &in); err == nil {
-		t.Errorf("form 4 5xx did not stop the stage: %+v", in.Form4)
+	if err := (laneADisc{}).Assemble(ctx, s, &in); err != nil {
+		t.Errorf("form 4 5xx dropped the stage: %v", err)
+	} else if f := form4Of(t, in, "AAPL"); f.Status != Form4StatusUnavailable || f.Reason != "form4_http_status" {
+		t.Errorf("form 4 5xx: %+v", f)
 	}
 }
 
