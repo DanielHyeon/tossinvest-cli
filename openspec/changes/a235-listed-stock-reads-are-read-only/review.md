@@ -211,3 +211,24 @@ RED 원문 `analysis/tdd/red-external-review.txt`, GREEN `analysis/tdd/green-ext
   3. Codex 는 읽기 전용 샌드박스라 시험을 못 돌렸다 — 외부 리뷰는 정적 읽기 1회이고, 실행 증거는 구현자 RED 재현과 위 변이다.
 - design D4 의 「응답 본문 원문을 저장」에 4xx 예외 한 구절을 더해 코드와 맞췄다(이 커밋).
 
+
+## 완료 게이트(5.1, 2026-12-07) — PASS
+
+- HEAD `6720c8324ebea3adc799a5277d4a22bcd3d443d7`(origin/main `1f656cda5` 병합 `a492da9bc` 뒤 종결 준비 커밋), `make gate CHANGE=a235-listed-stock-reads-are-read-only` → **`GATE_RC=0`**.
+- 실행 2026-12-07 09:31:40 → 10:18:35 KST(약 47분). loadavg 시작 9.64 / 7.59 / 6.95, 끝 9.10 / 7.44 / 7.63(20 코어, 병행 a233 변이 세션 있음).
+- 게이트 전: `make sdd-infra`(.sdd/.venv 생성) rc 0 · `make sdd-sync` rc 0(`.codegraph/` 없어 init, 3,632 파일 · 62,359 노드 · 211,009 엣지, 「all indexes current」) · sync 뒤 HEAD 불변.
+- 병합 뒤 선택 시험: `go test -count=1 ./internal/official/ ./internal/accountbudgetruntime/` ok · ok, `go test -count=1 -tags a235live ./openspec/changes/a235-listed-stock-reads-are-read-only/analysis/harness/realresponse/` ok.
+- 단계 결과 줄(원문, `analysis/gate/gate-r1.log`):
+  - ① `OK: openspec/changes/a235-listed-stock-reads-are-read-only/tasks.md`
+  - ② `OK: 미완료 태스크 0건`
+  - ③ `OK: 짝 선언 없음 — 이 change 는 혼자 배포한다`
+  - ④ `OK: openspec/changes/a235-listed-stock-reads-are-read-only/review.md`
+  - ⑤ `[logic-map] … required 0 function(s) — judged at HEAD 6720c8324ebe` · `evidence complete or diff-proven exempt` · `OK: Function Logic Map`
+  - ⑥ `OK: make sdd-check`
+  - ⑦ `OK: make test`
+  - ⑧ `OK: make test-seams`
+  - ⑨ `OK: make test-race`
+  - ⑩ `OK: make vet`
+  - ⑪ `(가) OK: a235-listed-stock-reads-are-read-only strict valid` · `(나) OK: 저장소 전체(strict 없음) 오류 0` · `advisory — 판정 아님: 저장소 전체 strict 5 passed, 48 failed (53 items) — 목록: make validate` · `OK: openspec validate`
+  - `GATE PASS: a235-listed-stock-reads-are-read-only`
+- CI(5.1 넷째 답 3번): main 병합 push 뒤 Manager 가 그 run 결론을 여기에 적는다(archive 뒤라 이 change 의 gate 밖).
