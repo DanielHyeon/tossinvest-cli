@@ -187,3 +187,25 @@ RED 원문 `analysis/tdd/red-external-review.txt`, GREEN `analysis/tdd/green-ext
 - 전체: `mutate.py` 51/51 CAUGHT(`analysis/verify/mutation.txt`), `mutate_harness.py` 11/11 CAUGHT(앞선 4 + 7, `analysis/verify/harness-mutation.txt` — 하네스 변이 스크립트를 이번에 저장소에 둠). 둘 다 무변이 대조군 전후 GREEN, 원본 sha 불변, 사본 삭제.
 - 문서와 다를 수 있는 곳: 4xx 본문 비저장은 design D4 「응답 본문 원문을 저장」의 예외다(재시도 대상인 200 · 5xx 본문은 그대로 저장하므로 「저장한 뒤 재시도」와는 충돌 없음). 승인 창 검사는 `/api/` 만 — 토큰 교환 요청은 창 검사를 받지 않음(정지 뒤에는 막힘).
 
+### 5.0 수리 검증(Manager, 2026-12-07) — `46eed0ff0`
+
+- 대상: `46eed0ff0`(origin 과 같음). 생산 파일 `internal/official/listed_stocks_reads.go` 는 `d53024aa3..46eed0ff0` diff 0, sha256 앞 16자 `36c86f79935f8243` 그대로. `5bc3ac536..46eed0ff0` 에서 `internal/official` 의 기존 파일 편집 0(새 파일만).
+- 실행(전부 `rtk proxy`, 잘리지 않은 출력으로 판정): `go test -count=1 ./internal/official/ ./internal/accountbudgetruntime/` ok · ok, `go test -count=1 -tags a235live ./…/harness/realresponse/` ok,
+  `go vet`(무태그 · `a235live`) 출력 0, `gofmt -l` 출력 0, `openspec validate … --strict` → `Change '…' is valid`. 실 호출 0.
+- **Manager 독립 변이**(구현자 스크립트와 별개, 사본에서만 — 무변이 대조군 전후 rc 0, 원본 sha · HEAD 불변, 사본 삭제):
+
+| 묶음 | 수 | 결과 | 비고 |
+|---|---|---|---|
+| 앞선 3.2 1~3차의 M1~M16 · N1~N11(생산 파일 변이) | 27 | 전부 CAUGHT | 판정 함수를 조인 뒤에도 못이 그대로임 |
+| X1~X4 — Codex 가 적은 우회 넷을 생산 파일 사본에 그대로 심음(형 단언 뒤 `.post` · `fmt.Println` · `ErrServer = …` · 지역 구조체 func 필드 호출) | 4 | 전부 CAUGHT | `TestA235ListedStocksFileReachesNothingButGet`(+ X1·X2·X4 는 `…CallAllowListIsExactlyWhatTheFileCalls`) |
+| Q1~Q6 — Codex 목록에 없는 Manager 우회: 이 패키지 var 재대입(종목 패턴을 실행 중에 풂) · `(interface{})(ctx)` 형 변환 · type switch 로 메서드 가진 값 얻기 · 같은 수신자로 다른 경로에 GET 한 번 더 · `context.WithValue` 로 ctx 바꿔치기 · 새 비공개 타입 메서드 호출 | 6 | 전부 CAUGHT | Q1 은 판정 함수가 아니라 행동 시험(`…InvalidInputIsRefusedBeforeAnyRequest`)이, Q4 는 요청 기록 시험 셋이 잡음 — **판정 함수는 「같은 파일의 패키지 var 에 쓰기」와 「허용된 `get` 을 다른 경로로 한 번 더」를 스스로는 안 막는다.** 지금은 행동 시험이 막고 있음 |
+| H1~H9 — 하네스: keep-alive 켬 · 요청별 창 재확인 삭제 · 날짜 상한 삭제 · env 자격 다시 읽음 · 4xx 본문 저장 · 상한 6 삭제 · 401/429 래치 삭제 · 제외 창 삭제 · 시작 하한 삭제 | 9 | 전부 CAUGHT | |
+
+  첫 실행에서 Q3 · H4 는 변이 글이 컴파일되지 않아 BUILD-FAIL 이었고(없는 import · 안 쓰는 변수), 컴파일되는 꼴로 다시 돌려 CAUGHT 를 얻었다 — BUILD-FAIL 을 CAUGHT 로 세지 않았다.
+- **판정: 수리 완료.** 외부 리뷰 발견 7건 중 수리 6 · 문서 정정 1, 남은 것 0. 사용자 조건 「읽기 전용임을 시험으로 박을 것」의 못은 호출 허용 목록(이름 + 수신자 종류)으로 닫혔고, 목록이 실제 파일의 호출 집합과 정확히 같음을 시험이 고정한다.
+- 남은 한계(수리 대상 아님, 기록만):
+  1. 승인 창 검사는 `/api/` 요청에만 건다 — 토큰 교환 요청은 시작 때 한 번의 창 검사 뒤에 나간다. 승인 날짜가 지났으므로 이 하네스는 이제 어떤 `/api/` 요청도 보내지 못한다(다시 쓰려면 승인 날짜 상수를 고쳐야 하고 그것은 새 사람 승인이다).
+  2. keep-alive 를 끈 transport 가 실제 브로커 상대로 재전송 0 인지는 실 호출이 없어 재지 않았다(가짜 서버로만 봄). 오늘 표본의 「시도 4」가 recorder 가 센 수라는 정정은 측정 기록에 그대로 둔다.
+  3. Codex 는 읽기 전용 샌드박스라 시험을 못 돌렸다 — 외부 리뷰는 정적 읽기 1회이고, 실행 증거는 구현자 RED 재현과 위 변이다.
+- design D4 의 「응답 본문 원문을 저장」에 4xx 예외 한 구절을 더해 코드와 맞췄다(이 커밋).
+

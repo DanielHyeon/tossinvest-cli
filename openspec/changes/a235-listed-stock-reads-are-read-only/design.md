@@ -123,7 +123,7 @@ func (c *Client) StockDetails(ctx context.Context, symbols []string) ([]StockDet
 ### D4 — 실응답 대조(사람 승인 뒤)
 
 실 호출 4회: `stocks/all` 2(KOSPI · NASDAQ, `securityType=STOCK` · `commonShare=true`) + `stocks` 2(KR 한 묶음 · US 한 묶음 — 앞 응답의 앞쪽 종목).
-응답 본문 원문을 `analysis/measurements/` 에 저장하고(공개 시장 데이터 — 계좌 정보 없음. 요청 헤더 · 토큰은 저장하지 않는다), 그 원문을 가짜 서버로 흘려
+응답 본문 원문을 `analysis/measurements/` 에 저장하고(공개 시장 데이터 — 계좌 정보 없음. 요청 헤더 · 토큰은 저장하지 않는다. **예외: 4xx 본문은 저장하지 않고 sha256 · 바이트 수만 남긴다** — 서버가 요청 값을 되울릴 수 있다, 외부 리뷰 3), 그 원문을 가짜 서버로 흘려
 실제 디코더가 받는지 시험으로 고정한다. 규칙은 a233 의 실 호출 규칙 그대로(`--config-dir ~/.config/tossctl-a184` 에 해당하는 전용 키 디렉터리 · 새 토큰 캐시 금지 ·
 계좌 · 주문 조회 0 · 401/429 면 정지 · 엔진 타이머 시각 회피). 승인이 없으면 실행하지 않고, 종결은 사람 결정(승인 대기 또는 「실응답 미대조」 표지로 종결 후 a233 5.2 에서 대조)을 따른다.
 
