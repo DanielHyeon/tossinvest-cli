@@ -199,8 +199,9 @@ func TestRunKRLaneAEndToEnd(t *testing.T) {
 	}
 }
 
-// TestRunDisclosureCapAndTransientResume 는 공시 상한 · 일시 실패가 그 단계를 쓰지 않고(rc 1, 상한이면 --max-dart-calls 를 올리라는 문구 ·
-// 공식 · 공시 시도 수), 다시 돌리면 이미 받은 문서를 다시 부르지 않고 이어 받음을 고정함.
+// TestRunDisclosureCapAndTransientResume 는 공시 일시 실패(5xx)가 그 단계를 쓰지 않고(rc 1 · 공식 · 공시 시도 수 · 「올려 다시 실행」 문구 없음),
+// 다시 돌리면 이미 받은 문서를 다시 부르지 않고 이어 받음을 고정함. 공시 상한은 W2c(D10 72)부터 단계를 쓰므로(TestRunKRLimitWritesDeferredStage)
+// 이 시험에서 옛 「상한 → 단계 미기록 · rc 1 · --max-dart-calls 문구」 부분을 뺌.
 func TestRunDisclosureCapAndTransientResume(t *testing.T) {
 	w, day, docs := laneARunWorld(t)
 	if rc, _, errOut := w.run(t, atKST(day, 15, 45), "--market", "KR", "--date", day, "--stage", "fills"); rc != 0 {
@@ -208,19 +209,10 @@ func TestRunDisclosureCapAndTransientResume(t *testing.T) {
 	}
 	sig := filepath.Join(w.state, "days", "KR", day, stageSignals)
 	const hint = "--max-dart-calls 를 올려 다시 실행"
-	w.discCap = "4"
-	rc, _, errOut := w.run(t, atKST(day, 20, 30), "--market", "KR", "--date", day, "--stage", "signals")
-	if rc != 1 || !strings.Contains(errOut, hint) || !strings.Contains(errOut, "(disclosure HTTP attempts 4)") || !strings.Contains(errOut, "(HTTP attempts ") {
-		t.Errorf("cap rc %d err %q", rc, errOut)
-	}
-	if _, err := os.Stat(sig); err == nil {
-		t.Fatal("signals stage written although the disclosure cap was hit")
-	}
-	discAssertClean(t, "cap error", errOut)
 	// 일시 실패(5xx): 단계 없음, 상한 문구 없음.
-	w.discCap = "2000"
 	docs.status["fnltt 00126380 2025 11014"] = 503
-	if rc, _, errOut := w.run(t, atKST(day, 20, 30), "--market", "KR", "--date", day, "--stage", "signals"); rc != 1 || strings.Contains(errOut, hint) {
+	if rc, _, errOut := w.run(t, atKST(day, 20, 30), "--market", "KR", "--date", day, "--stage", "signals"); rc != 1 || strings.Contains(errOut, hint) ||
+		!strings.Contains(errOut, "(disclosure HTTP attempts ") || !strings.Contains(errOut, "(HTTP attempts ") {
 		t.Errorf("5xx rc %d err %q", rc, errOut)
 	}
 	if _, err := os.Stat(sig); err == nil {
@@ -244,7 +236,7 @@ func TestRunDisclosureCapAndTransientResume(t *testing.T) {
 			t.Errorf("document requested %d times across runs (cache should stop repeats): %s", n, s)
 		}
 	}
-	if resumed := w.disc.total() - before; resumed == 0 || resumed >= 10 {
+	if resumed := w.disc.total() - before; resumed == 0 || resumed >= 10 { // 5xx 실행이 그 앞 문서들을 받아 둠
 		t.Errorf("resume made %d calls, want fewer than a cold run's 10 and more than 0", resumed)
 	}
 	in := w.stageInput(t, MarketKR, day, stageSignals)

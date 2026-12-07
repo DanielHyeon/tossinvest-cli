@@ -14,6 +14,7 @@ import (
 	"fmt"
 	"slices"
 	"sort"
+	"strings"
 	"time"
 )
 
@@ -37,8 +38,9 @@ var supplyIndex = map[Market]struct {
 
 // disclosureAssembler 는 신호 단계 입력의 공시 필드(후보의 점수 · 업종 · 상승여력 · 필터 · 논리 손절 · 실적 구간과 공시 기록)를 채우는 자리임.
 // W2(레인 A) · W3(레인 B)이 구현을 끼움. in 에는 후보 종목 · market_cap · 일봉이 이미 들어 있음.
-// 다시 돌리면 받을 수 있는 실패(호출 상한 · 429 · 5xx · 전송 오류)는 필드를 nil 로 두지 말고 오류로 돌려줌 — nil 은 한 번만 쓰는 단계에
-// input_missing 으로 굳음(design D12 「상한 · 일시 실패는 그 단계를 쓰지 않음」).
+// 다시 돌리면 받을 수 있는 실패(5xx · 전송 · 시간 초과)와 인증 걸쇠(401 · 403)는 필드를 nil 로 두지 말고 오류로 돌려줌 — nil 은 한 번만 쓰는 단계에
+// input_missing 으로 굳음(design D12 「일시 실패는 그 단계를 쓰지 않음」). 단 공시 한도(discLimit — 상한 · 429 · OpenDART 020)는 오류가 아니라
+// 단계를 쓰고 다 못 받은 종목을 refresh_deferred 로 표시함(사람 결정 D10 72 — 보유 종목 먼저). 메우기 단계(ds.backfill)는 캐시만 읽음.
 // Lanes 는 레인 A · B 공시 조립을 끼웠는지임 — run 은 그 시장에 필요한 레인(KR: A · B, US: A)이 다 끼워지기 전에는 거부함(design D12).
 // ds 는 run 이 연 공시 세션(클라이언트 + 문서 캐시)임 — 공급자를 직접 부르는 시험에서는 nil. 조립기는 받은 문서의 출처 기록을 in.Sources 에 더함.
 type disclosureAssembler interface {
@@ -69,6 +71,7 @@ type officialSupplier struct {
 	sessions map[string]officialSessionDay // 받은 정규장 창(ok 인 날만)
 	cals     map[string]*SessionDay        // 날짜별 달력 입력(nil = 판정 불가)
 	shared   []SourceRecord                // 시작할 때 받은 응답 기록(지수 일봉 · D 달력) — 모든 단계에 실음
+	deferred []string                      // 공시 한도로 「갱신 못 함」이 된 종목(단계마다 한 줄 — run 이 stdout 에 냄, D10 72)
 }
 
 // newOfficialSupplier 는 지수 일봉과 D 달력으로 거래일 목록을 만듦. 하나라도 못 받으면 오류 — 그 시장 그날은 판정 불가이고 아무것도 쓰지 않음
@@ -164,12 +167,16 @@ func (s *officialSupplier) calendar(day string) (*SessionDay, error) {
 
 // futureDays 는 day 뒤 거래일을 공식 달력의 다음 영업일(nextBusinessDay) 사슬로 최대 usFutureDays 개 돌려줌(design D12 추가 — 평일 가정 없음).
 // 달력 호출은 day 뒤 최대 +6(day 의 달력은 이미 받음). 응답이 OK 가 아니거나(날짜 불일치는 어댑터가 closed 로 돌려줌 — official.go Calendar, 판정 한 곳) · 다음 영업일이 비었거나 앞으로 가지 않으면
-// 거기서 멈춤(그 뒤는 「미확인」 — 오류 아님, 실적 구간이 nil 로 남음). 오류는 ctx 취소뿐(calendar 가 그대로 돌려줌).
+// 거기서 멈춤(그 뒤는 「미확인」 — 오류 아님, 실적 구간이 nil 로 남음). 오류는 ctx 취소와 공식 API 일시 실패 · 인증 걸쇠(supply 가 어차피 그 단계를
+// 버리므로 여기서 멈춰 공시 호출을 아낌 — 레인 A 조립은 이것을 EDGAR 호출보다 먼저 부름).
 func (s *officialSupplier) futureDays(day string) ([]string, error) {
 	var out []string
 	for cur := day; len(out) < usFutureDays; {
 		if _, err := s.calendar(cur); err != nil {
 			return nil, err
+		}
+		if s.a.AuthStopped() || s.a.Transient() != "" {
+			return nil, fmt.Errorf("a233: %s %s future trading days: official API failed (%s) — stage not written", s.m, day, s.a.Transient())
 		}
 		sd, ok := s.sessions[cur]
 		if !ok || !officialValidDate(sd.NextBusinessDay) || sd.NextBusinessDay <= cur {
@@ -345,7 +352,25 @@ func (s *officialSupplier) signals(in *StageInput, day string, held []string) er
 	if s.a.AuthStopped() || s.a.Transient() != "" {
 		return nil
 	}
-	return s.disc.Assemble(s.ctx, s.ds, in)
+	if s.ds != nil {
+		// 메우기 판정의 유일한 자리(D10 72): 단계 날짜가 주입 시계의 그 시장 현지 오늘이 아니면 메우기 — 공시 실호출 0, 그날 원문만 읽음.
+		// 실행 단위가 아니라 단계마다 정함(한 실행이 빠진 날의 단계 · 오늘 단계를 함께 씀). 현지 날짜로 봄(UTC 날짜로 보면 KST 아침 · ET 저녁이 어긋남).
+		s.ds.backfill = day != s.rec.now().In(markets[s.m].loc).Format(time.DateOnly)
+		s.ds.held = held
+	}
+	if err := s.disc.Assemble(s.ctx, s.ds, in); err != nil {
+		return err
+	}
+	var late []string
+	for _, r := range in.LaneAScores {
+		if slices.Contains(r.Missing, disclosureGapDeferred) {
+			late = append(late, r.Symbol)
+		}
+	}
+	if len(late) > 0 {
+		s.deferred = append(s.deferred, fmt.Sprintf("run: 공시 갱신 못 함 %d종목(%s %s): %s", len(late), s.m, day, strings.Join(late, " ")))
+	}
+	return nil
 }
 
 // marketCap 은 D 일 종가 × 발행주식수임. D 봉이 없거나 값이 깨졌으면 nil(결측 → 그 후보 보류, 0 으로 채우지 않음).

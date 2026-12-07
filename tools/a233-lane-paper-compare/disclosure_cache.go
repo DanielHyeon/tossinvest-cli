@@ -123,6 +123,12 @@ type discSession struct {
 	// future 는 단계 날짜 뒤 거래일(공식 달력 nextBusinessDay 사슬, 최대 usFutureDays 개)을 돌려줌 — run 이 공급자의 것을 끼움.
 	// nil 이면 미래 거래일 미확인(US 실적 구간 nil).
 	future func(day string) ([]string, error)
+	// backfill · held 는 공급자가 신호 단계마다 정하는 그 단계의 모드임(D10 72 — 판정 자리는 공급자 한 곳, supply_official.go signals).
+	// backfill 이면 캐시만 읽고 없으면 받지 않음(메우기 · 공시 실호출 0). held 는 갱신 순서의 앞자리(직전 원장의 그 시장 보유 · 대기 종목).
+	backfill bool
+	held     []string
+	// market 은 세션의 시장임 — 메우기의 기업개황 수집일을 그 시장 현지 날짜로 바꿀 때 씀(단계 날짜가 곧 현지 날짜).
+	market Market
 }
 
 // openDiscSession 은 시장 m 의 공시 세션을 엶. 그 시장이 쓰지 않는 출처는 걸쇠를 걸어 둠(KR 실행은 EDGAR, US 실행은 OpenDART 를 부르지 않음).
@@ -156,13 +162,43 @@ func openDiscSession(m Market, cacheDir string, maxCalls int, dartKey, edgarCont
 	if fi, err := os.Lstat(cacheDir); err != nil || !fi.IsDir() {
 		return nil, fmt.Errorf("a233: disclosure cache %s is not a plain directory", cacheDir)
 	}
-	s := &discSession{c: c, tap: tap, dir: cacheDir, now: now, wait: discWaitCtx}
+	s := &discSession{c: c, tap: tap, dir: cacheDir, now: now, wait: discWaitCtx, market: m}
 	for _, v := range []string{dartKey, edgarContact} {
 		if v != "" {
 			s.secrets = append(s.secrets, v)
 		}
 	}
 	return s, nil
+}
+
+// openCacheOnlySession 은 캐시만 읽는 공시 세션을 엶(KR 체결 회차가 지난 신호 단계를 메울 때 — D10 72 「메우기는 실호출 0」).
+// 키 · 연락처를 읽지 않음(빈 값으로 클라이언트를 만들고 두 출처에 걸쇠를 걸어 둠 — 요청이 나갈 자리가 없음), 디렉터리를 만들지 않음.
+// cacheDir 가 빈 값이면 아무 파일도 읽지 않음(load 가 빈 디렉터리를 없는 것으로 봄 — 현재 디렉터리로 풀리지 않게).
+// 메우기 모드로 엶 — 캐시에 없는 문서는 <문서>_backfill_no_original. 공급자가 신호 단계마다 backfill 을 다시 정하지만 KR 체결 회차가 쓰는 신호 단계는
+// 언제나 실행 날짜 앞(메우기)이고, 혹 아니어도 걸쇠(cache_only)가 요청을 막아 단계 미기록(fail-closed)으로 끝남.
+func openCacheOnlySession(m Market, cacheDir string, now func() time.Time) (*discSession, error) {
+	if m != MarketKR && m != MarketUS {
+		return nil, fmt.Errorf("a233: disclosure session market %q", m)
+	}
+	if cacheDir != "" {
+		if fi, err := os.Lstat(cacheDir); err != nil || !fi.IsDir() {
+			return nil, fmt.Errorf("a233: disclosure cache %s is not a plain directory", cacheDir)
+		}
+	}
+	tap := &discTap{base: discNoTransport{}}
+	c, err := newDiscClient("", "", 1, 1, tap)
+	if err != nil {
+		return nil, err // 방어용, 도달 경로 없음 — 상한 1 · 1 은 늘 받아들여짐
+	}
+	c.dart.stopped, c.edgar.stopped = "cache_only", "cache_only"
+	return &discSession{c: c, tap: tap, dir: cacheDir, now: now, wait: discWaitCtx, backfill: true, market: m}, nil
+}
+
+// discNoTransport 는 캐시 전용 세션의 전송임 — 걸쇠가 요청을 먼저 막으므로 불리지 않음(방어용, 도달 경로 없음 — 불리면 전송 실패로 답함).
+type discNoTransport struct{}
+
+func (discNoTransport) RoundTrip(*http.Request) (*http.Response, error) {
+	return nil, errors.New("a233: cache-only disclosure session has no transport")
 }
 
 // group 은 그 시장 출처의 상태임(호출 수 · 상한).
@@ -187,6 +223,9 @@ const discCacheMaxFile = 2 * discMaxBody
 
 // load 는 캐시 파일 하나를 읽음. 없거나 · 일반 파일이 아니거나 · 해석 불가 · 이름 · 해시 · 시각이 맞지 않으면 없는 것으로 봄(다시 받아 덮어씀).
 func (s *discSession) load(name string) (discCacheEntry, bool) {
+	if s.dir == "" {
+		return discCacheEntry{}, false // 캐시 디렉터리 없는 캐시 전용 세션 — 상대 경로로 현재 디렉터리를 읽지 않음
+	}
 	// 한 번 열고 연 핸들로 종류를 봄 — 검사 뒤 경로를 다시 열면 그사이 FIFO · 심링크로 바뀐 파일에 멎거나 속음.
 	// O_NOFOLLOW 는 심링크를, O_NONBLOCK 은 FIFO 열기 대기를 막고, 읽기는 상한(본문 상한의 base64 + JSON 여유)까지만.
 	f, err := os.OpenFile(s.path(name), os.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0)
@@ -276,9 +315,9 @@ func (s *discSession) fetch(ctx context.Context, d discDoc, day string, call fun
 		if !ok || name == base && e.NoData || name == dayName && !d.daily && !e.NoData {
 			continue
 		}
-		// 기업개황은 수집 뒤 30일을 넘으면 다시 받음(D10 71). load 가 fetched_at 모양을 이미 확인함.
+		// 기업개황은 고정 이름이라 쓸 수 있는 원문인지 수집 시각으로 가름(companyUsable). load 가 fetched_at 모양을 이미 확인함.
 		if name == base && d.kind == discDocCompany {
-			if at, _ := time.Parse(time.RFC3339Nano, e.FetchedAt); s.now().Sub(at) > discCompanyTTL {
+			if at, _ := time.Parse(time.RFC3339Nano, e.FetchedAt); !s.companyUsable(at, day) {
 				continue
 			}
 		}
@@ -287,6 +326,10 @@ func (s *discSession) fetch(ctx context.Context, d discDoc, day string, call fun
 			return nil, e.FetchedAt, true, nil
 		}
 		return e.Body, e.FetchedAt, false, nil
+	}
+	if s.backfill {
+		// 메우기는 받지 않음(D10 72 — 공시 실호출 0 · 대기 0): 그 단계 날짜의 원문이 없으면 그 문서는 결측(결정적 — 다시 돌려도 그날 원문은 생기지 않음).
+		return nil, "", false, &discError{Group: d.group, Endpoint: dayName, Reason: discReasonBackfill}
 	}
 	at := s.now().UTC().Format(time.RFC3339Nano)
 	s.tap.body = nil
@@ -334,6 +377,57 @@ func (s *discSession) fetch(ctx context.Context, d discDoc, day string, call fun
 	return e.Body, at, false, nil
 }
 
+// companyUsable 은 고정 이름 기업개황 원문(수집 시각 at)을 단계 날짜 day 에 쓸 수 있는지임.
+// 미래 수집 시각(시계 되감김 · 손댄 캐시)은 없는 것으로 봄 — 만료 계산이 음수라 영영 다시 받지 않는 것을 막음.
+// 앞으로 도는 단계: 수집 뒤 30일 안(D10 71). 메우기: 수집일(그 시장 현지 날짜)이 단계 날짜 이하이고 단계 날짜 − 30일 이상(D10 72 —
+// 그날 몰랐던 값을 섞지 않음). 날짜 비교는 현지 날짜 문자열로 함(UTC 날짜로 보면 KST 아침 수집이 전날 단계에 읽힘).
+func (s *discSession) companyUsable(at time.Time, day string) bool {
+	if at.After(s.now()) {
+		return false
+	}
+	if !s.backfill {
+		return s.now().Sub(at) <= discCompanyTTL
+	}
+	d, err := time.Parse(time.DateOnly, day)
+	if err != nil {
+		return false // 방어용, 도달 경로 없음 — run 인자 검사가 단계 날짜 모양을 봄
+	}
+	got := at.In(markets[s.market].loc).Format(time.DateOnly)
+	return got <= day && got >= d.AddDate(0, 0, -int(discCompanyTTL/(24*time.Hour))).Format(time.DateOnly)
+}
+
+// discLimit 는 err 가 공시 한도(D10 72 「한도」)인지임: 상한 인자(call_cap) · HTTP 429 · OpenDART 020(요청 제한 — OpenDART 문서의 값, 실응답 표본 없음)
+// 과 그 걸쇠가 막은 뒤 요청(group_stopped http_429 · dart_020). 한도면 앞으로 도는 단계는 버리지 않고 남은 종목을 refresh_deferred 로 씀.
+// 401 · 403 · 5xx · 전송 · 시간 초과 · 다른 OpenDART status 는 한도가 아님(지금처럼 단계 미기록).
+func discLimit(err error) bool {
+	var de *discError
+	if !errors.As(err, &de) {
+		return false
+	}
+	switch de.Reason {
+	case discReasonCallCap:
+		return true
+	case discReasonHTTP:
+		return de.Detail == strconv.Itoa(http.StatusTooManyRequests)
+	case discReasonDartStatus:
+		return de.Detail == dartStatusLimit
+	case discReasonStopped:
+		return de.Detail == fmt.Sprintf("http_%d", http.StatusTooManyRequests) || de.Detail == "dart_"+dartStatusLimit
+	}
+	return false
+}
+
+// discAuth 는 인증 실패(401 · 403)나 그 걸쇠가 막은 요청인지임 — 한도가 아니고 다시 돌려도 같은 키로는 풀리지 않으므로 단계를 쓰지 않음.
+func discAuth(de *discError) bool {
+	switch de.Reason {
+	case discReasonHTTP:
+		return de.Detail == strconv.Itoa(http.StatusUnauthorized) || de.Detail == strconv.Itoa(http.StatusForbidden)
+	case discReasonStopped:
+		return de.Detail == fmt.Sprintf("http_%d", http.StatusUnauthorized) || de.Detail == fmt.Sprintf("http_%d", http.StatusForbidden)
+	}
+	return false
+}
+
 // notJSON 은 이번 시도가 「200 본문이 JSON 이 아님」인지임: 기존 읽기 함수는 그것을 모양 불일치(schema)로 돌려주므로 붙잡은 본문을 직접 봄.
 // corpCode(zip)와 Form 4(XML)는 JSON 문서가 아니라 대상이 아님. 상한 초과 본문은 사유가 body_too_large 라 대상이 아님.
 func (s *discSession) notJSON(d discDoc, err error) bool {
@@ -345,15 +439,16 @@ func (s *discSession) notJSON(d discDoc, err error) bool {
 }
 
 // discTransient 는 다시 돌리면 다른 답을 받을 수 있는 실패인지 가름(타입 · 사유로만 — 문구 비교 없음).
-// 결정적(그 종목만 결측): 본문 모양 · 재시도 뒤에도 비 JSON · 표본 밖 모양 · 본문 상한 · submissions recent 범위 부족 · 013 · 401 · 403 · 429 밖 4xx.
-// 일시(단계를 쓰지 않음): 상한 · 걸쇠 · 리다이렉트 · 시간 초과 · 전송 · 5xx · 013 밖 OpenDART status(걸쇠를 검) · *discError 가 아닌 오류(취소된 ctx · 호출자 결함).
+// 결정적(그 종목만 결측): 메우기 원문 없음 · 본문 모양 · 재시도 뒤에도 비 JSON · 표본 밖 모양 · 본문 상한 · submissions recent 범위 부족 · 013 · 401 · 403 · 429 밖 4xx.
+// 일시(다시 받을 수 있음): 상한 · 걸쇠 · 리다이렉트 · 시간 초과 · 전송 · 5xx · 013 밖 OpenDART status(걸쇠를 검) · *discError 가 아닌 오류(취소된 ctx · 호출자 결함).
+// 일시라도 단계를 버리는지는 호출자가 정함: 한도(discLimit)는 단계를 쓰고 refresh_deferred(D10 72), Form 4 는 인증 걸쇠에서만 단계를 버림(design D12 추가 3).
 func discTransient(err error) bool {
 	var de *discError
 	if !errors.As(err, &de) {
 		return true
 	}
 	switch de.Reason {
-	case discReasonSchema, discReasonUnmeasured, discReasonTooLarge, discReasonCoverage, discReasonNotJSON:
+	case discReasonSchema, discReasonUnmeasured, discReasonTooLarge, discReasonCoverage, discReasonNotJSON, discReasonBackfill:
 		return false
 	case discReasonHTTP:
 		code, cerr := strconv.Atoi(de.Detail)
@@ -484,7 +579,9 @@ func (s *discSession) edgarCompanyFacts(ctx context.Context, cik int, day string
 }
 
 // edgarForm4 는 판정일 day 기준 30일 창의 Form 4 를 원문 캐시(접수번호 이름, 만료 없음)로 읽어 클러스터 결과를 냄 — 기록만(판정 입력 아님, D5).
-// 결정적 실패(모양 · 4xx · recent 범위 부족 · 창 안 4/A)는 그 종목 확인 불가(form4_<사유>)로 두고 단계는 계속, 일시 실패는 오류(단계 미기록).
+// 결정적 실패(모양 · 4xx · recent 범위 부족 · 창 안 4/A · 메우기 원문 없음)는 그 종목 확인 불가(form4_<사유>)로 두고 단계는 계속.
+// 한도는 form4_refresh_deferred, 5xx · 전송 · 시간 초과 등 일시 실패도 form4_<사유>로 두고 단계는 씀(design D12 추가 3 — Form 4 는 기록만이라 단계 존재를 좌우하지 않음).
+// 인증 걸쇠(401 · 403)와 *discError 가 아닌 오류(취소된 ctx · 호출자 결함)만 오류(단계 미기록) — 판정 문서와 같은 대우.
 func (s *discSession) edgarForm4(ctx context.Context, sym string, cik int, sub EdgarSubmissions, day string) (Form4Result, error) {
 	in, err := s.c.edgarForm4Read(ctx, sym, cik, sub, day, func(f EdgarFiling, path string) ([]byte, error) {
 		body, _, _, err := s.fetch(ctx, discDoc{group: discGroupEDGAR, kind: discDocForm4, parts: []string{f.Accession}}, day, func(string) error {
@@ -501,7 +598,14 @@ func (s *discSession) edgarForm4(ctx context.Context, sym string, cik int, sub E
 	})
 	if err != nil {
 		why, ok := discMissReason(discDocForm4, err)
-		if !ok {
+		var de *discError
+		switch {
+		case ok:
+		case discLimit(err):
+			why = discDocForm4 + "_" + disclosureGapDeferred
+		case errors.As(err, &de) && !discAuth(de):
+			why = discDocForm4 + "_" + de.Reason
+		default:
 			return Form4Result{}, err
 		}
 		return Form4Result{Symbol: sym, Status: Form4StatusUnavailable, Reason: why}, nil

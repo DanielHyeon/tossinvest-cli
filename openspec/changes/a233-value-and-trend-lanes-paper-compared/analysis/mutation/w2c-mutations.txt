@@ -1,0 +1,22 @@
+# a233 W2c 자기 변이 요약 (2026-12-08, 구현자 — 디스크 가득 참으로 멈춘 앞 구현자의 로트를 이어받음)
+# 하네스: analysis/harness/w2c_mutation/mutate.py (사본 tools/a233-w2c-mut-<pid>/, 패키지 시험 전체, 무변이 대조군 앞뒤 GREEN,
+#   원본 패키지 sha256 앞뒤 같음, 앵커가 정확히 한 번 맞지 않으면 NOT_APPLIED 로 셈, 한 번에 한 판, 끝나면 사본 삭제)
+# 원본 줄: w2c-mutations-pass1.txt · w2c-mutations-pass2.txt
+
+pass0 (04:19 KST): GOFLAGS=-trimpath 로 돌림 → 무변이 대조군 RED(소스 경로를 읽는 census 시험 8개) → 하네스가 멈춤, 결과 없음. -trimpath 를 뺌.
+pass1 (04:20–05:33 KST): 변이 46 = CAUGHT 41 · SURVIVED 3 · BUILD-FAIL 2 · NOT_APPLIED 0. 원본 sha 42e46a36… 앞뒤 같음.
+  BUILD-FAIL: B04(d 미사용) · B08(w 미정의) — 앵커 손짓 결함, pass2 에서 고쳐 다시 잼.
+  SURVIVED:
+    L18 걸쇠 뒤 401 · 403(group_stopped http_401/403)을 Form 4 기록만으로 — 조립기 경로로는 닿지 않음(첫 401 · 403 이 이미 단계를 버림, 방어용 갈래).
+        → 함수 표 시험 TestDiscLimitAndAuthClauses 로 갈래마다 못 박음.
+    L19 공급자가 보유 종목을 세션에 안 넘김(s.ds.held = held 삭제) — 보유 먼저 시험이 세션에 held 를 직접 넣어 배관을 안 잼.
+        → TestSupplierPassesHeldToDisclosureSession(조립기 자리에 spy, supply 로 원장의 KR 보유 · 대기를 넘기는지).
+    C01 캐시 전용 세션 걸쇠(cache_only) 삭제 — KR 체결 회차의 신호 단계는 늘 메우기라 걸쇠까지 안 감(방어용).
+        → TestDiscCacheOnlySessionShape(전송 discNoTransport · 두 걸쇠 cache_only · 키 빈 값 · 비밀 0 · 경로 검사).
+pass2 (05:35–05:53 KST, 리뷰 수리 · 시험 4개 더한 뒤): 대상 8 = pass1 생존 3 + BUILD-FAIL 2 + 새 변이 3(L20 · L21 · C02 — gstack 리뷰 testing 지적)
+  → CAUGHT 8 · SURVIVED 0. 원본 sha ddb8d9f1… 앞뒤 같음.
+
+합계(마지막 판정 기준): 변이 49 = CAUGHT 49 · SURVIVED 0 · BUILD-FAIL 0 · NOT_APPLIED 0.
+W2b Manager 생존 5(review §28): n8 · t2 · s2 · s3 · p8 — 전부 pass1 에서 CAUGHT(같은 손짓).
+주의: pass1 의 CAUGHT 41 은 리뷰 수리 전 트리에서 잰 것 — 그 뒤 편집은 시험 추가 · 시험 두 개를 표로 넓힘(401 → 401 · 403, 503 → 503 · 401) · 주석뿐이라
+  잡은 시험을 지우거나 좁힌 편집은 없음. 전 46 을 수리 뒤 트리에서 다시 돌리지는 않았음.

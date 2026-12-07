@@ -1,0 +1,54 @@
+# a233 W2c 변이 pass1 — 시작 2026-12-08T04:20:12+09:00, HEAD a2ff79a35 + 미커밋 W2c 로트(작업 트리), 명령: python3 -I openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/w2c_mutation/mutate.py <저장소 루트>
+# 주의: 이 판 앞의 첫 시도(GOFLAGS=-trimpath)는 무변이 대조군이 RED(소스 경로를 읽는 census 시험 8개)라 하네스가 멈춤 — 결과 없음, 하네스에서 -trimpath 를 뺀 뒤 이 판을 돌림.
+SOURCE sha256 42e46a362225b4463d085a0c8beee4a7c29b9f31004b10a394bdc9344e011351
+CONTROL (무변이) SURVIVED []
+B01 CAUGHT | 메우기에서 캐시 없으면 받음 → 메우기 HTTP 0 시험 | disclosure_cache.go | 잡은 시험: TestAssembleLaneABackfillKR, TestAssembleLaneABackfillUS, TestDiscBackfillCompanyAsOf, TestDiscBackfillReadsOnlyStageDayOriginals, TestDiscCacheOnlyDirMissing, TestDiscCompanyFutureFetchedAtIsAbsent, TestRunKRFillsBackfillsSignalsCacheOnly, TestRunKRFillsBackfillsSignalsCacheOnly/no_cache, TestRunKRLateSignalsIsBackfill, TestRunUSSkippedDayIsBackfillPerStage
+B02 CAUGHT | 메우기가 다른 날짜 이름 원문도 읽음 → 그날 원문만 시험 | disclosure_cache.go | 잡은 시험: TestAssembleLaneABackfillKR, TestDiscBackfillReadsOnlyStageDayOriginals
+B03 CAUGHT | 단계 날짜 뒤에 수집한 기업개황을 메우기가 읽음 → as-of 시험 | disclosure_cache.go | 잡은 시험: TestDiscBackfillCompanyAsOf
+B04 BUILD-FAIL | 메우기 기업개황 30일 하한 삭제 → 31일 시험 | disclosure_cache.go | 잡은 시험: ./disclosure_cache.go:390:2: declared and not used: d
+B05 CAUGHT | 기업개황 수집일을 UTC 날짜로 → KST 아침 수집 시험 | disclosure_cache.go | 잡은 시험: TestDiscBackfillCompanyAsOf
+B06 CAUGHT | 메우기를 실행 단위로 판정 → 건너뛴 날 단계 시험 | supply_official.go | 잡은 시험: TestRunKRFillsBackfillsSignalsCacheOnly, TestRunKRFillsBackfillsSignalsCacheOnly/no_cache, TestRunUSSkippedDayIsBackfillPerStage
+B07 CAUGHT | 메우기 판정을 UTC 날짜로 → KR 아침 · US 저녁 시험 | supply_official.go | 잡은 시험: TestRunKRLateSignalsIsBackfill, TestRunUSSkippedDayIsBackfillPerStage
+B08 BUILD-FAIL | 시장 전체 표 메우기 원문 없음 → 단계 버림 → 전원 결측 시험 | assemble_lanea.go | 잡은 시험: ./assemble_lanea.go:113:10: undefined: w
+B09 CAUGHT | 메우기 원문 없음을 일시로 → 결정적 결측 시험 | disclosure_cache.go | 잡은 시험: TestAssembleLaneABackfillKR, TestAssembleLaneABackfillUS, TestDiscBackfillCompanyAsOf, TestDiscBackfillReadsOnlyStageDayOriginals, TestDiscCacheOnlyDirMissing, TestDiscCompanyFutureFetchedAtIsAbsent, TestRunKRFillsBackfillsSignalsCacheOnly, TestRunKRFillsBackfillsSignalsCacheOnly/no_cache, TestRunKRLateSignalsIsBackfill, TestRunUSSkippedDayIsBackfillPerStage
+B10 CAUGHT | 캐시 디렉터리 없는 세션이 현재 디렉터리를 읽음 → 디렉터리 없음 시험 | disclosure_cache.go | 잡은 시험: TestDiscCacheOnlyDirMissing
+B11 CAUGHT | 미래 fetched_at 을 유효로 → 미래 수집 시각 시험 | disclosure_cache.go | 잡은 시험: TestDiscCompanyFutureFetchedAtIsAbsent
+K01 CAUGHT | 캐시 전용 세션 대신 생산 열기(키 읽음) → 세션 열기 0 · 키 0 시험 | run_cmd.go | 잡은 시험: TestReportCarriesUniverseBasisAndLateFetchCount, TestRunCallCapAsksToRaiseMaxCalls, TestRunCommandEndToEnd, TestRunCommandRefusals, TestRunDisclosureArgs, TestRunDisclosureCapAndTransientResume, TestRunKRFillsBackfillsSignalsCacheOnly, TestRunKRFillsOpensNoDisclosureSession, TestRunKRLaneAEndToEnd, TestRunKRLaneBAveragingAcrossDays, TestRunKRLateSignalsIsBackfill, TestRunKRLimitWritesDeferredStage, TestRunKRSignalsFloorIs2000KST, TestRunPrintsHTTPAttempts, TestRunRefusesRewriteBeforeOpening, TestRunRefusesStageOnTransientFailure, TestRunRefusesWithoutDisclosureAssembler, TestRunSignalsAuthFailureMakesNoDisclosureCall, TestRunSkipsDisclosureWhenOfficialAlreadyFailed, TestSupplierFloorsHoldOnEveryPath, TestUnconfirmedUniverseIsRecordedNotReused, TestUniverseRecordsFetchTime
+K02 CAUGHT | KR 체결 회차가 --max-dart-calls 를 받음 → 사용법 오류 시험 | run_cmd.go | 잡은 시험: TestRunKRFillsBackfillsSignalsCacheOnly, TestRunKRFillsBackfillsSignalsCacheOnly/cache, TestRunKRFillsBackfillsSignalsCacheOnly/no_cache, TestRunKRFillsRejectsDisclosureArgs
+L01 CAUGHT | 429 뒤에도 호출 계속 → 429 뒤 HTTP 0 시험 | disclosure_http.go | 잡은 시험: TestAssembleLaneA429DefersRemaining, TestAssembleLaneADeterministicVsTransient, TestAssembleLaneADeterministicVsTransient/429_latch, TestDiscHTTPAuthAndLimitLatchOnlyTheirGroup
+L02 CAUGHT | 종목 한도 → 단계 미기록(옛 동작) → 한도 단계 씀 시험 | assemble_lanea.go | 잡은 시험: TestAssembleLaneA429DefersRemaining, TestAssembleLaneACacheHitsScoredAfterLimit, TestAssembleLaneADeterministicVsTransient, TestAssembleLaneADeterministicVsTransient/429_latch, TestAssembleLaneADeterministicVsTransient/call_cap, TestAssembleLaneADeterministicVsTransient/dart_020, TestAssembleLaneAHeldFirstOnLimit, TestAssembleLaneAPartialDocsDeferred, TestAssembleLaneAUSDeterministicVsTransient, TestRunKRLimitWritesDeferredStage
+L03 CAUGHT | 시장 전체 표 한도 → 단계 미기록(옛 동작) → 표 429 시험 | assemble_lanea.go | 잡은 시험: TestAssembleLaneA429DefersRemaining, TestAssembleLaneAUSTickers429DefersAll
+L04 CAUGHT | 일부만 받은 종목을 채점(부분 결과) → 부분 문서 시험 | assemble_lanea.go | 잡은 시험: TestAssembleLaneA429DefersRemaining, TestAssembleLaneACacheHitsScoredAfterLimit, TestAssembleLaneADeterministicVsTransient, TestAssembleLaneADeterministicVsTransient/429_latch, TestAssembleLaneADeterministicVsTransient/call_cap, TestAssembleLaneADeterministicVsTransient/dart_020, TestAssembleLaneAHeldFirstOnLimit, TestAssembleLaneAPartialDocsDeferred, TestAssembleLaneAUSDeterministicVsTransient, TestRunKRLimitWritesDeferredStage
+L05 CAUGHT | 보유 종목 먼저를 뒤집음 → 보유 먼저 시험 | assemble_lanea.go | 잡은 시험: TestAssembleLaneA429DefersRemaining, TestAssembleLaneAHeldFirstOnLimit, TestAssembleLaneAHeldOrderKeepsBytes, TestAssembleLaneAPartialDocsDeferred
+L06 CAUGHT | 기록 순서가 받는 순서를 따라감 → 바이트 불변 · 기록 순서 시험 | assemble_lanea.go | 잡은 시험: TestAssembleLaneAHeldFirstOnLimit, TestAssembleLaneAHeldOrderKeepsBytes
+L07 CAUGHT | Form 4 를 종목마다 판정 문서 바로 뒤에(판정 문서보다 먼저) → 판정 문서 먼저 시험 | assemble_lanea.go | 잡은 시험: TestAssembleLaneABackfillUS, TestAssembleLaneAUSDeterministicVsTransient, TestAssembleLaneAUSEarningsAndForm4, TestAssembleLaneAUSForm4AfterJudgmentDocs
+L08 CAUGHT | Form 4 한도가 후보 표지를 바꿈 → Form 4 는 기록만 시험 | assemble_lanea.go | 잡은 시험: TestAssembleLaneAUSForm4AfterJudgmentDocs, TestAssembleLaneAUSForm4FailureKeepsStage
+L09 CAUGHT | Form 4 5xx 가 단계를 버림 → Form 4 실패 단계 씀 시험 | disclosure_cache.go | 잡은 시험: TestAssembleLaneAUSForm4FailureKeepsStage, TestAssembleLaneAUSForm4Failures
+L10 CAUGHT | Form 4 한도를 form4_<사유> 로 → form4_refresh_deferred 시험 | disclosure_cache.go | 잡은 시험: TestAssembleLaneAUSForm4AfterJudgmentDocs, TestAssembleLaneAUSForm4FailureKeepsStage
+L11 CAUGHT | Form 4 401 도 기록만으로 → 인증 실패 단계 미기록 시험 | disclosure_cache.go | 잡은 시험: TestAssembleLaneAUSForm4FailureKeepsStage
+L12 CAUGHT | OpenDART 020 을 한도로 안 봄 → dart 020 시험 | disclosure_cache.go | 잡은 시험: TestAssembleLaneADeterministicVsTransient, TestAssembleLaneADeterministicVsTransient/dart_020
+L13 CAUGHT | 갱신 못 한 US 종목도 Form 4 를 받음 → 상한 Form 4 기록 시험 | assemble_lanea.go | 잡은 시험: TestAssembleLaneAUSDeterministicVsTransient
+L14 CAUGHT | 갱신 못 한 종목의 부분 문서를 출처에 실음 → 출처 시험 | assemble_lanea.go | 잡은 시험: TestAssembleLaneAPartialDocsDeferred
+L15 CAUGHT | 미래 거래일을 EDGAR 앞에서 받지 않음 → 미래 거래일 먼저 시험 | assemble_lanea.go | 잡은 시험: TestAssembleLaneAUSFutureBeforeEDGAR, TestAssembleLaneAUSNoPassAndFutureFailure, TestRunUSFutureCalendarFailureMakesNoEDGARCall
+L16 CAUGHT | 미래 거래일 달력 일시 실패를 오류로 안 냄 → EDGAR 0 시험 | supply_official.go | 잡은 시험: TestRunUSFutureCalendarFailureMakesNoEDGARCall
+G01 CAUGHT | 표지 우선순위 뒤집기(형식 > 갱신 못 함) → 우선순위 시험 | assemble_lanea.go | 잡은 시험: TestLaneAGapPriority
+G02 CAUGHT | 표지 우선순위 뒤집기(메우기 > 형식) → 우선순위 시험 | assemble_lanea.go | 잡은 시험: TestLaneAGapPriority
+G03 CAUGHT | 허용 목록에서 backfill_no_original 뺌 → 허용 목록 · run 시험 | assemble_lanea.go | 잡은 시험: TestAssembleLaneABackfillKR, TestRunKRFillsBackfillsSignalsCacheOnly, TestRunKRFillsBackfillsSignalsCacheOnly/no_cache, TestRunKRLateSignalsIsBackfill, TestRunUSSkippedDayIsBackfillPerStage, TestStageInputAcceptsW2CGaps
+G04 CAUGHT | 허용 목록에서 refresh_deferred 뺌 → 허용 목록 · run 시험 | assemble_lanea.go | 잡은 시험: TestAssembleLaneAHeldFirstOnLimit, TestRunKRLimitWritesDeferredStage, TestStageInputAcceptsW2CGaps
+R01 CAUGHT | 리포트 두 줄 삭제 → 골든 · run 리포트 시험 | report.go | 잡은 시험: TestReportGoldenAndDeterministic, TestRunKRLateSignalsIsBackfill, TestRunKRLimitWritesDeferredStage
+R02 CAUGHT | 갱신 못 함 줄에 건수만(종목 목록 삭제) → 리포트 줄 시험 | report.go | 잡은 시험: TestReportDisclosureGapLines, TestRunKRLimitWritesDeferredStage
+R03 CAUGHT | stdout 갱신 못 함 줄 삭제 → run stdout 시험 | run_cmd.go | 잡은 시험: TestRunKRLimitWritesDeferredStage
+n8 CAUGHT | 본문이 nil 인 schema 오류도 재시도 → 본문 없는 schema 시험 | disclosure_cache.go | 잡은 시험: TestDiscSchemaWithoutBodyIsNotRetried
+t2 CAUGHT | 30일 만료가 고정 이름 문서 전부(Form 4 원문 포함)에 걸림 → Form 4 만료 없음 시험 | disclosure_cache.go | 잡은 시험: TestDiscForm4OriginalNeverExpires
+s2 CAUGHT | 다음 영업일이 같은 날이어도 받음 → 같은 날 멈춤 시험 | supply_official.go | 잡은 시험: TestSupplierFutureDaysStopsOnSameOrMalformedNext, TestSupplierFutureDaysStopsOnSameOrMalformedNext/same_day
+s3 CAUGHT | 다음 영업일 날짜 모양 검사 삭제 → 깨진 날짜 멈춤 시험 | supply_official.go | 잡은 시험: TestSupplierFutureDaysStopsOnSameOrMalformedNext, TestSupplierFutureDaysStopsOnSameOrMalformedNext/malformed
+p8 CAUGHT | US 실적 까닭 줄 호출 삭제 → 리포트 머리 시험 | report.go | 잡은 시험: TestRunUSReportHeadHasEarningsReasonLine
+L17 CAUGHT | 429 · 020 걸쇠 뒤 요청(group_stopped)을 한도로 안 봄 → 429 뒤 남은 종목 시험 | disclosure_cache.go | 잡은 시험: TestAssembleLaneA429DefersRemaining, TestAssembleLaneADeterministicVsTransient, TestAssembleLaneADeterministicVsTransient/429_latch, TestAssembleLaneADeterministicVsTransient/dart_020
+L18 SURVIVED | 401 · 403 걸쇠 뒤 Form 4 요청을 기록만으로 → 인증 걸쇠 단계 미기록 시험 | disclosure_cache.go | 잡은 시험: -
+L19 SURVIVED | 공급자가 보유 종목을 세션에 안 넘김 → run 수준 보유 먼저 시험 | supply_official.go | 잡은 시험: -
+C01 SURVIVED | 캐시 전용 세션 걸쇠 삭제 → 캐시 전용 세션 요청 0 시험 | disclosure_cache.go | 잡은 시험: -
+R04 CAUGHT | 메우기 건수를 안 셈 → 리포트 원문 없음 줄 시험 | report.go | 잡은 시험: TestReportDisclosureGapLines, TestRunKRLateSignalsIsBackfill
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 42e46a362225b4463d085a0c8beee4a7c29b9f31004b10a394bdc9344e011351 unchanged
+합계 BUILD-FAIL 2 · CAUGHT 41 · SURVIVED 3
+# 끝 2026-12-08T05:33:47+09:00 rc 0

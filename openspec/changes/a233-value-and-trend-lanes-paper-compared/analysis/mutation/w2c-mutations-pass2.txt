@@ -1,0 +1,15 @@
+# a233 W2c 변이 pass2 — 시작 2026-12-08T05:35:40+09:00, HEAD a2ff79a35 + 미커밋 W2c 로트(리뷰 수리 · 시험 4개 더한 뒤), 대상: pass1 생존 3(L18 · L19 · C01) · BUILD-FAIL 2(B04 · B08 — 앵커 고침) · 새 변이 3(L20 · L21 · C02), 명령: python3 -I openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/w2c_mutation/mutate.py <저장소 루트> L18 L19 C01 B04 B08 L20 L21 C02
+SOURCE sha256 ddb8d9f15b7c14d0ce42428c59747cee59c9d66d4ae31bbe8e74e0ea1f725f27
+CONTROL (무변이) SURVIVED []
+B04 CAUGHT | 메우기 기업개황 30일 하한 삭제 → 31일 시험 | disclosure_cache.go | 잡은 시험: TestDiscBackfillCompanyAsOf
+B08 CAUGHT | 시장 전체 표 메우기 원문 없음 → 단계 버림 → 전원 결측 시험 | assemble_lanea.go | 잡은 시험: TestAssembleLaneABackfillKR, TestRunKRFillsBackfillsSignalsCacheOnly, TestRunKRFillsBackfillsSignalsCacheOnly/no_cache, TestRunKRLateSignalsIsBackfill, TestRunUSSkippedDayIsBackfillPerStage
+L18 CAUGHT | 401 · 403 걸쇠 뒤 Form 4 요청을 기록만으로 → 인증 걸쇠 단계 미기록 시험 | disclosure_cache.go | 잡은 시험: TestDiscLimitAndAuthClauses
+L19 CAUGHT | 공급자가 보유 종목을 세션에 안 넘김 → run 수준 보유 먼저 시험 | supply_official.go | 잡은 시험: TestSupplierPassesHeldToDisclosureSession
+C01 CAUGHT | 캐시 전용 세션 걸쇠 삭제 → 캐시 전용 세션 요청 0 시험 | disclosure_cache.go | 잡은 시험: TestDiscCacheOnlySessionShape
+L20 CAUGHT | 미래 거래일 달력 인증 걸쇠 갈래 삭제 → 달력 401 EDGAR 0 시험(gstack 리뷰 testing) | supply_official.go | 잡은 시험: TestRunUSFutureCalendarFailureMakesNoEDGARCall, TestRunUSFutureCalendarFailureMakesNoEDGARCall/Unauthorized
+L21 CAUGHT | Form 4 403 을 인증 걸쇠로 안 봄 → Form 4 403 단계 미기록 시험(gstack 리뷰 testing) | disclosure_cache.go | 잡은 시험: TestAssembleLaneAUSForm4FailureKeepsStage, TestDiscLimitAndAuthClauses
+C02 CAUGHT | 캐시 전용 세션의 캐시 경로 검사 삭제 → 없는 경로 · 파일 거절 시험(gstack 리뷰 testing) | disclosure_cache.go | 잡은 시험: TestDiscCacheOnlySessionShape
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 ddb8d9f15b7c14d0ce42428c59747cee59c9d66d4ae31bbe8e74e0ea1f725f27 unchanged
+합계 CAUGHT 8
+# 끝 2026-12-08T05:53:43+09:00 rc 0

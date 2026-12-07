@@ -5,7 +5,10 @@ package main
 // → 채점(ScoreEvaluate) → CandidateA 의 Item2 · 3 · 4 · 6 · Sector 와 기록(lane_a_scores).
 // 판정일(as-of)은 단계 날짜(KR 은 KST, US 는 ET 날짜 — 단계 날짜가 곧 그 시장 현지 날짜): 늦은 실행 · 메우기에서 그날 뒤 공시를 섞지 않음.
 // 종목 하나의 결정적 실패(모양 · 보고서 없음 · 값 결측 · 법인코드 · CIK 없음)는 그 종목만 결측으로 두고 계속함.
-// 일시 실패(상한 · 걸쇠 · 429 · 5xx · 전송)와 시장 전체에 걸리는 문서(corpCode · 티커 표)의 실패는 오류로 돌려 그 단계를 쓰지 않음.
+// 일시 실패(5xx · 전송 · 시간 초과 · 401 · 403 걸쇠)와 시장 전체에 걸리는 문서(corpCode · 티커 표)의 그 밖 실패는 오류로 돌려 그 단계를 쓰지 않음.
+// 한도(상한 인자 · 429 · OpenDART 020 — discLimit)는 단계를 버리지 않고 다 못 받은 종목을 refresh_deferred 로 씀(사람 결정 D10 72):
+// 받는 순서는 보유 종목 먼저 · 그다음 후보 순위, 판정 문서를 다 받은 뒤 Form 4. 기록 순서는 받는 순서와 무관하게 후보 순위 순(한도에 안 닿은 실행의 바이트 불변).
+// 메우기 단계(공급자가 정함 — ds.backfill)는 캐시만 읽고 없는 문서는 <문서>_backfill_no_original 결측.
 // US 는 실적 구간(USEarningsWindow)과 Form 4 기록도 붙임(assemble_us.go — 가격 통과 후보만).
 
 import (
@@ -20,8 +23,15 @@ import (
 // disclosureGapResponseFormat 은 공시 문서를 읽을 수 없어서 생긴 결측의 표지 · 신호 사유임(사람 결정 D10 71 — 보고서 라벨 「응답 형식 오류」).
 const disclosureGapResponseFormat = "response_format_error"
 
-// disclosureGapReasons 는 CandidateA.DisclosureGap 의 허용 목록임(총괄 지시 2 — 이 로트의 값은 하나). 밖의 값은 단계 입력 검사가 거절함.
-var disclosureGapReasons = []string{disclosureGapResponseFormat}
+// disclosureGapBackfill 은 메우기 단계에서 그 단계 날짜의 저장된 원문이 없어 생긴 결측의 표지 · 신호 사유임(사람 결정 D10 72 — 「없으면 그 날짜는 결측으로 표기」).
+// 문서 단위 사유는 <문서>_backfill_no_original(공시 세션이 캐시만 읽다가 못 찾은 문서).
+const disclosureGapBackfill = "backfill_no_original"
+
+// disclosureGapDeferred 는 앞으로 도는 단계가 공시 한도(상한 인자 · 429)에 닿아 그 종목 문서를 다 받지 못한 표지 · 신호 사유임(D10 72 — 리포트 「갱신 못 함」).
+const disclosureGapDeferred = "refresh_deferred"
+
+// disclosureGapReasons 는 CandidateA.DisclosureGap 의 허용 목록임(W2b 하나 + W2c 둘). 밖의 값은 단계 입력 검사가 거절함.
+var disclosureGapReasons = []string{disclosureGapResponseFormat, disclosureGapBackfill, disclosureGapDeferred}
 
 // laneADisc 는 레인 A 공시 조립기임. Lanes 는 (true, false) — 레인 A 는 KR · US 다 끼움(W2b), KR 은 레인 B(W3)가 끼워지기 전까지 run 이 거부함.
 type laneADisc struct{}
@@ -39,6 +49,17 @@ func laneAPriceScreen(c *dayCtx, sym string) string {
 		return why
 	}
 	return ""
+}
+
+// laneASlot 은 가격 통과 후보 하나의 조립 결과임 — 받는 순서와 기록 순서를 떼어 놓으려고 후보 순위 자리에 모아 둠.
+type laneASlot struct {
+	rec    LaneAScore
+	sub    EdgarSubmissions
+	subWhy string // US submissions 결측 사유(빈 값 = 받음) — 실적 구간 · Form 4 를 건너뜀
+	earn   []EarnRecord
+	f4     Form4Result
+	src    []SourceRecord // 판정 문서 출처
+	f4src  []SourceRecord // Form 4 출처
 }
 
 // assembleLaneA 는 in 의 레인 A 후보에 공시 필드를 채우고 lane_a_scores 를 적음. 가격 통과 후보가 없으면 공시 호출 0.
@@ -64,42 +85,130 @@ func assembleLaneA(ctx context.Context, ds *discSession, in *StageInput) error {
 		return errors.New("a233: lane A needs a disclosure session (run opens it)")
 	}
 	m, day := in.Day.Market, in.Day.Date
+	fut := &usFuture{ds: ds, day: day}
+	// US 미래 거래일(공식 달력 — 가격 쪽)은 EDGAR 호출보다 먼저 받음: 달력 일시 실패면 EDGAR 호출 0 으로 단계 미기록(EDGAR 예산을 헛되이 쓰지 않음).
+	// 메우기 단계도 받음(가격 쪽 — 공시 실호출 0 규칙 밖).
+	if m == MarketUS {
+		if _, err := fut.get(); err != nil {
+			return fmt.Errorf("a233: lane A %s %s future trading days: %w", m, day, err)
+		}
+	}
 	var ids map[string]string // KR 종목코드 → 법인코드
 	var ciks map[string]int   // US 티커 → CIK
-	// 시장 전체 표는 실패 종류와 무관하게 단계를 쓰지 않음 — 결정적 실패로 보면 전 후보가 결측으로 한 번만 쓰는 단계에 굳음.
+	table := discDocCorpCode
 	if m == MarketKR {
-		if ids, err = ds.dartCorpCodes(ctx, day); err != nil {
-			return fmt.Errorf("a233: lane A %s %s corpCode: %w", m, day, err)
-		}
-	} else if ciks, err = ds.edgarTickers(ctx, day); err != nil {
-		return fmt.Errorf("a233: lane A %s %s tickers: %w", m, day, err)
+		ids, err = ds.dartCorpCodes(ctx, day)
+	} else {
+		table = discDocTickers
+		ciks, err = ds.edgarTickers(ctx, day)
 	}
-	fut := &usFuture{ds: ds, day: day}
-	for _, i := range pass {
-		cand := &in.Day.CandidatesA[i]
+	src := ds.take()
+	if err != nil {
+		// 시장 전체 표: 한도면 가격 통과 후보 전원 refresh_deferred, 메우기 원문 없음이면 전원 <표>_backfill_no_original(단계는 씀).
+		// 그 밖 실패는 종류와 무관하게 단계를 쓰지 않음 — 결정적 실패로 보면 전 후보가 결측으로 한 번만 쓰는 단계에 굳음.
+		why := ""
+		if discLimit(err) {
+			why = disclosureGapDeferred
+		} else if w, ok := discMissReason(table, err); ok && discBackfillMiss(w) {
+			why = w
+		} else {
+			return fmt.Errorf("a233: lane A %s %s %s: %w", m, day, table, err)
+		}
+		for _, i := range pass {
+			cand := &in.Day.CandidatesA[i]
+			rec := laneAWhole(cand.Symbol, why, m)
+			rec.apply(cand)
+			in.LaneAScores = append(in.LaneAScores, rec)
+			if m == MarketUS {
+				in.Form4 = append(in.Form4, Form4Result{Symbol: cand.Symbol, Status: Form4StatusUnavailable, Reason: why})
+			}
+		}
+		return nil
+	}
+	slots := make([]laneASlot, len(pass))
+	order := laneAFetchOrder(in.Day.CandidatesA, pass, ds.held)
+	// 1) 판정 문서(채점 · US 실적 구간) — 보유 종목 먼저. 한도 뒤에도 캐시로 끝낼 수 있는 종목은 채점함(호출 0).
+	for _, k := range order {
+		cand := &in.Day.CandidatesA[pass[k]]
 		price, ok := laneAClose(in.Day, cand.Symbol)
 		if !ok {
 			// 방어용, 도달 경로 없음 — 가격 선판정(seriesAt)이 D 봉이 있는 종목만 통과시킴.
 			return fmt.Errorf("a233: lane A %s %s: D close missing after price screen", m, cand.Symbol)
 		}
-		var rec LaneAScore
+		sl := &slots[k]
 		if m == MarketKR {
-			rec, err = laneAScoreKR(ctx, ds, ids, cand.Symbol, day, price)
+			sl.rec, err = laneAScoreKR(ctx, ds, ids, cand.Symbol, day, price)
 		} else {
-			var sub EdgarSubmissions
-			var subWhy string
-			if rec, sub, subWhy, err = laneAScoreUS(ctx, ds, ciks, cand.Symbol, day, price); err == nil {
-				err = usLaneARecords(ctx, ds, in, &rec, cand, ciks[cand.Symbol], sub, subWhy, fut)
+			sl.rec, sl.sub, sl.subWhy, err = laneAScoreUS(ctx, ds, ciks, cand.Symbol, day, price)
+		}
+		sl.src = ds.take()
+		if err != nil {
+			if !discLimit(err) {
+				return fmt.Errorf("a233: lane A %s %s %s: %w", m, day, cand.Symbol, err)
+			}
+			// 일부만 받은 종목도 통째로 「갱신 못 함」 — 부분 문서로 채점하지 않음(조용히 낡은 · 덜 받은 값으로 돌지 않게). 받은 문서는 캐시에 남아 다음 회차가 이어 받음.
+			sl.rec, sl.subWhy, sl.src = laneAWhole(cand.Symbol, disclosureGapDeferred, m), disclosureGapDeferred, nil
+			continue
+		}
+		if m == MarketUS && sl.subWhy == "" {
+			future, _ := fut.get() // 위에서 이미 받음(오류면 거기서 멈춤)
+			cand.USEarningsWindow, sl.earn, sl.rec.USEarnings = usEarnings(cand.Symbol, sl.sub, day, in.Day.TradingDays, future)
+		} else if m == MarketUS {
+			sl.rec.USEarnings = sl.subWhy
+		}
+	}
+	// 2) Form 4(기록만 — design D5) — 판정 문서를 다 받은 뒤, 같은 받는 순서. 한도 · 일시 실패는 그 종목 Form 4 만 확인 불가(edgarForm4).
+	if m == MarketUS {
+		for _, k := range order {
+			sl := &slots[k]
+			sym := in.Day.CandidatesA[pass[k]].Symbol
+			if sl.subWhy != "" {
+				sl.f4 = Form4Result{Symbol: sym, Status: Form4StatusUnavailable, Reason: sl.subWhy}
+				continue
+			}
+			if sl.f4, err = ds.edgarForm4(ctx, sym, ciks[sym], sl.sub, day); err != nil {
+				return fmt.Errorf("a233: lane A %s %s %s form 4: %w", m, day, sym, err)
+			}
+			sl.f4src = ds.take()
+		}
+	}
+	// 3) 기록은 후보 순위 순(받는 순서와 무관 — W2b 와 같은 바이트): 점수 · 실적 기록 · Form 4 · 출처(표 → 종목마다 판정 문서 · Form 4).
+	for k, i := range pass {
+		sl := &slots[k]
+		sl.rec.apply(&in.Day.CandidatesA[i])
+		in.LaneAScores = append(in.LaneAScores, sl.rec)
+		if m == MarketUS {
+			in.Earnings = append(in.Earnings, sl.earn...)
+			in.Form4 = append(in.Form4, sl.f4)
+		}
+		src = append(append(src, sl.src...), sl.f4src...)
+	}
+	in.Sources = append(in.Sources, src...)
+	return nil
+}
+
+// laneAWhole 은 종목 하나를 통째로 결측(why 하나 · 점수 없음)으로 둔 기록임 — 한도(refresh_deferred) · 시장 전체 표 메우기 원문 없음.
+// US 는 실적 까닭도 같은 사유(실적 구간 nil — 판정 문서를 못 봄).
+func laneAWhole(sym, why string, m Market) LaneAScore {
+	r := LaneAScore{Symbol: sym, Missing: []string{why}}
+	if m == MarketUS {
+		r.USEarnings = why
+	}
+	return r.done()
+}
+
+// laneAFetchOrder 는 가격 통과 후보(pass 의 자리)를 받는 순서로 늘어놓음: 보유 · 대기 종목 먼저(그 안은 후보 순위), 그다음 나머지 후보 순위
+// (사람 결정 D10 72 — 「보유 종목 먼저 갱신, 신규 후보는 다음 회차」).
+func laneAFetchOrder(cands []CandidateA, pass []int, held []string) []int {
+	order := make([]int, 0, len(pass))
+	for _, first := range []bool{true, false} {
+		for k, i := range pass {
+			if slices.Contains(held, cands[i].Symbol) == first {
+				order = append(order, k)
 			}
 		}
-		if err != nil {
-			return fmt.Errorf("a233: lane A %s %s %s: %w", m, day, cand.Symbol, err)
-		}
-		rec.apply(cand)
-		in.LaneAScores = append(in.LaneAScores, rec)
 	}
-	in.Sources = append(in.Sources, ds.take()...)
-	return nil
+	return order
 }
 
 // laneAClose 는 그 종목 D 봉의 종가 원문임(관측가 — design D12 추가 「관측가 = D 일 종가」).
@@ -114,11 +223,11 @@ func laneAClose(d DayInput, sym string) (string, bool) {
 }
 
 // apply 는 채점 결과를 후보 필드에 옮김. 채점된 항목만 채우고 결측 항목 · 업종은 nil(→ input_missing, 0 으로 채우지 않음).
-// 결측 사유에 응답 형식 오류가 하나라도 있으면 표지를 붙임(D10 71 — 그 후보의 nil 항목은 input_missing 이 아니라 response_format_error).
+// 결측 사유가 공시 쪽 사정이면 표지를 붙임(laneAGap — 그 후보의 nil 항목은 input_missing 이 아니라 그 표지가 신호 사유).
 func (r LaneAScore) apply(c *CandidateA) {
 	c.Sector = r.Sector
-	if slices.ContainsFunc(r.Missing, discFormatMiss) {
-		c.DisclosureGap = disclosureGapResponseFormat
+	if g := laneAGap(r.Missing); g != "" {
+		c.DisclosureGap = g
 	}
 	if r.Score == nil {
 		return
@@ -139,6 +248,21 @@ func (r LaneAScore) apply(c *CandidateA) {
 			c.Item6 = &p
 		}
 	}
+}
+
+// laneAGap 은 결측 사유들의 후보 표지임. 우선순위: refresh_deferred(그 종목 문서를 다 못 받음 — 다른 사유는 부분 결과)
+// > response_format_error(D10 71) > backfill_no_original(D10 72). 뒤 둘이 겹치는 것은 메우기에서 캐시 원문 하나는 해석 불가 · 다른 하나는 없을 때뿐(구현자 해석 —
+// 해석 불가는 원문이 있는데 못 읽은 것이라 더 구체적인 사정으로 봄).
+func laneAGap(missing []string) string {
+	switch {
+	case slices.Contains(missing, disclosureGapDeferred):
+		return disclosureGapDeferred
+	case slices.ContainsFunc(missing, discFormatMiss):
+		return disclosureGapResponseFormat
+	case slices.ContainsFunc(missing, discBackfillMiss):
+		return disclosureGapBackfill
+	}
+	return ""
 }
 
 // discMissReason 은 결정적 실패의 기록 사유(<문서>_<사유>)임 — 일시 실패면 ok=false(호출자가 오류로 돌려줌).

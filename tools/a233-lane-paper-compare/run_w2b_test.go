@@ -1,6 +1,6 @@
 package main
 
-// run_w2b_test.go 는 W2b 의 run 배선을 고정함: KR 체결 회차는 공시 세션을 열지 않음(D10 71) · 공식 API 인증 실패 실행은 공시 호출 0(W2a 생존 변이 s1) ·
+// run_w2b_test.go 는 W2b 의 run 배선을 고정함: KR 체결 회차는 네트워크 공시 세션을 열지 않음(D10 71 — W2c 부터 캐시 전용 세션만, D10 72) · 공식 API 인증 실패 실행은 공시 호출 0(W2a 생존 변이 s1) ·
 // US 레인 A 를 생산 조립기로 run 끝까지 돌려 갭 조건(지수 −3% → 절반)에 닿음 · Form 4 를 넣은 실행과 뺀 실행의 원장 · 체결 · 신호가 같음(D5 · tasks 3.7).
 // 실호출 0 — 공식 API 는 로컬 fixture, 공시는 discMem.
 
@@ -14,13 +14,15 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
 )
 
-// TestRunKRFillsOpensNoDisclosureSession 은 KR 체결 회차가 공시 인자 없이 돌고 공시 세션을 열지 않음 · stdout 에 공시 줄이 없음 ·
-// 실패해도 오류 문구에 공시 시도 수가 없음을 고정함(세션이 없으므로 — 0 으로 지어내지 않음). 신호 회차는 그대로 공시 인자가 필수.
+// TestRunKRFillsOpensNoDisclosureSession 은 KR 체결 회차가 공시 인자 없이 돌고 네트워크 공시 세션(runDeps.discOpen)을 열지 않음 · stdout 에 공시 줄이 없음 ·
+// 실패해도 오류 문구에 공시 시도 수가 없음을 고정함(네트워크 세션이 없으므로 — 0 으로 지어내지 않음). 신호 회차는 그대로 공시 인자가 필수.
+// W2c(D10 72)부터 KR 체결 회차는 캐시 전용 세션을 엶(키 · HTTP 0 — TestRunKRFillsBackfillsSignalsCacheOnly · TestDiscCacheOnlySessionShape).
 func TestRunKRFillsOpensNoDisclosureSession(t *testing.T) {
 	w, day, _ := laneARunWorld(t)
 	open := runDeps.discOpen
@@ -49,8 +51,9 @@ func TestRunKRFillsOpensNoDisclosureSession(t *testing.T) {
 	}
 }
 
-// TestRunKRFillsRejectsDisclosureArgs 는 KR 체결 회차에 공시 인자(캐시 · OpenDART 상한)를 주면 사용법 오류(rc 2)이고 아무것도 열지 않음을 고정함 —
+// TestRunKRFillsRejectsDisclosureArgs 는 KR 체결 회차에 OpenDART 상한을 주면 사용법 오류(rc 2)이고 아무것도 열지 않음을 고정함 —
 // 다른 시장 상한 인자와 같은 관례(design D12 추가 2). KR 신호 회차 · US 는 여전히 공시 인자가 필수.
+// 캐시 인자는 W2c(D10 72)부터 KR 체결 회차도 받음(캐시 전용 세션 — TestRunKRFillsBackfillsSignalsCacheOnly). 옛 행 「fills given cache」 를 뺌.
 func TestRunKRFillsRejectsDisclosureArgs(t *testing.T) {
 	day := "2025-10-27"
 	w := newRunWorld(t, []string{day})
@@ -60,9 +63,9 @@ func TestRunKRFillsRejectsDisclosureArgs(t *testing.T) {
 		args []string
 		msg  string
 	}{
-		{"fills given cache", append(append([]string{}, base...), "--stage", "fills", "--disclosure-cache", w.discCache), "공시를 부르지 않음"},
 		{"fills given dart cap", append(append([]string{}, base...), "--stage", "fills", "--max-dart-calls", "10"), "공시를 부르지 않음"},
 		{"fills given both", append(append([]string{}, base...), "--stage", "fills", "--disclosure-cache", w.discCache, "--max-dart-calls", "10"), "공시를 부르지 않음"},
+		{"fills cache inside state", append(append([]string{}, base...), "--stage", "fills", "--disclosure-cache", filepath.Join(w.state, "c")), "상태 디렉터리 밖"},
 		{"fills given edgar cap", append(append([]string{}, base...), "--stage", "fills", "--max-edgar-calls", "10"), "--max-edgar-calls 를 받지 않음"},
 		{"signals without cache", append(append([]string{}, base...), "--stage", "signals", "--max-dart-calls", "10"), "--disclosure-cache 필수"},
 		{"signals without cap", append(append([]string{}, base...), "--stage", "signals", "--disclosure-cache", w.discCache), "--max-dart-calls 는 양의 정수"},

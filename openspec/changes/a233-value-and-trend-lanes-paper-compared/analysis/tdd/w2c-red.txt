@@ -1,0 +1,96 @@
+# a233 W2c RED — 2026-12-07T17:49:13Z, base HEAD a2ff79a35
+# 방법: 사본 tools/a233-w2c-red-<pid>/ 에 HEAD 생산 파일 + 지금 시험 파일(임시 스냅숏 시험 제외) + 이름만 둔 발판
+#   (상수 disclosureGapBackfill · disclosureGapDeferred, discSession 필드 backfill · held, openCacheOnlySession = 오류 반환, reporter.disclosureGapLines = 빈 함수).
+# 명령: rtk proxy go vet ./<사본>/ (rc 0) → rtk proxy go test -count=1 ./<사본>/ — 빌드 실패 · panic 0, 실패는 전부 단언 실패. 사본은 끝나고 지움.
+# 실패 27 시험. RED 에서 통과하는 새 시험 4(TestDiscForm4OriginalNeverExpires · TestDiscSchemaWithoutBodyIsNotRetried ·
+#   TestRunUSReportHeadHasEarningsReasonLine · TestSupplierFutureDaysStopsOnSameOrMalformedNext)는 W2b 생존 변이 t2 · n8 · p8 · s2/s3 를 닫는 시험 — 이미 맞는 동작을 못 박음(변이로 잼).
+
+--- FAIL: TestAssembleLaneADeterministicVsTransient (0.12s)
+    --- FAIL: TestAssembleLaneADeterministicVsTransient/429_latch (0.02s)
+        assemble_lanea_test.go:339: limit dropped the stage: a233: lane A KR 2026-11-16 005930: a233: opendart opendart.fss.or.kr/api/alotMatter.json: http_status (429)
+    --- FAIL: TestAssembleLaneADeterministicVsTransient/call_cap (0.01s)
+        assemble_lanea_test.go:339: limit dropped the stage: a233: lane A KR 2026-11-16 005930: a233: opendart opendart.fss.or.kr/api/fnlttSinglAcntAll.json: call_cap
+    --- FAIL: TestAssembleLaneADeterministicVsTransient/dart_020 (0.01s)
+        assemble_lanea_test.go:339: limit dropped the stage: a233: lane A KR 2026-11-16 005930: a233: opendart opendart.fss.or.kr/api/fnlttSinglAcntAll.json: dart_status (020)
+--- FAIL: TestAssembleLaneAUSDeterministicVsTransient (0.01s)
+    assemble_lanea_test.go:534: call cap dropped the stage: a233: lane A US 2026-12-07 AAPL: a233: edgar data.sec.gov/api/xbrl/companyfacts/CIK0000320193.json: call_cap
+--- FAIL: TestAssembleLaneAUSForm4Failures (0.01s)
+    assemble_us_test.go:243: form 4 5xx dropped the stage: a233: lane A US 2026-12-07 AAPL: a233: edgar www.sec.gov/Archives/edgar/data/320193/000114036126046868/form4.xml: http_status (503)
+--- FAIL: TestAssembleLaneAHeldFirstOnLimit (0.03s)
+    assemble_w2c_test.go:85: limit dropped the stage: a233: lane A KR 2026-11-16 105560: a233: opendart opendart.fss.or.kr/api/fnlttSinglAcntAll.json: call_cap
+--- FAIL: TestAssembleLaneAPartialDocsDeferred (0.04s)
+    assemble_w2c_test.go:114: a233: lane A KR 2026-11-16 105560: a233: opendart opendart.fss.or.kr/api/fnlttSinglAcntAll.json: call_cap
+--- FAIL: TestAssembleLaneACacheHitsScoredAfterLimit (0.04s)
+    assemble_w2c_test.go:136: a233: lane A KR 2026-11-16 105560: a233: opendart opendart.fss.or.kr/api/fnlttSinglAcntAll.json: call_cap
+--- FAIL: TestAssembleLaneA429DefersRemaining (0.02s)
+    assemble_w2c_test.go:157: 429 dropped the stage: a233: lane A KR 2026-11-16 105560: a233: opendart opendart.fss.or.kr/api/fnlttSinglAcntAll.json: http_status (429)
+--- FAIL: TestAssembleLaneAHeldOrderKeepsBytes (0.07s)
+    assemble_w2c_test.go:209: fetch order: plain first "opendart.fss.or.kr/api/fnlttSinglAcntAll.json?bsns_year=2026&corp_code=00126380&fs_div=CFS&reprt_code=11011", held first "opendart.fss.or.kr/api/fnlttSinglAcntAll.json?bsns_year=2026&corp_code=00126380&fs_div=CFS&reprt_code=11011" — want samsung then KB first
+--- FAIL: TestAssembleLaneABackfillKR (0.06s)
+    assemble_w2c_test.go:247: company original missing: record {Symbol:005930 Latest:2026 Q3 Sector:0x146a19aacdd0 DPSBasis:reported Score:0x146a19b5e2d0 Missing:[] USEarnings:} candidate {Symbol:005930 Sector:0x146a19aacdd0 MarketCap:0x146a19aac170 Item2:0x146a19d5bd20 Item3:0x146a19d5bd28 Item4:0x146a19d5bd30 Item6:0x146a19d5bd38 USEarningsWindow:<nil> DisclosureGap:}
+    assemble_w2c_test.go:251: signal reason "total_below_8", want backfill_no_original
+    assemble_w2c_test.go:256: 005930 with no originals: record {Symbol:005930 Latest:2026 H1 Sector:0x146a19aad8d0 DPSBasis:reported Score:0x146a19b5e230 Missing:[item2_input_missing] USEarnings:} candidate {Symbol:005930 Sector:0x146a19aad8d0 MarketCap:0x146a19c54000 Item2:<nil> Item3:0x146a19951f68 Item4:0x146a19951f70 Item6:0x146a19951f78 USEarningsWindow:<nil> DisclosureGap:}
+    assemble_w2c_test.go:256: 999999 with no originals: record {Symbol:999999 Latest: Sector:<nil> DPSBasis: Score:<nil> Missing:[corp_code_absent] USEarnings:} candidate {Symbol:999999 Sector:<nil> MarketCap:0x146a19c54030 Item2:<nil> Item3:<nil> Item4:<nil> Item6:<nil> USEarningsWindow:<nil> DisclosureGap:}
+    assemble_w2c_test.go:260: backfill made 11 HTTP attempts, want 0
+--- FAIL: TestAssembleLaneABackfillUS (0.03s)
+    assemble_w2c_test.go:295: form 4 original missing: {Symbol:AAPL Status:ok Reason: Cluster:0x146a19a77e78 Reporters:[] WindowStart:2026-11-08 WindowEnd:2026-12-07}
+    assemble_w2c_test.go:307: submissions original missing: record {Symbol:AAPL Latest:2026 FY Sector:0x146a19c542b0 DPSBasis:reported Score:0x146a19b5e000 Missing:[] USEarnings:outside_window} candidate {Symbol:AAPL Sector:0x146a19c542b0 MarketCap:0x146a19c54f10 Item2:0x146a19950e70 Item3:0x146a19950e78 Item4:0x146a19950e80 Item6:0x146a19950e88 USEarningsWindow:0x146a19b80c6b DisclosureGap:} form 4 {Symbol:AAPL Status:ok Reason: Cluster:0x146a19950de8 Reporters:[] WindowStart:2026-11-08 WindowEnd:2026-12-07}
+    assemble_w2c_test.go:310: backfill made 2 HTTP attempts, want 0
+--- FAIL: TestAssembleLaneAUSForm4AfterJudgmentDocs (0.01s)
+    assemble_w2c_test.go:328: form 4 cap dropped the stage: a233: lane A US 2026-12-07 AAPL: a233: edgar www.sec.gov/Archives/edgar/data/320193/000114036126045775/form4.xml: call_cap
+--- FAIL: TestAssembleLaneAUSForm4FailureKeepsStage (0.02s)
+    assemble_w2c_test.go:352: form 4 503 dropped the stage: a233: lane A US 2026-12-07 AAPL: a233: edgar www.sec.gov/Archives/edgar/data/320193/000114036126046868/form4.xml: http_status (503)
+    assemble_w2c_test.go:352: form 4 429 dropped the stage: a233: lane A US 2026-12-07 AAPL: a233: edgar www.sec.gov/Archives/edgar/data/320193/000114036126046868/form4.xml: http_status (429)
+--- FAIL: TestAssembleLaneAUSFutureBeforeEDGAR (0.01s)
+    assemble_w2c_test.go:381: future trading days fetched after 3 EDGAR calls, want before any
+    assemble_w2c_test.go:387: future failure: err a233: lane A US 2026-12-07 AAPL: calendar transient EDGAR calls 3, want an error and 0 calls
+--- FAIL: TestAssembleLaneAUSTickers429DefersAll (0.00s)
+    assemble_w2c_test.go:404: tickers 429 dropped the stage: a233: lane A US 2026-12-07 tickers: a233: edgar www.sec.gov/files/company_tickers.json: http_status (429)
+--- FAIL: TestStageInputAcceptsW2CGaps (0.00s)
+    assemble_w2c_test.go:422: backfill_no_original rejected: a233: KR 2026-11-16 signals candidate X disclosure_gap "backfill_no_original" not allowed
+    assemble_w2c_test.go:422: refresh_deferred rejected: a233: KR 2026-11-16 signals candidate X disclosure_gap "refresh_deferred" not allowed
+--- FAIL: TestDiscBackfillReadsOnlyStageDayOriginals (0.01s)
+    disclosure_w2c_test.go:59: backfill 11014 on 2026-11-13: err <nil>, want fnltt_backfill_no_original (deterministic)
+    disclosure_w2c_test.go:59: backfill 11012 on 2026-11-13: err <nil>, want fnltt_backfill_no_original (deterministic)
+    disclosure_w2c_test.go:63: backfill made 2 HTTP attempts and 0 waits, want 0 and 0
+    disclosure_w2c_test.go:66: missing originals recorded as sources [{Endpoint:opendart_fnltt_00126380_2026_11014_d2026-11-13 FetchedAt:2026-11-19T11:30:00Z SHA256:2ed2a5d4defa5ed0efea551116b252438886946750950d18a5b79947389321be} {Endpoint:opendart_fnltt_00126380_2026_11012_d2026-11-13 FetchedAt:2026-11-19T11:30:00Z SHA256:f162ac63d40d403e8249b19079eab44d145aecde1ab1b814dc2d7c83aa5a3f0a}]
+    disclosure_w2c_test.go:70: backfill corpCode: err <nil> calls 3
+--- FAIL: TestDiscBackfillCompanyAsOf (0.00s)
+    disclosure_w2c_test.go:97: backfill company on 2026-11-16: err <nil>, want hit false
+    disclosure_w2c_test.go:97: backfill company on 2026-12-18: err <nil>, want hit false
+    disclosure_w2c_test.go:101: backfill company made 1 HTTP attempts, want 0
+--- FAIL: TestDiscCompanyFutureFetchedAtIsAbsent (0.00s)
+    disclosure_w2c_test.go:120: backfill with a future fetched_at: err <nil> calls 1, want backfill miss and no call
+    disclosure_w2c_test.go:123: forward with a future fetched_at: err <nil> calls 1, want one refetch
+--- FAIL: TestDiscCacheOnlyDirMissing (0.00s)
+    disclosure_w2c_test.go:184: red scaffold: not implemented
+--- FAIL: TestReportGoldenAndDeterministic (0.38s)
+    report_test.go:524: report differs from golden testdata/a233-lot1b-report-golden.txt
+--- FAIL: TestReportDisclosureGapLines (0.00s)
+    report_w2c_test.go:33: lines [], want ["공시 원문 없음(메우기 — 종목·일 건수): KR 2 · US 0" "공시 갱신 못 함(한도 — 종목·일 건수와 종목): KR 3(2026-11-16: A B; 2026-11-17: A) · US 0"]
+    report_w2c_test.go:41: no US record: [], want ["공시 원문 없음(메우기 — 종목·일 건수): KR 2 · US 이 기간 기록 없음" "공시 갱신 못 함(한도 — 종목·일 건수와 종목): KR 3(2026-11-16: A B; 2026-11-17: A) · US 이 기간 기록 없음"]
+--- FAIL: TestRunKRFillsRejectsDisclosureArgs (0.00s)
+    run_w2b_test.go:74: fills cache inside state: rc 2 err "a233-lane-paper-compare: run usage: KR --stage fills 는 --disclosure-cache 를 받지 않음(체결 회차는 공시를 부르지 않음)\n사용법: verify [--state DIR] | report --as-of YYYY-MM-DD [--state DIR] |\n        run --market KR|US --date YYYY-MM-DD --config-dir DIR --max-calls N --disclosure-cache DIR\n            (KR: --max-dart-calls N --stage fills|signals · US: --max-edgar-calls N) [--state DIR]\n" opened 0/0 hits 0
+--- FAIL: TestRunKRLimitWritesDeferredStage (0.04s)
+    run_w2c_test.go:59: limit rc 1 err "a233-lane-paper-compare: a233: KR 2026-11-16 signals input: a233: lane A KR 2026-11-16 000010: a233: opendart opendart.fss.or.kr/api/fnlttSinglAcntAll.json: call_cap (HTTP attempts 10) (disclosure HTTP attempts 4) — 공시 호출 상한 도달: --max-dart-calls 를 올려 다시 실행\n", want the stage written
+--- FAIL: TestRunKRLateSignalsIsBackfill (0.09s)
+    run_w2c_test.go:97: backfill made 10 disclosure calls (stdout "run: KR 2026-11-16 signals 씀\nrun: 공시 HTTP 시도 10 / 상한 2000\nrun: HTTP 시도 10 / 상한 5000\n")
+    run_w2c_test.go:102: backfill record {Symbol:000010 Latest:2026 Q3 Sector:0x146a1a3e2740 DPSBasis:reported Score:0x146a19e80500 Missing:[] USEarnings:} candidate gap ""
+    run_w2c_test.go:105: signal reason "total_below_8", want backfill_no_original
+    run_w2c_test.go:109: report lacks "- 공시 원문 없음(메우기 — 종목·일 건수): KR 1 · US 이 기간 기록 없음\n"
+--- FAIL: TestRunKRFillsBackfillsSignalsCacheOnly (0.16s)
+    --- FAIL: TestRunKRFillsBackfillsSignalsCacheOnly/no_cache (0.06s)
+        run_w2c_test.go:177: fills d1 rc 1 out "" err "a233-lane-paper-compare: a233: KR 2026-11-16 signals input: a233: lane A needs a disclosure session (run opens it) (HTTP attempts 10)\n"
+    --- FAIL: TestRunKRFillsBackfillsSignalsCacheOnly/cache (0.03s)
+        run_w2c_test.go:177: fills d1 rc 2 out "" err "a233-lane-paper-compare: run usage: KR --stage fills 는 --disclosure-cache 를 받지 않음(체결 회차는 공시를 부르지 않음)\n사용법: verify [--state DIR] | report --as-of YYYY-MM-DD [--state DIR] |\n        run --market KR|US --date YYYY-MM-DD --config-dir DIR --max-calls N --disclosure-cache DIR\n            (KR: --max-dart-calls N --stage fills|signals · US: --max-edgar-calls N) [--state DIR]\n"
+--- FAIL: TestRunUSSkippedDayIsBackfillPerStage (0.21s)
+    run_w2c_test.go:243: thursday (backfill) AAPL {Symbol:AAPL Latest:2026 FY Sector:0x146a1a5dc650 DPSBasis:reported Score:0x146a1a0b63c0 Missing:[] USEarnings:outside_window} candidate {Symbol:AAPL Sector:0x146a1a5dc620 MarketCap:0x146a1a5dc630 Item2:0x146a1a24b0c0 Item3:0x146a1a24b0c8 Item4:0x146a1a24b0d0 Item6:0x146a1a24b0d8 USEarningsWindow:0x146a1a24b0e0 DisclosureGap:}
+    run_w2c_test.go:246: thursday form 4 {Symbol:AAPL Status:ok Reason: Cluster:0x146a1a24b1b2 Reporters:[] WindowStart:2026-11-04 WindowEnd:2026-12-03}
+    run_w2c_test.go:253: EDGAR requests [www.sec.gov/files/company_tickers.json? data.sec.gov/submissions/CIK0000320193.json? data.sec.gov/api/xbrl/companyfacts/CIK0000320193.json? www.sec.gov/Archives/edgar/data/320193/000114036126046868/form4.xml? www.sec.gov/Archives/edgar/data/320193/000114036126046128/form4.xml? www.sec.gov/Archives/edgar/data/320193/000114036126045775/form4.xml? www.sec.gov/Archives/edgar/data/320193/000114036126044952/form4.xml? www.sec.gov/Archives/edgar/data/320193/000114036126044773/form4.xml? www.sec.gov/files/company_tickers.json? data.sec.gov/submissions/CIK0001045810.json? data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json?]
+--- FAIL: TestRunUSFutureCalendarFailureMakesNoEDGARCall (0.06s)
+    run_w2c_test.go:271: rc 0 err "", want the stage refused on the future calendar
+    run_w2c_test.go:274: signals stage written
+    run_w2c_test.go:277: EDGAR calls 3, want 0 (future days come first)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-w2c-red-2398	29.059s
+FAIL
