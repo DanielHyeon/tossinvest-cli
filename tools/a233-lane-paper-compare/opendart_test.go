@@ -298,12 +298,17 @@ func TestDartFinancialsFeedExistingValuation(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	dps, _, err := parseDartDPS(discFixture(t, "dart-06-alot-samsung-2025.json"), "00126380", testObservedAt)
-	if err != nil || dps == nil {
-		t.Fatal(dps, err)
+	d, err := parseDartDPS(discFixture(t, "dart-06-alot-samsung-2025.json"), "00126380", testObservedAt)
+	if err != nil || d.DPS == nil {
+		t.Fatal(d, err)
 	}
+	sh, err := parseDartShares(discFixture(t, "dart-07-stocktotqy-samsung-2025.json"), "00126380")
+	if err != nil {
+		t.Fatal(err)
+	}
+	shares := dartValShares(sh, testObservedAt) // D10 43: 유통주식수
 	recs, err := ValEvaluate(ValInput{Symbol: "005930", LatestFiscalYear: 2026, LatestQuarter: 3, Reports: []ValReport{fy.Report, q3.Report},
-		Shares: &ValFact{Name: "shares", Value: "5919637922", Unit: "shares"}, DPS: dps, ObservedPrice: "100000"})
+		Shares: shares.Shares, DPS: d.DPS, ObservedPrice: "100000"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -317,17 +322,17 @@ func TestDartFinancialsFeedExistingValuation(t *testing.T) {
 
 // 삼성 배당(dart-06): se 「주당 현금배당금(원)」 · 보통주 행의 thstrm, 쉼표 뗌. 결산일(stlm_dt)은 기간 이름표로만 씀.
 func TestDartDPSSamsung(t *testing.T) {
-	dps, reason, err := parseDartDPS(discFixture(t, "dart-06-alot-samsung-2025.json"), "00126380", testObservedAt)
-	if err != nil || reason != "" {
-		t.Fatal(reason, err)
+	d, err := parseDartDPS(discFixture(t, "dart-06-alot-samsung-2025.json"), "00126380", testObservedAt)
+	if err != nil || d.DPSReason != "" || d.DPSBasis != DPSBasisReported {
+		t.Fatal(d, err)
 	}
 	want := ValFact{Name: "dps", Value: "1668", Unit: "KRW", FilingID: "20260310002820", Period: "2025-12-31", ObservedAt: testObservedAt}
-	if *dps != want {
-		t.Fatalf("dps = %+v, want %+v", *dps, want)
+	if *d.DPS != want {
+		t.Fatalf("dps = %+v, want %+v", *d.DPS, want)
 	}
 }
 
-// 합성: "-" 는 결측(0 아님), 행 없음 · 둘 이상은 결측, se 부분 일치는 다른 행, 소수 · 부호는 스키마 오류.
+// 합성: 당기 "-" + 전기 값은 결측(0 아님 — D10 44, 세 칸 규칙 전체는 TestDartDPSThreeYearRule), 행 없음 · 둘 이상은 결측, se 부분 일치는 다른 행, 소수 · 부호는 스키마 오류.
 func TestDartDPSRows(t *testing.T) {
 	row := func(se, knd, v string) map[string]string {
 		return map[string]string{"rcept_no": "20260310002820", "corp_code": "00126380", "se": se, "stock_knd": knd, "thstrm": v, "frmtrm": "1", "lwfr": "1", "stlm_dt": "2025-12-31"}
@@ -342,26 +347,26 @@ func TestDartDPSRows(t *testing.T) {
 		body   []byte
 		reason string
 	}{
-		"blank":       {body(row(se, "보통주", "-")), dartDPSBlank},
+		"blank":       {body(row(se, "보통주", "-")), dartDPSDashWithHistory},
 		"absent":      {body(row(se, "우선주", "1,669")), dartDPSAbsent},
 		"partial_se":  {body(row("(연결)"+se, "보통주", "1,668"), row(se+" ", "보통주", "1,668")), dartDPSAbsent},
 		"duplicate":   {body(row(se, "보통주", "1,668"), row(se, "보통주", "1,668")), dartDPSDuplicate},
 		"unknown_ok":  {body(row("모르는 항목(원)", "보통주", "abc"), row(se, "보통주", "100")), ""},
 		"plain_digit": {body(row(se, "보통주", "1668")), badGrouping},
 	} {
-		dps, reason, err := parseDartDPS(tc.body, "00126380", testObservedAt)
+		d, err := parseDartDPS(tc.body, "00126380", testObservedAt)
 		if tc.reason == badGrouping {
 			if err == nil {
-				t.Errorf("%s: accepted %v", name, dps)
+				t.Errorf("%s: accepted %v", name, d)
 			}
 			continue
 		}
-		if err != nil || reason != tc.reason || (reason == "") != (dps != nil) {
-			t.Errorf("%s: dps %v reason %q err %v, want reason %q", name, dps, reason, err, tc.reason)
+		if err != nil || d.DPSReason != tc.reason || (d.DPSReason == "") != (d.DPS != nil) {
+			t.Errorf("%s: dps %+v err %v, want reason %q", name, d, err, tc.reason)
 		}
 	}
 	for _, bad := range []string{"1,668.5", "-1", "1,66", ",668"} {
-		if _, _, err := parseDartDPS(body(row(se, "보통주", bad)), "00126380", testObservedAt); err == nil {
+		if _, err := parseDartDPS(body(row(se, "보통주", bad)), "00126380", testObservedAt); err == nil {
 			t.Errorf("value %q accepted", bad)
 		}
 	}
@@ -369,11 +374,11 @@ func TestDartDPSRows(t *testing.T) {
 
 // 배당 달력 항목: 두 출처 모두 구조화 배당락일 · 기준일이 없음(표본) → 「날짜 없음 → 배당 미반영」. 결산일에서 유도하지 않음.
 func TestDividendCalendarFromDisclosureHasNoDate(t *testing.T) {
-	dps, _, err := parseDartDPS(discFixture(t, "dart-06-alot-samsung-2025.json"), "00126380", testObservedAt)
+	d, err := parseDartDPS(discFixture(t, "dart-06-alot-samsung-2025.json"), "00126380", testObservedAt)
 	if err != nil {
 		t.Fatal(err)
 	}
-	e := dividendCalendarFromDisclosure("005930", discGroupDART, dps)
+	e := dividendCalendarFromDisclosure("005930", discGroupDART, d.DPS)
 	if e.Status != DivCalStatusUnknown || e.Reason != DivCalReasonNoDate || e.ExDate != "" || e.PerShare != nil {
 		t.Fatalf("entry = %+v", e)
 	}
@@ -430,14 +435,15 @@ func TestDartListPageConvertibleBonds(t *testing.T) {
 	if p.TotalPage != 4 || p.TotalCount != 396 || len(p.Rows) != 100 {
 		t.Fatalf("page = %d/%d rows %d", p.TotalPage, p.TotalCount, len(p.Rows))
 	}
-	got := map[string][]FinFiling{}
-	addConvertibleBonds(got, p.Rows)
+	cb := newDartCBList()
+	addConvertibleBonds(cb, p.Rows)
+	got := cb.Filings
 	n := 0
 	for _, fs := range got {
 		n += len(fs)
 	}
-	if n != 13 || len(got["115180"]) != 2 || len(got["020560"]) != 2 || got["159910"] != nil || got[""] != nil {
-		t.Fatalf("cb = %v (n %d)", got, n)
+	if n != 13 || len(got["115180"]) != 2 || len(got["020560"]) != 2 || got["159910"] != nil || got[""] != nil || len(cb.Held) != 0 {
+		t.Fatalf("cb = %v (n %d) held %v", got, n, cb.Held)
 	}
 	if !slices.Contains(got["066970"], FinFiling{FilingID: "20261202000450", Date: "2026-12-03"}) {
 		t.Fatalf("066970 = %v, want rcept_dt date", got["066970"])
@@ -462,7 +468,7 @@ func TestDartConvertibleBondsPaging(t *testing.T) {
 	serve(f, page(1, 2, 2, "주요사항보고서(전환사채권발행결정)"), page(2, 2, 2, "[기재정정]주요사항보고서(전환사채권발행결정)"))
 	c := newTestDiscClient(t, f, 5, 5)
 	got, err := c.dartConvertibleBonds(context.Background(), "20261123", "20261207")
-	if err != nil || len(got["000001"]) != 2 {
+	if err != nil || len(got.Filings["000001"]) != 2 || len(got.Held) != 0 {
 		t.Fatalf("cb = %v, %v", got, err)
 	}
 	for _, q := range f.requests() {
@@ -506,7 +512,7 @@ func TestDartGuardsPinnedAfterReview(t *testing.T) {
 		return b
 	}
 	for name, b := range map[string][]byte{"corp": dps("00000001", "2025-12-31"), "stlm": dps("00126380", "20251231")} {
-		if _, _, err := parseDartDPS(b, "00126380", testObservedAt); err == nil {
+		if _, err := parseDartDPS(b, "00126380", testObservedAt); err == nil {
 			t.Errorf("dps %s mismatch accepted", name)
 		}
 	}

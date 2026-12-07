@@ -10,6 +10,30 @@ const (
 	DivCalReasonNoDate  = "no_ex_or_record_date_in_source"
 )
 
+// 주당 배당 근거(design D10 44 — 「3년 배당 이력이 없으면 0, 이력이 있는데 값만 비면 결측. 무배당과 정보없음은 다릅니다」).
+const (
+	DPSBasisReported     = "reported"       // 공시에 적힌 값 그대로
+	DPSBasisNoDividend3y = "no_dividend_3y" // 최근 3개 회계연도 어디에도 배당 값이 없어 0 으로 판정함
+)
+
+// DiscDPS 는 공시에서 읽은 주당 배당 · 그 근거 · 결측 사유임. 값이 있으면 근거가 반드시 있고(근거 없는 0 금지),
+// 값이 없으면 사유가 반드시 있음. 만드는 길은 아래 세 함수뿐임.
+type DiscDPS struct {
+	DPS       *ValFact `json:"dps,omitempty"`
+	DPSBasis  string   `json:"dps_basis,omitempty"`
+	DPSReason string   `json:"dps_reason,omitempty"`
+}
+
+func dpsReported(f ValFact) DiscDPS { return DiscDPS{DPS: &f, DPSBasis: DPSBasisReported} }
+
+// dpsNoDividend3y 는 무배당 판정임 — 값은 0 으로 고정하고 근거를 붙임.
+func dpsNoDividend3y(f ValFact) DiscDPS {
+	f.Value = "0"
+	return DiscDPS{DPS: &f, DPSBasis: DPSBasisNoDividend3y}
+}
+
+func dpsMissing(reason string) DiscDPS { return DiscDPS{DPSReason: reason} }
+
 // DividendCalendarEntry 는 공시 출처 하나에서 본 배당 달력 항목임. ExDate 가 비면 PerShare 도 싣지 않음(배당 미반영).
 type DividendCalendarEntry struct {
 	Symbol     string  `json:"symbol"`

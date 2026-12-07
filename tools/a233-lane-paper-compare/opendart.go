@@ -349,11 +349,11 @@ func (c *discClient) dartFinancials(ctx context.Context, corp string, year int, 
 
 // alotMatter 의 주당 현금배당금 결측 사유.
 const (
-	dartDPSBlank     = "dps_dash" // 값이 "-" — 무배당인지 미기재인지 표본으로 가를 수 없어 0 으로 보지 않음
-	dartDPSAbsent    = "dps_row_absent"
-	dartDPSDuplicate = "dps_row_duplicate"
-	dartDPSSe        = "주당 현금배당금(원)"
-	dartCommonStock  = "보통주"
+	dartDPSDashWithHistory = "dps_dash_with_history" // 당기 "-" 인데 전기 · 전전기에 값 — 정보 없음(무배당으로 보지 않음)
+	dartDPSAbsent          = "dps_row_absent"        // 표 자체가 없음 — 무배당의 증거가 아님(D10 44)
+	dartDPSDuplicate       = "dps_row_duplicate"
+	dartDPSSe              = "주당 현금배당금(원)"
+	dartCommonStock        = "보통주"
 )
 
 type dartSeRow struct {
@@ -398,38 +398,87 @@ func dartSeRows(body []byte, corp, what string) ([]dartSeRow, error) {
 	return d.List, nil
 }
 
-// parseDartDPS 는 보통주 주당 현금배당금(당기)을 ValFact 로 풂. se 는 정확히 「주당 현금배당금(원)」만(부분 일치 없음).
-// 결측이면 (nil, 사유, nil). Period 는 결산일(stlm_dt) — 기간 이름표로만 쓰고 배당락일 · 기준일로 쓰지 않음.
-func parseDartDPS(body []byte, corp, observedAt string) (*ValFact, string, error) {
-	rows, err := dartSeRows(body, corp, "alotMatter")
-	if err != nil {
-		return nil, "", err
+// parseDartDPS 는 보통주 주당 현금배당금을 풂. se 는 정확히 「주당 현금배당금(원)」만(부분 일치 없음).
+// 세 칸(당기 thstrm · 전기 frmtrm · 전전기 lwfr)을 다 읽음(D10 44): 당기 값 → 그 값, 셋 다 "-" → 0(no_dividend_3y),
+// 당기만 "-" 이고 전기나 전전기에 값 → 결측. 세 칸 중 하나라도 모양 밖이면 오류.
+// Period 는 결산일(stlm_dt) — 기간 이름표로만 쓰고 배당락일 · 기준일로 쓰지 않음.
+func parseDartDPS(body []byte, corp, observedAt string) (DiscDPS, error) {
+	var d struct {
+		List []struct {
+			dartSeRow
+			Frmtrm string `json:"frmtrm"`
+			Lwfr   string `json:"lwfr"`
+		} `json:"list"`
 	}
-	var hit []dartSeRow
-	for _, r := range rows {
+	if _, err := dartSeRows(body, corp, "alotMatter"); err != nil {
+		return DiscDPS{}, err
+	}
+	if json.Unmarshal(body, &d) != nil {
+		return DiscDPS{}, errors.New("alotMatter: json shape")
+	}
+	var hit []int
+	for i, r := range d.List {
 		if r.Se == dartDPSSe && r.StockKnd == dartCommonStock {
-			hit = append(hit, r)
+			hit = append(hit, i)
 		}
 	}
 	switch len(hit) {
 	case 0:
-		return nil, dartDPSAbsent, nil
+		return dpsMissing(dartDPSAbsent), nil
 	case 1:
 	default:
-		return nil, dartDPSDuplicate, nil
+		return dpsMissing(dartDPSDuplicate), nil
 	}
-	v, err := dartGrouped("alotMatter dps", hit[0].Thstrm)
-	if err != nil {
-		return nil, "", err
+	r := d.List[hit[0]]
+	var cells [3]*string
+	for i, v := range []string{r.Thstrm, r.Frmtrm, r.Lwfr} {
+		var err error
+		if cells[i], err = dartGrouped("alotMatter dps", v); err != nil {
+			return DiscDPS{}, err
+		}
 	}
-	if v == nil {
-		return nil, dartDPSBlank, nil
+	f := ValFact{Name: "dps", Unit: "KRW", FilingID: r.RceptNo, Period: r.StlmDt, ObservedAt: observedAt}
+	switch {
+	case cells[0] != nil:
+		f.Value = *cells[0]
+		return dpsReported(f), nil
+	case cells[1] == nil && cells[2] == nil:
+		return dpsNoDividend3y(f), nil
+	default:
+		return dpsMissing(dartDPSDashWithHistory), nil
 	}
-	return &ValFact{Name: "dps", Value: *v, Unit: "KRW", FilingID: hit[0].RceptNo, Period: hit[0].StlmDt, ObservedAt: observedAt}, "", nil
+}
+
+// 적정가 주식수 근거(D10 43): 유통주식수(보통주 distb_stock_co), 없으면 발행주식수(istc_totqy)로 「대체」.
+const (
+	DartSharesBasisOutstanding      = "outstanding"
+	DartSharesBasisIssuedSubstitute = "issued_substitute" // 「대체」 표시
+	DartSharesMissing               = "shares_absent"     // 둘 다 "-" — 0 으로 채우지 않음
+)
+
+// DartSharesPick 은 ValInput.Shares 에 넣을 값과 그 근거임. Shares 가 nil 이면 Missing 이 있음.
+type DartSharesPick struct {
+	Shares  *ValFact `json:"shares,omitempty"`
+	Basis   string   `json:"shares_basis,omitempty"`
+	Missing string   `json:"shares_missing,omitempty"`
+}
+
+func dartValShares(s DartShares, observedAt string) DartSharesPick {
+	f := ValFact{Name: "shares", Unit: "shares", FilingID: s.FilingID, Period: s.Period, ObservedAt: observedAt}
+	switch {
+	case s.Outstanding != nil:
+		f.Value = *s.Outstanding
+		return DartSharesPick{Shares: &f, Basis: DartSharesBasisOutstanding}
+	case s.Issued != nil:
+		f.Value = *s.Issued
+		return DartSharesPick{Shares: &f, Basis: DartSharesBasisIssuedSubstitute}
+	default:
+		return DartSharesPick{Missing: DartSharesMissing}
+	}
 }
 
 // DartShares 는 주식 총수 보통주 행의 발행 · 자기주식 · 유통 주식수임(nil = "-").
-// 어느 값을 적정가 주식수로 쓸지는 design 이 정하지 않음 — 원 값 셋을 그대로 둠(보고 대상).
+// 적정가 주식수 선택은 dartValShares(D10 43)가 함 — 여기서는 원 값 셋을 그대로 둠.
 type DartShares struct {
 	Issued      *string `json:"issued,omitempty"`      // istc_totqy
 	Treasury    *string `json:"treasury,omitempty"`    // tesstk_co
@@ -488,17 +537,17 @@ func (c *discClient) dartReportRows(ctx context.Context, path, corp string, year
 }
 
 // dartDPS 는 사업보고서의 배당 사항을 읽음(표본과 같은 reprt_code 11011).
-func (c *discClient) dartDPS(ctx context.Context, corp string, year int, observedAt string) (*ValFact, string, error) {
+func (c *discClient) dartDPS(ctx context.Context, corp string, year int, observedAt string) (DiscDPS, error) {
 	const path = "/api/alotMatter.json"
 	body, err := c.dartReportRows(ctx, path, corp, year)
 	if err != nil {
-		return nil, "", err
+		return DiscDPS{}, err
 	}
-	dps, reason, err := parseDartDPS(body, corp, observedAt)
+	dps, err := parseDartDPS(body, corp, observedAt)
 	if err != nil {
-		return nil, "", discSchema(&c.dart, dartHost+path, err)
+		return DiscDPS{}, discSchema(&c.dart, dartHost+path, err)
 	}
-	return dps, reason, nil
+	return dps, nil
 }
 
 // dartShares 는 사업보고서의 주식 총수를 읽음.
@@ -520,6 +569,7 @@ func (c *discClient) dartShares(ctx context.Context, corp string, year int) (Dar
 const (
 	dartListPageCount = 100 // 표본과 같은 쪽 크기
 	dartCBDecision    = "주요사항보고서(전환사채권발행결정)"
+	dartCBPhrase      = "전환사채권발행결정" // 이 말을 포함하지만 dartCBDecision 과 정확히 같지 않으면 보류(D10 45)
 )
 
 // DartListRow 는 공시 목록 한 줄임. StockCode 는 비상장이면 빈 값(표본 17/100).
@@ -585,44 +635,62 @@ func dartIsCBDecision(name string) bool {
 	return name == dartCBDecision
 }
 
+// DartCBList 는 기간 안 상장 종목의 전환사채 발행결정(Filings)과 보류(Held — 종목별 접수번호)임.
+// Held 에 든 종목은 그 종목의 재무 필터 CB 항목을 보류로 둬야 함(D10 45 — 「포함하면 보류. 필터가 느슨해지는 쪽은 위험」).
+// 기존 FinInput 에는 보류를 실을 자리가 없어 따로 돌려줌(finfilter.go 는 고치지 않음 — 보고 대상). 공시 이름 원문은 싣지 않음.
+type DartCBList struct {
+	Filings map[string][]FinFiling `json:"filings"`
+	Held    map[string][]string    `json:"held"`
+}
+
+func newDartCBList() DartCBList {
+	return DartCBList{Filings: map[string][]FinFiling{}, Held: map[string][]string{}}
+}
+
 // addConvertibleBonds 는 목록 줄 중 상장 종목의 전환사채 발행결정을 종목별로 더함. 날짜는 접수일 rcept_dt
-// (접수번호 앞 8자리와 다를 수 있음 — 표본 066970).
-func addConvertibleBonds(m map[string][]FinFiling, rows []DartListRow) {
+// (접수번호 앞 8자리와 다를 수 있음 — 표본 066970). 이름이 dartCBPhrase 를 포함하지만 정확히 같지 않으면 보류로 더함
+// (닫히지 않은 대괄호 머리 · 꼬리 덧붙임 · 머리 없는 이름 모두 — 원문 이름에서 포함을 봄).
+func addConvertibleBonds(m DartCBList, rows []DartListRow) {
 	for _, r := range rows {
-		if r.StockCode == "" || !dartIsCBDecision(r.ReportName) {
+		if r.StockCode == "" {
 			continue
 		}
-		date := r.RceptDt[:4] + "-" + r.RceptDt[4:6] + "-" + r.RceptDt[6:]
-		m[r.StockCode] = append(m[r.StockCode], FinFiling{FilingID: r.RceptNo, Date: date})
+		switch {
+		case dartIsCBDecision(r.ReportName):
+			date := r.RceptDt[:4] + "-" + r.RceptDt[4:6] + "-" + r.RceptDt[6:]
+			m.Filings[r.StockCode] = append(m.Filings[r.StockCode], FinFiling{FilingID: r.RceptNo, Date: date})
+		case strings.Contains(r.ReportName, dartCBPhrase):
+			m.Held[r.StockCode] = append(m.Held[r.StockCode], r.RceptNo)
+		}
 	}
 }
 
 // dartConvertibleBonds 는 기간(YYYYMMDD, 양 끝 포함)의 주요사항보고 목록을 끝 쪽까지 읽어 전환사채 발행결정을 종목별로 돌려줌.
 // 한 쪽이라도 실패(상한 · 걸쇠 · 오류)하거나 총건수 · 총쪽수가 쪽 사이에 바뀌면 전체를 오류로 둠 —
 // 부분 목록으로 「공시 없음」을 만들지 않음(FinInput.ConvertibleBondChecked 는 오류가 없을 때만 true).
-func (c *discClient) dartConvertibleBonds(ctx context.Context, bgn, end string) (map[string][]FinFiling, error) {
+func (c *discClient) dartConvertibleBonds(ctx context.Context, bgn, end string) (DartCBList, error) {
 	const path = "/api/list.json"
 	for _, d := range []string{bgn, end} {
 		if _, err := time.Parse("20060102", d); err != nil || !dartDateShape.MatchString(d) {
-			return nil, errors.New("a233: opendart list date shape")
+			return DartCBList{}, errors.New("a233: opendart list date shape")
 		}
 	}
-	out := map[string][]FinFiling{}
+	out := newDartCBList()
 	var first DartListPage
 	for page := 1; ; page++ {
 		q := url.Values{"bgn_de": {bgn}, "end_de": {end}, "pblntf_ty": {"B"}, "page_no": {strconv.Itoa(page)}, "page_count": {strconv.Itoa(dartListPageCount)}}
 		body, err := c.dartJSONBody(ctx, path, q)
 		if err != nil {
-			return nil, err
+			return DartCBList{}, err
 		}
 		p, err := parseDartListPage(body, page)
 		if err != nil {
-			return nil, discSchema(&c.dart, dartHost+path, err)
+			return DartCBList{}, discSchema(&c.dart, dartHost+path, err)
 		}
 		if page == 1 {
 			first = p
 		} else if p.TotalPage != first.TotalPage || p.TotalCount != first.TotalCount {
-			return nil, discFail(&c.dart, dartHost+path, discReasonSchema, "list: totals moved between pages")
+			return DartCBList{}, discFail(&c.dart, dartHost+path, discReasonSchema, "list: totals moved between pages")
 		}
 		addConvertibleBonds(out, p.Rows)
 		if page >= p.TotalPage {

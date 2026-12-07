@@ -309,11 +309,16 @@ func (c *discClient) edgarForm4Input(ctx context.Context, symbol string, cik int
 
 // EdgarFacts 는 companyfacts 하나에서 만든 정기보고서들과 직전 회계연도 주당 배당임.
 type EdgarFacts struct {
-	Reports   []DiscReport `json:"reports"`
-	DPS       *ValFact     `json:"dps,omitempty"`
-	DPSReason string       `json:"dps_reason,omitempty"`
-	Notes     []string     `json:"notes,omitempty"` // 버린 접수번호와 이유
+	Reports []DiscReport `json:"reports"`
+	DiscDPS
+	Notes []string `json:"notes,omitempty"` // 버린 접수번호와 이유
 }
+
+// US 주당 배당 결측 사유(D10 44).
+const (
+	edgarDPSAbsentWithHistory = "dps_absent_with_history" // 최근 10-K 에 값이 없지만 최근 3개 회계연도 10-K 안에 배당 값이 있음
+	edgarDPSHistoryShort      = "dps_history_short"       // 연속 3개 회계연도 10-K 가 없음 — 무배당을 증명 못 함(Manager 해석)
+)
 
 // US 개념 표(us-gaap, 단위 USD). 지배주주 순이익 = NetIncomeLoss, 지배주주 자본 = StockholdersEquity.
 // 자본총계 · 납입자본 · 유동자산 · 재고 · 유동부채는 표에 없음(not_mapped — 보고 대상).
@@ -531,18 +536,40 @@ func parseEdgarFacts(body []byte, cik int, asOf, observedAt string) (EdgarFacts,
 		return kindOrder[x.Report.Kind] - kindOrder[y.Report.Kind]
 	})
 
-	switch {
-	case latestFY == "":
-		out.DPSReason = "dps_no_annual_report"
-	default:
-		a := accns[latestFY]
-		if v, reason := edgarPick(byConcept[edgarDPSConcept], latestFY, *a, true); reason != "" {
-			out.DPSReason = "dps_" + reason
-		} else {
-			out.DPS = &ValFact{Name: "dps", Value: v, Unit: "USD", FilingID: latestFY, Period: a.end, ObservedAt: observedAt}
-		}
-	}
+	out.DiscDPS = edgarDPS(byConcept[edgarDPSConcept], accns, byKey, latestFY, observedAt)
 	return out, nil
+}
+
+// edgarDPS 는 판정일까지 가장 늦게 접수된 10-K 의 주당 배당임(D10 44). 그 10-K 에 값이 있으면 그 값,
+// 배당 개념 자체가 없으면(concept_absent) 회계연도 fy · fy−1 · fy−2 의 10-K(각각 한 접수번호)를 보고
+// 셋 어디에도 배당 사실이 없을 때만 0(no_dividend_3y), 하나라도 있으면 결측, 세 해 중 빈 해가 있으면 결측.
+// 배당 사실은 그 접수번호의 모든 기간을 셈(최근 10-K 의 비교 기간 값도 이력임).
+func edgarDPS(dps []edgarRawFact, accns map[string]*edgarAccn, byKey map[string][]string, latestFY, observedAt string) DiscDPS {
+	if latestFY == "" {
+		return dpsMissing("dps_no_annual_report")
+	}
+	a := accns[latestFY]
+	f := ValFact{Name: "dps", Unit: "USD", FilingID: latestFY, Period: a.end, ObservedAt: observedAt}
+	v, reason := edgarPick(dps, latestFY, *a, true)
+	if reason == "" {
+		f.Value = v
+		return dpsReported(f)
+	}
+	if reason != "concept_absent" {
+		return dpsMissing("dps_" + reason)
+	}
+	var three []string
+	for y := a.fy; y > a.fy-3; y-- {
+		ks := byKey[fmt.Sprintf("%d %s", y, ValKindFY)]
+		if len(ks) != 1 {
+			return dpsMissing(edgarDPSHistoryShort)
+		}
+		three = append(three, ks[0])
+	}
+	if slices.ContainsFunc(dps, func(x edgarRawFact) bool { return slices.Contains(three, x.Accn) }) {
+		return dpsMissing(edgarDPSAbsentWithHistory)
+	}
+	return dpsNoDividend3y(f)
 }
 
 func (c *discClient) edgarCompanyFacts(ctx context.Context, cik int, asOf, observedAt string) (EdgarFacts, error) {

@@ -188,3 +188,65 @@ post-control rc=0
 source sha256 unchanged 42d4a0aa29ab16d6
 total 41 caught 41
 harness rc=0
+
+## 6회차(사람 결정 D10 43~46 구현 뒤 — M42~M55 추가. 작업 A(1분기 · 반기 실호출 표본)와 B1(11013 · 11012 해석)은 이 판에 없음)
+control rc=0 fails=[]
+M01 OpenDART 본문 status 판정 무력화(HTTP 200 오류를 성공으로) | TestDiscDartBodyStatusLatch | CAUGHT | TestDartCorpCodesErrorBodyIsStatusNotZip,TestDiscDartBodyStatusLatch
+M02 013 도 걸쇠(조회 없음과 인증 · 한도 구분 삭제) | TestDiscDartBodyStatusLatch | CAUGHT | TestDiscDartBodyStatusLatch
+M03 sj_div 거름 삭제(account_id 만으로 찾음) | TestDartFinancials* | CAUGHT | TestDartFinancialsFiltersBySjDiv,TestDartFinancialsKBUsesCISAndRecordsMissing,TestDartFinancialsSamsungFY
+M04 IS 우선 삭제(늘 CIS) | TestDartFinancialsFiltersBySjDiv | CAUGHT | TestDartFinancialsDuplicateAndAliasRules,TestDartFinancialsFiltersBySjDiv,TestDartFinancialsSamsungFY,TestDartFinancialsSamsungQ3IsCumulative
+M05 중복 account_id 를 결측 대신 첫 값 | TestDartFinancialsDuplicateAndAliasRules | CAUGHT | TestDartFinancialsDuplicateAndAliasRules
+M06 영업이익 두 ID 충돌을 첫 값으로 | TestDartFinancialsDuplicateAndAliasRules | CAUGHT | TestDartFinancialsDuplicateAndAliasRules
+M07 3분기 손익을 누적 대신 3분기 단독 | TestDartFinancialsSamsungQ3IsCumulative | CAUGHT | TestDartFinancialsSamsungQ3IsCumulative
+M08 금액 모양 검사 완화(쉼표 · 소수 허용) | TestDartFinancialsAmountShapes | CAUGHT | TestDartFinancialsAmountShapes
+M09 쉼표 숫자 모양 완화 | TestDartDPSRows | CAUGHT | TestDartDPSRows,TestDartDPSThreeYearRule
+M10 쉼표를 떼지 않음 | TestDartDPSSamsung | CAUGHT | TestDartDPSSamsung,TestDartDPSThreeYearRule,TestDartFinancialsFeedExistingValuation,TestDartSharesSamsung,TestDartValSharesSubstitution
+M11 배당 "-" 를 0 으로 | TestDartDPSRows | CAUGHT | TestDartDPSRows,TestDartDPSThreeYearRule
+M12 전환사채 정확 일치 → 부분 일치 | TestDartIsCBDecisionExact | CAUGHT | TestDartCBHeldWhenContainsButNotExact,TestDartConvertibleBondsReturnsHeld,TestDartIsCBDecisionExact,TestDartListPageConvertibleBonds
+M13 대괄호 머리를 하나만 뗌 | TestDartIsCBDecisionExact | CAUGHT | TestDartIsCBDecisionExact
+M14 대괄호 머리를 떼지 않음 | TestDartIsCBDecisionExact | CAUGHT(timeout) | 
+M15 전환사채 날짜를 접수번호 앞자리로 | TestDartListPageConvertibleBonds | CAUGHT | TestDartListPageConvertibleBonds
+M16 쪽 사이 총건수 변동 허용 | TestDartConvertibleBondsPaging | CAUGHT | TestDartConvertibleBondsPaging
+M17 corpCode 종목코드 중복 허용(뒤 값) | TestDartCorpCodesSchema | CAUGHT | TestDartCorpCodesSchema
+M18 Form 4 불리언 1 표기 무시 | TestEdgarParseForm4 | CAUGHT | TestEdgarParseForm4
+M19 Form 4 불리언 0 표기 무시(오류) | TestEdgarParseForm4 | CAUGHT | TestEdgarParseForm4
+M20 Form 4 불리언 요소 없음을 true 로 | TestEdgarParseForm4 | CAUGHT | TestEdgarParseForm4
+M21 Form 4 불리언 처음 보는 표기를 false 로 | TestEdgarParseForm4Schema | CAUGHT | TestEdgarParseForm4Schema
+M22 Form 4 임원 · 이사 칸 뒤바꿈 | TestEdgarParseForm4 | CAUGHT | TestEdgarParseForm4
+M23 Form 4 한 건 실패를 건너뜀(부분 목록) | TestEdgarForm4Input | CAUGHT | TestEdgarForm4Input
+M24 submissions 덮개 검사 삭제 | TestEdgarForm4Input | CAUGHT | TestDiscSecretsNeverLeakOnAnyPath,TestEdgarForm4Input
+M25 companyfacts 누적 대신 가장 늦은 start | TestEdgarFactsAAPL | CAUGHT | TestEdgarFactsAAPL,TestEdgarFactsFeedExistingScore
+M26 companyfacts 판정일 뒤 접수분 사용 | TestEdgarFactsAAPL | CAUGHT | TestEdgarFactsAAPL,TestEdgarFactsFiledOnAsOfIncluded
+M27 실적 8-K 부분 일치 | TestEdgarEarnings8K | CAUGHT | TestEdgarEarnings8K
+M28 호출 상한 하나 넘김(>=  → >) | TestDiscCallCapIsExactPerGroup | CAUGHT | TestDartConvertibleBondsPaging,TestDiscCallCapIsExactPerGroup,TestDiscFailedCallsCountTowardCap
+M29 OpenDART 걸쇠가 EDGAR 도 멈춤 | TestDiscHTTPAuthAndLimitLatchOnlyTheirGroup|TestDiscDartBodyStatusLatch | CAUGHT | TestDiscDartBodyStatusLatch
+M30 키 모양 검사 완화(39~41자) | TestSecretsDartKeyRejectedShapesLeakNothing | CAUGHT | TestSecretsDartKeyRejectedShapesLeakNothing
+M31 이름=값 줄 전체를 키로 | TestSecretsDartKeyAcceptedShapes | CAUGHT | TestSecretsDartKeyAcceptedShapes
+M32 전송 오류 원문(URL · UA)을 감쌈 | TestDiscSecretsNeverLeakOnAnyPath | CAUGHT | TestDiscSecretsNeverLeakOnAnyPath
+M33 타임아웃 오류 원문을 감쌈 | TestDiscSecretsNeverLeakOnAnyPath | CAUGHT | TestDiscSecretsNeverLeakOnAnyPath
+M34 오류 endpoint 에 질의 문자열(키) 실음 | TestDiscSecretsNeverLeakOnAnyPath | CAUGHT | TestDiscSecretsNeverLeakOnAnyPath
+M35 해석기 오류에 본문 값 실음 | TestDiscSecretsNeverLeakOnAnyPath | CAUGHT | TestDiscSecretsNeverLeakOnAnyPath
+M36 EDGAR 오류에 본문 값 실음(티커) | TestDiscSecretsNeverLeakOnAnyPath | CAUGHT | TestDiscSecretsNeverLeakOnAnyPath
+M37 EDGAR 오류에 응답 JSON 키 실음(리뷰 지적 경로) | TestDiscSecretsNeverLeakOnAnyPath | CAUGHT | TestDiscSecretsNeverLeakOnAnyPath
+M38 (h12) 실패한 전송은 상한을 안 씀(calls++ 를 Do 성공 뒤로) | TestDiscFailedCallsCountTowardCap | CAUGHT | TestDiscFailedCallsCountTowardCap
+M39 (h14) status 필드 없는 JSON 을 통과 | TestDartJSONBodyRequiresStatusField | CAUGHT | TestDartJSONBodyRequiresStatusField
+M40 (e4) Form 4 창 시작을 하루 앞당김(−29 → −30) | TestEdgarForm4WindowEdge | CAUGHT | TestEdgarForm4WindowEdge
+M41 (e7) 흐름 기간 허용 폭 ±7 → ±40 | TestEdgarFlowDurationTolerance | CAUGHT | TestEdgarFlowDurationTolerance
+M42 (43) 주식수 대체 표시 누락(발행으로 대체해도 outstanding) | TestDartValSharesSubstitution | CAUGHT | TestDartValSharesSubstitution
+M43 (43) 대체 없이 결측(유통 없으면 바로 결측) | TestDartValSharesSubstitution | CAUGHT | TestDartValSharesSubstitution
+M44 (43) 둘 다 없으면 0 | TestDartValSharesSubstitution | CAUGHT | TestDartValSharesSubstitution
+M45 (44 KR) 세 칸 중 당기만 보고 0 | TestDartDPSThreeYearRule | CAUGHT | TestDartDPSRows,TestDartDPSThreeYearRule
+M46 (44 KR) 전전기 이력 무시하고 0 | TestDartDPSThreeYearRule | CAUGHT | TestDartDPSThreeYearRule
+M47 (44 US) 이력 있는데 0 | TestEdgarDPSThreeYearRule | CAUGHT | TestEdgarDPSThreeYearRule
+M48 (44 US) 3년 대신 최근 1년만 보고 0 | TestEdgarDPSThreeYearRule | CAUGHT | TestEdgarDPSThreeYearRule
+M49 (44) 근거 없는 0 | TestDartDPSThreeYearRule|TestEdgarDPSThreeYearRule | CAUGHT | TestDartDPSThreeYearRule,TestEdgarDPSThreeYearRule
+M50 (44 US) 값 결함(기간 등)도 이력 판정으로 넘김 | TestEdgarDPSThreeYearRule | CAUGHT | TestEdgarDPSThreeYearRule
+M51 (45) CB 포함 · 다름을 통과(무시) | TestDartCBHeldWhenContainsButNotExact | CAUGHT | TestDartCBHeldWhenContainsButNotExact,TestDartConvertibleBondsReturnsHeld
+M52 (45) CB 포함 · 다름을 발행으로 | TestDartCBHeldWhenContainsButNotExact | CAUGHT | TestDartCBHeldWhenContainsButNotExact,TestDartConvertibleBondsReturnsHeld
+M53 (46) US 판정일을 ET 대신 KST 날짜로 | TestDisclosureAsOfDate | CAUGHT | TestDisclosureAsOfDate
+M54 (46) companyfacts 당일 접수 제외 | TestEdgarFactsFiledOnAsOfIncluded | CAUGHT | TestEdgarFactsFiledOnAsOfIncluded
+M55 (46) Form 4 당일 접수 제외 | TestEdgarForm4FiledOnAsOfIncluded | CAUGHT | TestEdgarForm4FiledOnAsOfIncluded
+post-control rc=0
+source sha256 unchanged bd6949a663640cd4
+total 55 caught 55
+harness rc=0

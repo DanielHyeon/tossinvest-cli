@@ -94,8 +94,7 @@ func TestDiscSecretsNeverLeakOnAnyPath(t *testing.T) {
 			return c.dartFinancials(ctx, "00126380", 2026, dartReprtH1, testObservedAt)
 		}},
 		{"dart_dps_echo", map[string]discFakeRoute{dartHost + "/api/alotMatter.json": {body: []byte(`{"status":"000","list":[{"rcept_no":"20260310002820","corp_code":"00126380","se":"주당 현금배당금(원)","stock_knd":"보통주","thstrm":"` + fakeDartKey + `","stlm_dt":"2025-12-31"}]}`)}}, func(c *discClient) (any, error) {
-			v, _, err := c.dartDPS(ctx, "00126380", 2025, testObservedAt)
-			return v, err
+			return c.dartDPS(ctx, "00126380", 2025, testObservedAt)
 		}},
 		{"dart_list_echo", map[string]discFakeRoute{dartHost + "/api/list.json": {body: echoKey}}, func(c *discClient) (any, error) { return c.dartConvertibleBonds(ctx, "20261123", "20261207") }},
 		{"edgar_403", map[string]discFakeRoute{pathEdgarTicker: {status: 403, body: echoContact}}, tickers},
