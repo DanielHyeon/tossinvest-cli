@@ -1,0 +1,9 @@
+# a233 3.10 로트 2b — 비밀 비노출 안전 시험(disclosure_safety_test.go) 첫 실행(2026-12-07)
+# 명령: rtk proxy go test -count=1 -run TestDiscSecretsNeverLeakOnAnyPath -v ./tools/a233-lane-paper-compare/
+# 판정: RED 관측 안 됨 — 지키는 코드(전송 오류를 감싸지 않음 · 해석기 오류에 값 없음)가 전송 · 해석기 덩어리에서 먼저 들어갔음.
+# 이 시험이 무는지는 변이로 잼(감싸기 변이 · 값 싣기 변이 — 변이 표, 같은 change 의 완료 보고).
+
+=== RUN   TestDiscSecretsNeverLeakOnAnyPath
+--- PASS: TestDiscSecretsNeverLeakOnAnyPath (0.01s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.017s

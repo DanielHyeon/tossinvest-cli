@@ -1,0 +1,17 @@
+# RED 로트 2b 전송 계층 — disclosure_http_test.go 만 있고 disclosure_http.go 없음 (2026-12-07T08:20:46+09:00)
+$ rtk proxy go test -count=1 ./tools/a233-lane-paper-compare/
+# github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare [github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare.test]
+tools/a233-lane-paper-compare/disclosure_http_test.go:96:75: undefined: discClient
+tools/a233-lane-paper-compare/disclosure_http_test.go:98:12: undefined: newDiscClient
+tools/a233-lane-paper-compare/disclosure_http_test.go:118:10: undefined: discError
+tools/a233-lane-paper-compare/disclosure_http_test.go:126:20: undefined: dartHost
+tools/a233-lane-paper-compare/disclosure_http_test.go:127:20: undefined: edgarWWWHost
+tools/a233-lane-paper-compare/disclosure_http_test.go:147:45: undefined: dartHost
+tools/a233-lane-paper-compare/disclosure_http_test.go:150:45: undefined: edgarWWWHost
+tools/a233-lane-paper-compare/disclosure_http_test.go:159:52: undefined: edgarWWWHost
+tools/a233-lane-paper-compare/disclosure_http_test.go:176:35: undefined: discReasonRedirect
+tools/a233-lane-paper-compare/disclosure_http_test.go:177:39: undefined: discReasonRedirect
+tools/a233-lane-paper-compare/disclosure_http_test.go:177:39: too many errors
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare [build failed]
+FAIL
+rc=1

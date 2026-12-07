@@ -1,0 +1,632 @@
+package main
+
+// opendart.go 는 OpenDART 응답 해석기와 가져오기임(design D2 · D3 · D6, tasks 3.10 의 OpenDART 부분).
+// 근거 모양은 표본 실측(2026-12-07, analysis/measurements/disclosure-samples-2026-12-07.md · testdata/disclosure/dart-*)뿐임.
+// 표본에 없는 모양(반기 · 1분기 보고서, 표기 밖 숫자, 처음 보는 필드 값)은 추측으로 풀지 않고 오류(확인 불가)로 둠.
+// 오류 문구에는 필드 이름 · 행 번호만 싣고 본문 값은 싣지 않음.
+
+import (
+	"archive/zip"
+	"bytes"
+	"context"
+	"encoding/json"
+	"encoding/xml"
+	"errors"
+	"fmt"
+	"io"
+	"net/url"
+	"regexp"
+	"slices"
+	"strconv"
+	"strings"
+	"time"
+)
+
+// 정기보고서 코드. 표본에 있는 모양은 사업보고서(11011)와 3분기보고서(11014)뿐임.
+const (
+	dartReprtFY = "11011"
+	dartReprtH1 = "11012" // 반기 — 표본에 없음
+	dartReprtQ1 = "11013" // 1분기 — 표본에 없음
+	dartReprtQ3 = "11014"
+)
+
+var (
+	dartCorpCodeShape  = regexp.MustCompile(`^[0-9]{8}$`)
+	dartStockCodeShape = regexp.MustCompile(`^[0-9A-Z]{6}$`) // 전체 corpCode 표본: 숫자 6자리 3,945 · 영숫자 6자리 79
+	dartRceptNoShape   = regexp.MustCompile(`^[0-9]{14}$`)
+	dartDateShape      = regexp.MustCompile(`^[0-9]{8}$`)
+	dartAmountShape    = regexp.MustCompile(`^-?[0-9]+$`)               // fnlttSinglAcntAll 금액: 부호 있는 정수, 쉼표 없음
+	dartGroupedShape   = regexp.MustCompile(`^[0-9]{1,3}(,[0-9]{3})*$`) // alotMatter · stockTotqySttus 숫자: 세 자리 쉼표
+	dartStlmDtShape    = regexp.MustCompile(`^[0-9]{4}-[0-9]{2}-[0-9]{2}$`)
+)
+
+// dartCorpCodeMaxXML 은 corpCode zip 안 XML 의 풀린 크기 상한임(표본 30,433,188 B).
+const dartCorpCodeMaxXML = 128 << 20
+
+// ---- corpCode ----
+
+// parseDartCorpCodes 는 corpCode.xml zip 을 종목코드 → 고유번호 표로 풂. 상장 종목(종목코드 있음)만 담음.
+// 멤버는 CORPCODE.xml 하나여야 하고, 종목코드가 겹치면 고르지 않고 응답 전체를 오류로 둠(표본 전체에 겹침 0).
+func parseDartCorpCodes(body []byte) (map[string]string, error) {
+	zr, err := zip.NewReader(bytes.NewReader(body), int64(len(body)))
+	if err != nil {
+		return nil, errors.New("corpCode: not a zip")
+	}
+	if len(zr.File) != 1 || zr.File[0].Name != "CORPCODE.xml" {
+		return nil, errors.New("corpCode: want exactly one member CORPCODE.xml")
+	}
+	rc, err := zr.File[0].Open()
+	if err != nil {
+		return nil, errors.New("corpCode: member not readable")
+	}
+	defer rc.Close()
+	raw, err := io.ReadAll(io.LimitReader(rc, dartCorpCodeMaxXML+1))
+	if err != nil || len(raw) > dartCorpCodeMaxXML {
+		return nil, errors.New("corpCode: member not readable or too large")
+	}
+	var doc struct {
+		List []struct {
+			CorpCode  string `xml:"corp_code"`
+			StockCode string `xml:"stock_code"`
+		} `xml:"list"`
+	}
+	if err := xml.Unmarshal(raw, &doc); err != nil {
+		return nil, errors.New("corpCode: xml shape")
+	}
+	out := map[string]string{}
+	for i, l := range doc.List {
+		if !dartCorpCodeShape.MatchString(l.CorpCode) {
+			return nil, fmt.Errorf("corpCode: list %d corp_code shape", i)
+		}
+		stock := strings.TrimSpace(l.StockCode) // 비상장은 공백 한 칸(표본)
+		if stock == "" {
+			continue
+		}
+		if !dartStockCodeShape.MatchString(stock) {
+			return nil, fmt.Errorf("corpCode: list %d stock_code shape", i)
+		}
+		if _, dup := out[stock]; dup {
+			return nil, fmt.Errorf("corpCode: list %d stock_code repeated", i)
+		}
+		out[stock] = l.CorpCode
+	}
+	if len(out) == 0 {
+		return nil, errors.New("corpCode: no listed company")
+	}
+	return out, nil
+}
+
+// dartCorpCodes 는 corpCode.xml 을 읽음. 성공 본문은 zip(PK), 오류 본문은 HTTP 200 + XML <result><status>(표본 dart-00).
+func (c *discClient) dartCorpCodes(ctx context.Context) (map[string]string, error) {
+	const path = "/api/corpCode.xml"
+	endpoint := dartHost + path
+	body, err := c.get(ctx, &c.dart, dartHost, path, nil)
+	if err != nil {
+		return nil, err
+	}
+	if !bytes.HasPrefix(body, []byte("PK")) {
+		var res struct {
+			Status *string `xml:"status"`
+		}
+		if xml.Unmarshal(body, &res) != nil || res.Status == nil {
+			return nil, discFail(&c.dart, endpoint, discReasonSchema, "neither zip nor status xml")
+		}
+		if err := c.dartStatus(endpoint, *res.Status); err != nil {
+			return nil, err
+		}
+		return nil, discFail(&c.dart, endpoint, discReasonSchema, "status ok without zip")
+	}
+	m, err := parseDartCorpCodes(body)
+	if err != nil {
+		return nil, discSchema(&c.dart, endpoint, err)
+	}
+	return m, nil
+}
+
+// ---- 기업개황 ----
+
+// DartCompany 는 기업개황에서 쓰는 값임. IndustryCode 는 원문 그대로(빈 값이면 빈 값 — 업종을 추측하지 않음, design D6).
+type DartCompany struct {
+	CorpCode     string `json:"corp_code"`
+	StockCode    string `json:"stock_code"`
+	IndustryCode string `json:"industry_code"`
+}
+
+func parseDartCompany(body []byte, corp string) (DartCompany, error) {
+	var d struct {
+		CorpCode   *string `json:"corp_code"`
+		StockCode  *string `json:"stock_code"`
+		IndutyCode *string `json:"induty_code"`
+	}
+	if json.Unmarshal(body, &d) != nil || d.CorpCode == nil || d.StockCode == nil || d.IndutyCode == nil {
+		return DartCompany{}, errors.New("company: json shape")
+	}
+	if *d.CorpCode != corp {
+		return DartCompany{}, errors.New("company: corp_code differs from request")
+	}
+	return DartCompany{CorpCode: *d.CorpCode, StockCode: *d.StockCode, IndustryCode: *d.IndutyCode}, nil
+}
+
+func (c *discClient) dartCompany(ctx context.Context, corp string) (DartCompany, error) {
+	const path = "/api/company.json"
+	if !dartCorpCodeShape.MatchString(corp) {
+		return DartCompany{}, errors.New("a233: opendart corp code shape")
+	}
+	body, err := c.dartJSONBody(ctx, path, url.Values{"corp_code": {corp}})
+	if err != nil {
+		return DartCompany{}, err
+	}
+	co, err := parseDartCompany(body, corp)
+	if err != nil {
+		return DartCompany{}, discSchema(&c.dart, dartHost+path, err)
+	}
+	return co, nil
+}
+
+// ---- 단일회사 전체 재무제표(fnlttSinglAcntAll, 연결 CFS) ----
+
+// DiscReport 는 정기보고서 하나의 정규화 값과 결측 사유(「항목: 사유」, 정렬)임.
+type DiscReport struct {
+	Report  ValReport `json:"report"`
+	Missing []string  `json:"missing,omitempty"`
+}
+
+// 결측 사유.
+const (
+	dartMissAbsent    = "account_absent"        // 그 재무제표에 그 account_id 가 없음
+	dartMissEmpty     = "amount_empty"          // 금액이 빈 문자열
+	dartMissDuplicate = "duplicate_account_id"  // 한 재무제표 안에 같은 account_id 가 둘 이상 — 고르지 않음
+	dartMissConflict  = "operating_id_conflict" // 영업이익 두 ID 의 값이 다름 — 고르지 않음
+)
+
+// dartAccount 는 ValReport 항목 하나와 그 account_id 들임. flow 면 손익계산서(IS, 없으면 CIS), 아니면 재무상태표(BS).
+// 영업이익만 ID 가 둘(삼성 dart_OperatingIncomeLoss · KB ifrs-full_ProfitLossFromOperatingActivities — 표본).
+type dartAccount struct {
+	name string
+	ids  []string
+	flow bool
+	set  func(*ValReport, *string)
+}
+
+var dartAccounts = []dartAccount{
+	{"revenue", []string{"ifrs-full_Revenue"}, true, func(r *ValReport, v *string) { r.Revenue = v }},
+	{"operating_income", []string{"dart_OperatingIncomeLoss", "ifrs-full_ProfitLossFromOperatingActivities"}, true, func(r *ValReport, v *string) { r.OperatingIncome = v }},
+	{"net_income_owners", []string{"ifrs-full_ProfitLossAttributableToOwnersOfParent"}, true, func(r *ValReport, v *string) { r.NetIncomeOwners = v }},
+	{"equity_owners", []string{"ifrs-full_EquityAttributableToOwnersOfParent"}, false, func(r *ValReport, v *string) { r.EquityOwners = v }},
+	{"total_equity", []string{"ifrs-full_Equity"}, false, func(r *ValReport, v *string) { r.TotalEquity = v }},
+	{"paid_in_capital", []string{"ifrs-full_IssuedCapital"}, false, func(r *ValReport, v *string) { r.PaidInCapital = v }},
+	{"total_liabilities", []string{"ifrs-full_Liabilities"}, false, func(r *ValReport, v *string) { r.TotalLiabilities = v }},
+	{"current_assets", []string{"ifrs-full_CurrentAssets"}, false, func(r *ValReport, v *string) { r.CurrentAssets = v }},
+	{"inventories", []string{"ifrs-full_Inventories"}, false, func(r *ValReport, v *string) { r.Inventories = v }},
+	{"current_liabilities", []string{"ifrs-full_CurrentLiabilities"}, false, func(r *ValReport, v *string) { r.CurrentLiabilities = v }},
+}
+
+type dartAcntRow struct {
+	RceptNo   string  `json:"rcept_no"`
+	ReprtCode string  `json:"reprt_code"`
+	BsnsYear  string  `json:"bsns_year"`
+	CorpCode  string  `json:"corp_code"`
+	SjDiv     string  `json:"sj_div"`
+	AccountID string  `json:"account_id"`
+	Currency  string  `json:"currency"`
+	Thstrm    *string `json:"thstrm_amount"`
+	ThstrmAdd *string `json:"thstrm_add_amount"` // 분기 · 반기 보고서 손익의 누적(표본 11014)
+}
+
+// dartAmount 는 행 하나의 쓸 금액을 고름. 사업보고서는 thstrm_amount, 3분기보고서 손익은 누적 thstrm_add_amount
+// (thstrm_amount 는 3분기 단독), 재무상태표는 기말 thstrm_amount.
+func dartAmount(row dartAcntRow, reprt string, flow bool) *string {
+	if reprt == dartReprtQ3 && flow {
+		return row.ThstrmAdd
+	}
+	return row.Thstrm
+}
+
+// parseDartFinancials 는 fnlttSinglAcntAll 응답 하나를 ValReport 로 풂. 행은 모두 요청한 회사 · 연도 · 보고서여야 하고
+// 접수번호 · 통화(KRW)가 서로 같아야 함. 값은 sj_div 로 먼저 거른 뒤 account_id 로 찾음(자본변동표 SCE 는 같은 ID 를 반복함).
+func parseDartFinancials(body []byte, corp string, year int, reprt, observedAt string) (DiscReport, error) {
+	kind := map[string]string{dartReprtFY: ValKindFY, dartReprtQ3: ValKindQ3}[reprt]
+	if kind == "" {
+		return DiscReport{}, fmt.Errorf("fnltt: report code %w", errUnmeasured)
+	}
+	var d struct {
+		List []dartAcntRow `json:"list"`
+	}
+	if json.Unmarshal(body, &d) != nil {
+		return DiscReport{}, errors.New("fnltt: json shape")
+	}
+	if len(d.List) == 0 {
+		return DiscReport{}, errors.New("fnltt: empty list")
+	}
+	first := d.List[0]
+	if !dartRceptNoShape.MatchString(first.RceptNo) {
+		return DiscReport{}, errors.New("fnltt: rcept_no shape")
+	}
+	if first.Currency != "KRW" {
+		return DiscReport{}, fmt.Errorf("fnltt: currency %w", errUnmeasured)
+	}
+	hasIS := false
+	for i, r := range d.List {
+		switch {
+		case r.ReprtCode != reprt:
+			return DiscReport{}, fmt.Errorf("fnltt: row %d reprt_code differs from request", i)
+		case r.BsnsYear != strconv.Itoa(year):
+			return DiscReport{}, fmt.Errorf("fnltt: row %d bsns_year differs from request", i)
+		case r.CorpCode != corp:
+			return DiscReport{}, fmt.Errorf("fnltt: row %d corp_code differs from request", i)
+		case r.RceptNo != first.RceptNo:
+			return DiscReport{}, fmt.Errorf("fnltt: row %d rcept_no differs", i)
+		case r.Currency != first.Currency:
+			return DiscReport{}, fmt.Errorf("fnltt: row %d currency differs", i)
+		}
+		hasIS = hasIS || r.SjDiv == "IS"
+	}
+	flowDiv := "CIS" // 손익계산서(IS)가 따로 있으면 IS, 없으면 포괄손익계산서(CIS) — KB 표본은 CIS 만
+	if hasIS {
+		flowDiv = "IS"
+	}
+
+	out := DiscReport{Report: ValReport{FiscalYear: year, Kind: kind, Currency: first.Currency, FilingID: first.RceptNo,
+		Period: fmt.Sprintf("%d %s", year, kind), ObservedAt: observedAt}}
+	for _, a := range dartAccounts {
+		div := "BS"
+		if a.flow {
+			div = flowDiv
+		}
+		// ID 마다 값 하나를 찾음. 중복은 다른 ID 에 값이 있어도 그 항목 전체를 결측으로 둠(고르지 않음).
+		var found []string
+		dup, empty := false, false
+		for _, id := range a.ids {
+			var hits []dartAcntRow
+			for _, r := range d.List {
+				if r.SjDiv == div && r.AccountID == id {
+					hits = append(hits, r)
+				}
+			}
+			if len(hits) == 0 {
+				continue
+			}
+			if len(hits) > 1 {
+				dup = true
+				continue
+			}
+			v := dartAmount(hits[0], reprt, a.flow)
+			if v == nil {
+				return DiscReport{}, fmt.Errorf("fnltt: %s amount field %w", a.name, errUnmeasured)
+			}
+			if *v == "" {
+				empty = true
+				continue
+			}
+			if !dartAmountShape.MatchString(*v) {
+				return DiscReport{}, fmt.Errorf("fnltt: %s amount shape", a.name)
+			}
+			found = append(found, *v)
+		}
+		switch {
+		case dup:
+			out.Missing = append(out.Missing, a.name+": "+dartMissDuplicate)
+		case len(found) == 0 && empty:
+			out.Missing = append(out.Missing, a.name+": "+dartMissEmpty)
+		case len(found) == 0:
+			out.Missing = append(out.Missing, a.name+": "+dartMissAbsent)
+		case slices.ContainsFunc(found, func(v string) bool { return v != found[0] }):
+			out.Missing = append(out.Missing, a.name+": "+dartMissConflict)
+		default:
+			v := found[0]
+			a.set(&out.Report, &v)
+		}
+	}
+	slices.Sort(out.Missing)
+	return out, nil
+}
+
+// dartFinancials 는 연결재무제표(fs_div=CFS — 표본과 같음)를 읽음. 반기 · 1분기 보고서는 표본에 없어 요청 전에 거절함.
+func (c *discClient) dartFinancials(ctx context.Context, corp string, year int, reprt, observedAt string) (DiscReport, error) {
+	const path = "/api/fnlttSinglAcntAll.json"
+	switch reprt {
+	case dartReprtFY, dartReprtQ3:
+	case dartReprtH1, dartReprtQ1:
+		return DiscReport{}, discFail(&c.dart, dartHost+path, discReasonUnmeasured, "report code "+reprt)
+	default:
+		return DiscReport{}, fmt.Errorf("a233: opendart report code %q unknown", reprt)
+	}
+	if !dartCorpCodeShape.MatchString(corp) || year < 2000 || year > 9999 {
+		return DiscReport{}, errors.New("a233: opendart corp code or year shape")
+	}
+	body, err := c.dartJSONBody(ctx, path, url.Values{"corp_code": {corp}, "bsns_year": {strconv.Itoa(year)}, "reprt_code": {reprt}, "fs_div": {"CFS"}})
+	if err != nil {
+		return DiscReport{}, err
+	}
+	r, err := parseDartFinancials(body, corp, year, reprt, observedAt)
+	if err != nil {
+		return DiscReport{}, discSchema(&c.dart, dartHost+path, err)
+	}
+	return r, nil
+}
+
+// ---- 배당(alotMatter) · 주식 총수(stockTotqySttus) ----
+
+// alotMatter 의 주당 현금배당금 결측 사유.
+const (
+	dartDPSBlank     = "dps_dash" // 값이 "-" — 무배당인지 미기재인지 표본으로 가를 수 없어 0 으로 보지 않음
+	dartDPSAbsent    = "dps_row_absent"
+	dartDPSDuplicate = "dps_row_duplicate"
+	dartDPSSe        = "주당 현금배당금(원)"
+	dartCommonStock  = "보통주"
+)
+
+type dartSeRow struct {
+	RceptNo  string `json:"rcept_no"`
+	CorpCode string `json:"corp_code"`
+	Se       string `json:"se"`
+	StockKnd string `json:"stock_knd"`
+	Thstrm   string `json:"thstrm"`
+	StlmDt   string `json:"stlm_dt"`
+}
+
+// dartGrouped 는 세 자리 쉼표 정수를 쉼표 없는 문자열로 바꿈. "-" 는 nil(결측), 그 밖 표기는 오류.
+func dartGrouped(field, v string) (*string, error) {
+	if v == "-" {
+		return nil, nil
+	}
+	if !dartGroupedShape.MatchString(v) {
+		return nil, fmt.Errorf("%s: number shape", field)
+	}
+	s := strings.ReplaceAll(v, ",", "")
+	return &s, nil
+}
+
+func dartSeRows(body []byte, corp, what string) ([]dartSeRow, error) {
+	var d struct {
+		List []dartSeRow `json:"list"`
+	}
+	if json.Unmarshal(body, &d) != nil {
+		return nil, fmt.Errorf("%s: json shape", what)
+	}
+	for i, r := range d.List {
+		if r.CorpCode != corp {
+			return nil, fmt.Errorf("%s: row %d corp_code differs from request", what, i)
+		}
+		if !dartRceptNoShape.MatchString(r.RceptNo) || r.RceptNo != d.List[0].RceptNo {
+			return nil, fmt.Errorf("%s: row %d rcept_no shape or differs", what, i)
+		}
+		if !dartStlmDtShape.MatchString(r.StlmDt) {
+			return nil, fmt.Errorf("%s: row %d stlm_dt shape", what, i)
+		}
+	}
+	return d.List, nil
+}
+
+// parseDartDPS 는 보통주 주당 현금배당금(당기)을 ValFact 로 풂. se 는 정확히 「주당 현금배당금(원)」만(부분 일치 없음).
+// 결측이면 (nil, 사유, nil). Period 는 결산일(stlm_dt) — 기간 이름표로만 쓰고 배당락일 · 기준일로 쓰지 않음.
+func parseDartDPS(body []byte, corp, observedAt string) (*ValFact, string, error) {
+	rows, err := dartSeRows(body, corp, "alotMatter")
+	if err != nil {
+		return nil, "", err
+	}
+	var hit []dartSeRow
+	for _, r := range rows {
+		if r.Se == dartDPSSe && r.StockKnd == dartCommonStock {
+			hit = append(hit, r)
+		}
+	}
+	switch len(hit) {
+	case 0:
+		return nil, dartDPSAbsent, nil
+	case 1:
+	default:
+		return nil, dartDPSDuplicate, nil
+	}
+	v, err := dartGrouped("alotMatter dps", hit[0].Thstrm)
+	if err != nil {
+		return nil, "", err
+	}
+	if v == nil {
+		return nil, dartDPSBlank, nil
+	}
+	return &ValFact{Name: "dps", Value: *v, Unit: "KRW", FilingID: hit[0].RceptNo, Period: hit[0].StlmDt, ObservedAt: observedAt}, "", nil
+}
+
+// DartShares 는 주식 총수 보통주 행의 발행 · 자기주식 · 유통 주식수임(nil = "-").
+// 어느 값을 적정가 주식수로 쓸지는 design 이 정하지 않음 — 원 값 셋을 그대로 둠(보고 대상).
+type DartShares struct {
+	Issued      *string `json:"issued,omitempty"`      // istc_totqy
+	Treasury    *string `json:"treasury,omitempty"`    // tesstk_co
+	Outstanding *string `json:"outstanding,omitempty"` // distb_stock_co
+	FilingID    string  `json:"filing_id"`
+	Period      string  `json:"period"`
+}
+
+func parseDartShares(body []byte, corp string) (DartShares, error) {
+	var d struct {
+		List []struct {
+			dartSeRow
+			Istc  string `json:"istc_totqy"`
+			Tes   string `json:"tesstk_co"`
+			Distb string `json:"distb_stock_co"`
+		} `json:"list"`
+	}
+	if _, err := dartSeRows(body, corp, "stockTotqySttus"); err != nil {
+		return DartShares{}, err
+	}
+	if json.Unmarshal(body, &d) != nil {
+		return DartShares{}, errors.New("stockTotqySttus: json shape")
+	}
+	var out *DartShares
+	for _, r := range d.List {
+		if r.Se != dartCommonStock {
+			continue
+		}
+		if out != nil {
+			return DartShares{}, errors.New("stockTotqySttus: common stock row repeated")
+		}
+		s := DartShares{FilingID: r.RceptNo, Period: r.StlmDt}
+		var err error
+		if s.Issued, err = dartGrouped("stockTotqySttus issued", r.Istc); err != nil {
+			return DartShares{}, err
+		}
+		if s.Treasury, err = dartGrouped("stockTotqySttus treasury", r.Tes); err != nil {
+			return DartShares{}, err
+		}
+		if s.Outstanding, err = dartGrouped("stockTotqySttus outstanding", r.Distb); err != nil {
+			return DartShares{}, err
+		}
+		out = &s
+	}
+	if out == nil {
+		return DartShares{}, errors.New("stockTotqySttus: common stock row absent")
+	}
+	return *out, nil
+}
+
+func (c *discClient) dartReportRows(ctx context.Context, path, corp string, year int) ([]byte, error) {
+	if !dartCorpCodeShape.MatchString(corp) || year < 2000 || year > 9999 {
+		return nil, errors.New("a233: opendart corp code or year shape")
+	}
+	return c.dartJSONBody(ctx, path, url.Values{"corp_code": {corp}, "bsns_year": {strconv.Itoa(year)}, "reprt_code": {dartReprtFY}})
+}
+
+// dartDPS 는 사업보고서의 배당 사항을 읽음(표본과 같은 reprt_code 11011).
+func (c *discClient) dartDPS(ctx context.Context, corp string, year int, observedAt string) (*ValFact, string, error) {
+	const path = "/api/alotMatter.json"
+	body, err := c.dartReportRows(ctx, path, corp, year)
+	if err != nil {
+		return nil, "", err
+	}
+	dps, reason, err := parseDartDPS(body, corp, observedAt)
+	if err != nil {
+		return nil, "", discSchema(&c.dart, dartHost+path, err)
+	}
+	return dps, reason, nil
+}
+
+// dartShares 는 사업보고서의 주식 총수를 읽음.
+func (c *discClient) dartShares(ctx context.Context, corp string, year int) (DartShares, error) {
+	const path = "/api/stockTotqySttus.json"
+	body, err := c.dartReportRows(ctx, path, corp, year)
+	if err != nil {
+		return DartShares{}, err
+	}
+	s, err := parseDartShares(body, corp)
+	if err != nil {
+		return DartShares{}, discSchema(&c.dart, dartHost+path, err)
+	}
+	return s, nil
+}
+
+// ---- 공시 목록(list.json, 주요사항보고 B) · 전환사채 발행결정 ----
+
+const (
+	dartListPageCount = 100 // 표본과 같은 쪽 크기
+	dartCBDecision    = "주요사항보고서(전환사채권발행결정)"
+)
+
+// DartListRow 는 공시 목록 한 줄임. StockCode 는 비상장이면 빈 값(표본 17/100).
+type DartListRow struct {
+	CorpCode   string
+	StockCode  string
+	ReportName string
+	RceptNo    string
+	RceptDt    string
+}
+
+// DartListPage 는 목록 한 쪽임.
+type DartListPage struct {
+	TotalPage  int
+	TotalCount int
+	Rows       []DartListRow
+}
+
+// parseDartListPage 는 목록 한 쪽을 풂. page_no 가 요청과 같고 page_count 가 100 이어야 함(쪽 번호 · 크기는 JSON 정수 — 표본).
+func parseDartListPage(body []byte, pageNo int) (DartListPage, error) {
+	var d struct {
+		PageNo     *int `json:"page_no"`
+		PageCount  *int `json:"page_count"`
+		TotalCount *int `json:"total_count"`
+		TotalPage  *int `json:"total_page"`
+		List       []struct {
+			CorpCode  string `json:"corp_code"`
+			StockCode string `json:"stock_code"`
+			ReportNm  string `json:"report_nm"`
+			RceptNo   string `json:"rcept_no"`
+			RceptDt   string `json:"rcept_dt"`
+		} `json:"list"`
+	}
+	if json.Unmarshal(body, &d) != nil || d.PageNo == nil || d.PageCount == nil || d.TotalCount == nil || d.TotalPage == nil {
+		return DartListPage{}, errors.New("list: json shape")
+	}
+	if *d.PageNo != pageNo || *d.PageCount != dartListPageCount || *d.TotalPage < 1 || *d.TotalCount < 0 || len(d.List) > dartListPageCount {
+		return DartListPage{}, errors.New("list: paging fields")
+	}
+	p := DartListPage{TotalPage: *d.TotalPage, TotalCount: *d.TotalCount}
+	for i, r := range d.List {
+		if !dartCorpCodeShape.MatchString(r.CorpCode) || !dartRceptNoShape.MatchString(r.RceptNo) || !dartDateShape.MatchString(r.RceptDt) {
+			return DartListPage{}, fmt.Errorf("list: row %d code or date shape", i)
+		}
+		if r.StockCode != "" && !dartStockCodeShape.MatchString(r.StockCode) {
+			return DartListPage{}, fmt.Errorf("list: row %d stock_code shape", i)
+		}
+		p.Rows = append(p.Rows, DartListRow{CorpCode: r.CorpCode, StockCode: r.StockCode, ReportName: r.ReportNm, RceptNo: r.RceptNo, RceptDt: r.RceptDt})
+	}
+	return p, nil
+}
+
+// dartIsCBDecision 은 공시 이름이 전환사채권 발행결정인지 봄. 앞의 대괄호 머리([기재정정] · [첨부추가] 등)를 뗀 뒤 정확히 같아야 함
+// (자기전환사채 만기전취득 · 매도결정은 다른 공시 — 표본에 있음).
+func dartIsCBDecision(name string) bool {
+	for strings.HasPrefix(name, "[") {
+		end := strings.IndexByte(name, ']')
+		if end < 0 {
+			return false
+		}
+		name = name[end+1:]
+	}
+	return name == dartCBDecision
+}
+
+// addConvertibleBonds 는 목록 줄 중 상장 종목의 전환사채 발행결정을 종목별로 더함. 날짜는 접수일 rcept_dt
+// (접수번호 앞 8자리와 다를 수 있음 — 표본 066970).
+func addConvertibleBonds(m map[string][]FinFiling, rows []DartListRow) {
+	for _, r := range rows {
+		if r.StockCode == "" || !dartIsCBDecision(r.ReportName) {
+			continue
+		}
+		date := r.RceptDt[:4] + "-" + r.RceptDt[4:6] + "-" + r.RceptDt[6:]
+		m[r.StockCode] = append(m[r.StockCode], FinFiling{FilingID: r.RceptNo, Date: date})
+	}
+}
+
+// dartConvertibleBonds 는 기간(YYYYMMDD, 양 끝 포함)의 주요사항보고 목록을 끝 쪽까지 읽어 전환사채 발행결정을 종목별로 돌려줌.
+// 한 쪽이라도 실패(상한 · 걸쇠 · 오류)하거나 총건수 · 총쪽수가 쪽 사이에 바뀌면 전체를 오류로 둠 —
+// 부분 목록으로 「공시 없음」을 만들지 않음(FinInput.ConvertibleBondChecked 는 오류가 없을 때만 true).
+func (c *discClient) dartConvertibleBonds(ctx context.Context, bgn, end string) (map[string][]FinFiling, error) {
+	const path = "/api/list.json"
+	for _, d := range []string{bgn, end} {
+		if _, err := time.Parse("20060102", d); err != nil || !dartDateShape.MatchString(d) {
+			return nil, errors.New("a233: opendart list date shape")
+		}
+	}
+	out := map[string][]FinFiling{}
+	var first DartListPage
+	for page := 1; ; page++ {
+		q := url.Values{"bgn_de": {bgn}, "end_de": {end}, "pblntf_ty": {"B"}, "page_no": {strconv.Itoa(page)}, "page_count": {strconv.Itoa(dartListPageCount)}}
+		body, err := c.dartJSONBody(ctx, path, q)
+		if err != nil {
+			return nil, err
+		}
+		p, err := parseDartListPage(body, page)
+		if err != nil {
+			return nil, discSchema(&c.dart, dartHost+path, err)
+		}
+		if page == 1 {
+			first = p
+		} else if p.TotalPage != first.TotalPage || p.TotalCount != first.TotalCount {
+			return nil, discFail(&c.dart, dartHost+path, discReasonSchema, "list: totals moved between pages")
+		}
+		addConvertibleBonds(out, p.Rows)
+		if page >= p.TotalPage {
+			return out, nil
+		}
+	}
+}

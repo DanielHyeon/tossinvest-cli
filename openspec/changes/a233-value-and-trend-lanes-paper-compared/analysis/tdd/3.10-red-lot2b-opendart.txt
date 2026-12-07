@@ -1,0 +1,87 @@
+# a233 3.10 로트 2b — OpenDART 해석기 RED(2026-12-07, HEAD ca732fcd7 + 미커밋 로트 2b)
+# 명령: rtk proxy go test -count=1 -gcflags=-e ./tools/a233-lane-paper-compare/
+# 기대: opendart_test.go 가 부르는 해석기 · 가져오기 함수가 없어 컴파일 실패(전송 시험의 dartCompany · edgarTickers 도 같은 이유)
+
+# github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare [github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare.test]
+tools/a233-lane-paper-compare/disclosure_http_test.go:141:17: c.dartCompany undefined (type *discClient has no field or method dartCompany)
+tools/a233-lane-paper-compare/disclosure_http_test.go:144:17: c.edgarTickers undefined (type *discClient has no field or method edgarTickers)
+tools/a233-lane-paper-compare/disclosure_http_test.go:180:14: c.dartCompany undefined (type *discClient has no field or method dartCompany)
+tools/a233-lane-paper-compare/disclosure_http_test.go:195:14: c.dartCompany undefined (type *discClient has no field or method dartCompany)
+tools/a233-lane-paper-compare/disclosure_http_test.go:201:13: c.dartCompany undefined (type *discClient has no field or method dartCompany)
+tools/a233-lane-paper-compare/disclosure_http_test.go:215:18: c.dartCompany undefined (type *discClient has no field or method dartCompany)
+tools/a233-lane-paper-compare/disclosure_http_test.go:219:14: c.dartCompany undefined (type *discClient has no field or method dartCompany)
+tools/a233-lane-paper-compare/disclosure_http_test.go:223:17: c.edgarTickers undefined (type *discClient has no field or method edgarTickers)
+tools/a233-lane-paper-compare/disclosure_http_test.go:241:15: c.dartCompany undefined (type *discClient has no field or method dartCompany)
+tools/a233-lane-paper-compare/disclosure_http_test.go:245:14: c.dartCompany undefined (type *discClient has no field or method dartCompany)
+tools/a233-lane-paper-compare/disclosure_http_test.go:249:18: c.edgarTickers undefined (type *discClient has no field or method edgarTickers)
+tools/a233-lane-paper-compare/disclosure_http_test.go:261:4: c.edgarTickers undefined (type *discClient has no field or method edgarTickers)
+tools/a233-lane-paper-compare/disclosure_http_test.go:262:17: c.edgarTickers undefined (type *discClient has no field or method edgarTickers)
+tools/a233-lane-paper-compare/disclosure_http_test.go:265:17: c.dartCompany undefined (type *discClient has no field or method dartCompany)
+tools/a233-lane-paper-compare/disclosure_http_test.go:270:4: c.dartCompany undefined (type *discClient has no field or method dartCompany)
+tools/a233-lane-paper-compare/disclosure_http_test.go:272:17: c.dartCompany undefined (type *discClient has no field or method dartCompany)
+tools/a233-lane-paper-compare/disclosure_http_test.go:284:14: c.dartCorpCodes undefined (type *discClient has no field or method dartCorpCodes)
+tools/a233-lane-paper-compare/disclosure_http_test.go:289:17: c.dartCompany undefined (type *discClient has no field or method dartCompany)
+tools/a233-lane-paper-compare/disclosure_http_test.go:300:15: c.dartCompany undefined (type *discClient has no field or method dartCompany)
+tools/a233-lane-paper-compare/disclosure_http_test.go:321:18: c.edgarTickers undefined (type *discClient has no field or method edgarTickers)
+tools/a233-lane-paper-compare/disclosure_http_test.go:326:4: c.dartCompany undefined (type *discClient has no field or method dartCompany)
+tools/a233-lane-paper-compare/disclosure_http_test.go:327:4: c.dartCompany undefined (type *discClient has no field or method dartCompany)
+tools/a233-lane-paper-compare/disclosure_http_test.go:351:14: c.edgarTickers undefined (type *discClient has no field or method edgarTickers)
+tools/a233-lane-paper-compare/disclosure_http_test.go:356:17: c.edgarTickers undefined (type *discClient has no field or method edgarTickers)
+tools/a233-lane-paper-compare/opendart_test.go:63:12: undefined: parseDartCorpCodes
+tools/a233-lane-paper-compare/opendart_test.go:81:16: undefined: parseDartCorpCodes
+tools/a233-lane-paper-compare/opendart_test.go:92:14: c.dartCorpCodes undefined (type *discClient has no field or method dartCorpCodes)
+tools/a233-lane-paper-compare/opendart_test.go:100:18: c2.dartCorpCodes undefined (type *discClient has no field or method dartCorpCodes)
+tools/a233-lane-paper-compare/opendart_test.go:106:13: undefined: parseDartCompany
+tools/a233-lane-paper-compare/opendart_test.go:110:15: undefined: parseDartCompany
+tools/a233-lane-paper-compare/opendart_test.go:114:12: undefined: parseDartCompany
+tools/a233-lane-paper-compare/opendart_test.go:122:12: undefined: parseDartFinancials
+tools/a233-lane-paper-compare/opendart_test.go:122:107: undefined: dartReprtFY
+tools/a233-lane-paper-compare/opendart_test.go:147:12: undefined: parseDartFinancials
+tools/a233-lane-paper-compare/opendart_test.go:147:107: undefined: dartReprtQ3
+tools/a233-lane-paper-compare/opendart_test.go:166:12: undefined: parseDartFinancials
+tools/a233-lane-paper-compare/opendart_test.go:166:102: undefined: dartReprtFY
+tools/a233-lane-paper-compare/opendart_test.go:191:12: undefined: parseDartFinancials
+tools/a233-lane-paper-compare/opendart_test.go:191:56: undefined: dartReprtFY
+tools/a233-lane-paper-compare/opendart_test.go:214:12: undefined: parseDartFinancials
+tools/a233-lane-paper-compare/opendart_test.go:214:56: undefined: dartReprtFY
+tools/a233-lane-paper-compare/opendart_test.go:230:15: undefined: parseDartFinancials
+tools/a233-lane-paper-compare/opendart_test.go:230:59: undefined: dartReprtFY
+tools/a233-lane-paper-compare/opendart_test.go:237:12: undefined: parseDartFinancials
+tools/a233-lane-paper-compare/opendart_test.go:240:23: undefined: dartReprtFY
+tools/a233-lane-paper-compare/opendart_test.go:245:13: undefined: parseDartFinancials
+tools/a233-lane-paper-compare/opendart_test.go:245:165: undefined: dartReprtFY
+tools/a233-lane-paper-compare/opendart_test.go:263:16: undefined: parseDartFinancials
+tools/a233-lane-paper-compare/opendart_test.go:263:81: undefined: dartReprtFY
+tools/a233-lane-paper-compare/opendart_test.go:267:15: undefined: parseDartFinancials
+tools/a233-lane-paper-compare/opendart_test.go:267:71: undefined: dartReprtFY
+tools/a233-lane-paper-compare/opendart_test.go:277:15: c.dartFinancials undefined (type *discClient has no field or method dartFinancials)
+tools/a233-lane-paper-compare/opendart_test.go:282:17: c.dartFinancials undefined (type *discClient has no field or method dartFinancials)
+tools/a233-lane-paper-compare/opendart_test.go:293:13: undefined: parseDartFinancials
+tools/a233-lane-paper-compare/opendart_test.go:293:108: undefined: dartReprtFY
+tools/a233-lane-paper-compare/opendart_test.go:297:13: undefined: parseDartFinancials
+tools/a233-lane-paper-compare/opendart_test.go:297:108: undefined: dartReprtQ3
+tools/a233-lane-paper-compare/opendart_test.go:301:17: undefined: parseDartDPS
+tools/a233-lane-paper-compare/opendart_test.go:320:22: undefined: parseDartDPS
+tools/a233-lane-paper-compare/opendart_test.go:345:52: undefined: dartDPSBlank
+tools/a233-lane-paper-compare/opendart_test.go:346:56: undefined: dartDPSAbsent
+tools/a233-lane-paper-compare/opendart_test.go:347:102: undefined: dartDPSAbsent
+tools/a233-lane-paper-compare/opendart_test.go:348:87: undefined: dartDPSDuplicate
+tools/a233-lane-paper-compare/opendart_test.go:352:23: undefined: parseDartDPS
+tools/a233-lane-paper-compare/opendart_test.go:364:19: undefined: parseDartDPS
+tools/a233-lane-paper-compare/opendart_test.go:372:17: undefined: parseDartDPS
+tools/a233-lane-paper-compare/opendart_test.go:376:7: undefined: dividendCalendarFromDisclosure
+tools/a233-lane-paper-compare/opendart_test.go:377:17: undefined: DivCalStatusUnknown
+tools/a233-lane-paper-compare/opendart_test.go:377:52: undefined: DivCalReasonNoDate
+tools/a233-lane-paper-compare/opendart_test.go:387:10: undefined: dividendCalendarFromDisclosure
+tools/a233-lane-paper-compare/opendart_test.go:387:83: undefined: DivCalStatusUnknown
+tools/a233-lane-paper-compare/opendart_test.go:394:12: undefined: parseDartShares
+tools/a233-lane-paper-compare/opendart_test.go:418:13: undefined: dartIsCBDecision
+tools/a233-lane-paper-compare/opendart_test.go:426:12: undefined: parseDartListPage
+tools/a233-lane-paper-compare/opendart_test.go:434:2: undefined: addConvertibleBonds
+tools/a233-lane-paper-compare/opendart_test.go:464:16: c.dartConvertibleBonds undefined (type *discClient has no field or method dartConvertibleBonds)
+tools/a233-lane-paper-compare/opendart_test.go:477:17: c.dartConvertibleBonds undefined (type *discClient has no field or method dartConvertibleBonds)
+tools/a233-lane-paper-compare/opendart_test.go:484:17: c.dartConvertibleBonds undefined (type *discClient has no field or method dartConvertibleBonds)
+tools/a233-lane-paper-compare/opendart_test.go:487:17: c.dartConvertibleBonds undefined (type *discClient has no field or method dartConvertibleBonds)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare [build failed]
+FAIL
+rc=1

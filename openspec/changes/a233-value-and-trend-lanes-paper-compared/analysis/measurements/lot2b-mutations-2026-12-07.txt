@@ -1,0 +1,142 @@
+# a233 로트 2b 핵심 가드 변이(2026-12-07) — 하네스 analysis/harness/lot2b_mutations.py
+# 실행: python3 -I -u <하네스> /home/daniel/tossos-work/a233-lot2 (사본 tools/a233-lot2b-mut-<pid>, 끝나면 지움 · 원본 sha256 시작=끝 단언)
+# 판정: go test -count=1 -timeout 120s 가 FAIL 이면 CAUGHT, 시험 시간초과 panic 이면 CAUGHT(timeout), ok 면 SURVIVED
+
+## 1회차(첫 판, 하네스 subprocess 600s 에서 멈춤 — 변이 결과 없음, 사본은 finally 로 지워짐)
+원인 미확인(같은 변이 M01 을 손으로 돌리면 40s 안에 FAIL 2건). 2회차부터 go test -timeout 120s · subprocess 300s · 변이마다 즉시 출력.
+
+## 2회차(수리 전)
+control rc=0 fails=[]
+M01 OpenDART 본문 status 판정 무력화(HTTP 200 오류를 성공으로) | TestDiscDartBodyStatusLatch | CAUGHT | TestDartCorpCodesErrorBodyIsStatusNotZip,TestDiscDartBodyStatusLatch
+M02 013 도 걸쇠(조회 없음과 인증 · 한도 구분 삭제) | TestDiscDartBodyStatusLatch | CAUGHT | TestDiscDartBodyStatusLatch
+M03 sj_div 거름 삭제(account_id 만으로 찾음) | TestDartFinancials* | BUILD_FAIL | 
+M04 IS 우선 삭제(늘 CIS) | TestDartFinancialsFiltersBySjDiv | CAUGHT | TestDartFinancialsDuplicateAndAliasRules,TestDartFinancialsFiltersBySjDiv,TestDartFinancialsSamsungFY,TestDartFinancialsSamsungQ3IsCumulative
+M05 중복 account_id 를 결측 대신 첫 값 | TestDartFinancialsDuplicateAndAliasRules | CAUGHT | TestDartFinancialsDuplicateAndAliasRules
+M06 영업이익 두 ID 충돌을 첫 값으로 | TestDartFinancialsDuplicateAndAliasRules | CAUGHT | TestDartFinancialsDuplicateAndAliasRules
+M07 3분기 손익을 누적 대신 3분기 단독 | TestDartFinancialsSamsungQ3IsCumulative | CAUGHT | TestDartFinancialsSamsungQ3IsCumulative
+M08 금액 모양 검사 완화(쉼표 · 소수 허용) | TestDartFinancialsAmountShapes | CAUGHT | TestDartFinancialsAmountShapes
+M09 쉼표 숫자 모양 완화 | TestDartDPSRows | CAUGHT | TestDartDPSRows
+M10 쉼표를 떼지 않음 | TestDartDPSSamsung | CAUGHT | TestDartDPSSamsung,TestDartFinancialsFeedExistingValuation,TestDartSharesSamsung
+M11 배당 "-" 를 0 으로 | TestDartDPSRows | CAUGHT | TestDartDPSRows
+M12 전환사채 정확 일치 → 부분 일치 | TestDartIsCBDecisionExact | CAUGHT | TestDartIsCBDecisionExact,TestDartListPageConvertibleBonds
+M13 대괄호 머리를 하나만 뗌 | TestDartIsCBDecisionExact | CAUGHT | TestDartIsCBDecisionExact
+M14 대괄호 머리를 떼지 않음 | TestDartIsCBDecisionExact | CAUGHT(timeout) | 
+M15 전환사채 날짜를 접수번호 앞자리로 | TestDartListPageConvertibleBonds | CAUGHT | TestDartListPageConvertibleBonds
+M16 쪽 사이 총건수 변동 허용 | TestDartConvertibleBondsPaging | BUILD_FAIL | 
+M17 corpCode 종목코드 중복 허용(뒤 값) | TestDartCorpCodesSchema | CAUGHT | TestDartCorpCodesSchema
+M18 Form 4 불리언 1 표기 무시 | TestEdgarParseForm4 | CAUGHT | TestEdgarParseForm4
+M19 Form 4 불리언 0 표기 무시(오류) | TestEdgarParseForm4 | SURVIVED | 
+M20 Form 4 불리언 요소 없음을 true 로 | TestEdgarParseForm4 | CAUGHT | TestEdgarParseForm4
+M21 Form 4 불리언 처음 보는 표기를 false 로 | TestEdgarParseForm4Schema | CAUGHT | TestEdgarParseForm4Schema
+M22 Form 4 임원 · 이사 칸 뒤바꿈 | TestEdgarParseForm4 | CAUGHT | TestEdgarParseForm4
+M23 Form 4 한 건 실패를 건너뜀(부분 목록) | TestEdgarForm4Input | CAUGHT | TestEdgarForm4Input
+M24 submissions 덮개 검사 삭제 | TestEdgarForm4Input | CAUGHT | TestDiscSecretsNeverLeakOnAnyPath,TestEdgarForm4Input
+M25 companyfacts 누적 대신 가장 늦은 start | TestEdgarFactsAAPL | CAUGHT | TestEdgarFactsAAPL,TestEdgarFactsFeedExistingScore
+M26 companyfacts 판정일 뒤 접수분 사용 | TestEdgarFactsAAPL | CAUGHT | TestEdgarFactsAAPL
+M27 실적 8-K 부분 일치 | TestEdgarEarnings8K | CAUGHT | TestEdgarEarnings8K
+M28 호출 상한 하나 넘김(>=  → >) | TestDiscCallCapIsExactPerGroup | CAUGHT | TestDartConvertibleBondsPaging,TestDiscCallCapIsExactPerGroup
+M30 키 모양 검사 완화(39~41자) | TestSecretsDartKeyRejectedShapesLeakNothing | CAUGHT | TestSecretsDartKeyRejectedShapesLeakNothing
+M31 이름=값 줄 전체를 키로 | TestSecretsDartKeyAcceptedShapes | CAUGHT | TestSecretsDartKeyAcceptedShapes
+M32 전송 오류 원문(URL · UA)을 감쌈 | TestDiscSecretsNeverLeakOnAnyPath | CAUGHT | TestDiscSecretsNeverLeakOnAnyPath
+M33 타임아웃 오류 원문을 감쌈 | TestDiscSecretsNeverLeakOnAnyPath | CAUGHT | TestDiscSecretsNeverLeakOnAnyPath
+M34 오류 endpoint 에 질의 문자열(키) 실음 | TestDiscSecretsNeverLeakOnAnyPath | CAUGHT | TestDiscSecretsNeverLeakOnAnyPath
+M35 해석기 오류에 본문 값 실음 | TestDiscSecretsNeverLeakOnAnyPath | CAUGHT | TestDiscSecretsNeverLeakOnAnyPath
+M36 EDGAR 오류에 본문 값 실음(티커) | TestDiscSecretsNeverLeakOnAnyPath | CAUGHT | TestDiscSecretsNeverLeakOnAnyPath
+post-control rc=0
+source sha256 unchanged e813ca50fea2f281
+total 36 caught 32
+harness rc=0
+
+2회차 처분:
+- M03 · M16 BUILD_FAIL: 변이 문장이 변수를 안 쓰게 만들어 컴파일 실패 → 변이를 (조건 || true) · 한쪽 비교만 지움으로 고침(하네스 수정)
+- M29 NOT_APPLIED(2회차 출력에 줄 없음 — 그 판은 NOT_APPLIED 를 찍지 않았음): 들여쓰기 탭 수 틀림 → 하네스 수정
+- M19 SURVIVED: 관계 불리언 0 표기가 표본 fixture 에 없음(aff10b5One 0 만 있고 읽지 않음) → TestEdgarParseForm4 에 합성 isOfficer 0 사례 추가
+- M29 은 고친 뒤에도 본문 status 걸쇠가 EDGAR 를 막지 않음을 보는 시험이 없었음 → TestDiscDartBodyStatusLatch 에 EDGAR 호출 단언 추가
+- M14 CAUGHT(timeout): 대괄호를 안 떼면 for 가 끝나지 않음 — 시험 시간초과로 잡힘(행동 시험이 아니라 시간초과로 잡힌 것임)
+
+## 3회차(수리 뒤, 최종)
+control rc=0 fails=[]
+M01 OpenDART 본문 status 판정 무력화(HTTP 200 오류를 성공으로) | TestDiscDartBodyStatusLatch | CAUGHT | TestDartCorpCodesErrorBodyIsStatusNotZip,TestDiscDartBodyStatusLatch
+M02 013 도 걸쇠(조회 없음과 인증 · 한도 구분 삭제) | TestDiscDartBodyStatusLatch | CAUGHT | TestDiscDartBodyStatusLatch
+M03 sj_div 거름 삭제(account_id 만으로 찾음) | TestDartFinancials* | CAUGHT | TestDartFinancialsFiltersBySjDiv,TestDartFinancialsKBUsesCISAndRecordsMissing,TestDartFinancialsSamsungFY
+M04 IS 우선 삭제(늘 CIS) | TestDartFinancialsFiltersBySjDiv | CAUGHT | TestDartFinancialsDuplicateAndAliasRules,TestDartFinancialsFiltersBySjDiv,TestDartFinancialsSamsungFY,TestDartFinancialsSamsungQ3IsCumulative
+M05 중복 account_id 를 결측 대신 첫 값 | TestDartFinancialsDuplicateAndAliasRules | CAUGHT | TestDartFinancialsDuplicateAndAliasRules
+M06 영업이익 두 ID 충돌을 첫 값으로 | TestDartFinancialsDuplicateAndAliasRules | CAUGHT | TestDartFinancialsDuplicateAndAliasRules
+M07 3분기 손익을 누적 대신 3분기 단독 | TestDartFinancialsSamsungQ3IsCumulative | CAUGHT | TestDartFinancialsSamsungQ3IsCumulative
+M08 금액 모양 검사 완화(쉼표 · 소수 허용) | TestDartFinancialsAmountShapes | CAUGHT | TestDartFinancialsAmountShapes
+M09 쉼표 숫자 모양 완화 | TestDartDPSRows | CAUGHT | TestDartDPSRows
+M10 쉼표를 떼지 않음 | TestDartDPSSamsung | CAUGHT | TestDartDPSSamsung,TestDartFinancialsFeedExistingValuation,TestDartSharesSamsung
+M11 배당 "-" 를 0 으로 | TestDartDPSRows | CAUGHT | TestDartDPSRows
+M12 전환사채 정확 일치 → 부분 일치 | TestDartIsCBDecisionExact | CAUGHT | TestDartIsCBDecisionExact,TestDartListPageConvertibleBonds
+M13 대괄호 머리를 하나만 뗌 | TestDartIsCBDecisionExact | CAUGHT | TestDartIsCBDecisionExact
+M14 대괄호 머리를 떼지 않음 | TestDartIsCBDecisionExact | CAUGHT(timeout) | 
+M15 전환사채 날짜를 접수번호 앞자리로 | TestDartListPageConvertibleBonds | CAUGHT | TestDartListPageConvertibleBonds
+M16 쪽 사이 총건수 변동 허용 | TestDartConvertibleBondsPaging | CAUGHT | TestDartConvertibleBondsPaging
+M17 corpCode 종목코드 중복 허용(뒤 값) | TestDartCorpCodesSchema | CAUGHT | TestDartCorpCodesSchema
+M18 Form 4 불리언 1 표기 무시 | TestEdgarParseForm4 | CAUGHT | TestEdgarParseForm4
+M19 Form 4 불리언 0 표기 무시(오류) | TestEdgarParseForm4 | CAUGHT | TestEdgarParseForm4
+M20 Form 4 불리언 요소 없음을 true 로 | TestEdgarParseForm4 | CAUGHT | TestEdgarParseForm4
+M21 Form 4 불리언 처음 보는 표기를 false 로 | TestEdgarParseForm4Schema | CAUGHT | TestEdgarParseForm4Schema
+M22 Form 4 임원 · 이사 칸 뒤바꿈 | TestEdgarParseForm4 | CAUGHT | TestEdgarParseForm4
+M23 Form 4 한 건 실패를 건너뜀(부분 목록) | TestEdgarForm4Input | CAUGHT | TestEdgarForm4Input
+M24 submissions 덮개 검사 삭제 | TestEdgarForm4Input | CAUGHT | TestDiscSecretsNeverLeakOnAnyPath,TestEdgarForm4Input
+M25 companyfacts 누적 대신 가장 늦은 start | TestEdgarFactsAAPL | CAUGHT | TestEdgarFactsAAPL,TestEdgarFactsFeedExistingScore
+M26 companyfacts 판정일 뒤 접수분 사용 | TestEdgarFactsAAPL | CAUGHT | TestEdgarFactsAAPL
+M27 실적 8-K 부분 일치 | TestEdgarEarnings8K | CAUGHT | TestEdgarEarnings8K
+M28 호출 상한 하나 넘김(>=  → >) | TestDiscCallCapIsExactPerGroup | CAUGHT | TestDartConvertibleBondsPaging,TestDiscCallCapIsExactPerGroup
+M29 OpenDART 걸쇠가 EDGAR 도 멈춤 | TestDiscHTTPAuthAndLimitLatchOnlyTheirGroup|TestDiscDartBodyStatusLatch | CAUGHT | TestDiscDartBodyStatusLatch
+M30 키 모양 검사 완화(39~41자) | TestSecretsDartKeyRejectedShapesLeakNothing | CAUGHT | TestSecretsDartKeyRejectedShapesLeakNothing
+M31 이름=값 줄 전체를 키로 | TestSecretsDartKeyAcceptedShapes | CAUGHT | TestSecretsDartKeyAcceptedShapes
+M32 전송 오류 원문(URL · UA)을 감쌈 | TestDiscSecretsNeverLeakOnAnyPath | CAUGHT | TestDiscSecretsNeverLeakOnAnyPath
+M33 타임아웃 오류 원문을 감쌈 | TestDiscSecretsNeverLeakOnAnyPath | CAUGHT | TestDiscSecretsNeverLeakOnAnyPath
+M34 오류 endpoint 에 질의 문자열(키) 실음 | TestDiscSecretsNeverLeakOnAnyPath | CAUGHT | TestDiscSecretsNeverLeakOnAnyPath
+M35 해석기 오류에 본문 값 실음 | TestDiscSecretsNeverLeakOnAnyPath | CAUGHT | TestDiscSecretsNeverLeakOnAnyPath
+M36 EDGAR 오류에 본문 값 실음(티커) | TestDiscSecretsNeverLeakOnAnyPath | CAUGHT | TestDiscSecretsNeverLeakOnAnyPath
+post-control rc=0
+source sha256 unchanged fad780d190416858
+total 36 caught 36
+harness rc=0
+
+## 4회차(gstack review 지적 수리 뒤 — edgar.go tickers 오류 문구에서 응답 키 제거, M36 원문 조각 갱신 · M37 추가)
+control rc=0 fails=[]
+M01 OpenDART 본문 status 판정 무력화(HTTP 200 오류를 성공으로) | TestDiscDartBodyStatusLatch | CAUGHT | TestDartCorpCodesErrorBodyIsStatusNotZip,TestDiscDartBodyStatusLatch
+M02 013 도 걸쇠(조회 없음과 인증 · 한도 구분 삭제) | TestDiscDartBodyStatusLatch | CAUGHT | TestDiscDartBodyStatusLatch
+M03 sj_div 거름 삭제(account_id 만으로 찾음) | TestDartFinancials* | CAUGHT | TestDartFinancialsFiltersBySjDiv,TestDartFinancialsKBUsesCISAndRecordsMissing,TestDartFinancialsSamsungFY
+M04 IS 우선 삭제(늘 CIS) | TestDartFinancialsFiltersBySjDiv | CAUGHT | TestDartFinancialsDuplicateAndAliasRules,TestDartFinancialsFiltersBySjDiv,TestDartFinancialsSamsungFY,TestDartFinancialsSamsungQ3IsCumulative
+M05 중복 account_id 를 결측 대신 첫 값 | TestDartFinancialsDuplicateAndAliasRules | CAUGHT | TestDartFinancialsDuplicateAndAliasRules
+M06 영업이익 두 ID 충돌을 첫 값으로 | TestDartFinancialsDuplicateAndAliasRules | CAUGHT | TestDartFinancialsDuplicateAndAliasRules
+M07 3분기 손익을 누적 대신 3분기 단독 | TestDartFinancialsSamsungQ3IsCumulative | CAUGHT | TestDartFinancialsSamsungQ3IsCumulative
+M08 금액 모양 검사 완화(쉼표 · 소수 허용) | TestDartFinancialsAmountShapes | CAUGHT | TestDartFinancialsAmountShapes
+M09 쉼표 숫자 모양 완화 | TestDartDPSRows | CAUGHT | TestDartDPSRows
+M10 쉼표를 떼지 않음 | TestDartDPSSamsung | CAUGHT | TestDartDPSSamsung,TestDartFinancialsFeedExistingValuation,TestDartSharesSamsung
+M11 배당 "-" 를 0 으로 | TestDartDPSRows | CAUGHT | TestDartDPSRows
+M12 전환사채 정확 일치 → 부분 일치 | TestDartIsCBDecisionExact | CAUGHT | TestDartIsCBDecisionExact,TestDartListPageConvertibleBonds
+M13 대괄호 머리를 하나만 뗌 | TestDartIsCBDecisionExact | CAUGHT | TestDartIsCBDecisionExact
+M14 대괄호 머리를 떼지 않음 | TestDartIsCBDecisionExact | CAUGHT(timeout) | 
+M15 전환사채 날짜를 접수번호 앞자리로 | TestDartListPageConvertibleBonds | CAUGHT | TestDartListPageConvertibleBonds
+M16 쪽 사이 총건수 변동 허용 | TestDartConvertibleBondsPaging | CAUGHT | TestDartConvertibleBondsPaging
+M17 corpCode 종목코드 중복 허용(뒤 값) | TestDartCorpCodesSchema | CAUGHT | TestDartCorpCodesSchema
+M18 Form 4 불리언 1 표기 무시 | TestEdgarParseForm4 | CAUGHT | TestEdgarParseForm4
+M19 Form 4 불리언 0 표기 무시(오류) | TestEdgarParseForm4 | CAUGHT | TestEdgarParseForm4
+M20 Form 4 불리언 요소 없음을 true 로 | TestEdgarParseForm4 | CAUGHT | TestEdgarParseForm4
+M21 Form 4 불리언 처음 보는 표기를 false 로 | TestEdgarParseForm4Schema | CAUGHT | TestEdgarParseForm4Schema
+M22 Form 4 임원 · 이사 칸 뒤바꿈 | TestEdgarParseForm4 | CAUGHT | TestEdgarParseForm4
+M23 Form 4 한 건 실패를 건너뜀(부분 목록) | TestEdgarForm4Input | CAUGHT | TestEdgarForm4Input
+M24 submissions 덮개 검사 삭제 | TestEdgarForm4Input | CAUGHT | TestDiscSecretsNeverLeakOnAnyPath,TestEdgarForm4Input
+M25 companyfacts 누적 대신 가장 늦은 start | TestEdgarFactsAAPL | CAUGHT | TestEdgarFactsAAPL,TestEdgarFactsFeedExistingScore
+M26 companyfacts 판정일 뒤 접수분 사용 | TestEdgarFactsAAPL | CAUGHT | TestEdgarFactsAAPL
+M27 실적 8-K 부분 일치 | TestEdgarEarnings8K | CAUGHT | TestEdgarEarnings8K
+M28 호출 상한 하나 넘김(>=  → >) | TestDiscCallCapIsExactPerGroup | CAUGHT | TestDartConvertibleBondsPaging,TestDiscCallCapIsExactPerGroup
+M29 OpenDART 걸쇠가 EDGAR 도 멈춤 | TestDiscHTTPAuthAndLimitLatchOnlyTheirGroup|TestDiscDartBodyStatusLatch | CAUGHT | TestDiscDartBodyStatusLatch
+M30 키 모양 검사 완화(39~41자) | TestSecretsDartKeyRejectedShapesLeakNothing | CAUGHT | TestSecretsDartKeyRejectedShapesLeakNothing
+M31 이름=값 줄 전체를 키로 | TestSecretsDartKeyAcceptedShapes | CAUGHT | TestSecretsDartKeyAcceptedShapes
+M32 전송 오류 원문(URL · UA)을 감쌈 | TestDiscSecretsNeverLeakOnAnyPath | CAUGHT | TestDiscSecretsNeverLeakOnAnyPath
+M33 타임아웃 오류 원문을 감쌈 | TestDiscSecretsNeverLeakOnAnyPath | CAUGHT | TestDiscSecretsNeverLeakOnAnyPath
+M34 오류 endpoint 에 질의 문자열(키) 실음 | TestDiscSecretsNeverLeakOnAnyPath | CAUGHT | TestDiscSecretsNeverLeakOnAnyPath
+M35 해석기 오류에 본문 값 실음 | TestDiscSecretsNeverLeakOnAnyPath | CAUGHT | TestDiscSecretsNeverLeakOnAnyPath
+M36 EDGAR 오류에 본문 값 실음(티커) | TestDiscSecretsNeverLeakOnAnyPath | CAUGHT | TestDiscSecretsNeverLeakOnAnyPath
+M37 EDGAR 오류에 응답 JSON 키 실음(리뷰 지적 경로) | TestDiscSecretsNeverLeakOnAnyPath | CAUGHT | TestDiscSecretsNeverLeakOnAnyPath
+post-control rc=0
+source sha256 unchanged 421ef3548eeecf3c
+total 37 caught 37
+harness rc=0
