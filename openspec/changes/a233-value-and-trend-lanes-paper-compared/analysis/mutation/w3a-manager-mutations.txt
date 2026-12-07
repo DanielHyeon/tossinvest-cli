@@ -1,0 +1,14 @@
+SOURCE sha256 53a09a01404d83430a6417185d29a9e4418102efc9367747f365123588a7bdc3
+CONTROL (무변이) SURVIVED []
+a1 CAUGHT | 보유 정리가 「사유 없음」("")에도 팜(값이 아니라 있음만 봄) | laneb.go | 잡은 시험: TestBAndNoAvgByteIdentical, TestCleanInputByteIdenticalToBefore, TestHaltedHoldingDoesNotBlockSells, TestLaneBAveraging, TestLaneBHeldPriceFailOrdersUnchanged, TestLaneBLegs, TestPendingAddAfterStopIsDropped, TestReportGoldenAndDeterministic, TestRunKRLaneBAveragingAcrossDays, TestUnjudgedRegimeBlocksNewOnly
+a2 CAUGHT | 보유 종목 논리 손절 정리를 안 함 | laneb.go | 잡은 시험: TestHaltedHoldingDoesNotBlockSells, TestLaneBAveraging, TestLaneBHeldPriceFailOrdersUnchanged
+a3 CAUGHT | 일봉 결측 사유를 차트 사유가 덮음 | laneb.go | 잡은 시험: TestLaneBPriceReasonKeepsSideFields, TestLaneBPriceReasonWinsWithoutChangingTrades, TestLaneBPriceScreenEquivalence
+a5 CAUGHT | 레인 B 가격 선판정이 전원 통과 | laneb.go | 잡은 시험: TestLaneBPriceScreenEquivalence
+b1 SURVIVED | 조회 실패 기업의 깨진 업종 코드 오류를 삼킴 | finfilter.go | 잡은 시험: -
+b3 SURVIVED | 자본총계 ≤ 0 제외가 조회 실패 보류를 이김(갈래 순서 바꿈) | finfilter.go | 잡은 시험: -
+b5 CAUGHT | 실패 목록 항목의 모양을 바꿈 | finfilter.go | 잡은 시험: TestFinPeerQueryFailedHoldsOnlyThatDivision, TestFinPeerQueryFailedHoldsOnlyThatDivision/4_counted_+_1_failed, TestFinPeerQueryFailedHoldsOnlyThatDivision/5_counted_+_1_failed, TestFinPeerQueryFailedHoldsOnlyThatDivision/6_counted_+_2_failed, TestFinPeerQueryFailedHoldsOnlyThatDivision/failed_peer_with_unknown_industry
+b7 CAUGHT | 조회 실패 기업을 「값 없음」(skipped)에도 셈 | finfilter.go | 잡은 시험: TestFinPeerQueryFailedHoldsOnlyThatDivision, TestFinPeerQueryFailedHoldsOnlyThatDivision/4_counted_+_1_failed, TestFinPeerQueryFailedHoldsOnlyThatDivision/5_counted_+_1_failed, TestFinPeerQueryFailedHoldsOnlyThatDivision/6_counted_+_2_failed, TestFinPeerQueryFailedHoldsOnlyThatDivision/failed_peer_with_unknown_industry
+c2 CAUGHT | 레인 B 표지가 빈 값에도 inputs.json 에 실림(바이트 변화) | rules_input.go | 잡은 시험: TestLaneBDisclosureGapInputCheck
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 53a09a01404d83430a6417185d29a9e4418102efc9367747f365123588a7bdc3 unchanged
+합계 CAUGHT 7 · SURVIVED 2
