@@ -141,3 +141,12 @@
   - `GATE PASS: a236-sdd-test-runs-every-python-suite`
 - 4.2 는 체크박스 없는 줄로 바꿈(archive 뒤 Manager main 병합 — 이 change 의 gate 밖, a234 5.2 선례). 그대로 두면 ② 가 미완료 1건으로 실패.
 - CI 없음(의도된 상태 — 워크플로는 사용자가 끈 상태, 기다리거나 켜지 않음).
+
+## main 병합 · CI 기록(Manager, 2026-12-08)
+
+- 병합 전 사용자 확인: 「새로 시작한 작업 있나」 → 답 「1」(없음), 2026-12-08.
+- main 병합: `49b95e15f`(`--no-ff`, 부모 `ce5b4ed3b` · `c3436b9be`), push 2026-12-08(`ce5b4ed3b..49b95e15f`, rc 0). 병합 결과 트리는 브랜치 끝 `c3436b9be` 와 같다(tree `7927a8eb6…` 둘 다) —
+  브랜치가 `origin/main` 을 이미 품고 있었고(0 뒤 · 17 앞) 그 사이 main 은 움직이지 않았다. 게이트를 돈 HEAD `6361b8faf` 뒤의 두 커밋은 게이트 기록 · archive(`openspec/` · `docs/pm/`)다.
+- 병합 전 Manager 재확인: `analysis/gate/gate-r2.log` 의 11단계 `OK:` 줄과 `GATE PASS` 줄 · 아카이브 `tasks.md` 미체크 0 · 작업 트리 깨끗함. r1 실패(부하 중 성능 시험 p95 4.17s > 2s, a236 Go 변경 0)와 r2 PASS 는 위 「완료 게이트」 절 그대로.
+- **CI 없음(의도된 상태).** 실측(2026-12-08, `gh workflow list -R DanielHyeon/tossinvest-cli --all`): 워크플로 일곱(`CI` · `Daily Monitor` · `Release` · `Sponsors` · `star-history` · `Stats` · `WTS API Monitor`)이 전부 `disabled_manually`.
+  `gh run list --commit 49b95e15f…` → 빈 목록(run 0). 사용자 결정(2026-12-07): Actions 를 쓰지 않는다 — 기다리지도 켜지도 않았다. 이 change 는 로컬 완료 게이트(`GATE_RC=0`)로 닫는다.
