@@ -906,3 +906,42 @@ Manager 가 아래 「대조」 칸의 항목을 코드에서 직접 다시 읽�
 - **남은 위험**: (1) 하한 직후 몇 초 안의 수동 실행은 덜 게시된 봉을 굳힐 수 있다(코드 가드 없음 — runbook). (2) 하한은 호스트 시계를 믿는다. (3) US 일봉에 확장시간이 섞이는지 미실측(5.2).
   (4) NYSE · NASDAQ 목록에 같은 종목 코드가 겹치면 US 후보군 전체가 「확인 불가」(5.2 에서 잼). (5) 429 간격 조절 · 재시도 없음(5.2 측정 뒤). (6) 지난 날을 메우면 후보군 순위가 실행 시점
   목록 · 현재가로 매겨짐(리포트가 건수를 냄). (7) 외부 리뷰(Codex) 1회는 archive · main 병합 전에 남아 있음. (8) 실 API 호출 0 — 실응답과의 일치는 5.2 전까지 미확인.
+
+## 26. W2a — 레인 A 공시 조립 · 문서 캐시 · `laneACheck` 판정 순서(design D12 추가 · D10 70) — Manager 독립 검증(2026-12-07, 커밋 `eb8339e9f` → 병합 `f9aa09349`)
+
+- 범위: 28 파일. 새 파일 `assemble_lanea.go`(가격 선판정 · KR/US 레인 A 채점 조립) · `disclosure_cache.go`(공시 세션 + 문서 캐시) · 시험 셋, 고친 파일 `lanea.go`(`laneACheck` 만) ·
+  `state.go` · `supply_official.go` · `run_cmd.go` · `report.go` · `cli.go` · 시험 다섯 · clean 골든 하나. `internal/ cmd/ go.mod go.sum` 의 origin/main 대비 diff 0.
+  `Lanes()` 는 (false, false) 그대로 — `run` 은 계속 **거부된다**. 실 API 호출 0. 커밋된 28 파일에 OpenDART 키 · EDGAR 연락처 0건, `crtfc_key=<값>` 0건(Manager 스캔).
+- Manager 재실행(잘리지 않은 출력): `eb8339e9f` 에서 `go vet` rc 0 · 최상위 PASS 343 · FAIL 0 · SKIP 0(하위 PASS 259). 병합 뒤 `f9aa09349` 에서 `go vet` rc 0 · PASS 343 · FAIL 0.
+  미실행: 전체 시험 · `make lint` · `make gate`(비례 원칙 — 요청 없음).
+- **사람 결정 D10 70 의 세 줄 확인**:
+  - ① 둘 다 걸리는 후보는 결과가 같고 사유만 가격: `TestLaneAPriceReasonWinsWithoutChangingTrades` 가 그 후보가 있을 때와 없을 때의 원장 · 체결 · 사건 동일(주문이 실제로 생기는 날) ·
+    그 후보 주문 0 · 사유 = 가격 사유를 `history_short` · `no_entry_setup` · `near_resistance` 에 대해 단언한다. **일봉 결측 계열 셋(`daily_missing` · `daily_bar_missing` · `daily_invalid`)은
+    이 시험에 없다**(등가 시험 `TestLaneAPriceScreenEquivalence` 는 여섯 사유를 다 보지만 계좌까지 돌리지는 않음) → W2b 에서 행을 더한다.
+  - ② 가격 통과 + 공시 없음은 `input_missing`: `TestLaneAPricePassDisclosureMissingIsInputMissing` 이 항목 2 · 3 · 4 · 6 · 업종 · 시가총액 각각과 전부 nil 을 단언(만점 후보 통과 대조군 포함).
+  - ③ 가격 탈락 후보의 공시 호출 0: `TestAssembleLaneAKR` · `TestRunKRLaneAEndToEnd` 가 가격 탈락 종목의 법인코드로 간 요청 0 을 단언.
+  - 전후 대조(`analysis/measurements/w2a-laneacheck-order-ab.txt`): 평가 234건 · 통과 변화 0 · 사유 변화 28건(전부 `input_missing` → 가격 사유).
+    재생성된 clean 골든은 Manager 가 구조 대조: 원장 세 시장 동일, 바뀐 것은 가격 탈락 신호 기록의 `item7` · `total` 12 필드가 빠진 것뿐(사유 `no_entry_setup` 그대로).
+    `price_screened` 기록 · 리포트 줄은 만들지 않았다(D10 70 에서 폐기).
+- **Manager 독립 변이**(사본에서, 무변이 대조군 전후 GREEN, 원본 sha · HEAD 불변, 사본 삭제 확인. 빌드 실패 둘은 컴파일되는 모양으로 다시 재서 둘 다 CAUGHT):
+  서로 다른 변이 68 — **CAUGHT 60 · SURVIVED 8 · BUILD-FAIL 0**.
+  - 잡힌 것: 판정 순서 5/5(공시 결측 검사를 일부만 가격 앞으로 옮긴 셋 포함) · 가격 선판정 3/3 · KR 최신 보고서 찾기 · as-of · 배당 연도 · 일시/결정 구분 등 조립 13 ·
+    캐시(고정 이름 · 013 날짜 이름 · 이름 대조 · 비밀 본문 · 정리 · 심링크 · 걸쇠 · 키 구성 · 날마다 문서 · 상한) 24 · `run` 인자와 실패 문구 10/10(W1 이월 r6 「HTTP attempts」 접미 포함) ·
+    공급자 2 · 리포트 3/3.
+  - 생존 8 — 전부 **시험 누락**이고 코드는 읽어서 맞음을 확인했다. W2b 가 시험을 더한다:
+    - a13 KR 관측가(`ObservedPrice`)를 1 로 바꿔도 통과 — KR 조립 시험이 채점 「상태」만 보고 점수 값을 안 본다(US 쪽 a14 는 잡힘). **채점 값에 직접 닿는 자리.**
+    - c18 US companyfacts 를 캐시 바이트에서 다시 풀 때 판정일을 안 넘겨도 통과 — US as-of 경계가 세션 경유로는 시험되지 않는다(KR 은 `TestAssembleLaneAKRAsOfBoundary` 가 잡음).
+    - a4 배당 접수일 「당일 포함」 경계(`>` → `>=`) · a9 필요 보고서의 결정적 실패 사유가 버려짐 · a3 가격 통과 0건일 때 `lane_a_scores` 가 nil(기록 없음) 대 빈 목록(0건) ·
+      a22 결측 사유 정렬 · c6 캐시 항목 조회 시각 모양 검사 · s1 공식 API 인증 실패 뒤 공시 호출 건너뛰기(일시 실패 쪽 s1b 만 시험 있음).
+  - 변이 원장 · 다중 적대 리뷰 · FLM: `not-applicable`(High-risk 경로 아님. `lanea.go` 를 포함한 도구 파일 전부가 이 change 에서 새로 만든 파일 — gate ⑤ 가 보는 change base
+    `6a58cdd29` 의 기존 함수 본문 편집 0). 구현자 gstack 리뷰 1회(전문가 5 + 적대 1 + 레드팀 1, 수리 뒤 재리뷰 패스는 안 돌림) · 구현자 자기 변이 34(CAUGHT 33 · SURVIVED 1 —
+    캐시 파일 읽기 상한 삭제, 행동 동등으로 수용).
+- **구현자 RED 의 한계**: RED 는 빌드 실패로만 확인됐다(단언 실패 아님). 대신 구현자 · Manager 변이가 가드별로 시험이 실패함을 보였다. W2b 지시서에는 단언 실패 RED 를 요구했다.
+- **이 검증 뒤 Manager 가 정한 것**(design 「D12 추가 2」): 200 비 JSON 본문은 일시 실패(단계 미기록) · KR 체결 회차는 공시 세션 · 인자 없음 · Form 4 대상 = 가격 통과 후보 ·
+  구현자 해석(캐시 수명 · 결정/일시 구분 · 최신 보고서 규칙 · 배당 연도) 수용. 앞의 둘은 W2b 가 고친다.
+- **task 체크**: 없음. 3.3(US 실적 구간 · 총점 8 경계 남음) · 3.10(Form 4 · 레인 B 문서 남음) · 3.11(공시 `run` 배선의 비밀 누출 시험은 생겼으나 실적 · Form 4 경로 남음)은 W2b 뒤에 다시 본다.
+- **남은 위험**: (1) 고정 이름 캐시에 만료가 없어 정정공시 · 업종 변경이 반영되지 않는다(캐시 디렉터리 삭제로만 — runbook). (2) KR 재무는 연결(CFS)만 요청 — 별도 재무만 있는 회사는
+  `no_periodic_report` 결측. (3) 접수는 됐는데 재무 API 반영이 늦으면 옛 보고서를 최신으로 채점한다(기록의 `latest` 로 추적 가능, 5.2 에서 잼). (4) 공시 호출 상한은 실행 단위 —
+  하루 여러 번 돌리면 OpenDART 일일 한도를 합산하지 않는다(runbook). (5) 캐시 디렉터리 소유자 · 권한 검사 없음(새로 만들 때만 0700) — 같은 사용자로 쓸 수 있는 쪽은 재무 값을 심을 수 있고
+  `verify` 는 캐시를 읽지 않아 못 잡는다(`inputs.json` 의 해시는 쓴 바이트를 기록). (6) Toss US 티커와 EDGAR 티커 표기 차이(예: BRK.B)는 조용히 `cik_absent` — 5.2 측정.
+  (7) 013 본문 · corpCode 실크기 · 정정공시 접수번호 · 단계당 호출 수는 실측 없음(5.2). (8) 외부 리뷰(Codex) 1회는 archive · main 병합 전에 남아 있음. (9) 실 API 호출 0.
