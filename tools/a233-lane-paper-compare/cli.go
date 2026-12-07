@@ -9,9 +9,9 @@ import (
 	"slices"
 )
 
-// cli.go 는 명령 분기임(design D1). 이 로트는 읽기 전용 명령 둘만 배선함 — verify(재현 검증) · report(리포트).
-// 둘 다 상태 디렉터리만 읽고 외부 호출 · 시계 읽기가 없어 정규장 차단 창과 무관함(D10 26 ②).
-// run(공식 API · 공시 호출) · self-test 는 다음 로트에서 배선함 — 지금은 실행하지 않고 거부함.
+// cli.go 는 명령 분기임(design D1): verify(재현 검증) · report(리포트) · run(하루 전진, run_cmd.go).
+// verify · report 는 상태 디렉터리만 읽고 외부 호출 · 시계 읽기가 없어 정규장 차단 창과 무관함(D10 26 ②).
+// run 만 공식 API 를 부르고 차단 창을 봄. self-test 는 다음 로트에서 배선함 — 지금은 실행하지 않고 거부함.
 
 // defaultStateRoot 는 기본 상태 루트(~/.local/share/tossos-a233/state)임 — 홈 경로만 읽음.
 func defaultStateRoot() (string, error) {
@@ -26,14 +26,16 @@ func defaultStateRoot() (string, error) {
 func cli(args []string, stdout, stderr io.Writer) int {
 	usage := func(msg string) int {
 		fmt.Fprintln(stderr, "a233-lane-paper-compare:", msg)
-		fmt.Fprintln(stderr, "사용법: verify [--state DIR] | report --as-of YYYY-MM-DD [--state DIR]")
+		fmt.Fprintln(stderr, "사용법: verify [--state DIR] | report --as-of YYYY-MM-DD [--state DIR] |")
+		fmt.Fprintln(stderr, "        run --market KR|US --date YYYY-MM-DD --config-dir DIR --max-calls N [--stage fills|signals(KR 만)] [--state DIR]")
 		return 2
 	}
 	if len(args) == 0 {
 		return usage("명령이 없음")
 	}
 	// 명령마다 받는 인자만 받음 — 빈 값 · 두 번 준 인자 · 그 명령에 없는 인자는 사용법 오류(빈 --state 가 실제 상태 루트로 떨어지지 않게).
-	allowed := map[string][]string{"verify": {"--state"}, "report": {"--state", "--as-of"}}[args[0]]
+	allowed := map[string][]string{"verify": {"--state"}, "report": {"--state", "--as-of"},
+		"run": {"--state", "--market", "--date", "--stage", "--config-dir", "--max-calls"}}[args[0]]
 	vals := map[string]string{}
 	for i := 1; i < len(args); i += 2 {
 		if i+1 >= len(args) {
@@ -74,7 +76,11 @@ func cli(args []string, stdout, stderr io.Writer) int {
 		if out, err = Report(state, asOf); err == nil {
 			_, err = io.WriteString(stdout, out)
 		}
-	case "run", "self-test":
+	case "run":
+		if err = runCommand(vals, state, stdout); errors.Is(err, errRunUsage) {
+			return usage(err.Error())
+		}
+	case "self-test":
 		err = errors.New(args[0] + " 은 아직 배선되지 않음(다음 로트)")
 	default:
 		return usage("모르는 명령 " + args[0])

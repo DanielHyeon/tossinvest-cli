@@ -574,6 +574,7 @@ func (r *reporter) head(b *strings.Builder) {
 	r.dividendLine(line)
 	r.recordedSymbols(line, "발행주식수 결측", "(시가총액 순위에서 뺌 — 0 으로 계산하지 않음)", func(in StageInput) []string { return in.SharesMissing })
 	r.recordedSymbols(line, "주식수 「대체」", "(유통주식수 없음 → 발행주식수)", func(in StageInput) []string { return in.SharesSubstituted })
+	r.universeLines(line)
 	r.notApplicableLine(line)
 	line("지수 일봉 시작일 · 200일선 첫 계산일: %s", perMarket(func(m Market) string {
 		sig := r.stages(m, stageSignals)
@@ -652,6 +653,34 @@ func (r *reporter) recordedSymbols(line func(string, ...any), label, note string
 		return
 	}
 	line("%s %d 종목 %s", label, len(syms), note)
+}
+
+// universeLines 는 후보군 순위 근거(사람 문장 그대로, design D10 68)와 후보군 조회 시각이 단계 날짜(시장 현지)보다 뒤인 단계 수(D12 —
+// 지난 날을 메우면 순위가 실행 시점 목록 · 현재가로 매겨짐)임. 후보군 기록이 한 번도 없으면 두 줄 다 적지 않음(공급자 없는 상태의 리포트 그대로).
+func (r *reporter) universeLines(line func(string, ...any)) {
+	recorded, late := false, 0
+	for _, m := range []Market{MarketKR, MarketUS} {
+		for _, l := range r.st[m] {
+			u := l.in.Universe
+			if u == nil {
+				continue
+			}
+			recorded = true
+			at, err := time.Parse(time.RFC3339, u.FetchedAt)
+			if err != nil {
+				r.fail(fmt.Errorf("a233: report: %s %s universe fetched_at: %w", m, l.ref.name(), err))
+				return
+			}
+			if at.In(markets[m].loc).Format("2006-01-02") > l.ref.day {
+				late++
+			}
+		}
+	}
+	if !recorded {
+		return
+	}
+	line("후보군 %s", universeBasis)
+	line("후보군 조회 시각이 단계 날짜보다 뒤인 단계 %d건", late)
 }
 
 // finRecorded 는 기간 중 재무 필터 결과가 한 번이라도 공급됐는지임(null 만이면 「기록 없음」).

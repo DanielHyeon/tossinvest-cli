@@ -23,7 +23,7 @@ import (
 // supplier 는 world 의 그날 입력을 상태 계층 공급자 모양으로 줌(체결 단계만 분봉을 실음).
 func (w world) supplier(t *testing.T) Supplier {
 	t.Helper()
-	return func(day, stage string) (StageInput, error) {
+	return func(_ Ledger, day, stage string) (StageInput, error) {
 		in := StageInput{Stage: stage, Day: w.sc.input(day, w.candA, w.candB)}
 		if stage == StageFills {
 			f := w.fills(t, day, false)
@@ -92,7 +92,7 @@ func quietWorld(t *testing.T, n int, calls *[]string) ([]string, Supplier) {
 	t.Helper()
 	days := tradingDays(t, "2025-01-01", n)
 	index := dailyFor(t, MarketKR, days, risingIndex(n))
-	return days, func(day, stage string) (StageInput, error) {
+	return days, func(_ Ledger, day, stage string) (StageInput, error) {
 		*calls = append(*calls, day+" "+stage)
 		in := StageInput{Stage: stage, Day: DayInput{Market: MarketKR, Date: day, TradingDays: days, IndexDaily: index, Daily: map[string][]DailyBar{}}}
 		if stage == StageFills {
@@ -397,8 +397,8 @@ func TestStateUnconfirmedDayNotWritten(t *testing.T) {
 	runDays(t, root, w, 299, 300)
 	d := w.sc.days[301]
 	drop := func(stage string) Supplier {
-		return func(day, st string) (StageInput, error) {
-			in, err := w.supplier(t)(day, st)
+		return func(prev Ledger, day, st string) (StageInput, error) {
+			in, err := w.supplier(t)(prev, day, st)
 			daily := map[string][]DailyBar{}
 			for k, v := range in.Day.Daily {
 				if k != "P" { // P = 레인 A 보유 종목
@@ -469,8 +469,8 @@ func TestStateInputsCarryNoSecrets(t *testing.T) {
 		"edgar/submissions " + fakeContact,
 	} {
 		root := t.TempDir()
-		leaky := func(day, stage string) (StageInput, error) {
-			in, err := sup(day, stage)
+		leaky := func(prev Ledger, day, stage string) (StageInput, error) {
+			in, err := sup(prev, day, stage)
 			in.Sources = []SourceRecord{{Endpoint: "official/candles", FetchedAt: "2027-01-04T15:45:00+09:00", SHA256: strings.Repeat("a", 64)}, {Endpoint: ep}}
 			return in, err
 		}
@@ -614,8 +614,8 @@ func TestStateRunRefusesBadArgsAndInputs(t *testing.T) {
 		}
 	}
 	edit := func(f func(in *StageInput)) Supplier {
-		return func(day, stage string) (StageInput, error) {
-			in, err := sup(day, stage)
+		return func(prev Ledger, day, stage string) (StageInput, error) {
+			in, err := sup(prev, day, stage)
 			f(&in)
 			return in, err
 		}

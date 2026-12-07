@@ -28,12 +28,16 @@ import (
 // officialReader 는 이 도구가 공식 클라이언트에서 쓰는 읽기 메서드만 모은 좁은 인터페이스임.
 // 종목 1분봉은 StrictMinuteCandles(원문 문자열·계약 엄격 — 하네스 minute_coverage.go 와 같은 선택),
 // 종목 일봉은 Candles, 지수 봉은 MarketIndicatorCandles, 정규장 창은 TypedMarketCalendar.
-// 종목 목록(/api/v1/stocks/all)을 읽는 메서드는 internal/official 에 없음(2026-12-07 확인) — 그래서 여기에 없음.
+// 후보군(design D12)은 ListedStocks(종목 목록) · StockDetails(발행주식수) · Prices(순위용 현재가) — 셋 다 a235 · 시세 읽기 GET.
+// 계좌 · 보유 · 주문 조회 메서드는 넣지 않음 — 메서드 집합은 safety_official_test.go 가 리터럴 목록과 같음으로 고정함.
 type officialReader interface {
 	StrictMinuteCandles(ctx context.Context, market, symbol string, count int, before string) (official.StrictMinutePage, error)
 	Candles(ctx context.Context, symbol, interval string, count int, before string, adjusted bool) (domain.Chart, error)
 	MarketIndicatorCandles(ctx context.Context, symbol, interval string, count int, before string) (domain.MarketIndicatorCandles, error)
 	TypedMarketCalendar(ctx context.Context, country, date string) (official.MarketCalendarResponse, error)
+	ListedStocks(ctx context.Context, q official.ListedStocksQuery) ([]official.ListedStock, error)
+	StockDetails(ctx context.Context, symbols []string) ([]official.StockDetail, error)
+	Prices(ctx context.Context, symbols []string) ([]domain.Quote, error)
 }
 
 var _ officialReader = (*official.Client)(nil)
@@ -79,6 +83,25 @@ type officialAdapter struct {
 	maxAttempts int
 	attempts    int
 	authStopped bool // 인증 실패 걸쇠 — 한 번 걸리면 그 뒤 모든 논리 호출을 서버 요청 없이 끝냄
+	// transient 는 일시 실패 걸쇠임(첫 사유 기록). 호출 상한 · 429 · 5xx · 전송 오류 · IP 거절 · 분류 밖 오류는 다시 돌리면 받을 수 있는
+	// 실패라, 한 번만 쓰는 단계 디렉터리에 「확인 불가」로 굳히지 않고 run 이 그 단계를 쓰지 않게 함(supply_official.go supply).
+	// 4xx(401 밖) · 계약 거절은 다시 돌려도 같은 답이라 걸쇠를 걸지 않고 확인 불가 · 판정 불가로 기록함.
+	transient string
+}
+
+// officialTransientReasons 는 일시 실패 걸쇠를 거는 사유임(officialErrorOutcome 의 사유 문자열).
+var officialTransientReasons = map[string]bool{
+	"official_rate_limited": true, "official_server": true, "official_transport": true,
+	"official_ip_not_allowed": true, "official_canceled": true, "official_other": true,
+}
+
+// Transient 는 일시 실패 걸쇠의 첫 사유임(없으면 "").
+func (a *officialAdapter) Transient() string { return a.transient }
+
+func (a *officialAdapter) latchTransient(reason string) {
+	if a.transient == "" {
+		a.transient = reason
+	}
 }
 
 func newOfficialAdapter(r officialReader, maxAttempts int) *officialAdapter {
@@ -97,6 +120,7 @@ func (a *officialAdapter) blocked() (string, string) {
 		return officialStatusUnconfirmed, officialReasonAuthStopped
 	}
 	if a.capped() {
+		a.latchTransient(officialReasonCallCap)
 		return officialStatusUnconfirmed, officialReasonCallCap
 	}
 	return "", ""
@@ -108,6 +132,9 @@ func (a *officialAdapter) errorOutcome(err error) (string, string) {
 	st, reason := officialErrorOutcome(err)
 	if reason == officialReasonAuth {
 		a.authStopped = true
+	}
+	if officialTransientReasons[reason] {
+		a.latchTransient(reason)
 	}
 	return st, reason
 }
@@ -131,7 +158,8 @@ func (a *officialAdapter) observe(ctx context.Context, also func(official.Attemp
 // 빈 디렉터리는 거부함 — 기본 경로로 떨어지면 엔진 토큰 캐시와 섞여 토큰 전쟁이 남.
 // 토큰 캐시 파일이 없으면 거부함 — 새 캐시를 만들면 같은 키에 둘째 캐시가 생김(하네스 minute_coverage.go 와 같은 규칙).
 // 오류 문구에는 경로만 싣고 파일 내용·해석 오류 본문은 싣지 않음.
-func officialOpen(configDir string) (*official.Client, error) {
+// opts 는 run 이 응답 기록 전송(sourceRecorder)을 끼우는 자리임 — 검사를 다 통과한 뒤에만 클라이언트 생성에 넘김.
+func officialOpen(configDir string, opts ...official.Option) (*official.Client, error) {
 	if configDir == "" {
 		return nil, errors.New("a233: --config-dir 필수(기본 경로 금지)")
 	}
@@ -156,7 +184,7 @@ func officialOpen(configDir string) (*official.Client, error) {
 	if err != nil || creds == nil || creds.APIKey == "" || creds.SecretKey == "" {
 		return nil, fmt.Errorf("a233: 자격 파일 %s 를 읽지 못함", credFile)
 	}
-	return official.New(*creds, tokenFile), nil
+	return official.New(*creds, tokenFile, opts...), nil
 }
 
 // officialSameDir 은 두 경로가 같은 디렉터리인지임(절대 경로 → 심링크 풀기 → 정리). 풀 수 없는 경로(없는 디렉터리)는 정리한 절대 경로로 비교.
