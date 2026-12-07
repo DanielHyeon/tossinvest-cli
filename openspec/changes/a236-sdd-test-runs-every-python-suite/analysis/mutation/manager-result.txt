@@ -1,6 +1,6 @@
-# 명령: TMPDIR=<scratchpad> python3 -B openspec/changes/a236-sdd-test-runs-every-python-suite/analysis/mutation/manager_mutate.py — 실행 2026-12-08T04:22:22+09:00, rc 0 (task 3.3 시험 수리 746d48434 뒤 재실행)
-# 이전 실행(HEAD 62dc86069, CAUGHT 4 / SURVIVED 3: M3 · M6 · M7)은 커밋 85107e4b0 의 이 파일에 있음
-# a236 변이 — HEAD 746d4843433ebcef6244fbc1069145151c8106d8 — 사본 /tmp/claude-1000/s/747251744373/scratchpad/a236-mut-94mpzap8/clone — 3.12.3
+# 명령: TMPDIR=<scratchpad> python3 -B openspec/changes/a236-sdd-test-runs-every-python-suite/analysis/mutation/manager_mutate.py — 실행 2026-12-08T04:30:53+09:00, rc 0 (task 3.4 외부 리뷰 수리 0d4634b83 뒤 재실행)
+# 이전 실행: 62dc86069 CAUGHT 4 / SURVIVED 3(85107e4b0) · 746d48434 7/7(2b85c8722)
+# a236 변이 — HEAD 0d4634b83fd99663b6f7dba55b032b5e94c03cb6 — 사본 /tmp/claude-1000/s/747251744373/scratchpad/a236-mut-ww8tv_ww/clone — 3.12.3
 대조군(무변이): rc 0 — OK
 M1 추적 안 된 파일도 후보에 넣음: CAUGHT — rc 1 — FAILED (failures=2)
     FAIL: test_4_untracked_test_file_is_not_run (test_run_python_suites.RunPythonSuitesTests.test_4_untracked_test_file_is_not_run)
@@ -11,10 +11,11 @@ M2 discover 의 cwd=저장소 루트 삭제: CAUGHT — rc 1 — FAILED (failure
     FAIL: test_4_untracked_test_file_is_not_run (test_run_python_suites.RunPythonSuitesTests.test_4_untracked_test_file_is_not_run)
 M3 인자 없을 때 기본 저장소 경로를 tools/ 로: CAUGHT — rc 1 — FAILED (failures=1)
     FAIL: test_7_real_repo_candidates_cover_known_dirs (test_run_python_suites.RunPythonSuitesTests.test_7_real_repo_candidates_cover_known_dirs)
-M4 discover 패턴을 다른 이름으로: CAUGHT — rc 1 — FAILED (failures=3)
+M4 discover 패턴을 다른 이름으로: CAUGHT — rc 1 — FAILED (failures=4)
     FAIL: test_1_runs_every_tracked_test_dir (test_run_python_suites.RunPythonSuitesTests.test_1_runs_every_tracked_test_dir)
     FAIL: test_2_skips_openspec_harness_tests (test_run_python_suites.RunPythonSuitesTests.test_2_skips_openspec_harness_tests)
     FAIL: test_4_untracked_test_file_is_not_run (test_run_python_suites.RunPythonSuitesTests.test_4_untracked_test_file_is_not_run)
+    FAIL: test_7_real_repo_candidates_cover_known_dirs (test_run_python_suites.RunPythonSuitesTests.test_7_real_repo_candidates_cover_known_dirs)
 M5 실패 요약을 찍고도 rc 0: CAUGHT — rc 1 — FAILED (failures=2)
     FAIL: test_3_failure_keeps_running_and_is_summarised (test_run_python_suites.RunPythonSuitesTests.test_3_failure_keeps_running_and_is_summarised)
     FAIL: test_boom (test_bad.T.test_boom)

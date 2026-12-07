@@ -72,3 +72,29 @@
 
 - 3.3 수리 → Manager 가 `manager_mutate.py` 재실행으로 7/7 확인. 3.4 외부 리뷰 1회(Codex). 그 뒤 4.1.
 - 안 본 것: 새로 들어온 7 스위트의 반복 실행 안정성은 구현자 1회 + Manager 1회뿐(둘 다 rc 0).
+
+# 외부 리뷰 1회 — Codex(task 3.4, 2026-12-08 04:25~04:28 KST, 대상 HEAD `3c9f844c5`)
+
+- 실행: `codex exec -s read-only -C <scratchpad>/codex-a236/input --skip-git-repo-check --color never "<프롬프트>" </dev/null`(codex-cli 0.165.0), rc 0, 2분 25초.
+  입력은 저장소 밖 scratchpad 의 한 폴더뿐 — `origin/main..HEAD` diff(실행기 · 시험 · `Makefile` · README 3 · `.claude/CLAUDE.md` 한 문장 `-U0`, hunk 머리의 함수 문맥 지움) + proposal · design · spec delta.
+  `-C` 를 저장소가 아니라 그 폴더로 줘서 저장소의 다른 내용은 보내지 않았고, Codex 의 exec 3건도 전부 그 폴더 안이었다(출력 원문 51 · 414 · 564 행).
+  프롬프트 `analysis/review/codex-external-review-prompt.txt` — 결론 없이 「조용히 빠지는 시험 폴더 · 실패가 rc 0 으로 보이는 경로 · 픽스처가 바깥 저장소를 건드리는 경로 · 실패할 수 없는 시험」 을 물음.
+  출력 전문 `analysis/review/codex-external-review-2026-12-08.txt`.
+- **한계:** 읽기 전용 샌드박스라 Codex 는 시험 · 픽스처를 하나도 못 돌렸다(메모리 안 탐침만). 그래서 실행기 쪽 발견은 `analysis/review/codex_repro.py`(임시 저장소, 실제 저장소는 읽기만)로
+  재현했다 — 결과 `analysis/review/codex-repro-result.txt`(실제 저장소 index 44797 항목 전후 불변).
+- Codex 판정: 오늘 13 폴더 모양에서 **P0 없음**. P1 4 · P2 3.
+
+| # | Codex 등급 | 발견 | 재현 | 처분 |
+|---|---|---|---|---|
+| 1 | P1 | 실행기가 물려받은 `GIT_DIR` · `GIT_INDEX_FILE` 을 버리지 않아 다른 index 를 읽을 수 있음 | 실제로 생기는 모양(연결 worktree 의 `git rebase -x` 가 내보내는 자기 `GIT_DIR`)으로 실제 저장소 `collect`: 13곳 = 13곳, 같음 | **기각.** 다른 index 를 가리키는 `GIT_INDEX_FILE` 은 운영자의 명시 지정이고, 게이트의 다른 git 호출도 모두 같은 env 를 따른다 — 실행기만 버리면 오히려 판정이 갈린다. 픽스처 쪽(바깥 저장소 쓰기)은 test_9 가 이미 막음 |
+| 2 | P1 | 추적되나 작업 트리에서 지운 실패 시험은, 같은 폴더에 통과 시험이 있으면 조용히 빠지고 rc 0 | **재현** rc 0(`== a` · `Ran 1 test`) | **Manager 결정으로 넘김.** 실행기 수정(추적 경로마다 파일 존재 단언)이 필요하고 design D1 · proposal 「거부하는 정상 입력」 이 바뀐다(`git rm` 전 지운 상태 · non-cone sparse 사본이 실패하게 됨). CI 체크아웃 · 커밋된 트리에는 해당 없음 |
+| 3 | P1 | 이름이 Python 식별자가 아닌 `test_*.py`(예 `test_broken-name.py`)는 unittest 가 안 싣고, 같은 폴더 통과 시험 덕에 rc 0 | **재현** rc 0. 오늘 추적 `test_*.py` 35개 중 해당 0 | **기각(중복)** — 구현자 리뷰 A1 과 같은 발견이고 Manager 가 「오늘 0, 생기면 고침」 으로 이미 처분. 재현으로 처분 근거만 갱신 |
+| 4 | P1 | 추적 폴더 안의 추적 안 된 시험도 돈다 — design D1 「추적되지 않은 시험 파일은 돌지 않는다」 와 다름. test_4 는 다른 폴더(`u/`)라 이 경우를 못 봄 | **재현** rc 1(추적 안 된 실패 시험이 돌아 실패) | **Manager 결정으로 넘김(문서).** 조용한 통과가 아니라 더 엄격한 쪽(시끄러운 실패)이다. D1 문구를 「추적 시험이 있는 폴더를 고르고, 그 폴더 안은 작업 트리 전체를 돈다」 로 고칠지 — design.md 는 이 task 의 허용 파일 밖 |
+| 5 | P2 | `text=True` 가 경로 속 `\r` 을 `\n` 으로 바꿈 · 비 UTF-8 이름은 예외 | 오늘 추적 `test_*.py` 경로에 CR 0. 비 UTF-8 은 예외 → rc ≠ 0(시끄러움) | **기각** — 오늘 해당 0, 대부분 시끄러운 실패. 기록만 |
+| 6 | P2 | test_1 은 머리 줄만 보는데 머리 줄은 실행 전에 찍힘 — 하위 폴더를 안 돌아도 통과 | **RED**: 변이 ⑧(머리 줄만 찍고 `/` 든 폴더는 건너뜀) SURVIVED(`analysis/tdd/red-codex.txt`) | **수리** `0d4634b83`: test_1 이 폴더마다 unittest 의 `Ran 2 tests in` · `Ran 1 test in` 을 단언 → ⑧ CAUGHT |
+| 7 | P2 | test_7 은 `collect(ROOT)` 만 불러 `main()` 의 인자 없는 기본 경로 선택(`if args else ROOT`)을 안 지남 — `Path.cwd()` 로 바꿔도 통과 | **RED**: 변이 ⑦(`if args else Path.cwd()`) SURVIVED | **수리** `0d4634b83`: test_10 이 cwd 를 ROOT 밖 임시 폴더로 옮기고 `collect` 를 실패하게 mock 한 뒤 `main([])` → `collect` 가 실행기 `ROOT` 로 한 번 불림 단언(실제 스위트는 안 돎) → ⑦ CAUGHT |
+
+- 수리 뒤 재실행(HEAD `0d4634b83`): 구현자 하네스 **8/8 CAUGHT**(①~⑧, `analysis/mutation/result.txt`) · Manager 하네스 **7/7 CAUGHT**(`manager-result.txt`), 원본 sha256 불변. 실행기 `run_python_suites.py` diff 0.
+- Codex 가 「맞다」 고 본 것(검증 아님, 읽기): 후보 수집의 `parents[2]` · 루트 `test_*.py` 포함 · `-z` · 폴더별 별도 프로세스 · rc 5 와 신호 종료를 실패로 셈 · Makefile 레시피에 오류 무시 접두 · 파이프 없음 · TempRepo 의 GIT_* 제거.
+- Codex 가 따로 적은 관찰: 전부 skip 인 폴더는 rc 0 — 구현자 리뷰 A2 와 같음(처분 그대로).
+- 수리 뒤 `make sdd-test` 전체는 다시 돌리지 않았다 — 바뀐 것은 시험 파일 하나이고 그 파일은 11 OK(`python3 -m unittest discover -s tools/sdd -p 'test_run_python_suites.py'`).

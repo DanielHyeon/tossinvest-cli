@@ -1,7 +1,7 @@
-# 명령: TMPDIR=<scratchpad> python3 -I -B openspec/changes/a236-sdd-test-runs-every-python-suite/analysis/mutation/mutate.py — 실행 2026-12-08T04:22:33+09:00, rc 0 (task 3.3 시험 수리 746d48434 뒤 재실행)
+# 명령: TMPDIR=<scratchpad> python3 -I -B openspec/changes/a236-sdd-test-runs-every-python-suite/analysis/mutation/mutate.py — 실행 2026-12-08T04:30:45+09:00, rc 0 (task 3.4 외부 리뷰 수리 0d4634b83 뒤 재실행, 변이 ⑦ ⑧ 추가)
 # 참고: ②의 'FAIL: test_boom (test_bad…)' 줄은 시험 단언 메시지에 실린 임시 픽스처 출력임(실패한 시험 아님)
-# 첫 실행(HEAD a22878570, ①~⑤ 5/5 CAUGHT)은 커밋 1555c7971, 둘째(HEAD 62dc86069, 6/6)는 85107e4b0 의 이 파일에 있음
-# a236 변이 — HEAD 746d4843433ebcef6244fbc1069145151c8106d8 — 사본 /tmp/claude-1000/s/747251744373/scratchpad/a236-mut-_whl2n9x/clone — 3.12.3
+# 이전 실행: a22878570 ①~⑤ 5/5(1555c7971) · 62dc86069 6/6(85107e4b0) · 746d48434 6/6(2b85c8722) · 수리 전 ⑦ ⑧ SURVIVED 는 analysis/tdd/red-codex.txt
+# a236 변이 — HEAD 0d4634b83fd99663b6f7dba55b032b5e94c03cb6 — 사본 /tmp/claude-1000/s/747251744373/scratchpad/a236-mut-s3k86r27/clone — 3.12.3
 대조군(무변이): rc 0 — OK
 ① openspec/ 제외 삭제: CAUGHT — rc 1 — FAILED (failures=2)
     FAIL: test_2_skips_openspec_harness_tests (test_run_python_suites.RunPythonSuitesTests.test_2_skips_openspec_harness_tests)
@@ -18,5 +18,9 @@
     FAIL: test_5_dir_with_zero_tests_fails (test_run_python_suites.RunPythonSuitesTests.test_5_dir_with_zero_tests_fails)
 ⑥ git 실패 가드 삭제: CAUGHT — rc 1 — FAILED (failures=1)
     FAIL: test_6b_not_a_git_repo_fails (test_run_python_suites.RunPythonSuitesTests.test_6b_not_a_git_repo_fails)
+⑦ 인자 없을 때 저장소 경로를 cwd 로: CAUGHT — rc 1 — FAILED (failures=1)
+    FAIL: test_10_no_argument_uses_runner_root_not_cwd (test_run_python_suites.RunPythonSuitesTests.test_10_no_argument_uses_runner_root_not_cwd)
+⑧ 머리 줄만 찍고 하위 폴더는 안 돎: CAUGHT — rc 1 — FAILED (failures=1)
+    FAIL: test_1_runs_every_tracked_test_dir (test_run_python_suites.RunPythonSuitesTests.test_1_runs_every_tracked_test_dir)
 원본 sha256 불변: 88e9fe66668cf3de9c1353ca7d57ec898abacd79e5c4a3f8b29f5922ba8a8dc7
-결과: CAUGHT 6 / SURVIVED 0
+결과: CAUGHT 8 / SURVIVED 0
