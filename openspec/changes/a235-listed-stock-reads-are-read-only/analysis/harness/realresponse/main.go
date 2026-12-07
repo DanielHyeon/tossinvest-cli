@@ -65,6 +65,7 @@ type attemptRecord struct {
 type recorder struct {
 	base http.RoundTripper
 	max  int
+	now  func() time.Time // 승인 창 검사 시계(시험이 주입)
 
 	mu       sync.Mutex
 	attempts int
@@ -88,12 +89,19 @@ func (r *recorder) RoundTrip(req *http.Request) (*http.Response, error) {
 		r.mu.Unlock()
 		return nil, fmt.Errorf("%w: /api/ attempt cap %d reached", errRefused, r.max)
 	}
+	// 승인 창은 /api/ 요청마다 보내기 직전에 다시 봄 — 시작 때만 보면 간격 · 재시도 중에 제외 창 · 날짜를 넘음(외부 리뷰 4).
+	at := r.now()
+	if err := approvedWindow(at); err != nil {
+		r.stopped = "approval window closed at " + at.In(kst).Format(time.RFC3339)
+		r.mu.Unlock()
+		return nil, fmt.Errorf("%w: %s", errRefused, r.stopped)
+	}
 	r.attempts++
 	rec := &attemptRecord{Attempt: r.attempts, Method: req.Method, Path: req.URL.Path, Query: req.URL.RawQuery}
 	r.last = rec
 	r.mu.Unlock()
 
-	rec.TimeKST = time.Now().In(kst).Format(time.RFC3339)
+	rec.TimeKST = at.In(kst).Format(time.RFC3339)
 	resp, err := r.base.RoundTrip(req)
 	if err != nil {
 		rec.Outcome = "transport error"
@@ -118,6 +126,38 @@ func (r *recorder) RoundTrip(req *http.Request) (*http.Response, error) {
 	// 클라이언트가 같은 본문을 다시 읽도록 채워 돌려줌.
 	resp.Body = io.NopCloser(bytes.NewReader(body))
 	return resp, nil
+}
+
+// newRecorder 는 keep-alive 를 끈 transport 위의 recorder 임 — 재사용 연결이 없으면 Go transport 가 응답 전 끊긴 GET 을
+// 안에서 다시 보내는 경로가 없어 recorder 시도 수 = 실제 전송 수(외부 리뷰 2).
+func newRecorder(now func() time.Time) *recorder {
+	tr := http.DefaultTransport.(*http.Transport).Clone()
+	tr.DisableKeepAlives = true
+	return &recorder{base: tr, max: maxAPIAttempts, now: now}
+}
+
+// classify 는 오류를 분류 · 상태 코드로만 줄임 — err.Error() 원문은 응답 본문(되울린 자격 포함)을 실을 수 있어
+// 출력 · 반환 · meta.json 어디에도 싣지 않음(외부 리뷰 3). status 는 recorder 가 본 /api/ 응답 상태(0 = 응답 없음 · 안 보냄).
+func classify(err error, status int) string {
+	var apiErr *official.APIError
+	switch {
+	case status >= 300:
+		return fmt.Sprintf("server status=%d", status)
+	case status >= 200:
+		return "decode"
+	case errors.As(err, &apiErr):
+		return fmt.Sprintf("server status=%d", apiErr.Code)
+	case errors.Is(err, official.ErrAuth):
+		return "auth"
+	case errors.Is(err, official.ErrRateLimited):
+		return "rate limited"
+	case errors.Is(err, official.ErrTransport):
+		return "transport"
+	case errors.Is(err, official.ErrServer):
+		return "server"
+	default:
+		return "error"
+	}
 }
 
 func (r *recorder) snapshot() (last *attemptRecord, stopped string, attempts int) {
@@ -157,9 +197,15 @@ func (h *harness) call(ctx context.Context, n int, name string, do func() (int, 
 			rec = last
 		}
 		if rec == nil {
-			// 보내지 않음 — 요청 전 거절(상한 · 정지 · 입력 검사).
-			fmt.Fprintf(h.log, "call %d %s: not sent: %v\n", n, name, err)
-			return 0, fmt.Errorf("call %d %s not sent: %w", n, name, err)
+			// 보내지 않음 — 요청 전 거절(상한 · 정지 · 승인 창 · 입력 검사 · 토큰 교환 실패).
+			class := classify(err, 0)
+			if stopped != "" {
+				class = "refused: " + stopped // 하네스가 만든 글 — 응답 본문 없음
+			} else if attempts >= h.rec.max {
+				class = "refused: /api/ attempt cap"
+			}
+			fmt.Fprintf(h.log, "call %d %s: not sent: %s\n", n, name, class)
+			return 0, fmt.Errorf("call %d %s not sent: %s", n, name, class)
 		}
 		rec.Call, rec.Name, rec.CallAttempt = n, name, try
 		if attempts > before+1 {
@@ -169,7 +215,7 @@ func (h *harness) call(ctx context.Context, n int, name string, do func() (int, 
 		if err == nil {
 			rec.Outcome = fmt.Sprintf("ok rows=%d", rows)
 		} else {
-			rec.Outcome = strings.TrimSpace(rec.Outcome + " error: " + err.Error())
+			rec.Outcome = strings.TrimSpace(rec.Outcome + " error: " + classify(err, rec.Status))
 		}
 		if werr := h.save(rec, try); werr != nil {
 			return rows, werr
@@ -195,8 +241,9 @@ func (h *harness) call(ctx context.Context, n int, name string, do func() (int, 
 }
 
 // save 는 본문 원문(gzip) · meta.json 을 씀. 성공한 시도는 0N-<name>.body.gz, 실패한 시도는 0N-<name>.try<k>.body.gz.
+// 4xx 본문은 저장하지 않고 sha256 · 바이트 수만 남김 — 요청 값(자격 · 헤더)을 되울릴 수 있음(외부 리뷰 3). 200 · 5xx 는 저장.
 func (h *harness) save(rec *attemptRecord, try int) error {
-	if rec.Status != 0 {
+	if rec.Status != 0 && (rec.Status < 400 || rec.Status >= 500) {
 		file := fmt.Sprintf("%02d-%s.body.gz", rec.Call, rec.Name)
 		if !strings.HasPrefix(rec.Outcome, "ok ") {
 			file = fmt.Sprintf("%02d-%s.try%d.body.gz", rec.Call, rec.Name, try)
@@ -280,11 +327,14 @@ func (h *harness) run(ctx context.Context) error {
 	return nil
 }
 
-// approvedWindow 는 사람 승인 창(2026-12-07 09:00 KST 이후, 09:30~09:50 · 16:20~16:40 제외)임.
+// approvedWindow 는 사람 승인 창(2026-12-07 KST 하루 09:00 이후, 09:30~09:50 · 16:20~16:40 제외)임 — 날짜가 바뀌면 승인은 끝남(design D4).
 func approvedWindow(now time.Time) error {
 	t := now.In(kst)
 	if t.Before(time.Date(2026, 12, 7, 9, 0, 0, 0, kst)) {
 		return fmt.Errorf("now %s is before the approved start 2026-12-07 09:00 KST", t.Format(time.RFC3339))
+	}
+	if !t.Before(time.Date(2026, 12, 8, 0, 0, 0, 0, kst)) {
+		return fmt.Errorf("now %s is after the approved day 2026-12-07 KST", t.Format(time.RFC3339))
 	}
 	hm := t.Hour()*60 + t.Minute()
 	if (hm >= 9*60+30 && hm < 9*60+50) || (hm >= 16*60+20 && hm < 16*60+40) {
@@ -294,15 +344,15 @@ func approvedWindow(now time.Time) error {
 }
 
 func main() {
-	if err := realMain(os.Args[1:], os.Stdout, time.Now(), ""); err != nil {
+	if err := realMain(os.Args[1:], os.Stdout, time.Now, ""); err != nil {
 		fmt.Fprintln(os.Stderr, "a235 harness:", err)
 		os.Exit(1)
 	}
 }
 
-// realMain 은 시험이 가짜 서버로 부를 수 있게 갈라 둔 진입점임. baseURL 은 시험 전용(main 은 "" = 공식 기본 URL)이고
-// 비어 있지 않으면 승인 창 · 간격 하한 검사를 건너뜀.
-func realMain(args []string, log io.Writer, now time.Time, baseURL string) error {
+// realMain 은 시험이 가짜 서버 · 시계로 부를 수 있게 갈라 둔 진입점임. baseURL 은 시험 전용(main 은 "" = 공식 기본 URL)이고
+// 비어 있지 않으면 간격 하한 검사만 건너뜀(승인 창은 언제나 검사 — 시작 때와 /api/ 요청마다).
+func realMain(args []string, log io.Writer, now func() time.Time, baseURL string) error {
 	fs := flag.NewFlagSet("realresponse", flag.ContinueOnError)
 	configDir := fs.String("config-dir", "", "Open API 자격 · 토큰 디렉터리(필수, 기본값 없음)")
 	out := fs.String("out", "internal/official/testdata/a235", "응답 저장 디렉터리")
@@ -326,10 +376,8 @@ func realMain(args []string, log io.Writer, now time.Time, baseURL string) error
 	if *gap < 2*time.Second && baseURL == "" {
 		return errors.New("--gap must be at least 2s")
 	}
-	if baseURL == "" {
-		if err := approvedWindow(now); err != nil {
-			return err
-		}
+	if err := approvedWindow(now()); err != nil {
+		return err
 	}
 	if _, err := os.Stat(filepath.Join(*out, "meta.json")); err == nil {
 		return fmt.Errorf("%s/meta.json exists — a previous run; count its attempts before running again", *out)
@@ -344,14 +392,16 @@ func realMain(args []string, log io.Writer, now time.Time, baseURL string) error
 	if _, err := os.Stat(tokenFile); err != nil {
 		return fmt.Errorf("token file missing under --config-dir; refusing to run")
 	}
-	creds, err := official.LoadCredentials(os.Getenv, credFile)
+	// env 를 읽지 않음 — env 자격이 --config-dir 의 파일보다 먼저 쓰이면 전용 키 디렉터리가 못 박히지 않음(외부 리뷰 5, 선례 verify_reconcile.go noEnv).
+	noEnv := func(string) string { return "" }
+	creds, err := official.LoadCredentials(noEnv, credFile)
 	if err != nil {
 		return errors.New("reading the Open API credentials failed") // 원인 글에 자격 조각이 섞일 수 있어 버림
 	}
 	if creds == nil {
 		return errors.New("no Open API credentials under --config-dir")
 	}
-	rec := &recorder{base: http.DefaultTransport.(*http.Transport).Clone(), max: maxAPIAttempts}
+	rec := newRecorder(now)
 	opts := []official.Option{official.WithHTTPClient(&http.Client{Transport: rec, Timeout: 60 * time.Second})}
 	if baseURL != "" {
 		opts = append(opts, official.WithBaseURL(baseURL))

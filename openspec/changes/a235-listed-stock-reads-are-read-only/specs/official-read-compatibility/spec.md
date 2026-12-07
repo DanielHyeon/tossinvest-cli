@@ -2,7 +2,7 @@
 
 ### Requirement: Listed-stock universe reads are read-only
 
-The official client SHALL offer a listed-stock read (`GET /api/v1/stocks/all`) and a stock-detail read (`GET /api/v1/stocks`) that return broker rows verbatim. Each read MUST issue only GET requests to its own path, MUST NOT send an account header or a request body, and MUST NOT write client, order, or journal state. A row missing a field the contract marks required SHALL fail the whole read, except shares outstanding (next requirement).
+The official client SHALL offer a listed-stock read (`GET /api/v1/stocks/all`) and a stock-detail read (`GET /api/v1/stocks`) that return broker rows verbatim. Each read MUST issue only GET requests to its own path, MUST NOT send an account header or a request body, and MUST NOT write order or journal state, or client state beyond what every existing GET records (token cache, rate budget). A row missing a required field SHALL fail the whole read, except shares outstanding (next requirement).
 
 #### Scenario: Listed stocks of one market
 - **WHEN** the listed-stock read is called with market `KOSPI`, security type `STOCK` and common-share `true`

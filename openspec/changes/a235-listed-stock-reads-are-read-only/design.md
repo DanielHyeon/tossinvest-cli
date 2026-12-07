@@ -99,8 +99,15 @@ func (c *Client) StockDetails(ctx context.Context, symbols []string) ([]StockDet
      위 규칙만으로는 `x := &Client{}; x.post(…)` · `new(Client).deleteAcct(…)` · `(*Client).post` · `func h(x *Client)` 가 위반 0 이었다.
      오늘 요청이 안 나가는 것은 영값 `Client` 의 `tm` 이 nil 이라 먼저 패닉하기 때문이다 — 우연이 닫아 둔 문이다.
      수신자 선언 밖의 `Client` 사용(복합 리터럴 · `new` · 메서드 식 · 인자 · 변수 · 필드 타입 · 패키지 `var` 초기화식)은 전부 위반.
+   - **호출은 허용 목록 안에서만(외부 리뷰 1 · 6, 2026-12-07):** 식별자 규칙만으로는 `ctx.Value("w").(interface{ post(…) error })` 로 받은 값의
+     `.post(…)` 호출이 위반 0 이었다(선택자 이름은 미해소 식별자가 아니고, 수신자 `c` 를 가린 지역 변수는 다른 객체다). `fmt.Println` · 지역 구조체의
+     `func()` 필드 호출도 같았다. 그래서 파일의 **모든 호출식**을 센다: 선택자 호출의 메서드 이름 ⊆ 시험 리터럴 목록(지금 파일이 쓰는 것만 —
+     `get` · `Set` · `Errorf` · `FormatBool` · `Join` · `ContainsAny` · `MustCompile` · `MatchString` 류), 식별자 호출 ⊆ {`make` · `append` · `len` ·
+     이 파일이 선언한 함수}. 그 밖의 호출(`post` · `Value` · `Println` · 함수 값 호출 · 형 변환 아닌 괄호 호출)은 위반.
+     형 단언 · 메서드를 가진 `interface` 리터럴 · 함수 리터럴 · 함수 타입 필드는 파일에 0(지금 0 — 길 자체를 닫는다).
+   - **파일 밖 이름에 쓰지 않는다:** 대입 · `++`/`--` · `&` 의 대상 뿌리 식별자가 미해소(파일 밖)면 위반 — `ErrServer = …` 로 패키지 sentinel 을 바꾸는 길.
    - **양성 대조군:** 같은 판정 함수에 위반을 심은 소스 문자열(`c.post` · `c.getAcct` · `d := c` · `c.accountSeq.Store(1)` · `buildOrderCreate(…)` · `import "os"` ·
-     `import ".../internal/orderintent"` · `&Client{}` · `new(Client)` · `(*Client).post` · `func h(x *Client)` · 패키지 `var` 초기화식의 `new(Client)`)을 넣어 각각 그 위반이 이름과 함께 나오는지 단언한다. 실제 파일은 위반 0.
+     `import ".../internal/orderintent"` · `&Client{}` · `new(Client)` · `(*Client).post` · `func h(x *Client)` · 패키지 `var` 초기화식의 `new(Client)` · 외부 리뷰의 넷: `ctx.Value` 형 단언 뒤 `.post` · `fmt.Println` · `ErrServer = …` · 지역 구조체 `func()` 필드 호출)을 넣어 각각 그 위반이 이름과 함께 나오는지 단언한다. 실제 파일은 위반 0.
 
 ③ **나간 요청 전수(행동):** 실제 `Client`(`New` + `WithBaseURL` + `WithHTTPClient`)를 요청을 전부 기록하는 `httptest` 서버에 붙인다 — 생산 경로가 직접 돈다.
    메서드마다 (a) 정상, (b) 첫 응답 401 → 토큰 갱신 → 200. 단언: `/api/` 요청은 전부 `GET`, 경로는 그 메서드의 경로 하나, 질의는 기대 문자열 그대로,

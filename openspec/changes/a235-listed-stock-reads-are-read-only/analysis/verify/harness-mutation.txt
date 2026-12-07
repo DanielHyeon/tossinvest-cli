@@ -1,8 +1,18 @@
-# 하네스 사본 변이 — 2026-12-07T09:02:15+09:00 (사본 analysis/harness/realresponse-mut-<pid>, 무변이 대조군 전후 GREEN, 원본 sha 불변, 사본 삭제)
-무변이 대조군(전): (0, [])
-[401/429 정지 삭제] CAUGHT ['TestA235HarnessStopsAtTheFirst401Or429']
-[상한 삭제] CAUGHT ['TestA235HarnessRecorderRefusesTheSeventhAPIAttempt']
-[Authorization 기록] CAUGHT ['TestA235HarnessHappyPathSavesFourBodiesAndNoSecrets', 'TestA235HarnessStopsAtTheFirst401Or429']
-[재시도 없음] CAUGHT ['TestA235HarnessRetriesA5xxOnceThenStops', 'TestA235HarnessSameDecodeFailureOnTheSameBodyIsAResult']
-무변이 대조군(후): (0, [])
-원본 sha 같음: True 사본 삭제: True
+# 하네스 사본 변이 — 2026-12-07T09:19:16+09:00 (외부 리뷰 2~5 수리 뒤, 앞선 4 종 + 7 종)
+$ python3 openspec/changes/a235-listed-stock-reads-are-read-only/analysis/verify/mutate_harness.py
+원본 main.go sha256 136437268fd33209d076fe8fe341fa9fb149ec46ff8d1b0e4ad05701d913e644  사본 ./openspec/changes/a235-listed-stock-reads-are-read-only/analysis/harness/realresponse-mut-3136115
+무변이 대조군(전): rc=0 failed=[]
+[401/429 정지 삭제] CAUGHT rc=1 — TestA235HarnessStopsAtTheFirst401Or429
+[상한 삭제] CAUGHT rc=1 — TestA235HarnessRecorderRefusesTheSeventhAPIAttempt
+[Authorization 기록] CAUGHT rc=1 — TestA235HarnessEchoed4xxBodyIsNotKept, TestA235HarnessHappyPathSavesFourBodiesAndNoSecrets, TestA235HarnessStopsAtTheFirst401Or429
+[재시도 없음] CAUGHT rc=1 — TestA235HarnessRetriesA5xxOnceThenStops, TestA235HarnessSameDecodeFailureOnTheSameBodyIsAResult
+[R2 keep-alive 켬] CAUGHT rc=1 — TestA235HarnessServerCountEqualsRecorderCountOnAHungUpConnection, TestA235HarnessTransportDisablesKeepAlives
+[R3 오류 원문 출력] CAUGHT rc=1 — TestA235HarnessEchoed4xxBodyIsNotKept
+[R3 안 보낸 오류 원문 출력] CAUGHT rc=1 — TestA235HarnessTokenExchangeErrorBodyIsNotPrinted
+[R3 4xx 본문 저장] CAUGHT rc=1 — TestA235HarnessEchoed4xxBodyIsNotKept
+[R4 날짜 상한 삭제] CAUGHT rc=1 — TestA235HarnessApprovalEndsWithTheDay
+[R4 호출별 창 검사 삭제] CAUGHT rc=1 — TestA235HarnessWindowIsCheckedBeforeEveryAPIRequest
+[R5 os.Getenv 로 되돌림] CAUGHT rc=1 — TestA235HarnessIgnoresEnvironmentCredentials
+무변이 대조군(후): rc=0 failed=[]
+끝: 원본 sha256 같음, 사본 삭제 True
+rc=0

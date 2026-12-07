@@ -38,6 +38,83 @@ var a235AllowedUnresolved = map[string]bool{
 	"context": true, "fmt": true, "url": true, "regexp": true, "strconv": true, "strings": true,
 }
 
+// a235AllowedSelectorCalls 는 읽기 파일이 부를 수 있는 선택자 호출(메서드 이름 → 수신자 종류) 전부임 — 지금 파일이 쓰는 것만(외부 리뷰 1 · 6).
+// 수신자 종류: "receiver" = 그 메서드의 수신자, 패키지 이름 = 그 import 식별자, "package var" = 이 파일의 패키지 var,
+// "url.Values local" = `x := url.Values{}` 로 선언한 지역 변수. 이름만 맞는 아무 값의 메서드는 통과하지 않음.
+var a235AllowedSelectorCalls = map[string]string{
+	"get": "receiver", "Errorf": "fmt", "FormatBool": "strconv", "Join": "strings", "ContainsAny": "strings",
+	"MustCompile": "regexp", "MatchString": "package var", "Set": "url.Values local",
+}
+
+// a235AllowedIdentCalls 는 식별자 호출(이름 → 종류) 전부임 — 내장 셋과 이 파일이 선언한 함수.
+var a235AllowedIdentCalls = map[string]string{
+	"make": "builtin", "append": "builtin", "len": "builtin",
+	"nullResultError": "file func", "requiredFieldError": "file func", "sharesOutstandingMissing": "file func",
+}
+
+// a235ReceiverKind 는 선택자 호출 수신자 x 가 종류 kind 에 맞는지 봄.
+func a235ReceiverKind(x ast.Expr, kind string, receivers map[*ast.Object]bool, pkgVars map[*ast.ValueSpec]bool) bool {
+	id, ok := x.(*ast.Ident)
+	if !ok {
+		return false
+	}
+	switch kind {
+	case "receiver":
+		return id.Obj != nil && receivers[id.Obj]
+	case "package var":
+		vs, ok := a235ObjDecl(id).(*ast.ValueSpec)
+		return ok && id.Obj.Kind == ast.Var && pkgVars[vs]
+	case "url.Values local":
+		as, ok := a235ObjDecl(id).(*ast.AssignStmt)
+		if !ok || as.Tok != token.DEFINE || len(as.Lhs) != len(as.Rhs) {
+			return false
+		}
+		for i, l := range as.Lhs {
+			if lid, ok := l.(*ast.Ident); ok && lid.Obj == id.Obj {
+				cl, ok := as.Rhs[i].(*ast.CompositeLit)
+				sel, ok2 := cl.Type.(*ast.SelectorExpr)
+				if !ok || !ok2 {
+					return false
+				}
+				pkg, ok := sel.X.(*ast.Ident)
+				return ok && pkg.Obj == nil && pkg.Name == "url" && sel.Sel.Name == "Values"
+			}
+		}
+		return false
+	default: // 패키지 이름 — 미해소 import 식별자만(같은 이름의 지역 값은 Obj 가 있음)
+		return id.Obj == nil && id.Name == kind
+	}
+}
+
+func a235ObjDecl(id *ast.Ident) any {
+	if id.Obj == nil {
+		return nil
+	}
+	return id.Obj.Decl
+}
+
+// a235WriteRoot 는 대입 · ++/-- · & 대상의 뿌리 식별자임(선택자 · 색인 · 역참조 · 괄호를 벗김).
+func a235WriteRoot(e ast.Expr) *ast.Ident {
+	for {
+		switch x := e.(type) {
+		case *ast.Ident:
+			return x
+		case *ast.SelectorExpr:
+			e = x.X
+		case *ast.IndexExpr:
+			e = x.X
+		case *ast.IndexListExpr:
+			e = x.X
+		case *ast.StarExpr:
+			e = x.X
+		case *ast.ParenExpr:
+			e = x.X
+		default:
+			return nil
+		}
+	}
+}
+
 // listedStocksReadOnlyViolations 는 읽기 파일 소스 하나를 받아 읽기 전용 위반을 이름과 함께 전부 돌려줌(D2 ②).
 // 실제 파일과 위반을 심은 대조군 소스에 같은 함수를 씀 — 판정이 둘로 갈라지지 않게.
 func listedStocksReadOnlyViolations(src []byte) []string {
@@ -93,7 +170,118 @@ func listedStocksReadOnlyViolations(src []byte) []string {
 			out = append(out, "unresolved identifier "+id.Name)
 		}
 	}
+	// 호출 · 형 단언 · 함수 값 · 파일 밖 쓰기(외부 리뷰 1 · 6) — 식별자 규칙이 못 보는 길: 선택자 이름은 미해소 식별자가 아니고,
+	// 수신자를 가린 지역 변수 · ctx.Value 로 받은 값 · 함수 필드는 다른 객체라 수신자 규칙 밖임.
+	receivers, pkgVars, unresolved, ownFuncTypes := map[*ast.Object]bool{}, map[*ast.ValueSpec]bool{}, map[*ast.Ident]bool{}, map[*ast.FuncType]bool{}
+	for _, id := range f.Unresolved {
+		unresolved[id] = true
+	}
+	for _, decl := range f.Decls {
+		switch d := decl.(type) {
+		case *ast.FuncDecl:
+			ownFuncTypes[d.Type] = true
+			if d.Recv != nil {
+				for _, field := range d.Recv.List {
+					for _, name := range field.Names {
+						if name.Obj != nil {
+							receivers[name.Obj] = true
+						}
+					}
+				}
+			}
+		case *ast.GenDecl:
+			for _, spec := range d.Specs {
+				if vs, ok := spec.(*ast.ValueSpec); ok && d.Tok == token.VAR {
+					pkgVars[vs] = true
+				}
+			}
+		}
+	}
+	line := func(n ast.Node) int { return fset.Position(n.Pos()).Line }
+	write := func(e ast.Expr) {
+		if id := a235WriteRoot(e); id != nil && unresolved[id] {
+			out = append(out, fmt.Sprintf("file-outside name %s used as a write target (line %d)", id.Name, line(id)))
+		}
+	}
+	ast.Inspect(f, func(n ast.Node) bool {
+		switch x := n.(type) {
+		case *ast.CallExpr:
+			switch fun := x.Fun.(type) {
+			case *ast.SelectorExpr:
+				name := a235ExprString(fset, fun.X) + "." + fun.Sel.Name
+				kind, ok := a235AllowedSelectorCalls[fun.Sel.Name]
+				switch {
+				case !ok:
+					out = append(out, fmt.Sprintf("call to %s is not allowed (line %d)", name, line(x)))
+				case !a235ReceiverKind(fun.X, kind, receivers, pkgVars):
+					want := kind
+					switch kind {
+					case "receiver":
+						want = "the method receiver"
+					case "package var":
+						want = "a package var"
+					case "url.Values local":
+						want = "a url.Values{} local"
+					}
+					out = append(out, fmt.Sprintf("call to %s on a receiver that is not %s (line %d)", name, want, line(x)))
+				}
+			case *ast.Ident:
+				kind, ok := a235AllowedIdentCalls[fun.Name]
+				fileFunc := fun.Obj != nil && fun.Obj.Kind == ast.Fun
+				if !ok || (kind == "builtin" && fun.Obj != nil) || (kind == "file func" && !fileFunc) {
+					out = append(out, fmt.Sprintf("call to %s is not allowed (line %d)", fun.Name, line(x)))
+				}
+			default:
+				out = append(out, fmt.Sprintf("call to %s is not allowed (line %d)", a235ExprString(fset, x.Fun), line(x)))
+			}
+		case *ast.TypeAssertExpr:
+			out = append(out, fmt.Sprintf("type assertion is not allowed (line %d)", line(x)))
+		case *ast.InterfaceType:
+			if x.Methods != nil && len(x.Methods.List) > 0 {
+				out = append(out, fmt.Sprintf("interface type with methods is not allowed (line %d)", line(x)))
+				for _, m := range x.Methods.List {
+					if ft, ok := m.Type.(*ast.FuncType); ok {
+						ownFuncTypes[ft] = true // 메서드 시그니처는 인터페이스 문구로만 셈
+					}
+				}
+			}
+		case *ast.FuncLit:
+			ownFuncTypes[x.Type] = true // 함수 리터럴은 자기 문구로만 셈
+			out = append(out, fmt.Sprintf("function literal is not allowed (line %d)", line(x)))
+		case *ast.FuncType:
+			if !ownFuncTypes[x] {
+				out = append(out, fmt.Sprintf("function type is not allowed (line %d)", line(x)))
+			}
+		case *ast.AssignStmt:
+			for _, l := range x.Lhs {
+				write(l)
+			}
+		case *ast.IncDecStmt:
+			write(x.X)
+		case *ast.UnaryExpr:
+			if x.Op == token.AND {
+				write(x.X)
+			}
+		case *ast.RangeStmt:
+			if x.Tok == token.ASSIGN {
+				for _, e := range []ast.Expr{x.Key, x.Value} {
+					if e != nil {
+						write(e)
+					}
+				}
+			}
+		}
+		return true
+	})
 	return out
+}
+
+func a235ExprString(fset *token.FileSet, e ast.Expr) string {
+	var b strings.Builder
+	if err := printer.Fprint(&b, fset, e); err != nil {
+		return "<expr>"
+	}
+	return b.String()
 }
 
 // a235ReceiverViolations 는 메서드 본문에서 수신자 recv 가 c.get(…) 호출의 수신자 아닌 자리에 쓰인 곳을 셈.
@@ -294,23 +482,26 @@ func TestA235ReadOnlyJudgeNamesEachPlantedViolation(t *testing.T) {
 	}
 	// Client 규칙 대조군 — 각 모양이 「이 규칙의 문구」로 걸리는지, 그리고 다른 규칙 문구로는 안 걸리는지(우연한 통과 금지) 단언.
 	const clientRule = "Client used outside a method receiver type"
-	clientCases := []struct{ name, body, decl string }{
-		{"composite literal", "x := &Client{}\n\t_ = x.post(ctx, \"/api/v1/orders\", nil, nil)", ""},
-		{"new", `_ = new(Client).deleteAcct(ctx, "/api/v1/orders/1", nil)`, ""},
-		{"method expression", "f := (*Client).post\n\t_ = f", ""},
-		{"function parameter", "", "func h(x *Client) { _ = x.post(context.Background(), \"/api/v1/orders\", nil, nil) }"},
-		{"package var initializer", "", "var leak = new(Client)"},
-		{"helper function local (M9)", "", "func a235Sneaky() { x := &Client{}; _ = x }"},
+	// also: 같은 소스에서 Client 규칙 말고 걸려도 되는 문구 — new(Client) 는 호출 규칙(new 는 허용 목록 밖)도 반드시 어김.
+	clientCases := []struct{ name, body, decl, also string }{
+		{"composite literal", "x := &Client{}\n\t_ = x", "", ""},
+		{"new", `_ = new(Client)`, "", "call to new is not allowed"},
+		{"method expression", "f := (*Client).post\n\t_ = f", "", ""},
+		{"function parameter", "", "func h(x *Client) { _ = x }", ""},
+		{"package var initializer", "", "var leak = new(Client)", "call to new is not allowed"},
+		{"helper function local (M9)", "", "func a235Sneaky() { x := &Client{}; _ = x }", ""},
 	}
 	for _, tc := range clientCases {
 		v := listedStocksReadOnlyViolations(plant("", tc.body, tc.decl))
-		if len(v) == 0 {
-			t.Fatalf("%s: no violations", tc.name)
-		}
+		client := false
 		for _, s := range v {
-			if !strings.HasPrefix(s, clientRule) {
+			client = client || strings.HasPrefix(s, clientRule)
+			if !strings.HasPrefix(s, clientRule) && (tc.also == "" || !strings.HasPrefix(s, tc.also)) {
 				t.Fatalf("%s: violation %q is not the Client rule (all: %q)", tc.name, s, v)
 			}
+		}
+		if !client {
+			t.Fatalf("%s: no Client-rule violation (all: %q)", tc.name, v)
 		}
 	}
 	cases := []struct {
@@ -390,5 +581,105 @@ func TestA235OnlyGetsLeaveTheClient(t *testing.T) {
 				}
 			}
 		}
+	}
+}
+
+// 외부 리뷰(Codex 2026-12-07) 1 · 6 의 우회 넷 — 식별자 · 수신자 규칙만으로는 위반 0 이던 소스(analysis/tdd/red-external-review.txt).
+// 각 우회가 새 규칙(design D2 ② 「호출은 허용 목록 안에서만」 · 「파일 밖 이름에 쓰지 않는다」)의 문구로 걸리는지 단언.
+// t.Errorf 로 전부 보고 — 한 우회가 앞의 실패에 가려지지 않게.
+func TestA235ReadOnlyJudgeCatchesExternalReviewBypasses(t *testing.T) {
+	plant := func(body, decl string) []byte {
+		src := strings.Replace(a235ProbeTemplate, "/*IMPORT*/", "", 1)
+		src = strings.Replace(src, "/*BODY*/", body, 1)
+		return []byte(strings.Replace(src, "/*DECL*/", decl, 1))
+	}
+	cases := []struct {
+		name, body, decl string
+		want             []string // 각 문구가 위반 목록에 있어야 함
+	}{
+		{"(a) ctx.Value type assertion then .post", "if w, ok := ctx.Value(\"writer\").(interface {\n\t\tpost(context.Context, string, any, any) error\n\t}); ok {\n\t\t_ = w.post(ctx, \"/api/v1/orders\", nil, nil)\n\t}", "",
+			[]string{"call to ctx.Value is not allowed", "type assertion is not allowed", "interface type with methods is not allowed", "call to w.post is not allowed"}},
+		{"(a) same, receiver name c shadowed", "if c, ok := ctx.Value(\"writer\").(interface {\n\t\tpost(context.Context, string, any, any) error\n\t}); ok {\n\t\t_ = c.post(ctx, \"/api/v1/orders\", nil, nil)\n\t}", "",
+			[]string{"call to ctx.Value is not allowed", "type assertion is not allowed", "interface type with methods is not allowed", "call to c.post is not allowed"}},
+		{"(b) fmt.Println", `fmt.Println("x")`, "", []string{"call to fmt.Println is not allowed"}},
+		{"(c) package sentinel write", `ErrServer = fmt.Errorf("replacement")`, "", []string{"file-outside name ErrServer used as a write target"}},
+		{"(d) local struct func field", "s := struct{ f func() }{}\n\tif v, ok := ctx.Value(\"f\").(func()); ok {\n\t\ts.f = v\n\t}\n\ts.f()", "",
+			[]string{"function type is not allowed", "call to s.f is not allowed"}},
+	}
+	for _, tc := range cases {
+		v := listedStocksReadOnlyViolations(plant(tc.body, tc.decl))
+		for _, w := range tc.want {
+			found := false
+			for _, s := range v {
+				found = found || strings.HasPrefix(s, w)
+			}
+			if !found {
+				t.Errorf("%s: violations %q do not name %q", tc.name, v, w)
+			}
+		}
+	}
+}
+
+// 새 규칙마다 그 규칙만 어기는 양성 대조군 — 위반이 하나 이상이고 전부 그 규칙의 문구(다른 규칙이 대신 잡는 통과 금지).
+func TestA235ReadOnlyJudgeNewRulesEachCatchAlone(t *testing.T) {
+	plant := func(body, decl string) []byte {
+		src := strings.Replace(a235ProbeTemplate, "/*IMPORT*/", "", 1)
+		src = strings.Replace(src, "/*BODY*/", body, 1)
+		return []byte(strings.Replace(src, "/*DECL*/", decl, 1))
+	}
+	cases := []struct{ name, body, decl, rule string }{
+		{"selector call outside the list", `fmt.Println("x")`, "", "call to fmt.Println is not allowed"},
+		{"builtin call outside the list", `println("x")`, "", "call to println is not allowed"},
+		{"allowed method name on a wrong receiver", "var l a235L\n\t_ = l.Errorf(\"x\")", "type a235L struct{}\n\nfunc (a235L) Errorf(string) error { return nil }",
+			"call to l.Errorf on a receiver that is not fmt"},
+		{"allowed method name on a shadowing local", "stockDetailSymbolPattern := ctx\n\t_ = stockDetailSymbolPattern.MatchString(\"x\")", "",
+			"call to stockDetailSymbolPattern.MatchString on a receiver that is not a package var"},
+		{"type assertion", "var x any = ctx\n\t_, _ = x.(fmt.Stringer)", "", "type assertion is not allowed"},
+		{"interface with methods", "var w interface{ post() }\n\t_ = w", "", "interface type with methods is not allowed"},
+		{"function literal", "f := func() {}\n\t_ = f", "", "function literal is not allowed"},
+		{"function type", "var f func()\n\t_ = f", "", "function type is not allowed"},
+		{"function type field", "", "type a235S struct{ f func() }", "function type is not allowed"},
+		{"assign to a file-outside name", "ErrServer = nil", "", "file-outside name ErrServer used as a write target"},
+		{"inc of a file-outside name", "ErrServer++", "", "file-outside name ErrServer used as a write target"},
+		{"address of a file-outside name", "_ = &ErrServer", "", "file-outside name ErrServer used as a write target"},
+	}
+	for _, tc := range cases {
+		v := listedStocksReadOnlyViolations(plant(tc.body, tc.decl))
+		if len(v) == 0 {
+			t.Errorf("%s: no violations", tc.name)
+			continue
+		}
+		for _, s := range v {
+			if !strings.HasPrefix(s, tc.rule) {
+				t.Errorf("%s: violation %q is not %q (all: %q)", tc.name, s, tc.rule, v)
+			}
+		}
+	}
+}
+
+// 호출 허용 목록 = 실제 파일이 쓰는 호출 이름 집합 정확히 — 쓰지 않는 이름(예: post)이 목록에 더해지면 실패.
+func TestA235CallAllowListIsExactlyWhatTheFileCalls(t *testing.T) {
+	f, _ := a235ParseReadsFile(t)
+	sel, ident := map[string]bool{}, map[string]bool{}
+	ast.Inspect(f, func(n ast.Node) bool {
+		if call, ok := n.(*ast.CallExpr); ok {
+			switch fun := call.Fun.(type) {
+			case *ast.SelectorExpr:
+				sel[fun.Sel.Name] = true
+			case *ast.Ident:
+				ident[fun.Name] = true
+			}
+		}
+		return true
+	})
+	wantSel, wantIdent := map[string]bool{}, map[string]bool{}
+	for k := range a235AllowedSelectorCalls {
+		wantSel[k] = true
+	}
+	for k := range a235AllowedIdentCalls {
+		wantIdent[k] = true
+	}
+	if !reflect.DeepEqual(sel, wantSel) || !reflect.DeepEqual(ident, wantIdent) {
+		t.Fatalf("file calls selectors %v idents %v; allow-lists %v %v", a235SortedKeys(sel), a235SortedKeys(ident), a235SortedKeys(wantSel), a235SortedKeys(wantIdent))
 	}
 }

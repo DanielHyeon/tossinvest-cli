@@ -20,6 +20,7 @@ ROOT = Path(subprocess.run(["git", "-C", str(Path(__file__).resolve().parent), "
                           capture_output=True, text=True, check=True).stdout.strip())
 SRC_DIR = ROOT / "internal" / "official"
 TARGET = "listed_stocks_reads.go"
+JUDGE = "a235_listed_stocks_read_only_test.go"  # 판정 함수 쪽 변이의 대상(외부 리뷰 1 · 6 수리)
 
 # (이름, 바꿀 원문, 바꿀 글) — 원문은 사본 파일에 정확히 한 번 있어야 함.
 MUTANTS = [
@@ -62,6 +63,19 @@ MUTANTS = [
     ("목록 result null 검사 삭제", "\tif raw == nil {\n\t\treturn nil, nullResultError(listedStocksPath)\n\t}\n", ""),
     ("상세 result null 검사 삭제", "\tif raw == nil {\n\t\treturn nil, nullResultError(stockDetailsPath)\n\t}\n", ""),
     ("행 하나 건너뛰기(검사 대신 continue)", "\t\tif missing != \"\" {\n\t\t\treturn nil, requiredFieldError(listedStocksPath, i, missing)\n\t\t}\n", "\t\tif missing != \"\" {\n\t\t\t_ = i\n\t\t\tcontinue\n\t\t}\n"),
+    ('외부 J1 호출 허용 검사 삭제', '\t\tcase *ast.CallExpr:\n\t\t\tswitch fun := x.Fun.(type) {', '\t\tcase *ast.CallExpr:\n\t\t\tif true {\n\t\t\t\tbreak\n\t\t\t}\n\t\t\tswitch fun := x.Fun.(type) {', 'a235_listed_stocks_read_only_test.go'),
+    ('외부 J2 수신자 종류 검사 삭제', '\t\t\t\tcase !a235ReceiverKind(fun.X, kind, receivers, pkgVars):', '\t\t\t\tcase false && !a235ReceiverKind(fun.X, kind, receivers, pkgVars):', 'a235_listed_stocks_read_only_test.go'),
+    ('외부 J3 형 단언 금지 삭제', 'out = append(out, fmt.Sprintf("type assertion is not allowed (line %d)", line(x)))', '_ = x', 'a235_listed_stocks_read_only_test.go'),
+    ('외부 J4 파일 밖 쓰기 규칙 삭제', '\t\tif id := a235WriteRoot(e); id != nil && unresolved[id] {', '\t\tif id := a235WriteRoot(e); id != nil && false && unresolved[id] {', 'a235_listed_stocks_read_only_test.go'),
+    ('외부 J5 허용 목록에 post 추가', '"get": "receiver", "Errorf": "fmt"', '"get": "receiver", "post": "receiver", "Errorf": "fmt"', 'a235_listed_stocks_read_only_test.go'),
+    ('외부 J6 interface 메서드 금지 삭제', '\t\t\tif x.Methods != nil && len(x.Methods.List) > 0 {', '\t\t\tif false && x.Methods != nil && len(x.Methods.List) > 0 {', 'a235_listed_stocks_read_only_test.go'),
+    ('외부 J7 함수 리터럴 금지 삭제', 'out = append(out, fmt.Sprintf("function literal is not allowed (line %d)", line(x)))', '_ = x', 'a235_listed_stocks_read_only_test.go'),
+    ('외부 J8 함수 타입 금지 삭제', '\t\t\tif !ownFuncTypes[x] {', '\t\t\tif false && !ownFuncTypes[x] {', 'a235_listed_stocks_read_only_test.go'),
+    ('외부 P(a) 생산 파일에 ctx.Value 형 단언 뒤 .post', '\tvar raw []apiListedStock\n', '\tif w, ok := ctx.Value("writer").(interface {\n\t\tpost(context.Context, string, any, any) error\n\t}); ok {\n\t\t_ = w.post(ctx, "/api/v1/orders", nil, nil)\n\t}\n\tvar raw []apiListedStock\n'),
+    ("외부 P(a') 같은 것, 수신자 이름 c 로 가림", '\tvar raw []apiListedStock\n', '\tif c, ok := ctx.Value("writer").(interface {\n\t\tpost(context.Context, string, any, any) error\n\t}); ok {\n\t\t_ = c.post(ctx, "/api/v1/orders", nil, nil)\n\t}\n\tvar raw []apiListedStock\n'),
+    ('외부 P(b) 생산 파일에 fmt.Println', '\tvar raw []apiListedStock\n', '\tfmt.Println("x")\n\tvar raw []apiListedStock\n'),
+    ('외부 P(c) 생산 파일에서 ErrServer 바꿔치기', '\tvar raw []apiListedStock\n', '\tErrServer = fmt.Errorf("replacement")\n\tvar raw []apiListedStock\n'),
+    ('외부 P(d) 생산 파일에 지역 구조체 func 필드 호출', '\tvar raw []apiListedStock\n', '\ts := struct{ f func() }{}\n\tif v, ok := ctx.Value("f").(func()); ok {\n\t\ts.f = v\n\t}\n\tif s.f != nil {\n\t\ts.f()\n\t}\n\tvar raw []apiListedStock\n'),
 ]
 
 
@@ -81,7 +95,7 @@ def run(pkg: str) -> tuple[int, list[str], str]:
 
 def main() -> int:
     head = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
-    orig_sha = sha(SRC_DIR / TARGET)
+    orig_sha = sha(SRC_DIR / TARGET) + sha(SRC_DIR / JUDGE)
     # 남은 사본이 있으면 소스 전수 시험(a112 · a166 census)을 깨므로 시작 거절, SIGTERM 에도 finally 정리가 돌게 함.
     leftovers = sorted((ROOT / "internal").glob("a235-mut-*"))
     if leftovers:
@@ -100,7 +114,9 @@ def main() -> int:
         if rc != 0:
             print(out)
             return 1
-        for name, old, new in MUTANTS:
+        for name, old, new, *rest in MUTANTS:
+            target = copy / (rest[0] if rest else TARGET)  # 넷째 칸 = 대상 파일(없으면 생산 파일)
+            base = target.read_text()
             n = base.count(old)
             if n != 1:
                 print(f"[{name}] 원문 {n}회 — 심지 못함(하네스 결함)")
@@ -116,7 +132,7 @@ def main() -> int:
         print(f"무변이 대조군(후): rc={rc} failed={failed}")
     finally:
         shutil.rmtree(copy)
-    end_sha = sha(SRC_DIR / TARGET)
+    end_sha = sha(SRC_DIR / TARGET) + sha(SRC_DIR / JUDGE)
     end_head = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
     print(f"끝: 원본 sha256 {end_sha} ({'같음' if end_sha == orig_sha else '다름!'}), HEAD {end_head} ({'같음' if end_head == head else '다름!'}), 사본 삭제 {not copy.exists()}")
     return 0 if end_sha == orig_sha and end_head == head else 1

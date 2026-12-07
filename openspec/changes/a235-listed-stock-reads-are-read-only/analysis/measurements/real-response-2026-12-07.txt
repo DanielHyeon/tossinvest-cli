@@ -17,6 +17,7 @@
 | 3 | GET /api/v1/stocks/all?commonShare=true&market=NASDAQ&securityType=STOCK | 200 | 3091 | 370996 | bc696172165dc09911cbe7d6efa7cfb738041782d26b9b88b4758416ee067606 |
 | 4 | GET /api/v1/stocks?symbols=<us-symbols.txt 200> | 200 | 200 | 66212 | a3d828cb432f94a75f0cbd023f66222572c29999665f98c98fad77182d3c71ec |
 - 총 /api/ 시도 4(상한 6), 재시도 0, 401 · 429 0, 디코더 실패 0(네 호출 모두 실제 ListedStocks · StockDetails 가 오류 없이 읽음).
+  (외부 리뷰 2: 이 4 는 recorder 가 센 `RoundTrip` 호출 수다. 실행 당시 하네스는 keep-alive 가 켜져 있어 transport 안쪽 재전송이 0 이었다는 증거는 없다 — 네 호출 모두 첫 응답 200 · 7 초 안.)
 - 토큰 재발급: 없음 — a184 토큰 파일 mtime 이 전후 같음(캐시 토큰 사용).
 
 ## 토큰 파일 mtime 전후(내용은 안 읽음)

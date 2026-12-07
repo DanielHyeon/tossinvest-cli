@@ -126,3 +126,64 @@
   모르는 · 상폐 종목이 섞인 요청, KOSDAQ · NYSE · AMEX, 소수점 든 `sharesOutstanding` 은 안 쟀다.
 - 외부 리뷰(tasks 5.0)는 아직이다.
 
+## 5.0 외부 리뷰 1회 — Codex(2026-12-07, HEAD `d53024aa3`, 넷째 답 6번 「archive·main 병합 전에는 1회 필수」)
+
+- 실행: `codex exec -s read-only`(codex-cli 0.165.0), 입력 = `5bc3ac536..d53024aa3` 의 생산 파일 · 시험 · 재생 시험 · 하네스 diff + change 문서. 프롬프트
+  `analysis/review/codex-external-review-prompt.txt`, 출력 전문 `analysis/review/codex-external-review-2026-12-07.txt`(rc 0, 108 줄).
+- **한계:** 샌드박스가 읽기 전용이라 Codex 는 `go test` · `go vet` · 변이를 **하나도 못 돌렸다**(빌드 캐시 초기화 실패) — 발견 7건은 전부 정적 읽기다.
+  커밋된 fixture 의 해시 · 행 수 · 결측 행은 Codex 가 따로 읽어 일치를 확인했다. 그래서 아래 수리는 각 발견을 **RED 로 먼저 재현**한다(재현 안 되면 기각 사유로 적는다).
+- 4분류(런타임 오류만 blocker): **생산 코드의 런타임 오류 · 주문 경로 구멍 0.** 「검토해 맞다고 본 것」에 현재 생산 메서드가 `c.get` 만 쓰고 헤더 · 본문 · 주문/저널 쓰기가 없음이 들어 있다.
+
+| # | Codex 등급 | 발견 | 처분 |
+|---|---|---|---|
+| 1 | P1 | 판정 함수가 `ctx.Value("w").(interface{ post(…) error })` 뒤 `.post(…)` 를 위반 0 으로 통과시킨다(수신자 `c` 를 가린 지역 변수 · 선택자 이름은 미해소 식별자가 아님) | **수리** — 사용자 조건(「시그니처와 시험으로 못 박으세요」)의 못에 난 구멍. design D2 ② 「호출은 허용 목록 안에서만」 + 양성 대조군. 생산 코드는 그대로 |
+| 6 | P2 | `fmt.Println(…)` · `ErrServer = …` · 지역 구조체 `func()` 필드 호출도 위반 0 | **수리** — 1 과 같은 규칙 + 「파일 밖 이름에 쓰지 않는다」 |
+| 2 | P1 | 하네스의 시도 수는 `RoundTrip` 호출 수 — 재사용 연결이 응답 전에 끊기면 Go transport 가 GET 을 안에서 다시 보내 실제 전송이 상한 6 을 넘을 수 있다 | **수리**(한 줄: keep-alive 끔 → 재사용 연결이 없어 그 재전송 경로가 없다) + **기록 정정**: 오늘 실행의 「시도 4」는 recorder 가 센 수다. 네 호출은 전부 첫 응답이 200 이었고 7 초 안에 끝났지만 transport 안쪽 재전송이 0 이었다는 증거는 없다(측정 기록에 한 줄) |
+| 3 | P1 | 토큰 교환 실패 본문 · `/api/` 4xx 본문에 자격이 되울리면 오류 문구 · `meta.json` · 저장 본문으로 샐 수 있다. 비밀 시험이 gz 를 풀지 않고 본다 | **수리**(오류는 분류 · 상태 코드만 출력, 시험은 gz 를 풀어 검사). 오늘 실행에는 해당 없음 — 토큰 교환 0(mtime 불변) · 전부 200 이고, 커밋 트리는 Manager 가 gz 를 풀어 실제 자격 값과 대조해 일치 0(3.2 3차) |
+| 4 | P1 | 승인 창 검사가 날짜 상한이 없고(12-08 도 통과) 시작 때 한 번뿐(09:29:59 시작이면 제외 창 안에서 호출) | **수리**(날짜 = 2026-12-07 고정 · 호출마다 검사). 오늘 실행은 09:00:24~09:00:39 로 창 안 |
+| 5 | P1 | `LoadCredentials(os.Getenv, …)` 는 env 자격을 파일보다 먼저 쓴다 — `--config-dir` 가 자격을 못 박지 못한다 | **수리**(env 를 안 읽는 getenv). 오늘 실행은 두 env 가 unset 임을 구현자가 실행 전에 확인(측정 기록 9 행) |
+| 7 | P2 | 「토큰 외 상태를 쓰지 않는다」는 과장 — 모든 GET 이 `c.rates.record` 로 메모리 안 rate budget 을 고친다 | **문서 정정**(spec Requirement 문구 · issues 4). 코드 변경 없음 — 기존 GET 경로의 동작이고 주문 · 저널 쓰기가 아니다 |
+
+- 하네스 수리 넷(2~5)은 **이미 끝난 실행의 증거를 바꾸지 않는다**(실 호출 재실행 0 — 승인은 오늘 4회로 다 썼고 남은 2회는 재시도 몫이라 쓰지 않는다). 하네스가 저장소에 남아
+  다시 쓰일 수 있어서 고친다(a233 5.2 가 같은 틀을 빌릴 수 있다).
+- 수리 뒤 Manager 가 Codex 의 우회 넷을 사본에 직접 심어 판정 함수가 잡는지 다시 잰다(아래 「5.0 수리 검증」).
+
+### 5.0 수리(구현자, 2026-12-07) — 각 발견을 RED 로 먼저 재현
+
+RED 원문 `analysis/tdd/red-external-review.txt`, GREEN `analysis/tdd/green-external-review.txt`. 생산 파일 `listed_stocks_reads.go` 편집 0(변이 하네스의 원본 sha 전후 동일), 실 호출 0.
+
+| # | RED 재현 | 수리 | 고정한 시험 |
+|---|---|---|---|
+| 1 | **재현** — Codex 원문 `if w, ok := ctx.Value("writer").(interface{ post(…) error }); ok { _ = w.post(…) }` 와 지역 이름 `c` 로 가린 판 둘 다 수리 전 판정 함수의 위반 `[]` | 판정 함수(시험 파일)에 호출 허용 목록(이름 + 수신자 종류) · 형 단언 · 메서드 가진 interface · 함수 리터럴 · 함수 타입 금지 | `TestA235ReadOnlyJudgeCatchesExternalReviewBypasses` · `TestA235ReadOnlyJudgeNewRulesEachCatchAlone` · `TestA235CallAllowListIsExactlyWhatTheFileCalls` |
+| 6 | **재현** — `fmt.Println("x")` · `ErrServer = fmt.Errorf("replacement")` · 지역 구조체 `func()` 필드 호출 모두 위반 `[]` | 같은 규칙 + 「파일 밖 이름에 쓰지 않는다」(대입 · `++`/`--` · `&` · `for … = range` 대상 뿌리가 미해소면 위반) | 위 셋 |
+| 2 | **재현(실측)** — 둘째 `/api/` 요청을 다 읽은 뒤 응답 없이 연결을 끊는 가짜 서버: 서버 5 · recorder 4(Go transport 가 재사용 연결의 GET 을 안에서 다시 보냄) | `newRecorder` 의 transport `DisableKeepAlives = true` | `TestA235HarnessServerCountEqualsRecorderCountOnAHungUpConnection` · `TestA235HarnessTransportDisablesKeepAlives` |
+| 3 | **재현** — 토큰 교환 400 본문의 되울린 값이 로그 줄에, `/api/` 400 본문이 `meta.json` outcome 과 저장 gz 에 | 출력 · 반환 · outcome 은 분류 · 상태 코드만(`classify`), 4xx 본문은 저장 않고 sha256 · 바이트만, 비밀 시험은 gz 를 풀어 봄 | `TestA235HarnessTokenExchangeErrorBodyIsNotPrinted` · `TestA235HarnessEchoed4xxBodyIsNotKept` |
+| 4 | **재현** — `approvedWindow(2026-12-08 00:00 · 10:00)` 가 nil. 호출별 검사는 시계 주입 시그니처가 없어 컴파일 실패로만 RED | 날짜 2026-12-07(KST) 하루만, `/api/` 요청마다 보내기 직전 검사(넘으면 거절 · 정지), 시계 주입 | `TestA235HarnessApprovalEndsWithTheDay` · `TestA235HarnessWindowIsCheckedBeforeEveryAPIRequest` |
+| 5 | **재현** — env 에 가짜 자격을 두면 토큰 교환 `client_id` 가 env 값 | `LoadCredentials(noEnv, …)` | `TestA235HarnessIgnoresEnvironmentCredentials` |
+
+- 최종 호출 허용 목록(시험 리터럴): 선택자 `get`→수신자 · `Errorf`→`fmt` · `FormatBool`→`strconv` · `Join`·`ContainsAny`→`strings` · `MustCompile`→`regexp` · `MatchString`→이 파일의 패키지 var · `Set`→`url.Values{}` 로 선언한 지역, 식별자 `make` · `append` · `len`(내장) · `nullResultError` · `requiredFieldError` · `sharesOutstandingMissing`(이 파일 함수). 실제 파일이 쓰는 호출 이름 집합과 정확히 같음을 시험이 고정.
+- 대조군 조정: Client 규칙 대조군 중 `new(Client)` 둘은 호출 규칙(`new` 는 목록 밖)을 반드시 함께 어겨 「그 규칙만」으로 다듬을 수 없음 — 그 둘만 `call to new is not allowed` 를 함께 허용하고 Client 규칙 문구가 **있음**을 단언. 나머지 대조군은 `.post(…)` 호출을 빼 Client 규칙만 어기게 다듬음.
+
+| 변이(사본) | 결과 | 잡은 시험 |
+|---|---|---|
+| J1 호출 허용 검사 삭제 | CAUGHT | CatchesExternalReviewBypasses · NewRulesEachCatchAlone |
+| J2 수신자 종류 검사 삭제 | CAUGHT | NewRulesEachCatchAlone |
+| J3 형 단언 금지 삭제 | CAUGHT | CatchesExternalReviewBypasses · NewRulesEachCatchAlone |
+| J4 파일 밖 쓰기 규칙 삭제 | CAUGHT | CatchesExternalReviewBypasses · NewRulesEachCatchAlone |
+| J5 허용 목록에 `post` 추가 | CAUGHT | CallAllowListIsExactlyWhatTheFileCalls · CatchesExternalReviewBypasses |
+| J6 interface 메서드 금지 삭제 | CAUGHT | CatchesExternalReviewBypasses · NewRulesEachCatchAlone |
+| J7 함수 리터럴 금지 삭제 | CAUGHT | NewRulesEachCatchAlone |
+| J8 함수 타입 금지 삭제 | CAUGHT | CatchesExternalReviewBypasses · NewRulesEachCatchAlone |
+| P(a) 생산 파일에 형 단언 뒤 `w.post` | CAUGHT | FileReachesNothingButGet · CallAllowListIsExactly… |
+| P(a') 같은 것, 지역 `c` 로 가림 | CAUGHT | FileReachesNothingButGet · CallAllowListIsExactly… |
+| P(b) `fmt.Println` | CAUGHT | FileReachesNothingButGet · CallAllowListIsExactly… |
+| P(c) `ErrServer = fmt.Errorf(…)` | CAUGHT | FileReachesNothingButGet |
+| P(d) 지역 구조체 `func()` 필드 호출 | CAUGHT | FileReachesNothingButGet · CallAllowListIsExactly… |
+| 하네스 R2 keep-alive 켬 | CAUGHT | ServerCountEqualsRecorderCount… · TransportDisablesKeepAlives |
+| 하네스 R3 오류 원문 출력 · 안 보낸 오류 원문 출력 · 4xx 본문 저장 | CAUGHT ×3 | Echoed4xxBodyIsNotKept / TokenExchangeErrorBodyIsNotPrinted / Echoed4xxBodyIsNotKept |
+| 하네스 R4 날짜 상한 삭제 · 호출별 창 검사 삭제 | CAUGHT ×2 | ApprovalEndsWithTheDay / WindowIsCheckedBeforeEveryAPIRequest |
+| 하네스 R5 `os.Getenv` 로 되돌림 | CAUGHT | IgnoresEnvironmentCredentials |
+
+- 전체: `mutate.py` 51/51 CAUGHT(`analysis/verify/mutation.txt`), `mutate_harness.py` 11/11 CAUGHT(앞선 4 + 7, `analysis/verify/harness-mutation.txt` — 하네스 변이 스크립트를 이번에 저장소에 둠). 둘 다 무변이 대조군 전후 GREEN, 원본 sha 불변, 사본 삭제.
+- 문서와 다를 수 있는 곳: 4xx 본문 비저장은 design D4 「응답 본문 원문을 저장」의 예외다(재시도 대상인 200 · 5xx 본문은 그대로 저장하므로 「저장한 뒤 재시도」와는 충돌 없음). 승인 창 검사는 `/api/` 만 — 토큰 교환 요청은 창 검사를 받지 않음(정지 뒤에는 막힘).
+

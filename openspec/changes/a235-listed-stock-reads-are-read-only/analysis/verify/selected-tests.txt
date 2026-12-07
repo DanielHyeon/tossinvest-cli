@@ -1,5 +1,8 @@
-# a235 선택 시험(tasks 2.4) — 2026-12-07T08:44:41+09:00 HEAD 631d48b14 + 미커밋 2.4
+# a235 선택 시험(외부 리뷰 수리) — 2026-12-07T09:19:53+09:00 HEAD d53024aa3 + 미커밋 수리
 $ go test -count=1 ./internal/official/ ./internal/accountbudgetruntime/
-ok  	github.com/JungHoonGhae/tossinvest-cli/internal/official	4.132s
-ok  	github.com/JungHoonGhae/tossinvest-cli/internal/accountbudgetruntime	22.975s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/official	4.110s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/accountbudgetruntime	22.823s
+rc=0
+$ go test -count=1 -tags a235live ./openspec/changes/a235-listed-stock-reads-are-read-only/analysis/harness/realresponse/
+ok  	github.com/JungHoonGhae/tossinvest-cli/openspec/changes/a235-listed-stock-reads-are-read-only/analysis/harness/realresponse	0.038s
 rc=0

@@ -4,9 +4,11 @@ package main
 
 import (
 	"bytes"
+	"compress/gzip"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -23,6 +25,8 @@ const (
 	fakeAPIKey    = "APIKEY-a235-DO-NOT-LOG"
 	fakeSecretKey = "SECRET-a235-DO-NOT-LOG"
 	fakeToken     = "TOKEN-a235-DO-NOT-LOG"
+	fakeEcho      = "ECHOED-a235-DO-NOT-LOG" // 브로커가 오류 본문에 되울린 값
+	envAPIKey     = "ENVKEY-a235-NOT-THE-FILE"
 )
 
 type fakeBroker struct {
@@ -30,7 +34,12 @@ type fakeBroker struct {
 	api, tokens int
 	authSeen    int // Authorization 헤더가 토큰을 실어 도착한 /api/ 요청 수
 	apiStatus   func(n int) int
+	apiBody     string // 비어 있지 않으면 200 아닌 /api/ 응답 본문
 	detailBody  string
+	tokenStatus int    // 0 이면 200
+	tokenBody   string // tokenStatus 응답 본문
+	clientIDs   []string
+	hangUpAPI   int // 이 번호의 /api/ 요청은 다 읽은 뒤 응답 없이 연결을 끊음(재사용 연결 재전송 재현, 외부 리뷰 2)
 }
 
 func (f *fakeBroker) counts() (api, tokens, auth int) {
@@ -56,6 +65,13 @@ func startFake(t *testing.T, f *fakeBroker) *httptest.Server {
 		defer f.mu.Unlock()
 		if r.URL.Path == "/oauth2/token" {
 			f.tokens++
+			_ = r.ParseForm()
+			f.clientIDs = append(f.clientIDs, r.PostForm.Get("client_id"))
+			if f.tokenStatus != 0 {
+				w.WriteHeader(f.tokenStatus)
+				_, _ = w.Write([]byte(f.tokenBody))
+				return
+			}
 			_, _ = w.Write([]byte(`{"access_token":"` + fakeToken + `","expires_in":3600,"token_type":"Bearer"}`))
 			return
 		}
@@ -63,10 +79,21 @@ func startFake(t *testing.T, f *fakeBroker) *httptest.Server {
 		if r.Header.Get("Authorization") == "Bearer "+fakeToken {
 			f.authSeen++
 		}
+		if f.api == f.hangUpAPI {
+			conn, _, err := w.(http.Hijacker).Hijack()
+			if err == nil {
+				_ = conn.Close()
+			}
+			return
+		}
 		if f.apiStatus != nil {
 			if code := f.apiStatus(f.api); code != http.StatusOK {
 				w.WriteHeader(code)
-				_, _ = w.Write([]byte(`{"error":"fake"}`))
+				body := f.apiBody
+				if body == "" {
+					body = `{"error":"fake"}`
+				}
+				_, _ = w.Write([]byte(body))
 				return
 			}
 		}
@@ -104,10 +131,10 @@ func setupDirs(t *testing.T) (configDir, outDir string) {
 	return configDir, outDir
 }
 
-// assertNoSecrets 는 출력 디렉터리의 모든 파일(gzip 은 푼 뒤가 아니라 원 바이트 — 본문은 가짜 서버 것) · 로그에 자격 · 토큰 · 헤더 이름이 없음을 단언함.
-func assertNoSecrets(t *testing.T, outDir string, log string) {
+// assertNoSecrets 는 출력 디렉터리의 모든 파일(gz 는 푼 본문) · 로그 · 반환 오류에 자격 · 토큰 · 헤더 이름 · 되울린 값이 없음을 단언함.
+func assertNoSecrets(t *testing.T, outDir string, log string, extra ...string) {
 	t.Helper()
-	forbidden := []string{fakeAPIKey, fakeSecretKey, fakeToken, "Authorization", "authorization", "Bearer"}
+	forbidden := append([]string{fakeAPIKey, fakeSecretKey, fakeToken, fakeEcho, "Authorization", "authorization", "Bearer"}, extra...)
 	check := func(where, text string) {
 		for _, f := range forbidden {
 			if strings.Contains(text, f) {
@@ -122,7 +149,16 @@ func assertNoSecrets(t *testing.T, outDir string, log string) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		check(e.Name(), string(data))
+		if strings.HasSuffix(e.Name(), ".gz") {
+			zr, err := gzip.NewReader(bytes.NewReader(data))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if data, err = io.ReadAll(zr); err != nil {
+				t.Fatal(err)
+			}
+		}
+		check(e.Name(), string(data)) // gz 는 푼 본문을 봄(외부 리뷰 3)
 	}
 }
 
@@ -144,7 +180,7 @@ func TestA235HarnessHappyPathSavesFourBodiesAndNoSecrets(t *testing.T) {
 	srv := startFake(t, f)
 	configDir, outDir := setupDirs(t)
 	var log bytes.Buffer
-	if err := realMain([]string{"--config-dir", configDir, "--out", outDir, "--gap", "0s"}, &log, time.Now(), srv.URL); err != nil {
+	if err := realMain([]string{"--config-dir", configDir, "--out", outDir, "--gap", "0s"}, &log, a235InWindow(), srv.URL); err != nil {
 		t.Fatalf("run: %v\n%s", err, log.String())
 	}
 	api, tokens, auth := f.counts()
@@ -180,7 +216,7 @@ func TestA235HarnessHappyPathSavesFourBodiesAndNoSecrets(t *testing.T) {
 			t.Fatalf("meta[%d] %s?%s, want /api/v1/stocks/all?%s", i, meta[i].Path, meta[i].Query, want)
 		}
 		var dry bytes.Buffer
-		if err := realMain([]string{"--config-dir", configDir, "--dry-run"}, &dry, time.Now(), srv.URL); err != nil || !strings.Contains(dry.String(), "GET /api/v1/stocks/all?"+want) {
+		if err := realMain([]string{"--config-dir", configDir, "--dry-run"}, &dry, a235InWindow(), srv.URL); err != nil || !strings.Contains(dry.String(), "GET /api/v1/stocks/all?"+want) {
 			t.Fatalf("dry-run does not print %s: %v\n%s", want, err, dry.String())
 		}
 	}
@@ -197,7 +233,7 @@ func TestA235HarnessStopsAtTheFirst401Or429(t *testing.T) {
 			srv := startFake(t, f)
 			configDir, outDir := setupDirs(t)
 			var log bytes.Buffer
-			err := realMain([]string{"--config-dir", configDir, "--out", outDir, "--gap", "0s"}, &log, time.Now(), srv.URL)
+			err := realMain([]string{"--config-dir", configDir, "--out", outDir, "--gap", "0s"}, &log, a235InWindow(), srv.URL)
 			if err == nil || !strings.Contains(err.Error(), "stopped") {
 				t.Fatalf("err = %v, want stopped", err)
 			}
@@ -219,7 +255,7 @@ func TestA235HarnessRetriesA5xxOnceThenStops(t *testing.T) {
 	srv := startFake(t, f)
 	configDir, outDir := setupDirs(t)
 	var log bytes.Buffer
-	if err := realMain([]string{"--config-dir", configDir, "--out", outDir, "--gap", "0s"}, &log, time.Now(), srv.URL); err == nil {
+	if err := realMain([]string{"--config-dir", configDir, "--out", outDir, "--gap", "0s"}, &log, a235InWindow(), srv.URL); err == nil {
 		t.Fatal("run succeeded on 502")
 	}
 	if api, _, _ := f.counts(); api != 2 {
@@ -237,7 +273,7 @@ func TestA235HarnessSameDecodeFailureOnTheSameBodyIsAResult(t *testing.T) {
 	srv := startFake(t, f)
 	configDir, outDir := setupDirs(t)
 	var log bytes.Buffer
-	err := realMain([]string{"--config-dir", configDir, "--out", outDir, "--gap", "0s"}, &log, time.Now(), srv.URL)
+	err := realMain([]string{"--config-dir", configDir, "--out", outDir, "--gap", "0s"}, &log, a235InWindow(), srv.URL)
 	if err == nil || !strings.Contains(err.Error(), "same body") {
 		t.Fatalf("err = %v, want same-body stop", err)
 	}
@@ -249,7 +285,7 @@ func TestA235HarnessSameDecodeFailureOnTheSameBodyIsAResult(t *testing.T) {
 func TestA235HarnessRecorderRefusesTheSeventhAPIAttempt(t *testing.T) {
 	f := &fakeBroker{}
 	srv := startFake(t, f)
-	rec := &recorder{base: http.DefaultTransport, max: maxAPIAttempts}
+	rec := newRecorder(a235InWindow())
 	hc := &http.Client{Transport: rec}
 	for i := 1; i <= 7; i++ {
 		resp, err := hc.Get(srv.URL + "/api/v1/stocks?symbols=K000")
@@ -274,17 +310,17 @@ func TestA235HarnessDryRunAndMissingInputsSendNothing(t *testing.T) {
 	srv := startFake(t, f)
 	configDir, outDir := setupDirs(t)
 	var log bytes.Buffer
-	if err := realMain([]string{"--config-dir", configDir, "--out", outDir, "--dry-run"}, &log, time.Now(), srv.URL); err != nil {
+	if err := realMain([]string{"--config-dir", configDir, "--out", outDir, "--dry-run"}, &log, a235InWindow(), srv.URL); err != nil {
 		t.Fatal(err)
 	}
 	if !strings.Contains(log.String(), "1 GET /api/v1/stocks/all?commonShare=true&market=KOSPI&securityType=STOCK") {
 		t.Fatalf("dry-run output:\n%s", log.String())
 	}
-	if err := realMain([]string{"--out", outDir}, &log, time.Now(), srv.URL); err == nil || !strings.Contains(err.Error(), "--config-dir") {
+	if err := realMain([]string{"--out", outDir}, &log, a235InWindow(), srv.URL); err == nil || !strings.Contains(err.Error(), "--config-dir") {
 		t.Fatalf("missing --config-dir: %v", err)
 	}
 	empty := t.TempDir()
-	if err := realMain([]string{"--config-dir", empty, "--out", outDir, "--gap", "0s"}, &log, time.Now(), srv.URL); err == nil || !strings.Contains(err.Error(), "token file missing") {
+	if err := realMain([]string{"--config-dir", empty, "--out", outDir, "--gap", "0s"}, &log, a235InWindow(), srv.URL); err == nil || !strings.Contains(err.Error(), "token file missing") {
 		t.Fatalf("missing token file: %v", err)
 	}
 	if api, tokens, _ := f.counts(); api != 0 || tokens != 0 {
@@ -308,7 +344,122 @@ func TestA235HarnessApprovedWindow(t *testing.T) {
 	configDir, outDir := setupDirs(t)
 	before, _ := time.Parse(time.RFC3339, "2026-12-07T08:00:00+09:00")
 	var log bytes.Buffer
-	if err := realMain([]string{"--config-dir", configDir, "--out", outDir}, &log, before, ""); err == nil || !strings.Contains(err.Error(), "approved start") {
+	if err := realMain([]string{"--config-dir", configDir, "--out", outDir}, &log, func() time.Time { return before }, ""); err == nil || !strings.Contains(err.Error(), "approved start") {
 		t.Fatalf("err = %v", err)
+	}
+}
+
+// 외부 리뷰 2 — 재사용 연결이 응답 전에 끊기면 Go transport 가 GET 을 안에서 다시 보냄. 서버가 받은 /api/ 수 = recorder 시도 수여야 함.
+func TestA235HarnessServerCountEqualsRecorderCountOnAHungUpConnection(t *testing.T) {
+	f := &fakeBroker{hangUpAPI: 2}
+	srv := startFake(t, f)
+	configDir, outDir := setupDirs(t)
+	var log bytes.Buffer
+	_ = realMain([]string{"--config-dir", configDir, "--out", outDir, "--gap", "0s"}, &log, a235InWindow(), srv.URL)
+	api, _, _ := f.counts()
+	var recorded int
+	for _, l := range strings.Split(log.String(), "\n") {
+		if strings.HasPrefix(l, "total /api/ attempts: ") {
+			_, _ = fmt.Sscanf(l, "total /api/ attempts: %d", &recorded)
+		}
+	}
+	if recorded == 0 || api != recorded {
+		t.Fatalf("server saw %d /api/ requests, recorder counted %d\n%s", api, recorded, log.String())
+	}
+}
+
+// 외부 리뷰 3 — 토큰 교환 400 본문에 되울린 비밀이 출력 · 반환 오류 · meta 로 새지 않음.
+func TestA235HarnessTokenExchangeErrorBodyIsNotPrinted(t *testing.T) {
+	f := &fakeBroker{tokenStatus: http.StatusBadRequest, tokenBody: `{"client_secret":"` + fakeEcho + `"}`}
+	srv := startFake(t, f)
+	configDir, outDir := setupDirs(t)
+	var log bytes.Buffer
+	err := realMain([]string{"--config-dir", configDir, "--out", outDir, "--gap", "0s"}, &log, a235InWindow(), srv.URL)
+	if err == nil {
+		t.Fatal("run succeeded with a failing token exchange")
+	}
+	assertNoSecrets(t, outDir, log.String()+"\n"+err.Error())
+}
+
+// 외부 리뷰 3 — /api/ 400 본문에 되울린 Authorization 값이 출력 · 반환 오류 · meta · 저장 본문으로 새지 않음. 4xx 본문은 저장 안 하고 sha256 · 바이트만.
+func TestA235HarnessEchoed4xxBodyIsNotKept(t *testing.T) {
+	f := &fakeBroker{apiStatus: func(int) int { return http.StatusBadRequest }, apiBody: `{"echo":"Authorization: Bearer ` + fakeEcho + `"}`}
+	srv := startFake(t, f)
+	configDir, outDir := setupDirs(t)
+	var log bytes.Buffer
+	err := realMain([]string{"--config-dir", configDir, "--out", outDir, "--gap", "0s"}, &log, a235InWindow(), srv.URL)
+	if err == nil {
+		t.Fatal("run succeeded on 400")
+	}
+	meta := readMeta(t, outDir)
+	if len(meta) != 1 || meta[0].Status != 400 || meta[0].BodyFile != "" || meta[0].SHA256 == "" || meta[0].BodyBytes == 0 {
+		t.Fatalf("meta = %+v, want one 400 entry with sha256 and bytes but no body file", meta)
+	}
+	assertNoSecrets(t, outDir, log.String()+"\n"+err.Error())
+}
+
+// 외부 리뷰 4 — 승인은 2026-12-07(KST) 하루뿐.
+func TestA235HarnessApprovalEndsWithTheDay(t *testing.T) {
+	for at, ok := range map[string]bool{"2026-12-07T23:59:59+09:00": true, "2026-12-08T00:00:00+09:00": false, "2026-12-08T10:00:00+09:00": false} {
+		now, _ := time.Parse(time.RFC3339, at)
+		if err := approvedWindow(now); (err == nil) != ok {
+			t.Fatalf("%s: err = %v, want ok=%v", at, err, ok)
+		}
+	}
+}
+
+// 외부 리뷰 5 — env 자격이 있어도 --config-dir 의 파일 자격으로 토큰을 교환함.
+func TestA235HarnessIgnoresEnvironmentCredentials(t *testing.T) {
+	t.Setenv("TOSSCTL_OPENAPI_KEY", envAPIKey)
+	t.Setenv("TOSSCTL_OPENAPI_SECRET", "ENVSECRET-a235-NOT-THE-FILE")
+	f := &fakeBroker{}
+	srv := startFake(t, f)
+	configDir, outDir := setupDirs(t)
+	var log bytes.Buffer
+	if err := realMain([]string{"--config-dir", configDir, "--out", outDir, "--gap", "0s"}, &log, a235InWindow(), srv.URL); err != nil {
+		t.Fatal(err)
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if len(f.clientIDs) != 1 || f.clientIDs[0] != fakeAPIKey {
+		t.Fatalf("token exchange client_id = %q, want the file's %q", f.clientIDs, fakeAPIKey)
+	}
+}
+
+// a235InWindow 는 승인 창 안 시각(2026-12-07 10:00 KST)을 돌려주는 시계임.
+func a235InWindow() func() time.Time {
+	return func() time.Time { return time.Date(2026, 12, 7, 10, 0, 0, 0, kst) }
+}
+
+// 외부 리뷰 4 — 창 검사는 /api/ 요청마다 직전에: 09:29:59 시작이 통과해도 둘째 호출이 09:30:01 이면 둘째부터 전송 0.
+func TestA235HarnessWindowIsCheckedBeforeEveryAPIRequest(t *testing.T) {
+	f := &fakeBroker{}
+	srv := startFake(t, f)
+	configDir, outDir := setupDirs(t)
+	clock := func() time.Time {
+		if api, _, _ := f.counts(); api >= 1 {
+			return time.Date(2026, 12, 7, 9, 30, 1, 0, kst)
+		}
+		return time.Date(2026, 12, 7, 9, 29, 59, 0, kst)
+	}
+	var log bytes.Buffer
+	err := realMain([]string{"--config-dir", configDir, "--out", outDir, "--gap", "0s"}, &log, clock, srv.URL)
+	if err == nil {
+		t.Fatal("run crossed into the excluded window")
+	}
+	if api, _, _ := f.counts(); api != 1 {
+		t.Fatalf("server saw %d /api/ requests, want 1 (second refused at 09:30:01)", api)
+	}
+	if meta := readMeta(t, outDir); len(meta) != 1 {
+		t.Fatalf("meta = %+v, want only the first call", meta)
+	}
+}
+
+// 외부 리뷰 2 — 하네스가 만드는 transport 는 keep-alive 를 끔(재사용 연결이 없으면 transport 안쪽 GET 재전송 경로가 없음).
+func TestA235HarnessTransportDisablesKeepAlives(t *testing.T) {
+	rec := newRecorder(a235InWindow())
+	tr, ok := rec.base.(*http.Transport)
+	if !ok || !tr.DisableKeepAlives {
+		t.Fatalf("recorder transport %T keep-alives disabled = %v, want true", rec.base, ok && tr.DisableKeepAlives)
 	}
 }
