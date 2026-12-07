@@ -150,3 +150,11 @@
 | gate RH-14: 시험 · 하네스의 `--no-verify` | **유지(사용자 결정)**, 조건 2개 | (1) `--no-verify` 커밋을 파일마다 한 자리로 모음: 시험은 `Repo.commit_base`(init 커밋도 이것을 씀), 하네스는 `fixture_commit`. 그 앞에 가드를 둠 — 대상 저장소의 resolve 한 절대경로가 그 시험 · 데모가 만든 임시 루트 아래가 아니면 git 을 부르기 전에 `AssertionError`. 하네스는 시작할 때 `check_guard()` 로 가드를 스스로 확인함(존재하지 않는 밖 경로 → `AssertionError`). (2) 두 자리에 한글 이유 주석 「경고가 이미 있는 상태를 시험 전제로 만들기 위해 훅을 건너뜀 — 임시 저장소 전용」 | 시험 28: 밖 경로 → `AssertionError`, mock 한 `git` 호출 0회. RED `analysis/tdd/r3-red.txt`(rc 1, 「AssertionError not raised」) → GREEN `r3-green.txt` 29개 OK · CI 모사 `OK (skipped=13)`. 변이 `mutation-r3.txt`: CAUGHT 23 · SURVIVED-동등 4 · 판정 실패 0(데모도 가드를 거친 커밋으로 돎). `make sdd-test` rc 0, strict validate rc 0 | `47104af1b` |
 | 문서: 훅의 성격 | 문서 | proposal What Changes 와 WORKFLOW a234 줄에 적음: 「훅은 잊지 않게 하는 장치이지 강제 장치가 아니다. `rebase --continue` · 충돌 없는 merge · cherry-pick 일부 · amend · `--no-verify` 로 우회될 수 있고, 한 번 우회된 것은 실패가 아니라 정상 동작이다」 | — | 이 커밋 |
 | 미결 | 문서 | tasks.md 「## 미결(이 change 에서 구현하지 않음)」 절을 체크박스 없이 만듦(gate 2단계 정규식 `^ {0,3}- \[ \]` 에 안 걸림): (a) 같은 strict 검사를 CI 에 다는 것, (b) `timeout 120` 실발동 미측정 | — | 이 커밋 |
+
+## 설치 순서 기록(2026-12-07, Manager)
+
+- 08:33 KST: Manager 가 a234 를 main 에 병합(`5a2ac1aa9`)해 설치했다. 근거는 tossos-0b 의 「로트 셋(1a · 2a 후속 · 3) 종료, 지금 돌고 있는 구현 에이전트 0」 보고였고, 병합 직전 tossos-0b 에 알렸다.
+- 그 무렵 a233 2b 파서 작업(`/home/daniel/tossos-work/a233-lot2`)은 **이미 시작돼 있었다**. Manager 는 병합 전에 「지금 새로 시작한 작업이 있나」 를 다시 묻지 않았다.
+- 「훅 설치는 2b 파서 작업이 끝난 뒤로 미루라」 는 사용자 지시는 tossos-0b 세션에 **설치(08:33) 뒤**인 08:3x 에 도착했다(정확한 분은 미확인). 미룰 수 없는 시점이었다.
+- 결과: 2b 의 a233 은 strict rc 0 이라 막히지 않았다. 차단은 Manager(`install-verify-2026-12-07.txt`)와 tossos-0b(a233-lot3 detached `e511ec36d`, a087 커밋 rc 1)가 따로 확인했다.
+  사용자 결정(2026-12-07): 되돌리지 않고 그대로 둔다. 2b 도중 strict 에 걸리면 `--no-verify` 로 넘기지 말고 멈춰서 보고한다.
