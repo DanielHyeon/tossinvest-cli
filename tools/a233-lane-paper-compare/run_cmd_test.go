@@ -247,6 +247,7 @@ func newRunWorld(t *testing.T, days []string) *runWorld {
 	saved := runDeps
 	t.Cleanup(func() { runDeps = saved })
 	runDeps.now = func() time.Time { return w.at }
+	runDeps.disc = discLanes{a: true, b: true} // 공시 조립을 끼운 것으로 둠(채우지 않음 — 후보는 input_missing 보류) — 미배선 거부는 TestRunRefusesWithoutDisclosureAssembler
 	runDeps.open = func(configDir string, rec *sourceRecorder) (officialReader, error) {
 		w.opened++
 		base := f.srv.Client().Transport
@@ -303,6 +304,11 @@ func (w *runWorld) hitCount(match func(u *url.URL) bool) int {
 }
 
 func atKST(day string, hh, mm int) time.Time { return officialKR(day, hh, mm) }
+
+// lateRec 은 day 의 두 시각 하한(체결 · KR 신호)이 다 지난 시계(day 23:00 KST)를 단 응답 기록기임 — 공급자를 직접 부르는 시험용.
+func lateRec(day string) *sourceRecorder {
+	return &sourceRecorder{now: func() time.Time { return atKST(day, 23, 0) }}
+}
 
 // ---------- 후보군 ----------
 
@@ -436,7 +442,7 @@ func TestSupplierTradingDaysAndCalendar(t *testing.T) {
 	w := newRunWorld(t, []string{day})
 	a, _ := officialTestAdapter(t, w.f, 100)
 	ctx := context.Background()
-	s, err := newOfficialSupplier(ctx, a, &sourceRecorder{}, MarketKR, w.state, day)
+	s, err := newOfficialSupplier(ctx, a, lateRec(day), MarketKR, w.state, day)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -462,7 +468,7 @@ func TestSupplierTradingDaysAndCalendar(t *testing.T) {
 		t.Errorf("지난 날 지수 봉 끝 %s — 미래 봉이 섞임", last)
 	}
 	// US 달력은 ET 로 옮김.
-	us, err := newOfficialSupplier(ctx, a, &sourceRecorder{}, MarketUS, w.state, day)
+	us, err := newOfficialSupplier(ctx, a, lateRec(day), MarketUS, w.state, day)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -476,7 +482,7 @@ func TestSupplierTradingDaysAndCalendar(t *testing.T) {
 		m        Market
 		day, msg string
 	}{{MarketKR, "2025-10-26", "undecidable"}, {MarketKR, "2025-10-28", "not a trading day"}, {MarketUS, day, "index daily"}} {
-		if _, err := newOfficialSupplier(ctx, a, &sourceRecorder{}, c.m, w.state, c.day); err == nil || !strings.Contains(err.Error(), c.msg) {
+		if _, err := newOfficialSupplier(ctx, a, lateRec(c.day), c.m, w.state, c.day); err == nil || !strings.Contains(err.Error(), c.msg) {
 			t.Errorf("%s %s: err %v, want %q", c.m, c.day, err, c.msg)
 		}
 	}
@@ -488,7 +494,7 @@ func TestSupplierFetchesHeldAndPendingSymbols(t *testing.T) {
 	day := "2025-10-27"
 	w := newRunWorld(t, []string{day})
 	a, _ := officialTestAdapter(t, w.f, 1000)
-	s, err := newOfficialSupplier(context.Background(), a, &sourceRecorder{}, MarketKR, w.state, day)
+	s, err := newOfficialSupplier(context.Background(), a, lateRec(day), MarketKR, w.state, day)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1047,7 +1053,7 @@ func TestSupplierFillsUndecidableBranches(t *testing.T) {
 	w.f.calendar["KR|2025-10-24"] = runCalendarJSON(MarketKR, "2025-10-23") // 휴장(today 가 다른 날)
 	// 2025-10-23 은 달력 없음 → 404
 	a, _ := officialTestAdapter(t, w.f, 1000)
-	s, err := newOfficialSupplier(context.Background(), a, &sourceRecorder{}, MarketKR, w.state, day)
+	s, err := newOfficialSupplier(context.Background(), a, lateRec(day), MarketKR, w.state, day)
 	if err != nil {
 		t.Fatal(err)
 	}

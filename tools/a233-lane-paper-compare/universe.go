@@ -20,8 +20,6 @@ import (
 const (
 	// universeBatch 는 StockDetails · Prices 한 번의 종목 수 상한(공식 계약 「최대 200건」 — listed_stocks_reads.go · market_reads.go).
 	universeBatch = 200
-	// universeBasis 는 inputs.json 에 적는 순위 근거 문구(design D12 원문).
-	universeBasis = "후보군 순위 = 발행주식수 × 조회 시점 현재가"
 
 	universeStatusOK          = "ok"
 	universeStatusUnconfirmed = "unconfirmed" // 확인 불가 — 종목 목록을 못 받음(후보 0)

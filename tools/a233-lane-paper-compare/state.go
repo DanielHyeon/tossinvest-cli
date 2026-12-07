@@ -56,12 +56,17 @@ type StageInput struct {
 	Universe *UniverseRecord `json:"universe,omitempty"`
 }
 
+// universeBasis 는 후보군 순위 근거 문장임 — 사람 원문(design D10 68) 그대로, inputs.json 과 리포트에 같은 값을 실음.
+// 리포트도 읽으므로 공식 클라이언트를 import 하는 universe.go 가 아니라 상태 계층에 둠(offline_reach_test).
+const universeBasis = "순위 = 발행주식수 × 조회 시점 현재가, 시총 값은 D일 종가로 재계산"
+
 // UniverseRecord 는 신호 단계 inputs.json 의 후보군 기록임(짜는 코드는 universe.go — 타입은 verify · report 가 읽는 상태 계층이라 여기 둠). Built 는 이 후보군을 받아 만든 단계의 날짜 — 그 주의 다음 실행은
 // 이 기록을 그대로 다시 쓰고(design D12 주 1회 갱신) Built 는 그대로 둠.
 type UniverseRecord struct {
 	Status             string           `json:"status"`
 	Reason             string           `json:"reason,omitempty"`
 	Built              string           `json:"built"`
+	FetchedAt          string           `json:"fetched_at"` // 실제로 받아 짠 시각(주입 시계, RFC3339 UTC) — 다시 쓴 날도 원래 값 그대로(design D12)
 	Basis              string           `json:"basis"`
 	Listed             int              `json:"listed"`              // 종목 목록 행 수(시장 목록 합)
 	Members            []UniverseMember `json:"members"`             // 순위 순(순위 값 내림차순, 같으면 종목 코드 오름차순)

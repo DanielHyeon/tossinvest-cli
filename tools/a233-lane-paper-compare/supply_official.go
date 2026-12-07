@@ -24,6 +24,9 @@ const (
 	supplyDailyPages = 2
 	// supplyMinutePages 는 1분봉 한 종목의 쪽 상한임(design D3 「× 2」 — 정규장 마지막 이름표 다음 분부터 거꾸로 2쪽이면 개장 분에 닿음).
 	supplyMinutePages = 2
+	// supplyKRSignalsNotBefore 는 KR 신호 단계의 시각 하한(D 현지 자정부터)임: 신호는 「닫힌 일봉으로」 계산하고(design D4 신호 단계),
+	// KR 일봉 종가는 20:00 봉(NXT 애프터 마지막 분) 종가임(design D3 「KR 종목 일봉의 시가·종가 출처」 측정 36/36). 그 전에 쓰면 덜 닫힌 일봉이 굳음.
+	supplyKRSignalsNotBefore = 20 * time.Hour
 )
 
 // supplyIndex 는 시장별 국면 · 거래일 지수임(KR KOSPI 지수 봉, US ONEQ 종목 봉 — design D3 · D7).
@@ -34,14 +37,20 @@ var supplyIndex = map[Market]struct {
 
 // disclosureAssembler 는 신호 단계 입력의 공시 필드(후보의 점수 · 업종 · 상승여력 · 필터 · 논리 손절 · 실적 구간과 공시 기록)를 채우는 자리임.
 // W2(레인 A) · W3(레인 B)이 구현을 끼움. in 에는 후보 종목 · market_cap · 일봉이 이미 들어 있음.
+// 다시 돌리면 받을 수 있는 실패(호출 상한 · 429 · 5xx · 전송 오류)는 필드를 nil 로 두지 말고 오류로 돌려줌 — nil 은 한 번만 쓰는 단계에
+// input_missing 으로 굳음(design D12 「상한 · 일시 실패는 그 단계를 쓰지 않음」).
+// Lanes 는 레인 A · B 공시 조립을 끼웠는지임 — run 은 그 시장에 필요한 레인(KR: A · B, US: A)이 다 끼워지기 전에는 거부함(design D12).
 type disclosureAssembler interface {
 	Assemble(ctx context.Context, in *StageInput) error
+	Lanes() (laneA, laneB bool)
 }
 
 // disclosureMissing 은 W1 기본 구현임: 아무것도 채우지 않음 — 공시 포인터 필드가 nil 이라 모든 후보가 input_missing 보류, 매수 0(design D12).
+// 두 레인 다 미배선이라 run 은 이 구현으로 돌지 않음(시험만 공급자를 직접 부름).
 type disclosureMissing struct{}
 
 func (disclosureMissing) Assemble(context.Context, *StageInput) error { return nil }
+func (disclosureMissing) Lanes() (bool, bool)                         { return false, false }
 
 // officialSupplier 는 run 한 번(시장 하나)의 공급자임. 지수 일봉과 D 달력은 시작할 때 한 번 받고 단계마다 날짜로 자름.
 type officialSupplier struct {
@@ -50,6 +59,7 @@ type officialSupplier struct {
 	rec      *sourceRecorder
 	m        Market
 	root     string
+	day      string // 실행 날짜 D — 시각 하한은 이 날 단계에만 걸림(지난 날 메우기는 이미 닫힌 날)
 	disc     disclosureAssembler
 	days     []string                      // 거래일 목록(오름차순, D 포함) — Run 에 그대로 넘김
 	index    []DailyBar                    // 지수 일봉(D 이하)
@@ -61,7 +71,7 @@ type officialSupplier struct {
 // newOfficialSupplier 는 지수 일봉과 D 달력으로 거래일 목록을 만듦. 하나라도 못 받으면 오류 — 그 시장 그날은 판정 불가이고 아무것도 쓰지 않음
 // (기본 창 StandardSession 이나 직전 목록으로 대신하지 않음).
 func newOfficialSupplier(ctx context.Context, a *officialAdapter, rec *sourceRecorder, m Market, root, day string) (*officialSupplier, error) {
-	s := &officialSupplier{ctx: ctx, a: a, rec: rec, m: m, root: root, disc: disclosureMissing{},
+	s := &officialSupplier{ctx: ctx, a: a, rec: rec, m: m, root: root, day: day, disc: disclosureMissing{},
 		sessions: map[string]officialSessionDay{}, cals: map[string]*SessionDay{}}
 	ix := supplyIndex[m]
 	res, err := a.Daily(ctx, officialDailyRequest{Index: ix.index, Market: string(m), Symbol: ix.symbol, AsOf: day, Want: supplyDailyWant, MaxPages: supplyDailyPages})
@@ -98,6 +108,8 @@ func newOfficialSupplier(ctx context.Context, a *officialAdapter, rec *sourceRec
 		if err != nil {
 			return nil, fmt.Errorf("a233: %s index daily: %w", m, err)
 		}
+		// d < day 는 방어용, 도달 경로 없음 — official.go Daily 가 AsOf(=day) 뒤 봉을 이미 버리고(kept: localDate(b) <= req.AsOf),
+		// day 자신은 seen 에 먼저 넣어 둠.
 		if d < day && !seen[d] {
 			seen[d] = true
 			s.days = append(s.days, d)
@@ -208,8 +220,26 @@ func (s *officialSupplier) minute(day, sym string, index bool) ([]Bar, error) {
 	return res.Bars, nil
 }
 
-// supply 는 Supplier 임(Run 이 단계마다 부름).
+// notBefore 는 단계 입력의 시각 하한과 그 이유임(design D12). 실행 날짜 D: 체결 · US 신호 = D 정규장 마지막 이름표, KR 신호 = D 20:00 KST.
+// 지난 날(메우기)에는 D 의 두 하한을 걸지 않고 D 현지 자정만 요구함 — 그날의 정규장 끝 · 20:00 은 D 자정보다 앞이라 이미 닫힌 날이고,
+// D 보다 앞선 시계로 지난 날을 메우는 경로만 막음. 하한 전에 쓰면 받지 못한 분봉 · 덜 닫힌 일봉이 한 번만 쓰는 단계에 영구히 굳음.
+func (s *officialSupplier) notBefore(day, stage string) (time.Time, string) {
+	d, _ := time.ParseInLocation("2006-01-02", s.day, markets[s.m].loc) // s.day 는 run 인자 검사 · 달력 확인을 거친 날짜
+	switch {
+	case day != s.day:
+		return d, "run date has not started"
+	case stage == stageSignals && s.m == MarketKR:
+		return d.Add(supplyKRSignalsNotBefore), "daily bar has not closed (KR signals wait past 20:00 KST)"
+	}
+	return s.lastLabel(day), "regular session has not ended (last label)"
+}
+
+// supply 는 Supplier 임(Run 이 단계마다 부름). Run 이 D 단계 입력을 받는 유일한 자리라 시각 하한을 여기서 봄 —
+// KR 두 회차 · US 한 회차 · US 이어 쓰기 · 빠진 날 메우기 어느 경로든 D 단계는 이 검사를 지나야 함. 호출 전에 봐서 거부 시 요청 0.
 func (s *officialSupplier) supply(prev Ledger, day, stage string) (StageInput, error) {
+	if floor, why := s.notBefore(day, stage); !s.rec.now().After(floor) {
+		return StageInput{}, fmt.Errorf("a233: %s %s %s %s — %s not written", s.m, day, why, floor.Format(time.RFC3339), stage)
+	}
 	idx, err := s.indexUpTo(day)
 	if err != nil {
 		return StageInput{}, err
@@ -330,7 +360,9 @@ func (s *officialSupplier) universe(day string) (UniverseRecord, []string, error
 			return *in.Universe, nil, nil
 		}
 	}
-	return s.a.buildUniverse(s.ctx, s.m, day)
+	u, missing, err := s.a.buildUniverse(s.ctx, s.m, day)
+	u.FetchedAt = s.rec.now().UTC().Format(time.RFC3339) // 지난 날을 메울 때는 단계 날짜보다 뒤 — 리포트가 그런 단계 수를 냄(D12)
+	return u, missing, err
 }
 
 // sameISOWeek 는 두 날짜(YYYY-MM-DD, 이미 검증됨)가 같은 ISO 주인지임.

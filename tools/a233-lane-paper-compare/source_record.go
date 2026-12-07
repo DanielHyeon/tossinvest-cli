@@ -58,7 +58,7 @@ func (r *sourceRecorder) RoundTrip(req *http.Request) (*http.Response, error) {
 	if name == "" && !(req.Method == http.MethodPost && req.URL.Path == officialTokenPath) {
 		// 경로 · 질의는 오류에 싣지 않음 — 질의에 종목 · 키가 섞일 수 있음. RoundTripper 계약상 거절할 때도 요청 본문을 닫음.
 		if req.Body != nil {
-			req.Body.Close()
+			req.Body.Close() // 방어용, 도달 경로 없음 — 공식 클라이언트의 읽기는 본문 없는 GET 이고, 본문이 있는 요청은 허용된 토큰 POST 뿐임
 		}
 		return nil, fmt.Errorf("a233: %s request outside the read allow list refused", req.Method)
 	}

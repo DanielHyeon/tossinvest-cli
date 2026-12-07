@@ -27,8 +27,10 @@ var errRunUsage = errors.New("run usage")
 var runDeps = struct {
 	now  func() time.Time
 	open func(configDir string, rec *sourceRecorder) (officialReader, error)
+	disc disclosureAssembler
 }{
-	now: time.Now,
+	now:  time.Now,
+	disc: disclosureMissing{}, // W2 · W3 이 조립기를 끼우기 전까지 run 은 거부됨
 	open: func(configDir string, rec *sourceRecorder) (officialReader, error) {
 		c, err := openRecordedOfficial(configDir, rec, http.DefaultTransport.(*http.Transport).Clone())
 		if err != nil {
@@ -67,21 +69,37 @@ func runCommand(vals map[string]string, state string, stdout io.Writer) error {
 	if err != nil || maxCalls < 1 {
 		return usage("--max-calls 는 양의 정수(HTTP 시도 상한)")
 	}
+	// 공시 조립이 그 시장에 필요한 레인(KR: A · B, US: A)을 다 끼우기 전에는 호출 · 쓰기 전에 거부함(design D12) —
+	// 공시 필드가 비면 모든 후보가 input_missing 보류라 한 달 비교가 「규칙」이 아니라 「배선 안 됨」을 재게 됨.
+	if la, lb := runDeps.disc.Lanes(); !la || m == MarketKR && !lb {
+		return fmt.Errorf("a233: run refused — 공시 조립 미배선(W2 · W3): KR 은 레인 A · B, US 는 레인 A 가 필요함 (%s, 끼움 A %t · B %t)", m, la, lb)
+	}
 	now := runDeps.now()
 	if marketHoursBlocked(now) {
 		return fmt.Errorf("a233: run refused inside the market-hours block window (%s)", now.Format(time.RFC3339))
 	}
+	refs, err := marketStages(state, m)
+	if err != nil {
+		return err
+	}
 	stages := []string{stage}
 	if m == MarketUS {
 		stages = []string{StageFills, stageSignals}
-		// 앞선 실행이 체결 단계만 쓰고 멈췄으면 신호 단계만 이어 씀.
-		refs, err := marketStages(state, m)
-		if err != nil {
-			return err
-		}
+		// 앞선 실행이 그날 체결 단계만 쓰고 멈췄으면 신호 단계만 이어 씀.
 		if n := len(refs); n > 0 && refs[n-1].day == day && refs[n-1].stage == StageFills {
 			stages = stages[1:]
 		}
+	}
+	// state.go Run 이 거부할 순서(이미 쓴 단계 · 그 뒤 단계가 쓰인 자리 · 그날 체결 없는 신호)는 클라이언트를 열기 전에 거부함 —
+	// Run 도 거부하지만 그때는 지수 일봉 · 달력을 이미 받은 뒤라 호출만 씀. 순서는 Run 의 단계 순서(날짜, 체결 → 신호)와 같음.
+	if n := len(refs); n > 0 {
+		last := refs[n-1]
+		if last.day > day || last.day == day && (last.stage == stageSignals || stages[0] == StageFills) {
+			return fmt.Errorf("%w: %s %s %s (last written %s)", errStageExists, m, day, stages[0], last.name())
+		}
+	}
+	if n := len(refs); stages[0] == stageSignals && (n == 0 || refs[n-1].day != day) {
+		return fmt.Errorf("a233: %s %s signals needs that day's fills written just before", m, day)
 	}
 	rec := &sourceRecorder{now: runDeps.now}
 	r, err := runDeps.open(configDir, rec)
@@ -89,18 +107,23 @@ func runCommand(vals map[string]string, state string, stdout io.Writer) error {
 		return err
 	}
 	a := newOfficialAdapter(r, maxCalls)
-	ctx := context.Background()
-	sup, err := newOfficialSupplier(ctx, a, rec, m, state, day)
-	if err != nil {
+	// failed 는 호출 뒤 실패에 시도 수를 붙이고, 호출 상한에 닿았으면 다음 행동을 알려 줌(결정 A — 상한 수치는 실행하는 사람이 정함).
+	failed := func(err error) error {
+		err = fmt.Errorf("%w (HTTP attempts %d)", err, a.Attempts())
+		if a.Transient() == officialReasonCallCap {
+			err = fmt.Errorf("%w — 호출 상한 도달: --max-calls 를 올려 다시 실행", err)
+		}
 		return err
 	}
-	// 체결 단계는 D 정규장 마지막 이름표가 지난 뒤에만 — 장중 · 장 전에 쓰면 받지 못한 분봉이 「판정 불가」로 영구히 굳음(한 번만 쓰기).
-	if stages[0] == StageFills && !now.After(sup.lastLabel(day)) {
-		return fmt.Errorf("a233: %s %s regular session has not ended (last label %s) — fills not written", m, day, sup.lastLabel(day).Format(time.RFC3339))
+	sup, err := newOfficialSupplier(context.Background(), a, rec, m, state, day)
+	if err != nil {
+		return failed(err)
 	}
+	sup.disc = runDeps.disc
+	// 체결 · 신호 단계의 시각 하한은 공급자(supply)가 D 단계 입력을 줄 때 봄 — 명령 경로(KR 두 회차 · US 한 회차 · 이어 쓰기 · 메우기)와 무관한 한 자리.
 	for _, st := range stages {
 		if err := Run(state, m, day, st, sup.days, sup.supply); err != nil {
-			return fmt.Errorf("%w (HTTP attempts %d)", err, a.Attempts())
+			return failed(err)
 		}
 		fmt.Fprintf(stdout, "run: %s %s %s 씀\n", m, day, st)
 	}
