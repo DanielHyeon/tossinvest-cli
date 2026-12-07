@@ -9,6 +9,7 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"slices"
 	"strings"
 	"testing"
@@ -322,5 +323,68 @@ func TestEdgarForm4FiledOnAsOfIncluded(t *testing.T) {
 	}
 	if err != nil || !in.Responded || !slices.Equal(paths, []string{onPath}) {
 		t.Fatalf("input = %+v err %v paths %v", in, err, paths)
+	}
+}
+
+// 수리 2(사람 원문 「무배당과 정보없음은 다릅니다」): 무배당 0 은 배당 증거 개념 목록 어디에도 세 10-K 접수번호의
+// **0 이 아닌** 사실이 없을 때만. 하나라도 있으면 결측. 주당 값은 여전히 …Declared 에서만 읽음.
+func TestEdgarDPSDividendEvidenceConcepts(t *testing.T) {
+	const rev = "RevenueFromContractWithCustomerExcludingAssessedTax"
+	type cf struct {
+		concept, unit string
+		facts         []map[string]any
+	}
+	accn := map[int]string{2023: "0000000001-24-000001", 2024: "0000000001-25-000001", 2025: "0000000001-26-000001"}
+	filed := map[int]string{2023: "2024-02-01", 2024: "2025-02-01", 2025: "2026-02-01"}
+	fact := func(fy int, val any) map[string]any {
+		return edgarFact(fmt.Sprintf("%d-01-01", fy), fmt.Sprintf("%d-12-31", fy), val, accn[fy], fy, "FY", "10-K", filed[fy])
+	}
+	body := func(extra ...cf) []byte {
+		g := map[string]any{rev: map[string]any{"units": map[string]any{"USD": []map[string]any{fact(2023, 5), fact(2024, 5), fact(2025, 5)}}}}
+		for _, e := range extra {
+			g[e.concept] = map[string]any{"units": map[string]any{e.unit: e.facts}}
+		}
+		b, err := json.Marshal(map[string]any{"cik": aaplCIK, "facts": map[string]any{"us-gaap": g}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return b
+	}
+	cases := []struct {
+		name   string
+		body   []byte
+		value  string
+		reason string
+	}{
+		{"payments_positive", body(cf{"PaymentsOfDividends", "USD", []map[string]any{fact(2024, 15000000000)}}), "", edgarDPSAbsentWithHistory},
+		{"cash_paid_per_share", body(cf{"CommonStockDividendsPerShareCashPaid", "USD/shares", []map[string]any{fact(2023, json.Number("0.25"))}}), "", edgarDPSAbsentWithHistory},
+		{"dividends_common_cash", body(cf{"DividendsCommonStockCash", "USD", []map[string]any{fact(2025, 7)}}), "", edgarDPSAbsentWithHistory},
+		{"none", body(), "0", ""},
+		{"all_zero", body(cf{"PaymentsOfDividends", "USD", []map[string]any{fact(2024, 0), fact(2025, json.Number("0.00"))}},
+			cf{"Dividends", "USD", []map[string]any{fact(2023, 0)}}), "0", ""},
+		{"outside_list_only", body(cf{"InvestmentIncomeInterestAndDividend", "USD", []map[string]any{fact(2025, 99)}}), "0", ""},
+		{"positive_outside_three", body(cf{"PaymentsOfDividends", "USD", []map[string]any{edgarFact("2021-01-01", "2021-12-31", 9, "0000000001-22-000001", 2021, "FY", "10-K", "2022-02-01")}}), "0", ""},
+	}
+	for _, tc := range cases {
+		ef, err := parseEdgarFacts(tc.body, aaplCIK, "2026-12-07", testObservedAt)
+		if err != nil {
+			t.Fatalf("%s: %v", tc.name, err)
+		}
+		dpsInvariant(t, tc.name, ef.DiscDPS)
+		if tc.value == "" {
+			if ef.DPS != nil || ef.DPSReason != tc.reason {
+				t.Fatalf("%s: %+v, want missing %q", tc.name, ef.DiscDPS, tc.reason)
+			}
+			continue
+		}
+		if ef.DPS == nil || ef.DPS.Value != "0" || ef.DPSBasis != DPSBasisNoDividend3y {
+			t.Fatalf("%s: %+v, want 0 no_dividend_3y", tc.name, ef.DiscDPS)
+		}
+	}
+	// 목록은 Manager 해석의 리터럴 9개 — 빠지거나 늘면 여기서 드러남.
+	want := []string{"CommonStockDividendsPerShareDeclared", "CommonStockDividendsPerShareCashPaid", "PaymentsOfDividends", "PaymentsOfDividendsCommonStock",
+		"PaymentsOfOrdinaryDividends", "Dividends", "DividendsCommonStock", "DividendsCommonStockCash", "DividendsCash"}
+	if !slices.Equal(edgarDividendEvidence, want) {
+		t.Fatalf("evidence list = %v", edgarDividendEvidence)
 	}
 }

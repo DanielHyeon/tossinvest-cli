@@ -11,6 +11,7 @@ import (
 	"encoding/xml"
 	"errors"
 	"fmt"
+	"math/big"
 	"regexp"
 	"slices"
 	"strconv"
@@ -338,6 +339,19 @@ var edgarUnmapped = []string{"current_assets", "current_liabilities", "inventori
 
 const edgarDPSConcept = "CommonStockDividendsPerShareDeclared" // 단위 USD/shares
 
+// edgarDividendEvidence 는 「배당 이력 있음」의 증거로 세는 us-gaap 개념들임(Manager 해석, 2026-12-07 — 사람 원문 「무배당과 정보없음은 다릅니다」).
+// 무배당 0 은 이 목록 어디에도 세 10-K 접수번호의 0 이 아닌 사실이 없을 때만. 주당 값은 edgarDPSConcept 에서만 읽음(다른 개념에서 짓지 않음).
+var edgarDividendEvidence = []string{
+	edgarDPSConcept, "CommonStockDividendsPerShareCashPaid", "PaymentsOfDividends", "PaymentsOfDividendsCommonStock",
+	"PaymentsOfOrdinaryDividends", "Dividends", "DividendsCommonStock", "DividendsCommonStockCash", "DividendsCash",
+}
+
+// edgarNonZero 는 값이 0 이 아닌지 봄. 읽을 수 없는 값은 0 이 아닌 쪽(증거 있음 → 결측)으로 셈 — 0 을 늘리는 쪽으로 틀리지 않게.
+func edgarNonZero(v json.Number) bool {
+	r, ok := new(big.Rat).SetString(string(v))
+	return !ok || r.Sign() != 0
+}
+
 // edgarKinds 는 fp → (보고서 종류, 누적 분기 수, 허용 form)임. fy · fp 는 사실이 아니라 **접수 문서**의 회계연도 · 기간임(표본).
 var edgarKinds = map[string]struct {
 	kind     string
@@ -536,15 +550,21 @@ func parseEdgarFacts(body []byte, cik int, asOf, observedAt string) (EdgarFacts,
 		return kindOrder[x.Report.Kind] - kindOrder[y.Report.Kind]
 	})
 
-	out.DiscDPS = edgarDPS(byConcept[edgarDPSConcept], accns, byKey, latestFY, observedAt)
+	var evidence []edgarRawFact // 단위 무관(USD · USD/shares 등) — 있는지만 셈
+	for _, c := range edgarDividendEvidence {
+		for _, facts := range us[c].Units {
+			evidence = append(evidence, facts...)
+		}
+	}
+	out.DiscDPS = edgarDPS(byConcept[edgarDPSConcept], evidence, accns, byKey, latestFY, observedAt)
 	return out, nil
 }
 
 // edgarDPS 는 판정일까지 가장 늦게 접수된 10-K 의 주당 배당임(D10 44). 그 10-K 에 값이 있으면 그 값,
 // 배당 개념 자체가 없으면(concept_absent) 회계연도 fy · fy−1 · fy−2 의 10-K(각각 한 접수번호)를 보고
-// 셋 어디에도 배당 사실이 없을 때만 0(no_dividend_3y), 하나라도 있으면 결측, 세 해 중 빈 해가 있으면 결측.
-// 배당 사실은 그 접수번호의 모든 기간을 셈(최근 10-K 의 비교 기간 값도 이력임).
-func edgarDPS(dps []edgarRawFact, accns map[string]*edgarAccn, byKey map[string][]string, latestFY, observedAt string) DiscDPS {
+// 셋 어디에도 배당 증거(edgarDividendEvidence 의 0 이 아닌 사실)가 없을 때만 0(no_dividend_3y), 하나라도 있으면 결측,
+// 세 해 중 빈 해가 있으면 결측. 증거는 그 접수번호의 모든 기간을 셈(최근 10-K 의 비교 기간 값도 이력임).
+func edgarDPS(dps, evidence []edgarRawFact, accns map[string]*edgarAccn, byKey map[string][]string, latestFY, observedAt string) DiscDPS {
 	if latestFY == "" {
 		return dpsMissing("dps_no_annual_report")
 	}
@@ -566,7 +586,7 @@ func edgarDPS(dps []edgarRawFact, accns map[string]*edgarAccn, byKey map[string]
 		}
 		three = append(three, ks[0])
 	}
-	if slices.ContainsFunc(dps, func(x edgarRawFact) bool { return slices.Contains(three, x.Accn) }) {
+	if slices.ContainsFunc(evidence, func(x edgarRawFact) bool { return slices.Contains(three, x.Accn) && edgarNonZero(x.Val) }) {
 		return dpsMissing(edgarDPSAbsentWithHistory)
 	}
 	return dpsNoDividend3y(f)
