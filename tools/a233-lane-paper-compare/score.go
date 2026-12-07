@@ -52,8 +52,8 @@ var (
 	scoreOPMHigh   = big.NewRat(20, 100) // 영업이익률 20%
 	scoreROEHigh   = big.NewRat(15, 100) // ROE 15%
 	scoreProfitLow = big.NewRat(10, 100) // 둘 중 하나 10%
-	scoreDebtHigh  = big.NewRat(1, 1)    // 부채비율 100%
-	scoreDebtLow   = big.NewRat(2, 1)    // 부채비율 200%
+	scoreDebtHigh  = big.NewRat(1, 1)    // 부채비율 100% — 이하면 2점
+	scoreDebtLow   = big.NewRat(2, 1)    // 부채비율 200% — 이하면 1점, 초과면 0점
 	scoreYieldHigh = big.NewRat(2, 100)  // 배당수익률 2%
 )
 
@@ -82,7 +82,8 @@ func scoreProfitability(opm, roe *big.Rat) int {
 	return 0
 }
 
-// scoreLeverage 는 항목 4 — 부채비율 ≤ 100% 면 2, ≤ 200% 면 1. nil(자본총계 ≤ 0)은 무한대라 0.
+// scoreLeverage 는 항목 4 — 부채비율 100% 이하 2점 / 100% 초과 ~ 200% 이하 1점 / 200% 초과 0점(사람 확정 2026-12-07, design D5 · D10 64).
+// 세 칸이 겹치지도 비지도 않음: 정확히 100% 는 2점, 정확히 200% 는 1점. nil(자본총계 ≤ 0)은 무한대라 0점. 업종 평균 · KSIC 는 쓰지 않음.
 func scoreLeverage(ratio *big.Rat) int {
 	switch {
 	case ratio == nil:

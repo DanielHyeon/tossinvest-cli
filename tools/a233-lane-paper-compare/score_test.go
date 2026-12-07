@@ -57,6 +57,7 @@ func TestScoreProfitabilityTable(t *testing.T) {
 	}
 }
 
+// 사람 확정 표(2026-12-07, design D5 · D10 64): 100% 이하 2점 / 100% 초과 ~ 200% 이하 1점 / 200% 초과 0점 — 경계 100% · 200% 는 아래 칸에 속함.
 func TestScoreLeverageTable(t *testing.T) {
 	cases := []struct {
 		ratio string // "" = 자본총계 ≤ 0
