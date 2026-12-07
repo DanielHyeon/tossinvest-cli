@@ -1,7 +1,8 @@
 # a233 공시 원문 표본 — OpenDART · EDGAR (2026-12-07)
 
-상한: OpenDART 13 · EDGAR 6. 사람 승인 약 8회 — 형식 오류로 실패한 1회 + 표본 8회 = 9회, Manager 해석 · 사용자에게 보고됨.
+상한: OpenDART 13 · EDGAR 15. 사람 승인 약 8회 — 형식 오류로 실패한 1회 + 표본 8회 = 9회, Manager 해석 · 사용자에게 보고됨.
 OpenDART +4 = 사람 승인 2026-12-07 다섯째 답 1번 『OpenDART 1분기·반기 표본 4회까지 승인』(design D10 41) — dart-09~12.
+EDGAR 6 = 표본 6회(edgar-01~06). +9 = 사람 승인 2026-12-07 여섯째 답 『2번 승인』 — EDGAR frames API 9회(design D10 48) — edgar-07~15.
 
 생성: `analysis/harness/disclosure_samples.py` — `--cache-only` 로 다시 만들면 이 파일과 바이트가 같아야 함.
 원문 캐시: `~/.cache/tossos-a233/disclosure-samples/raw/` · 커밋 대상: `analysis/measurements/disclosure-samples/`.
@@ -31,11 +32,20 @@ OpenDART +4 = 사람 승인 2026-12-07 다섯째 답 1번 『OpenDART 1분기·�
 | 17 | edgar-04 | www.sec.gov Archives Form 4(AAPL) | `/Archives/edgar/data/320193/000114036126046868/form4.xml` | 200 | — | 3294 (전송 968, gzip) | 72cb28aed8e5 | 33 | 2026-12-06T23:02:57.928256Z |
 | 18 | edgar-05 | data.sec.gov submissions(JPM) | `/submissions/CIK0000019617.json` | 200 | — | 4630236 (전송 467441, gzip) | 00db97dca71f | 44 | 2026-12-06T23:02:59.162579Z |
 | 19 | edgar-06 | www.sec.gov Archives Form 4(JPM) | `/Archives/edgar/data/19617/000122520826008974/doc4.xml` | 200 | — | 7271 (전송 1000, gzip) | 756091cb41b9 | 47 | 2026-12-06T23:03:00.421125Z |
+| 20 | edgar-07 | data.sec.gov frames Assets/USD/CY2025Q4I | `/api/xbrl/frames/us-gaap/Assets/USD/CY2025Q4I.json` | 200 | — | 833589 (전송 183022, gzip) | 1fd4276d5dcd | 340 | 2026-12-07T02:31:57.151300Z |
+| 21 | edgar-08 | data.sec.gov frames StockholdersEquity/USD/CY2025Q4I | `/api/xbrl/frames/us-gaap/StockholdersEquity/USD/CY2025Q4I.json` | 200 | — | 779244 (전송 170670, gzip) | b9ce905d4cd7 | 337 | 2026-12-07T02:31:58.696001Z |
+| 22 | edgar-09 | data.sec.gov frames StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest/USD/CY2025Q4I | `/api/xbrl/frames/us-gaap/StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest/USD/CY2025Q4I.json` | 200 | — | 286572 (전송 64047, gzip) | 92be3f7a27f0 | 308 | 2026-12-07T02:32:00.236647Z |
+| 23 | edgar-10 | data.sec.gov frames AssetsCurrent/USD/CY2025Q4I | `/api/xbrl/frames/us-gaap/AssetsCurrent/USD/CY2025Q4I.json` | 200 | — | 651292 (전송 140965, gzip) | 4149a10cac42 | 322 | 2026-12-07T02:32:01.746451Z |
+| 24 | edgar-11 | data.sec.gov frames LiabilitiesCurrent/USD/CY2025Q4I | `/api/xbrl/frames/us-gaap/LiabilitiesCurrent/USD/CY2025Q4I.json` | 200 | — | 649596 (전송 140313, gzip) | 780afc8802df | 437 | 2026-12-07T02:32:03.272392Z |
+| 25 | edgar-12 | data.sec.gov frames InventoryNet/USD/CY2025Q4I | `/api/xbrl/frames/us-gaap/InventoryNet/USD/CY2025Q4I.json` | 200 | — | 328383 (전송 71524, gzip) | cb05c965cbbd | 526 | 2026-12-07T02:32:04.913153Z |
+| 26 | edgar-13 | data.sec.gov frames CommonStockDividendsPerShareDeclared/USD-per-shares/CY2025 | `/api/xbrl/frames/us-gaap/CommonStockDividendsPerShareDeclared/USD-per-shares/CY2025.json` | 200 | — | 176050 (전송 33404, gzip) | 1c8330e6d37a | 502 | 2026-12-07T02:32:06.641094Z |
+| 27 | edgar-14 | data.sec.gov frames CommonStockDividendsPerShareCashPaid/USD-per-shares/CY2025 | `/api/xbrl/frames/us-gaap/CommonStockDividendsPerShareCashPaid/USD-per-shares/CY2025.json` | 200 | — | 77249 (전송 15366, gzip) | 2035462cfddd | 554 | 2026-12-07T02:32:08.345035Z |
+| 28 | edgar-15 | data.sec.gov frames PaymentsOfDividends/USD/CY2025 | `/api/xbrl/frames/us-gaap/PaymentsOfDividends/USD/CY2025.json` | 200 | — | 134436 (전송 26875, gzip) | 5e931a00beb7 | 338 | 2026-12-07T02:32:10.100093Z |
 
 ## 2. 누계 · 상한 · 멈춤
 
 - opendart: 누계 13 / 상한 13 (호스트별: opendart.fss.or.kr 13) · 남은 상한 0
-- edgar: 누계 6 / 상한 6 (호스트별: data.sec.gov 3, www.sec.gov 3) · 남은 상한 0
+- edgar: 누계 15 / 상한 15 (호스트별: data.sec.gov 12, www.sec.gov 3) · 남은 상한 0
 - 멈춤(그룹별): 없음
 - 못 받은 것: 없음
 - 받았지만 오류 응답: 없음
@@ -136,6 +146,42 @@ OpenDART +4 = 사람 승인 2026-12-07 다섯째 답 1번 『OpenDART 1분기·�
   - `X-Frame-Options: SAMEORIGIN`
   - `X-Xss-Protection: 1; mode=block`
   - `X-Content-Type-Options: nosniff`
+- edgar-07 헤더 이름 전체(11): x-amzn-RequestId, x-amz-apigw-id, X-Amzn-Trace-Id, Content-Type, Vary, Content-Encoding, Date, Transfer-Encoding, Connection, Connection, Strict-Transport-Security
+  - `x-amzn-RequestId: d677acfd-d4d3-4a23-b810-aafbdfb7d912`
+  - `x-amz-apigw-id: H_kYqE7xoAMEPhg=`
+  - `X-Amzn-Trace-Id: Root=1-6b161a9d-18e4c35869daf3b9d7e1a022`
+- edgar-08 헤더 이름 전체(11): x-amzn-RequestId, x-amz-apigw-id, X-Amzn-Trace-Id, Content-Type, Vary, Content-Encoding, Date, Transfer-Encoding, Connection, Connection, Strict-Transport-Security
+  - `x-amzn-RequestId: 4cf75d9b-afc5-40fc-8740-5ad62acb754d`
+  - `x-amz-apigw-id: H_kY5HRCIAMEBIQ=`
+  - `X-Amzn-Trace-Id: Root=1-6b161a9e-f7b1820bae5173cb6b2829a8`
+- edgar-09 헤더 이름 전체(11): x-amzn-RequestId, x-amz-apigw-id, X-Amzn-Trace-Id, Content-Type, Vary, Content-Encoding, Date, Transfer-Encoding, Connection, Connection, Strict-Transport-Security
+  - `x-amzn-RequestId: 638f0780-f2cc-49d7-8bcd-2c6aaa6ca716`
+  - `x-amz-apigw-id: H_kZIGTIIAMEjZA=`
+  - `X-Amzn-Trace-Id: Root=1-6b161aa0-713415efd17cbda4b14dcf8f`
+- edgar-10 헤더 이름 전체(11): x-amzn-RequestId, x-amz-apigw-id, X-Amzn-Trace-Id, Content-Type, Vary, Content-Encoding, Date, Transfer-Encoding, Connection, Connection, Strict-Transport-Security
+  - `x-amzn-RequestId: 6da1072a-fe21-4f3a-8ed0-4ee146b676ec`
+  - `x-amz-apigw-id: H_kZXFeGoAMEPhg=`
+  - `X-Amzn-Trace-Id: Root=1-6b161aa1-ff30fa44af31ac1e3f0f6e6c`
+- edgar-11 헤더 이름 전체(11): x-amzn-RequestId, x-amz-apigw-id, X-Amzn-Trace-Id, Content-Type, Vary, Content-Encoding, Date, Transfer-Encoding, Connection, Connection, Strict-Transport-Security
+  - `x-amzn-RequestId: 33abd9a1-3864-40bf-8d87-edbea0c29239`
+  - `x-amz-apigw-id: H_kZnGhtoAMEFaw=`
+  - `X-Amzn-Trace-Id: Root=1-6b161aa3-01a5511a66a56d2243f7b36c`
+- edgar-12 헤더 이름 전체(11): x-amzn-RequestId, x-amz-apigw-id, X-Amzn-Trace-Id, Content-Type, Vary, Content-Encoding, Date, Transfer-Encoding, Connection, Connection, Strict-Transport-Security
+  - `x-amzn-RequestId: e9363b91-807b-4b30-a7ab-aa006188e4d2`
+  - `x-amz-apigw-id: H_kZ5G3xoAMEmZw=`
+  - `X-Amzn-Trace-Id: Root=1-6b161aa5-746bdbc636bef9296eda5795`
+- edgar-13 헤더 이름 전체(10): x-amzn-RequestId, x-amz-apigw-id, X-Amzn-Trace-Id, Content-Type, Vary, Content-Encoding, Content-Length, Date, Connection, Strict-Transport-Security
+  - `x-amzn-RequestId: 88ff816e-da00-4ab4-aec1-3992fd228459`
+  - `x-amz-apigw-id: H_kaJEbvIAMESjw=`
+  - `X-Amzn-Trace-Id: Root=1-6b161aa6-8983b459c2f8ba03d7279c7d`
+- edgar-14 헤더 이름 전체(10): x-amzn-RequestId, x-amz-apigw-id, X-Amzn-Trace-Id, Content-Type, Vary, Content-Encoding, Content-Length, Date, Connection, Strict-Transport-Security
+  - `x-amzn-RequestId: fa64c53f-6a2f-4cae-88b9-daaf9f39baaf`
+  - `x-amz-apigw-id: H_kabHsDoAMEBRA=`
+  - `X-Amzn-Trace-Id: Root=1-6b161aa8-8c3fb0078af9fce324160ecc`
+- edgar-15 헤더 이름 전체(10): x-amzn-RequestId, x-amz-apigw-id, X-Amzn-Trace-Id, Content-Type, Vary, Content-Encoding, Content-Length, Date, Connection, Strict-Transport-Security
+  - `x-amzn-RequestId: 76f7810c-4ffe-4dbe-ae21-caf9bb84549f`
+  - `x-amz-apigw-id: H_karENAoAMEBpg=`
+  - `X-Amzn-Trace-Id: Root=1-6b161aaa-aa66cee0f81db5191a5e152c`
 
 - 한도 수치 헤더(`*RateLimit*` · `Retry-After` · quota · throttle 이름): 전 응답에 없음
 
@@ -160,6 +206,15 @@ OpenDART +4 = 사람 승인 2026-12-07 다섯째 답 1번 『OpenDART 1분기·�
 - edgar-04: 원문 gz 966 바이트 → 원문 그대로(`.body.gz`)
 - edgar-05: 원문 gz 439951 바이트 → 원문 그대로(`.body.gz`)
 - edgar-06: 원문 gz 998 바이트 → 원문 그대로(`.body.gz`)
+- edgar-07: 원문 gz 176941 바이트 → 원문 그대로(`.body.gz`)
+- edgar-08: 원문 gz 164963 바이트 → 원문 그대로(`.body.gz`)
+- edgar-09: 원문 gz 62040 바이트 → 원문 그대로(`.body.gz`)
+- edgar-10: 원문 gz 136252 바이트 → 원문 그대로(`.body.gz`)
+- edgar-11: 원문 gz 135577 바이트 → 원문 그대로(`.body.gz`)
+- edgar-12: 원문 gz 69189 바이트 → 원문 그대로(`.body.gz`)
+- edgar-13: 원문 gz 32362 바이트 → 원문 그대로(`.body.gz`)
+- edgar-14: 원문 gz 14931 바이트 → 원문 그대로(`.body.gz`)
+- edgar-15: 원문 gz 26028 바이트 → 원문 그대로(`.body.gz`)
 - 발췌 규칙 dart-01: zip 첫 멤버 CORPCODE.xml 의 루트 <result> 아래 <list> 중 문서 순서 첫 3개 + stock_code 005930·105560 행만 남김; 각 행은 자식 태그 → 텍스트 그대로. 원문 크기 · SHA-256 은 `dart-01.meta.json`(`body_bytes` · `body_sha256`)에 있음.
 
 ## 5. OpenDART 모양
@@ -870,3 +925,128 @@ OpenDART +4 = 사람 승인 2026-12-07 다섯째 답 1번 『OpenDART 1분기·�
 - EDGAR edgar-02 submissions 키 중 배당 관련 패턴: 없음(이 표본)
 - EDGAR edgar-05 submissions 키 중 배당 관련 패턴: 없음(이 표본)
 - 판정은 위 패턴 매치 결과만 근거로 함 — 「현금·현물배당결정」 공시 본문 · 8-K Item 8.01 본문은 이번 14회에 없음(미측정).
+
+## 8. EDGAR frames(CY2025Q4I 시점 · CY2025 연간)
+
+### edgar-07 Assets / USD / CY2025Q4I
+
+- 최상위 키: taxonomy, tag, ccp, uom, label, description, pts, data
+- taxonomy: "us-gaap"
+- tag: "Assets"
+- ccp: "CY2025Q4I"
+- uom: "USD"
+- pts: 6245
+- data 길이: 6245 · 서로 다른 cik: 6245 · val 이 수가 아닌 행: 0
+- data 행 필드(등장 순서 합집합): accn, cik, entityName, loc, end, val
+
+### edgar-08 StockholdersEquity / USD / CY2025Q4I
+
+- 최상위 키: taxonomy, tag, ccp, uom, label, description, pts, data
+- taxonomy: "us-gaap"
+- tag: "StockholdersEquity"
+- ccp: "CY2025Q4I"
+- uom: "USD"
+- pts: 5851
+- data 길이: 5851 · 서로 다른 cik: 5851 · val 이 수가 아닌 행: 0
+- data 행 필드(등장 순서 합집합): accn, cik, entityName, loc, end, val
+
+### edgar-09 StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest / USD / CY2025Q4I
+
+- 최상위 키: taxonomy, tag, ccp, uom, label, description, pts, data
+- taxonomy: "us-gaap"
+- tag: "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"
+- ccp: "CY2025Q4I"
+- uom: "USD"
+- pts: 2154
+- data 길이: 2154 · 서로 다른 cik: 2154 · val 이 수가 아닌 행: 0
+- data 행 필드(등장 순서 합집합): accn, cik, entityName, loc, end, val
+
+### edgar-10 AssetsCurrent / USD / CY2025Q4I
+
+- 최상위 키: taxonomy, tag, ccp, uom, label, description, pts, data
+- taxonomy: "us-gaap"
+- tag: "AssetsCurrent"
+- ccp: "CY2025Q4I"
+- uom: "USD"
+- pts: 4941
+- data 길이: 4941 · 서로 다른 cik: 4941 · val 이 수가 아닌 행: 0
+- data 행 필드(등장 순서 합집합): accn, cik, entityName, loc, end, val
+
+### edgar-11 LiabilitiesCurrent / USD / CY2025Q4I
+
+- 최상위 키: taxonomy, tag, ccp, uom, label, description, pts, data
+- taxonomy: "us-gaap"
+- tag: "LiabilitiesCurrent"
+- ccp: "CY2025Q4I"
+- uom: "USD"
+- pts: 4934
+- data 길이: 4934 · 서로 다른 cik: 4934 · val 이 수가 아닌 행: 0
+- data 행 필드(등장 순서 합집합): accn, cik, entityName, loc, end, val
+
+### edgar-12 InventoryNet / USD / CY2025Q4I
+
+- 최상위 키: taxonomy, tag, ccp, uom, label, description, pts, data
+- taxonomy: "us-gaap"
+- tag: "InventoryNet"
+- ccp: "CY2025Q4I"
+- uom: "USD"
+- pts: 2512
+- data 길이: 2512 · 서로 다른 cik: 2512 · val 이 수가 아닌 행: 0
+- data 행 필드(등장 순서 합집합): accn, cik, entityName, loc, end, val
+
+### edgar-13 CommonStockDividendsPerShareDeclared / USD-per-shares / CY2025
+
+- 최상위 키: taxonomy, tag, ccp, uom, label, description, pts, data
+- taxonomy: "us-gaap"
+- tag: "CommonStockDividendsPerShareDeclared"
+- ccp: "CY2025"
+- uom: "USD/shares"
+- pts: 1181
+- data 길이: 1181 · 서로 다른 cik: 1181 · val 이 수가 아닌 행: 0
+- data 행 필드(등장 순서 합집합): accn, cik, entityName, loc, start, end, val
+
+### edgar-14 CommonStockDividendsPerShareCashPaid / USD-per-shares / CY2025
+
+- 최상위 키: taxonomy, tag, ccp, uom, label, description, pts, data
+- taxonomy: "us-gaap"
+- tag: "CommonStockDividendsPerShareCashPaid"
+- ccp: "CY2025"
+- uom: "USD/shares"
+- pts: 518
+- data 길이: 518 · 서로 다른 cik: 518 · val 이 수가 아닌 행: 0
+- data 행 필드(등장 순서 합집합): accn, cik, entityName, loc, start, end, val
+
+### edgar-15 PaymentsOfDividends / USD / CY2025
+
+- 최상위 키: taxonomy, tag, ccp, uom, label, description, pts, data
+- taxonomy: "us-gaap"
+- tag: "PaymentsOfDividends"
+- ccp: "CY2025"
+- uom: "USD"
+- pts: 875
+- data 길이: 875 · 서로 다른 cik: 875 · val 이 수가 아닌 행: 0
+- data 행 필드(등장 순서 합집합): accn, cik, entityName, loc, start, end, val
+
+### 분모 대비(분모 = edgar-07 Assets 의 cik 집합)
+
+- 분모: 6245개 회사
+- StockholdersEquity: 낸 회사 5851 · 분모 안 5817/6245 (93.1%)
+- StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest: 낸 회사 2154 · 분모 안 2148/6245 (34.4%)
+- AssetsCurrent: 낸 회사 4941 · 분모 안 4931/6245 (79.0%)
+- LiabilitiesCurrent: 낸 회사 4934 · 분모 안 4917/6245 (78.7%)
+- InventoryNet: 낸 회사 2512 · 분모 안 2510/6245 (40.2%)
+- CommonStockDividendsPerShareDeclared: 낸 회사 1181 · 분모 안 1170/6245 (18.7%)
+- CommonStockDividendsPerShareCashPaid: 낸 회사 518 · 분모 안 518/6245 (8.3%)
+- PaymentsOfDividends: 낸 회사 875 · 분모 안 858/6245 (13.7%)
+- 자본총계(분모 기준): StockholdersEquity 만 3918/6245 (62.7%) · 비지배 포함 개념만 249/6245 (4.0%) · 둘 다 1899/6245 (30.4%) · 둘 다 없음 179/6245 (2.9%)
+- 유동자산 · 유동부채(분모 기준): 둘 다 4882/6245 (78.2%) · 한쪽만 84/6245 (1.3%)(AssetsCurrent 만 49 · LiabilitiesCurrent 만 35) · 둘 다 없음 1279/6245 (20.5%)
+
+### 재고 · 배당 · 자본총계 0 이하
+
+- 재고: AssetsCurrent 를 낸 회사 중 InventoryNet 을 낸 수 2479/4941 (50.2%)
+- PaymentsOfDividends val > 0 인 회사: 826
+  - 그중 CommonStockDividendsPerShareDeclared 있음: 392/826 (47.5%)
+  - 그중 CommonStockDividendsPerShareCashPaid 만 있음: 127/826 (15.4%)
+  - 그중 주당 배당 개념(Declared · CashPaid) 둘 다 없음: 307/826 (37.2%)
+- CommonStockDividendsPerShareDeclared val == 0 인 회사: 74
+- StockholdersEquity val ≤ 0 인 회사: 1175 · 그중 분모 안 1148
