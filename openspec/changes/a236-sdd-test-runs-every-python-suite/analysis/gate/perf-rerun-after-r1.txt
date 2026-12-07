@@ -1,0 +1,11 @@
+2026-12-08 05:10:16 KST
+ 05:10:16 up 6 days,  3:48,  1 user,  load average: 7.70, 11.69, 21.85
+=== RUN   TestMaximumAttributionGenerationIntegrityScanMeetsP95Target
+    attribution_persistence_test.go:46: 10k-row attribution integrity scan chronological runs=[518.563263ms 536.762152ms 573.383442ms 594.428679ms 592.624289ms 549.334063ms 606.754124ms 543.44934ms 557.340325ms 544.749898ms 544.140124ms 545.293084ms 534.738336ms 531.311907ms 520.3429ms 539.975412ms 531.419244ms 526.983537ms 527.327255ms 562.643519ms]
+    attribution_persistence_test.go:48: 10k-row attribution integrity scan p95=594.428679ms runs=[518.563263ms 520.3429ms 526.983537ms 527.327255ms 531.311907ms 531.419244ms 534.738336ms 536.762152ms 539.975412ms 543.44934ms 544.140124ms 544.749898ms 545.293084ms 549.334063ms 557.340325ms 562.643519ms 573.383442ms 592.624289ms 594.428679ms 606.754124ms]
+--- PASS: TestMaximumAttributionGenerationIntegrityScanMeetsP95Target (12.08s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/performance	12.089s
+rc=0
+2026-12-08 05:10:29 KST
+ 05:10:29 up 6 days,  3:48,  1 user,  load average: 7.05, 11.42, 21.66

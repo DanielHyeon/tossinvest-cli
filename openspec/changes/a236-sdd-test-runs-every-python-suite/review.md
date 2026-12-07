@@ -113,3 +113,31 @@
 - 외부 리뷰 #1 · #3 · #5 기각, #6 · #7 수리(`0d4634b83`)는 구현자 처분 그대로 받는다.
 - 안 본 것: 3.4 수리 뒤 `make sdd-test` 전체는 다시 안 돌림(바뀐 것은 시험 파일 하나, 그 파일 11 OK). 종결 게이트가 전체를 돈다.
 
+
+## 완료 게이트(4.1, 2026-12-08) — PASS(r2)
+
+- HEAD `6361b8faf0c25331db938438ed590d51102171ec`(종결 준비 커밋, origin/main `ce5b4ed3b` 기준 0 뒤라 병합 없음), `make gate CHANGE=a236-sdd-test-runs-every-python-suite`.
+- 게이트 전: `make sdd-infra`(.sdd/.venv 생성) rc 0 · `make sdd-sync` rc 0(`.codegraph/` 없어 init, 3,639 파일 · 62,441 노드 · 211,189 엣지, 「all indexes current」, `analysis/gate/sdd-sync.log`).
+  그 로그를 worktree 안에 쓴 탓에 `check_index_freshness.py` 가 stale(rc 1) → 출력을 worktree 밖에 두고 `make sdd-sync` 한 번 더(「Already up to date」 · rc 0) → freshness rc 0. sync 뒤 HEAD 불변.
+- **r1 — FAIL(⑦)**: 2026-12-08 04:38:12 → 05:09:56 KST, `make gate` rc 2(make 의 실패 코드). loadavg 시작 26.38 / 13.06 / 8.18, 중간 최고 1분 54.46(04:51), 끝 8.41 / 12.10 / 22.21(20 코어, 병행 변이 세션).
+  ①~⑥ OK, ⑦ `make test` 에서 실패 하나뿐: `--- FAIL: TestMaximumAttributionGenerationIntegrityScanMeetsP95Target (57.39s)` ·
+  `attribution_persistence_test.go:50: 10k-row attribution integrity scan p95=4.166055856s target<=2s`(runs 1.23 s ~ 4.94 s) · `FAIL github.com/JungHoonGhae/tossinvest-cli/internal/performance 129.166s`. 원문 `analysis/gate/gate-r1.log`.
+  판별(05:10:16, load 7.70): `go test -count=1 -v -run 'TestMaximumAttributionGenerationIntegrityScanMeetsP95Target$' ./internal/performance` → PASS, p95=594.428679ms(runs 0.52 s ~ 0.61 s), rc 0
+  (`analysis/gate/perf-rerun-after-r1.txt`). 벽시계 p95 시험이 부하에 7배 느려진 것 — 이 change 의 diff(Go 0)와 무관. 코드 수정 없이 게이트만 한 번 다시 돌림.
+- **r2 — PASS**: 2026-12-08 05:10:48 → 05:57:36 KST(약 47분), 같은 HEAD, **`GATE_RC=0`**. loadavg 시작 7.16 / 11.15 / 21.35, 끝 4.19 / 5.44 / 8.10.
+  ⑦ 에서 `ok github.com/JungHoonGhae/tossinvest-cli/internal/performance 35.851s`. ⑥ 안 `make sdd-test`: `== ` 머리 줄 13 · unittest 합계 870 · `self-test OK`.
+- 단계 결과 줄(r2 원문, `analysis/gate/gate-r2.log`):
+  - ① `OK: openspec/changes/a236-sdd-test-runs-every-python-suite/tasks.md`
+  - ② `OK: 미완료 태스크 0건`
+  - ③ `OK: 짝 선언 없음 — 이 change 는 혼자 배포한다`
+  - ④ `OK: openspec/changes/a236-sdd-test-runs-every-python-suite/review.md`
+  - ⑤ `[logic-map] … required 0 function(s) — judged at HEAD 6361b8faf0c2` · `evidence complete or diff-proven exempt` · `OK: Function Logic Map`
+  - ⑥ `OK: make sdd-check`
+  - ⑦ `OK: make test`
+  - ⑧ `OK: make test-seams`
+  - ⑨ `OK: make test-race`
+  - ⑩ `OK: make vet`
+  - ⑪ `(가) OK: a236-sdd-test-runs-every-python-suite strict valid` · `(나) OK: 저장소 전체(strict 없음) 오류 0` · `advisory — 판정 아님: 저장소 전체 strict 5 passed, 48 failed (53 items) — 목록: make validate` · `OK: openspec validate`
+  - `GATE PASS: a236-sdd-test-runs-every-python-suite`
+- 4.2 는 체크박스 없는 줄로 바꿈(archive 뒤 Manager main 병합 — 이 change 의 gate 밖, a234 5.2 선례). 그대로 두면 ② 가 미완료 1건으로 실패.
+- CI 없음(의도된 상태 — 워크플로는 사용자가 끈 상태, 기다리거나 켜지 않음).
