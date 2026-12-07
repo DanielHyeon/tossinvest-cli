@@ -173,7 +173,8 @@ func TestFinBoundaryTable(t *testing.T) {
 		}, FinStatusExclude, []string{FinReasonOperatingLoss}},
 		{"quarter report missing", func(in *FinInput) { in.Reports = valDrop(in.Reports, 2025, ValKindH1) }, FinStatusHold, nil},
 		{"industry code missing", func(in *FinInput) { in.IndustryCode = "" }, FinStatusHold, nil},
-		{"peers 4", func(in *FinInput) { in.Peers = in.Peers[:4] }, FinStatusHold, nil},
+		// 같은 중분류 표본 4개: 그 검사만 적용 불가 통과(사람 결정 D10 65 — 옛 「5개 미만 보류」를 대체). 행별 상세는 finfilter_w3a_test.go.
+		{"peers 4", func(in *FinInput) { in.Peers = in.Peers[:4] }, FinStatusPass, nil},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -195,10 +196,7 @@ func TestFinHoldReasons(t *testing.T) {
 		name, check, reason string
 		edit                func(in *FinInput)
 	}{
-		{"peers 4", FinCheckDebtIndustry, FinReasonPeersBelowMin, func(in *FinInput) { in.Peers = in.Peers[:4] }},
-		{"other industry peer not counted", FinCheckDebtIndustry, FinReasonPeersBelowMin, func(in *FinInput) { in.Peers[0].IndustryCode = "27" }},
-		{"peer without equity not counted", FinCheckDebtIndustry, FinReasonPeersBelowMin, func(in *FinInput) { in.Peers[0].TotalEquity = nil }},
-		{"peer with nonpositive equity not counted", FinCheckDebtIndustry, FinReasonPeersBelowMin, func(in *FinInput) { in.Peers[0].TotalEquity = valS("0") }},
+		// 「5개 미만」 넷 행(peers 4 · 다른 중분류 · 자본총계 없음 · 자본총계 ≤ 0)은 D10 65 로 보류 → 적용 불가 통과가 되어 TestFinPeersBelowMinNotApplicable 로 옮김.
 		{"industry code missing (a)", FinCheckDebtIndustry, FinReasonIndustryCodeAbsent, func(in *FinInput) { in.IndustryCode = "" }},
 		{"industry code missing (b)", FinCheckDebtCap, FinReasonIndustryCodeAbsent, func(in *FinInput) { in.IndustryCode = "" }},
 		{"cb unchecked", FinCheckConvertibleBond, FinReasonCBUnchecked, func(in *FinInput) { in.ConvertibleBondChecked = false }},

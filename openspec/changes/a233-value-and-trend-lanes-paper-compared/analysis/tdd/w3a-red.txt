@@ -1,0 +1,278 @@
+# a233 W3a RED (tasks 3.16 (b) · (c)) — 2026-12-08T07:37:16+09:00, base 2c7f0b35d
+# 생산 코드 상태: 기준 커밋 그대로 + 시험이 컴파일되게 하는 발판만 — laneb.go 끝에 laneBPriceScreen(기준 커밋의 laneBCheck 를 부름),
+#   rules_input.go 에 CandidateB.DisclosureGap 필드(laneBCheck · state.go 는 안 읽음), finfilter.go 에 FinReasonPeerQueryFailed 상수 · FinPeer.QueryFailed 필드(판정에 안 씀).
+#   (구현 초안은 A/B 측정(analysis/measurements/w3a-laneb-order-ab.txt — 「옮기기 전에 먼저 잰다」)에 after 판이 필요해 시험보다 먼저 썼고, RED 는 그 초안을 걷어낸 이 상태에서 잼.)
+# 명령: rtk proxy go test -count=1 -v -run '^(<아래 13개>)$' ./tools/a233-lane-paper-compare/
+# 새 시험: laneb_w3a_test.go 9개 · finfilter_w3a_test.go 2개. 기대값을 바꾼 기존 시험: finfilter_test.go TestFinBoundaryTable("peers 4" 보류 → 통과),
+#          TestFinHoldReasons(「5개 미만」 넷 행을 TestFinPeersBelowMinNotApplicable 로 옮김 — 남은 행은 그대로라 PASS 기대).
+# 기대 PASS(동작 변경이 아닌 시험): TestLaneBPriceReasonsCensus(가격 사유 완전성 — 사유 집합은 바뀌지 않음), TestLaneBPricePassDisclosureMissingIsInputMissing(사람 조건 ② — 옛 순서도 input_missing), TestFinHoldReasons.
+# 요약(이 파일 아래 원문에서 셈): 최상위 FAIL 10 · 최상위 PASS 3 · 하위 FAIL 11 · 하위 PASS 46 · panic 0 · go test rc 1
+#   실패한 최상위 시험: TestFinBoundaryTable TestFinPeersBelowMinNotApplicable TestFinPeerQueryFailedHoldsOnlyThatDivision TestLaneBPriceScreenEquivalence TestLaneBPriceReasonWinsWithoutChangingTrades TestLaneBPriceReasonKeepsSideFields TestLaneBDisclosureGapReason TestLaneBDisclosureGapChangesOnlyTheReason TestLaneBDisclosureGapInputCheck TestLaneBHeldPriceFailOrdersUnchanged 
+
+=== RUN   TestFinBoundaryTable
+=== RUN   TestFinBoundaryTable/operating_income_-1
+=== RUN   TestFinBoundaryTable/operating_income_0
+=== RUN   TestFinBoundaryTable/net_income_-1
+=== RUN   TestFinBoundaryTable/equity_below_paid-in
+=== RUN   TestFinBoundaryTable/equity_equals_paid-in
+=== RUN   TestFinBoundaryTable/roe_14.99
+=== RUN   TestFinBoundaryTable/roe_15.00
+=== RUN   TestFinBoundaryTable/roe_15.01
+=== RUN   TestFinBoundaryTable/bps_nonpositive
+=== RUN   TestFinBoundaryTable/manufacturing_100
+=== RUN   TestFinBoundaryTable/manufacturing_100.01
+=== RUN   TestFinBoundaryTable/construction_600
+=== RUN   TestFinBoundaryTable/construction_600.01
+=== RUN   TestFinBoundaryTable/wholesale_equals_average
+=== RUN   TestFinBoundaryTable/wholesale_above_average
+=== RUN   TestFinBoundaryTable/manufacturing_above_average_under_cap
+=== RUN   TestFinBoundaryTable/quick_66.99
+=== RUN   TestFinBoundaryTable/quick_67
+=== RUN   TestFinBoundaryTable/cb_same_day
+=== RUN   TestFinBoundaryTable/cb_exactly_12_months
+=== RUN   TestFinBoundaryTable/cb_12_months_+_1_day
+=== RUN   TestFinBoundaryTable/cb_unchecked
+=== RUN   TestFinBoundaryTable/cb_unchecked_with_in-window_filing
+=== RUN   TestFinBoundaryTable/bps_zero
+=== RUN   TestFinBoundaryTable/bps_nonpositive_with_net_income_missing
+=== RUN   TestFinBoundaryTable/total_equity_zero
+=== RUN   TestFinBoundaryTable/total_equity_negative
+=== RUN   TestFinBoundaryTable/total_equity_negative_with_liabilities_missing
+=== RUN   TestFinBoundaryTable/current_liabilities_zero
+=== RUN   TestFinBoundaryTable/current_liabilities_negative
+=== RUN   TestFinBoundaryTable/current_assets_missing
+=== RUN   TestFinBoundaryTable/missing_plus_exclusion
+=== RUN   TestFinBoundaryTable/quarter_report_missing
+=== RUN   TestFinBoundaryTable/industry_code_missing
+=== RUN   TestFinBoundaryTable/peers_4
+    finfilter_test.go:188: status "hold" reasons [], want "pass" []
+        checks [{Check:ttm_operating_income Status:pass Reason: Value:1200 Missing:[]} {Check:ttm_net_income Status:pass Reason: Value:1000 Missing:[]} {Check:capital_impairment Status:pass Reason: Value:5000 Missing:[]} {Check:roe Status:pass Reason: Value:1/5 Missing:[]} {Check:debt_ratio_vs_industry Status:hold Reason:industry_peers_below_5 Value: Missing:[]} {Check:debt_ratio_section_cap Status:pass Reason: Value:1/2 Missing:[]} {Check:quick_ratio Status:pass Reason: Value:3/2 Missing:[]} {Check:convertible_bond_12m Status:pass Reason: Value: Missing:[]}]
+--- FAIL: TestFinBoundaryTable (0.00s)
+    --- PASS: TestFinBoundaryTable/operating_income_-1 (0.00s)
+    --- PASS: TestFinBoundaryTable/operating_income_0 (0.00s)
+    --- PASS: TestFinBoundaryTable/net_income_-1 (0.00s)
+    --- PASS: TestFinBoundaryTable/equity_below_paid-in (0.00s)
+    --- PASS: TestFinBoundaryTable/equity_equals_paid-in (0.00s)
+    --- PASS: TestFinBoundaryTable/roe_14.99 (0.00s)
+    --- PASS: TestFinBoundaryTable/roe_15.00 (0.00s)
+    --- PASS: TestFinBoundaryTable/roe_15.01 (0.00s)
+    --- PASS: TestFinBoundaryTable/bps_nonpositive (0.00s)
+    --- PASS: TestFinBoundaryTable/manufacturing_100 (0.00s)
+    --- PASS: TestFinBoundaryTable/manufacturing_100.01 (0.00s)
+    --- PASS: TestFinBoundaryTable/construction_600 (0.00s)
+    --- PASS: TestFinBoundaryTable/construction_600.01 (0.00s)
+    --- PASS: TestFinBoundaryTable/wholesale_equals_average (0.00s)
+    --- PASS: TestFinBoundaryTable/wholesale_above_average (0.00s)
+    --- PASS: TestFinBoundaryTable/manufacturing_above_average_under_cap (0.00s)
+    --- PASS: TestFinBoundaryTable/quick_66.99 (0.00s)
+    --- PASS: TestFinBoundaryTable/quick_67 (0.00s)
+    --- PASS: TestFinBoundaryTable/cb_same_day (0.00s)
+    --- PASS: TestFinBoundaryTable/cb_exactly_12_months (0.00s)
+    --- PASS: TestFinBoundaryTable/cb_12_months_+_1_day (0.00s)
+    --- PASS: TestFinBoundaryTable/cb_unchecked (0.00s)
+    --- PASS: TestFinBoundaryTable/cb_unchecked_with_in-window_filing (0.00s)
+    --- PASS: TestFinBoundaryTable/bps_zero (0.00s)
+    --- PASS: TestFinBoundaryTable/bps_nonpositive_with_net_income_missing (0.00s)
+    --- PASS: TestFinBoundaryTable/total_equity_zero (0.00s)
+    --- PASS: TestFinBoundaryTable/total_equity_negative (0.00s)
+    --- PASS: TestFinBoundaryTable/total_equity_negative_with_liabilities_missing (0.00s)
+    --- PASS: TestFinBoundaryTable/current_liabilities_zero (0.00s)
+    --- PASS: TestFinBoundaryTable/current_liabilities_negative (0.00s)
+    --- PASS: TestFinBoundaryTable/current_assets_missing (0.00s)
+    --- PASS: TestFinBoundaryTable/missing_plus_exclusion (0.00s)
+    --- PASS: TestFinBoundaryTable/quarter_report_missing (0.00s)
+    --- PASS: TestFinBoundaryTable/industry_code_missing (0.00s)
+    --- FAIL: TestFinBoundaryTable/peers_4 (0.00s)
+=== RUN   TestFinHoldReasons
+=== RUN   TestFinHoldReasons/industry_code_missing_(a)
+=== RUN   TestFinHoldReasons/industry_code_missing_(b)
+=== RUN   TestFinHoldReasons/cb_unchecked
+=== RUN   TestFinHoldReasons/quick_input
+=== RUN   TestFinHoldReasons/ttm_input
+=== RUN   TestFinHoldReasons/roe_input
+=== RUN   TestFinHoldReasons/capital_input
+=== RUN   TestFinHoldReasons/debt_input
+--- PASS: TestFinHoldReasons (0.00s)
+    --- PASS: TestFinHoldReasons/industry_code_missing_(a) (0.00s)
+    --- PASS: TestFinHoldReasons/industry_code_missing_(b) (0.00s)
+    --- PASS: TestFinHoldReasons/cb_unchecked (0.00s)
+    --- PASS: TestFinHoldReasons/quick_input (0.00s)
+    --- PASS: TestFinHoldReasons/ttm_input (0.00s)
+    --- PASS: TestFinHoldReasons/roe_input (0.00s)
+    --- PASS: TestFinHoldReasons/capital_input (0.00s)
+    --- PASS: TestFinHoldReasons/debt_input (0.00s)
+=== RUN   TestFinPeersBelowMinNotApplicable
+=== RUN   TestFinPeersBelowMinNotApplicable/peers_4
+    finfilter_w3a_test.go:40: status "hold" peers 4 avg "", want pass 4 ""
+        checks [{Check:ttm_operating_income Status:pass Reason: Value:1200 Missing:[]} {Check:ttm_net_income Status:pass Reason: Value:1000 Missing:[]} {Check:capital_impairment Status:pass Reason: Value:5000 Missing:[]} {Check:roe Status:pass Reason: Value:1/5 Missing:[]} {Check:debt_ratio_vs_industry Status:hold Reason:industry_peers_below_5 Value: Missing:[]} {Check:debt_ratio_section_cap Status:pass Reason: Value:1/2 Missing:[]} {Check:quick_ratio Status:pass Reason: Value:3/2 Missing:[]} {Check:convertible_bond_12m Status:pass Reason: Value: Missing:[]}]
+=== RUN   TestFinPeersBelowMinNotApplicable/peers_5
+=== RUN   TestFinPeersBelowMinNotApplicable/peers_6
+=== RUN   TestFinPeersBelowMinNotApplicable/peers_0
+    finfilter_w3a_test.go:40: status "hold" peers 0 avg "", want pass 0 ""
+        checks [{Check:ttm_operating_income Status:pass Reason: Value:1200 Missing:[]} {Check:ttm_net_income Status:pass Reason: Value:1000 Missing:[]} {Check:capital_impairment Status:pass Reason: Value:5000 Missing:[]} {Check:roe Status:pass Reason: Value:1/5 Missing:[]} {Check:debt_ratio_vs_industry Status:hold Reason:industry_peers_below_5 Value: Missing:[]} {Check:debt_ratio_section_cap Status:pass Reason: Value:1/2 Missing:[]} {Check:quick_ratio Status:pass Reason: Value:3/2 Missing:[]} {Check:convertible_bond_12m Status:pass Reason: Value: Missing:[]}]
+=== RUN   TestFinPeersBelowMinNotApplicable/other_industry_peer_not_counted
+    finfilter_w3a_test.go:40: status "hold" peers 4 avg "", want pass 4 ""
+        checks [{Check:ttm_operating_income Status:pass Reason: Value:1200 Missing:[]} {Check:ttm_net_income Status:pass Reason: Value:1000 Missing:[]} {Check:capital_impairment Status:pass Reason: Value:5000 Missing:[]} {Check:roe Status:pass Reason: Value:1/5 Missing:[]} {Check:debt_ratio_vs_industry Status:hold Reason:industry_peers_below_5 Value: Missing:[]} {Check:debt_ratio_section_cap Status:pass Reason: Value:1/2 Missing:[]} {Check:quick_ratio Status:pass Reason: Value:3/2 Missing:[]} {Check:convertible_bond_12m Status:pass Reason: Value: Missing:[]}]
+=== RUN   TestFinPeersBelowMinNotApplicable/peer_without_equity_not_counted
+    finfilter_w3a_test.go:40: status "hold" peers 4 avg "", want pass 4 ""
+        checks [{Check:ttm_operating_income Status:pass Reason: Value:1200 Missing:[]} {Check:ttm_net_income Status:pass Reason: Value:1000 Missing:[]} {Check:capital_impairment Status:pass Reason: Value:5000 Missing:[]} {Check:roe Status:pass Reason: Value:1/5 Missing:[]} {Check:debt_ratio_vs_industry Status:hold Reason:industry_peers_below_5 Value: Missing:[]} {Check:debt_ratio_section_cap Status:pass Reason: Value:1/2 Missing:[]} {Check:quick_ratio Status:pass Reason: Value:3/2 Missing:[]} {Check:convertible_bond_12m Status:pass Reason: Value: Missing:[]}]
+=== RUN   TestFinPeersBelowMinNotApplicable/peer_with_nonpositive_equity_not_counted
+    finfilter_w3a_test.go:40: status "hold" peers 4 avg "", want pass 4 ""
+        checks [{Check:ttm_operating_income Status:pass Reason: Value:1200 Missing:[]} {Check:ttm_net_income Status:pass Reason: Value:1000 Missing:[]} {Check:capital_impairment Status:pass Reason: Value:5000 Missing:[]} {Check:roe Status:pass Reason: Value:1/5 Missing:[]} {Check:debt_ratio_vs_industry Status:hold Reason:industry_peers_below_5 Value: Missing:[]} {Check:debt_ratio_section_cap Status:pass Reason: Value:1/2 Missing:[]} {Check:quick_ratio Status:pass Reason: Value:3/2 Missing:[]} {Check:convertible_bond_12m Status:pass Reason: Value: Missing:[]}]
+=== NAME  TestFinPeersBelowMinNotApplicable
+    finfilter_w3a_test.go:60: cap with peers 4: status "exclude" reasons [debt_ratio_above_section_cap] checks [{Check:ttm_operating_income Status:pass Reason: Value:1200 Missing:[]} {Check:ttm_net_income Status:pass Reason: Value:1000 Missing:[]} {Check:capital_impairment Status:pass Reason: Value:10000 Missing:[]} {Check:roe Status:pass Reason: Value:1/5 Missing:[]} {Check:debt_ratio_vs_industry Status:hold Reason:industry_peers_below_5 Value: Missing:[]} {Check:debt_ratio_section_cap Status:exclude Reason:debt_ratio_above_section_cap Value:10001/10000 Missing:[]} {Check:quick_ratio Status:pass Reason: Value:3/2 Missing:[]} {Check:convertible_bond_12m Status:pass Reason: Value: Missing:[]}], want exclude [debt_ratio_above_section_cap] and (a) not applicable
+--- FAIL: TestFinPeersBelowMinNotApplicable (0.00s)
+    --- FAIL: TestFinPeersBelowMinNotApplicable/peers_4 (0.00s)
+    --- PASS: TestFinPeersBelowMinNotApplicable/peers_5 (0.00s)
+    --- PASS: TestFinPeersBelowMinNotApplicable/peers_6 (0.00s)
+    --- FAIL: TestFinPeersBelowMinNotApplicable/peers_0 (0.00s)
+    --- FAIL: TestFinPeersBelowMinNotApplicable/other_industry_peer_not_counted (0.00s)
+    --- FAIL: TestFinPeersBelowMinNotApplicable/peer_without_equity_not_counted (0.00s)
+    --- FAIL: TestFinPeersBelowMinNotApplicable/peer_with_nonpositive_equity_not_counted (0.00s)
+=== RUN   TestFinPeerQueryFailedHoldsOnlyThatDivision
+=== RUN   TestFinPeerQueryFailedHoldsOnlyThatDivision/5_counted_+_1_failed
+    finfilter_w3a_test.go:113: (a) {Check:debt_ratio_vs_industry Status:pass Reason: Value:1/2 Missing:[]} overall "pass" avg "1" peers 5/1, want hold industry_peer_query_failed [peer PF] hold "" 5/0
+=== RUN   TestFinPeerQueryFailedHoldsOnlyThatDivision/4_counted_+_1_failed
+    finfilter_w3a_test.go:113: (a) {Check:debt_ratio_vs_industry Status:hold Reason:industry_peers_below_5 Value: Missing:[]} overall "hold" avg "" peers 4/1, want hold industry_peer_query_failed [peer PF] hold "" 4/0
+=== RUN   TestFinPeerQueryFailedHoldsOnlyThatDivision/6_counted_+_2_failed
+    finfilter_w3a_test.go:113: (a) {Check:debt_ratio_vs_industry Status:pass Reason: Value:1/2 Missing:[]} overall "pass" avg "1" peers 6/2, want hold industry_peer_query_failed [peer PF peer PG] hold "" 6/0
+=== RUN   TestFinPeerQueryFailedHoldsOnlyThatDivision/failed_peer_with_unknown_industry
+    finfilter_w3a_test.go:113: (a) {Check:debt_ratio_vs_industry Status:pass Reason: Value:1/2 Missing:[]} overall "pass" avg "1" peers 5/0, want hold industry_peer_query_failed [peer PF] hold "" 5/0
+=== RUN   TestFinPeerQueryFailedHoldsOnlyThatDivision/5_counted_+_failed_in_other_division
+=== RUN   TestFinPeerQueryFailedHoldsOnlyThatDivision/4_counted_+_failed_in_other_division
+    finfilter_w3a_test.go:113: (a) {Check:debt_ratio_vs_industry Status:hold Reason:industry_peers_below_5 Value: Missing:[]} overall "hold" avg "" peers 4/0, want not_applicable industry_peers_below_5 [] pass "" 4/0
+=== RUN   TestFinPeerQueryFailedHoldsOnlyThatDivision/5_counted_+_value-missing_peer
+=== NAME  TestFinPeerQueryFailedHoldsOnlyThatDivision
+    finfilter_w3a_test.go:142: failed peer + cap breach: status "exclude" reasons [debt_ratio_above_industry_average debt_ratio_above_section_cap], want exclude [debt_ratio_above_section_cap]
+--- FAIL: TestFinPeerQueryFailedHoldsOnlyThatDivision (0.00s)
+    --- FAIL: TestFinPeerQueryFailedHoldsOnlyThatDivision/5_counted_+_1_failed (0.00s)
+    --- FAIL: TestFinPeerQueryFailedHoldsOnlyThatDivision/4_counted_+_1_failed (0.00s)
+    --- FAIL: TestFinPeerQueryFailedHoldsOnlyThatDivision/6_counted_+_2_failed (0.00s)
+    --- FAIL: TestFinPeerQueryFailedHoldsOnlyThatDivision/failed_peer_with_unknown_industry (0.00s)
+    --- PASS: TestFinPeerQueryFailedHoldsOnlyThatDivision/5_counted_+_failed_in_other_division (0.00s)
+    --- FAIL: TestFinPeerQueryFailedHoldsOnlyThatDivision/4_counted_+_failed_in_other_division (0.00s)
+    --- PASS: TestFinPeerQueryFailedHoldsOnlyThatDivision/5_counted_+_value-missing_peer (0.00s)
+=== RUN   TestLaneBPriceReasonsCensus
+--- PASS: TestLaneBPriceReasonsCensus (0.00s)
+=== RUN   TestLaneBPriceScreenEquivalence
+    laneb_w3a_test.go:131: no candidate exercised "daily_invalid" — the equivalence would be vacuous there
+    laneb_w3a_test.go:131: no candidate exercised "daily_missing" — the equivalence would be vacuous there
+    laneb_w3a_test.go:131: no candidate exercised "daily_bar_missing" — the equivalence would be vacuous there
+    laneb_w3a_test.go:131: no candidate exercised "history_short" — the equivalence would be vacuous there
+    laneb_w3a_test.go:131: no candidate exercised "chart_range_ratio" — the equivalence would be vacuous there
+    laneb_w3a_test.go:131: no candidate exercised "chart_not_sideways" — the equivalence would be vacuous there
+    laneb_w3a_test.go:131: no candidate exercised "chart_above_mid" — the equivalence would be vacuous there
+--- FAIL: TestLaneBPriceScreenEquivalence (0.01s)
+=== RUN   TestLaneBPriceReasonWinsWithoutChangingTrades
+    laneb_w3a_test.go:179: BAD gap "": reason "input_missing" pass false, want price reason "daily_invalid"
+    laneb_w3a_test.go:179: BAD gap "response_format_error": reason "input_missing" pass false, want price reason "daily_invalid"
+    laneb_w3a_test.go:179: BAD gap "backfill_no_original": reason "input_missing" pass false, want price reason "daily_invalid"
+    laneb_w3a_test.go:179: BAD gap "refresh_deferred": reason "input_missing" pass false, want price reason "daily_invalid"
+    laneb_w3a_test.go:179: GONE gap "": reason "input_missing" pass false, want price reason "daily_missing"
+    laneb_w3a_test.go:179: GONE gap "response_format_error": reason "input_missing" pass false, want price reason "daily_missing"
+    laneb_w3a_test.go:179: GONE gap "backfill_no_original": reason "input_missing" pass false, want price reason "daily_missing"
+    laneb_w3a_test.go:179: GONE gap "refresh_deferred": reason "input_missing" pass false, want price reason "daily_missing"
+    laneb_w3a_test.go:179: STALE gap "": reason "input_missing" pass false, want price reason "daily_bar_missing"
+    laneb_w3a_test.go:179: STALE gap "response_format_error": reason "input_missing" pass false, want price reason "daily_bar_missing"
+    laneb_w3a_test.go:179: STALE gap "backfill_no_original": reason "input_missing" pass false, want price reason "daily_bar_missing"
+    laneb_w3a_test.go:179: STALE gap "refresh_deferred": reason "input_missing" pass false, want price reason "daily_bar_missing"
+    laneb_w3a_test.go:179: SHORT gap "": reason "input_missing" pass false, want price reason "history_short"
+    laneb_w3a_test.go:179: SHORT gap "response_format_error": reason "input_missing" pass false, want price reason "history_short"
+    laneb_w3a_test.go:179: SHORT gap "backfill_no_original": reason "input_missing" pass false, want price reason "history_short"
+    laneb_w3a_test.go:179: SHORT gap "refresh_deferred": reason "input_missing" pass false, want price reason "history_short"
+    laneb_w3a_test.go:179: RATIO gap "": reason "input_missing" pass false, want price reason "chart_range_ratio"
+    laneb_w3a_test.go:179: RATIO gap "response_format_error": reason "input_missing" pass false, want price reason "chart_range_ratio"
+    laneb_w3a_test.go:179: RATIO gap "backfill_no_original": reason "input_missing" pass false, want price reason "chart_range_ratio"
+    laneb_w3a_test.go:179: RATIO gap "refresh_deferred": reason "input_missing" pass false, want price reason "chart_range_ratio"
+    laneb_w3a_test.go:179: SIDE gap "": reason "input_missing" pass false, want price reason "chart_not_sideways"
+    laneb_w3a_test.go:179: SIDE gap "response_format_error": reason "input_missing" pass false, want price reason "chart_not_sideways"
+    laneb_w3a_test.go:179: SIDE gap "backfill_no_original": reason "input_missing" pass false, want price reason "chart_not_sideways"
+    laneb_w3a_test.go:179: SIDE gap "refresh_deferred": reason "input_missing" pass false, want price reason "chart_not_sideways"
+    laneb_w3a_test.go:179: ABOVE gap "": reason "input_missing" pass false, want price reason "chart_above_mid"
+    laneb_w3a_test.go:179: ABOVE gap "response_format_error": reason "input_missing" pass false, want price reason "chart_above_mid"
+    laneb_w3a_test.go:179: ABOVE gap "backfill_no_original": reason "input_missing" pass false, want price reason "chart_above_mid"
+    laneb_w3a_test.go:179: ABOVE gap "refresh_deferred": reason "input_missing" pass false, want price reason "chart_above_mid"
+--- FAIL: TestLaneBPriceReasonWinsWithoutChangingTrades (0.38s)
+=== RUN   TestLaneBPriceReasonKeepsSideFields
+    laneb_w3a_test.go:224: upside 40% ready BAD: reason "upside_below_50", want price reason "daily_invalid"
+    laneb_w3a_test.go:224: upside 40% ready GONE: reason "upside_below_50", want price reason "daily_missing"
+    laneb_w3a_test.go:224: upside 40% ready STALE: reason "upside_below_50", want price reason "daily_bar_missing"
+    laneb_w3a_test.go:224: upside 40% ready SHORT: reason "upside_below_50", want price reason "history_short"
+    laneb_w3a_test.go:224: upside 40% ready RATIO: reason "upside_below_50", want price reason "chart_range_ratio"
+    laneb_w3a_test.go:224: upside 40% ready SIDE: reason "upside_below_50", want price reason "chart_not_sideways"
+    laneb_w3a_test.go:224: upside 40% ready ABOVE: reason "upside_below_50", want price reason "chart_above_mid"
+    laneb_w3a_test.go:224: upside 20% BAD: reason "upside_below_50", want price reason "daily_invalid"
+    laneb_w3a_test.go:224: upside 20% GONE: reason "upside_below_50", want price reason "daily_missing"
+    laneb_w3a_test.go:224: upside 20% STALE: reason "upside_below_50", want price reason "daily_bar_missing"
+    laneb_w3a_test.go:224: upside 20% SHORT: reason "upside_below_50", want price reason "history_short"
+    laneb_w3a_test.go:224: upside 20% RATIO: reason "upside_below_50", want price reason "chart_range_ratio"
+    laneb_w3a_test.go:224: upside 20% SIDE: reason "upside_below_50", want price reason "chart_not_sideways"
+    laneb_w3a_test.go:224: upside 20% ABOVE: reason "upside_below_50", want price reason "chart_above_mid"
+    laneb_w3a_test.go:224: logic stop BAD: reason "logic_stop", want price reason "daily_invalid"
+    laneb_w3a_test.go:224: logic stop GONE: reason "logic_stop", want price reason "daily_missing"
+    laneb_w3a_test.go:224: logic stop STALE: reason "logic_stop", want price reason "daily_bar_missing"
+    laneb_w3a_test.go:224: logic stop SHORT: reason "logic_stop", want price reason "history_short"
+    laneb_w3a_test.go:224: logic stop RATIO: reason "logic_stop", want price reason "chart_range_ratio"
+    laneb_w3a_test.go:224: logic stop SIDE: reason "logic_stop", want price reason "chart_not_sideways"
+    laneb_w3a_test.go:224: logic stop ABOVE: reason "logic_stop", want price reason "chart_above_mid"
+    laneb_w3a_test.go:224: filter failed BAD: reason "filter_failed", want price reason "daily_invalid"
+    laneb_w3a_test.go:224: filter failed GONE: reason "filter_failed", want price reason "daily_missing"
+    laneb_w3a_test.go:224: filter failed STALE: reason "filter_failed", want price reason "daily_bar_missing"
+    laneb_w3a_test.go:224: filter failed SHORT: reason "filter_failed", want price reason "history_short"
+    laneb_w3a_test.go:224: filter failed RATIO: reason "filter_failed", want price reason "chart_range_ratio"
+    laneb_w3a_test.go:224: filter failed SIDE: reason "filter_failed", want price reason "chart_not_sideways"
+    laneb_w3a_test.go:224: filter failed ABOVE: reason "filter_failed", want price reason "chart_above_mid"
+    laneb_w3a_test.go:224: input invalid BAD: reason "input_invalid", want price reason "daily_invalid"
+    laneb_w3a_test.go:224: input invalid GONE: reason "input_invalid", want price reason "daily_missing"
+    laneb_w3a_test.go:224: input invalid STALE: reason "input_invalid", want price reason "daily_bar_missing"
+    laneb_w3a_test.go:224: input invalid SHORT: reason "input_invalid", want price reason "history_short"
+    laneb_w3a_test.go:224: input invalid RATIO: reason "input_invalid", want price reason "chart_range_ratio"
+    laneb_w3a_test.go:224: input invalid SIDE: reason "input_invalid", want price reason "chart_not_sideways"
+    laneb_w3a_test.go:224: input invalid ABOVE: reason "input_invalid", want price reason "chart_above_mid"
+    laneb_w3a_test.go:224: input missing BAD: reason "input_missing", want price reason "daily_invalid"
+    laneb_w3a_test.go:224: input missing GONE: reason "input_missing", want price reason "daily_missing"
+    laneb_w3a_test.go:224: input missing STALE: reason "input_missing", want price reason "daily_bar_missing"
+    laneb_w3a_test.go:224: input missing SHORT: reason "input_missing", want price reason "history_short"
+    laneb_w3a_test.go:224: input missing RATIO: reason "input_missing", want price reason "chart_range_ratio"
+    laneb_w3a_test.go:224: input missing SIDE: reason "input_missing", want price reason "chart_not_sideways"
+    laneb_w3a_test.go:224: input missing ABOVE: reason "input_missing", want price reason "chart_above_mid"
+--- FAIL: TestLaneBPriceReasonKeepsSideFields (0.01s)
+=== RUN   TestLaneBPricePassDisclosureMissingIsInputMissing
+--- PASS: TestLaneBPricePassDisclosureMissingIsInputMissing (0.01s)
+=== RUN   TestLaneBDisclosureGapReason
+    laneb_w3a_test.go:267: response_format_error upside nil: reason "input_missing", want the gap "response_format_error"
+    laneb_w3a_test.go:267: response_format_error filter nil: reason "input_missing", want the gap "response_format_error"
+    laneb_w3a_test.go:267: response_format_error logic stop nil: reason "input_missing", want the gap "response_format_error"
+    laneb_w3a_test.go:267: response_format_error all disclosure nil: reason "input_missing", want the gap "response_format_error"
+    laneb_w3a_test.go:267: response_format_error sector nil: reason "input_missing", want the gap "response_format_error"
+    laneb_w3a_test.go:267: backfill_no_original sector nil: reason "input_missing", want the gap "backfill_no_original"
+    laneb_w3a_test.go:267: backfill_no_original upside nil: reason "input_missing", want the gap "backfill_no_original"
+    laneb_w3a_test.go:267: backfill_no_original filter nil: reason "input_missing", want the gap "backfill_no_original"
+    laneb_w3a_test.go:267: backfill_no_original logic stop nil: reason "input_missing", want the gap "backfill_no_original"
+    laneb_w3a_test.go:267: backfill_no_original all disclosure nil: reason "input_missing", want the gap "backfill_no_original"
+    laneb_w3a_test.go:267: refresh_deferred upside nil: reason "input_missing", want the gap "refresh_deferred"
+    laneb_w3a_test.go:267: refresh_deferred filter nil: reason "input_missing", want the gap "refresh_deferred"
+    laneb_w3a_test.go:267: refresh_deferred logic stop nil: reason "input_missing", want the gap "refresh_deferred"
+    laneb_w3a_test.go:267: refresh_deferred all disclosure nil: reason "input_missing", want the gap "refresh_deferred"
+    laneb_w3a_test.go:267: refresh_deferred sector nil: reason "input_missing", want the gap "refresh_deferred"
+--- FAIL: TestLaneBDisclosureGapReason (0.01s)
+=== RUN   TestLaneBDisclosureGapChangesOnlyTheReason
+    laneb_w3a_test.go:306: response_format_error: reasons "input_missing" → "input_missing" pass false, want input_missing → "response_format_error"
+    laneb_w3a_test.go:306: backfill_no_original: reasons "input_missing" → "input_missing" pass false, want input_missing → "backfill_no_original"
+    laneb_w3a_test.go:306: refresh_deferred: reasons "input_missing" → "input_missing" pass false, want input_missing → "refresh_deferred"
+--- FAIL: TestLaneBDisclosureGapChangesOnlyTheReason (0.04s)
+=== RUN   TestLaneBDisclosureGapInputCheck
+    laneb_w3a_test.go:328: gap "input_missing": err <nil>, want rejection
+    laneb_w3a_test.go:328: gap "logic_stop": err <nil>, want rejection
+    laneb_w3a_test.go:328: gap "x": err <nil>, want rejection
+    laneb_w3a_test.go:328: gap "backfill_no_original ": err <nil>, want rejection
+--- FAIL: TestLaneBDisclosureGapInputCheck (0.00s)
+=== RUN   TestLaneBHeldPriceFailOrdersUnchanged
+    laneb_w3a_test.go:364: logic stop sells: held symbol reason "logic_stop", want "chart_above_mid"
+    laneb_w3a_test.go:364: logic stop sells (noavg): held symbol reason "logic_stop", want "chart_above_mid"
+    laneb_w3a_test.go:364: averaging: held symbol reason "upside_below_50", want "chart_above_mid"
+    laneb_w3a_test.go:364: averaging skipped (noavg): held symbol reason "upside_below_50", want "chart_above_mid"
+--- FAIL: TestLaneBHeldPriceFailOrdersUnchanged (0.01s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.463s
+FAIL

@@ -105,7 +105,29 @@ func evalLaneB(c *dayCtx) []CandidateSignal {
 	return out
 }
 
+// laneBCheck 는 후보 하나의 레인 B 판정 사유임("" = 통과).
+// 순서(사람 결정 D10 70): 가격만으로 정해지는 검사(일봉 이력 → 차트 조건) → 공시 입력 검사(결측 · 표지 · 논리 손절 · 재무 필터 · 상승여력).
+// 가격 탈락 후보는 공시를 받지 않으므로(D10 50) 공시 검사가 앞이면 사유가 input_missing 으로 가려짐 — 사람이 읽는 사유가 실제 탈락 이유가 되게 가격을 앞에 둠.
+// 공시 검사는 가격 탈락이어도 돌림 — 신호 기록의 부가 필드(upside · ready · 시총 · 업종)를 순서 변경 전과 같게 채우려고(D10 70 Manager 기본값, 측정 w3a-laneb-order-ab).
+// 매수 여부는 순서와 무관함(어느 검사에 걸려도 통과 아님). 각 묶음 안의 순서 · 문턱 · 사유 문자열은 전과 같음.
 func laneBCheck(c *dayCtx, cand CandidateB, sig *CandidateSignal) string {
+	s, price := c.seriesAt(cand.Symbol)
+	if price == "" {
+		price = laneBChart(s)
+	}
+	disc := laneBDisclosure(cand, sig)
+	if price != "" {
+		return price
+	}
+	return disc
+}
+
+// laneBDisclosure 는 레인 B 의 공시 입력 검사 사유임("" = 통과). 입력이 다 있으면 신호 기록의 부가 필드를 채움.
+func laneBDisclosure(cand CandidateB, sig *CandidateSignal) string {
+	// 공시 문서를 읽을 수 없어서 빈 필드면 그 표지가 사유(사람 결정 D10 71 · 72 — 「공시 없음」과 「서버 이상」을 가름). 시가총액 nil 은 공급 쪽 결측이라 언제나 input_missing.
+	if cand.DisclosureGap != "" && cand.MarketCap != nil && (cand.Sector == nil || cand.Upside == nil || cand.FilterPass == nil || cand.LogicStop == nil) {
+		return cand.DisclosureGap
+	}
 	if cand.Sector == nil || cand.MarketCap == nil || cand.Upside == nil || cand.FilterPass == nil || cand.LogicStop == nil {
 		return "input_missing"
 	}
@@ -127,11 +149,16 @@ func laneBCheck(c *dayCtx, cand CandidateB, sig *CandidateSignal) string {
 		sig.Ready = up.Cmp(laneBReady) >= 0
 		return "upside_below_50"
 	}
-	s, why := c.seriesAt(cand.Symbol)
-	if why != "" {
+	return ""
+}
+
+// laneBPriceScreen 은 공시를 받기 전 가격만으로 정해지는 레인 B 사유임("" = 가격 통과). 호출자는 W3b 공시 조립기(이 로트에서는 시험만 부름).
+// 판정 함수를 공시 필드 nil 로 그대로 부름 — 같은 가격 함수 · 같은 순서이고, 가격을 통과하면 공시 검사가 input_missing 을 냄(laneAPriceScreen 과 같은 모양).
+func laneBPriceScreen(c *dayCtx, sym string) string {
+	if why := laneBCheck(c, CandidateB{Symbol: sym}, &CandidateSignal{}); why != "input_missing" {
 		return why
 	}
-	return laneBChart(s)
+	return ""
 }
 
 // laneBSignals 는 계좌 B·B-noavg 의 D 마감 신호 → D+1 주문임: 논리 손절 정리, 물타기(B 만), 정규 레그 2·3, 신규 레그 1(하루 2건).
