@@ -86,6 +86,20 @@ type LaneAScore struct {
 	DPSBasis string       `json:"dps_basis,omitempty"`
 	Score    *ScoreResult `json:"score"` // nil = 채점까지 못 감(법인코드 · CIK 없음, 최신 보고서 없음 등)
 	Missing  []string     `json:"missing"`
+	// USEarnings 는 US 실적 구간 판정의 까닭임(US 만, assemble_us.go): earnings_window_estimate · earnings_prior_year_8k_missing(둘 다 매수 안 함) ·
+	// outside_window(구간 밖) · future_calendar_unconfirmed · submissions_coverage · cik_absent · submissions_<사유> · trading_days_short(방어용)(모두 nil → 보류). KR 은 빈 값.
+	USEarnings string `json:"us_earnings,omitempty"`
+}
+
+// discFormatReasons 는 「응답 형식 오류」로 치는 결정적 공시 실패 사유임(D10 71 범위 — 비 JSON · 모양 불일치 · 표본 밖 모양 · 본문 상한).
+// 013 · 보고서 없음 · 값 결측 · 법인코드 · CIK 없음 · 4xx · 단계 날짜 뒤 접수는 「공시 없음」이라 넣지 않음(input_missing 그대로).
+// 값은 disclosure_http.go 의 discReasonNotJSON · Schema · Unmeasured · TooLarge 와 같음 — 리포트(오프라인 경로)가 네트워크 파일 선언에 닿지 않게
+// 상태 계층에 문자열로 두고, 같음은 TestDiscFormatReasonsMatchClient 가 고정함.
+var discFormatReasons = []string{"not_json", "schema", "unmeasured_shape", "body_too_large"}
+
+// discFormatMiss 는 결측 사유 하나(<문서>_<사유>)가 응답 형식 오류인지임 — 후보 표지(apply)와 리포트 건수가 같은 판정을 씀.
+func discFormatMiss(why string) bool {
+	return slices.ContainsFunc(discFormatReasons, func(r string) bool { return strings.HasSuffix(why, "_"+r) })
 }
 
 // UniverseMember 는 후보 하나임. SharesOutstanding 은 StockDetails 원문 그대로(양의 10진 문자열).
@@ -229,6 +243,12 @@ func checkStageInput(in StageInput, m Market, day, stage string) error {
 	for i, s := range in.Sources {
 		if s.Endpoint == "" || strings.ContainsAny(s.Endpoint, "?=@ \t\r\n") || strings.Contains(s.Endpoint, "://") {
 			return fmt.Errorf("a233: %s %s %s source %d endpoint must be a bare name (no URL, query or contact)", m, day, stage, i)
+		}
+	}
+	// 공시 결측 표지는 허용 목록 값만 — 손으로 고친 inputs.json 의 임의 문자열이 신호 사유로 찍히지 않게(총괄 지시 2). run 쓰기 · verify 재계산이 함께 지남.
+	for _, c := range in.Day.CandidatesA {
+		if c.DisclosureGap != "" && !slices.Contains(disclosureGapReasons, c.DisclosureGap) {
+			return fmt.Errorf("a233: %s %s %s candidate %s disclosure_gap %q not allowed", m, day, stage, c.Symbol, c.DisclosureGap)
 		}
 	}
 	return nil

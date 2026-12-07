@@ -31,6 +31,9 @@ type CandidateA struct {
 	// USEarningsWindow 는 US 만 씀: true = 실적 발표 추정 구간(±3 거래일) 또는 직전 연도 8-K 없음 → 신규 매수 안 함,
 	// false = 구간 밖, nil = 결측 → 보류. KR 은 무시함.
 	USEarningsWindow *bool `json:"us_earnings_window"`
+	// DisclosureGap 은 공시 항목(Item2 · 3 · 4 · 6) · 업종이 비어 있는 까닭의 표지임(사람 결정 D10 71 · 총괄 지시 — 공시가 없음과 서버가 이상함을 가름).
+	// "" = 표지 없음(그 결측은 input_missing), 그 밖 = 허용 목록(disclosureGapReasons)의 신호 사유. 빈 값이면 inputs.json 바이트가 이 필드 전과 같음.
+	DisclosureGap string `json:"disclosure_gap,omitempty"`
 }
 
 // CandidateB 는 레인 B 후보(또는 보유 종목) 하나의 공시 입력임(KR 전용).

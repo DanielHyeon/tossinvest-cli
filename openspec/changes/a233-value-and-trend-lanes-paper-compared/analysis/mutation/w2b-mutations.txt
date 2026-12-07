@@ -1,0 +1,21 @@
+# a233 W2b 자기 변이 원장(요약) — 하네스: analysis/harness/w2b_mutation/mutate.py (사본 tools/a233-w2b-mut-<pid>/, 무변이 대조군 GREEN 먼저, 빌드 실패는 CAUGHT 아님, 남은 사본 있으면 시작 거부)
+# 실행: python3 -I <하네스> <저장소 루트> [변이 id ...] — 각 변이마다 사본에서 `rtk proxy go test -count=1 -v .` 전체 스위트.
+#
+# - pass1 (w2b-mutations-pass1.txt): 61 변이 — CAUGHT 49 · SURVIVED 12 · BUILD-FAIL 0. 대조군 GREEN.
+#   생존: N05 N06 N07 F4b U04 U07 U08 U09 U10 U13 P02 P04.
+# - pass1 뒤 수리(gstack 리뷰 testing 지적 2건과 겹침): review_w2b_test.go 에 시험 6개 추가
+#   (TestAssembleLaneAUSForm4UnparsableNotRetriedNorCached · TestUSEarnRecordTieBreaks · TestDiscNotJSONWaitErrorStops ·
+#    TestUSFutureFetchedOncePerStage · TestUSEarningsFilingDayBoundary · TestSupplierFutureDaysCancelledIsError),
+#   futureDays 의 `sd.Date != cur` 이중 검사 삭제(어댑터 official.go Calendar 가 날짜 불일치를 closed 로 돌려줌 — 판정 한 곳) → P02 대신 P02b(어댑터 검사 삭제)를 변이.
+# - pass2 (w2b-mutations-pass2.txt): pass1 생존 12(P02 → P02b)만 다시 — CAUGHT 9 · SURVIVED 3 · BUILD-FAIL 0. 대조군 GREEN.
+#   pass1 의 CAUGHT 49 는 pass2 에서 다시 돌리지 않음(그 뒤 생산 변경은 위 한 줄 삭제 · 주석뿐 — 해당 앵커 없음).
+#
+# 최종: 61 변이(P02 → P02b 교체) — CAUGHT 58 · SURVIVED 3 · BUILD-FAIL 0.
+#
+# 생존 처분(셋 다 분석 근거 — 실행으로 반증한 것은 아님):
+# - N06 (재시도 전 s.tap.body = nil 삭제): 동등. notJSON 은 사유가 schema 일 때만 참이고, schema 는 이번 시도의 200 본문을 tap 이 붙잡은 뒤에만 생김
+#   (비 200 · 상한 · ctx 는 사유가 달라 루프가 끝남). 줄은 첫 시도 앞 같은 비우기(disclosure_cache.go fetch, W2a 부터)와 대칭이라 둠.
+# - U09 (`len(future) == 0` 삭제): 방어용, 도달 경로 없음. 지나지 않은 추정(추정일 ≥ p3)의 구간 끝은 b(=future[0]) 이상이라 미래 거래일이 0 이면
+#   usEarnRecord(EarnEstimate)가 이미 실패해 unknown 으로 감. 가드는 future[0] 색인 패닉을 막음.
+# - U10 (inWindow 를 마지막 추정만으로): 구성상 동등. EarnNotHeldReason 에 닿는 추정은 p3 ≤ 추정일 ≤ future[3] 이고 EarnEstimate 구간은 추정일 ±3 거래일이라
+#   언제나 b 를 품음 → 계산된 추정은 모두 「구간 안」. 즉 outside_window 는 「지나지 않은 추정이 모두 future[3] 뒤」일 때만 나옴(주말 추정일 경계는 실측 안 함).

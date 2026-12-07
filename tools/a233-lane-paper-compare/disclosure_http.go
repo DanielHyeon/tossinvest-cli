@@ -55,6 +55,7 @@ const (
 	discReasonDartStatus = "dart_status"      // OpenDART 본문 status 가 000 이 아님(HTTP 200 이어도)
 	discReasonSchema     = "schema"           // 본문이 기대한 모양이 아님
 	discReasonUnmeasured = "unmeasured_shape" // 표본에 없는 모양 — 추측으로 해석하지 않음
+	discReasonNotJSON    = "not_json"         // 200 본문이 재시도 뒤에도 JSON 으로 읽히지 않음(사람 결정 D10 71 — 그 문서만 결측)
 )
 
 // discError 는 공시 출처 한 요청의 「확인 불가」 사유임. 요청 · 본문의 값은 싣지 않음(Detail 은 상태 코드 · 고정 문구뿐).

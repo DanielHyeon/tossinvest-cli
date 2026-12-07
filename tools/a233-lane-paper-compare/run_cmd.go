@@ -35,7 +35,7 @@ var runDeps = struct {
 	discOpen func(m Market, cacheDir string, maxCalls int, now func() time.Time) (*discSession, error)
 }{
 	now:      time.Now,
-	disc:     laneADisc{}, // 레인 A 조립(W2a) — Lanes 가 (false, false) 라 W2b · W3 전까지 run 은 거부됨
+	disc:     laneADisc{}, // 레인 A 조립(W2a · W2b) — Lanes 가 (true, false) 라 US 는 돌고 KR 은 레인 B(W3) 전까지 거부됨
 	discOpen: openDiscSessionD2,
 	open: func(configDir string, rec *sourceRecorder) (officialReader, error) {
 		c, err := openRecordedOfficial(configDir, rec, http.DefaultTransport.(*http.Transport).Clone())
@@ -106,6 +106,15 @@ func runCommand(vals map[string]string, state string, stdout io.Writer) error {
 	case m == MarketUS && stage != "":
 		return usage("US 는 --stage 없음(한 회차가 체결 → 신호를 차례로 씀)")
 	}
+	// KR 체결 회차는 공시를 부르지 않으므로 공시 인자를 받지 않음(D10 71 — 다른 시장 상한 인자와 같은 사용법 오류). 세션도 열지 않음.
+	krFills := m == MarketKR && stage == StageFills
+	if krFills {
+		for _, a := range []string{"--disclosure-cache", discCapArg[MarketKR]} {
+			if vals[a] != "" {
+				return usage(fmt.Sprintf("KR --stage fills 는 %s 를 받지 않음(체결 회차는 공시를 부르지 않음)", a))
+			}
+		}
+	}
 	// 호출 상한은 design 에 수치가 없음(첫 실호출에서 정함, D3) — 지어내지 않고 실행하는 사람이 정함.
 	maxCalls, err := strconv.Atoi(vals["--max-calls"])
 	if err != nil || maxCalls < 1 {
@@ -118,17 +127,20 @@ func runCommand(vals map[string]string, state string, stdout io.Writer) error {
 			return usage(fmt.Sprintf("%s 실행은 %s 를 받지 않음(%s 만)", m, other, capArg))
 		}
 	}
-	discMax, err := strconv.Atoi(vals[capArg])
-	if err != nil || discMax < 1 || m == MarketKR && discMax > dartDailyLimit {
-		return usage(fmt.Sprintf("%s 는 양의 정수(공시 HTTP 시도 상한, OpenDART 는 %d 이하)", capArg, dartDailyLimit))
-	}
+	var discMax int
 	cacheDir := vals["--disclosure-cache"]
-	if cacheDir == "" {
-		return usage("--disclosure-cache 필수(상태 디렉터리 밖 공시 문서 캐시)")
-	}
-	// 단계 디렉터리는 한 번만 쓰므로 캐시를 그 안에 섞지 않음(design D12 추가 「상태 디렉터리 밖 경로」).
-	if in, err := insideDir(cacheDir, state); err != nil || in {
-		return usage("--disclosure-cache 는 상태 디렉터리 밖이어야 함")
+	if !krFills {
+		discMax, err = strconv.Atoi(vals[capArg])
+		if err != nil || discMax < 1 || m == MarketKR && discMax > dartDailyLimit {
+			return usage(fmt.Sprintf("%s 는 양의 정수(공시 HTTP 시도 상한, OpenDART 는 %d 이하)", capArg, dartDailyLimit))
+		}
+		if cacheDir == "" {
+			return usage("--disclosure-cache 필수(상태 디렉터리 밖 공시 문서 캐시)")
+		}
+		// 단계 디렉터리는 한 번만 쓰므로 캐시를 그 안에 섞지 않음(design D12 추가 「상태 디렉터리 밖 경로」).
+		if in, err := insideDir(cacheDir, state); err != nil || in {
+			return usage("--disclosure-cache 는 상태 디렉터리 밖이어야 함")
+		}
 	}
 	// 공시 조립이 그 시장에 필요한 레인(KR: A · B, US: A)을 다 끼우기 전에는 호출 · 쓰기 전에 거부함(design D12) —
 	// 공시 필드가 비면 가격 통과 후보가 전부 input_missing 보류(매수 0)라 한 달 비교가 「규칙」이 아니라 「배선 안 됨」을 재게 됨.
@@ -162,9 +174,11 @@ func runCommand(vals map[string]string, state string, stdout io.Writer) error {
 	if n := len(refs); stages[0] == stageSignals && (n == 0 || refs[n-1].day != day) {
 		return fmt.Errorf("a233: %s %s signals needs that day's fills written just before", m, day)
 	}
-	ds, err := runDeps.discOpen(m, cacheDir, discMax, runDeps.now)
-	if err != nil {
-		return err
+	var ds *discSession // KR 체결 회차는 nil(공시 세션 없음)
+	if !krFills {
+		if ds, err = runDeps.discOpen(m, cacheDir, discMax, runDeps.now); err != nil {
+			return err
+		}
 	}
 	rec := &sourceRecorder{now: runDeps.now}
 	r, err := runDeps.open(configDir, rec)
@@ -177,7 +191,10 @@ func runCommand(vals map[string]string, state string, stdout io.Writer) error {
 	failed := func(err error) error {
 		var de *discError
 		discCap := errors.As(err, &de) && de.Reason == discReasonCallCap
-		err = fmt.Errorf("%w (HTTP attempts %d) (disclosure HTTP attempts %d)", err, a.Attempts(), ds.group(m).calls)
+		err = fmt.Errorf("%w (HTTP attempts %d)", err, a.Attempts())
+		if ds != nil {
+			err = fmt.Errorf("%w (disclosure HTTP attempts %d)", err, ds.group(m).calls)
+		}
 		if a.Transient() == officialReasonCallCap {
 			err = fmt.Errorf("%w — 호출 상한 도달: --max-calls 를 올려 다시 실행", err)
 		}
@@ -191,6 +208,9 @@ func runCommand(vals map[string]string, state string, stdout io.Writer) error {
 		return failed(err)
 	}
 	sup.disc, sup.ds = runDeps.disc, ds
+	if ds != nil && m == MarketUS {
+		ds.future = sup.futureDays // US 실적 구간의 미래 거래일(공식 달력 다음 영업일 사슬)
+	}
 	// 체결 · 신호 단계의 시각 하한은 공급자(supply)가 D 단계 입력을 줄 때 봄 — 명령 경로(KR 두 회차 · US 한 회차 · 이어 쓰기 · 메우기)와 무관한 한 자리.
 	for _, st := range stages {
 		if err := Run(state, m, day, st, sup.days, sup.supply); err != nil {
@@ -198,7 +218,9 @@ func runCommand(vals map[string]string, state string, stdout io.Writer) error {
 		}
 		fmt.Fprintf(stdout, "run: %s %s %s 씀\n", m, day, st)
 	}
-	fmt.Fprintf(stdout, "run: 공시 HTTP 시도 %d / 상한 %d\n", ds.group(m).calls, discMax)
+	if ds != nil {
+		fmt.Fprintf(stdout, "run: 공시 HTTP 시도 %d / 상한 %d\n", ds.group(m).calls, discMax)
+	}
 	fmt.Fprintf(stdout, "run: HTTP 시도 %d / 상한 %d\n", a.Attempts(), maxCalls)
 	return nil
 }

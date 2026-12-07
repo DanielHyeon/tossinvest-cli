@@ -1,0 +1,63 @@
+CONTROL (무변이) SURVIVED []
+a13a CAUGHT | KR 채점 관측가를 1 로 → 점수 값 시험 | assemble_lanea.go | 잡은 시험: TestAssembleLaneAKR, TestAssembleLaneAKRScoreValuesTrackObservedPrice, TestLaneATotalExactlyEightBoundary
+a13b CAUGHT | KR 채점 관측가를 종가 2배로 → 점수 값 시험 | assemble_lanea.go | 잡은 시험: TestAssembleLaneAKR, TestAssembleLaneAKRScoreValuesTrackObservedPrice
+D72a CAUGHT | 정기보고서를 고정 이름으로(D10 72 되돌림) → 단계 날짜 만료 시험 | disclosure_cache.go | 잡은 시험: TestDiscCacheHashMismatchRefetches, TestDiscCacheHitMakesNoCall, TestDiscCacheIgnoresSpecialAndOversizeFiles, TestDiscCacheIgnoresSpecialAndOversizeFiles/fifo, TestDiscCacheIgnoresSpecialAndOversizeFiles/fifo_with_a_writer, TestDiscCacheIgnoresSpecialAndOversizeFiles/oversize, TestDiscCacheIgnoresSpecialAndOversizeFiles/symlink, TestDiscCacheNoDataIsDayKeyed, TestDiscFinancialsAreStageDayNamed
+D72b CAUGHT | 배당을 고정 이름으로(D10 72 되돌림) → 단계 날짜 만료 시험 | disclosure_cache.go | 잡은 시험: TestDiscFinancialsAreStageDayNamed
+T01 CAUGHT | 기업개황 만료 검사 삭제 → TTL 시험 | disclosure_cache.go | 잡은 시험: TestDiscCompanyTTL
+T02 CAUGHT | 기업개황 만료 24시간 → TTL 시험 | disclosure_cache.go | 잡은 시험: TestDiscCompanyTTL
+T03 CAUGHT | 만료 경계 >= → TTL 경계 시험 | disclosure_cache.go | 잡은 시험: TestDiscCompanyTTL
+N01 CAUGHT | 비 JSON 재시도 끔 → 재시도 · not_json 사유 시험 | disclosure_cache.go | 잡은 시험: TestAssembleLaneANotJSONOneSymbol, TestAssembleLaneAUSTickersNotJSON, TestDiscNotJSONRetriesPerDocument, TestDiscNotJSONRetriesPerDocument/EDGAR_JSON_docs_retried, TestDiscNotJSONRetriesPerDocument/cancel_during_wait, TestDiscNotJSONRetriesPerDocument/cap_during_retries, TestDiscNotJSONRetriesPerDocument/four_attempts_not_JSON, TestDiscNotJSONRetriesPerDocument/second_attempt_JSON
+N02 CAUGHT | 재시도 2회 → 재시도 횟수 시험 | disclosure_cache.go | 잡은 시험: TestAssembleLaneANotJSONOneSymbol, TestAssembleLaneAUSTickersNotJSON, TestDiscNotJSONRetriesPerDocument, TestDiscNotJSONRetriesPerDocument/EDGAR_JSON_docs_retried, TestDiscNotJSONRetriesPerDocument/four_attempts_not_JSON
+N03 CAUGHT | 백오프 간격 바꿈 → 대기 기록 시험 | disclosure_cache.go | 잡은 시험: TestAssembleLaneANotJSONOneSymbol, TestDiscNotJSONRetriesPerDocument, TestDiscNotJSONRetriesPerDocument/four_attempts_not_JSON
+N04 CAUGHT | not_json 을 일시로 → 결정 · 일시 분할 시험 | disclosure_cache.go | 잡은 시험: TestAssembleLaneANotJSONOneSymbol, TestDiscNotJSONRetriesPerDocument, TestDiscNotJSONRetriesPerDocument/four_attempts_not_JSON, TestDiscTransientSplit
+N05 SURVIVED | 대기 중 취소 무시 → ctx 취소 시험 | disclosure_cache.go | 잡은 시험: -
+N06 SURVIVED | 재시도 전 붙잡은 본문 비우기 삭제 → 재시도 시험 | disclosure_cache.go | 잡은 시험: -
+N07 SURVIVED | Form 4(XML)도 비 JSON 재시도 → Form 4 호출 수 시험 | disclosure_cache.go | 잡은 시험: -
+N08 CAUGHT | JSON 인 모양 불일치도 재시도 → schema 는 재시도 없음 시험 | disclosure_cache.go | 잡은 시험: TestAssembleLaneADeterministicVsTransient, TestAssembleLaneADeterministicVsTransient/schema_one_symbol, TestAssembleLaneAKRCarryOverSurvivors, TestDiscNotJSONRetriesPerDocument, TestDiscNotJSONRetriesPerDocument/JSON_wrong_shape_not_retried
+F4a CAUGHT | Form 4 를 날짜 이름으로(만료 생김) → 접수번호 캐시 시험 | disclosure_cache.go | 잡은 시험: TestAssembleLaneAUSEarningsAndForm4
+F4b SURVIVED | 해석 못 하는 Form 4 원문도 캐시 → Form 4 실패 시험 | disclosure_cache.go | 잡은 시험: -
+F4c CAUGHT | Form 4 일시 실패를 확인 불가로 굳힘 → 단계 미기록 시험 | disclosure_cache.go | 잡은 시험: TestAssembleLaneAUSForm4Failures
+c6 CAUGHT | fetched_at 모양 틀린 캐시를 적중으로 → 재조회 시험 | disclosure_cache.go | 잡은 시험: TestDiscCacheHashMismatchRefetches
+c18 CAUGHT | 세션 경유 companyfacts 에 판정일 안 넘김 → as-of 경계 시험 | disclosure_cache.go | 잡은 시험: TestAssembleLaneAUSCompanyFactsAsOfViaSession
+a4 CAUGHT | KR 배당 접수일 당일 제외 → 당일 포함 경계 시험 | assemble_lanea.go | 잡은 시험: TestAssembleLaneAKRCarryOverSurvivors
+a9 CAUGHT | 필요 보고서 결정적 실패 사유 버림 → missing 시험 | assemble_lanea.go | 잡은 시험: TestAssembleLaneAKRCarryOverSurvivors
+a22 CAUGHT | 결측 사유 정렬 삭제 → 정렬 시험 | assemble_lanea.go | 잡은 시험: TestAssembleLaneAKRCarryOverSurvivors
+a3 CAUGHT | 가격 통과 0 의 lane_a_scores 를 null 로 → [] 시험 | assemble_lanea.go | 잡은 시험: TestAssembleLaneAKRCarryOverSurvivors
+s1 CAUGHT | 인증 걸쇠 뒤에도 공시 호출 → 인증 실패 호출 0 시험 | supply_official.go | 잡은 시험: TestRunSignalsAuthFailureMakesNoDisclosureCall
+G01 CAUGHT | 갭 사유 분기 삭제 → response_format_error 시험 | lanea.go | 잡은 시험: TestAssembleLaneANotJSONOneSymbol, TestLaneADisclosureGapReason
+G02 CAUGHT | 시총 nil 에도 갭 사유 → 시총 nil = input_missing 시험 | lanea.go | 잡은 시험: TestLaneADisclosureGapReason
+G03 CAUGHT | 업종 nil 은 갭 사유에서 뺌 → 업종 결측 갭 시험 | lanea.go | 잡은 시험: TestLaneADisclosureGapReason
+G04 CAUGHT | 조립기가 표지를 안 붙임 → 비 JSON 한 종목 · US 갭 시험 | assemble_lanea.go | 잡은 시험: TestAssembleLaneANotJSONOneSymbol
+G05 CAUGHT | 허용 목록 검사 삭제 → 단계 입력 거절 시험 | state.go | 잡은 시험: TestStageInputRejectsUnknownDisclosureGap
+G06 CAUGHT | 형식 결측에서 not_json 뺌 → 상수 고정 · 건수 시험 | state.go | 잡은 시험: TestAssembleLaneANotJSONOneSymbol, TestDiscFormatReasonsMatchClient, TestReportDisclosureFormatErrorLine
+G07 CAUGHT | 접미 대신 포함 → 형식 결측 판정 시험 | state.go | 잡은 시험: TestDiscFormatReasonsMatchClient
+L01 CAUGHT | Lanes 되돌림 → 생산 US 거부 안 됨 시험 | assemble_lanea.go | 잡은 시험: TestRunDisclosureArgs, TestRunRefusesWithoutDisclosureAssembler, TestRunUSForm4OnOffIdentical, TestRunUSLaneAReachesGapRule
+L02 CAUGHT | US 기록 0건을 null 로 → 통과 0 기록 시험 | assemble_lanea.go | 잡은 시험: TestAssembleLaneAUSNoPassAndFutureFailure
+L03 CAUGHT | 실적 구간 · Form 4 조립 안 함 → US 조립 시험 | assemble_lanea.go | 잡은 시험: TestAssembleLaneAUS, TestAssembleLaneAUSEarningsAndForm4, TestAssembleLaneAUSForm4Failures, TestAssembleLaneAUSNoPassAndFutureFailure, TestRunUSForm4OnOffIdentical, TestRunUSLaneAReachesGapRule
+R01 CAUGHT | KR 체결 회차도 공시 세션 엶 → 세션 0 시험 | run_cmd.go | 잡은 시험: TestReportCarriesUniverseBasisAndLateFetchCount, TestRunCallCapAsksToRaiseMaxCalls, TestRunCommandEndToEnd, TestRunCommandRefusals, TestRunDisclosureArgs, TestRunDisclosureCapAndTransientResume, TestRunKRFillsOpensNoDisclosureSession, TestRunKRLaneAEndToEnd, TestRunKRLaneBAveragingAcrossDays, TestRunKRSignalsFloorIs2000KST, TestRunPrintsHTTPAttempts, TestRunRefusesRewriteBeforeOpening, TestRunRefusesStageOnTransientFailure, TestRunRefusesWithoutDisclosureAssembler, TestRunSignalsAuthFailureMakesNoDisclosureCall, TestRunSkipsDisclosureWhenOfficialAlreadyFailed, TestSupplierFloorsHoldOnEveryPath, TestUnconfirmedUniverseIsRecordedNotReused, TestUniverseRecordsFetchTime
+R02 CAUGHT | KR 체결 회차 구분 삭제 → 공시 인자 거절 · 세션 0 시험 | run_cmd.go | 잡은 시험: TestReportCarriesUniverseBasisAndLateFetchCount, TestRunCallCapAsksToRaiseMaxCalls, TestRunCommandEndToEnd, TestRunCommandRefusals, TestRunDisclosureArgs, TestRunDisclosureCapAndTransientResume, TestRunKRFillsOpensNoDisclosureSession, TestRunKRFillsRejectsDisclosureArgs, TestRunKRLaneAEndToEnd, TestRunKRLaneBAveragingAcrossDays, TestRunKRSignalsFloorIs2000KST, TestRunPrintsHTTPAttempts, TestRunRefusesRewriteBeforeOpening, TestRunRefusesStageOnTransientFailure, TestRunRefusesWithoutDisclosureAssembler, TestRunSignalsAuthFailureMakesNoDisclosureCall, TestRunSkipsDisclosureWhenOfficialAlreadyFailed, TestSupplierFloorsHoldOnEveryPath, TestUnconfirmedUniverseIsRecordedNotReused, TestUniverseRecordsFetchTime
+R03 CAUGHT | run 이 미래 거래일 공급자를 안 끼움 → US run 실적 구간 시험 | run_cmd.go | 잡은 시험: TestRunUSForm4OnOffIdentical, TestRunUSLaneAReachesGapRule
+U01 CAUGHT | p3 경계 → 지난 구간 경계 시험 | assemble_us.go | 잡은 시험: TestUSEarningsWindow, TestUSEarningsWindow/estimate_=_p3_→_window, TestUSEarningsWindow/window_beats_unconfirmed
+U02 CAUGHT | 넷째 미래 거래일 경계 → 구간 밖 경계 시험 | assemble_us.go | 잡은 시험: TestUSEarningsWindow, TestUSEarningsWindow/estimate_=_4th_future_day_→_window
+U03 CAUGHT | 미래 거래일 일시 실패를 삼킴 → 단계 미기록 시험 | assemble_us.go | 잡은 시험: TestAssembleLaneAUSNoPassAndFutureFailure
+U04 SURVIVED | 미래 거래일을 후보마다 받음 → 달력 호출 수 시험 | assemble_us.go | 잡은 시험: -
+U05 CAUGHT | submissions 범위 검사 삭제 → coverage 시험 | assemble_us.go | 잡은 시험: TestUSEarningsWindow, TestUSEarningsWindow/coverage_starts_too_late
+U06 CAUGHT | 범위 경계 → coverage 경계 시험 | assemble_us.go | 잡은 시험: TestUSEarningsWindow, TestUSEarningsWindow/coverage_starts_too_late
+U07 SURVIVED | 짝짓기 같은 거리면 늦은 추정 → 짝짓기 시험 | assemble_us.go | 잡은 시험: -
+U08 SURVIVED | 실제 접수일 같은 거리면 늦은 것 → 기록 시험 | assemble_us.go | 잡은 시험: -
+U09 SURVIVED | 미래 거래일 0 이어도 판정 → 미확인 시험 | assemble_us.go | 잡은 시험: -
+U10 SURVIVED | 마지막 추정만 봄 → 구간 안 우선 시험 | assemble_us.go | 잡은 시험: -
+U11 CAUGHT | 직전 연도 8-K 없음 보류 삭제 → 보류 시험 | assemble_us.go | 잡은 시험: TestUSEarningsRecords, TestUSEarningsWindow, TestUSEarningsWindow/filed_after_stage_day_ignored, TestUSEarningsWindow/no_8-K_at_all_→_prior-year_missing, TestUSEarningsWindow/no_future_but_nothing_unpassed_→_hold, TestUSEarningsWindow/only_passed_estimate_→_prior-year_missing
+U12 CAUGHT | 지난 추정 기록을 전부 → 기록 시험 | assemble_us.go | 잡은 시험: TestAssembleLaneAUSEarningsAndForm4, TestRunUSLaneAReachesGapRule
+U13 SURVIVED | 판정일 당일 8-K 제외 → 당일 포함 시험 | assemble_us.go | 잡은 시험: -
+U14 CAUGHT | submissions 없을 때 Form 4 확인 불가 기록 누락 → Form 4 실패 시험 | assemble_us.go | 잡은 시험: TestAssembleLaneAUSEarningsAndForm4
+U15 CAUGHT | 구간 안보다 미확인 우선 → 우선순위 시험 | assemble_us.go | 잡은 시험: TestUSEarningsWindow, TestUSEarningsWindow/window_beats_unconfirmed
+P01 CAUGHT | 미래 거래일 6개 → 공급 시험 | supply_official.go | 잡은 시험: TestSupplierFutureDays
+P02 SURVIVED | 달력 날짜 불일치 무시 → 공급 시험 | supply_official.go | 잡은 시험: -
+P03 CAUGHT | 뒤로 가는 다음 영업일 허용 → 공급 시험 | supply_official.go | 잡은 시험: TestSupplierFutureDays, TestSupplierFutureDays/next_business_day_backward
+P04 SURVIVED | 달력 오류를 미확인으로 → 공급 오류 시험 | supply_official.go | 잡은 시험: -
+Q01 CAUGHT | 매매 표시 삭제 → 리포트 표시 · 골든 시험 | report.go | 잡은 시험: TestReportForwardReturnNeedsCurrentBar, TestReportGoldenAndDeterministic, TestReportSeriesDefectsDoNotBreakReport, TestReportTradesCarryNoDisclosureLabel
+Q02 CAUGHT | 갈린 지점 표시 삭제 → 리포트 표시 시험 | report.go | 잡은 시험: TestReportDivergenceUsesReasonAtBuy, TestReportGoldenAndDeterministic, TestReportTradesCarryNoDisclosureLabel
+Q03 CAUGHT | 형식 오류 줄 삭제 → 머리말 · 골든 시험 | report.go | 잡은 시험: TestReportGoldenAndDeterministic
+Q04 CAUGHT | Form 4 확인 불가 세지 않음 → Form 4 줄 시험 | report.go | 잡은 시험: TestReportUSEarningsAndForm4Lines
+합계 CAUGHT 49 · SURVIVED 12

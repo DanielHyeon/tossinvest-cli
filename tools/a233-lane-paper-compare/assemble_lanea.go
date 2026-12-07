@@ -6,7 +6,7 @@ package main
 // 판정일(as-of)은 단계 날짜(KR 은 KST, US 는 ET 날짜 — 단계 날짜가 곧 그 시장 현지 날짜): 늦은 실행 · 메우기에서 그날 뒤 공시를 섞지 않음.
 // 종목 하나의 결정적 실패(모양 · 보고서 없음 · 값 결측 · 법인코드 · CIK 없음)는 그 종목만 결측으로 두고 계속함.
 // 일시 실패(상한 · 걸쇠 · 429 · 5xx · 전송)와 시장 전체에 걸리는 문서(corpCode · 티커 표)의 실패는 오류로 돌려 그 단계를 쓰지 않음.
-// US 실적 구간(USEarningsWindow)은 W2b 몫이라 채우지 않음(nil → 그 후보는 보류).
+// US 는 실적 구간(USEarningsWindow)과 Form 4 기록도 붙임(assemble_us.go — 가격 통과 후보만).
 
 import (
 	"context"
@@ -17,10 +17,16 @@ import (
 	"strings"
 )
 
-// laneADisc 는 레인 A 공시 조립기임. Lanes 는 (false, false) — US 는 실적 구간(W2b), KR 은 레인 B(W3)가 끼워지기 전까지 run 이 거부함.
+// disclosureGapResponseFormat 은 공시 문서를 읽을 수 없어서 생긴 결측의 표지 · 신호 사유임(사람 결정 D10 71 — 보고서 라벨 「응답 형식 오류」).
+const disclosureGapResponseFormat = "response_format_error"
+
+// disclosureGapReasons 는 CandidateA.DisclosureGap 의 허용 목록임(총괄 지시 2 — 이 로트의 값은 하나). 밖의 값은 단계 입력 검사가 거절함.
+var disclosureGapReasons = []string{disclosureGapResponseFormat}
+
+// laneADisc 는 레인 A 공시 조립기임. Lanes 는 (true, false) — 레인 A 는 KR · US 다 끼움(W2b), KR 은 레인 B(W3)가 끼워지기 전까지 run 이 거부함.
 type laneADisc struct{}
 
-func (laneADisc) Lanes() (bool, bool) { return false, false }
+func (laneADisc) Lanes() (bool, bool) { return true, false }
 
 func (laneADisc) Assemble(ctx context.Context, ds *discSession, in *StageInput) error {
 	return assembleLaneA(ctx, ds, in)
@@ -48,6 +54,9 @@ func assembleLaneA(ctx context.Context, ds *discSession, in *StageInput) error {
 		}
 	}
 	in.LaneAScores = []LaneAScore{}
+	if in.Day.Market == MarketUS {
+		in.Earnings, in.Form4 = []EarnRecord{}, []Form4Result{} // 기록됨 · 0건(가격 통과 0 이어도) — KR 은 nil(기록 없음) 그대로
+	}
 	if len(pass) == 0 {
 		return nil
 	}
@@ -65,6 +74,7 @@ func assembleLaneA(ctx context.Context, ds *discSession, in *StageInput) error {
 	} else if ciks, err = ds.edgarTickers(ctx, day); err != nil {
 		return fmt.Errorf("a233: lane A %s %s tickers: %w", m, day, err)
 	}
+	fut := &usFuture{ds: ds, day: day}
 	for _, i := range pass {
 		cand := &in.Day.CandidatesA[i]
 		price, ok := laneAClose(in.Day, cand.Symbol)
@@ -76,7 +86,11 @@ func assembleLaneA(ctx context.Context, ds *discSession, in *StageInput) error {
 		if m == MarketKR {
 			rec, err = laneAScoreKR(ctx, ds, ids, cand.Symbol, day, price)
 		} else {
-			rec, err = laneAScoreUS(ctx, ds, ciks, cand.Symbol, day, price)
+			var sub EdgarSubmissions
+			var subWhy string
+			if rec, sub, subWhy, err = laneAScoreUS(ctx, ds, ciks, cand.Symbol, day, price); err == nil {
+				err = usLaneARecords(ctx, ds, in, &rec, cand, ciks[cand.Symbol], sub, subWhy, fut)
+			}
 		}
 		if err != nil {
 			return fmt.Errorf("a233: lane A %s %s %s: %w", m, day, cand.Symbol, err)
@@ -100,8 +114,12 @@ func laneAClose(d DayInput, sym string) (string, bool) {
 }
 
 // apply 는 채점 결과를 후보 필드에 옮김. 채점된 항목만 채우고 결측 항목 · 업종은 nil(→ input_missing, 0 으로 채우지 않음).
+// 결측 사유에 응답 형식 오류가 하나라도 있으면 표지를 붙임(D10 71 — 그 후보의 nil 항목은 input_missing 이 아니라 response_format_error).
 func (r LaneAScore) apply(c *CandidateA) {
 	c.Sector = r.Sector
+	if slices.ContainsFunc(r.Missing, discFormatMiss) {
+		c.DisclosureGap = disclosureGapResponseFormat
+	}
 	if r.Score == nil {
 		return
 	}
@@ -381,20 +399,23 @@ var usQuarterOf = map[string]int{ValKindQ1: 1, ValKindH1: 2, ValKindQ3: 3, ValKi
 
 // laneAScoreUS 는 US 종목 하나의 채점임: 티커 → CIK → submissions(SIC) → companyfacts(판정일 = 단계 날짜) → 채점.
 // 최신 정기보고서는 companyfacts 가 단계 날짜까지 접수로 남긴 보고서 중 (회계연도, 종류)가 가장 늦은 것.
-func laneAScoreUS(ctx context.Context, ds *discSession, ciks map[string]int, sym, day, price string) (LaneAScore, error) {
+// submissions 와 그 결측 사유(cik_absent · submissions_<사유>, 빈 값 = 받음)도 돌려줌 — 실적 구간 · Form 4 가 같은 문서를 씀(assemble_us.go).
+func laneAScoreUS(ctx context.Context, ds *discSession, ciks map[string]int, sym, day, price string) (LaneAScore, EdgarSubmissions, string, error) {
 	rec := LaneAScore{Symbol: sym}
 	cik, ok := ciks[sym]
 	if !ok {
 		rec.Missing = append(rec.Missing, "cik_absent")
-		return rec.done(), nil
+		return rec.done(), EdgarSubmissions{}, "cik_absent", nil
 	}
 	sub, err := ds.edgarSubmissions(ctx, cik, day)
+	subWhy := ""
 	if err != nil {
 		w, ok := discMissReason(discDocSubmissions, err)
 		if !ok {
-			return rec, err
+			return rec, sub, "", err
 		}
 		rec.Missing = append(rec.Missing, w)
+		subWhy = w
 	} else {
 		rec.setSector(sub.SIC, usSICDivision)
 	}
@@ -402,14 +423,14 @@ func laneAScoreUS(ctx context.Context, ds *discSession, ciks map[string]int, sym
 	if err != nil {
 		w, ok := discMissReason(discDocCompanyFacts, err)
 		if !ok {
-			return rec, err
+			return rec, sub, "", err
 		}
 		rec.Missing = append(rec.Missing, w)
-		return rec.done(), nil
+		return rec.done(), sub, subWhy, nil
 	}
 	if len(ef.Reports) == 0 {
 		rec.Missing = append(rec.Missing, "no_periodic_report")
-		return rec.done(), nil
+		return rec.done(), sub, subWhy, nil
 	}
 	last := ef.Reports[len(ef.Reports)-1].Report // parseEdgarFacts 가 (회계연도, 종류) 순으로 정렬함
 	rec.Latest = fmt.Sprintf("%d %s", last.FiscalYear, last.Kind)
@@ -423,5 +444,5 @@ func laneAScoreUS(ctx context.Context, ds *discSession, ciks map[string]int, sym
 		rec.DPSBasis = ef.DPSBasis
 	}
 	rec.score(ScoreInput{Symbol: sym, LatestFiscalYear: last.FiscalYear, LatestQuarter: usQuarterOf[last.Kind], Reports: reports, DPS: ef.DPS, ObservedPrice: price})
-	return rec.done(), nil
+	return rec.done(), sub, subWhy, nil
 }

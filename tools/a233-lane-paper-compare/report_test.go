@@ -688,7 +688,7 @@ func TestReportForwardReturnNeedsCurrentBar(t *testing.T) {
 		}
 		return out
 	}
-	row := "| A | KR | X | " + days[1] + " | 100 | "
+	row := "| A | KR | X | " + days[1] + " (" + reportFillNoDisc + ") | 100 | " // W2b: 체결 단계 매매 표시(D10 71)
 	if out := build(func(i int) int { return i + 1 }); !strings.Contains(out, row+"10.00% | 미도달 |") {
 		t.Errorf("symbol kept in inputs: want 10.00%% at 4 weeks\n%s", out)
 	}
@@ -752,7 +752,7 @@ func TestReportSeriesDefectsDoNotBreakReport(t *testing.T) {
 	if err != nil {
 		t.Fatalf("report failed on a defective bar of a no-longer-held symbol: %v", err)
 	}
-	if row := "| A | KR | X | " + all[1] + " | 100 | 봉 결함 | 미도달 |"; !strings.Contains(out, row) {
+	if row := "| A | KR | X | " + all[1] + " (" + reportFillNoDisc + ") | 100 | 봉 결함 | 미도달 |"; !strings.Contains(out, row) { // W2b 표시
 		t.Errorf("report lacks %q\n%s", row, out)
 	}
 }
@@ -777,7 +777,7 @@ func TestReportDivergenceUsesReasonAtBuy(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, w := range []string{"- A 만 산 종목: X(B 신호: debt_ratio_vs_industry)\n", "- B 만 산 종목: 없음\n"} {
+	for _, w := range []string{"- A 만 산 종목: X(B 신호: debt_ratio_vs_industry · " + reportFillNoDisc + ")\n", "- B 만 산 종목: 없음\n"} { // W2b 표시
 		if !strings.Contains(out, w) {
 			t.Errorf("report lacks %q\n%s", w, out)
 		}

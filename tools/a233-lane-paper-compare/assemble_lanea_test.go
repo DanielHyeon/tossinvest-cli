@@ -107,13 +107,19 @@ func TestLaneAPriceScreenEquivalence(t *testing.T) {
 // TestLaneAPriceReasonWinsWithoutChangingTrades 는 사람 조건 ①: 가격 조건과 공시 결측에 둘 다 걸리는 후보가 든 하루를 계좌까지 돌려,
 // 그 후보가 있을 때와 없을 때 원장 · 체결 · 사건이 같고(그 후보 매수 0) 사유가 가격 사유임을 가격 사유 종류마다 고정함.
 // 통과 후보(PULL, 공시 만점)가 함께 있어 주문이 실제로 생김 — 같음 비교가 빈 원장끼리가 아니게.
+// W2b(W2a 이월): 일봉 결측 셋(daily_missing · daily_bar_missing · daily_invalid) 행과, 공시 결측 표지(response_format_error — D10 71 ⓒ)가 붙은 변형을 더함 —
+// 표지가 있어도 가격 사유가 앞서고 원장 · 체결 · 사건이 같음.
 func TestLaneAPriceReasonWinsWithoutChangingTrades(t *testing.T) {
-	specs := priceVariety()
-	for _, c := range []struct{ sym, reason string }{{"SHORT", "history_short"}, {"NODIP", "no_entry_setup"}, {"CHASE", "near_resistance"}} {
-		base := laneADay(t, MarketKR, "2026-11-16", specs)
+	cases := []struct{ sym, reason, gap string }{}
+	for _, c := range []struct{ sym, reason string }{{"SHORT", "history_short"}, {"NODIP", "no_entry_setup"}, {"CHASE", "near_resistance"},
+		{"GONE", "daily_missing"}, {"STALE", "daily_bar_missing"}, {"BAD", "daily_invalid"}} {
+		cases = append(cases, struct{ sym, reason, gap string }{c.sym, c.reason, ""}, struct{ sym, reason, gap string }{c.sym, c.reason, disclosureGapResponseFormat})
+	}
+	for _, c := range cases {
+		base := varietyInput(t, MarketKR, "2026-11-16")
 		base.CandidatesA = []CandidateA{candA("PULL")}
 		with := base
-		with.CandidatesA = []CandidateA{candA("PULL"), {Symbol: c.sym, MarketCap: sPtr("1000000000")}} // 공시 필드 nil
+		with.CandidatesA = []CandidateA{candA("PULL"), {Symbol: c.sym, MarketCap: sPtr("1000000000"), DisclosureGap: c.gap}} // 공시 필드 nil
 		prev := NewLedger()
 		prev.Progress[MarketKR] = MarketProgress{Date: base.Date, Stage: StageFills}
 		l0, log0, err0 := SignalPhase(prev, base)
@@ -232,7 +238,15 @@ func TestAssembleLaneAKR(t *testing.T) {
 	}
 	c := candOf(t, in, "005930")
 	if c.Sector == nil || *c.Sector != "26" || c.Item2 == nil || c.Item3 == nil || c.Item4 == nil || c.Item6 == nil || c.USEarningsWindow != nil {
-		t.Errorf("samsung candidate %+v", c)
+		t.Fatalf("samsung candidate %+v", c)
+	}
+	// 점수 값(W2a 생존 변이 a13 — 상태만 보던 단언). 손 유도는 TestAssembleLaneAKRScoreValuesTrackObservedPrice 와 같고 관측가만 D 종가 1270:
+	// 항목 2 = 0(합성 전년 분기 = 올해 분기), 항목 3 = 1(OPM ≈ 13.07%), 항목 4 = 2(부채비율 ≈ 28.9%), 항목 6 = 2(1668 ÷ 1270 = 834/635 ≈ 131% ≥ 2%), 소계 5.
+	if *c.Item2 != 0 || *c.Item3 != 1 || *c.Item4 != 2 || *c.Item6 != 2 || s.Score.Subtotal == nil || *s.Score.Subtotal != 5 {
+		t.Errorf("samsung points %d %d %d %d subtotal %v, want 0 1 2 2 and 5", *c.Item2, *c.Item3, *c.Item4, *c.Item6, s.Score.Subtotal)
+	}
+	if _, vals := scoreItems(t, s); vals[6]["dividend_yield"] != "834/635" {
+		t.Errorf("samsung dividend yield %q, want 834/635", vals[6]["dividend_yield"])
 	}
 	if kb := candOf(t, in, "105560"); kb.Item2 != nil || kb.Sector != nil || slices.ContainsFunc(in.LaneAScores, func(r LaneAScore) bool { return r.Symbol == "105560" }) {
 		t.Errorf("screened KB got disclosure fields or a score record: %+v", kb)
@@ -327,19 +341,9 @@ func TestAssembleLaneADeterministicVsTransient(t *testing.T) {
 }
 
 // TestAssembleLaneAUS 는 US 조립을 고정함: 티커 → CIK → submissions(SIC 앞 2자리) → companyfacts(판정일 = 단계 날짜) → 채점.
-// 실적 구간은 채우지 않음(W2b — nil 이라 그 후보는 보류). CIK 없는 티커는 그 종목만 결측.
+// CIK 없는 티커는 그 종목만 결측. W2b 의 실적 구간 · Form 4 는 assemble_us_test.go 가 따로 고정함.
 func TestAssembleLaneAUS(t *testing.T) {
-	mem := &discMem{resp: func(hp string, q url.Values) (int, []byte) {
-		switch hp {
-		case edgarWWWHost + "/files/company_tickers.json":
-			return 200, discFixture(t, "edgar-01-tickers-excerpt.json")
-		case edgarDataHost + "/submissions/CIK0000320193.json":
-			return 200, discFixture(t, "edgar-02-submissions-aapl-excerpt.json")
-		case edgarDataHost + "/api/xbrl/companyfacts/CIK0000320193.json":
-			return 200, discFixture(t, "edgar-03-companyfacts-aapl-excerpt.json")
-		}
-		return 404, nil
-	}}
+	mem := &discMem{resp: usAAPLDocs(t, nil)}
 	day := laneADay(t, MarketUS, "2026-12-07", map[string][]dspec{"AAPL": laneAPullback(260), "ZZZZ": laneAPullback(260)}, "AAPL", "ZZZZ")
 	in := StageInput{Stage: stageSignals, Day: day}
 	if err := (laneADisc{}).Assemble(context.Background(), testDiscSession(t, MarketUS, t.TempDir(), 10, mem, discTestAt), &in); err != nil {
@@ -351,10 +355,17 @@ func TestAssembleLaneAUS(t *testing.T) {
 	}
 	c := candOf(t, in, "AAPL")
 	// 항목 4: 부채비율 ≈ 261% → 0점(TestEdgarFactsFeedExistingScore 와 같은 표본), 항목 6: DPS 1.06 ÷ 관측가(D 종가 1270) 은 0 초과 2% 미만 → 1점.
-	if c.Sector == nil || *c.Sector != "35" || c.Item2 == nil || c.Item3 == nil || c.Item4 == nil || *c.Item4 != 0 || c.Item6 == nil || *c.Item6 != 1 || c.USEarningsWindow != nil {
-		t.Errorf("AAPL candidate %+v", c)
+	// 실적 구간(W2b): 미래 거래일이 없는 세션이라 지나지 않은 추정일(2027-01-29 …)의 구간을 못 정함 → nil(미확인).
+	if c.Sector == nil || *c.Sector != "35" || c.Item2 == nil || c.Item3 == nil || c.Item4 == nil || *c.Item4 != 0 || c.Item6 == nil || *c.Item6 != 1 || c.USEarningsWindow != nil ||
+		a.USEarnings != usEarnFutureUnconfirmed {
+		t.Errorf("AAPL candidate %+v us_earnings %q", c, a.USEarnings)
 	}
-	if !slices.Equal(scoreOf(t, in, "ZZZZ").Missing, []string{"cik_absent"}) || mem.total() != 3 {
+	// 값(W2a 생존 변이 a13 의 US 쪽): 배당수익률 = 1.06 ÷ 1270 = 106/127000 = 53/63500, 부채비율 = 292455/112093(≈ 261%).
+	if _, vals := scoreItems(t, a); vals[6]["dividend_yield"] != "53/63500" || vals[4]["debt_ratio"] != "292455/112093" {
+		t.Errorf("AAPL values item6 %v item4 %v", vals[6], vals[4])
+	}
+	// 호출: 티커 1 + submissions 1 + companyfacts 1 + Form 4 원문 5(W2b — 창 11-08~12-07 안 접수).
+	if !slices.Equal(scoreOf(t, in, "ZZZZ").Missing, []string{"cik_absent"}) || mem.total() != 8 {
 		t.Errorf("unknown ticker %+v calls %d", scoreOf(t, in, "ZZZZ"), mem.total())
 	}
 	if strings.Contains(jsonOf(t, in), fakeEdgarContact) {

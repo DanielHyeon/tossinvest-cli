@@ -274,6 +274,13 @@ func parseForm4(body []byte, issuerCIK int, accn string) ([]Form4Transaction, er
 // 창 시작을 recent 가 못 덮거나, 창 안 Form 4 하나라도 읽기 · 해석에 실패하거나, 창 안에 4/A(표본 발췌에 없음)가 있으면
 // Responded=false 와 그 사유를 돌려줌(0 건으로 대체하지 않음). 판정일 뒤 접수분은 읽지 않음(as-of).
 func (c *discClient) edgarForm4Input(ctx context.Context, symbol string, cik int, subs EdgarSubmissions, asOf string) (Form4Input, error) {
+	return c.edgarForm4Read(ctx, symbol, cik, subs, asOf, func(_ EdgarFiling, path string) ([]byte, error) {
+		return c.get(ctx, &c.edgar, edgarWWWHost, path, nil)
+	})
+}
+
+// edgarForm4Read 는 edgarForm4Input 의 몸통임 — 원문 한 건을 받는 자리(get)만 바꿔 공시 세션이 접수번호 캐시를 끼움(W2b). 창 · 4/A · 해석 규칙은 그대로.
+func (c *discClient) edgarForm4Read(ctx context.Context, symbol string, cik int, subs EdgarSubmissions, asOf string, get func(f EdgarFiling, path string) ([]byte, error)) (Form4Input, error) {
 	unavailable := Form4Input{Symbol: symbol}
 	end, err := valParseDay("as-of", asOf)
 	if err != nil {
@@ -300,7 +307,7 @@ func (c *discClient) edgarForm4Input(ctx context.Context, symbol string, cik int
 		if err != nil {
 			return unavailable, discSchema(&c.edgar, edgarWWWHost, err)
 		}
-		body, err := c.get(ctx, &c.edgar, edgarWWWHost, path, nil)
+		body, err := get(f, path)
 		if err != nil {
 			return unavailable, err
 		}
