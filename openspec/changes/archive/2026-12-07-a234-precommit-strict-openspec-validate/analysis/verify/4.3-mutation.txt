@@ -1,0 +1,411 @@
+# a234 변이(r2 개정) — 원본 /home/daniel/tossos-work/a234 HEAD 940c11269 · 훅 sha256 d67d1f4ab9181c8eea8d7a20744d325ce7f9d5f397c73eca10e02fdd694ba9d7 · 사본 /tmp/a234-mut-925144
+# 실행 시험: PrecommitOpenspecTest(HookModeTest 는 사본이 git 저장소가 아니라 제외)
+
+## 대조군(무변이) rc=0 실패=[] 건너뜀=없음
+OK
+
+## M1 대상 필터 제거 — 스테이징이 아니라 인덱스의 모든 파일을 대상으로
+- 기대로 실패할 시험: ['test_6_']
+- rc=1 판정=CAUGHT 실패 시험=['test_6_untouched_warning_change_does_not_block']
+```diff
+--- 원본
++++ M1
+@@ -22 +22 @@
+-paths="$(staged)" || fail "git diff --cached 실패"
++paths="$(git ls-files)" || fail "git diff --cached 실패"
+```
+
+## M2 커밋될 트리 대신 작업 트리 사용 — openspec 을 저장소 뿌리에서 실행
+- 기대로 실패할 시험: ['test_3_', 'test_4_', 'test_5_']
+- rc=1 판정=CAUGHT 실패 시험=['test_17_intent_to_add_file_is_not_judged', 'test_3_staged_warning_fixed_only_in_worktree_blocks', 'test_4_staged_clean_worktree_warning_commits', 'test_5_commit_outside_openspec_runs_openspec_zero_times']
+```diff
+--- 원본
++++ M2
+@@ -91 +91 @@
+-  (cd "$tmp/root" && timeout 120 openspec validate --strict --no-interactive --type change -- "$id") >&2
++  (cd "$REPO" && timeout 120 openspec validate --strict --no-interactive --type change -- "$id") >&2
+```
+
+## M3 rc 합치기를 마지막 명령 rc 로 — 두 자리 모두
+- 기대로 실패할 시험: ['test_8_', 'test_10_']
+- rc=1 판정=CAUGHT 실패 시험=['test_10_one_failing_change_among_several_blocks', 'test_13_rename_between_changes_validates_the_change_left_behind', 'test_8_memory_check_failure_is_not_masked']
+```diff
+--- 원본
++++ M3
+@@ -11 +11 @@
+-  python3 "$REPO/scripts/memory_index.py" check --memory-root "$REPO/docs/memory" || status=1
++  python3 "$REPO/scripts/memory_index.py" check --memory-root "$REPO/docs/memory"; status=$?
+@@ -94 +94 @@
+-  [ "$rc" -eq 0 ] || status=1
++  status=$rc
+```
+
+## M4 openspec 없음 갈래를 통과로
+- 기대로 실패할 시험: ['test_7_']
+- rc=1 판정=CAUGHT 실패 시험=['test_7_openspec_missing_with_change_staged_blocks']
+```diff
+--- 원본
++++ M4
+@@ -67 +67 @@
+-  exit 1
++  exit 0
+```
+
+## M1b (보강) archive · 인덱스에서 사라진 change 거름 제거
+- 기대로 실패할 시험: ['test_9_']
+- rc=1 판정=CAUGHT 실패 시험=['test_9_archive_move_is_not_validated']
+```diff
+--- 원본
++++ M1b
+@@ -46 +46 @@
+-    '' | archive) continue ;; # archive 는 옮겨진 결과라 검증하지 않음
++    '') continue ;; # archive 는 옮겨진 결과라 검증하지 않음
+@@ -56 +56 @@
+-  [ -n "$left" ] || continue # 인덱스에서 사라진 change(archive 로 옮긴 원본)
++  : # 인덱스에서 사라진 change(archive 로 옮긴 원본)
+```
+
+## M3a (보강) 기억 검사 rc 를 버림 — 옛 훅처럼 뒤 명령이 앞 실패를 덮음
+- 기대로 실패할 시험: ['test_8_']
+- rc=1 판정=CAUGHT 실패 시험=['test_20_memory_failure_without_change_blocks', 'test_8_memory_check_failure_is_not_masked']
+```diff
+--- 원본
++++ M3a
+@@ -11 +11 @@
+-  python3 "$REPO/scripts/memory_index.py" check --memory-root "$REPO/docs/memory" || status=1
++  python3 "$REPO/scripts/memory_index.py" check --memory-root "$REPO/docs/memory"
+```
+
+## M3b (보강) openspec 루프 자리만 마지막 rc 로
+- 기대로 실패할 시험: ['test_10_']
+- rc=1 판정=CAUGHT 실패 시험=['test_10_one_failing_change_among_several_blocks', 'test_13_rename_between_changes_validates_the_change_left_behind', 'test_8_memory_check_failure_is_not_masked']
+```diff
+--- 원본
++++ M3b
+@@ -94 +94 @@
+-  [ "$rc" -eq 0 ] || status=1
++  status=$rc
+```
+
+## R-M2 (r1 M2 · r2 개정) merge 해결 커밋의 좁히기 제거 — 늘 전부 검증
+- 기대로 실패할 시험: ['test_11_', 'test_23_']
+- rc=1 판정=CAUGHT 실패 시험=['test_11_merge_resolution_not_blocked_by_others_warning_change', 'test_23_merge_auto_merged_file_in_others_change_not_blocked']
+```diff
+--- 원본
++++ R-M2
+@@ -28 +28 @@
+-  if [ $? -le 1 ] && [ -n "$auto" ]; then
++  if false; then
+```
+
+## R-m1 (r1 m1) 이름 검사 제거
+- 기대로 실패할 시험: ['test_14_', 'test_15_']
+- rc=1 판정=CAUGHT 실패 시험=['test_14_id_with_space_is_refused_not_skipped', 'test_15_id_starting_with_dash_is_refused', 'test_22_non_utf8_id_is_refused_under_utf8_locale']
+```diff
+--- 원본
++++ R-m1
+@@ -47 +47 @@
+-    -* | *[!A-Za-z0-9._-]*)
++    __never__)
+```
+
+## R-m4 (r1 m4) --type change 제거(호출만)
+- 기대로 실패할 시험: ['test_16_']
+- rc=1 판정=CAUGHT 실패 시험=['test_16_change_named_like_a_spec_is_validated_as_change', 'test_5_commit_outside_openspec_runs_openspec_zero_times']
+```diff
+--- 원본
++++ R-m4
+@@ -91 +91 @@
+-  (cd "$tmp/root" && timeout 120 openspec validate --strict --no-interactive --type change -- "$id") >&2
++  (cd "$tmp/root" && timeout 120 openspec validate --strict --no-interactive -- "$id") >&2
+```
+
+## R-m2 (r1 m2) 커밋될 트리 대신 인덱스 사본에서 꺼냄(intent-to-add 가 빈 파일로 들어감)
+- 기대로 실패할 시험: ['test_17_']
+- rc=1 판정=CAUGHT 실패 시험=['test_17_intent_to_add_file_is_not_judged']
+```diff
+--- 원본
++++ R-m2
+@@ -75 +75 @@
+-GIT_INDEX_FILE="$tmp/index" git read-tree "$tree" || fail "git read-tree 실패"
++cp "${GIT_INDEX_FILE:-$(git rev-parse --git-path index)}" "$tmp/index" || fail "git read-tree 실패"
+```
+
+## R-m3 (r1 m3) symlink 거절 제거
+- 기대로 실패할 시험: ['test_18_', 'test_21_', 'test_25_']
+- rc=1 판정=CAUGHT 실패 시험=['test_18_symlink_inside_change_is_refused', 'test_21_symlinked_change_root_is_refused', 'test_25_gitlink_inside_change_is_refused']
+```diff
+--- 원본
++++ R-m3
+@@ -77 +77 @@
+-if printf '%s\n' "$entries" | grep '^1[26]0000 ' >&2; then
++if printf '%s\n' "$entries" | grep '^999999 ' >&2; then
+```
+
+## R-nit (r1 nit) write-tree 실패를 무시
+- 기대로 실패할 시험: 없음
+- 동등 사유: 뒤의 read-tree 가 빈 트리 이름에 실패해 같은 자리에서 막음 — 판정이 같음(가드가 둘). 아래 데모 R-nit 가 실측
+- rc=0 판정=SURVIVED-동등 실패 시험=[]
+```diff
+--- 원본
++++ R-nit
+@@ -74 +74 @@
+-tree="$(git write-tree)" || fail "git write-tree 실패 — 커밋될 트리를 만들 수 없음"
++tree="$(git write-tree)" || true "git write-tree 실패 — 커밋될 트리를 만들 수 없음"
+```
+
+## X1 (리뷰어) --no-renames 제거
+- 기대로 실패할 시험: ['test_13_']
+- rc=1 판정=CAUGHT 실패 시험=['test_13_rename_between_changes_validates_the_change_left_behind']
+```diff
+--- 원본
++++ X1
+@@ -19 +19 @@
+-staged() { git -c core.quotePath=false diff --cached --no-renames --name-only "$@"; }
++staged() { git -c core.quotePath=false diff --cached --name-only "$@"; }
+```
+
+## X2 (리뷰어) openspec/specs/ 꺼내기 제거
+- 기대로 실패할 시험: 없음
+- 동등 사유: openspec 1.16.0 은 main spec 이 없을 때 MODIFIED delta 에 INFO 한 줄만 바꾸고 rc 는 같음 — 아래 데모 X2 가 실측
+- rc=0 판정=SURVIVED-동등 실패 시험=[]
+```diff
+--- 원본
++++ X2
+@@ -82 +82 @@
+-GIT_INDEX_FILE="$tmp/index" git ls-files -z -- openspec/specs/ $specs >"$tmp/list" || fail "git ls-files 실패"
++GIT_INDEX_FILE="$tmp/index" git ls-files -z -- $specs >"$tmp/list" || fail "git ls-files 실패"
+```
+
+## X3 (리뷰어) set -f 제거
+- 기대로 실패할 시험: 없음
+- 동등 사유: 이름 검사가 글롭 문자(* ? [)가 든 id 를 먼저 거절해 펼칠 이름이 남지 않음 — 아래 데모 X3 가 실측
+- rc=0 판정=SURVIVED-동등 실패 시험=[]
+```diff
+--- 원본
++++ X3
+@@ -41 +41 @@
+-set -f  # id 에 글롭 문자가 있어도 파일 이름으로 펼치지 않음
++: # id 에 글롭 문자가 있어도 파일 이름으로 펼치지 않음
+```
+
+## X4 (리뷰어) ls-files 의 :(literal) 제거
+- 기대로 실패할 시험: 없음
+- 동등 사유: 이름 검사가 pathspec 마법 글자(: * ? [)가 든 id 를 먼저 거절함 — 아래 데모 X4 가 실측
+- rc=0 판정=SURVIVED-동등 실패 시험=[]
+```diff
+--- 원본
++++ X4
+@@ -55 +55 @@
+-  left="$(git ls-files -- ":(literal)openspec/changes/$id")" || fail "git ls-files 실패"
++  left="$(git ls-files -- "openspec/changes/$id")" || fail "git ls-files 실패"
+```
+
+## X5 (리뷰어) --strict 제거
+- 기대로 실패할 시험: ['test_1_']
+- rc=1 판정=CAUGHT 실패 시험=['test_10_one_failing_change_among_several_blocks', 'test_12_merge_resolution_that_edits_warning_change_blocks', 'test_1_warning_change_staged_blocks_with_full_text', 'test_3_staged_warning_fixed_only_in_worktree_blocks', 'test_5_commit_outside_openspec_runs_openspec_zero_times']
+```diff
+--- 원본
++++ X5
+@@ -91 +91 @@
+-  (cd "$tmp/root" && timeout 120 openspec validate --strict --no-interactive --type change -- "$id") >&2
++  (cd "$tmp/root" && timeout 120 openspec validate --no-interactive --type change -- "$id") >&2
+```
+
+## R2-G1 (r2 testing) 대상 0 조기 종료가 기억 검사 rc 를 버림
+- 기대로 실패할 시험: ['test_20_']
+- rc=1 판정=CAUGHT 실패 시험=['test_14_id_with_space_is_refused_not_skipped', 'test_15_id_starting_with_dash_is_refused', 'test_20_memory_failure_without_change_blocks', 'test_22_non_utf8_id_is_refused_under_utf8_locale']
+```diff
+--- 원본
++++ R2-G1
+@@ -62 +62 @@
+-[ -n "$ids" ] || exit "$status"
++[ -n "$ids" ] || exit 0
+```
+
+## R2-G2a (r2 security) change 자리 조회를 끝 / 로 되돌림 — change 자리 symlink 가 「사라진 change」로 빠짐
+- 기대로 실패할 시험: ['test_21_']
+- rc=1 판정=CAUGHT 실패 시험=['test_21_symlinked_change_root_is_refused']
+```diff
+--- 원본
++++ R2-G2a
+@@ -55 +55 @@
+-  left="$(git ls-files -- ":(literal)openspec/changes/$id")" || fail "git ls-files 실패"
++  left="$(git ls-files -- ":(literal)openspec/changes/$id/")" || fail "git ls-files 실패"
+```
+
+## R2-G2b (r2 security) 꺼낼 대상을 끝 / 로 되돌림 — change 자리 symlink 항목이 거절 검사에 안 보임
+- 기대로 실패할 시험: ['test_21_']
+- rc=1 판정=CAUGHT 실패 시험=['test_21_symlinked_change_root_is_refused']
+```diff
+--- 원본
++++ R2-G2b
+@@ -58 +58 @@
+-  specs="$specs :(literal)openspec/changes/$id"
++  specs="$specs :(literal)openspec/changes/$id/"
+```
+
+## R2-G2c (r2 security) openspec · openspec/changes 자리 거절 제거
+- 기대로 실패할 시험: ['test_24_']
+- rc=1 판정=CAUGHT 실패 시험=['test_24_symlinked_changes_dir_is_refused']
+```diff
+--- 원본
++++ R2-G2c
+@@ -37 +37 @@
+-if printf '%s\n' "$paths" | grep -x -e openspec -e openspec/changes >&2; then
++if printf '%s\n' "$paths" | grep -x -e __never__ >&2; then
+```
+
+## R2-G2d (r2 security) gitlink(160000) 거절 제거
+- 기대로 실패할 시험: ['test_25_']
+- rc=1 판정=CAUGHT 실패 시험=['test_25_gitlink_inside_change_is_refused']
+```diff
+--- 원본
++++ R2-G2d
+@@ -77 +77 @@
+-if printf '%s\n' "$entries" | grep '^1[26]0000 ' >&2; then
++if printf '%s\n' "$entries" | grep '^120000 ' >&2; then
+```
+
+## R2-G3 (r2 adversarial F2) id 추출 sed 의 LC_ALL=C 제거 — 시험 22(id 안 바이트)는 끝 / 를 요구하지 않는 추출식이 따로 막으므로(UTF-8 sed 가 「id 일부 + 나머지」 를 내 이름 검사에 걸림) 시험 27(파일 이름 안 바이트)이 잡음
+- 기대로 실패할 시험: ['test_27_']
+- rc=1 판정=CAUGHT 실패 시험=['test_27_non_utf8_file_name_inside_change_keeps_its_id']
+```diff
+--- 원본
++++ R2-G3
+@@ -60 +60 @@
+-$(printf '%s\n' "$paths" | LC_ALL=C sed -n 's#^"\{0,1\}openspec/changes/\([^/]*\).*#\1#p' | LC_ALL=C sort -u)
++$(printf '%s\n' "$paths" | sed -n 's#^"\{0,1\}openspec/changes/\([^/]*\).*#\1#p' | LC_ALL=C sort -u)
+```
+
+## R2-G4 (r2 red-team) 자동 병합 트리 대신 r1 의 두 부모 교집합
+- 기대로 실패할 시험: ['test_23_']
+- rc=1 판정=CAUGHT 실패 시험=['test_23_merge_auto_merged_file_in_others_change_not_blocked']
+```diff
+--- 원본
++++ R2-G4
+@@ -29,2 +29 @@
+-    paths="$(staged "${auto%%
+-*}")" || fail "git diff --cached <자동 병합 트리> 실패"
++    theirs="$(staged "$merge_head")"; paths="$({ printf '%s\n' "$paths" | sort -u; printf '%s\n' "$theirs" | sort -u; } | sort | uniq -d)"
+```
+
+## R2-G4b (r2) merge-tree 실패를 「대상 0」으로
+- 기대로 실패할 시험: ['test_26_']
+- rc=1 판정=CAUGHT 실패 시험=['test_26_merge_tree_failure_validates_without_narrowing']
+```diff
+--- 원본
++++ R2-G4b
+@@ -33 +33 @@
+-    echo "pre-commit: git merge-tree 실패 — merge 대상을 좁히지 않고 전부 검증함" >&2
++    paths=""; echo "pre-commit: git merge-tree 실패 — merge 대상을 좁히지 않고 전부 검증함" >&2
+```
+
+## R2-G4c (r2) merge-tree 빈 출력 검사 제거 — 빈 트리 이름으로 diff
+- 기대로 실패할 시험: ['test_26_']
+- rc=1 판정=CAUGHT 실패 시험=['test_26_merge_tree_failure_validates_without_narrowing']
+```diff
+--- 원본
++++ R2-G4c
+@@ -28 +28 @@
+-  if [ $? -le 1 ] && [ -n "$auto" ]; then
++  if [ $? -le 1 ]; then
+```
+
+## 동등 선언 데모(실측) — `git hook run pre-commit` 의 rc 와 원문 출력
+
+### X2 MODIFIED delta, main spec 에 없는 요구사항 — 원본 rc=0
+```
+pre-commit: openspec validate --strict --no-interactive --type change -- a3
+Change 'a3' is valid
+ℹ [INFO] widget/spec.md: Archive would refuse this delta: widget MODIFIED failed for header "### Requirement: 없는 요구사항" - not found
+```
+
+### X2 MODIFIED delta, main spec 에 없는 요구사항 — X2 rc=0
+```
+pre-commit: openspec validate --strict --no-interactive --type change -- a3
+Change 'a3' is valid
+ℹ [INFO] widget/spec.md: Archive would refuse this delta: widget: target spec does not exist; only ADDED requirements are allowed for new specs. MODIFIED and RENAMED operations require an existing spec.
+```
+
+### X3 글롭 id — 원본 rc=1
+```
+pre-commit: 검증 못 함 — change 이름 ':(glob)a9' 은 [A-Za-z0-9._-] 밖의 글자를 갖거나 - 로 시작함
+pre-commit: 검증 못 함 — change 이름 'a9*' 은 [A-Za-z0-9._-] 밖의 글자를 갖거나 - 로 시작함
+pre-commit: openspec validate --strict --no-interactive --type change -- a9-ok
+Change 'a9-ok' is valid
+```
+
+### X3 글롭 id — X3 rc=1
+```
+pre-commit: 검증 못 함 — change 이름 ':(glob)a9' 은 [A-Za-z0-9._-] 밖의 글자를 갖거나 - 로 시작함
+pre-commit: 검증 못 함 — change 이름 'a9*' 은 [A-Za-z0-9._-] 밖의 글자를 갖거나 - 로 시작함
+pre-commit: openspec validate --strict --no-interactive --type change -- a9-ok
+Change 'a9-ok' is valid
+```
+
+### X4 pathspec 마법 id — 원본 rc=1
+```
+pre-commit: 검증 못 함 — change 이름 ':(glob)a9' 은 [A-Za-z0-9._-] 밖의 글자를 갖거나 - 로 시작함
+pre-commit: 검증 못 함 — change 이름 'a9*' 은 [A-Za-z0-9._-] 밖의 글자를 갖거나 - 로 시작함
+pre-commit: openspec validate --strict --no-interactive --type change -- a9-ok
+Change 'a9-ok' is valid
+```
+
+### X4 pathspec 마법 id — X4 rc=1
+```
+pre-commit: 검증 못 함 — change 이름 ':(glob)a9' 은 [A-Za-z0-9._-] 밖의 글자를 갖거나 - 로 시작함
+pre-commit: 검증 못 함 — change 이름 'a9*' 은 [A-Za-z0-9._-] 밖의 글자를 갖거나 - 로 시작함
+pre-commit: openspec validate --strict --no-interactive --type change -- a9-ok
+Change 'a9-ok' is valid
+```
+
+### R-nit 미해결 충돌 인덱스 — 원본 rc=1
+```
+openspec/changes/a5/tasks.md: unmerged (207535b317a160a156ce907f83ba0145d11aa9db)
+openspec/changes/a5/tasks.md: unmerged (2e97610f7c2c92308dc69ed8d560d33d650e3c63)
+openspec/changes/a5/tasks.md: unmerged (f83786af0277f3957d55687abfa9d81b6b60c2b1)
+fatal: git-write-tree: error building trees
+pre-commit: git write-tree 실패 — 커밋될 트리를 만들 수 없음
+```
+
+### R-nit 미해결 충돌 인덱스 — R-nit rc=1
+```
+openspec/changes/a5/tasks.md: unmerged (207535b317a160a156ce907f83ba0145d11aa9db)
+openspec/changes/a5/tasks.md: unmerged (2e97610f7c2c92308dc69ed8d560d33d650e3c63)
+openspec/changes/a5/tasks.md: unmerged (f83786af0277f3957d55687abfa9d81b6b60c2b1)
+fatal: git-write-tree: error building trees
+fatal: Not a valid object name 
+pre-commit: git read-tree 실패
+```
+
+## 요약
+M1 CAUGHT 기대=['test_6_'] 실패=['test_6_untouched_warning_change_does_not_block']
+M2 CAUGHT 기대=['test_3_', 'test_4_', 'test_5_'] 실패=['test_17_intent_to_add_file_is_not_judged', 'test_3_staged_warning_fixed_only_in_worktree_blocks', 'test_4_staged_clean_worktree_warning_commits', 'test_5_commit_outside_openspec_runs_openspec_zero_times']
+M3 CAUGHT 기대=['test_8_', 'test_10_'] 실패=['test_10_one_failing_change_among_several_blocks', 'test_13_rename_between_changes_validates_the_change_left_behind', 'test_8_memory_check_failure_is_not_masked']
+M4 CAUGHT 기대=['test_7_'] 실패=['test_7_openspec_missing_with_change_staged_blocks']
+M1b CAUGHT 기대=['test_9_'] 실패=['test_9_archive_move_is_not_validated']
+M3a CAUGHT 기대=['test_8_'] 실패=['test_20_memory_failure_without_change_blocks', 'test_8_memory_check_failure_is_not_masked']
+M3b CAUGHT 기대=['test_10_'] 실패=['test_10_one_failing_change_among_several_blocks', 'test_13_rename_between_changes_validates_the_change_left_behind', 'test_8_memory_check_failure_is_not_masked']
+R-M2 CAUGHT 기대=['test_11_', 'test_23_'] 실패=['test_11_merge_resolution_not_blocked_by_others_warning_change', 'test_23_merge_auto_merged_file_in_others_change_not_blocked']
+R-m1 CAUGHT 기대=['test_14_', 'test_15_'] 실패=['test_14_id_with_space_is_refused_not_skipped', 'test_15_id_starting_with_dash_is_refused', 'test_22_non_utf8_id_is_refused_under_utf8_locale']
+R-m4 CAUGHT 기대=['test_16_'] 실패=['test_16_change_named_like_a_spec_is_validated_as_change', 'test_5_commit_outside_openspec_runs_openspec_zero_times']
+R-m2 CAUGHT 기대=['test_17_'] 실패=['test_17_intent_to_add_file_is_not_judged']
+R-m3 CAUGHT 기대=['test_18_', 'test_21_', 'test_25_'] 실패=['test_18_symlink_inside_change_is_refused', 'test_21_symlinked_change_root_is_refused', 'test_25_gitlink_inside_change_is_refused']
+R-nit SURVIVED-동등 기대=- 실패=[]
+X1 CAUGHT 기대=['test_13_'] 실패=['test_13_rename_between_changes_validates_the_change_left_behind']
+X2 SURVIVED-동등 기대=- 실패=[]
+X3 SURVIVED-동등 기대=- 실패=[]
+X4 SURVIVED-동등 기대=- 실패=[]
+X5 CAUGHT 기대=['test_1_'] 실패=['test_10_one_failing_change_among_several_blocks', 'test_12_merge_resolution_that_edits_warning_change_blocks', 'test_1_warning_change_staged_blocks_with_full_text', 'test_3_staged_warning_fixed_only_in_worktree_blocks', 'test_5_commit_outside_openspec_runs_openspec_zero_times']
+R2-G1 CAUGHT 기대=['test_20_'] 실패=['test_14_id_with_space_is_refused_not_skipped', 'test_15_id_starting_with_dash_is_refused', 'test_20_memory_failure_without_change_blocks', 'test_22_non_utf8_id_is_refused_under_utf8_locale']
+R2-G2a CAUGHT 기대=['test_21_'] 실패=['test_21_symlinked_change_root_is_refused']
+R2-G2b CAUGHT 기대=['test_21_'] 실패=['test_21_symlinked_change_root_is_refused']
+R2-G2c CAUGHT 기대=['test_24_'] 실패=['test_24_symlinked_changes_dir_is_refused']
+R2-G2d CAUGHT 기대=['test_25_'] 실패=['test_25_gitlink_inside_change_is_refused']
+R2-G3 CAUGHT 기대=['test_27_'] 실패=['test_27_non_utf8_file_name_inside_change_keeps_its_id']
+R2-G4 CAUGHT 기대=['test_23_'] 실패=['test_23_merge_auto_merged_file_in_others_change_not_blocked']
+R2-G4b CAUGHT 기대=['test_26_'] 실패=['test_26_merge_tree_failure_validates_without_narrowing']
+R2-G4c CAUGHT 기대=['test_26_'] 실패=['test_26_merge_tree_failure_validates_without_narrowing']
+
+판정 실패(SURVIVED · CAUGHT-기대밖): 없음

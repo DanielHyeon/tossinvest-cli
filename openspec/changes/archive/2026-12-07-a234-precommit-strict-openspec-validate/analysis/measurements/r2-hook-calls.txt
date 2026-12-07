@@ -1,0 +1,9 @@
+# git version 2.43.0 · 2026-12-07T07:14:29+09:00
+== rebase(충돌) --continue
+훅 호출 0회
+== cherry-pick(충돌) --continue
+훅 호출 1회
+pre-commit ran MERGE_HEAD=no
+== merge --squash 뒤 commit
+훅 호출 1회
+pre-commit ran MERGE_HEAD=no

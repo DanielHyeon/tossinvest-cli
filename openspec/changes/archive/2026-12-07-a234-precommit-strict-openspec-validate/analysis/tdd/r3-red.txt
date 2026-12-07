@@ -1,0 +1,18 @@
+# a234 r3 RED — 시험 28(RH-14 가드) · 2026-12-07T07:34:22+09:00 · HEAD 3fdce478b · 가드 없는 Repo.commit_base
+test_28_no_verify_guard_refuses_path_outside_temp_root (tools.sdd.test_precommit_openspec.PrecommitOpenspecTest.test_28_no_verify_guard_refuses_path_outside_temp_root)
+㉘ (RH-14 유지 조건) `--no-verify` 시험 전제 커밋은 대상이 이 시험의 임시 루트 밖이면 git 을 부르기 전에 실패한다. ... FAIL
+
+======================================================================
+FAIL: test_28_no_verify_guard_refuses_path_outside_temp_root (tools.sdd.test_precommit_openspec.PrecommitOpenspecTest.test_28_no_verify_guard_refuses_path_outside_temp_root)
+㉘ (RH-14 유지 조건) `--no-verify` 시험 전제 커밋은 대상이 이 시험의 임시 루트 밖이면 git 을 부르기 전에 실패한다.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/daniel/tossos-work/a234/tools/sdd/test_precommit_openspec.py", line 564, in test_28_no_verify_guard_refuses_path_outside_temp_root
+    with self.assertRaises(AssertionError):
+AssertionError: AssertionError not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 0.029s
+
+FAILED (failures=1)
+# rc=1

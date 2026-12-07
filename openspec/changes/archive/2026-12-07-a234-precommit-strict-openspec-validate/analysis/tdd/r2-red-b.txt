@@ -1,0 +1,48 @@
+# a234 r2 RED(b) — 시험 24~26 을 r1 훅(HEAD c19700226 의 .githooks/pre-commit)에 — 2026-12-07T07:05:18+09:00
+test_24_symlinked_changes_dir_is_refused (tools.sdd.test_precommit_openspec.PrecommitOpenspecTest.test_24_symlinked_changes_dir_is_refused)
+㉔ (r2 security) `openspec/changes` 자체를 symlink 로 바꿈 → 원래 change 가 「archive 로 옮긴 원본」처럼 빠져 ... FAIL
+test_25_gitlink_inside_change_is_refused (tools.sdd.test_precommit_openspec.PrecommitOpenspecTest.test_25_gitlink_inside_change_is_refused)
+㉕ (r2 security) change 아래 gitlink(모드 160000)는 꺼낼 내용이 없어 판정을 믿을 수 없으므로 실패. ... FAIL
+test_26_merge_tree_failure_validates_without_narrowing (tools.sdd.test_precommit_openspec.PrecommitOpenspecTest.test_26_merge_tree_failure_validates_without_narrowing)
+㉖ (r2) merge-tree 가 실패하면(여기서는 MERGE_HEAD 가 커밋이 아님) 좁히지 않고 이 커밋의 change 를 전부 검증한다 — ... FAIL
+
+======================================================================
+FAIL: test_24_symlinked_changes_dir_is_refused (tools.sdd.test_precommit_openspec.PrecommitOpenspecTest.test_24_symlinked_changes_dir_is_refused)
+㉔ (r2 security) `openspec/changes` 자체를 symlink 로 바꿈 → 원래 change 가 「archive 로 옮긴 원본」처럼 빠져
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/daniel/tossos-work/a234/tools/sdd/test_precommit_openspec.py", line 519, in test_24_symlinked_changes_dir_is_refused
+    self.repo.assert_blocked(r)
+  File "/home/daniel/tossos-work/a234/tools/sdd/test_precommit_openspec.py", line 196, in assert_blocked
+    self.case.assertNotEqual(r["hook"].returncode, 0, r["hook"].stderr)
+AssertionError: 0 == 0 : memory stub ok
+
+
+======================================================================
+FAIL: test_25_gitlink_inside_change_is_refused (tools.sdd.test_precommit_openspec.PrecommitOpenspecTest.test_25_gitlink_inside_change_is_refused)
+㉕ (r2 security) change 아래 gitlink(모드 160000)는 꺼낼 내용이 없어 판정을 믿을 수 없으므로 실패.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/daniel/tossos-work/a234/tools/sdd/test_precommit_openspec.py", line 530, in test_25_gitlink_inside_change_is_refused
+    self.repo.assert_blocked(r)
+  File "/home/daniel/tossos-work/a234/tools/sdd/test_precommit_openspec.py", line 196, in assert_blocked
+    self.case.assertNotEqual(r["hook"].returncode, 0, r["hook"].stderr)
+AssertionError: 0 == 0 : memory stub ok
+pre-commit: openspec validate --strict --no-interactive --type change -- a902-clean
+fake openspec valid
+
+
+======================================================================
+FAIL: test_26_merge_tree_failure_validates_without_narrowing (tools.sdd.test_precommit_openspec.PrecommitOpenspecTest.test_26_merge_tree_failure_validates_without_narrowing)
+㉖ (r2) merge-tree 가 실패하면(여기서는 MERGE_HEAD 가 커밋이 아님) 좁히지 않고 이 커밋의 change 를 전부 검증한다 —
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/daniel/tossos-work/a234/tools/sdd/test_precommit_openspec.py", line 541, in test_26_merge_tree_failure_validates_without_narrowing
+    self.assertIn("merge-tree 실패", hook.stderr)
+AssertionError: 'merge-tree 실패' not found in 'memory stub ok\n'
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.244s
+
+FAILED (failures=3)
+# rc=1
