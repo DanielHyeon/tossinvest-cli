@@ -4,8 +4,6 @@ import (
 	"fmt"
 	"math/big"
 	"slices"
-	"strconv"
-	"strings"
 )
 
 // 레인 B 재무 필터 결과 상태. 검사 하나라도 exclude 면 제외, 아니고 하나라도 hold 면 보류.
@@ -76,9 +74,6 @@ type FinInput struct {
 	// 전환사채 공시 목록을 실제로 조회했는지. false 면 목록이 비어 있어도 「없음」이 아니라 보류임.
 	ConvertibleBondChecked bool        `json:"convertible_bond_checked"`
 	ConvertibleBondFilings []FinFiling `json:"convertible_bond_filings"`
-	// Market 은 ""·KR(KSIC 규칙) 또는 US(SIC 규칙, D10 47 · 54). US 는 IndustryCode 를 비우고 SIC 를 씀 — 섞이면 오류.
-	Market Market `json:"market,omitempty"`
-	SIC    string `json:"sic,omitempty"` // EDGAR submissions 의 sic(US 만)
 }
 
 // FinCheck 는 검사 하나의 결과임. Value 는 정확한 유리수 문자열.
@@ -102,7 +97,6 @@ type FinResult struct {
 	IndustryAverage string     `json:"industry_average_debt_ratio,omitempty"`
 	// NotApplicable 은 적용 불가로 통과한 검사 이름 목록(검사 순서)임. 리포트가 항목별 기여 분석에서 뺄 때 씀.
 	NotApplicable []string `json:"not_applicable,omitempty"`
-	SIC           string   `json:"sic,omitempty"` // US 업종(적용 불가 목록의 업종 칸)
 }
 
 var (
@@ -129,21 +123,6 @@ var finKSICSections = []struct {
 }
 
 const finSectionFinancial = "K"
-
-// finSIC 는 US SIC(EDGAR submissions)가 숫자 4자리면 그 정수와 true, 아니면 없음(false)임.
-func finSIC(sic string) (int, bool) {
-	if len(sic) != 4 || strings.Trim(sic, "0123456789") != "" {
-		return 0, false
-	}
-	n, _ := strconv.Atoi(sic)
-	return n, true
-}
-
-// finSICFinancial 은 SIC 6000~6999(금융 · 보험 · 부동산 — 사람 결정 D10 54)인지임. 없는 SIC 는 금융이 아님(fail-closed — 결측 보류로 감).
-func finSICFinancial(sic string) bool {
-	n, ok := finSIC(sic)
-	return ok && n >= 6000 && n <= 6999
-}
 
 // finDivision 은 KSIC 코드 앞 2자리(중분류)임. 빈 코드는 ""(결측), 숫자가 아니면 오류.
 func finDivision(code string) (string, error) {
@@ -263,19 +242,6 @@ func FinEvaluate(in FinInput) (FinResult, error) {
 	if err != nil {
 		return res, err
 	}
-	// 시장별 업종 체계: KR(또는 빈 값) = KSIC IndustryCode, US = SIC. 섞인 입력은 한쪽 규칙이 다른 쪽에 새므로 오류.
-	us := in.Market == MarketUS
-	switch {
-	case in.Market != "" && in.Market != MarketKR && !us:
-		return res, fmt.Errorf("a233: unknown market %q", in.Market)
-	case us && in.IndustryCode != "":
-		return res, fmt.Errorf("a233: US input %s carries a KSIC industry code (US uses SIC)", in.Symbol)
-	case !us && in.SIC != "":
-		return res, fmt.Errorf("a233: KR input %s carries a SIC", in.Symbol)
-	}
-	if us {
-		res.SIC = in.SIC
-	}
 	div, err := finDivision(in.IndustryCode)
 	if err != nil {
 		return res, err
@@ -328,22 +294,17 @@ func FinEvaluate(in FinInput) (FinResult, error) {
 	if err != nil {
 		return res, err
 	}
-	var paidIn *big.Rat
-	if !us { // US 는 납입자본을 쓰지 않음(사람 결정 D10 47) — 읽지도 않아 결측 보류도 만들지 않음
-		if paidIn, err = readNonNeg(valItemPaidIn); err != nil {
-			return res, err
-		}
+	paidIn, err := readNonNeg(valItemPaidIn)
+	if err != nil {
+		return res, err
 	}
 	_, capMissing := vr.take()
 
-	// 3. 자본잠식: KR = 자본총계 < 자본금, US = 자본총계 ≤ 0(D10 47 — 0 도 잠식).
+	// 3. 자본잠식: 자본총계 < 자본금.
 	var capCheck FinCheck
-	switch {
-	case len(capMissing) > 0:
+	if len(capMissing) > 0 {
 		capCheck = finHold(FinCheckCapitalImpairment, FinReasonInputMissing, capMissing)
-	case us:
-		capCheck = finCompare(FinCheckCapitalImpairment, totalEq, totalEq.Sign() <= 0, FinReasonCapitalImpaired)
-	default:
+	} else {
 		capCheck = finCompare(FinCheckCapitalImpairment, totalEq, totalEq.Cmp(paidIn) < 0, FinReasonCapitalImpaired)
 	}
 
@@ -424,8 +385,6 @@ func FinEvaluate(in FinInput) (FinResult, error) {
 	//    K + 유동부채 결측 + 유동자산 · 재고자산 모두 결측 → 적용 불가(유동 구분 자체가 없음 — Manager 결정),
 	//    K + 유동부채 결측인데 유동자산 · 재고자산 중 하나라도 있음 → 유동 구분이 있다는 증거라 추출 누락으로 보고 결측 보류,
 	//    그 밖 업종(빈 코드 포함) + 유동부채 ≤ 0 → 보류, 결측 → 보류.
-	//    US(D10 54): 유동자산 · 유동부채 둘 다 결측일 때만 SIC 6000~6999 → 적용 불가, 그 밖 SIC → 결측 보류,
-	//    SIC 없음 → 결측 보류(빠진 목록에 "sic"). 한쪽만 결측 · 유동부채 ≤ 0 은 KR 비금융과 같게 보류(재고는 보지 않음).
 	ca, err := readNonNeg(valItemCurAssets)
 	if err != nil {
 		return res, err
@@ -441,16 +400,6 @@ func FinEvaluate(in FinInput) (FinResult, error) {
 	_, quickMissing := vr.take()
 	var quickCheck FinCheck
 	switch {
-	case us && ca == nil && cl == nil:
-		_, known := finSIC(in.SIC)
-		switch {
-		case finSICFinancial(in.SIC):
-			quickCheck = FinCheck{Check: FinCheckQuickRatio, Status: FinStatusNotApplicable, Reason: FinReasonNoCurrentSplit, Missing: quickMissing}
-		case !known:
-			quickCheck = finHold(FinCheckQuickRatio, FinReasonInputMissing, append(quickMissing, "sic"))
-		default:
-			quickCheck = finHold(FinCheckQuickRatio, FinReasonInputMissing, quickMissing)
-		}
 	case res.Section == finSectionFinancial && (cl != nil && cl.Sign() <= 0 || cl == nil && ca == nil && inv == nil):
 		quickCheck = FinCheck{Check: FinCheckQuickRatio, Status: FinStatusNotApplicable, Reason: FinReasonNoCurrentSplit, Missing: quickMissing}
 	case len(quickMissing) > 0:

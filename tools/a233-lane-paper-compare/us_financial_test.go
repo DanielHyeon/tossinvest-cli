@@ -1,6 +1,6 @@
 package main
 
-// us_financial_test.go 는 US 재무 매핑(사람 결정 D10 47 · 53~56)의 시험임.
+// us_financial_test.go 는 US 재무 매핑(사람 결정 D10 47 · 53~56)의 EDGAR 쪽 시험임 — 재무 필터 US 분기는 사람 결정(2026-12-07)으로 뺌(레인 B 는 KR 전용).
 // fixture 는 실표본뿐: edgar-03b(AAPL companyfacts — analysis/harness/us_balance_fixture.py), edgar-02 · edgar-05(AAPL · JPM submissions).
 // 표본에 없는 모양은 usDerive 로 그 fixture 의 개념 키를 지우거나 · 이름을 바꾸거나 · 복사하거나 · 한 접수번호 사실을 빼서 만듦(숫자를 짓지 않음).
 // JPM companyfacts 표본은 없음 — 금융업의 실제 재무상태표 모양은 안 쟀음.
@@ -8,7 +8,6 @@ package main
 import (
 	"bytes"
 	"encoding/json"
-	"math/big"
 	"reflect"
 	"slices"
 	"strings"
@@ -142,17 +141,6 @@ func TestEdgarSubmissionsSIC(t *testing.T) {
 	}
 }
 
-func TestFinSICFinancialBoundaries(t *testing.T) {
-	for sic, want := range map[string]bool{
-		"5999": false, "6000": true, "6021": true, "6998": true, "6999": true, "7000": false, "3571": false,
-		"": false, "600": false, "60000": false, "6a00": false, "-600": false, " 600": false,
-	} {
-		if got := finSICFinancial(sic); got != want {
-			t.Errorf("finSICFinancial(%q) = %v, want %v", sic, got, want)
-		}
-	}
-}
-
 // AAPL 실표본: 매핑 다섯(D10 53)이 채워지고 근거 개념이 남음, 납입자본은 「쓰지 않음」(D10 47).
 func TestEdgarUSBalanceMappingAAPL(t *testing.T) {
 	ef := usParse(t, discFixture(t, usFixture))
@@ -276,179 +264,6 @@ func TestEdgarDPSCashPaidSecondPriority(t *testing.T) {
 		if got != tc.value || ef.DPSBasis != tc.basis || ef.DPSReason != tc.reason {
 			t.Errorf("%s: dps %q basis %q reason %q", tc.name, got, ef.DPSBasis, ef.DPSReason)
 		}
-	}
-}
-
-// ---- 재무 필터(D10 47 · 54) ----
-
-func usFin(sic string) FinInput {
-	in := finBase()
-	in.Market, in.SIC, in.IndustryCode, in.Peers = MarketUS, sic, "", nil
-	return in
-}
-
-func TestFinUSCapitalImpairment(t *testing.T) {
-	for _, tc := range []struct {
-		name, totalEq string
-		paidIn        *string
-		status        string
-		reason        string
-	}{
-		{"positive", "1", valS("1000"), FinStatusPass, ""},
-		{"zero is impaired (≤ 0)", "0", valS("1000"), FinStatusExclude, FinReasonCapitalImpaired},
-		{"negative", "-1", valS("1000"), FinStatusExclude, FinReasonCapitalImpaired},
-		{"paid-in not used: equity below paid-in still passes", "1", valS("999999"), FinStatusPass, ""},
-		{"paid-in absent does not hold", "1", nil, FinStatusPass, ""},
-	} {
-		in := usFin("3571")
-		finFY(&in).TotalEquity, finFY(&in).PaidInCapital = valS(tc.totalEq), tc.paidIn
-		r, err := FinEvaluate(in)
-		if err != nil {
-			t.Fatalf("%s: %v", tc.name, err)
-		}
-		if c := finCheckOf(t, r, FinCheckCapitalImpairment); c.Status != tc.status || c.Reason != tc.reason {
-			t.Errorf("%s: %+v", tc.name, c)
-		}
-	}
-	in := usFin("3571")
-	finFY(&in).TotalEquity = nil
-	r, err := FinEvaluate(in)
-	if c := finCheckOf(t, r, FinCheckCapitalImpairment); err != nil || c.Status != FinStatusHold || c.Reason != FinReasonInputMissing ||
-		!reflect.DeepEqual(c.Missing, []string{"2025/FY total_equity"}) {
-		t.Fatalf("US total equity missing: %+v %v", c, err)
-	}
-}
-
-// US 규칙(자본총계 ≤ 0)이 KR 입력에 새지 않음: KR 은 자본총계 < 자본금 그대로.
-func TestFinKRCapitalRuleUnchanged(t *testing.T) {
-	for _, m := range []Market{"", MarketKR} {
-		in := finBase()
-		in.Market = m
-		finFY(&in).TotalEquity, finFY(&in).PaidInCapital = valS("0"), valS("0")
-		r, err := FinEvaluate(in)
-		if c := finCheckOf(t, r, FinCheckCapitalImpairment); err != nil || c.Status != FinStatusPass {
-			t.Errorf("market %q: equity 0 = paid-in 0 → %+v %v", m, c, err)
-		}
-		finFY(&in).TotalEquity, finFY(&in).PaidInCapital = valS("999"), valS("1000")
-		r, err = FinEvaluate(in)
-		if c := finCheckOf(t, r, FinCheckCapitalImpairment); err != nil || c.Status != FinStatusExclude {
-			t.Errorf("market %q: equity < paid-in → %+v %v", m, c, err)
-		}
-		finFY(&in).PaidInCapital = nil
-		r, err = FinEvaluate(in)
-		if c := finCheckOf(t, r, FinCheckCapitalImpairment); err != nil || c.Status != FinStatusHold {
-			t.Errorf("market %q: paid-in absent → %+v %v", m, c, err)
-		}
-	}
-}
-
-func TestFinUSQuickRatio(t *testing.T) {
-	type row struct {
-		name         string
-		ca, cl, inv  *string
-		sic          string
-		status       string
-		reason       string
-		notApplicale bool
-		missingSIC   bool
-	}
-	none := (*string)(nil)
-	rows := []row{
-		{"both absent, SIC 6021 → not applicable", none, none, valS("0"), "6021", FinStatusNotApplicable, FinReasonNoCurrentSplit, true, false},
-		{"both absent, inventory absent too, SIC 6021", none, none, none, "6021", FinStatusNotApplicable, FinReasonNoCurrentSplit, true, false},
-		{"both absent, SIC 5999", none, none, valS("0"), "5999", FinStatusHold, FinReasonInputMissing, false, false},
-		{"both absent, SIC 6000", none, none, valS("0"), "6000", FinStatusNotApplicable, FinReasonNoCurrentSplit, true, false},
-		{"both absent, SIC 6999", none, none, valS("0"), "6999", FinStatusNotApplicable, FinReasonNoCurrentSplit, true, false},
-		{"both absent, SIC 7000", none, none, valS("0"), "7000", FinStatusHold, FinReasonInputMissing, false, false},
-		{"both absent, SIC 3571", none, none, valS("0"), "3571", FinStatusHold, FinReasonInputMissing, false, false},
-		{"both absent, SIC absent → missing (fail-closed)", none, none, valS("0"), "", FinStatusHold, FinReasonInputMissing, false, true},
-		{"current assets only absent, SIC 6021 → missing", none, valS("1000"), valS("0"), "6021", FinStatusHold, FinReasonInputMissing, false, false},
-		{"current liabilities only absent, SIC 6021 → missing", valS("2000"), none, valS("0"), "6021", FinStatusHold, FinReasonInputMissing, false, false},
-		{"both present, SIC 6021 → computed", valS("2000"), valS("1000"), valS("500"), "6021", FinStatusPass, "", false, false},
-		{"liabilities 0, SIC 6021 → KR K rule not applied", valS("2000"), valS("0"), valS("500"), "6021", FinStatusHold, FinReasonCurrentLiabZero, false, false},
-	}
-	for _, tc := range rows {
-		in := usFin(tc.sic)
-		fy := finFY(&in)
-		fy.CurrentAssets, fy.CurrentLiabilities, fy.Inventories = tc.ca, tc.cl, tc.inv
-		r, err := FinEvaluate(in)
-		if err != nil {
-			t.Fatalf("%s: %v", tc.name, err)
-		}
-		c := finCheckOf(t, r, FinCheckQuickRatio)
-		if c.Status != tc.status || c.Reason != tc.reason {
-			t.Errorf("%s: %+v", tc.name, c)
-		}
-		if got := slices.Contains(r.NotApplicable, FinCheckQuickRatio); got != tc.notApplicale {
-			t.Errorf("%s: not applicable list %v", tc.name, r.NotApplicable)
-		}
-		if got := slices.Contains(c.Missing, "sic"); got != tc.missingSIC {
-			t.Errorf("%s: missing %v", tc.name, c.Missing)
-		}
-		if r.SIC != tc.sic {
-			t.Errorf("%s: result sic %q", tc.name, r.SIC)
-		}
-	}
-}
-
-// KR 금융업(K) 규칙이 US 에 새지 않는 것은 위 「liabilities 0」 · 「inventory present」 행이 고정함.
-// 반대로 US 의 SIC 규칙이 KR 에 새지 않음: KR K 업종에서 유동 둘 다 없고 재고가 있으면 지금처럼 결측 보류.
-func TestFinKRQuickRuleUnaffectedByUS(t *testing.T) {
-	in := finBase()
-	in.IndustryCode, in.Peers = "64110", finPeers(5, "64190", "100", "100")
-	fy := finFY(&in)
-	fy.CurrentAssets, fy.CurrentLiabilities, fy.Inventories = nil, nil, valS("0")
-	r, err := FinEvaluate(in)
-	if c := finCheckOf(t, r, FinCheckQuickRatio); err != nil || c.Status != FinStatusHold || r.SIC != "" {
-		t.Fatalf("KR K with inventory = %+v sic %q %v", c, r.SIC, err)
-	}
-	fy.Inventories = nil
-	r, err = FinEvaluate(in)
-	if c := finCheckOf(t, r, FinCheckQuickRatio); err != nil || c.Status != FinStatusNotApplicable {
-		t.Fatalf("KR K all absent = %+v %v", c, err)
-	}
-}
-
-func TestFinMarketGuards(t *testing.T) {
-	bad := []func(*FinInput){
-		func(in *FinInput) { in.Market = "JP" },
-		func(in *FinInput) { in.Market, in.SIC = MarketUS, "3571" }, // KSIC 업종 코드가 남아 있음
-		func(in *FinInput) { in.SIC = "3571" },
-		func(in *FinInput) { in.Market, in.SIC = MarketKR, "6021" },
-	}
-	for i, f := range bad {
-		in := finBase()
-		f(&in)
-		if _, err := FinEvaluate(in); err == nil {
-			t.Errorf("case %d accepted: market %q industry %q sic %q", i, in.Market, in.IndustryCode, in.SIC)
-		}
-	}
-}
-
-// AAPL 실표본 그대로 필터에: 자본잠식 통과(자본총계 값), 당좌비율 = (유동자산 − 재고) ÷ 유동부채.
-func TestFinUSFromAAPLSample(t *testing.T) {
-	ef := usParse(t, discFixture(t, usFixture))
-	subs, err := parseEdgarSubmissions(discFixture(t, "edgar-02-submissions-aapl-excerpt.json"), aaplCIK)
-	if err != nil {
-		t.Fatal(err)
-	}
-	in := FinInput{Symbol: "AAPL", AsOf: "2026-12-07", Market: MarketUS, SIC: subs.SIC, LatestFiscalYear: 2026, LatestQuarter: 4, ConvertibleBondChecked: true}
-	for _, r := range ef.Reports {
-		in.Reports = append(in.Reports, r.Report)
-	}
-	r, err := FinEvaluate(in)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if c := finCheckOf(t, r, FinCheckCapitalImpairment); c.Status != FinStatusPass || c.Value != "112093000000" {
-		t.Fatalf("capital = %+v", c)
-	}
-	want, _ := new(big.Rat).SetString("159316000000/169915000000") // (173857000000 − 14541000000) ÷ 169915000000
-	if c := finCheckOf(t, r, FinCheckQuickRatio); c.Status != FinStatusPass || c.Value != want.RatString() {
-		t.Fatalf("quick = %+v want %s", c, want.RatString())
-	}
-	if r.SIC != "3571" || r.NotApplicable != nil {
-		t.Fatalf("sic %q not applicable %v", r.SIC, r.NotApplicable)
 	}
 }
 
