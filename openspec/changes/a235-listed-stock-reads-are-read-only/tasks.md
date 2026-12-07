@@ -40,4 +40,4 @@
 - [ ] 5.1 커밋 · push → origin/main merge → 완료 게이트(로컬) → archive → Story 경로 · PM sync(Opus). main `--no-ff` 병합은 Manager.
       CI(넷째 답 3번 — 원문 「포함하되 조건부 — 그 저장소에 실제 도는 워크플로가 있을 때만. 없으면 로컬 게이트로 닫고 "CI 없음"을 review.md에 명시」):
       `ci.yml` 은 main push · pull_request 에서 돈다(2026-12-07 08:32 실측) → main 병합 push 뒤 그 run 의 결론을 `review.md` 에 적는다.
-- [ ] 5.2 a233 에 알림: `design.md` 58 행 정정(목록은 `stocks/all`, 발행주식수는 `stocks`), `officialReader` · 화이트리스트에 두 메서드 추가.
+- [x] 5.2 a233 에 알림: `design.md` 58 행 정정(목록은 `stocks/all`, 발행주식수는 `stocks`), `officialReader` · 화이트리스트에 두 메서드 추가.
