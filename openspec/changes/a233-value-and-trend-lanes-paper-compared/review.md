@@ -846,3 +846,18 @@ Manager 가 아래 「대조」 칸의 항목을 코드에서 직접 다시 읽�
   `internal/official` 의 a235 시험 ok. `internal/ cmd/ go.mod go.sum` 의 origin/main 대비 diff 0.
 - design D12 추가(`b9c30cd8a`). W1 을 Opus 구현 에이전트에 위임(브랜치 `feat/a233-w1-run-base`).
 - 미실행: 전체 시험 · `make gate` · `make lint`(비례 원칙 — 요청 없음).
+
+## 23. S1 — OpenDART 감사의견 표본 3회 · 해석기(D10 67) — Manager 확인(2026-12-07, 커밋 `00ecb6670` → 병합 `4bb8fee5d`)
+
+- 호출: OpenDART 3회(dart-13 삼성전자 2025 사업 · dart-14 태영건설 2023 사업 · dart-15 삼성전자 2026 반기), 전부 HTTP 200 · status 000, 재시도 0, 누계 16/16.
+  기록: `analysis/measurements/audit-opinion-samples-2026-12-07.txt`. 엔드포인트는 호출 전 공개 개발가이드로 확인(`/api/accnutAdtorNmNdAdtOpinion.json`).
+- **비적정 의견의 실모양은 표본에 나오지 않았다.** 관측한 의견 문자열은 「적정의견」 · 「적정」 둘뿐. 태영건설 2023 도 당기 「적정」(받은 것은 2024-09-27 접수본,
+  강조사항 「상장폐지사유발생 · 공동관리절차 개시 · 재무제표 재작성 · 회계정책의 변경」). API 가 최초 접수본과 정정본 중 무엇을 주는지는 이 1회로 확인하지 못했다.
+  반기보고서는 당기 행에 `adt_opinion` 키 자체가 없다 — 당기 의견은 사업보고서에서만 읽힌다.
+- 해석기(`opendart_audit.go`)는 그 두 문자열만 「적정」으로 인정하고 그 밖(모르는 문자열 · 빈 값 · 키 없음 · 행 없음 · 당기 행 없음)은 사유를 단 「확인 불가」다.
+  「부적정」 판정은 없다(한정 · 부적정 · 의견거절의 실제 표기를 모름 — 파생 fixture 로만 시험).
+- **판정 편입 0**(사람 지시 「판정 편입은 표본 확인 다음에」): 논리 손절 · 재무 필터 · `CandidateB` 어디에도 연결하지 않았다. 리포트 「감사의견 미반영」 표기를 유지한다(W3 에서 문구 추가).
+  편입하려면: 비적정 실응답 표본(새 승인) + 「확인 불가」의 처리 · 볼 보고서에 대한 사람 결정.
+- Manager 확인: 커밋된 16 파일(gz 3 해제 포함 19 뷰)에서 OpenDART 키 · EDGAR 연락처 0건(양성 대조군 통과) · `crtfc_key=` 0건 · 커밋 메시지 0건.
+  `go vet` rc 0 · 도구 패키지 PASS 282 · FAIL 0(Manager 재실행). `internal/ cmd/ go.mod go.sum` 변경 0. 구현자 손 변이 13 중 CAUGHT 12 · BUILD-FAIL 1(다른 모양으로 다시 재서 CAUGHT).
+  Manager 독립 변이 · gstack 리뷰: `not-applicable`(판정에 닿지 않는 해석기 · 간단한 로트 — 편입 로트에서 수행).
