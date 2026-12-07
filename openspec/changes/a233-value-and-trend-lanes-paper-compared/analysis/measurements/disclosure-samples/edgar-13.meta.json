@@ -1,0 +1,64 @@
+{
+ "body_bytes": 176050,
+ "body_sha256": "1c8330e6d37ae65d8d488fe042586bf85cb4c42bf36c5414f5a872e2c79645a6",
+ "content_encoding": "gzip",
+ "dart_message": null,
+ "dart_status": null,
+ "elapsed_ms": 502,
+ "endpoint": "frames CommonStockDividendsPerShareDeclared/USD-per-shares/CY2025",
+ "error_kind": null,
+ "group": "edgar",
+ "headers": [
+  [
+   "x-amzn-RequestId",
+   "88ff816e-da00-4ab4-aec1-3992fd228459"
+  ],
+  [
+   "x-amz-apigw-id",
+   "H_kaJEbvIAMESjw="
+  ],
+  [
+   "X-Amzn-Trace-Id",
+   "Root=1-6b161aa6-8983b459c2f8ba03d7279c7d"
+  ],
+  [
+   "Content-Type",
+   "application/json"
+  ],
+  [
+   "Vary",
+   "Accept-Encoding"
+  ],
+  [
+   "Content-Encoding",
+   "gzip"
+  ],
+  [
+   "Content-Length",
+   "33404"
+  ],
+  [
+   "Date",
+   "Mon, 07 Dec 2026 02:32:07 GMT"
+  ],
+  [
+   "Connection",
+   "close"
+  ],
+  [
+   "Strict-Transport-Security",
+   "max-age=31536000 ; preload"
+  ]
+ ],
+ "host": "data.sec.gov",
+ "http_status": 200,
+ "id": "edgar-13",
+ "params": {},
+ "path": "/api/xbrl/frames/us-gaap/CommonStockDividendsPerShareDeclared/USD-per-shares/CY2025.json",
+ "received_utc": "2026-12-07T02:32:06.641094Z",
+ "stored": {
+  "file": "edgar-13.body.gz",
+  "form": "raw-gz"
+ },
+ "wire_bytes": 33404
+}

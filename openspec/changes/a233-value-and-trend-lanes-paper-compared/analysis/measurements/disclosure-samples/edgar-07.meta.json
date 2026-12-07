@@ -1,0 +1,68 @@
+{
+ "body_bytes": 833589,
+ "body_sha256": "1fd4276d5dcd8272883360f617c2f9d0c0d384155225296e01ab55f5fa73fdea",
+ "content_encoding": "gzip",
+ "dart_message": null,
+ "dart_status": null,
+ "elapsed_ms": 340,
+ "endpoint": "frames Assets/USD/CY2025Q4I",
+ "error_kind": null,
+ "group": "edgar",
+ "headers": [
+  [
+   "x-amzn-RequestId",
+   "d677acfd-d4d3-4a23-b810-aafbdfb7d912"
+  ],
+  [
+   "x-amz-apigw-id",
+   "H_kYqE7xoAMEPhg="
+  ],
+  [
+   "X-Amzn-Trace-Id",
+   "Root=1-6b161a9d-18e4c35869daf3b9d7e1a022"
+  ],
+  [
+   "Content-Type",
+   "application/json"
+  ],
+  [
+   "Vary",
+   "Accept-Encoding"
+  ],
+  [
+   "Content-Encoding",
+   "gzip"
+  ],
+  [
+   "Date",
+   "Mon, 07 Dec 2026 02:31:57 GMT"
+  ],
+  [
+   "Transfer-Encoding",
+   "chunked"
+  ],
+  [
+   "Connection",
+   "close"
+  ],
+  [
+   "Connection",
+   "Transfer-Encoding"
+  ],
+  [
+   "Strict-Transport-Security",
+   "max-age=31536000 ; preload"
+  ]
+ ],
+ "host": "data.sec.gov",
+ "http_status": 200,
+ "id": "edgar-07",
+ "params": {},
+ "path": "/api/xbrl/frames/us-gaap/Assets/USD/CY2025Q4I.json",
+ "received_utc": "2026-12-07T02:31:57.151300Z",
+ "stored": {
+  "file": "edgar-07.body.gz",
+  "form": "raw-gz"
+ },
+ "wire_bytes": 183022
+}

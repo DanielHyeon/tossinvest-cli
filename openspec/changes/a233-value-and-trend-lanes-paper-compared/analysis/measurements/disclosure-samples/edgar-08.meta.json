@@ -1,0 +1,68 @@
+{
+ "body_bytes": 779244,
+ "body_sha256": "b9ce905d4cd7e37a2bd7b1e9aaef1ba14eadaa7a827725779a5a327bd3d7e761",
+ "content_encoding": "gzip",
+ "dart_message": null,
+ "dart_status": null,
+ "elapsed_ms": 337,
+ "endpoint": "frames StockholdersEquity/USD/CY2025Q4I",
+ "error_kind": null,
+ "group": "edgar",
+ "headers": [
+  [
+   "x-amzn-RequestId",
+   "4cf75d9b-afc5-40fc-8740-5ad62acb754d"
+  ],
+  [
+   "x-amz-apigw-id",
+   "H_kY5HRCIAMEBIQ="
+  ],
+  [
+   "X-Amzn-Trace-Id",
+   "Root=1-6b161a9e-f7b1820bae5173cb6b2829a8"
+  ],
+  [
+   "Content-Type",
+   "application/json"
+  ],
+  [
+   "Vary",
+   "Accept-Encoding"
+  ],
+  [
+   "Content-Encoding",
+   "gzip"
+  ],
+  [
+   "Date",
+   "Mon, 07 Dec 2026 02:31:59 GMT"
+  ],
+  [
+   "Transfer-Encoding",
+   "chunked"
+  ],
+  [
+   "Connection",
+   "close"
+  ],
+  [
+   "Connection",
+   "Transfer-Encoding"
+  ],
+  [
+   "Strict-Transport-Security",
+   "max-age=31536000 ; preload"
+  ]
+ ],
+ "host": "data.sec.gov",
+ "http_status": 200,
+ "id": "edgar-08",
+ "params": {},
+ "path": "/api/xbrl/frames/us-gaap/StockholdersEquity/USD/CY2025Q4I.json",
+ "received_utc": "2026-12-07T02:31:58.696001Z",
+ "stored": {
+  "file": "edgar-08.body.gz",
+  "form": "raw-gz"
+ },
+ "wire_bytes": 170670
+}
