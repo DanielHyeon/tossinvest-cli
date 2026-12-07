@@ -90,8 +90,9 @@ func TestDiscSecretsNeverLeakOnAnyPath(t *testing.T) {
 		{"dart_fnltt_echo", map[string]discFakeRoute{dartHost + "/api/fnlttSinglAcntAll.json": {body: dartSynthAcnt(t, map[string]string{"sj_div": "BS", "account_id": "ifrs-full_Liabilities", "thstrm_amount": fakeDartKey})}}, func(c *discClient) (any, error) {
 			return c.dartFinancials(ctx, "00126380", 2025, dartReprtFY, testObservedAt)
 		}},
-		{"dart_unmeasured", nil, func(c *discClient) (any, error) {
-			return c.dartFinancials(ctx, "00126380", 2026, dartReprtH1, testObservedAt)
+		// 1분기 · 반기는 D10 41 로 요청 가능해짐 — 확인 불가 경로는 표본 밖 통화(USD)로 탐.
+		{"dart_unmeasured", map[string]discFakeRoute{dartHost + "/api/fnlttSinglAcntAll.json": {body: dartSynthAcnt(t, map[string]string{"sj_div": "BS", "account_id": "ifrs-full_Liabilities", "thstrm_amount": "1", "currency": "USD"})}}, func(c *discClient) (any, error) {
+			return c.dartFinancials(ctx, "00126380", 2025, dartReprtFY, testObservedAt)
 		}},
 		{"dart_dps_echo", map[string]discFakeRoute{dartHost + "/api/alotMatter.json": {body: []byte(`{"status":"000","list":[{"rcept_no":"20260310002820","corp_code":"00126380","se":"주당 현금배당금(원)","stock_knd":"보통주","thstrm":"` + fakeDartKey + `","stlm_dt":"2025-12-31"}]}`)}}, func(c *discClient) (any, error) {
 			return c.dartDPS(ctx, "00126380", 2025, testObservedAt)

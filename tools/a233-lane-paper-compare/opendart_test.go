@@ -269,26 +269,32 @@ func TestDartFinancialsRowsMustMatchRequest(t *testing.T) {
 	}
 }
 
-// 반기(11012) · 1분기(11013) 보고서 모양은 표본에 없음 → 요청 전에 unmeasured_shape(호출 0).
-func TestDartFinancialsUnmeasuredReportsRefusedBeforeRequest(t *testing.T) {
-	f := newDiscFake(t)
-	c := newTestDiscClient(t, f, 5, 5)
-	for _, code := range []string{"11012", "11013"} {
-		_, err := c.dartFinancials(context.Background(), "00126380", 2026, code, testObservedAt)
-		if r := discReason(t, err); r != discReasonUnmeasured {
-			t.Errorf("%s: reason %s", code, r)
+// 요청 가능한 보고서 코드 집합 = 11011 · 11013 · 11012 · 11014(리터럴), 그 밖은 요청 전에 거절(호출 0).
+// 계약 변경 사유: 옛 계약 「11012 · 11013 요청 0」(이름 …UnmeasuredReportsRefusedBeforeRequest)은 표본이 없어서였고, 사람 결정 D10 41 로 표본 4회를 받아 넓힘.
+func TestDartFinancialsReportCodeSetBeforeRequest(t *testing.T) {
+	for _, code := range []string{"11011", "11013", "11012", "11014"} {
+		f := newDiscFake(t)
+		c := newTestDiscClient(t, f, 5, 5)
+		c.dartFinancials(context.Background(), "00126380", 2026, code, testObservedAt) // 응답은 404 — 요청이 나갔는지만 봄
+		if q := f.requests(); len(q) != 1 || q[0].Query.Get("reprt_code") != code || q[0].Query.Get("fs_div") != "CFS" {
+			t.Errorf("%s: requests %+v, want one with reprt_code %s", code, q, code)
 		}
 	}
-	if _, err := c.dartFinancials(context.Background(), "00126380", 2026, "99999", testObservedAt); err == nil {
-		t.Error("unknown report code accepted")
+	f := newDiscFake(t)
+	c := newTestDiscClient(t, f, 5, 5)
+	for _, code := range []string{"99999", "11015", "11010", "", "1101"} {
+		if _, err := c.dartFinancials(context.Background(), "00126380", 2026, code, testObservedAt); err == nil {
+			t.Errorf("report code %q accepted", code)
+		}
 	}
 	if n := len(f.requests()); n != 0 {
 		t.Fatalf("requests = %d, want 0", n)
 	}
 }
 
-// 기존 계산 입력에 그대로 들어감 — 그리고 표본으로 가능한 조합(사업보고서 + 3분기보고서)만으로는 기존 TTM 이 반기 · 1분기 누적을
-// 요구해 HOLD(입력 결측)가 됨을 고정함(반기 · 1분기 모양 미측정 — 보고 대상).
+// 기존 계산 입력에 그대로 들어감 — 표본 조합(2025 사업 + 2026 1분기 · 반기 · 3분기)으로 2026 Q1 · H1 결측은 사라지고,
+// TTM(2026 Q3 끝)의 4분기'25 = FY2025 − 2025 3분기 누적에 필요한 2025/Q3 만 남아 HOLD 임을 고정함.
+// 2026 11014 의 전기 비교 칸(frmtrm_add_amount)으로 채우지 않음(재작성 수치 · 접수번호 귀속 — 사람 결정 대상).
 func TestDartFinancialsFeedExistingValuation(t *testing.T) {
 	fy, err := parseDartFinancials(discFixture(t, "dart-03-fnltt-samsung-2025-11011.json"), "00126380", 2025, dartReprtFY, testObservedAt)
 	if err != nil {
@@ -298,6 +304,8 @@ func TestDartFinancialsFeedExistingValuation(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	q1 := dartParseFixture(t, "dart-09-fnltt-samsung-2026-11013.json", dartSamsungCorp, 2026, dartReprtQ1)
+	h1 := dartParseFixture(t, "dart-10-fnltt-samsung-2026-11012.json", dartSamsungCorp, 2026, dartReprtH1)
 	d, err := parseDartDPS(discFixture(t, "dart-06-alot-samsung-2025.json"), "00126380", testObservedAt)
 	if err != nil || d.DPS == nil {
 		t.Fatal(d, err)
@@ -307,12 +315,12 @@ func TestDartFinancialsFeedExistingValuation(t *testing.T) {
 		t.Fatal(err)
 	}
 	shares := dartValShares(sh, testObservedAt) // D10 43: 유통주식수
-	recs, err := ValEvaluate(ValInput{Symbol: "005930", LatestFiscalYear: 2026, LatestQuarter: 3, Reports: []ValReport{fy.Report, q3.Report},
+	recs, err := ValEvaluate(ValInput{Symbol: "005930", LatestFiscalYear: 2026, LatestQuarter: 3, Reports: []ValReport{fy.Report, q1.Report, h1.Report, q3.Report},
 		Shares: shares.Shares, DPS: d.DPS, ObservedPrice: "100000"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if recs[0].Status != ValStatusHold || !slices.Contains(recs[0].Missing, "2026/H1 net_income_owners") || !slices.Contains(recs[0].Missing, "2026/Q1 net_income_owners") {
+	if recs[0].Status != ValStatusHold || !slices.Equal(recs[0].Missing, []string{"2025/Q3 net_income_owners"}) {
 		t.Fatalf("precise = %+v", recs[0])
 	}
 	if recs[0].BPS.Value == "" { // BPS 는 3분기말 지배주주 자본 ÷ 주식수로 계산됨

@@ -36,3 +36,13 @@
   us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax USD 26/120
   us-gaap:StockholdersEquity USD 44/268
 - edgar-03-companyfacts-aapl-excerpt.json: 49819 B sha256=e78adc1836e22790
+
+## 추가(2026-12-07, B1 — dart-09~12 1분기 · 반기, 원문 그대로 복사 · meta body_sha256 대조. 생성기 목록에도 넣음 — 생성기 전체 재실행은 corpCode 원문 캐시가 필요해 이번엔 안 돌림)
+- dart-09-fnltt-samsung-2026-11013.json: 96626 B sha256=c4a7317c629e94f9
+  원문 그대로(dart-09.body.gz) · meta body_sha256 일치
+- dart-10-fnltt-samsung-2026-11012.json: 102781 B sha256=f162ac63d40d403e
+  원문 그대로(dart-10.body.gz) · meta body_sha256 일치
+- dart-11-fnltt-kb-2026-11013.json: 155320 B sha256=d9423968189fca08
+  원문 그대로(dart-11.body.gz) · meta body_sha256 일치
+- dart-12-fnltt-kb-2026-11012.json: 164441 B sha256=4ae8b444663c3b7a
+  원문 그대로(dart-12.body.gz) · meta body_sha256 일치

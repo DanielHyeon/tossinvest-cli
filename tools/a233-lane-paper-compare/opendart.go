@@ -2,7 +2,7 @@ package main
 
 // opendart.go 는 OpenDART 응답 해석기와 가져오기임(design D2 · D3 · D6, tasks 3.10 의 OpenDART 부분).
 // 근거 모양은 표본 실측(2026-12-07, analysis/measurements/disclosure-samples-2026-12-07.md · testdata/disclosure/dart-*)뿐임.
-// 표본에 없는 모양(반기 · 1분기 보고서, 표기 밖 숫자, 처음 보는 필드 값)은 추측으로 풀지 않고 오류(확인 불가)로 둠.
+// 표본에 없는 모양(표기 밖 숫자, 처음 보는 필드 값)은 추측으로 풀지 않고 오류(확인 불가)로 둠.
 // 오류 문구에는 필드 이름 · 행 번호만 싣고 본문 값은 싣지 않음.
 
 import (
@@ -22,11 +22,11 @@ import (
 	"time"
 )
 
-// 정기보고서 코드. 표본에 있는 모양은 사업보고서(11011)와 3분기보고서(11014)뿐임.
+// 정기보고서 코드. 네 모양 모두 표본 실측(11011 · 11014 는 첫 표본, 11013 · 11012 는 D10 41 표본 dart-09~12).
 const (
 	dartReprtFY = "11011"
-	dartReprtH1 = "11012" // 반기 — 표본에 없음
-	dartReprtQ1 = "11013" // 1분기 — 표본에 없음
+	dartReprtH1 = "11012" // 반기
+	dartReprtQ1 = "11013" // 1분기
 	dartReprtQ3 = "11014"
 )
 
@@ -210,13 +210,14 @@ type dartAcntRow struct {
 	AccountID string  `json:"account_id"`
 	Currency  string  `json:"currency"`
 	Thstrm    *string `json:"thstrm_amount"`
-	ThstrmAdd *string `json:"thstrm_add_amount"` // 분기 · 반기 보고서 손익의 누적(표본 11014)
+	ThstrmAdd *string `json:"thstrm_add_amount"` // 분기 · 반기 보고서 손익의 누적(표본 11013 · 11012 · 11014)
 }
 
-// dartAmount 는 행 하나의 쓸 금액을 고름. 사업보고서는 thstrm_amount, 3분기보고서 손익은 누적 thstrm_add_amount
-// (thstrm_amount 는 3분기 단독), 재무상태표는 기말 thstrm_amount.
+// dartAmount 는 행 하나의 쓸 금액을 고름. 사업보고서는 thstrm_amount, 분기 · 반기 보고서(11013 · 11012 · 11014) 손익은
+// 회계연도 첫날부터의 누적 thstrm_add_amount(thstrm_amount 는 그 분기 3개월 — 표본 삼성 Σ 3개월 = 3분기 누적),
+// 재무상태표는 기말 thstrm_amount.
 func dartAmount(row dartAcntRow, reprt string, flow bool) *string {
-	if reprt == dartReprtQ3 && flow {
+	if reprt != dartReprtFY && flow {
 		return row.ThstrmAdd
 	}
 	return row.Thstrm
@@ -225,7 +226,7 @@ func dartAmount(row dartAcntRow, reprt string, flow bool) *string {
 // parseDartFinancials 는 fnlttSinglAcntAll 응답 하나를 ValReport 로 풂. 행은 모두 요청한 회사 · 연도 · 보고서여야 하고
 // 접수번호 · 통화(KRW)가 서로 같아야 함. 값은 sj_div 로 먼저 거른 뒤 account_id 로 찾음(자본변동표 SCE 는 같은 ID 를 반복함).
 func parseDartFinancials(body []byte, corp string, year int, reprt, observedAt string) (DiscReport, error) {
-	kind := map[string]string{dartReprtFY: ValKindFY, dartReprtQ3: ValKindQ3}[reprt]
+	kind := map[string]string{dartReprtFY: ValKindFY, dartReprtQ1: ValKindQ1, dartReprtH1: ValKindH1, dartReprtQ3: ValKindQ3}[reprt]
 	if kind == "" {
 		return DiscReport{}, fmt.Errorf("fnltt: report code %w", errUnmeasured)
 	}
@@ -321,13 +322,11 @@ func parseDartFinancials(body []byte, corp string, year int, reprt, observedAt s
 	return out, nil
 }
 
-// dartFinancials 는 연결재무제표(fs_div=CFS — 표본과 같음)를 읽음. 반기 · 1분기 보고서는 표본에 없어 요청 전에 거절함.
+// dartFinancials 는 연결재무제표(fs_div=CFS — 표본과 같음)를 읽음. 보고서 코드는 네 정기보고서만, 그 밖은 요청 전에 거절함.
 func (c *discClient) dartFinancials(ctx context.Context, corp string, year int, reprt, observedAt string) (DiscReport, error) {
 	const path = "/api/fnlttSinglAcntAll.json"
 	switch reprt {
-	case dartReprtFY, dartReprtQ3:
-	case dartReprtH1, dartReprtQ1:
-		return DiscReport{}, discFail(&c.dart, dartHost+path, discReasonUnmeasured, "report code "+reprt)
+	case dartReprtFY, dartReprtQ1, dartReprtH1, dartReprtQ3:
 	default:
 		return DiscReport{}, fmt.Errorf("a233: opendart report code %q unknown", reprt)
 	}

@@ -81,6 +81,10 @@ def main():
         ("dart-06.body.gz", "dart-06-alot-samsung-2025.json"),
         ("dart-07.body.gz", "dart-07-stocktotqy-samsung-2025.json"),
         ("dart-08.body.gz", "dart-08-list-b-page1.json"),
+        ("dart-09.body.gz", "dart-09-fnltt-samsung-2026-11013.json"),
+        ("dart-10.body.gz", "dart-10-fnltt-samsung-2026-11012.json"),
+        ("dart-11.body.gz", "dart-11-fnltt-kb-2026-11013.json"),
+        ("dart-12.body.gz", "dart-12-fnltt-kb-2026-11012.json"),
         ("edgar-04.body.gz", "edgar-04-form4-aapl.xml"),
         ("edgar-06.body.gz", "edgar-06-form4-jpm.xml"),
     ]:
