@@ -33,7 +33,8 @@
 
 - `openspec/` 아래 하네스 시험(archive · 진행 중 change 의 `analysis/`)을 게이트에 넣기 — 증거 재현용이고 착지 커밋에서 돈다.
 - 시험 내용 수정, Python 판본 행렬, `go test` 쪽 변경.
-- archive 하네스의 고정 경로(a232 `flm.py` BASE 등) — 별도 결정(이 change 밖).
+- archive 하네스의 고정 경로(a232 `flm.py` BASE 등)를 고치는 것 — 사용자 결정(2026-12-08, 셋 중 1번): **archive 는 고치지 않는다.**
+  대신 `docs/WORKFLOW.md` 에 「archive 하네스는 착지 커밋에서 다시 돌린다 · 새 하네스는 경로를 자기 파일 위치에서 유도한다」 를 적는다(tasks 3.6, 강제 검사 없음).
 
 ## Impact
 

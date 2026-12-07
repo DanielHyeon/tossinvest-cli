@@ -31,6 +31,10 @@
 - [x] 3.4 외부 리뷰 1회(2026-12-07 규칙 「archive · main 병합 전 1회 필수」): a235 5.0 과 같은 방식 — `codex exec -s read-only … </dev/null`, 입력은 `origin/main..HEAD` diff + change 문서.
   프롬프트 · 출력 전문을 `analysis/review/` 에, 발견별 처분을 `review.md` 에. 수리가 있으면 RED → GREEN.
   — Codex rc 0(`15b32ee25`, 대상 HEAD `3c9f844c5`): P0 0 · P1 4 · P2 3. 수리 2(#6 · #7 → `0d4634b83`, RED 변이 ⑦ ⑧ SURVIVED → 구현자 8/8 · Manager 7/7 CAUGHT) · 기각 3(#1 · #3 · #5) · Manager 결정 2(#2 실행기 · #4 D1 문구). 실행기 diff 0.
+- [x] 3.5 Manager 재검증 · 외부 리뷰 잔여 처분(2026-12-08 04:5x KST, HEAD `9454bd81c`): 실행기 시험 11 OK · Manager 하네스 7/7 · 구현자 하네스 8/8 CAUGHT(직접 재실행, 원본 sha 불변).
+  외부 리뷰 #2(지운 추적 파일이 조용히 빠짐) = 넣지 않음 · 알려진 한계로 design D1 에 기록, #4 = design D1 문구 정정. 처분 근거는 `review.md` 「Manager 재검증」.
+- [x] 3.6 사용자 결정(2026-12-08, a232 `flm.py` 고정 경로 — 셋 중 1번 「archive 는 고치지 않음」): `docs/WORKFLOW.md` 에 「증거 하네스의 경로 — archive 뒤」 절
+  (archive 하네스는 착지 커밋에서 다시 돌림 · 새 하네스는 경로를 자기 파일 위치에서 유도). 문서만 · 강제 검사 없음. archive 안 파일 편집 0.
 
 ## 4. 종결
 
