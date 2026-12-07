@@ -85,7 +85,7 @@ type EdgarSubmissions struct {
 	Filings     []EdgarFiling `json:"filings"`
 	CoveredFrom string        `json:"covered_from,omitempty"`
 	OlderFiles  int           `json:"older_files"`
-	SIC         string        `json:"sic,omitempty"` // 숫자 4자리일 때만, 아니면 ""(없음 — fail-closed)
+	SIC         string        `json:"sic,omitempty"` // 숫자 4자리일 때만, 아니면 ""(없음). 쓰임은 레인 A 의 업종 2자리(Sector — 배선 로트)뿐, 재무 필터는 읽지 않음(US 분기 없음 — 사람 결정 2026-12-07)
 }
 
 func parseEdgarSubmissions(body []byte, cik int) (EdgarSubmissions, error) {
@@ -124,7 +124,7 @@ func parseEdgarSubmissions(body []byte, cik int) (EdgarSubmissions, error) {
 		}
 	}
 	out := EdgarSubmissions{OlderFiles: len(d.Filings.Files)}
-	// SIC 가 없거나 · 문자열이 아니거나 · 숫자 4자리가 아니면 ""(없음) — 해석 실패로 올리지 않음(SIC 하나로 Form 4 · 8-K 까지 잃지 않게, D10 54)
+	// SIC 가 없거나 · 문자열이 아니거나 · 숫자 4자리가 아니면 ""(없음) — 해석 실패로 올리지 않음(SIC 하나로 Form 4 · 8-K 까지 잃지 않게)
 	if s := ""; json.Unmarshal(d.Sic, &s) == nil && edgarSICShape.MatchString(s) {
 		out.SIC = s
 	}
@@ -331,6 +331,7 @@ const (
 // US 개념 표(us-gaap, 단위 USD). 지배주주 순이익 = NetIncomeLoss, 지배주주 자본 = StockholdersEquity.
 // 자본총계 · 유동자산 · 유동부채는 사람 확정 매핑(D10 53). concepts 는 우선순위 순 — 앞 개념이 그 접수번호 · 기말에 사실이 없을 때만 다음을 봄.
 // 재고는 접두 규칙(D10 55)이라 표 밖(edgarInventory), 납입자본은 US 에서 쓰지 않음(D10 47 — not_used_us).
+// 유동자산 · 유동부채 · 재고는 기록만, 판정에 안 씀 — 레인 A 채점은 읽지 않고 그것을 읽는 레인 B 재무 필터는 KR 전용임(사람 결정 2026-12-07).
 var edgarConcepts = []struct {
 	field    string
 	concepts []string
@@ -448,6 +449,7 @@ func edgarPickOrdered(byConcept map[string][]edgarRawFact, concepts []string, ac
 // 회사 companyfacts 전체에 Inventory 접두 개념이 하나도 없으면 0(근거 no_inventory_concept), InventoryNet 없이 세부 개념만 있으면
 // inventory_detail_only, InventoryNet 개념은 있는데 그 기말 사실이 없으면 그 사유(결측 — 0 으로 채우지 않음).
 // 회사 전체에서 봄(접수번호 하나보다 넓어 0 을 덜 만듦 — Manager 해석).
+// 기록만, 판정에 안 씀 — 재고를 읽는 레인 B 재무 필터는 KR 전용임(사람 결정 2026-12-07).
 func edgarInventory(facts []edgarRawFact, hasNet, hasPrefix bool, accn string, a edgarAccn) (v, basis, reason string) {
 	v, reason = edgarPick(facts, accn, a, false)
 	switch {

@@ -372,8 +372,16 @@ func TestEdgarFactsFeedExistingScore(t *testing.T) {
 	if byItem[2].Status != ScoreStatusScored || byItem[3].Status != ScoreStatusScored {
 		t.Fatalf("items 2/3 = %+v %+v", byItem[2], byItem[3])
 	}
-	if byItem[4].Status != ScoreStatusScored || byItem[4].Values["debt_ratio"] != "292455/112093" {
-		t.Fatalf("item 4 = %+v", byItem[4])
+	// 항목 4: 부채총계 ÷ 자본총계 = 292455/112093(≈ 261%, 2 × 112093 = 224186 < 292455) → 200% 초과라 0점. 재무 필터 · KSIC 를 거치지 않는 US 채점 경로임.
+	if it := byItem[4]; it.Status != ScoreStatusScored || it.Values["debt_ratio"] != "292455/112093" || it.Points == nil || *it.Points != 0 {
+		t.Fatalf("item 4 = %+v", it)
+	}
+	// 항목 6: 표본 DPS 1.06(Declared, reported) ÷ 관측가 280 = 106/28000 = 53/14000(≈ 0.38%) → 0 초과 2% 미만이라 1점.
+	if ef.DPS == nil || ef.DPS.Value != "1.06" || ef.DPSBasis != DPSBasisReported {
+		t.Fatalf("dps = %+v basis %q", ef.DPS, ef.DPSBasis)
+	}
+	if it := byItem[6]; it.Status != ScoreStatusScored || it.Values["dividend_yield"] != "53/14000" || it.Points == nil || *it.Points != 1 {
+		t.Fatalf("item 6 = %+v", it)
 	}
 }
 
