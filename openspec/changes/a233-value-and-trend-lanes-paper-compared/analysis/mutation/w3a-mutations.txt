@@ -1,0 +1,54 @@
+# a233 W3a 자기 변이 요약(tasks 3.16 (b) · (c), design D10 65 · D10 70)
+# 하네스: analysis/harness/w3a_mutation/mutate.py(W2c 구현자 하네스의 틀 — 사본 tools/a233-w3a-mut-<pid>/, 무변이 대조군 전후 GREEN, 앵커 1곳, 원본 sha 전후 대조, 끝나면 사본 삭제)
+# 실행: python3 -I analysis/harness/w3a_mutation/mutate.py <저장소 루트> [변이 id ...] [--dry]
+# 원문: w3a-mutations-pass1.txt(O01~F13 31개, Manager 처분 A2 수리 전 트리, 원본 sha 5659f4a6… 전후 같음)
+#       w3a-mutations-pass2.txt(F01~F15 15개, A2 수리 뒤 트리 = 커밋 트리, 원본 sha 53a09a01… 전후 같음)
+# 두 판 모두 CONTROL · CONTROL-END 무변이 GREEN(SURVIVED []), 끝난 뒤 tools/a233-w3a-mut-* 남은 것 0, 한 번에 한 판.
+# 재실행 범위: A2 수리는 finfilter.go 의 업종 평균 switch 에 갈래 하나를 더함 — 그 switch · finIndustryAverage 를 겨누는 F01~F13 을 다시 돌리고
+#   새 F14 · F15 를 더함. O · G · S · H(laneb.go · state.go)는 수리가 닿지 않아 pass1 결과를 씀.
+
+## 합계(마지막 판 기준)
+- 변이 33 = CAUGHT 32 · SURVIVED 1(O07 — 동등 변이, 아래)
+- pass1: CAUGHT 30 · SURVIVED 1 / pass2: CAUGHT 15 · SURVIVED 0
+
+## 표(id · 무엇 · 결과 · 잡은 시험의 대표)
+O01 순서를 되돌림(공시 사유 먼저)                           CAUGHT  TestLaneBPriceReasonWinsWithoutChangingTrades · TestLaneBPriceReasonKeepsSideFields · TestLaneBPriceScreenEquivalence · TestLaneBHeldPriceFailOrdersUnchanged
+O02 가격 탈락이면 공시 검사를 건너뜀(부가 필드 비움)         CAUGHT  TestLaneBPriceReasonKeepsSideFields
+O03 공시 결측(input_missing)이 가격 사유를 이김             CAUGHT  TestLaneBPriceReasonWinsWithoutChangingTrades · KeepsSideFields · PriceScreenEquivalence
+O04 공시 결측 표지가 가격 사유를 이김                       CAUGHT  TestLaneBPriceReasonWinsWithoutChangingTrades
+O05 차트 조건을 판정에서 뺌                                 CAUGHT  TestLaneBPriceReasonWinsWithoutChangingTrades 외 3
+O06 선판정이 input_missing 을 탈락으로 봄                   CAUGHT  TestLaneBPriceScreenEquivalence
+O07 선판정이 다른 입력(표지 갈래)으로 판정 함수를 부름      SURVIVED  — 동등 변이(아래)
+G01 표지 갈래 삭제                                          CAUGHT  TestLaneBDisclosureGapReason · TestLaneBDisclosureGapChangesOnlyTheReason
+G02 시가총액 nil 에도 표지                                  CAUGHT  TestLaneBDisclosureGapReason
+G03 공시 필드가 다 있어도 표지                              CAUGHT  TestLaneBDisclosureGapReason
+G04~G07 업종 · 상승여력 · 필터 · 논리 손절 nil 을 표지 조건에서 뺌  CAUGHT  TestLaneBDisclosureGapReason(각 nil 행)
+G08 표지 대신 input_missing                                 CAUGHT  TestLaneBDisclosureGapReason · ChangesOnlyTheReason
+S01 레인 B 표지 입력 검사 삭제                              CAUGHT  TestLaneBDisclosureGapInputCheck
+S02 허용 목록 대신 느슨한 판정                              CAUGHT  TestLaneBDisclosureGapInputCheck
+H01 레그가 pass 를 안 봄                                    CAUGHT  TestLaneBHeldPriceFailOrdersUnchanged · TestLaneBLegs
+F01 5개 미만을 보류로(옛 동작)                              CAUGHT  TestFinPeersBelowMinNotApplicable · TestFinBoundaryTable/peers_4
+F02 경계 5 를 적용 불가로                                   CAUGHT  TestFinPeersBelowMinNotApplicable/peers_5 외 다수
+F03 경계 4 를 평균 비교로                                   CAUGHT  TestFinPeersBelowMinNotApplicable/peers_4
+F04 적용 불가에서 빠진 항목 목록을 버림                     CAUGHT  TestFinPeersBelowMinNotApplicable
+F05 적용 불가 사유 바꿈                                     CAUGHT  TestFinPeersBelowMinNotApplicable
+F06 조회 실패 갈래 삭제(남은 기업만으로 평균)               CAUGHT  TestFinPeerQueryFailedHoldsOnlyThatDivision/5_counted_+_1_failed 외
+F07 5개 미만이 실패를 이김                                  CAUGHT  TestFinPeerQueryFailedHoldsOnlyThatDivision/4_counted_+_1_failed
+F08 다른 중분류 실패도 보류                                 CAUGHT  TestFinPeerQueryFailedHoldsOnlyThatDivision/5_counted_+_failed_in_other_division
+F09 업종 모르는 실패 기업을 무시                            CAUGHT  TestFinPeerQueryFailedHoldsOnlyThatDivision/failed_peer_with_unknown_industry
+F10 실패 기업을 조용히 건너뜀                               CAUGHT  TestFinPeerQueryFailedHoldsOnlyThatDivision
+F11 실패 기업 목록을 버림                                   CAUGHT  TestFinPeerQueryFailedHoldsOnlyThatDivision(Missing 단언)
+F12 실패 사유를 input_missing 으로                          CAUGHT  TestFinPeerQueryFailedHoldsOnlyThatDivision(사유 단언)
+F13 실패 표지를 전혀 안 읽음                                CAUGHT  TestFinPeerQueryFailedHoldsOnlyThatDivision
+F14 (A2) 자본총계 ≤ 0 제외 갈래 삭제                        CAUGHT  TestFinPeersBelowMinNotApplicable(표본 4 + 자본총계 0 · 제조 26110 · 도매 46)
+F15 (A2) 경계 0 을 뺌(음수만 제외)                          CAUGHT  TestFinPeersBelowMinNotApplicable
+
+## 생존 처분
+O07 — 동등 변이(시험 추가 안 함). laneBPriceScreen 은 판정 함수를 부르되 공시 입력이 「없음」인 후보로 불러 가격 사유만 남기는데,
+  변이는 공시 입력을 「표지 deferred + 시가총액 있음」으로 바꾸고 비교 대상도 그 표지 문자열로 바꿈. laneBCheck 는 가격 사유가 있으면
+  공시 입력과 무관하게 가격 사유를 돌려주고(D10 70 — O01 · O03 이 이것을 고정), 가격 통과면 각 판은 자기 표지 문자열을 돌려주어 「""」로 바뀜 —
+  두 판의 출력이 모든 입력에서 같음. 근거는 laneBCheck 의 가격 선판정(O01~O05 CAUGHT)이고 이것은 손으로 읽은 추론임(AST 열거 아님).
+
+## A2 수리의 RED 증거
+새 시험 행은 수리 뒤에 썼으므로 별도 RED 파일이 없음 — 대신 F14(갈래 삭제 = 수리 전 동작)가 그 행에 CAUGHT 된 것이 「수리 없으면 실패」의 증거.
+  도매(46)는 절대 상한이 없어 갈래가 없으면 종목 전체가 pass 가 됨(F14 이 그 단언에 걸림).

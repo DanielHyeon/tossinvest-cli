@@ -46,6 +46,9 @@ type CandidateB struct {
 	// LogicStop 은 논리 손절 사유임: nil = 판정 불가(신규 매수·물타기 안 함, 정리도 안 함), "" = 사유 없음,
 	// 그 밖 = 사유 코드(보유 중이면 다음 거래일 시가에 전량 정리, 물타기 금지).
 	LogicStop *string `json:"logic_stop"`
+	// DisclosureGap 은 공시 필드(Sector · Upside · FilterPass · LogicStop)가 비어 있는 까닭의 표지임(사람 결정 D10 71 · 72 — CandidateA.DisclosureGap 과 같은 규칙).
+	// "" = 표지 없음(그 결측은 input_missing), 그 밖 = 허용 목록(disclosureGapReasons)의 신호 사유. 빈 값이면 inputs.json 바이트가 이 필드 전과 같음. 붙이는 자리는 W3b 조립기.
+	DisclosureGap string `json:"disclosure_gap,omitempty"`
 }
 
 // DividendInput 은 배당락일 하나임. PerShare 가 nil 이면 배당 미반영(0 으로 채워 「배당 없음」처럼 보이게 하지 않음).

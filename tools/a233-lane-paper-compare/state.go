@@ -254,6 +254,11 @@ func checkStageInput(in StageInput, m Market, day, stage string) error {
 			return fmt.Errorf("a233: %s %s %s candidate %s disclosure_gap %q not allowed", m, day, stage, c.Symbol, c.DisclosureGap)
 		}
 	}
+	for _, c := range in.Day.CandidatesB { // 레인 B 도 같은 허용 목록(D10 71 · 72)
+		if c.DisclosureGap != "" && !slices.Contains(disclosureGapReasons, c.DisclosureGap) {
+			return fmt.Errorf("a233: %s %s %s lane B candidate %s disclosure_gap %q not allowed", m, day, stage, c.Symbol, c.DisclosureGap)
+		}
+	}
 	return nil
 }
 

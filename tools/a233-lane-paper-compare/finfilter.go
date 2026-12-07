@@ -41,6 +41,7 @@ const (
 	FinReasonConvertibleBond    = "convertible_bond_decision_12m"
 	FinReasonInputMissing       = "input_missing"
 	FinReasonPeersBelowMin      = "industry_peers_below_5"
+	FinReasonPeerQueryFailed    = "industry_peer_query_failed"
 	FinReasonIndustryCodeAbsent = "industry_code_missing"
 	FinReasonCBUnchecked        = "convertible_bond_unchecked"
 	FinReasonNoSectionCap       = "section_without_cap"
@@ -54,6 +55,10 @@ type FinPeer struct {
 	IndustryCode     string  `json:"industry_code"`
 	TotalLiabilities *string `json:"total_liabilities,omitempty"`
 	TotalEquity      *string `json:"total_equity,omitempty"`
+	// QueryFailed 는 이 비교 기업의 조회(기업개황 · 재무)가 실패했다는 표지임(상한 · 걸쇠 · 오류 · 해석 실패 — 사람 결정 D10 65).
+	// 값이 nil 인 「받았는데 값 없음」(세지 않고 skipped)과 다름 — 참이면 그 중분류의 업종 평균 검사는 보류(남은 기업만으로 평균을 내지 않음, D10 65 Manager 해석).
+	// 업종 코드가 비어 있으면(기업개황 조회 실패 등) 어느 중분류인지 몰라 모든 중분류의 업종 평균 검사를 보류함(그 기업이 같은 중분류일 수 있음).
+	QueryFailed bool `json:"query_failed,omitempty"`
 }
 
 // FinFiling 은 전환사채권 발행결정 공시 하나임. Date 는 접수일(YYYY-MM-DD).
@@ -102,7 +107,7 @@ type FinResult struct {
 var (
 	finROEMin       = big.NewRat(15, 100) // ROE 15% 미만 제외
 	finQuickMin     = big.NewRat(67, 100) // 당좌비율 67% 미만 제외
-	finPeerMin      = 5                   // 업종 평균을 낼 최소 비교 기업 수(미만이면 보류)
+	finPeerMin      = 5                   // 업종 평균을 낼 최소 비교 기업 수(미만이면 그 검사만 적용 불가 통과 — 사람 결정 D10 65)
 	finCBWindowYear = 1                   // 전환사채 발행결정 공시를 보는 기간(년)
 )
 
@@ -182,15 +187,20 @@ func finCompare(check string, v *big.Rat, exclude bool, reason string) FinCheck 
 // finIndustryAverage 는 같은 KSIC 중분류 비교 기업의 부채비율(부채총계 ÷ 자본총계) 단순 평균임.
 // 값이 빠졌거나 자본총계 ≤ 0(비율 정의 안 됨)인 기업은 세지 않고 skipped 로 셈. 종목 자신이 섞이면 호출자 결함이라 오류.
 // 같은 중분류 기업의 부채총계가 음수이거나 형식이 깨졌으면 자본총계 결측으로 건너뛸 기업이어도 자료 결함이라 오류(기업 기호를 담음).
-func finIndustryAverage(in FinInput, div string) (avg *big.Rat, count, skipped int, err error) {
+// 조회 실패 기업(QueryFailed)은 같은 중분류이거나 업종 코드가 비었으면 failed 로 돌려줌(값은 읽지 않음) — 호출자가 그 검사를 보류함.
+func finIndustryAverage(in FinInput, div string) (avg *big.Rat, count, skipped int, failed []string, err error) {
 	sum := new(big.Rat)
 	for _, p := range in.Peers {
 		if p.Symbol == in.Symbol {
-			return nil, 0, 0, fmt.Errorf("a233: subject %q listed among its own industry peers", in.Symbol)
+			return nil, 0, 0, nil, fmt.Errorf("a233: subject %q listed among its own industry peers", in.Symbol)
 		}
 		pd, err := finDivision(p.IndustryCode)
 		if err != nil {
-			return nil, 0, 0, err
+			return nil, 0, 0, nil, err
+		}
+		if p.QueryFailed && (pd == div || pd == "") {
+			failed = append(failed, "peer "+p.Symbol)
+			continue
 		}
 		if pd != div {
 			continue
@@ -202,10 +212,10 @@ func finIndustryAverage(in FinInput, div string) (avg *big.Rat, count, skipped i
 		// 부채총계는 자본총계 결측으로 건너뛸 기업이어도 먼저 읽어 음수를 거절함(음수는 결측이 아니라 자료 결함).
 		l, err := valParseSigned("peer "+p.Symbol+" total liabilities", *p.TotalLiabilities)
 		if err != nil {
-			return nil, 0, 0, err
+			return nil, 0, 0, nil, err
 		}
 		if err := finNonNegative("peer "+p.Symbol, valItemLiabilities.name, l, *p.TotalLiabilities); err != nil {
-			return nil, 0, 0, err
+			return nil, 0, 0, nil, err
 		}
 		if p.TotalEquity == nil {
 			skipped++
@@ -213,7 +223,7 @@ func finIndustryAverage(in FinInput, div string) (avg *big.Rat, count, skipped i
 		}
 		e, err := valParseSigned("peer "+p.Symbol+" total equity", *p.TotalEquity)
 		if err != nil {
-			return nil, 0, 0, err
+			return nil, 0, 0, nil, err
 		}
 		r := finRatio(l, e)
 		if r == nil {
@@ -224,9 +234,9 @@ func finIndustryAverage(in FinInput, div string) (avg *big.Rat, count, skipped i
 		count++
 	}
 	if count == 0 {
-		return nil, 0, skipped, nil
+		return nil, 0, skipped, failed, nil
 	}
-	return sum.Quo(sum, big.NewRat(int64(count), 1)), count, skipped, nil
+	return sum.Quo(sum, big.NewRat(int64(count), 1)), count, skipped, failed, nil
 }
 
 // FinEvaluate 는 레인 B 재무 필터임. 검사 여덟을 정해진 순서로 모두 돌려 기록하고,
@@ -350,9 +360,10 @@ func FinEvaluate(in FinInput) (FinResult, error) {
 	}
 	var indCheck FinCheck
 	var avg *big.Rat
+	var failed []string
 	if div != "" { // 업종 코드가 없으면 빈 코드 기업을 「같은 업종」으로 세지 않음
 		var count, skipped int
-		if avg, count, skipped, err = finIndustryAverage(in, div); err != nil {
+		if avg, count, skipped, failed, err = finIndustryAverage(in, div); err != nil {
 			return res, err
 		}
 		res.PeerCount, res.PeerSkipped = count, skipped
@@ -361,8 +372,17 @@ func FinEvaluate(in FinInput) (FinResult, error) {
 	switch {
 	case div == "":
 		indCheck = finHold(FinCheckDebtIndustry, FinReasonIndustryCodeAbsent, nil)
+	// 조회 실패가 5개 미만보다 앞섬: N/A 는 「조회는 다 됐는데 5개 미만」일 때만이고(D10 65 원문 「「조회는 다 됐는데 5개 미만」(→ N/A 통과)과
+	// 「조회 실패」(→ 보류)는 다른 상태이며 섞지 않는다」), 실패한 기업이 있으면 표본이 5개 이상이었을 수 있어 N/A 인지도 알 수 없음.
+	case len(failed) > 0:
+		indCheck = finHold(FinCheckDebtIndustry, FinReasonPeerQueryFailed, failed)
+	// 자기 자본총계 ≤ 0 이면 비율이 무한대라 평균이 없어도 넘음 — N/A 통과보다 먼저 제외(Manager 결정, 보수 방향 · 사람 지시 아님).
+	// 지금은 자본잠식 검사가 우연히 대신 막고 있을 뿐이라 이 항목 자체가 제외를 내게 함.
+	case totalEq != nil && totalEq.Sign() <= 0:
+		indCheck = FinCheck{Check: FinCheckDebtIndustry, Status: FinStatusExclude, Reason: FinReasonEquityNonPositive}
+	// 같은 중분류 표본 5개 미만: 그 항목만 적용 불가 통과 + 목록(사람 결정 D10 65 — 금융업 당좌비율 N/A 와 같은 처리, 빠진 항목은 남김).
 	case count < finPeerMin:
-		indCheck = finHold(FinCheckDebtIndustry, FinReasonPeersBelowMin, nil)
+		indCheck = FinCheck{Check: FinCheckDebtIndustry, Status: FinStatusNotApplicable, Reason: FinReasonPeersBelowMin, Missing: debtMissing}
 	default:
 		res.IndustryAverage = avg.RatString()
 		indCheck = debtCheck(FinCheckDebtIndustry, avg, FinReasonDebtAboveIndustry)

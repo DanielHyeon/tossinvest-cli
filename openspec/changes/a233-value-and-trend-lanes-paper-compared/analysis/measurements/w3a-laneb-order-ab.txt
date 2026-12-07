@@ -1,0 +1,65 @@
+# w3a-laneb-order-ab — laneBCheck 순서 변경(가격 검사 → 공시 입력 검사) 전후 대조 (tasks 3.16 (c), design D10 70 Manager 구분)
+# 측정 2026-12-08, worktree a233-lot2, 기준 커밋 2c7f0b35d(편집 전).
+# 방법(W2a w2a_laneacheck_ab 와 같은 방식):
+#   before = git archive 2c7f0b35d tools/a233-lane-paper-compare 의 사본 tools/a233-w3a-ab-before-<pid>
+#   after  = before 사본에 새 laneb.go · rules_input.go · state.go(W3a 생산 편집 — 순서 · 표지 갈래 · 표지 입력 검사)를 덮은 사본 tools/a233-w3a-ab-after-<pid>
+#            — 시험 파일은 둘 다 기준 커밋 그대로(기존 시험 세계 · 골든만)
+#   두 사본에 analysis/harness/w3a_laneb_order_ab/ab_capture.go.txt 를 넣고 evalLaneB 판정 직후 · SignalPhase 의 laneBSignals 앞뒤에 계측 한 줄씩(run.py)
+#   A233_AB_OUT=<tsv> go test -count=1 . (before rc 0, after rc 0 — 기존 시험 전부 통과, 골든 TestCleanInputByteIdenticalToBefore 포함)
+#   비교: python3 -I analysis/harness/w3a_laneb_order_ab/compare.py before.tsv after.tsv
+#   실행: python3 -I analysis/harness/w3a_laneb_order_ab/run.py <저장소 루트> 2c7f0b35d <after 패키지 디렉터리> <출력 디렉터리>
+# 사본은 측정 뒤 run.py 가 삭제함(「copies left: []」 확인).
+# 결론: 매수 후보 여부(pass) 변화 0, 신호 기록의 부가 필드(upside · ready · item 등 공개 필드, mcap · upside · sector 비공개 필드) 변화 0,
+#       레인 B 계좌의 신호 뒤 상태(주문 · 포지션 · 현금)와 사건 변화 0. 바뀐 것은 사유 문자열 32건뿐이고 전부 input_missing → history_short(가격 탈락 · 공시 nil 후보).
+
+signal evaluations before 223 after 223; unique candidate inputs before 70 after 70; key sets equal True
+lane B account signal runs before 424 after 424; unique (input, account, prior state) before 122 after 122; key sets equal True
+pass (매수 후보 여부) changed: 0
+reason changed: 32 | all after in price reasons: True | all before not price reasons: True
+  input_missing -> history_short: 32
+    000030   input_missing -> history_short  day=34119fba6371
+    000010   input_missing -> history_short  day=34119fba6371
+    000030   input_missing -> history_short  day=5e8548394572
+    000010   input_missing -> history_short  day=5e8548394572
+    000030   input_missing -> history_short  day=46fb27a93a6d
+    000010   input_missing -> history_short  day=46fb27a93a6d
+    000030   input_missing -> history_short  day=8fe171918106
+    000010   input_missing -> history_short  day=8fe171918106
+    000030   input_missing -> history_short  day=c45790c7ec75
+    000010   input_missing -> history_short  day=c45790c7ec75
+    000030   input_missing -> history_short  day=df7b0178e0f6
+    000010   input_missing -> history_short  day=df7b0178e0f6
+    000030   input_missing -> history_short  day=31b0d56ed937
+    000010   input_missing -> history_short  day=31b0d56ed937
+    000030   input_missing -> history_short  day=eec3fa657f01
+    000010   input_missing -> history_short  day=eec3fa657f01
+    000030   input_missing -> history_short  day=f971e0f67f2c
+    000010   input_missing -> history_short  day=f971e0f67f2c
+    000030   input_missing -> history_short  day=5cc232da4cca
+    000010   input_missing -> history_short  day=5cc232da4cca
+    000030   input_missing -> history_short  day=4b817d979aa3
+    000010   input_missing -> history_short  day=4b817d979aa3
+    000030   input_missing -> history_short  day=325b7720388b
+    000010   input_missing -> history_short  day=325b7720388b
+    000030   input_missing -> history_short  day=f4805d35481f
+    000010   input_missing -> history_short  day=f4805d35481f
+    000030   input_missing -> history_short  day=08dd11187dca
+    000010   input_missing -> history_short  day=08dd11187dca
+    000030   input_missing -> history_short  day=9997c5af9bf7
+    000010   input_missing -> history_short  day=9997c5af9bf7
+    000030   input_missing -> history_short  day=3cc4cd70506d
+    000010   input_missing -> history_short  day=3cc4cd70506d
+signal record field differences other than reason/pass (reason before, reason after, fields): count = 0
+lane B account after-state (orders · positions · cash) or events differ: 0
+
+# 모집단(after, 고유 후보 입력 70 — 사유 × 공시 입력 다 있음/없음):
+#   (pass)             inputs_full     26
+#   daily_bar_missing  inputs_full     1
+#   filter_failed      inputs_full     1
+#   history_short      inputs_missing  32
+#   input_missing      inputs_missing  4
+#   logic_stop         inputs_full     2
+#   upside_below_50    inputs_full     4
+# 한계: 기존 시험 세계에는 「가격 탈락 + 공시 입력이 다 있고 공시 검사에도 걸리는」 후보가 0 이다(가격 탈락 + 입력 다 있음은 daily_bar_missing 1건뿐이고
+#   그 후보는 공시 검사를 통과해 전후 사유가 같음). 그래서 「logic_stop · filter_failed · upside_below_50 · input_invalid + 가격 탈락」 의 사유 변화(→ 가격 사유)와
+#   부가 필드 보존(ready 30~50% 포함)은 이 A/B 로 측정되지 않았고, 새 시험 TestLaneBPriceReasonKeepsSideFields 가 행마다 고정함.
