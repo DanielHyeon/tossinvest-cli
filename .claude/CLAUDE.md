@@ -221,7 +221,8 @@ TossOS는 실제 돈을 다루는 자동매매 제품이다. 아래 규칙은 �
   계산 — 직접 importer 만으로는 빠진다, 예: `internal/journal` 직접 17 · 추이 21, 2026-12-02 실측) + **소스 ·
   `testdata/` 를 읽는 census 시험**(디렉터리를 순회하는 `_test.go` 포함 — 리뷰 측정 74, `filepath.Walk` ·
   `WalkDir` · `os.ReadDir` 기준 92; 예 `internal/accountbudgetruntime/a166_wiring_census_test.go` 는 파일명 `rg` 로
-  안 잡힌다, a192 사고). 확신이 없으면 `./...`. Python(`tools/**`)은 `make sdd-test` 의 해당 discover.
+  안 잡힌다, a192 사고). 확신이 없으면 `./...`. Python 은 바뀐 폴더의
+  `python3 -m unittest discover -s <폴더> -p 'test_*.py'`, 전부는 `make sdd-test`(추적되는 시험 폴더를 `tools/sdd/run_python_suites.py` 가 모음, a236).
   ※ 이력: 1.6.0 은 CLI 안에 박힌 JS/TS 전용 테스트 정규식을 써서 기본 1건 대 `--filter` 797건이었다
   (2026-09-18). upstream 수정 PR #1803 은 1.6.1 에 들어갔다.
   다음 codegraph 판에서 같은 두 파일(`adoptionsettings.go` · `tools/sdd/sdd_sync.py`)로 재측정해 수치를 갱신한다.

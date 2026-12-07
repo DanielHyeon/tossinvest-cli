@@ -1,0 +1,74 @@
+# a236 구현자 gstack 리뷰 (task 3.1)
+
+- 일시: 2026-12-08 · 대상: `ce5b4ed3b..1555c7971`(merge-base = origin/main `ce5b4ed3b`, fresh) · 수리 후 HEAD 는 아래 커밋들.
+- 실행: gstack `/review` — core checklist + 전문 리뷰어 5(testing · maintainability · security · performance · simplification)
+  + native adversarial 1 + red-team 1(DIFF_LINES 778 > 200). 범위 밖: data-migration · api-contract · design · state-machines(scope 신호 없음).
+- Codex 외부 리뷰: **실행 안 함** — 위임 범위에 외부 전송 승인이 없음. archive · main 병합 전 외부 리뷰 1회는 Manager 몫(2026-12-07 규칙)으로 남김.
+- Gate edits(`gstack-gate-diff`): listed 1 · eligible 0 · tagged 없음. `Makefile` 은 도구가 짝을 못 지어 unmatched — 손으로 읽음:
+  손 목록 6줄 → 실행기 1줄(폴더 6 → 13, `analysis/verify.txt` 실측) + self-test 1줄 추가. 완화가 아니라 확대이므로 finding 아님.
+
+## 고침
+
+| # | 출처 · 신뢰도 | 내용 | 처분 |
+|---|---|---|---|
+| F1 | red-team · CRITICAL 8 | `TempRepo` 가 `os.environ` 을 통째로 물려받아, 연결 worktree 의 `git rebase -x` · 훅이 내보내는 `GIT_DIR` 이 있으면 `git -C <임시>` 도 **바깥 저장소 index 에 씀**(ceiling 무력). 2026-09-25 픽스처 사고와 같은 부류. | **고침** `62dc86069`: 상속 `GIT_*` 를 버림. 회귀 `test_9_inherited_git_env_cannot_reach_outer_repo` 를 먼저 써서 RED(`analysis/tdd/red-review-git-env.txt`: 바깥 임시 저장소 index 에 `a/test_a.py`) → GREEN. 실제 worktree index 는 전후 44791 항목으로 불변. |
+| F2 | testing 9 + core | `test_6b`(git 밖)가 rc 1 · 머리 줄 없음만 단언 → git 실패 가드를 지워도 「검사 0」 가드가 rc 1 을 내 통과(형제 가드가 대신 막음). | **고침** `62dc86069`: `git ls-files 실패` 포함 · `검사 0` 불포함 단언. 변이 ⑥(git 실패 가드 삭제) 추가 → CAUGHT(`analysis/mutation/result.txt`). |
+
+## 열림 — 허용 파일 밖(Manager 결정)
+
+| # | 출처 | 내용 | 제안 |
+|---|---|---|---|
+| O1 | maintainability 9 | `tools/a151-…/README.md:5` · `tools/a152-…/README.md:5` · `tools/a153-…/README.md:3` 이 「저장소 게이트가 이 시험을 안 모음」이라 적음 — 이 change 뒤로 거짓(실측 확인). | 세 README 의 그 절을 지우거나 「`make sdd-test`(run_python_suites, a236)가 모음」으로. |
+| O2 | red-team 5 | `.claude/CLAUDE.md` 하네스 주석의 「Python(`tools/**`)은 `make sdd-test` 의 해당 discover」 — 손 목록 줄이 없어져 가리킬 줄이 없음. | 「바뀐 폴더의 `python3 -m unittest discover -s <폴더> -p 'test_*.py'`(폴더 목록은 run_python_suites), 또는 `make sdd-test`」. 안전 부트스트랩 파일이라 사람 · Manager 가 고침. |
+| O3 | adversarial #7 | `sdd-check-ci` 의 `compileall` 도 폴더를 손으로 나열(6곳) — auth-helper · a128~a153 도구의 시험이 import 안 하는 스크립트는 바이트 컴파일 검사 밖. 같은 손 목록 부류. | 별도 change. |
+
+## 열림 — 설계 결정 · 오늘 저장소에 해당 파일 없음(Low, 막지 않음)
+
+| # | 출처 | 내용 |
+|---|---|---|
+| A1 | adversarial #1 | 한 폴더 안에서 unittest 가 못 싣는 `test_*.py`(이름이 Python 식별자가 아님 · pytest 식 함수만)는 조용히 건너뛰고 rc 0(재현). D2 의 「시험 0 은 실패」는 폴더 단위일 뿐. 제안: `collect()` 에서 `Path(p).stem.isidentifier()` 아닌 파일을 실패로. 오늘 34 파일 모두 해당 없음. |
+| A2 | adversarial #2 | 폴더의 시험이 전부 skip 이면 3.12 도 rc 0(`OK (skipped=N)`). 전부-skip 을 실패로 칠지 결정 필요. 오늘 skip 이 있는 폴더(logic-map · sdd)는 늘 도는 시험도 있음. |
+| A3 | adversarial #3 | 저장소 루트에 `test_*.py` 가 생기면 후보가 `.` 이 되어 `discover -s .` 가 패키지(`__init__.py`)를 따라 `openspec/` 아래까지 돎(D4 우회, 재현). 제안: 후보 `.` 을 오류로. 오늘 루트 시험 · openspec 아래 `__init__.py` 없음. |
+| A5 | adversarial #5 | 폴더별 timeout 없음 — 매달린 스위트가 게이트를 무기한 붙잡음(이전부터 같음, 이번에 7폴더가 더 들어옴). 넣으면 `TimeoutExpired` 는 `OSError` 가 아니므로 따로 처리. |
+
+## 결함 아님 · 기록
+
+- adversarial #4: D1 「게이트는 커밋될 것을 잰다」는 정확히는 「index 에 있는 경로를, 작업 트리 내용으로 돈다」. 추적되나 디스크에 없는 폴더는 `Start directory is not importable` rc 1 로 **시끄럽게** 실패(재현). design 문구 정정은 Manager 몫.
+- adversarial #6: 실행기가 실패하면 make 가 뒤 줄(a128 self-test · `go test ./tools/logic-map`)을 안 돎 — make 의 기존 의미(이전에도 앞 줄 실패 시 `go test` 안 돎). a128 archive 때 경로 동시 수정은 D3 의 의도된 결합.
+- security · performance · simplification: NO FINDINGS. security 는 새로 들어온 7폴더가 네트워크 · `~/.config/tossctl` · DB 에 닿지 않음을 grep 으로 확인(a145 · a147 은 오히려 네트워크 차단 가드).
+
+## 남은 위험 · 미실행
+
+- `/` 디스크가 100%(여유 17~35 MB; `/tmp/claude-1000` 72 GB · `~/.cache/go-build` 52 GB, 이 change 산출물 아님). 그래서 변이 하네스는 sparse 사본(Makefile · tools/sdd)으로 바꿔 다시 돌렸고, **`make sdd-test` 전체는 시험 수리(`62dc86069`) 뒤 다시 돌리지 않음** — `analysis/verify.txt` 는 수리 전 `c878c74ac`+작업트리 기준. 수리 뒤 실행한 것은 `tools/sdd` 의 이 시험 파일 10개(OK)와 변이 하네스(6/6 CAUGHT)뿐. task 3.2 에서 Manager 가 `make sdd-test` 를 직접 재실행할 것.
+
+# Manager 독립 검증 (task 3.2) — 2026-12-08 04:19~04:21 KST, HEAD `62dc86069`
+
+- 실행기 시험: `python3 -m unittest discover -s tools/sdd -p 'test_run_python_suites.py'` → 10 OK.
+- `make sdd-test` 전체(수리 `62dc86069` 뒤 첫 실행, 구현자가 디스크 100% 로 못 돌린 것): rc 0 · 머리 줄 13 · 시험 869(폴더별 3~503) · 「Python 시험 폴더 13곳 모두 통과」 ·
+  `self-test OK` · `go test ./tools/logic-map` ok · 91 s. 전문 `analysis/verify-manager.txt`. 같은 시각에 a233 변이 하네스 둘이 돌고 있었다(loadavg 6.9).
+- 구현자 미커밋 4파일(`review.md` · `tasks.md` · `mutation/mutate.py` · `mutation/result.txt`): 0바이트 · 잘림 없음(`py_compile` 통과, 본문 끝까지 읽음).
+- 독립 변이 7(구현자 ①~⑥ 과 다른 자리, 구현자 하네스의 사본 · 대조군 · 복원 단언 재사용 — `analysis/mutation/manager_mutate.py`, 결과 `manager-result.txt`): 대조군 GREEN, CAUGHT 4 · SURVIVED 3.
+
+| # | 변이 | 판정 | 처분 |
+|---|---|---|---|
+| M1 | `ls-files` 에 `--others`(추적 안 된 파일도 후보) | CAUGHT(test_4 · test_6) | — |
+| M2 | discover 의 `cwd=root` 삭제 | CAUGHT(test_1 · 2 · 4) | — |
+| M3 | 인자 없을 때의 `ROOT` 를 `parents[1]`(= `tools/`) 로 | **SURVIVED** | **닫는다(3.3).** `make sdd-test` 가 타는 경로(인자 없음)를 시험이 한 번도 안 지난다 — test_7 은 시험 파일이 따로 계산한 `ROOT` 를 넘긴다. 이 변이에서 `git -C tools ls-files` 는 `tools/` 기준 상대 경로를 내고 cwd 도 `tools/` 라 그 아래 폴더는 돌고 `scripts` · `auth-helper/tests` 는 **rc 0 으로 조용히 빠진다** — 이 change 가 막으려는 부류. 제안: test_7 이 `run_python_suites.collect(run_python_suites.ROOT)` 를 부른다. |
+| M4 | discover 패턴을 `*_test.py` 로 | CAUGHT(test_1 · 2 · 4) | — |
+| M5 | 실패 요약을 찍고 rc 0 | CAUGHT(test_3 · test_5) | — |
+| M6 | `openspec/` 제외를 접두 → 포함(`in`) | **SURVIVED** | **닫는다(3.3).** `tools/openspec/…` 같은 폴더가 조용히 빠지는 변이(오늘 그런 폴더 0). 제안: test_2 에 `openspec/` 가 중간에 든 통과 폴더를 두고 머리 줄 단언. |
+| M7 | 폴더 중복 제거(set) 삭제 | **SURVIVED** | **닫는다(3.3, 값이 쌈).** 한 폴더에 시험 파일이 둘이면 그 폴더를 두 번 돈다(빠뜨리지는 않음 — 시간만). 제안: test_1 의 한 폴더에 파일 둘, 머리 줄 1회 단언. |
+
+## 구현자 「열림」 의 Manager 처분
+
+- O1(README 3곳): **이 change 에서 고친다(3.3)** — 이 change 가 그 문장을 거짓으로 만들었다.
+- O2(`.claude/CLAUDE.md` 하네스 주석): **Manager 가 고침** — 「`make sdd-test` 의 해당 discover」 → 폴더별 discover 명령 + `make sdd-test`(실행기). SDD_SHARED 블록 밖 · 안전 규칙 변경 0 ·
+  `python3 tools/sdd/check_agent_config_sync.py` rc 0. 사용자에게 보고함(2026-12-08).
+- O3(`sdd-check-ci` 의 `compileall` 손 목록 6곳): 이 change 밖 — 별도 change 후보로 사용자에게 보고.
+- A1 · A2 · A3 · A5(Low): 넣지 않는다 — 오늘 해당 파일 0 이고 전부 「돌았는데 통과」 가 아니라 「그런 모양이 생기면」 의 가정이다. A3(루트 `test_*.py` → 후보 `.`)만 생기면 D4 를 우회하므로 그때 고친다.
+- adversarial #4: `design.md` D1 문구를 「index 에 있는 경로를 작업 트리 내용으로 돈다」 로 정정함.
+
+## 남은 것
+
+- 3.3 수리 → Manager 가 `manager_mutate.py` 재실행으로 7/7 확인. 3.4 외부 리뷰 1회(Codex). 그 뒤 4.1.
+- 안 본 것: 새로 들어온 7 스위트의 반복 실행 안정성은 구현자 1회 + Manager 1회뿐(둘 다 rc 0).

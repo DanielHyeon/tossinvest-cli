@@ -1,6 +1,7 @@
-# 명령: TMPDIR=/tmp/claude-1000 python3 -I -B openspec/changes/a236-sdd-test-runs-every-python-suite/analysis/mutation/mutate.py — 실행 2026-12-08T02:41:00+09:00, rc 0
+# 명령: TMPDIR=/tmp/claude-1000 python3 -I -B openspec/changes/a236-sdd-test-runs-every-python-suite/analysis/mutation/mutate.py — 실행 2026-12-08T02:52:39+09:00, rc 0 (리뷰 수리 뒤 재실행: 변이 ⑥ 추가 · sparse 사본)
 # 참고: ②의 'FAIL: test_boom (test_bad…)' 줄은 시험 단언 메시지에 실린 임시 픽스처 출력임(실패한 시험 아님)
-# a236 변이 — HEAD a228785708addc61e7f2cb0259bb81cb8b720015 — 사본 /tmp/claude-1000/a236-mut-pnyi94gj/clone — 3.12.3
+# 첫 실행(HEAD a22878570, ①~⑤ 5/5 CAUGHT)은 커밋 1555c7971 의 이 파일에 있음
+# a236 변이 — HEAD 62dc8606907157e1a5e485348fa2dd195db26524 — 사본 /tmp/claude-1000/a236-mut-hozcm6ak/clone — 3.12.3
 대조군(무변이): rc 0 — OK
 ① openspec/ 제외 삭제: CAUGHT — rc 1 — FAILED (failures=2)
     FAIL: test_2_skips_openspec_harness_tests (test_run_python_suites.RunPythonSuitesTests.test_2_skips_openspec_harness_tests)
@@ -15,5 +16,7 @@
     FAIL: test_6_no_tracked_tests_is_check_zero (test_run_python_suites.RunPythonSuitesTests.test_6_no_tracked_tests_is_check_zero)
 ⑤ rc 5 를 통과로 침: CAUGHT — rc 1 — FAILED (failures=1)
     FAIL: test_5_dir_with_zero_tests_fails (test_run_python_suites.RunPythonSuitesTests.test_5_dir_with_zero_tests_fails)
+⑥ git 실패 가드 삭제: CAUGHT — rc 1 — FAILED (failures=1)
+    FAIL: test_6b_not_a_git_repo_fails (test_run_python_suites.RunPythonSuitesTests.test_6b_not_a_git_repo_fails)
 원본 sha256 불변: 88e9fe66668cf3de9c1353ca7d57ec898abacd79e5c4a3f8b29f5922ba8a8dc7
-결과: CAUGHT 5 / SURVIVED 0
+결과: CAUGHT 6 / SURVIVED 0

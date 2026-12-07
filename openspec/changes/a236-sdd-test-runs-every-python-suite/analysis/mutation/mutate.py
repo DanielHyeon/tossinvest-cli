@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""a236 design D5 변이 ①~⑤ 하네스 — 사본(임시 clone)에서만 변이함.
+"""a236 design D5 변이 ①~⑤ + 리뷰 추가 ⑥ 하네스 — 사본(임시 clone)에서만 변이함.
 
-순서: 커밋된 HEAD 를 임시 폴더에 `git clone --shared` → 무변이 대조군 GREEN 단언 →
+순서: 커밋된 HEAD 를 임시 폴더에 `git clone --shared`(sparse: Makefile · tools/sdd) → 무변이 대조군 GREEN 단언 →
 변이마다 원본으로 되돌린 뒤 문자열 1곳 치환(일치 1회 단언) → 시험 실행 → rc≠0 이면 CAUGHT.
 끝에 작업 트리 원본 파일 sha256 이 시작과 같은지 단언함.
 
@@ -36,6 +36,9 @@ MUTANTS = [
      "if not dirs:", "if False:"),
     ("⑤ rc 5 를 통과로 침",
      "if rc != 0:", "if rc not in (0, 5):"),
+    # 리뷰 추가(2026-12-08): 「검사 0」 가드가 대신 막아 주던 git 실패 가드
+    ("⑥ git 실패 가드 삭제",
+     '    if done.returncode != 0:\n        raise RuntimeError(done.stderr.strip() or f"git ls-files rc {done.returncode}")\n', ""),
 ]
 
 
@@ -65,6 +68,8 @@ def main() -> int:
     clone = base / "clone"
     try:
         subprocess.run(["git", "clone", "-q", "--shared", "--no-checkout", str(REPO), str(clone)], check=True)
+        # 디스크 여유가 작아(2026-12-08 / 17M) 시험이 읽는 경로만 펼침 — index 는 전부라 test_7 의 ls-files 는 그대로임
+        subprocess.run(["git", "-C", str(clone), "sparse-checkout", "set", "--no-cone", "/Makefile", "/tools/sdd/"], check=True)
         subprocess.run(["git", "-C", str(clone), "checkout", "-q", "--detach", head], check=True)
         top = subprocess.run(["git", "-C", str(clone), "rev-parse", "--show-toplevel"],
                              capture_output=True, text=True, check=True).stdout.strip()

@@ -5,6 +5,8 @@
 - 후보 = `git -C <저장소> ls-files -z -- ':(glob)**/test_*.py'` 의 각 경로의 부모 폴더(중복 제거, 정렬).
   `openspec/` 로 시작하는 경로는 뺀다(D4).
 - 추적되지 않은 시험 파일은 돌지 않는다 — 게이트는 커밋될 것을 재고, CI 체크아웃에도 추적 파일만 있다.
+  정확히는 「index 에 있는 경로를 작업 트리 내용으로」 돈다(커밋 안 된 수정도 돈다). 추적되나 디스크에 없는 폴더는
+  `Start directory is not importable` rc 1 로 시끄럽게 실패한다(review adversarial #4 재현).
 - 폴더마다 `sys.executable -m unittest discover -s <폴더> -p 'test_*.py'`, cwd = 저장소 루트.
   지금 손 목록 6줄과 같은 명령이라 기존 6곳의 동작은 바뀌지 않는다.
 - 하위 폴더 중복: 지금 후보 13곳 사이에 조상 · 자손 관계는 없다(실측). `discover` 는 `__init__.py` 없는 하위 폴더로 내려가지

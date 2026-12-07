@@ -1,0 +1,24 @@
+# 명령: TMPDIR=<scratchpad> python3 -B openspec/changes/a236-sdd-test-runs-every-python-suite/analysis/mutation/manager_mutate.py — 실행 2026-12-08T04:19:15+09:00 (Manager 독립 변이, task 3.2)
+# a236 변이 — HEAD 62dc8606907157e1a5e485348fa2dd195db26524 — 사본 /tmp/claude-1000/s/747251744373/scratchpad/a236-mut-dq518kbj/clone — 3.12.3
+대조군(무변이): rc 0 — OK
+M1 추적 안 된 파일도 후보에 넣음: CAUGHT — rc 1 — FAILED (failures=2)
+    FAIL: test_4_untracked_test_file_is_not_run (test_run_python_suites.RunPythonSuitesTests.test_4_untracked_test_file_is_not_run)
+    FAIL: test_6_no_tracked_tests_is_check_zero (test_run_python_suites.RunPythonSuitesTests.test_6_no_tracked_tests_is_check_zero)
+M2 discover 의 cwd=저장소 루트 삭제: CAUGHT — rc 1 — FAILED (failures=3)
+    FAIL: test_1_runs_every_tracked_test_dir (test_run_python_suites.RunPythonSuitesTests.test_1_runs_every_tracked_test_dir)
+    FAIL: test_2_skips_openspec_harness_tests (test_run_python_suites.RunPythonSuitesTests.test_2_skips_openspec_harness_tests)
+    FAIL: test_4_untracked_test_file_is_not_run (test_run_python_suites.RunPythonSuitesTests.test_4_untracked_test_file_is_not_run)
+M3 인자 없을 때 기본 저장소 경로를 tools/ 로: SURVIVED — rc 0 — OK
+M4 discover 패턴을 다른 이름으로: CAUGHT — rc 1 — FAILED (failures=3)
+    FAIL: test_1_runs_every_tracked_test_dir (test_run_python_suites.RunPythonSuitesTests.test_1_runs_every_tracked_test_dir)
+    FAIL: test_2_skips_openspec_harness_tests (test_run_python_suites.RunPythonSuitesTests.test_2_skips_openspec_harness_tests)
+    FAIL: test_4_untracked_test_file_is_not_run (test_run_python_suites.RunPythonSuitesTests.test_4_untracked_test_file_is_not_run)
+M5 실패 요약을 찍고도 rc 0: CAUGHT — rc 1 — FAILED (failures=2)
+    FAIL: test_3_failure_keeps_running_and_is_summarised (test_run_python_suites.RunPythonSuitesTests.test_3_failure_keeps_running_and_is_summarised)
+    FAIL: test_boom (test_bad.T.test_boom)
+    FAIL: test_5_dir_with_zero_tests_fails (test_run_python_suites.RunPythonSuitesTests.test_5_dir_with_zero_tests_fails)
+M6 openspec/ 제외를 접두가 아니라 포함으로: SURVIVED — rc 0 — OK
+M7 폴더 중복 제거 삭제: SURVIVED — rc 0 — OK
+원본 sha256 불변: 88e9fe66668cf3de9c1353ca7d57ec898abacd79e5c4a3f8b29f5922ba8a8dc7
+결과: CAUGHT 4 / SURVIVED 3
+# rc 1
