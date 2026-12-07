@@ -18,6 +18,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -221,37 +222,50 @@ func (s *discSession) path(name string) string { return filepath.Join(s.dir, nam
 // discCacheMaxFile 은 캐시 파일 하나의 읽기 상한임 — 본문은 JSON 안에서 base64(4/3 배)라 본문 상한의 두 배면 넉넉함.
 const discCacheMaxFile = 2 * discMaxBody
 
-// load 는 캐시 파일 하나를 읽음. 없거나 · 일반 파일이 아니거나 · 해석 불가 · 이름 · 해시 · 시각이 맞지 않으면 없는 것으로 봄(다시 받아 덮어씀).
-func (s *discSession) load(name string) (discCacheEntry, bool) {
+// load 는 캐시 파일 하나를 읽음. ok=false · err=nil 은 「원문 없음」: 파일이 없음(ENOENT) · 열었는데 캐시 형식이 아님(일반 파일 아님 · 상한 초과 ·
+// 해석 불가 · 이름 · 해시 · 시각 불일치 — 다시 읽어도 같음). err 는 그 밖의 열기 · 읽기 오류(EACCES · ELOOP(심링크) · EIO 등 — 캐시가 FUSE 위일 수 있음).
+// 둘을 가르는 까닭: 메우기는 다시 받을 수 없으므로 못 읽은 원문을 「원문 없음」으로 굳히지 않음(fetch — design D12 추가 4).
+// 앞으로 도는 단계는 둘 다 없는 것으로 보고 다시 받아 덮어씀(지금 동작).
+func (s *discSession) load(name string) (discCacheEntry, bool, error) {
 	if s.dir == "" {
-		return discCacheEntry{}, false // 캐시 디렉터리 없는 캐시 전용 세션 — 상대 경로로 현재 디렉터리를 읽지 않음
+		return discCacheEntry{}, false, nil // 캐시 디렉터리 없는 캐시 전용 세션 — 상대 경로로 현재 디렉터리를 읽지 않음
 	}
 	// 한 번 열고 연 핸들로 종류를 봄 — 검사 뒤 경로를 다시 열면 그사이 FIFO · 심링크로 바뀐 파일에 멎거나 속음.
 	// O_NOFOLLOW 는 심링크를, O_NONBLOCK 은 FIFO 열기 대기를 막고, 읽기는 상한(본문 상한의 base64 + JSON 여유)까지만.
 	f, err := os.OpenFile(s.path(name), os.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0)
+	if errors.Is(err, fs.ErrNotExist) {
+		return discCacheEntry{}, false, nil
+	}
 	if err != nil {
-		return discCacheEntry{}, false
+		return discCacheEntry{}, false, err
 	}
 	defer f.Close()
-	if fi, err := f.Stat(); err != nil || !fi.Mode().IsRegular() {
-		return discCacheEntry{}, false
+	fi, err := f.Stat()
+	if err != nil {
+		return discCacheEntry{}, false, err // 열린 핸들의 stat 실패 — 시험으로 만들 길 없음(방어용 · I/O)
+	}
+	if !fi.Mode().IsRegular() {
+		return discCacheEntry{}, false, nil
 	}
 	raw, err := io.ReadAll(io.LimitReader(f, discCacheMaxFile+1))
-	if err != nil || int64(len(raw)) > discCacheMaxFile {
-		return discCacheEntry{}, false
+	if err != nil {
+		return discCacheEntry{}, false, err // 읽기 실패(EIO 등) — 시험으로 만들 길 없음(방어용 · I/O)
+	}
+	if int64(len(raw)) > discCacheMaxFile {
+		return discCacheEntry{}, false, nil
 	}
 	var e discCacheEntry
 	if json.Unmarshal(raw, &e) != nil || e.Name != name {
-		return discCacheEntry{}, false
+		return discCacheEntry{}, false, nil
 	}
 	sum := sha256.Sum256(e.Body)
 	if hex.EncodeToString(sum[:]) != e.SHA256 {
-		return discCacheEntry{}, false
+		return discCacheEntry{}, false, nil
 	}
 	if _, err := time.Parse(time.RFC3339Nano, e.FetchedAt); err != nil {
-		return discCacheEntry{}, false
+		return discCacheEntry{}, false, nil
 	}
-	return e, true
+	return e, true, nil
 }
 
 // store 는 캐시 파일 하나를 임시 파일 + rename 으로 씀. 같은 키의 다른 날짜 파일은 지움(날마다 받는 문서가 디스크를 끝없이 채우지 않게).
@@ -310,7 +324,12 @@ func (s *discSession) fetch(ctx context.Context, d discDoc, day string, call fun
 		names = []string{base, dayName}
 	}
 	for _, name := range names {
-		e, ok := s.load(name)
+		e, ok, rerr := s.load(name)
+		if rerr != nil && s.backfill {
+			// 메우기는 원문을 다시 받을 수 없으므로 못 읽은 원문을 「원문 없음」(결정적)으로 굳히지 않음 — 일시 실패로 그 단계를 쓰지 않음(design D12 추가 4).
+			// 앞으로 도는 단계는 아래에서 없는 것으로 보고 다시 받음. 오류에는 캐시 이름만 실음(경로 · OS 오류 문구 없음).
+			return nil, "", false, &discError{Group: d.group, Endpoint: name, Reason: discReasonCacheRead}
+		}
 		// 고정 이름에는 「없음」을 두지 않고, 날마다 받는 문서가 아니면 날짜 이름에는 「없음」만 둠 — 어긋나면 없는 것으로 봄.
 		if !ok || name == base && e.NoData || name == dayName && !d.daily && !e.NoData {
 			continue
@@ -440,7 +459,8 @@ func (s *discSession) notJSON(d discDoc, err error) bool {
 
 // discTransient 는 다시 돌리면 다른 답을 받을 수 있는 실패인지 가름(타입 · 사유로만 — 문구 비교 없음).
 // 결정적(그 종목만 결측): 메우기 원문 없음 · 본문 모양 · 재시도 뒤에도 비 JSON · 표본 밖 모양 · 본문 상한 · submissions recent 범위 부족 · 013 · 401 · 403 · 429 밖 4xx.
-// 일시(다시 받을 수 있음): 상한 · 걸쇠 · 리다이렉트 · 시간 초과 · 전송 · 5xx · 013 밖 OpenDART status(걸쇠를 검) · *discError 가 아닌 오류(취소된 ctx · 호출자 결함).
+// 일시(다시 받을 수 있음): 상한 · 걸쇠 · 리다이렉트 · 시간 초과 · 전송 · 5xx · 013 밖 OpenDART status(걸쇠를 검) · 메우기 캐시 원문 못 읽음(cache_unreadable) ·
+// *discError 가 아닌 오류(취소된 ctx · 호출자 결함).
 // 일시라도 단계를 버리는지는 호출자가 정함: 한도(discLimit)는 단계를 쓰고 refresh_deferred(D10 72), Form 4 는 인증 걸쇠에서만 단계를 버림(design D12 추가 3).
 func discTransient(err error) bool {
 	var de *discError
@@ -580,7 +600,8 @@ func (s *discSession) edgarCompanyFacts(ctx context.Context, cik int, day string
 
 // edgarForm4 는 판정일 day 기준 30일 창의 Form 4 를 원문 캐시(접수번호 이름, 만료 없음)로 읽어 클러스터 결과를 냄 — 기록만(판정 입력 아님, D5).
 // 결정적 실패(모양 · 4xx · recent 범위 부족 · 창 안 4/A · 메우기 원문 없음)는 그 종목 확인 불가(form4_<사유>)로 두고 단계는 계속.
-// 한도는 form4_refresh_deferred, 5xx · 전송 · 시간 초과 등 일시 실패도 form4_<사유>로 두고 단계는 씀(design D12 추가 3 — Form 4 는 기록만이라 단계 존재를 좌우하지 않음).
+// 한도는 form4_refresh_deferred, 5xx · 전송 · 시간 초과 · 메우기 캐시 원문 못 읽음 등 일시 실패도 form4_<사유>로 두고 단계는 씀
+// (design D12 추가 3 · 4 — Form 4 는 기록만이라 단계 존재를 좌우하지 않음).
 // 인증 걸쇠(401 · 403)와 *discError 가 아닌 오류(취소된 ctx · 호출자 결함)만 오류(단계 미기록) — 판정 문서와 같은 대우.
 func (s *discSession) edgarForm4(ctx context.Context, sym string, cik int, sub EdgarSubmissions, day string) (Form4Result, error) {
 	in, err := s.c.edgarForm4Read(ctx, sym, cik, sub, day, func(f EdgarFiling, path string) ([]byte, error) {

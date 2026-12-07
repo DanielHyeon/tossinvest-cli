@@ -61,6 +61,9 @@ func TestRunKRLimitWritesDeferredStage(t *testing.T) {
 	if !strings.Contains(out, "run: 공시 갱신 못 함 1종목(KR 2026-11-16): 000010\n") || !strings.Contains(out, "run: 공시 HTTP 시도 4 / 상한 4\n") {
 		t.Errorf("stdout %q, want the deferred line and the attempt line", out)
 	}
+	if strings.Contains(out, "공시 원문 없음") {
+		t.Errorf("forward stage printed a backfill line: %q", out)
+	}
 	if strings.Contains(out+errOut, "--max-dart-calls 를 올려") {
 		t.Errorf("rerun hint on a written stage: %q", out+errOut)
 	}
@@ -95,6 +98,10 @@ func TestRunKRLateSignalsIsBackfill(t *testing.T) {
 	}
 	if w.disc.total() != 0 || !strings.Contains(out, "run: 공시 HTTP 시도 0 / 상한 2000\n") {
 		t.Errorf("backfill made %d disclosure calls (stdout %q)", w.disc.total(), out)
+	}
+	// 실행 날짜 자체가 메우기인 단계도 결측 종목을 stdout 한 줄로 냄(design D12 추가 4 — 「공시 HTTP 시도 0」 에 묻히지 않게).
+	if !strings.Contains(out, "run: 공시 원문 없음(메우기) 1종목(KR 2026-11-16): 000010\n") {
+		t.Errorf("stdout %q, want the backfill-missing line", out)
 	}
 	in := w.stageInput(t, MarketKR, day, stageSignals)
 	want := discDocCorpCode + "_" + disclosureGapBackfill
@@ -150,14 +157,15 @@ func TestRunKRFillsBackfillsSignalsCacheOnly(t *testing.T) {
 	for _, c := range []struct {
 		name  string
 		extra []string
+		line  bool // stdout 메우기 결측 줄(design D12 추가 4)
 		want  func(t *testing.T, in StageInput)
 	}{
-		{"no cache", nil, func(t *testing.T, in StageInput) {
+		{"no cache", nil, true, func(t *testing.T, in StageInput) {
 			if s := scoreOf(t, in, "000010"); !slices.Equal(s.Missing, []string{discDocCorpCode + "_" + disclosureGapBackfill}) || candOf(t, in, "000010").DisclosureGap != disclosureGapBackfill {
 				t.Errorf("record %+v", s)
 			}
 		}},
-		{"cache", []string{"--disclosure-cache", src.discCache}, func(t *testing.T, in StageInput) {
+		{"cache", []string{"--disclosure-cache", src.discCache}, false, func(t *testing.T, in StageInput) {
 			if jsonOf(t, scoreOf(t, in, "000010")) != jsonOf(t, scoreOf(t, fwd, "000010")) || jsonOf(t, candOf(t, in, "000010")) != jsonOf(t, candOf(t, fwd, "000010")) {
 				t.Errorf("cache backfill %+v, want the forward score %+v", scoreOf(t, in, "000010"), scoreOf(t, fwd, "000010"))
 			}
@@ -178,6 +186,9 @@ func TestRunKRFillsBackfillsSignalsCacheOnly(t *testing.T) {
 			}
 			if w.disc.total() != 0 || w.discOpens != 0 || w.disc.keyed != 0 || strings.Contains(out, "공시 HTTP 시도") {
 				t.Errorf("cache-only backfill: calls %d opens %d keyed %d stdout %q", w.disc.total(), w.discOpens, w.disc.keyed, out)
+			}
+			if line := "run: 공시 원문 없음(메우기) 1종목(KR " + d0 + "): 000010\n"; strings.Contains(out, line) != c.line || !c.line && strings.Contains(out, "공시 원문 없음") {
+				t.Errorf("stdout %q, want the backfill-missing line %v", out, c.line)
 			}
 			c.want(t, w.stageInput(t, MarketKR, d0, stageSignals))
 			verifyOK(t, w)
@@ -234,8 +245,13 @@ func TestRunUSSkippedDayIsBackfillPerStage(t *testing.T) {
 	if w.disc.total() != 0 {
 		t.Fatalf("wed made %d EDGAR calls — no candidate should pass on %s", w.disc.total(), wed)
 	}
-	if rc, out, errOut := w.run(t, atKST("2026-12-05", 10, 0), "--market", "US", "--date", fri); rc != 0 {
+	rc, out, errOut := w.run(t, atKST("2026-12-05", 10, 0), "--market", "US", "--date", fri)
+	if rc != 0 {
 		t.Fatalf("fri rc %d out %q err %q", rc, out, errOut)
+	}
+	// 메우기 결측 줄은 단계마다 — 목요일(메우기) 한 줄, 금요일(앞으로 돎)은 없음(design D12 추가 4).
+	if strings.Count(out, "공시 원문 없음") != 1 || !strings.Contains(out, "run: 공시 원문 없음(메우기) 1종목(US "+thu+"): AAPL\n") {
+		t.Errorf("stdout %q, want exactly the thursday backfill-missing line", out)
 	}
 	th := w.stageInput(t, MarketUS, thu, stageSignals)
 	want := discDocTickers + "_" + disclosureGapBackfill

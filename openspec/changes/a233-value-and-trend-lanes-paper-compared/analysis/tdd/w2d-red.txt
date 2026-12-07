@@ -1,0 +1,51 @@
+# a233 W2d RED (tasks 3.19) — 2026-12-08T06:46:16+09:00, base 878671223, 생산 코드 변경 전
+# 명령: rtk proxy go test -count=1 -v -run '<아래 9개 최상위 시험>' ./tools/a233-lane-paper-compare/
+# 새 시험: disclosure_w2d_test.go(TestDiscBackfillCacheReadFailureKinds · TestAssembleLaneABackfillUnreadableCache · TestAssembleLaneAUSSourcesOrder · TestLaneAFetchOrderHeldByCandidateSlot),
+#          run_w2d_test.go(TestRunStdoutListsEverySymbolPerStage). 단언을 더한 기존 시험(run_w2c_test.go): TestRunKRLateSignalsIsBackfill · TestRunKRFillsBackfillsSignalsCacheOnly ·
+#          TestRunKRLimitWritesDeferredStage · TestRunUSSkippedDayIsBackfillPerStage.
+# 기대: (a) · (b) 시험은 FAIL. (c) A8 · A10 · S3 시험(TestAssembleLaneAUSSourcesOrder · TestLaneAFetchOrderHeldByCandidateSlot · .../limit)은 지금 코드에서 PASS —
+#        생존 변이를 닫는 시험이라 동작 변경이 없음(잡는지는 Manager 변이 재측정으로 확인: analysis/mutation/w2d-manager-survivors.txt).
+# 요약(이 파일 아래 원문에서 셈):
+#   최상위 FAIL 6 · 최상위 PASS 3 · 하위 FAIL 8 · 하위 PASS 8 · panic 0
+#   실패한 최상위 시험: TestDiscBackfillCacheReadFailureKinds TestAssembleLaneABackfillUnreadableCache TestRunKRLateSignalsIsBackfill TestRunKRFillsBackfillsSignalsCacheOnly TestRunUSSkippedDayIsBackfillPerStage TestRunStdoutListsEverySymbolPerStage 
+
+    disclosure_w2d_test.go:116: err a233: opendart opendart_fnltt_00126380_2026_11014_d2026-11-16: backfill_no_original, want cache_unreadable (transient — the stage is not written)
+    disclosure_w2d_test.go:116: err a233: opendart opendart_fnltt_00126380_2026_11014_d2026-11-16: backfill_no_original, want cache_unreadable (transient — the stage is not written)
+    disclosure_w2d_test.go:116: err a233: opendart opendart_company_00126380_d2026-11-16: backfill_no_original, want cache_unreadable (transient — the stage is not written)
+    disclosure_w2d_test.go:116: err a233: opendart opendart_company_00126380_d2026-11-16: backfill_no_original, want cache_unreadable (transient — the stage is not written)
+--- FAIL: TestDiscBackfillCacheReadFailureKinds (0.08s)
+    --- FAIL: TestDiscBackfillCacheReadFailureKinds/fnltt_mode_000 (0.02s)
+    --- FAIL: TestDiscBackfillCacheReadFailureKinds/fnltt_symlink (0.01s)
+    --- PASS: TestDiscBackfillCacheReadFailureKinds/fnltt_not_json (0.01s)
+    --- PASS: TestDiscBackfillCacheReadFailureKinds/fnltt_directory (0.01s)
+    --- PASS: TestDiscBackfillCacheReadFailureKinds/fnltt_other_name (0.01s)
+    --- FAIL: TestDiscBackfillCacheReadFailureKinds/company_mode_000 (0.00s)
+    --- FAIL: TestDiscBackfillCacheReadFailureKinds/company_symlink (0.00s)
+    --- PASS: TestDiscBackfillCacheReadFailureKinds/company_not_json (0.00s)
+    --- PASS: TestDiscBackfillCacheReadFailureKinds/company_directory (0.00s)
+    --- PASS: TestDiscBackfillCacheReadFailureKinds/company_other_name (0.00s)
+    disclosure_w2d_test.go:160: opendart_fnltt_00126380_2026_11014_d2026-11-16.json unreadable: err <nil>, want cache_unreadable (stage not written)
+    disclosure_w2d_test.go:160: opendart_corpcode_d2026-11-16.json unreadable: err <nil>, want cache_unreadable (stage not written)
+    disclosure_w2d_test.go:190: form 4 {Symbol:AAPL Status:unavailable Reason:form4_backfill_no_original Cluster:<nil> Reporters:[] WindowStart: WindowEnd:}, want form4_cache_unreadable
+    disclosure_w2d_test.go:199: unreadable tickers table: err <nil>, want cache_unreadable (stage not written)
+--- FAIL: TestAssembleLaneABackfillUnreadableCache (0.12s)
+    --- FAIL: TestAssembleLaneABackfillUnreadableCache/KR (0.09s)
+    --- FAIL: TestAssembleLaneABackfillUnreadableCache/US (0.03s)
+--- PASS: TestAssembleLaneAUSSourcesOrder (0.02s)
+--- PASS: TestLaneAFetchOrderHeldByCandidateSlot (0.00s)
+--- PASS: TestRunKRLimitWritesDeferredStage (0.12s)
+    run_w2c_test.go:104: stdout "run: KR 2026-11-16 signals 씀\nrun: 공시 HTTP 시도 0 / 상한 2000\nrun: HTTP 시도 10 / 상한 5000\n", want the backfill-missing line
+--- FAIL: TestRunKRLateSignalsIsBackfill (0.09s)
+    run_w2c_test.go:191: stdout "run: KR 2026-11-17 fills 씀\nrun: HTTP 시도 12 / 상한 5000\n", want the backfill-missing line true
+--- FAIL: TestRunKRFillsBackfillsSignalsCacheOnly (0.45s)
+    --- FAIL: TestRunKRFillsBackfillsSignalsCacheOnly/no_cache (0.15s)
+    --- PASS: TestRunKRFillsBackfillsSignalsCacheOnly/cache (0.19s)
+    run_w2c_test.go:254: stdout "run: US 2026-12-04 fills 씀\nrun: US 2026-12-04 signals 씀\nrun: 공시 HTTP 시도 3 / 상한 2000\nrun: HTTP 시도 22 / 상한 5000\n", want exactly the thursday backfill-missing line
+--- FAIL: TestRunUSSkippedDayIsBackfillPerStage (0.41s)
+    run_w2d_test.go:50: stdout "run: KR 2026-11-16 signals 씀\nrun: 공시 HTTP 시도 0 / 상한 2000\nrun: HTTP 시도 10 / 상한 5000\n", want "run: 공시 원문 없음(메우기) 2종목(KR 2026-11-16): 000030 000010\n" and no "공시 갱신 못 함" line
+--- FAIL: TestRunStdoutListsEverySymbolPerStage (0.29s)
+    --- PASS: TestRunStdoutListsEverySymbolPerStage/limit (0.14s)
+    --- FAIL: TestRunStdoutListsEverySymbolPerStage/backfill (0.15s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	1.619s
+FAIL

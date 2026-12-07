@@ -1,0 +1,17 @@
+# a233 W2d 자기 변이 요약(tasks 3.19, design 「D12 추가 4」)
+# 하네스: analysis/harness/w2d_mutation/mutate.py(W2c 구현자 하네스의 틀 — 사본 tools/a233-w2d-mut-<pid>/, 무변이 대조군 전후 GREEN, 앵커 1곳, 원본 sha 전후 대조, 끝나면 사본 삭제)
+# 실행: python3 -I analysis/harness/w2d_mutation/mutate.py <저장소 루트> [변이 id ...]
+# 원문: w2d-mutations-pass1.txt(24 전부, 리뷰 수리 전 트리) · w2d-mutations-pass2.txt(D01 · D06, 리뷰 수리 뒤 트리 = 커밋 트리)
+
+pass1(24): CAUGHT 21 · SURVIVED 2 · BUILD-FAIL 1 · NOT_APPLIED 0 — 대조군 전후 GREEN, 원본 sha ef439693… 전후 같음
+  - BUILD-FAIL D01: 변이가 io/fs 를 미사용으로 만듦(하네스 결함) → pass2 에서 `_ = fs.ErrNotExist` 를 남겨 다시 넣음.
+  - SURVIVED D03(열린 핸들 stat 실패 → 원문 없음) · D05(읽기 실패 EIO → 원문 없음): 방어용 — 시험으로 만들 길 없음.
+    근거: load 는 O_NOFOLLOW|O_NONBLOCK 으로 연 일반 파일 핸들의 fstat · read 실패만 이 갈래로 옴. 시험 픽스처로 만들 수 있는 실패는
+    열기 단계(EACCES · ELOOP)뿐이고(이것은 D02 로 잡힘), fstat · read 를 실패시키려면 FUSE · 결함 주입 seam 이 필요함(새 추상화 금지라 넣지 않음).
+    /proc 같은 읽기 실패 파일은 캐시 디렉터리 안에 둘 수 없음(심링크는 O_NOFOLLOW 로 막힘 · 하드링크는 장치가 다름).
+    동등 변이는 아님 — 실제 FUSE EIO 에서 그 단계가 「원문 없음」으로 굳는 차이가 있음. 남은 위험으로 보고.
+pass2(D01 · D06, 리뷰 수리 — 상한 초과 경우를 문서 하나로 줄인 뒤의 트리): CAUGHT 2 — 대조군 전후 GREEN, 원본 sha 0de63de9… 전후 같음
+
+최종: 변이 24 = CAUGHT 22 · SURVIVED 2(D03 · D05 방어용, 위 근거) · BUILD-FAIL 0(D01 은 pass2 에서 CAUGHT) · NOT_APPLIED 0
+한계: pass1 의 CAUGHT 21 중 D01 · D06 밖 20개는 리뷰 수리(시험 파일 한 곳 — 상한 초과 경우를 정기보고서 하나로) 전 트리에서 잼.
+      수리는 company 상한 초과 하위 시험 하나를 뺀 것뿐이고, 그 하위 시험만 잡은 변이는 D06 하나(pass2 에서 다시 잼)였음.
