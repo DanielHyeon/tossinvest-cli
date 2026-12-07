@@ -1,7 +1,7 @@
-# 명령: TMPDIR=/tmp/claude-1000 python3 -I -B openspec/changes/a236-sdd-test-runs-every-python-suite/analysis/mutation/mutate.py — 실행 2026-12-08T02:52:39+09:00, rc 0 (리뷰 수리 뒤 재실행: 변이 ⑥ 추가 · sparse 사본)
+# 명령: TMPDIR=<scratchpad> python3 -I -B openspec/changes/a236-sdd-test-runs-every-python-suite/analysis/mutation/mutate.py — 실행 2026-12-08T04:22:33+09:00, rc 0 (task 3.3 시험 수리 746d48434 뒤 재실행)
 # 참고: ②의 'FAIL: test_boom (test_bad…)' 줄은 시험 단언 메시지에 실린 임시 픽스처 출력임(실패한 시험 아님)
-# 첫 실행(HEAD a22878570, ①~⑤ 5/5 CAUGHT)은 커밋 1555c7971 의 이 파일에 있음
-# a236 변이 — HEAD 62dc8606907157e1a5e485348fa2dd195db26524 — 사본 /tmp/claude-1000/a236-mut-hozcm6ak/clone — 3.12.3
+# 첫 실행(HEAD a22878570, ①~⑤ 5/5 CAUGHT)은 커밋 1555c7971, 둘째(HEAD 62dc86069, 6/6)는 85107e4b0 의 이 파일에 있음
+# a236 변이 — HEAD 746d4843433ebcef6244fbc1069145151c8106d8 — 사본 /tmp/claude-1000/s/747251744373/scratchpad/a236-mut-_whl2n9x/clone — 3.12.3
 대조군(무변이): rc 0 — OK
 ① openspec/ 제외 삭제: CAUGHT — rc 1 — FAILED (failures=2)
     FAIL: test_2_skips_openspec_harness_tests (test_run_python_suites.RunPythonSuitesTests.test_2_skips_openspec_harness_tests)
