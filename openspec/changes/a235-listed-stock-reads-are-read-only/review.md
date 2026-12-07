@@ -1,5 +1,7 @@
 # a235 Review
 
+- **Function Logic Map: not-applicable** — 기존 Go 함수 본문 변경 0(`git diff --stat 5bc3ac536..HEAD -- '*.go'` 6 파일 2593 insertions · 0 deletions, 전부 새 파일: `internal/official/listed_stocks_reads.go` · 시험 3 · 하네스 2). gate ⑤ `check_analysis.py` 실측 「required 0 function(s) — judged at HEAD a492da9bc55b」(origin/main 병합 뒤). 착지 기록 불가(`--record-landing` rc 1 「no `revision: current` evidence pins a landing」 — 고정 번들 0, `analysis/gate/record-landing.log`).
+
 ## 3.1 구현자 gstack `review` — r1 (2026-12-07, base `5bc3ac536`, HEAD `139452abe` + 미커밋 구현)
 
 - 범위: `internal/official/listed_stocks_reads.go`(신규) · `a235_listed_stocks_test.go` · `a235_listed_stocks_read_only_test.go` · `docs/pm` Story 등록 · `analysis/`.
