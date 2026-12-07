@@ -35,7 +35,7 @@ MUTANTS = [
     ("M06 영업이익 두 ID 충돌을 첫 값으로", "opendart.go",
      "		case slices.ContainsFunc(found, func(v string) bool { return v != found[0] }):", "		case false:", "TestDartFinancialsDuplicateAndAliasRules"),
     ("M07 3분기 손익을 누적 대신 3분기 단독", "opendart.go",
-     "	if reprt == dartReprtQ3 && flow {", "	if false {", "TestDartFinancialsSamsungQ3IsCumulative"),
+     "	if reprt != dartReprtFY && flow {", "	if false {", "TestDartFinancialsSamsungQ3IsCumulative"),  # 7회차: B1 로 넓힌 같은 자리
     ("M08 금액 모양 검사 완화(쉼표 · 소수 허용)", "opendart.go",
      "dartAmountShape    = regexp.MustCompile(`^-?[0-9]+$`)", "dartAmountShape    = regexp.MustCompile(`^[-+0-9,. ]+$`)", "TestDartFinancialsAmountShapes"),
     ("M09 쉼표 숫자 모양 완화", "opendart.go",
@@ -114,7 +114,7 @@ MUTANTS = [
      "return DartSharesPick{Shares: &f, Basis: DartSharesBasisIssuedSubstitute}", "return DartSharesPick{Shares: &f, Basis: DartSharesBasisOutstanding}",
      "TestDartValSharesSubstitution"),
     ("M43 (43) 대체 없이 결측(유통 없으면 바로 결측)", "opendart.go",
-     "case s.Issued != nil:", "case false && s.Issued != nil:", "TestDartValSharesSubstitution"),
+     "case dartPositive(s.Issued):", "case false && dartPositive(s.Issued):", "TestDartValSharesSubstitution"),  # 7회차: 수리 3 뒤 자리
     ("M44 (43) 둘 다 없으면 0", "opendart.go",
      "return DartSharesPick{Missing: DartSharesMissing}", "return DartSharesPick{Shares: &ValFact{Name: \"shares\", Value: \"0\", Unit: \"shares\"}, Basis: DartSharesBasisOutstanding}",
      "TestDartValSharesSubstitution"),
@@ -123,7 +123,7 @@ MUTANTS = [
     ("M46 (44 KR) 전전기 이력 무시하고 0", "opendart.go",
      "case cells[1] == nil && cells[2] == nil:", "case cells[1] == nil:", "TestDartDPSThreeYearRule"),
     ("M47 (44 US) 이력 있는데 0", "edgar.go",
-     "if slices.ContainsFunc(dps, func(x edgarRawFact) bool", "if false && slices.ContainsFunc(dps, func(x edgarRawFact) bool", "TestEdgarDPSThreeYearRule"),
+     "if slices.ContainsFunc(evidence, func(x edgarRawFact) bool", "if false && slices.ContainsFunc(evidence, func(x edgarRawFact) bool", "TestEdgarDPSThreeYearRule"),  # 7회차: 수리 2 뒤 자리
     ("M48 (44 US) 3년 대신 최근 1년만 보고 0", "edgar.go",
      "for y := a.fy; y > a.fy-3; y-- {", "for y := a.fy; y > a.fy-1; y-- {", "TestEdgarDPSThreeYearRule"),
     ("M49 (44) 근거 없는 0", "disclosure_dividend.go",
@@ -141,6 +141,31 @@ MUTANTS = [
      "if a.filed > asOf {", "if a.filed >= asOf {", "TestEdgarFactsFiledOnAsOfIncluded"),
     ("M55 (46) Form 4 당일 접수 제외", "edgar.go",
      "f.FilingDate > asOf", "f.FilingDate >= asOf", "TestEdgarForm4FiledOnAsOfIncluded"),
+    # 7회차: B1(1분기 · 반기 해석) · 수리 1~3.
+    ("M56 (B1) 분기 누적 규칙을 3분기만으로 되돌림(1분기 · 반기 손익을 3개월 값으로)", "opendart.go",
+     "\tif reprt != dartReprtFY && flow {", "\tif reprt == dartReprtQ3 && flow {", "TestDartQuarterlyCumulativeReducesToThreeMonthAmounts"),
+    ("M57 (B1) 반기만 3개월 값(11012 를 누적 아닌 값으로)", "opendart.go",
+     "\tif reprt != dartReprtFY && flow {", "\tif reprt != dartReprtFY && reprt != dartReprtH1 && flow {", "TestDartQuarterlyCumulativeReducesToThreeMonthAmounts"),
+    ("M58 (B1) 1분기만 3개월 값(누적 칸 안 읽음)", "opendart.go",
+     "\tif reprt != dartReprtFY && flow {", "\tif reprt != dartReprtFY && reprt != dartReprtQ1 && flow {", "TestDartQuarterlyEdgeVerdictsMatchQ3"),
+    ("M59 (B1) 1분기 · 반기 종류 뒤바꿈", "opendart.go",
+     "dartReprtQ1: ValKindQ1, dartReprtH1: ValKindH1", "dartReprtQ1: ValKindH1, dartReprtH1: ValKindQ1", "TestDartQuarterlyCumulativeReducesToThreeMonthAmounts"),
+    ("M60 (B1) 반기 요청을 다시 거절", "opendart.go",
+     "case dartReprtFY, dartReprtQ1, dartReprtH1, dartReprtQ3:", "case dartReprtFY, dartReprtQ1, dartReprtQ3:", "TestDartFinancialsReportCodeSetBeforeRequest"),
+    ("M61 (B1) 목록 밖 보고서 코드 요청 허용", "opendart.go",
+     "case dartReprtFY, dartReprtQ1, dartReprtH1, dartReprtQ3:", "case dartReprtFY, dartReprtQ1, dartReprtH1, dartReprtQ3, \"11015\":", "TestDartFinancialsReportCodeSetBeforeRequest"),
+    ("M62 (수리 1 · u2) 한 해를 두 10-K 가 주장해도 첫째만 봄", "edgar.go",
+     "if len(ks) != 1 {", "if len(ks) == 0 {", "TestEdgarDPSThreeYearRule"),
+    ("M63 (수리 2) 증거 목록에서 PaymentsOfDividends 빼기", "edgar.go",
+     "\"PaymentsOfDividends\", \"PaymentsOfDividendsCommonStock\",", "\"PaymentsOfDividendsCommonStock\",", "TestEdgarDPSDividendEvidenceConcepts"),
+    ("M64 (수리 2) 0 값 거름 빼기(0 인 사실도 증거)", "edgar.go",
+     "slices.Contains(three, x.Accn) && edgarNonZero(x.Val)", "slices.Contains(three, x.Accn)", "TestEdgarDPSDividendEvidenceConcepts"),
+    ("M65 (수리 2) 증거를 Declared 하나로 되돌림", "edgar.go",
+     "for _, c := range edgarDividendEvidence {", "for _, c := range edgarDividendEvidence[:1] {", "TestEdgarDPSDividendEvidenceConcepts"),
+    ("M66 (수리 3) 유통 0 을 그대로 씀", "opendart.go",
+     "case dartPositive(s.Outstanding):", "case s.Outstanding != nil:", "TestDartValSharesSubstitution"),
+    ("M67 (수리 3) 발행 0 을 대체값으로 씀", "opendart.go",
+     "case dartPositive(s.Issued):", "case s.Issued != nil:", "TestDartValSharesSubstitution"),
 ]
 
 
