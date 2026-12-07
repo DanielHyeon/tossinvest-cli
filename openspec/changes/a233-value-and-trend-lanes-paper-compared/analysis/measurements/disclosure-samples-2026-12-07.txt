@@ -1,6 +1,7 @@
 # a233 공시 원문 표본 — OpenDART · EDGAR (2026-12-07)
 
-상한: OpenDART 9 · EDGAR 6. 사람 승인 약 8회 — 형식 오류로 실패한 1회 + 표본 8회 = 9회, Manager 해석 · 사용자에게 보고됨.
+상한: OpenDART 13 · EDGAR 6. 사람 승인 약 8회 — 형식 오류로 실패한 1회 + 표본 8회 = 9회, Manager 해석 · 사용자에게 보고됨.
+OpenDART +4 = 사람 승인 2026-12-07 다섯째 답 1번 『OpenDART 1분기·반기 표본 4회까지 승인』(design D10 41) — dart-09~12.
 
 생성: `analysis/harness/disclosure_samples.py` — `--cache-only` 로 다시 만들면 이 파일과 바이트가 같아야 함.
 원문 캐시: `~/.cache/tossos-a233/disclosure-samples/raw/` · 커밋 대상: `analysis/measurements/disclosure-samples/`.
@@ -20,16 +21,20 @@
 | 7 | dart-06 | opendart.fss.or.kr alotMatter.json | `{"bsns_year": "2025", "corp_code": "00126380", "reprt_code": "11011"}` | 200 | 000 / 정상 | 3354 (전송 3354, 압축 없음) | 794dc1d22533 | 74 | 2026-12-06T23:02:50.258463Z |
 | 8 | dart-07 | opendart.fss.or.kr stockTotqySttus.json | `{"bsns_year": "2025", "corp_code": "00126380", "reprt_code": "11011"}` | 200 | 000 / 정상 | 1602 (전송 1602, 압축 없음) | ea7904830f1c | 78 | 2026-12-06T23:02:51.534119Z |
 | 9 | dart-08 | opendart.fss.or.kr list.json | `{"bgn_de": "20261123", "end_de": "20261207", "page_count": "100", "page_no": "1", "pblntf_ty": "B"}` | 200 | 000 / 정상 | 24401 (전송 24401, 압축 없음) | 9c037dc38f37 | 124 | 2026-12-06T23:02:52.813274Z |
-| 10 | edgar-01 | www.sec.gov files/company_tickers.json | `/files/company_tickers.json` | 200 | — | 791425 (전송 217454, gzip) | 28df77f049ca | 86 | 2026-12-06T23:02:54.138433Z |
-| 11 | edgar-02 | data.sec.gov submissions(AAPL) | `/submissions/CIK0000320193.json` | 200 | — | 163708 (전송 28390, gzip) | ca5b426d5a33 | 43 | 2026-12-06T23:02:55.428494Z |
-| 12 | edgar-03 | data.sec.gov companyfacts(AAPL) | `/api/xbrl/companyfacts/CIK0000320193.json` | 200 | — | 3859564 (전송 277466, gzip) | f085735b4d08 | 46 | 2026-12-06T23:02:56.673425Z |
-| 13 | edgar-04 | www.sec.gov Archives Form 4(AAPL) | `/Archives/edgar/data/320193/000114036126046868/form4.xml` | 200 | — | 3294 (전송 968, gzip) | 72cb28aed8e5 | 33 | 2026-12-06T23:02:57.928256Z |
-| 14 | edgar-05 | data.sec.gov submissions(JPM) | `/submissions/CIK0000019617.json` | 200 | — | 4630236 (전송 467441, gzip) | 00db97dca71f | 44 | 2026-12-06T23:02:59.162579Z |
-| 15 | edgar-06 | www.sec.gov Archives Form 4(JPM) | `/Archives/edgar/data/19617/000122520826008974/doc4.xml` | 200 | — | 7271 (전송 1000, gzip) | 756091cb41b9 | 47 | 2026-12-06T23:03:00.421125Z |
+| 10 | dart-09 | opendart.fss.or.kr fnlttSinglAcntAll.json | `{"bsns_year": "2026", "corp_code": "00126380", "fs_div": "CFS", "reprt_code": "11013"}` | 200 | 000 / 정상 | 96626 (전송 96626, 압축 없음) | c4a7317c629e | 90 | 2026-12-07T00:50:07.570774Z |
+| 11 | dart-10 | opendart.fss.or.kr fnlttSinglAcntAll.json | `{"bsns_year": "2026", "corp_code": "00126380", "fs_div": "CFS", "reprt_code": "11012"}` | 200 | 000 / 정상 | 102781 (전송 102781, 압축 없음) | f162ac63d40d | 87 | 2026-12-07T00:50:08.862303Z |
+| 12 | dart-11 | opendart.fss.or.kr fnlttSinglAcntAll.json | `{"bsns_year": "2026", "corp_code": "00688996", "fs_div": "CFS", "reprt_code": "11013"}` | 200 | 000 / 정상 | 155320 (전송 155320, 압축 없음) | d9423968189f | 93 | 2026-12-07T00:50:10.151073Z |
+| 13 | dart-12 | opendart.fss.or.kr fnlttSinglAcntAll.json | `{"bsns_year": "2026", "corp_code": "00688996", "fs_div": "CFS", "reprt_code": "11012"}` | 200 | 000 / 정상 | 164441 (전송 164441, 압축 없음) | 4ae8b444663c | 132 | 2026-12-07T00:50:11.445747Z |
+| 14 | edgar-01 | www.sec.gov files/company_tickers.json | `/files/company_tickers.json` | 200 | — | 791425 (전송 217454, gzip) | 28df77f049ca | 86 | 2026-12-06T23:02:54.138433Z |
+| 15 | edgar-02 | data.sec.gov submissions(AAPL) | `/submissions/CIK0000320193.json` | 200 | — | 163708 (전송 28390, gzip) | ca5b426d5a33 | 43 | 2026-12-06T23:02:55.428494Z |
+| 16 | edgar-03 | data.sec.gov companyfacts(AAPL) | `/api/xbrl/companyfacts/CIK0000320193.json` | 200 | — | 3859564 (전송 277466, gzip) | f085735b4d08 | 46 | 2026-12-06T23:02:56.673425Z |
+| 17 | edgar-04 | www.sec.gov Archives Form 4(AAPL) | `/Archives/edgar/data/320193/000114036126046868/form4.xml` | 200 | — | 3294 (전송 968, gzip) | 72cb28aed8e5 | 33 | 2026-12-06T23:02:57.928256Z |
+| 18 | edgar-05 | data.sec.gov submissions(JPM) | `/submissions/CIK0000019617.json` | 200 | — | 4630236 (전송 467441, gzip) | 00db97dca71f | 44 | 2026-12-06T23:02:59.162579Z |
+| 19 | edgar-06 | www.sec.gov Archives Form 4(JPM) | `/Archives/edgar/data/19617/000122520826008974/doc4.xml` | 200 | — | 7271 (전송 1000, gzip) | 756091cb41b9 | 47 | 2026-12-06T23:03:00.421125Z |
 
 ## 2. 누계 · 상한 · 멈춤
 
-- opendart: 누계 9 / 상한 9 (호스트별: opendart.fss.or.kr 9) · 남은 상한 0
+- opendart: 누계 13 / 상한 13 (호스트별: opendart.fss.or.kr 13) · 남은 상한 0
 - edgar: 누계 6 / 상한 6 (호스트별: data.sec.gov 3, www.sec.gov 3) · 남은 상한 0
 - 멈춤(그룹별): 없음
 - 못 받은 것: 없음
@@ -70,6 +75,22 @@
   - `Cache-Control: no-store`
   - `Expires: Thu, 01 Jan 1970 00:00:00 GMT`
 - dart-08 헤더 이름 전체(8): Cache-Control, Cache-Control, Connection, Set-Cookie, Pragma, Expires, Date, Content-Type
+  - `Cache-Control: no-cache`
+  - `Cache-Control: no-store`
+  - `Expires: Thu, 01 Jan 1970 00:00:00 GMT`
+- dart-09 헤더 이름 전체(8): Cache-Control, Cache-Control, Connection, Set-Cookie, Pragma, Expires, Date, Content-Type
+  - `Cache-Control: no-cache`
+  - `Cache-Control: no-store`
+  - `Expires: Thu, 01 Jan 1970 00:00:00 GMT`
+- dart-10 헤더 이름 전체(8): Cache-Control, Cache-Control, Connection, Set-Cookie, Pragma, Expires, Date, Content-Type
+  - `Cache-Control: no-cache`
+  - `Cache-Control: no-store`
+  - `Expires: Thu, 01 Jan 1970 00:00:00 GMT`
+- dart-11 헤더 이름 전체(8): Cache-Control, Cache-Control, Connection, Set-Cookie, Pragma, Expires, Date, Content-Type
+  - `Cache-Control: no-cache`
+  - `Cache-Control: no-store`
+  - `Expires: Thu, 01 Jan 1970 00:00:00 GMT`
+- dart-12 헤더 이름 전체(8): Cache-Control, Cache-Control, Connection, Set-Cookie, Pragma, Expires, Date, Content-Type
   - `Cache-Control: no-cache`
   - `Cache-Control: no-store`
   - `Expires: Thu, 01 Jan 1970 00:00:00 GMT`
@@ -129,6 +150,10 @@
 - dart-06: 원문 gz 554 바이트 → 원문 그대로(`.body.gz`)
 - dart-07: 원문 gz 488 바이트 → 원문 그대로(`.body.gz`)
 - dart-08: 원문 gz 3329 바이트 → 원문 그대로(`.body.gz`)
+- dart-09: 원문 gz 7000 바이트 → 원문 그대로(`.body.gz`)
+- dart-10: 원문 gz 7395 바이트 → 원문 그대로(`.body.gz`)
+- dart-11: 원문 gz 9744 바이트 → 원문 그대로(`.body.gz`)
+- dart-12: 원문 gz 10309 바이트 → 원문 그대로(`.body.gz`)
 - edgar-01: 원문 gz 213714 바이트 → 원문 그대로(`.body.gz`)
 - edgar-02: 원문 gz 27564 바이트 → 원문 그대로(`.body.gz`)
 - edgar-03: 원문 gz 261063 바이트 → 원문 그대로(`.body.gz`)
@@ -308,12 +333,189 @@
   - `ifrs-full_RecognisedLiabilitiesDefinedBenefitPlan` 「순확정급여부채」
   - `ifrs-full_ReinsuranceContractsHeldThatAreLiabilities` 「재보험계약부채」
 
+### dart-09 fnlttSinglAcntAll 삼성전자 2026 1분기보고서(11013) CFS
+
+- 최상위 키: status, message, list
+- status/message: 000 / 정상
+- list 길이: 215
+- 항목 필드(등장 순서 합집합): rcept_no, reprt_code, bsns_year, corp_code, sj_div, sj_nm, account_id, account_nm, account_detail, thstrm_nm, thstrm_amount, frmtrm_nm, frmtrm_amount, ord, currency, thstrm_add_amount, frmtrm_q_nm, frmtrm_q_amount, frmtrm_add_amount
+- sj_div(sj_nm) 별 행 수: BS(재무상태표) 49, IS(손익계산서) 17, CIS(포괄손익계산서) 13, CF(현금흐름표) 38, SCE(자본변동표) 98
+- 대상 계정 행(account_id 가 대상 id 이거나 account_nm 이 대상 이름) — 금액 필드는 `*_amount` · `*_nm` · `*_dt` · currency:
+  - BS `ifrs-full_CurrentAssets` 「유동자산」 detail='-' {"thstrm_nm": "제 58 기 1분기말", "thstrm_amount": "306220075000000", "frmtrm_nm": "제 57 기말", "frmtrm_amount": "247684612000000", "currency": "KRW"}
+  - BS `ifrs-full_Inventories` 「재고자산」 detail='-' {"thstrm_nm": "제 58 기 1분기말", "thstrm_amount": "58278373000000", "frmtrm_nm": "제 57 기말", "frmtrm_amount": "52636828000000", "currency": "KRW"}
+  - BS `ifrs-full_Equity` 「자본총계」 detail='-' {"thstrm_nm": "제 58 기 1분기말", "thstrm_amount": "486635976000000", "frmtrm_nm": "제 57 기말", "frmtrm_amount": "436320337000000", "currency": "KRW"}
+  - BS `ifrs-full_IssuedCapital` 「자본금」 detail='-' {"thstrm_nm": "제 58 기 1분기말", "thstrm_amount": "897514000000", "frmtrm_nm": "제 57 기말", "frmtrm_amount": "897514000000", "currency": "KRW"}
+  - BS `ifrs-full_CurrentLiabilities` 「유동부채」 detail='-' {"thstrm_nm": "제 58 기 1분기말", "thstrm_amount": "120603778000000", "frmtrm_nm": "제 57 기말", "frmtrm_amount": "106411348000000", "currency": "KRW"}
+  - BS `ifrs-full_Liabilities` 「부채총계」 detail='-' {"thstrm_nm": "제 58 기 1분기말", "thstrm_amount": "146703628000000", "frmtrm_nm": "제 57 기말", "frmtrm_amount": "130621773000000", "currency": "KRW"}
+  - IS `dart_OperatingIncomeLoss` 「영업이익」 detail='-' {"thstrm_nm": "제 58 기 1분기", "thstrm_amount": "57232797000000", "thstrm_add_amount": "57232797000000", "frmtrm_q_nm": "제 57 기 1분기", "frmtrm_q_amount": "6685272000000", "frmtrm_add_amount": "6685272000000", "currency": "KRW"}
+  - IS `ifrs-full_ProfitLoss` 「분기순이익」 detail='-' {"thstrm_nm": "제 58 기 1분기", "thstrm_amount": "47225272000000", "thstrm_add_amount": "47225272000000", "frmtrm_q_nm": "제 57 기 1분기", "frmtrm_q_amount": "8222878000000", "frmtrm_add_amount": "8222878000000", "currency": "KRW"}
+  - CIS `ifrs-full_ProfitLoss` 「분기순이익」 detail='-' {"thstrm_nm": "제 58 기 1분기", "thstrm_amount": "47225272000000", "thstrm_add_amount": "47225272000000", "frmtrm_q_nm": "제 57 기 1분기", "frmtrm_q_amount": "8222878000000", "frmtrm_add_amount": "8222878000000", "currency": "KRW"}
+  - CF `ifrs-full_ProfitLoss` 「분기순이익」 detail='-' {"thstrm_nm": "제 58 기 1분기", "thstrm_amount": "47225272000000", "frmtrm_q_nm": "제 57 기 1분기", "frmtrm_q_amount": "8222878000000", "frmtrm_amount": "8222878000000", "currency": "KRW"}
+  - SCE `ifrs-full_Equity` 「자본총계」 detail='자본|지배기업 소유주지분|자본금' {"thstrm_nm": "제 58 기 1분기", "thstrm_amount": "897514000000", "frmtrm_q_nm": "제 57 기 1분기", "frmtrm_q_amount": "897514000000", "currency": "KRW"}
+  - SCE `ifrs-full_Equity` 「자본총계」 detail='자본|지배기업 소유주지분|이익잉여금' {"thstrm_nm": "제 58 기 1분기", "thstrm_amount": "445609819000000", "frmtrm_q_nm": "제 57 기 1분기", "frmtrm_q_amount": "373062171000000", "currency": "KRW"}
+  - SCE `ifrs-full_Equity` 「자본총계」 detail='자본|지배기업 소유주지분|기타자본항목' {"thstrm_nm": "제 58 기 1분기", "thstrm_amount": "23053575000000", "frmtrm_q_nm": "제 57 기 1분기", "frmtrm_q_amount": "17497516000000", "currency": "KRW"}
+  - SCE `ifrs-full_Equity` 「자본총계」 detail='자본|지배기업 소유주지분' {"thstrm_nm": "제 58 기 1분기", "thstrm_amount": "473964801000000", "frmtrm_q_nm": "제 57 기 1분기", "frmtrm_q_amount": "395861094000000", "currency": "KRW"}
+  - SCE `ifrs-full_Equity` 「자본총계」 detail='자본|비지배지분' {"thstrm_nm": "제 58 기 1분기", "thstrm_amount": "12671175000000", "frmtrm_q_nm": "제 57 기 1분기", "frmtrm_q_amount": "10753175000000", "currency": "KRW"}
+  - SCE `ifrs-full_Equity` 「자본총계」 detail='연결재무제표 [member]' {"thstrm_nm": "제 58 기 1분기", "thstrm_amount": "486635976000000", "frmtrm_q_nm": "제 57 기 1분기", "frmtrm_q_amount": "406614269000000", "frmtrm_amount": "436320337000000", "currency": "KRW"}
+  - SCE `ifrs-full_Equity` 「자본총계」 detail='자본|지배기업 소유주지분|주식발행초과금' {"thstrm_nm": "제 58 기 1분기", "thstrm_amount": "4403893000000", "frmtrm_q_nm": "제 57 기 1분기", "frmtrm_q_amount": "4403893000000", "currency": "KRW"}
+  - SCE `ifrs-full_ProfitLoss` 「분기순이익」 detail='자본|지배기업 소유주지분|자본금' {"thstrm_nm": "제 58 기 1분기", "thstrm_amount": "0", "frmtrm_q_nm": "제 57 기 1분기", "frmtrm_q_amount": "0", "currency": "KRW"}
+  - SCE `ifrs-full_ProfitLoss` 「분기순이익」 detail='자본|지배기업 소유주지분|이익잉여금' {"thstrm_nm": "제 58 기 1분기", "thstrm_amount": "47101190000000", "frmtrm_q_nm": "제 57 기 1분기", "frmtrm_q_amount": "8028407000000", "currency": "KRW"}
+  - SCE `ifrs-full_ProfitLoss` 「분기순이익」 detail='자본|지배기업 소유주지분|기타자본항목' {"thstrm_nm": "제 58 기 1분기", "thstrm_amount": "0", "frmtrm_q_nm": "제 57 기 1분기", "frmtrm_q_amount": "0", "currency": "KRW"}
+  - SCE `ifrs-full_ProfitLoss` 「분기순이익」 detail='자본|지배기업 소유주지분' {"thstrm_nm": "제 58 기 1분기", "thstrm_amount": "47101190000000", "frmtrm_q_nm": "제 57 기 1분기", "frmtrm_q_amount": "8028407000000", "currency": "KRW"}
+  - SCE `ifrs-full_ProfitLoss` 「분기순이익」 detail='자본|비지배지분' {"thstrm_nm": "제 58 기 1분기", "thstrm_amount": "124082000000", "frmtrm_q_nm": "제 57 기 1분기", "frmtrm_q_amount": "194471000000", "currency": "KRW"}
+  - SCE `ifrs-full_ProfitLoss` 「분기순이익」 detail='연결재무제표 [member]' {"thstrm_nm": "제 58 기 1분기", "thstrm_amount": "47225272000000", "frmtrm_q_nm": "제 57 기 1분기", "frmtrm_q_amount": "8222878000000", "currency": "KRW"}
+  - SCE `ifrs-full_ProfitLoss` 「분기순이익」 detail='자본|지배기업 소유주지분|주식발행초과금' {"thstrm_nm": "제 58 기 1분기", "thstrm_amount": "0", "frmtrm_q_nm": "제 57 기 1분기", "frmtrm_q_amount": "0", "currency": "KRW"}
+- 대상 account_id 중 이 응답에 없는 것: 없음
+
+### dart-10 fnlttSinglAcntAll 삼성전자 2026 반기보고서(11012) CFS
+
+- 최상위 키: status, message, list
+- status/message: 000 / 정상
+- list 길이: 223
+- 항목 필드(등장 순서 합집합): rcept_no, reprt_code, bsns_year, corp_code, sj_div, sj_nm, account_id, account_nm, account_detail, thstrm_nm, thstrm_amount, frmtrm_nm, frmtrm_amount, ord, currency, thstrm_add_amount, frmtrm_q_nm, frmtrm_q_amount, frmtrm_add_amount
+- sj_div(sj_nm) 별 행 수: BS(재무상태표) 49, IS(손익계산서) 17, CIS(포괄손익계산서) 13, CF(현금흐름표) 39, SCE(자본변동표) 105
+- 대상 계정 행(account_id 가 대상 id 이거나 account_nm 이 대상 이름) — 금액 필드는 `*_amount` · `*_nm` · `*_dt` · currency:
+  - BS `ifrs-full_CurrentAssets` 「유동자산」 detail='-' {"thstrm_nm": "제 58 기 반기말", "thstrm_amount": "379711982000000", "frmtrm_nm": "제 57 기말", "frmtrm_amount": "247684612000000", "currency": "KRW"}
+  - BS `ifrs-full_Inventories` 「재고자산」 detail='-' {"thstrm_nm": "제 58 기 반기말", "thstrm_amount": "71389118000000", "frmtrm_nm": "제 57 기말", "frmtrm_amount": "52636828000000", "currency": "KRW"}
+  - BS `ifrs-full_Equity` 「자본총계」 detail='-' {"thstrm_nm": "제 58 기 반기말", "thstrm_amount": "579309676000000", "frmtrm_nm": "제 57 기말", "frmtrm_amount": "436320337000000", "currency": "KRW"}
+  - BS `ifrs-full_IssuedCapital` 「자본금」 detail='-' {"thstrm_nm": "제 58 기 반기말", "thstrm_amount": "897514000000", "frmtrm_nm": "제 57 기말", "frmtrm_amount": "897514000000", "currency": "KRW"}
+  - BS `ifrs-full_CurrentLiabilities` 「유동부채」 detail='-' {"thstrm_nm": "제 58 기 반기말", "thstrm_amount": "134189617000000", "frmtrm_nm": "제 57 기말", "frmtrm_amount": "106411348000000", "currency": "KRW"}
+  - BS `ifrs-full_Liabilities` 「부채총계」 detail='-' {"thstrm_nm": "제 58 기 반기말", "thstrm_amount": "180170840000000", "frmtrm_nm": "제 57 기말", "frmtrm_amount": "130621773000000", "currency": "KRW"}
+  - IS `dart_OperatingIncomeLoss` 「영업이익」 detail='-' {"thstrm_nm": "제 58 기 반기", "thstrm_amount": "89492412000000", "thstrm_add_amount": "146725209000000", "frmtrm_q_nm": "제 57 기 반기", "frmtrm_q_amount": "4676057000000", "frmtrm_add_amount": "11361329000000", "currency": "KRW"}
+  - IS `ifrs-full_ProfitLoss` 「반기순이익」 detail='-' {"thstrm_nm": "제 58 기 반기", "thstrm_amount": "71624461000000", "thstrm_add_amount": "118849733000000", "frmtrm_q_nm": "제 57 기 반기", "frmtrm_q_amount": "5116435000000", "frmtrm_add_amount": "13339313000000", "currency": "KRW"}
+  - CIS `ifrs-full_ProfitLoss` 「반기순이익」 detail='-' {"thstrm_nm": "제 58 기 반기", "thstrm_amount": "71624461000000", "thstrm_add_amount": "118849733000000", "frmtrm_q_nm": "제 57 기 반기", "frmtrm_q_amount": "5116435000000", "frmtrm_add_amount": "13339313000000", "currency": "KRW"}
+  - CF `ifrs-full_ProfitLoss` 「반기순이익」 detail='-' {"thstrm_nm": "제 58 기 반기", "thstrm_amount": "118849733000000", "frmtrm_q_nm": "제 57 기 반기", "frmtrm_q_amount": "5116435000000", "frmtrm_amount": "13339313000000", "currency": "KRW"}
+  - SCE `ifrs-full_Equity` 「자본총계」 detail='자본의 구성요소 [도메인]|지배기업 소유주지분|자본금' {"thstrm_nm": "제 58 기 반기", "thstrm_amount": "897514000000", "frmtrm_q_nm": "제 57 기 반기", "frmtrm_q_amount": "897514000000", "currency": "KRW"}
+  - SCE `ifrs-full_Equity` 「자본총계」 detail='자본의 구성요소 [도메인]|지배기업 소유주지분|이익잉여금' {"thstrm_nm": "제 58 기 반기", "thstrm_amount": "509097564000000", "frmtrm_q_nm": "제 57 기 반기", "frmtrm_q_amount": "375605244000000", "currency": "KRW"}
+  - SCE `ifrs-full_Equity` 「자본총계」 detail='자본의 구성요소 [도메인]|지배기업 소유주지분|기타자본항목' {"thstrm_nm": "제 58 기 반기", "thstrm_amount": "50665769000000", "frmtrm_q_nm": "제 57 기 반기", "frmtrm_q_amount": "7787466000000", "currency": "KRW"}
+  - SCE `ifrs-full_Equity` 「자본총계」 detail='자본의 구성요소 [도메인]|지배기업 소유주지분' {"thstrm_nm": "제 58 기 반기", "thstrm_amount": "565064740000000", "frmtrm_q_nm": "제 57 기 반기", "frmtrm_q_amount": "388694117000000", "currency": "KRW"}
+  - SCE `ifrs-full_Equity` 「자본총계」 detail='자본의 구성요소 [도메인]|비지배지분' {"thstrm_nm": "제 58 기 반기", "thstrm_amount": "14244936000000", "frmtrm_q_nm": "제 57 기 반기", "frmtrm_q_amount": "10867850000000", "currency": "KRW"}
+  - SCE `ifrs-full_Equity` 「자본총계」 detail='연결재무제표 [member]' {"thstrm_nm": "제 58 기 반기", "thstrm_amount": "579309676000000", "frmtrm_q_nm": "제 57 기 반기", "frmtrm_q_amount": "399561967000000", "frmtrm_amount": "436320337000000", "currency": "KRW"}
+  - SCE `ifrs-full_Equity` 「자본총계」 detail='자본의 구성요소 [도메인]|지배기업 소유주지분|주식발행초과금' {"thstrm_nm": "제 58 기 반기", "thstrm_amount": "4403893000000", "frmtrm_q_nm": "제 57 기 반기", "frmtrm_q_amount": "4403893000000", "currency": "KRW"}
+  - SCE `ifrs-full_ProfitLoss` 「반기순이익」 detail='자본의 구성요소 [도메인]|지배기업 소유주지분' {"thstrm_nm": "제 58 기 반기", "thstrm_amount": "118370658000000", "frmtrm_q_nm": "제 57 기 반기", "frmtrm_q_amount": "12962441000000", "currency": "KRW"}
+  - SCE `ifrs-full_ProfitLoss` 「반기순이익」 detail='자본의 구성요소 [도메인]|비지배지분' {"thstrm_nm": "제 58 기 반기", "thstrm_amount": "479075000000", "frmtrm_q_nm": "제 57 기 반기", "frmtrm_q_amount": "376872000000", "currency": "KRW"}
+  - SCE `ifrs-full_ProfitLoss` 「반기순이익」 detail='연결재무제표 [member]' {"thstrm_nm": "제 58 기 반기", "thstrm_amount": "71624461000000", "frmtrm_q_nm": "제 57 기 반기", "frmtrm_q_amount": "5116435000000", "currency": "KRW"}
+  - SCE `ifrs-full_ProfitLoss` 「반기순이익」 detail='자본의 구성요소 [도메인]|지배기업 소유주지분|기타자본항목' {"thstrm_nm": "제 58 기 반기", "thstrm_amount": "0", "frmtrm_q_nm": "제 57 기 반기", "frmtrm_q_amount": "0", "currency": "KRW"}
+  - SCE `ifrs-full_ProfitLoss` 「반기순이익」 detail='자본의 구성요소 [도메인]|지배기업 소유주지분|주식발행초과금' {"thstrm_nm": "제 58 기 반기", "thstrm_amount": "0", "frmtrm_q_nm": "제 57 기 반기", "frmtrm_q_amount": "0", "currency": "KRW"}
+  - SCE `ifrs-full_ProfitLoss` 「반기순이익」 detail='자본의 구성요소 [도메인]|지배기업 소유주지분|자본금' {"thstrm_nm": "제 58 기 반기", "thstrm_amount": "0", "frmtrm_q_nm": "제 57 기 반기", "frmtrm_q_amount": "0", "currency": "KRW"}
+  - SCE `ifrs-full_ProfitLoss` 「반기순이익」 detail='자본의 구성요소 [도메인]|지배기업 소유주지분|이익잉여금' {"thstrm_nm": "제 58 기 반기", "thstrm_amount": "118370658000000", "frmtrm_q_nm": "제 57 기 반기", "frmtrm_q_amount": "12962441000000", "currency": "KRW"}
+- 대상 account_id 중 이 응답에 없는 것: 없음
+
+### dart-11 fnlttSinglAcntAll KB금융 2026 1분기보고서(11013) CFS
+
+- 최상위 키: status, message, list
+- status/message: 000 / 정상
+- list 길이: 338
+- 항목 필드(등장 순서 합집합): rcept_no, reprt_code, bsns_year, corp_code, sj_div, sj_nm, account_id, account_nm, account_detail, thstrm_nm, thstrm_amount, frmtrm_nm, frmtrm_amount, ord, currency, bfefrmtrm_nm, bfefrmtrm_amount, thstrm_add_amount, frmtrm_q_nm, frmtrm_q_amount, frmtrm_add_amount
+- sj_div(sj_nm) 별 행 수: BS(재무상태표) 42, CIS(포괄손익계산서) 49, CF(현금흐름표) 67, SCE(자본변동표) 180
+- 대상 계정 행(account_id 가 대상 id 이거나 account_nm 이 대상 이름) — 금액 필드는 `*_amount` · `*_nm` · `*_dt` · currency:
+  - BS `ifrs-full_Equity` 「자본총계」 detail='-' {"thstrm_nm": "제 19 기 1분기말", "thstrm_amount": "61140136000000", "frmtrm_nm": "제 18 기말", "frmtrm_amount": "60829989000000", "currency": "KRW"}
+  - BS `ifrs-full_IssuedCapital` 「자본금」 detail='-' {"thstrm_nm": "제 19 기 1분기말", "thstrm_amount": "2090558000000", "frmtrm_nm": "제 18 기말", "frmtrm_amount": "2090558000000", "currency": "KRW"}
+  - BS `ifrs-full_Liabilities` 「부채총계」 detail='-' {"thstrm_nm": "제 19 기 1분기말", "thstrm_amount": "768600691000000", "frmtrm_nm": "제 18 기말", "frmtrm_amount": "737093044000000", "currency": "KRW"}
+  - CIS `ifrs-full_ProfitLoss` 「분기순이익」 detail='-' {"thstrm_nm": "제 19 기 1분기", "thstrm_amount": "1916469000000", "thstrm_add_amount": "1916469000000", "frmtrm_q_nm": "제 18 기 1분기", "frmtrm_q_amount": "1699122000000", "frmtrm_add_amount": "1699122000000", "currency": "KRW"}
+  - CIS `ifrs-full_ProfitLossFromOperatingActivities` 「영업이익」 detail='-' {"thstrm_nm": "제 19 기 1분기", "thstrm_amount": "2727566000000", "thstrm_add_amount": "2727566000000", "frmtrm_q_nm": "제 18 기 1분기", "frmtrm_q_amount": "2293028000000", "frmtrm_add_amount": "2293028000000", "currency": "KRW"}
+  - CF `ifrs-full_ProfitLoss` 「분기순이익」 detail='-' {"thstrm_nm": "제 19 기 1분기", "thstrm_amount": "1916469000000", "frmtrm_q_nm": "제 18 기 1분기", "frmtrm_q_amount": "1699122000000", "frmtrm_amount": "1699122000000", "currency": "KRW"}
+  - SCE `ifrs-full_ProfitLoss` 「분기순이익」 detail='연결재무제표 [member]' {"thstrm_nm": "제 19 기 1분기", "thstrm_amount": "1916469000000", "frmtrm_q_nm": "제 18 기 1분기", "frmtrm_q_amount": "1699122000000", "currency": "KRW"}
+  - SCE `ifrs-full_ProfitLoss` 「분기순이익」 detail='자본|비지배지분' {"thstrm_nm": "제 19 기 1분기", "thstrm_amount": "24068000000", "frmtrm_q_nm": "제 18 기 1분기", "frmtrm_q_amount": "1851000000", "currency": "KRW"}
+  - SCE `ifrs-full_ProfitLoss` 「분기순이익」 detail='자본|지배기업주주지분' {"thstrm_nm": "제 19 기 1분기", "thstrm_amount": "1892401000000", "frmtrm_q_nm": "제 18 기 1분기", "frmtrm_q_amount": "1697271000000", "currency": "KRW"}
+  - SCE `ifrs-full_ProfitLoss` 「분기순이익」 detail='자본|지배기업주주지분|기타포괄손익누계액' {"thstrm_nm": "제 19 기 1분기", "thstrm_amount": "0", "frmtrm_q_nm": "제 18 기 1분기", "frmtrm_q_amount": "0", "currency": "KRW"}
+  - SCE `ifrs-full_ProfitLoss` 「분기순이익」 detail='자본|지배기업주주지분|신종자본증권' {"thstrm_nm": "제 19 기 1분기", "thstrm_amount": "0", "frmtrm_q_nm": "제 18 기 1분기", "frmtrm_q_amount": "0", "currency": "KRW"}
+  - SCE `ifrs-full_ProfitLoss` 「분기순이익」 detail='자본|지배기업주주지분|이익잉여금' {"thstrm_nm": "제 19 기 1분기", "thstrm_amount": "1892401000000", "frmtrm_q_nm": "제 18 기 1분기", "frmtrm_q_amount": "1697271000000", "currency": "KRW"}
+  - SCE `ifrs-full_ProfitLoss` 「분기순이익」 detail='자본|지배기업주주지분|자기주식' {"thstrm_nm": "제 19 기 1분기", "thstrm_amount": "0", "frmtrm_q_nm": "제 18 기 1분기", "frmtrm_q_amount": "0", "currency": "KRW"}
+  - SCE `ifrs-full_ProfitLoss` 「분기순이익」 detail='자본|지배기업주주지분|자본금' {"thstrm_nm": "제 19 기 1분기", "thstrm_amount": "0", "frmtrm_q_nm": "제 18 기 1분기", "frmtrm_q_amount": "0", "currency": "KRW"}
+  - SCE `ifrs-full_ProfitLoss` 「분기순이익」 detail='자본|지배기업주주지분|자본잉여금' {"thstrm_nm": "제 19 기 1분기", "thstrm_amount": "0", "frmtrm_q_nm": "제 18 기 1분기", "frmtrm_q_amount": "0", "currency": "KRW"}
+  - SCE `ifrs-full_Equity` 「자본총계」 detail='연결재무제표 [member]' {"thstrm_nm": "제 19 기 1분기", "thstrm_amount": "61140136000000", "frmtrm_q_nm": "제 18 기 1분기", "frmtrm_q_amount": "60134764000000", "frmtrm_amount": "60829989000000", "currency": "KRW"}
+  - SCE `ifrs-full_Equity` 「자본총계」 detail='자본|비지배지분' {"thstrm_nm": "제 19 기 1분기", "thstrm_amount": "1791191000000", "frmtrm_q_nm": "제 18 기 1분기", "frmtrm_q_amount": "1899812000000", "currency": "KRW"}
+  - SCE `ifrs-full_Equity` 「자본총계」 detail='자본|지배기업주주지분' {"thstrm_nm": "제 19 기 1분기", "thstrm_amount": "59348945000000", "frmtrm_q_nm": "제 18 기 1분기", "frmtrm_q_amount": "58234952000000", "currency": "KRW"}
+  - SCE `ifrs-full_Equity` 「자본총계」 detail='자본|지배기업주주지분|기타포괄손익누계액' {"thstrm_nm": "제 19 기 1분기", "thstrm_amount": "-496564000000", "frmtrm_q_nm": "제 18 기 1분기", "frmtrm_q_amount": "-401586000000", "currency": "KRW"}
+  - SCE `ifrs-full_Equity` 「자본총계」 detail='자본|지배기업주주지분|신종자본증권' {"thstrm_nm": "제 19 기 1분기", "thstrm_amount": "3940317000000", "frmtrm_q_nm": "제 18 기 1분기", "frmtrm_q_amount": "5486582000000", "currency": "KRW"}
+  - SCE `ifrs-full_Equity` 「자본총계」 detail='자본|지배기업주주지분|이익잉여금' {"thstrm_nm": "제 19 기 1분기", "thstrm_amount": "46394648000000", "frmtrm_q_nm": "제 18 기 1분기", "frmtrm_q_amount": "36156396000000", "currency": "KRW"}
+  - SCE `ifrs-full_Equity` 「자본총계」 detail='자본|지배기업주주지분|자기주식' {"thstrm_nm": "제 19 기 1분기", "thstrm_amount": "-1682715000000", "frmtrm_q_nm": "제 18 기 1분기", "frmtrm_q_amount": "-1700174000000", "currency": "KRW"}
+  - SCE `ifrs-full_Equity` 「자본총계」 detail='자본|지배기업주주지분|자본금' {"thstrm_nm": "제 19 기 1분기", "thstrm_amount": "2090558000000", "frmtrm_q_nm": "제 18 기 1분기", "frmtrm_q_amount": "2090558000000", "currency": "KRW"}
+  - SCE `ifrs-full_Equity` 「자본총계」 detail='자본|지배기업주주지분|자본잉여금' {"thstrm_nm": "제 19 기 1분기", "thstrm_amount": "9102701000000", "frmtrm_q_nm": "제 18 기 1분기", "frmtrm_q_amount": "16603176000000", "currency": "KRW"}
+- 대상 account_id 중 이 응답에 없는 것: 유동자산(ifrs-full_CurrentAssets), 유동부채(ifrs-full_CurrentLiabilities), 재고자산(ifrs-full_Inventories), 영업이익(dart_OperatingIncomeLoss)
+
+### dart-12 fnlttSinglAcntAll KB금융 2026 반기보고서(11012) CFS
+
+- 최상위 키: status, message, list
+- status/message: 000 / 정상
+- list 길이: 349
+- 항목 필드(등장 순서 합집합): rcept_no, reprt_code, bsns_year, corp_code, sj_div, sj_nm, account_id, account_nm, account_detail, thstrm_nm, thstrm_amount, frmtrm_nm, frmtrm_amount, ord, currency, bfefrmtrm_nm, bfefrmtrm_amount, thstrm_add_amount, frmtrm_q_nm, frmtrm_q_amount, frmtrm_add_amount
+- sj_div(sj_nm) 별 행 수: BS(재무상태표) 42, CIS(포괄손익계산서) 49, CF(현금흐름표) 69, SCE(자본변동표) 189
+- 대상 계정 행(account_id 가 대상 id 이거나 account_nm 이 대상 이름) — 금액 필드는 `*_amount` · `*_nm` · `*_dt` · currency:
+  - BS `ifrs-full_Equity` 「자본총계」 detail='-' {"thstrm_nm": "제 19 기 반기말", "thstrm_amount": "62701822000000", "frmtrm_nm": "제 18 기말", "frmtrm_amount": "60829989000000", "currency": "KRW"}
+  - BS `ifrs-full_IssuedCapital` 「자본금」 detail='-' {"thstrm_nm": "제 19 기 반기말", "thstrm_amount": "2090558000000", "frmtrm_nm": "제 18 기말", "frmtrm_amount": "2090558000000", "currency": "KRW"}
+  - BS `ifrs-full_Liabilities` 「부채총계」 detail='-' {"thstrm_nm": "제 19 기 반기말", "thstrm_amount": "804187383000000", "frmtrm_nm": "제 18 기말", "frmtrm_amount": "737093044000000", "currency": "KRW"}
+  - CIS `ifrs-full_ProfitLoss` 「반기순이익」 detail='-' {"thstrm_nm": "제 19 기 반기", "thstrm_amount": "2010508000000", "thstrm_add_amount": "3926977000000", "frmtrm_q_nm": "제 18 기 반기", "frmtrm_q_amount": "1747580000000", "frmtrm_add_amount": "3446702000000", "currency": "KRW"}
+  - CIS `ifrs-full_ProfitLossFromOperatingActivities` 「영업이익」 detail='-' {"thstrm_nm": "제 19 기 반기", "thstrm_amount": "2712548000000", "thstrm_add_amount": "5440114000000", "frmtrm_q_nm": "제 18 기 반기", "frmtrm_q_amount": "2132971000000", "frmtrm_add_amount": "4425999000000", "currency": "KRW"}
+  - CF `ifrs-full_ProfitLoss` 「반기순이익」 detail='-' {"thstrm_nm": "제 19 기 반기", "thstrm_amount": "3926977000000", "frmtrm_q_nm": "제 18 기 반기", "frmtrm_q_amount": "1747580000000", "frmtrm_amount": "3446702000000", "currency": "KRW"}
+  - SCE `ifrs-full_ProfitLoss` 「반기순이익」 detail='연결재무제표 [member]' {"thstrm_nm": "제 19 기 반기", "thstrm_amount": "2010508000000", "frmtrm_q_nm": "제 18 기 반기", "frmtrm_q_amount": "1747580000000", "currency": "KRW"}
+  - SCE `ifrs-full_ProfitLoss` 「반기순이익」 detail='자본의 구성요소 [도메인]|비지배지분' {"thstrm_nm": "제 19 기 반기", "thstrm_amount": "42387000000", "frmtrm_q_nm": "제 18 기 반기", "frmtrm_q_amount": "11009000000", "currency": "KRW"}
+  - SCE `ifrs-full_ProfitLoss` 「반기순이익」 detail='자본의 구성요소 [도메인]|지배기업주주지분' {"thstrm_nm": "제 19 기 반기", "thstrm_amount": "3884590000000", "frmtrm_q_nm": "제 18 기 반기", "frmtrm_q_amount": "3435693000000", "currency": "KRW"}
+  - SCE `ifrs-full_ProfitLoss` 「반기순이익」 detail='자본의 구성요소 [도메인]|지배기업주주지분|기타포괄손익누계액' {"thstrm_nm": "제 19 기 반기", "thstrm_amount": "0", "frmtrm_q_nm": "제 18 기 반기", "frmtrm_q_amount": "0", "currency": "KRW"}
+  - SCE `ifrs-full_ProfitLoss` 「반기순이익」 detail='자본의 구성요소 [도메인]|지배기업주주지분|신종자본증권' {"thstrm_nm": "제 19 기 반기", "thstrm_amount": "0", "frmtrm_q_nm": "제 18 기 반기", "frmtrm_q_amount": "0", "currency": "KRW"}
+  - SCE `ifrs-full_ProfitLoss` 「반기순이익」 detail='자본의 구성요소 [도메인]|지배기업주주지분|이익잉여금' {"thstrm_nm": "제 19 기 반기", "thstrm_amount": "3884590000000", "frmtrm_q_nm": "제 18 기 반기", "frmtrm_q_amount": "3435693000000", "currency": "KRW"}
+  - SCE `ifrs-full_ProfitLoss` 「반기순이익」 detail='자본의 구성요소 [도메인]|지배기업주주지분|자기주식' {"thstrm_nm": "제 19 기 반기", "thstrm_amount": "0", "frmtrm_q_nm": "제 18 기 반기", "frmtrm_q_amount": "0", "currency": "KRW"}
+  - SCE `ifrs-full_ProfitLoss` 「반기순이익」 detail='자본의 구성요소 [도메인]|지배기업주주지분|자본금' {"thstrm_nm": "제 19 기 반기", "thstrm_amount": "0", "frmtrm_q_nm": "제 18 기 반기", "frmtrm_q_amount": "0", "currency": "KRW"}
+  - SCE `ifrs-full_ProfitLoss` 「반기순이익」 detail='자본의 구성요소 [도메인]|지배기업주주지분|자본잉여금' {"thstrm_nm": "제 19 기 반기", "thstrm_amount": "0", "frmtrm_q_nm": "제 18 기 반기", "frmtrm_q_amount": "0", "currency": "KRW"}
+  - SCE `ifrs-full_Equity` 「자본총계」 detail='연결재무제표 [member]' {"thstrm_nm": "제 19 기 반기", "thstrm_amount": "62701822000000", "frmtrm_q_nm": "제 18 기 반기", "frmtrm_q_amount": "60953949000000", "frmtrm_amount": "60829989000000", "currency": "KRW"}
+  - SCE `ifrs-full_Equity` 「자본총계」 detail='자본의 구성요소 [도메인]|비지배지분' {"thstrm_nm": "제 19 기 반기", "thstrm_amount": "1810984000000", "frmtrm_q_nm": "제 18 기 반기", "frmtrm_q_amount": "1884515000000", "currency": "KRW"}
+  - SCE `ifrs-full_Equity` 「자본총계」 detail='자본의 구성요소 [도메인]|지배기업주주지분' {"thstrm_nm": "제 19 기 반기", "thstrm_amount": "60890838000000", "frmtrm_q_nm": "제 18 기 반기", "frmtrm_q_amount": "59069434000000", "currency": "KRW"}
+  - SCE `ifrs-full_Equity` 「자본총계」 detail='자본의 구성요소 [도메인]|지배기업주주지분|기타포괄손익누계액' {"thstrm_nm": "제 19 기 반기", "thstrm_amount": "-487227000000", "frmtrm_q_nm": "제 18 기 반기", "frmtrm_q_amount": "-276887000000", "currency": "KRW"}
+  - SCE `ifrs-full_Equity` 「자본총계」 detail='자본의 구성요소 [도메인]|지배기업주주지분|신종자본증권' {"thstrm_nm": "제 19 기 반기", "thstrm_amount": "4206721000000", "frmtrm_q_nm": "제 18 기 반기", "frmtrm_q_amount": "5162483000000", "currency": "KRW"}
+  - SCE `ifrs-full_Equity` 「자본총계」 detail='자본의 구성요소 [도메인]|지배기업주주지분|이익잉여금' {"thstrm_nm": "제 19 기 반기", "thstrm_amount": "46129279000000", "frmtrm_q_nm": "제 18 기 반기", "frmtrm_q_amount": "36688909000000", "currency": "KRW"}
+  - SCE `ifrs-full_Equity` 「자본총계」 detail='자본의 구성요소 [도메인]|지배기업주주지분|자기주식' {"thstrm_nm": "제 19 기 반기", "thstrm_amount": "-176014000000", "frmtrm_q_nm": "제 18 기 반기", "frmtrm_q_amount": "-1241538000000", "currency": "KRW"}
+  - SCE `ifrs-full_Equity` 「자본총계」 detail='자본의 구성요소 [도메인]|지배기업주주지분|자본금' {"thstrm_nm": "제 19 기 반기", "thstrm_amount": "2090558000000", "frmtrm_q_nm": "제 18 기 반기", "frmtrm_q_amount": "2090558000000", "currency": "KRW"}
+  - SCE `ifrs-full_Equity` 「자본총계」 detail='자본의 구성요소 [도메인]|지배기업주주지분|자본잉여금' {"thstrm_nm": "제 19 기 반기", "thstrm_amount": "9127521000000", "frmtrm_q_nm": "제 18 기 반기", "frmtrm_q_amount": "16645909000000", "currency": "KRW"}
+- 대상 account_id 중 이 응답에 없는 것: 유동자산(ifrs-full_CurrentAssets), 유동부채(ifrs-full_CurrentLiabilities), 재고자산(ifrs-full_Inventories), 영업이익(dart_OperatingIncomeLoss)
+
 ### 사업보고서 vs 3분기보고서 필드 차이
 
 - 사업보고서에만: bfefrmtrm_nm, bfefrmtrm_amount
 - 3분기보고서에만: frmtrm_q_nm, frmtrm_q_amount, frmtrm_add_amount
 - dart-03 첫 행의 기간 이름 필드: {"thstrm_nm": "제 57 기", "frmtrm_nm": "제 56 기", "bfefrmtrm_nm": "제 55 기"}
 - dart-04 첫 행의 기간 이름 필드: {"thstrm_nm": "제 58 기 3분기말", "frmtrm_nm": "제 57 기말"}
+
+### 보고서별 금액 필드 · 기간 이름(TTM 판단용)
+
+- dart-03(005930 11011) 첫 IS 행 기간 이름: {"thstrm_nm": "제 57 기", "frmtrm_nm": "제 56 기", "bfefrmtrm_nm": "제 55 기"}
+  - 그 행의 금액 필드: thstrm_amount, thstrm_add_amount, frmtrm_amount, bfefrmtrm_amount
+- dart-04(005930 11014) 첫 IS 행 기간 이름: {"thstrm_nm": "제 58 기 3분기", "frmtrm_q_nm": "제 57 기 3분기"}
+  - 그 행의 금액 필드: thstrm_amount, thstrm_add_amount, frmtrm_q_amount, frmtrm_add_amount
+- dart-09(005930 11013) 첫 IS 행 기간 이름: {"thstrm_nm": "제 58 기 1분기", "frmtrm_q_nm": "제 57 기 1분기"}
+  - 그 행의 금액 필드: thstrm_amount, thstrm_add_amount, frmtrm_q_amount, frmtrm_add_amount
+- dart-10(005930 11012) 첫 IS 행 기간 이름: {"thstrm_nm": "제 58 기 반기", "frmtrm_q_nm": "제 57 기 반기"}
+  - 그 행의 금액 필드: thstrm_amount, thstrm_add_amount, frmtrm_q_amount, frmtrm_add_amount
+- dart-05(105560 11011) 첫 CIS 행 기간 이름: {"thstrm_nm": "제 18 기", "frmtrm_nm": "제 17 기", "bfefrmtrm_nm": "제 16 기"}
+  - 그 행의 금액 필드: thstrm_amount, thstrm_add_amount, frmtrm_amount, bfefrmtrm_amount
+- dart-11(105560 11013) 첫 CIS 행 기간 이름: {"thstrm_nm": "제 19 기 1분기", "frmtrm_q_nm": "제 18 기 1분기"}
+  - 그 행의 금액 필드: thstrm_amount, thstrm_add_amount, frmtrm_q_amount, frmtrm_add_amount
+- dart-12(105560 11012) 첫 CIS 행 기간 이름: {"thstrm_nm": "제 19 기 반기", "frmtrm_q_nm": "제 18 기 반기"}
+  - 그 행의 금액 필드: thstrm_amount, thstrm_add_amount, frmtrm_q_amount, frmtrm_add_amount
+
+| 보고서 | thstrm_amount | frmtrm_amount | bfefrmtrm_amount | thstrm_add_amount | frmtrm_q_amount | frmtrm_add_amount |
+|---|---|---|---|---|---|---|
+| dart-03(005930 11011) | 있음 | 있음 | 있음 | 있음 | 없음 | 없음 |
+| dart-04(005930 11014) | 있음 | 있음 | 없음 | 있음 | 있음 | 있음 |
+| dart-09(005930 11013) | 있음 | 있음 | 없음 | 있음 | 있음 | 있음 |
+| dart-10(005930 11012) | 있음 | 있음 | 없음 | 있음 | 있음 | 있음 |
+| dart-05(105560 11011) | 있음 | 있음 | 있음 | 있음 | 없음 | 없음 |
+| dart-11(105560 11013) | 있음 | 있음 | 있음 | 있음 | 있음 | 있음 |
+| dart-12(105560 11012) | 있음 | 있음 | 있음 | 있음 | 있음 | 있음 |
+
+- 삼성전자 영업이익 · 당기(분기)순이익 행(IS/CIS)의 `thstrm_amount` 와 `thstrm_add_amount` 관계(값 비교만):
+  - dart-03(005930 11011) IS `dart_OperatingIncomeLoss` 「영업이익」 thstrm_amount='43601051000000' thstrm_add_amount='' → 다름
+  - dart-03(005930 11011) IS `ifrs-full_ProfitLoss` 「당기순이익」 thstrm_amount='45206805000000' thstrm_add_amount='' → 다름
+  - dart-03(005930 11011) CIS `ifrs-full_ProfitLoss` 「당기순이익」 thstrm_amount='45206805000000' thstrm_add_amount='' → 다름
+  - dart-04(005930 11014) IS `dart_OperatingIncomeLoss` 「영업이익」 thstrm_amount='107440482000000' thstrm_add_amount='254165691000000' → 다름
+  - dart-04(005930 11014) IS `ifrs-full_ProfitLoss` 「분기순이익」 thstrm_amount='75136138000000' thstrm_add_amount='193985871000000' → 다름
+  - dart-04(005930 11014) CIS `ifrs-full_ProfitLoss` 「분기순이익」 thstrm_amount='75136138000000' thstrm_add_amount='193985871000000' → 다름
+  - dart-09(005930 11013) IS `dart_OperatingIncomeLoss` 「영업이익」 thstrm_amount='57232797000000' thstrm_add_amount='57232797000000' → 같음
+  - dart-09(005930 11013) IS `ifrs-full_ProfitLoss` 「분기순이익」 thstrm_amount='47225272000000' thstrm_add_amount='47225272000000' → 같음
+  - dart-09(005930 11013) CIS `ifrs-full_ProfitLoss` 「분기순이익」 thstrm_amount='47225272000000' thstrm_add_amount='47225272000000' → 같음
+  - dart-10(005930 11012) IS `dart_OperatingIncomeLoss` 「영업이익」 thstrm_amount='89492412000000' thstrm_add_amount='146725209000000' → 다름
+  - dart-10(005930 11012) IS `ifrs-full_ProfitLoss` 「반기순이익」 thstrm_amount='71624461000000' thstrm_add_amount='118849733000000' → 다름
+  - dart-10(005930 11012) CIS `ifrs-full_ProfitLoss` 「반기순이익」 thstrm_amount='71624461000000' thstrm_add_amount='118849733000000' → 다름
 
 ### dart-06 alotMatter.json(배당에 관한 사항) 삼성전자 2025 11011
 
