@@ -1,0 +1,33 @@
+# RED 3.8 — 상태 디렉터리 · verify (stub 상태, d16edf2af + 미커밋 시험)
+# 명령: go test -count=1 -run 'Test(State|Verify|Offline)' ./tools/a233-lane-paper-compare/
+--- FAIL: TestStateRerunSameDayRefused (0.00s)
+    state_test.go:112: Run fills: not implemented
+--- FAIL: TestStateSignalsNeedFills (0.00s)
+    state_test.go:146: Run 2025-10-15 fills: not implemented
+--- FAIL: TestStateWriteStageOnce (0.00s)
+    --- FAIL: TestStateWriteStageOnce/existing_stage (0.00s)
+        state_test.go:173: not implemented
+    --- FAIL: TestStateWriteStageOnce/dangling_symlink (0.00s)
+        state_test.go:195: write over a dangling symlink: err = not implemented, want errStageExists
+    --- FAIL: TestStateWriteStageOnce/empty_dir (0.00s)
+        state_test.go:207: write over an empty dir: err = not implemented, want errStageExists
+--- FAIL: TestStateWriteOrderFsyncRename (0.00s)
+    state_test.go:233: not implemented
+--- FAIL: TestStateCrashResidueIgnored (0.00s)
+    state_test.go:276: Run fills over crash residue: not implemented
+--- FAIL: TestStateGapFillUpToTen (0.00s)
+    state_test.go:295: not implemented
+--- FAIL: TestStateGapFillElevenRefused (0.00s)
+    state_test.go:322: not implemented
+--- FAIL: TestStateUnconfirmedDayNotWritten (0.00s)
+    state_test.go:355: Run KR 2026-02-24 fills: not implemented
+--- FAIL: TestVerifyCleanStatePasses (0.00s)
+    verify_test.go:48: Run KR 2026-02-24 fills: not implemented
+--- FAIL: TestVerifyCatchesTamper (0.00s)
+    verify_test.go:69: Run KR 2026-02-24 fills: not implemented
+--- FAIL: TestOfflineFilesTouchNoClockNetworkOrClient (0.00s)
+    verify_test.go:196: verify.go: open /home/daniel/tossos-work/a233-lot1b/tools/a233-lane-paper-compare/verify.go: no such file or directory
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.023s
+FAIL
+rc=1

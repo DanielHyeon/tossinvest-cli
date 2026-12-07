@@ -1,0 +1,1151 @@
+package main
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"math/big"
+	"slices"
+	"sort"
+	"strconv"
+	"strings"
+	"time"
+)
+
+// report.go 는 리포트임(design D9, tasks 3.9). 상태 디렉터리(days/)만 읽고 외부 호출 · 시계 읽기를 하지 않음 — 백테스트 결과는 읽지 않음.
+// 출력은 결정적임: 맵은 정렬한 키로만 돌고, 금액 · 비율은 big.Rat 으로 계산해 고정 자릿수 문자열로 냄(float · 로캘 없음).
+// 순서: 제목 → (4~8주면 「예비」) → 한계 머리말 → 본문 표 → 판정. 판정 문구는 고정 문장뿐이고 우열 단정 단어가 섞이면 출력하지 않고 오류.
+
+// 리포트 고정 문구(사람 결정 · design 문장 그대로). 시험이 같은 상수를 씀.
+const (
+	reportBodyMarker    = "## 계좌"
+	reportLimitSource   = "v4 수동 계좌와 출처·종목 선택이 다름 — 공식 Open API·OpenDART·EDGAR 입력으로 규칙을 다시 계산한 종이 계좌임"
+	reportLimitONEQ     = "나스닥 종합 대신 ONEQ 일봉 사용"
+	reportLimitGapProxy = "미국 갭 조건은 ONEQ 체결 봉으로 근사한 것이라 KOSPI 지수 분봉을 쓰는 한국보다 느슨한 프록시다 — ONEQ 빈 분의 원인 미확인"
+	reportLimitSP500    = "US 후보군은 「S&P 500 근사(시총 상위 500)」 — 실제 S&P 500 은 위원회가 유동성·수익성·업종 대표성으로 고르고, 이 근사는 NYSE·NASDAQ 보통주 시총 상위만 본다"
+	reportLimitNotEval  = "NOT_EVALUATED: 레인 A 항목 6 의 자사주, 「반증 조건」 매도(사람 판단) — 가격 규칙만 집행함"
+	reportLimitNXT      = "KR 일봉은 NXT 포함 — 이평선·52주 고가·주봉 조건과 거래량 기반 항목이 이 일봉을 씀"
+	reportDominated     = "결과가 노출 상한에 지배됐을 수 있음"
+	reportDelayedStop   = "분봉 결손 구간의 손절은 잡지 못한다"
+	reportDividendBias  = "배당 미반영은 고배당 레인 B 에 불리한 편향"
+	reportDividendBasis = "배당은 세전 · 현금 적립 · 재투자 없음(D10-7)"
+	reportNoRecord      = "이 기간 기록 없음"
+	reportForm4Note     = "Form 4 클러스터 플래그는 기록만이고 어느 레인의 매수 판정에도 쓰지 않음"
+)
+
+// 판정 일정(사람 결정 2026-12-07, design D9): 8주 1차 판정, 청산 10건 미만이면 2주 연장 최대 두 번(10 · 12주), 4주부터 「예비」.
+var judgeWeeks = []int{8, 10, 12}
+
+const (
+	judgeMinCloses = 10
+	prelimWeeks    = 4
+)
+
+// forbiddenSuperiority 는 우열 단정 단어임 — 리포트 전체에 하나라도 있으면 출력하지 않음(spec 「어느 시점에도 … 내서는 안 된다」).
+var forbiddenSuperiority = []string{"낫다", "나은", "우월", "우세", "열등", "열세", "앞선다", "앞섰", "뒤처", "이겼", "이긴", "승리", "패배", "더 좋", "더 나쁘", "최고", "최악"}
+
+var reportAccounts = []string{AccountA, AccountB, AccountBNoAvg}
+
+var regimeLabel = map[string]string{RegimeOffense: "공격", RegimeNeutral: "중립", RegimeDefense: "방어"}
+
+// loaded 는 읽은 단계 하나임.
+type loaded struct {
+	ref  stageRef
+	in   StageInput
+	sigs []CandidateSignal
+	acc  StageAccounts
+}
+
+// reporter 는 리포트 한 번의 읽은 상태와 첫 오류임(숫자 해석 실패를 한 곳에 모음).
+type reporter struct {
+	st    map[Market][]loaded
+	asOf  string
+	start string
+	last  string // 상태가 있는 시장들의 마지막 단계 날 중 가장 이른 날 — 판정 주수는 여기까지만 셈(상태 없는 기간 · 뒤처진 시장의 빈 기간을 관측으로 치지 않음)
+	err   error
+}
+
+func (r *reporter) fail(err error) {
+	if r.err == nil {
+		r.err = err
+	}
+}
+
+// num 은 상태의 10진 문자열을 읽음(실패하면 0 을 돌려주고 첫 오류를 남겨 리포트 전체를 실패시킴).
+func (r *reporter) num(field, v string) *big.Rat {
+	x, err := parseSigned(field, v)
+	if err != nil {
+		r.fail(err)
+		return new(big.Rat)
+	}
+	return x
+}
+
+// Report 는 asOf(포함)까지 쓴 단계로 리포트를 만듦.
+func Report(root, asOf string) (string, error) {
+	if err := checkDay(asOf); err != nil {
+		return "", err
+	}
+	r := &reporter{st: map[Market][]loaded{}, asOf: asOf}
+	for _, m := range []Market{MarketKR, MarketUS} {
+		refs, err := marketStages(root, m)
+		if err != nil {
+			return "", err
+		}
+		for _, ref := range refs {
+			if ref.day > asOf {
+				break
+			}
+			files, err := readStage(ref)
+			if err != nil {
+				return "", fmt.Errorf("report: %s %s: %w", m, ref.day, err)
+			}
+			var l loaded
+			l.ref = ref
+			for i, v := range []any{&l.in, &l.sigs, &l.acc} {
+				if err := json.Unmarshal(files[i], v); err != nil {
+					return "", fmt.Errorf("report: %s %s %s/%s: %w", m, ref.day, ref.stage, stateFiles[i], err)
+				}
+			}
+			// 종목 분봉은 리포트가 쓰지 않음(갭 프록시는 Cal · Index 만) — 단계마다 들고 있지 않게 버림.
+			if l.in.Fills != nil {
+				l.in.Fills.Stocks = nil
+			}
+			r.st[m] = append(r.st[m], l)
+			if r.start == "" || ref.day < r.start {
+				r.start = ref.day
+			}
+		}
+		// 뒤처진 시장이 있으면 그 시장의 마지막 날까지만 판정 — 나중에 그 시장 빈 날이 메워져 판정 시점의 N 이 바뀌지 않게(D9).
+		if ls := r.st[m]; len(ls) > 0 && (r.last == "" || ls[len(ls)-1].ref.day < r.last) {
+			r.last = ls[len(ls)-1].ref.day
+		}
+	}
+	if r.start == "" {
+		return "", errors.New("report: 기준일까지 쓴 상태 단계가 없음")
+	}
+	// 판정 주수는 마지막으로 쓴 상태 날까지만 셈 — 기준일이 더 늦어도 상태 없는 기간을 표본으로 치지 않음(실행이 멎은 동안 8주 · 12주 판정이 나지 않게).
+	prelim, verdict, err := judgment(r.start, r.last, r.closesUpTo)
+	if err != nil {
+		return "", err
+	}
+	var b strings.Builder
+	weeks, _ := daysBetween(r.start, r.last)
+	fmt.Fprintf(&b, "# a233 레인 A · B · B-noavg 종이 계좌 비교 — 기준일 %s (관측 시작 %s, 마지막 상태 %s — 두 시장 중 이른 쪽, %d주)\n\n", asOf, r.start, r.last, weeks/7)
+	if prelim {
+		b.WriteString("**예비** — 관측 4주 이상 8주 미만, 판정 시점 전\n\n")
+	}
+	r.head(&b)
+	b.WriteString("\n" + reportBodyMarker + "\n\n")
+	r.body(&b)
+	b.WriteString("\n## 판정(D9 일정)\n\n")
+	for _, l := range verdict {
+		b.WriteString("- " + l + "\n")
+	}
+	if r.err != nil {
+		return "", fmt.Errorf("report: %w", r.err)
+	}
+	out := b.String()
+	for _, w := range forbiddenSuperiority {
+		if strings.Contains(out, w) {
+			return "", fmt.Errorf("report: 출력에 우열 단정 단어 %q 가 있음 — 내지 않음", w)
+		}
+	}
+	return out, nil
+}
+
+// --- 판정 ---------------------------------------------------------------------
+
+func daysBetween(from, to string) (int, error) {
+	a, err := time.Parse("2006-01-02", from)
+	if err != nil {
+		return 0, err
+	}
+	b, err := time.Parse("2006-01-02", to)
+	if err != nil {
+		return 0, err
+	}
+	return int(b.Sub(a).Hours()) / 24, nil
+}
+
+// judgment 는 관측 시작 start 부터 asOf 까지의 판정 문구를 냄. closesUpTo(cutoff) 는 그날까지 계좌별(A · B · B-noavg) 청산 거래 수.
+// 판정이 난 시점(또는 12주 판정 불가)의 N 을 그 뒤에도 그대로 인용함 — 판정 시점 cutoff 로만 셈.
+func judgment(start, asOf string, closesUpTo func(cutoff string) ([3]int, error)) (bool, []string, error) {
+	days, err := daysBetween(start, asOf)
+	if err != nil {
+		return false, nil, err
+	}
+	if days < 0 {
+		return false, nil, fmt.Errorf("a233: as-of %s is before the observation start %s", asOf, start)
+	}
+	weeks := days / 7
+	if weeks < judgeWeeks[0] {
+		return weeks >= prelimWeeks, []string{fmt.Sprintf("관측 %d주 — 판정 시점(%d주) 전이라 표만 냄", weeks, judgeWeeks[0])}, nil
+	}
+	s, _ := time.Parse("2006-01-02", start)
+	var short [3]int
+	for i, w := range judgeWeeks {
+		if weeks < w {
+			break
+		}
+		c, err := closesUpTo(s.AddDate(0, 0, 7*w).Format("2006-01-02"))
+		if err != nil {
+			return false, nil, err
+		}
+		enough := true
+		for _, n := range c {
+			if n < judgeMinCloses {
+				enough = false
+			}
+		}
+		var lines []string
+		switch {
+		case enough:
+			for k, id := range reportAccounts {
+				lines = append(lines, fmt.Sprintf("%s: 표본 %d주, 청산 거래 %d건, 방향성 판단이며 우열 단정 아님", id, w, c[k]))
+			}
+			return false, lines, nil
+		case i == len(judgeWeeks)-1:
+			lines = append(lines, fmt.Sprintf("판정 불가(청산 거래 부족) — %d주 시점에서 닫음", w))
+			for k, id := range reportAccounts {
+				lines = append(lines, fmt.Sprintf("%s: 청산 거래 %d건", id, c[k]))
+			}
+			return false, lines, nil
+		}
+		short = c
+	}
+	var lines []string
+	for k, id := range reportAccounts {
+		if short[k] < judgeMinCloses {
+			lines = append(lines, fmt.Sprintf("%s: 판정 보류(청산 %d건 < %d) — 2주 연장", id, short[k], judgeMinCloses))
+		}
+	}
+	return false, lines, nil
+}
+
+// isClose 는 청산 거래(포지션이 0주가 된 매도 1건)인지임 — 분할 매도의 중간 단계는 아님(design D9).
+func isClose(t Trade) (bool, error) {
+	if t.Side != SideSell {
+		return false, nil
+	}
+	q, err := parseDecimal("position qty", t.PositionQty)
+	if err != nil {
+		return false, err
+	}
+	return q.Sign() == 0, nil
+}
+
+// closesUpTo 는 cutoff(포함)까지 계좌별 청산 거래 수(두 시장 합산)임.
+func (r *reporter) closesUpTo(cutoff string) ([3]int, error) {
+	var out [3]int
+	for _, m := range []Market{MarketKR, MarketUS} {
+		for _, l := range r.st[m] {
+			if l.ref.day > cutoff {
+				continue
+			}
+			for k, id := range reportAccounts {
+				for _, t := range l.acc.Trades[id] {
+					c, err := isClose(t)
+					if err != nil {
+						return out, err
+					}
+					if c {
+						out[k]++
+					}
+				}
+			}
+		}
+	}
+	return out, nil
+}
+
+// --- 수 표기 -------------------------------------------------------------------
+
+// fmtSigned 는 x 를 소수 digits 자리로 반올림(0 에서 먼 쪽, half-up)한 문자열임.
+func fmtSigned(x *big.Rat, digits int) string {
+	unit := new(big.Rat).SetFrac(big.NewInt(1), new(big.Int).Exp(big.NewInt(10), big.NewInt(int64(digits)), nil))
+	if x.Sign() < 0 {
+		r := roundTo(new(big.Rat).Neg(x), unit)
+		if r.Sign() == 0 {
+			return r.FloatString(digits)
+		}
+		return "-" + r.FloatString(digits)
+	}
+	return roundTo(x, unit).FloatString(digits)
+}
+
+func pct(x *big.Rat) string { return fmtSigned(mul(x, ratio("100")), 2) + "%" }
+
+func money(m Market, x *big.Rat) string { return fmtSigned(x, moneyDigits[m]) }
+
+// --- 상태에서 뽑기 ---------------------------------------------------------------
+
+func (r *reporter) stages(m Market, stage string) []loaded {
+	var out []loaded
+	for _, l := range r.st[m] {
+		if l.ref.stage == stage {
+			out = append(out, l)
+		}
+	}
+	return out
+}
+
+// seriesFor 는 보유 종목 평가용 일봉임 — 해석 실패는 리포트 전체 실패(단계 계산이 보유 종목 봉을 이미 검증했으므로 여기서 깨지면 상태 이상).
+func (r *reporter) seriesFor(m Market, l loaded, sym string) []dayBar {
+	s, err := seriesAt(m, l, sym)
+	if err != nil {
+		r.fail(fmt.Errorf("%s %s daily %s: %w", m, l.ref.day, sym, err))
+		return nil
+	}
+	return s
+}
+
+// seriesAt 은 단계 입력의 종목 일봉 중 그 단계의 평가 기준까지(체결 단계는 D 미만 — D 봉이 아직 안 닫힘, 신호 단계는 D 이하)를 돌려줌.
+// 기준 밖 봉은 해석 전에 버림(fillMarks 와 같은 순서) — 덜 닫힌 D 봉의 결함이 리포트를 깨지 않게.
+func seriesAt(m Market, l loaded, sym string) ([]dayBar, error) {
+	bars, ok := l.in.Day.Daily[sym]
+	if !ok {
+		return nil, nil
+	}
+	keep := bars[:0:0]
+	for _, b := range bars {
+		d, err := dailyDate(markets[m], b.Timestamp)
+		if err != nil {
+			return nil, err
+		}
+		if d < l.ref.day || (d == l.ref.day && l.ref.stage == stageSignals) {
+			keep = append(keep, b)
+		}
+	}
+	return parseSeries(m, keep)
+}
+
+// equity 는 단계 l 의 원장으로 본 계좌 id 의 시장 m 총자산과 종목별 평가액임(평가 가격 = 그 단계 기준 마지막 일봉 종가).
+func (r *reporter) equity(m Market, l loaded, id string) (*big.Rat, map[string]*big.Rat) {
+	vals := map[string]*big.Rat{}
+	for _, a := range l.acc.Ledger.Accounts {
+		if a.ID != id {
+			continue
+		}
+		eq := r.num("cash", a.Cash[m])
+		for _, p := range a.Positions {
+			if p.Market != m {
+				continue
+			}
+			s := r.seriesFor(m, l, p.Symbol)
+			if len(s) == 0 {
+				r.fail(fmt.Errorf("%s %s: held %s has no daily bar to value it", m, l.ref.day, p.Symbol))
+				continue
+			}
+			v := mul(r.num("qty", p.Qty), s[len(s)-1].close)
+			vals[p.Symbol] = v
+			eq = add(eq, v)
+		}
+		return eq, vals
+	}
+	r.fail(fmt.Errorf("%s %s: no account %s", m, l.ref.day, id))
+	return new(big.Rat), vals
+}
+
+// newBuy 는 새 포지션을 연 매수인지임(체결 뒤 보유 수량 = 매수 수량).
+func (r *reporter) newBuy(t Trade) bool {
+	return t.Side == SideBuy && r.num("qty", t.Qty).Cmp(r.num("position qty", t.PositionQty)) == 0
+}
+
+// contributions 는 계좌 id 의 시장 m 종목별 기여 = 매도 금액 − 수수료 − 매수 금액 − 수수료 + 배당 + 기준 시점 평가액임.
+func (r *reporter) contributions(m Market, id string) map[string]*big.Rat {
+	out := map[string]*big.Rat{}
+	addTo := func(sym string, x *big.Rat) {
+		if c, ok := out[sym]; ok {
+			out[sym] = add(c, x)
+		} else {
+			out[sym] = x
+		}
+	}
+	ls := r.st[m]
+	for _, l := range ls {
+		for _, t := range l.acc.Trades[id] {
+			amt, fee := r.num("amount", t.Amount), r.num("fee", t.Fee)
+			if t.Side == SideBuy {
+				addTo(t.Symbol, new(big.Rat).Neg(add(amt, fee)))
+			} else {
+				addTo(t.Symbol, sub(amt, fee))
+			}
+		}
+		for _, e := range l.acc.Events {
+			if e.Account == id && e.Kind == EventDividend {
+				addTo(e.Symbol, r.num("dividend", e.Detail))
+			}
+		}
+	}
+	if len(ls) > 0 {
+		_, vals := r.equity(m, ls[len(ls)-1], id)
+		for sym, v := range vals {
+			addTo(sym, v)
+		}
+	}
+	return out
+}
+
+func sortedKeys[V any](m map[string]V) []string {
+	out := make([]string, 0, len(m))
+	for k := range m {
+		out = append(out, k)
+	}
+	sort.Strings(out)
+	return out
+}
+
+// --- 한계 머리말 -------------------------------------------------------------------
+
+func (r *reporter) head(b *strings.Builder) {
+	b.WriteString("## 한계 — 먼저 읽을 것\n\n")
+	line := func(f string, a ...any) { fmt.Fprintf(b, "- "+f+"\n", a...) }
+	// perMarket 는 시장별 값을 붙임 — 상태가 하나도 없는 시장은 0 이 아니라 「기록 없음」.
+	perMarket := func(f func(m Market) string) string {
+		g := func(m Market) string {
+			if len(r.st[m]) == 0 {
+				return reportNoRecord
+			}
+			return f(m)
+		}
+		return "KR " + g(MarketKR) + " · US " + g(MarketUS)
+	}
+	line("%s", reportLimitSource)
+	line("표본 기간: %s", perMarket(func(m Market) string {
+		ls, sig := r.st[m], r.stages(m, stageSignals)
+		if len(ls) == 0 {
+			return reportNoRecord
+		}
+		return fmt.Sprintf("%s ~ %s (관측 %d일)", ls[0].ref.day, ls[len(ls)-1].ref.day, len(sig))
+	}))
+	line("국면 쏠림(신호 단계 국면 일수): %s", perMarket(func(m Market) string {
+		n := map[string]int{}
+		for _, l := range r.stages(m, stageSignals) {
+			n[l.acc.Ledger.Progress[m].Regime.Regime]++
+		}
+		return fmt.Sprintf("공격 %d일 · 중립 %d일 · 방어 %d일", n[RegimeOffense], n[RegimeNeutral], n[RegimeDefense])
+	}))
+	line("%s", reportLimitONEQ)
+	line("%s", reportLimitGapProxy)
+	line("%s", reportLimitSP500)
+	line("%s", reportLimitNotEval)
+	line("%s", reportLimitNXT)
+	line("종가 출처: %s · US %s", dailyCloseSource[MarketKR], dailyCloseSource[MarketUS])
+	for _, m := range []Market{MarketKR, MarketUS} {
+		sig := r.stages(m, stageSignals)
+		n := 0
+		for _, l := range sig {
+			if l.acc.Ledger.Progress[m].Regime.Code == CodeBelow20Above200 {
+				n++
+			}
+		}
+		obs := len(sig)
+		if len(r.st[m]) == 0 {
+			line("%s 판정일: %s %s", ReasonBelow20Above200, m, reportNoRecord)
+			continue
+		}
+		// 30% 「초과」만 경고 — 정수 비교 10n > 3·obs(부동소수 없음). 30% 이하면 일수만.
+		if obs > 0 && 10*n > 3*obs {
+			line("%s 판정일: %s %d일 / 관측 %d일 (%s%%) — **%s**", ReasonBelow20Above200, m, n, obs, quo(big.NewRat(int64(100*n), 1), big.NewRat(int64(obs), 1)).FloatString(1), reportDominated)
+		} else {
+			line("%s 판정일: %s %d일 / 관측 %d일", ReasonBelow20Above200, m, n, obs)
+		}
+	}
+	line("1분봉 결측 일수(분봉 조회 실패 사유가 하나라도 있는 날): %s", perMarket(func(m Market) string {
+		days := map[string]bool{}
+		for _, l := range r.st[m] {
+			for _, e := range l.acc.Events {
+				if strings.Contains(e.Reason, ReasonMinuteUnavailable) {
+					days[l.ref.day] = true
+				}
+			}
+		}
+		return fmt.Sprintf("%d일", len(days))
+	}))
+	line("달력 미수신으로 가격 판정 불가: %s", perMarket(func(m Market) string {
+		n := 0
+		for _, l := range r.stages(m, StageFills) {
+			if l.in.Fills != nil && l.in.Fills.Cal == nil {
+				n++
+			}
+		}
+		return fmt.Sprintf("%d일", n)
+	}))
+	line("청산 판정 불가(exit_unavailable — 분봉 미수신 · 개장 분 미도달 등): %s", perMarket(func(m Market) string {
+		days, syms := map[string]bool{}, map[string]bool{}
+		for _, l := range r.st[m] {
+			for _, e := range l.acc.Events {
+				if e.Kind == EventExitUnavailable {
+					days[l.ref.day], syms[e.Symbol] = true, true
+				}
+			}
+		}
+		list := "없음"
+		if len(syms) > 0 {
+			list = strings.Join(sortedKeys(syms), ", ")
+		}
+		return fmt.Sprintf("%d일 · 종목 %s", len(days), list)
+	}))
+	delayed := map[Market]int{}
+	invalid := 0
+	for _, m := range []Market{MarketKR, MarketUS} {
+		for _, l := range r.st[m] {
+			for _, id := range reportAccounts {
+				for _, t := range l.acc.Trades[id] {
+					if t.Reason == TradeReasonDelayedStop {
+						delayed[m]++
+					}
+				}
+			}
+			for _, e := range l.acc.Events {
+				if e.Kind == EventMinuteInvalid {
+					invalid++
+				}
+			}
+		}
+	}
+	line("지연 손절 %d건 (%s) — %s (값이 깨진 분봉을 버린 기록 minute_invalid %d건)", delayed[MarketKR]+delayed[MarketUS],
+		perMarket(func(m Market) string { return strconv.Itoa(delayed[m]) }), reportDelayedStop, invalid)
+	unjudged := func(m Market) string {
+		n := 0
+		for _, l := range r.stages(m, stageSignals) {
+			if c := l.acc.Ledger.Progress[m].Regime.Code; c == ReasonMA200Unavailable || c == ReasonRegimeBarStale {
+				n++
+			}
+		}
+		return fmt.Sprintf("%d일", n)
+	}
+	// unwritten 는 마지막 신호 단계 뒤 기준일까지의 거래일 수임. 거래일 목록은 상태 입력에만 있으므로, 마지막 입력의 목록이 기준일까지
+	// 닿지 않으면 세지 않고 「셀 수 없음」과 달력 공백 일수를 적음(목록 끝에서 멈춘 0 을 「빠진 날 없음」으로 읽히지 않게).
+	unwritten := func(m Market) string {
+		sig := r.stages(m, stageSignals)
+		if len(sig) == 0 {
+			return reportNoRecord
+		}
+		last := sig[len(sig)-1]
+		td := r.st[m][len(r.st[m])-1].in.Day.TradingDays
+		if len(td) == 0 || td[len(td)-1] < r.asOf {
+			gap, err := daysBetween(last.ref.day, r.asOf)
+			if err != nil {
+				r.fail(err)
+			}
+			return fmt.Sprintf("셀 수 없음(입력 거래일 목록이 기준일까지 안 닿음 — 마지막 신호 %s 뒤 달력 %d일)", last.ref.day, gap)
+		}
+		n := 0
+		for _, d := range td {
+			if d > last.ref.day && d <= r.asOf {
+				n++
+			}
+		}
+		return fmt.Sprintf("%d일", n)
+	}
+	line("확정 못 해 새로 사지 않은 날: 국면 판정 불가(데이터 결손) %s · 상태 없는 거래일 %s (하드 오류 · 미실행 — 원장 미전진, 신규 매수 0)",
+		perMarket(unjudged), perMarket(unwritten))
+	line("묵은 평가 가격(그날 일봉 없이 이전 종가로 평가한 보유 종목): %s", perMarket(func(m Market) string {
+		syms, pairs := map[string]bool{}, 0
+		for _, l := range r.stages(m, stageSignals) {
+			for _, a := range l.acc.Ledger.Accounts {
+				for _, p := range a.Positions {
+					if p.Market != m {
+						continue
+					}
+					if s := r.seriesFor(m, l, p.Symbol); len(s) > 0 && s[len(s)-1].date < l.ref.day {
+						syms[p.Symbol] = true
+						pairs++
+					}
+				}
+			}
+		}
+		return fmt.Sprintf("종목 %d · 계좌·종목·날 %d건", len(syms), pairs)
+	}))
+	line("진입 보류(entry_minute_missing): %s", perMarket(func(m Market) string {
+		n := map[string]int{}
+		for _, l := range r.st[m] {
+			for _, e := range l.acc.Events {
+				if e.Kind == EventHeld && e.Reason == ReasonEntryMinuteMissing {
+					n[e.Account]++
+				}
+			}
+		}
+		return fmt.Sprintf("A %d · B %d · B-noavg %d", n[AccountA], n[AccountB], n[AccountBNoAvg])
+	}))
+	line("%s", reportDividendBasis)
+	r.dividendLine(line)
+	r.recordedSymbols(line, "발행주식수 결측", "(시가총액 순위에서 뺌 — 0 으로 계산하지 않음)", func(in StageInput) []string { return in.SharesMissing })
+	r.recordedSymbols(line, "주식수 「대체」", "(유통주식수 없음 → 발행주식수)", func(in StageInput) []string { return in.SharesSubstituted })
+	r.notApplicableLine(line)
+	line("지수 일봉 시작일 · 200일선 첫 계산일: %s", perMarket(func(m Market) string {
+		sig := r.stages(m, stageSignals)
+		if len(sig) == 0 {
+			return reportNoRecord
+		}
+		l := sig[len(sig)-1]
+		mi := markets[m]
+		var keep []DailyBar
+		for _, bar := range l.in.Day.IndexDaily {
+			d, err := dailyDate(mi, bar.Timestamp)
+			if err != nil {
+				r.fail(err)
+				return ""
+			}
+			if d <= l.ref.day {
+				keep = append(keep, bar)
+			}
+		}
+		h, err := DailyHistory(m, keep)
+		if err != nil {
+			return "지수 일봉 없음"
+		}
+		first := h.FirstMA200Date
+		if first == "" {
+			first = "아직 없음(200봉 미만)"
+		}
+		return h.OldestDate + " / " + first
+	}))
+	r.earningsLine(line)
+}
+
+// dividendLine 은 배당 미반영 종목 수(시장 · 종목 중복 제거, 계좌별)와 편향 문구임. 기간 중 배당 입력이 한 번도 없으면(null) 「기록 없음」.
+func (r *reporter) dividendLine(line func(string, ...any)) {
+	recorded := false
+	all, per := map[string]bool{}, map[string]map[string]bool{}
+	for _, m := range []Market{MarketKR, MarketUS} {
+		for _, l := range r.st[m] {
+			if l.in.Day.Dividends != nil {
+				recorded = true
+			}
+			for _, e := range l.acc.Events {
+				if e.Kind == EventDividendUnreflected {
+					key := string(m) + ":" + e.Symbol
+					all[key] = true
+					if per[e.Account] == nil {
+						per[e.Account] = map[string]bool{}
+					}
+					per[e.Account][key] = true
+				}
+			}
+		}
+	}
+	if !recorded && len(all) == 0 {
+		line("배당 미반영: %s — %s", reportNoRecord, reportDividendBias)
+		return
+	}
+	line("배당 미반영 %d 종목 (A %d · B %d · B-noavg %d) — %s", len(all), len(per[AccountA]), len(per[AccountB]), len(per[AccountBNoAvg]), reportDividendBias)
+}
+
+// recordedSymbols 는 공급 기록(종목 목록)의 기간 합집합 수를 적음 — 한 번도 기록이 없으면(null) 「기록 없음」, 빈 목록이면 0.
+func (r *reporter) recordedSymbols(line func(string, ...any), label, note string, get func(StageInput) []string) {
+	recorded, syms := false, map[string]bool{}
+	for _, m := range []Market{MarketKR, MarketUS} {
+		for _, l := range r.st[m] {
+			if list := get(l.in); list != nil {
+				recorded = true
+				for _, s := range list {
+					syms[string(m)+":"+s] = true
+				}
+			}
+		}
+	}
+	if !recorded {
+		line("%s: %s", label, reportNoRecord)
+		return
+	}
+	line("%s %d 종목 %s", label, len(syms), note)
+}
+
+// finRecorded 는 기간 중 재무 필터 결과가 한 번이라도 공급됐는지임(null 만이면 「기록 없음」).
+func (r *reporter) finRecorded() bool {
+	for _, l := range r.st[MarketKR] {
+		if l.in.FinResults != nil {
+			return true
+		}
+	}
+	return false
+}
+
+func (r *reporter) notApplicableLine(line func(string, ...any)) {
+	if !r.finRecorded() {
+		line("재무 필터 「적용 불가」 통과: %s", reportNoRecord)
+		return
+	}
+	var rows []string
+	seen := map[string]bool{}
+	for _, l := range r.st[MarketKR] {
+		for _, f := range l.in.FinResults {
+			for _, c := range f.NotApplicable {
+				row := fmt.Sprintf("%s · %s · 업종 %s", f.Symbol, c, f.Section)
+				if !seen[row] {
+					seen[row] = true
+					rows = append(rows, row)
+				}
+			}
+		}
+	}
+	sort.Strings(rows)
+	if len(rows) == 0 {
+		line("재무 필터 「적용 불가」 통과: 없음(0 종목)")
+		return
+	}
+	line("재무 필터 「적용 불가」 통과: %s (항목별 기여 분석에서 그 종목의 그 항목은 뺌)", strings.Join(rows, ", "))
+}
+
+func (r *reporter) earningsLine(line func(string, ...any)) {
+	recorded, errs := false, map[string]bool{}
+	for _, l := range r.st[MarketUS] {
+		if l.in.Earnings != nil {
+			recorded = true
+		}
+		for _, e := range l.in.Earnings {
+			if e.EstimateError != nil && *e.EstimateError {
+				errs[e.Symbol+" "+e.Quarter] = true
+			}
+		}
+	}
+	notHeld := 0
+	for _, l := range r.stages(MarketUS, stageSignals) {
+		for _, s := range l.sigs {
+			if s.Lane == "A" && s.Reason == EarnNotHeldWindow {
+				notHeld++
+			}
+		}
+	}
+	est := reportNoRecord
+	if recorded {
+		est = fmt.Sprintf("%d건", len(errs))
+	}
+	line("US 실적 구간: 추정 오류 %s · 미보유 사유: 실적 추정 구간 %d건", est, notHeld)
+}
+
+// --- 본문 -------------------------------------------------------------------------
+
+func (r *reporter) body(b *strings.Builder) {
+	// 계좌별 총자산 · 수익률 · 청산 거래 수.
+	evals := []string{}
+	for _, m := range []Market{MarketKR, MarketUS} {
+		if ls := r.st[m]; len(ls) > 0 {
+			l := ls[len(ls)-1]
+			evals = append(evals, fmt.Sprintf("%s %s %s 단계 원장", m, l.ref.day, l.ref.stage))
+		} else {
+			evals = append(evals, string(m)+" "+reportNoRecord)
+		}
+	}
+	fmt.Fprintf(b, "평가 기준: %s (보유 수량 × 그 단계 기준 마지막 일봉 종가, 원화 · 달러 따로 — 환전 없음)\n\n", strings.Join(evals, " · "))
+	b.WriteString("| 계좌 | KRW 총자산 | KRW 수익률 | USD 총자산 | USD 수익률 | 청산 거래 |\n|---|---|---|---|---|---|\n")
+	closes, err := r.closesUpTo(r.asOf)
+	if err != nil {
+		r.fail(err)
+	}
+	for k, id := range reportAccounts {
+		cells := []string{id}
+		for _, m := range []Market{MarketKR, MarketUS} {
+			ls := r.st[m]
+			switch {
+			case len(ls) == 0:
+				cells = append(cells, reportNoRecord, "—")
+			case m == MarketUS && id != AccountA:
+				cells = append(cells, "— (레인 B 는 KR 전용)", "—")
+			default:
+				eq, _ := r.equity(m, ls[len(ls)-1], id)
+				seed := ratio(seedCash[m])
+				cells = append(cells, money(m, eq), pct(quo(sub(eq, seed), seed)))
+			}
+		}
+		cells = append(cells, fmt.Sprintf("%d", closes[k]))
+		b.WriteString("| " + strings.Join(cells, " | ") + " |\n")
+	}
+
+	b.WriteString("\n## 종목별 기여(실현 + 평가, 수수료 · 세금 · 배당 포함)\n\n| 계좌 | 시장 | 종목 | 기여 |\n|---|---|---|---|\n")
+	for _, id := range reportAccounts {
+		for _, m := range []Market{MarketKR, MarketUS} {
+			c := r.contributions(m, id)
+			for _, sym := range sortedKeys(c) {
+				fmt.Fprintf(b, "| %s | %s | %s | %s |\n", id, m, sym, money(m, c[sym]))
+			}
+		}
+	}
+
+	r.divergence(b)
+	r.regimePerformance(b)
+
+	b.WriteString("\n## B − B-noavg (KR)\n\n")
+	if ls := r.st[MarketKR]; len(ls) > 0 {
+		eb, _ := r.equity(MarketKR, ls[len(ls)-1], AccountB)
+		en, _ := r.equity(MarketKR, ls[len(ls)-1], AccountBNoAvg)
+		seed := ratio(seedCash[MarketKR])
+		fmt.Fprintf(b, "- 총자산 차이 %s원 · 수익률 차이 %s%%p\n", money(MarketKR, sub(eb, en)), fmtSigned(mul(quo(sub(eb, en), seed), ratio("100")), 2))
+	} else {
+		b.WriteString("- " + reportNoRecord + "\n")
+	}
+
+	r.signalReturns(b)
+	r.laneATakeProfit(b)
+	r.usGap(b)
+	r.form4(b)
+	r.filterContribution(b)
+}
+
+// divergence 는 같은 종목을 한 레인만 산 경우와 다른 레인의 마지막 신호 사유임(KR — 레인 B 는 KR 전용).
+func (r *reporter) divergence(b *strings.Builder) {
+	b.WriteString("\n## 레인 간 갈린 지점(KR — 한 레인만 새로 산 종목)\n\n")
+	// 계좌 → 새로 산 종목 → 첫 매수 때 상대 레인의 신호 사유. 사유는 그 매수 주문을 낸 신호 단계(바로 앞 신호 단계)의 것 —
+	// 기간 마지막 신호로 덮으면 갈린 시점의 규칙이 가려짐(filterContribution 과 같은 기준).
+	bought := map[string]map[string]string{AccountA: {}, AccountB: {}}
+	other := map[string]string{AccountA: AccountB, AccountB: AccountA}
+	var orderWhy map[string]string
+	for _, l := range r.st[MarketKR] {
+		for _, id := range []string{AccountA, AccountB} {
+			for _, t := range l.acc.Trades[id] {
+				if _, seen := bought[id][t.Symbol]; seen || !r.newBuy(t) {
+					continue
+				}
+				why, ok := orderWhy[other[id]+":"+t.Symbol]
+				if !ok {
+					why = "후보 아님"
+				}
+				bought[id][t.Symbol] = why
+			}
+		}
+		if l.ref.stage == stageSignals {
+			orderWhy = map[string]string{}
+			for _, s := range l.sigs {
+				why := s.Reason
+				if s.Pass {
+					why = "통과"
+				}
+				orderWhy[s.Lane+":"+s.Symbol] = why
+			}
+		}
+	}
+	for _, pair := range [][2]string{{AccountA, AccountB}, {AccountB, AccountA}} {
+		var rows []string
+		for _, sym := range sortedKeys(bought[pair[0]]) {
+			if _, both := bought[pair[1]][sym]; both {
+				continue
+			}
+			rows = append(rows, fmt.Sprintf("%s(%s 신호: %s)", sym, pair[1], bought[pair[0]][sym]))
+		}
+		list := "없음"
+		if len(rows) > 0 {
+			list = strings.Join(rows, ", ")
+		}
+		fmt.Fprintf(b, "- %s 만 산 종목: %s\n", pair[0], list)
+	}
+}
+
+// regimePerformance 는 날마다(신호 단계) 계좌 총자산 변화를 그날 체결 상한을 정한 국면(전날 신호 국면)별로 합산함.
+func (r *reporter) regimePerformance(b *strings.Builder) {
+	b.WriteString("\n## 국면별 성과(그날 상한을 정한 전날 신호 국면별 총자산 변화 합)\n\n| 시장 | 국면 | 일수 | A | B | B-noavg |\n|---|---|---|---|---|---|\n")
+	for _, m := range []Market{MarketKR, MarketUS} {
+		type acc struct {
+			days int
+			sum  [3]*big.Rat
+		}
+		by := map[string]*acc{}
+		prevEq := [3]*big.Rat{}
+		for k := range prevEq {
+			prevEq[k] = ratio(seedCash[m])
+		}
+		prevRegime := "첫날(직전 신호 없음)"
+		for _, l := range r.stages(m, stageSignals) {
+			a := by[prevRegime]
+			if a == nil {
+				a = &acc{sum: [3]*big.Rat{new(big.Rat), new(big.Rat), new(big.Rat)}}
+				by[prevRegime] = a
+			}
+			a.days++
+			for k, id := range reportAccounts {
+				eq, _ := r.equity(m, l, id)
+				a.sum[k] = add(a.sum[k], sub(eq, prevEq[k]))
+				prevEq[k] = eq
+			}
+			prevRegime = regimeLabel[l.acc.Ledger.Progress[m].Regime.Regime]
+			if prevRegime == "" {
+				prevRegime = "모름(" + l.acc.Ledger.Progress[m].Regime.Regime + ")"
+			}
+		}
+		for _, name := range sortedKeys(by) {
+			a := by[name]
+			fmt.Fprintf(b, "| %s | %s | %d | %s | %s | %s |\n", m, name, a.days, money(m, a.sum[0]), money(m, a.sum[1]), money(m, a.sum[2]))
+		}
+	}
+}
+
+// signalReturns 는 새 포지션 매수(신호 단위)의 진입가 대비 4 · 8주(달력 28 · 56일) 뒤 종가 수익임. 그날까지 상태가 없으면 「미도달」.
+func (r *reporter) signalReturns(b *strings.Builder) {
+	b.WriteString("\n## 신호 단위 4·8주 수익(진입가 대비, 달력 28·56일 뒤 그날 이하 마지막 종가)\n\n| 계좌 | 시장 | 종목 | 진입일 | 진입가 | 4주 | 8주 |\n|---|---|---|---|---|---|---|\n")
+	for _, id := range reportAccounts {
+		for _, m := range []Market{MarketKR, MarketUS} {
+			ls := r.st[m]
+			for _, l := range ls {
+				for _, t := range l.acc.Trades[id] {
+					if !r.newBuy(t) {
+						continue
+					}
+					cells := []string{id, string(m), t.Symbol, l.ref.day, t.Price}
+					for _, w := range []int{4, 8} {
+						d, _ := time.Parse("2006-01-02", l.ref.day)
+						target := d.AddDate(0, 0, 7*w).Format("2006-01-02")
+						cells = append(cells, r.forwardReturn(m, t.Symbol, t.Price, target))
+					}
+					b.WriteString("| " + strings.Join(cells, " | ") + " |\n")
+				}
+			}
+		}
+	}
+}
+
+func (r *reporter) forwardReturn(m Market, sym, price, target string) string {
+	sig := r.stages(m, stageSignals)
+	if len(sig) == 0 || sig[len(sig)-1].ref.day < target {
+		return "미도달"
+	}
+	// 목표일 이후에 쓴 신호 단계의 일봉만 씀 — 그보다 이른 단계의 봉은 목표일 전에 끝나 묵은 종가를 수익으로 적게 됨.
+	// 그리고 그 단계 거래일 목록에서 목표일 이하 마지막 거래일의 봉이어야 함(종목이 입력에서 빠져 봉이 끊겼으면 「봉 없음」).
+	for i := len(sig) - 1; i >= 0 && sig[i].ref.day >= target; i-- {
+		// 보유가 끝난 종목은 단계 계산이 봉 결함을 견디고 넘기므로(후보 무효 처리), 여기서도 리포트를 깨지 않고 칸에만 적음.
+		s, err := seriesAt(m, sig[i], sym)
+		if err != nil {
+			return "봉 결함"
+		}
+		if len(s) == 0 {
+			continue
+		}
+		want := ""
+		for _, d := range sig[i].in.Day.TradingDays {
+			if d <= target {
+				want = d
+			}
+		}
+		var last *dayBar
+		for j := range s {
+			if s[j].date <= target {
+				last = &s[j]
+			}
+		}
+		if last == nil || last.date != want {
+			return "봉 없음"
+		}
+		p := r.num("price", price)
+		if p.Sign() == 0 {
+			return "진입가 0"
+		}
+		return pct(sub(quo(last.close, p), ratio("1")))
+	}
+	return "봉 없음"
+}
+
+// laneATakeProfit 는 레인 A 목표가 1/2 익절의 평균 보유 거래일과, 매입 시 52주 고가 대비 -40% 이하였던 종목만 따로 같은 값을 냄.
+func (r *reporter) laneATakeProfit(b *strings.Builder) {
+	b.WriteString("\n## 레인 A 익절(목표가 1/2)\n\n")
+	type open struct {
+		day, high52 string
+		price       *big.Rat
+	}
+	var all, deep []int
+	for _, m := range []Market{MarketKR, MarketUS} {
+		ls := r.st[m]
+		if len(ls) == 0 {
+			continue
+		}
+		days := ls[len(ls)-1].in.Day.TradingDays
+		held := map[string]open{}
+		var prev *Ledger
+		for i := range ls {
+			l := ls[i]
+			for _, t := range l.acc.Trades[AccountA] {
+				switch {
+				case r.newBuy(t):
+					h := ""
+					if prev != nil {
+						for _, a := range prev.Accounts {
+							if a.ID != AccountA {
+								continue
+							}
+							for _, o := range a.Orders {
+								if o.Market == m && o.Symbol == t.Symbol && o.New {
+									h = o.High52
+								}
+							}
+						}
+					}
+					held[t.Symbol] = open{day: l.ref.day, high52: h, price: r.num("price", t.Price)}
+				case t.Kind == TradeTakeProfit && t.Reason == "target_half":
+					o, ok := held[t.Symbol]
+					if !ok {
+						continue
+					}
+					n := 0
+					for _, d := range days {
+						if d > o.day && d <= l.ref.day {
+							n++
+						}
+					}
+					all = append(all, n)
+					if o.high52 != "" && o.price.Cmp(mul(r.num("high52", o.high52), ratio("0.6"))) <= 0 {
+						deep = append(deep, n)
+					}
+				}
+				if c, _ := isClose(t); c {
+					delete(held, t.Symbol)
+				}
+			}
+			if len(l.acc.Ledger.Accounts) > 0 {
+				prev = &ls[i].acc.Ledger
+			}
+		}
+	}
+	// 표시용 수치(사용자 결정 2026-12-07) — 해당 건이 없으면 0 이 아니라 「—」.
+	avg := func(xs []int) string {
+		if len(xs) == 0 {
+			return "—"
+		}
+		sum := 0
+		for _, x := range xs {
+			sum += x
+		}
+		return fmt.Sprintf("%d건 · 평균 보유 %s거래일", len(xs), big.NewRat(int64(sum), int64(len(xs))).FloatString(1))
+	}
+	fmt.Fprintf(b, "- 전체: %s\n", avg(all))
+	fmt.Fprintf(b, "- 매입 시 52주 고가 대비 -40%% 이하였던 종목: %s (목표가가 사실상 매입가 +20%% 라 빨리 닿음)\n", avg(deep))
+}
+
+// usGap 은 US 갭 프록시(ONEQ 실제 체결 봉)의 날마다 α · β 와 기간 분포, 판정 불가 일수임 — 저장된 분봉 입력에서 다시 계산함.
+func (r *reporter) usGap(b *strings.Builder) {
+	b.WriteString("\n## US 갭 프록시(ONEQ 첫 체결 오프셋 α · 마지막 체결 오프셋 β, 분)\n\n| 날짜 | α | β | 판정 |\n|---|---|---|---|\n")
+	var alphas, betas []int
+	unavailable := 0
+	for _, l := range r.stages(MarketUS, StageFills) {
+		if l.in.Fills == nil {
+			continue
+		}
+		g, err := l.in.Fills.IndexGap()
+		if err != nil {
+			r.fail(fmt.Errorf("US %s gap: %w", l.ref.day, err))
+			continue
+		}
+		show := func(p *int, into *[]int) string {
+			if p == nil {
+				return "—"
+			}
+			*into = append(*into, *p)
+			return fmt.Sprintf("%d", *p)
+		}
+		verdict := g.Status
+		if g.Status != StatusOK {
+			unavailable++
+			verdict = "판정 불가 — " + g.Reason
+		}
+		fmt.Fprintf(b, "| %s | %s | %s | %s |\n", l.ref.day, show(g.AlphaMin, &alphas), show(g.BetaMin, &betas), verdict)
+	}
+	dist := func(xs []int) string {
+		if len(xs) == 0 {
+			return "값 없음"
+		}
+		s := slices.Clone(xs)
+		sort.Ints(s)
+		n := len(s)
+		med := big.NewRat(int64(s[(n-1)/2]+s[n/2]), 2)
+		return fmt.Sprintf("%d · %s · %d", s[0], med.FloatString(1), s[n-1])
+	}
+	fmt.Fprintf(b, "\n- 분포(최소 · 중앙 · 최대): α %s / β %s · 판정 불가 %d일\n", dist(alphas), dist(betas), unavailable)
+}
+
+func (r *reporter) form4(b *strings.Builder) {
+	b.WriteString("\n## Form 4 클러스터 플래그(US)\n\n- " + reportForm4Note + "\n")
+	recorded := false
+	rows := map[string]bool{}
+	for _, l := range r.st[MarketUS] {
+		if l.in.Form4 != nil {
+			recorded = true
+		}
+		for _, f := range l.in.Form4 {
+			if f.Cluster != nil && *f.Cluster {
+				rows[fmt.Sprintf("%s (창 %s ~ %s, 보고자 %d명)", f.Symbol, f.WindowStart, f.WindowEnd, len(f.Reporters))] = true
+			}
+		}
+	}
+	switch {
+	case !recorded:
+		b.WriteString("- " + reportNoRecord + "\n")
+	case len(rows) == 0:
+		b.WriteString("- 플래그 0건\n")
+	default:
+		for _, row := range sortedKeys(rows) {
+			b.WriteString("- " + row + "\n")
+		}
+	}
+}
+
+// filterContribution 은 레인 B(계좌 B)가 새로 산 종목의 기여를 재무 필터 항목별로 합산함 — 그 항목이 통과(pass)인 종목만 넣고,
+// 「적용 불가」로 통과한 종목은 그 항목에서 빼고 이름을 적음(D6 · D9 — 필터를 못 건 종목의 결과를 그 항목의 공으로 세지 않음).
+func (r *reporter) filterContribution(b *strings.Builder) {
+	b.WriteString("\n## 재무 필터 항목별 기여(레인 B, 적용 불가 제외)\n\n")
+	if !r.finRecorded() {
+		b.WriteString("- " + reportNoRecord + "\n")
+		return
+	}
+	// 매수 시점의 필터 결과로 셈: 체결 단계의 새 매수는 바로 앞 신호 단계(그 주문을 낸 단계)의 재무 결과에 묶음 — 뒤에 바뀐 결과로 공을 옮기지 않음.
+	res := map[string]FinResult{}
+	var orderFin map[string]FinResult
+	for _, l := range r.st[MarketKR] {
+		if l.ref.stage == stageSignals {
+			orderFin = map[string]FinResult{}
+			for _, f := range l.in.FinResults {
+				orderFin[f.Symbol] = f
+			}
+			continue
+		}
+		for _, t := range l.acc.Trades[AccountB] {
+			if f, ok := orderFin[t.Symbol]; ok && r.newBuy(t) {
+				res[t.Symbol] = f
+			}
+		}
+	}
+	bought := map[string]bool{}
+	for sym := range res {
+		bought[sym] = true
+	}
+	contrib := r.contributions(MarketKR, AccountB)
+	type row struct {
+		n        int
+		sum      *big.Rat
+		excluded []string
+	}
+	rows := map[string]*row{}
+	for _, sym := range sortedKeys(bought) {
+		f, ok := res[sym]
+		if !ok {
+			continue
+		}
+		for _, c := range f.Checks {
+			rw := rows[c.Check]
+			if rw == nil {
+				rw = &row{sum: new(big.Rat)}
+				rows[c.Check] = rw
+			}
+			switch {
+			// 적용 불가는 검사 상태 하나로만 판정 — FinResult.NotApplicable 은 FinEvaluate 가 이 상태에서 만든 파생 목록(finfilter.go)이라 둘을 OR 하면 판정이 둘이 됨.
+			case c.Status == FinStatusNotApplicable:
+				rw.excluded = append(rw.excluded, sym)
+			case c.Status == FinStatusPass:
+				rw.n++
+				if v, ok := contrib[sym]; ok {
+					rw.sum = add(rw.sum, v)
+				}
+			}
+		}
+	}
+	if len(rows) == 0 {
+		b.WriteString("- 필터 결과가 있는 레인 B 매수 종목 없음\n")
+		return
+	}
+	for _, name := range sortedKeys(rows) {
+		rw := rows[name]
+		ex := "없음"
+		if len(rw.excluded) > 0 {
+			ex = strings.Join(rw.excluded, ", ")
+		}
+		fmt.Fprintf(b, "- %s: 통과 종목 %d · B 기여 합 %s · 적용 불가로 뺀 종목 %s\n", name, rw.n, money(MarketKR, rw.sum), ex)
+	}
+}

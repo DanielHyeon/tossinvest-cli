@@ -1,0 +1,51 @@
+# RED 3.9 — 리포트 (stub 상태)
+# 명령: go test -count=1 -run 'Test(IsClose|Judgment|Report|CLI)' ./tools/a233-lane-paper-compare/
+--- FAIL: TestCLIVerifyAndReport (0.00s)
+    cli_test.go:12: Run KR 2026-02-24 fills: not implemented
+--- FAIL: TestIsCloseCountsOnlyFullExits (0.00s)
+    report_test.go:135: isClose(sell after 0) = false, not implemented; want true
+    report_test.go:135: isClose(sell after 0.0000) = false, not implemented; want true
+    report_test.go:135: isClose(sell after 5) = false, not implemented; want false
+    report_test.go:135: isClose(sell after 0.0001) = false, not implemented; want false
+    report_test.go:135: isClose(buy after 1) = false, not implemented; want false
+--- FAIL: TestJudgmentSchedule (0.00s)
+    --- FAIL: TestJudgmentSchedule/week_3_tables_only (0.00s)
+        report_test.go:190: not implemented
+    --- FAIL: TestJudgmentSchedule/week_6_preliminary,_no_direction (0.00s)
+        report_test.go:190: not implemented
+    --- FAIL: TestJudgmentSchedule/week_8_enough (0.00s)
+        report_test.go:190: not implemented
+    --- FAIL: TestJudgmentSchedule/week_8_B_short (0.00s)
+        report_test.go:190: not implemented
+    --- FAIL: TestJudgmentSchedule/week_9_still_on_hold (0.00s)
+        report_test.go:190: not implemented
+    --- FAIL: TestJudgmentSchedule/week_10_passes (0.00s)
+        report_test.go:190: not implemented
+    --- FAIL: TestJudgmentSchedule/week_10_short_again (0.00s)
+        report_test.go:190: not implemented
+    --- FAIL: TestJudgmentSchedule/week_12_still_short (0.00s)
+        report_test.go:190: not implemented
+    --- FAIL: TestJudgmentSchedule/week_14_keeps_the_week-12_close (0.00s)
+        report_test.go:190: not implemented
+    --- FAIL: TestJudgmentSchedule/verdict_at_8_is_quoted_later (0.00s)
+        report_test.go:190: not implemented
+--- FAIL: TestReportJudgmentCountsCloses (0.00s)
+    report_test.go:219: not implemented
+--- FAIL: TestReportNoSuperiorityWordsAnyTime (0.00s)
+    report_test.go:257: not implemented
+--- FAIL: TestReportBelow20Above200Boundary (0.00s)
+    report_test.go:301: not implemented
+--- FAIL: TestReportMissingIsNotZero (0.00s)
+    report_test.go:330: not implemented
+--- FAIL: TestReportNotApplicableListAndContribution (0.00s)
+    report_test.go:375: not implemented
+--- FAIL: TestReportDelayedStopsAndUnconfirmedDays (0.00s)
+    report_test.go:431: not implemented
+--- FAIL: TestReportHeadComesFirst (0.00s)
+    report_test.go:457: Run KR 2026-02-24 fills: not implemented
+--- FAIL: TestReportGoldenAndDeterministic (0.00s)
+    report_test.go:488: Run KR 2026-02-24 fills: not implemented
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.014s
+FAIL
+rc=1

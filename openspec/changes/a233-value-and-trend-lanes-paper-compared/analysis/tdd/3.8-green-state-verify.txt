@@ -1,0 +1,85 @@
+=== RUN   TestStateRerunSameDayRefused
+--- PASS: TestStateRerunSameDayRefused (0.03s)
+=== RUN   TestStateSignalsNeedFills
+--- PASS: TestStateSignalsNeedFills (0.02s)
+=== RUN   TestStateWriteCallsSync
+--- PASS: TestStateWriteCallsSync (0.00s)
+=== RUN   TestStateWriteStageOnce
+=== RUN   TestStateWriteStageOnce/existing_stage
+=== RUN   TestStateWriteStageOnce/dangling_symlink
+=== RUN   TestStateWriteStageOnce/empty_dir
+--- PASS: TestStateWriteStageOnce (0.01s)
+    --- PASS: TestStateWriteStageOnce/existing_stage (0.01s)
+    --- PASS: TestStateWriteStageOnce/dangling_symlink (0.00s)
+    --- PASS: TestStateWriteStageOnce/empty_dir (0.00s)
+=== RUN   TestStateWriteOrderFsyncRename
+--- PASS: TestStateWriteOrderFsyncRename (0.01s)
+=== RUN   TestStateCrashResidueIgnored
+--- PASS: TestStateCrashResidueIgnored (0.04s)
+=== RUN   TestStateGapFillUpToTen
+--- PASS: TestStateGapFillUpToTen (0.29s)
+=== RUN   TestStateGapFillElevenRefused
+--- PASS: TestStateGapFillElevenRefused (0.26s)
+=== RUN   TestStateUnconfirmedDayNotWritten
+--- PASS: TestStateUnconfirmedDayNotWritten (0.11s)
+=== RUN   TestStateInputsCarryNoSecrets
+--- PASS: TestStateInputsCarryNoSecrets (0.00s)
+=== RUN   TestStateRejectsSymlinkedTree
+=== RUN   TestStateRejectsSymlinkedTree/market_dir_symlink
+=== RUN   TestStateRejectsSymlinkedTree/stage_file_symlink
+--- PASS: TestStateRejectsSymlinkedTree (0.34s)
+    --- PASS: TestStateRejectsSymlinkedTree/market_dir_symlink (0.00s)
+    --- PASS: TestStateRejectsSymlinkedTree/stage_file_symlink (0.05s)
+=== RUN   TestStateRejectsMalformedTree
+=== RUN   TestStateRejectsMalformedTree/unknown_entry_in_a_day_dir
+=== RUN   TestStateRejectsMalformedTree/symlinked_day_dir
+=== RUN   TestStateRejectsMalformedTree/day_dir_that_is_not_a_date
+--- PASS: TestStateRejectsMalformedTree (0.23s)
+    --- PASS: TestStateRejectsMalformedTree/unknown_entry_in_a_day_dir (0.00s)
+    --- PASS: TestStateRejectsMalformedTree/symlinked_day_dir (0.00s)
+    --- PASS: TestStateRejectsMalformedTree/day_dir_that_is_not_a_date (0.00s)
+=== RUN   TestStateRunRefusesBadArgsAndInputs
+=== RUN   TestStateRunRefusesBadArgsAndInputs/unknown_stage
+=== RUN   TestStateRunRefusesBadArgsAndInputs/day_not_in_the_list
+=== RUN   TestStateRunRefusesBadArgsAndInputs/last_written_day_not_in_the_list
+=== RUN   TestStateRunRefusesBadArgsAndInputs/input_for_another_day
+=== RUN   TestStateRunRefusesBadArgsAndInputs/input_for_another_market
+=== RUN   TestStateRunRefusesBadArgsAndInputs/fills_input_without_minute_fills
+=== RUN   TestStateRunRefusesBadArgsAndInputs/signals_input_with_minute_fills
+=== RUN   TestStateRunRefusesBadArgsAndInputs/URL-shaped_source_endpoint
+--- PASS: TestStateRunRefusesBadArgsAndInputs (0.04s)
+    --- PASS: TestStateRunRefusesBadArgsAndInputs/unknown_stage (0.00s)
+    --- PASS: TestStateRunRefusesBadArgsAndInputs/day_not_in_the_list (0.00s)
+    --- PASS: TestStateRunRefusesBadArgsAndInputs/last_written_day_not_in_the_list (0.00s)
+    --- PASS: TestStateRunRefusesBadArgsAndInputs/input_for_another_day (0.00s)
+    --- PASS: TestStateRunRefusesBadArgsAndInputs/input_for_another_market (0.00s)
+    --- PASS: TestStateRunRefusesBadArgsAndInputs/fills_input_without_minute_fills (0.00s)
+    --- PASS: TestStateRunRefusesBadArgsAndInputs/signals_input_with_minute_fills (0.01s)
+    --- PASS: TestStateRunRefusesBadArgsAndInputs/URL-shaped_source_endpoint (0.00s)
+=== RUN   TestStateWriteFilesSyncedRefusesExisting
+--- PASS: TestStateWriteFilesSyncedRefusesExisting (0.00s)
+=== RUN   TestVerifyCleanStatePasses
+--- PASS: TestVerifyCleanStatePasses (0.30s)
+=== RUN   TestVerifyEmptyStateIsAnError
+--- PASS: TestVerifyEmptyStateIsAnError (0.00s)
+=== RUN   TestVerifyCatchesTamper
+=== RUN   TestVerifyCatchesTamper/one_byte_in_accounts_cash_of_account_B
+=== RUN   TestVerifyCatchesTamper/one_byte_in_signals
+=== RUN   TestVerifyCatchesTamper/one_byte_in_inputs_(a_minute_price)
+=== RUN   TestVerifyCatchesTamper/deleted_signals.json
+=== RUN   TestVerifyCatchesTamper/deleted_middle_day_dir
+=== RUN   TestVerifyCatchesTamper/deleted_middle_signals_stage
+=== RUN   TestVerifyCatchesTamper/swapped_day_dirs
+=== RUN   TestVerifyCatchesTamper/reordered_accounts
+--- PASS: TestVerifyCatchesTamper (0.56s)
+    --- PASS: TestVerifyCatchesTamper/one_byte_in_accounts_cash_of_account_B (0.03s)
+    --- PASS: TestVerifyCatchesTamper/one_byte_in_signals (0.01s)
+    --- PASS: TestVerifyCatchesTamper/one_byte_in_inputs_(a_minute_price) (0.05s)
+    --- PASS: TestVerifyCatchesTamper/deleted_signals.json (0.06s)
+    --- PASS: TestVerifyCatchesTamper/deleted_middle_day_dir (0.02s)
+    --- PASS: TestVerifyCatchesTamper/deleted_middle_signals_stage (0.00s)
+    --- PASS: TestVerifyCatchesTamper/swapped_day_dirs (0.06s)
+    --- PASS: TestVerifyCatchesTamper/reordered_accounts (0.05s)
+=== RUN   TestOfflineFilesTouchNoClockNetworkOrClient
+--- PASS: TestOfflineFilesTouchNoClockNetworkOrClient (0.00s)
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	20.266s
