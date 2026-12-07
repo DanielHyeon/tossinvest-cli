@@ -1,0 +1,79 @@
+# a233 S1 — OpenDART 감사의견 표본 3회 (2026-12-07)
+
+승인: 사람 2026-12-07 열한째 답 「3-2」(design D10 67) 「3콜은 쌉니다 … 표본·파서·시험은 병렬로 만든 뒤 판정 편입은 표본 확인 다음에」 —
+OpenDART 실호출 3회, 감사의견 표본 전용, 하네스 상한 13 → 16. EDGAR · 공식 API 호출 0.
+하네스: `analysis/harness/disclosure_samples.py`(단계 dart-13~15). 원문 · meta: `analysis/measurements/disclosure-samples/dart-13~15.*`,
+요약 §9: `analysis/measurements/disclosure-samples-2026-12-07.txt`. fixture: `tools/a233-lane-paper-compare/testdata/disclosure/dart-13~15-audit-*.json`.
+
+## 엔드포인트(호출 전 문서 확인 — 키 없이 읽는 공개 개발가이드, 호출 0)
+
+- 출처: https://opendart.fss.or.kr/guide/main.do?apiGrpCd=DS002 (정기보고서 주요정보 목록 13번 「회계감사인의 명칭 및 감사의견」, apiId 2020009)
+  → https://opendart.fss.or.kr/guide/detail.do?apiGrpCd=DS002&apiId=2020009
+- 경로: GET `https://opendart.fss.or.kr/api/accnutAdtorNmNdAdtOpinion.json`(xml 도 있음)
+- 필수 인자: `crtfc_key` · `corp_code`(8자리) · `bsns_year`(4자리, 2015 이후) · `reprt_code`(11013 1분기 · 11012 반기 · 11014 3분기 · 11011 사업)
+- 응답 필드(가이드): status · message · list[rcept_no · corp_cls · corp_code · corp_name · bsns_year(「사업연도(당기, 전기, 전전기)」) · adtor · adt_opinion ·
+  adt_reprt_spcmnt_matter(2019-12-08 까지) · emphs_matter · core_adt_matter(2019-12-09 부터) · stlm_dt]
+- status 표(가이드): 000 · 010 · 011 · 012 · 013 · 014 · 020 · 021 · 100 · 101 · 800 · 900 · 901
+
+## 호출(잰 시각 = 하네스 meta `received_utc`, 실행 창 2026-12-07 15:45:56 ~ 15:46:04 KST)
+
+순서: `--self-test`(61/61, 네트워크 0) → `--dry-run`(예정 dart-13~15 셋, opendart 누계 13 · 예정 3 · 상한 16 · 남는 상한 0, edgar 예정 0) → 실호출 → `--self-check`.
+corp_code 는 하네스가 캐시한 dart-01 corpCode 원문(sha256 이 meta 와 일치)에서 유도 — 새 호출 0(00126380 삼성전자, 00153861 태영건설 009410).
+
+| id | 대상 | 매개변수(키 없음) | HTTP | status/message | 본문 B | sha256[:16] | ms | 받은 시각(UTC) |
+|---|---|---|---|---|---|---|---|---|
+| dart-13 | 삼성전자 최근 사업보고서 | corp_code 00126380 · bsns_year 2025 · reprt_code 11011 | 200 | 000 / 정상 | 2662 | e04a3a2c3f5043d9 | 87 | 2026-12-07T06:45:57.869253Z |
+| dart-14 | 태영건설 2023 사업보고서 | corp_code 00153861 · bsns_year 2023 · reprt_code 11011 | 200 | 000 / 정상 | 1249 | 95e34abfc4346dee | 233 | 2026-12-07T06:45:59.157550Z |
+| dart-15 | 삼성전자 최근 반기보고서 | corp_code 00126380 · bsns_year 2026 · reprt_code 11012 | 200 | 000 / 정상 | 2378 | 194853c8fe1c2a59 | 73 | 2026-12-07T06:46:00.591403Z |
+
+- 누계 파일 뒤: `{"data.sec.gov": 12, "opendart.fss.or.kr": 16, "www.sec.gov": 3}` — OpenDART 16/16, 남은 상한 0. 멈춤 없음. 재시도 0.
+- 응답 헤더 이름(셋 다 같음): Cache-Control ×2 · Connection · Set-Cookie(값은 기록 안 함) · Pragma · Expires · Date · Content-Type — 한도 수치 헤더 없음.
+- `--self-check`(산출물 · 캐시 · 요약 · 하네스 · 실행 로그 128 파일): opendart_key 0건 · opendart_key_line 0건 · edgar_contact 0건.
+
+## 응답 모양(원문에서 읽은 것만)
+
+- 최상위 키: status, message, list(셋 다).
+- 행 수: dart-13 6 · dart-14 3 · dart-15 6. 접수번호: dart-13 20260310002820 · dart-14 20240927000935 · dart-15 20260814003699(응답마다 모든 행이 같음).
+- 행 필드(등장 순서 합집합): dart-13 · 14 = rcept_no, corp_cls, corp_code, corp_name, bsns_year, adtor, adt_opinion, adt_reprt_spcmnt_matter, emphs_matter, core_adt_matter, stlm_dt.
+  dart-15 = 당기 행 둘에 **adt_opinion 키 자체가 없음**(전기 · 전전기 행에만 있음).
+- `bsns_year` 는 연도 숫자가 아니라 기수 이름 원문: dart-13 `'제57기 \n(당기)'` · `'제56기\n(전기)'` · `'제55기\n(전전기)'`, dart-14 `'제51기(당기)'` · `'제50기(전기)'` · `'제49기(전전기)'`,
+  dart-15 `'제58기 반기\n(당기)'` · `'제57기\n(전기)'` · `'제56기\n(전전기)'`. 세 응답 모두 당기 행만 「(당기)」를 담음.
+- 삼성(dart-13 · 15)은 기간마다 **내용이 같은 행이 둘**이고, 두 행을 가르는 필드가 응답에 없음(연결 · 별도일 수 있으나 응답으로는 확인 불가).
+- `stlm_dt` 는 행마다 같고 보고서 결산일임(전기 행도): dart-13 2025-12-31 · dart-14 2023-12-31 · dart-15 2026-06-30.
+- 감사인: dart-13 · 15 전 행 삼정회계법인, dart-14 당기 삼정회계법인 · 전기 · 전전기 안진회계법인.
+- `adt_reprt_spcmnt_matter`: 관측 행 전부 `-`.
+
+## 관측한 의견 문자열 원문 전부(adt_opinion)
+
+- `'적정의견'` — dart-13 6행 전부, dart-15 전기 · 전전기 4행
+- `'적정'` — dart-14 3행 전부
+- 키 없음 — dart-15 당기 2행(반기 검토의견은 이 필드로 오지 않음)
+- 「한정」 · 「부적정」 · 「의견거절」 문자열: **이 표본에 없음.**
+
+## 태영건설(dart-14) — 제안 대상과 다른 결과
+
+- 「의견거절로 알려진 사례」로 골랐으나 받은 2023 사업연도 응답은 접수번호 20240927000935(2024-09-27 접수본)이고 당기 의견은 `'적정'` 이다.
+  최초 접수본의 의견은 이 응답에 없다 — API 가 어떤 접수본을 돌려주는지(최종 정정본인지)는 이 1회로 확인하지 못함.
+- 당기 강조사항(emphs_matter) 원문: `'(1) 상장폐지사유발생\n(2) 금융채권자협의회의 공동관리절차 개시\n(3) 재무제표 재작성\n(4) 회계정책의 변경'`.
+- 비적정 의견 모양은 이번 3회로 얻지 못함 — 추가 호출은 승인 밖이라 하지 않음.
+
+## 파서 손 변이(2026-12-07, `tools/a233-lane-paper-compare/opendart_audit.go` 제자리 — 원본 바이트 보관 후 변이마다 되씀, 대상 `go test -count=1 ./tools/a233-lane-paper-compare/`)
+
+무변이 대조군 전후 GREEN, 끝난 뒤 원본 sha256 일치. BUILD-FAIL 은 CAUGHT 로 세지 않음.
+
+| 변이 | 결과 | 실패한 시험 |
+|---|---|---|
+| m1 「적정」 정확 일치 → 접두 일치(`slices` 미사용으로 컴파일 실패) | BUILD-FAIL | - |
+| m1b 정확 일치에 접두 일치도 더함 | CAUGHT | TestDartAuditVerdictBoundaries |
+| m2 의견 키 없음 · 빈 값을 absent 로 안 셈 | CAUGHT | TestDartAuditHalfYearCurrentHasNoOpinion, TestDartAuditVerdictBoundaries |
+| m3 당기 거름 제거(전 기간 판정) | CAUGHT | TestDartAuditVerdictBoundaries |
+| m4 unknown · absent 우선순위 뒤바꿈 | CAUGHT | TestDartAuditVerdictBoundaries |
+| m5 당기 행 0 검사 제거 | CAUGHT | TestDartAuditVerdictBoundaries |
+| m6 행 없음 검사 제거 | CAUGHT | TestDartAuditVerdictBoundaries |
+| m7 결산일 연도 검사 제거 | CAUGHT | TestDartAuditOpinionClient, TestDartAuditRowsMustMatchRequest |
+| m8 결산일 행간 일치 검사 제거 | CAUGHT | TestDartAuditRowsMustMatchRequest |
+| m9 보고서 코드 사전 거절 제거 | CAUGHT | TestDartAuditOpinionClient |
+| m10 질의에서 reprt_code 뺌 | CAUGHT | TestDartAuditOpinionClient |
+| m11 dartSeRows(회사 · 접수번호 · 결산일 모양) 검사 제거 | CAUGHT | TestDartAuditRowsMustMatchRequest |
+| m12 의견 원문 보존 안 함(nil) | CAUGHT | TestDartAuditHalfYearCurrentHasNoOpinion, TestDartAuditSamsungFYFixture, TestDartAuditTaeyoungFixture, TestDartAuditVerdictBoundaries |
+| m13 corp · 연도 모양 사전 거절 제거 | CAUGHT | TestDartAuditOpinionClient |
