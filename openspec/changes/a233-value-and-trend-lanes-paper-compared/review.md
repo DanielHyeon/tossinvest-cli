@@ -1068,3 +1068,27 @@ Manager 가 아래 「대조」 칸의 항목을 코드에서 직접 다시 읽�
 - 구현자 해석 중 받아들인 것(design D10 74 에 반영): 창은 「한정」 두 글자를 포함해 10자(예시 「한정되는것으로해석되지않습니다」 를 못 잡는 쪽 = 좁은 쪽) · 문장 경계에 줄바꿈(유니코드 줄 구분 전부) · 전각 마침표를 더함(창을 좁히는 쪽).
 - **열린 것 — 사람에게 물음(2026-12-08, 답 대기)**: 지금 규칙이 통과로 흘리는 꼴 셋 — 「적정의견이 아니라 한정의견」(앞 창의 「아니」) · 「틀림없이 한정의견」(앞 창의 「없」) · 「한정의견을 표명하지 않을 수 없었습니다」(뒤 창의 「않」).
   선택지: ① 앞 창은 「면제」 만 · 뒤 창은 「아니 · 없 · 않」 만 보고 「한정의견」 붙은 꼴은 지우지 않음(Manager 권장) ② 앞 창을 「면제」 만으로 ③ 그대로 두고 알려진 한계. **W3 이 해석기를 판정에 끼우기 전에 정한다** — 그 전까지 호출자 0 이라 매매 영향 0.
+
+## 31. W2d — 메우기의 못 읽은 캐시 원문은 단계 미기록 · 메우기 결측 stdout 줄 · W2c Manager 생존 셋 닫기(D12 추가 4) — Manager 독립 검증(2026-12-08, 커밋 `2aa939e43` → 병합 `36918250a`)
+
+- 범위: 14 파일(+625 −21). 생산 코드 넷(`disclosure_cache.go` · `disclosure_http.go` · `supply_official.go` · `run_cmd.go` — `run_cmd.go` 는 주석 한 줄), 새 시험 둘 · 편집한 시험 하나(`run_w2c_test.go` — 단언 추가와 경우 표에 `line` 칸, 지운 단언 0: 바뀐 줄을 Manager 가 읽음).
+  계산 파일 · `internal/` · `cmd/` · `go.mod` · `go.sum` 차이 0. 실 API 호출 0.
+- Manager 재실행(고정 worktree `a233-lot3` @ `2aa939e43` — 기준이 feat `878671223` 이라 병합 `36918250a` 와 도구 패키지 트리가 같음, `rtk proxy`): `go vet` rc 0 · 최상위 PASS 420 · FAIL 0 · 하위 PASS 365 · panic 0 · SKIP 0 · ok 27.8s · gofmt 차이 0 · 비밀 무늬 0건.
+- **W2c Manager 생존 셋(review §29) 재측정**: 구현자가 Manager 하네스를 같은 변이 id 로 다시 돌려 A8 · A10 · S3 전부 CAUGHT(`analysis/mutation/w2d-manager-survivors.txt` — 잡는 시험 `TestAssembleLaneAUSSourcesOrder` ·
+  `TestLaneAFetchOrderHeldByCandidateSlot` · `TestRunStdoutListsEverySymbolPerStage/limit`). Manager 는 그 기록을 읽었고 따로 다시 넣지는 않았다.
+- **Manager 독립 변이 14**(사본 `tools/a233-mgr-mutw2d-<pid>/`, 무변이 대조군 전후 GREEN · 원본 sha `0de63de9…` 전후 같음 · HEAD · 작업 트리 불변 · 사본 삭제, 패키지 전체 시험, 앵커 14/14 적용): **CAUGHT 13 · SURVIVED 1.**
+  하네스 `analysis/harness/w2d_mutation/manager_mutate.py`, 결과 `analysis/mutation/w2d-manager-mutations.txt`.
+  - 잡힘: m1(앞으로 도는 단계도 읽기 오류에서 멈춤) · m3(못 읽은 원문을 「원문 없음」 사유로) · m4(오류에 캐시 경로) · m5(ENOENT 를 읽기 오류로) · m6(디렉터리를 읽기 오류로) · m7(해석 불가 · 이름 불일치를 읽기 오류로) ·
+    m8(`cache_unreadable` 을 결정적으로) · m9(한도로) · m17(고정 이름 문서의 읽기 오류는 「없음」) · m10 · m11 · m12 · m13(stdout 메우기 줄의 종목 고르기 · 전체 목록 · 한 종목 · 날짜).
+  - 생존 m14 — 「갱신 못 함」 줄의 날짜를 단계 날짜 대신 실행 날짜로: **동등 추정**(분석 근거, 실행 반증 없음) — 「갱신 못 함」 은 요청을 시도한 단계에서만 생기고, 메우기 단계는 요청 전에 `backfill_no_original` 로 끝나므로
+    그 줄이 찍히는 단계는 언제나 실행 날짜의 단계다(단계 날짜 = 그 시장 현지 오늘). 실행 날짜가 현지 오늘과 다른 실행에서는 줄 자체가 없다.
+- 구현자 자기 변이 24 = CAUGHT 22 · SURVIVED 2. 생존 D03(연 핸들의 stat 실패 → 「원문 없음」) · D05(읽기 EIO → 「원문 없음」)는 **방어용 — 시험이 지키지 않는 갈래**다: 연 일반 파일의 fstat · read 실패를 픽스처로 만들 길이 없고
+  (심링크는 `O_NOFOLLOW` 로 열기에서 막힘), seam 을 넣지 않았다. 동등 변이가 아니다 — 실제 FUSE EIO 에서는 결과가 갈린다. 열기 단계의 오류(EACCES · ELOOP)는 시험이 지킨다.
+- gstack 리뷰(구현자): specialist 넷 중 testing 1건 수리(상한 초과 경우가 문서마다 약 256MB 를 읽던 것을 한 문서로 줄임), 적대 패스 지적 5 는 기각 · 범위 밖 · 질문으로 올림. 기록은 `completed:false`(탐색 QA · gate-diff 미실행).
+- 구현자 질문 셋의 처분(Manager — design 「D12 추가 4」 에 덧붙임): stdout 줄은 지금처럼 실행 성공 뒤에만(건수는 리포트에 남음) · `cache_unreadable` 에 errno 문구를 싣지 않음(오류가 캐시 이름을 알려 줌) · 심링크 · 소켓은 일시 실패(단계 미기록)로 둠.
+- **남은 위험 · 열린 것**:
+  (1) 메우기 중 fstat · read 단계의 I/O 오류 갈래는 시험이 없다(위 D03 · D05).
+  (2) run 수준에서 `cache_unreadable` 이 rc 1 · 단계 파일 없음으로 끝나는지는 run 시험이 없다 — 조립 수준의 오류 반환까지 시험했고 그 뒤는 다른 일시 실패와 같은 경로다(구현자가 손으로 읽음, Manager 도 실행으로 확인하지 않음).
+  (3) 캐시의 권한 · 심링크 결함은 사람이 고칠 때까지 그 메우기 단계를 매번 실패시키고, 빠진 날이 `maxFillDays`(10)를 넘으면 `Run` 이 거부한다 — fail-closed 이고 runbook(5.1)에 적는다.
+  (4) 실행 중 캐시 디렉터리가 사라지면 ENOENT 라 그 단계의 가격 통과 후보 전원이 「원문 없음」 으로 굳는다 — 새 stdout 줄로 보인다.
+  (5) 외부 리뷰(Codex) 1회는 4.4 에 남아 있음. (6) 실 API 호출 0.
