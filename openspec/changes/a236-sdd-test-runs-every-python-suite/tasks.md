@@ -38,5 +38,7 @@
 
 ## 4. 종결
 
-- [ ] 4.1 Opus: tracker 재생성 → `make sdd-sync` → `make gate CHANGE=a236-sdd-test-runs-every-python-suite` → gate 기록 → archive → Story/PM `--check` → push.
-- [ ] 4.2 Manager: 병합 직전 병행 세션에 「새로 시작한 작업 있나」 확인 → main `--no-ff` 병합 · push.
+- [x] 4.1 Opus: tracker 재생성 → `make sdd-sync` → `make gate CHANGE=a236-sdd-test-runs-every-python-suite` → gate 기록 → archive → Story/PM `--check` → push.
+  — origin/main `ce5b4ed3b` 기준 14 앞 · 0 뒤(병합 불필요) · 착지 기록 불가(`--record-landing` rc 1, 고정 번들 0) · ⑤ required 0 · review.md 「Function Logic Map: not-applicable」.
+    게이트 · archive · push 결과는 이 체크 뒤 커밋에 기록(게이트 2단계가 이 줄도 셈). CI 없음(워크플로는 의도적으로 꺼져 있음 — 기다리거나 켜지 않음).
+- 4.2 (체크박스 없음 — archive 뒤 Manager 몫이라 이 change 의 gate 밖, a234 5.2 선례) Manager: 병합 직전 병행 세션에 「새로 시작한 작업 있나」 확인 → main `--no-ff` 병합 · push.

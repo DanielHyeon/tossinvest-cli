@@ -1,5 +1,7 @@
 # a236 구현자 gstack 리뷰 (task 3.1)
 
+- **Function Logic Map: not-applicable** — Go 파일 변경 0(`git diff --stat ce5b4ed3b..HEAD -- '*.go'` 0 줄; 생산 · 시험 diff 는 Python 실행기 `tools/sdd/run_python_suites.py`(신규) · 시험 `tools/sdd/test_run_python_suites.py`(신규) · Makefile `sdd-test` · README · 문서뿐). gate ⑤ `check_analysis.py` 실측 「required 0 function(s) — judged at HEAD 8f9bda372462」(2026-12-08 04:35 KST). 착지 기록 불가(`--record-landing` rc 1 「no `revision: current` evidence pins a landing」 — 고정 번들 0, `analysis/gate/record-landing.log`).
+
 - 일시: 2026-12-08 · 대상: `ce5b4ed3b..1555c7971`(merge-base = origin/main `ce5b4ed3b`, fresh) · 수리 후 HEAD 는 아래 커밋들.
 - 실행: gstack `/review` — core checklist + 전문 리뷰어 5(testing · maintainability · security · performance · simplification)
   + native adversarial 1 + red-team 1(DIFF_LINES 778 > 200). 범위 밖: data-migration · api-contract · design · state-machines(scope 신호 없음).
