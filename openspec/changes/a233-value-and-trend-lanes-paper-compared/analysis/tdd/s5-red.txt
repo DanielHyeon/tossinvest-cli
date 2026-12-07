@@ -1,0 +1,45 @@
+# S5 RED — 2026-12-08T07:59:53+09:00 · HEAD b29178c1b40751b7da8a6dc4f85420656ad671f1 + 작업 트리(시험만 바뀜: opendart_audit_s5_test.go 새 파일 · opendart_audit_s4_test.go 기대값 뒤집힌 5행 · opendart_audit.go 편집 전)
+# 명령: rtk proxy go test -count=1 -run '^TestDartAudit(D1076|S4q|QualifiedNegationBoundaries)' ./tools/a233-lane-paper-compare/ 2>&1
+--- FAIL: TestDartAuditQualifiedNegationBoundaries (0.00s)
+    --- FAIL: TestDartAuditQualifiedNegationBoundaries/합성_뒤_11자째_않_→_제외_→_통과(D10_76_뒤집힘_—_창_12) (0.00s)
+        opendart_audit_s4_test.go:70: verdict = nonclean word="한정" sentence="한정가가가가가가가가않", want pass "" ""
+    --- FAIL: TestDartAuditQualifiedNegationBoundaries/합성_앞_10자째_않_→_비적정(D10_76_뒤집힘_—_앞_창은_면제만) (0.00s)
+        opendart_audit_s4_test.go:70: verdict = pass word="" sentence="", want nonclean "한정" "않가가가가가가가한정"
+    --- FAIL: TestDartAuditQualifiedNegationBoundaries/합성_뒤_10~11자째_아니_→_제외(D10_76_뒤집힘_—_창_12) (0.00s)
+        opendart_audit_s4_test.go:70: verdict = nonclean word="한정" sentence="한정가가가가가가가아니", want pass "" ""
+    --- FAIL: TestDartAuditQualifiedNegationBoundaries/합성_앞_10~11자째_면제_→_제외(D10_76_뒤집힘_—_창_12) (0.00s)
+        opendart_audit_s4_test.go:70: verdict = nonclean word="한정" sentence="면제가가가가가가가한정", want pass "" ""
+    --- FAIL: TestDartAuditQualifiedNegationBoundaries/합성_「한정되는것으로해석되지않습니다」(뒤_12자째_않)_→_제외_→_통과(D10_76_뒤집힘_—_창_12) (0.00s)
+        opendart_audit_s4_test.go:70: verdict = nonclean word="한정" sentence="한정되는 것으로 해석되지 않습니다", want pass "" ""
+--- FAIL: TestDartAuditD1076LeakForms (0.00s)
+    --- FAIL: TestDartAuditD1076LeakForms/D10_76_적정의견이_아니라_한정의견 (0.00s)
+        opendart_audit_s5_test.go:27: verdict = pass word="" sentence="", want nonclean "한정" "적정의견이 아니라 한정의견"
+    --- FAIL: TestDartAuditD1076LeakForms/D10_76_틀림없이_한정의견 (0.00s)
+        opendart_audit_s5_test.go:27: verdict = unconfirmed word="" sentence="", want nonclean "한정" "틀림없이 한정의견"
+    --- FAIL: TestDartAuditD1076LeakForms/D10_76_한정의견을_표명하지_않을_수_없었습니다 (0.00s)
+        opendart_audit_s5_test.go:27: verdict = unconfirmed word="" sentence="", want nonclean "한정" "한정의견을 표명하지 않을 수 없었습니다"
+--- FAIL: TestDartAuditD1076Windows (0.00s)
+    --- FAIL: TestDartAuditD1076Windows/합성_D10_76_뒤_12자째_않_→_제외 (0.00s)
+        opendart_audit_s5_test.go:27: verdict = nonclean word="한정" sentence="한정가가가가가가가가가않", want pass "" ""
+    --- FAIL: TestDartAuditD1076Windows/합성_D10_76_뒤_11~12자째_아니_→_제외 (0.00s)
+        opendart_audit_s5_test.go:27: verdict = nonclean word="한정" sentence="한정가가가가가가가가아니", want pass "" ""
+    --- FAIL: TestDartAuditD1076Windows/합성_D10_76_앞_11~12자째_면제_→_제외 (0.00s)
+        opendart_audit_s5_test.go:27: verdict = nonclean word="한정" sentence="면제가가가가가가가가한정", want pass "" ""
+    --- FAIL: TestDartAuditD1076Windows/합성_D10_76_앞_창_아니_→_비적정 (0.00s)
+        opendart_audit_s5_test.go:27: verdict = pass word="" sentence="", want nonclean "한정" "아니한정"
+    --- FAIL: TestDartAuditD1076Windows/합성_D10_76_앞_창_없_→_비적정 (0.00s)
+        opendart_audit_s5_test.go:27: verdict = pass word="" sentence="", want nonclean "한정" "없한정"
+    --- FAIL: TestDartAuditD1076Windows/합성_D10_76_앞_창_않_→_비적정 (0.00s)
+        opendart_audit_s5_test.go:27: verdict = pass word="" sentence="", want nonclean "한정" "않한정"
+    --- FAIL: TestDartAuditD1076Windows/합성_D10_76_뒤_창_면제_→_비적정 (0.00s)
+        opendart_audit_s5_test.go:27: verdict = pass word="" sentence="", want nonclean "한정" "한정면제"
+    --- FAIL: TestDartAuditD1076Windows/합성_D10_76_한정의견_+_뒤_않_→_비적정 (0.00s)
+        opendart_audit_s5_test.go:27: verdict = pass word="" sentence="", want nonclean "한정" "한정의견을 내지 않음"
+    --- FAIL: TestDartAuditD1076Windows/합성_D10_76_면제_+_한정의견_→_비적정 (0.00s)
+        opendart_audit_s5_test.go:27: verdict = pass word="" sentence="", want nonclean "한정" "면제된 한정의견"
+    --- FAIL: TestDartAuditD1076Windows/합성_D10_76_한정_의견(띄어_씀)_+_뒤_없_→_비적정 (0.00s)
+        opendart_audit_s5_test.go:27: verdict = pass word="" sentence="", want nonclean "한정" "한정 의견 없음"
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.006s
+FAIL
+# rc=1
