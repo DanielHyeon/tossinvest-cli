@@ -88,6 +88,8 @@ def main():
         ("dart-13.body.gz", "dart-13-audit-samsung-2025-11011.json"),  # 감사의견 표본(design D10 67)
         ("dart-14.body.gz", "dart-14-audit-taeyoung-2023-11011.json"),
         ("dart-15.body.gz", "dart-15-audit-samsung-2026-11012.json"),
+        ("dart-16.body.gz", "dart-16-cvbd-lnf-20251207-20261207.json"),  # CB 발행결정 표본(design D10 69)
+        ("dart-17.body.gz", "dart-17-cvbd-samsung-20251207-20261207.json"),
         ("edgar-04.body.gz", "edgar-04-form4-aapl.xml"),
         ("edgar-06.body.gz", "edgar-06-form4-jpm.xml"),
     ]:

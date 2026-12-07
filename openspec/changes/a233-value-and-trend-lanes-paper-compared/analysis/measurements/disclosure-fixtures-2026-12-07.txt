@@ -77,3 +77,9 @@
   원문 그대로(dart-14.body.gz) · meta body_sha256 일치
 - dart-15-audit-samsung-2026-11012.json: 2378 B sha256=194853c8fe1c2a59
   원문 그대로(dart-15.body.gz) · meta body_sha256 일치
+
+## 추가(2026-12-07, S2 — dart-16~17 전환사채권 발행결정, 원문 그대로 복사 · meta body_sha256 대조. 생성기 목록에도 넣음 — S1 과 같은 이유로 생성기 전체 재실행 안 함)
+- dart-16-cvbd-lnf-20251207-20261207.json: 9357 B sha256=d443a786935354bd
+  원문 그대로(dart-16.body.gz) · meta body_sha256 일치
+- dart-17-cvbd-samsung-20251207-20261207.json: 65 B sha256=5b9f448765008cd3
+  원문 그대로(dart-17.body.gz) · meta body_sha256 일치

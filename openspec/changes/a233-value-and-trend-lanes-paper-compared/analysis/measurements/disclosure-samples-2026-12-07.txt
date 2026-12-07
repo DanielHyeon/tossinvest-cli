@@ -1,8 +1,9 @@
 # a233 공시 원문 표본 — OpenDART · EDGAR (2026-12-07)
 
-상한: OpenDART 16 · EDGAR 15. 사람 승인 약 8회 — 형식 오류로 실패한 1회 + 표본 8회 = 9회, Manager 해석 · 사용자에게 보고됨.
+상한: OpenDART 18 · EDGAR 15. 사람 승인 약 8회 — 형식 오류로 실패한 1회 + 표본 8회 = 9회, Manager 해석 · 사용자에게 보고됨.
 OpenDART +4 = 사람 승인 2026-12-07 다섯째 답 1번 『OpenDART 1분기·반기 표본 4회까지 승인』(design D10 41) — dart-09~12.
 OpenDART +3 = 사람 승인 2026-12-07 열한째 답 「3-2」 『3콜은 쌉니다』(design D10 67) — 감사의견 표본 전용 dart-13~15.
+OpenDART +2 = 사람 승인 2026-12-07 열두째 답 「1」(design D10 69) — 전환사채권 발행결정 표본 전용 dart-16~17.
 EDGAR 6 = 표본 6회(edgar-01~06). +9 = 사람 승인 2026-12-07 여섯째 답 『2번 승인』 — EDGAR frames API 9회(design D10 48) — edgar-07~15.
 
 생성: `analysis/harness/disclosure_samples.py` — `--cache-only` 로 다시 만들면 이 파일과 바이트가 같아야 함.
@@ -30,25 +31,27 @@ EDGAR 6 = 표본 6회(edgar-01~06). +9 = 사람 승인 2026-12-07 여섯째 답 
 | 14 | dart-13 | opendart.fss.or.kr accnutAdtorNmNdAdtOpinion.json | `{"bsns_year": "2025", "corp_code": "00126380", "reprt_code": "11011"}` | 200 | 000 / 정상 | 2662 (전송 2662, 압축 없음) | e04a3a2c3f50 | 87 | 2026-12-07T06:45:57.869253Z |
 | 15 | dart-14 | opendart.fss.or.kr accnutAdtorNmNdAdtOpinion.json | `{"bsns_year": "2023", "corp_code": "00153861", "reprt_code": "11011"}` | 200 | 000 / 정상 | 1249 (전송 1249, 압축 없음) | 95e34abfc434 | 233 | 2026-12-07T06:45:59.157550Z |
 | 16 | dart-15 | opendart.fss.or.kr accnutAdtorNmNdAdtOpinion.json | `{"bsns_year": "2026", "corp_code": "00126380", "reprt_code": "11012"}` | 200 | 000 / 정상 | 2378 (전송 2378, 압축 없음) | 194853c8fe1c | 73 | 2026-12-07T06:46:00.591403Z |
-| 17 | edgar-01 | www.sec.gov files/company_tickers.json | `/files/company_tickers.json` | 200 | — | 791425 (전송 217454, gzip) | 28df77f049ca | 86 | 2026-12-06T23:02:54.138433Z |
-| 18 | edgar-02 | data.sec.gov submissions(AAPL) | `/submissions/CIK0000320193.json` | 200 | — | 163708 (전송 28390, gzip) | ca5b426d5a33 | 43 | 2026-12-06T23:02:55.428494Z |
-| 19 | edgar-03 | data.sec.gov companyfacts(AAPL) | `/api/xbrl/companyfacts/CIK0000320193.json` | 200 | — | 3859564 (전송 277466, gzip) | f085735b4d08 | 46 | 2026-12-06T23:02:56.673425Z |
-| 20 | edgar-04 | www.sec.gov Archives Form 4(AAPL) | `/Archives/edgar/data/320193/000114036126046868/form4.xml` | 200 | — | 3294 (전송 968, gzip) | 72cb28aed8e5 | 33 | 2026-12-06T23:02:57.928256Z |
-| 21 | edgar-05 | data.sec.gov submissions(JPM) | `/submissions/CIK0000019617.json` | 200 | — | 4630236 (전송 467441, gzip) | 00db97dca71f | 44 | 2026-12-06T23:02:59.162579Z |
-| 22 | edgar-06 | www.sec.gov Archives Form 4(JPM) | `/Archives/edgar/data/19617/000122520826008974/doc4.xml` | 200 | — | 7271 (전송 1000, gzip) | 756091cb41b9 | 47 | 2026-12-06T23:03:00.421125Z |
-| 23 | edgar-07 | data.sec.gov frames Assets/USD/CY2025Q4I | `/api/xbrl/frames/us-gaap/Assets/USD/CY2025Q4I.json` | 200 | — | 833589 (전송 183022, gzip) | 1fd4276d5dcd | 340 | 2026-12-07T02:31:57.151300Z |
-| 24 | edgar-08 | data.sec.gov frames StockholdersEquity/USD/CY2025Q4I | `/api/xbrl/frames/us-gaap/StockholdersEquity/USD/CY2025Q4I.json` | 200 | — | 779244 (전송 170670, gzip) | b9ce905d4cd7 | 337 | 2026-12-07T02:31:58.696001Z |
-| 25 | edgar-09 | data.sec.gov frames StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest/USD/CY2025Q4I | `/api/xbrl/frames/us-gaap/StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest/USD/CY2025Q4I.json` | 200 | — | 286572 (전송 64047, gzip) | 92be3f7a27f0 | 308 | 2026-12-07T02:32:00.236647Z |
-| 26 | edgar-10 | data.sec.gov frames AssetsCurrent/USD/CY2025Q4I | `/api/xbrl/frames/us-gaap/AssetsCurrent/USD/CY2025Q4I.json` | 200 | — | 651292 (전송 140965, gzip) | 4149a10cac42 | 322 | 2026-12-07T02:32:01.746451Z |
-| 27 | edgar-11 | data.sec.gov frames LiabilitiesCurrent/USD/CY2025Q4I | `/api/xbrl/frames/us-gaap/LiabilitiesCurrent/USD/CY2025Q4I.json` | 200 | — | 649596 (전송 140313, gzip) | 780afc8802df | 437 | 2026-12-07T02:32:03.272392Z |
-| 28 | edgar-12 | data.sec.gov frames InventoryNet/USD/CY2025Q4I | `/api/xbrl/frames/us-gaap/InventoryNet/USD/CY2025Q4I.json` | 200 | — | 328383 (전송 71524, gzip) | cb05c965cbbd | 526 | 2026-12-07T02:32:04.913153Z |
-| 29 | edgar-13 | data.sec.gov frames CommonStockDividendsPerShareDeclared/USD-per-shares/CY2025 | `/api/xbrl/frames/us-gaap/CommonStockDividendsPerShareDeclared/USD-per-shares/CY2025.json` | 200 | — | 176050 (전송 33404, gzip) | 1c8330e6d37a | 502 | 2026-12-07T02:32:06.641094Z |
-| 30 | edgar-14 | data.sec.gov frames CommonStockDividendsPerShareCashPaid/USD-per-shares/CY2025 | `/api/xbrl/frames/us-gaap/CommonStockDividendsPerShareCashPaid/USD-per-shares/CY2025.json` | 200 | — | 77249 (전송 15366, gzip) | 2035462cfddd | 554 | 2026-12-07T02:32:08.345035Z |
-| 31 | edgar-15 | data.sec.gov frames PaymentsOfDividends/USD/CY2025 | `/api/xbrl/frames/us-gaap/PaymentsOfDividends/USD/CY2025.json` | 200 | — | 134436 (전송 26875, gzip) | 5e931a00beb7 | 338 | 2026-12-07T02:32:10.100093Z |
+| 17 | dart-16 | opendart.fss.or.kr cvbdIsDecsn.json | `{"bgn_de": "20251207", "corp_code": "00398701", "end_de": "20261207"}` | 200 | 000 / 정상 | 9357 (전송 9357, 압축 없음) | d443a7869353 | 84 | 2026-12-07T07:38:04.046579Z |
+| 18 | dart-17 | opendart.fss.or.kr cvbdIsDecsn.json | `{"bgn_de": "20251207", "corp_code": "00126380", "end_de": "20261207"}` | 200 | 013 / 조회된 데이타가 없습니다. | 65 (전송 65, 압축 없음) | 5b9f44876500 | 51 | 2026-12-07T07:38:05.331908Z |
+| 19 | edgar-01 | www.sec.gov files/company_tickers.json | `/files/company_tickers.json` | 200 | — | 791425 (전송 217454, gzip) | 28df77f049ca | 86 | 2026-12-06T23:02:54.138433Z |
+| 20 | edgar-02 | data.sec.gov submissions(AAPL) | `/submissions/CIK0000320193.json` | 200 | — | 163708 (전송 28390, gzip) | ca5b426d5a33 | 43 | 2026-12-06T23:02:55.428494Z |
+| 21 | edgar-03 | data.sec.gov companyfacts(AAPL) | `/api/xbrl/companyfacts/CIK0000320193.json` | 200 | — | 3859564 (전송 277466, gzip) | f085735b4d08 | 46 | 2026-12-06T23:02:56.673425Z |
+| 22 | edgar-04 | www.sec.gov Archives Form 4(AAPL) | `/Archives/edgar/data/320193/000114036126046868/form4.xml` | 200 | — | 3294 (전송 968, gzip) | 72cb28aed8e5 | 33 | 2026-12-06T23:02:57.928256Z |
+| 23 | edgar-05 | data.sec.gov submissions(JPM) | `/submissions/CIK0000019617.json` | 200 | — | 4630236 (전송 467441, gzip) | 00db97dca71f | 44 | 2026-12-06T23:02:59.162579Z |
+| 24 | edgar-06 | www.sec.gov Archives Form 4(JPM) | `/Archives/edgar/data/19617/000122520826008974/doc4.xml` | 200 | — | 7271 (전송 1000, gzip) | 756091cb41b9 | 47 | 2026-12-06T23:03:00.421125Z |
+| 25 | edgar-07 | data.sec.gov frames Assets/USD/CY2025Q4I | `/api/xbrl/frames/us-gaap/Assets/USD/CY2025Q4I.json` | 200 | — | 833589 (전송 183022, gzip) | 1fd4276d5dcd | 340 | 2026-12-07T02:31:57.151300Z |
+| 26 | edgar-08 | data.sec.gov frames StockholdersEquity/USD/CY2025Q4I | `/api/xbrl/frames/us-gaap/StockholdersEquity/USD/CY2025Q4I.json` | 200 | — | 779244 (전송 170670, gzip) | b9ce905d4cd7 | 337 | 2026-12-07T02:31:58.696001Z |
+| 27 | edgar-09 | data.sec.gov frames StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest/USD/CY2025Q4I | `/api/xbrl/frames/us-gaap/StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest/USD/CY2025Q4I.json` | 200 | — | 286572 (전송 64047, gzip) | 92be3f7a27f0 | 308 | 2026-12-07T02:32:00.236647Z |
+| 28 | edgar-10 | data.sec.gov frames AssetsCurrent/USD/CY2025Q4I | `/api/xbrl/frames/us-gaap/AssetsCurrent/USD/CY2025Q4I.json` | 200 | — | 651292 (전송 140965, gzip) | 4149a10cac42 | 322 | 2026-12-07T02:32:01.746451Z |
+| 29 | edgar-11 | data.sec.gov frames LiabilitiesCurrent/USD/CY2025Q4I | `/api/xbrl/frames/us-gaap/LiabilitiesCurrent/USD/CY2025Q4I.json` | 200 | — | 649596 (전송 140313, gzip) | 780afc8802df | 437 | 2026-12-07T02:32:03.272392Z |
+| 30 | edgar-12 | data.sec.gov frames InventoryNet/USD/CY2025Q4I | `/api/xbrl/frames/us-gaap/InventoryNet/USD/CY2025Q4I.json` | 200 | — | 328383 (전송 71524, gzip) | cb05c965cbbd | 526 | 2026-12-07T02:32:04.913153Z |
+| 31 | edgar-13 | data.sec.gov frames CommonStockDividendsPerShareDeclared/USD-per-shares/CY2025 | `/api/xbrl/frames/us-gaap/CommonStockDividendsPerShareDeclared/USD-per-shares/CY2025.json` | 200 | — | 176050 (전송 33404, gzip) | 1c8330e6d37a | 502 | 2026-12-07T02:32:06.641094Z |
+| 32 | edgar-14 | data.sec.gov frames CommonStockDividendsPerShareCashPaid/USD-per-shares/CY2025 | `/api/xbrl/frames/us-gaap/CommonStockDividendsPerShareCashPaid/USD-per-shares/CY2025.json` | 200 | — | 77249 (전송 15366, gzip) | 2035462cfddd | 554 | 2026-12-07T02:32:08.345035Z |
+| 33 | edgar-15 | data.sec.gov frames PaymentsOfDividends/USD/CY2025 | `/api/xbrl/frames/us-gaap/PaymentsOfDividends/USD/CY2025.json` | 200 | — | 134436 (전송 26875, gzip) | 5e931a00beb7 | 338 | 2026-12-07T02:32:10.100093Z |
 
 ## 2. 누계 · 상한 · 멈춤
 
-- opendart: 누계 16 / 상한 16 (호스트별: opendart.fss.or.kr 16) · 남은 상한 0
+- opendart: 누계 18 / 상한 18 (호스트별: opendart.fss.or.kr 18) · 남은 상한 0
 - edgar: 누계 15 / 상한 15 (호스트별: data.sec.gov 12, www.sec.gov 3) · 남은 상한 0
 - 멈춤(그룹별): 없음
 - 못 받은 것: 없음
@@ -117,6 +120,14 @@ EDGAR 6 = 표본 6회(edgar-01~06). +9 = 사람 승인 2026-12-07 여섯째 답 
   - `Cache-Control: no-store`
   - `Expires: Thu, 01 Jan 1970 00:00:00 GMT`
 - dart-15 헤더 이름 전체(8): Cache-Control, Cache-Control, Connection, Set-Cookie, Pragma, Expires, Date, Content-Type
+  - `Cache-Control: no-cache`
+  - `Cache-Control: no-store`
+  - `Expires: Thu, 01 Jan 1970 00:00:00 GMT`
+- dart-16 헤더 이름 전체(8): Cache-Control, Cache-Control, Connection, Set-Cookie, Pragma, Expires, Date, Content-Type
+  - `Cache-Control: no-cache`
+  - `Cache-Control: no-store`
+  - `Expires: Thu, 01 Jan 1970 00:00:00 GMT`
+- dart-17 헤더 이름 전체(8): Cache-Control, Cache-Control, Connection, Set-Cookie, Pragma, Expires, Date, Content-Type
   - `Cache-Control: no-cache`
   - `Cache-Control: no-store`
   - `Expires: Thu, 01 Jan 1970 00:00:00 GMT`
@@ -219,6 +230,8 @@ EDGAR 6 = 표본 6회(edgar-01~06). +9 = 사람 승인 2026-12-07 여섯째 답 
 - dart-13: 원문 gz 459 바이트 → 원문 그대로(`.body.gz`)
 - dart-14: 원문 gz 534 바이트 → 원문 그대로(`.body.gz`)
 - dart-15: 원문 gz 421 바이트 → 원문 그대로(`.body.gz`)
+- dart-16: 원문 gz 1832 바이트 → 원문 그대로(`.body.gz`)
+- dart-17: 원문 gz 86 바이트 → 원문 그대로(`.body.gz`)
 - edgar-01: 원문 gz 213714 바이트 → 원문 그대로(`.body.gz`)
 - edgar-02: 원문 gz 27564 바이트 → 원문 그대로(`.body.gz`)
 - edgar-03: 원문 gz 261063 바이트 → 원문 그대로(`.body.gz`)
@@ -245,7 +258,7 @@ EDGAR 6 = 표본 6회(edgar-01~06). +9 = 사람 승인 2026-12-07 여섯째 답 
 - `<list>` 자식 태그: corp_code, corp_name, corp_eng_name, stock_code, modify_date
 - stock_code 005930 행 1개: {"corp_code": "00126380", "corp_name": "삼성전자", "corp_eng_name": "SAMSUNG ELECTRONICS CO,.LTD", "stock_code": "005930", "modify_date": "20251201"}
 - stock_code 105560 행 1개: {"corp_code": "00688996", "corp_name": "KB금융", "corp_eng_name": "KB Financial Group Inc.", "stock_code": "105560", "modify_date": "20261123"}
-- 이후 요청에 쓴 corp_code: {"005930": "00126380", "009410": "00153861", "105560": "00688996"}
+- 이후 요청에 쓴 corp_code: {"066970": "00398701", "005930": "00126380", "009410": "00153861", "105560": "00688996"}
 
 ### dart-02 company.json(KB금융)
 
@@ -1109,3 +1122,24 @@ EDGAR 6 = 표본 6회(edgar-01~06). +9 = 사람 승인 2026-12-07 여섯째 답 
   - {"rcept_no": "20260814003699", "bsns_year": "제56기\n(전전기)", "adtor": "삼정회계법인", "adt_opinion": "적정의견", "adt_reprt_spcmnt_matter": "-", "emphs_matter": "해당사항 없음", "core_adt_matter": "1. 건설중인자산의 감가상각개시시점 평가\n2. 재화의 판매장려활동에 대한 매출차감의 정확성과 완전성", "stlm_dt": "2026-06-30"}
 
 - 관측한 adt_opinion 원문 값(등장 순서, repr): '적정의견', '적정', None
+
+## 10. 전환사채권 발행결정(cvbdIsDecsn) 20251207~20261207
+
+### dart-16 엘앤에프 066970 전환사채권 발행결정
+
+- 최상위 키: status, message, list
+- status/message: 000 / 정상
+- list 길이: 5
+- 항목 필드(등장 순서 합집합): rcept_no, corp_cls, corp_code, corp_name, bddd, od_a_at_t, od_a_at_b, adt_a_atn, fdpp_fclt, fdpp_bsninh, fdpp_op, fdpp_dtrp, fdpp_ocsa, fdpp_etc, ftc_stt_atn, bd_tm, bd_knd, bd_fta, atcsc_rmislmt, ovis_fta, ovis_fta_crn, ovis_ster, ovis_isar, ovis_mktnm, bd_intr_ex, bd_intr_sf, bd_mtd, bdis_mthn, cv_rt, cv_prc, cvisstk_knd, cvisstk_cnt, cvisstk_tisstk_vs, cvrqpd_bgd, cvrqpd_edd, act_mktprcfl_cvprc_lwtrsprc, act_mktprcfl_cvprc_lwtrsprc_bs, rmislmt_lt70p, abmg, sbd, pymd, rpmcmp, grint, rs_sm_atn, ex_sm_r, ovis_ltdtl
+  - {"rcept_no": "20261202000450", "bddd": "2026년 12월 01일", "od_a_at_t": "4", "od_a_at_b": "0", "adt_a_atn": "참석", "fdpp_fclt": "-", "fdpp_bsninh": "-", "fdpp_op": "-", "fdpp_dtrp": "266,740,000,000", "fdpp_ocsa": "-", "fdpp_etc": "-", "ftc_stt_atn": "미해당", "bd_tm": "13", "bd_knd": "기명식 무보증 해외전환사채", "bd_fta": "266,740,000,000", "atcsc_rmislmt": "304,500,065,096", "ovis_fta": "200,000,000", "ovis_fta_crn": "USD", "ovis_ster": "1,334", "ovis_isar": "유럽 및 아시아 등 해외금융시장", "ovis_mktnm": "싱가포르 증권거래소", "bd_intr_ex": "4.875", "bd_intr_sf": "4.875", "bd_mtd": "2031년 12월 15일", "bdis_mthn": "사모", "cv_rt": "100", "cv_prc": "86,020", "cvisstk_knd": "주식회사 엘앤에프 기명식 보통주식", "cvisstk_cnt": "3,079,981", "cvisstk_tisstk_vs": "7.57", "cvrqpd_bgd": "2027년 12월 16일", "cvrqpd_edd": "2031년 12월 05일", "act_mktprcfl_cvprc_lwtrsprc": "-", "act_mktprcfl_cvprc_lwtrsprc_bs": "-", "rmislmt_lt70p": "-", "abmg": "해당사항 없음", "sbd": "2026년 12월 15일", "pymd": "2026년 12월 15일", "rpmcmp": "Morgan Stanley & Co. International plc", "grint": "-", "rs_sm_atn": "아니오", "ex_sm_r": "증권의 발행 및 공시 등에 관한 규정 제2-2조의2 제2항 제5호 조치에 따라 발행일로부터 1년 이내에 거주자가 해당 증권을 취득할 수 없도록 함.", "ovis_ltdtl": "-"}
+  - {"rcept_no": "20261126000724", "bddd": "2026년 11월 26일", "od_a_at_t": "5", "od_a_at_b": "-", "adt_a_atn": "참석", "fdpp_fclt": "-", "fdpp_bsninh": "-", "fdpp_op": "16,000,000,000", "fdpp_dtrp": "-", "fdpp_ocsa": "-", "fdpp_etc": "-", "ftc_stt_atn": "미해당", "bd_tm": "11", "bd_knd": "무기명식 무이권부 무보증 사모 전환사채", "bd_fta": "16,000,000,000", "atcsc_rmislmt": "324,500,065,096", "ovis_fta": "-", "ovis_fta_crn": "-", "ovis_ster": "-", "ovis_isar": "-", "ovis_mktnm": "-", "bd_intr_ex": "0.0", "bd_intr_sf": "0.0", "bd_mtd": "2031년 12월 14일", "bdis_mthn": "사모", "cv_rt": "100", "cv_prc": "72,496", "cvisstk_knd": "주식회사 엘앤에프 기명식 보통주식", "cvisstk_cnt": "220,701", "cvisstk_tisstk_vs": "0.54", "cvrqpd_bgd": "2027년 12월 14일", "cvrqpd_edd": "2031년 11월 14일", "act_mktprcfl_cvprc_lwtrsprc": "50,748", "act_mktprcfl_cvprc_lwtrsprc_bs": "「증권의 발행 및 공시 등에 관한 규정」\n제5-23조(전환가액의 하향조정)\n2. 시가하락에 따른 전환가액의 조정시 조정 후 전환가액은 다음각 목의 가액 이상으로 하여야 한다.\n가. 발행당시의 전환가액(조정일 전에 신주의 할인발행 등 또는감자 등의 사유로 전환가액을 이미 하향 또는 상향 조정한 경우에는 이를 감안하여 산정한 가액)의 100분의 70에 해당하는 가액\n\n[인수계약서] - 전환가액 조정에 관한 사항\n4) 위 1)목 내지 3) 목과는 별도로 본 사채 발행 후 매 7개월이 경과한 날을 전환가액 조정일로 하고, 각 전환가액 조정일 전일을 기산일로 하여 그 기산일로부터 소급한 1개월 가중산술평균주가, 1주일 가중산술평균주가 및 기산일 가중산술평균주가를 산술평균한 가액과 기산일 가중산술평균주가 중 높은 가격이 해당 조정일 직전일 현재의 전환가액보다 높거나 낮은 경우 동 가격을 새로운 전환가액으로 한다. 단, 새로운 전환가액은 발행 당시 전환가액(조정일 전에 신주의 할인 발행 등의 사유로 전환가액을 이미 조정한 경우에는 이를 감안하여 산정한 가액)의 70% 이상이어야 하되, 조정 이후 주가가 상승하는 경우에는 의무적으로 상향조정하여야 하며, 상향조정의 범위는 발행 당시 전환가액(조정일 전에 신주의 할인 발행 등의 사유로 전환가액을 이미 조정한 경우에는 이를 감안하여 산정한 가액)의 100%로 제한된다.", "rmislmt_lt70p": "-", "abmg": "-", "sbd": "2026년 12월 14일", "pymd": "2026년 12월 14일", "rpmcmp": "-", "grint": "-", "rs_sm_atn": "아니오", "ex_sm_r": "사모 발행(사채 발행일로부터 1년간 전환 및 권면분할 금지)", "ovis_ltdtl": "-"}
+  - {"rcept_no": "20261126000731", "bddd": "2026년 11월 26일", "od_a_at_t": "5", "od_a_at_b": "-", "adt_a_atn": "참석", "fdpp_fclt": "-", "fdpp_bsninh": "-", "fdpp_op": "4,000,000,000", "fdpp_dtrp": "-", "fdpp_ocsa": "-", "fdpp_etc": "-", "ftc_stt_atn": "미해당", "bd_tm": "12", "bd_knd": "무기명식 무이권부 무보증 사모 전환사채", "bd_fta": "4,000,000,000", "atcsc_rmislmt": "308,500,065,096", "ovis_fta": "-", "ovis_fta_crn": "-", "ovis_ster": "-", "ovis_isar": "-", "ovis_mktnm": "-", "bd_intr_ex": "0.0", "bd_intr_sf": "3.0", "bd_mtd": "2056년 12월 14일", "bdis_mthn": "사모", "cv_rt": "100", "cv_prc": "72,496", "cvisstk_knd": "주식회사 엘앤에프 기명식 보통주식", "cvisstk_cnt": "55,175", "cvisstk_tisstk_vs": "0.14", "cvrqpd_bgd": "2027년 12월 14일", "cvrqpd_edd": "2056년 11월 14일", "act_mktprcfl_cvprc_lwtrsprc": "-", "act_mktprcfl_cvprc_lwtrsprc_bs": "-", "rmislmt_lt70p": "-", "abmg": "-", "sbd": "2026년 12월 14일", "pymd": "2026년 12월 14일", "rpmcmp": "-", "grint": "-", "rs_sm_atn": "아니오", "ex_sm_r": "사모 발행(사채 발행일로부터 1년간 전환 및 권면분할 금지)", "ovis_ltdtl": "-"}
+  - {"rcept_no": "20261119000274", "bddd": "2026년 11월 19일", "od_a_at_t": "5", "od_a_at_b": "-", "adt_a_atn": "참석", "fdpp_fclt": "-", "fdpp_bsninh": "-", "fdpp_op": "121,200,000,000", "fdpp_dtrp": "-", "fdpp_ocsa": "-", "fdpp_etc": "-", "ftc_stt_atn": "미해당", "bd_tm": "9", "bd_knd": "무기명식 무이권부 무보증 사모 전환사채", "bd_fta": "121,200,000,000", "atcsc_rmislmt": "476,000,065,096", "ovis_fta": "-", "ovis_fta_crn": "-", "ovis_ster": "-", "ovis_isar": "-", "ovis_mktnm": "-", "bd_intr_ex": "0.0", "bd_intr_sf": "0.0", "bd_mtd": "2031년 11월 27일", "bdis_mthn": "사모", "cv_rt": "100", "cv_prc": "78,937", "cvisstk_knd": "주식회사 엘앤에프 기명식 보통주식", "cvisstk_cnt": "1,535,401", "cvisstk_tisstk_vs": "3.64", "cvrqpd_bgd": "2027년 11월 27일", "cvrqpd_edd": "2031년 10월 27일", "act_mktprcfl_cvprc_lwtrsprc": "55,256", "act_mktprcfl_cvprc_lwtrsprc_bs": "「증권의 발행 및 공시 등에 관한 규정」\n제5-23조(전환가액의 하향조정)\n2. 시가하락에 따른 전환가액의 조정시 조정 후 전환가액은 다음각 목의 가액 이상으로 하여야 한다.\n가. 발행당시의 전환가액(조정일 전에 신주의 할인발행 등 또는감자 등의 사유로 전환가액을 이미 하향 또는 상향 조정한 경우에는 이를 감안하여 산정한 가액)의 100분의 70에 해당하는 가액\n\n[인수계약서] - 전환가액 조정에 관한 사항\n4) 위 1)목 내지 3) 목과는 별도로 본 사채 발행 후 매 7개월이 경과한 날을 전환가액 조정일로 하고, 각 전환가액 조정일 전일을 기산일로 하여 그 기산일로부터 소급한 1개월 가중산술평균주가, 1주일 가중산술평균주가 및 기산일 가중산술평균주가를 산술평균한 가액과 기산일 가중산술평균주가 중 높은 가격이 해당 조정일 직전일 현재의 전환가액보다 높거나 낮은 경우 동 가격을 새로운 전환가액으로 한다. 단, 새로운 전환가액은 발행 당시 전환가액(조정일 전에 신주의 할인 발행 등의 사유로 전환가액을 이미 조정한 경우에는 이를 감안하여 산정한 가액)의 70% 이상이어야 하되, 조정 이후 주가가 상승하는 경우에는 의무적으로 상향조정하여야 하며, 상향조정의 범위는 발행 당시 전환가액(조정일 전에 신주의 할인 발행 등의 사유로 전환가액을 이미 조정한 경우에는 이를 감안하여 산정한 가액)의 100%로 제한된다.", "rmislmt_lt70p": "-", "abmg": "-", "sbd": "2026년 11월 27일", "pymd": "2026년 11월 27일", "rpmcmp": "-", "grint": "-", "rs_sm_atn": "아니오", "ex_sm_r": "사모 발행(사채 발행일로부터 1년간 전환 및 권면분할 금지)", "ovis_ltdtl": "-"}
+  - {"rcept_no": "20261126000706", "bddd": "2026년 11월 19일", "od_a_at_t": "5", "od_a_at_b": "-", "adt_a_atn": "참석", "fdpp_fclt": "-", "fdpp_bsninh": "-", "fdpp_op": "30,300,000,000", "fdpp_dtrp": "-", "fdpp_ocsa": "-", "fdpp_etc": "-", "ftc_stt_atn": "미해당", "bd_tm": "10", "bd_knd": "무기명식 무이권부 무보증 사모 전환사채", "bd_fta": "30,300,000,000", "atcsc_rmislmt": "354,800,065,096", "ovis_fta": "-", "ovis_fta_crn": "-", "ovis_ster": "-", "ovis_isar": "-", "ovis_mktnm": "-", "bd_intr_ex": "0.0", "bd_intr_sf": "3.0", "bd_mtd": "2056년 11월 27일", "bdis_mthn": "사모", "cv_rt": "100", "cv_prc": "78,937", "cvisstk_knd": "주식회사 엘앤에프 기명식 보통주식", "cvisstk_cnt": "383,850", "cvisstk_tisstk_vs": "0.93", "cvrqpd_bgd": "2027년 11월 27일", "cvrqpd_edd": "2056년 10월 27일", "act_mktprcfl_cvprc_lwtrsprc": "-", "act_mktprcfl_cvprc_lwtrsprc_bs": "-", "rmislmt_lt70p": "-", "abmg": "-", "sbd": "2026년 11월 27일", "pymd": "2026년 11월 27일", "rpmcmp": "-", "grint": "-", "rs_sm_atn": "아니오", "ex_sm_r": "사모 발행(사채 발행일로부터 1년간 전환 및 권면분할 금지)", "ovis_ltdtl": "-"}
+
+### dart-17 삼성전자 005930 전환사채권 발행결정
+
+- 최상위 키: status, message
+- status/message: 013 / 조회된 데이타가 없습니다.
+- 데이터 없음(status 013 — 오류 아님, 다른 대상으로 다시 부르지 않음)
+
