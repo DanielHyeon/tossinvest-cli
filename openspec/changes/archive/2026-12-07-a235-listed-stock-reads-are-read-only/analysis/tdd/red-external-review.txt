@@ -1,0 +1,73 @@
+# 외부 리뷰(Codex 2026-12-07) RED 재현 — 수리 전 코드(HEAD d53024aa3 의 판정 함수 · 하네스)에 새 시험만 더해 실행
+
+== 1. 판정 함수(리뷰 1 · 6) — go test -run 'TestA235ReadOnlyJudge(CatchesExternalReviewBypasses|NewRulesEachCatchAlone)' -v ./internal/official/
+   Codex 우회 넷((a) 두 판 · (b) · (c) · (d)) 모두 위반 [] = 구멍 재현. 새 규칙 단독 대조군 12 개도 전부 위반 0.
+=== RUN   TestA235ReadOnlyJudgeCatchesExternalReviewBypasses
+    a235_listed_stocks_read_only_test.go:426: (a) ctx.Value type assertion then .post: violations [] do not name "call to ctx.Value is not allowed"
+    a235_listed_stocks_read_only_test.go:426: (a) ctx.Value type assertion then .post: violations [] do not name "type assertion is not allowed"
+    a235_listed_stocks_read_only_test.go:426: (a) ctx.Value type assertion then .post: violations [] do not name "interface type with methods is not allowed"
+    a235_listed_stocks_read_only_test.go:426: (a) ctx.Value type assertion then .post: violations [] do not name "call to w.post is not allowed"
+    a235_listed_stocks_read_only_test.go:426: (a) same, receiver name c shadowed: violations [] do not name "call to ctx.Value is not allowed"
+    a235_listed_stocks_read_only_test.go:426: (a) same, receiver name c shadowed: violations [] do not name "type assertion is not allowed"
+    a235_listed_stocks_read_only_test.go:426: (a) same, receiver name c shadowed: violations [] do not name "interface type with methods is not allowed"
+    a235_listed_stocks_read_only_test.go:426: (a) same, receiver name c shadowed: violations [] do not name "call to c.post is not allowed"
+    a235_listed_stocks_read_only_test.go:426: (b) fmt.Println: violations [] do not name "call to fmt.Println is not allowed"
+    a235_listed_stocks_read_only_test.go:426: (c) package sentinel write: violations [] do not name "file-outside name ErrServer used as a write target"
+    a235_listed_stocks_read_only_test.go:426: (d) local struct func field: violations [] do not name "function type is not allowed"
+    a235_listed_stocks_read_only_test.go:426: (d) local struct func field: violations [] do not name "call to s.f is not allowed"
+--- FAIL: TestA235ReadOnlyJudgeCatchesExternalReviewBypasses (0.00s)
+=== RUN   TestA235ReadOnlyJudgeNewRulesEachCatchAlone
+    a235_listed_stocks_read_only_test.go:458: selector call outside the list: no violations
+    a235_listed_stocks_read_only_test.go:458: builtin call outside the list: no violations
+    a235_listed_stocks_read_only_test.go:458: allowed method name on a wrong receiver: no violations
+    a235_listed_stocks_read_only_test.go:458: allowed method name on a shadowing local: no violations
+    a235_listed_stocks_read_only_test.go:458: type assertion: no violations
+    a235_listed_stocks_read_only_test.go:458: interface with methods: no violations
+    a235_listed_stocks_read_only_test.go:458: function literal: no violations
+    a235_listed_stocks_read_only_test.go:458: function type: no violations
+    a235_listed_stocks_read_only_test.go:458: function type field: no violations
+    a235_listed_stocks_read_only_test.go:458: assign to a file-outside name: no violations
+    a235_listed_stocks_read_only_test.go:458: inc of a file-outside name: no violations
+    a235_listed_stocks_read_only_test.go:458: address of a file-outside name: no violations
+--- FAIL: TestA235ReadOnlyJudgeNewRulesEachCatchAlone (0.00s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/official	0.007s
+FAIL
+
+== 2. 하네스 A(리뷰 2 · 3 · 4 날짜 · 5) — 수리 전 main.go, 옛 시그니처로 쓴 행동 시험
+   리뷰 2: 재사용 연결을 응답 없이 끊으면 서버 /api/ 5 · recorder 4(transport 안쪽 재전송 실측 재현).
+   리뷰 3: 토큰 교환 400 본문의 되울린 값이 로그에, /api/ 400 본문이 outcome · 저장 gz 에. 리뷰 4: 12-08 통과. 리뷰 5: env client_id 가 쓰임.
+--- PASS: TestA235HarnessHappyPathSavesFourBodiesAndNoSecrets (0.01s)
+--- PASS: TestA235HarnessStopsAtTheFirst401Or429 (0.00s)
+--- PASS: TestA235HarnessRetriesA5xxOnceThenStops (0.00s)
+--- PASS: TestA235HarnessSameDecodeFailureOnTheSameBodyIsAResult (0.00s)
+--- PASS: TestA235HarnessRecorderRefusesTheSeventhAPIAttempt (0.00s)
+--- PASS: TestA235HarnessDryRunAndMissingInputsSendNothing (0.00s)
+--- PASS: TestA235HarnessApprovedWindow (0.00s)
+    main_test.go:367: server saw 5 /api/ requests, recorder counted 4
+--- FAIL: TestA235HarnessServerCountEqualsRecorderCountOnAHungUpConnection (0.00s)
+    main_test.go:141: log contains "ECHOED-a235-DO-NOT-LOG"
+--- FAIL: TestA235HarnessTokenExchangeErrorBodyIsNotPrinted (0.00s)
+    main_test.go:396: meta = [{Call:1 Name:kospi-listed Attempt:1 CallAttempt:1 Method:GET Path:/api/v1/stocks/all Query:commonShare=true&market=KOSPI&securityType=STOCK Status:400 BodyBytes:55 SHA256:840f831e55f5751d87aedc7ea9e3726b041c70bd50c3cbf9bbeafbba2f940875 TimeKST:2026-12-07T09:15:37+09:00 BodyFile:01-kospi-listed.try1.body.gz Outcome:error: official: API error 400: {"echo":"Authorization: Bearer ECHOED-a235-DO-NOT-LOG"} body:[]}], want one 400 entry with sha256 and bytes but no body file
+--- FAIL: TestA235HarnessEchoed4xxBodyIsNotKept (0.00s)
+    main_test.go:406: 2026-12-08T00:00:00+09:00: err = <nil>, want ok=false
+--- FAIL: TestA235HarnessApprovalEndsWithTheDay (0.00s)
+    main_test.go:425: token exchange client_id = ["ENVKEY-a235-NOT-THE-FILE"], want the file's "APIKEY-a235-DO-NOT-LOG"
+--- FAIL: TestA235HarnessIgnoresEnvironmentCredentials (0.00s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/openspec/changes/a235-listed-stock-reads-are-read-only/analysis/harness/realresponse	0.026s
+FAIL
+
+== 3. 하네스 B(리뷰 4 호출별 창 · 리뷰 2 transport 설정) — 시계 주입 시그니처 · newRecorder 가 없어 컴파일 실패(행동 RED 는 위 2 의 날짜 시험)
+# github.com/JungHoonGhae/tossinvest-cli/openspec/changes/a235-listed-stock-reads-are-read-only/analysis/harness/realresponse [github.com/JungHoonGhae/tossinvest-cli/openspec/changes/a235-listed-stock-reads-are-read-only/analysis/harness/realresponse.test]
+openspec/changes/a235-listed-stock-reads-are-read-only/analysis/harness/realresponse/main_test.go:183:96: cannot use a235InWindow() (value of type func() "time".Time) as "time".Time value in argument to realMain
+openspec/changes/a235-listed-stock-reads-are-read-only/analysis/harness/realresponse/main_test.go:219:78: cannot use a235InWindow() (value of type func() "time".Time) as "time".Time value in argument to realMain
+openspec/changes/a235-listed-stock-reads-are-read-only/analysis/harness/realresponse/main_test.go:236:95: cannot use a235InWindow() (value of type func() "time".Time) as "time".Time value in argument to realMain
+openspec/changes/a235-listed-stock-reads-are-read-only/analysis/harness/realresponse/main_test.go:258:96: cannot use a235InWindow() (value of type func() "time".Time) as "time".Time value in argument to realMain
+openspec/changes/a235-listed-stock-reads-are-read-only/analysis/harness/realresponse/main_test.go:276:93: cannot use a235InWindow() (value of type func() "time".Time) as "time".Time value in argument to realMain
+openspec/changes/a235-listed-stock-reads-are-read-only/analysis/harness/realresponse/main_test.go:313:94: cannot use a235InWindow() (value of type func() "time".Time) as "time".Time value in argument to realMain
+openspec/changes/a235-listed-stock-reads-are-read-only/analysis/harness/realresponse/main_test.go:319:54: cannot use a235InWindow() (value of type func() "time".Time) as "time".Time value in argument to realMain
+openspec/changes/a235-listed-stock-reads-are-read-only/analysis/harness/realresponse/main_test.go:323:92: cannot use a235InWindow() (value of type func() "time".Time) as "time".Time value in argument to realMain
+openspec/changes/a235-listed-stock-reads-are-read-only/analysis/harness/realresponse/main_test.go:347:81: cannot use func() time.Time {…} (value of type func() "time".Time) as "time".Time value in argument to realMain
+openspec/changes/a235-listed-stock-reads-are-read-only/analysis/harness/realresponse/main_test.go:358:90: cannot use a235InWindow() (value of type func() "time".Time) as "time".Time value in argument to realMain
+openspec/changes/a235-listed-stock-reads-are-read-only/analysis/harness/realresponse/main_test.go:358:90: too many errors

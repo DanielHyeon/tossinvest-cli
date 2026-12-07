@@ -1,0 +1,108 @@
+1. P1 — AST judge permits an indirect call to Client.post.
+   File: internal/official/a235_listed_stocks_read_only_test.go:59,88,107
+
+   Insert inside ListedStocks, before its existing GET:
+
+       if c, ok := ctx.Value("writer").(interface {
+           post(context.Context, string, any, any) error
+       }); ok {
+           _ = c.post(ctx, "/api/v1/orders", nil, nil)
+       }
+
+   A caller can supply a configured *Client through context.WithValue(ctx, "writer", writer). The local c shadows the receiver and has a different ast.Object. The interface mentions no Client identifier; post is a selector, not an unresolved package identifier. All remaining identifiers are allowed.
+
+   By inspection, this passes the judge and declaration checks. Existing recording tests use context.Background(), so the injected branch stays dormant. The same route can expose deleteAcct or postWithHeaders. This is a regression-proof defect; the reviewed production file does not currently contain this code.
+
+   Verification: source analysis only; mutation could not run.
+
+2. P1 — Six recorder calls do not bound actual HTTP transmissions to six.
+   File: openspec/changes/a235-listed-stock-reads-are-read-only/analysis/harness/realresponse/main.go:91,97,354
+
+   The counter increments outside the underlying http.Transport.RoundTrip. That transport can internally retransmit an idempotent GET after a reused connection fails before a response arrives.
+
+   Concrete sequence: reuse a connection; server receives GET, then closes without a response; transport retries on another connection. The server can receive two GETs while recorder.attempts increases once. Repeated across the run, actual /api/ transmissions can exceed six.
+
+   TestA235HarnessRecorderRefusesTheSeventhAPIAttempt only exercises ordinary successful RoundTrip calls, so it cannot expose this undercount.
+
+   Verification: source analysis, including installed Go transport.go:724 and shouldRetryRequest at :818–860. No network reproduction.
+
+3. P1 — Token-exchange response text can escape into logs and returned errors.
+   File: openspec/changes/a235-listed-stock-reads-are-read-only/analysis/harness/realresponse/main.go:161,172,177
+
+   Concrete input: expired token cache; /oauth2/token returns HTTP 400 with a body containing an echoed credential, such as {"client_secret":"SECRET"}.
+
+   token.go:163 passes that body to classifyStatus. errors.go:59 preserves it in APIError, whose Error() prints the body. With no /api/ attempt yet, harness.call logs that error at :161 and returns it; main prints it again.
+
+   Similarly, an /api/ 400 response containing an echoed Authorization value reaches Outcome, meta.json, logs, and the saved compressed body. Recording no request-header fields does not close these response/error paths.
+
+   The secret test also examines compressed .gz bytes without decompression (main_test.go:121–125), so its body-content check can miss secrets after compression.
+
+   Verification: source analysis only. No claim that the broker actually echoed credentials in the committed samples.
+
+4. P1 — Approval expiry and exclusion windows are not enforced throughout execution.
+   File: openspec/changes/a235-listed-stock-reads-are-read-only/analysis/harness/realresponse/main.go:284,330
+
+   approvedWindow accepts 2026-12-08T10:00:00+09:00: it checks only the lower date boundary and daily excluded times. Design D4 explicitly expires approval when the date changes.
+
+   The check also runs only once. Starting at 09:29:59 passes; a later request after the configured sleep can run inside the excluded 09:30–09:50 window. Request delays and retries create the same problem.
+
+   Verification: source analysis only. Existing window tests cover neither next-day expiry nor crossing a boundary during execution.
+
+5. P1 — --config-dir does not pin the credentials used by the harness.
+   File: openspec/changes/a235-listed-stock-reads-are-read-only/analysis/harness/realresponse/main.go:347
+
+   LoadCredentials(os.Getenv, credFile) prioritizes TOSSCTL_OPENAPI_KEY and TOSSCTL_OPENAPI_SECRET over the selected directory’s credential file (internal/official/credentials.go:29).
+
+   Concrete input: the dedicated directory contains an expired token, while both environment variables contain credentials for another operational context. The harness exchanges using those environment credentials, then saves the resulting token into the selected directory’s cache through token.go:180.
+
+   Thus the stated dedicated-credential scope is not guaranteed by --config-dir. An existing token file alone does not prevent an exchange or cache replacement.
+
+   Verification: source analysis only; no environment values or credential files accessed.
+
+6. P2 — Allowed identifiers and imports are not a side-effect allowlist.
+   File: internal/official/a235_listed_stocks_read_only_test.go:51,88
+
+   Two simple insertions accepted by the reach judge are:
+
+       fmt.Println("unexpected output")
+       ErrServer = fmt.Errorf("replacement")
+
+   The first reaches stdout through an allowed package. The second mutates a package-global sentinel because ErrServer is permitted without distinguishing reads from writes. Neither requires a new declaration.
+
+   The declaration checker rejects package-level function fields, but does not inspect local struct field types. A local struct containing func() can therefore carry a callback obtained from ctx.Value, another form of finding 1.
+
+   Verification: source analysis only. These mutations are absent from current production code.
+
+7. P2 — “No client state writes except tokens” overstates actual behavior.
+   File: internal/official/listed_stocks_reads.go:96; internal/official/client.go:212
+
+   Both reads reach doRequest, which calls c.rates.record(...). ratebudget.go:188–194 allocates or updates the client’s rate-budget map, including responses without rate headers.
+
+   A successful GET therefore changes client state even with an already-valid token. Design Context acknowledges budget recording, but the specification prohibits client-state writes and issues.md names token handling as the only exception. This is a contract/evidence mismatch, not an order-write defect.
+
+   Verification: source analysis only.
+
+Checked and found sound:
+
+- All six files reconstructed from the supplied diff matched current file contents.
+- Current production methods directly use c.get with their fixed paths, no account header, and no request body. No direct order/journal write found.
+- Receiver aliases, receiver method values, captured receiver uses in closures, and explicit Client construction/type references are rejected by the relevant checks. Labels/goto do not defeat object-identity checks.
+- Disallowed imports remain rejected despite aliases or dot-import syntax. import "C" and unsafe are rejected; no demonstrated standalone cgo/linkname bypass. Generic syntax does not by itself bypass the receiver checks.
+- Another package file remains outside inspection scope. Unresolved-name checks are not whole-package type or call-graph analysis.
+- Shares classification matches the design’s explicit ASCII decimal grammar. Unicode digits, trailing newline, whitespace, exponent notation and negative strings fail it. Go’s `$` means end-of-text here, confirmed in installed regexp/syntax/doc.go:74. Long positive decimals avoid numeric overflow because no numeric conversion occurs; length limits are deliberately omitted.
+- Required carried fields use pointers; missing/null values fail the whole read with ErrServer. Null result and empty array are distinguished. Pre-request input errors wrap no sentinel.
+- StockDetails deliberately does not validate required englishName/isinCode because it does not carry them; that limitation is documented, although the specification’s broad “required field” wording is stronger.
+- Symbol validation excludes commas and query delimiters; url.Values safely encodes the joined symbols.
+- Snapshot tests reference the correct schemas and response examples. Replay tests feed decompressed fixture bodies through the real methods.
+- Executed read-only fixture inspection: all four body hashes matched meta.json; row counts were 801/200/3091/200; both detail symbol sets matched their 200-line request lists; missing-share rows were exactly ADAMG, ADAMH and ADAMI, each "0".
+- At recorder-call level, the seventh /api/ attempt is refused before delegation. A completed /api/ 401/429 sets stopped and blocks subsequent token requests and API retries.
+
+Not checked / execution limitations:
+
+- Requested scratch-directory creation failed: read-only filesystem.
+- Both authorized Go commands were attempted with offline settings and cache/temp paths under that scratch directory. Both failed initializing the build cache. No tests or vet checks executed.
+- No Go mutation snippets or harness tests ran. All proposed bypasses above are static findings, not executed demonstrations.
+- No live calls, network calls, tossctl commands, repository writes, or reads under ~/.config or ~/.cache.
+- ai-memory retrieval instructions were read; service retrieval was skipped under the no-network restriction. No prior-memory facts support these findings.
+- No whole-repository audit, full test suite, operational-state inspection, or independent verification of the samples’ live provenance.
+codex rc=0
