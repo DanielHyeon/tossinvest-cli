@@ -1,0 +1,11 @@
+원본 sha256 시작: opendart_audit.go 62397cb7100ebb44803fb06d63b05dbd184c8a01b46e85d69ee5d3e55e44b101 (패키지 .go 100개)
+CONTROL (무변이) SURVIVED []
+m1 CAUGHT | 앞 창 「면제」 가 「한정의견」 예외를 이김(예외를 뒤 창에만) | opendart_audit.go | 잡은 시험: TestDartAuditD1076Windows, TestDartAuditD1076Windows/합성_D10_76_면제_+_한정\n의견_→_비적정(예외는_줄을_넘음), TestDartAuditD1076Windows/합성_D10_76_면제_+_한정의견_→_비적정
+m2 CAUGHT | 「면제」 가 「한정」 바로 앞에 붙어야만 부정 | opendart_audit.go | 잡은 시험: TestDartAuditD1076Windows, TestDartAuditD1076Windows/합성_D10_76_앞_11~12자째_면제_→_제외, TestDartAuditQualifiedNegationBoundaries, TestDartAuditQualifiedNegationBoundaries/합성_면제_제외, TestDartAuditQualifiedNegationBoundaries/합성_앞_10~11자째_면제_→_제외(D10_76_뒤집힘_—_창_12), TestDartAuditQualifiedNegationBoundaries/합성_앞_9~10자째_면제_→_제외
+m3 CAUGHT | 뒤 창 「않」 을 「않습」 으로 좁힘 | opendart_audit.go | 잡은 시험: TestDartAuditD1076WindowStops, TestDartAuditD1076Windows, TestDartAuditD1076Windows/합성_D10_76_뒤_12자째_않_→_제외, TestDartAuditD1076Windows/합성_D10_76_부정_한정_뒤_다른_문장의_의견_→_제외, TestDartAuditQualifiedNegationBoundaries, TestDartAuditQualifiedNegationBoundaries/합성_「한정되는것으로해석되지않습니다」(뒤_12자째_않)_→_제외_→_통과(D10_76_뒤집힘_—_창_12), TestDartAuditQualifiedNegationBoundaries/합성_뒤_10자째_않_→_제외_→_통과, TestDartAuditQualifiedNegationBoundaries/합성_뒤_11자째_않_→_제외_→_통과(D10_76_뒤집힘_—_창_12)
+m4 SURVIVED | 앞 창 「면제」 를 「면」 으로 넓힘 | opendart_audit.go | 잡은 시험: -
+m8 CAUGHT | 「한정」 바로 뒤 글자의 문장 경계를 안 봄 | opendart_audit.go | 잡은 시험: TestDartAuditQualifiedNegationBoundaries, TestDartAuditQualifiedNegationBoundaries/합성_뒤_마침표_넘어_않_→_비적정, TestDartAuditQualifiedNegationBoundaries/합성_전각_마침표_「。」_뒤_않_→_비적정
+m9 CAUGHT | 「한정」 바로 앞 글자의 문장 경계를 안 봄 | opendart_audit.go | 잡은 시험: TestDartAuditD1076WindowStops
+CONTROL-END (무변이) SURVIVED []
+합계 CAUGHT 5 · SURVIVED 1
+원본 sha256 끝: opendart_audit.go 62397cb7100ebb44803fb06d63b05dbd184c8a01b46e85d69ee5d3e55e44b101 · 패키지 .go 전부 같음: 예 · 사본 남음: False
