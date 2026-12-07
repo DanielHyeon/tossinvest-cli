@@ -91,3 +91,38 @@
 - 구현: `StockDetail.SharesOutstandingMissing`, 비공개 판정 함수 `sharesOutstandingMissing` 하나, 패키지 var `sharesOutstandingPattern`. 시험 `TestA235MissingSharesOutstandingIsMarkedNotZeroFilled` · `TestA235OnlyAPositiveDecimalCountsAsSharesOutstanding`, D2 ① var 이름 둘 + `regexp.MustCompile(문자열 리터럴)` 초기화식 고정. RED `analysis/tdd/red-missing-shares.txt` → GREEN `green-missing-shares.txt`, 변이 38/38 CAUGHT(`analysis/verify/mutation.txt`, 결측 M1~M7).
 - gstack 리뷰 생략: 넷째 답 6번 — 이 로트는 변이(결측 규칙 7종 포함 38/38)로 갈음, archive · main 병합 전 외부 리뷰 1회는 Manager(tasks 5.0).
 
+## 3.2 Manager 검증 3차(2026-12-07) — `fbd3f7a4a`(결측 표시) · `ec44da43d`(실응답 표본)
+
+- **push 전 비밀 스캔(`ec44da43d` — 구현자는 커밋만, push 는 Manager):** `fbd3f7a4a..ec44da43d` 의 blob 16개 전부(gz 는 풀어서 · 원 바이트 둘 다).
+  ① `~/.config/tossctl-a184` · `~/.config/tossctl` · `~/.cache/tossctl` 의 자격 증명 · 토큰 파일에서 길이 12 이상 문자열 값 11개를 읽어(출력 0) 부분 문자열 대조 → **일치 0**.
+  ② 패턴(`authorization` · `bearer ` · `access_token` · `refresh_token` · `api_key` · `secret_key` · `client_secret` · `x-tossinvest-account` · `accountNo` · `accountSeq` · JWT 모양) →
+  데이터 blob(gz 4 · `meta.json` · 종목 목록 2) 적중 0, 코드 · 기록 5 파일 적중은 가짜 서버의 가짜 값(`APIKEY-a235-DO-NOT-LOG` 등) · 주석 · env 이름뿐(줄 단위로 읽어 확인).
+  양성 대조군(실제 값 하나를 심은 문자열)은 검출됨. → push `fbd3f7a4a..ec44da43d`.
+- **시험 재실행(HEAD `ec44da43d`):** `go test ./internal/official/ ./internal/accountbudgetruntime/` 둘 다 ok, 하네스 `go test -tags a235live …/realresponse/` ok,
+  `go vet`(무태그 · 태그) rc 0, `gofmt -l` 0 줄, strict rc 0. `5bc3ac536..HEAD` 의 `internal` · `cmd` · `go.mod` · `go.sum` diff = `internal/official` 의 새 파일 11개뿐(기존 파일 편집 0).
+- **사본 변이 27(기존 M1~M16 + 결측 규칙 N1~N11), 무변이 대조군 전후 GREEN · 원본 sha · HEAD 불변 · 사본 삭제: CAUGHT 27 · SURVIVED 0.**
+
+| 변이 | 바꾼 것 | 잡은 시험(첫째) |
+|---|---|---|
+| N1 | 결측 판정을 nil 만으로(0 · 형식 밖 통과) | `TestA235MissingSharesOutstandingIsMarkedNotZeroFilled` |
+| N2 | 0 검사 삭제 | 같음 |
+| N3 | 형식 검사 삭제(`-5` · `1e5` · `" 5"` 통과) | `TestA235OnlyAPositiveDecimalCountsAsSharesOutstanding` |
+| N4 | 패턴 끝 앵커 삭제 | 같음 |
+| N5 | 패턴이 `5.` 허용 | 같음 |
+| N6 | 결측이면 원문을 `"0"` 으로 채움 | `TestA235MissingSharesOutstandingIsMarkedNotZeroFilled` |
+| N7 | 결측이면 원문 `"0"` 을 `""` 로 지움 | 같음(+ `TestA235RealResponseReplay`) |
+| N8 | 결측 행을 건너뜀 | 같음(+ 재생 시험) |
+| N9 | 결측 표시를 뒤집음 | 같음 |
+| N10 | `sharesOutstanding` 키 없음을 다시 묶음 실패로 | 같음 |
+| N11 | 선행 0 을 결측으로(`000123`) | `TestA235OnlyAPositiveDecimalCountsAsSharesOutstanding` |
+
+- **표본 독립 재계산(커밋된 fixture 에서):** 넷 다 sha256 · 바이트 수가 `meta.json` 과 일치, 행 801 · 200 · 3091 · 200, 요청 200 종목과 응답 종목 집합 일치(KR · US), 응답 순서 ≠ 요청 순서(KR · US),
+  결측 행 KR 0 · US 3(`ADAMG` · `ADAMH` · `ADAMI`, 원문 `"0"`, 셋 다 `securityType=STOCK` · `isCommonShare=true`). `/api/` 시도 4(상한 6).
+- **사람에게 보고한 것(새 정책이라 구현 안 함):** ① US 결측 3 행은 이름이 「… 채권(… %)」 — `commonShare=true&securityType=STOCK` 필터를 통과하는 채권이 있다.
+  이 표본에서는 결측 표시가 셋을 가르지만, 발행주식수가 0 이 아닌 채권이 있으면 결측 표시로는 못 거른다(a233 후보군 구성 때 볼 것 — issues 6).
+  ② 상세 응답 순서는 요청 순서가 아니다 — 소비자는 Symbol 키로만 대응(issues 5 에 이미 있음, 이제 실측).
+  ③ 하네스가 401 · 429 뒤 토큰 요청까지 막는다(지시보다 보수적).
+- **표본의 한계:** KOSPI 앞 200 · NASDAQ 앞 200(종목 정렬 앞쪽) 한 시각 한 번. 「required 결측 0 · 스냅숏 밖 키 0 · 요청 종목 누락 0」은 **이 표본에서 0** 이다.
+  모르는 · 상폐 종목이 섞인 요청, KOSDAQ · NYSE · AMEX, 소수점 든 `sharesOutstanding` 은 안 쟀다.
+- 외부 리뷰(tasks 5.0)는 아직이다.
+

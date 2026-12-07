@@ -33,3 +33,13 @@
   소비자는 결측 종목을 0 으로 계산하지 말고 순위에서 빼고 **세어 보고**한다(조용히 빠지면 후보군이 줄어든 것을 아무도 모른다).
 - 종목 패턴은 소문자를 허용하고 중복을 거르지 않는다 — 대소문자 · 중복 정리는 호출 전에.
 - `/api/v1/stocks` 는 기존 `Stocks`(`cmd/tossctl/instrument_names.go:93`, `internal/ops/read_operations.go:198`)와 rate limit 그룹 `STOCK` 을 공유한다. US 수천 종목 ÷ 200 의 연속 호출이 다른 읽기의 429 를 부를 수 있다 — D4 · a233 에서 호출 간격을 정한다.
+
+## 6. 실응답에서 본 것(2026-12-07 표본 4회 — `analysis/measurements/real-response-2026-12-07.txt`)
+
+- **`securityType=STOCK` · `commonShare=true` 필터를 통과하는 채권이 있다.** NASDAQ 앞 200 종목 중 3(`ADAMG` · `ADAMH` · `ADAMI`, 이름 「… 채권(… %)」),
+  셋 다 `sharesOutstanding` 이 `"0"` 이라 결측 표시가 가른다. 발행주식수가 0 이 아닌 비주식이 같은 필터를 통과하는지는 이 표본으로 모른다 —
+  a233 후보군은 시가총액 상위라 작은 종목은 순위 밖이지만, 「필터 = 보통주」라고 가정하지 않는다(후보군 구성 때 이름 · 유형을 리포트에 남길 것).
+- 상세 응답의 행 순서는 요청 순서도 종목 정렬 순서도 아니다(KR · US 둘 다) — Symbol 키로만 대응.
+- 이 표본에서 0 이었던 것(= 없음이 아님): required 필드 결측 · null, 스냅숏 밖 키, 요청했는데 응답에 없는 종목, 소수점 든 `sharesOutstanding`.
+- 안 잰 것: 모르는 · 상폐 종목이 섞인 `symbols`(issues 2 그대로), KOSDAQ · NYSE · AMEX, rate limit 헤더 · 연속 호출 간격.
+
