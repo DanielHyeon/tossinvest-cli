@@ -1,0 +1,8 @@
+# 하네스 사본 변이 — 2026-12-07T09:02:15+09:00 (사본 analysis/harness/realresponse-mut-<pid>, 무변이 대조군 전후 GREEN, 원본 sha 불변, 사본 삭제)
+무변이 대조군(전): (0, [])
+[401/429 정지 삭제] CAUGHT ['TestA235HarnessStopsAtTheFirst401Or429']
+[상한 삭제] CAUGHT ['TestA235HarnessRecorderRefusesTheSeventhAPIAttempt']
+[Authorization 기록] CAUGHT ['TestA235HarnessHappyPathSavesFourBodiesAndNoSecrets', 'TestA235HarnessStopsAtTheFirst401Or429']
+[재시도 없음] CAUGHT ['TestA235HarnessRetriesA5xxOnceThenStops', 'TestA235HarnessSameDecodeFailureOnTheSameBodyIsAResult']
+무변이 대조군(후): (0, [])
+원본 sha 같음: True 사본 삭제: True

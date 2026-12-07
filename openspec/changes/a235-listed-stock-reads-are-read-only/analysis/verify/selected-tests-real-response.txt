@@ -1,0 +1,13 @@
+# 실응답 커밋 전 선택 시험 — 2026-12-07T09:01:28+09:00
+$ go test -count=1 ./internal/official/ ./internal/accountbudgetruntime/
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/official	4.303s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/accountbudgetruntime	23.227s
+rc=0
+$ go test -count=1 -tags a235live ./openspec/changes/a235-listed-stock-reads-are-read-only/analysis/harness/realresponse/
+ok  	github.com/JungHoonGhae/tossinvest-cli/openspec/changes/a235-listed-stock-reads-are-read-only/analysis/harness/realresponse	0.021s
+rc=0
+$ go vet ./internal/official/ ./internal/accountbudgetruntime/ && go vet -tags a235live <harness>
+rc=0
+rc=0
+$ gofmt -l internal/official/ openspec/changes/a235-listed-stock-reads-are-read-only/analysis/harness/
+rc=0 (출력 줄 0 = 서식 위반 0)
