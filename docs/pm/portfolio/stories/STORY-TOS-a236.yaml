@@ -1,0 +1,22 @@
+{
+  "id": "STORY-TOS-a236",
+  "title": "make sdd-test 가 손 목록 없이 git 이 추적하는 Python 시험 폴더를 전부 돌고, a128 self-test 도 돈다",
+  "feature": "FEAT-TOS-001",
+  "intent": "active",
+  "openspec": {
+    "change_id": "a236-sdd-test-runs-every-python-suite",
+    "path": "openspec/changes/a236-sdd-test-runs-every-python-suite"
+  },
+  "found_by": {
+    "date": "2026-12-06",
+    "how": "a232 리뷰 #7 — sdd-test · CI 가 a128 unittest 와 prereg self-test 를 안 돎. 2026-12-08 실측으로 목록 밖 폴더 7곳.",
+    "record": "openspec/changes/archive/2026-12-06-a232-profile-comparisons-split-by-state-rev/review.md (#7)"
+  },
+  "acceptance": [
+    "openspec/ 밖 추적 test_*.py 폴더 전부 실행(손 목록 0).",
+    "한 폴더 실패 시 나머지도 돈 뒤 실패.",
+    "폴더 0 · 시험 0 은 실패.",
+    "prereg_eval --self-test 실행.",
+    "변이 5개 각각 CAUGHT."
+  ]
+}

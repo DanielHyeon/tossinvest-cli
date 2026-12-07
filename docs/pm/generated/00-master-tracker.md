@@ -25,6 +25,7 @@
     - STORY-TOS-a228 — CodeGraphContext 를 TossOS SDD 에서 은퇴시킨다 — 정본 지시 · 문서 · 도구에서 CGC 단계 · TOSSOS_CGC_ENABLED 갈래 삭제 [archived] → `a228-retire-codegraphcontext`
     - STORY-TOS-a229 — filldetect 실 SSE 시험(TestListenConsumesALiveSSEStream)이 넷째 프레임 관측(Events >= 4)까지 기다린 뒤 Ignored 를 단언한다 [archived] → `a229-filldetect-live-sse-waits-for-ignored`
     - STORY-TOS-a234 — 커밋이 건드린 OpenSpec change 를 pre-commit 훅이 스테이징된 바이트로 strict 검증하고, 경고가 하나라도 있으면 커밋을 실패시킨다 [archived] → `a234-precommit-strict-openspec-validate`
+    - STORY-TOS-a236 — make sdd-test 가 손 목록 없이 git 이 추적하는 Python 시험 폴더를 전부 돌고, a128 self-test 도 돈다 [in_progress] → `a236-sdd-test-runs-every-python-suite`
 - EPIC-TOS-005 — Secure delivery and engineering operations [active]
   - FEAT-TOS-007 — Secure remote access and signed releases [active]
     - STORY-TOS-031 — Enable trusted-network VPN console access [archived] → `enable-vpn-console-access`
