@@ -551,3 +551,140 @@ func TestStateRejectsSymlinkedTree(t *testing.T) {
 		}
 	})
 }
+
+// TestStateRejectsMalformedTree 는 marketStages 가 깨진 날 디렉터리 모양을 각각 자기 문구로 거부함을 고정함:
+// 날 디렉터리 안의 모르는 항목, 심링크 날 디렉터리(내용은 정상), 날짜가 아닌 날 디렉터리 이름(빈 디렉터리라도).
+func TestStateRejectsMalformedTree(t *testing.T) {
+	clean := realState(t)
+	firstKR := func(t *testing.T, root string) string {
+		days, err := os.ReadDir(filepath.Join(root, "days", "KR"))
+		if err != nil || len(days) == 0 {
+			t.Fatal(err)
+		}
+		return days[0].Name()
+	}
+	for _, c := range []struct {
+		name   string
+		break_ func(t *testing.T, root string)
+		want   func(day string) string
+	}{
+		{"unknown entry in a day dir", func(t *testing.T, root string) {
+			if err := os.WriteFile(filepath.Join(root, "days", "KR", firstKR(t, root), "notes.txt"), []byte("x"), 0o600); err != nil {
+				t.Fatal(err)
+			}
+		}, func(day string) string { return "KR " + day + ": unknown entry \"notes.txt\"" }},
+		{"symlinked day dir", func(t *testing.T, root string) {
+			day := firstKR(t, root)
+			p, outside := filepath.Join(root, "days", "KR", day), filepath.Join(t.TempDir(), day)
+			if err := os.Rename(p, outside); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.Symlink(outside, p); err != nil {
+				t.Fatal(err)
+			}
+		}, func(day string) string { return "state KR/" + day + " is not a directory" }},
+		{"day dir that is not a date", func(t *testing.T, root string) {
+			if err := os.Mkdir(filepath.Join(root, "days", "KR", "notadate"), 0o700); err != nil {
+				t.Fatal(err)
+			}
+		}, func(string) string { return "state KR/notadate:" }},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			root := t.TempDir()
+			copyTree(t, clean, root)
+			day := firstKR(t, root)
+			c.break_(t, root)
+			if _, err := Verify(root); err == nil || !strings.Contains(err.Error(), c.want(day)) {
+				t.Errorf("Verify = %v; want an error containing %q", err, c.want(day))
+			}
+		})
+	}
+}
+
+// TestStateRunRefusesBadArgsAndInputs 는 Run 의 인자 · 공급 입력 가드가 각자 자기 문구로 거부하고 트리를 바꾸지 않음을 고정함:
+// 모르는 단계, 목록에 없는 날, 마지막 쓴 날이 목록에 없음, 입력의 날짜 · 시장이 다름, fills 입력에 분봉 없음, signals 입력에 분봉 있음,
+// URL 모양 출처(?=@ 공백 없이 :// 만 있는 것).
+func TestStateRunRefusesBadArgsAndInputs(t *testing.T) {
+	var calls []string
+	days, sup := quietWorld(t, 210, &calls)
+	base := t.TempDir()
+	for _, st := range []string{StageFills, stageSignals} {
+		if err := Run(base, MarketKR, days[205], st, days, sup); err != nil {
+			t.Fatalf("Run %s: %v", st, err)
+		}
+	}
+	edit := func(f func(in *StageInput)) Supplier {
+		return func(day, stage string) (StageInput, error) {
+			in, err := sup(day, stage)
+			f(&in)
+			return in, err
+		}
+	}
+	for _, c := range []struct {
+		name  string
+		prep  bool // 먼저 days[206] fills 를 정상으로 씀(signals 대상용)
+		day   string
+		stage string
+		list  []string
+		sup   Supplier
+		want  string
+	}{
+		{"unknown stage", false, days[206], "bogus", days, sup, `unknown stage "bogus"`},
+		{"day not in the list", false, "2030-01-02", StageFills, days, sup, "KR 2030-01-02 is not in the trading-day list"},
+		{"last written day not in the list", false, days[206], StageFills, days[206:], sup, "last written day " + days[205] + " is not in the trading-day list"},
+		{"input for another day", false, days[206], StageFills, days, edit(func(in *StageInput) { in.Day.Date = days[207] }),
+			"stage input is KR " + days[207] + " fills, want KR " + days[206] + " fills"},
+		{"input for another market", false, days[206], StageFills, days, edit(func(in *StageInput) { in.Day.Market = MarketUS }),
+			"stage input is US " + days[206] + " fills, want KR " + days[206] + " fills"},
+		{"fills input without minute fills", false, days[206], StageFills, days, edit(func(in *StageInput) { in.Fills = nil }),
+			"fills input has no minute fills"},
+		{"signals input with minute fills", true, days[206], stageSignals, days, edit(func(in *StageInput) { in.Fills = &MinuteFills{} }),
+			"signals input carries minute fills"},
+		{"URL-shaped source endpoint", false, days[206], StageFills, days, edit(func(in *StageInput) {
+			in.Sources = []SourceRecord{{Endpoint: "https://example.invalid/v1/quotes"}}
+		}), "endpoint must be a bare name"},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			root := t.TempDir()
+			copyTree(t, base, root)
+			if c.prep {
+				if err := Run(root, MarketKR, days[206], StageFills, days, sup); err != nil {
+					t.Fatal(err)
+				}
+			}
+			before := treeDigest(t, root)
+			if err := Run(root, MarketKR, c.day, c.stage, c.list, c.sup); err == nil || !strings.Contains(err.Error(), c.want) {
+				t.Errorf("Run = %v; want an error containing %q", err, c.want)
+			}
+			if treeDigest(t, root) != before {
+				t.Errorf("refused Run changed the tree")
+			}
+		})
+	}
+}
+
+// TestStateWriteFilesSyncedRefusesExisting 는 writeFilesSynced 의 계약(O_EXCL — 이미 있는 파일 · 끊긴 심링크면 실패, 덮지 않음)을 직접 고정함.
+// 생산 경로는 새 MkdirTemp 디렉터리에만 쓰므로 이 모양에 닿지 않음 — 함수 계약 자체를 못 박는 시험.
+func TestStateWriteFilesSyncedRefusesExisting(t *testing.T) {
+	files := [3][]byte{[]byte("new\n"), []byte("new\n"), []byte("new\n")}
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "inputs.json"), []byte("old\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := writeFilesSynced(dir, files); err == nil {
+		t.Errorf("writeFilesSynced over an existing inputs.json succeeded")
+	}
+	if b, _ := os.ReadFile(filepath.Join(dir, "inputs.json")); string(b) != "old\n" {
+		t.Errorf("existing inputs.json was overwritten: %q", b)
+	}
+	dir2, target := t.TempDir(), filepath.Join(t.TempDir(), "elsewhere")
+	if err := os.Symlink(target, filepath.Join(dir2, "inputs.json")); err != nil {
+		t.Fatal(err)
+	}
+	if err := writeFilesSynced(dir2, files); err == nil {
+		t.Errorf("writeFilesSynced through a dangling symlink succeeded")
+	}
+	if _, err := os.Lstat(target); !errors.Is(err, fs.ErrNotExist) {
+		t.Errorf("symlink target was created: %v", err)
+	}
+}

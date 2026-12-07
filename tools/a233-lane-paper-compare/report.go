@@ -995,9 +995,10 @@ func (r *reporter) laneATakeProfit(b *strings.Builder) {
 			}
 		}
 	}
+	// 표시용 수치(사용자 결정 2026-12-07) — 해당 건이 없으면 0 이 아니라 「—」.
 	avg := func(xs []int) string {
 		if len(xs) == 0 {
-			return "0건"
+			return "—"
 		}
 		sum := 0
 		for _, x := range xs {
@@ -1124,7 +1125,8 @@ func (r *reporter) filterContribution(b *strings.Builder) {
 				rows[c.Check] = rw
 			}
 			switch {
-			case slices.Contains(f.NotApplicable, c.Check) || c.Status == FinStatusNotApplicable:
+			// 적용 불가는 검사 상태 하나로만 판정 — FinResult.NotApplicable 은 FinEvaluate 가 이 상태에서 만든 파생 목록(finfilter.go)이라 둘을 OR 하면 판정이 둘이 됨.
+			case c.Status == FinStatusNotApplicable:
 				rw.excluded = append(rw.excluded, sym)
 			case c.Status == FinStatusPass:
 				rw.n++

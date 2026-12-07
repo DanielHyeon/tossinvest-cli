@@ -308,8 +308,12 @@ func TestReportBelow20Above200Boundary(t *testing.T) {
 		for i := 0; i < 10; i++ {
 			d := addDays(t, start, i)
 			r := RegimeResult{AsOf: d, Regime: RegimeOffense, CloseSource: dailyCloseSource[MarketKR]}
-			if i < c.hits {
+			switch {
+			case i < c.hits:
 				r = RegimeResult{AsOf: d, Regime: RegimeNeutral, Reason: ReasonBelow20Above200, Code: CodeBelow20Above200, CloseSource: dailyCloseSource[MarketKR]}
+			case i < c.hits+2:
+				// 다른 사유의 중립일(20일선 위 · 200일선 아래) — 30% 규칙의 분자는 그 코드의 날만 셈, 중립일 전부가 아님.
+				r = RegimeResult{AsOf: d, Regime: RegimeNeutral, CloseSource: dailyCloseSource[MarketKR]}
 			}
 			writeSynth(t, root, MarketKR, d, StageFills, synthStage{})
 			writeSynth(t, root, MarketKR, d, stageSignals, synthStage{regime: &r})
@@ -761,7 +765,11 @@ func TestReportDivergenceUsesReasonAtBuy(t *testing.T) {
 	root := t.TempDir()
 	writeSynth(t, root, MarketKR, d0, StageFills, synthStage{})
 	writeSynth(t, root, MarketKR, d0, stageSignals, synthStage{sigs: []CandidateSignal{{Lane: "A", Symbol: "X", Pass: true}, {Lane: "B", Symbol: "X", Reason: "debt_ratio_vs_industry"}}})
-	writeSynth(t, root, MarketKR, d1, StageFills, synthStage{trades: map[string][]Trade{AccountA: {buyTrade(MarketKR, "X", "1", "1")}}})
+	// W 는 두 레인이 다 삼 — 어느 「만 산 종목」 줄에도 안 나와야 함.
+	writeSynth(t, root, MarketKR, d1, StageFills, synthStage{trades: map[string][]Trade{
+		AccountA: {buyTrade(MarketKR, "X", "1", "1"), buyTrade(MarketKR, "W", "1", "1")},
+		AccountB: {buyTrade(MarketKR, "W", "1", "1")},
+	}})
 	writeSynth(t, root, MarketKR, d1, stageSignals, synthStage{sigs: []CandidateSignal{{Lane: "B", Symbol: "X", Pass: true}}})
 	writeSynth(t, root, MarketKR, d2, StageFills, synthStage{})
 	writeSynth(t, root, MarketKR, d2, stageSignals, synthStage{})
@@ -769,8 +777,10 @@ func TestReportDivergenceUsesReasonAtBuy(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if w := "- A 만 산 종목: X(B 신호: debt_ratio_vs_industry)"; !strings.Contains(out, w) {
-		t.Errorf("report lacks %q\n%s", w, out)
+	for _, w := range []string{"- A 만 산 종목: X(B 신호: debt_ratio_vs_industry)\n", "- B 만 산 종목: 없음\n"} {
+		if !strings.Contains(out, w) {
+			t.Errorf("report lacks %q\n%s", w, out)
+		}
 	}
 }
 
@@ -795,5 +805,118 @@ func TestReportVerdictWaitsForLaggingMarket(t *testing.T) {
 	}
 	if !strings.Contains(out, "마지막 상태 "+addDays(t, start, 30)+" — 두 시장 중 이른 쪽, 4주)") || strings.Contains(out, "방향성 판단") {
 		t.Errorf("verdict issued while US lags at day 30\n%s", out)
+	}
+}
+
+// TestReportPerMarketCountsAndFlags 는 머리 · 본문의 수가 시장 · 날 · 플래그 값 그대로 세어짐을 고정함: 지연 손절의 시장 귀속,
+// 한 날 두 종목의 청산 판정 불가는 1일, US 갭 판정 불가 일수, Form 4 는 클러스터 참만, 실적 추정 오류는 참만.
+func TestReportPerMarketCountsAndFlags(t *testing.T) {
+	start := "2027-01-04"
+	d0, d1 := start, addDays(t, start, 1)
+	root := t.TempDir()
+	delayed := func(m Market, sym string) Trade {
+		tr := sellTrade(m, sym, "0")
+		tr.Reason = TradeReasonDelayedStop
+		return tr
+	}
+	yes, no := true, false
+	writeSynth(t, root, MarketKR, d0, StageFills, synthStage{trades: map[string][]Trade{AccountA: {delayed(MarketKR, "K")}}, events: []Event{
+		{Account: AccountA, Market: MarketKR, Symbol: "X", Kind: EventExitUnavailable},
+		{Account: AccountB, Market: MarketKR, Symbol: "Y", Kind: EventExitUnavailable},
+		{Account: AccountA, Market: MarketKR, Symbol: "X", Kind: EventMinuteInvalid},
+	}})
+	writeSynth(t, root, MarketKR, d0, stageSignals, synthStage{})
+	writeSynth(t, root, MarketKR, d1, StageFills, synthStage{})
+	// 보유 X 는 d0 봉만(d1 신호 단계에서 묵은 가격), 보유 Z 는 d1 봉까지 — 묵은 평가는 X 하나.
+	held := NewLedger()
+	for k := range held.Accounts {
+		if held.Accounts[k].ID == AccountA {
+			held.Accounts[k].Positions = []Position{
+				{Market: MarketKR, Symbol: "X", Qty: "1", AvgPrice: "100", Invested: "100", EntryDate: d0},
+				{Market: MarketKR, Symbol: "Z", Qty: "1", AvgPrice: "100", Invested: "100", EntryDate: d0},
+			}
+		}
+	}
+	bar := dspec{"100", "100", "100", "100", "1"}
+	writeSynth(t, root, MarketKR, d1, stageSignals, synthStage{ledger: &held, in: StageInput{Day: DayInput{TradingDays: []string{d0, d1}, Daily: map[string][]DailyBar{
+		"X": dailyFor(t, MarketKR, []string{d0}, []dspec{bar}),
+		"Z": dailyFor(t, MarketKR, []string{d0, d1}, []dspec{bar, bar}),
+	}}}})
+	us := StageInput{
+		Form4: []Form4Result{
+			{Symbol: "AAA", Status: "ok", Cluster: &yes, Reporters: []string{"r1", "r2"}, WindowStart: d0, WindowEnd: d1},
+			{Symbol: "BBB", Status: "ok", Cluster: &no, Reporters: []string{"r3"}, WindowStart: d0, WindowEnd: d1},
+		},
+		Earnings: []EarnRecord{{Symbol: "AAA", Quarter: "2026Q4", EstimateError: &yes}, {Symbol: "BBB", Quarter: "2026Q4", EstimateError: &no}},
+	}
+	// US 체결 단계는 지수 분봉 없이 씀(writeSynth 기본) — 갭 프록시는 날마다 판정 불가.
+	writeSynth(t, root, MarketUS, d0, StageFills, synthStage{in: us, trades: map[string][]Trade{AccountA: {delayed(MarketUS, "U1"), delayed(MarketUS, "U2")}}})
+	// 실적 추정 구간 미보유 사유는 레인 A 신호만 셈 — 같은 사유를 단 레인 B 신호는 빼야 함.
+	writeSynth(t, root, MarketUS, d0, stageSignals, synthStage{sigs: []CandidateSignal{
+		{Lane: "A", Symbol: "AAA", Reason: EarnNotHeldWindow},
+		{Lane: "B", Symbol: "BBB", Reason: EarnNotHeldWindow},
+	}})
+	writeSynth(t, root, MarketUS, d1, StageFills, synthStage{})
+	writeSynth(t, root, MarketUS, d1, stageSignals, synthStage{})
+	out, err := Report(root, d1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, w := range []string{
+		"지연 손절 3건 (KR 1 · US 2)",
+		"(값이 깨진 분봉을 버린 기록 minute_invalid 1건)",
+		"묵은 평가 가격(그날 일봉 없이 이전 종가로 평가한 보유 종목): KR 종목 1 · 계좌·종목·날 1건",
+		"청산 판정 불가(exit_unavailable — 분봉 미수신 · 개장 분 미도달 등): KR 1일 · 종목 X, Y",
+		"· 판정 불가 2일",
+		"- AAA (창 " + d0 + " ~ " + d1 + ", 보고자 2명)",
+		"US 실적 구간: 추정 오류 1건 · 미보유 사유: 실적 추정 구간 1건",
+	} {
+		if !strings.Contains(out, w) {
+			t.Errorf("report lacks %q\n%s", w, out)
+		}
+	}
+	if strings.Contains(out, "- BBB (창") {
+		t.Errorf("Form 4 row for a non-cluster result\n%s", out)
+	}
+}
+
+// TestReportAccountArithmetic 는 계좌 표의 수익률 분모가 시드이고, B − B-noavg 차이의 부호가 B 기준(양 · 음 둘 다)이며,
+// 종목 기여에 배당 현금이 들어감을 고정함.
+func TestReportAccountArithmetic(t *testing.T) {
+	start := "2027-01-04"
+	for _, c := range []struct {
+		name  string
+		cash  map[string]string
+		wants []string
+	}{
+		{"B ahead of B-noavg", map[string]string{AccountA: "3600000", AccountB: "3300000", AccountBNoAvg: "3000000"}, []string{
+			"| A | 3600000 | 20.00% |",
+			"| B | 3300000 | 10.00% |",
+			"- 총자산 차이 300000원 · 수익률 차이 10.00%p",
+			"| B | KR | D | 500 |",
+		}},
+		{"B behind B-noavg", map[string]string{AccountA: "3000000", AccountB: "2700000", AccountBNoAvg: "3000000"}, []string{
+			"| B | 2700000 | -10.00% |",
+			"- 총자산 차이 -300000원 · 수익률 차이 -10.00%p",
+		}},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			root := t.TempDir()
+			l := NewLedger()
+			for k := range l.Accounts {
+				l.Accounts[k].Cash[MarketKR] = c.cash[l.Accounts[k].ID]
+			}
+			writeSynth(t, root, MarketKR, start, StageFills, synthStage{events: []Event{{Account: AccountB, Market: MarketKR, Symbol: "D", Kind: EventDividend, Detail: "500"}}})
+			writeSynth(t, root, MarketKR, start, stageSignals, synthStage{ledger: &l})
+			out, err := Report(root, start)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, w := range c.wants {
+				if !strings.Contains(out, w) {
+					t.Errorf("report lacks %q\n%s", w, out)
+				}
+			}
+		})
 	}
 }
