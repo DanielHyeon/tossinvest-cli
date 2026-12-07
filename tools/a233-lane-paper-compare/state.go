@@ -1,0 +1,397 @@
+package main
+
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+)
+
+// state.go 는 상태 디렉터리임(design D8, tasks 3.8). 루트 아래 days/<시장>/<D>/ 에 단계마다 하위 디렉터리 fills/(체결 단계) ·
+// signals/(신호 단계)를 한 번만 쓰고, 각 단계에 inputs.json(정규화된 그날 입력) · signals.json(후보 판정) · accounts.json(원장 · 체결 · 기록)을 둠.
+// KR 은 15:45 회차가 fills/, 20:30 회차가 signals/ 를 쓰고, US 는 한 회차가 둘을 차례로 씀 — 배치는 두 시장이 같음.
+// 원장은 시장마다 따로 이어짐(KR 사슬 · US 사슬): 하루 전진은 그 시장 몫만 바꾸므로 시장별로 나눠도 결과가 같고,
+// 그래야 한 시장의 빠진 날을 다른 시장 진행과 무관하게 순서대로 메우고 검증할 수 있음.
+// 이 계층은 이미 정규화된 입력(Supplier)을 받아 계산 · 저장만 함 — 공식 API · 공시 호출 배선은 다음 로트.
+
+const stageSignals = "signals" // 신호 단계 디렉터리 이름(체결 단계는 StageFills = "fills")
+
+// maxFillDays 는 한 번에 메우는 빠진 거래일 상한임(design D8). 넘으면 메우지 않고 오류 — 조용히 건너뛰지 않음.
+const maxFillDays = 10
+
+// stateFiles 는 단계 디렉터리의 파일 이름(쓰는 순서 = 이 순서)임.
+var stateFiles = [3]string{"inputs.json", "signals.json", "accounts.json"}
+
+var errStageExists = errors.New("a233: state stage already written")
+
+// SourceRecord 는 조회 응답 하나의 출처 기록임(design D8 「각 응답 SHA-256 + 조회 시각 + 엔드포인트 이름」).
+// Endpoint 는 이름만 받음 — URL · 질의 문자열 · 연락처 모양은 거절함(OpenDART 키는 질의 문자열로 가고 EDGAR 연락처는 User-Agent 로 감, D2).
+type SourceRecord struct {
+	Endpoint  string `json:"endpoint"`
+	FetchedAt string `json:"fetched_at"`
+	SHA256    string `json:"sha256"`
+}
+
+// StageInput 은 한 단계의 정규화된 입력(inputs.json)임. Fills 는 체결 단계에만 있음.
+// 아래 다섯 기록은 공급자(공시 해석 · 유니버스 로트)가 아직 없음 — nil(JSON null)은 「기록 없음」, 빈 목록은 「기록됨 · 0건」이라
+// 리포트가 둘을 다르게 적음(0 으로 채우지 않음, D10 35 · 43 · 44). 계산(하루 전진)은 이 다섯을 읽지 않고 리포트만 읽음.
+type StageInput struct {
+	Stage             string         `json:"stage"`
+	Day               DayInput       `json:"day"`
+	Fills             *MinuteFills   `json:"fills,omitempty"`
+	Sources           []SourceRecord `json:"sources"`
+	FinResults        []FinResult    `json:"fin_results"`        // 레인 B 재무 필터 결과(적용 불가 목록 · 항목별 기여)
+	SharesMissing     []string       `json:"shares_missing"`     // 발행주식수 결측 종목(시총 순위에서 뺌, D10 35)
+	SharesSubstituted []string       `json:"shares_substituted"` // 유통주식수 없음 → 발행주식수로 「대체」한 종목(D10 43)
+	Earnings          []EarnRecord   `json:"earnings"`           // US 실적 추정 구간 기록(추정 오류)
+	Form4             []Form4Result  `json:"form4"`              // US Form 4 클러스터 기록(판정과 무관)
+}
+
+// StageAccounts 는 accounts.json 임. InputsSHA256 은 같은 단계 inputs.json 바이트의 해시 — inputs.json 을 한 바이트라도 바꾸면
+// 다시 계산한 accounts.json 이 저장본과 달라져 verify 가 잡음(결과에 안 닿는 값을 바꿔도).
+type StageAccounts struct {
+	InputsSHA256 string             `json:"inputs_sha256"`
+	Ledger       Ledger             `json:"ledger"`
+	Trades       map[string][]Trade `json:"trades"`
+	Events       []Event            `json:"events"`
+}
+
+// Supplier 는 시장 하나의 (날짜, 단계) 입력을 줌(다음 로트가 공식 API · 공시로 채움).
+type Supplier func(day, stage string) (StageInput, error)
+
+// stateTrace 는 쓰기 순서(fsync · rename) 관찰점임 — 시험만 넣고 생산에서는 nil.
+var stateTrace func(op, path string)
+
+func trace(op, path string) {
+	if stateTrace != nil {
+		stateTrace(op, path)
+	}
+}
+
+// stageRef 는 디스크에 쓴 단계 하나임.
+type stageRef struct {
+	day, stage, dir string
+}
+
+func (r stageRef) name() string { return r.day + " " + r.stage }
+
+// marketStages 는 시장 m 의 쓴 단계를 (날짜, fills → signals) 순서로 돌려줌.
+// 날 디렉터리 안의 점으로 시작하는 항목(쓰다 죽은 임시 디렉터리)은 상태가 아니므로 건너뜀 — 그래서 잔재가 「이미 있음」으로 속이거나 읽히지 않음.
+// 깨진 모양(심링크 · 모르는 항목 · fills 없는 signals · 마지막 날이 아닌데 signals 없음)은 오류.
+func marketStages(root string, m Market) ([]stageRef, error) {
+	mdir := filepath.Join(root, "days", string(m))
+	// days/ · days/<시장>/ 이 심링크면 상태 밖을 읽고 쓰게 되므로 오류(Lstat — 링크를 따라가지 않음).
+	for _, d := range []string{filepath.Dir(mdir), mdir} {
+		fi, err := os.Lstat(d)
+		if errors.Is(err, fs.ErrNotExist) {
+			return nil, nil
+		}
+		if err != nil {
+			return nil, err
+		}
+		if !fi.IsDir() {
+			return nil, fmt.Errorf("a233: state %s is not a plain directory", d)
+		}
+	}
+	days, err := os.ReadDir(mdir)
+	if err != nil {
+		return nil, err
+	}
+	var out []stageRef
+	for _, de := range days {
+		if de.Type()&fs.ModeSymlink != 0 || !de.IsDir() {
+			return nil, fmt.Errorf("a233: state %s/%s is not a directory", m, de.Name())
+		}
+		if err := checkDay(de.Name()); err != nil {
+			return nil, fmt.Errorf("a233: state %s/%s: %w", m, de.Name(), err)
+		}
+		ddir := filepath.Join(mdir, de.Name())
+		ents, err := os.ReadDir(ddir)
+		if err != nil {
+			return nil, err
+		}
+		has := map[string]bool{}
+		for _, e := range ents {
+			switch {
+			case strings.HasPrefix(e.Name(), "."):
+				continue
+			case e.Name() != StageFills && e.Name() != stageSignals:
+				return nil, fmt.Errorf("a233: state %s %s: unknown entry %q", m, de.Name(), e.Name())
+			case e.Type()&fs.ModeSymlink != 0 || !e.IsDir():
+				return nil, fmt.Errorf("a233: state %s %s %s/ is not a directory", m, de.Name(), e.Name())
+			}
+			has[e.Name()] = true
+		}
+		if has[stageSignals] && !has[StageFills] {
+			return nil, fmt.Errorf("a233: state %s %s has signals/ without fills/", m, de.Name())
+		}
+		if len(out) > 0 && out[len(out)-1].stage == StageFills && has[StageFills] {
+			prev := out[len(out)-1]
+			return nil, fmt.Errorf("a233: state %s %s has no signals/ but a later day %s exists", m, prev.day, de.Name())
+		}
+		for _, st := range []string{StageFills, stageSignals} {
+			if has[st] {
+				out = append(out, stageRef{day: de.Name(), stage: st, dir: filepath.Join(ddir, st)})
+			}
+		}
+	}
+	return out, nil
+}
+
+// readStage 는 단계 디렉터리의 세 파일을 읽음. 없는 파일은 그 이름을 대고 오류.
+func readStage(ref stageRef) ([3][]byte, error) {
+	var out [3][]byte
+	for i, name := range stateFiles {
+		p := filepath.Join(ref.dir, name)
+		// 일반 파일만 상태로 읽음 — 심링크 · FIFO 같은 것은 상태 밖을 가리키거나 읽기가 멎으므로 오류.
+		if fi, err := os.Lstat(p); err == nil && !fi.Mode().IsRegular() {
+			return out, fmt.Errorf("a233: state %s/%s is not a regular file", ref.stage, name)
+		}
+		b, err := os.ReadFile(p)
+		if err != nil {
+			return out, fmt.Errorf("a233: state %s/%s: %w", ref.stage, name, err)
+		}
+		out[i] = b
+	}
+	return out, nil
+}
+
+// encodeJSON 은 상태 파일의 유일한 직렬화임(구조체 필드 순서 · 맵 키 정렬로 결정적).
+func encodeJSON(v any) ([]byte, error) {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return nil, err
+	}
+	return append(b, '\n'), nil
+}
+
+// checkStageInput 은 공급된 입력이 그 시장 · 날짜 · 단계의 것인지와 출처 기록 모양을 확인함.
+// 엔드포인트 오류 문구에는 값을 싣지 않음(키 · 연락처가 섞였을 수 있음).
+func checkStageInput(in StageInput, m Market, day, stage string) error {
+	if in.Stage != stage || in.Day.Market != m || in.Day.Date != day {
+		return fmt.Errorf("a233: stage input is %s %s %s, want %s %s %s", in.Day.Market, in.Day.Date, in.Stage, m, day, stage)
+	}
+	switch {
+	case stage == StageFills && in.Fills == nil:
+		return fmt.Errorf("a233: %s %s fills input has no minute fills", m, day)
+	case stage == stageSignals && in.Fills != nil:
+		return fmt.Errorf("a233: %s %s signals input carries minute fills", m, day)
+	}
+	for i, s := range in.Sources {
+		if s.Endpoint == "" || strings.ContainsAny(s.Endpoint, "?=@ \t\r\n") || strings.Contains(s.Endpoint, "://") {
+			return fmt.Errorf("a233: %s %s %s source %d endpoint must be a bare name (no URL, query or contact)", m, day, stage, i)
+		}
+	}
+	return nil
+}
+
+// computeStage 는 이전 원장과 inputs.json 바이트로 단계 하나를 계산해 세 파일 바이트와 새 원장을 냄. Run 과 Verify 가 같은 함수를 씀.
+func computeStage(prev Ledger, m Market, day, stage string, inRaw []byte) ([3][]byte, Ledger, error) {
+	var files [3][]byte
+	var in StageInput
+	if err := json.Unmarshal(inRaw, &in); err != nil {
+		return files, Ledger{}, fmt.Errorf("a233: %s %s %s/inputs.json: %w", m, day, stage, err)
+	}
+	if err := checkStageInput(in, m, day, stage); err != nil {
+		return files, Ledger{}, err
+	}
+	var next Ledger
+	var log DayLog
+	var err error
+	if stage == StageFills {
+		next, log, err = FillPhase(prev, in.Day, *in.Fills)
+	} else {
+		next, log, err = SignalPhase(prev, in.Day)
+	}
+	if err != nil {
+		return files, Ledger{}, err
+	}
+	sigs := log.Signals
+	if sigs == nil {
+		sigs = []CandidateSignal{}
+	}
+	sum := sha256.Sum256(inRaw)
+	files[0] = inRaw
+	if files[1], err = encodeJSON(sigs); err != nil {
+		return files, Ledger{}, err
+	}
+	if files[2], err = encodeJSON(StageAccounts{InputsSHA256: hex.EncodeToString(sum[:]), Ledger: next, Trades: log.Trades, Events: log.Events}); err != nil {
+		return files, Ledger{}, err
+	}
+	return files, next, nil
+}
+
+// syncDir 은 디렉터리 항목(생성 · rename)을 디스크에 고정함.
+func syncDir(dir string) error {
+	f, err := os.Open(dir)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	if err := f.Sync(); err != nil {
+		return err
+	}
+	trace("fsync-dir", dir)
+	return nil
+}
+
+// writeStage 는 단계 하나를 한 번만 씀: 이미 있으면(디렉터리 · 끊긴 심링크 · 빈 디렉터리 무엇이든) errStageExists.
+// 순서: 날 디렉터리 안 새 임시 디렉터리에 세 파일을 O_EXCL 로 만들고 각각 fsync → 임시 디렉터리 fsync → rename 으로 공개 →
+// 날 · 시장 · days 디렉터리 fsync. rename 은 비어 있지 않은 디렉터리 · 심링크를 덮지 못하므로 경합에도 남의 상태를 덮지 않음.
+// 중간에 죽으면 점으로 시작하는 임시 디렉터리만 남고 marketStages 가 그것을 상태로 보지 않음.
+func writeStage(root string, m Market, day, stage string, files [3][]byte) error {
+	dayDir := filepath.Join(root, "days", string(m), day)
+	if err := os.MkdirAll(dayDir, 0o700); err != nil {
+		return err
+	}
+	if fi, err := os.Lstat(dayDir); err != nil || !fi.IsDir() {
+		return fmt.Errorf("a233: state %s %s is not a plain directory", m, day)
+	}
+	final := filepath.Join(dayDir, stage)
+	if _, err := os.Lstat(final); err == nil {
+		return fmt.Errorf("%w: %s %s %s", errStageExists, m, day, stage)
+	} else if !errors.Is(err, fs.ErrNotExist) {
+		return err
+	}
+	tmp, err := os.MkdirTemp(dayDir, "."+stage+".tmp-")
+	if err != nil {
+		return err
+	}
+	if err := writeFilesSynced(tmp, files); err != nil {
+		os.RemoveAll(tmp)
+		return err
+	}
+	if err := os.Rename(tmp, final); err != nil {
+		os.RemoveAll(tmp)
+		return fmt.Errorf("a233: publish %s %s %s: %w", m, day, stage, err)
+	}
+	trace("rename", final)
+	for _, d := range []string{dayDir, filepath.Dir(dayDir), filepath.Dir(filepath.Dir(dayDir))} {
+		if err := syncDir(d); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// writeFilesSynced 는 임시 디렉터리에 세 파일을 새로 만들어(O_EXCL — 이미 있거나 심링크면 실패) 쓰고 fsync 한 뒤 디렉터리를 fsync 함.
+func writeFilesSynced(dir string, files [3][]byte) error {
+	for i, name := range stateFiles {
+		p := filepath.Join(dir, name)
+		f, err := os.OpenFile(p, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+		if err != nil {
+			return err
+		}
+		_, werr := f.Write(files[i])
+		if werr == nil {
+			werr = f.Sync()
+		}
+		if cerr := f.Close(); werr == nil {
+			werr = cerr
+		}
+		if werr != nil {
+			return werr
+		}
+		trace("fsync", p)
+	}
+	return syncDir(dir)
+}
+
+// readLedger 는 단계의 accounts.json 원장을 읽음(다음 단계의 이전 상태).
+func readLedger(ref stageRef) (Ledger, error) {
+	b, err := os.ReadFile(filepath.Join(ref.dir, stateFiles[2]))
+	if err != nil {
+		return Ledger{}, err
+	}
+	var acc StageAccounts
+	if err := json.Unmarshal(b, &acc); err != nil {
+		return Ledger{}, fmt.Errorf("a233: state %s accounts.json: %w", ref.name(), err)
+	}
+	return acc.Ledger, nil
+}
+
+// Run 은 시장 m 의 (day, stage) 단계를 계산해 씀. 체결 단계는 마지막으로 쓴 단계 다음부터 빠진 단계를 순서대로 먼저 메움
+// (날마다 fills → signals, 빠진 날 최대 maxFillDays — 반쯤 쓴 날도 셈). 신호 단계는 같은 날 체결 단계 바로 뒤에만 씀(메우지 않음).
+// 이미 쓴 단계 · 지난 단계는 errStageExists 로 거부하고 아무것도 바꾸지 않음. 한 단계라도 계산이 실패하면 그 단계부터는 쓰지 않음
+// (원장 미전진 — 확정 못 한 날에는 매수 주문이 남지 않음). 거래일 순서는 tradingDays(DayInput.TradingDays 와 같은 목록)에서 옴.
+func Run(root string, m Market, day, stage string, tradingDays []string, sup Supplier) error {
+	if _, ok := markets[m]; !ok {
+		return fmt.Errorf("a233: unknown market %q", m)
+	}
+	if stage != StageFills && stage != stageSignals {
+		return fmt.Errorf("a233: unknown stage %q", stage)
+	}
+	if err := earnCheckDays(tradingDays); err != nil {
+		return err
+	}
+	if !slices.Contains(tradingDays, day) {
+		return fmt.Errorf("a233: %s %s is not in the trading-day list", m, day)
+	}
+	refs, err := marketStages(root, m)
+	if err != nil {
+		return err
+	}
+	var seq []stageRef
+	for _, d := range tradingDays {
+		seq = append(seq, stageRef{day: d, stage: StageFills}, stageRef{day: d, stage: stageSignals})
+	}
+	pos := func(day, stage string) int {
+		return slices.IndexFunc(seq, func(r stageRef) bool { return r.day == day && r.stage == stage })
+	}
+	tgt := pos(day, stage)
+	last, start := -1, tgt
+	if len(refs) > 0 {
+		lr := refs[len(refs)-1]
+		if last = pos(lr.day, lr.stage); last < 0 {
+			return fmt.Errorf("a233: %s last written day %s is not in the trading-day list", m, lr.day)
+		}
+		start = last + 1
+	}
+	switch {
+	case tgt <= last:
+		return fmt.Errorf("%w: %s %s %s (last written %s)", errStageExists, m, day, stage, refs[len(refs)-1].name())
+	case stage == stageSignals && last != tgt-1:
+		return fmt.Errorf("a233: %s %s signals needs that day's fills written just before", m, day)
+	}
+	todo := seq[start : tgt+1]
+	missing := map[string]bool{}
+	for _, r := range todo {
+		if r.day != day {
+			missing[r.day] = true
+		}
+	}
+	if len(missing) > maxFillDays {
+		return fmt.Errorf("a233: %s has %d missing trading days before %s (max %d) — not filling", m, len(missing), day, maxFillDays)
+	}
+	prev := NewLedger()
+	if len(refs) > 0 {
+		if prev, err = readLedger(refs[len(refs)-1]); err != nil {
+			return err
+		}
+	}
+	for _, r := range todo {
+		in, err := sup(r.day, r.stage)
+		if err != nil {
+			return fmt.Errorf("a233: %s %s %s input: %w", m, r.day, r.stage, err)
+		}
+		raw, err := encodeJSON(in)
+		if err != nil {
+			return err
+		}
+		files, next, err := computeStage(prev, m, r.day, r.stage, raw)
+		if err != nil {
+			return err
+		}
+		if err := writeStage(root, m, r.day, r.stage, files); err != nil {
+			return err
+		}
+		prev = next
+	}
+	return nil
+}
