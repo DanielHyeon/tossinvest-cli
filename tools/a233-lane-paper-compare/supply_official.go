@@ -40,17 +40,19 @@ var supplyIndex = map[Market]struct {
 // 다시 돌리면 받을 수 있는 실패(호출 상한 · 429 · 5xx · 전송 오류)는 필드를 nil 로 두지 말고 오류로 돌려줌 — nil 은 한 번만 쓰는 단계에
 // input_missing 으로 굳음(design D12 「상한 · 일시 실패는 그 단계를 쓰지 않음」).
 // Lanes 는 레인 A · B 공시 조립을 끼웠는지임 — run 은 그 시장에 필요한 레인(KR: A · B, US: A)이 다 끼워지기 전에는 거부함(design D12).
+// ds 는 run 이 연 공시 세션(클라이언트 + 문서 캐시)임 — 공급자를 직접 부르는 시험에서는 nil. 조립기는 받은 문서의 출처 기록을 in.Sources 에 더함.
 type disclosureAssembler interface {
-	Assemble(ctx context.Context, in *StageInput) error
+	Assemble(ctx context.Context, ds *discSession, in *StageInput) error
 	Lanes() (laneA, laneB bool)
 }
 
-// disclosureMissing 은 W1 기본 구현임: 아무것도 채우지 않음 — 공시 포인터 필드가 nil 이라 모든 후보가 input_missing 보류, 매수 0(design D12).
+// disclosureMissing 은 W1 기본 구현임: 아무것도 채우지 않음 — 공시 포인터 필드가 nil 이라 가격 통과 후보는 input_missing 보류
+// (가격 탈락 후보는 그 가격 사유 — laneACheck 순서, 사람 결정 2026-12-07), 매수 0(design D12).
 // 두 레인 다 미배선이라 run 은 이 구현으로 돌지 않음(시험만 공급자를 직접 부름).
 type disclosureMissing struct{}
 
-func (disclosureMissing) Assemble(context.Context, *StageInput) error { return nil }
-func (disclosureMissing) Lanes() (bool, bool)                         { return false, false }
+func (disclosureMissing) Assemble(context.Context, *discSession, *StageInput) error { return nil }
+func (disclosureMissing) Lanes() (bool, bool)                                       { return false, false }
 
 // officialSupplier 는 run 한 번(시장 하나)의 공급자임. 지수 일봉과 D 달력은 시작할 때 한 번 받고 단계마다 날짜로 자름.
 type officialSupplier struct {
@@ -61,6 +63,7 @@ type officialSupplier struct {
 	root     string
 	day      string // 실행 날짜 D — 시각 하한은 이 날 단계에만 걸림(지난 날 메우기는 이미 닫힌 날)
 	disc     disclosureAssembler
+	ds       *discSession                  // 공시 세션(run 이 엶, 시험은 nil)
 	days     []string                      // 거래일 목록(오름차순, D 포함) — Run 에 그대로 넘김
 	index    []DailyBar                    // 지수 일봉(D 이하)
 	sessions map[string]officialSessionDay // 받은 정규장 창(ok 인 날만)
@@ -261,7 +264,8 @@ func (s *officialSupplier) supply(prev Ledger, day, stage string) (StageInput, e
 	if r := s.a.Transient(); r != "" {
 		return StageInput{}, fmt.Errorf("a233: official API transient failure (%s) — stage not written, rerun later", r)
 	}
-	in.Sources = append(slices.Clone(s.shared), s.rec.take()...)
+	// 공시 조립기가 더한 출처 기록(in.Sources)은 공식 API 기록 뒤에 둠 — 덮어쓰면 캐시 문서의 근거가 inputs.json 에서 빠짐.
+	in.Sources = slices.Concat(s.shared, s.rec.take(), in.Sources)
 	return in, nil
 }
 
@@ -318,7 +322,11 @@ func (s *officialSupplier) signals(in *StageInput, day string, held []string) er
 			in.Day.CandidatesB = append(in.Day.CandidatesB, CandidateB{Symbol: mb.Symbol, MarketCap: s.marketCap(in.Day.Daily[mb.Symbol], day, mb.SharesOutstanding)})
 		}
 	}
-	return s.disc.Assemble(s.ctx, in)
+	// 공식 API 가 이미 이 단계를 못 쓰게 됐으면(인증 실패 · 일시 실패) 공시를 부르지 않음 — supply 가 그 사유로 단계를 버리므로 공시 호출만 씀.
+	if s.a.AuthStopped() || s.a.Transient() != "" {
+		return nil
+	}
+	return s.disc.Assemble(s.ctx, s.ds, in)
 }
 
 // marketCap 은 D 일 종가 × 발행주식수임. D 봉이 없거나 값이 깨졌으면 nil(결측 → 그 후보 보류, 0 으로 채우지 않음).

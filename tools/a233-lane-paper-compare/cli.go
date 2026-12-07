@@ -27,7 +27,8 @@ func cli(args []string, stdout, stderr io.Writer) int {
 	usage := func(msg string) int {
 		fmt.Fprintln(stderr, "a233-lane-paper-compare:", msg)
 		fmt.Fprintln(stderr, "사용법: verify [--state DIR] | report --as-of YYYY-MM-DD [--state DIR] |")
-		fmt.Fprintln(stderr, "        run --market KR|US --date YYYY-MM-DD --config-dir DIR --max-calls N [--stage fills|signals(KR 만)] [--state DIR]")
+		fmt.Fprintln(stderr, "        run --market KR|US --date YYYY-MM-DD --config-dir DIR --max-calls N --disclosure-cache DIR")
+		fmt.Fprintln(stderr, "            (KR: --max-dart-calls N --stage fills|signals · US: --max-edgar-calls N) [--state DIR]")
 		return 2
 	}
 	if len(args) == 0 {
@@ -35,7 +36,7 @@ func cli(args []string, stdout, stderr io.Writer) int {
 	}
 	// 명령마다 받는 인자만 받음 — 빈 값 · 두 번 준 인자 · 그 명령에 없는 인자는 사용법 오류(빈 --state 가 실제 상태 루트로 떨어지지 않게).
 	allowed := map[string][]string{"verify": {"--state"}, "report": {"--state", "--as-of"},
-		"run": {"--state", "--market", "--date", "--stage", "--config-dir", "--max-calls"}}[args[0]]
+		"run": {"--state", "--market", "--date", "--stage", "--config-dir", "--max-calls", "--disclosure-cache", "--max-dart-calls", "--max-edgar-calls"}}[args[0]]
 	vals := map[string]string{}
 	for i := 1; i < len(args); i += 2 {
 		if i+1 >= len(args) {

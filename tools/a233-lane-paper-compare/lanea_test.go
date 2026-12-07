@@ -77,12 +77,14 @@ func TestLaneAPriceRules(t *testing.T) {
 	}{
 		{"PULL", "", EntryPullback, 10},
 		{"REC", "", EntryRecovery, 10},
-		{"REC1499", "no_entry_setup", "", 10},
-		{"CHASE", "near_resistance", EntryPullback, 10},
-		{"NODIP", "no_entry_setup", "", 10},
+		// 가격 탈락 후보는 공시 입력 검사 전에 멈추므로 total 이 없음(W2a 순서 — 사람 결정 2026-12-07).
+		{"REC1499", "no_entry_setup", "", -1},
+		{"CHASE", "near_resistance", EntryPullback, -1},
+		{"NODIP", "no_entry_setup", "", -1},
 		{"SHORT", "history_short", "", -1},
-		{"LOW", "total_below_8", "", 7},
-		{"NOITEM", "input_missing", "", -1},
+		// 가격을 통과한 뒤 공시 쪽에서 걸린 후보는 진입 형태가 이미 기록됨.
+		{"LOW", "total_below_8", EntryPullback, 7},
+		{"NOITEM", "input_missing", EntryPullback, -1},
 		{"GONE", "daily_missing", "", -1},
 	}
 	for _, c := range cases {

@@ -575,6 +575,7 @@ func (r *reporter) head(b *strings.Builder) {
 	r.recordedSymbols(line, "발행주식수 결측", "(시가총액 순위에서 뺌 — 0 으로 계산하지 않음)", func(in StageInput) []string { return in.SharesMissing })
 	r.recordedSymbols(line, "주식수 「대체」", "(유통주식수 없음 → 발행주식수)", func(in StageInput) []string { return in.SharesSubstituted })
 	r.universeLines(line)
+	r.laneAScoreLine(line)
 	r.notApplicableLine(line)
 	line("지수 일봉 시작일 · 200일선 첫 계산일: %s", perMarket(func(m Market) string {
 		sig := r.stages(m, stageSignals)
@@ -681,6 +682,54 @@ func (r *reporter) universeLines(line func(string, ...any)) {
 	}
 	line("후보군 %s", universeBasis)
 	line("후보군 조회 시각이 단계 날짜보다 뒤인 단계 %d건", late)
+}
+
+// laneAScoreLine 은 레인 A 공시 채점 기록(lane_a_scores)의 기간 합임(종목 · 일 건수): 평가(항목 2 · 3 · 4 · 6 · 업종 다 채움) · 결측과 사유별 건수.
+// 가격 선판정에서 떨어진 후보는 공시를 받지 않아 여기 없음(그 사유는 신호 기록의 가격 사유). 어느 시장에도 기록이 없으면 줄을 내지 않음.
+func (r *reporter) laneAScoreLine(line func(string, ...any)) {
+	parts, seen := []string{}, false
+	for _, m := range []Market{MarketKR, MarketUS} {
+		recorded, ok, miss := false, 0, map[string]int{}
+		for _, l := range r.stages(m, stageSignals) {
+			if l.in.LaneAScores == nil {
+				continue
+			}
+			recorded = true
+			for _, s := range l.in.LaneAScores {
+				if len(s.Missing) == 0 {
+					ok++
+				}
+				for _, why := range s.Missing {
+					miss[why]++
+				}
+			}
+		}
+		if !recorded {
+			parts = append(parts, string(m)+" "+reportNoRecord)
+			continue
+		}
+		seen = true
+		n := 0
+		for _, l := range r.stages(m, stageSignals) {
+			n += len(l.in.LaneAScores)
+		}
+		whys := make([]string, 0, len(miss))
+		for why := range miss {
+			whys = append(whys, why)
+		}
+		sort.Strings(whys)
+		for i, why := range whys {
+			whys[i] = fmt.Sprintf("%s %d", why, miss[why])
+		}
+		p := fmt.Sprintf("%s 평가 %d · 결측 %d", m, ok, n-ok)
+		if len(whys) > 0 {
+			p += "(" + strings.Join(whys, ", ") + ")"
+		}
+		parts = append(parts, p)
+	}
+	if seen {
+		line("레인 A 공시 채점(가격 통과 후보, 종목 · 일 건수): %s", strings.Join(parts, " · "))
+	}
 }
 
 // finRecorded 는 기간 중 재무 필터 결과가 한 번이라도 공급됐는지임(null 만이면 「기록 없음」).

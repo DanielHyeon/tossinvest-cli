@@ -1,0 +1,76 @@
+# w2a-laneacheck-order-ab — laneACheck 순서 변경(가격 검사 → 공시 입력 검사) 전후 대조
+# 측정 2026-12-07, worktree a233-lot2, 기준 커밋 8eee29015(HEAD, 편집 전).
+# 방법:
+#   before = git archive HEAD tools/a233-lane-paper-compare 의 사본 tools/a233-w2a-ab-before-480649
+#   after  = before 사본에 새 lanea.go(laneACheck 순서만 바꿈)를 덮은 사본 tools/a233-w2a-ab-after-480649 — 시험 파일은 둘 다 HEAD 그대로(기존 시험이 쓰는 후보만)
+#   두 사본에 analysis/harness/w2a_laneacheck_ab/ab_capture.go.txt 를 ab_capture.go 로 넣고 evalLaneA 판정 직후 abCapture 한 줄을 끼움
+#   A233_AB_OUT=<tsv> rtk proxy go test -count=1 . (before rc 0, after rc 1 — 실패 시험 둘은 아래)
+#   비교: python3 analysis/harness/w2a_laneacheck_ab/compare.py before.tsv after.tsv
+# 사본은 측정 뒤 삭제함.
+
+evaluations before 234 after 234; unique candidate inputs before 63 after 63; key sets equal True
+pass (매수 후보 여부) changed: 0
+reason changed: 28 (all before=input_missing and after in price reasons: True )
+  000030   input_missing -> history_short  day=34119fba6371
+  000010   input_missing -> history_short  day=34119fba6371
+  000030   input_missing -> history_short  day=5e8548394572
+  000010   input_missing -> history_short  day=5e8548394572
+  000030   input_missing -> history_short  day=46fb27a93a6d
+  000010   input_missing -> history_short  day=46fb27a93a6d
+  000030   input_missing -> history_short  day=8fe171918106
+  000010   input_missing -> history_short  day=8fe171918106
+  000030   input_missing -> history_short  day=c45790c7ec75
+  000010   input_missing -> history_short  day=c45790c7ec75
+  000030   input_missing -> no_entry_setup  day=df7b0178e0f6
+  000010   input_missing -> no_entry_setup  day=df7b0178e0f6
+  000030   input_missing -> no_entry_setup  day=31b0d56ed937
+  000010   input_missing -> no_entry_setup  day=31b0d56ed937
+  000030   input_missing -> no_entry_setup  day=eec3fa657f01
+  000010   input_missing -> no_entry_setup  day=eec3fa657f01
+  AAA      input_missing -> history_short  day=ed4cf48a9be1
+  BBB      input_missing -> history_short  day=ed4cf48a9be1
+  AAA      input_missing -> history_short  day=ea8a817170bf
+  BBB      input_missing -> history_short  day=ea8a817170bf
+  AAA      input_missing -> history_short  day=cfd46fe96b93
+  BBB      input_missing -> history_short  day=cfd46fe96b93
+  000030   input_missing -> history_short  day=5cc232da4cca
+  000010   input_missing -> history_short  day=5cc232da4cca
+  000100   input_missing -> no_entry_setup  day=59d6ba1a2cbb
+  000100   input_missing -> no_entry_setup  day=78cdcb5a34fe
+  000100   input_missing -> near_resistance  day=814a5321e916
+  000100   input_missing -> near_resistance  day=31e21c47db8b
+record-field differences (reason before, reason after, pass, fields): count
+   ('no_entry_setup', 'no_entry_setup', False, ('item7', 'total', 'unexported(mcap/sector/high52)')) 9
+   ('daily_missing', 'daily_missing', False, ('unexported(mcap/sector/high52)',)) 2
+   ('input_missing', 'near_resistance', False, ('entry',)) 2
+   ('daily_invalid', 'daily_invalid', False, ('unexported(mcap/sector/high52)',)) 1
+   ('near_resistance', 'near_resistance', False, ('item7', 'total', 'unexported(mcap/sector/high52)')) 1
+   ('history_short', 'history_short', False, ('unexported(mcap/sector/high52)',)) 1
+   ('total_below_8', 'total_below_8', False, ('entry',)) 1
+   ('input_missing', 'input_missing', False, ('entry',)) 1
+any differing field on a passing candidate: False
+
+# after 사본의 실패 시험(기대값 수정 대상):
+#   TestLaneAPriceRules — REC1499 · NODIP(no_entry_setup) · CHASE(near_resistance)의 total 10 → 없음, LOW(total_below_8)·NOITEM(input_missing)의 entry "" → "pullback". 사유 · pass 는 9행 모두 같음.
+#   TestCleanInputByteIdenticalToBefore — 원장(ledger) · 체결(trades) · 사건(events) 바이트 무변, 다른 곳은 아래 12 필드뿐(신호 기록의 가격 탈락 후보 item7 · total):
+#   $.kr.logs[1].signals[0].item7 2 -> <absent>
+#   $.kr.logs[1].signals[0].total 10 -> <absent>
+#   $.kr.logs[2].signals[0].item7 2 -> <absent>
+#   $.kr.logs[2].signals[0].total 10 -> <absent>
+#   $.kr_avg.logs[1].signals[0].item7 2 -> <absent>
+#   $.kr_avg.logs[1].signals[0].total 10 -> <absent>
+#   $.kr_avg.logs[2].signals[0].item7 2 -> <absent>
+#   $.kr_avg.logs[2].signals[0].total 10 -> <absent>
+#   $.us.logs[1].signals[0].item7 2 -> <absent>
+#   $.us.logs[1].signals[0].total 10 -> <absent>
+#   $.us.logs[2].signals[0].item7 2 -> <absent>
+#   $.us.logs[2].signals[0].total 10 -> <absent>
+#    kr ledger equal True | trades equal True | events equal True
+#    kr_avg ledger equal True | trades equal True | events equal True
+#    us ledger equal True | trades equal True | events equal True
+#    kr 1 0 reason no_entry_setup -> no_entry_setup pass False -> False
+#    kr 2 0 reason no_entry_setup -> no_entry_setup pass False -> False
+#    kr_avg 1 0 reason no_entry_setup -> no_entry_setup pass False -> False
+#    kr_avg 2 0 reason no_entry_setup -> no_entry_setup pass False -> False
+#    us 1 0 reason no_entry_setup -> no_entry_setup pass False -> False
+#    us 2 0 reason no_entry_setup -> no_entry_setup pass False -> False

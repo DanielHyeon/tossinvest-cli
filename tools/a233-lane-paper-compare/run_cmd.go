@@ -10,7 +10,10 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"os"
+	"path/filepath"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/JungHoonGhae/tossinvest-cli/internal/official"
@@ -28,9 +31,12 @@ var runDeps = struct {
 	now  func() time.Time
 	open func(configDir string, rec *sourceRecorder) (officialReader, error)
 	disc disclosureAssembler
+	// discOpen 은 공시 세션 열기임(비밀 파일 읽기 + 클라이언트 + 캐시 디렉터리). 시험은 가짜 전송 · 가짜 비밀로 바꿈.
+	discOpen func(m Market, cacheDir string, maxCalls int, now func() time.Time) (*discSession, error)
 }{
-	now:  time.Now,
-	disc: disclosureMissing{}, // W2 · W3 이 조립기를 끼우기 전까지 run 은 거부됨
+	now:      time.Now,
+	disc:     laneADisc{}, // 레인 A 조립(W2a) — Lanes 가 (false, false) 라 W2b · W3 전까지 run 은 거부됨
+	discOpen: openDiscSessionD2,
 	open: func(configDir string, rec *sourceRecorder) (officialReader, error) {
 		c, err := openRecordedOfficial(configDir, rec, http.DefaultTransport.(*http.Transport).Clone())
 		if err != nil {
@@ -46,6 +52,42 @@ func openRecordedOfficial(configDir string, rec *sourceRecorder, base http.Round
 	rec.base = base
 	opts := append([]official.Option{official.WithHTTPClient(&http.Client{Timeout: officialHTTPTimeout, Transport: rec})}, extra...)
 	return officialOpen(configDir, opts...)
+}
+
+// openDiscSessionD2 는 design D2 의 비밀 파일(~/.config/tossos-a233/opendart.key · edgar-contact)로 공시 세션을 엶.
+// 그 시장이 쓰는 비밀 하나만 읽음(KR 은 OpenDART 키, US 는 EDGAR 연락처) — 경로 인자는 두지 않음(D2 「한 파일만 읽는다」).
+func openDiscSessionD2(m Market, cacheDir string, maxCalls int, now func() time.Time) (*discSession, error) {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return nil, err
+	}
+	dir := filepath.Join(home, ".config", "tossos-a233")
+	var key, contact string
+	if m == MarketKR {
+		key, err = readOpenDARTKey(filepath.Join(dir, "opendart.key"))
+	} else {
+		contact, err = readEDGARContact(filepath.Join(dir, "edgar-contact"))
+	}
+	if err != nil {
+		return nil, err
+	}
+	return openDiscSession(m, cacheDir, maxCalls, key, contact, nil, now)
+}
+
+// discCapArg 는 시장별 공시 호출 상한 인자임(KR 실행은 OpenDART, US 실행은 EDGAR 만 부름 — design D12 추가).
+var discCapArg = map[Market]string{MarketKR: "--max-dart-calls", MarketUS: "--max-edgar-calls"}
+
+// insideDir 은 p 가 root 와 같거나 그 아래인지임(절대 경로로 바꿔 비교 — 심링크는 따라가지 않음).
+func insideDir(p, root string) (bool, error) {
+	ap, err := filepath.Abs(p)
+	if err != nil {
+		return false, err
+	}
+	ar, err := filepath.Abs(root)
+	if err != nil {
+		return false, err
+	}
+	return ap == ar || strings.HasPrefix(ap, ar+string(filepath.Separator)), nil
 }
 
 // runCommand 는 run 을 실행함. vals 는 cli 가 거른 인자(빈 값 · 중복 없음), state 는 상태 루트.
@@ -69,8 +111,27 @@ func runCommand(vals map[string]string, state string, stdout io.Writer) error {
 	if err != nil || maxCalls < 1 {
 		return usage("--max-calls 는 양의 정수(HTTP 시도 상한)")
 	}
+	// 공시 호출 상한도 실행하는 사람이 정함(design D12 추가 — 기본값 없음). 그 시장이 부르지 않는 출처의 상한은 받지 않음(헷갈리지 않게).
+	capArg := discCapArg[m]
+	for _, other := range discCapArg {
+		if other != capArg && vals[other] != "" {
+			return usage(fmt.Sprintf("%s 실행은 %s 를 받지 않음(%s 만)", m, other, capArg))
+		}
+	}
+	discMax, err := strconv.Atoi(vals[capArg])
+	if err != nil || discMax < 1 || m == MarketKR && discMax > dartDailyLimit {
+		return usage(fmt.Sprintf("%s 는 양의 정수(공시 HTTP 시도 상한, OpenDART 는 %d 이하)", capArg, dartDailyLimit))
+	}
+	cacheDir := vals["--disclosure-cache"]
+	if cacheDir == "" {
+		return usage("--disclosure-cache 필수(상태 디렉터리 밖 공시 문서 캐시)")
+	}
+	// 단계 디렉터리는 한 번만 쓰므로 캐시를 그 안에 섞지 않음(design D12 추가 「상태 디렉터리 밖 경로」).
+	if in, err := insideDir(cacheDir, state); err != nil || in {
+		return usage("--disclosure-cache 는 상태 디렉터리 밖이어야 함")
+	}
 	// 공시 조립이 그 시장에 필요한 레인(KR: A · B, US: A)을 다 끼우기 전에는 호출 · 쓰기 전에 거부함(design D12) —
-	// 공시 필드가 비면 모든 후보가 input_missing 보류라 한 달 비교가 「규칙」이 아니라 「배선 안 됨」을 재게 됨.
+	// 공시 필드가 비면 가격 통과 후보가 전부 input_missing 보류(매수 0)라 한 달 비교가 「규칙」이 아니라 「배선 안 됨」을 재게 됨.
 	if la, lb := runDeps.disc.Lanes(); !la || m == MarketKR && !lb {
 		return fmt.Errorf("a233: run refused — 공시 조립 미배선(W2 · W3): KR 은 레인 A · B, US 는 레인 A 가 필요함 (%s, 끼움 A %t · B %t)", m, la, lb)
 	}
@@ -101,6 +162,10 @@ func runCommand(vals map[string]string, state string, stdout io.Writer) error {
 	if n := len(refs); stages[0] == stageSignals && (n == 0 || refs[n-1].day != day) {
 		return fmt.Errorf("a233: %s %s signals needs that day's fills written just before", m, day)
 	}
+	ds, err := runDeps.discOpen(m, cacheDir, discMax, runDeps.now)
+	if err != nil {
+		return err
+	}
 	rec := &sourceRecorder{now: runDeps.now}
 	r, err := runDeps.open(configDir, rec)
 	if err != nil {
@@ -108,10 +173,16 @@ func runCommand(vals map[string]string, state string, stdout io.Writer) error {
 	}
 	a := newOfficialAdapter(r, maxCalls)
 	// failed 는 호출 뒤 실패에 시도 수를 붙이고, 호출 상한에 닿았으면 다음 행동을 알려 줌(결정 A — 상한 수치는 실행하는 사람이 정함).
+	// 공시 상한은 오류 사슬의 *discError(call_cap)로 가름 — 받은 문서는 캐시에 남아 다시 돌리면 이어서 받음.
 	failed := func(err error) error {
-		err = fmt.Errorf("%w (HTTP attempts %d)", err, a.Attempts())
+		var de *discError
+		discCap := errors.As(err, &de) && de.Reason == discReasonCallCap
+		err = fmt.Errorf("%w (HTTP attempts %d) (disclosure HTTP attempts %d)", err, a.Attempts(), ds.group(m).calls)
 		if a.Transient() == officialReasonCallCap {
 			err = fmt.Errorf("%w — 호출 상한 도달: --max-calls 를 올려 다시 실행", err)
+		}
+		if discCap {
+			err = fmt.Errorf("%w — 공시 호출 상한 도달: %s 를 올려 다시 실행", err, capArg)
 		}
 		return err
 	}
@@ -119,7 +190,7 @@ func runCommand(vals map[string]string, state string, stdout io.Writer) error {
 	if err != nil {
 		return failed(err)
 	}
-	sup.disc = runDeps.disc
+	sup.disc, sup.ds = runDeps.disc, ds
 	// 체결 · 신호 단계의 시각 하한은 공급자(supply)가 D 단계 입력을 줄 때 봄 — 명령 경로(KR 두 회차 · US 한 회차 · 이어 쓰기 · 메우기)와 무관한 한 자리.
 	for _, st := range stages {
 		if err := Run(state, m, day, st, sup.days, sup.supply); err != nil {
@@ -127,6 +198,7 @@ func runCommand(vals map[string]string, state string, stdout io.Writer) error {
 		}
 		fmt.Fprintf(stdout, "run: %s %s %s 씀\n", m, day, st)
 	}
+	fmt.Fprintf(stdout, "run: 공시 HTTP 시도 %d / 상한 %d\n", ds.group(m).calls, discMax)
 	fmt.Fprintf(stdout, "run: HTTP 시도 %d / 상한 %d\n", a.Attempts(), maxCalls)
 	return nil
 }

@@ -243,6 +243,8 @@ func cleanWorldsJSON(t *testing.T) string {
 
 // TestCleanInputByteIdenticalToBefore 는 (g) 결함 봉이 하나도 없는 입력에서 원장 · 기록이 변경 전 코드와 바이트 동일함을 고정함.
 // 골든은 변경 전 코드(898d93159)에서 A233_WRITE_CLEAN_GOLDEN=1 로 한 번 썼음 — 이후 다시 쓰지 않음.
+// 예외 한 번(W2a, 사람 결정 2026-12-07 laneACheck 순서 — 가격 검사를 공시 입력 검사 앞으로): 가격 탈락 후보 신호의 item7 · total 기록 12 필드만 빠져 다시 씀.
+// 원장 · 체결 · 사건은 바이트 무변(analysis/measurements/w2a-laneacheck-order-ab.txt).
 func TestCleanInputByteIdenticalToBefore(t *testing.T) {
 	got := cleanWorldsJSON(t)
 	if os.Getenv("A233_WRITE_CLEAN_GOLDEN") == "1" {

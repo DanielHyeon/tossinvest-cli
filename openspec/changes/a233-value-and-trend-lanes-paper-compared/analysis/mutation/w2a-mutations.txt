@@ -1,0 +1,26 @@
+# a233 W2a 자기 변이 기록 (2026-12-07)
+# 하네스: analysis/harness/w2a_mutation/mutate.py — 패키지를 tools/a233-w2a-mut-<pid>/ 사본에 떠서 변이 하나씩, 스위트 전체(go test -count=1 -v .) 실행.
+#   무변이 대조군이 GREEN 이 아니면 멈춤. 빌드 실패는 CAUGHT 로 세지 않음. 각 변이는 정확히 한 곳에 맞아야 함(아니면 하네스 오류로 멈춤).
+#   사본은 끝에서(오류 · 중단 포함, try/finally) 지움 · 남은 사본이 있으면 시작하지 않음(리뷰 지적 후 추가).
+#
+# 회차
+# - pass1 (w2a-mutations-pass1.txt): 21 변이 — CAUGHT 15 · SURVIVED 1(M03) · BUILD-FAIL 5(M01 · M04 · M06 · M08 · M21 — 안 쓰는 변수).
+#     주의: 이 회차 도중 disclosure_cache_test.go 를 고쳤음(M03 시험 추가) — 회차 뒤쪽 변이는 고친 시험으로 돌았을 수 있음. 판정 근거로 쓰지 않음.
+# - pass2 (w2a-mutations-pass2.txt): 빌드 실패 변이를 컴파일되게 다시 씀 + M03b 추가, 시험 고정 뒤 전체 — CAUGHT 22 / 22.
+# - pass3 (w2a-mutations-pass3.txt): gstack 리뷰 수리 뒤 가드 12 종(M22~M33) 추가 — CAUGHT 30 · SURVIVED 3(M25 · M26 · M31) · BUILD-FAIL 1(M27).
+# - pass4 (w2a-mutations-pass4.txt, 최종): 생존 처분 시험 추가 · M27 다시 씀 — CAUGHT 33 · SURVIVED 1(M26) · BUILD-FAIL 0. 34 변이.
+#
+# 생존 처분
+# - M03 (pass1): 고정 이름의 「없음」 항목을 적중으로 받음 — store 는 그렇게 쓰지 않으므로 심은 · 옛 파일에서만 닿음.
+#     → TestDiscCacheHashMismatchRefetches 에 NoData 손상 경우 · 날짜 이름 본문 경우 추가(M03 · M03b 둘 다 pass2 부터 CAUGHT). OR 절마다 그것만 거르는 픽스처.
+# - M25 (pass3): 연 핸들의 일반 파일 검사 삭제 — 쓰는 쪽 없는 FIFO 는 비차단 읽기가 바로 EOF → JSON 실패로 우연히 거절됨.
+#     → 쓰는 쪽이 열린 FIFO 경우 추가(읽기가 기다림 → 시험 시간 제한이 잡음). pass4 CAUGHT.
+# - M27 (pass3 BUILD-FAIL): 다시 써서 pass4 CAUGHT — 같은 접두어의 날짜 꼴 아닌 이름(opendart_corpcode_dother.json)이 남아야 함.
+# - M31 (pass3): US submissions 일시 실패를 결측으로 굳힘 — submissions 5xx 행이 없었음 → 추가, pass4 CAUGHT.
+# - M26 (pass4, 남김): 캐시 파일 읽기 상한(LimitReader) 삭제 — 상한을 넘는 파일은 내용이 무엇이든 JSON · 해시 검사에서 거절되거나(시험의 성긴 0 파일),
+#     정상 캐시 파일은 본문 상한 64 MiB 의 base64 + JSON < 128 MiB 라 상한에 닿지 않음. 차이는 심은 큰 파일을 메모리에 다 올리는지뿐(행동 동등).
+#     128 MiB 넘는 「해시가 맞는」 항목을 만드는 시험은 무거워 두지 않음 — 수용, 위험: 캐시 디렉터리에 쓸 수 있는 쪽이 메모리를 쓰게 할 수 있음(가드는 남아 있음).
+#
+# 조정자 지시 변이(사람 결정 2026-12-07)
+# - M19 가격 검사를 공시 검사 뒤로 되돌림 → TestLaneAPriceReasonWinsWithoutChangingTrades(조건 ①) 포함 5 시험이 잡음.
+# - M20 공시 결측 사유를 다른 사유로 · M21 항목 결측 검사 삭제 → TestLaneAPricePassDisclosureMissingIsInputMissing(조건 ②)가 잡음(M21 은 nil 역참조 panic 동반).

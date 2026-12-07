@@ -1,0 +1,47 @@
+package main
+
+// ab_capture.go 는 A/B 측정 전용 사본 계측임(저장소에 커밋하지 않음): 레인 A 후보 판정 하나마다 (입력 지문, 후보, 신호) 한 줄.
+import (
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"os"
+	"sync"
+)
+
+var abMu sync.Mutex
+
+func abHash(in DayInput) string {
+	b, _ := json.Marshal(in)
+	h := sha256.Sum256(b)
+	return fmt.Sprintf("%x", h[:12])
+}
+
+func abCapture(h string, cand CandidateA, sig CandidateSignal) {
+	p := os.Getenv("A233_AB_OUT")
+	if p == "" {
+		return
+	}
+	cj, _ := json.Marshal(cand)
+	sj, _ := json.Marshal(sig)
+	r := func(x interface{ RatString() string }) string { return x.RatString() }
+	un := fmt.Sprintf("mcap=%v sector=%q high52=%v", sig.mcap != nil && r(sig.mcap) != "", sig.sector, sig.high52 != nil)
+	if sig.mcap != nil {
+		un = fmt.Sprintf("mcap=%s sector=%q", sig.mcap.RatString(), sig.sector)
+	} else {
+		un = fmt.Sprintf("mcap=<nil> sector=%q", sig.sector)
+	}
+	if sig.high52 != nil {
+		un += " high52=" + sig.high52.RatString()
+	} else {
+		un += " high52=<nil>"
+	}
+	abMu.Lock()
+	defer abMu.Unlock()
+	f, err := os.OpenFile(p, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600)
+	if err != nil {
+		panic(err)
+	}
+	defer f.Close()
+	fmt.Fprintf(f, "%s\t%s\t%s\t%s\n", h, cj, sj, un)
+}

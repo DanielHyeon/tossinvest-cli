@@ -51,6 +51,9 @@ type StageInput struct {
 	SharesSubstituted []string       `json:"shares_substituted"` // 유통주식수 없음 → 발행주식수로 「대체」한 종목(D10 43)
 	Earnings          []EarnRecord   `json:"earnings"`           // US 실적 추정 구간 기록(추정 오류)
 	Form4             []Form4Result  `json:"form4"`              // US Form 4 클러스터 기록(판정과 무관)
+	// LaneAScores 는 레인 A 공시 조립 기록임(가격을 통과해 공시를 받은 후보만 — 채점 결과 · 결측 사유, assemble_lanea.go). 리포트만 읽음.
+	// nil(JSON null) = 기록 없음(체결 단계 · 조립기 없음), 빈 목록 = 기록됨 · 0건(가격 통과 후보 없음) — 위 다섯 기록과 같은 관례.
+	LaneAScores []LaneAScore `json:"lane_a_scores"`
 	// Universe 는 신호 단계가 쓴 후보군임(design D12 — 주 1회 갱신은 그 주 첫 단계의 이 기록을 다음 실행이 다시 읽음).
 	// 체결 단계와 공급자 없는 시험 입력에서는 nil 이고 omitempty 라 그때 inputs.json 바이트는 이 필드가 없던 때와 같음.
 	Universe *UniverseRecord `json:"universe,omitempty"`
@@ -72,6 +75,17 @@ type UniverseRecord struct {
 	Members            []UniverseMember `json:"members"`             // 순위 순(순위 값 내림차순, 같으면 종목 코드 오름차순)
 	DetailsUnconfirmed []string         `json:"details_unconfirmed"` // 상세(발행주식수) 행을 못 받음 — 확인 불가
 	PriceUnconfirmed   []string         `json:"price_unconfirmed"`   // 현재가를 못 받음 — 순위에서 뺌, 확인 불가
+}
+
+// LaneAScore 는 레인 A 후보 하나의 공시 조립 기록임(타입은 리포트가 읽는 상태 계층이라 여기 둠 — 만드는 코드는 assemble_lanea.go).
+// Missing 이 빈 목록이면 항목 2 · 3 · 4 · 6 과 업종을 다 채운 「평가」, 아니면 그 사유들(정렬)로 「결측」.
+type LaneAScore struct {
+	Symbol   string       `json:"symbol"`
+	Latest   string       `json:"latest,omitempty"` // 단계 날짜까지 접수된 최신 정기보고서(「연도 종류」)
+	Sector   *string      `json:"sector"`
+	DPSBasis string       `json:"dps_basis,omitempty"`
+	Score    *ScoreResult `json:"score"` // nil = 채점까지 못 감(법인코드 · CIK 없음, 최신 보고서 없음 등)
+	Missing  []string     `json:"missing"`
 }
 
 // UniverseMember 는 후보 하나임. SharesOutstanding 은 StockDetails 원문 그대로(양의 10진 문자열).
