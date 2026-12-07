@@ -1,0 +1,8 @@
+SOURCE sha256 0de63de9ca5406b668fb3982a16f7ef146958a9f938e68bfa38aabe6b1931477
+CONTROL (무변이) SURVIVED []
+A8 CAUGHT | 출처 순서를 Form 4 먼저로(바이트 불변 깨짐) | assemble_lanea.go | 잡은 시험: TestAssembleLaneAUSSourcesOrder
+A10 CAUGHT | 보유 판정을 후보 자리 대신 통과 자리 번호로(배관 — 가격 탈락 후보가 앞에 있을 때만 갈림) | assemble_lanea.go | 잡은 시험: TestLaneAFetchOrderHeldByCandidateSlot
+S3 CAUGHT | stdout 갱신 못 함 줄에 첫 종목만 | supply_official.go | 잡은 시험: TestRunStdoutListsEverySymbolPerStage, TestRunStdoutListsEverySymbolPerStage/limit
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 0de63de9ca5406b668fb3982a16f7ef146958a9f938e68bfa38aabe6b1931477 unchanged
+합계 CAUGHT 3

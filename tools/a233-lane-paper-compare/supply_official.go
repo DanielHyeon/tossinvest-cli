@@ -71,7 +71,7 @@ type officialSupplier struct {
 	sessions map[string]officialSessionDay // 받은 정규장 창(ok 인 날만)
 	cals     map[string]*SessionDay        // 날짜별 달력 입력(nil = 판정 불가)
 	shared   []SourceRecord                // 시작할 때 받은 응답 기록(지수 일봉 · D 달력) — 모든 단계에 실음
-	deferred []string                      // 공시 한도로 「갱신 못 함」이 된 종목(단계마다 한 줄 — run 이 stdout 에 냄, D10 72)
+	deferred []string                      // 공시 한도로 「갱신 못 함」(D10 72) · 메우기 「원문 없음」(D12 추가 4)이 된 종목 — 단계 · 사유마다 한 줄, run 이 stdout 에 냄
 }
 
 // newOfficialSupplier 는 지수 일봉과 D 달력으로 거래일 목록을 만듦. 하나라도 못 받으면 오류 — 그 시장 그날은 판정 불가이고 아무것도 쓰지 않음
@@ -361,14 +361,21 @@ func (s *officialSupplier) signals(in *StageInput, day string, held []string) er
 	if err := s.disc.Assemble(s.ctx, s.ds, in); err != nil {
 		return err
 	}
-	var late []string
+	// 메우기 원문 없음도 stdout 에 냄(design D12 추가 4) — 실행 날짜 자체가 메우기인 단계 · 캐시 없는 KR 체결 회차의 메우기가 「공시 HTTP 시도 0」 에 묻히지 않게.
+	var late, gone []string
 	for _, r := range in.LaneAScores {
 		if slices.Contains(r.Missing, disclosureGapDeferred) {
 			late = append(late, r.Symbol)
 		}
+		if slices.ContainsFunc(r.Missing, discBackfillMiss) {
+			gone = append(gone, r.Symbol)
+		}
 	}
 	if len(late) > 0 {
 		s.deferred = append(s.deferred, fmt.Sprintf("run: 공시 갱신 못 함 %d종목(%s %s): %s", len(late), s.m, day, strings.Join(late, " ")))
+	}
+	if len(gone) > 0 {
+		s.deferred = append(s.deferred, fmt.Sprintf("run: 공시 원문 없음(메우기) %d종목(%s %s): %s", len(gone), s.m, day, strings.Join(gone, " ")))
 	}
 	return nil
 }

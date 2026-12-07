@@ -1,0 +1,7 @@
+SOURCE sha256 0de63de9ca5406b668fb3982a16f7ef146958a9f938e68bfa38aabe6b1931477
+CONTROL (무변이) SURVIVED []
+D01 CAUGHT | ENOENT 도 못 읽음(일시)으로 → 메우기 원문 없음 시험 | disclosure_cache.go | 잡은 시험: TestAssembleLaneABackfillKR, TestAssembleLaneABackfillUS, TestDiscBackfillCacheReadFailureKinds, TestDiscBackfillCacheReadFailureKinds/company_bad_fetched_at, TestDiscBackfillCacheReadFailureKinds/company_directory, TestDiscBackfillCacheReadFailureKinds/company_hash_mismatch, TestDiscBackfillCacheReadFailureKinds/company_not_json, TestDiscBackfillCacheReadFailureKinds/company_other_name, TestDiscBackfillCompanyAsOf, TestDiscBackfillReadsOnlyStageDayOriginals, TestDiscCompanyFutureFetchedAtIsAbsent, TestRunKRLateSignalsIsBackfill, TestRunStdoutListsEverySymbolPerStage, TestRunStdoutListsEverySymbolPerStage/backfill, TestRunUSSkippedDayIsBackfillPerStage
+D06 CAUGHT | 읽기 상한 초과를 못 읽음으로 → over the read cap 시험 | disclosure_cache.go | 잡은 시험: TestDiscBackfillCacheReadFailureKinds, TestDiscBackfillCacheReadFailureKinds/fnltt_over_the_read_cap
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 0de63de9ca5406b668fb3982a16f7ef146958a9f938e68bfa38aabe6b1931477 unchanged
+합계 CAUGHT 2

@@ -57,6 +57,7 @@ const (
 	discReasonUnmeasured = "unmeasured_shape"     // 표본에 없는 모양 — 추측으로 해석하지 않음
 	discReasonNotJSON    = "not_json"             // 200 본문이 재시도 뒤에도 JSON 으로 읽히지 않음(사람 결정 D10 71 — 그 문서만 결측)
 	discReasonBackfill   = "backfill_no_original" // 메우기 단계에 그 단계 날짜의 저장된 원문이 없음 — 요청 안 함(사람 결정 D10 72)
+	discReasonCacheRead  = "cache_unreadable"     // 메우기 단계에 캐시 원문을 열거나 읽지 못함(없음 · 형식 아님 밖의 I/O 오류) — 일시(design D12 추가 4)
 )
 
 // discError 는 공시 출처 한 요청의 「확인 불가」 사유임. 요청 · 본문의 값은 싣지 않음(Detail 은 상태 코드 · 고정 문구뿐).
