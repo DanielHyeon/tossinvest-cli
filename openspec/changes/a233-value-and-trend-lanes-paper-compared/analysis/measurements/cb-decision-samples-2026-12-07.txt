@@ -1,0 +1,102 @@
+# a233 S2 — OpenDART 전환사채권 발행결정 표본 2회 (2026-12-07)
+
+승인: 사람 2026-12-07 열두째 답 「1」(design D10 69) — OpenDART 실호출 2회, 전환사채 발행결정 표본 전용, 하네스 상한 16 → 18.
+EDGAR · 공식 API 호출 0. 판정 편입(논리 손절 · 재무 필터 · CandidateB · FinInput) 0 — 연결은 W3 로트.
+하네스: `analysis/harness/disclosure_samples.py`(단계 dart-16~17). 원문 · meta: `analysis/measurements/disclosure-samples/dart-16~17.*`,
+요약 §10: `analysis/measurements/disclosure-samples-2026-12-07.txt`. fixture: `tools/a233-lane-paper-compare/testdata/disclosure/dart-16~17-cvbd-*.json`.
+
+## 엔드포인트(호출 전 문서 확인 — 키 없이 읽는 공개 개발가이드, 호출 0)
+
+- 출처: https://opendart.fss.or.kr/guide/main.do?apiGrpCd=DS005 (주요사항보고서 주요정보 목록 16번 「전환사채권 발행결정」, apiId 2020033)
+  → https://opendart.fss.or.kr/guide/detail.do?apiGrpCd=DS005&apiId=2020033
+- 경로: GET `https://opendart.fss.or.kr/api/cvbdIsDecsn.json`(xml 도 있음)
+- 필수 인자: `crtfc_key` · `corp_code`(8자리) · `bgn_de` · `end_de`(YYYYMMDD, 가이드 「최초접수일」 기준). 기간 길이 제한은 가이드에 적혀 있지 않음.
+- 응답 필드(가이드 순서): status · message · list[rcept_no · corp_cls · corp_code · corp_name · bd_tm · bd_knd · bd_fta(라벨 「사채의 권면(전자등록)총액 (원)」) ·
+  atcsc_rmislmt · ovis_fta · ovis_fta_crn · ovis_ster · ovis_isar · ovis_mktnm · fdpp_fclt · fdpp_bsninh · fdpp_op · fdpp_dtrp · fdpp_ocsa · fdpp_etc ·
+  bd_intr_ex · bd_intr_sf · bd_mtd · bdis_mthn · cv_rt · cv_prc · cvisstk_knd · cvisstk_cnt · cvisstk_tisstk_vs · cvrqpd_bgd · cvrqpd_edd ·
+  act_mktprcfl_cvprc_lwtrsprc · act_mktprcfl_cvprc_lwtrsprc_bs · rmislmt_lt70p · abmg · sbd · pymd · rpmcmp · grint · bddd(「이사회결의일(결정일)」) ·
+  od_a_at_t · od_a_at_b · adt_a_atn · rs_sm_atn · ex_sm_r · ovis_ltdtl · ftc_stt_atn]. 접수일 필드는 가이드 · 응답 둘 다 없음.
+- status 표(가이드): 000 · 010 · 011 · 012 · 013 · 014 · 020 · 021 · 100 · 101 · 800 · 900 · 901
+
+## 대상 고르기(새 호출 0)
+
+- (a) 엘앤에프 066970(KOSPI) — dart-08 목록(2026-11-23~12-07, 1쪽)에 원 공시 `주요사항보고서(전환사채권발행결정)` 20261201000440(rcept_dt 20261202, rm 「정」)과
+  `[기재정정]` 20261202000450(rcept_dt 20261203) 둘이 있음 → 한 응답에 여러 건 · 정정 공시 모양 · 목록 접수번호와 맞추는 키를 보려고 고름.
+- (b) 삼성전자 005930 — 발행 없음 모양을 보려고 고름.
+- 기간: 둘 다 20251207~20261207(「최근 12개월」 실제 쓰임과 같은 길이).
+- corp_code 는 하네스가 캐시한 dart-01 corpCode 원문(sha256 이 meta 와 일치)에서 유도: 066970 → 00398701, 005930 → 00126380.
+
+## 호출(잰 시각 = 하네스 meta `received_utc`, 실행 창 2026-12-07 16:38:03 ~ 16:38:05 KST)
+
+순서: `--self-test`(65/65, 네트워크 0) → `--dry-run`(예정 dart-16~17 둘, opendart 누계 16 · 예정 2 · 상한 18 · 남는 상한 0, edgar 예정 0) → 실호출 → `--self-check`.
+
+| id | 대상 | 매개변수(키 없음) | HTTP | status/message | 행 수 | 본문 B | sha256[:16] | ms | 받은 시각(UTC) |
+|---|---|---|---|---|---|---|---|---|---|
+| dart-16 | 엘앤에프 | corp_code 00398701 · bgn_de 20251207 · end_de 20261207 | 200 | 000 / 정상 | 5 | 9357 | d443a786935354bd | 84 | 2026-12-07T07:38:04.046579Z |
+| dart-17 | 삼성전자 | corp_code 00126380 · bgn_de 20251207 · end_de 20261207 | 200 | 013 / 조회된 데이타가 없습니다. | — | 65 | 5b9f448765008cd3 | 51 | 2026-12-07T07:38:05.331908Z |
+
+- 누계 파일 뒤: `{"data.sec.gov": 12, "opendart.fss.or.kr": 18, "www.sec.gov": 3}` — OpenDART 18/18, 남은 상한 0. 멈춤 없음. 재시도 0. 셋째 요청 없음.
+- 응답 헤더 이름(둘 다 같음): Cache-Control ×2 · Connection · Set-Cookie(값은 기록 안 함) · Pragma · Expires · Date · Content-Type — 한도 수치 헤더 없음.
+- `--self-check`(산출물 · 캐시 · 요약 · 하네스 · dry-run/실호출 로그 137 파일): opendart_key 0건 · opendart_key_line 0건 · edgar_contact 0건.
+- `--cache-only` 재생성 요약 sha256[:16] a287945a186aabb2 = 실호출 직후 요약(바이트 같음).
+
+## 응답 모양(원문에서 읽은 것만)
+
+- dart-16 최상위 키: status, message, list. dart-17(013) 최상위 키: status, message 뿐(list 키 없음).
+- dart-16 행 필드(등장 순서 합집합, 5행 모두 같은 46 키): rcept_no, corp_cls, corp_code, corp_name, bddd, od_a_at_t, od_a_at_b, adt_a_atn, fdpp_fclt, fdpp_bsninh,
+  fdpp_op, fdpp_dtrp, fdpp_ocsa, fdpp_etc, ftc_stt_atn, bd_tm, bd_knd, bd_fta, atcsc_rmislmt, ovis_fta, ovis_fta_crn, ovis_ster, ovis_isar, ovis_mktnm,
+  bd_intr_ex, bd_intr_sf, bd_mtd, bdis_mthn, cv_rt, cv_prc, cvisstk_knd, cvisstk_cnt, cvisstk_tisstk_vs, cvrqpd_bgd, cvrqpd_edd,
+  act_mktprcfl_cvprc_lwtrsprc, act_mktprcfl_cvprc_lwtrsprc_bs, rmislmt_lt70p, abmg, sbd, pymd, rpmcmp, grint, rs_sm_atn, ex_sm_r, ovis_ltdtl.
+  응답 키 순서는 가이드 표 순서와 다름(bddd 가 앞쪽). 값은 모두 JSON 문자열.
+- 행 순서(응답 그대로): 접수번호 날짜순 아님 — 20261202000450 · 20261126000724 · 20261126000731 · 20261119000274 · 20261126000706.
+
+| rcept_no | bddd(원문) | bd_tm | bd_knd | bd_fta(원문) | ovis_fta | ovis_fta_crn | ovis_ster |
+|---|---|---|---|---|---|---|---|
+| 20261202000450 | 2026년 12월 01일 | 13 | 기명식 무보증 해외전환사채 | 266,740,000,000 | 200,000,000 | USD | 1,334 |
+| 20261126000724 | 2026년 11월 26일 | 11 | 무기명식 무이권부 무보증 사모 전환사채 | 16,000,000,000 | - | - | - |
+| 20261126000731 | 2026년 11월 26일 | 12 | 무기명식 무이권부 무보증 사모 전환사채 | 4,000,000,000 | - | - | - |
+| 20261119000274 | 2026년 11월 19일 | 9 | 무기명식 무이권부 무보증 사모 전환사채 | 121,200,000,000 | - | - | - |
+| 20261126000706 | 2026년 11월 19일 | 10 | 무기명식 무이권부 무보증 사모 전환사채 | 30,300,000,000 | - | - | - |
+
+### 규모 필드 원문 모양 전부
+
+- `bd_fta`: 5건 전부 세 자리 쉼표로 묶은 양의 정수 문자열(`266,740,000,000` · `16,000,000,000` · `4,000,000,000` · `121,200,000,000` · `30,300,000,000`).
+  단위 글자 · 통화 글자 · 소수점 · 부호 · 「-」 · 빈 값: 이 표본에 없음. 단위는 가이드 라벨 「(원)」.
+- 해외전환사채(13회차)도 `bd_fta` 는 원화 크기 값: 266,740,000,000 ÷ 200,000,000 = 1,333.7 — `ovis_ster` 원문 「1,334」 × 200,000,000 = 266,800,000,000 과 다름
+  (응답의 기준환율 원문은 반올림된 값 — 우리가 환산하면 공시 값과 어긋남).
+- `ovis_fta` · `ovis_fta_crn` · `ovis_ster`: 국내 발행 4건은 셋 다 「-」, 해외 1건은 `200,000,000` · `USD` · `1,334`.
+- `atcsc_rmislmt`(정관상 잔여 발행한도) 세 자리 쉼표 정수, `fdpp_*` 는 한 항목만 금액 · 나머지 「-」(5건 모두 합계 = bd_fta).
+- 그 밖 표기: `bd_intr_ex` · `bd_intr_sf` 「0.0」 · 「3.0」 · 「4.875」, `cvisstk_tisstk_vs` 「7.57」 · 「0.54」, `od_a_at_b` 「0」 · 「-」, 날짜 필드(bddd · bd_mtd · sbd · pymd · cvrqpd_*)는
+  「YYYY년 MM월 DD일」 한글 표기.
+- 접수번호 날짜와 결정일이 다른 행 있음: 20261126000706 의 bddd 「2026년 11월 19일」(정정본인지는 응답에 표지가 없어 확인 불가).
+
+### 목록(list.json)과 맞추는 키
+
+- 같은 `rcept_no`. dart-08 목록의 엘앤에프 두 줄 중 `[기재정정]` 20261202000450 은 발행결정 응답 첫 행과 같은 접수번호이고,
+  원 공시 20261201000440 은 발행결정 응답에 **없음** — 정정된 결정은 정정본 접수번호 한 행으로만 옴.
+- 그래서 목록의 접수번호마다 규모를 찾으면 원 공시 쪽은 못 찾음. 목록 · 응답 모두에 있는 다른 결속 후보는 회차 `bd_tm`(응답에만 있음)뿐이라
+  목록만으로는 원 공시와 정정본을 같은 건으로 묶을 수 없음(시험 `TestDartCBFilingIDMatchesListAmendmentOnly` 가 이 사실을 고정).
+- 엘앤에프 11-19 · 11-26 네 건은 dart-08(1쪽 100행)에 없음 — 그 목록은 최근 100행만 받은 것이라 범위 밖(발행결정 응답 쪽이 더 많음).
+
+## 파서 손 변이(2026-12-07, `tools/a233-lane-paper-compare/opendart_cb.go` 제자리 — 원본 바이트 보관 후 변이마다 되씀, 대상 `go test -count=1 -run TestDartCB ./tools/a233-lane-paper-compare/`)
+
+무변이 대조군 전후 GREEN, 끝난 뒤 원본 sha256[:16] 44bd99ff599d1c94 일치. BUILD-FAIL 은 CAUGHT 로 세지 않음.
+
+| 변이 | 결과 | 실패한 시험 |
+|---|---|---|
+| m1 권면총액 모양 검사 제거 | CAUGHT | TestDartCBFaceValueBoundaries |
+| m2 해외 통화만 → foreign_only 갈래 제거 | CAUGHT | TestDartCBFaceValueBoundaries |
+| m3 행 회사 일치 검사 제거 | CAUGHT | TestDartCBDecisionsClient, TestDartCBRowsMustMatchRequest |
+| m4 접수번호 모양 검사 제거 | CAUGHT | TestDartCBRowsMustMatchRequest |
+| m5 자기자본 0 이하 검사 제거 | CAUGHT | TestDartCBFaceToEquity |
+| m6 자기자본 결측 검사 제거 | CAUGHT | TestDartCBFaceToEquity |
+| m7 권면총액 미상 검사 제거(비율 계산) | CAUGHT | TestDartCBFaceValueBoundaries |
+| m8 시작 > 끝 사전 거절 제거 | CAUGHT | TestDartCBDecisionsClient |
+| m9 날짜 모양 사전 거절 제거(`time` 미사용으로 컴파일 실패) | BUILD-FAIL | - |
+| m9b 날짜 모양 사전 거절 제거(`time` 은 남김) | CAUGHT | TestDartCBDecisionsClient |
+| m10 질의에서 end_de 뺌 | CAUGHT | TestDartCBDecisionsClient |
+| m11 권면총액 원문 보존 안 함 | CAUGHT | TestDartCBFaceValueBoundaries |
+| m12 앞자리 0 허용 | CAUGHT | TestDartCBFaceValueBoundaries |
+| m13 해석 오류를 schema 로 안 감쌈 | CAUGHT | TestDartCBDecisionsClient |
+| m14 「-」 를 미상 갈래에서 뺌 | CAUGHT | TestDartCBFaceValueBoundaries |
+| m15 회사 코드 모양 사전 거절 제거 | CAUGHT | TestDartCBDecisionsClient |

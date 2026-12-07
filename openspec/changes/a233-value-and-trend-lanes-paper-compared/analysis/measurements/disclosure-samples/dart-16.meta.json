@@ -1,0 +1,60 @@
+{
+ "body_bytes": 9357,
+ "body_sha256": "d443a786935354bdd7bd59fe19df6daed4ac6f48cbf4325471daf7691e4acd93",
+ "content_encoding": null,
+ "dart_message": "정상",
+ "dart_status": "000",
+ "elapsed_ms": 84,
+ "endpoint": "cvbdIsDecsn.json",
+ "error_kind": null,
+ "group": "opendart",
+ "headers": [
+  [
+   "Cache-Control",
+   "no-cache"
+  ],
+  [
+   "Cache-Control",
+   "no-store"
+  ],
+  [
+   "Connection",
+   "close"
+  ],
+  [
+   "Set-Cookie",
+   "WMONID=<값 생략>"
+  ],
+  [
+   "Pragma",
+   "no-cache"
+  ],
+  [
+   "Expires",
+   "Thu, 01 Jan 1970 00:00:00 GMT"
+  ],
+  [
+   "Date",
+   "Mon, 07 Dec 2026 07:38:04 GMT"
+  ],
+  [
+   "Content-Type",
+   "application/json;charset=UTF-8"
+  ]
+ ],
+ "host": "opendart.fss.or.kr",
+ "http_status": 200,
+ "id": "dart-16",
+ "params": {
+  "bgn_de": "20251207",
+  "corp_code": "00398701",
+  "end_de": "20261207"
+ },
+ "path": "/api/cvbdIsDecsn.json",
+ "received_utc": "2026-12-07T07:38:04.046579Z",
+ "stored": {
+  "file": "dart-16.body.gz",
+  "form": "raw-gz"
+ },
+ "wire_bytes": 9357
+}

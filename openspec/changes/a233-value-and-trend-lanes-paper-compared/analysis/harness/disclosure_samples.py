@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""a233 공시 원문 표본 하네스 — OpenDART 8회(+1분기 · 반기 4회 · +감사의견 3회) · EDGAR 6회(+frames 9회)(사람 승인 2026-12-07)만 받음.
+"""a233 공시 원문 표본 하네스 — OpenDART 8회(+1분기 · 반기 4회 · +감사의견 3회 · +CB 발행결정 2회) · EDGAR 6회(+frames 9회)(사람 승인 2026-12-07)만 받음.
 
 읽기 전용 GET 만 씀. 파서가 아니라 다음 로트의 fixture 원문을 남기는 도구임.
 표준 라이브러리만 사용. 실행은 `python3 -I` 권장(받은 원문 옆 모듈 로드 차단).
@@ -45,9 +45,10 @@ CONTACT_FILE = Path.home() / ".config" / "tossos-a233" / "edgar-contact"
 # OpenDART 9 = 형식 오류로 실패한 1회(dart-00) + 표본 8회 — Manager 해석(사람 승인 「약 8회 … 줄이지 마세요」)
 # +4 = 사람 승인 2026-12-07 다섯째 답 1번 『OpenDART 1분기·반기 표본 4회까지 승인』(design D10 41) — dart-09~12
 # +3 = 사람 승인 2026-12-07 열한째 답 「3-2」 『3콜은 쌉니다』(design D10 67) — 감사의견 표본 전용 dart-13~15, 상한 13 → 16
+# +2 = 사람 승인 2026-12-07 열두째 답 「1」(design D10 69) — 전환사채권 발행결정 표본 전용 dart-16~17, 상한 16 → 18
 # EDGAR 6 = 표본 6회(edgar-01~06, 사람 승인 2026-12-07)
 # +9 = 사람 승인 2026-12-07 여섯째 답 『2번 승인』 — EDGAR frames API 9회(design D10 48) — edgar-07~15
-CAPS = {"opendart": 16, "edgar": 15}
+CAPS = {"opendart": 18, "edgar": 15}
 HOST_GROUP = {"opendart.fss.or.kr": "opendart", "www.sec.gov": "edgar", "data.sec.gov": "edgar"}
 GAP_S = 1.2  # 요청 사이 최소 간격(지시 1초 이상)
 GZ_LIMIT = 1 << 20  # gz 1 MiB 넘으면 커밋 대상에는 발췌만 둠
@@ -154,13 +155,13 @@ def jload(body):
 
 
 def corp_codes(body):
-    """corpCode.xml zip → {stock_code: corp_code}(대상 세 종목만 — 009410 은 감사의견 표본 dart-14 용)."""
+    """corpCode.xml zip → {stock_code: corp_code}(대상 종목만 — 009410 은 감사의견 dart-14, 066970 은 CB 발행결정 dart-16 용)."""
     zf = zipfile.ZipFile(io.BytesIO(body))
     root = ET.fromstring(zf.read(zf.namelist()[0]))
     out = {}
     for el in root.iter("list"):
         sc = (el.findtext("stock_code") or "").strip()
-        if sc in ("005930", "105560", "009410"):
+        if sc in ("005930", "105560", "009410", "066970"):
             out[sc] = (el.findtext("corp_code") or "").strip()
     return out
 
@@ -231,6 +232,11 @@ FRAMES_PATH = "/api/xbrl/frames/"
 AUDIT_EP = "accnutAdtorNmNdAdtOpinion.json"
 AUDIT_STEPS = (("dart-13", "삼성전자 2025 사업보고서(11011)"), ("dart-14", "태영건설 2023 사업보고서(11011)"),
                ("dart-15", "삼성전자 2026 반기보고서(11012)"))
+# 전환사채권 발행결정(주요사항보고서 주요정보 DS005, 개발가이드 apiId 2020033 — 필수 인자 corp_code · bgn_de · end_de, 「최초접수일」 기준)
+# 표본 2회(design D10 69): 엘앤에프 066970(dart-08 목록에 원 공시 · 기재정정 둘) · 삼성전자(발행 없음 모양) × 같은 12개월 구간
+CB_EP = "cvbdIsDecsn.json"
+CB_BGN, CB_END = "20251207", "20261207"
+CB_STEPS = (("dart-16", "엘앤에프 066970 전환사채권 발행결정"), ("dart-17", "삼성전자 005930 전환사채권 발행결정"))
 FRAMES = [("edgar-07", "Assets", "USD", "CY2025Q4I"),
           ("edgar-08", "StockholdersEquity", "USD", "CY2025Q4I"),
           ("edgar-09", "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest", "USD", "CY2025Q4I"),
@@ -304,6 +310,8 @@ STEPS = [
          _dart(AUDIT_EP, _p("009410", bsns_year="2023", reprt_code="11011"))),
     Step("dart-15", "opendart", "accnutAdtorNmNdAdtOpinion.json",
          _dart(AUDIT_EP, _p("005930", bsns_year="2026", reprt_code="11012"))),
+    Step("dart-16", "opendart", CB_EP, _dart(CB_EP, _p("066970", bgn_de=CB_BGN, end_de=CB_END))),
+    Step("dart-17", "opendart", CB_EP, _dart(CB_EP, _p("005930", bgn_de=CB_BGN, end_de=CB_END))),
     Step("edgar-01", "edgar", "files/company_tickers.json",
          lambda c, d: ("https://www.sec.gov/files/company_tickers.json", {}), _derive_cik),
     Step("edgar-02", "edgar", "submissions(AAPL)",
@@ -543,9 +551,10 @@ def summarize(results, ctx, halted, rules):
     att = load_attempts()
     w("# a233 공시 원문 표본 — OpenDART · EDGAR (2026-12-07)")
     w("")
-    w("상한: OpenDART 16 · EDGAR 15. 사람 승인 약 8회 — 형식 오류로 실패한 1회 + 표본 8회 = 9회, Manager 해석 · 사용자에게 보고됨.")
+    w("상한: OpenDART 18 · EDGAR 15. 사람 승인 약 8회 — 형식 오류로 실패한 1회 + 표본 8회 = 9회, Manager 해석 · 사용자에게 보고됨.")
     w("OpenDART +4 = 사람 승인 2026-12-07 다섯째 답 1번 『OpenDART 1분기·반기 표본 4회까지 승인』(design D10 41) — dart-09~12.")
     w("OpenDART +3 = 사람 승인 2026-12-07 열한째 답 「3-2」 『3콜은 쌉니다』(design D10 67) — 감사의견 표본 전용 dart-13~15.")
+    w("OpenDART +2 = 사람 승인 2026-12-07 열두째 답 「1」(design D10 69) — 전환사채권 발행결정 표본 전용 dart-16~17.")
     w("EDGAR 6 = 표본 6회(edgar-01~06). +9 = 사람 승인 2026-12-07 여섯째 답 『2번 승인』 — EDGAR frames API 9회(design D10 48) — edgar-07~15.")
     w("")
     w("생성: `analysis/harness/disclosure_samples.py` — `--cache-only` 로 다시 만들면 이 파일과 바이트가 같아야 함.")
@@ -631,7 +640,22 @@ def summarize(results, ctx, halted, rules):
     w("## 9. 회계감사인의 명칭 및 감사의견(accnutAdtorNmNdAdtOpinion)")
     w("")
     audit_shapes(by, w)
+    w("")
+    w(f"## 10. 전환사채권 발행결정(cvbdIsDecsn) {CB_BGN}~{CB_END}")
+    w("")
+    cb_shapes(by, w)
     return "\n".join(L) + "\n"
+
+
+def cb_shapes(by, w):
+    """CB 발행결정 표본: 행마다 원문 값 그대로(corp_cls · corp_code · corp_name 만 뺌) — 판단 문장 없음."""
+    for sid, title in CB_STEPS:
+        d, items = dart_head(by, sid, w, title)
+        if d and d.get("status") == "013":
+            w("- 데이터 없음(status 013 — 오류 아님, 다른 대상으로 다시 부르지 않음)")
+        for it in items or []:
+            w("  - " + json.dumps({k: v for k, v in it.items() if k not in ("corp_cls", "corp_code", "corp_name")}, ensure_ascii=False))
+        w("")
 
 
 def audit_shapes(by, w):
@@ -1262,25 +1286,25 @@ def self_test():
         # 5) 상한: 누계가 상한이면 보내기 전에 거부
         for q in raw_dir().glob("*"):
             q.unlink()
-        check("OpenDART 상한 16(9 + 1분기 · 반기 4 + 감사의견 3)", CAPS["opendart"] == 16)
+        check("OpenDART 상한 18(9 + 1분기 · 반기 4 + 감사의견 3 + CB 발행결정 2)", CAPS["opendart"] == 18)
         check("EDGAR 상한 15(6 + frames 9)", CAPS["edgar"] == 15)
-        attempts_path().write_text(json.dumps({"opendart.fss.or.kr": 16, "data.sec.gov": 12, "www.sec.gov": 3}))
+        attempts_path().write_text(json.dumps({"opendart.fss.or.kr": 18, "data.sec.gov": 12, "www.sec.gov": 3}))
         res, ctx, halted, _ = run("live", send=boom, sleep=lambda s: None, secrets=sec_)
-        check("상한 도달(OpenDART 누계 16 · EDGAR 누계 15) — 전 단계 거부, 호출 0",
+        check("상한 도달(OpenDART 누계 18 · EDGAR 누계 15) — 전 단계 거부, 호출 0",
               all("상한" in n for st, r, _, n in res if r is None and not st.preserved) and not halted
-              and sum(load_attempts().values()) == 31)
-        attempts_path().write_text(json.dumps({"opendart.fss.or.kr": 16, "data.sec.gov": 11, "www.sec.gov": 3}))
+              and sum(load_attempts().values()) == 33)
+        attempts_path().write_text(json.dumps({"opendart.fss.or.kr": 18, "data.sec.gov": 11, "www.sec.gov": 3}))
         calls.clear()
         res, ctx, halted, _ = run("live", send=fake(body=b"{}"), sleep=lambda s: None, secrets=sec_)
         check("EDGAR 누계 14 → EDGAR 1회만 더 보냄(상한 15)", len(calls) == 1 and "sec.gov" in calls[0]
               and group_count(load_attempts(), "edgar") == 15)
         for q in raw_dir().glob("*"):
             q.unlink()
-        attempts_path().write_text(json.dumps({"opendart.fss.or.kr": 15}))
+        attempts_path().write_text(json.dumps({"opendart.fss.or.kr": 17}))
         calls.clear()
         res, ctx, halted, _ = run("live", send=fake(body=b'{"status":"013","message":"none"}'), sleep=lambda s: None, secrets=sec_)
-        check("누계 15 → OpenDART 1회만 더 보냄(상한 16)", len([c for c in calls if "opendart" in c]) == 1
-              and group_count(load_attempts(), "opendart") == 16)
+        check("누계 17 → OpenDART 1회만 더 보냄(상한 18)", len([c for c in calls if "opendart" in c]) == 1
+              and group_count(load_attempts(), "opendart") == 18)
 
         # 6) 예외 문구에 URL(키) 이 있어도 기록에는 종류만, 연결 결함은 그 그룹만 멈춤
         for q in raw_dir().glob("*"):
@@ -1337,7 +1361,8 @@ def self_test():
         with zipfile.ZipFile(zb2, "w") as z:
             z.writestr("CORPCODE.xml", "<result><list><corp_code>00126380</corp_code><stock_code>005930</stock_code></list>"
                        "<list><corp_code>00688996</corp_code><stock_code>105560</stock_code></list>"
-                       "<list><corp_code>00153861</corp_code><stock_code>009410</stock_code></list></result>")
+                       "<list><corp_code>00153861</corp_code><stock_code>009410</stock_code></list>"
+                       "<list><corp_code>00398701</corp_code><stock_code>066970</stock_code></list></result>")
 
         def corp_fake(url, headers):
             calls.append(url)
@@ -1352,8 +1377,28 @@ def self_test():
               sorted((q["corp_code"], q["reprt_code"]) for q in qh)
               == sorted([("00126380", "11013"), ("00126380", "11012"), ("00688996", "11013"), ("00688996", "11012")])
               and all(q["bsns_year"] == "2026" and q["fs_div"] == "CFS" for q in qh))
-        check("013 은 멈춤 아님 · OpenDART 누계 15(dart-01~15) ≤ 상한",
-              "opendart" not in halted and group_count(load_attempts(), "opendart") == 15)
+        check("013 은 멈춤 아님 · OpenDART 누계 17(dart-01~17) ≤ 상한",
+              "opendart" not in halted and group_count(load_attempts(), "opendart") == 17)
+        # dart-16~17: CB 발행결정 경로 · 인자 셋(corp_code · bgn_de · end_de) · corp_code 는 dart-01 응답에서 유도
+        qc = [(urllib.parse.urlsplit(c).path, dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(c).query)))
+              for c in calls if CB_EP in c]
+        check("dart-16~17: CB 발행결정 2회 — 엘앤에프 · 삼성(순서대로) · 같은 12개월 구간",
+              [(q["corp_code"], q["bgn_de"], q["end_de"]) for _, q in qc]
+              == [("00398701", "20251207", "20261207"), ("00126380", "20251207", "20261207")]
+              and all(path == "/api/" + CB_EP and set(q) == {"crtfc_key", "corp_code", "bgn_de", "end_de"} for path, q in qc))
+        L = []
+        cb_shapes({st.id: (st, r, b, n) for st, r, b, n in res}, L.append)
+        tc = "\n".join(L)
+        check("요약 §10: 013 은 「데이터 없음」 둘", tc.count("데이터 없음(status 013") == 2 and "### dart-17 " in tc)
+        L = []
+        cb_shapes({"dart-16": (STEPS[0], {"id": "dart-16"}, '{"status":"000","message":"ok","list":['
+                                  '{"rcept_no":"1","corp_cls":"Y","corp_code":"c","corp_name":"n","bd_fta":"1,000"},'
+                                  '{"rcept_no":"2","corp_cls":"Y","corp_code":"c","corp_name":"n","bd_fta":"-"}]}'.encode(), ""),
+                   "dart-17": (STEPS[0], None, b"", "없음")}, L.append)
+        tc = "\n".join(L)
+        check("요약 §10: 행 원문 그대로(corp_* 뺌) · 건마다 한 줄",
+              "- list 길이: 2" in tc and '"bd_fta": "1,000"' in tc and '"bd_fta": "-"' in tc and '"corp_code"' not in tc
+              and "### dart-17 " in tc and "이 표본에 없음(없음)" in tc)
         # dart-13~15: 감사의견 경로 · 인자 셋(fs_div 없음) · corp_code 는 dart-01 응답에서 유도
         qa = [(urllib.parse.urlsplit(c).path, dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(c).query)))
               for c in calls if AUDIT_EP in c]
@@ -1387,6 +1432,8 @@ def self_test():
         calls.clear()
         res, ctx, halted, _ = run("live", send=fake(body=b'{"status":"013","message":"none"}'), sleep=lambda s: None, secrets=sec_)
         notes = {st.id: n for st, _, _, n in res}
+        check("corp_code 없으면 dart-16~17 건너뜀(CB 발행결정 호출 0)",
+              not any(CB_EP in c for c in calls) and all("corp_code 를 얻지 못함" in notes[i] for i in ("dart-16", "dart-17")))
         check("corp_code 없으면 dart-13~15 건너뜀(감사의견 호출 0)",
               not any(AUDIT_EP in c for c in calls)
               and all("corp_code 를 얻지 못함" in notes[i] for i in ("dart-13", "dart-14", "dart-15")))
@@ -1394,15 +1441,15 @@ def self_test():
               not any("reprt_code=1101" in c and ("11013" in c or "11012" in c) for c in calls)
               and all("corp_code 를 얻지 못함" in notes[i] for i in ("dart-09", "dart-10", "dart-11", "dart-12")))
 
-        # 10b) 실제 상황 재현: dart-00~12 캐시 · 누계 opendart 13 → dry-run 예정 dart-13~15 셋 · 남는 상한 0 · 호출 0
+        # 10b) 실제 상황 재현: dart-00~15 캐시 · 누계 opendart 16 → dry-run 예정 dart-16~17 둘 · 남는 상한 0 · 호출 0
         for q in raw_dir().glob("*"):
             q.unlink()
         for st in STEPS:
-            if st.group == "opendart" and st.id not in ("dart-13", "dart-14", "dart-15"):
+            if st.group == "opendart" and st.id not in ("dart-16", "dart-17"):
                 save_record({"id": st.id, "group": "opendart", "http_status": 200, "error_kind": None, "params": {},
                              "dart_status": None if st.id == "dart-01" else "000", "dart_message": None},
                             zb2.getvalue() if st.id == "dart-01" else b'{"status":"000","message":"ok","list":[]}')
-        attempts_path().write_text(json.dumps({"opendart.fss.or.kr": 13, "data.sec.gov": 12, "www.sec.gov": 3}))
+        attempts_path().write_text(json.dumps({"opendart.fss.or.kr": 16, "data.sec.gov": 12, "www.sec.gov": 3}))
         out = io.StringIO()
         _stdout, sys.stdout = sys.stdout, out
         try:
@@ -1411,10 +1458,10 @@ def self_test():
             sys.stdout = _stdout
         dl = out.getvalue()
         planned_ids = [ln.split()[1] for ln in dl.splitlines() if ln.startswith("[dry-run] dart-")]
-        check("dry-run(캐시 dart-00~12 · 누계 13): 예정 dart-13~15 셋 · 남는 상한 0 · 누계 그대로",
-              planned_ids == ["dart-13", "dart-14", "dart-15"]
-              and "opendart: 누계 13 · 이번 예정 3 · 상한 16 · 예정 뒤 남는 상한 0" in dl
-              and group_count(load_attempts(), "opendart") == 13 and "00153861" in dl and "crtfc_key" not in dl)
+        check("dry-run(캐시 dart-00~15 · 누계 16): 예정 dart-16~17 둘 · 남는 상한 0 · 누계 그대로",
+              planned_ids == ["dart-16", "dart-17"]
+              and "opendart: 누계 16 · 이번 예정 2 · 상한 18 · 예정 뒤 남는 상한 0" in dl
+              and group_count(load_attempts(), "opendart") == 16 and "00398701" in dl and "crtfc_key" not in dl)
 
         # 11) TTM 표: 필드 차이 표 · 두 값 관계(같음 · 다름 · 없음)만, 판단 문장 없음
         L = []
