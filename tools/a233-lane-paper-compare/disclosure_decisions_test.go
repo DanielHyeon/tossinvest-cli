@@ -157,6 +157,9 @@ func TestEdgarDPSThreeYearRule(t *testing.T) {
 		{"history_2y_ago", []map[string]any{k23, k24, k25}, []map[string]any{dpsFact(2023, 2023, "0000000001-24-000001", "2024-02-01")}, "", "", edgarDPSAbsentWithHistory},
 		{"history_prior_period_in_latest", []map[string]any{k23, k24, k25}, []map[string]any{dpsFact(2024, 2025, "0000000001-26-000001", "2026-02-01")}, "", "", edgarDPSAbsentWithHistory},
 		{"latest_bad_duration", []map[string]any{k23, k24, k25}, []map[string]any{edgarFact("2025-10-01", "2025-12-31", json.Number("0.25"), "0000000001-26-000001", 2025, "FY", "10-K", "2026-02-01")}, "", "", "dps_duration_mismatch"},
+		// 수리 1(Manager 변이 u2): fy−1 을 두 10-K 가 주장하고 둘째(ks[0] 이 아닌 쪽)에만 배당 사실 → 이력 미증명(0 아님).
+		{"fy1_claimed_twice_dps_in_second", []map[string]any{k23, k24, tenK(2024, "0000000001-25-000002", "2025-02-02"), k25},
+			[]map[string]any{dpsFact(2024, 2024, "0000000001-25-000002", "2025-02-02")}, "", "", edgarDPSHistoryShort},
 		{"short_history", []map[string]any{k24, k25}, nil, "", "", edgarDPSHistoryShort},
 		{"year_gap", []map[string]any{tenK(2022, "0000000001-23-000001", "2023-02-01"), k24, k25}, nil, "", "", edgarDPSHistoryShort},
 		{"no_annual", nil, nil, "", "", "dps_no_annual_report"},
