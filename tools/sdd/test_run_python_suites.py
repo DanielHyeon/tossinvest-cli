@@ -9,6 +9,8 @@ toplevel 이 그 임시 폴더인지 단언함 — 리뷰 픽스처가 실제 �
 
 from __future__ import annotations
 
+import contextlib
+import io
 import os
 import shutil
 import subprocess
@@ -106,6 +108,10 @@ class RunPythonSuitesTests(unittest.TestCase):
         self.assertEqual(done.returncode, 0, done.stdout)
         self.assertEqual(done.stdout.count("== a\n"), 1, done.stdout)
         self.assertIn("== b/c\n", done.stdout)
+        # 머리 줄은 실행 전에 찍히므로 실행 증거가 아님 — 폴더마다 unittest 의 「Ran N」 을 봄(외부 리뷰 #6)
+        a_out, bc_out = done.stdout.split("== a\n", 1)[1].split("== b/c\n", 1)
+        self.assertIn("Ran 2 tests in", a_out)
+        self.assertIn("Ran 1 test in", bc_out)
 
     def test_2_skips_openspec_harness_tests(self) -> None:
         repo = TempRepo(self)
@@ -181,6 +187,17 @@ class RunPythonSuitesTests(unittest.TestCase):
             repo.write("a/test_a.py", PASS)
         self.assertEqual(outer.git("ls-files").stdout, "")
         self.assertEqual(repo.git("ls-files").stdout, "a/test_a.py\n")
+
+    def test_10_no_argument_uses_runner_root_not_cwd(self) -> None:
+        # 인자 없는 호출(make sdd-test)의 기본 경로가 cwd 가 아니라 실행기 자신의 ROOT 인지(외부 리뷰 #7).
+        # 실제 스위트를 돌지 않게 collect 를 실패시키고, cwd 를 ROOT 밖으로 옮겨 둘을 가름
+        elsewhere = Path(tempfile.mkdtemp(prefix="a236-cwd-")).resolve()
+        self.addCleanup(shutil.rmtree, elsewhere, ignore_errors=True)
+        with mock.patch.object(run_python_suites, "collect", side_effect=RuntimeError("stop")) as collect, \
+                contextlib.chdir(elsewhere), contextlib.redirect_stderr(io.StringIO()):
+            rc = run_python_suites.main([])
+        self.assertEqual(rc, 1)
+        collect.assert_called_once_with(run_python_suites.ROOT)
 
     def test_8_makefile_sdd_test_uses_runner_not_hand_list(self) -> None:
         _, body = recipe("sdd-test", (ROOT / "Makefile").read_text(encoding="utf-8"))
