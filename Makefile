@@ -141,13 +141,11 @@ sdd-sync:
 sdd-sync-full:
 	python3 tools/sdd/sdd_sync.py --full
 
+# Python 시험 폴더는 손으로 나열하지 않음 — 실행기가 git 추적 test_*.py 의 폴더를 전부 돎(a236).
 sdd-test:
-	python3 -m unittest discover -s scripts -p 'test_*.py'
-	python3 -m unittest discover -s tools/logic-map -p 'test_*.py'
-	python3 -m unittest discover -s tools/sdd -p 'test_*.py'
-	python3 -m unittest discover -s tools/sdd-history -p 'test_*.py'
-	python3 -m unittest discover -s tools/pm -p 'test_*.py'
-	python3 -m unittest discover -s tools/deploy -p 'test_*.py'
+	python3 tools/sdd/run_python_suites.py
+	# a128 을 archive 하면 이 경로도 함께 고칠 것(없으면 이 줄이 실패함, a236 design D3).
+	python3 -I -B openspec/changes/a128-jev-shadow-judgment-probe/analysis/prereg_eval.py --self-test
 	go test ./tools/logic-map
 
 # SDD 검사 중 **러너에서도 돌 수 있는 것만** 모은 부분집합. CI 가 도는 것이 이것이다.

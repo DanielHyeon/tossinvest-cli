@@ -2,7 +2,7 @@
 
 This tool compares fixed 0.7%, confirmed signal-bar low minus one tick, and 1.5×ATR14 stops using the same simulated entry, target, costs and caps. It reads one local JSON manifest and prints JSON; `--output PATH` creates a new file exclusively. It never obtains market data, submits orders, changes settings or modifies its input. Values, sources, calendar and tick information are caller-supplied and unverified. Synthetic calculations test arithmetic only; profitability is always inconclusive. EMA and FX are unsupported.
 
-Run `python3 tools/a151-compare-stop-policies-offline/analysis.py input.json [--output new.json]`. Run tests with `python3 -m unittest discover -s tools/a151-compare-stop-policies-offline -p 'test_*.py'`; the repository aggregate gate does not discover this directory automatically.
+Run `python3 tools/a151-compare-stop-policies-offline/analysis.py input.json [--output new.json]`. Run tests with `python3 -m unittest discover -s tools/a151-compare-stop-policies-offline -p 'test_*.py'`; `make sdd-test` (`tools/sdd/run_python_suites.py`) runs every directory with tracked `test_*.py` files, including this one.
 
 The top-level JSON object has exactly `version` (`a151-v1`), `synthetic` (boolean), `mode` (`initial_stops`) and `candidates` (at most 1000). Every candidate has exactly:
 

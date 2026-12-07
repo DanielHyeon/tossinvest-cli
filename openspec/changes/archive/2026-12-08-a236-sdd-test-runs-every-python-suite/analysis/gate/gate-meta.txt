@@ -1,0 +1,14 @@
+# r1 (FAIL ⑦ — 부하성 성능 시험, gate-r1.log)
+GATE_START 2026-12-08 04:38:12 KST
+ 04:38:12 up 6 days,  3:16,  1 user,  load average: 26.38, 13.06, 8.18
+6361b8faf0c25331db938438ed590d51102171ec
+GATE_RC=2
+GATE_END 2026-12-08 05:09:56 KST
+ 05:09:56 up 6 days,  3:48,  1 user,  load average: 8.41, 12.10, 22.21
+# r2 (PASS, gate-r2.log)
+GATE_START 2026-12-08 05:10:48 KST
+ 05:10:48 up 6 days,  3:49,  1 user,  load average: 7.16, 11.15, 21.35
+6361b8faf0c25331db938438ed590d51102171ec
+GATE_RC=0
+GATE_END 2026-12-08 05:57:36 KST
+ 05:57:36 up 6 days,  4:35,  1 user,  load average: 4.19, 5.44, 8.10

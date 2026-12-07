@@ -200,6 +200,19 @@ fail-closed다. CI의 `SDD_BASE_REF`는 이 persisted commit과 동일하게 res
 (``error: unknown switch `Z'``)을 그대로 전한다. "git 이 못 돌았다"와 "파일이 없다"는 다른 답이다 — 둘을 섞던 판본은 저자의 증거를
 탓했고 가드 하나가 편집 전 커밋을 착지로 기록했다(a122 7.5.1).
 
+### 증거 하네스의 경로 — archive 뒤
+
+change 의 `analysis/` 하네스(변이 · FLM · 측정 스크립트)는 **그 change 가 착지한 커밋에서 다시 돌리는 기록**이다.
+archive 하면 폴더가 `openspec/changes/archive/<날짜>-<id>/` 로 옮겨지므로, 옛 경로(`openspec/changes/<id>/…`)를 고정
+문자열로 조립한 하네스는 HEAD 에서 「파일 없음」 으로 실패한다. **archive 된 하네스는 고치지 않는다**(사용자 결정
+2026-12-08 — 닫힌 change 의 증거는 편집하지 않는다). 다시 돌리려면 그 change 의 `landed-commit.txt`(없으면 archive
+직전 커밋)를 체크아웃한 사본에서 돌린다. HEAD 에서 돌리면 그때와 다른 소스를 재게 된다.
+
+**새 하네스는 change 폴더 경로를 적지 않고 자기 파일 위치에서 유도한다** — Python 이면
+`Path(__file__).resolve().parent`, 저장소 루트는 `git rev-parse --show-toplevel`. 그러면 archive 뒤에도 자기 옆의 증거
+파일을 찾는다(예: a236 `analysis/mutation/mutate.py`). 이 규칙을 강제하는 검사는 없다 — 어긴 하네스는 archive 뒤
+「파일 없음」 으로 드러난다.
+
 ### 착지 지점 — `landed-commit.txt`
 
 비교 창의 **끝**은 기본값이 워킹트리다. 그래서 base 뒤에 남이 고친 함수까지 이 change 의

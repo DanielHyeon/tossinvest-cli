@@ -1,0 +1,730 @@
+# 명령: timeout 1500 codex exec -s read-only -C /tmp/claude-1000/s/747251744373/scratchpad/codex-a236/input --skip-git-repo-check --color never "$(cat /tmp/claude-1000/s/747251744373/scratchpad/codex-a236/prompt.txt)" </dev/null > out.txt 2>&1
+# codex-cli 0.165.0 — 시작 2026-12-08T04:25:45+09:00 · 끝 04:28:10 · rc 0 — 대상 HEAD 3c9f844c5(origin/main ce5b4ed3b..)
+# 입력 디렉터리(scratchpad, 저장소 밖): a236.diff(run_python_suites.py · test_run_python_suites.py · Makefile · README 3 · .claude/CLAUDE.md 한 문장 -U0, hunk 머리의 함수 문맥은 지움) · proposal.md · design.md · spec-delta-sdd-workflow.md
+# Codex 의 exec 3건은 전부 입력 디렉터리 안(ls/cat · 메모리 안 python 탐침) — 아래 원문 51 · 414 · 564 행 참조
+Reading additional input from stdin...
+2026-12-07T19:25:46.812032Z ERROR codex_core::session::session: failed to load skill /home/daniel/.codex/skills/skill-tester/assets/sample-skill/SKILL.md: missing YAML frontmatter delimited by ---
+OpenAI Codex v0.165.0
+--------
+workdir: /tmp/claude-1000/s/747251744373/scratchpad/codex-a236/input
+model: gpt-6-astra
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a251f8-232c-7641-ad02-e4fb03862d07
+--------
+user
+You are an external adversarial code reviewer. READ-ONLY review: do not edit, create or delete any file, do not run git commands that write (no commit, checkout, stash, reset, config, init, add), do not make network calls, do not use memory or retrieval tools, do not read anything outside the input directory below (in particular nothing under ~/.config, ~/.cache, ~/.codex or any repository checkout).
+
+Input directory (the ONLY thing you may read): /tmp/claude-1000/s/747251744373/scratchpad/codex-a236/input
+- a236.diff — `git diff origin/main..HEAD` of the files under review (branch feat/a236-sdd-test-runs-every-python-suite, HEAD 3c9f844c5, base ce5b4ed3b). New files tools/sdd/run_python_suites.py and tools/sdd/test_run_python_suites.py appear in full; Makefile target `sdd-test`; one sentence each in three tool READMEs and in .claude/CLAUDE.md.
+- proposal.md, design.md, spec-delta-sdd-workflow.md — the change's own documents (Korean).
+
+Context you cannot read: `make sdd-test` is called by the repository's local gate and its CI subset. Before this change it listed six Python test directories by hand; the change replaces them with the runner. The test file imports `recipe` from a sibling module test_ci_runs_portable_sdd_checks.py (not provided): `recipe(target, makefile_text)` returns `(header, body_lines)` for one Makefile target. Python on the gate host is 3.12 (unittest returns rc 5 when it ran 0 tests). Real tests live in 13 directories today (auth-helper/tests, scripts, tools/a128..a153 tool dirs, tools/deploy, tools/logic-map, tools/pm, tools/sdd, tools/sdd-history); openspec/ holds evidence-harness tests that are deliberately excluded.
+
+Find real defects, ranked by severity. Specifically try to find:
+1. Test directories that are SILENTLY skipped — a tracked `test_*.py` (outside openspec/) whose tests never run, while the runner still reports success. Think about git pathspec semantics (`:(glob)**/test_*.py`, case, root-level files, submodules, sparse checkout, `core.quotePath`, filenames with newlines or non-UTF-8 bytes given `-z` and `text=True`), how `unittest discover -s <dir> -p 'test_*.py'` imports (packages with/without `__init__.py`, nested dirs, module-name collisions between directories, files whose stem is not a Python identifier), the openspec/ exclusion, the default repository path when no argument is given, and the run's working directory.
+2. Paths where a FAILURE looks like rc 0 — to `make`, to the gate, or to a human reading the output: any rc that is ignored or mis-classified, exceptions, signals, timeouts, a test dir that errors on import, all-skipped dirs, stdout/stderr interleaving or buffering that hides the summary, the Makefile recipe (shell, `-` prefixes, pipes, line order), the a128 `--self-test` line.
+3. Paths where the TEST FIXTURES touch the OUTER repository or the host — the `TempRepo` helper and every test: inherited environment (GIT_*, HOME, XDG_CONFIG_HOME, PYTHONPATH, TMPDIR), `git -C` resolution, ceiling directories, cwd of subprocesses, cleanup, and test_7/test_8 which read the real repository.
+4. Tests that would still pass if the runner were wrong (assertions that cannot fail, fixtures that do not reach the branch they claim to test).
+
+You may run read-only, offline commands such as `python3 -B -c ...` on the input files, but no test can write anywhere (the sandbox is read-only), so mostly reason from the source.
+
+Output format (plain text): a numbered list of findings, each with: severity (P0 = the gate reports success while a tracked test fails or never runs, in today's repository shape / P1 = real bug or a test that cannot fail / P2 = weakness worth recording / P3 = nit), file:line (as in the new file), the concrete input or code that demonstrates it, and whether you verified it by running something or only by reading. End with a list of what you checked and found sound, and what you did not check. Do not propose new policies beyond the change's stated scope; report them as observations.
+warning: loading hooks from both /home/daniel/.codex/hooks.json and /home/daniel/.codex/config.toml; prefer a single representation for this layer
+2026-12-07T19:25:48.264143Z ERROR codex_core::session::session: failed to load skill /home/daniel/.codex/skills/skill-tester/assets/sample-skill/SKILL.md: missing YAML frontmatter delimited by ---
+hook: SessionStart
+hook: SessionStart
+hook: SessionStart
+hook: SessionStart Completed
+hook: SessionStart Failed
+hook: SessionStart Failed
+hook: UserPromptSubmit
+hook: UserPromptSubmit
+hook: UserPromptSubmit
+hook: UserPromptSubmit Completed
+hook: UserPromptSubmit Failed
+hook: UserPromptSubmit Failed
+codex
+I’ll inspect the supplied diff and design documents only, then trace discovery, exit codes, and fixture isolation. No writes, network calls, or test execution.
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/bash -lc 'ls -la; cat a236.diff' in /tmp/claude-1000/s/747251744373/scratchpad/codex-a236/input
+ succeeded in 0ms:
+total 40
+drwxrwxr-x 2 daniel daniel  4096 Dec  8 04:25 .
+drwxrwxr-x 3 daniel daniel  4096 Dec  8 04:25 ..
+-rw-rw-r-- 1 daniel daniel 19558 Dec  8 04:25 a236.diff
+-rw-rw-r-- 1 daniel daniel  3813 Dec  8 04:25 design.md
+-rw-rw-r-- 1 daniel daniel  3187 Dec  8 04:25 proposal.md
+-rw-rw-r-- 1 daniel daniel  1176 Dec  8 04:25 spec-delta-sdd-workflow.md
+diff --git a/Makefile b/Makefile
+index bc9f9eb4a..7222c2ff0 100644
+--- a/Makefile
++++ b/Makefile
+@@ -141,13 +141,11 @@
+ sdd-sync-full:
+ 	python3 tools/sdd/sdd_sync.py --full
+ 
++# Python 시험 폴더는 손으로 나열하지 않음 — 실행기가 git 추적 test_*.py 의 폴더를 전부 돎(a236).
+ sdd-test:
+-	python3 -m unittest discover -s scripts -p 'test_*.py'
+-	python3 -m unittest discover -s tools/logic-map -p 'test_*.py'
+-	python3 -m unittest discover -s tools/sdd -p 'test_*.py'
+-	python3 -m unittest discover -s tools/sdd-history -p 'test_*.py'
+-	python3 -m unittest discover -s tools/pm -p 'test_*.py'
+-	python3 -m unittest discover -s tools/deploy -p 'test_*.py'
++	python3 tools/sdd/run_python_suites.py
++	# a128 을 archive 하면 이 경로도 함께 고칠 것(없으면 이 줄이 실패함, a236 design D3).
++	python3 -I -B openspec/changes/a128-jev-shadow-judgment-probe/analysis/prereg_eval.py --self-test
+ 	go test ./tools/logic-map
+ 
+ # SDD 검사 중 **러너에서도 돌 수 있는 것만** 모은 부분집합. CI 가 도는 것이 이것이다.
+diff --git a/tools/a151-compare-stop-policies-offline/README.md b/tools/a151-compare-stop-policies-offline/README.md
+index f297a269b..7d42b8176 100644
+--- a/tools/a151-compare-stop-policies-offline/README.md
++++ b/tools/a151-compare-stop-policies-offline/README.md
+@@ -2,7 +2,7 @@
+ 
+ This tool compares fixed 0.7%, confirmed signal-bar low minus one tick, and 1.5×ATR14 stops using the same simulated entry, target, costs and caps. It reads one local JSON manifest and prints JSON; `--output PATH` creates a new file exclusively. It never obtains market data, submits orders, changes settings or modifies its input. Values, sources, calendar and tick information are caller-supplied and unverified. Synthetic calculations test arithmetic only; profitability is always inconclusive. EMA and FX are unsupported.
+ 
+-Run `python3 tools/a151-compare-stop-policies-offline/analysis.py input.json [--output new.json]`. Run tests with `python3 -m unittest discover -s tools/a151-compare-stop-policies-offline -p 'test_*.py'`; the repository aggregate gate does not discover this directory automatically.
++Run `python3 tools/a151-compare-stop-policies-offline/analysis.py input.json [--output new.json]`. Run tests with `python3 -m unittest discover -s tools/a151-compare-stop-policies-offline -p 'test_*.py'`; `make sdd-test` (`tools/sdd/run_python_suites.py`) runs every directory with tracked `test_*.py` files, including this one.
+ 
+ The top-level JSON object has exactly `version` (`a151-v1`), `synthetic` (boolean), `mode` (`initial_stops`) and `candidates` (at most 1000). Every candidate has exactly:
+ 
+diff --git a/tools/a152-qualify-volume-profile-evidence/README.md b/tools/a152-qualify-volume-profile-evidence/README.md
+index 5db227b1d..eed6c7a70 100644
+--- a/tools/a152-qualify-volume-profile-evidence/README.md
++++ b/tools/a152-qualify-volume-profile-evidence/README.md
+@@ -2,7 +2,7 @@
+ 
+ This local tool classifies caller-supplied evidence. It neither collects data nor computes LVN/HVN, changes trading behavior or authenticates source, coverage, license or calendar. Synthetic data can be structurally eligible but cannot qualify as empirical VP input. Profitability remains inconclusive. A missing or unsupported profile does not block other research.
+ 
+-Run `python3 tools/a152-qualify-volume-profile-evidence/analysis.py INPUT.json [--output NEW.json]`. Test with `python3 -m unittest discover -s tools/a152-qualify-volume-profile-evidence -p 'test_*.py'`; the repository gate does not collect this suite. Output is JSON on stdout or an exclusively created file; existing paths and symlink traversal are refused. Input bytes are never modified. Output reports their SHA-256; exclusive creation is not a crash-durability guarantee.
++Run `python3 tools/a152-qualify-volume-profile-evidence/analysis.py INPUT.json [--output NEW.json]`. Test with `python3 -m unittest discover -s tools/a152-qualify-volume-profile-evidence -p 'test_*.py'`; `make sdd-test` (`tools/sdd/run_python_suites.py`) runs every directory with tracked `test_*.py` files, including this one. Output is JSON on stdout or an exclusively created file; existing paths and symlink traversal are refused. Input bytes are never modified. Output reports their SHA-256; exclusive creation is not a crash-durability guarantee.
+ 
+ Envelope: `version` = `a152-v1`, `synthetic` boolean, `datasets` array. Each dataset contains exactly `id`, `kind`, `market`, `symbol`, `currency`, `basis`, `profile_mode`, `session`, `cutoff_at`, `as_of`, `source`, `coverage`, `correction_policy`, `price_increment`, `records`, `bin_method`, `access`. See `testdata/synthetic.json` for complete examples. Values are caller assertions, including event IDs, coverage, source, calendar and access.
+ 
+diff --git a/tools/a153-evaluate-cost-aware-strategy-variants/README.md b/tools/a153-evaluate-cost-aware-strategy-variants/README.md
+index ed58f261d..15a72b038 100644
+--- a/tools/a153-evaluate-cost-aware-strategy-variants/README.md
++++ b/tools/a153-evaluate-cost-aware-strategy-variants/README.md
+@@ -1,6 +1,6 @@
+ # Offline independent filter comparison
+ 
+-Run `python3 tools/a153-evaluate-cost-aware-strategy-variants/analysis.py tools/a153-evaluate-cost-aware-strategy-variants/testdata/kr-us-synthetic.json --output NEW.json`. Output is created exclusively; existing files and symlink paths are refused. Use `-` to read JSON from stdin. Run tests with `python3 -m unittest discover -s tools/a153-evaluate-cost-aware-strategy-variants -p 'test_*.py'`. The aggregate repository gate does not discover this suite.
++Run `python3 tools/a153-evaluate-cost-aware-strategy-variants/analysis.py tools/a153-evaluate-cost-aware-strategy-variants/testdata/kr-us-synthetic.json --output NEW.json`. Output is created exclusively; existing files and symlink paths are refused. Use `-` to read JSON from stdin. Run tests with `python3 -m unittest discover -s tools/a153-evaluate-cost-aware-strategy-variants -p 'test_*.py'`. `make sdd-test` (`tools/sdd/run_python_suites.py`) runs every directory with tracked `test_*.py` files, including this one.
+ 
+ The complete synthetic manifest is in `testdata/kr-us-synthetic.json`. Its top-level keys are exactly `version: "a153-v1"`, `mode: "independent_filters"`, `synthetic` (boolean) and `candidates` (up to 1000). Each candidate has the exact schema described in the [a151 README](../a151-compare-stop-policies-offline/README.md): identity, market/currency, signal and session, tick, cost and risk-limit snapshots, entry/exit slippage ticks, and supplied one-minute and five-minute OHLCV bars. Maximum input is 16 MiB. Strings are limited to 256 characters and a151 numeric fields retain its 64-character unsigned plain-decimal restrictions. Timestamps must be RFC3339 whole seconds or 1–6 fractional digits, with `Z` or a whole-minute offset in the valid range.
+ 
+diff --git a/tools/sdd/run_python_suites.py b/tools/sdd/run_python_suites.py
+new file mode 100644
+index 000000000..aca3b1cfa
+--- /dev/null
++++ b/tools/sdd/run_python_suites.py
+@@ -0,0 +1,74 @@
++#!/usr/bin/env python3
++"""`make sdd-test` 의 Python 시험 실행기(a236).
++
++손으로 나열한 시험 폴더 목록은 새 도구 폴더가 생겨도 갱신되지 않아 조용히 빠졌음
++(2026-12-08 실측: 13곳 중 7곳 누락). 그래서 git 이 추적하는 `test_*.py` 의 폴더를 직접 모아
++폴더마다 예전 손 목록과 같은 `unittest discover` 명령을 돎.
++
++사용: `python3 tools/sdd/run_python_suites.py [저장소 경로]` — 경로 생략 시 이 파일이 든 저장소.
++"""
++
++from __future__ import annotations
++
++import subprocess
++import sys
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parents[2]
++# 증거 재현용 하네스 시험은 착지 커밋 코드에 묶여 HEAD 에서 깨질 수 있어 게이트에서 제외함(design D4)
++EXCLUDED_PREFIX = "openspec/"
++
++
++def collect(root: Path) -> list[str]:
++    """추적되는 `test_*.py` 의 부모 폴더(저장소 상대, 정렬). git 실패는 RuntimeError."""
++    # 추적 파일만 봄 — 게이트는 커밋될 것을 재고 CI 체크아웃에도 추적 파일만 있음
++    try:
++        done = subprocess.run(
++            ["git", "-C", str(root), "ls-files", "-z", "--", ":(glob)**/test_*.py"],
++            capture_output=True,
++            text=True,
++        )
++    except OSError as exc:
++        raise RuntimeError(f"git 실행 불가: {exc}") from exc
++    if done.returncode != 0:
++        raise RuntimeError(done.stderr.strip() or f"git ls-files rc {done.returncode}")
++    paths = [p for p in done.stdout.split("\0") if p and not p.startswith(EXCLUDED_PREFIX)]
++    return sorted({str(Path(p).parent) for p in paths})
++
++
++def main(argv: list[str] | None = None) -> int:
++    args = sys.argv[1:] if argv is None else argv
++    root = Path(args[0]).resolve() if args else ROOT
++    try:
++        dirs = collect(root)
++    except RuntimeError as exc:
++        print(f"git ls-files 실패: {exc}", file=sys.stderr, flush=True)
++        return 1
++    if not dirs:
++        # 「검사 0」을 「위반 0」으로 보고하지 않기 위함
++        print("검사 0: 추적되는 test_*.py 없음", file=sys.stderr, flush=True)
++        return 1
++
++    failed: list[str] = []
++    for d in dirs:
++        print(f"== {d}", flush=True)
++        rc = subprocess.run(
++            [sys.executable, "-m", "unittest", "discover", "-s", d, "-p", "test_*.py"],
++            cwd=root,
++        ).returncode
++        # rc 5 는 「Ran 0 tests」(3.12+) — 시험 파일은 있는데 시험이 0 인 결함이라 실패로 셈.
++        # 실패해도 멈추지 않고 나머지를 돌아 한 번에 실패 전부를 보이게 함
++        if rc != 0:
++            failed.append(f"{d} (rc {rc})")
++
++    if failed:
++        print(f"실패한 시험 폴더 {len(failed)}/{len(dirs)}곳:", flush=True)
++        for line in failed:
++            print(f"  {line}", flush=True)
++        return 1
++    print(f"Python 시험 폴더 {len(dirs)}곳 모두 통과", flush=True)
++    return 0
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/tools/sdd/test_run_python_suites.py b/tools/sdd/test_run_python_suites.py
+new file mode 100644
+index 000000000..e7dfd6e0a
+--- /dev/null
++++ b/tools/sdd/test_run_python_suites.py
+@@ -0,0 +1,194 @@
++"""`tools/sdd/run_python_suites.py` 시험(a236 design D5).
++
++손 목록이 새 시험 폴더를 조용히 빠뜨린 것이 이 실행기의 이유임. 그래서 시험은 「무엇을 도는가」
++(추적 · openspec 제외)와 「실패가 실패로 보이는가」(계속 돌기 · rc 5 · 검사 0)를 함께 잼.
++
++임시 저장소는 매번 새 mkdtemp 아래에 만들고, `git -C <절대경로>` 만 쓰며, `git add` 전에
++toplevel 이 그 임시 폴더인지 단언함 — 리뷰 픽스처가 실제 저장소에 떨어진 사고(2026-09-25) 방지.
++"""
++
++from __future__ import annotations
++
++import os
++import shutil
++import subprocess
++import sys
++import tempfile
++import unittest
++from pathlib import Path
++from unittest import mock
++
++import run_python_suites
++from test_ci_runs_portable_sdd_checks import recipe
++
++ROOT = Path(__file__).resolve().parents[2]
++RUNNER = Path(__file__).resolve().parent / "run_python_suites.py"
++
++PASS = "import unittest\n\n\nclass T(unittest.TestCase):\n    def test_ok(self):\n        pass\n"
++FAIL = (
++    "import unittest\n\n\nclass T(unittest.TestCase):\n"
++    "    def test_boom(self):\n        self.fail('boom')\n"
++)
++EMPTY = "import unittest\n"
++
++# 2026-12-08 실측한 13곳 — 특히 손 목록 밖이던 a128 · auth-helper 가 빠지면 안 됨
++EXPECTED_DIRS = {
++    "auth-helper/tests",
++    "scripts",
++    "tools/a128-jev-shadow-probe",
++    "tools/a145-jev-offline-analysis",
++    "tools/a147-jev-mfi-offline",
++    "tools/a151-compare-stop-policies-offline",
++    "tools/a152-qualify-volume-profile-evidence",
++    "tools/a153-evaluate-cost-aware-strategy-variants",
++    "tools/deploy",
++    "tools/logic-map",
++    "tools/pm",
++    "tools/sdd",
++    "tools/sdd-history",
++}
++
++PREREG_LINE = (
++    "python3 -I -B openspec/changes/a128-jev-shadow-judgment-probe/analysis/"
++    "prereg_eval.py --self-test"
++)
++
++
++class TempRepo:
++    """mkdtemp 아래 격리된 git 저장소. 시스템 · 전역 git 설정과 상위 저장소를 차단함."""
++
++    def __init__(self, test: unittest.TestCase, init: bool = True) -> None:
++        self.base = Path(tempfile.mkdtemp(prefix="a236-")).resolve()
++        test.addCleanup(shutil.rmtree, self.base, ignore_errors=True)
++        self.path = self.base / "repo"
++        self.path.mkdir()
++        # 물려받은 GIT_*(GIT_DIR · GIT_INDEX_FILE 등)는 -C 와 ceiling 을 무시하고 바깥 저장소를 가리키므로 버림
++        self.env = {
++            **{k: v for k, v in os.environ.items() if not k.startswith("GIT_")},
++            "GIT_CONFIG_NOSYSTEM": "1",
++            "GIT_CONFIG_GLOBAL": os.devnull,
++            # 상위 폴더의 stray .git(/tmp/.git 사고)을 저장소로 잡지 않게 함
++            "GIT_CEILING_DIRECTORIES": str(self.base),
++        }
++        if init:
++            self.git("init", "-q")
++            top = self.git("rev-parse", "--show-toplevel").stdout.strip()
++            test.assertEqual(Path(top).resolve(), self.path, "임시 저장소 toplevel 불일치")
++
++    def git(self, *args: str) -> subprocess.CompletedProcess[str]:
++        return subprocess.run(
++            ["git", "-C", str(self.path), *args],
++            env=self.env, capture_output=True, text=True, check=True,
++        )
++
++    def write(self, rel: str, body: str, track: bool = True) -> None:
++        target = self.path / rel
++        target.parent.mkdir(parents=True, exist_ok=True)
++        target.write_text(body, encoding="utf-8")
++        if track:
++            self.git("add", "--", rel)
++
++    def run(self) -> subprocess.CompletedProcess[str]:
++        return subprocess.run(
++            [sys.executable, str(RUNNER), str(self.path)],
++            cwd=self.base, env=self.env, stdout=subprocess.PIPE,
++            stderr=subprocess.STDOUT, text=True, timeout=300,
++        )
++
++
++class RunPythonSuitesTests(unittest.TestCase):
++    def test_1_runs_every_tracked_test_dir(self) -> None:
++        repo = TempRepo(self)
++        repo.write("a/test_a.py", PASS)
++        repo.write("a/test_a2.py", PASS)  # 같은 폴더의 파일 둘 — 폴더는 한 번만 돌아야 함
++        repo.write("b/c/test_c.py", PASS)
++        done = repo.run()
++        self.assertEqual(done.returncode, 0, done.stdout)
++        self.assertEqual(done.stdout.count("== a\n"), 1, done.stdout)
++        self.assertIn("== b/c\n", done.stdout)
++
++    def test_2_skips_openspec_harness_tests(self) -> None:
++        repo = TempRepo(self)
++        repo.write("a/test_a.py", PASS)
++        repo.write("openspec/changes/x/analysis/test_a.py", FAIL)
++        # 제외는 저장소 루트의 openspec/ 만 — 경로 중간에 openspec/ 가 든 폴더는 돌아야 함
++        repo.write("tools/openspec/test_t.py", PASS)
++        done = repo.run()
++        self.assertIn("== a\n", done.stdout)
++        self.assertIn("== tools/openspec\n", done.stdout)
++        self.assertNotIn("== openspec", done.stdout)
++        self.assertEqual(done.returncode, 0, done.stdout)
++
++    def test_3_failure_keeps_running_and_is_summarised(self) -> None:
++        repo = TempRepo(self)
++        repo.write("bad/test_bad.py", FAIL)  # 정렬상 먼저 — 첫 실패에서 멈추면 good 이 안 돎
++        repo.write("good/test_good.py", PASS)
++        done = repo.run()
++        self.assertEqual(done.returncode, 1, done.stdout)
++        self.assertIn("== bad\n", done.stdout)
++        self.assertIn("== good\n", done.stdout)
++        tail = done.stdout.split("== good\n", 1)[1]
++        self.assertIn("실패", tail)
++        self.assertIn("bad", tail)
++
++    def test_4_untracked_test_file_is_not_run(self) -> None:
++        repo = TempRepo(self)
++        repo.write("a/test_a.py", PASS)
++        repo.write("u/test_u.py", FAIL, track=False)
++        done = repo.run()
++        self.assertIn("== a\n", done.stdout)
++        self.assertNotIn("== u", done.stdout)
++        self.assertEqual(done.returncode, 0, done.stdout)
++
++    def test_5_dir_with_zero_tests_fails(self) -> None:
++        repo = TempRepo(self)
++        repo.write("a/test_a.py", PASS)
++        repo.write("e/test_empty.py", EMPTY)
++        done = repo.run()
++        self.assertIn("== e\n", done.stdout)
++        self.assertEqual(done.returncode, 1, done.stdout)
++
++    def test_6_no_tracked_tests_is_check_zero(self) -> None:
++        repo = TempRepo(self)
++        repo.write("u/test_u.py", PASS, track=False)
++        done = repo.run()
++        self.assertEqual(done.returncode, 1, done.stdout)
++        self.assertIn("검사 0", done.stdout)
++
++    def test_6b_not_a_git_repo_fails(self) -> None:
++        repo = TempRepo(self, init=False)
++        repo.write("a/test_a.py", PASS, track=False)
++        done = repo.run()
++        self.assertEqual(done.returncode, 1, done.stdout)
++        self.assertNotIn("== a", done.stdout)
++        # 「검사 0」 가드도 rc 1 을 내므로 git 실패 가드만 내는 문구로 가름
++        self.assertIn("git ls-files 실패", done.stdout)
++        self.assertNotIn("검사 0", done.stdout)
++
++    def test_7_real_repo_candidates_cover_known_dirs(self) -> None:
++        # 실행기 자신의 기본 경로(인자 없는 `make sdd-test` 가 타는 것)를 씀 — 시험 쪽 ROOT 를 넘기면 그 경로를 안 지남
++        found = run_python_suites.collect(run_python_suites.ROOT)
++        missing = EXPECTED_DIRS - set(found)
++        self.assertEqual(missing, set(), f"후보에서 빠진 폴더: {sorted(missing)}")
++        self.assertEqual([d for d in found if d.startswith("openspec/")], [])
++
++    def test_9_inherited_git_env_cannot_reach_outer_repo(self) -> None:
++        # 연결 worktree 의 `git rebase -x` · 훅은 GIT_DIR 을 내보냄 — 픽스처가 그것을 물려받으면
++        # `git -C <임시>` 도 바깥 저장소 index 에 씀(리뷰 red-team 재현, 2026-12-08)
++        outer = TempRepo(self)
++        with mock.patch.dict(os.environ, {"GIT_DIR": str(outer.path / ".git")}):
++            repo = TempRepo(self)
++            repo.write("a/test_a.py", PASS)
++        self.assertEqual(outer.git("ls-files").stdout, "")
++        self.assertEqual(repo.git("ls-files").stdout, "a/test_a.py\n")
++
++    def test_8_makefile_sdd_test_uses_runner_not_hand_list(self) -> None:
++        _, body = recipe("sdd-test", (ROOT / "Makefile").read_text(encoding="utf-8"))
++        self.assertIn("python3 tools/sdd/run_python_suites.py", body)
++        self.assertIn(PREREG_LINE, body)
++        self.assertIn("go test ./tools/logic-map", body)
++        self.assertEqual([line for line in body if "unittest discover -s" in line], [])
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/.claude/CLAUDE.md b/.claude/CLAUDE.md
+index d8976b485..b2bcc1639 100644
+--- a/.claude/CLAUDE.md
++++ b/.claude/CLAUDE.md
+@@ -224 +224,2 @@
+-  안 잡힌다, a192 사고). 확신이 없으면 `./...`. Python(`tools/**`)은 `make sdd-test` 의 해당 discover.
++  안 잡힌다, a192 사고). 확신이 없으면 `./...`. Python 은 바뀐 폴더의
++  `python3 -m unittest discover -s <폴더> -p 'test_*.py'`, 전부는 `make sdd-test`(추적되는 시험 폴더를 `tools/sdd/run_python_suites.py` 가 모음, a236).
+
+hook: PostToolUse
+hook: PostToolUse Completed
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/bash -lc 'cat proposal.md design.md spec-delta-sdd-workflow.md' in /tmp/claude-1000/s/747251744373/scratchpad/codex-a236/input
+ succeeded in 0ms:
+# Proposal — a236 `make sdd-test` 가 추적되는 Python 시험 폴더를 전부 돈다
+
+## Why
+
+- a232 리뷰 #7(2026-12-06): `make sdd-test` · CI 가 `tools/a128-jev-shadow-probe` unittest 와
+  `prereg_eval.py --self-test` 를 안 돈다(a179 이전부터). 그 시험들은 수동 실행 전용이었다.
+- 원인은 a128 하나가 아니다. `sdd-test` 는 시험 폴더를 **손으로 나열**한다(`Makefile` 144~151행, 6곳).
+  새 도구 폴더가 생겨도 목록에 안 더하면 조용히 빠진다. 실측(2026-12-08, main `ce5b4ed3b`, Python 3.12.3):
+  추적되는 `test_*.py` 가 있는 폴더(archive 제외) 13곳 중 **7곳이 목록에 없다** —
+  `tools/a128-jev-shadow-probe`(10) · `tools/a145-jev-offline-analysis`(16) · `tools/a147-jev-mfi-offline`(22) ·
+  `tools/a151-compare-stop-policies-offline`(23) · `tools/a152-qualify-volume-profile-evidence`(28) ·
+  `tools/a153-evaluate-cost-aware-strategy-variants`(26) · `auth-helper/tests`(3). 괄호는 시험 수, 7곳 모두 rc 0,
+  폴더당 0.1~0.6 초. `prereg_eval.py --self-test` 도 rc 0(0.08 초).
+- a118(태그 시험 71개가 어느 게이트에서도 안 돌았다)과 같은 모양이다. 정정 단위는 「a128 한 줄」이 아니라 「손 목록」이다.
+
+## What Changes
+
+- 새 실행기 `tools/sdd/run_python_suites.py`: `git ls-files` 로 추적되는 `test_*.py` 의 폴더를 모아(`openspec/` 아래 제외)
+  폴더마다 지금과 같은 명령 `python3 -m unittest discover -s <폴더> -p 'test_*.py'` 를 돈다.
+  하나라도 실패하면 나머지를 다 돈 뒤 rc 1. 모은 폴더가 0 이면 rc 1(「검사 0」을 「위반 0」으로 보고하지 않음).
+- `Makefile` `sdd-test`: 손 목록 Python 6줄을 실행기 한 줄로 바꾸고, `prereg_eval.py --self-test` 한 줄을 더한다.
+  `go test ./tools/logic-map` 은 그대로.
+- `sdd-test` 는 `sdd-check-ci` → `sdd-check` → 게이트 ⑥ 이 부르므로 게이트와 CI 가 같이 넓어진다(별도 수정 없음).
+
+## 거부하는 정상 입력(새로 실패하게 되는 것)
+
+- 지금 목록 밖 7곳 중 하나가 실패하는 커밋의 게이트 — 지금까지는 통과했다. 오늘 7곳 모두 통과(위 실측).
+- `openspec/changes/a128-…` 를 archive 하는 커밋 — self-test 경로가 옮겨져 `sdd-test` 가 「파일 없음」으로 실패한다.
+  a128 을 닫을 때 그 한 줄의 경로를 함께 고친다(Makefile 주석과 design D3).
+- git 밖(추출한 tarball 등)에서 `make sdd-test` — 폴더 0 으로 실패한다. 지금은 git 없이도 돌았다.
+
+## Non-goals
+
+- `openspec/` 아래 하네스 시험(archive · 진행 중 change 의 `analysis/`)을 게이트에 넣기 — 증거 재현용이고 착지 커밋에서 돈다.
+- 시험 내용 수정, Python 판본 행렬, `go test` 쪽 변경.
+- archive 하네스의 고정 경로(a232 `flm.py` BASE 등) — 별도 결정(이 change 밖).
+
+## Impact
+
+- 파일: `tools/sdd/run_python_suites.py`(새), `tools/sdd/test_run_python_suites.py`(새), `Makefile` `sdd-test`.
+- 생산 Go diff 0, 기존 Go 함수 편집 0 → FLM `not-applicable`. High-risk 경로 아님.
+- 게이트 시간: 약 +3 초(7곳 합).
+# Design — a236
+
+## D1. 무엇을 도는가
+
+- 후보 = `git -C <저장소> ls-files -z -- ':(glob)**/test_*.py'` 의 각 경로의 부모 폴더(중복 제거, 정렬).
+  `openspec/` 로 시작하는 경로는 뺀다(D4).
+- 추적되지 않은 시험 파일은 돌지 않는다 — 게이트는 커밋될 것을 재고, CI 체크아웃에도 추적 파일만 있다.
+  정확히는 「index 에 있는 경로를 작업 트리 내용으로」 돈다(커밋 안 된 수정도 돈다). 추적되나 디스크에 없는 폴더는
+  `Start directory is not importable` rc 1 로 시끄럽게 실패한다(review adversarial #4 재현).
+- 폴더마다 `sys.executable -m unittest discover -s <폴더> -p 'test_*.py'`, cwd = 저장소 루트.
+  지금 손 목록 6줄과 같은 명령이라 기존 6곳의 동작은 바뀌지 않는다.
+- 하위 폴더 중복: 지금 후보 13곳 사이에 조상 · 자손 관계는 없다(실측). `discover` 는 `__init__.py` 없는 하위 폴더로 내려가지
+  않으므로, 나중에 그런 관계가 생겨도 같은 파일을 두 번 돌 수는 있지만 빠뜨리지는 않는다.
+
+## D2. 실패 의미
+
+- 폴더 하나의 rc ≠ 0 → 기록하고 **다음 폴더를 계속** 돈다(한 번에 실패 전부를 보이게). 끝에 실패 폴더 목록과 rc 1.
+- 「Ran 0 tests」 — Python 3.12 의 `unittest` 는 rc 5 를 낸다 → 실패로 센다(시험 파일은 있는데 시험이 0 인 것은 결함).
+- 후보 0 → `검사 0: 추적되는 test_*.py 없음` 과 rc 1. `git` 실패(저장소 아님 · git 없음) → git 의 오류 원문과 rc 1.
+- 출력은 자르지 않는다(폴더마다 머리 줄 `== <폴더>` 다음 unittest 출력 그대로).
+
+## D3. `prereg_eval.py --self-test`
+
+- `python3 -I -B openspec/changes/a128-jev-shadow-judgment-probe/analysis/prereg_eval.py --self-test` 를 `sdd-test` 에 한 줄로 둔다
+  (a232 review #7 이 적은 수동 명령 그대로).
+- 이 경로는 a128 이 archive 되면 바뀐다. 그때 `sdd-test` 는 「파일 없음」으로 **시끄럽게** 실패하므로 조용한 누락은 없다.
+  Makefile 에 「a128 archive 때 이 경로를 함께 고친다」 주석을 단다. 경로 탐색(glob)으로 두 위치를 다 찾게 하지 않는다 — 없어도 통과하는
+  모양이 되기 쉽다.
+
+## D4. `openspec/` 제외
+
+- archive 하네스 시험(지금 4곳)과 진행 중 change 의 `analysis/` 시험은 증거 재현용이다. 착지 커밋의 코드에 묶여 있어 HEAD 에서는
+  깨질 수 있고, 진행 중 change 의 하네스가 모든 게이트를 막아서도 안 된다. a128 self-test 하나는 D3 처럼 명시한다.
+
+## D5. 시험(`tools/sdd/test_run_python_suites.py`) — 임시 git 저장소에서
+
+1. 두 폴더에 통과 시험 → rc 0, 출력에 두 폴더 머리 줄.
+2. `openspec/changes/x/analysis/test_a.py`(실패하는 시험) → 돌지 않음, rc 0.
+3. 한 폴더 실패 + 다른 폴더 통과 → rc 1, **둘 다** 돈 흔적, 실패 폴더 이름이 끝 요약에.
+4. 추적 안 된 `test_*.py`(실패 시험) → 돌지 않음.
+5. 시험 0 개인 `test_empty.py` → rc 1.
+6. 추적 시험 0 → rc 1, 「검사 0」.
+7. 실제 저장소: 후보에 지금 13곳이 다 있다(특히 a128 · auth-helper) — 실행은 안 하고 목록만 단언.
+8. `Makefile` `sdd-test` 레시피에 실행기 줄과 self-test 줄이 있고, 손 목록 `unittest discover -s` 줄이 없다(손 목록 회귀 방지).
+
+변이(사본에서): ① `openspec/` 제외 삭제 ② 실패 rc 무시 ③ 첫 실패에서 멈춤 ④ 후보 0 검사 삭제 ⑤ rc 5 를 통과로 침 — 각각 CAUGHT.
+
+## D6. 비례
+
+- 생산 Go diff 0 · 기존 Go 함수 편집 0 → FLM · 변이 원장 · 다중 적대 리뷰 `not-applicable`. 시험 + 구현자 gstack 리뷰 1 + Manager 검증.
+## ADDED Requirements
+
+### Requirement: sdd-test 는 추적되는 Python 시험 폴더를 손 목록 없이 전부 돈다
+
+`make sdd-test` 는 `openspec/` 밖에서 git 이 추적하는 `test_*.py` 가 있는 모든 폴더의 unittest 를 실행해야 하며(SHALL),
+폴더를 손으로 나열하지 않아야 한다(SHALL). 한 폴더가 실패하면 나머지 폴더를 다 돈 뒤 실패해야 하고(SHALL),
+실행한 폴더가 0 이거나 시험이 0 개인 폴더가 있으면 실패해야 한다(SHALL).
+
+#### Scenario: 목록에 없던 도구 폴더의 시험이 실패
+- **WHEN** `tools/` 아래 새 폴더에 추적되는 실패 시험이 있으면
+- **THEN** `make sdd-test` 가 실패하고 그 폴더 이름을 보인다
+
+#### Scenario: 한 폴더 실패
+- **WHEN** 두 폴더 중 하나만 실패하면
+- **THEN** 두 폴더가 모두 실행되고 rc 는 실패다
+
+#### Scenario: 증거 하네스 시험
+- **WHEN** `openspec/` 아래에만 `test_*.py` 가 있으면
+- **THEN** 그 시험은 실행되지 않는다
+
+#### Scenario: 시험을 하나도 못 찾음
+- **WHEN** 추적되는 `test_*.py` 가 없으면
+- **THEN** 「검사 0」 과 함께 실패한다
+
+hook: PostToolUse
+hook: PostToolUse Completed
+codex
+The supplied code supports no P0 finding for today’s 13-directory layout. I found potential gaps between Git’s file list and unittest’s directory discovery; I’m checking those with in-memory probes that create no files.
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/bash -lc "python3 -B - <<'PY'
+from pathlib import Path
+from unittest import TestLoader, mock
+import subprocess, sys
+text = Path('a236.diff').read_text()
+for name in ('tools/sdd/run_python_suites.py', 'tools/sdd/test_run_python_suites.py'):
+    part = text.split('+++ b/' + name + '\\n', 1)[1].split('\\ndiff --git ', 1)[0]
+    source = '\\n'.join(line[1:] for line in part.splitlines() if line.startswith('+'))
+    if name.endswith('/run_python_suites.py'):
+        ns = {'__name__': 'review_only', '__file__': str(Path(name).absolute())}
+        exec(compile(source, name, 'exec'), ns)
+        with mock.patch.object(ns['subprocess'], 'run', return_value=subprocess.CompletedProcess([], 0, 'a/test_ok.py\\0a/test_broken-name.py\\0a/test_missing.py\\0', '')):
+            print('collect discards file identities:', ns['collect'](Path('/virtual')))
+    else:
+        for number, line in enumerate(source.splitlines(), 1):
+            if 98 <= number <= 111 or 137 <= number <= 146 or 168 <= number <= 189:
+                print(f'{name}:{number}: {line}')
+loader = TestLoader()
+loader._top_level_dir = '/virtual'
+with mock.patch('os.path.isfile', return_value=True), mock.patch.object(loader, '_get_module_from_name') as importer:
+    result = loader._find_test_path('/virtual/a/test_broken-name.py', 'test_*.py')
+    print('invalid-stem discovery result:', result, 'import attempted:', importer.called)
+# Demonstrate text=True translation, without reading any repository or creating files.
+p = subprocess.run([sys.executable, '-B', '-c', \"import sys; sys.stdout.buffer.write(b'a\\\\rb/test_ok.py\\\\x00')\"], capture_output=True, text=True)
+print('carriage-return directory decoded:', repr(p.stdout))
+PY" in /tmp/claude-1000/s/747251744373/scratchpad/codex-a236/input
+ succeeded in 0ms:
+collect discards file identities: ['a']
+tools/sdd/test_run_python_suites.py:98: 
+tools/sdd/test_run_python_suites.py:99: class RunPythonSuitesTests(unittest.TestCase):
+tools/sdd/test_run_python_suites.py:100:     def test_1_runs_every_tracked_test_dir(self) -> None:
+tools/sdd/test_run_python_suites.py:101:         repo = TempRepo(self)
+tools/sdd/test_run_python_suites.py:102:         repo.write("a/test_a.py", PASS)
+tools/sdd/test_run_python_suites.py:103:         repo.write("a/test_a2.py", PASS)  # 같은 폴더의 파일 둘 — 폴더는 한 번만 돌아야 함
+tools/sdd/test_run_python_suites.py:104:         repo.write("b/c/test_c.py", PASS)
+tools/sdd/test_run_python_suites.py:105:         done = repo.run()
+tools/sdd/test_run_python_suites.py:106:         self.assertEqual(done.returncode, 0, done.stdout)
+tools/sdd/test_run_python_suites.py:107:         self.assertEqual(done.stdout.count("== a\n"), 1, done.stdout)
+tools/sdd/test_run_python_suites.py:108:         self.assertIn("== b/c\n", done.stdout)
+tools/sdd/test_run_python_suites.py:109: 
+tools/sdd/test_run_python_suites.py:110:     def test_2_skips_openspec_harness_tests(self) -> None:
+tools/sdd/test_run_python_suites.py:111:         repo = TempRepo(self)
+tools/sdd/test_run_python_suites.py:137:         repo.write("u/test_u.py", FAIL, track=False)
+tools/sdd/test_run_python_suites.py:138:         done = repo.run()
+tools/sdd/test_run_python_suites.py:139:         self.assertIn("== a\n", done.stdout)
+tools/sdd/test_run_python_suites.py:140:         self.assertNotIn("== u", done.stdout)
+tools/sdd/test_run_python_suites.py:141:         self.assertEqual(done.returncode, 0, done.stdout)
+tools/sdd/test_run_python_suites.py:142: 
+tools/sdd/test_run_python_suites.py:143:     def test_5_dir_with_zero_tests_fails(self) -> None:
+tools/sdd/test_run_python_suites.py:144:         repo = TempRepo(self)
+tools/sdd/test_run_python_suites.py:145:         repo.write("a/test_a.py", PASS)
+tools/sdd/test_run_python_suites.py:146:         repo.write("e/test_empty.py", EMPTY)
+tools/sdd/test_run_python_suites.py:168:     def test_7_real_repo_candidates_cover_known_dirs(self) -> None:
+tools/sdd/test_run_python_suites.py:169:         # 실행기 자신의 기본 경로(인자 없는 `make sdd-test` 가 타는 것)를 씀 — 시험 쪽 ROOT 를 넘기면 그 경로를 안 지남
+tools/sdd/test_run_python_suites.py:170:         found = run_python_suites.collect(run_python_suites.ROOT)
+tools/sdd/test_run_python_suites.py:171:         missing = EXPECTED_DIRS - set(found)
+tools/sdd/test_run_python_suites.py:172:         self.assertEqual(missing, set(), f"후보에서 빠진 폴더: {sorted(missing)}")
+tools/sdd/test_run_python_suites.py:173:         self.assertEqual([d for d in found if d.startswith("openspec/")], [])
+tools/sdd/test_run_python_suites.py:174: 
+tools/sdd/test_run_python_suites.py:175:     def test_9_inherited_git_env_cannot_reach_outer_repo(self) -> None:
+tools/sdd/test_run_python_suites.py:176:         # 연결 worktree 의 `git rebase -x` · 훅은 GIT_DIR 을 내보냄 — 픽스처가 그것을 물려받으면
+tools/sdd/test_run_python_suites.py:177:         # `git -C <임시>` 도 바깥 저장소 index 에 씀(리뷰 red-team 재현, 2026-12-08)
+tools/sdd/test_run_python_suites.py:178:         outer = TempRepo(self)
+tools/sdd/test_run_python_suites.py:179:         with mock.patch.dict(os.environ, {"GIT_DIR": str(outer.path / ".git")}):
+tools/sdd/test_run_python_suites.py:180:             repo = TempRepo(self)
+tools/sdd/test_run_python_suites.py:181:             repo.write("a/test_a.py", PASS)
+tools/sdd/test_run_python_suites.py:182:         self.assertEqual(outer.git("ls-files").stdout, "")
+tools/sdd/test_run_python_suites.py:183:         self.assertEqual(repo.git("ls-files").stdout, "a/test_a.py\n")
+tools/sdd/test_run_python_suites.py:184: 
+tools/sdd/test_run_python_suites.py:185:     def test_8_makefile_sdd_test_uses_runner_not_hand_list(self) -> None:
+tools/sdd/test_run_python_suites.py:186:         _, body = recipe("sdd-test", (ROOT / "Makefile").read_text(encoding="utf-8"))
+tools/sdd/test_run_python_suites.py:187:         self.assertIn("python3 tools/sdd/run_python_suites.py", body)
+tools/sdd/test_run_python_suites.py:188:         self.assertIn(PREREG_LINE, body)
+tools/sdd/test_run_python_suites.py:189:         self.assertIn("go test ./tools/logic-map", body)
+invalid-stem discovery result: (None, False) import attempted: False
+carriage-return directory decoded: 'a\nb/test_ok.py\x00'
+
+hook: PostToolUse
+hook: PostToolUse Completed
+codex
+1. P1 — tools/sdd/run_python_suites.py:25–35 — Inherited Git environment can silently select another index.
+   collect() inherits GIT_DIR, GIT_WORK_TREE and GIT_INDEX_FILE; git -C does not neutralize them. Concrete input: GIT_INDEX_FILE points to an alternate index containing only scripts/test_example.py. The runner discovers scripts, runs its passing tests, and returns 0 while other tracked suites in the intended repository never run. Omitting tools/sdd also prevents test_7 from detecting missing directories. TempRepo sanitizes these variables; the production runner does not.
+   Verification: source reading only. No evidence that today’s gate has this environment; therefore not P0.
+
+2. P1 — tools/sdd/run_python_suites.py:35–36,54–58 — A missing tracked file is silently skipped when another test in its directory passes.
+   Concrete input: index contains a/test_ok.py and a/test_failure.py; working tree contains only passing test_ok.py. collect() reduces both entries to a. unittest scans existing files, runs test_ok.py, and returns 0. The runner never checks that test_failure.py exists.
+   The design’s missing-directory protection does not cover missing files inside an existing directory. This also matters for partial working trees.
+   Verification: in-memory execution confirmed collect() discards file identities; downstream omission assessed by source reading. No filesystem fixture executed.
+
+3. P1 — tools/sdd/run_python_suites.py:35–36,54–58 — Matching filenames can be silently rejected by unittest.
+   Concrete input: tracked a/test_ok.py passes; tracked a/test_broken-name.py contains a failing TestCase. Git’s test_*.py pattern includes both, but unittest rejects the hyphenated module filename before importing it. The passing sibling prevents rc 5, so the runner reports success.
+   Verification: read-only, in-memory probe of unittest discovery returned (None, False) for test_broken-name.py and confirmed no import was attempted. Full runner fixture not executed.
+
+4. P1 — tools/sdd/run_python_suites.py:54–58; tools/sdd/test_run_python_suites.py:134–141 — Untracked tests run inside selected directories, contrary to design D1.
+   Concrete input: tracked a/test_ok.py passes; untracked a/test_local.py fails. collect() selects a, then filesystem-based discover runs both files and fails the gate.
+   test_4 places the untracked file in a separate directory, u. It therefore misses this case and passes with the current implementation.
+   Verification: source reading only.
+
+5. P2 — tools/sdd/run_python_suites.py:28,35 — text=True corrupts carriage-return-containing Git paths.
+   NUL delimiters avoid quoting ambiguity, but text mode still performs universal-newline translation. A tracked path containing directory name "a\rb" becomes "a\nb". Usually this produces a loud failure; if both directories exist, discovery can run the wrong directory successfully and omit the intended tests. Two distinct paths can also collapse into one candidate.
+   Non-UTF-8 names produce a different outcome: decoding can raise an uncaught exception, terminating unsuccessfully rather than silently passing.
+   Verification: a read-only subprocess probe emitted b'a\rb/test_ok.py\0'; text=True returned 'a\nb/test_ok.py\x00'. No filesystem fixture executed.
+
+6. P2 — tools/sdd/test_run_python_suites.py:100–108 — The discovery fixture checks headers, not execution of every test.
+   All three fixture files pass, and assertions check only rc 0 plus directory headers. A runner that prints both headers but skips b/c still passes this test. Likewise, skipping a/test_a2.py is undetectable.
+   The current runner prints each header before subprocess execution, so the header itself is not execution evidence.
+   Verification: source reading only.
+
+7. P2 — tools/sdd/test_run_python_suites.py:168–173 — test_7 does not exercise the claimed default-argument path.
+   It directly calls collect(run_python_suites.ROOT). Changing main()’s no-argument root selection to Path.cwd() would leave this test passing. All TempRepo.run() calls supply an explicit repository argument, so they also miss that regression.
+   Verification: source reading only.
+
+Checked and found sound:
+- No P0 established for the supplied current repository layout and normal environment.
+- ROOT’s parents[2] calculation is correct for tools/sdd/run_python_suites.py.
+- The Git glob includes root-level test_*.py; -z avoids core.quotePath escaping.
+- Separate Python processes prevent module-cache collisions between directories.
+- Direct discovery of each parent directory handles nested directories without __init__.py.
+- Nonzero child statuses, including rc 5 and signal termination, enter the failure summary. Ordinary import errors fail discovery.
+- Headers and summaries explicitly flush. Stream interleaving does not change return codes.
+- The shown Makefile recipe has no error-ignoring prefix or pipeline. Python failure stops subsequent recipe lines; missing a128 self-test script fails loudly.
+- TempRepo removes inherited GIT_* variables, disables system/global Git configuration, uses absolute -C paths, checks the temporary toplevel before staging, and confines supplied fixture paths to its temporary tree.
+- test_7 performs candidate collection; test_8 reads the Makefile. Neither explicitly writes the outer repository.
+- All-skipped suites normally return success under unittest; the stated zero-test guard does not detect that condition.
+
+Not checked:
+- Actual repository files, index, environment, sparse checkout, submodules, gate wiring, or complete Makefile.
+- The unavailable recipe() helper and a128 self-test implementation.
+- Actual execution of the 13 suites, mutation suite, or TempRepo fixtures.
+- Host startup hooks and inherited Python configuration. HOME, XDG_CONFIG_HOME and PYTHONPATH remain inherited; fixture execution is not fully hermetic, but no concrete outer-repository write was established.
+- No files were created, edited or deleted; no Git commands, network calls, or memory/retrieval tools were used.
+hook: Stop
+hook: Stop
+hook: Stop Completed
+hook: Stop Failed
+tokens used
+54,492
+1. P1 — tools/sdd/run_python_suites.py:25–35 — Inherited Git environment can silently select another index.
+   collect() inherits GIT_DIR, GIT_WORK_TREE and GIT_INDEX_FILE; git -C does not neutralize them. Concrete input: GIT_INDEX_FILE points to an alternate index containing only scripts/test_example.py. The runner discovers scripts, runs its passing tests, and returns 0 while other tracked suites in the intended repository never run. Omitting tools/sdd also prevents test_7 from detecting missing directories. TempRepo sanitizes these variables; the production runner does not.
+   Verification: source reading only. No evidence that today’s gate has this environment; therefore not P0.
+
+2. P1 — tools/sdd/run_python_suites.py:35–36,54–58 — A missing tracked file is silently skipped when another test in its directory passes.
+   Concrete input: index contains a/test_ok.py and a/test_failure.py; working tree contains only passing test_ok.py. collect() reduces both entries to a. unittest scans existing files, runs test_ok.py, and returns 0. The runner never checks that test_failure.py exists.
+   The design’s missing-directory protection does not cover missing files inside an existing directory. This also matters for partial working trees.
+   Verification: in-memory execution confirmed collect() discards file identities; downstream omission assessed by source reading. No filesystem fixture executed.
+
+3. P1 — tools/sdd/run_python_suites.py:35–36,54–58 — Matching filenames can be silently rejected by unittest.
+   Concrete input: tracked a/test_ok.py passes; tracked a/test_broken-name.py contains a failing TestCase. Git’s test_*.py pattern includes both, but unittest rejects the hyphenated module filename before importing it. The passing sibling prevents rc 5, so the runner reports success.
+   Verification: read-only, in-memory probe of unittest discovery returned (None, False) for test_broken-name.py and confirmed no import was attempted. Full runner fixture not executed.
+
+4. P1 — tools/sdd/run_python_suites.py:54–58; tools/sdd/test_run_python_suites.py:134–141 — Untracked tests run inside selected directories, contrary to design D1.
+   Concrete input: tracked a/test_ok.py passes; untracked a/test_local.py fails. collect() selects a, then filesystem-based discover runs both files and fails the gate.
+   test_4 places the untracked file in a separate directory, u. It therefore misses this case and passes with the current implementation.
+   Verification: source reading only.
+
+5. P2 — tools/sdd/run_python_suites.py:28,35 — text=True corrupts carriage-return-containing Git paths.
+   NUL delimiters avoid quoting ambiguity, but text mode still performs universal-newline translation. A tracked path containing directory name "a\rb" becomes "a\nb". Usually this produces a loud failure; if both directories exist, discovery can run the wrong directory successfully and omit the intended tests. Two distinct paths can also collapse into one candidate.
+   Non-UTF-8 names produce a different outcome: decoding can raise an uncaught exception, terminating unsuccessfully rather than silently passing.
+   Verification: a read-only subprocess probe emitted b'a\rb/test_ok.py\0'; text=True returned 'a\nb/test_ok.py\x00'. No filesystem fixture executed.
+
+6. P2 — tools/sdd/test_run_python_suites.py:100–108 — The discovery fixture checks headers, not execution of every test.
+   All three fixture files pass, and assertions check only rc 0 plus directory headers. A runner that prints both headers but skips b/c still passes this test. Likewise, skipping a/test_a2.py is undetectable.
+   The current runner prints each header before subprocess execution, so the header itself is not execution evidence.
+   Verification: source reading only.
+
+7. P2 — tools/sdd/test_run_python_suites.py:168–173 — test_7 does not exercise the claimed default-argument path.
+   It directly calls collect(run_python_suites.ROOT). Changing main()’s no-argument root selection to Path.cwd() would leave this test passing. All TempRepo.run() calls supply an explicit repository argument, so they also miss that regression.
+   Verification: source reading only.
+
+Checked and found sound:
+- No P0 established for the supplied current repository layout and normal environment.
+- ROOT’s parents[2] calculation is correct for tools/sdd/run_python_suites.py.
+- The Git glob includes root-level test_*.py; -z avoids core.quotePath escaping.
+- Separate Python processes prevent module-cache collisions between directories.
+- Direct discovery of each parent directory handles nested directories without __init__.py.
+- Nonzero child statuses, including rc 5 and signal termination, enter the failure summary. Ordinary import errors fail discovery.
+- Headers and summaries explicitly flush. Stream interleaving does not change return codes.
+- The shown Makefile recipe has no error-ignoring prefix or pipeline. Python failure stops subsequent recipe lines; missing a128 self-test script fails loudly.
+- TempRepo removes inherited GIT_* variables, disables system/global Git configuration, uses absolute -C paths, checks the temporary toplevel before staging, and confines supplied fixture paths to its temporary tree.
+- test_7 performs candidate collection; test_8 reads the Makefile. Neither explicitly writes the outer repository.
+- All-skipped suites normally return success under unittest; the stated zero-test guard does not detect that condition.
+
+Not checked:
+- Actual repository files, index, environment, sparse checkout, submodules, gate wiring, or complete Makefile.
+- The unavailable recipe() helper and a128 self-test implementation.
+- Actual execution of the 13 suites, mutation suite, or TempRepo fixtures.
+- Host startup hooks and inherited Python configuration. HOME, XDG_CONFIG_HOME and PYTHONPATH remain inherited; fixture execution is not fully hermetic, but no concrete outer-repository write was established.
+- No files were created, edited or deleted; no Git commands, network calls, or memory/retrieval tools were used.

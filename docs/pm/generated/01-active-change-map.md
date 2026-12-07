@@ -220,3 +220,4 @@
 | `a232-profile-comparisons-split-by-state-rev` | STORY-TOS-a232 | archived |
 | `a234-precommit-strict-openspec-validate` | STORY-TOS-a234 | archived |
 | `a235-listed-stock-reads-are-read-only` | STORY-TOS-a235 | archived |
+| `a236-sdd-test-runs-every-python-suite` | STORY-TOS-a236 | archived |

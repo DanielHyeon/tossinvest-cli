@@ -1,0 +1,18 @@
+# a236 리뷰 수리 RED — 2026-12-08T02:51:25+09:00 — HEAD 1555c7971 + test_9 추가(픽스처 env 미수정)
+# 명령: TMPDIR=/tmp/claude-1000 python3 -m unittest discover -s tools/sdd -p test_run_python_suites.py -k test_9
+F
+======================================================================
+FAIL: test_9_inherited_git_env_cannot_reach_outer_repo (test_run_python_suites.RunPythonSuitesTests.test_9_inherited_git_env_cannot_reach_outer_repo)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/daniel/tossos-work/a236/tools/sdd/test_run_python_suites.py", line 173, in test_9_inherited_git_env_cannot_reach_outer_repo
+    self.assertEqual(outer.git("ls-files").stdout, "")
+AssertionError: 'a/test_a.py\n' != ''
+- a/test_a.py
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.017s
+
+FAILED (failures=1)
+# rc=1
