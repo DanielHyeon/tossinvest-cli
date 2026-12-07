@@ -448,11 +448,12 @@ func parseDartDPS(body []byte, corp, observedAt string) (DiscDPS, error) {
 	}
 }
 
-// 적정가 주식수 근거(D10 43): 유통주식수(보통주 distb_stock_co), 없으면 발행주식수(istc_totqy)로 「대체」.
+// 적정가 주식수 근거(D10 43): 유통주식수(보통주 distb_stock_co), 없거나 0 이면 발행주식수(istc_totqy)로 「대체」.
+// 0 을 "-" 와 같게 보는 것은 a235 사람 조건 「값이 없거나 0이면 결측으로 표시(0으로 채우지 말 것)」을 KR 주식수로 넓힌 Manager 해석.
 const (
 	DartSharesBasisOutstanding      = "outstanding"
 	DartSharesBasisIssuedSubstitute = "issued_substitute" // 「대체」 표시
-	DartSharesMissing               = "shares_absent"     // 둘 다 "-" — 0 으로 채우지 않음
+	DartSharesMissing               = "shares_absent"     // 둘 다 "-" 이거나 0 — 0 으로 채우지 않음
 )
 
 // DartSharesPick 은 ValInput.Shares 에 넣을 값과 그 근거임. Shares 가 nil 이면 Missing 이 있음.
@@ -462,13 +463,16 @@ type DartSharesPick struct {
 	Missing string   `json:"shares_missing,omitempty"`
 }
 
+// dartPositive 는 dartGrouped 가 쉼표를 뗀 숫자 문자열이 0 보다 큰지 봄(nil = "-", "0" · "000" 은 0).
+func dartPositive(v *string) bool { return v != nil && strings.TrimLeft(*v, "0") != "" }
+
 func dartValShares(s DartShares, observedAt string) DartSharesPick {
 	f := ValFact{Name: "shares", Unit: "shares", FilingID: s.FilingID, Period: s.Period, ObservedAt: observedAt}
 	switch {
-	case s.Outstanding != nil:
+	case dartPositive(s.Outstanding):
 		f.Value = *s.Outstanding
 		return DartSharesPick{Shares: &f, Basis: DartSharesBasisOutstanding}
-	case s.Issued != nil:
+	case dartPositive(s.Issued):
 		f.Value = *s.Issued
 		return DartSharesPick{Shares: &f, Basis: DartSharesBasisIssuedSubstitute}
 	default:

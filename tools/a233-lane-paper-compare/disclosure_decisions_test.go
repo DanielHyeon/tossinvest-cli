@@ -29,6 +29,11 @@ func TestDartValSharesSubstitution(t *testing.T) {
 		{"outstanding", p("5919637922"), p("5827808935"), "5827808935", DartSharesBasisOutstanding, ""},
 		{"substitute_issued", p("5919637922"), nil, "5919637922", DartSharesBasisIssuedSubstitute, ""},
 		{"both_absent", nil, nil, "", "", DartSharesMissing},
+		// 수리 3(a235 사람 조건 「값이 없거나 0이면 결측」을 KR 주식수로 넓힘 — Manager 해석): 0 은 "-" 와 같게.
+		{"outstanding_zero_substitute", p("5919637922"), p("0"), "5919637922", DartSharesBasisIssuedSubstitute, ""},
+		{"outstanding_zero_issued_zero", p("0"), p("0"), "", "", DartSharesMissing},
+		{"outstanding_zero_issued_dash", nil, p("0"), "", "", DartSharesMissing},
+		{"outstanding_dash_issued_zero", p("000"), nil, "", "", DartSharesMissing},
 	}
 	for _, tc := range cases {
 		s := base
