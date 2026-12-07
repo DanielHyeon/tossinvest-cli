@@ -143,13 +143,14 @@ func testDiscSession(t *testing.T, m Market, dir string, maxCalls int, mem *disc
 		t.Fatal(err)
 	}
 	s.c.sleep = func(time.Duration) {}
+	s.wait = func(ctx context.Context, _ time.Duration) error { return ctx.Err() } // 비 JSON 재시도 대기도 건너뜀(간격은 recordWaits 로 셈)
 	return s
 }
 
 var discTestAt = time.Date(2026, 11, 16, 11, 30, 0, 0, time.UTC) // 20:30 KST
 
-// TestDiscCacheHitMakesNoCall 은 같은 키 문서를 다른 세션(다음 실행)이 다시 부르지 않고(호출 0), 캐시에서 읽은 문서도 원래 해시 · 조회 시각으로
-// 출처 기록에 실림을 고정함.
+// TestDiscCacheHitMakesNoCall 은 같은 키 문서를 다른 세션(같은 단계 날짜의 재개 실행)이 다시 부르지 않고(호출 0), 캐시에서 읽은 문서도 원래 해시 · 조회 시각으로
+// 출처 기록에 실림을 고정함. 정기보고서는 D10 72 부터 단계 날짜 이름이라 재개는 같은 단계 날짜로 봄(다음 날은 TestDiscFinancialsAreStageDayNamed).
 func TestDiscCacheHitMakesNoCall(t *testing.T) {
 	dir, ctx := t.TempDir(), context.Background()
 	mem := &discMem{resp: samsungDocs(t).resp}
@@ -159,11 +160,11 @@ func TestDiscCacheHitMakesNoCall(t *testing.T) {
 		t.Fatalf("first fetch %+v noData %v err %v", r1.Report, noData, err)
 	}
 	src1 := s1.take()
-	if mem.total() != 1 || len(src1) != 1 || src1[0].Endpoint != "opendart_fnltt_00126380_2026_11014" {
+	if mem.total() != 1 || len(src1) != 1 || src1[0].Endpoint != "opendart_fnltt_00126380_2026_11014_d2026-11-16" {
 		t.Fatalf("first fetch calls %d sources %+v", mem.total(), src1)
 	}
 	s2 := testDiscSession(t, MarketKR, dir, 10, mem, discTestAt.Add(24*time.Hour))
-	r2, _, err := s2.dartFinancials(ctx, dartSamsungCorp, 2026, dartReprtQ3, "2026-11-17")
+	r2, _, err := s2.dartFinancials(ctx, dartSamsungCorp, 2026, dartReprtQ3, "2026-11-16")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -179,7 +180,7 @@ func TestDiscCacheHitMakesNoCall(t *testing.T) {
 }
 
 // TestDiscCacheNoDataIsDayKeyed 는 013 을 그날(단계 날짜)만 기억함을 고정함: 같은 날 다시 부르지 않고, 다음 날은 다시 부름(접수됐을 수 있음).
-// 다음 날 접수되면 고정 이름으로 쓰고 날짜 이름은 지움.
+// 다음 날 접수되면 그 날짜 이름으로 쓰고(D10 72 — 정기보고서는 단계 날짜 이름) 옛 날짜 이름은 지움.
 func TestDiscCacheNoDataIsDayKeyed(t *testing.T) {
 	dir, ctx := t.TempDir(), context.Background()
 	docs := samsungDocs(t)
@@ -208,8 +209,8 @@ func TestDiscCacheNoDataIsDayKeyed(t *testing.T) {
 		t.Fatalf("filed later: noData %v err %v calls %d", noData, err, mem.total())
 	}
 	names := discCacheNames(t, dir)
-	if !slices.Equal(names, []string{"opendart_fnltt_00126380_2026_11011.json"}) {
-		t.Errorf("cache files %v, want only the permanent name (day names pruned)", names)
+	if !slices.Equal(names, []string{"opendart_fnltt_00126380_2026_11011_d2026-11-18.json"}) {
+		t.Errorf("cache files %v, want only the latest stage-day name (older day names pruned)", names)
 	}
 }
 
@@ -240,12 +241,12 @@ func TestDiscCacheHashMismatchRefetches(t *testing.T) {
 		return r
 	}
 	want := fetch()
-	p := filepath.Join(dir, "opendart_fnltt_00126380_2026_11014.json")
+	p := filepath.Join(dir, "opendart_fnltt_00126380_2026_11014_d2026-11-16.json") // D10 72 — 단계 날짜 이름
 	for i, corrupt := range []func(e *discCacheEntry){
 		func(e *discCacheEntry) { e.Body = append(e.Body, ' ') },       // 본문만 바뀜
 		func(e *discCacheEntry) { e.SHA256 = strings.Repeat("0", 64) }, // 해시만 바뀜
 		func(e *discCacheEntry) { e.Name = "opendart_fnltt_x" },        // 다른 키의 파일
-		func(e *discCacheEntry) { e.NoData = true },                    // 고정 이름에 「없음」(해시는 맞음 — store 는 이렇게 쓰지 않음)
+		func(e *discCacheEntry) { e.FetchedAt = "2026-11-16 11:30" },   // 조회 시각 모양이 RFC3339Nano 가 아님(W2a 생존 변이 c6) — 해시는 맞음
 	} {
 		var e discCacheEntry
 		raw, err := os.ReadFile(p)
@@ -261,23 +262,39 @@ func TestDiscCacheHashMismatchRefetches(t *testing.T) {
 			t.Errorf("corruption %d: calls %d (want refetch), report %+v", i, mem.total(), got.Report)
 		}
 	}
-	// 날마다 받지 않는 문서의 날짜 이름에 「없음」이 아닌 본문 — store 는 이렇게 쓰지 않으므로 없는 것으로 봄.
-	var e discCacheEntry
-	raw, err := os.ReadFile(p)
-	if err != nil || json.Unmarshal(raw, &e) != nil {
-		t.Fatal(err)
+	// 고정 이름 문서(기업개황 — D10 72 뒤 날마다 받지 않는 KR 문서는 이것뿐)의 두 어긋남: 고정 이름에 「없음」 · 날짜 이름에 「없음」이 아닌 본문.
+	// store 는 둘 다 이렇게 쓰지 않으므로 없는 것으로 보고 다시 받음.
+	company := func() {
+		t.Helper()
+		s := testDiscSession(t, MarketKR, dir, 10, mem, discTestAt)
+		if _, _, err := s.dartCompany(ctx, dartSamsungCorp, "2026-11-16"); err != nil {
+			t.Fatal(err)
+		}
 	}
-	e.Name += "_d2026-11-16"
-	raw, _ = json.Marshal(e)
-	if err := os.Remove(p); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(filepath.Join(dir, e.Name+".json"), raw, 0o600); err != nil {
-		t.Fatal(err)
-	}
-	before := mem.total()
-	if got := fetch(); mem.total() != before+1 || got.Report.FilingID != want.Report.FilingID {
-		t.Errorf("body under a day name of a non-daily doc: calls %d (want refetch)", mem.total()-before)
+	company()
+	cp := filepath.Join(dir, "opendart_company_00126380.json")
+	for i, move := range []func(e *discCacheEntry) string{
+		func(e *discCacheEntry) string { e.NoData = true; return cp },                                          // 고정 이름에 「없음」(해시는 맞음)
+		func(e *discCacheEntry) string { e.Name += "_d2026-11-16"; return filepath.Join(dir, e.Name+".json") }, // 날짜 이름에 본문
+	} {
+		var e discCacheEntry
+		raw, err := os.ReadFile(cp)
+		if err != nil || json.Unmarshal(raw, &e) != nil {
+			t.Fatal(err)
+		}
+		dst := move(&e)
+		raw, _ = json.Marshal(e)
+		if err := os.Remove(cp); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(dst, raw, 0o600); err != nil {
+			t.Fatal(err)
+		}
+		before := mem.total()
+		company()
+		if mem.total() != before+1 {
+			t.Errorf("company mismatch %d: calls %d (want refetch)", i, mem.total()-before)
+		}
 	}
 }
 
@@ -359,11 +376,11 @@ func TestDiscCacheDailyDocsAreDayKeyed(t *testing.T) {
 func TestDiscCacheAcceptsAccessionKey(t *testing.T) {
 	dir := t.TempDir()
 	s := testDiscSession(t, MarketUS, dir, 10, &discMem{}, discTestAt)
-	d := discDoc{group: discGroupEDGAR, kind: "form4", parts: []string{"0000320193-26-000010"}}
+	d := discDoc{group: discGroupEDGAR, kind: discDocForm4, parts: []string{"0000320193-26-000010"}}
 	calls := 0
 	call := func(string) error { calls++; s.tap.body = []byte("<ownershipDocument/>"); return nil }
 	for _, day := range []string{"2026-12-07", "2026-12-08"} {
-		if b, _, _, err := s.fetch(d, day, call); err != nil || string(b) != "<ownershipDocument/>" {
+		if b, _, _, err := s.fetch(context.Background(), d, day, call); err != nil || string(b) != "<ownershipDocument/>" {
 			t.Fatalf("%s: body %q err %v", day, b, err)
 		}
 	}
@@ -371,7 +388,7 @@ func TestDiscCacheAcceptsAccessionKey(t *testing.T) {
 		t.Errorf("accession key: calls %d files %v", calls, discCacheNames(t, dir))
 	}
 	for _, bad := range []string{"../x", "a_b", "a.b", ""} {
-		if _, _, _, err := s.fetch(discDoc{group: discGroupEDGAR, kind: "form4", parts: []string{bad}}, "2026-12-07", call); err == nil {
+		if _, _, _, err := s.fetch(context.Background(), discDoc{group: discGroupEDGAR, kind: "form4", parts: []string{bad}}, "2026-12-07", call); err == nil {
 			t.Errorf("key part %q accepted", bad)
 		}
 	}
@@ -434,6 +451,7 @@ func TestDiscTransientSplit(t *testing.T) {
 		{de(discReasonHTTP, "500"), true}, {de(discReasonHTTP, "503"), true}, {de(discReasonDartStatus, "020"), true},
 		{de(discReasonCallCap, ""), true}, {de(discReasonStopped, "http_429"), true}, {de(discReasonRedirect, "302"), true},
 		{de(discReasonTimeout, ""), true}, {de(discReasonTransport, ""), true}, {de(discReasonCoverage, ""), false},
+		{de(discReasonNotJSON, ""), false}, // D10 71 — 재시도 뒤에도 비 JSON 이면 그 문서만 결측
 		{context.Canceled, true}, {errors.New("caller defect"), true},
 		{errors.Join(errors.New("wrapped"), de(discReasonSchema, "")), false},
 	} {
@@ -473,7 +491,7 @@ func TestDiscCacheDirMustBePlain(t *testing.T) {
 func TestDiscCacheIgnoresSpecialAndOversizeFiles(t *testing.T) {
 	ctx := context.Background()
 	mem := &discMem{resp: samsungDocs(t).resp}
-	const name = "opendart_fnltt_00126380_2026_11014.json"
+	const name = "opendart_fnltt_00126380_2026_11014_d2026-11-16.json" // W2b: 정기보고서는 단계 날짜 이름(D10 72)
 	for _, c := range []struct {
 		kind  string
 		plant func(t *testing.T, p string)

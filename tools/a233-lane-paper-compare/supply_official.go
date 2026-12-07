@@ -162,6 +162,25 @@ func (s *officialSupplier) calendar(day string) (*SessionDay, error) {
 	return c, nil
 }
 
+// futureDays 는 day 뒤 거래일을 공식 달력의 다음 영업일(nextBusinessDay) 사슬로 최대 usFutureDays 개 돌려줌(design D12 추가 — 평일 가정 없음).
+// 달력 호출은 day 뒤 최대 +6(day 의 달력은 이미 받음). 응답이 OK 가 아니거나(날짜 불일치는 어댑터가 closed 로 돌려줌 — official.go Calendar, 판정 한 곳) · 다음 영업일이 비었거나 앞으로 가지 않으면
+// 거기서 멈춤(그 뒤는 「미확인」 — 오류 아님, 실적 구간이 nil 로 남음). 오류는 ctx 취소뿐(calendar 가 그대로 돌려줌).
+func (s *officialSupplier) futureDays(day string) ([]string, error) {
+	var out []string
+	for cur := day; len(out) < usFutureDays; {
+		if _, err := s.calendar(cur); err != nil {
+			return nil, err
+		}
+		sd, ok := s.sessions[cur]
+		if !ok || !officialValidDate(sd.NextBusinessDay) || sd.NextBusinessDay <= cur {
+			break
+		}
+		cur = sd.NextBusinessDay
+		out = append(out, cur)
+	}
+	return out, nil
+}
+
 // heldSymbols 는 직전 원장에서 시장 m 에 보유하거나 대기 주문을 둔 종목(세 계좌 합, 정렬 · 중복 없음)임.
 func heldSymbols(prev Ledger, m Market) []string {
 	var out []string

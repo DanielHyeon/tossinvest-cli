@@ -291,8 +291,12 @@ func (w *runWorld) run(t *testing.T, at time.Time, args ...string) (int, string,
 }
 
 // discArgs 는 공시 인자(캐시 디렉터리 · 그 시장의 공시 상한)를 더함 — 시험이 이미 준 인자는 그대로 둠.
+// KR 체결 회차에는 더하지 않음(공시를 부르지 않아 공시 인자를 받지 않음 — D10 71).
 func (w *runWorld) discArgs(args []string) []string {
 	out := slices.Clone(args)
+	if i, j := slices.Index(args, "--market"), slices.Index(args, "--stage"); i >= 0 && j >= 0 && i+1 < len(args) && j+1 < len(args) && args[i+1] == "KR" && args[j+1] == StageFills {
+		return out
+	}
 	if !slices.Contains(args, "--disclosure-cache") {
 		out = append(out, "--disclosure-cache", w.discCache)
 	}

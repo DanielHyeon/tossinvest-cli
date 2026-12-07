@@ -25,10 +25,15 @@ func TestRunDisclosureArgs(t *testing.T) {
 	if _, ok := runDeps.disc.(laneADisc); !ok {
 		t.Fatalf("production assembler %T, want laneADisc (W2a)", runDeps.disc)
 	}
+	// W2b: 생산 조립기는 레인 A 만 끼움(US 실행 가능, KR 은 레인 B — W3 — 전까지 거부).
+	if a, b := runDeps.disc.Lanes(); !a || b {
+		t.Fatalf("production lanes A %t B %t, want A only (W2b)", a, b)
+	}
 	day := "2025-10-27"
 	w := newRunWorld(t, []string{day})
 	base := []string{"run", "--config-dir", w.configDir, "--state", w.state, "--max-calls", "50", "--date", day}
-	kr := append(append([]string{}, base...), "--market", "KR", "--stage", "fills")
+	// KR 행은 신호 회차(체결 회차는 공시 인자를 받지 않음 — D10 71, TestRunKRFillsRejectsDisclosureArgs).
+	kr := append(append([]string{}, base...), "--market", "KR", "--stage", "signals")
 	us := append(append([]string{}, base...), "--market", "US")
 	for _, c := range []struct {
 		name string
@@ -50,9 +55,12 @@ func TestRunDisclosureArgs(t *testing.T) {
 			t.Errorf("%s: rc %d err %q opened %d/%d hits %d", c.name, rc, errb.String(), w.opened, w.discOpens, w.f.hitCount())
 		}
 	}
-	// 대조: 공시 인자가 맞으면 돎(상태 디렉터리의 형제 경로는 밖임 — 접두어만 같은 경로를 안으로 보지 않음).
+	// 대조: 공시 인자가 맞으면 돎(상태 디렉터리의 형제 경로는 밖임 — 접두어만 같은 경로를 안으로 보지 않음). KR 체결 회차는 세션을 열지 않음.
 	w.discCache = w.state + "-cache"
-	if rc, _, errOut := w.run(t, atKST(day, 15, 45), "--market", "KR", "--date", day, "--stage", "fills"); rc != 0 || w.discOpens != 1 {
+	if rc, _, errOut := w.run(t, atKST(day, 15, 45), "--market", "KR", "--date", day, "--stage", "fills"); rc != 0 || w.discOpens != 0 {
+		t.Errorf("KR fills rc %d err %q disclosure opens %d, want 0 opens", rc, errOut, w.discOpens)
+	}
+	if rc, _, errOut := w.run(t, atKST(day, 20, 30), "--market", "KR", "--date", day, "--stage", "signals"); rc != 0 || w.discOpens != 1 {
 		t.Errorf("valid args rc %d err %q disclosure opens %d", rc, errOut, w.discOpens)
 	}
 	// 대조: 일일 상한(2,000)은 OpenDART 만임 — US 는 그보다 큰 EDGAR 상한도 사용법 오류가 아님(시장 조건만 따로 못 박는 행).
@@ -146,8 +154,13 @@ func TestRunKRLaneAEndToEnd(t *testing.T) {
 	if s.Latest != "2026 Q3" || len(s.Missing) != 0 || len(in.LaneAScores) != 1 {
 		t.Errorf("lane A scores %+v", in.LaneAScores)
 	}
-	if c := candOf(t, in, "000010"); c.Sector == nil || c.Item2 == nil || c.Item6 == nil || c.MarketCap == nil {
-		t.Errorf("candidate 000010 %+v", c)
+	c := candOf(t, in, "000010")
+	if c.Sector == nil || c.Item2 == nil || c.Item3 == nil || c.Item4 == nil || c.Item6 == nil || c.MarketCap == nil {
+		t.Fatalf("candidate 000010 %+v", c)
+	}
+	// 점수 값(W2a 생존 변이 a13): 삼성 표본 · D 종가 1270 → 항목 2 = 0 · 3 = 1 · 4 = 2 · 6 = 2(손 유도는 TestAssembleLaneAKRScoreValuesTrackObservedPrice), 소계 5.
+	if *c.Item2 != 0 || *c.Item3 != 1 || *c.Item4 != 2 || *c.Item6 != 2 || s.Score == nil || s.Score.Subtotal == nil || *s.Score.Subtotal != 5 {
+		t.Errorf("candidate 000010 points %d %d %d %d", *c.Item2, *c.Item3, *c.Item4, *c.Item6)
 	}
 	disc := 0
 	for _, src := range in.Sources {
@@ -166,7 +179,8 @@ func TestRunKRLaneAEndToEnd(t *testing.T) {
 	if s := sigOf(t, sigs, "000030"); s.Reason != "no_entry_setup" {
 		t.Errorf("screened candidate reason %q, want the price reason no_entry_setup", s.Reason)
 	}
-	if s := sigOf(t, sigs, "000010"); s.Reason == "input_missing" || s.Reason == "" && !s.Pass {
+	// 소계 5 + 항목 7(가격 표본 laneAPullback — 2) = 7 < 8 → total_below_8(판정 함수 그대로).
+	if s := sigOf(t, sigs, "000010"); s.Reason != "total_below_8" || s.Total == nil || *s.Total != 7 || s.Item7 == nil || *s.Item7 != 2 {
 		t.Errorf("assembled candidate signal %+v", s)
 	}
 	var vout, verr bytes.Buffer

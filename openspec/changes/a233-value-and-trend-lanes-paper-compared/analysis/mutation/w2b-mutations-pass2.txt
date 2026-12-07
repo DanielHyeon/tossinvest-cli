@@ -1,0 +1,14 @@
+CONTROL (무변이) SURVIVED []
+N05 CAUGHT | 대기 중 취소 무시 → ctx 취소 시험 | disclosure_cache.go | 잡은 시험: TestDiscNotJSONWaitErrorStops
+N06 SURVIVED | 재시도 전 붙잡은 본문 비우기 삭제 → 재시도 시험 | disclosure_cache.go | 잡은 시험: -
+N07 CAUGHT | Form 4(XML)도 비 JSON 재시도 → Form 4 호출 수 시험 | disclosure_cache.go | 잡은 시험: TestAssembleLaneAUSForm4UnparsableNotRetriedNorCached
+F4b CAUGHT | 해석 못 하는 Form 4 원문도 캐시 → Form 4 실패 시험 | disclosure_cache.go | 잡은 시험: TestAssembleLaneAUSForm4UnparsableNotRetriedNorCached
+U04 CAUGHT | 미래 거래일을 후보마다 받음 → 달력 호출 수 시험 | assemble_us.go | 잡은 시험: TestUSFutureFetchedOncePerStage
+U07 CAUGHT | 짝짓기 같은 거리면 늦은 추정 → 짝짓기 시험 | assemble_us.go | 잡은 시험: TestUSEarnRecordTieBreaks
+U08 CAUGHT | 실제 접수일 같은 거리면 늦은 것 → 기록 시험 | assemble_us.go | 잡은 시험: TestUSEarnRecordTieBreaks
+U09 SURVIVED | 미래 거래일 0 이어도 판정 → 미확인 시험 | assemble_us.go | 잡은 시험: -
+U10 SURVIVED | 마지막 추정만 봄 → 구간 안 우선 시험 | assemble_us.go | 잡은 시험: -
+U13 CAUGHT | 판정일 당일 8-K 제외 → 당일 포함 시험 | assemble_us.go | 잡은 시험: TestUSEarningsFilingDayBoundary
+P02b CAUGHT | 어댑터의 달력 날짜 불일치 검사 삭제 → 공급 시험(today date mismatch) | official.go | 잡은 시험: TestOfficialCalendar, TestSupplierFillsUndecidableBranches, TestSupplierTradingDaysAndCalendar
+P04 CAUGHT | 달력 오류를 미확인으로 → 공급 오류 시험 | supply_official.go | 잡은 시험: TestSupplierFutureDaysCancelledIsError
+합계 CAUGHT 9 · SURVIVED 3

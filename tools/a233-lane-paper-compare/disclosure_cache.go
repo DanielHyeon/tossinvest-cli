@@ -4,7 +4,8 @@ package main
 // 무엇을 하나: 문서 하나를 (출처 · 문서 종류 · 법인/CIK · 회계연도 · 보고서 코드) 키로 캐시에서 찾고, 없으면 기존 읽기 함수(opendart.go · edgar.go)로
 // 받아 본문 바이트 · SHA-256 · 조회 시각을 둠. 판정용 값은 언제나 캐시한 바이트를 기존 해석기로 다시 풀어 얻음(캐시 적중 · 새로 받음이 같은 길).
 // 받은 문서(캐시에서 읽은 것 포함)는 원래 해시 · 조회 시각으로 출처 기록에 실음 — verify 는 inputs.json 만 읽고 캐시를 읽지 않음.
-// 날마다 바뀌는 문서(corpCode · 티커 표 · submissions · companyfacts)와 OpenDART 「없음」(013)은 단계 날짜를 키에 넣어 그날만 기억함.
+// 날마다 바뀌는 문서(corpCode · 티커 표 · submissions · companyfacts · 정기보고서 · 배당 — 뒤 둘은 D10 72)와 OpenDART 「없음」(013)은 단계 날짜를 키에 넣어 그날만 기억함.
+// 기업개황은 고정 이름에 수집 뒤 30일 만료(D10 71), Form 4 원문은 접수번호 이름에 만료 없음(제출 뒤 바뀌지 않음 — 정정은 4/A 로 따로 옴).
 // 일시 실패(상한 · 걸쇠 · 429 · 5xx · 전송)는 캐시하지 않음 — 다시 돌리면 받을 수 있는 것을 굳히지 않게.
 // 비밀: 파일 이름은 키 조각(검사한 모양)만, 내용은 본문 · 해시 · 시각만 — URL · 질의 · 키 · 연락처를 싣지 않음. 본문에 키 · 연락처가 섞였으면 쓰지 않음.
 
@@ -36,7 +37,26 @@ const (
 	discDocTickers      = "tickers"
 	discDocSubmissions  = "submissions"
 	discDocCompanyFacts = "companyfacts"
+	discDocForm4        = "form4"
 )
+
+// discCompanyTTL 은 기업개황 캐시 만료임(사람 결정 D10 71 — 수집 시각 fetched_at 기준 30일). 정기보고서 · 배당은 단계 날짜 이름(D10 72)이라 만료가 따로 없음.
+const discCompanyTTL = 30 * 24 * time.Hour
+
+// discNotJSONBackoff 는 200 비 JSON 본문의 재시도 간격임(총괄 기본값 — 사람은 「3회 · 지수 백오프」만 정함, D10 71). 길이 = 재시도 횟수(최대 4 시도).
+var discNotJSONBackoff = []time.Duration{1 * time.Second, 2 * time.Second, 4 * time.Second}
+
+// discWaitCtx 는 재시도 대기의 기본 구현임 — ctx 가 취소되면 기다리지 않고 ctx 오류를 돌려줌.
+func discWaitCtx(ctx context.Context, d time.Duration) error {
+	t := time.NewTimer(d)
+	defer t.Stop()
+	select {
+	case <-ctx.Done():
+		return ctx.Err()
+	case <-t.C:
+		return nil
+	}
+}
 
 // discKeyPart 는 캐시 이름 조각 하나의 모양임(법인코드 · 연도 · 보고서 코드 · CIK · 접수번호). 경로 구분자 · 점 · 밑줄이 들어갈 수 없음.
 var discKeyPart = regexp.MustCompile(`^[A-Za-z0-9-]+$`)
@@ -98,6 +118,11 @@ type discSession struct {
 	now     func() time.Time
 	secrets []string       // 캐시에 쓰면 안 되는 값(OpenDART 키 · EDGAR 연락처, 빈 값 제외)
 	sources []SourceRecord // 아직 단계 입력에 싣지 않은 출처 기록
+	// wait 는 비 JSON 재시도 대기임(시험은 기록만 하는 가짜로 바꿈 — 실제로 자지 않음).
+	wait func(ctx context.Context, d time.Duration) error
+	// future 는 단계 날짜 뒤 거래일(공식 달력 nextBusinessDay 사슬, 최대 usFutureDays 개)을 돌려줌 — run 이 공급자의 것을 끼움.
+	// nil 이면 미래 거래일 미확인(US 실적 구간 nil).
+	future func(day string) ([]string, error)
 }
 
 // openDiscSession 은 시장 m 의 공시 세션을 엶. 그 시장이 쓰지 않는 출처는 걸쇠를 걸어 둠(KR 실행은 EDGAR, US 실행은 OpenDART 를 부르지 않음).
@@ -131,7 +156,7 @@ func openDiscSession(m Market, cacheDir string, maxCalls int, dartKey, edgarCont
 	if fi, err := os.Lstat(cacheDir); err != nil || !fi.IsDir() {
 		return nil, fmt.Errorf("a233: disclosure cache %s is not a plain directory", cacheDir)
 	}
-	s := &discSession{c: c, tap: tap, dir: cacheDir, now: now}
+	s := &discSession{c: c, tap: tap, dir: cacheDir, now: now, wait: discWaitCtx}
 	for _, v := range []string{dartKey, edgarContact} {
 		if v != "" {
 			s.secrets = append(s.secrets, v)
@@ -235,7 +260,7 @@ func (s *discSession) store(base string, e discCacheEntry) error {
 // fetch 는 문서 d 의 본문을 돌려줌. noData 는 OpenDART 013(그날 그 요청의 데이터 없음 — 본문 nil).
 // call 은 기존 읽기 함수를 부르는 자리(at = 조회 시각, 해석 결과는 버림 — 바이트만 씀). 적중이면 call 을 부르지 않음(호출 0).
 // call 이 돌려준 오류 중 013 만 기억하고 나머지는 그대로 돌려줌(캐시하지 않음).
-func (s *discSession) fetch(d discDoc, day string, call func(at string) error) (body []byte, fetchedAt string, noData bool, err error) {
+func (s *discSession) fetch(ctx context.Context, d discDoc, day string, call func(at string) error) (body []byte, fetchedAt string, noData bool, err error) {
 	base, err := d.base()
 	if err != nil {
 		return nil, "", false, err
@@ -251,6 +276,12 @@ func (s *discSession) fetch(d discDoc, day string, call func(at string) error) (
 		if !ok || name == base && e.NoData || name == dayName && !d.daily && !e.NoData {
 			continue
 		}
+		// 기업개황은 수집 뒤 30일을 넘으면 다시 받음(D10 71). load 가 fetched_at 모양을 이미 확인함.
+		if name == base && d.kind == discDocCompany {
+			if at, _ := time.Parse(time.RFC3339Nano, e.FetchedAt); s.now().Sub(at) > discCompanyTTL {
+				continue
+			}
+		}
 		s.sources = append(s.sources, SourceRecord{Endpoint: name, FetchedAt: e.FetchedAt, SHA256: e.SHA256})
 		if e.NoData {
 			return nil, e.FetchedAt, true, nil
@@ -260,6 +291,21 @@ func (s *discSession) fetch(d discDoc, day string, call func(at string) error) (
 	at := s.now().UTC().Format(time.RFC3339Nano)
 	s.tap.body = nil
 	err = call(at)
+	// 200 인데 JSON 이 아닌 본문(점검 페이지 등)은 그 문서만 다시 보냄(D10 71) — 시도마다 공시 상한을 셈(get 이 셈).
+	for i := 0; s.notJSON(d, err); i++ {
+		if i == len(discNotJSONBackoff) {
+			var de *discError
+			errors.As(err, &de) // notJSON 이 참이면 *discError 임
+			err = &discError{Group: de.Group, Endpoint: de.Endpoint, Reason: discReasonNotJSON}
+			break
+		}
+		if werr := s.wait(ctx, discNotJSONBackoff[i]); werr != nil {
+			return nil, "", false, werr
+		}
+		at = s.now().UTC().Format(time.RFC3339Nano)
+		s.tap.body = nil
+		err = call(at)
+	}
 	var de *discError
 	switch {
 	case err == nil:
@@ -288,8 +334,18 @@ func (s *discSession) fetch(d discDoc, day string, call func(at string) error) (
 	return e.Body, at, false, nil
 }
 
+// notJSON 은 이번 시도가 「200 본문이 JSON 이 아님」인지임: 기존 읽기 함수는 그것을 모양 불일치(schema)로 돌려주므로 붙잡은 본문을 직접 봄.
+// corpCode(zip)와 Form 4(XML)는 JSON 문서가 아니라 대상이 아님. 상한 초과 본문은 사유가 body_too_large 라 대상이 아님.
+func (s *discSession) notJSON(d discDoc, err error) bool {
+	var de *discError
+	if d.kind == discDocCorpCode || d.kind == discDocForm4 || !errors.As(err, &de) || de.Reason != discReasonSchema {
+		return false
+	}
+	return s.tap.body != nil && !json.Valid(s.tap.body)
+}
+
 // discTransient 는 다시 돌리면 다른 답을 받을 수 있는 실패인지 가름(타입 · 사유로만 — 문구 비교 없음).
-// 결정적(그 종목만 결측): 본문 모양 · 표본 밖 모양 · 본문 상한 · submissions recent 범위 부족 · 013 · 401 · 403 · 429 밖 4xx.
+// 결정적(그 종목만 결측): 본문 모양 · 재시도 뒤에도 비 JSON · 표본 밖 모양 · 본문 상한 · submissions recent 범위 부족 · 013 · 401 · 403 · 429 밖 4xx.
 // 일시(단계를 쓰지 않음): 상한 · 걸쇠 · 리다이렉트 · 시간 초과 · 전송 · 5xx · 013 밖 OpenDART status(걸쇠를 검) · *discError 가 아닌 오류(취소된 ctx · 호출자 결함).
 func discTransient(err error) bool {
 	var de *discError
@@ -297,7 +353,7 @@ func discTransient(err error) bool {
 		return true
 	}
 	switch de.Reason {
-	case discReasonSchema, discReasonUnmeasured, discReasonTooLarge, discReasonCoverage:
+	case discReasonSchema, discReasonUnmeasured, discReasonTooLarge, discReasonCoverage, discReasonNotJSON:
 		return false
 	case discReasonHTTP:
 		code, cerr := strconv.Atoi(de.Detail)
@@ -315,7 +371,7 @@ func discTransient(err error) bool {
 // --- 문서별 읽기(캐시 경유). 반환 값은 언제나 캐시한 바이트를 기존 해석기로 푼 것임. ---
 
 func (s *discSession) dartCorpCodes(ctx context.Context, day string) (map[string]string, error) {
-	body, _, noData, err := s.fetch(discDoc{group: discGroupDART, kind: discDocCorpCode, daily: true}, day, func(string) error {
+	body, _, noData, err := s.fetch(ctx, discDoc{group: discGroupDART, kind: discDocCorpCode, daily: true}, day, func(string) error {
 		_, err := s.c.dartCorpCodes(ctx)
 		return err
 	})
@@ -332,9 +388,9 @@ func (s *discSession) dartCorpCodes(ctx context.Context, day string) (map[string
 	return m, nil
 }
 
-// dartCompany 는 기업개황임 — 업종 코드는 거의 바뀌지 않아 만료 없이 둠(Manager 해석, D10 65 「최초 약 400 호출, 이후 캐시」와 같은 방향).
+// dartCompany 는 기업개황임 — 고정 이름, 수집 뒤 30일 만료(사람 결정 D10 71, fetch 의 discCompanyTTL).
 func (s *discSession) dartCompany(ctx context.Context, corp, day string) (DartCompany, bool, error) {
-	body, _, noData, err := s.fetch(discDoc{group: discGroupDART, kind: discDocCompany, parts: []string{corp}}, day, func(string) error {
+	body, _, noData, err := s.fetch(ctx, discDoc{group: discGroupDART, kind: discDocCompany, parts: []string{corp}}, day, func(string) error {
 		_, err := s.c.dartCompany(ctx, corp)
 		return err
 	})
@@ -349,8 +405,9 @@ func (s *discSession) dartCompany(ctx context.Context, corp, day string) (DartCo
 }
 
 // dartFinancials 는 정기보고서 하나(연결)임. noData = 013(그날 그 보고서 없음).
+// 단계 날짜 이름(사람 결정 D10 72 — 「단계 날짜가 바뀌면 만료」: 정정 공시가 다음 단계에 반영되게, 같은 단계의 재개 실행은 호출 0).
 func (s *discSession) dartFinancials(ctx context.Context, corp string, year int, reprt, day string) (DiscReport, bool, error) {
-	body, at, noData, err := s.fetch(discDoc{group: discGroupDART, kind: discDocFnltt, parts: []string{corp, strconv.Itoa(year), reprt}}, day, func(at string) error {
+	body, at, noData, err := s.fetch(ctx, discDoc{group: discGroupDART, kind: discDocFnltt, parts: []string{corp, strconv.Itoa(year), reprt}, daily: true}, day, func(at string) error {
 		_, err := s.c.dartFinancials(ctx, corp, year, reprt, at)
 		return err
 	})
@@ -364,9 +421,9 @@ func (s *discSession) dartFinancials(ctx context.Context, corp string, year int,
 	return r, false, nil
 }
 
-// dartDPS 는 사업보고서 배당 사항임. noData = 013.
+// dartDPS 는 사업보고서 배당 사항임. noData = 013. 단계 날짜 이름(D10 72 — 정기보고서와 같음).
 func (s *discSession) dartDPS(ctx context.Context, corp string, year int, day string) (DiscDPS, bool, error) {
-	body, at, noData, err := s.fetch(discDoc{group: discGroupDART, kind: discDocAlot, parts: []string{corp, strconv.Itoa(year), dartReprtFY}}, day, func(at string) error {
+	body, at, noData, err := s.fetch(ctx, discDoc{group: discGroupDART, kind: discDocAlot, parts: []string{corp, strconv.Itoa(year), dartReprtFY}, daily: true}, day, func(at string) error {
 		_, err := s.c.dartDPS(ctx, corp, year, at)
 		return err
 	})
@@ -381,7 +438,7 @@ func (s *discSession) dartDPS(ctx context.Context, corp string, year int, day st
 }
 
 func (s *discSession) edgarTickers(ctx context.Context, day string) (map[string]int, error) {
-	body, _, _, err := s.fetch(discDoc{group: discGroupEDGAR, kind: discDocTickers, daily: true}, day, func(string) error {
+	body, _, _, err := s.fetch(ctx, discDoc{group: discGroupEDGAR, kind: discDocTickers, daily: true}, day, func(string) error {
 		_, err := s.c.edgarTickers(ctx)
 		return err
 	})
@@ -396,7 +453,7 @@ func (s *discSession) edgarTickers(ctx context.Context, day string) (map[string]
 }
 
 func (s *discSession) edgarSubmissions(ctx context.Context, cik int, day string) (EdgarSubmissions, error) {
-	body, _, _, err := s.fetch(discDoc{group: discGroupEDGAR, kind: discDocSubmissions, parts: []string{fmt.Sprintf("%010d", cik)}, daily: true}, day, func(string) error {
+	body, _, _, err := s.fetch(ctx, discDoc{group: discGroupEDGAR, kind: discDocSubmissions, parts: []string{fmt.Sprintf("%010d", cik)}, daily: true}, day, func(string) error {
 		_, err := s.c.edgarSubmissions(ctx, cik)
 		return err
 	})
@@ -412,7 +469,7 @@ func (s *discSession) edgarSubmissions(ctx context.Context, cik int, day string)
 
 // edgarCompanyFacts 는 판정일 asOf(단계 날짜)까지 접수된 정기보고서들임.
 func (s *discSession) edgarCompanyFacts(ctx context.Context, cik int, day string) (EdgarFacts, error) {
-	body, at, _, err := s.fetch(discDoc{group: discGroupEDGAR, kind: discDocCompanyFacts, parts: []string{fmt.Sprintf("%010d", cik)}, daily: true}, day, func(at string) error {
+	body, at, _, err := s.fetch(ctx, discDoc{group: discGroupEDGAR, kind: discDocCompanyFacts, parts: []string{fmt.Sprintf("%010d", cik)}, daily: true}, day, func(at string) error {
 		_, err := s.c.edgarCompanyFacts(ctx, cik, day, at)
 		return err
 	})
@@ -424,4 +481,35 @@ func (s *discSession) edgarCompanyFacts(ctx context.Context, cik int, day string
 		return EdgarFacts{}, discSchema(&s.c.edgar, edgarDataHost+fmt.Sprintf("/api/xbrl/companyfacts/CIK%010d.json", cik), err)
 	}
 	return ef, nil
+}
+
+// edgarForm4 는 판정일 day 기준 30일 창의 Form 4 를 원문 캐시(접수번호 이름, 만료 없음)로 읽어 클러스터 결과를 냄 — 기록만(판정 입력 아님, D5).
+// 결정적 실패(모양 · 4xx · recent 범위 부족 · 창 안 4/A)는 그 종목 확인 불가(form4_<사유>)로 두고 단계는 계속, 일시 실패는 오류(단계 미기록).
+func (s *discSession) edgarForm4(ctx context.Context, sym string, cik int, sub EdgarSubmissions, day string) (Form4Result, error) {
+	in, err := s.c.edgarForm4Read(ctx, sym, cik, sub, day, func(f EdgarFiling, path string) ([]byte, error) {
+		body, _, _, err := s.fetch(ctx, discDoc{group: discGroupEDGAR, kind: discDocForm4, parts: []string{f.Accession}}, day, func(string) error {
+			b, err := s.c.get(ctx, &s.c.edgar, edgarWWWHost, path, nil)
+			if err != nil {
+				return err
+			}
+			if _, err := parseForm4(b, cik, f.Accession); err != nil {
+				return discSchema(&s.c.edgar, edgarWWWHost+path, err) // 해석 못 하는 원문은 캐시하지 않음
+			}
+			return nil
+		})
+		return body, err
+	})
+	if err != nil {
+		why, ok := discMissReason(discDocForm4, err)
+		if !ok {
+			return Form4Result{}, err
+		}
+		return Form4Result{Symbol: sym, Status: Form4StatusUnavailable, Reason: why}, nil
+	}
+	r, err := Form4Cluster(in, day)
+	if err != nil {
+		// 방어용 — 읽기가 판정일 뒤 접수를 거르고(실제 Form 4 거래일은 접수일 이하) 거래일 모양을 검사함. 판정과 무관한 기록이라 단계를 멈추지 않음.
+		return Form4Result{Symbol: sym, Status: Form4StatusUnavailable, Reason: "form4_cluster_invalid"}, nil
+	}
+	return r, nil
 }

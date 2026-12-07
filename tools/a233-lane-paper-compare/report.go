@@ -31,6 +31,10 @@ const (
 	reportDividendBasis = "배당은 세전 · 현금 적립 · 재투자 없음(D10-7)"
 	reportNoRecord      = "이 기간 기록 없음"
 	reportForm4Note     = "Form 4 클러스터 플래그는 기록만이고 어느 레인의 매수 판정에도 쓰지 않음"
+	// reportFillNoDisc 는 체결 단계 매매의 표시임(D10 71 — KR 체결 회차는 공시 세션을 열지 않음, US 체결도 공시를 부르지 않음).
+	reportFillNoDisc = "공시 없이 집행"
+	// reportLimitUSDividendSample 은 D10 51 「배당 증거 개념 9 개 목록 승인 — AAPL 1곳 표본에서 고른 것이라는 한계를 리포트 한계 머리말에 적는다」의 문장임.
+	reportLimitUSDividendSample = "US 배당 증거 개념 9 개 목록은 AAPL 1곳 표본에서 고른 것 — 다른 회사의 배당 개념 이름이 다르면 결측으로 남음(D10 51)"
 )
 
 // 판정 일정(사람 결정 2026-12-07, design D9): 8주 1차 판정, 청산 10건 미만이면 2주 연장 최대 두 번(10 · 12주), 4주부터 「예비」.
@@ -431,6 +435,8 @@ func (r *reporter) head(b *strings.Builder) {
 	line("%s", reportLimitSP500)
 	line("%s", reportLimitNotEval)
 	line("%s", reportLimitNXT)
+	line("%s", reportLimitUSDividendSample)
+	r.fillStageLine(line)
 	line("종가 출처: %s · US %s", dailyCloseSource[MarketKR], dailyCloseSource[MarketUS])
 	for _, m := range []Market{MarketKR, MarketUS} {
 		sig := r.stages(m, stageSignals)
@@ -576,6 +582,9 @@ func (r *reporter) head(b *strings.Builder) {
 	r.recordedSymbols(line, "주식수 「대체」", "(유통주식수 없음 → 발행주식수)", func(in StageInput) []string { return in.SharesSubstituted })
 	r.universeLines(line)
 	r.laneAScoreLine(line)
+	r.formatErrorLine(line)
+	r.dpsBasisLine(line)
+	r.usEarningsReasonLine(line)
 	r.notApplicableLine(line)
 	line("지수 일봉 시작일 · 200일선 첫 계산일: %s", perMarket(func(m Market) string {
 		sig := r.stages(m, stageSignals)
@@ -881,6 +890,9 @@ func (r *reporter) divergence(b *strings.Builder) {
 				if !ok {
 					why = "후보 아님"
 				}
+				if l.ref.stage == StageFills {
+					why += " · " + reportFillNoDisc
+				}
 				bought[id][t.Symbol] = why
 			}
 		}
@@ -960,7 +972,7 @@ func (r *reporter) signalReturns(b *strings.Builder) {
 					if !r.newBuy(t) {
 						continue
 					}
-					cells := []string{id, string(m), t.Symbol, l.ref.day, t.Price}
+					cells := []string{id, string(m), t.Symbol, l.ref.day + fillLabel(l), t.Price}
 					for _, w := range []int{4, 8} {
 						d, _ := time.Parse("2006-01-02", l.ref.day)
 						target := d.AddDate(0, 0, 7*w).Format("2006-01-02")
@@ -1133,15 +1145,23 @@ func (r *reporter) form4(b *strings.Builder) {
 	b.WriteString("\n## Form 4 클러스터 플래그(US)\n\n- " + reportForm4Note + "\n")
 	recorded := false
 	rows := map[string]bool{}
+	unavailable := 0
 	for _, l := range r.st[MarketUS] {
 		if l.in.Form4 != nil {
 			recorded = true
 		}
 		for _, f := range l.in.Form4 {
+			if f.Status == Form4StatusUnavailable {
+				unavailable++
+			}
 			if f.Cluster != nil && *f.Cluster {
 				rows[fmt.Sprintf("%s (창 %s ~ %s, 보고자 %d명)", f.Symbol, f.WindowStart, f.WindowEnd, len(f.Reporters))] = true
 			}
 		}
+	}
+	if recorded {
+		// 대상 범위(D10 71 승인)와 확인 불가 건수 — 확인 불가를 0 건 플래그로 읽히지 않게.
+		fmt.Fprintf(b, "- Form 4 기록 대상 = 가격 선판정을 통과한 US 레인 A 후보 · 확인 불가 %d건(종목 · 일)\n", unavailable)
 	}
 	switch {
 	case !recorded:
@@ -1224,6 +1244,98 @@ func (r *reporter) filterContribution(b *strings.Builder) {
 		if len(rw.excluded) > 0 {
 			ex = strings.Join(rw.excluded, ", ")
 		}
-		fmt.Fprintf(b, "- %s: 통과 종목 %d · B 기여 합 %s · 적용 불가로 뺀 종목 %s\n", name, rw.n, money(MarketKR, rw.sum), ex)
+		fmt.Fprintf(b, "- %s: 통과 종목 %d · B 기여 합 %s · 적용 불가로 뺀 종목 %s (매수는 체결 단계 — %s)\n", name, rw.n, money(MarketKR, rw.sum), ex, reportFillNoDisc)
 	}
+}
+
+// fillLabel 은 체결 단계 매매에 다는 표시임 — 상태 필드가 아니라 단계 종류에서 나옴(체결 단계는 공시를 부르지 않음, D10 71).
+func fillLabel(l loaded) string {
+	if l.ref.stage == StageFills {
+		return " (" + reportFillNoDisc + ")"
+	}
+	return ""
+}
+
+// fillStageLine 은 체결 단계 수(두 시장 합)와 그 단계가 공시 없이 가격만 쓴다는 문장임(D10 71).
+func (r *reporter) fillStageLine(line func(string, ...any)) {
+	n := len(r.stages(MarketKR, StageFills)) + len(r.stages(MarketUS, StageFills))
+	line("체결 단계 %d회: %s(가격만 씀 — 공시 판정은 그 주문을 낸 신호 단계의 것)", n, reportFillNoDisc)
+}
+
+// laneAScoresOf 는 시장 m 신호 단계들의 레인 A 공시 기록임(기록이 한 번도 없으면 recorded=false — 「기록 없음」).
+func (r *reporter) laneAScoresOf(m Market) (scores []LaneAScore, recorded bool) {
+	for _, l := range r.stages(m, stageSignals) {
+		if l.in.LaneAScores != nil {
+			recorded = true
+			scores = append(scores, l.in.LaneAScores...)
+		}
+	}
+	return scores, recorded
+}
+
+// formatErrorLine 은 시장별 공시 응답 형식 오류 건수임(D10 71): 문서 건수(형식 결측 사유 수)와 종목 · 일 건수(그런 사유가 하나라도 있는 기록 수).
+func (r *reporter) formatErrorLine(line func(string, ...any)) {
+	var parts []string
+	for _, m := range []Market{MarketKR, MarketUS} {
+		scores, recorded := r.laneAScoresOf(m)
+		if !recorded {
+			parts = append(parts, string(m)+" "+reportNoRecord)
+			continue
+		}
+		docs, rows := 0, 0
+		for _, s := range scores {
+			n := 0
+			for _, why := range s.Missing {
+				if discFormatMiss(why) {
+					n++
+				}
+			}
+			docs += n
+			if n > 0 {
+				rows++
+			}
+		}
+		parts = append(parts, fmt.Sprintf("%s 문서 %d · 종목·일 %d", m, docs, rows))
+	}
+	line("공시 응답 형식 오류(응답 형식 오류 — 문서 건수 · 종목·일 건수): %s", strings.Join(parts, " · "))
+}
+
+// dpsBasisLine 은 시장별 주당 배당 근거 건수임(종목 · 일) — 지급 기준(cash_paid)은 선언 값이 아님을 표시(D10 56).
+func (r *reporter) dpsBasisLine(line func(string, ...any)) {
+	var parts []string
+	for _, m := range []Market{MarketKR, MarketUS} {
+		scores, recorded := r.laneAScoresOf(m)
+		if !recorded {
+			parts = append(parts, string(m)+" "+reportNoRecord)
+			continue
+		}
+		n := map[string]int{}
+		for _, s := range scores {
+			n[s.DPSBasis]++
+		}
+		parts = append(parts, fmt.Sprintf("%s 공시 값 %d · 지급 기준 %d · 3년 무배당 %d", m, n[DPSBasisReported], n[DPSBasisCashPaid], n[DPSBasisNoDividend3y]))
+	}
+	line("주당 배당 근거(종목 · 일 건수): %s", strings.Join(parts, " · "))
+}
+
+// usEarningsReasonLine 은 US 실적 구간 판정 까닭별 건수임(가격 통과 후보, 종목 · 일). 기록이 없으면 줄 없음.
+func (r *reporter) usEarningsReasonLine(line func(string, ...any)) {
+	scores, recorded := r.laneAScoresOf(MarketUS)
+	if !recorded {
+		return
+	}
+	n := map[string]int{}
+	for _, s := range scores {
+		if s.USEarnings != "" {
+			n[s.USEarnings]++
+		}
+	}
+	var parts []string
+	for _, k := range sortedKeys(n) {
+		parts = append(parts, fmt.Sprintf("%s %d", k, n[k]))
+	}
+	if len(parts) == 0 {
+		parts = []string{"0건"}
+	}
+	line("US 실적 구간 판정(가격 통과 후보, 종목 · 일 건수): %s", strings.Join(parts, ", "))
 }

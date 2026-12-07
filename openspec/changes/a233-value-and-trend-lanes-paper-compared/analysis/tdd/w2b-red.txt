@@ -1,0 +1,288 @@
+--- FAIL: TestAssembleLaneAUS (0.01s)
+    assemble_lanea_test.go:361: AAPL candidate {Symbol:AAPL Sector:0x140666cee440 MarketCap:0x140666d82840 Item2:0x140666b04260 Item3:0x140666b04268 Item4:0x140666b04290 Item6:0x140666b04298 USEarningsWindow:<nil> DisclosureGap:} us_earnings ""
+    assemble_lanea_test.go:369: unknown ticker {Symbol:ZZZZ Latest: Sector:<nil> DPSBasis: Score:<nil> Missing:[cik_absent] USEarnings:} calls 3
+--- FAIL: TestUSEarningsWindow (0.00s)
+    --- FAIL: TestUSEarningsWindow/only_passed_estimate_→_prior-year_missing (0.00s)
+        assemble_us_test.go:61: window nil reason "" records 0 ([]), want true "earnings_prior_year_8k_missing" 2
+    --- FAIL: TestUSEarningsWindow/no_8-K_at_all_→_prior-year_missing (0.00s)
+        assemble_us_test.go:61: window nil reason "" records 0 ([]), want true "earnings_prior_year_8k_missing" 1
+    --- FAIL: TestUSEarningsWindow/estimate_=_p3_→_window (0.00s)
+        assemble_us_test.go:61: window nil reason "" records 0 ([]), want true "earnings_window_estimate" 1
+    --- FAIL: TestUSEarningsWindow/estimate_=_4th_future_day_→_window (0.00s)
+        assemble_us_test.go:61: window nil reason "" records 0 ([]), want true "earnings_window_estimate" 1
+    --- FAIL: TestUSEarningsWindow/estimate_after_4th_future_day_→_outside (0.00s)
+        assemble_us_test.go:61: window nil reason "" records 0 ([]), want false "outside_window" 0
+    --- FAIL: TestUSEarningsWindow/short_future_→_unconfirmed (0.00s)
+        assemble_us_test.go:61: window nil reason "" records 0 ([]), want nil "future_calendar_unconfirmed" 0
+    --- FAIL: TestUSEarningsWindow/no_future_→_unconfirmed (0.00s)
+        assemble_us_test.go:61: window nil reason "" records 0 ([]), want nil "future_calendar_unconfirmed" 0
+    --- FAIL: TestUSEarningsWindow/no_future_but_nothing_unpassed_→_hold (0.00s)
+        assemble_us_test.go:61: window nil reason "" records 0 ([]), want true "earnings_prior_year_8k_missing" 2
+    --- FAIL: TestUSEarningsWindow/filed_after_stage_day_ignored (0.00s)
+        assemble_us_test.go:61: window nil reason "" records 0 ([]), want true "earnings_prior_year_8k_missing" 1
+    --- FAIL: TestUSEarningsWindow/coverage_starts_too_late (0.00s)
+        assemble_us_test.go:61: window nil reason "" records 0 ([]), want nil "submissions_coverage" 0
+    --- FAIL: TestUSEarningsWindow/coverage_just_enough (0.00s)
+        assemble_us_test.go:61: window nil reason "" records 0 ([]), want false "outside_window" 0
+    --- FAIL: TestUSEarningsWindow/window_beats_unconfirmed (0.00s)
+        assemble_us_test.go:61: window nil reason "" records 0 ([]), want true "earnings_window_estimate" 2
+--- FAIL: TestUSEarningsRecords (0.00s)
+    assemble_us_test.go:84: window nil "" records []
+--- FAIL: TestAssembleLaneAUSEarningsAndForm4 (0.01s)
+    assemble_us_test.go:165: future calls 0, total calls 3 (form 4 0), want 1, 8, 5: [www.sec.gov/files/company_tickers.json? data.sec.gov/submissions/CIK0000320193.json? data.sec.gov/api/xbrl/companyfacts/CIK0000320193.json?]
+    assemble_us_test.go:169: AAPL window nil reason "", want false outside_window
+    assemble_us_test.go:172: earnings records [], want one (AAPL passed estimate)
+--- FAIL: TestAssembleLaneAUSForm4Failures (0.01s)
+    assemble_us_test.go:233: no form 4 record for AAPL in []
+--- FAIL: TestAssembleLaneAUSNoPassAndFutureFailure (0.03s)
+    assemble_us_test.go:259: no pass: calls 0 future 0 earnings []main.EarnRecord(nil) form4 []main.Form4Result(nil)
+    assemble_us_test.go:264: future trading day failure did not stop the stage
+--- FAIL: TestAssembleLaneAUSTickersNotJSON (0.00s)
+    assemble_us_test.go:290: tickers non-JSON: err a233: lane A US 2026-12-07 tickers: a233: edgar www.sec.gov/files/company_tickers.json: schema (tickers: json shape) calls 1 waits [], want not_json error after 4 calls
+--- FAIL: TestSupplierFutureDays (0.03s)
+    assemble_us_test.go:338: chain [] err <nil> calendar calls +0, want [2025-10-28 2025-10-29 2025-10-30 2025-10-31 2025-11-03 2025-11-04 2025-11-05] and +6
+    --- FAIL: TestSupplierFutureDays/calendar_missing_mid-chain (0.01s)
+        assemble_us_test.go:352: chain [] err <nil>, want [2025-10-28 2025-10-29 2025-10-30]
+    --- FAIL: TestSupplierFutureDays/next_business_day_empty (0.01s)
+        assemble_us_test.go:352: chain [] err <nil>, want [2025-10-28 2025-10-29]
+    --- FAIL: TestSupplierFutureDays/next_business_day_backward (0.01s)
+        assemble_us_test.go:352: chain [] err <nil>, want [2025-10-28 2025-10-29]
+    --- FAIL: TestSupplierFutureDays/today_date_mismatch (0.01s)
+        assemble_us_test.go:352: chain [] err <nil>, want [2025-10-28 2025-10-29]
+--- FAIL: TestDiscCacheHitMakesNoCall (0.00s)
+    disclosure_cache_test.go:164: first fetch calls 1 sources [{Endpoint:opendart_fnltt_00126380_2026_11014 FetchedAt:2026-11-16T11:30:00Z SHA256:2ed2a5d4defa5ed0efea551116b252438886946750950d18a5b79947389321be}]
+--- FAIL: TestDiscCacheNoDataIsDayKeyed (0.00s)
+    disclosure_cache_test.go:213: cache files [opendart_fnltt_00126380_2026_11011.json], want only the latest stage-day name (older day names pruned)
+--- FAIL: TestDiscCacheHashMismatchRefetches (0.00s)
+    disclosure_cache_test.go:254: open /tmp/TestDiscCacheHashMismatchRefetches3516759621/001/opendart_fnltt_00126380_2026_11014_d2026-11-16.json: no such file or directory
+--- FAIL: TestDiscTransientSplit (0.00s)
+    disclosure_cache_test.go:459: discTransient(a233: opendart x: not_json) = true, want false
+--- FAIL: TestDiscNotJSONRetriesPerDocument (0.01s)
+    --- FAIL: TestDiscNotJSONRetriesPerDocument/second_attempt_JSON (0.00s)
+        disclosure_w2b_test.go:63: company {CorpCode: StockCode: IndustryCode:} noData false err a233: opendart opendart.fss.or.kr/api/company.json: schema (not json with status)
+    --- FAIL: TestDiscNotJSONRetriesPerDocument/four_attempts_not_JSON (0.00s)
+        disclosure_w2b_test.go:82: err a233: opendart opendart.fss.or.kr/api/company.json: schema (not json with status), want deterministic not_json
+    --- FAIL: TestDiscNotJSONRetriesPerDocument/cap_during_retries (0.00s)
+        disclosure_w2b_test.go:118: err a233: opendart opendart.fss.or.kr/api/company.json: schema (not json with status) calls 1 counted 1, want call_cap after 2 counted attempts
+    --- FAIL: TestDiscNotJSONRetriesPerDocument/cancel_during_wait (0.00s)
+        disclosure_w2b_test.go:131: err a233: opendart opendart.fss.or.kr/api/company.json: schema (not json with status) calls 1, want context.Canceled after one call
+    --- FAIL: TestDiscNotJSONRetriesPerDocument/EDGAR_JSON_docs_retried (0.00s)
+        disclosure_w2b_test.go:166: err a233: edgar www.sec.gov/files/company_tickers.json: schema (tickers: json shape), want not_json
+        disclosure_w2b_test.go:166: err a233: edgar data.sec.gov/submissions/CIK0000320193.json: schema (submissions: json shape), want not_json
+        disclosure_w2b_test.go:166: err a233: edgar data.sec.gov/api/xbrl/companyfacts/CIK0000320193.json: schema (companyfacts: json shape), want not_json
+        disclosure_w2b_test.go:170: calls 3 waits 0, want 12 and 9
+--- FAIL: TestDiscFinancialsAreStageDayNamed (0.00s)
+    disclosure_w2b_test.go:194: first stage day: calls 2 sources [{Endpoint:opendart_fnltt_00126380_2026_11014 FetchedAt:2026-11-16T11:30:00Z SHA256:2ed2a5d4defa5ed0efea551116b252438886946750950d18a5b79947389321be} {Endpoint:opendart_alot_00126380_2025_11011 FetchedAt:2026-11-16T11:30:00Z SHA256:794dc1d225335847601e4bcc870224ad190c3afaf3e996430c8f7659f367d1d7}]
+--- FAIL: TestDiscCompanyTTL (0.00s)
+    disclosure_w2b_test.go:240: 30 days + 1ns: calls 1 sources [{Endpoint:opendart_company_00126380 FetchedAt:2026-11-16T11:30:00Z SHA256:fd82ad34e86dd0bdba38f449be62c6efebfd76620680c3d5b3c915ddb138cb89}], want a refetch with the new hash and time
+    disclosure_w2b_test.go:243: after refetch: calls 1 sources [{Endpoint:opendart_company_00126380 FetchedAt:2026-11-16T11:30:00Z SHA256:fd82ad34e86dd0bdba38f449be62c6efebfd76620680c3d5b3c915ddb138cb89}], want the overwritten entry to hit
+--- FAIL: TestLaneADisclosureGapReason (0.01s)
+    lanea_w2b_test.go:142: ⓐ item4 nil with gap: reason "input_missing", want response_format_error
+    lanea_w2b_test.go:142: ⓐ item6 nil with gap: reason "input_missing", want response_format_error
+    lanea_w2b_test.go:142: ⓐ sector nil with gap: reason "input_missing", want response_format_error
+    lanea_w2b_test.go:142: ⓐ all disclosure nil with gap: reason "input_missing", want response_format_error
+    lanea_w2b_test.go:142: ⓐ item2 nil with gap: reason "input_missing", want response_format_error
+    lanea_w2b_test.go:142: ⓐ item3 nil with gap: reason "input_missing", want response_format_error
+--- FAIL: TestStageInputRejectsUnknownDisclosureGap (0.00s)
+    lanea_w2b_test.go:184: gap "input_missing" accepted
+    lanea_w2b_test.go:184: gap "made_up" accepted
+    lanea_w2b_test.go:184: gap "response_format_error " accepted
+--- FAIL: TestAssembleLaneANotJSONOneSymbol (0.08s)
+    lanea_w2b_test.go:219: KB {Symbol:105560 Latest: Sector:0x140666e24000 DPSBasis: Score:<nil> Missing:[fnltt_schema] USEarnings:} gap ""
+    lanea_w2b_test.go:222: waits [], want [1 2 4] (one document, three retries)
+    lanea_w2b_test.go:228: KB signal reason "input_missing", want response_format_error
+    lanea_w2b_test.go:248: fnltt schema: gap "", want "response_format_error" (missing [fnltt_schema])
+--- FAIL: TestReportFillStageNoDisclosureLine (0.00s)
+    report_w2b_test.go:29: line [], want "체결 단계 3회: 공시 없이 집행(가격만 씀 — 공시 판정은 그 주문을 낸 신호 단계의 것)"
+--- FAIL: TestReportTradesCarryNoDisclosureLabel (0.00s)
+    report_w2b_test.go:48: signal returns lack "| A | KR | A1 | 2026-11-17 (공시 없이 집행) |":
+        
+        ## 신호 단위 4·8주 수익(진입가 대비, 달력 28·56일 뒤 그날 이하 마지막 종가)
+        
+        | 계좌 | 시장 | 종목 | 진입일 | 진입가 | 4주 | 8주 |
+        |---|---|---|---|---|---|---|
+        | A | KR | A1 | 2026-11-17 | 100 | 미도달 | 미도달 |
+        | A | US | U1 | 2026-11-17 | 100 | 미도달 | 미도달 |
+        | B | KR | B1 | 2026-11-17 | 100 | 미도달 | 미도달 |
+    report_w2b_test.go:48: signal returns lack "| A | US | U1 | 2026-11-17 (공시 없이 집행) |":
+        
+        ## 신호 단위 4·8주 수익(진입가 대비, 달력 28·56일 뒤 그날 이하 마지막 종가)
+        
+        | 계좌 | 시장 | 종목 | 진입일 | 진입가 | 4주 | 8주 |
+        |---|---|---|---|---|---|---|
+        | A | KR | A1 | 2026-11-17 | 100 | 미도달 | 미도달 |
+        | A | US | U1 | 2026-11-17 | 100 | 미도달 | 미도달 |
+        | B | KR | B1 | 2026-11-17 | 100 | 미도달 | 미도달 |
+    report_w2b_test.go:48: signal returns lack "| B | KR | B1 | 2026-11-17 (공시 없이 집행) |":
+        
+        ## 신호 단위 4·8주 수익(진입가 대비, 달력 28·56일 뒤 그날 이하 마지막 종가)
+        
+        | 계좌 | 시장 | 종목 | 진입일 | 진입가 | 4주 | 8주 |
+        |---|---|---|---|---|---|---|
+        | A | KR | A1 | 2026-11-17 | 100 | 미도달 | 미도달 |
+        | A | US | U1 | 2026-11-17 | 100 | 미도달 | 미도달 |
+        | B | KR | B1 | 2026-11-17 | 100 | 미도달 | 미도달 |
+    report_w2b_test.go:55: divergence lacks "A1(B 신호: upside_below_50 · 공시 없이 집행)":
+        
+        ## 레인 간 갈린 지점(KR — 한 레인만 새로 산 종목)
+        
+        - A 만 산 종목: A1(B 신호: upside_below_50)
+        - B 만 산 종목: B1(A 신호: total_below_8)
+    report_w2b_test.go:55: divergence lacks "B1(A 신호: total_below_8 · 공시 없이 집행)":
+        
+        ## 레인 간 갈린 지점(KR — 한 레인만 새로 산 종목)
+        
+        - A 만 산 종목: A1(B 신호: upside_below_50)
+        - B 만 산 종목: B1(A 신호: total_below_8)
+    report_w2b_test.go:61: filter contribution lacks the label:
+        
+        ## 재무 필터 항목별 기여(레인 B, 적용 불가 제외)
+        
+        - debt: 통과 종목 1 · B 기여 합 -300 · 적용 불가로 뺀 종목 없음
+    report_w2b_test.go:64: KR 2026-11-17: no account B
+--- FAIL: TestReportDisclosureFormatErrorLine (0.00s)
+    report_w2b_test.go:85: line [], want "공시 응답 형식 오류(응답 형식 오류 — 문서 건수 · 종목·일 건수): KR 문서 4 · 종목·일 3 · US 문서 0 · 종목·일 0"
+    report_w2b_test.go:89: no US record: []
+--- FAIL: TestReportUSEarningsAndForm4Lines (0.00s)
+    report_w2b_test.go:105: earnings line [], want "US 실적 구간 판정(가격 통과 후보, 종목 · 일 건수): earnings_window_estimate 1, future_calendar_unconfirmed 1, outside_window 2"
+    report_w2b_test.go:110: form 4 section:
+        
+        ## Form 4 클러스터 플래그(US)
+        
+        - Form 4 클러스터 플래그는 기록만이고 어느 레인의 매수 판정에도 쓰지 않음
+        - 플래그 0건
+--- FAIL: TestReportDPSBasisAndSampleLimit (0.00s)
+    report_w2b_test.go:129: line [], want "주당 배당 근거(종목 · 일 건수): KR 공시 값 1 · 지급 기준 0 · 3년 무배당 0 · US 공시 값 1 · 지급 기준 1 · 3년 무배당 1"
+    report_w2b_test.go:132: sample limit ""
+    report_w2b_test.go:137: head lacks the W2b lines:
+        ## 한계 — 먼저 읽을 것
+        
+        - v4 수동 계좌와 출처·종목 선택이 다름 — 공식 Open API·OpenDART·EDGAR 입력으로 규칙을 다시 계산한 종이 계좌임
+        - 표본 기간: KR 2026-12-07 ~ 2026-12-07 (관측 1일) · US 2026-12-07 ~ 2026-12-07 (관측 1일)
+        - 국면 쏠림(신호 단계 국면 일수): KR 공격 0일 · 중립 0일 · 방어 0일 · US 공격 0일 · 중립 0일 · 방어 0일
+        - 나스닥 종합 대신 ONEQ 일봉 사용
+        - 미국 갭 조건은 ONEQ 체결 봉으로 근사한 것이라 KOSPI 지수 분봉을 쓰는 한국보다 느슨한 프록시다 — ONEQ 빈 분의 원인 미확인
+        - US 후보군은 「S&P 500 근사(시총 상위 500)」 — 실제 S&P 500 은 위원회가 유동성·수익성·업종 대표성으로 고르고, 이 근사는 NYSE·NASDAQ 보통주 시총 상위만 본다
+        - NOT_EVALUATED: 레인 A 항목 6 의 자사주, 「반증 조건」 매도(사람 판단) — 가격 규칙만 집행함
+        - KR 일봉은 NXT 포함 — 이평선·52주 고가·주봉 조건과 거래량 기반 항목이 이 일봉을 씀
+        - 종가 출처: KR 종목 일봉 = NXT 08:01 시가 ~ 20:00 종가 · KOSPI 지수 일봉 = 정규장(측정 2026-12-07) · US 종가 출처 미확정
+        - 20일선 아래·200일선 위 — 중립 70% 판정일: KR 0일 / 관측 1일
+        - 20일선 아래·200일선 위 — 중립 70% 판정일: US 0일 / 관측 1일
+        - 1분봉 결측 일수(분봉 조회 실패 사유가 하나라도 있는 날): KR 0일 · US 0일
+        - 달력 미수신으로 가격 판정 불가: KR 0일 · US 0일
+        - 청산 판정 불가(exit_unavailable — 분봉 미수신 · 개장 분 미도달 등): KR 0일 · 종목 없음 · US 0일 · 종목 없음
+        - 지연 손절 0건 (KR 0 · US 0) — 분봉 결손 구간의 손절은 잡지 못한다 (값이 깨진 분봉을 버린 기록 minute_invalid 0건)
+        - 확정 못 해 새로 사지 않은 날: 국면 판정 불가(데이터 결손) KR 0일 · US 0일 · 상태 없는 거래일 KR 셀 수 없음(입력 거래일 목록이 기준일까지 안 닿음 — 마지막 신호 2026-12-07 뒤 달력 0일) · US 셀 수 없음(입력 거래일 목록이 기준일까지 안 닿음 — 마지막 신호 2026-12-07 뒤 달력 0일) (하드 오류 · 미실행 — 원장 미전진, 신규 매수 0)
+        - 묵은 평가 가격(그날 일봉 없이 이전 종가로 평가한 보유 종목): KR 종목 0 · 계좌·종목·날 0건 · US 종목 0 · 계좌·종목·날 0건
+        - 진입 보류(entry_minute_missing): KR A 0 · B 0 · B-noavg 0 · US A 0 · B 0 · B-noavg 0
+        - 배당은 세전 · 현금 적립 · 재투자 없음(D10-7)
+        - 배당 미반영: 이 기간 기록 없음 — 배당 미반영은 고배당 레인 B 에 불리한 편향
+        - 발행주식수 결측: 이 기간 기록 없음
+        - 주식수 「대체」: 이 기간 기록 없음
+        - 레인 A 공시 채점(가격 통과 후보, 종목 · 일 건수): KR 평가 2 · 결측 0 · US 평가 3 · 결측 0
+        - 재무 필터 「적용 불가」 통과: 이 기간 기록 없음
+        - 지수 일봉 시작일 · 200일선 첫 계산일: KR 지수 일봉 없음 · US 지수 일봉 없음
+        - US 실적 구간: 추정 오류 이 기간 기록 없음 · 미보유 사유: 실적 추정 구간 0건
+--- FAIL: TestRunCommandEndToEnd (0.02s)
+    run_cmd_test.go:655: run [--market KR --date 2025-10-27 --stage fills] rc 2
+        stdout 
+        stderr a233-lane-paper-compare: run usage: --max-dart-calls 는 양의 정수(공시 HTTP 시도 상한, OpenDART 는 2000 이하)
+        사용법: verify [--state DIR] | report --as-of YYYY-MM-DD [--state DIR] |
+                run --market KR|US --date YYYY-MM-DD --config-dir DIR --max-calls N --disclosure-cache DIR
+                    (KR: --max-dart-calls N --stage fills|signals · US: --max-edgar-calls N) [--state DIR]
+--- FAIL: TestRunCommandRefusals (0.00s)
+    run_cmd_test.go:818: 차단 창 2025-10-27 10:00:00 +0900 KST: rc 2 err "a233-lane-paper-compare: run usage: --max-dart-calls 는 양의 정수(공시 HTTP 시도 상한, OpenDART 는 2000 이하)\n사용법: verify [--state DIR] | report --as-of YYYY-MM-DD [--state DIR] |\n        run --market KR|US --date YYYY-MM-DD --config-dir DIR --max-calls N --disclosure-cache DIR\n            (KR: --max-dart-calls N --stage fills|signals · US: --max-edgar-calls N) [--state DIR]\n" opened 0 hits 0
+    run_cmd_test.go:818: 차단 창 2025-10-27 10:00:00 -0400 EDT: rc 2 err "a233-lane-paper-compare: run usage: --max-dart-calls 는 양의 정수(공시 HTTP 시도 상한, OpenDART 는 2000 이하)\n사용법: verify [--state DIR] | report --as-of YYYY-MM-DD [--state DIR] |\n        run --market KR|US --date YYYY-MM-DD --config-dir DIR --max-calls N --disclosure-cache DIR\n            (KR: --max-dart-calls N --stage fills|signals · US: --max-edgar-calls N) [--state DIR]\n" opened 0 hits 0
+    run_cmd_test.go:826: 장 전 체결 단계 rc 2 err "a233-lane-paper-compare: run usage: --max-dart-calls 는 양의 정수(공시 HTTP 시도 상한, OpenDART 는 2000 이하)\n사용법: verify [--state DIR] | report --as-of YYYY-MM-DD [--state DIR] |\n        run --market KR|US --date YYYY-MM-DD --config-dir DIR --max-calls N --disclosure-cache DIR\n            (KR: --max-dart-calls N --stage fills|signals · US: --max-edgar-calls N) [--state DIR]\n"
+    run_cmd_test.go:831: 체결 단계 rc 2 a233-lane-paper-compare: run usage: --max-dart-calls 는 양의 정수(공시 HTTP 시도 상한, OpenDART 는 2000 이하)
+        사용법: verify [--state DIR] | report --as-of YYYY-MM-DD [--state DIR] |
+                run --market KR|US --date YYYY-MM-DD --config-dir DIR --max-calls N --disclosure-cache DIR
+                    (KR: --max-dart-calls N --stage fills|signals · US: --max-edgar-calls N) [--state DIR]
+--- FAIL: TestRunRefusesStageOnTransientFailure (0.00s)
+    run_cmd_test.go:885: 체결 단계 rc 2 a233-lane-paper-compare: run usage: --max-dart-calls 는 양의 정수(공시 HTTP 시도 상한, OpenDART 는 2000 이하)
+        사용법: verify [--state DIR] | report --as-of YYYY-MM-DD [--state DIR] |
+                run --market KR|US --date YYYY-MM-DD --config-dir DIR --max-calls N --disclosure-cache DIR
+                    (KR: --max-dart-calls N --stage fills|signals · US: --max-edgar-calls N) [--state DIR]
+--- FAIL: TestUnconfirmedUniverseIsRecordedNotReused (0.01s)
+    run_cmd_test.go:971: 2025-10-27 fills rc 2 a233-lane-paper-compare: run usage: --max-dart-calls 는 양의 정수(공시 HTTP 시도 상한, OpenDART 는 2000 이하)
+        사용법: verify [--state DIR] | report --as-of YYYY-MM-DD [--state DIR] |
+                run --market KR|US --date YYYY-MM-DD --config-dir DIR --max-calls N --disclosure-cache DIR
+                    (KR: --max-dart-calls N --stage fills|signals · US: --max-edgar-calls N) [--state DIR]
+--- FAIL: TestRunDisclosureArgs (0.00s)
+    run_disclosure_test.go:30: production lanes A false B false, want A only (W2b)
+--- FAIL: TestRunKRLaneAEndToEnd (0.01s)
+    run_disclosure_test.go:137: fills rc 2 a233-lane-paper-compare: run usage: --max-dart-calls 는 양의 정수(공시 HTTP 시도 상한, OpenDART 는 2000 이하)
+        사용법: verify [--state DIR] | report --as-of YYYY-MM-DD [--state DIR] |
+                run --market KR|US --date YYYY-MM-DD --config-dir DIR --max-calls N --disclosure-cache DIR
+                    (KR: --max-dart-calls N --stage fills|signals · US: --max-edgar-calls N) [--state DIR]
+--- FAIL: TestRunDisclosureCapAndTransientResume (0.01s)
+    run_disclosure_test.go:207: fills rc 2 a233-lane-paper-compare: run usage: --max-dart-calls 는 양의 정수(공시 HTTP 시도 상한, OpenDART 는 2000 이하)
+        사용법: verify [--state DIR] | report --as-of YYYY-MM-DD [--state DIR] |
+                run --market KR|US --date YYYY-MM-DD --config-dir DIR --max-calls N --disclosure-cache DIR
+                    (KR: --max-dart-calls N --stage fills|signals · US: --max-edgar-calls N) [--state DIR]
+--- FAIL: TestRunSkipsDisclosureWhenOfficialAlreadyFailed (0.01s)
+    run_disclosure_test.go:261: fills rc 2 a233-lane-paper-compare: run usage: --max-dart-calls 는 양의 정수(공시 HTTP 시도 상한, OpenDART 는 2000 이하)
+        사용법: verify [--state DIR] | report --as-of YYYY-MM-DD [--state DIR] |
+                run --market KR|US --date YYYY-MM-DD --config-dir DIR --max-calls N --disclosure-cache DIR
+                    (KR: --max-dart-calls N --stage fills|signals · US: --max-edgar-calls N) [--state DIR]
+--- FAIL: TestRunPrintsHTTPAttempts (0.00s)
+    run_guards_test.go:89: rc 2 err "a233-lane-paper-compare: run usage: --max-dart-calls 는 양의 정수(공시 HTTP 시도 상한, OpenDART 는 2000 이하)\n사용법: verify [--state DIR] | report --as-of YYYY-MM-DD [--state DIR] |\n        run --market KR|US --date YYYY-MM-DD --config-dir DIR --max-calls N --disclosure-cache DIR\n            (KR: --max-dart-calls N --stage fills|signals · US: --max-edgar-calls N) [--state DIR]\n"
+--- FAIL: TestRunCallCapAsksToRaiseMaxCalls (0.00s)
+    run_guards_test.go:106: 시작 중 상한 rc 2 err "a233-lane-paper-compare: run usage: --max-dart-calls 는 양의 정수(공시 HTTP 시도 상한, OpenDART 는 2000 이하)\n사용법: verify [--state DIR] | report --as-of YYYY-MM-DD [--state DIR] |\n        run --market KR|US --date YYYY-MM-DD --config-dir DIR --max-calls N --disclosure-cache DIR\n            (KR: --max-dart-calls N --stage fills|signals · US: --max-edgar-calls N) [--state DIR]\n"
+    run_guards_test.go:109: 체결 단계 rc 2 a233-lane-paper-compare: run usage: --max-dart-calls 는 양의 정수(공시 HTTP 시도 상한, OpenDART 는 2000 이하)
+        사용법: verify [--state DIR] | report --as-of YYYY-MM-DD [--state DIR] |
+                run --market KR|US --date YYYY-MM-DD --config-dir DIR --max-calls N --disclosure-cache DIR
+                    (KR: --max-dart-calls N --stage fills|signals · US: --max-edgar-calls N) [--state DIR]
+--- FAIL: TestRunKRSignalsFloorIs2000KST (0.00s)
+    run_guards_test.go:135: 체결 단계 rc 2 a233-lane-paper-compare: run usage: --max-dart-calls 는 양의 정수(공시 HTTP 시도 상한, OpenDART 는 2000 이하)
+        사용법: verify [--state DIR] | report --as-of YYYY-MM-DD [--state DIR] |
+                run --market KR|US --date YYYY-MM-DD --config-dir DIR --max-calls N --disclosure-cache DIR
+                    (KR: --max-dart-calls N --stage fills|signals · US: --max-edgar-calls N) [--state DIR]
+--- FAIL: TestSupplierFloorsHoldOnEveryPath (0.06s)
+    run_guards_test.go:209: [--market KR --date 2025-10-27 --stage fills]: rc 2 err "a233-lane-paper-compare: run usage: --max-dart-calls 는 양의 정수(공시 HTTP 시도 상한, OpenDART 는 2000 이하)\n사용법: verify [--state DIR] | report --as-of YYYY-MM-DD [--state DIR] |\n        run --market KR|US --date YYYY-MM-DD --config-dir DIR --max-calls N --disclosure-cache DIR\n            (KR: --max-dart-calls N --stage fills|signals · US: --max-edgar-calls N) [--state DIR]\n"
+--- FAIL: TestRunRefusesWithoutDisclosureAssembler (0.05s)
+    run_guards_test.go:247: W1 기본 KR: rc 2 err "a233-lane-paper-compare: run usage: --max-dart-calls 는 양의 정수(공시 HTTP 시도 상한, OpenDART 는 2000 이하)\n사용법: verify [--state DIR] | report --as-of YYYY-MM-DD [--state DIR] |\n        run --market KR|US --date YYYY-MM-DD --config-dir DIR --max-calls N --disclosure-cache DIR\n            (KR: --max-dart-calls N --stage fills|signals · US: --max-edgar-calls N) [--state DIR]\n" opened 0 hits 0 disclosure opens 0
+    run_guards_test.go:247: 생산 기본(레인 A 조립기 — A 만) KR: rc 2 err "a233-lane-paper-compare: run usage: --max-dart-calls 는 양의 정수(공시 HTTP 시도 상한, OpenDART 는 2000 이하)\n사용법: verify [--state DIR] | report --as-of YYYY-MM-DD [--state DIR] |\n        run --market KR|US --date YYYY-MM-DD --config-dir DIR --max-calls N --disclosure-cache DIR\n            (KR: --max-dart-calls N --stage fills|signals · US: --max-edgar-calls N) [--state DIR]\n" opened 0 hits 0 disclosure opens 0
+    run_guards_test.go:247: A 만 KR: rc 2 err "a233-lane-paper-compare: run usage: --max-dart-calls 는 양의 정수(공시 HTTP 시도 상한, OpenDART 는 2000 이하)\n사용법: verify [--state DIR] | report --as-of YYYY-MM-DD [--state DIR] |\n        run --market KR|US --date YYYY-MM-DD --config-dir DIR --max-calls N --disclosure-cache DIR\n            (KR: --max-dart-calls N --stage fills|signals · US: --max-edgar-calls N) [--state DIR]\n" opened 0 hits 0 disclosure opens 0
+    run_guards_test.go:257: A · B KR rc 2 err "a233-lane-paper-compare: run usage: --max-dart-calls 는 양의 정수(공시 HTTP 시도 상한, OpenDART 는 2000 이하)\n사용법: verify [--state DIR] | report --as-of YYYY-MM-DD [--state DIR] |\n        run --market KR|US --date YYYY-MM-DD --config-dir DIR --max-calls N --disclosure-cache DIR\n            (KR: --max-dart-calls N --stage fills|signals · US: --max-edgar-calls N) [--state DIR]\n"
+    run_guards_test.go:263: production US refused or never opened the client: err "a233-lane-paper-compare: a233: run refused — 공시 조립 미배선(W2 · W3): KR 은 레인 A · B, US 는 레인 A 가 필요함 (US, 끼움 A false · B false)\n" opened 0
+--- FAIL: TestUniverseRecordsFetchTime (0.00s)
+    run_guards_test.go:278: 2025-10-27 fills rc 2 a233-lane-paper-compare: run usage: --max-dart-calls 는 양의 정수(공시 HTTP 시도 상한, OpenDART 는 2000 이하)
+        사용법: verify [--state DIR] | report --as-of YYYY-MM-DD [--state DIR] |
+                run --market KR|US --date YYYY-MM-DD --config-dir DIR --max-calls N --disclosure-cache DIR
+                    (KR: --max-dart-calls N --stage fills|signals · US: --max-edgar-calls N) [--state DIR]
+--- FAIL: TestReportCarriesUniverseBasisAndLateFetchCount (0.00s)
+    run_guards_test.go:309: d1 체결 rc 2 a233-lane-paper-compare: run usage: --max-dart-calls 는 양의 정수(공시 HTTP 시도 상한, OpenDART 는 2000 이하)
+        사용법: verify [--state DIR] | report --as-of YYYY-MM-DD [--state DIR] |
+                run --market KR|US --date YYYY-MM-DD --config-dir DIR --max-calls N --disclosure-cache DIR
+                    (KR: --max-dart-calls N --stage fills|signals · US: --max-edgar-calls N) [--state DIR]
+--- FAIL: TestRunRefusesRewriteBeforeOpening (0.01s)
+    run_guards_test.go:393: [--market KR --date 2025-10-27 --stage fills] rc 2 a233-lane-paper-compare: run usage: --max-dart-calls 는 양의 정수(공시 HTTP 시도 상한, OpenDART 는 2000 이하)
+        사용법: verify [--state DIR] | report --as-of YYYY-MM-DD [--state DIR] |
+                run --market KR|US --date YYYY-MM-DD --config-dir DIR --max-calls N --disclosure-cache DIR
+                    (KR: --max-dart-calls N --stage fills|signals · US: --max-edgar-calls N) [--state DIR]
+--- FAIL: TestRunKRLaneBAveragingAcrossDays (0.01s)
+    run_integration_test.go:108: 2026-06-09 fills rc 2 out "" err "a233-lane-paper-compare: run usage: --max-dart-calls 는 양의 정수(공시 HTTP 시도 상한, OpenDART 는 2000 이하)\n사용법: verify [--state DIR] | report --as-of YYYY-MM-DD [--state DIR] |\n        run --market KR|US --date YYYY-MM-DD --config-dir DIR --max-calls N --disclosure-cache DIR\n            (KR: --max-dart-calls N --stage fills|signals · US: --max-edgar-calls N) [--state DIR]\n"
+--- FAIL: TestRunKRFillsOpensNoDisclosureSession (0.01s)
+    run_w2b_test.go:33: fills rc 2 err "a233-lane-paper-compare: run usage: --max-dart-calls 는 양의 정수(공시 HTTP 시도 상한, OpenDART 는 2000 이하)\n사용법: verify [--state DIR] | report --as-of YYYY-MM-DD [--state DIR] |\n        run --market KR|US --date YYYY-MM-DD --config-dir DIR --max-calls N --disclosure-cache DIR\n            (KR: --max-dart-calls N --stage fills|signals · US: --max-edgar-calls N) [--state DIR]\n" out "" opens 0
+    run_w2b_test.go:48: failing fills rc 2 err "a233-lane-paper-compare: run usage: --max-dart-calls 는 양의 정수(공시 HTTP 시도 상한, OpenDART 는 2000 이하)\n사용법: verify [--state DIR] | report --as-of YYYY-MM-DD [--state DIR] |\n        run --market KR|US --date YYYY-MM-DD --config-dir DIR --max-calls N --disclosure-cache DIR\n            (KR: --max-dart-calls N --stage fills|signals · US: --max-edgar-calls N) [--state DIR]\n"
+--- FAIL: TestRunKRFillsRejectsDisclosureArgs (0.01s)
+    run_w2b_test.go:72: fills given cache: rc 2 err "a233-lane-paper-compare: run usage: --max-dart-calls 는 양의 정수(공시 HTTP 시도 상한, OpenDART 는 2000 이하)\n사용법: verify [--state DIR] | report --as-of YYYY-MM-DD [--state DIR] |\n        run --market KR|US --date YYYY-MM-DD --config-dir DIR --max-calls N --disclosure-cache DIR\n            (KR: --max-dart-calls N --stage fills|signals · US: --max-edgar-calls N) [--state DIR]\n" opened 0/0 hits 0
+    run_w2b_test.go:72: fills given dart cap: rc 2 err "a233-lane-paper-compare: run usage: --disclosure-cache 필수(상태 디렉터리 밖 공시 문서 캐시)\n사용법: verify [--state DIR] | report --as-of YYYY-MM-DD [--state DIR] |\n        run --market KR|US --date YYYY-MM-DD --config-dir DIR --max-calls N --disclosure-cache DIR\n            (KR: --max-dart-calls N --stage fills|signals · US: --max-edgar-calls N) [--state DIR]\n" opened 0/0 hits 0
+    run_w2b_test.go:72: fills given both: rc 1 err "a233-lane-paper-compare: a233: KR 2025-10-27 fills input: a233: KR 2025-10-27 regular session has not ended (last label) 2025-10-27T15:31:00+09:00 — fills not written (HTTP attempts 3) (disclosure HTTP attempts 0)\n" opened 1/1 hits 3
+    run_w2b_test.go:72: fills given edgar cap: rc 2 err "a233-lane-paper-compare: run usage: KR 실행은 --max-edgar-calls 를 받지 않음(--max-dart-calls 만)\n사용법: verify [--state DIR] | report --as-of YYYY-MM-DD [--state DIR] |\n        run --market KR|US --date YYYY-MM-DD --config-dir DIR --max-calls N --disclosure-cache DIR\n            (KR: --max-dart-calls N --stage fills|signals · US: --max-edgar-calls N) [--state DIR]\n" opened 1/1 hits 3
+    run_w2b_test.go:72: signals without cache: rc 2 err "a233-lane-paper-compare: run usage: --disclosure-cache 필수(상태 디렉터리 밖 공시 문서 캐시)\n사용법: verify [--state DIR] | report --as-of YYYY-MM-DD [--state DIR] |\n        run --market KR|US --date YYYY-MM-DD --config-dir DIR --max-calls N --disclosure-cache DIR\n            (KR: --max-dart-calls N --stage fills|signals · US: --max-edgar-calls N) [--state DIR]\n" opened 1/1 hits 3
+    run_w2b_test.go:72: signals without cap: rc 2 err "a233-lane-paper-compare: run usage: --max-dart-calls 는 양의 정수(공시 HTTP 시도 상한, OpenDART 는 2000 이하)\n사용법: verify [--state DIR] | report --as-of YYYY-MM-DD [--state DIR] |\n        run --market KR|US --date YYYY-MM-DD --config-dir DIR --max-calls N --disclosure-cache DIR\n            (KR: --max-dart-calls N --stage fills|signals · US: --max-edgar-calls N) [--state DIR]\n" opened 1/1 hits 3
+--- FAIL: TestRunSignalsAuthFailureMakesNoDisclosureCall (0.01s)
+    run_w2b_test.go:82: fills rc 2 a233-lane-paper-compare: run usage: --max-dart-calls 는 양의 정수(공시 HTTP 시도 상한, OpenDART 는 2000 이하)
+        사용법: verify [--state DIR] | report --as-of YYYY-MM-DD [--state DIR] |
+                run --market KR|US --date YYYY-MM-DD --config-dir DIR --max-calls N --disclosure-cache DIR
+                    (KR: --max-dart-calls N --stage fills|signals · US: --max-edgar-calls N) [--state DIR]
+--- FAIL: TestRunUSLaneAReachesGapRule (0.01s)
+    run_w2b_test.go:203: US 2026-12-07 rc 1 out "" err "a233-lane-paper-compare: a233: run refused — 공시 조립 미배선(W2 · W3): KR 은 레인 A · B, US 는 레인 A 가 필요함 (US, 끼움 A false · B false)\n"
+--- FAIL: TestRunUSForm4OnOffIdentical (0.01s)
+    run_w2b_test.go:225: US 2026-12-07 rc 1 out "" err "a233-lane-paper-compare: a233: run refused — 공시 조립 미배선(W2 · W3): KR 은 레인 A · B, US 는 레인 A 가 필요함 (US, 끼움 A false · B false)\n"
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	23.040s
+FAIL
+rc=1

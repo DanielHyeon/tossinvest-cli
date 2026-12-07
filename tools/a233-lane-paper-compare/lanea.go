@@ -218,6 +218,10 @@ func laneACheck(c *dayCtx, cand CandidateA, sig *CandidateSignal) string {
 	if chasing {
 		return "near_resistance"
 	}
+	// 공시 문서를 읽을 수 없어서 빈 항목이면 그 표지가 사유(사람 결정 D10 71 — 「공시 없음」과 「서버 이상」을 가름). 시가총액 nil 은 공급 쪽 결측이라 언제나 input_missing.
+	if cand.DisclosureGap != "" && cand.MarketCap != nil && (cand.Item2 == nil || cand.Item3 == nil || cand.Item4 == nil || cand.Item6 == nil || cand.Sector == nil) {
+		return cand.DisclosureGap
+	}
 	items := []*int{cand.Item2, cand.Item3, cand.Item4, cand.Item6}
 	for _, it := range items {
 		if it == nil || *it < 0 || *it > 2 {
