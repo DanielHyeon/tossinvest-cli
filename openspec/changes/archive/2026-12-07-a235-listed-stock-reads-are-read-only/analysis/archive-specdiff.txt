@@ -1,0 +1,6 @@
+# a235 archive 뒤 main spec 대조 — 옛 6770B → 새 10305B · ADDED 2
+OK   옛 spec 이 새 spec 의 앞부분 그대로
+OK   ADDED 「Listed-stock universe reads are read-only」 = delta 본문 그대로 존재
+OK   ADDED 「Missing shares outstanding is marked, never zero-filled」 = delta 본문 그대로 존재
+OK   그 블록들을 빼면 옛 spec 과 같음(공백 정규화, 다른 변경 0)
+RESULT PASS

@@ -219,4 +219,4 @@
 | `a230-d2-window-end-edge-is-pinned` | STORY-TOS-a230 | archived |
 | `a232-profile-comparisons-split-by-state-rev` | STORY-TOS-a232 | archived |
 | `a234-precommit-strict-openspec-validate` | STORY-TOS-a234 | archived |
-| `a235-listed-stock-reads-are-read-only` | STORY-TOS-a235 | implemented |
+| `a235-listed-stock-reads-are-read-only` | STORY-TOS-a235 | archived |
