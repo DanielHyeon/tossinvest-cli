@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""a236 design D5 변이 ①~⑤ + 리뷰 추가 ⑥ 하네스 — 사본(임시 clone)에서만 변이함.
+"""a236 design D5 변이 ①~⑤ + 리뷰 추가 ⑥ + 외부 리뷰 추가 ⑦ ⑧ 하네스 — 사본(임시 clone)에서만 변이함.
 
 순서: 커밋된 HEAD 를 임시 폴더에 `git clone --shared`(sparse: Makefile · tools/sdd) → 무변이 대조군 GREEN 단언 →
 변이마다 원본으로 되돌린 뒤 문자열 1곳 치환(일치 1회 단언) → 시험 실행 → rc≠0 이면 CAUGHT.
@@ -39,6 +39,11 @@ MUTANTS = [
     # 리뷰 추가(2026-12-08): 「검사 0」 가드가 대신 막아 주던 git 실패 가드
     ("⑥ git 실패 가드 삭제",
      '    if done.returncode != 0:\n        raise RuntimeError(done.stderr.strip() or f"git ls-files rc {done.returncode}")\n', ""),
+    # 외부 리뷰(Codex, 2026-12-08) #7 · #6: 시험이 안 지나던 자리
+    ("⑦ 인자 없을 때 저장소 경로를 cwd 로",
+     "if args else ROOT", "if args else Path.cwd()"),
+    ("⑧ 머리 줄만 찍고 하위 폴더는 안 돎",
+     '        print(f"== {d}", flush=True)\n', '        print(f"== {d}", flush=True)\n        if "/" in d:\n            continue\n'),
 ]
 
 

@@ -1,0 +1,6 @@
+# 명령: TMPDIR=<scratchpad> python3 -I -B openspec/changes/a236-sdd-test-runs-every-python-suite/analysis/review/codex_repro.py — 실행 2026-12-08T04:29 KST, rc 0, HEAD 3c9f844c5, 실제 저장소 index 44797 항목 전후 불변
+#2 추적 · 디스크에 없는 실패 시험: rc 0 — == a | Ran 1 test in 0.000s
+#3 test_broken-name.py(추적 · 실패): rc 0 — == a | Ran 1 test in 0.000s
+#4 추적 폴더 안 추적 안 된 실패 시험: rc 1 — == a | FAIL: test_boom (test_local.T.test_boom) | Ran 2 tests in 0.000s
+#1 실제 저장소 후보: GIT_* 없음 13곳 · GIT_DIR=/mnt/D/Axipient/workspace/TossOS/.git/worktrees/a236 13곳 · 같음 True
+#3 · #5 오늘 추적 test_*.py 35개 — 식별자 아닌 이름 0 · 경로에 CR 0
