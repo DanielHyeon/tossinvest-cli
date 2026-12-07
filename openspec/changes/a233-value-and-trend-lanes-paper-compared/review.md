@@ -734,3 +734,19 @@ change 를 닫기 전 외부 리뷰 1회는 그대로 남는다(D10 40, tasks 6.
 1. e20(접두 대소문자) 시험 없음 — 재고가 판정에 닿게 되면 닫는다.
 2. 「지급 기준」 주당 배당 · 값의 근거 개념을 리포트로 잇기, US 부채비율 규칙(US 재무 필터를 쓰게 될 때)은 배선 로트 또는 그 뒤.
 3. 18.5 의 1 · 3 · 4 · 5 는 그대로 남는다(2 는 이 절로 닫힘).
+
+## 20. 재무 필터 US 분기 제거(D10 61) — Manager 검증(2026-12-07)
+
+대상: 구현자 `acb82b058`, 병합 `3dc2a832a`. 간단한 되돌림이라 gstack 리뷰는 생략했다(사용자 운영 방식 「간단한 건 리뷰 할 필요 없음」).
+
+- `git diff add227d83 3dc2a832a -- tools/a233-lane-paper-compare/finfilter.go` 출력 없음 — 재무 필터는 US 매핑 전과 바이트 동일하다(`FinInput.Market` · `SIC` · `FinResult.SIC` · `finSIC` · `finSICFinancial` 없음).
+- 병합한 트리에서 `go test -count=1 ./tools/a233-lane-paper-compare/` rc 0(최상위 PASS 237 — 지운 시험 7 만큼 244 에서 줄어듦) · `go vet` rc 0 · `gofmt -l` 출력 없음. `internal/` · `cmd/` · `go.mod` · `go.sum` 변경 0.
+- 지운 시험 7: TestFinSICFinancialBoundaries · TestFinUSCapitalImpairment · TestFinUSQuickRatio · TestFinMarketGuards · TestFinUSFromAAPLSample · TestFinKRCapitalRuleUnchanged · TestFinKRQuickRuleUnaffectedByUS.
+  뒤 둘의 KR 단언은 `finfilter_test.go` 가 이미 고정한다고 구현자가 보고했다(행 번호 인용) — Manager 는 그 대조를 다시 하지 않았고, KR 필터 파일이 바이트 동일하다는 것으로 갈음한다.
+- 구현자 변이: 재무 필터 US 분기 변이 16(M78~M81 · M83~M94)을 빼고 11회차 80/80 CAUGHT(구현자 측정). EDGAR 쪽 변이(M68~M77 · M82 · M95 · M96)와 19.2 의 Manager 변이 e4~e20 은 그대로 유효하다. 19.2 의 k1 · k2 는 대상 코드가 사라졌다.
+- 남긴 것: EDGAR 매핑(자본총계 1·2순위 · 주당 배당 Declared → CashPaid · SIC) · 값의 근거(`Basis`). 유동자산 · 유동부채 · 재고는 `edgar.go` 주석에 「기록만, 판정에 안 씀」과 이유.
+  SIC 주석은 Manager 가 고쳤다 — 구현자는 「판정에 안 씀」으로 적었으나 SIC 는 레인 A 의 업종 2자리(`rules_input.go` Sector, 배선 로트)에 쓰인다.
+- US 채점 경로 고정(`TestEdgarFactsFeedExistingScore`, AAPL 표본 · 관측가 280): 항목 4 = 292455/112093(≈ 261%) → **0점**, 항목 6 = 1.06 ÷ 280 = 53/14000(≈ 0.38%) → **1점**.
+  레인 A 채점 4번은 재무 필터 · KSIC 를 거치지 않는다(D10 62).
+- 지운 산출물: `analysis/ast-evidence/lot2b-us--FinEvaluate.{before,after}.ast.json`(그 함수는 이제 고쳐지지 않음). 빈도표 · 표본 측정은 그대로.
+- 열린 사람 확인: 부채비율 정확히 200% 는 지금 1점(D5 「≤ 200% → 1」) — 원문 「200%↑ 0점」 의 경계(D10 62).
