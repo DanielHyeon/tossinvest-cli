@@ -1,0 +1,190 @@
+# S4 RED — 2026-12-08T04:21:42+09:00 · HEAD 52da948d9edae1568382f51437c6f4ae47ca7be8 · 작업 트리: OpinionSentence 필드 선언만(로직 없음) + opendart_audit_s4_test.go
+# 명령: rtk proxy go test -count=1 -run 'TestDartAudit' -v ./tools/a233-lane-paper-compare/
+=== RUN   TestDartAuditQualifiedNegationBoundaries
+=== RUN   TestDartAuditQualifiedNegationBoundaries/합성_뒤_10자째_않_→_제외_→_통과
+    opendart_audit_s4_test.go:59: verdict = nonclean word="한정" sentence="", want pass "" ""
+=== RUN   TestDartAuditQualifiedNegationBoundaries/합성_뒤_11자째_않_→_비적정
+    opendart_audit_s4_test.go:59: verdict = nonclean word="한정" sentence="", want nonclean "한정" "한정가가가가가가가가않"
+=== RUN   TestDartAuditQualifiedNegationBoundaries/합성_앞_10자째_않_→_제외_→_통과
+    opendart_audit_s4_test.go:59: verdict = nonclean word="한정" sentence="", want pass "" ""
+=== RUN   TestDartAuditQualifiedNegationBoundaries/합성_앞_11자째_않_→_비적정
+    opendart_audit_s4_test.go:59: verdict = nonclean word="한정" sentence="", want nonclean "한정" "않가가가가가가가가한정"
+=== RUN   TestDartAuditQualifiedNegationBoundaries/합성_뒤_10자째_없_→_제외
+    opendart_audit_s4_test.go:59: verdict = nonclean word="한정" sentence="", want pass "" ""
+=== RUN   TestDartAuditQualifiedNegationBoundaries/합성_뒤_9~10자째_아니_→_제외
+    opendart_audit_s4_test.go:59: verdict = nonclean word="한정" sentence="", want pass "" ""
+=== RUN   TestDartAuditQualifiedNegationBoundaries/합성_뒤_10~11자째_아니(창에_반만)_→_비적정
+    opendart_audit_s4_test.go:59: verdict = nonclean word="한정" sentence="", want nonclean "한정" "한정가가가가가가가아니"
+=== RUN   TestDartAuditQualifiedNegationBoundaries/합성_앞_9~10자째_면제_→_제외
+    opendart_audit_s4_test.go:59: verdict = nonclean word="한정" sentence="", want pass "" ""
+=== RUN   TestDartAuditQualifiedNegationBoundaries/합성_앞_10~11자째_면제(창에_반만)_→_비적정
+    opendart_audit_s4_test.go:59: verdict = nonclean word="한정" sentence="", want nonclean "한정" "면제가가가가가가가한정"
+=== RUN   TestDartAuditQualifiedNegationBoundaries/합성_「한정되는것으로해석되지않습니다」(뒤_12자째_않)_→_비적정
+    opendart_audit_s4_test.go:59: verdict = nonclean word="한정" sentence="", want nonclean "한정" "한정되는 것으로 해석되지 않습니다"
+=== RUN   TestDartAuditQualifiedNegationBoundaries/합성_앞_문장_「없었습니다.」_가_「한정의견근거」_를_지우지_않음
+    opendart_audit_s4_test.go:59: verdict = nonclean word="한정" sentence="", want nonclean "한정" "한정의견근거"
+=== RUN   TestDartAuditQualifiedNegationBoundaries/합성_뒤_마침표_넘어_않_→_비적정
+    opendart_audit_s4_test.go:59: verdict = nonclean word="한정" sentence="", want nonclean "한정" "한정"
+=== RUN   TestDartAuditQualifiedNegationBoundaries/합성_「아닙니다」_는_부정_낱말_아님_→_비적정
+    opendart_audit_s4_test.go:59: verdict = nonclean word="한정" sentence="", want nonclean "한정" "한정되는 것은 아닙니다"
+=== RUN   TestDartAuditQualifiedNegationBoundaries/합성_아니_제외
+    opendart_audit_s4_test.go:59: verdict = nonclean word="한정" sentence="", want pass "" ""
+=== RUN   TestDartAuditQualifiedNegationBoundaries/합성_없_제외
+    opendart_audit_s4_test.go:59: verdict = nonclean word="한정" sentence="", want pass "" ""
+=== RUN   TestDartAuditQualifiedNegationBoundaries/합성_않_제외
+    opendart_audit_s4_test.go:59: verdict = nonclean word="한정" sentence="", want pass "" ""
+=== RUN   TestDartAuditQualifiedNegationBoundaries/합성_면제_제외
+    opendart_audit_s4_test.go:59: verdict = nonclean word="한정" sentence="", want pass "" ""
+=== RUN   TestDartAuditQualifiedNegationBoundaries/합성_부정_한정_+_진짜_한정_→_비적정(진짜_쪽_문장)
+    opendart_audit_s4_test.go:59: verdict = nonclean word="한정" sentence="", want nonclean "한정" "한정의견근거"
+=== RUN   TestDartAuditQualifiedNegationBoundaries/합성_진짜_한정_+_부정_한정_→_비적정(진짜_쪽_문장)
+    opendart_audit_s4_test.go:59: verdict = nonclean word="한정" sentence="", want nonclean "한정" "한정의견"
+=== RUN   TestDartAuditQualifiedNegationBoundaries/합성_부정_한정_+_의견거절_→_비적정_의견거절
+    opendart_audit_s4_test.go:59: verdict = nonclean word="한정" sentence="", want nonclean "의견거절" "의견거절"
+=== RUN   TestDartAuditQualifiedNegationBoundaries/합성_부정_한정뿐_·_적정_없음_→_확인_불가
+    opendart_audit_s4_test.go:59: verdict = nonclean word="한정" sentence="", want unconfirmed "" ""
+=== RUN   TestDartAuditQualifiedNegationBoundaries/합성_부정문_처리는_부적정에_안_걸림
+    opendart_audit_s4_test.go:59: verdict = nonclean word="부적정" sentence="", want nonclean "부적정" "부적정의견이 없지 않습니다"
+=== RUN   TestDartAuditQualifiedNegationBoundaries/합성_부정문_처리는_비적정에_안_걸림
+    opendart_audit_s4_test.go:59: verdict = nonclean word="비적정" sentence="", want nonclean "비적정" "비적정 사항 없음"
+=== RUN   TestDartAuditQualifiedNegationBoundaries/합성_부정문_처리는_의견거절에_안_걸림
+    opendart_audit_s4_test.go:59: verdict = nonclean word="의견거절" sentence="", want nonclean "의견거절" "의견거절이 아니라는 해석"
+--- FAIL: TestDartAuditQualifiedNegationBoundaries (0.00s)
+    --- FAIL: TestDartAuditQualifiedNegationBoundaries/합성_뒤_10자째_않_→_제외_→_통과 (0.00s)
+    --- FAIL: TestDartAuditQualifiedNegationBoundaries/합성_뒤_11자째_않_→_비적정 (0.00s)
+    --- FAIL: TestDartAuditQualifiedNegationBoundaries/합성_앞_10자째_않_→_제외_→_통과 (0.00s)
+    --- FAIL: TestDartAuditQualifiedNegationBoundaries/합성_앞_11자째_않_→_비적정 (0.00s)
+    --- FAIL: TestDartAuditQualifiedNegationBoundaries/합성_뒤_10자째_없_→_제외 (0.00s)
+    --- FAIL: TestDartAuditQualifiedNegationBoundaries/합성_뒤_9~10자째_아니_→_제외 (0.00s)
+    --- FAIL: TestDartAuditQualifiedNegationBoundaries/합성_뒤_10~11자째_아니(창에_반만)_→_비적정 (0.00s)
+    --- FAIL: TestDartAuditQualifiedNegationBoundaries/합성_앞_9~10자째_면제_→_제외 (0.00s)
+    --- FAIL: TestDartAuditQualifiedNegationBoundaries/합성_앞_10~11자째_면제(창에_반만)_→_비적정 (0.00s)
+    --- FAIL: TestDartAuditQualifiedNegationBoundaries/합성_「한정되는것으로해석되지않습니다」(뒤_12자째_않)_→_비적정 (0.00s)
+    --- FAIL: TestDartAuditQualifiedNegationBoundaries/합성_앞_문장_「없었습니다.」_가_「한정의견근거」_를_지우지_않음 (0.00s)
+    --- FAIL: TestDartAuditQualifiedNegationBoundaries/합성_뒤_마침표_넘어_않_→_비적정 (0.00s)
+    --- FAIL: TestDartAuditQualifiedNegationBoundaries/합성_「아닙니다」_는_부정_낱말_아님_→_비적정 (0.00s)
+    --- FAIL: TestDartAuditQualifiedNegationBoundaries/합성_아니_제외 (0.00s)
+    --- FAIL: TestDartAuditQualifiedNegationBoundaries/합성_없_제외 (0.00s)
+    --- FAIL: TestDartAuditQualifiedNegationBoundaries/합성_않_제외 (0.00s)
+    --- FAIL: TestDartAuditQualifiedNegationBoundaries/합성_면제_제외 (0.00s)
+    --- FAIL: TestDartAuditQualifiedNegationBoundaries/합성_부정_한정_+_진짜_한정_→_비적정(진짜_쪽_문장) (0.00s)
+    --- FAIL: TestDartAuditQualifiedNegationBoundaries/합성_진짜_한정_+_부정_한정_→_비적정(진짜_쪽_문장) (0.00s)
+    --- FAIL: TestDartAuditQualifiedNegationBoundaries/합성_부정_한정_+_의견거절_→_비적정_의견거절 (0.00s)
+    --- FAIL: TestDartAuditQualifiedNegationBoundaries/합성_부정_한정뿐_·_적정_없음_→_확인_불가 (0.00s)
+    --- FAIL: TestDartAuditQualifiedNegationBoundaries/합성_부정문_처리는_부적정에_안_걸림 (0.00s)
+    --- FAIL: TestDartAuditQualifiedNegationBoundaries/합성_부정문_처리는_비적정에_안_걸림 (0.00s)
+    --- FAIL: TestDartAuditQualifiedNegationBoundaries/합성_부정문_처리는_의견거절에_안_걸림 (0.00s)
+=== RUN   TestDartAuditOpinionSentence
+=== RUN   TestDartAuditOpinionSentence/합성_긴_문장_앞_낱말_→_앞_200자
+    opendart_audit_s4_test.go:82: sentence = "" (0 runes), want "의견거절가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가"
+=== RUN   TestDartAuditOpinionSentence/합성_긴_문장_뒤_낱말_→_낱말로_끝나는_200자
+    opendart_audit_s4_test.go:82: sentence = "" (0 runes), want "가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가의견거절"
+=== RUN   TestDartAuditOpinionSentence/합성_줄바꿈으로_자름
+    opendart_audit_s4_test.go:82: sentence = "" (0 runes), want "(연결)한정의견"
+=== RUN   TestDartAuditOpinionSentence/합성_줄바꿈에_걸친_낱말
+    opendart_audit_s4_test.go:82: sentence = "" (0 runes), want "의견\n거절 뒤"
+--- FAIL: TestDartAuditOpinionSentence (0.00s)
+    --- FAIL: TestDartAuditOpinionSentence/합성_긴_문장_앞_낱말_→_앞_200자 (0.00s)
+    --- FAIL: TestDartAuditOpinionSentence/합성_긴_문장_뒤_낱말_→_낱말로_끝나는_200자 (0.00s)
+    --- FAIL: TestDartAuditOpinionSentence/합성_줄바꿈으로_자름 (0.00s)
+    --- FAIL: TestDartAuditOpinionSentence/합성_줄바꿈에_걸친_낱말 (0.00s)
+=== RUN   TestDartAuditNonCleanFixtureSentences
+    opendart_audit_s4_test.go:108: dart-18-audit-kgmobility-2020-11011.json verdict = nonclean sentence "", want nonclean "의견거절"
+    opendart_audit_s4_test.go:108: dart-19-audit-ihq-2023-11011.json verdict = nonclean sentence "", want nonclean "(별도)의견거절"
+    opendart_audit_s4_test.go:108: dart-20-audit-dynamicdesign-2024-11011.json verdict = nonclean sentence "", want nonclean "한정의견"
+    opendart_audit_s4_test.go:108: dart-21-audit-dynamicdesign-2025-11011.json verdict = nonclean sentence "", want nonclean "한정의견"
+--- FAIL: TestDartAuditNonCleanFixtureSentences (0.00s)
+=== RUN   TestDartAuditParagraphForms
+=== RUN   TestDartAuditParagraphForms/합성_문단형_적정
+    opendart_audit_s4_test.go:131: verdict = {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:(별도)적정의견
+        
+        우리는 주식회사 합성의 재무제표를 감사하였습니다. 우리의 의견으로는 별첨된 회사의 재무제표는 중요성의 관점에서 공정하게 표시하고 있습니다.
+        
+        감사인의 책임은 재무제표 전체에 대한 의견 표명에 한정되지 않습니다. 우리는 감사기준에 따라 감사를 수행하였습니다. OpinionSentence: FilingID:합성}, want pass ""
+=== RUN   TestDartAuditParagraphForms/합성_문단형_적정(머리말_없이_본문에_적정)
+    opendart_audit_s4_test.go:131: verdict = {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:감사인은 재무제표가 적정하게 표시되어 있다고 판단합니다. 우리는 주식회사 합성의 재무제표를 감사하였습니다. 우리의 의견으로는 별첨된 회사의 재무제표는 중요성의 관점에서 공정하게 표시하고 있습니다.
+        
+        감사인의 책임은 재무제표 전체에 대한 의견 표명에 한정되지 않습니다. 우리는 감사기준에 따라 감사를 수행하였습니다. OpinionSentence: FilingID:합성}, want pass ""
+=== RUN   TestDartAuditParagraphForms/합성_문단형_한정(머리말)
+--- FAIL: TestDartAuditParagraphForms (0.00s)
+    --- FAIL: TestDartAuditParagraphForms/합성_문단형_적정 (0.00s)
+    --- FAIL: TestDartAuditParagraphForms/합성_문단형_적정(머리말_없이_본문에_적정) (0.00s)
+    --- PASS: TestDartAuditParagraphForms/합성_문단형_한정(머리말) (0.00s)
+=== RUN   TestDartAuditPassNotExactForms
+--- PASS: TestDartAuditPassNotExactForms (0.00s)
+=== RUN   TestDartAuditCurrentMarkNotSuffix
+--- PASS: TestDartAuditCurrentMarkNotSuffix (0.00s)
+=== RUN   TestDartAuditSamsungFYFixture
+--- PASS: TestDartAuditSamsungFYFixture (0.00s)
+=== RUN   TestDartAuditTaeyoungFixture
+--- PASS: TestDartAuditTaeyoungFixture (0.00s)
+=== RUN   TestDartAuditHalfYearCurrentHasNoOpinion
+--- PASS: TestDartAuditHalfYearCurrentHasNoOpinion (0.00s)
+=== RUN   TestDartAuditVerdictBoundaries
+=== RUN   TestDartAuditVerdictBoundaries/rows_absent
+=== RUN   TestDartAuditVerdictBoundaries/current_absent
+=== RUN   TestDartAuditVerdictBoundaries/합성_적정_의견(띄어_씀)_통과
+=== RUN   TestDartAuditVerdictBoundaries/합성_적정_앞뒤_줄바꿈_·_탭_통과
+=== RUN   TestDartAuditVerdictBoundaries/합성_부적정
+=== RUN   TestDartAuditVerdictBoundaries/합성_부적정의견
+=== RUN   TestDartAuditVerdictBoundaries/합성_비적정
+=== RUN   TestDartAuditVerdictBoundaries/합성_한정
+=== RUN   TestDartAuditVerdictBoundaries/합성_한정의견
+=== RUN   TestDartAuditVerdictBoundaries/합성_의견거절
+=== RUN   TestDartAuditVerdictBoundaries/합성_의견_거절(띄어_씀)
+=== RUN   TestDartAuditVerdictBoundaries/합성_의견_거절(줄바꿈)
+=== RUN   TestDartAuditVerdictBoundaries/합성_낱말_둘(한정_·_부적정)_→_목록_순서_앞_낱말_기록
+=== RUN   TestDartAuditVerdictBoundaries/합성_모르는_표기
+=== RUN   TestDartAuditVerdictBoundaries/empty
+=== RUN   TestDartAuditVerdictBoundaries/합성_공백뿐
+=== RUN   TestDartAuditVerdictBoundaries/key_removed
+=== RUN   TestDartAuditVerdictBoundaries/합성_당기_둘째_행만_한정의견
+=== RUN   TestDartAuditVerdictBoundaries/합성_비적정이_키_없음보다_우선
+=== RUN   TestDartAuditVerdictBoundaries/합성_비적정이_모르는_표기보다_우선
+=== RUN   TestDartAuditVerdictBoundaries/합성_모르는_표기가_키_없음보다_우선
+=== RUN   TestDartAuditVerdictBoundaries/합성_키_없음_+_통과_=_확인_불가
+=== RUN   TestDartAuditVerdictBoundaries/합성_전기만_한정(당기_판정만)
+=== RUN   TestDartAuditVerdictBoundaries/FY_string_적정의견_on_taeyoung
+--- PASS: TestDartAuditVerdictBoundaries (0.00s)
+    --- PASS: TestDartAuditVerdictBoundaries/rows_absent (0.00s)
+    --- PASS: TestDartAuditVerdictBoundaries/current_absent (0.00s)
+    --- PASS: TestDartAuditVerdictBoundaries/합성_적정_의견(띄어_씀)_통과 (0.00s)
+    --- PASS: TestDartAuditVerdictBoundaries/합성_적정_앞뒤_줄바꿈_·_탭_통과 (0.00s)
+    --- PASS: TestDartAuditVerdictBoundaries/합성_부적정 (0.00s)
+    --- PASS: TestDartAuditVerdictBoundaries/합성_부적정의견 (0.00s)
+    --- PASS: TestDartAuditVerdictBoundaries/합성_비적정 (0.00s)
+    --- PASS: TestDartAuditVerdictBoundaries/합성_한정 (0.00s)
+    --- PASS: TestDartAuditVerdictBoundaries/합성_한정의견 (0.00s)
+    --- PASS: TestDartAuditVerdictBoundaries/합성_의견거절 (0.00s)
+    --- PASS: TestDartAuditVerdictBoundaries/합성_의견_거절(띄어_씀) (0.00s)
+    --- PASS: TestDartAuditVerdictBoundaries/합성_의견_거절(줄바꿈) (0.00s)
+    --- PASS: TestDartAuditVerdictBoundaries/합성_낱말_둘(한정_·_부적정)_→_목록_순서_앞_낱말_기록 (0.00s)
+    --- PASS: TestDartAuditVerdictBoundaries/합성_모르는_표기 (0.00s)
+    --- PASS: TestDartAuditVerdictBoundaries/empty (0.00s)
+    --- PASS: TestDartAuditVerdictBoundaries/합성_공백뿐 (0.00s)
+    --- PASS: TestDartAuditVerdictBoundaries/key_removed (0.00s)
+    --- PASS: TestDartAuditVerdictBoundaries/합성_당기_둘째_행만_한정의견 (0.00s)
+    --- PASS: TestDartAuditVerdictBoundaries/합성_비적정이_키_없음보다_우선 (0.00s)
+    --- PASS: TestDartAuditVerdictBoundaries/합성_비적정이_모르는_표기보다_우선 (0.00s)
+    --- PASS: TestDartAuditVerdictBoundaries/합성_모르는_표기가_키_없음보다_우선 (0.00s)
+    --- PASS: TestDartAuditVerdictBoundaries/합성_키_없음_+_통과_=_확인_불가 (0.00s)
+    --- PASS: TestDartAuditVerdictBoundaries/합성_전기만_한정(당기_판정만) (0.00s)
+    --- PASS: TestDartAuditVerdictBoundaries/FY_string_적정의견_on_taeyoung (0.00s)
+=== RUN   TestDartAuditNonCleanFixtures
+=== RUN   TestDartAuditNonCleanFixtures/dart-18-audit-kgmobility-2020-11011.json
+=== RUN   TestDartAuditNonCleanFixtures/dart-19-audit-ihq-2023-11011.json
+=== RUN   TestDartAuditNonCleanFixtures/dart-20-audit-dynamicdesign-2024-11011.json
+=== RUN   TestDartAuditNonCleanFixtures/dart-21-audit-dynamicdesign-2025-11011.json
+--- PASS: TestDartAuditNonCleanFixtures (0.00s)
+    --- PASS: TestDartAuditNonCleanFixtures/dart-18-audit-kgmobility-2020-11011.json (0.00s)
+    --- PASS: TestDartAuditNonCleanFixtures/dart-19-audit-ihq-2023-11011.json (0.00s)
+    --- PASS: TestDartAuditNonCleanFixtures/dart-20-audit-dynamicdesign-2024-11011.json (0.00s)
+    --- PASS: TestDartAuditNonCleanFixtures/dart-21-audit-dynamicdesign-2025-11011.json (0.00s)
+=== RUN   TestDartAuditRowsMustMatchRequest
+--- PASS: TestDartAuditRowsMustMatchRequest (0.00s)
+=== RUN   TestDartAuditOpinionClient
+--- PASS: TestDartAuditOpinionClient (0.00s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.012s
+FAIL
+# rc=1

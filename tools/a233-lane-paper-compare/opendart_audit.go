@@ -2,7 +2,7 @@ package main
 
 // opendart_audit.go 는 OpenDART 「회계감사인의 명칭 및 감사의견」(accnutAdtorNmNdAdtOpinion, 개발가이드 apiId 2020009)의
 // 조회 · 해석 · 당기 감사의견 세 갈래 판정(비적정 · 통과 · 확인 불가)임(design D10 67 · 73, S1 · S3 로트).
-// 근거 모양은 표본 dart-13~15 · 18~21(2026-12-07)뿐임.
+// 근거 모양은 표본 dart-13~15 · 18~21(2026-12-07)뿐임. 「한정」 부정문 처리 · 「원문 문장」 은 D10 74(S4 로트).
 // 판정 편입(논리 손절 · 재무 필터 · CandidateB · 리포트)은 이 파일 밖이고 아직 없음 — W3 몫(D10 73). 「비적정 → 보유 정리」 규칙도 없음(사람 결정 대기).
 // 원문 값은 그대로 보존함(의견 문자열을 다른 값으로 바꾸지 않음). 오류 문구에는 필드 이름 · 행 번호만 실음.
 
@@ -14,6 +14,8 @@ import (
 	"net/url"
 	"strconv"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 )
 
 // DartAuditRow 는 감사의견 응답 한 행의 원문 값임. 표본에서 본 모양:
@@ -91,10 +93,116 @@ const dartAuditCurrentMark = "(당기)"
 // 표본 표기가 「의견거절」 · 「(별도)의견거절\n\n우리는 …」(긴 감사보고서 문단) · 「한정의견」처럼 제각각이라 정확 일치로는 샘(D10 73).
 // 「부적정」 · 「비적정」 안에도 「적정」이 들어 있으므로 이 낱말을 「적정」보다 먼저 봄.
 // 낱말이 둘 이상 들어 있으면 이 목록 순서의 앞 낱말을 기록함(판정은 어느 쪽이든 비적정 — 기록 낱말만 정함).
-var dartAuditNonCleanWords = []string{"부적정", "비적정", "한정", "의견거절"}
+var dartAuditNonCleanWords = []string{"부적정", "비적정", dartAuditQualifiedWord, "의견거절"}
 
 // dartAuditCleanWord 는 통과 낱말임 — 비적정 낱말이 없을 때만 봄(표본 표기 「적정」 · 「적정의견」).
 const dartAuditCleanWord = "적정"
+
+// 「한정」 부정문 처리(사람 결정 D10 74 — 「…에 한정되지 않습니다」 같은 적정 문단이 비적정으로 잡히지 않게).
+// 부정 문맥은 「한정」 에만 봄(「부적정 · 비적정 · 의견거절」 은 있으면 그대로 비적정). 부정 낱말은 사람이 준 넷 그대로임.
+const dartAuditQualifiedWord = "한정"
+
+var dartAuditNegationWords = []string{"아니", "없", "않", "면제"}
+
+// dartAuditNegationWindow 는 창 길이(rune)임 — 뒤 창은 「한」 부터 10자, 앞 창은 「정」 까지 10자(「한정」 포함).
+// D10 74 의 「한정되는것으로해석되지않습니다 = 뒤 12자째 「않」 → 못 잡음(비적정)」 이 이 셈법이라 그대로 따름.
+const dartAuditNegationWindow = 10
+
+// dartAuditSentenceMax 는 「원문 문장」 상한(rune)임 — 문단형 표기는 수천 자라 리포트에 통째로 싣지 않음(D10 74).
+const dartAuditSentenceMax = 200
+
+// dartAuditSentenceStops 는 문장 경계 글자임 — 부정 창도 「원문 문장」 도 이 경계를 넘지 않음.
+// D10 74 는 마침표만 적었으나 줄바꿈 · 전각 마침표(「。」 「．」)도 문장 경계라 같이 봄 — 창을 좁히는 쪽(비적정 · 매수 차단 쪽)이고,
+// 넣지 않으면 「(연결)적정의견\n특기사항 없음\n(별도)한정의견」 의 앞 줄 「없」 이 다음 줄 머리말 「한정」 을 지워 통과로 샘(S4 리뷰).
+const dartAuditSentenceStops = ".。．" + dartAuditLineBreaks
+
+// dartAuditLineBreaks 는 줄 경계 글자임(유니코드 줄 구분 전부 — 「\n」 만 보면 U+2028 등에서 창이 다시 줄을 넘음, S4 리뷰).
+const dartAuditLineBreaks = "\n\r\v\f\u0085\u2028\u2029"
+
+// dartAuditStrip 은 공백(unicode.IsSpace — strings.Fields 와 같은 기준)을 지운 글자열과 각 글자의 원문 바이트 위치,
+// 각 글자 바로 앞에 줄바꿈이 있었는지(nl)를 돌려줌. 위치는 「원문 문장」 을 원문에서 자를 때, nl 은 부정 창을 줄에서 자를 때 씀
+// (판정은 공백 없는 글자열이라 「의견\n거절」 도 잡히고, 창 · 문장 경계는 지운 줄바꿈 자리를 그대로 기억함).
+func dartAuditStrip(raw string) (rs []rune, at []int, nl []bool) {
+	brk := false
+	for i, r := range raw {
+		switch {
+		case strings.ContainsRune(dartAuditLineBreaks, r):
+			brk = true
+		case !unicode.IsSpace(r):
+			rs, at, nl = append(rs, r), append(at, i), append(nl, brk)
+			brk = false
+		}
+	}
+	return rs, at, nl
+}
+
+// dartAuditHit 은 낱말이 비적정으로 걸리는 첫 자리(rune 위치)를 돌려줌, 없으면 -1.
+// 「한정」 은 부정 문맥 없는 자리만 셈 — 하나라도 있으면 그 자리, 전부 부정 문맥이면 -1(다음 판정으로 넘어감).
+func dartAuditHit(rs []rune, nl []bool, word string) int {
+	w := []rune(word)
+	for i := 0; i+len(w) <= len(rs); i++ {
+		if string(rs[i:i+len(w)]) != word {
+			continue
+		}
+		if word != dartAuditQualifiedWord || !dartAuditNegated(rs, nl, i, i+len(w)) {
+			return i
+		}
+	}
+	return -1
+}
+
+// dartAuditNegated 는 rs[i:j](「한정」)의 앞 창 · 뒤 창에 부정 낱말이 통째로 들어 있는지 봄.
+// 창은 문장 경계(마침표 · 줄바꿈 · 전각 마침표)를 넘지 않음 — 앞 문장의 「…없었습니다.」 가 뒤 문장의 「한정의견근거」 를 지우지 않게 함.
+// 부정 낱말이 창 경계에 반만 걸리면 못 잡음(→ 비적정 쪽, 매수 차단 쪽으로 남음).
+func dartAuditNegated(rs []rune, nl []bool, i, j int) bool {
+	lo := max(j-dartAuditNegationWindow, 0)
+	for k := i - 1; k >= lo; k-- {
+		// k 가 경계 글자이거나 k 와 k+1 사이에 줄바꿈이 있으면 창은 k+1 부터
+		if strings.ContainsRune(dartAuditSentenceStops, rs[k]) || nl[k+1] {
+			lo = k + 1
+			break
+		}
+	}
+	hi := min(i+dartAuditNegationWindow, len(rs))
+	for k := j; k < hi; k++ {
+		// k 가 경계 글자이거나 k 앞에 줄바꿈이 있으면 창은 k 앞에서 끝남
+		if strings.ContainsRune(dartAuditSentenceStops, rs[k]) || nl[k] {
+			hi = k
+			break
+		}
+	}
+	before, after := string(rs[lo:j]), string(rs[i:hi])
+	for _, n := range dartAuditNegationWords {
+		if strings.Contains(before, n) || strings.Contains(after, n) {
+			return true
+		}
+	}
+	return false
+}
+
+// dartAuditSentence 는 판정에 쓴 낱말 자리(dartAuditHit 와 같은 자리)가 든 원문 문장 하나를 돌려줌.
+// 문장 경계는 dartAuditSentenceStops(마침표 · 줄바꿈 · 전각 마침표)이고, 200자를 넘으면 낱말로 끝나는 200자(낱말이 앞쪽이면 앞 200자)로 자름.
+func dartAuditSentence(raw, word string) string {
+	rs, at, nl := dartAuditStrip(raw)
+	i := dartAuditHit(rs, nl, word)
+	if i < 0 {
+		return ""
+	}
+	last := i + utf8.RuneCountInString(word) - 1
+	wStart, wEnd := at[i], at[last]+utf8.RuneLen(rs[last])
+	start := 0
+	if k := strings.LastIndexAny(raw[:wStart], dartAuditSentenceStops); k >= 0 {
+		_, n := utf8.DecodeRuneInString(raw[k:])
+		start = k + n // 경계 글자 다음 — 전각 마침표는 3바이트라 +1 이 아님
+	}
+	end := len(raw)
+	if k := strings.IndexAny(raw[wEnd:], dartAuditSentenceStops); k >= 0 {
+		end = wEnd + k
+	}
+	r := []rune(raw[start:end])
+	from := max(utf8.RuneCountInString(raw[start:wEnd])-dartAuditSentenceMax, 0)
+	return strings.TrimSpace(string(r[from:min(from+dartAuditSentenceMax, len(r))]))
+}
 
 // DartAuditOutcome 은 당기 감사의견 판정의 세 갈래임.
 type DartAuditOutcome string
@@ -111,25 +219,27 @@ type DartAuditVerdict struct {
 	Unconfirmed  string           `json:"unconfirmed,omitempty"`   // 확인 불가 사유
 	NonCleanWord string           `json:"nonclean_word,omitempty"` // 비적정일 때 걸린 낱말
 	OpinionRaw   string           `json:"opinion_raw,omitempty"`   // 비적정일 때 그 당기 행의 adt_opinion 원문(공백 포함 그대로)
-	FilingID     string           `json:"filing_id,omitempty"`
+	// 비적정일 때 걸린 낱말이 든 문장 하나(원문에서 마침표 · 줄바꿈 · 전각 마침표로 자름, 200자 상한 — D10 74 리포트 근거용)
+	OpinionSentence string `json:"opinion_sentence,omitempty"`
+	FilingID        string `json:"filing_id,omitempty"`
 }
 
 // dartAuditClassify 는 의견 표기 하나를 세 갈래로 나눔. 공백(띄어쓰기 · 줄바꿈 · 탭 등 유니코드 공백)을 전부 지운 뒤 부분 문자열로 봄 —
-// 「의견 거절」 · 「적정 의견」처럼 띄어 쓴 표기가 확인 불가로 새지 않게 함. 반환 word 는 비적정일 때 걸린 낱말, reason 은 확인 불가 사유.
+// 「의견 거절」 · 「적정 의견」처럼 띄어 쓴 표기가 확인 불가로 새지 않게 함. 「한정」 은 부정 문맥 없는 자리만 셈(dartAuditHit). 반환 word 는 비적정일 때 걸린 낱말, reason 은 확인 불가 사유.
 func dartAuditClassify(op *string) (out DartAuditOutcome, word, reason string) {
 	if op == nil {
 		return DartAuditUnconfirmed, "", dartAuditOpinionAbsent
 	}
-	s := strings.Join(strings.Fields(*op), "")
-	if s == "" {
+	rs, _, nl := dartAuditStrip(*op)
+	if len(rs) == 0 {
 		return DartAuditUnconfirmed, "", dartAuditOpinionAbsent
 	}
 	for _, w := range dartAuditNonCleanWords {
-		if strings.Contains(s, w) {
+		if dartAuditHit(rs, nl, w) >= 0 {
 			return DartAuditNonClean, w, ""
 		}
 	}
-	if strings.Contains(s, dartAuditCleanWord) {
+	if strings.Contains(string(rs), dartAuditCleanWord) {
 		return DartAuditPass, "", ""
 	}
 	return DartAuditUnconfirmed, "", dartAuditOpinionUnknown
@@ -155,6 +265,7 @@ func dartAuditCurrentVerdict(a DartAudit) DartAuditVerdict {
 		case out == DartAuditNonClean:
 			// 첫 비적정 행에서 끝냄 — 뒤 행이 무엇이든 결과는 비적정
 			v.Outcome, v.NonCleanWord, v.OpinionRaw = DartAuditNonClean, word, *r.Opinion
+			v.OpinionSentence = dartAuditSentence(*r.Opinion, word)
 			return v
 		case reason == dartAuditOpinionUnknown:
 			unknown = true
