@@ -659,3 +659,68 @@ change 를 닫기 전 외부 리뷰 1회는 그대로 남는다(D10 40, tasks 6.
 4. 공시 클라이언트의 기본 transport 는 재사용 연결에서 GET 을 안쪽에서 다시 보낼 수 있다(a235 외부 리뷰 2 와 같은 종류) — 호출 상한이 `c.get` 진입 수를 세므로 실제 전송이 상한을 넘을 수 있다. 배선 로트에서 keep-alive 를 끄거나 근거를 적는다.
 5. tasks 3.10 · 3.11 · 3.6.3 · 3.7 은 위 2~4 가 남아 체크하지 않는다.
 
+
+## 19. 로트 2b US 재무 매핑(D10 47 · 53~56) — Manager 독립 검증(2026-12-07)
+
+대상: `3b182f8d0`(구현) · `f78817c32`(구현자 변이 M68~M96), 병합 `3990bb084`. 사용자 지시(여덟째 답): 「이 방향으로 2b 닫고 병합하세요」(D10 58).
+
+### 19.1 실행한 것(전부 `rtk proxy`, 잘리지 않은 출력)
+
+- 병합한 트리에서 `go test -count=1 ./tools/a233-lane-paper-compare/` rc 0 · `go vet` rc 0 · `gofmt -l` 출력 없음. `internal/` · `cmd/` · `go.mod` · `go.sum` 변경 0.
+- 기존 시험 파일 변경: `edgar_test.go` 17줄(계약이 바뀐 두 시험 — `not_mapped` → 매핑)뿐. KR 재무 필터 시험 파일 변경 0(`git diff --stat add227d83..f78817c32 -- '*_test.go'`).
+- 비밀 스캔: 바뀐 파일 21 개(gz 는 풀어서)에서 OpenDART 키 · EDGAR 연락처(줄 · 토큰) 4 바늘 hits 0, 양성 대조군 4/4.
+- 전체 시험 · `make lint` · gate 는 돌리지 않았다(요청 없음).
+
+### 19.2 Manager 변이(구현자 스크립트와 별개 — 사본에서만, 무변이 대조군 전후 GREEN, 원본 sha · HEAD 불변, 사본 삭제)
+
+12건: CAUGHT 11 · SURVIVED 1 · BUILD-FAIL 0.
+
+| 변이 | 결과 | 잡은 시험 |
+|---|---|---|
+| e4 SIC 모양 검사 삭제 | CAUGHT | TestEdgarSubmissionsSIC |
+| e8 값의 근거 개념(Basis)을 안 남김 | CAUGHT | TestEdgarFactsAAPL 외 2 |
+| e10 납입자본 `not_used_us` 표기 누락 | CAUGHT | TestEdgarFactsAAPL · TestEdgarUSBalanceMappingAAPL |
+| e11 `…CashPaid` 개념을 읽지 않음 | CAUGHT | TestEdgarDPSCashPaidSecondPriority |
+| e14 재고를 기간 값(flow)으로 읽음 | CAUGHT | TestEdgarUSBalanceMappingAAPL · TestFinUSFromAAPLSample |
+| e15 2순위 개념을 로드하지 않음 | CAUGHT | TestEdgarUSDerivedShapes |
+| e17 유동자산 ↔ 유동부채 개념 뒤바꿈 | CAUGHT | TestEdgarUSBalanceMappingAAPL 외 2 |
+| e18 자본총계 2순위를 지배주주 자본 칸에도 씀 | CAUGHT | TestEdgarUSDerivedShapes |
+| e19 CashPaid 값이 있어도 버림 | CAUGHT | TestEdgarDPSCashPaidSecondPriority |
+| e20 재고 접두 판정을 대소문자 무시로 | **SURVIVED** | — |
+| k1 KR 입력의 납입자본을 읽지 않음(US 분기가 KR 로 샘) | CAUGHT | TestFinBasePasses |
+| k2 KR 자본잠식 `<` 를 `<=` | CAUGHT | TestFinBoundaryTable · TestFinKRCapitalRuleUnchanged |
+
+- e20 은 시험이 없다. us-gaap 개념 이름은 대문자로 시작하므로 소문자 `inventory…` 키가 실제 응답에 있을지는 재지 않았다. 재고 값은 지금 어느 판정에도 닿지 않는다(19.3).
+- `FinEvaluate` US 분기는 Manager 변이를 따로 돌리지 않았다 — 구현자 M78~M94(17건, 전부 CAUGHT)와 겹치는 변이뿐이었고, 그 분기를 부르는 레인이 없다(19.3). KR 쪽 누수 둘(k1 · k2)만 따로 잤다.
+
+### 19.3 부르는 레인이 없는 부분 — 구현 · 시험은 있으나 판정에 닿지 않음
+
+- 재무 필터는 레인 B 규칙이고 레인 B 는 KR 전용이다(proposal 「레인 B 규칙」, `account_day.go` 가 US 레인 B 후보를 오류로 거부).
+  그래서 `FinEvaluate` 의 US 분기(자본총계 ≤ 0 · SIC 6000~6999 적용 불가)와 EDGAR 의 유동자산 · 유동부채 · 재고 매핑은 **호출자가 0** 이다.
+  US 입력은 부채비율 두 검사가 KSIC 업종 코드 결측으로 늘 보류라, 부른다 해도 통과할 수 없다(구현자 보고 · `TestFinUSFromAAPLSample` 은 전체 상태를 단언하지 않음).
+- 판정에 닿는 것: 자본총계(레인 A 채점 4 — 부채총계 ÷ 자본총계), 주당 배당(채점 6), SIC(업종 2자리). `score.go` 가 읽는 값은 매출 · 영업이익 · 순이익 · 지배주주 자본 · 부채총계 · 자본총계 · 주당 배당뿐이다.
+- 이 사실은 Manager 가 사람 결정(D10 47 · 54 · 55)을 받을 때 소비자를 확인하지 않아 뒤늦게 드러났다. 사용자에게 알리고 처분을 물은 뒤 「이 방향으로 닫고 병합」 답을 받았다(D10 58 — 「그대로」로 읽은 것은 Manager 해석).
+- 리포트의 「적용 불가」 목록은 KR 단계의 재무 결과만 읽는다(`notApplicableLine` · `finRecorded`). US 재무 필터를 부르는 레인이 생기면 그때 US 도 읽게 해야 한다 — 지금은 US 재무 결과가 상태에 들어올 경로가 없어 고치지 않았다.
+
+### 19.4 구현자가 정한 해석 · 보고한 것(코드 수정 없이 기록)
+
+1. 2순위 개념은 1순위가 그 접수번호 · 기말에 `concept_absent` 일 때만 쓴다. 1순위의 충돌 · 기간 불일치는 2순위로 가리지 않고 결측이다(주당 배당도 같은 함수).
+2. 재고 접두 판정은 회사 companyfacts 전체를 보고, 사실 0건인 키도 「있음」으로 센다 — 사용자 조건 「접두 개념은 있는데 값이 빈 경우도 결측」.
+3. 이름이 `Inventory` 로 시작하지 않는 재고 개념(`RetailRelatedInventoryMerchandise` · `LIFOInventoryAmount` · `EnergyRelatedInventory…` 등)만 쓰는 회사는 재고가 0 이 된다 —
+   D10 55 문구대로의 결과이고 당좌비율을 부풀리는 방향이다. 몇 곳인지는 재지 않았다(실호출 0). 재고가 판정에 닿게 되는 날 다시 봐야 한다.
+4. US 자본총계 1순위(`StockholdersEquity`)는 비지배지분을 뺀 값이고 KR `ifrs-full_Equity` 는 포함한 값이다 — 두 시장의 부채비율 분모 기준이 다르다(US 쪽이 부채비율을 높게 읽는 방향).
+5. 접두 판정 · SIC 는 판정일 시점이 아니라 받은 문서 전체를 본다(틀리면 결측 쪽).
+6. 읽는 개념이 늘어, 새 개념 하나에 모양이 깨진 사실이 있으면 그 회사 companyfacts 해석 전체가 실패한다(fail-closed).
+7. `Basis`(값을 읽은 개념) · `DPSBasis = cash_paid` 는 아직 리포트까지 가지 않는다 — 「지급 기준」 표시를 리포트 문구로 잇는 것은 배선 로트.
+8. JPM companyfacts 표본이 없어 금융업 SIC 경로는 기계적으로 자른 파생 fixture 와 합성 입력으로만 시험했다.
+9. 구현자 자체 리뷰는 축소판(핵심 검토 1 · 적대 1)이다 — specialist · QA 탐색 없음.
+
+**Function Logic Map: not-applicable** — 고친 함수 넷(`FinEvaluate` · `parseEdgarFacts` · `edgarDPS` · `parseEdgarSubmissions`)이 든 `finfilter.go` · `edgar.go` 는 기준 커밋 `6a58cdd29` 에 없는 파일이다
+(`git cat-file -e` 로 확인). 편집 전 · 후 AST 는 `analysis/ast-evidence/lot2b-us--*.{before,after}.ast.json` 에 있다(분기 수 FinEvaluate 56→69 · parseEdgarFacts 34→39 · edgarDPS 6→7 · parseEdgarSubmissions 13→14 — 구현자 측정).
+변이 원장 · 다중 적대 리뷰: not-applicable(생산 diff 0 인 관측 도구 — 비례 원칙). 대신 구현자 변이 96 + Manager 변이 12.
+
+### 19.5 남은 것
+
+1. e20(접두 대소문자) 시험 없음 — 재고가 판정에 닿게 되면 닫는다.
+2. 「지급 기준」 주당 배당 · 값의 근거 개념을 리포트로 잇기, US 부채비율 규칙(US 재무 필터를 쓰게 될 때)은 배선 로트 또는 그 뒤.
+3. 18.5 의 1 · 3 · 4 · 5 는 그대로 남는다(2 는 이 절로 닫힘).
