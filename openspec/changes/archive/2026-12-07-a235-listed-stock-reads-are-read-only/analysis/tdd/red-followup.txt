@@ -1,0 +1,18 @@
+# a235 후속 RED — 2026-12-07T08:25:14+09:00 HEAD c551cf2f0
+## (a) 새 시험 + 생산 코드 c551cf2f0 그대로(result null 가드 없음)
+$ go test -count=1 -run 'TestA235' ./internal/official/
+--- FAIL: TestA235NullResultFailsWhileAnEmptyListDoesNot (0.00s)
+    a235_listed_stocks_test.go:237: ListedStocks null result: rows=0 err=<nil>, want no rows and an ErrServer error
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/official	0.142s
+FAIL
+rc=1
+
+## (b) 판정 함수에서 Client 규칙 3줄만 뺀 사본(internal/a235-red-2340588, 끝나고 삭제) — 새 Client 대조군이 실패해야 함
+$ go test -count=1 -run 'TestA235ReadOnlyJudgeNamesEachPlantedViolation|TestA235ListedStocksFileReachesNothingButGet' ./internal/a235-red-2340588/
+--- FAIL: TestA235ReadOnlyJudgeNamesEachPlantedViolation (0.00s)
+    a235_listed_stocks_read_only_test.go:294: composite literal: no violations
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/a235-red-2340588	0.008s
+FAIL
+rc=1

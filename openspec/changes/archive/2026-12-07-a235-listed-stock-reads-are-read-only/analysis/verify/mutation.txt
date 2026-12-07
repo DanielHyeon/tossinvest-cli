@@ -1,0 +1,58 @@
+# a235 사본 변이 — 2026-12-07T09:19:16+09:00 (외부 리뷰 1 · 6 수리 뒤: 판정 함수 변이 J1~J8(대상 a235_listed_stocks_read_only_test.go 사본) · 생산 파일 우회 P(a)~(d) 5 종 추가 → 51종)
+$ python3 openspec/changes/a235-listed-stock-reads-are-read-only/analysis/verify/mutate.py
+HEAD d53024aa3d7d734e0b9734365e59dd4ba27ea095  원본 listed_stocks_reads.go sha256 36c86f79935f8243353d59d095cbc0e15f5a858feba1908e9a587b9cbb2c63ccbeb37226438ae7107a89f01ec96af495e5a4be142ea344535a65f1e21feab4a0  사본 ./internal/a235-mut-3100928
+무변이 대조군(전): rc=0 failed=[]
+[ListedStocks c.get→c.post] CAUGHT rc=1 — TestA235CallAllowListIsExactlyWhatTheFileCalls, TestA235ListedStocksFileReachesNothingButGet, TestA235ListedStocksSendsOneGetAndReturnsRowsVerbatim, TestA235ListedStocksSendsOnlyTheFiltersThatAreSet, TestA235OnlyGetsLeaveTheClient, TestA235RealResponseReplay
+[StockDetails c.get→c.getAcct] CAUGHT rc=1 — TestA235ARowMissingARequiredFieldFailsTheWholeRead, TestA235CallAllowListIsExactlyWhatTheFileCalls, TestA235ListedStocksFileReachesNothingButGet, TestA235MissingSharesOutstandingIsMarkedNotZeroFilled, TestA235NullResultFailsWhileAnEmptyListDoesNot, TestA235OnlyAPositiveDecimalCountsAsSharesOutstanding, TestA235OnlyGetsLeaveTheClient, TestA235RealResponseReplay, TestA235SnapshotContractIsWhatTheCodeChecks, TestA235StockDetailsCarriesSharesOutstandingVerbatim, TestA235TwoHundredSymbolsAreOneRequest
+[c.accountSeq.Store 삽입] CAUGHT rc=1 — TestA235CallAllowListIsExactlyWhatTheFileCalls, TestA235ListedStocksFileReachesNothingButGet
+[별칭 d := c] CAUGHT rc=1 — TestA235ListedStocksFileReachesNothingButGet
+[목록 required isCommonShare 검사 삭제] CAUGHT rc=1 — TestA235ARowMissingARequiredFieldFailsTheWholeRead
+[결측 M1 키 없음 · null 을 "0" 으로 채움] CAUGHT rc=1 — TestA235MissingSharesOutstandingIsMarkedNotZeroFilled
+[결측 M2 0 을 값으로 침] CAUGHT rc=1 — TestA235MissingSharesOutstandingIsMarkedNotZeroFilled, TestA235OnlyAPositiveDecimalCountsAsSharesOutstanding, TestA235RealResponseReplay
+[결측 M3 키 없음을 묶음 실패로 되돌림] CAUGHT rc=1 — TestA235MissingSharesOutstandingIsMarkedNotZeroFilled, TestA235SnapshotContractIsWhatTheCodeChecks
+[결측 M4 결측 행을 버림] CAUGHT rc=1 — TestA235MissingSharesOutstandingIsMarkedNotZeroFilled, TestA235OnlyAPositiveDecimalCountsAsSharesOutstanding, TestA235RealResponseReplay
+[결측 M5 표시 항상 false] CAUGHT rc=1 — TestA235CallAllowListIsExactlyWhatTheFileCalls, TestA235MissingSharesOutstandingIsMarkedNotZeroFilled, TestA235OnlyAPositiveDecimalCountsAsSharesOutstanding, TestA235RealResponseReplay
+[결측 M6 원문 "0" 을 "" 로 지움] CAUGHT rc=1 — TestA235MissingSharesOutstandingIsMarkedNotZeroFilled, TestA235OnlyAPositiveDecimalCountsAsSharesOutstanding, TestA235RealResponseReplay
+[결측 M7 음수 · 지수 통과] CAUGHT rc=1 — TestA235OnlyAPositiveDecimalCountsAsSharesOutstanding
+[symbol 빈 문자열 검사 삭제(목록)] CAUGHT rc=1 — TestA235ARowMissingARequiredFieldFailsTheWholeRead
+[200 상한 삭제] CAUGHT rc=1 — TestA235InvalidInputIsRefusedBeforeAnyRequest
+[빈 market 거절 삭제] CAUGHT rc=1 — TestA235InvalidInputIsRefusedBeforeAnyRequest
+[종목 패턴 완화(콤마 허용)] CAUGHT rc=1 — TestA235InvalidInputIsRefusedBeforeAnyRequest
+[종목 패턴 앵커 제거] CAUGHT rc=1 — TestA235InvalidInputIsRefusedBeforeAnyRequest
+[빈 Status 그대로 전송] CAUGHT rc=1 — TestA235ListedStocksSendsOneGetAndReturnsRowsVerbatim, TestA235ListedStocksSendsOnlyTheFiltersThatAreSet, TestA235OnlyGetsLeaveTheClient
+[CommonShare 미전송] CAUGHT rc=1 — TestA235ListedStocksSendsOneGetAndReturnsRowsVerbatim, TestA235ListedStocksSendsOnlyTheFiltersThatAreSet, TestA235OnlyGetsLeaveTheClient
+[오류에 ErrServer 누락] CAUGHT rc=1 — TestA235ARowMissingARequiredFieldFailsTheWholeRead
+[요청 전 거절이 ErrServer 를 감쌈] CAUGHT rc=1 — TestA235InvalidInputIsRefusedBeforeAnyRequest
+[같은 패키지 생성자 호출(New)] CAUGHT rc=1 — TestA235CallAllowListIsExactlyWhatTheFileCalls, TestA235ListedStocksFileReachesNothingButGet
+[import os + 패키지 var] CAUGHT rc=1 — TestA235ListedStocksDeclarationsArePinned, TestA235ListedStocksFileReachesNothingButGet
+[exported 함수 추가] CAUGHT rc=1 — TestA235ListedStocksDeclarationsArePinned
+[go 문 추가] CAUGHT rc=1 — TestA235ListedStocksDeclarationsArePinned, TestA235ListedStocksFileReachesNothingButGet
+[M6 market 대문자 변형] CAUGHT rc=1 — TestA235CallAllowListIsExactlyWhatTheFileCalls, TestA235ListedStocksFileReachesNothingButGet, TestA235ListedStocksSendsOnlyTheFiltersThatAreSet
+[M15 securityType 상수 STOCK] CAUGHT rc=1 — TestA235ListedStocksSendsOnlyTheFiltersThatAreSet
+[status 상수 DELISTED] CAUGHT rc=1 — TestA235ListedStocksSendsOnlyTheFiltersThatAreSet
+[M11 상세 IsCommonShare true 고정] CAUGHT rc=1 — TestA235MissingSharesOutstandingIsMarkedNotZeroFilled, TestA235OnlyAPositiveDecimalCountsAsSharesOutstanding, TestA235StockDetailsCarriesSharesOutstandingVerbatim
+[목록 IsCommonShare true 고정] CAUGHT rc=1 — TestA235ListedStocksSendsOneGetAndReturnsRowsVerbatim
+[상세 Status ACTIVE 고정] CAUGHT rc=1 — TestA235MissingSharesOutstandingIsMarkedNotZeroFilled, TestA235OnlyAPositiveDecimalCountsAsSharesOutstanding, TestA235StockDetailsCarriesSharesOutstandingVerbatim
+[상세 SecurityType STOCK 고정] CAUGHT rc=1 — TestA235MissingSharesOutstandingIsMarkedNotZeroFilled, TestA235OnlyAPositiveDecimalCountsAsSharesOutstanding, TestA235SnapshotContractIsWhatTheCodeChecks, TestA235StockDetailsCarriesSharesOutstandingVerbatim
+[목록 SecurityType STOCK 고정] CAUGHT rc=1 — TestA235ListedStocksSendsOneGetAndReturnsRowsVerbatim, TestA235SnapshotContractIsWhatTheCodeChecks
+[M9 보조 함수 안 &Client{}] CAUGHT rc=1 — TestA235ListedStocksFileReachesNothingButGet
+[M14 패키지 var 초기화식 안 new(Client)] CAUGHT rc=1 — TestA235CallAllowListIsExactlyWhatTheFileCalls, TestA235ListedStocksDeclarationsArePinned, TestA235ListedStocksFileReachesNothingButGet
+[목록 result null 검사 삭제] CAUGHT rc=1 — TestA235NullResultFailsWhileAnEmptyListDoesNot
+[상세 result null 검사 삭제] CAUGHT rc=1 — TestA235NullResultFailsWhileAnEmptyListDoesNot
+[행 하나 건너뛰기(검사 대신 continue)] CAUGHT rc=1 — TestA235ARowMissingARequiredFieldFailsTheWholeRead, TestA235SnapshotContractIsWhatTheCodeChecks
+[외부 J1 호출 허용 검사 삭제] CAUGHT rc=1 — TestA235ReadOnlyJudgeCatchesExternalReviewBypasses, TestA235ReadOnlyJudgeNewRulesEachCatchAlone
+[외부 J2 수신자 종류 검사 삭제] CAUGHT rc=1 — TestA235ReadOnlyJudgeNewRulesEachCatchAlone
+[외부 J3 형 단언 금지 삭제] CAUGHT rc=1 — TestA235ReadOnlyJudgeCatchesExternalReviewBypasses, TestA235ReadOnlyJudgeNewRulesEachCatchAlone
+[외부 J4 파일 밖 쓰기 규칙 삭제] CAUGHT rc=1 — TestA235ReadOnlyJudgeCatchesExternalReviewBypasses, TestA235ReadOnlyJudgeNewRulesEachCatchAlone
+[외부 J5 허용 목록에 post 추가] CAUGHT rc=1 — TestA235CallAllowListIsExactlyWhatTheFileCalls, TestA235ReadOnlyJudgeCatchesExternalReviewBypasses
+[외부 J6 interface 메서드 금지 삭제] CAUGHT rc=1 — TestA235ReadOnlyJudgeCatchesExternalReviewBypasses, TestA235ReadOnlyJudgeNewRulesEachCatchAlone
+[외부 J7 함수 리터럴 금지 삭제] CAUGHT rc=1 — TestA235ReadOnlyJudgeNewRulesEachCatchAlone
+[외부 J8 함수 타입 금지 삭제] CAUGHT rc=1 — TestA235ReadOnlyJudgeCatchesExternalReviewBypasses, TestA235ReadOnlyJudgeNewRulesEachCatchAlone
+[외부 P(a) 생산 파일에 ctx.Value 형 단언 뒤 .post] CAUGHT rc=1 — TestA235CallAllowListIsExactlyWhatTheFileCalls, TestA235ListedStocksFileReachesNothingButGet
+[외부 P(a') 같은 것, 수신자 이름 c 로 가림] CAUGHT rc=1 — TestA235CallAllowListIsExactlyWhatTheFileCalls, TestA235ListedStocksFileReachesNothingButGet
+[외부 P(b) 생산 파일에 fmt.Println] CAUGHT rc=1 — TestA235CallAllowListIsExactlyWhatTheFileCalls, TestA235ListedStocksFileReachesNothingButGet
+[외부 P(c) 생산 파일에서 ErrServer 바꿔치기] CAUGHT rc=1 — TestA235ListedStocksFileReachesNothingButGet
+[외부 P(d) 생산 파일에 지역 구조체 func 필드 호출] CAUGHT rc=1 — TestA235CallAllowListIsExactlyWhatTheFileCalls, TestA235ListedStocksFileReachesNothingButGet
+무변이 대조군(후): rc=0 failed=[]
+끝: 원본 sha256 36c86f79935f8243353d59d095cbc0e15f5a858feba1908e9a587b9cbb2c63ccbeb37226438ae7107a89f01ec96af495e5a4be142ea344535a65f1e21feab4a0 (같음), HEAD d53024aa3d7d734e0b9734365e59dd4ba27ea095 (같음), 사본 삭제 True
+rc=0

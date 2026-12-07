@@ -1,0 +1,29 @@
+# a234 설치 직후 실제 차단 실측 (tasks 5.2, Manager, 2026-12-07)
+# 설치 = main 병합 5a2ac1aa9(push 됨). primary .githooks/pre-commit blob 35928d28(4.3 에서 검증한 그 blob), 모드 755.
+# 버릴 worktree: git worktree add --detach /home/daniel/tossos-work/a234-install-verify main → core.hooksPath=/mnt/D/Axipient/workspace/TossOS/.githooks(공유 설정 그대로).
+# 각 시도 뒤 git reset --hard 로 되돌림, 끝나고 git worktree remove. 통과한 두 커밋(b21a09fa8 · 1ad2aaa53)은 detached 에만 있었고 어느 브랜치에도 없음.
+#
+# 결과: ① a087(경고 있는 옛 change) 건드림 → rc 1, HEAD 안 움직임  ② a128(strict 통과 change) → rc 0  ③ README 만 → rc 0, openspec 줄 0
+
+== a087 (git commit 출력 원문)
+valid
+pre-commit: openspec validate --strict --no-interactive --type change -- a087-a-protective-exit-is-a-market-order
+Change 'a087-a-protective-exit-is-a-market-order' has issues
+⚠ [WARNING] order-execution/spec.md: Text above the first "## " section is not carried into the main spec by archive. Move it into a requirement, or into proposal.md or design.md.
+⚠ [WARNING] order-execution/spec.md: ADDED "국내 정규장의 보호 청산은 그날 하한가 지정가로 제출한다": Requirement text is very long (>500 characters). Move examples and edge cases into scenarios, or split it into separate requirements that each state one behavior.
+Next steps:
+  - Ensure change has deltas in specs/: use headers ## ADDED/MODIFIED/REMOVED/RENAMED Requirements
+  - Each requirement MUST include at least one #### Scenario: block
+  - Debug parsed deltas: openspec show a087-a-protective-exit-is-a-market-order --json --deltas-only
+
+== a128 (git commit 출력 원문)
+valid
+pre-commit: openspec validate --strict --no-interactive --type change -- a128-jev-shadow-judgment-probe
+Change 'a128-jev-shadow-judgment-probe' is valid
+[detached HEAD b21a09fa8] install-verify: touch a128 (expected pass)
+ 1 file changed, 1 insertion(+)
+
+== readme (git commit 출력 원문)
+valid
+[detached HEAD 1ad2aaa53] install-verify: README only
+ 1 file changed, 1 insertion(+)

@@ -1,0 +1,132 @@
+# a235 실응답 표본 측정 — 2026-12-07 (tasks 4.1, design D4 승인 기록: 09:00 KST 이후 4 회, 재시도 포함 총 6)
+
+## 실행
+- 명령(저장소 루트, worktree /home/daniel/tossos-work/a235 HEAD fbd3f7a4a + 미커밋 하네스):
+  go run -tags a235live ./openspec/changes/a235-listed-stock-reads-are-read-only/analysis/harness/realresponse --config-dir ~/.config/tossctl-a184
+- 먼저 --dry-run 으로 네 요청(경로 · 질의) 확인, 전송 0.
+- 하네스 프로세스 하나가 네 호출을 순서대로: 09:00:32 · 09:00:34 · 09:00:37 · 09:00:39 KST(간격 ≥ 2 s).
+  실행 시작 09:00:24 KST — 승인 시작(09:00) 뒤, 제외 창(09:30~09:50 · 16:20~16:40) 밖. 하네스의 approvedWindow 검사도 통과.
+- env TOSSCTL_OPENAPI_KEY · TOSSCTL_OPENAPI_SECRET 둘 다 unset(존재 여부만 봄) → 자격은 a184 디렉터리 파일.
+- 계좌 · 주문 · 포지션 읽기 0, 다른 tossctl 명령 0, mutating 명령 0. 자격 · 토큰 내용은 읽거나 출력하지 않음(mtime · 크기만).
+
+## 호출별 결과(원문 저장 internal/official/testdata/a235/, meta.json)
+| # | 호출 | 상태 | 행 | 본문 바이트 | sha256 |
+|---|---|---|---|---|---|
+| 1 | GET /api/v1/stocks/all?commonShare=true&market=KOSPI&securityType=STOCK | 200 | 801 | 90462 | f286498b70cfcc393ee8a3424f5ea4aa84940e50871dccdddb57fcd4b918df0c |
+| 2 | GET /api/v1/stocks?symbols=<kr-symbols.txt 200> | 200 | 200 | 82594 | f2cde2b8d11953fc46f90a9c83d10fa114c3778ecd18dc6b78d86859630e3e06 |
+| 3 | GET /api/v1/stocks/all?commonShare=true&market=NASDAQ&securityType=STOCK | 200 | 3091 | 370996 | bc696172165dc09911cbe7d6efa7cfb738041782d26b9b88b4758416ee067606 |
+| 4 | GET /api/v1/stocks?symbols=<us-symbols.txt 200> | 200 | 200 | 66212 | a3d828cb432f94a75f0cbd023f66222572c29999665f98c98fad77182d3c71ec |
+- 총 /api/ 시도 4(상한 6), 재시도 0, 401 · 429 0, 디코더 실패 0(네 호출 모두 실제 ListedStocks · StockDetails 가 오류 없이 읽음).
+  (외부 리뷰 2: 이 4 는 recorder 가 센 `RoundTrip` 호출 수다. 실행 당시 하네스는 keep-alive 가 켜져 있어 transport 안쪽 재전송이 0 이었다는 증거는 없다 — 네 호출 모두 첫 응답 200 · 7 초 안.)
+- 토큰 재발급: 없음 — a184 토큰 파일 mtime 이 전후 같음(캐시 토큰 사용).
+
+## 토큰 파일 mtime 전후(내용은 안 읽음)
+before 2026-12-07 09:00:24 KST
+/home/daniel/.config/tossctl/openapi-token.json mtime=2026-12-06 21:26:33.603670725 +0900 size=897
+/home/daniel/.cache/tossctl/openapi-token.json mtime=2026-10-19 09:55:18.866741876 +0900 size=904
+/home/daniel/.config/tossctl-a184/openapi-token.json mtime=2026-12-07 04:23:00.637352835 +0900 size=902
+after 2026-12-07 09:00:39 KST
+/home/daniel/.config/tossctl/openapi-token.json mtime=2026-12-06 21:26:33.603670725 +0900 size=897
+/home/daniel/.cache/tossctl/openapi-token.json mtime=2026-10-19 09:55:18.866741876 +0900 size=904
+/home/daniel/.config/tossctl-a184/openapi-token.json mtime=2026-12-07 04:23:00.637352835 +0900 size=902
+- ~/.config/tossctl/ · ~/.cache/tossctl/ 토큰 파일: 바뀌지 않음. a184 토큰도 바뀌지 않음.
+
+## 스냅숏(docs/migration/openapi.latest.json)과의 차이 — 이 표본 기준
+- 목록(ListedStock): 키는 required 5 와 정확히 같음. 스냅숏 밖 키 · required 결측 · null: 이 표본에서 0. securityType 전부 STOCK, isCommonShare 전부 true(필터대로).
+- 상세(StockInfo): 행마다 키 14 개 = 스냅숏 properties 14 와 같음. 스냅숏 밖 키 · required 결측 · required null: 이 표본에서 0.
+  선택 필드 null: KR delistDate 200 · leverageFactor 200(koreanMarketDetail 0), US delistDate 200 · leverageFactor 200 · koreanMarketDetail 200.
+- sharesOutstanding 모양: 전부 정수 decimal 문자열, 소수점 든 값 이 표본에서 0. 예 KR "2200000" · "14176380", US "14532182000" · "34763802".
+- 발행주식수 결측 행: KR 0(이 표본에서 0), US 3 — ADAMG · ADAMH · ADAMI, 원문 전부 "0".
+  셋 다 이름이 「아다마스 트러스트 채권(… %)」인데 브로커는 securityType STOCK · isCommonShare true · status ACTIVE 로 줌
+  → commonShare=true&securityType=STOCK 필터를 통과하는 채권이 있음(이 표본 3 건). 결측 표시가 이 셋을 가름.
+- 요청했는데 응답에 없는 종목: KR · US 둘 다 이 표본에서 0. 요청 안 한 종목 · 중복: 0.
+- 행 순서: 요청 순서와 다름(KR · US 둘 다). 응답은 종목 정렬 순서도 아님(요청 순서는 목록 응답 순서이며 그것은 종목 정렬 순서와 같음).
+  → 상세를 요청 순서로 대응하면 안 되고 종목 키로 대응해야 함(재생 시험이 키 대응 · 순서 다름을 고정).
+
+## 재생 시험
+- internal/official/a235_real_response_replay_test.go TestA235RealResponseReplay(KOSPI · NASDAQ): 원문 넷을 가짜 서버로 실제 메서드에 먹임,
+  목록 801 · 3091 행, 심볼 파일 200 줄 = 목록 앞 200, 상세 200 행, 종목 집합 일치(요청했는데 없음 0 고정), 순서 다름 고정,
+  결측 행 KR {} · US {ADAMG:"0", ADAMH:"0", ADAMI:"0"} 고정.
+
+## 측정 스크립트 출력 원문
+$ python3 openspec/changes/a235-listed-stock-reads-are-read-only/analysis/harness/realresponse/measure.py
+== meta.json
+call 1 kospi-listed attempt 1 (call try 1) GET /api/v1/stocks/all status=200 bytes=90462 sha256=f286498b70cfcc393ee8a3424f5ea4aa84940e50871dccdddb57fcd4b918df0c at=2026-12-07T09:00:32+09:00 outcome=ok rows=801
+call 2 kospi-details attempt 2 (call try 1) GET /api/v1/stocks status=200 bytes=82594 sha256=f2cde2b8d11953fc46f90a9c83d10fa114c3778ecd18dc6b78d86859630e3e06 at=2026-12-07T09:00:34+09:00 outcome=ok rows=200
+call 3 nasdaq-listed attempt 3 (call try 1) GET /api/v1/stocks/all status=200 bytes=370996 sha256=bc696172165dc09911cbe7d6efa7cfb738041782d26b9b88b4758416ee067606 at=2026-12-07T09:00:37+09:00 outcome=ok rows=3091
+call 4 nasdaq-details attempt 4 (call try 1) GET /api/v1/stocks status=200 bytes=66212 sha256=a3d828cb432f94a75f0cbd023f66222572c29999665f98c98fad77182d3c71ec at=2026-12-07T09:00:39+09:00 outcome=ok rows=200
+total /api/ attempts recorded: 4
+
+== 01-kospi-listed.body.gz
+envelope keys: ['result']
+rows=801
+keys seen (count of rows): {'isCommonShare': 801, 'isinCode': 801, 'name': 801, 'securityType': 801, 'symbol': 801}
+keys outside snapshot properties: 이 표본에서 0
+required keys absent in some rows: 이 표본에서 0
+required keys present but null: 이 표본에서 0
+securityType values: {'STOCK': 801}
+isCommonShare values: {True: 801}
+first 5 symbols: ['000020', '000040', '000050', '000070', '000080']
+
+== 02-kospi-details.body.gz
+envelope keys: ['result']
+rows=200
+keys seen (count of rows): {'currency': 200, 'delistDate': 200, 'englishName': 200, 'isCommonShare': 200, 'isinCode': 200, 'koreanMarketDetail': 200, 'leverageFactor': 200, 'listDate': 200, 'market': 200, 'name': 200, 'securityType': 200, 'sharesOutstanding': 200, 'status': 200, 'symbol': 200}
+keys outside snapshot properties: 이 표본에서 0
+required keys absent in some rows: 이 표본에서 0
+required keys present but null: 이 표본에서 0
+kr-symbols.txt: 200 symbols sent, 200 distinct
+requested but absent in response: 이 표본에서 0
+in response but not requested: 이 표본에서 0
+duplicate symbols in response: 이 표본에서 0
+row order equals request order: False
+row order equals sorted(symbol): False | request order equals sorted(symbol): True
+sharesOutstanding with a decimal point: 0
+optional keys null count: {'delistDate': 200, 'koreanMarketDetail': 0, 'leverageFactor': 200, 'listDate': 0}
+market values: {'KOSPI': 200}
+status values: {'ACTIVE': 200}
+currency values: {'KRW': 200}
+sharesOutstanding shapes (digits 1-9 → 9): {'99999999': 52, '9999999': 18, '99999990': 12, '9900000': 8, '99999099': 8, '99990000': 8, '99000000': 7, '99909999': 7, '90999999': 7, '99900000': 7, '999999999': 6, '99999909': 6}
+sharesOutstanding samples: ['2200000', '14176380', '22800500', '10395000', '27000000']
+sharesOutstanding missing rows: 0 (이 표본에서 0)
+
+== 03-nasdaq-listed.body.gz
+envelope keys: ['result']
+rows=3091
+keys seen (count of rows): {'isCommonShare': 3091, 'isinCode': 3091, 'name': 3091, 'securityType': 3091, 'symbol': 3091}
+keys outside snapshot properties: 이 표본에서 0
+required keys absent in some rows: 이 표본에서 0
+required keys present but null: 이 표본에서 0
+securityType values: {'STOCK': 3091}
+isCommonShare values: {True: 3091}
+first 5 symbols: ['AACP', 'AAL', 'AAME', 'AAOI', 'AAON']
+
+== 04-nasdaq-details.body.gz
+envelope keys: ['result']
+rows=200
+keys seen (count of rows): {'currency': 200, 'delistDate': 200, 'englishName': 200, 'isCommonShare': 200, 'isinCode': 200, 'koreanMarketDetail': 200, 'leverageFactor': 200, 'listDate': 200, 'market': 200, 'name': 200, 'securityType': 200, 'sharesOutstanding': 200, 'status': 200, 'symbol': 200}
+keys outside snapshot properties: 이 표본에서 0
+required keys absent in some rows: 이 표본에서 0
+required keys present but null: 이 표본에서 0
+us-symbols.txt: 200 symbols sent, 200 distinct
+requested but absent in response: 이 표본에서 0
+in response but not requested: 이 표본에서 0
+duplicate symbols in response: 이 표본에서 0
+row order equals request order: False
+row order equals sorted(symbol): False | request order equals sorted(symbol): True
+sharesOutstanding with a decimal point: 0
+optional keys null count: {'delistDate': 200, 'koreanMarketDetail': 200, 'leverageFactor': 200, 'listDate': 0}
+market values: {'NASDAQ': 200}
+status values: {'ACTIVE': 200}
+currency values: {'USD': 200}
+sharesOutstanding shapes (digits 1-9 → 9): {'99999999': 49, '999999999': 27, '9999999': 18, '90999999': 10, '99909999': 6, '99999990': 6, '99999909': 5, '99990999': 5, '999999990': 4, '99099999': 4, '99999900': 3, '9099999': 3}
+sharesOutstanding samples: ['14532182000', '34763802', '143630561', '22729795', '97593766']
+sharesOutstanding missing rows: 3 [('ADAMI', '0'), ('ADAMH', '0'), ('ADAMG', '0')]
+
+## 하네스 실행 출력 원문
+call 1 kospi-listed attempt 1 (global 1): status=200 bytes=90462 sha256=f286498b70cfcc393ee8a3424f5ea4aa84940e50871dccdddb57fcd4b918df0c ok rows=801
+call 2 kospi-details attempt 1 (global 2): status=200 bytes=82594 sha256=f2cde2b8d11953fc46f90a9c83d10fa114c3778ecd18dc6b78d86859630e3e06 ok rows=200
+call 3 nasdaq-listed attempt 1 (global 3): status=200 bytes=370996 sha256=bc696172165dc09911cbe7d6efa7cfb738041782d26b9b88b4758416ee067606 ok rows=3091
+call 4 nasdaq-details attempt 1 (global 4): status=200 bytes=66212 sha256=a3d828cb432f94a75f0cbd023f66222572c29999665f98c98fad77182d3c71ec ok rows=200
+total /api/ attempts: 4 (cap 6), stopped: ""
+rc=0

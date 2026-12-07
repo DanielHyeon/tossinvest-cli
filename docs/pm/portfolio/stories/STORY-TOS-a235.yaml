@@ -1,0 +1,23 @@
+{
+  "id": "STORY-TOS-a235",
+  "title": "공식 클라이언트가 종목 목록(/api/v1/stocks/all)과 종목 상세 · 발행주식수(/api/v1/stocks)를 읽기 전용 메서드로 읽는다",
+  "feature": "FEAT-TOS-014",
+  "intent": "active",
+  "openspec": {
+    "change_id": "a235-listed-stock-reads-are-read-only",
+    "path": "openspec/changes/archive/2026-12-07-a235-listed-stock-reads-are-read-only"
+  },
+  "found_by": {
+    "date": "2026-12-07",
+    "how": "a233 후보군(KOSPI 시총 상위 200 · US 상위 500)이 종목 목록과 발행주식수를 읽어야 하는데 internal/official 에 읽는 메서드가 없음. 동결 스냅숏 대조로 /stocks/all 행에 시장 · 발행주식수가 없음을 확인. 사용자 결정(2026-12-07): 읽기 전용 메서드를 작은 change 로 따로, 주문 · 상태를 쓰지 않음을 시그니처와 시험으로 못 박을 것.",
+    "record": "openspec/changes/archive/2026-12-07-a235-listed-stock-reads-are-read-only/proposal.md"
+  },
+  "acceptance": [
+    "ListedStocks 는 GET /api/v1/stocks/all 하나, StockDetails 는 GET /api/v1/stocks 하나만 보내고 행을 브로커 순서 · 원문 그대로 돌려준다.",
+    "빈 market, 종목 0개 · 200개 초과 · [A-Za-z0-9.-]+ 밖 종목은 요청 0회로 거절한다.",
+    "required 필드가 빠진 행이 하나라도 있으면 필드 이름을 밝힌 ErrServer 오류로 읽기 전체가 실패하고 행은 0개다.",
+    "새 파일의 import · 선언 · 수신자 사용 · 미해소 식별자를 AST 로 고정하고, 위반을 심은 양성 대조군이 각 위반을 이름으로 보고한다.",
+    "실제 Client 를 기록 서버에 붙였을 때(401 갱신 포함) /api/ 요청은 전부 본문 없는 GET 이고 계좌 헤더가 없다.",
+    "기존 Stocks 출력 바이트와 기존 Go 함수 본문은 그대로다."
+  ]
+}

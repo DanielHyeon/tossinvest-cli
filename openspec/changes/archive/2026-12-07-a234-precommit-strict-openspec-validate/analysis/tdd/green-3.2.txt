@@ -1,0 +1,28 @@
+# a234 3.2 GREEN — 2026-12-07T06:19:58+09:00 · HEAD 3cc524705 + 작업 트리 .githooks/pre-commit(구현) · openspec 1.16.0 · git 2.43.0
+# 명령: python3 -m unittest -v tools/sdd/test_precommit_openspec.py
+test_10_one_failing_change_among_several_blocks (tools.sdd.test_precommit_openspec.PrecommitOpenspecTest.test_10_one_failing_change_among_several_blocks)
+⑩ (D5 밖 보강) 경고 change 와 깨끗한 change 를 함께 스테이징 → 실패. ... ok
+test_1_warning_change_staged_blocks_with_full_text (tools.sdd.test_precommit_openspec.PrecommitOpenspecTest.test_1_warning_change_staged_blocks_with_full_text)
+① 500자 초과 요구사항 change 스테이징 → 실패, stderr 에 경고 문구 전문. ... ok
+test_2_clean_change_staged_commits (tools.sdd.test_precommit_openspec.PrecommitOpenspecTest.test_2_clean_change_staged_commits)
+② 경고 0 change → 성공. ... ok
+test_3_staged_warning_fixed_only_in_worktree_blocks (tools.sdd.test_precommit_openspec.PrecommitOpenspecTest.test_3_staged_warning_fixed_only_in_worktree_blocks)
+③ 스테이징은 경고 · 작업 트리는 고침 → 실패(스테이징 바이트를 판정). ... ok
+test_4_staged_clean_worktree_warning_commits (tools.sdd.test_precommit_openspec.PrecommitOpenspecTest.test_4_staged_clean_worktree_warning_commits)
+④ 스테이징은 깨끗 · 작업 트리는 경고 → 성공. ... ok
+test_5_commit_outside_openspec_runs_openspec_zero_times (tools.sdd.test_precommit_openspec.PrecommitOpenspecTest.test_5_commit_outside_openspec_runs_openspec_zero_times)
+⑤ `openspec/` 밖만 바꾼 커밋 → openspec 실행 0. 양성 대조군: change 를 스테이징하면 1회. ... ok
+test_6_untouched_warning_change_does_not_block (tools.sdd.test_precommit_openspec.PrecommitOpenspecTest.test_6_untouched_warning_change_does_not_block)
+⑥ 경고 change 가 저장소에 있어도 건드리지 않은 커밋 → 성공(다른 change 를 건드려도). ... ok
+test_7_openspec_missing_with_change_staged_blocks (tools.sdd.test_precommit_openspec.PrecommitOpenspecTest.test_7_openspec_missing_with_change_staged_blocks)
+⑦ PATH 에 openspec 없음 + change 스테이징 → 실패 · 안내 문구 · 대상 id. ... ok
+test_8_memory_check_failure_is_not_masked (tools.sdd.test_precommit_openspec.PrecommitOpenspecTest.test_8_memory_check_failure_is_not_masked)
+⑧ 기억 검사 실패 + 깨끗한 change → 실패. 뒤의 openspec 검사도 돌아 둘 다 보인다. ... ok
+test_9_archive_move_is_not_validated (tools.sdd.test_precommit_openspec.PrecommitOpenspecTest.test_9_archive_move_is_not_validated)
+⑨ archive 커밋 모양(change 삭제 + archive/ 추가) → 옮긴 change 를 검증하지 않고 성공. ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 3.007s
+
+OK
+# rc=0

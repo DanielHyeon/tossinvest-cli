@@ -1,0 +1,20 @@
+=== RUN   TestA235HarnessHappyPathSavesFourBodiesAndNoSecrets
+--- PASS: TestA235HarnessHappyPathSavesFourBodiesAndNoSecrets (0.01s)
+=== RUN   TestA235HarnessStopsAtTheFirst401Or429
+=== RUN   TestA235HarnessStopsAtTheFirst401Or429/401
+=== RUN   TestA235HarnessStopsAtTheFirst401Or429/429
+--- PASS: TestA235HarnessStopsAtTheFirst401Or429 (0.00s)
+    --- PASS: TestA235HarnessStopsAtTheFirst401Or429/401 (0.00s)
+    --- PASS: TestA235HarnessStopsAtTheFirst401Or429/429 (0.00s)
+=== RUN   TestA235HarnessRetriesA5xxOnceThenStops
+--- PASS: TestA235HarnessRetriesA5xxOnceThenStops (0.00s)
+=== RUN   TestA235HarnessSameDecodeFailureOnTheSameBodyIsAResult
+--- PASS: TestA235HarnessSameDecodeFailureOnTheSameBodyIsAResult (0.00s)
+=== RUN   TestA235HarnessRecorderRefusesTheSeventhAPIAttempt
+--- PASS: TestA235HarnessRecorderRefusesTheSeventhAPIAttempt (0.00s)
+=== RUN   TestA235HarnessDryRunAndMissingInputsSendNothing
+--- PASS: TestA235HarnessDryRunAndMissingInputsSendNothing (0.00s)
+=== RUN   TestA235HarnessApprovedWindow
+--- PASS: TestA235HarnessApprovedWindow (0.00s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/openspec/changes/a235-listed-stock-reads-are-read-only/analysis/harness/realresponse	0.018s
