@@ -140,8 +140,9 @@ type officialFixture struct {
 	mu       sync.Mutex
 	hits     []*url.URL
 	nonGet   int
-	series   map[string]*officialSeries // officialStockKey / officialIndexKey
-	calendar map[string]string          // "KR|2026-12-04" → result JSON
+	series   map[string]*officialSeries           // officialStockKey / officialIndexKey
+	calendar map[string]string                    // "KR|2026-12-04" → result JSON
+	routes   map[string]func(q url.Values) string // 경로 → result JSON(종목 목록 · 상세 · 현재가), 없으면 404
 	fail     func(w http.ResponseWriter, r *http.Request) bool
 }
 
@@ -154,7 +155,7 @@ func officialIndexKey(symbol, interval string) string {
 
 func newOfficialFixture(t *testing.T) *officialFixture {
 	t.Helper()
-	f := &officialFixture{t: t, series: map[string]*officialSeries{}, calendar: map[string]string{}}
+	f := &officialFixture{t: t, series: map[string]*officialSeries{}, calendar: map[string]string{}, routes: map[string]func(url.Values) string{}}
 	f.srv = httptest.NewServer(http.HandlerFunc(f.serve))
 	t.Cleanup(f.srv.Close)
 	return f
@@ -176,6 +177,10 @@ func (f *officialFixture) serve(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	q := r.URL.Query()
+	if route := f.routes[r.URL.Path]; route != nil {
+		_, _ = w.Write([]byte(`{"result":` + route(q) + `}`))
+		return
+	}
 	if rest, ok := strings.CutPrefix(r.URL.Path, "/api/v1/market-calendar/"); ok {
 		body, found := f.calendar[rest+"|"+q.Get("date")]
 		if !found {

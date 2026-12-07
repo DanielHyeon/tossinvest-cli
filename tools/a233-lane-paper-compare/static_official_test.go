@@ -22,6 +22,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -275,10 +276,9 @@ func TestOfficialForbiddenListCoversEveryWriteMethod(t *testing.T) {
 	t.Logf("공개 쓰기 메서드 %d개: %v (쓰기 원시 포함 전체 %d개)", len(exported), exported, len(write))
 }
 
-// 겹 2: 도구 소스가 internal/orderintent·internal/trading 에 닿는 자리(import, 그 패키지 객체를 가리키는 식별자,
-// 그 패키지 필드·메서드 선택, 그 패키지 타입을 가진 식)를 화이트리스트와 대조. go list -export 의 컴파일 결과로 타입 검사함.
-func TestOfficialOrderPackagesSymbolWhitelist(t *testing.T) {
-	started := time.Now()
+// officialTypeCheck 는 도구의 비-시험 소스를 go list -export 의 컴파일 결과로 타입 검사함(겹 2 · 공식 심볼 화이트리스트 · offline 도달 시험이 같이 씀).
+func officialTypeCheck(t *testing.T) (*token.FileSet, []*ast.File, *types.Info, *types.Package) {
+	t.Helper()
 	dir := officialToolDir(t)
 	exports := map[string]string{}
 	for _, line := range strings.Split(strings.TrimSpace(string(officialGo(t, dir, "list", "-export", "-deps", "-f", "{{.ImportPath}}\t{{.Export}}", "."))), "\n") {
@@ -297,13 +297,23 @@ func TestOfficialOrderPackagesSymbolWhitelist(t *testing.T) {
 		return os.Open(file)
 	})
 	info := &types.Info{
+		Defs:       map[*ast.Ident]types.Object{},
 		Uses:       map[*ast.Ident]types.Object{},
 		Selections: map[*ast.SelectorExpr]*types.Selection{},
 		Types:      map[ast.Expr]types.TypeAndValue{},
 	}
-	if _, err := (&types.Config{Importer: imp}).Check("a233main", fset, files, info); err != nil {
+	pkg, err := (&types.Config{Importer: imp}).Check("a233main", fset, files, info)
+	if err != nil {
 		t.Fatalf("도구 소스 타입 검사 실패: %v", err)
 	}
+	return fset, files, info, pkg
+}
+
+// 겹 2: 도구 소스가 internal/orderintent·internal/trading 에 닿는 자리(import, 그 패키지 객체를 가리키는 식별자,
+// 그 패키지 필드·메서드 선택, 그 패키지 타입을 가진 식)를 화이트리스트와 대조. go list -export 의 컴파일 결과로 타입 검사함.
+func TestOfficialOrderPackagesSymbolWhitelist(t *testing.T) {
+	started := time.Now()
+	fset, files, info, _ := officialTypeCheck(t)
 	hits := map[string][]string{}
 	note := func(pos token.Pos, sym string) {
 		if !officialSymbolWhitelist[sym] {
@@ -399,4 +409,124 @@ func officialWatchedTypeNames(t types.Type, seen map[types.Type]bool) []string {
 		return append(officialWatchedTypeNames(tt.Params(), seen), officialWatchedTypeNames(tt.Results(), seen)...)
 	}
 	return nil
+}
+
+// officialClientWhitelist 는 도구의 비-시험 소스가 internal/official 에서 참조하는 이름 전부임(tasks 3.10.1 「화이트리스트를 리터럴 목록 = 같다로」,
+// D10 35 — 공식 클라이언트에서 닿는 이름: 함수 · 옵션 · 메서드 · 타입 · 필드). 이름이 늘거나 줄면 이 목록을 고쳐야 하고 그 변경이 리뷰에 보임.
+// 계좌 · 포지션 · 주문 이름은 넣지 않음(쓰기 메서드는 겹 1 이 따로 막음).
+var officialClientWhitelist = []string{
+	"official.APIError",
+	"official.APIError.Code",
+	"official.AttemptTrace",
+	"official.AttemptTrace.Body",
+	"official.AttemptTrace.StatusCode",
+	"official.Client",
+	"official.Credentials.APIKey",
+	"official.Credentials.SecretKey",
+	"official.ErrAuth",
+	"official.ErrIPNotAllowed",
+	"official.ErrRateLimited",
+	"official.ErrServer",
+	"official.ErrTransport",
+	"official.ListedStock",
+	"official.ListedStock.Symbol",
+	"official.ListedStocksQuery",
+	"official.ListedStocksQuery.CommonShare",
+	"official.ListedStocksQuery.Market",
+	"official.ListedStocksQuery.SecurityType",
+	"official.LoadCredentials",
+	"official.MarketCalendarDay.Date",
+	"official.MarketCalendarDay.Integrated",
+	"official.MarketCalendarDay.RegularMarket",
+	"official.MarketCalendarResponse",
+	"official.MarketCalendarResponse.NextBusinessDay",
+	"official.MarketCalendarResponse.PreviousBusinessDay",
+	"official.MarketCalendarResponse.Today",
+	"official.MarketCalendarSession.EndTime",
+	"official.MarketCalendarSession.StartTime",
+	"official.MarketCalendarSessions.RegularMarket",
+	"official.New",
+	"official.Option",
+	"official.RawMinuteCandle.Close",
+	"official.RawMinuteCandle.High",
+	"official.RawMinuteCandle.Low",
+	"official.RawMinuteCandle.Open",
+	"official.RawMinuteCandle.Timestamp",
+	"official.RawMinuteCandle.Volume",
+	"official.StockDetail",
+	"official.StockDetail.SharesOutstanding",
+	"official.StockDetail.SharesOutstandingMissing",
+	"official.StockDetail.Symbol",
+	"official.StrictMinuteCandlesError",
+	"official.StrictMinuteCandlesError.Reason",
+	"official.StrictMinutePage",
+	"official.StrictMinutePage.Candles",
+	"official.StrictMinutePage.NextBefore",
+	"official.StrictMinutePage.Terminal",
+	"official.WithAttemptObserver",
+	"official.WithHTTPClient",
+}
+
+// TestOfficialClientNamesEqualWhitelist 는 도구 소스가 internal/official 에서 쓰는 이름 집합이 officialClientWhitelist 와 같음을 고정함.
+// 이름 모양: 패키지 수준은 official.X, 메서드는 official.T.M, 필드는 official.T.F(복합 리터럴 키 포함).
+func TestOfficialClientNamesEqualWhitelist(t *testing.T) {
+	_, _, info, pkg := officialTypeCheck(t)
+	var off *types.Package
+	for _, p := range pkg.Imports() {
+		if p.Path() == officialModule+"internal/official" {
+			off = p
+		}
+	}
+	if off == nil {
+		t.Fatal("도구가 internal/official 을 import 하지 않음 — 화이트리스트 대조가 아무것도 안 봄")
+	}
+	// 필드 → 소유 타입 이름(필드 객체만으로는 소유 타입을 모름).
+	owner := map[*types.Var]string{}
+	for _, name := range off.Scope().Names() {
+		if tn, ok := off.Scope().Lookup(name).(*types.TypeName); ok {
+			if st, ok := tn.Type().Underlying().(*types.Struct); ok {
+				for i := 0; i < st.NumFields(); i++ {
+					owner[st.Field(i)] = name
+				}
+			}
+		}
+	}
+	got := map[string]bool{}
+	for _, obj := range info.Uses {
+		if obj == nil || obj.Pkg() != off {
+			continue
+		}
+		switch o := obj.(type) {
+		case *types.Func:
+			if recv := o.Signature().Recv(); recv != nil {
+				rt := recv.Type()
+				if p, ok := rt.(*types.Pointer); ok {
+					rt = p.Elem()
+				}
+				if n, ok := rt.(*types.Named); ok {
+					got["official."+n.Obj().Name()+"."+o.Name()] = true
+					continue
+				}
+			}
+			got["official."+o.Name()] = true
+		case *types.Var:
+			if o.IsField() {
+				got["official."+owner[o]+"."+o.Name()] = true
+				continue
+			}
+			got["official."+o.Name()] = true
+		default:
+			got["official."+obj.Name()] = true
+		}
+	}
+	names := make([]string, 0, len(got))
+	for n := range got {
+		names = append(names, n)
+	}
+	sort.Strings(names)
+	want := slices.Clone(officialClientWhitelist)
+	sort.Strings(want)
+	if !slices.Equal(names, want) {
+		t.Fatalf("도구가 쓰는 internal/official 이름 ≠ 화이트리스트\n got  %q\n want %q", names, want)
+	}
 }

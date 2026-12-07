@@ -1,0 +1,346 @@
+package main
+
+// supply_official.go 는 run 의 공급자(Supplier)를 공식 API 로 채움(design D3 · D8 · D12).
+//   - 거래일 목록: 지수 일봉(KR KOSPI · US ONEQ)에 봉이 있는 D 이전 날짜 + 달력이 확인한 D. 지수 일봉 · D 달력을 못 받으면 아무 단계도 쓰지 않음.
+//   - 체결 단계: 그날 달력(정규장 창) + 지수 1분봉 + 직전 원장의 보유 · 대기 주문 종목 1분봉 · 일봉.
+//   - 신호 단계: 후보군(그 주 첫 신호 단계의 기록을 다시 쓰거나 새로 짬) + 후보 · 보유 · 대기 종목 일봉, 후보 market_cap 재계산, 공시 조립.
+// 받지 못한 것은 0 이나 직전 값으로 채우지 않음: 종목 1분봉 키 없음(판정 불가) · 일봉 키 없음(판정 불가, 보유 종목이면 computeStage 하드 오류) ·
+// 달력 nil(판정 불가). 인증 실패 걸쇠가 걸리면 그 단계를 쓰지 않음(한 번만 쓰는 날짜 디렉터리에 「확인 불가」가 굳지 않게).
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"slices"
+	"sort"
+	"time"
+)
+
+const (
+	// supplyDailyWant · supplyDailyPages 는 일봉 한 종목 요청임(design D3 「최초 250봉 백필 2페이지」).
+	// 단계마다 250봉을 다시 받음 — inputs.json 하나만으로 그 단계를 다시 계산할 수 있어야 하므로(verify) 앞 단계 봉을 이어 붙이지 않음.
+	supplyDailyWant  = 250
+	supplyDailyPages = 2
+	// supplyMinutePages 는 1분봉 한 종목의 쪽 상한임(design D3 「× 2」 — 정규장 마지막 이름표 다음 분부터 거꾸로 2쪽이면 개장 분에 닿음).
+	supplyMinutePages = 2
+)
+
+// supplyIndex 는 시장별 국면 · 거래일 지수임(KR KOSPI 지수 봉, US ONEQ 종목 봉 — design D3 · D7).
+var supplyIndex = map[Market]struct {
+	index  bool
+	symbol string
+}{MarketKR: {true, "KOSPI"}, MarketUS: {false, "ONEQ"}}
+
+// disclosureAssembler 는 신호 단계 입력의 공시 필드(후보의 점수 · 업종 · 상승여력 · 필터 · 논리 손절 · 실적 구간과 공시 기록)를 채우는 자리임.
+// W2(레인 A) · W3(레인 B)이 구현을 끼움. in 에는 후보 종목 · market_cap · 일봉이 이미 들어 있음.
+type disclosureAssembler interface {
+	Assemble(ctx context.Context, in *StageInput) error
+}
+
+// disclosureMissing 은 W1 기본 구현임: 아무것도 채우지 않음 — 공시 포인터 필드가 nil 이라 모든 후보가 input_missing 보류, 매수 0(design D12).
+type disclosureMissing struct{}
+
+func (disclosureMissing) Assemble(context.Context, *StageInput) error { return nil }
+
+// officialSupplier 는 run 한 번(시장 하나)의 공급자임. 지수 일봉과 D 달력은 시작할 때 한 번 받고 단계마다 날짜로 자름.
+type officialSupplier struct {
+	ctx      context.Context
+	a        *officialAdapter
+	rec      *sourceRecorder
+	m        Market
+	root     string
+	disc     disclosureAssembler
+	days     []string                      // 거래일 목록(오름차순, D 포함) — Run 에 그대로 넘김
+	index    []DailyBar                    // 지수 일봉(D 이하)
+	sessions map[string]officialSessionDay // 받은 정규장 창(ok 인 날만)
+	cals     map[string]*SessionDay        // 날짜별 달력 입력(nil = 판정 불가)
+	shared   []SourceRecord                // 시작할 때 받은 응답 기록(지수 일봉 · D 달력) — 모든 단계에 실음
+}
+
+// newOfficialSupplier 는 지수 일봉과 D 달력으로 거래일 목록을 만듦. 하나라도 못 받으면 오류 — 그 시장 그날은 판정 불가이고 아무것도 쓰지 않음
+// (기본 창 StandardSession 이나 직전 목록으로 대신하지 않음).
+func newOfficialSupplier(ctx context.Context, a *officialAdapter, rec *sourceRecorder, m Market, root, day string) (*officialSupplier, error) {
+	s := &officialSupplier{ctx: ctx, a: a, rec: rec, m: m, root: root, disc: disclosureMissing{},
+		sessions: map[string]officialSessionDay{}, cals: map[string]*SessionDay{}}
+	ix := supplyIndex[m]
+	res, err := a.Daily(ctx, officialDailyRequest{Index: ix.index, Market: string(m), Symbol: ix.symbol, AsOf: day, Want: supplyDailyWant, MaxPages: supplyDailyPages})
+	if err != nil {
+		return nil, err
+	}
+	if res.Status != officialStatusOK {
+		return nil, fmt.Errorf("a233: %s %s index daily %s %s (%s) — trading-day list undecidable, nothing written", m, day, ix.symbol, res.Status, res.Reason)
+	}
+	cal, err := a.Calendar(ctx, string(m), day)
+	if err != nil {
+		return nil, err
+	}
+	if a.AuthStopped() {
+		return nil, errors.New("a233: official API auth failed — run stopped, nothing written")
+	}
+	switch cal.Status {
+	case officialStatusOK:
+	case officialStatusClosed:
+		return nil, fmt.Errorf("a233: %s %s is not a trading day (calendar today is another date)", m, day)
+	default:
+		return nil, fmt.Errorf("a233: %s %s calendar %s (%s) — day undecidable, nothing written", m, day, cal.Status, cal.Reason)
+	}
+	sd := officialToSession(m, cal.Day)
+	if sd == nil {
+		return nil, fmt.Errorf("a233: %s %s calendar window is not on minute boundaries — day undecidable, nothing written", m, day)
+	}
+	s.sessions[day], s.cals[day] = cal.Day, sd
+	s.index = officialDailyBars(res.Bars)
+	seen := map[string]bool{day: true}
+	s.days = []string{day}
+	for _, b := range s.index {
+		d, err := dailyDate(markets[m], b.Timestamp)
+		if err != nil {
+			return nil, fmt.Errorf("a233: %s index daily: %w", m, err)
+		}
+		if d < day && !seen[d] {
+			seen[d] = true
+			s.days = append(s.days, d)
+		}
+	}
+	sort.Strings(s.days)
+	s.shared = rec.take()
+	return s, nil
+}
+
+// officialToSession 은 달력 정규장 창을 계산 계층의 달력 입력(현지 HH:MM)으로 바꿈.
+// 시작 · 끝이 분 경계가 아니면 HH:MM 으로 옮기는 순간 창이 바뀌므로 nil(판정 불가) — 방어용, 공식 달력은 분 단위 시각을 줌(측정 표본).
+func officialToSession(m Market, d officialSessionDay) *SessionDay {
+	loc := markets[m].loc
+	st, en := d.RegularStart.In(loc), d.RegularEnd.In(loc)
+	if st.Second() != 0 || st.Nanosecond() != 0 || en.Second() != 0 || en.Nanosecond() != 0 {
+		return nil
+	}
+	return &SessionDay{Market: m, Day: d.Date, Open: st.Format("15:04"), Close: en.Format("15:04")}
+}
+
+// lastLabel 은 그날 정규장 마지막 이름표임(KR 은 달력 끝 + 종가 동시호가 1분 — design D4, US 는 끝 그대로).
+func (s *officialSupplier) lastLabel(day string) time.Time {
+	return s.sessions[day].RegularEnd.Add(time.Duration(markets[s.m].auctionLabelMin) * time.Minute)
+}
+
+// calendar 는 day 의 달력 입력을 돌려줌(한 번만 받음). 휴장이면 Holiday, 못 받거나 창이 깨졌으면 nil(판정 불가) — 기본 창으로 대신하지 않음.
+func (s *officialSupplier) calendar(day string) (*SessionDay, error) {
+	if c, ok := s.cals[day]; ok {
+		return c, nil
+	}
+	res, err := s.a.Calendar(s.ctx, string(s.m), day)
+	if err != nil {
+		return nil, err
+	}
+	var c *SessionDay
+	switch res.Status {
+	case officialStatusOK:
+		if c = officialToSession(s.m, res.Day); c != nil {
+			s.sessions[day] = res.Day
+		}
+	case officialStatusClosed:
+		// 지수 일봉에는 봉이 있는데 달력은 휴장이라 함 — 고르지 않고 달력 답을 그대로 적음(가격 판정은 휴장 사유로 판정 불가).
+		c = &SessionDay{Market: s.m, Day: day, Holiday: true}
+	}
+	s.cals[day] = c
+	return c, nil
+}
+
+// heldSymbols 는 직전 원장에서 시장 m 에 보유하거나 대기 주문을 둔 종목(세 계좌 합, 정렬 · 중복 없음)임.
+func heldSymbols(prev Ledger, m Market) []string {
+	var out []string
+	for _, a := range prev.Accounts {
+		out = append(out, a.symbols(m)...)
+	}
+	sort.Strings(out)
+	return slices.Compact(out)
+}
+
+// daysUpTo 는 거래일 목록에서 day 이하만 돌려줌(지난 날을 메울 때 그날 뒤 거래일을 입력에 넣지 않음).
+func (s *officialSupplier) daysUpTo(day string) []string {
+	var out []string
+	for _, d := range s.days {
+		if d <= day {
+			out = append(out, d)
+		}
+	}
+	return out
+}
+
+// indexUpTo 는 지수 일봉 중 그 시장 현지 날짜가 day 이하인 봉임(지난 날을 메울 때 미래 봉을 넣지 않음).
+func (s *officialSupplier) indexUpTo(day string) ([]DailyBar, error) {
+	var out []DailyBar
+	for _, b := range s.index {
+		d, err := dailyDate(markets[s.m], b.Timestamp)
+		if err != nil {
+			return nil, err
+		}
+		if d <= day {
+			out = append(out, b)
+		}
+	}
+	return out, nil
+}
+
+// daily 는 종목들의 일봉(day 이하 250봉)을 받음. 못 받은 종목은 키를 두지 않음(판정 불가 — 0 · 직전 값으로 채우지 않음).
+func (s *officialSupplier) daily(day string, syms []string, out map[string][]DailyBar) error {
+	for _, sym := range syms {
+		res, err := s.a.Daily(s.ctx, officialDailyRequest{Market: string(s.m), Symbol: sym, AsOf: day, Want: supplyDailyWant, MaxPages: supplyDailyPages})
+		if err != nil {
+			return err
+		}
+		if res.Status == officialStatusOK {
+			out[sym] = officialDailyBars(res.Bars)
+		}
+	}
+	return nil
+}
+
+// minute 는 그날 정규장 1분봉 하나를 받음. ok 가 아니면 nil(판정 불가 — 개장 분 미도달 · 조회 실패 모두).
+func (s *officialSupplier) minute(day, sym string, index bool) ([]Bar, error) {
+	first := s.sessions[day].RegularStart.Add(time.Minute)
+	res, err := s.a.Minute(s.ctx, officialMinuteRequest{Index: index, Market: string(s.m), Symbol: sym,
+		FirstLabel: first, LastLabel: s.lastLabel(day), MaxPages: supplyMinutePages})
+	if err != nil || res.Status != officialStatusOK {
+		return nil, err
+	}
+	return res.Bars, nil
+}
+
+// supply 는 Supplier 임(Run 이 단계마다 부름).
+func (s *officialSupplier) supply(prev Ledger, day, stage string) (StageInput, error) {
+	idx, err := s.indexUpTo(day)
+	if err != nil {
+		return StageInput{}, err
+	}
+	in := StageInput{Stage: stage, Day: DayInput{Market: s.m, Date: day, TradingDays: s.daysUpTo(day), IndexDaily: idx, Daily: map[string][]DailyBar{}}}
+	held := heldSymbols(prev, s.m)
+	if stage == StageFills {
+		if err := s.fills(&in, day, held); err != nil {
+			return StageInput{}, err
+		}
+	} else if err := s.signals(&in, day, held); err != nil {
+		return StageInput{}, err
+	}
+	if s.a.AuthStopped() {
+		return StageInput{}, errors.New("a233: official API auth failed — stage not written")
+	}
+	// 일시 실패(호출 상한 · 429 · 5xx · 전송 · 허용 목록 거절 등)가 이 실행에 한 번이라도 있었으면 쓰지 않음 — 쓰면 다시 돌려 받을 수 있던
+	// 입력이 한 번만 쓰는 단계에 「확인 불가」로 굳음. 앞 단계(이미 쓴 날)는 그대로 두고 다음 실행이 이 단계부터 이어 씀.
+	if r := s.a.Transient(); r != "" {
+		return StageInput{}, fmt.Errorf("a233: official API transient failure (%s) — stage not written, rerun later", r)
+	}
+	in.Sources = append(slices.Clone(s.shared), s.rec.take()...)
+	return in, nil
+}
+
+// fills 는 체결 단계 입력임: 달력 · 지수 1분봉 · 보유 · 대기 종목 1분봉과 일봉(평가 가격용 D−1 종가).
+func (s *officialSupplier) fills(in *StageInput, day string, held []string) error {
+	cal, err := s.calendar(day)
+	if err != nil {
+		return err
+	}
+	f := MinuteFills{Cal: cal, Stocks: map[string][]Bar{}}
+	// 달력이 없거나 휴장이면 모든 가격 판정이 판정 불가라 1분봉을 받지 않음(호출 절약).
+	if cal != nil && !cal.Holiday {
+		ix := supplyIndex[s.m]
+		if f.Index, err = s.minute(day, ix.symbol, ix.index); err != nil {
+			return err
+		}
+		for _, sym := range held {
+			bars, err := s.minute(day, sym, false)
+			if err != nil {
+				return err
+			}
+			if bars != nil {
+				f.Stocks[sym] = bars
+			}
+		}
+	}
+	in.Fills = &f
+	return s.daily(day, held, in.Day.Daily)
+}
+
+// signals 는 신호 단계 입력임: 후보군 · 일봉 · 후보(market_cap 재계산) · 공시 조립.
+func (s *officialSupplier) signals(in *StageInput, day string, held []string) error {
+	u, missing, err := s.universe(day)
+	if err != nil {
+		return err
+	}
+	in.Universe = &u
+	in.SharesMissing = missing // 이 단계가 새로 짠 후보군일 때만 non-nil — 다시 쓴 날은 「기록 없음」(리포트가 기간 합집합으로 셈)
+	syms := slices.Clone(held)
+	for _, mb := range u.Members {
+		syms = append(syms, mb.Symbol)
+	}
+	sort.Strings(syms)
+	if err := s.daily(day, slices.Compact(syms), in.Day.Daily); err != nil {
+		return err
+	}
+	in.Day.CandidatesA = []CandidateA{}
+	if s.m == MarketKR {
+		in.Day.CandidatesB = []CandidateB{}
+	}
+	for _, mb := range u.Members {
+		in.Day.CandidatesA = append(in.Day.CandidatesA, CandidateA{Symbol: mb.Symbol, MarketCap: s.marketCap(in.Day.Daily[mb.Symbol], day, mb.SharesOutstanding)})
+		if s.m == MarketKR {
+			in.Day.CandidatesB = append(in.Day.CandidatesB, CandidateB{Symbol: mb.Symbol, MarketCap: s.marketCap(in.Day.Daily[mb.Symbol], day, mb.SharesOutstanding)})
+		}
+	}
+	return s.disc.Assemble(s.ctx, in)
+}
+
+// marketCap 은 D 일 종가 × 발행주식수임. D 봉이 없거나 값이 깨졌으면 nil(결측 → 그 후보 보류, 0 으로 채우지 않음).
+func (s *officialSupplier) marketCap(bars []DailyBar, day, shares string) *string {
+	if len(bars) == 0 {
+		return nil
+	}
+	b := bars[len(bars)-1]
+	if d, err := dailyDate(markets[s.m], b.Timestamp); err != nil || d != day {
+		return nil
+	}
+	v, err := universeMarketCap(b.Close, shares)
+	if err != nil {
+		return nil
+	}
+	return &v
+}
+
+// universe 는 그 주(ISO 주, 시장 현지 날짜)의 앞선 신호 단계가 쓴 확인된 후보군이 있으면 가장 이른 것을 다시 쓰고, 없으면 새로 짬(design D12).
+// 새로 짠 날만 두 번째 값(발행주식수 결측 목록)이 non-nil.
+func (s *officialSupplier) universe(day string) (UniverseRecord, []string, error) {
+	refs, err := marketStages(s.root, s.m)
+	if err != nil {
+		return UniverseRecord{}, nil, err
+	}
+	for _, r := range refs {
+		if r.stage != stageSignals || r.day >= day || !sameISOWeek(r.day, day) {
+			continue
+		}
+		files, err := readStage(r)
+		if err != nil {
+			return UniverseRecord{}, nil, err
+		}
+		var in StageInput
+		if err := json.Unmarshal(files[0], &in); err != nil {
+			return UniverseRecord{}, nil, fmt.Errorf("a233: state %s inputs.json: %w", r.name(), err)
+		}
+		if in.Universe != nil && in.Universe.Status == universeStatusOK {
+			return *in.Universe, nil, nil
+		}
+	}
+	return s.a.buildUniverse(s.ctx, s.m, day)
+}
+
+// sameISOWeek 는 두 날짜(YYYY-MM-DD, 이미 검증됨)가 같은 ISO 주인지임.
+func sameISOWeek(a, b string) bool {
+	ta, err1 := time.Parse("2006-01-02", a)
+	tb, err2 := time.Parse("2006-01-02", b)
+	if err1 != nil || err2 != nil {
+		return false // 방어용, 도달 경로 없음 — 상태 디렉터리 날짜와 run 날짜는 앞에서 검증됨
+	}
+	ya, wa := ta.ISOWeek()
+	yb, wb := tb.ISOWeek()
+	return ya == yb && wa == wb
+}

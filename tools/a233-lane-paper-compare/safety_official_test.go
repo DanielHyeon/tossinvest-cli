@@ -6,8 +6,9 @@ package main
 // 읽기 메서드는 httptest 서버에 붙은 실제 *official.Client 로 넘김(official_test.go 의 fixture) — 그래서 어댑터가 reader 를
 // 주문 인터페이스로 타입 단언해 부르면 이 가짜의 계수기가 올라감.
 //
-// 범위: 지금 도구에는 run·report·self-test 명령이 없음(main.go 는 빈 진입점). 그래서 「도구의 전 명령」 = 어댑터 진입점 전부이고,
-// officialEntryPoints 표가 그 목록임. 명령이 생기면 그 명령을 이 표에 행으로 추가할 것(통합 로트의 몫).
+// 범위: officialEntryPoints 표는 어댑터 진입점 전부임. 명령 중 공식 API 를 부르는 것은 run 하나이고 그 끝까지 실행은
+// run_cmd_test.go 가 같은 가짜(officialTrapReader)로 돌려 주문 메서드 호출 0 을 단언함. verify · report 는 공식 클라이언트에 닿지 않음
+// (offline_reach_test.go). self-test 는 아직 배선 전.
 // 또한 official_test.go 의 모든 어댑터 시험도 officialTestAdapter 를 거치므로 끝날 때 같은 단언을 받음.
 
 import (
@@ -71,6 +72,18 @@ func (r *officialTrapReader) TypedMarketCalendar(ctx context.Context, country, d
 	return r.c.TypedMarketCalendar(ctx, country, date)
 }
 
+func (r *officialTrapReader) ListedStocks(ctx context.Context, q official.ListedStocksQuery) ([]official.ListedStock, error) {
+	return r.c.ListedStocks(ctx, q)
+}
+
+func (r *officialTrapReader) StockDetails(ctx context.Context, symbols []string) ([]official.StockDetail, error) {
+	return r.c.StockDetails(ctx, symbols)
+}
+
+func (r *officialTrapReader) Prices(ctx context.Context, symbols []string) ([]domain.Quote, error) {
+	return r.c.Prices(ctx, symbols)
+}
+
 func (r *officialTrapReader) PlaceOrder(ctx context.Context, intent orderintent.PlaceIntent) (trading.MutationResult, error) {
 	r.hit("PlaceOrder")
 	return trading.MutationResult{}, errOfficialTrap
@@ -106,7 +119,8 @@ func (r *officialTrapReader) ModifyConditionalOrderRef(ctx context.Context, id s
 	return domain.ConditionalOrderRef{}, errOfficialTrap
 }
 
-// officialReader 의 메서드 집합은 정확히 읽기 넷임 — 누가 주문 메서드를 더하면 실패.
+// officialReader 의 메서드 집합은 리터럴 목록과 정확히 같음(D10 35 — 「포함」이 아니라 「같다」): 시세 · 달력 읽기 넷 +
+// 후보군 읽기 셋(ListedStocks · StockDetails · Prices). 주문 · 계좌 · 보유 메서드를 더하면 실패.
 func TestOfficialReaderMethodSetIsExactlyTheReads(t *testing.T) {
 	typ := reflect.TypeOf((*officialReader)(nil)).Elem()
 	var got []string
@@ -114,7 +128,7 @@ func TestOfficialReaderMethodSetIsExactlyTheReads(t *testing.T) {
 		got = append(got, typ.Method(i).Name)
 	}
 	sort.Strings(got)
-	want := []string{"Candles", "MarketIndicatorCandles", "StrictMinuteCandles", "TypedMarketCalendar"}
+	want := []string{"Candles", "ListedStocks", "MarketIndicatorCandles", "Prices", "StockDetails", "StrictMinuteCandles", "TypedMarketCalendar"}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("officialReader 메서드 = %v, want 정확히 %v", got, want)
 	}
@@ -176,6 +190,7 @@ var officialEntryPoints = []struct {
 		_, _ = a.Daily(ctx, officialDailyRequest{Index: true, Market: "KR", AsOf: officialTestAsOf, Symbol: "KOSPI", Want: 250, MaxPages: 3})
 	}},
 	{"calendar", func(ctx context.Context, a *officialAdapter) { _, _ = a.Calendar(ctx, "KR", "2026-12-04") }},
+	{"universe", func(ctx context.Context, a *officialAdapter) { _, _, _ = a.buildUniverse(ctx, MarketKR, "2026-12-04") }},
 	{"calendar-closed", func(ctx context.Context, a *officialAdapter) { _, _ = a.Calendar(ctx, "KR", "2026-12-25") }},
 	{"page-cap", func(ctx context.Context, a *officialAdapter) { _, _ = a.Minute(ctx, officialKRRequest("005930", 1)) }},
 	{"error-path", func(ctx context.Context, a *officialAdapter) { _, _ = a.Minute(ctx, officialKRRequest("000660", 3)) }}, // fixture 에 없는 종목 → 404

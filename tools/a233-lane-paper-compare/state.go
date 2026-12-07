@@ -18,7 +18,7 @@ import (
 // KR 은 15:45 회차가 fills/, 20:30 회차가 signals/ 를 쓰고, US 는 한 회차가 둘을 차례로 씀 — 배치는 두 시장이 같음.
 // 원장은 시장마다 따로 이어짐(KR 사슬 · US 사슬): 하루 전진은 그 시장 몫만 바꾸므로 시장별로 나눠도 결과가 같고,
 // 그래야 한 시장의 빠진 날을 다른 시장 진행과 무관하게 순서대로 메우고 검증할 수 있음.
-// 이 계층은 이미 정규화된 입력(Supplier)을 받아 계산 · 저장만 함 — 공식 API · 공시 호출 배선은 다음 로트.
+// 이 계층은 이미 정규화된 입력(Supplier)을 받아 계산 · 저장만 함 — 공식 API 공급자는 supply_official.go, 명령 배선은 run_cmd.go.
 
 const stageSignals = "signals" // 신호 단계 디렉터리 이름(체결 단계는 StageFills = "fills")
 
@@ -39,7 +39,7 @@ type SourceRecord struct {
 }
 
 // StageInput 은 한 단계의 정규화된 입력(inputs.json)임. Fills 는 체결 단계에만 있음.
-// 아래 다섯 기록은 공급자(공시 해석 · 유니버스 로트)가 아직 없음 — nil(JSON null)은 「기록 없음」, 빈 목록은 「기록됨 · 0건」이라
+// 아래 다섯 기록 중 shares_missing 만 공식 공급자(supply_official.go)가 채우고 나머지는 공급자(공시 해석 로트)가 아직 없음 — nil(JSON null)은 「기록 없음」, 빈 목록은 「기록됨 · 0건」이라
 // 리포트가 둘을 다르게 적음(0 으로 채우지 않음, D10 35 · 43 · 44). 계산(하루 전진)은 이 다섯을 읽지 않고 리포트만 읽음.
 type StageInput struct {
 	Stage             string         `json:"stage"`
@@ -51,6 +51,28 @@ type StageInput struct {
 	SharesSubstituted []string       `json:"shares_substituted"` // 유통주식수 없음 → 발행주식수로 「대체」한 종목(D10 43)
 	Earnings          []EarnRecord   `json:"earnings"`           // US 실적 추정 구간 기록(추정 오류)
 	Form4             []Form4Result  `json:"form4"`              // US Form 4 클러스터 기록(판정과 무관)
+	// Universe 는 신호 단계가 쓴 후보군임(design D12 — 주 1회 갱신은 그 주 첫 단계의 이 기록을 다음 실행이 다시 읽음).
+	// 체결 단계와 공급자 없는 시험 입력에서는 nil 이고 omitempty 라 그때 inputs.json 바이트는 이 필드가 없던 때와 같음.
+	Universe *UniverseRecord `json:"universe,omitempty"`
+}
+
+// UniverseRecord 는 신호 단계 inputs.json 의 후보군 기록임(짜는 코드는 universe.go — 타입은 verify · report 가 읽는 상태 계층이라 여기 둠). Built 는 이 후보군을 받아 만든 단계의 날짜 — 그 주의 다음 실행은
+// 이 기록을 그대로 다시 쓰고(design D12 주 1회 갱신) Built 는 그대로 둠.
+type UniverseRecord struct {
+	Status             string           `json:"status"`
+	Reason             string           `json:"reason,omitempty"`
+	Built              string           `json:"built"`
+	Basis              string           `json:"basis"`
+	Listed             int              `json:"listed"`              // 종목 목록 행 수(시장 목록 합)
+	Members            []UniverseMember `json:"members"`             // 순위 순(순위 값 내림차순, 같으면 종목 코드 오름차순)
+	DetailsUnconfirmed []string         `json:"details_unconfirmed"` // 상세(발행주식수) 행을 못 받음 — 확인 불가
+	PriceUnconfirmed   []string         `json:"price_unconfirmed"`   // 현재가를 못 받음 — 순위에서 뺌, 확인 불가
+}
+
+// UniverseMember 는 후보 하나임. SharesOutstanding 은 StockDetails 원문 그대로(양의 10진 문자열).
+type UniverseMember struct {
+	Symbol            string `json:"symbol"`
+	SharesOutstanding string `json:"shares_outstanding"`
 }
 
 // StageAccounts 는 accounts.json 임. InputsSHA256 은 같은 단계 inputs.json 바이트의 해시 — inputs.json 을 한 바이트라도 바꾸면
@@ -62,8 +84,10 @@ type StageAccounts struct {
 	Events       []Event            `json:"events"`
 }
 
-// Supplier 는 시장 하나의 (날짜, 단계) 입력을 줌(다음 로트가 공식 API · 공시로 채움).
-type Supplier func(day, stage string) (StageInput, error)
+// Supplier 는 시장 하나의 (날짜, 단계) 입력을 줌. prev 는 그 단계 직전 원장(Run 이 들고 있는 것 그대로)임 —
+// 공급자는 보유 · 대기 주문 종목을 이것으로 알아 그 종목의 일봉 · 1분봉을 받음(빠지면 computeStage 가 하드 오류).
+// 공급자가 디스크의 accounts.json 을 따로 다시 읽지 않게 함 — 판정한 원장과 공급자가 본 원장이 갈리지 않게(design D12).
+type Supplier func(prev Ledger, day, stage string) (StageInput, error)
 
 // stateTrace 는 쓰기 순서(fsync · rename) 관찰점임 — 시험만 넣고 생산에서는 nil.
 var stateTrace func(op, path string)
@@ -376,7 +400,7 @@ func Run(root string, m Market, day, stage string, tradingDays []string, sup Sup
 		}
 	}
 	for _, r := range todo {
-		in, err := sup(r.day, r.stage)
+		in, err := sup(prev, r.day, r.stage)
 		if err != nil {
 			return fmt.Errorf("a233: %s %s %s input: %w", m, r.day, r.stage, err)
 		}
