@@ -1,0 +1,427 @@
+package main
+
+// assemble_lanea.go 는 신호 단계의 레인 A 공시 조립임(design D12 추가 「KR 최신 정기보고서 찾기」 · 「가격 선판정의 사유」, D10 44 · 50, D5).
+// 순서: 가격 선판정(laneACheck 의 가격 검사 그대로) → 가격을 통과한 후보만 공시 조회(D10 50 — 떨어진 후보는 공시 호출 0)
+// → 채점(ScoreEvaluate) → CandidateA 의 Item2 · 3 · 4 · 6 · Sector 와 기록(lane_a_scores).
+// 판정일(as-of)은 단계 날짜(KR 은 KST, US 는 ET 날짜 — 단계 날짜가 곧 그 시장 현지 날짜): 늦은 실행 · 메우기에서 그날 뒤 공시를 섞지 않음.
+// 종목 하나의 결정적 실패(모양 · 보고서 없음 · 값 결측 · 법인코드 · CIK 없음)는 그 종목만 결측으로 두고 계속함.
+// 일시 실패(상한 · 걸쇠 · 429 · 5xx · 전송)와 시장 전체에 걸리는 문서(corpCode · 티커 표)의 실패는 오류로 돌려 그 단계를 쓰지 않음.
+// US 실적 구간(USEarningsWindow)은 W2b 몫이라 채우지 않음(nil → 그 후보는 보류).
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"slices"
+	"strconv"
+	"strings"
+)
+
+// laneADisc 는 레인 A 공시 조립기임. Lanes 는 (false, false) — US 는 실적 구간(W2b), KR 은 레인 B(W3)가 끼워지기 전까지 run 이 거부함.
+type laneADisc struct{}
+
+func (laneADisc) Lanes() (bool, bool) { return false, false }
+
+func (laneADisc) Assemble(ctx context.Context, ds *discSession, in *StageInput) error {
+	return assembleLaneA(ctx, ds, in)
+}
+
+// laneAPriceScreen 은 공시를 받기 전 가격만으로 정해지는 레인 A 사유임("" = 가격 통과).
+// 판정 함수를 공시 필드 nil 로 그대로 부름 — 같은 가격 함수 · 같은 순서이고, 가격을 통과하면 첫 공시 검사가 input_missing 을 냄(lanea.go laneACheck).
+func laneAPriceScreen(c *dayCtx, sym string) string {
+	if why := laneACheck(c, CandidateA{Symbol: sym}, &CandidateSignal{}); why != "input_missing" {
+		return why
+	}
+	return ""
+}
+
+// assembleLaneA 는 in 의 레인 A 후보에 공시 필드를 채우고 lane_a_scores 를 적음. 가격 통과 후보가 없으면 공시 호출 0.
+func assembleLaneA(ctx context.Context, ds *discSession, in *StageInput) error {
+	c, err := newDayCtx(in.Day, RegimeResult{})
+	if err != nil {
+		return err // SignalPhase 도 같은 입력에서 실패함(구조 결함) — 쓰지 않음
+	}
+	var pass []int
+	for i, cand := range in.Day.CandidatesA {
+		if laneAPriceScreen(c, cand.Symbol) == "" {
+			pass = append(pass, i)
+		}
+	}
+	in.LaneAScores = []LaneAScore{}
+	if len(pass) == 0 {
+		return nil
+	}
+	if ds == nil {
+		return errors.New("a233: lane A needs a disclosure session (run opens it)")
+	}
+	m, day := in.Day.Market, in.Day.Date
+	var ids map[string]string // KR 종목코드 → 법인코드
+	var ciks map[string]int   // US 티커 → CIK
+	// 시장 전체 표는 실패 종류와 무관하게 단계를 쓰지 않음 — 결정적 실패로 보면 전 후보가 결측으로 한 번만 쓰는 단계에 굳음.
+	if m == MarketKR {
+		if ids, err = ds.dartCorpCodes(ctx, day); err != nil {
+			return fmt.Errorf("a233: lane A %s %s corpCode: %w", m, day, err)
+		}
+	} else if ciks, err = ds.edgarTickers(ctx, day); err != nil {
+		return fmt.Errorf("a233: lane A %s %s tickers: %w", m, day, err)
+	}
+	for _, i := range pass {
+		cand := &in.Day.CandidatesA[i]
+		price, ok := laneAClose(in.Day, cand.Symbol)
+		if !ok {
+			// 방어용, 도달 경로 없음 — 가격 선판정(seriesAt)이 D 봉이 있는 종목만 통과시킴.
+			return fmt.Errorf("a233: lane A %s %s: D close missing after price screen", m, cand.Symbol)
+		}
+		var rec LaneAScore
+		if m == MarketKR {
+			rec, err = laneAScoreKR(ctx, ds, ids, cand.Symbol, day, price)
+		} else {
+			rec, err = laneAScoreUS(ctx, ds, ciks, cand.Symbol, day, price)
+		}
+		if err != nil {
+			return fmt.Errorf("a233: lane A %s %s %s: %w", m, day, cand.Symbol, err)
+		}
+		rec.apply(cand)
+		in.LaneAScores = append(in.LaneAScores, rec)
+	}
+	in.Sources = append(in.Sources, ds.take()...)
+	return nil
+}
+
+// laneAClose 는 그 종목 D 봉의 종가 원문임(관측가 — design D12 추가 「관측가 = D 일 종가」).
+func laneAClose(d DayInput, sym string) (string, bool) {
+	bars := d.Daily[sym]
+	for i := len(bars) - 1; i >= 0; i-- {
+		if dd, err := dailyDate(markets[d.Market], bars[i].Timestamp); err == nil && dd == d.Date {
+			return bars[i].Close, true
+		}
+	}
+	return "", false
+}
+
+// apply 는 채점 결과를 후보 필드에 옮김. 채점된 항목만 채우고 결측 항목 · 업종은 nil(→ input_missing, 0 으로 채우지 않음).
+func (r LaneAScore) apply(c *CandidateA) {
+	c.Sector = r.Sector
+	if r.Score == nil {
+		return
+	}
+	for _, it := range r.Score.Items {
+		if it.Status != ScoreStatusScored {
+			continue
+		}
+		p := *it.Points
+		switch it.Item {
+		case 2:
+			c.Item2 = &p
+		case 3:
+			c.Item3 = &p
+		case 4:
+			c.Item4 = &p
+		case 6:
+			c.Item6 = &p
+		}
+	}
+}
+
+// discMissReason 은 결정적 실패의 기록 사유(<문서>_<사유>)임 — 일시 실패면 ok=false(호출자가 오류로 돌려줌).
+func discMissReason(doc string, err error) (string, bool) {
+	if discTransient(err) {
+		return "", false
+	}
+	var de *discError
+	errors.As(err, &de) // discTransient 가 false 면 *discError 임
+	return doc + "_" + de.Reason, true
+}
+
+// score 는 채점하고 항목 결측 사유를 더함. 채점 함수 오류(값 모양 · 같은 보고서 둘)는 그 종목 결측.
+func (r *LaneAScore) score(in ScoreInput) {
+	res, err := ScoreEvaluate(in)
+	if err != nil {
+		r.Missing = append(r.Missing, "score_error")
+		return
+	}
+	r.Score = &res
+	for _, it := range res.Items {
+		if it.Status == ScoreStatusMissing {
+			r.Missing = append(r.Missing, fmt.Sprintf("item%d_%s", it.Item, it.Reason))
+		}
+	}
+}
+
+// done 은 결측 사유를 정렬 · 중복 제거함(빈 목록 = 항목 2 · 3 · 4 · 6 과 업종을 다 채움).
+// 빈 사유(사유 없는 배당 결측 — 방어용, 해석기는 늘 사유를 줌)는 버림: 그때도 채점이 item6_input_missing 을 남김.
+func (r LaneAScore) done() LaneAScore {
+	r.Missing = slices.DeleteFunc(r.Missing, func(s string) bool { return s == "" })
+	if r.Missing == nil {
+		r.Missing = []string{}
+	}
+	slices.Sort(r.Missing)
+	r.Missing = slices.Compact(r.Missing)
+	return r
+}
+
+// ---- KR ----
+
+// krReprtOf 는 보고서 종류 → OpenDART 보고서 코드임.
+var krReprtOf = map[string]string{ValKindFY: dartReprtFY, ValKindQ3: dartReprtQ3, ValKindH1: dartReprtH1, ValKindQ1: dartReprtQ1}
+
+// krPeriodic 은 종목 하나의 KR 정기보고서 묶음임(단계 날짜까지 접수된 것만). 레인 B(W3)도 같은 묶음 · 같은 캐시를 씀.
+type krPeriodic struct {
+	corp             string
+	latestY, latestQ int
+	reports          map[string]DiscReport // "연도/종류" → 보고서
+}
+
+// krFiledBy 는 접수번호 앞 8자리(접수일)가 단계 날짜 이하인지임(당일 포함 — D10 46 「접수일 ≤ 판정일」).
+func krFiledBy(r DiscReport, day string) bool {
+	return len(r.Report.FilingID) >= 8 && r.Report.FilingID[:8] <= strings.ReplaceAll(day, "-", "")
+}
+
+// krReport 는 (연도, 보고서 코드) 하나를 읽음. 결과: 있음 · 없음(013 또는 단계 날짜 뒤 접수) · 결정적 실패 사유 · 일시 실패 오류.
+func (p *krPeriodic) krReport(ctx context.Context, ds *discSession, year int, reprt, day string) (bool, string, error) {
+	r, noData, err := ds.dartFinancials(ctx, p.corp, year, reprt, day)
+	if err != nil {
+		why, ok := discMissReason(discDocFnltt, err)
+		if !ok {
+			return false, "", err
+		}
+		return false, why, nil
+	}
+	if noData || !krFiledBy(r, day) {
+		return false, "", nil
+	}
+	p.reports[fmt.Sprintf("%d/%s", year, r.Report.Kind)] = r
+	return true, "", nil
+}
+
+// krLatestOrder 는 최신 정기보고서를 찾는 순서임(design D12 추가 — 사업 → 3분기 → 반기 → 1분기).
+var krLatestOrder = []struct {
+	kind string
+	q    int
+}{{ValKindFY, 4}, {ValKindQ3, 3}, {ValKindH1, 2}, {ValKindQ1, 1}}
+
+// loadKRPeriodic 은 최신 정기보고서를 찾고(단계 날짜의 연도 → 전년, 각 사업 → 3분기 → 반기 → 1분기, 접수일 ≤ 단계 날짜인 첫 보고서),
+// 채점 읽기 함수가 요구하는 보고서만 더 받음. why 가 비어 있지 않으면 그 종목은 결측(최신을 못 정함).
+func loadKRPeriodic(ctx context.Context, ds *discSession, corp, day string) (krPeriodic, []string, error) {
+	p := krPeriodic{corp: corp, reports: map[string]DiscReport{}}
+	y0, err := strconv.Atoi(day[:4])
+	if err != nil {
+		return p, nil, fmt.Errorf("a233: stage day %q", day) // 방어용, 도달 경로 없음 — run 인자 검사가 날짜 모양을 봄
+	}
+search:
+	for _, y := range []int{y0, y0 - 1} {
+		for _, k := range krLatestOrder {
+			found, why, err := p.krReport(ctx, ds, y, krReprtOf[k.kind], day)
+			if err != nil {
+				return p, nil, err
+			}
+			if why != "" {
+				// 더 최근 보고서가 해석 불가면 더 오래된 것을 최신으로 고르지 않음(조용히 낡은 값으로 채점하지 않게).
+				return p, []string{why}, nil
+			}
+			if found {
+				p.latestY, p.latestQ = y, k.q
+				break search
+			}
+		}
+	}
+	if p.latestQ == 0 {
+		return p, []string{"no_periodic_report"}, nil
+	}
+	var missing []string
+	for _, need := range scoreNeededReports(p.latestY, p.latestQ) {
+		if _, have := p.reports[fmt.Sprintf("%d/%s", need.year, need.kind)]; have {
+			continue
+		}
+		// 단계 날짜 뒤 접수 · 013 은 없는 보고서로 둠(채점이 그 항목을 결측으로 적음). 결정적 실패는 사유를 남김.
+		if _, why, err := p.krReport(ctx, ds, need.year, krReprtOf[need.kind], day); err != nil {
+			return p, nil, err
+		} else if why != "" {
+			missing = append(missing, why)
+		}
+	}
+	return p, missing, nil
+}
+
+func (p krPeriodic) list() []ValReport {
+	keys := make([]string, 0, len(p.reports))
+	for k := range p.reports {
+		keys = append(keys, k)
+	}
+	slices.Sort(keys)
+	out := make([]ValReport, 0, len(keys))
+	for _, k := range keys {
+		out = append(out, p.reports[k].Report)
+	}
+	return out
+}
+
+type scoreNeed struct {
+	year int
+	kind string
+}
+
+// scoreNeededReports 는 (최신 연도, 분기)에서 채점 항목 2 · 3 · 4 가 읽는 보고서들임 — 보고서 없이 채점을 한 번 돌려 결측 이름표(「연도/종류 항목」,
+// valuation.go valReader.read)를 모음. 읽기 규칙(전년 동기 · TTM · 분기 단독 차감)을 여기서 다시 쓰지 않으려고 기존 읽기 함수에 물음.
+func scoreNeededReports(y, q int) []scoreNeed {
+	res, err := ScoreEvaluate(ScoreInput{LatestFiscalYear: y, LatestQuarter: q, ObservedPrice: "1"})
+	if err != nil {
+		return nil // 방어용, 도달 경로 없음 — q 는 krLatestOrder · edgarKinds 의 1~4, 관측가 "1" 은 양수
+	}
+	seen := map[scoreNeed]bool{}
+	var out []scoreNeed
+	for _, it := range res.Items {
+		for _, label := range it.Missing {
+			head, _, _ := strings.Cut(label, " ")
+			ys, kind, ok := strings.Cut(head, "/")
+			if !ok {
+				continue // 항목 6 의 "dps" — 보고서가 아님
+			}
+			yy, err := strconv.Atoi(ys)
+			if err != nil {
+				continue // 방어용, 도달 경로 없음 — 이름표는 「%d/%s %s」
+			}
+			n := scoreNeed{yy, kind}
+			if !seen[n] {
+				seen[n] = true
+				out = append(out, n)
+			}
+		}
+	}
+	slices.SortFunc(out, func(a, b scoreNeed) int {
+		if a.year != b.year {
+			return b.year - a.year
+		}
+		return strings.Compare(a.kind, b.kind)
+	})
+	return out
+}
+
+// laneAScoreKR 은 KR 종목 하나의 채점임: 법인코드 → 정기보고서 묶음 → 주당 배당(D10 44) → 업종(기업개황 KSIC 앞 2자리) → 채점.
+func laneAScoreKR(ctx context.Context, ds *discSession, ids map[string]string, sym, day, price string) (LaneAScore, error) {
+	rec := LaneAScore{Symbol: sym}
+	corp, ok := ids[sym]
+	if !ok {
+		rec.Missing = append(rec.Missing, "corp_code_absent")
+		return rec.done(), nil
+	}
+	p, why, err := loadKRPeriodic(ctx, ds, corp, day)
+	if err != nil {
+		return rec, err
+	}
+	rec.Missing = append(rec.Missing, why...)
+	co, noData, err := ds.dartCompany(ctx, corp, day)
+	switch {
+	case err != nil:
+		w, ok := discMissReason(discDocCompany, err)
+		if !ok {
+			return rec, err
+		}
+		rec.Missing = append(rec.Missing, w)
+	case noData:
+		rec.Missing = append(rec.Missing, "company_no_data")
+	default:
+		rec.setSector(co.IndustryCode, finDivision)
+	}
+	if p.latestQ == 0 {
+		return rec.done(), nil
+	}
+	rec.Latest = fmt.Sprintf("%d %s", p.latestY, valKindOf(p.latestQ))
+	// 직전 연도 주당 배당 = 단계 날짜까지 접수된 가장 최근 사업보고서의 연도(최신이 사업보고서면 그 해, 아니면 전년).
+	dpsYear := p.latestY - 1
+	if p.latestQ == 4 {
+		dpsYear = p.latestY
+	}
+	var dps *ValFact
+	d, noData, err := ds.dartDPS(ctx, corp, dpsYear, day)
+	switch {
+	case err != nil:
+		w, ok := discMissReason(discDocAlot, err)
+		if !ok {
+			return rec, err
+		}
+		rec.Missing = append(rec.Missing, w)
+	case noData:
+		rec.Missing = append(rec.Missing, "dps_report_absent")
+	case d.DPS == nil:
+		rec.Missing = append(rec.Missing, d.DPSReason)
+	case len(d.DPS.FilingID) < 8 || d.DPS.FilingID[:8] > strings.ReplaceAll(day, "-", ""):
+		rec.Missing = append(rec.Missing, "dps_filed_after_stage")
+	default:
+		dps, rec.DPSBasis = d.DPS, d.DPSBasis
+	}
+	rec.score(ScoreInput{Symbol: sym, LatestFiscalYear: p.latestY, LatestQuarter: p.latestQ, Reports: p.list(), DPS: dps, ObservedPrice: price})
+	return rec.done(), nil
+}
+
+// setSector 는 업종 코드 앞 2자리를 둠. 빈 코드는 sector_absent, 모양 밖은 sector_invalid(추측하지 않음, design D6).
+func (r *LaneAScore) setSector(code string, div func(string) (string, error)) {
+	s, err := div(code)
+	switch {
+	case err != nil:
+		r.Missing = append(r.Missing, "sector_invalid")
+	case s == "":
+		r.Missing = append(r.Missing, "sector_absent")
+	default:
+		r.Sector = &s
+	}
+}
+
+// ---- US ----
+
+// usSICDivision 은 SIC 앞 2자리임(parseEdgarSubmissions 가 숫자 4자리만 남기고 그 밖은 "").
+func usSICDivision(sic string) (string, error) {
+	if sic == "" {
+		return "", nil
+	}
+	return sic[:2], nil
+}
+
+var usQuarterOf = map[string]int{ValKindQ1: 1, ValKindH1: 2, ValKindQ3: 3, ValKindFY: 4}
+
+// laneAScoreUS 는 US 종목 하나의 채점임: 티커 → CIK → submissions(SIC) → companyfacts(판정일 = 단계 날짜) → 채점.
+// 최신 정기보고서는 companyfacts 가 단계 날짜까지 접수로 남긴 보고서 중 (회계연도, 종류)가 가장 늦은 것.
+func laneAScoreUS(ctx context.Context, ds *discSession, ciks map[string]int, sym, day, price string) (LaneAScore, error) {
+	rec := LaneAScore{Symbol: sym}
+	cik, ok := ciks[sym]
+	if !ok {
+		rec.Missing = append(rec.Missing, "cik_absent")
+		return rec.done(), nil
+	}
+	sub, err := ds.edgarSubmissions(ctx, cik, day)
+	if err != nil {
+		w, ok := discMissReason(discDocSubmissions, err)
+		if !ok {
+			return rec, err
+		}
+		rec.Missing = append(rec.Missing, w)
+	} else {
+		rec.setSector(sub.SIC, usSICDivision)
+	}
+	ef, err := ds.edgarCompanyFacts(ctx, cik, day)
+	if err != nil {
+		w, ok := discMissReason(discDocCompanyFacts, err)
+		if !ok {
+			return rec, err
+		}
+		rec.Missing = append(rec.Missing, w)
+		return rec.done(), nil
+	}
+	if len(ef.Reports) == 0 {
+		rec.Missing = append(rec.Missing, "no_periodic_report")
+		return rec.done(), nil
+	}
+	last := ef.Reports[len(ef.Reports)-1].Report // parseEdgarFacts 가 (회계연도, 종류) 순으로 정렬함
+	rec.Latest = fmt.Sprintf("%d %s", last.FiscalYear, last.Kind)
+	reports := make([]ValReport, 0, len(ef.Reports))
+	for _, r := range ef.Reports {
+		reports = append(reports, r.Report)
+	}
+	if ef.DPS == nil {
+		rec.Missing = append(rec.Missing, ef.DPSReason)
+	} else {
+		rec.DPSBasis = ef.DPSBasis
+	}
+	rec.score(ScoreInput{Symbol: sym, LatestFiscalYear: last.FiscalYear, LatestQuarter: usQuarterOf[last.Kind], Reports: reports, DPS: ef.DPS, ObservedPrice: price})
+	return rec.done(), nil
+}

@@ -1,0 +1,24 @@
+CONTROL (무변이) SURVIVED []
+M01 CAUGHT | 캐시 적중을 버림 → 적중 호출 0 시험 | disclosure_cache.go | 잡은 시험: TestAssembleLaneAKR, TestDiscCacheAcceptsAccessionKey, TestDiscCacheDailyDocsAreDayKeyed, TestDiscCacheHitMakesNoCall, TestDiscCacheNoDataIsDayKeyed, TestRunDisclosureCapAndTransientResume
+M02 CAUGHT | 013 을 고정 이름에 씀 → 013 은 날짜 이름 시험 | disclosure_cache.go | 잡은 시험: TestAssembleLaneAKR, TestDiscCacheNoDataIsDayKeyed, TestRunDisclosureCapAndTransientResume
+M03 CAUGHT | 고정 이름의 013 을 적중으로 받음 → 013 날짜 이름 시험 | disclosure_cache.go | 잡은 시험: TestDiscCacheHashMismatchRefetches
+M03b CAUGHT | 날마다 받지 않는 문서의 날짜 이름 본문을 적중으로 받음 → 해시 불일치 시험의 날짜 이름 경우 | disclosure_cache.go | 잡은 시험: TestDiscCacheHashMismatchRefetches
+M04 CAUGHT | 해시 불일치를 적중으로 받음 → 해시 불일치 재조회 시험 | disclosure_cache.go | 잡은 시험: TestDiscCacheHashMismatchRefetches
+M05 CAUGHT | 다른 날짜 파일을 안 지움 → 날짜 이름 시험 | disclosure_cache.go | 잡은 시험: TestDiscCacheDailyDocsAreDayKeyed, TestDiscCacheNoDataIsDayKeyed
+M06 CAUGHT | 비밀 든 본문을 씀 → 비밀 없음 시험 | disclosure_cache.go | 잡은 시험: TestDiscCacheHoldsNoSecrets
+M07 CAUGHT | 결정적 → 일시 → 결정 · 일시 시험 | disclosure_cache.go | 잡은 시험: TestAssembleLaneADeterministicVsTransient, TestDiscTransientSplit
+M08 CAUGHT | 4xx 결정적을 일시로 → 분할 시험 | disclosure_cache.go | 잡은 시험: TestAssembleLaneADeterministicVsTransient, TestDiscTransientSplit
+M09 CAUGHT | 013 밖 status 를 결정적으로 → 분할 시험 | disclosure_cache.go | 잡은 시험: TestDiscTransientSplit
+M10 CAUGHT | 상한 도달을 013 처럼 캐시 → 상한 비캐시 시험 | disclosure_cache.go | 잡은 시험: TestAssembleLaneADeterministicVsTransient, TestDiscCacheSkipsTransientAndCap, TestRunDisclosureCapAndTransientResume
+M11 CAUGHT | 조립기가 일시 실패를 결측으로 굳힘 → 결정 · 일시 · 재개 시험 | assemble_lanea.go | 잡은 시험: TestAssembleLaneADeterministicVsTransient, TestRunDisclosureCapAndTransientResume
+M12 CAUGHT | 선판정이 한 가격 사유를 통과시킴 → 동치 시험 | assemble_lanea.go | 잡은 시험: TestLaneAPriceScreenEquivalence
+M13 CAUGHT | 가격 탈락 후보에 공시 호출 → 선판정 호출 0 시험 | assemble_lanea.go | 잡은 시험: TestAssembleLaneAKR, TestRunKRLaneAEndToEnd
+M14 CAUGHT | as-of 당일 제외 → 경계 시험 | assemble_lanea.go | 잡은 시험: TestAssembleLaneADeterministicVsTransient, TestAssembleLaneAKR, TestAssembleLaneAKRAsOfBoundary, TestRunDisclosureCapAndTransientResume, TestRunKRLaneAEndToEnd
+M15 CAUGHT | 공시 출처 기록 누락 → 출처 시험 | assemble_lanea.go | 잡은 시험: TestAssembleLaneAKR, TestRunKRLaneAEndToEnd
+M16 CAUGHT | 조립기 출처를 덮어씀 → Sources 결합 시험 | supply_official.go | 잡은 시험: TestRunKRLaneAEndToEnd
+M17 CAUGHT | 배당 연도 규칙 → KR 조립 시험 | assemble_lanea.go | 잡은 시험: TestAssembleLaneADeterministicVsTransient, TestAssembleLaneAKR, TestRunDisclosureCapAndTransientResume, TestRunKRLaneAEndToEnd
+M18 CAUGHT | 해석 불가 최신을 건너뛰고 옛 보고서 채택 → 결정적 시험 | assemble_lanea.go | 잡은 시험: TestAssembleLaneADeterministicVsTransient
+M19 CAUGHT | 가격 검사를 공시 검사 뒤로 되돌림 → 조건 ① 시험 | lanea.go | 잡은 시험: TestAssembleLaneAKR, TestLaneAPriceReasonWinsWithoutChangingTrades, TestLaneAPriceRules, TestLaneAPriceScreenEquivalence, TestRunKRLaneAEndToEnd
+M20 CAUGHT | 공시 결측을 다른 사유로 → 조건 ② 시험 | lanea.go | 잡은 시험: TestLaneAPricePassDisclosureMissingIsInputMissing
+M21 CAUGHT | 항목 결측 검사 삭제 → 조건 ② 시험(nil 역참조로 죽을 수 있음) | lanea.go | 잡은 시험: TestLaneAPricePassDisclosureMissingIsInputMissing, PANIC panic: runtime error: invalid memory address or nil pointer dereference [recovered, repanicked]
+합계 CAUGHT 22

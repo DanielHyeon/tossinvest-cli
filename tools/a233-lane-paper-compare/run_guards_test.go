@@ -101,14 +101,15 @@ func TestRunCallCapAsksToRaiseMaxCalls(t *testing.T) {
 	w := newRunWorld(t, []string{day})
 	const hint = "--max-calls 를 올려 다시 실행"
 	// 공급자 시작 중 상한(지수 일봉 둘째 쪽).
-	if rc, _, errOut := w.runCap(t, atKST(day, 15, 45), "1", "--market", "KR", "--date", day, "--stage", "fills"); rc != 1 || !strings.Contains(errOut, hint) {
+	// 실패 문구에는 그때까지의 HTTP 시도 수가 붙음(review §25 r6 — 접미 단언): 상한 1 이면 첫 쪽 1 시도 뒤 둘째 쪽에서 멈춤.
+	if rc, _, errOut := w.runCap(t, atKST(day, 15, 45), "1", "--market", "KR", "--date", day, "--stage", "fills"); rc != 1 || !strings.Contains(errOut, hint) || !strings.Contains(errOut, "(HTTP attempts 1)") {
 		t.Errorf("시작 중 상한 rc %d err %q", rc, errOut)
 	}
 	if rc, _, errOut := w.run(t, atKST(day, 15, 45), "--market", "KR", "--date", day, "--stage", "fills"); rc != 0 {
 		t.Fatalf("체결 단계 rc %d %s", rc, errOut)
 	}
 	// 단계 중 상한(종목 목록부터).
-	if rc, _, errOut := w.runCap(t, atKST(day, 20, 30), "3", "--market", "KR", "--date", day, "--stage", "signals"); rc != 1 || !strings.Contains(errOut, hint) {
+	if rc, _, errOut := w.runCap(t, atKST(day, 20, 30), "3", "--market", "KR", "--date", day, "--stage", "signals"); rc != 1 || !strings.Contains(errOut, hint) || !strings.Contains(errOut, "(HTTP attempts 3)") {
 		t.Errorf("단계 중 상한 rc %d err %q", rc, errOut)
 	}
 	w.f.fail = func(rw http.ResponseWriter, r *http.Request) bool {
@@ -216,13 +217,14 @@ func TestSupplierFloorsHoldOnEveryPath(t *testing.T) {
 // discLanes 는 레인 끼움 여부만 답하는 시험 조립기임.
 type discLanes struct{ a, b bool }
 
-func (discLanes) Assemble(context.Context, *StageInput) error { return nil }
-func (d discLanes) Lanes() (bool, bool)                       { return d.a, d.b }
+func (discLanes) Assemble(context.Context, *discSession, *StageInput) error { return nil }
+func (d discLanes) Lanes() (bool, bool)                                     { return d.a, d.b }
 
 // TestRunRefusesWithoutDisclosureAssembler 는 공시 조립이 그 시장에 필요한 레인(KR: A · B, US: A)을 다 끼우지 못하면
-// run 이 클라이언트를 열기 전에 거부함을 고정함(결정 D). 생산 기본값(disclosureMissing)은 두 시장 다 거부.
+// run 이 클라이언트를 열기 전에 거부함을 고정함(결정 D). 생산 기본값(W2a 레인 A 조립기 — Lanes false · false)과 W1 기본(disclosureMissing)은 두 시장 다 거부.
 func TestRunRefusesWithoutDisclosureAssembler(t *testing.T) {
 	day := "2025-10-27"
+	prod := runDeps.disc // newRunWorld 가 바꾸기 전의 생산 기본값
 	w := newRunWorld(t, []string{day})
 	kr := []string{"--market", "KR", "--date", day, "--stage", "fills"}
 	us := []string{"--market", "US", "--date", day}
@@ -233,15 +235,17 @@ func TestRunRefusesWithoutDisclosureAssembler(t *testing.T) {
 		at   time.Time
 		args []string
 	}{
-		{"생산 기본 KR", disclosureMissing{}, krAt, kr},
-		{"생산 기본 US", disclosureMissing{}, usAt, us},
+		{"W1 기본 KR", disclosureMissing{}, krAt, kr},
+		{"W1 기본 US", disclosureMissing{}, usAt, us},
+		{"생산 기본(W2a 레인 A 조립기) KR", prod, krAt, kr},
+		{"생산 기본(W2a 레인 A 조립기) US", prod, usAt, us},
 		{"A 만 KR", discLanes{a: true}, krAt, kr},
 		{"B 만 US", discLanes{b: true}, usAt, us},
 	} {
 		runDeps.disc = c.disc
 		rc, _, errOut := w.run(t, c.at, c.args...)
-		if rc != 1 || !strings.Contains(errOut, "공시 조립 미배선(W2 · W3)") || w.opened != 0 || w.f.hitCount() != 0 {
-			t.Errorf("%s: rc %d err %q opened %d hits %d", c.name, rc, errOut, w.opened, w.f.hitCount())
+		if rc != 1 || !strings.Contains(errOut, "공시 조립 미배선(W2 · W3)") || w.opened != 0 || w.f.hitCount() != 0 || w.discOpens != 0 {
+			t.Errorf("%s: rc %d err %q opened %d hits %d disclosure opens %d", c.name, rc, errOut, w.opened, w.f.hitCount(), w.discOpens)
 		}
 	}
 	// 대조: US 는 A 만으로 돌고, KR 은 A · B 둘 다면 돎.

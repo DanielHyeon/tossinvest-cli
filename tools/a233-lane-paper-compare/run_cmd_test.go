@@ -158,6 +158,10 @@ type runWorld struct {
 	opened    int
 	at        time.Time // 주입 시계
 	tokenCode int       // 0 이 아니면 토큰 교환 POST 에 이 상태로 답함(fixture 는 GET 아닌 요청을 405 로 거절하므로 여기서 가로챔)
+	disc      *discMem  // 공시 가짜 전송(실호출 0) — 기본은 모든 요청 404
+	discCache string    // --disclosure-cache(상태 디렉터리 밖)
+	discCap   string    // --max-dart-calls · --max-edgar-calls 값
+	discOpens int       // 공시 세션을 연 횟수
 }
 
 // runRoundTrip 은 함수를 전송으로 씀(시험 전용).
@@ -175,7 +179,8 @@ func newRunWorld(t *testing.T, days []string) *runWorld {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 	t.Setenv("XDG_CACHE_HOME", t.TempDir())
 	t.Setenv("HOME", t.TempDir())
-	w := &runWorld{f: newOfficialFixture(t), configDir: t.TempDir(), state: filepath.Join(t.TempDir(), "state")}
+	w := &runWorld{f: newOfficialFixture(t), configDir: t.TempDir(), state: filepath.Join(t.TempDir(), "state"),
+		disc: &discMem{}, discCache: filepath.Join(t.TempDir(), "disc-cache"), discCap: "2000"}
 	f := w.f
 	f.series[officialIndexKey("KOSPI", "1d")] = officialDailySeries("", runFirstDaily, 320)
 	f.series[officialStockKey("ONEQ", "1d")] = officialDailySeries("USD", runFirstDaily, 320)
@@ -247,6 +252,14 @@ func newRunWorld(t *testing.T, days []string) *runWorld {
 	saved := runDeps
 	t.Cleanup(func() { runDeps = saved })
 	runDeps.now = func() time.Time { return w.at }
+	runDeps.discOpen = func(m Market, cacheDir string, maxCalls int, now func() time.Time) (*discSession, error) {
+		w.discOpens++
+		s, err := openDiscSession(m, cacheDir, maxCalls, fakeDartKey, fakeEdgarContact, w.disc, now)
+		if err == nil {
+			s.c.sleep = func(time.Duration) {}
+		}
+		return s, err
+	}
 	runDeps.disc = discLanes{a: true, b: true} // 공시 조립을 끼운 것으로 둠(채우지 않음 — 후보는 input_missing 보류) — 미배선 거부는 TestRunRefusesWithoutDisclosureAssembler
 	runDeps.open = func(configDir string, rec *sourceRecorder) (officialReader, error) {
 		w.opened++
@@ -272,9 +285,23 @@ func (w *runWorld) run(t *testing.T, at time.Time, args ...string) (int, string,
 	t.Helper()
 	w.at = at
 	var out, errb bytes.Buffer
-	full := append([]string{"run", "--config-dir", w.configDir, "--state", w.state, "--max-calls", "5000"}, args...)
+	full := append([]string{"run", "--config-dir", w.configDir, "--state", w.state, "--max-calls", "5000"}, w.discArgs(args)...)
 	rc := cli(full, &out, &errb)
 	return rc, out.String(), errb.String()
+}
+
+// discArgs 는 공시 인자(캐시 디렉터리 · 그 시장의 공시 상한)를 더함 — 시험이 이미 준 인자는 그대로 둠.
+func (w *runWorld) discArgs(args []string) []string {
+	out := slices.Clone(args)
+	if !slices.Contains(args, "--disclosure-cache") {
+		out = append(out, "--disclosure-cache", w.discCache)
+	}
+	if i := slices.Index(args, "--market"); i >= 0 && i+1 < len(args) {
+		if a, ok := discCapArg[Market(args[i+1])]; ok && !slices.Contains(args, a) {
+			out = append(out, a, w.discCap)
+		}
+	}
+	return out
 }
 
 func (w *runWorld) stageInput(t *testing.T, m Market, day, stage string) StageInput {
@@ -841,7 +868,7 @@ func (w *runWorld) runCap(t *testing.T, at time.Time, maxCalls string, args ...s
 	t.Helper()
 	w.at = at
 	var out, errb bytes.Buffer
-	rc := cli(append([]string{"run", "--config-dir", w.configDir, "--state", w.state, "--max-calls", maxCalls}, args...), &out, &errb)
+	rc := cli(append([]string{"run", "--config-dir", w.configDir, "--state", w.state, "--max-calls", maxCalls}, w.discArgs(args)...), &out, &errb)
 	return rc, out.String(), errb.String()
 }
 

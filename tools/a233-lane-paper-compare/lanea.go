@@ -190,21 +190,11 @@ func evalLaneA(c *dayCtx) []CandidateSignal {
 	return out
 }
 
+// laneACheck 는 후보 하나의 레인 A 판정 사유임("" = 통과).
+// 순서(사람 결정 2026-12-07, W2a): 가격만으로 정해지는 검사 → 공시 입력 검사 → 점수 합 → US 실적 구간.
+// 가격 탈락 후보는 공시를 받지 않으므로(D10 50) 공시 검사가 앞이면 사유가 input_missing 으로 가려짐 — 사람이 읽는 사유가 실제 탈락 이유가 되게 가격을 앞에 둠.
+// 매수 여부는 순서와 무관함(어느 검사에 걸려도 통과 아님). 각 묶음 안의 순서 · 문턱 · 사유 문자열은 전과 같음.
 func laneACheck(c *dayCtx, cand CandidateA, sig *CandidateSignal) string {
-	items := []*int{cand.Item2, cand.Item3, cand.Item4, cand.Item6}
-	for _, it := range items {
-		if it == nil || *it < 0 || *it > 2 {
-			return "input_missing"
-		}
-	}
-	if cand.Sector == nil || cand.MarketCap == nil {
-		return "input_missing"
-	}
-	mcap, err := parseDecimal("market cap", *cand.MarketCap)
-	if err != nil {
-		return "input_invalid"
-	}
-	sig.mcap, sig.sector = mcap, *cand.Sector
 	s, why := c.seriesAt(cand.Symbol)
 	if why != "" {
 		return why
@@ -212,11 +202,6 @@ func laneACheck(c *dayCtx, cand CandidateA, sig *CandidateSignal) string {
 	item7, inverse, h52, err := laneAItem7(s)
 	if err != nil {
 		return "history_short"
-	}
-	total := *cand.Item2 + *cand.Item3 + *cand.Item4 + *cand.Item6 + item7
-	sig.Item7, sig.Total, sig.Inverse, sig.high52 = &item7, &total, inverse, h52
-	if total < laneAPass {
-		return "total_below_8"
 	}
 	kind, err := laneAEntryKind(s)
 	if err != nil {
@@ -232,6 +217,25 @@ func laneACheck(c *dayCtx, cand CandidateA, sig *CandidateSignal) string {
 	}
 	if chasing {
 		return "near_resistance"
+	}
+	items := []*int{cand.Item2, cand.Item3, cand.Item4, cand.Item6}
+	for _, it := range items {
+		if it == nil || *it < 0 || *it > 2 {
+			return "input_missing"
+		}
+	}
+	if cand.Sector == nil || cand.MarketCap == nil {
+		return "input_missing"
+	}
+	mcap, err := parseDecimal("market cap", *cand.MarketCap)
+	if err != nil {
+		return "input_invalid"
+	}
+	sig.mcap, sig.sector = mcap, *cand.Sector
+	total := *cand.Item2 + *cand.Item3 + *cand.Item4 + *cand.Item6 + item7
+	sig.Item7, sig.Total, sig.Inverse, sig.high52 = &item7, &total, inverse, h52
+	if total < laneAPass {
+		return "total_below_8"
 	}
 	if c.in.Market == MarketUS {
 		switch {

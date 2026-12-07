@@ -45,7 +45,7 @@ func dailyAsBars(d []DailyBar) []Bar {
 type laneBDisc struct{}
 
 func (laneBDisc) Lanes() (bool, bool) { return true, true }
-func (laneBDisc) Assemble(_ context.Context, in *StageInput) error {
+func (laneBDisc) Assemble(_ context.Context, _ *discSession, in *StageInput) error {
 	for i, c := range in.Day.CandidatesB {
 		filled := candB(c.Symbol, "0.9")
 		filled.MarketCap = c.MarketCap

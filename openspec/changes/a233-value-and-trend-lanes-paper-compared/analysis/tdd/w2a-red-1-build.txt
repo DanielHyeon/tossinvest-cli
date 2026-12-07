@@ -1,0 +1,17 @@
+# w2a RED 1 — HEAD 8eee29015 의 생산 코드 + W2a 시험 파일(새 · 고친 *_test.go · testdata) 사본 tools/a233-w2a-red-<pid>/ 에서
+# 명령: rtk proxy go test -count=1 ./tools/a233-w2a-red-<pid>/ (사본은 측정 뒤 삭제)
+# github.com/JungHoonGhae/tossinvest-cli/tools/a233-w2a-red-<pid> [github.com/JungHoonGhae/tossinvest-cli/tools/a233-w2a-red-<pid>.test]
+./run_disclosure_test.go:18:22: undefined: laneADisc
+./assemble_lanea_test.go:88:14: undefined: laneAPriceScreen
+./assemble_lanea_test.go:175:24: undefined: scoreNeededReports
+./assemble_lanea_test.go:189:55: undefined: LaneAScore
+./assemble_lanea_test.go:191:23: in.LaneAScores undefined (type StageInput has no field or method LaneAScores)
+./assemble_lanea_test.go:196:52: in.LaneAScores undefined (type StageInput has no field or method LaneAScores)
+./assemble_lanea_test.go:197:9: undefined: LaneAScore
+./disclosure_cache_test.go:138:101: undefined: discSession
+./run_guards_test.go:220:45: undefined: discSession
+./run_integration_test.go:48:49: undefined: discSession
+./assemble_lanea_test.go:197:9: too many errors
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-w2a-red-<pid> [build failed]
+FAIL
+rc 1
