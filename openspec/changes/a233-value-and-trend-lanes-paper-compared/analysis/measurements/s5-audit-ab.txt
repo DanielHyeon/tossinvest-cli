@@ -1,0 +1,79 @@
+# S5 A/B(리뷰 반영 뒤 2판 — 하네스에 원본 sha256 자기 단언 · SIGTERM 정리 · 기준 필수 · 리뷰가 든 꼴 8개를 더함) — 2026-12-08T08:18:00+09:00(gstack QA capture 002 의 startedAt 23:18:00Z) · 명령: python3 -I openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/s5_mutation/ab.py $(pwd) b29178c1b40751b7da8a6dc4f85420656ad671f1
+# 기준 b29178c1b40751b7da8a6dc4f85420656ad671f1 = b29178c1b40751b7da8a6dc4f85420656ad671f1 (편집 전 = D10 74 규칙) · 편집 후 = 작업 트리(D10 76 규칙) · 원본 opendart_audit.go sha256 62397cb7100ebb44803fb06d63b05dbd184c8a01b46e85d69ee5d3e55e44b101 (시작 · 끝 같음)
+## (1) 실표본 — 감사의견 fixture 7개(S4 s4-audit-ab.txt 와 같은 모집단)
+| fixture | 편집 전 당기 판정 | 편집 후 당기 판정 | 행별 classify(전 → 후) | 같음 |
+|---|---|---|---|---|
+| dart-13-audit-samsung-2025-11011.json | pass - | pass - | pass// · pass// · pass// · pass// · pass// · pass// | 예 |
+| dart-14-audit-taeyoung-2023-11011.json | pass - | pass - | pass// · pass// · pass// | 예 |
+| dart-15-audit-samsung-2026-11012.json | unconfirmed audit_opinion_absent | unconfirmed audit_opinion_absent | unconfirmed//audit_opinion_absent · unconfirmed//audit_opinion_absent · pass// · pass// · pass// · pass// | 예 |
+| dart-18-audit-kgmobility-2020-11011.json | nonclean 의견거절 | nonclean 의견거절 | nonclean/의견거절/ · pass// · pass// | 예 |
+| dart-19-audit-ihq-2023-11011.json | nonclean 의견거절 | nonclean 의견거절 | nonclean/의견거절/ · nonclean/의견거절/ · pass// | 예 |
+| dart-20-audit-dynamicdesign-2024-11011.json | nonclean 한정 | nonclean 한정 | nonclean/한정/ · nonclean/한정/ · pass// · pass// · pass// · pass// | 예 |
+| dart-21-audit-dynamicdesign-2025-11011.json | nonclean 한정 | nonclean 한정 | nonclean/한정/ · nonclean/한정/ · nonclean/한정/ · nonclean/한정/ · pass// · pass// | 예 |
+# 실표본 달라진 것 0 / 7
+## (2) 합성 — 실표본 아님(시험 표 · 사람이 든 문장)
+| 의견(합성) | 편집 전 | 편집 후 | 방향 |
+|---|---|---|---|
+| "…에 한정되지 않습니다" | unconfirmed audit_opinion_unrecognized | unconfirmed audit_opinion_unrecognized | 같음 |
+| "한정의견" | nonclean 한정 | nonclean 한정 | 같음 |
+| "적정의견" | pass - | pass - | 같음 |
+| "부적정" | nonclean 부적정 | nonclean 부적정 | 같음 |
+| "적정의견이 아니라 한정의견" | pass - | nonclean 한정 | 느슨 → 엄격(pass → 비적정) |
+| "틀림없이 한정의견" | unconfirmed audit_opinion_unrecognized | nonclean 한정 | 느슨 → 엄격(unconfirmed → 비적정) |
+| "한정의견을 표명하지 않을 수 없었습니다" | unconfirmed audit_opinion_unrecognized | nonclean 한정 | 느슨 → 엄격(unconfirmed → 비적정) |
+| "적정의견.한정가가가가가가가않" | pass - | pass - | 같음 |
+| "적정의견.한정가가가가가가가가않" | nonclean 한정 | pass - | **엄격 → 느슨(비적정 → pass)** |
+| "적정의견.않가가가가가가가한정" | pass - | nonclean 한정 | 느슨 → 엄격(pass → 비적정) |
+| "적정의견.않가가가가가가가가한정" | nonclean 한정 | nonclean 한정 | 같음 |
+| "적정의견.한정가가가가가가가없" | pass - | pass - | 같음 |
+| "적정의견.한정가가가가가가아니" | pass - | pass - | 같음 |
+| "적정의견.한정가가가가가가가아니" | nonclean 한정 | pass - | **엄격 → 느슨(비적정 → pass)** |
+| "적정의견.면제가가가가가가한정" | pass - | pass - | 같음 |
+| "적정의견.면제가가가가가가가한정" | nonclean 한정 | pass - | **엄격 → 느슨(비적정 → pass)** |
+| "적정의견. 한정되는 것으로 해석되지 않습니다" | nonclean 한정 | pass - | **엄격 → 느슨(비적정 → pass)** |
+| "적정의견. 감사증거를 입수할 수 없었습니다. 한정의견근거" | nonclean 한정 | nonclean 한정 | 같음 |
+| "적정의견.한정.않" | nonclean 한정 | nonclean 한정 | 같음 |
+| "적정의견. 한정되는 것은 아닙니다" | nonclean 한정 | nonclean 한정 | 같음 |
+| "적정의견. 한정되지 아니합니다" | pass - | pass - | 같음 |
+| "적정의견. 한정된 사항은 없습니다" | pass - | pass - | 같음 |
+| "적정의견. 한정되지 않습니다" | pass - | pass - | 같음 |
+| "적정의견. 면제 범위에 한정" | pass - | pass - | 같음 |
+| "적정의견. 감사범위는 이에 한정되지 않습니다. 한정의견근거" | nonclean 한정 | nonclean 한정 | 같음 |
+| "한정의견\n감사범위는 이에 한정되지 않습니다" | nonclean 한정 | nonclean 한정 | 같음 |
+| "감사범위는 이에 한정되지 않습니다. 의견거절" | nonclean 의견거절 | nonclean 의견거절 | 같음 |
+| "감사범위는 이에 한정되지 않습니다" | unconfirmed audit_opinion_unrecognized | unconfirmed audit_opinion_unrecognized | 같음 |
+| "부적정의견이 없지 않습니다" | nonclean 부적정 | nonclean 부적정 | 같음 |
+| "비적정 사항 없음" | nonclean 비적정 | nonclean 비적정 | 같음 |
+| "의견거절이 아니라는 해석" | nonclean 의견거절 | nonclean 의견거절 | 같음 |
+| "(연결)적정의견\n특기사항 없음\n(별도)한정의견" | nonclean 한정 | nonclean 한정 | 같음 |
+| "(연결) 해당사항 없음\n(별도) 한정의견" | nonclean 한정 | nonclean 한정 | 같음 |
+| "적정\n한정의견\n이상 없음" | nonclean 한정 | nonclean 한정 | 같음 |
+| "적정 없음\r\n한정의견" | nonclean 한정 | nonclean 한정 | 같음 |
+| "적정의견. 한정되지\n않습니다" | nonclean 한정 | nonclean 한정 | 같음 |
+| "적정의견. 감사증거를 입수할 수 없었습니다． 한정의견근거" | nonclean 한정 | nonclean 한정 | 같음 |
+| "적정의견。한정。않" | nonclean 한정 | nonclean 한정 | 같음 |
+| "적정(연결), 한정(별도) - 강조사항 없음" | nonclean 한정 | pass - | **엄격 → 느슨(비적정 → pass)** |
+| "적정 의견, 한정 - 해당 없음" | pass - | pass - | 같음 |
+| "(연결)적정의견 (별도)한정감사의견을 표명하지 않을 수 없었습니다" | nonclean 한정 | pass - | **엄격 → 느슨(비적정 → pass)** |
+| "(연결)적정의견 (별도)한정｡ 계속기업 불확실성 없음" | nonclean 한정 | pass - | **엄격 → 느슨(비적정 → pass)** |
+| "(연결)적정의견 (별도)한정! 특기사항 없음" | pass - | pass - | 같음 |
+| "(연결)적정의견 (별도)한정​의견을 표명하지 않을 수 없었습니다" | nonclean 한정 | pass - | **엄격 → 느슨(비적정 → pass)** |
+| "적정의견이 아님" | pass - | pass - | 같음 |
+| "적정의견 표명 거절" | pass - | pass - | 같음 |
+# 합성 집계: 같음 34 · 느슨 → 엄격(pass → 비적정) 2 · 느슨 → 엄격(unconfirmed → 비적정) 2 · 엄격 → 느슨(비적정 → pass) 8 (전체 46)
+# rc=0
+# 해석:
+# - 실표본(7)에서 판정이 바뀐 것 0. 실표본 중 「한정」 이 든 것은 dart-20 · 21 의 4자 값 「한정의견」 뿐(편집 전 · 후 모두 창에 부정 낱말 없음, 편집 후에는 「한정의견」 예외로도 비적정)이고,
+#   dart-19 문단형은 「없」 · 「않」 을 담지만 「한정」 0개 — 부정문 갈래를 지나는 실표본은 0개라, 새 창(12자) · 창별 낱말 · 「한정의견」 예외는 실표본으로 안 쟀음(합성만 근거).
+# - 합성(46, 실표본 아님)에서 비적정 → 통과(느슨해짐) 8건:
+#   (a) 시험 표 4건 — 창 10 → 12 때문(D10 76 「12자」 + Manager 셈법 「한정」 포함): "적정의견.한정가가가가가가가가않" · "적정의견.한정가가가가가가가아니" · "적정의견.면제가가가가가가가한정" ·
+#       "적정의견. 한정되는 것으로 해석되지 않습니다"(D10 76 이 「이제 잡힌다」 고 적은 바로 그 예).
+#   (b) S5 리뷰(적대)가 든 실제 문장 꼴 후보 4건 — 넷 다 D10 74(10자)에서는 비적정이었고 12자 창에서 통과로 바뀜:
+#       "적정(연결), 한정(별도) - 강조사항 없음"(쉼표 · 괄호 · 하이픈은 경계 아님, 「없」 이 「한」 부터 11자째) ·
+#       "(연결)적정의견 (별도)한정감사의견을 표명하지 않을 수 없었습니다"(예외는 「한정」 바로 뒤 「의견」 만 — 「한정감사의견」 은 밖, 「않」 12자째) ·
+#       "(연결)적정의견 (별도)한정｡ 계속기업 불확실성 없음"(반각 「｡」 U+FF61 은 경계 아님, 「없」 12자째) ·
+#       "(연결)적정의견 (별도)한정<U+200B>의견을 표명하지 않을 수 없었습니다"(폭 없는 공백은 지우지 않아 예외가 꺼짐, 「않」 11자째).
+#   이 넷은 규칙(D10 76)대로 구현한 결과이고 고치지 않았음 — 경계 글자 · 예외 꼴 · 서식 문자 처리를 늘리는 것은 사람 결정(보고에 올림). OpenDART 실응답에 이 꼴이 나오는지는 안 쟀음.
+# - 합성에서 통과 · 확인 불가 → 비적정(엄격해짐) 4건: 사람이 든 새는 꼴 셋 + "적정의견.않가가가가가가가한정"(앞 창 「않」 은 더는 부정이 아님).
+# - 편집 전 · 후 모두 통과(바뀌지 않은 새는 꼴, 참고): "적정 의견, 한정 - 해당 없음"(D10 74 에서도 통과) · "(연결)적정의견 (별도)한정! 특기사항 없음" ·
+#   "적정의견이 아님" · "적정의견 표명 거절"(「적정」 쪽에는 부정 처리가 없음 — red team 지적, 이 로트 범위 밖).

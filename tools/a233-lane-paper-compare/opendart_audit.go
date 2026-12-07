@@ -2,7 +2,7 @@ package main
 
 // opendart_audit.go 는 OpenDART 「회계감사인의 명칭 및 감사의견」(accnutAdtorNmNdAdtOpinion, 개발가이드 apiId 2020009)의
 // 조회 · 해석 · 당기 감사의견 세 갈래 판정(비적정 · 통과 · 확인 불가)임(design D10 67 · 73, S1 · S3 로트).
-// 근거 모양은 표본 dart-13~15 · 18~21(2026-12-07)뿐임. 「한정」 부정문 처리 · 「원문 문장」 은 D10 74(S4 로트).
+// 근거 모양은 표본 dart-13~15 · 18~21(2026-12-07)뿐임. 「한정」 부정문 처리 · 「원문 문장」 은 D10 74(S4 로트), 부정 규칙은 D10 76(S5 로트)으로 바뀜.
 // 판정 편입(논리 손절 · 재무 필터 · CandidateB · 리포트)은 이 파일 밖이고 아직 없음 — W3 몫(D10 73). 「비적정 → 보유 정리」 규칙도 없음(사람 결정 대기).
 // 원문 값은 그대로 보존함(의견 문자열을 다른 값으로 바꾸지 않음). 오류 문구에는 필드 이름 · 행 번호만 실음.
 
@@ -98,22 +98,33 @@ var dartAuditNonCleanWords = []string{"부적정", "비적정", dartAuditQualifi
 // dartAuditCleanWord 는 통과 낱말임 — 비적정 낱말이 없을 때만 봄(표본 표기 「적정」 · 「적정의견」).
 const dartAuditCleanWord = "적정"
 
-// 「한정」 부정문 처리(사람 결정 D10 74 — 「…에 한정되지 않습니다」 같은 적정 문단이 비적정으로 잡히지 않게).
-// 부정 문맥은 「한정」 에만 봄(「부적정 · 비적정 · 의견거절」 은 있으면 그대로 비적정). 부정 낱말은 사람이 준 넷 그대로임.
+// 「한정」 부정문 처리(사람 결정 D10 74 — 「…에 한정되지 않습니다」 같은 적정 문단이 비적정으로 잡히지 않게, 규칙은 D10 76 으로 바뀜).
+// 부정 문맥은 「한정」 에만 봄(「부적정 · 비적정 · 의견거절」 은 있으면 그대로 비적정).
 const dartAuditQualifiedWord = "한정"
 
-var dartAuditNegationWords = []string{"아니", "없", "않", "면제"}
+// 창마다 보는 부정 낱말은 따로임(사람 결정 D10 76). 앞 창은 「면제」 만 — D10 74 처럼 앞 창에서도 「아니 · 없 · 않」 을 보면
+// 「적정의견이 아니라 한정의견」 · 「틀림없이 한정의견」 의 진짜 한정이 지워져 통과로 샜음. 뒤 창은 「아니 · 없 · 않」 만(「…에 한정되지 않습니다」 류).
+// 낱말을 늘리거나 옮기는 것은 사람 결정임(「아닙니다」 의 「아닙」 은 없음 → 비적정, 매수 차단 쪽).
+var (
+	dartAuditNegationBefore = []string{"면제"}
+	dartAuditNegationAfter  = []string{"아니", "없", "않"}
+)
 
-// dartAuditNegationWindow 는 창 길이(rune)임 — 뒤 창은 「한」 부터 10자, 앞 창은 「정」 까지 10자(「한정」 포함).
-// D10 74 의 「한정되는것으로해석되지않습니다 = 뒤 12자째 「않」 → 못 잡음(비적정)」 이 이 셈법이라 그대로 따름.
-const dartAuditNegationWindow = 10
+// dartAuditQualifiedOpinion 은 판정 용어 꼴 표지임 — 공백을 지운 표기에서 「한정」 바로 뒤가 「의견」 이면 부정 문맥이 있어도 지우지 않음
+// (D10 76 — 「한정의견을 표명하지 않을 수 없었습니다」 의 뒤 창 「않」 이 진짜 한정의견을 지워 통과로 샜음). 다른 꼴을 더하는 것은 사람 결정.
+const dartAuditQualifiedOpinion = "의견"
+
+// dartAuditNegationWindow 는 창 길이(rune)임 — 뒤 창은 「한」 부터 12자, 앞 창은 「정」 까지 12자(「한정」 포함, D10 76 의 Manager 셈법).
+// 이 셈법에서 「한정되는것으로해석되지않습니다」(「한」 부터 12자째 「않」)는 잡힘(D10 74 의 10자에서는 못 잡았음).
+const dartAuditNegationWindow = 12
 
 // dartAuditSentenceMax 는 「원문 문장」 상한(rune)임 — 문단형 표기는 수천 자라 리포트에 통째로 싣지 않음(D10 74).
 const dartAuditSentenceMax = 200
 
 // dartAuditSentenceStops 는 문장 경계 글자임 — 부정 창도 「원문 문장」 도 이 경계를 넘지 않음.
 // D10 74 는 마침표만 적었으나 줄바꿈 · 전각 마침표(「。」 「．」)도 문장 경계라 같이 봄 — 창을 좁히는 쪽(비적정 · 매수 차단 쪽)이고,
-// 넣지 않으면 「(연결)적정의견\n특기사항 없음\n(별도)한정의견」 의 앞 줄 「없」 이 다음 줄 머리말 「한정」 을 지워 통과로 샘(S4 리뷰).
+// 넣지 않으면 「(연결)적정의견\n특기사항 없음\n(별도)한정의견」 의 앞 줄 「없」 이 다음 줄 머리말 「한정」 을 지워 통과로 샜음(S4 리뷰, D10 74 규칙).
+// D10 76 뒤로는 앞 줄 끝 「면제」 · 다음 줄 「없음 · 않음」 이 다른 줄의 「한정」 을 지우는 꼴을 막음.
 const dartAuditSentenceStops = ".。．" + dartAuditLineBreaks
 
 // dartAuditLineBreaks 는 줄 경계 글자임(유니코드 줄 구분 전부 — 「\n」 만 보면 U+2028 등에서 창이 다시 줄을 넘음, S4 리뷰).
@@ -151,10 +162,14 @@ func dartAuditHit(rs []rune, nl []bool, word string) int {
 	return -1
 }
 
-// dartAuditNegated 는 rs[i:j](「한정」)의 앞 창 · 뒤 창에 부정 낱말이 통째로 들어 있는지 봄.
-// 창은 문장 경계(마침표 · 줄바꿈 · 전각 마침표)를 넘지 않음 — 앞 문장의 「…없었습니다.」 가 뒤 문장의 「한정의견근거」 를 지우지 않게 함.
+// dartAuditNegated 는 rs[i:j](「한정」)가 부정 문맥인지 봄 — 앞 창에 「면제」, 뒤 창에 「아니 · 없 · 않」 이 통째로 들어 있으면 참(D10 76).
+// 「한정의견」 꼴은 창과 무관하게 거짓(판정 용어라 지우지 않음).
+// 창은 문장 경계(마침표 · 줄바꿈 · 전각 마침표)를 넘지 않음 — 앞 문장 끝의 부정어가 뒤 문장의 「한정」 을 지우지 않게 함(12자 안에서 끊는 것이라 창을 좁히는 쪽).
 // 부정 낱말이 창 경계에 반만 걸리면 못 잡음(→ 비적정 쪽, 매수 차단 쪽으로 남음).
 func dartAuditNegated(rs []rune, nl []bool, i, j int) bool {
+	if strings.HasPrefix(string(rs[j:]), dartAuditQualifiedOpinion) {
+		return false
+	}
 	lo := max(j-dartAuditNegationWindow, 0)
 	for k := i - 1; k >= lo; k-- {
 		// k 가 경계 글자이거나 k 와 k+1 사이에 줄바꿈이 있으면 창은 k+1 부터
@@ -172,8 +187,13 @@ func dartAuditNegated(rs []rune, nl []bool, i, j int) bool {
 		}
 	}
 	before, after := string(rs[lo:j]), string(rs[i:hi])
-	for _, n := range dartAuditNegationWords {
-		if strings.Contains(before, n) || strings.Contains(after, n) {
+	for _, n := range dartAuditNegationBefore {
+		if strings.Contains(before, n) {
+			return true
+		}
+	}
+	for _, n := range dartAuditNegationAfter {
+		if strings.Contains(after, n) {
 			return true
 		}
 	}
