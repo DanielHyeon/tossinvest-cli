@@ -976,3 +976,49 @@ Manager 가 아래 「대조」 칸의 항목을 코드에서 직접 다시 읽�
   (2) **꼬리표 없는 문단형 비적정이 통과로 샐 수 있다** — 네 낱말이 없고 「적정성」 같은 글자만 든 문단(예: 「의견을 표명하지 않습니다」만 쓰고 「의견거절」 머리말이 없는 경우)은 `pass` 가 된다. 실표본 dart-19 는 머리말 「(별도)의견거절」이 있어 잡혔다. 낱말 목록은 사람 결정이라 Manager 가 늘리지 않는다.
   (3) 한정은 한 회사(두 연도)뿐. (4) 네 표본 각각에 정정 보고서가 따로 있었는지는 확인하지 않았다 — 「접수일이 보도된 최초 제출일과 같다」(dart-18 · 19 · 20)까지만 말할 수 있고 dart-21 은 제출일 보도를 못 찾았다.
   (5) 기간 이름은 공백을 지우지 않고 「(당기)」를 찾는다 — 「( 당기 )」처럼 띄어 쓴 표지는 당기 행 없음(확인 불가)이 된다(미관측). (6) 「부적정」 미관측, 승인 1회 미사용(감사의견 전용).
+
+## 28. W2b — US 실적 구간 · Form 4 기록 · 응답 형식 오류 표지 · 단계 날짜 만료 · KR 체결 무공시(D10 71 · 72) — Manager 독립 검증(2026-12-08, 커밋 `5196120e6` → 병합 `61b737be6`)
+
+- 범위: 30 파일(+4,024 −111). 생산 `internal/ cmd/ go.mod go.sum` 차이 0. 계산 파일 예외 둘은 사람 결정이 있는 자리뿐 — `rules_input.go`(`CandidateA.DisclosureGap` 필드) · `lanea.go`(`laneACheck` 갭 분기 4줄), D10 71.
+  허용 목록 밖 한 줄: `disclosure_http.go` 상수 `discReasonNotJSON`. 실 API 호출 0(시험은 전부 가짜 전송 · 가짜 시계 · 주입한 대기).
+- Manager 재실행(a233 `fc98bb402` 와의 시험 병합본 = 병합 `61b737be6` 과 트리 같음, `rtk proxy`): `go vet` rc 0 · 최상위 PASS 378 · FAIL 0 · 하위 PASS 300 · panic 0 · SKIP 0 · gofmt 차이 0.
+  (구현자 보고 377 + S3 병합분 1.) 비밀: 커밋된 30 파일에서 OpenDART 키 · EDGAR 연락처 0건(양성 대조군 통과) · `crtfc_key=<값>` 0건 · 커밋 메시지 0건.
+- **tasks 3.14 — W2a 이월 생존 8 을 같은 변이로 다시 잼: 전부 CAUGHT.**
+  a3(`TestAssembleLaneAKRCarryOverSurvivors`) · a4(같음) · a9(같음) · a22(같음) · c6(`TestDiscCacheHashMismatchRefetches`) · c18(`TestAssembleLaneAUSCompanyFactsAsOfViaSession`) · s1(`TestRunSignalsAuthFailureMakesNoDisclosureCall`).
+  **a13(채점 값 검증 누락)**: Manager 는 관측가 「1」 · 10배(끝에 0) · **끝자리만 바꿈** 세 모양을 쟀고 셋 다 CAUGHT(`TestAssembleLaneAKR` · `TestAssembleLaneAKRScoreValuesTrackObservedPrice`) —
+  끝자리 변이가 잡히는 것은 시험이 상태가 아니라 점수 · 수익률 값을 숫자로 단언한다는 뜻이다. 「종가 2배」는 구현자 하네스 기록(a13b CAUGHT)이고 Manager 가 따로 재지는 않았다. US 쪽 끝자리 변이(a14c)도 CAUGHT.
+  조건 ① 시험(`TestLaneAPriceReasonWinsWithoutChangingTrades`)에 일봉 결측 계열 세 행(`daily_missing` · `daily_bar_missing` · `daily_invalid`)과 갭 표지 변형이 들어 있음을 읽어 확인.
+- **Manager 독립 변이 74**(고정 worktree `a233-lot3` @ 시험 병합 `0f79153be`, 사본 `tools/a233-mgr-mutw2b-<pid>/`, 무변이 대조군 전후 GREEN · 원본 sha · HEAD 불변 · 사본 삭제, 패키지 전체 시험, 앵커 74/74 적용):
+  **CAUGHT 69 · SURVIVED 5 · BUILD-FAIL 0.** 하네스 · 결과는 세션 스크래치(커밋 안 함 — 아래 표가 기록).
+  - 잡힘(묶음): 이월 11(위) · 갭 표지 g1~g6 · ap1 · ap2 · st1~st3(가격 사유 > 갭 사유 > `input_missing`, 시총 nil 은 언제나 `input_missing`, 허용 목록 밖 값 거절) · 레인 ln1(`Lanes` true,true — KR 이 열림) · ln2 ·
+    US 기록 us1~us3 · 비 JSON 재시도 n1~n7(횟수 · 간격 · 소진 뒤 사유 · 일시 분류 · corpCode 제외 · 유효 JSON 모양 오류 제외 · 대기 오류) · 만료 t1(경계) · t3(31일) · d1 · d2(단계 날짜 이름) ·
+    Form 4 f1(해석 못 하는 원문 캐시) · f2(날짜 이름) · f3(결정적 실패 → 오류) · 실적 구간 u1~u14(경계 넷 · 미확인 우선순위 · 보류 · recent 범위 · 판정일 뒤 8-K · 매수일 · 미래 거래일 수 · 기록) ·
+    run r1~r5(KR 체결 공시 인자 거절 · 세션 0 · 미래 거래일 공급 · 실패 문구) · 리포트 p1~p7 · p9 · p10.
+  - **생존 5 — 전부 W2c 에서 닫음**(성격을 갈라 적음):
+    | 변이 | 성격 | 닫는 법 |
+    |---|---|---|
+    | n8 본문이 nil 인 schema 오류도 재시도 | 동등 추정(분석 근거 — schema 사유는 200 본문을 tap 이 붙잡은 뒤에만 생김. 실행으로 반증하지 않음) | 본문 없는 schema 오류를 주입해 재시도 0 을 단언하거나, 못 만들면 「방어용, 도달 경로 없음」 주석 |
+    | t2 30일 만료가 고정 이름 문서 전부(Form 4 원문 포함)에 걸림 | 시험 누락 — 「Form 4 원문 만료 없음」이 못 박혀 있지 않음 | 31일 넘은 Form 4 원문이 적중(호출 0)임을 단언 |
+    | s2 다음 영업일이 같은 날이어도 받음(`<=` → `<`) | 시험 누락 — 달력이 같은 날을 돌려주면 미래 거래일 7개가 같은 날로 채워져 실적 구간이 틀어짐(판정 입력) | 같은 날 · 과거 날을 돌려주는 달력에서 멈춤을 단언 |
+    | s3 다음 영업일 날짜 모양 검사 삭제 | 시험 누락 — 모양이 깨진 값이 거래일로 들어감 | 깨진 날짜에서 멈춤을 단언 |
+    | p8 US 실적 까닭 줄 호출 삭제 | 시험 누락 — 줄 내용은 재지만 리포트 머리에 실리는지는 안 잼 | 리포트 전체 출력에서 그 줄을 단언 |
+- D10 70 조건: ① 가격 사유 우선 — g6(갭 사유를 가격 앞으로) CAUGHT. ② 한도에 안 닿은 실행의 기록 — 골든 차이는 16줄(새 머리말 2 · 새 건수 2 · 「공시 없이 집행」 표시 6)뿐이고 `TestRunUSForm4OnOffIdentical` 이 Form 4 켬/끔의 원장 동일을 고정.
+  ③ 실적 구간 · Form 4 는 가격 선판정 통과 후보만 — us3 · 호출 수 단언(`TestAssembleLaneAUS` 8회).
+- 구현자 자기 변이 61 = CAUGHT 58 · SURVIVED 3(N06 · U10 동등 추정, U09 방어용 — 분석 근거, 실행 반증 없음). gstack 리뷰: 구현자가 testing · maintainability · security · simplification · red-team · 적대 패스를 돌려 수리 4건 + 시험 6개.
+  기록은 `completed:false`(탐색 QA 단계를 절차대로 하지 않음 — 구현자 보고 그대로). 게이트를 완화한 시험 편집 하나: `run_guards_test.go` 의 「생산 기본 US 거부」 행 삭제 → 「US 는 거부하지 않음」 단언으로 교체(W2b 의 목적 그대로, ln2 변이가 잡음).
+- 구현자 해석 중 받아들인 것: 재시도 대상은 「schema 사유 + 본문이 비 JSON」뿐(corpCode zip · Form 4 XML · 본문 상한 제외, 티커 표 포함) · 사유 문자열을 `state.go` 에 두고 클라이언트 상수와 같음을 시험으로 고정 ·
+  실적-실제 접수 짝짓기의 같은 거리 규칙(이른 추정일 · 이른 접수) · 보류 기록의 분기 이름표는 단계 날짜의 달력 분기 · 「직전 연도 8-K 없음」도 신호 사유는 `earnings_window_estimate`(계산 파일을 안 고침 — 실제 까닭은 `LaneAScore.USEarnings`).
+- 「공시 없이 집행」 표시: 체결 단계 매매 전부(KR · US)에 붙는다 — 새 매수는 언제나 체결 단계에서 집행되므로 신호 수익 표의 모든 행에 붙고, 머리말이 「공시 판정은 그 주문을 낸 신호 단계의 것」이라고 설명한다(D10 71 「필터를 거친 매매로 읽히면 안 됩니다」).
+- **남은 위험 · 열린 것**(구현자 open 항목을 Manager 가 처분):
+  (1) 출처 전체가 200 HTML(점검 페이지)을 주면 문서마다 4회 시도 뒤 전 후보가 `response_format_error` 로 굳고 단계가 쓰인다(그날 A 매수 0, 리포트에 건수). D10 71 문자 그대로의 동작 — 「그날 형식 오류 비율이 높으면 경고」는 규칙 추가라 사람에게 묻는다.
+  (2) Form 4(기록만)의 일시 실패 · 상한이 단계를 미기록으로 만든다 → **W2c 에서 바꿈**(Form 4 실패는 그 종목 Form 4 「확인 불가」로 두고 단계는 씀, 판정 문서를 Form 4 보다 먼저 받음 — design 「D12 추가 3」).
+  (3) KR 체결 회차가 지난 날의 신호 단계를 메우면 「lane A needs a disclosure session」 오류 → **W2c**(KR 체결이 `--disclosure-cache` 를 선택 인자로 받아 캐시 전용 세션, 키를 읽지 않음).
+  (4) 미래 날짜 달력 경로는 실측한 적이 없다(5.2). US 실행마다 공식 API 호출 +6. 달력이 일시 실패하면 EDGAR 호출을 쓴 뒤 단계가 버려진다 → W2c 에서 달력을 EDGAR 앞으로.
+  (5) 공동 신고 · 보고자로만 들어간 Form 4 는 `parseForm4` 가 거절 → 그 종목은 창 안에서 날마다 Form 4 「확인 불가」(기록만이라 판정 영향 0, 5.2 에서 비율을 잼).
+  (6) **submissions 를 많이 내는 회사(은행 · 증권 등)는 recent 범위가 1년을 못 덮어 `submissions_coverage` → 실적 구간 nil → 계속 보류된다. US 레인 A 에 업종 편향이 생긴다** — 5.2 에서 건수를 재고 리포트 한계에 적는다(규칙을 바꿔야 하면 사람에게).
+  (7) 기업개황 캐시가 같은 날 한꺼번에 만료되면 약 400건을 다시 받고 정기보고서 · 배당은 날마다 다시 받는다 — KR 을 켜는 W3 뒤 OpenDART 상한 설계가 필요(W2c 의 「갱신 못 함」이 받침). 미래 `fetched_at` 은 만료 안 됨 → W2c.
+  (8) 캐시 디렉터리는 계속 커진다(날짜 이름 문서 · Form 4 원문) — runbook(5.1)에 정리 절차. W2a 고정 이름 정기보고서 파일은 실행된 적이 없어 고아가 없다(실호출 0).
+  (9) 형식 결측이 하나라도 있으면 그 후보의 다른 nil 항목도 `response_format_error` 로 표시된다(「하나라도」 규칙 — D12 추가 2).
+  (10) KR 체결이 공시 상한 인자를 거절하므로 스케줄러는 회차마다 인자를 달리 넘겨야 한다 — runbook.
+  (11) 구현자의 첫 push 가 `! [remote rejected] … (failed)` 로 거절됐다가 같은 명령으로 성공(원인 미확인, `git ls-remote` 로 반영 확인).
+  (12) 외부 리뷰(Codex) 1회는 archive · main 병합 전에 남아 있음. (13) 실 API 호출 0.
