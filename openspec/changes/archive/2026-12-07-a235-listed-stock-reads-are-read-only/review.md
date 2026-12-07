@@ -232,3 +232,16 @@ RED 원문 `analysis/tdd/red-external-review.txt`, GREEN `analysis/tdd/green-ext
   - ⑪ `(가) OK: a235-listed-stock-reads-are-read-only strict valid` · `(나) OK: 저장소 전체(strict 없음) 오류 0` · `advisory — 판정 아님: 저장소 전체 strict 5 passed, 48 failed (53 items) — 목록: make validate` · `OK: openspec validate`
   - `GATE PASS: a235-listed-stock-reads-are-read-only`
 - CI(5.1 넷째 답 3번): main 병합 push 뒤 Manager 가 그 run 결론을 여기에 적는다(archive 뒤라 이 change 의 gate 밖).
+
+## main 병합 · CI 기록(Manager, 2026-12-07)
+
+- main 병합: `ba29d7067`(`--no-ff`, 부모 `1f656cda5` · `82fdd6c66`), push 2026-12-07 10:20:58 KST. 병합 결과 트리는 게이트를 지난 브랜치 끝(`82fdd6c66`)과 같다(`git diff --quiet` rc 0) —
+  브랜치가 이미 `origin/main`(`1f656cda5`)을 품고 있었고 그 사이 main 은 움직이지 않았다. 게이트를 돈 HEAD `6720c8324` 뒤의 두 커밋은 `openspec/` · `docs/pm/` 문서뿐이다(그 밖 경로 diff 0).
+- 병합 전 Manager 재확인: `go test -count=1 ./internal/official/` ok, `openspec validate --all` 52 passed · 0 failed, PM `--check` rc 0, 생산 파일 sha256 앞 16자 `36c86f79935f8243` 그대로, 아카이브 `tasks.md` 미체크 0.
+- **CI 없음.** 넷째 답 3번(원문 「포함하되 조건부 — 그 저장소에 실제 도는 워크플로가 있을 때만. 없으면 로컬 게이트로 닫고 "CI 없음"을 review.md에 명시」)의 「없으면」 쪽이다.
+  - 실측(2026-12-07 10:22 KST, `gh workflow list -R DanielHyeon/tossinvest-cli --all`): 워크플로 일곱(`CI` · `Daily Monitor` · `Release` · `Sponsors` · `star-history` · `Stats` · `WTS API Monitor`)이 전부 `disabled_manually`.
+  - `gh run list --commit ba29d7067…` → `[]`(run 0). 같은 날 앞선 main push `5a2ac1aa9`(a234 병합, 08:33 KST) · `1f656cda5` 도 run 0. 마지막 `CI` run 은 `5bc3ac536`(2026-12-07 07:50 KST, success)이다 — 그 뒤 어느 시점에 꺼졌다. 누가 · 언제 껐는지는 재지 않았다.
+  - 병합 커밋의 check-suite 는 셋(`cursor` · `figma` · `sourcery-ai`) 모두 `queued` 이고 GitHub Actions 것은 없다.
+  - tasks 5.1 의 「`ci.yml` 은 main push · pull_request 에서 돈다(08:32 실측)」는 **워크플로 파일의 `on:` 을 읽은 것**이었다. 파일의 트리거와 워크플로가 켜져 있는지는 다른 사실이다 — 이번 판정은 뒤쪽으로 했다.
+  - Manager 는 워크플로를 켜지 않았다(저장소 설정 변경은 사람 결정). 이 change 는 로컬 완료 게이트(`GATE_RC=0`, 11단계 OK)로 닫는다.
+
