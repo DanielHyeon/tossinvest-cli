@@ -16,6 +16,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import run_python_suites
 from test_ci_runs_portable_sdd_checks import recipe
@@ -61,8 +62,9 @@ class TempRepo:
         test.addCleanup(shutil.rmtree, self.base, ignore_errors=True)
         self.path = self.base / "repo"
         self.path.mkdir()
+        # 물려받은 GIT_*(GIT_DIR · GIT_INDEX_FILE 등)는 -C 와 ceiling 을 무시하고 바깥 저장소를 가리키므로 버림
         self.env = {
-            **os.environ,
+            **{k: v for k, v in os.environ.items() if not k.startswith("GIT_")},
             "GIT_CONFIG_NOSYSTEM": "1",
             "GIT_CONFIG_GLOBAL": os.devnull,
             # 상위 폴더의 stray .git(/tmp/.git 사고)을 저장소로 잡지 않게 함
@@ -155,12 +157,25 @@ class RunPythonSuitesTests(unittest.TestCase):
         done = repo.run()
         self.assertEqual(done.returncode, 1, done.stdout)
         self.assertNotIn("== a", done.stdout)
+        # 「검사 0」 가드도 rc 1 을 내므로 git 실패 가드만 내는 문구로 가름
+        self.assertIn("git ls-files 실패", done.stdout)
+        self.assertNotIn("검사 0", done.stdout)
 
     def test_7_real_repo_candidates_cover_known_dirs(self) -> None:
         found = run_python_suites.collect(ROOT)
         missing = EXPECTED_DIRS - set(found)
         self.assertEqual(missing, set(), f"후보에서 빠진 폴더: {sorted(missing)}")
         self.assertEqual([d for d in found if d.startswith("openspec/")], [])
+
+    def test_9_inherited_git_env_cannot_reach_outer_repo(self) -> None:
+        # 연결 worktree 의 `git rebase -x` · 훅은 GIT_DIR 을 내보냄 — 픽스처가 그것을 물려받으면
+        # `git -C <임시>` 도 바깥 저장소 index 에 씀(리뷰 red-team 재현, 2026-12-08)
+        outer = TempRepo(self)
+        with mock.patch.dict(os.environ, {"GIT_DIR": str(outer.path / ".git")}):
+            repo = TempRepo(self)
+            repo.write("a/test_a.py", PASS)
+        self.assertEqual(outer.git("ls-files").stdout, "")
+        self.assertEqual(repo.git("ls-files").stdout, "a/test_a.py\n")
 
     def test_8_makefile_sdd_test_uses_runner_not_hand_list(self) -> None:
         _, body = recipe("sdd-test", (ROOT / "Makefile").read_text(encoding="utf-8"))
