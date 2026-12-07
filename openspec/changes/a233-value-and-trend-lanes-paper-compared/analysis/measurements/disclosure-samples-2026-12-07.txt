@@ -1,9 +1,10 @@
 # a233 공시 원문 표본 — OpenDART · EDGAR (2026-12-07)
 
-상한: OpenDART 18 · EDGAR 15. 사람 승인 약 8회 — 형식 오류로 실패한 1회 + 표본 8회 = 9회, Manager 해석 · 사용자에게 보고됨.
+상한: OpenDART 23 · EDGAR 15. 사람 승인 약 8회 — 형식 오류로 실패한 1회 + 표본 8회 = 9회, Manager 해석 · 사용자에게 보고됨.
 OpenDART +4 = 사람 승인 2026-12-07 다섯째 답 1번 『OpenDART 1분기·반기 표본 4회까지 승인』(design D10 41) — dart-09~12.
 OpenDART +3 = 사람 승인 2026-12-07 열한째 답 「3-2」 『3콜은 쌉니다』(design D10 67) — 감사의견 표본 전용 dart-13~15.
 OpenDART +2 = 사람 승인 2026-12-07 열두째 답 「1」(design D10 69) — 전환사채권 발행결정 표본 전용 dart-16~17.
+OpenDART +5 = 사람 승인 2026-12-07 열여섯째 답(design D10 73) — 감사의견 비적정 표기 확인 전용 dart-18~22(단계는 dart-18~21 넷).
 EDGAR 6 = 표본 6회(edgar-01~06). +9 = 사람 승인 2026-12-07 여섯째 답 『2번 승인』 — EDGAR frames API 9회(design D10 48) — edgar-07~15.
 
 생성: `analysis/harness/disclosure_samples.py` — `--cache-only` 로 다시 만들면 이 파일과 바이트가 같아야 함.
@@ -33,25 +34,29 @@ EDGAR 6 = 표본 6회(edgar-01~06). +9 = 사람 승인 2026-12-07 여섯째 답 
 | 16 | dart-15 | opendart.fss.or.kr accnutAdtorNmNdAdtOpinion.json | `{"bsns_year": "2026", "corp_code": "00126380", "reprt_code": "11012"}` | 200 | 000 / 정상 | 2378 (전송 2378, 압축 없음) | 194853c8fe1c | 73 | 2026-12-07T06:46:00.591403Z |
 | 17 | dart-16 | opendart.fss.or.kr cvbdIsDecsn.json | `{"bgn_de": "20251207", "corp_code": "00398701", "end_de": "20261207"}` | 200 | 000 / 정상 | 9357 (전송 9357, 압축 없음) | d443a7869353 | 84 | 2026-12-07T07:38:04.046579Z |
 | 18 | dart-17 | opendart.fss.or.kr cvbdIsDecsn.json | `{"bgn_de": "20251207", "corp_code": "00126380", "end_de": "20261207"}` | 200 | 013 / 조회된 데이타가 없습니다. | 65 (전송 65, 압축 없음) | 5b9f44876500 | 51 | 2026-12-07T07:38:05.331908Z |
-| 19 | edgar-01 | www.sec.gov files/company_tickers.json | `/files/company_tickers.json` | 200 | — | 791425 (전송 217454, gzip) | 28df77f049ca | 86 | 2026-12-06T23:02:54.138433Z |
-| 20 | edgar-02 | data.sec.gov submissions(AAPL) | `/submissions/CIK0000320193.json` | 200 | — | 163708 (전송 28390, gzip) | ca5b426d5a33 | 43 | 2026-12-06T23:02:55.428494Z |
-| 21 | edgar-03 | data.sec.gov companyfacts(AAPL) | `/api/xbrl/companyfacts/CIK0000320193.json` | 200 | — | 3859564 (전송 277466, gzip) | f085735b4d08 | 46 | 2026-12-06T23:02:56.673425Z |
-| 22 | edgar-04 | www.sec.gov Archives Form 4(AAPL) | `/Archives/edgar/data/320193/000114036126046868/form4.xml` | 200 | — | 3294 (전송 968, gzip) | 72cb28aed8e5 | 33 | 2026-12-06T23:02:57.928256Z |
-| 23 | edgar-05 | data.sec.gov submissions(JPM) | `/submissions/CIK0000019617.json` | 200 | — | 4630236 (전송 467441, gzip) | 00db97dca71f | 44 | 2026-12-06T23:02:59.162579Z |
-| 24 | edgar-06 | www.sec.gov Archives Form 4(JPM) | `/Archives/edgar/data/19617/000122520826008974/doc4.xml` | 200 | — | 7271 (전송 1000, gzip) | 756091cb41b9 | 47 | 2026-12-06T23:03:00.421125Z |
-| 25 | edgar-07 | data.sec.gov frames Assets/USD/CY2025Q4I | `/api/xbrl/frames/us-gaap/Assets/USD/CY2025Q4I.json` | 200 | — | 833589 (전송 183022, gzip) | 1fd4276d5dcd | 340 | 2026-12-07T02:31:57.151300Z |
-| 26 | edgar-08 | data.sec.gov frames StockholdersEquity/USD/CY2025Q4I | `/api/xbrl/frames/us-gaap/StockholdersEquity/USD/CY2025Q4I.json` | 200 | — | 779244 (전송 170670, gzip) | b9ce905d4cd7 | 337 | 2026-12-07T02:31:58.696001Z |
-| 27 | edgar-09 | data.sec.gov frames StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest/USD/CY2025Q4I | `/api/xbrl/frames/us-gaap/StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest/USD/CY2025Q4I.json` | 200 | — | 286572 (전송 64047, gzip) | 92be3f7a27f0 | 308 | 2026-12-07T02:32:00.236647Z |
-| 28 | edgar-10 | data.sec.gov frames AssetsCurrent/USD/CY2025Q4I | `/api/xbrl/frames/us-gaap/AssetsCurrent/USD/CY2025Q4I.json` | 200 | — | 651292 (전송 140965, gzip) | 4149a10cac42 | 322 | 2026-12-07T02:32:01.746451Z |
-| 29 | edgar-11 | data.sec.gov frames LiabilitiesCurrent/USD/CY2025Q4I | `/api/xbrl/frames/us-gaap/LiabilitiesCurrent/USD/CY2025Q4I.json` | 200 | — | 649596 (전송 140313, gzip) | 780afc8802df | 437 | 2026-12-07T02:32:03.272392Z |
-| 30 | edgar-12 | data.sec.gov frames InventoryNet/USD/CY2025Q4I | `/api/xbrl/frames/us-gaap/InventoryNet/USD/CY2025Q4I.json` | 200 | — | 328383 (전송 71524, gzip) | cb05c965cbbd | 526 | 2026-12-07T02:32:04.913153Z |
-| 31 | edgar-13 | data.sec.gov frames CommonStockDividendsPerShareDeclared/USD-per-shares/CY2025 | `/api/xbrl/frames/us-gaap/CommonStockDividendsPerShareDeclared/USD-per-shares/CY2025.json` | 200 | — | 176050 (전송 33404, gzip) | 1c8330e6d37a | 502 | 2026-12-07T02:32:06.641094Z |
-| 32 | edgar-14 | data.sec.gov frames CommonStockDividendsPerShareCashPaid/USD-per-shares/CY2025 | `/api/xbrl/frames/us-gaap/CommonStockDividendsPerShareCashPaid/USD-per-shares/CY2025.json` | 200 | — | 77249 (전송 15366, gzip) | 2035462cfddd | 554 | 2026-12-07T02:32:08.345035Z |
-| 33 | edgar-15 | data.sec.gov frames PaymentsOfDividends/USD/CY2025 | `/api/xbrl/frames/us-gaap/PaymentsOfDividends/USD/CY2025.json` | 200 | — | 134436 (전송 26875, gzip) | 5e931a00beb7 | 338 | 2026-12-07T02:32:10.100093Z |
+| 19 | dart-18 | opendart.fss.or.kr accnutAdtorNmNdAdtOpinion.json | `{"bsns_year": "2020", "corp_code": "00138242", "reprt_code": "11011"}` | 200 | 000 / 정상 | 1154 (전송 1154, 압축 없음) | 55eb0082e1c2 | 61 | 2026-12-07T12:18:47.359396Z |
+| 20 | dart-19 | opendart.fss.or.kr accnutAdtorNmNdAdtOpinion.json | `{"bsns_year": "2023", "corp_code": "00154426", "reprt_code": "11011"}` | 200 | 000 / 정상 | 7022 (전송 7022, 압축 없음) | 48db69c54f61 | 54 | 2026-12-07T12:18:48.622070Z |
+| 21 | dart-20 | opendart.fss.or.kr accnutAdtorNmNdAdtOpinion.json | `{"bsns_year": "2024", "corp_code": "00453488", "reprt_code": "11011"}` | 200 | 000 / 정상 | 1838 (전송 1838, 압축 없음) | 196f07e0c006 | 56 | 2026-12-07T12:18:49.877172Z |
+| 22 | dart-21 | opendart.fss.or.kr accnutAdtorNmNdAdtOpinion.json | `{"bsns_year": "2025", "corp_code": "00453488", "reprt_code": "11011"}` | 200 | 000 / 정상 | 1854 (전송 1854, 압축 없음) | e3d03256b73f | 758 | 2026-12-07T12:18:51.134280Z |
+| 23 | edgar-01 | www.sec.gov files/company_tickers.json | `/files/company_tickers.json` | 200 | — | 791425 (전송 217454, gzip) | 28df77f049ca | 86 | 2026-12-06T23:02:54.138433Z |
+| 24 | edgar-02 | data.sec.gov submissions(AAPL) | `/submissions/CIK0000320193.json` | 200 | — | 163708 (전송 28390, gzip) | ca5b426d5a33 | 43 | 2026-12-06T23:02:55.428494Z |
+| 25 | edgar-03 | data.sec.gov companyfacts(AAPL) | `/api/xbrl/companyfacts/CIK0000320193.json` | 200 | — | 3859564 (전송 277466, gzip) | f085735b4d08 | 46 | 2026-12-06T23:02:56.673425Z |
+| 26 | edgar-04 | www.sec.gov Archives Form 4(AAPL) | `/Archives/edgar/data/320193/000114036126046868/form4.xml` | 200 | — | 3294 (전송 968, gzip) | 72cb28aed8e5 | 33 | 2026-12-06T23:02:57.928256Z |
+| 27 | edgar-05 | data.sec.gov submissions(JPM) | `/submissions/CIK0000019617.json` | 200 | — | 4630236 (전송 467441, gzip) | 00db97dca71f | 44 | 2026-12-06T23:02:59.162579Z |
+| 28 | edgar-06 | www.sec.gov Archives Form 4(JPM) | `/Archives/edgar/data/19617/000122520826008974/doc4.xml` | 200 | — | 7271 (전송 1000, gzip) | 756091cb41b9 | 47 | 2026-12-06T23:03:00.421125Z |
+| 29 | edgar-07 | data.sec.gov frames Assets/USD/CY2025Q4I | `/api/xbrl/frames/us-gaap/Assets/USD/CY2025Q4I.json` | 200 | — | 833589 (전송 183022, gzip) | 1fd4276d5dcd | 340 | 2026-12-07T02:31:57.151300Z |
+| 30 | edgar-08 | data.sec.gov frames StockholdersEquity/USD/CY2025Q4I | `/api/xbrl/frames/us-gaap/StockholdersEquity/USD/CY2025Q4I.json` | 200 | — | 779244 (전송 170670, gzip) | b9ce905d4cd7 | 337 | 2026-12-07T02:31:58.696001Z |
+| 31 | edgar-09 | data.sec.gov frames StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest/USD/CY2025Q4I | `/api/xbrl/frames/us-gaap/StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest/USD/CY2025Q4I.json` | 200 | — | 286572 (전송 64047, gzip) | 92be3f7a27f0 | 308 | 2026-12-07T02:32:00.236647Z |
+| 32 | edgar-10 | data.sec.gov frames AssetsCurrent/USD/CY2025Q4I | `/api/xbrl/frames/us-gaap/AssetsCurrent/USD/CY2025Q4I.json` | 200 | — | 651292 (전송 140965, gzip) | 4149a10cac42 | 322 | 2026-12-07T02:32:01.746451Z |
+| 33 | edgar-11 | data.sec.gov frames LiabilitiesCurrent/USD/CY2025Q4I | `/api/xbrl/frames/us-gaap/LiabilitiesCurrent/USD/CY2025Q4I.json` | 200 | — | 649596 (전송 140313, gzip) | 780afc8802df | 437 | 2026-12-07T02:32:03.272392Z |
+| 34 | edgar-12 | data.sec.gov frames InventoryNet/USD/CY2025Q4I | `/api/xbrl/frames/us-gaap/InventoryNet/USD/CY2025Q4I.json` | 200 | — | 328383 (전송 71524, gzip) | cb05c965cbbd | 526 | 2026-12-07T02:32:04.913153Z |
+| 35 | edgar-13 | data.sec.gov frames CommonStockDividendsPerShareDeclared/USD-per-shares/CY2025 | `/api/xbrl/frames/us-gaap/CommonStockDividendsPerShareDeclared/USD-per-shares/CY2025.json` | 200 | — | 176050 (전송 33404, gzip) | 1c8330e6d37a | 502 | 2026-12-07T02:32:06.641094Z |
+| 36 | edgar-14 | data.sec.gov frames CommonStockDividendsPerShareCashPaid/USD-per-shares/CY2025 | `/api/xbrl/frames/us-gaap/CommonStockDividendsPerShareCashPaid/USD-per-shares/CY2025.json` | 200 | — | 77249 (전송 15366, gzip) | 2035462cfddd | 554 | 2026-12-07T02:32:08.345035Z |
+| 37 | edgar-15 | data.sec.gov frames PaymentsOfDividends/USD/CY2025 | `/api/xbrl/frames/us-gaap/PaymentsOfDividends/USD/CY2025.json` | 200 | — | 134436 (전송 26875, gzip) | 5e931a00beb7 | 338 | 2026-12-07T02:32:10.100093Z |
 
 ## 2. 누계 · 상한 · 멈춤
 
-- opendart: 누계 18 / 상한 18 (호스트별: opendart.fss.or.kr 18) · 남은 상한 0
+- opendart: 누계 22 / 상한 23 (호스트별: opendart.fss.or.kr 22) · 남은 상한 1
 - edgar: 누계 15 / 상한 15 (호스트별: data.sec.gov 12, www.sec.gov 3) · 남은 상한 0
 - 멈춤(그룹별): 없음
 - 못 받은 것: 없음
@@ -128,6 +133,22 @@ EDGAR 6 = 표본 6회(edgar-01~06). +9 = 사람 승인 2026-12-07 여섯째 답 
   - `Cache-Control: no-store`
   - `Expires: Thu, 01 Jan 1970 00:00:00 GMT`
 - dart-17 헤더 이름 전체(8): Cache-Control, Cache-Control, Connection, Set-Cookie, Pragma, Expires, Date, Content-Type
+  - `Cache-Control: no-cache`
+  - `Cache-Control: no-store`
+  - `Expires: Thu, 01 Jan 1970 00:00:00 GMT`
+- dart-18 헤더 이름 전체(8): Cache-Control, Cache-Control, Connection, Set-Cookie, Pragma, Expires, Date, Content-Type
+  - `Cache-Control: no-cache`
+  - `Cache-Control: no-store`
+  - `Expires: Thu, 01 Jan 1970 00:00:00 GMT`
+- dart-19 헤더 이름 전체(8): Cache-Control, Cache-Control, Connection, Set-Cookie, Pragma, Expires, Date, Content-Type
+  - `Cache-Control: no-cache`
+  - `Cache-Control: no-store`
+  - `Expires: Thu, 01 Jan 1970 00:00:00 GMT`
+- dart-20 헤더 이름 전체(8): Cache-Control, Cache-Control, Connection, Set-Cookie, Pragma, Expires, Date, Content-Type
+  - `Cache-Control: no-cache`
+  - `Cache-Control: no-store`
+  - `Expires: Thu, 01 Jan 1970 00:00:00 GMT`
+- dart-21 헤더 이름 전체(8): Cache-Control, Cache-Control, Connection, Set-Cookie, Pragma, Expires, Date, Content-Type
   - `Cache-Control: no-cache`
   - `Cache-Control: no-store`
   - `Expires: Thu, 01 Jan 1970 00:00:00 GMT`
@@ -232,6 +253,10 @@ EDGAR 6 = 표본 6회(edgar-01~06). +9 = 사람 승인 2026-12-07 여섯째 답 
 - dart-15: 원문 gz 421 바이트 → 원문 그대로(`.body.gz`)
 - dart-16: 원문 gz 1832 바이트 → 원문 그대로(`.body.gz`)
 - dart-17: 원문 gz 86 바이트 → 원문 그대로(`.body.gz`)
+- dart-18: 원문 gz 403 바이트 → 원문 그대로(`.body.gz`)
+- dart-19: 원문 gz 1677 바이트 → 원문 그대로(`.body.gz`)
+- dart-20: 원문 gz 329 바이트 → 원문 그대로(`.body.gz`)
+- dart-21: 원문 gz 340 바이트 → 원문 그대로(`.body.gz`)
 - edgar-01: 원문 gz 213714 바이트 → 원문 그대로(`.body.gz`)
 - edgar-02: 원문 gz 27564 바이트 → 원문 그대로(`.body.gz`)
 - edgar-03: 원문 gz 261063 바이트 → 원문 그대로(`.body.gz`)
@@ -258,7 +283,7 @@ EDGAR 6 = 표본 6회(edgar-01~06). +9 = 사람 승인 2026-12-07 여섯째 답 
 - `<list>` 자식 태그: corp_code, corp_name, corp_eng_name, stock_code, modify_date
 - stock_code 005930 행 1개: {"corp_code": "00126380", "corp_name": "삼성전자", "corp_eng_name": "SAMSUNG ELECTRONICS CO,.LTD", "stock_code": "005930", "modify_date": "20251201"}
 - stock_code 105560 행 1개: {"corp_code": "00688996", "corp_name": "KB금융", "corp_eng_name": "KB Financial Group Inc.", "stock_code": "105560", "modify_date": "20261123"}
-- 이후 요청에 쓴 corp_code: {"066970": "00398701", "005930": "00126380", "009410": "00153861", "105560": "00688996"}
+- 이후 요청에 쓴 corp_code: {"003560": "00154426", "003620": "00138242", "066970": "00398701", "005930": "00126380", "009410": "00153861", "145210": "00453488", "105560": "00688996"}
 
 ### dart-02 company.json(KB금융)
 
@@ -1143,3 +1168,53 @@ EDGAR 6 = 표본 6회(edgar-01~06). +9 = 사람 승인 2026-12-07 여섯째 답 
 - status/message: 013 / 조회된 데이타가 없습니다.
 - 데이터 없음(status 013 — 오류 아님, 다른 대상으로 다시 부르지 않음)
 
+
+## 11. 감사의견 비적정 표기 표본(accnutAdtorNmNdAdtOpinion, design D10 73)
+
+### dart-18 KG모빌리티(옛 쌍용자동차) 003620 2020 사업보고서(11011) — 기대 의견거절
+
+- 최상위 키: status, message, list
+- status/message: 000 / 정상
+- list 길이: 3
+- 항목 필드(등장 순서 합집합): rcept_no, corp_cls, corp_code, corp_name, bsns_year, adtor, adt_opinion, adt_reprt_spcmnt_matter, emphs_matter, core_adt_matter, stlm_dt
+  - {"rcept_no": "20210323000883", "bsns_year": "제59기(당기)", "adtor": "삼정회계법인", "adt_opinion": "의견거절", "adt_reprt_spcmnt_matter": "-", "emphs_matter": "계속기업가정의 불확실성주석34참조", "core_adt_matter": "계속기업가정\n유무형자산의 손상평가", "stlm_dt": "2020-12-31"}
+  - {"rcept_no": "20210323000883", "bsns_year": "제58기(전기)", "adtor": "삼정회계법인", "adt_opinion": "적정", "adt_reprt_spcmnt_matter": "-", "emphs_matter": "계속기업가정의 불확실성\n주석35참조", "core_adt_matter": "계속기업가정 수익인식유무형자산 손상평가", "stlm_dt": "2020-12-31"}
+  - {"rcept_no": "20210323000883", "bsns_year": "제57기(전전기)", "adtor": "삼정회계법인", "adt_opinion": "적정", "adt_reprt_spcmnt_matter": "-", "emphs_matter": "해당사항없음", "core_adt_matter": "계속기업가정 수익인식유무형자산 손상평가", "stlm_dt": "2020-12-31"}
+
+### dart-19 아이에이치큐 003560 2023 사업보고서(11011) — 기대 의견거절
+
+- 최상위 키: status, message, list
+- status/message: 000 / 정상
+- list 길이: 3
+- 항목 필드(등장 순서 합집합): rcept_no, corp_cls, corp_code, corp_name, bsns_year, adtor, adt_opinion, adt_reprt_spcmnt_matter, emphs_matter, stlm_dt, core_adt_matter
+  - {"rcept_no": "20240313001724", "bsns_year": "제62기 (당기)", "adtor": "신한회계법인", "adt_opinion": "(별도)의견거절\n\n우리는 주식회사 아이에이치큐(이하 \"회사\")의 재무제표에 대한 감사계약을 체결하였습니다. 해당 재무제표는 2023년 12월 31일 현재의 재무상태표, 동일로 종료되는  보고기간의 포괄손익계산서, 자본변동표, 현금흐름표 그리고 중요한 회계정책 정보를 포함한 재무제표의 주석으로 구성되어 있습니다.\n\n우리는 별첨된 회사의 재무제표에 대하여 의견을 표명하지 않습니다.  우리는 이 감사보고서의 의견거절근거 단락에서 기술된 사항의 유의성 때문에 재무제표에 대한 감사의견의 근거를 제공하는 충분하고 적합한 감사증거를 입수할 수 없었습니다.\n\n우리는 또한 회사의 내부회계관리제도에 대한 감사계약을 체결하였으며, 2024년 3월 13일자 감사보고서에서 우리는 감사의견의 근거를 제공하는데 충분하고 적합한 감사증거를 입수할 수 없었습니다. 따라서 회사의 내부회계관리제도 효과성에 대한의견을 표명하지 않았습니다.\n\n(연결)의견거절\n\n우리는 주식회사 아이에이치큐와 그 종속기업(이하 \"연결회사\")의 연결재무제표에 대한 감사계약을 체결하였습니다. 해당 연결재무제표는 2023년 12월 31일 현재의 연결재무상태표, 동일로 종료되는 보고기간의 연결포괄손익계산서, 연결자본변동표, 연결현금흐름표 그리고 중요한 회계정책 정보를 포함한 연결재무제표의 주석으로 구성되어 있습니다.\n\n우리는 별첨된 연결회사의 연결재무제표에 대하여 의견을 표명하지 않습니다.  우리는 이 감사보고서의 의견거절근거 단락에서 기술된 사항의 유의성 때문에 연결재무제표에 대한 감사의견의 근거를 제공하는 충분하고 적합한 감사증거를 입수할 수 없었습니다.", "adt_reprt_spcmnt_matter": "-", "emphs_matter": "(별\n도)\n계속기업 관련 중요한 불확실성\n\n재무제표에 대한 주석44에 주의를 기울여야 할 필요가 있습니다. 2023년 12월 31일로 종료되는 보고기간에 영업손실 10,838백만원이 발생하였고, 보고기간말 현재로 유동부채가 유동자산을 9,520백만원 초과하고 있습니다. 주석44에서 기술된 바와 같이, 이러한 사건이나 상황은 계속기업으로서의 존속능력에 유의적 의문을 제기할 만한 중요한 불확실성이 존재함을 나타냅니다. 우리의 의견은 이 사항으로부터 영향을 받지 아니합니다.\n\n(연결)\n계속기업 관련 중요한 불확실성\n\n연결재무제표에 대한 주석44에 주의를 기울여야 할 필요가 있습니다. 2023년 12월 31일로 종료되는 보고기간에 영업손실 17,444백만원이 발생하였고, 보고기간말 현재로 유동부채가 유동자산을 15,321백만원 초과하고 있습니다. 주석44에서 기술된 바와 같이, 이러한 사건이나 상황은 계속기업으로서의 존속능력에 유의적 의문을 제기할 만한 중요한 불확실성이 존재함을 나타냅니다. 우리의 의견은 이 사항으로부터 영향을 받지 아니합니다.", "stlm_dt": "2023-12-31"}
+  - {"rcept_no": "20240313001724", "bsns_year": "제61기(전기)", "adtor": "삼일회계법인", "adt_opinion": "(별도)의견거절 주요 감사절차의 제약 등 우리는 2022년 12월 31일로 종료하는 보고기간 동안 발생한 회사의 투자 및 자금거래와 관련하여 거래의 정당성, 취득금액 및 손상차손 금액의 적정성 등에 대하여 충분하고 적합한 감사증거를 확보하지 못하였습니다. 이로 인하여 재무제표에 포함되었을 수도 있는 왜곡표시가 당기말 현재의 재무상태, 당기의 재무성과와 현금흐름에 미치는 영향을 결정할 수 없었습니다.      \n\n(연결)의견거절 주요 감사절차의 제약 등 우리는2022년 12월 31일로 종료하는 보고기간 동안 발생한 연결회사의 투자 및 자금거래와 관련하여 거래의 정당성, 취득금액 및 손상차손 금액의 적정성 등에 대하여 충분하고 적합한 감사증거를 확보하지 못하였습니다. 이로 인하여 연결재무제표에 포함되었을 수도 있는 왜곡표시가 당기말 현재의 재무상태, 당기의 재무성과와 현금흐름에 미치는 영향을 결정할 수 없었습니다.      ", "adt_reprt_spcmnt_matter": "-", "emphs_matter": "(별도)계속기업 관련 중요한 불확실성재무제표에 대한 주석 45에 주의를 기울여야 할 필요가 있습니다. 재무제표에 대한 주석45는 2022년 12월 31일로 종료되는 보고기간에 당기순손실 108,464백만원이 발생하였고, 재무제표일 현재로 기업의 유동부채가 유동자산보다 119,830백만원만큼 더 많음을 나타내고 있습니다. 주석 45에서 기술된 바와 같이, 이러한 사건이나 상황은 주석 45에서 설명하고 있는 다른 사항과 더불어 계속기업으로서의 존속능력에 유의적 의문을 제기할 만한 중요한   불확실성이 존재함을 나타냅니다. 우리의 의견은 이 사항으로부터 영향을 받지 아니합니다.                   (연결)계속기업 관련 중요한 불확실성연결재무제표에 대한 주석 48에 주의를 기울여야 할 필요가 있습니다. 연결재무제표에 대한 주석 48은 2022년 12월 31일로 종료되는 보고기간에 당기순손실 112,100백만원이 발생하였고, 재무제표일 현재로 기업의 유동부채가 유동자산보다 123,089백만원만큼 더 많음을 나타내고 있습니다. 주석 48에서 기술된 바와 같이, 이러한 사건이나 상황은 주석 48에서 설명하고 있는 다른 사항과 더불어 계속기업으로서의 존속능력에 유의적 의문을 제기할 만한 중요한 불확실성이 존재함을 나타냅니다. 우리의 의견은 이 사항으로부터 영향을 받지 아니합니다.     ", "core_adt_matter": "(별도)        의견거절로인한 해당사항 없음            \n\n(연결)      의견거절로인한 해당사항 없음 ", "stlm_dt": "2023-12-31"}
+  - {"rcept_no": "20240313001724", "bsns_year": "제60기(전전기)", "adtor": "삼일회계법인", "adt_opinion": "적정", "adt_reprt_spcmnt_matter": "-", "emphs_matter": "- 특수관계자와의 자금거래\n- 유의적인 보고기간 후 사건", "core_adt_matter": "미디어사업부분 현금창출단위의\n손상평가", "stlm_dt": "2023-12-31"}
+
+### dart-20 다이나믹디자인 145210 2024 사업보고서(11011) — 기대 한정
+
+- 최상위 키: status, message, list
+- status/message: 000 / 정상
+- list 길이: 6
+- 항목 필드(등장 순서 합집합): rcept_no, corp_cls, corp_code, corp_name, bsns_year, adtor, adt_opinion, adt_reprt_spcmnt_matter, core_adt_matter, stlm_dt
+  - {"rcept_no": "20250321001537", "bsns_year": "제26기\n(당기)", "adtor": "대주회계법인", "adt_opinion": "한정의견", "adt_reprt_spcmnt_matter": "-", "core_adt_matter": "몰드사업부 손상 평가", "stlm_dt": "2024-12-31"}
+  - {"rcept_no": "20250321001537", "bsns_year": "제26기\n(당기)", "adtor": "대주회계법인", "adt_opinion": "한정의견", "adt_reprt_spcmnt_matter": "-", "core_adt_matter": "몰드사업부 손상 평가", "stlm_dt": "2024-12-31"}
+  - {"rcept_no": "20250321001537", "bsns_year": "제25기\n(전기)", "adtor": "대주회계법인", "adt_opinion": "적정의견", "adt_reprt_spcmnt_matter": "-", "core_adt_matter": "몰드사업부 손상 평가", "stlm_dt": "2024-12-31"}
+  - {"rcept_no": "20250321001537", "bsns_year": "제25기\n(전기)", "adtor": "대주회계법인", "adt_opinion": "적정의견", "adt_reprt_spcmnt_matter": "-", "core_adt_matter": "몰드사업부 손상 평가", "stlm_dt": "2024-12-31"}
+  - {"rcept_no": "20250321001537", "bsns_year": "제24기\n(전전기)", "adtor": "대주회계법인", "adt_opinion": "적정의견", "adt_reprt_spcmnt_matter": "-", "core_adt_matter": "몰드사업부 손상 평가", "stlm_dt": "2024-12-31"}
+  - {"rcept_no": "20250321001537", "bsns_year": "제24기\n(전전기)", "adtor": "대주회계법인", "adt_opinion": "적정의견", "adt_reprt_spcmnt_matter": "-", "core_adt_matter": "몰드사업부 손상 평가", "stlm_dt": "2024-12-31"}
+
+### dart-21 다이나믹디자인 145210 2025 사업보고서(11011) — 기대 한정
+
+- 최상위 키: status, message, list
+- status/message: 000 / 정상
+- list 길이: 6
+- 항목 필드(등장 순서 합집합): rcept_no, corp_cls, corp_code, corp_name, bsns_year, adtor, adt_opinion, adt_reprt_spcmnt_matter, core_adt_matter, stlm_dt
+  - {"rcept_no": "20260323001749", "bsns_year": "제27기\n(당기)", "adtor": "삼일회계법인", "adt_opinion": "한정의견", "adt_reprt_spcmnt_matter": "-", "core_adt_matter": "몰드사업부 \n손상 평가", "stlm_dt": "2025-12-31"}
+  - {"rcept_no": "20260323001749", "bsns_year": "제27기\n(당기)", "adtor": "삼일회계법인", "adt_opinion": "한정의견", "adt_reprt_spcmnt_matter": "-", "core_adt_matter": "몰드사업부 \n손상 평가", "stlm_dt": "2025-12-31"}
+  - {"rcept_no": "20260323001749", "bsns_year": "제26기\n (전기)", "adtor": "대주회계법인", "adt_opinion": "한정의견", "adt_reprt_spcmnt_matter": "-", "core_adt_matter": "몰드사업부 \n손상 평가", "stlm_dt": "2025-12-31"}
+  - {"rcept_no": "20260323001749", "bsns_year": "제26기\n (전기)", "adtor": "대주회계법인", "adt_opinion": "한정의견", "adt_reprt_spcmnt_matter": "-", "core_adt_matter": "몰드사업부 \n손상 평가", "stlm_dt": "2025-12-31"}
+  - {"rcept_no": "20260323001749", "bsns_year": "제25기\n (전전기)", "adtor": "대주회계법인", "adt_opinion": "적정의견", "adt_reprt_spcmnt_matter": "-", "core_adt_matter": "몰드사업부 \n손상 평가", "stlm_dt": "2025-12-31"}
+  - {"rcept_no": "20260323001749", "bsns_year": "제25기\n (전전기)", "adtor": "대주회계법인", "adt_opinion": "적정의견", "adt_reprt_spcmnt_matter": "-", "core_adt_matter": "몰드사업부 \n손상 평가", "stlm_dt": "2025-12-31"}
+
+- 관측한 adt_opinion 원문 값(등장 순서, repr): '의견거절', '적정', '(별도)의견거절\n\n우리는 주식회사 아이에이치큐(이하 "회사")의 재무제표에 대한 감사계약을 체결하였습니다. 해당 재무제표는 2023년 12월 31일 현재의 재무상태표, 동일로 종료되는  보고기간의 포괄손익계산서, 자본변동표, 현금흐름표 그리고 중요한 회계정책 정보를 포함한 재무제표의 주석으로 구성되어 있습니다.\n\n우리는 별첨된 회사의 재무제표에 대하여 의견을 표명하지 않습니다.  우리는 이 감사보고서의 의견거절근거 단락에서 기술된 사항의 유의성 때문에 재무제표에 대한 감사의견의 근거를 제공하는 충분하고 적합한 감사증거를 입수할 수 없었습니다.\n\n우리는 또한 회사의 내부회계관리제도에 대한 감사계약을 체결하였으며, 2024년 3월 13일자 감사보고서에서 우리는 감사의견의 근거를 제공하는데 충분하고 적합한 감사증거를 입수할 수 없었습니다. 따라서 회사의 내부회계관리제도 효과성에 대한의견을 표명하지 않았습니다.\n\n(연결)의견거절\n\n우리는 주식회사 아이에이치큐와 그 종속기업(이하 "연결회사")의 연결재무제표에 대한 감사계약을 체결하였습니다. 해당 연결재무제표는 2023년 12월 31일 현재의 연결재무상태표, 동일로 종료되는 보고기간의 연결포괄손익계산서, 연결자본변동표, 연결현금흐름표 그리고 중요한 회계정책 정보를 포함한 연결재무제표의 주석으로 구성되어 있습니다.\n\n우리는 별첨된 연결회사의 연결재무제표에 대하여 의견을 표명하지 않습니다.  우리는 이 감사보고서의 의견거절근거 단락에서 기술된 사항의 유의성 때문에 연결재무제표에 대한 감사의견의 근거를 제공하는 충분하고 적합한 감사증거를 입수할 수 없었습니다.', '(별도)의견거절 주요 감사절차의 제약 등 우리는 2022년 12월 31일로 종료하는 보고기간 동안 발생한 회사의 투자 및 자금거래와 관련하여 거래의 정당성, 취득금액 및 손상차손 금액의 적정성 등에 대하여 충분하고 적합한 감사증거를 확보하지 못하였습니다. 이로 인하여 재무제표에 포함되었을 수도 있는 왜곡표시가 당기말 현재의 재무상태, 당기의 재무성과와 현금흐름에 미치는 영향을 결정할 수 없었습니다.      \n\n(연결)의견거절 주요 감사절차의 제약 등 우리는2022년 12월 31일로 종료하는 보고기간 동안 발생한 연결회사의 투자 및 자금거래와 관련하여 거래의 정당성, 취득금액 및 손상차손 금액의 적정성 등에 대하여 충분하고 적합한 감사증거를 확보하지 못하였습니다. 이로 인하여 연결재무제표에 포함되었을 수도 있는 왜곡표시가 당기말 현재의 재무상태, 당기의 재무성과와 현금흐름에 미치는 영향을 결정할 수 없었습니다.      ', '한정의견', '적정의견'

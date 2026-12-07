@@ -1,0 +1,60 @@
+{
+ "body_bytes": 7022,
+ "body_sha256": "48db69c54f611d80a208bb37a3804199933852344657c60737a76194428abd1c",
+ "content_encoding": null,
+ "dart_message": "정상",
+ "dart_status": "000",
+ "elapsed_ms": 54,
+ "endpoint": "accnutAdtorNmNdAdtOpinion.json",
+ "error_kind": null,
+ "group": "opendart",
+ "headers": [
+  [
+   "Cache-Control",
+   "no-cache"
+  ],
+  [
+   "Cache-Control",
+   "no-store"
+  ],
+  [
+   "Connection",
+   "close"
+  ],
+  [
+   "Set-Cookie",
+   "WMONID=<값 생략>"
+  ],
+  [
+   "Pragma",
+   "no-cache"
+  ],
+  [
+   "Expires",
+   "Thu, 01 Jan 1970 00:00:00 GMT"
+  ],
+  [
+   "Date",
+   "Mon, 07 Dec 2026 12:18:48 GMT"
+  ],
+  [
+   "Content-Type",
+   "application/json;charset=UTF-8"
+  ]
+ ],
+ "host": "opendart.fss.or.kr",
+ "http_status": 200,
+ "id": "dart-19",
+ "params": {
+  "bsns_year": "2023",
+  "corp_code": "00154426",
+  "reprt_code": "11011"
+ },
+ "path": "/api/accnutAdtorNmNdAdtOpinion.json",
+ "received_utc": "2026-12-07T12:18:48.622070Z",
+ "stored": {
+  "file": "dart-19.body.gz",
+  "form": "raw-gz"
+ },
+ "wire_bytes": 7022
+}
