@@ -1,0 +1,58 @@
+SOURCE sha256 1f9e9a94fdcaaba7ee73ad4c84e583ef35a09661b9fbbf8cf146ed6c967e63ae
+CONTROL (무변이) SURVIVED []
+A1 CAUGHT | 시장 전체 표 실패 갈래에서 US Form 4 기록을 안 남김 | assemble_lanea.go | 잡은 시험: TestAssembleLaneAUSTickers429DefersAll, TestRunUSSkippedDayIsBackfillPerStage
+A2 CAUGHT | 시장 전체 표 실패 갈래에서 후보에 표지를 안 옮김 | assemble_lanea.go | 잡은 시험: TestAssembleLaneA429DefersRemaining, TestAssembleLaneABackfillKR, TestAssembleLaneAUSTickers429DefersAll, TestRunKRFillsBackfillsSignalsCacheOnly, TestRunKRFillsBackfillsSignalsCacheOnly/no_cache, TestRunKRLateSignalsIsBackfill, TestRunUSSkippedDayIsBackfillPerStage
+A3 CAUGHT | 시장 전체 표 한도를 메우기 표지로(잘못된 라벨) | assemble_lanea.go | 잡은 시험: TestAssembleLaneA429DefersRemaining, TestAssembleLaneAUSTickers429DefersAll
+A5 CAUGHT | submissions 결측 종목의 실적 까닭을 비움 | assemble_lanea.go | 잡은 시험: TestAssembleLaneABackfillUS, TestAssembleLaneAUSEarningsAndForm4
+A6 CAUGHT | submissions 결측 종목의 Form 4 사유를 비움 | assemble_lanea.go | 잡은 시험: TestAssembleLaneABackfillUS, TestAssembleLaneAUSDeterministicVsTransient, TestAssembleLaneAUSEarningsAndForm4
+A7 CAUGHT | 실적 기록을 단계에 안 실음 | assemble_lanea.go | 잡은 시험: TestAssembleLaneAUSEarningsAndForm4, TestRunUSLaneAReachesGapRule
+A8 SURVIVED | 출처 순서를 Form 4 먼저로(바이트 불변 깨짐) | assemble_lanea.go | 잡은 시험: -
+A9 CAUGHT | 통째 결측 US 기록에 실적 까닭을 안 남김 | assemble_lanea.go | 잡은 시험: TestAssembleLaneAUSDeterministicVsTransient, TestAssembleLaneAUSTickers429DefersAll, TestRunUSSkippedDayIsBackfillPerStage
+A10 SURVIVED | 보유 판정을 후보 자리 대신 통과 자리 번호로(배관 — 가격 탈락 후보가 앞에 있을 때만 갈림) | assemble_lanea.go | 잡은 시험: -
+A11 CAUGHT | 후보 표지에서 refresh_deferred 갈래 삭제 | assemble_lanea.go | 잡은 시험: TestAssembleLaneA429DefersRemaining, TestAssembleLaneACacheHitsScoredAfterLimit, TestAssembleLaneADeterministicVsTransient, TestAssembleLaneADeterministicVsTransient/429_latch, TestAssembleLaneADeterministicVsTransient/call_cap, TestAssembleLaneADeterministicVsTransient/dart_020, TestAssembleLaneAHeldFirstOnLimit, TestAssembleLaneAPartialDocsDeferred, TestAssembleLaneAUSDeterministicVsTransient, TestAssembleLaneAUSTickers429DefersAll, TestLaneAGapPriority, TestRunKRLimitWritesDeferredStage
+A13 CAUGHT | 실적 구간에 미래 거래일을 안 넘김(배관) | assemble_lanea.go | 잡은 시험: TestAssembleLaneAUSEarningsAndForm4, TestAssembleLaneAUSForm4AfterJudgmentDocs, TestAssembleLaneAUSForm4FailureKeepsStage, TestAssembleLaneAUSForm4Failures, TestRunUSForm4OnOffIdentical, TestRunUSLaneAReachesGapRule, TestRunUSReportHeadHasEarningsReasonLine
+A18 CAUGHT | 시장 전체 표의 출처 기록을 버림 | assemble_lanea.go | 잡은 시험: TestAssembleLaneAKR, TestRunKRLaneAEndToEnd
+C1 CAUGHT | 앞으로 도는 단계 기업개황 30일 경계(<= → <) | disclosure_cache.go | 잡은 시험: TestDiscCompanyTTL
+C2 CAUGHT | 메우기: 단계 날짜 당일 수집 기업개황을 안 읽음 | disclosure_cache.go | 잡은 시험: TestAssembleLaneABackfillKR, TestDiscBackfillCompanyAsOf, TestRunKRFillsBackfillsSignalsCacheOnly, TestRunKRFillsBackfillsSignalsCacheOnly/cache
+C3 CAUGHT | 메우기: 기업개황 30일 하한 경계(>= → >) | disclosure_cache.go | 잡은 시험: TestDiscBackfillCompanyAsOf
+C5 CAUGHT | 캐시 전용 세션에 시장을 안 넘김(배관) | disclosure_cache.go | 잡은 시험: TestDiscCacheOnlySessionShape, TestRunKRFillsBackfillsSignalsCacheOnly, TestRunKRFillsBackfillsSignalsCacheOnly/cache, PANIC panic: time: missing Location in call to Time.In [recovered, repanicked]
+C6 CAUGHT | 생산 세션에 시장을 안 넘김(배관) | disclosure_cache.go | 잡은 시험: TestAssembleLaneABackfillKR, PANIC panic: time: missing Location in call to Time.In [recovered, repanicked]
+C7 CAUGHT | 상한 인자를 한도로 안 봄 | disclosure_cache.go | 잡은 시험: TestAssembleLaneACacheHitsScoredAfterLimit, TestAssembleLaneADeterministicVsTransient, TestAssembleLaneADeterministicVsTransient/call_cap, TestAssembleLaneAHeldFirstOnLimit, TestAssembleLaneAPartialDocsDeferred, TestAssembleLaneAUSDeterministicVsTransient, TestAssembleLaneAUSForm4AfterJudgmentDocs, TestDiscLimitAndAuthClauses, TestRunKRLimitWritesDeferredStage
+C8 CAUGHT | HTTP 429 를 한도로 안 봄 | disclosure_cache.go | 잡은 시험: TestAssembleLaneA429DefersRemaining, TestAssembleLaneADeterministicVsTransient, TestAssembleLaneADeterministicVsTransient/429_latch, TestAssembleLaneAUSForm4FailureKeepsStage, TestAssembleLaneAUSTickers429DefersAll, TestDiscLimitAndAuthClauses
+C9 CAUGHT | 020 걸쇠 뒤 요청을 한도로 안 봄(반쪽) | disclosure_cache.go | 잡은 시험: TestAssembleLaneADeterministicVsTransient, TestAssembleLaneADeterministicVsTransient/dart_020, TestDiscLimitAndAuthClauses
+C10 CAUGHT | 429 걸쇠 뒤 요청을 한도로 안 봄(반쪽) | disclosure_cache.go | 잡은 시험: TestAssembleLaneA429DefersRemaining, TestAssembleLaneADeterministicVsTransient, TestAssembleLaneADeterministicVsTransient/429_latch, TestDiscLimitAndAuthClauses
+C11 CAUGHT | 403 걸쇠 뒤 Form 4 요청을 인증으로 안 봄(반쪽) | disclosure_cache.go | 잡은 시험: TestDiscLimitAndAuthClauses
+C12 CAUGHT | Form 4 401 을 인증으로 안 봄(반쪽) | disclosure_cache.go | 잡은 시험: TestAssembleLaneAUSForm4FailureKeepsStage, TestDiscLimitAndAuthClauses
+C13 CAUGHT | 401 걸쇠 뒤 Form 4 요청을 인증으로 안 봄(반쪽) | disclosure_cache.go | 잡은 시험: TestDiscLimitAndAuthClauses
+C14 CAUGHT | Form 4 일시 실패 사유 라벨을 고정값으로 | disclosure_cache.go | 잡은 시험: TestAssembleLaneAUSForm4FailureKeepsStage, TestAssembleLaneAUSForm4Failures
+C15 CAUGHT | Form 4 인증 걸쇠 · 비 discError 도 기록만(단계 씀) | disclosure_cache.go | 잡은 시험: TestAssembleLaneAUSForm4FailureKeepsStage
+C16 CAUGHT | 메우기 원문 없음을 schema 사유로(응답 형식 오류로 둔갑) | disclosure_cache.go | 잡은 시험: TestAssembleLaneABackfillKR, TestAssembleLaneABackfillUS, TestDiscBackfillCompanyAsOf, TestDiscBackfillReadsOnlyStageDayOriginals, TestDiscCacheOnlyDirMissing, TestDiscCompanyFutureFetchedAtIsAbsent, TestRunKRFillsBackfillsSignalsCacheOnly, TestRunKRFillsBackfillsSignalsCacheOnly/no_cache, TestRunKRLateSignalsIsBackfill, TestRunUSSkippedDayIsBackfillPerStage
+C20 CAUGHT | 캐시 전용 세션 EDGAR 걸쇠만 삭제 | disclosure_cache.go | 잡은 시험: TestDiscCacheOnlySessionShape
+C21 CAUGHT | 캐시 전용 세션 OpenDART 걸쇠만 삭제 | disclosure_cache.go | 잡은 시험: TestDiscCacheOnlySessionShape
+R1 CAUGHT | 리포트 메우기 건수를 형식 오류 판정으로 셈 | report.go | 잡은 시험: TestReportDisclosureGapLines, TestRunKRLateSignalsIsBackfill
+R2 CAUGHT | 갱신 못 함 건수를 종목 수가 아니라 날 수로 | report.go | 잡은 시험: TestReportDisclosureGapLines
+R3 CAUGHT | 기록이 있어도 「기록 없음」으로 찍음 | report.go | 잡은 시험: TestReportDisclosureGapLines, TestRunKRLateSignalsIsBackfill, TestRunKRLimitWritesDeferredStage
+R4 CAUGHT | 갱신 못 함 줄에서 단계 날짜 삭제 | report.go | 잡은 시험: TestReportDisclosureGapLines, TestRunKRLimitWritesDeferredStage
+R5 CAUGHT | 갱신 못 함 종목을 메우기 판정으로 고름 | report.go | 잡은 시험: TestReportDisclosureGapLines, TestRunKRLimitWritesDeferredStage
+U1 CAUGHT | KR 체결 회차의 캐시가 상태 디렉터리 안이어도 받음 | run_cmd.go | 잡은 시험: TestRunKRFillsRejectsDisclosureArgs
+U2 CAUGHT | KR 체결 회차 실패 문구에 공시 시도 수를 붙임 | run_cmd.go | 잡은 시험: TestRunKRFillsOpensNoDisclosureSession
+U3 CAUGHT | KR 체결 회차 stdout 에 공시 시도 줄을 찍음 | run_cmd.go | 잡은 시험: TestRunKRFillsBackfillsSignalsCacheOnly, TestRunKRFillsBackfillsSignalsCacheOnly/cache, TestRunKRFillsBackfillsSignalsCacheOnly/no_cache, TestRunKRFillsOpensNoDisclosureSession
+S2 CAUGHT | stdout 갱신 못 함 종목을 메우기 판정으로 고름 | supply_official.go | 잡은 시험: TestRunKRLimitWritesDeferredStage
+S3 SURVIVED | stdout 갱신 못 함 줄에 첫 종목만 | supply_official.go | 잡은 시험: -
+S4x CAUGHT | 미래 거래일 달력 일시 실패 갈래만 삭제(인증 갈래는 둠) | supply_official.go | 잡은 시험: TestRunUSFutureCalendarFailureMakesNoEDGARCall, TestRunUSFutureCalendarFailureMakesNoEDGARCall/Service_Unavailable
+S5 CAUGHT | 공급자가 메우기 여부를 단계마다 안 정함 | supply_official.go | 잡은 시험: TestRunKRLateSignalsIsBackfill, TestRunUSSkippedDayIsBackfillPerStage, TestSupplierPassesHeldToDisclosureSession
+q1 SURVIVED | 앞 창이 경계 글자 · 앞 줄 마지막 글자를 포함 | opendart_audit.go | 잡은 시험: -
+q2 CAUGHT | 뒤 창이 경계 글자 · 다음 줄 첫 글자를 포함 | opendart_audit.go | 잡은 시험: TestDartAuditQualifiedNegationBoundaries, TestDartAuditQualifiedNegationBoundaries/합성_줄을_바꿔_쓴_「한정되지_않습니다」_→_비적정(보수_쪽)
+q3 CAUGHT | 줄 경계에서 홀로 선 CR 만 뺌 | opendart_audit.go | 잡은 시험: TestDartAuditNegationLineSeparators
+q4 SURVIVED | 기록 낱말 순서(한정 ↔ 의견거절) | opendart_audit.go | 잡은 시험: -
+q5 CAUGHT | 원문 문장을 걸린 낱말이 아니라 「한정」 으로 자름(배관) | opendart_audit.go | 잡은 시험: TestDartAuditNonCleanFixtureSentences, TestDartAuditOpinionSentence, TestDartAuditOpinionSentence/합성_긴_문장_뒤_낱말_→_낱말로_끝나는_200자, TestDartAuditOpinionSentence/합성_긴_문장_앞_낱말_→_앞_200자, TestDartAuditOpinionSentence/합성_전각_마침표로_자름, TestDartAuditOpinionSentence/합성_줄바꿈에_걸친_낱말, TestDartAuditQualifiedNegationBoundaries, TestDartAuditQualifiedNegationBoundaries/합성_부정_한정_+_의견거절_→_비적정_의견거절, TestDartAuditQualifiedNegationBoundaries/합성_부정문_처리는_부적정에_안_걸림, TestDartAuditQualifiedNegationBoundaries/합성_부정문_처리는_비적정에_안_걸림, TestDartAuditQualifiedNegationBoundaries/합성_부정문_처리는_의견거절에_안_걸림
+q6 CAUGHT | 원문 문장 끝에 경계 글자를 포함 | opendart_audit.go | 잡은 시험: TestDartAuditOpinionSentence, TestDartAuditOpinionSentence/합성_전각_마침표로_자름, TestDartAuditQualifiedNegationBoundaries, TestDartAuditQualifiedNegationBoundaries/합성_뒤_마침표_넘어_않_→_비적정, TestDartAuditQualifiedNegationBoundaries/합성_전각_마침표_「。」_뒤_않_→_비적정
+q7 CAUGHT | 뒤 창 부정을 안 봄 | opendart_audit.go | 잡은 시험: TestDartAuditParagraphForms, TestDartAuditParagraphForms/합성_문단형_적정, TestDartAuditParagraphForms/합성_문단형_적정(머리말_없이_본문에_적정), TestDartAuditQualifiedNegationBoundaries, TestDartAuditQualifiedNegationBoundaries/합성_뒤_10자째_않_→_제외_→_통과, TestDartAuditQualifiedNegationBoundaries/합성_뒤_10자째_없_→_제외, TestDartAuditQualifiedNegationBoundaries/합성_뒤_9~10자째_아니_→_제외, TestDartAuditQualifiedNegationBoundaries/합성_부정_한정_+_의견거절_→_비적정_의견거절, TestDartAuditQualifiedNegationBoundaries/합성_부정_한정_+_진짜_한정_→_비적정(진짜_쪽_문장), TestDartAuditQualifiedNegationBoundaries/합성_부정_한정뿐_·_적정_없음_→_확인_불가, TestDartAuditQualifiedNegationBoundaries/합성_아니_제외, TestDartAuditQualifiedNegationBoundaries/합성_않_제외, TestDartAuditQualifiedNegationBoundaries/합성_없_제외
+q8 CAUGHT | 앞 창 부정을 안 봄 | opendart_audit.go | 잡은 시험: TestDartAuditQualifiedNegationBoundaries, TestDartAuditQualifiedNegationBoundaries/합성_면제_제외, TestDartAuditQualifiedNegationBoundaries/합성_앞_10자째_않_→_제외_→_통과, TestDartAuditQualifiedNegationBoundaries/합성_앞_9~10자째_면제_→_제외
+q11 CAUGHT | 글 맨 끝의 낱말을 놓침 | opendart_audit.go | 잡은 시험: TestDartAuditNonCleanFixtureSentences, TestDartAuditNonCleanFixtures, TestDartAuditNonCleanFixtures/dart-18-audit-kgmobility-2020-11011.json, TestDartAuditOpinionSentence, TestDartAuditOpinionSentence/합성_긴_문장_뒤_낱말_→_낱말로_끝나는_200자, TestDartAuditQualifiedNegationBoundaries, TestDartAuditQualifiedNegationBoundaries/합성_부정_한정_+_의견거절_→_비적정_의견거절, TestDartAuditQualifiedNegationBoundaries/합성_앞_10~11자째_면제(창에_반만)_→_비적정, TestDartAuditQualifiedNegationBoundaries/합성_앞_11자째_않_→_비적정, TestDartAuditVerdictBoundaries, TestDartAuditVerdictBoundaries/합성_부적정, TestDartAuditVerdictBoundaries/합성_비적정, TestDartAuditVerdictBoundaries/합성_비적정이_모르는_표기보다_우선, TestDartAuditVerdictBoundaries/합성_의견_거절(띄어_씀), TestDartAuditVerdictBoundaries/합성_의견_거절(줄바꿈), TestDartAuditVerdictBoundaries/합성_의견거절, TestDartAuditVerdictBoundaries/합성_한정
+q15 CAUGHT | 「한정」 바로 앞 경계 글자를 못 봄 | opendart_audit.go | 잡은 시험: TestDartAuditQualifiedNegationBoundaries, TestDartAuditQualifiedNegationBoundaries/합성_CRLF_줄바꿈도_창을_자름, TestDartAuditQualifiedNegationBoundaries/합성_부정_한정_+_진짜_한정_→_비적정(진짜_쪽_문장), TestDartAuditQualifiedNegationBoundaries/합성_앞_문장_「없었습니다.」_가_「한정의견근거」_를_지우지_않음, TestDartAuditQualifiedNegationBoundaries/합성_전각_마침표_「．」_가_앞_문장_「없었습니다」_를_자름
+q16 CAUGHT | 「한정」 바로 뒤 경계 글자를 못 봄 | opendart_audit.go | 잡은 시험: TestDartAuditQualifiedNegationBoundaries, TestDartAuditQualifiedNegationBoundaries/합성_뒤_마침표_넘어_않_→_비적정, TestDartAuditQualifiedNegationBoundaries/합성_전각_마침표_「。」_뒤_않_→_비적정
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 1f9e9a94fdcaaba7ee73ad4c84e583ef35a09661b9fbbf8cf146ed6c967e63ae unchanged
+합계 CAUGHT 47 · SURVIVED 5
+rc=0 head_after=c6b768a87 status=0 copies=0
