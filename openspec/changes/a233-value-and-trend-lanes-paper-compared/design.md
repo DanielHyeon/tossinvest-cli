@@ -500,6 +500,19 @@
 52. (여섯째 답) GitHub Actions 는 **의도적으로 꺼 둔 상태**다(2026-12-07 아침 — 토스인베스트 7 · ArkOS 7 · pms-ic 5). 37 의 조건(「실제 도는 워크플로가 있을 때만」)에 따라
     이 change 의 종결(tasks 6.1)은 로컬 완료 게이트로 닫고 review 에 「CI 없음(의도된 상태)」을 적는다. 에이전트는 워크플로를 켜지 않는다.
 
+53. (2026-12-07 일곱째 답 — 원문 「1①, 2①, 3①입니다. 세 개 다 권장안 그대로 가되 조건을 몇 개 붙입니다」) **US 재무 매핑 확정**(42 의 사람 확정, 근거 표 `analysis/measurements/edgar-concept-frequency-2026-12-07.txt` 「회사 간 빈도」):
+    `total_equity` = `StockholdersEquity`, 없으면 `StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest`(둘 다 있으면 1순위) ·
+    `current_assets` = `AssetsCurrent` · `current_liabilities` = `LiabilitiesCurrent` · `inventory` = `InventoryNet` · `paid_in_capital` = 쓰지 않음(47).
+54. (일곱째 답 1①) 유동자산 · 유동부채가 둘 다 없는 US 회사: **SIC 6000~6999 면 「적용 불가(통과)」, 그 밖은 결측(보류).** 조건 원문:
+    「SIC가 아예 없는 회사는 결측으로 보류하세요(fail-closed). 그리고 N/A로 통과한 종목은 KR 금융업과 같은 방식으로 리포트 목록에 남기세요 — 필터를 못 건 종목이 이겼다는 사실이 보여야 합니다」.
+    SIC 는 EDGAR submissions 의 `sic` 에서 읽는다. SIC 가 없거나 읽을 수 없으면 결측. 「적용 불가」 통과는 KR 금융업과 **같은 자리**(D6 · D9 의 「적용 불가」 목록 — 종목 · 항목 · 업종)에 남는다.
+    한쪽만 있는 회사(1.3%)는 빠진 쪽이 결측이다(적용 불가가 아니다 — Manager 해석: 「둘 다 없음」만 물었다).
+55. (일곱째 답 2①) 재고: `Inventory` 로 시작하는 us-gaap 개념이 **하나도 없으면 0**, `InventoryNet` 없이 세부 개념만 있으면 결측. 조건 원문:
+    「접두 개념은 있는데 값이 빈 경우도 결측입니다(0으로 채우지 마세요)」 — `InventoryNet` 개념은 있는데 그 기말의 사실이 없으면 결측.
+56. (일곱째 답 3①) 주당 배당 값 2순위 = `CommonStockDividendsPerShareCashPaid`. 조건 원문: 「이건 선언이 아니라 지급 기준이라 값에 그 표시를 붙이고, 같은 회사에서 1·2순위가 둘 다 있으면 1순위를 씁니다」.
+    값 옆 근거 필드에 지급 기준임을 남기고(`reported` 와 다른 값) 리포트 문구로 이어진다. 둘 다 없으면 44 · 51 의 규칙 그대로(증거 있으면 결측, 3년 증거 없으면 0).
+57. (일곱째 답) 표본 상한은 EDGAR 15/15 · OpenDART 13/13 으로 남은 0 — 원문 「다음 실호출은 새로 승인받으세요」. 하네스의 상한을 올리는 변경은 새 사람 승인 뒤에만.
+
 대기:
 26. 차단 창과 US 10:30 KST 실행의 충돌: D1 의 창(평일 KST 08:30~15:40)이 시장 구분 없이 걸리면 24 의 10:30 KST US 실행이 거부된다.
     사람 결정 전에는 차단 창을 바꾸지 않는다. 선택지: 시장별 판정(KR 실행은 KST 창만, US 실행은 ET 창만) / US 는 07:00 유지.
