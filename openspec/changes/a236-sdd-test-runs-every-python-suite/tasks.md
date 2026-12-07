@@ -25,8 +25,9 @@
 - [x] 3.2 Manager 독립 검증(시험 재실행 · 변이 몇 개 재현 · `make sdd-test` 직접 실행).
   — 2026-12-08 04:19~04:21 KST, HEAD `62dc86069`. 실행기 시험 10 OK. `make sdd-test` rc 0 · 폴더 13 · 시험 869 · self-test OK · 91 s(`analysis/verify-manager.txt`, 수리 뒤 첫 전체 실행).
     독립 변이 7(`analysis/mutation/manager_mutate.py` · `manager-result.txt`): CAUGHT 4 · **SURVIVED 3**(M3 기본 저장소 경로 · M6 제외를 접두 → 포함 · M7 중복 제거) → 3.3. 처분은 `review.md` 「Manager 독립 검증」.
-- [ ] 3.3 Manager 검증 수리(구현자): 생존 변이 M3 · M6 · M7 을 시험으로 닫고 `manager_mutate.py` 재실행 7/7 CAUGHT 를 `manager-result.txt` 에. review O1(README 3곳의 「게이트가 이 폴더를 안 모음」 문구)을 고침.
+- [x] 3.3 Manager 검증 수리(구현자): 생존 변이 M3 · M6 · M7 을 시험으로 닫고 `manager_mutate.py` 재실행 7/7 CAUGHT 를 `manager-result.txt` 에. review O1(README 3곳의 「게이트가 이 폴더를 안 모음」 문구)을 고침.
   허용 파일: `tools/sdd/test_run_python_suites.py` · `tools/a151-…/README.md` · `tools/a152-…/README.md` · `tools/a153-…/README.md` · 이 change 의 `analysis/`. 실행기(`run_python_suites.py`)는 고치지 않음(고쳐야 하면 멈추고 보고).
+  — 시험 `746d48434`(M3 test_7 · M6 test_2 · M7 test_1) · 변이 재실행 `2b85c8722`(Manager 7/7 · 구현자 6/6 CAUGHT, HEAD `746d48434`) · README `8dae0ea4f` · `make sdd-test` rc 0 · 폴더 13 · 시험 869 · 86 s(`analysis/verify-after-3.3.txt`, HEAD `8dae0ea4f`). 실행기 diff 0.
 - [ ] 3.4 외부 리뷰 1회(2026-12-07 규칙 「archive · main 병합 전 1회 필수」): a235 5.0 과 같은 방식 — `codex exec -s read-only … </dev/null`, 입력은 `origin/main..HEAD` diff + change 문서.
   프롬프트 · 출력 전문을 `analysis/review/` 에, 발견별 처분을 `review.md` 에. 수리가 있으면 RED → GREEN.
 
