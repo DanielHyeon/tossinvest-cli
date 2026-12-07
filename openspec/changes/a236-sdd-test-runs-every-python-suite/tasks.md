@@ -15,7 +15,8 @@
   — `analysis/tdd/green.txt`: 9 ok, rc 0(Python 3.12.3).
 - [x] 2.3 `Makefile` `sdd-test` 를 design D3 대로 바꾸고 주석을 단다. `make sdd-test` 실제 실행 출력 전문을 `analysis/verify.txt` 에(폴더 13곳 머리 줄 · rc 0).
   — `analysis/verify.txt`: rc 0, `== ` 머리 줄 13, 시험 868개(폴더별 3~503), `self-test OK`, `go test ./tools/logic-map` ok, 경과 90 s.
-- [ ] 2.4 design D5 변이 5개를 사본에서 실행(무변이 대조군 GREEN 먼저)해 각각 CAUGHT 를 `analysis/mutation/` 에 기록.
+- [x] 2.4 design D5 변이 5개를 사본에서 실행(무변이 대조군 GREEN 먼저)해 각각 CAUGHT 를 `analysis/mutation/` 에 기록.
+  — `analysis/mutation/mutate.py`(HEAD `a22878570` 의 `git clone --shared` 사본) · `result.txt`: 대조군 rc 0, ①~⑤ 전부 CAUGHT(SURVIVED 0), 작업 트리 원본 sha256 불변.
 
 ## 3. 리뷰 · 검증
 
