@@ -1,0 +1,102 @@
+# a236 RED — 2026-12-08T02:37:52+09:00 — HEAD 8ea3b8cd0 — runner 빈 껍데기(collect→[] · main→0), Makefile 미변경
+# 명령: python3 -m unittest discover -s tools/sdd -p 'test_run_python_suites.py' -v
+test_1_runs_every_tracked_test_dir (test_run_python_suites.RunPythonSuitesTests.test_1_runs_every_tracked_test_dir) ... FAIL
+test_2_skips_openspec_harness_tests (test_run_python_suites.RunPythonSuitesTests.test_2_skips_openspec_harness_tests) ... FAIL
+test_3_failure_keeps_running_and_is_summarised (test_run_python_suites.RunPythonSuitesTests.test_3_failure_keeps_running_and_is_summarised) ... FAIL
+test_4_untracked_test_file_is_not_run (test_run_python_suites.RunPythonSuitesTests.test_4_untracked_test_file_is_not_run) ... FAIL
+test_5_dir_with_zero_tests_fails (test_run_python_suites.RunPythonSuitesTests.test_5_dir_with_zero_tests_fails) ... FAIL
+test_6_no_tracked_tests_is_check_zero (test_run_python_suites.RunPythonSuitesTests.test_6_no_tracked_tests_is_check_zero) ... FAIL
+test_6b_not_a_git_repo_fails (test_run_python_suites.RunPythonSuitesTests.test_6b_not_a_git_repo_fails) ... FAIL
+test_7_real_repo_candidates_cover_known_dirs (test_run_python_suites.RunPythonSuitesTests.test_7_real_repo_candidates_cover_known_dirs) ... FAIL
+test_8_makefile_sdd_test_uses_runner_not_hand_list (test_run_python_suites.RunPythonSuitesTests.test_8_makefile_sdd_test_uses_runner_not_hand_list) ... FAIL
+
+======================================================================
+FAIL: test_1_runs_every_tracked_test_dir (test_run_python_suites.RunPythonSuitesTests.test_1_runs_every_tracked_test_dir)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/daniel/tossos-work/a236/tools/sdd/test_run_python_suites.py", line 104, in test_1_runs_every_tracked_test_dir
+    self.assertIn("== a\n", done.stdout)
+AssertionError: '== a\n' not found in ''
+
+======================================================================
+FAIL: test_2_skips_openspec_harness_tests (test_run_python_suites.RunPythonSuitesTests.test_2_skips_openspec_harness_tests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/daniel/tossos-work/a236/tools/sdd/test_run_python_suites.py", line 112, in test_2_skips_openspec_harness_tests
+    self.assertIn("== a\n", done.stdout)
+AssertionError: '== a\n' not found in ''
+
+======================================================================
+FAIL: test_3_failure_keeps_running_and_is_summarised (test_run_python_suites.RunPythonSuitesTests.test_3_failure_keeps_running_and_is_summarised)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/daniel/tossos-work/a236/tools/sdd/test_run_python_suites.py", line 121, in test_3_failure_keeps_running_and_is_summarised
+    self.assertEqual(done.returncode, 1, done.stdout)
+AssertionError: 0 != 1 : 
+
+======================================================================
+FAIL: test_4_untracked_test_file_is_not_run (test_run_python_suites.RunPythonSuitesTests.test_4_untracked_test_file_is_not_run)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/daniel/tossos-work/a236/tools/sdd/test_run_python_suites.py", line 133, in test_4_untracked_test_file_is_not_run
+    self.assertIn("== a\n", done.stdout)
+AssertionError: '== a\n' not found in ''
+
+======================================================================
+FAIL: test_5_dir_with_zero_tests_fails (test_run_python_suites.RunPythonSuitesTests.test_5_dir_with_zero_tests_fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/daniel/tossos-work/a236/tools/sdd/test_run_python_suites.py", line 142, in test_5_dir_with_zero_tests_fails
+    self.assertIn("== e\n", done.stdout)
+AssertionError: '== e\n' not found in ''
+
+======================================================================
+FAIL: test_6_no_tracked_tests_is_check_zero (test_run_python_suites.RunPythonSuitesTests.test_6_no_tracked_tests_is_check_zero)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/daniel/tossos-work/a236/tools/sdd/test_run_python_suites.py", line 149, in test_6_no_tracked_tests_is_check_zero
+    self.assertEqual(done.returncode, 1, done.stdout)
+AssertionError: 0 != 1 : 
+
+======================================================================
+FAIL: test_6b_not_a_git_repo_fails (test_run_python_suites.RunPythonSuitesTests.test_6b_not_a_git_repo_fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/daniel/tossos-work/a236/tools/sdd/test_run_python_suites.py", line 156, in test_6b_not_a_git_repo_fails
+    self.assertEqual(done.returncode, 1, done.stdout)
+AssertionError: 0 != 1 : 
+
+======================================================================
+FAIL: test_7_real_repo_candidates_cover_known_dirs (test_run_python_suites.RunPythonSuitesTests.test_7_real_repo_candidates_cover_known_dirs)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/daniel/tossos-work/a236/tools/sdd/test_run_python_suites.py", line 162, in test_7_real_repo_candidates_cover_known_dirs
+    self.assertEqual(missing, set(), f"후보에서 빠진 폴더: {sorted(missing)}")
+AssertionError: Items in the first set but not the second:
+'scripts'
+'tools/a147-jev-mfi-offline'
+'tools/a153-evaluate-cost-aware-strategy-variants'
+'tools/sdd'
+'tools/sdd-history'
+'tools/deploy'
+'tools/a145-jev-offline-analysis'
+'auth-helper/tests'
+'tools/a128-jev-shadow-probe'
+'tools/pm'
+'tools/a151-compare-stop-policies-offline'
+'tools/logic-map'
+'tools/a152-qualify-volume-profile-evidence' : 후보에서 빠진 폴더: ['auth-helper/tests', 'scripts', 'tools/a128-jev-shadow-probe', 'tools/a145-jev-offline-analysis', 'tools/a147-jev-mfi-offline', 'tools/a151-compare-stop-policies-offline', 'tools/a152-qualify-volume-profile-evidence', 'tools/a153-evaluate-cost-aware-strategy-variants', 'tools/deploy', 'tools/logic-map', 'tools/pm', 'tools/sdd', 'tools/sdd-history']
+
+======================================================================
+FAIL: test_8_makefile_sdd_test_uses_runner_not_hand_list (test_run_python_suites.RunPythonSuitesTests.test_8_makefile_sdd_test_uses_runner_not_hand_list)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/daniel/tossos-work/a236/tools/sdd/test_run_python_suites.py", line 167, in test_8_makefile_sdd_test_uses_runner_not_hand_list
+    self.assertIn("python3 tools/sdd/run_python_suites.py", body)
+AssertionError: 'python3 tools/sdd/run_python_suites.py' not found in ["python3 -m unittest discover -s scripts -p 'test_*.py'", "python3 -m unittest discover -s tools/logic-map -p 'test_*.py'", "python3 -m unittest discover -s tools/sdd -p 'test_*.py'", "python3 -m unittest discover -s tools/sdd-history -p 'test_*.py'", "python3 -m unittest discover -s tools/pm -p 'test_*.py'", "python3 -m unittest discover -s tools/deploy -p 'test_*.py'", 'go test ./tools/logic-map']
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.248s
+
+FAILED (failures=9)
+# rc=1

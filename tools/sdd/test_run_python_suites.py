@@ -1,0 +1,174 @@
+"""`tools/sdd/run_python_suites.py` 시험(a236 design D5).
+
+손 목록이 새 시험 폴더를 조용히 빠뜨린 것이 이 실행기의 이유임. 그래서 시험은 「무엇을 도는가」
+(추적 · openspec 제외)와 「실패가 실패로 보이는가」(계속 돌기 · rc 5 · 검사 0)를 함께 잼.
+
+임시 저장소는 매번 새 mkdtemp 아래에 만들고, `git -C <절대경로>` 만 쓰며, `git add` 전에
+toplevel 이 그 임시 폴더인지 단언함 — 리뷰 픽스처가 실제 저장소에 떨어진 사고(2026-09-25) 방지.
+"""
+
+from __future__ import annotations
+
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+import run_python_suites
+from test_ci_runs_portable_sdd_checks import recipe
+
+ROOT = Path(__file__).resolve().parents[2]
+RUNNER = Path(__file__).resolve().parent / "run_python_suites.py"
+
+PASS = "import unittest\n\n\nclass T(unittest.TestCase):\n    def test_ok(self):\n        pass\n"
+FAIL = (
+    "import unittest\n\n\nclass T(unittest.TestCase):\n"
+    "    def test_boom(self):\n        self.fail('boom')\n"
+)
+EMPTY = "import unittest\n"
+
+# 2026-12-08 실측한 13곳 — 특히 손 목록 밖이던 a128 · auth-helper 가 빠지면 안 됨
+EXPECTED_DIRS = {
+    "auth-helper/tests",
+    "scripts",
+    "tools/a128-jev-shadow-probe",
+    "tools/a145-jev-offline-analysis",
+    "tools/a147-jev-mfi-offline",
+    "tools/a151-compare-stop-policies-offline",
+    "tools/a152-qualify-volume-profile-evidence",
+    "tools/a153-evaluate-cost-aware-strategy-variants",
+    "tools/deploy",
+    "tools/logic-map",
+    "tools/pm",
+    "tools/sdd",
+    "tools/sdd-history",
+}
+
+PREREG_LINE = (
+    "python3 -I -B openspec/changes/a128-jev-shadow-judgment-probe/analysis/"
+    "prereg_eval.py --self-test"
+)
+
+
+class TempRepo:
+    """mkdtemp 아래 격리된 git 저장소. 시스템 · 전역 git 설정과 상위 저장소를 차단함."""
+
+    def __init__(self, test: unittest.TestCase, init: bool = True) -> None:
+        self.base = Path(tempfile.mkdtemp(prefix="a236-")).resolve()
+        test.addCleanup(shutil.rmtree, self.base, ignore_errors=True)
+        self.path = self.base / "repo"
+        self.path.mkdir()
+        self.env = {
+            **os.environ,
+            "GIT_CONFIG_NOSYSTEM": "1",
+            "GIT_CONFIG_GLOBAL": os.devnull,
+            # 상위 폴더의 stray .git(/tmp/.git 사고)을 저장소로 잡지 않게 함
+            "GIT_CEILING_DIRECTORIES": str(self.base),
+        }
+        if init:
+            self.git("init", "-q")
+            top = self.git("rev-parse", "--show-toplevel").stdout.strip()
+            test.assertEqual(Path(top).resolve(), self.path, "임시 저장소 toplevel 불일치")
+
+    def git(self, *args: str) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            ["git", "-C", str(self.path), *args],
+            env=self.env, capture_output=True, text=True, check=True,
+        )
+
+    def write(self, rel: str, body: str, track: bool = True) -> None:
+        target = self.path / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(body, encoding="utf-8")
+        if track:
+            self.git("add", "--", rel)
+
+    def run(self) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            [sys.executable, str(RUNNER), str(self.path)],
+            cwd=self.base, env=self.env, stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT, text=True, timeout=300,
+        )
+
+
+class RunPythonSuitesTests(unittest.TestCase):
+    def test_1_runs_every_tracked_test_dir(self) -> None:
+        repo = TempRepo(self)
+        repo.write("a/test_a.py", PASS)
+        repo.write("b/c/test_c.py", PASS)
+        done = repo.run()
+        self.assertEqual(done.returncode, 0, done.stdout)
+        self.assertIn("== a\n", done.stdout)
+        self.assertIn("== b/c\n", done.stdout)
+
+    def test_2_skips_openspec_harness_tests(self) -> None:
+        repo = TempRepo(self)
+        repo.write("a/test_a.py", PASS)
+        repo.write("openspec/changes/x/analysis/test_a.py", FAIL)
+        done = repo.run()
+        self.assertIn("== a\n", done.stdout)
+        self.assertNotIn("== openspec", done.stdout)
+        self.assertEqual(done.returncode, 0, done.stdout)
+
+    def test_3_failure_keeps_running_and_is_summarised(self) -> None:
+        repo = TempRepo(self)
+        repo.write("bad/test_bad.py", FAIL)  # 정렬상 먼저 — 첫 실패에서 멈추면 good 이 안 돎
+        repo.write("good/test_good.py", PASS)
+        done = repo.run()
+        self.assertEqual(done.returncode, 1, done.stdout)
+        self.assertIn("== bad\n", done.stdout)
+        self.assertIn("== good\n", done.stdout)
+        tail = done.stdout.split("== good\n", 1)[1]
+        self.assertIn("실패", tail)
+        self.assertIn("bad", tail)
+
+    def test_4_untracked_test_file_is_not_run(self) -> None:
+        repo = TempRepo(self)
+        repo.write("a/test_a.py", PASS)
+        repo.write("u/test_u.py", FAIL, track=False)
+        done = repo.run()
+        self.assertIn("== a\n", done.stdout)
+        self.assertNotIn("== u", done.stdout)
+        self.assertEqual(done.returncode, 0, done.stdout)
+
+    def test_5_dir_with_zero_tests_fails(self) -> None:
+        repo = TempRepo(self)
+        repo.write("a/test_a.py", PASS)
+        repo.write("e/test_empty.py", EMPTY)
+        done = repo.run()
+        self.assertIn("== e\n", done.stdout)
+        self.assertEqual(done.returncode, 1, done.stdout)
+
+    def test_6_no_tracked_tests_is_check_zero(self) -> None:
+        repo = TempRepo(self)
+        repo.write("u/test_u.py", PASS, track=False)
+        done = repo.run()
+        self.assertEqual(done.returncode, 1, done.stdout)
+        self.assertIn("검사 0", done.stdout)
+
+    def test_6b_not_a_git_repo_fails(self) -> None:
+        repo = TempRepo(self, init=False)
+        repo.write("a/test_a.py", PASS, track=False)
+        done = repo.run()
+        self.assertEqual(done.returncode, 1, done.stdout)
+        self.assertNotIn("== a", done.stdout)
+
+    def test_7_real_repo_candidates_cover_known_dirs(self) -> None:
+        found = run_python_suites.collect(ROOT)
+        missing = EXPECTED_DIRS - set(found)
+        self.assertEqual(missing, set(), f"후보에서 빠진 폴더: {sorted(missing)}")
+        self.assertEqual([d for d in found if d.startswith("openspec/")], [])
+
+    def test_8_makefile_sdd_test_uses_runner_not_hand_list(self) -> None:
+        _, body = recipe("sdd-test", (ROOT / "Makefile").read_text(encoding="utf-8"))
+        self.assertIn("python3 tools/sdd/run_python_suites.py", body)
+        self.assertIn(PREREG_LINE, body)
+        self.assertIn("go test ./tools/logic-map", body)
+        self.assertEqual([line for line in body if "unittest discover -s" in line], [])
+
+
+if __name__ == "__main__":
+    unittest.main()
