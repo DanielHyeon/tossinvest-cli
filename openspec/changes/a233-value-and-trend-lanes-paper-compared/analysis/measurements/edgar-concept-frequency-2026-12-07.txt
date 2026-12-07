@@ -65,3 +65,41 @@ us-gaap concepts=512 | 10-K 접수=18 · 10-Q 접수=52 | 접수일 2009-07-22~2
   후보 9개(StockholdersEquity · …IncludingPortion… · AssetsCurrent · LiabilitiesCurrent · InventoryNet · CommonStocksIncludingAdditionalPaidInCapital ·
   CommonStockValue · AdditionalPaidInCapital · CommonStockDividendsPerShareDeclared) → **9회**. 실호출이라 사람 승인이 필요하다(앞의 EDGAR 6회는 다 썼다).
 - 금융업(JPM 등)의 companyfacts 모양, 비지배지분이 있는 회사, 10-K/A 정정, IFRS 로 보고하는 외국 기업(`ifrs-full` 네임스페이스 — us-gaap 가 없다).
+
+# 회사 간 빈도 — EDGAR frames 9회(사람 승인 D10-48, 2026-12-07 11:31:56~11:32:14 KST 실측)
+
+출처: `disclosure-samples-2026-12-07.txt` §8(원문 `disclosure-samples/edgar-07~15.body.gz`, 요약 sha256 앞 16자 122ff94d9f2ba7bc). 아래 수는 그 절에서 옮긴 것이다 — 새로 계산한 값 없음.
+기간: 시점 개념은 `CY2025Q4I`(2025 년 말에 가장 가까운 기말 사실 하나씩), 연간 개념은 `CY2025`. 회계연도가 달력과 많이 어긋난 회사는 이 틀에 안 들어올 수 있다(안 쟀다).
+분모 = 그 시점에 `Assets` 를 낸 회사 **6,245 곳**.
+
+| 필드 | 개념 | 분모 대비 | 겹침 · 빠짐 |
+|---|---|---|---|
+| 자본총계 | `StockholdersEquity` | 5,817 / 6,245 (93.1%) | 이것만 3,918(62.7%) · 비지배 포함 개념만 249(4.0%) · 둘 다 1,899(30.4%) · 둘 다 없음 179(2.9%) |
+| 자본총계(비지배 포함) | `StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest` | 2,148 / 6,245 (34.4%) | 위와 같음 |
+| 유동자산 | `AssetsCurrent` | 4,931 / 6,245 (79.0%) | 유동자산 · 유동부채 둘 다 4,882(78.2%) · 한쪽만 84(1.3%) · **둘 다 없음 1,279(20.5%)** |
+| 유동부채 | `LiabilitiesCurrent` | 4,917 / 6,245 (78.7%) | 위와 같음 |
+| 재고 | `InventoryNet` | 2,510 / 6,245 (40.2%) | `AssetsCurrent` 를 낸 4,941 곳 중 2,479(50.2%) — **절반은 재고 개념이 없다** |
+| 주당 배당(선언) | `CommonStockDividendsPerShareDeclared` | 1,170 / 6,245 (18.7%) | 값 0 인 회사 74 |
+| 주당 배당(지급) | `CommonStockDividendsPerShareCashPaid` | 518 / 6,245 (8.3%) | |
+| 배당 지급액 | `PaymentsOfDividends` | 858 / 6,245 (13.7%) | 값 > 0 인 회사 826 |
+
+배당을 지급한 회사(`PaymentsOfDividends` > 0) 826 곳 가운데: `…Declared` 있음 392(47.5%) · `…CashPaid` 만 있음 127(15.4%) · **주당 배당 개념 둘 다 없음 307(37.2%)**.
+→ `…Declared` 하나만 보고 「없으면 0(무배당)」으로 찍던 처음 규칙은 배당 지급 회사의 52.5%(434 곳)를 무배당으로 찍었을 것이다. 배당 증거 개념 목록(D10-51)으로 바꾼 뒤에는 그 회사들이 결측이 된다.
+`StockholdersEquity` 값이 0 이하인 회사: 1,175 곳(분모 안 1,148 — 분모의 18.4%). D10-47(US 자본잠식 = 자본총계 ≤ 0)에 걸리는 규모다. 어떤 회사들인지(껍데기 회사 · SPAC 등)는 안 쟀다.
+
+## 사람 기준(「값이 실제로 채워진 빈도. 빈도 높은 개념 채택, 겹치면 우선순위」)으로 나오는 매핑 — 확정 전
+
+| 필드 | 1순위 | 2순위 | 겹칠 때 |
+|---|---|---|---|
+| total_equity | `StockholdersEquity`(93.1%) | `StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest`(1순위가 없는 4.0% 를 채움) | 둘 다 있으면(30.4%) 1순위. 주의: KR `ifrs-full_Equity` 는 비지배지분 **포함**이고 US 1순위는 **제외**다 — ROE 분자가 지배주주 순이익이라 1순위가 분모로 맞지만, 부채비율 분모는 KR 보다 작아진다(US 가 더 엄격한 쪽) |
+| current_assets | `AssetsCurrent`(79.0%) | 없음 | — |
+| current_liabilities | `LiabilitiesCurrent`(78.7%) | 없음 | — |
+| inventory | `InventoryNet`(40.2%) | 없음 | — |
+| paid_in_capital | 쓰지 않음(D10-47) | | |
+
+## 빈도만으로는 정해지지 않는 것(사람 결정 대기)
+
+1. 유동자산 · 유동부채가 **둘 다 없는** 회사(20.5%): KR 은 금융업을 업종 코드로 「적용 불가(통과)」로 둔다(D10-21). US 는 frames 에 업종이 없다 — submissions 의 `sic` 로 금융업(6000~6999)이면 「적용 불가」, 아니면 결측(보류)으로 할지.
+2. 재고 개념이 **없는** 회사(유동자산을 낸 회사의 49.8%): 「재고 없음 = 0」으로 볼지 결측으로 볼지. 0 으로 보면 당좌비율이 유동비율과 같아진다 — 재고를 `InventoryNet` 이 아닌 세부 개념으로만 낸 회사에서는 필터가 느슨해진다.
+3. 주당 배당 값의 2순위로 `…CashPaid` 를 쓸지: 배당 지급 회사의 15.4% 를 더 채운다. 안 쓰면 그 회사들은 결측이다. 둘 다 없는 37.2% 는 어느 쪽이든 결측이다.
+
