@@ -100,18 +100,22 @@ class RunPythonSuitesTests(unittest.TestCase):
     def test_1_runs_every_tracked_test_dir(self) -> None:
         repo = TempRepo(self)
         repo.write("a/test_a.py", PASS)
+        repo.write("a/test_a2.py", PASS)  # 같은 폴더의 파일 둘 — 폴더는 한 번만 돌아야 함
         repo.write("b/c/test_c.py", PASS)
         done = repo.run()
         self.assertEqual(done.returncode, 0, done.stdout)
-        self.assertIn("== a\n", done.stdout)
+        self.assertEqual(done.stdout.count("== a\n"), 1, done.stdout)
         self.assertIn("== b/c\n", done.stdout)
 
     def test_2_skips_openspec_harness_tests(self) -> None:
         repo = TempRepo(self)
         repo.write("a/test_a.py", PASS)
         repo.write("openspec/changes/x/analysis/test_a.py", FAIL)
+        # 제외는 저장소 루트의 openspec/ 만 — 경로 중간에 openspec/ 가 든 폴더는 돌아야 함
+        repo.write("tools/openspec/test_t.py", PASS)
         done = repo.run()
         self.assertIn("== a\n", done.stdout)
+        self.assertIn("== tools/openspec\n", done.stdout)
         self.assertNotIn("== openspec", done.stdout)
         self.assertEqual(done.returncode, 0, done.stdout)
 
@@ -162,7 +166,8 @@ class RunPythonSuitesTests(unittest.TestCase):
         self.assertNotIn("검사 0", done.stdout)
 
     def test_7_real_repo_candidates_cover_known_dirs(self) -> None:
-        found = run_python_suites.collect(ROOT)
+        # 실행기 자신의 기본 경로(인자 없는 `make sdd-test` 가 타는 것)를 씀 — 시험 쪽 ROOT 를 넘기면 그 경로를 안 지남
+        found = run_python_suites.collect(run_python_suites.ROOT)
         missing = EXPECTED_DIRS - set(found)
         self.assertEqual(missing, set(), f"후보에서 빠진 폴더: {sorted(missing)}")
         self.assertEqual([d for d in found if d.startswith("openspec/")], [])
