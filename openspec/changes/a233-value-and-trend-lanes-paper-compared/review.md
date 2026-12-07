@@ -539,6 +539,48 @@ Manager 사본 변이(`0f1da9a21`, 패키지 시험 ok · vet rc 0, 무변이 �
 - `official.go:291` 주석만 새 계약으로 고침(분봉은 그 봉만 버리고 `minute_invalid`, 일봉은 `parseDecimal` 거절) — 코드 줄 변경 0.
 - 외부 리뷰: 사용자 6번에 따라 변이로 갈음(gstack · Codex 미실행). **archive · main 병합 전 외부 리뷰 1회가 남음.**
 
+### 16.4 Manager 독립 검증 — 후속 수리 · 후속 A · 후속 B(2026-12-07)
+
+대상 커밋 `d382634b4` · `898d93159` · `0f1da9a21` · `2bf54cba6`. 방법은 16절과 같다(패키지 사본에 변이 하나씩, 무변이 대조군 전후 GREEN, 원본 sha · HEAD 불변 · 사본 삭제 확인).
+스크립트는 저장소 밖(Manager scratchpad)이고 변이 목록은 아래 표가 정본이다.
+
+- **1차(`898d93159`, 변이 8):** CAUGHT 4(f1 체결 가드 삭제 · f2 신호 가드 삭제 · f3 신호 오류에 `prev` 원장 반환 · f4 체결 평가에 D 봉 포함) /
+  SURVIVED 4(f5 · f6 레인 A · B 평가 불가를 `return nil` 로, f7 신호 가드가 첫 종목만, f8 체결 가드가 첫 종목만).
+  생존 넷은 시험 공백이었다(일봉 없는 종목이 늘 첫 · 유일한 종목인 픽스처, 레인 함수의 오류 줄을 직접 부르는 시험 0).
+- **2차(`0f1da9a21`, 변이 14):** CAUGHT 9 / SURVIVED 5(g5 · g10 · g12 · g14 · g17 — 16.3.1 표).
+- **3차(`2bf54cba6`, 위 22개 전부 재실행):** **CAUGHT 22 · SURVIVED 0.** 패키지 시험 `ok`, `go vet` rc 0. `898d93159..2bf54cba6` 의 `internal` · `cmd` · `go.mod` · `go.sum` diff 0.
+
+| 변이 | 바꾼 것 | 3차에서 처음 잡은 시험 |
+|---|---|---|
+| f1 | `fillMarks` 일봉 없음을 조용히 건너뜀(옛 동작) | `TestFillPhaseMissingDailyIsHardError` |
+| f2 | `SignalPhase` 봉 없음 가드 삭제 | `TestMissingDailyNotFirstSymbolIsHardError` |
+| f3 | 신호 오류인데 `prev` 원장 반환 | `TestMissingDailyNotFirstSymbolIsHardError` |
+| f4 | 체결 평가에 D 봉 포함 | `TestDailyDefectScope` |
+| f5 · f6 | 레인 A · B 평가 불가 → `return nil` | `TestLaneSignalsEquityUnavailableIsAnError` |
+| f7 · f8 | 신호 · 체결 가드가 첫 종목만 | `TestMissingDailyNotFirstSymbolIsHardError` |
+| g3 | 같은 날 결함 봉에서 「못 잰 구간」 표시 안 함 | `TestDelayedStopOnNextValidBar` |
+| g4 | 하루 통째 판정 불가에 표시 안 함 | `TestDelayedStopCarriesAcrossDays` |
+| g5 | 신규 진입분 판정 불가에 표시 안 함 | `TestNewEntryExitUnavailableDelayedStopNextDay` |
+| g6 | 모든 손절을 지연 손절로 표시 | `TestBadBarDoesNotStopOtherStops` |
+| g9 | `EntryPrice` 기준 봉 결함 검사 삭제 | `TestBadBarBlocksBuys` |
+| g10 | `SessionOpen` 이 결함 봉을 건너뛰고 뒤 봉 시가 사용 | `TestBadStockOpenBarGapNotApplied` |
+| g11 | KR 지수 갭 결함 검사 삭제 | `TestBadIndexBarGapNotApplied` |
+| g12 | US 프록시 갭이 결함 봉을 무시 | `TestUSProxyGapBadBar` |
+| g14 | `CheckRecords` 가 손절 아닌 거래의 `delayed_stop` 허용 | `TestCheckRecordsDelayedStopOnlyOnStopSells` |
+| g15 | `minute_invalid` 이벤트 누락 | `TestDayInputGuards` |
+| g16 | 거래량 결함을 빈 봉으로 조용히 처리 | `TestReviewFollowUps` |
+| g17 | 결함 봉의 남은 가격을 안 지움 | `TestRegularBadBarHasNoPrices` |
+| g18 | 지정가 기준 봉(09:35) 결함 검사 삭제 | `TestBadBarBlocksBuys` |
+| g19 | `RegularBars` 가 결함 봉을 정상 봉처럼 내보냄 | `TestRegularBarsRejectsBadInput` |
+
+안 잰 것 · 남은 것:
+- g5 의 경로(진입은 체결됐는데 그날 청산 판정 불가)는 시험 대역으로만 닿는다 — 실제 `MinuteFills` 는 진입과 청산이 같은 분봉을 써서 그 조합이 안 생긴다(구현자 보고).
+- 원문과 다르게 읽힐 수 있어 사람에게 보고한 것: ① 분봉의 **시각** 결함 · 이름표 중복은 여전히 하드 오류(값 결함만 「그 봉만 버림」),
+  ② 종목 시가 구간의 결함 봉 → 갭 `판정 불가 — 갭 조건 미적용` 이고 매수는 줄이지 않은 크기로 진행(빈 분봉과 같은 처분, D10-6),
+  ③ 지정가 체결 **뒤**의 결함 봉은 그 체결을 무르지 않음, ④ `minute_invalid` 는 계좌마다 한 줄.
+- 리포트 문구 「지연 손절」 · 「분봉 결손 구간의 손절은 잡지 못한다 · 지연 손절 N 건」은 로트 1b(tasks 3.9).
+- 외부 리뷰: 이 로트는 변이로 갈음(D10-40). **archive · main 병합 전 1회가 남아 있다.**
+
 ## 17. 공시 응답 표본(tasks 3.9.1) — Manager 독립 검증(2026-12-07)
 
 대상 커밋 `ca732fcd7`(브랜치 `feat/a233-lot2b-samples`, Manager 가 비밀 검사 뒤 push).
