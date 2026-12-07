@@ -52,6 +52,10 @@
       원문(키 · 연락처 없음)과 응답 헤더의 한도 값을 남긴다. 파서 fixture 는 이 원문에서 만든다(구현자가 지어낸 fixture 금지).
 - [ ] 3.10 출처 어댑터: 공식 API·OpenDART·EDGAR 응답 파서와 호출 상한·`확인 불가` 처리 — 전부 fixture 로.
       공식 어댑터: 거래일·정규장 창을 달력(`TypedMarketCalendar`)에서, 1분봉은 개장 분 도달 증명(못 닿으면 `판정 불가`, 채움 0), 토큰 파일 없으면 거부.
+- [ ] 3.10.1 (a235 tasks 5.2 의 알림, 2026-12-07) a235 가 main 에 들어온 뒤: `officialReader` 에 `ListedStocks` · `StockDetails` 를 더하고
+      `safety_official_test.go` 의 메서드 집합 · `static_official_test.go` 의 화이트리스트를 **리터럴 목록 = 같다** 로 넓힌다(D10 35).
+      `StockDetails` 행은 `Symbol` 키로 맞추고(응답 순서 ≠ 요청 순서), `SharesOutstandingMissing` 종목은 시가총액 순위에서 빼고 수를 센다.
+      `STOCK` + 보통주로 분류된 채권(a235 표본의 NASDAQ 3 행)을 유니버스에서 어떻게 뺄지는 사람 결정 뒤에 넣는다.
 - [ ] 3.11 안전 시험: 의존성 폐포(금지 패키지 0)·주문 메서드 호출 0(AST), 비밀 누출 0(가짜 키·연락처로 오류 경로 전부), 키 파일 권한·연락처 ASCII 거부.
       (결정 4a) 세 겹: 주문 메서드 호출 0 + 별칭·점·빈 import 금지 + 금지 이름 목록이 공식 쓰기 메서드를 전부 덮는지 열거 대조 /
       `internal/orderintent`·`internal/trading` 참조 심볼 화이트리스트(지금 빈 목록) / 주문 메서드를 가진 가짜 클라이언트로 전 명령 실행 시 호출 0.

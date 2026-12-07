@@ -68,7 +68,11 @@
 
 - **정정(2026-12-07, 동결 스냅숏 `docs/migration/openapi.latest.json` 확인):** 처음 표는 「종목 목록·발행주식수」를 `/stocks/all` 한 곳에서 받는다고 적었으나
   그 응답(`ListedStock`)에는 발행주식수가 없다. 두 읽기 메서드는 change `a235-listed-stock-reads-are-read-only`(`Client.ListedStocks` · `Client.StockDetails`,
-  읽기 전용 못 3종)가 더한다 — a233 은 그 메서드를 `officialReader` · 화이트리스트에 넣어 쓴다. 두 경로의 실응답은 아직 안 쟀다(a235 tasks 4 · 5.2).
+  읽기 전용 못 3종)가 더한다 — a233 은 그 메서드를 `officialReader` · 화이트리스트에 넣어 쓴다. 두 경로의 실응답은 a235 가 쟀다(2026-12-07 09:00 KST, 호출 4 · 전부 200 —
+  a235 `analysis/measurements/real-response-2026-12-07.txt`): KOSPI 목록 801 행 · NASDAQ 목록 3,091 행, `/stocks` 는 한 번에 200 종목,
+  **응답 순서가 요청 순서와 다르다**(행은 `Symbol` 키로 맞춘다 — 위치로 맞추면 다른 종목의 주식수가 붙는다), `sharesOutstanding` 은 정수 문자열,
+  NASDAQ 200 종목 중 3 행이 원문 `"0"`(→ `SharesOutstandingMissing`)이고 그 셋은 `STOCK` + 보통주로 분류된 **채권**이다 — `securityType=STOCK` ·
+  `commonShare=true` 거름만으로는 채권이 유니버스에 들어온다(처리는 유니버스를 짜는 로트에서 사람 결정으로, tasks 3.10.1).
 - 1분봉은 반드시 `before` 를 그날 정규장 마지막 이름표 다음 분으로 주고 읽는다. 거기서부터 거꾸로 2쪽(400봉)이면 정규장 390분에 닿는다.
   `before` 없이 최신부터 읽으면 US 는 시간외 봉 때문에 하루 약 7쪽이 든다(측정 2026-12-07: AAPL 하루 1,146~1,370봉).
   - **개장 분 도달 증명(사람 승인 2026-12-07)**: 어댑터는 받은 봉의 가장 이른 이름표가 정규장 첫 이름표(KR 09:01, US 09:31 ET) 이하임을
