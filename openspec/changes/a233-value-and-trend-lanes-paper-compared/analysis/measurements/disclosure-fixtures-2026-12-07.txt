@@ -69,3 +69,11 @@
 - 출력 62420 B sha256=f68a5731893df9cb
 - 파생본(표본에 없는 모양)은 us_financial_test.go 의 usDerive 가 이 파일의 개념 키를 지우거나 · 이름을 바꾸거나 · 복사하거나 · 한 접수번호 사실을 빼서 만듦(숫자 안 지음). 이름 바꿈 둘: StockholdersEquity → …IncludingPortionAttributableToNoncontrollingInterest, CommonStockDividendsPerShareDeclared → …CashPaid(원문 AAPL 에 비지배 포함 개념은 없고, CashPaid 는 2025 년 이후 접수분이 0개).
 - JPM companyfacts 표본은 없음 — 금융업 실모양은 안 쟀음.
+
+## 추가(2026-12-07, S1 — dart-13~15 감사의견, 원문 그대로 복사 · meta body_sha256 대조. 생성기 목록에도 넣음 — 생성기 전체 재실행은 testdata/disclosure 를 지우고 다시 쓰며 edgar-03b(us_balance_fixture.py 산출)를 지우므로 이번엔 안 돌림)
+- dart-13-audit-samsung-2025-11011.json: 2662 B sha256=e04a3a2c3f5043d9
+  원문 그대로(dart-13.body.gz) · meta body_sha256 일치
+- dart-14-audit-taeyoung-2023-11011.json: 1249 B sha256=95e34abfc4346dee
+  원문 그대로(dart-14.body.gz) · meta body_sha256 일치
+- dart-15-audit-samsung-2026-11012.json: 2378 B sha256=194853c8fe1c2a59
+  원문 그대로(dart-15.body.gz) · meta body_sha256 일치
