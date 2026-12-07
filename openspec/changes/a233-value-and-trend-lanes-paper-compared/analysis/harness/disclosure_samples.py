@@ -43,7 +43,8 @@ CONTACT_FILE = Path.home() / ".config" / "tossos-a233" / "edgar-contact"
 
 # 사람 승인 호출 수(재시도 포함 HTTP 요청 1번 = 1회). 넘는 요청은 보내기 전에 거부함.
 # OpenDART 9 = 형식 오류로 실패한 1회(dart-00) + 표본 8회 — Manager 해석(사람 승인 「약 8회 … 줄이지 마세요」)
-CAPS = {"opendart": 9, "edgar": 6}
+# +4 = 사람 승인 2026-12-07 다섯째 답 1번 『OpenDART 1분기·반기 표본 4회까지 승인』(design D10 41) — dart-09~12
+CAPS = {"opendart": 13, "edgar": 6}
 HOST_GROUP = {"opendart.fss.or.kr": "opendart", "www.sec.gov": "edgar", "data.sec.gov": "edgar"}
 GAP_S = 1.2  # 요청 사이 최소 간격(지시 1초 이상)
 GZ_LIMIT = 1 << 20  # gz 1 MiB 넘으면 커밋 대상에는 발췌만 둠
@@ -262,6 +263,15 @@ STEPS = [
     Step("dart-08", "opendart", "list.json",
          _dart("list.json", lambda c, d: {"bgn_de": LIST_BGN, "end_de": LIST_END, "pblntf_ty": "B",
                                           "page_no": "1", "page_count": "100"})),
+    # 1분기(11013) · 반기(11012) — 3분기 표본(dart-04)과 같은 해 2026, TTM 사슬 FY(전년) + Q1 + H1 + Q3 (design D10 41)
+    Step("dart-09", "opendart", "fnlttSinglAcntAll.json",
+         _dart("fnlttSinglAcntAll.json", _p("005930", bsns_year="2026", reprt_code="11013", fs_div="CFS"))),
+    Step("dart-10", "opendart", "fnlttSinglAcntAll.json",
+         _dart("fnlttSinglAcntAll.json", _p("005930", bsns_year="2026", reprt_code="11012", fs_div="CFS"))),
+    Step("dart-11", "opendart", "fnlttSinglAcntAll.json",
+         _dart("fnlttSinglAcntAll.json", _p("105560", bsns_year="2026", reprt_code="11013", fs_div="CFS"))),
+    Step("dart-12", "opendart", "fnlttSinglAcntAll.json",
+         _dart("fnlttSinglAcntAll.json", _p("105560", bsns_year="2026", reprt_code="11012", fs_div="CFS"))),
     Step("edgar-01", "edgar", "files/company_tickers.json",
          lambda c, d: ("https://www.sec.gov/files/company_tickers.json", {}), _derive_cik),
     Step("edgar-02", "edgar", "submissions(AAPL)",
@@ -496,7 +506,8 @@ def summarize(results, ctx, halted, rules):
     att = load_attempts()
     w("# a233 공시 원문 표본 — OpenDART · EDGAR (2026-12-07)")
     w("")
-    w("상한: OpenDART 9 · EDGAR 6. 사람 승인 약 8회 — 형식 오류로 실패한 1회 + 표본 8회 = 9회, Manager 해석 · 사용자에게 보고됨.")
+    w("상한: OpenDART 13 · EDGAR 6. 사람 승인 약 8회 — 형식 오류로 실패한 1회 + 표본 8회 = 9회, Manager 해석 · 사용자에게 보고됨.")
+    w("OpenDART +4 = 사람 승인 2026-12-07 다섯째 답 1번 『OpenDART 1분기·반기 표본 4회까지 승인』(design D10 41) — dart-09~12.")
     w("")
     w("생성: `analysis/harness/disclosure_samples.py` — `--cache-only` 로 다시 만들면 이 파일과 바이트가 같아야 함.")
     w("원문 캐시: `~/.cache/tossos-a233/disclosure-samples/raw/` · 커밋 대상: `analysis/measurements/disclosure-samples/`.")
@@ -612,6 +623,53 @@ def fn_rows(items):
     return out
 
 
+# TTM 판단용 보고서 순서(사업 · 3분기 · 1분기 · 반기) — 응답에서 읽은 필드 · 값만 적고 해석은 쓰지 않음(해석은 B1 시험)
+TTM_REPORTS = (("dart-03", "005930 11011"), ("dart-04", "005930 11014"), ("dart-09", "005930 11013"),
+               ("dart-10", "005930 11012"), ("dart-05", "105560 11011"), ("dart-11", "105560 11013"), ("dart-12", "105560 11012"))
+PERIOD_PREFIX = ("thstrm", "frmtrm", "bfefrmtrm")
+
+
+def ttm_shapes(fs, w):
+    w("### 보고서별 금액 필드 · 기간 이름(TTM 판단용)")
+    w("")
+    amt = {sid: [k for k in fields_union(fs[sid]) if k.endswith("_amount")] for sid, _ in TTM_REPORTS if sid in fs}
+    for sid, label in TTM_REPORTS:
+        if sid not in fs:
+            w(f"- {sid}({label}): 이 표본에 없음")
+            continue
+        first = next((it for it in fs[sid] if it.get("sj_div") in ("IS", "CIS")), None)
+        if first is None:
+            w(f"- {sid}({label}): IS/CIS 행 없음")
+            continue
+        w(f"- {sid}({label}) 첫 {first.get('sj_div')} 행 기간 이름: "
+          + json.dumps({k: v for k, v in first.items() if k.endswith("_nm") and k.startswith(PERIOD_PREFIX)}, ensure_ascii=False))
+        w(f"  - 그 행의 금액 필드: {', '.join(k for k in first if k.endswith('_amount')) or '없음'}")
+    cols = fields_union(amt.values())
+    if cols:
+        w("")
+        w("| 보고서 | " + " | ".join(cols) + " |")
+        w("|---|" + "---|" * len(cols))
+        for sid, label in TTM_REPORTS:
+            if sid in amt:
+                w(f"| {sid}({label}) | " + " | ".join("있음" if c in amt[sid] else "없음" for c in cols) + " |")
+    w("")
+    w("- 삼성전자 영업이익 · 당기(분기)순이익 행(IS/CIS)의 `thstrm_amount` 와 `thstrm_add_amount` 관계(값 비교만):")
+    for sid, label in TTM_REPORTS[:4]:
+        if sid not in fs:
+            w(f"  - {sid}({label}): 이 표본에 없음")
+            continue
+        rows = [it for it in fs[sid] if it.get("sj_div") in ("IS", "CIS")
+                and it.get("account_id") in ("dart_OperatingIncomeLoss", "ifrs-full_ProfitLoss")]
+        if not rows:
+            w(f"  - {sid}({label}): 대상 행 없음")
+        for it in rows:
+            a, b = it.get("thstrm_amount"), it.get("thstrm_add_amount")
+            rel = "thstrm_add_amount 없음" if "thstrm_add_amount" not in it else ("같음" if a == b else "다름")
+            w(f"  - {sid}({label}) {it.get('sj_div')} `{it.get('account_id')}` 「{it.get('account_nm')}」 "
+              f"thstrm_amount={a!r} thstrm_add_amount={b!r} → {rel}")
+    w("")
+
+
 def dart_shapes(by, ctx, w):
     st, rec, body, note = by["dart-01"]
     w("### dart-01 corpCode.xml")
@@ -646,8 +704,14 @@ def dart_shapes(by, ctx, w):
     fs = {}
     for sid, title in (("dart-03", "fnlttSinglAcntAll 삼성전자 2025 사업보고서(11011) CFS"),
                        ("dart-04", "fnlttSinglAcntAll 삼성전자 2026 3분기보고서(11014) CFS"),
-                       ("dart-05", "fnlttSinglAcntAll KB금융 2025 사업보고서(11011) CFS")):
+                       ("dart-05", "fnlttSinglAcntAll KB금융 2025 사업보고서(11011) CFS"),
+                       ("dart-09", "fnlttSinglAcntAll 삼성전자 2026 1분기보고서(11013) CFS"),
+                       ("dart-10", "fnlttSinglAcntAll 삼성전자 2026 반기보고서(11012) CFS"),
+                       ("dart-11", "fnlttSinglAcntAll KB금융 2026 1분기보고서(11013) CFS"),
+                       ("dart-12", "fnlttSinglAcntAll KB금융 2026 반기보고서(11012) CFS")):
         d, items = dart_head(by, sid, w, title)
+        if d and d.get("status") == "013":
+            w("- 데이터 없음(status 013 — 오류 아님, 재시도하지 않음)")
         if not items:
             w("")
             continue
@@ -684,6 +748,7 @@ def dart_shapes(by, ctx, w):
             r = fs[sid][0]
             w(f"- {sid} 첫 행의 기간 이름 필드: " + json.dumps({k: v for k, v in r.items() if k.endswith("_nm") and k.startswith(("thstrm", "frmtrm", "bfefrmtrm"))}, ensure_ascii=False))
         w("")
+    ttm_shapes(fs, w)
 
     d, items = dart_head(by, "dart-06", w, "alotMatter.json(배당에 관한 사항) 삼성전자 2025 11011")
     if items:
@@ -1021,15 +1086,16 @@ def self_test():
         # 5) 상한: 누계가 상한이면 보내기 전에 거부
         for q in raw_dir().glob("*"):
             q.unlink()
-        attempts_path().write_text(json.dumps({"opendart.fss.or.kr": 9, "data.sec.gov": 3, "www.sec.gov": 3}))
+        check("OpenDART 상한 13(9 + 1분기 · 반기 4)", CAPS["opendart"] == 13)
+        attempts_path().write_text(json.dumps({"opendart.fss.or.kr": 13, "data.sec.gov": 3, "www.sec.gov": 3}))
         res, ctx, halted, _ = run("live", send=boom, sleep=lambda s: None, secrets=sec_)
         check("상한 도달 — 전 단계 거부, 호출 0",
               all("상한" in n for st, r, _, n in res if r is None and not st.preserved) and not halted)
-        attempts_path().write_text(json.dumps({"opendart.fss.or.kr": 8}))
+        attempts_path().write_text(json.dumps({"opendart.fss.or.kr": 12}))
         calls.clear()
         res, ctx, halted, _ = run("live", send=fake(body=b'{"status":"013","message":"none"}'), sleep=lambda s: None, secrets=sec_)
-        check("누계 8 → OpenDART 1회만 더 보냄(상한 9)", len([c for c in calls if "opendart" in c]) == 1
-              and group_count(load_attempts(), "opendart") == 9)
+        check("누계 12 → OpenDART 1회만 더 보냄(상한 13)", len([c for c in calls if "opendart" in c]) == 1
+              and group_count(load_attempts(), "opendart") == 13)
 
         # 6) 예외 문구에 URL(키) 이 있어도 기록에는 종류만, 연결 결함은 그 그룹만 멈춤
         for q in raw_dir().glob("*"):
@@ -1077,6 +1143,60 @@ def self_test():
 
         # 9) 리다이렉트를 따라가지 않음
         check("리다이렉트 핸들러가 None 반환", _NoRedirect().redirect_request(None, None, 302, "", {}, "x") is None)
+
+        # 10) dart-09~12: dart-01 의 corp_code 로 1분기(11013) · 반기(11012)를 요청, corp_code 가 없으면 건너뜀(호출 0)
+        for q in raw_dir().glob("*"):
+            q.unlink()
+        attempts_path().write_text("{}")
+        zb2 = io.BytesIO()
+        with zipfile.ZipFile(zb2, "w") as z:
+            z.writestr("CORPCODE.xml", "<result><list><corp_code>00126380</corp_code><stock_code>005930</stock_code></list>"
+                       "<list><corp_code>00688996</corp_code><stock_code>105560</stock_code></list></result>")
+
+        def corp_fake(url, headers):
+            calls.append(url)
+            if "corpCode" in url:
+                return 200, [], zb2.getvalue()
+            return 200, [], b'{"status":"013","message":"none"}'
+        calls.clear()
+        res, ctx, halted, _ = run("live", send=corp_fake, sleep=lambda s: None, secrets=sec_)
+        qs = [dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(c).query)) for c in calls if "fnlttSinglAcntAll" in c]
+        qh = [q for q in qs if q.get("reprt_code") in ("11013", "11012")]
+        check("dart-09~12: dart-01 corp_code 로 1분기 · 반기 4회(2026 · CFS)",
+              sorted((q["corp_code"], q["reprt_code"]) for q in qh)
+              == sorted([("00126380", "11013"), ("00126380", "11012"), ("00688996", "11013"), ("00688996", "11012")])
+              and all(q["bsns_year"] == "2026" and q["fs_div"] == "CFS" for q in qh))
+        check("013 은 멈춤 아님 · OpenDART 누계 12(dart-01~12) ≤ 상한",
+              "opendart" not in halted and group_count(load_attempts(), "opendart") == 12)
+        L = []
+        dart_shapes({st.id: (st, r, b, n) for st, r, b, n in res}, ctx, L.append)
+        txt = "\n".join(L)
+        check("요약: dart-09~12 의 013 은 「데이터 없음」", all(f"### {i} " in txt for i in ("dart-09", "dart-10", "dart-11", "dart-12"))
+              and txt.count("데이터 없음(status 013") >= 4)
+
+        for q in raw_dir().glob("*"):
+            q.unlink()
+        attempts_path().write_text("{}")
+        calls.clear()
+        res, ctx, halted, _ = run("live", send=fake(body=b'{"status":"013","message":"none"}'), sleep=lambda s: None, secrets=sec_)
+        notes = {st.id: n for st, _, _, n in res}
+        check("corp_code 없으면 dart-09~12 건너뜀(1분기 · 반기 호출 0)",
+              not any("reprt_code=1101" in c and ("11013" in c or "11012" in c) for c in calls)
+              and all("corp_code 를 얻지 못함" in notes[i] for i in ("dart-09", "dart-10", "dart-11", "dart-12")))
+
+        # 11) TTM 표: 필드 차이 표 · 두 값 관계(같음 · 다름 · 없음)만, 판단 문장 없음
+        L = []
+        ttm_shapes({"dart-03": [{"sj_div": "IS", "account_id": "ifrs-full_ProfitLoss", "account_nm": "당기순이익", "thstrm_amount": "4"}],
+                    "dart-09": [{"sj_div": "CIS", "account_id": "ifrs-full_ProfitLoss", "account_nm": "분기순이익",
+                                 "thstrm_nm": "제 58 기 1분기", "thstrm_amount": "3", "thstrm_add_amount": "3"}],
+                    "dart-10": [{"sj_div": "IS", "account_id": "dart_OperatingIncomeLoss", "account_nm": "영업이익",
+                                 "thstrm_amount": "1", "thstrm_add_amount": "2"}]}, L.append)
+        t2 = "\n".join(L)
+        check("TTM 표: 관계 · 필드 표 · 기간 이름, 판단 문장 없음",
+              "→ 다름" in t2 and "→ 같음" in t2 and "→ thstrm_add_amount 없음" in t2
+              and "| dart-10(005930 11012) | 있음 | 있음 |" in t2 and "| dart-03(005930 11011) | 있음 | 없음 |" in t2
+              and "제 58 기 1분기" in t2 and "dart-04(005930 11014): 이 표본에 없음" in t2
+              and "누적" not in t2 and "3개월" not in t2)
     CACHE, OUT, SUMMARY = saved
     print(f"[self-test] {sum(ok)}/{len(ok)} 통과")
     return all(ok)
