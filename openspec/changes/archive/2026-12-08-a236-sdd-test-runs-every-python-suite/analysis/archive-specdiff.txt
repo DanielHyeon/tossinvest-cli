@@ -1,0 +1,5 @@
+# a236 archive 뒤 main spec 대조 — 옛 55161B → 새 56315B · ADDED 1
+OK   옛 spec 이 새 spec 의 앞부분 그대로
+OK   ADDED 「sdd-test 는 추적되는 Python 시험 폴더를 손 목록 없이 전부 돈다」 = delta 본문 그대로 존재
+OK   그 블록들을 빼면 옛 spec 과 같음(공백 정규화, 다른 변경 0)
+RESULT PASS

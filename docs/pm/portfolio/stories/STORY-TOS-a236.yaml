@@ -5,7 +5,7 @@
   "intent": "active",
   "openspec": {
     "change_id": "a236-sdd-test-runs-every-python-suite",
-    "path": "openspec/changes/a236-sdd-test-runs-every-python-suite"
+    "path": "openspec/changes/archive/2026-12-08-a236-sdd-test-runs-every-python-suite"
   },
   "found_by": {
     "date": "2026-12-06",
