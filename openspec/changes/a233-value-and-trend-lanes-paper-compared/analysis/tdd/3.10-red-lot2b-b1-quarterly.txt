@@ -1,0 +1,19 @@
+--- FAIL: TestDartQuarterlyCumulativeReducesToThreeMonthAmounts (0.00s)
+    opendart_quarterly_test.go:70: dart-09-fnltt-samsung-2026-11013.json: fnltt: report code shape not in samples
+--- FAIL: TestDartQuarterlyKBFinancialSameTreatment (0.00s)
+    opendart_quarterly_test.go:114: dart-11-fnltt-kb-2026-11013.json: fnltt: report code shape not in samples
+--- FAIL: TestDartQuarterlyEdgeVerdictsMatchQ3 (0.00s)
+    opendart_quarterly_test.go:153: 11013 013: a233: opendart opendart.fss.or.kr/api/fnlttSinglAcntAll.json: unmeasured_shape (report code 11013) latch ""
+    opendart_quarterly_test.go:161: 11013 dup: {Report:{FiscalYear:0 Kind: Currency: FilingID: Period: ObservedAt: Revenue:<nil> OperatingIncome:<nil> NetIncomeOwners:<nil> EquityOwners:<nil> TotalEquity:<nil> PaidInCapital:<nil> TotalLiabilities:<nil> CurrentAssets:<nil> Inventories:<nil> CurrentLiabilities:<nil>} Missing:[]} fnltt: report code shape not in samples
+    opendart_quarterly_test.go:176: 11013: revenue <nil> fnltt: report code shape not in samples, want cumulative 7
+    opendart_quarterly_test.go:153: 11012 013: a233: opendart opendart.fss.or.kr/api/fnlttSinglAcntAll.json: unmeasured_shape (report code 11012) latch ""
+    opendart_quarterly_test.go:161: 11012 dup: {Report:{FiscalYear:0 Kind: Currency: FilingID: Period: ObservedAt: Revenue:<nil> OperatingIncome:<nil> NetIncomeOwners:<nil> EquityOwners:<nil> TotalEquity:<nil> PaidInCapital:<nil> TotalLiabilities:<nil> CurrentAssets:<nil> Inventories:<nil> CurrentLiabilities:<nil>} Missing:[]} fnltt: report code shape not in samples
+    opendart_quarterly_test.go:176: 11012: revenue <nil> fnltt: report code shape not in samples, want cumulative 7
+--- FAIL: TestDartFinancialsReportCodeSetBeforeRequest (0.00s)
+    opendart_test.go:280: 11013: requests [], want one with reprt_code 11013
+    opendart_test.go:280: 11012: requests [], want one with reprt_code 11012
+--- FAIL: TestDartFinancialsFeedExistingValuation (0.00s)
+    opendart_test.go:307: dart-09-fnltt-samsung-2026-11013.json: fnltt: report code shape not in samples
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	1.093s
+FAIL

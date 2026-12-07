@@ -1,0 +1,104 @@
+{
+ "body_bytes": 7271,
+ "body_sha256": "756091cb41b956c87cc070f4be614ea06f38fb036d68de598de10c8a3f9f748d",
+ "content_encoding": "gzip",
+ "dart_message": null,
+ "dart_status": null,
+ "elapsed_ms": 47,
+ "endpoint": "Archives Form 4(JPM)",
+ "error_kind": null,
+ "group": "edgar",
+ "headers": [
+  [
+   "Content-Type",
+   "text/xml"
+  ],
+  [
+   "x-amz-request-id",
+   "JS8TB34K73DYGBK6"
+  ],
+  [
+   "x-amz-id-2",
+   "oltECymVZoiP03MS9PJEFSJ9gJbwgKJbBykOgCR7Xuak74Na+pYeauIsvgkEQez7SuUU3dCp2ZQ="
+  ],
+  [
+   "Accept-Ranges",
+   "bytes"
+  ],
+  [
+   "Last-Modified",
+   "Fri, 13 Nov 2026 21:34:13 GMT"
+  ],
+  [
+   "x-amz-meta-mode",
+   "33188"
+  ],
+  [
+   "x-amz-version-id",
+   "YL7IsHxwCmsLyKVvWlUPfaHldFP4ySL."
+  ],
+  [
+   "x-amz-server-side-encryption",
+   "AES256"
+  ],
+  [
+   "x-amz-replication-status",
+   "COMPLETED"
+  ],
+  [
+   "X-Frame-Options",
+   "SAMEORIGIN"
+  ],
+  [
+   "X-Xss-Protection",
+   "1; mode=block"
+  ],
+  [
+   "X-Content-Type-Options",
+   "nosniff"
+  ],
+  [
+   "Content-Encoding",
+   "gzip"
+  ],
+  [
+   "Content-Length",
+   "1000"
+  ],
+  [
+   "Date",
+   "Sun, 06 Dec 2026 23:03:00 GMT"
+  ],
+  [
+   "Connection",
+   "close"
+  ],
+  [
+   "Vary",
+   "Accept-Encoding"
+  ],
+  [
+   "Strict-Transport-Security",
+   "max-age=31536000 ; includeSubDomains ; preload"
+  ],
+  [
+   "Set-Cookie",
+   "_abck=<값 생략>"
+  ],
+  [
+   "Set-Cookie",
+   "bm_sz=<값 생략>"
+  ]
+ ],
+ "host": "www.sec.gov",
+ "http_status": 200,
+ "id": "edgar-06",
+ "params": {},
+ "path": "/Archives/edgar/data/19617/000122520826008974/doc4.xml",
+ "received_utc": "2026-12-06T23:03:00.421125Z",
+ "stored": {
+  "file": "edgar-06.body.gz",
+  "form": "raw-gz"
+ },
+ "wire_bytes": 1000
+}

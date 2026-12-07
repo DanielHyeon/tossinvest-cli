@@ -1,0 +1,5 @@
+--- FAIL: TestEdgarDPSDividendEvidenceConcepts (0.00s)
+    disclosure_decisions_test.go:376: payments_positive: {DPS:0x1f735baee1e0 DPSBasis:no_dividend_3y DPSReason:}, want missing "dps_absent_with_history"
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	1.469s
+FAIL

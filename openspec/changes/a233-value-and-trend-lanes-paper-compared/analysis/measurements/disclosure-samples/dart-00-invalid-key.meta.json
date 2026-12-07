@@ -1,0 +1,40 @@
+{
+ "body_bytes": 172,
+ "body_sha256": "7942c345d1ae0fe487b679302a42d3d63b366d773590baa7b34cf3510f2dc3dd",
+ "content_encoding": null,
+ "dart_message": "잘못된 인증키입니다.발급받은 인증키(40자리)",
+ "dart_status": "100",
+ "elapsed_ms": 46,
+ "endpoint": "corpCode.xml(보존)",
+ "error_kind": null,
+ "group": "opendart",
+ "headers": [
+  [
+   "Connection",
+   "close"
+  ],
+  [
+   "Set-Cookie",
+   "WMONID=<값 생략>"
+  ],
+  [
+   "Date",
+   "Sun, 06 Dec 2026 22:58:28 GMT"
+  ],
+  [
+   "Content-Type",
+   "application/xml;charset=UTF-8"
+  ]
+ ],
+ "host": "opendart.fss.or.kr",
+ "http_status": 200,
+ "id": "dart-00-invalid-key",
+ "params": {},
+ "path": "/api/corpCode.xml",
+ "received_utc": "2026-12-06T22:58:28.355444Z",
+ "stored": {
+  "file": "dart-00-invalid-key.body.gz",
+  "form": "raw-gz"
+ },
+ "wire_bytes": 172
+}

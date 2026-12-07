@@ -1,0 +1,5 @@
+--- FAIL: TestDartValSharesSubstitution (0.00s)
+    disclosure_decisions_test.go:50: outstanding_zero_substitute: {Shares:0x26cadf014d80 Basis:outstanding Missing:}, want {Name:shares Value:5919637922 Unit:shares FilingID:20260310002820 Period:2025-12-31 ObservedAt:2026-12-07T08:00:00+09:00} basis "issued_substitute"
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	1.193s
+FAIL

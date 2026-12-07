@@ -1,0 +1,48 @@
+# a233 로트 2b fixture 목록 (disclosure_fixtures.py 출력 — 다시 실행하면 바이트 같아야 함)
+
+- dart-00-invalid-key.xml: 172 B sha256=7942c345d1ae0fe4
+  원문 그대로(dart-00-invalid-key.body.gz)
+- dart-02-company-kb.json: 501 B sha256=f17d76ef63c37703
+  원문 그대로(dart-02.body.gz)
+- dart-03-fnltt-samsung-2025-11011.json: 114947 B sha256=d2888e542f9159cb
+  원문 그대로(dart-03.body.gz)
+- dart-04-fnltt-samsung-2026-11014.json: 103255 B sha256=2ed2a5d4defa5ed0
+  원문 그대로(dart-04.body.gz)
+- dart-05-fnltt-kb-2025-11011.json: 169525 B sha256=7dc7349ff1c05fec
+  원문 그대로(dart-05.body.gz)
+- dart-06-alot-samsung-2025.json: 3354 B sha256=794dc1d225335847
+  원문 그대로(dart-06.body.gz)
+- dart-07-stocktotqy-samsung-2025.json: 1602 B sha256=ea7904830f1c3745
+  원문 그대로(dart-07.body.gz)
+- dart-08-list-b-page1.json: 24401 B sha256=9c037dc38f37d5f6
+  원문 그대로(dart-08.body.gz)
+- edgar-04-form4-aapl.xml: 3294 B sha256=72cb28aed8e5f877
+  원문 그대로(edgar-04.body.gz)
+- edgar-06-form4-jpm.xml: 7271 B sha256=756091cb41b956c8
+  원문 그대로(edgar-06.body.gz)
+- dart-01-corpcode-excerpt.zip: 582 B sha256=6aa438413b7d0540
+  CORPCODE.xml <list> 120161개 중 5개: 문서 순서 첫 3 + stock_code 005930 · 105560
+- edgar-01-tickers-excerpt.json: 256 B sha256=9080592c53a37733
+  키 10341개 중 ['0', '1', '2', '13']
+- edgar-02-submissions-aapl-excerpt.json: 27373 B sha256=02aa52712b7533f3
+  recent 1001행 중 152행(form 4 첫 5 + 8-K · 10-Q · 10-K 전부), 위치 [0, 1, 3, 5, 6, 10, 15, 16]…
+- edgar-05-submissions-jpm-excerpt.json: 15747 B sha256=71459281a42cd789
+  recent 26397행 중 35행(form 4 첫 5 + 8-K · 10-Q · 10-K 전부), 위치 [1482, 1584, 2277, 3386, 3685, 3975, 3989, 4744]…
+  us-gaap:CommonStockDividendsPerShareDeclared USD/shares 38/309
+  us-gaap:EarningsPerShareBasic USD/shares 37/341
+  us-gaap:Liabilities USD 18/146
+  us-gaap:NetIncomeLoss USD 37/341
+  us-gaap:OperatingIncomeLoss USD 29/237
+  us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax USD 26/120
+  us-gaap:StockholdersEquity USD 44/268
+- edgar-03-companyfacts-aapl-excerpt.json: 49819 B sha256=e78adc1836e22790
+
+## 추가(2026-12-07, B1 — dart-09~12 1분기 · 반기, 원문 그대로 복사 · meta body_sha256 대조. 생성기 목록에도 넣음 — 생성기 전체 재실행은 corpCode 원문 캐시가 필요해 이번엔 안 돌림)
+- dart-09-fnltt-samsung-2026-11013.json: 96626 B sha256=c4a7317c629e94f9
+  원문 그대로(dart-09.body.gz) · meta body_sha256 일치
+- dart-10-fnltt-samsung-2026-11012.json: 102781 B sha256=f162ac63d40d403e
+  원문 그대로(dart-10.body.gz) · meta body_sha256 일치
+- dart-11-fnltt-kb-2026-11013.json: 155320 B sha256=d9423968189fca08
+  원문 그대로(dart-11.body.gz) · meta body_sha256 일치
+- dart-12-fnltt-kb-2026-11012.json: 164441 B sha256=4ae8b444663c3b7a
+  원문 그대로(dart-12.body.gz) · meta body_sha256 일치

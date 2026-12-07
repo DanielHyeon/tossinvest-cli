@@ -1,0 +1,606 @@
+package main
+
+// edgar.go 는 EDGAR 응답 해석기와 가져오기임(design D2 · D3, tasks 3.10 의 EDGAR 부분).
+// 근거 모양은 표본 실측(2026-12-07, testdata/disclosure/edgar-*)뿐임. 표본에 없는 모양은 추측으로 풀지 않고 오류(확인 불가)로 둠.
+// 오류 문구에는 필드 이름 · 위치만 싣고 본문 값은 싣지 않음(Notes 는 공개 접수번호만 담음).
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"encoding/xml"
+	"errors"
+	"fmt"
+	"math/big"
+	"regexp"
+	"slices"
+	"strconv"
+	"strings"
+)
+
+// discReasonCoverage 는 submissions 의 recent 가 필요한 기간을 덮지 못함(옛 쪽 files 는 읽지 않음)임.
+const discReasonCoverage = "submissions_coverage"
+
+var (
+	edgarAccnShape   = regexp.MustCompile(`^[0-9]{10}-[0-9]{2}-[0-9]{6}$`)
+	edgarCIK10Shape  = regexp.MustCompile(`^[0-9]{10}$`)
+	edgarValShape    = regexp.MustCompile(`^-?[0-9]+(\.[0-9]+)?$`) // companyfacts val: 정수 또는 소수(표본 int 154 · float 75), 지수 표기 없음
+	edgarForm4Doc    = regexp.MustCompile(`^xsl[A-Za-z0-9]+/([A-Za-z0-9_-]+\.xml)$`)
+	edgarTxCodeShape = regexp.MustCompile(`^[A-Z]$`)
+)
+
+// ---- 티커 → CIK ----
+
+// parseEdgarTickers 는 company_tickers.json 을 티커 → CIK 표로 풂. cik_str 은 JSON 정수(표본). 티커가 겹치면 응답 전체 오류.
+func parseEdgarTickers(body []byte) (map[string]int, error) {
+	var d map[string]struct {
+		CikStr *int    `json:"cik_str"`
+		Ticker *string `json:"ticker"`
+	}
+	if json.Unmarshal(body, &d) != nil || len(d) == 0 {
+		return nil, errors.New("tickers: json shape")
+	}
+	out := map[string]int{}
+	for _, v := range d { // 키(응답 값)는 오류 문구에 싣지 않음
+		if v.CikStr == nil || v.Ticker == nil || *v.CikStr <= 0 || *v.Ticker == "" {
+			return nil, errors.New("tickers: entry fields")
+		}
+		if _, dup := out[*v.Ticker]; dup {
+			return nil, errors.New("tickers: ticker repeated")
+		}
+		out[*v.Ticker] = *v.CikStr
+	}
+	return out, nil
+}
+
+func (c *discClient) edgarTickers(ctx context.Context) (map[string]int, error) {
+	const path = "/files/company_tickers.json"
+	body, err := c.get(ctx, &c.edgar, edgarWWWHost, path, nil)
+	if err != nil {
+		return nil, err
+	}
+	m, err := parseEdgarTickers(body)
+	if err != nil {
+		return nil, discSchema(&c.edgar, edgarWWWHost+path, err)
+	}
+	return m, nil
+}
+
+// ---- submissions ----
+
+// EdgarFiling 은 submissions recent 의 한 줄임.
+type EdgarFiling struct {
+	Accession       string `json:"accession"`
+	FilingDate      string `json:"filing_date"`
+	ReportDate      string `json:"report_date"`
+	Form            string `json:"form"`
+	Items           string `json:"items"`
+	PrimaryDocument string `json:"primary_document"`
+}
+
+// EdgarSubmissions 는 recent 목록과 그 목록이 덮는 범위임. CoveredFrom 은 옛 쪽(files)의 마지막 날 다음 날(옛 쪽이 없으면 빈 값 = 전부).
+// 옛 쪽은 읽지 않음 — 그 앞 날짜가 필요한 판정은 확인 불가(OlderFiles 는 기록용 쪽 수).
+type EdgarSubmissions struct {
+	Filings     []EdgarFiling `json:"filings"`
+	CoveredFrom string        `json:"covered_from,omitempty"`
+	OlderFiles  int           `json:"older_files"`
+}
+
+func parseEdgarSubmissions(body []byte, cik int) (EdgarSubmissions, error) {
+	var d struct {
+		Cik     *string `json:"cik"`
+		Filings struct {
+			Recent struct {
+				Accession *[]string `json:"accessionNumber"`
+				Filing    *[]string `json:"filingDate"`
+				Report    *[]string `json:"reportDate"`
+				Form      *[]string `json:"form"`
+				Items     *[]string `json:"items"`
+				Primary   *[]string `json:"primaryDocument"`
+			} `json:"recent"`
+			Files []struct {
+				FilingTo *string `json:"filingTo"`
+			} `json:"files"`
+		} `json:"filings"`
+	}
+	if json.Unmarshal(body, &d) != nil || d.Cik == nil {
+		return EdgarSubmissions{}, errors.New("submissions: json shape")
+	}
+	if *d.Cik != fmt.Sprintf("%010d", cik) {
+		return EdgarSubmissions{}, errors.New("submissions: cik differs from request")
+	}
+	r := d.Filings.Recent
+	cols := []*[]string{r.Accession, r.Filing, r.Report, r.Form, r.Items, r.Primary}
+	if slices.Contains(cols, nil) {
+		return EdgarSubmissions{}, errors.New("submissions: recent column absent")
+	}
+	n := len(*r.Accession)
+	for _, col := range cols {
+		if len(*col) != n {
+			return EdgarSubmissions{}, errors.New("submissions: recent columns differ in length")
+		}
+	}
+	out := EdgarSubmissions{OlderFiles: len(d.Filings.Files)}
+	var lastOlder string
+	for i, f := range d.Filings.Files {
+		if f.FilingTo == nil {
+			return EdgarSubmissions{}, fmt.Errorf("submissions: files %d filingTo absent", i)
+		}
+		if _, err := valParseDay("submissions files filingTo", *f.FilingTo); err != nil {
+			return EdgarSubmissions{}, fmt.Errorf("submissions: files %d filingTo shape", i)
+		}
+		lastOlder = max(lastOlder, *f.FilingTo)
+	}
+	if lastOlder != "" {
+		d, _ := valParseDay("", lastOlder)
+		out.CoveredFrom = d.AddDate(0, 0, 1).Format("2006-01-02")
+	}
+	for i := range n {
+		f := EdgarFiling{Accession: (*r.Accession)[i], FilingDate: (*r.Filing)[i], ReportDate: (*r.Report)[i], Form: (*r.Form)[i], Items: (*r.Items)[i], PrimaryDocument: (*r.Primary)[i]}
+		if !edgarAccnShape.MatchString(f.Accession) {
+			return EdgarSubmissions{}, fmt.Errorf("submissions: recent %d accessionNumber shape", i)
+		}
+		if _, err := valParseDay("", f.FilingDate); err != nil {
+			return EdgarSubmissions{}, fmt.Errorf("submissions: recent %d filingDate shape", i)
+		}
+		if lastOlder != "" && f.FilingDate <= lastOlder {
+			return EdgarSubmissions{}, fmt.Errorf("submissions: recent %d overlaps older files", i)
+		}
+		out.Filings = append(out.Filings, f)
+	}
+	return out, nil
+}
+
+func (c *discClient) edgarSubmissions(ctx context.Context, cik int) (EdgarSubmissions, error) {
+	path := fmt.Sprintf("/submissions/CIK%010d.json", cik)
+	body, err := c.get(ctx, &c.edgar, edgarDataHost, path, nil)
+	if err != nil {
+		return EdgarSubmissions{}, err
+	}
+	s, err := parseEdgarSubmissions(body, cik)
+	if err != nil {
+		return EdgarSubmissions{}, discSchema(&c.edgar, edgarDataHost+path, err)
+	}
+	return s, nil
+}
+
+// edgarEarnings8K 는 실적 8-K(항목 목록에 정확히 2.02 가 있는 8-K, 8-K/A 제외)를 recent 순서(최신 먼저) 그대로 돌려줌.
+// 분기 대응(직전 연도 같은 분기)은 이 함수 밖 몫임. recent 가 덮지 못한 기간은 CoveredFrom 으로 판단함.
+func edgarEarnings8K(s EdgarSubmissions) []EdgarFiling {
+	var out []EdgarFiling
+	for _, f := range s.Filings {
+		if f.Form == "8-K" && slices.Contains(strings.Split(f.Items, ","), "2.02") {
+			out = append(out, f)
+		}
+	}
+	return out
+}
+
+// ---- Form 4 ----
+
+// edgarForm4Path 는 Form 4 원문 XML 경로임. primaryDocument 의 xsl 변환 머리(xslF345X06/ — 표본)를 떼면 원문 XML.
+func edgarForm4Path(cik int, f EdgarFiling) (string, error) {
+	m := edgarForm4Doc.FindStringSubmatch(f.PrimaryDocument)
+	if m == nil || !edgarAccnShape.MatchString(f.Accession) || cik <= 0 {
+		return "", fmt.Errorf("form 4 primary document %w", errUnmeasured)
+	}
+	return fmt.Sprintf("/Archives/edgar/data/%d/%s/%s", cik, strings.ReplaceAll(f.Accession, "-", ""), m[1]), nil
+}
+
+// edgarBool 은 Form 4 관계 불리언임. 표본 표기 true · false(AAPL) · 1 · 0(JPM), 요소 없음은 false(JPM 의 isDirector).
+func edgarBool(field string, p *string) (bool, error) {
+	if p == nil {
+		return false, nil
+	}
+	switch *p {
+	case "true", "1":
+		return true, nil
+	case "false", "0":
+		return false, nil
+	}
+	return false, fmt.Errorf("form 4: %s boolean shape", field)
+}
+
+// parseForm4 는 Form 4 원문 XML 의 비파생 거래(nonDerivativeTransaction)를 Form4Transaction 으로 풂.
+// 보유(nonDerivativeHolding) · 파생 표(derivativeTable)는 읽지 않음. 수량은 Form4Transaction 에 칸이 없어 읽지 않음.
+// 보고자는 정확히 한 명(여럿인 공동 신고는 표본에 없음).
+func parseForm4(body []byte, issuerCIK int, accn string) ([]Form4Transaction, error) {
+	var d struct {
+		XMLName      xml.Name `xml:"ownershipDocument"`
+		DocumentType string   `xml:"documentType"`
+		IssuerCik    string   `xml:"issuer>issuerCik"`
+		Owners       []struct {
+			Cik      string  `xml:"reportingOwnerId>rptOwnerCik"`
+			Director *string `xml:"reportingOwnerRelationship>isDirector"`
+			Officer  *string `xml:"reportingOwnerRelationship>isOfficer"`
+			TenPct   *string `xml:"reportingOwnerRelationship>isTenPercentOwner"`
+		} `xml:"reportingOwner"`
+		Txs []struct {
+			Date string `xml:"transactionDate>value"`
+			Code string `xml:"transactionCoding>transactionCode"`
+		} `xml:"nonDerivativeTable>nonDerivativeTransaction"`
+	}
+	if err := xml.NewDecoder(bytes.NewReader(body)).Decode(&d); err != nil {
+		return nil, errors.New("form 4: xml shape")
+	}
+	if d.DocumentType != "4" {
+		return nil, fmt.Errorf("form 4: document type %w", errUnmeasured)
+	}
+	if !edgarCIK10Shape.MatchString(d.IssuerCik) {
+		return nil, errors.New("form 4: issuer cik shape")
+	}
+	if n, _ := strconv.Atoi(d.IssuerCik); n != issuerCIK {
+		return nil, errors.New("form 4: issuer cik differs from request")
+	}
+	if len(d.Owners) != 1 {
+		return nil, fmt.Errorf("form 4: reporting owner count %w", errUnmeasured)
+	}
+	o := d.Owners[0]
+	if !edgarCIK10Shape.MatchString(o.Cik) {
+		return nil, errors.New("form 4: owner cik shape")
+	}
+	var rel [3]bool
+	for i, b := range []struct {
+		name string
+		p    *string
+	}{{"isOfficer", o.Officer}, {"isDirector", o.Director}, {"isTenPercentOwner", o.TenPct}} {
+		v, err := edgarBool(b.name, b.p)
+		if err != nil {
+			return nil, err
+		}
+		rel[i] = v
+	}
+	var out []Form4Transaction
+	for i, tx := range d.Txs {
+		if _, err := valParseDay("", tx.Date); err != nil {
+			return nil, fmt.Errorf("form 4: transaction %d date shape", i)
+		}
+		if !edgarTxCodeShape.MatchString(tx.Code) {
+			return nil, fmt.Errorf("form 4: transaction %d code shape", i)
+		}
+		out = append(out, Form4Transaction{ReporterID: o.Cik, IsOfficer: rel[0], IsDirector: rel[1], IsTenPercentOwner: rel[2], Code: tx.Code, Date: tx.Date, AccessionNumber: accn})
+	}
+	return out, nil
+}
+
+// edgarForm4Input 은 판정일 기준 30일 창(form4WindowDays — Form4Cluster 와 같은 창)에 접수된 Form 4 를 전부 읽어 Form4Input 을 만듦.
+// 창 시작을 recent 가 못 덮거나, 창 안 Form 4 하나라도 읽기 · 해석에 실패하거나, 창 안에 4/A(표본 발췌에 없음)가 있으면
+// Responded=false 와 그 사유를 돌려줌(0 건으로 대체하지 않음). 판정일 뒤 접수분은 읽지 않음(as-of).
+func (c *discClient) edgarForm4Input(ctx context.Context, symbol string, cik int, subs EdgarSubmissions, asOf string) (Form4Input, error) {
+	unavailable := Form4Input{Symbol: symbol}
+	end, err := valParseDay("as-of", asOf)
+	if err != nil {
+		return unavailable, err
+	}
+	start := end.AddDate(0, 0, -(form4WindowDays - 1)).Format("2006-01-02")
+	subsEndpoint := edgarDataHost + fmt.Sprintf("/submissions/CIK%010d.json", cik)
+	if subs.CoveredFrom != "" && subs.CoveredFrom > start {
+		return unavailable, discFail(&c.edgar, subsEndpoint, discReasonCoverage, "window start before recent")
+	}
+	in := Form4Input{Symbol: symbol, Responded: true, Transactions: []Form4Transaction{}}
+	for _, f := range subs.Filings {
+		if f.FilingDate < start || f.FilingDate > asOf {
+			continue
+		}
+		switch f.Form {
+		case "4":
+		case "4/A":
+			return unavailable, discFail(&c.edgar, subsEndpoint, discReasonUnmeasured, "form 4/A in window")
+		default:
+			continue
+		}
+		path, err := edgarForm4Path(cik, f)
+		if err != nil {
+			return unavailable, discSchema(&c.edgar, edgarWWWHost, err)
+		}
+		body, err := c.get(ctx, &c.edgar, edgarWWWHost, path, nil)
+		if err != nil {
+			return unavailable, err
+		}
+		txs, err := parseForm4(body, cik, f.Accession)
+		if err != nil {
+			return unavailable, discSchema(&c.edgar, edgarWWWHost+path, err)
+		}
+		in.Transactions = append(in.Transactions, txs...)
+	}
+	return in, nil
+}
+
+// ---- companyfacts ----
+
+// EdgarFacts 는 companyfacts 하나에서 만든 정기보고서들과 직전 회계연도 주당 배당임.
+type EdgarFacts struct {
+	Reports []DiscReport `json:"reports"`
+	DiscDPS
+	Notes []string `json:"notes,omitempty"` // 버린 접수번호와 이유
+}
+
+// US 주당 배당 결측 사유(D10 44).
+const (
+	edgarDPSAbsentWithHistory = "dps_absent_with_history" // 최근 10-K 에 값이 없지만 최근 3개 회계연도 10-K 안에 배당 값이 있음
+	edgarDPSHistoryShort      = "dps_history_short"       // 연속 3개 회계연도 10-K 가 없음 — 무배당을 증명 못 함(Manager 해석)
+)
+
+// US 개념 표(us-gaap, 단위 USD). 지배주주 순이익 = NetIncomeLoss, 지배주주 자본 = StockholdersEquity.
+// 자본총계 · 납입자본 · 유동자산 · 재고 · 유동부채는 표에 없음(not_mapped — 보고 대상).
+var edgarConcepts = []struct {
+	field, concept string
+	flow           bool
+	set            func(*ValReport, *string)
+}{
+	{"revenue", "RevenueFromContractWithCustomerExcludingAssessedTax", true, func(r *ValReport, v *string) { r.Revenue = v }},
+	{"operating_income", "OperatingIncomeLoss", true, func(r *ValReport, v *string) { r.OperatingIncome = v }},
+	{"net_income_owners", "NetIncomeLoss", true, func(r *ValReport, v *string) { r.NetIncomeOwners = v }},
+	{"equity_owners", "StockholdersEquity", false, func(r *ValReport, v *string) { r.EquityOwners = v }},
+	{"total_liabilities", "Liabilities", false, func(r *ValReport, v *string) { r.TotalLiabilities = v }},
+}
+
+var edgarUnmapped = []string{"current_assets", "current_liabilities", "inventories", "paid_in_capital", "total_equity"}
+
+const edgarDPSConcept = "CommonStockDividendsPerShareDeclared" // 단위 USD/shares
+
+// edgarDividendEvidence 는 「배당 이력 있음」의 증거로 세는 us-gaap 개념들임(Manager 해석, 2026-12-07 — 사람 원문 「무배당과 정보없음은 다릅니다」).
+// 무배당 0 은 이 목록 어디에도 세 10-K 접수번호의 0 이 아닌 사실이 없을 때만. 주당 값은 edgarDPSConcept 에서만 읽음(다른 개념에서 짓지 않음).
+var edgarDividendEvidence = []string{
+	edgarDPSConcept, "CommonStockDividendsPerShareCashPaid", "PaymentsOfDividends", "PaymentsOfDividendsCommonStock",
+	"PaymentsOfOrdinaryDividends", "Dividends", "DividendsCommonStock", "DividendsCommonStockCash", "DividendsCash",
+}
+
+// edgarNonZero 는 값이 0 이 아닌지 봄. 읽을 수 없는 값은 0 이 아닌 쪽(증거 있음 → 결측)으로 셈 — 0 을 늘리는 쪽으로 틀리지 않게.
+func edgarNonZero(v json.Number) bool {
+	r, ok := new(big.Rat).SetString(string(v))
+	return !ok || r.Sign() != 0
+}
+
+// edgarKinds 는 fp → (보고서 종류, 누적 분기 수, 허용 form)임. fy · fp 는 사실이 아니라 **접수 문서**의 회계연도 · 기간임(표본).
+var edgarKinds = map[string]struct {
+	kind     string
+	quarters int
+	form     string
+}{"Q1": {ValKindQ1, 1, "10-Q"}, "Q2": {ValKindH1, 2, "10-Q"}, "Q3": {ValKindQ3, 3, "10-Q"}, "FY": {ValKindFY, 4, "10-K"}}
+
+type edgarRawFact struct {
+	Start *string     `json:"start"`
+	End   string      `json:"end"`
+	Val   json.Number `json:"val"`
+	Accn  string      `json:"accn"`
+	Fy    *int        `json:"fy"`
+	Fp    *string     `json:"fp"`
+	Form  string      `json:"form"`
+	Filed string      `json:"filed"`
+}
+
+type edgarAccn struct {
+	fy               int
+	fp               *string
+	fyNull           bool
+	form, filed, end string
+	kind             string
+	quarters         int
+}
+
+// edgarPick 은 접수번호 하나 · 개념 하나의 값을 고름. 기말(end) 사실만, 흐름은 가장 이른 start(누적)이고 기간이 분기 수 × 91일 ± 7일이어야 함.
+func edgarPick(facts []edgarRawFact, accn string, a edgarAccn, flow bool) (string, string) {
+	var hits []edgarRawFact
+	for _, f := range facts {
+		if f.Accn == accn && f.End == a.end && (f.Start != nil) == flow {
+			hits = append(hits, f)
+		}
+	}
+	if len(hits) == 0 {
+		return "", "concept_absent"
+	}
+	if flow {
+		minStart := *hits[0].Start
+		for _, f := range hits {
+			minStart = min(minStart, *f.Start)
+		}
+		hits = slices.DeleteFunc(hits, func(f edgarRawFact) bool { return *f.Start != minStart })
+		s, _ := valParseDay("", minStart)
+		e, _ := valParseDay("", a.end)
+		days := int(e.Sub(s).Hours() / 24)
+		if want := a.quarters * 91; days < want-7 || days > want+7 {
+			return "", "duration_mismatch"
+		}
+	}
+	for _, f := range hits {
+		if f.Val != hits[0].Val {
+			return "", "value_conflict"
+		}
+	}
+	return string(hits[0].Val), ""
+}
+
+// parseEdgarFacts 는 companyfacts 를 정기보고서들로 풂. 10-K · 10-Q 만(10-K/A 등 정정 · 8-K 는 버림), 판정일까지 접수된 것만,
+// 접수번호마다 기말 = 그 접수번호 사실 중 가장 늦은 end(비교 기간 사실도 같은 접수번호를 씀 — 표본).
+// 같은 (회계연도, 종류) 를 두 접수번호가 주장하면 둘 다 버림. 주당 배당은 판정일까지 가장 늦게 접수된 10-K 의 연간 값.
+func parseEdgarFacts(body []byte, cik int, asOf, observedAt string) (EdgarFacts, error) {
+	if _, err := valParseDay("as-of", asOf); err != nil {
+		return EdgarFacts{}, err
+	}
+	var d struct {
+		Cik   *int `json:"cik"`
+		Facts map[string]map[string]struct {
+			Units map[string][]edgarRawFact `json:"units"`
+		} `json:"facts"`
+	}
+	dec := json.NewDecoder(bytes.NewReader(body))
+	dec.UseNumber()
+	if dec.Decode(&d) != nil || d.Cik == nil {
+		return EdgarFacts{}, errors.New("companyfacts: json shape")
+	}
+	if *d.Cik != cik {
+		return EdgarFacts{}, errors.New("companyfacts: cik differs from request")
+	}
+	us, ok := d.Facts["us-gaap"]
+	if !ok {
+		return EdgarFacts{}, fmt.Errorf("companyfacts: us-gaap %w", errUnmeasured)
+	}
+	byConcept := map[string][]edgarRawFact{}
+	read := func(concept, unit string) error {
+		facts := us[concept].Units[unit]
+		for i, f := range facts {
+			if !edgarAccnShape.MatchString(f.Accn) || !edgarValShape.MatchString(string(f.Val)) {
+				return fmt.Errorf("companyfacts: %s %d accn or val shape", concept, i)
+			}
+			for _, day := range []string{f.End, f.Filed} {
+				if _, err := valParseDay("", day); err != nil {
+					return fmt.Errorf("companyfacts: %s %d date shape", concept, i)
+				}
+			}
+			if f.Start != nil {
+				if _, err := valParseDay("", *f.Start); err != nil || *f.Start > f.End {
+					return fmt.Errorf("companyfacts: %s %d start shape", concept, i)
+				}
+			}
+		}
+		byConcept[concept] = facts
+		return nil
+	}
+	for _, c := range edgarConcepts {
+		if err := read(c.concept, "USD"); err != nil {
+			return EdgarFacts{}, err
+		}
+	}
+	if err := read(edgarDPSConcept, "USD/shares"); err != nil {
+		return EdgarFacts{}, err
+	}
+
+	// 접수번호별 머리(fy · fp · form · filed 일치 확인)와 기말.
+	accns := map[string]*edgarAccn{}
+	var order []string
+	for _, facts := range byConcept {
+		for _, f := range facts {
+			if f.Form != "10-K" && f.Form != "10-Q" {
+				continue
+			}
+			a, seen := accns[f.Accn]
+			if !seen {
+				a = &edgarAccn{fyNull: f.Fy == nil, fp: f.Fp, form: f.Form, filed: f.Filed, end: f.End}
+				if f.Fy != nil {
+					a.fy = *f.Fy
+				}
+				accns[f.Accn] = a
+				order = append(order, f.Accn)
+				continue
+			}
+			if (f.Fy == nil) != a.fyNull || (f.Fy != nil && *f.Fy != a.fy) || (f.Fp == nil) != (a.fp == nil) || (f.Fp != nil && *f.Fp != *a.fp) || f.Form != a.form || f.Filed != a.filed {
+				return EdgarFacts{}, errors.New("companyfacts: accession header differs between facts")
+			}
+			a.end = max(a.end, f.End)
+		}
+	}
+	slices.Sort(order)
+
+	var out EdgarFacts
+	byKey := map[string][]string{} // "fy kind" → 접수번호들
+	for _, accn := range order {
+		a := accns[accn]
+		if a.filed > asOf {
+			continue
+		}
+		if a.fyNull || a.fp == nil {
+			out.Notes = append(out.Notes, accn+": fy or fp null")
+			continue
+		}
+		k, ok := edgarKinds[*a.fp]
+		if !ok || k.form != a.form {
+			out.Notes = append(out.Notes, accn+": fp and form not a measured pair")
+			continue
+		}
+		a.kind, a.quarters = k.kind, k.quarters
+		key := fmt.Sprintf("%d %s", a.fy, a.kind)
+		byKey[key] = append(byKey[key], accn)
+	}
+	keys := make([]string, 0, len(byKey))
+	for k := range byKey {
+		keys = append(keys, k)
+	}
+	slices.Sort(keys)
+	var latestFY string // 판정일까지 가장 늦게 접수된 10-K
+	for _, key := range keys {
+		if len(byKey[key]) > 1 {
+			out.Notes = append(out.Notes, key+": claimed by "+strings.Join(byKey[key], ", ")+" — dropped")
+			continue
+		}
+		accn := byKey[key][0]
+		a := accns[accn]
+		r := DiscReport{Report: ValReport{FiscalYear: a.fy, Kind: a.kind, Currency: "USD", FilingID: accn, Period: key, ObservedAt: observedAt}}
+		for _, c := range edgarConcepts {
+			if v, reason := edgarPick(byConcept[c.concept], accn, *a, c.flow); reason != "" {
+				r.Missing = append(r.Missing, c.field+": "+reason)
+			} else {
+				c.set(&r.Report, &v)
+			}
+		}
+		for _, f := range edgarUnmapped {
+			r.Missing = append(r.Missing, f+": not_mapped")
+		}
+		slices.Sort(r.Missing)
+		out.Reports = append(out.Reports, r)
+		if a.kind == ValKindFY && (latestFY == "" || a.filed > accns[latestFY].filed) {
+			latestFY = accn
+		}
+	}
+	kindOrder := map[string]int{ValKindQ1: 1, ValKindH1: 2, ValKindQ3: 3, ValKindFY: 4}
+	slices.SortFunc(out.Reports, func(x, y DiscReport) int {
+		if x.Report.FiscalYear != y.Report.FiscalYear {
+			return x.Report.FiscalYear - y.Report.FiscalYear
+		}
+		return kindOrder[x.Report.Kind] - kindOrder[y.Report.Kind]
+	})
+
+	var evidence []edgarRawFact // 단위 무관(USD · USD/shares 등) — 있는지만 셈
+	for _, c := range edgarDividendEvidence {
+		for _, facts := range us[c].Units {
+			evidence = append(evidence, facts...)
+		}
+	}
+	out.DiscDPS = edgarDPS(byConcept[edgarDPSConcept], evidence, accns, byKey, latestFY, observedAt)
+	return out, nil
+}
+
+// edgarDPS 는 판정일까지 가장 늦게 접수된 10-K 의 주당 배당임(D10 44). 그 10-K 에 값이 있으면 그 값,
+// 배당 개념 자체가 없으면(concept_absent) 회계연도 fy · fy−1 · fy−2 의 10-K(각각 한 접수번호)를 보고
+// 셋 어디에도 배당 증거(edgarDividendEvidence 의 0 이 아닌 사실)가 없을 때만 0(no_dividend_3y), 하나라도 있으면 결측,
+// 세 해 중 빈 해가 있으면 결측. 증거는 그 접수번호의 모든 기간을 셈(최근 10-K 의 비교 기간 값도 이력임).
+func edgarDPS(dps, evidence []edgarRawFact, accns map[string]*edgarAccn, byKey map[string][]string, latestFY, observedAt string) DiscDPS {
+	if latestFY == "" {
+		return dpsMissing("dps_no_annual_report")
+	}
+	a := accns[latestFY]
+	f := ValFact{Name: "dps", Unit: "USD", FilingID: latestFY, Period: a.end, ObservedAt: observedAt}
+	v, reason := edgarPick(dps, latestFY, *a, true)
+	if reason == "" {
+		f.Value = v
+		return dpsReported(f)
+	}
+	if reason != "concept_absent" {
+		return dpsMissing("dps_" + reason)
+	}
+	var three []string
+	for y := a.fy; y > a.fy-3; y-- {
+		ks := byKey[fmt.Sprintf("%d %s", y, ValKindFY)]
+		if len(ks) != 1 {
+			return dpsMissing(edgarDPSHistoryShort)
+		}
+		three = append(three, ks[0])
+	}
+	if slices.ContainsFunc(evidence, func(x edgarRawFact) bool { return slices.Contains(three, x.Accn) && edgarNonZero(x.Val) }) {
+		return dpsMissing(edgarDPSAbsentWithHistory)
+	}
+	return dpsNoDividend3y(f)
+}
+
+func (c *discClient) edgarCompanyFacts(ctx context.Context, cik int, asOf, observedAt string) (EdgarFacts, error) {
+	path := fmt.Sprintf("/api/xbrl/companyfacts/CIK%010d.json", cik)
+	body, err := c.get(ctx, &c.edgar, edgarDataHost, path, nil)
+	if err != nil {
+		return EdgarFacts{}, err
+	}
+	ef, err := parseEdgarFacts(body, cik, asOf, observedAt)
+	if err != nil {
+		return EdgarFacts{}, discSchema(&c.edgar, edgarDataHost+path, err)
+	}
+	return ef, nil
+}

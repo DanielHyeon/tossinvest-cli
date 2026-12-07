@@ -1,0 +1,72 @@
+{
+ "body_bytes": 3642453,
+ "body_sha256": "07c3523ebe3f631c4b634cc96df1817c3ad925edd41ad7d454076b844cd370fb",
+ "content_encoding": null,
+ "dart_message": null,
+ "dart_status": null,
+ "elapsed_ms": 411,
+ "endpoint": "corpCode.xml",
+ "error_kind": null,
+ "group": "opendart",
+ "headers": [
+  [
+   "Cache-Control",
+   "no-cache"
+  ],
+  [
+   "Cache-Control",
+   "no-store"
+  ],
+  [
+   "Connection",
+   "close"
+  ],
+  [
+   "Set-Cookie",
+   "WMONID=<값 생략>"
+  ],
+  [
+   "Pragma",
+   "no-cache"
+  ],
+  [
+   "Expires",
+   "0"
+  ],
+  [
+   "Content-Transfer-Encoding",
+   "binary"
+  ],
+  [
+   "Content-Disposition",
+   ": attachment; filename=CORPCODE.zip"
+  ],
+  [
+   "Date",
+   "Sun, 06 Dec 2026 23:02:43 GMT"
+  ],
+  [
+   "Content-Type",
+   "application/x-msdownload;charset=UTF-8"
+  ],
+  [
+   "Content-Length",
+   "3642453"
+  ]
+ ],
+ "host": "opendart.fss.or.kr",
+ "http_status": 200,
+ "id": "dart-01",
+ "params": {},
+ "path": "/api/corpCode.xml",
+ "received_utc": "2026-12-06T23:02:43.429289Z",
+ "stored": {
+  "excerpt_sha256": "9173f915462689a35a8734db83aca3846c247bf03400d0ece70b6bb070bd7e24",
+  "file": "dart-01.excerpt.gz",
+  "form": "excerpt",
+  "raw_gz_bytes": 3643581,
+  "raw_location": "~/.cache/tossos-a233/disclosure-samples/raw/",
+  "rule": "zip 첫 멤버 CORPCODE.xml 의 루트 <result> 아래 <list> 중 문서 순서 첫 3개 + stock_code 005930·105560 행만 남김; 각 행은 자식 태그 → 텍스트 그대로"
+ },
+ "wire_bytes": 3642453
+}

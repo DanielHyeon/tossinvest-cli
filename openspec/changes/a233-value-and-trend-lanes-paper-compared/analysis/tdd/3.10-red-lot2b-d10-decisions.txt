@@ -1,0 +1,14 @@
+# github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare [github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare.test]
+tools/a233-lane-paper-compare/disclosure_decisions_test.go:28:67: undefined: DartSharesBasisOutstanding
+tools/a233-lane-paper-compare/disclosure_decisions_test.go:29:61: undefined: DartSharesBasisIssuedSubstitute
+tools/a233-lane-paper-compare/disclosure_decisions_test.go:30:37: undefined: DartSharesMissing
+tools/a233-lane-paper-compare/disclosure_decisions_test.go:35:10: undefined: dartValShares
+tools/a233-lane-paper-compare/disclosure_decisions_test.go:50:23: undefined: dartValShares
+tools/a233-lane-paper-compare/disclosure_decisions_test.go:52:58: undefined: DartSharesBasisIssuedSubstitute
+tools/a233-lane-paper-compare/disclosure_decisions_test.go:60:12: undefined: dartValShares
+tools/a233-lane-paper-compare/disclosure_decisions_test.go:60:118: undefined: DartSharesBasisOutstanding
+tools/a233-lane-paper-compare/disclosure_decisions_test.go:79:48: undefined: DiscDPS
+tools/a233-lane-paper-compare/disclosure_decisions_test.go:95:51: undefined: DPSBasisReported
+tools/a233-lane-paper-compare/disclosure_decisions_test.go:95:51: too many errors
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare [build failed]
+FAIL

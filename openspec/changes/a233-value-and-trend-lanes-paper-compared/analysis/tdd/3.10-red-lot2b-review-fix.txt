@@ -1,0 +1,26 @@
+# a233 3.10 로트 2b — gstack review 지적 수리 RED(2026-12-07)
+# 지적: edgar.go parseEdgarTickers 가 응답 JSON 키를 오류 문구에 실음(본문 값 비노출 규칙 위반 — 보안 specialist · 적대 리뷰 둘 다)
+# 시험: TestDiscSecretsNeverLeakOnAnyPath 에 키 자리 연락처 두 사례 추가
+# 명령: rtk proxy go test -count=1 -run TestDiscSecretsNeverLeakOnAnyPath ./tools/a233-lane-paper-compare/
+
+--- FAIL: TestDiscSecretsNeverLeakOnAnyPath (0.01s)
+    disclosure_safety_test.go:135: edgar_ticker_key_echo: leaks "Fake Tester fake.tester@example.invalid" in a233: edgar www.sec.gov/files/company_tickers.json: schema (tickers: entry Fake Tester fake.tester@example.invalid fields)
+    disclosure_safety_test.go:135: edgar_ticker_key_echo: leaks "fake.tester" in a233: edgar www.sec.gov/files/company_tickers.json: schema (tickers: entry Fake Tester fake.tester@example.invalid fields)
+    disclosure_safety_test.go:135: edgar_ticker_key_echo: leaks "Fake Tester" in a233: edgar www.sec.gov/files/company_tickers.json: schema (tickers: entry Fake Tester fake.tester@example.invalid fields)
+    disclosure_safety_test.go:135: edgar_ticker_key_echo: leaks "Fake Tester fake.tester@example.invalid" in a233: edgar www.sec.gov/files/company_tickers.json: schema (tickers: entry Fake Tester fake.tester@example.invalid fields)
+    disclosure_safety_test.go:135: edgar_ticker_key_echo: leaks "fake.tester" in a233: edgar www.sec.gov/files/company_tickers.json: schema (tickers: entry Fake Tester fake.tester@example.invalid fields)
+    disclosure_safety_test.go:135: edgar_ticker_key_echo: leaks "Fake Tester" in a233: edgar www.sec.gov/files/company_tickers.json: schema (tickers: entry Fake Tester fake.tester@example.invalid fields)
+    disclosure_safety_test.go:135: edgar_ticker_key_echo: leaks "Fake Tester fake.tester@example.invalid" in {"group":"edgar","endpoint":"www.sec.gov/files/company_tickers.json","reason":"schema","detail":"tickers: entry Fake Tester fake.tester@example.invalid fields"}
+    disclosure_safety_test.go:135: edgar_ticker_key_echo: leaks "fake.tester" in {"group":"edgar","endpoint":"www.sec.gov/files/company_tickers.json","reason":"schema","detail":"tickers: entry Fake Tester fake.tester@example.invalid fields"}
+    disclosure_safety_test.go:135: edgar_ticker_key_echo: leaks "Fake Tester" in {"group":"edgar","endpoint":"www.sec.gov/files/company_tickers.json","reason":"schema","detail":"tickers: entry Fake Tester fake.tester@example.invalid fields"}
+    disclosure_safety_test.go:135: edgar_ticker_key_echo: leaks "Fake Tester fake.tester@example.invalid" in {Group:edgar Endpoint:www.sec.gov/files/company_tickers.json Reason:schema Detail:tickers: entry Fake Tester fake.tester@example.invalid fields}
+    disclosure_safety_test.go:135: edgar_ticker_key_echo: leaks "fake.tester" in {Group:edgar Endpoint:www.sec.gov/files/company_tickers.json Reason:schema Detail:tickers: entry Fake Tester fake.tester@example.invalid fields}
+    disclosure_safety_test.go:135: edgar_ticker_key_echo: leaks "Fake Tester" in {Group:edgar Endpoint:www.sec.gov/files/company_tickers.json Reason:schema Detail:tickers: entry Fake Tester fake.tester@example.invalid fields}
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.011s
+FAIL
+rc=1
+
+# GREEN(수리 뒤 — edgar.go: 키를 버리는 range, 오류 문구를 고정 문구로)
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.009s
+rc=0
