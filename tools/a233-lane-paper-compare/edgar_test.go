@@ -6,6 +6,7 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -251,8 +252,12 @@ func TestEdgarFactsAAPL(t *testing.T) {
 		valStr(v.NetIncomeOwners) != "132175000000" || valStr(v.EquityOwners) != "112093000000" || valStr(v.TotalLiabilities) != "292455000000" {
 		t.Fatalf("2026 FY = %+v", v)
 	}
-	if v.TotalEquity != nil || !slices.Contains(fy.Missing, "total_equity: not_mapped") {
-		t.Fatalf("total equity = %s missing %v", valStr(v.TotalEquity), fy.Missing)
+	// 계약 변경(D10 53): 자본총계는 StockholdersEquity(1순위) — not_mapped 아님. 이 발췌에는 유동 개념이 없어 결측,
+	// Inventory 접두 개념도 없어 재고는 0(근거 표시) — 발췌의 한계라 재고 · 유동 실모양은 edgar-03b(us_financial_test.go)에서 봄.
+	if valStr(v.TotalEquity) != "112093000000" || fy.Basis["total_equity"] != "StockholdersEquity" ||
+		!reflect.DeepEqual(fy.Missing, []string{"current_assets: concept_absent", "current_liabilities: concept_absent", "paid_in_capital: not_used_us"}) ||
+		valStr(v.Inventories) != "0" || fy.Basis["inventories"] != edgarBasisNoInventory {
+		t.Fatalf("total equity = %s missing %v basis %v", valStr(v.TotalEquity), fy.Missing, fy.Basis)
 	}
 	if h1 := find(2026, ValKindH1); h1 == nil || valStr(h1.Report.Revenue) != "254940000000" { // 3개월 111184000000 이 아님
 		t.Fatalf("2026 H1 = %+v", h1)
@@ -345,7 +350,8 @@ func TestEdgarFactsRules(t *testing.T) {
 	}
 }
 
-// 기존 채점 입력에 그대로 들어감 — 항목 2 · 3 은 채점되고, 항목 4 는 자본총계(TotalEquity) 개념이 표에 없어 결측임을 고정함(보고 대상).
+// 기존 채점 입력에 그대로 들어감 — 항목 2 · 3 은 채점됨. 항목 4(부채비율)는 자본총계 매핑(D10 53) 뒤 채점됨:
+// 부채총계 ÷ StockholdersEquity = 292455000000 ÷ 112093000000(계약 변경 — 전에는 not_mapped 로 결측이었음).
 func TestEdgarFactsFeedExistingScore(t *testing.T) {
 	ef, err := parseEdgarFacts(discFixture(t, "edgar-03-companyfacts-aapl-excerpt.json"), aaplCIK, "2026-12-07", testObservedAt)
 	if err != nil {
@@ -366,11 +372,8 @@ func TestEdgarFactsFeedExistingScore(t *testing.T) {
 	if byItem[2].Status != ScoreStatusScored || byItem[3].Status != ScoreStatusScored {
 		t.Fatalf("items 2/3 = %+v %+v", byItem[2], byItem[3])
 	}
-	if byItem[4].Status != ScoreStatusMissing || !slices.ContainsFunc(byItem[4].Missing, func(s string) bool { return strings.Contains(s, "total_equity") }) {
+	if byItem[4].Status != ScoreStatusScored || byItem[4].Values["debt_ratio"] != "292455/112093" {
 		t.Fatalf("item 4 = %+v", byItem[4])
-	}
-	if res.Subtotal != nil {
-		t.Fatal("subtotal computed with item 4 missing")
 	}
 }
 

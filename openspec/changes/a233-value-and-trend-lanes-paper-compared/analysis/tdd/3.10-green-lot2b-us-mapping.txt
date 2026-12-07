@@ -1,0 +1,851 @@
+=== RUN   TestDayPhaseOrder
+--- PASS: TestDayPhaseOrder (0.01s)
+=== RUN   TestEntryHeldNoCarry
+--- PASS: TestEntryHeldNoCarry (0.03s)
+=== RUN   TestEntryDayExitAfterEntryLabel
+--- PASS: TestEntryDayExitAfterEntryLabel (0.02s)
+=== RUN   TestExitPhaseDayTwo
+--- PASS: TestExitPhaseDayTwo (0.01s)
+=== RUN   TestEntryGapRules
+--- PASS: TestEntryGapRules (0.00s)
+=== RUN   TestPlaceBuyReducesOrHolds
+--- PASS: TestPlaceBuyReducesOrHolds (0.00s)
+=== RUN   TestRegimeWorsening
+--- PASS: TestRegimeWorsening (0.01s)
+=== RUN   TestBAndNoAvgByteIdentical
+--- PASS: TestBAndNoAvgByteIdentical (0.06s)
+=== RUN   TestExtendedHoursLedgerIdentical
+--- PASS: TestExtendedHoursLedgerIdentical (0.12s)
+=== RUN   TestBuyJudgedFromNextBar
+--- PASS: TestBuyJudgedFromNextBar (0.01s)
+=== RUN   TestDayInputGuards
+--- PASS: TestDayInputGuards (0.06s)
+=== RUN   TestHaltedHoldingDoesNotBlockSells
+--- PASS: TestHaltedHoldingDoesNotBlockSells (0.00s)
+=== RUN   TestReentryWait
+--- PASS: TestReentryWait (0.01s)
+=== RUN   TestPendingAddAfterStopIsDropped
+--- PASS: TestPendingAddAfterStopIsDropped (0.03s)
+=== RUN   TestWorsenedComparesWithPreviousRegime
+--- PASS: TestWorsenedComparesWithPreviousRegime (0.01s)
+=== RUN   TestPlaceBuyHoldReasons
+=== RUN   TestPlaceBuyHoldReasons/averaging_cash_floor_all_or_nothing
+=== RUN   TestPlaceBuyHoldReasons/equity_unavailable_buys_nothing
+=== RUN   TestPlaceBuyHoldReasons/qty_zero_names_the_binding_cap
+=== RUN   TestPlaceBuyHoldReasons/entry_day_exit_unavailable
+--- PASS: TestPlaceBuyHoldReasons (0.00s)
+    --- PASS: TestPlaceBuyHoldReasons/averaging_cash_floor_all_or_nothing (0.00s)
+    --- PASS: TestPlaceBuyHoldReasons/equity_unavailable_buys_nothing (0.00s)
+    --- PASS: TestPlaceBuyHoldReasons/qty_zero_names_the_binding_cap (0.00s)
+    --- PASS: TestPlaceBuyHoldReasons/entry_day_exit_unavailable (0.00s)
+=== RUN   TestDailyDefectScope
+--- PASS: TestDailyDefectScope (0.06s)
+=== RUN   TestDelayedStopOnNextValidBar
+--- PASS: TestDelayedStopOnNextValidBar (0.00s)
+=== RUN   TestDelayedStopMarkClearsOnValidBar
+--- PASS: TestDelayedStopMarkClearsOnValidBar (0.01s)
+=== RUN   TestDelayedStopCarriesAcrossDays
+--- PASS: TestDelayedStopCarriesAcrossDays (0.00s)
+=== RUN   TestDroppedBarPriceNeverFills
+--- PASS: TestDroppedBarPriceNeverFills (0.00s)
+=== RUN   TestBadBarDoesNotStopOtherStops
+--- PASS: TestBadBarDoesNotStopOtherStops (0.01s)
+=== RUN   TestBadBarBlocksBuys
+--- PASS: TestBadBarBlocksBuys (0.01s)
+=== RUN   TestBadIndexBarGapNotApplied
+--- PASS: TestBadIndexBarGapNotApplied (0.00s)
+=== RUN   TestTakeProfitAfterBadBarIsNotMarked
+--- PASS: TestTakeProfitAfterBadBarIsNotMarked (0.00s)
+=== RUN   TestCleanInputByteIdenticalToBefore
+--- PASS: TestCleanInputByteIdenticalToBefore (0.10s)
+=== RUN   TestNewEntryExitUnavailableDelayedStopNextDay
+--- PASS: TestNewEntryExitUnavailableDelayedStopNextDay (0.00s)
+=== RUN   TestBadStockOpenBarGapNotApplied
+--- PASS: TestBadStockOpenBarGapNotApplied (0.00s)
+=== RUN   TestUSProxyGapBadBar
+--- PASS: TestUSProxyGapBadBar (0.00s)
+=== RUN   TestCheckRecordsDelayedStopOnlyOnStopSells
+--- PASS: TestCheckRecordsDelayedStopOnlyOnStopSells (0.00s)
+=== RUN   TestRegularBadBarHasNoPrices
+--- PASS: TestRegularBadBarHasNoPrices (0.00s)
+=== RUN   TestSameBarAveragingAndStopStopWins
+--- PASS: TestSameBarAveragingAndStopStopWins (0.00s)
+=== RUN   TestAveragingThenStopUsesNewAverage
+--- PASS: TestAveragingThenStopUsesNewAverage (0.00s)
+=== RUN   TestLaterSellCashNotUsedForEarlierBuy
+--- PASS: TestLaterSellCashNotUsedForEarlierBuy (0.01s)
+=== RUN   TestSameBarTakeProfitFundsBuy
+--- PASS: TestSameBarTakeProfitFundsBuy (0.01s)
+=== RUN   TestOpenSellAndStopFirstBarStopWins
+--- PASS: TestOpenSellAndStopFirstBarStopWins (0.00s)
+=== RUN   TestBuyBarNotExitJudged
+--- PASS: TestBuyBarNotExitJudged (0.00s)
+=== RUN   TestFillPhaseIgnoresDayBar
+--- PASS: TestFillPhaseIgnoresDayBar (0.04s)
+=== RUN   TestSignalPhaseMakesNoTrades
+--- PASS: TestSignalPhaseMakesNoTrades (0.03s)
+=== RUN   TestRegimeReduceAfterReasonSells
+--- PASS: TestRegimeReduceAfterReasonSells (0.00s)
+=== RUN   TestUnjudgedRegimeBlocksNewOnly
+--- PASS: TestUnjudgedRegimeBlocksNewOnly (0.00s)
+=== RUN   TestWorsenedComparedWithLastJudged
+--- PASS: TestWorsenedComparedWithLastJudged (0.00s)
+=== RUN   TestCloseSourcePerMarket
+--- PASS: TestCloseSourcePerMarket (0.00s)
+=== RUN   TestUnjudgedNextDayAddsUseDefenseCap
+--- PASS: TestUnjudgedNextDayAddsUseDefenseCap (0.01s)
+=== RUN   TestFillMarksUseDayBeforeEvenWithValidDayBar
+--- PASS: TestFillMarksUseDayBeforeEvenWithValidDayBar (0.01s)
+=== RUN   TestSameLabelBuysInSymbolOrder
+--- PASS: TestSameLabelBuysInSymbolOrder (0.01s)
+=== RUN   TestNewEntryClearsOldStopRecord
+--- PASS: TestNewEntryClearsOldStopRecord (0.01s)
+=== RUN   TestSameLabelStopsInSymbolOrder
+--- PASS: TestSameLabelStopsInSymbolOrder (0.00s)
+=== RUN   TestRegimeReduceEventUSCap
+--- PASS: TestRegimeReduceEventUSCap (0.00s)
+=== RUN   TestSignalPhaseMissingHeldDailyIsHardError
+--- PASS: TestSignalPhaseMissingHeldDailyIsHardError (0.00s)
+=== RUN   TestSignalPhaseMissingCandidateDailyIsNotAnError
+--- PASS: TestSignalPhaseMissingCandidateDailyIsNotAnError (0.00s)
+=== RUN   TestFillPhaseMissingDailyIsHardError
+--- PASS: TestFillPhaseMissingDailyIsHardError (0.01s)
+=== RUN   TestMissingDailyNotFirstSymbolIsHardError
+--- PASS: TestMissingDailyNotFirstSymbolIsHardError (0.00s)
+=== RUN   TestLaneSignalsEquityUnavailableIsAnError
+--- PASS: TestLaneSignalsEquityUnavailableIsAnError (0.00s)
+=== RUN   TestMoneyRounding
+--- PASS: TestMoneyRounding (0.00s)
+=== RUN   TestTradeFeeExcludesFX
+--- PASS: TestTradeFeeExcludesFX (0.00s)
+=== RUN   TestNewLedgerSeed
+--- PASS: TestNewLedgerSeed (0.00s)
+=== RUN   TestCheckRecordsBuyFields
+--- PASS: TestCheckRecordsBuyFields (0.00s)
+=== RUN   TestCheckRecordsShapes
+--- PASS: TestCheckRecordsShapes (0.00s)
+=== RUN   TestBuyRoomBoundaries
+--- PASS: TestBuyRoomBoundaries (0.00s)
+=== RUN   TestBookNeedsMarks
+--- PASS: TestBookNeedsMarks (0.00s)
+=== RUN   TestExitOverBarsLaneA
+--- PASS: TestExitOverBarsLaneA (0.00s)
+=== RUN   TestExitOverBarsLaneB
+--- PASS: TestExitOverBarsLaneB (0.00s)
+=== RUN   TestSellAndBuyCash
+--- PASS: TestSellAndBuyCash (0.00s)
+=== RUN   TestLaneATarget
+--- PASS: TestLaneATarget (0.00s)
+=== RUN   TestDividendCashNoReinvest
+--- PASS: TestDividendCashNoReinvest (0.00s)
+=== RUN   TestDartValSharesSubstitution
+--- PASS: TestDartValSharesSubstitution (0.00s)
+=== RUN   TestDartDPSThreeYearRule
+--- PASS: TestDartDPSThreeYearRule (0.00s)
+=== RUN   TestEdgarDPSThreeYearRule
+--- PASS: TestEdgarDPSThreeYearRule (0.00s)
+=== RUN   TestDartCBHeldWhenContainsButNotExact
+--- PASS: TestDartCBHeldWhenContainsButNotExact (0.00s)
+=== RUN   TestDartConvertibleBondsReturnsHeld
+--- PASS: TestDartConvertibleBondsReturnsHeld (0.00s)
+=== RUN   TestDisclosureAsOfDate
+--- PASS: TestDisclosureAsOfDate (0.00s)
+=== RUN   TestEdgarFactsFiledOnAsOfIncluded
+--- PASS: TestEdgarFactsFiledOnAsOfIncluded (0.00s)
+=== RUN   TestEdgarForm4FiledOnAsOfIncluded
+--- PASS: TestEdgarForm4FiledOnAsOfIncluded (0.00s)
+=== RUN   TestEdgarDPSDividendEvidenceConcepts
+--- PASS: TestEdgarDPSDividendEvidenceConcepts (0.00s)
+=== RUN   TestDiscRequestsArePinnedGETWithCredentialsWhereDue
+--- PASS: TestDiscRequestsArePinnedGETWithCredentialsWhereDue (0.00s)
+=== RUN   TestDiscRejectsHostOutsideGroup
+--- PASS: TestDiscRejectsHostOutsideGroup (0.00s)
+=== RUN   TestDiscDoesNotFollowRedirects
+--- PASS: TestDiscDoesNotFollowRedirects (0.00s)
+=== RUN   TestDiscTimeoutAndCancel
+--- PASS: TestDiscTimeoutAndCancel (0.05s)
+=== RUN   TestDiscCallCapIsExactPerGroup
+--- PASS: TestDiscCallCapIsExactPerGroup (0.00s)
+=== RUN   TestDiscHTTPAuthAndLimitLatchOnlyTheirGroup
+--- PASS: TestDiscHTTPAuthAndLimitLatchOnlyTheirGroup (0.00s)
+=== RUN   TestDiscDartBodyStatusLatch
+--- PASS: TestDiscDartBodyStatusLatch (0.00s)
+=== RUN   TestDiscEdgarPacing
+--- PASS: TestDiscEdgarPacing (0.00s)
+=== RUN   TestDiscClientCapBounds
+--- PASS: TestDiscClientCapBounds (0.00s)
+=== RUN   TestDiscBodyLimit
+--- PASS: TestDiscBodyLimit (0.00s)
+=== RUN   TestDiscFailedCallsCountTowardCap
+=== RUN   TestDiscFailedCallsCountTowardCap/transport/opendart
+=== RUN   TestDiscFailedCallsCountTowardCap/transport/edgar
+=== RUN   TestDiscFailedCallsCountTowardCap/transport_timeout_err/opendart
+=== RUN   TestDiscFailedCallsCountTowardCap/transport_timeout_err/edgar
+=== RUN   TestDiscFailedCallsCountTowardCap/client_timeout/opendart
+=== RUN   TestDiscFailedCallsCountTowardCap/client_timeout/edgar
+=== RUN   TestDiscFailedCallsCountTowardCap/http_500/opendart
+=== RUN   TestDiscFailedCallsCountTowardCap/http_500/edgar
+=== RUN   TestDiscFailedCallsCountTowardCap/http_404/opendart
+=== RUN   TestDiscFailedCallsCountTowardCap/http_404/edgar
+=== RUN   TestDiscFailedCallsCountTowardCap/redirect_302/opendart
+=== RUN   TestDiscFailedCallsCountTowardCap/redirect_302/edgar
+=== RUN   TestDiscFailedCallsCountTowardCap/body_too_large/opendart
+=== RUN   TestDiscFailedCallsCountTowardCap/body_too_large/edgar
+--- PASS: TestDiscFailedCallsCountTowardCap (0.12s)
+    --- PASS: TestDiscFailedCallsCountTowardCap/transport/opendart (0.00s)
+    --- PASS: TestDiscFailedCallsCountTowardCap/transport/edgar (0.00s)
+    --- PASS: TestDiscFailedCallsCountTowardCap/transport_timeout_err/opendart (0.00s)
+    --- PASS: TestDiscFailedCallsCountTowardCap/transport_timeout_err/edgar (0.00s)
+    --- PASS: TestDiscFailedCallsCountTowardCap/client_timeout/opendart (0.06s)
+    --- PASS: TestDiscFailedCallsCountTowardCap/client_timeout/edgar (0.06s)
+    --- PASS: TestDiscFailedCallsCountTowardCap/http_500/opendart (0.00s)
+    --- PASS: TestDiscFailedCallsCountTowardCap/http_500/edgar (0.00s)
+    --- PASS: TestDiscFailedCallsCountTowardCap/http_404/opendart (0.00s)
+    --- PASS: TestDiscFailedCallsCountTowardCap/http_404/edgar (0.00s)
+    --- PASS: TestDiscFailedCallsCountTowardCap/redirect_302/opendart (0.00s)
+    --- PASS: TestDiscFailedCallsCountTowardCap/redirect_302/edgar (0.00s)
+    --- PASS: TestDiscFailedCallsCountTowardCap/body_too_large/opendart (0.00s)
+    --- PASS: TestDiscFailedCallsCountTowardCap/body_too_large/edgar (0.00s)
+=== RUN   TestDartJSONBodyRequiresStatusField
+--- PASS: TestDartJSONBodyRequiresStatusField (0.00s)
+=== RUN   TestEdgarForm4WindowEdge
+--- PASS: TestEdgarForm4WindowEdge (0.00s)
+=== RUN   TestEdgarFlowDurationTolerance
+--- PASS: TestEdgarFlowDurationTolerance (0.00s)
+=== RUN   TestDiscSecretsNeverLeakOnAnyPath
+--- PASS: TestDiscSecretsNeverLeakOnAnyPath (0.00s)
+=== RUN   TestEarnWindowEdges
+=== RUN   TestEarnWindowEdges/trading-day_estimate
+=== RUN   TestEarnWindowEdges/weekend_estimate
+=== RUN   TestEarnWindowEdges/holiday_inside_window
+--- PASS: TestEarnWindowEdges (0.00s)
+    --- PASS: TestEarnWindowEdges/trading-day_estimate (0.00s)
+    --- PASS: TestEarnWindowEdges/weekend_estimate (0.00s)
+    --- PASS: TestEarnWindowEdges/holiday_inside_window (0.00s)
+=== RUN   TestEarnNotHeldReasonBoundaries
+--- PASS: TestEarnNotHeldReasonBoundaries (0.00s)
+=== RUN   TestEarnActualAndEstimateError
+--- PASS: TestEarnActualAndEstimateError (0.00s)
+=== RUN   TestEarnPriorYearMissingHolds
+--- PASS: TestEarnPriorYearMissingHolds (0.00s)
+=== RUN   TestEarnNotHeldReasonRejectsBrokenRecord
+--- PASS: TestEarnNotHeldReasonRejectsBrokenRecord (0.00s)
+=== RUN   TestEarnRejectsBadInput
+--- PASS: TestEarnRejectsBadInput (0.00s)
+=== RUN   TestEdgarTickers
+--- PASS: TestEdgarTickers (0.00s)
+=== RUN   TestEdgarSubmissionsCoverage
+--- PASS: TestEdgarSubmissionsCoverage (0.00s)
+=== RUN   TestEdgarSubmissionsSchema
+--- PASS: TestEdgarSubmissionsSchema (0.00s)
+=== RUN   TestEdgarEarnings8K
+--- PASS: TestEdgarEarnings8K (0.00s)
+=== RUN   TestEdgarForm4Path
+--- PASS: TestEdgarForm4Path (0.00s)
+=== RUN   TestEdgarParseForm4
+--- PASS: TestEdgarParseForm4 (0.00s)
+=== RUN   TestEdgarParseForm4Schema
+--- PASS: TestEdgarParseForm4Schema (0.00s)
+=== RUN   TestEdgarForm4Input
+--- PASS: TestEdgarForm4Input (0.00s)
+=== RUN   TestEdgarFactsAAPL
+--- PASS: TestEdgarFactsAAPL (0.00s)
+=== RUN   TestEdgarFactsRules
+--- PASS: TestEdgarFactsRules (0.00s)
+=== RUN   TestEdgarFactsFeedExistingScore
+--- PASS: TestEdgarFactsFeedExistingScore (0.00s)
+=== RUN   TestEdgarDividendCalendarHasNoDate
+--- PASS: TestEdgarDividendCalendarHasNoDate (0.00s)
+=== RUN   TestEdgarGuardsPinnedAfterReview
+--- PASS: TestEdgarGuardsPinnedAfterReview (0.00s)
+=== RUN   TestMinuteFillsCalendarAndMissing
+--- PASS: TestMinuteFillsCalendarAndMissing (0.00s)
+=== RUN   TestFinBasePasses
+--- PASS: TestFinBasePasses (0.00s)
+=== RUN   TestFinBoundaryTable
+=== RUN   TestFinBoundaryTable/operating_income_-1
+=== RUN   TestFinBoundaryTable/operating_income_0
+=== RUN   TestFinBoundaryTable/net_income_-1
+=== RUN   TestFinBoundaryTable/equity_below_paid-in
+=== RUN   TestFinBoundaryTable/equity_equals_paid-in
+=== RUN   TestFinBoundaryTable/roe_14.99
+=== RUN   TestFinBoundaryTable/roe_15.00
+=== RUN   TestFinBoundaryTable/roe_15.01
+=== RUN   TestFinBoundaryTable/bps_nonpositive
+=== RUN   TestFinBoundaryTable/manufacturing_100
+=== RUN   TestFinBoundaryTable/manufacturing_100.01
+=== RUN   TestFinBoundaryTable/construction_600
+=== RUN   TestFinBoundaryTable/construction_600.01
+=== RUN   TestFinBoundaryTable/wholesale_equals_average
+=== RUN   TestFinBoundaryTable/wholesale_above_average
+=== RUN   TestFinBoundaryTable/manufacturing_above_average_under_cap
+=== RUN   TestFinBoundaryTable/quick_66.99
+=== RUN   TestFinBoundaryTable/quick_67
+=== RUN   TestFinBoundaryTable/cb_same_day
+=== RUN   TestFinBoundaryTable/cb_exactly_12_months
+=== RUN   TestFinBoundaryTable/cb_12_months_+_1_day
+=== RUN   TestFinBoundaryTable/cb_unchecked
+=== RUN   TestFinBoundaryTable/cb_unchecked_with_in-window_filing
+=== RUN   TestFinBoundaryTable/bps_zero
+=== RUN   TestFinBoundaryTable/bps_nonpositive_with_net_income_missing
+=== RUN   TestFinBoundaryTable/total_equity_zero
+=== RUN   TestFinBoundaryTable/total_equity_negative
+=== RUN   TestFinBoundaryTable/total_equity_negative_with_liabilities_missing
+=== RUN   TestFinBoundaryTable/current_liabilities_zero
+=== RUN   TestFinBoundaryTable/current_liabilities_negative
+=== RUN   TestFinBoundaryTable/current_assets_missing
+=== RUN   TestFinBoundaryTable/missing_plus_exclusion
+=== RUN   TestFinBoundaryTable/quarter_report_missing
+=== RUN   TestFinBoundaryTable/industry_code_missing
+=== RUN   TestFinBoundaryTable/peers_4
+--- PASS: TestFinBoundaryTable (0.00s)
+    --- PASS: TestFinBoundaryTable/operating_income_-1 (0.00s)
+    --- PASS: TestFinBoundaryTable/operating_income_0 (0.00s)
+    --- PASS: TestFinBoundaryTable/net_income_-1 (0.00s)
+    --- PASS: TestFinBoundaryTable/equity_below_paid-in (0.00s)
+    --- PASS: TestFinBoundaryTable/equity_equals_paid-in (0.00s)
+    --- PASS: TestFinBoundaryTable/roe_14.99 (0.00s)
+    --- PASS: TestFinBoundaryTable/roe_15.00 (0.00s)
+    --- PASS: TestFinBoundaryTable/roe_15.01 (0.00s)
+    --- PASS: TestFinBoundaryTable/bps_nonpositive (0.00s)
+    --- PASS: TestFinBoundaryTable/manufacturing_100 (0.00s)
+    --- PASS: TestFinBoundaryTable/manufacturing_100.01 (0.00s)
+    --- PASS: TestFinBoundaryTable/construction_600 (0.00s)
+    --- PASS: TestFinBoundaryTable/construction_600.01 (0.00s)
+    --- PASS: TestFinBoundaryTable/wholesale_equals_average (0.00s)
+    --- PASS: TestFinBoundaryTable/wholesale_above_average (0.00s)
+    --- PASS: TestFinBoundaryTable/manufacturing_above_average_under_cap (0.00s)
+    --- PASS: TestFinBoundaryTable/quick_66.99 (0.00s)
+    --- PASS: TestFinBoundaryTable/quick_67 (0.00s)
+    --- PASS: TestFinBoundaryTable/cb_same_day (0.00s)
+    --- PASS: TestFinBoundaryTable/cb_exactly_12_months (0.00s)
+    --- PASS: TestFinBoundaryTable/cb_12_months_+_1_day (0.00s)
+    --- PASS: TestFinBoundaryTable/cb_unchecked (0.00s)
+    --- PASS: TestFinBoundaryTable/cb_unchecked_with_in-window_filing (0.00s)
+    --- PASS: TestFinBoundaryTable/bps_zero (0.00s)
+    --- PASS: TestFinBoundaryTable/bps_nonpositive_with_net_income_missing (0.00s)
+    --- PASS: TestFinBoundaryTable/total_equity_zero (0.00s)
+    --- PASS: TestFinBoundaryTable/total_equity_negative (0.00s)
+    --- PASS: TestFinBoundaryTable/total_equity_negative_with_liabilities_missing (0.00s)
+    --- PASS: TestFinBoundaryTable/current_liabilities_zero (0.00s)
+    --- PASS: TestFinBoundaryTable/current_liabilities_negative (0.00s)
+    --- PASS: TestFinBoundaryTable/current_assets_missing (0.00s)
+    --- PASS: TestFinBoundaryTable/missing_plus_exclusion (0.00s)
+    --- PASS: TestFinBoundaryTable/quarter_report_missing (0.00s)
+    --- PASS: TestFinBoundaryTable/industry_code_missing (0.00s)
+    --- PASS: TestFinBoundaryTable/peers_4 (0.00s)
+=== RUN   TestFinHoldReasons
+=== RUN   TestFinHoldReasons/peers_4
+=== RUN   TestFinHoldReasons/other_industry_peer_not_counted
+=== RUN   TestFinHoldReasons/peer_without_equity_not_counted
+=== RUN   TestFinHoldReasons/peer_with_nonpositive_equity_not_counted
+=== RUN   TestFinHoldReasons/industry_code_missing_(a)
+=== RUN   TestFinHoldReasons/industry_code_missing_(b)
+=== RUN   TestFinHoldReasons/cb_unchecked
+=== RUN   TestFinHoldReasons/quick_input
+=== RUN   TestFinHoldReasons/ttm_input
+=== RUN   TestFinHoldReasons/roe_input
+=== RUN   TestFinHoldReasons/capital_input
+=== RUN   TestFinHoldReasons/debt_input
+--- PASS: TestFinHoldReasons (0.00s)
+    --- PASS: TestFinHoldReasons/peers_4 (0.00s)
+    --- PASS: TestFinHoldReasons/other_industry_peer_not_counted (0.00s)
+    --- PASS: TestFinHoldReasons/peer_without_equity_not_counted (0.00s)
+    --- PASS: TestFinHoldReasons/peer_with_nonpositive_equity_not_counted (0.00s)
+    --- PASS: TestFinHoldReasons/industry_code_missing_(a) (0.00s)
+    --- PASS: TestFinHoldReasons/industry_code_missing_(b) (0.00s)
+    --- PASS: TestFinHoldReasons/cb_unchecked (0.00s)
+    --- PASS: TestFinHoldReasons/quick_input (0.00s)
+    --- PASS: TestFinHoldReasons/ttm_input (0.00s)
+    --- PASS: TestFinHoldReasons/roe_input (0.00s)
+    --- PASS: TestFinHoldReasons/capital_input (0.00s)
+    --- PASS: TestFinHoldReasons/debt_input (0.00s)
+=== RUN   TestFinIndustryAverageIsMeanOfCountedPeers
+--- PASS: TestFinIndustryAverageIsMeanOfCountedPeers (0.00s)
+=== RUN   TestFinReasonsOnNonPositiveRows
+--- PASS: TestFinReasonsOnNonPositiveRows (0.00s)
+=== RUN   TestFinRejectsBadInput
+--- PASS: TestFinRejectsBadInput (0.00s)
+=== RUN   TestFinKSICSections
+--- PASS: TestFinKSICSections (0.00s)
+=== RUN   TestFinRejectsNegativeBalanceItems
+=== RUN   TestFinRejectsNegativeBalanceItems/total_liabilities
+=== RUN   TestFinRejectsNegativeBalanceItems/current_assets
+=== RUN   TestFinRejectsNegativeBalanceItems/inventories
+=== RUN   TestFinRejectsNegativeBalanceItems/paid_in_capital
+--- PASS: TestFinRejectsNegativeBalanceItems (0.00s)
+    --- PASS: TestFinRejectsNegativeBalanceItems/total_liabilities (0.00s)
+    --- PASS: TestFinRejectsNegativeBalanceItems/current_assets (0.00s)
+    --- PASS: TestFinRejectsNegativeBalanceItems/inventories (0.00s)
+    --- PASS: TestFinRejectsNegativeBalanceItems/paid_in_capital (0.00s)
+=== RUN   TestFinQuickRatioByIndustry
+=== RUN   TestFinQuickRatioByIndustry/K_current_liabilities_zero
+=== RUN   TestFinQuickRatioByIndustry/K_current_liabilities_negative
+=== RUN   TestFinQuickRatioByIndustry/K_current_liabilities_nil,_current_assets_present
+=== RUN   TestFinQuickRatioByIndustry/K_current_liabilities_nil,_only_inventories_present
+=== RUN   TestFinQuickRatioByIndustry/K_current_liabilities_nil,_only_current_assets_present
+=== RUN   TestFinQuickRatioByIndustry/K_no_current_split_at_all
+=== RUN   TestFinQuickRatioByIndustry/K_insurance_division_65
+=== RUN   TestFinQuickRatioByIndustry/K_holding_division_66
+=== RUN   TestFinQuickRatioByIndustry/K_current_liabilities_positive
+=== RUN   TestFinQuickRatioByIndustry/K_current_liabilities_positive,_current_assets_missing
+=== RUN   TestFinQuickRatioByIndustry/K_with_exclusion_elsewhere
+=== RUN   TestFinQuickRatioByIndustry/division_63_current_liabilities_zero
+=== RUN   TestFinQuickRatioByIndustry/division_67_current_liabilities_zero
+=== RUN   TestFinQuickRatioByIndustry/non-K_current_liabilities_zero
+=== RUN   TestFinQuickRatioByIndustry/non-K_current_liabilities_negative
+=== RUN   TestFinQuickRatioByIndustry/non-K_current_liabilities_nil
+=== RUN   TestFinQuickRatioByIndustry/empty_industry_code_current_liabilities_zero
+--- PASS: TestFinQuickRatioByIndustry (0.00s)
+    --- PASS: TestFinQuickRatioByIndustry/K_current_liabilities_zero (0.00s)
+    --- PASS: TestFinQuickRatioByIndustry/K_current_liabilities_negative (0.00s)
+    --- PASS: TestFinQuickRatioByIndustry/K_current_liabilities_nil,_current_assets_present (0.00s)
+    --- PASS: TestFinQuickRatioByIndustry/K_current_liabilities_nil,_only_inventories_present (0.00s)
+    --- PASS: TestFinQuickRatioByIndustry/K_current_liabilities_nil,_only_current_assets_present (0.00s)
+    --- PASS: TestFinQuickRatioByIndustry/K_no_current_split_at_all (0.00s)
+    --- PASS: TestFinQuickRatioByIndustry/K_insurance_division_65 (0.00s)
+    --- PASS: TestFinQuickRatioByIndustry/K_holding_division_66 (0.00s)
+    --- PASS: TestFinQuickRatioByIndustry/K_current_liabilities_positive (0.00s)
+    --- PASS: TestFinQuickRatioByIndustry/K_current_liabilities_positive,_current_assets_missing (0.00s)
+    --- PASS: TestFinQuickRatioByIndustry/K_with_exclusion_elsewhere (0.00s)
+    --- PASS: TestFinQuickRatioByIndustry/division_63_current_liabilities_zero (0.00s)
+    --- PASS: TestFinQuickRatioByIndustry/division_67_current_liabilities_zero (0.00s)
+    --- PASS: TestFinQuickRatioByIndustry/non-K_current_liabilities_zero (0.00s)
+    --- PASS: TestFinQuickRatioByIndustry/non-K_current_liabilities_negative (0.00s)
+    --- PASS: TestFinQuickRatioByIndustry/non-K_current_liabilities_nil (0.00s)
+    --- PASS: TestFinQuickRatioByIndustry/empty_industry_code_current_liabilities_zero (0.00s)
+=== RUN   TestForm4ClusterTable
+=== RUN   TestForm4ClusterTable/third_officer
+=== RUN   TestForm4ClusterTable/same_reporter_again
+=== RUN   TestForm4ClusterTable/code_A
+=== RUN   TestForm4ClusterTable/code_M
+=== RUN   TestForm4ClusterTable/code_F
+=== RUN   TestForm4ClusterTable/code_S
+=== RUN   TestForm4ClusterTable/lowercase_p
+=== RUN   TestForm4ClusterTable/ten_percent_owner_only
+=== RUN   TestForm4ClusterTable/ten_percent_owner_and_director
+=== RUN   TestForm4ClusterTable/no_relationship
+=== RUN   TestForm4ClusterTable/day_30_(window_start)
+=== RUN   TestForm4ClusterTable/day_31
+--- PASS: TestForm4ClusterTable (0.00s)
+    --- PASS: TestForm4ClusterTable/third_officer (0.00s)
+    --- PASS: TestForm4ClusterTable/same_reporter_again (0.00s)
+    --- PASS: TestForm4ClusterTable/code_A (0.00s)
+    --- PASS: TestForm4ClusterTable/code_M (0.00s)
+    --- PASS: TestForm4ClusterTable/code_F (0.00s)
+    --- PASS: TestForm4ClusterTable/code_S (0.00s)
+    --- PASS: TestForm4ClusterTable/lowercase_p (0.00s)
+    --- PASS: TestForm4ClusterTable/ten_percent_owner_only (0.00s)
+    --- PASS: TestForm4ClusterTable/ten_percent_owner_and_director (0.00s)
+    --- PASS: TestForm4ClusterTable/no_relationship (0.00s)
+    --- PASS: TestForm4ClusterTable/day_30_(window_start) (0.00s)
+    --- PASS: TestForm4ClusterTable/day_31 (0.00s)
+=== RUN   TestForm4UnavailableIsNotZero
+--- PASS: TestForm4UnavailableIsNotZero (0.00s)
+=== RUN   TestForm4RejectsBadInput
+--- PASS: TestForm4RejectsBadInput (0.00s)
+=== RUN   TestForm4NotInDecisionInputs
+--- PASS: TestForm4NotInDecisionInputs (0.00s)
+=== RUN   TestLaneAPriceRules
+--- PASS: TestLaneAPriceRules (0.01s)
+=== RUN   TestLaneAItem7
+--- PASS: TestLaneAItem7 (0.00s)
+=== RUN   TestLaneAFractionAndCap
+--- PASS: TestLaneAFractionAndCap (0.00s)
+=== RUN   TestLaneAUSEarningsWindow
+--- PASS: TestLaneAUSEarningsWindow (0.00s)
+=== RUN   TestLaneADailyLimitAndPriority
+--- PASS: TestLaneADailyLimitAndPriority (0.00s)
+=== RUN   TestLaneBChart
+--- PASS: TestLaneBChart (0.01s)
+=== RUN   TestLaneBCandidateReasons
+--- PASS: TestLaneBCandidateReasons (0.01s)
+=== RUN   TestLaneBAveraging
+--- PASS: TestLaneBAveraging (0.01s)
+=== RUN   TestLaneBLegs
+--- PASS: TestLaneBLegs (0.01s)
+=== RUN   TestMarketHoursBlockedBoundaryTable
+--- PASS: TestMarketHoursBlockedBoundaryTable (0.00s)
+=== RUN   TestMarketHoursKRLastLabelBlockEndExitRunOrder
+--- PASS: TestMarketHoursKRLastLabelBlockEndExitRunOrder (0.00s)
+=== RUN   TestMarketHoursBlockedFailsClosedOnZoneError
+--- PASS: TestMarketHoursBlockedFailsClosedOnZoneError (0.00s)
+=== RUN   TestExtendedHoursBarsDoNotChangePrices
+=== RUN   TestExtendedHoursBarsDoNotChangePrices/KR_stock
+=== RUN   TestExtendedHoursBarsDoNotChangePrices/KR_index_gap
+=== RUN   TestExtendedHoursBarsDoNotChangePrices/US_stock_2026-12-04
+=== RUN   TestExtendedHoursBarsDoNotChangePrices/US_ONEQ_gap_2026-12-04
+=== RUN   TestExtendedHoursBarsDoNotChangePrices/US_stock_2026-07-01
+=== RUN   TestExtendedHoursBarsDoNotChangePrices/US_ONEQ_gap_2026-07-01
+--- PASS: TestExtendedHoursBarsDoNotChangePrices (0.04s)
+    --- PASS: TestExtendedHoursBarsDoNotChangePrices/KR_stock (0.01s)
+    --- PASS: TestExtendedHoursBarsDoNotChangePrices/KR_index_gap (0.00s)
+    --- PASS: TestExtendedHoursBarsDoNotChangePrices/US_stock_2026-12-04 (0.01s)
+    --- PASS: TestExtendedHoursBarsDoNotChangePrices/US_ONEQ_gap_2026-12-04 (0.00s)
+    --- PASS: TestExtendedHoursBarsDoNotChangePrices/US_stock_2026-07-01 (0.01s)
+    --- PASS: TestExtendedHoursBarsDoNotChangePrices/US_ONEQ_gap_2026-07-01 (0.00s)
+=== RUN   TestZeroVolumeBarsAreEmpty
+--- PASS: TestZeroVolumeBarsAreEmpty (0.02s)
+=== RUN   TestUSProxyGapOffsets
+--- PASS: TestUSProxyGapOffsets (0.00s)
+=== RUN   TestReviewFollowUps
+--- PASS: TestReviewFollowUps (0.00s)
+=== RUN   TestOfficialMinuteNeedsABarInsideTheSession
+=== RUN   TestOfficialMinuteNeedsABarInsideTheSession/index=false
+=== RUN   TestOfficialMinuteNeedsABarInsideTheSession/index=true
+--- PASS: TestOfficialMinuteNeedsABarInsideTheSession (0.01s)
+    --- PASS: TestOfficialMinuteNeedsABarInsideTheSession/index=false (0.00s)
+    --- PASS: TestOfficialMinuteNeedsABarInsideTheSession/index=true (0.00s)
+=== RUN   TestOfficialMinuteSessionWindowBounds
+=== RUN   TestOfficialMinuteSessionWindowBounds/첫_이름표_봉
+=== RUN   TestOfficialMinuteSessionWindowBounds/마지막_이름표_다음_분_봉
+--- PASS: TestOfficialMinuteSessionWindowBounds (0.00s)
+    --- PASS: TestOfficialMinuteSessionWindowBounds/첫_이름표_봉 (0.00s)
+    --- PASS: TestOfficialMinuteSessionWindowBounds/마지막_이름표_다음_분_봉 (0.00s)
+=== RUN   TestOfficialDailyAsOfCutoffIsByteIdentical
+--- PASS: TestOfficialDailyAsOfCutoffIsByteIdentical (0.01s)
+=== RUN   TestOfficialDailyDateIsMarketLocal
+=== RUN   TestOfficialDailyDateIsMarketLocal/US_+09:00_14:00_봉은_ET_그날
+=== RUN   TestOfficialDailyDateIsMarketLocal/US_날짜는_ET_로_자름
+=== RUN   TestOfficialDailyDateIsMarketLocal/KR_지수는_KST_로_자름
+=== RUN   TestOfficialDailyDateIsMarketLocal/AsOf_이전_봉이_없으면_판정_불가
+--- PASS: TestOfficialDailyDateIsMarketLocal (0.00s)
+    --- PASS: TestOfficialDailyDateIsMarketLocal/US_+09:00_14:00_봉은_ET_그날 (0.00s)
+    --- PASS: TestOfficialDailyDateIsMarketLocal/US_날짜는_ET_로_자름 (0.00s)
+    --- PASS: TestOfficialDailyDateIsMarketLocal/KR_지수는_KST_로_자름 (0.00s)
+    --- PASS: TestOfficialDailyDateIsMarketLocal/AsOf_이전_봉이_없으면_판정_불가 (0.00s)
+=== RUN   TestOfficialDailyRejectsBadAsOfOrMarket
+--- PASS: TestOfficialDailyRejectsBadAsOfOrMarket (0.00s)
+=== RUN   TestOfficialOpenRefusesEngineDefaultConfigDir
+--- PASS: TestOfficialOpenRefusesEngineDefaultConfigDir (0.00s)
+=== RUN   TestOfficialOpenRefusesWhenDefaultDirUnknown
+--- PASS: TestOfficialOpenRefusesWhenDefaultDirUnknown (0.00s)
+=== RUN   TestOfficialCallCapCountsHTTPAttempts
+--- PASS: TestOfficialCallCapCountsHTTPAttempts (0.00s)
+=== RUN   TestOfficialCanceledContextReturnsError
+--- PASS: TestOfficialCanceledContextReturnsError (0.00s)
+=== RUN   TestOfficialCalendarWindowEndingNextDayIsOffDate
+--- PASS: TestOfficialCalendarWindowEndingNextDayIsOffDate (0.00s)
+=== RUN   TestOfficialDailyFullPageReachesStaleAsOfInOnePage
+--- PASS: TestOfficialDailyFullPageReachesStaleAsOfInOnePage (0.00s)
+=== RUN   TestOfficialDailyKeepsNewestWant
+--- PASS: TestOfficialDailyKeepsNewestWant (0.00s)
+=== RUN   TestOfficialAuthFailureLatches
+=== RUN   TestOfficialAuthFailureLatches/토큰_교환_실패
+=== RUN   TestOfficialAuthFailureLatches/GET_401
+--- PASS: TestOfficialAuthFailureLatches (0.00s)
+    --- PASS: TestOfficialAuthFailureLatches/토큰_교환_실패 (0.00s)
+    --- PASS: TestOfficialAuthFailureLatches/GET_401 (0.00s)
+=== RUN   TestOfficialRateLimitAndServerErrorDoNotLatch
+=== RUN   TestOfficialRateLimitAndServerErrorDoNotLatch/Too_Many_Requests
+=== RUN   TestOfficialRateLimitAndServerErrorDoNotLatch/Internal_Server_Error
+=== RUN   TestOfficialRateLimitAndServerErrorDoNotLatch/Bad_Gateway
+--- PASS: TestOfficialRateLimitAndServerErrorDoNotLatch (0.00s)
+    --- PASS: TestOfficialRateLimitAndServerErrorDoNotLatch/Too_Many_Requests (0.00s)
+    --- PASS: TestOfficialRateLimitAndServerErrorDoNotLatch/Internal_Server_Error (0.00s)
+    --- PASS: TestOfficialRateLimitAndServerErrorDoNotLatch/Bad_Gateway (0.00s)
+=== RUN   TestOfficialErrorOutcomeAPIError401IsAuth
+--- PASS: TestOfficialErrorOutcomeAPIError401IsAuth (0.00s)
+=== RUN   TestOfficialAuthStopOutranksCallCap
+--- PASS: TestOfficialAuthStopOutranksCallCap (0.00s)
+=== RUN   TestOfficialMinuteReachesOpenInTwoPages
+--- PASS: TestOfficialMinuteReachesOpenInTwoPages (0.01s)
+=== RUN   TestOfficialMinuteUnreachedIsUndecidable
+=== RUN   TestOfficialMinuteUnreachedIsUndecidable/쪽_상한
+=== RUN   TestOfficialMinuteUnreachedIsUndecidable/빈_쪽
+=== RUN   TestOfficialMinuteUnreachedIsUndecidable/이력_끝(10:00_부터만)
+=== RUN   TestOfficialMinuteUnreachedIsUndecidable/개장_다음_분(09:02)부터만
+=== RUN   TestOfficialMinuteUnreachedIsUndecidable/종목_같은_쪽_반복(stuck)
+=== RUN   TestOfficialMinuteUnreachedIsUndecidable/종목_커서가_before_그대로(echo)
+=== RUN   TestOfficialMinuteUnreachedIsUndecidable/지수_같은_쪽_반복(stuck)
+=== RUN   TestOfficialMinuteUnreachedIsUndecidable/지수_커서가_before_그대로(echo)
+=== RUN   TestOfficialMinuteUnreachedIsUndecidable/지수_빈_쪽
+=== RUN   TestOfficialMinuteUnreachedIsUndecidable/지수_쪽_상한
+--- PASS: TestOfficialMinuteUnreachedIsUndecidable (0.04s)
+    --- PASS: TestOfficialMinuteUnreachedIsUndecidable/쪽_상한 (0.00s)
+    --- PASS: TestOfficialMinuteUnreachedIsUndecidable/빈_쪽 (0.00s)
+    --- PASS: TestOfficialMinuteUnreachedIsUndecidable/이력_끝(10:00_부터만) (0.01s)
+    --- PASS: TestOfficialMinuteUnreachedIsUndecidable/개장_다음_분(09:02)부터만 (0.01s)
+    --- PASS: TestOfficialMinuteUnreachedIsUndecidable/종목_같은_쪽_반복(stuck) (0.01s)
+    --- PASS: TestOfficialMinuteUnreachedIsUndecidable/종목_커서가_before_그대로(echo) (0.00s)
+    --- PASS: TestOfficialMinuteUnreachedIsUndecidable/지수_같은_쪽_반복(stuck) (0.00s)
+    --- PASS: TestOfficialMinuteUnreachedIsUndecidable/지수_커서가_before_그대로(echo) (0.00s)
+    --- PASS: TestOfficialMinuteUnreachedIsUndecidable/지수_빈_쪽 (0.00s)
+    --- PASS: TestOfficialMinuteUnreachedIsUndecidable/지수_쪽_상한 (0.00s)
+=== RUN   TestOfficialMinuteIndexPageBoundaryDuplicates
+=== RUN   TestOfficialMinuteIndexPageBoundaryDuplicates/overlap
+=== RUN   TestOfficialMinuteIndexPageBoundaryDuplicates/conflict
+--- PASS: TestOfficialMinuteIndexPageBoundaryDuplicates (0.01s)
+    --- PASS: TestOfficialMinuteIndexPageBoundaryDuplicates/overlap (0.00s)
+    --- PASS: TestOfficialMinuteIndexPageBoundaryDuplicates/conflict (0.00s)
+=== RUN   TestOfficialMinuteUSPassesExtendedHoursThrough
+--- PASS: TestOfficialMinuteUSPassesExtendedHoursThrough (0.01s)
+=== RUN   TestOfficialMinuteZeroVolumeOpenBarCountsAsReached
+--- PASS: TestOfficialMinuteZeroVolumeOpenBarCountsAsReached (0.01s)
+=== RUN   TestOfficialDailyBackfill
+=== RUN   TestOfficialDailyBackfill/ONEQ
+=== RUN   TestOfficialDailyBackfill/KOSPI
+=== RUN   TestOfficialDailyBackfill/평소_1봉은_1쪽
+=== RUN   TestOfficialDailyBackfill/쪽_상한
+=== RUN   TestOfficialDailyBackfill/이력_끝(120봉)
+--- PASS: TestOfficialDailyBackfill (0.01s)
+    --- PASS: TestOfficialDailyBackfill/ONEQ (0.00s)
+    --- PASS: TestOfficialDailyBackfill/KOSPI (0.00s)
+    --- PASS: TestOfficialDailyBackfill/평소_1봉은_1쪽 (0.00s)
+    --- PASS: TestOfficialDailyBackfill/쪽_상한 (0.00s)
+    --- PASS: TestOfficialDailyBackfill/이력_끝(120봉) (0.00s)
+=== RUN   TestOfficialDailyBarsKeepsAllFields
+--- PASS: TestOfficialDailyBarsKeepsAllFields (0.00s)
+=== RUN   TestOfficialCalendar
+--- PASS: TestOfficialCalendar (0.00s)
+=== RUN   TestOfficialCallCapIsExact
+=== RUN   TestOfficialCallCapIsExact/실행_전체_상한
+=== RUN   TestOfficialCallCapIsExact/쪽_사이에서_상한
+--- PASS: TestOfficialCallCapIsExact (0.01s)
+    --- PASS: TestOfficialCallCapIsExact/실행_전체_상한 (0.01s)
+    --- PASS: TestOfficialCallCapIsExact/쪽_사이에서_상한 (0.00s)
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/400/minute-stock
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/400/minute-index
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/400/daily-stock
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/400/daily-index
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/400/calendar
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/429/minute-stock
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/429/minute-index
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/429/daily-stock
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/429/daily-index
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/429/calendar
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/500/daily-stock
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/500/daily-index
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/500/calendar
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/500/minute-stock
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/500/minute-index
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/transport/minute-stock
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/transport/minute-index
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/transport/daily-stock
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/transport/daily-index
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/transport/calendar
+--- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret (0.01s)
+    --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/400/minute-stock (0.00s)
+    --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/400/minute-index (0.00s)
+    --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/400/daily-stock (0.00s)
+    --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/400/daily-index (0.00s)
+    --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/400/calendar (0.00s)
+    --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/429/minute-stock (0.00s)
+    --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/429/minute-index (0.00s)
+    --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/429/daily-stock (0.00s)
+    --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/429/daily-index (0.00s)
+    --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/429/calendar (0.00s)
+    --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/500/daily-stock (0.00s)
+    --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/500/daily-index (0.00s)
+    --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/500/calendar (0.00s)
+    --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/500/minute-stock (0.00s)
+    --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/500/minute-index (0.00s)
+    --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/transport/minute-stock (0.00s)
+    --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/transport/minute-index (0.00s)
+    --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/transport/daily-stock (0.00s)
+    --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/transport/daily-index (0.00s)
+    --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/transport/calendar (0.00s)
+=== RUN   TestOfficialRawPageRejectsNonStringValues
+=== RUN   TestOfficialRawPageRejectsNonStringValues/숫자_가격
+=== RUN   TestOfficialRawPageRejectsNonStringValues/거래량_없음
+=== RUN   TestOfficialRawPageRejectsNonStringValues/빈_거래량
+=== RUN   TestOfficialRawPageRejectsNonStringValues/빈_커서
+=== RUN   TestOfficialRawPageRejectsNonStringValues/result_없음
+--- PASS: TestOfficialRawPageRejectsNonStringValues (0.00s)
+    --- PASS: TestOfficialRawPageRejectsNonStringValues/숫자_가격 (0.00s)
+    --- PASS: TestOfficialRawPageRejectsNonStringValues/거래량_없음 (0.00s)
+    --- PASS: TestOfficialRawPageRejectsNonStringValues/빈_거래량 (0.00s)
+    --- PASS: TestOfficialRawPageRejectsNonStringValues/빈_커서 (0.00s)
+    --- PASS: TestOfficialRawPageRejectsNonStringValues/result_없음 (0.00s)
+=== RUN   TestOfficialOpenRefuses
+--- PASS: TestOfficialOpenRefuses (0.00s)
+=== RUN   TestDartQuarterlyCumulativeReducesToThreeMonthAmounts
+--- PASS: TestDartQuarterlyCumulativeReducesToThreeMonthAmounts (0.02s)
+=== RUN   TestDartQuarterlyKBFinancialSameTreatment
+--- PASS: TestDartQuarterlyKBFinancialSameTreatment (0.01s)
+=== RUN   TestDartQuarterlyEdgeVerdictsMatchQ3
+--- PASS: TestDartQuarterlyEdgeVerdictsMatchQ3 (0.00s)
+=== RUN   TestDartCorpCodesFixture
+--- PASS: TestDartCorpCodesFixture (0.00s)
+=== RUN   TestDartCorpCodesSchema
+--- PASS: TestDartCorpCodesSchema (0.00s)
+=== RUN   TestDartCorpCodesErrorBodyIsStatusNotZip
+--- PASS: TestDartCorpCodesErrorBodyIsStatusNotZip (0.00s)
+=== RUN   TestDartCompany
+--- PASS: TestDartCompany (0.00s)
+=== RUN   TestDartFinancialsSamsungFY
+--- PASS: TestDartFinancialsSamsungFY (0.00s)
+=== RUN   TestDartFinancialsSamsungQ3IsCumulative
+--- PASS: TestDartFinancialsSamsungQ3IsCumulative (0.00s)
+=== RUN   TestDartFinancialsKBUsesCISAndRecordsMissing
+--- PASS: TestDartFinancialsKBUsesCISAndRecordsMissing (0.00s)
+=== RUN   TestDartFinancialsFiltersBySjDiv
+--- PASS: TestDartFinancialsFiltersBySjDiv (0.00s)
+=== RUN   TestDartFinancialsDuplicateAndAliasRules
+--- PASS: TestDartFinancialsDuplicateAndAliasRules (0.00s)
+=== RUN   TestDartFinancialsAmountShapes
+--- PASS: TestDartFinancialsAmountShapes (0.00s)
+=== RUN   TestDartFinancialsRowsMustMatchRequest
+--- PASS: TestDartFinancialsRowsMustMatchRequest (0.00s)
+=== RUN   TestDartFinancialsReportCodeSetBeforeRequest
+--- PASS: TestDartFinancialsReportCodeSetBeforeRequest (0.00s)
+=== RUN   TestDartFinancialsFeedExistingValuation
+--- PASS: TestDartFinancialsFeedExistingValuation (0.00s)
+=== RUN   TestDartDPSSamsung
+--- PASS: TestDartDPSSamsung (0.00s)
+=== RUN   TestDartDPSRows
+--- PASS: TestDartDPSRows (0.00s)
+=== RUN   TestDividendCalendarFromDisclosureHasNoDate
+--- PASS: TestDividendCalendarFromDisclosureHasNoDate (0.00s)
+=== RUN   TestDartSharesSamsung
+--- PASS: TestDartSharesSamsung (0.00s)
+=== RUN   TestDartIsCBDecisionExact
+--- PASS: TestDartIsCBDecisionExact (0.00s)
+=== RUN   TestDartListPageConvertibleBonds
+--- PASS: TestDartListPageConvertibleBonds (0.00s)
+=== RUN   TestDartConvertibleBondsPaging
+--- PASS: TestDartConvertibleBondsPaging (0.00s)
+=== RUN   TestDartGuardsPinnedAfterReview
+--- PASS: TestDartGuardsPinnedAfterReview (0.00s)
+=== RUN   TestDailyHistoryRecordsOldestAndFirstMA200Date
+--- PASS: TestDailyHistoryRecordsOldestAndFirstMA200Date (0.00s)
+=== RUN   TestDailyDateUsesMarketTimezone
+--- PASS: TestDailyDateUsesMarketTimezone (0.00s)
+=== RUN   TestRegime199Versus200Bars
+--- PASS: TestRegime199Versus200Bars (0.00s)
+=== RUN   TestMovingAverageNeedsEnoughBars
+--- PASS: TestMovingAverageNeedsEnoughBars (0.00s)
+=== RUN   TestRegimeRules
+--- PASS: TestRegimeRules (0.00s)
+=== RUN   TestRegimeStaleLastBar
+--- PASS: TestRegimeStaleLastBar (0.00s)
+=== RUN   TestDailyRejectsBadInput
+--- PASS: TestDailyRejectsBadInput (0.00s)
+=== RUN   TestRegimeRejectsBadAsOfAndEmpty
+--- PASS: TestRegimeRejectsBadAsOfAndEmpty (0.00s)
+=== RUN   TestOfficialReaderMethodSetIsExactlyTheReads
+--- PASS: TestOfficialReaderMethodSetIsExactlyTheReads (0.00s)
+=== RUN   TestOfficialTrapMirrorsEveryForbiddenMethod
+--- PASS: TestOfficialTrapMirrorsEveryForbiddenMethod (0.00s)
+=== RUN   TestOfficialEntryPointsNeverCallOrderMethods
+--- PASS: TestOfficialEntryPointsNeverCallOrderMethods (0.03s)
+=== RUN   TestScoreGrowthTable
+--- PASS: TestScoreGrowthTable (0.00s)
+=== RUN   TestScoreProfitabilityTable
+--- PASS: TestScoreProfitabilityTable (0.00s)
+=== RUN   TestScoreLeverageTable
+--- PASS: TestScoreLeverageTable (0.00s)
+=== RUN   TestScoreYieldTable
+--- PASS: TestScoreYieldTable (0.00s)
+=== RUN   TestScoreEvaluateFull
+--- PASS: TestScoreEvaluateFull (0.00s)
+=== RUN   TestScoreMissingIsNotZero
+=== RUN   TestScoreMissingIsNotZero/prior-year_quarter
+=== RUN   TestScoreMissingIsNotZero/equity
+=== RUN   TestScoreMissingIsNotZero/revenue_nonpositive
+=== RUN   TestScoreMissingIsNotZero/liabilities
+=== RUN   TestScoreMissingIsNotZero/dps
+--- PASS: TestScoreMissingIsNotZero (0.00s)
+    --- PASS: TestScoreMissingIsNotZero/prior-year_quarter (0.00s)
+    --- PASS: TestScoreMissingIsNotZero/equity (0.00s)
+    --- PASS: TestScoreMissingIsNotZero/revenue_nonpositive (0.00s)
+    --- PASS: TestScoreMissingIsNotZero/liabilities (0.00s)
+    --- PASS: TestScoreMissingIsNotZero/dps (0.00s)
+=== RUN   TestScoreConfirmedZeroDividend
+--- PASS: TestScoreConfirmedZeroDividend (0.00s)
+=== RUN   TestScoreRejectsBadInput
+--- PASS: TestScoreRejectsBadInput (0.00s)
+=== RUN   TestScoreNonPositiveEquity
+--- PASS: TestScoreNonPositiveEquity (0.00s)
+=== RUN   TestSecretsDartKeyAcceptedShapes
+--- PASS: TestSecretsDartKeyAcceptedShapes (0.00s)
+=== RUN   TestSecretsDartKeyRejectedShapesLeakNothing
+--- PASS: TestSecretsDartKeyRejectedShapesLeakNothing (0.00s)
+=== RUN   TestSecretsPermissionAndFileKind
+--- PASS: TestSecretsPermissionAndFileKind (0.00s)
+=== RUN   TestSecretsEdgarContact
+--- PASS: TestSecretsEdgarContact (0.00s)
+=== RUN   TestRegularSessionBoundaryTable
+--- PASS: TestRegularSessionBoundaryTable (0.00s)
+=== RUN   TestRegularBarsOnMeasuredKREdges
+--- PASS: TestRegularBarsOnMeasuredKREdges (0.00s)
+=== RUN   TestRegularBarsRejectsBadInput
+--- PASS: TestRegularBarsRejectsBadInput (0.00s)
+=== RUN   TestSessionCalendarInput
+--- PASS: TestSessionCalendarInput (0.00s)
+=== RUN   TestOfficialClosureHasNoForbiddenPackages
+    static_official_test.go:135: 폐포의 저장소 내부 패키지 15개: [internal/settingmeta internal/exitpolicy internal/version internal/config internal/app/paths internal/clock internal/costs internal/domain internal/accountbudget internal/orderintent internal/redact internal/orderlineage internal/trading internal/official tools/a233-lane-paper-compare]
+--- PASS: TestOfficialClosureHasNoForbiddenPackages (0.03s)
+=== RUN   TestOfficialNoOrderMethodNamedInSource
+--- PASS: TestOfficialNoOrderMethodNamedInSource (0.01s)
+=== RUN   TestOfficialForbiddenListCoversEveryWriteMethod
+    static_official_test.go:275: 공개 쓰기 메서드 7개: [CancelConditionalOrder CancelOrder CreateConditionalOrder ModifyConditionalOrder ModifyConditionalOrderRef ModifyOrder PlaceOrder] (쓰기 원시 포함 전체 11개)
+--- PASS: TestOfficialForbiddenListCoversEveryWriteMethod (0.01s)
+=== RUN   TestOfficialOrderPackagesSymbolWhitelist
+    static_official_test.go:352: 타입 검사 20030 식 · 소요 99ms
+--- PASS: TestOfficialOrderPackagesSymbolWhitelist (0.10s)
+=== RUN   TestEdgarSubmissionsSIC
+--- PASS: TestEdgarSubmissionsSIC (0.01s)
+=== RUN   TestFinSICFinancialBoundaries
+--- PASS: TestFinSICFinancialBoundaries (0.00s)
+=== RUN   TestEdgarUSBalanceMappingAAPL
+--- PASS: TestEdgarUSBalanceMappingAAPL (0.00s)
+=== RUN   TestEdgarUSDerivedShapes
+--- PASS: TestEdgarUSDerivedShapes (0.03s)
+=== RUN   TestEdgarDPSCashPaidSecondPriority
+--- PASS: TestEdgarDPSCashPaidSecondPriority (0.01s)
+=== RUN   TestFinUSCapitalImpairment
+--- PASS: TestFinUSCapitalImpairment (0.00s)
+=== RUN   TestFinKRCapitalRuleUnchanged
+--- PASS: TestFinKRCapitalRuleUnchanged (0.00s)
+=== RUN   TestFinUSQuickRatio
+--- PASS: TestFinUSQuickRatio (0.00s)
+=== RUN   TestFinKRQuickRuleUnaffectedByUS
+--- PASS: TestFinKRQuickRuleUnaffectedByUS (0.00s)
+=== RUN   TestFinMarketGuards
+--- PASS: TestFinMarketGuards (0.00s)
+=== RUN   TestFinUSFromAAPLSample
+--- PASS: TestFinUSFromAAPLSample (0.00s)
+=== RUN   TestEdgarUSPriorityConflictNotMasked
+--- PASS: TestEdgarUSPriorityConflictNotMasked (0.00s)
+=== RUN   TestValFairValueGoldenAndFloor
+=== RUN   TestValFairValueGoldenAndFloor/quick_golden
+=== RUN   TestValFairValueGoldenAndFloor/precise_exact
+=== RUN   TestValFairValueGoldenAndFloor/precise_floor
+=== RUN   TestValFairValueGoldenAndFloor/precise_negative_floor
+=== RUN   TestValFairValueGoldenAndFloor/quick_floor
+--- PASS: TestValFairValueGoldenAndFloor (0.00s)
+    --- PASS: TestValFairValueGoldenAndFloor/quick_golden (0.00s)
+    --- PASS: TestValFairValueGoldenAndFloor/precise_exact (0.00s)
+    --- PASS: TestValFairValueGoldenAndFloor/precise_floor (0.00s)
+    --- PASS: TestValFairValueGoldenAndFloor/precise_negative_floor (0.00s)
+    --- PASS: TestValFairValueGoldenAndFloor/quick_floor (0.00s)
+=== RUN   TestValDecideBoundaries
+--- PASS: TestValDecideBoundaries (0.00s)
+=== RUN   TestValTTMQuarterReversal
+--- PASS: TestValTTMQuarterReversal (0.00s)
+=== RUN   TestValTTMOtherQuarters
+--- PASS: TestValTTMOtherQuarters (0.00s)
+=== RUN   TestValMissingIsHoldNotZero
+=== RUN   TestValMissingIsHoldNotZero/quarter_report_absent
+=== RUN   TestValMissingIsHoldNotZero/item_absent
+=== RUN   TestValMissingIsHoldNotZero/equity_absent
+=== RUN   TestValMissingIsHoldNotZero/shares_absent
+=== RUN   TestValMissingIsHoldNotZero/dps_absent
+--- PASS: TestValMissingIsHoldNotZero (0.00s)
+    --- PASS: TestValMissingIsHoldNotZero/quarter_report_absent (0.00s)
+    --- PASS: TestValMissingIsHoldNotZero/item_absent (0.00s)
+    --- PASS: TestValMissingIsHoldNotZero/equity_absent (0.00s)
+    --- PASS: TestValMissingIsHoldNotZero/shares_absent (0.00s)
+    --- PASS: TestValMissingIsHoldNotZero/dps_absent (0.00s)
+=== RUN   TestValConfirmedZeroDividend
+--- PASS: TestValConfirmedZeroDividend (0.00s)
+=== RUN   TestValRejectsBadInput
+--- PASS: TestValRejectsBadInput (0.00s)
+=== RUN   TestValSignedCumulative
+--- PASS: TestValSignedCumulative (0.00s)
+=== RUN   TestValValidateRecordModel
+--- PASS: TestValValidateRecordModel (0.00s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	1.552s
