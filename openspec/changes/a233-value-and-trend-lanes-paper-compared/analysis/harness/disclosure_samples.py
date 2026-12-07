@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""a233 공시 원문 표본 하네스 — OpenDART 8회 · EDGAR 6회(사람 승인 2026-12-07)만 받음.
+"""a233 공시 원문 표본 하네스 — OpenDART 8회(+1분기 · 반기 4회) · EDGAR 6회(+frames 9회)(사람 승인 2026-12-07)만 받음.
 
 읽기 전용 GET 만 씀. 파서가 아니라 다음 로트의 fixture 원문을 남기는 도구임.
 표준 라이브러리만 사용. 실행은 `python3 -I` 권장(받은 원문 옆 모듈 로드 차단).
@@ -44,7 +44,9 @@ CONTACT_FILE = Path.home() / ".config" / "tossos-a233" / "edgar-contact"
 # 사람 승인 호출 수(재시도 포함 HTTP 요청 1번 = 1회). 넘는 요청은 보내기 전에 거부함.
 # OpenDART 9 = 형식 오류로 실패한 1회(dart-00) + 표본 8회 — Manager 해석(사람 승인 「약 8회 … 줄이지 마세요」)
 # +4 = 사람 승인 2026-12-07 다섯째 답 1번 『OpenDART 1분기·반기 표본 4회까지 승인』(design D10 41) — dart-09~12
-CAPS = {"opendart": 13, "edgar": 6}
+# EDGAR 6 = 표본 6회(edgar-01~06, 사람 승인 2026-12-07)
+# +9 = 사람 승인 2026-12-07 여섯째 답 『2번 승인』 — EDGAR frames API 9회(design D10 48) — edgar-07~15
+CAPS = {"opendart": 13, "edgar": 15}
 HOST_GROUP = {"opendart.fss.or.kr": "opendart", "www.sec.gov": "edgar", "data.sec.gov": "edgar"}
 GAP_S = 1.2  # 요청 사이 최소 간격(지시 1초 이상)
 GZ_LIMIT = 1 << 20  # gz 1 MiB 넘으면 커밋 대상에는 발췌만 둠
@@ -222,6 +224,24 @@ def _form4(src, tick):
     return build
 
 
+# EDGAR frames — 고정 URL(다른 단계 응답에 기대지 않음). 단위 `USD-per-shares` · 기간 `CY2025Q4I`(시점) · `CY2025`(연간)은
+# SEC frames API 문서 꼴. +9 = 사람 승인 2026-12-07 여섯째 답 『2번 승인』 — EDGAR frames API 9회(design D10 48)
+FRAMES_PATH = "/api/xbrl/frames/"
+FRAMES = [("edgar-07", "Assets", "USD", "CY2025Q4I"),
+          ("edgar-08", "StockholdersEquity", "USD", "CY2025Q4I"),
+          ("edgar-09", "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest", "USD", "CY2025Q4I"),
+          ("edgar-10", "AssetsCurrent", "USD", "CY2025Q4I"),
+          ("edgar-11", "LiabilitiesCurrent", "USD", "CY2025Q4I"),
+          ("edgar-12", "InventoryNet", "USD", "CY2025Q4I"),
+          ("edgar-13", "CommonStockDividendsPerShareDeclared", "USD-per-shares", "CY2025"),
+          ("edgar-14", "CommonStockDividendsPerShareCashPaid", "USD-per-shares", "CY2025"),
+          ("edgar-15", "PaymentsOfDividends", "USD", "CY2025")]
+
+
+def _frames(concept, unit, period):
+    return lambda c, d: (f"https://data.sec.gov{FRAMES_PATH}us-gaap/{concept}/{unit}/{period}.json", {})
+
+
 def _derive_corp(rec, body, ctx):
     if body[:2] == b"PK":
         ctx["corp"] = corp_codes(body)
@@ -282,7 +302,7 @@ STEPS = [
     Step("edgar-05", "edgar", "submissions(JPM)",
          lambda c, d: (f"https://data.sec.gov/submissions/CIK{_cik(c, 'JPM'):010d}.json", {}), _derive_f4("JPM")),
     Step("edgar-06", "edgar", "Archives Form 4(JPM)", _form4("edgar-05", "JPM")),
-]
+] + [Step(sid, "edgar", f"frames {c}/{u}/{p}", _frames(c, u, p)) for sid, c, u, p in FRAMES]
 
 
 # ---------------------------------------------------------------- 보내기
@@ -433,6 +453,11 @@ def run(mode, send=http_send, sleep=time.sleep, secrets=None):
 # ---------------------------------------------------------------- 커밋 대상 산출물
 def excerpt(rec, body):
     """gz 1 MiB 초과 본문의 결정적 발췌. (규칙 문장, 발췌 바이트)."""
+    view = frames_view(jload(body)) if rec.get("path", "").startswith(FRAMES_PATH) else None
+    if view is not None:
+        # 요약(§8)이 쓰는 값 전부 — 발췌만으로 같은 요약이 다시 계산됨
+        return ("frames 요약 입력: 최상위 키 순서 · data 밖 최상위 값 그대로 · data 길이 · data 행 필드 합집합 · "
+                "행마다 cik · end · val 만(entityName · accn · loc 제외, 원래 순서)"), json.dumps(view, ensure_ascii=False).encode()
     if body[:2] == b"PK":
         zf = zipfile.ZipFile(io.BytesIO(body))
         name = zf.namelist()[0]
@@ -506,8 +531,9 @@ def summarize(results, ctx, halted, rules):
     att = load_attempts()
     w("# a233 공시 원문 표본 — OpenDART · EDGAR (2026-12-07)")
     w("")
-    w("상한: OpenDART 13 · EDGAR 6. 사람 승인 약 8회 — 형식 오류로 실패한 1회 + 표본 8회 = 9회, Manager 해석 · 사용자에게 보고됨.")
+    w("상한: OpenDART 13 · EDGAR 15. 사람 승인 약 8회 — 형식 오류로 실패한 1회 + 표본 8회 = 9회, Manager 해석 · 사용자에게 보고됨.")
     w("OpenDART +4 = 사람 승인 2026-12-07 다섯째 답 1번 『OpenDART 1분기·반기 표본 4회까지 승인』(design D10 41) — dart-09~12.")
+    w("EDGAR 6 = 표본 6회(edgar-01~06). +9 = 사람 승인 2026-12-07 여섯째 답 『2번 승인』 — EDGAR frames API 9회(design D10 48) — edgar-07~15.")
     w("")
     w("생성: `analysis/harness/disclosure_samples.py` — `--cache-only` 로 다시 만들면 이 파일과 바이트가 같아야 함.")
     w("원문 캐시: `~/.cache/tossos-a233/disclosure-samples/raw/` · 커밋 대상: `analysis/measurements/disclosure-samples/`.")
@@ -584,6 +610,10 @@ def summarize(results, ctx, halted, rules):
     w("## 7. 배당락일을 구조화 값으로 주는가(HANDOFF Q2)")
     w("")
     exdiv(by, w)
+    w("")
+    w("## 8. EDGAR frames(CY2025Q4I 시점 · CY2025 연간)")
+    w("")
+    frames_shapes(frames_input(by), w)
     return "\n".join(L) + "\n"
 
 
@@ -948,6 +978,120 @@ def exdiv(by, w):
     w("- 판정은 위 패턴 매치 결과만 근거로 함 — 「현금·현물배당결정」 공시 본문 · 8-K Item 8.01 본문은 이번 14회에 없음(미측정).")
 
 
+def frames_view(d):
+    """frames 응답 → §8 이 쓰는 값만 담은 모양(= 발췌 본문). frames 모양이 아니면 None."""
+    if not isinstance(d, dict) or not isinstance(d.get("data"), list):
+        return None
+    rows = [r for r in d["data"] if isinstance(r, dict)]
+    return {"top_keys": list(d), "top": {k: v for k, v in d.items() if k != "data"}, "data_len": len(d["data"]),
+            "data_fields": fields_union(rows), "rows": [{k: r.get(k) for k in ("cik", "end", "val")} for r in rows]}
+
+
+def frames_input(by):
+    """단계별 (종류, 값): ok(view) · 404 · absent(사유) · bad(HTTP). 원문이든 발췌든 같은 view 로 모임."""
+    out = {}
+    for sid, *_ in FRAMES:
+        st, rec, body, note = by[sid]
+        if rec is None:
+            out[sid] = ("absent", note)
+        elif rec["http_status"] == 404:
+            out[sid] = ("404", None)
+        else:
+            v = frames_view(jload(body))
+            out[sid] = ("bad", rec["http_status"]) if v is None else ("ok", v)
+    return out
+
+
+def _num(v):
+    return v if isinstance(v, (int, float)) and not isinstance(v, bool) else None
+
+
+def _ratio(a, b):
+    """정수 두 수 + 표시용 백분율 소수 한 자리(정수 반올림)."""
+    if not b:
+        return f"{a}/{b}"
+    q = (a * 2000 + b) // (2 * b)
+    return f"{a}/{b} ({q // 10}.{q % 10}%)"
+
+
+def frames_shapes(inp, w):
+    """응답에서 읽은 값 · 집합 크기만 적음(판단 문장 없음)."""
+    def state(sid):
+        kind, x = inp[sid]
+        return {"absent": f"이 표본에 없음({x})", "404": "사실 없음(404)", "bad": f"frames 모양 아님(HTTP {x})"}.get(kind)
+    ciks, rows = {}, {}
+    for sid, c, u, p in FRAMES:
+        w(f"### {sid} {c} / {u} / {p}")
+        w("")
+        if state(sid):
+            w(f"- {state(sid)}")
+            w("")
+            continue
+        v = inp[sid][1]
+        w(f"- 최상위 키: {', '.join(v['top_keys'])}")
+        for k in ("taxonomy", "tag", "ccp", "uom", "pts"):
+            w(f"- {k}: " + (json.dumps(v["top"][k], ensure_ascii=False) if k in v["top"] else "이 표본에 없음"))
+        rows[sid] = v["rows"]
+        ciks[sid] = {r["cik"] for r in v["rows"]}
+        w(f"- data 길이: {v['data_len']} · 서로 다른 cik: {len(ciks[sid])} · val 이 수가 아닌 행: "
+          f"{sum(_num(r['val']) is None for r in v['rows'])}")
+        w(f"- data 행 필드(등장 순서 합집합): {', '.join(v['data_fields']) or '없음'}")
+        w("")
+
+    def miss(*sids):
+        return "; ".join(f"{s} {state(s)}" for s in sids if s not in ciks)
+
+    def pos(sid, test):
+        return {r["cik"] for r in rows[sid] if _num(r["val"]) is not None and test(r["val"])}
+    w("### 분모 대비(분모 = edgar-07 Assets 의 cik 집합)")
+    w("")
+    if miss("edgar-07"):
+        w(f"- 분모 없음 — {miss('edgar-07')}")
+    else:
+        den = ciks["edgar-07"]
+        n = len(den)
+        w(f"- 분모: {n}개 회사")
+        for sid, c, _, _ in FRAMES[1:]:
+            w(f"- {c}: " + (miss(sid) or f"낸 회사 {len(ciks[sid])} · 분모 안 {_ratio(len(ciks[sid] & den), n)}"))
+        m = miss("edgar-08", "edgar-09")
+        if m:
+            w(f"- 자본총계 네 칸: {m}")
+        else:
+            se, nci = ciks["edgar-08"] & den, ciks["edgar-09"] & den
+            w(f"- 자본총계(분모 기준): StockholdersEquity 만 {_ratio(len(se - nci), n)} · 비지배 포함 개념만 "
+              f"{_ratio(len(nci - se), n)} · 둘 다 {_ratio(len(se & nci), n)} · 둘 다 없음 {_ratio(len(den - se - nci), n)}")
+        m = miss("edgar-10", "edgar-11")
+        if m:
+            w(f"- 유동자산 · 유동부채 칸: {m}")
+        else:
+            ac, lc = ciks["edgar-10"] & den, ciks["edgar-11"] & den
+            w(f"- 유동자산 · 유동부채(분모 기준): 둘 다 {_ratio(len(ac & lc), n)} · 한쪽만 {_ratio(len(ac ^ lc), n)}"
+              f"(AssetsCurrent 만 {len(ac - lc)} · LiabilitiesCurrent 만 {len(lc - ac)}) · 둘 다 없음 {_ratio(len(den - ac - lc), n)}")
+    w("")
+    w("### 재고 · 배당 · 자본총계 0 이하")
+    w("")
+    m = miss("edgar-10", "edgar-12")
+    w("- 재고: " + (m or f"AssetsCurrent 를 낸 회사 중 InventoryNet 을 낸 수 "
+                        f"{_ratio(len(ciks['edgar-10'] & ciks['edgar-12']), len(ciks['edgar-10']))}"))
+    m = miss("edgar-13", "edgar-14", "edgar-15")
+    if m:
+        w(f"- 배당 칸: {m}")
+    else:
+        paid, decl, cash = pos("edgar-15", lambda x: x > 0), ciks["edgar-13"], ciks["edgar-14"]
+        w(f"- PaymentsOfDividends val > 0 인 회사: {len(paid)}")
+        w(f"  - 그중 CommonStockDividendsPerShareDeclared 있음: {_ratio(len(paid & decl), len(paid))}")
+        w(f"  - 그중 CommonStockDividendsPerShareCashPaid 만 있음: {_ratio(len((paid & cash) - decl), len(paid))}")
+        w(f"  - 그중 주당 배당 개념(Declared · CashPaid) 둘 다 없음: {_ratio(len(paid - decl - cash), len(paid))}")
+        w(f"- CommonStockDividendsPerShareDeclared val == 0 인 회사: {len(pos('edgar-13', lambda x: x == 0))}")
+    m = miss("edgar-08")
+    if m:
+        w(f"- StockholdersEquity val ≤ 0: {m}")
+    else:
+        le0 = pos("edgar-08", lambda x: x <= 0)
+        w(f"- StockholdersEquity val ≤ 0 인 회사: {len(le0)}"
+          + ("" if miss("edgar-07") else f" · 그중 분모 안 {len(le0 & ciks['edgar-07'])}"))
+
+
 # ---------------------------------------------------------------- 비밀 검사
 def views(path):
     raw = path.read_bytes()
@@ -1087,10 +1231,19 @@ def self_test():
         for q in raw_dir().glob("*"):
             q.unlink()
         check("OpenDART 상한 13(9 + 1분기 · 반기 4)", CAPS["opendart"] == 13)
-        attempts_path().write_text(json.dumps({"opendart.fss.or.kr": 13, "data.sec.gov": 3, "www.sec.gov": 3}))
+        check("EDGAR 상한 15(6 + frames 9)", CAPS["edgar"] == 15)
+        attempts_path().write_text(json.dumps({"opendart.fss.or.kr": 13, "data.sec.gov": 12, "www.sec.gov": 3}))
         res, ctx, halted, _ = run("live", send=boom, sleep=lambda s: None, secrets=sec_)
-        check("상한 도달 — 전 단계 거부, 호출 0",
-              all("상한" in n for st, r, _, n in res if r is None and not st.preserved) and not halted)
+        check("상한 도달(EDGAR 누계 15) — 전 단계 거부, 호출 0",
+              all("상한" in n for st, r, _, n in res if r is None and not st.preserved) and not halted
+              and sum(load_attempts().values()) == 28)
+        attempts_path().write_text(json.dumps({"opendart.fss.or.kr": 13, "data.sec.gov": 11, "www.sec.gov": 3}))
+        calls.clear()
+        res, ctx, halted, _ = run("live", send=fake(body=b"{}"), sleep=lambda s: None, secrets=sec_)
+        check("EDGAR 누계 14 → EDGAR 1회만 더 보냄(상한 15)", len(calls) == 1 and "sec.gov" in calls[0]
+              and group_count(load_attempts(), "edgar") == 15)
+        for q in raw_dir().glob("*"):
+            q.unlink()
         attempts_path().write_text(json.dumps({"opendart.fss.or.kr": 12}))
         calls.clear()
         res, ctx, halted, _ = run("live", send=fake(body=b'{"status":"013","message":"none"}'), sleep=lambda s: None, secrets=sec_)
@@ -1197,6 +1350,99 @@ def self_test():
               and "| dart-10(005930 11012) | 있음 | 있음 |" in t2 and "| dart-03(005930 11011) | 있음 | 없음 |" in t2
               and "제 58 기 1분기" in t2 and "dart-04(005930 11014): 이 표본에 없음" in t2
               and "누적" not in t2 and "3개월" not in t2)
+
+        # 12) frames 아홉: 고정 경로 · 404 는 그 단계만 「사실 없음(404)」 · 발췌 재계산 = 원문 · 칸 값 · 판단 단어 없음
+        for q in raw_dir().glob("*"):
+            q.unlink()
+        attempts_path().write_text("{}")
+
+        def fr(tag, rows):
+            return json.dumps({"taxonomy": "us-gaap", "tag": tag, "ccp": "CY2025Q4I", "uom": "USD", "label": "L",
+                               "description": "D", "pts": len(rows),
+                               "data": [{"accn": f"0000000000-26-{i:06d}", "cik": c, "entityName": f"E{c}", "loc": "US-CA",
+                                         "end": "2025-12-31", "val": v} for i, (c, v) in enumerate(rows)]}).encode()
+        # 분모 Assets 1~6. 자본: SE 1·2·3(0 · 음수 포함) + 분모 밖 99, 비지배 포함 3·4. 유동: AC 1·2·3, LC 2·3·5
+        # 배당: 지급 > 0 = 1·2·4·5, Declared 1(0.5) · 5(0) · 6(0), CashPaid 1 · 2
+        bodies = {"Assets": fr("Assets", [(c, 1) for c in range(1, 7)]),
+                  "StockholdersEquity": fr("StockholdersEquity", [(1, 10), (2, 0), (3, -5), (99, 1)]),
+                  "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest": fr("X", [(3, 1), (4, 1)]),
+                  "AssetsCurrent": fr("AssetsCurrent", [(1, 1), (2, 1), (3, 1)]),
+                  "LiabilitiesCurrent": fr("LiabilitiesCurrent", [(2, 1), (3, 1), (5, 1)]),
+                  "CommonStockDividendsPerShareDeclared": fr("D", [(1, 0.5), (5, 0), (6, 0)]),
+                  "CommonStockDividendsPerShareCashPaid": fr("C", [(1, 0.2), (2, 0.3)]),
+                  "PaymentsOfDividends": fr("P", [(1, 100), (2, 50), (3, 0), (4, 20), (5, 7)])}
+        tickers = b'{"0":{"cik_str":320193,"ticker":"AAPL","title":"Apple"}}'
+
+        def frames_fake(url, headers):
+            calls.append(url)
+            path = urllib.parse.urlsplit(url).path
+            if "opendart" in url:
+                return 200, [], b'{"status":"013","message":"none"}'
+            if path.startswith(FRAMES_PATH):
+                concept = path.split("/")[5]
+                return (404, [], b"Not Found") if concept == "InventoryNet" else (200, [], bodies[concept])
+            return 200, [], tickers if "company_tickers" in url else b"{}"
+        calls.clear()
+        res, ctx, halted, _ = run("live", send=frames_fake, sleep=lambda s: None, secrets=sec_)
+        want = [f"{FRAMES_PATH}us-gaap/{c}/{u}/{p}.json" for _, c, u, p in FRAMES]
+        got = [urllib.parse.urlsplit(c) for c in calls if FRAMES_PATH in c]
+        check("frames 아홉: 정확히 그 경로 아홉(순서대로, data.sec.gov, 질의 없음)",
+              [g.path for g in got] == want and all(g.hostname == "data.sec.gov" and not g.query for g in got)
+              and want[0].endswith("/Assets/USD/CY2025Q4I.json") and want[6].endswith("/USD-per-shares/CY2025.json"))
+        check("404(edgar-12) 는 멈춤 아님 · 뒤 단계(edgar-13~15) 요청됨",
+              "edgar" not in halted and [g.path for g in got][-3:] == want[-3:]
+              and group_count(load_attempts(), "edgar") == 13)
+        by = {st.id: (st, r, b, n) for st, r, b, n in res}
+        inp = frames_input(by)
+        L = []
+        frames_shapes(inp, L.append)
+        t3 = "\n".join(L)
+        check("요약: 404 단계는 「사실 없음(404)」, 재고 칸도 그 사유",
+              inp["edgar-12"] == ("404", None) and "### edgar-12 InventoryNet / USD / CY2025Q4I\n\n- 사실 없음(404)" in t3
+              and "- 재고: edgar-12 사실 없음(404)" in t3)
+        check("요약 칸: 자본 넷 · 유동 셋 · 배당 셋 · Declared 0 · 자본 ≤ 0",
+              "StockholdersEquity 만 2/6 (33.3%) · 비지배 포함 개념만 1/6 (16.7%) · 둘 다 1/6 (16.7%) · 둘 다 없음 2/6 (33.3%)" in t3
+              and "둘 다 2/6 (33.3%) · 한쪽만 2/6 (33.3%)(AssetsCurrent 만 1 · LiabilitiesCurrent 만 1) · 둘 다 없음 2/6 (33.3%)" in t3
+              and "- PaymentsOfDividends val > 0 인 회사: 4" in t3
+              and "Declared 있음: 2/4 (50.0%)" in t3 and "CashPaid 만 있음: 1/4 (25.0%)" in t3
+              and "둘 다 없음: 1/4 (25.0%)" in t3 and "Declared val == 0 인 회사: 2" in t3
+              and "StockholdersEquity val ≤ 0 인 회사: 2 · 그중 분모 안 2" in t3
+              and "- StockholdersEquity: 낸 회사 4 · 분모 안 3/6 (50.0%)" in t3)
+        check("단계 모양: 최상위 키 · pts · data 길이 · 필드 합집합",
+              "- 최상위 키: taxonomy, tag, ccp, uom, label, description, pts, data" in t3 and "- pts: 6" in t3
+              and "- data 길이: 6 · 서로 다른 cik: 6 · val 이 수가 아닌 행: 0" in t3
+              and "- data 행 필드(등장 순서 합집합): accn, cik, entityName, loc, end, val" in t3)
+        inp2 = dict(inp)
+        inp2["edgar-12"] = ("ok", frames_view(jload(fr("I", [(1, 1), (3, 1), (7, 1)]))))
+        L = []
+        frames_shapes(inp2, L.append)
+        check("재고 칸: AssetsCurrent 낸 회사 중 InventoryNet 2/3", "InventoryNet 을 낸 수 2/3 (66.7%)" in "\n".join(L))
+        # 발췌(1 MiB 넘을 때 커밋되는 것)만으로 같은 요약이 나와야 함 — 크기와 무관하게 규칙을 직접 적용
+        ex_by = {}
+        for sid, *_ in FRAMES:
+            st, r, b, n = by[sid]
+            if r is not None and r["http_status"] != 404:
+                rule, ex = excerpt(r, b)
+                ex_by[sid] = (st, r, ex, n)
+                ex_rows = json.loads(ex)["rows"]
+                if not ex_rows or any(set(x) != {"cik", "end", "val"} for x in ex_rows) or b"entityName\": \"E" in ex:
+                    ex_by[sid] = None
+        Lx = []
+        ok_ex = all(v is not None for v in ex_by.values())
+        if ok_ex:
+            inp_x = {sid: (("ok", json.loads(ex_by[sid][2])) if sid in ex_by else inp[sid]) for sid, *_ in FRAMES}
+            frames_shapes(inp_x, Lx.append)
+        check("발췌 행은 cik · end · val 만, 발췌에서 다시 계산한 요약 = 원문 요약", ok_ex and "\n".join(Lx) == t3)
+        s_live = summarize(res, ctx, halted, [])
+        res_c, ctx_c, halted_c, _ = run("cache-only", send=boom, sleep=lambda s: None, secrets=sec_)
+        s_cache = summarize(res_c, ctx_c, halted_c, [])
+        # 건너뛴 단계(이 가짜에선 dart-02~12 · edgar-04 · 06)의 사유 문구는 live 「건너뜀」 · cache-only 「캐시 없음」으로
+        # 원래 다름(frames 이전부터) — 그래서 §8 만 비교함
+        check("전체 요약: §8 있음 · §8 은 live = cache-only 바이트 같음",
+              "## 8. EDGAR frames" in s_live and s_live.split("## 8. ")[1] == s_cache.split("## 8. ")[1]
+              and t3 in s_live)
+        bad = [x for x in ("위험", "충분", "부족", "권장", "적합", "가능", "판정", "결론", "무배당", "잠식") if x in t3]
+        check(f"frames 요약에 판단 단어 없음({bad or '없음'})", not bad)
     CACHE, OUT, SUMMARY = saved
     print(f"[self-test] {sum(ok)}/{len(ok)} 통과")
     return all(ok)
