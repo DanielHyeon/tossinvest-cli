@@ -1,0 +1,14 @@
+# S4 실표본 전수 A/B(리뷰 2차 수리 뒤) — 2026-12-08T04:44:42+09:00 · 명령: python3 -I openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/s4_mutation/ab.py $(pwd) HEAD
+# 기준 HEAD = 52da948d9edae1568382f51437c6f4ae47ca7be8
+| fixture | 편집 전 당기 판정 | 편집 후 당기 판정 | 행별 classify(전 → 후) | 같음 |
+|---|---|---|---|---|
+| dart-13-audit-samsung-2025-11011.json | pass - | pass - | pass// · pass// · pass// · pass// · pass// · pass// | 예 |
+| dart-14-audit-taeyoung-2023-11011.json | pass - | pass - | pass// · pass// · pass// | 예 |
+| dart-15-audit-samsung-2026-11012.json | unconfirmed audit_opinion_absent | unconfirmed audit_opinion_absent | unconfirmed//audit_opinion_absent · unconfirmed//audit_opinion_absent · pass// · pass// · pass// · pass// | 예 |
+| dart-18-audit-kgmobility-2020-11011.json | nonclean 의견거절 | nonclean 의견거절 | nonclean/의견거절/ · pass// · pass// | 예 |
+| dart-19-audit-ihq-2023-11011.json | nonclean 의견거절 | nonclean 의견거절 | nonclean/의견거절/ · nonclean/의견거절/ · pass// | 예 |
+| dart-20-audit-dynamicdesign-2024-11011.json | nonclean 한정 | nonclean 한정 | nonclean/한정/ · nonclean/한정/ · pass// · pass// · pass// · pass// | 예 |
+| dart-21-audit-dynamicdesign-2025-11011.json | nonclean 한정 | nonclean 한정 | nonclean/한정/ · nonclean/한정/ · nonclean/한정/ · nonclean/한정/ · pass// · pass// | 예 |
+# 달라진 표본 0 / 7
+# rc=0
+# 주의: 실표본 7개 중 「한정」 이 든 것은 dart-20 · 21 의 4자 값 「한정의견」(창에 부정 낱말 없음)뿐이고 dart-19 는 「없」 · 「않」 을 담지만 「한정」 0개 — 부정문 갈래를 지나는 실표본은 0개라 이 A/B 는 그 갈래를 실측하지 못함(합성 시험만 근거).
