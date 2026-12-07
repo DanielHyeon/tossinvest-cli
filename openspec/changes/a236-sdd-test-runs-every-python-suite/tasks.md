@@ -9,9 +9,12 @@
 
 ## 2. RED / GREEN
 
-- [ ] 2.1 design D5 시험 1~8 을 먼저 쓰고 RED 출력을 `analysis/tdd/red.txt` 에 커밋한다(단언 실패여야 함 — import 실패만의 RED 는 안 됨: 실행기 빈 껍데기를 먼저 두고 잴 것).
-- [ ] 2.2 `tools/sdd/run_python_suites.py` 구현(design D1 · D2 · D4) → GREEN. 한글 주석은 「왜」 만.
-- [ ] 2.3 `Makefile` `sdd-test` 를 design D3 대로 바꾸고 주석을 단다. `make sdd-test` 실제 실행 출력 전문을 `analysis/verify.txt` 에(폴더 13곳 머리 줄 · rc 0).
+- [x] 2.1 design D5 시험 1~8 을 먼저 쓰고 RED 출력을 `analysis/tdd/red.txt` 에 커밋한다(단언 실패여야 함 — import 실패만의 RED 는 안 됨: 실행기 빈 껍데기를 먼저 두고 잴 것).
+  — `c878c74ac`: 시험 9개(D5 1~8 + git 밖 6b), 빈 껍데기에서 9 FAIL 전부 `AssertionError`, ImportError 0. 2·4 는 통과 폴더 머리 줄도 단언해 빈 껍데기에서 공허하게 통과하지 않음.
+- [x] 2.2 `tools/sdd/run_python_suites.py` 구현(design D1 · D2 · D4) → GREEN. 한글 주석은 「왜」 만.
+  — `analysis/tdd/green.txt`: 9 ok, rc 0(Python 3.12.3).
+- [x] 2.3 `Makefile` `sdd-test` 를 design D3 대로 바꾸고 주석을 단다. `make sdd-test` 실제 실행 출력 전문을 `analysis/verify.txt` 에(폴더 13곳 머리 줄 · rc 0).
+  — `analysis/verify.txt`: rc 0, `== ` 머리 줄 13, 시험 868개(폴더별 3~503), `self-test OK`, `go test ./tools/logic-map` ok, 경과 90 s.
 - [ ] 2.4 design D5 변이 5개를 사본에서 실행(무변이 대조군 GREEN 먼저)해 각각 CAUGHT 를 `analysis/mutation/` 에 기록.
 
 ## 3. 리뷰 · 검증
