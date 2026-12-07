@@ -574,7 +574,15 @@ Manager 사본 변이(`0f1da9a21`, 패키지 시험 ok · vet rc 0, 무변이 �
 | g19 | `RegularBars` 가 결함 봉을 정상 봉처럼 내보냄 | `TestRegularBarsRejectsBadInput` |
 
 안 잰 것 · 남은 것:
-- g5 의 경로(진입은 체결됐는데 그날 청산 판정 불가)는 시험 대역으로만 닿는다 — 실제 `MinuteFills` 는 진입과 청산이 같은 분봉을 써서 그 조합이 안 생긴다(구현자 보고).
+- **방어용, 도달 경로 없음 — 「진입 뒤 판정 불가」 경로(`account_day.go` `fillDay` ③ 의 `if why := unavailable[pb.o.Symbol]; why != ""` 블록: `exit_unavailable` 이벤트 + `markStopUnjudged`).**
+  `TestNewEntryExitUnavailableDelayedStopNextDay` 는 이 블록을 **시험 대역(stubFills)으로만** 지난다 — 실행 경로가 덮은 동작으로 읽지 말 것.
+  근거(Manager 가 `2bf54cba6` 에서 직접 읽음 — 2026-12-07): `Fills.Bars` 의 생산 구현은 `MinuteFills.Bars` 하나(`rg "\) Bars\(symbol"` 적중 1)이고,
+  `unavailable[sym]` 은 그 반환 사유로만 채워진다(`account_day.go:466`). `MinuteFills` 의 `Entry` · `Limit` · `Bars` 는 같은 `f.stock(symbol)` 을 먼저 부르고
+  사유(달력 없음 · 휴장 · 종목 분봉 키 없음)가 있으면 셋 다 판정 불가를 돌려준다 — `Bars` 가 판정 불가인 날에는 그 종목의 매수가 체결될 수 없다
+  (`tradedBars` 자신은 사유를 만들지 않는다 — 반환이 `out, "", nil` 하나).
+  이 줄이 **도달 가능해지는 조건:** `Fills` 구현이 하나 더 생기거나(로트 3.13 백테스트 체결 등) `MinuteFills` 의 진입과 청산이 다른 입력을 쓰게 될 때 —
+  그때는 이 줄을 지우고 실행 경로 시험을 더한다. AST 산출물(`tools/logic-map`)은 만들지 않았다: `not-applicable` — 비 High-risk 도구의 검증 메모이고
+  게이트 판정을 바꾸지 않는다(비례 원칙). 손으로 읽은 근거이므로 위 두 파일이 바뀌면 다시 읽는다.
 - 원문과 다르게 읽힐 수 있어 사람에게 보고한 것: ① 분봉의 **시각** 결함 · 이름표 중복은 여전히 하드 오류(값 결함만 「그 봉만 버림」),
   ② 종목 시가 구간의 결함 봉 → 갭 `판정 불가 — 갭 조건 미적용` 이고 매수는 줄이지 않은 크기로 진행(빈 분봉과 같은 처분, D10-6),
   ③ 지정가 체결 **뒤**의 결함 봉은 그 체결을 무르지 않음, ④ `minute_invalid` 는 계좌마다 한 줄.
