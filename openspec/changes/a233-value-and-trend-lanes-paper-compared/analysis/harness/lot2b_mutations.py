@@ -96,6 +96,19 @@ MUTANTS = [
      "			return nil, errors.New(\"tickers: ticker repeated\")", "			return nil, fmt.Errorf(\"tickers: ticker repeated %s\", *v.Ticker)", "TestDiscSecretsNeverLeakOnAnyPath"),
     ("M37 EDGAR 오류에 응답 JSON 키 실음(리뷰 지적 경로)", "edgar.go",
      "			return nil, errors.New(\"tickers: entry fields\")", "			return nil, fmt.Errorf(\"tickers: entry fields %v\", d)", "TestDiscSecretsNeverLeakOnAnyPath"),
+    # 5회차: 관리자 사본 변이에서 살아남은 넷(h12 · h14 · e4 · e7) — 시험만 더해 닫음(생산 코드 무변경).
+    ("M38 (h12) 실패한 전송은 상한을 안 씀(calls++ 를 Do 성공 뒤로)", "disclosure_http.go",
+     "\tg.calls++\n\tg.last = c.now()\n\tresp, err := c.hc.Do(req)\n\tif err != nil {\n\t\treturn nil, c.transportError(ctx, g, endpoint, err)\n\t}",
+     "\tg.last = c.now()\n\tresp, err := c.hc.Do(req)\n\tif err != nil {\n\t\treturn nil, c.transportError(ctx, g, endpoint, err)\n\t}\n\tg.calls++",
+     "TestDiscFailedCallsCountTowardCap"),
+    ("M39 (h14) status 필드 없는 JSON 을 통과", "disclosure_http.go",
+     "\tif json.Unmarshal(body, &head) != nil || head.Status == nil {",
+     "\tif json.Unmarshal(body, &head) == nil && head.Status == nil {\n\t\treturn body, nil\n\t}\n\tif json.Unmarshal(body, &head) != nil || head.Status == nil {",
+     "TestDartJSONBodyRequiresStatusField"),
+    ("M40 (e4) Form 4 창 시작을 하루 앞당김(−29 → −30)", "edgar.go",
+     "-(form4WindowDays - 1)", "-form4WindowDays", "TestEdgarForm4WindowEdge"),
+    ("M41 (e7) 흐름 기간 허용 폭 ±7 → ±40", "edgar.go",
+     "days < want-7 || days > want+7", "days < want-40 || days > want+40", "TestEdgarFlowDurationTolerance"),
 ]
 
 
