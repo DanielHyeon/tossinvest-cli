@@ -1,0 +1,23 @@
+SOURCE sha256 3fbf7183d94c9566b6d5cb3ea1894b0fa50a99e46127c93ae5b5f8409e5f3498
+CONTROL (무변이) SURVIVED []
+g1 CAUGHT | 쉼표 자리 한 칸 밀림 | report.go | 잡은 시험: TestReportAccountArithmetic, TestReportAccountArithmetic/B_ahead_of_B-noavg, TestReportAccountArithmetic/B_behind_B-noavg, TestReportGoldenAndDeterministic, TestReportNotApplicableListAndContribution, TestW3cbMoneyGrouping
+g2 CAUGHT | 맨 앞 쉼표 | report.go | 잡은 시험: TestReportAccountArithmetic, TestReportAccountArithmetic/B_ahead_of_B-noavg, TestReportAccountArithmetic/B_behind_B-noavg, TestW3cbMoneyGrouping
+g3 CAUGHT | RatString 되돌림 검사 삭제(약분 안 된 분수 · 지수 받음) | report.go | 잡은 시험: TestW3cbBadRecordValuesFailReport, TestW3cbBadRecordValuesFailReport/hex_upside, TestW3cbBadRecordValuesFailReport/unreduced_upside
+g4 CAUGHT | 레인 A 줄에서도 US 를 「KR 전용」 으로 | report.go | 잡은 시험: TestReportGoldenAndDeterministic, TestW3cbHalfUnavailableShown
+g5 CAUGHT | 상승여력 목록에 신규 후보가 섞임 | report.go | 잡은 시험: TestW3cbUpsideNonPositiveHeld
+g6 CAUGHT | 상승여력 0 을 상태 결함으로 | report.go | 잡은 시험: TestW3cbUpsideNonPositiveHeld
+g7 CAUGHT | 문턱 위 비율을 결함으로 · 문턱 아래를 받음 | report.go | 잡은 시험: TestW3cbBadRecordValuesFailReport, TestW3cbBadRecordValuesFailReport/cb_ratio_below_30%, TestW3cbLogicStopRatio
+g8 CAUGHT | 사유 없음을 판정 불가에 섞음 | report.go | 잡은 시험: TestW3cbLogicStopRatio
+g9 CAUGHT | 전량 익절 건수를 안 셈 | report.go | 잡은 시험: TestW3cbHalfUnavailableShown
+g10 CAUGHT | stop_too_wide 를 손절선 0 이하에 섞음 | report.go | 잡은 시험: TestW3cbEntryLadderAveragingReasons
+g11 CAUGHT | 물타기 줄에 같은 계좌 · 종목이 날마다 반복 | report.go | 잡은 시험: TestW3cbEntryLadderAveragingReasons
+g12 CAUGHT | 자동 판정 없음 경고가 머리 첫 줄이 아님 | report.go | 잡은 시험: TestReportGoldenAndDeterministic, TestW3cbHeadWarningFirst
+g13 CAUGHT | 전량 익절 문장에 수량 대신 1주 고정 | report.go | 잡은 시험: TestW3cbHalfUnavailableShown
+g14 CAUGHT | 항목을 한 줄에 이어 붙임(review §35 되돌림) | report.go | 잡은 시험: TestReportGoldenAndDeterministic, TestW3cbEntryLadderAveragingReasons, TestW3cbExitsOneLinePerFill, TestW3cbHalfUnavailableShown, TestW3cbLogicStopRatio, TestW3cbUpsideNonPositiveHeld
+g15 SURVIVED | 사다리 소진을 사건 종류 안 보고 셈 | report.go | 잡은 시험: -
+g16 CAUGHT | 약식 · HOLD 보유를 못 냄으로 안 셈 | report.go | 잡은 시험: TestW3cbUpsideNonPositiveHeld
+g17 CAUGHT | 상승여력 절: 기록 없음을 「없음」 으로 | report.go | 잡은 시험: TestReportGoldenAndDeterministic, TestW3cbUpsideNonPositiveHeld
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 3fbf7183d94c9566b6d5cb3ea1894b0fa50a99e46127c93ae5b5f8409e5f3498 unchanged
+합계 CAUGHT 16 · SURVIVED 1
+rc=0
