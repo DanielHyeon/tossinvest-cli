@@ -15,7 +15,7 @@
 ## 3. GREEN
 
 - [x] 3.1 새 단언(관측 프레임 정확히 4 · refresh 정확히 3). 새 시험 함수 · 새 파일 우선 — 기존 함수를 고치면 FLM 번들(`scaffold_analysis.py`)과 이유. 한글 주석(왜 정확히 4 인지 — 서버가 넷을 보내고 막힘). — 새 파일 `internal/filldetect/a237_live_sse_exact_count_test.go` 의 새 함수 `TestListenObservesExactlyTheFramesOfALiveSSEStream`(기존 함수 본문 0 줄 변경 → FLM 번들 불요). 서버가 넷을 보낸 뒤 스트림을 닫고, `push.WithLogger` 가 스트림 끝(재연결 전 logf, `internal/push/listen.go` 123-131)에서 Stats 를 떠 두고 청취 ctx 를 취소해 재연결을 막음(134-136) — 중복 프레임이 단언 뒤에 도착하는 타이밍이 없음. gofmt · vet 깨끗.
-- [ ] 3.2 Acceptance 2 · 3 실행 원문 `analysis/verify.out.txt`(`-count=200` · `-race -count=50` · 패키지 무태그 · `tossos_testseams` · `check_analysis.py` · 생산 Go diff 0).
+- [x] 3.2 Acceptance 2 · 3 실행 원문 `analysis/verify.out.txt`(`-count=200` · `-race -count=50` · 패키지 무태그 · `tossos_testseams` · `check_analysis.py` · 생산 Go diff 0). — HEAD `f6c869cb7` 에서: `-count=200` PASS 200/200(rc 0), `-race -count=50` PASS 50/50 · DATA RACE 0(rc 0), `go test ./internal/filldetect/...` 무태그 · `tossos_testseams` 둘 다 ok(rc 0), `check_analysis.py` 첫 실행 rc 1(review.md 표지 없음) → `review.md` 「Function Logic Map: not-applicable」 뒤 rc 0(required 0, 「evidence complete or diff-proven exempt」), strict valid, 생산 Go diff 빈 출력. 다섯째 프레임이 올 수 없는 이유는 `review.md` 「구현 선택」.
 
 ## 4. 리뷰 · 종결
 
