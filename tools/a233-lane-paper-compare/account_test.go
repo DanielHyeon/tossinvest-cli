@@ -269,7 +269,7 @@ func (a *Account) exitOverBars(m Market, symbol string, bars []minuteBar, date s
 		if hit {
 			return append(out, t), nil
 		}
-		ts, err := a.takeProfitAt(m, symbol, bar)
+		ts, err := a.takeProfitAt(m, symbol, bar, &DayLog{Trades: map[string][]Trade{}})
 		if err != nil {
 			return out, err
 		}
@@ -320,7 +320,7 @@ func TestExitOverBarsLaneA(t *testing.T) {
 }
 
 // TestExitOverBarsLaneB 는 레인 B 장중 청산을 고정함: 손절선(진입가 − 3 × 진입 ATR), 평단 + k × 진입 ATR 7 단계 분할 매도
-// (단계마다 남은 수량 ÷ 남은 단계 올림), 한 분봉에 여러 단계가 닿으면 단계마다 그 지정가에 체결, 같은 분봉에 손절·익절이 닿으면 손절 먼저.
+// (단계마다 사다리 시작 보유(ladder_base — 없으면 판정 시작 보유) ÷ 7 누적 · 내림, 단계 상한 7 — V3 D10 82 G4 · D10 83), 한 분봉에 여러 단계가 닿으면 단계마다 그 지정가에 체결, 같은 분봉에 손절·익절이 닿으면 손절 먼저.
 // 진입가 = 평단 1000, 70주, 진입 ATR 50 → 손절선 850, 단계 1050·1100·…·1350(V2 — 옛 +3% 단계 1030·…·1210 에서 바뀜).
 func TestExitOverBarsLaneB(t *testing.T) {
 	day := "2026-12-04"
@@ -340,7 +340,7 @@ func TestExitOverBarsLaneB(t *testing.T) {
 		{"step 1 not reached 1049", 0, [][6]string{{"09:10", "1000", "1049", "1000", "1020", "5"}}, nil, 0},
 		{"steps 1-2 one bar", 0, [][6]string{{"09:10", "1000", "1110", "1000", "1060", "5"}}, []sold{{TradeTakeProfit, "09:10", "1050", "10"}, {TradeTakeProfit, "09:10", "1100", "10"}}, 2},
 		{"all 7 one bar", 0, [][6]string{{"09:10", "1000", "1400", "1000", "1250", "5"}}, all7, 7},
-		{"step 3 after 2 done", 2, [][6]string{{"09:10", "1000", "1150", "1000", "1080", "5"}}, []sold{{TradeTakeProfit, "09:10", "1150", "10"}}, 3},
+		{"step 3 after 2 done", 2, [][6]string{{"09:10", "1000", "1150", "1000", "1080", "5"}}, []sold{{TradeTakeProfit, "09:10", "1150", "7"}}, 3}, // ladder_base 없음 → 판정 시작 보유 50 ÷ 7 = 7.14 → 7
 		{"stop first same bar", 0, [][6]string{{"09:10", "1000", "1050", "850", "900", "5"}}, []sold{{TradeStop, "09:10", "850", "70"}}, 0},
 		{"step then stop", 0, [][6]string{{"09:10", "1000", "1050", "1000", "1020", "5"}, {"09:11", "900", "900", "849", "849", "5"}},
 			[]sold{{TradeTakeProfit, "09:10", "1050", "10"}, {TradeStop, "09:11", "850", "60"}}, 1},
@@ -362,7 +362,7 @@ func TestExitOverBarsLaneB(t *testing.T) {
 			t.Errorf("%s: sell steps = %d, want %d", c.name, a.Positions[i].SellSteps, c.left)
 		}
 	}
-	// 7단계를 마치면 포지션이 닫힘(남은 수량 ÷ 남은 단계 올림이라 마지막 단계가 전부 팖).
+	// 한 분봉에 7단계가 다 닿으면 ladder_base 3 ÷ 7 × 7 = 3 이라 전부 팔려 닫힘(누적 3/7 → 6/7 → 9/7 에 1주 …, V3 D10 82 G4 · D10 83).
 	a := accountWith(AccountB, withEntry(Position{Qty: "3", AvgPrice: "1000"}, "50"))
 	ts, _ := a.exitOverBars(MarketKR, "S", mkBars(t, MarketKR, day, [][6]string{{"09:10", "1000", "1400", "1000", "1250", "5"}}), day)
 	if _, held := a.position(MarketKR, "S"); held || len(ts) != 3 {

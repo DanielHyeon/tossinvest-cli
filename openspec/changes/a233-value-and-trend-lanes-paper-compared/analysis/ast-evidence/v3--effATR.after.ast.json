@@ -1,0 +1,70 @@
+{
+  "file": "tools/a233-lane-paper-compare/account.go",
+  "source_sha256": "800e193d777d9d43403f264702512fa8ec7050ec2db13c20adc91257452aadf3",
+  "package": "main",
+  "function": "effATR",
+  "signature": "effATR(params=2, results=1)",
+  "start": {
+    "line": 849,
+    "column": 1
+  },
+  "end": {
+    "line": 854,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 850,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 851,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 853,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 850,
+        "column": 10
+      },
+      "text": "mul"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 850,
+        "column": 37
+      },
+      "text": "f.Cmp"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 850,
+        "column": 5
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

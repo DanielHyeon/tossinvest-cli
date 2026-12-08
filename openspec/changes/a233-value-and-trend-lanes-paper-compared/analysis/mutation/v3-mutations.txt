@@ -1,0 +1,120 @@
+# a233 V3 자기 변이 원장 [a233 3.25] — D10 83(v9) 규칙
+# 하네스: analysis/harness/v3_mutation/mutate.py(W2c 틀 — 사본 tools/a233-v3-mut-<pid>/ · 무변이 대조군 처음과 끝 · 앵커 정확히 한 곳 · 원본 sha256 전후 대조 · 끝나면 사본 삭제).
+# 시험 명령: 사본에서 `rtk proxy go test -count=1 -v .`(패키지 전체). 순간: 2026-12-08, 기준 305210c01 + V3 작업 트리(판마다 SOURCE sha256 이 그 판의 원본 지문).
+# 모집단: 변이 61개(H 10 절반 매도 · L 18 사다리 · R 15 원장 검사 · A 12 ATR 하한 · 상한 · G 6 물타기 발동가). 최종: 61/61 CAUGHT, 생존 0.
+#
+# 경과(판 셋 — 원문은 아래):
+#  1판(56개): CAUGHT 47 · SURVIVED 4 · BUILD-FAIL 5.
+#    - BUILD-FAIL 5(H7 · H8 · H10 · L10 · R2)는 변이가 변수를 안 쓰게 만들어 컴파일 실패 — CAUGHT 로 세지 않고 손짓을 고쳐(`if full && false` · `_ = j` · `_ = acc`) 2판에서 다시 돎.
+#    - 생존 4 → 시험을 더해 닫음(2판에서 CAUGHT 확인):
+#      L12 sellFill 보유 상한 삭제: 「never sell more than held」 행이 시작값 7 · 보유 1 이라 1단계 몫이 보유와 같아 상한을 안 건드림 → 시작값 14(몫 2 > 보유 1)로 바꿈.
+#      A11 · A12 상한 · 결측 사유를 하루 2건 한도 뒤로(레인 A · B): 한도가 찬 뒤에 오는 상한 초과 종목이 없었음 → TestV3StopTooWideBeforeDailyLimit 새로.
+#      G5 가드 뒤 레그 판정 건너뜀: 가드 행의 레그가가 종가보다 높아 레그가 원래 안 났음 → TestV3AveragingTrigger 에 「guard keeps the leg check」 B · B-noavg 행.
+#  2판(9개 = 위 5 + 4): CAUGHT 9.
+#  3판(5개): gstack 리뷰 2회차(adversarial #2 · #4)로 더한 원장 검사 R12 ~ R15 + 그 주변 코드가 바뀐 R4 → CAUGHT 5.
+#  4판(1개): gstack 리뷰 3회차(testing)가 사본에서 생존을 보인 L18(fillDay 가 버리는 DayLog 를 넘김) — TestV3FillPhaseLadderExhaustedReachesDayLog 를 더한 뒤 CAUGHT 1.
+#
+# 「다른 가드가 대신 막아서 통과」 점검(D10 83 지시): 상한(stop_too_wide)을 손절선 0 이하 앞에 세운 뒤에도
+#  A9(stop_not_positive 갈래 삭제)는 TestV3EffATR 「stop rounds to zero」(종가 0.4 — 상한 안 걸리고 맞춤으로 손절선 0)가 잡음 → 그 갈래는 상한 뒤에도 따로 못 박힘.
+#  A6(상한 삭제)은 TestV2EntryATRMissingNoOrder 「stop too wide」 · TestV3EffATR 가 잡음 — 상한 삭제 때 손절선 0 이하 가드가 대신 막지 않음(사유가 달라 실패).
+#  A8(상한 사유를 stop_not_positive 로)도 두 시험이 잡음 — 사유 코드로 두 가드를 가름.
+#  체결 단계의 손절선 0 이하 가드는 V3 가 안 건드림(TestV2FillStopNotPositiveSkipsOrderOnly 가 계속 지킴).
+
+## 1판 원문
+SOURCE sha256 73260e7fa7a96cdc9fc897ef52cb4c874eb1b4d1da091262efe0132be1d2af85
+CONTROL (무변이) SURVIVED []
+H1 CAUGHT | 소수 주 절반을 0.01 대신 0.0001 주로 내림 → US 0.1100 → 0.0550 | account.go | 잡은 시험: TestCleanInputByteIdenticalToBefore, TestReportGoldenAndDeterministic, TestV3AppendixC, TestV3AppendixC/C29-C30_US_target_442.10_sells_0.05_of_0.11, TestV3HalfQty, TestV3TargetHalfOrFull
+H2 CAUGHT | 정수 주도 0.01 단위 → 5주 → 2.5주 | account.go | 잡은 시험: TestCleanInputByteIdenticalToBefore, TestEntryDayExitAfterEntryLabel, TestReportGoldenAndDeterministic, TestV3AppendixC, TestV3AppendixC/C25_target_236572_sells_2_of_5, TestV3AppendixC/C32-C33_one_share_sells_all, TestV3AppendixC/C34_five_shares_sell_2_at_the_2_ATR_target, TestV3FillPhaseOneShareTargetSellsAll, TestV3HalfQty, TestV3MA60HalfOrFull, TestV3TargetHalfOrFull
+H3 CAUGHT | 절반 내림 → 올림(60% 규칙) | account.go | 잡은 시험: TestCleanInputByteIdenticalToBefore, TestEntryDayExitAfterEntryLabel, TestReportGoldenAndDeterministic, TestV3AppendixC, TestV3AppendixC/C25_target_236572_sells_2_of_5, TestV3AppendixC/C29-C30_US_target_442.10_sells_0.05_of_0.11, TestV3AppendixC/C32-C33_one_share_sells_all, TestV3AppendixC/C34_five_shares_sell_2_at_the_2_ATR_target, TestV3FillPhaseOneShareTargetSellsAll, TestV3HalfQty, TestV3MA60HalfOrFull, TestV3TargetHalfOrFull
+H4 CAUGHT | 절반 0 도 돌려줌 → 수량 0 매도 | account.go | 잡은 시험: TestV3AppendixC, TestV3AppendixC/C32-C33_one_share_sells_all, TestV3FillPhaseOneShareTargetSellsAll, TestV3HalfQty, TestV3MA60HalfOrFull, TestV3TargetHalfOrFull
+H5 CAUGHT | 절반 0 이면 전량 대신 0(옛 「매도 없음」) | account.go | 잡은 시험: TestV3AppendixC, TestV3AppendixC/C32-C33_one_share_sells_all, TestV3FillPhaseOneShareTargetSellsAll, TestV3HalfQty, TestV3MA60HalfOrFull, TestV3TargetHalfOrFull
+H6 CAUGHT | 목표에서 늘 전량 | account.go | 잡은 시험: TestCleanInputByteIdenticalToBefore, TestDailyDefectScope, TestDayInputGuards, TestEntryDayExitAfterEntryLabel, TestExitOverBarsLaneA, TestLaterSellCashNotUsedForEarlierBuy, TestReportGoldenAndDeterministic, TestSameBarTakeProfitFundsBuy, TestStateUnconfirmedDayNotWritten, TestTakeProfitAfterBadBarIsNotMarked, TestV3AppendixC, TestV3AppendixC/C25_target_236572_sells_2_of_5, TestV3AppendixC/C29-C30_US_target_442.10_sells_0.05_of_0.11, TestV3AppendixC/C34_five_shares_sell_2_at_the_2_ATR_target, TestV3TargetHalfOrFull
+H7 BUILD-FAIL | 목표 전량 사유(target_full:half_unavailable) 미표기 | account.go | 잡은 시험: ./account.go:894:9: declared and not used: full
+H8 BUILD-FAIL | 목표 체결 뒤 TargetHit 미설정 → 다음 분봉에 또 팖 | account.go | 잡은 시험: ./account.go:904:6: declared and not used: j
+H9 CAUGHT | 60일선 이탈 늘 전량(절반 아님) | lanea.go | 잡은 시험: TestV3MA60HalfOrFull
+H10 BUILD-FAIL | 60일선 전량 사유 미표기 | lanea.go | 잡은 시험: ./lanea.go:297:10: declared and not used: full
+L1 CAUGHT | 분모를 저장한 ladder_base 대신 현재 보유 | account.go | 잡은 시험: TestV3AppendixC, TestV3AppendixC/C59_base_7_holding_6_sells_1_at_step_2, TestV3LadderAccumulates, TestV3LadderAccumulates/4_shares_over_7_steps_sell_at_2_4_6_7_and_close, TestV3LadderAccumulates/B_and_B-noavg_follow_the_same_rule, TestV3LadderAccumulates/averaging_after_the_ladder_start_keeps_the_base_(limit,_v9_as_is), TestV3LadderAccumulates/base_fixed:_base_7_holding_6_after_step_1_sells_1_at_step_2, TestV3LadderAccumulates/never_sell_more_than_held
+L2 CAUGHT | ladder_base 저장 누락 | account.go | 잡은 시험: TestCleanInputByteIdenticalToBefore, TestV3AppendixC, TestV3AppendixC/C51-C55_and_C60_accumulate_4_shares, TestV3LadderAccumulates, TestV3LadderAccumulates/4_shares_accumulate_then_sell_1_keeping_1/7, TestV3LadderAccumulates/4_shares_over_7_steps_sell_at_2_4_6_7_and_close, TestV3LadderAccumulates/7_shares_two_steps_in_one_bar_sell_1_at_each_step_price, TestV3LadderAccumulates/B_and_B-noavg_follow_the_same_rule, TestV3LadderAccumulates/US_sells_the_floored_fraction_at_unit_0.0001, TestV3StepAccumRecord
+L3 CAUGHT | 단계 상한 7 → 8 | account.go | 잡은 시험: TestV3AppendixC, TestV3AppendixC/C57_step_8.5_after_step_7_sells_nothing, TestV3LadderAccumulates, TestV3LadderAccumulates/after_step_7_a_higher_price_sells_nothing_and_records_exhaustion_once
+L4 CAUGHT | 단계 상한 삭제(무한 청산) | account.go | 잡은 시험: TestV3AppendixC, TestV3AppendixC/C57_step_8.5_after_step_7_sells_nothing, TestV3LadderAccumulates, TestV3LadderAccumulates/after_step_7_a_higher_price_sells_nothing_and_records_exhaustion_once
+L5 CAUGHT | 단계 몫 base/7 → base/8 | account.go | 잡은 시험: TestBAndNoAvgByteIdentical, TestCleanInputByteIdenticalToBefore, TestExitOverBarsLaneB, TestReportGoldenAndDeterministic, TestV2AveragingLowersStepsNotStop, TestV2HalfEvenAtExactHalf, TestV3AppendixC, TestV3AppendixC/C23_5_shares_no_sale_at_step_1, TestV3AppendixC/C24_7_shares_sell_1_at_step_1, TestV3AppendixC/C38_7_shares_sell_1_at_step_1, TestV3AppendixC/C39_lowered_average_lowers_the_step, TestV3AppendixC/C51-C55_and_C60_accumulate_4_shares, TestV3AppendixC/C56_7_shares_two_steps_sell_2, TestV3AppendixC/C58_first_reach_at_step_8.5_sells_7_up_to_step_7, TestV3AppendixC/C59_base_7_holding_6_sells_1_at_step_2, TestV3LadderAccumulates, TestV3LadderAccumulates/4_shares_accumulate_then_sell_1_keeping_1/7, TestV3LadderAccumulates/4_shares_over_7_steps_sell_at_2_4_6_7_and_close, TestV3LadderAccumulates/7_shares_first_reach_at_the_8.5_step_price_sell_7_up_to_step_7, TestV3LadderAccumulates/7_shares_two_steps_in_one_bar_sell_1_at_each_step_price, TestV3LadderAccumulates/B_and_B-noavg_follow_the_same_rule, TestV3LadderAccumulates/US_sells_the_floored_fraction_at_unit_0.0001, TestV3LadderAccumulates/averaging_after_the_ladder_start_keeps_the_base_(limit,_v9_as_is), TestV3LadderAccumulates/base_fixed:_base_7_holding_6_after_step_1_sells_1_at_step_2, TestV3LadderAccumulates/never_sell_more_than_held, TestV3StepAccumRecord
+L6 CAUGHT | 판 단계에서만 단계 번호 기록 → 같은 단계 두 번 가산 | account.go | 잡은 시험: TestV3AppendixC, TestV3AppendixC/C51-C55_and_C60_accumulate_4_shares, TestV3LadderAccumulates, TestV3LadderAccumulates/4_shares_accumulate_then_sell_1_keeping_1/7, TestV3LadderAccumulates/4_shares_over_7_steps_sell_at_2_4_6_7_and_close, TestV3LadderAccumulates/B_and_B-noavg_follow_the_same_rule, TestV3StepAccumRecord
+L7 CAUGHT | 단계마다 두 번 가산 | account.go | 잡은 시험: TestBAndNoAvgByteIdentical, TestCleanInputByteIdenticalToBefore, TestExitOverBarsLaneB, TestReportGoldenAndDeterministic, TestV2AveragingLowersStepsNotStop, TestV2HalfEvenAtExactHalf, TestV2ReplyVectors, TestV3AppendixC, TestV3AppendixC/C23_5_shares_no_sale_at_step_1, TestV3AppendixC/C24_7_shares_sell_1_at_step_1, TestV3AppendixC/C37_4_shares_hold_at_step_1, TestV3AppendixC/C38_7_shares_sell_1_at_step_1, TestV3AppendixC/C39_lowered_average_lowers_the_step, TestV3AppendixC/C51-C55_and_C60_accumulate_4_shares, TestV3AppendixC/C56_7_shares_two_steps_sell_2, TestV3AppendixC/C58_first_reach_at_step_8.5_sells_7_up_to_step_7, TestV3AppendixC/C59_base_7_holding_6_sells_1_at_step_2, TestV3LadderAccumulates, TestV3LadderAccumulates/4_shares_accumulate_then_sell_1_keeping_1/7, TestV3LadderAccumulates/4_shares_over_7_steps_sell_at_2_4_6_7_and_close, TestV3LadderAccumulates/7_shares_first_reach_at_the_8.5_step_price_sell_7_up_to_step_7, TestV3LadderAccumulates/7_shares_two_steps_in_one_bar_sell_1_at_each_step_price, TestV3LadderAccumulates/B_and_B-noavg_follow_the_same_rule, TestV3LadderAccumulates/US_sells_the_floored_fraction_at_unit_0.0001, TestV3LadderAccumulates/averaging_after_the_ladder_start_keeps_the_base_(limit,_v9_as_is), TestV3LadderAccumulates/base_fixed:_base_7_holding_6_after_step_1_sells_1_at_step_2, TestV3StepAccumRecord
+L8 CAUGHT | 판 뒤 누적분 0 으로(나머지 버림) | account.go | 잡은 시험: TestCleanInputByteIdenticalToBefore, TestExitOverBarsLaneB, TestV3AppendixC, TestV3AppendixC/C51-C55_and_C60_accumulate_4_shares, TestV3LadderAccumulates, TestV3LadderAccumulates/4_shares_accumulate_then_sell_1_keeping_1/7, TestV3LadderAccumulates/4_shares_over_7_steps_sell_at_2_4_6_7_and_close, TestV3LadderAccumulates/B_and_B-noavg_follow_the_same_rule, TestV3LadderAccumulates/US_sells_the_floored_fraction_at_unit_0.0001, TestV3LadderAccumulates/averaging_after_the_ladder_start_keeps_the_base_(limit,_v9_as_is)
+L9 CAUGHT | 누적분 내림 → 올림 | account.go | 잡은 시험: TestBAndNoAvgByteIdentical, TestCLIVerifyAndReport, TestCleanInputByteIdenticalToBefore, TestDailyDefectScope, TestDayInputGuards, TestExitOverBarsLaneB, TestExtendedHoursLedgerIdentical, TestFillPhaseIgnoresDayBar, TestReportCarriesUniverseBasisAndLateFetchCount, TestReportGoldenAndDeterministic, TestReportHeadComesFirst, TestRunHandsSupplierTheLedgerItJustComputed, TestRunKRLaneBAveragingAcrossDays, TestSignalPhaseMakesNoTrades, TestStateRejectsMalformedTree, TestStateRejectsSymlinkedTree, TestStateUnconfirmedDayNotWritten, TestV2AveragingLowersStepsNotStop, TestV3AppendixC, TestV3AppendixC/C23_5_shares_no_sale_at_step_1, TestV3AppendixC/C37_4_shares_hold_at_step_1, TestV3AppendixC/C51-C55_and_C60_accumulate_4_shares, TestV3LadderAccumulates, TestV3LadderAccumulates/4_shares_accumulate_then_sell_1_keeping_1/7, TestV3LadderAccumulates/4_shares_over_7_steps_sell_at_2_4_6_7_and_close, TestV3LadderAccumulates/B_and_B-noavg_follow_the_same_rule, TestV3LadderAccumulates/US_sells_the_floored_fraction_at_unit_0.0001, TestV3LadderAccumulates/averaging_after_the_ladder_start_keeps_the_base_(limit,_v9_as_is), TestV3StepAccumRecord, TestVerifyCatchesTamper, TestVerifyCleanStatePasses
+L10 BUILD-FAIL | 누적분 저장 누락 | account.go | 잡은 시험: ./account.go:951:6: declared and not used: j
+L11 CAUGHT | 저장한 누적분을 안 읽음 | account.go | 잡은 시험: TestV3AppendixC, TestV3AppendixC/C51-C55_and_C60_accumulate_4_shares, TestV3LadderAccumulates, TestV3LadderAccumulates/4_shares_accumulate_then_sell_1_keeping_1/7, TestV3LadderAccumulates/4_shares_over_7_steps_sell_at_2_4_6_7_and_close, TestV3LadderAccumulates/B_and_B-noavg_follow_the_same_rule, TestV3LadderAccumulates/averaging_after_the_ladder_start_keeps_the_base_(limit,_v9_as_is)
+L12 SURVIVED | sellFill 보유 상한 삭제 → 보유보다 많이 팖 | account.go | 잡은 시험: -
+L13 CAUGHT | 소진 표시 미설정 → 분봉마다 소진 사유 | account.go | 잡은 시험: TestV3LadderAccumulates, TestV3LadderAccumulates/after_step_7_a_higher_price_sells_nothing_and_records_exhaustion_once
+L14 CAUGHT | 소진 사유 미기록 | account.go | 잡은 시험: TestV3AppendixC, TestV3AppendixC/C57_step_8.5_after_step_7_sells_nothing, TestV3LadderAccumulates, TestV3LadderAccumulates/after_step_7_a_higher_price_sells_nothing_and_records_exhaustion_once
+L15 CAUGHT | 소진 기준을 8단계 대신 7단계 가격 | account.go | 잡은 시험: TestV3LadderAccumulates, TestV3LadderAccumulates/step_7_price_is_not_exhaustion
+L16 CAUGHT | 소진 표시를 안 봄 → 분봉마다 사유 | account.go | 잡은 시험: TestV3LadderAccumulates, TestV3LadderAccumulates/after_step_7_a_higher_price_sells_nothing_and_records_exhaustion_once
+L17 CAUGHT | 단계 상수 7 → 6 | account.go | 잡은 시험: TestBAndNoAvgByteIdentical, TestCleanInputByteIdenticalToBefore, TestExitOverBarsLaneB, TestReportGoldenAndDeterministic, TestV2AveragingLowersStepsNotStop, TestV2HalfEvenAtExactHalf, TestV2ReplyVectors, TestV3AppendixC, TestV3AppendixC/C23_5_shares_no_sale_at_step_1, TestV3AppendixC/C24_7_shares_sell_1_at_step_1, TestV3AppendixC/C51-C55_and_C60_accumulate_4_shares, TestV3AppendixC/C57_step_8.5_after_step_7_sells_nothing, TestV3AppendixC/C58_first_reach_at_step_8.5_sells_7_up_to_step_7, TestV3LadderAccumulates, TestV3LadderAccumulates/4_shares_accumulate_then_sell_1_keeping_1/7, TestV3LadderAccumulates/4_shares_over_7_steps_sell_at_2_4_6_7_and_close, TestV3LadderAccumulates/7_shares_first_reach_at_the_8.5_step_price_sell_7_up_to_step_7, TestV3LadderAccumulates/7_shares_two_steps_in_one_bar_sell_1_at_each_step_price, TestV3LadderAccumulates/B_and_B-noavg_follow_the_same_rule, TestV3LadderAccumulates/US_sells_the_floored_fraction_at_unit_0.0001, TestV3LadderAccumulates/after_step_7_a_higher_price_sells_nothing_and_records_exhaustion_once, TestV3LadderAccumulates/averaging_after_the_ladder_start_keeps_the_base_(limit,_v9_as_is), TestV3LadderAccumulates/base_fixed:_base_7_holding_6_after_step_1_sells_1_at_step_2, TestV3StepAccumRecord
+R1 CAUGHT | 누적분 = 1 단위를 허용 | account.go | 잡은 시험: TestV3StepAccumRecord
+R2 BUILD-FAIL | 누적분 < 1 단위 검사 삭제 | account.go | 잡은 시험: ./account.go:320:4: declared and not used: acc
+R3 CAUGHT | 누적분 값 오류 무시 | account.go | 잡은 시험: TestV3StepAccumRecord, PANIC panic: runtime error: invalid memory address or nil pointer dereference [recovered, repanicked]
+R4 CAUGHT | ladder_base 값 검사 삭제 | account.go | 잡은 시험: TestV3StepAccumRecord
+R5 CAUGHT | sell_steps 음수 허용 | account.go | 잡은 시험: TestV3StepAccumRecord
+R6 CAUGHT | sell_steps 8 허용 | account.go | 잡은 시험: TestV3StepAccumRecord
+R7 CAUGHT | 레인 A 의 step_accum_qty 허용 | account.go | 잡은 시험: TestV3StepAccumRecord
+R8 CAUGHT | 레인 A 의 ladder_base 허용 | account.go | 잡은 시험: TestV3StepAccumRecord
+R9 CAUGHT | 레인 A 의 sell_steps 허용 | account.go | 잡은 시험: TestV3StepAccumRecord
+R10 CAUGHT | 레인 A 의 ladder_exhausted 허용 | account.go | 잡은 시험: TestV3StepAccumRecord
+R11 CAUGHT | parseAccum 모양 검사 삭제(음수 · 지수 표기) | account.go | 잡은 시험: TestV3StepAccumRecord
+A1 CAUGHT | ATR_eff = max → min | account.go | 잡은 시험: TestBAndNoAvgByteIdentical, PANIC panic: runtime error: index out of range [2] with length 2 [recovered, repanicked]
+A2 CAUGHT | 하한 무시(ATR14 그대로) | account.go | 잡은 시험: TestCleanInputByteIdenticalToBefore, TestV2EntryATRIsSignalDay, TestV2OrderHigh52HalfEven, TestV3AppendixC, TestV3AppendixC/C14_ATR_near_0_no_trigger, TestV3AveragingTrigger, TestV3EffATR, TestV3EntryOrderCarriesEffATR
+A3 CAUGHT | 하한 비율 0.0266667 → 0.0267(본문 표) | account.go | 잡은 시험: TestCleanInputByteIdenticalToBefore, TestV2EntryATRIsSignalDay, TestV2OrderHigh52HalfEven, TestV3EffATR
+A4 CAUGHT | 진입 ATR 에 하한 미적용(Order.ATR = ATR14) | rules.go | 잡은 시험: TestCleanInputByteIdenticalToBefore, TestV2EntryATRIsSignalDay, TestV2OrderHigh52HalfEven, TestV3EffATR, TestV3EntryOrderCarriesEffATR
+A5 CAUGHT | 상한 경계: 3 ATR = 25% 도 거절 | rules.go | 잡은 시험: TestV3EffATR
+A6 CAUGHT | 상한 검사 삭제 | rules.go | 잡은 시험: TestV2EntryATRMissingNoOrder, TestV3EffATR
+A7 CAUGHT | 상한 25% → 26% | account.go | 잡은 시험: TestV3EffATR
+A8 CAUGHT | 상한 사유를 stop_not_positive 로 | rules.go | 잡은 시험: TestV2EntryATRMissingNoOrder, TestV3EffATR
+A9 CAUGHT | stop_not_positive 갈래 삭제(상한 뒤 남은 가드 — 1 가격 단위 미만 종가) | rules.go | 잡은 시험: TestV3EffATR
+A10 CAUGHT | ATR 0 을 결측 대신 하한으로 채움 | rules.go | 잡은 시험: TestV2EntryATRMissingNoOrder, TestV3EffATR
+A11 SURVIVED | 레인 A: 상한 · 결측 사유를 하루 2건 한도 뒤로 | lanea.go | 잡은 시험: -
+A12 SURVIVED | 레인 B: 상한 · 결측 사유를 하루 2건 한도 뒤로 | laneb.go | 잡은 시험: -
+G1 CAUGHT | 발동가에 하한 미적용(ATR14) | laneb.go | 잡은 시험: TestV3AppendixC, TestV3AppendixC/C14_ATR_near_0_no_trigger, TestV3AveragingTrigger
+G2 CAUGHT | 가드 경계: 발동가 = 직전 매수가 통과 | laneb.go | 잡은 시험: TestV3AveragingTrigger
+G3 CAUGHT | 가드 삭제 | laneb.go | 잡은 시험: TestV3AveragingTrigger
+G4 CAUGHT | 가드 사유를 B-noavg 에도 | laneb.go | 잡은 시험: TestV3AveragingTrigger
+G5 SURVIVED | 가드 뒤 레그 판정 건너뜀 | laneb.go | 잡은 시험: -
+G6 CAUGHT | 가드 기준을 평단으로 | laneb.go | 잡은 시험: TestLaneBHeldPriceFailOrdersUnchanged, TestV3AveragingTrigger
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 73260e7fa7a96cdc9fc897ef52cb4c874eb1b4d1da091262efe0132be1d2af85 unchanged
+합계 BUILD-FAIL 5 · CAUGHT 47 · SURVIVED 4
+
+## 2판 원문(1판 BUILD-FAIL 5 손짓 수정 + 생존 4 시험 추가 뒤)
+SOURCE sha256 65658c80b97d7dc781c362f86d891cc5fda755ce5ff8bb89c069e0afacd040f1
+CONTROL (무변이) SURVIVED []
+H7 CAUGHT | 목표 전량 사유(target_full:half_unavailable) 미표기 | account.go | 잡은 시험: TestV3AppendixC, TestV3AppendixC/C32-C33_one_share_sells_all, TestV3FillPhaseOneShareTargetSellsAll, TestV3TargetHalfOrFull
+H8 CAUGHT | 목표 체결 뒤 TargetHit 미설정 → 다음 분봉에 또 팖 | account.go | 잡은 시험: TestCleanInputByteIdenticalToBefore, TestExitOverBarsLaneA, TestV3TargetHalfOrFull
+H10 CAUGHT | 60일선 전량 사유 미표기 | lanea.go | 잡은 시험: TestV3MA60HalfOrFull
+L10 CAUGHT | 누적분 저장 누락 | account.go | 잡은 시험: TestCleanInputByteIdenticalToBefore, TestV3AppendixC, TestV3AppendixC/C23_5_shares_no_sale_at_step_1, TestV3AppendixC/C24_7_shares_sell_1_at_step_1, TestV3AppendixC/C51-C55_and_C60_accumulate_4_shares, TestV3LadderAccumulates, TestV3LadderAccumulates/4_shares_accumulate_then_sell_1_keeping_1/7, TestV3LadderAccumulates/4_shares_over_7_steps_sell_at_2_4_6_7_and_close, TestV3LadderAccumulates/7_shares_two_steps_in_one_bar_sell_1_at_each_step_price, TestV3LadderAccumulates/B_and_B-noavg_follow_the_same_rule, TestV3LadderAccumulates/US_sells_the_floored_fraction_at_unit_0.0001, TestV3LadderAccumulates/averaging_after_the_ladder_start_keeps_the_base_(limit,_v9_as_is), TestV3StepAccumRecord
+L12 CAUGHT | sellFill 보유 상한 삭제 → 보유보다 많이 팖 | account.go | 잡은 시험: TestV3LadderAccumulates, TestV3LadderAccumulates/never_sell_more_than_held
+R2 CAUGHT | 누적분 < 1 단위 검사 삭제 | account.go | 잡은 시험: TestV3StepAccumRecord
+A11 CAUGHT | 레인 A: 상한 · 결측 사유를 하루 2건 한도 뒤로 | lanea.go | 잡은 시험: TestV3StopTooWideBeforeDailyLimit
+A12 CAUGHT | 레인 B: 상한 · 결측 사유를 하루 2건 한도 뒤로 | laneb.go | 잡은 시험: TestV3StopTooWideBeforeDailyLimit
+G5 CAUGHT | 가드 뒤 레그 판정 건너뜀 | laneb.go | 잡은 시험: TestV3AveragingTrigger
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 65658c80b97d7dc781c362f86d891cc5fda755ce5ff8bb89c069e0afacd040f1 unchanged
+합계 CAUGHT 9
+
+## 3판 원문(리뷰 2회차 원장 검사 R12 ~ R15 + R4)
+SOURCE sha256 1bc9c3b4c352be103e37004d9837c1fda212be521aff8550a4901e52be749c6a
+CONTROL (무변이) SURVIVED []
+R4 CAUGHT | ladder_base 값 검사 삭제 | account.go | 잡은 시험: TestV3StepAccumRecord
+R12 CAUGHT | V3 전 원장(단계 번호만 · 시작값 없음) · 시작값만 있는 원장 허용 | account.go | 잡은 시험: TestV3StepAccumRecord
+R13 CAUGHT | 단계 0 의 누적분 허용 | account.go | 잡은 시험: TestV3StepAccumRecord
+R14 CAUGHT | 7단계 전 소진 표시 허용 | account.go | 잡은 시험: TestV3StepAccumRecord
+R15 CAUGHT | 사다리 시작값 수량 단위 검사 삭제(KR 2.5주) | account.go | 잡은 시험: TestV3StepAccumRecord
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 1bc9c3b4c352be103e37004d9837c1fda212be521aff8550a4901e52be749c6a unchanged
+합계 CAUGHT 5
+
+## 4판 원문(리뷰 3회차 L18)
+SOURCE sha256 2cd6278718a833d91798496f25d1da4f5af6d3a8218e85a9fb12a4f2f1813b92
+CONTROL (무변이) SURVIVED []
+L18 CAUGHT | fillDay 가 takeProfitAt 에 버리는 DayLog 를 넘김 | account_day.go | 잡은 시험: TestV3FillPhaseLadderExhaustedReachesDayLog
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 2cd6278718a833d91798496f25d1da4f5af6d3a8218e85a9fb12a4f2f1813b92 unchanged
+합계 CAUGHT 1

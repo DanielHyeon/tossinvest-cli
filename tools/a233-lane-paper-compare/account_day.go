@@ -578,7 +578,7 @@ func (a *Account) fillDay(c *dayCtx, fills Fills, marks map[string]*big.Rat, cap
 					continue
 				}
 			}
-			ts, err := a.takeProfitAt(m, sym, bar)
+			ts, err := a.takeProfitAt(m, sym, bar, log)
 			if err != nil {
 				return err
 			}
