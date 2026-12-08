@@ -1,0 +1,23 @@
+# a238 3.2 verify — 2026-12-09T07:16:25+09:00 HEAD 438cffa58f680f6d2e97969578e7c86be17e6248 (새 시험 파일은 미커밋 작업 트리)
+new test sha256 fb230303de0eca36c409f419369bb3b1d7873c46713e7c1a52673d3ebb66d2dd  internal/filldetect/a238_refresh_call_count_test.go
+===== go test -count=200 -v
+rc=0
+PASS 200 FAIL 0
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/filldetect	0.189s
+===== go test -race -count=50 -v
+rc=0
+PASS 50 FAIL 0 DATA_RACE 0
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/filldetect	1.073s
+===== go test ./internal/filldetect/... (무태그)
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/filldetect	6.634s
+rc=0
+===== go test -tags tossos_testseams ./internal/filldetect/...
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/filldetect	6.588s
+rc=0
+===== gofmt -l / go vet
+gofmt rc=0
+vet rc=0
+===== git diff d645ccde4 --stat -- '*.go' ':!*_test.go' (생산 Go diff, 빈 출력이어야 함)
+rc=0 (end)
