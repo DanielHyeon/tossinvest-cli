@@ -68,6 +68,11 @@ func TestLiveSSEStreamCallsRefreshExactlyOncePerActionableTopic(t *testing.T) {
 	case <-time.After(2 * time.Second):
 		t.Fatal("timed out waiting for the listener to stop after the SSE stream ended")
 	}
+	// 아래 2) 의 전제(행동 Observe 셋이 서로 다른 토픽 큐에 하나씩 들어가 합쳐진 것 없음)를 먼저 확인함 —
+	// 전제가 깨지면(프레임 중복 등) 호출 수가 무작위 select 로 3 · 4 를 오가 깜빡이므로 여기서 결정적으로 멈춤.
+	if s := h.Stats(); s.Events != 4 || s.Coalesced != 0 {
+		t.Fatalf("precondition: events = %d, coalesced = %d, want exactly 4 and 0 — the stream did not deliver each frame once", s.Events, s.Coalesced)
+	}
 
 	// 2) 생산 계수 Refreshes 가 3 이 되기를 기다림. Refreshes++(hints.go 236)는 큐에서 꺼낸(216) 뒤 호출(232) 다음에
 	//    오므로, 3 이면 행동 토픽 작업자 셋이 각자 꺼낸 신호를 처리하고 호출 자리를 지났다는 뜻임 — 큐에 남은 신호가
@@ -79,6 +84,8 @@ func TestLiveSSEStreamCallsRefreshExactlyOncePerActionableTopic(t *testing.T) {
 	// 3) 작업자를 멈추고 Run 이 돌아오기를 기다림. Run 은 토픽 작업자 전부의 wg.Wait()(hints.go 182) 뒤에 돌아오므로,
 	//    그때의 호출 수는 「계수 뒤 한 번 더 부르는」 여분 호출까지 끝난 최종 값임.
 	//    넷째 호출이 올 수 없는 이유: Observe 가 더는 없고(1), 큐는 비었고(2), 작업자는 모두 끝났음(3).
+	//    한계: work 자기 고루틴의 무조건 호출에만 해당함 — ctx 를 보고 건너뛰는 여분 호출이나 WaitGroup 밖 고루틴의
+	//    호출은 이 시점으로 결정적으로 잡히지 않음(지금 hints.go 에는 그런 모양 없음, review.md 잔여).
 	cancel()
 	select {
 	case err := <-ran:

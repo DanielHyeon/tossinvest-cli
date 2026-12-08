@@ -91,7 +91,15 @@ def main() -> None:
     not_in_git(ROOT)
     target.mkdir(parents=True, exist_ok=True)
     not_in_git(target)
+    try:
+        run(src, target, variant, count)
+    finally:
+        # 중단(앵커 불일치 · 복사 실패 등)에도 자기가 만든 사본 하나만 지움 — 정확한 경로, glob 없음
+        shutil.rmtree(target, ignore_errors=True)
+        print("copy removed:", not target.exists())
 
+
+def run(src: pathlib.Path, target: pathlib.Path, variant: str, count: int) -> None:
     for name in ("go.mod", "go.sum"):
         shutil.copy2(src / name, target / name)
     shutil.copytree(src / "internal", target / "internal", symlinks=True)
@@ -117,10 +125,15 @@ def main() -> None:
     env = dict(os.environ, GOCACHE=GOCACHE, GOFLAGS="-trimpath")
     p = subprocess.run(CAP + args, cwd=target, env=env, capture_output=True, text=True)
     out = p.stdout + p.stderr
+    complete = True
     for name in (OLD, NEW):
         ok = out.count(f"--- PASS: {name} ")
         bad = out.count(f"--- FAIL: {name} ")
         print(f"[{variant}] {name}: PASS {ok} FAIL {bad} /{count}")
+        complete = complete and ok + bad == count
+    if not complete:
+        # 일부 반복만 끝난 실행(상한 kill · panic)은 CAUGHT 로 세지 않음
+        print(f"[{variant}] INCOMPLETE (KILLED_OR_PANIC) rc={p.returncode}")
     msgs = [l.strip().split(": ", 1)[-1] for l in out.splitlines() if "_test.go:" in l]
     kinds = {}
     for m in msgs:
@@ -137,8 +150,6 @@ def main() -> None:
     # 원본이 그대로인지 확인 — 하네스는 원본을 읽기만 함
     after = {rel: hashlib.sha256((src / rel).read_bytes()).hexdigest() for rel in src_sha}
     print("source sha unchanged:", after == src_sha)
-    shutil.rmtree(target)
-    print("copy removed:", not target.exists())
 
 
 if __name__ == "__main__":
