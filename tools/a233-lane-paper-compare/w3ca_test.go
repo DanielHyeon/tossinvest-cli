@@ -541,6 +541,7 @@ func TestW3caUpsideMarkHeldOnly(t *testing.T) {
 //  2. 「아님」 은 용어 바로 뒤(용어 · 범위 표지 · 조사 이 · 가 · 은 · 는 · 도 다음)일 때만 지움 — 「적정의견 - 강조사항 아님」 통과 · 「적정의견이 아님」 확인 불가.
 //     「한정의견 - 강조사항 아님」 은 결정 문장대로 비적정(사람 시험 줄의 「미발동」 과 방향이 반대 — Manager 가 되묻는 줄, D10 85 (i))
 //  3. 「한정」 바로 뒤에 붙은 닫는 괄호 · 낫표 하나만 절 경계에서 뺌 — 「한정(限定)되지 않습니다」 미발동 · 「한정(별도) - 강조사항 없음」 · 「한정의견. 강조사항 없음」 발동
+//     (D10 86 이 좁힘 — 넘김은 묶음 내용이 정확히 「限定」 일 때만, 낫표 넘김은 없음: w3ca2_test.go)
 //  4. 「표명할 수 없」 은 확인 불가 — 「적정의견을 표명하지 않을 수 없었습니다」 는 이중 부정이라 통과(D10 85 (iii) — Manager 가 되묻는 줄)
 func TestW3caD1085S6Four(t *testing.T) {
 	for _, c := range []struct {
@@ -566,15 +567,15 @@ func TestW3caD1085S6Four(t *testing.T) {
 		{"한정감사의견가가아님. 적정의견", DartAuditNonClean}, // 바로 뒤가 아님
 		// 3
 		{"적정의견. 한정(限定)되지 않습니다", DartAuditPass},
-		{"적정의견. 「한정」되지 않습니다", DartAuditPass},
-		{"적정의견. 한정」되지 않습니다", DartAuditPass},
-		{"한정(별도) - 강조사항 없음", DartAuditNonClean}, // 사람 시험 줄 그대로 — 쉼표를 경계로 넣지 않고 범위 표지 규칙(D10 80 5번)으로 발동(D10 85 (ii))
+		{"적정의견. 「한정」되지 않습니다", DartAuditNonClean}, // D10 86 (ii) — 닫는 낫표 넘김 없앰(W3c-A2 가 뒤집음, 전에는 통과)
+		{"적정의견. 한정」되지 않습니다", DartAuditNonClean},  // D10 86 (ii) — 같음
+		{"한정(별도) - 강조사항 없음", DartAuditNonClean},  // 사람 시험 줄 그대로 — 쉼표를 경계로 넣지 않고 범위 표지 규칙(D10 80 5번)으로 발동(D10 85 (ii))
 		{"적정(연결), 한정(별도) - 강조사항 없음", DartAuditNonClean},
 		{"한정의견. 강조사항 없음", DartAuditNonClean},
 		{"적정의견. 한정됨) 않음", DartAuditNonClean},     // 괄호가 「한정」 바로 뒤가 아님 — 경계 유지
-		{"적정의견. 한정」」 않음", DartAuditNonClean},     // 빼는 것은 하나뿐 — 둘째 낫표는 경계
-		{"적정의견. 한정(가)(나) 않음", DartAuditNonClean}, // 둘째 괄호 묶음의 닫는 괄호는 경계
-		{"적정의견. 한정(가.없음)", DartAuditNonClean},    // 묶음 안 마침표 — 붙은 괄호로 보지 않음(마침표가 경계)
+		{"적정의견. 한정」」 않음", DartAuditNonClean},     // D10 86 뒤로는 첫 닫는 글자부터 경계(「한 묶음만 넘김」 은 w3ca2_test.go 가 「(限定)」 로 고정)
+		{"적정의견. 한정(가)(나) 않음", DartAuditNonClean}, // 같음 — 「(가)」 는 「限定」 이 아님
+		{"적정의견. 한정(가.없음)", DartAuditNonClean},    // 같음 — 마침표 · 닫는 괄호 모두 경계
 		// 4
 		{"적정의견을 표명할 수 없음", DartAuditUnconfirmed},
 		{"적정감사의견을 표명할 수 없었습니다", DartAuditUnconfirmed},

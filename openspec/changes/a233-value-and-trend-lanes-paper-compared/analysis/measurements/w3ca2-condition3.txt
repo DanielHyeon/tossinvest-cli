@@ -1,0 +1,114 @@
+# W3c-A2 조건 3(D10 86) — 괄호 · 낫표를 절 경계에서 빼는 코드가 「(限定)」 하나뿐임을 보임. 측정 2026-12-08T18:04:04Z
+## 1. rtk proxy git diff f57b3badb -- tools/a233-lane-paper-compare/opendart_audit.go (원문)
+diff --git a/tools/a233-lane-paper-compare/opendart_audit.go b/tools/a233-lane-paper-compare/opendart_audit.go
+index eb0f006ef..37b6556c8 100644
+--- a/tools/a233-lane-paper-compare/opendart_audit.go
++++ b/tools/a233-lane-paper-compare/opendart_audit.go
+@@ -3,7 +3,8 @@ package main
+ // opendart_audit.go 는 OpenDART 「회계감사인의 명칭 및 감사의견」(accnutAdtorNmNdAdtOpinion, 개발가이드 apiId 2020009)의
+ // 조회 · 해석 · 당기 감사의견 세 갈래 판정(비적정 · 통과 · 확인 불가)임(design D10 67 · 73, S1 · S3 로트).
+ // 근거 모양은 표본 dart-13~15 · 18~21(2026-12-07)뿐임. 「한정」 부정문 처리 · 「원문 문장」 은 D10 74(S4 로트), 부정 규칙은 D10 76(S5 로트)으로 바뀜.
+-// W3c-A(D10 85 — S6 질문 넷 승인)가 더한 것: 앞붙이 「(별도)한정」 비적정 · 「아님」 은 용어 바로 뒤일 때만 · 「한정」 바로 뒤 닫는 괄호 · 낫표 하나는 절 경계 아님 · 「표명할 수 없」 확인 불가.
++// W3c-A(D10 85 — S6 질문 넷 승인)가 더한 것: 앞붙이 「(별도)한정」 비적정 · 「아님」 은 용어 바로 뒤일 때만 · 「한정」 바로 뒤 닫는 괄호 · 낫표 하나는 절 경계 아님(W3c-A2 가 「(限定)」 하나로 좁힘) · 「표명할 수 없」 확인 불가.
++// W3c-A2(D10 86)가 좁힌 것: 절 경계에서 넘기는 닫는 괄호는 「한정」 바로 뒤 묶음의 내용이 정확히 「限定」 일 때뿐(「한정(개별)」 · 「「한정」」 은 넘기지 않음).
+ // S6 로트(D10 80 · D10 83 의 1)가 더한 것: 부정은 같은 절 안만 · 「한정감사의견」 꼴 · NFKC + 서식 문자 삭제 · 「적정」 부정은 확인 불가 · 「한정(별도)」 · 「한정(연결)」 은 비적정.
+ // 판정 편입은 W3c-A(D10 84 사람 회신 3): 레인 B 조립이 사업보고서 감사의견을 읽어 논리 손절 ③ LS1(비적정 → 보유 정리 · 확인 불가 → 미정)에 넘김(assemble_laneb.go · logicstop.go).
+ // W3c-A 가 이 파일에 더한 것: 당기 표지 「(당기)」 를 NFKC 뒤 찾음(전각 「（당기）」) · 확인 불가에도 「원문 문장」 을 남김(dartAuditUnknownSentence).
+@@ -167,7 +168,7 @@ const dartAuditLineBreaks = "\n\r\v\f\u0085\u2028\u2029"
+ 
+ // dartAuditClauseStop 은 절 경계 글자인지 봄 — 문장 경계(마침표 · 「。」 · 「．」 · 「｡」 · 줄 구분)와 닫는 괄호(유니코드 Pe 범주: ) ] } 」 』 】 〕 〉 》 등)(D10 80).
+ // 쉼표 · 하이픈 · 느낌표는 경계가 아님(D10 80 「쉼표·하이픈을 경계로 넣지 않는 판단은 맞다」). 닫는 괄호는 판정 창만 끊고 「원문 문장」 은 끊지 않음(문장 단위 기록 유지).
+-// 「한정」 바로 뒤에 붙은 닫는 괄호 · 낫표 하나는 뒤 창에서 경계로 보지 않음(D10 85 의 3 — dartAuditAttachedClose).
++// 예외는 「한정(限定)」 의 닫는 괄호 하나뿐 — 뒤 창에서 경계로 보지 않음(D10 86 — dartAuditAttachedClose).
+ func dartAuditClauseStop(r rune) bool {
+ 	return strings.ContainsRune(dartAuditSentenceStops, r) || unicode.Is(unicode.Pe, r)
+ }
+@@ -212,10 +213,10 @@ func dartAuditAny(s string, ws []string) bool {
+ }
+ 
+ // dartAuditAfterEnd 는 rs[i:j] 낱말의 뒤 창 끝(배타)임 — 「i」 부터 12자, 그 안에서 낱말 뒤 절 경계(경계 글자 · 줄바꿈)를 만나면 거기서 끊음.
+-// 낱말 바로 뒤에 붙은 닫는 괄호 · 낫표 하나(dartAuditAttachedClose)는 경계로 보지 않음(D10 85 의 3 — 「한정(限定)되지 않습니다」 · 「「한정」되지 않습니다」).
++// 낱말 바로 뒤 「(限定)」 의 닫는 괄호(dartAuditAttachedClose)만 경계로 보지 않음(D10 86 — 「한정(限定)되지 않습니다」 미발동, 「「한정」되지 않습니다」 · 「한정(개별) … 없음」 은 경계 유지).
+ func dartAuditAfterEnd(rs []rune, nl []bool, i, j int) int {
+ 	hi := min(i+dartAuditNegationWindow, len(rs))
+-	skip := dartAuditAttachedClose(rs, nl, j, hi)
++	skip := dartAuditAttachedClose(rs, j, hi)
+ 	for k := j; k < hi; k++ {
+ 		// k 가 경계 글자이거나 k 앞에 줄바꿈이 있으면 창은 k 앞에서 끝남
+ 		if dartAuditClauseStop(rs[k]) && k != skip || nl[k] {
+@@ -225,28 +226,20 @@ func dartAuditAfterEnd(rs []rune, nl []bool, i, j int) int {
+ 	return hi
+ }
+ 
+-// dartAuditAttachedClose 는 rs[j] 에서 시작해 낱말 바로 뒤에 붙은 닫는 괄호 · 낫표 하나의 자리임, 없으면 -1:
+-// rs[j] 가 닫는 글자(Pe — 「「한정」」 의 「」」)면 j, 여는 글자(Ps — 「한정(限定)」 의 「(」)면 그 묶음의 첫 경계 글자가 닫는 글자일 때 그 자리.
+-// 하나만 뺌(D10 85 의 3 조건 「닫는 괄호 전부를 경계에서 빼면 「적정(연결), 한정(별도)」 같은 문장이 다시 통과로 샌다」).
+-func dartAuditAttachedClose(rs []rune, nl []bool, j, hi int) int {
+-	if j >= hi {
++// dartAuditQualifiedGloss 는 「한정」 의 한자 표기 묶음임(D10 86 「「한정(限定)」은 한 낱말을 두 문자 체계로 쓴 것이고, 「한정(개별)」·「한정(별도)」는 다른 말」).
++// 공백 · 전각 공백 · 서식 문자는 dartAuditStrip 이 이미 지웠고 NFKC 가 「()」 로 바꾸는 괄호(전각 「（）」 · 세로형 「︵︶」 · 소형 「﹙﹚」 · 위첨자 · 아래첨자)도 「()」 가 되므로
++// 「한정( 限定 )」 · 「한정（限定）」 도 이 글자열이 됨(전각 밖의 NFKC 괄호를 받을지는 사람 결정 — 리뷰 보고).
++// 다른 괄호 글자(「[限定]」 · 「「限定」」)는 이 표기가 아님 — 넓히는 것은 사람 결정.
++const dartAuditQualifiedGloss = "(限定)"
++
++// dartAuditAttachedClose 는 rs[j:] 가 창 끝(hi) 안에서 「(限定)」 으로 시작하면 그 닫는 괄호의 자리, 아니면 -1(D10 86 조건 1 · 3 — 내용 일치로만 넘김).
++// 글자 하나라도 다르면(「(限定이)」 · 「(個別)」 · 「()」) 넘기지 않아 닫는 괄호가 절 경계로 남음. 묶음 안 줄바꿈은 dartAuditAfterEnd 의 nl 검사가 먼저 끊음.
++func dartAuditAttachedClose(rs []rune, j, hi int) int {
++	g := []rune(dartAuditQualifiedGloss)
++	if j+len(g) > hi || string(rs[j:j+len(g)]) != dartAuditQualifiedGloss {
+ 		return -1
+ 	}
+-	if unicode.Is(unicode.Pe, rs[j]) {
+-		return j
+-	}
+-	if !unicode.Is(unicode.Ps, rs[j]) {
+-		return -1
+-	}
+-	for k := j + 1; k < hi; k++ {
+-		if nl[k] || dartAuditClauseStop(rs[k]) {
+-			if !nl[k] && unicode.Is(unicode.Pe, rs[k]) {
+-				return k
+-			}
+-			return -1 // 묶음 안에 마침표 · 줄바꿈 — 붙은 괄호로 보지 않음
+-		}
+-	}
+-	return -1
++	return j + len(g) - 1
+ }
+ 
+ // dartAuditDeniedAfter 는 용어 끝(rs[j:]) 바로 뒤가 「아님」 인지 봄(D10 85 의 2): 판정 용어 꼴(의견 · 감사의견) · 범위 표지((연결) · (별도))를 몇 번이든 건너뛰고,
+@@ -293,6 +286,7 @@ func dartAuditHit(rs []rune, nl []bool, word string) int {
+ //   - 그 밖 → 앞 창에 「면제」, 뒤 창에 「아니 · 없 · 않」 이 통째로 들어 있으면 참
+ //
+ // 두 창은 12자이고 절 경계(dartAuditClauseStop · 줄바꿈)를 넘지 않음 — 다른 절의 부정어가 이 절의 「한정」 을 지우지 않게 함(12자 안에서 끊는 것이라 창을 좁히는 쪽).
++// 예외는 뒤 창의 「(限定)」 닫는 괄호 하나(dartAuditAfterEnd — D10 86).
+ // 부정 낱말이 창 경계에 반만 걸리면 못 잡음(→ 비적정 쪽, 매수 차단 쪽으로 남음).
+ func dartAuditNegated(rs []rune, nl []bool, i, j int) bool {
+ 	// 표지는 12자보다 짧으므로 「한정」 뒤 12자만 봄 — 꼬리 전체를 매번 문자열로 만들면 「한정」 이 많은 긴 문단에서 이차 시간이 됨(S6 리뷰 실측 140k 자 17초)
+
+## 2. rg 전수(비시험 .go, 주석 줄 제외) — 닫는/여는 괄호 범주 · 절 경계 판정 · 넘김 자리
+$ rg -n 'unicode\.(Pe|Ps)|ClauseStop|AttachedClose|QualifiedGloss|skip' --glob '!*_test.go' tools/a233-lane-paper-compare | rg -v ':\s*//'
+tools/a233-lane-paper-compare/opendart_audit.go:172:func dartAuditClauseStop(r rune) bool {
+tools/a233-lane-paper-compare/opendart_audit.go:173:	return strings.ContainsRune(dartAuditSentenceStops, r) || unicode.Is(unicode.Pe, r)
+tools/a233-lane-paper-compare/opendart_audit.go:219:	skip := dartAuditAttachedClose(rs, j, hi)
+tools/a233-lane-paper-compare/opendart_audit.go:222:		if dartAuditClauseStop(rs[k]) && k != skip || nl[k] {
+tools/a233-lane-paper-compare/opendart_audit.go:233:const dartAuditQualifiedGloss = "(限定)"
+tools/a233-lane-paper-compare/opendart_audit.go:237:func dartAuditAttachedClose(rs []rune, j, hi int) int {
+tools/a233-lane-paper-compare/opendart_audit.go:238:	g := []rune(dartAuditQualifiedGloss)
+tools/a233-lane-paper-compare/opendart_audit.go:239:	if j+len(g) > hi || string(rs[j:j+len(g)]) != dartAuditQualifiedGloss {
+tools/a233-lane-paper-compare/opendart_audit.go:309:		if dartAuditClauseStop(rs[k]) || nl[k+1] {
+tools/a233-lane-paper-compare/finfilter.go:101:	PeerSkipped     int        `json:"industry_peer_skipped"`
+tools/a233-lane-paper-compare/finfilter.go:191:func finIndustryAverage(in FinInput, div string) (avg *big.Rat, count, skipped int, failed []string, err error) {
+tools/a233-lane-paper-compare/finfilter.go:209:			skipped++
+tools/a233-lane-paper-compare/finfilter.go:221:			skipped++
+tools/a233-lane-paper-compare/finfilter.go:230:			skipped++
+tools/a233-lane-paper-compare/finfilter.go:237:		return nil, 0, skipped, failed, nil
+tools/a233-lane-paper-compare/finfilter.go:239:	return sum.Quo(sum, big.NewRat(int64(count), 1)), count, skipped, failed, nil
+tools/a233-lane-paper-compare/finfilter.go:365:		var count, skipped int
+tools/a233-lane-paper-compare/finfilter.go:366:		if avg, count, skipped, failed, err = finIndustryAverage(in, div); err != nil {
+tools/a233-lane-paper-compare/finfilter.go:369:		res.PeerCount, res.PeerSkipped = count, skipped
+
+## 3. 읽기
+- 절 경계 판정 dartAuditClauseStop 의 호출 자리 2곳: dartAuditAfterEnd(뒤 창) · dartAuditNegated(앞 창). 경계를 예외로 넘기는 조건은 뒤 창의 `k != skip` 한 곳뿐이고, skip 은 dartAuditAttachedClose 가 rs[j:j+4] == 「(限定)」 일 때만 -1 이 아님.
+- 앞 창(dartAuditNegated 의 for k := i - 1 …)은 예외 없이 경계에서 끊음. unicode.Ps 사용 0곳(W3c-A 의 Ps 묶음 훑기 삭제), Pe 는 경계 정의(dartAuditClauseStop) 한 곳에만.
+- 경계와 무관한 기존 규칙(이번에 안 바꿈): dartAuditCleanDeniedAt 의 「적정」 12자 창은 원래 절 경계가 없음(S6 리뷰 — fail-closed). dartAuditDeniedAfter 는 용어 · 범위 표지 「(연결)」 「(별도)」 · 조사를 건너뛰고 바로 뒤 「아님」 을 봄(D10 85 의 2 — 절 경계 판정이 아니라 접두 비교). dartAuditNegated 의 범위 표지 앞붙이 · 뒤붙이 비교(D10 80 · 85 의 1)도 접두 · 접미 비교.

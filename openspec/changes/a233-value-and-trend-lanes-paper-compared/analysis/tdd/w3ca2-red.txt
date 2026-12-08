@@ -1,0 +1,36 @@
+# W3c-A2 RED 기록 — 측정 2026-12-08T17:42:54Z, 트리 = f57b3badb + 시험만(w3ca2_test.go 새 파일 · w3ca_test.go TestW3caD1085S6Four 두 줄 · s6_audit_clause_test.go 「적정의견.한정(재고) 외 없음」 줄 되돌림), 생산 opendart_audit.go 는 f57b3badb 그대로, go1.26.5
+# 명령: systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -p OOMPolicy=continue rtk proxy go test -count=1 -v ./tools/a233-lane-paper-compare/  → rc 1
+# 최상위 PASS 525 · FAIL 5
+# RED 에서 통과하는 새 시험: TestW3ca2NoVerdictAfterSkipIsUnconfirmed — 조건 2(넘긴 뒤 판정 낱말 없음 → 확인 불가)는 f57b3badb 에서 이미 성립(실측), 시험으로 고정만 함
+
+--- FAIL: TestDartAuditS6ClauseStops (0.00s)
+--- FAIL: TestW3ca2D1086HumanLines (0.00s)
+--- FAIL: TestW3ca2LeakForms (0.00s)
+--- FAIL: TestW3ca2GlossExactContent (0.00s)
+--- FAIL: TestW3caD1085S6Four (0.00s)
+
+    s6_audit_clause_test.go:169: "적정의견.한정(재고) 외 없음" verdict = pass word="" unconfirmed="", want nonclean "한정" ""
+    w3ca2_test.go:28: "한정(個別) 강조사항 없음": unconfirmed word="" unconfirmed="audit_opinion_unrecognized", want nonclean "한정" ""
+    w3ca2_test.go:28: "한정(別途) 강조사항 없음": unconfirmed word="" unconfirmed="audit_opinion_unrecognized", want nonclean "한정" ""
+    w3ca2_test.go:42: "적정(연결), 한정(개별) 강조사항 없음" verdict = pass word="" unconfirmed="", want nonclean "한정" ""
+    w3ca2_test.go:42: "한정[별도] 강조사항 없음" verdict = unconfirmed word="" unconfirmed="audit_opinion_unrecognized", want nonclean "한정" ""
+    w3ca2_test.go:42: "한정(별도기준) 사항 없음" verdict = unconfirmed word="" unconfirmed="audit_opinion_unrecognized", want nonclean "한정" ""
+    w3ca2_test.go:42: "한정(別途) 강조사항 없음" verdict = unconfirmed word="" unconfirmed="audit_opinion_unrecognized", want nonclean "한정" ""
+    w3ca2_test.go:42: "(별도)「한정」 강조사항 없음" verdict = unconfirmed word="" unconfirmed="audit_opinion_unrecognized", want nonclean "한정" ""
+    w3ca2_test.go:84: "한정(限)되지 않습니다" verdict = unconfirmed word="" unconfirmed="audit_opinion_unrecognized", want nonclean "한정" ""
+    w3ca2_test.go:84: "한정(定)되지 않습니다" verdict = unconfirmed word="" unconfirmed="audit_opinion_unrecognized", want nonclean "한정" ""
+    w3ca2_test.go:84: "한정(定限)되지 않습니다" verdict = unconfirmed word="" unconfirmed="audit_opinion_unrecognized", want nonclean "한정" ""
+    w3ca2_test.go:84: "한정(限定定)되지 않습니다" verdict = unconfirmed word="" unconfirmed="audit_opinion_unrecognized", want nonclean "한정" ""
+    w3ca2_test.go:84: "한정(限定이)되지 않습니다" verdict = unconfirmed word="" unconfirmed="audit_opinion_unrecognized", want nonclean "한정" ""
+    w3ca2_test.go:84: "한정(가限定)되지 않습니다" verdict = unconfirmed word="" unconfirmed="audit_opinion_unrecognized", want nonclean "한정" ""
+    w3ca2_test.go:84: "한정(한정)되지 않습니다" verdict = unconfirmed word="" unconfirmed="audit_opinion_unrecognized", want nonclean "한정" ""
+    w3ca2_test.go:84: "한정()되지 않습니다" verdict = unconfirmed word="" unconfirmed="audit_opinion_unrecognized", want nonclean "한정" ""
+    w3ca2_test.go:84: "한정[限定]되지 않습니다" verdict = unconfirmed word="" unconfirmed="audit_opinion_unrecognized", want nonclean "한정" ""
+    w3ca2_test.go:84: "한정「限定」되지 않습니다" verdict = unconfirmed word="" unconfirmed="audit_opinion_unrecognized", want nonclean "한정" ""
+    w3ca2_test.go:84: "한정(限定]되지 않습니다" verdict = unconfirmed word="" unconfirmed="audit_opinion_unrecognized", want nonclean "한정" ""
+    w3ca2_test.go:84: "「한정」되지 않습니다" verdict = unconfirmed word="" unconfirmed="audit_opinion_unrecognized", want nonclean "한정" ""
+    w3ca2_test.go:84: "한정」되지 않습니다" verdict = unconfirmed word="" unconfirmed="audit_opinion_unrecognized", want nonclean "한정" ""
+    w3ca2_test.go:84: "적정의견. 「한정」되지 않습니다" verdict = pass word="" unconfirmed="", want nonclean "한정" ""
+    w3ca2_test.go:84: "적정의견. 한정」되지 않습니다" verdict = pass word="" unconfirmed="", want nonclean "한정" ""
+    w3ca_test.go:585: "적정의견. 「한정」되지 않습니다": pass, want nonclean
+    w3ca_test.go:585: "적정의견. 한정」되지 않습니다": pass, want nonclean

@@ -1,0 +1,497 @@
+# W3c-A2 픽스처 전수 판정 diff — 측정 2026-12-08T18:03:49Z, HEAD f57b3badb, go1.26.5
+# 하네스: openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/w3ca2_verdicts/fixture_verdicts.py (사유: reasons.json)
+# opendart_audit.go sha256: d99cae19d=93104ed20d498370 · f57b3badb=bd47a450e0e4116a · after=129f8ef1e60cf373
+# 모집단: 해석기 입구 기록 1335회(사본 패키지 시험 rc 0, 기록 줄 탓 FAIL 없음) + testdata adt_opinion 31건 → 서로 다른 문자열 329건
+#   입구별: classify 329 · strip 만 0 · testdata 만 0
+#   자리별 문자열 수(한 문자열이 여러 자리면 자리마다 셈): assemble_laneb_test.go 1 · opendart_audit_s4_test.go 51 · opendart_audit_s5_test.go 54 · opendart_audit_test.go 18 · s6_audit_clause_test.go 161 · testdata/disclosure/dart-13-audit-samsung-2025-11011.json 1 · testdata/disclosure/dart-14-audit-taeyoung-2023-11011.json 1 · testdata/disclosure/dart-15-audit-samsung-2026-11012.json 1 · testdata/disclosure/dart-18-audit-kgmobility-2020-11011.json 2 · testdata/disclosure/dart-19-audit-ihq-2023-11011.json 3 · testdata/disclosure/dart-20-audit-dynamicdesign-2024-11011.json 2 · testdata/disclosure/dart-21-audit-dynamicdesign-2025-11011.json 2 · w3b_review_test.go 1 · w3ca2_test.go 38 · w3ca_test.go 46
+# 판정 세 열: d99cae19d(W3c-A 전) → f57b3badb(W3c-A) → after(W3c-A2). 판정 = dartAuditClassify(의견) — 비적정[걸린 낱말] · 통과 · 확인불가[사유]
+
+## 바뀐 문장 43건 (세 열 중 하나라도 다름)
+C0003 "(별도) 한정의견 - 강조사항 아님"
+      확인불가[unrecognized] → 비적정[한정] → 비적정[한정] | 자리: w3ca_test.go
+      사유: W3c-A: D10 85 의 1(앞 「(별도)」 표지 → 부정 안 봄)과 85 의 2(「아님」 이 용어 바로 뒤가 아님) 어느 쪽으로도 비적정. W3c-A2 불변
+C0004 "(별도)「한정」 강조사항 없음"
+      비적정[한정] → 확인불가[unrecognized] → 비적정[한정] | 자리: w3ca2_test.go
+      사유: W3c-A: D10 85 의 3 Pe 갈래(「한정」 바로 뒤 닫는 낫표 하나를 경계에서 뺌)로 뒤 「없 · 않」 이 「한정」 을 지움 → W3c-A2: D10 86 (ii) · 조건 3 — Pe 갈래 삭제, 낫표가 다시 절 경계 → 비적정(d99 와 같음) — 누수 다섯 꼴의 다섯째(앞 표지 규칙은 「「」 가 끼어 안 걸림)
+C0010 "(별도)한정 - 강조사항 없음"
+      확인불가[unrecognized] → 비적정[한정] → 비적정[한정] | 자리: w3ca_test.go
+      사유: W3c-A: D10 85 의 1 — 「한정」 바로 앞 범위 표지 「(별도)」 · 「(연결)」 이면 부정을 보지 않음(비적정). W3c-A2 불변
+C0014 "(연결) 한정되지 않습니다"
+      확인불가[unrecognized] → 비적정[한정] → 비적정[한정] | 자리: w3ca_test.go
+      사유: W3c-A: D10 85 의 1 — 「한정」 바로 앞 범위 표지 「(별도)」 · 「(연결)」 이면 부정을 보지 않음(비적정). W3c-A2 불변 — D10 86 「나머지」 의 비대칭 문장(고치지 않음)
+C0036 "(연결)적정의견 (별도)한정 - 강조사항 없음"
+      통과 → 비적정[한정] → 비적정[한정] | 자리: w3ca_test.go
+      사유: W3c-A: D10 85 의 1 — 「한정」 바로 앞 범위 표지 「(별도)」 · 「(연결)」 이면 부정을 보지 않음(비적정). W3c-A2 불변
+C0058 "「한정」되지 않습니다"
+      비적정[한정] → 확인불가[unrecognized] → 비적정[한정] | 자리: w3ca2_test.go
+      사유: W3c-A: D10 85 의 3 Pe 갈래(「한정」 바로 뒤 닫는 낫표 하나를 경계에서 뺌)로 뒤 「없 · 않」 이 「한정」 을 지움 → W3c-A2: D10 86 (ii) · 조건 3 — Pe 갈래 삭제, 낫표가 다시 절 경계 → 비적정(d99 와 같음)
+C0109 "적정(연결), 한정(개별) 강조사항 없음"
+      비적정[한정] → 통과 → 비적정[한정] | 자리: w3ca2_test.go
+      사유: W3c-A: D10 85 의 3 Ps 갈래(「한정」 바로 뒤 괄호 묶음이면 내용과 무관하게 닫는 괄호를 넘김)로 뒤 「없 · 않」 이 「한정」 을 지움 → W3c-A2: D10 86 조건 1 — 묶음 내용이 정확히 「限定」 이 아니라 넘기지 않음, 닫는 괄호가 절 경계 → 비적정(d99 와 같음) — 누수 다섯 꼴의 첫째, f57b3badb 통과 → 비적정
+C0118 "적정)아님"
+      확인불가[unrecognized] → 통과 → 통과 | 자리: s6_audit_clause_test.go
+      사유: W3c-A: D10 85 의 2 — 「아님」 은 용어 바로 뒤일 때만 「적정」 을 지움(「적정」 12자 창에서 「아님」 뺌) → 통과. W3c-A2 불변
+C0121 "적정.아님"
+      확인불가[unrecognized] → 통과 → 통과 | 자리: s6_audit_clause_test.go
+      사유: W3c-A: D10 85 의 2 — 「아님」 은 용어 바로 뒤일 때만 「적정」 을 지움(「적정」 12자 창에서 「아님」 뺌) → 통과. W3c-A2 불변
+C0124 "적정…아님"
+      확인불가[unrecognized] → 통과 → 통과 | 자리: s6_audit_clause_test.go
+      사유: W3c-A: D10 85 의 2 — 「아님」 은 용어 바로 뒤일 때만 「적정」 을 지움(「적정」 12자 창에서 「아님」 뺌) → 통과. W3c-A2 불변
+C0129 "적정가가가가가가가가아님"
+      확인불가[unrecognized] → 통과 → 통과 | 자리: s6_audit_clause_test.go
+      사유: W3c-A: D10 85 의 2 — 「아님」 은 용어 바로 뒤일 때만 「적정」 을 지움(「적정」 12자 창에서 「아님」 뺌) → 통과. W3c-A2 불변
+C0131 "적정감사의견을 표명할 수 없었습니다"
+      통과 → 확인불가[unrecognized] → 확인불가[unrecognized] | 자리: w3ca_test.go
+      사유: W3c-A: D10 85 의 4 — 「표명할수없」 이 「적정」 을 부정 → 확인 불가. W3c-A2 불변
+C0135 "적정의견 - 강조사항 아님"
+      확인불가[unrecognized] → 통과 → 통과 | 자리: w3ca_test.go
+      사유: W3c-A: D10 85 의 2 — 「아님」 은 용어 바로 뒤일 때만 「적정」 을 지움(「적정」 12자 창에서 「아님」 뺌) → 통과. W3c-A2 불변
+C0140 "적정의견. 「한정」되지 않습니다"
+      비적정[한정] → 통과 → 비적정[한정] | 자리: w3ca2_test.go, w3ca_test.go
+      사유: W3c-A: D10 85 의 3 Pe 갈래(「한정」 바로 뒤 닫는 낫표 하나를 경계에서 뺌)로 뒤 「없 · 않」 이 「한정」 을 지움 → W3c-A2: D10 86 (ii) · 조건 3 — Pe 갈래 삭제, 낫표가 다시 절 경계 → 비적정(d99 와 같음) — f57b3badb 통과 → 비적정(새로 거부, D10 86 (ii) 가 예고한 변화)
+C0147 "적정의견. 한정(限定)되지 않습니다"
+      비적정[한정] → 통과 → 통과 | 자리: w3ca2_test.go, w3ca_test.go
+      사유: W3c-A: D10 85 의 3 Ps 갈래로 「(限定)」 을 넘겨 「않」 이 「한정」 을 지움, 다른 절 「적정의견」 → 통과 → W3c-A2: D10 86 조건 1 — 내용 「限定」 이라 계속 넘김(불변)
+C0151 "적정의견. 한정」되지 않습니다"
+      비적정[한정] → 통과 → 비적정[한정] | 자리: w3ca2_test.go, w3ca_test.go
+      사유: W3c-A: D10 85 의 3 Pe 갈래(「한정」 바로 뒤 닫는 낫표 하나를 경계에서 뺌)로 뒤 「없 · 않」 이 「한정」 을 지움 → W3c-A2: D10 86 (ii) · 조건 3 — Pe 갈래 삭제, 낫표가 다시 절 경계 → 비적정(d99 와 같음) — f57b3badb 통과 → 비적정(새로 거부, D10 86 (ii))
+C0206 "적정의견.한정(재고) 외 없음"
+      비적정[한정] → 통과 → 비적정[한정] | 자리: s6_audit_clause_test.go
+      사유: W3c-A: D10 85 의 3 Ps 갈래(「한정」 바로 뒤 괄호 묶음이면 내용과 무관하게 닫는 괄호를 넘김)로 뒤 「없 · 않」 이 「한정」 을 지움 → W3c-A2: D10 86 조건 1 — 묶음 내용이 정확히 「限定」 이 아니라 넘기지 않음, 닫는 괄호가 절 경계 → 비적정(d99 와 같음) — W3c-A 가 통과로 뒤집었던 S6 시험 줄의 원래 기대
+C0262 "적정의견을 표명할 수 없음"
+      통과 → 확인불가[unrecognized] → 확인불가[unrecognized] | 자리: w3ca_test.go
+      사유: W3c-A: D10 85 의 4 — 「표명할수없」 이 「적정」 을 부정 → 확인 불가. W3c-A2 불변
+C0279 "한정 (限定) 되지 않습니다"
+      비적정[한정] → 확인불가[unrecognized] → 확인불가[unrecognized] | 자리: w3ca2_test.go
+      사유: W3c-A: D10 85 의 3 Ps 갈래로 「(限定)」 을 넘겨 「않 · 없」 이 「한정」 을 지움 → W3c-A2: D10 86 조건 1 — 내용이 「限定」 과 정확히 같아(공백 · 전각 공백은 dartAuditStrip 이, 전각 괄호는 NFKC 가 지우거나 바꿈) 계속 넘김. 「적정」 없음 → 확인 불가(조건 2 · (iii))
+C0283 "한정( 限定 )되지 않습니다"
+      비적정[한정] → 확인불가[unrecognized] → 확인불가[unrecognized] | 자리: w3ca2_test.go
+      사유: W3c-A: D10 85 의 3 Ps 갈래로 「(限定)」 을 넘겨 「않 · 없」 이 「한정」 을 지움 → W3c-A2: D10 86 조건 1 — 내용이 「限定」 과 정확히 같아(공백 · 전각 공백은 dartAuditStrip 이, 전각 괄호는 NFKC 가 지우거나 바꿈) 계속 넘김. 「적정」 없음 → 확인 불가(조건 2 · (iii))
+C0284 "한정()되지 않습니다"
+      비적정[한정] → 확인불가[unrecognized] → 비적정[한정] | 자리: w3ca2_test.go
+      사유: W3c-A: D10 85 의 3 Ps 갈래(「한정」 바로 뒤 괄호 묶음이면 내용과 무관하게 닫는 괄호를 넘김)로 뒤 「없 · 않」 이 「한정」 을 지움 → W3c-A2: D10 86 조건 1 — 묶음 내용이 정확히 「限定」 이 아니라 넘기지 않음, 닫는 괄호가 절 경계 → 비적정(d99 와 같음)
+C0285 "한정(　限定　)되지 않습니다"
+      비적정[한정] → 확인불가[unrecognized] → 확인불가[unrecognized] | 자리: w3ca2_test.go
+      사유: W3c-A: D10 85 의 3 Ps 갈래로 「(限定)」 을 넘겨 「않 · 없」 이 「한정」 을 지움 → W3c-A2: D10 86 조건 1 — 내용이 「限定」 과 정확히 같아(공백 · 전각 공백은 dartAuditStrip 이, 전각 괄호는 NFKC 가 지우거나 바꿈) 계속 넘김. 「적정」 없음 → 확인 불가(조건 2 · (iii))
+C0286 "한정(個別) 강조사항 없음"
+      비적정[한정] → 확인불가[unrecognized] → 비적정[한정] | 자리: w3ca2_test.go
+      사유: W3c-A: D10 85 의 3 Ps 갈래(「한정」 바로 뒤 괄호 묶음이면 내용과 무관하게 닫는 괄호를 넘김)로 뒤 「없 · 않」 이 「한정」 을 지움 → W3c-A2: D10 86 조건 1 — 묶음 내용이 정확히 「限定」 이 아니라 넘기지 않음, 닫는 괄호가 절 경계 → 비적정(d99 와 같음)
+C0287 "한정(別途) 강조사항 없음"
+      비적정[한정] → 확인불가[unrecognized] → 비적정[한정] | 자리: w3ca2_test.go
+      사유: W3c-A: D10 85 의 3 Ps 갈래(「한정」 바로 뒤 괄호 묶음이면 내용과 무관하게 닫는 괄호를 넘김)로 뒤 「없 · 않」 이 「한정」 을 지움 → W3c-A2: D10 86 조건 1 — 묶음 내용이 정확히 「限定」 이 아니라 넘기지 않음, 닫는 괄호가 절 경계 → 비적정(d99 와 같음)
+C0288 "한정(定)되지 않습니다"
+      비적정[한정] → 확인불가[unrecognized] → 비적정[한정] | 자리: w3ca2_test.go
+      사유: W3c-A: D10 85 의 3 Ps 갈래(「한정」 바로 뒤 괄호 묶음이면 내용과 무관하게 닫는 괄호를 넘김)로 뒤 「없 · 않」 이 「한정」 을 지움 → W3c-A2: D10 86 조건 1 — 묶음 내용이 정확히 「限定」 이 아니라 넘기지 않음, 닫는 괄호가 절 경계 → 비적정(d99 와 같음)
+C0289 "한정(定限)되지 않습니다"
+      비적정[한정] → 확인불가[unrecognized] → 비적정[한정] | 자리: w3ca2_test.go
+      사유: W3c-A: D10 85 의 3 Ps 갈래(「한정」 바로 뒤 괄호 묶음이면 내용과 무관하게 닫는 괄호를 넘김)로 뒤 「없 · 않」 이 「한정」 을 지움 → W3c-A2: D10 86 조건 1 — 묶음 내용이 정확히 「限定」 이 아니라 넘기지 않음, 닫는 괄호가 절 경계 → 비적정(d99 와 같음)
+C0291 "한정(限)되지 않습니다"
+      비적정[한정] → 확인불가[unrecognized] → 비적정[한정] | 자리: w3ca2_test.go
+      사유: W3c-A: D10 85 의 3 Ps 갈래(「한정」 바로 뒤 괄호 묶음이면 내용과 무관하게 닫는 괄호를 넘김)로 뒤 「없 · 않」 이 「한정」 을 지움 → W3c-A2: D10 86 조건 1 — 묶음 내용이 정확히 「限定」 이 아니라 넘기지 않음, 닫는 괄호가 절 경계 → 비적정(d99 와 같음)
+C0297 "한정(限定)되지 않습니다"
+      비적정[한정] → 확인불가[unrecognized] → 확인불가[unrecognized] | 자리: w3ca2_test.go
+      사유: W3c-A: D10 85 의 3 Ps 갈래로 「(限定)」 을 넘겨 「않 · 없」 이 「한정」 을 지움 → W3c-A2: D10 86 조건 1 — 내용이 「限定」 과 정확히 같아(공백 · 전각 공백은 dartAuditStrip 이, 전각 괄호는 NFKC 가 지우거나 바꿈) 계속 넘김. 「적정」 없음 → 확인 불가(조건 2 · (iii))
+C0298 "한정(限定)된 사항 없음"
+      비적정[한정] → 확인불가[unrecognized] → 확인불가[unrecognized] | 자리: w3ca2_test.go
+      사유: W3c-A: D10 85 의 3 Ps 갈래로 「(限定)」 을 넘겨 「않 · 없」 이 「한정」 을 지움 → W3c-A2: D10 86 조건 1 — 내용이 「限定」 과 정확히 같아(공백 · 전각 공백은 dartAuditStrip 이, 전각 괄호는 NFKC 가 지우거나 바꿈) 계속 넘김. 「적정」 없음 → 확인 불가(조건 2 · (iii))
+C0299 "한정(限定]되지 않습니다"
+      비적정[한정] → 확인불가[unrecognized] → 비적정[한정] | 자리: w3ca2_test.go
+      사유: W3c-A: D10 85 의 3 Ps 갈래(여는 글자 뒤 첫 경계가 아무 닫는 글자면 넘김)로 뒤 「않」 이 「한정」 을 지움 → W3c-A2: D10 86 조건 1 — 넘기는 표기는 NFKC 뒤 「(限定)」 뿐이고 이 묶음은 괄호 글자가 「(」 · 「)」 짝이 아님(넓히지 않음), 닫는 글자가 절 경계 → 비적정(d99 와 같음)
+C0300 "한정(限定定)되지 않습니다"
+      비적정[한정] → 확인불가[unrecognized] → 비적정[한정] | 자리: w3ca2_test.go
+      사유: W3c-A: D10 85 의 3 Ps 갈래(「한정」 바로 뒤 괄호 묶음이면 내용과 무관하게 닫는 괄호를 넘김)로 뒤 「없 · 않」 이 「한정」 을 지움 → W3c-A2: D10 86 조건 1 — 묶음 내용이 정확히 「限定」 이 아니라 넘기지 않음, 닫는 괄호가 절 경계 → 비적정(d99 와 같음)
+C0301 "한정(限定이)되지 않습니다"
+      비적정[한정] → 확인불가[unrecognized] → 비적정[한정] | 자리: w3ca2_test.go
+      사유: W3c-A: D10 85 의 3 Ps 갈래(「한정」 바로 뒤 괄호 묶음이면 내용과 무관하게 닫는 괄호를 넘김)로 뒤 「없 · 않」 이 「한정」 을 지움 → W3c-A2: D10 86 조건 1 — 묶음 내용이 정확히 「限定」 이 아니라 넘기지 않음, 닫는 괄호가 절 경계 → 비적정(d99 와 같음)
+C0302 "한정(가限定)되지 않습니다"
+      비적정[한정] → 확인불가[unrecognized] → 비적정[한정] | 자리: w3ca2_test.go
+      사유: W3c-A: D10 85 의 3 Ps 갈래(「한정」 바로 뒤 괄호 묶음이면 내용과 무관하게 닫는 괄호를 넘김)로 뒤 「없 · 않」 이 「한정」 을 지움 → W3c-A2: D10 86 조건 1 — 묶음 내용이 정확히 「限定」 이 아니라 넘기지 않음, 닫는 괄호가 절 경계 → 비적정(d99 와 같음)
+C0304 "한정(별도기준) 사항 없음"
+      비적정[한정] → 확인불가[unrecognized] → 비적정[한정] | 자리: w3ca2_test.go
+      사유: W3c-A: D10 85 의 3 Ps 갈래(「한정」 바로 뒤 괄호 묶음이면 내용과 무관하게 닫는 괄호를 넘김)로 뒤 「없 · 않」 이 「한정」 을 지움 → W3c-A2: D10 86 조건 1 — 묶음 내용이 정확히 「限定」 이 아니라 넘기지 않음, 닫는 괄호가 절 경계 → 비적정(d99 와 같음)
+C0305 "한정(한정)되지 않습니다"
+      비적정[한정] → 확인불가[unrecognized] → 비적정[한정] | 자리: w3ca2_test.go
+      사유: W3c-A: D10 85 의 3 Ps 갈래(「한정」 바로 뒤 괄호 묶음이면 내용과 무관하게 닫는 괄호를 넘김)로 뒤 「없 · 않」 이 「한정」 을 지움 → W3c-A2: D10 86 조건 1 — 묶음 내용이 정확히 「限定」 이 아니라 넘기지 않음, 닫는 괄호가 절 경계 → 비적정(d99 와 같음)
+C0306 "한정[限定]되지 않습니다"
+      비적정[한정] → 확인불가[unrecognized] → 비적정[한정] | 자리: w3ca2_test.go
+      사유: W3c-A: D10 85 의 3 Ps 갈래(여는 글자 뒤 첫 경계가 아무 닫는 글자면 넘김)로 뒤 「않」 이 「한정」 을 지움 → W3c-A2: D10 86 조건 1 — 넘기는 표기는 NFKC 뒤 「(限定)」 뿐이고 이 묶음은 괄호 글자가 「(」 · 「)」 짝이 아님(넓히지 않음), 닫는 글자가 절 경계 → 비적정(d99 와 같음)
+C0307 "한정[별도] 강조사항 없음"
+      비적정[한정] → 확인불가[unrecognized] → 비적정[한정] | 자리: w3ca2_test.go
+      사유: W3c-A: D10 85 의 3 Ps 갈래(「한정」 바로 뒤 괄호 묶음이면 내용과 무관하게 닫는 괄호를 넘김)로 뒤 「없 · 않」 이 「한정」 을 지움 → W3c-A2: D10 86 조건 1 — 묶음 내용이 정확히 「限定」 이 아니라 넘기지 않음, 닫는 괄호가 절 경계 → 비적정(d99 와 같음)
+C0308 "한정「限定」되지 않습니다"
+      비적정[한정] → 확인불가[unrecognized] → 비적정[한정] | 자리: w3ca2_test.go
+      사유: W3c-A: D10 85 의 3 Ps 갈래(여는 글자 뒤 첫 경계가 아무 닫는 글자면 넘김)로 뒤 「않」 이 「한정」 을 지움 → W3c-A2: D10 86 조건 1 — 넘기는 표기는 NFKC 뒤 「(限定)」 뿐이고 이 묶음은 괄호 글자가 「(」 · 「)」 짝이 아님(넓히지 않음), 닫는 글자가 절 경계 → 비적정(d99 와 같음)
+C0309 "한정」되지 않습니다"
+      비적정[한정] → 확인불가[unrecognized] → 비적정[한정] | 자리: w3ca2_test.go
+      사유: W3c-A: D10 85 의 3 Pe 갈래(「한정」 바로 뒤 닫는 낫표 하나를 경계에서 뺌)로 뒤 「없 · 않」 이 「한정」 을 지움 → W3c-A2: D10 86 (ii) · 조건 3 — Pe 갈래 삭제, 낫표가 다시 절 경계 → 비적정(d99 와 같음)
+C0310 "한정감사의견가가가가아님. 적정의견"
+      통과 → 비적정[한정] → 비적정[한정] | 자리: s6_audit_clause_test.go
+      사유: W3c-A: D10 85 의 2 — 한정 용어 꼴의 「아님」 은 용어(· 표지 · 조사 하나) 바로 뒤일 때만 지움 → 비적정. W3c-A2 불변
+C0311 "한정감사의견가가아님. 적정의견"
+      통과 → 비적정[한정] → 비적정[한정] | 자리: w3ca_test.go
+      사유: W3c-A: D10 85 의 2 — 한정 용어 꼴의 「아님」 은 용어(· 표지 · 조사 하나) 바로 뒤일 때만 지움 → 비적정. W3c-A2 불변
+C0318 "한정의견 - 강조사항 아님"
+      확인불가[unrecognized] → 비적정[한정] → 비적정[한정] | 자리: w3ca_test.go
+      사유: W3c-A: D10 85 의 2 — 한정 용어 꼴의 「아님」 은 용어(· 표지 · 조사 하나) 바로 뒤일 때만 지움 → 비적정. W3c-A2 불변 — D10 85 (i) 되묻는 줄(사람 표는 미발동)
+C0321 "한정（限定）되지 않습니다"
+      비적정[한정] → 확인불가[unrecognized] → 확인불가[unrecognized] | 자리: w3ca2_test.go
+      사유: W3c-A: D10 85 의 3 Ps 갈래로 「(限定)」 을 넘겨 「않 · 없」 이 「한정」 을 지움 → W3c-A2: D10 86 조건 1 — 내용이 「限定」 과 정확히 같아(공백 · 전각 공백은 dartAuditStrip 이, 전각 괄호는 NFKC 가 지우거나 바꿈) 계속 넘김. 「적정」 없음 → 확인 불가(조건 2 · (iii))
+
+## 새로 거부하는 정상 문장(f57b3badb 통과 → after 비적정 · 확인 불가) 4건
+N0109 "적정(연결), 한정(개별) 강조사항 없음" | 통과 → 비적정[한정]
+N0140 "적정의견. 「한정」되지 않습니다" | 통과 → 비적정[한정]
+N0151 "적정의견. 한정」되지 않습니다" | 통과 → 비적정[한정]
+N0206 "적정의견.한정(재고) 외 없음" | 통과 → 비적정[한정]
+
+## 나머지(D10 86 — 고치지 않는 비대칭) 대조: 「한정되지 않습니다」 + 범위 표지 앞/뒤 문장
+R0008 "(별도)적정의견\n\n우리는 주식회사 합성의 재무제표를 감사하였습니다. 우리의 의견으로는 별첨된 회사의 재무제표는 중요성의 관점에서 공정하게 표시하고 있습니다.…(len 153 · sha256 d44a163c819c) | 통과 → 통과 → 통과
+R0011 "(별도)한정의견\n\n우리는 주식회사 합성의 재무제표를 감사하였습니다. 우리의 의견으로는 별첨된 회사의 재무제표는 중요성의 관점에서 공정하게 표시하고 있습니다.…(len 153 · sha256 462096c84c7a) | 비적정[한정] → 비적정[한정] → 비적정[한정]
+R0014 "(연결) 한정되지 않습니다" | 확인불가[unrecognized] → 비적정[한정] → 비적정[한정]
+R0265 "적정의견입니다. 감사범위가 한정되지 않습니다 (연결)" | 통과 → 통과 → 통과
+R0266 "적정의견입니다. 감사범위가 한정되지 않습니다(별도)" | 통과 → 통과 → 통과
+
+## 리뷰 탐침 13건(모집단 밖 — 실측만, 시험 고정 없음, Manager 결정 항목)
+P00 "적정의견. 한정(限定)의견 없음" | 비적정[한정] → 통과 → 통과
+P01 "적정의견. 한정의견 없음" | 비적정[한정] → 비적정[한정] → 비적정[한정]
+P02 "적정의견.한정(限定) 의견 없음" | 비적정[한정] → 통과 → 통과
+P03 "한정(限定)감사의견 없음" | 비적정[한정] → 확인불가[unrecognized] → 확인불가[unrecognized]
+P04 "한정(限定)의견이 아님" | 비적정[한정] → 비적정[한정] → 비적정[한정]
+P05 "적정(연결), 한정(限定) - 해당 없음" | 비적정[한정] → 통과 → 통과
+P06 "적정 의견, 한정 - 해당 없음" | 통과 → 통과 → 통과
+P07 "한정(限定)되는 것으로 해석되지 않습니다" | 비적정[한정] → 비적정[한정] → 비적정[한정]
+P08 "한정되는 것으로 해석되지 않습니다" | 확인불가[unrecognized] → 확인불가[unrecognized] → 확인불가[unrecognized]
+P09 "한정︵限定︶되지 않습니다" | 비적정[한정] → 확인불가[unrecognized] → 확인불가[unrecognized]
+P10 "한정﹙限定﹚되지 않습니다" | 비적정[한정] → 확인불가[unrecognized] → 확인불가[unrecognized]
+P11 "한정⁽限定⁾되지 않습니다" | 비적정[한정] → 확인불가[unrecognized] → 확인불가[unrecognized]
+P12 "적정의견. 한정(限定)되지 않습니다. (연결)" | 비적정[한정] → 통과 → 통과
+
+## 전체 329건
+ 0000 확인불가[absent] | 확인불가[absent] | 확인불가[absent] | "" | opendart_audit_test.go
+ 0001 통과 | 통과 | 통과 | "\n적정\t " | opendart_audit_test.go
+ 0002 확인불가[absent] | 확인불가[absent] | 확인불가[absent] | " \n\t" | opendart_audit_test.go
+*0003 확인불가[unrecognized] | 비적정[한정] | 비적정[한정] | "(별도) 한정의견 - 강조사항 아님" | w3ca_test.go
+*0004 비적정[한정] | 확인불가[unrecognized] | 비적정[한정] | "(별도)「한정」 강조사항 없음" | w3ca2_test.go
+ 0005 비적정[의견거절] | 비적정[의견거절] | 비적정[의견거절] | "(별도)의견거절\n\n우리는 주식회사 아이에이치큐(이하 \"회사\")의 재무제표에 대한 감사계약을 체결하였습니다. 해당 재무제표는 2023년 12월 31일 현재…(len 792 · sha256 7e9066374907) | opendart_audit_s4_test.go, opendart_audit_test.go, s6_audit_clause_test.go, testdata/disclosure/dart-19-audit-ihq-2023-11011.json
+ 0006 비적정[의견거절] | 비적정[의견거절] | 비적정[의견거절] | "(별도)의견거절 주요 감사절차의 제약 등 우리는 2022년 12월 31일로 종료하는 보고기간 동안 발생한 회사의 투자 및 자금거래와 관련하여 거래의 정당성, 취…(len 465 · sha256 5b38cff59bdd) | opendart_audit_test.go, s6_audit_clause_test.go, testdata/disclosure/dart-19-audit-ihq-2023-11011.json
+ 0007 통과 | 통과 | 통과 | "(별도)적정의견" | w3ca_test.go
+ 0008 통과 | 통과 | 통과 | "(별도)적정의견\n\n우리는 주식회사 합성의 재무제표를 감사하였습니다. 우리의 의견으로는 별첨된 회사의 재무제표는 중요성의 관점에서 공정하게 표시하고 있습니다.…(len 153 · sha256 d44a163c819c) | opendart_audit_s4_test.go
+ 0009 통과 | 통과 | 통과 | "(별도)적정의견 (연결)적정의견" | opendart_audit_s4_test.go
+*0010 확인불가[unrecognized] | 비적정[한정] | 비적정[한정] | "(별도)한정 - 강조사항 없음" | w3ca_test.go
+ 0011 비적정[한정] | 비적정[한정] | 비적정[한정] | "(별도)한정의견\n\n우리는 주식회사 합성의 재무제표를 감사하였습니다. 우리의 의견으로는 별첨된 회사의 재무제표는 중요성의 관점에서 공정하게 표시하고 있습니다.…(len 153 · sha256 462096c84c7a) | opendart_audit_s4_test.go
+ 0012 비적정[부적정] | 비적정[부적정] | 비적정[부적정] | "(별도)한정의견 (연결)부적정의견" | opendart_audit_test.go
+ 0013 비적정[한정] | 비적정[한정] | 비적정[한정] | "(연결) 한정(限定)되지 않습니다" | w3ca2_test.go
+*0014 확인불가[unrecognized] | 비적정[한정] | 비적정[한정] | "(연결) 한정되지 않습니다" | w3ca_test.go
+ 0015 비적정[한정] | 비적정[한정] | 비적정[한정] | "(연결) 해당사항 없음\n(별도) 한정의견" | opendart_audit_s4_test.go
+ 0016 통과 | 통과 | 통과 | "(연결)적정" | w3ca_test.go
+ 0017 통과 | 통과 | 통과 | "(연결)적정의견\n(별도)적정의견" | s6_audit_clause_test.go
+ 0018 확인불가[unrecognized] | 확인불가[unrecognized] | 확인불가[unrecognized] | "(연결)적정의견\n(별도)적정의견이 아님" | s6_audit_clause_test.go
+ 0019 비적정[한정] | 비적정[한정] | 비적정[한정] | "(연결)적정의견\n(별도)한​정의견" | s6_audit_clause_test.go
+ 0020 비적정[한정] | 비적정[한정] | 비적정[한정] | "(연결)적정의견\n특기사항 없음\n(별도)한정의견" | opendart_audit_s4_test.go
+ 0021 비적정[한정] | 비적정[한정] | 비적정[한정] | "(연결)적정의견\u000b특기사항 없음\u000b(별도)한정의견" | opendart_audit_s4_test.go
+ 0022 비적정[한정] | 비적정[한정] | 비적정[한정] | "(연결)적정의견\f특기사항 없음\f(별도)한정의견" | opendart_audit_s4_test.go
+ 0023 비적정[한정] | 비적정[한정] | 비적정[한정] | "(연결)적정의견\r특기사항 없음\r(별도)한정의견" | opendart_audit_s4_test.go
+ 0024 비적정[한정] | 비적정[한정] | 비적정[한정] | "(연결)적정의견 (별도)한정의견" | s6_audit_clause_test.go
+ 0025 통과 | 통과 | 통과 | "(연결)적정의견 (별도)적정의견 - 강조사항 없음" | s6_audit_clause_test.go
+ 0026 비적정[한정] | 비적정[한정] | 비적정[한정] | "(연결)적정의견 (별도)한 정의견" | s6_audit_clause_test.go
+ 0027 비적정[한정] | 비적정[한정] | 비적정[한정] | "(연결)적정의견 (별도)한­정의견" | s6_audit_clause_test.go
+ 0028 비적정[한정] | 비적정[한정] | 비적정[한정] | "(연결)적정의견 (별도)한͏정의견" | s6_audit_clause_test.go
+ 0029 비적정[한정] | 비적정[한정] | 비적정[한정] | "(연결)적정의견 (별도)한ᅟ정의견" | s6_audit_clause_test.go
+ 0030 비적정[한정] | 비적정[한정] | 비적정[한정] | "(연결)적정의견 (별도)한​정의견" | s6_audit_clause_test.go
+ 0031 비적정[한정] | 비적정[한정] | 비적정[한정] | "(연결)적정의견 (별도)한‌정의견" | s6_audit_clause_test.go
+ 0032 비적정[한정] | 비적정[한정] | 비적정[한정] | "(연결)적정의견 (별도)한‍정의견" | s6_audit_clause_test.go
+ 0033 비적정[한정] | 비적정[한정] | 비적정[한정] | "(연결)적정의견 (별도)한 정의견" | s6_audit_clause_test.go
+ 0034 비적정[한정] | 비적정[한정] | 비적정[한정] | "(연결)적정의견 (별도)한⁠정의견" | s6_audit_clause_test.go
+ 0035 비적정[한정] | 비적정[한정] | 비적정[한정] | "(연결)적정의견 (별도)한ㅤ정의견" | s6_audit_clause_test.go
+*0036 통과 | 비적정[한정] | 비적정[한정] | "(연결)적정의견 (별도)한정 - 강조사항 없음" | w3ca_test.go
+ 0037 비적정[한정] | 비적정[한정] | 비적정[한정] | "(연결)적정의견 (별도)한정 의견을 표명하지 않을 수 없었습니다" | s6_audit_clause_test.go
+ 0038 비적정[한정] | 비적정[한정] | 비적정[한정] | "(연결)적정의견 (별도)한정­의견을 표명하지 않을 수 없었습니다" | s6_audit_clause_test.go
+ 0039 비적정[한정] | 비적정[한정] | 비적정[한정] | "(연결)적정의견 (별도)한정͏의견을 표명하지 않을 수 없었습니다" | s6_audit_clause_test.go
+ 0040 비적정[한정] | 비적정[한정] | 비적정[한정] | "(연결)적정의견 (별도)한정ᅟ의견을 표명하지 않을 수 없었습니다" | s6_audit_clause_test.go
+ 0041 비적정[한정] | 비적정[한정] | 비적정[한정] | "(연결)적정의견 (별도)한정​의견을 표명하지 않을 수 없었습니다" | s6_audit_clause_test.go
+ 0042 비적정[한정] | 비적정[한정] | 비적정[한정] | "(연결)적정의견 (별도)한정‌의견을 표명하지 않을 수 없었습니다" | s6_audit_clause_test.go
+ 0043 비적정[한정] | 비적정[한정] | 비적정[한정] | "(연결)적정의견 (별도)한정‍의견을 표명하지 않을 수 없었습니다" | s6_audit_clause_test.go
+ 0044 비적정[한정] | 비적정[한정] | 비적정[한정] | "(연결)적정의견 (별도)한정 의견을 표명하지 않을 수 없었습니다" | s6_audit_clause_test.go
+ 0045 비적정[한정] | 비적정[한정] | 비적정[한정] | "(연결)적정의견 (별도)한정⁠의견을 표명하지 않을 수 없었습니다" | s6_audit_clause_test.go
+ 0046 비적정[한정] | 비적정[한정] | 비적정[한정] | "(연결)적정의견 (별도)한정ㅤ의견을 표명하지 않을 수 없었습니다" | s6_audit_clause_test.go
+ 0047 비적정[한정] | 비적정[한정] | 비적정[한정] | "(연결)적정의견 (별도)한정감사의견을 표명하지 않을 수 없었습니다" | s6_audit_clause_test.go
+ 0048 비적정[한정] | 비적정[한정] | 비적정[한정] | "(연결)적정의견 (별도)한정️의견을 표명하지 않을 수 없었습니다" | s6_audit_clause_test.go
+ 0049 비적정[한정] | 비적정[한정] | 비적정[한정] | "(연결)적정의견 (별도)한정﻿의견을 표명하지 않을 수 없었습니다" | s6_audit_clause_test.go
+ 0050 비적정[한정] | 비적정[한정] | 비적정[한정] | "(연결)적정의견 (별도)한정｡ 계속기업 불확실성 없음" | s6_audit_clause_test.go
+ 0051 비적정[한정] | 비적정[한정] | 비적정[한정] | "(연결)적정의견 (별도)한️정의견" | s6_audit_clause_test.go
+ 0052 비적정[한정] | 비적정[한정] | 비적정[한정] | "(연결)적정의견 (별도)한﻿정의견" | s6_audit_clause_test.go
+ 0053 비적정[한정] | 비적정[한정] | 비적정[한정] | "(연결)적정의견특기사항 없음(별도)한정의견" | opendart_audit_s4_test.go
+ 0054 비적정[한정] | 비적정[한정] | 비적정[한정] | "(연결)적정의견 특기사항 없음 (별도)한정의견" | opendart_audit_s4_test.go
+ 0055 비적정[한정] | 비적정[한정] | 비적정[한정] | "(연결)적정의견 특기사항 없음 (별도)한정의견" | opendart_audit_s4_test.go
+ 0056 비적정[한정] | 비적정[한정] | 비적정[한정] | "(연결)한정의견 (별도)의견거절" | opendart_audit_s5_test.go
+ 0057 확인불가[unrecognized] | 확인불가[unrecognized] | 확인불가[unrecognized] | "…에 한정되지 않습니다" | opendart_audit_s5_test.go
+*0058 비적정[한정] | 확인불가[unrecognized] | 비적정[한정] | "「한정」되지 않습니다" | w3ca2_test.go
+ 0059 통과 | 통과 | 통과 | "㈜적정의견" | s6_audit_clause_test.go
+ 0060 비적정[의견거절] | 비적정[의견거절] | 비적정[의견거절] | "가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가…(len 304 · sha256 8435fdfb683e) | opendart_audit_s4_test.go
+ 0061 비적정[한정] | 비적정[한정] | 비적정[한정] | "감사범위 제한으로 한정감사의견을 표명하지 않을 수 없었습니다." | w3ca_test.go
+ 0062 확인불가[unrecognized] | 확인불가[unrecognized] | 확인불가[unrecognized] | "감사범위는 이에 한정되지 않습니다" | opendart_audit_s4_test.go
+ 0063 비적정[의견거절] | 비적정[의견거절] | 비적정[의견거절] | "감사범위는 이에 한정되지 않습니다. 의견거절" | opendart_audit_s4_test.go
+ 0064 통과 | 통과 | 통과 | "감사의견: 적정" | opendart_audit_s4_test.go
+ 0065 확인불가[unrecognized] | 확인불가[unrecognized] | 확인불가[unrecognized] | "감사인 의견. 적정의견이 아님\n강조사항 없음" | w3ca_test.go
+ 0066 통과 | 통과 | 통과 | "감사인은 재무제표가 적정하게 표시되어 있다고 판단합니다. 우리는 주식회사 합성의 재무제표를 감사하였습니다. 우리의 의견으로는 별첨된 회사의 재무제표는 중요성의 …(len 175 · sha256 3a63d44f6050) | opendart_audit_s4_test.go
+ 0067 확인불가[unrecognized] | 확인불가[unrecognized] | 확인불가[unrecognized] | "검토의견" | opendart_audit_test.go
+ 0068 비적정[한정] | 비적정[한정] | 비적정[한정] | "머리\n(연결)한정의견\n본문." | opendart_audit_s4_test.go
+ 0069 비적정[부적정] | 비적정[부적정] | 비적정[부적정] | "부적정" | opendart_audit_s5_test.go, opendart_audit_test.go
+ 0070 비적정[부적정] | 비적정[부적정] | 비적정[부적정] | "부적정의견" | opendart_audit_test.go
+ 0071 비적정[부적정] | 비적정[부적정] | 비적정[부적정] | "부적정의견이 없지 않습니다" | opendart_audit_s4_test.go
+ 0072 비적정[비적정] | 비적정[비적정] | 비적정[비적정] | "비적정" | opendart_audit_test.go
+ 0073 비적정[비적정] | 비적정[비적정] | 비적정[비적정] | "비적정 사항 없음" | opendart_audit_s4_test.go
+ 0074 확인불가[unrecognized] | 확인불가[unrecognized] | 확인불가[unrecognized] | "사유는 별첨" | w3ca_test.go
+ 0075 비적정[의견거절] | 비적정[의견거절] | 비적정[의견거절] | "앞 문장.\n의견\n거절 뒤" | opendart_audit_s4_test.go
+ 0076 비적정[의견거절] | 비적정[의견거절] | 비적정[의견거절] | "앞 문장。의견거절 사유．뒤 문장" | opendart_audit_s4_test.go
+ 0077 비적정[의견거절] | 비적정[의견거절] | 비적정[의견거절] | "의견\n거절" | opendart_audit_test.go
+ 0078 비적정[의견거절] | 비적정[의견거절] | 비적정[의견거절] | "의견 거절" | opendart_audit_test.go
+ 0079 확인불가[unrecognized] | 확인불가[unrecognized] | 확인불가[unrecognized] | "의견 미기재" | w3ca_test.go
+ 0080 확인불가[unrecognized] | 확인불가[unrecognized] | 확인불가[unrecognized] | "의견 미기재. 사유는 별첨" | w3ca_test.go
+ 0081 비적정[의견거절] | 비적정[의견거절] | 비적정[의견거절] | "의견거절" | opendart_audit_s4_test.go, opendart_audit_test.go, s6_audit_clause_test.go, testdata/disclosure/dart-18-audit-kgmobility-2020-11011.json, w3ca_test.go
+ 0082 비적정[한정] | 비적정[한정] | 비적정[한정] | "의견거절\n한정의견" | opendart_audit_s5_test.go
+ 0083 비적정[의견거절] | 비적정[의견거절] | 비적정[의견거절] | "의견거절가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가…(len 304 · sha256 2f67960e33d7) | opendart_audit_s4_test.go
+ 0084 비적정[의견거절] | 비적정[의견거절] | 비적정[의견거절] | "의견거절이 아니라는 해석" | opendart_audit_s4_test.go
+ 0085 비적정[의견거절] | 비적정[의견거절] | 비적정[의견거절] | "의견거절𤋮" | w3ca_test.go
+ 0086 통과 | 통과 | 통과 | "적 정의견" | s6_audit_clause_test.go
+ 0087 통과 | 통과 | 통과 | "적­정의견" | s6_audit_clause_test.go
+ 0088 확인불가[unrecognized] | 확인불가[unrecognized] | 확인불가[unrecognized] | "적́정의견" | s6_audit_clause_test.go
+ 0089 통과 | 통과 | 통과 | "적͏정의견" | s6_audit_clause_test.go
+ 0090 통과 | 통과 | 통과 | "적ᅟ정의견" | s6_audit_clause_test.go
+ 0091 통과 | 통과 | 통과 | "적​정의견" | s6_audit_clause_test.go
+ 0092 통과 | 통과 | 통과 | "적‌정의견" | s6_audit_clause_test.go
+ 0093 통과 | 통과 | 통과 | "적‍정의견" | s6_audit_clause_test.go
+ 0094 통과 | 통과 | 통과 | "적 정의견" | s6_audit_clause_test.go
+ 0095 통과 | 통과 | 통과 | "적⁠정의견" | s6_audit_clause_test.go
+ 0096 통과 | 통과 | 통과 | "적ㅤ정의견" | s6_audit_clause_test.go
+ 0097 통과 | 통과 | 통과 | "적정" | opendart_audit_test.go, s6_audit_clause_test.go, testdata/disclosure/dart-14-audit-taeyoung-2023-11011.json, testdata/disclosure/dart-18-audit-kgmobility-2020-11011.json, testdata/disclosure/dart-19-audit-ihq-2023-11011.json
+ 0098 확인불가[unrecognized] | 확인불가[unrecognized] | 확인불가[unrecognized] | "적정\n거절" | s6_audit_clause_test.go
+ 0099 확인불가[unrecognized] | 확인불가[unrecognized] | 확인불가[unrecognized] | "적정\n아니" | s6_audit_clause_test.go
+ 0100 확인불가[unrecognized] | 확인불가[unrecognized] | 확인불가[unrecognized] | "적정\n아님" | s6_audit_clause_test.go
+ 0101 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정\n한정의견\n이상 없음" | opendart_audit_s4_test.go
+ 0102 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정 없음\r\n한정의견" | opendart_audit_s4_test.go
+ 0103 통과 | 통과 | 통과 | "적정 의견" | opendart_audit_test.go, s6_audit_clause_test.go
+ 0104 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정(별도), 면제 한정(연결)" | s6_audit_clause_test.go
+ 0105 통과 | 통과 | 통과 | "적정(연결), 면제 한정(기타)" | s6_audit_clause_test.go
+ 0106 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정(연결), 면제 한정(별도)" | s6_audit_clause_test.go
+ 0107 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정(연결), 면제 한정（별도）" | s6_audit_clause_test.go
+ 0108 통과 | 통과 | 통과 | "적정(연결), 적정(별도) - 강조사항 없음" | s6_audit_clause_test.go
+*0109 비적정[한정] | 통과 | 비적정[한정] | "적정(연결), 한정(개별) 강조사항 없음" | w3ca2_test.go
+ 0110 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정(연결), 한정(별도) - 강조사항 없음" | s6_audit_clause_test.go, w3ca_test.go
+ 0111 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정(연결), 한정(별도)이 아님" | s6_audit_clause_test.go
+ 0112 확인불가[unrecognized] | 확인불가[unrecognized] | 확인불가[unrecognized] | "적정(연결)거절" | s6_audit_clause_test.go
+ 0113 확인불가[unrecognized] | 확인불가[unrecognized] | 확인불가[unrecognized] | "적정(연결)아니" | s6_audit_clause_test.go
+ 0114 확인불가[unrecognized] | 확인불가[unrecognized] | 확인불가[unrecognized] | "적정(연결)아님" | s6_audit_clause_test.go
+ 0115 확인불가[unrecognized] | 확인불가[unrecognized] | 확인불가[unrecognized] | "적정(연결)이 아님" | s6_audit_clause_test.go, w3ca_test.go
+ 0116 확인불가[unrecognized] | 확인불가[unrecognized] | 확인불가[unrecognized] | "적정)거절" | s6_audit_clause_test.go
+ 0117 확인불가[unrecognized] | 확인불가[unrecognized] | 확인불가[unrecognized] | "적정)아니" | s6_audit_clause_test.go
+*0118 확인불가[unrecognized] | 통과 | 통과 | "적정)아님" | s6_audit_clause_test.go
+ 0119 확인불가[unrecognized] | 확인불가[unrecognized] | 확인불가[unrecognized] | "적정.거절" | s6_audit_clause_test.go
+ 0120 확인불가[unrecognized] | 확인불가[unrecognized] | 확인불가[unrecognized] | "적정.아니" | s6_audit_clause_test.go
+*0121 확인불가[unrecognized] | 통과 | 통과 | "적정.아님" | s6_audit_clause_test.go
+ 0122 확인불가[unrecognized] | 확인불가[unrecognized] | 확인불가[unrecognized] | "적정…거절" | s6_audit_clause_test.go
+ 0123 확인불가[unrecognized] | 확인불가[unrecognized] | 확인불가[unrecognized] | "적정…아니" | s6_audit_clause_test.go
+*0124 확인불가[unrecognized] | 통과 | 통과 | "적정…아님" | s6_audit_clause_test.go
+ 0125 통과 | 통과 | 통과 | "적정가가가가가가가가가거절" | s6_audit_clause_test.go
+ 0126 통과 | 통과 | 통과 | "적정가가가가가가가가가아니" | s6_audit_clause_test.go
+ 0127 확인불가[unrecognized] | 확인불가[unrecognized] | 확인불가[unrecognized] | "적정가가가가가가가가거절" | s6_audit_clause_test.go
+ 0128 확인불가[unrecognized] | 확인불가[unrecognized] | 확인불가[unrecognized] | "적정가가가가가가가가아니" | s6_audit_clause_test.go
+*0129 확인불가[unrecognized] | 통과 | 통과 | "적정가가가가가가가가아님" | s6_audit_clause_test.go
+ 0130 확인불가[unrecognized] | 확인불가[unrecognized] | 확인불가[unrecognized] | "적정감사의견 아님" | w3ca_test.go
+*0131 통과 | 확인불가[unrecognized] | 확인불가[unrecognized] | "적정감사의견을 표명할 수 없었습니다" | w3ca_test.go
+ 0132 확인불가[unrecognized] | 확인불가[unrecognized] | 확인불가[unrecognized] | "적정아님" | s6_audit_clause_test.go
+ 0133 통과 | 통과 | 통과 | "적정의견" | assemble_laneb_test.go, opendart_audit_s5_test.go, opendart_audit_test.go, s6_audit_clause_test.go, testdata/disclosure/dart-13-audit-samsung-2025-11011.json, testdata/disclosure/dart-15-audit-samsung-2026-11012.json, testdata/disclosure/dart-20-audit-dynamicdesign-2024-11011.json, testdata/disclosure/dart-21-audit-dynamicdesign-2025-11011.json, w3b_review_test.go, w3ca_test.go
+ 0134 통과 | 통과 | 통과 | "적정의견\n강조사항 없음" | s6_audit_clause_test.go
+*0135 확인불가[unrecognized] | 통과 | 통과 | "적정의견 - 강조사항 아님" | w3ca_test.go
+ 0136 통과 | 통과 | 통과 | "적정의견 강조사항 없음" | s6_audit_clause_test.go
+ 0137 통과 | 통과 | 통과 | "적정의견 없음" | s6_audit_clause_test.go
+ 0138 확인불가[unrecognized] | 확인불가[unrecognized] | 확인불가[unrecognized] | "적정의견 표명 거절" | s6_audit_clause_test.go
+ 0139 확인불가[unrecognized] | 확인불가[unrecognized] | 확인불가[unrecognized] | "적정의견(별도)가 아님" | s6_audit_clause_test.go
+*0140 비적정[한정] | 통과 | 비적정[한정] | "적정의견. 「한정」되지 않습니다" | w3ca2_test.go, w3ca_test.go
+ 0141 통과 | 통과 | 통과 | "적정의견. 감사범위는 이에 한정되지 아니합니다" | s6_audit_clause_test.go
+ 0142 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견. 감사범위는 이에 한정되지 않습니다. 한정의견근거" | opendart_audit_s4_test.go
+ 0143 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견. 감사증거를 입수할 수 없었습니다. 한정의견근거" | opendart_audit_s4_test.go
+ 0144 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견. 감사증거를 입수할 수 없었습니다． 한정의견근거" | opendart_audit_s4_test.go
+ 0145 통과 | 통과 | 통과 | "적정의견. 강조사항 없음" | s6_audit_clause_test.go
+ 0146 통과 | 통과 | 통과 | "적정의견. 면제 범위에 한정" | opendart_audit_s4_test.go
+*0147 비적정[한정] | 통과 | 통과 | "적정의견. 한정(限定)되지 않습니다" | w3ca2_test.go, w3ca_test.go
+ 0148 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견. 한정(가)(나) 않음" | w3ca_test.go
+ 0149 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견. 한정(가.없음)" | w3ca_test.go
+ 0150 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견. 한정」」 않음" | w3ca_test.go
+*0151 비적정[한정] | 통과 | 비적정[한정] | "적정의견. 한정」되지 않습니다" | w3ca2_test.go, w3ca_test.go
+ 0152 통과 | 통과 | 통과 | "적정의견. 한정되는 것으로 해석되지 않습니다" | opendart_audit_s4_test.go
+ 0153 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견. 한정되는 것은 아닙니다" | opendart_audit_s4_test.go
+ 0154 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견. 한정되지\n않습니다" | opendart_audit_s4_test.go
+ 0155 확인불가[unrecognized] | 확인불가[unrecognized] | 확인불가[unrecognized] | "적정의견. 한정되지 아니합니다" | opendart_audit_s4_test.go
+ 0156 통과 | 통과 | 통과 | "적정의견. 한정되지 않습니다" | opendart_audit_s4_test.go, s6_audit_clause_test.go
+ 0157 통과 | 통과 | 통과 | "적정의견. 한정된 사항은 없습니다" | opendart_audit_s4_test.go, s6_audit_clause_test.go
+ 0158 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견. 한정됨) 않음" | w3ca_test.go
+ 0159 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.면\n제한정됨" | opendart_audit_s5_test.go
+ 0160 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.면\r\n제한정됨" | opendart_audit_s5_test.go
+ 0161 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.면 한정됨" | s6_audit_clause_test.go
+ 0162 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.면 제한정됨" | opendart_audit_s5_test.go
+ 0163 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.면제\n한정됨" | opendart_audit_s5_test.go, s6_audit_clause_test.go
+ 0164 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.면제\u000b한정됨" | opendart_audit_s5_test.go
+ 0165 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.면제\f한정됨" | opendart_audit_s5_test.go
+ 0166 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.면제\r\n한정됨" | opendart_audit_s5_test.go
+ 0167 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.면제\r한정됨" | opendart_audit_s5_test.go
+ 0168 통과 | 통과 | 통과 | "적정의견.면제!한정됨" | s6_audit_clause_test.go
+ 0169 통과 | 통과 | 통과 | "적정의견.면제(한정됨" | s6_audit_clause_test.go
+ 0170 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.면제)한정됨" | s6_audit_clause_test.go
+ 0171 통과 | 통과 | 통과 | "적정의견.면제,한정됨" | s6_audit_clause_test.go
+ 0172 통과 | 통과 | 통과 | "적정의견.면제-한정됨" | s6_audit_clause_test.go
+ 0173 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.면제.한정됨" | opendart_audit_s5_test.go, s6_audit_clause_test.go
+ 0174 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.면제]한정됨" | s6_audit_clause_test.go
+ 0175 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.면제}한정됨" | s6_audit_clause_test.go
+ 0176 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.면제한정됨" | opendart_audit_s5_test.go
+ 0177 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.면제 한정됨" | opendart_audit_s5_test.go, s6_audit_clause_test.go
+ 0178 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.면제 한정됨" | opendart_audit_s5_test.go
+ 0179 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.면제。한정됨" | opendart_audit_s5_test.go, s6_audit_clause_test.go
+ 0180 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.면제〉한정됨" | s6_audit_clause_test.go
+ 0181 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.면제》한정됨" | s6_audit_clause_test.go
+ 0182 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.면제」한정됨" | s6_audit_clause_test.go
+ 0183 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.면제』한정됨" | s6_audit_clause_test.go
+ 0184 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.면제】한정됨" | s6_audit_clause_test.go
+ 0185 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.면제〕한정됨" | s6_audit_clause_test.go
+ 0186 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.면제가가가가가가가가가한정" | opendart_audit_s5_test.go
+ 0187 통과 | 통과 | 통과 | "적정의견.면제가가가가가가가가한정" | opendart_audit_s5_test.go
+ 0188 통과 | 통과 | 통과 | "적정의견.면제가가가가가가가한정" | opendart_audit_s4_test.go
+ 0189 통과 | 통과 | 통과 | "적정의견.면제가가가가가가한정" | opendart_audit_s4_test.go
+ 0190 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.면제된 한정감사의견" | s6_audit_clause_test.go
+ 0191 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.면제된 한정의견" | opendart_audit_s5_test.go
+ 0192 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.면제한정\n의견" | opendart_audit_s5_test.go
+ 0193 통과 | 통과 | 통과 | "적정의견.면제한정됨" | opendart_audit_s5_test.go, s6_audit_clause_test.go
+ 0194 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.면제）한정됨" | s6_audit_clause_test.go
+ 0195 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.면제．한정됨" | opendart_audit_s5_test.go, s6_audit_clause_test.go
+ 0196 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.면제｡한정됨" | s6_audit_clause_test.go
+ 0197 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.아니한정" | opendart_audit_s5_test.go
+ 0198 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.않가가가가가가가가한정" | opendart_audit_s4_test.go
+ 0199 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.않가가가가가가가한정" | opendart_audit_s4_test.go
+ 0200 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.않한정" | opendart_audit_s5_test.go
+ 0201 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.없한정" | opendart_audit_s5_test.go
+ 0202 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.전면 한정됨" | s6_audit_clause_test.go
+ 0203 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.제 한정됨" | s6_audit_clause_test.go
+ 0204 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.한정\n의견 없음" | opendart_audit_s5_test.go
+ 0205 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.한정 의견 없음" | opendart_audit_s5_test.go
+*0206 비적정[한정] | 통과 | 비적정[한정] | "적정의견.한정(재고) 외 없음" | s6_audit_clause_test.go
+ 0207 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.한정.않" | opendart_audit_s4_test.go
+ 0208 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.한정가가가가가가가가가가않" | opendart_audit_s5_test.go
+ 0209 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.한정가가가가가가가가가아니" | opendart_audit_s5_test.go
+ 0210 통과 | 통과 | 통과 | "적정의견.한정가가가가가가가가가않" | opendart_audit_s5_test.go
+ 0211 통과 | 통과 | 통과 | "적정의견.한정가가가가가가가가아니" | opendart_audit_s5_test.go
+ 0212 통과 | 통과 | 통과 | "적정의견.한정가가가가가가가가않" | opendart_audit_s4_test.go
+ 0213 통과 | 통과 | 통과 | "적정의견.한정가가가가가가가아니" | opendart_audit_s4_test.go
+ 0214 통과 | 통과 | 통과 | "적정의견.한정가가가가가가가않" | opendart_audit_s4_test.go
+ 0215 통과 | 통과 | 통과 | "적정의견.한정가가가가가가가없" | opendart_audit_s4_test.go
+ 0216 통과 | 통과 | 통과 | "적정의견.한정가가가가가가아니" | opendart_audit_s4_test.go
+ 0217 통과 | 통과 | 통과 | "적정의견.한정감사 범위 없음" | s6_audit_clause_test.go
+ 0218 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.한정감사의견 없음" | s6_audit_clause_test.go
+ 0219 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.한정감사의견가가가가가아님" | s6_audit_clause_test.go
+ 0220 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.한정감사의견을 내지 않음" | s6_audit_clause_test.go
+ 0221 통과 | 통과 | 통과 | "적정의견.한정견해없음" | opendart_audit_s5_test.go
+ 0222 통과 | 통과 | 통과 | "적정의견.한정되지 않음.감사의견 적정" | opendart_audit_s5_test.go
+ 0223 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.한정됨\n않음" | opendart_audit_s5_test.go, s6_audit_clause_test.go
+ 0224 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.한정됨\u000b않음" | opendart_audit_s5_test.go
+ 0225 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.한정됨\f않음" | opendart_audit_s5_test.go
+ 0226 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.한정됨\r\n않음" | opendart_audit_s5_test.go
+ 0227 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.한정됨\r않음" | opendart_audit_s5_test.go
+ 0228 통과 | 통과 | 통과 | "적정의견.한정됨!않음" | s6_audit_clause_test.go
+ 0229 통과 | 통과 | 통과 | "적정의견.한정됨(않음" | s6_audit_clause_test.go
+ 0230 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.한정됨(재고) 외 없음" | s6_audit_clause_test.go
+ 0231 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.한정됨)않음" | s6_audit_clause_test.go
+ 0232 통과 | 통과 | 통과 | "적정의견.한정됨,않음" | s6_audit_clause_test.go
+ 0233 통과 | 통과 | 통과 | "적정의견.한정됨-않음" | s6_audit_clause_test.go
+ 0234 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.한정됨.않음" | opendart_audit_s5_test.go, s6_audit_clause_test.go
+ 0235 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.한정됨]않음" | s6_audit_clause_test.go
+ 0236 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.한정됨}않음" | s6_audit_clause_test.go
+ 0237 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.한정됨않음" | opendart_audit_s5_test.go
+ 0238 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.한정됨 않음" | opendart_audit_s5_test.go, s6_audit_clause_test.go
+ 0239 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.한정됨 않음" | opendart_audit_s5_test.go
+ 0240 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.한정됨。않음" | opendart_audit_s5_test.go, s6_audit_clause_test.go
+ 0241 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.한정됨〉않음" | s6_audit_clause_test.go
+ 0242 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.한정됨》않음" | s6_audit_clause_test.go
+ 0243 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.한정됨」않음" | s6_audit_clause_test.go
+ 0244 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.한정됨』않음" | s6_audit_clause_test.go
+ 0245 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.한정됨】않음" | s6_audit_clause_test.go
+ 0246 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.한정됨〕않음" | s6_audit_clause_test.go
+ 0247 통과 | 통과 | 통과 | "적정의견.한정됨않음" | opendart_audit_s5_test.go, s6_audit_clause_test.go
+ 0248 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.한정됨）않음" | s6_audit_clause_test.go
+ 0249 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.한정됨．않음" | opendart_audit_s5_test.go, s6_audit_clause_test.go
+ 0250 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.한정됨｡않음" | s6_audit_clause_test.go
+ 0251 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.한정면제" | opendart_audit_s5_test.go
+ 0252 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.한정의견)아님" | s6_audit_clause_test.go
+ 0253 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.한정의견.아님" | s6_audit_clause_test.go
+ 0254 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.한정의견을 내지 않음" | opendart_audit_s5_test.go
+ 0255 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.한정의견을 표명하지 아니할 수 없었습니다" | s6_audit_clause_test.go
+ 0256 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.한정의견이 아니라고 할 수 없음" | s6_audit_clause_test.go
+ 0257 통과 | 통과 | 통과 | "적정의견.한정의사항없음" | opendart_audit_s5_test.go
+ 0258 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견.한정이 아님" | s6_audit_clause_test.go
+ 0259 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견。한정。않" | opendart_audit_s4_test.go
+ 0260 확인불가[unrecognized] | 확인불가[unrecognized] | 확인불가[unrecognized] | "적정의견은 아님" | w3ca_test.go
+ 0261 통과 | 통과 | 통과 | "적정의견을 표명하지 않을 수 없었습니다" | w3ca_test.go
+*0262 통과 | 확인불가[unrecognized] | 확인불가[unrecognized] | "적정의견을 표명할 수 없음" | w3ca_test.go
+ 0263 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견이 아니라 한정의견" | opendart_audit_s5_test.go
+ 0264 확인불가[unrecognized] | 확인불가[unrecognized] | 확인불가[unrecognized] | "적정의견이 아님" | s6_audit_clause_test.go, w3ca_test.go
+ 0265 통과 | 통과 | 통과 | "적정의견입니다. 감사범위가 한정되지 않습니다 (연결)" | w3ca_test.go
+ 0266 통과 | 통과 | 통과 | "적정의견입니다. 감사범위가 한정되지 않습니다(별도)" | w3ca_test.go
+ 0267 통과 | 통과 | 통과 | "적정의견입니다. 감사범위는 한정 의견이 아님" | w3ca_test.go
+ 0268 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정의견｡한정됨" | s6_audit_clause_test.go
+ 0269 통과 | 통과 | 통과 | "적정하지 않음" | s6_audit_clause_test.go
+ 0270 통과 | 통과 | 통과 | "적정함" | opendart_audit_s4_test.go
+ 0271 확인불가[unrecognized] | 확인불가[unrecognized] | 확인불가[unrecognized] | "적정（별도）거절" | s6_audit_clause_test.go
+ 0272 확인불가[unrecognized] | 확인불가[unrecognized] | 확인불가[unrecognized] | "적정（별도）아니" | s6_audit_clause_test.go
+ 0273 확인불가[unrecognized] | 확인불가[unrecognized] | 확인불가[unrecognized] | "적정（별도）아님" | s6_audit_clause_test.go
+ 0274 비적정[한정] | 비적정[한정] | 비적정[한정] | "적정（연결）, 면제 한정（별도）" | s6_audit_clause_test.go
+ 0275 통과 | 통과 | 통과 | "적️정의견" | s6_audit_clause_test.go
+ 0276 통과 | 통과 | 통과 | "적﻿정의견" | s6_audit_clause_test.go
+ 0277 비적정[한정] | 비적정[한정] | 비적정[한정] | "틀림없이 한정의견" | opendart_audit_s5_test.go
+ 0278 비적정[한정] | 비적정[한정] | 비적정[한정] | "한정" | opendart_audit_test.go
+*0279 비적정[한정] | 확인불가[unrecognized] | 확인불가[unrecognized] | "한정 (限定) 되지 않습니다" | w3ca2_test.go
+ 0280 확인불가[unrecognized] | 확인불가[unrecognized] | 확인불가[unrecognized] | "한정 의견이 아님" | s6_audit_clause_test.go, w3ca_test.go
+ 0281 통과 | 통과 | 통과 | "한정 의견이 아님. 적정의견" | s6_audit_clause_test.go
+ 0282 비적정[한정] | 비적정[한정] | 비적정[한정] | "한정(\n限定)되지 않습니다" | w3ca2_test.go
+*0283 비적정[한정] | 확인불가[unrecognized] | 확인불가[unrecognized] | "한정( 限定 )되지 않습니다" | w3ca2_test.go
+*0284 비적정[한정] | 확인불가[unrecognized] | 비적정[한정] | "한정()되지 않습니다" | w3ca2_test.go
+*0285 비적정[한정] | 확인불가[unrecognized] | 확인불가[unrecognized] | "한정(　限定　)되지 않습니다" | w3ca2_test.go
+*0286 비적정[한정] | 확인불가[unrecognized] | 비적정[한정] | "한정(個別) 강조사항 없음" | w3ca2_test.go
+*0287 비적정[한정] | 확인불가[unrecognized] | 비적정[한정] | "한정(別途) 강조사항 없음" | w3ca2_test.go
+*0288 비적정[한정] | 확인불가[unrecognized] | 비적정[한정] | "한정(定)되지 않습니다" | w3ca2_test.go
+*0289 비적정[한정] | 확인불가[unrecognized] | 비적정[한정] | "한정(定限)되지 않습니다" | w3ca2_test.go
+ 0290 비적정[한정] | 비적정[한정] | 비적정[한정] | "한정(限" | w3ca2_test.go
+*0291 비적정[한정] | 확인불가[unrecognized] | 비적정[한정] | "한정(限)되지 않습니다" | w3ca2_test.go
+ 0292 비적정[한정] | 비적정[한정] | 비적정[한정] | "한정(限定" | w3ca2_test.go
+ 0293 비적정[한정] | 비적정[한정] | 비적정[한정] | "한정(限定\n)되지 않습니다" | w3ca2_test.go
+ 0294 비적정[한정] | 비적정[한정] | 비적정[한정] | "한정(限定) 의견" | w3ca2_test.go
+ 0295 비적정[한정] | 비적정[한정] | 비적정[한정] | "한정(限定)(가) 않음" | w3ca2_test.go
+ 0296 비적정[한정] | 비적정[한정] | 비적정[한정] | "한정(限定)」 않음" | w3ca2_test.go
+*0297 비적정[한정] | 확인불가[unrecognized] | 확인불가[unrecognized] | "한정(限定)되지 않습니다" | w3ca2_test.go
+*0298 비적정[한정] | 확인불가[unrecognized] | 확인불가[unrecognized] | "한정(限定)된 사항 없음" | w3ca2_test.go
+*0299 비적정[한정] | 확인불가[unrecognized] | 비적정[한정] | "한정(限定]되지 않습니다" | w3ca2_test.go
+*0300 비적정[한정] | 확인불가[unrecognized] | 비적정[한정] | "한정(限定定)되지 않습니다" | w3ca2_test.go
+*0301 비적정[한정] | 확인불가[unrecognized] | 비적정[한정] | "한정(限定이)되지 않습니다" | w3ca2_test.go
+*0302 비적정[한정] | 확인불가[unrecognized] | 비적정[한정] | "한정(가限定)되지 않습니다" | w3ca2_test.go
+ 0303 비적정[한정] | 비적정[한정] | 비적정[한정] | "한정(별도) - 강조사항 없음" | w3ca2_test.go, w3ca_test.go
+*0304 비적정[한정] | 확인불가[unrecognized] | 비적정[한정] | "한정(별도기준) 사항 없음" | w3ca2_test.go
+*0305 비적정[한정] | 확인불가[unrecognized] | 비적정[한정] | "한정(한정)되지 않습니다" | w3ca2_test.go
+*0306 비적정[한정] | 확인불가[unrecognized] | 비적정[한정] | "한정[限定]되지 않습니다" | w3ca2_test.go
+*0307 비적정[한정] | 확인불가[unrecognized] | 비적정[한정] | "한정[별도] 강조사항 없음" | w3ca2_test.go
+*0308 비적정[한정] | 확인불가[unrecognized] | 비적정[한정] | "한정「限定」되지 않습니다" | w3ca2_test.go
+*0309 비적정[한정] | 확인불가[unrecognized] | 비적정[한정] | "한정」되지 않습니다" | w3ca2_test.go
+*0310 통과 | 비적정[한정] | 비적정[한정] | "한정감사의견가가가가아님. 적정의견" | s6_audit_clause_test.go
+*0311 통과 | 비적정[한정] | 비적정[한정] | "한정감사의견가가아님. 적정의견" | w3ca_test.go
+ 0312 통과 | 통과 | 통과 | "한정감사의견아님. 적정의견" | s6_audit_clause_test.go
+ 0313 비적정[한정] | 비적정[한정] | 비적정[한정] | "한정감사의견을 표명하지 않을 수 없었습니다" | s6_audit_clause_test.go
+ 0314 통과 | 통과 | 통과 | "한정감사의견이 아님. 적정의견" | s6_audit_clause_test.go, w3ca_test.go
+ 0315 통과 | 통과 | 통과 | "한정되지 않음. 한정되지 않음. 한정되지 않음. 한정되지 않음. 한정되지 않음. 한정되지 않음. 한정되지 않음. 한정되지 않음. 한정되지 않음. 한정되지 않음.…(len 180002 · sha256 77638520809f) | s6_audit_clause_test.go
+ 0316 비적정[한정] | 비적정[한정] | 비적정[한정] | "한정의견" | opendart_audit_s4_test.go, opendart_audit_s5_test.go, opendart_audit_test.go, s6_audit_clause_test.go, testdata/disclosure/dart-20-audit-dynamicdesign-2024-11011.json, testdata/disclosure/dart-21-audit-dynamicdesign-2025-11011.json
+ 0317 비적정[한정] | 비적정[한정] | 비적정[한정] | "한정의견\n감사범위는 이에 한정되지 않습니다" | opendart_audit_s4_test.go
+*0318 확인불가[unrecognized] | 비적정[한정] | 비적정[한정] | "한정의견 - 강조사항 아님" | w3ca_test.go
+ 0319 비적정[한정] | 비적정[한정] | 비적정[한정] | "한정의견. 강조사항 없음" | w3ca2_test.go, w3ca_test.go
+ 0320 비적정[한정] | 비적정[한정] | 비적정[한정] | "한정의견을 표명하지 않을 수 없었습니다" | opendart_audit_s5_test.go
+*0321 비적정[한정] | 확인불가[unrecognized] | 확인불가[unrecognized] | "한정（限定）되지 않습니다" | w3ca2_test.go
+ 0322 확인불가[unrecognized] | 확인불가[unrecognized] | 확인불가[unrecognized] | "𤋮" | w3ca_test.go
+ 0323 확인불가[unrecognized] | 확인불가[unrecognized] | 확인불가[unrecognized] | "𢡊" | w3ca_test.go
+ 0324 확인불가[unrecognized] | 확인불가[unrecognized] | 확인불가[unrecognized] | "𢡄" | w3ca_test.go
+ 0325 확인불가[unrecognized] | 확인불가[unrecognized] | 확인불가[unrecognized] | "𣏕" | w3ca_test.go
+ 0326 확인불가[unrecognized] | 확인불가[unrecognized] | 확인불가[unrecognized] | "𥉉" | w3ca_test.go
+ 0327 확인불가[unrecognized] | 확인불가[unrecognized] | 확인불가[unrecognized] | "𥳐" | w3ca_test.go
+ 0328 확인불가[unrecognized] | 확인불가[unrecognized] | 확인불가[unrecognized] | "𧻓" | w3ca_test.go

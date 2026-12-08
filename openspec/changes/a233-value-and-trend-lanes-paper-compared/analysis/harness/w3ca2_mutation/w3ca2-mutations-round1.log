@@ -1,0 +1,20 @@
+# W3c-A2 변이 1판(2026-12-08 UTC 17시대, 리뷰 전 트리, 12 변이, 사본 tools/a233-w3ca2-mut-<pid>/ · 메모리 상한 6G · 무변이 대조군 앞뒤 GREEN · 원본 sha256 불변)
+# 명령: python3 -I openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/w3ca2_mutation/mutate.py <저장소 루트>  → rc 0
+SOURCE sha256 d5643a99a77e6d070421f9d8988777b3c0297bcaafb53b830c4e5bf5c1eeb6b0
+CONTROL (무변이) SURVIVED []
+G01 CAUGHT | 넘김 조건 완화: 여는 괄호 뒤 첫 닫는 글자를 내용과 무관하게 넘김(W3c-A Ps 갈래 되살림) | opendart_audit.go | 잡은 시험: TestDartAuditS6ClauseStops, TestW3ca2D1086HumanLines, TestW3ca2GlossExactContent, TestW3ca2LeakForms
+G02 CAUGHT | 내용 일치 완화(접두 일치): 「(限定」 으로 시작하면 다음 닫는 글자를 넘김 | opendart_audit.go | 잡은 시험: TestW3ca2GlossExactContent
+G03 CAUGHT | 내용 일치 완화(한자 아무거나): 「(」 + 한자 두 글자 + 「)」 면 넘김 | opendart_audit.go | 잡은 시험: TestW3ca2D1086HumanLines, TestW3ca2GlossExactContent, TestW3ca2LeakForms
+G04 CAUGHT | 내용 일치 완화(「限」 포함): 괄호 안에 「限」 이 들어 있으면 넘김 | opendart_audit.go | 잡은 시험: TestW3ca2GlossExactContent
+G05 CAUGHT | 공백 허용 삭제: 괄호 안 「限定」 앞뒤 공백 · 전각 공백을 지우지 않음(「한정( 限定 )」 안 넘김) | opendart_audit.go | 잡은 시험: TestW3ca2GlossExactContent
+G06 CAUGHT | 전각 괄호 허용 삭제: 「（）」 만 NFKC 를 건너뜀(「한정（限定）」 안 넘김) | opendart_audit.go | 잡은 시험: TestDartAuditS6CleanDenialWindow, TestDartAuditS6NFKC, TestDartAuditS6ScopePattern, TestW3ca2GlossExactContent
+G07 CAUGHT | Pe 갈래 되살림: 「한정」 바로 뒤 닫는 낫표 · 괄호 하나를 넘김(「「한정」되지 않습니다」 미발동) | opendart_audit.go | 잡은 시험: TestW3ca2GlossExactContent, TestW3ca2LeakForms, TestW3caD1085S6Four
+G08 CAUGHT | 넘김 삭제: 「(限定)」 의 닫는 괄호도 경계(「한정(限定)되지 않습니다」 발동) | opendart_audit.go | 잡은 시험: TestW3ca2D1086HumanLines, TestW3ca2GlossExactContent, TestW3ca2NoVerdictAfterSkipIsUnconfirmed, TestW3caD1085S6Four
+G09 CAUGHT | 넘김이 하나가 아님: 「(限定)」 뒤의 닫는 괄호 · 낫표도 전부 넘김 | opendart_audit.go | 잡은 시험: TestW3ca2GlossExactContent
+G10 CAUGHT | 조건 2: 넘긴 뒤 판정 낱말이 없는(「적정」 없는) 의견을 통과로 | opendart_audit.go | 잡은 시험: TestDartAuditD1076HumanFour, TestDartAuditD1076HumanFour/D10_76_…에_한정되지_않습니다_→_판정_제외, TestDartAuditQualifiedNegationBoundaries, TestDartAuditQualifiedNegationBoundaries/합성_부정_한정뿐_·_적정_없음_→_확인_불가, TestDartAuditS6FormatChars, TestDartAuditV9C12QualifiedOpinionDeniedNotNonClean, TestDartAuditVerdictBoundaries, TestDartAuditVerdictBoundaries/합성_모르는_표기, TestDartAuditVerdictBoundaries/합성_모르는_표기가_키_없음보다_우선, TestW3ca2D1086HumanLines, TestW3ca2GlossExactContent, TestW3ca2NoVerdictAfterSkipIsUnconfirmed, TestW3caAuditLS1Assembly, TestW3caAuditParserEdges, TestW3caAuditSentenceNormalizedWidth, TestW3caAuditUnknownSentenceFirstRow, TestW3caD1085S6Four
+G11 CAUGHT | 묶음 안 줄바꿈(「(限定\n)」)을 넘김 | opendart_audit.go | 잡은 시험: TestW3ca2GlossExactContent
+G12 CAUGHT | 길이 검사 삭제: 「한정」 이 끝에 있으면 범위 밖 슬라이스(패닉 기대) | opendart_audit.go | 잡은 시험: TestDartAuditQualifiedNegationBoundaries, TestDartAuditQualifiedNegationBoundaries/합성_앞_10자째_않_→_비적정(D10_76_뒤집힘_—_앞_창은_면제만), PANIC panic: runtime error: slice bounds out of range [:19] with capacity 16 [recovered, repanicked]
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 d5643a99a77e6d070421f9d8988777b3c0297bcaafb53b830c4e5bf5c1eeb6b0 unchanged
+합계 CAUGHT 12
+rc=0

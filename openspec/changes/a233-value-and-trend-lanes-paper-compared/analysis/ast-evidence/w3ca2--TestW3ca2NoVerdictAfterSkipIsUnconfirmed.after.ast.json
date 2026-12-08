@@ -1,0 +1,62 @@
+{
+  "file": "tools/a233-lane-paper-compare/w3ca2_test.go",
+  "source_sha256": "7901ab4231bc9aa6f5439c87c608495a654e5ab121a68600b91486b54ae8455d",
+  "package": "main",
+  "function": "TestW3ca2NoVerdictAfterSkipIsUnconfirmed",
+  "signature": "TestW3ca2NoVerdictAfterSkipIsUnconfirmed(params=1, results=0)",
+  "start": {
+    "line": 92,
+    "column": 1
+  },
+  "end": {
+    "line": 98,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 95,
+        "column": 2
+      }
+    }
+  ],
+  "returns": null,
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 94,
+        "column": 7
+      },
+      "text": "dartAuditCurrentVerdict"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 96,
+        "column": 3
+      },
+      "text": "t.Errorf"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 93,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 94,
+        "column": 2
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}
