@@ -1,0 +1,94 @@
+package main
+
+// ab_capture.go 는 V1 A/B 측정 전용 사본 계측임(도구 패키지에 커밋하지 않음 — run.py 가 사본에만 넣음):
+// laneBSignals 한 번마다 (입력 지문, 계좌, 신호 전 계좌) → (신호 뒤 계좌, 새 사건, 보유 종목별 종가 · 직전 매수가 · 독립 계산 ATR14) 한 줄.
+// ATR14 는 생산 atr14 를 부르지 않고 여기서 따로 계산함(before 사본에는 atr14 가 없고, 분류 근거가 측정 대상 코드에 기대지 않게).
+import (
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"math/big"
+	"os"
+	"sync"
+)
+
+var abMu sync.Mutex
+
+func abJSON(v any) string {
+	b, err := json.Marshal(v)
+	if err != nil {
+		panic(err)
+	}
+	return string(b)
+}
+
+func abHash(v ...any) string {
+	h := sha256.Sum256([]byte(abJSON(v)))
+	return fmt.Sprintf("%x", h[:12])
+}
+
+func abWrite(line string) {
+	p := os.Getenv("A233_AB_OUT")
+	if p == "" {
+		return
+	}
+	abMu.Lock()
+	defer abMu.Unlock()
+	f, err := os.OpenFile(p, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600)
+	if err != nil {
+		panic(err)
+	}
+	defer f.Close()
+	fmt.Fprintln(f, line)
+}
+
+// abATR 는 TR(전일 종가 기준) 최근 14개 단순평균(독립 구현). 봉 15개 미만이거나 창 안 값이 비면 "".
+func abATR(s []dayBar) string {
+	if len(s) < 15 {
+		return ""
+	}
+	w := s[len(s)-15:]
+	sum := new(big.Rat)
+	for i := 1; i < 15; i++ {
+		h, l, pc := w[i].high, w[i].low, w[i-1].close
+		if h == nil || l == nil || pc == nil {
+			return ""
+		}
+		tr := new(big.Rat).Sub(h, l)
+		for _, x := range []*big.Rat{new(big.Rat).Sub(h, pc), new(big.Rat).Sub(l, pc)} {
+			x.Abs(x)
+			if x.Cmp(tr) > 0 {
+				tr = x
+			}
+		}
+		sum.Add(sum, tr)
+	}
+	return sum.Quo(sum, big.NewRat(14, 1)).RatString()
+}
+
+type abPosInfo struct {
+	Symbol, Close, LastBuyPrice, LastBuyQty, ATR, Series string
+	Tranches                                            int
+}
+
+func abCaptureV1(c *dayCtx, sigs []CandidateSignal, a *Account, before string, events []Event) {
+	var prior Account
+	if err := json.Unmarshal([]byte(before), &prior); err != nil {
+		panic(err)
+	}
+	var info []abPosInfo
+	for _, p := range prior.Positions {
+		if p.Market != c.in.Market {
+			continue
+		}
+		i := abPosInfo{Symbol: p.Symbol, LastBuyPrice: p.LastBuyPrice, LastBuyQty: p.LastBuyQty, Tranches: p.Tranches}
+		if s, why := c.seriesAt(p.Symbol); why != "" {
+			i.Series = why
+		} else {
+			i.Close, i.ATR = s[len(s)-1].close.RatString(), abATR(s)
+		}
+		info = append(info, i)
+	}
+	key := abHash(c.in, c.regime, c.worsened, c.unjudged, c.prevRegime, sigs)
+	abWrite("ACC\t" + key + "\t" + a.ID + "|" + before + "\t" + abJSON(a) + "\t" + abJSON(events) + "\t" + abJSON(info))
+}

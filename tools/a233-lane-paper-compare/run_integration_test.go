@@ -55,7 +55,7 @@ func (laneBDisc) Assemble(_ context.Context, _ *discSession, in *StageInput) err
 }
 
 // TestRunKRLaneBAveragingAcrossDays 는 KR run 을 거래일 넷으로 돌림(d2 의 두 단계는 d3 체결 실행이 메움):
-// d0 신호 → d1 체결 10:00 레그 1 지정가 1029(B · B-noavg 둘 다) → d1 종가 1000 이 물타기 조건 → d2 10:30 물타기 990 체결(B 만) →
+// d0 신호 → d1 체결 10:00 레그 1 지정가 1029(B · B-noavg 둘 다) → d1 종가 900 이 물타기 조건(발동가 913, krAvgDay300) → d2 10:30 물타기 891 체결(B 만) →
 // d3 은 종목 1분봉이 비어 청산 판정 불가. 주(週)에 4 거래일(금요일 휴장)인 달력 — 250 봉이 레인 B 차트 조건 52 주를 넘게.
 func TestRunKRLaneBAveragingAcrossDays(t *testing.T) {
 	const sym = "000100"
@@ -69,12 +69,12 @@ func TestRunKRLaneBAveragingAcrossDays(t *testing.T) {
 	w := newRunWorld(t, []string{d0, d1, d2, d3})
 	runDeps.disc = laneBDisc{}
 	f := w.f
-	specs := append(laneBBase(300), dspec{"1050", "1060", "990", "1000", "1000"}, dspec{"1050", "1060", "990", "1050", "1000"}, dspec{"1050", "1060", "990", "1050", "1000"})
+	specs := append(laneBBase(300), krAvgDay300, dspec{"1050", "1060", "990", "1050", "1000"}, dspec{"1050", "1060", "990", "1050", "1000"})
 	f.series[officialStockKey(sym, "1d")] = runSeries(t, "KRW", dailyAsBars(dailyFor(t, MarketKR, all, specs)))
 	f.series[officialIndexKey("KOSPI", "1d")] = runSeries(t, "", dailyAsBars(dailyFor(t, MarketKR, all, risingIndex(303))))
 	over := map[string]map[string]Bar{
 		d1: {"10:00": {Open: "1050", High: "1050", Low: "1020", Close: "1040", Volume: "100"}},
-		d2: {"10:30": {Open: "1000", High: "1000", Low: "985", Close: "990", Volume: "100"}},
+		d2: {"10:30": {Open: "900", High: "900", Low: "885", Close: "890", Volume: "100"}, "11:00": {Open: "1050", High: "1056", Low: "1050", Close: "1055", Volume: "100"}},
 	}
 	var stock, index []Bar
 	for _, d := range []string{d0, d1, d2, d3} {
@@ -138,12 +138,12 @@ func TestRunKRLaneBAveragingAcrossDays(t *testing.T) {
 			events[d] = append(events[d], fmt.Sprintf("%s %s %s %s", e.Account, e.Symbol, e.Kind, e.Reason))
 		}
 	}
-	// 물타기 990 체결로 B 평단이 내려가 같은 날 10:31 에 +3% 1단계(1040) 익절 — B-noavg 는 평단 1029 라 1060 에 못 닿음.
+	// 물타기 9주 891 체결로 B 평단이 1024.8600 으로 내려가 11:00 고가 1056 에 +3% 1단계(1056) 익절 — B-noavg 는 평단 1029 라 1060 에 못 닿음.
 	want := map[string][]string{
 		AccountB: {
 			d1 + " buy limit  10:00 1029 leg1 avg0",
-			d2 + " buy limit  10:30 990 leg0 avg1",
-			d2 + " sell take_profit step_1 10:31 1040 leg0 avg0",
+			d2 + " buy limit  10:30 891 leg0 avg1",
+			d2 + " sell take_profit step_1 11:00 1056 leg0 avg0",
 		},
 		AccountBNoAvg: {d1 + " buy limit  10:00 1029 leg1 avg0"},
 	}

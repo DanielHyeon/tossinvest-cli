@@ -350,10 +350,10 @@ func TestLaneBHeldPriceFailOrdersUnchanged(t *testing.T) {
 		{"logic stop sells (noavg)", AccountBNoAvg, "1051", "chart_above_mid",
 			func() CandidateB { c := candB("S", "0.9"); c.LogicStop = sPtr("audit_opinion"); return c }(), nil,
 			[]Order{{Kind: OrderOpen, Side: SideSell, Qty: "294", Reason: "logic_stop:audit_opinion"}}},
-		// 직전 매수가 1100 대비 종가 1051 ≤ 1078 → 물타기: 수량 294 × 1.03 올림 303, 지정가 1051 × 0.99 = 1040.49 내림 1040.
-		{"averaging", AccountB, "1051", "chart_above_mid", candB("S", "0.4"), func(p *Position) { p.LastBuyPrice = "1100" },
-			[]Order{{Kind: OrderLimit, Side: SideBuy, Qty: "303", Limit: "1040", AveragingTranche: 1}}},
-		{"averaging skipped (noavg)", AccountBNoAvg, "1051", "chart_above_mid", candB("S", "0.4"), func(p *Position) { p.LastBuyPrice = "1100" }, nil},
+		// 직전 매수가 1156 − 1.5 × ATR14 70 = 1051 ≥ 종가 1051 → 물타기(V1 — D10 77): 수량 294 × 0.03 = 8.82 올림 9, 지정가 1051 × 0.99 = 1040.49 내림 1040.
+		{"averaging", AccountB, "1051", "chart_above_mid", candB("S", "0.4"), func(p *Position) { p.LastBuyPrice = "1156" },
+			[]Order{{Kind: OrderLimit, Side: SideBuy, Qty: "9", Limit: "1040", AveragingTranche: 1}}},
+		{"averaging skipped (noavg)", AccountBNoAvg, "1051", "chart_above_mid", candB("S", "0.4"), func(p *Position) { p.LastBuyPrice = "1156" }, nil},
 		{"no leg on price fail", AccountBNoAvg, "1051", "chart_above_mid", candB("S", "0.9"), nil, nil},
 		{"leg control (price pass)", AccountBNoAvg, "1050", "", candB("S", "0.9"), nil, []Order{{Kind: OrderLimit, Side: SideBuy, Limit: "1029", Leg: 2}}},
 	}

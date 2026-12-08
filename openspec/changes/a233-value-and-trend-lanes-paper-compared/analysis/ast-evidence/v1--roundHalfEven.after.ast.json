@@ -1,0 +1,151 @@
+{
+  "file": "tools/a233-lane-paper-compare/account.go",
+  "source_sha256": "59029eb7e7d43d82903fd2931c8ab676c5f7087a4ae03ec420b82a7999aeab19",
+  "package": "main",
+  "function": "roundHalfEven",
+  "signature": "roundHalfEven(params=2, results=1)",
+  "start": {
+    "line": 428,
+    "column": 1
+  },
+  "end": {
+    "line": 439,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "switch",
+      "at": {
+        "line": 430,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "case",
+      "at": {
+        "line": 431,
+        "column": 2
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "case",
+      "at": {
+        "line": 433,
+        "column": 2
+      }
+    },
+    {
+      "id": "B4",
+      "kind": "if",
+      "at": {
+        "line": 434,
+        "column": 3
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 438,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 429,
+        "column": 7
+      },
+      "text": "floorTo"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 430,
+        "column": 9
+      },
+      "text": "Cmp"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 430,
+        "column": 9
+      },
+      "text": "sub"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 430,
+        "column": 23
+      },
+      "text": "quo"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 430,
+        "column": 33
+      },
+      "text": "ratio"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 432,
+        "column": 3
+      },
+      "text": "f.Add"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 434,
+        "column": 6
+      },
+      "text": "Bit"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 434,
+        "column": 6
+      },
+      "text": "Num"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 434,
+        "column": 6
+      },
+      "text": "quo"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 435,
+        "column": 4
+      },
+      "text": "f.Add"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 429,
+        "column": 2
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

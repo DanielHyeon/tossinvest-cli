@@ -192,3 +192,30 @@ func mul(a, b *big.Rat) *big.Rat { return new(big.Rat).Mul(a, b) }
 func sub(a, b *big.Rat) *big.Rat { return new(big.Rat).Sub(a, b) }
 func add(a, b *big.Rat) *big.Rat { return new(big.Rat).Add(a, b) }
 func quo(a, b *big.Rat) *big.Rat { return new(big.Rat).Quo(a, b) }
+
+// atr14 는 s 마지막 봉(신호일 D)까지의 ATR14 임(사람 결정 D10 77 · 78 §5): TR(t) = max(고가−저가, |고가−전일 종가|, |저가−전일 종가|)
+// 최근 atrWindow 개의 단순평균(Wilder 평활 아님 — 창 밖 TR 이 값에 남지 않음). TR 하나에 전일 종가가 필요해 봉 atrWindow+1 개를 씀.
+// 봉이 모자라거나 창 안 봉의 고가 · 저가 · 전일 종가가 비면 결측(ok=false) — 0 이나 다른 값으로 채우지 않음(첨부 「0으로 대체 금지」).
+func atr14(s []dayBar) (*big.Rat, bool) {
+	if len(s) < atrWindow+1 {
+		return nil, false
+	}
+	w := s[len(s)-atrWindow-1:]
+	trs := make([]*big.Rat, 0, atrWindow)
+	for i := 1; i < len(w); i++ {
+		b, prev := w[i], w[i-1].close
+		// parseSeries 가 빠진 값을 거절하므로 지금 생산 경로에선 봉 부족만 결측이 됨 — 해석 경로가 바뀌어도 0 으로 읽지 않게 둠.
+		if b.high == nil || b.low == nil || prev == nil {
+			return nil, false
+		}
+		tr := sub(b.high, b.low)
+		for _, x := range []*big.Rat{new(big.Rat).Abs(sub(b.high, prev)), new(big.Rat).Abs(sub(b.low, prev))} {
+			if x.Cmp(tr) > 0 {
+				tr = x
+			}
+		}
+		trs = append(trs, tr)
+	}
+	v, err := meanOf(trs, atrWindow)
+	return v, err == nil
+}

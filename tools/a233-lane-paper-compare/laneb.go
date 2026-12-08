@@ -17,10 +17,11 @@ var (
 	legBudget       = ratio("0.1")  // 정규 레그 하나 = 총자산 10%(3레그 합 30%)
 	legCapRatio     = ratio("0.3")  // 정규 레그 합계(종목 평가액) 30% 이하
 	maxLegs         = 3
-	avgTrigger      = ratio("0.98") // 직전 매수 체결가 대비 종가 -2% 이하면 물타기 발동
+	avgATRMult      = ratio("1.5")  // 물타기 발동가 = 직전 매수 체결가 − 1.5 × ATR14(1원 반올림), 종가 ≤ 발동가면 발동(D10 77 · 78)
+	atrWindow       = 14            // ATR14 = TR(전일 종가 기준) 최근 14개 단순평균(D10 77 · 78 §5 — Wilder 아님)
 	avgPrice        = ratio("0.99") // 물타기 지정가 = 종가 × 0.99
 	avgPriceDefense = ratio("0.98") // 국면 방어면 × 0.98
-	avgQtyGrowth    = ratio("1.03") // 수량 = 직전 차수 × 1.03 올림
+	avgQtyRatio     = ratio("0.03") // 물타기 수량 = 직전 차수 수량 × 0.03 을 1주 단위 올림(양수의 올림이라 최소 1주, D10 77 · 78 §1)
 	chartRatioLow   = ratio("2")    // 1~2년 주봉 최고 ÷ 최저 2~3배
 	chartRatioHigh  = ratio("3")
 	sidewaysMax     = ratio("0.25") // 26주 주봉 종가 범위 ≤ 25%
@@ -195,7 +196,15 @@ func (a *Account) laneBSignals(c *dayCtx, sigs []CandidateSignal, log *DayLog) e
 			continue
 		}
 		closeD := s[len(s)-1].close
-		if closeD.Cmp(mul(mustRat(p.LastBuyPrice), avgTrigger)) <= 0 {
+		if atr, ok := atr14(s); !ok {
+			// ATR 결측: 물타기 조건을 잴 수 없어 주문 없음(0 으로 채우지 않음, D10 77). 사유는 B 만 남김 — B-noavg 는 물타기 단계 자체가 없음.
+			// 레그 2 · 3 판정은 「조건 안 닿음」 과 같이 이어서 봄(D10 78 Manager 기본값 — 결측이 레그까지 막지 않음, 두 계좌 같게).
+			if a.ID == AccountB {
+				log.event(a, m, p.Symbol, EventAveragingBlocked, "atr_unavailable", "")
+			}
+		} else if closeD.Cmp(roundHalfEven(sub(mustRat(p.LastBuyPrice), mul(avgATRMult, atr)), priceUnit[m])) <= 0 {
+			// 발동가 = 직전 매수 체결가 − 1.5 × 당일 ATR14 를 가격 단위로 반올림(0.5 는 짝수 쪽 — 사람 시험값 142,896), 경계 포함(D10 77 · 78).
+			// 1.5 × ATR 이 직전 매수가보다 크면 발동가가 음수라 반올림이 틀릴 수 있으나 종가는 언제나 양수(parsePrice)라 발동하지 않음 — 결과는 같음.
 			if o, ok := a.averaging(c, p, closeD, log); ok {
 				buys = append(buys, o)
 			}
@@ -241,7 +250,8 @@ func (a *Account) laneBSignals(c *dayCtx, sigs []CandidateSignal, log *DayLog) e
 	return nil
 }
 
-// averaging 은 물타기 주문을 만듦(B 만). 3차를 마쳤으면 averaging_exhausted, 논리 손절 판정 불가면 금지.
+// averaging 은 물타기 조건(종가 ≤ 발동가)이 닿은 보유 종목의 물타기 주문을 만듦(B 만). 3차를 마쳤으면 averaging_exhausted, 논리 손절 판정 불가면 금지.
+// 수량 = 직전 차수 수량 × 0.03 올림(D10 77 · 78 — 옛 「× 1.03」 보다 약 30배 작음), 지정가 = 종가 × 0.99(방어 × 0.98) 내림.
 // B-noavg 는 이 단계를 건너뜀(기록도 남기지 않음 — 두 계좌의 차이가 물타기 규칙의 효과만 되게 함).
 func (a *Account) averaging(c *dayCtx, p Position, closeD *big.Rat, log *DayLog) (Order, bool) {
 	if a.ID != AccountB {
@@ -261,7 +271,7 @@ func (a *Account) averaging(c *dayCtx, p Position, closeD *big.Rat, log *DayLog)
 		disc = avgPriceDefense
 	}
 	return Order{Market: m, Symbol: p.Symbol, Sector: p.Sector, Side: SideBuy, Kind: OrderLimit,
-		Qty:   fmtQty(m, ceilTo(mul(mustRat(p.LastBuyQty), avgQtyGrowth), qtyUnit[m])),
+		Qty:   fmtQty(m, ceilTo(mul(mustRat(p.LastBuyQty), avgQtyRatio), qtyUnit[m])),
 		Limit: fmtPrice(m, floorTo(mul(closeD, disc), priceUnit[m])), AveragingTranche: p.Tranches + 1, SignalDate: c.in.Date}, true
 }
 
