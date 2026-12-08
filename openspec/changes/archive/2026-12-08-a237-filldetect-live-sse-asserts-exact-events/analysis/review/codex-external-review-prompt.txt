@@ -1,0 +1,12 @@
+You are reviewing one new Go test, read-only. Do not modify files. Files are under ./internal.
+The new test is TestListenObservesExactlyTheFramesOfALiveSSEStream in internal/filldetect/a237_live_sse_exact_count_test.go.
+It exists because the older test TestListenConsumesALiveSSEStream (same package) only asserted lower bounds, so a regression that double-counts or double-dispatches SSE frames would pass.
+Production code under test: internal/filldetect/hints.go (Hints.Observe, the worker, Stats) and internal/push/listen.go (ListenWithRetry, parseStream). Production code is out of scope for changes.
+
+Answer concretely, citing file:line:
+1. Can this test pass while production is wrong? List specific regressions in hints.go / listen.go that double-count, double-dispatch, drop, or reorder frames and that this test would NOT detect.
+2. Can this test fail while production is correct? Look for timing assumptions, goroutine scheduling dependence, channel/queue coalescing, server shutdown ordering, and anything that depends on wall-clock time.
+3. Are the exact-count assertions (events, ignored, refreshes) each actually reachable with a deterministic value, or is any of them racing with when Stats() is read?
+4. Does the test leak goroutines, servers, or contexts on any failure path?
+5. Anything in the test that asserts on its own fake rather than on production behaviour.
+Give findings ranked by severity. Say explicitly if you find nothing for a question. Do not suggest production changes; suggest test-only changes if any.
