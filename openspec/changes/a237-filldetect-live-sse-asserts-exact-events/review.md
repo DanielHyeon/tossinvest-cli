@@ -61,3 +61,25 @@
 - 착지 기록 불가: `--record-landing` rc 1 「no landing recorded — no `revision: current` evidence pins a landing for this change」(고정 번들 0, a236 선례 · `analysis/gate/record-landing.log`).
 - origin/main `d4370ab21` 기준 0 뒤(`git fetch` 뒤 재확인) — 병합 불필요.
 - 4.3 은 이 준비 커밋에서 체크함(게이트 ② 가 4.3 줄도 미완료로 세므로 — a236 4.1 선례). 게이트 · archive · push 결과는 뒤 커밋에 기록.
+
+## 완료 게이트(4.3, 2026-12-08) — PASS(r1, 재실행 없음)
+
+- HEAD `5c09f5ab564a7bfbd359662f386c2428b0f4bb87`(종결 준비 커밋, origin/main `d4370ab21` 기준 0 뒤라 병합 없음), `make gate CHANGE=a237-filldetect-live-sse-asserts-exact-events`를 `systemd-run --user --scope -p MemoryMax=16G -p MemorySwapMax=0 -p OOMPolicy=continue` 아래에서 실행.
+- 게이트 전: `make sdd-sync` rc 0(`.codegraph/` 없어 init, 「all indexes current」, 로그는 worktree 밖에 쓴 뒤 옮김 — a236 의 stale 함정 회피) · sync 뒤 HEAD 불변 · `make sdd-infra` rc 0(.sdd/.venv 생성) · `check_index_freshness.py` rc 0.
+- 부하 대기(`analysis/gate/wait.log`): 19:28:29 KST 시작(loadavg 9.14 / 6.19 / 3.44, a233 변이 `mutate.py` 둘) → 20:57:31 KST 조건 충족(`^python3.*mutate\.py` 0 · 1분 2.38), 5,342 s(상한 90분 안).
+- r1: 2026-12-08 20:57:39 → 21:43:17 KST(약 46분), **`GATE_RC=0`**. loadavg 시작 2.24 / 5.84 / 6.41, 끝 2.31 / 3.88 / 6.06. `signal: killed` 0. 원문 `analysis/gate/gate-r1.log` · `gate-meta.txt`.
+  ⑦ `ok internal/performance 40.461s` · `ok internal/filldetect 12.646s`, ⑧ `ok internal/filldetect 13.138s`. ⑥ 안 `make sdd-test`: `== ` 머리 줄 13 · unittest 합계 870 · `self-test OK`.
+- 단계 결과 줄(원문):
+  - ① `OK: openspec/changes/a237-filldetect-live-sse-asserts-exact-events/tasks.md`
+  - ② `OK: 미완료 태스크 0건`
+  - ③ `OK: 짝 선언 없음 — 이 change 는 혼자 배포한다`
+  - ④ `OK: openspec/changes/a237-filldetect-live-sse-asserts-exact-events/review.md`
+  - ⑤ `[logic-map] … required 0 function(s) — judged at HEAD 5c09f5ab564a` · `evidence complete or diff-proven exempt` · `OK: Function Logic Map`
+  - ⑥ `OK: make sdd-check`
+  - ⑦ `OK: make test`
+  - ⑧ `OK: make test-seams`
+  - ⑨ `OK: make test-race`
+  - ⑩ `OK: make vet`
+  - ⑪ `(가) OK: a237-filldetect-live-sse-asserts-exact-events strict valid` · `(나) OK: 저장소 전체(strict 없음) 오류 0` · `advisory — 판정 아님: 저장소 전체 strict 5 passed, 48 failed (53 items) — 목록: make validate` · `OK: openspec validate`
+  - `GATE PASS: a237-filldetect-live-sse-asserts-exact-events`
+- CI 없음(의도된 상태 — 워크플로는 사용자가 끈 상태, 기다리거나 켜지 않음).
