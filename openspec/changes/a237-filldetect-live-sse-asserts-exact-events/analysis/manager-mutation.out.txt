@@ -1,0 +1,21 @@
+SOURCE 0426a3dd84062ec823bf200d016959ceb56f4e4e  copy /tmp/claude-1000/a237-mgr/copy-161309
+[control-before] TestListenObservesExactlyTheFramesOfALiveSSEStream: rc=0 PASS 20 FAIL 0
+[control-before] TestListenConsumesALiveSSEStream: rc=0 PASS 20 FAIL 0
+[m1-events-counted-twice] CAUGHT: new PASS 0 FAIL 20 /20 rc=1 | old PASS 20 FAIL 0 /20
+      events = 8, want exactly 4 — a frame was delivered or counted more than once (or lost)
+[m2-ignored-not-counted] CAUGHT: new PASS 0 FAIL 20 /20 rc=1 | old PASS 0 FAIL 20 /20
+      ignored = 0, want 1 (the web-push frame)
+[m3-refresh-counted-twice] CAUGHT: new PASS 0 FAIL 20 /20 rc=1 | old PASS 20 FAIL 0 /20
+      refreshes = 6, want exactly 3 (one per actionable frame)
+[m4-observe-enqueues-twice] CAUGHT: new PASS 0 FAIL 200 /200 rc=1 | old PASS 20 FAIL 0 /20
+      refreshes = 4, want exactly 3 (one per actionable frame)
+      refreshes = 5, want exactly 3 (one per actionable frame)
+      refreshes = 6, want exactly 3 (one per actionable frame)
+[m5-handler-called-twice] CAUGHT: new PASS 0 FAIL 20 /20 rc=1 | old PASS 0 FAIL 20 /20
+      events = 8, want exactly 4 — a frame was delivered or counted more than once (or lost)
+[m6-ignored-frame-not-an-event] CAUGHT: new PASS 0 FAIL 20 /20 rc=1 | old PASS 0 FAIL 20 /20
+      events = 3, want exactly 4 — a frame was delivered or counted more than once (or lost)
+[control-after] TestListenObservesExactlyTheFramesOfALiveSSEStream: rc=0 PASS 20 FAIL 0
+[control-after] TestListenConsumesALiveSSEStream: rc=0 PASS 20 FAIL 0
+source sha unchanged: True
+copy removed: True

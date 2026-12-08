@@ -35,3 +35,22 @@
 
 - 하네스가 뿌리(`/tmp/claude-1000/a237-red`) 없이도 도는지: 읽어서 확인 — `ROOT.resolve()` 는 없는 경로도 풀고, `ROOT.mkdir(parents=True, exist_ok=True)` 뒤 `not_in_git` 단언, GOCACHE 는 go 가 만듦. 재실행은 안 함(결과는 `red.out.txt`).
 - 새 정책 · 새 가드 · 생산 코드 변경 제안: 없음(R1 의 결정적 방법은 시험 쪽 변경이라 Manager 판단으로 남김).
+
+## 4.2 Manager 독립 검증 (2026-12-08, HEAD `0426a3dd8` — 원격 `git ls-remote` 와 같음)
+
+- 읽은 것: 새 시험 100 줄 전부, `hints.go` 의 `Observe`(121-143) · `work`(207-) · `Stats`, `push/listen.go` 의 `ListenWithRetry`(112-) · `parseStream` 의 `handler(ev)`(192).
+- 직접 다시 돌린 것(원본 트리): 새 시험 `-count=200` PASS 200 · FAIL 0, `-race -count=50` PASS 50 · FAIL 0 · DATA RACE 0, `go test ./internal/filldetect/...` 무태그 ok · `-tags tossos_testseams` ok, `go vet` rc 0, `check_analysis.py` rc 0(required 0), `openspec validate --strict` valid, 생산 Go diff 0(`git diff --stat d4370ab21 -- . ':!*_test.go' ':!openspec' ':!docs'` 빈 출력).
+- 독립 변이(구현자 하네스와 다른 변이 6 — `analysis/harness/manager_mutate.py`, 사본은 `git archive HEAD` 를 git 밖에 푼 것, 무변이 대조군 앞뒤 GREEN 20/20 · 원본 sha256 불변 · 사본 삭제). 두 판: r1 `analysis/manager-mutation.r1.out.txt`(세션 스크래치에서) · r2 `analysis/manager-mutation.out.txt`(커밋된 하네스를 이 자리에서 실행).
+
+| 변이 | 새 시험 | 옛 시험(`TestListenConsumesALiveSSEStream`) | 실패 문구 |
+|---|---|---|---|
+| m1 `Events++` → `+= 2` | CAUGHT 20/20 | **통과 20/20** | `events = 8, want exactly 4` |
+| m2 `Ignored++` 제거 | CAUGHT 20/20 | 실패 20/20 | `ignored = 0, want 1` |
+| m3 `Refreshes++` → `+= 2` | CAUGHT 20/20 | **통과 20/20** | `refreshes = 4` 또는 `6, want exactly 3` |
+| m4 `Observe` 가 큐에 두 번 넣음 | r1 199/200 · r2 200/200 | **통과 20/20** | `refreshes = 4 · 5 · 6, want exactly 3` |
+| m5 `parseStream` 이 `handler(ev)` 를 두 번 부름 | CAUGHT 20/20 | 실패 20/20 | `events = 8, want exactly 4` |
+| m6 무시 프레임을 `Events` 에서 뺌 | CAUGHT 20/20 | 실패 20/20 | `events = 3, want exactly 4` |
+
+- 판정: **통과.** a229 G1 이 짚은 구멍(옛 시험이 행동 프레임 중복을 못 잡음)은 m1 · m3 · m4 에서 옛 시험 통과 · 새 시험 실패로 재현됨. 주 단언 `Events == 4` 는 결정적(m1 · m5 · m6 전부 20/20).
+- R1 처분(4.1 이 넘긴 것): **수용 — 시험을 고치지 않음.** `Refreshes == 3` 은 이제 실패를 본 단언임(m3 결정적, m4 400 중 399). m4 의 한 번 통과는 넷째 refresh 가 읽기 뒤에 온 경우로, 4.1 이 말한 타이밍 그대로임. 결정적으로 만들려면 큐가 비었음을 밖에서 알아야 하는데 `queues` 는 비공개라 시험 파일만으로는 안 됨(「생산 코드 0줄」 조건). 그래서 이 단언은 「계수 두 배는 결정적, 큐 이중 삽입은 확률적(실측 399/400)」 으로 기록함.
+- 남는 한계: `Refreshes` 는 Hints 자신의 통계라, `work` 가 `Refresh` 를 두 번 부르고 한 번만 세는 회귀는 이 시험이 못 봄(가짜 refresh 의 호출 수는 단언하지 않음) — a229 G1 범위 밖, 미커버로 기록. R2(재연결 뒤 재전송) · R5 ~ R7(구현자 하네스) 도 잔여 그대로.
