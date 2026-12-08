@@ -21,4 +21,5 @@
 
 - [x] 4.1 gstack review → 처분, `review.md`. 변이 원장 · 다중 적대 리뷰 `not-applicable — 시험 전용, 게이트 판정 불변`. — 재부팅 뒤 다시 1회(Testing · Maintainability · 적대 패스, Codex 는 네트워크 금지로 생략): 지적 7, 기각 2(R3 · R4) · 잔여 5(R1 refresh 단언 RED 미실측 · R2 재연결 중복 미커버 · R5~R7 하네스 Low), 수용해 고친 것 0 — 시험 파일 편집 0, 생산 제안 0(`review.md` 「4.1」).
 - [x] 4.2 Manager 독립 검증. — HEAD `0426a3dd8`: 새 시험 `-count=200` 200/0 · `-race -count=50` 50/0 · DATA RACE 0, 패키지 무태그 · testseams ok, 생산 diff 0, 독립 변이 6(`analysis/harness/manager_mutate.py`) = 결정적 CAUGHT 5 · m4(큐 이중 삽입) 399/400, R1 수용(시험 불변) — `review.md` 「4.2」.
-- [ ] 4.3 종결(사용자 승인 범위): 완료 게이트 → archive(`--skip-specs`) → Story 경로 · PM sync → push. main 병합은 Manager(직전에 「새로 시작한 작업 있나」 확인).
+- [x] 4.3 종결(사용자 승인 범위): 완료 게이트 → archive(`--skip-specs`) → Story 경로 · PM sync → push. main 병합은 Manager(직전에 「새로 시작한 작업 있나」 확인).
+  — 종결 준비(2026-12-08): origin/main `d4370ab21` 기준 0 뒤 · ⑤ required 0 · 착지 기록 불가(`--record-landing` rc 1, 고정 번들 0). 게이트 ② 가 이 줄도 세므로 여기서 체크(a236 4.1 선례) — 게이트 · archive · push 결과는 이 체크 뒤 커밋에 기록. CI 없음(워크플로는 의도적으로 꺼져 있음).

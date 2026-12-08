@@ -54,3 +54,10 @@
 - 판정: **통과.** a229 G1 이 짚은 구멍(옛 시험이 행동 프레임 중복을 못 잡음)은 m1 · m3 · m4 에서 옛 시험 통과 · 새 시험 실패로 재현됨. 주 단언 `Events == 4` 는 결정적(m1 · m5 · m6 전부 20/20).
 - R1 처분(4.1 이 넘긴 것): **수용 — 시험을 고치지 않음.** `Refreshes == 3` 은 이제 실패를 본 단언임(m3 결정적, m4 400 중 399). m4 의 한 번 통과는 넷째 refresh 가 읽기 뒤에 온 경우로, 4.1 이 말한 타이밍 그대로임. 결정적으로 만들려면 큐가 비었음을 밖에서 알아야 하는데 `queues` 는 비공개라 시험 파일만으로는 안 됨(「생산 코드 0줄」 조건). 그래서 이 단언은 「계수 두 배는 결정적, 큐 이중 삽입은 확률적(실측 399/400)」 으로 기록함.
 - 남는 한계: `Refreshes` 는 Hints 자신의 통계라, `work` 가 `Refresh` 를 두 번 부르고 한 번만 세는 회귀는 이 시험이 못 봄(가짜 refresh 의 호출 수는 단언하지 않음) — a229 G1 범위 밖, 미커버로 기록. R2(재연결 뒤 재전송) · R5 ~ R7(구현자 하네스) 도 잔여 그대로.
+
+## 4.3 종결 준비 (2026-12-08, 종결 담당)
+
+- Function Logic Map 표지는 위 「범위 · 면제」 그대로. gate ⑤ `check_analysis.py --change a237-filldetect-live-sse-asserts-exact-events` 재실측 rc 0 「required 0 function(s) — judged at HEAD 8d702b4b5826」 · 「evidence complete or diff-proven exempt」.
+- 착지 기록 불가: `--record-landing` rc 1 「no landing recorded — no `revision: current` evidence pins a landing for this change」(고정 번들 0, a236 선례 · `analysis/gate/record-landing.log`).
+- origin/main `d4370ab21` 기준 0 뒤(`git fetch` 뒤 재확인) — 병합 불필요.
+- 4.3 은 이 준비 커밋에서 체크함(게이트 ② 가 4.3 줄도 미완료로 세므로 — a236 4.1 선례). 게이트 · archive · push 결과는 뒤 커밋에 기록.
