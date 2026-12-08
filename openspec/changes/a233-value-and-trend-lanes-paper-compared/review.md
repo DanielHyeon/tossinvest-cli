@@ -1183,3 +1183,41 @@ Manager 가 아래 「대조」 칸의 항목을 코드에서 직접 다시 읽�
   - design D10 77 의 「고가 · 저가가 빠졌으면 결측」 은 실제와 다르다: `parseSeries` 가 그런 봉을 거절하고 보유 종목이면 `SignalPhase` 가 단계 전체를 멈춘다(더 엄격). 생산 경로의 결측은 「봉 15개 미만」 뿐 — D10 77 에 정정 줄을 더함.
 - **FLM**: `laneb.go` · `rules.go` · `account.go` 는 change base `6a58cdd29` 에 없는 새 도구 디렉터리라 gate ⑤ 대상이 아님 — `Function Logic Map: not-applicable`. 편집 전 · 후 AST 는 `analysis/ast-evidence/v1--*` 에 남음(`laneBSignals` 분기 17 → 20).
 - **실행하지 않은 것**: `make gate` · `go test ./...` · Codex 외부 리뷰(4.4). 구현자 gstack 리뷰는 completed:false(Codex 미실행 · lot 기준 gate-diff 불가 · 탐색 QA 대상 없음)로 기록됨 — CRITICAL 0.
+
+## 35. V2 — 손절 · A 목표 · B 분할 매도를 진입 ATR 로(D10 78 · 79 · 81) — Manager 독립 검증(2026-12-08, 커밋 `10a5d79b1` + 수리 `53794cd07` → 병합 `a09e33a90`)
+
+- **시험 재실행(Manager, 고정 워크트리 `a233-lot3`)**: `10a5d79b1` 과 `53794cd07` 각각 `go vet` rc 0 · `rtk proxy go test -count=1 -v ./tools/a233-lane-paper-compare/` rc 0, 최상위 PASS 458 · FAIL 0, 하위 PASS 404 · FAIL 0, panic 0 — 구현자 보고와 같음. 병합 뒤 트리(`a09e33a90`)도 vet rc 0 · 458 / 0.
+- **범위**: 생산 편집은 `account.go` · `account_day.go` · `lanea.go` · `laneb.go` · `report.go` · `rules.go`, 문서는 `proposal.md` · spec delta. 패키지와 change 디렉터리 밖 변경 0(`git diff --name-only` 로 확인). design · tasks · review 편집 0. 물타기 발동 · 수량(V1), 절반 매도 수량, B 분할 매도 수량, 국면 축소, 논리 손절은 안 건드림.
+- **Manager 가 diff 를 읽어 확인한 것**: 손절선은 `openPosition` 이 포지션을 열 때 한 번 정해 `stop_price` 에 저장하고 `stopAt` 은 그 값만 읽음(평단 · 당일 ATR 을 안 봄). 진입 ATR 은 신호 단계에서 주문 `atr` 에 분수 표기(`RatString`)로 실려 체결 때 옮겨짐 — 10진 반올림 없음.
+  `laneATarget` 은 52주 고가 ≤ 체결가이면 2 ATR 쪽 + `high52_below_entry`, 아니면 min. B 단계 = `roundHalfEven(평단 + k × 진입 ATR)`. `CheckRecords` 가 `entry_price` · `stop_price` · `entry_atr` 없는 포지션과 `atr` 없는 신규 매수 주문을 거절. spec 시나리오 「물타기 뒤의 손절은 새 평단으로 잰다」 → 「물타기 뒤에도 손절선은 진입 때 값」.
+- **병합 전 수리 1(Manager 브리프의 오류)**: 첫 커밋은 체결 시점 손절선 ≤ 0 을 `openPosition` 오류로 처리해 단계 전체가 멈췄다(브리프가 「오류로 드러낸다」 고 지시함). 단계가 안 쓰이면 대기 주문이 그대로 남아 다음 실행도 같은 오류 — 한 주문이 그 시장을 영구히 세운다.
+  수리 `53794cd07`: `placeBuy` 가 새 포지션을 여는 매수의 체결가 기준 손절선이 안 서면 `not_held` / `stop_not_positive` 를 남기고 그 주문만 안 삼(장부 불변 · 주문 소비 — `fillDay` 가 매수 주문을 처음에 모두 꺼내므로 다른 「안 삼」 갈래와 같은 관례). `openPosition` 오류는 방어선으로 남음. 리포트 「ATR 결측 — 손절선 미정」 줄 끝에 「손절선 0 이하」 건수.
+- **전후 측정**(구현자 `analysis/measurements/v2-stops-atr-ab.txt`, Manager 는 읽기만 — 기존 시험 세계): 신규 진입 주문은 짝 지은 것 전부 같은 값(수리 뒤 292), ATR 결측으로 안 산 사건 0. 손절 3 → 3(같음 1 · 가격만 바뀜 2). 익절 106 → 44 — 사라진 62 는 전부 레인 B 1단계(평단 +3% → 평단 + 1 ATR 로 멀어져 시험 분봉 고가가 안 닿음).
+  **한계**: TR 이 거의 일정한 합성 입력이라 실제 종목의 손절 · 익절 빈도를 말하지 않는다(5.2 실호출 뒤).
+- **구현자 변이 44 전부 CAUGHT**(수리 뒤 전체 재실행, V1 Manager 생존 m7 포함 — `TestRoundHalfEvenCentUnit` 이 잡음).
+- **Manager 독립 변이 10 = CAUGHT 7 · SURVIVED 3**(`analysis/harness/v2_mutation/manager_mutate.py`, 기록 `analysis/mutation/v2-manager-mutations.txt`, 대상 `53794cd07`. 무변이 대조군 전후 GREEN, 원본 sha256 `d49b051f…` 전후 같음, 사본 삭제 확인):
+
+    | id | 변이 | 결과 |
+    |---|---|---|
+    | k1 | 52주 고가 = 첫 매입가(같음)일 때 경계를 안 탐 | CAUGHT |
+    | k3 | 손절 체결의 규칙 값(level)에 손절선 대신 체결가 | **SURVIVED** |
+    | k6a | 레인 A: ATR 결측 후보가 하루 2건 한도를 차지 | **SURVIVED** |
+    | k6b | 레인 B: ATR 결측 후보가 하루 2건 한도를 차지 | **SURVIVED** |
+    | k7a · k7b | 주문에 싣는 진입 ATR 을 소수 둘째 자리로 반올림(A · B) | CAUGHT |
+    | k9 | 진입 ATR 0 을 원장 검증이 받음 | CAUGHT |
+    | k11 · k12 | 목표 · 분할 매도 체결에 규칙 값을 안 적음 | CAUGHT |
+    | k14 | 리포트가 물타기 금지의 ATR 결측도 진입 결측으로 셈 | CAUGHT |
+
+  - **k3**(시험 누락): 갭 하락으로 시가에 체결된 손절(체결가 < 손절선)에서 `level` = 손절선을 단언하는 행이 없다. 생산 코드는 `t.Level = p.StopPrice` 로 맞음.
+  - **k6a · k6b**(시험 누락): 「ATR 결측 검사를 하루 2건 한도보다 앞에 둠 — 못 사는 후보가 한도를 차지하지 않게」 가 주석으로만 있고, 결측 후보 뒤의 후보가 실제로 사지는지를 단언하는 시험이 없다. 생산 코드의 순서는 맞음.
+  - 셋 다 **W3b 에서 시험 행으로 닫는다**(tasks).
+- **구현자가 올린 것의 처분**:
+  - `avg_lowered` 표지는 `Tranches > 0` 이면 붙는다(평단이 뒤에 다시 올라도) — D10 79 의 Manager 읽기 그대로.
+  - 손절이 진입가 − 3 ATR 로 고정이라 물타기 2 · 3차는 ATR 이 일정하면 닿지 않는다(1차가 발동가보다 1% 아래 지정가로 체결되므로 2차 발동가 = 1차 체결가 − 1.5 ATR < 손절선). 사람이 정한 규칙의 결과이고 가드는 없다(D10 78 「별도 가드를 두지 않는다」) — 2026-12-08 사용자에게 알림.
+  - V2 이전 원장을 옮기는 길 없음(읽을 때 거절) — 실 원장이 아직 없어 그대로(D10 81).
+  - 리포트의 「손절 · 목표 · 분할 매도 체결」 은 체결마다 머리의 한 줄에 이어 붙는다 — 기간이 길면 매우 길어진다. 천 단위 구분자도 없다. **W3c(리포트 로트)에서 정리**.
+  - 52주 고가가 진입가보다 한 틱만 높으면 목표도 한 틱(V2 이전부터 같은 동작, v6 참조 구현도 같음) — 그대로.
+- **규칙 위반 가능 건 1(사용자에게 보고)**: 구현자가 띄운 gstack red-team 하위 에이전트가 `ls -la ~/.local/share/tossos-a233/` · `ls ~/.local/share/tossos-a233/state` 를 실행했다(「상태 디렉터리를 읽지 않는다」). 출력은 둘 다 「No such file or directory」 — 디렉터리가 없어 읽힌 내용은 없다. `~/.config/tossos-a233` · `~/.config/tossctl` 에 닿은 호출은 0(구현자가 그 에이전트 기록 18 호출을 확인).
+  이후 구현자 브리프에는 「하위 에이전트 프롬프트에도 이 규칙을 적는다」 를 넣는다.
+- **FLM**: 고친 파일은 change base `6a58cdd29` 에 없는 새 도구 디렉터리라 gate ⑤ 대상이 아님 — `Function Logic Map: not-applicable`. 편집 전 · 후 AST 는 `analysis/ast-evidence/v2--*` 에 남음. 구현자 메모: 종결 때 gate ⑤ 가 고친 시험 함수의 번들을 요구하면 그때 대응한다.
+- **실행하지 않은 것**: `make gate` · `go test ./...` · Codex 외부 리뷰(4.4). 수리 커밋 뒤 gstack 재리뷰는 안 함(구현자 gstack 리뷰는 첫 커밋에 1회 — CRITICAL 0 보고).

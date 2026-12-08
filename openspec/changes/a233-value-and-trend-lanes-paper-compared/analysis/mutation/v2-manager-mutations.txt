@@ -1,0 +1,17 @@
+53794cd071f7773232c138984067f7589f5ebbe0
+SOURCE sha256 d49b051fe3a3ff3245802689edaf482d986b924306f3524520f15c1809c3be7b
+CONTROL (무변이) SURVIVED []
+k1 CAUGHT | 52주 고가 = 첫 매입가(같음)일 때 경계를 안 탐 → 목표가 = 진입가 | lanea.go | 잡은 시험: TestLaneATarget, TestV2ReplyVectors
+k3 SURVIVED | 손절 체결의 규칙 값(level)에 손절선 대신 체결가를 적음(갭 하락 체결에서 다름) | account.go | 잡은 시험: -
+k6a SURVIVED | 레인 A: ATR 결측으로 못 사는 후보가 하루 2건 한도를 차지 | lanea.go | 잡은 시험: -
+k6b SURVIVED | 레인 B: ATR 결측으로 못 사는 후보가 하루 2건 한도를 차지 | laneb.go | 잡은 시험: -
+k7a CAUGHT | 레인 A: 주문에 싣는 진입 ATR 을 소수 둘째 자리로 반올림(정밀도 손실) | lanea.go | 잡은 시험: TestCleanInputByteIdenticalToBefore, TestV2EntryATRIsSignalDay, TestV2OrderHigh52HalfEven
+k7b CAUGHT | 레인 B: 주문에 싣는 진입 ATR 을 소수 둘째 자리로 반올림 | laneb.go | 잡은 시험: TestV2EntryATRIsSignalDay
+k9 CAUGHT | 진입 ATR 0 을 원장 검증이 받음 | account.go | 잡은 시험: TestV2CheckRecordsEntryFields
+k11 CAUGHT | 목표 익절 체결에 규칙 값을 안 적음 | account.go | 잡은 시험: TestCleanInputByteIdenticalToBefore, TestReportGoldenAndDeterministic
+k12 CAUGHT | 분할 매도 체결에 규칙 값을 안 적음 | account.go | 잡은 시험: TestCleanInputByteIdenticalToBefore, TestReportGoldenAndDeterministic, TestV2AveragingLowersStepsNotStop, TestV2ReplyVectors
+k14 CAUGHT | 리포트가 물타기 금지(averaging_blocked)의 ATR 결측도 진입 결측으로 셈 | report.go | 잡은 시험: TestV2ReportPhrases
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 d49b051fe3a3ff3245802689edaf482d986b924306f3524520f15c1809c3be7b unchanged
+합계 CAUGHT 7 · SURVIVED 3
+rc=0
