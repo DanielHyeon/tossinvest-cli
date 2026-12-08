@@ -1,0 +1,12 @@
+You are reviewing one new Go test, read-only. Do not modify files. Files are under ./internal.
+The new test is TestLiveSSEStreamCallsRefreshExactlyOncePerActionableTopic in internal/filldetect/a238_refresh_call_count_test.go.
+It exists because the earlier test TestListenObservesExactlyTheFramesOfALiveSSEStream (internal/filldetect/a237_live_sse_exact_count_test.go) asserts production counters (Stats) only, so a regression where the worker calls Refresh more or fewer times than it counts, or with the wrong topic, would pass.
+Production code under test: internal/filldetect/hints.go (Hints.Observe, Hints.Run, the worker `work`, Stats) and internal/push/listen.go (ListenWithRetry, parseStream). The fake refresh and helpers (blockingRefresh, waitFor) are in internal/filldetect/hints_test.go. Production code is out of scope for changes.
+
+Answer concretely, citing file:line:
+1. Can this test pass while production is wrong? List specific regressions in hints.go / listen.go around how many times and with which topic Refresh is called that this test would NOT detect.
+2. Can this test fail while production is correct? Look for timing assumptions, goroutine scheduling dependence, channel/queue coalescing, the way the test decides the stream has ended, context cancellation ordering, and anything that depends on wall-clock time.
+3. At the moment the test reads the fake's call count and topic list, is that value final? Name any production path by which a further Refresh call could still arrive after the read.
+4. Does the test leak goroutines, servers, or contexts on any failure path?
+5. Anything in the test that asserts on its own fake or its own preconditions in a way that does not constrain production behaviour.
+Give findings ranked by severity. Say explicitly if you find nothing for a question. Do not suggest production changes; suggest test-only changes if any.

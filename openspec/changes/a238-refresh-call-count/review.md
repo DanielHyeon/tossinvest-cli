@@ -73,3 +73,21 @@ CAUGHT 7 · SURVIVED 1 · KILLED/INCOMPLETE/NOT_APPLIED 0, 「timed out」 0. g1
 **반복 실행(원본 워크트리, 메모리 상한 안)**: 새 시험 `-count=200` PASS 200 / FAIL 0(rc 0) · `-race -count=50` PASS 50 / FAIL 0 · DATA RACE 0(rc 0) · 패키지 무태그 ok(rc 0) · `-tags tossos_testseams` ok(rc 0) · 생산 Go diff 0 줄. 구현자 `verify.out.txt` r2 와 같은 수치.
 
 판정: 4.2 통과. 병합을 막는 것 0, 잔여 1(g4).
+
+## 4.3 외부 리뷰 1회 — Codex (2026-12-09 07:34 KST, 대상 HEAD `a5597cc8d`, archive 전)
+
+- 실행: `codex exec -s read-only -C <입력 폴더> --skip-git-repo-check --color never "<프롬프트>" </dev/null`(codex-cli 0.165.0), rc 0, 84초. 입력 폴더(git 밖 임시, 실행 뒤 제거)에는 파일 다섯만 둠 — 새 시험 · a237 시험 · `hints.go` · `hints_test.go` · `internal/push/listen.go`. 프롬프트 `analysis/review/codex-external-review-prompt.txt`(결론 없이 다섯 질문), 원문 `analysis/review/codex-external-review-2026-12-09.txt`.
+- **한계**: 읽기 전용 샌드박스라 Codex 는 시험을 돌리지 않았다(정적 읽기). 처분은 Manager 가 코드 · 4.2 변이 결과와 대조했고, X2 는 변이 g9 를 더해 직접 쟀다(`analysis/manager-mutation.r2.out.txt` — 대상 `3d7af4488`, g1~g8 판정은 r1 과 같음, 대조군 앞뒤 50/50).
+
+| # | 지적(Codex 등급) | 처분 |
+|---|---|---|
+| X1 | (Medium) 토픽 **횟수 지도**만 보므로 사건 → 토픽 배선이 뒤바뀌어도 통과 — `Observe` 에서 토픽 맞바꿈, `Refresh` 인자 치환, `parseStream` 에서 타입 맞바꿈, 「purchase-price 를 무시하고 web-push 를 purchase-price 로」 | **잔여** — 4.2 의 g4 와 같은 자리(Codex 가 독립으로 같은 결론). 생산 소비자 `Detector.Refresh(ctx, _ HintTopic)` 가 토픽을 버려 지금은 관측 차이 0, 승인 범위(E1)는 호출 수 · 토픽별 횟수. 토픽을 쓰는 소비자가 생기는 change 가 「행동 프레임 하나짜리 스트림 → 토픽 목록 리터럴」 시험을 더할 것 |
+| X2 | (Medium) `Refreshes >= 3` 직후 cancel 이 큐에 남은 여분 작업을 버릴 수 있음 — 예: 작업자가 호출 뒤 · 계수 앞에 자기 큐에 다시 넣음. ctx 조건부 · WaitGroup 밖 호출도 같음 | **잔여(실측 있음)** — g9(작업자 재삽입) CAUGHT 0/200(`refresh calls` 5~118), g5 · g6 CAUGHT 0/200. 구조상 비결정이라는 지적은 맞음(시험 주석 87-88 · 잔여 A2 에 이미 적힘). 정지 경계(큐 빔)를 밖에서 볼 수 없어 시험만으로는 결정적으로 못 닫음 — a237 E2 와 같은 한계 |
+| X3 | (Low) 로거가 **모든** 로그에 청취를 끊고 `Listen` 의 반환 오류를 버림 — 프레임 넷 뒤 오류로 끝나는 회귀는 통과, 로그 자리가 바뀌면 거짓 실패 · 시한 초과 | **잔여** — a237 E5 와 같은 항목(a237 시험과 같은 종료 신호). 이 시험의 대상은 호출 수이고 EOF 판정은 `internal/push` 시험의 몫 |
+| X4 | (Low) 실시간 2초 기한 둘 + `waitFor` 1 ms 폴링 — CPU 기아에서 맞는 생산이 실패할 수 있음 | **잔여** — A6 과 같음. 실측: loadavg 28~41 에서 `-count=200` 200/0 · `-race -count=50` 50/0 |
+| X5 | (Low) 실패 경로(69 · 74 행 · `waitFor`)가 고루틴 join 을 건너뜀 — 영구 누수는 없음(defer 취소 · 서버 닫힘 · 버퍼 채널) | 기록만 — a237 과 같은 모양 |
+| — | 질문 3(읽는 순간의 값이 최종인가): 「지금 생산에서는 예」 — `Listen` 반환 → `Run` 이 작업자 전부를 기다림 → 호출은 동기 | 지적 없음(구현 선택 1~3 과 같은 논증) |
+| — | 질문 5: 자기 가짜를 단언하는 곳 없음. 전제 단언의 문구 「each frame once」 는 합계로는 프레임 신원을 못 보이므로 과장 | 기록만 — 문구만의 문제(판정 불변), 시험을 다시 고쳐 재검증하지 않음 |
+
+- 병합을 막는 것 0. 지적 5 전부 잔여 · 기록. 시험 · 생산 코드 변경 0(하네스에 g9 한 줄 추가만).
+- 사람에게 올린 것: 없음(X1 은 생산이 토픽을 쓰게 되는 날의 조건으로 남김).
