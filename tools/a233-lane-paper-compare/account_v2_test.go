@@ -235,7 +235,7 @@ func TestV2AveragingLowersStepsNotStop(t *testing.T) {
 	acc.Orders = []Order{{Market: MarketKR, Symbol: "S", Sector: "C26", Side: SideBuy, Kind: OrderLimit, Qty: "100", Limit: "900", AveragingTranche: 1, SignalDate: b.days[0]}}
 	_, log := b.run()
 	ts := log.Trades[AccountB]
-	if got := kinds(ts); strings.Join(got, ",") != "10:00 limit 100@900,10:01 take_profit 29@1000,10:02 stop 171@850" {
+	if got := kinds(ts); strings.Join(got, ",") != "10:00 limit 100@900,10:01 take_profit 28@1000,10:02 stop 172@850" {
 		t.Fatalf("trades = %v, want averaging @900, step 1 @1000 (avg 950 + 50), stop @850", got)
 	}
 	if ts[1].Reason != "step_1:"+TradeReasonAvgLowered || ts[1].Level != "1000" || ts[2].Level != "850" {
@@ -370,10 +370,12 @@ func withNextDayBar(t *testing.T, sc *scenario, sym string, days []string, specs
 	sc.daily[sym] = dailyFor(t, sc.m, days, append(specs, dspec{"1050", "90000", "10", "1050", "1000"}))
 }
 
-// TestV2EntryATRIsSignalDay 는 진입 ATR 이 진입 주문을 만든 신호일 D 의 ATR14(D 종가까지)이고, 체결일(D+1) 봉이 입력에 있어도 들어가지 않으며,
+// TestV2EntryATRIsSignalDay 는 진입 ATR 이 진입 주문을 만든 신호일 D 의 ATR_eff = max(ATR14, 0.0266667 × D 종가)(D 종가까지, D10 83)이고, 체결일(D+1) 봉이 입력에 있어도 들어가지 않으며,
 // 체결 때 다시 계산하지 않고 주문 값 그대로 포지션에 옮겨짐을 레인 A · B 각각 고정함(D10 81 ①).
 func TestV2EntryATRIsSignalDay(t *testing.T) {
-	// 레인 A: laneAPullback(260) 의 마지막 15봉 TR = 10 × 13 + 32(D: 고가 1272 · 저가 1240 · 전일 종가 1258) → ATR = 162/14 = 81/7.
+	// 레인 A: laneAPullback(260) 의 마지막 15봉 TR = 10 × 13 + 32(D: 고가 1272 · 저가 1240 · 전일 종가 1258) → ATR14 = 162/14 = 81/7.
+	// V3(D10 83): 81/7 ≈ 11.57 은 하한 0.0266667 × D 종가 1,270 = 33.866709 아래라 주문 ATR = 33.866709 — 체결일 봉(종가 1,050 · TR 89,990)을
+	// 썼다면 28.0000… 이나 큰 ATR 이 되므로 「신호일 D」 고정은 그대로 갈림.
 	daysA := tradingDays(t, "2025-01-01", 262)
 	scA := scenario{m: MarketKR, days: daysA, index: dailyFor(t, MarketKR, daysA[:260], risingIndex(260)), daily: map[string][]DailyBar{}}
 	withNextDayBar(t, &scA, "P", daysA[:261], laneAPullback(260))
@@ -382,8 +384,8 @@ func TestV2EntryATRIsSignalDay(t *testing.T) {
 	if err := a.laneASignals(cA, evalLaneA(cA), &DayLog{Trades: map[string][]Trade{}}); err != nil {
 		t.Fatal(err)
 	}
-	if len(a.Orders) != 1 || !a.Orders[0].New || a.Orders[0].ATR != "81/7" {
-		t.Fatalf("lane A orders = %+v, want one new order with ATR 81/7", a.Orders)
+	if len(a.Orders) != 1 || !a.Orders[0].New || a.Orders[0].ATR != "33866709/1000000" {
+		t.Fatalf("lane A orders = %+v, want one new order with ATR 33.866709 (floor of D close 1270)", a.Orders)
 	}
 	// 레인 B: laneBBase 의 TR = max(70, 10, 60) = 70 → ATR 70.
 	daysB := tradingDays(t, "2025-01-01", 302)
@@ -410,8 +412,8 @@ func TestV2EntryATRIsSignalDay(t *testing.T) {
 	}
 }
 
-// TestV2EntryATRMissingNoOrder 는 신호일 ATR14 가 결측이거나 종가 기준 손절선이 0 이하면 레인 A · B 모두 신규 진입 주문을 만들지 않고
-// not_held 사건(atr_unavailable · stop_not_positive)을 남김을 고정함(D10 79 2번 — 0 으로 대체 금지). 판정(eval) 뒤 창 안 봉 하나를 바꿔 만듦
+// TestV2EntryATRMissingNoOrder 는 신호일 ATR14 가 결측이거나 손절폭이 너무 넓으면(V3 상한) 레인 A · B 모두 신규 진입 주문을 만들지 않고
+// not_held 사건(atr_unavailable · stop_too_wide)을 남김을 고정함(D10 79 2번 — 0 으로 대체 금지 · D10 83 25% 상한). 판정(eval) 뒤 창 안 봉 하나를 바꿔 만듦
 // (일봉 해석은 고가가 빠진 봉을 거절하므로 V1 과 같은 방식).
 func TestV2EntryATRMissingNoOrder(t *testing.T) {
 	daysA := tradingDays(t, "2025-01-01", 262)
@@ -424,8 +426,10 @@ func TestV2EntryATRMissingNoOrder(t *testing.T) {
 		reason string
 	}{
 		{"missing high", func(s []dayBar) { s[len(s)-3].high = nil }, ReasonATRUnavailable},
-		{"stop not positive", func(s []dayBar) { s[len(s)-3].high = ratio("100000000") }, ReasonStopNotPositive},
-		// 창 15봉이 전부 같은 값이면 TR 0 → ATR 0: 손절선 = 진입가라 주문을 내면 CheckRecords(양수 ATR)가 단계를 멈춤 → 결측과 같게 주문 없음.
+		// V3(D10 83): 고가 1억 봉은 ATR 이 D 종가의 25% / 3 을 넘어 손절선 0 이하보다 앞의 상한(stop_too_wide)에서 걸림. 상한 뒤 손절선 0 이하
+		// 갈래는 TestV3EffATR 「stop rounds to zero」(1원 단위 아래 종가) · 체결 단계는 TestV2FillStopNotPositiveSkipsOrderOnly 가 지킴.
+		{"stop too wide", func(s []dayBar) { s[len(s)-3].high = ratio("100000000") }, ReasonStopTooWide},
+		// 창 15봉이 전부 같은 값이면 TR 0 → ATR 0: 하한으로 채우지 않고 결측과 같게 주문 없음(v9 entry_allowed `if atr`, D10 83 「결측 처리는 그대로」).
 		{"zero ATR flat window", func(s []dayBar) {
 			for i := len(s) - 15; i < len(s); i++ {
 				s[i].high, s[i].low, s[i].close = s[len(s)-1].close, s[len(s)-1].close, s[len(s)-1].close
@@ -599,7 +603,7 @@ func TestV2StopReadsStoredValue(t *testing.T) {
 }
 
 // TestV2OrderHigh52HalfEven 은 신규 주문의 52주 고가를 가격 단위 half-even 으로 맞춤을 고정함(D10 81 — 옛 올림이면 1281 이라 목표가 min 이 한 단위 오름).
-// 52주 고가 1280.4(20번째 봉 — 252일 창 안 · ATR 15봉 창 밖이라 81/7 그대로) → 1280.
+// 52주 고가 1280.4(20번째 봉 — 252일 창 안 · ATR 15봉 창 밖이라 ATR14 81/7 그대로 — V3 하한으로 주문 ATR 은 0.0266667 × 1,270) → 1280.
 func TestV2OrderHigh52HalfEven(t *testing.T) {
 	days := tradingDays(t, "2025-01-01", 260)
 	specs := laneAPullback(260)
@@ -610,8 +614,8 @@ func TestV2OrderHigh52HalfEven(t *testing.T) {
 	if err := a.laneASignals(c, evalLaneA(c), &DayLog{Trades: map[string][]Trade{}}); err != nil {
 		t.Fatal(err)
 	}
-	if len(a.Orders) != 1 || a.Orders[0].High52 != "1280" || a.Orders[0].ATR != "81/7" {
-		t.Fatalf("orders = %+v, want one new order with high52 1280 (1280.4 half-even) and ATR 81/7", a.Orders)
+	if len(a.Orders) != 1 || a.Orders[0].High52 != "1280" || a.Orders[0].ATR != "33866709/1000000" {
+		t.Fatalf("orders = %+v, want one new order with high52 1280 (1280.4 half-even) and ATR 33.866709 (floor)", a.Orders)
 	}
 }
 

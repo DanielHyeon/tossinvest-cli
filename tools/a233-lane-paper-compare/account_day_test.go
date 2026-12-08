@@ -230,7 +230,7 @@ func TestEntryHeldNoCarry(t *testing.T) {
 func TestEntryDayExitAfterEntryLabel(t *testing.T) {
 	w := krWorld(t, dspec{"1050", "1060", "990", "1050", "1000"})
 	d := w.sc.days
-	// 진입(09:35, 1270) 전 09:20 저가 1000 은 손절가 1118 아래지만 무시. 10:00 고가 1280 → 목표가 1272 절반, 10:30 시가 1110 → 손절 1110.
+	// 진입(09:35, 1270) 전 09:20 저가 1000 은 손절가 1118 아래지만 무시. 10:00 고가 1280 → 목표가 1272 절반(629 ÷ 2 내림 314 — V3 D10 82 G3), 10:30 시가 1110 → 손절 1110.
 	w.byDay[d[300]]["P"] = map[string]Bar{
 		"09:20": {Open: "1270", High: "1270", Low: "1000", Close: "1270", Volume: "100"},
 		"10:00": {Open: "1270", High: "1280", Low: "1270", Close: "1275", Volume: "100"},
@@ -238,7 +238,7 @@ func TestEntryDayExitAfterEntryLabel(t *testing.T) {
 	}
 	l, logs := w.run(t, 299, 300, false)
 	got := soldOf(tradesOf(logs, AccountA))
-	want := []sold{{TradeEntry, "09:35", "1270", "629"}, {TradeTakeProfit, "10:00", "1272", "315"}, {TradeStop, "10:30", "1110", "314"}}
+	want := []sold{{TradeEntry, "09:35", "1270", "629"}, {TradeTakeProfit, "10:00", "1272", "314"}, {TradeStop, "10:30", "1110", "315"}}
 	if !eqSold(got, want) {
 		t.Errorf("A trades = %+v, want %+v", got, want)
 	}
@@ -485,7 +485,7 @@ func TestRegimeWorsening(t *testing.T) {
 func TestBAndNoAvgByteIdentical(t *testing.T) {
 	l, logs := krWorld(t, dspec{"1050", "1060", "990", "1050", "1000"}).run(t, 299, 301, false)
 	b, n := tradesOf(logs, AccountB), tradesOf(logs, AccountBNoAvg)
-	want := []sold{{TradeLimit, "10:00", "1029", "291"}, {TradeTakeProfit, "11:00", "1099", "42"}}
+	want := []sold{{TradeLimit, "10:00", "1029", "291"}, {TradeTakeProfit, "11:00", "1099", "41"}} // ladder_base 291 ÷ 7 = 41.57 → 41(누적분, V3 D10 82 G4 · D10 83)
 	if !eqSold(soldOf(b), want) {
 		t.Errorf("B trades = %+v, want %+v", soldOf(b), want)
 	}
@@ -499,14 +499,14 @@ func TestBAndNoAvgByteIdentical(t *testing.T) {
 	}
 
 	// 체결일 종가 900 ≤ 발동가 913(krAvgDay300) → B 만 물타기 9주(291 × 0.03 올림) 지정가 891, 둘째 날 10:30 저가 885 에 체결.
-	// 한 타임라인이라 물타기 뒤 B 는 새 평단 1024.8600 + 진입 ATR 70 = 1094.86 → 1095 단계를 11:00 에 닿고(300주 ÷ 7 올림 43주, 사유에 평단 하향 표지),
+	// 한 타임라인이라 물타기 뒤 B 는 새 평단 1024.8600 + 진입 ATR 70 = 1094.86 → 1095 단계를 11:00 에 닿고(사다리 시작이 물타기 뒤라 ladder_base 300주 ÷ 7 = 42.86 → 42주 · 누적 6/7 남음 — V3 D10 82 G4 · D10 83, 사유에 평단 하향 표지),
 	// B-noavg 는 옛 평단 1029 + 70 = 1099 단계를 11:00 에 닿음(사람 결정 2026-12-07 셋째: 물타기 뒤 판정은 새 평단 · V2 D10 78: 단계 폭은 진입 ATR).
 	_, logs = krWorld(t, krAvgDay300).run(t, 299, 301, false)
 	b, n = tradesOf(logs, AccountB), tradesOf(logs, AccountBNoAvg)
 	if len(b) != 3 || b[1].AveragingTranche != 1 || b[1].Qty != "9" || b[1].Price != "891" || b[1].Leg != 0 {
 		t.Errorf("B trades with averaging = %+v", b)
 	}
-	if !eqSold(soldOf(b[2:]), []sold{{TradeTakeProfit, "11:00", "1095", "43"}}) {
+	if !eqSold(soldOf(b[2:]), []sold{{TradeTakeProfit, "11:00", "1095", "42"}}) {
 		t.Errorf("B after averaging = %+v, want the 11:00 step 1 at the new average", soldOf(b[2:]))
 	}
 	if b[2].Reason != "step_1:"+TradeReasonAvgLowered {

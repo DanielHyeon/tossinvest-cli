@@ -1,0 +1,108 @@
+# a233 V3 — v9 부록 C(`test_rules.py` 69건) ↔ Go 시험 대조표 [a233 3.25]
+# 원본: v9 문서 부록 C(사용자 업로드, 읽기 전용, 851행부터) — 순번 Cnn 은 `case(...)` 등장 순서(1 부터). v7(53건) 대조표를 D10 83 으로 갈음함.
+# 측정 시점: 브랜치 feat/a233-v3-half-floor-ladder-accum, 기준 305210c01 + V3 작업 트리(이 파일과 같은 커밋).
+# 모집단: 부록 C 의 case 69건 전부. 분류: (a) Go 시험 이름 · (b) 다른 로트가 소유 · (c) not-applicable 사유 · 불일치(Go 시험은 있으나 부록과 값 · 행동이 다름).
+# Go 시험은 전부 `rtk proxy go test -count=1 -v ./tools/a233-lane-paper-compare/` 로 통과 확인(analysis/tdd/v3-green.txt).
+# 「표 행」 = t.Run 이 아닌 표 기반 시험의 행 이름(go test -v 에 따로 안 찍힘). 종목명 · 종목코드는 시험에 넣지 않음(숫자만).
+
+C01 ATR14 평탄 구간 → 3                     (a) TestV3AppendixC/C01_ATR14_flat_3
+C02 ATR14 표본 부족 → 결측                  (a) TestV3AppendixC/C02_ATR14_5_bars_missing
+C03 국면 위/위 → 공격 90%                   (a) TestRegimeRules 표 행 「offense rising」 + RegimeCap 단언(regime_test.go)
+C04 국면 위/아래 → 중립 70%                 (a) TestRegimeRules 표 행 「neutral」 + RegimeCap 단언
+C05 국면 아래/위 → 중립 70%                 (a) TestRegimeRules 표 행 「below 20 above 200」 + RegimeCap 단언
+C06 국면 아래/아래 → 방어 50%               (a) TestRegimeRules 표 행 「defense falling」 · 「flat equals ma」 + RegimeCap 단언
+C07 3 ATR 손절 130,757                      (a) TestV3AppendixC/C07_stop_130757
+C08 1.5 ATR 물타기 1차 142,896              (a) TestV3AppendixC/C08_averaging_trigger_142896
+C09 상한 초과 정정 매도 발생                (b) V4(상한 정정 reduceTo — V3 범위 밖, 브리프 「reduceTo 는 V4」)
+C10 정정 수량이 초과분 이상                 (b) V4(같은 이유)
+C11 종가 130,700 → 3 ATR 손절               (a) TestV3AppendixC/C11_130700_stops(a233 은 분봉 저가로 재고 손절선 130,757 에 체결)
+C12 종가 142,000 → 물타기 1주               (a) TestV3AppendixC/C12_142000_averages_1_share
+C13 물타기 3차 소진 뒤 추가 없음            (a) TestV3AppendixC/C13_exhausted_after_the_third(averaging_exhausted 사건)
+C14 ATR≈0 이면 발동가 ≥ 직전 체결가 → 발동 없음 (a) TestV3AppendixC/C14_ATR_near_0_no_trigger — 결과(물타기 없음)는 같으나 길이 다름: v9 는 0.1% 가드가
+                                            판정을 건너뛰고(아래 불일치 (b)), a233 은 하한으로 ATR_eff = 4,133.33 → 발동가 148,836 < 종가 155,000 이라 발동하지 않음(사건 없음).
+                                            a233 의 「발동가 ≥ 직전 매수가」 가드 자체는 TestV3AveragingTrigger 의 가격 10 행(하한 뒤에도 1.5 × ATR_eff 가 맞춤으로 0)이 고정.
+C15 직전 체결가 150,000 / 종가 141,000 미발동 (a) TestV3AppendixC/C15_last_fill_150000_close_141000_no_trigger
+C16 3차 발동가 130,756 · 손절선 130,757 겹치면 손절 먼저 (a) TestV2HumanStopFour/1_constant_ATR_sells_at_the_third_tranche_price
+C17 ATR 축소(6,474)면 3차 발동              (a) TestV2HumanStopFour/2_ATR_6474_triggers_the_third_tranche(하한 0.0266667 × 133,100 ≈ 3,549 < 6,474 — 하한 안 걸림)
+C18 ATR 축소해도 손절선 불변(130,760 매도 아님) (a) TestV2HumanStopFour/3_stop_line_ignores_the_later_ATR
+C19 진입 ATR 6,474 였다면 같은 가격에 매도  (a) TestV2HumanStopFour/4_entry_ATR_6474_sells_at_135614
+C20 논리 손절이 가격보다 먼저               (a) TestV3AppendixC/C20_logic_stop_before_price
+C21 40% 넘으면 물타기 차단                  (a) TestV3AppendixC/C21_over_40_percent_blocks(부록은 신호 단계 수량 0, a233 은 체결 단계 held averaging_stock_cap)
+C22 상한 여유 있으면 1주                    (a) TestV3AppendixC/C22_room_buys_1
+C23 5주 → 1/7 미만이라 매도 없음 (0, 5)     (a) TestV3AppendixC/C23_5_shares_no_sale_at_step_1(튜플 둘째 값 5 는 「남은 수량」, a233 은 누적 5/7 을 기록 — 매도 없음은 같음)
+C24 7주 → 1주 (1, 0)                        (a) TestV3AppendixC/C24_7_shares_sell_1_at_step_1
+C25 목표 236,572 위 → 2주 익절              (a) TestV3AppendixC/C25_target_236572_sells_2_of_5 + TestV3TargetHalfOrFull(KR 5 → 2)
+C26 197,600 → 손절                          (a) TestV3AppendixC/C26_197600_stops
+C27 entry_atr 결측 → skip                   불일치 — TestV3AppendixC/C27_lane_B_entry_atr_missing_is_refused: 부록은 그 포지션을 판정하지 않고 넘김, a233 은 원장을
+                                            CheckRecords 에서 거절(D10 81 (나) — 손절 없는 포지션을 조용히 두지 않음)
+C28 A 레인도 entry_atr 결측이면 skip        불일치 — TestV3AppendixC/C28_lane_A_entry_atr_missing_is_refused(C27 과 같은 이유)
+C29 US 목표는 52주 고가 442.10 → 매도       (a) TestV3AppendixC/C29-C30_US_target_442.10_sells_0.05_of_0.11
+C30 소수 주 절반은 0.01주 내림 0.11 → 0.05  (a) TestV3AppendixC/C29-C30_US_target_442.10_sells_0.05_of_0.11 + TestV3HalfQty(0.11 → 0.05) · TestV3TargetHalfOrFull(US 0.1100)
+C31 US 442.09 면 아직 아님                  (a) TestV3AppendixC/C31_US_442.09_holds
+C32 1주 목표 도달 → 전량 익절               (a) TestV3AppendixC/C32-C33_one_share_sells_all(US 1.0000 → 1.0000) + TestV3TargetHalfOrFull(KR 1 · US 1.0000) ·
+                                            TestV3FillPhaseOneShareTargetSellsAll(체결 단계 전 경로)
+C33 1주 전량 익절 사유에 그 이유            (a) TestV3AppendixC/C32-C33_one_share_sells_all(사유 코드 target_full:half_unavailable). 부록은 사유 문장에 「전량」 —
+                                            a233 은 사유 코드만 있고 리포트 문장은 없음(report.go 는 V3 가 고치지 않는 파일 — 남은 위험으로 보고)
+C34 5주 목표 도달 → 2주(내림)               (a) TestV3AppendixC/C34_five_shares_sell_2_at_the_2_ATR_target(진입 ATR 7,785.71 → 목표 236,571 · 2주)
+C35 52주 고가가 진입가 아래면 2 ATR → 110   (a) TestV2ReplyVectors 표 행 「52w high below entry」
+C36 52주 고가가 2 ATR 보다 멀면 2 ATR → 110 (a) TestV2ReplyVectors 표 행 「52w high far above」
+C37 1단계 163,129 에서 4주는 못 팖          (a) TestV3AppendixC/C37_4_shares_hold_at_step_1
+C38 7주면 1단계에서 1주                     (a) TestV3AppendixC/C38_7_shares_sell_1_at_step_1
+C39 물타기로 평단 152,608 이면 단계도 내려감 (a) TestV3AppendixC/C39_lowered_average_lowers_the_step
+C40 한정감사의견(이중 부정) → 발동          (b) S5 · S6(감사의견 판정 — a233 에서 비적정 의견은 매수 차단만, D10 82 (가))
+C41 적정의견은 발동 안 함                   (b) S5 · S6
+C42 「한정 의견이 아님」은 발동 안 함        (b) S5 · S6
+C43 연결 적정 · 별도 한정 → 발동            (b) S5 · S6
+C44 근거(ref) 없는 공시는 발동 안 함        (c) 지정(관리종목) 공시는 a233 판정식 밖 — 논리 손절 입력은 사람 판정 문자열(LogicStop), 공시 자동 판정은 별도 change · S7 표본에서 다룸
+C45 관리종목 지정 → 발동                    (c) C44 와 같은 이유
+C46 전환사채 50% → 발동                     (b) W3b(전환사채 비율 판정)
+C47 전환사채 20% → 미발동                   (b) W3b
+C48 적자 전환 → 발동                        (b) W3b(적자 전환 판정)
+C49 계속 흑자면 미발동                      (b) W3b
+C50 공시가 state 에 실려 오면 가격보다 먼저 매도 (c) 사건 종류가 지정(관리종목) — C44 와 같은 이유. 「논리 손절이 가격 조건보다 먼저」 자체는 C20 이 덮음
+C51 1단계 4주 → 매도 없이 누적 0.5714       (a) TestV3AppendixC/C51-C55_and_C60_accumulate_4_shares(4/7, FloatString(4) = 0.5714) + TestV3LadderAccumulates/4_shares_accumulate_then_sell_1_keeping_1/7
+C52 1단계 기록                              (a) TestV3AppendixC/C51-C55_and_C60_accumulate_4_shares(SellSteps = 1 — v9 step_recorded 를 SellSteps 로 씀)
+C53 같은 단계 재판정해도 두 번 누적 안 함   (a) TestV3AppendixC/C51-C55_and_C60_accumulate_4_shares(재판정 뒤 4/7 그대로)
+C54 2단계로 넘어가면 1주 매도               (a) TestV3AppendixC/C51-C55_and_C60_accumulate_4_shares(1 @171,222)
+C55 매도 뒤 누적분 0.5714 → 0.1428          불일치 — TestV3AppendixC/C51-C55_and_C60_accumulate_4_shares: a233 은 정확 분수 1/7(넷째 자리 반올림 0.1429). 부록 0.1428 은
+                                            넷째 자리로 자른 0.5714 를 두 번 더한 1.1428 − 1 의 산물(아래 불일치 (c) 와 같은 뿌리)
+C56 7주면 2단계에서 2주                     (a) TestV3AppendixC/C56_7_shares_two_steps_sell_2(부록은 한 주문 2주, a233 은 단계 가격마다 1주씩 두 체결 — 합 2주)
+C57 8단계 가격이어도 7단계에서 멈춤         (a) TestV3AppendixC/C57_step_8.5_after_step_7_sells_nothing(매도 없음 + 「사다리 소진」 사건 ladder_exhausted 한 번)
+                                            + TestV3LadderAccumulates/after_step_7_a_higher_price_sells_nothing_and_records_exhaustion_once · /step_7_price_is_not_exhaustion
+C58 7단계 첫 도달이면 7주 매도              (a) TestV3AppendixC/C58_first_reach_at_step_8.5_sells_7_up_to_step_7(부록은 한 주문 7주, a233 은 1 ~ 7 단계 가격에 1주씩 7 체결 — 합 7주)
+C59 7주 → 1단계 매도 뒤 보유 6 · 2단계 → 분모 7 · 1주 (a) TestV3AppendixC/C59_base_7_holding_6_sells_1_at_step_2 + TestV3LadderAccumulates/base_fixed:_base_7_holding_6_after_step_1_sells_1_at_step_2
+C60 ladder_base 없으면 현재 보유를 분모로 · 돌려줌 (a) TestV3AppendixC/C51-C55_and_C60_accumulate_4_shares(LadderBase = "4" 저장)
+C61 손절 신호 종목이 먼저 팔린다(상한 정정) (b) V4(상한 정정 순서)
+C62 신호 종목이 없으면 큰 종목부터          (b) V4
+C63 ATR 하한 — 100 → 2,666.67               (a) TestV3EffATR(effATR(100, 100000) = 2666.67 정확 · 표 행 「ATR 100 is floored」)
+C64 ATR 이 하한보다 크면 그대로 3,000       (a) TestV3EffATR(effATR(3000, 100000) = 3000 · 표 행 「ATR 3000 kept」)
+C65 3 ATR ≤ 25% 면 진입 허용(ATR 6,000)     (a) TestV3EffATR 표 행 「ATR 6000 allowed (18%)」 · 경계 「25% exactly allowed」
+C66 3 ATR > 25% 면 진입 금지(ATR 10,000)    (a) TestV3EffATR 표 행 「ATR 10000 refused (30%)」 · 「just over 25% refused」(사유 stop_too_wide) + TestV2EntryATRMissingNoOrder 표 행 「stop too wide」
+C67 ATR 결측이면 진입 금지                  (a) TestV3EffATR 표 행 「missing」 · 「ATR 0 stays missing」(사유 atr_unavailable) + TestV2EntryATRMissingNoOrder
+C68 하한이 걸린 종목의 3 ATR 손절폭은 8%    (a) TestV3EffATR(3 × ATR_eff / 가격 = 0.0800)
+C69 하한은 2.667% — 3배가 8%                (a) TestV3EffATR(ATR_eff / 가격 = 0.0267)
+
+합계: (a) 51 · (b) 12 · (c) 3 · 불일치 3, 합 69
+# (a) = C01–C08 · C11–C26 · C29–C39 · C51–C54 · C56–C60 · C63–C69. (b) = V4: C09 · C10 · C61 · C62 / S5 · S6: C40–C43 / W3b: C46–C49.
+# (c) = C44 · C45 · C50. 불일치 = C27 · C28 · C55.
+
+# 참조 구현(부록 B · rules.json) ↔ 사람 회신(D10 83) 불일치 — 맞추지 않고 적음(Manager 지시). a233 은 회신을 따름.
+# (a) 물타기 발동가: 부록 B 는 `trig = base − 1.5 × atr` 를 `atr = eff_atr(...)` 보다 먼저 계산함 — 하한이 발동가에 실제로 안 걸림.
+#     a233 은 발동가에도 ATR_eff 를 씀(laneb.go — 회신 「진입 ATR 과 물타기 발동가 양쪽」). 시험: TestV3AveragingTrigger(하한이 간격을 넓힘 1,051 · 경계 1,092).
+# (b) 0.1% 가드: 부록 B 는 `atr ≤ 0.001 × last` 면 물타기 판정을 건너뜀(하한 도입 뒤에도 남음). a233 은 이 가드가 없음 — ATR 0 · 과소도 하한으로 채워 판정하고,
+#     하한 뒤에도 발동가 ≥ 직전 매수가인 아주 싼 종목만 trigger_not_below_last_buy 로 막음(D10 82 (아) G7). C14 의 결과는 같음.
+# (c) 누적분 반올림: 부록 B 는 `round(accum, 4)` 로 넷째 자리에서 끊어 저장함 — 4주 사다리는 7단계에서 누적 0.9998 로 1 에 못 닿아
+#     넷째 주를 못 팖. a233 은 정확 분수(big.Rat RatString)라 7단계에서 넷째 주까지 팖. 시험: TestV3LadderAccumulates/4_shares_over_7_steps_sell_at_2_4_6_7_and_close.
+# (d) rules.json `laneA.target_partial_if_below_one_unit` 값이 아직 "no_order_report_reason"(v9 363행) — 본문 표(79행)와 회신은 「전량 매도」.
+#     a233 은 전량(halfQty 가 0 이면 보유 전량 · 사유 target_full:half_unavailable). rules.json 이전은 후속 로트 R1.
+
+# 그 밖의 차이(보고용, 부록 C 밖):
+# - 분할 매도 체결: 부록 B 는 한 판정에 한 주문(누적 정수 몫), a233 은 닿은 단계마다 그 단계 지정가에 따로 체결(C56 · C58).
+# - 분할 매도 수량 단위: 부록 B 는 `int(accum)`(정수 주), a233 은 시장 수량 단위(KR 1주 · US 0.0001주)로 내림 — US 소수 주 사다리는 0.0001주씩 팖
+#   (TestV3LadderAccumulates/US_sells_the_floored_fraction_at_unit_0.0001).
+# - 사다리 소진: 부록 B 는 hold 만, a233 은 「사다리 소진」 사건(ladder_exhausted)을 포지션마다 한 번 남김(LadderExhausted 표시 — 원장 필드 하나 더).
+# 한계(D10 83 지시로 적음): 사다리 시작 뒤 물타기로 보유가 늘어도 ladder_base 는 바뀌지 않음 — 늘어난 몫은 7단계 뒤에도 남고(사다리 소진),
+#   손절 · 레인 B 청산 규칙으로만 나감. 시험: TestV3LadderAccumulates/averaging_after_the_ladder_start_keeps_the_base_(limit,_v9_as_is) ·
+#   /step_7_sale_and_exhaustion_in_the_same_bar. 같은 한계가 레그 2 · 3 매수(주 단위, 종가 ≥ 직전 레그가 — 오른 뒤에 삼)에도 걸림: 1단계 뒤 레그를 사면
+#   그 몫은 사다리로 팔리지 않음(gstack 리뷰 adversarial #1 — 지시는 물타기만 말함, 레그에 시작값을 올릴지는 사람 결정으로 남김. a233 은 v9 그대로 불변).
+# 원장 이전 없음: V3 전 원장(sell_steps > 0 · ladder_base 없음)은 CheckRecords 가 「inconsistent ladder fields」로 거절(fail-closed) — 조용히 덜 팔지 않게 함.

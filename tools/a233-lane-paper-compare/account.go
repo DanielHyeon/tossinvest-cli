@@ -41,11 +41,24 @@ const (
 	// TradeReasonAvgLowered 는 물타기가 체결된 포지션(averaging_tranches ≥ 1)의 분할 매도 사유 꼬리임("step_3:avg_lowered" —
 	// 사람 결정 D10 79 (다), 리포트 문구 「평단 변동으로 단계 하향」).
 	TradeReasonAvgLowered = "avg_lowered"
+	// TradeReasonHalfUnavailable 은 절반 매도(레인 A 목표 1/2 · 60일선 이탈 절반)의 내림 수량이 0 이라 보유 전량을 판 체결 · 주문의 사유 꼬리임
+	// ("target_full:half_unavailable" · "ma60_break_volume:half_unavailable" — 사람 결정 D10 83 「1주 포지션, 절반 불가로 전량 익절」, 「매도 없음」 폐기).
+	TradeReasonHalfUnavailable = "half_unavailable"
 
-	// 진입 주문을 만들지 않은 사유(not_held 사건, D10 78 · 79): 신호일 ATR14 결측(리포트 문구 「ATR 결측 — 손절선 미정」),
-	// 또는 종가 기준 손절선(종가 − 3 × ATR)이 0 이하. ATR 결측 코드는 물타기 금지 사건(V1)과 같은 값.
+	// 진입 주문을 만들지 않은 사유(not_held 사건, D10 78 · 79 · 83): 신호일 ATR14 결측(리포트 문구 「ATR 결측 — 손절선 미정」),
+	// 3 × ATR_eff 가 D 종가의 25% 초과(stop_too_wide — 손절폭이 너무 넓은 초변동주), 또는 종가 기준 손절선(종가 − 3 × ATR_eff)이 0 이하.
+	// ATR 결측 코드는 물타기 금지 사건(V1)과 같은 값.
 	ReasonATRUnavailable  = "atr_unavailable"
+	ReasonStopTooWide     = "stop_too_wide"
 	ReasonStopNotPositive = "stop_not_positive"
+
+	// ReasonAvgTriggerNotBelow 는 물타기 발동가(직전 매수 체결가 − 1.5 × ATR_eff, 맞춤 뒤)가 직전 매수 체결가보다 낮지 않아 물타기 조건을
+	// 보지 않은 사유임(averaging_blocked 사건, 계좌 B 만 — D10 82 (아) G7. ATR 하한(D10 83) 뒤에는 1.5 × 0.0266667 × 종가가 맞춤으로 0 인
+	// 아주 싼 종목에서만 닿음).
+	ReasonAvgTriggerNotBelow = "trigger_not_below_last_buy"
+	// ReasonLadderExhausted 는 7단계를 마친 레인 B 포지션이 8단계 이상 가격에 닿아 더 팔지 않은 사유임(held 사건, 포지션마다 한 번 —
+	// 사람 결정 D10 83 「사다리 소진(7단계 종료) 한 줄만 남긴다」).
+	ReasonLadderExhausted = "ladder_exhausted"
 )
 
 // 공통 규칙 상수(v4 §1, design D7). 사람이 바꿀 수 있게 한곳에 모음.
@@ -107,7 +120,7 @@ type Position struct {
 	EntryDate string `json:"entry_date"`
 	// 포지션을 열 때 한 번 정하고 그 뒤 어떤 매수 · 날짜로도 바꾸지 않는 값(사람 결정 D10 78 · 79).
 	EntryPrice string `json:"entry_price"` // 첫 진입 체결가
-	EntryATR   string `json:"entry_atr"`   // 진입 주문을 만든 신호일 D 의 ATR14 — big.Rat 분수 표기(예: "54500/7"), 10진 반올림이 손절 · 단계 맞춤을 흔들지 않게 정확히 둠
+	EntryATR   string `json:"entry_atr"`   // 진입 주문을 만든 신호일 D 의 ATR_eff(= max(ATR14, 0.0266667 × D 종가), D10 83) — big.Rat 분수 표기(예: "54500/7"), 10진 반올림이 손절 · 단계 맞춤을 흔들지 않게 정확히 둠
 	StopPrice  string `json:"stop_price"`  // 손절선 = 첫 진입 체결가 − 3 × 진입 ATR(가격 단위 half-even) — 평단 · 당일 ATR 과 무관
 	// 레인 A
 	Target    string `json:"target,omitempty"`     // 목표가 = min(52주 고가, 첫 매입가 + 2 × 진입 ATR)(52주 고가 ≤ 첫 매입가면 2 ATR 쪽)
@@ -119,7 +132,16 @@ type Position struct {
 	LastLegPrice string `json:"last_leg_price,omitempty"`
 	LastLegDate  string `json:"last_leg_date,omitempty"`
 	Tranches     int    `json:"averaging_tranches,omitempty"`
-	SellSteps    int    `json:"sell_steps,omitempty"` // 「현재 평단 + k × 진입 ATR」 7 단계 분할 매도 중 마친 단계 수
+	SellSteps    int    `json:"sell_steps,omitempty"` // 「현재 평단 + k × 진입 ATR」 분할 매도에서 마친(판정한) 마지막 단계 번호 0..7(v9 step_recorded)
+	// StepAccumQty 는 분할 매도 누적분(단계마다 LadderBase ÷ 7 을 더하고 판 만큼 뺀 나머지 — 늘 수량 단위 미만)임, big.Rat 분수 표기, 빈 값 = 0.
+	// 원장에 두는 까닭: 재기동에서 사라지면 7주 미만 포지션이 영영 못 팖(사람 결정 D10 82 G4 「포지션에 저장」).
+	StepAccumQty string `json:"step_accum_qty,omitempty"`
+	// LadderBase 는 사다리 시작 보유 수량(첫 단계에 처음 닿은 판정의 시작 보유)임 — 그 뒤 매도 · 물타기로 보유가 바뀌어도 그대로(D10 83
+	// 「분모를 ladder_base 로 고정」 — 현재 보유로 나누면 팔수록 1/7 이 작아져 7단계를 다 써도 다 못 팖). 빈 값 = 아직 사다리 전.
+	LadderBase string `json:"ladder_base,omitempty"`
+	// LadderExhausted 는 「사다리 소진」 사유를 이미 남겼음 표시임 — 7단계 뒤 가격이 분봉마다 8단계 위에 있어도 사유를 한 번만 남기려고 둠
+	// (D10 83 「한 줄만」, 셋째 저장 필드 밖의 넷째 — 사유 기록 전용, 매도 수량에는 안 쓰임).
+	LadderExhausted bool `json:"ladder_exhausted,omitempty"`
 	// 공통
 	LastBuyPrice        string `json:"last_buy_price"`
 	LastBuyQty          string `json:"last_buy_qty"`
@@ -146,7 +168,7 @@ type Order struct {
 	Tranche          int    `json:"tranche,omitempty"`
 	Inverse          bool   `json:"inverse,omitempty"`
 	High52           string `json:"high52,omitempty"`
-	ATR              string `json:"atr,omitempty"` // 신규 포지션 주문만: 신호일 D 의 ATR14(분수 표기) — 체결 때 포지션의 진입 ATR 이 됨(D10 78 · 81)
+	ATR              string `json:"atr,omitempty"` // 신규 포지션 주문만: 신호일 D 의 ATR_eff(분수 표기, D10 83 하한) — 체결 때 포지션의 진입 ATR 이 됨(D10 78 · 81)
 	Reason           string `json:"reason,omitempty"`
 	SignalDate       string `json:"signal_date"`
 }
@@ -196,7 +218,7 @@ const (
 	EventGapNotApplied       = "gap_not_applied"      // 「판정 불가 — 갭 조건 미적용」
 	EventBuyReduced          = "buy_reduced"          // 체결 시점 현금·상한 재확인으로 수량을 줄임
 	EventAveragingExhausted  = "averaging_exhausted"  // 3차를 마친 종목에 넷째 물타기 조건
-	EventAveragingBlocked    = "averaging_blocked"    // 논리 손절 사유(또는 판정 불가) · ATR14 결측(atr_unavailable, D10 77)으로 물타기 금지
+	EventAveragingBlocked    = "averaging_blocked"    // 논리 손절 사유(또는 판정 불가) · ATR14 결측(atr_unavailable, D10 77) · 발동가 ≥ 직전 매수가(trigger_not_below_last_buy, D10 82)로 물타기 금지
 	EventNotHeld             = "not_held"             // 규칙을 통과했지만 사지 않음(하루 2건·국면 악화·실적 구간 등)
 	EventSignalUnavailable   = "signal_unavailable"   // 그날 신호 계산 불가(일봉 없음 등)
 	EventDividend            = "dividend"             // 배당 현금 적립
@@ -292,6 +314,36 @@ func CheckRecords(l Ledger, log DayLog) error {
 			}
 			if _, err := parseATR("entry_atr", p.EntryATR); err != nil {
 				return fmt.Errorf("a233: account %s position %s: %w", a.ID, p.Symbol, err)
+			}
+			// 사다리 기록(D10 82 G4 · D10 83)은 레인 B 만 가짐. 누적분은 takeProfitAt 이 늘 수량 단위 미만으로 남기므로 그 밖의 값(깨진 값 ·
+			// 1 단위 이상)은 손으로 고친 원장 — 다음 단계에 보유를 한 번에 팔 수 있어 읽을 때 거절. 단계 번호는 0..7(상한 7).
+			acc, err := parseAccum(p.StepAccumQty)
+			if err != nil {
+				return fmt.Errorf("a233: account %s position %s: %w", a.ID, p.Symbol, err)
+			}
+			if acc.Cmp(qtyUnit[p.Market]) >= 0 {
+				return fmt.Errorf("a233: account %s position %s: step_accum_qty %q is not below one quantity unit", a.ID, p.Symbol, p.StepAccumQty)
+			}
+			if p.LadderBase != "" {
+				b, err := parsePrice("ladder_base", p.LadderBase)
+				if err != nil {
+					return fmt.Errorf("a233: account %s position %s: %w", a.ID, p.Symbol, err)
+				}
+				if floorTo(b, qtyUnit[p.Market]).Cmp(b) != 0 {
+					return fmt.Errorf("a233: account %s position %s: ladder_base %q is not a multiple of the quantity unit", a.ID, p.Symbol, p.LadderBase)
+				}
+			}
+			if p.SellSteps < 0 || p.SellSteps > laneBSteps {
+				return fmt.Errorf("a233: account %s position %s: sell_steps %d outside 0..%d", a.ID, p.Symbol, p.SellSteps, laneBSteps)
+			}
+			if a.ID == AccountA && (p.StepAccumQty != "" || p.LadderBase != "" || p.SellSteps != 0 || p.LadderExhausted) {
+				return fmt.Errorf("a233: account %s position %s: lane A position carries lane B ladder fields", a.ID, p.Symbol)
+			}
+			// takeProfitAt 은 단계 번호 · 사다리 시작값 · 누적분을 한 번에 씀 → 서로 어긋난 기록은 손으로 고친 원장이거나 V3 전 원장(단계 번호만 있고
+			// 시작값 없음 — 줄어든 현재 보유를 분모로 잡아 7단계에도 다 못 팖)임. 이전 경로가 없어 조용히 덜 팔지 않게 읽을 때 거절(fail-closed).
+			if (p.SellSteps > 0) != (p.LadderBase != "") || p.SellSteps == 0 && p.StepAccumQty != "" || p.LadderExhausted && p.SellSteps != laneBSteps {
+				return fmt.Errorf("a233: account %s position %s: inconsistent ladder fields (sell_steps %d, ladder_base %q, step_accum_qty %q, ladder_exhausted %v)",
+					a.ID, p.Symbol, p.SellSteps, p.LadderBase, p.StepAccumQty, p.LadderExhausted)
 			}
 			for name, v := range map[string]string{"target": p.Target, "last_leg_price": p.LastLegPrice} {
 				if v == "" {
@@ -470,7 +522,7 @@ func roundHalfEven(x, unit *big.Rat) *big.Rat {
 	return f
 }
 
-// atrFraction 은 진입 ATR 저장 표기 중 분수 꼴임(big.Rat.RatString 이 내는 「정수/정수」). 10진 표기는 plainDecimal 로 받음.
+// atrFraction 은 big.Rat.RatString 이 내는 「정수/정수」 저장 표기임 — 진입 ATR · 레인 B 분할 매도 누적분이 씀. 10진 표기는 plainDecimal 로 받음.
 var atrFraction = regexp.MustCompile(`^[0-9]+/[0-9]+$`)
 
 // parseATR 은 진입 ATR(주문 · 포지션)을 읽음: 10진수 또는 정수 분수, 양수만(0 이면 손절선 = 진입가라 진입 즉시 손절이 됨).
@@ -481,6 +533,22 @@ func parseATR(field, v string) (*big.Rat, error) {
 	r, ok := new(big.Rat).SetString(v)
 	if !ok || r.Sign() <= 0 {
 		return nil, fmt.Errorf("a233: %s must be a positive number, got %q", field, v)
+	}
+	return r, nil
+}
+
+// parseAccum 은 레인 B 분할 매도 누적분을 읽음: 빈 값 = 0, 그 밖은 0 이상 10진수 또는 정수 분수(RatString 표기 — 1/7 을 10진 반올림 없이 둠).
+func parseAccum(v string) (*big.Rat, error) {
+	if v == "" {
+		return new(big.Rat), nil
+	}
+	// 모양 검사를 먼저 함(parseATR 과 같은 순서) — 지수 표기 같은 큰 입력을 해석하기 전에 거절.
+	if !plainDecimal.MatchString(v) && !atrFraction.MatchString(v) {
+		return nil, fmt.Errorf("a233: bad step_accum_qty value %q", v)
+	}
+	r, ok := new(big.Rat).SetString(v)
+	if !ok {
+		return nil, fmt.Errorf("a233: bad step_accum_qty value %q", v)
 	}
 	return r, nil
 }
@@ -697,7 +765,7 @@ func (a *Account) buyFill(o Order, date, price, label string, qty, fee *big.Rat)
 		AvgPrice: p.AvgPrice, PositionQty: p.Qty, Invested: p.Invested}, nil
 }
 
-// openPosition 은 진입 주문 체결로 새 포지션을 엶(사람 결정 D10 78 · 79): 진입가 = 체결가, 진입 ATR = 주문에 실린 신호일 ATR14(다시 계산 안 함),
+// openPosition 은 진입 주문 체결로 새 포지션을 엶(사람 결정 D10 78 · 79): 진입가 = 체결가, 진입 ATR = 주문에 실린 신호일 ATR_eff(다시 계산 안 함),
 // 손절선 = 체결가 − 3 × 진입 ATR, 레인 A 목표가 = laneATarget. 레인 A 진입은 52주 고가 ≤ 체결가이면 그 표시를 돌려줌(진입 체결 사유).
 // 진입 ATR 이 없거나 손절선이 0 이하면 손절 없는 포지션이 되므로 만들지 않고 오류 — 신호 단계가 이미 걸렀으므로 닿으면 결함.
 func openPosition(id string, o Order, date, price string) (Position, string, error) {
@@ -752,9 +820,38 @@ func (a *Account) sellFill(m Market, symbol string, qty *big.Rat, price, kind, r
 var (
 	stopATRMult   = ratio("3") // 손절선 = 첫 진입 체결가 − 3 × 진입 ATR(A · B 같음), 포지션을 열 때 한 번 정하고 불변
 	targetATRMult = ratio("2") // 레인 A 목표가 = min(52주 고가, 첫 매입가 + 2 × 진입 ATR)
-	laneBSteps    = 7          // 레인 B 분할 매도 k 단계(1..7) = 현재 평단 + k × 진입 ATR, 단계마다 남은 수량 ÷ 남은 단계 수
+	laneBSteps    = 7          // 레인 B 분할 매도 단계 수: k = 1..7(상한 7) = 현재 평단 + k × 진입 ATR, 단계마다 ladder_base ÷ 7 누적(D10 82 G4 · D10 83)
 	maxAveraging  = 3
+	// halfFracUnit 은 소수 주 절반 매도의 내림 단위 0.01주임(v9 half_qty — 정수 주는 1주 단위). a233 US 수량 단위 qtyUnit(0.0001)과
+	// 다름: 절반 매도만 사람 규칙대로 0.01주로 내리고, 그 밖의 수량(분할 매도 · 진입)은 0.0001주 그대로.
+	halfFracUnit = ratio("0.01")
+	// ATR 하한 · 상한(사람 결정 D10 83, v9 rules.json 글자 그대로 — 본문 표의 0.0267 이 아님: 부록 C 「가격 10만 · ATR 100 → 2,666.67」 이
+	// 이 값으로만 나옴). ATR_eff = max(ATR14, 하한 × 가격) — 진입 ATR 과 물타기 발동가 양쪽. 3 × ATR_eff > 상한 × 가격이면 신규 진입 금지.
+	// 후속 로트 R1 이 rules.json 으로 옮김.
+	atrFloorRatio     = ratio("0.0266667")
+	maxStopPctOfPrice = ratio("0.25")
 )
+
+// halfQty 는 절반 매도 수량임(v9 half_qty): 보유가 정수면 ÷ 2 를 1주 단위, 정수가 아니면 0.01주 단위로 내림. 0 이면 보유 전량을 돌려주고
+// full = true — 1주처럼 절반을 만들 수 없는 크기는 전량 매도(사람 결정 D10 83 「「매도 없음」은 폐기다」). 수량 0 은 돌려주지 않음.
+func halfQty(qty *big.Rat) (*big.Rat, bool) {
+	unit := halfFracUnit
+	if qty.IsInt() {
+		unit = ratio("1")
+	}
+	if h := floorTo(quo(qty, ratio("2")), unit); h.Sign() > 0 {
+		return h, false
+	}
+	return qty, true
+}
+
+// effATR 은 ATR_eff = max(ATR14, 0.0266667 × 가격)임(사람 결정 D10 83 — 하한이 없으면 3 ATR 손절이 하루 소음에 털림).
+func effATR(atr, price *big.Rat) *big.Rat {
+	if f := mul(atrFloorRatio, price); f.Cmp(atr) > 0 {
+		return f
+	}
+	return atr
+}
 
 // stopAt 은 한 체결 분봉에서 보유 종목 하나의 손절을 잼(장중 정지 주문): 저가 ≤ 손절가면 전량을 min(손절가, 그 분봉 시가)에 팔고
 // 재진입 대기 기록을 남김. 손절가는 포지션을 열 때 저장한 손절선(첫 진입 체결가 − 3 × 진입 ATR)만 읽음 — 물타기 · 레그로 평단이 바뀌어도,
@@ -789,9 +886,11 @@ func (a *Account) stopAt(m Market, symbol string, bar minuteBar, date string) (T
 }
 
 // takeProfitAt 은 한 체결 분봉에서 보유 종목 하나의 익절을 잼: 레인 A 는 저장한 목표가 1/2(한 번만), 레인 B 는 k 단계 = 현재 평단 + k × 진입 ATR
-// (가격 단위 half-even, 사람 결정 D10 78 · 79 4번 — 물타기로 평단이 내려가면 단계도 내려감, 그 체결에는 avg_lowered 표시)
-// (한 분봉에 여러 단계가 닿으면 단계마다 그 지정가에 체결, 단계 수량 = 남은 수량 ÷ 남은 단계 수 올림 — 수량 규칙은 그대로).
-func (a *Account) takeProfitAt(m Market, symbol string, bar minuteBar) ([]Trade, error) {
+// (가격 단위 half-even, 사람 결정 D10 78 · 79 4번 — 물타기로 평단이 내려가면 단계도 내려감, 그 체결에는 avg_lowered 표시).
+// 레인 B 수량은 누적(사람 결정 D10 82 G4 · (다) · D10 83): 새 단계(1..7)에 닿을 때마다 사다리 시작 보유(ladder_base) ÷ 7 을 누적분에 더하고,
+// 누적분이 수량 단위 이상이면 내림 수량을 그 단계 지정가에 팔고 판 만큼만 뺌. 7단계 뒤 8단계 가격은 팔지 않고 「사다리 소진」 한 번.
+// 레인 A 절반은 halfQty(0 이면 전량).
+func (a *Account) takeProfitAt(m Market, symbol string, bar minuteBar, log *DayLog) ([]Trade, error) {
 	i, ok := a.position(m, symbol)
 	if !ok {
 		return nil, nil
@@ -801,8 +900,13 @@ func (a *Account) takeProfitAt(m Market, symbol string, bar minuteBar) ([]Trade,
 		if p.TargetHit || p.Target == "" || bar.high.Cmp(mustRat(p.Target)) < 0 {
 			return nil, nil
 		}
-		half := ceilTo(quo(mustRat(p.Qty), ratio("2")), qtyUnit[m])
-		t, err := a.sellFill(m, symbol, half, p.Target, TradeTakeProfit, "target_half", bar.label())
+		// 절반은 내림(D10 82 G3 — 올림이면 절반 규칙이 60% 규칙이 됨), 내림이 0 이면 보유 전량을 팔고 사유로 구분(D10 83 — 「매도 없음」 폐기).
+		half, full := halfQty(mustRat(p.Qty))
+		reason := "target_half"
+		if full {
+			reason = "target_full:" + TradeReasonHalfUnavailable
+		}
+		t, err := a.sellFill(m, symbol, half, p.Target, TradeTakeProfit, reason, bar.label())
 		if err != nil {
 			return nil, err
 		}
@@ -818,26 +922,50 @@ func (a *Account) takeProfitAt(m Market, symbol string, bar minuteBar) ([]Trade,
 	if p.Tranches > 0 {
 		tail = ":" + TradeReasonAvgLowered
 	}
+	// 사다리 시작 보유(ladder_base)가 분모 — 없으면 이 판정의 시작 보유를 쓰고 첫 단계에 닿을 때 저장함(D10 83, v9 `ladder_base or qty`).
+	baseQty := p.LadderBase
+	if baseQty == "" {
+		baseQty = p.Qty
+	}
+	share := quo(mustRat(baseQty), big.NewRat(int64(laneBSteps), 1))
+	acc, err := parseAccum(p.StepAccumQty)
+	if err != nil {
+		return nil, err
+	}
+	level := func(k int) *big.Rat { return roundHalfEven(add(avg, mul(atr, big.NewRat(int64(k), 1))), priceUnit[m]) }
 	var out []Trade
+	// 단계 번호는 7 에서 자름(D10 83 「단계 인덱스 상한 7」 — 더 가면 오를수록 파는 무한 청산). 반복은 많아야 7 번.
 	for k := p.SellSteps + 1; k <= laneBSteps; k++ {
 		j, ok := a.position(m, symbol)
 		if !ok {
 			break
 		}
-		level := roundHalfEven(add(avg, mul(atr, big.NewRat(int64(k), 1))), priceUnit[m])
-		if bar.high.Cmp(level) < 0 {
+		lv := level(k)
+		if bar.high.Cmp(lv) < 0 {
 			break
 		}
-		qty := ceilTo(quo(mustRat(a.Positions[j].Qty), big.NewRat(int64(laneBSteps-k+1), 1)), qtyUnit[m])
-		t, err := a.sellFill(m, symbol, qty, fmtPrice(m, level), TradeTakeProfit, fmt.Sprintf("step_%d", k)+tail, bar.label())
-		if err != nil {
-			return out, err
+		// 단계 번호가 바뀔 때만 가산(SellSteps 가 마친 단계라 같은 단계 재판정은 여기 안 옴 — D10 82 「두 번 누적하지 않는다」).
+		acc.Add(acc, share)
+		a.Positions[j].SellSteps, a.Positions[j].LadderBase = k, baseQty
+		qty := floorTo(acc, qtyUnit[m])
+		if qty.Sign() > 0 {
+			// 보유보다 많이 팔지 않음은 sellFill 이 맞춤(보유 수량 상한) — 그때는 포지션이 닫혀 누적분도 같이 사라짐.
+			t, err := a.sellFill(m, symbol, qty, fmtPrice(m, lv), TradeTakeProfit, fmt.Sprintf("step_%d", k)+tail, bar.label())
+			if err != nil {
+				return out, err
+			}
+			t.Level = fmtPrice(m, lv)
+			out = append(out, t)
+			acc.Sub(acc, qty) // 판 만큼만 뺌 — 나머지는 남김(D10 82 (다), 부록 C 「0.5714 → 0.1428」)
 		}
-		t.Level = fmtPrice(m, level)
-		out = append(out, t)
 		if j, ok := a.position(m, symbol); ok {
-			a.Positions[j].SellSteps = k
+			a.Positions[j].StepAccumQty = acc.RatString()
 		}
+	}
+	// 7단계를 마치고도 남은 보유(물타기로 늘어난 몫 등)가 8단계 가격에 닿으면 팔지 않고 「사다리 소진」 사유를 포지션마다 한 번 남김(D10 83).
+	if j, ok := a.position(m, symbol); ok && a.Positions[j].SellSteps == laneBSteps && !a.Positions[j].LadderExhausted && bar.high.Cmp(level(laneBSteps+1)) >= 0 {
+		a.Positions[j].LadderExhausted = true
+		log.event(a, m, symbol, EventHeld, ReasonLadderExhausted, "")
 	}
 	return out, nil
 }

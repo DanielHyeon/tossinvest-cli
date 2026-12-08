@@ -17,7 +17,7 @@ var (
 	legBudget       = ratio("0.1")  // 정규 레그 하나 = 총자산 10%(3레그 합 30%)
 	legCapRatio     = ratio("0.3")  // 정규 레그 합계(종목 평가액) 30% 이하
 	maxLegs         = 3
-	avgATRMult      = ratio("1.5")  // 물타기 발동가 = 직전 매수 체결가 − 1.5 × ATR14(1원 반올림), 종가 ≤ 발동가면 발동(D10 77 · 78)
+	avgATRMult      = ratio("1.5")  // 물타기 발동가 = 직전 매수 체결가 − 1.5 × ATR_eff(ATR14 하한 0.0266667 × D 종가, 1원 반올림), 종가 ≤ 발동가면 발동(D10 77 · 78 · 83)
 	atrWindow       = 14            // ATR14 = TR(전일 종가 기준) 최근 14개 단순평균(D10 77 · 78 §5 — Wilder 아님)
 	avgPrice        = ratio("0.99") // 물타기 지정가 = 종가 × 0.99
 	avgPriceDefense = ratio("0.98") // 국면 방어면 × 0.98
@@ -202,8 +202,15 @@ func (a *Account) laneBSignals(c *dayCtx, sigs []CandidateSignal, log *DayLog) e
 			if a.ID == AccountB {
 				log.event(a, m, p.Symbol, EventAveragingBlocked, ReasonATRUnavailable, "")
 			}
-		} else if closeD.Cmp(roundHalfEven(sub(mustRat(p.LastBuyPrice), mul(avgATRMult, atr)), priceUnit[m])) <= 0 {
-			// 발동가 = 직전 매수 체결가 − 1.5 × 당일 ATR14 를 가격 단위로 반올림(0.5 는 짝수 쪽 — 사람 시험값 142,896), 경계 포함(D10 77 · 78).
+		} else if trig := roundHalfEven(sub(mustRat(p.LastBuyPrice), mul(avgATRMult, effATR(atr, closeD))), priceUnit[m]); trig.Cmp(mustRat(p.LastBuyPrice)) >= 0 {
+			// 발동가의 ATR 은 ATR_eff = max(ATR14, 0.0266667 × D 종가)(D10 83 — 진입 ATR 과 같은 하한, ATR 0 도 하한으로 채움).
+			// 발동가가 직전 매수 체결가보다 낮지 않음(하한 뒤에는 1.5 × ATR_eff 가 맞춤으로 0 인 아주 싼 종목) — 하락 없이 물타기가 나므로
+			// 조건을 보지 않음(D10 82 (아) G7). 사유는 B 만 남기고 레그 판정은 결측 갈래처럼 이어서 봄(두 계좌 같게).
+			if a.ID == AccountB {
+				log.event(a, m, p.Symbol, EventAveragingBlocked, ReasonAvgTriggerNotBelow, "")
+			}
+		} else if closeD.Cmp(trig) <= 0 {
+			// 발동가 = 직전 매수 체결가 − 1.5 × 당일 ATR_eff 를 가격 단위로 반올림(0.5 는 짝수 쪽 — 사람 시험값 142,896), 경계 포함(D10 77 · 78 · 83).
 			// 1.5 × ATR 이 직전 매수가보다 크면 발동가가 음수라 반올림이 틀릴 수 있으나 종가는 언제나 양수(parsePrice)라 발동하지 않음 — 결과는 같음.
 			if o, ok := a.averaging(c, p, closeD, log); ok {
 				buys = append(buys, o)
@@ -236,7 +243,8 @@ func (a *Account) laneBSignals(c *dayCtx, sigs []CandidateSignal, log *DayLog) e
 				continue
 			}
 		}
-		// 진입 ATR = 신호일 D 의 ATR14 — 결측이거나 손절선이 0 이하면 레그 1 주문 없음(D10 78 · 79, B · B-noavg 같게). 하루 2건 한도보다 앞.
+		// 진입 ATR = 신호일 D 의 ATR_eff(하한 0.0266667 × D 종가, D10 83) — 결측 · 25% 상한 초과 · 손절선 0 이하면 레그 1 주문 없음
+		// (D10 78 · 79 · 83, B · B-noavg 같게). 하루 2건 한도보다 앞.
 		s, why := c.seriesAt(sig.Symbol)
 		var atr *big.Rat
 		if why == "" { // 일봉이 없으면 그 사유(daily_missing 등)를 그대로 남김 — ATR 결측으로 잘못 세지 않게 함

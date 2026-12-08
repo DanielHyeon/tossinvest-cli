@@ -220,15 +220,22 @@ func atr14(s []dayBar) (*big.Rat, bool) {
 	return v, err == nil
 }
 
-// entryATR 은 신규 진입 주문에 실을 진입 ATR 임: s(신호일 D 까지의 봉 — 체결일 D+1 봉은 아직 없음)의 ATR14(사람 결정 D10 78 · 79 · 81).
-// 결측이면 atr_unavailable, D 종가 기준 손절선(종가 − 3 × ATR)이 0 이하면 stop_not_positive — 둘 다 손절선을 정할 수 없어 진입 주문을 만들지 않음.
+// entryATR 은 신규 진입 주문에 실을 진입 ATR 임: s(신호일 D 까지의 봉 — 체결일 D+1 봉은 아직 없음)의 ATR_eff = max(ATR14, 0.0266667 × D 종가)
+// (사람 결정 D10 78 · 79 · 81 · 83). 결측이면 atr_unavailable, 3 × ATR_eff > 25% × D 종가면 stop_too_wide(손절이 쓸모없는 초변동주),
+// D 종가 기준 손절선(종가 − 3 × ATR_eff)이 0 이하면 stop_not_positive — 셋 다 진입 주문을 만들지 않음. 상한 뒤 손절선 ≥ 75% × 종가라
+// 마지막 갈래는 1원(1센트) 단위 아래 종가에서만 닿음(맞춤이 0 으로 내림) — 지우지 않고 둠(체결 단계 가드와 같은 stopLine).
 func entryATR(m Market, s []dayBar) (*big.Rat, string) {
-	// ATR 0(창 안 봉이 전부 평탄)도 결측과 같게 다룸 — 손절선 = 진입가가 되고 CheckRecords 의 parseATR(양수만)이 그 주문을 거절해 단계가 멈추기 때문.
+	// ATR 0(창 안 봉이 전부 평탄)도 결측과 같게 다룸 — 하한으로 채우지 않음(v9 entry_allowed 의 `if atr` 와 같음, 「결측 처리는 그대로」 D10 83).
 	atr, ok := atr14(s)
 	if !ok || atr.Sign() <= 0 {
 		return nil, ReasonATRUnavailable
 	}
-	if _, ok := stopLine(m, s[len(s)-1].close, atr); !ok {
+	closeD := s[len(s)-1].close
+	atr = effATR(atr, closeD)
+	if mul(stopATRMult, atr).Cmp(mul(maxStopPctOfPrice, closeD)) > 0 {
+		return nil, ReasonStopTooWide
+	}
+	if _, ok := stopLine(m, closeD, atr); !ok {
 		return nil, ReasonStopNotPositive
 	}
 	return atr, ""

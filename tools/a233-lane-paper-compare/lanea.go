@@ -293,7 +293,13 @@ func (a *Account) laneASignals(c *dayCtx, sigs []CandidateSignal, log *DayLog) e
 			mergeSell(sells, m, p.Symbol, qty, "ma20_break", c.in.Date)
 			continue
 		case err60 == nil && errV == nil && down60 && surge:
-			mergeSell(sells, m, p.Symbol, ceilTo(quo(qty, ratio("2")), qtyUnit[m]), "ma60_break_volume", c.in.Date)
+			// 절반은 목표 1/2 와 같은 halfQty(D10 82 G3 · D10 83 「60일선 이탈 절반 축소도 같은 처리(1주면 전량)」) — 0 이면 전량, 사유로 구분.
+			half, full := halfQty(qty)
+			reason := "ma60_break_volume"
+			if full {
+				reason += ":" + TradeReasonHalfUnavailable
+			}
+			mergeSell(sells, m, p.Symbol, half, reason, c.in.Date)
 			continue
 		}
 		if p.Inverse && (p.Tranche == 1 || p.Tranche == 2) {
@@ -330,7 +336,8 @@ func (a *Account) laneASignals(c *dayCtx, sigs []CandidateSignal, log *DayLog) e
 				continue
 			}
 		}
-		// 진입 ATR = 신호일 D 의 ATR14(D 종가까지 — 체결일 봉은 아직 없음). 결측이거나 손절선이 0 이하면 손절선을 못 정해 주문 없음(D10 78 · 79).
+		// 진입 ATR = 신호일 D 의 ATR_eff = max(ATR14, 0.0266667 × D 종가)(D 종가까지 — 체결일 봉은 아직 없음, D10 83). 결측 · 3 × ATR_eff 가
+		// D 종가의 25% 초과 · 손절선 0 이하면 주문 없음(D10 78 · 79 · 83).
 		// 하루 2건 한도보다 앞에 둠 — 못 사는 후보가 한도를 차지하지 않게 함.
 		s, why := c.seriesAt(sig.Symbol)
 		var atr *big.Rat
