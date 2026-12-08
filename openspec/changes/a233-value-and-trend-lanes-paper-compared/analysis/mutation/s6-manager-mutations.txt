@@ -1,0 +1,10 @@
+SOURCE sha256 9d983f8ecd481ad3e059eb8418d4faa7569d6ad4a40013422a02d2d92cf5cf4e
+CONTROL (무변이) SURVIVED []
+n3 SURVIVED | 연결 · 별도 표지가 「한정」 바로 뒤가 아니라 12자 안 어디든 있으면 비적정(넓힘 — 오탐) | opendart_audit.go | 잡은 시험: -
+n4 CAUGHT | 판정 용어 꼴을 「한정」 바로 뒤가 아니라 12자 안 어디든 「의견」 이 있으면 꼴로 봄(넓힘 — 오탐) | opendart_audit.go | 잡은 시험: TestDartAuditD1076Windows, TestDartAuditD1076Windows/합성_D10_76_부정_한정_뒤_다른_문장의_의견_→_제외, TestDartAuditQualifiedNegationBoundaries, TestDartAuditQualifiedNegationBoundaries/합성_부정_한정_+_의견거절_→_비적정_의견거절, TestDartAuditQualifiedNegationBoundaries/합성_부정_한정_+_진짜_한정_→_비적정(진짜_쪽_문장)
+n6 CAUGHT | 「적정」 없음 또는 부정 → 그리고(모르는 표기 · 부정된 적정이 통과로 샘) | opendart_audit.go | 잡은 시험: TestDartAuditD1076HumanFour, TestDartAuditD1076HumanFour/D10_76_…에_한정되지_않습니다_→_판정_제외, TestDartAuditD1080Human2CleanDeniedUnconfirmed, TestDartAuditQualifiedNegationBoundaries, TestDartAuditQualifiedNegationBoundaries/합성_부정_한정뿐_·_적정_없음_→_확인_불가, TestDartAuditQualifiedNegationBoundaries/합성_아니_제외, TestDartAuditS6CleanDenialWindow, TestDartAuditS6FormatChars, TestDartAuditV9C12QualifiedOpinionDeniedNotNonClean, TestDartAuditVerdictBoundaries, TestDartAuditVerdictBoundaries/합성_모르는_표기, TestDartAuditVerdictBoundaries/합성_모르는_표기가_키_없음보다_우선
+n7 CAUGHT | 줄바꿈 표시를 안 내림(첫 줄바꿈 뒤 모든 글자가 줄 머리 — 창이 전부 끊김) | opendart_audit.go | 잡은 시험: TestDartAuditParagraphForms, TestDartAuditParagraphForms/합성_문단형_적정, TestDartAuditParagraphForms/합성_문단형_적정(머리말_없이_본문에_적정)
+n10 BUILD-FAIL | 원문 문장 시작을 경계 글자 1바이트 뒤로(전각 · 반각 고리점이면 글자 중간) | opendart_audit.go | 잡은 시험: ./opendart_audit.go:282:6: declared and not used: n
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 9d983f8ecd481ad3e059eb8418d4faa7569d6ad4a40013422a02d2d92cf5cf4e unchanged
+합계 BUILD-FAIL 1 · CAUGHT 3 · SURVIVED 1
