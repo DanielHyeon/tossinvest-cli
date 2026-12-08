@@ -1,6 +1,6 @@
-# a233 V2 GREEN (tasks 3.22) — 시각 2026-12-08T11:03:12+09:00, base c2c8b873e + V2 작업 트리(gstack 리뷰 반영 · 변이 생존 수리 뒤 재실행)
+# a233 V2 GREEN (tasks 3.22) — 시각 2026-12-08T12:08:45+09:00, base c2c8b873e + V2 작업 트리(Manager V2 검토 수리 — 체결 시점 손절선 ≤ 0 은 그 주문만 안 삼 — 뒤 재실행)
 # 명령: rtk proxy go test -count=1 -v ./tools/a233-lane-paper-compare/  (이 패키지만 — 전체 go test ./... · make gate 는 금지 범위라 안 돌림)
-# 요약(아래 원문에서 셈): 최상위 PASS 458 · 최상위 FAIL 0 · 하위 PASS 404 · 하위 FAIL 0 · go test rc=0  (기준 c2c8b873e: 최상위 PASS 443 FAIL 0 — 새 시험 15개 더함(처음 10 + 리뷰 뒤 4 + 변이 생존 수리 1), 이름 바꾼 시험 1개는 수 불변)
+# 요약(아래 원문에서 셈): 최상위 PASS 458 · 최상위 FAIL 0 · 하위 PASS 404 · 하위 FAIL 0 · go test rc=0  (기준 c2c8b873e: 최상위 PASS 443 FAIL 0 — 새 시험 15개, 이름 바꾼 시험 2개는 수 불변)
 #
 # 기대값을 뒤집은 기존 시험(규칙 변경이 직접 바꾼 값 — 시험이 옛 규칙을 단언하고 있었음):
 #   - TestAveragingThenStopUsesNewAverage → TestAveragingThenStopKeepsEntryStop(account_fill_test.go): spec 시나리오 반전 — 물타기 뒤 13:00 저가 830 이 이제 진입 손절선 850 을 부름(옛: 새 평단 손절가 808 위라 손절 없음).
@@ -28,13 +28,17 @@
 #   - TestV2OrderHigh52HalfEven: 신규 주문의 52주 고가 1280.4 → 1280(옛 올림이면 1281).
 # 리뷰 뒤 바뀐 기존 V2 시험: TestV2OpenPositionGuards(거절 문구를 가드별로 단언), TestV2EntryATRMissingNoOrder(편집 함수가 봉 조각을 받게 · 행 「zero ATR flat window」 추가 — ATR 0 도 결측).
 # 변이 생존(E06 · E07) 수리로 더한 시험: TestV2EntrySeriesReasonKept — 진입 후보 일봉이 없거나 무효면 daily_missing · daily_invalid 를 그대로 남김(analysis/mutation/v2-mutations.txt).
+# Manager V2 검토 수리(커밋 10a5d79b 뒤): TestV2FillStopNotPositiveStopsPhase → TestV2FillStopNotPositiveSkipsOrderOnly 로 이름 · 단언을 뒤집음
+#   (옛: 체결 단계가 openPosition 오류로 멈춤 → 새: 단계는 이어가고 그 주문만 not_held stop_not_positive · 주문 소비 · 같은 날 Q 신규 매수 · X 시가 매도 정상, P 주문 없는 세계와 원장 바이트 같음).
+#   TestV2ReportPhrases: 「ATR 결측 — 손절선 미정」 줄 끝 「손절선 0 이하 KR 2(B N, A Z)」 단언 추가(신호 · 체결 단계 사건 둘 다 셈).
+#   골든 testdata/a233-lot1b-report-golden.txt: 그 줄 끝에 「 · 손절선 0 이하 KR 0 · US 0」.
 
 === RUN   TestDayPhaseOrder
 --- PASS: TestDayPhaseOrder (0.02s)
 === RUN   TestEntryHeldNoCarry
---- PASS: TestEntryHeldNoCarry (0.05s)
+--- PASS: TestEntryHeldNoCarry (0.04s)
 === RUN   TestEntryDayExitAfterEntryLabel
---- PASS: TestEntryDayExitAfterEntryLabel (0.04s)
+--- PASS: TestEntryDayExitAfterEntryLabel (0.03s)
 === RUN   TestExitPhaseDayTwo
 --- PASS: TestExitPhaseDayTwo (0.01s)
 === RUN   TestEntryGapRules
@@ -44,21 +48,21 @@
 === RUN   TestRegimeWorsening
 --- PASS: TestRegimeWorsening (0.01s)
 === RUN   TestBAndNoAvgByteIdentical
---- PASS: TestBAndNoAvgByteIdentical (0.10s)
+--- PASS: TestBAndNoAvgByteIdentical (0.07s)
 === RUN   TestExtendedHoursLedgerIdentical
---- PASS: TestExtendedHoursLedgerIdentical (0.21s)
+--- PASS: TestExtendedHoursLedgerIdentical (0.14s)
 === RUN   TestBuyJudgedFromNextBar
 --- PASS: TestBuyJudgedFromNextBar (0.01s)
 === RUN   TestDayInputGuards
---- PASS: TestDayInputGuards (0.09s)
+--- PASS: TestDayInputGuards (0.07s)
 === RUN   TestHaltedHoldingDoesNotBlockSells
 --- PASS: TestHaltedHoldingDoesNotBlockSells (0.00s)
 === RUN   TestReentryWait
---- PASS: TestReentryWait (0.02s)
+--- PASS: TestReentryWait (0.01s)
 === RUN   TestPendingAddAfterStopIsDropped
---- PASS: TestPendingAddAfterStopIsDropped (0.05s)
+--- PASS: TestPendingAddAfterStopIsDropped (0.03s)
 === RUN   TestWorsenedComparesWithPreviousRegime
---- PASS: TestWorsenedComparesWithPreviousRegime (0.02s)
+--- PASS: TestWorsenedComparesWithPreviousRegime (0.01s)
 === RUN   TestPlaceBuyHoldReasons
 === RUN   TestPlaceBuyHoldReasons/averaging_cash_floor_all_or_nothing
 === RUN   TestPlaceBuyHoldReasons/equity_unavailable_buys_nothing
@@ -70,7 +74,7 @@
     --- PASS: TestPlaceBuyHoldReasons/qty_zero_names_the_binding_cap (0.00s)
     --- PASS: TestPlaceBuyHoldReasons/entry_day_exit_unavailable (0.00s)
 === RUN   TestDailyDefectScope
---- PASS: TestDailyDefectScope (0.09s)
+--- PASS: TestDailyDefectScope (0.06s)
 === RUN   TestDelayedStopOnNextValidBar
 --- PASS: TestDelayedStopOnNextValidBar (0.01s)
 === RUN   TestDelayedStopMarkClearsOnValidBar
@@ -78,21 +82,21 @@
 === RUN   TestDelayedStopCarriesAcrossDays
 --- PASS: TestDelayedStopCarriesAcrossDays (0.00s)
 === RUN   TestDroppedBarPriceNeverFills
---- PASS: TestDroppedBarPriceNeverFills (0.01s)
+--- PASS: TestDroppedBarPriceNeverFills (0.00s)
 === RUN   TestBadBarDoesNotStopOtherStops
 --- PASS: TestBadBarDoesNotStopOtherStops (0.01s)
 === RUN   TestBadBarBlocksBuys
---- PASS: TestBadBarBlocksBuys (0.02s)
+--- PASS: TestBadBarBlocksBuys (0.01s)
 === RUN   TestBadIndexBarGapNotApplied
 --- PASS: TestBadIndexBarGapNotApplied (0.00s)
 === RUN   TestTakeProfitAfterBadBarIsNotMarked
 --- PASS: TestTakeProfitAfterBadBarIsNotMarked (0.00s)
 === RUN   TestCleanInputByteIdenticalToBefore
---- PASS: TestCleanInputByteIdenticalToBefore (0.12s)
+--- PASS: TestCleanInputByteIdenticalToBefore (0.10s)
 === RUN   TestNewEntryExitUnavailableDelayedStopNextDay
 --- PASS: TestNewEntryExitUnavailableDelayedStopNextDay (0.00s)
 === RUN   TestBadStockOpenBarGapNotApplied
---- PASS: TestBadStockOpenBarGapNotApplied (0.01s)
+--- PASS: TestBadStockOpenBarGapNotApplied (0.00s)
 === RUN   TestUSProxyGapBadBar
 --- PASS: TestUSProxyGapBadBar (0.00s)
 === RUN   TestCheckRecordsDelayedStopOnlyOnStopSells
@@ -104,23 +108,23 @@
 === RUN   TestAveragingThenStopKeepsEntryStop
 --- PASS: TestAveragingThenStopKeepsEntryStop (0.00s)
 === RUN   TestLaterSellCashNotUsedForEarlierBuy
---- PASS: TestLaterSellCashNotUsedForEarlierBuy (0.02s)
+--- PASS: TestLaterSellCashNotUsedForEarlierBuy (0.01s)
 === RUN   TestSameBarTakeProfitFundsBuy
---- PASS: TestSameBarTakeProfitFundsBuy (0.02s)
+--- PASS: TestSameBarTakeProfitFundsBuy (0.01s)
 === RUN   TestOpenSellAndStopFirstBarStopWins
 --- PASS: TestOpenSellAndStopFirstBarStopWins (0.00s)
 === RUN   TestBuyBarNotExitJudged
 --- PASS: TestBuyBarNotExitJudged (0.00s)
 === RUN   TestFillPhaseIgnoresDayBar
---- PASS: TestFillPhaseIgnoresDayBar (0.05s)
+--- PASS: TestFillPhaseIgnoresDayBar (0.04s)
 === RUN   TestSignalPhaseMakesNoTrades
---- PASS: TestSignalPhaseMakesNoTrades (0.04s)
+--- PASS: TestSignalPhaseMakesNoTrades (0.03s)
 === RUN   TestRegimeReduceAfterReasonSells
 --- PASS: TestRegimeReduceAfterReasonSells (0.00s)
 === RUN   TestUnjudgedRegimeBlocksNewOnly
 --- PASS: TestUnjudgedRegimeBlocksNewOnly (0.00s)
 === RUN   TestWorsenedComparedWithLastJudged
---- PASS: TestWorsenedComparedWithLastJudged (0.01s)
+--- PASS: TestWorsenedComparedWithLastJudged (0.00s)
 === RUN   TestCloseSourcePerMarket
 --- PASS: TestCloseSourcePerMarket (0.01s)
 === RUN   TestUnjudgedNextDayAddsUseDefenseCap
@@ -136,11 +140,11 @@
 === RUN   TestRegimeReduceEventUSCap
 --- PASS: TestRegimeReduceEventUSCap (0.00s)
 === RUN   TestSignalPhaseMissingHeldDailyIsHardError
---- PASS: TestSignalPhaseMissingHeldDailyIsHardError (0.00s)
+--- PASS: TestSignalPhaseMissingHeldDailyIsHardError (0.01s)
 === RUN   TestSignalPhaseMissingCandidateDailyIsNotAnError
 --- PASS: TestSignalPhaseMissingCandidateDailyIsNotAnError (0.00s)
 === RUN   TestFillPhaseMissingDailyIsHardError
---- PASS: TestFillPhaseMissingDailyIsHardError (0.03s)
+--- PASS: TestFillPhaseMissingDailyIsHardError (0.02s)
 === RUN   TestMissingDailyNotFirstSymbolIsHardError
 --- PASS: TestMissingDailyNotFirstSymbolIsHardError (0.01s)
 === RUN   TestLaneSignalsEquityUnavailableIsAnError
@@ -174,10 +178,10 @@
 === RUN   TestV2HumanStopFour/2_ATR_6474_triggers_the_third_tranche
 === RUN   TestV2HumanStopFour/3_stop_line_ignores_the_later_ATR
 === RUN   TestV2HumanStopFour/4_entry_ATR_6474_sells_at_135614
---- PASS: TestV2HumanStopFour (0.01s)
+--- PASS: TestV2HumanStopFour (0.02s)
     --- PASS: TestV2HumanStopFour/1_constant_ATR_sells_at_the_third_tranche_price (0.00s)
-    --- PASS: TestV2HumanStopFour/2_ATR_6474_triggers_the_third_tranche (0.00s)
-    --- PASS: TestV2HumanStopFour/3_stop_line_ignores_the_later_ATR (0.00s)
+    --- PASS: TestV2HumanStopFour/2_ATR_6474_triggers_the_third_tranche (0.01s)
+    --- PASS: TestV2HumanStopFour/3_stop_line_ignores_the_later_ATR (0.01s)
     --- PASS: TestV2HumanStopFour/4_entry_ATR_6474_sells_at_135614 (0.00s)
 === RUN   TestV2ReplyVectors
 --- PASS: TestV2ReplyVectors (0.00s)
@@ -197,8 +201,8 @@
 --- PASS: TestV2EntryATRMissingNoOrder (0.01s)
 === RUN   TestV2ReportPhrases
 --- PASS: TestV2ReportPhrases (0.03s)
-=== RUN   TestV2FillStopNotPositiveStopsPhase
---- PASS: TestV2FillStopNotPositiveStopsPhase (0.01s)
+=== RUN   TestV2FillStopNotPositiveSkipsOrderOnly
+--- PASS: TestV2FillStopNotPositiveSkipsOrderOnly (0.02s)
 === RUN   TestV2HalfEvenAtExactHalf
 --- PASS: TestV2HalfEvenAtExactHalf (0.00s)
 === RUN   TestV2StopReadsStoredValue
@@ -216,24 +220,24 @@
 === RUN   TestScoreNeededReports
 --- PASS: TestScoreNeededReports (0.00s)
 === RUN   TestAssembleLaneAKR
---- PASS: TestAssembleLaneAKR (0.05s)
+--- PASS: TestAssembleLaneAKR (0.04s)
 === RUN   TestAssembleLaneAKRAsOfBoundary
---- PASS: TestAssembleLaneAKRAsOfBoundary (0.08s)
+--- PASS: TestAssembleLaneAKRAsOfBoundary (0.09s)
 === RUN   TestAssembleLaneADeterministicVsTransient
 === RUN   TestAssembleLaneADeterministicVsTransient/schema_one_symbol
 === RUN   TestAssembleLaneADeterministicVsTransient/4xx_one_document
+=== RUN   TestAssembleLaneADeterministicVsTransient/429_latch
 === RUN   TestAssembleLaneADeterministicVsTransient/call_cap
 === RUN   TestAssembleLaneADeterministicVsTransient/dart_020
-=== RUN   TestAssembleLaneADeterministicVsTransient/429_latch
 === RUN   TestAssembleLaneADeterministicVsTransient/5xx
 === RUN   TestAssembleLaneADeterministicVsTransient/dart_800
 === RUN   TestAssembleLaneADeterministicVsTransient/corpCode_bad
---- PASS: TestAssembleLaneADeterministicVsTransient (0.16s)
-    --- PASS: TestAssembleLaneADeterministicVsTransient/schema_one_symbol (0.02s)
-    --- PASS: TestAssembleLaneADeterministicVsTransient/4xx_one_document (0.04s)
+--- PASS: TestAssembleLaneADeterministicVsTransient (0.19s)
+    --- PASS: TestAssembleLaneADeterministicVsTransient/schema_one_symbol (0.03s)
+    --- PASS: TestAssembleLaneADeterministicVsTransient/4xx_one_document (0.05s)
+    --- PASS: TestAssembleLaneADeterministicVsTransient/429_latch (0.03s)
     --- PASS: TestAssembleLaneADeterministicVsTransient/call_cap (0.02s)
     --- PASS: TestAssembleLaneADeterministicVsTransient/dart_020 (0.02s)
-    --- PASS: TestAssembleLaneADeterministicVsTransient/429_latch (0.03s)
     --- PASS: TestAssembleLaneADeterministicVsTransient/5xx (0.01s)
     --- PASS: TestAssembleLaneADeterministicVsTransient/dart_800 (0.01s)
     --- PASS: TestAssembleLaneADeterministicVsTransient/corpCode_bad (0.01s)
@@ -248,18 +252,18 @@
 === RUN   TestAssembleLaneAKRMissingReasons/sector_absent
 === RUN   TestAssembleLaneAKRMissingReasons/sector_invalid
 === RUN   TestAssembleLaneAKRMissingReasons/no_periodic_report
---- PASS: TestAssembleLaneAKRMissingReasons (0.15s)
+--- PASS: TestAssembleLaneAKRMissingReasons (0.17s)
     --- PASS: TestAssembleLaneAKRMissingReasons/dps_filed_after_stage (0.03s)
-    --- PASS: TestAssembleLaneAKRMissingReasons/dps_report_absent (0.02s)
-    --- PASS: TestAssembleLaneAKRMissingReasons/company_no_data (0.03s)
-    --- PASS: TestAssembleLaneAKRMissingReasons/sector_absent (0.02s)
+    --- PASS: TestAssembleLaneAKRMissingReasons/dps_report_absent (0.03s)
+    --- PASS: TestAssembleLaneAKRMissingReasons/company_no_data (0.04s)
+    --- PASS: TestAssembleLaneAKRMissingReasons/sector_absent (0.03s)
     --- PASS: TestAssembleLaneAKRMissingReasons/sector_invalid (0.03s)
     --- PASS: TestAssembleLaneAKRMissingReasons/no_periodic_report (0.01s)
 === RUN   TestAssembleLaneAUSDeterministicVsTransient
 === RUN   TestAssembleLaneAUSDeterministicVsTransient/submissions_5xx
 === RUN   TestAssembleLaneAUSDeterministicVsTransient/companyfacts_5xx
 === RUN   TestAssembleLaneAUSDeterministicVsTransient/tickers_5xx
---- PASS: TestAssembleLaneAUSDeterministicVsTransient (0.01s)
+--- PASS: TestAssembleLaneAUSDeterministicVsTransient (0.02s)
     --- PASS: TestAssembleLaneAUSDeterministicVsTransient/submissions_5xx (0.00s)
     --- PASS: TestAssembleLaneAUSDeterministicVsTransient/companyfacts_5xx (0.00s)
     --- PASS: TestAssembleLaneAUSDeterministicVsTransient/tickers_5xx (0.00s)
@@ -294,11 +298,11 @@
 === RUN   TestAssembleLaneAUSEarningsAndForm4
 --- PASS: TestAssembleLaneAUSEarningsAndForm4 (0.04s)
 === RUN   TestAssembleLaneAUSForm4Failures
---- PASS: TestAssembleLaneAUSForm4Failures (0.02s)
+--- PASS: TestAssembleLaneAUSForm4Failures (0.03s)
 === RUN   TestAssembleLaneAUSNoPassAndFutureFailure
---- PASS: TestAssembleLaneAUSNoPassAndFutureFailure (0.03s)
+--- PASS: TestAssembleLaneAUSNoPassAndFutureFailure (0.04s)
 === RUN   TestAssembleLaneAUSTickersNotJSON
---- PASS: TestAssembleLaneAUSTickersNotJSON (0.00s)
+--- PASS: TestAssembleLaneAUSTickersNotJSON (0.01s)
 === RUN   TestAssembleLaneAUSCompanyFactsAsOfViaSession
 --- PASS: TestAssembleLaneAUSCompanyFactsAsOfViaSession (0.02s)
 === RUN   TestSupplierFutureDays
@@ -306,21 +310,21 @@
 === RUN   TestSupplierFutureDays/next_business_day_empty
 === RUN   TestSupplierFutureDays/next_business_day_backward
 === RUN   TestSupplierFutureDays/today_date_mismatch
---- PASS: TestSupplierFutureDays (0.05s)
+--- PASS: TestSupplierFutureDays (0.06s)
     --- PASS: TestSupplierFutureDays/calendar_missing_mid-chain (0.01s)
     --- PASS: TestSupplierFutureDays/next_business_day_empty (0.01s)
     --- PASS: TestSupplierFutureDays/next_business_day_backward (0.01s)
     --- PASS: TestSupplierFutureDays/today_date_mismatch (0.01s)
 === RUN   TestAssembleLaneAHeldFirstOnLimit
---- PASS: TestAssembleLaneAHeldFirstOnLimit (0.05s)
+--- PASS: TestAssembleLaneAHeldFirstOnLimit (0.07s)
 === RUN   TestAssembleLaneAPartialDocsDeferred
---- PASS: TestAssembleLaneAPartialDocsDeferred (0.05s)
+--- PASS: TestAssembleLaneAPartialDocsDeferred (0.06s)
 === RUN   TestAssembleLaneACacheHitsScoredAfterLimit
---- PASS: TestAssembleLaneACacheHitsScoredAfterLimit (0.05s)
+--- PASS: TestAssembleLaneACacheHitsScoredAfterLimit (0.07s)
 === RUN   TestAssembleLaneA429DefersRemaining
---- PASS: TestAssembleLaneA429DefersRemaining (0.06s)
+--- PASS: TestAssembleLaneA429DefersRemaining (0.08s)
 === RUN   TestAssembleLaneAHeldOrderKeepsBytes
---- PASS: TestAssembleLaneAHeldOrderKeepsBytes (0.09s)
+--- PASS: TestAssembleLaneAHeldOrderKeepsBytes (0.11s)
 === RUN   TestAssembleLaneABackfillKR
 --- PASS: TestAssembleLaneABackfillKR (0.07s)
 === RUN   TestAssembleLaneABackfillUS
@@ -330,7 +334,7 @@
 === RUN   TestAssembleLaneAUSForm4FailureKeepsStage
 --- PASS: TestAssembleLaneAUSForm4FailureKeepsStage (0.04s)
 === RUN   TestAssembleLaneAUSFutureBeforeEDGAR
---- PASS: TestAssembleLaneAUSFutureBeforeEDGAR (0.01s)
+--- PASS: TestAssembleLaneAUSFutureBeforeEDGAR (0.02s)
 === RUN   TestAssembleLaneAUSTickers429DefersAll
 --- PASS: TestAssembleLaneAUSTickers429DefersAll (0.01s)
 === RUN   TestLaneAGapPriority
@@ -342,11 +346,11 @@
 === RUN   TestDiscCacheHitMakesNoCall
 --- PASS: TestDiscCacheHitMakesNoCall (0.01s)
 === RUN   TestDiscCacheNoDataIsDayKeyed
---- PASS: TestDiscCacheNoDataIsDayKeyed (0.00s)
+--- PASS: TestDiscCacheNoDataIsDayKeyed (0.01s)
 === RUN   TestDiscCacheHashMismatchRefetches
 --- PASS: TestDiscCacheHashMismatchRefetches (0.02s)
 === RUN   TestDiscCacheSkipsTransientAndCap
---- PASS: TestDiscCacheSkipsTransientAndCap (0.00s)
+--- PASS: TestDiscCacheSkipsTransientAndCap (0.01s)
 === RUN   TestDiscCacheDailyDocsAreDayKeyed
 --- PASS: TestDiscCacheDailyDocsAreDayKeyed (0.01s)
 === RUN   TestDiscCacheAcceptsAccessionKey
@@ -362,9 +366,9 @@
 === RUN   TestDiscCacheIgnoresSpecialAndOversizeFiles/fifo_with_a_writer
 === RUN   TestDiscCacheIgnoresSpecialAndOversizeFiles/symlink
 === RUN   TestDiscCacheIgnoresSpecialAndOversizeFiles/oversize
---- PASS: TestDiscCacheIgnoresSpecialAndOversizeFiles (0.17s)
-    --- PASS: TestDiscCacheIgnoresSpecialAndOversizeFiles/fifo (0.00s)
-    --- PASS: TestDiscCacheIgnoresSpecialAndOversizeFiles/fifo_with_a_writer (0.00s)
+--- PASS: TestDiscCacheIgnoresSpecialAndOversizeFiles (0.18s)
+    --- PASS: TestDiscCacheIgnoresSpecialAndOversizeFiles/fifo (0.01s)
+    --- PASS: TestDiscCacheIgnoresSpecialAndOversizeFiles/fifo_with_a_writer (0.01s)
     --- PASS: TestDiscCacheIgnoresSpecialAndOversizeFiles/symlink (0.01s)
     --- PASS: TestDiscCacheIgnoresSpecialAndOversizeFiles/oversize (0.16s)
 === RUN   TestDiscCachePruneIgnoresGlobCharsInPath
@@ -499,15 +503,15 @@
 === RUN   TestDiscBackfillCacheReadFailureKinds/company_other_name
 === RUN   TestDiscBackfillCacheReadFailureKinds/company_hash_mismatch
 === RUN   TestDiscBackfillCacheReadFailureKinds/company_bad_fetched_at
---- PASS: TestDiscBackfillCacheReadFailureKinds (0.32s)
+--- PASS: TestDiscBackfillCacheReadFailureKinds (0.31s)
     --- PASS: TestDiscBackfillCacheReadFailureKinds/fnltt_mode_000 (0.01s)
     --- PASS: TestDiscBackfillCacheReadFailureKinds/fnltt_symlink (0.01s)
     --- PASS: TestDiscBackfillCacheReadFailureKinds/fnltt_not_json (0.01s)
-    --- PASS: TestDiscBackfillCacheReadFailureKinds/fnltt_directory (0.01s)
+    --- PASS: TestDiscBackfillCacheReadFailureKinds/fnltt_directory (0.00s)
     --- PASS: TestDiscBackfillCacheReadFailureKinds/fnltt_other_name (0.01s)
     --- PASS: TestDiscBackfillCacheReadFailureKinds/fnltt_hash_mismatch (0.01s)
     --- PASS: TestDiscBackfillCacheReadFailureKinds/fnltt_bad_fetched_at (0.01s)
-    --- PASS: TestDiscBackfillCacheReadFailureKinds/fnltt_over_the_read_cap (0.25s)
+    --- PASS: TestDiscBackfillCacheReadFailureKinds/fnltt_over_the_read_cap (0.24s)
     --- PASS: TestDiscBackfillCacheReadFailureKinds/company_mode_000 (0.00s)
     --- PASS: TestDiscBackfillCacheReadFailureKinds/company_symlink (0.00s)
     --- PASS: TestDiscBackfillCacheReadFailureKinds/company_not_json (0.00s)
@@ -518,8 +522,8 @@
 === RUN   TestAssembleLaneABackfillUnreadableCache
 === RUN   TestAssembleLaneABackfillUnreadableCache/KR
 === RUN   TestAssembleLaneABackfillUnreadableCache/US
---- PASS: TestAssembleLaneABackfillUnreadableCache (0.09s)
-    --- PASS: TestAssembleLaneABackfillUnreadableCache/KR (0.07s)
+--- PASS: TestAssembleLaneABackfillUnreadableCache (0.08s)
+    --- PASS: TestAssembleLaneABackfillUnreadableCache/KR (0.06s)
     --- PASS: TestAssembleLaneABackfillUnreadableCache/US (0.02s)
 === RUN   TestAssembleLaneAUSSourcesOrder
 --- PASS: TestAssembleLaneAUSSourcesOrder (0.01s)
@@ -794,7 +798,7 @@
 === RUN   TestAssembleLaneAKRScoreValuesTrackObservedPrice
 --- PASS: TestAssembleLaneAKRScoreValuesTrackObservedPrice (0.05s)
 === RUN   TestLaneATotalExactlyEightBoundary
---- PASS: TestLaneATotalExactlyEightBoundary (0.05s)
+--- PASS: TestLaneATotalExactlyEightBoundary (0.06s)
 === RUN   TestLaneADisclosureGapReason
 --- PASS: TestLaneADisclosureGapReason (0.01s)
 === RUN   TestStageInputRejectsUnknownDisclosureGap
@@ -802,7 +806,7 @@
 === RUN   TestAssembleLaneANotJSONOneSymbol
 --- PASS: TestAssembleLaneANotJSONOneSymbol (0.09s)
 === RUN   TestAssembleLaneAKRCarryOverSurvivors
---- PASS: TestAssembleLaneAKRCarryOverSurvivors (0.07s)
+--- PASS: TestAssembleLaneAKRCarryOverSurvivors (0.09s)
 === RUN   TestDiscFormatReasonsMatchClient
 --- PASS: TestDiscFormatReasonsMatchClient (0.00s)
 === RUN   TestLaneBChart
@@ -830,7 +834,7 @@
 === RUN   TestLaneBPriceScreenEquivalence
 --- PASS: TestLaneBPriceScreenEquivalence (0.01s)
 === RUN   TestLaneBPriceReasonWinsWithoutChangingTrades
---- PASS: TestLaneBPriceReasonWinsWithoutChangingTrades (0.31s)
+--- PASS: TestLaneBPriceReasonWinsWithoutChangingTrades (0.36s)
 === RUN   TestLaneBPriceReasonKeepsSideFields
 --- PASS: TestLaneBPriceReasonKeepsSideFields (0.01s)
 === RUN   TestLaneBPricePassDisclosureMissingIsInputMissing
@@ -856,8 +860,8 @@
 === RUN   TestExtendedHoursBarsDoNotChangePrices/US_ONEQ_gap_2026-12-04
 === RUN   TestExtendedHoursBarsDoNotChangePrices/US_stock_2026-07-01
 === RUN   TestExtendedHoursBarsDoNotChangePrices/US_ONEQ_gap_2026-07-01
---- PASS: TestExtendedHoursBarsDoNotChangePrices (0.05s)
-    --- PASS: TestExtendedHoursBarsDoNotChangePrices/KR_stock (0.01s)
+--- PASS: TestExtendedHoursBarsDoNotChangePrices (0.06s)
+    --- PASS: TestExtendedHoursBarsDoNotChangePrices/KR_stock (0.02s)
     --- PASS: TestExtendedHoursBarsDoNotChangePrices/KR_index_gap (0.00s)
     --- PASS: TestExtendedHoursBarsDoNotChangePrices/US_stock_2026-12-04 (0.02s)
     --- PASS: TestExtendedHoursBarsDoNotChangePrices/US_ONEQ_gap_2026-12-04 (0.00s)
@@ -888,7 +892,7 @@
 === RUN   TestOfficialDailyDateIsMarketLocal/US_날짜는_ET_로_자름
 === RUN   TestOfficialDailyDateIsMarketLocal/KR_지수는_KST_로_자름
 === RUN   TestOfficialDailyDateIsMarketLocal/AsOf_이전_봉이_없으면_판정_불가
---- PASS: TestOfficialDailyDateIsMarketLocal (0.00s)
+--- PASS: TestOfficialDailyDateIsMarketLocal (0.01s)
     --- PASS: TestOfficialDailyDateIsMarketLocal/US_+09:00_14:00_봉은_ET_그날 (0.00s)
     --- PASS: TestOfficialDailyDateIsMarketLocal/US_날짜는_ET_로_자름 (0.00s)
     --- PASS: TestOfficialDailyDateIsMarketLocal/KR_지수는_KST_로_자름 (0.00s)
@@ -908,7 +912,7 @@
 === RUN   TestOfficialDailyFullPageReachesStaleAsOfInOnePage
 --- PASS: TestOfficialDailyFullPageReachesStaleAsOfInOnePage (0.00s)
 === RUN   TestOfficialDailyKeepsNewestWant
---- PASS: TestOfficialDailyKeepsNewestWant (0.00s)
+--- PASS: TestOfficialDailyKeepsNewestWant (0.01s)
 === RUN   TestOfficialAuthFailureLatches
 === RUN   TestOfficialAuthFailureLatches/토큰_교환_실패
 === RUN   TestOfficialAuthFailureLatches/GET_401
@@ -940,14 +944,14 @@
 === RUN   TestOfficialMinuteUnreachedIsUndecidable/지수_커서가_before_그대로(echo)
 === RUN   TestOfficialMinuteUnreachedIsUndecidable/지수_빈_쪽
 === RUN   TestOfficialMinuteUnreachedIsUndecidable/지수_쪽_상한
---- PASS: TestOfficialMinuteUnreachedIsUndecidable (0.05s)
+--- PASS: TestOfficialMinuteUnreachedIsUndecidable (0.06s)
     --- PASS: TestOfficialMinuteUnreachedIsUndecidable/쪽_상한 (0.01s)
     --- PASS: TestOfficialMinuteUnreachedIsUndecidable/빈_쪽 (0.00s)
     --- PASS: TestOfficialMinuteUnreachedIsUndecidable/이력_끝(10:00_부터만) (0.01s)
     --- PASS: TestOfficialMinuteUnreachedIsUndecidable/개장_다음_분(09:02)부터만 (0.01s)
     --- PASS: TestOfficialMinuteUnreachedIsUndecidable/종목_같은_쪽_반복(stuck) (0.01s)
     --- PASS: TestOfficialMinuteUnreachedIsUndecidable/종목_커서가_before_그대로(echo) (0.01s)
-    --- PASS: TestOfficialMinuteUnreachedIsUndecidable/지수_같은_쪽_반복(stuck) (0.00s)
+    --- PASS: TestOfficialMinuteUnreachedIsUndecidable/지수_같은_쪽_반복(stuck) (0.01s)
     --- PASS: TestOfficialMinuteUnreachedIsUndecidable/지수_커서가_before_그대로(echo) (0.00s)
     --- PASS: TestOfficialMinuteUnreachedIsUndecidable/지수_빈_쪽 (0.00s)
     --- PASS: TestOfficialMinuteUnreachedIsUndecidable/지수_쪽_상한 (0.00s)
@@ -968,8 +972,8 @@
 === RUN   TestOfficialDailyBackfill/쪽_상한
 === RUN   TestOfficialDailyBackfill/이력_끝(120봉)
 --- PASS: TestOfficialDailyBackfill (0.02s)
-    --- PASS: TestOfficialDailyBackfill/ONEQ (0.00s)
-    --- PASS: TestOfficialDailyBackfill/KOSPI (0.00s)
+    --- PASS: TestOfficialDailyBackfill/ONEQ (0.01s)
+    --- PASS: TestOfficialDailyBackfill/KOSPI (0.01s)
     --- PASS: TestOfficialDailyBackfill/평소_1봉은_1쪽 (0.00s)
     --- PASS: TestOfficialDailyBackfill/쪽_상한 (0.00s)
     --- PASS: TestOfficialDailyBackfill/이력_끝(120봉) (0.00s)
@@ -984,47 +988,47 @@
     --- PASS: TestOfficialCallCapIsExact/실행_전체_상한 (0.01s)
     --- PASS: TestOfficialCallCapIsExact/쪽_사이에서_상한 (0.01s)
 === RUN   TestOfficialErrorsCarryNoBodyURLOrSecret
-=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/400/calendar
-=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/400/minute-stock
-=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/400/minute-index
-=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/400/daily-stock
-=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/400/daily-index
 === RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/429/minute-stock
 === RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/429/minute-index
 === RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/429/daily-stock
 === RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/429/daily-index
 === RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/429/calendar
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/500/calendar
 === RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/500/minute-stock
 === RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/500/minute-index
 === RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/500/daily-stock
 === RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/500/daily-index
-=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/500/calendar
 === RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/transport/minute-stock
 === RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/transport/minute-index
 === RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/transport/daily-stock
 === RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/transport/daily-index
 === RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/transport/calendar
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/400/minute-stock
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/400/minute-index
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/400/daily-stock
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/400/daily-index
+=== RUN   TestOfficialErrorsCarryNoBodyURLOrSecret/400/calendar
 --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret (0.01s)
-    --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/400/calendar (0.00s)
-    --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/400/minute-stock (0.00s)
-    --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/400/minute-index (0.00s)
-    --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/400/daily-stock (0.00s)
-    --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/400/daily-index (0.00s)
     --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/429/minute-stock (0.00s)
     --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/429/minute-index (0.00s)
     --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/429/daily-stock (0.00s)
     --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/429/daily-index (0.00s)
     --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/429/calendar (0.00s)
+    --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/500/calendar (0.00s)
     --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/500/minute-stock (0.00s)
     --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/500/minute-index (0.00s)
     --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/500/daily-stock (0.00s)
     --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/500/daily-index (0.00s)
-    --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/500/calendar (0.00s)
     --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/transport/minute-stock (0.00s)
     --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/transport/minute-index (0.00s)
     --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/transport/daily-stock (0.00s)
     --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/transport/daily-index (0.00s)
     --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/transport/calendar (0.00s)
+    --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/400/minute-stock (0.00s)
+    --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/400/minute-index (0.00s)
+    --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/400/daily-stock (0.00s)
+    --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/400/daily-index (0.00s)
+    --- PASS: TestOfficialErrorsCarryNoBodyURLOrSecret/400/calendar (0.00s)
 === RUN   TestOfficialRawPageRejectsNonStringValues
 === RUN   TestOfficialRawPageRejectsNonStringValues/숫자_가격
 === RUN   TestOfficialRawPageRejectsNonStringValues/거래량_없음
@@ -1041,7 +1045,7 @@
 --- PASS: TestOfficialOpenRefuses (0.00s)
 === RUN   TestVerifyReportReachNoNetworkFileOrClock
     offline_reach_test.go:245: 선언 951 중 verify · report 도달 443 · 네트워크 파일 9
---- PASS: TestVerifyReportReachNoNetworkFileOrClock (0.18s)
+--- PASS: TestVerifyReportReachNoNetworkFileOrClock (0.74s)
 === RUN   TestDartAuditQualifiedNegationBoundaries
 === RUN   TestDartAuditQualifiedNegationBoundaries/합성_뒤_10자째_않_→_제외_→_통과
 === RUN   TestDartAuditQualifiedNegationBoundaries/합성_뒤_11자째_않_→_제외_→_통과(D10_76_뒤집힘_—_창_12)
@@ -1305,7 +1309,7 @@
 === RUN   TestDartQuarterlyCumulativeReducesToThreeMonthAmounts
 --- PASS: TestDartQuarterlyCumulativeReducesToThreeMonthAmounts (0.03s)
 === RUN   TestDartQuarterlyKBFinancialSameTreatment
---- PASS: TestDartQuarterlyKBFinancialSameTreatment (0.02s)
+--- PASS: TestDartQuarterlyKBFinancialSameTreatment (0.01s)
 === RUN   TestDartQuarterlyEdgeVerdictsMatchQ3
 --- PASS: TestDartQuarterlyEdgeVerdictsMatchQ3 (0.00s)
 === RUN   TestDartCorpCodesFixture
@@ -1333,7 +1337,7 @@
 === RUN   TestDartFinancialsReportCodeSetBeforeRequest
 --- PASS: TestDartFinancialsReportCodeSetBeforeRequest (0.00s)
 === RUN   TestDartFinancialsFeedExistingValuation
---- PASS: TestDartFinancialsFeedExistingValuation (0.01s)
+--- PASS: TestDartFinancialsFeedExistingValuation (0.00s)
 === RUN   TestDartDPSSamsung
 --- PASS: TestDartDPSSamsung (0.00s)
 === RUN   TestDartDPSRows
@@ -1393,43 +1397,43 @@
     --- PASS: TestJudgmentSchedule/week_14_keeps_the_week-12_close (0.00s)
     --- PASS: TestJudgmentSchedule/verdict_at_8_is_quoted_later (0.00s)
 === RUN   TestReportJudgmentCountsCloses
---- PASS: TestReportJudgmentCountsCloses (3.07s)
+--- PASS: TestReportJudgmentCountsCloses (2.64s)
 === RUN   TestReportNoSuperiorityWordsAnyTime
---- PASS: TestReportNoSuperiorityWordsAnyTime (5.52s)
+--- PASS: TestReportNoSuperiorityWordsAnyTime (5.02s)
 === RUN   TestReportBelow20Above200Boundary
---- PASS: TestReportBelow20Above200Boundary (0.51s)
+--- PASS: TestReportBelow20Above200Boundary (0.49s)
 === RUN   TestReportMissingIsNotZero
---- PASS: TestReportMissingIsNotZero (0.17s)
+--- PASS: TestReportMissingIsNotZero (0.13s)
 === RUN   TestReportNotApplicableListAndContribution
---- PASS: TestReportNotApplicableListAndContribution (0.10s)
+--- PASS: TestReportNotApplicableListAndContribution (0.09s)
 === RUN   TestReportDelayedStopsAndUnconfirmedDays
---- PASS: TestReportDelayedStopsAndUnconfirmedDays (0.08s)
+--- PASS: TestReportDelayedStopsAndUnconfirmedDays (0.07s)
 === RUN   TestReportHeadComesFirst
---- PASS: TestReportHeadComesFirst (0.33s)
+--- PASS: TestReportHeadComesFirst (0.32s)
 === RUN   TestReportGoldenAndDeterministic
---- PASS: TestReportGoldenAndDeterministic (0.44s)
+--- PASS: TestReportGoldenAndDeterministic (0.47s)
 === RUN   TestReportAsOfPastLastStateNoVerdict
 --- PASS: TestReportAsOfPastLastStateNoVerdict (0.52s)
 === RUN   TestReportPreliminaryLabel
---- PASS: TestReportPreliminaryLabel (1.44s)
+--- PASS: TestReportPreliminaryLabel (1.37s)
 === RUN   TestReportAsOfCutsLaterStages
---- PASS: TestReportAsOfCutsLaterStages (0.56s)
+--- PASS: TestReportAsOfCutsLaterStages (0.50s)
 === RUN   TestReportHeadCountsAndNoStateMarket
---- PASS: TestReportHeadCountsAndNoStateMarket (0.07s)
+--- PASS: TestReportHeadCountsAndNoStateMarket (0.04s)
 === RUN   TestReportForwardReturnNeedsCurrentBar
---- PASS: TestReportForwardReturnNeedsCurrentBar (3.14s)
+--- PASS: TestReportForwardReturnNeedsCurrentBar (2.66s)
 === RUN   TestReportSeriesDefectsDoNotBreakReport
---- PASS: TestReportSeriesDefectsDoNotBreakReport (1.10s)
+--- PASS: TestReportSeriesDefectsDoNotBreakReport (0.91s)
 === RUN   TestReportDivergenceUsesReasonAtBuy
 --- PASS: TestReportDivergenceUsesReasonAtBuy (0.08s)
 === RUN   TestReportVerdictWaitsForLaggingMarket
---- PASS: TestReportVerdictWaitsForLaggingMarket (2.79s)
+--- PASS: TestReportVerdictWaitsForLaggingMarket (2.41s)
 === RUN   TestReportPerMarketCountsAndFlags
---- PASS: TestReportPerMarketCountsAndFlags (0.09s)
+--- PASS: TestReportPerMarketCountsAndFlags (0.10s)
 === RUN   TestReportAccountArithmetic
 === RUN   TestReportAccountArithmetic/B_ahead_of_B-noavg
 === RUN   TestReportAccountArithmetic/B_behind_B-noavg
---- PASS: TestReportAccountArithmetic (0.05s)
+--- PASS: TestReportAccountArithmetic (0.04s)
     --- PASS: TestReportAccountArithmetic/B_ahead_of_B-noavg (0.02s)
     --- PASS: TestReportAccountArithmetic/B_behind_B-noavg (0.02s)
 === RUN   TestReportFillStageNoDisclosureLine
@@ -1445,7 +1449,7 @@
 === RUN   TestReportDisclosureGapLines
 --- PASS: TestReportDisclosureGapLines (0.00s)
 === RUN   TestAssembleLaneAUSForm4UnparsableNotRetriedNorCached
---- PASS: TestAssembleLaneAUSForm4UnparsableNotRetriedNorCached (0.03s)
+--- PASS: TestAssembleLaneAUSForm4UnparsableNotRetriedNorCached (0.02s)
 === RUN   TestUSEarnRecordTieBreaks
 --- PASS: TestUSEarnRecordTieBreaks (0.00s)
 === RUN   TestDiscNotJSONWaitErrorStops
@@ -1461,113 +1465,113 @@
 === RUN   TestUniverseKeysRowsBySymbolAndExcludesMissing
 --- PASS: TestUniverseKeysRowsBySymbolAndExcludesMissing (0.00s)
 === RUN   TestUniverseTopNBatchesAndDuplicates
---- PASS: TestUniverseTopNBatchesAndDuplicates (0.02s)
+--- PASS: TestUniverseTopNBatchesAndDuplicates (0.01s)
 === RUN   TestUniverseMarketCapIsExactDecimal
 --- PASS: TestUniverseMarketCapIsExactDecimal (0.00s)
 === RUN   TestSupplierTradingDaysAndCalendar
---- PASS: TestSupplierTradingDaysAndCalendar (0.04s)
+--- PASS: TestSupplierTradingDaysAndCalendar (0.02s)
 === RUN   TestSupplierFetchesHeldAndPendingSymbols
---- PASS: TestSupplierFetchesHeldAndPendingSymbols (0.08s)
+--- PASS: TestSupplierFetchesHeldAndPendingSymbols (0.05s)
 === RUN   TestRunHandsSupplierTheLedgerItJustComputed
---- PASS: TestRunHandsSupplierTheLedgerItJustComputed (0.15s)
+--- PASS: TestRunHandsSupplierTheLedgerItJustComputed (0.10s)
 === RUN   TestRunCommandEndToEnd
---- PASS: TestRunCommandEndToEnd (0.66s)
+--- PASS: TestRunCommandEndToEnd (0.52s)
 === RUN   TestRunCommandRefusals
 --- PASS: TestRunCommandRefusals (0.04s)
 === RUN   TestRunRefusesStageOnTransientFailure
---- PASS: TestRunRefusesStageOnTransientFailure (0.07s)
+--- PASS: TestRunRefusesStageOnTransientFailure (0.06s)
 === RUN   TestRunUSResumesSignalsAfterFillsOnly
---- PASS: TestRunUSResumesSignalsAfterFillsOnly (0.07s)
+--- PASS: TestRunUSResumesSignalsAfterFillsOnly (0.06s)
 === RUN   TestUnconfirmedUniverseIsRecordedNotReused
---- PASS: TestUnconfirmedUniverseIsRecordedNotReused (0.12s)
+--- PASS: TestUnconfirmedUniverseIsRecordedNotReused (0.09s)
 === RUN   TestUniverseGuardsEachExcludeTheirOwnRow
 --- PASS: TestUniverseGuardsEachExcludeTheirOwnRow (0.01s)
 === RUN   TestSupplierFillsUndecidableBranches
---- PASS: TestSupplierFillsUndecidableBranches (0.06s)
+--- PASS: TestSupplierFillsUndecidableBranches (0.05s)
 === RUN   TestRunDisclosureArgs
 --- PASS: TestRunDisclosureArgs (0.06s)
 === RUN   TestRunDisclosureSecretsAtD2Paths
 --- PASS: TestRunDisclosureSecretsAtD2Paths (0.00s)
 === RUN   TestRunKRLaneAEndToEnd
---- PASS: TestRunKRLaneAEndToEnd (0.11s)
+--- PASS: TestRunKRLaneAEndToEnd (0.08s)
 === RUN   TestRunDisclosureCapAndTransientResume
---- PASS: TestRunDisclosureCapAndTransientResume (0.11s)
+--- PASS: TestRunDisclosureCapAndTransientResume (0.10s)
 === RUN   TestRunSkipsDisclosureWhenOfficialAlreadyFailed
---- PASS: TestRunSkipsDisclosureWhenOfficialAlreadyFailed (0.15s)
+--- PASS: TestRunSkipsDisclosureWhenOfficialAlreadyFailed (0.11s)
 === RUN   TestSupplierAsksMinuteFromFirstLabel
---- PASS: TestSupplierAsksMinuteFromFirstLabel (0.03s)
+--- PASS: TestSupplierAsksMinuteFromFirstLabel (0.02s)
 === RUN   TestRunUSResumesNextDayAfterFillsOnlyDay
---- PASS: TestRunUSResumesNextDayAfterFillsOnlyDay (0.12s)
+--- PASS: TestRunUSResumesNextDayAfterFillsOnlyDay (0.10s)
 === RUN   TestRunPrintsHTTPAttempts
---- PASS: TestRunPrintsHTTPAttempts (0.03s)
+--- PASS: TestRunPrintsHTTPAttempts (0.02s)
 === RUN   TestRunCallCapAsksToRaiseMaxCalls
 --- PASS: TestRunCallCapAsksToRaiseMaxCalls (0.04s)
 === RUN   TestRunKRSignalsFloorIs2000KST
---- PASS: TestRunKRSignalsFloorIs2000KST (0.06s)
+--- PASS: TestRunKRSignalsFloorIs2000KST (0.05s)
 === RUN   TestSupplierFloorsHoldOnEveryPath
 --- PASS: TestSupplierFloorsHoldOnEveryPath (0.08s)
 === RUN   TestRunRefusesWithoutDisclosureAssembler
 --- PASS: TestRunRefusesWithoutDisclosureAssembler (0.13s)
 === RUN   TestUniverseRecordsFetchTime
---- PASS: TestUniverseRecordsFetchTime (0.12s)
+--- PASS: TestUniverseRecordsFetchTime (0.10s)
 === RUN   TestReportCarriesUniverseBasisAndLateFetchCount
---- PASS: TestReportCarriesUniverseBasisAndLateFetchCount (0.35s)
+--- PASS: TestReportCarriesUniverseBasisAndLateFetchCount (0.34s)
 === RUN   TestReportRefusesUnreadableUniverseFetchTime
---- PASS: TestReportRefusesUnreadableUniverseFetchTime (0.05s)
+--- PASS: TestReportRefusesUnreadableUniverseFetchTime (0.04s)
 === RUN   TestRunRefusesRewriteBeforeOpening
 --- PASS: TestRunRefusesRewriteBeforeOpening (0.16s)
 === RUN   TestRunKRLaneBAveragingAcrossDays
---- PASS: TestRunKRLaneBAveragingAcrossDays (0.28s)
+--- PASS: TestRunKRLaneBAveragingAcrossDays (0.26s)
 === RUN   TestRunKRFillsOpensNoDisclosureSession
 --- PASS: TestRunKRFillsOpensNoDisclosureSession (0.04s)
 === RUN   TestRunKRFillsRejectsDisclosureArgs
 --- PASS: TestRunKRFillsRejectsDisclosureArgs (0.01s)
 === RUN   TestRunSignalsAuthFailureMakesNoDisclosureCall
---- PASS: TestRunSignalsAuthFailureMakesNoDisclosureCall (0.04s)
+--- PASS: TestRunSignalsAuthFailureMakesNoDisclosureCall (0.03s)
 === RUN   TestRunUSLaneAReachesGapRule
---- PASS: TestRunUSLaneAReachesGapRule (0.30s)
+--- PASS: TestRunUSLaneAReachesGapRule (0.28s)
 === RUN   TestRunUSForm4OnOffIdentical
---- PASS: TestRunUSForm4OnOffIdentical (0.31s)
+--- PASS: TestRunUSForm4OnOffIdentical (0.27s)
 === RUN   TestRunKRLimitWritesDeferredStage
---- PASS: TestRunKRLimitWritesDeferredStage (0.11s)
+--- PASS: TestRunKRLimitWritesDeferredStage (0.09s)
 === RUN   TestRunKRLateSignalsIsBackfill
---- PASS: TestRunKRLateSignalsIsBackfill (0.08s)
+--- PASS: TestRunKRLateSignalsIsBackfill (0.07s)
 === RUN   TestRunKRFillsBackfillsSignalsCacheOnly
 === RUN   TestRunKRFillsBackfillsSignalsCacheOnly/no_cache
 === RUN   TestRunKRFillsBackfillsSignalsCacheOnly/cache
---- PASS: TestRunKRFillsBackfillsSignalsCacheOnly (0.29s)
+--- PASS: TestRunKRFillsBackfillsSignalsCacheOnly (0.26s)
     --- PASS: TestRunKRFillsBackfillsSignalsCacheOnly/no_cache (0.09s)
-    --- PASS: TestRunKRFillsBackfillsSignalsCacheOnly/cache (0.10s)
+    --- PASS: TestRunKRFillsBackfillsSignalsCacheOnly/cache (0.09s)
 === RUN   TestRunUSSkippedDayIsBackfillPerStage
---- PASS: TestRunUSSkippedDayIsBackfillPerStage (0.25s)
+--- PASS: TestRunUSSkippedDayIsBackfillPerStage (0.19s)
 === RUN   TestRunUSFutureCalendarFailureMakesNoEDGARCall
 === RUN   TestRunUSFutureCalendarFailureMakesNoEDGARCall/Service_Unavailable
 === RUN   TestRunUSFutureCalendarFailureMakesNoEDGARCall/Unauthorized
---- PASS: TestRunUSFutureCalendarFailureMakesNoEDGARCall (0.13s)
-    --- PASS: TestRunUSFutureCalendarFailureMakesNoEDGARCall/Service_Unavailable (0.06s)
-    --- PASS: TestRunUSFutureCalendarFailureMakesNoEDGARCall/Unauthorized (0.07s)
+--- PASS: TestRunUSFutureCalendarFailureMakesNoEDGARCall (0.10s)
+    --- PASS: TestRunUSFutureCalendarFailureMakesNoEDGARCall/Service_Unavailable (0.04s)
+    --- PASS: TestRunUSFutureCalendarFailureMakesNoEDGARCall/Unauthorized (0.06s)
 === RUN   TestSupplierPassesHeldToDisclosureSession
 --- PASS: TestSupplierPassesHeldToDisclosureSession (0.03s)
 === RUN   TestRunUSReportHeadHasEarningsReasonLine
---- PASS: TestRunUSReportHeadHasEarningsReasonLine (0.16s)
+--- PASS: TestRunUSReportHeadHasEarningsReasonLine (0.15s)
 === RUN   TestSupplierFutureDaysStopsOnSameOrMalformedNext
-=== RUN   TestSupplierFutureDaysStopsOnSameOrMalformedNext/same_day
 === RUN   TestSupplierFutureDaysStopsOnSameOrMalformedNext/malformed
+=== RUN   TestSupplierFutureDaysStopsOnSameOrMalformedNext/same_day
 --- PASS: TestSupplierFutureDaysStopsOnSameOrMalformedNext (0.02s)
-    --- PASS: TestSupplierFutureDaysStopsOnSameOrMalformedNext/same_day (0.01s)
     --- PASS: TestSupplierFutureDaysStopsOnSameOrMalformedNext/malformed (0.01s)
+    --- PASS: TestSupplierFutureDaysStopsOnSameOrMalformedNext/same_day (0.01s)
 === RUN   TestRunStdoutListsEverySymbolPerStage
 === RUN   TestRunStdoutListsEverySymbolPerStage/limit
 === RUN   TestRunStdoutListsEverySymbolPerStage/backfill
---- PASS: TestRunStdoutListsEverySymbolPerStage (0.14s)
-    --- PASS: TestRunStdoutListsEverySymbolPerStage/limit (0.07s)
-    --- PASS: TestRunStdoutListsEverySymbolPerStage/backfill (0.07s)
+--- PASS: TestRunStdoutListsEverySymbolPerStage (0.12s)
+    --- PASS: TestRunStdoutListsEverySymbolPerStage/limit (0.06s)
+    --- PASS: TestRunStdoutListsEverySymbolPerStage/backfill (0.06s)
 === RUN   TestOfficialReaderMethodSetIsExactlyTheReads
 --- PASS: TestOfficialReaderMethodSetIsExactlyTheReads (0.00s)
 === RUN   TestOfficialTrapMirrorsEveryForbiddenMethod
 --- PASS: TestOfficialTrapMirrorsEveryForbiddenMethod (0.00s)
 === RUN   TestOfficialEntryPointsNeverCallOrderMethods
---- PASS: TestOfficialEntryPointsNeverCallOrderMethods (0.05s)
+--- PASS: TestOfficialEntryPointsNeverCallOrderMethods (0.04s)
 === RUN   TestScoreGrowthTable
 --- PASS: TestScoreGrowthTable (0.00s)
 === RUN   TestScoreProfitabilityTable
@@ -1613,7 +1617,7 @@
 === RUN   TestSessionCalendarInput
 --- PASS: TestSessionCalendarInput (0.00s)
 === RUN   TestStateRerunSameDayRefused
---- PASS: TestStateRerunSameDayRefused (0.03s)
+--- PASS: TestStateRerunSameDayRefused (0.02s)
 === RUN   TestStateSignalsNeedFills
 --- PASS: TestStateSignalsNeedFills (0.03s)
 === RUN   TestStateWriteCallsSync
@@ -1631,24 +1635,24 @@
 === RUN   TestStateCrashResidueIgnored
 --- PASS: TestStateCrashResidueIgnored (0.04s)
 === RUN   TestStateGapFillUpToTen
---- PASS: TestStateGapFillUpToTen (0.34s)
+--- PASS: TestStateGapFillUpToTen (0.29s)
 === RUN   TestStateGapFillElevenRefused
---- PASS: TestStateGapFillElevenRefused (0.32s)
+--- PASS: TestStateGapFillElevenRefused (0.31s)
 === RUN   TestStateUnconfirmedDayNotWritten
---- PASS: TestStateUnconfirmedDayNotWritten (0.14s)
+--- PASS: TestStateUnconfirmedDayNotWritten (0.13s)
 === RUN   TestStateInputsCarryNoSecrets
 --- PASS: TestStateInputsCarryNoSecrets (0.00s)
 === RUN   TestStateRejectsSymlinkedTree
 === RUN   TestStateRejectsSymlinkedTree/market_dir_symlink
 === RUN   TestStateRejectsSymlinkedTree/stage_file_symlink
---- PASS: TestStateRejectsSymlinkedTree (0.45s)
+--- PASS: TestStateRejectsSymlinkedTree (0.38s)
     --- PASS: TestStateRejectsSymlinkedTree/market_dir_symlink (0.00s)
-    --- PASS: TestStateRejectsSymlinkedTree/stage_file_symlink (0.06s)
+    --- PASS: TestStateRejectsSymlinkedTree/stage_file_symlink (0.05s)
 === RUN   TestStateRejectsMalformedTree
 === RUN   TestStateRejectsMalformedTree/unknown_entry_in_a_day_dir
 === RUN   TestStateRejectsMalformedTree/symlinked_day_dir
 === RUN   TestStateRejectsMalformedTree/day_dir_that_is_not_a_date
---- PASS: TestStateRejectsMalformedTree (0.34s)
+--- PASS: TestStateRejectsMalformedTree (0.30s)
     --- PASS: TestStateRejectsMalformedTree/unknown_entry_in_a_day_dir (0.00s)
     --- PASS: TestStateRejectsMalformedTree/symlinked_day_dir (0.00s)
     --- PASS: TestStateRejectsMalformedTree/day_dir_that_is_not_a_date (0.00s)
@@ -1674,17 +1678,17 @@
 --- PASS: TestStateWriteFilesSyncedRefusesExisting (0.00s)
 === RUN   TestOfficialClosureHasNoForbiddenPackages
     static_official_test.go:136: 폐포의 저장소 내부 패키지 15개: [internal/settingmeta internal/exitpolicy internal/version internal/config internal/app/paths internal/clock internal/costs internal/domain internal/accountbudget internal/orderintent internal/redact internal/orderlineage internal/trading internal/official tools/a233-lane-paper-compare]
---- PASS: TestOfficialClosureHasNoForbiddenPackages (0.05s)
+--- PASS: TestOfficialClosureHasNoForbiddenPackages (0.03s)
 === RUN   TestOfficialNoOrderMethodNamedInSource
---- PASS: TestOfficialNoOrderMethodNamedInSource (0.02s)
+--- PASS: TestOfficialNoOrderMethodNamedInSource (0.01s)
 === RUN   TestOfficialForbiddenListCoversEveryWriteMethod
     static_official_test.go:276: 공개 쓰기 메서드 7개: [CancelConditionalOrder CancelOrder CreateConditionalOrder ModifyConditionalOrder ModifyConditionalOrderRef ModifyOrder PlaceOrder] (쓰기 원시 포함 전체 11개)
---- PASS: TestOfficialForbiddenListCoversEveryWriteMethod (0.01s)
+--- PASS: TestOfficialForbiddenListCoversEveryWriteMethod (0.00s)
 === RUN   TestOfficialOrderPackagesSymbolWhitelist
-    static_official_test.go:362: 타입 검사 34902 식 · 소요 177ms
---- PASS: TestOfficialOrderPackagesSymbolWhitelist (0.18s)
+    static_official_test.go:362: 타입 검사 34985 식 · 소요 119ms
+--- PASS: TestOfficialOrderPackagesSymbolWhitelist (0.12s)
 === RUN   TestOfficialClientNamesEqualWhitelist
---- PASS: TestOfficialClientNamesEqualWhitelist (0.15s)
+--- PASS: TestOfficialClientNamesEqualWhitelist (0.11s)
 === RUN   TestEdgarSubmissionsSIC
 --- PASS: TestEdgarSubmissionsSIC (0.01s)
 === RUN   TestEdgarUSBalanceMappingAAPL
@@ -1734,7 +1738,7 @@
 === RUN   TestValValidateRecordModel
 --- PASS: TestValValidateRecordModel (0.00s)
 === RUN   TestVerifyCleanStatePasses
---- PASS: TestVerifyCleanStatePasses (0.36s)
+--- PASS: TestVerifyCleanStatePasses (0.37s)
 === RUN   TestVerifyEmptyStateIsAnError
 --- PASS: TestVerifyEmptyStateIsAnError (0.00s)
 === RUN   TestVerifyCatchesTamper
@@ -1746,16 +1750,16 @@
 === RUN   TestVerifyCatchesTamper/deleted_middle_signals_stage
 === RUN   TestVerifyCatchesTamper/swapped_day_dirs
 === RUN   TestVerifyCatchesTamper/reordered_accounts
---- PASS: TestVerifyCatchesTamper (0.60s)
-    --- PASS: TestVerifyCatchesTamper/one_byte_in_accounts_cash_of_account_B (0.04s)
+--- PASS: TestVerifyCatchesTamper (0.49s)
+    --- PASS: TestVerifyCatchesTamper/one_byte_in_accounts_cash_of_account_B (0.03s)
     --- PASS: TestVerifyCatchesTamper/one_byte_in_signals (0.01s)
-    --- PASS: TestVerifyCatchesTamper/one_byte_in_inputs_(a_minute_price) (0.05s)
-    --- PASS: TestVerifyCatchesTamper/deleted_signals.json (0.08s)
-    --- PASS: TestVerifyCatchesTamper/deleted_middle_day_dir (0.02s)
+    --- PASS: TestVerifyCatchesTamper/one_byte_in_inputs_(a_minute_price) (0.04s)
+    --- PASS: TestVerifyCatchesTamper/deleted_signals.json (0.06s)
+    --- PASS: TestVerifyCatchesTamper/deleted_middle_day_dir (0.01s)
     --- PASS: TestVerifyCatchesTamper/deleted_middle_signals_stage (0.00s)
-    --- PASS: TestVerifyCatchesTamper/swapped_day_dirs (0.06s)
-    --- PASS: TestVerifyCatchesTamper/reordered_accounts (0.05s)
+    --- PASS: TestVerifyCatchesTamper/swapped_day_dirs (0.05s)
+    --- PASS: TestVerifyCatchesTamper/reordered_accounts (0.04s)
 === RUN   TestOfflineFilesTouchNoClockNetworkOrClient
 --- PASS: TestOfflineFilesTouchNoClockNetworkOrClient (0.00s)
 PASS
-ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	33.643s
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	30.885s

@@ -20,6 +20,7 @@ ns["MUT"] = os.path.join(ROOT, "tools", f"a233-v2-mut-{os.getpid()}")
 ns["STALE_PREFIX"] = "a233-v2-mut-"
 
 AC, LA, LB, RU, RP = "account.go", "lanea.go", "laneb.go", "rules.go", "report.go"
+AD = "account_day.go"
 LADDER = "level := roundHalfEven(add(avg, mul(atr, big.NewRat(int64(k), 1))), priceUnit[m])"
 TARGET = "up := roundHalfEven(add(fill, mul(targetATRMult, atr)), priceUnit[m])"
 # 리뷰 뒤 진입 블록: 일봉 사유(daily_missing 등)를 먼저 남기고, 일봉이 있을 때만 entryATR 을 부름.
@@ -80,6 +81,16 @@ M = [
     ("E06", LA, [(WHYGUARD, "\t\tif true { // 일봉이 없으면")], "레인 A: 일봉 사유(daily_missing 등)를 entryATR 사유로 덮어씀(리뷰 adversarial #7)"),
     ("E07", LB, [(WHYGUARD, "\t\tif true { // 일봉이 없으면")], "레인 B: 일봉 사유(daily_missing 등)를 entryATR 사유로 덮어씀(리뷰 adversarial #7)"),
     ("E08", RU, [("if !ok || atr.Sign() <= 0 {", "if !ok {")], "ATR 0(평탄 창)을 결측으로 보지 않음 → 손절선 = 진입가 주문(리뷰 adversarial #1)"),
+    # --- 체결 시점 손절선 ≤ 0: 주문 단위로 닫음(Manager V2 검토 수리) ---
+    ("F01", AD, [("\t\t\tif _, ok := stopLine(m, mustRat(out.Price), atr); !ok {\n", "\t\t\tif _, ok := stopLine(m, mustRat(out.Price), atr); false && !ok {\n")],
+     "체결 시점 가드 삭제 → openPosition 방어선 오류로 단계가 멈춤"),
+    ("F02", AD, [("\t\t\t\tlog.event(a, m, o.Symbol, EventNotHeld, ReasonStopNotPositive, \"\")\n", "")],
+     "가드가 사건 없이 조용히 건너뜀"),
+    ("F03", AD, [("\t\t\t\tlog.event(a, m, o.Symbol, EventNotHeld, ReasonStopNotPositive, \"\")\n",
+                  "\t\t\t\tlog.event(a, m, o.Symbol, EventNotHeld, ReasonStopNotPositive, \"\")\n\t\t\t\ta.Orders = append(a.Orders, o)\n")],
+     "가드가 주문을 소비하지 않고 남김(다음 날로 넘김)"),
+    ("F04", RP, [("\t\t\t\t\tns = append(ns, e.Account+\" \"+e.Symbol)\n", "")],
+     "리포트의 「손절선 0 이하」 집계 삭제"),
     ("E05", LA, [("High52: fmtPrice(m, roundHalfEven(sig.high52, priceUnit[m]))", "High52: fmtPrice(m, ceilTo(sig.high52, priceUnit[m]))")],
      "주문 52주 고가 맞춤 half-even → 올림(옛 코드)"),
     # --- 맞춤 ---
@@ -96,7 +107,7 @@ M = [
     ("V04", AC, [("\t\t\t\tif _, err := parseATR(\"atr\", o.ATR); err != nil {", "\t\t\t\tif _, err := parseATR(\"atr\", o.ATR); false && err != nil {")],
      "주문 ATR 값 검사 삭제"),
     # --- 리포트 문구 ---
-    ("P01", RP, [("\tline(\"%s(신규 진입 주문 없음 — 계좌·종목·일 건수와 종목): %s\", reportATRMissing, strings.Join(miss, \" · \"))\n", "")],
+    ("P01", RP, [("\tline(\"%s(신규 진입 주문 없음 — 계좌·종목·일 건수와 종목): %s · 손절선 0 이하 %s\", reportATRMissing, strings.Join(miss, \" · \"), strings.Join(neg, \" · \"))\n", "\t_ = neg\n")],
      "「ATR 결측 — 손절선 미정」 줄 삭제"),
     ("P02", RP, [("\tline(\"%s(레인 A 진입 체결 건수와 종목): %s\", reportHigh52BelowEntry, strings.Join(low, \" · \"))\n", "")],
      "「52주 고가가 진입가 아래 — 2 ATR 기준 적용」 줄 삭제"),

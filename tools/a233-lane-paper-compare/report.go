@@ -1390,21 +1390,26 @@ func (r *reporter) usEarningsReasonLine(line func(string, ...any)) {
 }
 
 // atrRuleLines 는 ATR 규칙의 기록 코드 · 값 필드를 사람 말로 바꾼 머리 줄 셋임(사람 결정 D10 79 · 81 G6 — 기록은 짧은 코드, 리포트가 문장으로).
-//   - 「ATR 결측 — 손절선 미정」: 신규 진입 주문을 안 낸 not_held atr_unavailable(물타기 금지 averaging_blocked 의 같은 코드는 세지 않음).
+//   - 「ATR 결측 — 손절선 미정」: 신규 진입 주문을 안 낸 not_held atr_unavailable(물타기 금지 averaging_blocked 의 같은 코드는 세지 않음),
+//     같은 줄 끝 「손절선 0 이하」: not_held stop_not_positive(신호 단계 주문 없음 · 체결 단계 그 주문만 안 삼).
 //   - 「52주 고가가 진입가 아래 — 2 ATR 기준 적용」: 그 사유가 붙은 레인 A 진입 체결.
 //   - 손절 · 목표 · 분할 매도 체결마다 날짜 · 계좌 · 종목 · 규칙 값 문장(level), 물타기 뒤 단계에는 「평단 변동으로 단계 하향」.
 func (r *reporter) atrRuleLines(line func(string, ...any)) {
-	var miss, low, exits []string
+	var miss, neg, low, exits []string
 	for _, m := range []Market{MarketKR, MarketUS} {
 		if len(r.st[m]) == 0 {
 			miss, low, exits = append(miss, string(m)+" "+reportNoRecord), append(low, string(m)+" "+reportNoRecord), append(exits, string(m)+" "+reportNoRecord)
+			neg = append(neg, string(m)+" "+reportNoRecord)
 			continue
 		}
-		var ms, ls, es []string
+		var ms, ns, ls, es []string
 		for _, l := range r.st[m] {
 			for _, e := range l.acc.Events {
 				if e.Kind == EventNotHeld && e.Reason == ReasonATRUnavailable {
 					ms = append(ms, e.Account+" "+e.Symbol)
+				}
+				if e.Kind == EventNotHeld && e.Reason == ReasonStopNotPositive { // 신호 단계(종가 기준) · 체결 단계(체결가 기준) 둘 다
+					ns = append(ns, e.Account+" "+e.Symbol)
 				}
 			}
 			for _, id := range reportAccounts {
@@ -1424,13 +1429,13 @@ func (r *reporter) atrRuleLines(line func(string, ...any)) {
 			}
 			return fmt.Sprintf("%s %d(%s)", m, len(xs), strings.Join(xs, ", "))
 		}
-		miss, low = append(miss, count(ms)), append(low, count(ls))
+		miss, neg, low = append(miss, count(ms)), append(neg, count(ns)), append(low, count(ls))
 		if len(es) == 0 {
 			es = []string{"없음"}
 		}
 		exits = append(exits, string(m)+" "+strings.Join(es, "; "))
 	}
-	line("%s(신규 진입 주문 없음 — 계좌·종목·일 건수와 종목): %s", reportATRMissing, strings.Join(miss, " · "))
+	line("%s(신규 진입 주문 없음 — 계좌·종목·일 건수와 종목): %s · 손절선 0 이하 %s", reportATRMissing, strings.Join(miss, " · "), strings.Join(neg, " · "))
 	line("%s(레인 A 진입 체결 건수와 종목): %s", reportHigh52BelowEntry, strings.Join(low, " · "))
 	line("손절 · 목표 · 분할 매도 체결(사유 — 규칙 값): %s", strings.Join(exits, " · "))
 }

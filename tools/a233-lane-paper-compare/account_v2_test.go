@@ -477,9 +477,12 @@ func TestV2ReportPhrases(t *testing.T) {
 	plain.Kind, plain.Reason, plain.Level = TradeTakeProfit, "step_1", "1050"
 	writeSynth(t, root, MarketKR, d, StageFills, synthStage{trades: map[string][]Trade{
 		AccountA: {entry, target}, AccountB: {stop, step, delayed}, AccountBNoAvg: {plain},
+	}, events: []Event{
+		{Account: AccountB, Market: MarketKR, Symbol: "N", Kind: EventNotHeld, Reason: ReasonStopNotPositive}, // 체결 단계: 체결가 기준 손절선 ≤ 0 — 그 주문만 안 삼
 	}})
 	writeSynth(t, root, MarketKR, d, stageSignals, synthStage{events: []Event{
 		{Account: AccountA, Market: MarketKR, Symbol: "M", Kind: EventNotHeld, Reason: ReasonATRUnavailable},
+		{Account: AccountA, Market: MarketKR, Symbol: "Z", Kind: EventNotHeld, Reason: ReasonStopNotPositive},         // 신호 단계: 종가 기준 손절선 ≤ 0
 		{Account: AccountB, Market: MarketKR, Symbol: "M", Kind: EventAveragingBlocked, Reason: ReasonATRUnavailable}, // 물타기 금지 사유는 세지 않음
 	}})
 	out, err := Report(root, d)
@@ -488,7 +491,7 @@ func TestV2ReportPhrases(t *testing.T) {
 	}
 	head := out[:strings.Index(out, reportBodyMarker)]
 	for _, w := range []string{
-		reportATRMissing + "(신규 진입 주문 없음 — 계좌·종목·일 건수와 종목): KR 1(A M) · US " + reportNoRecord,
+		reportATRMissing + "(신규 진입 주문 없음 — 계좌·종목·일 건수와 종목): KR 1(A M) · US " + reportNoRecord + " · 손절선 0 이하 KR 2(B N, A Z) · US " + reportNoRecord,
 		reportHigh52BelowEntry + "(레인 A 진입 체결 건수와 종목): KR 1(A H) · US " + reportNoRecord,
 		d + " B X 3 ATR 손절 — 130757 이탈",
 		d + " B Y 3 ATR 손절 — 850 이탈 · 지연 손절",
@@ -505,14 +508,57 @@ func TestV2ReportPhrases(t *testing.T) {
 	}
 }
 
-// TestV2FillStopNotPositiveStopsPhase 는 체결 단계에서 체결가 − 3 × 진입 ATR ≤ 0 이면 손절 없는 포지션을 만들지 않고 체결 단계가 오류로 멈춤을 고정함
-// (Manager 지시: 조용한 무손절 포지션 금지). buyFill 단위 시험과 달리 placeBuy · fillDay 를 거쳐 오류가 삼켜지지 않는지 봄.
-func TestV2FillStopNotPositiveStopsPhase(t *testing.T) {
-	b := newFillBench(t)
-	b.stock("P", "1270", "1270", nil)
-	b.l.Accounts[0].Orders = []Order{{Market: MarketKR, Symbol: "P", Sector: "C26", Side: SideBuy, Kind: OrderEntry, Budget: "800000", New: true, Tranche: 1, ATR: "500", High52: "1400", SignalDate: b.days[0]}}
-	if _, _, err := b.runErr(); err == nil || !strings.Contains(err.Error(), "opens P with a stop line at or below zero") {
-		t.Fatalf("err = %v, want the openPosition stop-line error (1270 − 3 × 500 < 0)", err)
+// TestV2FillStopNotPositiveSkipsOrderOnly 는 체결가 − 3 × 진입 ATR ≤ 0 인 신규 매수가 단계를 멈추지 않고 그 주문만 안 삼을 고정함
+// (Manager V2 검토 — 실패는 주문 단위로 닫음: 단계를 멈추면 같은 입력 · 같은 주문이 다음 실행도 멈춰 시장이 영구히 섬).
+// (가) P(진입 ATR 500 · 체결 1270): not_held stop_not_positive 하나, 포지션 · 체결 없음, 주문은 소비(다음 날로 안 넘김).
+// (나) 같은 봉의 Q 신규 매수 · 같은 날 X 시가 매도는 정상 체결 — P 주문이 없는 같은 세계와 원장(현금 · 포지션 · 주문)이 바이트 같음.
+func TestV2FillStopNotPositiveSkipsOrderOnly(t *testing.T) {
+	bench := func(withP bool) (Ledger, DayLog) {
+		b := newFillBench(t)
+		b.stock("P", "1270", "1270", nil)
+		b.stock("Q", "1270", "1270", nil)
+		b.stock("X", "950", "950", nil)
+		a := &b.l.Accounts[0]
+		a.Positions = []Position{withStopPct(Position{Market: MarketKR, Symbol: "X", Sector: "C27", Qty: "100", AvgPrice: "1000.0000", Invested: "100000", LastBuyPrice: "1000", LastBuyQty: "100", Target: "1200", Tranche: 1}, 12)}
+		a.Orders = []Order{
+			{Market: MarketKR, Symbol: "Q", Sector: "C28", Side: SideBuy, Kind: OrderEntry, Budget: "800000", New: true, Tranche: 1, ATR: "50", High52: "1400", SignalDate: b.days[0]},
+			{Market: MarketKR, Symbol: "X", Side: SideSell, Kind: OrderOpen, Qty: "100", Reason: "ma20_break", SignalDate: b.days[0]},
+		}
+		if withP {
+			a.Orders = append([]Order{{Market: MarketKR, Symbol: "P", Sector: "C26", Side: SideBuy, Kind: OrderEntry, Budget: "800000", New: true, Tranche: 1, ATR: "500", High52: "1400", SignalDate: b.days[0]}}, a.Orders...)
+		}
+		l, log, err := b.runErr()
+		if err != nil {
+			t.Fatalf("withP=%v: FillPhase stopped: %v (want the P order skipped, not the phase)", withP, err)
+		}
+		return l, log
+	}
+	l, log := bench(true)
+	ref, refLog := bench(false)
+	if got := kinds(log.Trades[AccountA]); strings.Join(got, ",") != strings.Join(kinds(refLog.Trades[AccountA]), ",") || len(got) != 2 {
+		t.Errorf("A trades = %v, want the same two fills as without P (Q entry · X open sell) = %v", got, kinds(refLog.Trades[AccountA]))
+	}
+	if _, held := l.Accounts[0].position(MarketKR, "P"); held {
+		t.Errorf("P opened: %+v", l.Accounts[0].Positions)
+	}
+	if _, held := l.Accounts[0].position(MarketKR, "Q"); !held {
+		t.Errorf("Q not opened: %+v", l.Accounts[0].Positions)
+	}
+	if jsonOf(t, l) != jsonOf(t, ref) {
+		t.Errorf("ledger differs from the world without P:\n%s\nwant\n%s", jsonOf(t, l), jsonOf(t, ref))
+	}
+	var extra []Event
+	for _, e := range log.Events {
+		if e.Symbol == "P" {
+			extra = append(extra, e)
+		}
+	}
+	want := []Event{{Account: AccountA, Market: MarketKR, Symbol: "P", Kind: EventNotHeld, Reason: ReasonStopNotPositive}}
+	if jsonOf(t, extra) != jsonOf(t, want) {
+		t.Errorf("P events = %s, want %s", jsonOf(t, extra), jsonOf(t, want))
+	}
+	if len(log.Events) != len(refLog.Events)+1 {
+		t.Errorf("events = %d, want the reference %d plus the one P event", len(log.Events), len(refLog.Events))
 	}
 }
 

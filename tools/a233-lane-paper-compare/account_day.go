@@ -667,6 +667,16 @@ func (a *Account) entryWithGap(m Market, symbol string, fills Fills, idx GapResu
 // 수량 = 예산 ÷ 체결가 내림, 넘치면 줄이고 사유를 남김. 물타기는 고정 수량이라 상한을 넘으면 하지 않음. 산 여부를 돌려줌.
 func (a *Account) placeBuy(c *dayCtx, o Order, out Outcome, factor *big.Rat, marks map[string]*big.Rat, sigRegime RegimeResult, log *DayLog) (bool, error) {
 	m := c.in.Market
+	// 새 포지션을 여는 매수의 체결가 기준 손절선이 0 이하면 그 주문만 안 삼(장부 그대로 · 주문은 소비) — 단계를 오류로 멈추면 같은 입력 ·
+	// 같은 주문이 다음 실행도 멈춰 그 시장을 영구히 세우기 때문(Manager V2 검토). ATR 해석 실패는 openPosition 의 방어선 오류로 남김.
+	if _, held := a.position(m, o.Symbol); o.New && !held {
+		if atr, err := parseATR("order atr", o.ATR); err == nil {
+			if _, ok := stopLine(m, mustRat(out.Price), atr); !ok {
+				log.event(a, m, o.Symbol, EventNotHeld, ReasonStopNotPositive, "")
+				return false, nil
+			}
+		}
+	}
 	b, ok := a.book(m, marks)
 	if !ok {
 		log.event(a, m, o.Symbol, EventHeld, "equity_unavailable", "")
