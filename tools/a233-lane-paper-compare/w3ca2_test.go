@@ -18,10 +18,10 @@ func TestW3ca2D1086HumanLines(t *testing.T) {
 		{"한정(별도) - 강조사항 없음", DartAuditNonClean, "한정", ""},                    // 발동 — 범위 표지 규칙(D10 80)
 		{"한정의견. 강조사항 없음", DartAuditNonClean, "한정", ""},                       // 발동 — 판정 용어 꼴
 		// 더할 것
-		{"한정(個別) 강조사항 없음", DartAuditNonClean, "한정", ""},     // 발동 — 「限定」 이 아닌 묶음의 닫는 괄호는 경계
-		{"한정(別途) 강조사항 없음", DartAuditNonClean, "한정", ""},     // 발동
-		{"한정(限定) 의견", DartAuditNonClean, "한정", ""},          // 발동 — 넘긴 뒤 부정 낱말 없음
-		{"(연결) 한정(限定)되지 않습니다", DartAuditNonClean, "한정", ""}, // D10 86 (i) 되묻는 줄 — 사람 표는 미발동. 앞 범위 표지 규칙(D10 85 의 1)을 고치지 않아 발동(실측값)
+		{"한정(個別) 강조사항 없음", DartAuditNonClean, "한정", ""},                           // 발동 — 「限定」 이 아닌 묶음의 닫는 괄호는 경계
+		{"한정(別途) 강조사항 없음", DartAuditNonClean, "한정", ""},                           // 발동
+		{"한정(限定) 의견", DartAuditNonClean, "한정", ""},                                // 발동 — 넘긴 뒤 부정 낱말 없음
+		{"(연결) 한정(限定)되지 않습니다", DartAuditUnconfirmed, "", dartAuditOpinionUnknown}, // D10 86 (i) 되묻는 줄 — 사람 표대로 미발동(W3c-A4 가 앞 범위 표지 규칙을 지움, D10 88)
 	} {
 		v := s6Verdict(c.op)
 		if v.Outcome != c.out || v.NonCleanWord != c.word || v.Unconfirmed != c.reason {
@@ -47,7 +47,12 @@ func TestW3ca2LeakForms(t *testing.T) {
 // 공백 · 전각 공백 · 줄 안 공백은 dartAuditStrip 이 지우고, 전각 괄호 「（）」 는 NFKC 가 반각으로 바꿈 — 그래서 넘김. 줄바꿈은 절 경계라 넘기지 않음.
 func TestW3ca2GlossExactContent(t *testing.T) {
 	// 넘김 → 「없 · 않」 이 「한정」 을 지움(「적정」 이 없으므로 확인 불가)
+	// 닫는 낫표 「」」 는 W3c-A4 규칙 1(D10 88)로 절 경계가 아님 → 낫표 뒤 「않」 도 지움(A3 까지는 비적정)
 	for _, op := range []string{
+		"한정「限定」되지 않습니다",
+		"「한정」되지 않습니다",
+		"한정」되지 않습니다",
+		"한정(限定)」 않음",
 		"한정(限定)되지 않습니다",
 		"한정( 限定 )되지 않습니다",
 		"한정(　限定　)되지 않습니다",
@@ -58,8 +63,10 @@ func TestW3ca2GlossExactContent(t *testing.T) {
 		s6Want(t, op, DartAuditUnconfirmed, "", dartAuditOpinionUnknown)
 	}
 	// 「적정」 이 따로 있으면 통과(넘김은 「한정」 만 지움)
-	s6Want(t, "적정의견. 한정(限定)되지 않습니다", DartAuditPass, "", "")
-	// 안 넘김 → 닫는 괄호 · 낫표가 절 경계라 뒤 「않 · 없」 이 「한정」 에 닿지 않음 → 비적정
+	for _, op := range []string{"적정의견. 한정(限定)되지 않습니다", "적정의견. 「한정」되지 않습니다", "적정의견. 한정」되지 않습니다"} {
+		s6Want(t, op, DartAuditPass, "", "")
+	}
+	// 안 넘김 → 닫는 괄호가 절 경계라 뒤 「않 · 없」 이 「한정」 에 닿지 않음 → 비적정
 	for _, op := range []string{
 		"한정(限)되지 않습니다",
 		"한정(定)되지 않습니다",
@@ -70,17 +77,11 @@ func TestW3ca2GlossExactContent(t *testing.T) {
 		"한정(한정)되지 않습니다",
 		"한정()되지 않습니다",
 		"한정[限定]되지 않습니다", // 대괄호는 「한정(限定)」 표기가 아님
-		"한정「限定」되지 않습니다",
 		"한정(限定]되지 않습니다",
 		"한정(限定\n)되지 않습니다", // 줄바꿈은 절 경계
 		"한정(\n限定)되지 않습니다",
-		"「한정」되지 않습니다", // D10 86 (ii) — 닫는 낫표 넘김(Pe 갈래)은 없어짐 → 미발동에서 발동으로
-		"한정」되지 않습니다",
-		"적정의견. 「한정」되지 않습니다",
-		"적정의견. 한정」되지 않습니다",
 		"한정(限定)(가) 않음", // 넘기는 것은 「(限定)」 한 묶음뿐 — 둘째 묶음의 닫는 괄호는 경계
-		"한정(限定)」 않음",
-		"한정(限", // 끝에서 잘린 묶음 — 길이 검사(범위 밖 슬라이스 없음)
+		"한정(限",         // 끝에서 잘린 묶음 — 길이 검사(범위 밖 슬라이스 없음)
 		"한정(限定",
 	} {
 		s6Want(t, op, DartAuditNonClean, "한정", "")

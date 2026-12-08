@@ -1,0 +1,136 @@
+# 「그 밖」 2건 · 「참조 발동 / Go 미발동」 중 B1(앞 면제) 하나로 설명 안 되는 것 3건
+#   참조 발동 / Go 미발동 · 갈래 B7: "적정의견.한정\n의견 없음"
+#   참조 발동 / Go 미발동 · 갈래 B7: "적정의견.한정(限定)\n의견 없음"
+#   참조 발동 / Go 미발동 · 갈래 B8: "적정의견. 한정 - 강조사항없지않음"
+# W3c-A4 참조 대조 — HEAD 68e174a96, Go opendart_audit.go sha256 78cd67ad99252799 (작업 트리), 참조 rules.py sha256 30d48672f291935fd7ef677f0ed1e5498676bd2cdf0d0640a5bf3dd95309c4fb (--check-against 했음 — AST 같음)
+# 하네스: openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/w3ca4_ref_diff/ref_diff.py
+# 모집단 702건(시험 입구 기록 + testdata + 탐침, 문자열 전체) · 같음 580 · 다름 122(참조 발동/Go 미발동 24 · 참조 미발동/Go 발동 98)
+# 갈래별 수(한 문장에 갈래가 여럿 맞으면 「·」 로 같이 적음, 「+」 는 둘을 같이 맞춰야 같아짐): B1 21 · B2 16 · B2·B3·B7 2 · B2·B7 6 · B3 22 · B3+B4 2 · B3·B5 1 · B4 4 · B4·B7 2 · B5 9 · B6 3 · B7 31 · B8 1 · 그 밖 2
+# 갈래 이름: B1 앞 면제 · B2 앞 일반 부정어 · B3 정규화 · B4 낱말 · B5 」 밖 닫는 글자 · B6 묶음 안 줄바꿈 · B7 용어 꼴 · B8 선삭제 꼬리
+
+## 참조 발동 / Go 미발동 24건
+  [B1] "면제한정" | w3ca3_test.go
+  [B1] "면제한정(限定)" | w3ca3_test.go
+  [B1] "적정(연결), 면제 한정(限定)(기타)" | w3ca3_test.go
+  [B1] "적정(연결), 면제 한정(기타)" | s6_audit_clause_test.go, w3ca3_test.go
+  [B1] "적정의견. 면제 범위에 한정" | opendart_audit_s4_test.go, w3ca3_test.go
+  [B1] "적정의견. 면제 범위에 한정(限定)" | w3ca3_test.go
+  [B1] "적정의견. 면제된 한정" | w3ca3_test.go, w3ca4_test.go
+  [B1] "적정의견. 면제된 한정(限定)" | w3ca3_test.go
+  [B1] "적정의견.면제!한정됨" | s6_audit_clause_test.go
+  [B1] "적정의견.면제(한정됨" | s6_audit_clause_test.go
+  [B1] "적정의견.면제,한정됨" | s6_audit_clause_test.go
+  [B1] "적정의견.면제-한정됨" | s6_audit_clause_test.go
+  [B1] "적정의견.면제」한정(限定)됨" | w3ca3_test.go
+  [B1] "적정의견.면제」한정됨" | s6_audit_clause_test.go, w3ca3_test.go, w3ca4_test.go
+  [B1] "적정의견.면제가가가가가가가가한정" | opendart_audit_s5_test.go
+  [B1] "적정의견.면제가가가가가가가한정" | opendart_audit_s4_test.go, w3ca3_test.go
+  [B1] "적정의견.면제가가가가가가가한정(限定)" | w3ca3_test.go
+  [B1] "적정의견.면제가가가가가가한정" | opendart_audit_s4_test.go, w3ca3_test.go
+  [B1] "적정의견.면제가가가가가가한정(限定)" | w3ca3_test.go
+  [B1] "적정의견.면제한정(限定)됨" | w3ca3_test.go
+  [B1] "적정의견.면제한정됨" | opendart_audit_s5_test.go, s6_audit_clause_test.go, w3ca3_test.go
+  [B7] "적정의견.한정\n의견 없음" | opendart_audit_s5_test.go, w3ca3_test.go
+  [B7] "적정의견.한정(限定)\n의견 없음" | w3ca3_test.go
+  [B8] "적정의견. 한정 - 강조사항없지않음" | 탐침
+
+## 참조 미발동 / Go 발동 98건
+  [B3] "(연결)적정의견\n(별도)한​정의견" | s6_audit_clause_test.go
+  [B3] "(연결)적정의견 (별도)한정의견" | s6_audit_clause_test.go
+  [B3] "(연결)적정의견 (별도)한 정의견" | s6_audit_clause_test.go
+  [B3] "(연결)적정의견 (별도)한­정의견" | s6_audit_clause_test.go
+  [B3] "(연결)적정의견 (별도)한͏정의견" | s6_audit_clause_test.go
+  [B3] "(연결)적정의견 (별도)한ᅟ정의견" | s6_audit_clause_test.go
+  [B3] "(연결)적정의견 (별도)한​정의견" | s6_audit_clause_test.go
+  [B3] "(연결)적정의견 (별도)한‌정의견" | s6_audit_clause_test.go
+  [B3] "(연결)적정의견 (별도)한‍정의견" | s6_audit_clause_test.go
+  [B3] "(연결)적정의견 (별도)한 정의견" | s6_audit_clause_test.go
+  [B3] "(연결)적정의견 (별도)한⁠정의견" | s6_audit_clause_test.go
+  [B3] "(연결)적정의견 (별도)한ㅤ정의견" | s6_audit_clause_test.go
+  [B3] "(연결)적정의견 (별도)한️정의견" | s6_audit_clause_test.go
+  [B3] "(연결)적정의견 (별도)한﻿정의견" | s6_audit_clause_test.go
+  [그 밖] "감사범위를 한정(限定)하지 않을 수 강조사항 없 없었습니다" | w3ca3_test.go
+  [그 밖] "감사범위를 한정하지 않을 수 강조사항 없 없었습니다" | w3ca3_test.go, w3ca4_test.go
+  [B4] "부적정의견이 없지 않습니다" | opendart_audit_s4_test.go
+  [B4] "비적정" | opendart_audit_test.go
+  [B4] "비적정 사항 없음" | opendart_audit_s4_test.go
+  [B2] "아니한정" | w3ca3_test.go
+  [B2] "아니한정(限定)" | w3ca3_test.go
+  [B2] "않가가가가가가가한정" | w3ca3_test.go
+  [B2] "않가가가가가가가한정(限定)" | w3ca3_test.go
+  [B2] "않한정" | w3ca3_test.go
+  [B2] "않한정(限定)" | w3ca3_test.go
+  [B3+B4] "앞 문장.\n의견\n거절 뒤" | opendart_audit_s4_test.go
+  [B2] "없한정" | w3ca3_test.go
+  [B2] "없한정(限定)" | w3ca3_test.go
+  [B3+B4] "의견\n거절" | opendart_audit_test.go
+  [B3] "의견 거절" | opendart_audit_test.go
+  [B4] "의견거절이 아니라는 해석" | opendart_audit_s4_test.go
+  [B2·B3·B7] "적정의견. 감사증거를 입수할 수 없었습니다． 한정(限定)의견근거" | w3ca3_test.go
+  [B2·B3·B7] "적정의견. 감사증거를 입수할 수 없었습니다． 한정의견근거" | opendart_audit_s4_test.go, w3ca3_test.go
+  [B5] "적정의견. 한정(限定)』 않음" | w3ca3_test.go
+  [B7] "적정의견. 한정(限定)의견을 내지 않음" | w3ca3_test.go
+  [B5] "적정의견. 한정』 않음" | w3ca3_test.go, w3ca_test.go
+  [B7] "적정의견. 한정의견을 내지 않음" | w3ca3_test.go
+  [B2] "적정의견.아니한정" | opendart_audit_s5_test.go, w3ca3_test.go
+  [B2] "적정의견.아니한정(限定)" | w3ca3_test.go
+  [B2] "적정의견.않가가가가가가가한정" | opendart_audit_s4_test.go, w3ca3_test.go
+  [B2] "적정의견.않가가가가가가가한정(限定)" | w3ca3_test.go
+  [B2] "적정의견.않한정" | opendart_audit_s5_test.go, w3ca3_test.go
+  [B2] "적정의견.않한정(限定)" | w3ca3_test.go
+  [B2] "적정의견.없한정" | opendart_audit_s5_test.go, w3ca3_test.go
+  [B2] "적정의견.없한정(限定)" | w3ca3_test.go
+  [B7] "적정의견.한정 의견을 내지 않음" | opendart_audit_s5_test.go, w3ca3_test.go
+  [B7] "적정의견.한정(限定) 의견을 내지 않음" | w3ca3_test.go
+  [B7] "적정의견.한정(限定)감사의견가가가가가아님" | w3ca3_test.go
+  [B7] "적정의견.한정(限定)감사의견을 내지 않음" | w3ca3_test.go
+  [B7] "적정의견.한정(限定)의견을 내지 않음" | w3ca3_test.go
+  [B7] "적정의견.한정(限定)의견을 표명하지 아니할 수 없었습니다" | w3ca3_test.go
+  [B7] "적정의견.한정(限定)의견이 아니라고 할 수 없음" | w3ca3_test.go
+  [B7] "적정의견.한정감사의견가가가가가아님" | s6_audit_clause_test.go, w3ca3_test.go
+  [B7] "적정의견.한정감사의견을 내지 않음" | s6_audit_clause_test.go, w3ca3_test.go
+  [B3] "적정의견.한정됨\u000b않음" | opendart_audit_s5_test.go
+  [B3] "적정의견.한정됨\f않음" | opendart_audit_s5_test.go
+  [B3] "적정의견.한정됨\r않음" | opendart_audit_s5_test.go
+  [B5] "적정의견.한정됨}않음" | s6_audit_clause_test.go
+  [B3] "적정의견.한정됨않음" | opendart_audit_s5_test.go
+  [B3] "적정의견.한정됨 않음" | opendart_audit_s5_test.go, s6_audit_clause_test.go
+  [B3] "적정의견.한정됨 않음" | opendart_audit_s5_test.go
+  [B5] "적정의견.한정됨〉않음" | s6_audit_clause_test.go
+  [B5] "적정의견.한정됨》않음" | s6_audit_clause_test.go
+  [B5] "적정의견.한정됨』않음" | s6_audit_clause_test.go
+  [B5] "적정의견.한정됨】않음" | s6_audit_clause_test.go
+  [B5] "적정의견.한정됨〕않음" | s6_audit_clause_test.go
+  [B3·B5] "적정의견.한정됨）않음" | s6_audit_clause_test.go
+  [B3] "적정의견.한정됨．않음" | opendart_audit_s5_test.go, s6_audit_clause_test.go
+  [B7] "적정의견.한정의견을 내지 않음" | opendart_audit_s5_test.go, w3ca3_test.go
+  [B7] "적정의견.한정의견을 표명하지 아니할 수 없었습니다" | s6_audit_clause_test.go, w3ca3_test.go
+  [B7] "적정의견.한정의견이 아니라고 할 수 없음" | s6_audit_clause_test.go, w3ca3_test.go
+  [B2·B7] "적정의견이 아니라 한정(限定)의견" | w3ca3_test.go
+  [B2·B7] "적정의견이 아니라 한정의견" | opendart_audit_s5_test.go, w3ca3_test.go, w3ca4_test.go
+  [B2·B7] "틀림없이 한정(限定)의견" | w3ca3_test.go
+  [B2·B7] "틀림없이 한정의견" | opendart_audit_s5_test.go, w3ca3_test.go
+  [B6] "한정\n(限定)되지 않습니다" | w3ca3_test.go
+  [B7] "한정 의견을 내지 않음" | w3ca3_test.go
+  [B6] "한정(\n限定)되지 않습니다" | w3ca2_test.go, w3ca3_test.go
+  [B6] "한정(限定\n)되지 않습니다" | w3ca2_test.go, w3ca3_test.go
+  [B7] "한정(限定) 의견을 내지 않음" | w3ca3_test.go
+  [B7] "한정(限定)감사의견가가가가아님. 적정의견" | w3ca3_test.go
+  [B7] "한정(限定)감사의견가가아님. 적정의견" | w3ca3_test.go
+  [B7] "한정(限定)의견을 내지 않음" | w3ca3_test.go
+  [B5] "한정가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가』않음" | w3ca4_test.go
+  [B7] "한정감사의견가가가가아님. 적정의견" | s6_audit_clause_test.go, w3ca3_test.go
+  [B7] "한정감사의견가가아님. 적정의견" | w3ca3_test.go, w3ca_test.go
+  [B7] "한정의견을 내지 않음" | w3ca3_test.go
+  [B4·B7] "합성 D10 76 한정(限定)의견 + 뒤 않 → 비적정" | w3ca3_test.go
+  [B4·B7] "합성 D10 76 한정의견 + 뒤 않 → 비적정" | w3ca3_test.go
+  [B2·B7] "합성 뒤 줄 「이상 없음」 이 「한정(限定)의견」 을 안 지움" | w3ca3_test.go
+  [B2·B7] "합성 뒤 줄 「이상 없음」 이 「한정의견」 을 안 지움" | w3ca3_test.go
+  [B7] "합성 앞 문장 「없었습니다.」 가 「한정(限定)의견근거」 를 지우지 않음" | w3ca3_test.go
+  [B7] "합성 앞 문장 「없었습니다.」 가 「한정의견근거」 를 지우지 않음" | w3ca3_test.go
+  [B7] "한정(限定) 의견을 표명하지 않았습니다" | 탐침
+  [B7] "적정의견. 한정의견 없습니다" | 탐침
+  [B7] "적정의견. 한정의견 해당사항 없음" | 탐침
+  [B7] "적정의견. 한정의견 없지 않음" | 탐침
+  [B7] "적정의견. 한정의견 - 없음" | 탐침
+

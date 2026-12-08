@@ -36,9 +36,10 @@ func TestW3ca3GlossDroppedEqualsPlain(t *testing.T) {
 		gloss, plain string
 		want         w3ca3Verdict
 	}{
-		{"적정의견. 한정(限定)의견 없음", "적정의견. 한정의견 없음", w3ca3Verdict{DartAuditNonClean, "한정", ""}},                                 // P00 — 판정 용어 꼴 규칙
-		{"적정의견.한정(限定) 의견 없음", "적정의견.한정 의견 없음", w3ca3Verdict{DartAuditNonClean, "한정", ""}},                                 // P02
-		{"한정(限定)감사의견 없음", "한정감사의견 없음", w3ca3Verdict{DartAuditNonClean, "한정", ""}},                                         // P03
+		{"적정의견. 한정(限定)의견 없음", "적정의견. 한정의견 없음", w3ca3Verdict{DartAuditPass, "", ""}},                                       // P00 — 판정 용어 꼴 예외 「없음」(W3c-A4, D10 89; A3 는 비적정)
+		{"적정의견.한정(限定) 의견 없음", "적정의견.한정 의견 없음", w3ca3Verdict{DartAuditPass, "", ""}},                                       // P02 — 같음
+		{"한정(限定)감사의견 없음", "한정감사의견 없음", w3ca3Verdict{DartAuditUnconfirmed, "", dartAuditOpinionUnknown}},                   // P03 — 같음(「적정」 이 없어 확인 불가)
+		{"적정의견. 한정(限定)의견을 내지 않음", "적정의견. 한정의견을 내지 않음", w3ca3Verdict{DartAuditNonClean, "한정", ""}},                         // W3c-A4 — 예외 밖 부정은 용어 꼴을 못 지움
 		{"적정(연결), 한정(限定) - 해당 없음", "적정(연결), 한정 - 해당 없음", w3ca3Verdict{DartAuditPass, "", ""}},                             // P05 — 묶음 없는 꼴의 기존 누수(D10 80 쉼표 · 하이픈 비경계)와 같아짐
 		{"한정(限定)되는 것으로 해석되지 않습니다", "한정되는 것으로 해석되지 않습니다", w3ca3Verdict{DartAuditUnconfirmed, "", dartAuditOpinionUnknown}}, // P07 ↔ P08 — 묶음이 12자 창을 먹지 않음
 		{"한정(限定)의견이 아님", "한정의견이 아님", w3ca3Verdict{DartAuditUnconfirmed, "", dartAuditOpinionUnknown}},                     // P04 — 용어 바로 뒤 「아님」
@@ -85,10 +86,10 @@ func TestW3ca3NFKCOnlyGloss(t *testing.T) {
 func TestW3ca3SentenceKeepsGloss(t *testing.T) {
 	for _, c := range []struct{ op, sentence string }{
 		{"한정(限定) 의견입니다. 강조사항", "한정(限定) 의견입니다"},
-		{"적정의견. 한정（限定）의견 없음", "한정（限定）의견 없음"},
+		{"적정의견. 한정（限定）의견 있음", "한정（限定）의견 있음"}, // W3c-A4: 「없음」 은 용어 꼴 예외라 입력을 「있음」 으로 바꿈
 		{"적정의견.\n한정( 限定 )감사의견。끝", "한정( 限定 )감사의견"},
 		{"한정(限定)\u2028의견", "한정(限定)"},
-		{"\uFA6C\uFAD0 한정(限定)의견 없음", "\uFA6C\uFAD0 한정(限定)의견 없음"}, // NFKC 로 3바이트 → 4바이트가 되는 호환 한자 앞(W3c-A 패닉 종류)
+		{"\uFA6C\uFAD0 한정(限定)의견 있음", "\uFA6C\uFAD0 한정(限定)의견 있음"}, // NFKC 로 3바이트 → 4바이트가 되는 호환 한자 앞(W3c-A 패닉 종류)
 		{"한정(限定)의견 \uFA6C", "한정(限定)의견 \uFA6C"},                   // 같은 글자가 문장 끝
 	} {
 		v := s6Verdict(c.op)

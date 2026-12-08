@@ -1,0 +1,42 @@
+# W3c-A4 Branch Test Map(D10 88 규칙 1 · 3 · 4 · 5 · 뒤 「아님」 · 앞 표지 삭제, D10 89 용어 꼴 예외) — 분기 목록은 같은 폴더 w3ca4--<함수>.before/after.ast.json(tools/logic-map AST)에서 옮김
+# Function Logic Map: not-applicable — opendart_audit.go 는 change base 6a58cdd29 에 없는 새 도구 디렉터리(gate ⑤ 대상 아님 — W3c-A3 · W3c-A2 · S6 로트 처분과 같음). 편집 전 · 후 AST 만 남김.
+# before = 68e174a96(sha256 f2e3802e6ff0…), after = 작업 트리(sha256 78cd67ad9925…). 「잡은 변이」 는 harness/w3ca4_mutation/w3ca4-mutations.log(M01~M18, 18/18 CAUGHT).
+
+## dartAuditClauseStop — before 0 분기 → after 0 분기(식만 바뀜: 「&& r != '」'」)
+- 「」」 는 경계 아님: 「「한정」되지 않습니다」 · 「적정의견.면제」한정됨」 · 「한정…」않음」 미발동 → TestW3ca4D1088NineLines, TestW3ca4AfterWindowToClauseEnd, TestDartAuditS6ClauseStops(통과 목록), TestW3ca2GlossExactContent, TestW3caD1085S6Four | 변이 M01 CAUGHT
+- 다른 닫는 글자는 그대로 경계: 「한정…』않음」 · 「적정의견. 한정』 않음」 발동 → TestW3ca4AfterWindowToClauseEnd, TestW3caD1085S6Four, TestDartAuditS6ClauseStops
+
+## dartAuditAfterEnd — before 2 분기 → 삭제(dartAuditAfterWindow.negated 로 바뀜)
+
+## dartAuditAfterWindow.negated(새) — after 5 분기
+B1 if a.pos == nil || j > a.end(절을 처음 보거나 다른 절이면 새로 훑음)
+   - 참(새 절): 모든 뒤 창 시험 · 거짓(같은 절의 다음 「한정」): 「한정가한정가…」(S6 140k · TestW3ca4LongClauseLinear 선형) | 변이 M07(캐시 끄고 12자) CAUGHT
+B2 for end … !dartAuditClauseStop && !nl(절 끝까지 — 12자 상한 없음, R4)
+   - 40자 뒤 「않음」 미발동 · 마침표 · 「)」 · 「』」 · 줄바꿈 뒤 발동 → TestW3ca4AfterWindowToClauseEnd, TestDartAuditD1076Windows(13자째) | 변이 M07 CAUGHT
+B3 for k := i; k < end(선삭제하며 글자열 만들기) · B4 if dartAuditEmphasisAt > 0 · B5 range n(지운 자리 -1)
+   - 참: 「한정 - 강조사항 없음/아님/아니함」 · 「한정 강조사항없음」 발동 → TestW3ca4EmphasisPreDelete, TestW3ca2LeakForms, TestW3caD1085S6Four | 변이 M02 · M16 CAUGHT
+   - 거짓: 「한정 - 사항 없음」 · 「- 특기사항 없음」 미발동 → TestW3ca4EmphasisPreDelete
+   - 끝 판단 a.neg ≥ d && a.dbl < d: 이중 부정 둘 · 「않았습니다」 대조 · 선삭제 뒤 이중 부정(순서) → TestW3ca4DoubleNegationForms | 변이 M06 · M08 · M09 CAUGHT
+   - 「아님」 낱말: 「감사범위가 한정이 아님」 · 「적정의견.한정이 아님」 → TestW3ca4AfterWindowToClauseEnd, TestDartAuditS6QualifiedTermForms | 변이 M10 CAUGHT
+
+## dartAuditEmphasisAt(새) — after 2 분기
+B1 range 어간 셋 · B2 if 접두 일치 → TestW3ca4EmphasisPreDelete(어간마다 한 줄) | 변이 M03 · M04 · M05 CAUGHT
+
+## dartAuditLastAny(새) — after 1 분기(range) → 위 끝 판단 시험이 지나감(부정어 · 이중 부정 둘 다 이 함수로 셈)
+
+## dartAuditNegated — before 6 분기 → after 6 분기(본문 바뀐 곳: rest 4자 · 앞 표지(HasSuffix) 삭제 · 용어 꼴이 dartAuditDeniedBy(…없음 · 해당없음) · 뒤 창이 after.negated)
+B1 range 범위 표지 · B2 if 뒤 표지 → 「한정(별도) - 강조사항 없음」 발동(TestW3ca2D1086HumanLines, TestDartAuditS6ScopePattern). 앞 표지 없음: 「(연결) 한정(限定)되지 않습니다」 미발동 → TestW3ca4D1088NineLines, TestW3ca4ReferenceA1toA10/A9, TestW3ca2D1086HumanLines, TestW3caD1085S6Four | 변이 M11 CAUGHT
+   (뒤 표지 삭제 실험: 모집단 판정 8건이 바뀌어 유지 — measurements/w3ca4-fixture-verdicts.txt)
+B3 range 용어 · B4 if 용어 꼴 → dartAuditDeniedBy(…, 아님 · 없음 · 해당없음) → TestW3ca4D1089TermForms, TestDartAuditD1076Windows, TestDartAuditS6QualifiedTermForms, TestW3ca3GlossDroppedEqualsPlain | 변이 M12 · M13 · M14 CAUGHT
+B5 for 앞 창 · B6 if 경계 → 「적정의견. 면제된 한정」 · 「적정의견.면제」한정됨」 미발동, 「적정의견이 아니라 한정의견」 발동 → TestW3ca4AfterWindowToClauseEnd, TestDartAuditD1076Windows | 변이 M17 · M18 CAUGHT
+
+## dartAuditDeniedBy(새 — A3 dartAuditDeniedAfter 본문을 낱말 목록 인자로 일반화) — after 7 분기
+B1~B3 용어 · 표지 반복 건너뜀 · B4~B5 조사 하나 · B6~B7 부정 꼴 접두 → TestW3ca4D1089TermForms(「한정의견 없음」 · 「한정 의견 없음」 · 「해당 없음」 · 「감사의견: 한정의견 아님」), TestW3caD1085S6Four(조사 · 표지 건너뜀), TestDartAuditS6QualifiedTermForms
+## dartAuditDeniedAfter — before 5 분기 → after 0 분기(dartAuditDeniedBy(rs, j, {「아님」}) 한 줄 — 적정 쪽 동작 불변)
+- 적정 쪽에 예외가 번지지 않음: 「적정의견 없음」 · 「적정의견 해당 없음」 통과 → TestW3ca4D1089TermForms, TestDartAuditS6CleanDenialWindow | 변이 M15 CAUGHT
+
+## dartAuditHit — before 3 분기 → after 3 분기(본문 바뀐 곳: 뒤 창 캐시 after 를 선언해 dartAuditNegated 에 넘김) — 위 시험 전부가 지나감
+
+## 시험 함수(새) — AST after 같은 폴더
+- TestW3ca4D1088NineLines · TestW3ca4ReferenceA1toA10 · TestW3ca4D1089TermForms · TestW3ca4DoubleNegationForms · TestW3ca4EmphasisPreDelete · TestW3ca4AfterWindowToClauseEnd · TestW3ca4LongClauseLinear
+- 기존 시험 기대 변경은 measurements/w3ca4-expectation-changes.txt

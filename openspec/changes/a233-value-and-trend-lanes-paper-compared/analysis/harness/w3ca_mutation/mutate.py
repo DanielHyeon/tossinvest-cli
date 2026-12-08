@@ -72,10 +72,10 @@ M = [
     ("P02", AU, [("\t\t\t\tv.OpinionSentence = dartAuditUnknownSentence(*r.Opinion) // 첫 모르는 표기 행만\n", "")], "확인 불가 원문 문장 버림"),
     ("P03", AU, [("\tif i := dartAuditCleanDeniedAt(rs); i >= 0 {\n", "\tif i := dartAuditCleanDeniedAt(rs); false && i >= 0 {\n")], "확인 불가 문장이 부정된 「적정」 대신 첫 문장"),
     ("P04", AU, [("\t\t\tif !unknown {\n\t\t\t\tv.OpinionSentence", "\t\t\tif true {\n\t\t\t\tv.OpinionSentence")], "확인 불가 문장이 첫 행 대신 마지막 행"),
-    ("P05", AU, [("if strings.HasPrefix(rest, s) || strings.HasSuffix(before, s) {", "if strings.Contains(rest, s) || strings.HasSuffix(before, s) {")], "S6 n3: 떨어진 범위 표지 「…않습니다(별도)」 도 비적정"),
+    # P05(떨어진 범위 표지 「…않습니다(별도)」 를 Contains 로 찾음)는 W3c-A4 가 rest 를 4자로 줄여(앞 표지 · 12자 창 삭제) Contains ≡ HasPrefix 인 동등 변이가 됨 — 목록에서 뺌(떨어진 표지는 rest 길이로 막힘)
     # --- 5b. D10 85 — S6 질문 넷 승인 ---
-    ("S01", AU, [(" || strings.HasSuffix(before, s) {", " || false && strings.HasSuffix(before, s) {")], "D10 85-1: 앞붙이 「(별도)한정」 을 비적정으로 안 봄 — 첫 판은 before 미사용 빌드 실패(하네스 결함), 사용은 남기고 거짓으로 고침"),
-    ("S02", AU, [("\t\t\treturn dartAuditDeniedAfter(rs, j)\n", "\t\t\treturn strings.Contains(string(rs[i:dartAuditAfterEnd(rs, nl, i, j)]), dartAuditTermDenial)\n")], "D10 85-2: 한정 용어 꼴의 「아님」 을 12자 창에서 찾음(바로 뒤 아님)"),
+    # S01(앞붙이 「(별도)한정」 규칙 끄기)은 W3c-A4 가 그 규칙을 지워(D10 88 되묻는 줄 ①) 앵커가 없음 — 목록에서 뺌(반대 방향 「되살림」 은 W3c-A4 M11)
+    ("S02", AU, [("\t\treturn dartAuditDeniedBy(rs, j, dartAuditQualifiedDenials)\n", "\t\treturn strings.Contains(string(rs[i:min(i+dartAuditNegationWindow, len(rs))]), dartAuditTermDenial)\n")], "D10 85-2: 한정 용어 꼴의 「아님」 을 12자 창에서 찾음(바로 뒤 아님) — W3c-A4 가 예외 함수를 dartAuditDeniedBy 로 바꿔 앵커를 옮김(같은 손짓)"),
     ("S03", AU, [("\tfor _, p := range dartAuditTermParticles {\n", "\tfor _, p := range []string{} {\n")], "D10 85-2: 조사(이 · 가 …)를 안 건너뜀"),
     ("S04", AU, [("append(slices.Clone(dartAuditQualifiedTerms), dartAuditQualifiedScopes...)", "append(slices.Clone(dartAuditQualifiedTerms), dartAuditQualifiedScopes[:0]...)")], "D10 85-2: 「아님」 앞 범위 표지를 안 건너뜀 — 첫 판은 slices 미사용 빌드 실패(하네스 결함), 빈 조각으로 고침"),
     ("S05", AU, [(" || dartAuditDeniedAfter(rs, i+len(w))) {", ") {")], "D10 85-2: 「적정」 바로 뒤 「아님」 을 안 봄(「적정의견이 아님」 통과)"),
