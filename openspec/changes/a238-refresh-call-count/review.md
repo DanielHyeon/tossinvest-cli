@@ -47,3 +47,29 @@
 
 - 고친 뒤 재리뷰: 두 번째 전체 gstack 패스는 돌리지 않음 — 고친 것은 새 시험의 전제 단언 하나 · 주석 · 하네스 두 곳이고, RED r2 · 검증 재실행(`analysis/verify.out.txt`)으로 대신함. 수렴(converged) 기록은 false · cycles 1.
 - 생산 코드 제안 0, 기존 시험 함수 편집 0.
+
+## 4.2 Manager 독립 검증 (2026-12-09, Manager)
+
+대상 `addfd409d`(로컬 = 원격, 작업 트리 깨끗). 하네스 `analysis/harness/manager_mutate.py`(git archive HEAD 사본 `/tmp/claude-1000/a238-mgr/copy-<pid>`, 조상에 `.git` 없음 단언, `go test` 는 `systemd-run --user --scope --quiet -p MemoryMax=6G -p MemorySwapMax=0 -p OOMPolicy=continue` 안, 무변이 대조군 앞뒤), 원문 `analysis/manager-mutation.out.txt` · `analysis/manager-repeat.out.txt`. 잰 순간의 호스트 loadavg 는 28~41(다른 프로젝트의 java 프로세스) — 부하가 걸린 상태의 수치임.
+
+**독립 변이 8**(구현자 세 변형과 겹치지 않는 손짓, 전부 `internal/filldetect/hints.go`) — 대조군 앞뒤 새 시험 · a237 시험 50/50 PASS, 원본 sha 불변, 사본 제거 확인.
+
+| # | 손짓 | 새 시험 | a237 시험 | 실패 문구 |
+|---|---|---|---|---|
+| g1 | 호출 없이 계수만(`var err error`) | CAUGHT 0/50 | PASS 50/50 | `refresh calls = 0, want exactly 3` |
+| g2 | `TopicPurchasePrice` 자리에 `TopicHoldings` 를 넘김(합 3) | CAUGHT 0/50 | PASS 50/50 | `refresh topics = map[pending-order-refresh:1 share-holdings:2]` |
+| g3 | `TopicHoldings` 만 여분 호출(합 4) | CAUGHT 0/50 | PASS 50/50 | `refresh calls = 4` |
+| g4 | 두 토픽을 서로 바꿔 넘김(pending ↔ holdings) | **SURVIVED 50/50** | PASS 50/50 | — (패키지 전체 `-count=1` 도 rc 0 · 실패 시험 0) |
+| g5 | 계수 뒤 `if ctx.Err() == nil { Refresh }`(잔여 A2) | CAUGHT 0/200 | PASS 50/50 | `refresh calls = 6` |
+| g6 | 계수 뒤 `go func() { Refresh }()`(WaitGroup 밖, 잔여 A2) | CAUGHT 0/200 | PASS 50/50 | `refresh calls = 6` |
+| g7 | `Observe` 가 큐에 두 번 넣음 | CAUGHT 0/200(`= 4` 19 · `= 6` 181) | FAIL 50/50 | `refresh calls = 4` · `= 6` |
+| g8 | 호출 앞 여분 호출(오류면 return) | CAUGHT 0/50 | PASS 50/50 | `refresh calls = 6` |
+
+CAUGHT 7 · SURVIVED 1 · KILLED/INCOMPLETE/NOT_APPLIED 0, 「timed out」 0. g1 · g2 · g3 · g5 · g6 · g8 은 a237 시험이 못 보는 자리(a237 PASS 50/50)라 이 change 가 더한 눈임.
+
+- **g5 · g6(잔여 A2)**: 이번 실측은 200/200 이지만 **구조상 결정적이지 않음** — 시험의 `cancel()` · `Run` 반환과 여분 호출이 경합함(g5 는 `Refreshes++` 직후 ctx 를 보므로 시험이 `Refreshes >= 3` 을 보고 취소하기 전에 거의 늘 지나가고, g6 는 `Run` 반환 대기 동안 고루틴이 돎). A2 의 「결정적으로 안 잡힘」 은 그대로 맞고, 「실제로는 200/200 잡힘」 이 더해진 사실임.
+- **g4(생존) — 잔여로 둠**: 프레임이 토픽마다 하나씩이라 「어느 작업자가 어느 토픽으로 불렀나」 는 이 시험이 볼 수 없음(횟수 지도는 같음). `internal/filldetect` 의 다른 시험도 못 잡음(`TestTopicsCoalesceIndependently` 는 「세 토픽이 각각 한 번은 나옴」 만 봄, hints_test.go 179-188). 고치지 않는 이유: 생산 소비자 `Detector.Refresh(ctx, _ HintTopic)`(hints.go 287)가 토픽 인자를 **버림** — 지금 생산에서 뒤바뀐 토픽은 관측 가능한 차이가 0 이고, 승인된 범위는 「호출 수 · 토픽별 횟수」(E1)임. 토픽을 실제로 쓰는 소비자가 생기면 그 change 가 「행동 토픽 하나만 든 스트림 → `seen() == [그 토픽]`」 시험을 더해야 함. 새 시험의 실패 문구 「a call went to the wrong topic」 은 횟수 지도가 달라지는 꼴(g2 · 구현자 (다))에만 해당함.
+
+**반복 실행(원본 워크트리, 메모리 상한 안)**: 새 시험 `-count=200` PASS 200 / FAIL 0(rc 0) · `-race -count=50` PASS 50 / FAIL 0 · DATA RACE 0(rc 0) · 패키지 무태그 ok(rc 0) · `-tags tossos_testseams` ok(rc 0) · 생산 Go diff 0 줄. 구현자 `verify.out.txt` r2 와 같은 수치.
+
+판정: 4.2 통과. 병합을 막는 것 0, 잔여 1(g4).
