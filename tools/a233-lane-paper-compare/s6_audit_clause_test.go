@@ -153,39 +153,43 @@ func TestDartAuditV9C12ConsolidatedCleanSeparateQualifiedNonClean(t *testing.T) 
 // 절 경계: 마침표 · 「｡」 · 「。」 · 「．」 · 줄 구분 · 닫는 괄호(유니코드 Pe) 각각이 앞 창(「면제」) · 뒤 창(「않」) 양쪽을 끊음.
 // 대조행(경계 없음)은 같은 낱말이 지우므로, 비적정이 낱말이 아니라 경계 때문임을 보임. 쉼표 · 하이픈은 경계가 아님(D10 80).
 func TestDartAuditS6ClauseStops(t *testing.T) {
-	for _, sep := range []string{".", "｡", "。", "．", "\n", "\u2028", ")", "]", "}", "）", "」", "』", "】", "〕", "〉", "》"} {
+	for _, sep := range []string{".", "｡", "。", "．", "\n", "\u2028", ")", "]", "}", "）", "』", "】", "〕", "〉", "》"} {
 		for _, op := range []string{"적정의견.면제" + sep + "한정됨", "적정의견.한정됨" + sep + "않음"} {
 			s6Want(t, op, DartAuditNonClean, "한정", "")
 		}
 	}
-	for _, sep := range []string{"", ",", "-", "!", "("} {
+	for _, sep := range []string{"", ",", "-", "!", "(", "」"} { // 「」」 는 W3c-A4 규칙 1(D10 88)로 경계가 아님
 		for _, op := range []string{"적정의견.면제" + sep + "한정됨", "적정의견.한정됨" + sep + "않음"} {
 			s6Want(t, op, DartAuditPass, "", "")
 		}
 	}
-	// 다른 절의 「없음」 은 무시(D10 80 원문) — 닫는 괄호가 절을 끊음(괄호가 없으면 「없」 이 「한」 부터 9자째라 지워짐)
+	// 다른 절의 「없음」 은 무시(D10 80 원문) — 닫는 괄호가 절을 끊음(괄호가 없으면 「없」 이 「한」 부터 10자째라 지워짐)
+	s6Want(t, "적정의견.한정됨(재고) 외 없음", DartAuditNonClean, "한정", "")
+	// D10 86: 넘기는 묶음은 내용이 「限定」 일 때뿐 — 「(재고)」 의 닫는 괄호는 경계(W3c-A 가 통과로 뒤집었던 줄을 W3c-A2 가 원래 기대로 되돌림)
 	s6Want(t, "적정의견.한정(재고) 외 없음", DartAuditNonClean, "한정", "")
 }
 
-// 「한정감사의견」 · 「한정 의견」 꼴: 앞 「면제」 · 뒤 「아니 · 없 · 않」 으로 지우지 않고, 같은 절 뒤 12자 안의 「아님」 으로만 지움.
+// 「한정감사의견」 · 「한정 의견」 꼴: 앞 「면제」 · 뒤 「아니 · 없 · 않」 으로 지우지 않고, 용어 바로 뒤(조사 하나 건너)의 「아님 · 없음 · 해당없음」 으로만 지움(없음 · 해당없음은 W3c-A4, D10 89).
 func TestDartAuditS6QualifiedTermForms(t *testing.T) {
 	for _, op := range []string{
-		"적정의견.면제된 한정감사의견", "적정의견.한정감사의견을 내지 않음", "적정의견.한정감사의견 없음",
+		"적정의견.면제된 한정감사의견", "적정의견.한정감사의견을 내지 않음",
 		"적정의견.한정의견을 표명하지 아니할 수 없었습니다", // 이중 부정은 「아니」 로도 발동 — 「아니」 는 지우는 낱말이 아님
 		"적정의견.한정의견이 아니라고 할 수 없음",
 		"적정의견.한정의견.아님", "적정의견.한정의견)아님", // 다른 절의 「아님」
-		"적정의견.한정감사의견가가가가가아님", // 「아님」 이 12~13자째(창에 반만)
+		"적정의견.한정감사의견가가가가가아님", // 「아님」 이 용어 바로 뒤가 아님
+		"한정감사의견가가가가아님. 적정의견", // D10 85 의 2 — 용어와 「아님」 사이에 다른 글자(W3c-A 가 뒤집음, 전에는 12자 창 안이라 통과)
 	} {
 		s6Want(t, op, DartAuditNonClean, "한정", "")
 	}
 	// 「적정」 을 뒤에 둠 — 앞에 두면 「아님」 이 「적정」 뒤 12자 안이라 확인 불가가 됨(「적정」 창은 절 경계가 없음)
-	for _, op := range []string{"한정 의견이 아님. 적정의견", "한정감사의견이 아님. 적정의견", "한정감사의견가가가가아님. 적정의견"} {
+	for _, op := range []string{"한정 의견이 아님. 적정의견", "한정감사의견이 아님. 적정의견", "한정감사의견아님. 적정의견"} {
 		s6Want(t, op, DartAuditPass, "", "")
 	}
 	// 꼴은 「의견」 · 「감사의견」 둘뿐 — 「한정감사」 뒤가 「의견」 이 아니면 일반 규칙(뒤 「없」 이 지움)
 	s6Want(t, "적정의견.한정감사 범위 없음", DartAuditPass, "", "")
-	// 꼴 밖 「한정」 의 뒤 창 낱말은 그대로 「아니 · 없 · 않」(「아님」 은 아님 — 넓히는 것은 사람 결정)
-	s6Want(t, "적정의견.한정이 아님", DartAuditNonClean, "한정", "")
+	s6Want(t, "적정의견.한정감사의견 없음", DartAuditPass, "", "") // W3c-A4 용어 꼴 예외 「없음」(D10 89) — A3 까지는 비적정
+	// 꼴 밖 「한정」 의 뒤 창 낱말에 「아님」 을 더함(W3c-A4, D10 88) — A3 까지는 비적정
+	s6Want(t, "적정의견.한정이 아님", DartAuditPass, "", "")
 }
 
 // 「한정(별도)」 · 「한정(연결)」 은 부정 문맥과 무관하게 비적정(연결 · 별도 중 하나라도 한정이면 비적정, D10 80).
@@ -235,7 +239,7 @@ func TestDartAuditS6FormatChars(t *testing.T) {
 // 「적정」 뒤 12자(「적」 부터) 안의 「아니 · 아님 · 거절」 → 확인 불가. 12자 경계 · 낱말 셋 · 절 경계를 넘음(S6 리뷰 — 끊으면 통과로 샘) · 여러 「적정」.
 func TestDartAuditS6CleanDenialWindow(t *testing.T) {
 	g := func(n int) string { return strings.Repeat("가", n) }
-	for _, w := range []string{"아니", "아님", "거절"} {
+	for _, w := range []string{"아니", "거절"} {
 		s6Want(t, "적정"+g(8)+w, DartAuditUnconfirmed, "", dartAuditOpinionUnknown) // 11~12자째
 		s6Want(t, "적정"+g(9)+w, DartAuditPass, "", "")                             // 12~13자째(창에 반만)
 		for _, sep := range []string{".", ")", "\n", "…", "(연결)", "（별도）"} {       // 절 경계 · NFKC 가 만드는 마침표 · 범위 표지를 넘어도 부정
@@ -243,6 +247,13 @@ func TestDartAuditS6CleanDenialWindow(t *testing.T) {
 		}
 	}
 	s6Want(t, "적정(연결)이 아님", DartAuditUnconfirmed, "", dartAuditOpinionUnknown)
+	// D10 85 의 2: 「아님」 은 용어(· 범위 표지 · 조사 하나) 바로 뒤일 때만 — 12자 창 · 마침표 · 닫는 괄호 너머는 지우지 않음(W3c-A 가 뒤집음)
+	for _, op := range []string{"적정" + g(8) + "아님", "적정.아님", "적정)아님", "적정…아님"} {
+		s6Want(t, op, DartAuditPass, "", "")
+	}
+	for _, op := range []string{"적정아님", "적정\n아님", "적정(연결)아님", "적정（별도）아님", "적정의견(별도)가 아님"} {
+		s6Want(t, op, DartAuditUnconfirmed, "", dartAuditOpinionUnknown)
+	}
 	// 한 「적정」 이라도 부정되면 확인 불가(다른 「적정」 이 멀쩡해도)
 	s6Want(t, "(연결)적정의견\n(별도)적정의견이 아님", DartAuditUnconfirmed, "", dartAuditOpinionUnknown)
 	// 「없 · 않」 은 「적정」 을 지우지 않음

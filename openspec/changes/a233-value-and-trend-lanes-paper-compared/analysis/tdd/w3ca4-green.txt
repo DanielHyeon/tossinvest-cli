@@ -1,0 +1,26 @@
+# W3c-A4 GREEN 기록 — 측정 2026-12-08T20:12:40Z, 트리 = 68e174a96 + W3c-A4 작업 트리(opendart_audit.go sha256 78cd67ad99252799 · 시험 6 파일), go1.26.5
+# 명령: systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -p OOMPolicy=continue rtk proxy go test -count=1 -v ./tools/a233-lane-paper-compare/  → rc 0
+# 최상위 PASS 542 · FAIL 0 (RED: 68e174a96 + w3ca4_test.go 에서 PASS 535 · FAIL 7 → 기존 시험 기대값 22줄 변경(w3ca4-expectation-changes.txt) 뒤 542/0)
+# go vet ./tools/a233-lane-paper-compare/ rc 0 · gofmt -l 출력 없음
+# 성능: TestDartAuditS6LongParagraphLinear(S6 140k 자) PASS: TestDartAuditS6LongParagraphLinear (0.09s) · TestW3ca4LongClauseLinear(「한정가」×20000 한 절 + 「않음」, 5초 상한) PASS: TestW3ca4LongClauseLinear (0.04s)
+# 성질 시험 로그: w3ca3_test.go:214: population 5672 · (a) 31 · (b) 221 · (a) 밖 묶음 둘 2
+# 변이: harness/w3ca4_mutation/w3ca4-mutations.log — M01~M18 18/18 CAUGHT
+
+--- PASS: TestW3ca4D1088NineLines (0.00s)
+--- PASS: TestW3ca4ReferenceA1toA10 (0.00s)
+    --- PASS: TestW3ca4ReferenceA1toA10/A1 (0.00s)
+    --- PASS: TestW3ca4ReferenceA1toA10/A2 (0.00s)
+    --- PASS: TestW3ca4ReferenceA1toA10/A3 (0.00s)
+    --- PASS: TestW3ca4ReferenceA1toA10/A4 (0.00s)
+    --- PASS: TestW3ca4ReferenceA1toA10/A5 (0.00s)
+    --- PASS: TestW3ca4ReferenceA1toA10/A6 (0.00s)
+    --- PASS: TestW3ca4ReferenceA1toA10/A7 (0.00s)
+    --- PASS: TestW3ca4ReferenceA1toA10/A8 (0.00s)
+    --- PASS: TestW3ca4ReferenceA1toA10/A9 (0.00s)
+    --- PASS: TestW3ca4ReferenceA1toA10/A10 (0.00s)
+--- PASS: TestW3ca4D1089TermForms (0.00s)
+--- PASS: TestW3ca4DoubleNegationForms (0.00s)
+--- PASS: TestW3ca4EmphasisPreDelete (0.00s)
+--- PASS: TestW3ca4AfterWindowToClauseEnd (0.00s)
+--- PASS: TestW3ca4LongClauseLinear (0.04s)
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	32.026s

@@ -1,0 +1,8 @@
+# W3c-A2 변이 2판 — G12 만 다시(리뷰 뒤 「한정(限」 · 「한정(限定」 끝 잘림 시험 추가 · 주석 정정 뒤 트리). 패닉이 시험 바이너리를 멈추므로 잡은 첫 시험은 기존 TestDartAuditQualifiedNegationBoundaries — 새 줄이 따로 잡는지는 이 판으로 가르지 못함
+# 명령: python3 -I openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/w3ca2_mutation/mutate.py <저장소 루트> G12  → rc 0
+SOURCE sha256 ae8b9baf552e7eb7280c4896fc01b0d3bce03d967b50752fcd765a26dba4fce4
+CONTROL (무변이) SURVIVED []
+G12 CAUGHT | 길이 검사 삭제: 「한정」 이 끝에 있으면 범위 밖 슬라이스(패닉 기대) | opendart_audit.go | 잡은 시험: TestDartAuditQualifiedNegationBoundaries, TestDartAuditQualifiedNegationBoundaries/합성_앞_10자째_않_→_비적정(D10_76_뒤집힘_—_앞_창은_면제만), PANIC panic: runtime error: slice bounds out of range [:19] with capacity 16 [recovered, repanicked]
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 ae8b9baf552e7eb7280c4896fc01b0d3bce03d967b50752fcd765a26dba4fce4 unchanged
+합계 CAUGHT 1

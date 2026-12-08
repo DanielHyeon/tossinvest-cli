@@ -1,0 +1,240 @@
+{
+  "file": "tools/a233-lane-paper-compare/opendart_audit.go",
+  "source_sha256": "93104ed20d49837005ed5e5eaea906cce8bc273557f79a49f240fbda36bd27f6",
+  "package": "main",
+  "function": "dartAuditNegated",
+  "signature": "dartAuditNegated(params=4, results=1)",
+  "start": {
+    "line": 232,
+    "column": 1
+  },
+  "end": {
+    "line": 255,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "range",
+      "at": {
+        "line": 235,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 236,
+        "column": 3
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "range",
+      "at": {
+        "line": 241,
+        "column": 2
+      }
+    },
+    {
+      "id": "B4",
+      "kind": "if",
+      "at": {
+        "line": 242,
+        "column": 3
+      }
+    },
+    {
+      "id": "B5",
+      "kind": "for",
+      "at": {
+        "line": 247,
+        "column": 2
+      }
+    },
+    {
+      "id": "B6",
+      "kind": "if",
+      "at": {
+        "line": 249,
+        "column": 3
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 237,
+        "column": 4
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 243,
+        "column": 4
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 254,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 234,
+        "column": 10
+      },
+      "text": "string"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 234,
+        "column": 22
+      },
+      "text": "min"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 234,
+        "column": 53
+      },
+      "text": "len"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 236,
+        "column": 6
+      },
+      "text": "strings.HasPrefix"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 240,
+        "column": 11
+      },
+      "text": "string"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 240,
+        "column": 23
+      },
+      "text": "dartAuditAfterEnd"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 242,
+        "column": 6
+      },
+      "text": "strings.HasPrefix"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 243,
+        "column": 11
+      },
+      "text": "dartAuditAny"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 246,
+        "column": 8
+      },
+      "text": "max"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 249,
+        "column": 6
+      },
+      "text": "dartAuditClauseStop"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 254,
+        "column": 9
+      },
+      "text": "dartAuditAny"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 254,
+        "column": 22
+      },
+      "text": "string"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 254,
+        "column": 68
+      },
+      "text": "dartAuditAny"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 234,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 240,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 246,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 247,
+        "column": 6
+      }
+    },
+    {
+      "kind": "--",
+      "at": {
+        "line": 247,
+        "column": 27
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 250,
+        "column": 4
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

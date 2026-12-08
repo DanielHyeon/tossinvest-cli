@@ -1,0 +1,14 @@
+SOURCE sha256 13c84efa14b3baf6058d8c330bba366577d796391e76499b78ca8e741681dcbb
+CONTROL (무변이) SURVIVED []
+a7 CAUGHT | 뒤 창이 앞 창의 같은 종목 발행결정을 덮음 | opendart.go | 잡은 시험: TestW3casCBListSameSymbolTwoWindows
+a8 CAUGHT | 「총계 바뀜」 아닌 schema 실패에도 쪽 캐시 지움 | opendart.go | 잡은 시험: TestW3casCBListOtherSchemaKeepsCache
+c3 CAUGHT | 실패 창 말고 다른 창의 쪽 캐시까지 지움 | disclosure_cache.go | 잡은 시험: TestW3casCBListTotalsMovedLaterWindow
+c5 CAUGHT | 실패 창이 아니라 처음 읽은 창의 캐시를 지움 | disclosure_cache.go | 잡은 시험: TestW3casCBListTotalsMovedLaterWindow
+c6 CAUGHT | 감사의견을 날짜 없는 고정 이름으로 캐시 | disclosure_cache.go | 잡은 시험: TestW3casAuditStageDayNamed
+e7 CAUGHT | 같은 절 앞 「한정」 몫의 부정어가 뒤 「한정」 도 지움 | opendart_audit.go | 잡은 시험: TestW3casQualifiedNegationOwnWindow
+e19 CAUGHT | 용어 바로 뒤 창 한 글자 짧음(17 → 16) | opendart_audit.go | 잡은 시험: TestW3casQualifiedTermDenial17
+e8 SURVIVED | 이중 부정을 기준 「한정」 앞 것까지 셈(동등 변이 판단 — 결과 그대로 적음) | opendart_audit.go | 잡은 시험: -
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 13c84efa14b3baf6058d8c330bba366577d796391e76499b78ca8e741681dcbb unchanged
+합계 CAUGHT 7 · SURVIVED 1
+rc=0

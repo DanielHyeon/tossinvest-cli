@@ -1,0 +1,31 @@
+# W3c-A3 Branch Test Map(D10 86 의 귀결 — 「(限定)」 을 경계 예외 대신 정규화에서 걷음) — 분기 목록은 같은 폴더 w3ca3--<함수>.before/after.ast.json(tools/logic-map AST)에서 옮김
+# Function Logic Map: not-applicable — opendart_audit.go 는 change base 6a58cdd29 에 없는 새 도구 디렉터리(gate ⑤ 대상 아님 — W3c-A2 · S6 · W3b · V3 로트 FLM 처분과 같음). 편집 전 · 후 AST 만 남김.
+# 「잡은 변이」 는 harness/w3ca3_mutation/w3ca3-mutations.log(H01~H08, 8/8 CAUGHT).
+
+## dartAuditDropGloss(새) — after 2 분기
+B1 for p := 0; p < len(rs)
+B2 if p >= len(w) && p+len(g) <= len(rs) && rs[p-2:p] == 「한정」 && rs[p:p+4] == 「(限定)」 && 묶음 네 글자 어디에도 nl 없음 → 네 글자를 rs · at · nl 에서 같이 건너뜀
+   - 참(걷음): 「한정(限定)」 · 「한정( 限定 )」 · 「한정（限定）」 · 「한정︵限定︶」 등 NFKC 괄호 → TestW3ca3GlossDroppedEqualsPlain(P00 · P02 · P03 · P04 · P05 · P07), TestW3ca3NFKCOnlyGloss, TestW3ca3GlossPropertyOverLiterals (a), TestW3ca2D1086HumanLines, TestW3ca2GlossExactContent | 변이 H06(걷기 삭제) · H08(닫는 괄호 안 걷음) CAUGHT
+   - 거짓(「한정」 아님): 「적정(限定)의견」 → TestW3ca3GlossNotDropped | 변이 H02 CAUGHT
+   - 거짓(내용 불일치 · 접두만): 「(限定이)」 · 「(限定」 · 「(限)」 등 → TestW3ca2GlossExactContent, TestW3ca3GlossPropertyOverLiterals | 변이 H01 CAUGHT
+   - 거짓(줄바꿈): 「한정\n(限定)」 · 「한정(\n限定)」 · 「한정(限定\n)」 → TestW3ca3GlossNotDropped, TestW3ca2GlossExactContent | 변이 H03 · H04 CAUGHT
+   - 거짓(둘째 묶음 — 판정은 원래 글자열 rs 로): 「한정(限定)(限定)되지 않습니다」 · 「적정의견. 한정(限定)(限定)되지 않습니다」 비적정 → TestW3ca3GlossNotDropped | 변이 H07 CAUGHT
+   - 길이 검사 p+len(g) <= len(rs): 「한정」 이 끝 · 「한정(限」 → TestW3ca2GlossExactContent(패닉 없이 통과)
+   - rs · at · nl 같이 지움(길이 일치): TestW3ca3SentenceKeepsGloss(원문 문장에 「(限定)」 남음 · NFKC 로 길어지는 호환 한자 앞뒤 · 묶음 뒤 낱말 「의견거절」 의 문장), TestW3ca3GlossPropertyOverLiterals | 변이 H05 CAUGHT(1판은 성질 시험만 잡음 → 자기 리뷰 뒤 문장 시험 추가, 다시 돌려 둘 다 잡음)
+
+## dartAuditStrip — before 5 분기 → after 5 분기(본문 바뀐 곳: 끝의 return 이 dartAuditDropGloss(rs, at, nl) 를 부름)
+- 호출 삭제 → 변이 H06 CAUGHT(시험 8개)
+- 호출자 셋(dartAuditSentence · dartAuditUnknownSentence · dartAuditClassify)은 rs · at · nl 을 한 벌로만 씀 — 따로 rs 를 다시 만드는 자리 없음(rg 전수, measurements/w3ca3-condition3.txt)
+
+## dartAuditAfterEnd — before 2 분기 → after 2 분기(본문 바뀐 곳: B2 에서 「&& k != skip」 과 dartAuditAttachedClose 호출 삭제)
+B1 for k := j; k < hi
+B2 if dartAuditClauseStop(rs[k]) || nl[k] → return k (예외 없음 — 조건 3)
+   - 경계 글자: 「「한정」되지 않습니다」 · 「한정(개별) … 없음」 · 둘째 묶음의 닫는 괄호 → TestW3caD1085S6Four, TestW3ca2LeakForms, TestW3ca3GlossNotDropped
+   - nl[k]: 「한정(限定\n)」 → TestW3ca3GlossNotDropped
+   - 창 끝(hi)까지 경계 없음: 기존 TestDartAuditD1076* · S6 창 시험(안 바뀜) — 묶음이 창을 먹지 않게 된 것은 TestW3ca3GlossPropertyOverLiterals (b)
+
+## dartAuditAttachedClose — before 1 분기 → 삭제(W3c-A3, 조건 3). 그 함수에 걸린 옛 변이 G01~G04 · G07 · G08 · G09 · G11 · G12(W3c-A2) · S06 · S07(W3c-A)은 목록에서 뺌(harness/w3ca3_mutation/old-lists-dry.txt)
+
+## 시험 함수(새) — AST after 같은 폴더
+- TestW3ca3GlossDroppedEqualsPlain(2) · TestW3ca3GlossNotDropped(1) · TestW3ca3NFKCOnlyGloss(3) · TestW3ca3SentenceKeepsGloss(4) · TestW3ca3GlossPropertyOverLiterals(7)
+- 옛 시험 기대값 변경 0(W3c-A2 시험 전부 그대로 통과 — tdd/w3ca3-green.txt)

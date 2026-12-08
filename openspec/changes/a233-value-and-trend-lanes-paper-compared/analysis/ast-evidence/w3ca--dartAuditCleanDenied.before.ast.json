@@ -1,0 +1,147 @@
+{
+  "file": "tools/a233-lane-paper-compare/opendart_audit.go",
+  "source_sha256": "93104ed20d49837005ed5e5eaea906cce8bc273557f79a49f240fbda36bd27f6",
+  "package": "main",
+  "function": "dartAuditCleanDenied",
+  "signature": "dartAuditCleanDenied(params=1, results=1)",
+  "start": {
+    "line": 259,
+    "column": 1
+  },
+  "end": {
+    "line": 267,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "for",
+      "at": {
+        "line": 261,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 262,
+        "column": 3
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 263,
+        "column": 4
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 266,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 260,
+        "column": 7
+      }
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 261,
+        "column": 16
+      },
+      "text": "len"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 261,
+        "column": 26
+      },
+      "text": "len"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 262,
+        "column": 6
+      },
+      "text": "string"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 262,
+        "column": 20
+      },
+      "text": "len"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 262,
+        "column": 54
+      },
+      "text": "dartAuditAny"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 262,
+        "column": 67
+      },
+      "text": "string"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 262,
+        "column": 79
+      },
+      "text": "min"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 262,
+        "column": 110
+      },
+      "text": "len"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 260,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 261,
+        "column": 6
+      }
+    },
+    {
+      "kind": "++",
+      "at": {
+        "line": 261,
+        "column": 35
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

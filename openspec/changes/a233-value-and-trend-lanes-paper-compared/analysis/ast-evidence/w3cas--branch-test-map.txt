@@ -1,0 +1,30 @@
+# W3c-A 생존 변이 보강 Branch Test Map(시험 전용 — 생산 코드 0줄) — 분기 목록은 같은 폴더 w3cas--<시험 함수>.after.ast.json(tools/logic-map AST)에서 옮김
+# Function Logic Map: not-applicable — 바뀐 기존 함수 0(생산 .go 0줄 · 기존 시험 함수 본문 0줄). 새 파일 w3ca_survivors_test.go 에 새 시험 함수 여섯만 더함.
+# 대상 생산 함수(안 바뀜, 시험이 지나가는 분기만 적음)는 opendart.go · disclosure_cache.go · opendart_audit.go 의 5822f53a4 그대로.
+# 「잡은 변이」 는 harness/w3ca_survivors_mutation/w3ca-survivors-mutations.log(a7 · a8 · c3 · c5 · c6 · e7 · e19 CAUGHT, e8 SURVIVED — 동등 변이, measurements/w3ca-survivors.txt).
+
+## 생산 쪽 — 새 시험이 처음 재는 분기 · 식
+- dartCBCollectWindows: range part.Filings 의 append(창 합치기) — 같은 종목 · 다른 창 둘 → TestW3casCBListSameSymbolTwoWindows | 변이 a7 CAUGHT
+- dartCBListTotalsMoved: 식 「Reason == schema && Detail == dartCBTotalsMoved」 의 Detail 항 거짓(쪽 필드 schema 실패) → TestW3casCBListOtherSchemaKeepsCache | 변이 a8 CAUGHT
+- dartCBList: 콜백의 「wb, we = b, e」(마지막으로 읽은 창 = 실패한 창)가 처음 읽는 창이 아닐 때 → TestW3casCBListTotalsMovedLaterWindow | 변이 c5 CAUGHT
+- dropCBListWindow: prefix 의 wb · we(창 구분) — 실패 창 앞에 성공한 창이 있을 때 → TestW3casCBListTotalsMovedLaterWindow | 변이 c3 CAUGHT
+- dartAudit: discDoc daily: true(단계 날짜 이름) — 다른 단계 날짜 → TestW3casAuditStageDayNamed | 변이 c6 CAUGHT
+- dartAuditAfterWindow.negated: 끝 판단 「a.neg >= d」 의 거짓(같은 절 캐시에서 부정어가 이 「한정」 앞에만) → TestW3casQualifiedNegationOwnWindow | 변이 e7 CAUGHT
+  「a.dbl < d」 → 「< 0」(e8): 동등 변이 — 기준 「한정」 은 d = 0 이라 두 식이 같고, 기준 뒤 「한정」 은 dbl = -1 일 때만 물음(measurements/w3ca-survivors.txt)
+- dartAuditDeniedBy: 창 rs[j:min(j+17, len)] 의 17자 끝 — 「감사의견(연결)(별도)이해당없음」 17자 미발동, 18자 꼴 발동 → TestW3casQualifiedTermDenial17 | 변이 e19 CAUGHT
+
+## 시험 함수(새) — 분기 → 무엇을 재는지
+### TestW3casCBListSameSymbolTwoWindows — 2 분기(if · if)
+B1 if err != nil(목록 실패 → Fatal) · B2 if 종목 목록 ≠ 두 발행결정(최근 창 먼저) || 종목 수 ≠ 1 → 변이 a7
+### TestW3casCBListOtherSchemaKeepsCache — 10 분기
+B1 if 창 계산 오류 · B2 switch 응답 · B3~B6 case(목록 아님 · 다른 창 · 1쪽 · 잘못된 2쪽) · B7 if 첫 실행이 「총계 바뀜」 아닌 schema 실패가 아님(전제) ·
+B8 if 다시 돌린 실행 실패 · B9 if 1쪽 다시 받음(≠ 0) → 변이 a8 · B10 if 2쪽 받은 수 ≠ 1(못 읽은 쪽은 캐시 안 됨 — 전제)
+### TestW3casCBListTotalsMovedLaterWindow — 12 분기
+B1 if 창 계산 오류 · B2 switch 응답 · B3~B6 case(목록 아님 · 실패 창 밖 · 2쪽 · 총계 바뀐 1쪽) · B7 if 첫 실행이 「총계 바뀜」 이 아님(전제) ·
+B8 if 첫 창을 첫 실행에 한 번 받지 않음(전제 — 실패 전에 읽혀 캐시됨) · B9 if 다시 돌린 실행 실패 → 변이 c5 · B10 if 실패 창 쪽 받은 수 ≠ 2 ·
+B11 if 첫 창 다시 받음(≠ 0) → 변이 c3 · B12 if 둘째 창 2쪽 발행결정 없음
+### TestW3casAuditStageDayNamed — 4 분기
+B1 if 감사의견 읽기 실패 · 013(클로저) · B2 if 첫 호출 ≠ 1 · B3 if 같은 날 재개 호출 ≠ 1(캐시 적중) · B4 if 다른 단계 날짜 호출 ≠ 2 → 변이 c6
+### TestW3casQualifiedNegationOwnWindow — 0 분기(w3ca4Fire 세 줄: 발동 · 대조 미발동 · 「아니」 꼴 발동) → 변이 e7
+### TestW3casQualifiedTermDenial17 — 2 분기
+B1 range 17자 꼴 둘(끝 · 뒤에 다른 절) · B2 if 확인 불가가 아님 → 변이 e19; 18자 꼴 발동(w3ca4Fire — 지금 창 길이의 끝, 대조)

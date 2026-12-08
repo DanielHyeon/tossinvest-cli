@@ -1,0 +1,27 @@
+# W3c-A2 Branch Test Map(D10 86) — 분기 목록은 같은 폴더 w3ca2--<함수>.before/after.ast.json(tools/logic-map AST)에서 옮김
+# Function Logic Map: not-applicable — opendart_audit.go 는 change base 6a58cdd29 에 없는 새 도구 디렉터리(gate ⑤ 대상 아님 — review.md 의 S6 · W3b · V3 로트 FLM 처분과 같음). 편집 전 · 후 AST 만 남김.
+# 시험 이름은 w3ca2_test.go · w3ca_test.go · s6_audit_clause_test.go, 「잡은 변이」 는 harness/w3ca2_mutation/w3ca2-mutations-round1.log.
+
+## dartAuditAttachedClose — before 6 분기(if j>=hi · if Pe · if !Ps · for · if nl||stop · if !nl&&Pe) → after 1 분기
+B1 if j+len(g) > hi || rs[j:j+4] != 「(限定)」 → -1
+   - 참(길이): 「한정」 이 끝 · 「한정(限」 · 「한정(限定」 → TestW3ca2GlossExactContent, TestDartAuditQualifiedNegationBoundaries(「한정」 단독) | 변이 G12(패닉) CAUGHT
+   - 참(내용 불일치): 「(限)」 「(定)」 「(定限)」 「(限定定)」 「(限定이)」 「(가限定)」 「(한정)」 「()」 「[限定]」 「「限定」」 「(限定]」 「「한정」」 「한정」」 · 누수 다섯 꼴 → TestW3ca2GlossExactContent, TestW3ca2LeakForms, TestW3ca2D1086HumanLines(個別 · 別途), TestDartAuditS6ClauseStops(「한정(재고)」) | 변이 G01 · G02 · G03 · G04 · G07 CAUGHT
+   - 거짓(넘김): 「(限定)」 · 「( 限定 )」 · 「(　限定　)」 · 「（限定）」 · 「한정 (限定) 」 → TestW3ca2GlossExactContent, TestW3ca2D1086HumanLines 1줄, TestW3ca2NoVerdictAfterSkipIsUnconfirmed, TestW3caD1085S6Four(「적정의견. 한정(限定)되지 않습니다」 통과) | 변이 G05 · G06 · G08 CAUGHT
+   반환 j+len(g)-1(닫는 괄호 자리) — 거짓 갈래 시험이 고정(G08 = 넘김 삭제).
+
+## dartAuditAfterEnd — before 2 분기 → after 2 분기(본문 바뀐 곳: dartAuditAttachedClose 호출 인자에서 nl 뺌)
+B1 for k := j; k < hi
+B2 if dartAuditClauseStop(rs[k]) && k != skip || nl[k] → return k
+   - 경계 글자 · k != skip: 「(限定)」 뒤 둘째 묶음 · 낫표 「한정(限定)(가) 않음」 「한정(限定)」 않음」 → TestW3ca2GlossExactContent | 변이 G09 CAUGHT
+   - 경계 글자 · k == skip: 넘김 → 위 B1 거짓 갈래 시험
+   - nl[k](skip 자리여도 끊음): 「한정(限定\n)」 「한정(\n限定)」 → TestW3ca2GlossExactContent | 변이 G11 CAUGHT
+   - 창 끝(hi)까지 경계 없음: 기존 TestDartAuditD1076* · S6 창 시험(안 바뀜)
+
+## dartAuditNegated · dartAuditClassify — 본문 불변(before/after AST 분기 수 6 · 5 그대로, 줄 이동만)
+- 조건 2(넘긴 뒤 판정 낱말 없음 → 확인 불가)는 dartAuditClassify 의 「적정 없음 → audit_opinion_unrecognized」 갈래가 이미 냄(f57b3badb 에서 실측 — tdd/w3ca2-red.txt 의 RED 에서도 TestW3ca2NoVerdictAfterSkipIsUnconfirmed 통과) | 변이 G10 CAUGHT
+- 앞 범위 표지 갈래(strings.HasSuffix(before, s))는 안 바꿈 — 「(연결) 한정(限定)되지 않습니다」 비적정(D10 86 (i) 되묻는 줄, TestW3ca2D1086HumanLines)
+
+## 시험 함수(편집 · 새로) — AST before/after 같은 폴더
+- TestW3caD1085S6Four: 표 두 줄 기대 뒤집음(「적정의견. 「한정」되지 않습니다」 · 「적정의견. 한정」되지 않습니다」 통과 → 비적정, D10 86 (ii)) · 주석 셋 정정. 분기 2 → 2
+- TestDartAuditS6ClauseStops: 「적정의견.한정(재고) 외 없음」 통과 → 비적정(원래 기대 되돌림). 분기 4 → 4
+- 새: TestW3ca2D1086HumanLines(2) · TestW3ca2LeakForms(1) · TestW3ca2GlossExactContent(2) · TestW3ca2NoVerdictAfterSkipIsUnconfirmed(1)

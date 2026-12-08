@@ -3,7 +3,8 @@ package main
 // logicstop.go 는 논리 손절 판정임(사람 결정 D10 82 — v6. D10 66 의 ① ② ③ 을 대체, ④ 판정 불가는 그대로).
 // 입력은 레인과 무관함(정기보고서 · 전환사채 발행결정 상세 · 접수번호) — 레인 B 조립(assemble_laneb.go)이 지금 쓰고, 레인 A 는 후속 로트 L1 이 붙임.
 // 「논리 손절은 상태가 아니라 사건을 잡는 자리」(사람 원문): TTM 적자(상태)는 보지 않고 흑자 → 적자 전환(사건)만 봄. 재무 필터의 TTM 검사는 그대로(신규 매수 제외용).
-// 관리종목 · 상장폐지 / 횡령 · 배임 / 재무제표 재작성은 출처 · 표본 전이라 넣지 않음(D10 82). 감사의견은 D10 74 그대로(보유 정리 없음).
+// 관리종목 · 상장폐지 / 횡령 · 배임 / 재무제표 재작성은 출처 · 표본 전이라 넣지 않음(D10 82).
+// ③ LS1 감사의견(D10 84 사람 회신 3 「v7대로 매도」): 최근 사업보고서 당기 감사의견이 비적정이면 보유 정리, 확인 불가 · 못 읽음은 판정 불가(매도 없음 · 신규 매수 · 물타기 중단).
 
 import (
 	"fmt"
@@ -16,6 +17,8 @@ const (
 	LogicStopOperatingTurn = "operating_loss_turn"
 	// LogicStopConvertibleBond 는 ② 전환사채 사유임: 최근 12개월 발행결정 가운데 건별 권면총액 ÷ 자본총계(최근 정기보고서) ≥ 30%(합산하지 않음).
 	LogicStopConvertibleBond = "convertible_bond_ratio"
+	// LogicStopAuditNonClean 은 ③ LS1 감사의견 사유임: 최근 사업보고서(단계 날짜까지 접수) 당기 감사의견이 비적정(부적정 · 비적정 · 한정 · 의견거절 — opendart_audit.go 판정).
+	LogicStopAuditNonClean = "audit_nonclean"
 )
 
 // logicStopCBRatioMin 은 ② 의 문턱(30%)임 — 지금은 Go 상수 하나(후속 로트 R1 이 rules.json logicStopAuto.rules.cb_issue.ratio_min 으로 옮김).
@@ -24,12 +27,26 @@ var logicStopCBRatioMin = big.NewRat(3, 10)
 // LogicStopInput 은 논리 손절 판정 입력임(레인 무관).
 // Reports = 단계 날짜까지 접수된 정기보고서(최신 = LatestFiscalYear · LatestQuarter). CBChecked = 최근 12개월 발행결정 상세를 끝까지 확인했는가
 // (목록 · 상세 조회가 성공 — false 면 ② 를 판정 불가로 둠). CBDecisions = 그 12개월 안 발행결정(상세, 단계 날짜까지 접수된 것).
+// Audit = 최근 사업보고서 당기 감사의견(단계 날짜까지 접수) — nil 이면 못 읽음(③ 판정 불가).
 type LogicStopInput struct {
 	LatestFiscalYear int
 	LatestQuarter    int
 	Reports          []ValReport
 	CBChecked        bool
 	CBDecisions      []DartCBDecision
+	Audit            *LogicStopAudit
+}
+
+// LogicStopAudit 는 ③ 의 입력이자 레인 B 기록(LaneBRecord.Audit)임 — DartAuditVerdict 에서 판정 · 기록에 쓰는 값만 옮김.
+// Outcome 은 DartAuditOutcome 의 문자열(nonclean · pass · unconfirmed), Reason 은 확인 불가 사유, Word 는 걸린 비적정 낱말,
+// Sentence 는 원문 문장(비적정 · 확인 불가 — 「사유에 접수번호와 원문 문장을 그대로 남긴다」), FilingID 는 그 사업보고서 접수번호.
+// 타입을 이 파일에 두는 까닭: 기록 타입은 리포트가 닿는데 opendart_audit.go 는 net/url 을 들임(offline_reach 시험 — 리포트 경로에 네트워크 파일 금지).
+type LogicStopAudit struct {
+	Outcome  string `json:"outcome"`
+	Reason   string `json:"reason,omitempty"`
+	Word     string `json:"word,omitempty"`
+	Sentence string `json:"sentence,omitempty"`
+	FilingID string `json:"filing_id,omitempty"`
 }
 
 // LogicStopCB 는 발행결정 한 건의 비율 기록임. Ratio 는 권면총액 ÷ 자본총계(정확한 유리수 문자열), 못 내면 "" 이고 Unknown 에 사유.
@@ -50,8 +67,8 @@ type LogicStopResult struct {
 	Missing  []string
 }
 
-// LogicStopDecide 는 ① → ② 순으로 보고, 걸린 사유가 있으면 그 사유(판정 불가가 섞여 있어도 확정된 사유가 이김), 아니고 못 정한 것이 있으면 nil,
-// 다 아니면 "" 를 돌려줌. 형식이 틀린 입력(보고서 종류 · 중복 · 숫자 모양)은 보류가 아니라 오류임(호출자가 그 종목만 결측으로 둠).
+// LogicStopDecide 는 ① → ② → ③ 순으로 보고, 걸린 사유가 있으면 그 사유(판정 불가가 섞여 있어도 확정된 사유가 이김), 아니고 못 정한 것이 있으면 nil,
+// 다 아니면 "" 를 돌려줌. 사유가 여럿이면 앞 순서(① → ② → ③)를 근거로 둠 — 문서에 우선순위가 없어 고정 순서로 둠(Manager 결정 필요로 보고). 형식이 틀린 입력(보고서 종류 · 중복 · 숫자 모양)은 보류가 아니라 오류임(호출자가 그 종목만 결측으로 둠).
 func LogicStopDecide(in LogicStopInput) (LogicStopResult, error) {
 	var res LogicStopResult
 	if err := valCheckLatest(in.LatestQuarter); err != nil {
@@ -125,6 +142,26 @@ func LogicStopDecide(in LogicStopInput) (LogicStopResult, error) {
 			res.CB = append(res.CB, rec)
 		}
 	}
+	// ③ LS1 감사의견(D10 84). 비적정이어도 근거 접수번호가 없으면 매도를 만들지 않고 보류(「근거 필수」).
+	// 확인 불가 · 못 읽음 · 모르는 갈래는 판정 불가 — 매도 없음, 신규 매수 · 물타기 중단(「확인 불가는 매도 없음 · 미정」).
+	audit := false
+	switch a := in.Audit; {
+	case a == nil:
+		undecided = true
+		vr.missing = append(vr.missing, "audit_unread")
+	case a.Outcome == string(DartAuditPass):
+	case a.Outcome == string(DartAuditNonClean) && a.FilingID != "":
+		audit = true
+	case a.Outcome == string(DartAuditNonClean):
+		undecided = true
+		vr.missing = append(vr.missing, "logic_stop_filing_absent")
+	case a.Outcome == string(DartAuditUnconfirmed) && a.Reason != "":
+		undecided = true
+		vr.missing = append(vr.missing, a.Reason)
+	default:
+		undecided = true // 사유 없는 확인 불가 · 모르는 갈래 — 매도로도 「사유 없음」으로도 만들지 않음
+		vr.missing = append(vr.missing, "audit_unread")
+	}
 	_, res.Missing = vr.take()
 
 	switch {
@@ -134,6 +171,9 @@ func LogicStopDecide(in LogicStopInput) (LogicStopResult, error) {
 	case best != nil:
 		reason := LogicStopConvertibleBond
 		res.Reason, res.FilingID, res.Ratio = &reason, bestID, best.RatString()
+	case audit:
+		reason := LogicStopAuditNonClean
+		res.Reason, res.FilingID = &reason, in.Audit.FilingID
 	case undecided:
 	default:
 		none := ""

@@ -1,0 +1,57 @@
+# W3c-A3 RED 기록 — 측정 2026-12-08T18:17:11Z, 트리 = eeb7b106b + 시험만(새 파일 w3ca3_test.go), 생산 opendart_audit.go 는 eeb7b106b 그대로, go1.26.5
+# 명령: systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -p OOMPolicy=continue rtk proxy go test -count=1 -v ./tools/a233-lane-paper-compare/  → rc 1
+# 최상위 PASS 531 · FAIL 3
+# RED 에서 통과하는 새 시험: TestW3ca3GlossNotDropped — 걷어내지 않는 꼴(묶음 글자 앞 줄바꿈 · 둘째 묶음 · 「적정(限定)」)의 지금(eeb7b106b) 동작을 지키는 가드(변이로 잼)
+# 성질을 깨는 탐침: P00 「적정의견. 한정(限定)의견 없음」 통과(묶음 없는 꼴 비적정) · P02 같음 · P03 「한정(限定)감사의견 없음」 확인 불가(묶음 없는 꼴 비적정) · P05 는 이 판에서 묶음 · 묶음 없는 꼴이 둘 다 통과라 성질은 지킴(아래 참고) · P07 비적정(P08 확인 불가) · P04 비적정(묶음 없는 꼴 확인 불가)
+
+--- FAIL: TestW3ca3GlossDroppedEqualsPlain (0.00s)
+--- FAIL: TestW3ca3SentenceKeepsGloss (0.00s)
+--- FAIL: TestW3ca3GlossPropertyOverLiterals (0.05s)
+
+    w3ca3_test.go:46: "적정의견. 한정(限定)의견 없음" → {out:pass word: reason:}, plain "적정의견. 한정의견 없음" → {out:nonclean word:한정 reason:}, want both {out:nonclean word:한정 reason:}
+    w3ca3_test.go:46: "적정의견.한정(限定) 의견 없음" → {out:pass word: reason:}, plain "적정의견.한정 의견 없음" → {out:nonclean word:한정 reason:}, want both {out:nonclean word:한정 reason:}
+    w3ca3_test.go:46: "한정(限定)감사의견 없음" → {out:unconfirmed word: reason:audit_opinion_unrecognized}, plain "한정감사의견 없음" → {out:nonclean word:한정 reason:}, want both {out:nonclean word:한정 reason:}
+    w3ca3_test.go:46: "한정(限定)되는 것으로 해석되지 않습니다" → {out:nonclean word:한정 reason:}, plain "한정되는 것으로 해석되지 않습니다" → {out:unconfirmed word: reason:audit_opinion_unrecognized}, want both {out:unconfirmed word: reason:audit_opinion_unrecognized}
+    w3ca3_test.go:46: "한정(限定)의견이 아님" → {out:nonclean word:한정 reason:}, plain "한정의견이 아님" → {out:unconfirmed word: reason:audit_opinion_unrecognized}, want both {out:unconfirmed word: reason:audit_opinion_unrecognized}
+    w3ca3_test.go:77: "적정의견. 한정（限定）의견 없음": {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:합성}, want nonclean with sentence "한정（限定）의견 없음"
+    w3ca3_test.go:77: "𤋮𢡄 한정(限定)의견 없음": {Outcome:unconfirmed Unconfirmed:audit_opinion_unrecognized NonCleanWord: OpinionRaw: OpinionSentence:𤋮𢡄 한정(限定)의견 없음 FilingID:합성}, want nonclean with sentence "𤋮𢡄 한정(限定)의견 없음"
+    w3ca3_test.go:181: (b) "적정의견.한정가가가가가가가않" → {out:pass word: reason:}, with gloss → {out:nonclean word:한정 reason:}
+    w3ca3_test.go:181: (b) "적정의견.한정가가가가가가가가않" → {out:pass word: reason:}, with gloss → {out:nonclean word:한정 reason:}
+    w3ca3_test.go:181: (b) "적정의견.한정가가가가가가가없" → {out:pass word: reason:}, with gloss → {out:nonclean word:한정 reason:}
+    w3ca3_test.go:181: (b) "적정의견.한정가가가가가가아니" → {out:pass word: reason:}, with gloss → {out:nonclean word:한정 reason:}
+    w3ca3_test.go:181: (b) "적정의견.한정가가가가가가가아니" → {out:pass word: reason:}, with gloss → {out:nonclean word:한정 reason:}
+    w3ca3_test.go:181: (b) "합성 「한정되는것으로해석되지않습니다」(뒤 12자째 않) → 제외 → 통과(D10 76 뒤집힘 — 창 12)" → {out:unconfirmed word: reason:audit_opinion_unrecognized}, with gloss → {out:nonclean word:한정 reason:}
+    w3ca3_test.go:181: (b) "적정의견. 한정되는 것으로 해석되지 않습니다" → {out:pass word: reason:}, with gloss → {out:nonclean word:한정 reason:}
+    w3ca3_test.go:181: (b) "적정의견. 한정되지 아니합니다" → {out:unconfirmed word: reason:audit_opinion_unrecognized}, with gloss → {out:pass word: reason:}
+    w3ca3_test.go:181: (b) "적정의견.한정의견을 내지 않음" → {out:nonclean word:한정 reason:}, with gloss → {out:pass word: reason:}
+    w3ca3_test.go:181: (b) "한정의견을 내지 않음" → {out:nonclean word:한정 reason:}, with gloss → {out:unconfirmed word: reason:audit_opinion_unrecognized}
+    w3ca3_test.go:181: (b) "적정의견.면제된 한정의견" → {out:nonclean word:한정 reason:}, with gloss → {out:pass word: reason:}
+    w3ca3_test.go:181: (b) "면제된 한정의견" → {out:nonclean word:한정 reason:}, with gloss → {out:unconfirmed word: reason:audit_opinion_unrecognized}
+    w3ca3_test.go:181: (b) "적정의견.한정 의견 없음" → {out:nonclean word:한정 reason:}, with gloss → {out:pass word: reason:}
+    w3ca3_test.go:181: (b) "한정 의견 없음" → {out:nonclean word:한정 reason:}, with gloss → {out:unconfirmed word: reason:audit_opinion_unrecognized}
+    w3ca3_test.go:181: (b) "적정의견.면제한정\n의견" → {out:nonclean word:한정 reason:}, with gloss → {out:pass word: reason:}
+    w3ca3_test.go:181: (b) "한정 의견이 아님" → {out:unconfirmed word: reason:audit_opinion_unrecognized}, with gloss → {out:nonclean word:한정 reason:}
+    w3ca3_test.go:181: (b) "적정의견.면제된 한정감사의견" → {out:nonclean word:한정 reason:}, with gloss → {out:pass word: reason:}
+    w3ca3_test.go:181: (b) "적정의견.한정감사의견 없음" → {out:nonclean word:한정 reason:}, with gloss → {out:pass word: reason:}
+    w3ca3_test.go:181: (b) "적정의견.한정의견이 아니라고 할 수 없음" → {out:nonclean word:한정 reason:}, with gloss → {out:pass word: reason:}
+    w3ca3_test.go:181: (b) "한정 의견이 아님. 적정의견" → {out:pass word: reason:}, with gloss → {out:nonclean word:한정 reason:}
+    w3ca3_test.go:181: (b) "한정감사의견이 아님. 적정의견" → {out:pass word: reason:}, with gloss → {out:nonclean word:한정 reason:}
+    w3ca3_test.go:181: (b) "한정감사의견아님. 적정의견" → {out:pass word: reason:}, with gloss → {out:nonclean word:한정 reason:}
+    w3ca3_test.go:181: (b) "적정(연결), 면제 한정(별도)" → {out:nonclean word:한정 reason:}, with gloss → {out:pass word: reason:}
+    w3ca3_test.go:181: (b) "적정(별도), 면제 한정(연결)" → {out:nonclean word:한정 reason:}, with gloss → {out:pass word: reason:}
+    w3ca3_test.go:181: (b) "적정(연결), 면제 한정（별도）" → {out:nonclean word:한정 reason:}, with gloss → {out:pass word: reason:}
+    w3ca3_test.go:181: (b) "적정（연결）, 면제 한정（별도）" → {out:nonclean word:한정 reason:}, with gloss → {out:pass word: reason:}
+    w3ca3_test.go:174: (a) "적정의견. 한정(限定)의견 없음" → {out:pass word: reason:}, without gloss "적정의견. 한정의견 없음" → {out:nonclean word:한정 reason:}
+    w3ca3_test.go:181: (b) "적정의견. 한정의견 없음" → {out:nonclean word:한정 reason:}, with gloss → {out:pass word: reason:}
+    w3ca3_test.go:174: (a) "적정의견.한정(限定) 의견 없음" → {out:pass word: reason:}, without gloss "적정의견.한정 의견 없음" → {out:nonclean word:한정 reason:}
+    w3ca3_test.go:174: (a) "한정(限定)감사의견 없음" → {out:unconfirmed word: reason:audit_opinion_unrecognized}, without gloss "한정감사의견 없음" → {out:nonclean word:한정 reason:}
+    w3ca3_test.go:181: (b) "한정감사의견 없음" → {out:nonclean word:한정 reason:}, with gloss → {out:unconfirmed word: reason:audit_opinion_unrecognized}
+    w3ca3_test.go:174: (a) "한정(限定)되는 것으로 해석되지 않습니다" → {out:nonclean word:한정 reason:}, without gloss "한정되는 것으로 해석되지 않습니다" → {out:unconfirmed word: reason:audit_opinion_unrecognized}
+    w3ca3_test.go:181: (b) "한정되는 것으로 해석되지 않습니다" → {out:unconfirmed word: reason:audit_opinion_unrecognized}, with gloss → {out:nonclean word:한정 reason:}
+    w3ca3_test.go:174: (a) "한정(限定)의견이 아님" → {out:nonclean word:한정 reason:}, without gloss "한정의견이 아님" → {out:unconfirmed word: reason:audit_opinion_unrecognized}
+    w3ca3_test.go:181: (b) "한정의견이 아님" → {out:unconfirmed word: reason:audit_opinion_unrecognized}, with gloss → {out:nonclean word:한정 reason:}
+    w3ca3_test.go:174: (a) "적정의견. 한정（限定）의견 없음" → {out:pass word: reason:}, without gloss "적정의견. 한정의견 없음" → {out:nonclean word:한정 reason:}
+    w3ca3_test.go:174: (a) "한정（限定）의견 없음" → {out:unconfirmed word: reason:audit_opinion_unrecognized}, without gloss "한정의견 없음" → {out:nonclean word:한정 reason:}
+    w3ca3_test.go:174: (a) "𤋮𢡄 한정(限定)의견 없음" → {out:unconfirmed word: reason:audit_opinion_unrecognized}, without gloss "𤋮𢡄 한정의견 없음" → {out:nonclean word:한정 reason:}
+    w3ca3_test.go:181: (b) "적정의견입니다. 감사범위는 한정 의견이 아님" → {out:pass word: reason:}, with gloss → {out:nonclean word:한정 reason:}
+    w3ca3_test.go:189: population 5613 · (a) 28 · (b) 192 · (a) 밖 묶음 둘 1

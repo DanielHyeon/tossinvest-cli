@@ -1,0 +1,63 @@
+{
+  "file": "tools/a233-lane-paper-compare/w3ca2_test.go",
+  "source_sha256": "7901ab4231bc9aa6f5439c87c608495a654e5ab121a68600b91486b54ae8455d",
+  "package": "main",
+  "function": "TestW3ca2D1086HumanLines",
+  "signature": "TestW3ca2D1086HumanLines(params=1, results=0)",
+  "start": {
+    "line": 9,
+    "column": 1
+  },
+  "end": {
+    "line": 31,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "range",
+      "at": {
+        "line": 10,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 27,
+        "column": 3
+      }
+    }
+  ],
+  "returns": null,
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 26,
+        "column": 8
+      },
+      "text": "s6Verdict"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 28,
+        "column": 4
+      },
+      "text": "t.Errorf"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 26,
+        "column": 3
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

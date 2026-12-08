@@ -1,0 +1,29 @@
+# W3c-A4 RED 기록 — 트리 = 68e174a96(W3c-A3 커밋)의 패키지 사본(git archive) + 새 파일 w3ca4_test.go(브리프 고친 판 5047ed8b95481be5 기준), go1.26.5
+# 명령: 사본 tools/a233-w3ca4-red-<pid>/ 에서 systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -p OOMPolicy=continue rtk proxy go test -count=1 -v ./<사본>/  → rc 1, 사본 삭제 확인
+# 최상위 PASS 535 · FAIL 7 — 실패는 새 시험 일곱 전부(옛 시험 535 통과). 이 RED 판에는 뒤에 더한 순서 고정 줄(「…않을 수 강조사항 없 없었습니다」, 변이 M06)이 없음
+# 실패 까닭: 닫는 낫표 경계(R1) · 앞 표지 「(연결)」 · 용어 꼴 예외 없음 · 해당없음 없음(D10 89) · 이중 부정 미구현(R5) · 선삭제 없음(R3) · 12자 창(R4) · 뒤 「아님」 없음 · 긴 절은 비적정
+
+--- FAIL: TestW3ca4D1088NineLines (0.00s)
+--- FAIL: TestW3ca4ReferenceA1toA10 (0.00s)
+    --- FAIL: TestW3ca4ReferenceA1toA10/A9 (0.00s)
+--- FAIL: TestW3ca4D1089TermForms (0.00s)
+--- FAIL: TestW3ca4DoubleNegationForms (0.00s)
+--- FAIL: TestW3ca4EmphasisPreDelete (0.00s)
+--- FAIL: TestW3ca4AfterWindowToClauseEnd (0.00s)
+--- FAIL: TestW3ca4LongClauseLinear (0.01s)
+
+    w3ca4_test.go:39: "「한정」되지 않습니다" → nonclean[한정], want fire=false
+    w3ca4_test.go:39: "(연결) 한정(限定)되지 않습니다" → nonclean[한정], want fire=false
+    w3ca4_test.go:60: "(연결) 한정(限定)되지 않습니다" → nonclean[한정], want fire=false
+    w3ca4_test.go:67: "한정의견 없음" → nonclean[한정], want fire=false
+    w3ca4_test.go:67: "한정 의견 없음" → nonclean[한정], want fire=false
+    w3ca4_test.go:67: "한정의견 해당 없음" → nonclean[한정], want fire=false
+    w3ca4_test.go:91: "감사범위를 한정하지 않을 수 없었습니다" → unconfirmed[], want fire=true
+    w3ca4_test.go:91: "감사범위를 한정하지 않으면 안 되었습니다" → unconfirmed[], want fire=true
+    w3ca4_test.go:100: "한정 - 강조사항 아니함" → unconfirmed[], want fire=true
+    w3ca4_test.go:100: "한정 강조사항없음" → unconfirmed[], want fire=true
+    w3ca4_test.go:110: "한정가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가않음" → nonclean[한정], want fire=false
+    w3ca4_test.go:113: "한정가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가」않음" → nonclean[한정], want fire=false
+    w3ca4_test.go:116: "적정의견.면제」한정됨" → nonclean[한정], want fire=false
+    w3ca4_test.go:117: "감사범위가 한정이 아님" → nonclean[한정], want fire=false
+    w3ca4_test.go:129: got nonclean 

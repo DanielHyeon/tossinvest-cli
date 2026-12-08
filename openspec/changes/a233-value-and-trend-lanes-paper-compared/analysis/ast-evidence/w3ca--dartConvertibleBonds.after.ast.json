@@ -1,0 +1,148 @@
+{
+  "file": "tools/a233-lane-paper-compare/opendart.go",
+  "source_sha256": "46e79b2f6da4b8133cf3516990a7105af79b677bf0999c66572f39c638dbf345",
+  "package": "main",
+  "function": "dartConvertibleBonds",
+  "receiver": "discClient",
+  "signature": "discClient.dartConvertibleBonds(params=3, results=2)",
+  "start": {
+    "line": 676,
+    "column": 1
+  },
+  "end": {
+    "line": 690,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "range",
+      "at": {
+        "line": 678,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 679,
+        "column": 3
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "if",
+      "at": {
+        "line": 685,
+        "column": 3
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 680,
+        "column": 4
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 683,
+        "column": 2
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 686,
+        "column": 4
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 688,
+        "column": 3
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 679,
+        "column": 16
+      },
+      "text": "time.Parse"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 679,
+        "column": 58
+      },
+      "text": "dartDateShape.MatchString"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 680,
+        "column": 25
+      },
+      "text": "errors.New"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 683,
+        "column": 9
+      },
+      "text": "c.dartCBCollectWindows"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 684,
+        "column": 16
+      },
+      "text": "c.dartJSONBody"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 684,
+        "column": 42
+      },
+      "text": "dartCBListQuery"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 688,
+        "column": 10
+      },
+      "text": "c.dartCBPage"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 679,
+        "column": 6
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 684,
+        "column": 3
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

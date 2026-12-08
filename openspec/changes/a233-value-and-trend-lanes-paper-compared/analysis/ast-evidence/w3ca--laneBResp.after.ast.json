@@ -1,0 +1,175 @@
+{
+  "file": "tools/a233-lane-paper-compare/assemble_laneb_test.go",
+  "source_sha256": "faa68e50473a2257956eb5071985f4f38e1de993f79c040960802f9a25a6dab4",
+  "package": "main",
+  "function": "laneBResp",
+  "signature": "laneBResp(params=1, results=1)",
+  "start": {
+    "line": 37,
+    "column": 1
+  },
+  "end": {
+    "line": 54,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 40,
+        "column": 3
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 43,
+        "column": 3
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "if",
+      "at": {
+        "line": 46,
+        "column": 3
+      }
+    },
+    {
+      "id": "B4",
+      "kind": "if",
+      "at": {
+        "line": 47,
+        "column": 4
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 38,
+        "column": 2
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 41,
+        "column": 4
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 44,
+        "column": 4
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 48,
+        "column": 5
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 50,
+        "column": 4
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 52,
+        "column": 3
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 39,
+        "column": 14
+      },
+      "text": "laneBDocKey"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 41,
+        "column": 11
+      },
+      "text": "d.resp"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 47,
+        "column": 7
+      },
+      "text": "strings.HasPrefix"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 48,
+        "column": 27
+      },
+      "text": "laneBListInWindow"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 48,
+        "column": 48
+      },
+      "text": "q.Get"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 48,
+        "column": 65
+      },
+      "text": "q.Get"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 52,
+        "column": 25
+      }
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 39,
+        "column": 3
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 43,
+        "column": 6
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 46,
+        "column": 6
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

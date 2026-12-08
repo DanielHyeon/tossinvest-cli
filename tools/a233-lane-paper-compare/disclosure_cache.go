@@ -42,6 +42,7 @@ const (
 	discDocShares       = "shares" // 주식 총수(사업보고서) — 레인 B 적정가 주식수(D10 43)
 	discDocCBList       = "cblist" // 주요사항보고 목록 한 쪽 — 레인 B 전환사채 발행결정이 있는 종목 찾기, 쪽마다 문서 하나
 	discDocCvbd         = "cvbd"   // 전환사채권 발행결정 상세(회사 하나 · 12개월) — 논리 손절 ② 의 권면총액(D10 82)
+	discDocAudit        = "audit"  // 사업보고서 감사의견(회계감사인 명칭 및 감사의견) — 논리 손절 ③ LS1(D10 84 사람 회신 3)
 )
 
 // discCompanyTTL 은 기업개황 캐시 만료임(사람 결정 D10 71 — 수집 시각 fetched_at 기준 30일). 정기보고서 · 배당은 단계 날짜 이름(D10 72)이라 만료가 따로 없음.
@@ -584,18 +585,23 @@ func dartCBWindow(day string) (string, string, error) {
 }
 
 // dartCBList 는 단계 날짜를 끝으로 한 최근 12개월(1년 전 같은 날 ~ 단계 날짜, 양 끝 포함 — finfilter 의 창과 같음) 전환사채 발행결정 목록임.
-// 쪽마다 단계 날짜 이름 문서 하나(같은 단계의 재개 실행은 호출 0). 모으는 규칙은 클라이언트 직접 읽기와 같은 dartCBCollect 한 곳.
+// 12개월을 3개월 이하 창으로 나눠 물음(dartCBCollectWindows — D10 84). 창 · 쪽마다 단계 날짜 이름 문서 하나(같은 단계의 재개 실행은 호출 0).
+// 모으는 규칙은 클라이언트 직접 읽기와 같은 dartCBCollect 한 곳.
 // 013(목록 없음)은 시장 전체 목록으로는 정상이 아니라 실패로 돌려줌(호출자가 시장 전체 문서 규칙으로 다룸) — 「공시 없음」으로 바꾸지 않음.
+// 쪽 사이 총계가 바뀌면(dartCBListTotalsMoved) 이번 실행은 실패로 두고 그 창의 오늘 쪽 캐시를 지움 — 지우지 않으면 같은 날 다시 돌려도
+// 어긋난 두 쪽을 캐시에서 다시 읽어 같은 실패에 영영 묶임(review §37 캐시 고착). 메우기는 다시 받을 수 없으므로 원문을 지우지 않음.
 func (s *discSession) dartCBList(ctx context.Context, day string) (DartCBList, error) {
 	bgn, end, err := dartCBWindow(day)
 	if err != nil {
 		return DartCBList{}, err
 	}
-	return s.c.dartCBCollect(func(page int) (DartListPage, error) {
-		body, _, noData, err := s.fetch(ctx, discDoc{group: discGroupDART, kind: discDocCBList, parts: []string{bgn, end, strconv.Itoa(page)}, daily: true}, day, func(string) error {
-			b, err := s.c.dartJSONBody(ctx, "/api/list.json", dartCBListQuery(bgn, end, page))
+	var wb, we string // 마지막으로 읽은 창 — 실패한 창임(창마다 순서대로 읽고 첫 실패에서 멈춤)
+	out, err := s.c.dartCBCollectWindows(bgn, end, func(b, e string, page int) (DartListPage, error) {
+		wb, we = b, e
+		body, _, noData, err := s.fetch(ctx, discDoc{group: discGroupDART, kind: discDocCBList, parts: []string{b, e, strconv.Itoa(page)}, daily: true}, day, func(string) error {
+			raw, err := s.c.dartJSONBody(ctx, "/api/list.json", dartCBListQuery(b, e, page))
 			if err == nil {
-				_, err = s.c.dartCBPage(b, page) // 해석 못 하는 쪽은 캐시하지 않음
+				_, err = s.c.dartCBPage(raw, page) // 해석 못 하는 쪽은 캐시하지 않음
 			}
 			return err
 		})
@@ -607,6 +613,44 @@ func (s *discSession) dartCBList(ctx context.Context, day string) (DartCBList, e
 		}
 		return s.c.dartCBPage(body, page)
 	})
+	if dartCBListTotalsMoved(err) && !s.backfill {
+		s.dropCBListWindow(wb, we, day)
+	}
+	return out, err
+}
+
+// dropCBListWindow 는 창 [wb, we] 의 단계 날짜 day 쪽 캐시 파일을 모두 지움(쪽 번호 무관). 지우지 못해도 이번 실행은 이미 실패로 끝나므로 무시함.
+// 디렉터리를 직접 읽어 이름으로 거름(store 와 같은 까닭 — Glob 은 경로 속 특수 글자를 패턴으로 읽음).
+func (s *discSession) dropCBListWindow(wb, we, day string) {
+	if s.dir == "" {
+		return
+	}
+	ents, err := os.ReadDir(s.dir)
+	if err != nil {
+		return
+	}
+	prefix := strings.Join([]string{discGroupDART, discDocCBList, wb, we}, "_") + "_"
+	for _, ent := range ents {
+		if strings.HasPrefix(ent.Name(), prefix) && strings.HasSuffix(ent.Name(), "_d"+day+".json") {
+			os.Remove(filepath.Join(s.dir, ent.Name()))
+		}
+	}
+}
+
+// dartAudit 는 사업보고서(사업연도 year) 감사의견임. noData = 013(그 보고서 없음). 단계 날짜 이름(사업보고서 문서 — 배당 · 주식 총수와 같음, D10 72).
+func (s *discSession) dartAudit(ctx context.Context, corp string, year int, day string) (DartAudit, bool, error) {
+	body, _, noData, err := s.fetch(ctx, discDoc{group: discGroupDART, kind: discDocAudit, parts: []string{corp, strconv.Itoa(year), dartReprtFY}, daily: true}, day, func(string) error {
+		_, err := s.c.dartAuditOpinion(ctx, corp, year, dartReprtFY)
+		return err
+	})
+	if err != nil || noData {
+		return DartAudit{}, noData, err
+	}
+	a, err := parseDartAudit(body, corp, year)
+	if err != nil {
+		return DartAudit{}, false, discSchema(&s.c.dart, dartHost+"/api/accnutAdtorNmNdAdtOpinion.json", err)
+	}
+	return a, false, nil
 }
 
 // dartCBDecisions 는 회사 하나의 기간(YYYYMMDD) 전환사채 발행결정 상세임. noData = 013(그 기간 발행결정 없음). 단계 날짜 이름 문서.

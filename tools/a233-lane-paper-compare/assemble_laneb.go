@@ -8,7 +8,7 @@ package main
 // 실패 구분은 레인 A 조립과 같음: 종목 · 문서 하나의 결정적 실패(모양 · 비 JSON · 없음)는 그 종목만 결측(사유 기록 · 단계 계속),
 // 일시 실패(5xx · 전송 · 시간 초과 · 401 · 403 걸쇠)와 시장 전체 문서의 그 밖 실패는 오류(그 단계를 쓰지 않음),
 // 한도(discLimit)는 단계를 쓰고 다 못 받은 종목을 통째로 refresh_deferred(비교 기업은 QueryFailed), 메우기(ds.backfill)는 캐시만 읽음.
-// 감사의견(S1)은 판정에 넣지 않음(W3c · D10 74).
+// 논리 손절 ③ LS1 의 감사의견은 종목마다 최근 사업보고서(주식 총수와 같은 사업연도) 하나를 받음(D10 84 — 보유 · 신규 후보 모두 종목당 1 호출, 같은 날 재개 0).
 
 import (
 	"context"
@@ -18,7 +18,7 @@ import (
 	"slices"
 )
 
-// laneABDisc 는 레인 A · B 공시 조립기임(run 이 끼움). Lanes 는 W3c(감사의견 · CB 편입) 끝까지 (true, false) — KR run 은 거부 그대로이고 레인 B 조립은 시험으로만 돎.
+// laneABDisc 는 레인 A · B 공시 조립기임(run 이 끼움). Lanes 는 W3c 끝까지 (true, false) — KR run 은 거부 그대로이고 레인 B 조립은 시험으로만 돎.
 type laneABDisc struct{}
 
 func (laneABDisc) Lanes() (bool, bool) { return true, false }
@@ -56,6 +56,7 @@ type laneBSlot struct {
 	basis  string           // 주식수 근거(D10 43 — 「대체」 이면 SharesSubstituted)
 	cb     []DartCBDecision // 12개월 안 발행결정 상세(단계 날짜까지 접수)
 	cbOK   bool             // 발행결정을 끝까지 확인함(목록에 없음 · 상세 조회 성공) — false 면 논리 손절 ② 판정 불가
+	audit  *LogicStopAudit  // 최근 사업보고서 당기 감사의견(단계 날짜까지 접수) — nil 이면 못 읽음(논리 손절 ③ 판정 불가, 까닭은 sl.d.missing)
 	whole  string           // 통째 결측 사유(refresh_deferred · 시장 전체 문서 메우기 원문 없음) — 받은 문서를 판정에 쓰지 않음
 	src    []SourceRecord   // 그 종목 문서 출처
 	rec    LaneBRecord
@@ -201,7 +202,7 @@ func laneBDone(m []string) []string {
 }
 
 // laneBLoad 는 레인 B 종목 하나의 문서를 sl 에 채움: 공통 묶음(loadKRStock — 정기보고서 · 업종 · 주당 배당) + 주식 총수(직전 사업보고서, D10 43)
-// + 전환사채 발행결정 상세(목록에 그 종목 행이 있을 때만 — D10 82 ②). 결정적 실패는 sl.d.missing, 일시 실패 · 한도는 오류.
+// + 감사의견(같은 사업보고서, D10 84 ③) + 전환사채 발행결정 상세(목록에 그 종목 행이 있을 때만 — D10 82 ②). 결정적 실패는 sl.d.missing, 일시 실패 · 한도는 오류.
 func laneBLoad(ctx context.Context, ds *discSession, ids map[string]string, cb DartCBList, sl *laneBSlot, sym, day string) error {
 	d, err := loadKRStock(ctx, ds, ids, sym, day)
 	sl.d = d
@@ -226,6 +227,24 @@ func laneBLoad(ctx context.Context, ds *discSession, ids map[string]string, cb D
 		} else {
 			sl.d.missing = append(sl.d.missing, pick.Missing)
 		}
+	}
+	// 감사의견: 단계 날짜 뒤 접수(정정본 등)는 미래 정보라 쓰지 않음, 013 · 결정적 실패는 못 읽음(③ 판정 불가 — 매도 없음).
+	a, noData, err := ds.dartAudit(ctx, d.corp, d.dpsYear, day)
+	switch {
+	case err != nil:
+		w, ok := discMissReason(discDocAudit, err)
+		if !ok {
+			return err
+		}
+		sl.d.missing = append(sl.d.missing, w)
+	case noData:
+		sl.d.missing = append(sl.d.missing, "audit_report_absent")
+	case a.FilingID != "" && !krFiledOnOrBefore(a.FilingID, day):
+		sl.d.missing = append(sl.d.missing, "audit_filed_after_stage")
+	default:
+		// 행이 없으면 접수번호도 없음 — 판정은 확인 불가(audit_rows_absent)라 매도가 되지 않음.
+		v := dartAuditCurrentVerdict(a)
+		sl.audit = &LogicStopAudit{Outcome: string(v.Outcome), Reason: v.Unconfirmed, Word: v.NonCleanWord, Sentence: v.OpinionSentence, FilingID: v.FilingID}
 	}
 	// 목록에 발행결정이 없고 애매한 이름도 없으면 「12개월 발행결정 없음」 확인 끝(호출 0).
 	listed := len(cb.Filings[sym]) > 0
@@ -365,7 +384,8 @@ func laneBJudge(cand *CandidateB, sl *laneBSlot, day, price string, cb DartCBLis
 		}
 	}
 	ls, err := LogicStopDecide(LogicStopInput{LatestFiscalYear: d.p.latestY, LatestQuarter: d.p.latestQ, Reports: d.p.list(),
-		CBChecked: sl.cbOK, CBDecisions: sl.cb})
+		CBChecked: sl.cbOK, CBDecisions: sl.cb, Audit: sl.audit})
+	rec.Audit = sl.audit
 	if err != nil {
 		rec.Missing = append(rec.Missing, "logic_stop_invalid")
 	} else {

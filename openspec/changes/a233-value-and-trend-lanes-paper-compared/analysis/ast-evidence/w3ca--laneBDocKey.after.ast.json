@@ -1,0 +1,155 @@
+{
+  "file": "tools/a233-lane-paper-compare/assemble_laneb_test.go",
+  "source_sha256": "faa68e50473a2257956eb5071985f4f38e1de993f79c040960802f9a25a6dab4",
+  "package": "main",
+  "function": "laneBDocKey",
+  "signature": "laneBDocKey(params=2, results=2)",
+  "start": {
+    "line": 20,
+    "column": 1
+  },
+  "end": {
+    "line": 32,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "switch",
+      "at": {
+        "line": 21,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "case",
+      "at": {
+        "line": 22,
+        "column": 2
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "case",
+      "at": {
+        "line": 24,
+        "column": 2
+      }
+    },
+    {
+      "id": "B4",
+      "kind": "case",
+      "at": {
+        "line": 26,
+        "column": 2
+      }
+    },
+    {
+      "id": "B5",
+      "kind": "case",
+      "at": {
+        "line": 28,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 23,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 25,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 27,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 29,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 31,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 21,
+        "column": 9
+      },
+      "text": "strings.TrimPrefix"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 23,
+        "column": 22
+      },
+      "text": "q.Get"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 23,
+        "column": 49
+      },
+      "text": "q.Get"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 25,
+        "column": 21
+      },
+      "text": "q.Get"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 25,
+        "column": 48
+      },
+      "text": "q.Get"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 27,
+        "column": 20
+      },
+      "text": "q.Get"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 29,
+        "column": 20
+      },
+      "text": "q.Get"
+    }
+  ],
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}

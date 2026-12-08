@@ -14,17 +14,17 @@ import (
 // 문턱을 넘는 건이 여럿이고 비율이 같으면 앞선 접수번호가 근거.
 func TestLogicStopDecideCBEvidence(t *testing.T) {
 	flat := lsReports(t, "1000", lsSeq("1", "1", "1", "1", "1", "1", "1")...)
-	res, err := LogicStopDecide(LogicStopInput{LatestFiscalYear: 2026, LatestQuarter: 3, Reports: flat, CBChecked: true,
+	res, err := LogicStopDecide(LogicStopInput{LatestFiscalYear: 2026, LatestQuarter: 3, Reports: flat, CBChecked: true, Audit: lsAuditPass,
 		CBDecisions: []DartCBDecision{lsCB("", "500")}})
 	if err != nil || res.Reason != nil || !slices.Contains(res.Missing, "logic_stop_filing_absent") {
 		t.Errorf("CB over the threshold without a filing id: %s %v missing %v, want undecided", res, err, res.Missing)
 	}
-	res, _ = LogicStopDecide(LogicStopInput{LatestFiscalYear: 2026, LatestQuarter: 3, Reports: flat, CBChecked: true,
+	res, _ = LogicStopDecide(LogicStopInput{LatestFiscalYear: 2026, LatestQuarter: 3, Reports: flat, CBChecked: true, Audit: lsAuditPass,
 		CBDecisions: []DartCBDecision{lsCB("", "500"), lsCB("20260601000001", "400")}})
 	if res.Reason == nil || *res.Reason != LogicStopConvertibleBond || res.FilingID != "20260601000001" {
 		t.Errorf("a confirmed CB reason beside an id-less one: %s, want the confirmed reason", res)
 	}
-	res, _ = LogicStopDecide(LogicStopInput{LatestFiscalYear: 2026, LatestQuarter: 3, Reports: flat, CBChecked: true,
+	res, _ = LogicStopDecide(LogicStopInput{LatestFiscalYear: 2026, LatestQuarter: 3, Reports: flat, CBChecked: true, Audit: lsAuditPass,
 		CBDecisions: []DartCBDecision{lsCB("20260701000001", "400"), lsCB("20260601000001", "400")}})
 	if res.Reason == nil || res.FilingID != "20260601000001" || res.Ratio != "2/5" {
 		t.Errorf("equal ratios: %s, want the earlier filing 20260601000001 at 2/5", res)

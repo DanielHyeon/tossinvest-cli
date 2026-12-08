@@ -1,0 +1,54 @@
+{
+  "file": "tools/a233-lane-paper-compare/assemble_laneb_test.go",
+  "source_sha256": "faa68e50473a2257956eb5071985f4f38e1de993f79c040960802f9a25a6dab4",
+  "package": "main",
+  "function": "laneBDocsOf",
+  "signature": "laneBDocsOf(params=2, results=1)",
+  "start": {
+    "line": 191,
+    "column": 1
+  },
+  "end": {
+    "line": 194,
+    "column": 2
+  },
+  "branches": null,
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 192,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 192,
+        "column": 9
+      },
+      "text": "mem.calls"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 192,
+        "column": 71
+      },
+      "text": "mem.calls"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 193,
+        "column": 3
+      },
+      "text": "mem.calls"
+    }
+  ],
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}

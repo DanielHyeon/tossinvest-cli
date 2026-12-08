@@ -1,0 +1,117 @@
+{
+  "file": "tools/a233-lane-paper-compare/logicstop_test.go",
+  "source_sha256": "3d2727082a12c47c599b3801e177cc114aeb19466dfa7fd27ca23b8d0f3cc4de",
+  "package": "main",
+  "function": "TestLogicStopDecideEveryLatestQuarter",
+  "signature": "TestLogicStopDecideEveryLatestQuarter(params=1, results=0)",
+  "start": {
+    "line": 160,
+    "column": 1
+  },
+  "end": {
+    "line": 178,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "range",
+      "at": {
+        "line": 161,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 170,
+        "column": 3
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "if",
+      "at": {
+        "line": 174,
+        "column": 3
+      }
+    }
+  ],
+  "returns": null,
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 169,
+        "column": 14
+      },
+      "text": "lsReports"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 169,
+        "column": 35
+      },
+      "text": "lsSeq"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 171,
+        "column": 14
+      },
+      "text": "append"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 171,
+        "column": 30
+      },
+      "text": "lsReports"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 173,
+        "column": 15
+      },
+      "text": "LogicStopDecide"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 175,
+        "column": 4
+      },
+      "text": "t.Errorf"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 169,
+        "column": 3
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 171,
+        "column": 4
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 173,
+        "column": 3
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

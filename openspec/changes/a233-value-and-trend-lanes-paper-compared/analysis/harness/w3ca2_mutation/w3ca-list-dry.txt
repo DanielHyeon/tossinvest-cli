@@ -1,0 +1,9 @@
+# W3c-A 변이 목록(../w3ca_mutation/mutate.py) --dry — W3c-A2 수리 뒤 트리에서, 목록 고치기 전
+# 명령: python3 -I openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/w3ca_mutation/mutate.py <저장소 루트> --dry → rc 1
+NOT_APPLIED S06: 0 matches in opendart_audit.go: '\tskip := dartAuditAttachedClose(rs, nl, j, hi)\n'
+NOT_APPLIED S08: 0 matches in opendart_audit.go: '\t\t\tif !nl[k] && unicode.Is(unicode.Pe, rs[k]) {\n'
+NOT_APPLIED S10: 0 matches in opendart_audit.go: '\tif unicode.Is(unicode.Pe, rs[j]) {\n\t\treturn j\n\t}\n'
+dry: 55 mutants, bad 3
+
+# 목록 고친 뒤(S06 앵커를 새 호출 dartAuditAttachedClose(rs, j, hi) 에 맞춤 · S08 · S10 삭제 — 지운 코드가 앵커, 뜻은 W3c-A2 G01 · G07 · G11 이 이음, S07 은 앵커 그대로 남아 유지) — 다시 돌리지 않음(지시: 앞 변이 재실행 없음)
+dry: 53 mutants, bad 0

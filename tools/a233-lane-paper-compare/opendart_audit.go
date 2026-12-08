@@ -3,8 +3,15 @@ package main
 // opendart_audit.go 는 OpenDART 「회계감사인의 명칭 및 감사의견」(accnutAdtorNmNdAdtOpinion, 개발가이드 apiId 2020009)의
 // 조회 · 해석 · 당기 감사의견 세 갈래 판정(비적정 · 통과 · 확인 불가)임(design D10 67 · 73, S1 · S3 로트).
 // 근거 모양은 표본 dart-13~15 · 18~21(2026-12-07)뿐임. 「한정」 부정문 처리 · 「원문 문장」 은 D10 74(S4 로트), 부정 규칙은 D10 76(S5 로트)으로 바뀜.
+// W3c-A(D10 85 — S6 질문 넷 승인)가 더한 것: 앞붙이 「(별도)한정」 비적정 · 「아님」 은 용어 바로 뒤일 때만 · 「한정」 바로 뒤 닫는 괄호 · 낫표 하나는 절 경계 아님(W3c-A2 가 「(限定)」 하나로 좁힘) · 「표명할 수 없」 확인 불가.
+// W3c-A2(D10 86)가 좁힌 것: 절 경계에서 넘기는 닫는 괄호는 「한정」 바로 뒤 묶음의 내용이 정확히 「限定」 일 때뿐(「한정(개별)」 · 「「한정」」 은 넘기지 않음).
+// W3c-A3(D10 86 의 귀결 — Manager 판단)이 바꾼 것: 「(限定)」 은 경계에서 넘기지 않고 정규화(dartAuditStrip)에서 걷어냄 — 판정(「한정(限定)…」) = 판정(「한정…」).
+// 그래서 괄호 · 낫표를 절 경계에서 빼는 동작은 이 파일에 없음.
+// W3c-A4(사람 결정 D10 88 — 「한정」 부정 판정 규칙 다섯 줄)가 바꾼 것: 닫는 낫표 「」」 는 절 경계 아님 · 뒤 창은 「한」 부터 절 끝까지 · 「강조사항 없음/아님/아니…」 선삭제 ·
+// 이중 부정은 부정 아님 · 뒤 부정어에 「아님」 · 앞 표지 「(연결)한정」 규칙 삭제 · 「한정의견」 꼴은 유지하되 용어 바로 뒤 「없음 · 해당없음」 도 미발동(D10 89, 사람 회신 2026-12-09 03:50).
 // S6 로트(D10 80 · D10 83 의 1)가 더한 것: 부정은 같은 절 안만 · 「한정감사의견」 꼴 · NFKC + 서식 문자 삭제 · 「적정」 부정은 확인 불가 · 「한정(별도)」 · 「한정(연결)」 은 비적정.
-// 판정 편입(논리 손절 · 재무 필터 · CandidateB · 리포트)은 이 파일 밖이고 아직 없음 — W3 몫(D10 73). 「비적정 → 보유 정리」 규칙도 없음(사람 결정 대기).
+// 판정 편입은 W3c-A(D10 84 사람 회신 3): 레인 B 조립이 사업보고서 감사의견을 읽어 논리 손절 ③ LS1(비적정 → 보유 정리 · 확인 불가 → 미정)에 넘김(assemble_laneb.go · logicstop.go).
+// W3c-A 가 이 파일에 더한 것: 당기 표지 「(당기)」 를 NFKC 뒤 찾음(전각 「（당기）」) · 확인 불가에도 「원문 문장」 을 남김(dartAuditUnknownSentence).
 // 원문 값은 그대로 보존함(의견 문자열을 다른 값으로 바꾸지 않음). 오류 문구에는 필드 이름 · 행 번호만 실음.
 
 import (
@@ -13,6 +20,7 @@ import (
 	"errors"
 	"fmt"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 	"unicode"
@@ -90,7 +98,13 @@ const (
 )
 
 // dartAuditCurrentMark 는 당기 행 표지임(표본 세 응답의 당기 행 모두 이 글자를 담고, 전기 · 전전기 행은 담지 않음).
+// 기간 이름은 NFKC 뒤 이 글자를 찾음(dartAuditIsCurrent) — 전각 괄호 「（당기）」 가 당기 행 없음 → 확인 불가로 새지 않게 함(W3c-A).
 const dartAuditCurrentMark = "(당기)"
+
+// dartAuditIsCurrent 는 기간 이름이 당기 행인지 봄(NFKC 뒤 「(당기)」 포함). 괄호 안 띄어쓰기(「( 당기 )」)는 이 규칙 밖임 — 당기 행 없음 → 확인 불가(보고).
+func dartAuditIsCurrent(period string) bool {
+	return strings.Contains(norm.NFKC.String(period), dartAuditCurrentMark)
+}
 
 // dartAuditNonCleanWords 는 비적정 낱말임(사람 결정 D10 73 「부적정·비적정·한정·의견거절」). 공백을 지운 의견 표기에서 부분 문자열로 찾음 —
 // 표본 표기가 「의견거절」 · 「(별도)의견거절\n\n우리는 …」(긴 감사보고서 문단) · 「한정의견」처럼 제각각이라 정확 일치로는 샘(D10 73).
@@ -108,32 +122,53 @@ const dartAuditQualifiedWord = "한정"
 // 창마다 보는 부정 낱말은 따로임(사람 결정 D10 76). 앞 창은 「면제」 만 — D10 74 처럼 앞 창에서도 「아니 · 없 · 않」 을 보면
 // 「적정의견이 아니라 한정의견」 · 「틀림없이 한정의견」 의 진짜 한정이 지워져 통과로 샜음. 뒤 창은 「아니 · 없 · 않」 만(「…에 한정되지 않습니다」 류).
 // 낱말을 늘리거나 옮기는 것은 사람 결정임(「아닙니다」 의 「아닙」 은 없음 → 비적정, 매수 차단 쪽).
+// 뒤 창에 「아님」 을 더함(D10 88 — 참조 구현 NEG_CLAUSE 「아니 · 아님 · 아니다 · 없 · 않」, 「아니다」 는 「아니」 에 들어 있음).
 var (
 	dartAuditNegationBefore = []string{"면제"}
-	dartAuditNegationAfter  = []string{"아니", "없", "않"}
+	dartAuditNegationAfter  = []string{"아니", "아님", "없", "않"}
 )
 
-// dartAuditQualifiedTerms 는 판정 용어 꼴 표지임 — 공백 · 서식 문자를 지운 표기에서 「한정」 바로 뒤가 이 중 하나면 앞 「면제」 · 뒤 「아니 · 없 · 않」 으로 지우지 않음
-// (D10 76 「한정의견」, D10 80 이 「한정감사의견」 을 더함 — 「한정감사의견을 표명하지 않을 수 없었습니다」 의 이중 부정이 진짜 한정을 지워 통과로 샜음). 다른 꼴을 더하는 것은 사람 결정.
+// dartAuditDoubleNegation 은 이중 부정 꼴임 — 뒤 창(선삭제 뒤)에 하나라도 있으면 「한정」 을 지우지 않음(표명했다는 뜻이라 부정 아님, D10 88 규칙 5).
+// 문서의 둘뿐 — 「아니할 수 없」 류는 넣지 않음(「한정의견을 표명하지 아니할 수 없었습니다」 는 용어 꼴 규칙이 발동으로 지킴, 용어 꼴이 아닌 「한정하지 아니할 수 없」 류는 미발동 — 보고).
+var dartAuditDoubleNegation = []string{"않을수없", "않으면안"}
+
+// dartAuditEmphasisNegation 은 「강조사항」 + 부정 어간임 — 뒤 창에서 부정어 · 이중 부정을 세기 전에 지움(D10 88 규칙 3 「「강조사항 없음/아님/아니…」 선삭제」).
+// 「강조사항 없음」 은 감사의견을 부정하지 않는 고정 문구라, 남겨 두면 「한정 - 강조사항 없음」 의 「없」 이 「한정」 을 지움. 공백은 이미 지웠으므로 어간까지만 지움
+// (참조 구현은 「없\S*」 로 낱말 끝까지 지움 — 꼬리 「음 · 습니다」 에는 부정어가 없어 같음, 붙여 쓴 「강조사항없지않음」 은 갈릴 수 있음). 순서는 참조 정규식의 갈래 순서.
+var dartAuditEmphasisNegation = []string{"강조사항없", "강조사항아님", "강조사항아니"}
+
+// dartAuditQualifiedTerms 는 판정 용어 꼴 표지임 — 공백 · 서식 문자를 지운 표기에서 「한정」 바로 뒤가 이 중 하나면 앞 「면제」 · 뒤 창 부정어 · 이중 부정으로 지우지 않고
+// 용어 바로 뒤(조사 하나 건너뜀)만 봄(D10 76 「한정의견」, D10 80 「한정감사의견」 — 「한정감사의견을 표명하지 않을 수 없었습니다」 의 이중 부정이 진짜 한정을 지워 통과로 샜음).
+// W3c-A4 도 유지함(D10 89 「용어 꼴 규칙은 유지하되, 바로 뒤에 「없음/아님/해당 없음」이 붙은 경우만 예외로 둬라」 — dartAuditQualifiedDenials). 다른 꼴을 더하는 것은 사람 결정.
 var dartAuditQualifiedTerms = []string{"의견", "감사의견"}
 
-// dartAuditTermNegation 은 판정 용어 꼴을 지우는 뒤 창 낱말임(D10 83 의 1 「「한정 의견이 아님」은 미발동, 「한정감사의견을 표명하지 않을 수 없었습니다」는 발동」).
-// 두 문장을 한 규칙으로 가르려고 꼴은 「아님」 하나로만 지움 — 「않 · 없」 은 「…하지 않을 수 없」 류 이중 부정이라 지우지 않고,
-// 「아니」 도 「표명하지 아니할 수 없었습니다」 가 같은 이중 부정이라 지우지 않음(매수 차단 · 보유 정리 쪽). 「아닙니다 · 아니다」 는 못 지움 → 비적정으로 남음.
-var dartAuditTermNegation = []string{"아님"}
+// 「아님」 은 용어 바로 뒤일 때만 그 용어를 지움(D10 85 의 2 — dartAuditDeniedAfter). 「한정의견」 · 「한정감사의견」 꼴은 이 「아님」 으로만 지움(D10 83 의 1
+// 「「한정 의견이 아님」은 미발동, 「한정감사의견을 표명하지 않을 수 없었습니다」는 발동」) — 「않 · 없 · 아니」 는 「…하지 않을(아니할) 수 없」 류 이중 부정이라 지우지 않음.
+// 「아닙니다 · 아니다」 는 못 지움 → 비적정으로 남음(매수 차단 · 보유 정리 쪽).
+const dartAuditTermDenial = "아님"
 
-// dartAuditQualifiedScopes 는 연결 · 별도 표지임 — 「한정(별도)」 · 「한정(연결)」 은 부정 문맥과 무관하게 비적정(D10 80 — 연결 · 별도 중 하나라도 한정이면 비적정,
-// 「적정(연결), 한정(별도) - 강조사항 없음」 류). 전각 괄호는 NFKC 가 반각으로 바꿔 같이 잡힘. 「(별도)한정」 처럼 앞에 붙은 꼴은 이 규칙 밖임(일반 「한정」 규칙).
+// dartAuditQualifiedDenials 는 「한정의견」 · 「한정감사의견」 꼴을 지우는 용어 바로 뒤 낱말임(D10 89 — 「아님」 에 「없음」 · 「해당없음」 을 더함, 「한정」 쪽에만).
+// 「적정」 쪽은 「아님」 그대로(dartAuditDeniedAfter — 「적정의견 없음」 의 판정은 안 바뀜). 글자 그대로만: 「없습니다」 · 「해당사항없음」 · 「없지않음」 은 예외가 아님(보고 — 사람 결정).
+// 용어 꼴 판정은 선삭제(dartAuditEmphasisNegation) 전 글자열을 봄 — 「한정의견 강조사항 없음」 의 「없음」 이 용어 바로 뒤로 붙지 않음(발동).
+var dartAuditQualifiedDenials = []string{dartAuditTermDenial, "없음", "해당없음"}
+
+// dartAuditTermParticles 는 용어와 「아님」 사이에 올 수 있는 조사임(「적정의견이 아님」 · 「한정 의견이 아님」 의 「이」). 문서 예시는 「이」 뿐이고,
+// 「가 · 은 · 는 · 도」 는 「적정의견은 아님」 이 통과로 새지 않게 더함(보고 — Manager 결정 필요). 조사는 하나만 건너뜀.
+var dartAuditTermParticles = []string{"이", "가", "은", "는", "도"}
+
+// dartAuditQualifiedScopes 는 연결 · 별도 표지임 — 「한정」 바로 뒤(「한정(별도)」 · D10 80)에 붙으면 부정 문맥과 무관하게 비적정(「적정(연결), 한정(별도) - 강조사항 없음」 류).
+// 바로 앞(「(별도)한정」 · D10 85 의 1) 규칙은 W3c-A4 가 지움(D10 88 되묻는 줄 ① — 「(연결) 한정(限定)되지 않습니다」 미발동, 그 규칙이 지키던 「(별도)한정 - 강조사항 없음」 은 선삭제가 지킴).
+// 전각 괄호는 NFKC 가 반각으로 바꿔 같이 잡힘.
 var dartAuditQualifiedScopes = []string{"(별도)", "(연결)"}
 
 // dartAuditCleanNegation 은 「적정」 을 부정하는 낱말임 — 「적정」 의 「적」 부터 12자 안에 있으면 그 의견은 확인 불가(D10 80 「「적정」 뒤 12자 안의 「아니·아님·거절」은 확인 불가로」).
-// 이 창은 절 경계에서 끊지 않음 — 사람 원문의 절 규칙은 「한정」 부정에 붙어 있고, 「적정」 쪽에서 경계로 끊으면 통과가 늘어(「적정(연결)이 아님」 · 「적정의견\n아님」) fail-closed 와 반대임(S6 리뷰).
-// 「적정의견이 아님」 · 「적정의견 표명 거절」 이 통과로 새던 것을 막음. 「없 · 않」 은 넣지 않음(「적정의견 강조사항 없음」 이 확인 불가가 되지 않게 — D10 80 시험 5).
-var dartAuditCleanNegation = []string{"아니", "아님", "거절"}
+// 「아님」 은 D10 85 의 2 로 이 창에서 빠지고 용어 바로 뒤일 때만 봄(dartAuditDeniedAfter — 「적정의견 - 강조사항 아님」 통과). 「표명할수없」 은 D10 85 의 4(「적정의견을 표명할 수 없음」 확인 불가 —
+// 「표명하지 않을 수 없었습니다」 이중 부정은 이 글자가 없어 통과). 이 창은 절 경계에서 끊지 않음 — 「적정」 쪽에서 경계로 끊으면 통과가 늘어 fail-closed 와 반대임(S6 리뷰).
+// 「없 · 않」 은 넣지 않음(「적정의견 강조사항 없음」 이 확인 불가가 되지 않게 — D10 80 시험 5).
+var dartAuditCleanNegation = []string{"아니", "거절", "표명할수없"}
 
-// dartAuditNegationWindow 는 창 길이(rune)임 — 뒤 창은 「한」 부터 12자, 앞 창은 「정」 까지 12자(「한정」 포함, D10 76 의 Manager 셈법).
-// 이 셈법에서 「한정되는것으로해석되지않습니다」(「한」 부터 12자째 「않」)는 잡힘(D10 74 의 10자에서는 못 잡았음).
-// D10 80 「창을 12자로 더 넓힌다로 막지 마라 … 부정 판정은 같은 절 안으로」 — 창 길이는 그대로 두고 절 경계에서 끊음(절 전체로 넓히지 않음 — D10 76 「문단형에서 또 샘」).
+// dartAuditNegationWindow 는 창 길이(rune)임 — 앞 창은 「정」 까지 12자(「한정」 포함, D10 76 의 Manager 셈법), 절 경계에서 끊음.
+// 뒤 창은 W3c-A4 부터 「한」 부터 절 끝까지(D10 88 규칙 4 — 12자 상한 없음, dartAuditAfterWindow).
 // 「적정」 부정 창도 같은 셈법(「적」 부터 12자)이되 절 경계로 끊지 않음(dartAuditCleanNegation).
 const dartAuditNegationWindow = 12
 
@@ -150,17 +185,19 @@ const dartAuditSentenceStops = ".。．｡" + dartAuditLineBreaks
 // dartAuditLineBreaks 는 줄 경계 글자임(유니코드 줄 구분 전부 — 「\n」 만 보면 U+2028 등에서 창이 다시 줄을 넘음, S4 리뷰).
 const dartAuditLineBreaks = "\n\r\v\f\u0085\u2028\u2029"
 
-// dartAuditClauseStop 은 절 경계 글자인지 봄 — 문장 경계(마침표 · 「。」 · 「．」 · 「｡」 · 줄 구분)와 닫는 괄호(유니코드 Pe 범주: ) ] } 」 』 】 〕 〉 》 등)(D10 80).
+// dartAuditClauseStop 은 절 경계 글자인지 봄 — 문장 경계(마침표 · 「。」 · 「．」 · 「｡」 · 줄 구분)와 닫는 괄호(유니코드 Pe 범주: ) ] } 』 】 〕 〉 》 등)(D10 80).
+// 닫는 낫표 「」」 하나는 경계가 아님(D10 88 규칙 1 「닫는 낫표 `」` 는 경계가 아니다」 — 「「한정」되지 않습니다」 미발동). 나머지 닫는 글자는 그대로 경계(문서가 이름 댄 것만 뺌).
 // 쉼표 · 하이픈 · 느낌표는 경계가 아님(D10 80 「쉼표·하이픈을 경계로 넣지 않는 판단은 맞다」). 닫는 괄호는 판정 창만 끊고 「원문 문장」 은 끊지 않음(문장 단위 기록 유지).
+// 「한정(限定)」 의 묶음은 경계 판정 전에 dartAuditDropGloss 가 걷어냄(W3c-A3).
 func dartAuditClauseStop(r rune) bool {
-	return strings.ContainsRune(dartAuditSentenceStops, r) || unicode.Is(unicode.Pe, r)
+	return strings.ContainsRune(dartAuditSentenceStops, r) || unicode.Is(unicode.Pe, r) && r != '」'
 }
 
 // dartAuditStrip 은 원문을 NFKC 로 정규화하고 공백(unicode.IsSpace — strings.Fields 와 같은 기준, NBSP 포함) · 보이지 않는 글자(dartAuditInvisible)를
 // 지운 글자열과 각 글자의 원문 바이트 위치, 각 글자 바로 앞에 줄바꿈이 있었는지(nl)를 돌려줌. 위치는 「원문 문장」 을 원문에서 자를 때, nl 은 부정 창을 줄에서 자를 때 씀
 // (판정은 공백 없는 글자열이라 「의견\n거절」 도 잡히고, 창 · 문장 경계는 지운 줄바꿈 자리를 그대로 기억함).
 // 정규화는 NFKC 경계 조각(시작 글자 + 뒤따르는 결합 글자)마다 함 — 분해된 한글 자모도 합쳐지고, 조각에서 나온 글자는 모두 조각 시작 바이트를 위치로 가짐(D10 80).
-// 원문 문자열은 바꾸지 않음(기록은 원문 그대로).
+// 마지막에 「한정」 바로 뒤 한자 표기 「(限定)」 을 걷어냄(dartAuditDropGloss). 원문 문자열은 바꾸지 않음(기록은 원문 그대로).
 func dartAuditStrip(raw string) (rs []rune, at []int, nl []bool) {
 	brk := false
 	for p := 0; p < len(raw); {
@@ -176,7 +213,28 @@ func dartAuditStrip(raw string) (rs []rune, at []int, nl []bool) {
 		}
 		p += n
 	}
-	return rs, at, nl
+	return dartAuditDropGloss(rs, at, nl)
+}
+
+// dartAuditDropGloss 는 「한정」 바로 뒤 한자 표기 「(限定)」 4글자를 rs · at · nl 에서 같이 지움(D10 86 「「한정(限定)」은 한 낱말을 두 문자 체계로 쓴 것」 ·
+// 조건 2 「한자 표기를 걷어낸 결과」). 지운 뒤의 판정(범위 표지 · 판정 용어 꼴 · 12자 창)은 한자 표기가 없는 문장과 같은 글자열을 봄 —
+// 경계에서 넘기기만 하면 「한정(限定)의견 없음」 이 용어 꼴 규칙을 건너뛰어 통과로 샜음(W3c-A2 리뷰 M1).
+// 걷어내는 조건은 W3c-A2 의 넘김과 같음: NFKC · 공백 지움 뒤 「한정」 바로 뒤가 정확히 「(限定)」. 묶음 글자 하나라도 앞에 줄바꿈이 있으면 걷어내지 않음(줄바꿈은 절 경계).
+// 「한정」 마다 한 묶음만 — 「한정(限定)(限定)」 의 둘째 묶음은 남음. 묶음 바로 뒤 글자의 nl 은 그대로이고, at 은 남은 글자의 원문 위치 그대로라 「원문 문장」 은 원문(「(限定)」 포함)에서 자름.
+func dartAuditDropGloss(rs []rune, at []int, nl []bool) ([]rune, []int, []bool) {
+	w, g := []rune(dartAuditQualifiedWord), []rune(dartAuditQualifiedGloss)
+	var ors []rune
+	var oat []int
+	var onl []bool
+	for p := 0; p < len(rs); p++ {
+		// 판정 기준은 원래 글자열(rs) — 앞 묶음을 지운 결과로 다시 보지 않으므로 「한정」 하나에 묶음 하나뿐
+		if p >= len(w) && p+len(g) <= len(rs) && slices.Equal(rs[p-len(w):p], w) && slices.Equal(rs[p:p+len(g)], g) && !slices.Contains(nl[p:p+len(g)], true) {
+			p += len(g) - 1
+			continue
+		}
+		ors, oat, onl = append(ors, rs[p]), append(oat, at[p]), append(onl, nl[p])
+	}
+	return ors, oat, onl
 }
 
 // dartAuditInvisible 은 지울 보이지 않는 글자인지 봄 — 서식 문자(Cf: ZWSP · ZWJ · BOM · soft hyphen 등) · 기본 무시 글자(CGJ · 한글 채움 글자 U+115F · U+3164 등) · 이체자 선택자(D10 80 「보이지 않는 서식 문자 제거」).
@@ -195,52 +253,136 @@ func dartAuditAny(s string, ws []string) bool {
 	return false
 }
 
-// dartAuditAfterEnd 는 rs[i:j] 낱말의 뒤 창 끝(배타)임 — 「i」 부터 12자, 그 안에서 낱말 뒤 절 경계(경계 글자 · 줄바꿈)를 만나면 거기서 끊음.
-func dartAuditAfterEnd(rs []rune, nl []bool, i, j int) int {
-	hi := min(i+dartAuditNegationWindow, len(rs))
-	for k := j; k < hi; k++ {
-		// k 가 경계 글자이거나 k 앞에 줄바꿈이 있으면 창은 k 앞에서 끝남
-		if dartAuditClauseStop(rs[k]) || nl[k] {
-			return k
+// dartAuditAfterWindow 는 「한정」 뒤 창(「한」 부터 절 끝까지, D10 88 규칙 4)의 부정 여부를 절마다 한 번만 구해 둠.
+// 창이 절 끝까지라 「한정」 마다 절 꼬리를 다시 훑으면 경계 없는 긴 절에서 이차 시간이 됨 — 같은 절의 「한정」 은 같은 끝을 쓰므로
+// 절 하나를 선삭제(dartAuditEmphasisNegation)한 글자열과, 부정어 · 이중 부정이 마지막으로 시작하는 자리만 남겨 두고 자리 비교로 답함.
+// dartAuditHit 가 「한정」 을 앞에서부터 차례로 물으므로(i 증가) 앞 질의의 절 안이면 다시 쓰고, 절을 벗어나면 새 절을 구함.
+type dartAuditAfterWindow struct {
+	end, base int   // 절 끝(배타) · pos[0] 이 가리키는 rs 자리
+	pos       []int // rs[base+k] 가 선삭제 뒤 글자열에서 놓인 바이트 자리(지운 글자는 -1)
+	neg, dbl  int   // 선삭제 뒤 글자열에서 부정어 · 이중 부정이 마지막으로 시작하는 바이트 자리(없으면 -1)
+}
+
+// negated 는 rs[i:j](「한정」)의 뒤 창에 부정어가 있고 이중 부정이 없는지 봄. 절 끝은 j 부터 첫 절 경계 글자 · 줄바꿈 자리임(「한정」 두 글자 안은 보지 않음).
+func (a *dartAuditAfterWindow) negated(rs []rune, nl []bool, i, j int) bool {
+	if a.pos == nil || j > a.end {
+		end := j
+		for end < len(rs) && !dartAuditClauseStop(rs[end]) && !nl[end] {
+			end++
+		}
+		a.end, a.base, a.pos = end, i, make([]int, end-i)
+		var out strings.Builder
+		for k := i; k < end; {
+			// 선삭제 — 「강조사항」 + 부정 어간을 세기 전에 지움(「한정」 은 이 꼴에 안 들어 있어 창 시작과 겹치지 않음)
+			if n := dartAuditEmphasisAt(rs[k:end]); n > 0 {
+				for m := range n {
+					a.pos[k-i+m] = -1
+				}
+				k += n
+				continue
+			}
+			a.pos[k-i] = out.Len()
+			out.WriteRune(rs[k])
+			k++
+		}
+		a.neg, a.dbl = dartAuditLastAny(out.String(), dartAuditNegationAfter), dartAuditLastAny(out.String(), dartAuditDoubleNegation)
+	}
+	d := a.pos[i-a.base]
+	return a.neg >= d && a.dbl < d
+}
+
+// dartAuditEmphasisAt 은 rs 가 「강조사항」 + 부정 어간으로 시작하면 그 글자 수, 아니면 0 을 돌려줌(갈래 순서대로 첫 일치).
+func dartAuditEmphasisAt(rs []rune) int {
+	for _, e := range dartAuditEmphasisNegation {
+		if er := []rune(e); len(rs) >= len(er) && string(rs[:len(er)]) == e {
+			return len(er)
 		}
 	}
-	return hi
+	return 0
+}
+
+// dartAuditLastAny 는 s 에서 ws 낱말 중 하나가 마지막으로 시작하는 바이트 자리를 돌려줌, 없으면 -1.
+func dartAuditLastAny(s string, ws []string) int {
+	last := -1
+	for _, w := range ws {
+		last = max(last, strings.LastIndex(s, w))
+	}
+	return last
+}
+
+// dartAuditQualifiedGloss 는 「한정」 의 한자 표기 묶음임(D10 86 「「한정(限定)」은 한 낱말을 두 문자 체계로 쓴 것이고, 「한정(개별)」·「한정(별도)」는 다른 말」).
+// 공백 · 전각 공백 · 서식 문자는 dartAuditStrip 이 이미 지웠고 NFKC 가 「()」 로 바꾸는 괄호(전각 「（）」 · 세로형 「︵︶」 · 소형 「﹙﹚」 · 위첨자 · 아래첨자)도 「()」 가 되므로
+// 「한정( 限定 )」 · 「한정（限定）」 도 이 글자열이 됨(전각 밖의 NFKC 괄호를 받을지는 사람 결정 — 리뷰 보고).
+// 다른 괄호 글자(「[限定]」 · 「「限定」」) · 다른 내용(「(限定이)」 · 「(個別)」 · 「()」)은 이 표기가 아님 — 걷어내지 않아 닫는 글자가 절 경계로 남음. 넓히는 것은 사람 결정.
+const dartAuditQualifiedGloss = "(限定)"
+
+// dartAuditDeniedAfter 는 용어 끝(rs[j:]) 바로 뒤가 「아님」 인지 봄(D10 85 의 2 — 「적정」 쪽): dartAuditDeniedBy 에 「아님」 하나만 넘김.
+func dartAuditDeniedAfter(rs []rune, j int) bool {
+	return dartAuditDeniedBy(rs, j, []string{dartAuditTermDenial})
+}
+
+// dartAuditDeniedBy 는 용어 끝(rs[j:]) 바로 뒤가 denials 중 하나인지 봄: 판정 용어 꼴(의견 · 감사의견) · 범위 표지((연결) · (별도))를 몇 번이든 건너뛰고,
+// 조사(dartAuditTermParticles) 하나까지 건너뛴 자리가 denials 로 시작하면 참. 「적정의견 - 강조사항 아님」 의 「아님」 은 「강조사항」 의 것이라 거짓.
+func dartAuditDeniedBy(rs []rune, j int, denials []string) bool {
+	// 건너뛸 꼴을 다 더해도 17자 안임(「(연결)감사의견(별도)」 12자 + 조사 1 + 「해당없음」 4) — 꼬리 전체를 문자열로 만들지 않음(긴 문단 선형 시간)
+	rest := string(rs[j:min(j+17, len(rs))])
+	for moved := true; moved; {
+		moved = false
+		for _, t := range append(slices.Clone(dartAuditQualifiedTerms), dartAuditQualifiedScopes...) {
+			if r, ok := strings.CutPrefix(rest, t); ok {
+				rest, moved = r, true
+				break
+			}
+		}
+	}
+	for _, p := range dartAuditTermParticles {
+		if r, ok := strings.CutPrefix(rest, p); ok {
+			rest = r
+			break
+		}
+	}
+	for _, d := range denials {
+		if strings.HasPrefix(rest, d) {
+			return true
+		}
+	}
+	return false
 }
 
 // dartAuditHit 은 낱말이 비적정으로 걸리는 첫 자리(rune 위치)를 돌려줌, 없으면 -1.
 // 「한정」 은 부정 문맥 없는 자리만 셈 — 하나라도 있으면 그 자리, 전부 부정 문맥이면 -1(다음 판정으로 넘어감).
 func dartAuditHit(rs []rune, nl []bool, word string) int {
 	w := []rune(word)
+	var after dartAuditAfterWindow // 「한정」 뒤 창 — 절 하나를 한 번만 훑음(D10 88 규칙 4)
 	for i := 0; i+len(w) <= len(rs); i++ {
 		if string(rs[i:i+len(w)]) != word {
 			continue
 		}
-		if word != dartAuditQualifiedWord || !dartAuditNegated(rs, nl, i, i+len(w)) {
+		if word != dartAuditQualifiedWord || !dartAuditNegated(rs, nl, i, i+len(w), &after) {
 			return i
 		}
 	}
 	return -1
 }
 
-// dartAuditNegated 는 rs[i:j](「한정」)가 부정 문맥인지 봄. 갈래는 셋(D10 76 · 80 · 83):
-//   - 「한정(별도)」 · 「한정(연결)」 → 거짓(연결 · 별도 표지가 붙은 한정은 지우지 않음)
-//   - 「한정의견」 · 「한정감사의견」 꼴 → 뒤 창에 「아님」 이 있을 때만 참(「한정 의견이 아님」 미발동 · 이중 부정은 발동)
-//   - 그 밖 → 앞 창에 「면제」, 뒤 창에 「아니 · 없 · 않」 이 통째로 들어 있으면 참
+// dartAuditNegated 는 rs[i:j](「한정」)가 부정 문맥인지 봄. 갈래는 셋(D10 76 · 80 · 83 · 85 · 88 · 89):
+//   - 「한정(별도)」 · 「한정(연결)」 → 거짓(연결 · 별도 표지가 바로 뒤에 붙은 한정은 지우지 않음, D10 80)
+//   - 「한정의견」 · 「한정감사의견」 꼴 → 용어 바로 뒤(조사 하나 건너뜀)가 「아님 · 없음 · 해당없음」 일 때만 참(D10 89 — 그 밖의 뒤 부정어 · 이중 부정 · 앞 「면제」 는 안 봄)
+//   - 그 밖 → 앞 창(「정」 까지 12자, 절 경계에서 끊음)에 「면제」, 또는 뒤 창(「한」 부터 절 끝까지, 「강조사항 없음」 류 선삭제 뒤)에
+//     「아니 · 아님 · 없 · 않」 이 있고 이중 부정(dartAuditDoubleNegation)이 없으면 참
 //
-// 두 창은 12자이고 절 경계(dartAuditClauseStop · 줄바꿈)를 넘지 않음 — 다른 절의 부정어가 이 절의 「한정」 을 지우지 않게 함(12자 안에서 끊는 것이라 창을 좁히는 쪽).
-// 부정 낱말이 창 경계에 반만 걸리면 못 잡음(→ 비적정 쪽, 매수 차단 쪽으로 남음).
-func dartAuditNegated(rs []rune, nl []bool, i, j int) bool {
-	// 표지는 12자보다 짧으므로 「한정」 뒤 12자만 봄 — 꼬리 전체를 매번 문자열로 만들면 「한정」 이 많은 긴 문단에서 이차 시간이 됨(S6 리뷰 실측 140k 자 17초)
-	rest := string(rs[j:min(j+dartAuditNegationWindow, len(rs))])
+// 절 경계(dartAuditClauseStop · 줄바꿈)를 넘지 않음 — 다른 절의 부정어가 이 절의 「한정」 을 지우지 않게 함.
+func dartAuditNegated(rs []rune, nl []bool, i, j int, after *dartAuditAfterWindow) bool {
+	// 표지 · 용어는 4자 이하이므로 「한정」 뒤 4자만 봄 — 꼬리 전체를 매번 문자열로 만들면 「한정」 이 많은 긴 문단에서 이차 시간이 됨(S6 리뷰 실측 140k 자 17초)
+	rest := string(rs[j:min(j+4, len(rs))])
 	for _, s := range dartAuditQualifiedScopes {
 		if strings.HasPrefix(rest, s) {
 			return false
 		}
 	}
-	after := string(rs[i:dartAuditAfterEnd(rs, nl, i, j)])
 	for _, t := range dartAuditQualifiedTerms {
 		if strings.HasPrefix(rest, t) {
-			return dartAuditAny(after, dartAuditTermNegation)
+			return dartAuditDeniedBy(rs, j, dartAuditQualifiedDenials)
 		}
 	}
 	lo := max(j-dartAuditNegationWindow, 0)
@@ -251,32 +393,58 @@ func dartAuditNegated(rs []rune, nl []bool, i, j int) bool {
 			break
 		}
 	}
-	return dartAuditAny(string(rs[lo:j]), dartAuditNegationBefore) || dartAuditAny(after, dartAuditNegationAfter)
+	return dartAuditAny(string(rs[lo:j]), dartAuditNegationBefore) || after.negated(rs, nl, i, j)
 }
 
-// dartAuditCleanDenied 는 「적정」 이 하나라도 「적」 부터 12자 안에서 「아니 · 아님 · 거절」 로 부정되는지 봄(D10 80, 절 경계 없음).
+// dartAuditCleanDenied 는 「적정」 이 하나라도 「적」 부터 12자 안의 「아니 · 거절 · 표명할수없」 이나 용어 바로 뒤 「아님」 으로 부정되는지 봄(D10 80 · 85, 절 경계 없음).
 // 하나라도 부정되면 참 — 멀쩡한 「적정」 이 따로 있어도 확인 불가 쪽(「(연결)적정 (별도)적정의견이 아님」 을 통과시키지 않음).
 func dartAuditCleanDenied(rs []rune) bool {
+	return dartAuditCleanDeniedAt(rs) >= 0
+}
+
+// dartAuditCleanDeniedAt 은 부정된 첫 「적정」 의 자리(rune 위치)임, 없으면 -1 — 확인 불가의 「원문 문장」 을 그 자리에서 자르려고 둠.
+func dartAuditCleanDeniedAt(rs []rune) int {
 	w := []rune(dartAuditCleanWord)
 	for i := 0; i+len(w) <= len(rs); i++ {
-		if string(rs[i:i+len(w)]) == dartAuditCleanWord && dartAuditAny(string(rs[i:min(i+dartAuditNegationWindow, len(rs))]), dartAuditCleanNegation) {
-			return true
+		if string(rs[i:i+len(w)]) == dartAuditCleanWord &&
+			(dartAuditAny(string(rs[i:min(i+dartAuditNegationWindow, len(rs))]), dartAuditCleanNegation) || dartAuditDeniedAfter(rs, i+len(w))) {
+			return i
 		}
 	}
-	return false
+	return -1
 }
 
 // dartAuditSentence 는 판정에 쓴 낱말 자리(dartAuditHit 와 같은 자리)가 든 원문 문장 하나를 돌려줌.
-// 문장 경계는 dartAuditSentenceStops(마침표 · 「｡」 · 줄바꿈 · 전각 마침표)이고, 200자를 넘으면 낱말로 끝나는 200자(낱말이 앞쪽이면 앞 200자)로 자름.
-// 낱말 끝 바이트(wEnd)는 「정 · 절」 의 3바이트를 조각 시작에 더한 값이라 분해 자모 조각이면 조각 안쪽에 떨어짐 — 경계 글자는 조각 안에 없으므로 문장 끝 찾기는 그대로임(S6 리뷰).
 func dartAuditSentence(raw, word string) string {
 	rs, at, nl := dartAuditStrip(raw)
 	i := dartAuditHit(rs, nl, word)
 	if i < 0 {
 		return ""
 	}
-	last := i + utf8.RuneCountInString(word) - 1
+	return dartAuditSentenceAt(raw, rs, at, i, utf8.RuneCountInString(word))
+}
+
+// dartAuditUnknownSentence 는 확인 불가(낱말 없음 · 「적정」 부정) 의견의 「원문 문장」 임 — 부정된 첫 「적정」 이 든 문장, 없으면 첫 문장(W3c-A 「확인 불가도 원문 문장 보존」).
+// 첫 문장은 지운 글자열의 첫 글자가 든 문장임(앞 공백 · 줄바꿈은 건너뜀). 의견이 공백뿐이면 빈 값.
+func dartAuditUnknownSentence(raw string) string {
+	rs, at, _ := dartAuditStrip(raw)
+	if len(rs) == 0 {
+		return ""
+	}
+	if i := dartAuditCleanDeniedAt(rs); i >= 0 {
+		return dartAuditSentenceAt(raw, rs, at, i, utf8.RuneCountInString(dartAuditCleanWord))
+	}
+	return dartAuditSentenceAt(raw, rs, at, 0, 1)
+}
+
+// dartAuditSentenceAt 은 지운 글자열 rs 의 i 부터 n 글자(at 이 원문 바이트 위치)가 든 원문 문장 하나를 돌려줌.
+// 문장 경계는 dartAuditSentenceStops(마침표 · 「｡」 · 줄바꿈 · 전각 마침표)이고, 200자를 넘으면 낱말로 끝나는 200자(낱말이 앞쪽이면 앞 200자)로 자름.
+// 낱말 끝 바이트(wEnd)는 「정 · 절」 의 3바이트를 조각 시작에 더한 값이라 분해 자모 조각이면 조각 안쪽에 떨어짐 — 경계 글자는 조각 안에 없으므로 문장 끝 찾기는 그대로임(S6 리뷰).
+func dartAuditSentenceAt(raw string, rs []rune, at []int, i, n int) string {
+	last := i + n - 1
 	wStart, wEnd := at[i], at[last]+utf8.RuneLen(rs[last])
+	// NFKC 는 글자 바이트 길이를 늘릴 수 있음(CJK 호환 한자 3바이트 → 보조면 4바이트) — 원문 끝을 넘으면 raw[wEnd:] 가 패닉하므로 원문 끝에서 자름(자기 리뷰 실측)
+	wEnd = min(wEnd, len(raw))
 	start := 0
 	if k := strings.LastIndexAny(raw[:wStart], dartAuditSentenceStops); k >= 0 {
 		_, n := utf8.DecodeRuneInString(raw[k:])
@@ -300,13 +468,15 @@ const (
 	DartAuditUnconfirmed DartAuditOutcome = "unconfirmed" // 둘 다 없음 · 「적정」 이 부정됨 · 행 없음 · 당기 행 없음 — 사유는 Unconfirmed
 )
 
-// DartAuditVerdict 는 당기 감사의견 판정임. 비적정이면 걸린 낱말 · 그 행의 의견 원문 · 접수번호를 남김(W3 이 기록에 실음).
+// DartAuditVerdict 는 당기 감사의견 판정임. 비적정이면 걸린 낱말 · 그 행의 의견 원문 · 접수번호를 남김(W3c-A 가 레인 B 기록에 실음).
+// 확인 불가(모르는 표기 · 「적정」 부정)도 그 행의 원문 문장을 OpinionSentence 에 남김(W3c-A).
 type DartAuditVerdict struct {
 	Outcome      DartAuditOutcome `json:"outcome"`
 	Unconfirmed  string           `json:"unconfirmed,omitempty"`   // 확인 불가 사유
 	NonCleanWord string           `json:"nonclean_word,omitempty"` // 비적정일 때 걸린 낱말
 	OpinionRaw   string           `json:"opinion_raw,omitempty"`   // 비적정일 때 그 당기 행의 adt_opinion 원문(공백 포함 그대로)
-	// 비적정일 때 걸린 낱말이 든 문장 하나(원문에서 dartAuditSentenceStops 로 자름, 200자 상한 — D10 74 리포트 근거용)
+	// 비적정일 때 걸린 낱말이 든 문장 하나(원문에서 dartAuditSentenceStops 로 자름, 200자 상한 — D10 74 리포트 근거용).
+	// 확인 불가(audit_opinion_unrecognized)면 첫 모르는 표기 행의 dartAuditUnknownSentence(W3c-A). 비적정 행이 뒤에 있으면 그 문장으로 바뀜.
 	OpinionSentence string `json:"opinion_sentence,omitempty"`
 	FilingID        string `json:"filing_id,omitempty"`
 }
@@ -345,7 +515,7 @@ func dartAuditCurrentVerdict(a DartAudit) DartAuditVerdict {
 	}
 	current, absent, unknown := 0, false, false
 	for _, r := range a.Rows {
-		if !strings.Contains(r.Period, dartAuditCurrentMark) {
+		if !dartAuditIsCurrent(r.Period) {
 			continue
 		}
 		current++
@@ -357,6 +527,9 @@ func dartAuditCurrentVerdict(a DartAudit) DartAuditVerdict {
 			v.OpinionSentence = dartAuditSentence(*r.Opinion, word)
 			return v
 		case reason == dartAuditOpinionUnknown:
+			if !unknown {
+				v.OpinionSentence = dartAuditUnknownSentence(*r.Opinion) // 첫 모르는 표기 행만
+			}
 			unknown = true
 		case reason == dartAuditOpinionAbsent:
 			absent = true

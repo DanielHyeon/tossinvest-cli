@@ -1,0 +1,13 @@
+# W3c-A2 GREEN 기록 — 측정 2026-12-08T18:02:38Z, 트리 = f57b3badb + W3c-A2 작업 트리(커밋 전), go1.26.5
+# 명령: systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -p OOMPolicy=continue rtk proxy go test -count=1 -v ./tools/a233-lane-paper-compare/  → rc 0
+# 최상위 PASS 530 · FAIL 0 (앞 커밋 f57b3badb 기록 526/0 + 새 시험 4)
+# go vet: vet rc=0
+# gofmt -l (빈 목록 = 위반 0): gofmt rc=0
+
+--- PASS: TestDartAuditS6ClauseStops (0.00s)
+--- PASS: TestW3ca2D1086HumanLines (0.00s)
+--- PASS: TestW3ca2LeakForms (0.00s)
+--- PASS: TestW3ca2GlossExactContent (0.00s)
+--- PASS: TestW3ca2NoVerdictAfterSkipIsUnconfirmed (0.00s)
+--- PASS: TestW3caD1085S6Four (0.00s)
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	46.157s

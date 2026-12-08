@@ -1,0 +1,13 @@
+# W3c-A3 GREEN 기록 — 측정 2026-12-08T19:14:20Z, 트리 = eeb7b106b + W3c-A3 작업 트리(opendart_audit.go · w3ca3_test.go), go1.26.5
+# 명령: systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -p OOMPolicy=continue rtk proxy go test -count=1 -v ./tools/a233-lane-paper-compare/  → rc 0
+# 최상위 PASS 535 · FAIL 0 (RED 531/3 → 새 시험 TestW3ca3NFKCOnlyGloss 하나 더)
+# go vet ./tools/a233-lane-paper-compare/ rc 0 · gofmt -l 출력 없음
+# W3c-A2 시험 기대값 변경 0(w3ca2_test.go 무변경 — git diff eeb7b106b -- tools/a233-lane-paper-compare/w3ca2_test.go 빈 출력)
+# 성질 시험 로그: w3ca3_test.go:213: population 5623 · (a) 29 · (b) 193 · (a) 밖 묶음 둘 2
+
+--- PASS: TestW3ca3GlossDroppedEqualsPlain (0.00s)
+--- PASS: TestW3ca3GlossNotDropped (0.00s)
+--- PASS: TestW3ca3NFKCOnlyGloss (0.00s)
+--- PASS: TestW3ca3SentenceKeepsGloss (0.00s)
+--- PASS: TestW3ca3GlossPropertyOverLiterals (0.05s)
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	32.263s

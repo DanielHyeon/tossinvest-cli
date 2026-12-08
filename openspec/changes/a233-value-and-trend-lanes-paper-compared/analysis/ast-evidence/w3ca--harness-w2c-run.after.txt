@@ -1,0 +1,15 @@
+# W3c-A FLM(Python) — 공용 변이 하네스 run() 편집 뒤 분기 열거. 측정 2026-12-08T10:20:51Z, 파일 sha256 aa853256e373014a9619603ad46b67cd77781ada3ed4235d81fbd4fe0c8d7805
+# 명령: python3 -I openspec/changes/archive/2026-12-03-a214-gbrain-removal/analysis/ast-evidence/py_branches.py openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/w2c_mutation/mutate.py run
+# 바뀐 분기: 새 If 'signal: killed' in out → Return KILLED(빌드 실패 판정 앞 — 죽은 시험 바이너리 출력은 빌드 실패 · FAIL 줄 판정에 안 들어감). 명령 목록 앞에 MEMCAP(모듈 수준 상수 — 분기 없음).
+## openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/w2c_mutation/mutate.py:174-187 def run()
+top 176-177: Assign
+top 178-178: Assign
+top 179-180: 'signal: killed' in out
+    Return 180: return ('KILLED', ['memory cap ' + MEMCAP_MAX])
+top 181-182: '[build failed]' in out or '[setup failed]' in out
+    Return 182: return ('BUILD-FAIL', [l for l in out.splitlines() if l.star
+top 183-183: Assign
+top 184-184: Assign
+top 185-186: r.returncode == 0
+    Return 186: return ('SURVIVED', [])
+top 187-187: Return

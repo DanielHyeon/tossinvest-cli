@@ -1,0 +1,113 @@
+# W3c-A RED 기록 — 측정 2026-12-08T06:37:54Z, 기준 커밋 d99cae19d(worktree 미커밋 — 시험 + 선언 스텁만), go1.26.5
+# 순서: 생산 동작을 바꾸기 전에 시험을 먼저 씀. 새 시험이 컴파일되도록 선언만 넣은 스텁(dartCBListWindows = 지금처럼 12개월 한 창 · dartCBListWindowMonths = 12 · LogicStopInput.Audit · LogicStopAudit · LaneBRecord.Audit — 판정에 안 씀)을 둠.
+# 명령: rtk proxy go test -count=1 -v ./tools/a233-lane-paper-compare/  → rc 1
+# 최상위 PASS 511 · FAIL 9
+# RED 에서 통과하는 새 시험(지금 동작을 지키는 가드 — 변이로 잼): TestW3caCBListBackfillKeepsCache · TestW3caUpsideMarkHeldOnly(w10)
+
+--- FAIL: TestAssembleLaneBKR (0.07s)
+--- FAIL: TestW3caCBListWindows (0.00s)
+--- FAIL: TestW3caCBListSplitsWindows (0.01s)
+--- FAIL: TestW3caCBListOneWindowFailsAll (0.04s)
+--- FAIL: TestW3caCBListTotalsMovedNotStuck (0.00s)
+--- FAIL: TestW3caLogicStopAudit (0.00s)
+--- FAIL: TestW3caAuditLS1Assembly (0.18s)
+--- FAIL: TestW3caAuditCalls (0.08s)
+--- FAIL: TestW3caAuditParserEdges (0.00s)
+
+    assemble_laneb_test.go:225: held 000100 (price-failed) candidate documents 2 calls, want 3 (D10 75 — 배당 · 주식 총수 · 감사의견)
+    assemble_laneb_test.go:257: call split &{Held:10 Candidates:7 Peers:7 Market:2} (total 26), want market 5 · held 11 · peers 7 · candidates 8
+    w3ca_test.go:33: list window months 12, want 3 (D10 84)
+    w3ca_test.go:118: list calls 1, want 4 (four windows × one page)
+    w3ca_test.go:129: query opendart.fss.or.kr/api/list.json?bgn_de=20251116&end_de=20261116&page_count=100&page_no=1&pblntf_ty=B spans more than three months
+    w3ca_test.go:156: 5xx in one window: {Filings:map[000200:[{FilingID:20261020000001 Date:2026-10-20}]] Held:map[]} <nil>, want the whole list to fail
+    w3ca_test.go:160: 5xx in one window: assembly <nil>, want a stage error naming cblist
+    w3ca_test.go:156: 013 in one window: {Filings:map[000200:[{FilingID:20261020000001 Date:2026-10-20}]] Held:map[]} <nil>, want the whole list to fail
+    w3ca_test.go:160: 013 in one window: assembly <nil>, want a stage error naming cblist
+    w3ca_test.go:211: same-day rerun after totals moved: a233: opendart opendart.fss.or.kr/api/list.json: schema (list: totals moved between pages) — the failed window's cached pages are stuck
+    w3ca_test.go:319: audit unread: ""   missing [], want "<undecided>"  missing "audit_unread"
+    w3ca_test.go:319: unconfirmed holds, no sale: ""   missing [], want "<undecided>"  missing "audit_opinion_unrecognized"
+    w3ca_test.go:319: unknown outcome holds: ""   missing [], want "<undecided>"  missing "audit_unread"
+    w3ca_test.go:319: nonclean sells: ""   missing [], want "audit_nonclean" 20260310000009 missing ""
+    w3ca_test.go:319: nonclean without filing id holds: ""   missing [], want "<undecided>"  missing "logic_stop_filing_absent"
+    w3ca_test.go:319: ③ beats ② unchecked: <undecided> missing [], want "audit_nonclean" 20260310000009 missing ""
+    w3ca_test.go:319: ③ beats ① undecided: <undecided> missing [2025/FY operating_income 2025/H1 operating_income 2025/Q3 operating_income], want "audit_nonclean" 20260310000009 missing ""
+    w3ca_test.go:409: double negation fires: logic stop "" missing [peer_set_unconfirmed], want "audit_nonclean" with ""
+    w3ca_test.go:413: double negation fires: audit record <nil>, want word "한정" sentence "감사범위 제한으로 한정감사의견을 표명하지 않을 수 없었습니다" filing 20260310000100
+    w3ca_test.go:417: double negation fires: logic stop filing "", want the audit filing 20260310000100
+    w3ca_test.go:421: double negation fires: logic-stop sells [], want sell=true
+    w3ca_test.go:409: full-width current mark: logic stop "" missing [peer_set_unconfirmed], want "audit_nonclean" with ""
+    w3ca_test.go:413: full-width current mark: audit record <nil>, want word "의견거절" sentence "의견거절" filing 20260310000100
+    w3ca_test.go:417: full-width current mark: logic stop filing "", want the audit filing 20260310000100
+    w3ca_test.go:421: full-width current mark: logic-stop sells [], want sell=true
+    w3ca_test.go:409: unconfirmed keeps the holding: logic stop "" missing [peer_set_unconfirmed], want "<undecided>" with "audit_opinion_unrecognized"
+    w3ca_test.go:413: unconfirmed keeps the holding: audit record <nil>, want word "" sentence "의견 미기재" filing 20260310000100
+    w3ca_test.go:409: filed after the stage day: logic stop "" missing [peer_set_unconfirmed], want "<undecided>" with "audit_filed_after_stage"
+    w3ca_test.go:409: no annual audit report (013): logic stop "" missing [peer_set_unconfirmed], want "<undecided>" with "audit_report_absent"
+    w3ca_test.go:409: malformed filing id: logic stop "" missing [peer_set_unconfirmed], want "<undecided>" with "audit_schema"
+    w3ca_test.go:438: audit calls for 00000100: 0, want 1
+    w3ca_test.go:438: audit calls for 00126380: 0, want 1
+    w3ca_test.go:443: 005930 audit record <nil>, want pass on the 2025 annual report
+    w3ca_test.go:443: 000100 audit record <nil>, want pass on the 2025 annual report
+    w3ca_test.go:461: limit at the audit document: {Symbol:000100 Held:true Latest:2026 Q3 Missing:[peer_set_unconfirmed] Valuation:[{ValuationModel:laneB-precise-v1 Symbol:000100 Status:ok Reason: Missing:[] EPS:{Value:8852191200000/1165561787 Definition:최근 4개 분기 지배주주 순이익 합(TTM — 정기보고서 누적 값을 분기 단독으로 환원해 더함) ÷ 주식수 Sources:[
+    w3ca_test.go:500: full-width mark nonclean: {Outcome:unconfirmed Unconfirmed:audit_current_row_absent NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want nonclean with sentence "의견거절"
+    w3ca_test.go:500: full-width mark pass: {Outcome:unconfirmed Unconfirmed:audit_current_row_absent NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want pass with sentence ""
+    w3ca_test.go:500: denied clean keeps its sentence: {Outcome:unconfirmed Unconfirmed:audit_opinion_unrecognized NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed with sentence "적정의견이 아님"
+    w3ca_test.go:500: no word keeps the first sentence: {Outcome:unconfirmed Unconfirmed:audit_opinion_unrecognized NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed with sentence "의견 미기재"
+
+# ---- 둘째 묶음: D10 85(S6 질문 넷 승인) — 순서 역전 기록(이어받은 구현자, 측정 2026-12-08T07:43:51Z, go1.26.5) ----
+# 순서 역전: D10 85 네 규칙은 앞 구현자가 시험과 함께 구현했고(16:08~16:13) 구현 전 RED 를 남기지 못한 채 세션이 끊김(2026-12-08 16:06 · 16:26).
+# 이 RED 는 구현 뒤 사본(tools/a233-w3ca-mut-<pid>/, 끝나고 삭제)에서 재현함: 지금 트리 전부 + opendart_audit.go 만 기준 커밋 d99cae19d 판으로 되돌림.
+# 그래서 첫째 묶음의 해석기 변경(전각 「（당기）」 · 확인 불가 원문 문장)도 같이 빠져 그 실패도 섞여 있음 — 줄마다 어느 규칙인지 아래에 적음.
+# 명령: (사본에서) rtk proxy go test -count=1 -v .  → rc 1, 최상위 PASS 514 · FAIL 7
+# D10 85 실패: TestW3caD1085S6Four(1 · 2 · 3 · 4 전부) · TestDartAuditS6ClauseStops(3) · TestDartAuditS6QualifiedTermForms(2) · TestDartAuditS6CleanDenialWindow(2)
+# 첫째 묶음 실패(이미 위 RED 에 있음): TestDartAuditQualifiedNegationBoundaries · TestW3caAuditParserEdges · TestW3caAuditLS1Assembly(전각 · 확인 불가 원문)
+
+--- FAIL: TestDartAuditQualifiedNegationBoundaries (0.00s)
+--- FAIL: TestDartAuditS6ClauseStops (0.00s)
+--- FAIL: TestDartAuditS6QualifiedTermForms (0.00s)
+--- FAIL: TestDartAuditS6CleanDenialWindow (0.00s)
+--- FAIL: TestW3caAuditLS1Assembly (0.17s)
+--- FAIL: TestW3caAuditParserEdges (0.00s)
+--- FAIL: TestW3caD1085S6Four (0.00s)
+
+    opendart_audit_s4_test.go:74: verdict = unconfirmed word="" sentence="", want unconfirmed "" "적정의견"
+    opendart_audit_s4_test.go:74: verdict = unconfirmed word="" sentence="", want unconfirmed "" "감사범위는 이에 한정되지 않습니다"
+    s6_audit_clause_test.go:169: "적정의견.한정(재고) 외 없음" verdict = nonclean word="한정" unconfirmed="", want pass "" ""
+    s6_audit_clause_test.go:182: "한정감사의견가가가가아님. 적정의견" verdict = pass word="" unconfirmed="", want nonclean "한정" ""
+    s6_audit_clause_test.go:251: "적정가가가가가가가가아님" verdict = unconfirmed word="" unconfirmed="audit_opinion_unrecognized", want pass "" ""
+    s6_audit_clause_test.go:251: "적정.아님" verdict = unconfirmed word="" unconfirmed="audit_opinion_unrecognized", want pass "" ""
+    s6_audit_clause_test.go:251: "적정)아님" verdict = unconfirmed word="" unconfirmed="audit_opinion_unrecognized", want pass "" ""
+    s6_audit_clause_test.go:251: "적정…아님" verdict = unconfirmed word="" unconfirmed="audit_opinion_unrecognized", want pass "" ""
+    w3ca_test.go:409: full-width current mark: logic stop "<undecided>" missing [audit_current_row_absent logic_stop_undecided peer_set_unconfirmed], want "audit_nonclean" with ""
+    w3ca_test.go:413: full-width current mark: audit record &{Outcome:unconfirmed Reason:audit_current_row_absent Word: Sentence: FilingID:20260310000100}, want word "의견거절" sentence "의견거절" filing 20260310000100
+    w3ca_test.go:417: full-width current mark: logic stop filing "", want the audit filing 20260310000100
+    w3ca_test.go:421: full-width current mark: logic-stop sells [], want sell=true
+    w3ca_test.go:413: unconfirmed keeps the holding: audit record &{Outcome:unconfirmed Reason:audit_opinion_unrecognized Word: Sentence: FilingID:20260310000100}, want word "" sentence "의견 미기재" filing 20260310000100
+    w3ca_test.go:500: full-width mark nonclean: {Outcome:unconfirmed Unconfirmed:audit_current_row_absent NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want nonclean with sentence "의견거절"
+    w3ca_test.go:500: full-width mark pass: {Outcome:unconfirmed Unconfirmed:audit_current_row_absent NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want pass with sentence ""
+    w3ca_test.go:500: denied clean keeps its sentence: {Outcome:unconfirmed Unconfirmed:audit_opinion_unrecognized NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed with sentence "적정의견이 아님"
+    w3ca_test.go:500: no word keeps the first sentence: {Outcome:unconfirmed Unconfirmed:audit_opinion_unrecognized NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed with sentence "의견 미기재"
+    w3ca_test.go:584: "(별도)한정 - 강조사항 없음": unconfirmed, want nonclean
+    w3ca_test.go:584: "(연결)적정의견 (별도)한정 - 강조사항 없음": pass, want nonclean
+    w3ca_test.go:584: "(연결) 한정되지 않습니다": unconfirmed, want nonclean
+    w3ca_test.go:584: "한정의견 - 강조사항 아님": unconfirmed, want nonclean
+    w3ca_test.go:584: "(별도) 한정의견 - 강조사항 아님": unconfirmed, want nonclean
+    w3ca_test.go:584: "적정의견 - 강조사항 아님": unconfirmed, want pass
+    w3ca_test.go:584: "한정감사의견가가아님. 적정의견": pass, want nonclean
+    w3ca_test.go:584: "적정의견. 한정(限定)되지 않습니다": nonclean, want pass
+    w3ca_test.go:584: "적정의견. 「한정」되지 않습니다": nonclean, want pass
+    w3ca_test.go:584: "적정의견. 한정」되지 않습니다": nonclean, want pass
+    w3ca_test.go:584: "적정의견을 표명할 수 없음": pass, want unconfirmed
+    w3ca_test.go:584: "적정감사의견을 표명할 수 없었습니다": pass, want unconfirmed
+
+# ---- 셋째 묶음: 자기 리뷰(gstack review 적대 패스) 패닉 1 + 변이 첫 판 생존 4 닫기(세 번째 이어받은 구현자, 측정 2026-12-08T11:33:15Z, go1.26.5) ----
+# 순서: 시험 먼저 — 고치기 전 트리(생산 코드 그대로)에 새 시험 다섯을 넣고 돌림. 패닉 시험만 RED, 나머지 넷은 지금 동작을 지키는 가드(변이 X07 · X11 · K04 · P04 생존을 닫음 — 변이 둘째 판으로 잼).
+# 명령: systemd-run --user --scope --quiet -p MemoryMax=6G -p MemorySwapMax=0 -p OOMPolicy=continue rtk proxy go test -count=1 -v -run '<새 시험 다섯>' ./tools/a233-lane-paper-compare/  → rc 1
+# 패닉이 시험 바이너리를 멈춰 그 뒤 시험(CBClientWindows · DropKeepsOtherDays · UnknownSentenceFirstRow)은 이 실행에서 안 돎 — GREEN 에서 셈.
+
+--- PASS: TestW3caCBListWindowsOneDayTail (0.00s)
+--- FAIL: TestW3caAuditSentenceNormalizedWidth (0.00s)
+panic: runtime error: slice bounds out of range [4:3] [recovered, repanicked]
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.014s
+FAIL
+github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare.dartAuditSentenceAt({0x2efc00fb5bc0, 0x3}, {0x2efc00fb5c18?, 0x3?, 0x3?}, {0x2efc00fb5c10?, 0xc?, 0x1?}, 0x2?, 0x1)
