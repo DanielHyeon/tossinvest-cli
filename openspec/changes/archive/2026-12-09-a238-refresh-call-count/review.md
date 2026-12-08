@@ -91,3 +91,27 @@ CAUGHT 7 · SURVIVED 1 · KILLED/INCOMPLETE/NOT_APPLIED 0, 「timed out」 0. g1
 
 - 병합을 막는 것 0. 지적 5 전부 잔여 · 기록. 시험 · 생산 코드 변경 0(하네스에 g9 한 줄 추가만).
 - 사람에게 올린 것: 없음(X1 은 생산이 토픽을 쓰게 되는 날의 조건으로 남김).
+
+## 완료 게이트(4.4, 2026-12-09) — PASS(r1, 재실행 없음)
+
+- HEAD `fbdcbfa67adfb7696bf38ba11b0b66a7f36b9747`(종결 준비 커밋, origin/main `d645ccde4` 기준 0 뒤라 병합 없음 — `git fetch origin` 뒤 확인), `make gate CHANGE=a238-refresh-call-count` 를 `systemd-run --user --scope -p MemoryMax=16G -p MemorySwapMax=0 -p OOMPolicy=continue` 아래에서 파이프 없이 로그 파일로 실행(a237 선례).
+- 게이트 전: `--record-landing` rc 1(「no landing recorded — no `revision: current` evidence pins a landing for this change」, 고정 번들 0 — 억지로 통과시키지 않음) · `make sdd-sync` rc 0(`.codegraph/` 없어 정본 명령이 `codegraph init .` 을 부름, 3,649 파일 · 62,552 노드 · 211,409 엣지, 「all indexes current」, 로그는 worktree 밖에 쓴 뒤 옮김) · sync 뒤 HEAD 불변 · 작업 트리 깨끗 · `make sdd-infra` rc 0(.sdd/.venv 생성, Python 3.13.13) · `check_index_freshness.py` rc 0.
+- 부하 대기 없음(a237 과 다름): 호스트의 다른 프로젝트 부하가 있었으나 브리프대로 시작 · 끝 loadavg 만 기록.
+- r1: 2026-12-09 07:40:11 → 08:26:56 KST(약 47분), **`GATE_RC=0`**. loadavg 시작 14.09 / 15.79 / 16.13, 끝 2.94 / 5.23 / 7.16. `signal: killed` 0 · `FAIL` 줄 0. 원문 `analysis/gate/gate-r1.log` · `gate-meta.txt` · `sdd-sync.log` · `sdd-infra.log`.
+  ⑦ `ok internal/filldetect 13.862s` · `ok internal/performance 48.336s`, ⑧ `ok internal/filldetect 12.905s` · `ok internal/performance 41.316s`. ⑥ 안 `make sdd-test`: `== ` 머리 줄 13 · unittest 합계 870 · `self-test OK`.
+- 단계 결과 줄(원문):
+  - ① `OK: openspec/changes/a238-refresh-call-count/tasks.md`
+  - ② `OK: 미완료 태스크 0건`
+  - ③ `OK: 짝 선언 없음 — 이 change 는 혼자 배포한다`
+  - ④ `OK: openspec/changes/a238-refresh-call-count/review.md`
+  - ⑤ `[logic-map] … required 0 function(s) — judged at HEAD fbdcbfa67adf` · `evidence complete or diff-proven exempt` · `OK: Function Logic Map`
+  - ⑥ `OK: make sdd-check`
+  - ⑦ `OK: make test`
+  - ⑧ `OK: make test-seams`
+  - ⑨ `OK: make test-race`
+  - ⑩ `OK: make vet`
+  - ⑪ `(가) OK: a238-refresh-call-count strict valid` · `(나) OK: 저장소 전체(strict 없음) 오류 0` · `advisory — 판정 아님: 저장소 전체 strict 5 passed, 48 failed (53 items) — 목록: make validate` · `OK: openspec validate`
+  - `GATE PASS: a238-refresh-call-count`
+- archive: `openspec archive a238-refresh-call-count --skip-specs -y` rc 0(경고 1 「Why section should not exceed 1000 characters」, non-blocking) → `openspec/changes/archive/2026-12-09-a238-refresh-call-count`, `openspec/specs/` 변경 0. Story `STORY-TOS-a238` 경로를 archive 로, `generate_master_tracker.py --check` rc 0, `openspec validate --all` 52 passed · 0 failed(rc 0), `--all --strict` 4 passed · 48 failed(rc 1, advisory — a237 선례와 같은 수치).
+- 하네스 둘(`copy_harness.py` · `manager_mutate.py`)은 `__file__` → `git rev-parse --show-toplevel` 유도라 경로 수정 불필요 — 새 경로에서 재실행은 하지 않음.
+- CI 없음(의도된 상태 — 워크플로는 사용자가 끈 상태, 기다리거나 켜지 않음). main 병합은 Manager.

@@ -222,4 +222,4 @@
 | `a235-listed-stock-reads-are-read-only` | STORY-TOS-a235 | archived |
 | `a236-sdd-test-runs-every-python-suite` | STORY-TOS-a236 | archived |
 | `a237-filldetect-live-sse-asserts-exact-events` | STORY-TOS-a237 | archived |
-| `a238-refresh-call-count` | STORY-TOS-a238 | implemented |
+| `a238-refresh-call-count` | STORY-TOS-a238 | archived |

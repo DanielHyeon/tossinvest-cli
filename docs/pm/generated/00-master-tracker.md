@@ -27,7 +27,7 @@
     - STORY-TOS-a234 — 커밋이 건드린 OpenSpec change 를 pre-commit 훅이 스테이징된 바이트로 strict 검증하고, 경고가 하나라도 있으면 커밋을 실패시킨다 [archived] → `a234-precommit-strict-openspec-validate`
     - STORY-TOS-a236 — make sdd-test 가 손 목록 없이 git 이 추적하는 Python 시험 폴더를 전부 돌고, a128 self-test 도 돈다 [archived] → `a236-sdd-test-runs-every-python-suite`
     - STORY-TOS-a237 — filldetect 실 SSE 시험이 스트림을 끝까지 소비한 뒤 관측 프레임 수(정확히 4)와 refresh 수(정확히 3)를 단언한다 [archived] → `a237-filldetect-live-sse-asserts-exact-events`
-    - STORY-TOS-a238 — filldetect 실 SSE 시험이 가짜 refresh 의 실제 호출 수(정확히 3)와 토픽별 횟수(각 1)를 단언한다 [implemented] → `a238-refresh-call-count`
+    - STORY-TOS-a238 — filldetect 실 SSE 시험이 가짜 refresh 의 실제 호출 수(정확히 3)와 토픽별 횟수(각 1)를 단언한다 [archived] → `a238-refresh-call-count`
 - EPIC-TOS-005 — Secure delivery and engineering operations [active]
   - FEAT-TOS-007 — Secure remote access and signed releases [active]
     - STORY-TOS-031 — Enable trusted-network VPN console access [archived] → `enable-vpn-console-access`
