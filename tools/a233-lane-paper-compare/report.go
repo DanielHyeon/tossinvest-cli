@@ -40,6 +40,10 @@ const (
 	reportFillNoDisc = "공시 없이 집행"
 	// reportLimitUSDividendSample 은 D10 51 「배당 증거 개념 9 개 목록 승인 — AAPL 1곳 표본에서 고른 것이라는 한계를 리포트 한계 머리말에 적는다」의 문장임.
 	reportLimitUSDividendSample = "US 배당 증거 개념 9 개 목록은 AAPL 1곳 표본에서 고른 것 — 다른 회사의 배당 개념 이름이 다르면 결측으로 남음(D10 51)"
+	// reportNoAutoJudge 는 출처 없는 세 신호가 판정식에 없다는 경고임(사람 결정 D10 82 — 실응답 표본 전에는 판정식에 넣지 않음, 리포트 머리 첫 줄).
+	reportNoAutoJudge = "관리종목 · 상장폐지 / 횡령 · 배임 / 재무제표 재작성 — 자동 판정 없음(표본 전)"
+	// reasonTargetFull 은 목표 1/2 의 내림 수량이 0 이라 보유 전량을 판 익절의 사유임(V3 account.go 가 쓰는 값 — D10 83 2).
+	reasonTargetFull = "target_full:" + TradeReasonHalfUnavailable
 )
 
 // 판정 일정(사람 결정 2026-12-07, design D9): 8주 1차 판정, 청산 10건 미만이면 2주 연장 최대 두 번(10 · 12주), 4주부터 「예비」.
@@ -285,7 +289,63 @@ func fmtSigned(x *big.Rat, digits int) string {
 
 func pct(x *big.Rat) string { return fmtSigned(mul(x, ratio("100")), 2) + "%" }
 
-func money(m Market, x *big.Rat) string { return fmtSigned(x, moneyDigits[m]) }
+func money(m Market, x *big.Rat) string { return groupThousands(fmtSigned(x, moneyDigits[m])) }
+
+// groupThousands 는 10진 문자열 정수부에 세 자리마다 쉼표를 넣음(review §35 — 표기만 바꿈, 값 · 소수 자릿수 · 부호는 그대로).
+func groupThousands(s string) string {
+	sign, digits := "", s
+	if strings.HasPrefix(s, "-") {
+		sign, digits = "-", s[1:]
+	}
+	whole, frac, hasFrac := strings.Cut(digits, ".")
+	var g strings.Builder
+	for i := 0; i < len(whole); i++ {
+		// 오른쪽 끝에서 센 자리 수가 3 의 배수인 자리 앞에 쉼표 — 맨 앞에는 넣지 않음.
+		if i > 0 && (len(whole)-i)%3 == 0 {
+			g.WriteByte(',')
+		}
+		g.WriteByte(whole[i])
+	}
+	if hasFrac {
+		return sign + g.String() + "." + frac
+	}
+	return sign + g.String()
+}
+
+// rat 은 상태의 유리수 문자열(RatString — 「7/20」 · 「-1/20」 · 「0」)을 읽음(실패하면 0 을 돌려주고 첫 오류를 남겨 리포트 전체를 실패시킴).
+func (r *reporter) rat(field, v string) *big.Rat {
+	x, ok := new(big.Rat).SetString(v)
+	// 생산자는 RatString 만 씀 — 되돌려 같은 글자가 아니면(0x · 8진 · 지수 · 약분 안 된 분수 등) 손대거나 깨진 상태라 받지 않음.
+	if !ok || x.RatString() != v {
+		r.fail(fmt.Errorf("a233: report: bad %s %q", field, v))
+		return new(big.Rat)
+	}
+	return x
+}
+
+// marketList 는 시장마다 「KR 2(a, b)」 · 「KR 0」 으로 적음 — 상태가 하나도 없는 시장은 0 이 아니라 「기록 없음」.
+// n 은 건수(계좌·종목·일), names 는 괄호 안에 적을 이름(중복 제거 여부는 호출자가 정함).
+// laneB 면 US 는 세지 않고 「레인 B 는 KR 전용」 — 관측한 0 이 아니라 해당 없음이라 0 으로 적지 않음(계좌 표와 같은 문구).
+func (r *reporter) marketList(laneB bool, f func(m Market) (n int, names []string)) string {
+	var parts []string
+	for _, m := range []Market{MarketKR, MarketUS} {
+		if laneB && m == MarketUS {
+			parts = append(parts, string(m)+" — (레인 B 는 KR 전용)")
+			continue
+		}
+		if len(r.st[m]) == 0 {
+			parts = append(parts, string(m)+" "+reportNoRecord)
+			continue
+		}
+		n, names := f(m)
+		if n == 0 {
+			parts = append(parts, string(m)+" 0")
+			continue
+		}
+		parts = append(parts, fmt.Sprintf("%s %d(%s)", m, n, strings.Join(names, ", ")))
+	}
+	return strings.Join(parts, " · ")
+}
 
 // --- 상태에서 뽑기 ---------------------------------------------------------------
 
@@ -420,6 +480,7 @@ func (r *reporter) head(b *strings.Builder) {
 		}
 		return "KR " + g(MarketKR) + " · US " + g(MarketUS)
 	}
+	line("%s", reportNoAutoJudge)
 	line("%s", reportLimitSource)
 	line("표본 기간: %s", perMarket(func(m Market) string {
 		ls, sig := r.st[m], r.stages(m, stageSignals)
@@ -519,6 +580,7 @@ func (r *reporter) head(b *strings.Builder) {
 	line("지연 손절 %d건 (%s) — %s (값이 깨진 분봉을 버린 기록 minute_invalid %d건)", delayed[MarketKR]+delayed[MarketUS],
 		perMarket(func(m Market) string { return strconv.Itoa(delayed[m]) }), reportDelayedStop, invalid)
 	r.atrRuleLines(line)
+	r.v3ReasonLines(line)
 	unjudged := func(m Market) string {
 		n := 0
 		for _, l := range r.stages(m, stageSignals) {
@@ -877,6 +939,109 @@ func (r *reporter) body(b *strings.Builder) {
 	r.usGap(b)
 	r.form4(b)
 	r.filterContribution(b)
+	r.upsideNonPositive(b)
+	r.logicStopRecords(b)
+}
+
+// laneBRecorded 는 KR 신호 단계에 레인 B 공시 조립 기록이 한 번이라도 있었는지임. 기록 필드는 omitempty 라 빈 목록과 없음이 상태에서
+// 같은 모양 — 둘 다 「이 기간 기록 없음」 으로 적음(없는 것을 「없음(0)」 으로 단정하지 않음).
+func (r *reporter) laneBRecorded() bool {
+	for _, l := range r.stages(MarketKR, stageSignals) {
+		if l.in.LaneBRecords != nil {
+			return true
+		}
+	}
+	return false
+}
+
+// upsideNonPositive 는 보유 종목의 다시 계산한 상승여력이 0 이하인 날 · 종목 · 값 목록임(사람 결정 D10 82 (사) — 추정 하향은 자동화 안 함,
+// 사유로만 기록: 정리 사유가 아니고 주문 없음). 보유 표지가 없는 기록(신규 후보)은 목록 대상이 아님 — 후보가 섞이면 목록이 틀림(review §37 w10).
+// 값 0 도 「0 이하」 라 나열함. 표지가 빈 보유 기록 중 정밀식 상승여력을 못 낸 것은 「없음」 에 섞지 않고 따로 셈(적대 리뷰 — 결측이 0 으로 보이지 않게).
+func (r *reporter) upsideNonPositive(b *strings.Builder) {
+	b.WriteString("\n## 상승여력 0 이하 보유(레인 B, KR — 추정 하향: 자동화 안 함, 사유로만 기록 · 정리 사유 아님 · 주문 없음)\n\n")
+	var rows, unknown []string
+	for _, l := range r.stages(MarketKR, stageSignals) {
+		for _, rec := range l.in.LaneBRecords {
+			if !rec.Held {
+				continue
+			}
+			if rec.UpsideNonPositive == "" {
+				// 표지가 빈 보유 기록은 둘 중 하나: 정밀식이 섰고 0 초과(목록 대상 아님) · 정밀식을 못 냄(0 이하인지 모름 — 「없음」 에 섞으면 결측이 0 으로 보임).
+				if len(rec.Valuation) == 0 || rec.Valuation[0].ValuationModel != ValModelPrecise || rec.Valuation[0].Status != ValStatusOK {
+					unknown = append(unknown, l.ref.day+" "+rec.Symbol)
+				}
+				continue
+			}
+			v := r.rat("upside_nonpositive", rec.UpsideNonPositive)
+			if v.Sign() > 0 {
+				// 표지 값이 양수면 상태 결함 — 「0 이하」 목록에 양수를 적지 않고 리포트를 실패시킴.
+				r.fail(fmt.Errorf("a233: report: %s %s upside_nonpositive %q is positive", l.ref.day, rec.Symbol, rec.UpsideNonPositive))
+			}
+			rows = append(rows, fmt.Sprintf("%s %s %s(%s)", l.ref.day, rec.Symbol, pct(v), rec.UpsideNonPositive))
+		}
+	}
+	if !r.laneBRecorded() {
+		b.WriteString("- " + reportNoRecord + "\n")
+		return
+	}
+	if len(rows) == 0 {
+		rows = []string{"없음"}
+	}
+	for _, row := range rows {
+		b.WriteString("- " + row + "\n")
+	}
+	fmt.Fprintf(b, "- 상승여력 못 냄(보유 — 정밀식 적정가 없음, 0 이하인지 모름): %d건%s\n", len(unknown), subItems(unknown))
+}
+
+// logicStopRecords 는 레인 B 논리 손절 기록을 사유 · 판정 불가 · 사유 없음으로 갈라 적음(종목 · 일). 전환사채 사유에는 비율(권면총액 ÷ 자본총계)과
+// 근거 접수번호를 함께 적음(사람 결정 D10 82 「나눈 값을 사유에 함께 남길 것」). 판정 불가(logic_stop 없음)와 사유 없음("")은 섞지 않음 —
+// 판정 불가는 신규 매수 · 물타기를 막고(D10 66 ④), 사유 없음은 막지 않음. 비율 · 접수번호가 빈 기록은 지어내지 않고 「기록 없음」.
+func (r *reporter) logicStopRecords(b *strings.Builder) {
+	b.WriteString("\n## 논리 손절 기록(레인 B, KR — 종목 · 일)\n\n")
+	if !r.laneBRecorded() {
+		b.WriteString("- " + reportNoRecord + "\n")
+		return
+	}
+	var cbs, others, unknown []string
+	none := 0
+	filing := func(id string) string {
+		if id == "" {
+			return "접수번호 기록 없음"
+		}
+		return "접수번호 " + id
+	}
+	for _, l := range r.stages(MarketKR, stageSignals) {
+		for _, rec := range l.in.LaneBRecords {
+			who := l.ref.day + " " + rec.Symbol + " 후보"
+			if rec.Held {
+				who = l.ref.day + " " + rec.Symbol + " 보유"
+			}
+			switch {
+			case rec.LogicStop == nil:
+				unknown = append(unknown, who)
+			case *rec.LogicStop == "":
+				none++
+			case *rec.LogicStop == LogicStopConvertibleBond:
+				ratio := "비율 기록 없음"
+				if rec.LogicStopRatio != "" {
+					v := r.rat("logic_stop_ratio", rec.LogicStopRatio)
+					if v.Cmp(logicStopCBRatioMin) < 0 {
+						// 사유 비율이 문턱(30%) 아래면 상태 결함 — 「≥ 30%」 머리 아래에 적지 않고 리포트를 실패시킴.
+						r.fail(fmt.Errorf("a233: report: %s %s logic_stop_ratio %q is below the threshold", l.ref.day, rec.Symbol, rec.LogicStopRatio))
+					}
+					ratio = "비율 " + pct(v) + "(" + rec.LogicStopRatio + ")"
+				}
+				cbs = append(cbs, who+" · "+ratio+" · "+filing(rec.LogicStopFiling))
+			default:
+				others = append(others, who+" · "+*rec.LogicStop+" · "+filing(rec.LogicStopFiling))
+			}
+		}
+	}
+	// 기록은 종목 · 일마다 하나라 기간이 길면 많아짐 — 한 줄에 이어 붙이지 않고 머리 줄(건수) 아래 한 줄씩(review §35 와 같은 까닭).
+	fmt.Fprintf(b, "- 전환사채(발행액 ÷ 자기자본 ≥ 30%%): %d건%s\n", len(cbs), subItems(cbs))
+	fmt.Fprintf(b, "- 그 밖 사유: %d건%s\n", len(others), subItems(others))
+	fmt.Fprintf(b, "- 판정 불가(logic_stop 없음 — 신규 매수 · 물타기 중단, 보유 유지): %d건%s\n", len(unknown), subItems(unknown))
+	fmt.Fprintf(b, "- 사유 없음: %d건\n", none)
 }
 
 // divergence 는 같은 종목을 한 레인만 산 경우와 다른 레인의 마지막 신호 사유임(KR — 레인 B 는 KR 전용).
@@ -1040,6 +1205,7 @@ func (r *reporter) laneATakeProfit(b *strings.Builder) {
 		price       *big.Rat
 	}
 	var all, deep []int
+	full := 0 // 절반 내림이 0 이라 전량으로 판 목표 도달(D10 83 2) — 목표 도달로 세고 따로 표시
 	for _, m := range []Market{MarketKR, MarketUS} {
 		ls := r.st[m]
 		if len(ls) == 0 {
@@ -1067,10 +1233,13 @@ func (r *reporter) laneATakeProfit(b *strings.Builder) {
 						}
 					}
 					held[t.Symbol] = open{day: l.ref.day, high52: h, price: r.num("price", t.Price)}
-				case t.Kind == TradeTakeProfit && t.Reason == "target_half":
+				case t.Kind == TradeTakeProfit && (t.Reason == "target_half" || t.Reason == reasonTargetFull):
 					o, ok := held[t.Symbol]
 					if !ok {
 						continue
+					}
+					if t.Reason == reasonTargetFull {
+						full++
 					}
 					n := 0
 					for _, d := range days {
@@ -1103,7 +1272,7 @@ func (r *reporter) laneATakeProfit(b *strings.Builder) {
 		}
 		return fmt.Sprintf("%d건 · 평균 보유 %s거래일", len(xs), big.NewRat(int64(sum), int64(len(xs))).FloatString(1))
 	}
-	fmt.Fprintf(b, "- 전체: %s\n", avg(all))
+	fmt.Fprintf(b, "- 전체: %s · 그중 절반 불가로 전량 익절 %d건\n", avg(all), full)
 	fmt.Fprintf(b, "- 매입 시 52주 고가 대비 -40%% 이하였던 종목: %s (목표가가 사실상 진입가 + 2 × 진입 ATR — 52주 고가가 멀어 min 의 2 ATR 쪽)\n", avg(deep))
 }
 
@@ -1393,23 +1562,31 @@ func (r *reporter) usEarningsReasonLine(line func(string, ...any)) {
 //   - 「ATR 결측 — 손절선 미정」: 신규 진입 주문을 안 낸 not_held atr_unavailable(물타기 금지 averaging_blocked 의 같은 코드는 세지 않음),
 //     같은 줄 끝 「손절선 0 이하」: not_held stop_not_positive(신호 단계 주문 없음 · 체결 단계 그 주문만 안 삼).
 //   - 「52주 고가가 진입가 아래 — 2 ATR 기준 적용」: 그 사유가 붙은 레인 A 진입 체결.
-//   - 손절 · 목표 · 분할 매도 체결마다 날짜 · 계좌 · 종목 · 규칙 값 문장(level), 물타기 뒤 단계에는 「평단 변동으로 단계 하향」.
+//     같은 줄 끝 「3 × ATR_eff 가 D 종가의 25% 초과」: not_held stop_too_wide(D10 83 6 — 진입 주문 없음).
+//   - 손절 · 목표 · 분할 매도 체결마다 날짜 · 계좌 · 종목 · 규칙 값 문장(level)을 머리 줄 아래 한 줄씩(review §35 — 한 줄에 이어 붙이면 기간이 길 때 못 읽음),
+//     물타기 뒤 단계에는 「평단 변동으로 단계 하향」.
 func (r *reporter) atrRuleLines(line func(string, ...any)) {
-	var miss, neg, low, exits []string
+	var miss, neg, wide, low, heads, exits []string
 	for _, m := range []Market{MarketKR, MarketUS} {
 		if len(r.st[m]) == 0 {
-			miss, low, exits = append(miss, string(m)+" "+reportNoRecord), append(low, string(m)+" "+reportNoRecord), append(exits, string(m)+" "+reportNoRecord)
-			neg = append(neg, string(m)+" "+reportNoRecord)
+			nr := string(m) + " " + reportNoRecord
+			miss, neg, wide, low, heads = append(miss, nr), append(neg, nr), append(wide, nr), append(low, nr), append(heads, nr)
 			continue
 		}
-		var ms, ns, ls, es []string
+		var ms, ns, ws, ls []string
+		n := 0
 		for _, l := range r.st[m] {
 			for _, e := range l.acc.Events {
-				if e.Kind == EventNotHeld && e.Reason == ReasonATRUnavailable {
-					ms = append(ms, e.Account+" "+e.Symbol)
+				if e.Kind != EventNotHeld {
+					continue
 				}
-				if e.Kind == EventNotHeld && e.Reason == ReasonStopNotPositive { // 신호 단계(종가 기준) · 체결 단계(체결가 기준) 둘 다
+				switch e.Reason {
+				case ReasonATRUnavailable:
+					ms = append(ms, e.Account+" "+e.Symbol)
+				case ReasonStopNotPositive: // 신호 단계(종가 기준) · 체결 단계(체결가 기준) 둘 다
 					ns = append(ns, e.Account+" "+e.Symbol)
+				case ReasonStopTooWide:
+					ws = append(ws, e.Account+" "+e.Symbol)
 				}
 			}
 			for _, id := range reportAccounts {
@@ -1418,7 +1595,8 @@ func (r *reporter) atrRuleLines(line func(string, ...any)) {
 						ls = append(ls, id+" "+t.Symbol)
 					}
 					if why := exitPhrase(t); why != "" {
-						es = append(es, l.ref.day+" "+id+" "+t.Symbol+" "+why)
+						exits = append(exits, string(m)+" "+l.ref.day+" "+id+" "+t.Symbol+" "+why)
+						n++
 					}
 				}
 			}
@@ -1429,15 +1607,107 @@ func (r *reporter) atrRuleLines(line func(string, ...any)) {
 			}
 			return fmt.Sprintf("%s %d(%s)", m, len(xs), strings.Join(xs, ", "))
 		}
-		miss, neg, low = append(miss, count(ms)), append(neg, count(ns)), append(low, count(ls))
-		if len(es) == 0 {
-			es = []string{"없음"}
-		}
-		exits = append(exits, string(m)+" "+strings.Join(es, "; "))
+		miss, neg, wide, low = append(miss, count(ms)), append(neg, count(ns)), append(wide, count(ws)), append(low, count(ls))
+		heads = append(heads, fmt.Sprintf("%s %d건", m, n))
 	}
-	line("%s(신규 진입 주문 없음 — 계좌·종목·일 건수와 종목): %s · 손절선 0 이하 %s", reportATRMissing, strings.Join(miss, " · "), strings.Join(neg, " · "))
+	line("%s(신규 진입 주문 없음 — 계좌·종목·일 건수와 종목): %s · 손절선 0 이하 %s · 3 × ATR_eff 가 D 종가의 25%% 초과(stop_too_wide) %s",
+		reportATRMissing, strings.Join(miss, " · "), strings.Join(neg, " · "), strings.Join(wide, " · "))
 	line("%s(레인 A 진입 체결 건수와 종목): %s", reportHigh52BelowEntry, strings.Join(low, " · "))
-	line("손절 · 목표 · 분할 매도 체결(사유 — 규칙 값): %s", strings.Join(exits, " · "))
+	line("손절 · 목표 · 분할 매도 체결(사유 — 규칙 값): %s%s", strings.Join(heads, " · "), subItems(exits))
+}
+
+// subItems 는 머리 줄 아래 들여 쓴 항목 줄들임(머리 줄의 줄바꿈은 line 이 붙임). 항목이 없으면 빈 문자열.
+func subItems(xs []string) string {
+	if len(xs) == 0 {
+		return ""
+	}
+	return "\n  - " + strings.Join(xs, "\n  - ")
+}
+
+// v3ReasonLines 는 V3 가 원장에 남기는 새 사유의 머리 줄임(review §38): 60일선 이탈 절반의 내림이 0 이라 전량 판 시가 매도(D10 83 2),
+// 사다리 소진(7단계 종료 — D10 83 4, held 사건), 물타기 안 한 사유별 건수(review §34 — ATR 결측 · 3차 소진 · 판정 불가 · 발동가 가드를 한 덩어리로 섞지 않음).
+// 물타기 사유는 날마다 보유 종목마다 남으므로 괄호에는 계좌 · 종목을 한 번씩만 적고 건수는 사건 수로 셈. 모르는 사유는 「그 밖」 으로 따로 적음(조용히 빠지지 않게).
+func (r *reporter) v3ReasonLines(line func(string, ...any)) {
+	line("60일선 이탈 절반 축소 — 절반 불가로 전량 매도(계좌·종목·일 건수와 종목): %s", r.marketList(false, func(m Market) (int, []string) {
+		var xs []string
+		for _, l := range r.st[m] {
+			for _, id := range reportAccounts {
+				for _, t := range l.acc.Trades[id] {
+					if t.Kind == TradeOpenSell && t.Reason == "ma60_break_volume:"+TradeReasonHalfUnavailable {
+						xs = append(xs, l.ref.day+" "+id+" "+t.Symbol+" "+t.Qty+"주")
+					}
+				}
+			}
+		}
+		return len(xs), xs
+	}))
+	line("사다리 소진(7단계 종료)(레인 B — 8단계 이상 가격, 더 팔지 않음 · 계좌·종목·일 건수와 종목): %s", r.marketList(true, func(m Market) (int, []string) {
+		var xs []string
+		for _, l := range r.st[m] {
+			for _, e := range l.acc.Events {
+				if e.Kind == EventHeld && e.Reason == ReasonLadderExhausted {
+					xs = append(xs, l.ref.day+" "+e.Account+" "+e.Symbol)
+				}
+			}
+		}
+		return len(xs), xs
+	}))
+	// 물타기 사건의 열쇠: 3차 소진은 사건 종류, 물타기 금지는 그 사유 코드.
+	key := func(e Event) (string, bool) {
+		switch e.Kind {
+		case EventAveragingExhausted:
+			return EventAveragingExhausted, true
+		case EventAveragingBlocked:
+			return e.Reason, true
+		}
+		return "", false
+	}
+	known := []struct{ code, label string }{
+		{ReasonAvgTriggerNotBelow, "발동가 ≥ 직전 매수가(trigger_not_below_last_buy)"},
+		{ReasonATRUnavailable, "ATR 결측(atr_unavailable)"},
+		{EventAveragingExhausted, "3차 소진(averaging_exhausted)"},
+		{"logic_stop_unknown", "논리 손절 판정 불가(logic_stop_unknown)"},
+	}
+	isKnown, other := map[string]bool{}, map[string]bool{}
+	for _, c := range known {
+		isKnown[c.code] = true
+	}
+	for _, m := range []Market{MarketKR, MarketUS} {
+		for _, l := range r.st[m] {
+			for _, e := range l.acc.Events {
+				if k, ok := key(e); ok && !isKnown[k] {
+					other[k] = true
+				}
+			}
+		}
+	}
+	for _, k := range sortedKeys(other) {
+		label := "그 밖 " + k
+		if k == "" {
+			label = "그 밖 (빈 사유)"
+		}
+		known = append(known, struct{ code, label string }{k, label})
+	}
+	var rows []string
+	for _, c := range known {
+		rows = append(rows, c.label+": "+r.marketList(true, func(m Market) (int, []string) {
+			n, seen := 0, map[string]bool{}
+			var names []string
+			for _, l := range r.st[m] {
+				for _, e := range l.acc.Events {
+					if k, ok := key(e); ok && k == c.code {
+						n++
+						if who := e.Account + " " + e.Symbol; !seen[who] {
+							seen[who] = true
+							names = append(names, who)
+						}
+					}
+				}
+			}
+			return n, names
+		}))
+	}
+	line("물타기 안 함(계좌·종목·일 건수와 계좌 · 종목, 사유별):%s", subItems(rows))
 }
 
 // exitPhrase 는 손절 · 익절 체결 하나의 사람 말 사유임(규칙 값 = 체결의 level). 그 밖 체결은 "".
@@ -1451,6 +1721,9 @@ func exitPhrase(t Trade) string {
 		return s
 	case t.Kind == TradeTakeProfit && t.Reason == "target_half":
 		return "목표가 1/2 익절 — " + t.Level + " 도달"
+	case t.Kind == TradeTakeProfit && t.Reason == reasonTargetFull:
+		// 사유 문장은 사람 결정 D10 83 2 「1주 포지션, 절반 불가로 전량 익절」 — 판 수량(= 보유 전량)을 그 자리에 넣음(US 소수 주는 1주가 아님).
+		return "목표가 전량 익절 — " + t.Level + " 도달 · " + t.Qty + "주 포지션, 절반 불가로 전량 익절"
 	case t.Kind == TradeTakeProfit && strings.HasPrefix(t.Reason, "step_"):
 		step, lowered := strings.CutSuffix(strings.TrimPrefix(t.Reason, "step_"), ":"+TradeReasonAvgLowered)
 		s := "분할 매도 " + step + "단계 — " + t.Level + " 도달"

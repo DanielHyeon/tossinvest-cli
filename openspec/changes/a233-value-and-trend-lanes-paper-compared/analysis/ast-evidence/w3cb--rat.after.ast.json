@@ -1,0 +1,103 @@
+{
+  "file": "tools/a233-lane-paper-compare/report.go",
+  "source_sha256": "1b39cdffc01dc4278ec10bf5452d10f6173e76f5c03388c198f632af4f1394f1",
+  "package": "main",
+  "function": "rat",
+  "receiver": "reporter",
+  "signature": "reporter.rat(params=2, results=1)",
+  "start": {
+    "line": 316,
+    "column": 1
+  },
+  "end": {
+    "line": 324,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 319,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 321,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 323,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 317,
+        "column": 11
+      },
+      "text": "SetString"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 317,
+        "column": 11
+      },
+      "text": "new"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 319,
+        "column": 12
+      },
+      "text": "x.RatString"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 320,
+        "column": 3
+      },
+      "text": "r.fail"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 320,
+        "column": 10
+      },
+      "text": "fmt.Errorf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 321,
+        "column": 10
+      },
+      "text": "new"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 317,
+        "column": 2
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

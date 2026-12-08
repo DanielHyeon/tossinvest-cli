@@ -1,0 +1,38 @@
+{
+  "file": "tools/a233-lane-paper-compare/report.go",
+  "source_sha256": "abbb8c511510f0810a067f44bebcd7cb446d772d3d0eff18eeb7e8301213d926",
+  "package": "main",
+  "function": "money",
+  "signature": "money(params=2, results=1)",
+  "start": {
+    "line": 288,
+    "column": 1
+  },
+  "end": {
+    "line": 288,
+    "column": 80
+  },
+  "branches": null,
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 288,
+        "column": 43
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 288,
+        "column": 50
+      },
+      "text": "fmtSigned"
+    }
+  ],
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}

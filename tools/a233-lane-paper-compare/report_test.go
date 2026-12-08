@@ -410,8 +410,8 @@ func TestReportNotApplicableListAndContribution(t *testing.T) {
 	}
 	for _, w := range []string{
 		"재무 필터 「적용 불가」 통과: 000660 · quick_ratio · 업종 C, 105560 · quick_ratio · 업종 K",
-		"quick_ratio: 통과 종목 1 · B 기여 합 -1000 · 적용 불가로 뺀 종목 105560",
-		"debt_ratio_vs_industry: 통과 종목 2 · B 기여 합 4000",
+		"quick_ratio: 통과 종목 1 · B 기여 합 -1,000 · 적용 불가로 뺀 종목 105560",
+		"debt_ratio_vs_industry: 통과 종목 2 · B 기여 합 4,000",
 	} {
 		if !strings.Contains(out, w) {
 			t.Errorf("report lacks %q\n%s", w, out)
@@ -890,14 +890,14 @@ func TestReportAccountArithmetic(t *testing.T) {
 		wants []string
 	}{
 		{"B ahead of B-noavg", map[string]string{AccountA: "3600000", AccountB: "3300000", AccountBNoAvg: "3000000"}, []string{
-			"| A | 3600000 | 20.00% |",
-			"| B | 3300000 | 10.00% |",
-			"- 총자산 차이 300000원 · 수익률 차이 10.00%p",
+			"| A | 3,600,000 | 20.00% |",
+			"| B | 3,300,000 | 10.00% |",
+			"- 총자산 차이 300,000원 · 수익률 차이 10.00%p",
 			"| B | KR | D | 500 |",
 		}},
 		{"B behind B-noavg", map[string]string{AccountA: "3000000", AccountB: "2700000", AccountBNoAvg: "3000000"}, []string{
-			"| B | 2700000 | -10.00% |",
-			"- 총자산 차이 -300000원 · 수익률 차이 -10.00%p",
+			"| B | 2,700,000 | -10.00% |",
+			"- 총자산 차이 -300,000원 · 수익률 차이 -10.00%p",
 		}},
 	} {
 		t.Run(c.name, func(t *testing.T) {

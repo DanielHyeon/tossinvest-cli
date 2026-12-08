@@ -1,0 +1,121 @@
+# a233 W3c-B 자기 변이 원장 [a233 3.16 W3c-B] — 리포트(report.go) 로트
+# 하네스: analysis/harness/w3cb_mutation/mutate.py(W2c 틀 analysis/harness/w2c_mutation/mutate.py 를 그대로 씀 — 사본 tools/a233-w3cb-mut-<pid>/ ·
+#  무변이 대조군 처음과 끝 · 앵커 정확히 한 곳 아니면 NOT_APPLIED · 원본 패키지 sha256 전후 대조 · 끝나면 사본 삭제 · -trimpath 안 씀).
+# 메모리 상한(2026-12-08 세 번째 이어받기에서 공용 틀 run() 에 넣음 — W3c-A X01 변이가 시험 바이너리 34 GB 로 호스트 OOM 을 두 번 냄):
+#  시험은 `systemd-run --user --scope --quiet -p MemoryMax=6G -p MemorySwapMax=0 -p OOMPolicy=continue` 안에서 돎.
+#  출력에 「signal: killed」 가 있으면 KILLED — 단언이 잡은 것이 아니라 CAUGHT 로 세지 않음. 이 판들의 KILLED 는 0.
+#  상한 안 동작 확인(전체 판 전에 변이 하나): H1 → CONTROL GREEN · H1 CAUGHT · CONTROL-END GREEN · SOURCE sha 불변 · 사본 삭제(아래 「0판」 원문).
+#  시험 프로세스가 상한 scope 안에 있음을 실측: /proc/<pid>/cgroup = …/app.slice/run-r….scope, 그 단위 MemoryMax=6442450944 · MemorySwapMax=0 · OOMPolicy=continue.
+# 시험 명령: 사본에서 `rtk proxy go test -count=1 -v .`(패키지 전체). 순간: 2026-12-08, 기준 d99cae19d + W3c-B 작업 트리(판마다 SOURCE sha256 이 그 판의 원본 지문).
+# 앞 이어받기들의 끊긴 판(16:06 · 16:26 · 16:53 — 앞 둘은 재시작 · 재부팅, 셋째는 옆 로트 변이의 호스트 OOM)의 결과는 쓰지 않음. 아래는 전부 이번 이어받기에서 처음부터 돈 판.
+# 모집단: 변이 63개(H 3 머리 경고 · T 13 V3 새 사유 · A 7 물타기 묶음 · U 6 상승여력 0 이하 · L 11 논리 손절 · 전환사채 비율 · G 6 천 단위 구분자 ·
+#  E 5 체결 줄 나눔 · V 12 적대 리뷰 · gstack 리뷰 수리). 최종: 63/63 CAUGHT, 생존 0, KILLED 0, NOT_APPLIED 0.
+#
+# 경과:
+#  1판(63개, 19:24 ~ 20:46): CAUGHT 57 · SURVIVED 4 · BUILD-FAIL 2 · KILLED 0 · NOT_APPLIED 0. 「잡은 시험」 이 빈 CAUGHT 0(적대 리뷰 1 점검).
+#    - BUILD-FAIL 2(A5 · G5)는 변이가 변수를 안 쓰게 만들어 컴파일 실패 — CAUGHT 로 세지 않고 손짓을 고쳐(`_ = label` · `_ = frac`) 2판에서 다시 돎.
+#    - 생존 4 → 시험을 더해 닫음(생산 코드 변경 0, w3cb_report_test.go 에만 행 · 단언 추가):
+#      T9 사다리 줄이 held 사건 전부를 셈: 시험 원장의 held 사건이 ladder_exhausted 하나뿐이었음 → 같은 날 position_closed held 사건(B M)을 더함(TestW3cbEntryLadderAveragingReasons).
+#      V10 · V11 못 냄 판정의 상태 절 · 모형 절 삭제: 표지 빈 보유 기록이 「평가 없음(H)」 · 「정밀식 ok(G)」 뿐이었음 → 정밀식 HOLD(P) · 약식 모형만(Q) 보유 행을 더함(TestW3cbUpsideNonPositiveHeld).
+#      V12 문턱과 같은 30%(3/10)를 결함으로: 시험이 7/20(통과) · 29/100(거절)만 봤음 → 3/10 후보 행 X 를 더해 「비율 30.00%(3/10)」 로 나오고 리포트가 실패하지 않음을 고정(TestW3cbLogicStopRatio).
+#    - 같은 때 gstack 리뷰(testing) 지적으로 TestW3cbBadRecordValuesFailReport 가 err != nil 만이 아니라 가드별 문구를 단언하게 바꿈(다른 이유의 실패로 통과하지 않게).
+#  2판(6개 = 위 2 + 4, 20:49 ~ ): CAUGHT 6.
+#
+# 원문(자르지 않음):
+## 0판 — 상한 안 동작 확인(H1 하나)
+SOURCE sha256 8a4d482bc7359eac3b7bc35f724303a89a1e808a0a001d89d3bdb630034a9ba9
+CONTROL (무변이) SURVIVED []
+H1 CAUGHT | 머리 경고 줄 삭제 | report.go | 잡은 시험: TestReportGoldenAndDeterministic, TestW3cbHeadWarningFirst
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 8a4d482bc7359eac3b7bc35f724303a89a1e808a0a001d89d3bdb630034a9ba9 unchanged
+합계 CAUGHT 1
+rc=0
+a233-lane-paper-compare
+
+## 1판 — 전체 63
+START 2026-12-08 19:24:12 +0900
+SOURCE sha256 8a4d482bc7359eac3b7bc35f724303a89a1e808a0a001d89d3bdb630034a9ba9
+CONTROL (무변이) SURVIVED []
+H1 CAUGHT | 머리 경고 줄 삭제 | report.go | 잡은 시험: TestReportGoldenAndDeterministic, TestW3cbHeadWarningFirst
+H2 CAUGHT | 경고 문구 바꿔치기 | report.go | 잡은 시험: TestReportGoldenAndDeterministic, TestW3cbHeadWarningFirst
+H3 CAUGHT | 경고를 첫 줄이 아니라 둘째 줄로 | report.go | 잡은 시험: TestReportGoldenAndDeterministic, TestW3cbHeadWarningFirst
+T1 CAUGHT | 목표 전량 익절을 체결 줄에서 뺌 | report.go | 잡은 시험: TestW3cbHalfUnavailableShown
+T2 CAUGHT | 목표 전량 사유 문장 바꿔치기 | report.go | 잡은 시험: TestW3cbHalfUnavailableShown
+T3 CAUGHT | 판 수량 대신 늘 1주 | report.go | 잡은 시험: TestW3cbHalfUnavailableShown
+T4 CAUGHT | 익절 통계에서 전량 익절 뺌 | report.go | 잡은 시험: TestW3cbHalfUnavailableShown
+T5 CAUGHT | 전량 익절 건수 안 셈 | report.go | 잡은 시험: TestW3cbHalfUnavailableShown
+T6 CAUGHT | 사유 상수 꼬리 빠짐 | report.go | 잡은 시험: TestW3cbHalfUnavailableShown
+T7 CAUGHT | 60일선 줄에 절반 매도(꼬리 없음) 섞음 | report.go | 잡은 시험: TestW3cbHalfUnavailableShown
+T8 CAUGHT | 60일선 줄 수량 빠짐 | report.go | 잡은 시험: TestW3cbHalfUnavailableShown
+T9 SURVIVED | 사다리 줄이 모든 held 사건을 셈 | report.go | 잡은 시험: -
+T10 CAUGHT | 사다리 소진 안 셈 | report.go | 잡은 시험: TestW3cbEntryLadderAveragingReasons
+T11 CAUGHT | 진입 상한 사유 안 셈 | report.go | 잡은 시험: TestW3cbEntryLadderAveragingReasons
+T12 CAUGHT | 진입 상한을 손절선 0 이하에 합침 | report.go | 잡은 시험: TestW3cbEntryLadderAveragingReasons
+T13 CAUGHT | 진입 사유 줄이 물타기 금지 사건도 셈 | report.go | 잡은 시험: TestV2ReportPhrases, TestW3cbEntryLadderAveragingReasons
+A1 CAUGHT | 3차 소진 열쇠를 사유(빈 값)로 → 소진 줄 0 | report.go | 잡은 시험: TestW3cbEntryLadderAveragingReasons
+A2 CAUGHT | 물타기 줄이 진입 not_held 도 셈 | report.go | 잡은 시험: TestW3cbEntryLadderAveragingReasons
+A3 CAUGHT | 괄호 종목 중복 제거 안 함 | report.go | 잡은 시험: TestW3cbEntryLadderAveragingReasons
+A4 CAUGHT | 판정 불가 줄이 ATR 결측과 섞임 | report.go | 잡은 시험: TestW3cbEntryLadderAveragingReasons
+A5 BUILD-FAIL | 모르는 물타기 사유를 조용히 뺌 | report.go | 잡은 시험: ./report.go:1685:3: declared and not used: label
+A6 CAUGHT | 알려진 사유도 「그 밖」 에 중복 | report.go | 잡은 시험: TestW3cbEntryLadderAveragingReasons
+A7 CAUGHT | 발동가 가드 문구 바꿔치기 | report.go | 잡은 시험: TestReportGoldenAndDeterministic, TestW3cbEntryLadderAveragingReasons
+U1 CAUGHT | 목록에 비보유 섞음 | report.go | 잡은 시험: TestW3cbUpsideNonPositiveHeld
+U2 CAUGHT | 값 0 을 결함으로(0 이하에서 0 뺌) | report.go | 잡은 시험: TestW3cbUpsideNonPositiveHeld
+U3 CAUGHT | 양수 표지 결함을 받아 줌 | report.go | 잡은 시험: TestW3cbBadRecordValuesFailReport, TestW3cbBadRecordValuesFailReport/positive_upside_flag
+U4 CAUGHT | 기록 없음과 없음 합침 | report.go | 잡은 시험: TestReportGoldenAndDeterministic, TestW3cbUpsideNonPositiveHeld
+U5 CAUGHT | 원래 값(분수) 빠짐 | report.go | 잡은 시험: TestW3cbUpsideNonPositiveHeld
+U6 CAUGHT | 기록만이라는 문구 빠짐 | report.go | 잡은 시험: TestReportGoldenAndDeterministic, TestW3cbUpsideNonPositiveHeld
+L1 CAUGHT | 판정 불가와 사유 없음 합침 | report.go | 잡은 시험: TestW3cbLogicStopRatio
+L2 CAUGHT | 사유 없음을 「그 밖 사유」 로 | report.go | 잡은 시험: TestW3cbLogicStopRatio
+L3 CAUGHT | 전환사채를 「그 밖」 에(비율 없음) | report.go | 잡은 시험: TestW3cbBadRecordValuesFailReport, TestW3cbBadRecordValuesFailReport/bad_cb_ratio, TestW3cbBadRecordValuesFailReport/cb_ratio_below_30%, TestW3cbLogicStopRatio
+L4 CAUGHT | 비율 안 적음 | report.go | 잡은 시험: TestW3cbBadRecordValuesFailReport, TestW3cbBadRecordValuesFailReport/bad_cb_ratio, TestW3cbBadRecordValuesFailReport/cb_ratio_below_30%, TestW3cbLogicStopRatio
+L5 CAUGHT | 접수번호 안 적음 | report.go | 잡은 시험: TestW3cbLogicStopRatio
+L6 CAUGHT | 기록 없음을 0 건으로 | report.go | 잡은 시험: TestReportGoldenAndDeterministic, TestW3cbLogicStopRatio
+L7 CAUGHT | 보유 · 후보 뒤바뀜 | report.go | 잡은 시험: TestW3cbLogicStopRatio
+L8 CAUGHT | 판정 불가 종목 안 적음 | report.go | 잡은 시험: TestW3cbLogicStopRatio
+L9 CAUGHT | 기록 없는 단계도 기록 있음으로 | report.go | 잡은 시험: TestReportGoldenAndDeterministic, TestW3cbLogicStopRatio, TestW3cbUpsideNonPositiveHeld
+L10 CAUGHT | 깨진 유리수를 0 으로 삼킴 | report.go | 잡은 시험: TestW3cbBadRecordValuesFailReport, TestW3cbBadRecordValuesFailReport/bad_upside_value, TestW3cbBadRecordValuesFailReport/hex_upside, TestW3cbBadRecordValuesFailReport/unreduced_upside
+L11 CAUGHT | 판정 불가 문구 바꿔치기 | report.go | 잡은 시험: TestW3cbLogicStopRatio
+G1 CAUGHT | 구분자 자리 +1 | report.go | 잡은 시험: TestReportAccountArithmetic, TestReportAccountArithmetic/B_ahead_of_B-noavg, TestReportAccountArithmetic/B_behind_B-noavg, TestReportGoldenAndDeterministic, TestReportNotApplicableListAndContribution, TestW3cbMoneyGrouping
+G2 CAUGHT | 구분자 자리 −1 | report.go | 잡은 시험: TestReportAccountArithmetic, TestReportAccountArithmetic/B_ahead_of_B-noavg, TestReportAccountArithmetic/B_behind_B-noavg, TestReportGoldenAndDeterministic, TestReportNotApplicableListAndContribution, TestW3cbMoneyGrouping
+G3 CAUGHT | 맨 앞에도 구분자 | report.go | 잡은 시험: TestReportAccountArithmetic, TestReportAccountArithmetic/B_ahead_of_B-noavg, TestReportAccountArithmetic/B_behind_B-noavg, TestW3cbMoneyGrouping
+G4 CAUGHT | 음수 부호를 정수부로 | report.go | 잡은 시험: TestReportAccountArithmetic, TestReportAccountArithmetic/B_behind_B-noavg, TestW3cbMoneyGrouping
+G5 BUILD-FAIL | 소수부 버림 | report.go | 잡은 시험: ./report.go:300:9: declared and not used: frac
+G6 CAUGHT | 구분자 미적용 | report.go | 잡은 시험: TestReportAccountArithmetic, TestReportAccountArithmetic/B_ahead_of_B-noavg, TestReportAccountArithmetic/B_behind_B-noavg, TestReportGoldenAndDeterministic, TestReportNotApplicableListAndContribution, TestW3cbMoneyGrouping
+E1 CAUGHT | 체결을 한 줄에 이어 붙임 | report.go | 잡은 시험: TestReportGoldenAndDeterministic, TestW3cbEntryLadderAveragingReasons, TestW3cbExitsOneLinePerFill, TestW3cbHalfUnavailableShown, TestW3cbLogicStopRatio, TestW3cbUpsideNonPositiveHeld
+E2 CAUGHT | 체결 건수 안 셈 | report.go | 잡은 시험: TestReportGoldenAndDeterministic, TestW3cbExitsOneLinePerFill
+E3 CAUGHT | 체결 줄 시장 빠짐 | report.go | 잡은 시험: TestReportGoldenAndDeterministic, TestW3cbExitsOneLinePerFill, TestW3cbHalfUnavailableShown
+E4 CAUGHT | 0 건을 「0()」 으로 | report.go | 잡은 시험: TestReportGoldenAndDeterministic, TestW3cbEntryLadderAveragingReasons, TestW3cbHalfUnavailableShown
+E5 CAUGHT | 상태 없는 시장을 0 으로 | report.go | 잡은 시험: TestReportHeadCountsAndNoStateMarket
+V1 CAUGHT | 레인 B 줄이 US 를 0 으로 | report.go | 잡은 시험: TestReportGoldenAndDeterministic, TestW3cbEntryLadderAveragingReasons
+V2 CAUGHT | 60일선(레인 A) 줄도 US 를 해당 없음으로 | report.go | 잡은 시험: TestReportGoldenAndDeterministic, TestW3cbHalfUnavailableShown
+V3 CAUGHT | RatString 아닌 모양(약분 안 됨 · 16진)을 받음 | report.go | 잡은 시험: TestW3cbBadRecordValuesFailReport, TestW3cbBadRecordValuesFailReport/hex_upside, TestW3cbBadRecordValuesFailReport/unreduced_upside
+V4 CAUGHT | 문턱 아래 전환사채 비율을 받음 | report.go | 잡은 시험: TestW3cbBadRecordValuesFailReport, TestW3cbBadRecordValuesFailReport/cb_ratio_below_30%
+V5 CAUGHT | 상승여력 못 냄을 안 셈(없음에 섞임) | report.go | 잡은 시험: TestW3cbUpsideNonPositiveHeld
+V6 CAUGHT | 정밀식이 선 보유도 못 냄으로 셈 | report.go | 잡은 시험: TestW3cbUpsideNonPositiveHeld
+V7 CAUGHT | 못 냄 종목 안 적음 | report.go | 잡은 시험: TestW3cbUpsideNonPositiveHeld
+V8 CAUGHT | 빈 사유 라벨이 「그 밖 」 | report.go | 잡은 시험: TestW3cbEntryLadderAveragingReasons
+V9 CAUGHT | 전환사채 기록을 한 줄에 이어 붙임 | report.go | 잡은 시험: TestW3cbLogicStopRatio
+V10 SURVIVED | 정밀식 HOLD 보유를 못 냄으로 안 셈(상태 절 삭제) | report.go | 잡은 시험: -
+V11 SURVIVED | 약식 모형 보유를 못 냄으로 안 셈(모형 절 삭제) | report.go | 잡은 시험: -
+V12 SURVIVED | 문턱과 같은 전환사채 비율(30%)을 결함으로 | report.go | 잡은 시험: -
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 8a4d482bc7359eac3b7bc35f724303a89a1e808a0a001d89d3bdb630034a9ba9 unchanged
+합계 BUILD-FAIL 2 · CAUGHT 57 · SURVIVED 4
+rc=0
+END 2026-12-08 20:46:23 +0900
+a233-lane-paper-compare
+
+## 2판 — 1판 생존 4 · BUILD-FAIL 2 다시
+SOURCE sha256 3fbf7183d94c9566b6d5cb3ea1894b0fa50a99e46127c93ae5b5f8409e5f3498
+CONTROL (무변이) SURVIVED []
+T9 CAUGHT | 사다리 줄이 모든 held 사건을 셈 | report.go | 잡은 시험: TestW3cbEntryLadderAveragingReasons
+A5 CAUGHT | 모르는 물타기 사유를 조용히 뺌 | report.go | 잡은 시험: TestW3cbEntryLadderAveragingReasons
+G5 CAUGHT | 소수부 버림 | report.go | 잡은 시험: TestReportGoldenAndDeterministic, TestW3cbMoneyGrouping
+V10 CAUGHT | 정밀식 HOLD 보유를 못 냄으로 안 셈(상태 절 삭제) | report.go | 잡은 시험: TestW3cbUpsideNonPositiveHeld
+V11 CAUGHT | 약식 모형 보유를 못 냄으로 안 셈(모형 절 삭제) | report.go | 잡은 시험: TestW3cbUpsideNonPositiveHeld
+V12 CAUGHT | 문턱과 같은 전환사채 비율(30%)을 결함으로 | report.go | 잡은 시험: TestW3cbLogicStopRatio
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 3fbf7183d94c9566b6d5cb3ea1894b0fa50a99e46127c93ae5b5f8409e5f3498 unchanged
+합계 CAUGHT 6
+rc=0

@@ -1,0 +1,63 @@
+{
+  "file": "tools/a233-lane-paper-compare/report.go",
+  "source_sha256": "1b39cdffc01dc4278ec10bf5452d10f6173e76f5c03388c198f632af4f1394f1",
+  "package": "main",
+  "function": "laneBRecorded",
+  "receiver": "reporter",
+  "signature": "reporter.laneBRecorded(params=0, results=1)",
+  "start": {
+    "line": 948,
+    "column": 1
+  },
+  "end": {
+    "line": 955,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "range",
+      "at": {
+        "line": 949,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 950,
+        "column": 3
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 951,
+        "column": 4
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 954,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 949,
+        "column": 20
+      },
+      "text": "r.stages"
+    }
+  ],
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}
