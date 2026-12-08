@@ -10,11 +10,11 @@
 
 ## 2. RED
 
-- [ ] 2.1 결정적 RED(Acceptance 1): 사본(git 밖, 실제 저장소 아님 단언)에서 중복 전달 변형 둘 → 고치기 전 시험은 통과, 새 단언은 수 문구로 실패. 하네스는 `analysis/harness/` 에 커밋(a229 `copy_harness.py` 방식), 결과 `analysis/red.out.txt`.
+- [x] 2.1 결정적 RED(Acceptance 1): 사본(git 밖, 실제 저장소 아님 단언)에서 중복 전달 변형 둘 → 고치기 전 시험은 통과, 새 단언은 수 문구로 실패. 하네스는 `analysis/harness/` 에 커밋(a229 `copy_harness.py` 방식), 결과 `analysis/red.out.txt`. — `analysis/harness/copy_harness.py`(원본은 `__file__` → `git rev-parse --show-toplevel` 로 유도, 사본 `/tmp/claude-1000/a237-red/<이름>`, 뿌리 · 대상이 git 밖임을 「not a git repository」 문구로만 통과시키는 fail-closed 단언, 지우는 것 없음). `red.out.txt`(r2, 새 시험 sha `1df5d29c…`): [none] 옛 10/10 · 새 10/10 PASS(rc 0), [dup-frame] 옛 10/10 PASS · 새 10/10 `events = 5, want exactly 4 — a frame was delivered or counted more than once (or lost)`(rc 1), [observe-double] 같음(rc 1), 「timed out」 0. r1 은 기대값을 `len(a237Frames)` 로 써서 dup-frame 에서 수 단언이 안 걸렸음(review.md) — 리터럴 4 로 고침.
 
 ## 3. GREEN
 
-- [ ] 3.1 새 단언(관측 프레임 정확히 4 · refresh 정확히 3). 새 시험 함수 · 새 파일 우선 — 기존 함수를 고치면 FLM 번들(`scaffold_analysis.py`)과 이유. 한글 주석(왜 정확히 4 인지 — 서버가 넷을 보내고 막힘).
+- [x] 3.1 새 단언(관측 프레임 정확히 4 · refresh 정확히 3). 새 시험 함수 · 새 파일 우선 — 기존 함수를 고치면 FLM 번들(`scaffold_analysis.py`)과 이유. 한글 주석(왜 정확히 4 인지 — 서버가 넷을 보내고 막힘). — 새 파일 `internal/filldetect/a237_live_sse_exact_count_test.go` 의 새 함수 `TestListenObservesExactlyTheFramesOfALiveSSEStream`(기존 함수 본문 0 줄 변경 → FLM 번들 불요). 서버가 넷을 보낸 뒤 스트림을 닫고, `push.WithLogger` 가 스트림 끝(재연결 전 logf, `internal/push/listen.go` 123-131)에서 Stats 를 떠 두고 청취 ctx 를 취소해 재연결을 막음(134-136) — 중복 프레임이 단언 뒤에 도착하는 타이밍이 없음. gofmt · vet 깨끗.
 - [ ] 3.2 Acceptance 2 · 3 실행 원문 `analysis/verify.out.txt`(`-count=200` · `-race -count=50` · 패키지 무태그 · `tossos_testseams` · `check_analysis.py` · 생산 Go diff 0).
 
 ## 4. 리뷰 · 종결
