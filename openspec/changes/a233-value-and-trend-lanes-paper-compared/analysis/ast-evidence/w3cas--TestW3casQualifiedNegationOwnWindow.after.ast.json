@@ -1,0 +1,46 @@
+{
+  "file": "tools/a233-lane-paper-compare/w3ca_survivors_test.go",
+  "source_sha256": "854a41a9d5dcc753f39dff9c7e936168bd89824c59f4027d7d9a1be87c98a333",
+  "package": "main",
+  "function": "TestW3casQualifiedNegationOwnWindow",
+  "signature": "TestW3casQualifiedNegationOwnWindow(params=1, results=0)",
+  "start": {
+    "line": 168,
+    "column": 1
+  },
+  "end": {
+    "line": 172,
+    "column": 2
+  },
+  "branches": null,
+  "returns": null,
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 169,
+        "column": 2
+      },
+      "text": "w3ca4Fire"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 170,
+        "column": 2
+      },
+      "text": "w3ca4Fire"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 171,
+        "column": 2
+      },
+      "text": "w3ca4Fire"
+    }
+  ],
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}

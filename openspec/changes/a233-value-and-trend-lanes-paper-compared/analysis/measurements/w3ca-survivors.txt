@@ -1,0 +1,74 @@
+# W3c-A 생존 변이 보강(시험 전용 — 생산 코드 0줄 · 기존 시험 함수 본문 0줄) — 2026-12-09
+# 시작 HEAD 5822f53a46f18843e081bf2370de84252cfaf140 · 대상 Manager 독립 변이 50 중 SURVIVED 8(a7 · a8 · c3 · c5 · c6 · e7 · e8 · e19)
+# 시험 파일: tools/a233-lane-paper-compare/w3ca_survivors_test.go(새 파일, 새 시험 함수 6)
+# 하네스: analysis/harness/w3ca_survivors_mutation/{mutate.py, w3ca-survivors-mutations.log, e8_diff.py, e8-diff.log}
+# 실호출 0 · 네트워크 명령 0 · 전체 게이트 · go test ./... 안 돌림(패키지 시험만).
+
+## 1. 기준선 · 결과(패키지 시험 go test -count=1 -v ./tools/a233-lane-paper-compare/, 최상위 「--- PASS」 수)
+- 전(5822f53a4 작업 트리): PASS 542 · FAIL 0 · ok 33.3s
+- 후(새 파일 더함): PASS 548 · FAIL 0 · ok 33.2s(+6 = 새 시험 함수 6)
+- gofmt -l 출력 없음 · go vet ./tools/a233-lane-paper-compare/ 깨끗
+
+## 2. 변이 판(harness/w3ca_survivors_mutation/mutate.py — W2c 공용 틀, 메모리 상한 6G, 사본 tools/a233-w3cas-mut-<pid>/)
+- 앵커 dry: 8 변이 모두 정확히 1곳(bad 0)
+- 무변이 대조군 처음 GREEN · 끝 GREEN, 원본 패키지 sha256 13c84efa…dcbb 전후 같음
+| id | 결과 | 잡은 시험 |
+|---|---|---|
+| a7 | CAUGHT | TestW3casCBListSameSymbolTwoWindows |
+| a8 | CAUGHT | TestW3casCBListOtherSchemaKeepsCache |
+| c3 | CAUGHT | TestW3casCBListTotalsMovedLaterWindow |
+| c5 | CAUGHT | TestW3casCBListTotalsMovedLaterWindow |
+| c6 | CAUGHT | TestW3casAuditStageDayNamed |
+| e7 | CAUGHT | TestW3casQualifiedNegationOwnWindow |
+| e19 | CAUGHT | TestW3casQualifiedTermDenial17 |
+| e8 | SURVIVED | - (동등 변이 — 3절) |
+- 합계 CAUGHT 7 · SURVIVED 1 · KILLED 0 · BUILD-FAIL 0 · NOT_APPLIED 0. 일곱 모두 새 시험 하나씩만이 잡음(기존 시험은 여전히 못 잼 — Manager 측정과 같음).
+
+## 3. e8(opendart_audit.go:291 「return a.neg >= d && a.dbl < d」 → 「… && a.dbl < 0」) — 동등 변이, 깨지 못함
+### 코드 논증(5822f53a4, 줄 번호는 opendart_audit.go)
+1. 판정 · 걸린 낱말 · 원문 문장은 모두 dartAuditHit 가 돌려준 자리 하나에서 나옴: 판정 496(「>= 0」), 문장 420(dartAuditSentence 의 i). 다른 쓰임 없음.
+   dartAuditHit(354)는 호출마다 새 캐시(356 「var after dartAuditAfterWindow」)를 만들고, 「한정」 만 dartAuditNegated 로 보내며(361) 부정이 아닌 첫 자리에서 바로 돌려줌(362).
+2. dartAuditNegated(375)는 뒤 창을 마지막 식 하나로만 물음 — 396 「dartAuditAny(앞 창, 면제) || after.negated(…)」. after.negated 를 불렀다면 그 값이 곧 dartAuditNegated 의 값.
+   그 밖에 negated 를 부르는 곳 없음(생산 코드 rg 「dartAuditAfterWindow\|.negated(」: 타입 260 · 메서드 267 · 선언 356 · 호출 396 뿐, 나머지는 주석).
+3. 캐시는 negated 안에서만 만들어지고(268 「if a.pos == nil || j > a.end」), 만들 때 기준을 지금 묻는 「한정」 으로 둠(273 「a.base = i」).
+   즉 「기준 「한정」」 은 언제나 그 캐시를 처음 만든 질의임.
+4. 기준 「한정」 의 d 는 0: 284 「a.pos[k-i] = out.Len()」 이 k = i 에서 0 — 그 자리가 선삭제(277~282)로 지워지려면 dartAuditEmphasisAt(rs[i:end]) > 0 이어야 하는데
+   선삭제 어간은 모두 「강」 으로 시작(138 「강조사항없 · 강조사항아님 · 강조사항아니」)하고 rs[i] 는 「한」. 290 「d := a.pos[i-a.base]」 = a.pos[0] = 0.
+   → 기준 「한정」 에서 원본 「a.dbl < d」 = 「a.dbl < 0」 = 변이 식. 기준 질의는 글자 그대로 같은 식임.
+5. 기준 뒤 「한정」(같은 캐시를 다시 쓰는 질의, 268 거짓)은 기준 질의가 「부정」(참)을 돌려줬을 때만 생김 — 거짓이면 1 의 362 에서 dartAuditHit 가 끝남.
+   기준 질의가 참이려면(4 에 의해) a.dbl < 0, 즉 a.dbl = -1(288 dartAuditLastAny 의 「없음」). 그러면 뒤 질의에서 원본 「-1 < d」(d ≥ 0 — 뒤 「한정」 의 「한」 도 4 와 같은 까닭으로 지워지지 않음)
+   와 변이 「-1 < 0」 이 둘 다 참. → 같은 캐시를 쓰는 모든 질의에서 두 식의 값이 같음.
+6. 브리프가 물은 「기준 「한정」 은 부정인데 dbl 이 기준 앞」: 불가능 — dbl 은 288 에서 기준부터 절 끝까지 만든 글자열(out) 안의 바이트 자리라 0 이상이거나 -1 뿐(기준 앞 자리를 나타낼 수 없음).
+   기준이 부정이면 dbl = -1(5), dbl ≥ 0 이면 기준은 부정이 아니라 기준 자리에서 발동(원본 · 변이 같은 자리).
+### 실측 짝(harness/w3ca_survivors_mutation/e8_diff.py → e8-diff.log)
+- 모집단: 조각 15개(한정 · 않 · 을수없 · 으면안 · 아니 · 없 · 강조사항 · 의견 · (별도) · 면제 · . · ) · 」 · 줄바꿈 · 가)로 만든 길이 0~5 의 모든 조각열 813,616개
+  (이중 부정 두 꼴은 「않」+「을수없」 · 「않」+「으면안」 으로 이어짐, 선삭제는 「강조사항」+「없」).
+- 원본 · e8 · e7 사본에서 dartAuditHit(rs, nl, "한정") 자리를 다 구해 비교: 원본 발동 154,736 · e8 다른 자리 0 · 양성 대조군 e7 다른 자리 3,472(예 「한정한정않한정」 원본 5 · e7 -1).
+- 원본 패키지 sha256 전후 같음. 모집단 밖(조각 15개 밖 · 길이 6 이상)은 3절 논증만이 덮음.
+### 결론
+판정 · 걸린 낱말 · 원문 문장 어느 하나도 달라지는 입력이 없음 — 시험으로 고정할 행동 차이가 없어 시험을 쓰지 않음.
+e8 는 동등 변이로 남김(앞으로 291 줄이나 캐시 기준 규칙(268 · 273)을 바꾸면 이 논증은 다시 봐야 함 — 예: 캐시를 「한정」 질의 밖에서 미리 만들게 바꾸면 d = 0 전제가 깨짐).
+
+## 4. 기대값을 정한 방법과 사람 결정 대조
+- a7: 종목 하나 · 두 창(20261020 · 20260301) → 둘 다, 최근 창 먼저 — dartCBCollectWindows 주석 「합치는 순서는 최근 창부터」 · D10 84 「한 창 실패 = 전체 실패」 와 어긋남 없음.
+- a8: 쪽 번호 어긋난 2쪽(page_no 3)은 「list: paging fields」 schema 실패(dartCBListTotalsMoved 거짓 — 시험이 전제로 단언). 다시 돌리면 1쪽 0 · 2쪽 1 호출.
+- c3 · c5: 둘째 창(20260515~20260815)에서 「총계 바뀜」 → 다시 돌리면 둘째 창 2 호출 · 첫 창 0 호출 · 성공(D10 84 캐시 고착 풀기 원문 「그 창의 오늘 쪽 캐시」).
+- c6: 감사의견 같은 날 재개 0 · 다른 단계 날짜(2026-11-13) 1 — dartAudit 주석 「단계 날짜 이름(사업보고서 문서 — 배당 · 주식 총수와 같음, D10 72)」.
+- e7: 「감사범위는 한정되지 않으나 의견은 한정임」 발동, 「… 의견은 한정되지 않음」 미발동, 「감사범위는 한정이 아니고 의견도 한정」 발동 — D10 88 규칙 4(뒤 창은 「한」 부터 절 끝).
+- e19: 「한정감사의견(연결)(별도)이 해당없음」(17자) 확인 불가 · 뒤에 「. 기타」 를 붙여도 같음, 18자 꼴 「한정감사의견(연결)(별도)(연결)없음」 발동 — D10 89 예외 「해당없음」 · dartAuditDeniedBy 주석 「17자 안」.
+- 사람 결정과 어긋나 보인 것: 18자 대조 줄은 **지금 창 길이의 끝을 고정**함(「한정의견」 꼴인데 「없음」 이 있어도 발동). D10 89 는 「글자 그대로만」 을 말하고 창 길이는 정하지 않음 —
+  w3ca4_test.go 머리말의 「「현재 동작(발동)을 단언」은 금지」 와 결이 다를 수 있어 보고함(브리프가 대조로 같이 고정하라고 해서 넣음; 사람이 창을 넓히면 이 한 줄만 바꾸면 됨). 표지가 셋 겹치는 꼴은 실표본에 없음(합성).
+
+## 5. 자기 리뷰(경량 — 비례 원칙: 시험 전용 · 오프라인 비교 도구, 생산 매매 경로 아님)
+- 변이 원장 · 다중 적대 리뷰: not-applicable — 생산 diff 0, 시험 함수 6 과 하네스만 더함(docs/WORKFLOW.md 「비례 원칙」). 변이 판(7/7 CAUGHT, 대조군 앞뒤 GREEN)과 e8 차등(양성 대조군 포함)으로 갈음.
+- Function Logic Map: not-applicable — 바뀐 기존 Go 함수 0(gate ⑤ required 0). 새 시험 함수 AST 는 ast-evidence/w3cas--*.after.ast.json, BTM 은 w3cas--branch-test-map.txt.
+- check_analysis.py: 돌리지 않음 — W3c-A4 도 돌린 기록이 없음(브리프 「A4 가 돌렸다면」 조건 불충족, measurements · 커밋에 흔적 0).
+- 확인한 것: 새 시험은 모두 무변이 통과 · 각자 맡은 변이에서 실패(로그의 「잡은 시험」 이 그 이름 하나). 전제 단언(첫 실행 실패 종류 · 첫 창 1회 읽힘 · 못 읽은 쪽 캐시 안 됨)을 따로 둬서
+  시험이 다른 까닭으로 초록이 되지 않게 함. 시간 · 메모리: 새 시험 합 0.03s.
+- 기존 도우미(w3caCBWorld · w3caListPage · discMem · testDiscSession · laneBResp · laneBDocs · w3ca4Fire · dartCBWindowOf)만 불러 씀 — 새 도우미 0.
+
+## 6. 남은 위험
+- e8 동등성은 3절 논증 + 길이 5 이하 조각열 전수에 기댐 — 캐시 구조(268 · 273 · 284)를 바꾸는 편집은 이 변이를 다시 살아 있는 변이로 만들 수 있음(그때는 차등 하네스를 다시 돌릴 것).
+- e19 의 18자 대조 줄은 창 길이 결정이 아니라 현재 동작 고정(4절) — 사람 결정 필요 여부 Manager 판단.
+- a8 시험은 「쪽 필드」 schema 실패 한 종류만 씀 — 다른 schema 실패(JSON 모양 · 행 모양)도 같은 함수 한 줄(dartCBListTotalsMoved)을 지나므로 따로 재지 않음.
+- c6 시험의 둘째 단계 날짜는 앞선 날(2026-11-13)만 씀 — 앞으로 도는 다음 날은 같은 fetch 이름 규칙이라 따로 재지 않음.
