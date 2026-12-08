@@ -51,6 +51,9 @@ MUTANTS = [
     # 여분 호출을 계수 앞 · 실패 계수에만 반영(Refreshes 는 그대로) — 오류를 내는 여분 호출
     ("g8-extra-call-result-discarded-before-call", CALL,
      "\t\tif e := h.Refresh(ctx, topic); e != nil {\n\t\t\treturn\n\t\t}\n" + CALL, 50),
+    # 외부 리뷰 X2: 작업자가 호출 뒤 · 계수 앞에 자기 큐에 다시 넣음 — 시험의 cancel 이 남은 큐를 버릴 수 있음
+    ("g9-worker-requeues-own-topic", CALL,
+     CALL + "\t\tselect {\n\t\tcase h.queues[topic] <- struct{}{}:\n\t\tdefault:\n\t\t}\n", 200),
 ]
 
 
