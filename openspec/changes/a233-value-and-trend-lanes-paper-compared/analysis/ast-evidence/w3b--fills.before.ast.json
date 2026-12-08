@@ -1,0 +1,183 @@
+{
+  "file": "tools/a233-lane-paper-compare/supply_official.go",
+  "source_sha256": "48faf854c2bd174bbc7dae31df526301f82ea31c2d2d64df7f0a36a7804fc4cd",
+  "package": "main",
+  "function": "fills",
+  "receiver": "officialSupplier",
+  "signature": "officialSupplier.fills(params=3, results=1)",
+  "start": {
+    "line": 299,
+    "column": 1
+  },
+  "end": {
+    "line": 323,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 301,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 306,
+        "column": 2
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "if",
+      "at": {
+        "line": 308,
+        "column": 3
+      }
+    },
+    {
+      "id": "B4",
+      "kind": "range",
+      "at": {
+        "line": 311,
+        "column": 3
+      }
+    },
+    {
+      "id": "B5",
+      "kind": "if",
+      "at": {
+        "line": 313,
+        "column": 4
+      }
+    },
+    {
+      "id": "B6",
+      "kind": "if",
+      "at": {
+        "line": 316,
+        "column": 4
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 302,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 309,
+        "column": 4
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 314,
+        "column": 5
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 322,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 300,
+        "column": 14
+      },
+      "text": "s.calendar"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 308,
+        "column": 21
+      },
+      "text": "s.minute"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 312,
+        "column": 17
+      },
+      "text": "s.minute"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 322,
+        "column": 9
+      },
+      "text": "s.daily"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 300,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 304,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 307,
+        "column": 3
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 308,
+        "column": 6
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 312,
+        "column": 4
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 317,
+        "column": 5
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 321,
+        "column": 2
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

@@ -1,0 +1,46 @@
+{
+  "file": "assemble_lanea.go",
+  "source_sha256": "b564166886b7fe7d8c2629c48927b3768feafc9c762cb2eb945261dc8f8d6775",
+  "package": "main",
+  "function": "krFiledBy",
+  "signature": "krFiledBy(params=2, results=1)",
+  "start": {
+    "line": 318,
+    "column": 1
+  },
+  "end": {
+    "line": 320,
+    "column": 2
+  },
+  "branches": null,
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 319,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 319,
+        "column": 9
+      },
+      "text": "len"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 319,
+        "column": 65
+      },
+      "text": "strings.ReplaceAll"
+    }
+  ],
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}

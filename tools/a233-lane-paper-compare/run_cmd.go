@@ -35,7 +35,7 @@ var runDeps = struct {
 	discOpen func(m Market, cacheDir string, maxCalls int, now func() time.Time) (*discSession, error)
 }{
 	now:      time.Now,
-	disc:     laneADisc{}, // 레인 A 조립(W2a · W2b) — Lanes 가 (true, false) 라 US 는 돌고 KR 은 레인 B(W3) 전까지 거부됨
+	disc:     laneABDisc{}, // 레인 A · B 조립(W2a · W2b · W3b) — Lanes 가 W3c 끝까지 (true, false) 라 US 는 돌고 KR 은 거부됨(레인 B 조립은 시험으로만 돎)
 	discOpen: openDiscSessionD2,
 	open: func(configDir string, rec *sourceRecorder) (officialReader, error) {
 		c, err := openRecordedOfficial(configDir, rec, http.DefaultTransport.(*http.Transport).Clone())

@@ -1,0 +1,102 @@
+{
+  "file": "tools/a233-lane-paper-compare/supply_official.go",
+  "source_sha256": "0f32c5779c0a6f29086f849709e0bde4cf1a5f9f908650a9d64d9da950e8c841",
+  "package": "main",
+  "function": "daily",
+  "receiver": "officialSupplier",
+  "signature": "officialSupplier.daily(params=5, results=1)",
+  "start": {
+    "line": 232,
+    "column": 1
+  },
+  "end": {
+    "line": 243,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "range",
+      "at": {
+        "line": 233,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 235,
+        "column": 3
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "if",
+      "at": {
+        "line": 238,
+        "column": 3
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 236,
+        "column": 4
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 242,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 234,
+        "column": 15
+      },
+      "text": "s.a.Daily"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 234,
+        "column": 61
+      },
+      "text": "string"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 239,
+        "column": 15
+      },
+      "text": "officialDailyBars"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 234,
+        "column": 3
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 239,
+        "column": 4
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

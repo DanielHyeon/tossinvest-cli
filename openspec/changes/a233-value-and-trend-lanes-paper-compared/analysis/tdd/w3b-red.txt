@@ -1,0 +1,97 @@
+# W3b RED 기록 — 측정 2026-12-08T03:49:50Z, 기준 커밋 ba8f45b8a(worktree 미커밋 상태), go1.26.5
+# 순서 고지: 구현 일부(assemble_laneb.go · supply_official.go · logicstop.go)를 시험보다 먼저 썼음(브리프의 RED 먼저 순서를 지키지 못함). 그래서 RED 는 두 방식으로 잼:
+#  (1) 기준 커밋 ba8f45b8a 패키지 사본 + 바뀐 기대(run_cmd_test.go 만) — 「후보군 밖 레인 B 보유 종목(B-noavg 000040)은 CandidatesB 에 없음」 현재 동작 실측
+#  (2) 현재 패키지 사본에서 구현만 스텁(assembleLaneB 즉시 반환 · LogicStopDecide 빈 결과 · KR 일봉 250/2 · heldB 붙이기 없음), 새 시험을 하나씩 돌림
+#  생존 변이 닫기 시험(w3b_survivors_test.go)의 RED 는 하네스의 변이 CAUGHT 로 보임(시험은 기존 코드에서 통과 — 닫는 대상은 변이).
+## (1) tools/a233-w3b-red-base — TestSupplierFetchesHeldAndPendingSymbols
+--- FAIL: TestSupplierFetchesHeldAndPendingSymbols (0.06s)
+    run_cmd_test.go:589: 레인 B 후보 [{Symbol:000030 Sector:<nil> MarketCap:0x395fdbe59700 Upside:<nil> FilterPass:<nil> LogicStop:<nil> DisclosureGap:} {Symbol:000010 Sector:<nil> MarketCap:0x395fdbe59720 Upside:<nil> FilterPass:<nil> LogicStop:<nil> DisclosureGap:}]
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-w3b-red-base	0.066s
+FAIL
+## (2) tools/a233-w3b-red-stub — 새 시험 하나씩
+RED TestLogicStopDecideBranches
+--- FAIL: TestLogicStopDecideBranches (0.00s)
+    logicstop_test.go:124: ① turn: latest −5, prior four sum +4: <undecided>, want "operating_loss_turn" 20270000000003 
+    logicstop_test.go:124: ① continuing loss: prior sum 0: <undecided>, want ""  
+    logicstop_test.go:124: ① continuing loss: prior sum negative: <undecided>, want ""  
+    logicstop_test.go:124: ① latest zero is not a loss: <undecided>, want ""  
+    logicstop_test.go:124: ① latest positive, old reports absent: <undecided>, want ""  
+RED TestLogicStopDecideEvidence
+--- FAIL: TestLogicStopDecideEvidence (0.00s)
+    logicstop_test.go:148: cb records []
+    logicstop_test.go:152: duplicate report accepted
+    logicstop_test.go:155: quarter 5 accepted
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-w3b-red-stub	0.004s
+RED TestLogicStopDecideEveryLatestQuarter
+--- FAIL: TestLogicStopDecideEveryLatestQuarter (0.00s)
+    logicstop_test.go:175: 2026 Q1: <undecided> <nil>, want operating_loss_turn
+    logicstop_test.go:175: 2026 Q2: <undecided> <nil>, want operating_loss_turn
+    logicstop_test.go:175: 2025 Q4: <undecided> <nil>, want operating_loss_turn
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-w3b-red-stub	0.004s
+RED TestAssembleLaneBKR
+--- FAIL: TestAssembleLaneBKR (0.01s)
+    assemble_laneb_test.go:180: KB calls 0, want 4 (peer company + latest search only): []
+    assemble_laneb_test.go:189: held 000100 (price-failed) candidate documents 0 calls, want 2 (D10 75)
+    assemble_laneb_test.go:191: no lane B record for 000100 in []
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-w3b-red-stub	0.012s
+RED TestAssembleLaneBScreenedNewCandidateZeroCalls
+--- FAIL: TestAssembleLaneBScreenedNewCandidateZeroCalls (0.01s)
+    assemble_laneb_test.go:258: held price-failed stock got no calls
+    assemble_laneb_test.go:260: no lane B record for 000100 in []
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-w3b-red-stub	0.013s
+PASS-UNDER-STUB TestLaneBHeldIsLaneBPositionsOnly
+RED TestSupplierLaneBHeldAndKRDaily
+--- FAIL: TestSupplierLaneBHeldAndKRDaily (0.07s)
+    assemble_laneb_test.go:321: lane B candidates [000030 000010], want held-B 000040 appended last and account-A 000020 absent
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-w3b-red-stub	0.070s
+RED TestAssembleLaneBPeerQueryFailed
+--- FAIL: TestAssembleLaneBPeerQueryFailed (0.03s)
+    assemble_laneb_test.go:394: no fin results recorded
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-w3b-red-stub	0.031s
+RED TestAssembleLaneBBackfillZeroCalls
+--- FAIL: TestAssembleLaneBBackfillZeroCalls (0.01s)
+    assemble_laneb_test.go:429: no lane B record for 005930 in []
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-w3b-red-stub	0.013s
+RED TestAssembleLaneBLimitDefersCandidatesNotHeld
+--- FAIL: TestAssembleLaneBLimitDefersCandidatesNotHeld (0.01s)
+panic: runtime error: invalid memory address or nil pointer dereference [recovered, repanicked]
+[signal SIGSEGV: segmentation violation code=0x1 addr=0x18 pc=0xa5cb79]
+
+panic({0xcd7900?, 0x14cefb0?})
+github.com/JungHoonGhae/tossinvest-cli/tools/a233-w3b-red-stub.TestAssembleLaneBLimitDefersCandidatesNotHeld(0x3ca601700b48)
+RED TestAssembleLaneBFormatErrorIsolated
+--- FAIL: TestAssembleLaneBFormatErrorIsolated (0.01s)
+    assemble_laneb_test.go:471: no lane B record for 005930 in []
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-w3b-red-stub	0.014s
+RED TestAssembleLaneBLogicStopFromDocuments
+--- FAIL: TestAssembleLaneBLogicStopFromDocuments (0.01s)
+    assemble_laneb_test.go:527: no lane B record for 005930 in []
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-w3b-red-stub	0.009s
+RED TestLaneBNeedsWithinScoreNeeds
+--- FAIL: TestLaneBNeedsWithinScoreNeeds (0.00s)
+    assemble_laneb_test.go:619: q1: logic stop probe <undecided> <nil> missing [] — the prior four quarters were not read
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-w3b-red-stub	0.004s
+PASS-UNDER-STUB TestLaneBHeldIsLaneBPositionsOnly
+
+== 둘째 RED — 자기 리뷰(gstack review) 수리 두 곳 ==
+수리: (1) logicstop.go ② — 문턱을 넘는 건에 접수번호가 없으면 판정 불가 + logic_stop_filing_absent(① 과 같은 규칙), (2) assemble_laneb.go — 논리 손절 판정 불가면 LogicStopResult.Missing(빠진 보고서 이름표 등)을 기록에 남김.
+방법: 수리 전 사본(tools/a233-w3b-review-copy/, 끝나고 지움)에 새 시험 w3b_review_test.go 를 넣고 수리 전 두 파일로 돌림. 새 시험 6개 중 수리 대상 2개가 RED, 나머지 4개(LookAhead · Limits · CBIntoFinFilter · LaneABDiscAssemblesBothLanes)는 기존 동작을 고정하는 시험이라 수리 전에도 PASS(리뷰가 짚은 미고정 갈래 — 둘째 판 변이 R03~R10 이 잡는지로 확인).
+== W3b 리뷰 수리 RED (사본 tools/a233-w3b-review-copy: 수리 전 logicstop.go · assemble_laneb.go + 새 시험 w3b_review_test.go) 2026-12-08T13:06:05+09:00
+=== RUN   TestLogicStopDecideCBEvidence
+    w3b_review_test.go:20: CB over the threshold without a filing id: ""   <nil> missing [], want undecided
+--- FAIL: TestLogicStopDecideCBEvidence (0.00s)
+=== RUN   TestAssembleLaneBLookAhead
+--- PASS: TestAssembleLaneBLookAhead (0.02s)
+=== RUN   TestAssembleLaneBLimits
+--- PASS: TestAssembleLaneBLimits (0.08s)
+=== RUN   TestAssembleLaneBCBIntoFinFilter
+--- PASS: TestAssembleLaneBCBIntoFinFilter (0.04s)
+=== RUN   TestLaneABDiscAssemblesBothLanes
+--- PASS: TestLaneABDiscAssemblesBothLanes (0.02s)
+=== RUN   TestLaneBJudgeRecordsLogicStopCause
+    w3b_review_test.go:147: undecided logic stop record [peer_set_unconfirmed observed_price_absent logic_stop_undecided], want logic_stop_undecided with the missing report label
+--- FAIL: TestLaneBJudgeRecordsLogicStopCause (0.00s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-w3b-review-copy	0.176s
+FAIL

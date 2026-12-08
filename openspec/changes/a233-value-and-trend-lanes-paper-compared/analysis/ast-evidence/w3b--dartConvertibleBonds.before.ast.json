@@ -1,0 +1,277 @@
+{
+  "file": "tools/a233-lane-paper-compare/opendart.go",
+  "source_sha256": "9f68075eb1976733a6581d2596cd8c8ad1c908d94729c581b3156afe1caf97d7",
+  "package": "main",
+  "function": "dartConvertibleBonds",
+  "receiver": "discClient",
+  "signature": "discClient.dartConvertibleBonds(params=3, results=2)",
+  "start": {
+    "line": 676,
+    "column": 1
+  },
+  "end": {
+    "line": 705,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "range",
+      "at": {
+        "line": 678,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 679,
+        "column": 3
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "for",
+      "at": {
+        "line": 685,
+        "column": 2
+      }
+    },
+    {
+      "id": "B4",
+      "kind": "if",
+      "at": {
+        "line": 688,
+        "column": 3
+      }
+    },
+    {
+      "id": "B5",
+      "kind": "if",
+      "at": {
+        "line": 692,
+        "column": 3
+      }
+    },
+    {
+      "id": "B6",
+      "kind": "if",
+      "at": {
+        "line": 695,
+        "column": 3
+      }
+    },
+    {
+      "id": "B7",
+      "kind": "else",
+      "at": {
+        "line": 697,
+        "column": 10
+      }
+    },
+    {
+      "id": "B8",
+      "kind": "if",
+      "at": {
+        "line": 697,
+        "column": 10
+      }
+    },
+    {
+      "id": "B9",
+      "kind": "if",
+      "at": {
+        "line": 701,
+        "column": 3
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 680,
+        "column": 4
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 689,
+        "column": 4
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 693,
+        "column": 4
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 698,
+        "column": 4
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 702,
+        "column": 4
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 679,
+        "column": 16
+      },
+      "text": "time.Parse"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 679,
+        "column": 58
+      },
+      "text": "dartDateShape.MatchString"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 680,
+        "column": 25
+      },
+      "text": "errors.New"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 683,
+        "column": 9
+      },
+      "text": "newDartCBList"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 686,
+        "column": 85
+      },
+      "text": "strconv.Itoa"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 686,
+        "column": 121
+      },
+      "text": "strconv.Itoa"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 687,
+        "column": 16
+      },
+      "text": "c.dartJSONBody"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 691,
+        "column": 13
+      },
+      "text": "parseDartListPage"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 693,
+        "column": 25
+      },
+      "text": "discSchema"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 698,
+        "column": 25
+      },
+      "text": "discFail"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 700,
+        "column": 3
+      },
+      "text": "addConvertibleBonds"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 679,
+        "column": 6
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 683,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 685,
+        "column": 6
+      }
+    },
+    {
+      "kind": "++",
+      "at": {
+        "line": 685,
+        "column": 19
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 686,
+        "column": 3
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 687,
+        "column": 3
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 691,
+        "column": 3
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 696,
+        "column": 4
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

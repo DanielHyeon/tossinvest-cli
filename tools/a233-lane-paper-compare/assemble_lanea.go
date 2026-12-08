@@ -30,10 +30,10 @@ const disclosureGapBackfill = "backfill_no_original"
 // disclosureGapDeferred 는 앞으로 도는 단계가 공시 한도(상한 인자 · 429)에 닿아 그 종목 문서를 다 받지 못한 표지 · 신호 사유임(D10 72 — 리포트 「갱신 못 함」).
 const disclosureGapDeferred = "refresh_deferred"
 
-// disclosureGapReasons 는 CandidateA.DisclosureGap 의 허용 목록임(W2b 하나 + W2c 둘). 밖의 값은 단계 입력 검사가 거절함.
+// disclosureGapReasons 는 CandidateA · CandidateB 의 DisclosureGap 허용 목록임(W2b 하나 + W2c 둘 — 레인 B 도 같은 목록, state.go 단계 입력 검사). 밖의 값은 단계 입력 검사가 거절함.
 var disclosureGapReasons = []string{disclosureGapResponseFormat, disclosureGapBackfill, disclosureGapDeferred}
 
-// laneADisc 는 레인 A 공시 조립기임. Lanes 는 (true, false) — 레인 A 는 KR · US 다 끼움(W2b), KR 은 레인 B(W3)가 끼워지기 전까지 run 이 거부함.
+// laneADisc 는 레인 A 공시 조립기임(레인 A 만 — 레인 B 까지 채우는 조립기는 assemble_laneb.go laneABDisc). Lanes 는 (true, false).
 type laneADisc struct{}
 
 func (laneADisc) Lanes() (bool, bool) { return true, false }
@@ -316,7 +316,7 @@ type krPeriodic struct {
 
 // krFiledBy 는 접수번호 앞 8자리(접수일)가 단계 날짜 이하인지임(당일 포함 — D10 46 「접수일 ≤ 판정일」).
 func krFiledBy(r DiscReport, day string) bool {
-	return len(r.Report.FilingID) >= 8 && r.Report.FilingID[:8] <= strings.ReplaceAll(day, "-", "")
+	return krFiledOnOrBefore(r.Report.FilingID, day)
 }
 
 // krReport 는 (연도, 보고서 코드) 하나를 읽음. 결과: 있음 · 없음(013 또는 단계 날짜 뒤 접수) · 결정적 실패 사유 · 일시 실패 오류.
@@ -342,33 +342,12 @@ var krLatestOrder = []struct {
 	q    int
 }{{ValKindFY, 4}, {ValKindQ3, 3}, {ValKindH1, 2}, {ValKindQ1, 1}}
 
-// loadKRPeriodic 은 최신 정기보고서를 찾고(단계 날짜의 연도 → 전년, 각 사업 → 3분기 → 반기 → 1분기, 접수일 ≤ 단계 날짜인 첫 보고서),
-// 채점 읽기 함수가 요구하는 보고서만 더 받음. why 가 비어 있지 않으면 그 종목은 결측(최신을 못 정함).
+// loadKRPeriodic 은 최신 정기보고서를 찾고(krLatest), 채점 읽기 함수가 요구하는 보고서만 더 받음. why 가 비어 있지 않으면 그 종목은 결측(최신을 못 정함).
+// 레인 B(필터 · 적정가)가 읽는 보고서는 채점이 읽는 보고서 안에 듦(시험 TestLaneBNeedsWithinScoreNeeds) — 같은 묶음을 씀.
 func loadKRPeriodic(ctx context.Context, ds *discSession, corp, day string) (krPeriodic, []string, error) {
-	p := krPeriodic{corp: corp, reports: map[string]DiscReport{}}
-	y0, err := strconv.Atoi(day[:4])
-	if err != nil {
-		return p, nil, fmt.Errorf("a233: stage day %q", day) // 방어용, 도달 경로 없음 — run 인자 검사가 날짜 모양을 봄
-	}
-search:
-	for _, y := range []int{y0, y0 - 1} {
-		for _, k := range krLatestOrder {
-			found, why, err := p.krReport(ctx, ds, y, krReprtOf[k.kind], day)
-			if err != nil {
-				return p, nil, err
-			}
-			if why != "" {
-				// 더 최근 보고서가 해석 불가면 더 오래된 것을 최신으로 고르지 않음(조용히 낡은 값으로 채점하지 않게).
-				return p, []string{why}, nil
-			}
-			if found {
-				p.latestY, p.latestQ = y, k.q
-				break search
-			}
-		}
-	}
-	if p.latestQ == 0 {
-		return p, []string{"no_periodic_report"}, nil
+	p, why, err := krLatest(ctx, ds, corp, day)
+	if err != nil || why != nil {
+		return p, why, err
 	}
 	var missing []string
 	for _, need := range scoreNeededReports(p.latestY, p.latestQ) {
@@ -383,6 +362,38 @@ search:
 		}
 	}
 	return p, missing, nil
+}
+
+// krLatest 는 최신 정기보고서 하나만 찾음(단계 날짜의 연도 → 전년, 각 사업 → 3분기 → 반기 → 1분기, 접수일 ≤ 단계 날짜인 첫 보고서).
+// why 가 비어 있지 않으면 최신을 못 정함(해석 불가 · 정기보고서 없음). 레인 B 비교 기업(최근 분기말 부채 · 자본만 — D10 65)은 이것만 씀.
+func krLatest(ctx context.Context, ds *discSession, corp, day string) (krPeriodic, []string, error) {
+	p := krPeriodic{corp: corp, reports: map[string]DiscReport{}}
+	y0, err := strconv.Atoi(day[:4])
+	if err != nil {
+		return p, nil, fmt.Errorf("a233: stage day %q", day) // 방어용, 도달 경로 없음 — run 인자 검사가 날짜 모양을 봄
+	}
+	for _, y := range []int{y0, y0 - 1} {
+		for _, k := range krLatestOrder {
+			found, why, err := p.krReport(ctx, ds, y, krReprtOf[k.kind], day)
+			if err != nil {
+				return p, nil, err
+			}
+			if why != "" {
+				// 더 최근 보고서가 해석 불가면 더 오래된 것을 최신으로 고르지 않음(조용히 낡은 값으로 채점하지 않게).
+				return p, []string{why}, nil
+			}
+			if found {
+				p.latestY, p.latestQ = y, k.q
+				return p, nil, nil
+			}
+		}
+	}
+	return p, []string{"no_periodic_report"}, nil
+}
+
+// latest 는 최신 보고서임(latestQ > 0 일 때만 부름).
+func (p krPeriodic) latest() ValReport {
+	return p.reports[fmt.Sprintf("%d/%s", p.latestY, valKindOf(p.latestQ))].Report
 }
 
 func (p krPeriodic) list() []ValReport {
@@ -439,61 +450,99 @@ func scoreNeededReports(y, q int) []scoreNeed {
 	return out
 }
 
-// laneAScoreKR 은 KR 종목 하나의 채점임: 법인코드 → 정기보고서 묶음 → 주당 배당(D10 44) → 업종(기업개황 KSIC 앞 2자리) → 채점.
+// laneAScoreKR 은 KR 종목 하나의 채점임: 공통 공시 묶음(loadKRStock — 법인코드 → 정기보고서 → 업종 → 주당 배당) → 채점.
 func laneAScoreKR(ctx context.Context, ds *discSession, ids map[string]string, sym, day, price string) (LaneAScore, error) {
 	rec := LaneAScore{Symbol: sym}
-	corp, ok := ids[sym]
-	if !ok {
-		rec.Missing = append(rec.Missing, "corp_code_absent")
-		return rec.done(), nil
-	}
-	p, why, err := loadKRPeriodic(ctx, ds, corp, day)
+	d, err := loadKRStock(ctx, ds, ids, sym, day)
 	if err != nil {
 		return rec, err
 	}
-	rec.Missing = append(rec.Missing, why...)
+	rec.Missing = append(rec.Missing, d.missing...)
+	if d.industry != nil {
+		rec.setSector(*d.industry, finDivision)
+	}
+	if d.p.latestQ == 0 {
+		return rec.done(), nil
+	}
+	rec.Latest = fmt.Sprintf("%d %s", d.p.latestY, valKindOf(d.p.latestQ))
+	if d.dps != nil {
+		rec.DPSBasis = d.dpsBasis
+	}
+	rec.score(ScoreInput{Symbol: sym, LatestFiscalYear: d.p.latestY, LatestQuarter: d.p.latestQ, Reports: d.p.list(), DPS: d.dps, ObservedPrice: price})
+	return rec.done(), nil
+}
+
+// krStockDocs 는 KR 종목 하나의 공통 공시 묶음임 — 레인 A 채점과 레인 B 필터 · 적정가가 같은 문서 · 같은 캐시를 씀.
+// missing 은 문서 결측 사유(<문서>_<사유> · corp_code_absent · company_no_data · dps_*), industry 는 기업개황 업종 코드 원문(nil = 못 받음).
+type krStockDocs struct {
+	corp     string
+	p        krPeriodic
+	industry *string
+	dps      *ValFact
+	dpsBasis string
+	dpsYear  int // 직전 사업보고서 연도(최신 보고서가 있을 때만)
+	missing  []string
+}
+
+// loadKRStock 은 법인코드 → 정기보고서 묶음 → 업종(기업개황) → 주당 배당(D10 44)을 받음. 결정적 실패는 missing, 일시 실패는 오류.
+func loadKRStock(ctx context.Context, ds *discSession, ids map[string]string, sym, day string) (krStockDocs, error) {
+	var d krStockDocs
+	corp, ok := ids[sym]
+	if !ok {
+		d.missing = append(d.missing, "corp_code_absent")
+		return d, nil
+	}
+	d.corp = corp
+	p, why, err := loadKRPeriodic(ctx, ds, corp, day)
+	if err != nil {
+		return d, err
+	}
+	d.p = p
+	d.missing = append(d.missing, why...)
 	co, noData, err := ds.dartCompany(ctx, corp, day)
 	switch {
 	case err != nil:
 		w, ok := discMissReason(discDocCompany, err)
 		if !ok {
-			return rec, err
+			return d, err
 		}
-		rec.Missing = append(rec.Missing, w)
+		d.missing = append(d.missing, w)
 	case noData:
-		rec.Missing = append(rec.Missing, "company_no_data")
+		d.missing = append(d.missing, "company_no_data")
 	default:
-		rec.setSector(co.IndustryCode, finDivision)
+		d.industry = &co.IndustryCode
 	}
 	if p.latestQ == 0 {
-		return rec.done(), nil
+		return d, nil
 	}
-	rec.Latest = fmt.Sprintf("%d %s", p.latestY, valKindOf(p.latestQ))
 	// 직전 연도 주당 배당 = 단계 날짜까지 접수된 가장 최근 사업보고서의 연도(최신이 사업보고서면 그 해, 아니면 전년).
-	dpsYear := p.latestY - 1
+	d.dpsYear = p.latestY - 1
 	if p.latestQ == 4 {
-		dpsYear = p.latestY
+		d.dpsYear = p.latestY
 	}
-	var dps *ValFact
-	d, noData, err := ds.dartDPS(ctx, corp, dpsYear, day)
+	r, noData, err := ds.dartDPS(ctx, corp, d.dpsYear, day)
 	switch {
 	case err != nil:
 		w, ok := discMissReason(discDocAlot, err)
 		if !ok {
-			return rec, err
+			return d, err
 		}
-		rec.Missing = append(rec.Missing, w)
+		d.missing = append(d.missing, w)
 	case noData:
-		rec.Missing = append(rec.Missing, "dps_report_absent")
-	case d.DPS == nil:
-		rec.Missing = append(rec.Missing, d.DPSReason)
-	case len(d.DPS.FilingID) < 8 || d.DPS.FilingID[:8] > strings.ReplaceAll(day, "-", ""):
-		rec.Missing = append(rec.Missing, "dps_filed_after_stage")
+		d.missing = append(d.missing, "dps_report_absent")
+	case r.DPS == nil:
+		d.missing = append(d.missing, r.DPSReason)
+	case !krFiledOnOrBefore(r.DPS.FilingID, day):
+		d.missing = append(d.missing, "dps_filed_after_stage")
 	default:
-		dps, rec.DPSBasis = d.DPS, d.DPSBasis
+		d.dps, d.dpsBasis = r.DPS, r.DPSBasis
 	}
-	rec.score(ScoreInput{Symbol: sym, LatestFiscalYear: p.latestY, LatestQuarter: p.latestQ, Reports: p.list(), DPS: dps, ObservedPrice: price})
-	return rec.done(), nil
+	return d, nil
+}
+
+// krFiledOnOrBefore 는 접수번호 앞 8자리(접수일)가 단계 날짜 이하인지임(짧은 접수번호는 아님).
+func krFiledOnOrBefore(filingID, day string) bool {
+	return len(filingID) >= 8 && filingID[:8] <= strings.ReplaceAll(day, "-", "")
 }
 
 // setSector 는 업종 코드 앞 2자리를 둠. 빈 코드는 sector_absent, 모양 밖은 sector_invalid(추측하지 않음, design D6).

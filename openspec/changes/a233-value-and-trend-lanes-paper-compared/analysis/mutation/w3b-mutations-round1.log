@@ -1,0 +1,52 @@
+SOURCE sha256 6afcd612cf6b78104a62f14831ed0e94e90878323e31288561c8775e3f5a94e6
+CONTROL (무변이) SURVIVED []
+W01 CAUGHT | 보유 예외 삭제(가격 탈락 보유 종목 공시 0) | assemble_laneb.go | 잡은 시험: TestAssembleLaneBBackfillZeroCalls, TestAssembleLaneBFormatErrorIsolated, TestAssembleLaneBKR, TestAssembleLaneBLimitDefersCandidatesNotHeld, TestAssembleLaneBLogicStopFromDocuments, TestAssembleLaneBScreenedNewCandidateZeroCalls
+W02 BUILD-FAIL | 가격 선판정 호출 삭제 = 신규 후보에도 예외 적용 | assemble_laneb.go | 잡은 시험: ./assemble_laneb.go:69:2: declared and not used: c
+W03 CAUGHT | 보유 집합에 계좌 A 포함 | assemble_laneb.go | 잡은 시험: TestLaneBHeldIsLaneBPositionsOnly, TestSupplierLaneBHeldAndKRDaily
+W04 CAUGHT | 보유 집합에 대기 주문 포함 | assemble_laneb.go | 잡은 시험: TestLaneBHeldIsLaneBPositionsOnly, TestSupplierFetchesHeldAndPendingSymbols, TestSupplierLaneBHeldAndKRDaily
+W05 CAUGHT | 공급자가 heldSymbols(세 계좌 · 대기 주문)를 보유 예외로 넘김 | supply_official.go | 잡은 시험: TestSupplierFetchesHeldAndPendingSymbols, TestSupplierLaneBHeldAndKRDaily
+W06 CAUGHT | 후보군 밖 보유 종목을 CandidatesB 에 안 붙임 | supply_official.go | 잡은 시험: TestSupplierFetchesHeldAndPendingSymbols, TestSupplierLaneBHeldAndKRDaily
+W07 CAUGHT | 공급자가 세션에 heldB 를 안 넘김 | supply_official.go | 잡은 시험: TestSupplierLaneBHeldAndKRDaily
+W08 CAUGHT | 주식 총수 문서 하나의 결정적 실패가 단계를 멈춤 | assemble_laneb.go | 잡은 시험: TestAssembleLaneBFormatErrorIsolated
+W09 CAUGHT | 발행결정 상세 하나의 결정적 실패가 단계를 멈춤 | assemble_laneb.go | 잡은 시험: TestAssembleLaneBFormatErrorIsolated
+W10 CAUGHT | 실패한 비교 기업을 목록에서 뺌 | assemble_laneb.go | 잡은 시험: TestAssembleLaneBPeerQueryFailed
+W11 CAUGHT | 업종을 안 뒤 재무만 실패한 비교 기업의 업종 코드를 버림 | assemble_laneb.go | 잡은 시험: TestAssembleLaneBPeerQueryFailed
+W12 CAUGHT | 비교 기업 일시 실패(5xx)를 QueryFailed 로 삼킴 | assemble_laneb.go | 잡은 시험: TestAssembleLaneBPeerQueryFailed
+W13 CAUGHT | 메우기 단계에서 실호출 | assemble_laneb.go | 잡은 시험: TestAssembleLaneBBackfillZeroCalls
+W14 CAUGHT | 메우기 원문 없음(시장 문서)이 단계를 멈춤 | assemble_laneb.go | 잡은 시험: TestAssembleLaneBBackfillZeroCalls
+W15 CAUGHT | 한도가 refresh_deferred 대신 단계 오류 | assemble_laneb.go | 잡은 시험: TestAssembleLaneBLimitDefersCandidatesNotHeld
+W16 CAUGHT | 보유분 호출을 후보분으로 셈(나눔 삭제) | assemble_laneb.go | 잡은 시험: TestAssembleLaneBKR, TestAssembleLaneBLimitDefersCandidatesNotHeld, TestAssembleLaneBScreenedNewCandidateZeroCalls
+W17 CAUGHT | 비교 기업 호출을 후보분으로 셈 | assemble_laneb.go | 잡은 시험: TestAssembleLaneBKR
+W18 CAUGHT | 후보군 기록이 없어도 빈 비교 집합으로 필터를 돌림(적용 불가 통과) | assemble_laneb.go | 잡은 시험: TestAssembleLaneBScreenedNewCandidateZeroCalls
+D01 SURVIVED | KR 신호 단계 일봉 520 → 250 | supply_official.go | 잡은 시험: -
+D02 CAUGHT | KR 신호 단계 쪽 상한 3 → 2 | supply_official.go | 잡은 시험: TestSupplierLaneBHeldAndKRDaily
+D03 CAUGHT | KR 신호 단계가 기본 250/2 를 씀 | supply_official.go | 잡은 시험: TestSupplierLaneBHeldAndKRDaily
+D04 CAUGHT | 체결 단계도 520/3 | supply_official.go | 잡은 시험: TestSupplierLaneBHeldAndKRDaily
+L01 CAUGHT | ① 직전 4분기 합을 안 봄(계속 적자도 사유 — 상태를 잡음) | logicstop.go | 잡은 시험: TestLogicStopDecideBranches
+L02 CAUGHT | ① 직전 합 0 도 흑자로 봄 | logicstop.go | 잡은 시험: TestLogicStopDecideBranches
+L03 CAUGHT | ① 최근 분기 0 을 적자로 봄 | logicstop.go | 잡은 시험: TestLogicStopDecideBranches
+L04 CAUGHT | ① 최근 분기 흑자여도 옛 보고서를 읽어 결측이면 판정 불가(짧게 끊기 삭제) | logicstop.go | 잡은 시험: TestLogicStopDecideBranches
+L05 CAUGHT | ① 직전 4분기 창이 최신 분기를 포함 | logicstop.go | 잡은 시험: TestLogicStopDecideBranches, TestLogicStopDecideEveryLatestQuarter, TestLogicStopDecideEvidence
+L06 CAUGHT | ① 직전 합 결측을 사유 없음으로 | logicstop.go | 잡은 시험: TestLaneBNeedsWithinScoreNeeds, TestLogicStopDecideBranches
+L07 CAUGHT | ① 근거 접수번호 없이도 사유 | logicstop.go | 잡은 시험: TestLogicStopDecideEvidence
+L08 CAUGHT | ② 가 ① 보다 앞섬 | logicstop.go | 잡은 시험: TestLogicStopDecideBranches
+L09 SURVIVED | ① 해 넘김(최신 1분기 → 전년 4분기) 삭제 | logicstop.go | 잡은 시험: -
+C01 CAUGHT | ② 30% 경계를 넘을 때만(정확히 30% 놓침) | logicstop.go | 잡은 시험: TestLogicStopDecideBranches
+C02 CAUGHT | ② 문턱 30% → 29% | logicstop.go | 잡은 시험: TestLogicStopDecideBranches
+C03 CAUGHT | ② 건별 대신 합산 | logicstop.go | 잡은 시험: TestLogicStopDecideBranches
+C04 CAUGHT | ② 비율 미상 건을 무시(판정 불가 대신 사유 없음) | logicstop.go | 잡은 시험: TestLogicStopDecideBranches
+C05 CAUGHT | ② 확인 못 한 CB 를 「없음」으로 | logicstop.go | 잡은 시험: TestAssembleLaneBFormatErrorIsolated, TestAssembleLaneBLogicStopFromDocuments, TestLogicStopDecideBranches
+C06 CAUGHT | 목록엔 있는데 상세가 비면 「없음」으로(cvbd_unmatched 삭제) | assemble_laneb.go | 잡은 시험: TestAssembleLaneBLogicStopFromDocuments
+C07 CAUGHT | 목록에 없는 종목도 상세 조회(호출 증가) | assemble_laneb.go | 잡은 시험: TestAssembleLaneBKR, TestAssembleLaneBLogicStopFromDocuments
+C08 CAUGHT | 애매한 이름 행 종목은 상세를 안 받고 「없음」 | assemble_laneb.go | 잡은 시험: TestAssembleLaneBLogicStopFromDocuments
+C09 CAUGHT | 단계 날짜 뒤 접수된 발행결정(미래 정보)을 씀 | assemble_laneb.go | 잡은 시험: TestAssembleLaneBLogicStopFromDocuments
+U01 CAUGHT | ③ 되살림: 보유 종목 상승여력 ≤ 0 → 논리 손절(정리) | assemble_laneb.go | 잡은 시험: TestAssembleLaneBLogicStopFromDocuments
+U02 CAUGHT | 보유 종목 상승여력 ≤ 0 기록 삭제 | assemble_laneb.go | 잡은 시험: TestAssembleLaneBLogicStopFromDocuments
+b1 CAUGHT | 조회 실패 기업의 깨진 업종 코드 오류를 삼킴(W3a 생존) | finfilter.go | 잡은 시험: TestFinPeerQueryFailedBrokenCodeIsError
+b3 CAUGHT | 자본총계 ≤ 0 제외가 조회 실패 보류를 이김(W3a 생존) | finfilter.go | 잡은 시험: TestFinPeerQueryFailedBeatsNonPositiveEquity
+k3 CAUGHT | 손절 체결의 규칙 값에 체결가를 적음(V2 생존) | account.go | 잡은 시험: TestV2GapDownStopLevelIsStopLine
+k6a CAUGHT | 레인 A: ATR 결측 후보가 하루 2건 한도를 차지(V2 생존) | lanea.go | 잡은 시험: TestV2ATRMissingDoesNotTakeDailySlot
+k6b CAUGHT | 레인 B: ATR 결측 후보가 하루 2건 한도를 차지(V2 생존) | laneb.go | 잡은 시험: TestV2ATRMissingDoesNotTakeDailySlot
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 6afcd612cf6b78104a62f14831ed0e94e90878323e31288561c8775e3f5a94e6 unchanged
+합계 BUILD-FAIL 1 · CAUGHT 44 · SURVIVED 2

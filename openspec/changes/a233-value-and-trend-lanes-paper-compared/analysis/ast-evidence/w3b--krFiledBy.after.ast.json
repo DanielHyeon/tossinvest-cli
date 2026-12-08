@@ -1,0 +1,38 @@
+{
+  "file": "tools/a233-lane-paper-compare/assemble_lanea.go",
+  "source_sha256": "1a7c675c04029f88a7f0185e953ab7f17ebbbdcc5bdc912c03cdd976590ee851",
+  "package": "main",
+  "function": "krFiledBy",
+  "signature": "krFiledBy(params=2, results=1)",
+  "start": {
+    "line": 318,
+    "column": 1
+  },
+  "end": {
+    "line": 320,
+    "column": 2
+  },
+  "branches": null,
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 319,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 319,
+        "column": 9
+      },
+      "text": "krFiledOnOrBefore"
+    }
+  ],
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}
