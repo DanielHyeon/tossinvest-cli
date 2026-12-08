@@ -1,0 +1,193 @@
+{
+  "file": "tools/a233-lane-paper-compare/opendart_audit.go",
+  "source_sha256": "93104ed20d49837005ed5e5eaea906cce8bc273557f79a49f240fbda36bd27f6",
+  "package": "main",
+  "function": "dartAuditStrip",
+  "signature": "dartAuditStrip(params=1, results=3)",
+  "start": {
+    "line": 164,
+    "column": 1
+  },
+  "end": {
+    "line": 180,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "for",
+      "at": {
+        "line": 166,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "range",
+      "at": {
+        "line": 168,
+        "column": 3
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "switch",
+      "at": {
+        "line": 169,
+        "column": 4
+      }
+    },
+    {
+      "id": "B4",
+      "kind": "case",
+      "at": {
+        "line": 170,
+        "column": 4
+      }
+    },
+    {
+      "id": "B5",
+      "kind": "case",
+      "at": {
+        "line": 172,
+        "column": 4
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 179,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 166,
+        "column": 18
+      },
+      "text": "len"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 167,
+        "column": 8
+      },
+      "text": "norm.NFKC.NextBoundaryInString"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 168,
+        "column": 21
+      },
+      "text": "norm.NFKC.String"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 170,
+        "column": 9
+      },
+      "text": "strings.ContainsRune"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 172,
+        "column": 10
+      },
+      "text": "unicode.IsSpace"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 172,
+        "column": 33
+      },
+      "text": "dartAuditInvisible"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 173,
+        "column": 18
+      },
+      "text": "append"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 173,
+        "column": 33
+      },
+      "text": "append"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 173,
+        "column": 48
+      },
+      "text": "append"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 165,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 166,
+        "column": 6
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 167,
+        "column": 3
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 171,
+        "column": 5
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 173,
+        "column": 5
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 174,
+        "column": 5
+      }
+    },
+    {
+      "kind": "+=",
+      "at": {
+        "line": 177,
+        "column": 3
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

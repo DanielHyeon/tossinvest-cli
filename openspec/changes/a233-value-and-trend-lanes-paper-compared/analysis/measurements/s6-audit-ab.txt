@@ -1,0 +1,121 @@
+# S6 A/B(리뷰 반영 뒤 최종판) — 2026-12-08T13:46:20+09:00 · 명령: python3 -I openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/s6_mutation/ab.py $(pwd) 622929fba
+# 기준 622929fba = 622929fbafc0f2097c9b40579d19947e139378a5 (편집 전 = D10 76 규칙) · 편집 후 = 작업 트리(D10 80 · 83 규칙) · 원본 opendart_audit.go sha256 93104ed20d49837005ed5e5eaea906cce8bc273557f79a49f240fbda36bd27f6 (시작 · 끝 같음)
+## (1) 실표본 — 감사의견 fixture 7개(S4 · S5 A/B 와 같은 모집단)
+| fixture | 편집 전 당기 판정 | 편집 후 당기 판정 | 행별 classify(전 → 후) | 같음 |
+|---|---|---|---|---|
+| dart-13-audit-samsung-2025-11011.json | pass - | pass - | pass// · pass// · pass// · pass// · pass// · pass// | 예 |
+| dart-14-audit-taeyoung-2023-11011.json | pass - | pass - | pass// · pass// · pass// | 예 |
+| dart-15-audit-samsung-2026-11012.json | unconfirmed audit_opinion_absent | unconfirmed audit_opinion_absent | unconfirmed//audit_opinion_absent · unconfirmed//audit_opinion_absent · pass// · pass// · pass// · pass// | 예 |
+| dart-18-audit-kgmobility-2020-11011.json | nonclean 의견거절 | nonclean 의견거절 | nonclean/의견거절/ · pass// · pass// | 예 |
+| dart-19-audit-ihq-2023-11011.json | nonclean 의견거절 | nonclean 의견거절 | nonclean/의견거절/ · nonclean/의견거절/ · pass// | 예 |
+| dart-20-audit-dynamicdesign-2024-11011.json | nonclean 한정 | nonclean 한정 | nonclean/한정/ · nonclean/한정/ · pass// · pass// · pass// · pass// | 예 |
+| dart-21-audit-dynamicdesign-2025-11011.json | nonclean 한정 | nonclean 한정 | nonclean/한정/ · nonclean/한정/ · nonclean/한정/ · nonclean/한정/ · pass// · pass// | 예 |
+# 실표본 달라진 것 0 / 7
+## (2) 합성 — 실표본 아님(시험 표 · 사람이 든 문장)
+| 의견(합성) | 편집 전 | 편집 후 | 방향 |
+|---|---|---|---|
+| "…에 한정되지 않습니다" | unconfirmed audit_opinion_unrecognized | unconfirmed audit_opinion_unrecognized | 같음 |
+| "한정의견" | nonclean 한정 | nonclean 한정 | 같음 |
+| "적정의견" | pass - | pass - | 같음 |
+| "부적정" | nonclean 부적정 | nonclean 부적정 | 같음 |
+| "적정의견이 아니라 한정의견" | nonclean 한정 | nonclean 한정 | 같음 |
+| "틀림없이 한정의견" | nonclean 한정 | nonclean 한정 | 같음 |
+| "한정의견을 표명하지 않을 수 없었습니다" | nonclean 한정 | nonclean 한정 | 같음 |
+| "적정의견.한정가가가가가가가않" | pass - | pass - | 같음 |
+| "적정의견.한정가가가가가가가가않" | pass - | pass - | 같음 |
+| "적정의견.않가가가가가가가한정" | nonclean 한정 | nonclean 한정 | 같음 |
+| "적정의견.않가가가가가가가가한정" | nonclean 한정 | nonclean 한정 | 같음 |
+| "적정의견.한정가가가가가가가없" | pass - | pass - | 같음 |
+| "적정의견.한정가가가가가가아니" | pass - | pass - | 같음 |
+| "적정의견.한정가가가가가가가아니" | pass - | pass - | 같음 |
+| "적정의견.면제가가가가가가한정" | pass - | pass - | 같음 |
+| "적정의견.면제가가가가가가가한정" | pass - | pass - | 같음 |
+| "적정의견. 한정되는 것으로 해석되지 않습니다" | pass - | pass - | 같음 |
+| "적정의견. 감사증거를 입수할 수 없었습니다. 한정의견근거" | nonclean 한정 | nonclean 한정 | 같음 |
+| "적정의견.한정.않" | nonclean 한정 | nonclean 한정 | 같음 |
+| "적정의견. 한정되는 것은 아닙니다" | nonclean 한정 | nonclean 한정 | 같음 |
+| "적정의견. 한정되지 아니합니다" | pass - | unconfirmed audit_opinion_unrecognized | 기타 변화 |
+| "적정의견. 한정된 사항은 없습니다" | pass - | pass - | 같음 |
+| "적정의견. 한정되지 않습니다" | pass - | pass - | 같음 |
+| "적정의견. 면제 범위에 한정" | pass - | pass - | 같음 |
+| "적정의견. 감사범위는 이에 한정되지 않습니다. 한정의견근거" | nonclean 한정 | nonclean 한정 | 같음 |
+| "한정의견\n감사범위는 이에 한정되지 않습니다" | nonclean 한정 | nonclean 한정 | 같음 |
+| "감사범위는 이에 한정되지 않습니다. 의견거절" | nonclean 의견거절 | nonclean 의견거절 | 같음 |
+| "감사범위는 이에 한정되지 않습니다" | unconfirmed audit_opinion_unrecognized | unconfirmed audit_opinion_unrecognized | 같음 |
+| "부적정의견이 없지 않습니다" | nonclean 부적정 | nonclean 부적정 | 같음 |
+| "비적정 사항 없음" | nonclean 비적정 | nonclean 비적정 | 같음 |
+| "의견거절이 아니라는 해석" | nonclean 의견거절 | nonclean 의견거절 | 같음 |
+| "(연결)적정의견\n특기사항 없음\n(별도)한정의견" | nonclean 한정 | nonclean 한정 | 같음 |
+| "(연결) 해당사항 없음\n(별도) 한정의견" | nonclean 한정 | nonclean 한정 | 같음 |
+| "적정\n한정의견\n이상 없음" | nonclean 한정 | nonclean 한정 | 같음 |
+| "적정 없음\r\n한정의견" | nonclean 한정 | nonclean 한정 | 같음 |
+| "적정의견. 한정되지\n않습니다" | nonclean 한정 | nonclean 한정 | 같음 |
+| "적정의견. 감사증거를 입수할 수 없었습니다． 한정의견근거" | nonclean 한정 | nonclean 한정 | 같음 |
+| "적정의견。한정。않" | nonclean 한정 | nonclean 한정 | 같음 |
+| "적정(연결), 한정(별도) - 강조사항 없음" | pass - | nonclean 한정 | 느슨 → 엄격(pass → 비적정) |
+| "적정 의견, 한정 - 해당 없음" | pass - | pass - | 같음 |
+| "(연결)적정의견 (별도)한정감사의견을 표명하지 않을 수 없었습니다" | pass - | nonclean 한정 | 느슨 → 엄격(pass → 비적정) |
+| "(연결)적정의견 (별도)한정｡ 계속기업 불확실성 없음" | pass - | nonclean 한정 | 느슨 → 엄격(pass → 비적정) |
+| "(연결)적정의견 (별도)한정! 특기사항 없음" | pass - | pass - | 같음 |
+| "(연결)적정의견 (별도)한정​의견을 표명하지 않을 수 없었습니다" | pass - | nonclean 한정 | 느슨 → 엄격(pass → 비적정) |
+| "적정의견이 아님" | pass - | unconfirmed audit_opinion_unrecognized | 기타 변화 |
+| "적정의견 표명 거절" | pass - | unconfirmed audit_opinion_unrecognized | 기타 변화 |
+| "적정의견 강조사항 없음" | pass - | pass - | 같음 |
+| "적정의견. 강조사항 없음" | pass - | pass - | 같음 |
+| "한정감사의견을 표명하지 않을 수 없었습니다" | unconfirmed audit_opinion_unrecognized | nonclean 한정 | 느슨 → 엄격(unconfirmed → 비적정) |
+| "한정 의견이 아님" | nonclean 한정 | unconfirmed audit_opinion_unrecognized | **엄격 → 느슨(비적정 → unconfirmed)** |
+| "적정의견. 감사범위는 이에 한정(제한)되지 않습니다" | pass - | nonclean 한정 | 느슨 → 엄격(pass → 비적정) |
+| "적정의견. 한정의견이 아닙니다" | nonclean 한정 | nonclean 한정 | 같음 |
+| "적정의견. 한정의견이 아니다" | nonclean 한정 | nonclean 한정 | 같음 |
+| "적정의견. 한정의견을 표명할 사유가 없음" | nonclean 한정 | nonclean 한정 | 같음 |
+| "적정의견. 한정이 아님" | nonclean 한정 | nonclean 한정 | 같음 |
+| "적정의견을 표명하지 아니할 수 없었습니다" | pass - | unconfirmed audit_opinion_unrecognized | 기타 변화 |
+| "재무제표가 적정하게 표시되지 아니한 사항은 없습니다" | pass - | unconfirmed audit_opinion_unrecognized | 기타 변화 |
+| "적정의견(감사인 변경 거절 사유 없음)" | pass - | unconfirmed audit_opinion_unrecognized | 기타 변화 |
+| "㈜한정상사 적정의견" | nonclean 한정 | nonclean 한정 | 같음 |
+| "(연결)적정의견\n(별도)적정의견이 아님" | pass - | unconfirmed audit_opinion_unrecognized | 기타 변화 |
+| "적정의견이며 한정의견이 아님" | nonclean 한정 | pass - | **엄격 → 느슨(비적정 → pass)** |
+| "(연결)적정의견 (별도)한정 - 강조사항 없음" | pass - | pass - | 같음 |
+| "(연결)적정의견, (별도)한정되지 않을 수 없었습니다" | pass - | pass - | 같음 |
+| "(연결)적정의견 (별도)면제 사유 없는 한정" | pass - | pass - | 같음 |
+| "(연결)적정의견 (별도)한정의견이 아님을 확인할 수 없음" | nonclean 한정 | pass - | **엄격 → 느슨(비적정 → pass)** |
+| "(연결)적정의견 (별도)한·정의견" | pass - | pass - | 같음 |
+| "(연결)적정의견 (별도)限定意見" | pass - | pass - | 같음 |
+| "(연결)적정의견 (별도)Qualified opinion" | pass - | pass - | 같음 |
+| "(연결)적정의견 (별도)한정의견이 아니라고 할 수 없음" | nonclean 한정 | nonclean 한정 | 같음 |
+| "(연결)적정의견 (별도)한정의견을 표명하지 아니할 수 없었습니다" | nonclean 한정 | nonclean 한정 | 같음 |
+| "(연결)적정의견 (별도)한정(감사범위 제한) 없음" | pass - | nonclean 한정 | 느슨 → 엄격(pass → 비적정) |
+| "적정（연결）, 한정（별도） - 강조사항 없음" | pass - | nonclean 한정 | 느슨 → 엄격(pass → 비적정) |
+| "(연결)적정의견 (별도)한­정의견을 표명하지 않을 수 없었습니다" | pass - | nonclean 한정 | 느슨 → 엄격(pass → 비적정) |
+| "(연결)적정의견 (별도)한정 사항 없음" | pass - | pass - | 같음 |
+| "적정(연결)이 아님" | pass - | unconfirmed audit_opinion_unrecognized | 기타 변화 |
+| "적정의견 표명\n거절" | pass - | unconfirmed audit_opinion_unrecognized | 기타 변화 |
+| "적정의견…이 아님" | pass - | unconfirmed audit_opinion_unrecognized | 기타 변화 |
+| "「적정」의견이 아님" | pass - | unconfirmed audit_opinion_unrecognized | 기타 변화 |
+| "적정의견을 표명할 수 없음" | pass - | pass - | 같음 |
+| "(연결) 적정의견, (별도) 한정의견 - 강조사항 아님" | nonclean 한정 | pass - | **엄격 → 느슨(비적정 → pass)** |
+| "(연결)적정의견 (별도)한͏정의견" | pass - | nonclean 한정 | 느슨 → 엄격(pass → 비적정) |
+| "(연결)적정의견 (별도)한ㅤ정의견" | pass - | nonclean 한정 | 느슨 → 엄격(pass → 비적정) |
+| "(연결)적정의견 (별도)한́정의견" | pass - | pass - | 같음 |
+| "한정(限定)되지 않습니다. 적정의견" | pass - | nonclean 한정 | 느슨 → 엄격(pass → 비적정) |
+| "감사범위는 이에 「한정」되지 않습니다. 적정의견" | pass - | nonclean 한정 | 느슨 → 엄격(pass → 비적정) |
+| "적정의견. 재무제표에 대한 정보를 제공합니다" | nonclean 한정 | nonclean 한정 | 같음 |
+| "구체적 정보 불충분" | pass - | pass - | 같음 |
+# 합성 집계: 같음 59 · 기타 변화 11 · 느슨 → 엄격(pass → 비적정) 12 · 느슨 → 엄격(unconfirmed → 비적정) 1 · 엄격 → 느슨(비적정 → pass) 3 · 엄격 → 느슨(비적정 → unconfirmed) 1 (전체 87)
+# rc=0
+# 해석(S6 구현자, 합성은 실표본 아님 — 실응답에 이 꼴이 나오는지는 안 쟀음):
+# - 실표본 7건: 당기 판정 · 행별 classify 변화 0(시험 TestDartAuditD1080Human3RealSamplesUnchanged 가 같은 값을 고정). 통과 행 22 · 확인 불가 행 2 그대로(확인 불가 비율 불변, TestDartAuditD1080Human4…).
+#   단 「한정」 이 든 실표본은 4자 「한정의견」 뿐이라 절 경계 · 꼴 부정 · 「적정」 부정 갈래를 지나는 실표본은 0 — 새 규칙은 합성으로만 잼.
+# - 사람 시험 1 의 네 꼴 · 사람 시험 2 의 두 꼴 · 부록 C 12절 넷은 의도대로 바뀜(위 표).
+# - [거부되는 정상 입력 — 적정인데 비적정 · 확인 불가가 되는 것(오탐 · LS1 매도 비용)]
+#   비적정: 「…이에 한정(제한)되지 않습니다」 · 「한정(限定)되지 않습니다」 · 「「한정」되지 않습니다」(닫는 괄호 Pe 가 뒤 창을 끊음 — D10 80 의 닫는 괄호 경계 그대로) ·
+#           「한정의견이 아닙니다 · 아니다」 · 「한정의견을 표명할 사유가 없음」 · 「한정이 아님」(꼴은 「아님」 만, 일반 「한정」 은 「아니 · 없 · 않」 만 지움 — 이전부터 비적정) ·
+#           「㈜한정상사」 류 회사명 · 「재무제표에 대한 정보」(공백을 지워 「한정」 이 생김 — S3 부터의 공백 삭제 규칙, 이 로트가 만든 것 아님).
+#   확인 불가: 「적정의견을 표명하지 아니할 수 없었습니다」(이중 부정) · 「적정하게 표시되지 아니한 사항은 없습니다」 · 「적정의견(감사인 변경 거절 사유 없음)」 ·
+#           「적정의견. 한정되지 아니합니다」(「적정」 창은 절 경계 없이 12자 — 사람 원문 「적정 뒤 12자」 그대로) · 보이는 결합 부호가 낀 「적́정」.
+# - [통과시키는 비정상 입력 — 비적정인데 통과 · 확인 불가가 되는 것(누출)]
+#   통과: 「(별도)한정 - 강조사항 없음」(앞에 붙은 범위 표지는 꼴 규칙 밖 — 사람은 「한정(별도)」 뒤붙이만 말함) · 「(별도) 한정의견 - 강조사항 아님」(꼴의 「아님」 이 다른 명사의 것이어도 12자 안이면 지움) ·
+#         「(별도)한정의견이 아님을 확인할 수 없음」 · 「(별도)한정되지 않을 수 없었습니다」(일반 「한정」 의 이중 부정) · 「(별도)면제 사유 없는 한정」 ·
+#         「적정 의견, 한정 - 해당 없음」 · 「(별도)한정! 특기사항 없음」(쉼표 · 하이픈 · 느낌표는 경계 아님 — D10 80) · 「한·정」 · 「한́정」(보이는 글자로 쪼갬) · 「限定意見」 · 「Qualified opinion」 ·
+#         「적정의견을 표명할 수 없음」(「적정」 부정 낱말은 「아니 · 아님 · 거절」 셋뿐) · 「구체적 정보 불충분」(공백 삭제로 「적정」 이 생김 — 이전부터).
+#   확인 불가: 「한정 의견이 아님」 은 D10 83 이 정한 미발동.

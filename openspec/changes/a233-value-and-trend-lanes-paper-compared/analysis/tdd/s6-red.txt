@@ -1,0 +1,106 @@
+# S6 RED — 2026-12-08T13:19:54+09:00 · HEAD 622929fbafc0f2097c9b40579d19947e139378a5 + 작업 트리(시험만 바뀜: s6_audit_clause_test.go 새 파일 · opendart_audit.go 편집 전 sha256 62397cb7100ebb44…)
+# 명령: rtk proxy go test -count=1 -run 'TestDartAuditD1080|TestDartAuditV9C12|TestDartAuditS6|TestDartAuditS5m4' -v ./tools/a233-lane-paper-compare/ 2>&1
+# 편집 전 통과 5개는 지금 동작의 고정(사람 시험 3 · 4 · 5 · 부록 C 「적정의견. 강조사항 없음」) · S5 생존 m4 를 닫는 행(지금도 맞고 변이 m4 를 잡는 것이 목적)임
+=== RUN   TestDartAuditD1080Human1SyntheticFourNonClean
+    s6_audit_clause_test.go:36: "적정(연결), 한정(별도) - 강조사항 없음" verdict = pass word="" unconfirmed="", want nonclean "한정" ""
+    s6_audit_clause_test.go:36: "(연결)적정의견 (별도)한정감사의견을 표명하지 않을 수 없었습니다" verdict = pass word="" unconfirmed="", want nonclean "한정" ""
+    s6_audit_clause_test.go:36: "(연결)적정의견 (별도)한정｡ 계속기업 불확실성 없음" verdict = pass word="" unconfirmed="", want nonclean "한정" ""
+    s6_audit_clause_test.go:36: "(연결)적정의견 (별도)한정\u200b의견을 표명하지 않을 수 없었습니다" verdict = pass word="" unconfirmed="", want nonclean "한정" ""
+--- FAIL: TestDartAuditD1080Human1SyntheticFourNonClean (0.00s)
+=== RUN   TestDartAuditD1080Human2CleanDeniedUnconfirmed
+    s6_audit_clause_test.go:43: "적정의견이 아님" verdict = pass word="" unconfirmed="", want unconfirmed "" "audit_opinion_unrecognized"
+    s6_audit_clause_test.go:43: "적정의견 표명 거절" verdict = pass word="" unconfirmed="", want unconfirmed "" "audit_opinion_unrecognized"
+--- FAIL: TestDartAuditD1080Human2CleanDeniedUnconfirmed (0.00s)
+=== RUN   TestDartAuditD1080Human3RealSamplesUnchanged
+--- PASS: TestDartAuditD1080Human3RealSamplesUnchanged (0.00s)
+=== RUN   TestDartAuditD1080Human4CleanStaysPassUnconfirmedNotUp
+--- PASS: TestDartAuditD1080Human4CleanStaysPassUnconfirmedNotUp (0.00s)
+=== RUN   TestDartAuditD1080Human5EmphasisNoneStaysPass
+--- PASS: TestDartAuditD1080Human5EmphasisNoneStaysPass (0.00s)
+=== RUN   TestDartAuditV9C12QualifiedAuditOpinionDoubleNegationNonClean
+    s6_audit_clause_test.go:134: "한정감사의견을 표명하지 않을 수 없었습니다" verdict = unconfirmed word="" unconfirmed="audit_opinion_unrecognized", want nonclean "한정" ""
+--- FAIL: TestDartAuditV9C12QualifiedAuditOpinionDoubleNegationNonClean (0.00s)
+=== RUN   TestDartAuditV9C12CleanEmphasisNonePass
+--- PASS: TestDartAuditV9C12CleanEmphasisNonePass (0.00s)
+=== RUN   TestDartAuditV9C12QualifiedOpinionDeniedNotNonClean
+    s6_audit_clause_test.go:143: "한정 의견이 아님" verdict = nonclean word="한정" unconfirmed="", want unconfirmed "" "audit_opinion_unrecognized"
+--- FAIL: TestDartAuditV9C12QualifiedOpinionDeniedNotNonClean (0.00s)
+=== RUN   TestDartAuditV9C12ConsolidatedCleanSeparateQualifiedNonClean
+    s6_audit_clause_test.go:147: "적정(연결), 한정(별도) - 강조사항 없음" verdict = pass word="" unconfirmed="", want nonclean "한정" ""
+--- FAIL: TestDartAuditV9C12ConsolidatedCleanSeparateQualifiedNonClean (0.00s)
+=== RUN   TestDartAuditS6ClauseStops
+    s6_audit_clause_test.go:157: "적정의견.면제｡한정됨" verdict = pass word="" unconfirmed="", want nonclean "한정" ""
+    s6_audit_clause_test.go:157: "적정의견.한정됨｡않음" verdict = pass word="" unconfirmed="", want nonclean "한정" ""
+    s6_audit_clause_test.go:157: "적정의견.면제)한정됨" verdict = pass word="" unconfirmed="", want nonclean "한정" ""
+    s6_audit_clause_test.go:157: "적정의견.한정됨)않음" verdict = pass word="" unconfirmed="", want nonclean "한정" ""
+    s6_audit_clause_test.go:157: "적정의견.면제]한정됨" verdict = pass word="" unconfirmed="", want nonclean "한정" ""
+    s6_audit_clause_test.go:157: "적정의견.한정됨]않음" verdict = pass word="" unconfirmed="", want nonclean "한정" ""
+    s6_audit_clause_test.go:157: "적정의견.면제}한정됨" verdict = pass word="" unconfirmed="", want nonclean "한정" ""
+    s6_audit_clause_test.go:157: "적정의견.한정됨}않음" verdict = pass word="" unconfirmed="", want nonclean "한정" ""
+    s6_audit_clause_test.go:157: "적정의견.면제）한정됨" verdict = pass word="" unconfirmed="", want nonclean "한정" ""
+    s6_audit_clause_test.go:157: "적정의견.한정됨）않음" verdict = pass word="" unconfirmed="", want nonclean "한정" ""
+    s6_audit_clause_test.go:157: "적정의견.면제」한정됨" verdict = pass word="" unconfirmed="", want nonclean "한정" ""
+    s6_audit_clause_test.go:157: "적정의견.한정됨」않음" verdict = pass word="" unconfirmed="", want nonclean "한정" ""
+    s6_audit_clause_test.go:157: "적정의견.면제』한정됨" verdict = pass word="" unconfirmed="", want nonclean "한정" ""
+    s6_audit_clause_test.go:157: "적정의견.한정됨』않음" verdict = pass word="" unconfirmed="", want nonclean "한정" ""
+    s6_audit_clause_test.go:157: "적정의견.면제】한정됨" verdict = pass word="" unconfirmed="", want nonclean "한정" ""
+    s6_audit_clause_test.go:157: "적정의견.한정됨】않음" verdict = pass word="" unconfirmed="", want nonclean "한정" ""
+    s6_audit_clause_test.go:157: "적정의견.면제〕한정됨" verdict = pass word="" unconfirmed="", want nonclean "한정" ""
+    s6_audit_clause_test.go:157: "적정의견.한정됨〕않음" verdict = pass word="" unconfirmed="", want nonclean "한정" ""
+    s6_audit_clause_test.go:157: "적정의견.면제〉한정됨" verdict = pass word="" unconfirmed="", want nonclean "한정" ""
+    s6_audit_clause_test.go:157: "적정의견.한정됨〉않음" verdict = pass word="" unconfirmed="", want nonclean "한정" ""
+    s6_audit_clause_test.go:157: "적정의견.면제》한정됨" verdict = pass word="" unconfirmed="", want nonclean "한정" ""
+    s6_audit_clause_test.go:157: "적정의견.한정됨》않음" verdict = pass word="" unconfirmed="", want nonclean "한정" ""
+    s6_audit_clause_test.go:166: "적정의견.한정(재고) 외 없음" verdict = pass word="" unconfirmed="", want nonclean "한정" ""
+--- FAIL: TestDartAuditS6ClauseStops (0.00s)
+=== RUN   TestDartAuditS6QualifiedTermForms
+    s6_audit_clause_test.go:178: "적정의견.면제된 한정감사의견" verdict = pass word="" unconfirmed="", want nonclean "한정" ""
+    s6_audit_clause_test.go:178: "적정의견.한정감사의견을 내지 않음" verdict = pass word="" unconfirmed="", want nonclean "한정" ""
+    s6_audit_clause_test.go:178: "적정의견.한정감사의견 없음" verdict = pass word="" unconfirmed="", want nonclean "한정" ""
+    s6_audit_clause_test.go:181: "적정의견.한정 의견이 아님" verdict = nonclean word="한정" unconfirmed="", want pass "" ""
+    s6_audit_clause_test.go:181: "적정의견.한정감사의견이 아님" verdict = nonclean word="한정" unconfirmed="", want pass "" ""
+    s6_audit_clause_test.go:181: "적정의견.한정감사의견가가가가아님" verdict = nonclean word="한정" unconfirmed="", want pass "" ""
+--- FAIL: TestDartAuditS6QualifiedTermForms (0.00s)
+=== RUN   TestDartAuditS6ScopePattern
+    s6_audit_clause_test.go:190: "적정(연결), 면제 한정(별도)" verdict = pass word="" unconfirmed="", want nonclean "한정" ""
+    s6_audit_clause_test.go:190: "적정(별도), 면제 한정(연결)" verdict = pass word="" unconfirmed="", want nonclean "한정" ""
+    s6_audit_clause_test.go:190: "적정(연결), 면제 한정（별도）" verdict = pass word="" unconfirmed="", want nonclean "한정" ""
+--- FAIL: TestDartAuditS6ScopePattern (0.00s)
+=== RUN   TestDartAuditS6NFKC
+    s6_audit_clause_test.go:202: jamo verdict = pass "" sentence ""
+    s6_audit_clause_test.go:205: "적정（연결）, 면제 한정（별도）" verdict = pass word="" unconfirmed="", want nonclean "한정" ""
+    s6_audit_clause_test.go:211: raw kept verdict = pass sentence "" raw ""
+    s6_audit_clause_test.go:215: ｡ sentence = "적정의견｡한정됨", want 한정됨
+--- FAIL: TestDartAuditS6NFKC (0.00s)
+=== RUN   TestDartAuditS6FormatChars
+    s6_audit_clause_test.go:222: "(연결)적정의견 (별도)한\u200b정의견" verdict = pass word="" unconfirmed="", want nonclean "한정" ""
+    s6_audit_clause_test.go:223: "(연결)적정의견 (별도)한정\u200b의견을 표명하지 않을 수 없었습니다" verdict = pass word="" unconfirmed="", want nonclean "한정" ""
+    s6_audit_clause_test.go:224: "적\u200b정의견" verdict = unconfirmed word="" unconfirmed="audit_opinion_unrecognized", want pass "" ""
+    s6_audit_clause_test.go:222: "(연결)적정의견 (별도)한\u200c정의견" verdict = pass word="" unconfirmed="", want nonclean "한정" ""
+    s6_audit_clause_test.go:223: "(연결)적정의견 (별도)한정\u200c의견을 표명하지 않을 수 없었습니다" verdict = pass word="" unconfirmed="", want nonclean "한정" ""
+    s6_audit_clause_test.go:224: "적\u200c정의견" verdict = unconfirmed word="" unconfirmed="audit_opinion_unrecognized", want pass "" ""
+    s6_audit_clause_test.go:222: "(연결)적정의견 (별도)한\u200d정의견" verdict = pass word="" unconfirmed="", want nonclean "한정" ""
+    s6_audit_clause_test.go:223: "(연결)적정의견 (별도)한정\u200d의견을 표명하지 않을 수 없었습니다" verdict = pass word="" unconfirmed="", want nonclean "한정" ""
+    s6_audit_clause_test.go:224: "적\u200d정의견" verdict = unconfirmed word="" unconfirmed="audit_opinion_unrecognized", want pass "" ""
+    s6_audit_clause_test.go:222: "(연결)적정의견 (별도)한\u2060정의견" verdict = pass word="" unconfirmed="", want nonclean "한정" ""
+    s6_audit_clause_test.go:223: "(연결)적정의견 (별도)한정\u2060의견을 표명하지 않을 수 없었습니다" verdict = pass word="" unconfirmed="", want nonclean "한정" ""
+    s6_audit_clause_test.go:224: "적\u2060정의견" verdict = unconfirmed word="" unconfirmed="audit_opinion_unrecognized", want pass "" ""
+    s6_audit_clause_test.go:222: "(연결)적정의견 (별도)한\ufeff정의견" verdict = pass word="" unconfirmed="", want nonclean "한정" ""
+    s6_audit_clause_test.go:223: "(연결)적정의견 (별도)한정\ufeff의견을 표명하지 않을 수 없었습니다" verdict = pass word="" unconfirmed="", want nonclean "한정" ""
+    s6_audit_clause_test.go:224: "적\ufeff정의견" verdict = unconfirmed word="" unconfirmed="audit_opinion_unrecognized", want pass "" ""
+    s6_audit_clause_test.go:222: "(연결)적정의견 (별도)한\u00ad정의견" verdict = pass word="" unconfirmed="", want nonclean "한정" ""
+    s6_audit_clause_test.go:223: "(연결)적정의견 (별도)한정\u00ad의견을 표명하지 않을 수 없었습니다" verdict = pass word="" unconfirmed="", want nonclean "한정" ""
+    s6_audit_clause_test.go:224: "적\u00ad정의견" verdict = unconfirmed word="" unconfirmed="audit_opinion_unrecognized", want pass "" ""
+--- FAIL: TestDartAuditS6FormatChars (0.00s)
+=== RUN   TestDartAuditS6CleanDenialWindow
+    s6_audit_clause_test.go:232: "적정가가가가가가가가아니" verdict = pass word="" unconfirmed="", want unconfirmed "" "audit_opinion_unrecognized"
+    s6_audit_clause_test.go:232: "적정가가가가가가가가아님" verdict = pass word="" unconfirmed="", want unconfirmed "" "audit_opinion_unrecognized"
+    s6_audit_clause_test.go:232: "적정가가가가가가가가거절" verdict = pass word="" unconfirmed="", want unconfirmed "" "audit_opinion_unrecognized"
+    s6_audit_clause_test.go:238: "(연결)적정의견\n(별도)적정의견이 아님" verdict = pass word="" unconfirmed="", want unconfirmed "" "audit_opinion_unrecognized"
+--- FAIL: TestDartAuditS6CleanDenialWindow (0.00s)
+=== RUN   TestDartAuditS5m4BeforeWindowNeedsWholeMyeonje
+--- PASS: TestDartAuditS5m4BeforeWindowNeedsWholeMyeonje (0.00s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.014s
+FAIL
+# rc=1
