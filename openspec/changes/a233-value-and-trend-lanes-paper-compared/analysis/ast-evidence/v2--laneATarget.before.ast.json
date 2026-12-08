@@ -1,0 +1,133 @@
+{
+  "file": "tools/a233-lane-paper-compare/lanea.go",
+  "source_sha256": "436164b4364f34783ee30f59f1b29a6725a2d9bf872d6f96f2bad4e9b8bda2bf",
+  "package": "main",
+  "function": "laneATarget",
+  "signature": "laneATarget(params=3, results=1)",
+  "start": {
+    "line": 170,
+    "column": 1
+  },
+  "end": {
+    "line": 178,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 172,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 173,
+        "column": 3
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 174,
+        "column": 4
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 177,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 171,
+        "column": 8
+      },
+      "text": "ceilTo"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 171,
+        "column": 15
+      },
+      "text": "mul"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 173,
+        "column": 11
+      },
+      "text": "ceilTo"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 173,
+        "column": 18
+      },
+      "text": "mustRat"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 173,
+        "column": 50
+      },
+      "text": "h.Cmp"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 173,
+        "column": 69
+      },
+      "text": "h.Cmp"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 174,
+        "column": 11
+      },
+      "text": "fmtPrice"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 177,
+        "column": 9
+      },
+      "text": "fmtPrice"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 171,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 173,
+        "column": 6
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

@@ -128,7 +128,7 @@ func TestCheckRecordsBuyFields(t *testing.T) {
 // 여기서 오류로 거절(주문 종류별 필드, 같은 종목 두 줄, 레그 기록 없는 레인 B 포지션).
 func TestCheckRecordsShapes(t *testing.T) {
 	pos := func(sym string) Position {
-		return Position{Market: MarketKR, Symbol: sym, Qty: "1", AvgPrice: "1", Invested: "1", LastBuyPrice: "1", LastBuyQty: "1", Legs: 1, LastLegPrice: "1", LastLegDate: "2026-02-20"}
+		return withEntry(Position{Market: MarketKR, Symbol: sym, Qty: "1", AvgPrice: "1", Invested: "1", LastBuyPrice: "1", LastBuyQty: "1", Legs: 1, LastLegPrice: "1", LastLegDate: "2026-02-20"}, "1/10")
 	}
 	cases := []struct {
 		name  string
@@ -281,9 +281,9 @@ func (a *Account) exitOverBars(m Market, symbol string, bars []minuteBar, date s
 	return out, nil
 }
 
-// TestExitOverBarsLaneA 는 레인 A 장중 청산을 분봉 시간 순서로 고정함(사람 결정 1a): -12% 손절 전량,
+// TestExitOverBarsLaneA 는 레인 A 장중 청산을 분봉 시간 순서로 고정함(사람 결정 1a): 손절선 전량,
 // 체결가 min(손절가, 그 분봉 시가), 목표가 1/2 익절, 같은 분봉에 둘 다 닿으면 손절 먼저, 0거래량 봉은 체결 없음.
-// 평단 1000, 10주, 손절가 880, 목표가 1200.
+// 진입가 = 평단 1000, 10주, 진입 ATR 40 → 손절선 880(1000 − 3 × 40, V2 — 옛 평단 × 0.88 과 같은 값이 되게 ATR 을 고름), 목표가 1200(저장 값).
 func TestExitOverBarsLaneA(t *testing.T) {
 	day := "2026-12-04"
 	cases := []struct {
@@ -304,7 +304,7 @@ func TestExitOverBarsLaneA(t *testing.T) {
 		{"zero volume bar has no trade", [][6]string{{"09:10", "100", "100", "100", "100", "0"}}, nil},
 	}
 	for _, c := range cases {
-		a := accountWith(AccountA, Position{Qty: "10", AvgPrice: "1000", Target: "1200"})
+		a := accountWith(AccountA, withEntry(Position{Qty: "10", AvgPrice: "1000", Target: "1200"}, "40"))
 		ts, err := a.exitOverBars(MarketKR, "S", mkBars(t, MarketKR, day, c.rows), day)
 		if err != nil {
 			t.Fatalf("%s: %v", c.name, err)
@@ -319,13 +319,13 @@ func TestExitOverBarsLaneA(t *testing.T) {
 	}
 }
 
-// TestExitOverBarsLaneB 는 레인 B 장중 청산을 고정함: 평단 -15% 손절, +3%×7 분할 매도(단계마다 남은 수량 ÷ 남은 단계 올림),
-// 한 분봉에 여러 단계가 닿으면 단계마다 그 지정가에 체결, 같은 분봉에 손절·익절이 닿으면 손절 먼저.
-// 평단 1000, 70주, 손절가 850, 단계 1030·1060·…·1210.
+// TestExitOverBarsLaneB 는 레인 B 장중 청산을 고정함: 손절선(진입가 − 3 × 진입 ATR), 평단 + k × 진입 ATR 7 단계 분할 매도
+// (단계마다 남은 수량 ÷ 남은 단계 올림), 한 분봉에 여러 단계가 닿으면 단계마다 그 지정가에 체결, 같은 분봉에 손절·익절이 닿으면 손절 먼저.
+// 진입가 = 평단 1000, 70주, 진입 ATR 50 → 손절선 850, 단계 1050·1100·…·1350(V2 — 옛 +3% 단계 1030·…·1210 에서 바뀜).
 func TestExitOverBarsLaneB(t *testing.T) {
 	day := "2026-12-04"
 	all7 := []sold{}
-	for i, lv := range []string{"1030", "1060", "1090", "1120", "1150", "1180", "1210"} {
+	for i, lv := range []string{"1050", "1100", "1150", "1200", "1250", "1300", "1350"} {
 		_ = i
 		all7 = append(all7, sold{TradeTakeProfit, "09:10", lv, "10"})
 	}
@@ -336,18 +336,18 @@ func TestExitOverBarsLaneB(t *testing.T) {
 		want  []sold
 		left  int
 	}{
-		{"step 1", 0, [][6]string{{"09:10", "1000", "1030", "1000", "1020", "5"}}, []sold{{TradeTakeProfit, "09:10", "1030", "10"}}, 1},
-		{"step 1 not reached 1029", 0, [][6]string{{"09:10", "1000", "1029", "1000", "1020", "5"}}, nil, 0},
-		{"steps 1-2 one bar", 0, [][6]string{{"09:10", "1000", "1065", "1000", "1060", "5"}}, []sold{{TradeTakeProfit, "09:10", "1030", "10"}, {TradeTakeProfit, "09:10", "1060", "10"}}, 2},
-		{"all 7 one bar", 0, [][6]string{{"09:10", "1000", "1300", "1000", "1250", "5"}}, all7, 7},
-		{"step 3 after 2 done", 2, [][6]string{{"09:10", "1000", "1090", "1000", "1080", "5"}}, []sold{{TradeTakeProfit, "09:10", "1090", "10"}}, 3},
-		{"stop first same bar", 0, [][6]string{{"09:10", "1000", "1030", "850", "900", "5"}}, []sold{{TradeStop, "09:10", "850", "70"}}, 0},
-		{"step then stop", 0, [][6]string{{"09:10", "1000", "1030", "1000", "1020", "5"}, {"09:11", "900", "900", "849", "849", "5"}},
-			[]sold{{TradeTakeProfit, "09:10", "1030", "10"}, {TradeStop, "09:11", "850", "60"}}, 1},
+		{"step 1", 0, [][6]string{{"09:10", "1000", "1050", "1000", "1020", "5"}}, []sold{{TradeTakeProfit, "09:10", "1050", "10"}}, 1},
+		{"step 1 not reached 1049", 0, [][6]string{{"09:10", "1000", "1049", "1000", "1020", "5"}}, nil, 0},
+		{"steps 1-2 one bar", 0, [][6]string{{"09:10", "1000", "1110", "1000", "1060", "5"}}, []sold{{TradeTakeProfit, "09:10", "1050", "10"}, {TradeTakeProfit, "09:10", "1100", "10"}}, 2},
+		{"all 7 one bar", 0, [][6]string{{"09:10", "1000", "1400", "1000", "1250", "5"}}, all7, 7},
+		{"step 3 after 2 done", 2, [][6]string{{"09:10", "1000", "1150", "1000", "1080", "5"}}, []sold{{TradeTakeProfit, "09:10", "1150", "10"}}, 3},
+		{"stop first same bar", 0, [][6]string{{"09:10", "1000", "1050", "850", "900", "5"}}, []sold{{TradeStop, "09:10", "850", "70"}}, 0},
+		{"step then stop", 0, [][6]string{{"09:10", "1000", "1050", "1000", "1020", "5"}, {"09:11", "900", "900", "849", "849", "5"}},
+			[]sold{{TradeTakeProfit, "09:10", "1050", "10"}, {TradeStop, "09:11", "850", "60"}}, 1},
 		{"gap down open 840", 0, [][6]string{{"09:01", "840", "845", "830", "840", "5"}}, []sold{{TradeStop, "09:01", "840", "70"}}, 0},
 	}
 	for _, c := range cases {
-		a := accountWith(AccountB, Position{Qty: "70", AvgPrice: "1000", SellSteps: c.steps})
+		a := accountWith(AccountB, withEntry(Position{Qty: "70", AvgPrice: "1000", SellSteps: c.steps}, "50"))
 		if c.steps == 2 {
 			a.Positions[0].Qty = "50"
 		}
@@ -363,8 +363,8 @@ func TestExitOverBarsLaneB(t *testing.T) {
 		}
 	}
 	// 7단계를 마치면 포지션이 닫힘(남은 수량 ÷ 남은 단계 올림이라 마지막 단계가 전부 팖).
-	a := accountWith(AccountB, Position{Qty: "3", AvgPrice: "1000"})
-	ts, _ := a.exitOverBars(MarketKR, "S", mkBars(t, MarketKR, day, [][6]string{{"09:10", "1000", "1300", "1000", "1250", "5"}}), day)
+	a := accountWith(AccountB, withEntry(Position{Qty: "3", AvgPrice: "1000"}, "50"))
+	ts, _ := a.exitOverBars(MarketKR, "S", mkBars(t, MarketKR, day, [][6]string{{"09:10", "1000", "1400", "1000", "1250", "5"}}), day)
 	if _, held := a.position(MarketKR, "S"); held || len(ts) != 3 {
 		t.Errorf("3 shares over 7 steps: trades %+v, still held %v — want 3 sells of 1 and closed", soldOf(ts), held)
 	}
@@ -373,13 +373,16 @@ func TestExitOverBarsLaneB(t *testing.T) {
 // TestSellAndBuyCash 는 매수·매도가 현금·평단·투입 금액에 비용까지 반영하는지 고정함.
 func TestSellAndBuyCash(t *testing.T) {
 	a := NewLedger().Accounts[0]
-	o := Order{Market: MarketKR, Symbol: "S", Sector: "C26", Side: SideBuy, Kind: OrderEntry, New: true, Tranche: 1, High52: "1272"}
-	tr := a.buyFill(o, "2026-12-04", "1270", "09:35", ratio("629"), ratio("799"))
+	o := Order{Market: MarketKR, Symbol: "S", Sector: "C26", Side: SideBuy, Kind: OrderEntry, New: true, Tranche: 1, High52: "1272", ATR: "50"}
+	tr, err := a.buyFill(o, "2026-12-04", "1270", "09:35", ratio("629"), ratio("799"))
+	if err != nil {
+		t.Fatal(err)
+	}
 	if a.Cash[MarketKR] != "2200371" || tr.Amount != "798830" || tr.AvgPrice != "1270.0000" || tr.Invested != "798830" {
 		t.Errorf("buy: cash %s trade %+v, want cash 2200371 amount 798830 avg 1270.0000", a.Cash[MarketKR], tr)
 	}
-	if a.Positions[0].Target != "1272" {
-		t.Errorf("target = %s, want min(52w high 1272, 1270×1.2=1524) = 1272", a.Positions[0].Target)
+	if a.Positions[0].Target != "1272" || a.Positions[0].StopPrice != "1120" {
+		t.Errorf("target %s stop %s, want min(52w high 1272, 1270 + 2 × 50 = 1370) = 1272 and 1270 − 3 × 50 = 1120", a.Positions[0].Target, a.Positions[0].StopPrice)
 	}
 	st, err := a.sellFill(MarketKR, "S", ratio("629"), "1300", TradeOpenSell, "ma20_break", "09:01")
 	if err != nil {
@@ -391,21 +394,24 @@ func TestSellAndBuyCash(t *testing.T) {
 	}
 }
 
-// TestLaneATarget 은 목표가 = min(52주 고가, 매입가 +20%), 52주 고가가 매입가 이하이면 +20% 를 고정함.
+// TestLaneATarget 은 목표가 = min(52주 고가, 첫 매입가 + 2 × 진입 ATR), 52주 고가가 매입가 이하이면 2 ATR 쪽 + 표시를 고정함(V2, D10 79 —
+// 옛 「매입가 +20% 올림」 기대값 1200 · 1200 · 1202 · 120.60 은 새 규칙 값으로 바뀜).
 func TestLaneATarget(t *testing.T) {
 	cases := []struct {
-		m               Market
-		h52, fill, want string
+		m                          Market
+		h52, fill, atr, want, flag string
 	}{
-		{MarketKR, "1272", "1270", "1272"},
-		{MarketKR, "2000", "1000", "1200"},
-		{MarketKR, "1000", "1000", "1200"},
-		{MarketKR, "", "1001", "1202"}, // 1201.2 올림
-		{MarketUS, "130.123", "100.50", "120.60"},
+		{MarketKR, "1272", "1270", "50", "1272", ""},
+		{MarketKR, "2000", "1000", "50", "1100", ""},
+		{MarketKR, "1000", "1000", "50", "1100", TradeReasonHigh52BelowEntry},
+		{MarketKR, "", "1001", "50", "1101", ""},
+		{MarketKR, "", "1001", "1/5", "1001", ""},                                      // 1001.4 → 1001(가까운 값 — 옛 올림이면 1002)
+		{MarketUS, "130.123", "100.50", "4.02", "108.54", ""},                          // 100.50 + 8.04
+		{MarketUS, "100.504", "100.50", "4.02", "108.54", TradeReasonHigh52BelowEntry}, // 52주 고가 100.504 → 100.50 ≤ 매입가 → 진입가 + 2 ATR = 108.54
 	}
 	for _, c := range cases {
-		if got := laneATarget(c.m, c.h52, ratio(c.fill)); got != c.want {
-			t.Errorf("laneATarget(%s, %s, %s) = %s, want %s", c.m, c.h52, c.fill, got, c.want)
+		if got, flag := laneATarget(c.m, c.h52, ratio(c.fill), mustATR(c.atr)); got != c.want || flag != c.flag {
+			t.Errorf("laneATarget(%s, %s, %s, %s) = %s %q, want %s %q", c.m, c.h52, c.fill, c.atr, got, flag, c.want, c.flag)
 		}
 	}
 }

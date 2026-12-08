@@ -130,7 +130,8 @@ func usCalendarNextJSON(day, next string) string {
 }
 
 // usLaneARun 은 US 레인 A 를 d0(2026-12-07) 신호 → d1(12-08) 체결까지 run 으로 돌리고 d0 신호 바이트와 d1 체결 단계 계좌를 돌려줌.
-// gap 이면 d1 ONEQ 1분봉이 첫 체결 봉 종가 100 · 그 뒤 97(−3% — 지수 갭 절반 문턱), 아니면 100 평탄. AAPL 1분봉은 10 평탄(종목 갭 없음).
+// gap 이면 d1 ONEQ 1분봉이 첫 체결 봉 종가 100 · 그 뒤 97(−3% — 지수 갭 절반 문턱), 아니면 100 평탄. AAPL 1분봉은 1270 평탄(종목 갭 없음).
+// AAPL 1분봉을 신호일 종가 1270 에 맞춤(V2): 진입 ATR(≈ 11.57)로 낸 손절선이 체결가에서 양수여야 체결됨 — 옛 10 은 손절선 ≤ 0 오류.
 func usLaneARun(t *testing.T, gap, dropForm4 bool) ([]byte, StageAccounts, *runWorld) {
 	t.Helper()
 	all := daysEnding(t, "2026-12-08", 261)
@@ -152,7 +153,7 @@ func usLaneARun(t *testing.T, gap, dropForm4 bool) ([]byte, StageAccounts, *runW
 		oneq = append(oneq, minuteDay(t, MarketUS, d1, "100", nil)...)
 	}
 	f.series[officialStockKey("ONEQ", "1m")] = runSeries(t, "USD", oneq)
-	f.series[officialStockKey("AAPL", "1m")] = runSeries(t, "USD", append(minuteDay(t, MarketUS, d0, "10", nil), minuteDay(t, MarketUS, d1, "10", nil)...))
+	f.series[officialStockKey("AAPL", "1m")] = runSeries(t, "USD", append(minuteDay(t, MarketUS, d0, "1270", nil), minuteDay(t, MarketUS, d1, "1270", nil)...))
 	f.routes["/api/v1/stocks/all"] = func(q url.Values) string {
 		if q.Get("market") != "NASDAQ" {
 			return `[]`

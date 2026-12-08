@@ -200,7 +200,7 @@ func (a *Account) laneBSignals(c *dayCtx, sigs []CandidateSignal, log *DayLog) e
 			// ATR 결측: 물타기 조건을 잴 수 없어 주문 없음(0 으로 채우지 않음, D10 77). 사유는 B 만 남김 — B-noavg 는 물타기 단계 자체가 없음.
 			// 레그 2 · 3 판정은 「조건 안 닿음」 과 같이 이어서 봄(D10 78 Manager 기본값 — 결측이 레그까지 막지 않음, 두 계좌 같게).
 			if a.ID == AccountB {
-				log.event(a, m, p.Symbol, EventAveragingBlocked, "atr_unavailable", "")
+				log.event(a, m, p.Symbol, EventAveragingBlocked, ReasonATRUnavailable, "")
 			}
 		} else if closeD.Cmp(roundHalfEven(sub(mustRat(p.LastBuyPrice), mul(avgATRMult, atr)), priceUnit[m])) <= 0 {
 			// 발동가 = 직전 매수 체결가 − 1.5 × 당일 ATR14 를 가격 단위로 반올림(0.5 는 짝수 쪽 — 사람 시험값 142,896), 경계 포함(D10 77 · 78).
@@ -236,6 +236,16 @@ func (a *Account) laneBSignals(c *dayCtx, sigs []CandidateSignal, log *DayLog) e
 				continue
 			}
 		}
+		// 진입 ATR = 신호일 D 의 ATR14 — 결측이거나 손절선이 0 이하면 레그 1 주문 없음(D10 78 · 79, B · B-noavg 같게). 하루 2건 한도보다 앞.
+		s, why := c.seriesAt(sig.Symbol)
+		var atr *big.Rat
+		if why == "" { // 일봉이 없으면 그 사유(daily_missing 등)를 그대로 남김 — ATR 결측으로 잘못 세지 않게 함
+			atr, why = entryATR(m, s)
+		}
+		if why != "" {
+			log.event(a, m, sig.Symbol, EventNotHeld, why, "")
+			continue
+		}
 		if newCount == newBuysPerDay {
 			log.event(a, m, sig.Symbol, EventNotHeld, "daily_new_buy_limit", "")
 			continue
@@ -244,7 +254,7 @@ func (a *Account) laneBSignals(c *dayCtx, sigs []CandidateSignal, log *DayLog) e
 		closeD := c.closeD[sig.Symbol]
 		buys = append(buys, Order{Market: m, Symbol: sig.Symbol, Sector: sig.sector, Side: SideBuy, Kind: OrderLimit,
 			Budget: fmtMoney(m, floorTo(mul(legBudget, b.equity), moneyUnit[m])), Limit: fmtPrice(m, floorTo(mul(closeD, legDiscount), priceUnit[m])),
-			New: true, Leg: 1, SignalDate: c.in.Date})
+			New: true, Leg: 1, ATR: atr.RatString(), SignalDate: c.in.Date})
 	}
 	a.Orders = append(append(a.Orders, sortedSells(sells)...), buys...)
 	return nil

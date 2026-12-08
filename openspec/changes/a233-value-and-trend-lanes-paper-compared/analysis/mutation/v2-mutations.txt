@@ -1,0 +1,70 @@
+# a233 V2 자기 변이 결과(tasks 3.22) — 하네스 analysis/harness/v2_mutation/mutate.py(W2c 틀 · 사본 tools/a233-v2-mut-<pid> · 무변이 대조군 처음과 끝 GREEN · 앵커 정확히 한 곳 · 원본 sha256 전후 대조 · 한 번에 한 판)
+# 실행: python3 -I analysis/harness/v2_mutation/mutate.py <저장소 루트> [id ...]  — 변이마다 이 패키지 시험 전부(go test ./tools/a233-lane-paper-compare/ 사본). 실호출 0.
+# 판 1(2026-12-08, 리뷰 반영 뒤 · TestV2OrderHigh52HalfEven 추가 뒤, 원본 sha256 255662fb…): 40 변이 → CAUGHT 35 · BUILD-FAIL 3(S06 · L02 · P03 — 변이 자체가 「declared and not used」로 컴파일 안 됨, 판정 아님) · SURVIVED 2(E06 · E07).
+# 수리: (1) S06 · L02 · P03 변이를 컴파일되게 고침(안 쓰게 된 변수를 `_ =` 로 붙잡음 — 변이 의미 그대로).
+#       (2) E06 · E07 생존 = 리뷰 adversarial #7 수리(일봉 사유 보존)를 지키는 시험이 없었음 → TestV2EntrySeriesReasonKept 추가(eval 뒤 ctx 일봉을 지워 daily_missing · daily_invalid 가 그대로 남는지 A · B · B-noavg 모두).
+# 판 2(같은 날, 시험 추가 뒤, 원본 sha256 aa0c2a7d…): S06 · L02 · P03 · E06 · E07 → CAUGHT 5. 대조군 처음과 끝 GREEN, 원본 sha 불변.
+# 합계(판 1 의 CAUGHT 35 + 판 2 의 5): 40 변이 전부 CAUGHT · 생존 0. 판 1 의 CAUGHT 35 는 판 2 에서 다시 안 돌림 — 그 사이 바뀐 것은 시험 하나 추가뿐(생산 코드 동일)이라 잡은 판정이 줄 수 없음.
+# m7(V1 Manager 생존 — 단위 0.01 에서 반 판정을 0.5 로): 이번에 CAUGHT(TestRoundHalfEvenCentUnit · TestCleanInputByteIdenticalToBefore).
+# R03(half-up) · E05(주문 52주 고가 올림)은 리뷰 지적(m1 · m2 · m4)으로 더한 TestV2HalfEvenAtExactHalf · TestV2OrderHigh52HalfEven 이 잡음.
+#
+# id | 결과 | 변이 | 파일 | 잡은 시험(원문은 아래)
+## 판 1 원문
+SOURCE sha256 255662fb6a4b833fb511f8b664f2398ce1e53c54f0af58f73eda63146e543fef
+CONTROL (무변이) SURVIVED []
+S01 CAUGHT | 손절선을 현재 평단 기준으로(평단 − 3 × 진입 ATR) → 물타기 뒤 손절 · 사람 ③ 시험 | account.go | 잡은 시험: TestAveragingThenStopKeepsEntryStop, TestV2AveragingLowersStepsNotStop, TestV2HumanStopFour, TestV2HumanStopFour/1_constant_ATR_sells_at_the_third_tranche_price, TestV2HumanStopFour/4_entry_ATR_6474_sells_at_135614, TestV2StopReadsStoredValue
+S02 CAUGHT | 손절선을 그날 ATR14 로 다시 계산(레인 B 신호 단계) → 사람 ② 시험 | laneb.go | 잡은 시험: TestCleanInputByteIdenticalToBefore, TestLaneBAveraging, TestSignalPhaseMakesNoTrades, TestV2HumanStopFour, TestV2HumanStopFour/2_ATR_6474_triggers_the_third_tranche, PANIC panic: a233: bad state decimal "" [recovered, repanicked]
+S03 CAUGHT | 추가 매수(차수 · 레그 · 물타기)가 손절선을 그 체결가 기준으로 바꿈 → 추가 매수 시험 | account.go | 잡은 시험: TestAveragingThenStopKeepsEntryStop, TestCleanInputByteIdenticalToBefore, TestV2AdditionalBuysKeepEntryRecord, TestV2AveragingLowersStepsNotStop
+S04 CAUGHT | 손절 배수 3 → 2 | account.go | 잡은 시험: TestBAndNoAvgByteIdentical, TestExitPhaseDayTwo, PANIC panic: runtime error: index out of range [2] with length 2 [recovered, repanicked]
+S05 CAUGHT | 손절 배수 3 → 4 | account.go | 잡은 시험: TestAveragingThenStopKeepsEntryStop, TestBadBarDoesNotStopOtherStops, TestBuyBarNotExitJudged, TestCleanInputByteIdenticalToBefore, TestDelayedStopCarriesAcrossDays, TestDelayedStopMarkClearsOnValidBar, TestDelayedStopOnNextValidBar, TestExitOverBarsLaneA, TestExitOverBarsLaneB, TestExitPhaseDayTwo, TestOpenSellAndStopFirstBarStopWins, TestPendingAddAfterStopIsDropped, TestSameBarAveragingAndStopStopWins, TestSellAndBuyCash, TestV2AveragingLowersStepsNotStop, TestV2EntryATRIsSignalDay, TestV2HumanStopFour, TestV2ReplyVectors
+S06 BUILD-FAIL | 체결 때 손절선 ≤ 0 이어도 포지션을 엶(손절 0) → openPosition 가드 시험 | account.go | 잡은 시험: ./account.go:710:2: declared and not used: stop, ./account.go:710:8: declared and not used: ok
+S07 CAUGHT | 신호 단계 종가 기준 손절선 ≤ 0 검사 삭제 → stop_not_positive 시험 | rules.go | 잡은 시험: TestV2EntryATRMissingNoOrder
+G01 CAUGHT | 52주 고가 ≤ 진입가 경계 삭제(min 그대로) → 100 · 52주 90 → 110 행 | lanea.go | 잡은 시험: TestLaneATarget, TestV2ReplyVectors
+G02 CAUGHT | 목표가 min → max → 회신 벡터 236,571 행 | lanea.go | 잡은 시험: TestCleanInputByteIdenticalToBefore, TestEntryDayExitAfterEntryLabel, TestExtendedHoursLedgerIdentical, TestLaneATarget, TestReportGoldenAndDeterministic, TestSellAndBuyCash, TestV2EntryATRIsSignalDay, TestV2ReplyVectors
+G03 CAUGHT | 목표 배수 2 → 3 | account.go | 잡은 시험: TestLaneATarget, TestV2EntryATRIsSignalDay, TestV2ReplyVectors
+G04 CAUGHT | 추가 매수(2 · 3차)가 목표가를 그 체결가로 다시 정함 → 추가 매수 시험 | account.go | 잡은 시험: TestV2AdditionalBuysKeepEntryRecord
+G05 CAUGHT | 목표가 맞춤 half-even → 올림 | lanea.go | 잡은 시험: TestLaneATarget, TestV2EntryATRIsSignalDay, TestV2ReplyVectors
+L01 CAUGHT | 단계 폭을 그날 ATR14 로(신호 단계가 진입 ATR 을 덮어씀) → 사람 ② 시험 | laneb.go | 잡은 시험: TestBAndNoAvgByteIdentical, PANIC panic: runtime error: index out of range [2] with length 2 [recovered, repanicked]
+L02 BUILD-FAIL | 단계 기준을 현재 평단 대신 첫 진입가로 → 평단 하향 시험 | account.go | 잡은 시험: ./account.go:815:2: declared and not used: avg
+L03 CAUGHT | 단계 맞춤 half-even → 올림 | account.go | 잡은 시험: TestV2HalfEvenAtExactHalf, TestV2ReplyVectors
+L04 CAUGHT | 단계 맞춤 half-even → 내림 | account.go | 잡은 시험: TestBAndNoAvgByteIdentical, TestCleanInputByteIdenticalToBefore, TestRunKRLaneBAveragingAcrossDays, TestV2ReplyVectors
+L05 CAUGHT | 평단 하향 표지를 물타기 없는 포지션에도 | account.go | 잡은 시험: TestCleanInputByteIdenticalToBefore, TestReportGoldenAndDeterministic, TestV2AveragingLowersStepsNotStop, TestV2ReplyVectors
+L06 CAUGHT | 평단 하향 표지 삭제 | account.go | 잡은 시험: TestBAndNoAvgByteIdentical, TestCleanInputByteIdenticalToBefore, TestRunKRLaneBAveragingAcrossDays, TestV2AveragingLowersStepsNotStop
+E01 CAUGHT | 레인 A 진입 ATR 에 체결일(D+1) 봉 포함 | lanea.go | 잡은 시험: TestV2EntryATRIsSignalDay, TestV2EntryATRMissingNoOrder
+E02 CAUGHT | 레인 B 진입 ATR 에 체결일(D+1) 봉 포함 | laneb.go | 잡은 시험: TestBAndNoAvgByteIdentical, PANIC panic: runtime error: index out of range [2] with length 2 [recovered, repanicked]
+E03 CAUGHT | 레인 A: ATR 결측 · 손절선 ≤ 0 이어도 진입 주문(ATR 1 로 대체) | lanea.go | 잡은 시험: TestV2EntryATRMissingNoOrder
+E04 CAUGHT | 레인 B: ATR 결측 · 손절선 ≤ 0 이어도 레그 1 주문(ATR 1 로 대체) | laneb.go | 잡은 시험: TestV2EntryATRMissingNoOrder
+E06 SURVIVED | 레인 A: 일봉 사유(daily_missing 등)를 entryATR 사유로 덮어씀(리뷰 adversarial #7) | lanea.go | 잡은 시험: -
+E07 SURVIVED | 레인 B: 일봉 사유(daily_missing 등)를 entryATR 사유로 덮어씀(리뷰 adversarial #7) | laneb.go | 잡은 시험: -
+E08 CAUGHT | ATR 0(평탄 창)을 결측으로 보지 않음 → 손절선 = 진입가 주문(리뷰 adversarial #1) | rules.go | 잡은 시험: TestV2EntryATRMissingNoOrder
+E05 CAUGHT | 주문 52주 고가 맞춤 half-even → 올림(옛 코드) | lanea.go | 잡은 시험: TestV2OrderHigh52HalfEven
+R01 CAUGHT | 손절선 맞춤 half-even → 올림 | account.go | 잡은 시험: TestCleanInputByteIdenticalToBefore, TestV2EntryATRIsSignalDay, TestV2HalfEvenAtExactHalf, TestV2OpenPositionGuards, TestV2ReplyVectors
+R02 CAUGHT | 손절선 맞춤 half-even → 내림 | account.go | 잡은 시험: TestCheckRecordsShapes, TestCleanInputByteIdenticalToBefore, TestExitPhaseDayTwo, PANIC panic: withEntry: stop line not positive [recovered, repanicked]
+R03 CAUGHT | 손절선 맞춤 half-even → 반 올림(half-up) | account.go | 잡은 시험: TestV2HalfEvenAtExactHalf
+m7 CAUGHT | 반 판정을 단위와 무관한 0.5 로(V1 Manager 생존 m7 — 단위 0.01 에서 틀림) | account.go | 잡은 시험: TestCleanInputByteIdenticalToBefore, TestRoundHalfEvenCentUnit
+V01 CAUGHT | 원장 포지션의 진입가 · 손절선 검사 삭제 | account.go | 잡은 시험: TestV2CheckRecordsEntryFields
+V02 CAUGHT | 원장 포지션의 진입 ATR 검사 삭제 | account.go | 잡은 시험: TestV2CheckRecordsEntryFields
+V03 CAUGHT | 새 포지션 주문의 ATR 필수 검사 삭제 | account.go | 잡은 시험: TestV2CheckRecordsEntryFields
+V04 CAUGHT | 주문 ATR 값 검사 삭제 | account.go | 잡은 시험: TestV2CheckRecordsEntryFields
+P01 CAUGHT | 「ATR 결측 — 손절선 미정」 줄 삭제 | report.go | 잡은 시험: TestReportGoldenAndDeterministic, TestV2ReportPhrases
+P02 CAUGHT | 「52주 고가가 진입가 아래 — 2 ATR 기준 적용」 줄 삭제 | report.go | 잡은 시험: TestReportGoldenAndDeterministic, TestV2ReportPhrases
+P03 BUILD-FAIL | 「평단 변동으로 단계 하향」 문구 삭제 | report.go | 잡은 시험: ./report.go:1450:9: declared and not used: lowered
+P04 CAUGHT | 손절 사유 문장에서 규칙 값 삭제 | report.go | 잡은 시험: TestV2ReportPhrases
+P05 CAUGHT | 머리의 ATR 규칙 줄 셋 호출 삭제 | report.go | 잡은 시험: TestReportGoldenAndDeterministic, TestV2ReportPhrases
+P06 CAUGHT | ATR 결측 건수에 물타기 금지(averaging_blocked) 사건까지 셈 | report.go | 잡은 시험: TestV2ReportPhrases
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 255662fb6a4b833fb511f8b664f2398ce1e53c54f0af58f73eda63146e543fef unchanged
+합계 BUILD-FAIL 3 · CAUGHT 35 · SURVIVED 2
+rc=0
+
+## 판 2 원문(S06 L02 P03 E06 E07)
+SOURCE sha256 aa0c2a7d3969ca10575aab5c7771af1ec3e49197942692b16526b9ce1e7ff38e
+CONTROL (무변이) SURVIVED []
+S06 CAUGHT | 체결 때 손절선 ≤ 0 이어도 포지션을 엶(손절 0) → openPosition 가드 시험 | account.go | 잡은 시험: TestBAndNoAvgByteIdentical, TestBadIndexBarGapNotApplied, TestBadStockOpenBarGapNotApplied, TestBuyBarNotExitJudged, TestBuyJudgedFromNextBar, TestCLIVerifyAndRep
+L02 CAUGHT | 단계 기준을 현재 평단 대신 첫 진입가로 → 평단 하향 시험 | account.go | 잡은 시험: TestBAndNoAvgByteIdentical, TestCleanInputByteIdenticalToBefore, TestRunKRLaneBAveragingAcrossDays, TestV2AveragingLowersStepsNotStop
+E06 CAUGHT | 레인 A: 일봉 사유(daily_missing 등)를 entryATR 사유로 덮어씀(리뷰 adversarial #7) | lanea.go | 잡은 시험: TestV2EntrySeriesReasonKept
+E07 CAUGHT | 레인 B: 일봉 사유(daily_missing 등)를 entryATR 사유로 덮어씀(리뷰 adversarial #7) | laneb.go | 잡은 시험: TestV2EntrySeriesReasonKept
+P03 CAUGHT | 「평단 변동으로 단계 하향」 문구 삭제 | report.go | 잡은 시험: TestV2ReportPhrases
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 aa0c2a7d3969ca10575aab5c7771af1ec3e49197942692b16526b9ce1e7ff38e unchanged
+합계 CAUGHT 5

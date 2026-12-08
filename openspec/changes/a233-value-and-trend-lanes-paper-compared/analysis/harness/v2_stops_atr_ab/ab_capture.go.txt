@@ -1,0 +1,113 @@
+package main
+
+// ab_capture.go 는 V2 A/B 측정 전용 사본 계측임(도구 패키지에 커밋하지 않음 — run.py 가 사본에만 넣음).
+// run.py 가 사본의 SignalPhase · FillPhase 이름을 abInner* 로 바꾸고, 여기 같은 이름의 감싸개가 호출 한 번마다 한 줄을 씀:
+// (단계, 열쇠 = V2 전용 필드를 뺀 전 원장 + 그날 입력의 지문) → (오류, 체결, 새 진입 주문, 사건, 뒤 원장의 포지션 진입 기록).
+// 열쇠에서 빼는 필드: 포지션 entry_price · entry_atr · stop_price · target, 주문 atr · high52(before 에는 없거나 규칙이 바뀐 값 — 같은 상황을 짝짓기 위함).
+// 출력 비교는 빼지 않은 전체 값으로 함(compare.py).
+import (
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"os"
+	"sync"
+)
+
+var abMu sync.Mutex
+
+func abJSON(v any) string {
+	b, err := json.Marshal(v)
+	if err != nil {
+		panic(err)
+	}
+	return string(b)
+}
+
+// abStrip 은 원장 JSON 에서 V2 가 더하거나 값을 바꾸는 필드를 지운 사본임(열쇠 전용).
+func abStrip(l Ledger) any {
+	var m map[string]any
+	if err := json.Unmarshal([]byte(abJSON(l)), &m); err != nil {
+		panic(err)
+	}
+	accs, _ := m["accounts"].([]any)
+	for _, a := range accs {
+		am, _ := a.(map[string]any)
+		for _, p := range asList(am["positions"]) {
+			pm := p.(map[string]any)
+			for _, k := range []string{"entry_price", "entry_atr", "stop_price", "target"} {
+				delete(pm, k)
+			}
+		}
+		for _, o := range asList(am["orders"]) {
+			om := o.(map[string]any)
+			delete(om, "atr")
+			delete(om, "high52")
+		}
+	}
+	return m
+}
+
+func asList(v any) []any { x, _ := v.([]any); return x }
+
+func abKey(phase string, l Ledger, in DayInput) string {
+	h := sha256.Sum256([]byte(abJSON([]any{phase, abStrip(l), in})))
+	return fmt.Sprintf("%x", h[:12])
+}
+
+func abWrite(rec map[string]any) {
+	p := os.Getenv("A233_AB_OUT")
+	if p == "" {
+		return
+	}
+	abMu.Lock()
+	defer abMu.Unlock()
+	f, err := os.OpenFile(p, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600)
+	if err != nil {
+		panic(err)
+	}
+	defer f.Close()
+	fmt.Fprintln(f, abJSON(rec))
+}
+
+func abRecord(phase string, prev Ledger, in DayInput, out Ledger, log DayLog, err error) {
+	rec := map[string]any{"phase": phase, "key": abKey(phase, prev, in), "market": in.Market, "date": in.Date}
+	if err != nil {
+		rec["err"] = err.Error()
+		abWrite(rec)
+		return
+	}
+	var orders, pos []map[string]any
+	for _, a := range out.Accounts {
+		for _, o := range a.Orders {
+			if o.New {
+				orders = append(orders, map[string]any{"acct": a.ID, "sym": o.Symbol, "kind": o.Kind, "budget": o.Budget, "limit": o.Limit, "high52": o.High52, "atr": abField(o, "ATR")})
+			}
+		}
+		for _, p := range a.Positions {
+			var pm map[string]any
+			_ = json.Unmarshal([]byte(abJSON(p)), &pm)
+			pos = append(pos, map[string]any{"acct": a.ID, "sym": p.Symbol, "avg": p.AvgPrice, "target": p.Target, "stop": pm["stop_price"], "entry_atr": pm["entry_atr"]})
+		}
+	}
+	rec["trades"], rec["events"], rec["new_orders"], rec["positions"] = log.Trades, log.Events, orders, pos
+	abWrite(rec)
+}
+
+// abField 는 V2 에만 있는 필드를 JSON 으로 읽음(before 사본의 Order 에는 ATR 필드가 없어 직접 참조하면 컴파일이 안 됨).
+func abField(v any, name string) any {
+	var m map[string]any
+	_ = json.Unmarshal([]byte(abJSON(v)), &m)
+	return m[map[string]string{"ATR": "atr"}[name]]
+}
+
+func SignalPhase(prev Ledger, in DayInput) (Ledger, DayLog, error) {
+	l, log, err := abInnerSignalPhase(prev, in)
+	abRecord("signal", prev, in, l, log, err)
+	return l, log, err
+}
+
+func FillPhase(prev Ledger, in DayInput, fills Fills) (Ledger, DayLog, error) {
+	l, log, err := abInnerFillPhase(prev, in, fills)
+	abRecord("fill", prev, in, l, log, err)
+	return l, log, err
+}

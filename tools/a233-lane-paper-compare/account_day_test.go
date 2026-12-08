@@ -39,12 +39,13 @@ func krWorld(t *testing.T, sDay300 dspec) world {
 		byDay: map[string]map[string]map[string]Bar{
 			// 체결일: S 는 10:00 저가 1020 으로 레그 1 지정가 1029 체결.
 			days[300]: {"S": {"10:00": {Open: "1050", High: "1050", Low: "1020", Close: "1040", Volume: "100"}}},
-			// 둘째 날: P 는 13:00 고가 1272(목표가) → 절반 익절, S 는 11:00 고가 1061 → +3% 1단계(1060),
-			// 10:30 저가 885 는 물타기 지정가 891(krAvgDay300) 체결용(물타기 주문이 없으면 아무 일 없음 — B 손절가 875 위).
+			// 둘째 날: P 는 13:00 고가 1272(목표가) → 절반 익절, S 는 11:00 고가 1100 → 분할 매도 1단계(평단 1029 + 1 × 진입 ATR 70 = 1099 —
+			// V2 D10 78; 옛 +3% 1060 은 V2 에서 1099 로 올라 고가를 1061 → 1100 으로 옮김),
+			// 10:30 저가 885 는 물타기 지정가 891(krAvgDay300) 체결용(물타기 주문이 없으면 아무 일 없음 — B 손절선 1029 − 3 × 70 = 819 위).
 			days[301]: {
 				"P": {"13:00": {Open: "1270", High: "1272", Low: "1270", Close: "1271", Volume: "100"}},
 				"S": {"10:30": {Open: "900", High: "900", Low: "885", Close: "890", Volume: "100"},
-					"11:00": {Open: "1050", High: "1061", Low: "1050", Close: "1055", Volume: "100"}},
+					"11:00": {Open: "1050", High: "1100", Low: "1050", Close: "1055", Volume: "100"}},
 			},
 		},
 		candA: []CandidateA{candA("P")},
@@ -253,8 +254,8 @@ func TestExitPhaseDayTwo(t *testing.T) {
 	start := func() Ledger {
 		l := NewLedger()
 		a := &l.Accounts[0]
-		a.Positions = []Position{{Market: MarketKR, Symbol: "P", Sector: "C26", Qty: "100", AvgPrice: "1270.0000", Invested: "127000",
-			EntryDate: prev, Target: "1272", LastBuyPrice: "1270", LastBuyQty: "100", Tranche: 1}}
+		a.Positions = []Position{withStopPct(Position{Market: MarketKR, Symbol: "P", Sector: "C26", Qty: "100", AvgPrice: "1270.0000", Invested: "127000",
+			EntryDate: prev, Target: "1272", LastBuyPrice: "1270", LastBuyQty: "100", Tranche: 1}, 12)}
 		a.Orders = []Order{{Market: MarketKR, Symbol: "P", Side: SideSell, Kind: OrderOpen, Qty: "50", Reason: "ma60_break_volume", SignalDate: prev}}
 		l.Progress[MarketKR] = MarketProgress{Date: prev, Stage: StageDone}
 		return l
@@ -385,8 +386,8 @@ func TestPlaceBuyReducesOrHolds(t *testing.T) {
 	// A: 같은 업종 C26 의 X 1,000,000 보유 → 종목 40% 남은 몫 200,000 → 1270 원에 157주(예산 800,000 이면 629주).
 	a := NewLedger().Accounts[0]
 	a.Cash[MarketKR] = "2000000"
-	a.Positions = []Position{{Market: MarketKR, Symbol: "X", Sector: "C26", Qty: "1000", AvgPrice: "1000.0000", Invested: "1000000", LastBuyPrice: "1000", LastBuyQty: "1000"}}
-	o := Order{Market: MarketKR, Symbol: "S", Sector: "C26", Side: SideBuy, Kind: OrderEntry, Budget: "800000", New: true, Tranche: 1, High52: "1272", SignalDate: "2026-02-24"}
+	a.Positions = []Position{withStopPct(Position{Market: MarketKR, Symbol: "X", Sector: "C26", Qty: "1000", AvgPrice: "1000.0000", Invested: "1000000", LastBuyPrice: "1000", LastBuyQty: "1000"}, 12)}
+	o := Order{Market: MarketKR, Symbol: "S", Sector: "C26", Side: SideBuy, Kind: OrderEntry, Budget: "800000", New: true, Tranche: 1, ATR: "50", High52: "1272", SignalDate: "2026-02-24"}
 	log := DayLog{Trades: map[string][]Trade{}}
 	if _, err := a.placeBuy(c, o, Outcome{Status: StatusFilled, Label: "09:35", Price: "1270"}, ratio("1"), marks, RegimeResult{Regime: RegimeOffense}, &log); err != nil {
 		t.Fatal(err)
@@ -400,7 +401,7 @@ func TestPlaceBuyReducesOrHolds(t *testing.T) {
 	// B: S 1,000,000 보유 중 물타기 300주 × 990 = 297,000 > 남은 몫 200,000 → 하지 않음(현금 그대로).
 	b := NewLedger().Accounts[1]
 	b.Cash[MarketKR] = "2000000"
-	b.Positions = []Position{{Market: MarketKR, Symbol: "S", Sector: "C26", Qty: "1000", AvgPrice: "1000.0000", Invested: "1000000", LastBuyPrice: "1000", LastBuyQty: "291", Legs: 1, LastLegPrice: "1000", LastLegDate: "2026-02-20"}}
+	b.Positions = []Position{withStopPct(Position{Market: MarketKR, Symbol: "S", Sector: "C26", Qty: "1000", AvgPrice: "1000.0000", Invested: "1000000", LastBuyPrice: "1000", LastBuyQty: "291", Legs: 1, LastLegPrice: "1000", LastLegDate: "2026-02-20"}, 15)}
 	avg := Order{Market: MarketKR, Symbol: "S", Sector: "C26", Side: SideBuy, Kind: OrderLimit, Qty: "300", Limit: "990", AveragingTranche: 1, SignalDate: "2026-02-24"}
 	log = DayLog{Trades: map[string][]Trade{}}
 	if _, err := b.placeBuy(c, avg, Outcome{Status: StatusFilled, Label: "10:00", Price: "990"}, ratio("1"), marks, RegimeResult{Regime: RegimeOffense}, &log); err != nil {
@@ -426,7 +427,7 @@ func TestRegimeWorsening(t *testing.T) {
 	}
 	sc, d := laneAScenario(t, MarketKR, map[string][]dspec{"X": flat("900"), "Y": flat("1100")})
 	pos := func(sym, sector, qty string) Position {
-		return Position{Market: MarketKR, Symbol: sym, Sector: sector, Qty: qty, AvgPrice: "1000.0000", Invested: "0", LastBuyPrice: "1000", LastBuyQty: qty, Tranche: 1}
+		return withStopPct(Position{Market: MarketKR, Symbol: sym, Sector: sector, Qty: qty, AvgPrice: "1000.0000", Invested: "0", LastBuyPrice: "1000", LastBuyQty: qty, Tranche: 1}, 12)
 	}
 	cases := []struct {
 		name     string
@@ -484,7 +485,7 @@ func TestRegimeWorsening(t *testing.T) {
 func TestBAndNoAvgByteIdentical(t *testing.T) {
 	l, logs := krWorld(t, dspec{"1050", "1060", "990", "1050", "1000"}).run(t, 299, 301, false)
 	b, n := tradesOf(logs, AccountB), tradesOf(logs, AccountBNoAvg)
-	want := []sold{{TradeLimit, "10:00", "1029", "291"}, {TradeTakeProfit, "11:00", "1060", "42"}}
+	want := []sold{{TradeLimit, "10:00", "1029", "291"}, {TradeTakeProfit, "11:00", "1099", "42"}}
 	if !eqSold(soldOf(b), want) {
 		t.Errorf("B trades = %+v, want %+v", soldOf(b), want)
 	}
@@ -498,15 +499,18 @@ func TestBAndNoAvgByteIdentical(t *testing.T) {
 	}
 
 	// 체결일 종가 900 ≤ 발동가 913(krAvgDay300) → B 만 물타기 9주(291 × 0.03 올림) 지정가 891, 둘째 날 10:30 저가 885 에 체결.
-	// 한 타임라인이라 물타기 뒤 B 는 새 평단 1024.8600 의 +3% 단계(1056)를 11:00 에 닿고(300주 ÷ 7 올림 43주),
-	// B-noavg 는 옛 평단 1029 의 +3% 단계(1060)를 11:00 에 닿음(사람 결정 2026-12-07 셋째: 물타기 뒤 판정은 새 평단).
+	// 한 타임라인이라 물타기 뒤 B 는 새 평단 1024.8600 + 진입 ATR 70 = 1094.86 → 1095 단계를 11:00 에 닿고(300주 ÷ 7 올림 43주, 사유에 평단 하향 표지),
+	// B-noavg 는 옛 평단 1029 + 70 = 1099 단계를 11:00 에 닿음(사람 결정 2026-12-07 셋째: 물타기 뒤 판정은 새 평단 · V2 D10 78: 단계 폭은 진입 ATR).
 	_, logs = krWorld(t, krAvgDay300).run(t, 299, 301, false)
 	b, n = tradesOf(logs, AccountB), tradesOf(logs, AccountBNoAvg)
 	if len(b) != 3 || b[1].AveragingTranche != 1 || b[1].Qty != "9" || b[1].Price != "891" || b[1].Leg != 0 {
 		t.Errorf("B trades with averaging = %+v", b)
 	}
-	if !eqSold(soldOf(b[2:]), []sold{{TradeTakeProfit, "11:00", "1056", "43"}}) {
+	if !eqSold(soldOf(b[2:]), []sold{{TradeTakeProfit, "11:00", "1095", "43"}}) {
 		t.Errorf("B after averaging = %+v, want the 11:00 step 1 at the new average", soldOf(b[2:]))
+	}
+	if b[2].Reason != "step_1:"+TradeReasonAvgLowered {
+		t.Errorf("B step reason %q, want step_1:%s (averaging lowered the step)", b[2].Reason, TradeReasonAvgLowered)
 	}
 	if !eqSold(soldOf(n), want) || jsonOf(t, b[:1]) != jsonOf(t, n[:1]) {
 		t.Errorf("B-noavg trades = %+v, want B's leg then the 11:00 step 1 at the old average", n)
@@ -536,7 +540,7 @@ func TestExtendedHoursLedgerIdentical(t *testing.T) {
 }
 
 // TestBuyJudgedFromNextBar 는 매수 뒤 청산 판정 시점을 고정함(사람 결정 2026-12-07 셋째, design D4):
-// 신규 진입·레그 추가·물타기 모두 매수한 봉에서는 그 매수분을 재지 않고, 다음 체결 봉부터 포지션 전체를 새 평단으로 잼.
+// 신규 진입·레그 추가·물타기 모두 매수한 봉에서는 그 매수분을 재지 않고, 다음 체결 봉부터 포지션 전체를 잼(손절은 진입 때 저장한 손절선 · B 단계는 새 평단 — V2).
 // (옛 규칙 「기존 보유분 추가는 진입일 청산을 다시 판정하지 않음」은 한 타임라인으로 바뀌며 없어짐.)
 func TestBuyJudgedFromNextBar(t *testing.T) {
 	cases := []struct {
@@ -544,13 +548,13 @@ func TestBuyJudgedFromNextBar(t *testing.T) {
 		pos   bool
 		order Order
 	}{
-		{"new leg 1", false, Order{Kind: OrderLimit, Budget: "300000", Limit: "1000", New: true, Leg: 1}},
+		{"new leg 1", false, Order{Kind: OrderLimit, Budget: "300000", Limit: "1000", New: true, Leg: 1, ATR: "50"}},
 		{"leg 2 add", true, Order{Kind: OrderLimit, Budget: "300000", Limit: "1000", Leg: 2}},
 		{"averaging add", true, Order{Kind: OrderLimit, Qty: "100", Limit: "1000", AveragingTranche: 1}},
 	}
 	for _, cs := range cases {
 		b := newFillBench(t)
-		// 기본 1010(+3% 단계 1030 아래) · 10:00 저가 995 → 지정가 1000 체결 · 10:30 시가 800 → 손절가 850 아래라 시가 800 에 전량.
+		// 기본 1010(1단계 1050 = 평단 1000 + 진입 ATR 50 아래) · 10:00 저가 995 → 지정가 1000 체결 · 10:30 시가 800 → 손절가 850 아래라 시가 800 에 전량.
 		b.stock("S", "1000", "1010", map[string]Bar{
 			"10:00": {Open: "1005", High: "1010", Low: "995", Close: "1000", Volume: "100"},
 			"10:30": {Open: "800", High: "800", Low: "700", Close: "750", Volume: "100"},
@@ -655,8 +659,8 @@ func TestHaltedHoldingDoesNotBlockSells(t *testing.T) {
 	c := ctxFor(t, sc.input(days[299], nil, []CandidateB{stop, candB("H", "0.9")}))
 	b := NewLedger().Accounts[1]
 	pos := func(sym string) Position {
-		return Position{Market: MarketKR, Symbol: sym, Sector: "C26", Qty: "100", AvgPrice: "1050.0000", Invested: "105000", LastBuyPrice: "1050", LastBuyQty: "100",
-			Legs: 1, LastLegPrice: "1050", LastLegDate: days[290]}
+		return withStopPct(Position{Market: MarketKR, Symbol: sym, Sector: "C26", Qty: "100", AvgPrice: "1050.0000", Invested: "105000", LastBuyPrice: "1050", LastBuyQty: "100",
+			Legs: 1, LastLegPrice: "1050", LastLegDate: days[290]}, 15)
 	}
 	b.Positions = []Position{pos("H"), pos("S")}
 	log := DayLog{Trades: map[string][]Trade{}}
@@ -786,7 +790,7 @@ func TestWorsenedComparesWithPreviousRegime(t *testing.T) {
 		"N": dailyFor(t, MarketKR, days, laneBBase(300)),
 	}
 	pos := func(sym, sector string) Position {
-		return Position{Market: MarketKR, Symbol: sym, Sector: sector, Qty: "1000", AvgPrice: "1000.0000", Invested: "0", LastBuyPrice: "1000", LastBuyQty: "1000", Tranche: 1}
+		return withStopPct(Position{Market: MarketKR, Symbol: sym, Sector: sector, Qty: "1000", AvgPrice: "1000.0000", Invested: "0", LastBuyPrice: "1000", LastBuyQty: "1000", Tranche: 1}, 12)
 	}
 	cases := []struct {
 		name      string
@@ -843,7 +847,7 @@ func TestWorsenedComparesWithPreviousRegime(t *testing.T) {
 func TestPlaceBuyHoldReasons(t *testing.T) {
 	c := &dayCtx{in: DayInput{Market: MarketKR, Date: "2026-02-25"}}
 	offense := RegimeResult{Regime: RegimeOffense}
-	entry := Order{Market: MarketKR, Symbol: "S", Sector: "C26", Side: SideBuy, Kind: OrderEntry, Budget: "800000", New: true, Tranche: 1, High52: "1272", SignalDate: "2026-02-24"}
+	entry := Order{Market: MarketKR, Symbol: "S", Sector: "C26", Side: SideBuy, Kind: OrderEntry, Budget: "800000", New: true, Tranche: 1, ATR: "50", High52: "1272", SignalDate: "2026-02-24"}
 	filled := Outcome{Status: StatusFilled, Label: "09:35", Price: "1270"}
 	onlyEvent := func(name string, log DayLog, kind, reason string) {
 		t.Helper()
@@ -859,8 +863,8 @@ func TestPlaceBuyHoldReasons(t *testing.T) {
 		b := NewLedger().Accounts[1]
 		b.Cash[MarketKR] = "500000"
 		leg := func(sym, sector, qty string) Position {
-			return Position{Market: MarketKR, Symbol: sym, Sector: sector, Qty: qty, AvgPrice: "1000.0000", Invested: "0", LastBuyPrice: "1000", LastBuyQty: qty,
-				Legs: 1, LastLegPrice: "1000", LastLegDate: "2026-02-18"}
+			return withStopPct(Position{Market: MarketKR, Symbol: sym, Sector: sector, Qty: qty, AvgPrice: "1000.0000", Invested: "0", LastBuyPrice: "1000", LastBuyQty: qty,
+				Legs: 1, LastLegPrice: "1000", LastLegDate: "2026-02-18"}, 15)
 		}
 		b.Positions = []Position{leg("S", "C26", "1"), leg("Z", "C27", "1000")}
 		marks := map[string]*big.Rat{"S": ratio("1000"), "Z": ratio("510.012")}
@@ -897,8 +901,8 @@ func TestPlaceBuyHoldReasons(t *testing.T) {
 			{"B averaging", 1, Order{Market: MarketKR, Symbol: "X", Sector: "C27", Side: SideBuy, Kind: OrderLimit, Qty: "10", Limit: "1270", AveragingTranche: 1, SignalDate: "2026-02-24"}},
 		} {
 			a := NewLedger().Accounts[cs.acct]
-			a.Positions = []Position{{Market: MarketKR, Symbol: "X", Sector: "C27", Qty: "10", AvgPrice: "1000.0000", Invested: "10000", LastBuyPrice: "1000", LastBuyQty: "10", Tranche: 1,
-				Legs: 1, LastLegPrice: "1000", LastLegDate: "2026-02-18"}}
+			a.Positions = []Position{withStopPct(Position{Market: MarketKR, Symbol: "X", Sector: "C27", Qty: "10", AvgPrice: "1000.0000", Invested: "10000", LastBuyPrice: "1000", LastBuyQty: "10", Tranche: 1,
+				Legs: 1, LastLegPrice: "1000", LastLegDate: "2026-02-18"}, 12)}
 			log := DayLog{Trades: map[string][]Trade{}}
 			bought, err := a.placeBuy(c, cs.o, filled, ratio("1"), map[string]*big.Rat{}, offense, &log)
 			if err != nil {

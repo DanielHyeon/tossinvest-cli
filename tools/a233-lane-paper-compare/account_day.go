@@ -416,7 +416,7 @@ func newDayCtx(in DayInput, lastJudged RegimeResult) (*dayCtx, error) {
 // 계좌의 관련 종목(보유 ∪ 대기 매수 ∪ 대기 매도) 체결 봉을 이름표 순으로 합쳐 돌고, 같은 이름표 안은 고정 순서:
 // ① 손절(전 종목) → ② 매도(시가 매도 · A 목표 절반 · B 단계 익절) → ③ 매수(신규 · 레그 · 물타기 · 차수), 각 칸 안은 종목 코드 오름차순.
 // 그래서 어떤 이름표의 매수 상한·현금 확인은 앞선 체결과 같은 이름표의 ①·② 까지만 반영하고(뒤의 매도 현금을 쓰지 않음),
-// 매수한 봉에서는 그 매수분의 손절·익절을 재지 않음(다음 봉부터 새 평단으로). 체결 없는 분에는 체결을 만들지 않음.
+// 매수한 봉에서는 그 매수분의 손절·익절을 재지 않음(다음 봉부터 잼 — 손절은 진입 때 저장한 손절선, B 분할 매도 단계만 새 평단 기준). 체결 없는 분에는 체결을 만들지 않음.
 func (a *Account) fillDay(c *dayCtx, fills Fills, marks map[string]*big.Rat, capRegime RegimeResult, idx GapResult, log *DayLog) error {
 	m := c.in.Market
 	sells := a.takeSells(m)
@@ -724,6 +724,10 @@ func (a *Account) placeBuy(c *dayCtx, o Order, out Outcome, factor *big.Rat, mar
 	if want != nil && qty.Cmp(want) < 0 {
 		log.event(a, m, o.Symbol, EventBuyReduced, binding, fmt.Sprintf("%s→%s", fmtQty(m, want), fmtQty(m, qty)))
 	}
-	log.trade(a, a.buyFill(o, c.in.Date, out.Price, out.Label, qty, fee))
+	t, err := a.buyFill(o, c.in.Date, out.Price, out.Label, qty, fee)
+	if err != nil {
+		return false, err
+	}
+	log.trade(a, t)
 	return true, nil
 }
