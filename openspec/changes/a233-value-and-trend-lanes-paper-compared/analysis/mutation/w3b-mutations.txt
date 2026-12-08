@@ -1,0 +1,19 @@
+a233 W3b 자기 변이 기록 (하네스: analysis/harness/w3b_mutation/mutate.py — w2c 틀, 사본 tools/a233-w3b-mut-<pid>/ 에서만 변이, 끝나면 사본 삭제)
+실호출 0 — 시험은 testdata · 코드로 만든 입력 · 가짜 전송 · 가짜 시계만. 원문 출력: w3b-mutations-round1.log · w3b-mutations-round2.log.
+
+첫째 판 — 자기 리뷰 전 트리(원본 sha256 6afcd612…a94e6, 처음 · 끝 같음), 무변이 대조군 처음 · 끝 GREEN
+  47 변이 = CAUGHT 44 · SURVIVED 2 · BUILD-FAIL 1
+  - W02 BUILD-FAIL: 앵커 교체가 변수 c 를 안 쓰게 만들어 빌드 실패(변이 설계 결함) → 둘째 판 W02b(「|| true」)로 대체, CAUGHT.
+  - D01 SURVIVED(KR 신호 일봉 520 → 250): 시험이 기대값으로 상수 supplyKRDailyWant 를 써서 상수 변이가 기대값까지 바꿈 → 시험을 숫자 520 · 250 으로 고침, 둘째 판 CAUGHT.
+  - L09 SURVIVED(① 해 넘김 삭제): 동등 변이 — valReader.ttm 이 qq ≤ 0 을 전년으로 넘김(valuation.go ttm). 넘김 코드가 중복이라 logicstop.go 에서 지움
+    (vr.ttm(y, q-1, …) — 「최신 1분기 → 전년 4분기」 는 TestLogicStopDecideEveryLatestQuarter 의 2026 Q1 행이 계속 고정).
+  - 앞 로트 생존 다섯(b1 · b3 · k3 · k6a · k6b) 모두 CAUGHT(w3b_survivors_test.go).
+
+둘째 판 — 리뷰 수리 · 생존 닫기 뒤 트리(원본 sha256 39f5df7c…63d89, 처음 · 끝 같음), 무변이 대조군 처음 · 끝 GREEN
+  15 변이 = CAUGHT 15
+  - W02b · D01 · L05b(L05 앵커 대체) · C01b(C01 앵커 대체)
+  - R01 · R02: 리뷰 수리 두 곳(② 접수번호 없는 문턱 초과 건 = 판정 불가, 판정 불가 까닭 기록)
+  - R03 ~ R11: 리뷰(시험 전문 · 적대)가 「지워도 통과」 라고 짚은 갈래 — 단계 뒤 접수 주식 총수 · 전부 미래인 발행결정 상세 · 비교 기업 최신 보고서 5xx ·
+    비교 기업 차례 한도 · 시장 문서 한도 · 애매한 이름 CB 보류 · 목록 발행결정 → 필터 · laneABDisc 의 레인 B 호출 · 같은 비율 근거 순서. 새 시험 w3b_review_test.go.
+
+종합(마지막 트리 기준): 살아남은 변이 0. 첫째 판의 L05 · L09 · C01 앵커는 수리 뒤 트리에 없음(dry: NOT_APPLIED 3 — 위 대체 변이로 덮음).

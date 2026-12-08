@@ -1,0 +1,20 @@
+SOURCE sha256 39f5df7c90422b573763cccced301329d36a9ea9fe26ef78d30456b6d1763d89
+CONTROL (무변이) SURVIVED []
+D01 CAUGHT | KR 신호 단계 일봉 520 → 250 | supply_official.go | 잡은 시험: TestSupplierLaneBHeldAndKRDaily
+W02b CAUGHT | 가격 선판정 무력화(빌드되는 W02) = 탈락 신규 후보도 공시를 받음 | assemble_laneb.go | 잡은 시험: TestAssembleLaneBKR, TestAssembleLaneBScreenedNewCandidateZeroCalls
+L05b CAUGHT | ① 직전 4분기 창이 최신 분기를 포함(수리 뒤 앵커 — L05 대체) | logicstop.go | 잡은 시험: TestLogicStopDecideBranches, TestLogicStopDecideEveryLatestQuarter, TestLogicStopDecideEvidence
+C01b CAUGHT | ② 정확히 30% 놓침(수리 뒤 앵커 — C01 대체) | logicstop.go | 잡은 시험: TestLogicStopDecideBranches
+R01 CAUGHT | ② 문턱 넘는 접수번호 없는 건을 판정 불가로 안 둠(리뷰 수리) | logicstop.go | 잡은 시험: TestLogicStopDecideCBEvidence
+R02 CAUGHT | 논리 손절 판정 불가의 까닭을 기록에서 버림(리뷰 수리) | assemble_laneb.go | 잡은 시험: TestLaneBJudgeRecordsLogicStopCause
+R03 CAUGHT | 단계 날짜 뒤 접수 주식 총수를 씀 | assemble_laneb.go | 잡은 시험: TestAssembleLaneBLookAhead
+R04 CAUGHT | 목록 발행결정의 상세가 전부 단계 뒤 접수여도 확인 끝으로 봄 | assemble_laneb.go | 잡은 시험: TestAssembleLaneBLookAhead
+R05 CAUGHT | 비교 기업 최신 정기보고서 일시 실패를 QueryFailed 로 삼킴 | assemble_laneb.go | 잡은 시험: TestAssembleLaneBLimits
+R06 CAUGHT | 비교 기업 차례의 한도를 단계 오류로 | assemble_laneb.go | 잡은 시험: TestAssembleLaneBLimits
+R07 CAUGHT | 시장 전체 문서의 한도를 단계 오류로 | assemble_laneb.go | 잡은 시험: TestAssembleLaneBLimits
+R08 CAUGHT | 애매한 이름의 CB 검사 보류를 「확인함」으로 | assemble_laneb.go | 잡은 시험: TestAssembleLaneBCBIntoFinFilter
+R09 CAUGHT | 목록 발행결정을 재무 필터에 안 넘김 | assemble_laneb.go | 잡은 시험: TestAssembleLaneBCBIntoFinFilter
+R10 CAUGHT | 생산 조립기가 레인 B 를 안 돌림 | assemble_laneb.go | 잡은 시험: TestLaneABDiscAssemblesBothLanes
+R11 CAUGHT | 같은 비율이면 뒤 접수번호를 근거로 | logicstop.go | 잡은 시험: TestLogicStopDecideCBEvidence
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 39f5df7c90422b573763cccced301329d36a9ea9fe26ef78d30456b6d1763d89 unchanged
+합계 CAUGHT 15

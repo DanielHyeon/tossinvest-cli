@@ -22,12 +22,12 @@ func (laneAOn) Lanes() (bool, bool) { return true, true }
 
 // TestRunDisclosureArgs 는 공시 인자 검사가 사용법 오류(rc 2)이고 어떤 클라이언트 · 공시 세션도 열기 전임을 고정함.
 func TestRunDisclosureArgs(t *testing.T) {
-	if _, ok := runDeps.disc.(laneADisc); !ok {
-		t.Fatalf("production assembler %T, want laneADisc (W2a)", runDeps.disc)
+	if _, ok := runDeps.disc.(laneABDisc); !ok {
+		t.Fatalf("production assembler %T, want laneABDisc (W3b)", runDeps.disc)
 	}
-	// W2b: 생산 조립기는 레인 A 만 끼움(US 실행 가능, KR 은 레인 B — W3 — 전까지 거부).
+	// W3b: 생산 조립기는 레인 A · B 를 끼우되 Lanes 는 W3c 끝까지 A 만(US 실행 가능, KR 은 거부 그대로).
 	if a, b := runDeps.disc.Lanes(); !a || b {
-		t.Fatalf("production lanes A %t B %t, want A only (W2b)", a, b)
+		t.Fatalf("production lanes A %t B %t, want A only until W3c", a, b)
 	}
 	day := "2025-10-27"
 	w := newRunWorld(t, []string{day})

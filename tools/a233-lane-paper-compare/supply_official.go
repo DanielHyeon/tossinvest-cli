@@ -23,6 +23,10 @@ const (
 	// 단계마다 250봉을 다시 받음 — inputs.json 하나만으로 그 단계를 다시 계산할 수 있어야 하므로(verify) 앞 단계 봉을 이어 붙이지 않음.
 	supplyDailyWant  = 250
 	supplyDailyPages = 2
+	// supplyKRDailyWant · supplyKRDailyPages 는 KR 신호 단계의 종목 일봉 요청임(design D12 추가 5 W3b — 레인 B 차트가 2년 남짓을 봄, 쪽 200봉 × 3).
+	// US 종목 · 지수 일봉과 체결 단계는 250봉 · 2쪽 그대로.
+	supplyKRDailyWant  = 520
+	supplyKRDailyPages = 3
 	// supplyMinutePages 는 1분봉 한 종목의 쪽 상한임(design D3 「× 2」 — 정규장 마지막 이름표 다음 분부터 거꾸로 2쪽이면 개장 분에 닿음).
 	supplyMinutePages = 2
 	// supplyKRSignalsNotBefore 는 KR 신호 단계의 시각 하한(D 현지 자정부터)임: 신호는 「닫힌 일봉으로」 계산하고(design D4 신호 단계),
@@ -224,10 +228,10 @@ func (s *officialSupplier) indexUpTo(day string) ([]DailyBar, error) {
 	return out, nil
 }
 
-// daily 는 종목들의 일봉(day 이하 250봉)을 받음. 못 받은 종목은 키를 두지 않음(판정 불가 — 0 · 직전 값으로 채우지 않음).
-func (s *officialSupplier) daily(day string, syms []string, out map[string][]DailyBar) error {
+// daily 는 종목들의 일봉(day 이하 want 봉, 쪽 상한 pages)을 받음. 못 받은 종목은 키를 두지 않음(판정 불가 — 0 · 직전 값으로 채우지 않음).
+func (s *officialSupplier) daily(day string, syms []string, out map[string][]DailyBar, want, pages int) error {
 	for _, sym := range syms {
-		res, err := s.a.Daily(s.ctx, officialDailyRequest{Market: string(s.m), Symbol: sym, AsOf: day, Want: supplyDailyWant, MaxPages: supplyDailyPages})
+		res, err := s.a.Daily(s.ctx, officialDailyRequest{Market: string(s.m), Symbol: sym, AsOf: day, Want: want, MaxPages: pages})
 		if err != nil {
 			return err
 		}
@@ -279,7 +283,7 @@ func (s *officialSupplier) supply(prev Ledger, day, stage string) (StageInput, e
 		if err := s.fills(&in, day, held); err != nil {
 			return StageInput{}, err
 		}
-	} else if err := s.signals(&in, day, held); err != nil {
+	} else if err := s.signals(&in, day, held, laneBHeld(prev, s.m)); err != nil {
 		return StageInput{}, err
 	}
 	if s.a.AuthStopped() {
@@ -319,11 +323,12 @@ func (s *officialSupplier) fills(in *StageInput, day string, held []string) erro
 		}
 	}
 	in.Fills = &f
-	return s.daily(day, held, in.Day.Daily)
+	return s.daily(day, held, in.Day.Daily, supplyDailyWant, supplyDailyPages)
 }
 
 // signals 는 신호 단계 입력임: 후보군 · 일봉 · 후보(market_cap 재계산) · 공시 조립.
-func (s *officialSupplier) signals(in *StageInput, day string, held []string) error {
+// heldB 는 레인 B 열린 포지션 종목(laneBHeld) — 후보군 밖이어도 CandidatesB 에 넣어 논리 손절을 판정받게 함(D10 75 — 빠지면 그 포지션의 논리 손절이 영영 nil).
+func (s *officialSupplier) signals(in *StageInput, day string, held, heldB []string) error {
 	u, missing, err := s.universe(day)
 	if err != nil {
 		return err
@@ -335,7 +340,11 @@ func (s *officialSupplier) signals(in *StageInput, day string, held []string) er
 		syms = append(syms, mb.Symbol)
 	}
 	sort.Strings(syms)
-	if err := s.daily(day, slices.Compact(syms), in.Day.Daily); err != nil {
+	want, pages := supplyDailyWant, supplyDailyPages
+	if s.m == MarketKR {
+		want, pages = supplyKRDailyWant, supplyKRDailyPages
+	}
+	if err := s.daily(day, slices.Compact(syms), in.Day.Daily, want, pages); err != nil {
 		return err
 	}
 	in.Day.CandidatesA = []CandidateA{}
@@ -348,6 +357,14 @@ func (s *officialSupplier) signals(in *StageInput, day string, held []string) er
 			in.Day.CandidatesB = append(in.Day.CandidatesB, CandidateB{Symbol: mb.Symbol, MarketCap: s.marketCap(in.Day.Daily[mb.Symbol], day, mb.SharesOutstanding)})
 		}
 	}
+	if s.m == MarketKR {
+		// 후보군 밖 레인 B 보유 종목은 뒤에 붙임(시가총액은 후보군 기록에 주식수가 없어 nil — 신규 진입 판정은 input_missing, 논리 손절만 씀).
+		for _, sym := range heldB {
+			if !slices.ContainsFunc(in.Day.CandidatesB, func(c CandidateB) bool { return c.Symbol == sym }) {
+				in.Day.CandidatesB = append(in.Day.CandidatesB, CandidateB{Symbol: sym})
+			}
+		}
+	}
 	// 공식 API 가 이미 이 단계를 못 쓰게 됐으면(인증 실패 · 일시 실패) 공시를 부르지 않음 — supply 가 그 사유로 단계를 버리므로 공시 호출만 씀.
 	if s.a.AuthStopped() || s.a.Transient() != "" {
 		return nil
@@ -356,26 +373,35 @@ func (s *officialSupplier) signals(in *StageInput, day string, held []string) er
 		// 메우기 판정의 유일한 자리(D10 72): 단계 날짜가 주입 시계의 그 시장 현지 오늘이 아니면 메우기 — 공시 실호출 0, 그날 원문만 읽음.
 		// 실행 단위가 아니라 단계마다 정함(한 실행이 빠진 날의 단계 · 오늘 단계를 함께 씀). 현지 날짜로 봄(UTC 날짜로 보면 KST 아침 · ET 저녁이 어긋남).
 		s.ds.backfill = day != s.rec.now().In(markets[s.m].loc).Format(time.DateOnly)
-		s.ds.held = held
+		s.ds.held, s.ds.heldB = held, heldB
 	}
 	if err := s.disc.Assemble(s.ctx, s.ds, in); err != nil {
 		return err
 	}
 	// 메우기 원문 없음도 stdout 에 냄(design D12 추가 4) — 실행 날짜 자체가 메우기인 단계 · 캐시 없는 KR 체결 회차의 메우기가 「공시 HTTP 시도 0」 에 묻히지 않게.
 	var late, gone []string
+	note := func(sym string, missing []string) { // 두 레인에 다 든 종목은 줄마다 한 번만
+		if slices.Contains(missing, disclosureGapDeferred) && !slices.Contains(late, sym) {
+			late = append(late, sym)
+		}
+		if slices.ContainsFunc(missing, discBackfillMiss) && !slices.Contains(gone, sym) {
+			gone = append(gone, sym)
+		}
+	}
 	for _, r := range in.LaneAScores {
-		if slices.Contains(r.Missing, disclosureGapDeferred) {
-			late = append(late, r.Symbol)
-		}
-		if slices.ContainsFunc(r.Missing, discBackfillMiss) {
-			gone = append(gone, r.Symbol)
-		}
+		note(r.Symbol, r.Missing)
+	}
+	for _, r := range in.LaneBRecords {
+		note(r.Symbol, r.Missing)
 	}
 	if len(late) > 0 {
 		s.deferred = append(s.deferred, fmt.Sprintf("run: 공시 갱신 못 함 %d종목(%s %s): %s", len(late), s.m, day, strings.Join(late, " ")))
 	}
 	if len(gone) > 0 {
 		s.deferred = append(s.deferred, fmt.Sprintf("run: 공시 원문 없음(메우기) %d종목(%s %s): %s", len(gone), s.m, day, strings.Join(gone, " ")))
+	}
+	if c := in.LaneBCalls; c != nil { // 사람 결정 D10 75 「보유분과 후보분을 나눠 기록」 — inputs.json 에도 있음
+		s.deferred = append(s.deferred, fmt.Sprintf("run: 레인 B 공시 호출(%s %s): 보유 %d · 후보 %d · 비교 기업 %d · 시장 %d", s.m, day, c.Held, c.Candidates, c.Peers, c.Market))
 	}
 	return nil
 }

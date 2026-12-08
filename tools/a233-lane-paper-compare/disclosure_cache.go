@@ -39,6 +39,9 @@ const (
 	discDocSubmissions  = "submissions"
 	discDocCompanyFacts = "companyfacts"
 	discDocForm4        = "form4"
+	discDocShares       = "shares" // 주식 총수(사업보고서) — 레인 B 적정가 주식수(D10 43)
+	discDocCBList       = "cblist" // 주요사항보고 목록 한 쪽 — 레인 B 전환사채 발행결정이 있는 종목 찾기, 쪽마다 문서 하나
+	discDocCvbd         = "cvbd"   // 전환사채권 발행결정 상세(회사 하나 · 12개월) — 논리 손절 ② 의 권면총액(D10 82)
 )
 
 // discCompanyTTL 은 기업개황 캐시 만료임(사람 결정 D10 71 — 수집 시각 fetched_at 기준 30일). 정기보고서 · 배당은 단계 날짜 이름(D10 72)이라 만료가 따로 없음.
@@ -128,6 +131,8 @@ type discSession struct {
 	// backfill 이면 캐시만 읽고 없으면 받지 않음(메우기 · 공시 실호출 0). held 는 갱신 순서의 앞자리(직전 원장의 그 시장 보유 · 대기 종목).
 	backfill bool
 	held     []string
+	// heldB 는 직전 원장의 그 시장 레인 B 계좌(B · B-noavg) 열린 포지션 종목임(사람 결정 D10 75 — 가격 선판정과 무관하게 공시를 받는 「보유 종목」).
+	heldB []string
 	// market 은 세션의 시장임 — 메우기의 기업개황 수집일을 그 시장 현지 날짜로 바꿀 때 씀(단계 날짜가 곧 현지 날짜).
 	market Market
 }
@@ -550,6 +555,74 @@ func (s *discSession) dartDPS(ctx context.Context, corp string, year int, day st
 		return DiscDPS{}, false, discSchema(&s.c.dart, dartHost+"/api/alotMatter.json", err)
 	}
 	return d, false, nil
+}
+
+// dartShares 는 사업보고서 주식 총수임. noData = 013. 단계 날짜 이름(배당과 같은 사업보고서 문서 — D10 72).
+func (s *discSession) dartShares(ctx context.Context, corp string, year int, day string) (DartShares, string, bool, error) {
+	body, at, noData, err := s.fetch(ctx, discDoc{group: discGroupDART, kind: discDocShares, parts: []string{corp, strconv.Itoa(year), dartReprtFY}, daily: true}, day, func(string) error {
+		_, err := s.c.dartShares(ctx, corp, year)
+		return err
+	})
+	if err != nil || noData {
+		return DartShares{}, at, noData, err
+	}
+	sh, err := parseDartShares(body, corp)
+	if err != nil {
+		return DartShares{}, at, false, discSchema(&s.c.dart, dartHost+"/api/stockTotqySttus.json", err)
+	}
+	return sh, at, false, nil
+}
+
+// dartCBWindow 는 단계 날짜를 끝으로 한 최근 12개월 창(YYYYMMDD, 1년 전 같은 날 ~ 단계 날짜, 양 끝 포함 — finfilter 의 창과 같음)임.
+// 목록(dartCBList)과 발행결정 상세(dartCBDecisions)가 같은 창을 씀.
+func dartCBWindow(day string) (string, string, error) {
+	asOf, err := time.Parse(time.DateOnly, day)
+	if err != nil {
+		return "", "", fmt.Errorf("a233: stage day %q", day) // 방어용, 도달 경로 없음 — run 인자 검사가 날짜 모양을 봄
+	}
+	return asOf.AddDate(-finCBWindowYear, 0, 0).Format("20060102"), asOf.Format("20060102"), nil
+}
+
+// dartCBList 는 단계 날짜를 끝으로 한 최근 12개월(1년 전 같은 날 ~ 단계 날짜, 양 끝 포함 — finfilter 의 창과 같음) 전환사채 발행결정 목록임.
+// 쪽마다 단계 날짜 이름 문서 하나(같은 단계의 재개 실행은 호출 0). 모으는 규칙은 클라이언트 직접 읽기와 같은 dartCBCollect 한 곳.
+// 013(목록 없음)은 시장 전체 목록으로는 정상이 아니라 실패로 돌려줌(호출자가 시장 전체 문서 규칙으로 다룸) — 「공시 없음」으로 바꾸지 않음.
+func (s *discSession) dartCBList(ctx context.Context, day string) (DartCBList, error) {
+	bgn, end, err := dartCBWindow(day)
+	if err != nil {
+		return DartCBList{}, err
+	}
+	return s.c.dartCBCollect(func(page int) (DartListPage, error) {
+		body, _, noData, err := s.fetch(ctx, discDoc{group: discGroupDART, kind: discDocCBList, parts: []string{bgn, end, strconv.Itoa(page)}, daily: true}, day, func(string) error {
+			b, err := s.c.dartJSONBody(ctx, "/api/list.json", dartCBListQuery(bgn, end, page))
+			if err == nil {
+				_, err = s.c.dartCBPage(b, page) // 해석 못 하는 쪽은 캐시하지 않음
+			}
+			return err
+		})
+		if err != nil {
+			return DartListPage{}, err
+		}
+		if noData {
+			return DartListPage{}, discFail(&s.c.dart, dartHost+"/api/list.json", discReasonDartStatus, dartStatusNoData)
+		}
+		return s.c.dartCBPage(body, page)
+	})
+}
+
+// dartCBDecisions 는 회사 하나의 기간(YYYYMMDD) 전환사채 발행결정 상세임. noData = 013(그 기간 발행결정 없음). 단계 날짜 이름 문서.
+func (s *discSession) dartCBDecisions(ctx context.Context, corp, bgn, end, day string) ([]DartCBDecision, bool, error) {
+	body, _, noData, err := s.fetch(ctx, discDoc{group: discGroupDART, kind: discDocCvbd, parts: []string{corp, bgn, end}, daily: true}, day, func(string) error {
+		_, err := s.c.dartCBDecisions(ctx, corp, bgn, end)
+		return err
+	})
+	if err != nil || noData {
+		return nil, noData, err
+	}
+	ds, err := parseDartCBDecisions(body, corp)
+	if err != nil {
+		return nil, false, discSchema(&s.c.dart, dartHost+"/api/cvbdIsDecsn.json", err)
+	}
+	return ds, false, nil
 }
 
 func (s *discSession) edgarTickers(ctx context.Context, day string) (map[string]int, error) {

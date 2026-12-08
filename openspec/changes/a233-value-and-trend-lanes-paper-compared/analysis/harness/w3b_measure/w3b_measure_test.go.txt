@@ -1,0 +1,126 @@
+package main
+
+// w3b_measure_test.go(측정 전용 — run.sh 가 패키지 사본에 넣어 돌림, 저장소 패키지에는 두지 않음).
+// 시험 세계(assemble_laneb_test.go 의 세계 · logicstop_test.go 의 합성 갈래)에서 논리 손절 옛 정의(D10 66) 대 v6(D10 82) 판정을 견주고,
+// 레인 B 호출 수 나눔 · 가격 탈락 신규 후보 호출 · 후보군 밖 보유 종목 수를 냄. 입력은 testdata · 합성뿐(실호출 0).
+
+import (
+	"fmt"
+	"math/big"
+	"testing"
+)
+
+// oldLogicStop 은 W3b 첫 구현(D10 66)의 판정을 옮긴 것임: ① TTM 영업 · 순손실 ② 12개월 CB 발행결정 1건 이상(규모 무관) ③ 상승여력 ≤ 0, 판정 불가 nil.
+func oldLogicStop(fin *FinResult, upside *big.Rat) string {
+	undecided := fin == nil
+	if fin != nil {
+		for _, c := range fin.Checks {
+			if c.Check != FinCheckOperatingIncome && c.Check != FinCheckNetIncome && c.Check != FinCheckConvertibleBond {
+				continue
+			}
+			switch c.Status {
+			case FinStatusExclude:
+				return c.Reason
+			case FinStatusPass:
+			default:
+				undecided = true
+			}
+		}
+	}
+	switch {
+	case upside != nil && upside.Sign() <= 0:
+		return "upside_nonpositive"
+	case upside == nil || undecided:
+		return "<undecided>"
+	}
+	return `""`
+}
+
+func newStr(p *string) string {
+	if p == nil {
+		return "<undecided>"
+	}
+	if *p == "" {
+		return `""`
+	}
+	return *p
+}
+
+func measureWorld(t *testing.T, name string, in StageInput) (n, diff int) {
+	for _, r := range in.LaneBRecords {
+		var fin *FinResult
+		for i := range in.FinResults {
+			if in.FinResults[i].Symbol == r.Symbol {
+				fin = &in.FinResults[i]
+			}
+		}
+		var up *big.Rat
+		if len(r.Valuation) > 0 && r.Valuation[0].Status == ValStatusOK {
+			up, _ = new(big.Rat).SetString(r.Valuation[0].Upside)
+		}
+		o, nw := oldLogicStop(fin, up), newStr(r.LogicStop)
+		if len(r.Missing) == 1 && (r.Missing[0] == disclosureGapDeferred || discBackfillMiss(r.Missing[0])) {
+			o = "<undecided>" // 통째 결측은 두 정의 모두 판정 전
+		}
+		mark := "same"
+		if o != nw {
+			mark, diff = "DIFF", diff+1
+		}
+		n++
+		fmt.Printf("world %-28s %-7s held=%-5v old=%-30s v6=%-26s %s\n", name, r.Symbol, r.Held, o, nw, mark)
+	}
+	return n, diff
+}
+
+func TestW3bMeasure(t *testing.T) {
+	total, diffs := 0, 0
+	add := func(n, d int) { total, diffs = total+n, diffs+d }
+	// 세계 1: TestAssembleLaneBKR.
+	mem := &discMem{resp: laneBResp(laneBDocs(t))}
+	in := laneBDay(t, krDay, map[string][]dspec{"005930": laneBBase(300), "105560": laneBAbove(), "000100": laneBAbove()}, "005930", "105560", "000100")
+	if _, err := laneBAssemble(t, &in, mem, 1000, "000100"); err != nil {
+		t.Fatal(err)
+	}
+	add(measureWorld(t, "AssembleLaneBKR", in))
+	c := in.LaneBCalls
+	fmt.Printf("calls AssembleLaneBKR (후보 3: 005930 가격 통과 신규 · 105560 가격 탈락 신규 · 000100 가격 탈락 보유, 후보군 3): market=%d held=%d peers=%d candidates=%d total=%d\n", c.Market, c.Held, c.Peers, c.Candidates, mem.total())
+	fmt.Printf("price-screened new candidate 105560: candidate docs (alot+shares) calls=%d, all calls incl. peer docs=%d\n", laneBDocsOf(mem, "00688996"), mem.calls("corp_code=00688996"))
+	fmt.Printf("held price-failed 000100: candidate docs calls=%d, all calls=%d\n", laneBDocsOf(mem, "00000100"), mem.calls("corp_code=00000100"))
+	fmt.Printf("cvbd calls (world 1, no listed CB): %d\n", mem.calls("cvbdIsDecsn.json"))
+	// 세계 1b: 후보군 기록 없음.
+	mem = &discMem{resp: laneBResp(laneBDocs(t))}
+	in = laneBDay(t, krDay, map[string][]dspec{"105560": laneBAbove(), "000100": laneBAbove()}, "105560", "000100")
+	in.Universe = nil
+	if _, err := laneBAssemble(t, &in, mem, 1000, "000100"); err != nil {
+		t.Fatal(err)
+	}
+	fmt.Printf("no-universe world: price-screened new candidate 105560 all calls=%d; held 000100 calls=%d; split %+v\n", mem.calls("corp_code=00688996"), mem.calls("corp_code=00000100"), *in.LaneBCalls)
+	// 세계 2~4: TestAssembleLaneBLogicStopFromDocuments 의 세 변형.
+	high := laneBBase(300)
+	high[299] = dspec{"99000000", "99000000", "99000000", "99000000", "1000"}
+	world := func() StageInput {
+		return laneBDay(t, krDay, map[string][]dspec{"005930": laneBBase(300), "000100": high, "000200": laneBBase(300), "777777": laneBBase(300)}, "005930", "000100", "000200", "777777")
+	}
+	docs := func(samsungCvbd []byte) dartDocs {
+		d := laneBDocs(t)
+		d.docs["list 1"] = laneBCBPage(t, laneBCBUnrelated, [4]string{"00126380", "005930", "[기재정정]" + laneBCBName, "20260520000002"},
+			[4]string{"00000200", "000200", "주요사항보고서(전환사채권발행결정 철회)", "20261020000001"})
+		if samsungCvbd != nil {
+			d.docs["cvbd 00126380"] = samsungCvbd
+		}
+		return d
+	}
+	for _, v := range []struct {
+		name string
+		cvbd []byte
+	}{{"FromDocuments/large-CB", laneBCvbd(t, "00126380", [2]string{"20260520000002", "999,999,999,999,999"})}, {"FromDocuments/no-detail", nil}, {"FromDocuments/small-CB", laneBCvbd(t, "00126380", [2]string{"20260520000002", "1,000"})}} {
+		mem := &discMem{resp: laneBResp(docs(v.cvbd))}
+		in := world()
+		if _, err := laneBAssemble(t, &in, mem, 1000, "000100", "777777"); err != nil {
+			t.Fatal(err)
+		}
+		add(measureWorld(t, v.name, in))
+		fmt.Printf("calls %s: %+v cvbd=%d\n", v.name, *in.LaneBCalls, mem.calls("cvbdIsDecsn.json"))
+	}
+	fmt.Printf("SUMMARY assembled records=%d differing old-vs-v6=%d\n", total, diffs)
+}

@@ -583,7 +583,9 @@ func TestSupplierFetchesHeldAndPendingSymbols(t *testing.T) {
 	}
 	b10 := sig.Day.Daily["000010"]
 	wantB, _ := universeMarketCap(b10[len(b10)-1].Close, "100")
-	if len(sig.Day.CandidatesB) != 2 || sig.Day.CandidatesB[1].Symbol != "000010" || *sig.Day.CandidatesB[1].MarketCap != wantB || sig.Day.CandidatesB[1].Upside != nil {
+	// W3b: 후보군 밖 레인 B 보유 종목(B-noavg 의 000040)은 뒤에 붙고 시가총액 nil(D10 75 — 논리 손절을 판정받게). 계좌 A 보유분은 붙이지 않음(같은 종목이라 한 번).
+	if len(sig.Day.CandidatesB) != 3 || sig.Day.CandidatesB[1].Symbol != "000010" || *sig.Day.CandidatesB[1].MarketCap != wantB || sig.Day.CandidatesB[1].Upside != nil ||
+		sig.Day.CandidatesB[2].Symbol != "000040" || sig.Day.CandidatesB[2].MarketCap != nil {
 		t.Errorf("레인 B 후보 %+v", sig.Day.CandidatesB)
 	}
 	if !strings.HasPrefix(dClose.Timestamp, day) {

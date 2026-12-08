@@ -54,6 +54,11 @@ type StageInput struct {
 	// LaneAScores 는 레인 A 공시 조립 기록임(가격을 통과해 공시를 받은 후보만 — 채점 결과 · 결측 사유, assemble_lanea.go). 리포트만 읽음.
 	// nil(JSON null) = 기록 없음(체결 단계 · 조립기 없음), 빈 목록 = 기록됨 · 0건(가격 통과 후보 없음) — 위 다섯 기록과 같은 관례.
 	LaneAScores []LaneAScore `json:"lane_a_scores"`
+	// LaneBRecords 는 레인 B 공시 조립 기록임(보유 종목 + 가격 통과 후보 — 결측 사유 · 적정가 · 논리 손절과 그 근거, assemble_laneb.go). 리포트만 읽음.
+	// LaneBCalls 는 그 단계 레인 B 공시 호출 수의 나눔(사람 결정 D10 75 「보유분과 후보분을 나눠」). 둘 다 레인 B 조립기가 돈 KR 신호 단계에만 있고
+	// omitempty 라 그 밖 단계의 inputs.json 바이트는 이 필드가 없던 때와 같음.
+	LaneBRecords []LaneBRecord `json:"lane_b_records,omitempty"`
+	LaneBCalls   *LaneBCalls   `json:"lane_b_calls,omitempty"`
 	// Universe 는 신호 단계가 쓴 후보군임(design D12 — 주 1회 갱신은 그 주 첫 단계의 이 기록을 다음 실행이 다시 읽음).
 	// 체결 단계와 공급자 없는 시험 입력에서는 nil 이고 omitempty 라 그때 inputs.json 바이트는 이 필드가 없던 때와 같음.
 	Universe *UniverseRecord `json:"universe,omitempty"`
@@ -89,6 +94,34 @@ type LaneAScore struct {
 	// USEarnings 는 US 실적 구간 판정의 까닭임(US 만, assemble_us.go): earnings_window_estimate · earnings_prior_year_8k_missing(둘 다 매수 안 함) ·
 	// outside_window(구간 밖) · future_calendar_unconfirmed · submissions_coverage · cik_absent · submissions_<사유> · trading_days_short(방어용)(모두 nil → 보류). KR 은 빈 값.
 	USEarnings string `json:"us_earnings,omitempty"`
+}
+
+// LaneBRecord 는 레인 B 종목 하나의 공시 조립 기록임(만드는 코드는 assemble_laneb.go). Missing 이 빈 목록이면 공시 필드를 다 채움.
+type LaneBRecord struct {
+	Symbol    string      `json:"symbol"`
+	Held      bool        `json:"held,omitempty"`   // 레인 B 열린 포지션 — 가격 선판정과 무관하게 받음(D10 75)
+	Latest    string      `json:"latest,omitempty"` // 단계 날짜까지 접수된 최신 정기보고서(「연도 종류」)
+	Missing   []string    `json:"missing"`
+	Valuation []ValRecord `json:"valuation,omitempty"` // 정밀식 · 간이식(관측가 = D 종가)
+	// LogicStop 은 CandidateB.LogicStop 과 같은 값임(nil = 판정 불가, 정의는 logicstop.go — D10 82). LogicStopFiling 은 사유의 근거 접수번호,
+	// LogicStopRatio 는 사유가 전환사채일 때 그 건의 권면총액 ÷ 자본총계. CB 는 확인한 12개월 발행결정 건별 비율(사유와 무관하게 남김).
+	LogicStop       *string       `json:"logic_stop"`
+	LogicStopFiling string        `json:"logic_stop_filing,omitempty"`
+	LogicStopRatio  string        `json:"logic_stop_ratio,omitempty"`
+	CB              []LogicStopCB `json:"convertible_bonds,omitempty"`
+	// UpsideNonPositive 는 보유 종목의 다시 계산한 정밀식 상승여력이 0 이하인 날 그 값임(D10 82 (사) — 사유로만 기록, 주문 없음). 그 밖은 빈 값.
+	UpsideNonPositive string `json:"upside_nonpositive,omitempty"`
+	// Dividend 는 배당 달력 항목임 — 공시에 배당락일 · 기준일이 없어 늘 미반영(disclosure_dividend.go, 0 으로 채우지 않음).
+	Dividend *DividendCalendarEntry `json:"dividend,omitempty"`
+}
+
+// LaneBCalls 는 레인 B 공시 HTTP 호출 수임(캐시 적중은 0). 보유 = 레인 B 열린 포지션 종목 문서(같은 문서를 후보도 쓰면 보유분으로 셈 — 보유를 먼저 받음),
+// 후보 = 가격 통과 신규 후보 문서, 비교 기업 = 업종 평균 표본(D10 65), 시장 = 전환사채 목록 등 시장 전체 문서.
+type LaneBCalls struct {
+	Held       int `json:"held"`
+	Candidates int `json:"candidates"`
+	Peers      int `json:"peers"`
+	Market     int `json:"market"`
 }
 
 // discFormatReasons 는 「응답 형식 오류」로 치는 결정적 공시 실패 사유임(D10 71 범위 — 비 JSON · 모양 불일치 · 표본 밖 모양 · 본문 상한).

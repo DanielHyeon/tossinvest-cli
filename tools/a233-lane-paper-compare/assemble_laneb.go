@@ -1,0 +1,379 @@
+package main
+
+// assemble_laneb.go 는 신호 단계의 레인 B 공시 조립임(KR 전용 — design D12 추가 5 W3b, D10 50 · 65 · 66 · 71 · 72 · 75).
+// 받는 대상: 레인 B 열린 포지션 종목(가격 선판정과 무관 — D10 75) ∪ 가격 선판정(laneBPriceScreen)을 통과한 신규 후보(떨어진 신규 후보는 공시 호출 0 — D10 50).
+// 받는 순서(D10 72 「보유 종목 먼저」): 시장 전체 문서(corpCode · 전환사채 목록) → 보유 종목 문서 → 비교 기업(후보군 전체, 가격과 무관 — D10 65) → 신규 후보 문서.
+// 판정: 종목마다 재무 필터(FinEvaluate, 비교 기업 포함) → FilterPass, 적정가(ValEvaluate, 관측가 = D 종가) → Upside, 논리 손절(LogicStopDecide 한 곳 — logicstop.go, D10 82) → LogicStop.
+// 논리 손절 ② 의 권면총액은 목록에 12개월 안 발행결정(또는 「전환사채」 를 포함하지만 같지 않은 이름)이 있는 종목만 발행결정 상세를 받음(없는 종목은 호출 0).
+// 실패 구분은 레인 A 조립과 같음: 종목 · 문서 하나의 결정적 실패(모양 · 비 JSON · 없음)는 그 종목만 결측(사유 기록 · 단계 계속),
+// 일시 실패(5xx · 전송 · 시간 초과 · 401 · 403 걸쇠)와 시장 전체 문서의 그 밖 실패는 오류(그 단계를 쓰지 않음),
+// 한도(discLimit)는 단계를 쓰고 다 못 받은 종목을 통째로 refresh_deferred(비교 기업은 QueryFailed), 메우기(ds.backfill)는 캐시만 읽음.
+// 감사의견(S1)은 판정에 넣지 않음(W3c · D10 74).
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"math/big"
+	"slices"
+)
+
+// laneABDisc 는 레인 A · B 공시 조립기임(run 이 끼움). Lanes 는 W3c(감사의견 · CB 편입) 끝까지 (true, false) — KR run 은 거부 그대로이고 레인 B 조립은 시험으로만 돎.
+type laneABDisc struct{}
+
+func (laneABDisc) Lanes() (bool, bool) { return true, false }
+
+func (laneABDisc) Assemble(ctx context.Context, ds *discSession, in *StageInput) error {
+	if err := assembleLaneA(ctx, ds, in); err != nil {
+		return err
+	}
+	return assembleLaneB(ctx, ds, in)
+}
+
+// laneBHeld 는 직전 원장의 시장 m 레인 B 계좌(B · B-noavg) 열린 포지션 종목임(정렬 · 중복 없음).
+// 계좌 A 와 대기 주문만 있는 종목은 넣지 않음(D10 75 Manager — 「보유 종목만」). heldSymbols(세 계좌 · 대기 주문 포함)와 다른 집합.
+func laneBHeld(prev Ledger, m Market) []string {
+	var out []string
+	for _, a := range prev.Accounts {
+		if a.ID != AccountB && a.ID != AccountBNoAvg {
+			continue
+		}
+		for _, p := range a.Positions {
+			if p.Market == m {
+				out = append(out, p.Symbol)
+			}
+		}
+	}
+	slices.Sort(out)
+	return slices.Compact(out)
+}
+
+// laneBSlot 은 받는 종목 하나의 조립 재료임.
+type laneBSlot struct {
+	held   bool
+	d      krStockDocs
+	shares *ValFact
+	basis  string           // 주식수 근거(D10 43 — 「대체」 이면 SharesSubstituted)
+	cb     []DartCBDecision // 12개월 안 발행결정 상세(단계 날짜까지 접수)
+	cbOK   bool             // 발행결정을 끝까지 확인함(목록에 없음 · 상세 조회 성공) — false 면 논리 손절 ② 판정 불가
+	whole  string           // 통째 결측 사유(refresh_deferred · 시장 전체 문서 메우기 원문 없음) — 받은 문서를 판정에 쓰지 않음
+	src    []SourceRecord   // 그 종목 문서 출처
+	rec    LaneBRecord
+}
+
+// assembleLaneB 는 in 의 레인 B 후보에 공시 필드를 채우고 기록(lane_b_records · fin_results · shares_substituted · lane_b_calls)을 적음. KR 밖은 아무것도 안 함.
+func assembleLaneB(ctx context.Context, ds *discSession, in *StageInput) error {
+	if in.Day.Market != MarketKR {
+		return nil
+	}
+	c, err := newDayCtx(in.Day, RegimeResult{})
+	if err != nil {
+		return err // SignalPhase 도 같은 입력에서 실패함(구조 결함) — 쓰지 않음
+	}
+	var heldB []string
+	if ds != nil {
+		heldB = ds.heldB
+	}
+	var heldIdx, newIdx []int
+	for i, cand := range in.Day.CandidatesB {
+		switch {
+		case slices.Contains(heldB, cand.Symbol):
+			heldIdx = append(heldIdx, i) // 가격 선판정을 보지 않음(D10 75)
+		case laneBPriceScreen(c, cand.Symbol) == "":
+			newIdx = append(newIdx, i)
+		}
+	}
+	calls := &LaneBCalls{}
+	in.LaneBCalls, in.FinResults, in.SharesSubstituted = calls, []FinResult{}, []string{}
+	if len(heldIdx)+len(newIdx) == 0 {
+		return nil
+	}
+	if ds == nil {
+		return errors.New("a233: lane B needs a disclosure session (run opens it)")
+	}
+	day := in.Day.Date
+	dartCalls := func() int { return ds.c.dart.calls }
+	slots := map[int]*laneBSlot{}
+	for _, i := range heldIdx {
+		slots[i] = &laneBSlot{held: true}
+	}
+	for _, i := range newIdx {
+		slots[i] = &laneBSlot{}
+	}
+
+	// 1) 시장 전체 문서. 한도면 받을 종목 전원 refresh_deferred, 메우기 원문 없음이면 전원 그 사유(단계는 씀), 그 밖 실패는 단계 미기록(레인 A 의 표와 같은 규칙).
+	n := dartCalls()
+	doc := discDocCorpCode
+	ids, err := ds.dartCorpCodes(ctx, day)
+	var cb DartCBList
+	if err == nil {
+		doc = discDocCBList
+		cb, err = ds.dartCBList(ctx, day)
+	}
+	calls.Market = dartCalls() - n
+	src := ds.take()
+	if err != nil {
+		why := ""
+		if discLimit(err) {
+			why = disclosureGapDeferred
+		} else if w, ok := discMissReason(doc, err); ok && discBackfillMiss(w) {
+			why = w
+		} else {
+			return fmt.Errorf("a233: lane B KR %s %s: %w", day, doc, err)
+		}
+		for _, sl := range slots {
+			sl.whole = why
+		}
+	} else {
+		// 2) 보유 종목 문서 → 3) 비교 기업 → 4) 신규 후보 문서.
+		load := func(idx []int, count *int) error {
+			for _, i := range idx {
+				sl, sym := slots[i], in.Day.CandidatesB[i].Symbol
+				n := dartCalls()
+				err = laneBLoad(ctx, ds, ids, cb, sl, sym, day)
+				*count += dartCalls() - n
+				sl.src = ds.take()
+				if err != nil {
+					if !discLimit(err) {
+						return fmt.Errorf("a233: lane B KR %s %s: %w", day, sym, err)
+					}
+					// 일부만 받은 종목도 통째로 「갱신 못 함」 — 부분 문서로 판정하지 않음(레인 A 와 같음).
+					*sl = laneBSlot{held: sl.held, whole: disclosureGapDeferred}
+				}
+			}
+			return nil
+		}
+		if err := load(heldIdx, &calls.Held); err != nil {
+			return err
+		}
+		var peers []FinPeer
+		n := dartCalls()
+		if in.Universe != nil && in.Universe.Status == universeStatusOK {
+			peers = []FinPeer{}
+			for _, mb := range in.Universe.Members {
+				p, err := laneBPeer(ctx, ds, ids, mb.Symbol, day)
+				if err != nil {
+					return fmt.Errorf("a233: lane B KR %s peer %s: %w", day, mb.Symbol, err)
+				}
+				peers = append(peers, p)
+			}
+		}
+		calls.Peers = dartCalls() - n
+		src = append(src, ds.take()...)
+		if err := load(newIdx, &calls.Candidates); err != nil {
+			return err
+		}
+		for i := range in.Day.CandidatesB {
+			if sl, ok := slots[i]; ok && sl.whole == "" {
+				price, _ := laneAClose(in.Day, in.Day.CandidatesB[i].Symbol) // 관측가 = D 종가(레인 A 와 같은 원문). 없으면 "" — 적정가 결측
+				if fin := laneBJudge(&in.Day.CandidatesB[i], sl, day, price, cb, peers); fin != nil {
+					in.FinResults = append(in.FinResults, *fin)
+				}
+			}
+		}
+	}
+	// 5) 기록은 후보 순서(받는 순서와 무관 — 레인 A 와 같은 관례). 출처: 시장 전체 · 비교 기업 → 종목마다.
+	for i := range in.Day.CandidatesB {
+		sl, ok := slots[i]
+		if !ok {
+			continue
+		}
+		cand := &in.Day.CandidatesB[i]
+		if sl.whole != "" {
+			sl.rec = LaneBRecord{Missing: []string{sl.whole}}
+		}
+		sl.rec.Symbol, sl.rec.Held, sl.rec.LogicStop = cand.Symbol, sl.held, cand.LogicStop
+		sl.rec.Missing = laneBDone(sl.rec.Missing)
+		cand.DisclosureGap = laneAGap(sl.rec.Missing)
+		in.LaneBRecords = append(in.LaneBRecords, sl.rec)
+		if sl.basis == DartSharesBasisIssuedSubstitute {
+			in.SharesSubstituted = append(in.SharesSubstituted, cand.Symbol)
+		}
+		src = append(src, sl.src...)
+	}
+	in.Sources = append(in.Sources, src...)
+	return nil
+}
+
+// laneBDone 은 결측 사유를 정렬 · 중복 제거함(빈 목록 = 공시 필드를 다 채움). 빈 사유는 버림(LaneAScore.done 과 같은 관례).
+func laneBDone(m []string) []string {
+	return LaneAScore{Missing: m}.done().Missing
+}
+
+// laneBLoad 는 레인 B 종목 하나의 문서를 sl 에 채움: 공통 묶음(loadKRStock — 정기보고서 · 업종 · 주당 배당) + 주식 총수(직전 사업보고서, D10 43)
+// + 전환사채 발행결정 상세(목록에 그 종목 행이 있을 때만 — D10 82 ②). 결정적 실패는 sl.d.missing, 일시 실패 · 한도는 오류.
+func laneBLoad(ctx context.Context, ds *discSession, ids map[string]string, cb DartCBList, sl *laneBSlot, sym, day string) error {
+	d, err := loadKRStock(ctx, ds, ids, sym, day)
+	sl.d = d
+	if err != nil || d.p.latestQ == 0 {
+		return err // 정기보고서가 없으면 적정가 · 논리 손절 모두 판정 불가 — 더 받지 않음
+	}
+	sh, at, noData, err := ds.dartShares(ctx, d.corp, d.dpsYear, day)
+	switch {
+	case err != nil:
+		w, ok := discMissReason(discDocShares, err)
+		if !ok {
+			return err
+		}
+		sl.d.missing = append(sl.d.missing, w)
+	case noData:
+		sl.d.missing = append(sl.d.missing, "shares_report_absent")
+	case !krFiledOnOrBefore(sh.FilingID, day):
+		sl.d.missing = append(sl.d.missing, "shares_filed_after_stage")
+	default:
+		if pick := dartValShares(sh, at); pick.Shares != nil {
+			sl.shares, sl.basis = pick.Shares, pick.Basis
+		} else {
+			sl.d.missing = append(sl.d.missing, pick.Missing)
+		}
+	}
+	// 목록에 발행결정이 없고 애매한 이름도 없으면 「12개월 발행결정 없음」 확인 끝(호출 0).
+	listed := len(cb.Filings[sym]) > 0
+	if !listed && len(cb.Held[sym]) == 0 {
+		sl.cbOK = true
+		return nil
+	}
+	bgn, end, err := dartCBWindow(day)
+	if err != nil {
+		return err
+	}
+	decs, noData, err := ds.dartCBDecisions(ctx, d.corp, bgn, end, day)
+	if err != nil {
+		w, ok := discMissReason(discDocCvbd, err)
+		if !ok {
+			return err
+		}
+		sl.d.missing = append(sl.d.missing, w)
+		return nil
+	}
+	for _, x := range decs {
+		if krFiledOnOrBefore(x.FilingID, day) { // 단계 날짜 뒤 접수(정정본 등)는 미래 정보라 쓰지 않음
+			sl.cb = append(sl.cb, x)
+		}
+	}
+	if listed && (noData || len(sl.cb) == 0) {
+		// 목록은 발행결정이 있다는데 상세가 없음 — 규모를 모르는 건이 있는 셈이라 판정 불가(없음으로 바꾸지 않음).
+		sl.d.missing = append(sl.d.missing, "cvbd_unmatched")
+		return nil
+	}
+	sl.cbOK = true
+	return nil
+}
+
+// laneBPeer 는 업종 평균의 비교 기업 하나임(기업개황 업종 + 최신 정기보고서의 부채총계 · 자본총계 — D10 65).
+// 조회 실패(한도 · 결정적 실패 · 메우기 원문 없음 · 법인코드 없음 · 기업개황 없음 · 업종 코드 비거나 깨짐)는 목록에서 빼지 않고 QueryFailed 로 넘김
+// (조용히 빠지면 표본이 줄어 「적용 불가 통과」 쪽으로 밀림 — review §32). 업종을 모르면 코드 ""(그 기업이 어느 중분류일지 몰라 모든 중분류 보류),
+// 업종을 안 뒤 재무만 실패하면 그 코드를 남김(D10 65 「실패는 그 중분류만 보류」). 정기보고서가 아예 없으면 실패가 아니라 값 없음(finfilter 가 세지 않음).
+// 일시 실패(한도 밖 — 5xx · 전송 · 걸쇠)는 오류(단계 미기록).
+func laneBPeer(ctx context.Context, ds *discSession, ids map[string]string, sym, day string) (FinPeer, error) {
+	failed := FinPeer{Symbol: sym, QueryFailed: true}
+	hard := func(err error) bool { return !discLimit(err) && discTransient(err) }
+	corp, ok := ids[sym]
+	if !ok {
+		return failed, nil
+	}
+	co, noData, err := ds.dartCompany(ctx, corp, day)
+	if err != nil {
+		if hard(err) {
+			return failed, err
+		}
+		return failed, nil
+	}
+	if div, derr := finDivision(co.IndustryCode); noData || derr != nil || div == "" {
+		return failed, nil
+	}
+	failed.IndustryCode = co.IndustryCode
+	p, why, err := krLatest(ctx, ds, corp, day)
+	switch {
+	case err != nil && hard(err):
+		return failed, err
+	case err != nil:
+		return failed, nil
+	case slices.Equal(why, []string{"no_periodic_report"}):
+		return FinPeer{Symbol: sym, IndustryCode: co.IndustryCode}, nil
+	case why != nil:
+		return failed, nil
+	}
+	r := p.latest()
+	return FinPeer{Symbol: sym, IndustryCode: co.IndustryCode, TotalLiabilities: r.TotalLiabilities, TotalEquity: r.TotalEquity}, nil
+}
+
+// laneBJudge 는 받은 문서로 종목 하나의 CandidateB 공시 필드와 기록(sl.rec)을 채움(호출 0). 비교 기업을 넣은 재무 필터 결과를 돌려줌(기록용, 못 돌렸으면 nil).
+// 결측은 0 이나 추정으로 채우지 않음: 업종 · 필터 · 상승여력 · 논리 손절 중 못 정한 것은 nil 이고 그 까닭을 sl.rec.Missing 에 남김.
+// peers 가 nil 이면 그날 후보군(비교 기업 집합)을 확인하지 못한 단계 — 업종 평균을 낼 수 없어 FilterPass nil(빈 표본의 적용 불가 통과로 흘리지 않음).
+func laneBJudge(cand *CandidateB, sl *laneBSlot, day, price string, cb DartCBList, peers []FinPeer) *FinResult {
+	d, rec := sl.d, &sl.rec
+	rec.Missing = append(rec.Missing, d.missing...)
+	dc := dividendCalendarFromDisclosure(cand.Symbol, discGroupDART, d.dps)
+	rec.Dividend = &dc // 배당락일이 공시에 없어 늘 미반영(disclosure_dividend.go)
+	code := ""         // 깨진 · 빈 업종 코드는 필터에 넘기지 않음(업종 평균 · 절대 상한이 보류 — finDivision 오류로 종목 평가 전체가 멈추지 않게)
+	if d.industry != nil {
+		switch div, err := finDivision(*d.industry); {
+		case err != nil:
+			rec.Missing = append(rec.Missing, "sector_invalid")
+		case div == "":
+			rec.Missing = append(rec.Missing, "sector_absent")
+		default:
+			cand.Sector, code = &div, *d.industry
+		}
+	}
+	if d.p.latestQ == 0 {
+		rec.Missing = append(rec.Missing, "logic_stop_undecided") // 정기보고서를 못 받음 → 논리 손절 판정 불가(④)
+		return nil
+	}
+	rec.Latest = fmt.Sprintf("%d %s", d.p.latestY, valKindOf(d.p.latestQ))
+	var fin *FinResult
+	if peers == nil {
+		rec.Missing = append(rec.Missing, "peer_set_unconfirmed")
+	} else {
+		in := FinInput{Symbol: cand.Symbol, AsOf: day, IndustryCode: code, LatestFiscalYear: d.p.latestY, LatestQuarter: d.p.latestQ, Reports: d.p.list(),
+			Peers:                  slices.DeleteFunc(slices.Clone(peers), func(p FinPeer) bool { return p.Symbol == cand.Symbol }),
+			ConvertibleBondFilings: cb.Filings[cand.Symbol],
+			// 목록에 「포함하지만 같지 않은」 이름이 있으면 그 종목 CB 항목은 보류(D10 45) — 조회했어도 「없음」으로 보지 않음.
+			ConvertibleBondChecked: len(cb.Held[cand.Symbol]) == 0}
+		if r, err := FinEvaluate(in); err != nil {
+			rec.Missing = append(rec.Missing, "fin_filter_invalid") // 그 종목 · 비교 기업 자료 결함 — 그 종목만(design D6 「호출자가 종목별로 격리」)
+		} else {
+			fin = &r
+			switch r.Status {
+			case FinStatusExclude:
+				cand.FilterPass = bPtrUS(false)
+			case FinStatusHold:
+				rec.Missing = append(rec.Missing, "fin_filter_hold")
+			default: // pass · 적용 불가 통과(종합은 통과와 같음 — 상수로만 비교)
+				cand.FilterPass = bPtrUS(true)
+			}
+		}
+	}
+	if price == "" {
+		rec.Missing = append(rec.Missing, "observed_price_absent")
+	} else if vals, err := ValEvaluate(ValInput{Symbol: cand.Symbol, LatestFiscalYear: d.p.latestY, LatestQuarter: d.p.latestQ, Reports: d.p.list(),
+		Shares: sl.shares, DPS: d.dps, ObservedPrice: price}); err != nil {
+		rec.Missing = append(rec.Missing, "valuation_invalid")
+	} else {
+		rec.Valuation = vals
+		if p := vals[0]; p.ValuationModel == ValModelPrecise && p.Status == ValStatusOK {
+			up, _ := new(big.Rat).SetString(p.Upside) // ValDecide 의 RatString — 늘 읽힘
+			// CandidateB.Upside 는 10진 문자열이라 1e-6 단위 내림으로 적음: 문턱 0.5 · 0.3 은 그 단위의 배수라 내림이 비교 결과를 바꾸지 않음.
+			u := floorTo(up, ratio("0.000001")).FloatString(6)
+			cand.Upside = &u
+			if sl.held && up.Sign() <= 0 {
+				rec.UpsideNonPositive = p.Upside // 사유로만 기록 — 논리 손절이 아니고 주문 없음(D10 82 (사))
+			}
+		} else {
+			rec.Missing = append(rec.Missing, "valuation_hold")
+		}
+	}
+	ls, err := LogicStopDecide(LogicStopInput{LatestFiscalYear: d.p.latestY, LatestQuarter: d.p.latestQ, Reports: d.p.list(),
+		CBChecked: sl.cbOK, CBDecisions: sl.cb})
+	if err != nil {
+		rec.Missing = append(rec.Missing, "logic_stop_invalid")
+	} else {
+		cand.LogicStop, rec.LogicStopFiling, rec.LogicStopRatio, rec.CB = ls.Reason, ls.FilingID, ls.Ratio, ls.CB
+	}
+	if cand.LogicStop == nil {
+		// 판정 불가의 까닭(빠진 분기 보고서 · 근거 접수번호 없음 등 LogicStopResult.Missing)도 남김 — 보유 종목이 왜 물타기 중단인지 기록에서 보이게.
+		rec.Missing = append(append(rec.Missing, "logic_stop_undecided"), ls.Missing...)
+	}
+	return fin
+}

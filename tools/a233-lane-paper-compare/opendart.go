@@ -680,22 +680,43 @@ func (c *discClient) dartConvertibleBonds(ctx context.Context, bgn, end string) 
 			return DartCBList{}, errors.New("a233: opendart list date shape")
 		}
 	}
+	return c.dartCBCollect(func(page int) (DartListPage, error) {
+		body, err := c.dartJSONBody(ctx, path, dartCBListQuery(bgn, end, page))
+		if err != nil {
+			return DartListPage{}, err
+		}
+		return c.dartCBPage(body, page)
+	})
+}
+
+// dartCBListQuery 는 전환사채 목록 한 쪽의 질의임(키 제외).
+func dartCBListQuery(bgn, end string, page int) url.Values {
+	return url.Values{"bgn_de": {bgn}, "end_de": {end}, "pblntf_ty": {"B"}, "page_no": {strconv.Itoa(page)}, "page_count": {strconv.Itoa(dartListPageCount)}}
+}
+
+// dartCBPage 는 목록 한 쪽 본문을 풂(모양 불일치는 schema 실패).
+func (c *discClient) dartCBPage(body []byte, page int) (DartListPage, error) {
+	p, err := parseDartListPage(body, page)
+	if err != nil {
+		return DartListPage{}, discSchema(&c.dart, dartHost+"/api/list.json", err)
+	}
+	return p, nil
+}
+
+// dartCBCollect 는 쪽을 1 부터 끝 쪽까지 읽어 모음(쪽 읽기는 get — 클라이언트 직접 · 공시 세션 캐시 경유가 같은 모음 규칙을 씀).
+// 한 쪽이라도 실패하거나 총건수 · 총쪽수가 쪽 사이에 바뀌면 전체 오류 — 부분 목록으로 「공시 없음」을 만들지 않음.
+func (c *discClient) dartCBCollect(get func(page int) (DartListPage, error)) (DartCBList, error) {
 	out := newDartCBList()
 	var first DartListPage
 	for page := 1; ; page++ {
-		q := url.Values{"bgn_de": {bgn}, "end_de": {end}, "pblntf_ty": {"B"}, "page_no": {strconv.Itoa(page)}, "page_count": {strconv.Itoa(dartListPageCount)}}
-		body, err := c.dartJSONBody(ctx, path, q)
+		p, err := get(page)
 		if err != nil {
 			return DartCBList{}, err
-		}
-		p, err := parseDartListPage(body, page)
-		if err != nil {
-			return DartCBList{}, discSchema(&c.dart, dartHost+path, err)
 		}
 		if page == 1 {
 			first = p
 		} else if p.TotalPage != first.TotalPage || p.TotalCount != first.TotalCount {
-			return DartCBList{}, discFail(&c.dart, dartHost+path, discReasonSchema, "list: totals moved between pages")
+			return DartCBList{}, discFail(&c.dart, dartHost+"/api/list.json", discReasonSchema, "list: totals moved between pages")
 		}
 		addConvertibleBonds(out, p.Rows)
 		if page >= p.TotalPage {
