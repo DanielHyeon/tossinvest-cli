@@ -1,0 +1,81 @@
+# a233 W3c-A Manager 독립 변이 — 로트 끝 5822f53a4(첫 판 50개) · a9 손짓 고쳐 다시 · 시험 보강 2ae7d7f55 뒤 생존 여덟 다시. 하네스 ../harness/w3ca_mutation/manager_mutate_a4.py(메모리 상한 6G)
+## 1) 첫 판 — 5822f53a4, 2026-12-09
+SOURCE sha256 ac3c4f8e5e79172773d04becff12e15d7fab9f7f518399bf6229039b17748dce
+CONTROL (무변이) SURVIVED []
+a1 CAUGHT | 마지막 창이 bgn 앞으로 넘어감(12개월 밖을 물음) | opendart.go | 잡은 시험: TestDartConvertibleBondsPaging, TestW3caCBListSplitsWindows, TestW3caCBListWindows, TestW3caCBListWindowsOneDayTail
+a2 CAUGHT | 창 길이를 12개월로 되돌림(서버 3개월 제한 위반) | opendart.go | 잡은 시험: TestAssembleLaneBKR, TestW3caAuditCalls, TestW3caCBListOneWindowFailsAll, TestW3caCBListSplitsWindows, TestW3caCBListWindows
+a3 CAUGHT | bgn 하루짜리 마지막 창을 안 물음 | opendart.go | 잡은 시험: TestW3caCBListWindowsOneDayTail
+a4 CAUGHT | 창 사이 하루 빈틈 | opendart.go | 잡은 시험: TestW3caCBListOneWindowFailsAll, TestW3caCBListSplitsWindows, TestW3caCBListWindows, TestW3caCBListWindowsOneDayTail
+a5 CAUGHT | 실패한 창을 건너뛰고 나머지로 목록을 만듦(부분 목록 = 공시 없음) | opendart.go | 잡은 시험: TestAssembleLaneBFormatErrorIsolated, TestDartConvertibleBondsPaging, TestDartGuardsPinnedAfterReview, TestDiscSecretsNeverLeakOnAnyPath, TestW3caCBListBackfillKeepsCache, TestW3caCBListDropKeepsOtherDays, TestW3caCBListOneWindowFailsAll, TestW3caCBListTotalsMovedNotStuck
+a6 CAUGHT | 창을 합칠 때 애매한 이름(Held)을 버림 | opendart.go | 잡은 시험: TestAssembleLaneBCBIntoFinFilter, TestAssembleLaneBLogicStopFromDocuments, TestDartConvertibleBondsReturnsHeld
+a7 SURVIVED | 뒤 창이 앞 창의 같은 종목 발행결정을 덮음 | opendart.go | 잡은 시험: -
+a8 SURVIVED | 다른 schema 실패에도 쪽 캐시를 지움 | opendart.go | 잡은 시험: -
+a9 BUILD-FAIL | 창은 나눴지만 질의는 12개월 통째 | opendart.go | 잡은 시험: ./opendart.go:728:9: declared and not used: w
+c1 CAUGHT | 메우기에서도 원문을 지움 | disclosure_cache.go | 잡은 시험: TestW3caCBListBackfillKeepsCache
+c2 CAUGHT | 총계 바뀜 뒤 캐시를 안 지움(고착 그대로) | disclosure_cache.go | 잡은 시험: TestW3caCBListTotalsMovedNotStuck
+c3 SURVIVED | 다른 창의 쪽 캐시까지 지움 | disclosure_cache.go | 잡은 시험: -
+c4 CAUGHT | 다른 단계 날짜의 쪽 캐시까지 지움 | disclosure_cache.go | 잡은 시험: TestW3caCBListDropKeepsOtherDays
+c5 SURVIVED | 실패 창이 아니라 첫 창의 캐시를 지움 | disclosure_cache.go | 잡은 시험: -
+c6 SURVIVED | 감사의견 문서를 단계 날짜 이름이 아닌 고정 이름으로 | disclosure_cache.go | 잡은 시험: -
+b1 CAUGHT | 단계 날짜 뒤 접수된 감사의견을 판정에 씀(미래 정보) | assemble_laneb.go | 잡은 시험: TestW3caAuditLS1Assembly
+b2 CAUGHT | 사업보고서 없음(013)을 통과로 | assemble_laneb.go | 잡은 시험: TestW3caAuditLS1Assembly
+b3 CAUGHT | 감사의견 일시 실패를 결측으로 삼키고 단계를 씀 | assemble_laneb.go | 잡은 시험: TestW3caAuditCalls
+b4 CAUGHT | 한 해 전 사업보고서의 감사의견을 봄 | assemble_laneb.go | 잡은 시험: TestAssembleLaneBFormatErrorIsolated, TestAssembleLaneBKR, TestAssembleLaneBLimitDefersCandidatesNotHeld, TestAssembleLaneBLimits, TestAssembleLaneBLogicStopFromDocuments, TestW3caAuditCalls, TestW3caAuditLS1Assembly
+b5 CAUGHT | 감사의견을 기록에 안 남김 | assemble_laneb.go | 잡은 시험: TestW3caAuditCalls, TestW3caAuditLS1Assembly
+b6 CAUGHT | 원문 문장을 기록에 안 남김 | assemble_laneb.go | 잡은 시험: TestW3caAuditLS1Assembly
+l1 CAUGHT | 접수번호 없는 비적정으로 매도 | logicstop.go | 잡은 시험: TestW3caLogicStopAudit
+l2 CAUGHT | 감사의견 못 읽음을 「사유 없음」 으로(신규 매수 계속) | logicstop.go | 잡은 시험: TestW3caAuditLS1Assembly, TestW3caLogicStopAudit
+l3 CAUGHT | 확인 불가를 「사유 없음」 으로 | logicstop.go | 잡은 시험: TestW3caAuditLS1Assembly, TestW3caLogicStopAudit
+l4 CAUGHT | 모르는 갈래를 「사유 없음」 으로 | logicstop.go | 잡은 시험: TestW3caLogicStopAudit
+l5 CAUGHT | 비적정이 아니면 전부 통과(확인 불가 · 모르는 갈래 포함) | logicstop.go | 잡은 시험: TestW3caAuditLS1Assembly, TestW3caLogicStopAudit
+l6 CAUGHT | 감사의견 매도 사유에 접수번호가 없음 | logicstop.go | 잡은 시험: TestW3caAuditLS1Assembly, TestW3caLogicStopAudit
+l7 CAUGHT | 사유 순서 ② ↔ ③ 뒤집기 | logicstop.go | 잡은 시험: TestW3caLogicStopAudit
+e1 CAUGHT | 닫는 낫표가 다시 절 경계(규칙 1 되돌림) | opendart_audit.go | 잡은 시험: TestDartAuditS6ClauseStops, TestW3ca2GlossExactContent, TestW3ca4AfterWindowToClauseEnd, TestW3ca4D1088NineLines, TestW3caD1085S6Four
+e2 CAUGHT | 겹낫표 「』」 도 경계에서 뺌(문서가 이름 대지 않은 글자) | opendart_audit.go | 잡은 시험: TestDartAuditS6ClauseStops, TestW3ca4AfterWindowToClauseEnd, TestW3caD1085S6Four
+e3 CAUGHT | 「강조사항 없음」 선삭제 안 함(규칙 3) | opendart_audit.go | 잡은 시험: TestW3ca2LeakForms, TestW3ca4DoubleNegationForms, TestW3ca4EmphasisPreDelete, TestW3caD1085S6Four
+e4 CAUGHT | 뒤 창을 다시 12자로(규칙 4 되돌림) | opendart_audit.go | 잡은 시험: TestDartAuditD1076Windows, TestDartAuditD1076Windows/합성_D10_76_뒤_12~13자째_아니_→_제외(W3c-A4_규칙_4), TestDartAuditD1076Windows/합성_D10_76_뒤_13자째_않_→_제외(W3c-A4_규칙_4_—_뒤_창은_절_끝까지,_12자_상한_없음), TestW3ca4AfterWindowToClauseEnd, TestW3ca4DoubleNegationForms, TestW3ca4LongClauseLinear
+e5 CAUGHT | 뒤 창이 줄바꿈을 넘음 | opendart_audit.go | 잡은 시험: TestDartAuditD1076WindowStops, TestDartAuditQualifiedNegationBoundaries, TestDartAuditQualifiedNegationBoundaries/합성_줄을_바꿔_쓴_「한정되지_않습니다」_→_비적정(보수_쪽), TestDartAuditS6ClauseStops, TestW3ca4AfterWindowToClauseEnd
+e6 CAUGHT | 이중 부정을 안 봄(규칙 5) | opendart_audit.go | 잡은 시험: TestW3ca4DoubleNegationForms
+e7 SURVIVED | 같은 절 앞쪽 「한정」 몫의 부정어가 뒤 「한정」 도 지움 | opendart_audit.go | 잡은 시험: -
+e8 SURVIVED | 같은 절 앞쪽 이중 부정이 뒤 「한정」 의 부정을 지움(발동 쪽) | opendart_audit.go | 잡은 시험: -
+e9 CAUGHT | 절이 바뀌어도 앞 절의 창을 다시 씀 | opendart_audit.go | 잡은 시험: TestDartAuditS6LongParagraphLinear, PANIC panic: runtime error: index out of range [7] with length 6 [recovered, repanicked]
+e10 CAUGHT | 용어 꼴 예외 「없음 · 해당없음」 삭제(D10 89 되돌림) | opendart_audit.go | 잡은 시험: TestDartAuditD1076Windows, TestDartAuditD1076Windows/합성_D10_76_한정\n의견(줄바꿈)_+_바로_뒤_없음_→_제외(W3c-A4_용어_꼴_예외), TestDartAuditD1076Windows/합성_D10_76_한정_의견(띄어_씀)_+_바로_뒤_없음_→_제외(W3c-A4_용어_꼴_예외), TestDartAuditS6QualifiedTermForms, TestW3ca3GlossDroppedEqualsPlain, TestW3ca4D1089TermForms
+e11 CAUGHT | 예외가 「적정」 쪽에도 걸림(「적정의견 없음」 이 확인 불가로) | opendart_audit.go | 잡은 시험: TestDartAuditS6CleanDenialWindow, TestW3ca4D1089TermForms
+e12 CAUGHT | 뒤 부정어 「아님」 삭제 | opendart_audit.go | 잡은 시험: TestDartAuditS6QualifiedTermForms, TestW3ca4AfterWindowToClauseEnd
+e13 CAUGHT | 앞 표지 「(연결)한정」 규칙 되살림(D10 88 ① 되돌림) | opendart_audit.go | 잡은 시험: TestW3ca2D1086HumanLines, TestW3ca4D1088NineLines, TestW3ca4ReferenceA1toA10, TestW3ca4ReferenceA1toA10/A9, TestW3caD1085S6Four
+e14 CAUGHT | 용어 꼴이 예외 밖이면 일반 규칙(면제 · 뒤 창)으로 떨어짐 | opendart_audit.go | 잡은 시험: TestDartAuditD1076Windows, TestDartAuditD1076Windows/합성_D10_76_면제_+_한정\n의견_→_비적정(예외는_줄을_넘음), TestDartAuditD1076Windows/합성_D10_76_면제_+_한정의견_→_비적정, TestDartAuditD1076Windows/합성_D10_76_한정의견_+_뒤_않_→_비적정, TestDartAuditD1076Windows/합성_W3c-A4_한정_의견(띄어_씀)_+_뒤_않_→_비적정, TestDartAuditS6QualifiedTermForms, TestW3ca3GlossDroppedEqualsPlain, TestW3caD1085S6Four
+e15 CAUGHT | 선삭제에서 「강조사항 아니…」 빠짐 | opendart_audit.go | 잡은 시험: TestW3ca4EmphasisPreDelete
+e16 CAUGHT | 선삭제에서 「강조사항 아님」 빠짐 | opendart_audit.go | 잡은 시험: TestW3ca4EmphasisPreDelete
+e17 CAUGHT | 이중 부정 「않으면 안」 빠짐 | opendart_audit.go | 잡은 시험: TestW3ca4DoubleNegationForms
+e18 CAUGHT | 이중 부정 「않을 수 없」 빠짐 | opendart_audit.go | 잡은 시험: TestW3ca4DoubleNegationForms
+e19 SURVIVED | 용어 바로 뒤 창 17 → 16자(가장 긴 꼴의 「해당없음」 이 잘림) | opendart_audit.go | 잡은 시험: -
+e20 CAUGHT | 꼴 인식 창 4 → 3자(「감사의견」 · 「(별도)」 를 못 봄) | opendart_audit.go | 잡은 시험: TestDartAuditS6NFKC, TestDartAuditS6QualifiedTermForms, TestDartAuditS6ScopePattern, TestW3caD1085S6Four
+e21 CAUGHT | 앞 창 「면제」 를 안 봄 | opendart_audit.go | 잡은 시험: TestDartAuditD1076WindowStops, TestDartAuditD1076Windows, TestDartAuditD1076Windows/합성_D10_76_앞_11~12자째_면제_→_제외, TestDartAuditQualifiedNegationBoundaries, TestDartAuditQualifiedNegationBoundaries/합성_면제_제외, TestDartAuditQualifiedNegationBoundaries/합성_앞_10~11자째_면제_→_제외(D10_76_뒤집힘_—_창_12), TestDartAuditQualifiedNegationBoundaries/합성_앞_9~10자째_면제_→_제외, TestDartAuditS6ClauseStops, TestDartAuditS6ScopePattern, TestW3ca4AfterWindowToClauseEnd
+e22 CAUGHT | 창 캐시의 절 끝을 문서 끝으로 기억(다음 절의 「한정」 이 앞 절 창을 씀) | opendart_audit.go | 잡은 시험: TestDartAuditS6LongParagraphLinear, PANIC panic: runtime error: index out of range [7] with length 6 [recovered, repanicked]
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 ac3c4f8e5e79172773d04becff12e15d7fab9f7f518399bf6229039b17748dce unchanged
+합계 BUILD-FAIL 1 · CAUGHT 41 · SURVIVED 8
+rc=0
+
+## 2) a9 다시(변이 손짓이 컴파일 안 됐던 것을 고침) — 5822f53a4
+SOURCE sha256 ac3c4f8e5e79172773d04becff12e15d7fab9f7f518399bf6229039b17748dce
+CONTROL (무변이) SURVIVED []
+a9 CAUGHT | 창은 나눴지만 질의는 12개월 통째 | opendart.go | 잡은 시험: TestAssembleLaneBKR, TestW3caAuditCalls, TestW3caCBClientWindows, TestW3caCBListBackfillKeepsCache, TestW3caCBListOneWindowFailsAll, TestW3caCBListSplitsWindows, TestW3caCBListTotalsMovedNotStuck
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 ac3c4f8e5e79172773d04becff12e15d7fab9f7f518399bf6229039b17748dce unchanged
+합계 CAUGHT 1
+
+## 3) 생존 여덟 다시 — 2ae7d7f55(시험 보강 뒤)
+SOURCE sha256 13c84efa14b3baf6058d8c330bba366577d796391e76499b78ca8e741681dcbb
+CONTROL (무변이) SURVIVED []
+a7 CAUGHT | 뒤 창이 앞 창의 같은 종목 발행결정을 덮음 | opendart.go | 잡은 시험: TestW3casCBListSameSymbolTwoWindows
+a8 CAUGHT | 다른 schema 실패에도 쪽 캐시를 지움 | opendart.go | 잡은 시험: TestW3casCBListOtherSchemaKeepsCache
+c3 CAUGHT | 다른 창의 쪽 캐시까지 지움 | disclosure_cache.go | 잡은 시험: TestW3casCBListTotalsMovedLaterWindow
+c5 CAUGHT | 실패 창이 아니라 첫 창의 캐시를 지움 | disclosure_cache.go | 잡은 시험: TestW3casCBListTotalsMovedLaterWindow
+c6 CAUGHT | 감사의견 문서를 단계 날짜 이름이 아닌 고정 이름으로 | disclosure_cache.go | 잡은 시험: TestW3casAuditStageDayNamed
+e7 CAUGHT | 같은 절 앞쪽 「한정」 몫의 부정어가 뒤 「한정」 도 지움 | opendart_audit.go | 잡은 시험: TestW3casQualifiedNegationOwnWindow
+e8 SURVIVED | 같은 절 앞쪽 이중 부정이 뒤 「한정」 의 부정을 지움(발동 쪽) | opendart_audit.go | 잡은 시험: -
+e19 CAUGHT | 용어 바로 뒤 창 17 → 16자(가장 긴 꼴의 「해당없음」 이 잘림) | opendart_audit.go | 잡은 시험: TestW3casQualifiedTermDenial17
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 13c84efa14b3baf6058d8c330bba366577d796391e76499b78ca8e741681dcbb unchanged
+합계 CAUGHT 7 · SURVIVED 1
