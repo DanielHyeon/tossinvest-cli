@@ -107,8 +107,9 @@ func laneBHolding(t *testing.T, id, closeD, legDate string, cand CandidateB, p f
 	return a, c
 }
 
-// TestLaneBAveraging 은 물타기 규칙을 고정함: 직전 매수가 대비 종가 -2% 이하에서 발동(경계 포함), 지정가 종가 × 0.99(방어 × 0.98) 내림,
-// 수량 직전 × 1.03 올림, 4차는 없음(averaging_exhausted), 논리 손절 판정 불가면 금지, 사유가 있으면 정리, B-noavg 는 건너뜀.
+// TestLaneBAveraging 은 물타기 규칙을 고정함(V1 — D10 77 · 78): 종가 ≤ 직전 매수 체결가 − 1.5 × ATR14(반올림)에서 발동(경계 포함),
+// 지정가 종가 × 0.99(방어 × 0.98) 내림, 수량 직전 차수 × 0.03 올림(최소 1주), 4차는 없음(averaging_exhausted), 논리 손절 판정 불가면 금지,
+// 사유가 있으면 정리, B-noavg 는 건너뜀. laneBHolding 의 ATR14 = 70(모든 TR = max(1060 − 990, 10, 60)) → 발동가 1020 − 105 = 915.
 func TestLaneBAveraging(t *testing.T) {
 	week := "2025-02-21" // 신호일(2026-02-24 화)과 다른 ISO 주
 	cases := []struct {
@@ -121,17 +122,18 @@ func TestLaneBAveraging(t *testing.T) {
 		want    []Order
 		events  []string
 	}{
-		{"trigger at -2% exactly", AccountB, "999.6", candB("S", "0.9"), nil, false,
-			[]Order{{Kind: OrderLimit, Side: SideBuy, Qty: "303", Limit: "989", AveragingTranche: 1}}, nil},
-		{"no trigger at -1.99%", AccountB, "999.7", candB("S", "0.9"), nil, false, nil, nil},
-		{"defense 2% below", AccountB, "999.6", candB("S", "0.9"), nil, true,
-			[]Order{{Kind: OrderLimit, Side: SideBuy, Qty: "303", Limit: "979", AveragingTranche: 1}}, nil},
-		{"third tranche allowed", AccountB, "999.6", candB("S", "0.9"), func(p *Position) { p.Tranches = 2; p.LastBuyQty = "312" }, false,
-			[]Order{{Kind: OrderLimit, Side: SideBuy, Qty: "322", Limit: "989", AveragingTranche: 3}}, nil}, // 312 × 1.03 = 321.36 → 322
-		{"fourth is exhausted", AccountB, "999.6", candB("S", "0.9"), func(p *Position) { p.Tranches = 3 }, false, nil, []string{EventAveragingExhausted}},
-		{"logic unknown blocks", AccountB, "999.6", CandidateB{Upside: sPtr("0.9"), FilterPass: bPtr(true)}, nil, false, nil, []string{EventAveragingBlocked}},
-		{"noavg skips silently", AccountBNoAvg, "999.6", candB("S", "0.9"), nil, false, nil, nil},
-		{"logic stop sells, no averaging", AccountB, "999.6", CandidateB{LogicStop: sPtr("audit_opinion")}, nil, false,
+		// 915 × 0.99 = 905.85 → 905, 294 × 0.03 = 8.82 → 9주.
+		{"trigger at 1.5 ATR exactly", AccountB, "915", candB("S", "0.9"), nil, false,
+			[]Order{{Kind: OrderLimit, Side: SideBuy, Qty: "9", Limit: "905", AveragingTranche: 1}}, nil},
+		{"no trigger one above", AccountB, "916", candB("S", "0.9"), nil, false, nil, nil},
+		{"defense limit", AccountB, "915", candB("S", "0.9"), nil, true,
+			[]Order{{Kind: OrderLimit, Side: SideBuy, Qty: "9", Limit: "896", AveragingTranche: 1}}, nil}, // 915 × 0.98 = 896.7 → 896
+		{"third tranche allowed", AccountB, "915", candB("S", "0.9"), func(p *Position) { p.Tranches = 2; p.LastBuyQty = "312" }, false,
+			[]Order{{Kind: OrderLimit, Side: SideBuy, Qty: "10", Limit: "905", AveragingTranche: 3}}, nil}, // 312 × 0.03 = 9.36 → 10
+		{"fourth is exhausted", AccountB, "915", candB("S", "0.9"), func(p *Position) { p.Tranches = 3 }, false, nil, []string{EventAveragingExhausted}},
+		{"logic unknown blocks", AccountB, "915", CandidateB{Upside: sPtr("0.9"), FilterPass: bPtr(true)}, nil, false, nil, []string{EventAveragingBlocked}},
+		{"noavg skips silently", AccountBNoAvg, "915", candB("S", "0.9"), nil, false, nil, nil},
+		{"logic stop sells, no averaging", AccountB, "915", CandidateB{LogicStop: sPtr("audit_opinion")}, nil, false,
 			[]Order{{Kind: OrderOpen, Side: SideSell, Qty: "294", Reason: "logic_stop:audit_opinion"}}, nil},
 	}
 	for _, c := range cases {

@@ -1,0 +1,47 @@
+# v1-mutations — a233 V1(tasks 3.21, 사람 결정 D10 77 · 78) 구현자 자기 변이. 측정 2026-12-08T09:24:07+09:00 ~ 2026-12-08T09:39:44+09:00, worktree a233-lot2, 기준 커밋 eba965274 + V1 작업 트리(커밋 트리와 같음).
+# 하네스: analysis/harness/v1_mutation/mutate.py(W2c 하네스 틀 — 사본 tools/a233-v1-mut-<pid>/ 만 변이, 앵커 정확히 1회 아니면 NOT_APPLIED, 무변이 대조군 처음 · 끝 GREEN,
+#   원본 패키지 sha256 전후 같음, 한 번에 한 판, 끝나면 사본 삭제, -trimpath 안 씀). 판정 = 패키지 시험 전체(rtk proxy go test -count=1 -v .).
+# 실행: python3 -I analysis/harness/v1_mutation/mutate.py <저장소 루트>   (dry: --dry → 31 mutants, bad 0)
+# 결과: CAUGHT 31 · SURVIVED 0 · NOT_APPLIED 0 · BUILD-FAIL 0. 사본 남음 0(ls tools | rg a233-v1 → 없음).
+# 같은 목록을 gstack 리뷰 수리(시험 · 주석만) 전 트리(sha256 c1eebd13…)에서도 한 번 돌림 — 그때도 CAUGHT 31.
+# 「최소 1주 보장 제거」 변이는 대상 코드가 없음(수량 = 양수의 1주 단위 올림이라 최소 1주가 따로 있지 않음) — 대신 Q03(올림 → 반올림, 4 × 0.03 = 0.12 → 0주)으로 최소 1주가 깨지는 구현을 잼.
+# 사람 지시 §5 「Wilder 스무딩을 넣은 변이」: A03(시리즈 전체 · 첫 14개 단순평균 씨앗) · A04(창 14개 안 · 첫 TR 씨앗) 둘 다 CAUGHT.
+
+SOURCE sha256 92ac58ca8ea0a6dda892ce64a5520d84371ea8af527be2d261c1f01735fd3afc
+CONTROL (무변이) SURVIVED []
+A01 CAUGHT | 창 14 → 13 → 봉 14개 결측 · 값 행 | laneb.go | 잡은 시험: TestATR14Definition, TestAveragingATRTrigger, TestAveragingATRUnavailable
+A02 CAUGHT | 창 14 → 15 → 봉 15개 = 3 행 | laneb.go | 잡은 시험: TestATR14Definition, TestAveragingATRGuardsStillApply, TestAveragingATRTrigger
+A03 CAUGHT | Wilder 평활(시리즈 전체, 첫 14개 단순평균 씨앗) → 「simple mean, not Wilder」 행(사람 지시 §5) | rules.go | 잡은 시험: TestATR14Definition, TestAveragingATRGuardsStillApply, TestAveragingATRTrigger
+A04 CAUGHT | Wilder 평활(창 14개 안, 첫 TR 씨앗) → 「large TR at window start」 행 | rules.go | 잡은 시험: TestATR14Definition
+A05 CAUGHT | TR = 고가 − 저가 만 → 갭 행 | rules.go | 잡은 시험: TestATR14Definition
+A06 CAUGHT | |저가 − 전일 종가| 항 삭제 → 갭 하락 행 | rules.go | 잡은 시험: TestATR14Definition
+A07 CAUGHT | 전일 종가 대신 당일 종가 → 갭 행 | rules.go | 잡은 시험: TestATR14Definition, TestLaneBAveraging
+A08 CAUGHT | 최근 14개 대신 처음 14개 → 「only the latest 14 TRs」 행 | rules.go | 잡은 시험: TestATR14Definition, TestAveragingATRGuardsStillApply, TestAveragingATRTrigger, TestAveragingATRUnavailableKeepsLegs, TestLaneBAveraging
+A09 CAUGHT | 고가 결측 검사 삭제 → 고가 빠진 봉 행(nil 역참조) | rules.go | 잡은 시험: TestATR14Definition, PANIC panic: runtime error: invalid memory address or nil pointer dereference [recovered, repanicked]
+A10 CAUGHT | 저가 결측 검사 삭제 → 저가 빠진 봉 행 | rules.go | 잡은 시험: TestATR14Definition, PANIC panic: runtime error: invalid memory address or nil pointer dereference [recovered, repanicked]
+A11 CAUGHT | 전일 종가 결측 검사 삭제 → 전일 종가 빠진 봉 행 | rules.go | 잡은 시험: TestATR14Definition, PANIC panic: runtime error: invalid memory address or nil pointer dereference [recovered, repanicked]
+T01 CAUGHT | 배수 1.5 → 1.0 → 142,897 발동 안 함 행 | laneb.go | 잡은 시험: TestAveragingATRGuardsStillApply, TestAveragingATRTrigger, TestLaneBAveraging
+T02 CAUGHT | 배수 1.5 → 2.0 → 142,896 발동 행 | laneb.go | 잡은 시험: TestAveragingATRGuardsStillApply, TestAveragingATRTrigger, TestBAndNoAvgByteIdentical, TestCleanInputByteIdenticalToBefore, TestLaneBAveraging, TestLaneBHeldPriceFailOrdersUnchanged, TestRunKRLaneBAveragingAcrossDays
+T03 CAUGHT | 기준가를 평단으로 → 사람 시험값 행 | laneb.go | 잡은 시험: TestAveragingATRGuardsStillApply, TestAveragingATRTrigger, TestLaneBHeldPriceFailOrdersUnchanged
+T04 CAUGHT | 기준가를 직전 레그가로 → 사람 시험값 행 | laneb.go | 잡은 시험: TestAveragingATRGuardsStillApply, TestAveragingATRTrigger, TestLaneBHeldPriceFailOrdersUnchanged
+T05 CAUGHT | ≤ → < → 경계(142,896 · 915) 행 | laneb.go | 잡은 시험: TestAveragingATRGuardsStillApply, TestAveragingATRTrigger, TestLaneBAveraging, TestLaneBHeldPriceFailOrdersUnchanged
+T06 CAUGHT | 반올림을 0.5 올림으로 → 142,897 행 | laneb.go | 잡은 시험: TestAveragingATRGuardsStillApply, TestAveragingATRTrigger
+T07 CAUGHT | 반올림을 내림으로 → 홀수 + 0.5(142,898) 행 | laneb.go | 잡은 시험: TestAveragingATRTrigger
+T08 CAUGHT | 반올림 없음 → 홀수 + 0.5(142,898) 행 | laneb.go | 잡은 시험: TestAveragingATRTrigger
+T09 CAUGHT | 반은 언제나 내림(half-down) → 142,897.5 행 | account.go | 잡은 시험: TestAveragingATRTrigger, TestRoundHalfEven
+T10 CAUGHT | 반은 홀수 쪽 → 142,896.5 행 | account.go | 잡은 시험: TestAveragingATRGuardsStillApply, TestAveragingATRTrigger, TestRoundHalfEven
+T11 CAUGHT | 반 넘음도 내림 → 142,895.75 행 | account.go | 잡은 시험: TestAveragingATRTrigger, TestRoundHalfEven
+Q01 CAUGHT | 수량 비율 0.03 → 1.03(옛 규칙) → 수량 행 | laneb.go | 잡은 시험: TestAveragingATRTrigger, TestBAndNoAvgByteIdentical, TestCleanInputByteIdenticalToBefore, TestLaneBAveraging, TestLaneBHeldPriceFailOrdersUnchanged, TestRunKRLaneBAveragingAcrossDays
+Q02 CAUGHT | 올림 → 내림 → 4 → 1 · 34 → 2 행 | laneb.go | 잡은 시험: TestAveragingATRTrigger, TestBAndNoAvgByteIdentical, TestCleanInputByteIdenticalToBefore, TestLaneBAveraging, TestLaneBHeldPriceFailOrdersUnchanged, TestRunKRLaneBAveragingAcrossDays
+Q03 CAUGHT | 올림 → 반올림(최소 1주 깨짐 — 별도 최소 1주 코드는 없음: 양수의 올림이 최소 1주) → 4 → 1 행 | laneb.go | 잡은 시험: TestAveragingATRTrigger, TestLaneBAveraging
+U01 CAUGHT | 봉 부족 결측을 0 으로 → 결측 주문 없음 행(155,000) | rules.go | 잡은 시험: TestATR14Definition, TestAveragingATRUnavailable
+U02 CAUGHT | 값 결측을 0 으로 → 결측 · 레그 행 | rules.go | 잡은 시험: TestATR14Definition, TestAveragingATRUnavailableKeepsLegs
+U03 CAUGHT | ATR 결측에도 물타기 주문 → 결측 행 | laneb.go | 잡은 시험: TestAveragingATRUnavailable, TestAveragingATRUnavailableKeepsLegs
+U04 CAUGHT | 결측 사건 삭제 → 결측 행 | laneb.go | 잡은 시험: TestAveragingATRUnavailable, TestAveragingATRUnavailableKeepsLegs
+U05 CAUGHT | 결측 사건을 B-noavg 에도 → B-noavg 결측 행 | laneb.go | 잡은 시험: TestAveragingATRUnavailable, TestAveragingATRUnavailableKeepsLegs
+U06 CAUGHT | 결측이면 레그도 건너뜀 → 결측 레그 행(D10 78 Manager 기본값) | laneb.go | 잡은 시험: TestAveragingATRUnavailableKeepsLegs
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 92ac58ca8ea0a6dda892ce64a5520d84371ea8af527be2d261c1f01735fd3afc unchanged
+합계 CAUGHT 31
+rc=0
+2026-12-08T09:39:44+09:00

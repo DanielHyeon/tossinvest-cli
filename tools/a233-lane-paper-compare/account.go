@@ -178,7 +178,7 @@ const (
 	EventGapNotApplied       = "gap_not_applied"      // 「판정 불가 — 갭 조건 미적용」
 	EventBuyReduced          = "buy_reduced"          // 체결 시점 현금·상한 재확인으로 수량을 줄임
 	EventAveragingExhausted  = "averaging_exhausted"  // 3차를 마친 종목에 넷째 물타기 조건
-	EventAveragingBlocked    = "averaging_blocked"    // 논리 손절 사유(또는 판정 불가)로 물타기 금지
+	EventAveragingBlocked    = "averaging_blocked"    // 논리 손절 사유(또는 판정 불가) · ATR14 결측(atr_unavailable, D10 77)으로 물타기 금지
 	EventNotHeld             = "not_held"             // 규칙을 통과했지만 사지 않음(하루 2건·국면 악화·실적 구간 등)
 	EventSignalUnavailable   = "signal_unavailable"   // 그날 신호 계산 불가(일봉 없음 등)
 	EventDividend            = "dividend"             // 배당 현금 적립
@@ -421,6 +421,21 @@ func ceilTo(x, unit *big.Rat) *big.Rat {
 
 func roundTo(x, unit *big.Rat) *big.Rat {
 	return floorTo(add(x, quo(unit, ratio("2"))), unit)
+}
+
+// roundHalfEven 은 음 아닌 x 를 unit 의 배수로 반올림하되 정확히 반이면 짝수 배수 쪽으로 감(파이썬 round 와 같음).
+// 물타기 발동가 전용(사람 결정 D10 77 · 78 — 시험값 155,036 − 1.5 × 8,093 = 142,896.5 → 142,896). roundTo(0.5 올림)는 142,897 을 냄.
+func roundHalfEven(x, unit *big.Rat) *big.Rat {
+	f := floorTo(x, unit)
+	switch sub(x, f).Cmp(quo(unit, ratio("2"))) {
+	case 1:
+		f.Add(f, unit)
+	case 0:
+		if quo(f, unit).Num().Bit(0) == 1 { // 내린 쪽이 홀수 배수면 짝수 배수는 위쪽
+			f.Add(f, unit)
+		}
+	}
+	return f
 }
 
 func fmtMoney(m Market, x *big.Rat) string { return x.FloatString(moneyDigits[m]) }

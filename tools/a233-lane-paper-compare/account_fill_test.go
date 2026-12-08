@@ -226,7 +226,7 @@ func TestFillPhaseIgnoresDayBar(t *testing.T) {
 // TestSignalPhaseMakesNoTrades 는 신호 단계가 체결을 하나도 만들지 않음을 고정함(spec 「신호 단계는 체결을 만들어서는 안 된다」):
 // 기록에 체결 0, 계좌 현금·보유가 체결 단계 직후와 같음.
 func TestSignalPhaseMakesNoTrades(t *testing.T) {
-	w := krWorld(t, dspec{"1050", "1060", "990", "1000", "1000"}) // 체결일 종가가 물타기 조건 → 다음 날 물타기 주문
+	w := krWorld(t, krAvgDay300) // 체결일 종가가 물타기 조건 → 다음 날 물타기 주문
 	d := w.sc.days
 	l, _ := w.run(t, 299, 300, false)
 	in := w.sc.input(d[301], w.candA, w.candB)

@@ -232,7 +232,7 @@ func cleanWorldsJSON(t *testing.T) string {
 	out := map[string]any{}
 	for name, w := range map[string]world{
 		"kr":     krWorld(t, dspec{"1050", "1060", "990", "1050", "1000"}),
-		"kr_avg": krWorld(t, dspec{"1050", "1060", "990", "1000", "1000"}),
+		"kr_avg": krWorld(t, krAvgDay300),
 		"us":     usWorld(t),
 	} {
 		l, logs := w.run(t, 299, 301, false)
@@ -245,6 +245,9 @@ func cleanWorldsJSON(t *testing.T) string {
 // 골든은 변경 전 코드(898d93159)에서 A233_WRITE_CLEAN_GOLDEN=1 로 한 번 썼음 — 이후 다시 쓰지 않음.
 // 예외 한 번(W2a, 사람 결정 2026-12-07 laneACheck 순서 — 가격 검사를 공시 입력 검사 앞으로): 가격 탈락 후보 신호의 item7 · total 기록 12 필드만 빠져 다시 씀.
 // 원장 · 체결 · 사건은 바이트 무변(analysis/measurements/w2a-laneacheck-order-ab.txt).
+// 예외 두 번째(V1, 사람 결정 D10 77 · 78 물타기 ATR 전환): kr_avg 입력을 새 발동 조건에 닿는 krAvgDay300 으로 바꾸고 다시 씀 — 바뀐 것은 kr_avg 계좌 B 의
+// 물타기 체결(300주 @990 → 9주 @891)과 그 뒤 평단 · 1단계 익절(10:31 1040 × 85 → 11:00 1056 × 43) · 현금 · 보유뿐, kr · us · kr_avg 의 A · B-noavg 는 바이트 무변
+// (analysis/measurements/v1-averaging-atr-ab.txt).
 func TestCleanInputByteIdenticalToBefore(t *testing.T) {
 	got := cleanWorldsJSON(t)
 	if os.Getenv("A233_WRITE_CLEAN_GOLDEN") == "1" {

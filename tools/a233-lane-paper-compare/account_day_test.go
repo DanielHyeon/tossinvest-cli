@@ -21,6 +21,11 @@ type world struct {
 
 // krWorld 는 레인 A 후보 P(laneAPullback, 10점)와 레인 B 후보 S(laneBBase, 상승여력 90%)의 KR 302 거래일임.
 // sDay300 은 체결일 S 일봉(물타기 발동 여부를 정함).
+// krAvgDay300 은 krWorld 의 S 체결일(레그 1 을 1029 에 산 날) 일봉으로 물타기 조건을 닿게 함(V1 — D10 77):
+// 그날 TR = max(1060 − 890, 10, |890 − 1050|) = 170, 앞 13개 TR = 70 → ATR14 = 1080/14, 발동가 = 1029 − 1.5 × 1080/14 = 913.29 → 913 ≥ 종가 900.
+// 물타기 = 291 × 0.03 = 8.73 → 9주, 지정가 900 × 0.99 = 891.
+var krAvgDay300 = dspec{"1050", "1060", "890", "900", "1000"}
+
 func krWorld(t *testing.T, sDay300 dspec) world {
 	t.Helper()
 	days := tradingDays(t, "2025-01-01", 302)
@@ -35,10 +40,10 @@ func krWorld(t *testing.T, sDay300 dspec) world {
 			// 체결일: S 는 10:00 저가 1020 으로 레그 1 지정가 1029 체결.
 			days[300]: {"S": {"10:00": {Open: "1050", High: "1050", Low: "1020", Close: "1040", Volume: "100"}}},
 			// 둘째 날: P 는 13:00 고가 1272(목표가) → 절반 익절, S 는 11:00 고가 1061 → +3% 1단계(1060),
-			// 10:30 저가 985 는 물타기 지정가 990 체결용(물타기 주문이 없으면 아무 일 없음).
+			// 10:30 저가 885 는 물타기 지정가 891(krAvgDay300) 체결용(물타기 주문이 없으면 아무 일 없음 — B 손절가 875 위).
 			days[301]: {
 				"P": {"13:00": {Open: "1270", High: "1272", Low: "1270", Close: "1271", Volume: "100"}},
-				"S": {"10:30": {Open: "1000", High: "1000", Low: "985", Close: "990", Volume: "100"},
+				"S": {"10:30": {Open: "900", High: "900", Low: "885", Close: "890", Volume: "100"},
 					"11:00": {Open: "1050", High: "1061", Low: "1050", Close: "1055", Volume: "100"}},
 			},
 		},
@@ -492,16 +497,16 @@ func TestBAndNoAvgByteIdentical(t *testing.T) {
 		t.Errorf("B and B-noavg states differ without averaging:\n%s\n%s", jsonOf(t, ab), jsonOf(t, an))
 	}
 
-	// 체결일 종가 1000 ≤ 1029 × 0.98 → B 만 물타기 300주(291 × 1.03 올림) 지정가 990, 둘째 날 10:30 저가 985 에 체결.
-	// 한 타임라인이라 물타기 뒤 B 는 새 평단 1009.2030 의 +3% 단계(1040)를 다음 봉 10:31 에 닿고,
+	// 체결일 종가 900 ≤ 발동가 913(krAvgDay300) → B 만 물타기 9주(291 × 0.03 올림) 지정가 891, 둘째 날 10:30 저가 885 에 체결.
+	// 한 타임라인이라 물타기 뒤 B 는 새 평단 1024.8600 의 +3% 단계(1056)를 11:00 에 닿고(300주 ÷ 7 올림 43주),
 	// B-noavg 는 옛 평단 1029 의 +3% 단계(1060)를 11:00 에 닿음(사람 결정 2026-12-07 셋째: 물타기 뒤 판정은 새 평단).
-	_, logs = krWorld(t, dspec{"1050", "1060", "990", "1000", "1000"}).run(t, 299, 301, false)
+	_, logs = krWorld(t, krAvgDay300).run(t, 299, 301, false)
 	b, n = tradesOf(logs, AccountB), tradesOf(logs, AccountBNoAvg)
-	if len(b) != 3 || b[1].AveragingTranche != 1 || b[1].Qty != "300" || b[1].Price != "990" || b[1].Leg != 0 {
+	if len(b) != 3 || b[1].AveragingTranche != 1 || b[1].Qty != "9" || b[1].Price != "891" || b[1].Leg != 0 {
 		t.Errorf("B trades with averaging = %+v", b)
 	}
-	if !eqSold(soldOf(b[2:]), []sold{{TradeTakeProfit, "10:31", "1040", "85"}}) {
-		t.Errorf("B after averaging = %+v, want the 10:31 step 1 at the new average", soldOf(b[2:]))
+	if !eqSold(soldOf(b[2:]), []sold{{TradeTakeProfit, "11:00", "1056", "43"}}) {
+		t.Errorf("B after averaging = %+v, want the 11:00 step 1 at the new average", soldOf(b[2:]))
 	}
 	if !eqSold(soldOf(n), want) || jsonOf(t, b[:1]) != jsonOf(t, n[:1]) {
 		t.Errorf("B-noavg trades = %+v, want B's leg then the 11:00 step 1 at the old average", n)
