@@ -213,6 +213,27 @@ archive 하면 폴더가 `openspec/changes/archive/<날짜>-<id>/` 로 옮겨지
 파일을 찾는다(예: a236 `analysis/mutation/mutate.py`). 이 규칙을 강제하는 검사는 없다 — 어긴 하네스는 archive 뒤
 「파일 없음」 으로 드러난다.
 
+### 변이 · 반복 시험은 메모리 상한 안에서
+
+변이 하네스나 `-count` 반복처럼 **고친 코드로 시험을 돌리는 잡**은 `go test` 를 메모리 상한 cgroup 안에서 돌린다(사용자 지시
+2026-12-08). 루프 종료 조건을 깨는 변이 하나면 시험 바이너리가 끝없이 할당하고, go test 의 timeout 보다 메모리가 먼저 찬다.
+
+```bash
+systemd-run --user --scope --quiet -p MemoryMax=6G -p MemorySwapMax=0 -p OOMPolicy=continue go test …
+```
+
+- 근거(2026-12-08, a233 W3c-A 변이 X01 — 창 분할 루프의 `e = s.AddDate(0, 0, -1)` 을 `e = s` 로): 상한 없이 돈 시험 바이너리가
+  anon-rss 32~35 GB 까지 자라 커널 OOM killer 에 세 번 죽었고(15:52 · 16:22 · 16:53), 그 프로세스가 VS Code 의 systemd scope 안에
+  있어서 scope 가 `oom-kill` 로 통째로 내려갔다(에디터 · 에이전트 세션 · 같은 기계의 다른 저장소 작업까지).
+- 실측(같은 날): 상한 200M 에서 1 GB 할당 → 그 프로세스만 rc 137 이고 같은 scope 의 부모는 살아 있음. 같은 변이를 상한 6G 하네스로
+  돌리면 그 시험만 죽고(`signal: killed`) 하네스는 다음 변이로 넘어감 — 호스트 사용량 증가는 상한 안(+5.2 GB).
+  `OOMPolicy=continue` 를 빼면 scope 전체(하네스 포함)가 내려갈 수 있다.
+- 상한에 걸려 죽은 실행은 **CAUGHT 로 세지 않고 따로(KILLED) 적는다** — 단언이 잡은 것이 아니다. 무변이 대조군이 상한에 걸리면
+  상한을 임의로 올리지 말고 멈춘다.
+- 지난 부팅의 OOM 은 `journalctl -k` 로 안 보인다(현재 부팅만) — `journalctl --since … | grep -aE 'Out of memory|oom-kill'`.
+- 예: a233 `analysis/harness/w2c_mutation/mutate.py` 의 `MEMCAP`. 이 규칙을 강제하는 검사는 없다 — archive 된 옛 하네스에는 상한이
+  없으므로(고치지 않는다, 위 절) 다시 돌릴 때는 하네스 전체를 위 명령으로 감싼다.
+
 ### 착지 지점 — `landed-commit.txt`
 
 비교 창의 **끝**은 기본값이 워킹트리다. 그래서 base 뒤에 남이 고친 함수까지 이 change 의
