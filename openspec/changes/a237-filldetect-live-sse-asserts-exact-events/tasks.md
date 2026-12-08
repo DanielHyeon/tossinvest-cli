@@ -6,7 +6,7 @@
 ## 1. 계약
 
 - [x] 1.1 Manager: proposal · tasks, 기존 시험 함수 AST 산출물 `analysis/ast-evidence/TestListenConsumesALiveSSEStream.ast.json`(base `d4370ab21`).
-- [ ] 1.2 Story `STORY-TOS-a237` 등록(a229 선례 — FEAT-TOS-001 · `_registry.yaml`), tracker 재생성 + `--check`, strict validate.
+- [x] 1.2 Story `STORY-TOS-a237` 등록(a229 선례 — FEAT-TOS-001 · `_registry.yaml`), tracker 재생성 + `--check`, strict validate. — `docs/pm/portfolio/stories/STORY-TOS-a237.yaml`(FEAT-TOS-001 · `_registry.yaml`), `generate_master_tracker.py --check` rc 0, `openspec validate … --strict` valid.
 
 ## 2. RED
 
