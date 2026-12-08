@@ -102,3 +102,12 @@
 | — | 자기 가짜를 단언하는가: 없음(생산 `Stats` 를 읽음) | 지적 없음 |
 
 - 판정: **병합을 막는 지적 없음.** 다섯 모두 「이 시험이 덮지 않는 것」 이고 「시험이 틀렸다」 · 「생산이 틀렸다」 는 지적은 0. E1 은 싸게 닫을 수 있는 실제 구멍이라 후속 후보로 올린다.
+
+## main 병합 · CI 없음 (2026-12-09 02:5x KST, Manager)
+
+- 병합 전 확인: 사용자 「a237 종결 진행해, 새로 시작한 작업 없어」(2026-12-08). primary checkout 깨끗함 · `main` = `origin/main` = `d4370ab21`(게이트 base 그대로, 그 사이 main 커밋 0).
+- 병합: `78222d060`(`--no-ff`, 브랜치 `a8a1a2392`). 병합 diff 의 생산 Go 변경 0(`git diff --name-only HEAD~1 HEAD -- '*.go'` 에서 `_test.go` 아닌 것 0).
+- 병합된 main 에서 `go test -count=1 ./internal/filldetect/` ok(8.1 s, 메모리 상한 6G scope 안). 전체 게이트는 병합 뒤 다시 돌리지 않음 — 게이트는 `5c09f5ab5` 에서 PASS 했고 그 뒤 커밋은 archive 이동 · tracker · 문서뿐(Go · Makefile · tools 변경 0), main 은 base 에서 안 움직임.
+- push: `origin/main` = `78222d060`(`git ls-remote` 로 확인).
+- **CI 없음**: 워크플로 일곱 전부 `disabled_manually`(`gh workflow list --all` 실측 — 의도된 상태). 이 push 의 run 0(main 의 가장 최근 run 은 2026-12-06). 로컬 게이트로 닫음.
+- 사람에게 올린 것: 외부 리뷰 E1(가짜 refresh 호출 수 · 토픽별 횟수 단언)을 후속 시험 전용 change 로 할지.
