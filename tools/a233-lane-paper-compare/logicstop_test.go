@@ -111,7 +111,7 @@ func TestLogicStopDecideBranches(t *testing.T) {
 		{"② fires over ① undecided", lsReports(t, "1000", lsQuarter{2026, 1, "1"}, lsQuarter{2026, 2, "1"}, lsQuarter{2026, 3, "-5"}), true, []DartCBDecision{lsCB("20260601000001", "300")}, LogicStopConvertibleBond, "20260601000001", "3/10"},
 	}
 	for _, c := range cases {
-		res, err := LogicStopDecide(LogicStopInput{LatestFiscalYear: 2026, LatestQuarter: 3, Reports: c.reports, CBChecked: c.cbChecked, CBDecisions: c.cb})
+		res, err := LogicStopDecide(LogicStopInput{LatestFiscalYear: 2026, LatestQuarter: 3, Reports: c.reports, CBChecked: c.cbChecked, CBDecisions: c.cb, Audit: lsAuditPass})
 		if err != nil {
 			t.Errorf("%s: %v", c.name, err)
 			continue
@@ -138,20 +138,20 @@ func TestLogicStopDecideEvidence(t *testing.T) {
 			reports[i].FilingID = ""
 		}
 	}
-	res, err := LogicStopDecide(LogicStopInput{LatestFiscalYear: 2026, LatestQuarter: 3, Reports: reports, CBChecked: true})
+	res, err := LogicStopDecide(LogicStopInput{LatestFiscalYear: 2026, LatestQuarter: 3, Reports: reports, CBChecked: true, Audit: lsAuditPass})
 	if err != nil || res.Reason != nil {
 		t.Errorf("turn without a filing id: %s %v, want undecided", res, err)
 	}
-	res, _ = LogicStopDecide(LogicStopInput{LatestFiscalYear: 2026, LatestQuarter: 3, Reports: lsReports(t, "1000", lsSeq("1", "1", "1", "1", "1", "1", "1")...), CBChecked: true,
+	res, _ = LogicStopDecide(LogicStopInput{LatestFiscalYear: 2026, LatestQuarter: 3, Reports: lsReports(t, "1000", lsSeq("1", "1", "1", "1", "1", "1", "1")...), CBChecked: true, Audit: lsAuditPass,
 		CBDecisions: []DartCBDecision{lsCB("20260601000001", "100"), lsCB("20260701000001", "")}})
 	if len(res.CB) != 2 || res.CB[0].Ratio != "1/10" || res.CB[1].Unknown != dartCBFaceAbsent || res.CB[1].Ratio != "" {
 		t.Errorf("cb records %+v", res.CB)
 	}
 	dup := append(lsReports(t, "1000", lsSeq("1")...), lsReports(t, "1000", lsSeq("1")...)...)
-	if _, err := LogicStopDecide(LogicStopInput{LatestFiscalYear: 2025, LatestQuarter: 1, Reports: dup, CBChecked: true}); err == nil {
+	if _, err := LogicStopDecide(LogicStopInput{LatestFiscalYear: 2025, LatestQuarter: 1, Reports: dup, CBChecked: true, Audit: lsAuditPass}); err == nil {
 		t.Errorf("duplicate report accepted")
 	}
-	if _, err := LogicStopDecide(LogicStopInput{LatestFiscalYear: 2025, LatestQuarter: 5, CBChecked: true}); err == nil {
+	if _, err := LogicStopDecide(LogicStopInput{LatestFiscalYear: 2025, LatestQuarter: 5, CBChecked: true, Audit: lsAuditPass}); err == nil {
 		t.Errorf("quarter 5 accepted")
 	}
 }
@@ -170,7 +170,7 @@ func TestLogicStopDecideEveryLatestQuarter(t *testing.T) {
 		if c.y == 2025 && c.q == 4 {
 			reports = append(reports, lsReports(t, "1000", lsQuarter{2024, 1, "1"}, lsQuarter{2024, 2, "1"}, lsQuarter{2024, 3, "1"}, lsQuarter{2024, 4, "1"})...)
 		}
-		res, err := LogicStopDecide(LogicStopInput{LatestFiscalYear: c.y, LatestQuarter: c.q, Reports: reports, CBChecked: true})
+		res, err := LogicStopDecide(LogicStopInput{LatestFiscalYear: c.y, LatestQuarter: c.q, Reports: reports, CBChecked: true, Audit: lsAuditPass})
 		if err != nil || res.Reason == nil || *res.Reason != LogicStopOperatingTurn {
 			t.Errorf("%d Q%d: %s %v, want operating_loss_turn", c.y, c.q, res, err)
 		}

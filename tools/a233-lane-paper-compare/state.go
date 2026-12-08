@@ -111,6 +111,8 @@ type LaneBRecord struct {
 	CB              []LogicStopCB `json:"convertible_bonds,omitempty"`
 	// UpsideNonPositive 는 보유 종목의 다시 계산한 정밀식 상승여력이 0 이하인 날 그 값임(D10 82 (사) — 사유로만 기록, 주문 없음). 그 밖은 빈 값.
 	UpsideNonPositive string `json:"upside_nonpositive,omitempty"`
+	// Audit 는 논리 손절 ③ 의 감사의견(최근 사업보고서 당기 — 판정 갈래 · 걸린 낱말 · 원문 문장 · 접수번호, D10 84). 못 읽었으면 nil(까닭은 Missing).
+	Audit *LogicStopAudit `json:"audit,omitempty"`
 	// Dividend 는 배당 달력 항목임 — 공시에 배당락일 · 기준일이 없어 늘 미반영(disclosure_dividend.go, 0 으로 채우지 않음).
 	Dividend *DividendCalendarEntry `json:"dividend,omitempty"`
 }

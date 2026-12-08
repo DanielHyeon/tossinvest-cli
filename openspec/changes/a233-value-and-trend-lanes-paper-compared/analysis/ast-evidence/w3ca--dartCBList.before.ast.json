@@ -1,0 +1,200 @@
+{
+  "file": "tools/a233-lane-paper-compare/disclosure_cache.go",
+  "source_sha256": "c4a5da340f9424752b7301193faabfc7eb1f1ae35883b76228f300ba29c34883",
+  "package": "main",
+  "function": "dartCBList",
+  "receiver": "discSession",
+  "signature": "discSession.dartCBList(params=2, results=2)",
+  "start": {
+    "line": 589,
+    "column": 1
+  },
+  "end": {
+    "line": 610,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 591,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 597,
+        "column": 4
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "if",
+      "at": {
+        "line": 602,
+        "column": 3
+      }
+    },
+    {
+      "id": "B4",
+      "kind": "if",
+      "at": {
+        "line": 605,
+        "column": 3
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 592,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 594,
+        "column": 2
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 600,
+        "column": 4
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 603,
+        "column": 4
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 606,
+        "column": 4
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 608,
+        "column": 3
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 590,
+        "column": 19
+      },
+      "text": "dartCBWindow"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 594,
+        "column": 9
+      },
+      "text": "s.c.dartCBCollect"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 595,
+        "column": 27
+      },
+      "text": "s.fetch"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 595,
+        "column": 117
+      },
+      "text": "strconv.Itoa"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 596,
+        "column": 14
+      },
+      "text": "s.c.dartJSONBody"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 596,
+        "column": 54
+      },
+      "text": "dartCBListQuery"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 598,
+        "column": 14
+      },
+      "text": "s.c.dartCBPage"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 606,
+        "column": 27
+      },
+      "text": "discFail"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 608,
+        "column": 10
+      },
+      "text": "s.c.dartCBPage"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 590,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 595,
+        "column": 3
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 596,
+        "column": 4
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 598,
+        "column": 5
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

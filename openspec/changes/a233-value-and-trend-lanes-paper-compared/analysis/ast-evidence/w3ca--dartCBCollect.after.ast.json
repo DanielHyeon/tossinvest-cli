@@ -1,0 +1,162 @@
+{
+  "file": "tools/a233-lane-paper-compare/opendart.go",
+  "source_sha256": "46e79b2f6da4b8133cf3516990a7105af79b677bf0999c66572f39c638dbf345",
+  "package": "main",
+  "function": "dartCBCollect",
+  "receiver": "discClient",
+  "signature": "discClient.dartCBCollect(params=1, results=2)",
+  "start": {
+    "line": 768,
+    "column": 1
+  },
+  "end": {
+    "line": 786,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "for",
+      "at": {
+        "line": 771,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 773,
+        "column": 3
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "if",
+      "at": {
+        "line": 776,
+        "column": 3
+      }
+    },
+    {
+      "id": "B4",
+      "kind": "else",
+      "at": {
+        "line": 778,
+        "column": 10
+      }
+    },
+    {
+      "id": "B5",
+      "kind": "if",
+      "at": {
+        "line": 778,
+        "column": 10
+      }
+    },
+    {
+      "id": "B6",
+      "kind": "if",
+      "at": {
+        "line": 782,
+        "column": 3
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 774,
+        "column": 4
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 779,
+        "column": 4
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 783,
+        "column": 4
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 769,
+        "column": 9
+      },
+      "text": "newDartCBList"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 772,
+        "column": 13
+      },
+      "text": "get"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 779,
+        "column": 25
+      },
+      "text": "discFail"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 781,
+        "column": 3
+      },
+      "text": "addConvertibleBonds"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 769,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 771,
+        "column": 6
+      }
+    },
+    {
+      "kind": "++",
+      "at": {
+        "line": 771,
+        "column": 19
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 772,
+        "column": 3
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 777,
+        "column": 4
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

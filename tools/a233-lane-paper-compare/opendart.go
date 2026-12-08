@@ -670,7 +670,7 @@ func addConvertibleBonds(m DartCBList, rows []DartListRow) {
 	}
 }
 
-// dartConvertibleBonds 는 기간(YYYYMMDD, 양 끝 포함)의 주요사항보고 목록을 끝 쪽까지 읽어 전환사채 발행결정을 종목별로 돌려줌.
+// dartConvertibleBonds 는 기간(YYYYMMDD, 양 끝 포함)의 주요사항보고 목록을 3개월 이하 창마다 끝 쪽까지 읽어 전환사채 발행결정을 종목별로 돌려줌(dartCBCollectWindows).
 // 한 쪽이라도 실패(상한 · 걸쇠 · 오류)하거나 총건수 · 총쪽수가 쪽 사이에 바뀌면 전체를 오류로 둠 —
 // 부분 목록으로 「공시 없음」을 만들지 않음(FinInput.ConvertibleBondChecked 는 오류가 없을 때만 true).
 func (c *discClient) dartConvertibleBonds(ctx context.Context, bgn, end string) (DartCBList, error) {
@@ -680,13 +680,73 @@ func (c *discClient) dartConvertibleBonds(ctx context.Context, bgn, end string) 
 			return DartCBList{}, errors.New("a233: opendart list date shape")
 		}
 	}
-	return c.dartCBCollect(func(page int) (DartListPage, error) {
-		body, err := c.dartJSONBody(ctx, path, dartCBListQuery(bgn, end, page))
+	return c.dartCBCollectWindows(bgn, end, func(wb, we string, page int) (DartListPage, error) {
+		body, err := c.dartJSONBody(ctx, path, dartCBListQuery(wb, we, page))
 		if err != nil {
 			return DartListPage{}, err
 		}
 		return c.dartCBPage(body, page)
 	})
+}
+
+// dartCBListWindowMonths 는 전환사채 목록(list.json — corp_code 없이 시장 전체를 물음) 한 질의의 창 길이(달)임(D10 84).
+// OpenDART 공시검색 개발가이드 「고유번호(corp_code)가 없는 경우 검색기간은 3개월로 제한」(review §37) 때문에 12개월 창을 이 길이로 나눠 물음.
+// 창의 셈은 12개월 창(dartCBWindow — 1년 전 같은 날 ~ 단계 날짜, 양 끝 포함)과 같은 관례(N달 전 같은 날 ~ 창 끝)라 12 로 두면 지금의 12개월 한 번 질의 그대로임 —
+// 12개월 창 실측에서 전체가 돌아오면 이 상수 하나로 되돌림(D10 84 Manager 순서). 서버가 「3개월」 을 어떻게 세는지는 미실측임(보고 — Manager 결정 필요).
+const dartCBListWindowMonths = 3
+
+// dartCBListWindows 는 기간 [bgn, end](YYYYMMDD, 양 끝 포함)를 빈틈 · 겹침 없이 months 달 이하 창으로 나눔(최근 창부터).
+// 창 = 창 끝에서 months 달 전 같은 날 ~ 창 끝, 다음 창은 앞 창 시작 전날에서 끝남, 마지막 창은 bgn 에서 자름.
+// 달 끝 날짜는 time.AddDate 의 넘김(예: 5월 31일 − 3달 = 3월 3일)을 그대로 씀 — 창이 짧아질 뿐 빈틈 · 겹침은 생기지 않음(다음 창 끝 = 이 창 시작 전날).
+func dartCBListWindows(bgn, end string, months int) ([][2]string, error) {
+	b, e1 := time.Parse("20060102", bgn)
+	e, e2 := time.Parse("20060102", end)
+	if e1 != nil || e2 != nil || !dartDateShape.MatchString(bgn) || !dartDateShape.MatchString(end) || b.After(e) || months < 1 {
+		return nil, errors.New("a233: opendart list window shape")
+	}
+	var out [][2]string
+	for !e.Before(b) {
+		s := e.AddDate(0, -months, 0)
+		if s.Before(b) {
+			s = b
+		}
+		out = append(out, [2]string{s.Format("20060102"), e.Format("20060102")})
+		e = s.AddDate(0, 0, -1)
+	}
+	return out, nil
+}
+
+// dartCBCollectWindows 는 [bgn, end] 를 dartCBListWindows 창들로 나눠 창마다 쪽을 끝까지 읽고(dartCBCollect — 쪽 읽기는 get) 합침.
+// 한 창이라도 실패하면 전체 오류 — 나머지 창만으로 「공시 없음」을 만들지 않음(D10 84 — 지금 규칙 그대로). 합치는 순서는 최근 창부터(한 번 질의의 최신순과 같게).
+// 창은 접수일 기준으로 겹치지 않으므로 같은 공시가 두 창에 나오지 않음(서버가 창 밖 행을 섞어 주면 중복될 수 있으나 재무 필터 · 상세 조회는 중복에 판정이 바뀌지 않음).
+func (c *discClient) dartCBCollectWindows(bgn, end string, get func(wb, we string, page int) (DartListPage, error)) (DartCBList, error) {
+	ws, err := dartCBListWindows(bgn, end, dartCBListWindowMonths)
+	if err != nil {
+		return DartCBList{}, err
+	}
+	out := newDartCBList()
+	for _, w := range ws {
+		part, err := c.dartCBCollect(func(page int) (DartListPage, error) { return get(w[0], w[1], page) })
+		if err != nil {
+			return DartCBList{}, err
+		}
+		for k, v := range part.Filings {
+			out.Filings[k] = append(out.Filings[k], v...)
+		}
+		for k, v := range part.Held {
+			out.Held[k] = append(out.Held[k], v...)
+		}
+	}
+	return out, nil
+}
+
+// dartCBTotalsMoved 는 「쪽 사이 총계 바뀜」 실패의 Detail 임 — 공시 세션이 그 창의 쪽 캐시를 지울지 가르는 데 씀(dartCBListTotalsMoved).
+const dartCBTotalsMoved = "list: totals moved between pages"
+
+// dartCBListTotalsMoved 는 err 가 목록 「쪽 사이 총계 바뀜」 인지임(타입 · 사유 · 고정 Detail 로만 가름).
+func dartCBListTotalsMoved(err error) bool {
+	var de *discError
+	return errors.As(err, &de) && de.Reason == discReasonSchema && de.Detail == dartCBTotalsMoved
 }
 
 // dartCBListQuery 는 전환사채 목록 한 쪽의 질의임(키 제외).
@@ -716,7 +776,7 @@ func (c *discClient) dartCBCollect(get func(page int) (DartListPage, error)) (Da
 		if page == 1 {
 			first = p
 		} else if p.TotalPage != first.TotalPage || p.TotalCount != first.TotalCount {
-			return DartCBList{}, discFail(&c.dart, dartHost+"/api/list.json", discReasonSchema, "list: totals moved between pages")
+			return DartCBList{}, discFail(&c.dart, dartHost+"/api/list.json", discReasonSchema, dartCBTotalsMoved)
 		}
 		addConvertibleBonds(out, p.Rows)
 		if page >= p.TotalPage {

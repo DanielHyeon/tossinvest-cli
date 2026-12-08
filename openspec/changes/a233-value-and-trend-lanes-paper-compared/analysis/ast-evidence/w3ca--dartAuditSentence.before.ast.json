@@ -1,0 +1,273 @@
+{
+  "file": "tools/a233-lane-paper-compare/opendart_audit.go",
+  "source_sha256": "93104ed20d49837005ed5e5eaea906cce8bc273557f79a49f240fbda36bd27f6",
+  "package": "main",
+  "function": "dartAuditSentence",
+  "signature": "dartAuditSentence(params=2, results=1)",
+  "start": {
+    "line": 272,
+    "column": 1
+  },
+  "end": {
+    "line": 292,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 275,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 281,
+        "column": 2
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "if",
+      "at": {
+        "line": 286,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 276,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 291,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 273,
+        "column": 16
+      },
+      "text": "dartAuditStrip"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 274,
+        "column": 7
+      },
+      "text": "dartAuditHit"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 278,
+        "column": 14
+      },
+      "text": "utf8.RuneCountInString"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 279,
+        "column": 34
+      },
+      "text": "utf8.RuneLen"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 281,
+        "column": 10
+      },
+      "text": "strings.LastIndexAny"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 282,
+        "column": 11
+      },
+      "text": "utf8.DecodeRuneInString"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 285,
+        "column": 9
+      },
+      "text": "len"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 286,
+        "column": 10
+      },
+      "text": "strings.IndexAny"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 289,
+        "column": 7
+      }
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 290,
+        "column": 10
+      },
+      "text": "max"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 290,
+        "column": 14
+      },
+      "text": "utf8.RuneCountInString"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 291,
+        "column": 9
+      },
+      "text": "strings.TrimSpace"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 291,
+        "column": 27
+      },
+      "text": "string"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 291,
+        "column": 41
+      },
+      "text": "min"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 291,
+        "column": 72
+      },
+      "text": "len"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 273,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 274,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 278,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 279,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 280,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 281,
+        "column": 5
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 282,
+        "column": 3
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 283,
+        "column": 3
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 285,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 286,
+        "column": 5
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 287,
+        "column": 3
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 289,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 290,
+        "column": 2
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

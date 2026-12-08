@@ -1,0 +1,207 @@
+{
+  "file": "tools/a233-lane-paper-compare/assemble_laneb_test.go",
+  "source_sha256": "faa68e50473a2257956eb5071985f4f38e1de993f79c040960802f9a25a6dab4",
+  "package": "main",
+  "function": "laneBDocs",
+  "signature": "laneBDocs(params=1, results=1)",
+  "start": {
+    "line": 116,
+    "column": 1
+  },
+  "end": {
+    "line": 134,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "range",
+      "at": {
+        "line": 123,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "range",
+      "at": {
+        "line": 124,
+        "column": 3
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "if",
+      "at": {
+        "line": 125,
+        "column": 4
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 133,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 117,
+        "column": 2
+      },
+      "text": "t.Helper"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 118,
+        "column": 7
+      },
+      "text": "samsungDocs"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 119,
+        "column": 23
+      },
+      "text": "laneBCorpZip"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 120,
+        "column": 35
+      },
+      "text": "discFixture"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 121,
+        "column": 34
+      },
+      "text": "discFixture"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 122,
+        "column": 21
+      },
+      "text": "laneBCBPage"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 125,
+        "column": 8
+      },
+      "text": "strings.Contains"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 128,
+        "column": 9
+      },
+      "text": "strings.ReplaceAll"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 128,
+        "column": 28
+      },
+      "text": "string"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 129,
+        "column": 8
+      },
+      "text": "strings.ReplaceAll"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 130,
+        "column": 11
+      },
+      "text": "strings.ReplaceAll"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 130,
+        "column": 58
+      }
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 118,
+        "column": 2
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 119,
+        "column": 2
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 120,
+        "column": 2
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 121,
+        "column": 2
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 122,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 128,
+        "column": 4
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 129,
+        "column": 4
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 130,
+        "column": 4
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

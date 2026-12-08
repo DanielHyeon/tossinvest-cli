@@ -1,0 +1,26 @@
+a233 W3c-A 자기 변이 기록 (하네스: analysis/harness/w3ca_mutation/mutate.py — w2c 틀을 exec, 사본 tools/a233-w3ca-mut-<pid>/ 에서만 변이, 끝나면 사본 삭제)
+실호출 0 — 시험은 testdata · 코드로 만든 입력 · 가짜 전송 · 가짜 시계만. 원문 출력: w3ca-mutations-round1.log · w3ca-mutations-round2.log.
+메모리 상한(2026-12-08): 공용 하네스 w2c_mutation/mutate.py 의 run() 이 시험을 systemd-run --user --scope(MemoryMax=6G · MemorySwapMax=0 · OOMPolicy=continue)에서 돌림.
+  상한에 죽은 실행은 KILLED(「signal: killed」 — 단언이 잡은 것이 아니라 CAUGHT 로 세지 않음). 원인: 앞 판들의 X01 이 시험 바이너리 34 GB 로 호스트 OOM 두 번(16:22 · 16:53).
+  FLM(Python): ast-evidence/w3ca--harness-w2c-run.{before,after}.txt.
+끊긴 앞 판(16:13 · 16:4x 시작, 둘 다 호스트 OOM · 재부팅으로 결과 없음)은 쓰지 않음.
+
+첫째 판 — 자기 리뷰 수리 전 트리(원본 sha256 c7d61322…27131, 처음 · 끝 같음), 무변이 대조군 처음 · 끝 GREEN(상한 6G 안)
+  54 변이 = CAUGHT 45 · KILLED 1 · SURVIVED 4 · BUILD-FAIL 4 · NOT_APPLIED 0
+  - X01 KILLED(창 겹침 e = s): 마지막 창 s = bgn 에서 e = bgn 이 되풀이 — 끝나지 않는 루프 + append. 실제 결함 모양이라 남김. 「하루 겹침」 은 끝나는 꼴 X14 로 잼 → CAUGHT.
+  - X07 SURVIVED(하루짜리 마지막 창 빠뜨림): 12개월 단계 창에서는 하루짜리 마지막 창이 안 생김 → 함수 계약 시험 TestW3caCBListWindowsOneDayTail.
+  - X11 SURVIVED(클라이언트 직접 읽기가 12개월로 물음): 클라이언트 경로 창 시험이 없었음 → TestW3caCBClientWindows.
+  - K04 SURVIVED(캐시 지우기의 날짜 거름 삭제): 같은 창 이름의 다른 단계 날짜 쪽이 남는지 시험이 없었음 → TestW3caCBListDropKeepsOtherDays
+    (store 가 받는 쪽의 다른 날짜를 이미 지우므로 시험은 이번 실행이 안 받는 쪽 번호 3 으로 잼).
+  - P04 SURVIVED(확인 불가 문장 = 마지막 행): 모르는 표기 당기 행 둘 시험이 없었음 → TestW3caAuditUnknownSentenceFirstRow.
+  - X13 · S01 · S04 · S07 BUILD-FAIL: 변이가 변수 · import 를 안 쓰게 만듦(하네스 결함) → 둘째 판에서 쓰임을 남긴 꼴로 고쳐 다시 잼.
+
+자기 리뷰(gstack review — 적대 패스) 수리 1: dartAuditSentenceAt 패닉(NFKC 로 3바이트 → 4바이트가 되는 CJK 호환 한자 7자 — 의견이 그 글자뿐이면 raw[wEnd:] 범위 밖)
+  RED(w3ca-red.txt 셋째 묶음) → wEnd = min(wEnd, len(raw)) → 새 변이 P06.
+
+둘째 판 — 수리 · 생존 닫기 뒤 트리(원본 sha256 db0bcb95…6ec24, 처음 · 끝 같음), 무변이 대조군 처음 · 끝 GREEN
+  10 변이 = CAUGHT 9 · KILLED 1
+  - X07 · X11 · K04 · P04(첫 판 생존) · X13 · S01 · S04 · S07(빌드 실패 고친 꼴) · P06(리뷰 수리) 전부 CAUGHT, X01 다시 KILLED(상한 확인 — 호스트 used 약 18.3 GB → 최고 23.5 GB → 죽은 뒤 18.5 GB, 2초 간격 표본).
+
+종합(마지막 트리 기준, 55 변이): CAUGHT 54(X14 포함) · KILLED 1(X01) · SURVIVED 0 · BUILD-FAIL 0 · NOT_APPLIED 0 (--dry: 55 mutants, bad 0).
+  첫째 판의 CAUGHT 45 는 수리 전 트리에서 잼 — 그 뒤 바뀐 것은 새 함수 dartAuditSentenceAt 의 한 줄(min) · 새 시험 다섯뿐이라 다시 돌리지 않음(한계로 적음).

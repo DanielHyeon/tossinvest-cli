@@ -1,0 +1,12 @@
+# W3c-A FLM(Python) — 공용 변이 하네스 run() 편집 전 분기 열거. 측정 2026-12-08T10:20:40Z, 파일 sha256 2269b2c5c379b4c27414b18c2d4f06a4bc3d5aaa88b5f58e75597471ca3e8582(기준 커밋 d99cae19d 판과 같음)
+# 명령: python3 -I openspec/changes/archive/2026-12-03-a214-gbrain-removal/analysis/ast-evidence/py_branches.py openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/w2c_mutation/mutate.py run  (a214 선례 — Python 함수 분기 AST 열거)
+## openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/w2c_mutation/mutate.py:167-178 def run()
+top 169-170: Assign
+top 171-171: Assign
+top 172-173: '[build failed]' in out or '[setup failed]' in out
+    Return 173: return ('BUILD-FAIL', [l for l in out.splitlines() if l.star
+top 174-174: Assign
+top 175-175: Assign
+top 176-177: r.returncode == 0
+    Return 177: return ('SURVIVED', [])
+top 178-178: Return

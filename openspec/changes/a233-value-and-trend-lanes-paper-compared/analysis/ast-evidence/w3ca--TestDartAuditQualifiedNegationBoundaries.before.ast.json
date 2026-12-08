@@ -1,0 +1,95 @@
+{
+  "file": "tools/a233-lane-paper-compare/opendart_audit_s4_test.go",
+  "source_sha256": "2b5dfc4265e630d674fff2968428dba287c5499e050c2e269d05d1cc841d8c4f",
+  "package": "main",
+  "function": "TestDartAuditQualifiedNegationBoundaries",
+  "signature": "TestDartAuditQualifiedNegationBoundaries(params=1, results=0)",
+  "start": {
+    "line": 24,
+    "column": 1
+  },
+  "end": {
+    "line": 81,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "range",
+      "at": {
+        "line": 25,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 73,
+        "column": 4
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "if",
+      "at": {
+        "line": 76,
+        "column": 4
+      }
+    }
+  ],
+  "returns": null,
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 71,
+        "column": 3
+      },
+      "text": "t.Run"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 72,
+        "column": 9
+      },
+      "text": "dartAuditCurrentVerdict"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 72,
+        "column": 33
+      },
+      "text": "auditSynth"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 74,
+        "column": 5
+      },
+      "text": "t.Fatalf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 77,
+        "column": 5
+      },
+      "text": "t.Fatalf"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 72,
+        "column": 4
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

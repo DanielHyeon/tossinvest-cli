@@ -1,0 +1,69 @@
+# W3c-A 측정 — 2026-12-08T10:25:47Z(UTC), worktree feat/a233-w3c-a-audit-ls1-cb-window(기준 d99cae19d + W3c-A 미커밋), go1.26.5
+# 모집단: 시험 세계뿐(W3b 와 같은 세계 — testdata 실표본 + 합성). 실 API 호출 0. 실운영 수치가 아님(실제 KR 하루 호출 수는 후보군 · 보유 · 캐시 상태에 따름, 5.2 첫 실호출에서 잼).
+# 방법: W3b 측정 시험(analysis/harness/w3b_measure/w3b_measure_test.go.txt — 고치지 않음)을 두 사본에 넣어 같은 명령으로 돌림:
+#   기준 = git archive d99cae19d 의 패키지, 뒤 = 지금 작업 트리의 패키지. 사본 tools/a233-w3ca-meas-{base,after}-<pid>/ 는 끝나고 지움.
+#   명령(사본마다): systemd-run --user --scope --quiet -p MemoryMax=6G -p MemorySwapMax=0 -p OOMPolicy=continue rtk proxy go test -count=1 -run '^TestW3bMeasure$' -v ./<사본>/
+#   (W3b 측정 시험의 old-vs-v6 줄은 W3b 의 판정 견줌이라 여기서는 참고만 — 이 세계의 감사의견은 전부 적정이라 판정 변화 0)
+
+(가) 레인 B 공시 호출 — 세계 TestAssembleLaneBKR(후보 3 = 005930 가격 통과 신규 · 105560 가격 탈락 신규 · 000100 가격 탈락 레인 B 보유, 빈 캐시)
+  기준: market=2 held=10 peers=7 candidates=7 total=26
+  뒤:   market=5 held=11 peers=7 candidates=8 total=31   (+5)
+  - 시장 +3: 전환사채 목록 1 질의(12개월 한 창 × 1쪽) → 4 질의(3개월 이하 창 넷 × 1쪽). corpCode 1 은 그대로. 단계 날짜 2026-11-16 의 창:
+    20260816~20261116 · 20260515~20260815 · 20260214~20260514 · 20251116~20260213(TestW3caCBListWindows). 다른 단계 날짜의 창 수는 시험이 4~5 로 허용함(1200일 훑기 — 날짜마다 몇 개인지는 세지 않음).
+    목록이 여러 쪽이면 창마다 쪽 수만큼(쪽 수는 창이 좁아 줄어들 수 있음 — 미실측).
+  - 보유 +1 · 후보 +1: 감사의견(사업보고서 accnutAdtorNmNdAdtOpinion, 주식 총수와 같은 사업연도) 종목당 1. 가격 탈락 신규 105560 은 여전히 후보 문서 0.
+  - 같은 날 재개: 0 호출(TestW3caAuditCalls · TestW3caCBListSplitsWindows 가 단언).
+(나) 세계 FromDocuments(4종목 — 보유 000100 · 777777(법인코드 없음), 신규 005930 · 000200, 목록 해당 2)
+  기준: {Held:10 Candidates:16 Peers:6 Market:2} cvbd=2
+  뒤:   {Held:11 Candidates:18 Peers:6 Market:5} cvbd=2   — 감사의견: 보유 +1(000100 만 — 777777 은 법인코드가 없어 공시 문서 0) · 신규 +2(종목당 1).
+(다) 한도: 감사의견 차례에서 한도에 걸리면 그 종목 통째로 refresh_deferred(W3b 의 종목 단위 미룸 그대로 — TestW3caAuditCalls 의 한도 15 세계).
+
+---- 원문(자르지 않음) ----
+## tools/a233-w3ca-meas-base-89013
+world AssembleLaneBKR              005930  held=false old=""                             v6=""                         same
+world AssembleLaneBKR              000100  held=true  old=""                             v6=""                         same
+calls AssembleLaneBKR (후보 3: 005930 가격 통과 신규 · 105560 가격 탈락 신규 · 000100 가격 탈락 보유, 후보군 3): market=2 held=10 peers=7 candidates=7 total=26
+price-screened new candidate 105560: candidate docs (alot+shares) calls=0, all calls incl. peer docs=4
+held price-failed 000100: candidate docs calls=2, all calls=10
+cvbd calls (world 1, no listed CB): 0
+no-universe world: price-screened new candidate 105560 all calls=0; held 000100 calls=10; split {Held:10 Candidates:0 Peers:0 Market:2}
+world FromDocuments/large-CB       005930  held=false old=convertible_bond_decision_12m  v6=convertible_bond_ratio     DIFF
+world FromDocuments/large-CB       000100  held=true  old=upside_nonpositive             v6=""                         DIFF
+world FromDocuments/large-CB       000200  held=false old=<undecided>                    v6=""                         DIFF
+world FromDocuments/large-CB       777777  held=true  old=<undecided>                    v6=<undecided>                same
+calls FromDocuments/large-CB: {Held:10 Candidates:16 Peers:6 Market:2} cvbd=2
+world FromDocuments/no-detail      005930  held=false old=convertible_bond_decision_12m  v6=<undecided>                DIFF
+world FromDocuments/no-detail      000100  held=true  old=upside_nonpositive             v6=""                         DIFF
+world FromDocuments/no-detail      000200  held=false old=<undecided>                    v6=""                         DIFF
+world FromDocuments/no-detail      777777  held=true  old=<undecided>                    v6=<undecided>                same
+calls FromDocuments/no-detail: {Held:10 Candidates:16 Peers:6 Market:2} cvbd=2
+world FromDocuments/small-CB       005930  held=false old=convertible_bond_decision_12m  v6=""                         DIFF
+world FromDocuments/small-CB       000100  held=true  old=upside_nonpositive             v6=""                         DIFF
+world FromDocuments/small-CB       000200  held=false old=<undecided>                    v6=""                         DIFF
+world FromDocuments/small-CB       777777  held=true  old=<undecided>                    v6=<undecided>                same
+calls FromDocuments/small-CB: {Held:10 Candidates:16 Peers:6 Market:2} cvbd=2
+SUMMARY assembled records=14 differing old-vs-v6=9
+## tools/a233-w3ca-meas-after-89013
+world AssembleLaneBKR              005930  held=false old=""                             v6=""                         same
+world AssembleLaneBKR              000100  held=true  old=""                             v6=""                         same
+calls AssembleLaneBKR (후보 3: 005930 가격 통과 신규 · 105560 가격 탈락 신규 · 000100 가격 탈락 보유, 후보군 3): market=5 held=11 peers=7 candidates=8 total=31
+price-screened new candidate 105560: candidate docs (alot+shares) calls=0, all calls incl. peer docs=4
+held price-failed 000100: candidate docs calls=3, all calls=11
+cvbd calls (world 1, no listed CB): 0
+no-universe world: price-screened new candidate 105560 all calls=0; held 000100 calls=11; split {Held:11 Candidates:0 Peers:0 Market:5}
+world FromDocuments/large-CB       005930  held=false old=convertible_bond_decision_12m  v6=convertible_bond_ratio     DIFF
+world FromDocuments/large-CB       000100  held=true  old=upside_nonpositive             v6=""                         DIFF
+world FromDocuments/large-CB       000200  held=false old=<undecided>                    v6=""                         DIFF
+world FromDocuments/large-CB       777777  held=true  old=<undecided>                    v6=<undecided>                same
+calls FromDocuments/large-CB: {Held:11 Candidates:18 Peers:6 Market:5} cvbd=2
+world FromDocuments/no-detail      005930  held=false old=convertible_bond_decision_12m  v6=<undecided>                DIFF
+world FromDocuments/no-detail      000100  held=true  old=upside_nonpositive             v6=""                         DIFF
+world FromDocuments/no-detail      000200  held=false old=<undecided>                    v6=""                         DIFF
+world FromDocuments/no-detail      777777  held=true  old=<undecided>                    v6=<undecided>                same
+calls FromDocuments/no-detail: {Held:11 Candidates:18 Peers:6 Market:5} cvbd=2
+world FromDocuments/small-CB       005930  held=false old=convertible_bond_decision_12m  v6=""                         DIFF
+world FromDocuments/small-CB       000100  held=true  old=upside_nonpositive             v6=""                         DIFF
+world FromDocuments/small-CB       000200  held=false old=<undecided>                    v6=""                         DIFF
+world FromDocuments/small-CB       777777  held=true  old=<undecided>                    v6=<undecided>                same
+calls FromDocuments/small-CB: {Held:11 Candidates:18 Peers:6 Market:5} cvbd=2
+SUMMARY assembled records=14 differing old-vs-v6=9

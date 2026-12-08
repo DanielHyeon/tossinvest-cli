@@ -15,11 +15,14 @@ import (
 	"testing"
 )
 
-// laneBDocKey 는 dartDocs 키 규칙에 주식 총수("shares <법인> <연도>") · 공시 목록("list <쪽>") · 발행결정 상세("cvbd <법인>")를 더한 키임.
+// laneBDocKey 는 dartDocs 키 규칙에 주식 총수("shares <법인> <연도>") · 공시 목록("list <쪽>") · 발행결정 상세("cvbd <법인>") ·
+// 감사의견("audit <법인> <연도>" — W3c-A)을 더한 키임.
 func laneBDocKey(hp string, q url.Values) (string, bool) {
 	switch strings.TrimPrefix(hp, dartHost) {
 	case "/api/stockTotqySttus.json":
 		return "shares " + q.Get("corp_code") + " " + q.Get("bsns_year"), true
+	case "/api/accnutAdtorNmNdAdtOpinion.json":
+		return "audit " + q.Get("corp_code") + " " + q.Get("bsns_year"), true
 	case "/api/list.json":
 		return "list " + q.Get("page_no"), true
 	case "/api/cvbdIsDecsn.json":
@@ -28,7 +31,9 @@ func laneBDocKey(hp string, q url.Values) (string, bool) {
 	return "", false
 }
 
-// laneBResp 는 dartDocs 응답표에 레인 B 두 경로를 더한 가짜 응답임(없는 키는 013, status 키는 그 HTTP 상태).
+// laneBResp 는 dartDocs 응답표에 레인 B 경로를 더한 가짜 응답임(없는 키는 013, status 키는 그 HTTP 상태).
+// 공시 목록 쪽은 질의 창(bgn_de ~ end_de, 접수일 rcept_dt 기준 · 양 끝 포함)에 든 행만 돌려주고 총건수를 그 행 수로 고침(W3c-A —
+// 목록을 3개월 이하 창으로 나눠 물어도 행이 창마다 겹쳐 나오지 않게, 실서버의 기간 검색과 같은 모양). 모양을 못 읽는 본문은 그대로 돌려줌.
 func laneBResp(d dartDocs) func(string, url.Values) (int, []byte) {
 	return func(hp string, q url.Values) (int, []byte) {
 		key, ok := laneBDocKey(hp, q)
@@ -39,10 +44,40 @@ func laneBResp(d dartDocs) func(string, url.Values) (int, []byte) {
 			return c, nil
 		}
 		if b, ok := d.docs[key]; ok {
+			if strings.HasPrefix(key, "list ") {
+				return http.StatusOK, laneBListInWindow(b, q.Get("bgn_de"), q.Get("end_de"))
+			}
 			return http.StatusOK, b
 		}
 		return http.StatusOK, []byte(discNoDataSynth)
 	}
+}
+
+// laneBListInWindow 는 목록 쪽 본문에서 접수일이 [bgn, end] 밖인 행을 빼고 총건수를 남은 행 수로 고친 본문임(laneBResp 의 기간 검색 흉내).
+func laneBListInWindow(body []byte, bgn, end string) []byte {
+	var d map[string]any
+	if json.Unmarshal(body, &d) != nil || bgn == "" || end == "" {
+		return body
+	}
+	rows, ok := d["list"].([]any)
+	if !ok {
+		return body
+	}
+	kept := []any{}
+	for _, r := range rows {
+		if m, ok := r.(map[string]any); ok {
+			if dt, _ := m["rcept_dt"].(string); dt < bgn || dt > end {
+				continue
+			}
+		}
+		kept = append(kept, r)
+	}
+	d["list"], d["total_count"] = kept, len(kept)
+	out, err := json.Marshal(d)
+	if err != nil {
+		return body
+	}
+	return out
 }
 
 // laneBCorpZip 은 합성 corpCode 표임(법인 · 종목 쌍).
@@ -76,13 +111,14 @@ var laneBCBUnrelated = [4]string{"00000999", "000999", "주요사항보고서(�
 
 const laneBCBName = "주요사항보고서(전환사채권발행결정)"
 
-// laneBDocs 는 레인 B 응답표임: 삼성(00126380/005930) · KB(00688996/105560) 실표본 + 삼성 주식 총수 실표본(dart-07),
+// laneBDocs 는 레인 B 응답표임: 삼성(00126380/005930) · KB(00688996/105560) 실표본 + 삼성 주식 총수 실표본(dart-07) · 감사의견 실표본(dart-13),
 // 000100(00000100) · 000200(00000200) = 삼성 문서의 법인 · 종목 코드만 바꾼 합성, corpCode · 공시 목록 = 합성(전환사채 무관 행 하나).
 func laneBDocs(t *testing.T) dartDocs {
 	t.Helper()
 	d := samsungDocs(t)
 	d.docs["corpcode"] = laneBCorpZip(t, [2]string{"00126380", "005930"}, [2]string{"00688996", "105560"}, [2]string{"00000100", "000100"}, [2]string{"00000200", "000200"})
 	d.docs["shares 00126380 2025"] = discFixture(t, "dart-07-stocktotqy-samsung-2025.json")
+	d.docs["audit 00126380 2025"] = discFixture(t, "dart-13-audit-samsung-2025-11011.json") // 당기 「적정의견」 — 감사의견 통과(W3c-A)
 	d.docs["list 1"] = laneBCBPage(t, laneBCBUnrelated)
 	for _, clone := range [][2]string{{"00000100", "000100"}, {"00000200", "000200"}} {
 		for k, v := range d.docs {
@@ -151,14 +187,15 @@ func laneBAssemble(t *testing.T, in *StageInput, mem *discMem, maxCalls int, hel
 	return ds, assembleLaneB(context.Background(), ds, in)
 }
 
-// laneBDocsOf 는 법인 corp 의 「후보 문서」(배당 · 주식 총수 — 비교 기업은 받지 않는 문서) 호출 수임.
+// laneBDocsOf 는 법인 corp 의 「후보 문서」(배당 · 주식 총수 · 감사의견 — 비교 기업은 받지 않는 문서) 호출 수임.
 func laneBDocsOf(mem *discMem, corp string) int {
-	return mem.calls("alotMatter.json?bsns_year=2025&corp_code="+corp) + mem.calls("stockTotqySttus.json?bsns_year=2025&corp_code="+corp)
+	return mem.calls("alotMatter.json?bsns_year=2025&corp_code="+corp) + mem.calls("stockTotqySttus.json?bsns_year=2025&corp_code="+corp) +
+		mem.calls("accnutAdtorNmNdAdtOpinion.json?bsns_year=2025&corp_code="+corp)
 }
 
 // TestAssembleLaneBKR 는 레인 B 조립의 기본 모양을 고정함:
 // - 삼성(가격 통과 신규 후보): 업종 · 재무 필터 · 상승여력 · 논리 손절 · 배당 달력이 채워짐(결측 없음).
-// - KB(가격 탈락 신규 후보): 후보 문서(배당 · 주식 총수) 호출 0 · 기록 없음 · 공시 필드 nil — 비교 기업 문서(기업개황 · 최신 정기보고서)만 받음(D10 50 · 65).
+// - KB(가격 탈락 신규 후보): 후보 문서(배당 · 주식 총수 · 감사의견) 호출 0 · 기록 없음 · 공시 필드 nil — 비교 기업 문서(기업개황 · 최신 정기보고서)만 받음(D10 50 · 65).
 // - 000100(가격 탈락이지만 레인 B 보유): 문서를 받고 기록에 held(D10 75).
 // - 호출 수 나눔: 시장 = corpCode + 목록 1쪽, 보유 = 000100 문서, 비교 기업 = 후보군 셋의 기업개황 · 최신 탐색, 후보 = 삼성 문서 중 비교 기업이 이미 받지 않은 것.
 // 같은 날 다시 조립하면(재개 실행) 호출 0 · 같은 기록.
@@ -185,8 +222,8 @@ func TestAssembleLaneBKR(t *testing.T) {
 	if kb := laneBCand(t, in, "105560"); kb.Sector != nil || kb.FilterPass != nil || kb.Upside != nil || kb.LogicStop != nil || kb.DisclosureGap != "" {
 		t.Errorf("screened KB got disclosure fields: %+v", kb)
 	}
-	if n := laneBDocsOf(mem, "00000100"); n != 2 {
-		t.Errorf("held 000100 (price-failed) candidate documents %d calls, want 2 (D10 75)", n)
+	if n := laneBDocsOf(mem, "00000100"); n != 3 {
+		t.Errorf("held 000100 (price-failed) candidate documents %d calls, want 3 (D10 75 — 배당 · 주식 총수 · 감사의견)", n)
 	}
 	h := laneBRec(t, in, "000100")
 	if !h.Held || len(h.Missing) != 0 || h.LogicStop == nil || *h.LogicStop != "" {
@@ -214,11 +251,11 @@ func TestAssembleLaneBKR(t *testing.T) {
 		t.Errorf("samsung FilterPass %v vs fin result %s", *c.FilterPass, in.FinResults[0].Status)
 	}
 	calls := in.LaneBCalls
-	// 시장 2(corpCode · 목록 1쪽), 보유 10(000100: 최신 탐색 2 · 필요 보고서 5 · 기업개황 · 배당 · 주식 총수),
-	// 비교 기업 7(삼성 기업개황 + 최신 탐색 2, KB 4, 000100 은 보유분 캐시로 0), 후보 7(삼성: 필요 보고서 5 · 배당 · 주식 총수 — 기업개황 · 최신은 비교 기업 몫 캐시).
-	if calls == nil || calls.Market != 2 || calls.Held != 10 || calls.Candidates != 7 || calls.Peers != 7 ||
+	// 시장 5(corpCode + 목록 3개월 창 넷 × 1쪽 — W3c-A, 옛 12개월 한 번이면 2), 보유 11(000100: 최신 탐색 2 · 필요 보고서 5 · 기업개황 · 배당 · 주식 총수 · 감사의견),
+	// 비교 기업 7(삼성 기업개황 + 최신 탐색 2, KB 4, 000100 은 보유분 캐시로 0), 후보 8(삼성: 필요 보고서 5 · 배당 · 주식 총수 · 감사의견 — 기업개황 · 최신은 비교 기업 몫 캐시).
+	if calls == nil || calls.Market != 5 || calls.Held != 11 || calls.Candidates != 8 || calls.Peers != 7 ||
 		calls.Market+calls.Held+calls.Peers+calls.Candidates != mem.total() {
-		t.Errorf("call split %+v (total %d), want market 2 · held 10 · peers 7 · candidates 7", calls, mem.total())
+		t.Errorf("call split %+v (total %d), want market 5 · held 11 · peers 7 · candidates 8", calls, mem.total())
 	}
 	if ds.c.dart.calls != mem.total() {
 		t.Errorf("session dart calls %d vs transport %d", ds.c.dart.calls, mem.total())
@@ -629,7 +666,7 @@ func TestLaneBNeedsWithinScoreNeeds(t *testing.T) {
 		if q > 1 {
 			lsIn = append(lsIn, ValReport{FiscalYear: 2026, Kind: valKindOf(q - 1), FilingID: "20261116000002", OperatingIncome: &zero})
 		}
-		ls, err := LogicStopDecide(LogicStopInput{LatestFiscalYear: 2026, LatestQuarter: q, Reports: lsIn, CBChecked: true})
+		ls, err := LogicStopDecide(LogicStopInput{LatestFiscalYear: 2026, LatestQuarter: q, Reports: lsIn, CBChecked: true, Audit: lsAuditPass})
 		if err != nil || ls.Reason != nil || len(ls.Missing) == 0 {
 			t.Fatalf("q%d: logic stop probe %s %v missing %v — the prior four quarters were not read", q, ls, err, ls.Missing)
 		}

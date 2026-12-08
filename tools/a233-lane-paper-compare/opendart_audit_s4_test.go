@@ -44,7 +44,7 @@ func TestDartAuditQualifiedNegationBoundaries(t *testing.T) {
 		{"합성 뒤 마침표 넘어 않 → 비적정", "적정의견.한정.않", DartAuditNonClean, "한정", "한정"},
 		{"합성 「아닙니다」 는 부정 낱말 아님 → 비적정", "적정의견. 한정되는 것은 아닙니다", DartAuditNonClean, "한정", "한정되는 것은 아닙니다"},
 		// D10 80 뒤집힘 — 「아니」 가 「적정」 뒤 12자 안이라 확인 불가(「한정」 은 여전히 지워져 비적정 아님)
-		{"합성 아니 제외", "적정의견. 한정되지 아니합니다", DartAuditUnconfirmed, "", ""},
+		{"합성 아니 제외", "적정의견. 한정되지 아니합니다", DartAuditUnconfirmed, "", "적정의견"}, // 확인 불가 원문 문장 = 부정된 「적정」 의 문장(W3c-A)
 		{"합성 없 제외", "적정의견. 한정된 사항은 없습니다", DartAuditPass, "", ""},
 		{"합성 않 제외", "적정의견. 한정되지 않습니다", DartAuditPass, "", ""},
 		{"합성 면제 제외", "적정의견. 면제 범위에 한정", DartAuditPass, "", ""},
@@ -52,7 +52,7 @@ func TestDartAuditQualifiedNegationBoundaries(t *testing.T) {
 			DartAuditNonClean, "한정", "한정의견근거"},
 		{"합성 진짜 한정 + 부정 한정 → 비적정(진짜 쪽 문장)", "한정의견\n감사범위는 이에 한정되지 않습니다", DartAuditNonClean, "한정", "한정의견"},
 		{"합성 부정 한정 + 의견거절 → 비적정 의견거절", "감사범위는 이에 한정되지 않습니다. 의견거절", DartAuditNonClean, "의견거절", "의견거절"},
-		{"합성 부정 한정뿐 · 적정 없음 → 확인 불가", "감사범위는 이에 한정되지 않습니다", DartAuditUnconfirmed, "", ""},
+		{"합성 부정 한정뿐 · 적정 없음 → 확인 불가", "감사범위는 이에 한정되지 않습니다", DartAuditUnconfirmed, "", "감사범위는 이에 한정되지 않습니다"}, // 첫 문장(W3c-A)
 		{"합성 부정문 처리는 부적정에 안 걸림", "부적정의견이 없지 않습니다", DartAuditNonClean, "부적정", "부적정의견이 없지 않습니다"},
 		{"합성 부정문 처리는 비적정에 안 걸림", "비적정 사항 없음", DartAuditNonClean, "비적정", "비적정 사항 없음"},
 		{"합성 부정문 처리는 의견거절에 안 걸림", "의견거절이 아니라는 해석", DartAuditNonClean, "의견거절", "의견거절이 아니라는 해석"},

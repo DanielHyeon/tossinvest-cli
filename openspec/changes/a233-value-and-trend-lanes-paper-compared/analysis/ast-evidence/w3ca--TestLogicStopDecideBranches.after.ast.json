@@ -1,0 +1,466 @@
+{
+  "file": "tools/a233-lane-paper-compare/logicstop_test.go",
+  "source_sha256": "3d2727082a12c47c599b3801e177cc114aeb19466dfa7fd27ca23b8d0f3cc4de",
+  "package": "main",
+  "function": "TestLogicStopDecideBranches",
+  "signature": "TestLogicStopDecideBranches(params=1, results=0)",
+  "start": {
+    "line": 80,
+    "column": 1
+  },
+  "end": {
+    "line": 130,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "range",
+      "at": {
+        "line": 113,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 115,
+        "column": 3
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "if",
+      "at": {
+        "line": 120,
+        "column": 3
+      }
+    },
+    {
+      "id": "B4",
+      "kind": "if",
+      "at": {
+        "line": 123,
+        "column": 3
+      }
+    },
+    {
+      "id": "B5",
+      "kind": "if",
+      "at": {
+        "line": 126,
+        "column": 3
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 81,
+        "column": 43
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 81,
+        "column": 50
+      },
+      "text": "lsReports"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 81,
+        "column": 71
+      },
+      "text": "lsSeq"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 92,
+        "column": 48
+      },
+      "text": "q7"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 93,
+        "column": 40
+      },
+      "text": "q7"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 94,
+        "column": 47
+      },
+      "text": "q7"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 95,
+        "column": 37
+      },
+      "text": "q7"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 96,
+        "column": 47
+      },
+      "text": "lsReports"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 97,
+        "column": 60
+      },
+      "text": "lsReports"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 98,
+        "column": 54
+      },
+      "text": "lsReports"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 99,
+        "column": 66
+      },
+      "text": "q7"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 100,
+        "column": 23
+      },
+      "text": "q7"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 100,
+        "column": 85
+      },
+      "text": "lsCB"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 101,
+        "column": 26
+      },
+      "text": "lsReports"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 101,
+        "column": 49
+      },
+      "text": "lsSeq"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 101,
+        "column": 118
+      },
+      "text": "lsCB"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 102,
+        "column": 24
+      },
+      "text": "q7"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 102,
+        "column": 86
+      },
+      "text": "lsCB"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 103,
+        "column": 42
+      },
+      "text": "q7"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 103,
+        "column": 104
+      },
+      "text": "lsCB"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 103,
+        "column": 135
+      },
+      "text": "lsCB"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 104,
+        "column": 47
+      },
+      "text": "q7"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 104,
+        "column": 109
+      },
+      "text": "lsCB"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 104,
+        "column": 137
+      },
+      "text": "lsCB"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 105,
+        "column": 41
+      },
+      "text": "q7"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 105,
+        "column": 103
+      },
+      "text": "lsCB"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 105,
+        "column": 134
+      },
+      "text": "lsCB"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 106,
+        "column": 26
+      },
+      "text": "lsReports"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 106,
+        "column": 43
+      },
+      "text": "lsSeq"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 106,
+        "column": 112
+      },
+      "text": "lsCB"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 107,
+        "column": 23
+      },
+      "text": "lsReports"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 107,
+        "column": 41
+      },
+      "text": "lsSeq"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 107,
+        "column": 110
+      },
+      "text": "lsCB"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 108,
+        "column": 23
+      },
+      "text": "q7"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 109,
+        "column": 41
+      },
+      "text": "q7"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 110,
+        "column": 22
+      },
+      "text": "q7"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 110,
+        "column": 85
+      },
+      "text": "lsCB"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 111,
+        "column": 36
+      },
+      "text": "lsReports"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 111,
+        "column": 157
+      },
+      "text": "lsCB"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 114,
+        "column": 15
+      },
+      "text": "LogicStopDecide"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 116,
+        "column": 4
+      },
+      "text": "t.Errorf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 124,
+        "column": 4
+      },
+      "text": "t.Errorf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 126,
+        "column": 6
+      },
+      "text": "len"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 126,
+        "column": 21
+      },
+      "text": "len"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 127,
+        "column": 4
+      },
+      "text": "t.Errorf"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 81,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 82,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 83,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 114,
+        "column": 3
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 119,
+        "column": 3
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 121,
+        "column": 4
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}
