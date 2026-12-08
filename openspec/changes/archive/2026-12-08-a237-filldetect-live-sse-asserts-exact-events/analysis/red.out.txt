@@ -1,0 +1,207 @@
+=== [none] 2026-12-08T16:13:29+09:00
+source=/home/daniel/tossos-work/a237 source-HEAD=7084c4b99ed55cc7bf3ad7d434d748d3b26fafe7
+source internal/filldetect/hints_test.go sha256=f5f13ab10c2d4cfe1add42ffc54db8465a78b925af0e0ca45be87acf1e2a3ae6
+source internal/filldetect/a237_live_sse_exact_count_test.go sha256=1df5d29c6bfb3894566af4ebddff8f41306aba129a106de5b2999944bedd9011
+source internal/filldetect/hints.go sha256=c33dccdc0e07e3986f369b59a08f4c8ff44d7fbcd6f48c42b830772cd538cc9b
+copy=/tmp/claude-1000/a237-red/r2-none variant=none
+--- copy diff vs source (variant)
+--- go test ./internal/filldetect/ -run ^(TestListenConsumesALiveSSEStream|TestListenObservesExactlyTheFramesOfALiveSSEStream)$ -count=10 -v
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/filldetect	0.030s
+go test rc=0
+=== [dup-frame] 2026-12-08T16:13:30+09:00
+source=/home/daniel/tossos-work/a237 source-HEAD=7084c4b99ed55cc7bf3ad7d434d748d3b26fafe7
+source internal/filldetect/hints_test.go sha256=f5f13ab10c2d4cfe1add42ffc54db8465a78b925af0e0ca45be87acf1e2a3ae6
+source internal/filldetect/a237_live_sse_exact_count_test.go sha256=1df5d29c6bfb3894566af4ebddff8f41306aba129a106de5b2999944bedd9011
+source internal/filldetect/hints.go sha256=c33dccdc0e07e3986f369b59a08f4c8ff44d7fbcd6f48c42b830772cd538cc9b
+copy=/tmp/claude-1000/a237-red/r2-dup-frame variant=dup-frame
+--- copy diff vs source (variant)
+--- /home/daniel/tossos-work/a237/internal/filldetect/hints_test.go	2026-12-08 16:07:50.996786429 +0900
++++ /tmp/claude-1000/a237-red/r2-dup-frame/internal/filldetect/hints_test.go	2026-12-08 16:13:30.434344826 +0900
+@@ -299,6 +299,7 @@
+ 			`{"type":"pending-order-refresh","key":"1"}`,
+ 			`{"type":"share-holdings","msg":{"stockCode":"US20181228002"}}`,
+ 			`{"type":"web-push","msg":{"title":"주문 성공"}}`,
++			`{"type":"pending-order-refresh","key":"1"}`,
+ 		} {
+ 			fmt.Fprintf(w, "id: %d\ndata: %s\n\n", len(frame), frame)
+ 			flusher.Flush()
+--- /home/daniel/tossos-work/a237/internal/filldetect/a237_live_sse_exact_count_test.go	2026-12-08 16:13:28.391259034 +0900
++++ /tmp/claude-1000/a237-red/r2-dup-frame/internal/filldetect/a237_live_sse_exact_count_test.go	2026-12-08 16:13:30.434469262 +0900
+@@ -24,6 +24,7 @@
+ 	`{"type":"pending-order-refresh","key":"1"}`,
+ 	`{"type":"share-holdings","msg":{"stockCode":"US20181228002"}}`,
+ 	`{"type":"web-push","msg":{"title":"주문 성공"}}`,
++	`{"type":"pending-order-refresh","key":"1"}`,
+ }
+ 
+ // TestListenObservesExactlyTheFramesOfALiveSSEStream: 서버가 보낸 프레임마다 Observe 가 정확히 한 번 불림을
+--- go test ./internal/filldetect/ -run ^(TestListenConsumesALiveSSEStream|TestListenObservesExactlyTheFramesOfALiveSSEStream)$ -count=10 -v
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+    a237_live_sse_exact_count_test.go:88: events = 5, want exactly 4 — a frame was delivered or counted more than once (or lost)
+--- FAIL: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+    a237_live_sse_exact_count_test.go:88: events = 5, want exactly 4 — a frame was delivered or counted more than once (or lost)
+--- FAIL: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+    a237_live_sse_exact_count_test.go:88: events = 5, want exactly 4 — a frame was delivered or counted more than once (or lost)
+--- FAIL: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+    a237_live_sse_exact_count_test.go:88: events = 5, want exactly 4 — a frame was delivered or counted more than once (or lost)
+--- FAIL: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+    a237_live_sse_exact_count_test.go:88: events = 5, want exactly 4 — a frame was delivered or counted more than once (or lost)
+--- FAIL: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+    a237_live_sse_exact_count_test.go:88: events = 5, want exactly 4 — a frame was delivered or counted more than once (or lost)
+--- FAIL: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+    a237_live_sse_exact_count_test.go:88: events = 5, want exactly 4 — a frame was delivered or counted more than once (or lost)
+--- FAIL: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+    a237_live_sse_exact_count_test.go:88: events = 5, want exactly 4 — a frame was delivered or counted more than once (or lost)
+--- FAIL: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+    a237_live_sse_exact_count_test.go:88: events = 5, want exactly 4 — a frame was delivered or counted more than once (or lost)
+--- FAIL: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+    a237_live_sse_exact_count_test.go:88: events = 5, want exactly 4 — a frame was delivered or counted more than once (or lost)
+--- FAIL: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/filldetect	0.035s
+FAIL
+go test rc=1
+=== [observe-double] 2026-12-08T16:13:31+09:00
+source=/home/daniel/tossos-work/a237 source-HEAD=7084c4b99ed55cc7bf3ad7d434d748d3b26fafe7
+source internal/filldetect/hints_test.go sha256=f5f13ab10c2d4cfe1add42ffc54db8465a78b925af0e0ca45be87acf1e2a3ae6
+source internal/filldetect/a237_live_sse_exact_count_test.go sha256=1df5d29c6bfb3894566af4ebddff8f41306aba129a106de5b2999944bedd9011
+source internal/filldetect/hints.go sha256=c33dccdc0e07e3986f369b59a08f4c8ff44d7fbcd6f48c42b830772cd538cc9b
+copy=/tmp/claude-1000/a237-red/r2-observe-double variant=observe-double
+--- copy diff vs source (variant)
+--- /home/daniel/tossos-work/a237/internal/filldetect/hints.go	2026-12-08 16:07:50.996786429 +0900
++++ /tmp/claude-1000/a237-red/r2-observe-double/internal/filldetect/hints.go	2026-12-08 16:13:31.595348083 +0900
+@@ -124,6 +124,9 @@
+ 	topic, ok := TopicFor(ev)
+ 	h.mu.Lock()
+ 	h.stats.Events++
++	if topic == TopicHoldings {
++		h.stats.Events++
++	}
+ 	if !ok {
+ 		h.stats.Ignored++
+ 		h.mu.Unlock()
+--- go test ./internal/filldetect/ -run ^(TestListenConsumesALiveSSEStream|TestListenObservesExactlyTheFramesOfALiveSSEStream)$ -count=10 -v
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+    a237_live_sse_exact_count_test.go:87: events = 5, want exactly 4 — a frame was delivered or counted more than once (or lost)
+--- FAIL: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+    a237_live_sse_exact_count_test.go:87: events = 5, want exactly 4 — a frame was delivered or counted more than once (or lost)
+--- FAIL: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+    a237_live_sse_exact_count_test.go:87: events = 5, want exactly 4 — a frame was delivered or counted more than once (or lost)
+--- FAIL: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+    a237_live_sse_exact_count_test.go:87: events = 5, want exactly 4 — a frame was delivered or counted more than once (or lost)
+--- FAIL: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+    a237_live_sse_exact_count_test.go:87: events = 5, want exactly 4 — a frame was delivered or counted more than once (or lost)
+--- FAIL: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+    a237_live_sse_exact_count_test.go:87: events = 5, want exactly 4 — a frame was delivered or counted more than once (or lost)
+--- FAIL: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+    a237_live_sse_exact_count_test.go:87: events = 5, want exactly 4 — a frame was delivered or counted more than once (or lost)
+--- FAIL: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+    a237_live_sse_exact_count_test.go:87: events = 5, want exactly 4 — a frame was delivered or counted more than once (or lost)
+--- FAIL: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+    a237_live_sse_exact_count_test.go:87: events = 5, want exactly 4 — a frame was delivered or counted more than once (or lost)
+--- FAIL: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+    a237_live_sse_exact_count_test.go:87: events = 5, want exactly 4 — a frame was delivered or counted more than once (or lost)
+--- FAIL: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenConsumesALiveSSEStream
+--- PASS: TestListenConsumesALiveSSEStream (0.00s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/filldetect	0.022s
+FAIL
+go test rc=1

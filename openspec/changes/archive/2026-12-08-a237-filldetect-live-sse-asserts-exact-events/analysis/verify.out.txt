@@ -1,0 +1,570 @@
+a237 verify — HEAD f6c869cb7bec4ec82773d5ecba4f823690d5a273 2026-12-08T16:14:14+09:00 loadavg 6.14 5.13 4.93 nproc 20
+새 시험 sha256 1df5d29c6bfb3894566af4ebddff8f41306aba129a106de5b2999944bedd9011
+
+[1] -count=200 -v (결과 줄만 집계: 아래 [1-summary])
+rc=0
+[1-summary] PASS=200 FAIL=0 last: ok  	github.com/JungHoonGhae/tossinvest-cli/internal/filldetect	0.112s
+
+[2] -race -count=50 -v
+rc=0
+[2-summary] PASS=50 FAIL=0 DATA_RACE=0 last: ok  	github.com/JungHoonGhae/tossinvest-cli/internal/filldetect	1.071s
+
+[3] 패키지 무태그
+$ go test -count=1 ./internal/filldetect/...
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/filldetect	13.251s
+rc=0
+
+[4] 패키지 tossos_testseams
+$ go test -count=1 -tags tossos_testseams ./internal/filldetect/...
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/filldetect	13.646s
+rc=0
+
+[5] check_analysis
+$ python3 tools/logic-map/check_analysis.py --change a237-filldetect-live-sse-asserts-exact-events
+[logic-map] a237-filldetect-live-sse-asserts-exact-events: base d4370ab21d2a → working tree (no landed-commit.txt in HEAD) required 0 function(s) — judged at HEAD f6c869cb7bec
+[logic-map] a237-filldetect-live-sse-asserts-exact-events: the target is the working tree, so this window also holds 4 commit(s) that landed after the base and every existing function they changed is required here too — `--record-landing` cannot narrow it: no landing recorded — no `revision: current` evidence pins a landing for this change
+[logic-map] missing analysis or `Function Logic Map: not-applicable` review marker
+rc=1
+
+[6] strict validate
+$ openspec validate a237-filldetect-live-sse-asserts-exact-events --strict
+Change 'a237-filldetect-live-sse-asserts-exact-events' is valid
+ℹ [INFO] file: skip_specs is set in .openspec.yaml: change declares no spec-level behavior changes, zero deltas accepted
+rc=0
+
+[7] 생산 Go diff (비어 있어야 함)
+$ git diff --stat d4370ab21 -- . :!*_test.go :!openspec :!docs
+rc=0
+
+[8] base 대비 바뀐 파일 전부
+$ git diff --name-only d4370ab21
+docs/pm/generated/00-master-tracker.md
+docs/pm/generated/01-active-change-map.md
+docs/pm/generated/02-release-readiness.md
+docs/pm/portfolio/_registry.yaml
+docs/pm/portfolio/features/FEAT-TOS-001.yaml
+docs/pm/portfolio/stories/STORY-TOS-a237.yaml
+internal/filldetect/a237_live_sse_exact_count_test.go
+openspec/changes/a237-filldetect-live-sse-asserts-exact-events/.openspec.yaml
+openspec/changes/a237-filldetect-live-sse-asserts-exact-events/analysis/ast-evidence/TestListenConsumesALiveSSEStream.ast.json
+openspec/changes/a237-filldetect-live-sse-asserts-exact-events/analysis/harness/copy_harness.py
+openspec/changes/a237-filldetect-live-sse-asserts-exact-events/analysis/red.out.txt
+openspec/changes/a237-filldetect-live-sse-asserts-exact-events/base-commit.txt
+openspec/changes/a237-filldetect-live-sse-asserts-exact-events/proposal.md
+openspec/changes/a237-filldetect-live-sse-asserts-exact-events/tasks.md
+rc=0
+
+[5-r2] check_analysis — review.md(「Function Logic Map: not-applicable」 표지) 추가 뒤 재실행 2026-12-08T16:15:29+09:00
+$ python3 tools/logic-map/check_analysis.py --change a237-filldetect-live-sse-asserts-exact-events
+[logic-map] a237-filldetect-live-sse-asserts-exact-events: base d4370ab21d2a → working tree (no landed-commit.txt in HEAD) required 0 function(s) — judged at HEAD f6c869cb7bec
+[logic-map] a237-filldetect-live-sse-asserts-exact-events: the target is the working tree, so this window also holds 4 commit(s) that landed after the base and every existing function they changed is required here too — `--record-landing` cannot narrow it: no landing recorded — no `revision: current` evidence pins a landing for this change
+[logic-map] a237-filldetect-live-sse-asserts-exact-events: evidence complete or diff-proven exempt
+rc=0
+
+=== 부록 A: [1] 원문 — rtk proxy go test ./internal/filldetect/ -run '^TestListenObservesExactlyTheFramesOfALiveSSEStream$' -count=200 -v
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/filldetect	0.112s
+
+=== 부록 B: [2] 원문 — rtk proxy go test -race ./internal/filldetect/ -run '^TestListenObservesExactlyTheFramesOfALiveSSEStream$' -count=50 -v
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+=== RUN   TestListenObservesExactlyTheFramesOfALiveSSEStream
+--- PASS: TestListenObservesExactlyTheFramesOfALiveSSEStream (0.00s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/filldetect	1.071s

@@ -1,0 +1,20 @@
+{
+  "id": "STORY-TOS-a237",
+  "title": "filldetect 실 SSE 시험이 스트림을 끝까지 소비한 뒤 관측 프레임 수(정확히 4)와 refresh 수(정확히 3)를 단언한다",
+  "feature": "FEAT-TOS-001",
+  "intent": "active",
+  "openspec": {
+    "change_id": "a237-filldetect-live-sse-asserts-exact-events",
+    "path": "openspec/changes/archive/2026-12-08-a237-filldetect-live-sse-asserts-exact-events"
+  },
+  "found_by": {
+    "date": "2026-12-05",
+    "how": "a229 구현 gstack 리뷰 minor G1 — Events >= 4 대기만 하고 Events == 4 단언 없음, 행동 프레임 중복 전달 회귀를 못 잡음. 사용자 「a229 G1을 그 사이에 진행한다」(2026-12-08 15:50, 시험 파일만 · 생산 코드 0줄).",
+    "record": "openspec/changes/archive/2026-12-06-a229-filldetect-live-sse-waits-for-ignored/review.md (G1)"
+  },
+  "acceptance": [
+    "사본에서 행동 프레임을 두 번 전달하는 두 변형(서버 중복 송신 · Observe 이중 계수)에서 고치기 전 시험은 통과하고 새 단언은 시한 초과가 아니라 수가 다르다는 문구로 실패한다(하네스 · 결과 analysis/).",
+    "새 시험 -count=200 · -race -count=50(DATA RACE 0) · internal/filldetect 패키지 전체(무태그 · tossos_testseams) 통과.",
+    "check_analysis.py rc 0, openspec validate --strict 통과, 생산 Go diff 0."
+  ]
+}
