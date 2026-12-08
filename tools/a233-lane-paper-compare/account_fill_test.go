@@ -56,8 +56,8 @@ func (b *fillBench) runErr() (Ledger, DayLog, error) {
 }
 
 func bPosition(sym, qty, avg string) Position {
-	return Position{Market: MarketKR, Symbol: sym, Sector: "C26", Qty: qty, AvgPrice: avg, Invested: "0", LastBuyPrice: avg, LastBuyQty: qty,
-		Legs: 1, LastLegPrice: avg, LastLegDate: "2026-01-20"}
+	return withStopPct(Position{Market: MarketKR, Symbol: sym, Sector: "C26", Qty: qty, AvgPrice: avg, Invested: "0", LastBuyPrice: avg, LastBuyQty: qty,
+		Legs: 1, LastLegPrice: avg, LastLegDate: "2026-01-20"}, 15)
 }
 
 func kinds(ts []Trade) []string {
@@ -89,11 +89,12 @@ func TestSameBarAveragingAndStopStopWins(t *testing.T) {
 	}
 }
 
-// TestAveragingThenStopUsesNewAverage 는 spec 「물타기 뒤의 손절은 새 평단으로 잰다」임.
-// B 평단 1000·100주(손절가 850) → 10:00 물타기 100주 @900 체결 → 새 평단 950(손절가 808). 13:00 저가 830 은 옛 손절가 아래·새 손절가 위 → 손절 없음.
-func TestAveragingThenStopUsesNewAverage(t *testing.T) {
+// TestAveragingThenStopKeepsEntryStop 는 spec 「물타기 뒤에도 손절선은 진입 때 값」임(V2 · D10 79 — 옛 「새 평단으로 잰다」를 뒤집음).
+// B 평단 1000·100주(진입 ATR 50 → 손절선 850) → 10:00 물타기 100주 @900 체결 → 새 평단 950. 손절선은 850 그대로여서
+// 13:00 저가 830(옛 규칙의 새 평단 손절가 808 위)이 손절을 부름 — 체결가는 시가 850(= 손절선).
+func TestAveragingThenStopKeepsEntryStop(t *testing.T) {
 	b := newFillBench(t)
-	// 분봉 기본 가격 940: 옛 평단의 +3%(1030)·새 평단의 +3%(979) 어느 쪽에도 안 닿고 지정가 900 위.
+	// 분봉 기본 가격 940: 분할 매도 1단계(평단 + 1 × ATR — 1050 · 1000)에 안 닿고 지정가 900 위.
 	b.stock("S", "1000", "940", map[string]Bar{
 		"10:00": {Open: "940", High: "940", Low: "895", Close: "900", Volume: "100"},
 		"13:00": {Open: "850", High: "850", Low: "830", Close: "840", Volume: "100"},
@@ -102,12 +103,11 @@ func TestAveragingThenStopUsesNewAverage(t *testing.T) {
 	acc.Positions = []Position{bPosition("S", "100", "1000.0000")}
 	acc.Orders = []Order{{Market: MarketKR, Symbol: "S", Sector: "C26", Side: SideBuy, Kind: OrderLimit, Qty: "100", Limit: "900", AveragingTranche: 1, SignalDate: b.days[0]}}
 	l, log := b.run()
-	if got := kinds(log.Trades[AccountB]); strings.Join(got, ",") != "10:00 limit 100@900" {
-		t.Errorf("B trades = %v, want only the 10:00 averaging fill (no stop at 13:00)", got)
+	if got := kinds(log.Trades[AccountB]); strings.Join(got, ",") != "10:00 limit 100@900,13:00 stop 200@850" {
+		t.Errorf("B trades = %v, want the 10:00 averaging fill then the 13:00 stop at the entry stop 850", got)
 	}
-	i, held := l.Accounts[1].position(MarketKR, "S")
-	if !held || l.Accounts[1].Positions[i].Qty != "200" || l.Accounts[1].Positions[i].AvgPrice != "950.0000" {
-		t.Errorf("position = %+v, want 200 @950", l.Accounts[1].Positions)
+	if _, held := l.Accounts[1].position(MarketKR, "S"); held {
+		t.Errorf("position = %+v, want closed by the entry stop", l.Accounts[1].Positions)
 	}
 }
 
@@ -119,8 +119,8 @@ func laterSellBench(t *testing.T, xBar map[string]Bar) *fillBench {
 	b.stock("X", "2000", "2000", xBar)
 	a := &b.l.Accounts[0]
 	a.Cash[MarketKR] = "700000"
-	a.Positions = []Position{{Market: MarketKR, Symbol: "X", Sector: "C27", Qty: "1000", AvgPrice: "2000.0000", Invested: "2000000", LastBuyPrice: "2000", LastBuyQty: "1000", Target: "2200", Tranche: 1}}
-	a.Orders = []Order{{Market: MarketKR, Symbol: "P", Sector: "C26", Side: SideBuy, Kind: OrderEntry, Budget: "800000", New: true, Tranche: 1, High52: "1400", SignalDate: b.days[0]}}
+	a.Positions = []Position{withStopPct(Position{Market: MarketKR, Symbol: "X", Sector: "C27", Qty: "1000", AvgPrice: "2000.0000", Invested: "2000000", LastBuyPrice: "2000", LastBuyQty: "1000", Target: "2200", Tranche: 1}, 12)}
+	a.Orders = []Order{{Market: MarketKR, Symbol: "P", Sector: "C26", Side: SideBuy, Kind: OrderEntry, Budget: "800000", New: true, Tranche: 1, ATR: "50", High52: "1400", SignalDate: b.days[0]}}
 	return b
 }
 
@@ -171,7 +171,7 @@ func TestOpenSellAndStopFirstBarStopWins(t *testing.T) {
 	b := newFillBench(t)
 	b.stock("X", "950", "900", map[string]Bar{"09:01": {Open: "900", High: "905", Low: "860", Close: "870", Volume: "100"}})
 	a := &b.l.Accounts[0]
-	a.Positions = []Position{{Market: MarketKR, Symbol: "X", Sector: "C27", Qty: "100", AvgPrice: "1000.0000", Invested: "100000", LastBuyPrice: "1000", LastBuyQty: "100", Target: "1200", Tranche: 1}}
+	a.Positions = []Position{withStopPct(Position{Market: MarketKR, Symbol: "X", Sector: "C27", Qty: "100", AvgPrice: "1000.0000", Invested: "100000", LastBuyPrice: "1000", LastBuyQty: "100", Target: "1200", Tranche: 1}, 12)}
 	a.Orders = []Order{{Market: MarketKR, Symbol: "X", Side: SideSell, Kind: OrderOpen, Qty: "100", Reason: "ma20_break", SignalDate: b.days[0]}}
 	l, log := b.run()
 	if got := kinds(log.Trades[AccountA]); strings.Join(got, ",") != "09:01 stop 100@880" {
@@ -183,16 +183,16 @@ func TestOpenSellAndStopFirstBarStopWins(t *testing.T) {
 }
 
 // TestBuyBarNotExitJudged 는 매수가 체결된 봉에서는 그 매수분의 손절·익절을 재지 않고 다음 봉부터 잼을 고정함.
-// A 진입 09:35 @1270(손절가 1118): 09:35 봉 저가 1000 은 손절을 부르지 않고, 09:36 봉 저가 1100 은 부름.
+// A 진입 09:35 @1270(진입 ATR 50 → 손절선 1120): 09:35 봉 저가 1000 은 손절을 부르지 않고, 09:36 봉 저가 1100 은 부름.
 func TestBuyBarNotExitJudged(t *testing.T) {
 	b := newFillBench(t)
 	b.stock("P", "1270", "1270", map[string]Bar{
 		"09:35": {Open: "1270", High: "1270", Low: "1000", Close: "1270", Volume: "100"},
 		"09:36": {Open: "1200", High: "1200", Low: "1100", Close: "1150", Volume: "100"},
 	})
-	b.l.Accounts[0].Orders = []Order{{Market: MarketKR, Symbol: "P", Sector: "C26", Side: SideBuy, Kind: OrderEntry, Budget: "800000", New: true, Tranche: 1, High52: "1400", SignalDate: b.days[0]}}
+	b.l.Accounts[0].Orders = []Order{{Market: MarketKR, Symbol: "P", Sector: "C26", Side: SideBuy, Kind: OrderEntry, Budget: "800000", New: true, Tranche: 1, ATR: "50", High52: "1400", SignalDate: b.days[0]}}
 	_, log := b.run()
-	if got := kinds(log.Trades[AccountA]); strings.Join(got, ",") != "09:35 entry 629@1270,09:36 stop 629@1118" {
+	if got := kinds(log.Trades[AccountA]); strings.Join(got, ",") != "09:35 entry 629@1270,09:36 stop 629@1120" {
 		t.Errorf("A trades = %v, want entry 09:35 then stop at 09:36", got)
 	}
 }
@@ -273,7 +273,7 @@ func fallingAScenario(t *testing.T) (scenario, string) {
 func TestRegimeReduceAfterReasonSells(t *testing.T) {
 	sc, d := fallingAScenario(t)
 	pos := func(sym, qty string, hit bool) Position {
-		return Position{Market: MarketKR, Symbol: sym, Sector: sym, Qty: qty, AvgPrice: "1000.0000", Invested: "0", LastBuyPrice: "1000", LastBuyQty: qty, Tranche: 1, TargetHit: hit}
+		return withStopPct(Position{Market: MarketKR, Symbol: sym, Sector: sym, Qty: qty, AvgPrice: "1000.0000", Invested: "0", LastBuyPrice: "1000", LastBuyQty: qty, Tranche: 1, TargetHit: hit}, 12)
 	}
 	cases := []struct {
 		name   string
@@ -331,7 +331,7 @@ func TestUnjudgedRegimeBlocksNewOnly(t *testing.T) {
 	}
 	a := NewLedger().Accounts[0]
 	a.Cash[MarketKR] = "100000" // 노출 > 방어 50% — 악화로 셌다면 축소 매도가 나옴
-	a.Positions = []Position{{Market: MarketKR, Symbol: "P", Sector: "C27", Qty: "1000", AvgPrice: "1270.0000", Invested: "0", LastBuyPrice: "1270", LastBuyQty: "1000", Tranche: 1}}
+	a.Positions = []Position{withStopPct(Position{Market: MarketKR, Symbol: "P", Sector: "C27", Qty: "1000", AvgPrice: "1270.0000", Invested: "0", LastBuyPrice: "1270", LastBuyQty: "1000", Tranche: 1}, 12)}
 	alog := DayLog{Trades: map[string][]Trade{}}
 	if err := a.laneASignals(c, evalLaneA(c), &alog); err != nil {
 		t.Fatal(err)
@@ -503,7 +503,7 @@ func TestNewEntryClearsOldStopRecord(t *testing.T) {
 	b.stock("P", "1270", "1270", nil)
 	a := &b.l.Accounts[0]
 	a.Stops = []StopRecord{{Market: MarketKR, Symbol: "P", Date: "2025-12-01"}}
-	a.Orders = []Order{{Market: MarketKR, Symbol: "P", Sector: "C26", Side: SideBuy, Kind: OrderEntry, Budget: "800000", New: true, Tranche: 1, High52: "1400", SignalDate: b.days[0]}}
+	a.Orders = []Order{{Market: MarketKR, Symbol: "P", Sector: "C26", Side: SideBuy, Kind: OrderEntry, Budget: "800000", New: true, Tranche: 1, ATR: "50", High52: "1400", SignalDate: b.days[0]}}
 	l, log := b.run()
 	if got := kinds(log.Trades[AccountA]); len(got) != 1 {
 		t.Fatalf("A trades %v, want the entry", got)
@@ -560,7 +560,7 @@ func missingDailyWorld(t *testing.T, pDaily []DailyBar, cands []CandidateA) (Led
 	l.Progress[MarketKR] = MarketProgress{Date: days[259], Stage: StageFills, Regime: RegimeResult{Regime: RegimeOffense}, LastJudged: RegimeResult{Regime: RegimeOffense}}
 	a := &l.Accounts[0]
 	a.Cash[MarketKR] = "100000"
-	a.Positions = []Position{{Market: MarketKR, Symbol: "P", Sector: "C26", Qty: "1000", AvgPrice: "1000.0000", Invested: "0", LastBuyPrice: "1000", LastBuyQty: "1000", Tranche: 1}}
+	a.Positions = []Position{withStopPct(Position{Market: MarketKR, Symbol: "P", Sector: "C26", Qty: "1000", AvgPrice: "1000.0000", Invested: "0", LastBuyPrice: "1000", LastBuyQty: "1000", Tranche: 1}, 12)}
 	daily := map[string][]DailyBar{}
 	if pDaily != nil {
 		daily["P"] = pDaily
@@ -637,7 +637,7 @@ func TestFillPhaseMissingDailyIsHardError(t *testing.T) {
 	pending := func() *fillBench {
 		b := newFillBench(t)
 		b.stock("P", "1270", "1270", nil)
-		b.l.Accounts[0].Orders = []Order{{Market: MarketKR, Symbol: "P", Sector: "C26", Side: SideBuy, Kind: OrderEntry, Budget: "800000", New: true, Tranche: 1, High52: "1400", SignalDate: b.days[0]}}
+		b.l.Accounts[0].Orders = []Order{{Market: MarketKR, Symbol: "P", Sector: "C26", Side: SideBuy, Kind: OrderEntry, Budget: "800000", New: true, Tranche: 1, ATR: "50", High52: "1400", SignalDate: b.days[0]}}
 		return b
 	}
 	for _, cs := range []struct {
@@ -686,7 +686,7 @@ func TestMissingDailyNotFirstSymbolIsHardError(t *testing.T) {
 		sym  string
 	}{
 		{"later symbol in the same account", func(l *Ledger) {
-			l.Accounts[0].Positions = append(l.Accounts[0].Positions, Position{Market: MarketKR, Symbol: "Z", Sector: "C26", Qty: "10", AvgPrice: "1000.0000", Invested: "0", LastBuyPrice: "1000", LastBuyQty: "10", Tranche: 1})
+			l.Accounts[0].Positions = append(l.Accounts[0].Positions, withStopPct(Position{Market: MarketKR, Symbol: "Z", Sector: "C26", Qty: "10", AvgPrice: "1000.0000", Invested: "0", LastBuyPrice: "1000", LastBuyQty: "10", Tranche: 1}, 12))
 		}, "Z"},
 		{"only in the second account", func(l *Ledger) { l.Accounts[1].Positions = []Position{bPosition("Q", "100", "1000.0000")} }, "Q"},
 	} {
@@ -720,7 +720,7 @@ func TestMissingDailyNotFirstSymbolIsHardError(t *testing.T) {
 			b.stock("S", "1000", "1000", nil)
 			b.stock("P", "1270", "1270", nil)
 			b.l.Accounts[0].Positions = []Position{bPosition("S", "100", "1000.0000")}
-			b.l.Accounts[0].Orders = []Order{{Market: MarketKR, Symbol: "P", Sector: "C26", Side: SideBuy, Kind: OrderEntry, Budget: "800000", New: true, Tranche: 1, High52: "1400", SignalDate: b.days[0]}}
+			b.l.Accounts[0].Orders = []Order{{Market: MarketKR, Symbol: "P", Sector: "C26", Side: SideBuy, Kind: OrderEntry, Budget: "800000", New: true, Tranche: 1, ATR: "50", High52: "1400", SignalDate: b.days[0]}}
 		}, "P"},
 	} {
 		b := newFillBench(t)
@@ -739,7 +739,7 @@ func TestMissingDailyNotFirstSymbolIsHardError(t *testing.T) {
 // TestLaneSignalsEquityUnavailableIsAnError 는 사용자 넷째 답 4번 「미확정 상태에서는 신규 주문 금지」의 둘째 못임: 보유 종목의 평가 가격이 없는
 // dayCtx 로 레인 함수를 직접 부르면 오류이고 매수 주문이 하나도 늘지 않음(SignalPhase 가드가 사라져도 이 줄이 막음 — Manager 사본 변이 f5 · f6).
 func TestLaneSignalsEquityUnavailableIsAnError(t *testing.T) {
-	ghost := Position{Market: MarketKR, Symbol: "Z", Sector: "C26", Qty: "10", AvgPrice: "1000.0000", Invested: "0", LastBuyPrice: "1000", LastBuyQty: "10", Tranche: 1, Legs: 1, LastLegPrice: "1000", LastLegDate: "2026-01-20"}
+	ghost := withStopPct(Position{Market: MarketKR, Symbol: "Z", Sector: "C26", Qty: "10", AvgPrice: "1000.0000", Invested: "0", LastBuyPrice: "1000", LastBuyQty: "10", Tranche: 1, Legs: 1, LastLegPrice: "1000", LastLegDate: "2026-01-20"}, 12)
 	buys := func(a *Account) int {
 		n := 0
 		for _, o := range a.Orders {

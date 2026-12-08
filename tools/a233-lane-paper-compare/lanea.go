@@ -15,7 +15,6 @@ var (
 	volumeBreakout  = ratio("1.5")  // 거래량 20일 평균 1.5배
 	chaseBand       = ratio("0.97") // 저항 3% 아래부터 추격 금지(「2~3%」의 넓은 쪽)
 	nearHighBand    = ratio("0.9")  // 52주 고가 대비 -10% 이내
-	targetUp        = ratio("1.2")  // 목표가 매입가 +20%
 	oneThird        = big.NewRat(1, 3)
 	twoThirds       = big.NewRat(2, 3)
 	reentryWaitDays = 2 // 손절 뒤 2거래일 뒤 20일선 회복 시 재진입
@@ -165,16 +164,19 @@ func laneAFraction(m Market, total int, inverse bool) *big.Rat {
 	return oneThird
 }
 
-// laneATarget 은 목표가 = min(52주 고가, 매입가 × 1.2)(가격 단위 올림)임.
-// 52주 고가가 매입가 이하이면(이미 고점 위에서 삼) 52주 고가 목표는 뜻이 없어 +20% 를 씀.
-func laneATarget(m Market, high52 string, fill *big.Rat) string {
-	up := ceilTo(mul(fill, targetUp), priceUnit[m])
-	if high52 != "" {
-		if h := ceilTo(mustRat(high52), priceUnit[m]); h.Cmp(fill) > 0 && h.Cmp(up) < 0 {
-			return fmtPrice(m, h)
-		}
+// laneATarget 은 목표가 = min(52주 고가, 첫 매입가 + 2 × 진입 ATR)(가격 단위 half-even)임(사람 결정 D10 78 · 79 · 81).
+// 52주 고가 ≤ 첫 매입가이면(신저가권 반등) min 이 진입가 아래로 가 진입 즉시 1/2 익절이 서므로 2 ATR 쪽을 쓰고 표시(high52_below_entry)를 돌려줌.
+// 52주 고가가 없으면(빈 값) 2 ATR 쪽, 표시 없음.
+func laneATarget(m Market, high52 string, fill, atr *big.Rat) (string, string) {
+	up := roundHalfEven(add(fill, mul(targetATRMult, atr)), priceUnit[m])
+	if high52 == "" {
+		return fmtPrice(m, up), ""
 	}
-	return fmtPrice(m, up)
+	h := roundHalfEven(mustRat(high52), priceUnit[m])
+	if h.Cmp(fill) <= 0 {
+		return fmtPrice(m, up), TradeReasonHigh52BelowEntry
+	}
+	return fmtPrice(m, minRat(h, up)), ""
 }
 
 // evalLaneA 는 레인 A 후보 전부의 그날 판정임(입력만 씀 — 계좌 상태와 무관).
@@ -328,6 +330,17 @@ func (a *Account) laneASignals(c *dayCtx, sigs []CandidateSignal, log *DayLog) e
 				continue
 			}
 		}
+		// 진입 ATR = 신호일 D 의 ATR14(D 종가까지 — 체결일 봉은 아직 없음). 결측이거나 손절선이 0 이하면 손절선을 못 정해 주문 없음(D10 78 · 79).
+		// 하루 2건 한도보다 앞에 둠 — 못 사는 후보가 한도를 차지하지 않게 함.
+		s, why := c.seriesAt(sig.Symbol)
+		var atr *big.Rat
+		if why == "" { // 일봉이 없으면 그 사유(daily_missing 등)를 그대로 남김 — ATR 결측으로 잘못 세지 않게 함
+			atr, why = entryATR(m, s)
+		}
+		if why != "" {
+			log.event(a, m, sig.Symbol, EventNotHeld, why, "")
+			continue
+		}
 		if newCount == newBuysPerDay {
 			log.event(a, m, sig.Symbol, EventNotHeld, "daily_new_buy_limit", "")
 			continue
@@ -336,7 +349,7 @@ func (a *Account) laneASignals(c *dayCtx, sigs []CandidateSignal, log *DayLog) e
 		frac := laneAFraction(m, *sig.Total, sig.Inverse)
 		buys = append(buys, Order{Market: m, Symbol: sig.Symbol, Sector: sig.sector, Side: SideBuy, Kind: OrderEntry,
 			Budget: fmtMoney(m, floorTo(mul(mul(stockMax, frac), b.equity), moneyUnit[m])), New: true, Tranche: 1,
-			Inverse: sig.Inverse, High52: fmtPrice(m, ceilTo(sig.high52, priceUnit[m])), SignalDate: c.in.Date})
+			Inverse: sig.Inverse, High52: fmtPrice(m, roundHalfEven(sig.high52, priceUnit[m])), ATR: atr.RatString(), SignalDate: c.in.Date})
 	}
 	a.Orders = append(append(a.Orders, sortedSells(sells)...), buys...)
 	return nil

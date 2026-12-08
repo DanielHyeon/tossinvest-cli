@@ -74,7 +74,7 @@ func TestRunKRLaneBAveragingAcrossDays(t *testing.T) {
 	f.series[officialIndexKey("KOSPI", "1d")] = runSeries(t, "", dailyAsBars(dailyFor(t, MarketKR, all, risingIndex(303))))
 	over := map[string]map[string]Bar{
 		d1: {"10:00": {Open: "1050", High: "1050", Low: "1020", Close: "1040", Volume: "100"}},
-		d2: {"10:30": {Open: "900", High: "900", Low: "885", Close: "890", Volume: "100"}, "11:00": {Open: "1050", High: "1056", Low: "1050", Close: "1055", Volume: "100"}},
+		d2: {"10:30": {Open: "900", High: "900", Low: "885", Close: "890", Volume: "100"}, "11:00": {Open: "1050", High: "1095", Low: "1050", Close: "1055", Volume: "100"}},
 	}
 	var stock, index []Bar
 	for _, d := range []string{d0, d1, d2, d3} {
@@ -138,12 +138,13 @@ func TestRunKRLaneBAveragingAcrossDays(t *testing.T) {
 			events[d] = append(events[d], fmt.Sprintf("%s %s %s %s", e.Account, e.Symbol, e.Kind, e.Reason))
 		}
 	}
-	// 물타기 9주 891 체결로 B 평단이 1024.8600 으로 내려가 11:00 고가 1056 에 +3% 1단계(1056) 익절 — B-noavg 는 평단 1029 라 1060 에 못 닿음.
+	// 물타기 9주 891 체결로 B 평단이 1024.8600 으로 내려가 11:00 고가 1095 에 1단계(평단 + 진입 ATR 70 = 1094.86 → 1095) 익절 — 사유에 평단 하향 표지.
+	// B-noavg 는 평단 1029 라 1단계 1099 에 못 닿음(V2 D10 78 — 옛 +3% 1056 · 1060 에서 고가를 1056 → 1095 로 옮김).
 	want := map[string][]string{
 		AccountB: {
 			d1 + " buy limit  10:00 1029 leg1 avg0",
 			d2 + " buy limit  10:30 891 leg0 avg1",
-			d2 + " sell take_profit step_1 11:00 1056 leg0 avg0",
+			d2 + " sell take_profit step_1:avg_lowered 11:00 1095 leg0 avg0",
 		},
 		AccountBNoAvg: {d1 + " buy limit  10:00 1029 leg1 avg0"},
 	}

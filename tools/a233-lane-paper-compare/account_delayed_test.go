@@ -148,7 +148,7 @@ func TestBadBarDoesNotStopOtherStops(t *testing.T) {
 func TestBadBarBlocksBuys(t *testing.T) {
 	b := newFillBench(t)
 	b.stock("P", "1270", "1270", map[string]Bar{"09:35": badBar()})
-	b.l.Accounts[0].Orders = []Order{{Market: MarketKR, Symbol: "P", Sector: "C26", Side: SideBuy, Kind: OrderEntry, Budget: "800000", New: true, Tranche: 1, High52: "1400", SignalDate: b.days[0]}}
+	b.l.Accounts[0].Orders = []Order{{Market: MarketKR, Symbol: "P", Sector: "C26", Side: SideBuy, Kind: OrderEntry, Budget: "800000", New: true, Tranche: 1, ATR: "50", High52: "1400", SignalDate: b.days[0]}}
 	l, log, err := b.runErr()
 	if err != nil {
 		t.Fatal(err)
@@ -197,7 +197,7 @@ func TestBadIndexBarGapNotApplied(t *testing.T) {
 	b := newFillBench(t)
 	b.indexOv = map[string]Bar{"09:10": badBar()}
 	b.stock("P", "1270", "1270", nil)
-	b.l.Accounts[0].Orders = []Order{{Market: MarketKR, Symbol: "P", Sector: "C26", Side: SideBuy, Kind: OrderEntry, Budget: "800000", New: true, Tranche: 1, High52: "1400", SignalDate: b.days[0]}}
+	b.l.Accounts[0].Orders = []Order{{Market: MarketKR, Symbol: "P", Sector: "C26", Side: SideBuy, Kind: OrderEntry, Budget: "800000", New: true, Tranche: 1, ATR: "50", High52: "1400", SignalDate: b.days[0]}}
 	_, log, err := b.runErr()
 	if err != nil {
 		t.Fatalf("a bad index bar stopped the fill phase: %v", err)
@@ -214,7 +214,7 @@ func TestBadIndexBarGapNotApplied(t *testing.T) {
 func TestTakeProfitAfterBadBarIsNotMarked(t *testing.T) {
 	b := newFillBench(t)
 	b.stock("X", "1000", "1000", map[string]Bar{"10:00": badBar(), "10:01": {Open: "1100", High: "1210", Low: "1100", Close: "1200", Volume: "100"}})
-	b.l.Accounts[0].Positions = []Position{{Market: MarketKR, Symbol: "X", Sector: "C27", Qty: "10", AvgPrice: "1000.0000", Invested: "10000", LastBuyPrice: "1000", LastBuyQty: "10", Target: "1200", Tranche: 1}}
+	b.l.Accounts[0].Positions = []Position{withStopPct(Position{Market: MarketKR, Symbol: "X", Sector: "C27", Qty: "10", AvgPrice: "1000.0000", Invested: "10000", LastBuyPrice: "1000", LastBuyQty: "10", Target: "1200", Tranche: 1}, 12)}
 	_, log, err := b.runErr()
 	if err != nil {
 		t.Fatal(err)
@@ -248,6 +248,10 @@ func cleanWorldsJSON(t *testing.T) string {
 // 예외 두 번째(V1, 사람 결정 D10 77 · 78 물타기 ATR 전환): kr_avg 입력을 새 발동 조건에 닿는 krAvgDay300 으로 바꾸고 다시 씀 — 바뀐 것은 kr_avg 계좌 B 의
 // 물타기 체결(300주 @990 → 9주 @891)과 그 뒤 평단 · 1단계 익절(10:31 1040 × 85 → 11:00 1056 × 43) · 현금 · 보유뿐, kr · us · kr_avg 의 A · B-noavg 는 바이트 무변
 // (analysis/measurements/v1-averaging-atr-ab.txt).
+// 예외 세 번째(V2, 사람 결정 D10 78 · 79 · 81 손절 · 목표 · 분할 매도를 진입 ATR 로): 원장 포지션에 entry_price · entry_atr · stop_price 가 붙고
+// 청산 체결에 level(규칙 값)이 붙음. 1단계 값이 평단 + 진입 ATR 70 으로 올라(1060 → 1099, 물타기 뒤 1056 → 1095 · 사유 step_1:avg_lowered)
+// krWorld 의 둘째 날 S 11:00 고가를 1061 → 1100 으로 옮겨 단계 체결을 유지하고 다시 씀 — 그 결과 B · B-noavg 단계 체결가 · 금액 · 수수료 · 현금만 바뀜.
+// A 의 목표가(1272 · 1272.37) · 진입 · 익절 체결과 us 의 체결은 값 무변(analysis/measurements/v2-stops-atr-ab.txt).
 func TestCleanInputByteIdenticalToBefore(t *testing.T) {
 	got := cleanWorldsJSON(t)
 	if os.Getenv("A233_WRITE_CLEAN_GOLDEN") == "1" {
@@ -274,7 +278,7 @@ func TestNewEntryExitUnavailableDelayedStopNextDay(t *testing.T) {
 	days := tradingDays(t, "2026-02-24", 3)
 	l := NewLedger()
 	a := &l.Accounts[0]
-	a.Orders = []Order{{Market: MarketKR, Symbol: "S", Sector: "C26", Side: SideBuy, Kind: OrderEntry, Budget: "800000", New: true, Tranche: 1, High52: "1272", SignalDate: days[0]}}
+	a.Orders = []Order{{Market: MarketKR, Symbol: "S", Sector: "C26", Side: SideBuy, Kind: OrderEntry, Budget: "800000", New: true, Tranche: 1, ATR: "50", High52: "1272", SignalDate: days[0]}}
 	log1 := DayLog{Trades: map[string][]Trade{}}
 	c := &dayCtx{in: DayInput{Market: MarketKR, Date: days[1]}}
 	fills := stubFills{entry: Outcome{Status: StatusFilled, Label: "09:35", Price: "1270"}, open: Outcome{Status: StatusOK, Price: "1270"}, why: ReasonMinuteUnavailable}
@@ -302,7 +306,7 @@ func TestNewEntryExitUnavailableDelayedStopNextDay(t *testing.T) {
 func TestBadStockOpenBarGapNotApplied(t *testing.T) {
 	b := newFillBench(t)
 	b.stock("P", "1270", "1270", map[string]Bar{"09:01": badBar(), "09:02": {Open: "1400", High: "1400", Low: "1270", Close: "1270", Volume: "100"}})
-	b.l.Accounts[0].Orders = []Order{{Market: MarketKR, Symbol: "P", Sector: "C26", Side: SideBuy, Kind: OrderEntry, Budget: "800000", New: true, Tranche: 1, High52: "1400", SignalDate: b.days[0]}}
+	b.l.Accounts[0].Orders = []Order{{Market: MarketKR, Symbol: "P", Sector: "C26", Side: SideBuy, Kind: OrderEntry, Budget: "800000", New: true, Tranche: 1, ATR: "50", High52: "1400", SignalDate: b.days[0]}}
 	_, log, err := b.runErr()
 	if err != nil {
 		t.Fatal(err)

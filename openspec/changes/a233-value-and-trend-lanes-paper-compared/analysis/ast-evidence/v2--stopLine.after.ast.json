@@ -1,0 +1,101 @@
+{
+  "file": "tools/a233-lane-paper-compare/account.go",
+  "source_sha256": "be14618816e50270722e901bd01aa28f12f15bd77933eacd6d49479ee2189a59",
+  "package": "main",
+  "function": "stopLine",
+  "signature": "stopLine(params=3, results=2)",
+  "start": {
+    "line": 499,
+    "column": 1
+  },
+  "end": {
+    "line": 506,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 501,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 502,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 505,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 500,
+        "column": 9
+      },
+      "text": "sub"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 500,
+        "column": 20
+      },
+      "text": "mul"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 501,
+        "column": 5
+      },
+      "text": "raw.Sign"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 504,
+        "column": 7
+      },
+      "text": "roundHalfEven"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 505,
+        "column": 12
+      },
+      "text": "s.Sign"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 500,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 504,
+        "column": 2
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

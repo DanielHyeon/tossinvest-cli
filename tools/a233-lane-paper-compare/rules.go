@@ -219,3 +219,17 @@ func atr14(s []dayBar) (*big.Rat, bool) {
 	v, err := meanOf(trs, atrWindow)
 	return v, err == nil
 }
+
+// entryATR 은 신규 진입 주문에 실을 진입 ATR 임: s(신호일 D 까지의 봉 — 체결일 D+1 봉은 아직 없음)의 ATR14(사람 결정 D10 78 · 79 · 81).
+// 결측이면 atr_unavailable, D 종가 기준 손절선(종가 − 3 × ATR)이 0 이하면 stop_not_positive — 둘 다 손절선을 정할 수 없어 진입 주문을 만들지 않음.
+func entryATR(m Market, s []dayBar) (*big.Rat, string) {
+	// ATR 0(창 안 봉이 전부 평탄)도 결측과 같게 다룸 — 손절선 = 진입가가 되고 CheckRecords 의 parseATR(양수만)이 그 주문을 거절해 단계가 멈추기 때문.
+	atr, ok := atr14(s)
+	if !ok || atr.Sign() <= 0 {
+		return nil, ReasonATRUnavailable
+	}
+	if _, ok := stopLine(m, s[len(s)-1].close, atr); !ok {
+		return nil, ReasonStopNotPositive
+	}
+	return atr, ""
+}

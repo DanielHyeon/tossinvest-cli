@@ -1,0 +1,260 @@
+# v2-stops-atr-ab — 손절 · 레인 A 목표 · 레인 B 분할 매도를 진입 ATR 로 바꾼 V2(사람 결정 D10 78 · 79 · 81, tasks 3.22) 전후 대조.
+# 측정 2026-12-08T10:22:17+09:00, worktree a233-lot2(브랜치 feat/a233-v2-stops-atr), 기준 커밋 c2c8b873e(편집 전). 판정일 2026-12-08 — 측정일과 같음.
+# 모집단: 기준 커밋의 기존 시험 443개(before) · 441개(after — 서명이 바뀐 함수를 직접 부르는 단위 시험 TestSellAndBuyCash · TestLaneATarget 둘을 뺌, 둘 다 단계 호출 0)가 부른
+#   SignalPhase · FillPhase 호출 전부(직접 · AdvanceDay · run 경유). 실호출 0 · 합성 입력만.
+# 방법(V1 v1_averaging_ab 와 같은 방식):
+#   before = git archive c2c8b873e tools/a233-lane-paper-compare 의 사본, after = before 사본에 V2 생산 파일 6개(account.go · account_day.go · lanea.go · laneb.go · rules.go · report.go)를 덮은 사본.
+#   두 사본의 SignalPhase · FillPhase 를 abInner* 로 바꾸고 analysis/harness/v2_stops_atr_ab/ab_capture.go.txt 의 감싸개가 호출마다 한 줄 기록.
+#   짝짓기 열쇠 = (단계, V2 전용 · 규칙 변경 필드를 뺀 전 원장 + 그날 입력의 지문, 열쇠 안 순번). 뺀 필드: 포지션 entry_price · entry_atr · stop_price · target, 주문 atr · high52.
+#   시험 바이너리를 한 번 만들고 시험마다 따로 돌림(after 의 손 픽스처가 mustATR panic 을 내도 뒤 시험이 돌게).
+#   실행: python3 -I analysis/harness/v2_stops_atr_ab/run.py <저장소 루트> c2c8b873e <after 패키지 디렉터리> <출력 디렉터리>  → compare.py. 사본은 끝에 지움(「copies left: []」).
+# 결론(아래 원문에서 셈 — 「raw」 는 호출 단위, 같은 세계를 여러 시험이 다시 돌려 같은 차이가 여러 번 셈됨):
+#   - 신규 진입 주문(신호 단계, 두 쪽 다 오류 없는 짝 303 호출): before 289 → after 289, 생김 0 · 사라짐 0 · 값(예산 · 지정가 · 52주 고가) 바뀜 0. after 289건 전부 진입 ATR 이 실림.
+#     ATR 결측 · 손절선 ≤ 0 으로 주문을 안 낸 not_held 사건 0 — 기존 시험 세계는 신호일 ATR 이 전부 있음(결측 경로는 새 시험 TestV2EntryATRMissingNoOrder 가 고정).
+#     주문 52주 고가 맞춤 올림 → half-even 변경도 이 모집단에서 값 차이 0(시험 52주 고가가 가격 단위 배수).
+#   - 손절 체결(체결 단계, 짝 273 호출): before 3 → after 3. 같음 1(레인 A), 가격만 바뀜 2(B · B-noavg S 10:30 — 875(평단 1029 × 0.85 올림) → 819(1029 − 3 × 진입 ATR 70), 수량 291 같음).
+#     손절이 새로 생기거나 사라진 호출 0.
+#   - 익절 체결: before 106 → after 44. 같음 44(레인 A 목표가 1/2 익절 전부 포함 — 시험 세계의 목표가는 52주 고가 1272 · 1272.37 이 2 ATR 쪽보다 낮아 값 같음).
+#     사라짐 62(raw) — 전부 레인 B 분할 매도 1단계: 옛 +3% 단계 1060(평단 1029) · 1056(물타기 뒤 평단 1024.86)이 새 단계 1099 · 1095(평단 + 진입 ATR 70)로 올라
+#     시험 분봉 고가 1061 · 1056 이 닿지 않음. 날짜 · 계좌별: 2026-02-26 B-noavg S 1060 × 30, B S 1060 × 27, B S 1056 × 3, 2026-06-11 B 000100 1056 × 2. 생김 0 · 값만 바뀜 0.
+#   - after 에서만 오류인 짝 27 호출: 손 픽스처 원장에 진입 기록이 없음 18(position_without_entry_record) · 진입 ATR 없는 New 주문 6(new_order_without_atr)
+#     · 체결가가 신호일 종가와 크게 다른 US run 입력(AAPL 체결가 10, 진입 ATR 81/7)에서 손절선 ≤ 0 이라 체결 단계 정지 3(fill_stop_not_positive — 설계대로 오류).
+#     V2 작업 트리는 이 시험들의 픽스처에 진입 기록 · ATR 을 붙이거나 입력을 옮겨 고침(analysis/tdd/v2-green.txt 머리 목록).
+#   - 짝 없는 호출: only before 66 · only after 31 — 앞날 체결이 갈려(위 1단계 익절 사라짐) 전 원장이 달라진 2차 효과와, after 오류로 시험이 일찍 멈춘 몫.
+#   - before 의 실패 1(TestVerifyReportReachNoNetworkFileOrClock)은 계측 파일 ab_capture.go 의 os.OpenFile 이 verify · report 도달 집합에 들어가서임(두 사본 공통 계측 탓, 측정 대상 아님).
+# 한계: 기존 시험 세계는 일봉 TR 이 거의 일정한 합성 입력(ATR 70 · 81/7 등)이라 실제 종목의 ATR 분포 · 손절 빈도를 말하지 않음. 진입 ATR 결측 · 52주 고가 ≤ 진입가 · 물타기 뒤 단계 하향 표시는
+#   이 모집단에서 0 건이고 새 시험(account_v2_test.go)이 고정함. 측정 뒤 생산 파일 편집이 있으면 아래 「측정 뒤 편집」 줄에 적음.
+# 측정 뒤 편집: gstack 리뷰 반영(entryATR 이 ATR 0 을 결측으로 · 레인 A · B 진입 블록이 일봉 사유를 보존 · 리포트 괄호 문구 · 주석)으로 생산 파일이 바뀜 →
+#   2026-12-08T11:03:12+09:00 같은 명령으로 다시 잼(after = 리뷰 반영 뒤 작업 트리). compare.py 출력이 위 원문과 한 글자도 다르지 않음(diff 0 — 꼬리의 run.log 네 줄도 같음).
+#   즉 리뷰 수리는 기존 시험 세계의 주문 · 체결 · 오류에 차이 0(ATR 0 · 일봉 결손 진입 후보가 이 모집단에 없음 — 새 시험이 고정).
+# 다시 잼 2(Manager V2 검토 수리 — 체결 시점 손절선 ≤ 0 은 단계를 멈추지 않고 그 주문만 안 삼(not_held stop_not_positive · 주문 소비)): 2026-12-08T12:08:22+09:00, 같은 명령.
+#   바뀐 것(위 원문 → 아래 「다시 잼 2 원문」):
+#   - after 에서만 오류인 짝의 「체결 때 손절선 ≤ 0 3」(fill_stop_not_positive) → 0. 그 세 호출(US run 입력: AAPL 체결가 10 · 진입 ATR 81/7)은 이제 오류 없이 지나가고
+#     그 주문만 not_held stop_not_positive 로 끝남 — after 에서 그 사건을 남긴 체결 호출 6 — 모두 같은 세계 지문(65dd4912…)이고 before · after 둘 다 그 지문 호출 6 이라 전부 짝(오류 없음).
+#   - 단계가 멈추지 않아 US run 이 다음 단계로 나아감: after 호출 661 → 676(신호 342 → 351 · 체결 319 → 325), 짝 630 → 639, only before 66 → 57, only after 31 → 37,
+#     두 쪽 오류 없는 짝 576 → 588(신호 303 → 306 · 체결 273 → 282), 신규 진입 주문 짝 289 → 292(전부 same), after 실패 시험 43 → 42.
+#   - 그대로: 손절 3 → 3(같음 1 · 가격만 2), 익절 106 → 44(사라짐 62, 전부 레인 B 1단계), 오류 종류별 나머지 수(진입 기록 없음 · ATR 없는 New 주문 등).
+
+calls: before 696 after 661; by phase before {'signal': 353, 'fill': 343} after {'signal': 342, 'fill': 319}
+paired calls 630; only before 66; only after 31
+errors on paired calls (phase, before, after): count
+    ('fill', 'other:a233: KR 2026-02-28 is not in the trading-day list', 'other:a233: KR 2026-02-28 is not in the trading-day list') 1
+    ('fill', 'other:a233: KR fill phase for 2026-02-03: daily P has no bar before the day (held or p', 'new_order_without_atr') 1
+    ('fill', 'other:a233: KR fill phase for 2026-02-03: daily P has no bar before the day (held or p', 'position_without_entry_record') 1
+    ('fill', 'other:a233: KR fill phase for 2026-02-03: daily S has no bar before the day (held or p', 'position_without_entry_record') 2
+    ('fill', 'other:a233: KR fill phase for 2026-02-03: daily T has no bar before the day (held or p', 'position_without_entry_record') 2
+    ('fill', 'other:a233: KR fill phase for 2026-02-24 needs the previous trading day done (progress', 'other:a233: KR fill phase for 2026-02-24 needs the previous trading day done (progress') 2
+    ('fill', 'other:a233: KR fill phase for 2026-02-26 needs the previous trading day done (progress', 'other:a233: KR fill phase for 2026-02-26 needs the previous trading day done (progress') 2
+    ('fill', 'other:a233: KR fill phase for 2026-02-26: daily P has no bar before the day (held or p', 'other:a233: KR fill phase for 2026-02-26: daily P has no bar before the day (held or p') 1
+    ('fill', 'other:a233: daily P: a233: daily open price must be positive, got "0"', 'other:a233: daily P: a233: daily open price must be positive, got "0"') 2
+    ('fill', 'other:a233: duplicate day input dividend P 2026-02-25', 'other:a233: duplicate day input dividend P 2026-02-25') 1
+    ('fill', 'other:a233: fills calendar KR 2026-02-24 does not match day input KR 2026-02-23', 'other:a233: fills calendar KR 2026-02-24 does not match day input KR 2026-02-23') 1
+    ('fill', 'other:a233: fills calendar KR 2026-02-24 does not match day input KR 2026-02-25', 'other:a233: fills calendar KR 2026-02-24 does not match day input KR 2026-02-25') 1
+    ('fill', 'other:a233: fills calendar US 2026-02-25 does not match day input KR 2026-02-25', 'other:a233: fills calendar US 2026-02-25 does not match day input KR 2026-02-25') 1
+    ('fill', None, 'fill_stop_not_positive') 3
+    ('fill', None, 'new_order_without_atr') 6
+    ('fill', None, 'position_without_entry_record') 17
+    ('signal', 'other:a233: KR signal phase for 2025-12-30: daily P has no bar up to the day (held or ', 'position_without_entry_record') 1
+    ('signal', 'other:a233: KR signal phase for 2025-12-30: daily Q has no bar up to the day (held or ', 'position_without_entry_record') 1
+    ('signal', 'other:a233: KR signal phase for 2025-12-30: daily Z has no bar up to the day (held or ', 'position_without_entry_record') 1
+    ('signal', 'other:a233: KR signal phase for 2026-02-24 needs its fill phase first (progress  "")', 'other:a233: KR signal phase for 2026-02-24 needs its fill phase first (progress  "")') 1
+    ('signal', 'other:a233: KR signal phase for 2026-02-24 needs its fill phase first (progress 2026-0', 'other:a233: KR signal phase for 2026-02-24 needs its fill phase first (progress 2026-0') 1
+    ('signal', 'other:a233: KR signal phase for 2026-02-25 needs its fill phase first (progress 2026-0', 'other:a233: KR signal phase for 2026-02-25 needs its fill phase first (progress 2026-0') 1
+    ('signal', 'other:a233: daily P: a233: daily open price must be positive, got "0"', 'other:a233: daily P: a233: daily open price must be positive, got "0"') 1
+    ('signal', 'other:a233: duplicate day input candidate A P', 'other:a233: duplicate day input candidate A P') 1
+    ('signal', 'other:a233: lane B is KR only, got 1 US candidates', 'other:a233: lane B is KR only, got 1 US candidates') 1
+    ('signal', None, 'position_without_entry_record') 1
+paired calls without error on either side: 576 (signal 303, fill 273)
+new entry orders on paired signal calls: {'same': 289}
+after new entry orders on paired signal calls by entry atr: {'atr': 289}
+after not_held atr events on paired signal calls: {}
+exit fills totals on paired fill calls: {('after', 'stop'): 3, ('after', 'take_profit'): 44, ('before', 'stop'): 3, ('before', 'take_profit'): 106}
+exit fills on paired fill calls: {('stop', 'price_or_qty_changed'): 2, ('stop', 'same'): 1, ('take_profit', 'disappeared'): 62, ('take_profit', 'same'): 44}
+    disappeared 1e5a5a87be2f 2026-06-11 ('B', '000100', 'take_profit', 'step_1', '11:00') before ('1056', '43', 'step_1') after None
+    disappeared 1e5a5a87be2f 2026-06-11 ('B', '000100', 'take_profit', 'step_1', '11:00') before ('1056', '43', 'step_1') after None
+    changed 3f5fd6e9c1f3 2026-02-26 ('B', 'S', 'stop', '', '10:30') before ('875', '291', '') after ('819', '291', '')
+    changed 3f5fd6e9c1f3 2026-02-26 ('B-noavg', 'S', 'stop', '', '10:30') before ('875', '291', '') after ('819', '291', '')
+    disappeared 3fa42a0b8bb8 2026-02-26 ('B', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 3fa42a0b8bb8 2026-02-26 ('B-noavg', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9a4afeb0d749 2026-02-26 ('B', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9a4afeb0d749 2026-02-26 ('B-noavg', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B-noavg', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B-noavg', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B-noavg', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B-noavg', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B-noavg', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B-noavg', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B-noavg', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B-noavg', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B-noavg', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B-noavg', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B-noavg', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B-noavg', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B-noavg', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B-noavg', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B-noavg', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B-noavg', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B-noavg', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B-noavg', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B-noavg', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B-noavg', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B-noavg', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B-noavg', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B-noavg', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B-noavg', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared bf8c17c1e630 2026-02-26 ('B', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared bf8c17c1e630 2026-02-26 ('B-noavg', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared f3ba1ef57793 2026-02-26 ('B', 'S', 'take_profit', 'step_1', '11:00') before ('1056', '43', 'step_1') after None
+    disappeared f3ba1ef57793 2026-02-26 ('B-noavg', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared f3ba1ef57793 2026-02-26 ('B', 'S', 'take_profit', 'step_1', '11:00') before ('1056', '43', 'step_1') after None
+    disappeared f3ba1ef57793 2026-02-26 ('B-noavg', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared f3ba1ef57793 2026-02-26 ('B', 'S', 'take_profit', 'step_1', '11:00') before ('1056', '43', 'step_1') after None
+    disappeared f3ba1ef57793 2026-02-26 ('B-noavg', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+unpaired calls by phase: only before {'fill': 26, 'signal': 40} only after {'signal': 29, 'fill': 2}
+exit fill differences grouped (date, account, symbol, kind, reason, label, before, after): count
+    30 ('disappeared', '2026-02-26', ('B-noavg', 'S', 'take_profit', 'step_1', '11:00'), ('1060', '42', 'step_1'), None)
+    27 ('disappeared', '2026-02-26', ('B', 'S', 'take_profit', 'step_1', '11:00'), ('1060', '42', 'step_1'), None)
+    3 ('disappeared', '2026-02-26', ('B', 'S', 'take_profit', 'step_1', '11:00'), ('1056', '43', 'step_1'), None)
+    2 ('disappeared', '2026-06-11', ('B', '000100', 'take_profit', 'step_1', '11:00'), ('1056', '43', 'step_1'), None)
+    1 ('changed', '2026-02-26', ('B', 'S', 'stop', '', '10:30'), ('875', '291', ''), ('819', '291', ''))
+    1 ('changed', '2026-02-26', ('B-noavg', 'S', 'stop', '', '10:30'), ('875', '291', ''), ('819', '291', ''))
+# before: tests 443; FAIL 1 (of which panic 0): TestVerifyReportReachNoNetworkFileOrClock
+# after: tests 441; FAIL 43 (of which panic 4): TestExitPhaseDayTwo TestPlaceBuyReducesOrHolds TestBAndNoAvgByteIdentical TestExtendedHoursLedgerIdentical TestBuyJudgedFromNextBar TestPlaceBuyHoldReasons TestDelayedStopOnNextValidBar TestDelayedStopMarkClearsOnValidBar TestDelayedStopCarriesAcrossDays TestDroppedBarPriceNeverFills TestBadBarDoesNotStopOtherStops TestBadBarBlocksBuys TestBadIndexBarGapNotApplied TestTakeProfitAfterBadBarIsNotMarked TestCleanInputByteIdenticalToBefore TestNewEntryExitUnavailableDelayedStopNextDay TestBadStockOpenBarGapNotApplied TestSameBarAveragingAndStopStopWins TestAveragingThenStopUsesNewAverage TestLaterSellCashNotUsedForEarlierBuy TestSameBarTakeProfitFundsBuy TestOpenSellAndStopFirstBarStopWins TestBuyBarNotExitJudged TestUnjudgedNextDayAddsUseDefenseCap TestFillMarksUseDayBeforeEvenWithValidDayBar TestSameLabelBuysInSymbolOrder TestNewEntryClearsOldStopRecord TestSameLabelStopsInSymbolOrder TestSignalPhaseMissingHeldDailyIsHardError TestSignalPhaseMissingCandidateDailyIsNotAnError TestFillPhaseMissingDailyIsHardError TestMissingDailyNotFirstSymbolIsHardError TestCheckRecordsShapes TestExitOverBarsLaneA TestExitOverBarsLaneB TestExtendedHoursBarsDoNotChangePrices TestZeroVolumeBarsAreEmpty TestVerifyReportReachNoNetworkFileOrClock TestReportGoldenAndDeterministic TestRunKRLaneBAveragingAcrossDays TestRunUSLaneAReachesGapRule TestRunUSForm4OnOffIdentical TestRunUSReportHeadHasEarningsReasonLine
+# after: panicked: TestExitOverBarsLaneA TestExitOverBarsLaneB TestExtendedHoursBarsDoNotChangePrices TestZeroVolumeBarsAreEmpty
+# copies left: []
+
+## 다시 잼 2 원문(compare.py 출력 + run.log 꼬리)
+calls: before 696 after 676; by phase before {'signal': 353, 'fill': 343} after {'signal': 351, 'fill': 325}
+paired calls 639; only before 57; only after 37
+errors on paired calls (phase, before, after): count
+    ('fill', 'other:a233: KR 2026-02-28 is not in the trading-day list', 'other:a233: KR 2026-02-28 is not in the trading-day list') 1
+    ('fill', 'other:a233: KR fill phase for 2026-02-03: daily P has no bar before the day (held or p', 'new_order_without_atr') 1
+    ('fill', 'other:a233: KR fill phase for 2026-02-03: daily P has no bar before the day (held or p', 'position_without_entry_record') 1
+    ('fill', 'other:a233: KR fill phase for 2026-02-03: daily S has no bar before the day (held or p', 'position_without_entry_record') 2
+    ('fill', 'other:a233: KR fill phase for 2026-02-03: daily T has no bar before the day (held or p', 'position_without_entry_record') 2
+    ('fill', 'other:a233: KR fill phase for 2026-02-24 needs the previous trading day done (progress', 'other:a233: KR fill phase for 2026-02-24 needs the previous trading day done (progress') 2
+    ('fill', 'other:a233: KR fill phase for 2026-02-26 needs the previous trading day done (progress', 'other:a233: KR fill phase for 2026-02-26 needs the previous trading day done (progress') 2
+    ('fill', 'other:a233: KR fill phase for 2026-02-26: daily P has no bar before the day (held or p', 'other:a233: KR fill phase for 2026-02-26: daily P has no bar before the day (held or p') 1
+    ('fill', 'other:a233: daily P: a233: daily open price must be positive, got "0"', 'other:a233: daily P: a233: daily open price must be positive, got "0"') 2
+    ('fill', 'other:a233: duplicate day input dividend P 2026-02-25', 'other:a233: duplicate day input dividend P 2026-02-25') 1
+    ('fill', 'other:a233: fills calendar KR 2026-02-24 does not match day input KR 2026-02-23', 'other:a233: fills calendar KR 2026-02-24 does not match day input KR 2026-02-23') 1
+    ('fill', 'other:a233: fills calendar KR 2026-02-24 does not match day input KR 2026-02-25', 'other:a233: fills calendar KR 2026-02-24 does not match day input KR 2026-02-25') 1
+    ('fill', 'other:a233: fills calendar US 2026-02-25 does not match day input KR 2026-02-25', 'other:a233: fills calendar US 2026-02-25 does not match day input KR 2026-02-25') 1
+    ('fill', None, 'new_order_without_atr') 6
+    ('fill', None, 'position_without_entry_record') 17
+    ('signal', 'other:a233: KR signal phase for 2025-12-30: daily P has no bar up to the day (held or ', 'position_without_entry_record') 1
+    ('signal', 'other:a233: KR signal phase for 2025-12-30: daily Q has no bar up to the day (held or ', 'position_without_entry_record') 1
+    ('signal', 'other:a233: KR signal phase for 2025-12-30: daily Z has no bar up to the day (held or ', 'position_without_entry_record') 1
+    ('signal', 'other:a233: KR signal phase for 2026-02-24 needs its fill phase first (progress  "")', 'other:a233: KR signal phase for 2026-02-24 needs its fill phase first (progress  "")') 1
+    ('signal', 'other:a233: KR signal phase for 2026-02-24 needs its fill phase first (progress 2026-0', 'other:a233: KR signal phase for 2026-02-24 needs its fill phase first (progress 2026-0') 1
+    ('signal', 'other:a233: KR signal phase for 2026-02-25 needs its fill phase first (progress 2026-0', 'other:a233: KR signal phase for 2026-02-25 needs its fill phase first (progress 2026-0') 1
+    ('signal', 'other:a233: daily P: a233: daily open price must be positive, got "0"', 'other:a233: daily P: a233: daily open price must be positive, got "0"') 1
+    ('signal', 'other:a233: duplicate day input candidate A P', 'other:a233: duplicate day input candidate A P') 1
+    ('signal', 'other:a233: lane B is KR only, got 1 US candidates', 'other:a233: lane B is KR only, got 1 US candidates') 1
+    ('signal', None, 'position_without_entry_record') 1
+paired calls without error on either side: 588 (signal 306, fill 282)
+new entry orders on paired signal calls: {'same': 292}
+after new entry orders on paired signal calls by entry atr: {'atr': 292}
+after not_held atr events on paired signal calls: {}
+exit fills totals on paired fill calls: {('after', 'stop'): 3, ('after', 'take_profit'): 44, ('before', 'stop'): 3, ('before', 'take_profit'): 106}
+exit fills on paired fill calls: {('stop', 'price_or_qty_changed'): 2, ('stop', 'same'): 1, ('take_profit', 'disappeared'): 62, ('take_profit', 'same'): 44}
+    disappeared 1e5a5a87be2f 2026-06-11 ('B', '000100', 'take_profit', 'step_1', '11:00') before ('1056', '43', 'step_1') after None
+    disappeared 1e5a5a87be2f 2026-06-11 ('B', '000100', 'take_profit', 'step_1', '11:00') before ('1056', '43', 'step_1') after None
+    changed 3f5fd6e9c1f3 2026-02-26 ('B', 'S', 'stop', '', '10:30') before ('875', '291', '') after ('819', '291', '')
+    changed 3f5fd6e9c1f3 2026-02-26 ('B-noavg', 'S', 'stop', '', '10:30') before ('875', '291', '') after ('819', '291', '')
+    disappeared 3fa42a0b8bb8 2026-02-26 ('B', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 3fa42a0b8bb8 2026-02-26 ('B-noavg', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9a4afeb0d749 2026-02-26 ('B', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9a4afeb0d749 2026-02-26 ('B-noavg', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B-noavg', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B-noavg', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B-noavg', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B-noavg', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B-noavg', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B-noavg', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B-noavg', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B-noavg', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B-noavg', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B-noavg', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B-noavg', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B-noavg', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B-noavg', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B-noavg', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B-noavg', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B-noavg', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B-noavg', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B-noavg', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B-noavg', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B-noavg', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B-noavg', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B-noavg', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B-noavg', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared 9f416550701f 2026-02-26 ('B-noavg', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared bf8c17c1e630 2026-02-26 ('B', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared bf8c17c1e630 2026-02-26 ('B-noavg', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared f3ba1ef57793 2026-02-26 ('B', 'S', 'take_profit', 'step_1', '11:00') before ('1056', '43', 'step_1') after None
+    disappeared f3ba1ef57793 2026-02-26 ('B-noavg', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared f3ba1ef57793 2026-02-26 ('B', 'S', 'take_profit', 'step_1', '11:00') before ('1056', '43', 'step_1') after None
+    disappeared f3ba1ef57793 2026-02-26 ('B-noavg', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+    disappeared f3ba1ef57793 2026-02-26 ('B', 'S', 'take_profit', 'step_1', '11:00') before ('1056', '43', 'step_1') after None
+    disappeared f3ba1ef57793 2026-02-26 ('B-noavg', 'S', 'take_profit', 'step_1', '11:00') before ('1060', '42', 'step_1') after None
+unpaired calls by phase: only before {'fill': 20, 'signal': 37} only after {'signal': 35, 'fill': 2}
+exit fill differences grouped (date, account, symbol, kind, reason, label, before, after): count
+    30 ('disappeared', '2026-02-26', ('B-noavg', 'S', 'take_profit', 'step_1', '11:00'), ('1060', '42', 'step_1'), None)
+    27 ('disappeared', '2026-02-26', ('B', 'S', 'take_profit', 'step_1', '11:00'), ('1060', '42', 'step_1'), None)
+    3 ('disappeared', '2026-02-26', ('B', 'S', 'take_profit', 'step_1', '11:00'), ('1056', '43', 'step_1'), None)
+    2 ('disappeared', '2026-06-11', ('B', '000100', 'take_profit', 'step_1', '11:00'), ('1056', '43', 'step_1'), None)
+    1 ('changed', '2026-02-26', ('B', 'S', 'stop', '', '10:30'), ('875', '291', ''), ('819', '291', ''))
+    1 ('changed', '2026-02-26', ('B-noavg', 'S', 'stop', '', '10:30'), ('875', '291', ''), ('819', '291', ''))
+# before: tests 443; FAIL 1 (of which panic 0): TestVerifyReportReachNoNetworkFileOrClock
+# after: tests 441; FAIL 42 (of which panic 4): TestExitPhaseDayTwo TestPlaceBuyReducesOrHolds TestBAndNoAvgByteIdentical TestExtendedHoursLedgerIdentical TestBuyJudgedFromNextBar TestPlaceBuyHoldReasons TestDelayedStopOnNextValidBar TestDelayedStopMarkClearsOnValidBar TestDelayedStopCarriesAcrossDays TestDroppedBarPriceNeverFills TestBadBarDoesNotStopOtherStops TestBadBarBlocksBuys TestBadIndexBarGapNotApplied TestTakeProfitAfterBadBarIsNotMarked TestCleanInputByteIdenticalToBefore TestNewEntryExitUnavailableDelayedStopNextDay TestBadStockOpenBarGapNotApplied TestSameBarAveragingAndStopStopWins TestAveragingThenStopUsesNewAverage TestLaterSellCashNotUsedForEarlierBuy TestSameBarTakeProfitFundsBuy TestOpenSellAndStopFirstBarStopWins TestBuyBarNotExitJudged TestUnjudgedNextDayAddsUseDefenseCap TestFillMarksUseDayBeforeEvenWithValidDayBar TestSameLabelBuysInSymbolOrder TestNewEntryClearsOldStopRecord TestSameLabelStopsInSymbolOrder TestSignalPhaseMissingHeldDailyIsHardError TestSignalPhaseMissingCandidateDailyIsNotAnError TestFillPhaseMissingDailyIsHardError TestMissingDailyNotFirstSymbolIsHardError TestCheckRecordsShapes TestExitOverBarsLaneA TestExitOverBarsLaneB TestExtendedHoursBarsDoNotChangePrices TestZeroVolumeBarsAreEmpty TestVerifyReportReachNoNetworkFileOrClock TestReportGoldenAndDeterministic TestRunKRLaneBAveragingAcrossDays TestRunUSLaneAReachesGapRule TestRunUSForm4OnOffIdentical
+# after: panicked: TestExitOverBarsLaneA TestExitOverBarsLaneB TestExtendedHoursBarsDoNotChangePrices TestZeroVolumeBarsAreEmpty
+# copies left: []

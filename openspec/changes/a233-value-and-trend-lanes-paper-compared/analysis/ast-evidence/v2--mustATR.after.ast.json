@@ -1,0 +1,63 @@
+{
+  "file": "tools/a233-lane-paper-compare/account.go",
+  "source_sha256": "be14618816e50270722e901bd01aa28f12f15bd77933eacd6d49479ee2189a59",
+  "package": "main",
+  "function": "mustATR",
+  "signature": "mustATR(params=1, results=1)",
+  "start": {
+    "line": 489,
+    "column": 1
+  },
+  "end": {
+    "line": 495,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 491,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 494,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 490,
+        "column": 12
+      },
+      "text": "parseATR"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 492,
+        "column": 3
+      },
+      "text": "panic"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 490,
+        "column": 2
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

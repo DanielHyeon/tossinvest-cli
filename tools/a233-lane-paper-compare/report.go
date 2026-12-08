@@ -31,6 +31,10 @@ const (
 	reportDividendBasis = "배당은 세전 · 현금 적립 · 재투자 없음(D10-7)"
 	reportNoRecord      = "이 기간 기록 없음"
 	reportForm4Note     = "Form 4 클러스터 플래그는 기록만이고 어느 레인의 매수 판정에도 쓰지 않음"
+	// ATR 규칙 기록 코드의 사람 말(사람 결정 D10 79 — 기록은 짧은 코드, 리포트가 문구로 바꿈).
+	reportATRMissing       = "ATR 결측 — 손절선 미정"              // not_held atr_unavailable
+	reportHigh52BelowEntry = "52주 고가가 진입가 아래 — 2 ATR 기준 적용" // 진입 체결 사유 high52_below_entry
+	reportAvgLowered       = "평단 변동으로 단계 하향"                // 분할 매도 사유 꼬리 avg_lowered
 	// reportFillNoDisc 는 체결 단계 매매의 표시임(D10 71 — 체결 단계는 공시를 쓰지 않음. KR 체결 회차가 여는 캐시 전용 세션은
 	// 빠진 지난 신호 단계를 메울 때만 쓰고 실호출 0 — D10 72).
 	reportFillNoDisc = "공시 없이 집행"
@@ -514,6 +518,7 @@ func (r *reporter) head(b *strings.Builder) {
 	}
 	line("지연 손절 %d건 (%s) — %s (값이 깨진 분봉을 버린 기록 minute_invalid %d건)", delayed[MarketKR]+delayed[MarketUS],
 		perMarket(func(m Market) string { return strconv.Itoa(delayed[m]) }), reportDelayedStop, invalid)
+	r.atrRuleLines(line)
 	unjudged := func(m Market) string {
 		n := 0
 		for _, l := range r.stages(m, stageSignals) {
@@ -1099,7 +1104,7 @@ func (r *reporter) laneATakeProfit(b *strings.Builder) {
 		return fmt.Sprintf("%d건 · 평균 보유 %s거래일", len(xs), big.NewRat(int64(sum), int64(len(xs))).FloatString(1))
 	}
 	fmt.Fprintf(b, "- 전체: %s\n", avg(all))
-	fmt.Fprintf(b, "- 매입 시 52주 고가 대비 -40%% 이하였던 종목: %s (목표가가 사실상 매입가 +20%% 라 빨리 닿음)\n", avg(deep))
+	fmt.Fprintf(b, "- 매입 시 52주 고가 대비 -40%% 이하였던 종목: %s (목표가가 사실상 진입가 + 2 × 진입 ATR — 52주 고가가 멀어 min 의 2 ATR 쪽)\n", avg(deep))
 }
 
 // usGap 은 US 갭 프록시(ONEQ 실제 체결 봉)의 날마다 α · β 와 기간 분포, 판정 불가 일수임 — 저장된 분봉 입력에서 다시 계산함.
@@ -1382,4 +1387,77 @@ func (r *reporter) usEarningsReasonLine(line func(string, ...any)) {
 		parts = []string{"0건"}
 	}
 	line("US 실적 구간 판정(가격 통과 후보, 종목 · 일 건수): %s", strings.Join(parts, ", "))
+}
+
+// atrRuleLines 는 ATR 규칙의 기록 코드 · 값 필드를 사람 말로 바꾼 머리 줄 셋임(사람 결정 D10 79 · 81 G6 — 기록은 짧은 코드, 리포트가 문장으로).
+//   - 「ATR 결측 — 손절선 미정」: 신규 진입 주문을 안 낸 not_held atr_unavailable(물타기 금지 averaging_blocked 의 같은 코드는 세지 않음),
+//     같은 줄 끝 「손절선 0 이하」: not_held stop_not_positive(신호 단계 주문 없음 · 체결 단계 그 주문만 안 삼).
+//   - 「52주 고가가 진입가 아래 — 2 ATR 기준 적용」: 그 사유가 붙은 레인 A 진입 체결.
+//   - 손절 · 목표 · 분할 매도 체결마다 날짜 · 계좌 · 종목 · 규칙 값 문장(level), 물타기 뒤 단계에는 「평단 변동으로 단계 하향」.
+func (r *reporter) atrRuleLines(line func(string, ...any)) {
+	var miss, neg, low, exits []string
+	for _, m := range []Market{MarketKR, MarketUS} {
+		if len(r.st[m]) == 0 {
+			miss, low, exits = append(miss, string(m)+" "+reportNoRecord), append(low, string(m)+" "+reportNoRecord), append(exits, string(m)+" "+reportNoRecord)
+			neg = append(neg, string(m)+" "+reportNoRecord)
+			continue
+		}
+		var ms, ns, ls, es []string
+		for _, l := range r.st[m] {
+			for _, e := range l.acc.Events {
+				if e.Kind == EventNotHeld && e.Reason == ReasonATRUnavailable {
+					ms = append(ms, e.Account+" "+e.Symbol)
+				}
+				if e.Kind == EventNotHeld && e.Reason == ReasonStopNotPositive { // 신호 단계(종가 기준) · 체결 단계(체결가 기준) 둘 다
+					ns = append(ns, e.Account+" "+e.Symbol)
+				}
+			}
+			for _, id := range reportAccounts {
+				for _, t := range l.acc.Trades[id] {
+					if t.Side == SideBuy && t.Reason == TradeReasonHigh52BelowEntry {
+						ls = append(ls, id+" "+t.Symbol)
+					}
+					if why := exitPhrase(t); why != "" {
+						es = append(es, l.ref.day+" "+id+" "+t.Symbol+" "+why)
+					}
+				}
+			}
+		}
+		count := func(xs []string) string {
+			if len(xs) == 0 {
+				return string(m) + " 0"
+			}
+			return fmt.Sprintf("%s %d(%s)", m, len(xs), strings.Join(xs, ", "))
+		}
+		miss, neg, low = append(miss, count(ms)), append(neg, count(ns)), append(low, count(ls))
+		if len(es) == 0 {
+			es = []string{"없음"}
+		}
+		exits = append(exits, string(m)+" "+strings.Join(es, "; "))
+	}
+	line("%s(신규 진입 주문 없음 — 계좌·종목·일 건수와 종목): %s · 손절선 0 이하 %s", reportATRMissing, strings.Join(miss, " · "), strings.Join(neg, " · "))
+	line("%s(레인 A 진입 체결 건수와 종목): %s", reportHigh52BelowEntry, strings.Join(low, " · "))
+	line("손절 · 목표 · 분할 매도 체결(사유 — 규칙 값): %s", strings.Join(exits, " · "))
+}
+
+// exitPhrase 는 손절 · 익절 체결 하나의 사람 말 사유임(규칙 값 = 체결의 level). 그 밖 체결은 "".
+func exitPhrase(t Trade) string {
+	switch {
+	case t.Kind == TradeStop:
+		s := "3 ATR 손절 — " + t.Level + " 이탈"
+		if t.Reason == TradeReasonDelayedStop {
+			s += " · 지연 손절"
+		}
+		return s
+	case t.Kind == TradeTakeProfit && t.Reason == "target_half":
+		return "목표가 1/2 익절 — " + t.Level + " 도달"
+	case t.Kind == TradeTakeProfit && strings.HasPrefix(t.Reason, "step_"):
+		step, lowered := strings.CutSuffix(strings.TrimPrefix(t.Reason, "step_"), ":"+TradeReasonAvgLowered)
+		s := "분할 매도 " + step + "단계 — " + t.Level + " 도달"
+		if lowered {
+			s += " · " + reportAvgLowered
+		}
+		return s
+	}
+	return ""
 }

@@ -84,7 +84,7 @@ func computeKRStock(t *testing.T, bars []Bar) krStockOutcomes {
 	if o.Limit1000, err = LimitFill(StandardSession(MarketKR, day), bars, "1000"); err != nil {
 		t.Fatalf("LimitFill 1000: %v", err)
 	}
-	// 레인 A 손절 -12%(880)·목표가 +20%(1200).
+	// 레인 A 손절선 880(1000 − 3 × 진입 ATR 40)·목표가 1200(저장 값).
 	o.Exit = exitAfter(t, MarketKR, day, bars, "09:35", "1000", "1200")
 	return o
 }
@@ -96,7 +96,9 @@ func exitAfter(t *testing.T, m Market, day string, bars []Bar, after, avg, targe
 	if err != nil || why != "" {
 		t.Fatalf("Bars: %v %s", err, why)
 	}
-	a := accountWith(AccountA, Position{Qty: "10", AvgPrice: avg, Target: target})
+	// 진입 ATR 은 옛 「평단 × 0.88」 과 같은 손절선이 되게 고름(V2): KR 1000 − 3 × 40 = 880, US 100.5 − 3 × 4.02 = 88.44.
+	atr := map[Market]string{MarketKR: "40", MarketUS: "4.02"}[m]
+	a := accountWith(AccountA, withEntry(Position{Market: m, Qty: "10", AvgPrice: avg, Target: target}, atr))
 	a.Positions[0].Market = m
 	ts, err := a.exitOverBars(m, "S", bs, day)
 	if err != nil {
