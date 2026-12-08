@@ -28,31 +28,15 @@ STRIP_NFKC = "\t\tfor _, r := range norm.NFKC.String(raw[p : p+n]) {\n"
 STOP = "dartAuditClauseStop(rs[k]) && k != skip || nl[k]"
 
 M = [
+    # G01~G04 · G07 · G08 · G09 · G11 · G12 는 W3c-A3 가 그 코드(dartAuditAttachedClose · k != skip 예외)를 지워 앵커가 없음 — 목록에서 뺌(뜻은 W3c-A3 H01~H08 이 이음).
     # --- 조건 1 · 3: 넘김은 내용 「限定」 과의 정확 일치로만 ---
-    ("G01", AU, [(GATE, "\tif j < hi && unicode.Is(unicode.Ps, rs[j]) {\n" + PE_ANY + "\t}\n" + GATE)],
-     "넘김 조건 완화: 여는 괄호 뒤 첫 닫는 글자를 내용과 무관하게 넘김(W3c-A Ps 갈래 되살림)"),
-    ("G02", AU, [(GATE, "\tif strings.HasPrefix(string(rs[j:hi]), \"(限定\") {\n" + PE_ANY + "\t}\n" + GATE)],
-     "내용 일치 완화(접두 일치): 「(限定」 으로 시작하면 다음 닫는 글자를 넘김"),
-    ("G03", AU, [(GATE, "\tif j+len(g) <= hi && rs[j] == '(' && unicode.Is(unicode.Han, rs[j+1]) && unicode.Is(unicode.Han, rs[j+2]) && rs[j+3] == ')' {\n\t\treturn j + 3\n\t}\n" + GATE)],
-     "내용 일치 완화(한자 아무거나): 「(」 + 한자 두 글자 + 「)」 면 넘김"),
-    ("G04", AU, [(GATE, "\tif j < hi && rs[j] == '(' && strings.ContainsRune(string(rs[j:hi]), '限') {\n" + PE_ANY + "\t}\n" + GATE)],
-     "내용 일치 완화(「限」 포함): 괄호 안에 「限」 이 들어 있으면 넘김"),
     ("G05", AU, [(STRIP_KEEP, "\t\t\tcase !unicode.IsSpace(r) && !dartAuditInvisible(r) || unicode.IsSpace(r) && len(rs) > 0 && (rs[len(rs)-1] == '(' || rs[len(rs)-1] == '定'):\n")],
      "공백 허용 삭제: 괄호 안 「限定」 앞뒤 공백 · 전각 공백을 지우지 않음(「한정( 限定 )」 안 넘김)"),
     ("G06", AU, [(STRIP_NFKC, "\t\tfor _, r := range map[bool]string{true: raw[p : p+n], false: norm.NFKC.String(raw[p : p+n])}[strings.ContainsAny(raw[p:p+n], \"（）\")] {\n")],
      "전각 괄호 허용 삭제: 「（）」 만 NFKC 를 건너뜀(「한정（限定）」 안 넘김)"),
-    ("G07", AU, [("\tg := []rune(dartAuditQualifiedGloss)\n", "\tif j < hi && unicode.Is(unicode.Pe, rs[j]) {\n\t\treturn j\n\t}\n\tg := []rune(dartAuditQualifiedGloss)\n")],
-     "Pe 갈래 되살림: 「한정」 바로 뒤 닫는 낫표 · 괄호 하나를 넘김(「「한정」되지 않습니다」 미발동)"),
-    ("G08", AU, [("\tskip := dartAuditAttachedClose(rs, j, hi)\n", "\tskip := -1\n")],
-     "넘김 삭제: 「(限定)」 의 닫는 괄호도 경계(「한정(限定)되지 않습니다」 발동)"),
-    ("G09", AU, [(STOP, "dartAuditClauseStop(rs[k]) && (skip < 0 || k < skip || !unicode.Is(unicode.Pe, rs[k])) || nl[k]")],
-     "넘김이 하나가 아님: 「(限定)」 뒤의 닫는 괄호 · 낫표도 전부 넘김"),
     ("G10", AU, [("\tif !strings.Contains(string(rs), dartAuditCleanWord) || dartAuditCleanDenied(rs) {\n", "\tif dartAuditCleanDenied(rs) {\n")],
      "조건 2: 넘긴 뒤 판정 낱말이 없는(「적정」 없는) 의견을 통과로"),
-    ("G11", AU, [(STOP, "dartAuditClauseStop(rs[k]) && k != skip || nl[k] && k != skip")],
-     "묶음 안 줄바꿈(「(限定\\n)」)을 넘김"),
-    ("G12", AU, [("j+len(g) > hi || ", "")],
-     "길이 검사 삭제: 「한정」 이 끝에 있으면 범위 밖 슬라이스(패닉 기대)"),
+
 ]
 ns["M"] = M
 

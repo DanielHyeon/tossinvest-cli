@@ -1,0 +1,313 @@
+{
+  "file": "tools/a233-lane-paper-compare/w3ca3_test.go",
+  "source_sha256": "1b3136b562274a24925cbc6135fbd79be0dffff6207d11d6306960b2bf1e6dde",
+  "package": "main",
+  "function": "TestW3ca3GlossPropertyOverLiterals",
+  "signature": "TestW3ca3GlossPropertyOverLiterals(params=1, results=0)",
+  "start": {
+    "line": 180,
+    "column": 1
+  },
+  "end": {
+    "line": 210,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "range",
+      "at": {
+        "line": 183,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 184,
+        "column": 3
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "if",
+      "at": {
+        "line": 187,
+        "column": 4
+      }
+    },
+    {
+      "id": "B4",
+      "kind": "if",
+      "at": {
+        "line": 192,
+        "column": 4
+      }
+    },
+    {
+      "id": "B5",
+      "kind": "if",
+      "at": {
+        "line": 198,
+        "column": 3
+      }
+    },
+    {
+      "id": "B6",
+      "kind": "if",
+      "at": {
+        "line": 200,
+        "column": 4
+      }
+    },
+    {
+      "id": "B7",
+      "kind": "if",
+      "at": {
+        "line": 206,
+        "column": 2
+      }
+    }
+  ],
+  "returns": null,
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 181,
+        "column": 9
+      },
+      "text": "w3ca3Population"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 184,
+        "column": 6
+      },
+      "text": "w3ca3GlossRe.MatchString"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 185,
+        "column": 9
+      },
+      "text": "w3ca3GlossRe.ReplaceAllString"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 187,
+        "column": 7
+      },
+      "text": "w3ca3GlossRe.MatchString"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 192,
+        "column": 7
+      },
+      "text": "w3ca3Classify"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 192,
+        "column": 27
+      },
+      "text": "w3ca3Classify"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 193,
+        "column": 5
+      },
+      "text": "t.Errorf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 193,
+        "column": 61
+      },
+      "text": "w3ca3Classify"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 193,
+        "column": 82
+      },
+      "text": "w3ca3Classify"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 198,
+        "column": 6
+      },
+      "text": "strings.Contains"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 198,
+        "column": 54
+      },
+      "text": "w3ca3GlossRe.MatchString"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 198,
+        "column": 79
+      },
+      "text": "norm.NFKC.String"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 200,
+        "column": 12
+      },
+      "text": "strings.ReplaceAll"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 200,
+        "column": 63
+      },
+      "text": "w3ca3Classify"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 200,
+        "column": 83
+      },
+      "text": "w3ca3Classify"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 201,
+        "column": 5
+      },
+      "text": "t.Errorf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 201,
+        "column": 55
+      },
+      "text": "w3ca3Classify"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 201,
+        "column": 73
+      },
+      "text": "w3ca3Classify"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 206,
+        "column": 5
+      },
+      "text": "len"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 207,
+        "column": 3
+      },
+      "text": "t.Fatalf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 207,
+        "column": 60
+      },
+      "text": "len"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 209,
+        "column": 2
+      },
+      "text": "t.Logf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 209,
+        "column": 71
+      },
+      "text": "len"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 181,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 182,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 185,
+        "column": 4
+      }
+    },
+    {
+      "kind": "++",
+      "at": {
+        "line": 188,
+        "column": 5
+      }
+    },
+    {
+      "kind": "++",
+      "at": {
+        "line": 191,
+        "column": 4
+      }
+    },
+    {
+      "kind": "++",
+      "at": {
+        "line": 199,
+        "column": 4
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 200,
+        "column": 7
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

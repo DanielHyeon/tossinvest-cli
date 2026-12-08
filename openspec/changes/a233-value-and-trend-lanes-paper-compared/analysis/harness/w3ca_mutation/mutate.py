@@ -80,9 +80,8 @@ M = [
     ("S04", AU, [("append(slices.Clone(dartAuditQualifiedTerms), dartAuditQualifiedScopes...)", "append(slices.Clone(dartAuditQualifiedTerms), dartAuditQualifiedScopes[:0]...)")], "D10 85-2: 「아님」 앞 범위 표지를 안 건너뜀 — 첫 판은 slices 미사용 빌드 실패(하네스 결함), 빈 조각으로 고침"),
     ("S05", AU, [(" || dartAuditDeniedAfter(rs, i+len(w))) {", ") {")], "D10 85-2: 「적정」 바로 뒤 「아님」 을 안 봄(「적정의견이 아님」 통과)"),
     # S06 앵커는 W3c-A2(D10 86)가 dartAuditAttachedClose 인자에서 nl 을 빼 바뀜 — 같은 손짓을 새 호출에 맞춤(뜻: 「(限定)」 의 닫는 괄호도 경계)
-    ("S06", AU, [("\tskip := dartAuditAttachedClose(rs, j, hi)\n", "\tskip := -1\n")], "D10 85-3 → 86: 붙은 「(限定)」 의 닫는 괄호도 경계"),
-    ("S07", AU, [("dartAuditClauseStop(rs[k]) && k != skip || nl[k]", "dartAuditClauseStop(rs[k]) && (!unicode.Is(unicode.Pe, rs[k]) || skip < -1) || nl[k]")], "D10 85-3: 닫는 괄호 전부를 경계에서 뺌 — 첫 판은 skip 미사용 빌드 실패(하네스 결함), 늘 거짓인 skip < -1 로 사용 유지"),
     # S08(묶음 안 마침표도 붙은 괄호로 봄) · S10(「한정」 바로 뒤 낫표를 경계로)은 W3c-A2(D10 86)가 그 코드(Ps 묶음 훑기 · Pe 갈래)를 지워 앵커가 없음 — 목록에서 뺌.
+    # S06(붙은 묶음의 닫는 괄호도 경계) · S07(닫는 괄호 전부를 경계에서 뺌)은 W3c-A3 가 그 코드(dartAuditAttachedClose · k != skip 예외)를 지워 앵커가 없음 — 목록에서 뺌(뜻은 W3c-A3 H06 · H08 이 이음).
     # 뜻이 이어지는 변이는 w3ca2_mutation/mutate.py 의 G01 · G07 · G11(괄호 묶음 일반 넘김 되살림 · Pe 갈래 되살림 · 묶음 안 줄바꿈 넘김).
     ("S09", AU, [("var dartAuditCleanNegation = []string{\"아니\", \"거절\", \"표명할수없\"}", "var dartAuditCleanNegation = []string{\"아니\", \"거절\"}")], "D10 85-4: 「표명할 수 없」 을 통과로"),
     ("S11", AU, [("var dartAuditCleanNegation = []string{\"아니\", \"거절\", \"표명할수없\"}", "var dartAuditCleanNegation = []string{\"아니\", \"거절\", \"표명할수없\", \"아님\"}")], "D10 85-2: 「적정」 12자 창에 「아님」 되살림"),

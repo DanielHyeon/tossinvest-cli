@@ -1,0 +1,26 @@
+# W3c-A3 변이 1판(2026-12-09, 변이 8, 사본 tools/a233-w3ca3-mut-<pid>/ · 메모리 상한 6G · 무변이 대조군 앞뒤 GREEN · 원본 sha256 불변 · 사본 삭제)
+# 명령: python3 -I openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/w3ca3_mutation/mutate.py <저장소 루트>  → rc 0
+SOURCE sha256 1ec2d9e2a5fcef1681cf109fa6712665568238cadd489957e02e98ced302f9c0
+CONTROL (무변이) SURVIVED []
+H01 CAUGHT | 걷는 조건 완화(접두 일치): 「(限定」 세 글자만 보고 네 글자를 걷음(「한정(限定이)」 등) | opendart_audit.go | 잡은 시험: TestW3ca2GlossExactContent, TestW3ca3GlossPropertyOverLiterals
+H02 CAUGHT | 「한정」 검사 삭제: 어느 낱말 뒤든 「(限定)」 을 걷음 | opendart_audit.go | 잡은 시험: TestW3ca3GlossNotDropped
+H03 CAUGHT | 줄바꿈 검사 삭제: 묶음 글자 앞에 줄바꿈이 있어도 걷음 | opendart_audit.go | 잡은 시험: TestW3ca2GlossExactContent, TestW3ca3GlossNotDropped, TestW3ca3GlossPropertyOverLiterals
+H04 CAUGHT | 줄바꿈 검사를 첫 글자만: 「한정(\n限定)」 · 「한정(限定\n)」 을 걷음 | opendart_audit.go | 잡은 시험: TestW3ca2GlossExactContent, TestW3ca3GlossNotDropped, TestW3ca3GlossPropertyOverLiterals
+H05 CAUGHT | at · nl 을 안 지움: rs 와 길이가 어긋남(원문 문장 자르기 · 줄바꿈 창이 어긋남) | opendart_audit.go | 잡은 시험: TestW3ca3GlossPropertyOverLiterals
+H06 CAUGHT | 걷어내기 자체 삭제(dartAuditStrip 이 부르지 않음) | opendart_audit.go | 잡은 시험: TestW3ca2D1086HumanLines, TestW3ca2GlossExactContent, TestW3ca2NoVerdictAfterSkipIsUnconfirmed, TestW3ca3GlossDroppedEqualsPlain, TestW3ca3GlossPropertyOverLiterals, TestW3ca3NFKCOnlyGloss, TestW3ca3SentenceKeepsGloss, TestW3caD1085S6Four
+H07 CAUGHT | 걷은 결과로 다시 봄: 「한정(限定)(限定)」 의 묶음 둘 다 걷음 | opendart_audit.go | 잡은 시험: TestW3ca3GlossNotDropped
+H08 CAUGHT | 닫는 괄호를 안 걷음: 「(限定」 만 지워 「)」 가 절 경계로 남음 | opendart_audit.go | 잡은 시험: TestW3ca2D1086HumanLines, TestW3ca2GlossExactContent, TestW3ca2NoVerdictAfterSkipIsUnconfirmed, TestW3ca3GlossDroppedEqualsPlain, TestW3ca3GlossPropertyOverLiterals, TestW3ca3NFKCOnlyGloss, TestW3ca3SentenceKeepsGloss, TestW3caD1085S6Four
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 1ec2d9e2a5fcef1681cf109fa6712665568238cadd489957e02e98ced302f9c0 unchanged
+합계 CAUGHT 8
+rc=0
+
+# 자기 리뷰 뒤 H05 다시(TestW3ca3SentenceKeepsGloss 에 「한정(限定)되지 않음. 의견거절」 → 문장 「의견거절」 추가 — 1판에서 H05 를 성질 시험만 잡았음)
+# 명령: python3 -I openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/w3ca3_mutation/mutate.py <저장소 루트> H05  → rc 0
+SOURCE sha256 e9492f07587e58f6e9cb5634da3607d25956e1f335ee9968f175e7962e12b7ef
+CONTROL (무변이) SURVIVED []
+H05 CAUGHT | at · nl 을 안 지움: rs 와 길이가 어긋남(원문 문장 자르기 · 줄바꿈 창이 어긋남) | opendart_audit.go | 잡은 시험: TestW3ca3GlossPropertyOverLiterals, TestW3ca3SentenceKeepsGloss
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 e9492f07587e58f6e9cb5634da3607d25956e1f335ee9968f175e7962e12b7ef unchanged
+합계 CAUGHT 1
+rc=0

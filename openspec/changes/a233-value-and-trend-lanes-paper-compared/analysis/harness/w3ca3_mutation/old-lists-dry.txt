@@ -1,0 +1,20 @@
+# W3c-A · W3c-A2 변이 목록 --dry — W3c-A3 수리 뒤 트리(작업 트리, HEAD eeb7b106b + W3c-A3 미커밋), 목록 고치기 전, 2026-12-08T18:31:23Z
+# 명령: python3 -I openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/w3ca_mutation/mutate.py <저장소 루트> --dry → rc 1
+NOT_APPLIED S06: 0 matches in opendart_audit.go: '\tskip := dartAuditAttachedClose(rs, j, hi)\n'
+NOT_APPLIED S07: 0 matches in opendart_audit.go: 'dartAuditClauseStop(rs[k]) && k != skip || nl[k]'
+dry: 53 mutants, bad 2
+# 명령: python3 -I openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/w3ca2_mutation/mutate.py <저장소 루트> --dry → rc 1
+NOT_APPLIED G01: 0 matches in opendart_audit.go: '\tif j+len(g) > hi || string(rs[j:j+len(g)]) != dartAuditQualifiedGloss'
+NOT_APPLIED G02: 0 matches in opendart_audit.go: '\tif j+len(g) > hi || string(rs[j:j+len(g)]) != dartAuditQualifiedGloss'
+NOT_APPLIED G03: 0 matches in opendart_audit.go: '\tif j+len(g) > hi || string(rs[j:j+len(g)]) != dartAuditQualifiedGloss'
+NOT_APPLIED G04: 0 matches in opendart_audit.go: '\tif j+len(g) > hi || string(rs[j:j+len(g)]) != dartAuditQualifiedGloss'
+NOT_APPLIED G07: 0 matches in opendart_audit.go: '\tg := []rune(dartAuditQualifiedGloss)\n'
+NOT_APPLIED G08: 0 matches in opendart_audit.go: '\tskip := dartAuditAttachedClose(rs, j, hi)\n'
+NOT_APPLIED G09: 0 matches in opendart_audit.go: 'dartAuditClauseStop(rs[k]) && k != skip || nl[k]'
+NOT_APPLIED G11: 0 matches in opendart_audit.go: 'dartAuditClauseStop(rs[k]) && k != skip || nl[k]'
+NOT_APPLIED G12: 0 matches in opendart_audit.go: 'j+len(g) > hi || '
+dry: 12 mutants, bad 9
+
+# 목록 고친 뒤(W3c-A: S06 · S07 삭제 → 51, W3c-A2: G01~G04 · G07 · G08 · G09 · G11 · G12 삭제 → G05 · G06 · G10 셋)
+dry: 51 mutants, bad 0
+dry: 3 mutants, bad 0

@@ -1,0 +1,115 @@
+{
+  "file": "tools/a233-lane-paper-compare/opendart_audit.go",
+  "source_sha256": "129f8ef1e60cf37389fab08f4c4cfaa2acf97088ca00e399b44fe8be8f35c7ac",
+  "package": "main",
+  "function": "dartAuditAfterEnd",
+  "signature": "dartAuditAfterEnd(params=4, results=1)",
+  "start": {
+    "line": 217,
+    "column": 1
+  },
+  "end": {
+    "line": 227,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "for",
+      "at": {
+        "line": 220,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 222,
+        "column": 3
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 223,
+        "column": 4
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 226,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 218,
+        "column": 8
+      },
+      "text": "min"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 218,
+        "column": 39
+      },
+      "text": "len"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 219,
+        "column": 10
+      },
+      "text": "dartAuditAttachedClose"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 222,
+        "column": 6
+      },
+      "text": "dartAuditClauseStop"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 218,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 219,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 220,
+        "column": 6
+      }
+    },
+    {
+      "kind": "++",
+      "at": {
+        "line": 220,
+        "column": 22
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

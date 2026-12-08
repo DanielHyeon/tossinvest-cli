@@ -5,6 +5,8 @@ package main
 // 근거 모양은 표본 dart-13~15 · 18~21(2026-12-07)뿐임. 「한정」 부정문 처리 · 「원문 문장」 은 D10 74(S4 로트), 부정 규칙은 D10 76(S5 로트)으로 바뀜.
 // W3c-A(D10 85 — S6 질문 넷 승인)가 더한 것: 앞붙이 「(별도)한정」 비적정 · 「아님」 은 용어 바로 뒤일 때만 · 「한정」 바로 뒤 닫는 괄호 · 낫표 하나는 절 경계 아님(W3c-A2 가 「(限定)」 하나로 좁힘) · 「표명할 수 없」 확인 불가.
 // W3c-A2(D10 86)가 좁힌 것: 절 경계에서 넘기는 닫는 괄호는 「한정」 바로 뒤 묶음의 내용이 정확히 「限定」 일 때뿐(「한정(개별)」 · 「「한정」」 은 넘기지 않음).
+// W3c-A3(D10 86 의 귀결 — Manager 판단)이 바꾼 것: 「(限定)」 은 경계에서 넘기지 않고 정규화(dartAuditStrip)에서 걷어냄 — 판정(「한정(限定)…」) = 판정(「한정…」).
+// 그래서 괄호 · 낫표를 절 경계에서 빼는 동작은 이 파일에 없음.
 // S6 로트(D10 80 · D10 83 의 1)가 더한 것: 부정은 같은 절 안만 · 「한정감사의견」 꼴 · NFKC + 서식 문자 삭제 · 「적정」 부정은 확인 불가 · 「한정(별도)」 · 「한정(연결)」 은 비적정.
 // 판정 편입은 W3c-A(D10 84 사람 회신 3): 레인 B 조립이 사업보고서 감사의견을 읽어 논리 손절 ③ LS1(비적정 → 보유 정리 · 확인 불가 → 미정)에 넘김(assemble_laneb.go · logicstop.go).
 // W3c-A 가 이 파일에 더한 것: 당기 표지 「(당기)」 를 NFKC 뒤 찾음(전각 「（당기）」) · 확인 불가에도 「원문 문장」 을 남김(dartAuditUnknownSentence).
@@ -168,7 +170,7 @@ const dartAuditLineBreaks = "\n\r\v\f\u0085\u2028\u2029"
 
 // dartAuditClauseStop 은 절 경계 글자인지 봄 — 문장 경계(마침표 · 「。」 · 「．」 · 「｡」 · 줄 구분)와 닫는 괄호(유니코드 Pe 범주: ) ] } 」 』 】 〕 〉 》 등)(D10 80).
 // 쉼표 · 하이픈 · 느낌표는 경계가 아님(D10 80 「쉼표·하이픈을 경계로 넣지 않는 판단은 맞다」). 닫는 괄호는 판정 창만 끊고 「원문 문장」 은 끊지 않음(문장 단위 기록 유지).
-// 예외는 「한정(限定)」 의 닫는 괄호 하나뿐 — 뒤 창에서 경계로 보지 않음(D10 86 — dartAuditAttachedClose).
+// 예외 없음 — 「한정(限定)」 의 묶음은 경계 판정 전에 dartAuditDropGloss 가 걷어냄(W3c-A3).
 func dartAuditClauseStop(r rune) bool {
 	return strings.ContainsRune(dartAuditSentenceStops, r) || unicode.Is(unicode.Pe, r)
 }
@@ -177,7 +179,7 @@ func dartAuditClauseStop(r rune) bool {
 // 지운 글자열과 각 글자의 원문 바이트 위치, 각 글자 바로 앞에 줄바꿈이 있었는지(nl)를 돌려줌. 위치는 「원문 문장」 을 원문에서 자를 때, nl 은 부정 창을 줄에서 자를 때 씀
 // (판정은 공백 없는 글자열이라 「의견\n거절」 도 잡히고, 창 · 문장 경계는 지운 줄바꿈 자리를 그대로 기억함).
 // 정규화는 NFKC 경계 조각(시작 글자 + 뒤따르는 결합 글자)마다 함 — 분해된 한글 자모도 합쳐지고, 조각에서 나온 글자는 모두 조각 시작 바이트를 위치로 가짐(D10 80).
-// 원문 문자열은 바꾸지 않음(기록은 원문 그대로).
+// 마지막에 「한정」 바로 뒤 한자 표기 「(限定)」 을 걷어냄(dartAuditDropGloss). 원문 문자열은 바꾸지 않음(기록은 원문 그대로).
 func dartAuditStrip(raw string) (rs []rune, at []int, nl []bool) {
 	brk := false
 	for p := 0; p < len(raw); {
@@ -193,7 +195,28 @@ func dartAuditStrip(raw string) (rs []rune, at []int, nl []bool) {
 		}
 		p += n
 	}
-	return rs, at, nl
+	return dartAuditDropGloss(rs, at, nl)
+}
+
+// dartAuditDropGloss 는 「한정」 바로 뒤 한자 표기 「(限定)」 4글자를 rs · at · nl 에서 같이 지움(D10 86 「「한정(限定)」은 한 낱말을 두 문자 체계로 쓴 것」 ·
+// 조건 2 「한자 표기를 걷어낸 결과」). 지운 뒤의 판정(범위 표지 · 판정 용어 꼴 · 12자 창)은 한자 표기가 없는 문장과 같은 글자열을 봄 —
+// 경계에서 넘기기만 하면 「한정(限定)의견 없음」 이 용어 꼴 규칙을 건너뛰어 통과로 샜음(W3c-A2 리뷰 M1).
+// 걷어내는 조건은 W3c-A2 의 넘김과 같음: NFKC · 공백 지움 뒤 「한정」 바로 뒤가 정확히 「(限定)」. 묶음 글자 하나라도 앞에 줄바꿈이 있으면 걷어내지 않음(줄바꿈은 절 경계).
+// 「한정」 마다 한 묶음만 — 「한정(限定)(限定)」 의 둘째 묶음은 남음. 묶음 바로 뒤 글자의 nl 은 그대로이고, at 은 남은 글자의 원문 위치 그대로라 「원문 문장」 은 원문(「(限定)」 포함)에서 자름.
+func dartAuditDropGloss(rs []rune, at []int, nl []bool) ([]rune, []int, []bool) {
+	w, g := []rune(dartAuditQualifiedWord), []rune(dartAuditQualifiedGloss)
+	var ors []rune
+	var oat []int
+	var onl []bool
+	for p := 0; p < len(rs); p++ {
+		// 판정 기준은 원래 글자열(rs) — 앞 묶음을 지운 결과로 다시 보지 않으므로 「한정」 하나에 묶음 하나뿐
+		if p >= len(w) && p+len(g) <= len(rs) && slices.Equal(rs[p-len(w):p], w) && slices.Equal(rs[p:p+len(g)], g) && !slices.Contains(nl[p:p+len(g)], true) {
+			p += len(g) - 1
+			continue
+		}
+		ors, oat, onl = append(ors, rs[p]), append(oat, at[p]), append(onl, nl[p])
+	}
+	return ors, oat, onl
 }
 
 // dartAuditInvisible 은 지울 보이지 않는 글자인지 봄 — 서식 문자(Cf: ZWSP · ZWJ · BOM · soft hyphen 등) · 기본 무시 글자(CGJ · 한글 채움 글자 U+115F · U+3164 등) · 이체자 선택자(D10 80 「보이지 않는 서식 문자 제거」).
@@ -213,13 +236,12 @@ func dartAuditAny(s string, ws []string) bool {
 }
 
 // dartAuditAfterEnd 는 rs[i:j] 낱말의 뒤 창 끝(배타)임 — 「i」 부터 12자, 그 안에서 낱말 뒤 절 경계(경계 글자 · 줄바꿈)를 만나면 거기서 끊음.
-// 낱말 바로 뒤 「(限定)」 의 닫는 괄호(dartAuditAttachedClose)만 경계로 보지 않음(D10 86 — 「한정(限定)되지 않습니다」 미발동, 「「한정」되지 않습니다」 · 「한정(개별) … 없음」 은 경계 유지).
+// 경계 예외 없음(W3c-A3 — 「(限定)」 은 dartAuditStrip 이 이미 걷어냄, 「「한정」되지 않습니다」 · 「한정(개별) … 없음」 은 경계).
 func dartAuditAfterEnd(rs []rune, nl []bool, i, j int) int {
 	hi := min(i+dartAuditNegationWindow, len(rs))
-	skip := dartAuditAttachedClose(rs, j, hi)
 	for k := j; k < hi; k++ {
 		// k 가 경계 글자이거나 k 앞에 줄바꿈이 있으면 창은 k 앞에서 끝남
-		if dartAuditClauseStop(rs[k]) && k != skip || nl[k] {
+		if dartAuditClauseStop(rs[k]) || nl[k] {
 			return k
 		}
 	}
@@ -229,18 +251,8 @@ func dartAuditAfterEnd(rs []rune, nl []bool, i, j int) int {
 // dartAuditQualifiedGloss 는 「한정」 의 한자 표기 묶음임(D10 86 「「한정(限定)」은 한 낱말을 두 문자 체계로 쓴 것이고, 「한정(개별)」·「한정(별도)」는 다른 말」).
 // 공백 · 전각 공백 · 서식 문자는 dartAuditStrip 이 이미 지웠고 NFKC 가 「()」 로 바꾸는 괄호(전각 「（）」 · 세로형 「︵︶」 · 소형 「﹙﹚」 · 위첨자 · 아래첨자)도 「()」 가 되므로
 // 「한정( 限定 )」 · 「한정（限定）」 도 이 글자열이 됨(전각 밖의 NFKC 괄호를 받을지는 사람 결정 — 리뷰 보고).
-// 다른 괄호 글자(「[限定]」 · 「「限定」」)는 이 표기가 아님 — 넓히는 것은 사람 결정.
+// 다른 괄호 글자(「[限定]」 · 「「限定」」) · 다른 내용(「(限定이)」 · 「(個別)」 · 「()」)은 이 표기가 아님 — 걷어내지 않아 닫는 글자가 절 경계로 남음. 넓히는 것은 사람 결정.
 const dartAuditQualifiedGloss = "(限定)"
-
-// dartAuditAttachedClose 는 rs[j:] 가 창 끝(hi) 안에서 「(限定)」 으로 시작하면 그 닫는 괄호의 자리, 아니면 -1(D10 86 조건 1 · 3 — 내용 일치로만 넘김).
-// 글자 하나라도 다르면(「(限定이)」 · 「(個別)」 · 「()」) 넘기지 않아 닫는 괄호가 절 경계로 남음. 묶음 안 줄바꿈은 dartAuditAfterEnd 의 nl 검사가 먼저 끊음.
-func dartAuditAttachedClose(rs []rune, j, hi int) int {
-	g := []rune(dartAuditQualifiedGloss)
-	if j+len(g) > hi || string(rs[j:j+len(g)]) != dartAuditQualifiedGloss {
-		return -1
-	}
-	return j + len(g) - 1
-}
 
 // dartAuditDeniedAfter 는 용어 끝(rs[j:]) 바로 뒤가 「아님」 인지 봄(D10 85 의 2): 판정 용어 꼴(의견 · 감사의견) · 범위 표지((연결) · (별도))를 몇 번이든 건너뛰고,
 // 조사(dartAuditTermParticles) 하나까지 건너뛴 자리가 「아님」 이면 참. 「적정의견 - 강조사항 아님」 의 「아님」 은 「강조사항」 의 것이라 거짓.

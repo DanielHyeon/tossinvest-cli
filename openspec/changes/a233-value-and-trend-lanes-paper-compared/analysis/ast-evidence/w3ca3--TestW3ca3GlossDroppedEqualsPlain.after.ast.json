@@ -1,0 +1,71 @@
+{
+  "file": "tools/a233-lane-paper-compare/w3ca3_test.go",
+  "source_sha256": "1b3136b562274a24925cbc6135fbd79be0dffff6207d11d6306960b2bf1e6dde",
+  "package": "main",
+  "function": "TestW3ca3GlossDroppedEqualsPlain",
+  "signature": "TestW3ca3GlossDroppedEqualsPlain(params=1, results=0)",
+  "start": {
+    "line": 34,
+    "column": 1
+  },
+  "end": {
+    "line": 51,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "range",
+      "at": {
+        "line": 35,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 47,
+        "column": 3
+      }
+    }
+  ],
+  "returns": null,
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 46,
+        "column": 11
+      },
+      "text": "w3ca3Classify"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 46,
+        "column": 35
+      },
+      "text": "w3ca3Classify"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 48,
+        "column": 4
+      },
+      "text": "t.Errorf"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 46,
+        "column": 3
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}
