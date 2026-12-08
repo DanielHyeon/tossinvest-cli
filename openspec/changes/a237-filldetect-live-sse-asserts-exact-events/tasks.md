@@ -19,6 +19,6 @@
 
 ## 4. 리뷰 · 종결
 
-- [ ] 4.1 gstack review → 처분, `review.md`. 변이 원장 · 다중 적대 리뷰 `not-applicable — 시험 전용, 게이트 판정 불변`.
+- [x] 4.1 gstack review → 처분, `review.md`. 변이 원장 · 다중 적대 리뷰 `not-applicable — 시험 전용, 게이트 판정 불변`. — 재부팅 뒤 다시 1회(Testing · Maintainability · 적대 패스, Codex 는 네트워크 금지로 생략): 지적 7, 기각 2(R3 · R4) · 잔여 5(R1 refresh 단언 RED 미실측 · R2 재연결 중복 미커버 · R5~R7 하네스 Low), 수용해 고친 것 0 — 시험 파일 편집 0, 생산 제안 0(`review.md` 「4.1」).
 - [ ] 4.2 Manager 독립 검증.
 - [ ] 4.3 종결(사용자 승인 범위): 완료 게이트 → archive(`--skip-specs`) → Story 경로 · PM sync → push. main 병합은 Manager(직전에 「새로 시작한 작업 있나」 확인).

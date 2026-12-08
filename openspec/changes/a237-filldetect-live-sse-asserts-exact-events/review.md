@@ -17,3 +17,21 @@
 
 - r1(버려짐, 출력은 덮어씀): 기대값을 `len(a237Frames)` 로 썼더니 dup-frame 변형이 서버 목록과 기대값을 **같이** 늘려 수 단언이 안 걸림 — 10 중 9 가 `refreshes = 4, want exactly 3` 으로, 1 이 PASS. 기대값을 리터럴 4 로 고침(시험 주석에 이유).
 - r2(`analysis/red.out.txt`, 새 시험 sha `1df5d29c…`): [none] 옛 10/10 · 새 10/10 PASS, [dup-frame] · [observe-double] 옛 10/10 PASS · 새 10/10 `events = 5, want exactly 4 — a frame was delivered or counted more than once (or lost)`, 「timed out」 0.
+
+## 4.1 gstack review (2026-12-08, 이어받은 구현자 — 재부팅으로 앞 리뷰 결과가 사라져 다시 1회)
+
+- 범위: `git diff d4370ab21..5ca91372c`(fetch 없음 — 네트워크 금지). 전문가 둘(Testing · Maintainability) + Claude 적대 패스 1. Codex 외부 패스는 네트워크 금지로 생략(외부 coverage 없음). gate scan `listed=1 eligible=0`(새 시험 파일 추가뿐 — 완화된 게이트 0). 시험 파일 편집 0 → 재검증 · RED 재실행 불요.
+- 적대 패스가 직접 잰 것: 새 시험 `-race -count=300` · `-count=2000` ok, `red.out.txt` · `verify.out.txt` 의 sha 가 커밋된 시험 · `hints.go` 와 같음, 생산 diff 0. 이어받은 뒤 `-count=20` ok.
+
+| # | 출처 | 지적 | 처분 |
+|---|---|---|---|
+| R1 | Testing(6/10) · 적대 #2 | `Refreshes == 3` 단언은 RED 로 실패를 본 적이 없음 — 두 변형 모두 86 행 `events` 에서 먼저 멈춤(`red.out.txt` 의 `refreshes = ` 0 줄, 실측). 또 `Observe` 가 큐에 두 번 넣는 회귀는 넷째 refresh 가 읽기 **뒤에** 올 수 있어 확률적으로만 잡힘. 주 단언 `Events == 4` 는 결정적이라 Acceptance 1(중복 전달 → 수 문구 실패)은 충족. | **잔여** — refresh 단언은 추론 근거뿐(반증 미실측)임을 여기 적음. 결정적으로 하려면 Run ctx 취소 · 합류 후 읽기 또는 사본 하네스에 refresh 회계 변형 추가가 필요 — 4.2 Manager 판단. |
+| R2 | 적대 #3 | 재연결 뒤 재전송(Last-Event-ID 없음)으로 생기는 중복은 시험이 구조상 못 봄(재연결 전에 취소). | **잔여** — 범위 밖(a229 G1 은 한 연결 안의 중복). 「미커버」로 기록. |
+| R3 | 적대 #4 | 동기화 지점이 「logf 는 스트림 끝에서만 불림」 에 기댐 — 생산이 연결 시 logf 를 더하면 시험이 일찍 떠서 `events < 4 (or lost)` 로 실패. | **기각** — 시끄러운 실패(거짓 통과 아님), 시험 주석이 이미 그 전제를 적음(59 행). |
+| R4 | Maintainability(4/10) | 주석의 다른 파일 줄 번호(listen.go 123-131 · 134-136, hints.go 134-135)는 HEAD 에서 맞지만 남의 편집에 낡음. | **기각** — 주석이 심볼(`ListenWithRetry` · `parseStream` · 백오프 select)을 같이 적고 있고 base `d4370ab21` 기준임. 고치면 시험 파일 편집 → 재검증 비용. |
+| R5 | 적대 #1 | `copy_harness.py` 는 늘 rc 0 으로 끝남(`go test rc=` 를 찍기만 함) — 래퍼가 `$?` 를 보면 변형마다 GREEN 으로 기록됨. | **잔여**(Low) — 지금 판정은 원문 문구로 함. 하네스를 바꾸면 `red.out.txt` 와 판이 갈려 이번엔 손대지 않음. |
+| R6 | 적대 #7 | 하네스가 `GOFLAGS` 를 `-trimpath` 로 덮고 `GOPROXY` 를 물려받음 — 모듈 캐시가 차가우면 사본 `go test` 가 내려받기(네트워크)를 할 수 있음. | **잔여**(Low) — 다음 실행 전 `GOPROXY=off` · `-mod=readonly` 권고. |
+| R7 | 적대 #5 · #6 | `/tmp/claude-1000` 고정 경로 신뢰(다중 사용자 호스트에서 선점 가능 — 이 호스트는 0700 · 본인 소유), `not_in_git` 의 영어 문구 · `GIT_*` 환경 의존(fail-closed 라 사용성 문제). 실제 저장소에 쓰는 길은 없음(적대 패스 확인). | **잔여**(Low) — 이론적. |
+
+- 하네스가 뿌리(`/tmp/claude-1000/a237-red`) 없이도 도는지: 읽어서 확인 — `ROOT.resolve()` 는 없는 경로도 풀고, `ROOT.mkdir(parents=True, exist_ok=True)` 뒤 `not_in_git` 단언, GOCACHE 는 go 가 만듦. 재실행은 안 함(결과는 `red.out.txt`).
+- 새 정책 · 새 가드 · 생산 코드 변경 제안: 없음(R1 의 결정적 방법은 시험 쪽 변경이라 Manager 판단으로 남김).
