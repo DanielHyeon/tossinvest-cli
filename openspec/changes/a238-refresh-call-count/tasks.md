@@ -6,7 +6,7 @@
 ## 1. 계약
 
 - [x] 1.1 Manager: proposal · tasks, 생산 함수 AST 산출물 `analysis/ast-evidence/Hints.work.ast.json` · `Hints.Run.ast.json`(base `d645ccde4`). 기억 recall(Hindsight `tossos-dev-episodes` · ai-memory) — a229 · a235 · a236 종결 교훈(⑤ 는 required 0 이어도 review.md 의 「Function Logic Map: not-applicable」 표지 필요 · 새 파일만 더한 change 는 `--record-landing` 불가 · 게이트 ② 는 미완료 체크박스를 셈).
-- [ ] 1.2 Story `STORY-TOS-a238` 등록(a237 선례 — FEAT-TOS-001 · `_registry.yaml`), tracker 재생성 + `--check`, strict validate.
+- [x] 1.2 Story `STORY-TOS-a238` 등록(a237 선례 — FEAT-TOS-001 · `_registry.yaml`), tracker 재생성 + `--check`, strict validate. — `docs/pm/portfolio/stories/STORY-TOS-a238.yaml`(FEAT-TOS-001 · `_registry.yaml`, found_by = a237 외부 리뷰 E1 · 사용자 승인 2026-12-09 03:38), `generate_master_tracker.py --check` rc 0, `openspec validate a238-refresh-call-count --strict` valid.
 
 ## 2. RED
 
