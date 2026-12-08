@@ -7,7 +7,7 @@ a229(2026-12-06 아카이브) 구현 리뷰의 minor **G1** 이 후속 후보로
 
 현재 시험(`internal/filldetect/hints_test.go` `TestListenConsumesALiveSSEStream`, AST 산출물 `analysis/ast-evidence/TestListenConsumesALiveSSEStream.ast.json` — base `d4370ab21`, 분기 셋: B1 293 행 if · B2 297 행 range · B3 327 행 if)은
 서버가 프레임 넷을 보낸 뒤 `waitFor(… Refreshes >= 3 && Events >= 4)`(325 행)로 기다리고 `Ignored != 1`(B3) 하나만 단언한다. 프레임이 두 번 전달되어 `Events` 가 5 이상이 되어도 통과한다.
-서버 처리기는 넷을 보낸 뒤 요청 컨텍스트가 끝날 때까지 막혀 있어(같은 함수 307 행 `<-r.Context().Done()`) 정상 경로에서 다섯째 프레임은 오지 않는다.
+서버 처리기는 넷을 보낸 뒤 요청 컨텍스트가 끝날 때까지 막혀 있어(같은 함수 306 행 `<-r.Context().Done()`) 정상 경로에서 다섯째 프레임은 오지 않는다.
 
 사용자 결정(2026-12-08 15:50, a233 design D10 85 에 원문): 「**a229 G1을 그 사이에 진행한다.** 조건 둘: 1. **시험 파일만 건드린다.** 생산 코드 0줄. 생산 코드가 필요해지면 그 자리에서 멈추고 알린다. 2. W3c-A와 같은 파일을 만지게 되면 **A 병합 뒤로 미룬다.**」
 
