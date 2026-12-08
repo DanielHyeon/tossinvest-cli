@@ -1,0 +1,15 @@
+714fd2af1036a41d80be83093d89471c4769def0
+SOURCE sha256 92ac58ca8ea0a6dda892ce64a5520d84371ea8af527be2d261c1f01735fd3afc
+CONTROL (무변이) SURVIVED []
+m1 CAUGHT | ATR 을 신호일 D 봉 없이(D-1 까지) 계산 — 「당일 ATR14」 가 고정돼 있는지 | laneb.go | 잡은 시험: TestAveragingATRGuardsStillApply, TestAveragingATRTrigger
+m2 CAUGHT | TR 에서 고가 − 저가 항 삭제 | rules.go | 잡은 시험: TestATR14Definition, TestAveragingATRGuardsStillApply, TestAveragingATRTrigger, TestLaneBAveraging
+m4 CAUGHT | 봉 정확히 15개를 결측으로(경계) | rules.go | 잡은 시험: TestATR14Definition
+m7 SURVIVED | 반 판정을 단위와 무관한 0.5 로(단위 0.01 에서 틀림) | account.go | 잡은 시험: -
+m8 CAUGHT | 짝홀을 배수가 아니라 값의 분자로 봄(단위 0.01 에서 틀림) | account.go | 잡은 시험: TestRoundHalfEven
+m9 CAUGHT | 발동을 종가 대신 저가로 잼 | laneb.go | 잡은 시험: TestAveragingATRGuardsStillApply, TestAveragingATRTrigger, TestLaneBAveraging
+m10 CAUGHT | 수량 기준을 직전 차수 수량 대신 총 보유 수량으로 | laneb.go | 잡은 시험: TestAveragingATRTrigger, TestLaneBAveraging
+m12 CAUGHT | 결측 사유 문자열을 바꿈 | laneb.go | 잡은 시험: TestAveragingATRUnavailable, TestAveragingATRUnavailableKeepsLegs
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 92ac58ca8ea0a6dda892ce64a5520d84371ea8af527be2d261c1f01735fd3afc unchanged
+합계 CAUGHT 7 · SURVIVED 1
+rc=0

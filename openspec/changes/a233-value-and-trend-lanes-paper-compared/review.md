@@ -1151,3 +1151,35 @@ Manager 가 아래 「대조」 칸의 항목을 코드에서 직접 다시 읽�
 - **구현자 보고의 FLM 처분 확인**: `opendart_audit.go` 는 change base `6a58cdd29` 에 없는 파일(새 도구 디렉터리)이라 gate ⑤ 대상이 아님 — `Function Logic Map: not-applicable`. 편집 전 · 후 AST 는 `analysis/ast-evidence/s5--dartAuditNegated.*` 에 남음(분기 6 → 9).
 - **실행하지 않은 것**: `make gate` · `go test ./...` · Codex 외부 리뷰(4.4). OpenDART 실응답에 위 꼴이 실제로 나오는지는 재지 않았다(승인 호출 예산 밖).
 
+
+## 34. V1 — 레인 B 물타기를 ATR 로(D10 77 · 78) — Manager 독립 검증(2026-12-08, 커밋 `714fd2af1` → 병합 `0781fc9ef`)
+
+- **중단과 재개**: 구현자는 세션 중단으로 미커밋 상태에서 한 번 멈췄고(작업물은 워크트리에 그대로), Manager 가 규칙 변경 없이 재개시켰다. 구현자는 남은 변이 사본 0 · 떠 있는 `go test` 0 을 확인하고 무변이 대조군을 다시 잰 뒤 이어서 마쳤다.
+- **시험 재실행(Manager, 고정 워크트리 `a233-lot3` @ `714fd2af1`)**: `go vet` rc 0 · `rtk proxy go test -count=1 -v ./tools/a233-lane-paper-compare/` rc 0, 최상위 PASS 437 · FAIL 0, 하위 PASS 375 · FAIL 0, panic 0 — 구현자 보고와 같음.
+  병합 뒤 트리(`0781fc9ef`, S5 포함)에서도 vet rc 0 · 최상위 PASS 443 · FAIL 0.
+- **범위**: 생산 편집은 `laneb.go`(상수 셋 · `laneBSignals` 의 발동 판정과 결측 갈래 · `averaging` 수량) · `rules.go`(`atr14` 새 함수) · `account.go`(`roundHalfEven` 새 함수 · 주석 한 줄)뿐. 손절 · 목표 · 분할 매도(V2 범위)는 안 건드림. design · proposal · spec · tasks · review 편집 0.
+- **골든**(`testdata/a233-lot1a-clean-ledger-golden.json`, Manager 가 전후 JSON 을 직접 대조): 바뀐 값 21개 전부 `kr_avg` 세계의 계좌 `B`(`accounts[1]`) 포지션 · 현금과 3일차 `B` 체결. `kr` · `us` 세계와 계좌 `A` · `B-noavg` 는 변화 0.
+- **전후 측정**(구현자 `analysis/measurements/v1-averaging-atr-ab.txt`, Manager 는 읽기만): 기존 시험 세계에서 계좌 `B` 물타기 주문 6 → 0(고유 입력 기준). 6건 모두 「하락 폭이 1.5 × ATR14 에 못 미침」(시험 세계 ATR 70 → 105원 하락 필요, 실제 20.4 ~ 49원) — ATR 결측 0건, 수량 축소가 원인 아님.
+  `B-noavg` 는 물타기 밖 결과 차이 0 · 한쪽에만 있는 열쇠 0. **한계**: 합성 입력(TR 이 70 으로 일정)이라 실제 종목의 발동 빈도는 말하지 않는다 — 「계좌 `B` 의 물타기가 실제로 0 건이 되는가」 는 5.2 실호출 뒤에만 답할 수 있다.
+- **Manager 독립 변이 8 = CAUGHT 7 · SURVIVED 1**(`analysis/harness/v1_mutation/manager_mutate.py`, 기록 `analysis/mutation/v1-manager-mutations.txt`. 구현자 변이 31 과 겹치지 않는 자리. 무변이 대조군 전후 GREEN, 원본 sha256 `92ac58ca…` 전후 같음, 사본 삭제 확인):
+
+    | id | 변이 | 결과 |
+    |---|---|---|
+    | m1 | ATR 을 신호일 D 봉 없이(D−1 까지) 계산 | CAUGHT |
+    | m2 | TR 에서 고가 − 저가 항 삭제 | CAUGHT |
+    | m4 | 봉 정확히 15개를 결측으로 | CAUGHT |
+    | m7 | 반 판정을 단위와 무관한 0.5 로 | **SURVIVED** |
+    | m8 | 짝홀을 배수가 아니라 값의 분자로 봄 | CAUGHT |
+    | m9 | 발동을 종가 대신 저가로 잼 | CAUGHT |
+    | m10 | 수량 기준을 총 보유 수량으로 | CAUGHT |
+    | m12 | 결측 사유 문자열을 바꿈 | CAUGHT |
+
+  - **m7**(시험 누락): `roundHalfEven` 을 가격 단위 0.01 에서 「반을 넘으면 올림」 으로 단언하는 행이 없다(변이는 단위 0.01 에서 언제나 내림이 됨). V1 생산 경로는 KR(단위 1)만 써서 지금 결과는 안 바뀌지만, V2 가 이 함수를 달러 손절 · 목표에 쓰므로 **V2 에서 단위 0.01 올림 행으로 닫는다**.
+- **구현자가 올린 것의 처분**:
+  - ATR 이 0 에 가까우면(평탄한 봉 — 1.5 × ATR 이 반올림으로 0) 발동가 = 직전 매수가가 되어, 종가가 직전 매수가와 같은 날 하락 없이 물타기 주문이 난다(실측: 평탄 15봉 · 종가 = 직전 매수가 → `B` 1주). 문자 그대로의 규칙이라 고치지 않음.
+    v6 참조 구현은 `if not atr` 로 ATR 0 을 결측처럼 건너뛴다 — 규칙을 더하는 일이라 **사람에게 물음**(D10 81 G7).
+  - 3차를 다 쓴 종목 · 논리 손절 판정 불가 종목도 ATR 결측이면 매일 `atr_unavailable` 이 남는다(결측 검사가 앞). D10 77 의 「보유 종목마다 하루 한 번」 그대로 — 리포트(W3c)에서 사유가 섞이지 않게 묶는다.
+  - ATR 입력 품질: 빠진 거래일이 있으면 더 오래된 종가로 TR 을 재서 ATR 이 커지고, 고가 < 저가 봉도 `parsePrice` 를 통과한다. 이 로트 범위 밖 — runbook(5.1) 한계에 적는다.
+  - design D10 77 의 「고가 · 저가가 빠졌으면 결측」 은 실제와 다르다: `parseSeries` 가 그런 봉을 거절하고 보유 종목이면 `SignalPhase` 가 단계 전체를 멈춘다(더 엄격). 생산 경로의 결측은 「봉 15개 미만」 뿐 — D10 77 에 정정 줄을 더함.
+- **FLM**: `laneb.go` · `rules.go` · `account.go` 는 change base `6a58cdd29` 에 없는 새 도구 디렉터리라 gate ⑤ 대상이 아님 — `Function Logic Map: not-applicable`. 편집 전 · 후 AST 는 `analysis/ast-evidence/v1--*` 에 남음(`laneBSignals` 분기 17 → 20).
+- **실행하지 않은 것**: `make gate` · `go test ./...` · Codex 외부 리뷰(4.4). 구현자 gstack 리뷰는 completed:false(Codex 미실행 · lot 기준 gate-diff 불가 · 탐색 QA 대상 없음)로 기록됨 — CRITICAL 0.
