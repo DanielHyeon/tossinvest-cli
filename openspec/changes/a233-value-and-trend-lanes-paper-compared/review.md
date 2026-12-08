@@ -1284,3 +1284,47 @@ Manager 가 아래 「대조」 칸의 항목을 코드에서 직접 다시 읽�
 - **측정**(`analysis/measurements/w3b-measurements.txt`, 시험 세계): 호출 = 보유 10 · 후보 7 · 비교 기업 7 · 시장 2 = 26, 같은 날 재개 0. v6 정의로 더 받는 정기보고서 0. 옛 정의 대비 판정이 바뀐 기록 9 / 14.
 - **FLM**: 도구 디렉터리는 change base 에 없다 — `Function Logic Map: not-applicable`. 편집 전 · 후 AST 는 `analysis/ast-evidence/w3b--*`.
 - **실행하지 않은 것**: `make gate` · `go test ./...` · Codex 외부 리뷰(4.4) · 실 API 호출(3개월 제한의 실제 응답 포함).
+
+## 38. V3 — 절반 내림 · 사다리 누적 · ATR 하한(D10 82 · 83 · 84) — Manager 독립 검증(2026-12-08, 커밋 `f5fe0020a` → 병합 `7ed255f11`)
+
+- **범위 확인**: 생산 파일 다섯(`account.go` · `account_day.go`(호출 한 줄) · `lanea.go` · `laneb.go` · `rules.go`), 새 시험 둘(`v3_rules_test.go` · `v3_appendix_c_test.go`), 기대값을 바꾼 기존 시험 9 + 골든 2, `proposal.md` 문장. `report.go` · `assemble_*` · `opendart*` · `disclosure_cache.go` · `state.go` · `supply_official.go` · `run_cmd.go` 변경 0 — W3b 와 겹치지 않는다. 실 API 호출 0.
+- **재실행**(`a233-lot3`, `f5fe0020a`): `go vet` rc 0 · 최상위 PASS 470 · FAIL 0. 병합 트리(S6 · W3b 포함): `go vet` rc 0 · 최상위 PASS 510 · FAIL 0(498 + V3 의 새 최상위 시험 12).
+- **코드 읽기**(생산 diff 전부) — 회신 대조:
+  - 절반: `halfQty` — 정수 보유는 1주 단위, 아니면 0.01주 단위 내림, 0 이면 보유 전량 + 사유 꼬리 `half_unavailable`. 목표 1/2 와 60일선 절반 둘 다 같은 함수(D10 83 2).
+  - 사다리: 분모 = `ladder_base`(첫 단계에 처음 닿은 판정의 시작 보유, 한 번 저장) ÷ 7, 누적은 정확 분수, 판 만큼만 뺌, 단계 번호 상한 7, 8단계 가격에서는 팔지 않고 `ladder_exhausted` 한 번(D10 83 3 · 4, D10 84 「물타기 뒤 불변」).
+  - ATR: `effATR = max(ATR14, 0.0266667 × D 종가)` 를 진입 ATR 과 물타기 발동가 양쪽에, `3 × ATR_eff > 0.25 × D 종가` 면 `stop_too_wide` 로 진입 주문 없음(하루 2건 한도 앞). 이미 연 포지션은 소급 없음(D10 83 6, D10 84 「가격 = 신호일 종가」).
+  - 「발동가 ≥ 직전 매수가」 가드가 남아 있다 — D10 83 이 「남아 있어도 무해(v9 부록 B 에 같은 검사)」 로 적어 둔 그 가드다. 하한 뒤에는 종가 12.5원 아래에서만 닿는다.
+- **구현자 변이**: 넷째 판까지 61 전부 CAUGHT(첫 판 56 = CAUGHT 47 · 생존 4 · 빌드 실패 5 → 시험을 더하고 손짓을 고쳐 닫음. 기록 `analysis/mutation/v3-mutations.txt`).
+- **Manager 독립 변이**(`analysis/harness/v3_mutation/manager_mutate.py`, 기록 `analysis/mutation/v3-manager-mutations.txt` — 무변이 대조군 앞뒤 GREEN · 원본 sha256 불변): 17 전부 CAUGHT. 첫 판에서 v12 · v13 은 내 변이가 컴파일되지 않아(쓰지 않는 변수) 손짓을 고쳐 둘만 다시 돌렸다.
+    | id | 변이 | 결과 |
+    | --- | --- | --- |
+    | v1 | 절반: 정수 주도 0.01주 단위로 내림 | CAUGHT |
+    | v2 | 절반: 내림 0 이어도 전량으로 안 바꿈 | CAUGHT |
+    | v3 | ATR_eff 를 min 으로 | CAUGHT |
+    | v4 | 3 ATR = 정확히 25% 도 진입 금지 | CAUGHT |
+    | v5 | 진입 ATR 에 하한 미적용 | CAUGHT |
+    | v6 | 물타기 발동가에 하한 미적용 | CAUGHT |
+    | v7 | 사다리 분모를 매번 현재 보유로 | CAUGHT |
+    | v8 | 판 뒤 누적 나머지를 버림 | CAUGHT |
+    | v9 | `ladder_base` 를 단계마다 현재 보유로 덮어씀 | CAUGHT |
+    | v10 | 사다리 소진 사유를 분봉마다 남김 | CAUGHT |
+    | v11 | 사다리 소진을 7단계 가격에서 남김 | CAUGHT |
+    | v12 | 60일선 전량 매도에 사유 꼬리 없음 | CAUGHT(2판) |
+    | v13 | 원장 읽기: 누적분 1 단위 이상을 받아 줌 | CAUGHT(2판) |
+    | v14 | 원장 읽기: 단계 번호만 있고 시작값 없는 원장을 받아 줌 | CAUGHT |
+    | v15 | 같은 단계 재판정에 다시 누적 | CAUGHT |
+    | v16 | 단계 몫을 소수 4자리로 내림(4주 사다리가 넷째 주를 못 팖) | CAUGHT |
+    | v17 | 60일선 절반을 옛 올림으로 | CAUGHT |
+- **바뀐 주문 수**(D10 83 요구 — `analysis/measurements/v3-half-ladder-ab.txt`, 기존 시험 458개 전후, 중복 제거 · 괄호는 호출 단위): 절반 매도 체결 8(47) → 8(47), 전량으로 바뀐 것 0, 수량 합 −6.0005. 분할 매도 체결 11(63) → 11(63), 수량 합 464 → 453. 신규 진입 주문 95(292) → 95(292), 짝지은 292 중 하한으로 ATR 이 오른 것 84 · 상한으로 막힌 것 0. 물타기 주문 3(6) → 3(6).
+  한계(구현자 기재): 기존 시험 세계에는 「1주 보유가 목표에 닿음」 · 「7단계 완료」 가 없어 그 갈래는 V3 새 시험만 덮는다.
+- **부록 C 69건**(`analysis/measurements/v3-appendix-c-map.txt`, 행 69 확인): Go 시험 51 · 다른 로트 소유 12 · 해당 없음 3(C44 · C45 · C50) · 불일치 3(C27 · C28 — 부록은 `entry_atr` 결측 포지션을 건너뛰고 a233 은 원장을 거절 / C55 — 부록 0.1428 은 넷째 자리 자름의 산물, a233 은 1/7). 최종 재집계는 4.3.
+- **기대값을 바꾼 기존 시험 9 · 골든 2**: 전부 규칙 변경의 귀결(내림 · `ladder_base ÷ 7` · 하한이 걸린 진입 ATR · `stop_not_positive` 행이 `stop_too_wide` 로)이고 약해진 단언은 못 찾았다.
+- **사람 결정이 필요해 남긴 것**(사용자에게 보고):
+  1. **레그 2 · 3 매수도 사다리 밖**: 레그 1 만 산 상태에서 1단계에 닿으면 `ladder_base` 가 레그 1 수량으로 굳고, 그 뒤 레그 물량은 사다리로 팔리지 않는다. D10 84 는 물타기만 말했다.
+  2. **저장 필드 넷**: D10 83 「저장 필드는 셋이다」 인데 `ladder_exhausted`(사유를 한 번만 남기는 표시, 수량 계산에 안 쓰임)가 더 있다.
+  3. **ATR 0**: 진입은 결측으로(주문 없음), 물타기 발동가는 하한으로 채워 판정한다(v9 참조 구현은 0.1% 가드로 건너뜀 — D10 83 「0.1% 과소 가드는 하한이 대신」 대로면 지금이 맞음).
+- **이 로트 밖(W3c 리포트 로트로)**: `report.go` 가 새 사유를 표시하지 않는다 — `target_full:half_unavailable` 이 손절 · 목표 체결 줄과 목표 도달 통계에서 빠지고, `stop_too_wide` · `ladder_exhausted` · `trigger_not_below_last_buy` 는 리포트에 안 나온다.
+- **원장 호환**: `sell_steps > 0` 인데 `ladder_base` 가 없는 V3 전 원장은 읽을 때 거절한다(이전 경로 없음). 레인 B 는 KR 전용이고 KR `run` 은 켠 적이 없어 그런 원장은 없을 것으로 본다 — 상태 디렉터리는 열지 않았으므로 **확인은 아니다**. 5.2 첫 실호출 앞에서 다시 적는다.
+- **gstack 리뷰**: 구현자가 3회 돌렸고 3회 상한에 닿아 「수렴 안 됨」 으로 기록했다(3회차 지적은 시험 · 주석만 수리, 4회차 없음). 남긴 낮은 등급: 가드 사건이 종가 12.5원 아래에서 매일 남음 · `ladder_base` 오류 문구의 낱말 · 아주 싼 종목(종가 6.25원 미만)에서 손절선이 진입가로 맞춰질 수 있음.
+- **FLM**: 도구 디렉터리는 change base 에 없다 — `Function Logic Map: not-applicable`. 편집 전 · 후 AST 는 `analysis/ast-evidence/v3--*`(분기 수 CheckRecords 32 → 40 · takeProfitAt 11 → 16 · entryATR 2 → 3 · laneASignals 19 → 20 · laneBSignals 22 → 25 · fillDay 49 → 49).
+- **실행하지 않은 것**: `make gate` · `go test ./...` · Codex 외부 리뷰(4.4).
