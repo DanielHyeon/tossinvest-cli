@@ -1,11 +1,11 @@
 # 걸쇠: 「한정」 없는 문자열(NFKC · 공백 지움 뒤) 111건의 A3 → A4 판정 변화 0건
-# 성질 A4: (a) 어긋남 0/245 · (b) 어긋남 0/338  ·  되돌림 충실도: 일곱 규칙을 전부 되돌린 열 ≠ A3 열 0/1046
+# 성질 A4: (a) 어긋남 0/245 · (b) 어긋남 0/338  ·  되돌림 충실도: 일곱 규칙을 전부 되돌린 열 ≠ A3 열 0/807
 # L1 미발동→발동 d99cae19d→A4 20건 · L2 미발동→발동 f57b3badb→A4 43건(사람 기대 0 — 아래 목록) · L3 발동→미발동(부정으로 설명됨) 87건 · L4 발동→미발동(설명 안 됨) 10건  [발동 = 비적정]
 #   기준 판별 발동→미발동: d99cae19d 96(L3 86 · L4 10) · f57b3badb 50(L3 48 · L4 2) · eeb7b106b 56(L3 54 · L4 2) · A3 48(L3 46 · L4 2)
 # A3 → A4 판정이 바뀐 문장 58건 — 규칙별 되돌림으로 전부 귀속(귀속 안 됨 0): R1 18 · R3 6 · R4 7 · R5 6 · 아님 6 · 앞 표지 삭제 2 · 용어 꼴 예외 18
 # 뒤 표지 규칙(「한정(별도)」 · 「한정(연결)」) 삭제 실험: 모집단 판정 변화 8건 → 유지(아래 문장)
-# 용어 꼴 두 대안(유지+예외 vs 갈래 없음): 판정이 다른 문자열 61건 → openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/measurements/w3ca4-term-rule-alternatives.txt
-# W3c-A4 픽스처 전수 판정 diff — 측정 2026-12-08T20:14:25Z, HEAD 68e174a96(+ 작업 트리), go1.26.5
+# 용어 꼴 두 대안(유지+예외 vs 갈래 없음): 판정이 다른 문자열 44건 → openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/measurements/w3ca4-term-rule-alternatives.txt
+# W3c-A4 픽스처 전수 판정 diff — 측정 2026-12-08T21:06:44Z, HEAD 073eb757b(+ 작업 트리), go1.26.5
 # 하네스: openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/w3ca4_verdicts/fixture_verdicts.py (사유: reasons.json · ../w3ca3_verdicts/reasons.json · ../w3ca2_verdicts/reasons.json)
 # opendart_audit.go sha256: d99cae19d=93104ed20d498370 · f57b3badb=bd47a450e0e4116a · eeb7b106b=129f8ef1e60cf373 · A3=f2e3802e6ff0052d · A4=78cd67ad99252799
 # 모집단: 해석기 입구 기록 2524회(사본 패키지 시험 rc 0, 기록 줄 탓 FAIL 없음) + testdata adt_opinion 31건 → 서로 다른 문자열 683건 + 모집단 밖 탐침 19건(탐침 중 이미 모집단에 있던 것 14) = 702

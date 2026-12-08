@@ -260,7 +260,7 @@ def collect():
     pa = [(s, GLOSS_RE.sub("한정", s)) for s in base if GLOSS_RE.search(s)]
     pa = [(s, p) for s, p in pa if not GLOSS_RE.search(p)]
     pb = [(s, s.replace("한정", "한정(限定)")) for s in base if "한정" in s and not GLOSS_RE.search(unicodedata.normalize("NFKC", s))]
-    extra = sorted({p for _, p in pa} | {p for _, p in pb} - set(base))
+    extra = sorted(({p for _, p in pa} | {p for _, p in pb}) - set(base))  # 모집단에 이미 있는 짝은 두 번 넣지 않음
     allin = base + extra
     cols, shas, ev = {}, {}, None
     for name, rev in REVS:
