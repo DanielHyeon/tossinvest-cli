@@ -1247,3 +1247,40 @@ Manager 가 아래 「대조」 칸의 항목을 코드에서 직접 다시 읽�
 - **규칙 어긋남 1(구현자 자진 보고)**: 적대 리뷰 하위 에이전트에게 패키지 안 임시 시험 파일을 허용하는 프롬프트를 줬다(「임시 파일은 사본 · 스크래치에만」 위반). 파일은 지워졌고(`git status` 깨끗 — Manager 확인) 그 사이 돈 변이 판은 버렸다. 금지 경로 접근 0 · 실 API 호출 0.
 - **FLM**: `opendart_audit.go` 는 change base 에 없는 새 도구 파일 — `Function Logic Map: not-applicable`. 편집 전 · 후 AST 는 `analysis/ast-evidence/s6--*`.
 - **실행하지 않은 것**: `make gate` · `go test ./...` · Codex 외부 리뷰(4.4). `dependency-auditor` 는 `not-applicable`(모듈 그래프에 이미 있던 판 그대로 — 새로 받는 것 없음).
+
+## 37. W3b — 레인 B 공시 조립 · 논리 손절 v6(D10 75 · 82) — Manager 독립 검증(2026-12-08, 커밋 `e2fbd39e6` → 병합 `08affde6c`)
+
+- **범위 확인**: 바뀐 경로는 `tools/a233-lane-paper-compare/` 와 이 change 의 `analysis/` 뿐. 새 생산 파일 둘(`assemble_laneb.go` · `logicstop.go`), 고친 생산 파일 여섯(`assemble_lanea.go` · `disclosure_cache.go` · `opendart.go` · `state.go` · `supply_official.go` · `run_cmd.go`). `account.go` · `account_day.go` · `lanea.go` · `laneb.go` · `rules.go` · `report.go` · `internal/` · `cmd/` 변경 0 — V3 와 생산 파일이 겹치지 않는다. 실 API 호출 0.
+- **재실행**(`a233-lot3`, `e2fbd39e6`): `go vet` rc 0 · 최상위 PASS 481 · FAIL 0. 병합 트리(`08affde6c`, S6 포함): `go vet` rc 0 · 최상위 PASS 498 · FAIL 0(S6 병합 뒤 475 + W3b 의 새 최상위 시험 23).
+- **코드 읽기**(두 새 파일 전부): 논리 손절은 D10 82 원문대로다 — ① `cur.Sign() < 0` 그리고 `ttm(y, q-1).Sign() > 0`, ② 건별 `권면총액 ÷ 자본총계`를 `3/10` 과 비교(이상이면 사유), 근거 접수번호가 없으면 사유를 만들지 않고 판정 불가, 확정 사유가 판정 불가를 이긴다. 조립은 단계 날짜 뒤에 접수된 문서(발행결정 · 주식 총수)를 쓰지 않고, 한도에 걸리면 종목 단위로 미룬다(부분 문서로 판정하지 않음). `Lanes()` 는 여전히 KR 을 거절한다(켜기는 W3c 끝).
+- **구현자 변이**: 첫 판 47 = CAUGHT 44 · 생존 2 · 빌드 실패 1 → 수리 뒤 둘째 판 15 전부 CAUGHT(기록 `analysis/mutation/w3b-mutations.txt`). 첫 묶음의 RED 는 구현 뒤 사본에서 만들었다고 적혀 있다(순서 역전 — 자진 기재).
+- **Manager 독립 변이**(`analysis/harness/w3b_mutation/manager_mutate.py`, 기록 `analysis/mutation/w3b-manager-mutations.txt` — 무변이 대조군 앞뒤 GREEN · 원본 sha256 불변): 12 = CAUGHT 11 · 생존 1.
+    | id | 변이 | 결과 |
+    | --- | --- | --- |
+    | w1 | ① 최근 분기 영업이익 0 을 적자로(`< 0` → `<= 0`) | CAUGHT |
+    | w2 | ① 직전 4분기 합 0 을 흑자로(`> 0` → `>= 0`) | CAUGHT |
+    | w3 | ② 정확히 30% 는 사유 아님 | CAUGHT |
+    | w4 | ② 확정 사유가 있어도 판정 불가가 섞이면 보류 | CAUGHT |
+    | w5 | ② 발행결정을 확인 못 했는데 「사유 없음」 | CAUGHT |
+    | w6 | ② 비율 미상 건을 「사유 없음」 | CAUGHT |
+    | w7 | 단계 날짜 뒤 접수된 발행결정을 판정에 씀 | CAUGHT |
+    | w8 | 목록엔 있는데 쓸 상세가 0건이어도 「확인 끝」 | CAUGHT |
+    | w9 | B-noavg 보유 종목이 보유 예외에서 빠짐 | CAUGHT |
+    | w10 | 보유가 아닌 신규 후보에도 「상승여력 0 이하」 표지 | **SURVIVED** |
+    | w12 | 단계 날짜 뒤 접수된 주식 총수를 씀 | CAUGHT |
+    | w14 | 한도로 일부만 받은 종목을 부분 문서로 판정 | CAUGHT |
+  - **w10**(시험 누락): 생산 코드는 보유 종목에만 표지를 단다(맞음). 표지는 기록 전용이라 주문에는 닿지 않지만, W3c 가 이 표지로 「상승여력 0 이하 보유」 목록을 만든다 — 그때 신규 후보가 섞이면 목록이 틀린다. **W3c 에서 시험 행으로 닫는다.**
+- **병합 전에 확인한 공식 문서 한 건**: OpenDART 공시검색(`list.json`) 개발가이드에 「고유번호(corp_code)가 없는 경우 검색기간은 3개월로 제한」 이라고 적혀 있다. 지금 전환사채 목록 조회(`dartCBWindow` → `dartConvertibleBonds`)는 `corp_code` 없이 12개월을 한 번에 묻는다. 기간을 넘겼을 때의 응답(상태 코드 · 잘린 목록)은 가이드에 없고 **실측도 없다**. 이 로트는 KR 을 켜지 않으므로 병합은 막지 않는다. **KR 을 켜기 전에 창을 3개월 이하로 나눠야 한다 — W3c 필수.**
+- **구현자가 남긴 열린 항목**(W3c 또는 그 뒤로):
+  1. 위 3개월 제한(창 나누기).
+  2. 목록 쪽 캐시가 「총계가 쪽 사이에 바뀜」 에 걸리면 같은 단계 날짜 안에서 풀리지 않는다(쪽마다 날짜 이름 문서 하나).
+  3. 레인 A 가 공유 호출 상한을 먼저 써서 레인 B 보유 종목이 미뤄질 수 있다.
+  4. 목록 ↔ 상세 대조는 「있음」 만 본다(정정 공시는 접수번호가 다름).
+  5. 비교 기업의 재무만 실패해도 업종 코드는 남는다.
+  6. 날짜 이름 캐시 문서(cblist · cvbd)가 쌓인다 · 새 단계 날짜마다 비교 기업 호출이 400회 안팎 · 이름이 모호한 종목도 상세를 받는다 · 배당은 달력 기준으로만 기록.
+  7. 단계 날짜 뒤 접수된 결정은 무시 · 목록엔 있고 상세가 없으면 판정 불가.
+  8. 비교 기업 하나가 깨지면 그 업종 전체가 `fin_filter_invalid`.
+  9. KR 일봉 520봉 · 3쪽으로 Toss 호출이 최대 1.5배(미실측).
+- **측정**(`analysis/measurements/w3b-measurements.txt`, 시험 세계): 호출 = 보유 10 · 후보 7 · 비교 기업 7 · 시장 2 = 26, 같은 날 재개 0. v6 정의로 더 받는 정기보고서 0. 옛 정의 대비 판정이 바뀐 기록 9 / 14.
+- **FLM**: 도구 디렉터리는 change base 에 없다 — `Function Logic Map: not-applicable`. 편집 전 · 후 AST 는 `analysis/ast-evidence/w3b--*`.
+- **실행하지 않은 것**: `make gate` · `go test ./...` · Codex 외부 리뷰(4.4) · 실 API 호출(3개월 제한의 실제 응답 포함).

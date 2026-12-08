@@ -1,0 +1,17 @@
+SOURCE sha256 4237ebd9029e53c4db794e6b65e6be93f22f333d4f905a43f93cb94ed3143fb2
+CONTROL (무변이) SURVIVED []
+w1 CAUGHT | ① 최근 분기 영업이익 0 을 적자로 봄 | logicstop.go | 잡은 시험: TestLogicStopDecideBranches
+w2 CAUGHT | ① 직전 4분기 합 0 을 흑자로 봄 | logicstop.go | 잡은 시험: TestLogicStopDecideBranches
+w3 CAUGHT | ② 정확히 30% 는 사유 아님 | logicstop.go | 잡은 시험: TestLogicStopDecideBranches
+w4 CAUGHT | ② 확정 사유가 있어도 판정 불가가 섞이면 보류(확정 사유가 이김을 깨뜨림) | logicstop.go | 잡은 시험: TestLogicStopDecideBranches, TestLogicStopDecideCBEvidence
+w5 CAUGHT | ② 발행결정을 확인 못 했는데 사유 없음으로 | logicstop.go | 잡은 시험: TestAssembleLaneBFormatErrorIsolated, TestAssembleLaneBLogicStopFromDocuments, TestAssembleLaneBLookAhead, TestLogicStopDecideBranches
+w6 CAUGHT | ② 비율 미상 건을 사유 없음으로 | logicstop.go | 잡은 시험: TestLogicStopDecideBranches
+w7 CAUGHT | 단계 날짜 뒤 접수된 발행결정을 판정에 씀(미래 정보) | assemble_laneb.go | 잡은 시험: TestAssembleLaneBLogicStopFromDocuments, TestAssembleLaneBLookAhead
+w8 CAUGHT | 목록엔 있는데 쓸 수 있는 상세가 0건이어도 확인 끝으로 | assemble_laneb.go | 잡은 시험: TestAssembleLaneBLookAhead
+w9 CAUGHT | B-noavg 보유 종목이 보유 예외에서 빠짐 | assemble_laneb.go | 잡은 시험: TestLaneBHeldIsLaneBPositionsOnly, TestSupplierFetchesHeldAndPendingSymbols, TestSupplierLaneBHeldAndKRDaily
+w10 SURVIVED | 보유가 아닌 신규 후보에도 상승여력 0 이하 표지 | assemble_laneb.go | 잡은 시험: -
+w12 CAUGHT | 단계 날짜 뒤 접수된 주식 총수를 씀 | assemble_laneb.go | 잡은 시험: TestAssembleLaneBLookAhead
+w14 CAUGHT | 한도로 일부만 받은 종목을 부분 문서로 판정 | assemble_laneb.go | 잡은 시험: TestAssembleLaneBLimitDefersCandidatesNotHeld, TestAssembleLaneBLimits
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 4237ebd9029e53c4db794e6b65e6be93f22f333d4f905a43f93cb94ed3143fb2 unchanged
+합계 CAUGHT 11 · SURVIVED 1
