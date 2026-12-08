@@ -164,11 +164,20 @@ def digest():
     return h.hexdigest()
 
 
+# 메모리 상한: 끝없이 할당하는 변이(2026-12-08 W3c-A X01 — 시험 바이너리 34 GB, 호스트 OOM 두 번)가 호스트를 못 먹게
+# 시험을 자기 cgroup 에서 돌림. 상한을 넘으면 그 시험 바이너리만 죽고(「signal: killed」) 하네스는 남음(OOMPolicy=continue).
+MEMCAP_MAX = "6G"
+MEMCAP = ["systemd-run", "--user", "--scope", "--quiet", "-p", "MemoryMax=" + MEMCAP_MAX,
+          "-p", "MemorySwapMax=0", "-p", "OOMPolicy=continue"]
+
+
 def run():
     # -trimpath 는 쓰지 않음 — 소스를 읽는 census 시험(runtime.Caller 경로)이 깨져 무변이 대조군이 RED 가 됨(2026-12-08 실측).
-    r = subprocess.run(["rtk", "proxy", "go", "test", "-count=1", "-v", "."], cwd=MUT,
+    r = subprocess.run(MEMCAP + ["rtk", "proxy", "go", "test", "-count=1", "-v", "."], cwd=MUT,
                        capture_output=True, text=True, timeout=900)
     out = r.stdout + r.stderr
+    if "signal: killed" in out:
+        return "KILLED", ["memory cap " + MEMCAP_MAX]  # 단언이 잡은 것이 아님 — CAUGHT 로 세지 않음
     if "[build failed]" in out or "[setup failed]" in out:
         return "BUILD-FAIL", [l for l in out.splitlines() if l.startswith("./")][:5]
     fails = sorted(set(re.findall(r"^\s*--- FAIL: (\S+)", out, re.M)))

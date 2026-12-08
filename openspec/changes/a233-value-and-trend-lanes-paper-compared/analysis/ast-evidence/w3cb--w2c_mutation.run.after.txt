@@ -1,0 +1,14 @@
+# a233 W3c-B FLM after — w2c_mutation/mutate.py run() (Python). 도구: python3 -I openspec/changes/archive/2026-12-03-a214-gbrain-removal/analysis/ast-evidence/py_branches.py <file> run (a214 선례 — AST 열거, 손 읽기 아님)
+# 파일 sha256 aa853256e373014a9619603ad46b67cd77781ada3ed4235d81fbd4fe0c8d7805 · 변경: 모듈 수준 MEMCAP_MAX · MEMCAP 추가, run() 의 명령 앞에 MEMCAP, 새 갈래 179-180(「signal: killed」 → KILLED, BUILD-FAIL 판정보다 앞)
+## openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/w2c_mutation/mutate.py:174-187 def run()
+top 176-177: Assign
+top 178-178: Assign
+top 179-180: 'signal: killed' in out
+    Return 180: return ('KILLED', ['memory cap ' + MEMCAP_MAX])
+top 181-182: '[build failed]' in out or '[setup failed]' in out
+    Return 182: return ('BUILD-FAIL', [l for l in out.splitlines() if l.star
+top 183-183: Assign
+top 184-184: Assign
+top 185-186: r.returncode == 0
+    Return 186: return ('SURVIVED', [])
+top 187-187: Return

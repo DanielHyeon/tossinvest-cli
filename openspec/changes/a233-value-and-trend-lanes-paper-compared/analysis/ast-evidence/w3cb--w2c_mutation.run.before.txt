@@ -1,0 +1,12 @@
+# a233 W3c-B FLM before — w2c_mutation/mutate.py run() (Python). 도구: python3 -I openspec/changes/archive/2026-12-03-a214-gbrain-removal/analysis/ast-evidence/py_branches.py <file> run (a214 선례 — AST 열거, 손 읽기 아님)
+# 파일 sha256 2269b2c5c379b4c27414b18c2d4f06a4bc3d5aaa88b5f58e75597471ca3e8582 · base d99cae19d
+## openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/w2c_mutation/mutate.py:167-178 def run()
+top 169-170: Assign
+top 171-171: Assign
+top 172-173: '[build failed]' in out or '[setup failed]' in out
+    Return 173: return ('BUILD-FAIL', [l for l in out.splitlines() if l.star
+top 174-174: Assign
+top 175-175: Assign
+top 176-177: r.returncode == 0
+    Return 177: return ('SURVIVED', [])
+top 178-178: Return
