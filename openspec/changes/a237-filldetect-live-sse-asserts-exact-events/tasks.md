@@ -1,0 +1,24 @@
+# a237 tasks
+
+> 착수 2026-12-08(base `d4370ab21`, 브랜치 `test/a237-filldetect-live-sse-asserts-exact-events`, worktree `/home/daniel/tossos-work/a237`).
+> 사용자 「a229 G1을 그 사이에 진행한다」(2026-12-08 15:50 — 시험 파일만 · 생산 코드 0줄). 시험 전용 change.
+
+## 1. 계약
+
+- [x] 1.1 Manager: proposal · tasks, 기존 시험 함수 AST 산출물 `analysis/ast-evidence/TestListenConsumesALiveSSEStream.ast.json`(base `d4370ab21`).
+- [ ] 1.2 Story `STORY-TOS-a237` 등록(a229 선례 — FEAT-TOS-001 · `_registry.yaml`), tracker 재생성 + `--check`, strict validate.
+
+## 2. RED
+
+- [ ] 2.1 결정적 RED(Acceptance 1): 사본(git 밖, 실제 저장소 아님 단언)에서 중복 전달 변형 둘 → 고치기 전 시험은 통과, 새 단언은 수 문구로 실패. 하네스는 `analysis/harness/` 에 커밋(a229 `copy_harness.py` 방식), 결과 `analysis/red.out.txt`.
+
+## 3. GREEN
+
+- [ ] 3.1 새 단언(관측 프레임 정확히 4 · refresh 정확히 3). 새 시험 함수 · 새 파일 우선 — 기존 함수를 고치면 FLM 번들(`scaffold_analysis.py`)과 이유. 한글 주석(왜 정확히 4 인지 — 서버가 넷을 보내고 막힘).
+- [ ] 3.2 Acceptance 2 · 3 실행 원문 `analysis/verify.out.txt`(`-count=200` · `-race -count=50` · 패키지 무태그 · `tossos_testseams` · `check_analysis.py` · 생산 Go diff 0).
+
+## 4. 리뷰 · 종결
+
+- [ ] 4.1 gstack review → 처분, `review.md`. 변이 원장 · 다중 적대 리뷰 `not-applicable — 시험 전용, 게이트 판정 불변`.
+- [ ] 4.2 Manager 독립 검증.
+- [ ] 4.3 종결(사용자 승인 범위): 완료 게이트 → archive(`--skip-specs`) → Story 경로 · PM sync → push. main 병합은 Manager(직전에 「새로 시작한 작업 있나」 확인).
