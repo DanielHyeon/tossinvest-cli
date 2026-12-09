@@ -1,0 +1,25 @@
+W3c-A7 Manager 독립 변이 — 병합 트리 bd12e17db 전판 재실행(14 = CAUGHT 14, 사람 조건 D10 100 「14/14」)
+하네스: analysis/harness/w3ca7_mgr_mutation/manager_mutate.py <기능 브랜치 워크트리> · 2026-12-10 KST
+
+SOURCE sha256 cfb388be1b814142d728ce29694d7e8f84f3e978f0e571847522f92020582f66
+CONTROL (무변이) SURVIVED []
+m1 CAUGHT | 전부 빈 칸을 당기 행 수가 아니라 전체 행 수와 견줌(전기 행이 있으면 빈 칸만으로 통과) | opendart_audit.go | 잡은 시험: TestW3ca7BlankSafetyLatches
+m2 CAUGHT | 당기 행의 절반이 빈 칸이면 확인 불가(옛 동작에 가까움) | opendart_audit.go | 잡은 시험: TestW3ca7BlankAuditorShapes, TestW3ca7BlankRowTable, TestW3ca7BlankWithNew
+m3 CAUGHT | 빈 칸이 섞이면 모르는 표기를 못 본 척함((모르는 표기, 빈 칸) → 통과) | opendart_audit.go | 잡은 시험: TestW3ca7BlankRowTable, TestW3ca7BlankSafetyLatches
+m4 CAUGHT | 감사인이 「-」 로 시작하기만 하면 빈 칸 | opendart_audit.go | 잡은 시험: TestW3ca7BlankAuditorShapes
+m5 CAUGHT | 감사인이 한 글자면 무엇이든 빈 칸(다른 대시 포함) | opendart_audit.go | 잡은 시험: TestW3ca7BlankAuditorShapes
+m6 CAUGHT | 감사인 빈 값은 빈 칸 아님 | opendart_audit.go | 잡은 시험: TestW3ca7BlankAuditorShapes, TestW3ca7BlankRowTable, TestW3ca7BlankSafetyLatches
+m8 CAUGHT | 의견 키가 없을 때만 빈 칸(공백뿐 의견은 빈 칸 아님) | opendart_audit.go | 잡은 시험: TestW3ca7BlankAuditorShapes, TestW3ca7BlankRowTable, TestW3ca7BlankSafetyLatche
+m9 CAUGHT | 모르는 표기 + 감사인 「-」 도 빈 칸으로 뺌 | opendart_audit.go | 잡은 시험: TestDartAuditD1080Human2CleanDeniedUnconfirmed, TestDartAuditQualifiedNegationBoundaries, Te
+m10 CAUGHT | 적정 + 감사인 「-」 도 빈 칸으로 뺌(실제 3행 모양) | opendart_audit.go | 잡은 시험: TestDartAuditD1076HumanFour, TestDartAuditD1076HumanFour/D10_76_적정의견_→_
+m11 CAUGHT | 두 표지가 다 있어야 당기 | opendart_audit.go | 잡은 시험: TestAssembleLaneBFormatErrorIsolated, TestAssembleLaneBKR, TestAssembleLaneBLimitDefersCandidatesNotHeld, TestAssem
+m12 CAUGHT | 띄어쓰기만 지움(줄바꿈 · 탭은 남김) | opendart_audit.go | 잡은 시험: TestW3ca7BlankAuditorShapes, TestW3ca7BlankRowTable, TestW3ca7BlankSafetyLatches
+m14 CAUGHT | 「(당)기」 가 끝에 있을 때만 당기 | opendart_audit.go | 잡은 시험: TestW3ca7SplitMarkBoundaries
+m15 CAUGHT | 「(당기)」 가 끝에 있을 때만 당기 | opendart_audit.go | 잡은 시험: TestDartAuditCurrentMarkNotSuffix, TestW3ca7CurrentMarkSpacing
+m16 CAUGHT | 둘째 표지를 「(당)」 으로 넓힘(「(당)분기」 도 당기) | opendart_audit.go | 잡은 시험: TestW3ca7SplitMarkBoundaries
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 cfb388be1b814142d728ce29694d7e8f84f3e978f0e571847522f92020582f66 unchanged
+합계 CAUGHT 14
+HEAD unchanged bd12e17dbfcde3eb683527406f083e5d433afd4b
+?? openspec/config.yaml
+

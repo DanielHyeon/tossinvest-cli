@@ -1547,3 +1547,31 @@ Manager 가 아래 「대조」 칸의 항목을 코드에서 직접 다시 읽�
   - 병합이 도구 폴더에 들여온 것(`git diff --numstat cc3106ceb^1 cc3106ceb -- tools/`): `opendart_audit.go` 77/28 · `report_w3cc.go` 74/13 · 골든 1/1 · 기존 시험 다섯 파일 31/20 · `w3ca6_test.go` 315/0 · `w3ca6_report_test.go` 229/0. `report.go` · `laneb.go` · `logicstop.go` · `account.go` · `state.go` 0줄. 도구 폴더 · change 폴더 밖 0파일.
   - 병합 트리를 검증한 뒤의 커밋은 문서만(`tools/` 0줄 — D10 94). push 전 커밋 목록 · `ls-remote` 대조 · force 계열 금지는 push 때 재서 보고에 올림.
   - 외부 리뷰(Codex) 없이 병합 — a233 종결 게이트 목록에 그대로 남음.
+
+## 44. W3c-A7 — 감사의견 당기 빈 칸 행 건너뛰기 · 당기 표지 띄어쓰기 변형(D10 99 · 100) + W3c-D 실측 병합 — Manager 독립 검증(2026-12-10)
+
+- **범위**: 로트 `feat/a233-w3c-a7-blank-row-and-current-mark` `ac016b8dd..951a85f29`(커밋 둘 — `67aa6e409` 구현 → `951a85f29` Manager 생존 보강). 생산 변경은 `opendart_audit.go` +47/−8 하나(`dartAuditIsCurrent` · `dartAuditCurrentVerdict` 의 의견 없음 갈래와 마지막 switch · 새 도우미 `dartAuditSquash` · `dartAuditBlankAuditor` · 새 상수 `dartAuditCurrentMarkSplit` · 주석), 새 시험 `w3ca7_test.go` +293. 기존 시험 · 골든 · `report*.go` · `assemble_laneb.go` · 사유 코드 값 0줄(`git diff --stat ac016b8dd..951a85f29 -- tools/` 2파일).
+  W3c-D 로트 `feat/a233-w3c-d-real-opinion-census` `8077e5c80..727eb8f84` 는 하네스 · 측정 문서뿐이고 `tools/` 0파일(안의 `zz_w3cd_test.go` 는 `//go:build ignore`).
+- **실제 자료 대조(Manager — `analysis/measurements/w3ca7-manager-verify.txt`)**: 응답을 읽은 2,900 회사를 도구에 직접 넣음. 편집 전 통과 2,028 · 비적정 103 · 확인 불가 769 → 로트 끝 통과 2,637 · 비적정 103 · 확인 불가 160(5.5%). **도구 대 시제품 어긋남 0/2,900**(편집 전 · 로트 끝 둘 다). 바뀐 것은 「확인 불가 → 통과」 609(빈 칸 594 · 당기 표지 15)뿐 — 「통과 → 다른 판정」 0 · 비적정 변화 0. 사전 측정(`w3ca7-premeasure.txt`)과 같은 수.
+- **재실행(Manager, `git archive` 사본 · 메모리 상한 6G)**: 로트 끝 `67aa6e409` 최상위 시험 614 통과 · 실패 0 · `go vet` rc 0 · `gofmt -l` 빈 출력. 기존 기대값 변경 0(구현자 보고 — 기존 시험 파일 diff 0 으로 확인).
+- **구현자 적대 리뷰 #1(당기 표지가 여러 기수에 붙은 회사)**: 실측 41 회사, 지적한 꼴(최신 기수 전부 빈 칸 + 옛 기수 적정 → 통과)은 0 회사. 세다가 기존 동작의 문제 1 회사(최신 기수 적정 · 가운데 기수 비적정 → 회사 전체 비적정)를 찾음. 사람 결정 D10 100: **별도 로트 W3c-A8**(가장 큰 기수 묶음만 당기 · 최신 기수 공란은 확인 불가)로 닫는다 — A7 은 지금 범위로 닫음.
+- **Manager 독립 변이**(`analysis/harness/w3ca7_mgr_mutation/manager_mutate.py` — 구현자 목록 22와 다른 축 14): 로트 끝 **CAUGHT 12 · 생존 2**.
+  | id | 결과 | 변이 | 처리 |
+  |---|---|---|---|
+  | 12개 | CAUGHT | — | — |
+  | m14 | **생존** → CAUGHT | 「(당)기」 가 끝에 있을 때만 당기 | 표지 뒤에 글이 붙은 표기의 못이 없었음 → `TestW3ca7SplitMarkBoundaries`(`951a85f29`) |
+  | m16 | **생존** → CAUGHT | 둘째 표지를 「(당)」 으로 넓힘 | 「(당)분기」 · 「(당)반기」 가 당기 아님을 고정한 줄이 없었음 → 같은 시험 |
+  새 시험 줄의 변이 대조(D10 100 「변이 코드에서 실패, 원본에서 통과」): 원본 PASS · m14 에서 뒤에 글 붙은 2줄 실패 · m16 에서 「(당)분기」 류 4줄 실패 · 둘째 표지를 뺀 변이에서 정상 「(당)기」 5줄 실패(줄 단위 출력은 측정 문서 [4]).
+  뒤에 글이 붙은 2줄은 A7 에서 **지금 규칙(D10 99 ② 「들어 있음」)대로 당기**로 고정했다(Manager 읽기 — D10 100 「Manager 가 읽은 것」 (가)). W3c-A8 이 「끝에 있을 때만」 으로 생산과 이 두 줄의 기대값을 함께 뒤집는다.
+- **not-applicable**: 다중 적대 리뷰 — 오프라인 종이 비교 도구의 판정이고 주문 · 원장 경로가 아니라 비례 원칙으로 구현자 자기 리뷰 1회(gstack — Codex 는 네트워크 금지로 건너뜀)와 Manager 독립 변이 · 실제 자료 전수 대조로 갈음. 외부 리뷰(Codex)는 a233 종결 전 1회로 그대로.
+- **병합(D10 100 승인 조건)**: A7 → `ce25f82b9`, W3c-D → `bd12e17db`(로트마다 병합 커밋을 나눔, 충돌 0).
+  - 병합 트리 `bd12e17db`: 최상위 시험 **615 통과 · 실패 0 · 건너뜀 0** · `go vet` rc 0 · `gofmt -l` 빈 출력 · 실제 자료 회사별 판정 파일이 로트 끝과 바이트 동일.
+  - Manager 변이 14개를 병합 트리에서 전판 재실행: **CAUGHT 14**, 대조군 앞뒤 GREEN · 원본 sha256 불변(`analysis/mutation/w3ca7-manager-mutations-merged-rerun.txt`).
+  - 병합이 도구 폴더에 들여온 것(`git diff --stat 589d03427..bd12e17db -- tools/`): `opendart_audit.go` 47/8 · `w3ca7_test.go` +293 둘뿐.
+  - 병합 트리를 검증한 뒤의 커밋은 문서만(`tools/` 0줄). push 전 커밋 목록 · `ls-remote` 대조 · force 계열 금지는 push 때 재서 보고에 올림.
+- **잔여**:
+  1. W3c-A8(D10 100) — 가장 큰 기수 묶음만 당기 · 「(당)기」 는 라벨 끝에서만 · 최신 기수 공란 → 확인 불가(사유 코드) · 기수를 못 읽는 라벨 → 확인 불가. 41곳 전수를 도구로 다시 셈.
+  2. 형식 오류 23 회사(한 사업연도에 사업보고서 둘 — 1곳만 확인) — 도구가 거절 = 못 읽음. 어느 보고서를 고를지 사람 결정 전.
+  3. 남는 확인 불가 160: 당기 표지 없음 114(「-」 뿐 55 · 「제N기」 뿐 19 등) · 의견 없음 46(감사인 칸에 값이 있는 행 43 회사 · 전부 빈 칸 3 회사).
+  4. 도구의 OpenDART TLS 결함(`GODEBUG=tlsrsakex=1` 없이는 전송 실패) — KR 켜기(5.2) 전 별도 처리.
+
