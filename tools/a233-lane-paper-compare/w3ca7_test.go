@@ -266,3 +266,28 @@ func TestW3ca7BlankWithNewMark(t *testing.T) {
 		t.Errorf("new mark all blank: %+v, want unconfirmed absent", v)
 	}
 }
+
+// TestW3ca7SplitMarkBoundaries 는 둘째 표지 「(당)기」 의 경계임 — D10 99 ② — Manager 변이 m14 · m16 생존 보강, 합성 표기(실제 자료에 없는 꼴).
+//   - 표지 뒤에 글이 더 붙어도 당기(첫 표지의 TestDartAuditCurrentMarkNotSuffix 와 같은 뜻 — 끝 일치로 좁히면 샘)
+//   - 「(당)」 뒤가 「기」 가 아니면 당기 아님(「(당)분기」 · 「(당)반기」 · 「(당)」 — 표지를 「(당)」 으로 줄이면 샘)
+func TestW3ca7SplitMarkBoundaries(t *testing.T) {
+	pass, nc := w3ca7Op("적정의견"), w3ca7Op("의견거절")
+	for _, cur := range []string{"제57(당)기\n(2025년)", "제57(당)기(주1)"} {
+		if !dartAuditIsCurrent(cur) {
+			t.Errorf("%q should be current", cur)
+		}
+		v := w3ca7Verdict(w3ca7Row(cur, pass, w3ca7Firm), w3ca7Row(cur, pass, w3ca7Firm),
+			w3ca7Row(w3ca7Prior, nc, w3ca7Firm), w3ca7Row(w3ca7Prior, nc, w3ca7Firm), w3ca7Row(w3ca7PP, nc, w3ca7Firm), w3ca7Row(w3ca7PP, nc, w3ca7Firm))
+		if v.Outcome != DartAuditPass {
+			t.Errorf("%q: %+v, want pass", cur, v)
+		}
+	}
+	for _, p := range []string{"제57(당)분기", "제57(당)반기", "제 57 (당) 분기", "제57(당)"} {
+		if dartAuditIsCurrent(p) {
+			t.Errorf("%q should not be current", p)
+		}
+		if v := w3ca7Verdict(w3ca7Row(p, nc, w3ca7Firm), w3ca7Row(p, pass, w3ca7Firm)); v.Outcome != DartAuditUnconfirmed || v.Unconfirmed != dartAuditCurrentAbsent {
+			t.Errorf("%q: %+v, want unconfirmed %s", p, v, dartAuditCurrentAbsent)
+		}
+	}
+}

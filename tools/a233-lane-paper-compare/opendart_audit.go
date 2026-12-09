@@ -100,7 +100,7 @@ func parseDartAudit(body []byte, corp string, year int) (DartAudit, error) {
 // 당기 감사의견 확인 불가 사유.
 const (
 	dartAuditRowsAbsent     = "audit_rows_absent"          // 응답에 행이 없음
-	dartAuditCurrentAbsent  = "audit_current_row_absent"   // 기간 이름에 「(당기)」가 든 행이 없음
+	dartAuditCurrentAbsent  = "audit_current_row_absent"   // 당기 표지(「(당기)」 · 「(당)기」 — dartAuditIsCurrent)가 든 행이 없음
 	dartAuditOpinionAbsent  = "audit_opinion_absent"       // 당기 행의 adt_opinion 키가 없거나 공백뿐 · 빈 값(반기 표본)
 	dartAuditOpinionUnknown = "audit_opinion_unrecognized" // 당기 의견에 비적정 낱말도 「적정」도 없음 · 또는 「적정」 이 같은 절 안에서 부정됨(D10 80)
 )

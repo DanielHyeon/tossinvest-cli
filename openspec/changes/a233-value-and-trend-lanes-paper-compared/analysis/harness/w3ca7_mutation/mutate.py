@@ -61,6 +61,9 @@ M = [
      "「(전)기」 를 표지에 더함 → 「제56(전)기」 · 전기 의견거절이 당기로"),
     ("M21", AU, [(ISC, "\treturn strings.Contains(s, \"당기\") || strings.Contains(s, dartAuditCurrentMarkSplit)\n")], "「당기」 낱말 포함으로 넓힘 → 「2025년도(제57기, 당기)」 · 「제57기 당기」"),
     ("M22", AU, [("\ts := dartAuditSquash(auditor)\n", "\ts := norm.NFKC.String(auditor)\n")], "감사인 공백 제거 뺌 → 「 - 」 · 공백뿐 감사인"),
+    # --- Manager 변이 생존 둘(m14 · m16) 보강 뒤 같은 치환 ---
+    ("M23", AU, [(ISC, "\treturn strings.Contains(s, dartAuditCurrentMark) || strings.HasSuffix(s, dartAuditCurrentMarkSplit)\n")], "「(당)기」 를 끝 일치로 좁힘(Manager m14) → 합성 「제57(당)기\\n(2025년)」 · 「제57(당)기(주1)」"),
+    ("M24", AU, [(SPLIT, 'const dartAuditCurrentMarkSplit = "(당)"')], "둘째 표지를 「(당)」 으로 줄임(Manager m16) → 합성 「제57(당)분기」 · 「제57(당)반기」 · 「제57(당)」"),
 ]
 
 ns["M"] = M

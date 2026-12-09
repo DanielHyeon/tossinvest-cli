@@ -1,10 +1,10 @@
 # W3c-A7 Branch Test Map(사람 결정 D10 99 — ① 빈 칸 건너뛰기 · ② 당기 표지 띄어쓰기 변형) — 분기 목록은 같은 폴더 w3ca7--<함수>.before/after.ast.json(tools/logic-map/extract_go_ast.go)에서 옮김
 # Function Logic Map: not-applicable — opendart_audit.go 는 change base 에 없는 새 도구 디렉터리(gate ⑤ 대상 아님 — W3c-A6 · A5c · A5b · A5 · A4 로트 처분과 같음). 편집 전 · 후 AST 만 남김.
-# before = ac016b8dd(opendart_audit.go sha256 e99f5f296c1d… — Manager 사전 측정의 AST 와 같은 sha) · after = 작업 트리(sha256 84ead8f3bac8… — 첫 측정 886b1488e538… 에서 자기 리뷰 수리로 주석만 바뀌고 한 줄 늘어 after 산출물 재생성). 새 함수 dartAuditSquash · dartAuditBlankAuditor 는 after 만.
+# before = ac016b8dd(opendart_audit.go sha256 e99f5f296c1d… — Manager 사전 측정의 AST 와 같은 sha) · after = 로트 끝(sha256 3ef0a39c7043… — 첫 측정 886b1488e538… → 자기 리뷰 수리 84ead8f3bac8…(주석만, 한 줄 늘어 재생성) → Manager 보강(사유 코드 상수 줄 끝 주석만, 줄 번호 그대로) 뒤 after 산출물 재생성). 새 함수 dartAuditSquash · dartAuditBlankAuditor 는 after 만.
 # CodeGraph: not-applicable — 이 워크트리(a233-lot6)에 .codegraph/ 색인이 없고 codegraph init 은 브리프 금지. 호출자는 rg 로 셈(시험 파일 제외):
 #   dartAuditIsCurrent ← dartAuditCurrentVerdict 한 곳 · dartAuditCurrentVerdict ← assemble_laneb.go:246 한 곳 · 새 도우미 dartAuditSquash ← dartAuditIsCurrent · dartAuditBlankAuditor,
 #   dartAuditBlankAuditor ← dartAuditCurrentVerdict(편집 뒤 rg 로 다시 셈).
-# 「잡은 변이」 는 analysis/mutation/w3ca7-mutations.txt(22 = CAUGHT 22).
+# 「잡은 변이」 는 analysis/mutation/w3ca7-mutations.txt(24 = CAUGHT 24 — Manager 생존 m14 · m16 을 M23 · M24 로 더함).
 
 ## dartAuditIsCurrent — before 0 분기 · return 1(111-113) → after 0 분기 · return 1(126-129)
 - 식이 바뀜: strings.Contains(NFKC(period), "(당기)") → s := dartAuditSquash(period); Contains(s, "(당기)") || Contains(s, "(당)기")
@@ -12,6 +12,8 @@
     기존 표본 시험 전부(TestDartAuditNonCleanFixtures · TestAssembleLaneB* 등) | M13 CAUGHT
   - 「(당)기」 쪽: 「제57(당)기」 · 「제57 (당)기」 · 「제 57 기 (당) 기」 · 「제 57 (당) 기」 · 「제 57(당)기」 → TestW3ca7CurrentMarkSpacing, TestW3ca7CurrentPairAtEnd, TestW3ca7BlankWithNewMark
     | M14 CAUGHT · 「당)기」 로 넓힘 M19 CAUGHT(합성 「제57기(분당)기」) · 「(전)기」 더함 M20 CAUGHT · 「당기」 낱말 포함 M21 CAUGHT
+  - 「(당)기」 경계(Manager m14 · m16 보강, 합성): 표지 뒤 글 「제57(당)기\n(2025년)」 · 「제57(당)기(주1)」 당기 · 「제57(당)분기」 · 「제57(당)반기」 · 「제 57 (당) 분기」 · 「제57(당)」 당기 아님
+    → TestW3ca7SplitMarkBoundaries | 끝 일치로 좁힘 M23 · 「(당)」 으로 줄임 M24
   - 공백 지움: 「(당   기)」 · 「(당  기)」 · 「(당 기)」 · 「제57 (당)기」 → TestW3ca7CurrentMarkSpacing | M15 · M16 · M17 CAUGHT · NFKC 뺌 M18 CAUGHT
   - 거짓(당기 아님): 전 · 전전 짝 18 · 「(당분기)」 · 「(당반기)」 · 「(제57기, 당기)」 · 「제57기」 · 「-」 · 연도 표기 · 「해당없음」 → audit_current_row_absent(TestW3ca7CurrentMarkSpacing)
 
