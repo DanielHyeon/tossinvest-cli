@@ -1,0 +1,24 @@
+# W3c-A5b 조건 3 갱신 — 경계 판정 · 용어 꼴 예외 호출 자리 전수, 측정 2026-12-09T01:35:57Z, HEAD 4283606ca + 작업 트리(opendart_audit.go sha256 4a36ce0e8b12466b)
+# A5 기록은 w3ca5-condition3.txt. A5b 는 경계 규칙(dartAuditClauseStop 정의 · 예외 한 글자 「」」)을 안 바꿈 — 새 호출 자리 하나(b2 절 끝)와 nl 을 읽는 자리 둘이 늘어야 함
+# 1) rg 전수(생산 .go, 시험 제외)
+$ rg -n "dartAuditClauseStop\(|unicode\.Pe|'」'|dartAuditDeniedBy\(|dartAuditTermDenied\(|dartAuditVerbNegated\(|nl\[" tools/a233-lane-paper-compare --glob "*.go" --glob "!*_test.go"
+tools/a233-lane-paper-compare/opendart_audit.go:211:func dartAuditClauseStop(r rune) bool {
+tools/a233-lane-paper-compare/opendart_audit.go:212:	return strings.ContainsRune(dartAuditSentenceStops, r) || unicode.Is(unicode.Pe, r) && r != '」'
+tools/a233-lane-paper-compare/opendart_audit.go:250:		if p >= len(w) && p+len(g) <= len(rs) && slices.Equal(rs[p-len(w):p], w) && slices.Equal(rs[p:p+len(g)], g) && !slices.Contains(nl[p:p+len(g)], true) {
+tools/a233-lane-paper-compare/opendart_audit.go:254:		ors, oat, onl = append(ors, rs[p]), append(oat, at[p]), append(onl, nl[p])
+tools/a233-lane-paper-compare/opendart_audit.go:289:		for end < len(rs) && !dartAuditClauseStop(rs[end]) && !nl[end] {
+tools/a233-lane-paper-compare/opendart_audit.go:358:	from, _ := dartAuditDeniedBy(rs, j, dartAuditCleanTermWindow, dartAuditTermParticles, []string{dartAuditTermDenial})
+tools/a233-lane-paper-compare/opendart_audit.go:366:func dartAuditTermDenied(rs []rune, nl []bool, j int) bool {
+tools/a233-lane-paper-compare/opendart_audit.go:367:	from, to := dartAuditDeniedBy(rs, j, dartAuditTermWindow, dartAuditQualifiedParticles, dartAuditQualifiedDenials)
+tools/a233-lane-paper-compare/opendart_audit.go:380:	return !slices.Contains(dartAuditVerbDenials, string(rs[from:to])) || !dartAuditVerbNegated(rs, nl, to)
+tools/a233-lane-paper-compare/opendart_audit.go:387:func dartAuditVerbNegated(rs []rune, nl []bool, to int) bool {
+tools/a233-lane-paper-compare/opendart_audit.go:388:	for k := to; k < len(rs) && !dartAuditClauseStop(rs[k]) && !nl[k]; {
+tools/a233-lane-paper-compare/opendart_audit.go:389:		if n := dartAuditEmphasisAt(rs[k:]); n > 0 && !slices.Contains(nl[k+1:k+n], true) {
+tools/a233-lane-paper-compare/opendart_audit.go:394:			if wr := []rune(w); k+len(wr) <= len(rs) && string(rs[k:k+len(wr)]) == w && !slices.Contains(nl[k+1:k+len(wr)], true) {
+tools/a233-lane-paper-compare/opendart_audit.go:405:func dartAuditDeniedBy(rs []rune, j, window int, particles, denials []string) (from, to int) {
+tools/a233-lane-paper-compare/opendart_audit.go:467:			return dartAuditTermDenied(rs, nl, j)
+tools/a233-lane-paper-compare/opendart_audit.go:473:		if dartAuditClauseStop(rs[k]) || nl[k+1] {
+# 읽는 법: dartAuditClauseStop 정의 1(:211 — 예외 「&& r != '」'」 한 글자, A4 · A5 그대로). 호출 자리 셋 — :289 뒤 창 끝 · :473 앞 창(A5 그대로) · :388 b2 절 끝(새, 같은 조건 「ClauseStop || nl」 — 자리 예외 조건 0).
+#   nl 을 읽는 자리: :250 · :254 묶음 걷기 · :289 뒤 창 · :473 앞 창(A5 그대로) + :388 · :389 · :394 b2(새 — 절 끝, 강조사항 건너뛰기와 부정어가 줄을 넘지 않음).
+#   dartAuditTermDenied 호출 자리 하나(:467, nl 을 넘김) · dartAuditVerbNegated 호출 자리 하나(:380 — 동사 꼴 예외일 때만, || 단락으로 명사 꼴은 안 부름).
+# 2) 용어 꼴 예외 자체(「한정」 뒤 19자, rs 에서 읽음 — 줄을 넘음)와 E3 꼬리(rs 에서 읽음)는 A5 그대로. b2 만 줄바꿈에서 끊음 — 줄을 넘는 이중 부정(「…않을 수가\n없었습니다」)은 b2 가 못 보고, E3 꼬리 꼴(않을수없 · 않으면안 · 아니할수없)과 정확히 맞을 때만 꼬리가 잡음(탐침 0828 · 0829 · 0830 — w3ca5b-fixture-verdicts.txt L4).

@@ -1,0 +1,155 @@
+{
+  "file": "tools/a233-lane-paper-compare/w3ca5b_test.go",
+  "source_sha256": "c65ac8150933edcefb282c0ced10115a02c7f1af2122633c91069d1641d0f028",
+  "package": "main",
+  "function": "TestW3ca5bLongClauseLinear",
+  "signature": "TestW3ca5bLongClauseLinear(params=1, results=0)",
+  "start": {
+    "line": 77,
+    "column": 1
+  },
+  "end": {
+    "line": 93,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "range",
+      "at": {
+        "line": 78,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 86,
+        "column": 3
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "if",
+      "at": {
+        "line": 89,
+        "column": 3
+      }
+    }
+  ],
+  "returns": null,
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 82,
+        "column": 4
+      },
+      "text": "strings.Repeat"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 83,
+        "column": 4
+      },
+      "text": "strings.Repeat"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 85,
+        "column": 12
+      },
+      "text": "time.Now"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 86,
+        "column": 17
+      },
+      "text": "dartAuditClassify"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 87,
+        "column": 4
+      },
+      "text": "t.Errorf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 87,
+        "column": 41
+      },
+      "text": "len"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 87,
+        "column": 45
+      }
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 89,
+        "column": 11
+      },
+      "text": "time.Since"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 90,
+        "column": 4
+      },
+      "text": "t.Fatalf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 90,
+        "column": 50
+      },
+      "text": "len"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 90,
+        "column": 54
+      }
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 85,
+        "column": 3
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 86,
+        "column": 6
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 89,
+        "column": 6
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

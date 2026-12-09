@@ -1,0 +1,43 @@
+# W3c-A · A2 · A3 · A4 · 생존 보강 변이 목록 --dry — W3c-A5 수리 뒤 작업 트리(HEAD ac221fc31 + W3c-A5 미커밋), 목록 고치기 전, 측정 2026-12-08T23:00:49Z
+# 명령: python3 -I openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/<목록>/mutate.py <저장소 루트> --dry
+== w3ca_mutation(고치기 전)
+NOT_APPLIED S02: 0 matches in opendart_audit.go: '\t\treturn dartAuditDeniedBy(rs, j, dartAuditQualifiedDenials)\n'
+NOT_APPLIED S03: 0 matches in opendart_audit.go: '\tfor _, p := range dartAuditTermParticles {\n'
+dry: 49 mutants, bad 2
+rc 1
+== w3ca2_mutation(고치기 전)
+dry: 3 mutants, bad 0
+rc 0
+== w3ca3_mutation(고치기 전)
+dry: 8 mutants, bad 0
+rc 0
+== w3ca4_mutation(고치기 전)
+NOT_APPLIED M08: 0 matches in opendart_audit.go: 'var dartAuditDoubleNegation = []string{"않을수없", "않으면안"}'
+NOT_APPLIED M09: 0 matches in opendart_audit.go: 'var dartAuditDoubleNegation = []string{"않을수없", "않으면안"}'
+NOT_APPLIED M12: 0 matches in opendart_audit.go: 'var dartAuditQualifiedDenials = []string{dartAuditTermDenial, "없음", "해'
+NOT_APPLIED M13: 0 matches in opendart_audit.go: 'var dartAuditQualifiedDenials = []string{dartAuditTermDenial, "없음", "해'
+NOT_APPLIED M14: 0 matches in opendart_audit.go: '\t\tif strings.HasPrefix(rest, t) {\n\t\t\treturn dartAuditDeniedBy(rs, j, d'
+NOT_APPLIED M15: 0 matches in opendart_audit.go: 'return dartAuditDeniedBy(rs, j, []string{dartAuditTermDenial})'
+dry: 18 mutants, bad 6
+rc 1
+== w3ca_survivors_mutation(고치기 전)
+NOT_APPLIED e19: 0 matches in opendart_audit.go: 'rest := string(rs[j:min(j+17, len(rs))])'
+dry: 8 mutants, bad 1
+rc 1
+
+# 목록 고친 뒤(같은 손짓, 앵커만 옮김: w3ca S02 → dartAuditTermDenied 호출 · S03 → 인자 particles · w3ca4 DBL · DEN · TERM · M15 앵커 · 생존 보강 e19 → dartAuditTermWindow-1)
+== w3ca_mutation
+dry: 49 mutants, bad 0
+rc 0
+== w3ca2_mutation
+dry: 3 mutants, bad 0
+rc 0
+== w3ca3_mutation
+dry: 8 mutants, bad 0
+rc 0
+== w3ca4_mutation
+dry: 18 mutants, bad 0
+rc 0
+== w3ca_survivors_mutation
+dry: 8 mutants, bad 0
+rc 0

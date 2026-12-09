@@ -1,0 +1,102 @@
+{
+  "file": "tools/a233-lane-paper-compare/w3ca5c_test.go",
+  "source_sha256": "e1a6af2c19b00546543e0a3a140ade017bdd04064a22917f96181073c19ea646",
+  "package": "main",
+  "function": "TestW3ca5cManagerSurvivors",
+  "signature": "TestW3ca5cManagerSurvivors(params=1, results=0)",
+  "start": {
+    "line": 119,
+    "column": 1
+  },
+  "end": {
+    "line": 132,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 124,
+        "column": 2
+      }
+    }
+  ],
+  "returns": null,
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 121,
+        "column": 2
+      },
+      "text": "w3ca4Fire"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 122,
+        "column": 2
+      },
+      "text": "w3ca4Fire"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 124,
+        "column": 16
+      },
+      "text": "dartAuditClassify"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 125,
+        "column": 3
+      },
+      "text": "t.Errorf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 128,
+        "column": 2
+      },
+      "text": "w3ca4Fire"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 129,
+        "column": 2
+      },
+      "text": "w3ca4Fire"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 131,
+        "column": 2
+      },
+      "text": "w3ca4Fire"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 123,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 124,
+        "column": 5
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

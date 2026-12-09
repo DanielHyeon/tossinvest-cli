@@ -1,0 +1,34 @@
+# W3c-A5b RED 기록 — 측정 2026-12-09T00:37:09Z, 생산 코드 = A5 커밋 4283606ca(opendart_audit.go 가 그 커밋과 같음 — git diff --quiet 확인), 시험 = 새 w3ca5b_test.go + w3ca5_test.go 의 한 줄(「한정의견 아님 아니할 수 없」 발동 → 미발동)
+# 명령: systemd-run --user --scope -q -p MemoryMax=6G -p MemorySwapMax=0 -p OOMPolicy=continue rtk proxy go test -count=1 -run 'TestW3ca5' -v ./tools/a233-lane-paper-compare/ → rc 1
+# 실패 넷 — 이중 부정 아홉 줄이 미발동(0783~0789 + 구현 줄 「않」 · Manager 의 「비용」 줄), 옛 예외 셋의 A4 복귀 셋(0790 · 0579 · 0661 이 A5 꼬리 검사로 발동), ×20000 입력이 확인 불가(발동이어야 함)
+# 통과로 남은 것: TestW3ca5bVerbDenialStillClears(미발동 유지 줄은 A5 에서도 미발동) · TestW3ca5bTailOnNewDenials(새 명사 꼴 꼬리 — A5 와 같은 판정을 고정)
+
+--- PASS: TestW3ca5ReferenceA11 (0.00s)
+--- PASS: TestW3ca5TermDenials (0.00s)
+--- PASS: TestW3ca5StillFires (0.00s)
+--- PASS: TestW3ca5DoubleNegationAniHal (0.00s)
+--- PASS: TestW3ca5CleanSideUnchanged (0.00s)
+--- PASS: TestW3ca5TermWindowFromLists (0.00s)
+    w3ca5_test.go:102: "한정의견 아님 아니할 수 없" → nonclean[한정], want fire=false
+--- FAIL: TestW3ca5ReviewGaps (0.00s)
+    w3ca5b_test.go:26: "적정의견. 한정의견을 표명하지 않을 수가 없었습니다" → pass[], want fire=true
+    w3ca5b_test.go:26: "한정의견을 내지 않을 수가 없었습니다" → unconfirmed[], want fire=true
+    w3ca5b_test.go:26: "한정의견을 표명하지 않을 수는 없었습니다" → unconfirmed[], want fire=true
+    w3ca5b_test.go:26: "한정의견을 표명하지 않으면 아니 됩니다" → unconfirmed[], want fire=true
+    w3ca5b_test.go:26: "한정의견을 표명하지 않은 것은 아닙니다" → unconfirmed[], want fire=true
+    w3ca5b_test.go:26: "한정의견을 표명하지 않았다고 볼 수 없습니다" → unconfirmed[], want fire=true
+    w3ca5b_test.go:26: "한정의견을 내지 않고는 감사보고서를 발행할 수 없었습니다" → unconfirmed[], want fire=true
+    w3ca5b_test.go:26: "한정의견을 표명하지 않기로 결정하지 않았습니다" → unconfirmed[], want fire=true
+    w3ca5b_test.go:26: "한정의견을 표명하지 않았으며 특기사항 없음" → unconfirmed[], want fire=true
+--- FAIL: TestW3ca5bDoubleNegationFires (0.00s)
+--- PASS: TestW3ca5bVerbDenialStillClears (0.00s)
+    w3ca5b_test.go:62: "적정의견. 한정의견 없음\n않으면 안 되는" → nonclean, want pass
+    w3ca5b_test.go:62: "한정(限定)의견 아님 아니할 수 없" → nonclean, want unconfirmed
+    w3ca5b_test.go:62: "한정의견 아님 아니할 수 없" → nonclean, want unconfirmed
+--- FAIL: TestW3ca5bOldDenialsAsA4 (0.00s)
+--- PASS: TestW3ca5bTailOnNewDenials (0.00s)
+    w3ca5b_test.go:86: 240000 runes → unconfirmed, want nonclean
+--- FAIL: TestW3ca5bLongClauseLinear (0.13s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.133s
+FAIL

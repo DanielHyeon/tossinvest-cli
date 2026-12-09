@@ -1,0 +1,30 @@
+# W3c-A5b GREEN 기록 — 측정 2026-12-09T01:35:13Z, 트리 = 4283606ca + W3c-A5b 작업 트리(opendart_audit.go sha256 4a36ce0e8b12466b · w3ca5b_test.go c65ac8150933edce · w3ca5_test.go 7685ed35c391e7b9), go1.26.5
+# 명령: systemd-run --user --scope -q -p MemoryMax=6G -p MemorySwapMax=0 -p OOMPolicy=continue rtk proxy go test -count=1 -v ./tools/a233-lane-paper-compare/  → rc 0(GOFLAGS=-trimpath 없음)
+# 최상위 PASS 568 · FAIL 0 (A5 기록 563 + 새 시험 5(w3ca5b_test.go). 기존 기대 변경은 measurements/w3ca5b-expectation-changes.txt — TestW3ca5ReviewGaps 의 「아님」 줄 하나)
+# go vet ./tools/a233-lane-paper-compare/ rc 0 · gofmt -l 출력 없음
+# 성능: TestDartAuditS6LongParagraphLinear 0.06s · TestW3ca4LongClauseLinear 0.04s · TestW3ca5bLongClauseLinear 0.10s(「한정의견을 표명하지 않」×20000 · 명사 꼴 ×20000 + 끝 동사 꼴, 각 5초 상한)
+# 성질 시험 로그: population 5885 · (a) 34 · (b) 270 · (a) 밖 묶음 둘 2(시험 줄이 늘어 모집단이 커짐)
+# RED 는 analysis/tdd/w3ca5b-red.txt(생산 = 4283606ca 에서 새 시험 넷 FAIL). 변이 보강 줄(N08) 을 더한 뒤 다시 잰 판이 이 기록임.
+
+--- PASS: TestDartAuditS6LongParagraphLinear (0.06s)
+    w3ca3_test.go:214: population 5885 · (a) 34 · (b) 270 · (a) 밖 묶음 둘 2
+--- PASS: TestW3ca4D1088NineLines (0.00s)
+--- PASS: TestW3ca4ReferenceA1toA10 (0.00s)
+--- PASS: TestW3ca4D1089TermForms (0.00s)
+--- PASS: TestW3ca4DoubleNegationForms (0.00s)
+--- PASS: TestW3ca4EmphasisPreDelete (0.00s)
+--- PASS: TestW3ca4AfterWindowToClauseEnd (0.00s)
+--- PASS: TestW3ca4LongClauseLinear (0.04s)
+--- PASS: TestW3ca5ReferenceA11 (0.00s)
+--- PASS: TestW3ca5TermDenials (0.00s)
+--- PASS: TestW3ca5StillFires (0.00s)
+--- PASS: TestW3ca5DoubleNegationAniHal (0.00s)
+--- PASS: TestW3ca5CleanSideUnchanged (0.00s)
+--- PASS: TestW3ca5TermWindowFromLists (0.00s)
+--- PASS: TestW3ca5ReviewGaps (0.00s)
+--- PASS: TestW3ca5bDoubleNegationFires (0.00s)
+--- PASS: TestW3ca5bVerbDenialStillClears (0.00s)
+--- PASS: TestW3ca5bOldDenialsAsA4 (0.00s)
+--- PASS: TestW3ca5bTailOnNewDenials (0.00s)
+--- PASS: TestW3ca5bLongClauseLinear (0.10s)
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	28.785s

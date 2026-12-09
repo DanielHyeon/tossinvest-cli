@@ -22,10 +22,10 @@ ns["STALE_PREFIX"] = "a233-w3ca4-mut-"
 
 AU = "opendart_audit.go"
 EMPH = 'var dartAuditEmphasisNegation = []string{"강조사항없", "강조사항아님", "강조사항아니"}'
-DBL = 'var dartAuditDoubleNegation = []string{"않을수없", "않으면안"}'
-DEN = 'var dartAuditQualifiedDenials = []string{dartAuditTermDenial, "없음", "해당없음"}'
+DBL = 'var dartAuditDoubleNegation = []string{"않을수없", "않으면안", "아니할수없"}'  # W3c-A5 가 「아니할수없」 을 더해 앵커를 옮김(M08 · M09 손짓 그대로)
+DEN = 'var dartAuditQualifiedDenials = []string{dartAuditTermDenial, "없음", "해당없음", "없습니다", "해당사항없음", "표명하지않", "내지않"}'  # W3c-A5 가 넷을 더해 앵커를 옮김(M12 · M13 손짓 그대로)
 SCOPE = "\t\tif strings.HasPrefix(rest, s) {\n\t\t\treturn false\n"
-TERM = "\t\tif strings.HasPrefix(rest, t) {\n\t\t\treturn dartAuditDeniedBy(rs, j, dartAuditQualifiedDenials)\n"
+TERM = "\t\tif strings.HasPrefix(rest, t) {\n\t\t\treturn dartAuditTermDenied(rs, nl, j)\n"  # W3c-A5 가 예외 함수를 dartAuditTermDenied 로 바꿔 앵커를 옮김(A5b 가 인자 nl 을 더함)
 LOOP = "for end < len(rs) && !dartAuditClauseStop(rs[end]) && !nl[end] {"
 NEGS = "a.neg, a.dbl = dartAuditLastAny(out.String(), dartAuditNegationAfter), dartAuditLastAny(out.String(), dartAuditDoubleNegation)"
 FRONT = "return dartAuditAny(string(rs[lo:j]), dartAuditNegationBefore) || after.negated(rs, nl, i, j)"
@@ -47,7 +47,7 @@ M = [
     ("M12", AU, [(DEN, DEN.replace(', "없음"', ""))], "용어 꼴 예외 「없음」 뺌"),
     ("M13", AU, [(DEN, DEN.replace(', "해당없음"', ""))], "용어 꼴 예외 「해당없음」 뺌"),
     ("M14", AU, [(TERM, TERM.replace("if strings.HasPrefix", "if false && strings.HasPrefix"))], "용어 꼴 갈래 통째 삭제(한 경로)"),
-    ("M15", AU, [("return dartAuditDeniedBy(rs, j, []string{dartAuditTermDenial})", "return dartAuditDeniedBy(rs, j, dartAuditQualifiedDenials)")],
+    ("M15", AU, [("dartAuditTermParticles, []string{dartAuditTermDenial})", "dartAuditTermParticles, dartAuditQualifiedDenials)")],  # W3c-A5 가 dartAuditDeniedBy 인자를 늘려 앵커를 옮김
      "용어 꼴 예외를 적정 쪽에도 씀(적정의견 없음 → 확인 불가)"),
     ("M16", AU, [("if n := dartAuditEmphasisAt(rs[k:end]); n > 0 {", "if n := min(dartAuditEmphasisAt(rs[k:end]), 4); n > 0 {")],
      "선삭제가 「강조사항」 넉 자만 지움(부정 어간은 남음)"),

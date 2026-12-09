@@ -1,0 +1,32 @@
+# W3c-A5 GREEN 기록 — 측정 2026-12-08T23:27:58Z, 트리 = ac221fc31 + W3c-A5 작업 트리(opendart_audit.go sha256 50a1e23dc4c78335), go1.26.5
+# 명령: systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -p OOMPolicy=continue rtk proxy go test -count=1 -v ./tools/a233-lane-paper-compare/  → rc 0
+# 최상위 PASS 562 · FAIL 0 (기준 556 은 review §40 병합 트리 기록값 — 이번에 ac221fc31 을 다시 재지 않음. 새 시험 6 더함, TestW3casQualifiedTermDenial17 은 이름을 바꿔 다시 씀; 기존 기대 변경은 measurements/w3ca5-expectation-changes.txt)
+# go vet ./tools/a233-lane-paper-compare/ rc 0 · gofmt -l 출력 없음
+# 성능: --- PASS: TestDartAuditS6LongParagraphLinear (0.07s)(S6 140k 자) · --- PASS: TestW3ca4LongClauseLinear (0.04s)(「한정가」×20000, 5초 상한)
+# 성질 시험 로그: w3ca3_test.go:214: population 5849 · (a) 32 · (b) 240 · (a) 밖 묶음 둘 2
+
+--- PASS: TestDartAuditD1076Windows (0.00s)
+--- PASS: TestDartAuditS6QualifiedTermForms (0.00s)
+--- PASS: TestW3ca3GlossDroppedEqualsPlain (0.00s)
+--- PASS: TestW3ca4D1088NineLines (0.00s)
+--- PASS: TestW3ca4ReferenceA1toA10 (0.00s)
+--- PASS: TestW3ca4D1089TermForms (0.00s)
+--- PASS: TestW3ca4DoubleNegationForms (0.00s)
+--- PASS: TestW3ca4EmphasisPreDelete (0.00s)
+--- PASS: TestW3ca4AfterWindowToClauseEnd (0.00s)
+--- PASS: TestW3ca4LongClauseLinear (0.04s)
+--- PASS: TestW3ca5ReferenceA11 (0.00s)
+--- PASS: TestW3ca5TermDenials (0.00s)
+--- PASS: TestW3ca5StillFires (0.00s)
+--- PASS: TestW3ca5DoubleNegationAniHal (0.00s)
+--- PASS: TestW3ca5CleanSideUnchanged (0.00s)
+--- PASS: TestW3ca5TermWindowFromLists (0.00s)
+--- PASS: TestW3casQualifiedTermDenialWindow (0.00s)
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	28.521s
+
+# 자기 리뷰 뒤 재측정 — 2026-12-09T00:12:53Z, opendart_audit.go sha256 a0c13322f2917c7c(주석 셋만 고침) · w3ca5_test.go 에 TestW3ca5ReviewGaps 더함
+# 명령: systemd-run --user --scope -q -p MemoryMax=6G -p MemorySwapMax=0 -p OOMPolicy=continue rtk proxy go test -count=1 -v ./tools/a233-lane-paper-compare/ → rc 0 · 최상위 PASS 563 · FAIL 0
+# go vet rc 0 · gofmt -l 출력 없음 · 성능: TestDartAuditS6LongParagraphLinear 0.14s · TestW3ca4LongClauseLinear 0.08s(병행 변이 판 없음)
+# 성질 시험 로그: population 5860 · (a) 33 · (b) 249 · (a) 밖 묶음 둘 2(시험 줄이 늘어 모집단이 커짐)
+# 참고: 같은 명령에 GOFLAGS=-trimpath 를 붙이면 소스를 읽는 시험 8 개가 경로를 못 찾아 FAIL(코드 탓 아님 — 그 판은 기록으로 안 씀)
+--- PASS: TestW3ca5ReviewGaps (0.00s)

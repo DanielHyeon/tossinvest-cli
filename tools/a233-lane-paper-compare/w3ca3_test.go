@@ -39,7 +39,7 @@ func TestW3ca3GlossDroppedEqualsPlain(t *testing.T) {
 		{"적정의견. 한정(限定)의견 없음", "적정의견. 한정의견 없음", w3ca3Verdict{DartAuditPass, "", ""}},                                       // P00 — 판정 용어 꼴 예외 「없음」(W3c-A4, D10 89; A3 는 비적정)
 		{"적정의견.한정(限定) 의견 없음", "적정의견.한정 의견 없음", w3ca3Verdict{DartAuditPass, "", ""}},                                       // P02 — 같음
 		{"한정(限定)감사의견 없음", "한정감사의견 없음", w3ca3Verdict{DartAuditUnconfirmed, "", dartAuditOpinionUnknown}},                   // P03 — 같음(「적정」 이 없어 확인 불가)
-		{"적정의견. 한정(限定)의견을 내지 않음", "적정의견. 한정의견을 내지 않음", w3ca3Verdict{DartAuditNonClean, "한정", ""}},                         // W3c-A4 — 예외 밖 부정은 용어 꼴을 못 지움
+		{"적정의견. 한정(限定)의견을 내지 않음", "적정의견. 한정의견을 내지 않음", w3ca3Verdict{DartAuditPass, "", ""}},                               // W3c-A5 — 용어 꼴 예외 「내지않」 + 조사 「을」(D10 90; A4 는 비적정)
 		{"적정(연결), 한정(限定) - 해당 없음", "적정(연결), 한정 - 해당 없음", w3ca3Verdict{DartAuditPass, "", ""}},                             // P05 — 묶음 없는 꼴의 기존 누수(D10 80 쉼표 · 하이픈 비경계)와 같아짐
 		{"한정(限定)되는 것으로 해석되지 않습니다", "한정되는 것으로 해석되지 않습니다", w3ca3Verdict{DartAuditUnconfirmed, "", dartAuditOpinionUnknown}}, // P07 ↔ P08 — 묶음이 12자 창을 먹지 않음
 		{"한정(限定)의견이 아님", "한정의견이 아님", w3ca3Verdict{DartAuditUnconfirmed, "", dartAuditOpinionUnknown}},                     // P04 — 용어 바로 뒤 「아님」

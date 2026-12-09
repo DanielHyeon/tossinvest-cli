@@ -1,0 +1,110 @@
+{
+  "file": "tools/a233-lane-paper-compare/opendart_audit_s5_test.go",
+  "source_sha256": "daf988927100e2581eb2aae57dc03d1a3503e958a848e667762596ed7e0b6c27",
+  "package": "main",
+  "function": "TestDartAuditD1076Windows",
+  "signature": "TestDartAuditD1076Windows(params=1, results=0)",
+  "start": {
+    "line": 60,
+    "column": 1
+  },
+  "end": {
+    "line": 91,
+    "column": 2
+  },
+  "branches": null,
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 61,
+        "column": 28
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 61,
+        "column": 35
+      },
+      "text": "strings.Repeat"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 62,
+        "column": 2
+      },
+      "text": "auditS5Run"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 63,
+        "column": 73
+      },
+      "text": "g"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 64,
+        "column": 140
+      },
+      "text": "g"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 65,
+        "column": 79
+      },
+      "text": "g"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 66,
+        "column": 96
+      },
+      "text": "g"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 67,
+        "column": 79
+      },
+      "text": "g"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 68,
+        "column": 97
+      },
+      "text": "g"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 68,
+        "column": 154
+      },
+      "text": "g"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 61,
+        "column": 2
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

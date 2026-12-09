@@ -1,0 +1,40 @@
+== w3ca4_mutation 2026-12-08T23:43:41Z
+SOURCE sha256 c7e70d311535aa5db0bb8a2f87b077829c310e6cf6ddbcea35c186bdc6e545c1
+CONTROL (무변이) SURVIVED []
+M01 CAUGHT | R1 되돌림: 「」」 도 절 경계 | opendart_audit.go | 잡은 시험: TestDartAuditS6ClauseStops, TestW3ca2GlossExactContent, TestW3ca4AfterWindowToClauseEnd, TestW3ca4D1088NineLines, TestW3caD1085S6Four
+M02 CAUGHT | R3 삭제: 선삭제 없음 | opendart_audit.go | 잡은 시험: TestW3ca2LeakForms, TestW3ca4DoubleNegationForms, TestW3ca4EmphasisPreDelete, TestW3caD1085S6Four
+M03 CAUGHT | R3 어간 「강조사항없」 뺌 | opendart_audit.go | 잡은 시험: TestW3ca2LeakForms, TestW3ca4DoubleNegationForms, TestW3ca4EmphasisPreDelete, TestW3caD1085S6Four
+M04 CAUGHT | R3 어간 「강조사항아님」 뺌 | opendart_audit.go | 잡은 시험: TestW3ca4EmphasisPreDelete
+M05 CAUGHT | R3 어간 「강조사항아니」 뺌 | opendart_audit.go | 잡은 시험: TestW3ca4EmphasisPreDelete
+M06 CAUGHT | R3 을 이중 부정 검사 뒤로: 이중 부정을 선삭제 전 글자열에서 셈 | opendart_audit.go | 잡은 시험: TestW3ca4DoubleNegationForms
+M07 CAUGHT | R4 되돌림: 뒤 창 「한」 부터 12자 | opendart_audit.go | 잡은 시험: TestDartAuditD1076Windows, TestDartAuditD1076Windows/합성_D10_76_뒤_12~13자째_아니_→_제외(W3c-A4_규칙_4), TestDartAuditD1076Windows/합성_D10_76_뒤_13자째_않_→_제외(W3c-A4_규칙_4_—_뒤_창은_절_끝까지,_12자_상한_없음), TestW3ca4AfterWindowToClauseEnd, TestW3ca4DoubleNegationForms, TestW3ca4LongClauseLinear
+M08 CAUGHT | R5 「않을수없」 뺌 | opendart_audit.go | 잡은 시험: TestDartAuditD1076LeakForms, TestDartAuditD1076LeakForms/D10_76_한정의견을_표명하지_않을_수_없었습니다, TestDartAuditD1080Human1SyntheticFourNonClean, TestDartAuditS6FormatChars, TestDartAuditV9C12QualifiedAuditOpinionDoubleNegationNonClean, TestW3ca4D1088NineLines, TestW3ca4DoubleNegationForms, TestW3ca4ReferenceA1toA10, TestW3ca4ReferenceA1toA10/A1, TestW3ca5StillFires, TestW3caAuditLS1Assembly
+M09 CAUGHT | R5 「않으면안」 뺌 | opendart_audit.go | 잡은 시험: TestW3ca4DoubleNegationForms, TestW3ca5StillFires
+M10 CAUGHT | 뒤 창 「아님」 뺌 | opendart_audit.go | 잡은 시험: TestDartAuditS6QualifiedTermForms, TestW3ca4AfterWindowToClauseEnd
+M11 CAUGHT | 앞 표지 규칙 되살림 | opendart_audit.go | 잡은 시험: TestW3ca2D1086HumanLines, TestW3ca4D1088NineLines, TestW3ca4ReferenceA1toA10, TestW3ca4ReferenceA1toA10/A9, TestW3caD1085S6Four
+M12 CAUGHT | 용어 꼴 예외 「없음」 뺌 | opendart_audit.go | 잡은 시험: TestDartAuditD1076Windows, TestDartAuditD1076Windows/합성_D10_76_한정\n의견(줄바꿈)_+_바로_뒤_없음_→_제외(W3c-A4_용어_꼴_예외), TestDartAuditD1076Windows/합성_D10_76_한정_의견(띄어_씀)_+_바로_뒤_없음_→_제외(W3c-A4_용어_꼴_예외), TestDartAuditS6QualifiedTermForms, TestW3ca3GlossDroppedEqualsPlain, TestW3ca4D1089TermForms
+M13 CAUGHT | 용어 꼴 예외 「해당없음」 뺌 | opendart_audit.go | 잡은 시험: TestW3ca4D1089TermForms
+M14 CAUGHT | 용어 꼴 갈래 통째 삭제(한 경로) | opendart_audit.go | 잡은 시험: TestDartAuditD1076Windows, TestDartAuditD1076Windows/합성_D10_76_면제_+_한정\n의견_→_비적정(예외는_줄을_넘음), TestDartAuditD1076Windows/합성_D10_76_면제_+_한정의견_→_비적정, TestDartAuditD1076Windows/합성_D10_76_한정\n의견(줄바꿈)_+_바로_뒤_없음_→_제외(W3c-A4_용어_꼴_예외), TestDartAuditD1076Windows/합성_W3c-A4_한정\n의견(줄바꿈)_+_바로_뒤_내지_않_→_제외(W3c-A5_—_예외는_줄을_넘음,_A4_는_비적정), TestDartAuditS6QualifiedTermForms, TestW3ca5StillFires, TestW3ca5TermDenials, TestW3ca5TermWindowFromLists, TestW3caD1085S6Four, TestW3casQualifiedTermDenialWindow
+M15 CAUGHT | 용어 꼴 예외를 적정 쪽에도 씀(적정의견 없음 → 확인 불가) | opendart_audit.go | 잡은 시험: TestDartAuditS6CleanDenialWindow, TestW3ca4D1089TermForms, TestW3ca5CleanSideUnchanged
+M16 CAUGHT | 선삭제가 「강조사항」 넉 자만 지움(부정 어간은 남음) | opendart_audit.go | 잡은 시험: TestW3ca2LeakForms, TestW3ca4EmphasisPreDelete, TestW3caD1085S6Four
+M17 CAUGHT | 앞 창이 일반 부정어(아니 · 아님 · 없 · 않)도 읽음 | opendart_audit.go | 잡은 시험: TestDartAuditD1076Windows, TestDartAuditD1076Windows/합성_D10_76_앞_창_아니_→_비적정, TestDartAuditD1076Windows/합성_D10_76_앞_창_않_→_비적정, TestDartAuditD1076Windows/합성_D10_76_앞_창_없_→_비적정, TestDartAuditQualifiedNegationBoundaries, TestDartAuditQualifiedNegationBoundaries/합성_앞_10자째_않_→_비적정(D10_76_뒤집힘_—_앞_창은_면제만), TestDartAuditQualifiedNegationBoundaries/합성_앞_11자째_않_→_비적정, TestW3casQualifiedNegationOwnWindow
+M18 CAUGHT | 앞 창 「면제」 삭제 | opendart_audit.go | 잡은 시험: TestDartAuditD1076WindowStops, TestDartAuditD1076Windows, TestDartAuditD1076Windows/합성_D10_76_앞_11~12자째_면제_→_제외, TestDartAuditQualifiedNegationBoundaries, TestDartAuditQualifiedNegationBoundaries/합성_면제_제외, TestDartAuditQualifiedNegationBoundaries/합성_앞_10~11자째_면제_→_제외(D10_76_뒤집힘_—_창_12), TestDartAuditQualifiedNegationBoundaries/합성_앞_9~10자째_면제_→_제외, TestDartAuditS6ClauseStops, TestDartAuditS6ScopePattern, TestW3ca4AfterWindowToClauseEnd
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 c7e70d311535aa5db0bb8a2f87b077829c310e6cf6ddbcea35c186bdc6e545c1 unchanged
+합계 CAUGHT 18
+rc=0
+== w3ca_survivors_mutation 2026-12-08T23:57:36Z
+SOURCE sha256 c7e70d311535aa5db0bb8a2f87b077829c310e6cf6ddbcea35c186bdc6e545c1
+CONTROL (무변이) SURVIVED []
+a7 CAUGHT | 뒤 창이 앞 창의 같은 종목 발행결정을 덮음 | opendart.go | 잡은 시험: TestW3casCBListSameSymbolTwoWindows
+a8 CAUGHT | 「총계 바뀜」 아닌 schema 실패에도 쪽 캐시 지움 | opendart.go | 잡은 시험: TestW3casCBListOtherSchemaKeepsCache
+c3 CAUGHT | 실패 창 말고 다른 창의 쪽 캐시까지 지움 | disclosure_cache.go | 잡은 시험: TestW3casCBListTotalsMovedLaterWindow
+c5 CAUGHT | 실패 창이 아니라 처음 읽은 창의 캐시를 지움 | disclosure_cache.go | 잡은 시험: TestW3casCBListTotalsMovedLaterWindow
+c6 CAUGHT | 감사의견을 날짜 없는 고정 이름으로 캐시 | disclosure_cache.go | 잡은 시험: TestW3casAuditStageDayNamed
+e7 CAUGHT | 같은 절 앞 「한정」 몫의 부정어가 뒤 「한정」 도 지움 | opendart_audit.go | 잡은 시험: TestW3casQualifiedNegationOwnWindow
+e19 CAUGHT | 용어 바로 뒤 창 한 글자 짧음(W3c-A5 부터 유도한 19 → 18 — 앵커를 옮김, 손짓 그대로) | opendart_audit.go | 잡은 시험: TestW3ca5TermWindowFromLists, TestW3casQualifiedTermDenialWindow
+e8 SURVIVED | 이중 부정을 기준 「한정」 앞 것까지 셈(동등 변이 판단 — 결과 그대로 적음) | opendart_audit.go | 잡은 시험: -
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 c7e70d311535aa5db0bb8a2f87b077829c310e6cf6ddbcea35c186bdc6e545c1 unchanged
+합계 CAUGHT 7 · SURVIVED 1
+rc=0

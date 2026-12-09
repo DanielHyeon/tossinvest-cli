@@ -1,0 +1,54 @@
+{
+  "file": "tools/a233-lane-paper-compare/w3ca5b_test.go",
+  "source_sha256": "c65ac8150933edcefb282c0ced10115a02c7f1af2122633c91069d1641d0f028",
+  "package": "main",
+  "function": "TestW3ca5bTailOnNewDenials",
+  "signature": "TestW3ca5bTailOnNewDenials(params=1, results=0)",
+  "start": {
+    "line": 69,
+    "column": 1
+  },
+  "end": {
+    "line": 74,
+    "column": 2
+  },
+  "branches": null,
+  "returns": null,
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 70,
+        "column": 2
+      },
+      "text": "w3ca4Fire"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 71,
+        "column": 2
+      },
+      "text": "w3ca4Fire"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 72,
+        "column": 2
+      },
+      "text": "w3ca4Fire"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 73,
+        "column": 2
+      },
+      "text": "w3ca4Fire"
+    }
+  ],
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}

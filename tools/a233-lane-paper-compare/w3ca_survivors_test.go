@@ -171,15 +171,16 @@ func TestW3casQualifiedNegationOwnWindow(t *testing.T) {
 	w3ca4Fire(t, "감사범위는 한정이 아니고 의견도 한정", true) // 부정어 「아니」 · 둘째 「한정」 이 절 끝
 }
 
-// TestW3casQualifiedTermDenial17 은 용어 꼴 예외(D10 89)를 찾는 용어 바로 뒤 창 17자 경계를 고정함(변이 e19):
-// 건너뛸 꼴을 다 더한 가장 긴 꼴 「감사의견(연결)(별도)」 12자 + 조사 1 + 「해당없음」 4 = 17자가 창 안이어야 예외가 걸려 미발동(「적정」 없음 → 확인 불가).
-// 창이 한 글자 짧으면 「해당없」 까지만 보여 발동으로 바뀜. 대조: 한 글자 더 긴 꼴(18자 — 꼴 16자 + 「없음」)은 창 밖이라 예외가 안 걸려 발동(지금 창 길이의 끝).
-func TestW3casQualifiedTermDenial17(t *testing.T) {
-	for _, op := range []string{"한정감사의견(연결)(별도)이 해당없음", "한정감사의견(연결)(별도)이 해당없음. 기타"} {
+// TestW3casQualifiedTermDenialWindow 는 용어 꼴 예외(D10 89 · 90)를 찾는 용어 바로 뒤 창의 경계를 고정함(변이 e19):
+// 건너뛸 꼴을 다 더한 가장 긴 꼴 「감사의견(연결)(별도)」 12자 + 조사 1 + 가장 긴 예외 「해당사항없음」 6 = 19자(dartAuditTermWindow — W3c-A5 가 목록에서 유도, A4 는 손으로 센 17)가
+// 창 안이어야 예외가 걸려 미발동(「적정」 없음 → 확인 불가). 창이 한 글자 짧으면 「해당사항없」 까지만 보여 발동으로 바뀜.
+// 대조: 한 글자 더 긴 꼴(20자 — 꼴 16자 + 「해당없음」)은 창 밖이라 예외가 안 걸려 발동(지금 창 길이의 끝 — 창 길이는 사람 결정이 아님).
+func TestW3casQualifiedTermDenialWindow(t *testing.T) {
+	for _, op := range []string{"한정감사의견(연결)(별도)이 해당사항없음", "한정감사의견(연결)(별도)이 해당사항없음. 기타"} {
 		o, _, r := dartAuditClassify(&op)
 		if o != DartAuditUnconfirmed || r != dartAuditOpinionUnknown {
-			t.Errorf("%q → %s %s, want unconfirmed (term denial inside the 17-rune window)", op, o, r)
+			t.Errorf("%q → %s %s, want unconfirmed (term denial inside the window)", op, o, r)
 		}
 	}
-	w3ca4Fire(t, "한정감사의견(연결)(별도)(연결)없음", true)
+	w3ca4Fire(t, "한정감사의견(연결)(별도)(연결)해당없음", true)
 }
