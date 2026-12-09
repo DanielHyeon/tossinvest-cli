@@ -1,0 +1,44 @@
+# W3c-A7 Branch Test Map(사람 결정 D10 99 — ① 빈 칸 건너뛰기 · ② 당기 표지 띄어쓰기 변형) — 분기 목록은 같은 폴더 w3ca7--<함수>.before/after.ast.json(tools/logic-map/extract_go_ast.go)에서 옮김
+# Function Logic Map: not-applicable — opendart_audit.go 는 change base 에 없는 새 도구 디렉터리(gate ⑤ 대상 아님 — W3c-A6 · A5c · A5b · A5 · A4 로트 처분과 같음). 편집 전 · 후 AST 만 남김.
+# before = ac016b8dd(opendart_audit.go sha256 e99f5f296c1d… — Manager 사전 측정의 AST 와 같은 sha) · after = 작업 트리(sha256 84ead8f3bac8… — 첫 측정 886b1488e538… 에서 자기 리뷰 수리로 주석만 바뀌고 한 줄 늘어 after 산출물 재생성). 새 함수 dartAuditSquash · dartAuditBlankAuditor 는 after 만.
+# CodeGraph: not-applicable — 이 워크트리(a233-lot6)에 .codegraph/ 색인이 없고 codegraph init 은 브리프 금지. 호출자는 rg 로 셈(시험 파일 제외):
+#   dartAuditIsCurrent ← dartAuditCurrentVerdict 한 곳 · dartAuditCurrentVerdict ← assemble_laneb.go:246 한 곳 · 새 도우미 dartAuditSquash ← dartAuditIsCurrent · dartAuditBlankAuditor,
+#   dartAuditBlankAuditor ← dartAuditCurrentVerdict(편집 뒤 rg 로 다시 셈).
+# 「잡은 변이」 는 analysis/mutation/w3ca7-mutations.txt(22 = CAUGHT 22).
+
+## dartAuditIsCurrent — before 0 분기 · return 1(111-113) → after 0 분기 · return 1(126-129)
+- 식이 바뀜: strings.Contains(NFKC(period), "(당기)") → s := dartAuditSquash(period); Contains(s, "(당기)") || Contains(s, "(당)기")
+  - 「(당기)」 쪽: 지금 잡히는 표기(「제57기 \n(당기)」 · 「제51기(당기)」 · 전각 「（당기）」 · 「…(당기)…(당반기)」 · 「FY57(당기)」 · 「제58기 반기\n(당기)」) → TestW3ca7CurrentMarkSpacing,
+    기존 표본 시험 전부(TestDartAuditNonCleanFixtures · TestAssembleLaneB* 등) | M13 CAUGHT
+  - 「(당)기」 쪽: 「제57(당)기」 · 「제57 (당)기」 · 「제 57 기 (당) 기」 · 「제 57 (당) 기」 · 「제 57(당)기」 → TestW3ca7CurrentMarkSpacing, TestW3ca7CurrentPairAtEnd, TestW3ca7BlankWithNewMark
+    | M14 CAUGHT · 「당)기」 로 넓힘 M19 CAUGHT(합성 「제57기(분당)기」) · 「(전)기」 더함 M20 CAUGHT · 「당기」 낱말 포함 M21 CAUGHT
+  - 공백 지움: 「(당   기)」 · 「(당  기)」 · 「(당 기)」 · 「제57 (당)기」 → TestW3ca7CurrentMarkSpacing | M15 · M16 · M17 CAUGHT · NFKC 뺌 M18 CAUGHT
+  - 거짓(당기 아님): 전 · 전전 짝 18 · 「(당분기)」 · 「(당반기)」 · 「(제57기, 당기)」 · 「제57기」 · 「-」 · 연도 표기 · 「해당없음」 → audit_current_row_absent(TestW3ca7CurrentMarkSpacing)
+
+## dartAuditSquash — 새 함수(after 0 분기 · return 1, 119-121): strings.Join(strings.Fields(norm.NFKC.String(s)), "")
+- strings.Fields 의 공백 판정 = unicode.IsSpace(dartAuditStrip 의 `case unicode.IsSpace(r)` 와 같은 판정; dartAuditLineBreaks 글자도 전부 unicode.IsSpace).
+- 기간 이름 공백(위) · 감사인 「 - 」 · 「\n-\t」 · 「　-　」 · 공백뿐 → TestW3ca7BlankAuditorShapes | M16 · M17 · M18 · M22 CAUGHT
+
+## dartAuditBlankAuditor — 새 함수(after 0 분기 · return 1, 133-136): s == "" || s == "-"
+- 참: 「-」 · 전각 「－」 · 「 - 」 · 「\n-\t」 · 빈 값 · 공백뿐 → TestW3ca7BlankAuditorShapes, TestW3ca7BlankRowTable | 「-」 뺌 M03 CAUGHT
+- 거짓: 「–」 · 「—」 · 「--」 · 「- -」 · 「−」 · 서식 문자 낀 「\u200b-」 · 「-\u00ad」 · 「\ufeff」(자기 리뷰 testing 지적으로 더함) · 「없음」 · 「해당사항없음」 · 「해당없음」 · 「해당사항 없음」 · 감사인 이름 → TestW3ca7BlankAuditorShapes | 「해당사항없음」 넣음 M04 · 「--」 넣음 M12 CAUGHT
+
+## dartAuditCurrentVerdict — before 13 분기 · return 3(628-667) → after 15 분기 · return 3(655-698)
+번호 맞대기(편집 전 → 편집 후, 줄은 각 AST): B1@630→B1@657 · B2@635→B2@662 · B3@636→B3@663 · B4@641→B4@668 · B5@642→B5@669 · B6@647→B6@674 · B7@648→B7@675 ·
+  B8@652→B8@679(본문 바뀜) · 새 B9@680 · 새 B10@682 · B9@656→B11@687 · B10@657→B12@688 · B11@659→B13@690 · B12@661→B14@692(조건 바뀜) · B13@663→B15@694
+B1 if 행 0 → audit_rows_absent — 그대로(TestDartAuditVerdictBoundaries 「rows absent」)
+B2 range · B3 if 당기 아님 → continue — 그대로(전기 · 전전기 행의 빈 칸 · 비적정은 판정 밖: TestW3ca7BlankSafetyLatches 셋째 덩이, TestDartAuditVerdictBoundaries 「합성 전기만 한정」)
+  | 빈 칸 세기를 전기 행에도 M09 CAUGHT(전기 빈 칸이 「당기 전부 빈 칸」 걸쇠를 풂 → TestW3ca7BlankSafetyLatches)
+B4 switch · B5 case 비적정 → 즉시 return — 그대로. 빈 칸이 앞뒤에 있어도 기록 전부 같음 → TestW3ca7BlankRowTable(한정의견 · 의견거절), TestW3ca7BlankSafetyLatches 둘째 덩이
+  | 빈 칸에서 먼저 return M07 · M08 CAUGHT · 감사인만 보고 분류 전에 건너뜀 M02 CAUGHT(「부적정의견 + 감사인 -」)
+B6 case 모르는 표기 · B7 if 첫 모르는 표기 문장 — 그대로(TestW3ca7BlankRowTable 「unknown then blank」 · 문장 같음)
+B8 case 의견 없음(본문: B9/B10 으로 가름)
+  B9 if dartAuditBlankAuditor(r.Auditor) → blank++(빈 칸 — 판정에서 뺌): TestW3ca7BlankRowTable(30 모양 × 「pass then blank」 · 「blank then pass」 · 「pass pass pass blank」),
+     TestW3ca7BlankAuditorShapes, TestW3ca7BlankWithNewMark | 감사인 무시 M01 CAUGHT · 빈 칸 하나라도 있으면 확인 불가 M11 CAUGHT
+  B10 else → absent = true(감사인 값 있음): 「pass then absent with firm」 · 「해당사항없음」 · 「해당없음」 → TestW3ca7BlankRowTable · 기존 dart-15 · 경계 시험 | M10 CAUGHT
+B11 switch
+B12 case current == 0 → audit_current_row_absent — 그대로(TestW3ca7CurrentMarkSpacing 「잡히면 안 되는」) | 전부 빈 칸을 이 사유로 M06 CAUGHT
+B13 case unknown → audit_opinion_unrecognized — 그대로
+B14 case absent || blank == current → audit_opinion_absent: 「blank only」 · 「blank blank」 · 빈 칸 1~4 행 × 30 모양 × 전기 넷 × 순서 둘 → TestW3ca7BlankSafetyLatches 첫 덩이,
+     「absent with firm then blank」 | 전부 빈 칸을 통과로 M05 CAUGHT
+B15 default → 통과 — TestW3ca7BlankRowTable · TestW3ca7CurrentMarkSpacing · TestW3ca7CurrentPairAtEnd

@@ -1,0 +1,46 @@
+{
+  "file": "tools/a233-lane-paper-compare/opendart_audit.go",
+  "source_sha256": "84ead8f3bac879cfbba9813614bd07165b9b2e3417fd873d37da6444058595b9",
+  "package": "main",
+  "function": "dartAuditBlankAuditor",
+  "signature": "dartAuditBlankAuditor(params=1, results=1)",
+  "start": {
+    "line": 133,
+    "column": 1
+  },
+  "end": {
+    "line": 136,
+    "column": 2
+  },
+  "branches": null,
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 135,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 134,
+        "column": 7
+      },
+      "text": "dartAuditSquash"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 134,
+        "column": 2
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

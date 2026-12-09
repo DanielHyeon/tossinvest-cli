@@ -1,0 +1,54 @@
+{
+  "file": "tools/a233-lane-paper-compare/opendart_audit.go",
+  "source_sha256": "84ead8f3bac879cfbba9813614bd07165b9b2e3417fd873d37da6444058595b9",
+  "package": "main",
+  "function": "dartAuditSquash",
+  "signature": "dartAuditSquash(params=1, results=1)",
+  "start": {
+    "line": 119,
+    "column": 1
+  },
+  "end": {
+    "line": 121,
+    "column": 2
+  },
+  "branches": null,
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 120,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 120,
+        "column": 9
+      },
+      "text": "strings.Join"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 120,
+        "column": 22
+      },
+      "text": "strings.Fields"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 120,
+        "column": 37
+      },
+      "text": "norm.NFKC.String"
+    }
+  ],
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}
