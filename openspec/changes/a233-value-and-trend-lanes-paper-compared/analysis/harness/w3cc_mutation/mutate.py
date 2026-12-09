@@ -61,7 +61,7 @@ X_STOP = "\t\tdefault:\n\t\t\ts += \" · 그 밖(\" + reasonText(t.Reason) + \")
 X_TP = "\t\t\treturn \"그 밖 익절(\" + reasonText(t.Reason) + \") — \" + t.Level + \" 도달\"\n"
 X_QUOTE = "\t\treturn `\"\"`\n"
 X_DIGIT = "\tif step == \"\" || strings.Trim(step, \"0123456789\") != \"\" {\n"
-X_ONE = "\t\tif t.Qty == \"1\" {\n"
+X_ONE = "\t\tif q, ok := new(big.Rat).SetString(t.Qty); ok && q.Cmp(big.NewRat(1, 1)) == 0 {\n"
 X_FRAC = " 도달 · 보유 전량(\" + t.Qty + \"주) · 절반 내림 0 — 절반 불가로 전량 익절\""
 LA_CALL = "\tr.laneAOtherTakeProfit(b)\n"
 LA_ZERO = "\tif n == 0 {\n\t\treturn\n\t}\n\tkeys := sortedKeys(reasons)\n"
@@ -153,9 +153,13 @@ M = [
     ("LA4", W, [(LA_ACC, LA_ACC.replace("Trades[AccountA]", "Trades[AccountB]"))], "레인 A 대신 B 체결"),
     ("LA5", W, [(LA_HALF, LA_HALF.replace("t.Reason != \"target_half\" && ", ""))], "target_half 도 그 밖으로 셈"),
     # --- 7. 소수 주(D10 88 · 92 조건 5) ---
-    ("Q1", R, [(X_ONE, "\t\tif t.Qty != \"1\" {\n")], "Qty == \"1\" 뒤집기"),
+    ("Q1", R, [(X_ONE, X_ONE.replace("ok && q.Cmp(big.NewRat(1, 1)) == 0", "!(ok && q.Cmp(big.NewRat(1, 1)) == 0)"))], "1주 판정 뒤집기"),
     ("Q2", R, [(X_ONE, "\t\tif true {\n")], "늘 1주 문장"),
     ("Q3", R, [(X_FRAC, " 도달 · 보유 전량(\" + t.Qty + \"주) — 절반 불가로 전량 익절\"")], "「절반 내림 0」 삭제"),
+    # 1주 판정을 값 비교로(Manager — RT3, US "1.0000")
+    ("Q5", R, [(X_ONE, X_ONE.replace("== 0 {", ">= 0 {"))], "값 비교를 >= 1 로"),
+    ("Q6", R, [(X_ONE, X_ONE.replace("ok && q.Cmp", "!ok || q.Cmp"))], "읽기 실패를 1 로 침"),
+    ("Q7", R, [(X_ONE, "\t\tif t.Qty == \"1\" {\n")], "글자 비교로 되돌림(\"1.0000\" 이 소수 주 문장)"),
     ("Q4", R, [(X_FRAC, " 도달 · \" + t.Qty + \"주 포지션, 절반 불가로 전량 익절\"")], "옛 꼴(수량 포지션)"),
 ]
 ns["M"] = M

@@ -1732,8 +1732,8 @@ func exitPhrase(t Trade) string {
 	case t.Kind == TradeTakeProfit && t.Reason == "target_half":
 		return "목표가 1/2 익절 — " + t.Level + " 도달"
 	case t.Kind == TradeTakeProfit && t.Reason == reasonTargetFull:
-		if t.Qty == "1" {
-			// 사람 결정 D10 83 2 원문 「1주 포지션, 절반 불가로 전량 익절」.
+		if q, ok := new(big.Rat).SetString(t.Qty); ok && q.Cmp(big.NewRat(1, 1)) == 0 {
+			// 사람 결정 D10 83 2 원문 「1주 포지션, 절반 불가로 전량 익절」. 값 비교임 — US 원장 표기 "1.0000" 도 1주, 읽기 실패는 1 로 안 침.
 			return "목표가 전량 익절 — " + t.Level + " 도달 · 1주 포지션, 절반 불가로 전량 익절"
 		}
 		// 소수 주 등(사람 D10 88 「보유 전량(0.43주)」 · D10 92 조건 5 — 수량은 원장 표기 그대로, 「절반 내림 0」 사유를 함께).

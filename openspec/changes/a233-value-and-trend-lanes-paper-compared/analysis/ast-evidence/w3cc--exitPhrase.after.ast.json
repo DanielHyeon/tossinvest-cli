@@ -1,6 +1,6 @@
 {
   "file": "tools/a233-lane-paper-compare/report.go",
-  "source_sha256": "0ba912dda49b8c493e998d47983b115c8a98594c152ed7499b2599da445c2b8c",
+  "source_sha256": "529e0c3734e0fbf8e82b1952409bf464397070d71ff716da087d5188c7919f92",
   "package": "main",
   "function": "exitPhrase",
   "signature": "exitPhrase(params=1, results=1)",
@@ -173,6 +173,38 @@
     {
       "kind": "call",
       "at": {
+        "line": 1735,
+        "column": 15
+      },
+      "text": "SetString"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1735,
+        "column": 15
+      },
+      "text": "new"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1735,
+        "column": 52
+      },
+      "text": "q.Cmp"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1735,
+        "column": 58
+      },
+      "text": "big.NewRat"
+    },
+    {
+      "kind": "call",
+      "at": {
         "line": 1742,
         "column": 24
       },
@@ -207,6 +239,13 @@
       "at": {
         "line": 1729,
         "column": 4
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 1735,
+        "column": 6
       }
     },
     {

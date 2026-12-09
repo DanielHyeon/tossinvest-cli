@@ -96,3 +96,19 @@ LA7 CAUGHT | 그 밖 익절 사유를 KR 만 셈 | report_w3cc.go | 잡은 시�
 CONTROL-END (무변이) SURVIVED []
 SOURCE sha256 5339e0d4ddf1368aff3eecc0757601a2fd7ec2ab1207c92c3d497e0b3502d460 unchanged
 합계 CAUGHT 4
+#
+# == 1주 판정을 값 비교로(Manager — RT3 확인, aacef4295 뒤) ==
+# exitPhrase 의 t.Qty == "1" → big.Rat 값 비교(정확히 1 만, 읽기 실패는 1 로 안 침). 앵커 X_ONE 을 새 줄로 바꾸고 Q1 · Q2 를 다시 씀 + 새 Q5 · Q6 · Q7.
+# 재측정 Q1-Q7: CAUGHT 7(대조군 앞뒤 GREEN, 패키지 sha256 44be52bf… 전후 같음). 하네스 변이 수는 이제 74. 그 밖 변이는 report.go 의 이 한 줄과 안 겹쳐 다시 돌리지 않음.
+SOURCE sha256 44be52bf7b4a1fecc319e40e42f4908b43fa1f580ae55d5576e68aa3b26da525
+CONTROL (무변이) SURVIVED []
+Q1 CAUGHT | 1주 판정 뒤집기 | report.go | 잡은 시험: TestW3cbHalfUnavailableShown, TestW3ccFractionalFullTakeProfit
+Q2 CAUGHT | 늘 1주 문장 | report.go | 잡은 시험: TestW3cbHalfUnavailableShown, TestW3ccFractionalFullTakeProfit
+Q3 CAUGHT | 「절반 내림 0」 삭제 | report.go | 잡은 시험: TestW3cbHalfUnavailableShown, TestW3ccFractionalFullTakeProfit
+Q5 CAUGHT | 값 비교를 >= 1 로 | report.go | 잡은 시험: TestW3ccFractionalFullTakeProfit
+Q6 CAUGHT | 읽기 실패를 1 로 침 | report.go | 잡은 시험: TestW3ccFractionalFullTakeProfit
+Q7 CAUGHT | 글자 비교로 되돌림("1.0000" 이 소수 주 문장) | report.go | 잡은 시험: TestW3ccFractionalFullTakeProfit
+Q4 CAUGHT | 옛 꼴(수량 포지션) | report.go | 잡은 시험: TestW3cbHalfUnavailableShown, TestW3ccFractionalFullTakeProfit
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 44be52bf7b4a1fecc319e40e42f4908b43fa1f580ae55d5576e68aa3b26da525 unchanged
+합계 CAUGHT 7
