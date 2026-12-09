@@ -115,3 +115,11 @@ CAUGHT 7 · SURVIVED 1 · KILLED/INCOMPLETE/NOT_APPLIED 0, 「timed out」 0. g1
 - archive: `openspec archive a238-refresh-call-count --skip-specs -y` rc 0(경고 1 「Why section should not exceed 1000 characters」, non-blocking) → `openspec/changes/archive/2026-12-09-a238-refresh-call-count`, `openspec/specs/` 변경 0. Story `STORY-TOS-a238` 경로를 archive 로, `generate_master_tracker.py --check` rc 0, `openspec validate --all` 52 passed · 0 failed(rc 0), `--all --strict` 4 passed · 48 failed(rc 1, advisory — a237 선례와 같은 수치).
 - 하네스 둘(`copy_harness.py` · `manager_mutate.py`)은 `__file__` → `git rev-parse --show-toplevel` 유도라 경로 수정 불필요 — 새 경로에서 재실행은 하지 않음.
 - CI 없음(의도된 상태 — 워크플로는 사용자가 끈 상태, 기다리거나 켜지 않음). main 병합은 Manager.
+
+## main 병합 · CI 없음 (2026-12-09 08:5x KST, Manager)
+
+- 병합 전 확인: 사용자에게 「지금 새로 시작한 일이 있나」 를 묻고(「진행하세요」), 병합 자체도 따로 승인받음(「승인」 — 첫 병합 명령이 권한 검사에서 거절돼 다시 물음). origin/main 은 `d645ccde4` 그대로(0 뒤).
+- 병합 `2f3d39571`(`--no-ff`, 로컬 = origin/main). base 대비 Go 변경은 `internal/filldetect/a238_refresh_call_count_test.go` 하나(+121), 생산 Go 0.
+- 병합된 main 에서 `go test ./internal/filldetect/ -count=1` ok(rc 0, 6.485s). 그 밖의 시험은 병합 뒤 다시 돌리지 않음 — 게이트 r1(HEAD `fbdcbfa67`)이 같은 트리 위 문서 커밋 하나 앞에서 돈 것.
+- **CI 없음**: 워크플로는 의도적으로 꺼져 있음. 이 push 의 run 0(`gh run list --commit 2f3d39571` 빈 출력). 로컬 게이트로 닫음.
+- 남긴 것(잔여): g4 · X1 — 토픽 배선 맞바꿈은 어느 시험도 못 잡음(생산 `Detector.Refresh` 가 토픽 인자를 버려 지금은 관측 차이 0). 토픽을 실제로 쓰는 소비자를 들이는 change 가 「행동 프레임 하나짜리 스트림 → 토픽 목록 리터럴」 시험을 더할 것. A2 · X2(ctx 조건부 · WaitGroup 밖 · 큐 재삽입 여분 호출)는 실측으로는 잡히나 구조상 비결정.
