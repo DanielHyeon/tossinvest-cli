@@ -249,3 +249,16 @@ func TestW3ca6BranchOrderPinned(t *testing.T) {
 		t.Fatalf("dartAuditNegated order scope %d · delimiter %d · terms %d, want scope < delimiter < terms (all present)", scope, delim, terms)
 	}
 }
+
+// TestW3ca6TrailingAndInvisible 는 W3c-A6 자기 리뷰가 짚은 빈 자리 둘을 고정함.
+// ① 구분자가 의견의 마지막 글자인 꼴 — 다음 절이 비어 부정 어휘가 아니라 발동(dartAuditDelimDenied 의 `e+1 >= len(rs)` 가드만 닿는 입력).
+// ② 보이지 않는 글자(ZWSP)는 낱말 경계가 아님 — 「없음」 뒤에 붙은 글자가 이어지면 낱말이 안 끝나 발동, 전각 공백(NFKC 로 공백)은 경계라 미발동.
+// ③ 「(별도)한정 - 강조사항 없음」 은 대시 절 경계로 발동(「강조사항」 은 부정 어휘가 아님).
+func TestW3ca6TrailingAndInvisible(t *testing.T) {
+	for _, op := range []string{"한정:", "한정 -", "적정의견. 한정 —", "한정 -\n", "한정(限定) :"} {
+		w3ca6Want(t, op, DartAuditNonClean)
+	}
+	w3ca6Want(t, "적정의견. 한정: 없음​특기사항", DartAuditNonClean)
+	w3ca6Want(t, "적정의견. 한정: 없음　특기사항", DartAuditPass)
+	w3ca6Want(t, "적정(연결), (별도)한정 - 강조사항 없음", DartAuditNonClean)
+}

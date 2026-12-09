@@ -1,6 +1,6 @@
 # W3c-A6 Branch Test Map(묶음 A — 대시 · 쌍점 절 경계 + 구분자 뒤 부정 예외, 사람 D10 93 · 94 · 95) — 분기 목록은 같은 폴더 w3ca6--<함수>.before/after.ast.json(tools/logic-map AST)에서 옮김
 # Function Logic Map: not-applicable — opendart_audit.go 는 change base 6a58cdd29 에 없는 새 도구 디렉터리(gate ⑤ 대상 아님 — W3c-A5c · A5b · A5 · A4 로트 처분과 같음). 편집 전 · 후 AST 만 남김.
-# before = 8077e5c80(opendart_audit.go sha256 ba56262336cb…), after = 작업 트리(sha256 99609c9c6347… — 첫 측정 f7b52d7f0041… 에서 주석 두 곳만 바뀜). 새 함수 dartAuditDelimDenied 는 after 만.
+# before = 8077e5c80(opendart_audit.go sha256 ba56262336cb…), after = 작업 트리(sha256 99609c9c6347… — 첫 측정 f7b52d7f0041… 에서 주석 두 곳만 바뀜; 자기 리뷰 수리 커밋에서 주석 두 줄만 더 바뀌어 513151b12b33…, after 산출물 재생성). 새 함수 dartAuditDelimDenied 는 after 만.
 # 「잡은 변이」 는 harness/w3ca6_mutation/w3ca6-mutations.log(첫 판 35 = CAUGHT 33 · SURVIVED 2(A06 · A31) → 시험 보강 뒤 둘만 다시 → CAUGHT, 합 35/35).
 # 시험 함수 before 는 8077e5c80 을 git archive 로 푼 사본에서 같은 상대 경로로 뽑음(w3ca6_test.go 는 새 파일 — before 없음).
 # dartAuditNegated · (*dartAuditAfterWindow).negated 의 「본문 안 바뀜」 은 아래 행 참고(negated 는 줄 이동만 — before/after 파일을 남기지 않음).
@@ -22,7 +22,7 @@ B1 if@236 `e+1 >= len(rs) || nl[e] || nl[e+1] || !구분자(rs[e])` → 거짓
      | 변이 A28(구분자 검사 뺌) CAUGHT(TestDartAuditD1076WindowStops 외 다수)
    - nl[e+1](구분자와 어휘 사이 줄바꿈): 「한정 -\n없음」 · 「적정의견. 한정 -\n해당사항 없음」 비적정 → TestW3ca6Neighbours | 변이 A29 CAUGHT
    - nl[e](구분자 앞 줄바꿈 — 줄바꿈이 먼저 절을 끊음): 「한정\n- 없음」 비적정 → TestW3ca6Neighbours | 변이 A30 CAUGHT
-   - e+1 >= len(rs)(구분자가 글 끝): 「한정 -」 류 — 범위 밖 접근 방어(행동 시험은 기존 「…한정:」 꼴 없음 — 변이 없음)
+   - e+1 >= len(rs)(구분자가 글 끝): 「한정:」 · 「한정 -」 · 「적정의견. 한정 —」 · 「한정 -\n」 · 「한정(限定) :」 비적정 → TestW3ca6TrailingAndInvisible(자기 리뷰 수리) | 수동 변이 `e >= len(rs)` → 범위 밖 panic 으로 FAIL(사본, analysis/harness/w3ca6_mutation/w3ca6-review-fix.log)
 B2 range 어휘 열하나 · B3 if 어휘가 구분자 바로 뒤에서 「시작」 하고 낱말 경계에서 끝남 → 참
    - 시작(접두): 「한정 - 특기사항 없음」 비적정(포함이면 「없음」 이 먹힘) → TestW3ca6StillFires | 변이 A27 CAUGHT
    - 경계 글 끝: 행렬 52줄 → 변이 A22 CAUGHT · 줄바꿈: 「적정의견. 한정: 없음\n특기사항 없음」 통과 → TestW3ca6Probes | 변이 A23 CAUGHT
@@ -37,6 +37,7 @@ B5 case@262 unicode.IsSpace(r) → gap = true(새 갈래 — 옛 코드는 `case
    → 원문 공백 경계 시험 전부(TestW3ca6HumanExpectations, TestW3ca6NoCleanWordUnconfirmed, TestW3ca6Probes) | 변이 A25(gap 을 안 적음) CAUGHT
 B6 case@264 !dartAuditInvisible(r) → sp 에 gap 을 실음 · B4 case@260 줄바꿈 — 그대로
    보이지 않는 글자는 공백이 아님(gap 을 안 세움) — 기존 S5 보이지 않는 글자 시험 그대로 통과(analysis/tdd/w3ca6-green.txt)
+   + 「적정의견. 한정: 없음\u200b특기사항」 비적정 · 「적정의견. 한정: 없음\u3000특기사항」 통과 → TestW3ca6TrailingAndInvisible(자기 리뷰 수리)
 
 ## dartAuditDropGloss — before 2 분기 → after 2 분기(sp 를 rs · at · nl 과 같이 옮김)
 - 묶음 꼴 필드 목록 「한정(限定)의견: 해당사항 없음 감사인 …」 류가 묶음 뺀 문장과 같은 판정 → TestW3ca6GlossEqualsPlain · 성질 시험 TestW3ca3GlossPropertyOverLiterals
