@@ -1,0 +1,94 @@
+{
+  "file": "tools/a233-lane-paper-compare/w3ca5_test.go",
+  "source_sha256": "effa495c9c0a6c81fdbba879634dd2d2c664c49fec3a0f39231ceebd6a4dbbf1",
+  "package": "main",
+  "function": "TestW3ca5ReviewGaps",
+  "signature": "TestW3ca5ReviewGaps(params=1, results=0)",
+  "start": {
+    "line": 85,
+    "column": 1
+  },
+  "end": {
+    "line": 109,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "range",
+      "at": {
+        "line": 86,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "range",
+      "at": {
+        "line": 97,
+        "column": 2
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "if",
+      "at": {
+        "line": 106,
+        "column": 2
+      }
+    }
+  ],
+  "returns": null,
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 95,
+        "column": 3
+      },
+      "text": "w3ca4Fire"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 102,
+        "column": 3
+      },
+      "text": "w3ca4Fire"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 106,
+        "column": 16
+      },
+      "text": "dartAuditClassify"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 107,
+        "column": 3
+      },
+      "text": "t.Errorf"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 105,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 106,
+        "column": 5
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

@@ -25,7 +25,7 @@ EMPH = 'var dartAuditEmphasisNegation = []string{"강조사항없", "강조사�
 DBL = 'var dartAuditDoubleNegation = []string{"않을수없", "않으면안", "아니할수없"}'  # W3c-A5 가 「아니할수없」 을 더해 앵커를 옮김(M08 · M09 손짓 그대로)
 DEN = 'var dartAuditQualifiedDenials = []string{dartAuditTermDenial, "없음", "해당없음", "없습니다", "해당사항없음", "표명하지않", "내지않"}'  # W3c-A5 가 넷을 더해 앵커를 옮김(M12 · M13 손짓 그대로)
 SCOPE = "\t\tif strings.HasPrefix(rest, s) {\n\t\t\treturn false\n"
-TERM = "\t\tif strings.HasPrefix(rest, t) {\n\t\t\treturn dartAuditTermDenied(rs, j)\n"  # W3c-A5 가 예외 함수를 dartAuditTermDenied 로 바꿔 앵커를 옮김
+TERM = "\t\tif strings.HasPrefix(rest, t) {\n\t\t\treturn dartAuditTermDenied(rs, nl, j)\n"  # W3c-A5 가 예외 함수를 dartAuditTermDenied 로 바꿔 앵커를 옮김(A5b 가 인자 nl 을 더함)
 LOOP = "for end < len(rs) && !dartAuditClauseStop(rs[end]) && !nl[end] {"
 NEGS = "a.neg, a.dbl = dartAuditLastAny(out.String(), dartAuditNegationAfter), dartAuditLastAny(out.String(), dartAuditDoubleNegation)"
 FRONT = "return dartAuditAny(string(rs[lo:j]), dartAuditNegationBefore) || after.negated(rs, nl, i, j)"

@@ -1,0 +1,34 @@
+# W3c-A5b Branch Test Map(Manager A5b — b1 꼬리 검사는 새 예외 넷에만 · b2 동사 꼴 예외 뒤 절 끝까지 부정어면 예외 아님) — 분기 목록은 같은 폴더 w3ca5b--<함수>.before/after.ast.json(tools/logic-map AST)에서 옮김
+# Function Logic Map: not-applicable — opendart_audit.go 는 change base 6a58cdd29 에 없는 새 도구 디렉터리(gate ⑤ 대상 아님 — W3c-A5 · A4 로트 처분과 같음). 편집 전 · 후 AST 만 남김.
+# before = 4283606ca(opendart_audit.go sha256 a0c13322f291…), after = 작업 트리(sha256 4a36ce0e8b12…). 「잡은 변이」 는 harness/w3ca5b_mutation/w3ca5b-mutations.log
+#   (첫 판 N01~N21 + B01~B10 = CAUGHT 30 · SURVIVED 1(N08) → TestW3ca5bTailOnNewDenials 에 한 줄 더해 N08 만 다시 잰 판 CAUGHT → 31/31).
+# 시험 함수 before 는 4283606ca 를 git archive 로 푼 사본에서 같은 상대 경로로 뽑음(w3ca5b_test.go 는 새 파일 — before 없음).
+
+## 목록(함수 밖 — 분기 없음): dartAuditA4Denials(옛 셋 아님 · 없음 · 해당없음) · dartAuditVerbDenials(표명하지않 · 내지않) · dartAuditVerbNegation(아니 · 아닙 · 없 · 않 — b2 전용, 그 밖 갈래 부정어 목록은 안 건드림)
+
+## dartAuditTermDenied — before 3 분기 → after 4 분기(시그니처에 nl 더함)
+B1 if from < 0(예외가 안 맞음 → 거짓) — A5 그대로: TestW3ca5StillFires, TestW3ca4D1089TermForms
+B2 if 옛 셋이면 바로 참(b1 — 꼬리 검사 안 함, A4 판정)
+   - 「한정의견 아님 아니할 수 없」 · 「한정(限定)의견 아님 아니할 수 없」 확인 불가 · 「적정의견. 한정의견 없음. 않을 수 없는 사정은 없음」 통과(옛 판정)
+     → TestW3ca5bOldDenialsAsA4, TestW3ca5ReviewGaps(아님 줄을 미발동 목록으로 옮김 — measurements/w3ca5b-expectation-changes.txt) | 변이 B01(b1 되돌림) CAUGHT
+B3 range dartAuditDoubleNegation · B4 if k >= 0 && k <= 예외 길이(새 예외 넷에서만)
+   - 참: 「한정의견 없습니다 아니할 수 없」 · 「한정감사의견(연결)(별도)이 없습니다 아니할 수 없」 · 「한정의견 해당사항 없음 않을 수 없」 발동 · 「…표명하지 않으면 안 됩니다」 발동
+     → TestW3ca5bTailOnNewDenials, TestW3ca5StillFires | 변이 N07 · N08(보강 뒤) · N09 · N10 · N17 · N18 · N19 · N20 CAUGHT
+   - 거짓: 「적정의견. 한정의견 없습니다. 않을 수 없는 사정은 없음」 통과(한 글자 뒤) → TestW3ca5bTailOnNewDenials
+   - N08(꼬리 꼴 「않을수없」 뺌) 첫 판 SURVIVED: 동사 꼴 「표명하지 않을 수 없」 은 b2 가 먼저 「않」 「없」 을 잡아 꼬리 검사가 겹침 — 명사 꼴 줄 「한정의견 해당사항 없음 않을 수 없」(발동)을 더해 CAUGHT
+마지막 return(분기 아님 — 식): 동사 꼴이 아니거나 dartAuditVerbNegated 가 거짓이면 예외(참)
+
+## dartAuditVerbNegated(새) — after 4 분기
+B1 for k: to … 절 끝(dartAuditClauseStop · nl[k]) — 넘으면 안 봄
+   - 「…표명하지 않았습니다. 특기사항 없음」(마침표) · 「…않았습니다\n특기사항 없음」(줄바꿈) 미발동 → TestW3ca5bVerbDenialStillClears | 변이 B08(절 경계 넘음) · B09(줄바꿈 넘음) CAUGHT
+   - 0783~0789 꼴(「…표명하지 않을 수가 없었습니다」 · 「…내지 않고는 … 발행할 수 없었습니다」 등) 발동 → TestW3ca5bDoubleNegationFires | 변이 B02(b2 삭제) CAUGHT
+B2 if 강조사항 꼴(dartAuditEmphasisAt, 줄을 안 넘을 때) → 건너뜀(선삭제 뒤 읽기)
+   - 「…표명하지 않았으며 강조사항 없음」 미발동 · 「…않았으며 특기사항 없음」 발동(b2 비용) → TestW3ca5bVerbDenialStillClears, TestW3ca5bDoubleNegationFires | 변이 B10(선삭제 앞에서 봄) CAUGHT
+B3 range dartAuditVerbNegation · B4 if 부정어가 k 에서 시작(줄을 안 넘을 때) → 참
+   - 아니: 「…표명하지 않으면 아니 됩니다」 · 아닙: 「…표명하지 않은 것은 아닙니다」 · 없: 「…표명하지 않을 수가 없었습니다」 · 않: 「…표명하지 않기로 결정하지 않았습니다」 발동 → TestW3ca5bDoubleNegationFires | 변이 B03 · B04 · B05 · B06 CAUGHT
+     (B06 은 「않」 을 빼면 ×20000 입력이 제곱 시간이 되어 패키지 시험이 10분 제한에 걸림 — 선형 논증이 「않」 에 기대는 것을 보임, TestW3ca5bLongClauseLinear 가 5초 상한으로 따로 고정)
+- 명사 꼴(없습니다 · 해당사항없음)에는 b2 를 안 씀: 「한정의견 해당사항 없음, 특기사항 없음」 · 「한정의견 없습니다, 감사범위 제한도 없습니다」 미발동 → TestW3ca5bVerbDenialStillClears | 변이 B07(b2 를 명사 꼴에도) CAUGHT
+
+## dartAuditNegated — before 6 분기 → after 6 분기(본문 바뀐 곳: dartAuditTermDenied(rs, nl, j) 로 nl 을 넘김 — 분기 그대로)
+B3 range 용어 · B4 if 용어 꼴 → dartAuditTermDenied → 위 시험 전부 | 변이 N15(갈래 삭제) CAUGHT
+B1 · B2 · B5 · B6 은 A5 그대로(N01~N21 재실행 · 옛 목록 앵커는 --dry 로 bad 0 확인)

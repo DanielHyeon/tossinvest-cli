@@ -28,7 +28,7 @@ TAIL = "\tfor _, d := range dartAuditDoubleNegation {\n\t\tif k := strings.Index
 TAILEND = "tail := string(rs[from:min(to+dartAuditLongest(dartAuditDoubleNegation), len(rs))])"
 WIN = "dartAuditDeniedBy(rs, j, dartAuditTermWindow, "
 CLEAN = "dartAuditDeniedBy(rs, j, dartAuditCleanTermWindow, dartAuditTermParticles, []string{dartAuditTermDenial})"
-TERM = "\t\tif strings.HasPrefix(rest, t) {\n\t\t\treturn dartAuditTermDenied(rs, j)\n"
+TERM = "\t\tif strings.HasPrefix(rest, t) {\n\t\t\treturn dartAuditTermDenied(rs, nl, j)\n"
 
 
 def tail_without(w):

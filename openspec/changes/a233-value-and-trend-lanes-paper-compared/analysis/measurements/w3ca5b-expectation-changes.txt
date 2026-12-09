@@ -1,0 +1,15 @@
+# W3c-A5b — 기존 시험 기대값을 바꾼 목록(조용히 고치지 않음)
+# 파일:줄 = 4283606ca(W3c-A5 커밋)의 줄. 판정 = dartAuditClassify 결과(비적정 = 발동, 통과 · 확인 불가 = 미발동).
+# 규칙: b1 꼬리(E3) 검사는 새 예외 넷(없습니다 · 해당사항없음 · 표명하지않 · 내지않)에만 — 옛 셋(아님 · 없음 · 해당없음)은 A4 판정 그대로
+#       b2 동사 꼴 예외(표명하지않 · 내지않) 끝에서 절 끝(dartAuditClauseStop · 줄바꿈)까지 부정어(아니 · 아닙 · 없 · 않)가 있으면 예외 아님
+# 결과: 판정 기대를 바꾼 줄 1(b1). 나머지 기존 시험은 기대 그대로 통과(analysis/tdd/w3ca5b-green.txt).
+
+## 1. 판정 기대를 바꾼 줄(b1 — Manager A5b 「옛 셋은 A4 와 똑같이」)
+w3ca5_test.go TestW3ca5ReviewGaps   「적정의견. 한정의견 아님 아니할 수 없」   비적정 → 확인 불가   b1
+  A5 에서 E3 꼬리가 옛 예외 「아님」 에도 걸려 발동으로 고정했던 줄. A4(ac221fc31) 판정은 확인 불가(옛 예외 「아님」 이 그대로 지움) — A5b 는 A4 로 돌아감.
+  발동 목록에서 빼고 같은 시험의 미발동 목록으로 옮김(주석 「W3c-A5b b1 …」). 꼬리 경계(k ≤ 예외 길이)는 새 예외로 w3ca5b_test.go TestW3ca5bTailOnNewDenials 가 고정.
+  같은 꼴의 묶음 줄 「한정(限定)의견 아님 아니할 수 없」 은 기존 시험에 없음 — w3ca5b_test.go TestW3ca5bOldDenialsAsA4 에 확인 불가로 새로 고정.
+
+## 2. 새 시험(기대 = Manager A5b 지시 원문, 시험 주석 출처 「Manager A5b」)
+w3ca5b_test.go   TestW3ca5bDoubleNegationFires · TestW3ca5bVerbDenialStillClears · TestW3ca5bOldDenialsAsA4 · TestW3ca5bTailOnNewDenials · TestW3ca5bLongClauseLinear
+  b2 비용으로 기록하는 발동 줄: 「적정의견. 한정의견을 표명하지 않았으며 특기사항 없음」(쉼표 · 마침표가 없어 「없음」 이 같은 절 — 부정어로 읽음)
