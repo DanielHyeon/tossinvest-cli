@@ -1,0 +1,48 @@
+# W3c-A5 Branch Test Map(D10 90 — 용어 꼴 예외 넷 E1 · 조사 「을 · 를」 E2 · 예외 뒤 이중 부정 꼬리 E3 · 「아니할수없」 E4 · 창 길이 유도 E5) — 분기 목록은 같은 폴더 w3ca5--<함수>.before/after.ast.json(tools/logic-map AST)에서 옮김
+# Function Logic Map: not-applicable — opendart_audit.go 는 change base 6a58cdd29 에 없는 새 도구 디렉터리(gate ⑤ 대상 아님 — W3c-A4 · A3 · A2 · S6 로트 처분과 같음). 편집 전 · 후 AST 만 남김.
+# before = ac221fc31(opendart_audit.go sha256 78cd67ad9925…), after = 작업 트리(sha256 a0c13322f291… — 자기 리뷰 뒤 주석 셋만 고침, 분기 불변). 「잡은 변이」 는 harness/w3ca5_mutation/w3ca5-mutations.log
+#   (첫 판 N01~N16 CAUGHT 15 · SURVIVED 1(N10) → 자기 리뷰 뒤 TestW3ca5ReviewGaps 를 더하고 N17~N21 을 더해 다시 잰 판 N01~N21 CAUGHT 21/21).
+# 시험 함수 before 는 ac221fc31 을 git archive 로 푼 사본에서 같은 상대 경로로 뽑음(source_sha256 이 ac221fc31 파일).
+
+## 목록(함수 밖 — 분기 없음): dartAuditQualifiedDenials 에 넷(E1) · dartAuditQualifiedParticles 새(E2) · dartAuditDoubleNegation 에 「아니할수없」(E4) · dartAuditTermWindow(E5, 목록에서 셈) · dartAuditCleanTermWindow(「적정」 쪽 17 보존)
+- 예외 넷: 「한정의견 없습니다」 · 「…은 없습니다」 · 「… 해당사항 없음」 · 「…을 표명하지 않았습니다」 · 「한정감사의견을 표명하지 않음」 · 「…을 내지 않았습니다」 미발동 → TestW3ca5TermDenials, TestW3ca5ReferenceA11(A11), TestDartAuditD1076Windows(내지 않) | 변이 N01 · N02 · N03 · N04 CAUGHT
+- 「을」 · 「를」: 「한정의견을 …」 · 「한정의견(별도)를 표명하지 않았습니다」 → TestW3ca5TermDenials, TestDartAuditD1076Windows | 변이 N05 · N06 CAUGHT
+- 「아니할수없」(공유 목록): 「(적정의견. 감사범위를) 한정하지 아니할 수 없(었)습니다」 발동 · 「…아니하였습니다」 미발동 → TestW3ca5DoubleNegationAniHal, TestW3ca5StillFires | 변이 N11 CAUGHT
+- 창 길이: 가장 긴 꼴 19자 = dartAuditTermWindow · 20자 대조 발동 → TestW3ca5TermWindowFromLists, TestW3casQualifiedTermDenialWindow | 변이 N14(19 → 18) CAUGHT
+- 「적정」 쪽 창 17: 「적정의견(연결)(별도)(연결)아님」(16자) 확인 불가 → TestW3ca5CleanSideUnchanged | 변이 N16(17 → 15) CAUGHT
+  위쪽 경계(자기 리뷰 뒤): 「적정감사의견(연결)(별도)(연결)아님」(18자) 통과 → TestW3ca5ReviewGaps | 변이 N21(17 → 19) CAUGHT
+- 짝짓지 않은 조사(E2) 「한정의견을 없음」 미발동 · E5 로 바뀐 18자 꼴 「한정감사의견(연결)(별도)(연결)없음」 미발동 · 이웃 꼴 셋(「표명하지 아니하였습니다」 · 「없다」 · 「해당사항 없습니다」) 발동 → TestW3ca5ReviewGaps
+
+## dartAuditLongest(새) — after 1 분기(range) → 창 길이 두 시험 · 꼬리 길이(dartAuditTermDenied)가 지나감
+
+## dartAuditTermDenied(새) — after 3 분기
+B1 if from < 0(예외가 안 맞음 → 거짓): 「한정의견을 표명하였습니다」 · 「한정의견 없지 않음」 · 「한정의견 강조사항 없습니다」 · 「한정의견. 강조사항 없습니다」 · 「한정의견을 표명하지 아니할 수 없습니다」 발동 → TestW3ca5StillFires, TestW3ca4D1089TermForms
+   참이 아닌 쪽(예외가 맞음): 위 예외 넷 줄 · D10 89 일곱 줄의 미발동 넷 → TestW3ca5TermDenials, TestW3ca4D1089TermForms
+B2 range dartAuditDoubleNegation · B3 if k >= 0 && k <= 예외 길이(꼬리에서 이중 부정이 이어짐 → 거짓)
+   - 참: 「한정의견을 표명하지 않을 수 없었습니다」 · 「한정감사의견을 표명하지 않을 수 없었습니다」(D10 88 아홉째 · 참조 A1) · 「한정의견을 내지 않으면 안 됩니다」 발동
+     → TestW3ca5StillFires, TestW3ca4D1088NineLines, TestW3ca4ReferenceA1toA10/A1, TestDartAuditD1076LeakForms, TestDartAuditD1080Human1SyntheticFourNonClean, TestDartAuditV9C12QualifiedAuditOpinionDoubleNegationNonClean, TestW3caAuditLS1Assembly | 변이 N07 · N08 · N09 CAUGHT
+   - 거짓: 「…을 표명하지 않았습니다」 · 「…을 내지 않았습니다」(꼬리에 이중 부정 없음) 미발동 → TestW3ca5TermDenials
+   - 꼴 「아니할수없」 을 꼬리 검사에서만 빼는 변이 N10: 첫 판 SURVIVED(문법 안에서는 동등 — 예외 일곱 중 「아니할수없」 의 앞머리를 품은 것이 없어 예외 바로 끝에 붙는 비문뿐) →
+     자기 리뷰 뒤 비문 줄 「한정의견 아님 아니할 수 없」(발동)을 TestW3ca5ReviewGaps 에 넣어 CAUGHT.
+   - 경계(자기 리뷰 뒤): 예외 끝에서 바로 시작 「한정의견 아님 아니할 수 없」 발동 · 한 글자 뒤 「적정의견. 한정의견 없음. 않을 수 없는 사정은 없음」 미발동 → TestW3ca5ReviewGaps | 변이 N17(<= → <) · N18(경계 삭제) CAUGHT
+   - 꼬리 길이 · 읽는 곳(자기 리뷰 뒤): 「한정감사의견(연결)(별도)을 표명하지 않을 수 없었습니다」(예외는 창 19 안, 이중 부정은 창 밖까지) 발동 → TestW3ca5ReviewGaps | 변이 N19(+5 → +3) · N20(창 끝에서 자름) CAUGHT
+
+## dartAuditDeniedBy — before 7 분기(params=3, results=1) → after 7 분기(params=5, results=2) — 분기 구조 그대로, 바뀐 곳: 창 길이 인자(17 손셈 → 호출자가 넘김) · 조사 목록 인자 · 맞은 예외 자리(from, to) 반환
+B1~B3 용어 · 표지 반복 건너뜀 → TestW3caD1085S6Four, TestDartAuditS6QualifiedTermForms, TestW3casQualifiedTermDenialWindow(표지 둘) · B4~B5 조사 하나(인자) → TestW3ca5TermDenials(은 · 을 · 를), TestW3ca5CleanSideUnchanged(「적정」 쪽에는 을 · 를 없음)
+B6~B7 예외 접두 → 위 예외 줄 전부 · 반환 자리 from/to 는 B2~B3(꼬리)이 씀 | 변이 w3ca S02 · S03 · S04(옛 목록, 앵커만 옮김) — 이번 판에서 다시 돌리지 않음(아래)
+
+## dartAuditDeniedAfter — before 0 분기 → after 0 분기(「적정」 쪽 인자를 명시: 창 17 · 조사 이가은는도 · 「아님」 — 판정 불변)
+- 「적정의견 없습니다」 · 「… 해당사항 없음」 · 「…을 표명하지 않았습니다」 · 「…을 내지 않았습니다」 · 「적정의견을 아님」 · 「적정의견(별도)를 아님」 통과 → TestW3ca5CleanSideUnchanged | 변이 N12 · N13 · N16 CAUGHT, 옛 M15 CAUGHT
+
+## dartAuditNegated — before 6 분기 → after 6 분기(본문 바뀐 곳: 용어 꼴 갈래가 dartAuditTermDenied 를 부름)
+B3 range 용어 · B4 if 용어 꼴 → dartAuditTermDenied → 위 시험 전부 | 변이 N15(갈래 삭제 — 한 경로) CAUGHT, 옛 M14 CAUGHT
+B1 · B2 · B5 · B6 은 A4 그대로(옛 목록 M11 · M17 · M18 CAUGHT — old-lists-rerun.log)
+
+## 시험 함수
+- 새: TestW3ca5ReferenceA11 · TestW3ca5TermDenials · TestW3ca5StillFires · TestW3ca5DoubleNegationAniHal · TestW3ca5CleanSideUnchanged · TestW3ca5TermWindowFromLists · TestW3ca5ReviewGaps(자기 리뷰 뒤) (AST after 같은 폴더)
+- 다시 씀: TestW3casQualifiedTermDenial17(before) → TestW3casQualifiedTermDenialWindow(after)
+- 기대만 바뀜: TestDartAuditD1076Windows · TestDartAuditS6QualifiedTermForms · TestW3ca3GlossDroppedEqualsPlain(before/after) — 목록은 measurements/w3ca5-expectation-changes.txt
+
+## 옛 변이 목록(앵커만 옮김 — w3ca5_mutation/old-lists-dry.txt): 고치기 전 NOT_APPLIED w3ca 2 · w3ca4 6 · 생존 보강 1 → 고친 뒤 다섯 목록 bad 0
+- 다시 돌린 판(old-lists-rerun.log): w3ca4 M01~M18 CAUGHT 18/18 · 생존 보강 CAUGHT 7(a7 · a8 · c3 · c5 · c6 · e7 · e19) + e8 SURVIVED(review §40 의 동등 변이 판단 그대로)
+- w3ca · w3ca2 · w3ca3 목록은 --dry(앵커 일치)만 — 이번 판에서 다시 돌리지 않음

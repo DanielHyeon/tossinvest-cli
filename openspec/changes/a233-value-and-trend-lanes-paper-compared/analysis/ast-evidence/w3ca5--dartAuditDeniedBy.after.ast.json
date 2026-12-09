@@ -1,0 +1,254 @@
+{
+  "file": "tools/a233-lane-paper-compare/opendart_audit.go",
+  "source_sha256": "a0c13322f2917c7c8dd816b064f1f6f417e21170fb7c12f4c8cdcdcd7cf6d080",
+  "package": "main",
+  "function": "dartAuditDeniedBy",
+  "signature": "dartAuditDeniedBy(params=5, results=2)",
+  "start": {
+    "line": 369,
+    "column": 1
+  },
+  "end": {
+    "line": 395,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "for",
+      "at": {
+        "line": 373,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "range",
+      "at": {
+        "line": 375,
+        "column": 3
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "if",
+      "at": {
+        "line": 376,
+        "column": 4
+      }
+    },
+    {
+      "id": "B4",
+      "kind": "range",
+      "at": {
+        "line": 382,
+        "column": 2
+      }
+    },
+    {
+      "id": "B5",
+      "kind": "if",
+      "at": {
+        "line": 383,
+        "column": 3
+      }
+    },
+    {
+      "id": "B6",
+      "kind": "range",
+      "at": {
+        "line": 388,
+        "column": 2
+      }
+    },
+    {
+      "id": "B7",
+      "kind": "if",
+      "at": {
+        "line": 389,
+        "column": 3
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 391,
+        "column": 4
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 394,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 371,
+        "column": 10
+      },
+      "text": "string"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 371,
+        "column": 22
+      },
+      "text": "min"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 371,
+        "column": 36
+      },
+      "text": "len"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 375,
+        "column": 21
+      },
+      "text": "append"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 375,
+        "column": 28
+      },
+      "text": "slices.Clone"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 376,
+        "column": 16
+      },
+      "text": "strings.CutPrefix"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 383,
+        "column": 15
+      },
+      "text": "strings.CutPrefix"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 389,
+        "column": 6
+      },
+      "text": "strings.HasPrefix"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 390,
+        "column": 15
+      },
+      "text": "utf8.RuneCountInString"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 390,
+        "column": 44
+      },
+      "text": "len"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 390,
+        "column": 54
+      },
+      "text": "len"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 391,
+        "column": 24
+      },
+      "text": "utf8.RuneCountInString"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 371,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 372,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 373,
+        "column": 6
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 374,
+        "column": 3
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 376,
+        "column": 7
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 377,
+        "column": 5
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 383,
+        "column": 6
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 384,
+        "column": 4
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 390,
+        "column": 4
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

@@ -1,0 +1,30 @@
+# W3c-A5 RED 기록 — 측정 2026-12-08T22:55:40Z, 트리 = ac221fc31(opendart_audit.go sha256 78cd67ad99252799 — 생산 코드 무변경) + 새 시험 w3ca5_test.go · 고친 시험 TestW3casQualifiedTermDenialWindow(옛 TestW3casQualifiedTermDenial17), go1.26.5
+# 명령: 패키지 사본 tools/a233-w3ca5-red-<pid>/ 에 사본 전용 zz_red_stub_test.go(「var dartAuditTermWindow = 17」 — ac221fc31 에는 이 이름이 없어 컴파일만 되게 손으로 센 A4 값을 둠)를 넣고
+#   systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -p OOMPolicy=continue rtk proxy go test -count=1 -v -run 'TestW3ca5|TestW3casQualifiedTermDenialWindow' ./<사본>/ → rc 1, 사본 삭제 확인
+# 결과: 시험 7 중 FAIL 6 · PASS 1(TestW3ca5CleanSideUnchanged — 「적정」 쪽은 안 바뀌어야 하므로 RED 에서도 통과가 기대값)
+# 문장별 실패 까닭: 예외 넷 · 조사 「을 · 를」 없음(A11 · 미발동 일곱) · 「아니할수없」 없음(그 밖 갈래 두 줄 미발동) · 창 17(가장 긴 꼴 19자 — 「해당사항없」 까지만 보임)
+# 발동 여덟 줄 중 일곱은 ac221fc31 에서도 발동(용어 꼴은 「아님 · 없음 · 해당없음」 만 지움) — GREEN 뒤에도 발동이어야 하는 줄(E3 꼬리 · 이웃 꼴)이라 RED 에서 통과가 맞음. 실패는 E4 줄 하나
+
+    w3ca5_test.go:16: "한정(限定) 의견을 표명하지 않았습니다" → nonclean[한정], want fire=false
+--- FAIL: TestW3ca5ReferenceA11 (0.00s)
+    w3ca5_test.go:30: "한정의견 없습니다" → nonclean[한정], want fire=false
+    w3ca5_test.go:30: "한정의견은 없습니다" → nonclean[한정], want fire=false
+    w3ca5_test.go:30: "한정의견 해당사항 없음" → nonclean[한정], want fire=false
+    w3ca5_test.go:30: "한정의견을 표명하지 않았습니다" → nonclean[한정], want fire=false
+    w3ca5_test.go:30: "한정감사의견을 표명하지 않음" → nonclean[한정], want fire=false
+    w3ca5_test.go:30: "한정의견을 내지 않았습니다" → nonclean[한정], want fire=false
+    w3ca5_test.go:30: "한정의견(별도)를 표명하지 않았습니다" → nonclean[한정], want fire=false
+--- FAIL: TestW3ca5TermDenials (0.00s)
+    w3ca5_test.go:46: "한정하지 아니할 수 없습니다" → unconfirmed[], want fire=true
+--- FAIL: TestW3ca5StillFires (0.00s)
+    w3ca5_test.go:53: "적정의견. 감사범위를 한정하지 아니할 수 없었습니다" → pass[], want fire=true
+--- FAIL: TestW3ca5DoubleNegationAniHal (0.00s)
+--- PASS: TestW3ca5CleanSideUnchanged (0.00s)
+    w3ca5_test.go:72: longest skippable form "감사의견(연결)(별도)이해당사항없음" is 19 runes, window 17
+--- FAIL: TestW3ca5TermWindowFromLists (0.00s)
+    w3ca_survivors_test.go:182: "한정감사의견(연결)(별도)이 해당사항없음" → nonclean , want unconfirmed (term denial inside the window)
+    w3ca_survivors_test.go:182: "한정감사의견(연결)(별도)이 해당사항없음. 기타" → nonclean , want unconfirmed (term denial inside the window)
+--- FAIL: TestW3casQualifiedTermDenialWindow (0.00s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-w3ca5-red-2416400	0.007s
+FAIL

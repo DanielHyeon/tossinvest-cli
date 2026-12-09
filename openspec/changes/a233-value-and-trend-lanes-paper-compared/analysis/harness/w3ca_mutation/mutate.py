@@ -75,8 +75,8 @@ M = [
     # P05(떨어진 범위 표지 「…않습니다(별도)」 를 Contains 로 찾음)는 W3c-A4 가 rest 를 4자로 줄여(앞 표지 · 12자 창 삭제) Contains ≡ HasPrefix 인 동등 변이가 됨 — 목록에서 뺌(떨어진 표지는 rest 길이로 막힘)
     # --- 5b. D10 85 — S6 질문 넷 승인 ---
     # S01(앞붙이 「(별도)한정」 규칙 끄기)은 W3c-A4 가 그 규칙을 지워(D10 88 되묻는 줄 ①) 앵커가 없음 — 목록에서 뺌(반대 방향 「되살림」 은 W3c-A4 M11)
-    ("S02", AU, [("\t\treturn dartAuditDeniedBy(rs, j, dartAuditQualifiedDenials)\n", "\t\treturn strings.Contains(string(rs[i:min(i+dartAuditNegationWindow, len(rs))]), dartAuditTermDenial)\n")], "D10 85-2: 한정 용어 꼴의 「아님」 을 12자 창에서 찾음(바로 뒤 아님) — W3c-A4 가 예외 함수를 dartAuditDeniedBy 로 바꿔 앵커를 옮김(같은 손짓)"),
-    ("S03", AU, [("\tfor _, p := range dartAuditTermParticles {\n", "\tfor _, p := range []string{} {\n")], "D10 85-2: 조사(이 · 가 …)를 안 건너뜀"),
+    ("S02", AU, [("\t\treturn dartAuditTermDenied(rs, j)\n", "\t\treturn strings.Contains(string(rs[i:min(i+dartAuditNegationWindow, len(rs))]), dartAuditTermDenial)\n")], "D10 85-2: 한정 용어 꼴의 「아님」 을 12자 창에서 찾음(바로 뒤 아님) — W3c-A4 가 예외 함수를 dartAuditDeniedBy 로, W3c-A5 가 dartAuditTermDenied 로 바꿔 앵커를 옮김(같은 손짓)"),
+    ("S03", AU, [("\tfor _, p := range particles {\n", "\tfor _, p := range []string{} {\n")], "D10 85-2: 조사(이 · 가 …)를 안 건너뜀 — W3c-A5 가 조사 목록을 인자(particles)로 바꿔 앵커를 옮김(같은 손짓, 두 쪽 다)"),
     ("S04", AU, [("append(slices.Clone(dartAuditQualifiedTerms), dartAuditQualifiedScopes...)", "append(slices.Clone(dartAuditQualifiedTerms), dartAuditQualifiedScopes[:0]...)")], "D10 85-2: 「아님」 앞 범위 표지를 안 건너뜀 — 첫 판은 slices 미사용 빌드 실패(하네스 결함), 빈 조각으로 고침"),
     ("S05", AU, [(" || dartAuditDeniedAfter(rs, i+len(w))) {", ") {")], "D10 85-2: 「적정」 바로 뒤 「아님」 을 안 봄(「적정의견이 아님」 통과)"),
     # S06 앵커는 W3c-A2(D10 86)가 dartAuditAttachedClose 인자에서 nl 을 빼 바뀜 — 같은 손짓을 새 호출에 맞춤(뜻: 「(限定)」 의 닫는 괄호도 경계)

@@ -1,0 +1,87 @@
+{
+  "file": "tools/a233-lane-paper-compare/s6_audit_clause_test.go",
+  "source_sha256": "a89c938a87de66f9ebdb984d6f9e3e5c9ca49a3ccbc2e8db27f32102d349f59d",
+  "package": "main",
+  "function": "TestDartAuditS6QualifiedTermForms",
+  "signature": "TestDartAuditS6QualifiedTermForms(params=1, results=0)",
+  "start": {
+    "line": 173,
+    "column": 1
+  },
+  "end": {
+    "line": 194,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "range",
+      "at": {
+        "line": 174,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "range",
+      "at": {
+        "line": 185,
+        "column": 2
+      }
+    }
+  ],
+  "returns": null,
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 182,
+        "column": 3
+      },
+      "text": "s6Want"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 186,
+        "column": 3
+      },
+      "text": "s6Want"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 189,
+        "column": 2
+      },
+      "text": "s6Want"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 190,
+        "column": 2
+      },
+      "text": "s6Want"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 191,
+        "column": 2
+      },
+      "text": "s6Want"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 193,
+        "column": 2
+      },
+      "text": "s6Want"
+    }
+  ],
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}

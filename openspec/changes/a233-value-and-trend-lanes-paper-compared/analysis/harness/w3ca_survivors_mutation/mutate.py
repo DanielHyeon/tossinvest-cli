@@ -33,7 +33,7 @@ M = [
     ("c6", DC, [("kind: discDocAudit, parts: []string{corp, strconv.Itoa(year), dartReprtFY}, daily: true}",
                  "kind: discDocAudit, parts: []string{corp, strconv.Itoa(year), dartReprtFY}, daily: false}")], "감사의견을 날짜 없는 고정 이름으로 캐시"),
     ("e7", AU, [(NEG, "return a.neg >= 0 && a.dbl < d")], "같은 절 앞 「한정」 몫의 부정어가 뒤 「한정」 도 지움"),
-    ("e19", AU, [("rest := string(rs[j:min(j+17, len(rs))])", "rest := string(rs[j:min(j+16, len(rs))])")], "용어 바로 뒤 창 한 글자 짧음(17 → 16)"),
+    ("e19", AU, [("dartAuditDeniedBy(rs, j, dartAuditTermWindow, ", "dartAuditDeniedBy(rs, j, dartAuditTermWindow-1, ")], "용어 바로 뒤 창 한 글자 짧음(W3c-A5 부터 유도한 19 → 18 — 앵커를 옮김, 손짓 그대로)"),
     ("e8", AU, [(NEG, "return a.neg >= d && a.dbl < 0")], "이중 부정을 기준 「한정」 앞 것까지 셈(동등 변이 판단 — 결과 그대로 적음)"),
 ]
 
