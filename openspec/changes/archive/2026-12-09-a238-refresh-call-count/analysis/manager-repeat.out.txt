@@ -1,0 +1,7 @@
+HEAD addfd409d51097e836619d23ca69ff45e7b2b717 loadavg 40.75 29.95 17.20 33/4081 2141368
+count=200 rc=0 PASS 200 FAIL 0
+race count=50 rc=0 PASS 50 FAIL 0 DATA_RACE 0
+package rc=0 ok  	github.com/JungHoonGhae/tossinvest-cli/internal/filldetect	9.244s
+package testseams rc=0 ok  	github.com/JungHoonGhae/tossinvest-cli/internal/filldetect	7.236s
+prod go diff lines: 0
+loadavg after 28.07 30.05 18.75 2/3868 2156494

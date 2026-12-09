@@ -1,0 +1,41 @@
+# a238 3.2 verify r2 — 2026-12-09T07:21:17+09:00 HEAD 88d67d634b988f0a4e6cab3165ba8ef562706a7c + 미커밋 리뷰 처분(새 시험 전제 단언 · 주석, 하네스, review.md). r1 원문은 커밋 88d67d634 의 이 파일.
+new test sha256 bae2961e5f429520fe0ffe03898885f4c0d6c48330115aab3105dad1ca65703e  internal/filldetect/a238_refresh_call_count_test.go
+===== go test -count=200 -v
+rc=0
+PASS 200 FAIL 0
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/filldetect	0.385s
+===== go test -race -count=50 -v
+rc=0
+PASS 50 FAIL 0 DATA_RACE 0
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/filldetect	1.121s
+===== go test ./internal/filldetect/... (무태그)
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/filldetect	7.237s
+rc=0
+===== go test -tags tossos_testseams ./internal/filldetect/...
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/filldetect	7.127s
+rc=0
+===== gofmt -l / go vet
+gofmt rc=0
+vet rc=0
+===== python3 tools/logic-map/check_analysis.py --change a238-refresh-call-count
+[logic-map] cannot derive modified Go functions: missing base-commit.txt; run `python3 tools/sdd/capture_change_base.py --change <change-id>` at proposal freeze
+rc=1
+===== openspec validate a238-refresh-call-count --strict
+Change 'a238-refresh-call-count' is valid
+ℹ [INFO] file: skip_specs is set in .openspec.yaml: change declares no spec-level behavior changes, zero deltas accepted
+rc=0
+===== git diff d645ccde4 --stat -- '*.go' ':!*_test.go' (생산 Go diff, 빈 출력이어야 함)
+rc=0 (end)
+===== (재실행) base-commit.txt 를 문서화된 base d645ccde4 로 기록한 뒤 — capture_change_base.py 는 현재 HEAD 를 적어 시험 커밋 뒤가 되므로 쓰지 않음(a237 선례: base-commit = origin/main base)
+base-commit.txt = d645ccde489d5d3da4b0d340aeef4a7b119294a4
+===== python3 tools/logic-map/check_analysis.py --change a238-refresh-call-count
+[logic-map] a238-refresh-call-count: base d645ccde489d → working tree (no landed-commit.txt in HEAD) required 0 function(s) — judged at HEAD 88d67d634b98
+[logic-map] a238-refresh-call-count: the target is the working tree, so this window also holds 3 commit(s) that landed after the base and every existing function they changed is required here too — `--record-landing` cannot narrow it: no landing recorded — no `revision: current` evidence pins a landing for this change
+[logic-map] a238-refresh-call-count: evidence complete or diff-proven exempt
+rc=0
+===== openspec validate a238-refresh-call-count --strict
+Change 'a238-refresh-call-count' is valid
+ℹ [INFO] file: skip_specs is set in .openspec.yaml: change declares no spec-level behavior changes, zero deltas accepted
+rc=0

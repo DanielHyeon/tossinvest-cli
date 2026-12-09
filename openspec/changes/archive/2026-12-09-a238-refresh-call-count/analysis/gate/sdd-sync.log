@@ -1,0 +1,18 @@
+python3 tools/sdd/sdd_sync.py
+┌  Initializing CodeGraph
+│
+◆  Initialized in /home/daniel/tossos-work/a238
+│
+Scanning files...
+Parsing code...
+Resolving refs...
+Linking dynamic dispatch...
+│
+◆  Indexed 3,649 files
+│
+●  62,552 nodes, 211,409 edges in 28.2s
+│
+└  Done
+
++ codegraph init .
+[sdd-sync] all indexes current

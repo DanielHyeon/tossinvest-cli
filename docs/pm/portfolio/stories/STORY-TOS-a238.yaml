@@ -1,0 +1,20 @@
+{
+  "id": "STORY-TOS-a238",
+  "title": "filldetect 실 SSE 시험이 가짜 refresh 의 실제 호출 수(정확히 3)와 토픽별 횟수(각 1)를 단언한다",
+  "feature": "FEAT-TOS-001",
+  "intent": "active",
+  "openspec": {
+    "change_id": "a238-refresh-call-count",
+    "path": "openspec/changes/archive/2026-12-09-a238-refresh-call-count"
+  },
+  "found_by": {
+    "date": "2026-12-08",
+    "how": "a237 외부 리뷰(Codex) E1(P2) — work 가 Refresh 를 두 번 부르고 Refreshes 를 한 번만 세면 Refreshes == 3 이 그대로 통과, 가짜 refresh 의 실제 호출 수 · 토픽별 횟수 미단언. 사용자 「후속 시험 전용 change로 승인. 이름 a238-refresh-call-count, 생산 코드 0줄」(2026-12-09 03:38).",
+    "record": "openspec/changes/archive/2026-12-08-a237-filldetect-live-sse-asserts-exact-events/review.md (E1)"
+  },
+  "acceptance": [
+    "사본에서 세 변형(계수 앞 이중 호출 · 계수 뒤 이중 호출 · 토픽 바꿔 넘김)에서 a237 시험은 통과하고 새 시험은 시한 초과가 아니라 수 · 토픽이 다르다는 문구로 실패한다(변형마다 -count=50 이상, 하네스 · 결과 analysis/).",
+    "새 시험 -count=200 · -race -count=50(DATA RACE 0) · internal/filldetect 패키지 전체(무태그 · tossos_testseams) 통과.",
+    "check_analysis.py rc 0, openspec validate --strict 통과, 생산 Go diff 0."
+  ]
+}

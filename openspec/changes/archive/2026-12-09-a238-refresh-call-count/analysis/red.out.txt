@@ -1,0 +1,127 @@
+# a238 2.1 RED r2 — 리뷰 처분(전제 단언 · 하네스 finally · 부분 kill 판정) 뒤 재실행. r1 원문은 커밋 88d67d634 의 이 파일.
+===== variant none 2026-12-09T07:20:28+09:00
+source=/home/daniel/tossos-work/a238 source-HEAD=88d67d634b988f0a4e6cab3165ba8ef562706a7c
+source internal/filldetect/a237_live_sse_exact_count_test.go sha256=1df5d29c6bfb3894566af4ebddff8f41306aba129a106de5b2999944bedd9011
+source internal/filldetect/a238_refresh_call_count_test.go sha256=bae2961e5f429520fe0ffe03898885f4c0d6c48330115aab3105dad1ca65703e
+source internal/filldetect/hints.go sha256=c33dccdc0e07e3986f369b59a08f4c8ff44d7fbcd6f48c42b830772cd538cc9b
+copy=/tmp/claude-1000/a238-red/none-2037178 variant=none count=50
+--- copy diff vs source (variant)
+--- systemd-run --user --scope --quiet -p MemoryMax=6G -p MemorySwapMax=0 -p OOMPolicy=continue go test ./internal/filldetect/ -run ^(TestListenObservesExactlyTheFramesOfALiveSSEStream|TestLiveSSEStreamCallsRefreshExactlyOncePerActionableTopic)$ -count=50 -v
+[none] TestListenObservesExactlyTheFramesOfALiveSSEStream: PASS 50 FAIL 0 /50
+[none] TestLiveSSEStreamCallsRefreshExactlyOncePerActionableTopic: PASS 50 FAIL 0 /50
+[none] failure-message kinds: {}
+go test rc=0
+source sha unchanged: True
+copy removed: True
+harness rc=0
+===== variant extra-before-count 2026-12-09T07:20:30+09:00
+source=/home/daniel/tossos-work/a238 source-HEAD=88d67d634b988f0a4e6cab3165ba8ef562706a7c
+source internal/filldetect/a237_live_sse_exact_count_test.go sha256=1df5d29c6bfb3894566af4ebddff8f41306aba129a106de5b2999944bedd9011
+source internal/filldetect/a238_refresh_call_count_test.go sha256=bae2961e5f429520fe0ffe03898885f4c0d6c48330115aab3105dad1ca65703e
+source internal/filldetect/hints.go sha256=c33dccdc0e07e3986f369b59a08f4c8ff44d7fbcd6f48c42b830772cd538cc9b
+copy=/tmp/claude-1000/a238-red/extra-before-count-2037178 variant=extra-before-count count=50
+--- copy diff vs source (variant)
+--- /home/daniel/tossos-work/a238/internal/filldetect/hints.go	2026-12-09 07:12:09.496955511 +0900
++++ /tmp/claude-1000/a238-red/extra-before-count-2037178/internal/filldetect/hints.go	2026-12-09 07:20:31.035233406 +0900
+@@ -229,6 +229,7 @@
+ 			return
+ 		}
+ 
++		_ = h.Refresh(ctx, topic)
+ 		err := h.Refresh(ctx, topic)
+ 		last = clk.Now()
+ 
+--- systemd-run --user --scope --quiet -p MemoryMax=6G -p MemorySwapMax=0 -p OOMPolicy=continue go test ./internal/filldetect/ -run ^(TestListenObservesExactlyTheFramesOfALiveSSEStream|TestLiveSSEStreamCallsRefreshExactlyOncePerActionableTopic)$ -count=50 -v
+[extra-before-count] TestListenObservesExactlyTheFramesOfALiveSSEStream: PASS 50 FAIL 0 /50
+[extra-before-count] TestLiveSSEStreamCallsRefreshExactlyOncePerActionableTopic: PASS 0 FAIL 50 /50
+[extra-before-count] failure-message kinds: {'count': 50}
+      refresh calls = 6, want exactly 3 — Refresh was called more or fewer times than once per actionable frame (topics seen: [pending-order-refresh pending-order-refresh purchase-price-refresh purchase-price-refresh share-holdings share-holdings])
+      refresh calls = 6, want exactly 3 — Refresh was called more or fewer times than once per actionable frame (topics seen: [pending-order-refresh pending-order-refresh share-holdings share-holdings purchase-price-refresh purchase-price-refresh])
+      refresh calls = 6, want exactly 3 — Refresh was called more or fewer times than once per actionable frame (topics seen: [pending-order-refresh share-holdings purchase-price-refresh pending-order-refresh purchase-price-refresh share-holdings])
+      refresh calls = 6, want exactly 3 — Refresh was called more or fewer times than once per actionable frame (topics seen: [purchase-price-refresh purchase-price-refresh pending-order-refresh pending-order-refresh share-holdings share-holdings])
+      refresh calls = 6, want exactly 3 — Refresh was called more or fewer times than once per actionable frame (topics seen: [purchase-price-refresh purchase-price-refresh share-holdings pending-order-refresh share-holdings pending-order-refresh])
+      refresh calls = 6, want exactly 3 — Refresh was called more or fewer times than once per actionable frame (topics seen: [purchase-price-refresh purchase-price-refresh share-holdings share-holdings pending-order-refresh pending-order-refresh])
+      refresh calls = 6, want exactly 3 — Refresh was called more or fewer times than once per actionable frame (topics seen: [purchase-price-refresh share-holdings purchase-price-refresh share-holdings pending-order-refresh pending-order-refresh])
+      refresh calls = 6, want exactly 3 — Refresh was called more or fewer times than once per actionable frame (topics seen: [share-holdings share-holdings purchase-price-refresh pending-order-refresh pending-order-refresh purchase-price-refresh])
+      refresh calls = 6, want exactly 3 — Refresh was called more or fewer times than once per actionable frame (topics seen: [share-holdings share-holdings purchase-price-refresh purchase-price-refresh pending-order-refresh pending-order-refresh])
+go test rc=1
+source sha unchanged: True
+copy removed: True
+harness rc=0
+===== variant extra-after-count 2026-12-09T07:20:31+09:00
+source=/home/daniel/tossos-work/a238 source-HEAD=88d67d634b988f0a4e6cab3165ba8ef562706a7c
+source internal/filldetect/a237_live_sse_exact_count_test.go sha256=1df5d29c6bfb3894566af4ebddff8f41306aba129a106de5b2999944bedd9011
+source internal/filldetect/a238_refresh_call_count_test.go sha256=bae2961e5f429520fe0ffe03898885f4c0d6c48330115aab3105dad1ca65703e
+source internal/filldetect/hints.go sha256=c33dccdc0e07e3986f369b59a08f4c8ff44d7fbcd6f48c42b830772cd538cc9b
+copy=/tmp/claude-1000/a238-red/extra-after-count-2037178 variant=extra-after-count count=50
+--- copy diff vs source (variant)
+--- /home/daniel/tossos-work/a238/internal/filldetect/hints.go	2026-12-09 07:12:09.496955511 +0900
++++ /tmp/claude-1000/a238-red/extra-after-count-2037178/internal/filldetect/hints.go	2026-12-09 07:20:32.272958855 +0900
+@@ -238,6 +238,7 @@
+ 			h.stats.Failures++
+ 		}
+ 		h.mu.Unlock()
++		_ = h.Refresh(ctx, topic)
+ 
+ 		if err != nil && h.Logf != nil {
+ 			// A failed re-fetch is not escalated here. The poll loop's own
+--- systemd-run --user --scope --quiet -p MemoryMax=6G -p MemorySwapMax=0 -p OOMPolicy=continue go test ./internal/filldetect/ -run ^(TestListenObservesExactlyTheFramesOfALiveSSEStream|TestLiveSSEStreamCallsRefreshExactlyOncePerActionableTopic)$ -count=50 -v
+[extra-after-count] TestListenObservesExactlyTheFramesOfALiveSSEStream: PASS 50 FAIL 0 /50
+[extra-after-count] TestLiveSSEStreamCallsRefreshExactlyOncePerActionableTopic: PASS 0 FAIL 50 /50
+[extra-after-count] failure-message kinds: {'count': 50}
+      refresh calls = 6, want exactly 3 — Refresh was called more or fewer times than once per actionable frame (topics seen: [pending-order-refresh pending-order-refresh purchase-price-refresh purchase-price-refresh share-holdings share-holdings])
+      refresh calls = 6, want exactly 3 — Refresh was called more or fewer times than once per actionable frame (topics seen: [purchase-price-refresh purchase-price-refresh pending-order-refresh pending-order-refresh share-holdings share-holdings])
+      refresh calls = 6, want exactly 3 — Refresh was called more or fewer times than once per actionable frame (topics seen: [purchase-price-refresh purchase-price-refresh pending-order-refresh share-holdings pending-order-refresh share-holdings])
+      refresh calls = 6, want exactly 3 — Refresh was called more or fewer times than once per actionable frame (topics seen: [purchase-price-refresh purchase-price-refresh share-holdings pending-order-refresh share-holdings pending-order-refresh])
+      refresh calls = 6, want exactly 3 — Refresh was called more or fewer times than once per actionable frame (topics seen: [purchase-price-refresh purchase-price-refresh share-holdings share-holdings pending-order-refresh pending-order-refresh])
+      refresh calls = 6, want exactly 3 — Refresh was called more or fewer times than once per actionable frame (topics seen: [purchase-price-refresh share-holdings share-holdings purchase-price-refresh pending-order-refresh pending-order-refresh])
+      refresh calls = 6, want exactly 3 — Refresh was called more or fewer times than once per actionable frame (topics seen: [share-holdings purchase-price-refresh share-holdings purchase-price-refresh pending-order-refresh pending-order-refresh])
+      refresh calls = 6, want exactly 3 — Refresh was called more or fewer times than once per actionable frame (topics seen: [share-holdings share-holdings purchase-price-refresh pending-order-refresh pending-order-refresh purchase-price-refresh])
+      refresh calls = 6, want exactly 3 — Refresh was called more or fewer times than once per actionable frame (topics seen: [share-holdings share-holdings purchase-price-refresh pending-order-refresh purchase-price-refresh pending-order-refresh])
+      refresh calls = 6, want exactly 3 — Refresh was called more or fewer times than once per actionable frame (topics seen: [share-holdings share-holdings purchase-price-refresh purchase-price-refresh pending-order-refresh pending-order-refresh])
+go test rc=1
+source sha unchanged: True
+copy removed: True
+harness rc=0
+===== variant wrong-topic 2026-12-09T07:20:33+09:00
+source=/home/daniel/tossos-work/a238 source-HEAD=88d67d634b988f0a4e6cab3165ba8ef562706a7c
+source internal/filldetect/a237_live_sse_exact_count_test.go sha256=1df5d29c6bfb3894566af4ebddff8f41306aba129a106de5b2999944bedd9011
+source internal/filldetect/a238_refresh_call_count_test.go sha256=bae2961e5f429520fe0ffe03898885f4c0d6c48330115aab3105dad1ca65703e
+source internal/filldetect/hints.go sha256=c33dccdc0e07e3986f369b59a08f4c8ff44d7fbcd6f48c42b830772cd538cc9b
+copy=/tmp/claude-1000/a238-red/wrong-topic-2037178 variant=wrong-topic count=50
+--- copy diff vs source (variant)
+--- /home/daniel/tossos-work/a238/internal/filldetect/hints.go	2026-12-09 07:12:09.496955511 +0900
++++ /tmp/claude-1000/a238-red/wrong-topic-2037178/internal/filldetect/hints.go	2026-12-09 07:20:33.494105123 +0900
+@@ -229,7 +229,7 @@
+ 			return
+ 		}
+ 
+-		err := h.Refresh(ctx, topic)
++		err := h.Refresh(ctx, TopicHoldings)
+ 		last = clk.Now()
+ 
+ 		h.mu.Lock()
+--- systemd-run --user --scope --quiet -p MemoryMax=6G -p MemorySwapMax=0 -p OOMPolicy=continue go test ./internal/filldetect/ -run ^(TestListenObservesExactlyTheFramesOfALiveSSEStream|TestLiveSSEStreamCallsRefreshExactlyOncePerActionableTopic)$ -count=50 -v
+[wrong-topic] TestListenObservesExactlyTheFramesOfALiveSSEStream: PASS 50 FAIL 0 /50
+[wrong-topic] TestLiveSSEStreamCallsRefreshExactlyOncePerActionableTopic: PASS 0 FAIL 50 /50
+[wrong-topic] failure-message kinds: {'topic': 50}
+      refresh topics = map[share-holdings:3], want exactly one call each for map[pending-order-refresh:1 purchase-price-refresh:1 share-holdings:1] — a call went to the wrong topic
+go test rc=1
+source sha unchanged: True
+copy removed: True
+harness rc=0
+===== variant none 2026-12-09T07:20:34+09:00
+source=/home/daniel/tossos-work/a238 source-HEAD=88d67d634b988f0a4e6cab3165ba8ef562706a7c
+source internal/filldetect/a237_live_sse_exact_count_test.go sha256=1df5d29c6bfb3894566af4ebddff8f41306aba129a106de5b2999944bedd9011
+source internal/filldetect/a238_refresh_call_count_test.go sha256=bae2961e5f429520fe0ffe03898885f4c0d6c48330115aab3105dad1ca65703e
+source internal/filldetect/hints.go sha256=c33dccdc0e07e3986f369b59a08f4c8ff44d7fbcd6f48c42b830772cd538cc9b
+copy=/tmp/claude-1000/a238-red/none-2037178 variant=none count=50
+--- copy diff vs source (variant)
+--- systemd-run --user --scope --quiet -p MemoryMax=6G -p MemorySwapMax=0 -p OOMPolicy=continue go test ./internal/filldetect/ -run ^(TestListenObservesExactlyTheFramesOfALiveSSEStream|TestLiveSSEStreamCallsRefreshExactlyOncePerActionableTopic)$ -count=50 -v
+[none] TestListenObservesExactlyTheFramesOfALiveSSEStream: PASS 50 FAIL 0 /50
+[none] TestLiveSSEStreamCallsRefreshExactlyOncePerActionableTopic: PASS 50 FAIL 0 /50
+[none] failure-message kinds: {}
+go test rc=0
+source sha unchanged: True
+copy removed: True
+harness rc=0
