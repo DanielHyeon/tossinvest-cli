@@ -1503,3 +1503,9 @@ Manager 가 아래 「대조」 칸의 항목을 코드에서 직접 다시 읽�
   6. 조용히 빠지는 자리 중 고치지 않은 것(`analysis/measurements/w3cc-silent-skip-sites.txt`): held 사건의 그 밖 사유 · not_held 사건의 세 사유 밖 · 시가 매도의 그 밖 사유 · 모르는 체결 종류 · 기간 안 진입 매수가 없는 레인 A 익절.
   7. W3c-B 변이 하네스의 `exitPhrase` 앵커는 이 로트로 낡음(다시 돌리면 NOT_APPLIED) — 하네스 정리 후보.
   8. **Manager 가 처음에 틀리게 적은 것(정정)**: 「US `"1.0000"` 은 전량 익절 갈래에 오지 않는다」 고 읽었으나 `account.go:837 halfQty` 는 정수 수량의 단위를 1 로 잡아 **US 1주도 절반 내림 0 → 전량 익절**이다(구현자 레드팀 RT3 가 맞음). `Qty == "1"` 글자 비교는 US `"1.0000"` 을 소수 주 문장으로 보냄 → **값 비교로 수리**(`bd5afbdfa` — `big.Rat` 로 읽어 정확히 1 이면 「1주 포지션」, 읽기 실패 · 그 밖은 「보유 전량(글자 그대로)」. `"1"` · `"1.0000"` / `"0.0100"` · `"0.0199"` · `"10"` · `"1.0001"` · 빈 글자 · `"x1"` 시험). `SetString` 은 `"1/1"` · `"1e0"` 도 1 로 읽음 — 원장은 10진 고정 자릿수만 적어 닿지 않음.
+- **병합(D10 93 조건 1~6, 2026-12-09)**: 기능 브랜치에 `git merge --no-ff` → `0af94527e`(부모 `6b3bef54c` · `bd5afbdfa`, 충돌 0).
+  - 조건 1 — 병합 트리에서 패키지 **PASS 588 · FAIL 0 · SKIP 0**(31.4 s, 메모리 상한 6G) · `go vet` rc 0 · `gofmt -l` 빈 출력.
+  - 조건 2 — Manager 변이 58개를 병합 트리에서 전판 재실행: **CAUGHT 58 · 생존 0**, 대조군 앞뒤 GREEN · 원본 sha256 불변(`analysis/mutation/w3cc-manager-mutations-merged-rerun.txt`, 17:28~18:06 KST).
+  - 조건 6 — 병합이 도구 폴더에 들여온 것(`git diff --numstat 6b3bef54c 0af94527e -- tools/`): `report.go` 22/5 · `report_w3cc.go` 231/0 · 골든 7/0 · `w3cb_report_test.go` 1/1 · `w3cc_report_test.go` 479/0. `laneb.go` · `logicstop.go` · `account.go` · `opendart_audit.go` · `state.go` 0줄. 도구 폴더 · change 폴더 밖 0파일.
+  - 조건 3 · 4 · 5(push 전 커밋 목록 · `ls-remote` 대조 · force 계열 금지)는 push 때 재서 보고에 올림 — 이 문서에는 push 전 상태까지만 적음.
+  - 외부 리뷰(Codex) 없이 병합 — a233 종결 게이트 목록에 그대로 남음(D10 92 · 93).
