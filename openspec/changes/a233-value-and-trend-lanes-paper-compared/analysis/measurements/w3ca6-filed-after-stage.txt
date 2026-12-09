@@ -1,0 +1,33 @@
+# W3c-A6 B3c — 단계 뒤 접수 감사의견 문서가 다음 단계에서 다시 평가되는지(확인만 — 생산 변경 0)
+# 사람 D10 95 4: 「어느 창에도 안 걸려 영영 안 읽히면 그건 못 읽음보다 조용한 구멍이다」. Manager 의 코드 읽기(D10 95 (vi))는 미검증 주장 — 아래는 AST 열거로 확인.
+# 읽은 트리: 8077e5c80 — assemble_laneb.go 35842e679730 · assemble_lanea.go 1a7c675c0402 · disclosure_cache.go 58b7cdcdfb46(sha256 앞 12자).
+# AST: ast-evidence/w3ca6--laneBLoad.current.ast.json · w3ca6--fetch.current.ast.json · w3ca6--dartAudit.current.ast.json · w3ca6--krFiledOnOrBefore.current.ast.json
+#   (tools/logic-map, 2026-12-09). 감사의견 갈래가 든 함수는 assembleLaneB 가 아니라 그 안에서 부르는 laneBLoad(assemble_laneb.go:206-280)임.
+
+## 주장 1 「쓰는 조건이 접수일 ≤ 단계 날짜 하나뿐이고 날짜 창이 없다」 — 확인됨
+- laneBLoad 감사의견 switch B10@233 의 갈래 넷: B11 case@234(오류) · B13 case@240(noData — 013) · B14 case@242 · B15 case@244(default — 판정).
+  문서를 받은 뒤 판정(B15)으로 못 가게 막는 조건은 B14 하나: `a.FilingID != "" && !krFiledOnOrBefore(a.FilingID, day)`.
+- krFiledOnOrBefore(assemble_lanea.go:544-546): 분기 0(AST branches 없음) — 본문 `len(filingID) >= 8 && filingID[:8] <= strings.ReplaceAll(day, "-", "")` 하나.
+  아래 경계(「며칠 이내」) · 위 경계 밖의 날짜 창이 없음 → 접수일이 단계 날짜 이하가 되는 첫 단계부터 계속 B15 로 감.
+- 접수번호가 빈 문서(행 없음)는 B14 의 앞 항이 거짓이라 B15 로 가서 확인 불가(audit_rows_absent) — 단계 뒤 접수로 숨지 않음.
+
+## 주장 2 「감사의견 문서는 단계 날짜를 캐시 키에 넣어 날마다 새로 받는다」 — 확인됨(조건 하나 붙음)
+- dartAudit(disclosure_cache.go:641-654): fetch 에 discDoc{kind: discDocAudit, parts: [corp, year, 11011], daily: true} 를 넘김(분기 B1 if@646 · B2 if@650 은 오류 · 해석 실패뿐).
+- fetch(disclosure_cache.go:322-403): B2 if@329 — daily 문서는 names = [base + "_d" + day] 하나(고정 이름 base 를 안 봄). B3 range@332 가 그 이름만 찾고,
+  없으면 B9 if@355(메우기)가 아니면 새로 받음(call). 받은 본문은 B18 if@390 에서 daily 라 단계 날짜 이름으로 저장.
+  → 단계 D 에서 받은 문서는 이름이 ..._d<D> 라 단계 D+1 에서는 캐시에 안 맞고 다시 받음.
+- 조건: 메우기 단계(s.backfill)는 받지 않음 — B9 if@355 가 그 단계 날짜 원문이 없으면 audit_backfill_no_original(못 읽음)로 냄. 다시 평가는 「앞으로 도는 단계」 에서 일어남.
+- 받는 사업연도는 laneBLoad 의 d.dpsYear(최근 정기보고서에서 정함) — 단계 D 와 D+1 사이에 최근 정기보고서의 사업연도가 바뀌면 다른 연도 문서를 받음(이 경우 옛 문서는 다시 평가 대상이 아님 — 새 연도 문서가 대신함).
+
+## 시험 — tools/a233-lane-paper-compare/w3ca6_report_test.go TestW3ca6FiledAfterStageReread
+같은 캐시 디렉터리 · 같은 가짜 전송(discMem)을 쓰는 두 세션, 레인 B 보유 종목 000100(합성), 감사의견 행 하나(접수번호 20261117000100 — 접수일 = 단계 D 다음 날, 의견 「의견거절」):
+- 단계 D = 2026-11-16: 기록 Audit 없음 · Missing 에 audit_filed_after_stage · 감사의견 호출 1
+- 단계 D+1 = 2026-11-17: 기록 Audit 있음 · 비적정 · FilingID = 20261117000100 · audit_filed_after_stage 없음 · 감사의견 호출 2(새로 받음)
+- 덧: 감사의견 문서를 빼면(013) 기록 Missing 에 audit_report_absent(리포트 시험은 이 글자 그대로 기록을 만드므로, 리포트 상수가 조립 글자와 갈리면 리포트 시험이 깨짐)
+
+## 결과
+- 커밋 A 트리(702d82ac3 — 리포트 변경 전, 생산 그대로)에서 이 시험 하나만: PASS 0.05s(2026-12-09) — 브리프 「이 시험이 지금 코드에서 RED 면 멈추고 보고」 에 안 걸림.
+  명령: systemd-run --user --scope --quiet -p MemoryMax=6G -p MemorySwapMax=0 -p OOMPolicy=continue rtk proxy go test -count=1 -run TestW3ca6FiledAfterStageReread -v ./tools/a233-lane-paper-compare/
+  (그 판은 시험 파일을 리포트 상수 없이 따로 둔 사본 시험으로 돌리고 지웠음 — 커밋된 시험도 글자 그대로를 써서 같은 본문)
+- 결론: 단계 뒤 접수 감사의견 문서는 「접수일 ≤ 단계 날짜」 가 되는 첫 앞으로 도는 단계에서 다시 받아 판정됨 — 「어느 창에도 안 걸려 영영 안 읽히는」 구멍은 이 코드 경로에서 못 찾음.
+  남는 조건 둘(구멍이 아니라 설계): 메우기 단계는 받지 않음(그 단계 원문 없으면 못 읽음) · 최근 정기보고서의 사업연도가 바뀌면 새 연도 문서로 넘어감.

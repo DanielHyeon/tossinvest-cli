@@ -1,0 +1,62 @@
+{
+  "file": "tools/a233-lane-paper-compare/assemble_lanea.go",
+  "source_sha256": "1a7c675c04029f88a7f0185e953ab7f17ebbbdcc5bdc912c03cdd976590ee851",
+  "package": "main",
+  "function": "discMissReason",
+  "signature": "discMissReason(params=2, results=2)",
+  "start": {
+    "line": 269,
+    "column": 1
+  },
+  "end": {
+    "line": 276,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 270,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 271,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 275,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 270,
+        "column": 5
+      },
+      "text": "discTransient"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 274,
+        "column": 2
+      },
+      "text": "errors.As"
+    }
+  ],
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}

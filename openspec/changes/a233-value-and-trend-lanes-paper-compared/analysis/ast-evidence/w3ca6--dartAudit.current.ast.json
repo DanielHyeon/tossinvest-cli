@@ -1,0 +1,131 @@
+{
+  "file": "tools/a233-lane-paper-compare/disclosure_cache.go",
+  "source_sha256": "58b7cdcdfb46308120b870df97ac1b5cd14b0ef60a5c75babd74f2ceae2403b9",
+  "package": "main",
+  "function": "dartAudit",
+  "receiver": "discSession",
+  "signature": "discSession.dartAudit(params=4, results=3)",
+  "start": {
+    "line": 641,
+    "column": 1
+  },
+  "end": {
+    "line": 654,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 646,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 650,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 644,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 647,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 651,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 653,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 642,
+        "column": 26
+      },
+      "text": "s.fetch"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 642,
+        "column": 111
+      },
+      "text": "strconv.Itoa"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 643,
+        "column": 13
+      },
+      "text": "s.c.dartAuditOpinion"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 649,
+        "column": 12
+      },
+      "text": "parseDartAudit"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 651,
+        "column": 30
+      },
+      "text": "discSchema"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 642,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 643,
+        "column": 3
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 649,
+        "column": 2
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

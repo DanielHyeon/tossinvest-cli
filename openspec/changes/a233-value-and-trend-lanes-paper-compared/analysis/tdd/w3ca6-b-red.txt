@@ -1,0 +1,42 @@
+# W3c-A6 RED(묶음 B) — 측정 2026-12-09T10:29:17Z, 생산 = 702d82ac3(커밋 A — report_w3cc.go sha256 511f5d020b9d6a86, 안 고침) + 시험 편집(새 w3ca6_report_test.go · w3cc_report_test.go 기대값), go1.26.5
+# 명령: systemd-run --user --scope --quiet -p MemoryMax=6G -p MemorySwapMax=0 -p OOMPolicy=continue rtk proxy go test -count=1 -v ./tools/a233-lane-paper-compare/ → rc 1
+# 최상위 PASS 596 · FAIL 8 (커밋 A 599 + w3ca6_report_test.go 새 함수 5).
+# FAIL: 새 넷(AuditUnreadByCode · AuditJudgeFailHead · ReportAbsentLine · StreakLabel) + 기존 w3cc 넷(기대값을 새 문구로 바꾼 것 — measurements/w3ca6-expectation-changes.txt 2절).
+# TestW3ca6FiledAfterStageReread(B3c)는 지금 코드에서 PASS — 브리프의 「RED 면 멈춤」 조건에 안 걸림(확인 시험이라 GREEN 이 기대값). 따로 먼저 잰 판: 커밋 A 트리에서 그 시험 하나만 → PASS 0.05s.
+# StreakLabel 의 RED 는 옛 라벨 때문이고, 기대 문자열의 꼬리(「KR 1종목 · C 」)도 실제 줄 틀과 달랐음 — GREEN 전에 실제 틀(「KR 1종목 · US — … — **경고**\n  - C 」)로 고침.
+
+    w3ca6_report_test.go:61: by code lacks "- 감사 판정 불가 — 4/12 (33.3%) · 확인 불가 1 · 못 읽음 3\n- 감사의견(레인 B — 고유 종목·접수번호): KR 확인 불가 1/9 (11.1%) · 못 읽음 3 (audit_http_status 1 · audit_not_json 1 · audit_schema 1 · audit_unread 1 · 사유 기록 없음 1) · 보고서 없음 3 · 단계 뒤 접수 1 · US — (레인 B 는 KR 전용)\n"
+--- FAIL: TestW3ca6AuditUnreadByCode (0.05s)
+    w3ca6_report_test.go:84: k only lacks "- 감사 판정 불가 — 1/4 (25.0%) · 확인 불가 0 · 못 읽음 1\n- 감사의견(레인 B — 고유 종목·접수번호): KR 확인 불가 0/3 (0.0%) · 못 읽음 1 (audit_schema 1) · 보고서 없음 0 · 단계 뒤 접수 0 · US — (레인 B 는 KR 전용)\n"
+    w3ca6_report_test.go:89: u only lacks "- 감사 판정 불가 — 1/2 (50.0%) · 확인 불가 1 · 못 읽음 0\n- 감사의견(레인 B — 고유 종목·접수번호): KR 확인 불가 1/2 (50.0%) · 못 읽음 0 · 보고서 없음 0 · 단계 뒤 접수 0 · US — (레인 B 는 KR 전용)\n"
+    w3ca6_report_test.go:92: absent outside lacks "- 감사 판정 불가 — 1/4 (25.0%) · 확인 불가 0 · 못 읽음 1\n- 감사의견(레인 B — 고유 종목·접수번호): KR 확인 불가 0/3 (0.0%) · 못 읽음 1 (audit_schema 1) · 보고서 없음 1 · 단계 뒤 접수 1 · US — (레인 B 는 KR 전용)\n"
+    w3ca6_report_test.go:100: absent and late only lacks "- 감사의견(레인 B — 고유 종목·접수번호): KR 확인 불가 0/4 (0.0%) · 못 읽음 0 · 보고서 없음 4 · 단계 뒤 접수 4 · US — (레인 B 는 KR 전용)\n- 보고서 없음 4/8 (50.0%)\n"
+    w3ca6_report_test.go:103: zero docs lacks "- 감사 판정 불가 — 1/1 (100.0%) · 확인 불가 0 · 못 읽음 1\n- 감사의견(레인 B — 고유 종목·접수번호): KR 판정 0 · 못 읽음 1 (사유 기록 없음 1) · 보고서 없음 0 · 단계 뒤 접수 0 · US — (레인 B 는 KR 전용)\n"
+    w3ca6_report_test.go:107: absent only lacks "- 감사의견(레인 B — 고유 종목·접수번호): KR 판정 0 · 못 읽음 0 · 보고서 없음 1 · 단계 뒤 접수 0 · US — (레인 B 는 KR 전용)\n- 보고서 없음 1/1 (100.0%)\n"
+--- FAIL: TestW3ca6AuditJudgeFailHead (0.19s)
+    w3ca6_report_test.go:130: 25% lacks "단계 뒤 접수 1 · US — (레인 B 는 KR 전용)\n- 보고서 없음 1/4 (25.0%)\n"
+    w3ca6_report_test.go:139: k in denominator lacks "- 감사 판정 불가 — 1/4 (25.0%) · 확인 불가 0 · 못 읽음 1\n"
+    w3ca6_report_test.go:142: a in denominator lacks "- 보고서 없음 1/4 (25.0%)\n"
+--- FAIL: TestW3ca6ReportAbsentLine (0.09s)
+    w3ca6_report_test.go:154: label lacks "- 논리 손절 판정 불가 연속 3회(레인 B — 종목 · 날짜 · 사유 코드(상태 결측 전체)): KR 1종목 · C "
+--- FAIL: TestW3ca6StreakLabel (0.06s)
+    w3cc_report_test.go:134: 20% head lacks "- 감사 판정 불가 — 3/7 (42.9%) · 확인 불가 1 · 못 읽음 2\n- 감사의견(레인 B — 고유 종목·접수번호): KR 확인 불가 1/5 (20.0%) · 못 읽음 2 (audit_missing 2) · 보고서 없음 0 · 단계 뒤 접수 0 · US — (레인 B 는 KR 전용)\n"
+    w3cc_report_test.go:138: 33% head lacks "- 감사 판정 불가 — 4/8 (50.0%) · 확인 불가 2 · 못 읽음 2\n- 감사의견(레인 B — 고유 종목·접수번호): KR 확인 불가 2/6 (33.3%) · 못 읽음 2 (audit_missing 2) · 보고서 없음 0 · 단계 뒤 접수 0 · US — (레인 B 는 KR 전용)\n"
+    w3cc_report_test.go:145: 22% head lacks "- 감사 판정 불가 — 2/9 (22.2%) · 확인 불가 2 · 못 읽음 0\n- 감사의견(레인 B — 고유 종목·접수번호): KR 확인 불가 2/9 (22.2%) · 못 읽음 0 · 보고서 없음 0 · 단계 뒤 접수 0 · US — (레인 B 는 KR 전용)\n"
+    w3cc_report_test.go:149: flip head lacks "- 감사 판정 불가 — 1/1 (100.0%) · 확인 불가 1 · 못 읽음 0\n- 감사의견(레인 B — 고유 종목·접수번호): KR 확인 불가 1/1 (100.0%) · 못 읽음 0 · 보고서 없음 0 · 단계 뒤 접수 0 · US — (레인 B 는 KR 전용)\n"
+    w3cc_report_test.go:152: empty filing head lacks "- 감사 판정 불가 — 2/3 (66.7%) · 확인 불가 2 · 못 읽음 0\n- 감사의견(레인 B — 고유 종목·접수번호): KR 확인 불가 2/3 (66.7%) · 못 읽음 0 · 보고서 없음 0 · 단계 뒤 접수 0 · US — (레인 B 는 KR 전용)\n"
+    w3cc_report_test.go:155: no unconfirmed head lacks "- 감사의견(레인 B — 고유 종목·접수번호): KR 확인 불가 0/3 (0.0%) · 못 읽음 0 · 보고서 없음 0 · 단계 뒤 접수 0 · US — (레인 B 는 KR 전용)\n"
+    w3cc_report_test.go:161: zero head lacks "- 감사 판정 불가 — 1/1 (100.0%) · 확인 불가 0 · 못 읽음 1\n- 감사의견(레인 B — 고유 종목·접수번호): KR 판정 0 · 못 읽음 1 (audit_missing 1) · 보고서 없음 0 · 단계 뒤 접수 0 · US — (레인 B 는 KR 전용)\n"
+--- FAIL: TestW3ccAuditUnconfirmedRatio (0.35s)
+    w3cc_report_test.go:222: head lacks "- 논리 손절 판정 불가 연속 3회(레인 B — 종목 · 날짜 · 사유 코드(상태 결측 전체)): KR 4종목 · US — (레인 B 는 KR 전용) — **경고**\n  - A 2027-01-04 · 2027-01-06 · 2027-01-08 · 사유 cb_list_hold\n  - C 2027-01-05 · 2027-01-06 · 2027-01-07 · 사유 a, b (연속 4회)\n  - E 2027-01-04 · 2027-01-05 · 2027-01-06 · 사유 기록 없음\n  - F 2027-01-08 · 2027-01-09 · 2027-01-10 · 사유 new\n- "
+    w3cc_report_test.go:229: none head lacks "- 논리 손절 판정 불가 연속 3회(레인 B — 종목 · 날짜 · 사유 코드(상태 결측 전체)): KR 0종목 · US — (레인 B 는 KR 전용)\n- "
+    w3cc_report_test.go:235: no lane B head lacks "- 논리 손절 판정 불가 연속 3회(레인 B — 종목 · 날짜 · 사유 코드(상태 결측 전체)): KR 이 기간 기록 없음 · US — (레인 B 는 KR 전용)\n- "
+    w3cc_report_test.go:235: no KR head lacks "- 논리 손절 판정 불가 연속 3회(레인 B — 종목 · 날짜 · 사유 코드(상태 결측 전체)): KR 이 기간 기록 없음 · US — (레인 B 는 KR 전용)\n- "
+--- FAIL: TestW3ccUnjudgedStreak (0.28s)
+    w3cc_report_test.go:269: head lacks "- 논리 손절 판정 불가 연속 3회(레인 B — 종목 · 날짜 · 사유 코드(상태 결측 전체)): KR 2종목 · US — (레인 B 는 KR 전용) — **경고**\n  - G 2027-01-04 · 2027-01-05 · 2027-01-06 · 사유 g\n  - H 2027-01-09 · 2027-01-10 · 2027-01-11 · 사유 new (연속 4회)\n- "
+--- FAIL: TestW3ccUnjudgedStreakClosedRun (0.28s)
+    w3cc_report_test.go:289: one head lacks "- 논리 손절 판정 불가 연속 3회(레인 B — 종목 · 날짜 · 사유 코드(상태 결측 전체)): KR 1종목 · US — (레인 B 는 KR 전용) — **경고**\n  - A 2027-01-04 · 2027-01-05 · 2027-01-06 · 사유 m\n- "
+    w3cc_report_test.go:291: zero head lacks "- 논리 손절 판정 불가 연속 3회(레인 B — 종목 · 날짜 · 사유 코드(상태 결측 전체)): KR 0종목 · US — (레인 B 는 KR 전용)\n- "
+--- FAIL: TestW3ccUnjudgedStreakOneSymbol (0.15s)
+
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	36.089s

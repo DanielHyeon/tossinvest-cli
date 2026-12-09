@@ -3,6 +3,7 @@
 # 사본 tools/a233-w3ca6-mut-<pid>/ 에서만 변이 · 무변이 대조군 처음과 끝 GREEN · 앵커가 정확히 한 곳이 아니면 NOT_APPLIED ·
 # 원본 패키지 sha256 전후 대조 · 한 번에 한 판 · 끝나면 사본 삭제 · 시험은 메모리 상한 6G cgroup(MEMCAP — 공용 틀에 들어 있음, 올리지 않음).
 # 묶음 A(판정 — 구분자 절 경계 · 구분자 뒤 부정 예외 · 낱말 경계)는 A01~, 묶음 B(리포트)는 B01~(같은 파일 아래쪽 — 묶음 B 커밋에서 더함).
+# 묶음 B 만 돌리기: python3 -I <this> <저장소 루트> B01 B02 … (id 를 주면 그 변이만 — 공용 틀 규칙)
 # 실행: python3 -I <this> <저장소 루트> [변이 id ...] [--dry]
 # 실호출 0: 시험은 testdata · 코드로 만든 입력 · 가짜 전송 · 가짜 시계만 씀.
 import os, sys
@@ -73,6 +74,37 @@ M = [
     ("A34", AU, [(FRONT, "\t\tif " + OLDSTOP % ("rs[k]", "rs[k]", "rs[k]") + " || nl[k+1] {")], "앞 창이 구분자에서 안 끊김(뒤 창만 경계) → 0336 「면제-한정됨」"),
     ("A35", AU, [(BACK, "\t\tfor end < len(rs) && !" + OLDSTOP % ("rs[end]", "rs[end]", "rs[end]") + " && !nl[end] {")], "뒤 창이 구분자에서 안 끊김(앞 창만 경계) → 0513 「한정 - 사항 없음」"),
 ]
+
+# --- 묶음 B(리포트 — report_w3cc.go) ---
+RW = "report_w3cc.go"
+HEADC = "\tif 5*(u+k) > n+k {"
+ABSC = "\tif 5*a > n+k+a {"
+REST = '\trest := fmt.Sprintf("못 읽음 %s · 보고서 없음 %d · 단계 뒤 접수 %d%s", miss, a, f, laneBOnlyUS)'
+MB = [
+    ("B01", RW, [(HEADC, "\tif 5*u > n+k {")], "판정 불가 분자에서 못 읽음 k 를 뺌 → 「k only」 1/4"),
+    ("B02", RW, [(HEADC, "\tif 5*(u+k) > n {")], "판정 불가 분모에서 k 를 뺌 → 「exactly 20%」 1/5"),
+    ("B03", RW, [(HEADC, "\tif 5*(u+k) >= n+k {")], "초과를 이상으로 → 「exactly 20%」"),
+    ("B04", RW, [(HEADC, "\tif 5*(u+k) > n+k+a {")], "보고서 없음을 판정 불가 분모에 넣음 → 「absent outside」 1/4"),
+    ("B05", RW, [(HEADC, "\tif 5*(u+k+a) > n+k {")], "보고서 없음을 판정 불가 분자에 넣음 → 「absent and late only」"),
+    ("B06", RW, [(HEADC, "\tif 5*(u+k) > n+k || 5*a > n+k+a {")], "보고서 없음 줄이 판정 불가 줄을 띄움 → 「25%」 · 「absent only」"),
+    ("B07", RW, [("strings.HasPrefix(c, reportAuditCodePrefix)", "c != \"\"")], "audit_ 접두 조건을 뺌(결측 전체를 코드로) → 「by code」 logic_stop_*"),
+    ("B08", RW, [("\t\t\t\t\t\taddCode(reportAuditNoCode, rec.Symbol)\n", "\t\t\t\t\t\t_ = rec\n")], "「사유 기록 없음」 을 안 셈(0) → 「by code」 · 「zero docs」"),
+    ("B09", RW, [("\t\t\t\t\tabsent[rec.Symbol] = true\n", "\t\t\t\t\tunread[rec.Symbol] = true\n")], "보고서 없음을 못 읽음에 넣음 → 「by code」 k · a"),
+    ("B10", RW, [("\t\t\t\t\tlate[rec.Symbol] = true\n", "\t\t\t\t\tunread[rec.Symbol] = true\n")], "단계 뒤 접수를 못 읽음에 넣음 → 「by code」 k · f"),
+    ("B11", RW, [("\t\t\t\t\tlate[rec.Symbol] = true\n", "\t\t\t\t\tabsent[rec.Symbol] = true\n")], "단계 뒤 접수를 보고서 없음과 합침 → 「by code」 a · f"),
+    ("B12", RW, [(ABSC, "\tif 5*a > k+a {")], "보고서 없음 줄 분모에서 n 을 뺌 → 「exactly 20%」"),
+    ("B13", RW, [(ABSC, "\tif 5*a > n+a {")], "보고서 없음 줄 분모에서 k 를 뺌 → 「k in denominator」"),
+    ("B14", RW, [(ABSC, "\tif 5*a > n+k {")], "보고서 없음 줄 분모에서 a 를 뺌 → 「k in denominator」"),
+    ("B15", RW, [(ABSC, "\tif 5*a > n+k+a+f {")], "단계 뒤 접수를 보고서 없음 줄 분모에 넣음 → 「25%」"),
+    ("B16", RW, [(ABSC, "\tif 5*a >= n+k+a {")], "보고서 없음 줄 초과를 이상으로 → 「by code」 · 「exactly 20%」"),
+    ("B17", RW, [(REST, '\trest := fmt.Sprintf("못 읽음 %s%s%s", miss, map[bool]string{true: fmt.Sprintf(" · 보고서 없음 %d", a)}[a > 0], map[bool]string{true: fmt.Sprintf(" · 단계 뒤 접수 %d", f)}[f > 0]) + laneBOnlyUS')], "내역 0 생략 → 「k only」 · 「u only」"),
+    ("B18", RW, [("\tif k > 0 {\n\t\tvar parts", "\tif k >= 0 {\n\t\tvar parts")], "못 읽음 0 에도 빈 괄호 → 「u only」"),
+    ("B19", RW, [("\t\tfor _, c := range sortedKeys(codes) {", "\t\tfor c := range codes {")], "코드 정렬 뺌 → 「by code」(맵 차례 — 5 코드라 우연히 맞을 확률 1/120)"),
+    ("B20", RW, [("사유 코드(상태 결측 전체)): ", "사유 코드): ")], "연속 줄 라벨을 옛 문구로 → TestW3ca6StreakLabel"),
+    ("B21", RW, [("\t\t\t\tswitch {\n\t\t\t\tcase slices.Contains(rec.Missing, reportAuditReportAbsent):", "\t\t\t\tswitch {\n\t\t\t\tcase slices.Contains(rec.Missing, \"x\"):")], "보고서 없음 글자를 못 맞춤 → 「by code」 · 「absent only」"),
+]
+
+M = M + MB
 
 ns["M"] = M
 

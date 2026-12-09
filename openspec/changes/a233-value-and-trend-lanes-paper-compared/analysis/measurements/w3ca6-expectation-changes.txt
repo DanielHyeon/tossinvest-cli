@@ -23,3 +23,25 @@ opendart_audit_s5_test.go:37-38 TestDartAuditD1076HumanFour — dartAuditStrip �
   dartAuditHit 에 넘김. 기대값(「…에 한정되지 않습니다」 한정 hit = -1) 그대로.
 
 ## 3. 모집단 전수 대조 — measurements/w3ca6-fixture-verdicts.txt(걸쇠 넷 모두 0)
+
+# ---- 묶음 B(리포트) — 기존 시험 기대값을 바꾼 목록(파일:줄 = 702d82ac3(커밋 A)의 줄) ----
+# 규칙(사람 D10 93 · 94 · 95, 브리프 B1 ~ B4): 감사의견 줄의 옛 경고 꼬리(5u > n) → 그 위 「감사 판정 불가」 머리 줄(5×(u+k) > n+k).
+#   못 읽음은 코드별 내역(audit_ 글자 그대로 · 없으면 「사유 기록 없음」) · 보고서 없음 · 단계 뒤 접수를 따로(0 이어도 찍음) · 「종목」 단위 글자 없앰(사람 예시 꼴).
+#   연속 줄 라벨 「사유 코드」 → 「사유 코드(상태 결측 전체)」. 판정 · 계좌 · 감사의견 코드 · 상태 형식 0줄.
+
+## 4. 문구를 바꾼 줄(판정 · 수치 같음 — 리포트 문구 범주)
+w3cc_report_test.go:131 TestW3ccAuditUnconfirmedRatio 「20% head」  옛 「KR 확인 불가 1/5 (20.0%) · 못 읽음 2종목 · US …」
+  → 새 「- 감사 판정 불가 — 3/7 (42.9%) · 확인 불가 1 · 못 읽음 2」 + 「KR 확인 불가 1/5 (20.0%) · 못 읽음 2 (audit_missing 2) · 보고서 없음 0 · 단계 뒤 접수 0 · US …」
+  출처: D10 93 「문턱은 기존 20% 하나에 합산」 — 확인 불가만으로는 정확히 20%(경고 아님)였던 줄이 못 읽음 2 를 더하면 3/7 이라 머리 줄이 생김(옛 기대의 「20% 경계」 의도는
+  w3ca6_report_test.go TestW3ca6AuditJudgeFailHead 「exactly 20%」(n=4 · k=1 → 1/5 안 찍음)로 옮김). audit_missing 은 이 시험의 합성 기록 글자(nr) 그대로.
+w3cc_report_test.go:135 「33% head」 옛 꼬리 「 — **경고: 20% 초과**」 → 머리 줄 「4/8 (50.0%) · 확인 불가 2 · 못 읽음 2」, 내역 「못 읽음 2 (audit_missing 2) · 보고서 없음 0 · 단계 뒤 접수 0」
+w3cc_report_test.go:142 「22% head」 옛 꼬리 → 머리 줄 「2/9 (22.2%) · 확인 불가 2 · 못 읽음 0」(k = 0 이라 옛 경고와 같은 문턱), 내역 「못 읽음 0 · 보고서 없음 0 · 단계 뒤 접수 0」
+w3cc_report_test.go:146 「flip head」 옛 꼬리 → 머리 줄 「1/1 (100.0%) · 확인 불가 1 · 못 읽음 0」
+w3cc_report_test.go:149 「empty filing head」 옛 꼬리 → 머리 줄 「2/3 (66.7%) · 확인 불가 2 · 못 읽음 0」
+w3cc_report_test.go:152 「no unconfirmed head」 내역만 새 꼴, 머리 줄이 없음을 따로 단언(0/3)
+w3cc_report_test.go:155 「zero head」 옛 「KR 판정 0 · 못 읽음 1종목」 → 머리 줄 「1/1 (100.0%) · 확인 불가 0 · 못 읽음 1」 + 「KR 판정 0 · 못 읽음 1 (audit_missing 1) · 보고서 없음 0 · 단계 뒤 접수 0」
+  (옛 코드는 n = 0 이면 비율 · 경고를 안 썼음 — 새 머리 줄은 M = n + k = 1 이라 찍힘. D10 95 3 의 식 그대로)
+w3cc_report_test.go:175 · 263 · 275 TestW3ccUnjudgedStreak · ClosedRun · OneSymbol 의 라벨 상수 「사유 코드): 」 → 「사유 코드(상태 결측 전체)): 」(D10 95 사람 문구) — 나머지 기대 그대로
+testdata/a233-lot1b-report-golden.txt 8줄 — 같은 라벨 바꿈(골든은 별도 커밋, measurements/w3ca6-golden.txt)
+
+## 5. 판정 기대를 바꾼 줄 — 0(리포트는 상태를 읽어 세기만 함, 판정 · 상태 형식 변경 0)

@@ -1,0 +1,107 @@
+{
+  "file": "tools/a233-lane-paper-compare/w3ca6_report_test.go",
+  "source_sha256": "8a679815bbf7bf75b0cb15bb32bb93aa0b3413dd9465c1ee2f26f2ab689b4428",
+  "package": "main",
+  "function": "TestW3ca6StreakLabel",
+  "signature": "TestW3ca6StreakLabel(params=1, results=0)",
+  "start": {
+    "line": 147,
+    "column": 1
+  },
+  "end": {
+    "line": 155,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "for",
+      "at": {
+        "line": 150,
+        "column": 2
+      }
+    }
+  ],
+  "returns": null,
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 151,
+        "column": 10
+      },
+      "text": "append"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 151,
+        "column": 23
+      },
+      "text": "addDays"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 152,
+        "column": 33
+      },
+      "text": "w3ca6Miss"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 154,
+        "column": 2
+      },
+      "text": "w3cbWant"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 154,
+        "column": 23
+      },
+      "text": "w3ca6Head"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 149,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 150,
+        "column": 6
+      }
+    },
+    {
+      "kind": "++",
+      "at": {
+        "line": 150,
+        "column": 21
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 151,
+        "column": 3
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 152,
+        "column": 3
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

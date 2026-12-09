@@ -109,6 +109,8 @@ func TestW3ccRevertLineSecond(t *testing.T) {
 // D10 92 「고유 (종목, 접수번호) 기준, 사업보고서를 못 읽은 종목은 분모에서 빼고 옆에 따로」 · 「분자와 분모를 같이 찍어라. `확인 불가 3/12 (25.0%)` 꼴」).
 // 머리말 · 「못 읽음」 · 「판정 0」 · 경고 꼬리 문구는 Manager. 「넘으면」 = 초과(정확히 20% 는 경고 아님 — D10 73 Manager 경계).
 // 같은 문서를 보유 종목이 날마다 다시 받아도 한 번만 셈 · 같은 종목의 새 접수번호는 따로 셈 · 못 읽음(Audit 없음)은 분모에 안 섞음.
+// W3c-A6(D10 93 · 94 · 95): 감사의견 줄의 경고 꼬리(5u > n)는 그 위 「감사 판정 불가」 머리 줄(5×(u+k) > n+k)로 바뀜 — 아래 「경고」 는 그 머리 줄을 뜻함.
+// 못 읽음은 코드별 내역 · 보고서 없음 · 단계 뒤 접수를 0 이어도 찍음(문턱 · 가름 고정은 w3ca6_report_test.go).
 func TestW3ccAuditUnconfirmedRatio(t *testing.T) {
 	d1, d2, d3 := "2027-01-04", "2027-01-05", "2027-01-06"
 	const pre = "- 감사의견(레인 B — 고유 종목·접수번호): "
@@ -128,31 +130,35 @@ func TestW3ccAuditUnconfirmedRatio(t *testing.T) {
 		d3: {un("U", "u1", true), ok("C", "c1", "pass")},
 	}
 	head, _ := w3cbReport(t, w3ccKR(t, []string{d1, d2, d3}, base), d3)
-	w3cbWant(t, "20% head", head, pre+"KR 확인 불가 1/5 (20.0%) · 못 읽음 2종목"+us+"\n")
+	// W3c-A6: 못 읽음은 코드별(nr 의 audit_missing 글자 그대로) · 보고서 없음 · 단계 뒤 접수는 0 이어도 찍음, 옛 경고 꼬리 대신 「감사 판정 불가」 머리 줄(5×(u+k) > n+k — 3/7)
+	w3cbWant(t, "20% head", head, "- 감사 판정 불가 — 3/7 (42.9%) · 확인 불가 1 · 못 읽음 2\n"+pre+"KR 확인 불가 1/5 (20.0%) · 못 읽음 2 (audit_missing 2) · 보고서 없음 0 · 단계 뒤 접수 0"+us+"\n")
 	// 문서 하나 더 확인 불가(V·v1) → 2/6 = 33.3% 경고. 4/18 처럼 22.2% 도 경고(초과만).
 	over := map[string][]LaneBRecord{d1: append(append([]LaneBRecord{}, base[d1]...), un("V", "v1", false)), d2: base[d2], d3: base[d3]}
 	headOver, _ := w3cbReport(t, w3ccKR(t, []string{d1, d2, d3}, over), d3)
-	w3cbWant(t, "33% head", headOver, pre+"KR 확인 불가 2/6 (33.3%) · 못 읽음 2종목"+us+" — **경고: 20% 초과**\n")
+	w3cbWant(t, "33% head", headOver, "- 감사 판정 불가 — 4/8 (50.0%) · 확인 불가 2 · 못 읽음 2\n"+pre+"KR 확인 불가 2/6 (33.3%) · 못 읽음 2 (audit_missing 2) · 보고서 없음 0 · 단계 뒤 접수 0"+us+"\n")
 	var nine []LaneBRecord
 	for _, s := range []string{"a", "b", "c", "d", "e", "f", "g"} {
 		nine = append(nine, ok("P"+s, "p"+s, "pass"))
 	}
 	nine = append(nine, un("Q", "q1", false), un("R", "r1", false))
 	head9, _ := w3cbReport(t, w3ccKR(t, []string{d1}, map[string][]LaneBRecord{d1: nine}), d1)
-	w3cbWant(t, "22% head", head9, pre+"KR 확인 불가 2/9 (22.2%) · 못 읽음 0종목"+us+" — **경고: 20% 초과**\n")
+	w3cbWant(t, "22% head", head9, "- 감사 판정 불가 — 2/9 (22.2%) · 확인 불가 2 · 못 읽음 0\n"+pre+"KR 확인 불가 2/9 (22.2%) · 못 읽음 0 · 보고서 없음 0 · 단계 뒤 접수 0"+us+"\n")
 	// 같은 문서의 갈래가 날마다 다르면(판정 규칙이 바뀐 뒤 단계) 하루라도 확인 불가면 확인 불가로 셈(Manager — 제동 줄이라 경고 쪽).
 	flip := map[string][]LaneBRecord{d1: {un("W", "w1", true)}, d2: {ok("W", "w1", "pass")}}
 	headFlip, _ := w3cbReport(t, w3ccKR(t, []string{d1, d2}, flip), d2)
-	w3cbWant(t, "flip head", headFlip, pre+"KR 확인 불가 1/1 (100.0%) · 못 읽음 0종목"+us+" — **경고: 20% 초과**\n")
+	w3cbWant(t, "flip head", headFlip, "- 감사 판정 불가 — 1/1 (100.0%) · 확인 불가 1 · 못 읽음 0\n"+pre+"KR 확인 불가 1/1 (100.0%) · 못 읽음 0 · 보고서 없음 0 · 단계 뒤 접수 0"+us+"\n")
 	// 고유 묶음의 종목 쪽 — 접수번호가 빈 두 종목(S1 · S2)은 문서 둘로 셈(접수번호만으로 묶으면 1/2 로 줄어듦).
 	headSym, _ := w3cbReport(t, w3ccKR(t, []string{d1}, map[string][]LaneBRecord{d1: {un("S1", "", false), un("S2", "", false), ok("P", "p1", "pass")}}), d1)
-	w3cbWant(t, "empty filing head", headSym, pre+"KR 확인 불가 2/3 (66.7%) · 못 읽음 0종목"+us+" — **경고: 20% 초과**\n")
+	w3cbWant(t, "empty filing head", headSym, "- 감사 판정 불가 — 2/3 (66.7%) · 확인 불가 2 · 못 읽음 0\n"+pre+"KR 확인 불가 2/3 (66.7%) · 못 읽음 0 · 보고서 없음 0 · 단계 뒤 접수 0"+us+"\n")
 	// 확인 불가 0 · 판정 있음(가장 흔한 경우) → 「판정 0」 이 아니라 0/3 (0.0%), 경고 없음(Manager 독립 변이 n==0 → u==0 생존 닫기).
 	headNoUn, _ := w3cbReport(t, w3ccKR(t, []string{d1}, map[string][]LaneBRecord{d1: {ok("A", "a1", "pass"), ok("B", "b1", "nonclean"), ok("C", "c1", "pass")}}), d1)
-	w3cbWant(t, "no unconfirmed head", headNoUn, pre+"KR 확인 불가 0/3 (0.0%) · 못 읽음 0종목"+us+"\n")
+	w3cbWant(t, "no unconfirmed head", headNoUn, pre+"KR 확인 불가 0/3 (0.0%) · 못 읽음 0 · 보고서 없음 0 · 단계 뒤 접수 0"+us+"\n")
+	if strings.Contains(headNoUn, "감사 판정 불가") {
+		t.Errorf("no unconfirmed: judge-fail head at 0/3\n%s", headNoUn)
+	}
 	// 판정이 하나도 없으면(전부 못 읽음) 비율을 안 씀(0 으로 나누지 않음).
 	headZero, _ := w3cbReport(t, w3ccKR(t, []string{d1}, map[string][]LaneBRecord{d1: {nr("X")}}), d1)
-	w3cbWant(t, "zero head", headZero, pre+"KR 판정 0 · 못 읽음 1종목"+us+"\n")
+	w3cbWant(t, "zero head", headZero, "- 감사 판정 불가 — 1/1 (100.0%) · 확인 불가 0 · 못 읽음 1\n"+pre+"KR 판정 0 · 못 읽음 1 (audit_missing 1) · 보고서 없음 0 · 단계 뒤 접수 0"+us+"\n")
 	// 레인 B 기록이 없거나 KR 상태가 없으면 「이 기간 기록 없음」(0 이 아님).
 	for name, root := range map[string]string{
 		"no lane B": closesState(t, d1, 0, func(int) [3]int { return [3]int{} }),
@@ -172,7 +178,7 @@ func TestW3ccUnjudgedStreak(t *testing.T) {
 	for i := 0; i < 7; i++ {
 		days = append(days, addDays(t, "2027-01-04", i))
 	}
-	const pre = "- 논리 손절 판정 불가 연속 3회(레인 B — 종목 · 날짜 · 사유 코드): "
+	const pre = "- 논리 손절 판정 불가 연속 3회(레인 B — 종목 · 날짜 · 사유 코드(상태 결측 전체)): "
 	const us = " · US — (레인 B 는 KR 전용)"
 	nilRec := func(sym string, held bool, miss ...string) LaneBRecord {
 		return LaneBRecord{Symbol: sym, Held: held, Missing: append([]string{}, miss...)}
@@ -260,7 +266,7 @@ func TestW3ccUnjudgedStreakClosedRun(t *testing.T) {
 	}
 	add(8, "H", true, "")
 	head, _ := w3cbReport(t, w3ccKR(t, days, recs), days[8])
-	w3cbWant(t, "head", head, "- 논리 손절 판정 불가 연속 3회(레인 B — 종목 · 날짜 · 사유 코드): KR 2종목 · US — (레인 B 는 KR 전용) — **경고**\n"+
+	w3cbWant(t, "head", head, "- 논리 손절 판정 불가 연속 3회(레인 B — 종목 · 날짜 · 사유 코드(상태 결측 전체)): KR 2종목 · US — (레인 B 는 KR 전용) — **경고**\n"+
 		"  - G "+days[0]+" · "+days[1]+" · "+days[2]+" · 사유 g\n"+
 		"  - H "+days[5]+" · "+days[6]+" · "+days[7]+" · 사유 new (연속 4회)\n- ")
 }
@@ -272,7 +278,7 @@ func TestW3ccUnjudgedStreakOneSymbol(t *testing.T) {
 	for i := 0; i < 3; i++ {
 		days = append(days, addDays(t, "2027-01-04", i))
 	}
-	const pre = "- 논리 손절 판정 불가 연속 3회(레인 B — 종목 · 날짜 · 사유 코드): "
+	const pre = "- 논리 손절 판정 불가 연속 3회(레인 B — 종목 · 날짜 · 사유 코드(상태 결측 전체)): "
 	const us = " · US — (레인 B 는 KR 전용)"
 	one, none := map[string][]LaneBRecord{}, map[string][]LaneBRecord{}
 	for _, d := range days {

@@ -1,0 +1,62 @@
+{
+  "file": "tools/a233-lane-paper-compare/report_w3cc.go",
+  "source_sha256": "3192235ab6274daa6f32d66b76349bde0b4b63840983f128468bccc2dcaf3f14",
+  "package": "main",
+  "function": "reportPct",
+  "signature": "reportPct(params=2, results=1)",
+  "start": {
+    "line": 25,
+    "column": 1
+  },
+  "end": {
+    "line": 27,
+    "column": 2
+  },
+  "branches": null,
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 26,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 26,
+        "column": 9
+      },
+      "text": "FloatString"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 26,
+        "column": 9
+      },
+      "text": "big.NewRat"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 26,
+        "column": 20
+      },
+      "text": "int64"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 26,
+        "column": 34
+      },
+      "text": "int64"
+    }
+  ],
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}

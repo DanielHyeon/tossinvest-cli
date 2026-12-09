@@ -1,0 +1,628 @@
+{
+  "file": "tools/a233-lane-paper-compare/w3cc_report_test.go",
+  "source_sha256": "80566bfd841131f5de2caca6e8f3f9edbb60e62c96e0c8df0d215706957da599",
+  "package": "main",
+  "function": "TestW3ccAuditUnconfirmedRatio",
+  "signature": "TestW3ccAuditUnconfirmedRatio(params=1, results=0)",
+  "start": {
+    "line": 112,
+    "column": 1
+  },
+  "end": {
+    "line": 164,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "range",
+      "at": {
+        "line": 137,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "range",
+      "at": {
+        "line": 157,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 117,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 120,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 122,
+        "column": 39
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 158,
+        "column": 57
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 117,
+        "column": 94
+      },
+      "text": "w3ccAudit"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 120,
+        "column": 67
+      },
+      "text": "w3ccStr"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 120,
+        "column": 87
+      },
+      "text": "w3ccAudit"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 126,
+        "column": 8
+      },
+      "text": "un"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 126,
+        "column": 29
+      },
+      "text": "ok"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 126,
+        "column": 52
+      },
+      "text": "ok"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 126,
+        "column": 79
+      },
+      "text": "nr"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 127,
+        "column": 8
+      },
+      "text": "un"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 127,
+        "column": 29
+      },
+      "text": "ok"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 127,
+        "column": 52
+      },
+      "text": "nr"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 127,
+        "column": 61
+      },
+      "text": "nr"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 128,
+        "column": 8
+      },
+      "text": "un"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 128,
+        "column": 29
+      },
+      "text": "ok"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 130,
+        "column": 13
+      },
+      "text": "w3cbReport"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 130,
+        "column": 27
+      },
+      "text": "w3ccKR"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 131,
+        "column": 2
+      },
+      "text": "w3cbWant"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 133,
+        "column": 39
+      },
+      "text": "append"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 133,
+        "column": 46
+      },
+      "text": "append"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 133,
+        "column": 84
+      },
+      "text": "un"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 134,
+        "column": 17
+      },
+      "text": "w3cbReport"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 134,
+        "column": 31
+      },
+      "text": "w3ccKR"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 135,
+        "column": 2
+      },
+      "text": "w3cbWant"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 138,
+        "column": 10
+      },
+      "text": "append"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 138,
+        "column": 23
+      },
+      "text": "ok"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 140,
+        "column": 9
+      },
+      "text": "append"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 140,
+        "column": 22
+      },
+      "text": "un"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 140,
+        "column": 44
+      },
+      "text": "un"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 141,
+        "column": 14
+      },
+      "text": "w3cbReport"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 141,
+        "column": 28
+      },
+      "text": "w3ccKR"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 142,
+        "column": 2
+      },
+      "text": "w3cbWant"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 144,
+        "column": 40
+      },
+      "text": "un"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 144,
+        "column": 67
+      },
+      "text": "ok"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 145,
+        "column": 17
+      },
+      "text": "w3cbReport"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 145,
+        "column": 31
+      },
+      "text": "w3ccKR"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 146,
+        "column": 2
+      },
+      "text": "w3cbWant"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 148,
+        "column": 16
+      },
+      "text": "w3cbReport"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 148,
+        "column": 30
+      },
+      "text": "w3ccKR"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 148,
+        "column": 84
+      },
+      "text": "un"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 148,
+        "column": 105
+      },
+      "text": "un"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 148,
+        "column": 126
+      },
+      "text": "ok"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 149,
+        "column": 2
+      },
+      "text": "w3cbWant"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 151,
+        "column": 17
+      },
+      "text": "w3cbReport"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 151,
+        "column": 31
+      },
+      "text": "w3ccKR"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 151,
+        "column": 85
+      },
+      "text": "ok"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 151,
+        "column": 108
+      },
+      "text": "ok"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 151,
+        "column": 135
+      },
+      "text": "ok"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 152,
+        "column": 2
+      },
+      "text": "w3cbWant"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 154,
+        "column": 17
+      },
+      "text": "w3cbReport"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 154,
+        "column": 31
+      },
+      "text": "w3ccKR"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 154,
+        "column": 85
+      },
+      "text": "nr"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 155,
+        "column": 2
+      },
+      "text": "w3cbWant"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 158,
+        "column": 16
+      },
+      "text": "closesState"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 159,
+        "column": 16
+      },
+      "text": "w3ccUSOnly"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 161,
+        "column": 11
+      },
+      "text": "w3cbReport"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 162,
+        "column": 3
+      },
+      "text": "w3cbWant"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 113,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 116,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 119,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 122,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 125,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 130,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 133,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 134,
+        "column": 2
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 138,
+        "column": 3
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 140,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 141,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 144,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 145,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 148,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 151,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 154,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 161,
+        "column": 3
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}
