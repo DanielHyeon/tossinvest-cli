@@ -1,0 +1,105 @@
+# a233 W3c-C — report.go 에서 체결 · 사건의 .Reason · .Kind 로 가르는 자리 전부와 「모르는 값이 조용히 빠지는 자리」 처분(review §39 (d), D10 92 조건 4)
+# 열거 도구: analysis/harness/w3cc_silent_skip/sites.go(go/ast — 비교 == · != · switch 태그 · strings.* 인자에 .Reason/.Kind 가 오는 자리. 손으로 고르지 않음)
+# 실행: go build -o <tmp>/sites analysis/harness/w3cc_silent_skip/sites.go && <tmp>/sites tools/a233-lane-paper-compare/report.go
+# 열거 범위: report.go 한 파일(기준 66d8f9989, sha256 1b39cdff…). 다른 파일 · .Side · .Stage · .Lane 비교는 셈 밖(도구가 Reason · Kind 만 봄).
+#
+# == 기준 트리 열거 원문(편집 전, 줄 · 함수 · 종류 · 식) ==
+445	reporter.contributions	compare	e.Kind == EventDividend
+531	reporter.head	strings.Contains	strings.Contains(e.Reason, ReasonMinuteUnavailable)
+551	reporter.head	compare	e.Kind == EventExitUnavailable
+568	reporter.head	compare	t.Reason == TradeReasonDelayedStop
+574	reporter.head	compare	e.Kind == EventMinuteInvalid
+640	reporter.head	compare	e.Kind == EventHeld
+640	reporter.head	compare	e.Reason == ReasonEntryMinuteMissing
+699	reporter.dividendLine	compare	e.Kind == EventDividendUnreflected
+864	reporter.earningsLine	compare	s.Reason == EarnNotHeldWindow
+1236	reporter.laneATakeProfit	compare	t.Kind == TradeTakeProfit
+1236	reporter.laneATakeProfit	compare	t.Reason == "target_half"
+1236	reporter.laneATakeProfit	compare	t.Reason == reasonTargetFull
+1241	reporter.laneATakeProfit	compare	t.Reason == reasonTargetFull
+1580	reporter.atrRuleLines	compare	e.Kind != EventNotHeld
+1583	reporter.atrRuleLines	switch-tag	e.Reason
+1594	reporter.atrRuleLines	compare	t.Reason == TradeReasonHigh52BelowEntry
+1636	reporter.v3ReasonLines	compare	t.Kind == TradeOpenSell
+1636	reporter.v3ReasonLines	compare	t.Reason == "ma60_break_volume:"+TradeReasonHalfUnavailable
+1648	reporter.v3ReasonLines	compare	e.Kind == EventHeld
+1648	reporter.v3ReasonLines	compare	e.Reason == ReasonLadderExhausted
+1657	reporter.v3ReasonLines	switch-tag	e.Kind
+1716	exitPhrase	compare	t.Kind == TradeStop
+1718	exitPhrase	compare	t.Reason == TradeReasonDelayedStop
+1722	exitPhrase	compare	t.Kind == TradeTakeProfit
+1722	exitPhrase	compare	t.Reason == "target_half"
+1724	exitPhrase	compare	t.Kind == TradeTakeProfit
+1724	exitPhrase	compare	t.Reason == reasonTargetFull
+1727	exitPhrase	compare	t.Kind == TradeTakeProfit
+1727	exitPhrase	strings.HasPrefix	strings.HasPrefix(t.Reason, "step_")
+1728	exitPhrase	strings.TrimPrefix	strings.TrimPrefix(t.Reason, "step_")
+# 합계 30 자리
+#
+# == 처분(자리마다) ==
+# 분류: 「해당 없음」 = 특정 사유 · 종류 하나를 세는 건수 줄(다른 값은 그 줄의 대상이 아니고 다른 줄 · 표에 나옴),
+#       「이미 그 밖」 = 모르는 값을 이미 따로 적음, 「고침」 = 이 로트가 「그 밖」 으로 바꿈, 「조용히 빠짐 — 목록만」 = 모르는 값이 리포트 어디에도 안 나옴(이 로트는 고치지 않음, 보고에 올림).
+445  contributions        e.Kind == EventDividend            해당 없음 — 기여 합에 배당 현금만 더함(다른 사건은 금액이 아님)
+531  head                 Contains(e.Reason, minute_unavail.) 해당 없음 — 분봉 결측 일수(그 사유만 셈)
+551  head                 e.Kind == EventExitUnavailable     해당 없음 — 청산 판정 불가 일수 · 종목
+568  head                 t.Reason == delayed_stop           해당 없음 — 지연 손절 건수(모르는 손절 사유는 아래 exitPhrase 에서 「그 밖」)
+574  head                 e.Kind == EventMinuteInvalid       해당 없음 — 버린 분봉 기록 건수
+640  head                 Kind==held && Reason==entry_minute_missing   조용히 빠짐 — 목록만: held 사건 중 entry_minute_missing · ladder_exhausted(1648) 밖의 사유(예: gap_index_down_4pct · position_closed · 모르는 값)는 리포트 어디에도 안 나옴
+699  dividendLine         e.Kind == EventDividendUnreflected 해당 없음 — 배당 미반영 종목 수
+864  earningsLine         s.Reason == EarnNotHeldWindow      해당 없음 — US 실적 구간 미보유 건수(신호 사유, 체결 · 사건 아님)
+1236 laneATakeProfit      Kind==take_profit && Reason in {target_half, target_full}   고침 — 아는 두 사유만 통계에 셈(그대로), 그 밖 사유는 laneAOtherTakeProfit 이 같은 절에 「그 밖 익절 사유 <n>건(<원문>…)」 (0건이면 줄 없음)
+1241 laneATakeProfit      t.Reason == reasonTargetFull       해당 없음 — 전량 익절 건수(1236 안쪽)
+(1237-1239 laneATakeProfit) held[t.Symbol] 없음 → continue    조용히 빠짐 — 목록만(도구 밖: .Reason/.Kind 비교가 아니라 맵 조회라 열거 도구가 안 셈 — gstack 적대 리뷰 F8 이 찾음): 아는 익절 사유라도 기간 안 진입 매수(newBuy)가 없는 종목(기간 전에 산 것)은 걸린 날 통계에서 빠지고 건수도 안 나옴. 모르는 사유가 아니라 짝 없는 체결이라 항목 6 범위 밖 — 고치지 않음
+1580 atrRuleLines         e.Kind != EventNotHeld             (1583 과 같은 자리) 
+1583 atrRuleLines         switch e.Reason(not_held)          조용히 빠짐 — 목록만: not_held 사건 중 atr_unavailable · stop_not_positive · stop_too_wide 밖의 사유(하루 2건 · 국면 악화 · 실적 구간 · 모르는 값)는 이 줄에 안 나옴(US 실적 구간은 earningsLine 이 따로 셈 — 신호 사유)
+1594 atrRuleLines         Side==buy && Reason==high52_below_entry   해당 없음 — 그 사유의 진입 체결 건수(다른 매수 사유는 정상 진입)
+1636 v3ReasonLines        Kind==open_sell && Reason==ma60_break_volume:half_unavailable   조용히 빠짐 — 목록만: 시가 매도(open_sell) 중 이 사유 밖(절반 60일선 매도 ma60_break_volume · 모르는 값)은 체결 목록(exitPhrase 는 open_sell 에 "")에도 이 줄에도 안 나옴
+1648 v3ReasonLines        Kind==held && Reason==ladder_exhausted   해당 없음 — 사다리 소진 건수(g15: held 아닌 사건 + 같은 사유 행을 TestW3ccLadderExhaustedHeldOnly 로 고정)
+1657 v3ReasonLines        switch e.Kind(물타기 사건 열쇠)    이미 그 밖 — 모르는 물타기 금지 사유는 W3c-B 부터 「그 밖 <code>」 · 「그 밖 (빈 사유)」
+1716 exitPhrase           t.Kind == TradeStop                고침 — 손절 사유가 "" · delayed_stop 밖이면 「 · 그 밖(<원문>)」 를 붙임(전에는 사유를 버리고 평범한 손절로 보임)
+1718 exitPhrase           t.Reason == delayed_stop           (1716 과 같은 갈래 — switch 로 바뀜)
+1722 exitPhrase           take_profit && target_half         해당 없음(아는 꼴)
+1724 exitPhrase           take_profit && target_full:half_unavailable   해당 없음(아는 꼴) — 수량 문장만 바뀜(항목 7)
+1727-1728 exitPhrase      take_profit && HasPrefix(step_)     고침 — step_<숫자>[:avg_lowered] 꼴만 「분할 매도」(전에는 step_ 로 시작하면 무엇이든 「분할 매도 <나머지>단계」), 그 밖 익절 사유는 「그 밖 익절(<원문>) — <level> 도달」(전에는 "" 라 체결 목록 · 건수에서 빠짐)
+(exitPhrase 끝)           그 밖 Kind → ""                   조용히 빠짐 — 목록만: 매수(entry · limit) · 시가 매도(open_sell)는 설계상 "" (머리 줄 「손절 · 목표 · 분할 매도」 대상 아님). 모르는 체결 종류(Kind)도 "" 로 빠짐 — 브리프 범위(익절 · 손절 사유) 밖이라 고치지 않음
+#
+# == 편집 뒤 열거(report.go 28 + report_w3cc.go 3) ==
+445	reporter.contributions	compare	e.Kind == EventDividend
+534	reporter.head	strings.Contains	strings.Contains(e.Reason, ReasonMinuteUnavailable)
+554	reporter.head	compare	e.Kind == EventExitUnavailable
+571	reporter.head	compare	t.Reason == TradeReasonDelayedStop
+577	reporter.head	compare	e.Kind == EventMinuteInvalid
+643	reporter.head	compare	e.Kind == EventHeld
+643	reporter.head	compare	e.Reason == ReasonEntryMinuteMissing
+702	reporter.dividendLine	compare	e.Kind == EventDividendUnreflected
+867	reporter.earningsLine	compare	s.Reason == EarnNotHeldWindow
+1240	reporter.laneATakeProfit	compare	t.Kind == TradeTakeProfit
+1240	reporter.laneATakeProfit	compare	t.Reason == "target_half"
+1240	reporter.laneATakeProfit	compare	t.Reason == reasonTargetFull
+1245	reporter.laneATakeProfit	compare	t.Reason == reasonTargetFull
+1585	reporter.atrRuleLines	compare	e.Kind != EventNotHeld
+1588	reporter.atrRuleLines	switch-tag	e.Reason
+1599	reporter.atrRuleLines	compare	t.Reason == TradeReasonHigh52BelowEntry
+1641	reporter.v3ReasonLines	compare	t.Kind == TradeOpenSell
+1641	reporter.v3ReasonLines	compare	t.Reason == "ma60_break_volume:"+TradeReasonHalfUnavailable
+1653	reporter.v3ReasonLines	compare	e.Kind == EventHeld
+1653	reporter.v3ReasonLines	compare	e.Reason == ReasonLadderExhausted
+1662	reporter.v3ReasonLines	switch-tag	e.Kind
+1722	exitPhrase	compare	t.Kind == TradeStop
+1724	exitPhrase	switch-tag	t.Reason
+1732	exitPhrase	compare	t.Kind == TradeTakeProfit
+1732	exitPhrase	compare	t.Reason == "target_half"
+1734	exitPhrase	compare	t.Kind == TradeTakeProfit
+1734	exitPhrase	compare	t.Reason == reasonTargetFull
+1741	exitPhrase	compare	t.Kind == TradeTakeProfit
+# 합계 28 자리
+208	reporter.laneAOtherTakeProfit	compare	t.Kind == TradeTakeProfit
+208	reporter.laneAOtherTakeProfit	compare	t.Reason != "target_half"
+208	reporter.laneAOtherTakeProfit	compare	t.Reason != reasonTargetFull
+# 합계 3 자리
+# 편집 뒤 줄 번호가 옮겨진 것 말고 달라진 것: exitPhrase 의 delayed_stop 비교가 switch 태그가 됨 · step_ strings 두 자리가 report_w3cc.go stepReason(CutPrefix · CutSuffix — 열거 도구는 .Reason 인자만 셈, stepReason 은 문자열 인자 reason 을 받아 셈 밖) · laneAOtherTakeProfit 세 비교가 더해짐.
+# 「조용히 빠짐 — 목록만」 넷(held 사건 그 밖 사유 · not_held 그 밖 사유 · open_sell 그 밖 사유 · laneATakeProfit 짝 없는 익절)과 모르는 체결 종류는 이 로트에서 고치지 않음(보고에 올림).
+# 새 파일 report_w3cc.go 의 갈래(열거 도구 밖 — 감사의견 Outcome 비교): auditUnconfirmedLine 은 처음에 Outcome 이 unconfirmed 가 아니면 모두 「확인됨」 으로 셌음
+# (모르는 값 · 빈 값에 기본값 — gstack 적대 리뷰 F6). 고침(Manager 판정, 후속 커밋): Audit 있는 기록의 Outcome 이 nonclean · pass · unconfirmed 밖이면
+# r.fail 로 리포트 실패(「<날짜> <종목> audit outcome %q is not a known outcome」) — TestW3ccAuditUnknownOutcomeFails.
+# heldNonclean 은 Outcome == nonclean 만 목록에 올림(다른 값은 이 절의 대상이 아님 — 해당 없음).

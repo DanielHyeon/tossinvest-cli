@@ -1,0 +1,63 @@
+{
+  "file": "tools/a233-lane-paper-compare/w3cc_report_test.go",
+  "source_sha256": "8ea2531882a5792a4e921c03e8013458455b57fcdd9b17ad046b8ad3f2b62b44",
+  "package": "main",
+  "function": "TestW3ccAuditOutcomeLiterals",
+  "signature": "TestW3ccAuditOutcomeLiterals(params=1, results=0)",
+  "start": {
+    "line": 382,
+    "column": 1
+  },
+  "end": {
+    "line": 387,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 383,
+        "column": 2
+      }
+    }
+  ],
+  "returns": null,
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 383,
+        "column": 28
+      },
+      "text": "string"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 383,
+        "column": 76
+      },
+      "text": "string"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 383,
+        "column": 127
+      },
+      "text": "string"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 384,
+        "column": 3
+      },
+      "text": "t.Errorf"
+    }
+  ],
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}
