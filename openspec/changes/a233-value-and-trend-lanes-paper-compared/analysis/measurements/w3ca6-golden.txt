@@ -1,0 +1,18 @@
+# W3c-A6 골든 재생성 — testdata/a233-lot1b-report-golden.txt(별도 커밋, 브리프 「골든」 · D10 89 처분 꼴)
+# 만든 법: A233_WRITE_REPORT_GOLDEN=1 systemd-run --user --scope --quiet -E A233_WRITE_REPORT_GOLDEN=1 -p MemoryMax=6G -p MemorySwapMax=0 -p OOMPolicy=continue \
+#   rtk proxy go test -count=1 -run TestReportGoldenAndDeterministic ./tools/a233-lane-paper-compare/ (묶음 B 작업 트리, 2026-12-09)
+# 전 sha256 75be65047e58e8e4 → 후 8c86dc61615cbd06 · 줄 수 139 → 139
+
+## 두 범주 표
+| 범주 | − 줄 | + 줄 |
+| 문구(같은 판정 · 같은 수치, 글자만 바뀜) | 1 | 1 |
+| 판정(판정 · 수치 · 줄의 있고 없음이 바뀜) | 0 | 0 |
+
+## − 줄마다 처분
+8줄 「다른 줄이 됨」(문구): 연속 줄 라벨 「사유 코드」 → 「사유 코드(상태 결측 전체)」(D10 95 사람 문구, 브리프 B4)
+  − - 논리 손절 판정 불가 연속 3회(레인 B — 종목 · 날짜 · 사유 코드): KR 이 기간 기록 없음 · US — (레인 B 는 KR 전용)
+  + - 논리 손절 판정 불가 연속 3회(레인 B — 종목 · 날짜 · 사유 코드(상태 결측 전체)): KR 이 기간 기록 없음 · US — (레인 B 는 KR 전용)
+
+## 안 바뀐 것
+감사의견 줄(7줄 「감사의견(레인 B — 고유 종목·접수번호): KR 이 기간 기록 없음 · US — …」)은 그대로 — 골든 상태에 레인 B 기록이 없어 새 내역 · 머리 줄 · 보고서 없음 줄이
+찍히지 않음(이 골든으로는 새 줄의 문구를 볼 수 없음 — 문구 고정은 w3ca6_report_test.go 와 TestW3ccAuditUnconfirmedRatio).
