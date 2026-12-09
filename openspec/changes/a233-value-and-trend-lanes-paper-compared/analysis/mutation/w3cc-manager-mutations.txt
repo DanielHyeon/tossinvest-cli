@@ -1,0 +1,90 @@
+# a233 W3c-C Manager 독립 변이 원장 — 하네스 analysis/harness/w3cc_mutation/manager_mutate.py(54개, 구현자 목록은 보지 않음)
+# 첫 판: 로트 03749f51d(패키지 sha256 4fb3ab7d…) — CAUGHT 49 · SURVIVED 4(c9 · s10 · l1 · l6) · BUILD-FAIL 1(e3 — Manager 가 변이를 잘못 씀: ok 미사용)
+# 둘째 판: 시험 보강 aacef4295(패키지 sha256 5339e0d4…) — 생존 넷 + 다시 쓴 e3 = CAUGHT 5. 합계 54 = CAUGHT 54.
+# 첫 판의 49 는 03749f51d 에서 잰 값 — aacef4295 는 _test.go 만 더함(git diff --stat 03749f51d..aacef4295 -- tools/: w3cc_report_test.go +57).
+
+## 첫 판(03749f51d)
+SOURCE sha256 4fb3ab7de85a04b2f746a3c0d9f6737b5087bfd8d2e2b058097f6a177d3076cb
+CONTROL (무변이) SURVIVED []
+c1 CAUGHT | 정확히 20% 에도 경고 | report_w3cc.go | 잡은 시험: TestW3ccAuditUnconfirmedRatio
+c2 CAUGHT | 문턱을 25% 로 | report_w3cc.go | 잡은 시험: TestW3ccAuditUnconfirmedRatio
+c3 CAUGHT | 같은 문서의 갈래를 마지막 날 값으로 덮음 | report_w3cc.go | 잡은 시험: TestW3ccAuditUnconfirmedRatio
+c4 CAUGHT | 고유 문서가 아니라 종목·일로 셈 | report_w3cc.go | 잡은 시험: TestW3ccAuditUnconfirmedRatio
+c5 CAUGHT | 종목을 빼고 접수번호만으로 묶음(빈 접수번호 두 종목이 하나로) | report_w3cc.go | 잡은 시험: TestW3ccAuditUnconfirmedRatio
+c6 CAUGHT | 못 읽음을 분모에 섞음 | report_w3cc.go | 잡은 시험: TestW3ccAuditUnconfirmedRatio
+c7 CAUGHT | 못 읽음을 종목·일로 셈 | report_w3cc.go | 잡은 시험: TestW3ccAuditUnconfirmedRatio
+c8 CAUGHT | 비율 소수 자리 0 | report_w3cc.go | 잡은 시험: TestW3ccAuditUnconfirmedRatio
+c9 SURVIVED | 확인 불가 0 을 판정 0 으로 적음 | report_w3cc.go | 잡은 시험: -
+c10 CAUGHT | 감사의견 줄: 기록 없음을 판정 0 으로 | report_w3cc.go | 잡은 시험: TestReportGoldenAndDeterministic, TestW3ccAuditUnconfirmedRatio
+s1 CAUGHT | 판정이 끊은 정확히 3회 줄을 버림 | report_w3cc.go | 잡은 시험: TestW3ccUnjudgedStreakClosedRun
+s2 CAUGHT | 판정이 서도 줄을 안 끊음 | report_w3cc.go | 잡은 시험: TestW3ccUnjudgedStreak, TestW3ccUnjudgedStreakClosedRun
+s3 CAUGHT | 사유 없음("")이 줄을 안 끊음(판정 불가로 셈) | report_w3cc.go | 잡은 시험: TestW3ccUnjudgedStreak, TestW3ccUnjudgedStreakClosedRun
+s4 CAUGHT | 열린 정확히 3회 줄을 버림 | report_w3cc.go | 잡은 시험: TestW3ccUnjudgedStreak
+s5 CAUGHT | 가장 최근이 아니라 가장 오래된 세 날짜 | report_w3cc.go | 잡은 시험: TestW3ccUnjudgedStreak, TestW3ccUnjudgedStreakClosedRun
+s6 CAUGHT | 정확히 3회에도 (연속 3회) 꼬리 | report_w3cc.go | 잡은 시험: TestW3ccUnjudgedStreak, TestW3ccUnjudgedStreakClosedRun
+s7 CAUGHT | 문턱 2회 | report_w3cc.go | 잡은 시험: TestReportGoldenAndDeterministic, TestW3ccUnjudgedStreak, TestW3ccUnjudgedStreakClosedRun
+s8 CAUGHT | 문턱 4회 | report_w3cc.go | 잡은 시험: TestReportGoldenAndDeterministic, TestW3ccUnjudgedStreak, TestW3ccUnjudgedStreakClosedRun
+s9 CAUGHT | 사유 코드 중복을 안 거름 | report_w3cc.go | 잡은 시험: TestW3ccUnjudgedStreak, TestW3ccUnjudgedStreakClosedRun
+s10 SURVIVED | 한 종목이면 경고 표시 없음 | report_w3cc.go | 잡은 시험: -
+s11 CAUGHT | 짧은 열린 줄이 끊긴 긴 줄을 덮음 · 1회도 줄로 침 | report_w3cc.go | 잡은 시험: TestW3cbUpsideNonPositiveHeld, PANIC panic: runtime error: slice bounds out of range [-2:] [recovered, repanicked]
+s12 CAUGHT | 연속 줄: 기록 없음을 0종목으로 | report_w3cc.go | 잡은 시험: TestReportGoldenAndDeterministic, TestW3ccUnjudgedStreak
+s13 CAUGHT | 사유 코드를 버림 | report_w3cc.go | 잡은 시험: TestW3ccUnjudgedStreak, TestW3ccUnjudgedStreakClosedRun
+h1 CAUGHT | 후보를 보유 목록에 섞음 | report_w3cc.go | 잡은 시험: TestW3ccHeldNoncleanList
+h2 CAUGHT | 통과도 비적정 목록에(확인 불가만 뺌) | report_w3cc.go | 잡은 시험: TestW3ccHeldNoncleanList
+h3 CAUGHT | 판정 불가를 사유 없음으로 적음 | report_w3cc.go | 잡은 시험: TestW3ccHeldNoncleanList
+h4 CAUGHT | 사유 없음을 빈 글자로 적음 | report_w3cc.go | 잡은 시험: TestW3ccHeldNoncleanList, TestW3ccHeldNoncleanOneLine
+h5 CAUGHT | 대상 0 을 기록 없음으로 | report_w3cc.go | 잡은 시험: TestW3ccHeldNoncleanList
+h6 CAUGHT | 절: 기록 없음을 없음으로 | report_w3cc.go | 잡은 시험: TestReportGoldenAndDeterministic, TestW3ccHeldNoncleanList
+h7 CAUGHT | 원문의 \n 을 그대로 둠(행이 깨짐) | report_w3cc.go | 잡은 시험: TestW3ccHeldNoncleanList, TestW3ccHeldNoncleanOneLine
+h8 CAUGHT | 낱말 · 원문 맞바꿈 | report_w3cc.go | 잡은 시험: TestW3ccHeldNoncleanList, TestW3ccHeldNoncleanOneLine
+h9 CAUGHT | 빈 값을 기록 없음으로 안 적음 | report_w3cc.go | 잡은 시험: TestW3ccHeldNoncleanList
+h10 CAUGHT | 감사의견 접수번호 대신 논리 손절 근거 접수번호 | report_w3cc.go | 잡은 시험: TestW3ccHeldNoncleanList, TestW3ccHeldNoncleanOneLine
+l1 SURVIVED | 전량 익절을 그 밖으로 셈 | report_w3cc.go | 잡은 시험: -
+l2 CAUGHT | 레인 B 익절을 셈 | report_w3cc.go | 잡은 시험: TestReportGoldenAndDeterministic, TestW3ccLaneAOtherTakeProfit
+l3 CAUGHT | 익절 아닌 체결도 그 밖 익절로 | report_w3cc.go | 잡은 시험: TestReportGoldenAndDeterministic, TestW3ccLaneAOtherTakeProfit
+l4 CAUGHT | 0건에도 줄을 냄 | report_w3cc.go | 잡은 시험: TestReportGoldenAndDeterministic, TestW3ccLaneAOtherTakeProfit
+l5 CAUGHT | 빈 사유가 안 보임 | report_w3cc.go | 잡은 시험: TestW3ccLaneAOtherTakeProfit
+l6 SURVIVED | US 를 안 셈 | report_w3cc.go | 잡은 시험: -
+t1 CAUGHT | 빈 사유에 따옴표 없음 | report_w3cc.go | 잡은 시험: TestW3ccLaneAOtherTakeProfit, TestW3ccUnknownExitReasons
+t2 CAUGHT | step_x 를 분할 매도로 | report_w3cc.go | 잡은 시험: TestW3ccUnknownExitReasons
+t3 CAUGHT | step_ (번호 없음)를 분할 매도로 | report_w3cc.go | 잡은 시험: TestW3ccUnknownExitReasons
+e1 CAUGHT | 모르는 손절 사유를 조용히 뺌 | report.go | 잡은 시험: TestW3ccUnknownExitReasons
+e2 CAUGHT | 1주 · 소수 주 문장 맞바꿈 | report.go | 잡은 시험: TestW3cbHalfUnavailableShown, TestW3ccFractionalFullTakeProfit
+e3 BUILD-FAIL | 모르는 익절 사유를 분할 매도 꼴로 | report.go | 잡은 시험: ./report.go:1742:18: declared and not used: ok
+e4 CAUGHT | 시가 매도가 그 밖 익절로 나옴 | report.go | 잡은 시험: TestW3cbHalfUnavailableShown, TestW3ccUnknownExitReasons
+e5 CAUGHT | 특정 모르는 사유 하나를 조용히 뺌(시험이 쓰는 글자면 잡힘 — 양성 대조) | report.go | 잡은 시험: TestW3ccUnknownExitReasons
+p1 CAUGHT | 되돌림 줄이 첫 줄 | report.go | 잡은 시험: TestReportGoldenAndDeterministic, TestW3cbHeadWarningFirst, TestW3ccRevertLineSecond
+p2 CAUGHT | 두 경고 줄이 출처 줄 뒤로 | report.go | 잡은 시험: TestReportGoldenAndDeterministic
+p3 CAUGHT | 새 절이 논리 손절 기록 앞 | report.go | 잡은 시험: TestReportGoldenAndDeterministic, TestW3ccHeldNoncleanList
+f1 CAUGHT | pass 를 모르는 갈래로 봄 | report_w3cc.go | 잡은 시험: TestW3ccAuditUnconfirmedRatio, TestW3ccAuditUnknownOutcomeFails, TestW3ccHeldNoncleanList
+f2 CAUGHT | 모르는 갈래를 실패시키지 않고 확인됨으로 셈 | report_w3cc.go | 잡은 시험: TestW3ccAuditUnknownOutcomeFails
+f3 CAUGHT | 빈 갈래를 받아 줌 | report_w3cc.go | 잡은 시험: TestW3ccAuditUnknownOutcomeFails
+p4 CAUGHT | 그 밖 익절 줄 호출을 뺌 | report.go | 잡은 시험: TestW3ccLaneAOtherTakeProfit
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 4fb3ab7de85a04b2f746a3c0d9f6737b5087bfd8d2e2b058097f6a177d3076cb unchanged
+합계 BUILD-FAIL 1 · CAUGHT 49 · SURVIVED 4
+rc=0 ALLDONE
+
+## 둘째 판(aacef4295 — c9 s10 l1 l6 e3)
+SOURCE sha256 5339e0d4ddf1368aff3eecc0757601a2fd7ec2ab1207c92c3d497e0b3502d460
+CONTROL (무변이) SURVIVED []
+c9 CAUGHT | 확인 불가 0 을 판정 0 으로 적음 | report_w3cc.go | 잡은 시험: TestW3ccAuditUnconfirmedRatio
+s10 CAUGHT | 한 종목이면 경고 표시 없음 | report_w3cc.go | 잡은 시험: TestW3ccUnjudgedStreakOneSymbol
+l1 CAUGHT | 전량 익절을 그 밖으로 셈 | report_w3cc.go | 잡은 시험: TestW3ccLaneAOtherTakeProfitMarkets
+l6 CAUGHT | US 를 안 셈 | report_w3cc.go | 잡은 시험: TestW3ccLaneAOtherTakeProfitMarkets
+e3 CAUGHT | 모르는 익절 사유를 분할 매도 꼴로 | report.go | 잡은 시험: TestW3ccUnknownExitReasons
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 5339e0d4ddf1368aff3eecc0757601a2fd7ec2ab1207c92c3d497e0b3502d460 unchanged
+합계 CAUGHT 5
+
+## 셋째 판(bd5afbdfa — 1주 판정을 값 비교로 고친 자리: e2 앵커 갱신 + e6 ~ e9, 옮긴 자리의 하네스로 실행). 합계 58 = CAUGHT 58.
+SOURCE sha256 44be52bf7b4a1fecc319e40e42f4908b43fa1f580ae55d5576e68aa3b26da525
+CONTROL (무변이) SURVIVED []
+e2 CAUGHT | 1주 · 소수 주 문장 맞바꿈 | report.go | 잡은 시험: TestW3cbHalfUnavailableShown, TestW3ccFractionalFullTakeProfit
+e6 CAUGHT | 글자 비교로 되돌림(US 1.0000 이 소수 주 문장) | report.go | 잡은 시험: TestW3ccFractionalFullTakeProfit
+e7 CAUGHT | 읽기 실패를 1주로 침 | report.go | 잡은 시험: TestW3ccFractionalFullTakeProfit
+e8 CAUGHT | 1 이상을 1주로 침 | report.go | 잡은 시험: TestW3ccFractionalFullTakeProfit
+e9 CAUGHT | 1 이하(소수 주)를 1주로 침 | report.go | 잡은 시험: TestW3cbHalfUnavailableShown, TestW3ccFractionalFullTakeProfit
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 44be52bf7b4a1fecc319e40e42f4908b43fa1f580ae55d5576e68aa3b26da525 unchanged
+합계 CAUGHT 5
