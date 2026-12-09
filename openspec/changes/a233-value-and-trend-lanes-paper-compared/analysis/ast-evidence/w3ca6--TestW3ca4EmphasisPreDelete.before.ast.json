@@ -1,0 +1,55 @@
+{
+  "file": "tools/a233-lane-paper-compare/w3ca4_test.go",
+  "source_sha256": "1ecced0ff8932df2aa248387577d646358eab4a2df60246d2689170d5036fba5",
+  "package": "main",
+  "function": "TestW3ca4EmphasisPreDelete",
+  "signature": "TestW3ca4EmphasisPreDelete(params=1, results=0)",
+  "start": {
+    "line": 102,
+    "column": 1
+  },
+  "end": {
+    "line": 109,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "range",
+      "at": {
+        "line": 103,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "range",
+      "at": {
+        "line": 106,
+        "column": 2
+      }
+    }
+  ],
+  "returns": null,
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 104,
+        "column": 3
+      },
+      "text": "w3ca4Fire"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 107,
+        "column": 3
+      },
+      "text": "w3ca4Fire"
+    }
+  ],
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}

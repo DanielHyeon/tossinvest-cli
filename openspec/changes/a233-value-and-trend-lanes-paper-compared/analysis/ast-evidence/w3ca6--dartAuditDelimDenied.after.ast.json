@@ -1,0 +1,133 @@
+{
+  "file": "tools/a233-lane-paper-compare/opendart_audit.go",
+  "source_sha256": "99609c9c6347eec826edc69730abb3f38641dc5b2db447279d2fc58ff61a9d15",
+  "package": "main",
+  "function": "dartAuditDelimDenied",
+  "signature": "dartAuditDelimDenied(params=4, results=1)",
+  "start": {
+    "line": 235,
+    "column": 1
+  },
+  "end": {
+    "line": 246,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 236,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "range",
+      "at": {
+        "line": 239,
+        "column": 2
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "if",
+      "at": {
+        "line": 241,
+        "column": 3
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 237,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 242,
+        "column": 4
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 245,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 236,
+        "column": 12
+      },
+      "text": "len"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 236,
+        "column": 44
+      },
+      "text": "strings.ContainsRune"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 240,
+        "column": 16
+      },
+      "text": "utf8.RuneCountInString"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 241,
+        "column": 11
+      },
+      "text": "len"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 241,
+        "column": 22
+      },
+      "text": "string"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 241,
+        "column": 54
+      },
+      "text": "len"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 241,
+        "column": 84
+      },
+      "text": "unicode.IsLetter"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 240,
+        "column": 3
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

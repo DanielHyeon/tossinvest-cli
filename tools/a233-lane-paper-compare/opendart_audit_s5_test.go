@@ -34,8 +34,8 @@ func auditS5Run(t *testing.T, cases []auditS5Case) {
 func TestDartAuditD1076HumanFour(t *testing.T) {
 	// 「…에 한정되지 않습니다」 → 부정 → 판정 제외: 그 「한정」 은 비적정 근거가 아님(다른 낱말이 없어 확인 불가로 넘어감)
 	const negated = "…에 한정되지 않습니다"
-	rs, _, nl := dartAuditStrip(negated)
-	if i := dartAuditHit(rs, nl, dartAuditQualifiedWord); i != -1 {
+	rs, _, nl, sp := dartAuditStrip(negated)
+	if i := dartAuditHit(rs, nl, sp, dartAuditQualifiedWord); i != -1 {
 		t.Fatalf("D10 76 「%s」 한정 hit = %d, want -1(판정 제외)", negated, i)
 	}
 	auditS5Run(t, []auditS5Case{

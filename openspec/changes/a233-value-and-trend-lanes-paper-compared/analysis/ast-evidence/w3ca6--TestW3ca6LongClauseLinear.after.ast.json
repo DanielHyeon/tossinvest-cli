@@ -1,0 +1,117 @@
+{
+  "file": "tools/a233-lane-paper-compare/w3ca6_test.go",
+  "source_sha256": "600c8d3877ccac83d0126f9b49f595cd8b70b17097f3c13b497317586f712d6a",
+  "package": "main",
+  "function": "TestW3ca6LongClauseLinear",
+  "signature": "TestW3ca6LongClauseLinear(params=1, results=0)",
+  "start": {
+    "line": 202,
+    "column": 1
+  },
+  "end": {
+    "line": 216,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "range",
+      "at": {
+        "line": 203,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 212,
+        "column": 3
+      }
+    }
+  ],
+  "returns": null,
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 207,
+        "column": 4
+      },
+      "text": "strings.Repeat"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 208,
+        "column": 4
+      },
+      "text": "strings.Repeat"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 210,
+        "column": 12
+      },
+      "text": "time.Now"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 211,
+        "column": 3
+      },
+      "text": "w3ca6Want"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 212,
+        "column": 11
+      },
+      "text": "time.Since"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 213,
+        "column": 4
+      },
+      "text": "t.Fatalf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 213,
+        "column": 50
+      },
+      "text": "len"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 213,
+        "column": 54
+      }
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 210,
+        "column": 3
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 212,
+        "column": 6
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

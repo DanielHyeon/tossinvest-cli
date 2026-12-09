@@ -1,0 +1,57 @@
+# W3c-A6 묶음 A 변이 원장 — 하네스 harness/w3ca6_mutation/mutate.py(공용 틀 w2c_mutation/mutate.py · 사본 · 무변이 대조군 앞뒤 · 메모리 상한 6G), go1.26.5, 2026-12-09
+# 첫 판 35 = CAUGHT 33 · SURVIVED 2(A06 · A31) → 시험 보강(w3ca6_test.go: TestW3ca6Neighbours 넷 줄 · TestW3ca6BranchOrderPinned 새 함수 — 생산 변경 0) → 둘만 다시 → CAUGHT 2. 합 35/35.
+# A06: 물결 · 빗금 경계 — 이웃 「한정 ~ 없음」 류는 경계든 아니든 판정이 같아 못 잡았음 → 경계 여부로 판정이 갈리는 꼴(「면제~한정됨」 · 「한정 ~ 특기사항 없음」)을 지금 판정으로 고정.
+# A31: 범위 표지를 예외 뒤로 — 행동상 동등(표지가 늘 닫는 괄호로 끝나 그 「한정」 의 절 끝이 구분자가 아님). 우연한 안전이라 갈래 차례를 AST 구조 시험으로 고정.
+# 둘째 판 뒤 opendart_audit.go 는 주석 두 곳만 바뀜(f7b52d7f… → 99609c9c…, 코드 같음 — D10 80 을 적은 줄을 원래 꼴로 되돌림). 변이 앵커 35 는 그대로 맞음(--dry: 「dry: 35 mutants, bad 0」) — 다시 돌리지 않음.
+
+## 첫 판
+SOURCE sha256 0b57e6da7d9827cf760aad3831d15012f4f04b1c275c53acb92f6a89b918b077
+CONTROL (무변이) SURVIVED []
+A01 CAUGHT | 대시 `-` 를 뺌 → 0336 · 0513 · 행렬 `-` 줄 | opendart_audit.go | 잡은 시험: TestDartAuditS6ClauseStops, TestW3ca4EmphasisPreDelete, TestW3ca6FullwidthDelimiters, TestW3ca6HumanExpectations, TestW3ca6NoCleanWordUnconfirmed, TestW3ca6Probes, TestW3ca6StillFires, TestW3ca6WordBoundaryTwoLines, TestW3ca6WordDelimiterMatrix
+A02 CAUGHT | 대시 `–` 를 뺌 → 행렬 `–` 줄 | opendart_audit.go | 잡은 시험: TestW3ca6WordDelimiterMatrix
+A03 CAUGHT | 대시 `—` 를 뺌 → 행렬 `—` 줄 · 「한정의견 — 해당 없음」 | opendart_audit.go | 잡은 시험: TestW3ca6FullwidthDelimiters, TestW3ca6NoCleanWordUnconfirmed, TestW3ca6Probes, TestW3ca6WordDelimiterMatrix
+A04 CAUGHT | 쌍점 `:` 를 뺌 → 행렬 `:` 줄 · D10 91 되돌림 줄 | opendart_audit.go | 잡은 시험: TestW3ca5cHumanDecisionsPinned, TestW3ca6FullwidthDelimiters, TestW3ca6HumanExpectations, TestW3ca6NoCleanWordUnconfirmed, TestW3ca6Probes, TestW3ca6WordBoundaryTwoLines, TestW3ca6WordDelimiterMatrix
+A05 CAUGHT | `-` 를 빼기 기호 `−` 로 바꿈 → `-` 줄 · 빼기 기호 이웃 | opendart_audit.go | 잡은 시험: TestDartAuditS6ClauseStops, TestW3ca4EmphasisPreDelete, TestW3ca6FullwidthDelimiters, TestW3ca6HumanExpectations, TestW3ca6NoCleanWordUnconfirmed, TestW3ca6Probes, TestW3ca6StillFires, TestW3ca6WordBoundaryTwoLines, TestW3ca6WordDelimiterMatrix
+A06 SURVIVED | 물결 · 빗금을 구분자에 더함 → 「한정 ~ 없음」 · 「한정 / 없음」 이웃(지금 판정) | opendart_audit.go | 잡은 시험: -
+A07 CAUGHT | 예외 「없음」 뺌 → 행렬 · 두 줄 시험 | opendart_audit.go | 잡은 시험: TestW3ca6LongClauseLinear, TestW3ca6Neighbours, TestW3ca6NoCleanWordUnconfirmed, TestW3ca6Probes, TestW3ca6WordBoundaryTwoLines, TestW3ca6WordDelimiterMatrix
+A08 CAUGHT | 예외 「없습니다」 뺌 → 행렬 · 두 줄 시험 | opendart_audit.go | 잡은 시험: TestW3ca6HumanExpectations, TestW3ca6NoCleanWordUnconfirmed, TestW3ca6WordBoundaryTwoLines, TestW3ca6WordDelimiterMatrix
+A09 CAUGHT | 예외 「아님」 뺌 → 행렬 · 두 줄 시험 | opendart_audit.go | 잡은 시험: TestW3ca6WordBoundaryTwoLines, TestW3ca6WordDelimiterMatrix
+A10 CAUGHT | 예외 「아닙니다」 뺌 → 행렬 · 두 줄 시험 | opendart_audit.go | 잡은 시험: TestW3ca6HumanExpectations, TestW3ca6NoCleanWordUnconfirmed, TestW3ca6Probes, TestW3ca6WordBoundaryTwoLines, TestW3ca6WordDelimiterMatrix
+A11 CAUGHT | 예외 「않음」 뺌 → 행렬 · 두 줄 시험 | opendart_audit.go | 잡은 시험: TestDartAuditS6ClauseStops, TestW3ca6HumanExpectations, TestW3ca6WordBoundaryTwoLines, TestW3ca6WordDelimiterMatrix
+A12 CAUGHT | 예외 「않습니다」 뺌 → 행렬 · 두 줄 시험 | opendart_audit.go | 잡은 시험: TestW3ca6HumanExpectations, TestW3ca6WordBoundaryTwoLines, TestW3ca6WordDelimiterMatrix
+A13 CAUGHT | 예외 「아니오」 뺌 → 행렬 · 두 줄 시험 | opendart_audit.go | 잡은 시험: TestW3ca6Probes, TestW3ca6WordBoundaryTwoLines, TestW3ca6WordDelimiterMatrix
+A14 CAUGHT | 예외 「아니요」 뺌 → 행렬 · 두 줄 시험 | opendart_audit.go | 잡은 시험: TestW3ca6WordBoundaryTwoLines, TestW3ca6WordDelimiterMatrix
+A15 CAUGHT | 예외 「해당없음」 뺌 → 행렬 · 두 줄 시험 | opendart_audit.go | 잡은 시험: TestW3ca3GlossDroppedEqualsPlain, TestW3ca6HumanExpectations, TestW3ca6Neighbours, TestW3ca6NoCleanWordUnconfirmed, TestW3ca6Probes, TestW3ca6WordBoundaryTwoLines, TestW3ca6WordDelimiterMatrix
+A16 CAUGHT | 예외 「해당사항없음」 뺌 → 행렬 · 두 줄 시험 | opendart_audit.go | 잡은 시험: TestW3ca5cHumanDecisionsPinned, TestW3ca6FullwidthDelimiters, TestW3ca6HumanExpectations, TestW3ca6NoCleanWordUnconfirmed, TestW3ca6Probes, TestW3ca6WordBoundaryTwoLines, TestW3ca6WordDelimiterMatrix
+A17 CAUGHT | 예외 「미해당」 뺌 → 행렬 · 두 줄 시험 | opendart_audit.go | 잡은 시험: TestW3ca6WordBoundaryTwoLines, TestW3ca6WordDelimiterMatrix
+A18 CAUGHT | 「특기사항없음」 을 예외에 넣음 → 「한정 - 특기사항 없음」 발동 고정 | opendart_audit.go | 잡은 시험: TestW3ca4EmphasisPreDelete, TestW3ca6FullwidthDelimiters, TestW3ca6HumanExpectations, TestW3ca6StillFires
+A19 CAUGHT | 「강조사항아님」 을 예외에 넣음 → 「한정 - 강조사항 아님」 발동 고정 | opendart_audit.go | 잡은 시험: TestW3ca4EmphasisPreDelete, TestW3ca6StillFires, TestW3caD1085S6Four
+A20 CAUGHT | 낱말 경계 검사 뺌(접두만) → 「없음이 아님」 류 발동 고정 | opendart_audit.go | 잡은 시험: TestW3ca6HumanExpectations, TestW3ca6Probes, TestW3ca6WordBoundaryTwoLines
+A21 CAUGHT | 원문 공백 경계 뺌 → 「…해당사항 없음 감사인 가나회계법인」 · 「없음 특기사항 없음」 통과 | opendart_audit.go | 잡은 시험: TestW3ca6HumanExpectations, TestW3ca6NoCleanWordUnconfirmed, TestW3ca6Probes
+A22 CAUGHT | 글 끝 경계 뺌(어휘가 글 끝이면 거짓) → 행렬 | opendart_audit.go | 잡은 시험: TestDartAuditS6ClauseStops, TestW3ca3GlossDroppedEqualsPlain, TestW3ca5cHumanDecisionsPinned, TestW3ca6FullwidthDelimiters, TestW3ca6HumanExpectations, TestW3ca6LongClauseLinear, TestW3ca6Neighbours, TestW3ca6NoCleanWordUnconfirmed, TestW3ca6Probes, TestW3ca6WordBoundaryTwoLines, TestW3ca6WordDelimiterMatrix
+A23 CAUGHT | 줄바꿈 경계 뺌 → 「한정: 없음\n특기사항 없음」 통과 | opendart_audit.go | 잡은 시험: TestW3ca6Probes
+A24 CAUGHT | 글자 아님 경계 뺌 → 「한정: 없음(주1)」 통과 | opendart_audit.go | 잡은 시험: TestW3ca6Probes
+A25 CAUGHT | dartAuditStrip 이 공백 자리를 안 적음 → 원문 공백 경계 시험 | opendart_audit.go | 잡은 시험: TestW3ca6HumanExpectations, TestW3ca6NoCleanWordUnconfirmed, TestW3ca6Probes
+A26 CAUGHT | dartAuditDropGloss 가 sp 를 버림 → 묶음 꼴 필드 목록(성질 시험) | opendart_audit.go | 잡은 시험: TestW3ca6HumanExpectations, TestW3ca6NoCleanWordUnconfirmed, TestW3ca6Probes
+A27 CAUGHT | 예외를 접두가 아니라 포함으로 → 「한정 - 특기사항 없음」 발동 고정 | opendart_audit.go | 잡은 시험: TestW3ca4EmphasisPreDelete, TestW3ca6HumanExpectations, TestW3ca6StillFires, TestW3ca6WordBoundaryTwoLines
+A28 CAUGHT | 구분자 없이도 예외(마침표 · 괄호 · 줄 끝 뒤) → 「한정. 없음」 류 · 이웃 | opendart_audit.go | 잡은 시험: TestDartAuditD1076WindowStops, TestDartAuditS6ClauseStops, TestDartAuditS6QualifiedTermForms, TestW3ca2GlossExactContent, TestW3ca4AfterWindowToClauseEnd, TestW3caD1085S6Four
+A29 CAUGHT | 구분자와 어휘 사이 줄바꿈을 넘어 예외 → 「한정 -\n없음」 발동 고정 | opendart_audit.go | 잡은 시험: TestW3ca6Neighbours
+A30 CAUGHT | 구분자 앞 줄바꿈 검사 뺌(줄바꿈이 먼저 절을 끊어도 그 줄 첫 글자가 구분자면 예외) → 「한정\n- 없음」 발동 고정 | opendart_audit.go | 잡은 시험: TestW3ca6Neighbours
+A31 SURVIVED | 범위 표지 갈래를 구분자 예외 뒤로(예외를 앞으로) → 「한정(별도) - 해당 없음」 발동 고정 | opendart_audit.go | 잡은 시험: -
+A32 CAUGHT | 구분자 예외를 용어 꼴 갈래 뒤로 → 「한정의견: 없음」 · D10 91 되돌림 줄 | opendart_audit.go | 잡은 시험: TestW3ca5cHumanDecisionsPinned, TestW3ca6HumanExpectations, TestW3ca6NoCleanWordUnconfirmed, TestW3ca6Probes
+A33 CAUGHT | 절 끝 대신 「한정」 바로 뒤를 구분자로 봄 → 「한정의견: 없음」 · 「한정되는 것은 - 아닙니다」 | opendart_audit.go | 잡은 시험: TestDartAuditS6ClauseStops, TestW3ca5cHumanDecisionsPinned, TestW3ca6HumanExpectations, TestW3ca6LongClauseLinear, TestW3ca6NoCleanWordUnconfirmed, TestW3ca6Probes
+A34 CAUGHT | 앞 창이 구분자에서 안 끊김(뒤 창만 경계) → 0336 「면제-한정됨」 | opendart_audit.go | 잡은 시험: TestDartAuditS6ClauseStops, TestW3ca6HumanExpectations
+A35 CAUGHT | 뒤 창이 구분자에서 안 끊김(앞 창만 경계) → 0513 「한정 - 사항 없음」 | opendart_audit.go | 잡은 시험: TestW3ca4EmphasisPreDelete, TestW3ca5cHumanDecisionsPinned, TestW3ca6FullwidthDelimiters, TestW3ca6HumanExpectations, TestW3ca6NoCleanWordUnconfirmed, TestW3ca6Probes, TestW3ca6StillFires, TestW3ca6WordBoundaryTwoLines, TestW3ca6WordDelimiterMatrix
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 0b57e6da7d9827cf760aad3831d15012f4f04b1c275c53acb92f6a89b918b077 unchanged
+합계 CAUGHT 33 · SURVIVED 2
+rc=0
+
+## 둘째 판(A06 · A31 만, 시험 보강 뒤)
+SOURCE sha256 5a652a8b72c90a75a9bab35a8b2cad26dd53d6b8749eb76154a2f6c1459b446d
+CONTROL (무변이) SURVIVED []
+A06 CAUGHT | 물결 · 빗금을 구분자에 더함 → 「한정 ~ 없음」 · 「한정 / 없음」 이웃(지금 판정) | opendart_audit.go | 잡은 시험: TestW3ca6Neighbours
+A31 CAUGHT | 범위 표지 갈래를 구분자 예외 뒤로(예외를 앞으로) → 「한정(별도) - 해당 없음」 발동 고정 | opendart_audit.go | 잡은 시험: TestW3ca6BranchOrderPinned
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 5a652a8b72c90a75a9bab35a8b2cad26dd53d6b8749eb76154a2f6c1459b446d unchanged
+합계 CAUGHT 2

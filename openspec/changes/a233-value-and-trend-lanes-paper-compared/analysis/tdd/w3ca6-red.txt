@@ -1,0 +1,82 @@
+# W3c-A6 RED — 측정 2026-12-09T09:45:25Z, 생산 = 8077e5c80(opendart_audit.go sha256 ba56262336cb5125 — 안 고침) + 시험 편집(기존 넷 · 새 w3ca6_test.go), go1.26.5
+# 명령: systemd-run --user --scope --quiet -p MemoryMax=6G -p MemorySwapMax=0 -p OOMPolicy=continue rtk proxy go test -count=1 -v ./tools/a233-lane-paper-compare/ → rc 1
+# 최상위 PASS 588 · FAIL 10. 기준선(8077e5c80 그대로) 588/0/0.
+# FAIL 기존 셋(기대값을 사람 결정대로 바꾼 것 — measurements/w3ca6-expectation-changes.txt) + 새 일곱. 새 시험 중 Neighbours · GlossEqualsPlain · LongClauseLinear 셋은 RED 에서 이미 PASS(비퇴행 걸쇠 — 지금 동작을 지키는 시험).
+# 주의: w3ca6_test.go 는 이 측정 뒤 gofmt -w 를 한 번 적용함(그 사이 시험 내용 변화 여부는 따로 재지 않음 — GREEN 기록의 sha 가 커밋본).
+
+    s6_audit_clause_test.go:168: "적정의견.면제-한정됨" verdict = pass word="" unconfirmed="", want nonclean "한정" ""
+--- FAIL: TestDartAuditS6ClauseStops (0.00s)
+    w3ca4_test.go:108: "한정 - 사항 없음" → unconfirmed[], want fire=true
+    w3ca4_test.go:108: "한정 - 특기사항 없음" → unconfirmed[], want fire=true
+--- FAIL: TestW3ca4EmphasisPreDelete (0.00s)
+    w3ca5c_test.go:139: "한정의견: 해당사항 없음" → nonclean[한정], want fire=false
+    w3ca5c_test.go:140: "적정의견. 한정의견: 해당사항 없음" → nonclean[한정], want fire=false
+--- FAIL: TestW3ca5cHumanDecisionsPinned (0.00s)
+    w3ca6_test.go:51: "한정 - 사항 없음" → unconfirmed[], want nonclean
+    w3ca6_test.go:51: "한정 - 특기사항 없음" → unconfirmed[], want nonclean
+    w3ca6_test.go:51: "한정(限定) - 사항 없음" → unconfirmed[], want nonclean
+    w3ca6_test.go:51: "한정(限定) - 특기사항 없음" → unconfirmed[], want nonclean
+    w3ca6_test.go:51: "적정의견.면제-한정됨" → pass[], want nonclean
+    w3ca6_test.go:51: "적정의견. 한정 - 없음이 아님" → pass[], want nonclean
+    w3ca6_test.go:51: "적정의견. 한정의견: 해당사항 없음 감사인 가나회계법인" → nonclean[한정], want pass
+    w3ca6_test.go:51: "적정의견. 한정: 아닙니다" → nonclean[한정], want pass
+--- FAIL: TestW3ca6HumanExpectations (0.00s)
+    w3ca6_test.go:62: "한정: 아닙니다" → nonclean[한정], want unconfirmed
+    w3ca6_test.go:62: "한정의견: 해당사항 없음 감사인 가나회계법인" → nonclean[한정], want unconfirmed
+    w3ca6_test.go:62: "한정의견 - 없음" → nonclean[한정], want unconfirmed
+    w3ca6_test.go:62: "한정의견: 없음" → nonclean[한정], want unconfirmed
+    w3ca6_test.go:62: "한정의견 — 해당 없음" → nonclean[한정], want unconfirmed
+    w3ca6_test.go:62: "한정의견: 해당사항 없음" → nonclean[한정], want unconfirmed
+--- FAIL: TestW3ca6NoCleanWordUnconfirmed (0.00s)
+    w3ca6_test.go:76: "적정의견. 한정 - 아닙니다" → nonclean[한정], want pass
+    w3ca6_test.go:78: "적정의견. 한정 - 아닙니다" → nonclean, want not nonclean(행렬 어느 줄도 비적정 아님)
+    w3ca6_test.go:76: "적정의견. 한정 – 아닙니다" → nonclean[한정], want pass
+    w3ca6_test.go:78: "적정의견. 한정 – 아닙니다" → nonclean, want not nonclean(행렬 어느 줄도 비적정 아님)
+    w3ca6_test.go:76: "적정의견. 한정 — 아닙니다" → nonclean[한정], want pass
+    w3ca6_test.go:78: "적정의견. 한정 — 아닙니다" → nonclean, want not nonclean(행렬 어느 줄도 비적정 아님)
+    w3ca6_test.go:76: "적정의견. 한정 : 아닙니다" → nonclean[한정], want pass
+    w3ca6_test.go:78: "적정의견. 한정 : 아닙니다" → nonclean, want not nonclean(행렬 어느 줄도 비적정 아님)
+    w3ca6_test.go:76: "적정의견. 한정 - 미해당" → nonclean[한정], want pass
+    w3ca6_test.go:78: "적정의견. 한정 - 미해당" → nonclean, want not nonclean(행렬 어느 줄도 비적정 아님)
+    w3ca6_test.go:76: "적정의견. 한정 – 미해당" → nonclean[한정], want pass
+    w3ca6_test.go:78: "적정의견. 한정 – 미해당" → nonclean, want not nonclean(행렬 어느 줄도 비적정 아님)
+    w3ca6_test.go:76: "적정의견. 한정 — 미해당" → nonclean[한정], want pass
+    w3ca6_test.go:78: "적정의견. 한정 — 미해당" → nonclean, want not nonclean(행렬 어느 줄도 비적정 아님)
+    w3ca6_test.go:76: "적정의견. 한정 : 미해당" → nonclean[한정], want pass
+    w3ca6_test.go:78: "적정의견. 한정 : 미해당" → nonclean, want not nonclean(행렬 어느 줄도 비적정 아님)
+--- FAIL: TestW3ca6WordDelimiterMatrix (0.00s)
+    w3ca6_test.go:101: "적정의견. 한정 - 없음이 아님" → pass[], want nonclean
+    w3ca6_test.go:101: "적정의견. 한정 - 없습니다만" → pass[], want nonclean
+    w3ca6_test.go:101: "적정의견. 한정 - 아님이 아님" → pass[], want nonclean
+    w3ca6_test.go:100: "적정의견. 한정 - 아닙니다" → nonclean[한정], want pass
+    w3ca6_test.go:101: "적정의견. 한정 - 않음이 아님" → pass[], want nonclean
+    w3ca6_test.go:101: "적정의견. 한정 - 않습니다만" → pass[], want nonclean
+    w3ca6_test.go:101: "적정의견. 한정 - 아니오라고 볼 수 없음" → unconfirmed[], want nonclean
+    w3ca6_test.go:101: "적정의견. 한정 - 아니요라고 볼 수 없음" → unconfirmed[], want nonclean
+    w3ca6_test.go:101: "적정의견. 한정 - 해당 없음이 아님" → pass[], want nonclean
+    w3ca6_test.go:101: "적정의견. 한정 - 해당없음이 아님" → pass[], want nonclean
+    w3ca6_test.go:101: "적정의견. 한정 - 해당사항 없음이 아님" → pass[], want nonclean
+    w3ca6_test.go:101: "적정의견. 한정 - 해당사항없음이 아님" → pass[], want nonclean
+    w3ca6_test.go:100: "적정의견. 한정 - 미해당" → nonclean[한정], want pass
+    w3ca6_test.go:101: "적정의견. 한정 - 미해당이 아님" → pass[], want nonclean
+    w3ca6_test.go:104: "적정의견. 감사범위 한정 - 아니요라고 볼 수 없음" → pass[], want nonclean
+    w3ca6_test.go:105: "적정의견. 한정: 않습니다만" → pass[], want nonclean
+--- FAIL: TestW3ca6WordBoundaryTwoLines (0.00s)
+    w3ca6_test.go:111: "한정 - 특기사항 없음" → unconfirmed[], want nonclean
+    w3ca6_test.go:111: "한정 - 사항 없음" → unconfirmed[], want nonclean
+    w3ca6_test.go:111: "적정의견. 한정 - 특기사항 없습니다" → pass[], want nonclean
+--- FAIL: TestW3ca6StillFires (0.00s)
+    w3ca6_test.go:125: "적정의견. 한정의견 - 없음" → nonclean[한정], want pass
+    w3ca6_test.go:125: "적정의견. 한정의견: 없음" → nonclean[한정], want pass
+    w3ca6_test.go:125: "적정의견. 한정의견 — 해당 없음" → nonclean[한정], want pass
+    w3ca6_test.go:125: "적정의견. 한정의견: 해당사항 없음" → nonclean[한정], want pass
+    w3ca6_test.go:125: "적정의견. 한정되는 것은 - 아닙니다" → nonclean[한정], want pass
+--- FAIL: TestW3ca6Probes (0.00s)
+    w3ca6_test.go:172: "적정의견. 한정 － 특기사항 없음" → pass[], want nonclean
+    w3ca6_test.go:172: "적정의견. 한정 ﹣ 특기사항 없음" → pass[], want nonclean
+    w3ca6_test.go:172: "적정의견. 한정 ： 특기사항 없음" → pass[], want nonclean
+    w3ca6_test.go:172: "적정의견. 한정 ﹕ 특기사항 없음" → pass[], want nonclean
+    w3ca6_test.go:172: "적정의견. 한정 ﹘ 특기사항 없음" → pass[], want nonclean
+--- FAIL: TestW3ca6FullwidthDelimiters (0.00s)
+
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	34.175s

@@ -98,13 +98,14 @@ func TestW3ca4DoubleNegationForms(t *testing.T) {
 }
 
 // TestW3ca4EmphasisPreDelete 는 규칙 3(「강조사항」 + 없 · 아님 · 아니 를 세기 전에 지움)을 어간마다 고정함(용어 꼴이 아닌 「한정」).
-// 「강조사항」 이 없는 같은 꼴은 미발동 — 지우는 대상은 「강조사항」 에 붙은 부정어뿐임.
+// 「강조사항」 이 없는 같은 꼴(「한정 - 사항 없음」)은 W3c-A4 ~ W3c-C 에서 미발동이었고, W3c-A6 부터 대시가 절 경계라 발동(대시 뒤 「없음」 은 다른 절).
 func TestW3ca4EmphasisPreDelete(t *testing.T) {
 	for _, op := range []string{"(별도)한정 - 강조사항 없음", "한정 - 강조사항 아님", "한정 - 강조사항 아니함", "한정 강조사항없음"} {
 		w3ca4Fire(t, op, true)
 	}
+	// W3c-A6: 대시가 절 경계가 되어(D10 93 의 3) 대시 뒤 「없음」 이 「한정」 을 지우지 않음 — 「한정」 이 감사의견 라벨이고 뒷절이 특기사항 필드라 발동(D10 94 「넣지 않는 것」)
 	for _, op := range []string{"한정 - 사항 없음", "한정 - 특기사항 없음"} {
-		w3ca4Fire(t, op, false)
+		w3ca4Fire(t, op, true)
 	}
 }
 

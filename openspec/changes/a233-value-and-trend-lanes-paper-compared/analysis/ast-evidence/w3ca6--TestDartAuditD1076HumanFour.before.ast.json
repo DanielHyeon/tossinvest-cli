@@ -1,0 +1,78 @@
+{
+  "file": "tools/a233-lane-paper-compare/opendart_audit_s5_test.go",
+  "source_sha256": "67e67a0a6f687f39ec0f53a8631ce7280c96d8895e40859314ea8107ef1e94c4",
+  "package": "main",
+  "function": "TestDartAuditD1076HumanFour",
+  "signature": "TestDartAuditD1076HumanFour(params=1, results=0)",
+  "start": {
+    "line": 34,
+    "column": 1
+  },
+  "end": {
+    "line": 47,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 38,
+        "column": 2
+      }
+    }
+  ],
+  "returns": null,
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 37,
+        "column": 15
+      },
+      "text": "dartAuditStrip"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 38,
+        "column": 10
+      },
+      "text": "dartAuditHit"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 39,
+        "column": 3
+      },
+      "text": "t.Fatalf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 41,
+        "column": 2
+      },
+      "text": "auditS5Run"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 37,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 38,
+        "column": 5
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}
