@@ -1,0 +1,36 @@
+# W3c-A6 Branch Test Map(묶음 B — 리포트 「못 읽음」 가름 · 「감사 판정 불가」 머리 줄 · 「보고서 없음」 줄 · 연속 줄 라벨, 사람 D10 93 · 94 · 95)
+# Function Logic Map: not-applicable — report_w3cc.go 는 change base 6a58cdd29 에 없는 새 도구 디렉터리(gate ⑤ 대상 아님 — W3c-C 로트 처분과 같음). 편집 전 · 후 AST 만 남김.
+# before = 702d82ac3(커밋 A — report_w3cc.go sha256 511f5d020b9d…), after = 작업 트리(sha256 3192235ab627…). 새 함수 reportPct 는 after 만(분기 0).
+# 생산 파일은 report_w3cc.go 하나(report.go 는 auditUnconfirmedLine 을 부르는 자리 그대로라 안 고침). 판정 · 계좌 · 감사의견 코드 · 상태 형식 0줄.
+# 「잡은 변이」 는 harness/w3ca6_mutation/w3ca6-b-mutations.log(B01 ~ B21).
+# 확인만 한 함수(B3c — 생산 변경 0): w3ca6--laneBLoad · fetch · dartAudit · krFiledOnOrBefore .current.ast.json → measurements/w3ca6-filed-after-stage.txt
+# B1 코드 전수(읽기만): w3ca6--laneBLoad · discMissReason · discTransient · LogicStopDecide .current.ast.json → measurements/w3ca6-audit-miss-codes.txt
+
+## (*reporter).auditUnconfirmedLine — before 11 분기 → after 23 분기
+B1 if@79 레인 B 기록 없음 → 「KR 이 기간 기록 없음」(그대로) — TestW3ccAuditUnconfirmedRatio(no lane B · no KR)
+B3 range@93 · B4 range@94 · B5 if@95 Audit 없음 → 새 가름 B6 switch@97:
+  B7 case@98 audit_report_absent → 보고서 없음 a — TestW3ca6AuditUnreadByCode(A1 · A2 · M), TestW3ca6ReportAbsentLine | 변이 B09(못 읽음에 넣음) · B21(글자를 못 맞춤)
+  B8 case@100 audit_filed_after_stage → 단계 뒤 접수 f — TestW3ca6AuditUnreadByCode(L1 이틀 → 1), TestW3ca6AuditJudgeFailHead(absent and late only) | 변이 B10(못 읽음에 넣음) · B11(보고서 없음과 합침)
+  B9 case@102 그 밖 → 못 읽음 k, B10 range@105 · B11 if@106 audit_ 접두인 결측 글자만 코드로 — 「by code」 의 logic_stop_* 는 코드에 안 듦 | 변이 B07(접두 조건 뺌)
+     B12 if@111 audit_ 코드가 없으면 「사유 기록 없음」 — R2(logic_stop_invalid 만) · 「zero docs」 | 변이 B08(안 셈)
+  (차례: 보고서 없음 → 단계 뒤 접수 → 못 읽음. 한 기록에 앞 둘이 같이 있는 꼴은 조립이 만들지 않음(laneBLoad B10 switch 배타) — 그 차례를 바꾸는 변이는 행동상 동등이라 걸지 않음)
+B13 switch@117 · B14 · B15 Audit 있는 기록의 갈래 검사(그대로 — 모르는 갈래는 리포트 실패)
+B16 range@129 · B17 if@130 고유 문서 중 확인 불가 u(그대로)
+B18 if@135 머리 줄 5×(u+k) > n+k → 「감사 판정 불가 — N/M (x%) · 확인 불가 u · 못 읽음 k」 — TestW3ca6AuditJudgeFailHead 전부 · TestW3ccAuditUnconfirmedRatio
+  - 분자에 k: 「k only」(n=3 · k=1 → 1/4) | 변이 B01 · 분모에 k: 「exactly 20%」(n=4 · k=1 → 1/5 안 찍음) | 변이 B02 · 초과: 같은 줄 | 변이 B03
+  - 보고서 없음 · 단계 뒤 접수는 N · M 밖: 「absent outside」 1/4 · 「absent and late only」 머리 줄 없음 | 변이 B04 · B05
+  - 보고서 없음 줄과 무관: 「25%」(보고서 없음 줄만) · 「absent only」 | 변이 B06
+  - 내역 0 도 찍음: 「확인 불가 0 · 못 읽음 1」 · 「확인 불가 1 · 못 읽음 0」 (머리 줄 문구 고정)
+B19 if@140 k > 0 이면 코드 내역 괄호, B20 range@142 코드 글자순 — 「by code」(다섯 코드, 「사유 기록 없음」 은 끝) | 변이 B18(0 에도 괄호) · B19(정렬 뺌)
+  내역 줄의 「보고서 없음 a · 단계 뒤 접수 f」 는 0 이어도 찍음 — 「k only」 · 「u only」 | 변이 B17(0 생략)
+B21 if@148 n == 0 → 「KR 판정 0 · …」 — 「zero docs」 · 「absent only」 · TestW3ccAuditUnconfirmedRatio(zero head) / B22 else@150 비율 내역
+B23 if@153 「보고서 없음 a/(n+k+a)」 5a > n+k+a — TestW3ca6ReportAbsentLine 전부 · 「absent and late only」 · 「absent only」 · 「by code」(정확히 20% 안 찍음)
+  - 분모의 n: 「exactly 20%」(n=4 · a=1) | 변이 B12 · k: 「k in denominator」 | 변이 B13 · a: 「a in denominator」(1/4 ≠ 1/3) | 변이 B14
+  - 단계 뒤 접수는 분모 밖: 「25%」(n=3 · a=1 · f=1 → 1/4) | 변이 B15 · 초과: 「exactly 20%」 · 「by code」 | 변이 B16
+
+## (*reporter).unjudgedStreakLine — before 14 분기 → after 14 분기(라벨 문구만 — 분기 같음)
+- 라벨 「사유 코드(상태 결측 전체)」 — TestW3ca6StreakLabel · TestW3ccUnjudgedStreak · ClosedRun · OneSymbol · 골든 8줄 | 변이 B20(옛 문구)
+
+## B3c 확인 시험 — TestW3ca6FiledAfterStageReread(생산 변경 없음 — 커밋 A 트리에서도 PASS)
+- laneBLoad B14 case@242(단계 뒤 접수) → 다음 단계 B15 case@244(판정): 같은 캐시 디렉터리 두 세션, 감사의견 호출 1 → 2(fetch B2 if@329 — daily 문서는 단계 날짜 이름만)
+- laneBLoad B13 case@240(013) → audit_report_absent 글자(리포트 상수와 같은 글자 — 리포트 시험이 그 글자로 기록을 만듦)

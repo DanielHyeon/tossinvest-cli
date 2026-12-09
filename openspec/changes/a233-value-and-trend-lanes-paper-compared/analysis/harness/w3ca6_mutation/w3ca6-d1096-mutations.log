@@ -1,0 +1,27 @@
+# W3c-A6 D10 96 후속 수리 변이 — 2026-12-09T11:37:02Z, 사본 · 무변이 대조군 앞뒤 · 메모리 상한 6G(공용 틀), 하네스 harness/w3ca6_mutation/mutate.py(앵커 EXC · TERMS 갱신, D01~D06 더함)
+# 첫 판: A31 A32 A33 D01~D06 — 그 판의 A31 은 범위 표지를 절 끝 예외 바로 앞에 둬 의미가 약했음 → A31 만 원래 뜻(표지를 예외 뒤로)으로 고쳐 둘째 판
+## 첫 판
+SOURCE sha256 fc8c9d06666482b286d73705b6e36c57b6cea1258470502bb8504b5056c8d37f
+CONTROL (무변이) SURVIVED []
+A31 CAUGHT | 범위 표지 갈래를 절 끝 구분자 예외 바로 앞(용어 꼴 갈래 뒤)으로 → 「한정(별도) - 해당 없음」 발동 고정 · 차례 시험(D10 96 에서 앵커 갱신) | opendart_audit.go | 잡은 시험: TestW3ca6BranchOrderPinned
+A32 CAUGHT | 절 끝 구분자 예외를 용어 꼴 갈래 앞으로(A6 차례 — D10 96 전으로 되돌림) → 라벨 낀 용어 꼴 11줄 발동 고정(D10 96) | opendart_audit.go | 잡은 시험: TestW3ca6BranchOrderPinned, TestW3ca6D1096TermDelimNarrowed
+A33 CAUGHT | 절 끝 대신 「한정」 바로 뒤를 구분자로 봄 → 「한정의견: 없음」 · 「한정되는 것은 - 아닙니다」 | opendart_audit.go | 잡은 시험: TestDartAuditS6ClauseStops, TestW3ca6D1096TermDelimNarrowed, TestW3ca6HumanExpectations, TestW3ca6LongClauseLinear, TestW3ca6Probes
+D01 CAUGHT | 빼기 기호 「−」(U+2212)를 구분자에 더함(Manager 변이 생존) → 「적정의견.면제−한정됨」 통과 고정 | opendart_audit.go | 잡은 시험: TestW3ca6D1096TermDelimNarrowed
+D02 CAUGHT | 용어 바로 뒤 구분자 예외 뺌 → 「한정의견: 없음」 · D10 91 되돌림 줄 | opendart_audit.go | 잡은 시험: TestW3ca5cHumanDecisionsPinned, TestW3ca6HumanExpectations, TestW3ca6NoCleanWordUnconfirmed, TestW3ca6Probes
+D03 CAUGHT | 조사 하나 건너뛴 구분자 예외 뺌 → 「한정의견은: 없음」 · 「한정의견이 - 아닙니다」 | opendart_audit.go | 잡은 시험: TestW3ca6D1096TermDelimNarrowed
+D04 CAUGHT | 용어 꼴도 절 끝 구분자(A6) → 라벨 낀 용어 꼴 11줄(D10 96) | opendart_audit.go | 잡은 시험: TestW3ca6D1096TermDelimNarrowed
+D05 CAUGHT | 조사 검사 뺌(아무 글자 하나 건너뜀) → 「한정의견서: 없음」 발동 고정 | opendart_audit.go | 잡은 시험: TestW3ca6D1096TermDelimNarrowed
+D06 CAUGHT | 그 밖 꼴의 절 끝 구분자 예외 뺌 → 「한정되는 것은 - 아닙니다」 · 「한정 계속기업: 미해당」 통과 고정(A6 그대로) | opendart_audit.go | 잡은 시험: TestDartAuditS6ClauseStops, TestW3ca3GlossDroppedEqualsPlain, TestW3ca6BranchOrderPinned, TestW3ca6D1096TermDelimNarrowed, TestW3ca6FullwidthDelimiters, TestW3ca6HumanExpectations, TestW3ca6LongClauseLinear, TestW3ca6Neighbours, TestW3ca6NoCleanWordUnconfirmed, TestW3ca6Probes, TestW3ca6TrailingAndInvisible, TestW3ca6WordBoundaryTwoLines, TestW3ca6WordDelimiterMatrix
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 fc8c9d06666482b286d73705b6e36c57b6cea1258470502bb8504b5056c8d37f unchanged
+합계 CAUGHT 9
+## 둘째 판(A31)
+SOURCE sha256 fc8c9d06666482b286d73705b6e36c57b6cea1258470502bb8504b5056c8d37f
+CONTROL (무변이) SURVIVED []
+A31 CAUGHT | 범위 표지 갈래를 절 끝 구분자 예외 뒤로(예외를 앞으로) → 「한정(별도) - 해당 없음」 발동 고정 · 차례 시험(D10 96 에서 앵커 갱신) | opendart_audit.go | 잡은 시험: TestW3ca6BranchOrderPinned
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 fc8c9d06666482b286d73705b6e36c57b6cea1258470502bb8504b5056c8d37f unchanged
+합계 CAUGHT 1
+
+[exited with code 0]
+# 집계: 10/10 CAUGHT(A31 은 구조 시험 TestW3ca6BranchOrderPinned 만 잡음 — 범위 표지는 닫는 괄호(Pe 경계)로 끝나 절 끝이 구분자가 될 수 없어 행동상 동등, 첫 W3c-A6 판과 같은 사정)

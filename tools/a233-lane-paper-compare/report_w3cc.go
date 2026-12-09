@@ -1,14 +1,30 @@
 package main
 
 // report_w3cc.go 는 W3c-C 리포트 줄임(tasks 3.16, design D10 66 · 73 · 74 · 83 · 88 · 92, review §39).
+// W3c-A6: 감사의견 「못 읽음」 가름 · 「감사 판정 불가」 머리 줄 · 「보고서 없음」 줄 · 연속 줄 라벨(D10 93 · 94 · 95).
 // 세는 값은 전부 상태(KR 신호 단계의 레인 B 기록 · 원장 체결)에서 읽고 추정 · 기본값을 만들지 않음(D10 92 조건 2) — 빈 값은 「기록 없음」.
 // 네트워크 · 시계 · 파일 쓰기 없음(TestVerifyReportReachNoNetworkFileOrClock).
 
 import (
 	"fmt"
 	"math/big"
+	"slices"
 	"strings"
 )
+
+// Audit 없는 레인 B 기록을 가르는 결측 글자(상태 Missing 의 글자 그대로 — assemble_laneb.go 감사의견 switch, D10 92 조건 4).
+// 리포트(오프라인 경로)가 조립 파일에 기대지 않게 따로 둠 — 조립이 실제로 이 글자를 남기는지는 TestW3ca6FiledAfterStageReread 가 고정.
+const (
+	reportAuditCodePrefix   = "audit_"                  // 못 읽음 코드 = 이 접두로 시작하는 결측 글자 전부
+	reportAuditReportAbsent = "audit_report_absent"     // OpenDART 013 — 문서가 없음(우리가 못 읽은 것이 아님, D10 94 6)
+	reportAuditFiledAfter   = "audit_filed_after_stage" // 단계 날짜 뒤 접수 — 그 단계에선 아직 안 쓰는 문서(D10 95 4)
+	reportAuditNoCode       = "사유 기록 없음"                // 못 읽음인데 audit_ 코드가 하나도 없는 기록(0 이나 다른 코드로 안 채움 — 브리프 B1)
+)
+
+// reportPct 는 100·a/b 를 소수 첫째 자리로 씀(b > 0 — 호출자가 문턱식으로 막음).
+func reportPct(a, b int) string {
+	return big.NewRat(int64(100*a), int64(b)).FloatString(1)
+}
 
 // 감사의견 갈래 글자(LogicStopAudit.Outcome) — opendart_audit.go 의 DartAuditOutcome 세 값과 같음(TestW3ccAuditOutcomeLiterals 가 고정). 셋 밖이면 리포트 실패.
 // 리포트(오프라인 경로)가 네트워크 파일 선언에 닿지 않게 따로 둠(discFormatReasons 와 같은 까닭).
@@ -48,9 +64,15 @@ func stepReason(reason string) (step string, lowered, ok bool) {
 	return step, lowered, true
 }
 
-// auditUnconfirmedLine 은 감사의견 확인 불가 비율 줄임(사람 D10 73 · 92). 단위 = KR 신호 단계 레인 B 기록 중 감사의견을 읽은(Audit 있음)
-// 고유 (종목, 접수번호) — 같은 문서를 보유 종목이 날마다 다시 받아도 한 번만 셈. 분자 = 그중 확인 불가. 못 읽음(Audit 없음 — 사업보고서 없음 ·
-// 단계 뒤 접수)은 분모에서 빼고 고유 종목 수로 따로 적음. 경고는 20% 「초과」만(정수 비교 5u > n — 정확히 20% 는 경고 아님).
+// auditUnconfirmedLine 은 감사의견 줄 묶음임(사람 D10 73 · 92 · 93 · 94 · 95). 찍는 차례:
+//   - 「감사 판정 불가 — N/M (x%) · 확인 불가 u · 못 읽음 k」(N = u + k, M = n + k): 5N > M(20% 「초과」 — 정수 비교)일 때만 감사의견 줄 바로 위.
+//     W3c-C 의 확인 불가만의 경고 꼬리(5u > n)를 대체함(D10 93 「문턱은 새로 만들지 않고 기존 20% 하나에 합산한다」). 리포트는 실패시키지 않음.
+//   - 감사의견 줄(내역): 확인 불가 u/n · 못 읽음 k(코드별) · 보고서 없음 a · 단계 뒤 접수 f — 0 이어도 찍음(D10 95 3).
+//   - 「보고서 없음 a/(n+k+a) (x%)」: 5a > n + k + a 일 때만 내역 줄 다음에. 판정에 영향 없음 — 머리 줄을 띄우지도 막지도 않음(D10 95 3).
+//
+// 단위: n · u 는 감사의견을 읽은(Audit 있음) 고유 (종목, 접수번호) — 같은 문서를 보유 종목이 날마다 다시 받아도 한 번만 셈. k · a · f 는 범주마다
+// 하루라도 든 고유 종목(한 종목이 날마다 다른 범주면 각각에 듦). 보고서 없음 · 단계 뒤 접수는 N · M 에 안 넣음 — 「넣으면 신규 상장이 많은 기간에
+// 우리 실패율이 희석된다」(D10 94).
 // 같은 문서의 갈래가 날마다 다르면(판정 규칙이 바뀐 뒤 단계) 하루라도 확인 불가면 확인 불가로 셈 — 경고 쪽으로 기울임(제동 줄이라 오탐 비용이 낮음).
 func (r *reporter) auditUnconfirmedLine(line func(string, ...any)) {
 	const pre = "감사의견(레인 B — 고유 종목·접수번호): "
@@ -59,11 +81,37 @@ func (r *reporter) auditUnconfirmedLine(line func(string, ...any)) {
 		return
 	}
 	type doc struct{ sym, filing string }
-	docs, unread := map[doc]bool{}, map[string]bool{}
+	docs := map[doc]bool{}
+	absent, late, unread := map[string]bool{}, map[string]bool{}, map[string]bool{}
+	codes := map[string]map[string]bool{} // 못 읽음 코드 → 고유 종목
+	addCode := func(c, sym string) {
+		if codes[c] == nil {
+			codes[c] = map[string]bool{}
+		}
+		codes[c][sym] = true
+	}
 	for _, l := range r.stages(MarketKR, stageSignals) {
 		for _, rec := range l.in.LaneBRecords {
 			if rec.Audit == nil {
-				unread[rec.Symbol] = true
+				// Audit 없는 기록은 그 기록의 결측 글자로만 가름(기본값 없음 — D10 92 조건 2). 보고서 없음이 단계 뒤 접수보다 먼저(조립은 둘 중 하나만 남김).
+				switch {
+				case slices.Contains(rec.Missing, reportAuditReportAbsent):
+					absent[rec.Symbol] = true
+				case slices.Contains(rec.Missing, reportAuditFiledAfter):
+					late[rec.Symbol] = true
+				default:
+					unread[rec.Symbol] = true
+					coded := false
+					for _, c := range rec.Missing {
+						if strings.HasPrefix(c, reportAuditCodePrefix) {
+							addCode(c, rec.Symbol)
+							coded = true
+						}
+					}
+					if !coded {
+						addCode(reportAuditNoCode, rec.Symbol)
+					}
+				}
 				continue
 			}
 			switch rec.Audit.Outcome {
@@ -83,16 +131,28 @@ func (r *reporter) auditUnconfirmedLine(line func(string, ...any)) {
 			u++
 		}
 	}
+	k, a, f := len(unread), len(absent), len(late)
+	if 5*(u+k) > n+k {
+		line("감사 판정 불가 — %d/%d (%s%%) · 확인 불가 %d · 못 읽음 %d", u+k, n+k, reportPct(u+k, n+k), u, k)
+	}
+	// 못 읽음 내역: 코드는 글자순(「사유 기록 없음」 은 한글이라 audit_ 코드들 뒤에 옴), 숫자는 그 코드에 든 고유 종목 — 합이 k 보다 클 수 있음(브리프 B2).
+	miss := fmt.Sprint(k)
+	if k > 0 {
+		var parts []string
+		for _, c := range sortedKeys(codes) {
+			parts = append(parts, fmt.Sprintf("%s %d", c, len(codes[c])))
+		}
+		miss += " (" + strings.Join(parts, " · ") + ")"
+	}
+	rest := fmt.Sprintf("못 읽음 %s · 보고서 없음 %d · 단계 뒤 접수 %d%s", miss, a, f, laneBOnlyUS)
 	if n == 0 {
-		line("%sKR 판정 0 · 못 읽음 %d종목%s", pre, len(unread), laneBOnlyUS)
-		return
+		line("%sKR 판정 0 · %s", pre, rest)
+	} else {
+		line("%sKR 확인 불가 %d/%d (%s%%) · %s", pre, u, n, reportPct(u, n), rest)
 	}
-	warn := ""
-	if 5*u > n {
-		warn = " — **경고: 20% 초과**"
+	if 5*a > n+k+a {
+		line("보고서 없음 %d/%d (%s%%)", a, n+k+a, reportPct(a, n+k+a))
 	}
-	p := quo(big.NewRat(int64(100*u), 1), big.NewRat(int64(n), 1)).FloatString(1)
-	line("%sKR 확인 불가 %d/%d (%s%%) · 못 읽음 %d종목%s%s", pre, u, n, p, len(unread), laneBOnlyUS, warn)
 }
 
 // unjudgedStreakLine 은 논리 손절 판정 불가 연속 경고 줄임(사람 D10 66 · 92). 판정 시도 = 그 종목의 레인 B 기록이 있는 KR 신호 단계 날
@@ -100,7 +160,8 @@ func (r *reporter) auditUnconfirmedLine(line func(string, ...any)) {
 // (logic_stop 있음 — 사유 없음 "" 포함)뿐. 줄마다 종목 · 가장 최근 세 날짜 · 그 세 기록의 missing(중복 없이, 글자 그대로)을 적고,
 // 3회보다 길면 「(연속 d회)」. 한 종목에 줄이 여럿이면 가장 최근 줄 하나(Manager D10 92 (i)(ii)).
 func (r *reporter) unjudgedStreakLine(line func(string, ...any)) {
-	pre := fmt.Sprintf("논리 손절 판정 불가 연속 %d회(레인 B — 종목 · 날짜 · 사유 코드): ", unjudgedStreakMin)
+	// 라벨은 사람 문구 그대로(D10 95) — 사유 코드는 감사의견 쪽만이 아니라 그 기록의 결측 전체임을 라벨이 말함.
+	pre := fmt.Sprintf("논리 손절 판정 불가 연속 %d회(레인 B — 종목 · 날짜 · 사유 코드(상태 결측 전체)): ", unjudgedStreakMin)
 	if !r.laneBRecorded() {
 		line("%sKR %s%s", pre, reportNoRecord, laneBOnlyUS)
 		return

@@ -1,0 +1,78 @@
+# W3c-A6 Branch Test Map(묶음 A — 대시 · 쌍점 절 경계 + 구분자 뒤 부정 예외, 사람 D10 93 · 94 · 95) — 분기 목록은 같은 폴더 w3ca6--<함수>.before/after.ast.json(tools/logic-map AST)에서 옮김
+# Function Logic Map: not-applicable — opendart_audit.go 는 change base 6a58cdd29 에 없는 새 도구 디렉터리(gate ⑤ 대상 아님 — W3c-A5c · A5b · A5 · A4 로트 처분과 같음). 편집 전 · 후 AST 만 남김.
+# before = 8077e5c80(opendart_audit.go sha256 ba56262336cb…), after = 작업 트리(sha256 99609c9c6347… — 첫 측정 f7b52d7f0041… 에서 주석 두 곳만 바뀜; 자기 리뷰 수리 커밋에서 주석 두 줄만 더 바뀌어 513151b12b33…, after 산출물 재생성). 새 함수 dartAuditDelimDenied 는 after 만.
+# 「잡은 변이」 는 harness/w3ca6_mutation/w3ca6-mutations.log(첫 판 35 = CAUGHT 33 · SURVIVED 2(A06 · A31) → 시험 보강 뒤 둘만 다시 → CAUGHT, 합 35/35).
+# 시험 함수 before 는 8077e5c80 을 git archive 로 푼 사본에서 같은 상대 경로로 뽑음(w3ca6_test.go 는 새 파일 — before 없음).
+# dartAuditNegated · (*dartAuditAfterWindow).negated 의 「본문 안 바뀜」 은 아래 행 참고(negated 는 줄 이동만 — before/after 파일을 남기지 않음).
+
+## 목록(함수 밖 — 분기 없음): dartAuditClauseDelims 새("-–—:") · dartAuditDelimDenials 새(공백 지운 꼴 열하나)
+- 구분자 넷 하나씩: 행렬 52줄(어휘 열셋 × 구분자 넷) → TestW3ca6WordDelimiterMatrix · 전각 「－ ﹣ ： ﹕ ﹘」 → TestW3ca6FullwidthDelimiters
+  | 변이 A01 · A02 · A03 · A04(하나씩 뺌) · A05(`-` → `−`) · A06(물결 · 빗금 더함 — 보강 뒤) CAUGHT
+- 어휘 열하나 하나씩: 행렬 + 낱말마다 두 줄(먹히는 줄 · 경계 없어 안 먹히는 줄) → TestW3ca6WordDelimiterMatrix, TestW3ca6WordBoundaryTwoLines
+  | 변이 A07 ~ A17 CAUGHT · 넣지 않는 것(특기사항없음 · 강조사항아님)을 넣는 변이 A18 · A19 CAUGHT(TestW3ca6StillFires, TestW3ca4EmphasisPreDelete)
+
+## dartAuditClauseStop — before 0 분기 → after 0 분기(식에 `|| strings.ContainsRune(dartAuditClauseDelims, r)` 를 더함)
+- 대시가 앞 창을 끊음: 「적정의견.면제-한정됨」 비적정 → TestDartAuditS6ClauseStops, TestW3ca6HumanExpectations | 변이 A34(앞 창만 옛 경계) CAUGHT
+- 대시가 뒤 창을 끊음: 「한정 - 사항 없음」 · 「한정 - 특기사항 없음」 비적정 → TestW3ca4EmphasisPreDelete, TestW3ca6HumanExpectations | 변이 A35(뒤 창만 옛 경계) CAUGHT
+- 쉼표 · 물결 · 빗금 · 빼기 기호는 경계 아님 → TestW3ca6Neighbours
+
+## dartAuditDelimDenied — 새 함수(after 3 분기)
+B1 if@236 `e+1 >= len(rs) || nl[e] || nl[e+1] || !구분자(rs[e])` → 거짓
+   - 구분자 아님(마침표 · 닫는 괄호 · 절 끝 없음): 「한정(별도) - 해당 없음」 비적정 · 「한정 - 없음 - 한정」 비적정 · 기존 마침표 · 괄호 시험 → TestW3ca6Neighbours, TestDartAuditS6ClauseStops 등
+     | 변이 A28(구분자 검사 뺌) CAUGHT(TestDartAuditD1076WindowStops 외 다수)
+   - nl[e+1](구분자와 어휘 사이 줄바꿈): 「한정 -\n없음」 · 「적정의견. 한정 -\n해당사항 없음」 비적정 → TestW3ca6Neighbours | 변이 A29 CAUGHT
+   - nl[e](구분자 앞 줄바꿈 — 줄바꿈이 먼저 절을 끊음): 「한정\n- 없음」 비적정 → TestW3ca6Neighbours | 변이 A30 CAUGHT
+   - e+1 >= len(rs)(구분자가 글 끝): 「한정:」 · 「한정 -」 · 「적정의견. 한정 —」 · 「한정 -\n」 · 「한정(限定) :」 비적정 → TestW3ca6TrailingAndInvisible(자기 리뷰 수리) | 수동 변이 `e >= len(rs)` → 범위 밖 panic 으로 FAIL(사본, analysis/harness/w3ca6_mutation/w3ca6-review-fix.log)
+B2 range 어휘 열하나 · B3 if 어휘가 구분자 바로 뒤에서 「시작」 하고 낱말 경계에서 끝남 → 참
+   - 시작(접두): 「한정 - 특기사항 없음」 비적정(포함이면 「없음」 이 먹힘) → TestW3ca6StillFires | 변이 A27 CAUGHT
+   - 경계 글 끝: 행렬 52줄 → 변이 A22 CAUGHT · 줄바꿈: 「적정의견. 한정: 없음\n특기사항 없음」 통과 → TestW3ca6Probes | 변이 A23 CAUGHT
+   - 경계 원문 공백(sp): 「적정의견. 한정의견: 해당사항 없음 감사인 가나회계법인」 · 「적정의견. 한정: 없음 특기사항 없음」 통과 → TestW3ca6HumanExpectations, TestW3ca6Probes | 변이 A21 CAUGHT
+   - 경계 글자 아님: 「적정의견. 한정: 없음(주1)」 통과 → TestW3ca6Probes | 변이 A24 CAUGHT
+   - 거짓(글자가 붙음): 「적정의견. 한정 - 없음이 아님」 · 「…않습니다만」 · 「…아니요라고 볼 수 없음」 · 「한정 - 미해당사항」 비적정 → TestW3ca6WordBoundaryTwoLines, TestW3ca6HumanExpectations, TestW3ca6Probes
+     | 변이 A20(경계 검사 뺌) CAUGHT
+   - 선형: 「한정」 마다 어휘 열하나만 봄 — 「한정가」×20000 + 「 - 없음」 0.06s → TestW3ca6LongClauseLinear
+
+## dartAuditStrip — before 5 분기 → after 6 분기(시그니처에 넷째 반환 sp []bool)
+B5 case@262 unicode.IsSpace(r) → gap = true(새 갈래 — 옛 코드는 `case !unicode.IsSpace(r) && !dartAuditInvisible(r)` 한 갈래가 공백을 조용히 버렸음 → 공백만 따로 떼어 자리를 기억)
+   → 원문 공백 경계 시험 전부(TestW3ca6HumanExpectations, TestW3ca6NoCleanWordUnconfirmed, TestW3ca6Probes) | 변이 A25(gap 을 안 적음) CAUGHT
+B6 case@264 !dartAuditInvisible(r) → sp 에 gap 을 실음 · B4 case@260 줄바꿈 — 그대로
+   보이지 않는 글자는 공백이 아님(gap 을 안 세움) — 기존 S5 보이지 않는 글자 시험 그대로 통과(analysis/tdd/w3ca6-green.txt)
+   + 「적정의견. 한정: 없음\u200b특기사항」 비적정 · 「적정의견. 한정: 없음\u3000특기사항」 통과 → TestW3ca6TrailingAndInvisible(자기 리뷰 수리)
+
+## dartAuditDropGloss — before 2 분기 → after 2 분기(sp 를 rs · at · nl 과 같이 옮김)
+- 묶음 꼴 필드 목록 「한정(限定)의견: 해당사항 없음 감사인 …」 류가 묶음 뺀 문장과 같은 판정 → TestW3ca6GlossEqualsPlain · 성질 시험 TestW3ca3GlossPropertyOverLiterals
+  | 변이 A26(sp 를 버림) CAUGHT
+
+## dartAuditHit · dartAuditSentence · dartAuditClassify · dartAuditUnknownSentence — 분기 수 그대로(호출에 sp 를 넘기는 배관만)
+- 배관이 끊기면 A25 · A26 과 같은 시험이 잡음(sp 가 늘 거짓이 됨). TestDartAuditD1076HumanFour 는 호출 꼴만 바뀜(기대 그대로)
+
+## dartAuditNegated — before 6 분기 → after 7 분기(B3 if@491 구분자 예외 새로)
+B1 range · B2 if@485 범위 표지 「(별도)」 · 「(연결)」 → 거짓(먼저): 「한정(별도) - 해당 없음」 · 「한정(별도) - 해당사항 없음」 비적정 → TestW3ca6Neighbours
+   | 변이 A31(표지를 예외 뒤로) — 행동상 동등(표지가 늘 닫는 괄호로 끝나 그 「한정」 의 절 끝이 구분자가 아님, 첫 판 SURVIVED) → 갈래 차례를 AST 구조로 고정한
+     TestW3ca6BranchOrderPinned 로 CAUGHT(우연한 안전을 구조로 못 박음)
+B3 if@491 dartAuditDelimDenied(rs, nl, sp, after.end) → 참(새 — 용어 꼴 갈래 앞): 「한정의견: 없음」 · 「한정의견 - 없음」 · 「한정의견: 해당사항 없음」(D10 91 되돌림)
+   → TestW3ca6NoCleanWordUnconfirmed, TestW3ca5cHumanDecisionsPinned, TestW3ca6Probes | 변이 A32(예외를 용어 꼴 뒤로) CAUGHT
+   - 절 끝(after.end)을 씀: 「적정의견. 한정되는 것은 - 아닙니다」 통과(「한정」 바로 뒤가 아니라 절 끝의 구분자) → TestW3ca6Probes | 변이 A33(j 를 씀) CAUGHT
+   - after.negated 를 먼저 부름(줄 489-490 — 절 끝을 「한정」 마다 다시 훑지 않게): TestW3ca6LongClauseLinear · TestW3ca4LongClauseLinear(5초 상한) GREEN
+B4 range · B5 if 용어 꼴 · B6 for · B7 if 앞 창 — 본문 그대로(줄 이동만), 앞 창 끊김은 dartAuditClauseStop 행 참고
+
+## D10 80(「적정」 쪽) — 손대지 않음: dartAuditCleanNegation · dartAuditCleanDenied · dartAuditCleanDeniedAt · dartAuditDeniedAfter 와 dartAuditClassify 의 「적정」 줄
+   diff 0줄(커밋 A 보고에 git diff 원문). 「아니오 · 아니요」 행렬 줄이 확인 불가인 것은 그 12자 창 그대로의 결과(TestW3ca6WordDelimiterMatrix 가 비적정 아님을 따로 단언).
+
+## D10 96 후속 수리(사람 결정 「권장대로」, 2026-12-09) — dartAuditNegated
+# before = 4bee1a81f(ast-evidence/w3ca6d96--dartAuditNegated.before.ast.json) · after = 수리 커밋(w3ca6d96--dartAuditNegated.after.ast.json). 분기 수 7 → 7, 차례만 바뀜:
+#   before B3 if@492(절 끝 구분자 예외 — 용어 꼴 앞) · B4 range@495 / B5 if@496(용어 꼴 → TermDenied)
+#   after  B3 range@493 / B4 if@494(용어 꼴 → 용어 바로 뒤 구분자 ∨ 조사 하나 뒤 구분자 ∨ TermDenied) · B5 if@503(그 밖 꼴 절 끝 구분자 예외)
+# 생산 diff 는 dartAuditNegated 본문과 그 머리 주석뿐(「적정」 쪽 함수 · dartAuditDelimDenied · dartAuditTermDenied 0줄).
+B1 range@486 / B2 if@487 범위 표지 → 거짓(그대로, 용어 꼴 · 절 끝 예외보다 먼저): 「한정(별도) - 해당 없음」 발동 → TestW3ca6Probes 류 | 차례 → TestW3ca6BranchOrderPinned(갱신) | 변이 A31 CAUGHT
+B4 if@494 용어 꼴 참 — return 의 세 항(|| 단락 — AST 분기 아님, 항마다 시험):
+   - 항1 용어 바로 뒤 구분자 예외(e = j + 용어 길이): 「한정의견: 없음」 · 「한정의견 - 없음」 · 「한정의견: 해당사항 없음」 미발동 → TestW3ca6NoCleanWordUnconfirmed, TestW3ca5cHumanDecisionsPinned | 변이 D02 · D04
+   - 항2 조사 하나(dartAuditQualifiedParticles) 뒤 구분자 예외: 「적정의견. 한정의견은: 없음」 · 「적정의견. 한정의견이 - 아닙니다」 통과 → TestW3ca6D1096TermDelimNarrowed | 변이 D03
+     조사 아닌 글자(「서」)는 안 건너뜀: 「적정의견. 한정의견서: 없음」 발동 → TestW3ca6D1096TermDelimNarrowed | 변이 D05
+   - 항3 기존 용어 꼴 갈래(dartAuditTermDenied — 그대로): 기존 W3c-A4 · A5c 시험
+   - 거짓 → 발동: 라벨이 낀 용어 꼴 11줄 + 묶음 짝 1줄(「(연결)적정의견, (별도)한정의견 강조사항: 해당없음」 …) → TestW3ca6D1096TermDelimNarrowed | 변이 A32 · D04
+B4 거짓 → B5 if@503 그 밖 꼴 절 끝 구분자 예외(A6 그대로 — D10 96 「W3c-D 에서 센 뒤 정함」):
+   - 참: 「적정의견. 한정 계속기업: 미해당」 · 「한정 강조사항: 아닙니다」 · 「감사범위 한정 여부: 미해당」 · 「책임한정계약 체결 여부: 미해당」 · 「한정되는 것은 - 아닙니다」 ·
+     「감사범위가 한정되었는지: 아니오」 통과, 「감사의견: 한정 특기사항: 미해당」 확인 불가 → TestW3ca6D1096TermDelimNarrowed, TestW3ca6Probes | 변이 D06 · A33
+   - 거짓 → 앞 창 · 뒤 창(B6 · B7 그대로)
+구분자 상수: 빼기 기호 「−」(U+2212)는 구분자 아님 — 「적정의견.면제−한정됨」 통과(4bee1a81f 실측 통과) → TestW3ca6D1096TermDelimNarrowed | 변이 D01(Manager 생존 변이) CAUGHT

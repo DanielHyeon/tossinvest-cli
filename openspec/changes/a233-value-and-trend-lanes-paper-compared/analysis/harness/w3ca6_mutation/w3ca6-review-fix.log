@@ -1,0 +1,10 @@
+# W3c-A6 자기 리뷰(gstack review) 수리 — 수동 변이 1건, 2026-12-09
+# 사본: git archive HEAD(081493c97) 를 스크래치에 풀고 작업 트리의 opendart_audit.go · w3ca6_test.go 를 덮음. 메모리 상한 6G(systemd-run scope).
+# 명령: go test -count=1 -run 'TestW3ca6' ./tools/a233-lane-paper-compare/
+== control (무변이)
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.548s
+== mutant: dartAuditDelimDenied 의 `e+1 >= len(rs)` → `e >= len(rs)`
+--- FAIL: TestW3ca6TrailingAndInvisible (0.00s)
+panic: runtime error: index out of range [3] with length 3 [recovered, repanicked]
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.585s
+# 판정: CAUGHT(구분자가 글 끝인 꼴 「한정:」 이 가드만 닿음 — 리뷰 전에는 이 가드를 시험이 0건 지켰음)

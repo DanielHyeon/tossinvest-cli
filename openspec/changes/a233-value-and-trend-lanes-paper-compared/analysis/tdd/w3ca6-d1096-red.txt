@@ -1,0 +1,19 @@
+# W3c-A6 D10 96 RED — 4bee1a81f 트리 사본 + 새 w3ca6_test.go, 2026-12-09T11:13:10Z, 메모리 상한 6G, -run TestW3ca6
+--- FAIL: TestW3ca6BranchOrderPinned (0.00s)
+    w3ca6_test.go:259: dartAuditNegated order scope 39963 · terms 40412..40537 · delimiter first 40348 last 40348, want scope < terms < first delimiter < terms end < last delimiter
+--- FAIL: TestW3ca6D1096TermDelimNarrowed (0.00s)
+    w3ca6_test.go:285: "(연결)적정의견, (별도)한정의견 강조사항: 해당없음" → pass[], want nonclean
+    w3ca6_test.go:285: "한정의견 특기사항: 없음" → unconfirmed[], want nonclean
+    w3ca6_test.go:285: "감사의견: 한정의견 계속기업 불확실성: 해당없음" → unconfirmed[], want nonclean
+    w3ca6_test.go:285: "감사의견 한정의견 강조사항 - 해당사항 없음" → unconfirmed[], want nonclean
+    w3ca6_test.go:285: "적정의견. 한정의견 핵심감사사항: 해당사항 없음" → pass[], want nonclean
+    w3ca6_test.go:285: "한정의견 감사인: 없음" → unconfirmed[], want nonclean
+    w3ca6_test.go:285: "한정의견 근거 - 없음" → unconfirmed[], want nonclean
+    w3ca6_test.go:285: "적정의견. 한정의견 여부: 없음" → pass[], want nonclean
+    w3ca6_test.go:285: "적정의견. 한정의견 해당 여부: 해당없음" → pass[], want nonclean
+    w3ca6_test.go:285: "적정의견. 한정의견 표명 여부: 아니오" → pass[], want nonclean
+    w3ca6_test.go:285: "한정감사의견 강조사항: 미해당" → unconfirmed[], want nonclean
+    w3ca6_test.go:285: "(연결)적정의견, (별도)한정(限定)의견 강조사항: 해당없음" → pass[], want nonclean
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.612s
+FAIL

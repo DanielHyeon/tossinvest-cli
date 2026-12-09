@@ -1,0 +1,139 @@
+{
+  "file": "tools/a233-lane-paper-compare/opendart_audit.go",
+  "source_sha256": "ba56262336cb5125ab98a391e4c6245a782912d33928d51afd23ed0bf64a9f82",
+  "package": "main",
+  "function": "dartAuditHit",
+  "signature": "dartAuditHit(params=3, results=1)",
+  "start": {
+    "line": 422,
+    "column": 1
+  },
+  "end": {
+    "line": 434,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "for",
+      "at": {
+        "line": 425,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 426,
+        "column": 3
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "if",
+      "at": {
+        "line": 429,
+        "column": 3
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 430,
+        "column": 4
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 433,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 423,
+        "column": 7
+      }
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 425,
+        "column": 16
+      },
+      "text": "len"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 425,
+        "column": 26
+      },
+      "text": "len"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 426,
+        "column": 6
+      },
+      "text": "string"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 426,
+        "column": 20
+      },
+      "text": "len"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 429,
+        "column": 41
+      },
+      "text": "dartAuditNegated"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 429,
+        "column": 71
+      },
+      "text": "len"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 423,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 425,
+        "column": 6
+      }
+    },
+    {
+      "kind": "++",
+      "at": {
+        "line": 425,
+        "column": 35
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

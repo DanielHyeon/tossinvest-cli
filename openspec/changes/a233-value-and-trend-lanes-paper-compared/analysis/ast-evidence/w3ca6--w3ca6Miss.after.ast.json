@@ -1,0 +1,38 @@
+{
+  "file": "tools/a233-lane-paper-compare/w3ca6_report_test.go",
+  "source_sha256": "7971b8a5901c2f4df2d0ba44d193098b9f72f634f8b62620dc26942e3d2288ce",
+  "package": "main",
+  "function": "w3ca6Miss",
+  "signature": "w3ca6Miss(params=2, results=1)",
+  "start": {
+    "line": 38,
+    "column": 1
+  },
+  "end": {
+    "line": 40,
+    "column": 2
+  },
+  "branches": null,
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 39,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 39,
+        "column": 43
+      },
+      "text": "append"
+    }
+  ],
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}

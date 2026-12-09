@@ -1,0 +1,31 @@
+# W3c-A6 GREEN(묶음 A) — 측정 2026-12-09T10:25:08Z, 트리 = 8077e5c80 + W3c-A6 A 작업 트리(opendart_audit.go sha256 99609c9c6347eec8 · w3ca6_test.go 600c8d3877ccac83), go1.26.5
+# 명령: systemd-run --user --scope --quiet -p MemoryMax=6G -p MemorySwapMax=0 -p OOMPolicy=continue rtk proxy go test -count=1 -v ./tools/a233-lane-paper-compare/ → rc 0
+# 최상위 PASS 599 · FAIL 0 · SKIP 0 (기준선 588 + w3ca6_test.go 새 함수 11). 기존 기대 변경 — measurements/w3ca6-expectation-changes.txt
+# 이 판은 변이 생존 둘(A06 · A31)을 시험으로 닫고, opendart_audit.go 주석 두 곳(D10 80 을 적은 줄을 diff 에서 빼려고 원래 줄로 되돌림 — 코드 변화 0)을 고친 뒤의 것. 첫 GREEN(09:47:16Z, f7b52d7f…)은 598/0/0.
+# go vet ./tools/a233-lane-paper-compare/ rc 0 · gofmt -l 출력 없음
+# 성능(각 5초 상한):
+#   --- PASS: TestDartAuditS6LongParagraphLinear (0.07s)
+#   --- PASS: TestW3ca4LongClauseLinear (0.05s)
+#   --- PASS: TestW3ca5bLongClauseLinear (0.15s)
+#   --- PASS: TestW3ca5cLongClauseLinear (0.15s)
+#   --- PASS: TestW3ca6LongClauseLinear (0.06s)
+# 성질 시험 로그: population 6174 · (a) 39 · (b) 363 · (a) 밖 묶음 둘 2
+# RED 는 analysis/tdd/w3ca6-red.txt. 전수 before/after 는 measurements/w3ca6-fixture-verdicts.txt(이 소스로 다시 잰 것), 변이는 harness/w3ca6_mutation/w3ca6-mutations.log.
+
+--- PASS: TestDartAuditD1076HumanFour (0.00s)
+--- PASS: TestDartAuditS6ClauseStops (0.00s)
+--- PASS: TestW3ca4EmphasisPreDelete (0.00s)
+--- PASS: TestW3ca5cHumanDecisionsPinned (0.00s)
+--- PASS: TestW3ca6HumanExpectations (0.00s)
+--- PASS: TestW3ca6NoCleanWordUnconfirmed (0.00s)
+--- PASS: TestW3ca6WordDelimiterMatrix (0.00s)
+--- PASS: TestW3ca6WordBoundaryTwoLines (0.00s)
+--- PASS: TestW3ca6StillFires (0.00s)
+--- PASS: TestW3ca6Probes (0.00s)
+--- PASS: TestW3ca6Neighbours (0.00s)
+--- PASS: TestW3ca6FullwidthDelimiters (0.00s)
+--- PASS: TestW3ca6GlossEqualsPlain (0.00s)
+--- PASS: TestW3ca6LongClauseLinear (0.06s)
+--- PASS: TestW3ca6BranchOrderPinned (0.00s)
+
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	35.174s

@@ -1,0 +1,18 @@
+# W3c-A6 GREEN(묶음 B) — 측정 2026-12-09T10:45:49Z, 트리 = 702d82ac3 + 묶음 B 작업 트리(report_w3cc.go sha256 3192235ab6274daa · w3ca6_report_test.go 8a679815bbf7bf75 · w3cc_report_test.go 4998120f032bc750 · 새 골든 8c86dc61615cbd06), go1.26.5
+# 명령: systemd-run --user --scope --quiet -p MemoryMax=6G -p MemorySwapMax=0 -p OOMPolicy=continue rtk proxy go test -count=1 -v ./tools/a233-lane-paper-compare/ → rc 0
+# 최상위 PASS 604 · FAIL 0 · SKIP 0 (커밋 A 599 + w3ca6_report_test.go 새 함수 5). go vet rc 0 · gofmt -l 출력 없음.
+# 커밋 차례: 커밋 B 는 골든을 빼고 올라감 — 커밋 B 단독 트리에서는 TestReportGoldenAndDeterministic 하나가 FAIL(연속 줄 라벨 8줄)이고 다음 골든 커밋에서 GREEN(브리프 「골든 별도 커밋」).
+# RED 는 analysis/tdd/w3ca6-b-red.txt. 변이 harness/w3ca6_mutation/w3ca6-b-mutations.log(21/21). 골든 처분 measurements/w3ca6-golden.txt.
+
+--- PASS: TestReportGoldenAndDeterministic (0.43s)
+--- PASS: TestW3ca6AuditUnreadByCode (0.04s)
+--- PASS: TestW3ca6AuditJudgeFailHead (0.15s)
+--- PASS: TestW3ca6ReportAbsentLine (0.09s)
+--- PASS: TestW3ca6StreakLabel (0.07s)
+--- PASS: TestW3ca6FiledAfterStageReread (0.05s)
+--- PASS: TestW3ccAuditUnconfirmedRatio (0.37s)
+--- PASS: TestW3ccUnjudgedStreak (0.30s)
+--- PASS: TestW3ccUnjudgedStreakClosedRun (0.23s)
+--- PASS: TestW3ccUnjudgedStreakOneSymbol (0.17s)
+
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	36.467s

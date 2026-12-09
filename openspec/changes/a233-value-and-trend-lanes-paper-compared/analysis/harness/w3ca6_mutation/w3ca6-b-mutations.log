@@ -1,0 +1,32 @@
+# W3c-A6 묶음 B 변이 원장 — 하네스 harness/w3ca6_mutation/mutate.py(B01 ~ B21 만 골라 돌림 — 공용 틀 w2c_mutation/mutate.py · 사본 · 무변이 대조군 앞뒤 · 메모리 상한 6G), go1.26.5, 2026-12-09
+# 판 하나 21 = CAUGHT 21 · SURVIVED 0. 패키지 digest 69d1a148… 전후 같음. 이 판의 작업 트리에는 새 골든(별도 커밋)이 이미 있었음 — 대조군 GREEN 에 필요(골든이 라벨 줄을 담음).
+# B03 · B05 · B06 의 「PANIC division by zero」 는 변이가 0/0 에서 줄을 찍게 만들어 reportPct 가 0 으로 나눈 것 — 생산 코드는 문턱식(5N > M, M ≥ 0)이 M = 0 을 막음.
+# 걸지 않은 변이: 보고서 없음 · 단계 뒤 접수 가름 차례 바꾸기 — 조립(laneBLoad 감사의견 switch)이 한 기록에 둘을 같이 남기지 않아 행동상 동등.
+
+SOURCE sha256 69d1a148cb3c57784ac4fceeb49c14bbe5d1cb4df69d66446a052d69ada8315c
+CONTROL (무변이) SURVIVED []
+B01 CAUGHT | 판정 불가 분자에서 못 읽음 k 를 뺌 → 「k only」 1/4 | report_w3cc.go | 잡은 시험: TestW3ca6AuditJudgeFailHead, TestW3ca6AuditUnreadByCode, TestW3ca6ReportAbsentLine, TestW3ccAuditUnconfirmedRatio
+B02 CAUGHT | 판정 불가 분모에서 k 를 뺌 → 「exactly 20%」 1/5 | report_w3cc.go | 잡은 시험: TestW3ca6AuditJudgeFailHead
+B03 CAUGHT | 초과를 이상으로 → 「exactly 20%」 | report_w3cc.go | 잡은 시험: TestW3ca6AuditJudgeFailHead, PANIC panic: division by zero [recovered, repanicked]
+B04 CAUGHT | 보고서 없음을 판정 불가 분모에 넣음 → 「absent outside」 1/4 | report_w3cc.go | 잡은 시험: TestW3ca6AuditJudgeFailHead, TestW3ca6ReportAbsentLine
+B05 CAUGHT | 보고서 없음을 판정 불가 분자에 넣음 → 「absent and late only」 | report_w3cc.go | 잡은 시험: TestW3ca6AuditJudgeFailHead, PANIC panic: division by zero [recovered, repanicked]
+B06 CAUGHT | 보고서 없음 줄이 판정 불가 줄을 띄움 → 「25%」 · 「absent only」 | report_w3cc.go | 잡은 시험: TestW3ca6AuditJudgeFailHead, PANIC panic: division by zero [recovered, repanicked]
+B07 CAUGHT | audit_ 접두 조건을 뺌(결측 전체를 코드로) → 「by code」 logic_stop_* | report_w3cc.go | 잡은 시험: TestW3ca6AuditJudgeFailHead, TestW3ca6AuditUnreadByCode
+B08 CAUGHT | 「사유 기록 없음」 을 안 셈(0) → 「by code」 · 「zero docs」 | report_w3cc.go | 잡은 시험: TestW3ca6AuditJudgeFailHead, TestW3ca6AuditUnreadByCode
+B09 CAUGHT | 보고서 없음을 못 읽음에 넣음 → 「by code」 k · a | report_w3cc.go | 잡은 시험: TestW3ca6AuditJudgeFailHead, TestW3ca6AuditUnreadByCode, TestW3ca6ReportAbsentLine
+B10 CAUGHT | 단계 뒤 접수를 못 읽음에 넣음 → 「by code」 k · f | report_w3cc.go | 잡은 시험: TestW3ca6AuditJudgeFailHead, TestW3ca6AuditUnreadByCode, TestW3ca6ReportAbsentLine
+B11 CAUGHT | 단계 뒤 접수를 보고서 없음과 합침 → 「by code」 a · f | report_w3cc.go | 잡은 시험: TestW3ca6AuditJudgeFailHead, TestW3ca6AuditUnreadByCode, TestW3ca6ReportAbsentLine
+B12 CAUGHT | 보고서 없음 줄 분모에서 n 을 뺌 → 「exactly 20%」 | report_w3cc.go | 잡은 시험: TestW3ca6AuditUnreadByCode, TestW3ca6ReportAbsentLine
+B13 CAUGHT | 보고서 없음 줄 분모에서 k 를 뺌 → 「k in denominator」 | report_w3cc.go | 잡은 시험: TestW3ca6AuditUnreadByCode, TestW3ca6ReportAbsentLine
+B14 CAUGHT | 보고서 없음 줄 분모에서 a 를 뺌 → 「k in denominator」 | report_w3cc.go | 잡은 시험: TestW3ca6AuditUnreadByCode, TestW3ca6ReportAbsentLine
+B15 CAUGHT | 단계 뒤 접수를 보고서 없음 줄 분모에 넣음 → 「25%」 | report_w3cc.go | 잡은 시험: TestW3ca6ReportAbsentLine
+B16 CAUGHT | 보고서 없음 줄 초과를 이상으로 → 「by code」 · 「exactly 20%」 | report_w3cc.go | 잡은 시험: TestW3ca6AuditUnreadByCode, TestW3ca6ReportAbsentLine
+B17 CAUGHT | 내역 0 생략 → 「k only」 · 「u only」 | report_w3cc.go | 잡은 시험: TestW3ca6AuditJudgeFailHead, TestW3ccAuditUnconfirmedRatio
+B18 CAUGHT | 못 읽음 0 에도 빈 괄호 → 「u only」 | report_w3cc.go | 잡은 시험: TestW3ca6AuditJudgeFailHead, TestW3ccAuditUnconfirmedRatio
+B19 CAUGHT | 코드 정렬 뺌 → 「by code」(맵 차례 — 5 코드라 우연히 맞을 확률 1/120) | report_w3cc.go | 잡은 시험: TestW3ca6AuditUnreadByCode
+B20 CAUGHT | 연속 줄 라벨을 옛 문구로 → TestW3ca6StreakLabel | report_w3cc.go | 잡은 시험: TestReportGoldenAndDeterministic, TestW3ca6StreakLabel, TestW3ccUnjudgedStreak, TestW3ccUnjudgedStreakClosedRun, TestW3ccUnjudgedStreakOneSymbol
+B21 CAUGHT | 보고서 없음 글자를 못 맞춤 → 「by code」 · 「absent only」 | report_w3cc.go | 잡은 시험: TestW3ca6AuditJudgeFailHead, TestW3ca6AuditUnreadByCode, TestW3ca6ReportAbsentLine
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 69d1a148cb3c57784ac4fceeb49c14bbe5d1cb4df69d66446a052d69ada8315c unchanged
+합계 CAUGHT 21
+rc=0
