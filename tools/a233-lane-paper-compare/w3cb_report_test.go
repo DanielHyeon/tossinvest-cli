@@ -72,7 +72,7 @@ func TestW3cbHalfUnavailableShown(t *testing.T) {
 	w3cbWant(t, "head", head,
 		"  - KR "+d+" A H 목표가 전량 익절 — 110 도달 · 1주 포지션, 절반 불가로 전량 익절\n",
 		"  - KR "+d+" A P 목표가 1/2 익절 — 120 도달\n",
-		"  - US "+d+" A F 목표가 전량 익절 — 12.34 도달 · 0.0100주 포지션, 절반 불가로 전량 익절\n",
+		"  - US "+d+" A F 목표가 전량 익절 — 12.34 도달 · 보유 전량(0.0100주) · 절반 내림 0 — 절반 불가로 전량 익절\n",
 		"- 60일선 이탈 절반 축소 — 절반 불가로 전량 매도(계좌·종목·일 건수와 종목): KR 1("+d+" A K 1주) · US 0\n",
 	)
 	if strings.Contains(head, " A J ") {

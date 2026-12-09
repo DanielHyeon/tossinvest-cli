@@ -1,0 +1,45 @@
+{
+  "file": "tools/a233-lane-paper-compare/report_w3cc.go",
+  "source_sha256": "9a17b346526424e7385c89390d6be465151fc7f60cadfcea36c42bb5c5264c06",
+  "package": "main",
+  "function": "reasonText",
+  "signature": "reasonText(params=1, results=1)",
+  "start": {
+    "line": 30,
+    "column": 1
+  },
+  "end": {
+    "line": 35,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 31,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 32,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 34,
+        "column": 2
+      }
+    }
+  ],
+  "calls": null,
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}

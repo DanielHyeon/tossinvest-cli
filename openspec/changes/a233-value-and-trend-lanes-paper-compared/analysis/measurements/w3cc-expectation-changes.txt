@@ -1,0 +1,20 @@
+# a233 W3c-C — 기존 시험 기대값 변경 목록(브리프 항목 7 의 한 줄만 — 그 밖 기존 기대값 변경 0)
+# 확인: git diff 66d8f9989 -- tools/a233-lane-paper-compare/*_test.go 중 새 파일(w3cc_report_test.go) 밖의 변경 = 아래 한 줄
+
+diff --git a/tools/a233-lane-paper-compare/w3cb_report_test.go b/tools/a233-lane-paper-compare/w3cb_report_test.go
+index 672cbfc14..34c1ac0da 100644
+--- a/tools/a233-lane-paper-compare/w3cb_report_test.go
++++ b/tools/a233-lane-paper-compare/w3cb_report_test.go
+@@ -72,7 +72,7 @@ func TestW3cbHalfUnavailableShown(t *testing.T) {
+ 	w3cbWant(t, "head", head,
+ 		"  - KR "+d+" A H 목표가 전량 익절 — 110 도달 · 1주 포지션, 절반 불가로 전량 익절\n",
+ 		"  - KR "+d+" A P 목표가 1/2 익절 — 120 도달\n",
+-		"  - US "+d+" A F 목표가 전량 익절 — 12.34 도달 · 0.0100주 포지션, 절반 불가로 전량 익절\n",
++		"  - US "+d+" A F 목표가 전량 익절 — 12.34 도달 · 보유 전량(0.0100주) · 절반 내림 0 — 절반 불가로 전량 익절\n",
+ 		"- 60일선 이탈 절반 축소 — 절반 불가로 전량 매도(계좌·종목·일 건수와 종목): KR 1("+d+" A K 1주) · US 0\n",
+ 	)
+ 	if strings.Contains(head, " A J ") {
+
+# 까닭: 사람 D10 88 「소수 주(0.43주 등)에서는 「보유 전량(0.43주)」 형태로 수량을 앞세워라」 · D10 92 조건 5 「수량 네 자리(0.0100)와 「절반 내림 0」 사유를 함께 보여 준다」(낱말 배치는 Manager).
+# KR 1주 줄(같은 시험 73행 「1주 포지션, 절반 불가로 전량 익절」 — 사람 D10 83 원문)은 그대로.
+# 다른 기존 시험 파일 변경: (없음이면 빈칸)

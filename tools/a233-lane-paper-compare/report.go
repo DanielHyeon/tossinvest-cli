@@ -481,6 +481,9 @@ func (r *reporter) head(b *strings.Builder) {
 		return "KR " + g(MarketKR) + " · US " + g(MarketUS)
 	}
 	line("%s", reportNoAutoJudge)
+	line("%s", reportLS1Revert)
+	r.auditUnconfirmedLine(line)
+	r.unjudgedStreakLine(line)
 	line("%s", reportLimitSource)
 	line("표본 기간: %s", perMarket(func(m Market) string {
 		ls, sig := r.st[m], r.stages(m, stageSignals)
@@ -941,6 +944,7 @@ func (r *reporter) body(b *strings.Builder) {
 	r.filterContribution(b)
 	r.upsideNonPositive(b)
 	r.logicStopRecords(b)
+	r.heldNonclean(b)
 }
 
 // laneBRecorded 는 KR 신호 단계에 레인 B 공시 조립 기록이 한 번이라도 있었는지임. 기록 필드는 omitempty 라 빈 목록과 없음이 상태에서
@@ -1274,6 +1278,7 @@ func (r *reporter) laneATakeProfit(b *strings.Builder) {
 	}
 	fmt.Fprintf(b, "- 전체: %s · 그중 절반 불가로 전량 익절 %d건\n", avg(all), full)
 	fmt.Fprintf(b, "- 매입 시 52주 고가 대비 -40%% 이하였던 종목: %s (목표가가 사실상 진입가 + 2 × 진입 ATR — 52주 고가가 멀어 min 의 2 ATR 쪽)\n", avg(deep))
+	r.laneAOtherTakeProfit(b)
 }
 
 // usGap 은 US 갭 프록시(ONEQ 실제 체결 봉)의 날마다 α · β 와 기간 분포, 판정 불가 일수임 — 저장된 분봉 입력에서 다시 계산함.
@@ -1711,21 +1716,33 @@ func (r *reporter) v3ReasonLines(line func(string, ...any)) {
 }
 
 // exitPhrase 는 손절 · 익절 체결 하나의 사람 말 사유임(규칙 값 = 체결의 level). 그 밖 체결은 "".
+// 모르는 익절 · 손절 사유는 빼지 않고 「그 밖」 으로 원문 글자와 함께 적음(review §39 (d) · D10 92 조건 4 — 조용히 빠지지 않게).
 func exitPhrase(t Trade) string {
 	switch {
 	case t.Kind == TradeStop:
 		s := "3 ATR 손절 — " + t.Level + " 이탈"
-		if t.Reason == TradeReasonDelayedStop {
+		switch t.Reason {
+		case TradeReasonDelayedStop:
 			s += " · 지연 손절"
+		case "":
+		default:
+			s += " · 그 밖(" + reasonText(t.Reason) + ")"
 		}
 		return s
 	case t.Kind == TradeTakeProfit && t.Reason == "target_half":
 		return "목표가 1/2 익절 — " + t.Level + " 도달"
 	case t.Kind == TradeTakeProfit && t.Reason == reasonTargetFull:
-		// 사유 문장은 사람 결정 D10 83 2 「1주 포지션, 절반 불가로 전량 익절」 — 판 수량(= 보유 전량)을 그 자리에 넣음(US 소수 주는 1주가 아님).
-		return "목표가 전량 익절 — " + t.Level + " 도달 · " + t.Qty + "주 포지션, 절반 불가로 전량 익절"
-	case t.Kind == TradeTakeProfit && strings.HasPrefix(t.Reason, "step_"):
-		step, lowered := strings.CutSuffix(strings.TrimPrefix(t.Reason, "step_"), ":"+TradeReasonAvgLowered)
+		if t.Qty == "1" {
+			// 사람 결정 D10 83 2 원문 「1주 포지션, 절반 불가로 전량 익절」.
+			return "목표가 전량 익절 — " + t.Level + " 도달 · 1주 포지션, 절반 불가로 전량 익절"
+		}
+		// 소수 주 등(사람 D10 88 「보유 전량(0.43주)」 · D10 92 조건 5 — 수량은 원장 표기 그대로, 「절반 내림 0」 사유를 함께).
+		return "목표가 전량 익절 — " + t.Level + " 도달 · 보유 전량(" + t.Qty + "주) · 절반 내림 0 — 절반 불가로 전량 익절"
+	case t.Kind == TradeTakeProfit:
+		step, lowered, ok := stepReason(t.Reason)
+		if !ok {
+			return "그 밖 익절(" + reasonText(t.Reason) + ") — " + t.Level + " 도달"
+		}
 		s := "분할 매도 " + step + "단계 — " + t.Level + " 도달"
 		if lowered {
 			s += " · " + reportAvgLowered
