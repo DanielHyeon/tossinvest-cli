@@ -105,6 +105,12 @@ M = [
     ("A6", W, [(AU_ZERO, AU_ZERO.replace("if n == 0 {", "if false {"))], "판정 0 을 0 으로 나눔"),
     ("A7", W, [(AU_PCT, AU_PCT.replace("FloatString(1)", "FloatString(2)"))], "비율 소수 두 자리"),
     ("A8", W, [(AU_WARN, "\tif 5*u > n+1 {\n")], "경고 문턱을 한 칸 올림(22.2% 미경고)"),
+    # Manager 독립 변이 생존 넷 — 시험 보강으로 닫음(생산 코드 변경 없음)
+    ("A11", W, [(AU_ZERO, AU_ZERO.replace("if n == 0 {", "if u == 0 {"))], "판정 0 갈래를 확인 불가 0 으로(0/3 이 「판정 0」)"),
+    ("S17", W, [(ST_WARN, ST_WARN.replace("if len(rows) > 0 {", "if len(rows) > 1 {"))], "한 종목일 때 경고 꼬리 없음"),
+    ("LA6", W, [(LA_HALF, LA_HALF.replace(" && t.Reason != reasonTargetFull", ""))], "전량 익절도 그 밖으로 셈"),
+    ("LA7", W, [("\tfor _, m := range []Market{MarketKR, MarketUS} {\n\t\tfor _, l := range r.st[m] {\n\t\t\tfor _, t := range l.acc.Trades[AccountA] {",
+                 "\tfor _, m := range []Market{MarketKR} {\n\t\tfor _, l := range r.st[m] {\n\t\t\tfor _, t := range l.acc.Trades[AccountA] {")], "그 밖 익절 사유를 KR 만 셈"),
     # --- 3b. 모르는 감사의견 갈래는 리포트 실패(Manager F6 판정 — D10 92 조건 2) ---
     ("F1", W, [(AU_CASE, AU_CASE.replace("reportAuditPass, ", ""))], "세 값에서 pass 빼기"),
     ("F2", W, [(AU_CASE, AU_CASE.replace("reportAuditNonClean, ", ""))], "세 값에서 nonclean 빼기"),

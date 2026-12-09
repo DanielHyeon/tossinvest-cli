@@ -83,3 +83,16 @@ Q4 CAUGHT | 옛 꼴(수량 포지션) | report.go | 잡은 시험: TestW3cbHalfU
 CONTROL-END (무변이) SURVIVED []
 SOURCE sha256 4fb3ab7de85a04b2f746a3c0d9f6737b5087bfd8d2e2b058097f6a177d3076cb unchanged
 합계 CAUGHT 67
+#
+# == Manager 독립 변이 생존 넷 보강(시험만 — 생산 코드 변경 없음, 03749f51d 뒤) ==
+# Manager 독립 변이 54개 중 CAUGHT 49 · 생존 4 → 시험을 더해 하네스 id A11 · S17 · LA6 · LA7 로 넣고 재측정: CAUGHT 4(대조군 앞뒤 GREEN, 패키지 sha256 5339e0d4… 전후 같음).
+# 더한 시험: TestW3ccAuditUnconfirmedRatio 의 0/3 사례 · TestW3ccUnjudgedStreakOneSymbol · TestW3ccLaneAOtherTakeProfitMarkets. 하네스 변이 수는 이제 71(전판 67 + 이 4).
+SOURCE sha256 5339e0d4ddf1368aff3eecc0757601a2fd7ec2ab1207c92c3d497e0b3502d460
+CONTROL (무변이) SURVIVED []
+A11 CAUGHT | 판정 0 갈래를 확인 불가 0 으로(0/3 이 「판정 0」) | report_w3cc.go | 잡은 시험: TestW3ccAuditUnconfirmedRatio
+S17 CAUGHT | 한 종목일 때 경고 꼬리 없음 | report_w3cc.go | 잡은 시험: TestW3ccUnjudgedStreakOneSymbol
+LA6 CAUGHT | 전량 익절도 그 밖으로 셈 | report_w3cc.go | 잡은 시험: TestW3ccLaneAOtherTakeProfitMarkets
+LA7 CAUGHT | 그 밖 익절 사유를 KR 만 셈 | report_w3cc.go | 잡은 시험: TestW3ccLaneAOtherTakeProfitMarkets
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 5339e0d4ddf1368aff3eecc0757601a2fd7ec2ab1207c92c3d497e0b3502d460 unchanged
+합계 CAUGHT 4

@@ -147,6 +147,9 @@ func TestW3ccAuditUnconfirmedRatio(t *testing.T) {
 	// 고유 묶음의 종목 쪽 — 접수번호가 빈 두 종목(S1 · S2)은 문서 둘로 셈(접수번호만으로 묶으면 1/2 로 줄어듦).
 	headSym, _ := w3cbReport(t, w3ccKR(t, []string{d1}, map[string][]LaneBRecord{d1: {un("S1", "", false), un("S2", "", false), ok("P", "p1", "pass")}}), d1)
 	w3cbWant(t, "empty filing head", headSym, pre+"KR 확인 불가 2/3 (66.7%) · 못 읽음 0종목"+us+" — **경고: 20% 초과**\n")
+	// 확인 불가 0 · 판정 있음(가장 흔한 경우) → 「판정 0」 이 아니라 0/3 (0.0%), 경고 없음(Manager 독립 변이 n==0 → u==0 생존 닫기).
+	headNoUn, _ := w3cbReport(t, w3ccKR(t, []string{d1}, map[string][]LaneBRecord{d1: {ok("A", "a1", "pass"), ok("B", "b1", "nonclean"), ok("C", "c1", "pass")}}), d1)
+	w3cbWant(t, "no unconfirmed head", headNoUn, pre+"KR 확인 불가 0/3 (0.0%) · 못 읽음 0종목"+us+"\n")
 	// 판정이 하나도 없으면(전부 못 읽음) 비율을 안 씀(0 으로 나누지 않음).
 	headZero, _ := w3cbReport(t, w3ccKR(t, []string{d1}, map[string][]LaneBRecord{d1: {nr("X")}}), d1)
 	w3cbWant(t, "zero head", headZero, pre+"KR 판정 0 · 못 읽음 1종목"+us+"\n")
@@ -260,6 +263,60 @@ func TestW3ccUnjudgedStreakClosedRun(t *testing.T) {
 	w3cbWant(t, "head", head, "- 논리 손절 판정 불가 연속 3회(레인 B — 종목 · 날짜 · 사유 코드): KR 2종목 · US — (레인 B 는 KR 전용) — **경고**\n"+
 		"  - G "+days[0]+" · "+days[1]+" · "+days[2]+" · 사유 g\n"+
 		"  - H "+days[5]+" · "+days[6]+" · "+days[7]+" · 사유 new (연속 4회)\n- ")
+}
+
+// TestW3ccUnjudgedStreakOneSymbol 은 문턱에 닿은 종목이 정확히 하나일 때도 머리 줄에 경고가 붙고, 0 일 때는 안 붙음을 고정함
+// (Manager 독립 변이 len(rows) > 0 → > 1 생존 닫기).
+func TestW3ccUnjudgedStreakOneSymbol(t *testing.T) {
+	var days []string
+	for i := 0; i < 3; i++ {
+		days = append(days, addDays(t, "2027-01-04", i))
+	}
+	const pre = "- 논리 손절 판정 불가 연속 3회(레인 B — 종목 · 날짜 · 사유 코드): "
+	const us = " · US — (레인 B 는 KR 전용)"
+	one, none := map[string][]LaneBRecord{}, map[string][]LaneBRecord{}
+	for _, d := range days {
+		one[d] = []LaneBRecord{{Symbol: "A", Missing: []string{"m"}}, {Symbol: "B", Missing: []string{}, LogicStop: w3ccStr("")}}
+		none[d] = []LaneBRecord{{Symbol: "B", Missing: []string{}, LogicStop: w3ccStr("")}}
+	}
+	head, _ := w3cbReport(t, w3ccKR(t, days, one), days[2])
+	w3cbWant(t, "one head", head, pre+"KR 1종목"+us+" — **경고**\n  - A "+days[0]+" · "+days[1]+" · "+days[2]+" · 사유 m\n- ")
+	head0, _ := w3cbReport(t, w3ccKR(t, days, none), days[2])
+	w3cbWant(t, "zero head", head0, pre+"KR 0종목"+us+"\n- ")
+}
+
+// TestW3ccLaneAOtherTakeProfitMarkets 는 「그 밖 익절 사유」 줄이 전량 익절(target_full:half_unavailable)을 세지 않고
+// (그것만 있으면 줄이 없음, 섞이면 건수에 안 들어감) US 레인 A 체결도 KR 과 합산함을 고정함(Manager 독립 변이 생존 둘 닫기 —
+// reasonTargetFull 조건 삭제 · 시장 순회를 KR 만으로).
+func TestW3ccLaneAOtherTakeProfitMarkets(t *testing.T) {
+	d := "2027-01-04"
+	tp := func(m Market, sym, reason string) Trade {
+		x := sellTrade(m, sym, "1")
+		x.Kind, x.Reason, x.Level = TradeTakeProfit, reason, "110"
+		return x
+	}
+	// 전량 익절만 → 줄 없음.
+	full := t.TempDir()
+	writeSynth(t, full, MarketKR, d, StageFills, synthStage{trades: map[string][]Trade{
+		AccountA: {buyTrade(MarketKR, "H", "1", "1"), tp(MarketKR, "H", reasonTargetFull)},
+	}})
+	writeSynth(t, full, MarketKR, d, stageSignals, synthStage{})
+	_, body := w3cbReport(t, full, d)
+	if strings.Contains(body, "그 밖 익절 사유") {
+		t.Errorf("target_full alone prints an other take-profit line\n%s", body)
+	}
+	// KR 모르는 사유 1 + 전량 익절 1 · US 모르는 사유 1 → 2건(전량 익절 빠짐, US 합산).
+	mixed := t.TempDir()
+	writeSynth(t, mixed, MarketKR, d, StageFills, synthStage{trades: map[string][]Trade{
+		AccountA: {buyTrade(MarketKR, "H", "1", "1"), tp(MarketKR, "H", reasonTargetFull), buyTrade(MarketKR, "M", "2", "2"), tp(MarketKR, "M", "mystery")},
+	}})
+	writeSynth(t, mixed, MarketKR, d, stageSignals, synthStage{})
+	writeSynth(t, mixed, MarketUS, d, StageFills, synthStage{trades: map[string][]Trade{
+		AccountA: {buyTrade(MarketUS, "U", "2", "2"), tp(MarketUS, "U", "us_odd")},
+	}})
+	writeSynth(t, mixed, MarketUS, d, stageSignals, synthStage{})
+	_, bodyMixed := w3cbReport(t, mixed, d)
+	w3cbWant(t, "mixed body", bodyMixed, "- 그 밖 익절 사유 2건(mystery, us_odd)\n")
 }
 
 // TestW3ccHeldNoncleanOneLine 은 원문 문장의 줄 끊는 글자가 모두 표시에서 「 / 」 가 됨을 고정함(목록 한 행이 여러 줄로 깨지지 않게 —
