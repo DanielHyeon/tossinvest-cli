@@ -1,0 +1,33 @@
+# W3c-A5c RED — 측정 2026-12-09T03:24:01Z, 생산 = b8fb3bb06(A5b, opendart_audit.go sha256 4a36ce0e8b12466b) + 새 시험 파일 w3ca5c_test.go 만
+# 명령: systemd-run --user --scope -q -p MemoryMax=6G -p MemorySwapMax=0 -p OOMPolicy=continue rtk proxy go test -count=1 -run 'TestW3ca5c' -v ./tools/a233-lane-paper-compare/ → rc 1
+# FAIL 3(NotEndedFires 16줄 · EndedClears 1줄(쉼표) · LongClauseLinear 1입력) · PASS 1(OldDenialsAsA4 — 옛 셋은 A5b 에서 이미 A4 판정)
+
+=== RUN   TestW3ca5cNotEndedFires
+    w3ca5c_test.go:50: "적정의견. 감사범위 제한으로 한정의견을 표명하지 않을 수가\n없었습니다" → pass[], want fire=true
+    w3ca5c_test.go:50: "적정의견. 한정의견을 표명하지 않을\n수가 없었습니다" → pass[], want fire=true
+    w3ca5c_test.go:50: "적정의견. 한정의견을 내지 않고는 감사보고서를\n발행할 수 없었습니다" → pass[], want fire=true
+    w3ca5c_test.go:50: "적정의견. 한정의견을 표명하지 않을 수(가) 없었습니다" → pass[], want fire=true
+    w3ca5c_test.go:50: "적정의견. 한정의견을 표명하지 않은 것은 아님" → pass[], want fire=true
+    w3ca5c_test.go:50: "적정의견. 한정의견을 표명하지 않은 것이 아닌 점을 밝힙니다" → pass[], want fire=true
+    w3ca5c_test.go:50: "적정의견. 한정의견을 표명하지 않아서는 안 됩니다" → pass[], want fire=true
+    w3ca5c_test.go:50: "적정의견. 한정의견을 표명하지 않고는 감사를 끝내지 못했습니다" → pass[], want fire=true
+    w3ca5c_test.go:50: "적정의견. 한정의견 해당사항 없음이 아님" → pass[], want fire=true
+    w3ca5c_test.go:50: "적정의견. 한정의견 없습니다라고 할 수 없습니다" → pass[], want fire=true
+    w3ca5c_test.go:50: "한정의견을 표명하지 않았으며 강조사항 없음" → unconfirmed[], want fire=true
+    w3ca5c_test.go:50: "한정의견 없습니다만 감사범위 제한이 있습니다" → unconfirmed[], want fire=true
+    w3ca5c_test.go:50: "한정의견 없습니다 감사범위 제한 없음" → unconfirmed[], want fire=true
+    w3ca5c_test.go:50: "한정의견을 표명하지 않았다고" → unconfirmed[], want fire=true
+    w3ca5c_test.go:50: "한정의견을 표명하지 않음이 아님" → unconfirmed[], want fire=true
+    w3ca5c_test.go:50: "한정의견을 표명하지 않기로 하였습니다" → unconfirmed[], want fire=true
+--- FAIL: TestW3ca5cNotEndedFires (0.00s)
+=== RUN   TestW3ca5cEndedClears
+    w3ca5c_test.go:80: "한정의견을 표명하지 않았습니다, 특기사항 없음" → nonclean[한정], want fire=false
+--- FAIL: TestW3ca5cEndedClears (0.00s)
+=== RUN   TestW3ca5cOldDenialsAsA4
+--- PASS: TestW3ca5cOldDenialsAsA4 (0.00s)
+=== RUN   TestW3ca5cLongClauseLinear
+    w3ca5c_test.go:108: 200016 runes → unconfirmed, want nonclean
+--- FAIL: TestW3ca5cLongClauseLinear (0.11s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.115s
+FAIL

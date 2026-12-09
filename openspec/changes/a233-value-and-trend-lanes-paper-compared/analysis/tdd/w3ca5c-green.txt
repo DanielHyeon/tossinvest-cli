@@ -1,0 +1,34 @@
+# W3c-A5c GREEN 기록 — 측정 2026-12-09T03:50:46Z, 트리 = b8fb3bb06 + W3c-A5c 작업 트리(opendart_audit.go sha256 ba56262336cb5125 · w3ca5c_test.go f579800adecb2996 · w3ca5b_test.go 345214c6e598acf0), go1.26.5
+# 명령: systemd-run --user --scope -q -p MemoryMax=6G -p MemorySwapMax=0 -p OOMPolicy=continue rtk proxy go test -count=1 -v ./tools/a233-lane-paper-compare/  → rc 0(GOFLAGS=-trimpath 없음)
+# 최상위 PASS 572 · FAIL 0 (A5b 기록 568 + 새 시험 4(w3ca5c_test.go). 기존 기대 변경 2 — measurements/w3ca5c-expectation-changes.txt)
+# go vet ./tools/a233-lane-paper-compare/ rc 0 · gofmt -l 출력 없음
+# 성능: TestDartAuditS6LongParagraphLinear 0.06s · TestW3ca4LongClauseLinear 0.04s · TestW3ca5bLongClauseLinear 0.08s · TestW3ca5cLongClauseLinear 0.07s(각 5초 상한)
+# 성질 시험 로그: population 5913 · (a) 34 · (b) 298 · (a) 밖 묶음 둘 2
+# RED 는 analysis/tdd/w3ca5c-red.txt(생산 = b8fb3bb06 에서 새 시험 셋 FAIL). 이 판은 변이 보강 줄(C09)과 적대 리뷰 뒤 주석 두 곳을 고친 뒤의 것.
+
+--- PASS: TestDartAuditS6LongParagraphLinear (0.06s)
+    w3ca3_test.go:214: population 5913 · (a) 34 · (b) 298 · (a) 밖 묶음 둘 2
+--- PASS: TestW3ca4D1088NineLines (0.00s)
+--- PASS: TestW3ca4ReferenceA1toA10 (0.00s)
+--- PASS: TestW3ca4D1089TermForms (0.00s)
+--- PASS: TestW3ca4DoubleNegationForms (0.00s)
+--- PASS: TestW3ca4EmphasisPreDelete (0.00s)
+--- PASS: TestW3ca4AfterWindowToClauseEnd (0.00s)
+--- PASS: TestW3ca4LongClauseLinear (0.04s)
+--- PASS: TestW3ca5ReferenceA11 (0.00s)
+--- PASS: TestW3ca5TermDenials (0.00s)
+--- PASS: TestW3ca5StillFires (0.00s)
+--- PASS: TestW3ca5DoubleNegationAniHal (0.00s)
+--- PASS: TestW3ca5CleanSideUnchanged (0.00s)
+--- PASS: TestW3ca5TermWindowFromLists (0.00s)
+--- PASS: TestW3ca5ReviewGaps (0.00s)
+--- PASS: TestW3ca5bDoubleNegationFires (0.00s)
+--- PASS: TestW3ca5bVerbDenialStillClears (0.00s)
+--- PASS: TestW3ca5bOldDenialsAsA4 (0.00s)
+--- PASS: TestW3ca5bTailOnNewDenials (0.00s)
+--- PASS: TestW3ca5bLongClauseLinear (0.08s)
+--- PASS: TestW3ca5cNotEndedFires (0.00s)
+--- PASS: TestW3ca5cEndedClears (0.00s)
+--- PASS: TestW3ca5cOldDenialsAsA4 (0.00s)
+--- PASS: TestW3ca5cLongClauseLinear (0.07s)
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	47.273s

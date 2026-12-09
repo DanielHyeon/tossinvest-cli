@@ -39,7 +39,7 @@ func TestW3ca5bVerbDenialStillClears(t *testing.T) {
 		"한정의견을 내지 않았습니다",
 		"한정의견(별도)를 표명하지 않았습니다",
 		"한정의견을 표명하지 않았습니다. 특기사항 없음", // Manager A5b — 마침표가 절을 끊음
-		"한정의견을 표명하지 않았으며 강조사항 없음",   // Manager A5b — 「강조사항없」 선삭제 뒤에 셈
+		// 「한정의견을 표명하지 않았으며 강조사항 없음」 은 Manager A5c 가 발동으로 뒤집음(이음 꼴 — w3ca5c_test.go TestW3ca5cNotEndedFires)
 		"한정의견을 표명하지 않았습니다\n특기사항 없음", // 구현 — 줄바꿈도 절을 끊음(그 밖 갈래 뒤 창과 같은 경계)
 		"한정의견 해당사항 없음, 특기사항 없음",     // 구현 — 명사 꼴에는 b2 를 쓰지 않음
 		"한정의견 없습니다, 감사범위 제한도 없습니다",  // 구현 — 같음(「없습니다」)
@@ -80,7 +80,7 @@ func TestW3ca5bLongClauseLinear(t *testing.T) {
 		want DartAuditOutcome
 	}{
 		{strings.Repeat("한정의견을 표명하지 않", 20000), DartAuditNonClean},
-		{strings.Repeat("한정의견 없습니다 ", 20000) + "한정의견을 표명하지 않았습니다", DartAuditUnconfirmed},
+		{strings.Repeat("한정의견 없습니다 ", 20000) + "한정의견을 표명하지 않았습니다", DartAuditNonClean}, // Manager A5c — 첫 「없습니다」 뒤에 「한」 이 이어져 발동(A5b 는 미발동)
 	} {
 		start := time.Now()
 		if o, _, _ := dartAuditClassify(&c.op); o != c.want {
