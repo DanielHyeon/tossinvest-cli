@@ -58,3 +58,21 @@ B4 range · B5 if 용어 꼴 · B6 for · B7 if 앞 창 — 본문 그대로(줄
 
 ## D10 80(「적정」 쪽) — 손대지 않음: dartAuditCleanNegation · dartAuditCleanDenied · dartAuditCleanDeniedAt · dartAuditDeniedAfter 와 dartAuditClassify 의 「적정」 줄
    diff 0줄(커밋 A 보고에 git diff 원문). 「아니오 · 아니요」 행렬 줄이 확인 불가인 것은 그 12자 창 그대로의 결과(TestW3ca6WordDelimiterMatrix 가 비적정 아님을 따로 단언).
+
+## D10 96 후속 수리(사람 결정 「권장대로」, 2026-12-09) — dartAuditNegated
+# before = 4bee1a81f(ast-evidence/w3ca6d96--dartAuditNegated.before.ast.json) · after = 수리 커밋(w3ca6d96--dartAuditNegated.after.ast.json). 분기 수 7 → 7, 차례만 바뀜:
+#   before B3 if@492(절 끝 구분자 예외 — 용어 꼴 앞) · B4 range@495 / B5 if@496(용어 꼴 → TermDenied)
+#   after  B3 range@493 / B4 if@494(용어 꼴 → 용어 바로 뒤 구분자 ∨ 조사 하나 뒤 구분자 ∨ TermDenied) · B5 if@503(그 밖 꼴 절 끝 구분자 예외)
+# 생산 diff 는 dartAuditNegated 본문과 그 머리 주석뿐(「적정」 쪽 함수 · dartAuditDelimDenied · dartAuditTermDenied 0줄).
+B1 range@486 / B2 if@487 범위 표지 → 거짓(그대로, 용어 꼴 · 절 끝 예외보다 먼저): 「한정(별도) - 해당 없음」 발동 → TestW3ca6Probes 류 | 차례 → TestW3ca6BranchOrderPinned(갱신) | 변이 A31 CAUGHT
+B4 if@494 용어 꼴 참 — return 의 세 항(|| 단락 — AST 분기 아님, 항마다 시험):
+   - 항1 용어 바로 뒤 구분자 예외(e = j + 용어 길이): 「한정의견: 없음」 · 「한정의견 - 없음」 · 「한정의견: 해당사항 없음」 미발동 → TestW3ca6NoCleanWordUnconfirmed, TestW3ca5cHumanDecisionsPinned | 변이 D02 · D04
+   - 항2 조사 하나(dartAuditQualifiedParticles) 뒤 구분자 예외: 「적정의견. 한정의견은: 없음」 · 「적정의견. 한정의견이 - 아닙니다」 통과 → TestW3ca6D1096TermDelimNarrowed | 변이 D03
+     조사 아닌 글자(「서」)는 안 건너뜀: 「적정의견. 한정의견서: 없음」 발동 → TestW3ca6D1096TermDelimNarrowed | 변이 D05
+   - 항3 기존 용어 꼴 갈래(dartAuditTermDenied — 그대로): 기존 W3c-A4 · A5c 시험
+   - 거짓 → 발동: 라벨이 낀 용어 꼴 11줄 + 묶음 짝 1줄(「(연결)적정의견, (별도)한정의견 강조사항: 해당없음」 …) → TestW3ca6D1096TermDelimNarrowed | 변이 A32 · D04
+B4 거짓 → B5 if@503 그 밖 꼴 절 끝 구분자 예외(A6 그대로 — D10 96 「W3c-D 에서 센 뒤 정함」):
+   - 참: 「적정의견. 한정 계속기업: 미해당」 · 「한정 강조사항: 아닙니다」 · 「감사범위 한정 여부: 미해당」 · 「책임한정계약 체결 여부: 미해당」 · 「한정되는 것은 - 아닙니다」 ·
+     「감사범위가 한정되었는지: 아니오」 통과, 「감사의견: 한정 특기사항: 미해당」 확인 불가 → TestW3ca6D1096TermDelimNarrowed, TestW3ca6Probes | 변이 D06 · A33
+   - 거짓 → 앞 창 · 뒤 창(B6 · B7 그대로)
+구분자 상수: 빼기 기호 「−」(U+2212)는 구분자 아님 — 「적정의견.면제−한정됨」 통과(4bee1a81f 실측 통과) → TestW3ca6D1096TermDelimNarrowed | 변이 D01(Manager 생존 변이) CAUGHT

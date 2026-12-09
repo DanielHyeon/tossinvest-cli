@@ -1,15 +1,15 @@
 {
   "file": "tools/a233-lane-paper-compare/opendart_audit.go",
-  "source_sha256": "513151b12b33a1ace42eb912440ef5e8fa4d5d91043e7edc1f32caca854fe5ae",
+  "source_sha256": "e99f5f296c1dc9d5bd4a6addbe41085d2018eb8778d3c1d3b3d72d1673e3cf11",
   "package": "main",
   "function": "dartAuditSentence",
   "signature": "dartAuditSentence(params=2, results=1)",
   "start": {
-    "line": 530,
+    "line": 536,
     "column": 1
   },
   "end": {
-    "line": 537,
+    "line": 543,
     "column": 2
   },
   "branches": [
@@ -17,7 +17,7 @@
       "id": "B1",
       "kind": "if",
       "at": {
-        "line": 533,
+        "line": 539,
         "column": 2
       }
     }
@@ -26,14 +26,14 @@
     {
       "kind": "return",
       "at": {
-        "line": 534,
+        "line": 540,
         "column": 3
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 536,
+        "line": 542,
         "column": 2
       }
     }
@@ -42,7 +42,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 531,
+        "line": 537,
         "column": 20
       },
       "text": "dartAuditStrip"
@@ -50,7 +50,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 532,
+        "line": 538,
         "column": 7
       },
       "text": "dartAuditHit"
@@ -58,7 +58,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 536,
+        "line": 542,
         "column": 9
       },
       "text": "dartAuditSentenceAt"
@@ -66,7 +66,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 536,
+        "line": 542,
         "column": 45
       },
       "text": "utf8.RuneCountInString"
@@ -76,14 +76,14 @@
     {
       "kind": ":=",
       "at": {
-        "line": 531,
+        "line": 537,
         "column": 2
       }
     },
     {
       "kind": ":=",
       "at": {
-        "line": 532,
+        "line": 538,
         "column": 2
       }
     }

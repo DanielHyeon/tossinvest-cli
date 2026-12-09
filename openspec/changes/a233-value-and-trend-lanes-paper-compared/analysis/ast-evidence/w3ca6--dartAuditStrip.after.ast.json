@@ -1,6 +1,6 @@
 {
   "file": "tools/a233-lane-paper-compare/opendart_audit.go",
-  "source_sha256": "513151b12b33a1ace42eb912440ef5e8fa4d5d91043e7edc1f32caca854fe5ae",
+  "source_sha256": "e99f5f296c1dc9d5bd4a6addbe41085d2018eb8778d3c1d3b3d72d1673e3cf11",
   "package": "main",
   "function": "dartAuditStrip",
   "signature": "dartAuditStrip(params=1, results=4)",

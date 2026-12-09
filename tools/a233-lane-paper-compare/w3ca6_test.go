@@ -225,6 +225,7 @@ func TestW3ca6BranchOrderPinned(t *testing.T) {
 		t.Fatal(err)
 	}
 	pos := map[string]token.Pos{}
+	var termsEnd, lastDelim token.Pos
 	for _, d := range f.Decls {
 		fd, ok := d.(*ast.FuncDecl)
 		if !ok || fd.Name.Name != "dartAuditNegated" {
@@ -235,18 +236,27 @@ func TestW3ca6BranchOrderPinned(t *testing.T) {
 			case *ast.RangeStmt:
 				if id, ok := x.X.(*ast.Ident); ok && pos[id.Name] == 0 {
 					pos[id.Name] = x.Pos()
+					if id.Name == "dartAuditQualifiedTerms" {
+						termsEnd = x.End()
+					}
 				}
 			case *ast.CallExpr:
-				if id, ok := x.Fun.(*ast.Ident); ok && pos[id.Name] == 0 {
-					pos[id.Name] = x.Pos()
+				if id, ok := x.Fun.(*ast.Ident); ok {
+					if pos[id.Name] == 0 {
+						pos[id.Name] = x.Pos()
+					}
+					if id.Name == "dartAuditDelimDenied" {
+						lastDelim = x.Pos()
+					}
 				}
 			}
 			return true
 		})
 	}
-	scope, delim, terms := pos["dartAuditQualifiedScopes"], pos["dartAuditDelimDenied"], pos["dartAuditQualifiedTerms"]
-	if scope == 0 || delim == 0 || terms == 0 || !(scope < delim && delim < terms) {
-		t.Fatalf("dartAuditNegated order scope %d · delimiter %d · terms %d, want scope < delimiter < terms (all present)", scope, delim, terms)
+	// D10 96: 용어 꼴의 구분자 예외는 용어 꼴 갈래 안(첫 호출), 그 밖 꼴의 절 끝 구분자 예외는 그 갈래 뒤(마지막 호출) — 범위 표지가 둘보다 먼저
+	scope, terms, first, last := pos["dartAuditQualifiedScopes"], pos["dartAuditQualifiedTerms"], pos["dartAuditDelimDenied"], lastDelim
+	if scope == 0 || terms == 0 || first == 0 || termsEnd == 0 || !(scope < terms && terms < first && first < termsEnd && termsEnd < last) {
+		t.Fatalf("dartAuditNegated order scope %d · terms %d..%d · delimiter first %d last %d, want scope < terms < first delimiter < terms end < last delimiter", scope, terms, termsEnd, first, last)
 	}
 }
 
@@ -261,4 +271,32 @@ func TestW3ca6TrailingAndInvisible(t *testing.T) {
 	w3ca6Want(t, "적정의견. 한정: 없음​특기사항", DartAuditNonClean)
 	w3ca6Want(t, "적정의견. 한정: 없음　특기사항", DartAuditPass)
 	w3ca6Want(t, "적정(연결), (별도)한정 - 강조사항 없음", DartAuditNonClean)
+}
+
+// TestW3ca6D1096TermDelimNarrowed 는 사람 결정 D10 96(「권장대로」)을 고정함 — 시험 문장은 모두 합성 문장(리뷰 · Manager 라벨 탐침), 실제 공시 문형이 아님.
+// 용어 꼴(「한정의견」 · 「한정감사의견」)의 구분자 예외는 용어 바로 뒤, 또는 용어 + 조사 하나 바로 뒤 구분자만 — 라벨이 낀 꼴은 base 처럼 발동.
+func TestW3ca6D1096TermDelimNarrowed(t *testing.T) {
+	for _, op := range []string{
+		"(연결)적정의견, (별도)한정의견 강조사항: 해당없음", "한정의견 특기사항: 없음", "감사의견: 한정의견 계속기업 불확실성: 해당없음",
+		"감사의견 한정의견 강조사항 - 해당사항 없음", "적정의견. 한정의견 핵심감사사항: 해당사항 없음", "한정의견 감사인: 없음", "한정의견 근거 - 없음",
+		"적정의견. 한정의견 여부: 없음", "적정의견. 한정의견 해당 여부: 해당없음", "적정의견. 한정의견 표명 여부: 아니오", "한정감사의견 강조사항: 미해당",
+		"(연결)적정의견, (별도)한정(限定)의견 강조사항: 해당없음", // 묶음 짝(한자 표기)도 같은 판정
+	} {
+		w3ca6Want(t, op, DartAuditNonClean)
+	}
+	// 조사 하나 건너뛴 자리의 구분자는 예외(통과 유지)
+	w3ca6Want(t, "적정의견. 한정의견은: 없음", DartAuditPass)
+	w3ca6Want(t, "적정의견. 한정의견이 - 아닙니다", DartAuditPass)
+	// 조사가 아닌 글자 하나(「서」)를 건너뛴 구분자는 예외 아님 — 발동(D10 96 「조사 하나」 를 조사 목록으로 고정, 합성 문장)
+	w3ca6Want(t, "적정의견. 한정의견서: 없음", DartAuditNonClean)
+	// 그 밖 꼴은 A6 그대로(절 끝 구분자) — D10 96 「W3c-D 에서 센 뒤 정함」
+	for _, op := range []string{
+		"적정의견. 한정 계속기업: 미해당", "적정의견. 한정 강조사항: 아닙니다", "적정의견. 감사범위 한정 여부: 미해당", "적정의견. 책임한정계약 체결 여부: 미해당",
+		"적정의견. 한정되는 것은 - 아닙니다", "적정의견. 감사범위가 한정되었는지: 아니오",
+	} {
+		w3ca6Want(t, op, DartAuditPass)
+	}
+	w3ca6Want(t, "감사의견: 한정 특기사항: 미해당", DartAuditUnconfirmed)
+	// 빼기 기호 「−」(U+2212)는 구분자가 아님 — 앞 창 「면제」 를 끊지 않아 통과(대시 「-」 면 발동, s6 시험). Manager 변이(구분자에 「−」 를 더함) 생존을 닫음.
+	w3ca6Want(t, "적정의견.면제\u2212한정됨", DartAuditPass)
 }

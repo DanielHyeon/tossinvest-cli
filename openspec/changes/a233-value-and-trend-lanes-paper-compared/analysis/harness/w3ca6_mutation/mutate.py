@@ -27,9 +27,12 @@ DEN = 'var dartAuditDelimDenials = []string{"없음", "없습니다", "아님", 
 GUARD = "\tif e+1 >= len(rs) || nl[e] || nl[e+1] || !strings.ContainsRune(dartAuditClauseDelims, rs[e]) {"
 BOUND = "(k == len(rs) || nl[k] || sp[k] || !unicode.IsLetter(rs[k]))"
 MATCH = "k <= len(rs) && string(rs[e+1:k]) == d && "
-EXC = "\tneg := after.negated(rs, nl, i, j)\n\tif dartAuditDelimDenied(rs, nl, sp, after.end) {\n\t\treturn true\n\t}\n"
+# D10 96(W3c-A6 후속 수리) 뒤 dartAuditNegated: 용어 꼴 갈래 안에서 용어(+조사 하나) 바로 뒤 구분자 예외, 그 밖 꼴은 갈래 뒤에서 절 끝(after.end) 구분자 예외
+NEG = "\tneg := after.negated(rs, nl, i, j)\n"
+EXC = "\t// 그 밖 꼴은 절 끝 구분자(A6 그대로 — D10 96: 「한정 계속기업: 미해당」 류는 W3c-D 에서 센 뒤 정함)\n\tif dartAuditDelimDenied(rs, nl, sp, after.end) {\n\t\treturn true\n\t}\n"
+TERMD = "\t\t\treturn dartAuditDelimDenied(rs, nl, sp, e) ||\n"
+PART = "\t\t\t\te < len(rs) && slices.Contains(dartAuditQualifiedParticles, string(rs[e])) && dartAuditDelimDenied(rs, nl, sp, e+1) ||\n"
 SCOPE = "\tfor _, s := range dartAuditQualifiedScopes {\n\t\tif strings.HasPrefix(rest, s) {\n\t\t\treturn false\n\t\t}\n\t}\n"
-TERMS = "\tfor _, t := range dartAuditQualifiedTerms {\n\t\tif strings.HasPrefix(rest, t) {\n\t\t\treturn dartAuditTermDenied(rs, nl, j)\n\t\t}\n\t}\n"
 STOP = "\treturn strings.ContainsRune(dartAuditSentenceStops, r) || unicode.Is(unicode.Pe, r) && r != '」' || strings.ContainsRune(dartAuditClauseDelims, r)\n"
 OLDSTOP = "(strings.ContainsRune(dartAuditSentenceStops, %s) || unicode.Is(unicode.Pe, %s) && %s != '」')"
 FRONT = "\t\tif dartAuditClauseStop(rs[k]) || nl[k+1] {"
@@ -67,11 +70,18 @@ M = [
     ("A29", AU, [(GUARD, "\tif e+1 >= len(rs) || nl[e] || !strings.ContainsRune(dartAuditClauseDelims, rs[e]) {")], "구분자와 어휘 사이 줄바꿈을 넘어 예외 → 「한정 -\\n없음」 발동 고정"),
     ("A30", AU, [(GUARD, "\tif e+1 >= len(rs) || nl[e+1] || !strings.ContainsRune(dartAuditClauseDelims, rs[e]) {")], "구분자 앞 줄바꿈 검사 뺌(줄바꿈이 먼저 절을 끊어도 그 줄 첫 글자가 구분자면 예외) → 「한정\\n- 없음」 발동 고정"),
     # --- 갈래 순서 ---
-    ("A31", AU, [(SCOPE + "\t// 뒤 창을 먼저 구해 둠", "\t// 뒤 창을 먼저 구해 둠"), (EXC, EXC + SCOPE)], "범위 표지 갈래를 구분자 예외 뒤로(예외를 앞으로) → 「한정(별도) - 해당 없음」 발동 고정"),
-    ("A32", AU, [(EXC + TERMS, "\tneg := after.negated(rs, nl, i, j)\n" + TERMS + "\tif dartAuditDelimDenied(rs, nl, sp, after.end) {\n\t\treturn true\n\t}\n")], "구분자 예외를 용어 꼴 갈래 뒤로 → 「한정의견: 없음」 · D10 91 되돌림 줄"),
+    ("A31", AU, [(SCOPE + "\t// 뒤 창을 먼저 구해 둠", "\t// 뒤 창을 먼저 구해 둠"), (EXC, EXC + SCOPE)], "범위 표지 갈래를 절 끝 구분자 예외 뒤로(예외를 앞으로) → 「한정(별도) - 해당 없음」 발동 고정 · 차례 시험(D10 96 에서 앵커 갱신)"),
+    ("A32", AU, [(EXC, ""), (NEG, NEG + EXC)], "절 끝 구분자 예외를 용어 꼴 갈래 앞으로(A6 차례 — D10 96 전으로 되돌림) → 라벨 낀 용어 꼴 11줄 발동 고정(D10 96)"),
     ("A33", AU, [("dartAuditDelimDenied(rs, nl, sp, after.end)", "dartAuditDelimDenied(rs, nl, sp, j)")], "절 끝 대신 「한정」 바로 뒤를 구분자로 봄 → 「한정의견: 없음」 · 「한정되는 것은 - 아닙니다」"),
     # --- 앞 창 / 뒤 창 한쪽에만 경계 ---
     ("A34", AU, [(FRONT, "\t\tif " + OLDSTOP % ("rs[k]", "rs[k]", "rs[k]") + " || nl[k+1] {")], "앞 창이 구분자에서 안 끊김(뒤 창만 경계) → 0336 「면제-한정됨」"),
+    # --- D10 96: 용어 꼴의 구분자 예외는 용어(+조사 하나) 바로 뒤만 ---
+    ("D01", AU, [(DL, 'const dartAuditClauseDelims = "-–—:−"')], "빼기 기호 「−」(U+2212)를 구분자에 더함(Manager 변이 생존) → 「적정의견.면제−한정됨」 통과 고정"),
+    ("D02", AU, [(TERMD, "\t\t\treturn false ||\n")], "용어 바로 뒤 구분자 예외 뺌 → 「한정의견: 없음」 · D10 91 되돌림 줄"),
+    ("D03", AU, [(PART, "\t\t\t\tfalse ||\n")], "조사 하나 건너뛴 구분자 예외 뺌 → 「한정의견은: 없음」 · 「한정의견이 - 아닙니다」"),
+    ("D04", AU, [(TERMD, "\t\t\treturn dartAuditDelimDenied(rs, nl, sp, after.end) ||\n")], "용어 꼴도 절 끝 구분자(A6) → 라벨 낀 용어 꼴 11줄(D10 96)"),
+    ("D05", AU, [(PART, "\t\t\t\te < len(rs) && dartAuditDelimDenied(rs, nl, sp, e+1) ||\n")], "조사 검사 뺌(아무 글자 하나 건너뜀) → 「한정의견서: 없음」 발동 고정"),
+    ("D06", AU, [(EXC, "")], "그 밖 꼴의 절 끝 구분자 예외 뺌 → 「한정되는 것은 - 아닙니다」 · 「한정 계속기업: 미해당」 통과 고정(A6 그대로)"),
     ("A35", AU, [(BACK, "\t\tfor end < len(rs) && !" + OLDSTOP % ("rs[end]", "rs[end]", "rs[end]") + " && !nl[end] {")], "뒤 창이 구분자에서 안 끊김(앞 창만 경계) → 0513 「한정 - 사항 없음」"),
 ]
 

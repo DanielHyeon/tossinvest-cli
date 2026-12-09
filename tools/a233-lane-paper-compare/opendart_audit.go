@@ -471,10 +471,11 @@ func dartAuditHit(rs []rune, nl, sp []bool, word string) int {
 // dartAuditNegated 는 rs[i:j](「한정」)가 부정 문맥인지 봄. 갈래는 넷(D10 76 · 80 · 83 · 85 · 88 · 89 · 90 · 93 · 94 · 95):
 //   - 「한정(별도)」 · 「한정(연결)」 → 거짓(연결 · 별도 표지가 바로 뒤에 붙은 한정은 지우지 않음, D10 80)
 //     (구분자 예외보다 먼저 — 「한정(별도) - 해당 없음」 발동, 브리프 A2)
-//   - 「한정」 이 든 절이 구분자(대시 · 쌍점)로 끝나고 바로 뒤 절이 부정 어휘로 시작해 낱말 경계에서 끝남 → 참(W3c-A6, dartAuditDelimDenied —
-//     용어 꼴 갈래보다 먼저: 「한정의견: 없음」 · 「한정의견 - 해당사항 없음」 도 미발동, D10 95)
-//   - 「한정의견」 · 「한정감사의견」 꼴 → 용어 바로 뒤(조사 하나 건너뜀)가 예외 낱말(dartAuditQualifiedDenials)이고 옛 셋이거나, 새 넷이면 끝 꼴 뒤에 서술어가 닫힐 때만 참
+//   - 「한정의견」 · 「한정감사의견」 꼴 → 용어 바로 뒤(조사 하나 건너뜀)가 구분자이고 그 뒤 절이 부정 어휘로 시작해 낱말 경계에서 끝나면 참
+//     (W3c-A6 · D10 96, dartAuditDelimDenied — 「한정의견: 없음」 · 「한정의견 - 해당사항 없음」 미발동, 「한정의견 강조사항: 해당없음」 발동),
+//     아니면 용어 바로 뒤(조사 하나 건너뜀)가 예외 낱말(dartAuditQualifiedDenials)이고 옛 셋이거나, 새 넷이면 끝 꼴 뒤에 서술어가 닫힐 때만 참
 //     (D10 89 · 90 · Manager A5c, dartAuditTermDenied — 앞 「면제」 는 안 봄, 새 예외 넷은 끝 꼴 뒤에 서술어가 닫힐 때만)
+//   - 그 밖 꼴에서 「한정」 이 든 절이 구분자(대시 · 쌍점)로 끝나고 바로 뒤 절이 부정 어휘로 시작해 낱말 경계에서 끝남 → 참(W3c-A6, 절 끝 after.end)
 //   - 그 밖 → 앞 창(「정」 까지 12자, 절 경계에서 끊음)에 「면제」, 또는 뒤 창(「한」 부터 절 끝까지, 「강조사항 없음」 류 선삭제 뒤)에
 //     「아니 · 아님 · 없 · 않」 이 있고 이중 부정(dartAuditDoubleNegation)이 없으면 참
 //
@@ -489,13 +490,18 @@ func dartAuditNegated(rs []rune, nl, sp []bool, i, j int, after *dartAuditAfterW
 	}
 	// 뒤 창을 먼저 구해 둠 — 이 「한정」 의 절 끝(after.end)을 구분자 예외가 같이 씀(절 끝을 「한정」 마다 다시 훑으면 긴 절에서 이차 시간, 판정은 순수 계산이라 먼저 구해도 같음)
 	neg := after.negated(rs, nl, i, j)
-	if dartAuditDelimDenied(rs, nl, sp, after.end) {
-		return true
-	}
 	for _, t := range dartAuditQualifiedTerms {
 		if strings.HasPrefix(rest, t) {
-			return dartAuditTermDenied(rs, nl, j)
+			// 용어 꼴의 구분자 예외는 용어 바로 뒤, 또는 용어 + 조사 하나 바로 뒤 구분자만 봄(D10 96) — 「한정의견 강조사항: 해당없음」 은 라벨 뒤 구분자라 발동
+			e := j + utf8.RuneCountInString(t)
+			return dartAuditDelimDenied(rs, nl, sp, e) ||
+				e < len(rs) && slices.Contains(dartAuditQualifiedParticles, string(rs[e])) && dartAuditDelimDenied(rs, nl, sp, e+1) ||
+				dartAuditTermDenied(rs, nl, j)
 		}
+	}
+	// 그 밖 꼴은 절 끝 구분자(A6 그대로 — D10 96: 「한정 계속기업: 미해당」 류는 W3c-D 에서 센 뒤 정함)
+	if dartAuditDelimDenied(rs, nl, sp, after.end) {
+		return true
 	}
 	lo := max(j-dartAuditNegationWindow, 0)
 	for k := i - 1; k >= lo; k-- {

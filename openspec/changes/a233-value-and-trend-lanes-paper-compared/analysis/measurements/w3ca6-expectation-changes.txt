@@ -45,3 +45,15 @@ w3cc_report_test.go:175 · 263 · 275 TestW3ccUnjudgedStreak · ClosedRun · One
 testdata/a233-lot1b-report-golden.txt 8줄 — 같은 라벨 바꿈(골든은 별도 커밋, measurements/w3ca6-golden.txt)
 
 ## 5. 판정 기대를 바꾼 줄 — 0(리포트는 상태를 읽어 세기만 함, 판정 · 상태 형식 변경 0)
+
+# ---- D10 96 후속 수리(사람 「권장대로」, 2026-12-09) — 기존 시험 기대값 변경(파일:줄 = 4bee1a81f 의 줄) ----
+## 6. 바꾼 기대
+w3ca6_test.go TestW3ca6BranchOrderPinned(이 로트가 만든 구조 시험) — 옛 「범위 표지 < 구분자 예외 < 용어 꼴 갈래」 → 새 「범위 표지 < 용어 꼴 갈래 < 갈래 안 첫 구분자 예외 < 갈래 끝 < 절 끝 구분자 예외(마지막 호출)」.
+  출처: D10 96 — 용어 꼴의 구분자 예외가 용어 꼴 갈래 안으로 들어가고, 그 밖 꼴의 절 끝 예외는 갈래 뒤로 감. 범위 표지가 둘보다 먼저인 것은 그대로 고정.
+## 7. 판정 기대를 바꾼 기존 줄 — 0
+  D10 94 · 95 사람 기대값 · NoCleanWord 여덟 줄 · 행렬 52줄 · 두 줄 표 · Probes · Neighbours · W3c-A4 · A5c 고정 줄 모두 그대로 통과(tdd/w3ca6-d1096-green.txt).
+  새 시험 TestW3ca6D1096TermDelimNarrowed 가 라벨 낀 용어 꼴 11줄 + 묶음 짝 1줄 발동 · 조사 건너뜀 2줄 통과 · 「한정의견서: 없음」 발동 · 그 밖 꼴 7줄 A6 그대로 · 「면제−한정됨」 통과를 고정.
+## 8. 전수 before/after 재측정(measurements/w3ca6-fixture-verdicts.txt, 2026-12-09T11:40:02Z, A6 열 = D10 96 수리 작업 트리)
+  걸쇠 ① M ∪ P 에서 ≠ X3 0 · ② 되돌린 4줄 밖 발동→미발동 0 · ③ 「한정」 없는 문자열 변화 0 · ④ 묶음 성질 위반 0. 모집단 미발동→발동 5 · 발동→미발동 4 줄은 수리 전과 같음.
+  「그 밖 입력(K ∪ N)에서 ≠ X3」 0 → 24: 전부 N(이 수리가 더한 시험 문장 12 × 「한정(限定)」 묶음 짝) — base 비적정 = 수리 비적정, X3(A6 시제품)만 통과 · 확인 불가. D10 96 이 X3 와 다르게 정한 줄.
+  Manager N2 대조는 measurements/w3ca6-d1096-verify.txt(모든 입력에서 IMPL ≠ N2 = 0).

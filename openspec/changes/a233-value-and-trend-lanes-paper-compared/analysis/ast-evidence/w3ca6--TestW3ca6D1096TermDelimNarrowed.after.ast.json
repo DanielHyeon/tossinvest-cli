@@ -1,0 +1,95 @@
+{
+  "file": "tools/a233-lane-paper-compare/w3ca6_test.go",
+  "source_sha256": "2f6ba6dfcb1127b274206b56cac581424681a9cbc1763acfb4b9051c7227dad6",
+  "package": "main",
+  "function": "TestW3ca6D1096TermDelimNarrowed",
+  "signature": "TestW3ca6D1096TermDelimNarrowed(params=1, results=0)",
+  "start": {
+    "line": 278,
+    "column": 1
+  },
+  "end": {
+    "line": 302,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "range",
+      "at": {
+        "line": 279,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "range",
+      "at": {
+        "line": 293,
+        "column": 2
+      }
+    }
+  ],
+  "returns": null,
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 285,
+        "column": 3
+      },
+      "text": "w3ca6Want"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 288,
+        "column": 2
+      },
+      "text": "w3ca6Want"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 289,
+        "column": 2
+      },
+      "text": "w3ca6Want"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 291,
+        "column": 2
+      },
+      "text": "w3ca6Want"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 297,
+        "column": 3
+      },
+      "text": "w3ca6Want"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 299,
+        "column": 2
+      },
+      "text": "w3ca6Want"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 301,
+        "column": 2
+      },
+      "text": "w3ca6Want"
+    }
+  ],
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}
