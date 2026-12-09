@@ -1541,3 +1541,9 @@ Manager 가 아래 「대조」 칸의 항목을 코드에서 직접 다시 읽�
   3. 머리 줄 분모 M = n + k · 보고서 없음 분모 n + k + a 읽기 — 사람 확인 대기.
   4. 「적정」 없는 세 줄 확인 불가 고정(D10 95) — 그대로.
   5. Manager 변이 리포트 쪽 32개는 `4bee1a81f` 에서 잰 값 — 그 뒤 `report_w3cc.go` 0줄 · 시험은 더하기만이라 다시 돌리지 않음(b24 만 `c3f7de50b` 에서 재확인). 병합 트리 전판 재실행은 병합 때.
+- **병합(D10 98 — 채팅 답 「병합 · push 승인」, 2026-12-10)**: 기능 브랜치에 `git merge --no-ff` → `cc3106ceb`(부모 `22e6bf079` · `c3f7de50b`, 충돌 0). 병합 전 `git fetch` 로 원격 로트 = `c3f7de50b` · 원격 기능 브랜치 = `8077e5c80` 확인.
+  - 병합 트리에서 패키지 **PASS 608 · FAIL 0 · SKIP 0**(35.9 s, 메모리 상한 6G) · `go vet` rc 0 · `gofmt -l` 빈 출력(이번에는 Manager 가 직접 돌림).
+  - Manager 변이 77개를 병합 트리에서 전판 재실행(옮긴 자리의 하네스, `--dry` 앵커 어긋남 0): **CAUGHT 76 · 생존 1(s5 — 위 표의 동등)**, 대조군 앞뒤 GREEN · 원본 sha256 불변(`analysis/mutation/w3ca6-manager-mutations-merged-rerun.txt`, 02:51~03:41 KST).
+  - 병합이 도구 폴더에 들여온 것(`git diff --numstat cc3106ceb^1 cc3106ceb -- tools/`): `opendart_audit.go` 77/28 · `report_w3cc.go` 74/13 · 골든 1/1 · 기존 시험 다섯 파일 31/20 · `w3ca6_test.go` 315/0 · `w3ca6_report_test.go` 229/0. `report.go` · `laneb.go` · `logicstop.go` · `account.go` · `state.go` 0줄. 도구 폴더 · change 폴더 밖 0파일.
+  - 병합 트리를 검증한 뒤의 커밋은 문서만(`tools/` 0줄 — D10 94). push 전 커밋 목록 · `ls-remote` 대조 · force 계열 금지는 push 때 재서 보고에 올림.
+  - 외부 리뷰(Codex) 없이 병합 — a233 종결 게이트 목록에 그대로 남음.
