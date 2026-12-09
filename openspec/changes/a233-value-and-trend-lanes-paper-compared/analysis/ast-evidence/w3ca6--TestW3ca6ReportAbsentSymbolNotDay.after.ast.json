@@ -1,0 +1,164 @@
+{
+  "file": "tools/a233-lane-paper-compare/w3ca6_report_test.go",
+  "source_sha256": "7971b8a5901c2f4df2d0ba44d193098b9f72f634f8b62620dc26942e3d2288ce",
+  "package": "main",
+  "function": "TestW3ca6ReportAbsentSymbolNotDay",
+  "signature": "TestW3ca6ReportAbsentSymbolNotDay(params=1, results=0)",
+  "start": {
+    "line": 211,
+    "column": 1
+  },
+  "end": {
+    "line": 229,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 226,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 215,
+        "column": 3
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 214,
+        "column": 3
+      },
+      "text": "t.Helper"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 215,
+        "column": 10
+      },
+      "text": "w3ca6Head"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 216,
+        "column": 8
+      },
+      "text": "append"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 216,
+        "column": 15
+      },
+      "text": "w3ca6Docs"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 216,
+        "column": 35
+      },
+      "text": "w3ca6Miss"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 217,
+        "column": 9
+      },
+      "text": "w3ca6Miss"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 221,
+        "column": 7
+      },
+      "text": "twoDays"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 222,
+        "column": 2
+      },
+      "text": "w3cbWant"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 224,
+        "column": 6
+      },
+      "text": "twoDays"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 225,
+        "column": 2
+      },
+      "text": "w3cbWant"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 226,
+        "column": 5
+      },
+      "text": "strings.Contains"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 227,
+        "column": 3
+      },
+      "text": "t.Errorf"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 212,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 213,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 221,
+        "column": 2
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 224,
+        "column": 2
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

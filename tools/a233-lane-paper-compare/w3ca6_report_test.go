@@ -204,3 +204,26 @@ func TestW3ca6FiledAfterStageReread(t *testing.T) {
 		t.Errorf("013: audit %+v missing %v, want no audit and %s", r.Audit, r.Missing, "audit_report_absent")
 	}
 }
+
+// TestW3ca6ReportAbsentSymbolNotDay 는 「보고서 없음」 a 를 종목 단위로 세는 것을 고정함 — 같은 종목이 서로 다른 두 날 보고서 없음이어도 a = 1.
+// 종목·일 단위로 세면 a = 2 가 되어 문턱(5a > n + k + a)이 갈림: n=3 이면 1/4(25.0%) 대신 2/5(40.0%), n=4 면 1/5(정확히 20%, 안 찍음) 대신 2/6(33.3%) 이 찍힘
+// (Manager 변이 b24 — absent 키에 날짜를 붙임 — 생존을 닫음).
+func TestW3ca6ReportAbsentSymbolNotDay(t *testing.T) {
+	d1, d2 := "2027-01-04", "2027-01-05"
+	twoDays := func(pass int) string {
+		t.Helper()
+		return w3ca6Head(t, []string{d1, d2}, map[string][]LaneBRecord{
+			d1: append(w3ca6Docs(pass, 0), w3ca6Miss("A", "audit_report_absent", "audit_unread")),
+			d2: {w3ca6Miss("A", "audit_report_absent", "audit_unread")},
+		})
+	}
+	// n=3 · k=0 · a=1 → 5 > 4 → 「보고서 없음 1/4 (25.0%)」(내역도 「보고서 없음 1」)
+	h := twoDays(3)
+	w3cbWant(t, "n=3 two days", h, w3ca6Pre+"KR 확인 불가 0/3 (0.0%) · 못 읽음 0 · 보고서 없음 1 · 단계 뒤 접수 0"+w3ca6US+"\n- 보고서 없음 1/4 (25.0%)\n")
+	// n=4 · a=1 → 5 > 5 아님 → 보고서 없음 줄 없음(날마다 세면 2/6 으로 찍힘)
+	h = twoDays(4)
+	w3cbWant(t, "n=4 two days", h, w3ca6Pre+"KR 확인 불가 0/4 (0.0%) · 못 읽음 0 · 보고서 없음 1 · 단계 뒤 접수 0"+w3ca6US+"\n")
+	if strings.Contains(h, "- 보고서 없음 ") {
+		t.Errorf("n=4 two days: absent line at exactly 20%%\n%s", h)
+	}
+}

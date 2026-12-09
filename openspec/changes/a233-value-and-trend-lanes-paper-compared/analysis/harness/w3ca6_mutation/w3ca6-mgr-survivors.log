@@ -1,0 +1,19 @@
+# W3c-A6 — Manager 독립 변이 생존 둘(b24 · d16)을 시험으로 닫음, 2026-12-09. 생산 코드 0줄(시험 파일만).
+# 사본: git archive f87071255 를 스크래치에 풀고 작업 트리의 w3ca6_test.go · w3ca6_report_test.go 를 덮음. 변이는 sed 로 한 곳씩, 판마다 원본 복원.
+# 명령(메모리 상한 6G): go test -count=1 -run 'TestW3ca6ReportAbsentSymbolNotDay|TestW3ca6ObjectParticleDelim' ./tools/a233-lane-paper-compare/
+== control (무변이)
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.112s
+== b24: report_w3cc.go:99 `absent[rec.Symbol] = true` → `absent[rec.Symbol+l.ref.day] = true`(보고서 없음을 종목·일 단위로 셈)
+--- FAIL: TestW3ca6ReportAbsentSymbolNotDay (0.11s)
+    w3ca6_report_test.go:222: n=3 two days lacks "… 보고서 없음 1 · 단계 뒤 접수 0 · US — (레인 B 는 KR 전용)\n- 보고서 없음 1/4 (25.0%)\n"
+    w3ca6_report_test.go:225: n=4 two days lacks "… KR 확인 불가 0/4 (0.0%) · 못 읽음 0 · 보고서 없음 1 · 단계 뒤 접수 0 · US — (레인 B 는 KR 전용)\n"
+    w3ca6_report_test.go:227: n=4 two days: absent line at exactly 20%
+== d16: opendart_audit.go:498 `dartAuditQualifiedParticles` → `dartAuditTermParticles`(용어 뒤 조사 건너뜀에서 을 · 를 이 빠짐)
+--- FAIL: TestW3ca6ObjectParticleDelim (0.00s)
+    w3ca6_test.go:308: "한정의견을 - 해당없음" → nonclean[한정], want unconfirmed
+    w3ca6_test.go:309: "한정감사의견를: 아님" → nonclean[한정], want unconfirmed
+    w3ca6_test.go:310: "적정의견. 한정의견을: 없음" → nonclean[한정], want pass
+    w3ca6_test.go:311: "적정의견. 한정의견를 - 미해당" → nonclean[한정], want pass
+== control-end (무변이)
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.103s
+# 판정: b24 CAUGHT · d16 CAUGHT. 패키지 전체(메모리 상한) 608 PASS / 0 FAIL / 0 SKIP — tdd/w3ca6-mgr-survivors-green.txt.

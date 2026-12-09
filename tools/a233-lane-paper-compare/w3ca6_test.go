@@ -300,3 +300,16 @@ func TestW3ca6D1096TermDelimNarrowed(t *testing.T) {
 	// 빼기 기호 「−」(U+2212)는 구분자가 아님 — 앞 창 「면제」 를 끊지 않아 통과(대시 「-」 면 발동, s6 시험). Manager 변이(구분자에 「−」 를 더함) 생존을 닫음.
 	w3ca6Want(t, "적정의견.면제\u2212한정됨", DartAuditPass)
 }
+
+// TestW3ca6ObjectParticleDelim 은 용어 뒤 목적격 조사 「을 · 를」 하나를 건너뛴 자리의 구분자 예외를 고정함(D10 96 「용어(+조사 하나) 바로 뒤 구분자일 때만」 —
+// 「을 · 를」 은 dartAuditQualifiedParticles 에만 있고 dartAuditTermParticles 에는 없음, Manager 변이 d16 생존을 닫음). 시험 문장은 합성 — 실제 공시 문형이 아님.
+// 「적정」 이 없는 꼴이라 「한정」 이 지워지면 확인 불가, 「적정의견.」 이 붙으면 통과. 조사 뒤가 구분자가 아닌 꼴은 예외 아님(발동) — 을 · 를 예외가 넓어지지 않음.
+func TestW3ca6ObjectParticleDelim(t *testing.T) {
+	w3ca6Want(t, "한정의견을 - 해당없음", DartAuditUnconfirmed)
+	w3ca6Want(t, "한정감사의견를: 아님", DartAuditUnconfirmed)
+	w3ca6Want(t, "적정의견. 한정의견을: 없음", DartAuditPass)
+	w3ca6Want(t, "적정의견. 한정의견를 - 미해당", DartAuditPass)
+	// 대조군: 조사 뒤에 라벨이 낌 → 용어(+조사) 바로 뒤가 구분자 아님 → 발동
+	w3ca6Want(t, "한정의견을 강조사항 - 해당없음", DartAuditNonClean)
+	w3ca6Want(t, "적정의견. 한정의견를 강조사항: 아님", DartAuditNonClean)
+}
