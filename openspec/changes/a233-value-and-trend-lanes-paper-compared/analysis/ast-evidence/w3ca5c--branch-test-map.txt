@@ -25,3 +25,8 @@ B4 range 끝 꼴 · B5 if 끝 꼴이 맞고 그 다음이 「끝」(글 끝 · n
 
 ## dartAuditVerbNegated — before 4 분기 → 지움(after 없음). 걸려 있던 변이 B02~B10 은 목록에서 뺌(앵커 없음 — 로그 머리 주석)
 ## dartAuditNegated — 본문 안 바뀜(주석만 — 「…새 예외 넷은 끝 꼴 뒤에 서술어가 닫힐 때만」). B3 · B4 용어 꼴 갈래 → 위 시험 전부 | 변이 N15 CAUGHT
+
+## Manager 생존 보강(시험 전용 — 생산 변경 0): TestW3ca5cManagerSurvivors(새 함수 — after 만)
+- B2 옛 셋은 뒤에 글자가 이어져도 참: 「한정의견 해당없음으로 기재함」 · 「한정의견 없음을 확인하였습니다」 미발동 · 「적정의견. 한정의견 없음을 확인하였습니다」 통과 | Manager 변이 m8 · m9 CAUGHT
+- B5 「끝」 의 글자 아님은 한글만이 아님: 「한정의견 없습니다A」 · 「한정의견 없습니다限」 발동 | Manager 변이 m15 CAUGHT
+- 조사 목록(dartAuditQualifiedParticles) 밖 「에」 는 안 건너뜀 — 「한정의견에 해당사항 없음」 발동(지금 동작 고정, 조사 목록을 넓히는 것은 사람 결정) | Manager 변이 m16 CAUGHT

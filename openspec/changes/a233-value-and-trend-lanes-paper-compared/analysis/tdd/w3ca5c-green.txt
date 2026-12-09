@@ -32,3 +32,8 @@
 --- PASS: TestW3ca5cOldDenialsAsA4 (0.00s)
 --- PASS: TestW3ca5cLongClauseLinear (0.07s)
 ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	47.273s
+
+# Manager 생존 보강 뒤 재측정 — 2026-12-09T04:20:34Z, 생산 코드 변경 0(opendart_audit.go sha256 ba56262336cb5125 그대로) · w3ca5c_test.go 에 TestW3ca5cManagerSurvivors 더함(sha256 e1a6af2c19b00546)
+# 명령: 위와 같음 → rc 0 · 최상위 PASS 573 · FAIL 0 · go vet rc 0 · gofmt -l 출력 없음
+# 변이: Manager 독립 변이 m8 · m9 · m15 · m16 = CAUGHT 4/4(harness/w3ca5c_mutation/w3ca5c-mutations.log 끝 판) — 판정표는 다시 만들지 않음(Manager 지시, 생산 변경 0)
+--- PASS: TestW3ca5cManagerSurvivors (0.00s)

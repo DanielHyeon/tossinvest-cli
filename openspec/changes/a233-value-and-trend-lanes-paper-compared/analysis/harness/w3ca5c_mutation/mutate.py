@@ -76,6 +76,15 @@ M += [
     ("C15", AU, [(NE, "\treturn true\n" + NE)], "끝 꼴 없이 예외만 맞으면 참(A5 로 되돌림)"),
 ]
 
+# Manager 독립 변이(A5c 검증) 중 살아남은 넷 — 변이 문자열은 Manager 지시 그대로, 잡는 시험 TestW3ca5cManagerSurvivors 를 더한 뒤 잼
+A4D = 'var dartAuditA4Denials = []string{dartAuditTermDenial, "없음", "해당없음"}'
+M += [
+    ("m8", AU, [(A4D, 'var dartAuditA4Denials = []string{dartAuditTermDenial, "없음"}')], "Manager m8 — 옛 셋에서 「해당없음」 뺌(끝 꼴 규칙을 탐)"),
+    ("m9", AU, [(A4D, 'var dartAuditA4Denials = []string{dartAuditTermDenial, "해당없음"}')], "Manager m9 — 옛 셋에서 「없음」 뺌(끝 꼴 규칙을 탐)"),
+    ("m15", AU, [("!unicode.IsLetter(rs[k])", "!unicode.Is(unicode.Hangul, rs[k])")], "Manager m15 — 글자 아님 → 한글 아님(영문자 · 한자가 이어져도 끝)"),
+    ("m16", AU, [('append(slices.Clone(dartAuditTermParticles), "을", "를")', 'append(slices.Clone(dartAuditTermParticles), "을", "를", "에")')], "Manager m16 — 목록 밖 조사 「에」 더함"),
+]
+
 ns["M"] = M
 
 if DRY:

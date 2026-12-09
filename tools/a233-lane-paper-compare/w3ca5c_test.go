@@ -114,3 +114,19 @@ func TestW3ca5cLongClauseLinear(t *testing.T) {
 		}
 	}
 }
+
+// TestW3ca5cManagerSurvivors 는 Manager 독립 변이 m8 · m9 · m15 · m16 이 살아남은 자리를 고정함 — 출처: Manager 독립 변이 m8 · m9 · m15 · m16.
+func TestW3ca5cManagerSurvivors(t *testing.T) {
+	// m8 · m9: 옛 셋(없음 · 해당없음)은 뒤에 글자가 이어져도 예외(A4 판정 — 끝 꼴 규칙을 안 탐)
+	w3ca4Fire(t, "한정의견 해당없음으로 기재함", false)
+	w3ca4Fire(t, "한정의견 없음을 확인하였습니다", false)
+	op := "적정의견. 한정의견 없음을 확인하였습니다"
+	if o, _, _ := dartAuditClassify(&op); o != DartAuditPass {
+		t.Errorf("%q → %s, want %s", op, o, DartAuditPass)
+	}
+	// m15: 영문자 · 한자도 글자 — 이어지면 끝이 아님(발동)
+	w3ca4Fire(t, "한정의견 없습니다A", true)
+	w3ca4Fire(t, "한정의견 없습니다限", true)
+	// m16: 목록 밖 조사 「에」 는 안 건너뜀 — 지금 동작 고정(조사 목록을 넓히는 것은 사람 결정)
+	w3ca4Fire(t, "한정의견에 해당사항 없음", true)
+}

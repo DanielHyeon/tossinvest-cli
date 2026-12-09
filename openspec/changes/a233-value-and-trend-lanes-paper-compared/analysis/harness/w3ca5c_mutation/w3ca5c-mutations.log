@@ -42,3 +42,15 @@ CONTROL-END (무변이) SURVIVED []
 SOURCE sha256 0f082cd1f99703d59000b3d0ea0920852061d1ae873f35a2f948efcb8250ce1f unchanged
 합계 CAUGHT 1
 rc=0
+
+== Manager 생존 보강 2026-12-09T04:16:55Z — Manager 독립 변이 m8 · m9 · m15 · m16(A5c 검증에서 SURVIVED) 을 그대로 실음. w3ca5c_test.go 에 TestW3ca5cManagerSurvivors 를 더한 뒤 넷만 잼(생산 코드 변경 0)
+SOURCE sha256 74fec1f2cf8960583bd90e7b87bfda0f1852154cbc6767ae5bd4f3ed008a3153
+CONTROL (무변이) SURVIVED []
+m8 CAUGHT | Manager m8 — 옛 셋에서 「해당없음」 뺌(끝 꼴 규칙을 탐) | opendart_audit.go | 잡은 시험: TestW3ca5cManagerSurvivors
+m9 CAUGHT | Manager m9 — 옛 셋에서 「없음」 뺌(끝 꼴 규칙을 탐) | opendart_audit.go | 잡은 시험: TestW3ca5cManagerSurvivors
+m15 CAUGHT | Manager m15 — 글자 아님 → 한글 아님(영문자 · 한자가 이어져도 끝) | opendart_audit.go | 잡은 시험: TestW3ca5cManagerSurvivors
+m16 CAUGHT | Manager m16 — 목록 밖 조사 「에」 더함 | opendart_audit.go | 잡은 시험: TestW3ca5cManagerSurvivors
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 74fec1f2cf8960583bd90e7b87bfda0f1852154cbc6767ae5bd4f3ed008a3153 unchanged
+합계 CAUGHT 4
+rc=0
