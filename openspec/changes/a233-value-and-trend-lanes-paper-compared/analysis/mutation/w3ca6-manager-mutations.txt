@@ -1,0 +1,132 @@
+# a233 W3c-A6 Manager 독립 변이 원장(2026-12-09~10) — 하네스 analysis/harness/w3ca6_mgr_mutation/manager_mutate.py <로트 워크트리> [id ...]
+# 변이는 생산 코드(opendart_audit.go · report_w3cc.go 의 로트 diff)에서 Manager 가 고름(구현자 목록을 보지 않음). 틀은 공용 w2c_mutation/mutate.py — 사본에서만 변이 · 메모리 상한 6G · 무변이 대조군 앞뒤 · 원본 sha256 불변.
+# 합계 77: CAUGHT 74 · 동등 1(s5) · 생존 2(b24 · d16) → 시험 보강 c3f7de50b 뒤 둘 다 CAUGHT. 아래는 판마다의 원문(잘리지 않음).
+
+## 판 1 — 리포트 쪽 b1~b32(임시 워크트리 detached 4bee1a81f — report_w3cc.go 는 4bee1a81f..c3f7de50b 에서 0줄)
+SOURCE sha256 ab2fce0ea7486ce2d7faea7b927fc8d1e95f70725e5d3a3aa6ed20f70836fa1c
+CONTROL (무변이) SURVIVED []
+b1 CAUGHT | 정확히 20% 에도 머리 줄 | report_w3cc.go | 잡은 시험: TestW3ca6AuditJudgeFailHead, PANIC panic: division by zero [recovered, repanicked]
+b2 CAUGHT | 문턱 분모에서 못 읽음을 뺌 | report_w3cc.go | 잡은 시험: TestW3ca6AuditJudgeFailHead
+b3 CAUGHT | 문턱 분자에서 못 읽음을 뺌 | report_w3cc.go | 잡은 시험: TestW3ca6AuditJudgeFailHead, TestW3ca6AuditUnreadByCode, TestW3ca6ReportAbsentLine, TestW3ccAuditUnconfirmedRatio
+b4 CAUGHT | 보고서 없음이 문턱 분모를 희석 | report_w3cc.go | 잡은 시험: TestW3ca6AuditJudgeFailHead, TestW3ca6ReportAbsentLine
+b5 CAUGHT | 단계 뒤 접수가 문턱 분모를 희석 | report_w3cc.go | 잡은 시험: TestW3ca6AuditJudgeFailHead
+b6 CAUGHT | 보고서 없음이 문턱 분자에 듦 | report_w3cc.go | 잡은 시험: TestW3ca6AuditJudgeFailHead, PANIC panic: division by zero [recovered, repanicked]
+b7 CAUGHT | 단계 뒤 접수가 문턱 분자에 듦 | report_w3cc.go | 잡은 시험: TestW3ca6AuditJudgeFailHead, TestW3ca6ReportAbsentLine
+b8 CAUGHT | 문턱 25% | report_w3cc.go | 잡은 시험: TestW3ca6AuditJudgeFailHead, TestW3ca6ReportAbsentLine, TestW3ccAuditUnconfirmedRatio
+b9 CAUGHT | 머리 줄의 확인 불가 · 못 읽음 맞바꿈 | report_w3cc.go | 잡은 시험: TestW3ca6AuditJudgeFailHead, TestW3ca6AuditUnreadByCode, TestW3ca6ReportAbsentLine, TestW3ccAuditUnconfirmedRatio
+b10 CAUGHT | 머리 줄 비율이 확인 불가만의 비율 | report_w3cc.go | 잡은 시험: TestW3ca6AuditJudgeFailHead, TestW3ca6AuditUnreadByCode, PANIC panic: division by zero [recovered, repanicked]
+b11 CAUGHT | 머리 줄 분모 글자에서 못 읽음을 뺌 | report_w3cc.go | 잡은 시험: TestW3ca6AuditJudgeFailHead, TestW3ca6AuditUnreadByCode, TestW3ca6ReportAbsentLine, TestW3ccAuditUnconfirmedRatio
+b12 CAUGHT | 보고서 없음 정확히 20% 에도 줄 | report_w3cc.go | 잡은 시험: TestW3ca6AuditUnreadByCode, TestW3ca6ReportAbsentLine
+b13 CAUGHT | 보고서 없음 문턱 분모에서 자기를 뺌 | report_w3cc.go | 잡은 시험: TestW3ca6AuditUnreadByCode, TestW3ca6ReportAbsentLine
+b14 CAUGHT | 보고서 없음 문턱 분모에 단계 뒤 접수를 넣음 | report_w3cc.go | 잡은 시험: TestW3ca6ReportAbsentLine
+b15 CAUGHT | 보고서 없음 줄 분모에 단계 뒤 접수를 넣음 | report_w3cc.go | 잡은 시험: TestW3ca6AuditJudgeFailHead, TestW3ca6ReportAbsentLine
+b16 CAUGHT | 머리 줄이 뜨면 보고서 없음 줄을 막음 | report_w3cc.go | 잡은 시험: TestW3ca6ReportAbsentLine
+b17 CAUGHT | 보고서 없음을 못 읽음에도 셈 | report_w3cc.go | 잡은 시험: TestW3ca6AuditJudgeFailHead, TestW3ca6AuditUnreadByCode, TestW3ca6ReportAbsentLine
+b18 CAUGHT | 단계 뒤 접수를 못 읽음에도 셈 | report_w3cc.go | 잡은 시험: TestW3ca6AuditJudgeFailHead, TestW3ca6AuditUnreadByCode, TestW3ca6ReportAbsentLine
+b19 CAUGHT | 단계 뒤 접수를 보고서 없음에 합침 | report_w3cc.go | 잡은 시험: TestW3ca6AuditJudgeFailHead, TestW3ca6AuditUnreadByCode, TestW3ca6ReportAbsentLine
+b20 CAUGHT | audit_ 아닌 결측도 못 읽음 코드로 | report_w3cc.go | 잡은 시험: TestW3ca6AuditJudgeFailHead, TestW3ca6AuditUnreadByCode
+b21 BUILD-FAIL | 사유 기록 없음을 안 적음 | report_w3cc.go | 잡은 시험: ./report_w3cc.go:104:6: declared and not used: coded
+b22 CAUGHT | 코드별 수를 종목·일로 셈 | report_w3cc.go | 잡은 시험: TestW3ca6AuditUnreadByCode, TestW3ccAuditUnconfirmedRatio
+b23 CAUGHT | 못 읽음을 종목·일로 셈 | report_w3cc.go | 잡은 시험: TestW3ca6AuditUnreadByCode, TestW3ccAuditUnconfirmedRatio
+b24 SURVIVED | 보고서 없음을 종목·일로 셈 | report_w3cc.go | 잡은 시험: -
+b25 CAUGHT | 비율 소수 자리 0 | report_w3cc.go | 잡은 시험: TestW3ca6AuditJudgeFailHead, TestW3ca6AuditUnreadByCode, TestW3ca6ReportAbsentLine, TestW3ccAuditUnconfirmedRatio
+b26 CAUGHT | 내역의 보고서 없음 · 단계 뒤 접수 맞바꿈 | report_w3cc.go | 잡은 시험: TestW3ca6AuditJudgeFailHead, TestW3ca6AuditUnreadByCode
+b27 CAUGHT | 못 읽음 1종목이면 코드 내역 없음 | report_w3cc.go | 잡은 시험: TestW3ca6AuditJudgeFailHead, TestW3ccAuditUnconfirmedRatio
+b28 CAUGHT | 확인 불가 0 을 판정 0 으로 적음 | report_w3cc.go | 잡은 시험: TestW3ca6AuditJudgeFailHead, TestW3ccAuditUnconfirmedRatio
+b29 CAUGHT | 연속 줄 라벨을 옛 문구로 | report_w3cc.go | 잡은 시험: TestReportGoldenAndDeterministic, TestW3ca6StreakLabel, TestW3ccUnjudgedStreak, TestW3ccUnjudgedStreakClosedRun, TestW3ccUnjudgedStreakOneSymbol
+b30 CAUGHT | 보고서 없음을 못 읽음으로 떨어뜨림 | report_w3cc.go | 잡은 시험: TestW3ca6AuditJudgeFailHead, TestW3ca6AuditUnreadByCode, TestW3ca6ReportAbsentLine
+b31 CAUGHT | 단계 뒤 접수를 못 읽음으로 떨어뜨림 | report_w3cc.go | 잡은 시험: TestW3ca6AuditJudgeFailHead, TestW3ca6AuditUnreadByCode, TestW3ca6ReportAbsentLine
+b32 CAUGHT | 판정 0 이면 머리 줄을 안 찍음 | report_w3cc.go | 잡은 시험: TestW3ca6AuditJudgeFailHead, TestW3ccAuditUnconfirmedRatio
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 ab2fce0ea7486ce2d7faea7b927fc8d1e95f70725e5d3a3aa6ed20f70836fa1c unchanged
+합계 BUILD-FAIL 1 · CAUGHT 30 · SURVIVED 1
+rc 0
+
+## 판 1b — b21 다시 씀(첫 변이문이 컴파일 안 됨: declared and not used: coded → 「if !coded && false {」)
+SOURCE sha256 ab2fce0ea7486ce2d7faea7b927fc8d1e95f70725e5d3a3aa6ed20f70836fa1c
+CONTROL (무변이) SURVIVED []
+b21 CAUGHT | 사유 기록 없음을 안 적음 | report_w3cc.go | 잡은 시험: TestW3ca6AuditJudgeFailHead, TestW3ca6AuditUnreadByCode
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 ab2fce0ea7486ce2d7faea7b927fc8d1e95f70725e5d3a3aa6ed20f70836fa1c unchanged
+합계 CAUGHT 1
+
+## 판 2 — 판정 쪽 a1~a9 · w1~w11 · x1~x4 · d1~d16 · s1~s5(로트 워크트리 f87071255 — D10 96 수리 뒤)
+SOURCE sha256 fc8c9d06666482b286d73705b6e36c57b6cea1258470502bb8504b5056c8d37f
+CONTROL (무변이) SURVIVED []
+a1 CAUGHT | 구분자가 절 경계가 아님 | opendart_audit.go | 잡은 시험: TestDartAuditS6ClauseStops, TestW3ca4EmphasisPreDelete, TestW3ca6D1096TermDelimNarrowed, TestW3ca6FullwidthDelimiters, TestW3ca6HumanExpectations, TestW3ca6NoCleanWordUnconfirmed, TestW3ca6Probes, TestW3ca6StillFires, TestW3ca6TrailingAndInvisible, TestW3ca6WordBoundaryTwoLines, TestW3ca6WordDelimiterMatrix
+a2 CAUGHT | 쌍점을 뺌 | opendart_audit.go | 잡은 시험: TestW3ca5cHumanDecisionsPinned, TestW3ca6D1096TermDelimNarrowed, TestW3ca6FullwidthDelimiters, TestW3ca6HumanExpectations, TestW3ca6NoCleanWordUnconfirmed, TestW3ca6Probes, TestW3ca6TrailingAndInvisible, TestW3ca6WordBoundaryTwoLines, TestW3ca6WordDelimiterMatrix
+a3 CAUGHT | 하이픈을 뺌 | opendart_audit.go | 잡은 시험: TestDartAuditS6ClauseStops, TestW3ca4EmphasisPreDelete, TestW3ca6D1096TermDelimNarrowed, TestW3ca6FullwidthDelimiters, TestW3ca6HumanExpectations, TestW3ca6NoCleanWordUnconfirmed, TestW3ca6Probes, TestW3ca6StillFires, TestW3ca6WordBoundaryTwoLines, TestW3ca6WordDelimiterMatrix
+a4 CAUGHT | 엔 대시를 뺌 | opendart_audit.go | 잡은 시험: TestW3ca6WordDelimiterMatrix
+a5 CAUGHT | 엠 대시를 뺌 | opendart_audit.go | 잡은 시험: TestW3ca6FullwidthDelimiters, TestW3ca6NoCleanWordUnconfirmed, TestW3ca6Probes, TestW3ca6WordDelimiterMatrix
+a6 CAUGHT | 물결을 구분자로 넣음 | opendart_audit.go | 잡은 시험: TestW3ca6Neighbours
+a7 CAUGHT | 쉼표를 구분자로 넣음 | opendart_audit.go | 잡은 시험: TestDartAuditS6ClauseStops, TestW3ca6Neighbours
+a8 CAUGHT | 빗금을 구분자로 넣음 | opendart_audit.go | 잡은 시험: TestW3ca6Neighbours
+a9 CAUGHT | 빼기 기호를 구분자로 넣음 | opendart_audit.go | 잡은 시험: TestW3ca6D1096TermDelimNarrowed
+w1 CAUGHT | 어휘 「없음」 를 뺌 | opendart_audit.go | 잡은 시험: TestW3ca6D1096TermDelimNarrowed, TestW3ca6LongClauseLinear, TestW3ca6Neighbours, TestW3ca6NoCleanWordUnconfirmed, TestW3ca6Probes, TestW3ca6TrailingAndInvisible, TestW3ca6WordBoundaryTwoLines, TestW3ca6WordDelimiterMatrix
+w2 CAUGHT | 어휘 「없습니다」 를 뺌 | opendart_audit.go | 잡은 시험: TestW3ca6HumanExpectations, TestW3ca6NoCleanWordUnconfirmed, TestW3ca6WordBoundaryTwoLines, TestW3ca6WordDelimiterMatrix
+w3 CAUGHT | 어휘 「아님」 를 뺌 | opendart_audit.go | 잡은 시험: TestW3ca6WordBoundaryTwoLines, TestW3ca6WordDelimiterMatrix
+w4 CAUGHT | 어휘 「아닙니다」 를 뺌 | opendart_audit.go | 잡은 시험: TestW3ca6D1096TermDelimNarrowed, TestW3ca6HumanExpectations, TestW3ca6NoCleanWordUnconfirmed, TestW3ca6Probes, TestW3ca6WordBoundaryTwoLines, TestW3ca6WordDelimiterMatrix
+w5 CAUGHT | 어휘 「않음」 를 뺌 | opendart_audit.go | 잡은 시험: TestDartAuditS6ClauseStops, TestW3ca6HumanExpectations, TestW3ca6WordBoundaryTwoLines, TestW3ca6WordDelimiterMatrix
+w6 CAUGHT | 어휘 「않습니다」 를 뺌 | opendart_audit.go | 잡은 시험: TestW3ca6HumanExpectations, TestW3ca6WordBoundaryTwoLines, TestW3ca6WordDelimiterMatrix
+w7 CAUGHT | 어휘 「아니오」 를 뺌 | opendart_audit.go | 잡은 시험: TestW3ca6D1096TermDelimNarrowed, TestW3ca6Probes, TestW3ca6WordBoundaryTwoLines, TestW3ca6WordDelimiterMatrix
+w8 CAUGHT | 어휘 「아니요」 를 뺌 | opendart_audit.go | 잡은 시험: TestW3ca6WordBoundaryTwoLines, TestW3ca6WordDelimiterMatrix
+w9 CAUGHT | 어휘 「해당없음」 를 뺌 | opendart_audit.go | 잡은 시험: TestW3ca3GlossDroppedEqualsPlain, TestW3ca6HumanExpectations, TestW3ca6Neighbours, TestW3ca6NoCleanWordUnconfirmed, TestW3ca6Probes, TestW3ca6WordBoundaryTwoLines, TestW3ca6WordDelimiterMatrix
+w10 CAUGHT | 어휘 「해당사항없음」 를 뺌 | opendart_audit.go | 잡은 시험: TestW3ca5cHumanDecisionsPinned, TestW3ca6FullwidthDelimiters, TestW3ca6HumanExpectations, TestW3ca6NoCleanWordUnconfirmed, TestW3ca6Probes, TestW3ca6WordBoundaryTwoLines, TestW3ca6WordDelimiterMatrix
+w11 CAUGHT | 어휘 「미해당」 를 뺌 | opendart_audit.go | 잡은 시험: TestW3ca6D1096TermDelimNarrowed, TestW3ca6WordBoundaryTwoLines, TestW3ca6WordDelimiterMatrix
+x1 CAUGHT | 넣지 않는 어휘 「사항없음」 를 넣음 | opendart_audit.go | 잡은 시험: TestW3ca4EmphasisPreDelete, TestW3ca6HumanExpectations, TestW3ca6StillFires
+x2 CAUGHT | 넣지 않는 어휘 「특기사항없음」 를 넣음 | opendart_audit.go | 잡은 시험: TestW3ca4EmphasisPreDelete, TestW3ca6FullwidthDelimiters, TestW3ca6HumanExpectations, TestW3ca6StillFires
+x3 CAUGHT | 넣지 않는 어휘 「강조사항없음」 를 넣음 | opendart_audit.go | 잡은 시험: TestW3ca4D1089TermForms, TestW3ca4EmphasisPreDelete, TestW3ca6StillFires, TestW3ca6TrailingAndInvisible, TestW3caD1085S6Four
+x4 CAUGHT | 넣지 않는 어휘 「강조사항아님」 를 넣음 | opendart_audit.go | 잡은 시험: TestW3ca4EmphasisPreDelete, TestW3ca6StillFires, TestW3caD1085S6Four
+d1 CAUGHT | 낱말 경계에서 원문 공백을 뺌 | opendart_audit.go | 잡은 시험: TestW3ca6HumanExpectations, TestW3ca6NoCleanWordUnconfirmed, TestW3ca6Probes, TestW3ca6TrailingAndInvisible
+d2 CAUGHT | 낱말 경계에서 줄바꿈을 뺌 | opendart_audit.go | 잡은 시험: TestW3ca6Probes
+d3 CAUGHT | 낱말 경계에서 글자 아님을 뺌 | opendart_audit.go | 잡은 시험: TestW3ca6Probes
+d4 CAUGHT | 낱말 경계를 안 봄 | opendart_audit.go | 잡은 시험: TestW3ca6HumanExpectations, TestW3ca6Probes, TestW3ca6TrailingAndInvisible, TestW3ca6WordBoundaryTwoLines
+d5 CAUGHT | 구분자 앞 줄바꿈을 안 봄 | opendart_audit.go | 잡은 시험: TestW3ca6Neighbours
+d6 CAUGHT | 구분자 뒤 줄바꿈을 안 봄 | opendart_audit.go | 잡은 시험: TestW3ca6Neighbours
+d7 CAUGHT | 구분자가 아닌 절 경계(마침표 · 괄호) 뒤 어휘도 예외 | opendart_audit.go | 잡은 시험: TestDartAuditD1076WindowStops, TestDartAuditS6ClauseStops, TestDartAuditS6QualifiedTermForms, TestW3ca2GlossExactContent, TestW3ca4AfterWindowToClauseEnd, TestW3caD1085S6Four
+d8 CAUGHT | 글 끝의 어휘를 안 받음 | opendart_audit.go | 잡은 시험: TestDartAuditS6ClauseStops, TestW3ca3GlossDroppedEqualsPlain, TestW3ca5cHumanDecisionsPinned, TestW3ca6D1096TermDelimNarrowed, TestW3ca6FullwidthDelimiters, TestW3ca6HumanExpectations, TestW3ca6LongClauseLinear, TestW3ca6Neighbours, TestW3ca6NoCleanWordUnconfirmed, TestW3ca6Probes, TestW3ca6WordBoundaryTwoLines, TestW3ca6WordDelimiterMatrix
+d9 CAUGHT | 구분자 예외를 안 씀 | opendart_audit.go | 잡은 시험: TestDartAuditS6ClauseStops, TestW3ca3GlossDroppedEqualsPlain, TestW3ca6BranchOrderPinned, TestW3ca6D1096TermDelimNarrowed, TestW3ca6FullwidthDelimiters, TestW3ca6HumanExpectations, TestW3ca6LongClauseLinear, TestW3ca6Neighbours, TestW3ca6NoCleanWordUnconfirmed, TestW3ca6Probes, TestW3ca6TrailingAndInvisible, TestW3ca6WordBoundaryTwoLines, TestW3ca6WordDelimiterMatrix
+d10 CAUGHT | 용어 바로 뒤 구분자 예외를 뺌 | opendart_audit.go | 잡은 시험: TestW3ca5cHumanDecisionsPinned, TestW3ca6HumanExpectations, TestW3ca6NoCleanWordUnconfirmed, TestW3ca6Probes
+d11 CAUGHT | 조사 하나 건너뛴 구분자 예외를 뺌 | opendart_audit.go | 잡은 시험: TestW3ca6D1096TermDelimNarrowed
+d12 CAUGHT | 조사가 아닌 글자 하나도 건너뜀 | opendart_audit.go | 잡은 시험: TestW3ca6D1096TermDelimNarrowed
+d13 CAUGHT | 용어 꼴도 절 끝 구분자를 봄(D10 96 되돌림) | opendart_audit.go | 잡은 시험: TestW3ca6D1096TermDelimNarrowed
+d14 CAUGHT | 용어 꼴 갈래의 기존 예외를 뺌 | opendart_audit.go | 잡은 시험: TestDartAuditD1076Windows, TestDartAuditD1076Windows/합성_D10_76_한정\n의견(줄바꿈)_+_바로_뒤_없음_→_제외(W3c-A4_용어_꼴_예외), TestDartAuditD1076Windows/합성_D10_76_한정_의견(띄어_씀)_+_바로_뒤_없음_→_제외(W3c-A4_용어_꼴_예외), TestDartAuditD1076Windows/합성_D10_76_한정의견_+_바로_뒤_내지_않_→_제외(W3c-A5_용어_꼴_예외_「내지않」_+_조사_「을」,_A4_까지는_비적정), TestDartAuditD1076Windows/합성_W3c-A4_한정\n의견(줄바꿈)_+_바로_뒤_내지_않_→_제외(W3c-A5_—_예외는_줄을_넘음,_A4_는_비적정), TestDartAuditD1076Windows/합성_W3c-A4_한정_의견(띄어_씀)_+_바로_뒤_내지_않_→_제외(W3c-A5_—_A4_는_비적정), TestDartAuditS6QualifiedTermForms, TestDartAuditV9C12QualifiedOpinionDeniedNotNonClean, TestW3ca3GlossDroppedEqualsPlain, TestW3ca4D1089TermForms, TestW3ca4ReferenceA1toA10, TestW3ca4ReferenceA1toA10/A3, TestW3ca5ReferenceA11, TestW3ca5ReviewGaps, TestW3ca5TermDenials, TestW3ca5TermWindowFromLists, TestW3ca5bOldDenialsAsA4, TestW3ca5bTailOnNewDenials, TestW3ca5bVerbDenialStillClears, TestW3ca5cEndedClears, TestW3ca5cHumanDecisionsPinned, TestW3ca5cManagerSurvivors, TestW3ca5cOldDenialsAsA4, TestW3caAuditLS1Assembly, TestW3caD1085S6Four, TestW3casQualifiedTermDenialWindow
+d15 CAUGHT | 용어 뒤 자리를 한 글자 밀어 봄 | opendart_audit.go | 잡은 시험: TestW3ca5cHumanDecisionsPinned, TestW3ca6D1096TermDelimNarrowed, TestW3ca6HumanExpectations, TestW3ca6NoCleanWordUnconfirmed, TestW3ca6Probes
+d16 SURVIVED | 건너뛰는 조사에서 을 · 를 을 뺌(동등 후보) | opendart_audit.go | 잡은 시험: -
+s1 CAUGHT | 공백 표시를 안 지움(뒤 글자 전부 공백 뒤로 봄) | opendart_audit.go | 잡은 시험: TestW3ca6HumanExpectations, TestW3ca6Probes, TestW3ca6TrailingAndInvisible, TestW3ca6WordBoundaryTwoLines
+s2 CAUGHT | 원문 공백을 안 적음 | opendart_audit.go | 잡은 시험: TestW3ca6HumanExpectations, TestW3ca6NoCleanWordUnconfirmed, TestW3ca6Probes, TestW3ca6TrailingAndInvisible
+s3 CAUGHT | 보이지 않는 글자를 공백으로 봄 | opendart_audit.go | 잡은 시험: TestW3ca6TrailingAndInvisible
+s4 CAUGHT | 한자 표기를 걷으며 공백 자리를 버림 | opendart_audit.go | 잡은 시험: TestW3ca6HumanExpectations, TestW3ca6NoCleanWordUnconfirmed, TestW3ca6Probes, TestW3ca6TrailingAndInvisible
+s5 SURVIVED | 줄바꿈도 공백 자리로 적음(동등 후보 — 경계는 nl 이 이미 봄) | opendart_audit.go | 잡은 시험: -
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 fc8c9d06666482b286d73705b6e36c57b6cea1258470502bb8504b5056c8d37f unchanged
+합계 CAUGHT 43 · SURVIVED 2
+rc 0
+
+## 판 3 — 생존 둘 + 동등 후보 재확인(로트 워크트리 c3f7de50b — 시험 보강 뒤)
+SOURCE sha256 59481186a9660b5df6da13a2b4aa784e69a26d1ea1f5ae54a628f3eda8eaf0ed
+CONTROL (무변이) SURVIVED []
+d16 CAUGHT | 건너뛰는 조사에서 을 · 를 을 뺌(동등 후보) | opendart_audit.go | 잡은 시험: TestW3ca6ObjectParticleDelim
+s5 SURVIVED | 줄바꿈도 공백 자리로 적음(동등 후보 — 경계는 nl 이 이미 봄) | opendart_audit.go | 잡은 시험: -
+b24 CAUGHT | 보고서 없음을 종목·일로 셈 | report_w3cc.go | 잡은 시험: TestW3ca6ReportAbsentSymbolNotDay
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 59481186a9660b5df6da13a2b4aa784e69a26d1ea1f5ae54a628f3eda8eaf0ed unchanged
+합계 CAUGHT 2 · SURVIVED 1
+rc 0
+
+## 버린 판(참고) — 옛 로트 HEAD 4bee1a81f 에서 13번째에 멈춤(구현자가 같은 워크트리를 고치게 되어 Manager 가 중단). 판 2 가 대체함.
+SOURCE sha256 ab2fce0ea7486ce2d7faea7b927fc8d1e95f70725e5d3a3aa6ed20f70836fa1c
+CONTROL (무변이) SURVIVED []
+a1 CAUGHT | 구분자가 절 경계가 아님 | opendart_audit.go | 잡은 시험: TestDartAuditS6ClauseStops, TestW3ca4EmphasisPreDelete, TestW3ca5cHumanDecisionsPinned, TestW3ca6FullwidthDelimiters, TestW3ca6HumanExpectations, TestW3ca6NoCleanWordUnconfirmed, TestW3ca6Probes, TestW3ca6StillFires, TestW3ca6TrailingAndInvisible, TestW3ca6WordBoundaryTwoLines, TestW3ca6WordDelimiterMatrix
+a2 CAUGHT | 쌍점을 뺌 | opendart_audit.go | 잡은 시험: TestW3ca5cHumanDecisionsPinned, TestW3ca6FullwidthDelimiters, TestW3ca6HumanExpectations, TestW3ca6NoCleanWordUnconfirmed, TestW3ca6Probes, TestW3ca6TrailingAndInvisible, TestW3ca6WordBoundaryTwoLines, TestW3ca6WordDelimiterMatrix
+a3 CAUGHT | 하이픈을 뺌 | opendart_audit.go | 잡은 시험: TestDartAuditS6ClauseStops, TestW3ca4EmphasisPreDelete, TestW3ca6FullwidthDelimiters, TestW3ca6HumanExpectations, TestW3ca6NoCleanWordUnconfirmed, TestW3ca6Probes, TestW3ca6StillFires, TestW3ca6WordBoundaryTwoLines, TestW3ca6WordDelimiterMatrix
+a4 CAUGHT | 엔 대시를 뺌 | opendart_audit.go | 잡은 시험: TestW3ca6WordDelimiterMatrix
+a5 CAUGHT | 엠 대시를 뺌 | opendart_audit.go | 잡은 시험: TestW3ca6FullwidthDelimiters, TestW3ca6NoCleanWordUnconfirmed, TestW3ca6Probes, TestW3ca6WordDelimiterMatrix
+a6 CAUGHT | 물결을 구분자로 넣음 | opendart_audit.go | 잡은 시험: TestW3ca6Neighbours
+a7 CAUGHT | 쉼표를 구분자로 넣음 | opendart_audit.go | 잡은 시험: TestDartAuditS6ClauseStops, TestW3ca6Neighbours
+a8 CAUGHT | 빗금을 구분자로 넣음 | opendart_audit.go | 잡은 시험: TestW3ca6Neighbours
+a9 SURVIVED | 빼기 기호를 구분자로 넣음 | opendart_audit.go | 잡은 시험: -
+w1 CAUGHT | 어휘 「없음」 를 뺌 | opendart_audit.go | 잡은 시험: TestW3ca6LongClauseLinear, TestW3ca6Neighbours, TestW3ca6NoCleanWordUnconfirmed, TestW3ca6Probes, TestW3ca6TrailingAndInvisible, TestW3ca6WordBoundaryTwoLines, TestW3ca6WordDelimiterMatrix
+w2 CAUGHT | 어휘 「없습니다」 를 뺌 | opendart_audit.go | 잡은 시험: TestW3ca6HumanExpectations, TestW3ca6NoCleanWordUnconfirmed, TestW3ca6WordBoundaryTwoLines, TestW3ca6WordDelimiterMatrix
+w3 CAUGHT | 어휘 「아님」 를 뺌 | opendart_audit.go | 잡은 시험: TestW3ca6WordBoundaryTwoLines, TestW3ca6WordDelimiterMatrix
+rc 143

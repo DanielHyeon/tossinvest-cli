@@ -1509,3 +1509,35 @@ Manager 가 아래 「대조」 칸의 항목을 코드에서 직접 다시 읽�
   - 조건 6 — 병합이 도구 폴더에 들여온 것(`git diff --numstat 6b3bef54c 0af94527e -- tools/`): `report.go` 22/5 · `report_w3cc.go` 231/0 · 골든 7/0 · `w3cb_report_test.go` 1/1 · `w3cc_report_test.go` 479/0. `laneb.go` · `logicstop.go` · `account.go` · `opendart_audit.go` · `state.go` 0줄. 도구 폴더 · change 폴더 밖 0파일.
   - 조건 3 · 4 · 5(push 전 커밋 목록 · `ls-remote` 대조 · force 계열 금지)는 push 때 재서 보고에 올림 — 이 문서에는 push 전 상태까지만 적음.
   - 외부 리뷰(Codex) 없이 병합 — a233 종결 게이트 목록에 그대로 남음(D10 92 · 93).
+
+## 43. W3c-A6 — 감사의견 구분자(대시 셋 · 쌍점) 절 경계 · 구분자 뒤 부정 어휘 예외 · 리포트 「감사 판정 불가」 머리 줄 · 못 읽음 가름(D10 93 · 94 · 95 · 96) — Manager 독립 검증(2026-12-09~10)
+
+- **범위**: 로트 브랜치 `feat/a233-w3c-a6-delimiter-and-unread` `8077e5c80..c3f7de50b`(커밋 여섯 — `702d82ac3` 판정(A) → `f5a2228f0` 리포트(B) → `081493c97` 골든만 → `4bee1a81f` 구현자 자기 리뷰 수리 → `f87071255` D10 96 수리 → `c3f7de50b` Manager 생존 보강). 원격 = 로컬(`git ls-remote`, 2026-12-10 02:00 KST). **병합 안 함**(사람 승인 전).
+  생산 변경은 `opendart_audit.go` +77/−28 · `report_w3cc.go` +74/−13 둘뿐(`git diff --numstat 8077e5c80 c3f7de50b -- tools/`). 나머지는 골든 1/1 · 새 시험 `w3ca6_test.go` +315 · `w3ca6_report_test.go` +229 · 기존 시험 다섯 파일 31/20. `report.go` · `logicstop.go` · `laneb.go` · `account.go` · `state.go` 0줄. 「적정」 쪽(D10 80) 함수 0줄.
+- **재실행(Manager, 로트 끝 `c3f7de50b` 의 `git archive` 사본, 메모리 상한 6G)**: 패키지 **PASS 608 · FAIL 0 · SKIP 0**(`go test -count=1 -json` 을 Manager 가 직접 셈 — 기준선 588 + 새 시험 20). `f87071255` 에서는 606/0. `go vet` · `gofmt -l` 은 구현자 보고(rc 0 · 빈 출력)이고 Manager 는 다시 돌리지 않음. `make gate` · `go test ./...` 는 돌리지 않음(이 작업에 요청 없음).
+- **판정 대조(Manager — 구현을 시제품과 줄 단위로)**: ① `4bee1a81f` 에서 구현(A6) 대 넷째 측정 시제품(X3): 모집단 844 + 탐침 313 에서 **어긋남 0**(`analysis/measurements/w3ca6-manager-verify.txt`). ② D10 96 수리 뒤 `f87071255` 에서 구현(IMPL) 대 좁힌 후보(N2): 1190줄에서 **어긋남 0**(`analysis/measurements/w3ca6-manager-verify2.txt`, 하네스 `analysis/harness/w3ca6_premeasure/mgr_verify.py` · `mgr_verify2.py`). **모집단은 시험 픽스처 문자열이다 — 실제 공시 건수는 이 측정이 말하지 않는다(W3c-D).**
+- **멈춘 줄과 사람 결정(D10 96)**: 첫 구현(`4bee1a81f`)은 브리프 문장 「구분자 바로 뒤 절이 부정 어휘로 시작하면 미발동」 을 그대로 옮겨 「한정의견 강조사항: 해당없음」 류(용어 뒤에 라벨이 낀 꼴)가 미발동으로 내려갔다(구현자 리뷰 CRITICAL). **원인은 Manager 가 쓴 브리프 문장이 넓었던 것**이다. 고치지 않고 사람에게 올림 → 「권장대로」 → 용어 꼴(「한정의견」 · 「한정감사의견」)의 구분자 예외는 용어(+조사 하나) 바로 뒤 구분자일 때만, 그 밖 꼴(「한정 <라벨>: 미해당」)은 A6 그대로 두고 W3c-D 에서 실제 건수를 센 뒤 정함 → `f87071255`.
+- **기존 기대값 변경(로트 전체)**:
+  - `w3ca4_test.go` 「한정 - 사항 없음」 류 2줄: 미발동 → **발동**(대시가 절 경계가 되어 뒤의 「없음」 이 「한정」 을 지우지 않음 — D10 93 의 3 · D10 94 「넣지 않는 것」).
+  - `w3ca5c_test.go` 「한정의견: 해당사항 없음」 · 「적정의견. 한정의견: 해당사항 없음」: 발동 → **미발동**(D10 94 가 D10 91 고정을 되돌림 — 「그 문형은 한정의견이 없다는 뜻이고, 발동으로 두면 안 팔 것을 파는 방향이다.」).
+  - `s6_audit_clause_test.go`: 「-」 를 「경계 아님」 목록에서 빼고 합성 두 줄(「면제-한정됨」 발동 · 「한정됨-않음」 미발동) 추가 — 실제 공시 문형이 아니라는 주석 포함(D10 93).
+  - `opendart_audit_s5_test.go`: `dartAuditStrip` · `dartAuditHit` 서명에 `sp` 추가(기대값 변화 0).
+  - `w3cc_report_test.go` 감사의견 줄 일곱: 옛 꼬리 「 — **경고: 20% 초과**」 → 위 줄 「- 감사 판정 불가 — N/M (x%) · 확인 불가 u · 못 읽음 k」(`5×(u+k) > n+k`), 「못 읽음 k종목」 → 「못 읽음 k (코드 내역) · 보고서 없음 a · 단계 뒤 접수 f」(0 이어도 찍음). 연속 줄 제목에 「(상태 결측 전체)」.
+  - 골든 1줄(별도 커밋 `081493c97`): 연속 줄 제목의 「(상태 결측 전체)」 — 「문구」 1 · 「판정」 0 · 숫자 줄 0.
+- **Manager 독립 변이**(`analysis/harness/w3ca6_mgr_mutation/manager_mutate.py` — 구현자 목록을 보지 않고 생산 diff 에서 고름, **77개** · 원장 `analysis/mutation/w3ca6-manager-mutations.txt`): 판정 쪽 45(`f87071255`) · 리포트 쪽 32(임시 워크트리 `4bee1a81f` — `report_w3cc.go` 는 `4bee1a81f..c3f7de50b` 에서 0줄). 판마다 무변이 대조군 앞뒤 GREEN · 원본 sha256 불변.
+  | id | 결과 | 변이 | 처리 |
+  |---|---|---|---|
+  | 74개 | CAUGHT | — | — |
+  | b21 | BUILD-FAIL → CAUGHT | 사유 기록 없음을 안 적음 | Manager 가 쓴 변이문이 컴파일 안 됨(`declared and not used: coded`) — 다시 써서 CAUGHT |
+  | b24 | **생존** → CAUGHT | 보고서 없음을 종목 · 일로 셈 | 같은 종목이 두 날 보고서 없음인 입력이 없었음 → `TestW3ca6ReportAbsentSymbolNotDay`(`c3f7de50b`) |
+  | d16 | **생존** → CAUGHT | 용어 뒤 건너뛰는 조사에서 「을 · 를」 을 뺌 | 「한정의견을 - 해당없음」 꼴 단언이 없었음 → `TestW3ca6ObjectParticleDelim`(`c3f7de50b`, 대조군 「한정의견을 강조사항 - 해당없음」 발동 포함) |
+  | s5 | 동등 | 줄바꿈도 공백 자리(`sp`)로 적음 | `sp` 를 읽는 자리는 `dartAuditDelimDenied` 의 `nl[k] \|\| sp[k]` **한 곳**(`rg '\bsp\b' opendart_audit.go` 로 셈)이고 줄바꿈이면 `nl[k]` 가 이미 참 — 시험으로 가를 수 없음 |
+  옛 판(`4bee1a81f`, 13번째에서 Manager 가 중단)의 생존 a9(빼기 기호 「−」 를 구분자로 넣음)는 구현자가 `f87071255` 에서 시험으로 닫았고 판 2 에서 CAUGHT.
+  **합계 77 = CAUGHT 76 · 동등 1 · 생존 0**(재확인 판 `c3f7de50b`: b24 · d16 CAUGHT, s5 생존 그대로).
+- **not-applicable**: 다중 적대 리뷰 — 감사의견 판정(`opendart_audit.go`)은 오프라인 종이 비교 도구의 판정이고 주문 · 원장 경로가 아니라 비례 원칙으로 구현자 자기 리뷰 1회와 Manager 독립 변이 · 줄 단위 대조로 갈음. 외부 리뷰(Codex)는 a233 종결 전 1회로 4.4 에 그대로.
+- **잔여(기록 — 사람이 정할 것은 보고에 올림)**:
+  1. 그 밖 꼴(「한정 <라벨>: 미해당 · 아닙니다」)은 A6 규칙 그대로 미발동/통과로 내려감 — D10 96 ② 로 W3c-D 실측 뒤 정함. W3c-D 절반 수집(1,980 회사, 2026-12-09)에서 구분자 · 문장 꼴은 0건이었음(표기 다섯뿐).
+  2. `logicstop.go:151,163` 이 `Audit == nil` 이면 늘 `audit_unread` 를 붙여 못 읽음 코드 내역에 겹쳐 찍힘 — 사람 결정 대기.
+  3. 머리 줄 분모 M = n + k · 보고서 없음 분모 n + k + a 읽기 — 사람 확인 대기.
+  4. 「적정」 없는 세 줄 확인 불가 고정(D10 95) — 그대로.
+  5. Manager 변이 리포트 쪽 32개는 `4bee1a81f` 에서 잰 값 — 그 뒤 `report_w3cc.go` 0줄 · 시험은 더하기만이라 다시 돌리지 않음(b24 만 `c3f7de50b` 에서 재확인). 병합 트리 전판 재실행은 병합 때.
