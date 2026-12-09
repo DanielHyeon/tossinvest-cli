@@ -130,3 +130,25 @@ func TestW3ca5cManagerSurvivors(t *testing.T) {
 	// m16: 목록 밖 조사 「에」 는 안 건너뜀 — 지금 동작 고정(조사 목록을 넓히는 것은 사람 결정)
 	w3ca4Fire(t, "한정의견에 해당사항 없음", true)
 }
+
+// TestW3ca5cHumanDecisionsPinned 는 사람 결정 중 지금 판정과 같은 두 항목을 고정함(판정 변화 0) — 출처: 사람 결정 2026-12-09(D10 91) — 쌍점은 절 경계라 용어 바로 뒤가 아님 ·
+// 전각 괄호는 NFKC 로 반각과 같고 「限定」 두 글자일 때만 넘김.
+func TestW3ca5cHumanDecisionsPinned(t *testing.T) {
+	// 쌍점 뒤 용어 꼴 — 예외가 용어 바로 뒤가 아니어서 발동
+	w3ca4Fire(t, "한정의견: 해당사항 없음", true)
+	w3ca4Fire(t, "적정의견. 한정의견: 해당사항 없음", true)
+	// 전각 괄호 「（限定）」 는 반각 「(限定)」 와 같은 판정(결과 셋 모두 같음)
+	full, half := "한정（限定）의견 없음", "한정(限定)의견 없음"
+	fo, fw, fr := dartAuditClassify(&full)
+	ho, hw, hr := dartAuditClassify(&half)
+	if fo != DartAuditUnconfirmed || fo != ho || fw != hw || fr != hr {
+		t.Errorf("%q → (%s, %q, %q), %q → (%s, %q, %q), want both unconfirmed and equal", full, fo, fw, fr, half, ho, hw, hr)
+	}
+	op := "적정의견. 한정（限定）의견 없음"
+	if o, _, _ := dartAuditClassify(&op); o != DartAuditPass {
+		t.Errorf("%q → %s, want %s", op, o, DartAuditPass)
+	}
+	// 「限定」 두 글자가 아닌 묶음은 안 넘김 — 발동
+	w3ca4Fire(t, "한정（個別） 강조사항 없음", true)
+	w3ca4Fire(t, "한정（限定이）의견 없음", true)
+}
