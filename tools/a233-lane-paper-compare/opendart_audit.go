@@ -18,6 +18,8 @@ package main
 // S6 로트(D10 80 · D10 83 의 1)가 더한 것: 부정은 같은 절 안만 · 「한정감사의견」 꼴 · NFKC + 서식 문자 삭제 · 「적정」 부정은 확인 불가 · 「한정(별도)」 · 「한정(연결)」 은 비적정.
 // 판정 편입은 W3c-A(D10 84 사람 회신 3): 레인 B 조립이 사업보고서 감사의견을 읽어 논리 손절 ③ LS1(비적정 → 보유 정리 · 확인 불가 → 미정)에 넘김(assemble_laneb.go · logicstop.go).
 // W3c-A 가 이 파일에 더한 것: 당기 표지 「(당기)」 를 NFKC 뒤 찾음(전각 「（당기）」) · 확인 불가에도 「원문 문장」 을 남김(dartAuditUnknownSentence).
+// W3c-A7(사람 결정 D10 99)이 바꾼 것: 당기 행 중 빈 칸(의견 없음 + 감사인 빈 값/「-」)은 판정에서 뺌(전부 빈 칸이면 확인 불가) ·
+// 당기 표지는 공백을 지운 기간 이름의 「(당기)」 또는 「(당)기」. 낱말 · 문장 규칙은 그대로.
 // 원문 값은 그대로 보존함(의견 문자열을 다른 값으로 바꾸지 않음). 오류 문구에는 필드 이름 · 행 번호만 실음.
 
 import (
@@ -98,18 +100,39 @@ func parseDartAudit(body []byte, corp string, year int) (DartAudit, error) {
 // 당기 감사의견 확인 불가 사유.
 const (
 	dartAuditRowsAbsent     = "audit_rows_absent"          // 응답에 행이 없음
-	dartAuditCurrentAbsent  = "audit_current_row_absent"   // 기간 이름에 「(당기)」가 든 행이 없음
+	dartAuditCurrentAbsent  = "audit_current_row_absent"   // 당기 표지(「(당기)」 · 「(당)기」 — dartAuditIsCurrent)가 든 행이 없음
 	dartAuditOpinionAbsent  = "audit_opinion_absent"       // 당기 행의 adt_opinion 키가 없거나 공백뿐 · 빈 값(반기 표본)
 	dartAuditOpinionUnknown = "audit_opinion_unrecognized" // 당기 의견에 비적정 낱말도 「적정」도 없음 · 또는 「적정」 이 같은 절 안에서 부정됨(D10 80)
 )
 
 // dartAuditCurrentMark 는 당기 행 표지임(표본 세 응답의 당기 행 모두 이 글자를 담고, 전기 · 전전기 행은 담지 않음).
-// 기간 이름은 NFKC 뒤 이 글자를 찾음(dartAuditIsCurrent) — 전각 괄호 「（당기）」 가 당기 행 없음 → 확인 불가로 새지 않게 함(W3c-A).
+// 기간 이름은 NFKC · 공백 제거 뒤 이 글자를 찾음(dartAuditIsCurrent · dartAuditSquash) — 전각 괄호 「（당기）」 가 당기 행 없음 → 확인 불가로 새지 않게 함(W3c-A).
+// 둘째 표지 dartAuditCurrentMarkSplit 「(당)기」 와 함께 봄(D10 99 ②).
 const dartAuditCurrentMark = "(당기)"
 
-// dartAuditIsCurrent 는 기간 이름이 당기 행인지 봄(NFKC 뒤 「(당기)」 포함). 괄호 안 띄어쓰기(「( 당기 )」)는 이 규칙 밖임 — 당기 행 없음 → 확인 불가(보고).
+// dartAuditCurrentMarkSplit 은 둘째 당기 표지임 — 실제 표기 「제N(당)기」 · 「제 N (당) 기」 꼴(사람 결정 D10 99 ②, W3c-D 사전 측정 15 회사).
+// 「(당분기)」 · 「(당반기)」 · 「(제N기, 당기)」 처럼 괄호가 다른 꼴은 넣지 않음(D10 99 — 확인 불가 그대로).
+const dartAuditCurrentMarkSplit = "(당)기"
+
+// dartAuditSquash 는 NFKC 뒤 유니코드 공백(띄어쓰기 · 줄바꿈 · 탭 — unicode.IsSpace, dartAuditStrip 이 쓰는 공백 판정과 같음)을 모두 지운 글자열임.
+// 기간 이름 표지와 감사인 칸 「-」 를 띄어쓰기와 무관하게 보려고 씀(D10 99). 서식 문자 · 「(限定)」 걷기 같은 의견 쪽 정규화는 하지 않음.
+func dartAuditSquash(s string) string {
+	return strings.Join(strings.Fields(norm.NFKC.String(s)), "")
+}
+
+// dartAuditIsCurrent 는 기간 이름이 당기 행인지 봄 — 공백을 지운 글자열(dartAuditSquash)에 「(당기)」 또는 「(당)기」 포함.
+// 옛 규칙(W3c-A)은 괄호 안 띄어쓰기를 규칙 밖으로 두었으나 D10 99 ② 로 바뀜 — 실제 「(당   기)」 · 「(당)기」 표기 15 회사가 당기 행 없음 → 확인 불가로 샜음.
+// 「맨 앞 행이 당기」 같은 자리 규칙은 쓰지 않음(당기가 맨 뒤인 반례 1 회사 — 틀리면 옛 의견을 지금 의견으로 읽음).
 func dartAuditIsCurrent(period string) bool {
-	return strings.Contains(norm.NFKC.String(period), dartAuditCurrentMark)
+	s := dartAuditSquash(period)
+	return strings.Contains(s, dartAuditCurrentMark) || strings.Contains(s, dartAuditCurrentMarkSplit)
+}
+
+// dartAuditBlankAuditor 는 감사인 칸이 비었는지 봄 — 공백을 지운 뒤(dartAuditSquash) 빈 값이거나 「-」 한 글자(전각 「－」 는 NFKC 로 「-」).
+// 다른 대시(「–」 · 「—」) · 「해당사항없음」 · 「해당없음」 · 「없음」 은 문서가 이름 대지 않았으므로 빈 칸 아님(D10 99 「넣지 않는 것」).
+func dartAuditBlankAuditor(auditor string) bool {
+	s := dartAuditSquash(auditor)
+	return s == "" || s == "-"
 }
 
 // dartAuditNonCleanWords 는 비적정 낱말임(사람 결정 D10 73 「부적정·비적정·한정·의견거절」). 공백을 지운 의견 표기에서 부분 문자열로 찾음 —
@@ -622,16 +645,20 @@ func dartAuditClassify(op *string) (out DartAuditOutcome, word, reason string) {
 	return DartAuditPass, "", ""
 }
 
-// dartAuditCurrentVerdict 는 당기 행(기간 이름에 「(당기)」)만 보고 판정함. 당기 행이 여럿이면(삼성 · 다이나믹디자인처럼 기간마다 두 행)
+// dartAuditCurrentVerdict 는 당기 행(dartAuditIsCurrent — 공백 지운 기간 이름에 「(당기)」 · 「(당)기」)만 보고 판정함. 당기 행이 여럿이면(삼성 · 다이나믹디자인처럼 기간마다 두 행)
 // 하나라도 비적정이면 비적정 → 아니면 하나라도 확인 불가면 확인 불가(모르는 표기가 빈 값보다 우선 — 실제 비적정일 수 있는 쪽을 앞에) →
 // 전부 통과일 때만 통과. 전기 · 전전기 행은 판정에 쓰지 않음(원문은 Rows 에 남음).
+// 빈 칸(의견 없음 + 감사인 빈 값/「-」 — dartAuditBlankAuditor)인 당기 행은 판정에서 뺌(사람 결정 D10 99 ①): 실제 자료에서 당기 두 행 중 한 행이
+// 빈 칸(의견 · 감사인 두 칸만 봄 — 강조사항 · 핵심감사사항 칸은 보지 않음, D10 99)인 회사 594곳이 다른 행이 적정인데도 확인 불가였음. 빈 칸은 의견 없음 갈래에서만 가르므로 비적정 · 모르는 표기 행은 빠지지 않음.
+// 당기 행이 전부 빈 칸이면 확인 불가 audit_opinion_absent 임 — 빈 칸만으로 통과가 되면 의견을 하나도 못 본 회사를 매수 허용으로 냄.
+// 「당기 행 없음」(audit_current_row_absent)으로 적지 않음 — 당기 행은 있고 의견이 없는 것이므로 지금 사유 그대로(새 사유 코드 없음).
 func dartAuditCurrentVerdict(a DartAudit) DartAuditVerdict {
 	v := DartAuditVerdict{Outcome: DartAuditUnconfirmed, FilingID: a.FilingID}
 	if len(a.Rows) == 0 {
 		v.Unconfirmed = dartAuditRowsAbsent
 		return v
 	}
-	current, absent, unknown := 0, false, false
+	current, blank, absent, unknown := 0, 0, false, false
 	for _, r := range a.Rows {
 		if !dartAuditIsCurrent(r.Period) {
 			continue
@@ -650,7 +677,11 @@ func dartAuditCurrentVerdict(a DartAudit) DartAuditVerdict {
 			}
 			unknown = true
 		case reason == dartAuditOpinionAbsent:
-			absent = true
+			if dartAuditBlankAuditor(r.Auditor) {
+				blank++ // 빈 칸 — 판정에서 뺌(D10 99 ①)
+			} else {
+				absent = true // 의견 없음 + 감사인 값 있음은 빈 칸 아님(확인 불가 그대로)
+			}
 		}
 	}
 	switch {
@@ -658,7 +689,7 @@ func dartAuditCurrentVerdict(a DartAudit) DartAuditVerdict {
 		v.Unconfirmed = dartAuditCurrentAbsent
 	case unknown:
 		v.Unconfirmed = dartAuditOpinionUnknown
-	case absent:
+	case absent || blank == current: // 당기 행이 전부 빈 칸이면 확인 불가(빈 칸만으로 통과 금지)
 		v.Unconfirmed = dartAuditOpinionAbsent
 	default:
 		v.Outcome = DartAuditPass

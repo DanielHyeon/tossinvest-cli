@@ -1,0 +1,25 @@
+# W3c-A7 자기 리뷰(gstack review 1회) — 기준 ac016b8dd 대비 작업 트리(opendart_audit.go · 새 w3ca7_test.go), 2026-12-10 KST
+# 리뷰어: 핵심 checklist(구현자) + 특기 셋(testing · maintainability · simplification, 각각 새 문맥 하위 에이전트) + 적대 리뷰(하위 에이전트, 「Think like an attacker and a chaos engineer」).
+# 건너뜀: security · performance · data-migration · api-contract · design(범위 신호 없음 — 오프라인 Go 도구), state-machines(범위 탐지기가 base_contains_head 로 실패 · diff 에 상태 전이 없음),
+#   Codex 바깥 리뷰(브리프가 로트 브랜치 push 밖 네트워크를 금지). gate 스캔(gstack-gate-diff)은 base == HEAD(미커밋)라 UNAVAILABLE —
+#   손으로 봄: 시험 파일 변경은 새 파일 w3ca7_test.go 하나, 기존 시험 · 골든 hunk 0.
+
+## 고친 것(이 커밋에 들어감)
+1. [maintainability, 7/10] opendart_audit.go dartAuditCurrentMark 주석이 「NFKC 뒤 이 글자」 만 말함 → 「NFKC · 공백 제거 뒤 · 둘째 표지와 함께」 로 고침(주석만).
+2. [adversarial #2, Low] dartAuditCurrentVerdict 주석 「한 행이 통째로 빈 칸」 → 「의견 · 감사인 두 칸만 봄 — 강조사항 · 핵심감사사항 칸은 보지 않음(D10 99)」 으로 고침(주석만 — D10 99 가 정한 범위 그대로).
+3. [testing, 4/10] 감사인 칸에 서식 문자(「​-」 · 「-­」 · 「﻿」)는 빈 칸 아님을 TestW3ca7BlankAuditorShapes 의 「빈 칸 아님」 목록에 더함
+   (dartAuditSquash 를 dartAuditStrip 식 정규화로 바꾸면 빈 칸이 D10 99 밖으로 넓어지는 것을 막음).
+   → 고친 뒤 after AST · Branch Test Map · 전수 판정 · 변이 · 패키지 시험을 다시 돌림.
+
+## 고치지 않은 것(사람 · Manager 판단)
+4. [maintainability, 6/10] 사유 코드 상수 dartAuditCurrentAbsent 의 줄 끝 주석 「기간 이름에 「(당기)」가 든 행이 없음」 이 낡음(이제 「(당)기」 도 봄).
+   브리프 「이 로트가 아닌 것 — 사유 코드 상수 diff 0줄」 이라 고치지 않음. Manager 가 문서 커밋에서 고칠지 정함.
+5. [adversarial #1, Medium · INVESTIGATE] 빈 칸 건너뛰기는 기간(기수)과 묶이지 않음 — 기간 이름에 당기 표지가 붙은 행이 실제로는 전기 기수인 회사에서
+   (예: 「제57기(당기)」 빈 칸 ×2 + 「제56기(당기)」 적정 ×2) 편집 전에는 확인 불가(audit_opinion_absent), 편집 뒤에는 통과가 됨(리뷰어 프로브 재현, 저장소 밖 사본).
+   D10 99 의 규칙(Manager 가 채운 정의 · 사전 측정 시제품)과 같은 동작이고, 기수로 짝짓는 규칙은 결정 원문에 없어 넣지 않음(넣으면 시제품과 회사 단위 대조가 어긋남).
+   사람이 볼 것: 사전 측정 [3] 의 당기 행 4 인 회사 39 · 6 인 회사 2 중 ① 로 통과가 된 곳이 있는지, 그 당기 행들의 기수가 서로 같은지(W3c-D 원자료 — 구현자는 못 읽음).
+6. [adversarial #3, Low — 기존 동작] 기간 이름의 서식 문자(「(당​기)」)는 지우지 않아 당기 아님으로 읽힘 · 「(당분기)」 행이 당기 행과 섞이면 그 행은 판정 밖.
+   편집 전과 같은 동작. D10 99 가 「새 정규화 규칙을 만들지 않는다」 · 「(당분기)」 는 넣지 않는다고 정함.
+7. [adversarial #4, Low] 통과가 switch 의 default 로 정해짐(통과 행을 세지 않음) — 편집 전 구조 그대로. dartAuditClassify 의 갈래는 셋뿐이고 바꾸지 않음. 구조 변경은 범위 밖.
+8. [adversarial #5, nit] 감사인 「​-」 · 「‐」(U+2010) · 「−」 는 빈 칸 아님 → 확인 불가 — 안전한 쪽(문서가 이름 댄 「-」 만).
+9. [simplification] NO FINDINGS.

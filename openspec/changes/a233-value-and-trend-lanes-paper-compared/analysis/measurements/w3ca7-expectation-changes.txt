@@ -1,0 +1,15 @@
+# W3c-A7 — 기존 시험 기대값을 바꾼 목록(사람 결정 D10 99 ① 빈 칸 건너뛰기 · ② 당기 표지 띄어쓰기 변형)
+# 기준: ac016b8dd(로트 기준 = W3c-A6 병합). 판정 = dartAuditCurrentVerdict 결과.
+
+## 결과: 0줄
+- 기존 시험 파일은 한 줄도 고치지 않음(`git diff --stat ac016b8dd -- tools/` 에서 시험 파일은 새 파일 w3ca7_test.go 하나뿐).
+- 생산 편집 뒤 패키지 시험 전체: PASS 614 · FAIL 0 · SKIP 0(= 기준선 608 + 새 시험 6, analysis/tdd/w3ca7-green.txt).
+- 전수 대조(measurements/w3ca7-fixture-verdicts.txt): base 시험 스위트가 dartAuditCurrentVerdict 에 넘긴 고유 입력 351(K) 중 판정이 바뀐 것 0 ·
+  기록(원문 · 문장 · 접수번호)만 바뀐 것 0. 바뀐 260 줄은 전부 이 로트가 더한 시험 입력(N)이고 방향은 「확인 불가 → 통과 / 비적정 / 확인 불가(사유만)」 뿐.
+- 「통과 → 다른 판정」 · 「비적정 → 다른 판정」: 0(멈춤 조건 해당 없음). 골든(testdata/*golden*) 변경 0.
+
+## 왜 기존 기대값이 안 바뀌었는가(읽은 것)
+- ① 기존 시험의 「의견 없음」 당기 행은 감사인 칸이 실표본 값(회계법인 이름)이거나(TestDartAuditVerdictBoundaries 「empty」 · 「합성 공백뿐」 · 「key removed」 ·
+  「합성 키 없음 + 통과 = 확인 불가」 — dart-13 · dart-14 파생), 감사인 빈 값인 당기 행이 그 행 하나뿐임(w3ca_test.go 「absent opinion has no sentence」 —
+  전부 빈 칸 → audit_opinion_absent 로 그대로). 반기 표본 dart-15 의 당기 두 행도 감사인 값이 있어 audit_opinion_absent 그대로(TestDartAuditHalfYearCurrentHasNoOpinion).
+- ② 기존 시험의 기간 이름 중 당기 판정이 바뀐 것 0(전수 대조의 「기간 이름 당기 판정이 바뀐 것」 9 개는 전부 w3ca7_test.go 의 새 표기).
