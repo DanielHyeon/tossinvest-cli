@@ -8,6 +8,7 @@ package main
 // 종목 · 접수번호 · 문장은 전부 지은 기호와 지은 문장임(실제 종목 · 공시 아님).
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 )
@@ -379,7 +380,35 @@ func TestW3ccFractionalFullTakeProfit(t *testing.T) {
 // TestW3ccAuditOutcomeLiterals 는 리포트가 쓰는 감사의견 갈래 글자가 판정기 상수와 같음을 고정함 — 리포트는 opendart_audit.go(네트워크 파일)에
 // 닿지 않으려고 글자를 따로 둠(TestDiscFormatReasonsMatchClient 와 같은 까닭).
 func TestW3ccAuditOutcomeLiterals(t *testing.T) {
-	if reportAuditNonClean != string(DartAuditNonClean) || reportAuditUnconfirmed != string(DartAuditUnconfirmed) {
-		t.Errorf("report audit literals %q %q differ from %q %q", reportAuditNonClean, reportAuditUnconfirmed, DartAuditNonClean, DartAuditUnconfirmed)
+	if reportAuditNonClean != string(DartAuditNonClean) || reportAuditPass != string(DartAuditPass) || reportAuditUnconfirmed != string(DartAuditUnconfirmed) {
+		t.Errorf("report audit literals %q %q %q differ from %q %q %q", reportAuditNonClean, reportAuditPass, reportAuditUnconfirmed,
+			DartAuditNonClean, DartAuditPass, DartAuditUnconfirmed)
+	}
+}
+
+// TestW3ccAuditUnknownOutcomeFails 는 감사의견을 읽은 기록(Audit 있음)의 갈래가 nonclean · pass · unconfirmed 셋 밖이면(빈 글자 포함)
+// 리포트가 실패함을 고정함(Manager 판정 — D10 92 조건 2 「새로 추정하거나 기본값을 만들지 않는다」: 모르는 갈래를 「확인됨」 으로 세면 기본값을 준 것).
+// upside_nonpositive 양수 표지와 같은 처리 — 상태 결함을 숫자로 바꾸지 않음. 세 값은 통과(보유 · 후보 가리지 않음).
+func TestW3ccAuditUnknownOutcomeFails(t *testing.T) {
+	d := "2027-01-04"
+	rec := func(sym, outcome string, held bool) LaneBRecord {
+		return LaneBRecord{Symbol: sym, Held: held, Missing: []string{}, LogicStop: w3ccStr(""), Audit: w3ccAudit(outcome, "", "", "f-"+sym)}
+	}
+	for _, bad := range []string{"", "other", "Pass", "pass "} {
+		root := w3ccKR(t, []string{d}, map[string][]LaneBRecord{d: {rec("A", "pass", false), rec("B", bad, false)}})
+		_, err := Report(root, d)
+		want := fmt.Sprintf("report: a233: report: %s B audit outcome %q is not a known outcome", d, bad) // 앞의 「report: 」 는 Report 의 감싸기
+		if err == nil || err.Error() != want {
+			t.Errorf("outcome %q: err = %v, want %q", bad, err, want)
+		}
+	}
+	// 보유 기록의 모르는 갈래도 같음(보유 중 비적정 절에 조용히 안 빠짐).
+	if _, err := Report(w3ccKR(t, []string{d}, map[string][]LaneBRecord{d: {rec("H", "x", true)}}), d); err == nil {
+		t.Errorf("held unknown outcome: no error")
+	}
+	for _, ok := range []string{"nonclean", "pass", "unconfirmed"} {
+		if _, err := Report(w3ccKR(t, []string{d}, map[string][]LaneBRecord{d: {rec("A", ok, true)}}), d); err != nil {
+			t.Errorf("outcome %q: %v", ok, err)
+		}
 	}
 }

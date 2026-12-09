@@ -10,10 +10,11 @@ import (
 	"strings"
 )
 
-// 감사의견 갈래 글자(LogicStopAudit.Outcome) — opendart_audit.go 의 DartAuditOutcome 과 같음(TestW3ccAuditOutcomeLiterals 가 고정).
+// 감사의견 갈래 글자(LogicStopAudit.Outcome) — opendart_audit.go 의 DartAuditOutcome 세 값과 같음(TestW3ccAuditOutcomeLiterals 가 고정). 셋 밖이면 리포트 실패.
 // 리포트(오프라인 경로)가 네트워크 파일 선언에 닿지 않게 따로 둠(discFormatReasons 와 같은 까닭).
 const (
 	reportAuditNonClean    = "nonclean"
+	reportAuditPass        = "pass"
 	reportAuditUnconfirmed = "unconfirmed"
 )
 
@@ -64,6 +65,13 @@ func (r *reporter) auditUnconfirmedLine(line func(string, ...any)) {
 			if rec.Audit == nil {
 				unread[rec.Symbol] = true
 				continue
+			}
+			switch rec.Audit.Outcome {
+			case reportAuditNonClean, reportAuditPass, reportAuditUnconfirmed:
+			default:
+				// 모르는 갈래(빈 글자 포함)는 상태 결함 — 「확인됨」 으로 세면 기본값을 준 것이라(D10 92 조건 2) 리포트를 실패시킴.
+				// 이 검사는 여기 한 곳뿐 — 머리 줄이 늘 먼저 돌아 보유 중 비적정 절도 같은 실패를 받음.
+				r.fail(fmt.Errorf("a233: report: %s %s audit outcome %q is not a known outcome", l.ref.day, rec.Symbol, rec.Audit.Outcome))
 			}
 			k := doc{rec.Symbol, rec.Audit.FilingID}
 			docs[k] = docs[k] || rec.Audit.Outcome == reportAuditUnconfirmed

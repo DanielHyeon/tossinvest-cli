@@ -99,6 +99,7 @@
 # 합계 3 자리
 # 편집 뒤 줄 번호가 옮겨진 것 말고 달라진 것: exitPhrase 의 delayed_stop 비교가 switch 태그가 됨 · step_ strings 두 자리가 report_w3cc.go stepReason(CutPrefix · CutSuffix — 열거 도구는 .Reason 인자만 셈, stepReason 은 문자열 인자 reason 을 받아 셈 밖) · laneAOtherTakeProfit 세 비교가 더해짐.
 # 「조용히 빠짐 — 목록만」 넷(held 사건 그 밖 사유 · not_held 그 밖 사유 · open_sell 그 밖 사유 · laneATakeProfit 짝 없는 익절)과 모르는 체결 종류는 이 로트에서 고치지 않음(보고에 올림).
-# 새 파일 report_w3cc.go 의 갈래(열거 도구 밖 — 감사의견 Outcome 비교): auditUnconfirmedLine 은 Outcome 이 unconfirmed 가 아니면 모두 「확인됨」 으로 셈 —
-# nonclean · pass 말고 모르는 값 · 빈 값도 확인된 것으로 분모에만 들어감(조용히 빠짐 — 목록만, gstack 적대 리뷰 F6. 상태를 쓰는 쪽은 opendart_audit.go 세 상수뿐).
+# 새 파일 report_w3cc.go 의 갈래(열거 도구 밖 — 감사의견 Outcome 비교): auditUnconfirmedLine 은 처음에 Outcome 이 unconfirmed 가 아니면 모두 「확인됨」 으로 셌음
+# (모르는 값 · 빈 값에 기본값 — gstack 적대 리뷰 F6). 고침(Manager 판정, 후속 커밋): Audit 있는 기록의 Outcome 이 nonclean · pass · unconfirmed 밖이면
+# r.fail 로 리포트 실패(「<날짜> <종목> audit outcome %q is not a known outcome」) — TestW3ccAuditUnknownOutcomeFails.
 # heldNonclean 은 Outcome == nonclean 만 목록에 올림(다른 값은 이 절의 대상이 아님 — 해당 없음).

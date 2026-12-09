@@ -53,6 +53,9 @@ ST_WARN = "\tif len(rows) > 0 {\n\t\twarn = \" — **경고**\"\n"
 ST_REC = "\tpre := fmt.Sprintf(\"논리 손절 판정 불가 연속 %d회(레인 B — 종목 · 날짜 · 사유 코드): \", unjudgedStreakMin)\n\tif !r.laneBRecorded() {\n"
 ST_CLOSE = "\t\t\t\tif len(open[rec.Symbol]) >= unjudgedStreakMin {\n\t\t\t\t\tlast[rec.Symbol] = open[rec.Symbol]\n\t\t\t\t}\n"
 HN_LINE = "oneLine := strings.NewReplacer(\"\\r\\n\", \" / \", \"\\n\", \" / \", \"\\r\", \" / \", \"\\v\", \" / \", \"\\f\", \" / \", \"\\u0085\", \" / \", \"\\u2028\", \" / \", \"\\u2029\", \" / \")"
+AU_CASE = "\t\t\tcase reportAuditNonClean, reportAuditPass, reportAuditUnconfirmed:\n\t\t\tdefault:\n"
+AU_FAIL = "r.fail(fmt.Errorf(\"a233: report: %s %s audit outcome %q is not a known outcome\", l.ref.day, rec.Symbol, rec.Audit.Outcome))"
+AU_PASS = "\treportAuditPass        = \"pass\"\n"
 LAD = "if e.Kind == EventHeld && e.Reason == ReasonLadderExhausted {"
 X_STOP = "\t\tdefault:\n\t\t\ts += \" · 그 밖(\" + reasonText(t.Reason) + \")\"\n"
 X_TP = "\t\t\treturn \"그 밖 익절(\" + reasonText(t.Reason) + \") — \" + t.Level + \" 도달\"\n"
@@ -102,6 +105,14 @@ M = [
     ("A6", W, [(AU_ZERO, AU_ZERO.replace("if n == 0 {", "if false {"))], "판정 0 을 0 으로 나눔"),
     ("A7", W, [(AU_PCT, AU_PCT.replace("FloatString(1)", "FloatString(2)"))], "비율 소수 두 자리"),
     ("A8", W, [(AU_WARN, "\tif 5*u > n+1 {\n")], "경고 문턱을 한 칸 올림(22.2% 미경고)"),
+    # --- 3b. 모르는 감사의견 갈래는 리포트 실패(Manager F6 판정 — D10 92 조건 2) ---
+    ("F1", W, [(AU_CASE, AU_CASE.replace("reportAuditPass, ", ""))], "세 값에서 pass 빼기"),
+    ("F2", W, [(AU_CASE, AU_CASE.replace("reportAuditNonClean, ", ""))], "세 값에서 nonclean 빼기"),
+    ("F3", W, [(AU_CASE, AU_CASE.replace(", reportAuditUnconfirmed", ""))], "세 값에서 unconfirmed 빼기"),
+    ("F4", W, [(AU_FAIL, "_ = 0")], "실패를 건너뜀(옛 동작 — 확인됨으로 셈)"),
+    ("F5", W, [(AU_CASE, AU_CASE.replace("\t\t\tdefault:\n", "\t\t\tcase \"\":\n"))], "빈 값만 거절(모르는 값은 통과)"),
+    ("F6", W, [(AU_FAIL, AU_FAIL.replace("l.ref.day, rec.Symbol, rec", "rec.Symbol, l.ref.day, rec"))], "오류 문구의 날짜 · 종목 뒤바꿈"),
+    ("F7", W, [(AU_PASS, "\treportAuditPass        = \"passed\"\n")], "pass 글자를 판정기와 다르게"),
     # --- 4. 판정 불가 연속(D10 66 · 92) ---
     ("S1", W, [(ST_MIN, "const unjudgedStreakMin = 2\n")], "3회 → 2회"),
     ("S2", W, [(ST_MIN, "const unjudgedStreakMin = 4\n")], "3회 → 4회"),

@@ -1,0 +1,12 @@
+# a233 W3c-C 후속 F6 RED — 2026-12-09T15:15:57+09:00 · HEAD 7708d9851 + 작업 트리(새 시험 TestW3ccAuditUnknownOutcomeFails · 리터럴 시험에 pass 추가 · reportAuditPass 상수만 — 판정 갈래 없음)
+# FLM: auditUnconfirmedLine · TestW3ccAuditOutcomeLiterals 는 이 change 의 base(66d8f9989)에 없는 이 로트의 새 함수라 gate ⑤ FLM 번들 required 0 — before/after AST 만 ast-evidence/w3cc-f6--*.json 에 둠.
+# 결과: 최상위 PASS 585 · FAIL 1 — 실패는 새 시험 하나(모르는 갈래에 오류가 없음 = 옛 동작). 기존 시험 · 픽스처 깨짐 0.
+=== RUN   TestW3ccAuditUnknownOutcomeFails
+    w3cc_report_test.go:402: outcome "": err = <nil>, want "a233: report: 2027-01-04 B audit outcome \"\" is not a known outcome"
+    w3cc_report_test.go:402: outcome "other": err = <nil>, want "a233: report: 2027-01-04 B audit outcome \"other\" is not a known outcome"
+    w3cc_report_test.go:402: outcome "Pass": err = <nil>, want "a233: report: 2027-01-04 B audit outcome \"Pass\" is not a known outcome"
+    w3cc_report_test.go:402: outcome "pass ": err = <nil>, want "a233: report: 2027-01-04 B audit outcome \"pass \" is not a known outcome"
+    w3cc_report_test.go:407: held unknown outcome: no error
+--- FAIL: TestW3ccAuditUnknownOutcomeFails (0.18s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	34.709s
