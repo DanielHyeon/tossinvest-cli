@@ -1,0 +1,36 @@
+# W3c-A5c Manager 독립 변이 — 첫 판(로트 4593542f7, 17개)
+SOURCE sha256 0f082cd1f99703d59000b3d0ea0920852061d1ae873f35a2f948efcb8250ce1f
+CONTROL (무변이) SURVIVED []
+m1 CAUGHT | 숫자가 이어지면 끝이 아님(「해당사항 없음1)」 이 발동으로) | opendart_audit.go | 잡은 시험: TestW3ca5cEndedClears
+m2 CAUGHT | 「끝」 을 절 경계로 좁힘(쉼표 · 여는 괄호 뒤가 끝이 아님) | opendart_audit.go | 잡은 시험: TestW3ca5bVerbDenialStillClears, TestW3ca5cEndedClears
+m3 CAUGHT | 조사 「이」 가 이어져도 끝(「없음이 아님」 누수) | opendart_audit.go | 잡은 시험: TestW3ca5cNotEndedFires
+m4 CAUGHT | 줄바꿈을 끝 꼴 뒤가 아니라 예외 끝에서 봄 | opendart_audit.go | 잡은 시험: TestW3ca5bVerbDenialStillClears, TestW3ca5cEndedClears
+m5 CAUGHT | 끝 꼴 길이를 바이트로 셈 | opendart_audit.go | 잡은 시험: TestDartAuditD1076Windows, TestDartAuditD1076Windows/합성_D10_76_한정의견_+_바로_뒤_내지_않_→_제외(W3c-A5_용어_꼴_예외_「내지않」_+_조사_「을」,_A4_까지는_비적정), TestDartAuditD1076Windows/합성_W3c-A4_한정\n의견(줄바꿈)_+_바로_뒤_내지_않_→_제외(W3c-A5_—_예외는_줄을_넘음,_A4_는_비적정), TestDartAuditD1076Windows/합성_W3c-A4_한정_의견(띄어_씀)_+_바로_뒤_내지_않_→_제외(W3c-A5_—_A4_는_비적정), TestDartAuditS6QualifiedTermForms, TestW3ca3GlossDroppedEqualsPlain, TestW3ca5ReferenceA11, TestW3ca5TermDenials, TestW3ca5bVerbDenialStillClears, TestW3ca5cEndedClears
+m6 CAUGHT | 끝 꼴 글자를 안 맞춰 봄(길이만큼 건너뛴 자리가 끝이면 예외) | opendart_audit.go | 잡은 시험: TestW3ca5cNotEndedFires
+m7 CAUGHT | 명사 꼴 · 동사 꼴의 끝 꼴을 맞바꿈 | opendart_audit.go | 잡은 시험: TestDartAuditD1076Windows, TestDartAuditD1076Windows/합성_D10_76_한정의견_+_바로_뒤_내지_않_→_제외(W3c-A5_용어_꼴_예외_「내지않」_+_조사_「을」,_A4_까지는_비적정), TestDartAuditD1076Windows/합성_W3c-A4_한정\n의견(줄바꿈)_+_바로_뒤_내지_않_→_제외(W3c-A5_—_예외는_줄을_넘음,_A4_는_비적정), TestDartAuditD1076Windows/합성_W3c-A4_한정_의견(띄어_씀)_+_바로_뒤_내지_않_→_제외(W3c-A5_—_A4_는_비적정), TestDartAuditS6QualifiedTermForms, TestW3ca3GlossDroppedEqualsPlain, TestW3ca5ReferenceA11, TestW3ca5TermDenials, TestW3ca5bVerbDenialStillClears, TestW3ca5cEndedClears, TestW3ca5cNotEndedFires
+m8 SURVIVED | 옛 예외 「해당없음」 이 끝 꼴 규칙을 탐(A4 와 달라짐) | opendart_audit.go | 잡은 시험: -
+m9 SURVIVED | 옛 예외 「없음」 이 끝 꼴 규칙을 탐 | opendart_audit.go | 잡은 시험: -
+m10 CAUGHT | 옛 예외 「아님」 이 끝 꼴 규칙을 탐 | opendart_audit.go | 잡은 시험: TestW3ca5ReviewGaps, TestW3ca5bOldDenialsAsA4, TestW3ca5cOldDenialsAsA4
+m11 CAUGHT | 끝 꼴 「았습니다」 를 「았습니」 로(끝 꼴이 접두로만 맞음) | opendart_audit.go | 잡은 시험: TestW3ca5ReferenceA11, TestW3ca5TermDenials, TestW3ca5bVerbDenialStillClears, TestW3ca5cEndedClears
+m12 CAUGHT | 끝 꼴을 첫째(빈 글자열)만 시도 | opendart_audit.go | 잡은 시험: TestDartAuditD1076Windows, TestDartAuditD1076Windows/합성_D10_76_한정의견_+_바로_뒤_내지_않_→_제외(W3c-A5_용어_꼴_예외_「내지않」_+_조사_「을」,_A4_까지는_비적정), TestDartAuditD1076Windows/합성_W3c-A4_한정\n의견(줄바꿈)_+_바로_뒤_내지_않_→_제외(W3c-A5_—_예외는_줄을_넘음,_A4_는_비적정), TestDartAuditD1076Windows/합성_W3c-A4_한정_의견(띄어_씀)_+_바로_뒤_내지_않_→_제외(W3c-A5_—_A4_는_비적정), TestDartAuditS6QualifiedTermForms, TestW3ca3GlossDroppedEqualsPlain, TestW3ca5ReferenceA11, TestW3ca5TermDenials, TestW3ca5bVerbDenialStillClears, TestW3ca5cEndedClears
+m13 CAUGHT | 용어 뒤 창을 옛 예외 길이로 셈(19 → 17) | opendart_audit.go | 잡은 시험: TestW3ca5ReviewGaps, TestW3ca5TermWindowFromLists, TestW3casQualifiedTermDenialWindow
+m14 CAUGHT | 용어 꼴이 예외 밖이면 뒤 창 부정어로 떨어짐 | opendart_audit.go | 잡은 시험: TestDartAuditS6QualifiedTermForms, TestW3ca5ReviewGaps, TestW3ca5StillFires, TestW3ca5bDoubleNegationFires, TestW3ca5bLongClauseLinear, TestW3ca5cLongClauseLinear, TestW3ca5cNotEndedFires, TestW3caD1085S6Four
+m15 SURVIVED | 한글만 글자로 봄(영문자 · 한자가 이어져도 끝) | opendart_audit.go | 잡은 시험: -
+m16 SURVIVED | 「한정」 쪽 조사에 「에」 를 더함(목록 밖 조사) | opendart_audit.go | 잡은 시험: -
+m17 CAUGHT | 「적정」 쪽에도 조사 「을 · 를」(「적정의견을 아님」 이 확인 불가로) | opendart_audit.go | 잡은 시험: TestW3ca5CleanSideUnchanged
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 0f082cd1f99703d59000b3d0ea0920852061d1ae873f35a2f948efcb8250ce1f unchanged
+합계 CAUGHT 13 · SURVIVED 4
+RC=0
+
+# 생존 넷 다시(시험 보강 21655aa73 뒤)
+SOURCE sha256 74fec1f2cf8960583bd90e7b87bfda0f1852154cbc6767ae5bd4f3ed008a3153
+CONTROL (무변이) SURVIVED []
+m8 CAUGHT | 옛 예외 「해당없음」 이 끝 꼴 규칙을 탐(A4 와 달라짐) | opendart_audit.go | 잡은 시험: TestW3ca5cManagerSurvivors
+m9 CAUGHT | 옛 예외 「없음」 이 끝 꼴 규칙을 탐 | opendart_audit.go | 잡은 시험: TestW3ca5cManagerSurvivors
+m15 CAUGHT | 한글만 글자로 봄(영문자 · 한자가 이어져도 끝) | opendart_audit.go | 잡은 시험: TestW3ca5cManagerSurvivors
+m16 CAUGHT | 「한정」 쪽 조사에 「에」 를 더함(목록 밖 조사) | opendart_audit.go | 잡은 시험: TestW3ca5cManagerSurvivors
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 74fec1f2cf8960583bd90e7b87bfda0f1852154cbc6767ae5bd4f3ed008a3153 unchanged
+합계 CAUGHT 4
+RC=0
