@@ -10,8 +10,12 @@ import contextlib
 import io
 import json
 import os
+import shlex
+import signal
 import socket
 import stat
+import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -118,8 +122,25 @@ class _Handler(BaseHTTPRequestHandler):
         msg = {"role": "assistant", "content": spec.get("content", "")}
         if "thinking" in spec:
             msg["thinking"] = spec["thinking"]
-        self._send(200, {"model": MODEL, "message": msg, "done": True, "done_reason": "stop",
-                         "total_duration": 1_234_000, "eval_count": 17})
+        payload = {"model": MODEL, "message": msg, "done": True, "done_reason": "stop",
+                   "total_duration": 1_234_000, "eval_count": 17}
+        if "trickle" not in spec:
+            self._send(200, payload)
+            return
+        # 조각마다 간격은 소켓 시한(읽기 한 번) 아래, 합은 위 — 응답은 오지만 벽시계로는 늦은 꼴
+        pieces, gap = spec["trickle"]
+        data = json.dumps(payload, ensure_ascii=False).encode()
+        step = -(-len(data) // pieces)
+        try:
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            for i in range(0, len(data), step):
+                time.sleep(gap)
+                self.wfile.write(data[i:i + step])
+        except OSError:
+            pass
 
 
 class _Server(ThreadingHTTPServer):
@@ -453,18 +474,157 @@ class TestUnmeasured(FakeServerCase):
 
 
 class TestTimeout(FakeServerCase):
-    def test_timeout_slow_answer_is_unknown_and_run_continues(self):
-        self.fake.answers[ON_TEXT] = {"content": ans("발동", "횡령 혐의"), "delay": 1.5}
-        self.fake.answers[OFF_TEXT] = {"content": ans("미발동", "지급보증")}
-        rows = [self.row("E01", "발동", ON_TEXT), self.row("E02", "미발동", OFF_TEXT)]
+    """사람 조건(2026-12-10): 건당 시한을 넘긴 건이 나오면 거기서 멈춤 — 뒤 건은 묻지 않음."""
+
+    def rows(self):
+        return [self.row("E01", "발동", ON_TEXT), self.row("E02", "미발동", OFF_TEXT), self.row("E03", "미발동", MID_TEXT)]
+
+    def assert_stopped(self, rc, anon, raw, ids):
+        self.assertEqual(rc, 3)
+        self.assertEqual(anon["status"], "미측정")
+        self.assertEqual(anon["unmeasured_reason"], f"건당 시한 초과 — {ids[-1]} 에서 멈춤")
+        for k in ("aggregate", "grade", "grade_reasons", "rows"):
+            self.assertNotIn(k, anon)
+        self.assertEqual(anon["rows_received"], len(ids))
+        self.assertNotIn("aggregate", raw)
+        self.assertEqual([r["id"] for r in raw["rows"]], ids)
+        last = raw["rows"][-1]
+        self.assertEqual(last["flags"], ["timeout"])
+        self.assertEqual(last["verdict_final"], "모름")
+        self.assertIsNone(last["answer_content"])  # 늦게 온 답은 채점에도 원문에도 안 씀
+        self.assertEqual(len(self.fake.paths("POST", "/api/chat")), len(ids))  # 뒤 건 요청 0
+        self.assertEqual(len(self.fake.paths("POST", "/api/generate")), 1)  # 모델 내림 1회
+
+    def test_timeout_socket_deadline_marks_timeout_and_stops(self):
+        self.fake.answers[ON_TEXT] = {"content": ans("발동", "횡령 혐의")}
+        self.fake.answers[OFF_TEXT] = {"content": ans("미발동", "지급보증"), "delay": 1.5}
         with mock.patch.object(rt, "TIMEOUT_S", 0.4):
-            rc, anon, _, _ = self.run_trial(rows)
-        self.assertEqual(rc, 0)
-        e1, e2 = anon["rows"]
-        self.assertEqual(e1["verdict_final"], "모름")
-        self.assertIn("timeout", e1["flags"])
-        self.assertEqual(e2["verdict_final"], "미발동")
-        self.assertEqual(anon["status"], "완료")
+            rc, anon, raw, _ = self.run_trial(self.rows())
+        self.assert_stopped(rc, anon, raw, ["E01", "E02"])
+        self.assertEqual(raw["rows"][0]["verdict_final"], "발동")
+
+    def test_timeout_answer_arrived_but_wall_clock_over_marks_timeout_and_stops(self):
+        # 조각 간격 0.3초 < 소켓 시한 1초 · 합 1.5초 > 1초 — 소켓 시한만으로는 못 잡는 꼴
+        self.fake.answers[ON_TEXT] = {"content": ans("발동", "횡령 혐의"), "trickle": (5, 0.3)}
+        with mock.patch.object(rt, "TIMEOUT_S", 1.0):
+            rc, anon, raw, _ = self.run_trial(self.rows())
+        self.assert_stopped(rc, anon, raw, ["E01"])
+        self.assertGreater(raw["rows"][0]["wall_ms"], 1000)
+
+    def test_timeout_smoke_stops_at_first_overrun(self):
+        self.fake.answers[rt.SMOKE_TEXTS[0][1]] = {"content": ans("발동", "횡령"), "delay": 1.5}
+        with mock.patch.object(rt, "TIMEOUT_S", 0.4):
+            rc, out, err = self.main(["smoke", "--model", MODEL, "--think", "off", "--base-url", self.base])
+        self.assertEqual(rc, 3)
+        self.assertIn("건당 시한 초과", err)
+        self.assertEqual(len(self.fake.paths("POST", "/api/chat")), 1)
+        self.assertEqual(len(self.fake.paths("POST", "/api/generate")), 1)
+
+    def test_smoke_signal_is_unmeasured_rc3_and_unloads(self):
+        with mock.patch.object(rt, "ask", side_effect=KeyboardInterrupt("종료 신호(SIGTERM)")):
+            try:
+                rc, _, err = self.main(["smoke", "--model", MODEL, "--think", "off", "--base-url", self.base])
+            except KeyboardInterrupt:  # 새어 나오면 시험 실행 전체가 멎으므로 실패로 바꿔 적음
+                self.fail("KeyboardInterrupt 가 smoke 밖으로 새어 나옴")
+        self.assertEqual(rc, 3)
+        self.assertIn("SIGTERM", err)
+        self.assertEqual(len(self.fake.paths("POST", "/api/generate")), 1)
+
+    def test_test_timeout_env_rejects_bad_values_without_request(self):
+        for v in ("abc", "0", "-1", "180", "nan", "inf"):
+            with self.subTest(v=v), mock.patch.dict(os.environ, {"A240_TEST_TIMEOUT_S": v}):
+                rc, _, _, out = self.run_trial(self.rows(), anon=f"a{v}.json", raw=f"r{v}.json")
+                self.assertEqual(rc, 2)
+                self.assertIn("A240_TEST_TIMEOUT_S", out)
+                self.assertEqual(self.fake.requests, [])
+        self.assertEqual(rt.TIMEOUT_S, 180)
+
+
+# ---------------------------------------------------------------- 진짜 프로세스(사고가 난 모양)
+
+SCRIPT = Path(__file__).resolve().parent / "run_trial.py"
+
+
+class TestRealProcess(FakeServerCase):
+    """비대화형 셸이 「&」 로 띄운 하네스 — 이 꼴은 SIGINT 가 무시로 물려 옴(2026-12-10 사고)."""
+
+    def spawn(self, rows, test_timeout=None):
+        labels = self.write_labels(rows)
+        cmd = [sys.executable, str(SCRIPT), "run", "--labels", str(labels), "--model", MODEL,
+               "--expect-digest", "0123456789ab", "--think", "off", "--run-id", "P-1",
+               "--out-anon", str(self.dir / "anon.json"), "--out-raw", str(self.dir / "raw.json"),
+               "--base-url", self.base]
+        q = shlex.quote
+        script = (f"{shlex.join(cmd)} >{q(str(self.dir / 'out.txt'))} 2>{q(str(self.dir / 'err.txt'))} & "
+                  "echo $!; wait $!")
+        env = {k: v for k, v in os.environ.items() if k != "A240_TEST_TIMEOUT_S"}
+        if test_timeout is not None:
+            env["A240_TEST_TIMEOUT_S"] = test_timeout
+        t0 = time.monotonic()
+        proc = subprocess.Popen(["bash", "-c", script], stdout=subprocess.PIPE, env=env, text=True)
+        pid = int(proc.stdout.readline())
+        self.addCleanup(self.reap, proc, pid)
+        return proc, pid, t0
+
+    def reap(self, proc, pid):
+        # 자기가 띄운 pid 만 끝냄(변이 판에서 안 끝난 경우)
+        if proc.poll() is None:
+            for p in (pid, proc.pid):
+                with contextlib.suppress(ProcessLookupError):
+                    os.kill(p, signal.SIGKILL)
+        proc.wait()
+        proc.stdout.close()
+
+    def read(self, name):
+        return json.loads((self.dir / name).read_text(encoding="utf-8"))
+
+    def test_background_process_stops_itself_at_5s_deadline(self):
+        self.fake.answers[ON_TEXT] = {"content": ans("발동", "횡령 혐의")}
+        self.fake.answers[OFF_TEXT] = {"content": ans("미발동", "지급보증"), "delay": 30}
+        proc, _, t0 = self.spawn([self.row("E01", "발동", ON_TEXT), self.row("E02", "미발동", OFF_TEXT),
+                                  self.row("E03", "미발동", MID_TEXT)], test_timeout="5")
+        rc = proc.wait(timeout=20)  # 바깥 신호 없음 — 기다리기만 함
+        took = time.monotonic() - t0
+        later = len(self.fake.paths("POST", "/api/chat")) - 2
+        sys.stderr.write(f"\n[5초 시한 시험] 끝나는 데 {took:.2f}초 · rc {rc} · 뒤 건(E03) 요청 {later}\n")
+        self.assertEqual(rc, 3)
+        self.assertGreaterEqual(took, 5.0)
+        self.assertLess(took, 10.0)
+        self.assertEqual(later, 0)
+        self.assertEqual(len(self.fake.paths("POST", "/api/generate")), 1)
+        anon, raw = self.read("anon.json"), self.read("raw.json")
+        self.assertEqual(anon["status"], "미측정")
+        self.assertEqual(anon["unmeasured_reason"], "건당 시한 초과 — E02 에서 멈춤")
+        self.assertEqual(anon["run"]["timeout_s"], 5.0)
+        self.assertEqual(anon["rows_received"], 2)
+        self.assertEqual([r["id"] for r in raw["rows"]], ["E01", "E02"])
+        self.assertIn("A240_TEST_TIMEOUT_S", (self.dir / "err.txt").read_text(encoding="utf-8"))
+
+    def check_signal(self, sig, name):
+        self.fake.answers[ON_TEXT] = {"content": ans("발동", "횡령 혐의"), "delay": 30}
+        proc, pid, _ = self.spawn([self.row("E01", "발동", ON_TEXT), self.row("E02", "미발동", OFF_TEXT)])
+        deadline = time.monotonic() + 10
+        while not self.fake.paths("POST", "/api/chat") and time.monotonic() < deadline:
+            time.sleep(0.05)
+        self.assertEqual(len(self.fake.paths("POST", "/api/chat")), 1)
+        t0 = time.monotonic()
+        os.kill(pid, sig)
+        rc = proc.wait(timeout=10)
+        sys.stderr.write(f"\n[{name} 시험] 신호 뒤 {time.monotonic() - t0:.2f}초에 끝남 · rc {rc}\n")
+        self.assertEqual(rc, 3)
+        anon = self.read("anon.json")
+        self.assertEqual(anon["status"], "미측정")
+        self.assertEqual(anon["unmeasured_reason"], f"종료 신호({name})")
+        self.assertEqual(anon["rows_received"], 0)
+        self.assertEqual(self.read("raw.json")["rows"], [])
+        self.assertEqual(len(self.fake.paths("POST", "/api/chat")), 1)
+        self.assertEqual(len(self.fake.paths("POST", "/api/generate")), 1)
+
+    def test_background_process_sigint_writes_unmeasured(self):
+        self.check_signal(signal.SIGINT, "SIGINT")
+
+    def test_background_process_sigterm_writes_unmeasured(self):
+        self.check_signal(signal.SIGTERM, "SIGTERM")
 
 
 # ---------------------------------------------------------------- 호스트 가드

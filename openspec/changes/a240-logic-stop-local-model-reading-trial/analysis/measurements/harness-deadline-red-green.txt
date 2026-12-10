@@ -1,0 +1,44 @@
+a240 하네스 건당 시한 · 신호 — RED · GREEN (2026-12-10, 구현자 Opus)
+
+명령: python3 -m unittest discover -s openspec/changes/a240-logic-stop-local-model-reading-trial/analysis/harness -p 'test_*.py'
+가짜 모델 서버(127.0.0.1 임의 포트) · 지어낸 글만. 실제 ollama · 표본 접근 0.
+
+== RED — 시험만 고친 뒤, run_trial.py 는 HEAD 29e00cc15 그대로(sha256 앞 16자 8b296f5660b5b066)
+(새 시험 8 전부 실패 · 기존 52 통과. SIGINT 시험의 TimeoutExpired 10초 = 「&」 로 띄운 하네스가 SIGINT 를 무시한 사고의 재현,
+ SIGTERM 시험의 rc 143 = 옛 하네스가 SIGTERM 에 결과 파일 없이 죽음 — 사고 때 결과 파일이 안 남은 것의 재현)
+[SIGTERM 시험] 신호 뒤 0.00초에 끝남 · rc 143
+ERROR: test_background_process_sigint_writes_unmeasured (test_run_trial.TestRealProcess.test_background_process_sigint_writes_unmeasured)
+subprocess.TimeoutExpired: Command '['bash', '-c', '/usr/bin/python3 /home/daniel/tossos-work/a240/openspec/changes/a240-logic-stop-local-model-reading-trial/analysis/harness/run_trial.py run --labels /tmp/tmpl0_74qdp/labels.jsonl --model fake-model:1b --expect-digest 0123456789ab --think off --run-id P-1 --out-anon /tmp/tmpl0_74qdp/anon.json --out-raw /tmp/tmpl0_74qdp/raw.json --base-url http://127.0.0.1:42829 >/tmp/tmpl0_74qdp/out.txt 2>/tmp/tmpl0_74qdp/err.txt & echo $!; wait $!']' timed out after 10 seconds
+ERROR: test_background_process_stops_itself_at_5s_deadline (test_run_trial.TestRealProcess.test_background_process_stops_itself_at_5s_deadline)
+subprocess.TimeoutExpired: Command '['bash', '-c', '/usr/bin/python3 /home/daniel/tossos-work/a240/openspec/changes/a240-logic-stop-local-model-reading-trial/analysis/harness/run_trial.py run --labels /tmp/tmpnvaeigmf/labels.jsonl --model fake-model:1b --expect-digest 0123456789ab --think off --run-id P-1 --out-anon /tmp/tmpnvaeigmf/anon.json --out-raw /tmp/tmpnvaeigmf/raw.json --base-url http://127.0.0.1:37675 >/tmp/tmpnvaeigmf/out.txt 2>/tmp/tmpnvaeigmf/err.txt & echo $!; wait $!']' timed out after 20 seconds
+FAIL: test_background_process_sigterm_writes_unmeasured (test_run_trial.TestRealProcess.test_background_process_sigterm_writes_unmeasured)
+AssertionError: 143 != 3
+FAIL: test_smoke_signal_is_unmeasured_rc3_and_unloads (test_run_trial.TestTimeout.test_smoke_signal_is_unmeasured_rc3_and_unloads)
+AssertionError: KeyboardInterrupt 가 smoke 밖으로 새어 나옴
+FAIL: test_test_timeout_env_rejects_bad_values_without_request (test_run_trial.TestTimeout.test_test_timeout_env_rejects_bad_values_without_request) (v='abc')
+AssertionError: 0 != 2
+FAIL: test_test_timeout_env_rejects_bad_values_without_request (test_run_trial.TestTimeout.test_test_timeout_env_rejects_bad_values_without_request) (v='0')
+AssertionError: 0 != 2
+FAIL: test_test_timeout_env_rejects_bad_values_without_request (test_run_trial.TestTimeout.test_test_timeout_env_rejects_bad_values_without_request) (v='-1')
+AssertionError: 0 != 2
+FAIL: test_test_timeout_env_rejects_bad_values_without_request (test_run_trial.TestTimeout.test_test_timeout_env_rejects_bad_values_without_request) (v='180')
+AssertionError: 0 != 2
+FAIL: test_test_timeout_env_rejects_bad_values_without_request (test_run_trial.TestTimeout.test_test_timeout_env_rejects_bad_values_without_request) (v='nan')
+AssertionError: 0 != 2
+FAIL: test_test_timeout_env_rejects_bad_values_without_request (test_run_trial.TestTimeout.test_test_timeout_env_rejects_bad_values_without_request) (v='inf')
+AssertionError: 0 != 2
+FAIL: test_timeout_answer_arrived_but_wall_clock_over_marks_timeout_and_stops (test_run_trial.TestTimeout.test_timeout_answer_arrived_but_wall_clock_over_marks_timeout_and_stops)
+AssertionError: 0 != 3
+FAIL: test_timeout_smoke_stops_at_first_overrun (test_run_trial.TestTimeout.test_timeout_smoke_stops_at_first_overrun)
+AssertionError: 0 != 3
+FAIL: test_timeout_socket_deadline_marks_timeout_and_stops (test_run_trial.TestTimeout.test_timeout_socket_deadline_marks_timeout_and_stops)
+AssertionError: 0 != 3
+Ran 60 tests in 49.720s
+FAILED (failures=11, errors=2)
+
+== GREEN — 구현 뒤(run_trial.py sha256 앞 16자 e6f6abdf83c39cf5)
+[SIGINT 시험] 신호 뒤 0.02초에 끝남 · rc 3
+[SIGTERM 시험] 신호 뒤 0.02초에 끝남 · rc 3
+[5초 시한 시험] 끝나는 데 5.12초 · rc 3 · 뒤 건(E03) 요청 0
+Ran 60 tests in 25.208s
+OK

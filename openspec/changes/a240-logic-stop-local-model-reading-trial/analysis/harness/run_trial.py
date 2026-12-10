@@ -10,6 +10,7 @@
                                                    채점 실행 — 미측정이면 rc 3
   smoke --model … --think on|off                   지어낸 글로 배관 점검(라벨 파일을 받지 않음)
 rc: 0 정상 · 1 키워드 불일치 · 2 인자 · 경로 · 호스트 거부 · 3 미측정
+run · smoke 는 건당 시한을 넘긴 건이 나오거나 SIGINT · SIGTERM 을 받으면 거기서 멈추고 미측정(rc 3).
 """
 
 from __future__ import annotations
@@ -20,6 +21,7 @@ import http.client
 import json
 import os
 import re
+import signal
 import sys
 import time
 import unicodedata
@@ -57,6 +59,7 @@ ANSWER_FORMAT = {
     "required": list(ANSWER_KEYS),
 }
 TIMEOUT_S = 180  # 건당 시간 제한(design D4) — 시험은 이 상수를 줄여 씀
+TEST_TIMEOUT_ENV = "A240_TEST_TIMEOUT_S"  # 프로세스 밖 시험만 씀 — 쓰이면 stderr 경고
 
 BASE_WORDS = ("횡령", "배임", "상장폐지", "매매거래정지", "거래정지", "실질심사", "개선기간", "계속기업")
 PLUS_WORDS = BASE_WORDS + ("상장적격성", "심사대상")
@@ -312,7 +315,7 @@ def gen_options(think: bool) -> dict:
 
 
 def ask(base: str, model: str, text: str, think: bool) -> dict:
-    """한 건 묻기 → 답 글자열 · thinking · 서버 지연 값. 시간 초과는 timeout 표시로 돌려줌(실행 계속)."""
+    """한 건 묻기 → 답 글자열 · thinking · 서버 지연 값. 시간 초과는 timeout 표시로 돌려줌(멈춤은 호출자가 함)."""
     body = {
         "model": model,
         "messages": [{"role": "system", "content": SYSTEM_PROMPT},
@@ -328,10 +331,13 @@ def ask(base: str, model: str, text: str, think: bool) -> dict:
     try:
         raw = _request(base, "POST", "/api/chat", body)
     except TimeoutError:
+        raw = None
+    elapsed = time.monotonic() - t0
+    out["wall_ms"] = round(elapsed * 1000)
+    # 소켓 시한은 읽기 한 번의 시한이라 전체 시간이 아님 — 벽시계로 다시 재서 늦게 온 답은 버림
+    if raw is None or elapsed > TIMEOUT_S:
         out["timeout"] = True
-        out["wall_ms"] = round((time.monotonic() - t0) * 1000)
         return out
-    out["wall_ms"] = round((time.monotonic() - t0) * 1000)
     # 서버가 규약 밖 응답을 주면 모델 답으로 치지 않고 실행을 미측정으로 끝냄
     try:
         env = json.loads(raw)
@@ -454,6 +460,9 @@ def cmd_run(a) -> int:
                              "answer_content": got["content"], "thinking": got["thinking"],
                              "evidence_quote": j["evidence_quote"], "reason": j["reason"]})
             print(f"{r['id']}: {j['verdict_pre']} → {j['verdict_final']} {j['flags'] or ''}", flush=True)
+            if got["timeout"]:
+                # 사람 조건(2026-12-10): 시한을 넘긴 건이 나오면 거기서 멈춤 — 뒤 건은 묻지 않음
+                raise Unmeasured(f"건당 시한 초과 — {r['id']} 에서 멈춤")
 
         # 메모리는 모델이 올라와 있는 동안 잼 — 실패해도 채점은 유효하므로 「미측정」 으로만 적음
         try:
@@ -462,8 +471,8 @@ def cmd_run(a) -> int:
                 info["memory"] = {"size": pm.get("size"), "size_vram": pm.get("size_vram")}
         except Unmeasured as e:
             print(f"경고: 실행 뒤 /api/ps 실패 — 메모리 미측정({e})", file=sys.stderr)
-    except Unmeasured as e:
-        status, reason = "미측정", str(e)
+    except (Unmeasured, KeyboardInterrupt) as e:
+        status, reason = "미측정", str(e) or "종료 신호(SIGINT)"
     finally:
         if asked:
             unload(base, a.model)
@@ -474,6 +483,7 @@ def cmd_run(a) -> int:
     if status == "미측정":
         # 집계 · 등급을 내지 않음(0 으로 채우지 않음) — 받은 건은 원문 포함 결과에만 남김
         raw_doc["unmeasured_reason"] = anon_doc["unmeasured_reason"] = reason
+        raw_doc["rows_received"] = anon_doc["rows_received"] = len(results)
     else:
         agg = aggregate(results, kw_plus_correct)
         # 참고 값 — D4 채택 기준의 「놓침이 규칙보다 적을 것」 을 사람이 대조할 수 있게 함(등급에는 안 씀)
@@ -519,8 +529,10 @@ def cmd_smoke(a) -> int:
                   f"total_duration {got['total_duration_ns']} ns · eval_count {got['eval_count']} · "
                   f"thinking {len(got['thinking'] or '')}자")
             print(f"    답: {got['content']!r}")
-    except Unmeasured as e:
-        print(f"미측정: {e}", file=sys.stderr)
+            if got["timeout"]:
+                raise Unmeasured(f"건당 시한 초과 — [{shape}] 에서 멈춤")
+    except (Unmeasured, KeyboardInterrupt) as e:
+        print(f"미측정: {str(e) or '종료 신호(SIGINT)'}", file=sys.stderr)
         return 3
     finally:
         if asked:
@@ -545,9 +557,28 @@ def build_parser() -> argparse.ArgumentParser:
     return p
 
 
+def _on_sigterm(signum, frame):
+    """SIGTERM 을 예외로 바꿈 — finally 의 모델 내림 · 결과 쓰기가 돌고 미측정(rc 3)으로 끝남."""
+    raise KeyboardInterrupt("종료 신호(SIGTERM)")
+
+
 def main(argv=None) -> int:
+    global TIMEOUT_S
+    # 비대화형 셸이 「&」 로 띄우면 SIGINT 가 무시로 물려 옴(2026-12-10 사고) — 바깥 감시의 신호를 듣게 되돌림
+    signal.signal(signal.SIGINT, signal.default_int_handler)
+    signal.signal(signal.SIGTERM, _on_sigterm)
     a = build_parser().parse_args(argv)
     try:
+        if TEST_TIMEOUT_ENV in os.environ:
+            # 시험 전용 — 사전 등록 값(180)은 그대로, 줄이는 것만 받고 결과의 timeout_s 에 그 값이 남음
+            try:
+                v = float(os.environ[TEST_TIMEOUT_ENV])
+            except ValueError:
+                v = 0.0
+            if not 0 < v < TIMEOUT_S:
+                raise UsageError(f"{TEST_TIMEOUT_ENV} 는 0 초과 {TIMEOUT_S} 미만의 초여야 함")
+            print(f"경고: {TEST_TIMEOUT_ENV}={v:g} — 건당 시한을 시험용으로 줄임(사전 등록 값 아님)", file=sys.stderr)
+            TIMEOUT_S = v
         return {"keyword": cmd_keyword, "run": cmd_run, "smoke": cmd_smoke}[a.cmd](a)
     except UsageError as e:
         print(f"거부: {e}", file=sys.stderr)

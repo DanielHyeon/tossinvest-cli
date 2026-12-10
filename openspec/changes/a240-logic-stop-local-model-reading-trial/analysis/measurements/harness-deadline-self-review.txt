@@ -1,0 +1,174 @@
+a240 하네스 건당 시한 · 신호 — 자기 리뷰(2026-12-10, 구현자 Opus)
+
+대상: analysis/harness/run_trial.py(+38 −7) · analysis/harness/test_run_trial.py(+173 −13, 시험 53 → 60)
+요구: 사람 지시(2026-12-10 회신 1절) — 채점 프로그램 안에 건당 시한, 넘으면 스스로 끝내고 그 건을 「초과」로 적음,
+감시는 보조, `&` 로 띄운 프로세스가 스스로 끝나는지 5초 시한으로 한 번 시험.
+변이 원장 · 다중 적대 리뷰: not-applicable — 생산 Go 0줄, 판정 · 채점 경로 불변(아래 AST 대조). 변이는 브리프 지정분만(harness-deadline-mutations.txt).
+
+== 바뀐 것(동작)
+1. ask: 소켓 시한 예외든 아니든 단조 시계(time.monotonic)로 잰 경과가 TIMEOUT_S 를 넘으면 timeout 표시 · 답 버림(content None).
+2. cmd_run · cmd_smoke: timeout 건을 적고(run 은 flags ["timeout"] · 원문 포함 결과에 그 줄) 곧바로 Unmeasured 를 던짐
+   → 뒤 건 묻지 않음 → finally 의 모델 내림 1회 → 미측정 길(집계 · 등급 없음) → rc 3.
+   run 의 사유 「건당 시한 초과 — <id> 에서 멈춤」, 미측정 결과 두 판에 rows_received(원문 포함 판의 줄 수 = 멈춘 건 포함) 추가.
+3. main: SIGINT → signal.default_int_handler, SIGTERM → _on_sigterm(KeyboardInterrupt("종료 신호(SIGTERM)") 를 던짐).
+   cmd_run · cmd_smoke 는 (Unmeasured, KeyboardInterrupt) 를 같은 미측정 길로 받음 — 사유 「종료 신호(SIGINT|SIGTERM)」.
+4. A240_TEST_TIMEOUT_S: 0 < 값 < 180 만 받고 TIMEOUT_S 를 그 값으로 바꿈 · stderr 경고 한 줄 · 결과 run.timeout_s 에 그 값.
+   밖이면(글자 · 0 · 음수 · 180 · nan · inf) rc 2, 요청 0. 명령줄 옵션은 늘리지 않음.
+
+== 사전 등록 값 무변경 — AST 대조(HEAD 29e00cc15 대 작업 트리, ast.dump 같음)
+SYSTEM_PROMPT · VERDICTS · DECIDED · ANSWER_KEYS · ANSWER_FORMAT · TIMEOUT_S(=180) · BASE_WORDS · PLUS_WORDS · GRADE_REJECT ·
+GRADE_UNDECIDED · STRATIFIED_NOTE · SMOKE_TEXTS · judge_answer · aggregate · gen_options · keyword_verdict · keyword_stats · norm ·
+load_labels · _request · check_base_url — 21개 전부 「같음」. diff 의 +/− 줄 중 SYSTEM_PROMPT · ANSWER_FORMAT · gen_options ·
+「-TIMEOUT_S」 · num_predict · evidence_quote 를 담은 줄 0.
+
+== 지적 · 처분
+R1. 정리 구간 중 신호는 잡히지 않음 — 멈춤 뒤 finally 의 unload(시한 60초)나 write_new 도중에 SIGINT · SIGTERM 이 오면
+    KeyboardInterrupt 가 except 밖에서 나서 결과 파일이 안 쓰이거나(unload 중) 반쯤 쓰임(write_new 중), rc 는 3 이 아님(파이썬이 잡히지 않은 KeyboardInterrupt 로 끝남).
+    처분: 남김(보고). 첫 신호가 질문 중에 오는 경우(사고의 모양)는 시험으로 잡힘. 정리 구간을 신호로부터 막는 코드는 지시 밖.
+R2. 벽시계 검사는 응답이 끝난 뒤에 함 — 서버가 소켓 시한보다 짧은 간격으로 바이트를 흘리며 끝없이 보내면 180초를 넘겨도
+    답이 끝날 때까지 기다림(그 뒤 「초과」로 적고 멈춤). ollama 의 stream:false 는 생성이 끝나야 본문을 보내므로 실제 사고 모양
+    (생성이 180초 초과)은 소켓 시한이 ~180초에 끊음 — 5초 시험 실측 5.12초. 처분: 남김(보고). 막으려면 setitimer 같은
+    강제 중단이 필요하나 지시(「소켓 시한은 보조로 그대로」 · 「가장 작은 변경」) 밖.
+R3. SIGTERM 을 KeyboardInterrupt 로 바꿈 — 하네스 안 except 는 OSError · HTTPException · ValueError · Unmeasured · TimeoutError 만
+    잡으므로(BaseException 인 KeyboardInterrupt 는 통과) 질문 중 어디서 와도 cmd_run 의 except 까지 감. Unmeasured 의 하위
+    클래스로 만들면 unload 와 실행 뒤 /api/ps 의 `except Unmeasured` 가 신호를 삼켜 「완료」로 끝날 수 있어 고르지 않음.
+    처분: 그대로.
+R4. 늦게 온 답(벽시계 초과)은 원문 포함 판에도 남기지 않음(answer_content None) — D4 「시간 초과는 모름」 과 같게 소켓 시한
+    경우와 한 길로 둠. total_duration · eval_count 도 그 건은 None. 처분: 그대로(시험이 단언).
+R5. main 이 시험 프로세스 안에서도 처리기를 바꿈(시험은 rt.main 을 직접 부름) — unittest 기본 실행은 SIGINT 처리기를 쓰지
+    않아 영향 없음. 첫 RED 시도에서 smoke 신호 시험의 KeyboardInterrupt 가 시험 밖으로 새어 시험 실행 전체가 rc 130 으로
+    멎었음 → 그 시험이 KeyboardInterrupt 를 실패로 바꿔 적게 고친 뒤 RED 를 다시 냄(harness-deadline-red-green.txt).
+R6. 환경변수는 main 이 모듈 전역 TIMEOUT_S 를 바꿈 — 같은 프로세스에서 main 을 두 번 부르면 남음. 하네스는 CLI 라 한 번만
+    부름, 시험은 환경변수를 프로세스 밖(subprocess)에서만 씀 · 거부 시험이 끝에 TIMEOUT_S == 180 을 단언. 처분: 그대로.
+R7. (손대지 않음 · 원래 있던 것) unload 경고의 `{e or '시간 초과'}` — 예외 객체는 늘 참이라 TimeoutError() 이면 빈 글이 찍힘.
+    이 change 의 범위 밖이라 안 고침 · 보고만.
+R8. 시험 시간 여유: 벽시계 시험은 조각 간격 0.3초 대 소켓 시한 1초, 5초 시험은 5~10초 범위. 전체 60건 25초.
+    부하가 큰 기계에서 흔들릴 수 있는 곳은 5초 시험의 상한 10초뿐.
+
+== Function Logic Map — 고친 함수의 갈래(AST 열거, 손으로 읽은 주장 아님)
+Python 이라 gate ⑤ 대상 아님. 아래는 analysis 밖 스크립트(세션 scratchpad flm.py — ast.walk 로 if · for · try/except/finally ·
+return · raise · global · signal.signal 호출을 선언으로부터의 거리 +N 으로 열거)의 출력 그대로.
+고치기 전 = `git show 29e00cc15:…/run_trial.py`, 고친 뒤 = 작업 트리.
+
+--- 고치기 전(HEAD 29e00cc15)
+[ask] 314~347
+  + 14 try · except ['TimeoutError'] · finally 없음
+  + 22 try · except ['ValueError'] · finally 없음
+  + 26 if not isinstance(env, dict) or 'error' in env
+  + 31 for (k, src) in (('total_duration_ns', 'total_duration'), ('eval_count', 'eval_count'), ('done_reason', 'done_reason'))
+  + 33 return out
+  + 27 raise Unmeasured('POST /api/chat → 오류 응답')
+  + 19 return out
+  + 25 raise Unmeasured('POST /api/chat → JSON 이 아닌 응답')
+[cmd_run] 398~497
+  +  3 if not re.fullmatch('[0-9a-f]{12,64}', a.expect_digest)
+  +  5 for p in (a.out_anon, a.out_raw)
+  +  8 if inside_git_worktree(a.out_raw)
+  + 12 if mism
+  + 28 try · except ['Unmeasured'] · finally 있음
+  + 76 if status == '미측정'
+  + 92 if status == '미측정'
+  + 99 return 0
+  +  4 raise UsageError('--expect-digest 는 소문자 16진 12~64자')
+  +  6 if os.path.lexists(p)
+  +  9 raise UsageError('--out-raw 가 git 작업 트리 안임 — 원문 포함 결과는 저장소 밖에만 둠')
+  + 14 return 1
+  + 31 if m is None
+  + 37 if not digest.startswith(a.expect_digest)
+  + 41 if info['loaded_before']
+  + 44 for r in rows
+  + 61 try · except ['Unmeasured'] · finally 없음
+  + 70 if asked
+  + 85 for doc in (raw_doc, anon_doc)
+  + 94 return 3
+  +  7 raise UsageError(f'결과 파일이 이미 있음(덮어쓰지 않음): {p}')
+  + 32 raise Unmeasured(f'태그 없음: {a.model}')
+  + 38 raise Unmeasured(f'digest 불일치: 기대 {a.expect_digest} · 서버 {digest[:16]}')
+  + 48 if got['timeout']
+  + 63 if pm is not None
+[cmd_smoke] 500~528
+  +  4 try · except ['Unmeasured'] · finally 있음
+  + 28 return 0
+  +  7 if m is None
+  + 10 for (shape, text) in SMOKE_TEXTS
+  + 26 if asked
+  +  8 raise Unmeasured(f'태그 없음: {a.model}')
+  + 14 if got['timeout']
+  + 24 return 3
+[main] 548~554
+  +  2 try · except ['UsageError'] · finally 없음
+  +  3 return {'keyword': cmd_keyword, 'run': cmd_run, 'smoke': cmd_smoke}[a.cmd](a)
+  +  6 return 2
+--- 고친 뒤(작업 트리)
+[ask] 317~353
+  + 14 try · except ['TimeoutError'] · finally 없음
+  + 21 if raw is None or elapsed > TIMEOUT_S
+  + 25 try · except ['ValueError'] · finally 없음
+  + 29 if not isinstance(env, dict) or 'error' in env
+  + 34 for (k, src) in (('total_duration_ns', 'total_duration'), ('eval_count', 'eval_count'), ('done_reason', 'done_reason'))
+  + 36 return out
+  + 23 return out
+  + 30 raise Unmeasured('POST /api/chat → 오류 응답')
+  + 28 raise Unmeasured('POST /api/chat → JSON 이 아닌 응답')
+[cmd_run] 404~507
+  +  3 if not re.fullmatch('[0-9a-f]{12,64}', a.expect_digest)
+  +  5 for p in (a.out_anon, a.out_raw)
+  +  8 if inside_git_worktree(a.out_raw)
+  + 12 if mism
+  + 28 try · except ['(Unmeasured, KeyboardInterrupt)'] · finally 있음
+  + 79 if status == '미측정'
+  + 96 if status == '미측정'
+  +103 return 0
+  +  4 raise UsageError('--expect-digest 는 소문자 16진 12~64자')
+  +  6 if os.path.lexists(p)
+  +  9 raise UsageError('--out-raw 가 git 작업 트리 안임 — 원문 포함 결과는 저장소 밖에만 둠')
+  + 14 return 1
+  + 31 if m is None
+  + 37 if not digest.startswith(a.expect_digest)
+  + 41 if info['loaded_before']
+  + 44 for r in rows
+  + 64 try · except ['Unmeasured'] · finally 없음
+  + 73 if asked
+  + 89 for doc in (raw_doc, anon_doc)
+  + 98 return 3
+  +  7 raise UsageError(f'결과 파일이 이미 있음(덮어쓰지 않음): {p}')
+  + 32 raise Unmeasured(f'태그 없음: {a.model}')
+  + 38 raise Unmeasured(f'digest 불일치: 기대 {a.expect_digest} · 서버 {digest[:16]}')
+  + 48 if got['timeout']
+  + 59 if got['timeout']
+  + 66 if pm is not None
+  + 61 raise Unmeasured(f'건당 시한 초과 — {r['id']} 에서 멈춤')
+[cmd_smoke] 510~540
+  +  4 try · except ['(Unmeasured, KeyboardInterrupt)'] · finally 있음
+  + 30 return 0
+  +  7 if m is None
+  + 10 for (shape, text) in SMOKE_TEXTS
+  + 28 if asked
+  +  8 raise Unmeasured(f'태그 없음: {a.model}')
+  + 14 if got['timeout']
+  + 22 if got['timeout']
+  + 26 return 3
+  + 23 raise Unmeasured(f'건당 시한 초과 — [{shape}] 에서 멈춤')
+[_on_sigterm] 560~562
+  +  2 raise KeyboardInterrupt('종료 신호(SIGTERM)')
+[main] 565~585
+  +  1 global TIMEOUT_S
+  +  3 signal.signal(signal.SIGINT, signal.default_int_handler)
+  +  4 signal.signal(signal.SIGTERM, _on_sigterm)
+  +  6 try · except ['UsageError'] · finally 없음
+  +  7 if TEST_TIMEOUT_ENV in os.environ
+  + 17 return {'keyword': cmd_keyword, 'run': cmd_run, 'smoke': cmd_smoke}[a.cmd](a)
+  +  9 try · except ['ValueError'] · finally 없음
+  + 13 if not 0 < v < TIMEOUT_S
+  + 20 return 2
+  + 14 raise UsageError(f'{TEST_TIMEOUT_ENV} 는 0 초과 {TIMEOUT_S} 미만의 초여야 함')
+
+갈래 차이(위 열거의 대조):
+- ask: 시간 초과 갈래가 except 안의 return(+19)에서 except 뒤 `if raw is None or elapsed > TIMEOUT_S` → return(+21 · +23)으로 옮김.
+  다른 갈래(ValueError · 오류 응답 raise · 끝 return)는 그대로.
+- cmd_run: `if got['timeout']` → raise Unmeasured(+59 · +61) 추가, 바깥 except 가 (Unmeasured, KeyboardInterrupt) 로 넓어짐.
+  finally · 나머지 early return · raise 는 그대로(+거리만 3~4 밀림).
+- cmd_smoke: `if got['timeout']` → raise Unmeasured(+22 · +23) 추가, except 가 (Unmeasured, KeyboardInterrupt).
+- main: signal.signal 둘 · global · `if TEST_TIMEOUT_ENV in os.environ` 아래 try/except ValueError · `if not 0 < v < TIMEOUT_S` → raise UsageError 추가.
+  기존 try/except UsageError → return 2 는 그대로.
+- _on_sigterm: 새 함수, 갈래는 raise 하나.
