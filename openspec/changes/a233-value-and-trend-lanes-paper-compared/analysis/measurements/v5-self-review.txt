@@ -1,0 +1,44 @@
+# a233 V5 자기 리뷰 1회 [a233 3.30]
+# 방법: gstack `review` 스킬(로컬만 — base fetch · Codex · Aside · 웹 검색은 네트워크 금지라 안 함). 대상 = cc205be36 대비 작업 트리(생산 account.go · laneb.go, 시험 v3_rules_test.go ·
+#   v3_appendix_c_test.go · 새 v5_test.go). Review Army 전문가 분배 0(이 로트의 시험 공백은 변이 판 v5-mutations.txt 로 잼), 적대 리뷰 1(같은 세션 하위 에이전트, 읽기 전용 —
+#   「Think like an attacker and a chaos engineer」, go test 안 돌림). gstack-gate-diff 는 「base 가 HEAD」(커밋 전 작업 트리)라 UNAVAILABLE — 시험 파일 변경 줄은 손으로 읽음(아래 ⑤).
+# 결론: CRITICAL 0 · INFORMATIONAL 5. 시험으로 닫은 것 2(#1 · #5), 사람에게 올릴 해석 문제 3(#2 · #3 · #4). 생산 코드는 리뷰 뒤 바꾸지 않음.
+
+## 적대 리뷰가 확인한 것(문제 없음)
+- 레인 A 는 새 갈래에 닿지 않음: 레인 A 주문은 레그를 못 가짐(checkBuyFields — 읽을 때 거절) · 레인 A 포지션은 LadderBase 가 늘 빈 값(CheckRecords 「lane A position carries lane B ladder fields」).
+- 물타기 주문은 Leg > 0 을 못 가짐(averaging 이 Leg 를 안 씀 · checkBuyFields 가 레인 B 매수에 「leg 와 averaging_tranche 중 정확히 하나」).
+- `atr.Sign() <= 0` = 「정확히 0」: atr14 의 TR 은 (고가−저가, |고가−전일 종가|, |저가−전일 종가|) 의 최댓값이라 음수가 없음 → 평균도 음수 없음. entryATR 과 같은 판정.
+- 단위: placeBuy 가 체결 수량을 수량 단위로 내림 → ladder_base(fmtQty)는 늘 단위의 배수 → CheckRecords 「not a multiple of the quantity unit」 를 지남. 단계 · 시작값 일관성 규칙도 그대로(레그는 시작값이 있을 때만 더함).
+- 같은 분봉 순서: fillDay 는 분봉마다 ① 손절 → ② 매도 · 사다리 → ③ 매수. 같은 분봉에 1단계와 레그 체결이 겹치면 1단계 몫은 레그 전 분모 ÷ 7, 그 뒤 분모 = 레그 포함 — 「체결 시 더함」 과 맞음.
+- 리포트: B 의 averaging_blocked/atr_unavailable 는 「물타기 안 한 사유」 의 「ATR 결측(atr_unavailable)」 줄에 셈(report.go 1672 줄 근처), 신규 진입 「ATR 결측 — 손절선 미정」 줄에는 안 셈 — 의도대로.
+
+## 지적 5와 처분
+1. [INFO 6/10] TestV3AveragingTrigger: 옛 ATR 0 행이 맡던 「하한으로 채워진 뒤 발동가 가드」 경로가 V5 뒤 비었음(남은 가드 행 ATR 2/7 은 하한 0.266667 보다 큼).
+   → 시험 행 추가 「tiny price guard ATR 1/7 below the floor」(ATR 1/7 < 하한 → 하한 0.266667 → 발동가 10 = 직전 매수가 → 가드, B 에 trigger_not_below_last_buy). 변이 G01(가드 삭제)로 확인.
+2. [INFO 5/10] 레그 체결 전에 지난 단계의 그 레그 몫(레그 수량 × 지난 단계 수 ÷ 7)은 소급해 팔지 않음 → 사다리 7단계로 다 못 파는 잔량 = 레그 수량 × k ÷ 7(k = 레그 체결 때 마친 단계 수),
+   그 잔량의 출구는 손절 · 논리 손절뿐(사람이 고치려던 「출구를 손절 하나만 갖는다」 의 작은 판).
+   → 고치지 않음(브리프 「지나간 단계의 몫을 소급해 더하지 않는다」 · 사람 원문 「단계 인덱스는 레그 체결로 흔들리지 않음」). 사람 결정과 다르게 읽힐 수 있는 곳으로 보고.
+3. [INFO 5/10] ATR 0(거래정지 · 데이터 결함)인 날에도 레그 2 · 3 주문은 섬(시험 /ATR_0_keeps_the_leg_check_on_both_accounts 가 고정). 사람의 까닭 「데이터 오류가 주문이 되는 것」 은 레그에도
+   읽힐 수 있고, v10 참조 구현은 그 포지션 판정 전체를 skip(D10 85 Manager 메모).
+   → 고치지 않음(브리프 · D10 85 Manager 읽기 「skip 은 물타기 판정만」, 결측 갈래의 지금 동작과 같게). 사람 결정과 다르게 읽힐 수 있는 곳으로 보고.
+4. [INFO 4/10] 이전 경로 없음: V3 병합 뒤 · V5 전에 저장된 원장에서 사다리 시작 뒤 레그가 이미 체결된 포지션은 옛(작은) 분모를 그대로 갖고 CheckRecords 를 경고 없이 지남.
+   → 고치지 않음(원장 이전은 이 로트 범위 밖, 상태 디렉터리 열람은 브리프 금지 · D10 85 에서도 미확인). 보고.
+5. [INFO 4/10] 주문 생성 때 ladder_base 를 안 건드림을 보이는 시험이 없었음(laneBSignals 레그 시험은 모두 사다리 전 포지션).
+   → 시험 추가 TestV5LegOrderLeavesBaseAlone(사다리 시작 포지션 · 레그 2 주문 · 분모 4 · 1단계 · 누적 4/7 그대로, B · B-noavg). 변이 O01(주문 생성 때 더함)로 확인.
+(살림) 변이 L05 는 첫 판에서 단언이 아니라 패닉(닫힌 포지션의 a.Positions[0])으로 잡혔음 → v5Ladder 가 닫힌 포지션을 "closed" 로 쓰게 고쳐 둘째 판에서 단언으로 잡음.
+
+## 브리프가 볼 것으로 지정한 셋
+(가) 이 가드가 거부하거나 바꾸는 정상 입력:
+  ① 사다리 시작 뒤 레그 2 · 3 이 체결된 포지션만 바뀜 — 그 뒤 단계마다 분할 매도 수량이 레그 수량 ÷ 7 씩 늘어남(누적 · 내림). 예(시험): 레그 1 = 10 → 1단계 1주, 레그 2 = 5 뒤 2단계 2주(전 1주),
+     레그 3 = 4 뒤 3단계 3주(전 2주). 7단계까지의 사다리 총 매도 상한 = 시작 보유 + 레그 수량 × (7 − k) ÷ 7(전: 시작 보유). 사다리 전 레그 · 물타기 · 레인 A 는 그대로.
+  ② ATR 정확히 0 인 날의 보유 B 포지션: 전에는 하한(0.0266667 × 종가)으로 발동가를 만들어 종가가 닿으면 물타기 주문이 섰음 → 이제 주문 없음 + B 에 atr_unavailable 한 줄,
+     레그 판정은 이어서 봄(전에는 물타기가 서면 그날 레그를 안 봄 — 그 경우 레그 주문이 새로 생길 수 있음, 시험 「ATR 0 is missing, not floored」 의 레그 2). 0 < ATR 은 그대로.
+     편평한 일봉 15개(거래정지 기간)가 아닌 실제 자료에서 ATR 이 정확히 0 인 경우는 드뭄 — 실제 상태 · 자료로는 안 잼(열람 금지).
+(나) 이미 저장된 계좌 상태(사다리 중간 + 레그 미체결): 저장된 레그 주문이 V5 코드로 체결되면 그 수량이 분모에 더해짐(V5 의 뜻). 사다리 중간에 레그가 이미 체결돼 있던 원장은 옛 분모 그대로 —
+     위 4. 원장 모양(JSON 필드)은 안 바뀜 → CheckRecords 가 옛 원장을 거절하지 않음.
+(다) B · B-noavg 차이가 물타기 규칙의 효과만으로 남는가: 레그 가산은 두 계좌에 똑같이 걸림(TestV5LegFillAddsToLadderBase/B_and_B-noavg_get_the_same_ladder ·
+     TestV5LegOrderLeavesBaseAlone 두 계좌). ATR 0 갈래의 차이는 B 의 사유 한 줄뿐이고 주문은 같음(/ATR_0_keeps_the_leg_check_on_both_accounts). 물타기 체결은 분모를 안 바꿈(L02 · L03 로 확인).
+     단 두 계좌의 현금 · 노출이 물타기로 이미 갈렸으면 레그 체결 수량(상한으로 줄어든 수량)이 달라 분모도 달라질 수 있음 — D10 83 「같은 날 같은 체결가」 의 기존 한계와 같은 뿌리.
+
+## ⑤ 시험 파일 변경(gate) 손으로 읽음 — 기대값을 바꾼 줄은 전부 measurements/v5-expectation-changes.txt 에 근거(D10 85)와 함께. 기대값 완화로 실패를 감춘 줄 없음:
+   옛 기대값을 쓴 줄은 V5 변이 A01(편집 전 동작)에서 다시 실패함(TestV3AppendixC/C14 · TestV3AveragingTrigger 가 A01 의 잡은 시험에 있음).

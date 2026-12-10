@@ -1,0 +1,49 @@
+# a233 V5 Branch Test Map(사람 결정 D10 85 「V3 결정 셋」 — 레그 → ladder_base · ladder_exhausted 고정 · ATR 0 결측) [a233 3.30]
+# 분기 목록은 같은 폴더 v5--<함수>.before/after.ast.json(tools/logic-map/extract_go_ast.go, 편집 전 · 후 각각 워킹트리에서 뽑음)에서 옮김. 분기를 손으로 읽어 근거로 쓰지 않음.
+# before = cc205be36(account.go sha256 800e193d… · laneb.go sha256 23e7ae83…), after = 로트 커밋의 작업 트리(after.ast.json 의 source_sha256).
+# Function Logic Map: 고친 기존 함수 둘(buyFill · laneBSignals)의 before AST 를 편집 전에 만듦(브리프). tools/a233-lane-paper-compare 는 change base 에 없는 새 도구 디렉터리라 gate ⑤ 대상은 아님(W3c-A8 처분과 같음).
+# CodeGraph: not-applicable — 이 워크트리에 .codegraph/ 색인 없음 · codegraph init 은 브리프 금지. 호출 자리는 rg 로 셈(아래).
+# 「잡은 변이」 는 analysis/mutation/v5-mutations.txt 의 번호. 시험 이름은 go test -v 이름(하위 시험은 / 뒤).
+
+## 호출 자리(rg, 2026-12-10 작업 트리)
+- buyFill: 생산 1 자리 — account_day.go:737(placeBuy 안). placeBuy 는 생산 1 자리(account_day.go:596 fillDay ③ 매수 반복 — 주문 하나에 한 번).
+  체결 모형에 부분 체결이 없음: placeBuy 가 수량을 한 번 정하고 buyFill 을 한 번 부름 → 같은 날 같은 종목 레그 주문은 laneBSignals 가 포지션마다 많아야 하나 만듦 → 체결마다 그 수량 한 번.
+  시험 자리: account_test.go:377 · account_v2_test.go:159 · 269 · 295 · v3_appendix_c_test.go:136 · v5_test.go v5Fill(1) + placeBuy 경유 1.
+- laneBSignals: 생산 1 자리 — account_day.go:351(B · B-noavg 계좌마다). 시험 파일 8 곳 18 자리(account_day_test 4 · account_fill_test 2 · account_v2_test 4 · laneb_test 2 · laneb_v1_test 1 · laneb_w3a_test 1 · v3_rules_test 2 · w3b_survivors_test 1 · + v5 는 v1Run 경유).
+
+## Account.buyFill — before 7 분기(726-766) → after 8 분기(726-771)
+번호 맞대기: B1@731 · B2@733 · B3@750 · B4@751 그대로 · 새 B5@755 · B5@753→B6@758 · B6@756→B7@761 · B7@760→B8@765
+B1 if 포지션 없음 → openPosition(레그 1 · 신규 차수) — 기존 시험(TestV2EntryRecordFixedAtOpen 등) · v5 「lane A buy makes no ladder record」 는 있는 포지션 쪽
+B2 if openPosition 오류 — 기존(account_v2_test.go:295 표)
+B3 switch · B4 case o.Leg > 0(레그 기록)
+  B5(새) if p.LadderBase != "" → ladder_base += 체결 수량(fmtQty)
+    참: TestV5LegFillAddsToLadderBase/KR_leg_2_and_3_after_step_1_widen_the_base · /B_and_B-noavg_get_the_same_ladder · /US_fractional_base ·
+        /adds_the_filled_quantity,_not_the_order_budget_or_the_holding · /step_7_cap_holds_after_a_leg · /placeBuy_adds_the_reduced_fill
+        | 더하지 않음 L04 · 주문 수량 L05 · 보유 전량 L06 · 누적분 지움 L07 · 단계 되돌림 L08 · 단계 올림 L09
+    거짓(사다리 전): TestV5LegFillAddsToLadderBase/leg_before_the_ladder_leaves_the_base_empty | 가드 삭제 L01
+B6 case o.AveragingTranche > 0 → 차수만(ladder_base 안 바뀜): TestV5LegFillAddsToLadderBase/averaging_after_the_ladder_start_keeps_the_base | 물타기에 더함 L02 · 모든 매수 L03
+B7 if o.Tranche > 0(레인 A 차수): TestV5LegFillAddsToLadderBase/lane_A_buy_makes_no_ladder_record(사다리 기록 없음 + CheckRecords 통과) | 모든 매수 L03(레인 A 는 LadderBase 가 빈 값이라 안 닿음 — B 의 물타기 행이 잡음)
+B8 if 지정가 주문 → TradeLimit — 기존 그대로
+(주문 생성 때 더하지 않음: laneBSignals 는 레그 주문을 만들 뿐 LadderBase 를 쓰지 않음 → TestV5LegOrderLeavesBaseAlone — 자기 리뷰 adversarial #5 로 더함)
+
+## Account.laneBSignals — before 25 분기(167-269) → after 25 분기(167-271), 분기 수 · 순서 같음(B8 의 조건식만 바뀜, B9 이후 줄 +2)
+B8 if ATR 결측 || ATR ≤ 0(새 조건 atr.Sign() <= 0 — 음수는 atr14 가 만들지 않으므로 「정확히 0」 과 같음)
+  참(0): TestV5ATRZeroSkipsAveraging/C70_ATR_exactly_0_skips_averaging_instead_of_flooring · /C71_ATR_0_is_recorded_as_missing_on_B_only ·
+         /ATR_0_keeps_the_leg_check_on_both_accounts · TestV3AppendixC/C14_ATR_near_0_no_trigger · TestV3AveragingTrigger 행 「ATR 0 is missing, not floored」 ·
+         「ATR 0 at the last buy price is missing」 · 「tiny price ATR 0 is missing B」 | 0 조건 삭제 A01 · <= → < A05 · 레그까지 건너뜀 A02
+  참(결측): TestAveragingATRUnavailable · TestAveragingATRUnavailableKeepsLegs(기존)
+  거짓(0 < ATR < 하한 → 하한): TestV5ATRZeroSkipsAveraging/tiny_positive_ATR_is_still_floored · TestV3AveragingTrigger 「floor boundary averages」(ATR 1) | 하한 이하까지 결측 A04
+  B10 if a.ID == AccountB(사유는 B 만): /C71_… (B-noavg 기록 없음) · TestAveragingATRUnavailable | B-noavg 에도 기록 A03
+B9 else-if 발동가 ≥ 직전 매수가 가드 · B13 B 만 사유: TestV3AveragingTrigger 「tiny price guard ATR 2/7」 · 「guard keeps the leg check B / B-noavg」(V5 에서 입력 ATR 0 → 2/7) ·
+   「tiny price guard ATR 1/7 below the floor」(자기 리뷰 adversarial #1 로 더함 — 하한 아래 ATR 이 하한으로 채워진 뒤 가드)
+B11 · B12 · B14 · B15 물타기 발동 · averaging: TestAveragingATRTrigger · TestV3AppendixC/C12 · C13 · TestV5ATRZeroSkipsAveraging/tiny_positive_ATR_is_still_floored
+B6 if 논리 손절 사유 → 전량 정리(continue): TestV3AppendixC/C20_logic_stop_before_price · TestV5LadderExhaustedDoesNotBlockOtherSells(ladder_exhausted 참 · 거짓 같음) | 논리 손절이 소진이면 건너뜀 S02
+B16 if 레그 조건: TestLaneBLegs · TestAveragingATRUnavailableKeepsLegs · /ATR_0_keeps_the_leg_check_on_both_accounts | A02
+나머지 B1(장부 못 셈 → 오류: TestLaneSignalsEquityUnavailableIsAnError) · B2–B5 · B7(일봉 없음 → signal_unavailable: TestHaltedHoldingDoesNotBlockSells) ·
+  B17–B25(신규 레그 1: regime_unavailable TestUnjudgedRegimeBlocksNewOnly · regime_worsened TestRegimeWorsening · reentry_wait TestReentryWait ·
+  entryATR 사유 TestV2EntryATRMissingNoOrder · TestV2EntrySeriesReasonKept · 하루 2건 TestV3StopTooWideBeforeDailyLimit) — V5 가 안 바꿈, 기존 시험 그대로 통과.
+
+## 고치지 않은 함수(시험으로만 고정 — 브리프 「이 로트가 아닌 것」)
+- entryATR(rules.go): ATR 0 → atr_unavailable 이미 있음(`!ok || atr.Sign() <= 0`) → TestV3EffATR 표 행 「ATR 0 stays missing」 · TestV2EntryATRMissingNoOrder. diff 0.
+- stopAt(account.go): ladder_exhausted 를 안 읽음 → TestV5LadderExhaustedDoesNotBlockOtherSells(손절 7주 @850, 참 · 거짓 같음) | S01. diff 0.
+- takeProfitAt: 사다리 전 분모 = 그 판정의 시작 보유(빈 값이면 p.Qty) 그대로 → /leg_before_the_ladder_leaves_the_base_empty. diff 0.

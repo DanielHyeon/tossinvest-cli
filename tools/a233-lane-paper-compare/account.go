@@ -136,7 +136,7 @@ type Position struct {
 	// StepAccumQty 는 분할 매도 누적분(단계마다 LadderBase ÷ 7 을 더하고 판 만큼 뺀 나머지 — 늘 수량 단위 미만)임, big.Rat 분수 표기, 빈 값 = 0.
 	// 원장에 두는 까닭: 재기동에서 사라지면 7주 미만 포지션이 영영 못 팖(사람 결정 D10 82 G4 「포지션에 저장」).
 	StepAccumQty string `json:"step_accum_qty,omitempty"`
-	// LadderBase 는 사다리 시작 보유 수량(첫 단계에 처음 닿은 판정의 시작 보유)임 — 그 뒤 매도 · 물타기로 보유가 바뀌어도 그대로(D10 83
+	// LadderBase 는 사다리 시작 보유 수량(첫 단계에 처음 닿은 판정의 시작 보유)에 그 뒤 체결된 레그 2 · 3 수량을 더한 값임(D10 85) — 매도 · 물타기로는 그대로(D10 83
 	// 「분모를 ladder_base 로 고정」 — 현재 보유로 나누면 팔수록 1/7 이 작아져 7단계를 다 써도 다 못 팖). 빈 값 = 아직 사다리 전.
 	LadderBase string `json:"ladder_base,omitempty"`
 	// LadderExhausted 는 「사다리 소진」 사유를 이미 남겼음 표시임 — 7단계 뒤 가격이 분봉마다 8단계 위에 있어도 사유를 한 번만 남기려고 둠
@@ -218,7 +218,7 @@ const (
 	EventGapNotApplied       = "gap_not_applied"      // 「판정 불가 — 갭 조건 미적용」
 	EventBuyReduced          = "buy_reduced"          // 체결 시점 현금·상한 재확인으로 수량을 줄임
 	EventAveragingExhausted  = "averaging_exhausted"  // 3차를 마친 종목에 넷째 물타기 조건
-	EventAveragingBlocked    = "averaging_blocked"    // 논리 손절 사유(또는 판정 불가) · ATR14 결측(atr_unavailable, D10 77) · 발동가 ≥ 직전 매수가(trigger_not_below_last_buy, D10 82)로 물타기 금지
+	EventAveragingBlocked    = "averaging_blocked"    // 논리 손절 사유(또는 판정 불가) · ATR14 결측 · 0(atr_unavailable, D10 77 · 85) · 발동가 ≥ 직전 매수가(trigger_not_below_last_buy, D10 82)로 물타기 금지
 	EventNotHeld             = "not_held"             // 규칙을 통과했지만 사지 않음(하루 2건·국면 악화·실적 구간 등)
 	EventSignalUnavailable   = "signal_unavailable"   // 그날 신호 계산 불가(일봉 없음 등)
 	EventDividend            = "dividend"             // 배당 현금 적립
@@ -750,6 +750,11 @@ func (a *Account) buyFill(o Order, date, price, label string, qty, fee *big.Rat)
 	switch {
 	case o.Leg > 0:
 		p.Legs, p.LastLegPrice, p.LastLegDate = o.Leg, price, date
+		// 사다리가 이미 시작된 포지션이면 레그 체결 수량을 사다리 시작값에 더함(사람 결정 D10 85 V3 결정 1 — 레그는 계획된 진입이라 사다리 대상,
+		// 주문 생성 때가 아니라 체결 때만 더함). 단계 번호 · 누적분은 그대로(지난 단계 몫을 소급하지 않음). 사다리 전이면 첫 단계가 그 판정의 보유를 씀.
+		if p.LadderBase != "" {
+			p.LadderBase = fmtQty(m, add(mustRat(p.LadderBase), qty))
+		}
 	case o.AveragingTranche > 0:
 		p.Tranches = o.AveragingTranche
 	}

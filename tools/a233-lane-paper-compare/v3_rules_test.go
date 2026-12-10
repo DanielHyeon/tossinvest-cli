@@ -525,12 +525,14 @@ func v3GuardHolding(t *testing.T, id, lastBuy, price, legPrice string, ones int)
 }
 
 // TestV3AveragingTrigger 는 물타기 발동가를 고정함: 발동가 = 직전 매수 체결가 − 1.5 × max(ATR14, 0.0266667 × D 종가), half-even(D10 83 ATR 하한).
-// 종가 1,050 이면 하한 28.0000… → 1.5 배 42.0000… 이라 ATR 1 · ATR 0 이어도 간격 42. 발동가가 직전 매수 체결가보다 낮지 않으면(하한 뒤에는
+// 종가 1,050 이면 하한 28.0000… → 1.5 배 42.0000… 이라 ATR 1 이어도 간격 42. 발동가가 직전 매수 체결가보다 낮지 않으면(하한 뒤에는
 // 1.5 × 0.0266667 × 종가 < 0.5 원인 종가 12 원 이하에서만) 물타기 조건을 보지 않고 계좌 B 에만 averaging_blocked trigger_not_below_last_buy(D10 82 (아)).
+// ATR 정확히 0 은 하한으로 채우지 않고 결측 갈래(B 에만 atr_unavailable, 레그 판정은 이어서 봄 — D10 85 V3 결정 3, V5 에서 기대값 바뀜).
 func TestV3AveragingTrigger(t *testing.T) {
 	leg2 := Order{Kind: OrderLimit, Side: SideBuy, Leg: 2, Limit: "1029"}
 	avg1 := Order{Kind: OrderLimit, Side: SideBuy, Qty: "9", Limit: "1039", AveragingTranche: 1}
 	blocked := []Event{{Kind: EventAveragingBlocked, Reason: ReasonAvgTriggerNotBelow}}
+	missing := []Event{{Kind: EventAveragingBlocked, Reason: ReasonATRUnavailable}}
 	for _, c := range []struct {
 		name, id, lastBuy, price, leg string
 		ones                          int
@@ -541,15 +543,18 @@ func TestV3AveragingTrigger(t *testing.T) {
 		{"floor widens the gap", AccountB, "1051", "1050", "", 14, []Order{leg2}, nil},
 		// 1,092 − 42.0000… = 1,049.9999… → 1,050 → 종가 1,050 ≤ 1,050 → 물타기 1차(경계 포함).
 		{"floor boundary averages", AccountB, "1092", "1050", "", 14, []Order{avg1}, nil},
-		{"floor applies to ATR 0", AccountB, "1092", "1050", "", 0, []Order{avg1}, nil},
-		{"ATR 0 is not blocked any more", AccountB, "1050", "1050", "", 0, []Order{leg2}, nil},
+		{"ATR 0 is missing, not floored", AccountB, "1092", "1050", "", 0, []Order{leg2}, missing},
+		{"ATR 0 at the last buy price is missing", AccountB, "1050", "1050", "", 0, []Order{leg2}, missing},
 		// 종가 10 원: 1.5 × 0.266667 = 0.4 → 10 − 0.4 = 9.6 → 10 = 직전 매수가 → 가드(레그는 종가 < 레그가라 없음).
-		{"tiny price guard B", AccountB, "10", "10", "", 0, nil, blocked},
+		{"tiny price ATR 0 is missing B", AccountB, "10", "10", "", 0, nil, missing},
 		{"tiny price guard B-noavg", AccountBNoAvg, "10", "10", "", 0, nil, nil},
 		{"tiny price guard ATR 2/7", AccountB, "10", "10", "", 4, nil, blocked},
+		// ATR 1/7 < 하한 0.266667 — 하한으로 채워진 뒤 가드에 닿음(V5 자기 리뷰 adversarial #1: 옛 ATR 0 행이 맡던 「하한 뒤 가드」 를 0 < ATR 로 옮김).
+		{"tiny price guard ATR 1/7 below the floor", AccountB, "10", "10", "", 2, nil, blocked},
 		// 가드가 선 뒤에도 레그 판정은 이어서 봄(결측 갈래와 같게, 두 계좌 같게): 레그가 10 ≤ 종가 10 → 레그 2 지정가 floor(10 × 0.98) = 9.
-		{"guard keeps the leg check B", AccountB, "10", "10", "10", 0, []Order{{Kind: OrderLimit, Side: SideBuy, Leg: 2, Limit: "9"}}, blocked},
-		{"guard keeps the leg check B-noavg", AccountBNoAvg, "10", "10", "10", 0, []Order{{Kind: OrderLimit, Side: SideBuy, Leg: 2, Limit: "9"}}, nil},
+		// ATR 2/7(ones 4) — ATR 0 은 이제 가드 앞의 결측 갈래라 가드에 닿지 않음(V5).
+		{"guard keeps the leg check B", AccountB, "10", "10", "10", 4, []Order{{Kind: OrderLimit, Side: SideBuy, Leg: 2, Limit: "9"}}, blocked},
+		{"guard keeps the leg check B-noavg", AccountBNoAvg, "10", "10", "10", 4, []Order{{Kind: OrderLimit, Side: SideBuy, Leg: 2, Limit: "9"}}, nil},
 	} {
 		got := v3GuardHolding(t, c.id, c.lastBuy, c.price, c.leg, c.ones)
 		var orders []Order
