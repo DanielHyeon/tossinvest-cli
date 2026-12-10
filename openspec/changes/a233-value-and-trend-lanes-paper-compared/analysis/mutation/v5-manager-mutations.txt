@@ -1,0 +1,10 @@
+SOURCE sha256 01ae86c8f6745f6b849f9b0447b953719ba585eb02799906b6f0f69ab144d20a
+CONTROL (무변이) SURVIVED []
+m1 CAUGHT | 레그 2 만 더하고 레그 3 은 뺌 | account.go | 잡은 시험: TestV5LegFillAddsToLadderBase, TestV5LegFillAddsToLadderBase/B_and_B-noavg_get_the_same_ladder, TestV5LegFillAddsToLadderBase/KR_leg_2_and_3_after_step_1_widen_the_base
+m2 CAUGHT | 더하지 않고 뺌 | account.go | 잡은 시험: TestV5LegFillAddsToLadderBase, TestV5LegFillAddsToLadderBase/B_and_B-noavg_get_the_same_ladder, TestV5LegFillAddsToLadderBase/KR_leg_2_and_3_after_step_1_widen_the_base, TestV5LegFillAddsToLadderBase/US_fractional_base, TestV5LegFillAddsToLadderBase/adds_the_filled_quantity,_not_the_order_budget_or_the_holding, TestV5LegFillAddsToLadderBase/placeBuy_adds_the_reduced_fill, TestV5LegFillAddsToLadderBase/step_7_cap_holds_after_a_leg
+m3 CAUGHT | 체결 수량이 아니라 체결 전 보유를 더함 | account.go | 잡은 시험: TestV5LegFillAddsToLadderBase, TestV5LegFillAddsToLadderBase/B_and_B-noavg_get_the_same_ladder, TestV5LegFillAddsToLadderBase/KR_leg_2_and_3_after_step_1_widen_the_base, TestV5LegFillAddsToLadderBase/US_fractional_base, TestV5LegFillAddsToLadderBase/adds_the_filled_quantity,_not_the_order_budget_or_the_holding, TestV5LegFillAddsToLadderBase/placeBuy_adds_the_reduced_fill, TestV5LegFillAddsToLadderBase/step_7_cap_holds_after_a_leg
+m4 CAUGHT | 7단계를 마친 포지션에는 더하지 않음(사람 결정에 그런 예외 없음) | account.go | 잡은 시험: TestV5LegFillAddsToLadderBase, TestV5LegFillAddsToLadderBase/step_7_cap_holds_after_a_leg
+m6 CAUGHT | ATR 0 결측 갈래를 계좌 B 에만(B-noavg 는 옛 하한 길) | laneb.go | 잡은 시험: TestV5ATRZeroSkipsAveraging, TestV5ATRZeroSkipsAveraging/ATR_0_keeps_the_leg_check_on_both_accounts
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 01ae86c8f6745f6b849f9b0447b953719ba585eb02799906b6f0f69ab144d20a unchanged
+합계 CAUGHT 5
