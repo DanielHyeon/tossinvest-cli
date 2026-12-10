@@ -24,6 +24,8 @@ PICK = "\tcase len(terms) == 1:\n\t\tk.n = terms[0]\n\tcase len(terms) == 0 && l
 SUBC = "\t\tif s, seen := subs[k.n]; k.year != keys[0].year || seen && s != k.sub {\n"
 KSQ = "\ts := dartAuditSquash(period)\n\tvar terms, years []int\n"
 LB = "\tcase blank == current && groups > 1: "
+# 기수 차 가드(D10 102, 로트 a59075c61) — 구현자 G01~G06(삭제 · >2 · >=1 · 맨 위 둘만 · 정렬 삭제 · 연도 제외)과 다른 축
+GFOR = "\tfor i := 1; i < len(ns); i++ {\n\t\tif ns[i]-ns[i-1] > 1 {\n\t\t\treturn nil, 0, false\n"
 M = [
     ("g1", A, [(LBL, "\t\t\tlabels = append(labels, r.Period)\n")], "같은 글 판단을 공백을 지우지 않은 원문으로(띄어쓰기만 다른 같은 라벨이 기수 읽기로 감)"),
     ("g2", A, [(SAME, SAME.replace("if !slices", "if len(labels) == 2 || !slices"))], "당기 행이 둘이면 라벨이 달라도 한 묶음"),
@@ -34,6 +36,9 @@ M = [
     ("g12", A, [(SUBC, SUBC.replace("s != k.sub", "s == k.sub"))], "같은 기 번호 · 같은 표지를 못 읽음으로(뒤집음)"),
     ("g21", A, [(KSQ, "\ts := period\n\tvar terms, years []int\n")], "기수 읽기에서 공백 지우기 · NFKC 를 뺌(「제 57 기」 · 전각 숫자)"),
     ("g33", A, [(LB, "\tcase blank > 0 && groups > 1: ")], "최신 묶음에 빈 칸이 하나라도 있으면 최신 공란(실제 9곳 구성 (적정, 빈 칸) → 확인 불가)"),
+    ("h1", A, [(GFOR, GFOR.replace("i < len(ns)", "i < 2 && i < len(ns)"))], "가장 작은 두 기수 사이만 봄(위쪽이 건너뛴 57·55·54 가 샘)"),
+    ("h2", A, [(GFOR, GFOR.replace("return nil, 0, false", "return latest, len(subs), true"))], "건너뛰면 못 읽음이 아니라 당기 행 전부로 판정(A7 행동으로 되돌림 — 확인 불가가 아니라 비적정 · 통과가 나옴)"),
+    ("h4", A, [(GFOR, GFOR.replace("if ns[i]-ns[i-1] > 1 {", "if keys[0].year && ns[i]-ns[i-1] > 1 {"))], "기 번호 꼴에는 가드를 안 걸고 연도 꼴에만"),
 ]
 ns["M"] = M
 if DRY:
