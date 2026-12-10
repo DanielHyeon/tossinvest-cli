@@ -5,9 +5,9 @@
 
 ## 1. 계약 · 사전 등록
 
-- [ ] 1.1 Manager: proposal · design(사전 등록 D1~D5) · tasks. 표본 · 라벨 파일의 sha256 을 design D1 에 적음. 생산 Go 변경 0 이라 Function Logic Map 은 `not-applicable`(review 에 표지).
-- [ ] 1.2 Story `STORY-TOS-a240` 등록(FEAT-TOS-001 · `_registry.yaml`), tracker 재생성 + `--check`, strict validate.
-- [ ] 1.3 사람 확인: design 의 「Manager 가 채움」(프롬프트 · 생성 설정 · 실행 계획 · 판정 등급 읽기) · 원문 포함 결과 문서를 저장소 밖에만 두는 것. 확인 뒤 사전 등록 커밋 sha 를 여기 적는다 — **이 줄이 체크되기 전에는 표본에 모델을 돌리지 않는다.**
+- [x] 1.1 Manager: proposal · design(사전 등록 D1~D5) · tasks. 표본 · 라벨 파일의 sha256 을 design D1 에 적음. 생산 Go 변경 0 이라 Function Logic Map 은 `not-applicable`(review 에 표지).
+- [x] 1.2 Story `STORY-TOS-a240` 등록(FEAT-TOS-001 · `_registry.yaml`), tracker 재생성 + `--check`, strict validate.
+- [x] 1.3 사람 확인: design 의 「Manager 가 채움」(프롬프트 · 생성 설정 · 실행 계획 · 판정 등급 읽기) · 원문 포함 결과 문서를 저장소 밖에만 두는 것. 확인 뒤 사전 등록 커밋 sha 를 여기 적는다 — **이 줄이 체크되기 전에는 표본에 모델을 돌리지 않는다.** → 사람 확인 2026-12-10 「권장대로」(design D6), 사전 등록 커밋 `3e63c643f`.
 
 ## 2. 하네스(구현 에이전트 — 실제 표본 · 모델 접근 0)
 
