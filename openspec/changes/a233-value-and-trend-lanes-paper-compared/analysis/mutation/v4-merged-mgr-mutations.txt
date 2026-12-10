@@ -1,0 +1,12 @@
+SOURCE sha256 8eecf8bf274c0cbd8ec791c76cc995f98e78a962e70e697532afd9ac4bfd9b84
+CONTROL (무변이) SURVIVED []
+v1 CAUGHT | 큰 종목 순서를 전일 종가 평가액이 아니라 매입액(평단 × 수량)으로 | lanea.go | 잡은 시험: TestRegimeWorsening, TestV4ReduceLargestFirstAllAccounts
+v2 CAUGHT | 악화 회차에도 10%p 초과 알림을 같이 냄(사람: 악화일은 정정 매도가 맡음) | regime_cap.go | 잡은 시험: TestV4CapExcessAlert
+v4 CAUGHT | 더 판 몫을 체결 수량이 아니라 주문 수량으로 셈 | regime_cap.go | 잡은 시험: TestV4RoundUpExtraOnFill
+v5 CAUGHT | 올림 전 필요 수량에서 이미 잡힌 사유 매도분을 뺌(더 판 몫이 부풀음) | lanea.go | 잡은 시험: TestV4CarriedSellCountsFirst
+v7 CAUGHT | 10%p 초과 알림을 B-noavg 계좌만 안 냄 | regime_cap.go | 잡은 시험: TestV4CapExcessAlert
+v8 SURVIVED | 판정 불가 연속 세기가 시장 사이로 샘(KR 끝의 줄이 US 로 이어짐) | report_v4.go | 잡은 시험: -
+v9 CAUGHT | 10%p 초과 알림 줄이 계좌 · 시장마다 첫 날짜만 적음 | report_v4.go | 잡은 시험: TestV4CapExcessReportLine
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 8eecf8bf274c0cbd8ec791c76cc995f98e78a962e70e697532afd9ac4bfd9b84 unchanged
+합계 CAUGHT 6 · SURVIVED 1

@@ -1,0 +1,43 @@
+a233 V4 병합 트리 검증(Manager, 2026-12-10) — 로컬 병합 a2a5fe5e4(로트 b07c654d4 --no-ff, push 전)
+도구 폴더 트리 해시: 병합 42b996fe35bf983103f50ae999e601c2c7762b8d = 로트 42b996fe35bf983103f50ae999e601c2c7762b8d
+사본(git archive HEAD) · 메모리 상한 6G:
+test_rc=0
+vet_rc=0
+gofmt:[]
+top-level pass 653 fail 0 []
+
+tools/ numstat(909d3b316..a2a5fe5e4):
+15	2	tools/a233-lane-paper-compare/account.go
+2	4	tools/a233-lane-paper-compare/account_day.go
+11	8	tools/a233-lane-paper-compare/account_day_test.go
+6	1	tools/a233-lane-paper-compare/account_fill_test.go
+15	15	tools/a233-lane-paper-compare/lanea.go
+3	0	tools/a233-lane-paper-compare/laneb.go
+64	0	tools/a233-lane-paper-compare/regime_cap.go
+3	0	tools/a233-lane-paper-compare/report.go
+99	0	tools/a233-lane-paper-compare/report_v4.go
+479	0	tools/a233-lane-paper-compare/v4_test.go
+
+도구 폴더 · change 디렉터리 밖 변경: 0
+
+기존 시험 파일에서 바뀐 기대값 줄(주석 제외):
+-		{"loss first", "1000000", "1000", "1000", true, []Order{{Symbol: "X", Qty: "556", Reason: "regime_reduce"}}},
+-		{"spills to next", "1080000", "300", "1500", true, []Order{{Symbol: "X", Qty: "300", Reason: "regime_reduce"}, {Symbol: "Y", Qty: "137", Reason: "regime_reduce"}}},
++		{"largest first", "1000000", "1000", "1000", true, []Order{{Symbol: "Y", Qty: "455", Reason: "regime_reduce"}}},
++		{"largest covers it", "1080000", "300", "1500", true, []Order{{Symbol: "Y", Qty: "382", Reason: "regime_reduce"}}},
+-		blocked := len(log.Events) == 1 && log.Events[0].Kind == EventNotHeld && log.Events[0].Reason == "regime_worsened"
++		ne := eventsOf([]DayLog{log}, EventNotHeld) // V4: 악화일 B 에 regime_reduce 한 줄이 더 남음(빈 계좌라 정정 0)
++		blocked := len(ne) == 1 && ne[0].Reason == "regime_worsened"
+-		blocked := len(log.Events) == 1 && log.Events[0].Kind == EventNotHeld && log.Events[0].Reason == "regime_worsened"
++		ne := eventsOf([]DayLog{log}, EventNotHeld) // V4: 악화일 B 에 regime_reduce 한 줄이 더 남음(빈 계좌라 정정 0)
++		blocked := len(ne) == 1 && ne[0].Reason == "regime_worsened"
+-		e := eventsOf([]DayLog{log}, EventRegimeReduce)
++		var e []Event // V4: 악화일 regime_reduce 는 계좌마다 한 줄(빈 B · B-noavg 도) — P 를 가진 A 의 줄만 봄
++		for _, x := range eventsOf([]DayLog{log}, EventRegimeReduce) {
++			if x.Account == AccountA {
++				e = append(e, x)
++			}
++		}
+
+판정 불가 연속 시험이 두 시장을 함께 쓰는 자리(v8 생존의 까닭 — 0 이면 시장 분리가 고정 안 됨):
+(위가 비면 0)
