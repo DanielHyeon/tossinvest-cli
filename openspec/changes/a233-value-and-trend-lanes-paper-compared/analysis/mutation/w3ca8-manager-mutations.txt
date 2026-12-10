@@ -1,0 +1,17 @@
+W3c-A8 Manager 독립 변이 — 로트 끝 03771f882(9 = CAUGHT 9 · 생존 0)
+하네스: analysis/harness/w3ca8_mgr_mutation/manager_mutate.py <로트 워크트리> · 2026-12-10 KST · 구현자 목록(X01~X31)과 다른 축
+
+SOURCE sha256 1f3af3caa5f5aa9fa7e143e90ac4530b3cf62f1a5fa9f4da9839e471bd723111
+CONTROL (무변이) SURVIVED []
+g1 CAUGHT | 같은 글 판단을 공백을 지우지 않은 원문으로(띄어쓰기만 다른 같은 라벨이 기수 읽기로 감) | opendart_audit.go | 잡은 시험: TestW3ca8SameTextOneGroup
+g2 CAUGHT | 당기 행이 둘이면 라벨이 달라도 한 묶음 | opendart_audit.go | 잡은 시험: TestW3ca8DirectionLatch, TestW3ca8SubWithDifferentTerms, TestW3ca8Unreadable
+g4 CAUGHT | 묶음 수를 기수 수가 아니라 당기 행 수로 셈(같은 기수의 다른 표기 둘이 전부 빈 칸 → 최신 공란 코드) | opendart_audit.go | 잡은 시험: TestW3ca8LatestBlankHole
+g4b CAUGHT | 같은 글 한 묶음의 묶음 수를 행 수로(묶음 하나 전부 빈 칸 → 최신 공란 코드) | opendart_audit.go | 잡은 시험: TestW3ca7BlankRowTable, TestW3ca7BlankSafetyLatches, TestW3ca7BlankWithNewMark, TestW3ca8LatestBlankHole, TestW3ca8SameTextOneGroup
+g8 CAUGHT | 뒤 어딘가에 「기」 가 있으면 기 번호(연도 숫자가 기 번호로 섞임) | opendart_audit.go | 잡은 시험: TestW3ca8PeriodKey, TestW3ca8SubWithDifferentTerms, TestW3ca8Unreadable
+g9 CAUGHT | 연도가 있으면 기 번호보다 연도를 먼저 씀 | opendart_audit.go | 잡은 시험: TestW3ca8PeriodKey
+g12 CAUGHT | 같은 기 번호 · 같은 표지를 못 읽음으로(뒤집음) | opendart_audit.go | 잡은 시험: TestW3ca8DirectionLatch, TestW3ca8IntegerOrder, TestW3ca8LatestBlankHole, TestW3ca8PremeasureShapes, TestW3ca8SameTermNotations, TestW3ca8Unreadable
+g21 CAUGHT | 기수 읽기에서 공백 지우기 · NFKC 를 뺌(「제 57 기」 · 전각 숫자) | opendart_audit.go | 잡은 시험: TestW3ca8PeriodKey
+g33 CAUGHT | 최신 묶음에 빈 칸이 하나라도 있으면 최신 공란(실제 9곳 구성 (적정, 빈 칸) → 확인 불가) | opendart_audit.go | 잡은 시험: TestW3ca8LatestBlankHole, TestW3ca8PremeasureShapes
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 1f3af3caa5f5aa9fa7e143e90ac4530b3cf62f1a5fa9f4da9839e471bd723111 unchanged
+합계 CAUGHT 9
