@@ -1,0 +1,41 @@
+a240 하네스 건당 시한 · 신호 — 변이(2026-12-10, 구현자 Opus)
+
+방법: 사본(세션 scratchpad 의 mut-<pid>/ — design.md + analysis/harness 복사)에서 한 가지씩 바꿔 시험 전체를 돌림.
+대상 줄이 원본에 정확히 1곳인지 단언한 뒤 바꿈. 무변이 사본(M0)이 GREEN 이어야 변이 결과를 믿음.
+감쌈: systemd-run --user --scope -p MemoryMax=4G -p MemorySwapMax=0 timeout 1200.
+판정: 변이 코드에서 실패(CAUGHT) · 원본에서 통과(M0 GREEN · harness-deadline-red-green.txt 의 GREEN).
+
+원본 run_trial.py sha256 전: e6f6abdf83c39cf5e39b10b5b98b55b974c2c02b90bea5b23654bf5160ae9ee4
+===== M0-control — 무변이 사본 → rc 0 GREEN
+  Ran 60 tests in 25.215s
+  OK
+===== M1-run-no-stop — run: 멈춤을 빼고 계속 감 → rc 1 CAUGHT
+  Ran 60 tests in 25.248s
+  FAILED (failures=3)
+  실패 시험: test_background_process_stops_itself_at_5s_deadline
+  실패 시험: test_timeout_answer_arrived_but_wall_clock_over_marks_timeout_and_stops
+  실패 시험: test_timeout_socket_deadline_marks_timeout_and_stops
+===== M1s-smoke-no-stop — smoke: 멈춤을 빼고 계속 감 → rc 1 CAUGHT
+  Ran 60 tests in 25.206s
+  FAILED (failures=1)
+  실패 시험: test_timeout_smoke_stops_at_first_overrun
+===== M2-no-wall-clock — 벽시계 검사를 뺌(소켓 시한만) → rc 1 CAUGHT
+  Ran 60 tests in 25.210s
+  FAILED (failures=1)
+  실패 시험: test_timeout_answer_arrived_but_wall_clock_over_marks_timeout_and_stops
+===== M3-no-sigint-reset — SIGINT 처리기 되돌리기를 뺌 → rc 1 CAUGHT
+  Ran 60 tests in 35.201s
+  FAILED (errors=1)
+  실패 시험: test_background_process_sigint_writes_unmeasured
+===== M4-no-sigterm-handler — SIGTERM 처리기를 뺌 → rc 1 CAUGHT
+  Ran 60 tests in 25.209s
+  FAILED (failures=1)
+  실패 시험: test_background_process_sigterm_writes_unmeasured
+===== M5-no-timeout-flag — run: 시한 넘긴 건을 초과로 안 적음 → rc 1 CAUGHT
+  Ran 60 tests in 25.294s
+  FAILED (failures=2)
+  실패 시험: test_timeout_answer_arrived_but_wall_clock_over_marks_timeout_and_stops
+  실패 시험: test_timeout_socket_deadline_marks_timeout_and_stops
+원본 run_trial.py sha256 후: e6f6abdf83c39cf5e39b10b5b98b55b974c2c02b90bea5b23654bf5160ae9ee4 — 같음
+
+생존 0 / 변이 6(브리프 지정 다섯 + 멈춤 빼기를 run · smoke 로 나눔).

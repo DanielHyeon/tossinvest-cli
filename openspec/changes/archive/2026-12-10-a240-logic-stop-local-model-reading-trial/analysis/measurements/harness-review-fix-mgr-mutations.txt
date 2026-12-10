@@ -1,0 +1,7 @@
+g0 GREEN | 무변이 대조군 | OK
+g1 CAUGHT | raw: 출력 경로가 아니라 입력 경로를 검사 | rc 1 | FAILED (failures=1) | 잡은 시험: test_raw_output_inside_git_worktree_rejected_no_file
+g2 CAUGHT | 요청 전체 시한을 세 배로 | rc 1 | FAILED (failures=3) | 잡은 시험: test_request_sets_alarm_handler_itself_even_if_ignored_beforehand, test_timeout_endless_trickle_cut_at_deadline_and_stops, test_unload_endless_trickle_cut_by_deadline_and_results_written
+g3 CAUGHT | run: 신호 무시를 모델 내림 뒤에야 시작(저장 구간만 보호) | rc 1 | FAILED (failures=2) | 잡은 시험: test_background_process_sigint_during_unload_still_writes_results, test_background_process_sigterm_during_unload_still_writes_results
+g4 CAUGHT | 구간 끝에 앞 처리기가 아니라 기본 동작으로 되돌림 | rc 1 | FAILED (failures=3) | 잡은 시험: test_signal_during_result_write_is_ignored_both_files_whole, test_smoke_signal_during_unload_is_ignored_rc_unchanged
+g5 CAUGHT | 정리 구간에서 SIGTERM 은 안 막음 | rc 1 | FAILED (failures=3) | 잡은 시험: test_background_process_sigterm_during_unload_still_writes_results, test_signal_during_result_write_is_ignored_both_files_whole, test_smoke_signal_during_unload_is_ignored_rc_unchanged
+원본 sha256 불변: True · 생존 []

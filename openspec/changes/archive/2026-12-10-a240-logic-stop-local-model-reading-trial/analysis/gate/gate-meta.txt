@@ -1,0 +1,5 @@
+a240 완료 게이트(2026-12-10, 워크트리 /home/daniel/tossos-work/a240, HEAD 4772624c4 — origin/main 34da186ca 기준 0 뒤)
+r1 18:39:43 GATE_RC=2 — 6단계 make sdd-check 에서 실패: 이 워크트리에 .sdd/.venv 가 없음(워크트리-로컬 — sdd-doctor 의 typedb-driver 줄). 1~5단계 OK. 코드 · 시험 실패 아님.
+  → make sdd-infra(uv venv 3.13 + typedb-driver==3.11.5 · parse==1.18.0 — 저장소가 정한 절차, 출력은 파일로 안 남김) 뒤 재실행.
+r2 18:40:21 → 19:27:23 GATE_RC=0 — 11단계 전부 OK(GATE PASS). loadavg 2.78 → 8.27(같은 기계에서 a233 V4 구현자의 시험 · 변이가 같이 돎).
+앞서: tracker 재생성 · --check rc 0, make sdd-sync rc 0(sdd-sync.log — .codegraph 가 없어 그 명령이 init 을 부름).
