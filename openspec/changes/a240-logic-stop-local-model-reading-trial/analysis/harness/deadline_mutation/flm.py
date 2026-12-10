@@ -1,12 +1,13 @@
-"""고친 함수의 갈래(if · for · try/except/finally · return · raise)를 AST 로 열거함. 인자: 파일 경로 · 라벨."""
+"""고친 함수의 갈래(if · for · try/except/finally · return · raise)를 AST 로 열거함. 인자: 파일 경로 · 라벨 [· 함수 이름…]."""
 import ast, sys
 
 FUNCS = ("ask", "cmd_run", "cmd_smoke", "main", "_on_sigterm")
 path, label = sys.argv[1], sys.argv[2]
+FUNCS = tuple(sys.argv[3:]) or FUNCS  # 함수 이름을 주면 그것만(클래스 안 메서드 포함)
 src = open(path, encoding="utf-8").read()
 tree = ast.parse(src)
 print(f"--- {label}")
-for fn in tree.body:
+for fn in ast.walk(tree):
     if not isinstance(fn, ast.FunctionDef) or fn.name not in FUNCS:
         continue
     print(f"[{fn.name}] {fn.lineno}~{fn.end_lineno}")
@@ -25,5 +26,5 @@ for fn in tree.body:
             print(f"  +{rel(n):>3} raise {ast.unparse(n.exc) if n.exc else ''}"[:140])
         elif isinstance(n, ast.Global):
             print(f"  +{rel(n):>3} global {', '.join(n.names)}")
-        elif isinstance(n, ast.Expr) and isinstance(n.value, ast.Call) and ast.unparse(n.value.func) == "signal.signal":
+        elif isinstance(n, ast.Expr) and isinstance(n.value, ast.Call) and ast.unparse(n.value.func).startswith("signal."):
             print(f"  +{rel(n):>3} {ast.unparse(n.value)}")

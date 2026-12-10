@@ -62,6 +62,7 @@ class FakeOllama:
                         "details": {"quantization_level": "Q4_K_M", "parameter_size": "1B",
                                     "family": "fake", "format": "gguf"}}]
         self.answers: dict[str, dict] = {}
+        self.unload: dict = {}  # 모델 내림(/api/generate) 응답 꼴 — {"delay": 초} 또는 {"drip": 간격}
 
     def record(self, method, path, body):
         with self.lock:
@@ -92,6 +93,20 @@ class _Handler(BaseHTTPRequestHandler):
         except OSError:
             pass  # 시간 초과로 하네스가 먼저 끊은 경우
 
+    def _drip(self, gap):
+        """헤더 뒤 gap 초마다 한 바이트씩 끝없이 흘림 — 간격이 소켓 시한(읽기 한 번) 아래라 소켓 시한으로는 안 끊기는 꼴."""
+        try:
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(10 ** 6))
+            self.end_headers()
+            end = time.monotonic() + 15  # 시험 실행이 멎지 않게 둔 상한 — 수리 전 코드는 이 끝에서야 풀림
+            while time.monotonic() < end:
+                self.wfile.write(b" ")
+                time.sleep(gap)
+        except OSError:
+            pass  # 하네스가 시한에서 끊은 경우
+
     def do_GET(self):
         fake = self.server.fake
         fake.record("GET", self.path, None)
@@ -109,6 +124,10 @@ class _Handler(BaseHTTPRequestHandler):
         body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
         fake.record("POST", self.path, body)
         if self.path == "/api/generate":
+            if "drip" in fake.unload:
+                self._drip(fake.unload["drip"])
+                return
+            time.sleep(fake.unload.get("delay", 0))
             self._send(200, {"done": True})
             return
         if self.path != "/api/chat":
@@ -122,25 +141,12 @@ class _Handler(BaseHTTPRequestHandler):
         msg = {"role": "assistant", "content": spec.get("content", "")}
         if "thinking" in spec:
             msg["thinking"] = spec["thinking"]
+        if "drip" in spec:
+            self._drip(spec["drip"])
+            return
         payload = {"model": MODEL, "message": msg, "done": True, "done_reason": "stop",
                    "total_duration": 1_234_000, "eval_count": 17}
-        if "trickle" not in spec:
-            self._send(200, payload)
-            return
-        # 조각마다 간격은 소켓 시한(읽기 한 번) 아래, 합은 위 — 응답은 오지만 벽시계로는 늦은 꼴
-        pieces, gap = spec["trickle"]
-        data = json.dumps(payload, ensure_ascii=False).encode()
-        step = -(-len(data) // pieces)
-        try:
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json")
-            self.send_header("Content-Length", str(len(data)))
-            self.end_headers()
-            for i in range(0, len(data), step):
-                time.sleep(gap)
-                self.wfile.write(data[i:i + step])
-        except OSError:
-            pass
+        self._send(200, payload)
 
 
 class _Server(ThreadingHTTPServer):
@@ -504,12 +510,70 @@ class TestTimeout(FakeServerCase):
         self.assertEqual(raw["rows"][0]["verdict_final"], "발동")
 
     def test_timeout_answer_arrived_but_wall_clock_over_marks_timeout_and_stops(self):
-        # 조각 간격 0.3초 < 소켓 시한 1초 · 합 1.5초 > 1초 — 소켓 시한만으로는 못 잡는 꼴
-        self.fake.answers[ON_TEXT] = {"content": ans("발동", "횡령 혐의"), "trickle": (5, 0.3)}
-        with mock.patch.object(rt, "TIMEOUT_S", 1.0):
+        # 둘째 벽(ask 의 벽시계 검사)만 잼 — 요청 전체 시한이 앞에서 끊으므로 서버로는 이 꼴을 못 만듦.
+        # 진짜 요청은 곧바로 답하고(타이머 꺼짐) 그 뒤 시한을 넘겨 돌아오는 _request 로 「답은 왔지만 늦음」 을 흉내 냄
+        self.fake.answers[ON_TEXT] = {"content": ans("발동", "횡령 혐의")}
+        orig = rt._request
+
+        def late(base, method, path, body=None, timeout=None):
+            out = orig(base, method, path, body, timeout)
+            if path == "/api/chat":
+                time.sleep(0.4)
+            return out
+
+        with mock.patch.object(rt, "TIMEOUT_S", 0.3), mock.patch.object(rt, "_request", side_effect=late):
             rc, anon, raw, _ = self.run_trial(self.rows())
         self.assert_stopped(rc, anon, raw, ["E01"])
-        self.assertGreater(raw["rows"][0]["wall_ms"], 1000)
+        self.assertGreater(raw["rows"][0]["wall_ms"], 300)
+
+    def test_timeout_endless_trickle_cut_at_deadline_and_stops(self):
+        # 헤더 뒤 0.15초마다 한 바이트씩 끝없이 — 소켓 시한(1초)으로는 안 끊김, 요청 전체 시한이 1초에 끊어야 함
+        self.fake.answers[ON_TEXT] = {"drip": 0.15}
+        t0 = time.monotonic()
+        with mock.patch.object(rt, "TIMEOUT_S", 1.0):
+            rc, anon, raw, _ = self.run_trial(self.rows())
+        took = time.monotonic() - t0
+        sys.stderr.write(f"\n[끝없이 흘리는 응답 · 시한 1초] 실행 전체 {took:.2f}초 · 그 건 {raw['rows'][0]['wall_ms']} ms\n")
+        self.assert_stopped(rc, anon, raw, ["E01"])
+        self.assertGreaterEqual(raw["rows"][0]["wall_ms"], 1000)
+        self.assertLess(took, 2.0)  # 시한 1초 + 여유 1초 안에 스스로 끝남
+
+    def test_request_deadline_timer_disarmed_after_return_and_after_timeout(self):
+        rt._request(self.base, "GET", "/api/version", timeout=5)
+        self.assertEqual(signal.getitimer(signal.ITIMER_REAL), (0.0, 0.0))
+        self.fake.unload = {"drip": 0.1}
+        with self.assertRaises(TimeoutError):
+            rt._request(self.base, "POST", "/api/generate", {"model": MODEL, "keep_alive": 0}, timeout=0.5)
+        self.assertEqual(signal.getitimer(signal.ITIMER_REAL), (0.0, 0.0))
+
+    def test_request_sets_alarm_handler_itself_even_if_ignored_beforehand(self):
+        # 요청마다 SIGALRM 처리기를 스스로 건다는 배치를 고정 — 정리 구간 등 앞에서 무시로 바뀌어 있어도 시한에 끊겨야 함
+        old = signal.signal(signal.SIGALRM, signal.SIG_IGN)
+        self.addCleanup(signal.signal, signal.SIGALRM, old)
+        self.fake.unload = {"drip": 0.1}
+        t0 = time.monotonic()
+        with self.assertRaises(TimeoutError):
+            rt._request(self.base, "POST", "/api/generate", {"model": MODEL, "keep_alive": 0}, timeout=0.5)
+        self.assertLess(time.monotonic() - t0, 1.5)
+
+    def test_unload_endless_trickle_cut_by_deadline_and_results_written(self):
+        # 모델 내림도 같은 요청 전체 시한을 받음 — 시험은 unload 의 시한(60초)만 1초로 줄여 넘김
+        self.fake.answers[ON_TEXT] = {"content": ans("발동", "횡령 혐의")}
+        self.fake.unload = {"drip": 0.15}
+        orig = rt._request
+
+        def short_unload(base, method, path, body=None, timeout=None):
+            return orig(base, method, path, body, 1.0 if path == "/api/generate" else timeout)
+
+        t0 = time.monotonic()
+        with mock.patch.object(rt, "_request", side_effect=short_unload):
+            rc, anon, raw, out = self.run_trial([self.row("E01", "발동", ON_TEXT)])
+        took = time.monotonic() - t0
+        self.assertEqual(rc, 0)
+        self.assertEqual(anon["status"], "완료")
+        self.assertEqual([r["id"] for r in raw["rows"]], ["E01"])
+        self.assertIn("모델 내림 실패", out)
+        self.assertLess(took, 3.0)
 
     def test_timeout_smoke_stops_at_first_overrun(self):
         self.fake.answers[rt.SMOKE_TEXTS[0][1]] = {"content": ans("발동", "횡령"), "delay": 1.5}
@@ -529,6 +593,43 @@ class TestTimeout(FakeServerCase):
         self.assertEqual(rc, 3)
         self.assertIn("SIGTERM", err)
         self.assertEqual(len(self.fake.paths("POST", "/api/generate")), 1)
+
+    def test_smoke_signal_during_unload_is_ignored_rc_unchanged(self):
+        orig = rt.unload
+
+        def kill_then_unload(base, model):
+            os.kill(os.getpid(), signal.SIGTERM)  # 모델 내림 바로 앞에서 자기 자신에게 신호
+            orig(base, model)
+
+        with mock.patch.object(rt, "unload", side_effect=kill_then_unload):
+            try:
+                rc, _, _ = self.main(["smoke", "--model", MODEL, "--think", "off", "--base-url", self.base])
+            except KeyboardInterrupt:
+                self.fail("모델 내림 중 신호가 KeyboardInterrupt 로 smoke 밖으로 새어 나옴")
+        self.assertEqual(rc, 0)
+        self.assertEqual(len(self.fake.paths("POST", "/api/generate")), 1)
+        self.assertIs(signal.getsignal(signal.SIGTERM), rt._on_sigterm)  # 정리 구간 뒤 처리기 되돌림
+
+    def test_signal_during_result_write_is_ignored_both_files_whole(self):
+        self.fake.answers[ON_TEXT] = {"content": ans("발동", "횡령 혐의")}
+        orig = rt.write_new
+        for sig in (signal.SIGTERM, signal.SIGINT):
+            with self.subTest(sig=sig.name):
+                def kill_then_write(path, obj, mode, sig=sig):
+                    os.kill(os.getpid(), sig)  # 결과 파일 쓰기 바로 앞에서 자기 자신에게 신호
+                    orig(path, obj, mode)
+
+                with mock.patch.object(rt, "write_new", side_effect=kill_then_write):
+                    try:
+                        rc, anon, raw, _ = self.run_trial([self.row("E01", "발동", ON_TEXT)],
+                                                          anon=f"a-{sig.name}.json", raw=f"r-{sig.name}.json")
+                    except KeyboardInterrupt:
+                        self.fail("결과 쓰기 중 신호가 KeyboardInterrupt 로 run 밖으로 새어 나옴")
+                self.assertEqual(rc, 0)
+                self.assertEqual((anon["status"], raw["status"]), ("완료", "완료"))
+                self.assertEqual(len(raw["rows"]), 1)
+                self.assertIs(signal.getsignal(signal.SIGTERM), rt._on_sigterm)
+                self.assertIs(signal.getsignal(signal.SIGINT), signal.default_int_handler)
 
     def test_test_timeout_env_rejects_bad_values_without_request(self):
         for v in ("abc", "0", "-1", "180", "nan", "inf"):
@@ -625,6 +726,30 @@ class TestRealProcess(FakeServerCase):
 
     def test_background_process_sigterm_writes_unmeasured(self):
         self.check_signal(signal.SIGTERM, "SIGTERM")
+
+    def check_signal_during_unload(self, sig, name):
+        # 1건 실행이 다 끝나고 모델 내림 응답이 1초 늦는 사이에 신호 — 신호가 없을 때와 똑같이 끝나야 함
+        self.fake.answers[ON_TEXT] = {"content": ans("발동", "횡령 혐의")}
+        self.fake.unload = {"delay": 1.0}
+        proc, pid, _ = self.spawn([self.row("E01", "발동", ON_TEXT)])
+        deadline = time.monotonic() + 10
+        while not self.fake.paths("POST", "/api/generate") and time.monotonic() < deadline:
+            time.sleep(0.02)
+        self.assertEqual(len(self.fake.paths("POST", "/api/generate")), 1)
+        os.kill(pid, sig)
+        rc = proc.wait(timeout=10)
+        sys.stderr.write(f"\n[모델 내림 중 {name} 시험] rc {rc}\n")
+        self.assertEqual(rc, 0)  # 1건 완료 실행의 rc(신호 없음과 같음)
+        anon, raw = self.read("anon.json"), self.read("raw.json")  # 둘 다 온전한 JSON
+        self.assertEqual((anon["status"], raw["status"]), ("완료", "완료"))
+        self.assertIn("grade", anon)
+        self.assertEqual([r["id"] for r in raw["rows"]], ["E01"])
+
+    def test_background_process_sigterm_during_unload_still_writes_results(self):
+        self.check_signal_during_unload(signal.SIGTERM, "SIGTERM")
+
+    def test_background_process_sigint_during_unload_still_writes_results(self):
+        self.check_signal_during_unload(signal.SIGINT, "SIGINT")
 
 
 # ---------------------------------------------------------------- 호스트 가드

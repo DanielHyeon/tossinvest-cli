@@ -11,6 +11,7 @@
   smoke --model … --think on|off                   지어낸 글로 배관 점검(라벨 파일을 받지 않음)
 rc: 0 정상 · 1 키워드 불일치 · 2 인자 · 경로 · 호스트 거부 · 3 미측정
 run · smoke 는 건당 시한을 넘긴 건이 나오거나 SIGINT · SIGTERM 을 받으면 거기서 멈추고 미측정(rc 3).
+시한은 요청 전체(연결 ~ 본문 끝)에 SIGALRM 으로 걸림 · 정리(모델 내림) · 결과 저장 중에 온 SIGINT · SIGTERM 은 무시함.
 """
 
 from __future__ import annotations
@@ -267,12 +268,31 @@ def check_base_url(url: str) -> str:
     return f"http://127.0.0.1:{int(m.group(1))}"
 
 
-# 환경 변수의 프록시를 타지 않게 함 — 외부 전송 0
-_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+def _on_alarm(signum, frame):
+    """요청 전체 시한 도달 — 어디서 막혀 있든(연결 · 헤더 · 본문 읽기) TimeoutError 로 끊음."""
+    raise TimeoutError
+
+
+class _DeadlineOpener:
+    """open 이 받은 시한 그대로 SIGALRM 타이머를 걸어 요청 전체를 벽시계로 묶음(끄는 것은 _request 의 finally).
+
+    소켓 시한은 읽기 한 번의 시한이라, 서버가 그보다 짧은 간격으로 조금씩 흘리면 끝나지 않음 — 그 구멍을 막음.
+    signal 모듈 제약으로 주 스레드 전용(하네스는 단일 스레드)."""
+
+    # 환경 변수의 프록시를 타지 않게 함 — 외부 전송 0
+    _inner = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+    def open(self, req, timeout):
+        signal.signal(signal.SIGALRM, _on_alarm)
+        signal.setitimer(signal.ITIMER_REAL, timeout)
+        return self._inner.open(req, timeout=timeout)
+
+
+_OPENER = _DeadlineOpener()
 
 
 def _request(base: str, method: str, path: str, body=None, timeout=None) -> bytes:
-    """200 이면 본문 bytes. 시간 초과는 TimeoutError, 그 밖의 실패(닿지 못함 · 200 아닌 상태)는 Unmeasured."""
+    """200 이면 본문 bytes. 시간 초과(소켓 · 요청 전체)는 TimeoutError, 그 밖의 실패(닿지 못함 · 200 아닌 상태)는 Unmeasured."""
     data = None if body is None else json.dumps(body, ensure_ascii=False).encode("utf-8")
     req = urllib.request.Request(base + path, data=data, method=method,
                                  headers={"Content-Type": "application/json"})
@@ -289,6 +309,8 @@ def _request(base: str, method: str, path: str, body=None, timeout=None) -> byte
         raise
     except (OSError, http.client.HTTPException) as e:
         raise Unmeasured(f"{method} {path} → 연결 실패({type(e).__name__})") from None
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)  # 끝난 요청의 타이머가 뒤 코드에서 터지지 않게 끔
 
 
 def _get_json(base: str, path: str) -> dict:
@@ -334,7 +356,7 @@ def ask(base: str, model: str, text: str, think: bool) -> dict:
         raw = None
     elapsed = time.monotonic() - t0
     out["wall_ms"] = round(elapsed * 1000)
-    # 소켓 시한은 읽기 한 번의 시한이라 전체 시간이 아님 — 벽시계로 다시 재서 늦게 온 답은 버림
+    # 둘째 벽 — 요청 전체 시한(SIGALRM)이 끊지 못한 경우에도 벽시계로 다시 재서 늦게 온 답은 버림
     if raw is None or elapsed > TIMEOUT_S:
         out["timeout"] = True
         return out
@@ -388,6 +410,22 @@ ANON_ROW_FIELDS = ("id", "stratum", "label", "ls1_on_opinion", "keyword_base", "
 
 
 # ---------------------------------------------------------------- 명령
+
+STOP_SIGNALS = (signal.SIGINT, signal.SIGTERM)
+
+
+def _hold_stop_signals() -> dict:
+    """정리 · 저장 구간 시작 — SIGINT · SIGTERM 을 무시로 바꾸고 앞 처리기를 돌려줌.
+
+    무시(SIG_IGN)라 그 사이 온 신호는 버려짐 — 구간이 끝나도 늦게 터지지 않아 rc 는 신호가 없을 때와 같음.
+    SIGALRM 은 건드리지 않음(요청 시한이 모델 내림을 끊어야 정리가 끝남). SIGKILL 은 못 막음."""
+    return {s: signal.signal(s, signal.SIG_IGN) for s in STOP_SIGNALS}
+
+
+def _release_stop_signals(old: dict) -> None:
+    """정리 · 저장 구간 끝 — 앞 처리기로 되돌림(시험처럼 같은 프로세스에서 main 을 다시 부를 때를 위함)."""
+    for s, h in old.items():
+        signal.signal(s, h)
 
 
 def cmd_keyword(a) -> int:
@@ -474,6 +512,7 @@ def cmd_run(a) -> int:
     except (Unmeasured, KeyboardInterrupt) as e:
         status, reason = "미측정", str(e) or "종료 신호(SIGINT)"
     finally:
+        held = _hold_stop_signals()  # 여기부터 두 결과 파일을 다 쓸 때까지 SIGINT · SIGTERM 무시
         if asked:
             unload(base, a.model)
         info["ended_at"] = now()
@@ -496,6 +535,7 @@ def cmd_run(a) -> int:
             doc["grade_reasons"] = agg["grade_reasons"]
     write_new(a.out_raw, raw_doc, 0o600)
     write_new(a.out_anon, anon_doc, 0o644)
+    _release_stop_signals(held)
 
     if status == "미측정":
         print(f"미측정: {reason}", file=sys.stderr)
@@ -535,8 +575,10 @@ def cmd_smoke(a) -> int:
         print(f"미측정: {str(e) or '종료 신호(SIGINT)'}", file=sys.stderr)
         return 3
     finally:
+        held = _hold_stop_signals()  # 모델 내림 중 신호가 return 값을 덮어 예외로 새지 않게 함
         if asked:
             unload(base, a.model)
+        _release_stop_signals(held)
     return 0
 
 

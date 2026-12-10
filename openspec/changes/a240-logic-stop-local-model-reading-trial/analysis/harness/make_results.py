@@ -2,13 +2,15 @@
 """a240 결과 표 생성 — run_trial.py 가 쓴 결과 JSON 을 읽어 표 · 집계를 마크다운으로 냄(손으로 옮겨 적지 않으려는 것).
 
   make_results.py anon <첫 실행.anon.json> <둘째 실행.anon.json>     저장소에 넣는 익명 표(표준 출력)
-  make_results.py raw  <첫 실행.raw.json>  <저장소 밖 출력.md>       원문 포함 판(0600, 이미 있으면 거부)
+  make_results.py raw  <첫 실행.raw.json>  <저장소 밖 출력.md>       원문 포함 판(0600, 이미 있으면 거부 · git 작업 트리 안이면 거부)
 모델 호출 0 · 표준 라이브러리만.
 """
 import json
 import os
 import statistics
 import sys
+
+from run_trial import inside_git_worktree  # run --out-raw 와 같은 판정을 씀(따로 쓰지 않음)
 
 DECIDED = ("발동", "미발동")
 
@@ -70,6 +72,9 @@ def anon(p1, p2):
 
 
 def raw(p, out):
+    # 원문(실제 공시 글) · 모델 인용 · 사유가 저장소에 들어가지 않게 파일을 만들기 전에 거절함 — rc 1 · stderr
+    if inside_git_worktree(out):
+        sys.exit(f"거부: 출력 경로가 git 작업 트리 안임 — 원문 포함 판은 저장소 밖에만 둠: {out}")
     d = json.load(open(p, encoding="utf-8"))
     L = [f"# a240 원문 포함 결과 — {d['run']['run_id']}(저장소 밖 전용 · 실제 공시 글이 들어 있음)", "",
          f"모델 `{d['run']['model']}` · 생각 {'켬' if d['run']['think'] else '끔'} · 등급 {d.get('grade')} · {d.get('grade_reasons')}", ""]

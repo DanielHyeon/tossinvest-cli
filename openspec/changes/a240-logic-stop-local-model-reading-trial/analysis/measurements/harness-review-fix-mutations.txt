@@ -1,0 +1,144 @@
+a240 하네스 외부 리뷰 F1 · F2 · F3 수리 — 변이 원본 출력(2026-12-10, 구현자 Opus · 기준 6479b17aa)
+
+방법: analysis/harness/deadline_mutation/mutate.py — 사본(tempfile.mkdtemp 의 a240-deadline-mut-<pid>-*/ — design.md +
+analysis/harness 복사)에서 한 가지씩 바꿔 시험 전체를 돌림. 대상 줄이 원본에 정확히 1곳인지 단언한 뒤 바꿈.
+무변이 사본(M0)이 GREEN 이어야 변이 결과를 믿음. 한 번에 한 판.
+감쌈: systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -p OOMPolicy=continue timeout <초>.
+판정: GREEN = 시험 전부 통과(변이 생존) · CAUGHT = 시험 실패.
+아래 세 판은 세션 스크래치 출력(mut.txt · mut-f2b.txt · mut-f2e.txt)을 손대지 않고 옮긴 것.
+
+주의 — 1판의 F2b 는 무효: 대상 줄(finally 안의 유일한 문)을 빈 글로 바꿔 빈 finally = SyntaxError 가 났고, 시험은 3건만 돌아
+(test_make_results 둘 + test_run_trial 모듈 로드 오류) 「CAUGHT」 로 찍힘. 변이를 `pass` 로 고쳐 2판에서 M0 와 다시 돌림.
+3판: Manager 결정(F3e 동등성이 기대는 배치를 고정) — 새 시험 test_request_sets_alarm_handler_itself_even_if_ignored_beforehand
+를 더한 뒤 M0 · F2e(처리기 설치를 open 에서 빼고 main 에서 한 번만) · F3e 를 다시 돌림.
+결론: F3e 는 지금 구조에서 동등(SURVIVED) — 그 동등성(요청마다 open 이 SIGALRM 처리기를 스스로 건다)은
+test_request_sets_alarm_handler_itself_even_if_ignored_beforehand 가 고정하고, F2e CAUGHT 가 그 증거.
+
+========== 1판 — 전체(시험 69건 시점) — mut.txt
+원본 run_trial.py sha256 전: 20c8d6195d8a625166546e588aa2ac8bdd9d178dc775b03dd24e6644dee5f709
+원본 make_results.py sha256 전: 931259f3c41f6a503e5598a200e8ae3f188444e4257d820e707b916863547adb
+===== M0-control — 무변이 사본 → rc 0 GREEN
+  Ran 69 tests in 32.193s
+  OK
+===== M1-run-no-stop — run: 멈춤을 빼고 계속 감 → rc 1 CAUGHT
+  Ran 69 tests in 32.551s
+  FAILED (failures=4)
+  실패 시험: test_background_process_stops_itself_at_5s_deadline
+  실패 시험: test_timeout_answer_arrived_but_wall_clock_over_marks_timeout_and_stops
+  실패 시험: test_timeout_endless_trickle_cut_at_deadline_and_stops
+  실패 시험: test_timeout_socket_deadline_marks_timeout_and_stops
+===== M1s-smoke-no-stop — smoke: 멈춤을 빼고 계속 감 → rc 1 CAUGHT
+  Ran 69 tests in 32.202s
+  FAILED (failures=1)
+  실패 시험: test_timeout_smoke_stops_at_first_overrun
+===== M2-no-wall-clock — 벽시계 검사를 뺌(소켓 시한만) → rc 1 CAUGHT
+  Ran 69 tests in 32.573s
+  FAILED (failures=1)
+  실패 시험: test_timeout_answer_arrived_but_wall_clock_over_marks_timeout_and_stops
+===== M3-no-sigint-reset — SIGINT 처리기 되돌리기를 뺌 → rc 1 CAUGHT
+  Ran 69 tests in 41.696s
+  FAILED (errors=1)
+  실패 시험: test_background_process_sigint_writes_unmeasured
+===== M4-no-sigterm-handler — SIGTERM 처리기를 뺌 → rc 1 CAUGHT
+  Ran 69 tests in 31.536s
+  FAILED (failures=4)
+  실패 시험: test_background_process_sigterm_writes_unmeasured
+  실패 시험: test_signal_during_result_write_is_ignored_both_files_whole
+  실패 시험: test_smoke_signal_during_unload_is_ignored_rc_unchanged
+===== M5-no-timeout-flag — run: 시한 넘긴 건을 초과로 안 적음 → rc 1 CAUGHT
+  Ran 69 tests in 31.642s
+  FAILED (failures=3)
+  실패 시험: test_timeout_answer_arrived_but_wall_clock_over_marks_timeout_and_stops
+  실패 시험: test_timeout_endless_trickle_cut_at_deadline_and_stops
+  실패 시험: test_timeout_socket_deadline_marks_timeout_and_stops
+===== F1-raw-no-guard — make_results raw: 저장소 안 경로 거절을 뺌 → rc 1 CAUGHT
+  Ran 69 tests in 31.666s
+  FAILED (failures=1)
+  실패 시험: test_raw_output_inside_git_worktree_rejected_no_file
+===== F2a-no-timer-set — 요청 전체 타이머를 안 걺 → rc 1 CAUGHT
+  Ran 69 tests in 75.137s
+  FAILED (failures=1, errors=2)
+  실패 시험: test_request_deadline_timer_disarmed_after_return_and_after_timeout
+  실패 시험: test_timeout_endless_trickle_cut_at_deadline_and_stops
+  실패 시험: test_unload_endless_trickle_cut_by_deadline_and_results_written
+===== F2b-no-disarm — _request 의 finally 에서 타이머를 안 끔 → rc 1 CAUGHT
+  Ran 3 tests in 0.359s
+  FAILED (failures=2, errors=1)
+  실패 시험: test_raw_output_inside_git_worktree_rejected_no_file
+  실패 시험: test_raw_output_outside_git_worktree_written_0600
+  실패 시험: test_run_trial
+===== F2c-handler-no-raise — SIGALRM 처리기가 예외를 안 올림 → rc 1 CAUGHT
+  Ran 69 tests in 75.391s
+  FAILED (failures=1, errors=2)
+  실패 시험: test_request_deadline_timer_disarmed_after_return_and_after_timeout
+  실패 시험: test_timeout_endless_trickle_cut_at_deadline_and_stops
+  실패 시험: test_unload_endless_trickle_cut_by_deadline_and_results_written
+===== F2d-no-handler-install — SIGALRM 처리기를 안 걺(기본 동작 = 프로세스 끝남) → rc -14 CAUGHT
+===== F3a-run-no-hold — run: 정리 · 저장 구간에서 신호를 안 막음 → rc 1 CAUGHT
+  Ran 69 tests in 29.795s
+  FAILED (failures=4)
+  실패 시험: test_background_process_sigint_during_unload_still_writes_results
+  실패 시험: test_background_process_sigterm_during_unload_still_writes_results
+  실패 시험: test_signal_during_result_write_is_ignored_both_files_whole
+===== F3b-smoke-no-hold — smoke: 모델 내림 중 신호를 안 막음 → rc 1 CAUGHT
+  Ran 69 tests in 31.705s
+  FAILED (failures=1)
+  실패 시험: test_smoke_signal_during_unload_is_ignored_rc_unchanged
+===== F3c-release-before-write — run: 결과 쓰기 앞에서 막음을 풂 → rc 1 CAUGHT
+  Ran 69 tests in 31.799s
+  FAILED (failures=2)
+  실패 시험: test_signal_during_result_write_is_ignored_both_files_whole
+===== F3d-hold-sigterm-only — 막는 신호에서 SIGINT 를 뺌 → rc 1 CAUGHT
+  Ran 69 tests in 29.553s
+  FAILED (failures=2)
+  실패 시험: test_background_process_sigint_during_unload_still_writes_results
+  실패 시험: test_signal_during_result_write_is_ignored_both_files_whole
+===== F3e-hold-also-ignores-sigalrm — 정리 구간에서 SIGALRM 까지 무시(SIG_IGN) → rc 0 GREEN
+  Ran 69 tests in 32.202s
+  OK
+===== F3f-hold-also-masks-sigalrm — 정리 구간에서 SIGALRM 까지 막음(pthread_sigmask) → rc 1 CAUGHT
+  Ran 69 tests in 75.233s
+  FAILED (failures=1, errors=2)
+  실패 시험: test_request_deadline_timer_disarmed_after_return_and_after_timeout
+  실패 시험: test_timeout_endless_trickle_cut_at_deadline_and_stops
+  실패 시험: test_unload_endless_trickle_cut_by_deadline_and_results_written
+===== F3g-run-no-release — run: 끝에 처리기를 안 되돌림 → rc 1 CAUGHT
+  Ran 69 tests in 31.716s
+  FAILED (failures=2)
+  실패 시험: test_signal_during_result_write_is_ignored_both_files_whole
+===== F3h-smoke-no-release — smoke: 끝에 처리기를 안 되돌림 → rc 1 CAUGHT
+  Ran 69 tests in 31.486s
+  FAILED (failures=1)
+  실패 시험: test_smoke_signal_during_unload_is_ignored_rc_unchanged
+원본 run_trial.py sha256 후: 20c8d6195d8a625166546e588aa2ac8bdd9d178dc775b03dd24e6644dee5f709 — 같음
+원본 make_results.py sha256 후: 931259f3c41f6a503e5598a200e8ae3f188444e4257d820e707b916863547adb — 같음
+
+========== 2판 — F2b 재실행(pass, 시험 69건 시점) — mut-f2b.txt
+원본 run_trial.py sha256 전: 20c8d6195d8a625166546e588aa2ac8bdd9d178dc775b03dd24e6644dee5f709
+원본 make_results.py sha256 전: 931259f3c41f6a503e5598a200e8ae3f188444e4257d820e707b916863547adb
+===== M0-control — 무변이 사본 → rc 0 GREEN
+  Ran 69 tests in 31.926s
+  OK
+===== F2b-no-disarm — _request 의 finally 에서 타이머를 안 끔 → rc 1 CAUGHT
+  Ran 69 tests in 31.270s
+  FAILED (failures=2)
+  실패 시험: test_request_deadline_timer_disarmed_after_return_and_after_timeout
+  실패 시험: test_timeout_answer_arrived_but_wall_clock_over_marks_timeout_and_stops
+원본 run_trial.py sha256 후: 20c8d6195d8a625166546e588aa2ac8bdd9d178dc775b03dd24e6644dee5f709 — 같음
+원본 make_results.py sha256 후: 931259f3c41f6a503e5598a200e8ae3f188444e4257d820e707b916863547adb — 같음
+
+========== 3판 — F2e · F3e(시험 70건 시점) — mut-f2e.txt
+원본 run_trial.py sha256 전: 20c8d6195d8a625166546e588aa2ac8bdd9d178dc775b03dd24e6644dee5f709
+원본 make_results.py sha256 전: 931259f3c41f6a503e5598a200e8ae3f188444e4257d820e707b916863547adb
+===== M0-control — 무변이 사본 → rc 0 GREEN
+  Ran 70 tests in 31.909s
+  OK
+===== F2e-handler-in-main-only — SIGALRM 처리기를 open 에서 빼고 main 에서 한 번만 걺 → rc 1 CAUGHT
+  Ran 70 tests in 46.872s
+  FAILED (errors=1)
+  실패 시험: test_request_sets_alarm_handler_itself_even_if_ignored_beforehand
+===== F3e-hold-also-ignores-sigalrm — 정리 구간에서 SIGALRM 까지 무시(SIG_IGN) → rc 0 GREEN
+  Ran 70 tests in 31.975s
+  OK
+원본 run_trial.py sha256 후: 20c8d6195d8a625166546e588aa2ac8bdd9d178dc775b03dd24e6644dee5f709 — 같음
+원본 make_results.py sha256 후: 931259f3c41f6a503e5598a200e8ae3f188444e4257d820e707b916863547adb — 같음
