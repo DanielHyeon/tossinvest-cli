@@ -1,0 +1,33 @@
+# a233 V5d RED — 사유 코드 atr_zero(사람 회신 2026-12-10 16:40 1절) [a233 3.30]
+# 시점: 브랜치 feat/a233-v5d-atr-zero-reason, 기준 5f6a0b073 + 시험 편집 + 상수 ReasonATRZero 만 추가(생산 판정 편집 전).
+# 명령: systemd-run --user --scope -p MemoryMax=6G … rtk proxy go test -count=1 -v -run '<아래 시험>' ./tools/a233-lane-paper-compare/ (rc 1)
+# 실패는 전부 사유 코드 하나(atr_unavailable → atr_zero 기대) · 주문 기대는 모두 그대로(실패 줄의 orders 가 null/[] — 바뀐 것 없음).
+# 진짜 결측 시험(TestAveragingATRUnavailable* · TestV5bATRMissingSkipsLegs)은 PASS.
+
+    account_v2_test.go:460: zero ATR flat window A: orders [] events [{"account":"A","market":"KR","symbol":"P","kind":"not_held","reason":"atr_unavailable"}], want none and [{"account":"A","market":"KR","symbol":"P","kind":"not_held","reason":"atr_zero"}]
+    account_v2_test.go:460: zero ATR flat window B: orders [] events [{"account":"B","market":"KR","symbol":"S","kind":"not_held","reason":"atr_unavailable"}], want none and [{"account":"B","market":"KR","symbol":"S","kind":"not_held","reason":"atr_zero"}]
+    account_v2_test.go:460: zero ATR flat window B-noavg: orders [] events [{"account":"B-noavg","market":"KR","symbol":"S","kind":"not_held","reason":"atr_unavailable"}], want none and [{"account":"B-noavg","market":"KR","symbol":"S","kind":"not_held","reason":"atr_zero"}]
+--- FAIL: TestV2EntryATRMissingNoOrder (0.01s)
+--- PASS: TestAveragingATRUnavailable (0.00s)
+--- PASS: TestAveragingATRUnavailableSkipsLegs (0.00s)
+    v3_appendix_c_test.go:73: orders null events [{"market":"","kind":"averaging_blocked","reason":"atr_unavailable"}], want none and atr_zero (ATR exactly 0 is missing)
+--- FAIL: TestV3AppendixC (0.01s)
+    v3_rules_test.go:452: ATR 0 stays missing: entryATR = <nil> "atr_unavailable", want  "atr_zero"
+--- FAIL: TestV3EffATR (0.00s)
+    v3_rules_test.go:571: ATR 0 is missing, not floored: orders null events [{"market":"","kind":"averaging_blocked","reason":"atr_unavailable"},{"market":"","kind":"leg_blocked","reason":"atr_unavailable"}], want null / [{"market":"","kind":"averaging_blocked","reason":"atr_zero"},{"market":"","kind":"leg_blocked","reason":"atr_zero"}]
+    v3_rules_test.go:571: ATR 0 at the last buy price is missing: orders null events [{"market":"","kind":"averaging_blocked","reason":"atr_unavailable"},{"market":"","kind":"leg_blocked","reason":"atr_unavailable"}], want null / [{"market":"","kind":"averaging_blocked","reason":"atr_zero"},{"market":"","kind":"leg_blocked","reason":"atr_zero"}]
+    v3_rules_test.go:571: tiny price ATR 0 is missing B: orders null events [{"market":"","kind":"averaging_blocked","reason":"atr_unavailable"}], want null / [{"market":"","kind":"averaging_blocked","reason":"atr_zero"}]
+--- FAIL: TestV3AveragingTrigger (0.01s)
+    v5_test.go:263: B: events [{"market":"","kind":"averaging_blocked","reason":"atr_unavailable"}], want [{"market":"","kind":"averaging_blocked","reason":"atr_zero"}]
+    v5_test.go:272: B: orders null events [{"market":"","kind":"averaging_blocked","reason":"atr_unavailable"},{"market":"","kind":"leg_blocked","reason":"atr_unavailable"}], want none and [{"market":"","kind":"averaging_blocked","reason":"atr_zero"},{"market":"","kind":"leg_blocked","reason":"atr_zero"}]
+    v5_test.go:272: B-noavg: orders null events [{"market":"","kind":"leg_blocked","reason":"atr_unavailable"}], want none and [{"market":"","kind":"leg_blocked","reason":"atr_zero"}]
+--- FAIL: TestV5ATRZeroSkipsAveraging (0.01s)
+--- PASS: TestV5bATRMissingSkipsLegs (0.00s)
+    v5d_test.go:36: head with atr_zero differs from head with atr_unavailable
+    v5d_test.go:43: head lacks "ATR 결측 — 손절선 미정(신규 진입 주문 없음 — 계좌·종목·일 건수와 종목): KR 2(A M, B Q) · US 이 기간 기록 없음"
+    v5d_test.go:43: head lacks "  - ATR 결측(atr_unavailable): KR 2(B T, B Z) · US — (레인 B 는 KR 전용)\n"
+    v5d_test.go:47: head names atr_zero — the code is counted under the missing line, no new phrase
+--- FAIL: TestV5dReportCountsATRZeroWithMissing (0.05s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.115s
+FAIL

@@ -1,0 +1,73 @@
+# a233 V5d — 기대값이 바뀐 기존 시험 목록 + 저장된 사유 코드를 읽는 생산 자리 [a233 3.30]
+# 사람 회신 2026-12-10 16:40 1절 「0에는 atr_zero, 봉 부족에는 atr_unavailable. 새 문구를 리포트에 만들지는 말고 코드만 나눠라」 · 4절 「행동 0 변화: 판정 · 수량 · 체결 ·
+# 리포트 문구가 하나도 바뀌지 않고 코드 값만 갈린다. 기대값 표에 바뀐 줄이 사유 코드뿐임을 보여라」 · 「③ 기존 원장을 다시 읽을 때 사유 코드가 바뀌어 판정이 달라지는 곳 0」.
+# 「봉 부족」 = ATR 을 못 내는 경우 전부(봉 15개 미만 · 고가/저가/전일 종가 없음 — atr14 ok=false). 「0」 = atr14 ok=true 이고 값 ≤ 0(음수는 atr14 가 안 만듦).
+
+## 0. 진입 쪽 「0 = 결측」 고정 시험 — 이미 있었음(이 로트는 기대 코드만 바꿈, 새 줄 추가 없음)
+- TestV2EntryATRMissingNoOrder 행 「zero ATR flat window」(account_v2_test.go:434-438, 기준 5f6a0b073 에서 433-437): 창 15봉 평탄 → 레인 A(계좌 A) · 레인 B(B · B-noavg)
+  진입 주문 0 + not_held 사건. V5d 에서 기대 사유만 atr_unavailable → atr_zero.
+- TestV3EffATR 행 「ATR 0 stays missing」(v3_rules_test.go:446): entryATR 이 nil + 사유(→ atr_zero).
+- 봉 부족 쪽 짝: 같은 두 시험의 행 「missing high」(고가 nil) · 「missing」(봉 5개) — 기대 atr_unavailable 그대로.
+
+## 1. 기대값이 바뀐 기존 시험(모집단 실측)
+# 셈 방법(2026-12-10, 작업 트리 = 이 파일과 같은 커밋): 패키지 사본 tools/a233-v5d-exp-<pid>/ 에 V5d 생산 코드 + 기준 5f6a0b073 의 시험 파일(바뀐 다섯 파일을
+#   `git show 5f6a0b073:…` 로 되돌림, 새 v5d_test.go 는 뺌)을 두고 `go test -count=1 -json .`(메모리 상한 6G) → 실패한 시험을 셈. 사본은 끝나고 지움.
+# 결과: 실패 최상위 5 · 하위 포함 8 · 그 밖의 최상위 632 는 V5d 생산 코드로도 그대로 PASS(리포트 골든 TestReportGoldenAndDeterministic · 깨끗한 입력 원장 골든
+#   TestCleanInputByteIdenticalToBefore · verify TestVerifyCleanStatePasses · TestVerifyCatchesTamper 포함).
+# 실패 줄 전부(아래 표 10 줄)의 got/want 는 사유 코드 글자만 다르고 orders 는 양쪽 다 0(null/[]) — 실패 원문은 맨 아래.
+# 바뀐 줄 10(시험 단언 기준) · 그중 코드 외 변화 0(주문 · 수량 · 체결 · 리포트 문구 기대 전부 그대로).
+
+| # | 시험(파일:줄 — V5d 트리) | 입력 | 옛 사유 코드 | 새 사유 코드 | 주문 · 수량 · 체결 · 리포트 문구 기대 그대로? |
+| 1 | TestV2EntryATRMissingNoOrder 「zero ATR flat window」 계좌 A(account_v2_test.go:438) | 진입 창 15봉 평탄 · 레인 A | not_held/atr_unavailable | not_held/atr_zero | 예(주문 0 — 같은 단언 `len(acc.Orders) != 0`) |
+| 2 | 같은 행 계좌 B | 레인 B | not_held/atr_unavailable | not_held/atr_zero | 예(주문 0) |
+| 3 | 같은 행 계좌 B-noavg | 레인 B | not_held/atr_unavailable | not_held/atr_zero | 예(주문 0) |
+| 4 | TestV3EffATR 「ATR 0 stays missing」(v3_rules_test.go:446) | entryATR 평탄 | atr_unavailable(ATR nil) | atr_zero(ATR nil) | 예(ATR nil — 진입 주문을 만들 값 없음, 그대로) |
+| 5 | TestV3AppendixC/C14_ATR_near_0_no_trigger(v3_appendix_c_test.go:72) | 보유 B · 평탄 15봉 155,000 | averaging_blocked/atr_unavailable | averaging_blocked/atr_zero | 예(주문 0) |
+| 6 | TestV3AveragingTrigger 「ATR 0 is missing, not floored」(v3_rules_test.go:549, 변수 missingLeg 537-538) | B · 직전 1,092 · 종가 1,050 · 레그 조건 맞음 | averaging_blocked + leg_blocked /atr_unavailable | 같은 둘 /atr_zero | 예(주문 nil) |
+| 7 | 같은 표 「ATR 0 at the last buy price is missing」(550) | B · 1,050 · 1,050 | 같음 | 같음 | 예(주문 nil) |
+| 8 | 같은 표 「tiny price ATR 0 is missing B」(552) | B · 10 · 10 | averaging_blocked/atr_unavailable | averaging_blocked/atr_zero | 예(주문 nil) |
+| 9 | TestV5ATRZeroSkipsAveraging/C71_ATR_0_is_recorded_as_missing_on_B_only(v5_test.go:239 blocked) | B · 평탄 140,000 | averaging_blocked/atr_unavailable | averaging_blocked/atr_zero | 예(B-noavg 기록 없음 그대로 · 주문 기대는 C70 서브시험 그대로 0) |
+| 10 | TestV5ATRZeroSkipsAveraging/ATR_0_takes_the_missing_path_for_legs_too(v5_test.go:269 legBlocked) | B · B-noavg · 레그 조건 맞음 | B: averaging_blocked + leg_blocked, B-noavg: leg_blocked /atr_unavailable | 같은 줄 /atr_zero | 예(두 계좌 주문 0) |
+「아니오」 0 줄 — 멈출 일 없음.
+주석만 바꾼 시험(기대 0 변화): v3_rules_test.go:418 · 528-532 · 549-550 줄 끝 주석, account_v2_test.go:416 · 432-433, v3_appendix_c_test.go:56, v5_test.go:13 · 233-235 · 259 · 267,
+  v5b_test.go:11(「사람 답 대기」 → 회신 반영). 진짜 결측 시험(TestAveragingATRUnavailable* · TestV5bATRMissingSkipsLegs)은 diff 0.
+새 시험: TestV5dReportCountsATRZeroWithMissing · TestV5dOldLedgerReportUnchanged · TestV5dVerifyRecomputeDiffersOnlyInRecord(아래 2절).
+
+## 2. 저장된 원장 · 단계 기록의 사유 코드 값을 읽어 무엇인가를 결정하는 생산 자리(③)
+# 셈 방법: `rg -n "\.Events\b|\.Reason\b|(HasPrefix|Contains|Cut|Split|TrimPrefix)\([a-z.]*Reason" --glob '!*_test.go'` 를 tools/a233-lane-paper-compare 에서
+#   돌려 사건 · 체결 · 주문 · 후보 사유를 읽는 자리를 모두 봄. 외부 응답 사유(OpenDART · EDGAR · 일정 · 국면 · 분봉 · 배당 · 공시 캐시 — 그 파일 안에서 만들고 그 파일 안에서 씀)는
+#   저장된 원장 · 단계 기록의 사유가 아니라 표에서 뺌(earnings · finfilter · assemble_lane* · supply_official · disclosure_* · form4 · official · minute · opendart · valuation ·
+#   regime · logicstop · dividend.go).
+# 저장된 사건(Event)을 다시 읽는 생산 자리는 report*.go 와 verify.go 둘뿐(state.go:330 은 쓰기, account.go:259 merge 는 같은 회차 안에서 붙이기).
+| 자리 | 무엇을 결정하는가 | atr_unavailable 을 읽는가 | atr_zero 가 들어오면 결과가 달라지는가 |
+| account.go:408 CheckRecords | 체결 사유 delayed_stop 이 손절 매도에만 붙었는지 검사(원장 거절) | 아니오(체결 사유만) | 아니오 |
+| account_day.go:495 · 571 | 장 시작 매도 주문의 사유(o.Reason)를 held 사건 · 체결 사유로 옮김 | 아니오(매도 주문 사유) | 아니오 |
+| account_day.go:520-523 | 장 시작 결과 사유를 held 사건으로 남김 | 아니오 | 아니오 |
+| lanea.go:187-188 · laneb.go:101-102 | 후보 통과 여부(sig.Reason == "") — 방금 계산한 값, 저장값 아님 | 아니오(후보 규칙 사유 — ATR 아님) | 아니오 |
+| report.go:534 | 분봉 결손 사건 수(지연 손절 줄) | 아니오 | 아니오 |
+| report.go:643 | held entry_minute_missing 수 | 아니오 | 아니오 |
+| report.go:1078 | 후보 사유 글자 그대로 표시(stageSignals 후보) | 아니오(후보 사유 — entryATR 사유는 사건으로 가고 후보에 안 실림) | 아니오 |
+| report.go:1240 · 1245 · report_w3cc.go:277 | 익절 체결 사유 분류 | 아니오 | 아니오 |
+| report.go:1589-1590 atrRuleLines | 「ATR 결측 — 손절선 미정」 진입 줄 집계 | 예 | 아니오 — atr_zero 를 같은 case 로 셈(같은 줄 · 같은 문구) |
+| report.go:1653 | 사다리 소진 held 수 | 아니오 | 아니오 |
+| report.go:1662-1671 v3ReasonLines key() | 물타기 안 함 사유별 줄 | 예 | 아니오 — atr_zero 를 atr_unavailable 열쇠로 접음(같은 줄 「ATR 결측(atr_unavailable)」, 「그 밖」 줄 안 생김) |
+| verify.go:90(firstDiff) · Verify | 다시 계산한 단계와 저장 단계의 바이트 대조 | 예(사건 전체 바이트) | **예 — 기록 코드만 갈림**: V5d 전에 ATR 0 인 날이 atr_unavailable 로 저장된 단계는 다시 계산이 atr_zero 를 내 accounts.json 바이트가 다르고 verify 가 「기록(events)」 에서 멈춤. 계좌 · 체결 · 진행(=판정)은 같음(TestV5dVerifyRecomputeDiffersOnlyInRecord). 저장된 단계는 지금 0개(Manager 실측 — 이 로트는 상태 폴더를 열지 않음) |
+주문 · 수량 · 손절 · 단계 판정에 닿는 자리: 0(저장된 사건 사유를 읽어 주문 · 수량 · 손절선 · 사다리 단계를 정하는 생산 코드 없음 — 사건은 리포트와 verify 만 읽음).
+옛 원장 다시 읽기(바이트): TestV5dOldLedgerReportUnchanged — ATR 사유가 전부 atr_unavailable 인 옛 원장(진입 not_held · 물타기 averaging_blocked · 레그 leg_blocked + 다른 사유 · 체결)의
+  리포트 전체를 testdata/a233-v5d-old-ledger-report-golden.txt(93 줄, sha256 3f06868b66aa825457d14978c9b421fab1a9bd6e5d5de9ccd5d95c119df0ef03)와 바이트 대조.
+  골든은 옛 코드로 만듦: 사본 tools/a233-v5d-old-<pid>/ 에 `git archive 5f6a0b073 tools/a233-lane-paper-compare` + 이 시험 파일만 넣고
+  `A233_WRITE_V5D_OLD_GOLDEN=1 go test -run 'TestV5dOldLedgerReportUnchanged$'`(메모리 상한 6G, PASS) → 골든을 복사 · 사본 삭제. V5d 코드에서 같은 시험 PASS.
+  다시 계산 쪽: ATR 0 이 없는 옛 입력은 TestCleanInputByteIdenticalToBefore(원장 골든) · TestVerifyCleanStatePasses 가 V5d 코드로도 바이트 같음(1절 셈의 PASS 632 안).
+
+## 실패 원문(1절 셈 — go test -json 의 단언 줄, 시험 · 줄은 기준 5f6a0b073 시험 파일 기준)
+TestV2EntryATRMissingNoOrder | account_v2_test.go:459: zero ATR flat window A: orders [] events [{"account":"A","market":"KR","symbol":"P","kind":"not_held","reason":"atr_zero"}], want none and [{"account":"A","market":"KR","symbol":"P","kind":"not_held","reason":"atr_unavailable"}]
+TestV2EntryATRMissingNoOrder | account_v2_test.go:459: zero ATR flat window B: orders [] events [{"account":"B","market":"KR","symbol":"S","kind":"not_held","reason":"atr_zero"}], want none and [{"account":"B","market":"KR","symbol":"S","kind":"not_held","reason":"atr_unavailable"}]
+TestV2EntryATRMissingNoOrder | account_v2_test.go:459: zero ATR flat window B-noavg: orders [] events [{"account":"B-noavg","market":"KR","symbol":"S","kind":"not_held","reason":"atr_zero"}], want none and [{"account":"B-noavg","market":"KR","symbol":"S","kind":"not_held","reason":"atr_unavailable"}]
+TestV3AppendixC/C14_ATR_near_0_no_trigger | v3_appendix_c_test.go:73: orders null events [{"market":"","kind":"averaging_blocked","reason":"atr_zero"}], want none and atr_unavailable (ATR exactly 0 is missing)
+TestV3AveragingTrigger | v3_rules_test.go:570: ATR 0 is missing, not floored: orders null events [{"market":"","kind":"averaging_blocked","reason":"atr_zero"},{"market":"","kind":"leg_blocked","reason":"atr_zero"}], want null / [{"market":"","kind":"averaging_blocked","reason":"atr_unavailable"},{"market":"","kind":"leg_blocked","reason":"atr_unavailable"}]
+TestV3AveragingTrigger | v3_rules_test.go:570: ATR 0 at the last buy price is missing: orders null events [{"market":"","kind":"averaging_blocked","reason":"atr_zero"},{"market":"","kind":"leg_blocked","reason":"atr_zero"}], want null / [{"market":"","kind":"averaging_blocked","reason":"atr_unavailable"},{"market":"","kind":"leg_blocked","reason":"atr_unavailable"}]
+TestV3AveragingTrigger | v3_rules_test.go:570: tiny price ATR 0 is missing B: orders null events [{"market":"","kind":"averaging_blocked","reason":"atr_zero"}], want null / [{"market":"","kind":"averaging_blocked","reason":"atr_unavailable"}]
+TestV3EffATR | v3_rules_test.go:452: ATR 0 stays missing: entryATR = <nil> "atr_zero", want  "atr_unavailable"
+TestV5ATRZeroSkipsAveraging/ATR_0_takes_the_missing_path_for_legs_too | v5_test.go:273: B: orders null events [{"market":"","kind":"averaging_blocked","reason":"atr_zero"},{"market":"","kind":"leg_blocked","reason":"atr_zero"}], want none and [{"market":"","kind":"averaging_blocked","reason":"atr_unavailable"},{"market":"","kind":"leg_blocked","reason":"atr_unavailable"}]
+TestV5ATRZeroSkipsAveraging/ATR_0_takes_the_missing_path_for_legs_too | v5_test.go:273: B-noavg: orders null events [{"market":"","kind":"leg_blocked","reason":"atr_zero"}], want none and [{"market":"","kind":"leg_blocked","reason":"atr_unavailable"}]
+TestV5ATRZeroSkipsAveraging/C71_ATR_0_is_recorded_as_missing_on_B_only | v5_test.go:263: B: events [{"market":"","kind":"averaging_blocked","reason":"atr_zero"}], want [{"market":"","kind":"averaging_blocked","reason":"atr_unavailable"}]

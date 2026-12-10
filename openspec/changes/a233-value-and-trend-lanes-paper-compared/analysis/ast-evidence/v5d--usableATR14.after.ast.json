@@ -1,0 +1,93 @@
+{
+  "file": "tools/a233-lane-paper-compare/rules.go",
+  "source_sha256": "9cd066b70974edf2abae7758fc2eaa11705a7e40da809416857ac3e023b0e8a7",
+  "package": "main",
+  "function": "usableATR14",
+  "signature": "usableATR14(params=1, results=2)",
+  "start": {
+    "line": 227,
+    "column": 1
+  },
+  "end": {
+    "line": 236,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "switch",
+      "at": {
+        "line": 229,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "case",
+      "at": {
+        "line": 230,
+        "column": 2
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "case",
+      "at": {
+        "line": 232,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 231,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 233,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 235,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 228,
+        "column": 13
+      },
+      "text": "atr14"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 232,
+        "column": 7
+      },
+      "text": "atr.Sign"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 228,
+        "column": 2
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

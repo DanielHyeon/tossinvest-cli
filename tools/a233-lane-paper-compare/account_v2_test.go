@@ -413,7 +413,7 @@ func TestV2EntryATRIsSignalDay(t *testing.T) {
 }
 
 // TestV2EntryATRMissingNoOrder 는 신호일 ATR14 가 결측이거나 손절폭이 너무 넓으면(V3 상한) 레인 A · B 모두 신규 진입 주문을 만들지 않고
-// not_held 사건(atr_unavailable · stop_too_wide)을 남김을 고정함(D10 79 2번 — 0 으로 대체 금지 · D10 83 25% 상한). 판정(eval) 뒤 창 안 봉 하나를 바꿔 만듦
+// not_held 사건(atr_unavailable · atr_zero · stop_too_wide)을 남김을 고정함(D10 79 2번 — 0 으로 대체 금지 · D10 83 25% 상한). 판정(eval) 뒤 창 안 봉 하나를 바꿔 만듦
 // (일봉 해석은 고가가 빠진 봉을 거절하므로 V1 과 같은 방식).
 func TestV2EntryATRMissingNoOrder(t *testing.T) {
 	daysA := tradingDays(t, "2025-01-01", 262)
@@ -429,12 +429,13 @@ func TestV2EntryATRMissingNoOrder(t *testing.T) {
 		// V3(D10 83): 고가 1억 봉은 ATR 이 D 종가의 25% / 3 을 넘어 손절선 0 이하보다 앞의 상한(stop_too_wide)에서 걸림. 상한 뒤 손절선 0 이하
 		// 갈래는 TestV3EffATR 「stop rounds to zero」(1원 단위 아래 종가) · 체결 단계는 TestV2FillStopNotPositiveSkipsOrderOnly 가 지킴.
 		{"stop too wide", func(s []dayBar) { s[len(s)-3].high = ratio("100000000") }, ReasonStopTooWide},
-		// 창 15봉이 전부 같은 값이면 TR 0 → ATR 0: 하한으로 채우지 않고 결측과 같게 주문 없음(v9 entry_allowed `if atr`, D10 83 「결측 처리는 그대로」).
+		// 창 15봉이 전부 같은 값이면 TR 0 → ATR 0: 하한으로 채우지 않고 결측과 같게 주문 없음(v9 entry_allowed `if atr`, D10 83 「결측 처리는 그대로」),
+		// 사유만 atr_zero 로 가름(V5d — 회신 2026-12-10 16:40 1절, 진입 쪽 0 = 결측 고정 줄).
 		{"zero ATR flat window", func(s []dayBar) {
 			for i := len(s) - 15; i < len(s); i++ {
 				s[i].high, s[i].low, s[i].close = s[len(s)-1].close, s[len(s)-1].close, s[len(s)-1].close
 			}
-		}, ReasonATRUnavailable},
+		}, ReasonATRZero},
 	} {
 		cA := ctxFor(t, scA.input(daysA[259], []CandidateA{candA("P")}, nil))
 		sigsA := evalLaneA(cA)

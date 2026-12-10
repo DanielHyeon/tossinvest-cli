@@ -10,7 +10,7 @@ import (
 
 // v5_test.go 는 V5 로트(사람 결정 D10 85 「V3 결정 셋」 · 부록 C 71건)의 시험임. 종목 · 값은 지어낸 것(실제 종목 · 수치 없음).
 // ① 레그 2 · 3 체결 수량을 사다리가 시작된 포지션의 ladder_base 에 더함(D10 85 V3 결정 1)
-// ② 당일 ATR 이 정확히 0 이면 물타기 판정을 결측과 같은 길로 건너뜀(D10 85 V3 결정 3)
+// ② 당일 ATR 이 정확히 0 이면 물타기 판정을 결측과 같은 길로 건너뜀(D10 85 V3 결정 3 · 사유 코드 atr_zero 는 V5d)
 // ③ ladder_exhausted 가 참이어도 다른 사유의 매도(손절 · 논리 손절)는 나감(D10 85 V3 결정 2)
 // 수량은 7 의 배수가 아닌 값(10 · 5 · 4)을 써서 1/7 나눗셈 오류가 숨지 않게 함.
 
@@ -232,11 +232,11 @@ func v5TinyTail(close string) []dspec {
 // TestV5ATRZeroSkipsAveraging 는 D10 85 V3 결정 3 을 고정함: 원문 「ATR 이 정확히 0 이면 물타기도 하지 않는다 — 고친다」 · 「0은 «작은 변동성»이
 // 아니라 값이 없는 상태(거래정지·데이터 결함)다」 · 「진입 금지(지금 그대로) + 물타기 skip + 사유 「ATR 결측 — 판정하지 않음」」.
 // 직전 매수 155,036 · 종가 140,000: 하한으로 채우면 ATR_eff = 0.0266667 × 140,000 = 3,733.338 → 발동가 149,436 ≥ 종가라 물타기가 섰음(편집 전).
-// 결측 갈래와 같은 길: 물타기 주문 없음, B 에만 averaging_blocked/atr_unavailable. V5 보강(회신 2026-12-10 2절)부터 결측 갈래는 레그 2 · 3 도 안 냄 —
-// 아래 「ATR 0 … leg」 서브시험의 기대값은 ATR 0 처리에 대한 사람 답에 따라 되돌릴 수 있는 줄.
+// 결측 갈래와 같은 길: 물타기 주문 없음, B 에만 averaging_blocked. V5 보강(회신 2026-12-10 2절)부터 결측 갈래는 레그 2 · 3 도 안 냄.
+// 사유 코드는 atr_zero(V5d — 회신 2026-12-10 16:40 1절 「0은 결측이다 … 0에는 atr_zero, 봉 부족에는 atr_unavailable」, 주문 기대는 V5 그대로).
 // 서브시험 C70 · C71 은 v10 부록 C 의 새 2건(대조표 v3-appendix-c-map.txt).
 func TestV5ATRZeroSkipsAveraging(t *testing.T) {
-	blocked := []Event{{Kind: EventAveragingBlocked, Reason: ReasonATRUnavailable}}
+	blocked := []Event{{Kind: EventAveragingBlocked, Reason: ReasonATRZero}}
 	run := func(t *testing.T, id string, tail []dspec, lastLeg string) v1Out {
 		t.Helper()
 		a, ctx := v1Holding(t, id, 300, tail, candB("S", "0.9"), func(p *Position) { p.LastLegPrice = lastLeg })
@@ -256,7 +256,7 @@ func TestV5ATRZeroSkipsAveraging(t *testing.T) {
 			}
 		}
 	})
-	// C71 「ATR 0이면 사유에 결측으로 남는다」: B 는 atr_unavailable 한 줄, B-noavg 는 물타기 단계가 없어 기록 없음.
+	// C71 「ATR 0이면 사유에 결측으로 남는다」: B 는 atr_zero 한 줄(리포트는 「ATR 결측」 줄에 셈 — V5d), B-noavg 는 물타기 단계가 없어 기록 없음.
 	t.Run("C71 ATR 0 is recorded as missing on B only", func(t *testing.T) {
 		for id, want := range map[string][]Event{AccountB: blocked, AccountBNoAvg: nil} {
 			if got := run(t, id, v5ZeroTail("140000"), "158000"); jsonOf(t, got.Events) != jsonOf(t, want) {
@@ -264,10 +264,9 @@ func TestV5ATRZeroSkipsAveraging(t *testing.T) {
 			}
 		}
 	})
-	// 같은 날 레그 조건(종가 ≥ 직전 레그가 130,000 · 다른 ISO 주 · 후보 통과)이 맞아도 결측 갈래라 레그 2 를 안 내고 두 계좌에 leg_blocked atr_unavailable(V5 보강).
-	// 되돌릴 수 있는 줄(ATR 0 — 사람 답 대기): V5 기대값은 두 계좌 레그 2 지정가 137,200(140,000 × 0.98) · 사건 B 만 averaging_blocked.
+	// 같은 날 레그 조건(종가 ≥ 직전 레그가 130,000 · 다른 ISO 주 · 후보 통과)이 맞아도 결측 갈래라 레그 2 를 안 내고 두 계좌에 leg_blocked atr_zero(V5 보강 · 코드 V5d).
 	t.Run("ATR 0 takes the missing path for legs too", func(t *testing.T) {
-		legBlocked := Event{Kind: EventLegBlocked, Reason: ReasonATRUnavailable}
+		legBlocked := Event{Kind: EventLegBlocked, Reason: ReasonATRZero}
 		for id, wantEv := range map[string][]Event{AccountB: append(slices.Clone(blocked), legBlocked), AccountBNoAvg: {legBlocked}} {
 			if got := run(t, id, v5ZeroTail("140000"), "130000"); len(got.Orders) != 0 || jsonOf(t, got.Events) != jsonOf(t, wantEv) {
 				t.Errorf("%s: orders %s events %s, want none and %s", id, jsonOf(t, got.Orders), jsonOf(t, got.Events), jsonOf(t, wantEv))
