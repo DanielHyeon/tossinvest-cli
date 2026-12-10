@@ -1,0 +1,31 @@
+# a240 3.1 — ③ 칸(강조사항 키워드 규칙 두 벌) 재현(Manager, 2026-12-10T11:47:48+0900)
+# 명령: python3 -I analysis/harness/run_trial.py keyword --labels <저장소 밖 라벨 파일> — 모델 호출 0
+# 라벨 파일 sha256 앞 16자 f99ceb5a369f555f(design D1 과 같음) · 하네스 run_trial.py sha256 앞 16자 8b296f5660b5b066(커밋 f953b6e0a)
+# 기대(회신 2): 기본 26/28(TP 14 · FP 1 · FN 1 · TN 12) · 보강 27/28(TP 15 · FP 1 · FN 0 · TN 12) · 틀린 줄 E05 · 기본의 놓침 E30 · 파일에 적힌 값과 어긋남 0
+{
+  "base": {
+    "tp": 14,
+    "fp": 1,
+    "fn": 1,
+    "tn": 12,
+    "wrong_ids": [
+      "E05",
+      "E30"
+    ],
+    "correct": 26,
+    "denominator": 28
+  },
+  "plus": {
+    "tp": 15,
+    "fp": 1,
+    "fn": 0,
+    "tn": 12,
+    "wrong_ids": [
+      "E05"
+    ],
+    "correct": 27,
+    "denominator": 28
+  },
+  "mismatches": []
+}
+rc=0
