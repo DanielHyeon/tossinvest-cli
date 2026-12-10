@@ -32,7 +32,7 @@ const (
 	reportNoRecord      = "이 기간 기록 없음"
 	reportForm4Note     = "Form 4 클러스터 플래그는 기록만이고 어느 레인의 매수 판정에도 쓰지 않음"
 	// ATR 규칙 기록 코드의 사람 말(사람 결정 D10 79 — 기록은 짧은 코드, 리포트가 문구로 바꿈).
-	reportATRMissing       = "ATR 결측 — 손절선 미정"              // not_held atr_unavailable
+	reportATRMissing       = "ATR 결측 — 손절선 미정"              // not_held atr_unavailable · atr_zero(0 도 결측 — 같은 줄, V5d)
 	reportHigh52BelowEntry = "52주 고가가 진입가 아래 — 2 ATR 기준 적용" // 진입 체결 사유 high52_below_entry
 	reportAvgLowered       = "평단 변동으로 단계 하향"                // 분할 매도 사유 꼬리 avg_lowered
 	// reportFillNoDisc 는 체결 단계 매매의 표시임(D10 71 — 체결 단계는 공시를 쓰지 않음. KR 체결 회차가 여는 캐시 전용 세션은
@@ -1564,7 +1564,8 @@ func (r *reporter) usEarningsReasonLine(line func(string, ...any)) {
 }
 
 // atrRuleLines 는 ATR 규칙의 기록 코드 · 값 필드를 사람 말로 바꾼 머리 줄 셋임(사람 결정 D10 79 · 81 G6 — 기록은 짧은 코드, 리포트가 문장으로).
-//   - 「ATR 결측 — 손절선 미정」: 신규 진입 주문을 안 낸 not_held atr_unavailable(물타기 금지 averaging_blocked 의 같은 코드는 세지 않음),
+//   - 「ATR 결측 — 손절선 미정」: 신규 진입 주문을 안 낸 not_held atr_unavailable · atr_zero(0 도 결측 — 코드만 나누고 새 문구 없음, 회신 2026-12-10 16:40)
+//     (물타기 금지 averaging_blocked 의 같은 코드는 세지 않음),
 //     같은 줄 끝 「손절선 0 이하」: not_held stop_not_positive(신호 단계 주문 없음 · 체결 단계 그 주문만 안 삼).
 //   - 「52주 고가가 진입가 아래 — 2 ATR 기준 적용」: 그 사유가 붙은 레인 A 진입 체결.
 //     같은 줄 끝 「3 × ATR_eff 가 D 종가의 25% 초과」: not_held stop_too_wide(D10 83 6 — 진입 주문 없음).
@@ -1586,7 +1587,7 @@ func (r *reporter) atrRuleLines(line func(string, ...any)) {
 					continue
 				}
 				switch e.Reason {
-				case ReasonATRUnavailable:
+				case ReasonATRUnavailable, ReasonATRZero:
 					ms = append(ms, e.Account+" "+e.Symbol)
 				case ReasonStopNotPositive: // 신호 단계(종가 기준) · 체결 단계(체결가 기준) 둘 다
 					ns = append(ns, e.Account+" "+e.Symbol)
@@ -1657,12 +1658,16 @@ func (r *reporter) v3ReasonLines(line func(string, ...any)) {
 		}
 		return len(xs), xs
 	}))
-	// 물타기 사건의 열쇠: 3차 소진은 사건 종류, 물타기 금지는 그 사유 코드.
+	// 물타기 사건의 열쇠: 3차 소진은 사건 종류, 물타기 금지는 그 사유 코드. atr_zero 는 「ATR 결측(atr_unavailable)」 줄에 함께 셈
+	// (0 도 결측 — 코드만 나누고 새 문구 · 새 줄 없음, 회신 2026-12-10 16:40 1절).
 	key := func(e Event) (string, bool) {
 		switch e.Kind {
 		case EventAveragingExhausted:
 			return EventAveragingExhausted, true
 		case EventAveragingBlocked:
+			if e.Reason == ReasonATRZero {
+				return ReasonATRUnavailable, true
+			}
 			return e.Reason, true
 		}
 		return "", false

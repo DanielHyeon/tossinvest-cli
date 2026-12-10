@@ -8,7 +8,7 @@ import (
 
 // v5b_test.go 는 V5 보강(사람 회신 2026-12-10 「V5 병합 결정과 ATR 결측 처리」)의 시험임. 종목 · 값은 지어낸 것(실제 종목 · 수치 없음).
 // A 늦은 레그 잔여를 포지션 · 레그 체결에 남김(1절 조건 1) · B 물타기 체결에 그때 단계 번호(1절 조건 2) · C ATR 결측이면 레그 2 · 3 도 안 냄(2절).
-// C 의 「결측」 픽스처는 봉 수가 모자라 atr14 가 ok=false 인 꼴만 씀 — ATR 0(평탄 봉)의 처리는 사람 답 대기라 그 답이 어느 쪽이든 이 시험은 그대로 섬.
+// C 의 「결측」 픽스처는 봉 수가 모자라 atr14 가 ok=false 인 꼴만 씀 — 사유 atr_unavailable(ATR 0(평탄 봉)은 회신 2026-12-10 16:40 으로 같은 결측 길 · 사유만 atr_zero, 시험은 v5_test.go · V5d).
 
 // v5bFill 은 buyFill 을 수수료 0 으로 부르고 체결 기록을 돌려줌.
 func v5bFill(t *testing.T, a *Account, o Order, price, qty string) Trade {

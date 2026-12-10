@@ -220,15 +220,31 @@ func atr14(s []dayBar) (*big.Rat, bool) {
 	return v, err == nil
 }
 
+// usableATR14 는 주문 판정에 쓸 수 있는 ATR14 이거나, 못 쓰면 그 사유임: 값 없음(atr14 ok=false — 봉 부족 · 고가/저가/전일 종가 없음)은
+// atr_unavailable, 값이 정확히 0(창 안 봉이 전부 평탄 — 데이터가 깨진 날, 음수는 TR 이 절댓값 최대라 안 생김)은 atr_zero. 0 도 결측이라
+// 둘 다 하한으로 채우지 않고 주문 없음 — 신규 진입(entryATR) · 물타기 · 레그(laneBSignals) 세 자리가 이 한 규칙을 씀
+// (사람 회신 2026-12-10 16:40 1절 「0은 결측이다 … 0에는 atr_zero, 봉 부족에는 atr_unavailable」 · D10 85 V3 결정 3).
+func usableATR14(s []dayBar) (*big.Rat, string) {
+	atr, ok := atr14(s)
+	switch {
+	case !ok:
+		return nil, ReasonATRUnavailable
+	case atr.Sign() <= 0:
+		return nil, ReasonATRZero
+	}
+	return atr, ""
+}
+
 // entryATR 은 신규 진입 주문에 실을 진입 ATR 임: s(신호일 D 까지의 봉 — 체결일 D+1 봉은 아직 없음)의 ATR_eff = max(ATR14, 0.0266667 × D 종가)
-// (사람 결정 D10 78 · 79 · 81 · 83). 결측이면 atr_unavailable, 3 × ATR_eff > 25% × D 종가면 stop_too_wide(손절이 쓸모없는 초변동주),
+// (사람 결정 D10 78 · 79 · 81 · 83). 결측이면 atr_unavailable(0 이면 atr_zero — usableATR14), 3 × ATR_eff > 25% × D 종가면 stop_too_wide(손절이 쓸모없는 초변동주),
 // D 종가 기준 손절선(종가 − 3 × ATR_eff)이 0 이하면 stop_not_positive — 셋 다 진입 주문을 만들지 않음. 상한 뒤 손절선 ≥ 75% × 종가라
 // 마지막 갈래는 1원(1센트) 단위 아래 종가에서만 닿음(맞춤이 0 으로 내림) — 지우지 않고 둠(체결 단계 가드와 같은 stopLine).
 func entryATR(m Market, s []dayBar) (*big.Rat, string) {
 	// ATR 0(창 안 봉이 전부 평탄)도 결측과 같게 다룸 — 하한으로 채우지 않음(v9 entry_allowed 의 `if atr` 와 같음, 「결측 처리는 그대로」 D10 83).
-	atr, ok := atr14(s)
-	if !ok || atr.Sign() <= 0 {
-		return nil, ReasonATRUnavailable
+	// 사유만 atr_zero 로 가름(회신 2026-12-10 16:40 1절).
+	atr, why := usableATR14(s)
+	if why != "" {
+		return nil, why
 	}
 	closeD := s[len(s)-1].close
 	atr = effATR(atr, closeD)

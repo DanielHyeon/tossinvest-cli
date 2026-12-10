@@ -53,7 +53,7 @@ func TestV3AppendixC(t *testing.T) {
 		}
 	})
 	// C12 · C13 · C15: 직전 매수 155,036 · 4주 · ATR 8,093(하한 0.0266667 × 종가 ≈ 3,787 보다 큼). 종가 142,000 → 물타기 1주, 3차 소진이면 없음,
-	// 직전 체결가 150,000 · 종가 141,000 → 미발동. C14: 평탄 15봉이라 ATR 이 정확히 0 → 결측 갈래(물타기 없음 · B 에 atr_unavailable — D10 85 V3 결정 3,
+	// 직전 체결가 150,000 · 종가 141,000 → 미발동. C14: 평탄 15봉이라 ATR 이 정확히 0 → 결측 갈래(물타기 없음 · B 에 atr_zero — D10 85 V3 결정 3 · 사유 코드는 V5d,
 	// V5 전에는 하한 0.0266667 × 155,000 으로 발동가 148,836 을 만들어 종가 155,000 이 안 닿아 사건 없음이었음).
 	t.Run("C12 142000 averages 1 share", func(t *testing.T) {
 		a, ctx := v1Holding(t, AccountB, 300, atrTail("142000"), candB("S", "0.9"), nil)
@@ -69,8 +69,8 @@ func TestV3AppendixC(t *testing.T) {
 	})
 	t.Run("C14 ATR near 0 no trigger", func(t *testing.T) {
 		a, ctx := v1Holding(t, AccountB, 300, slices.Repeat([]dspec{flatSpec("155000", "1000")}, 15), candB("S", "0.9"), nil)
-		if got := v1Run(t, a, ctx, evalLaneB(ctx)); len(got.Orders) != 0 || jsonOf(t, got.Events) != jsonOf(t, []Event{{Kind: EventAveragingBlocked, Reason: ReasonATRUnavailable}}) {
-			t.Errorf("orders %s events %s, want none and atr_unavailable (ATR exactly 0 is missing)", jsonOf(t, got.Orders), jsonOf(t, got.Events))
+		if got := v1Run(t, a, ctx, evalLaneB(ctx)); len(got.Orders) != 0 || jsonOf(t, got.Events) != jsonOf(t, []Event{{Kind: EventAveragingBlocked, Reason: ReasonATRZero}}) {
+			t.Errorf("orders %s events %s, want none and atr_zero (ATR exactly 0 is missing)", jsonOf(t, got.Orders), jsonOf(t, got.Events))
 		}
 	})
 	t.Run("C15 last fill 150000 close 141000 no trigger", func(t *testing.T) {

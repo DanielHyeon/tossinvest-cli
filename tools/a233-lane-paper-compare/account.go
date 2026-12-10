@@ -48,7 +48,12 @@ const (
 	// 진입 주문을 만들지 않은 사유(not_held 사건, D10 78 · 79 · 83): 신호일 ATR14 결측(리포트 문구 「ATR 결측 — 손절선 미정」),
 	// 3 × ATR_eff 가 D 종가의 25% 초과(stop_too_wide — 손절폭이 너무 넓은 초변동주), 또는 종가 기준 손절선(종가 − 3 × ATR_eff)이 0 이하.
 	// ATR 결측 코드는 물타기 금지 사건(V1)과 같은 값.
-	ReasonATRUnavailable  = "atr_unavailable"
+	ReasonATRUnavailable = "atr_unavailable"
+	// ReasonATRZero 는 ATR14 가 정확히 0 인 날의 사유임(창 안 봉이 전부 평탄 — 데이터가 깨진 날). 0 도 결측이라 주문은 atr_unavailable 과 똑같이
+	// 안 나가고 사유 코드만 가름(사람 회신 2026-12-10 16:40 1절 「0에는 atr_zero, 봉 부족에는 atr_unavailable. 새 문구를 리포트에 만들지는 말고 코드만
+	// 나눠라」 · D10 85 V3 결정 3) — 신규 진입 not_held · 물타기 averaging_blocked · 레그 leg_blocked 세 자리 같은 규칙(usableATR14).
+	// 리포트는 atr_unavailable 이 세어지는 바로 그 줄에 함께 셈.
+	ReasonATRZero         = "atr_zero"
 	ReasonStopTooWide     = "stop_too_wide"
 	ReasonStopNotPositive = "stop_not_positive"
 
@@ -225,8 +230,8 @@ const (
 	EventGapNotApplied       = "gap_not_applied"      // 「판정 불가 — 갭 조건 미적용」
 	EventBuyReduced          = "buy_reduced"          // 체결 시점 현금·상한 재확인으로 수량을 줄임
 	EventAveragingExhausted  = "averaging_exhausted"  // 3차를 마친 종목에 넷째 물타기 조건
-	EventAveragingBlocked    = "averaging_blocked"    // 논리 손절 사유(또는 판정 불가) · ATR14 결측 · 0(atr_unavailable, D10 77 · 85) · 발동가 ≥ 직전 매수가(trigger_not_below_last_buy, D10 82)로 물타기 금지
-	EventLegBlocked          = "leg_blocked"          // 레그 2 · 3 조건이 맞았지만 ATR14 결측이라 그 회차 레그 주문을 안 냄(atr_unavailable, 회신 2026-12-10 2절) — 단계 소비 없음
+	EventAveragingBlocked    = "averaging_blocked"    // 논리 손절 사유(또는 판정 불가) · ATR14 결측(atr_unavailable, D10 77) · 0(atr_zero — 0 도 결측, 사유만 구분, D10 85 · 회신 2026-12-10 16:40) · 발동가 ≥ 직전 매수가(trigger_not_below_last_buy, D10 82)로 물타기 금지
+	EventLegBlocked          = "leg_blocked"          // 레그 2 · 3 조건이 맞았지만 ATR14 결측이라 그 회차 레그 주문을 안 냄(atr_unavailable · 0 이면 atr_zero, 회신 2026-12-10 2절 · 16:40 1절) — 단계 소비 없음
 	EventNotHeld             = "not_held"             // 규칙을 통과했지만 사지 않음(하루 2건·국면 악화·실적 구간 등)
 	EventSignalUnavailable   = "signal_unavailable"   // 그날 신호 계산 불가(일봉 없음 등)
 	EventDividend            = "dividend"             // 배당 현금 적립

@@ -1,0 +1,74 @@
+# a233 V5d Branch Test Map — ATR 0 의 사유 코드 atr_zero(사람 회신 2026-12-10 16:40 1절: 「0은 결측이다 … 대신 사유 코드를 정확히: 결측(봉 부족)과
+#   0을 원장에서 구분해서 남겨라 … 0에는 atr_zero, 봉 부족에는 atr_unavailable. 새 문구를 리포트에 만들지는 말고 코드만 나눠라」 · 「신규 진입도 같은 규칙이다」) [a233 3.30]
+# 분기 목록은 같은 폴더 v5d--<함수>.before/after.ast.json(tools/logic-map/extract_go_ast.go, 편집 전 · 후 각각 워킹트리에서 뽑음)에서 옮김. 분기를 손으로 읽어 근거로 쓰지 않음.
+# before = 5f6a0b073(기능 브랜치 원격 끝 — laneb.go sha256 d9402b54… · rules.go b872e06d… · report.go 529e0c37…),
+# after = V5d 작업 트리(laneb.go 233da3a8… · rules.go 9cd066b7… · report.go 4d6f20cd…).
+# Function Logic Map: 고친 기존 함수 넷(laneBSignals · entryATR · reporter.atrRuleLines · reporter.v3ReasonLines)의 before AST 를 편집 전에 만듦 + 새 함수 usableATR14(after 만).
+#   account.go 는 상수 하나(ReasonATRZero) 추가와 상수 주석 둘 — 함수 편집 0. tools/a233-lane-paper-compare 는 change base 에 없는 새 도구 디렉터리라 gate ⑤ 대상은 아님(V5 · V5 보강 처분과 같음).
+# CodeGraph: not-applicable — 이 워크트리에 .codegraph/ 색인 없음 · codegraph init 은 브리프 금지. 호출 자리는 rg 로 셈(아래).
+# 「잡은 변이」 는 analysis/mutation/v5d-mutations.txt 의 번호. 시험 이름은 go test -v 이름(하위 시험은 / 뒤).
+# 행동(주문이 서는지 · 수량 · 가격 · 단계 소비)은 안 바뀜 — 바뀐 것은 사건 · not_held 의 사유 코드 값뿐(RED 의 실패 줄이 전부 orders null/[] · 코드만 다름, v5d-red.txt).
+
+## 호출 자리 · ReasonATRUnavailable 생산 자리 전수(rg `ReasonATRUnavailable|atr_unavailable` --glob '!*_test.go', 편집 전 트리)
+| 자리 | 0 이 닿는가 | 처분 |
+| account.go:51 상수 정의 | — | 그대로 + 옆에 ReasonATRZero = "atr_zero" |
+| account.go:228 · 229 EventAveragingBlocked · EventLegBlocked 주석 | — | 주석에 atr_zero 를 적음 |
+| rules.go:231 entryATR 의 `return nil, ReasonATRUnavailable`(`!ok \|\| atr.Sign() <= 0`) | 닿음(평탄 15봉) | usableATR14 의 why 를 돌려줌 → 0 이면 atr_zero. 호출 lanea.go:345 · laneb.go:260 이 not_held 사유로 그대로 남김(레인 A · B, 호출자 편집 0) |
+| laneb.go:205 averaging_blocked(계좌 B) | 닿음 | why → 0 이면 atr_zero |
+| laneb.go:211 leg_blocked(두 계좌) | 닿음 | why → 0 이면 atr_zero |
+| report.go:35 · 1567 주석 | — | 주석에 atr_zero 를 적음 |
+| report.go:1589 atrRuleLines not_held 집계 | 닿음(진입 사유) | `case ReasonATRUnavailable, ReasonATRZero:` — 같은 줄 「ATR 결측 — 손절선 미정」 에 셈 |
+| report.go:1672 v3ReasonLines 물타기 줄 표 | 닿음(물타기 사유) | key() 가 averaging_blocked/atr_zero 를 atr_unavailable 열쇠로 접음 — 같은 줄 「ATR 결측(atr_unavailable)」 에 셈 |
+| testdata/a233-lot1b-report-golden.txt:37 | — | 시험 자료(생산 아님) — 그대로 |
+- atr14 직접 호출(생산): 편집 전 rules.go entryATR · laneb.go laneBSignals 둘 → 편집 뒤 usableATR14 하나(그 둘은 usableATR14 를 부름). 저장된 진입 ATR(Position · Order 의 문자열)을 읽는
+  자리(손절선 · 분할 매도 · 체결 단계 stopLine)는 ReasonATRUnavailable 을 안 씀 — 처분 없음.
+- 원장 검사: CheckRecords 는 사건 · not_held 사유 값을 검사하지 않음(log.Trades 만 봄) — 새 코드 받아들임 처리 「없음」.
+
+## usableATR14(새, rules.go 227-236) — 3 분기
+B1@229 switch · B2@230 case !ok → atr_unavailable · B3@232 case atr.Sign() <= 0 → atr_zero · 둘 다 아니면 (atr, "")
+  B2(봉 부족 · 고가 nil): TestV3EffATR 「missing」 · TestV2EntryATRMissingNoOrder 「missing high」 · TestAveragingATRUnavailable · TestAveragingATRUnavailableSkipsLegs ·
+      TestV5bATRMissingSkipsLegs(셋 다 기대 그대로 atr_unavailable) | 봉 부족에도 atr_zero H02 · 맞바꿈 H03
+  B3(정확히 0): TestV3EffATR 「ATR 0 stays missing」 · TestV2EntryATRMissingNoOrder 「zero ATR flat window」 · TestV3AppendixC/C14 · TestV3AveragingTrigger 「ATR 0 …」 세 행 ·
+      TestV5ATRZeroSkipsAveraging/C71 · /ATR_0_takes_the_missing_path_for_legs_too(기대 atr_zero) | 0 에도 atr_unavailable H01 · 맞바꿈 H03 · 0 조건 삭제 A01 · <0 A05 · 하한까지 A04
+  둘 다 아님(값 있음): TestV5ATRZeroSkipsAveraging/tiny_positive_ATR_is_still_floored · TestV3EffATR 하한 행 | A04
+
+## Account.laneBSignals — before 26 분기(167-278) → after 26 분기(167-278)
+AST 대조: branches 26 개 id · kind · 위치 전부 같음. calls 차이 — `atr14` · `atr.Sign` 이 빠지고 `usableATR14` 가 들어옴(B8 조건식 `!ok || atr.Sign() <= 0` → `why != ""`).
+B8@200 if 쓸 수 없는 ATR(why != "") — 갈래 안 행동(주문 없음 · continue · 단계 소비 없음)은 그대로, 사건 코드만 why
+  B10@204 if a.ID == AccountB → averaging_blocked/why
+    0: C14 · C71 · TestV3AveragingTrigger 「ATR 0 is missing, not floored」 · 「ATR 0 at the last buy price is missing」 · 「tiny price ATR 0 is missing B」 → atr_zero
+    봉 부족: TestAveragingATRUnavailable · TestV5bATRMissingSkipsLegs → atr_unavailable
+    | 0 에도 atr_unavailable D01 · 봉 부족에도 atr_zero D02 · 맞바꿈 D03 · (V5) B-noavg 에도 A03
+  B11@210 if legDue → leg_blocked/why(두 계좌)
+    0: /ATR_0_takes_the_missing_path_for_legs_too(B · B-noavg) · 「ATR 0 is missing, not floored」 · 「ATR 0 at the last buy price is missing」 → atr_zero
+    봉 부족: TestAveragingATRUnavailableSkipsLegs · TestV5bATRMissingSkipsLegs/missing_makes_no_leg_order_… → atr_unavailable
+    | 0 에도 atr_unavailable D04 · 봉 부족에도 atr_zero D05 · 맞바꿈 D06 · (V5 보강) C01~C06 · (옮김) 0 이면 leg_blocked 전 continue A02
+나머지 분기 — V5d 가 안 바꿈(v5b--branch-test-map.txt 그대로).
+
+## entryATR — before 3 분기(227-242) → after 3 분기(242-258)
+B1 조건식 `!ok || atr.Sign() <= 0` → `why != ""`(usableATR14), 돌려주는 사유가 ReasonATRUnavailable 고정 → why. B2(stop_too_wide) · B3(stop_not_positive)는 줄만 밀림.
+B1 참:
+  0: TestV3EffATR 「ATR 0 stays missing」(atr_zero) · TestV2EntryATRMissingNoOrder 「zero ATR flat window」(A · B · B-noavg 주문 0 + not_held/atr_zero — 진입 쪽 0 = 결측 고정 줄, 이미 있었음)
+  봉 부족 · 고가 nil: TestV3EffATR 「missing」 · TestV2EntryATRMissingNoOrder 「missing high」(atr_unavailable)
+  | 0 에도 atr_unavailable D07 · 봉 부족에도 atr_zero D08 · 맞바꿈 D09 · H01~H03
+B1 거짓 · B2 · B3: TestV3EffATR 나머지 행 — V5d 가 안 바꿈.
+
+## reporter.atrRuleLines — before 14 분기(1573-1622) → after 14 분기(1574-1623)
+분기 수 · 종류 같음(줄 +1 — 주석 한 줄). B7@1590 case 에 ReasonATRZero 를 더함(같은 case — 「ATR 결측 — 손절선 미정」 줄).
+B7: TestV5dReportCountsATRZeroWithMissing(not_held atr_unavailable A M + atr_zero B Q → KR 2(A M, B Q), 코드만 바꾼 원장과 머리말 바이트 같음) · TestV2ReportPhrases | atr_zero 뺌 R01
+
+## reporter.v3ReasonLines — before 22 분기(1635-1716) → after 23 분기(1636-1721)
+새 B11@1668 if e.Reason == ReasonATRZero → 열쇠를 atr_unavailable 로(같은 줄 「ATR 결측(atr_unavailable)」). B11 뒤 분기는 번호 +1 · 줄 +5(B11→B12 … B22→B23).
+B11 참: TestV5dReportCountsATRZeroWithMissing(averaging_blocked atr_unavailable B T + atr_zero B Z → KR 2(B T, B Z), 「그 밖 atr_zero」 줄 없음 · 머리말에 atr_zero 글자 없음)
+  | 「그 밖」 으로 샘 R02 · 어느 줄에도 안 셈 R03
+B11 거짓: TestW3cbEntryLadderAveragingReasons(다른 사유 · 「그 밖」 줄) — V5d 가 안 바꿈.
+leg_blocked 는 리포트가 안 셈(V5 보강과 같음 — key() 는 averaging_* 만) — TestV5dReportCountsATRZeroWithMissing 입력에 leg_blocked/atr_zero 한 줄을 넣어 머리말이 같음을 봄.
+
+## 회신 4절 ③ 보강(옛 원장 다시 읽기)
+- atrRuleLines B7 · v3ReasonLines B11 거짓(옛 코드 atr_unavailable 만): TestV5dOldLedgerReportUnchanged — 옛 원장의 리포트 전체를 옛 코드(5f6a0b073)로 만든 골든과 바이트 대조
+  | 옛 코드를 atr_zero 열쇠로 R04 · 진입 줄에서 옛 코드를 안 셈 R05(둘째 판).
+- verify(firstDiff · 생산 편집 없음): TestV5dVerifyRecomputeDiffersOnlyInRecord — 사건 코드만 다른 두 단계의 처음 갈린 곳 = 「기록(events)」(판정은 같고 기록 코드만 갈림).
+
+## 고치지 않은 것
+- 리포트 새 문구 · 새 줄 0(지시). 리포트가 사유 코드 글자를 그대로 찍는 자리는 「그 밖 <코드>」(v3ReasonLines) 하나뿐인데 atr_zero 는 접혀서 거기로 안 감.
+- atr14 · effATR · 레인 A/B 의 not_held 호출자(lanea.go:345 · laneb.go:260) · CheckRecords: diff 0.

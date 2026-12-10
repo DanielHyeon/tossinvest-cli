@@ -415,7 +415,7 @@ func v3Flat(c, h string) []dayBar {
 }
 
 // TestV3EffATR 는 ATR 하한 · 상한을 고정함(D10 83 · v9 19절): ATR_eff = max(ATR14, 0.0266667 × 가격)(rules.json 글자 그대로 — 본문 표의 0.0267 이 아님),
-// 3 × ATR_eff > 25% × 가격이면 신규 진입 금지(stop_too_wide, 경계 25% 는 허용), 결측 · ATR 0 은 그대로 atr_unavailable.
+// 3 × ATR_eff > 25% × 가격이면 신규 진입 금지(stop_too_wide, 경계 25% 는 허용), 결측은 atr_unavailable, ATR 0 도 결측이되 사유는 atr_zero(V5d — 회신 2026-12-10 16:40, 주문 없음은 그대로).
 func TestV3EffATR(t *testing.T) {
 	price := ratio("100000")
 	if got := effATR(ratio("100"), price); got.FloatString(2) != "2666.67" || got.Cmp(ratio("2666.67")) != 0 {
@@ -443,7 +443,7 @@ func TestV3EffATR(t *testing.T) {
 		{"25% exactly allowed", v3Flat("120000", "5000"), "10000", ""},
 		{"just over 25% refused", v3Flat("120000", "5000.5"), "", ReasonStopTooWide},
 		{"missing", v3Flat("100000", "50")[:5], "", ReasonATRUnavailable},
-		{"ATR 0 stays missing", v3Flat("100000", "0"), "", ReasonATRUnavailable},
+		{"ATR 0 stays missing", v3Flat("100000", "0"), "", ReasonATRZero},
 		// 상한 뒤에도 남는 손절선 0 이하 갈래: 1원 단위 아래 종가 0.4 는 0.4 − 3 × 0.02 = 0.34 → 0 으로 맞춰짐.
 		{"stop rounds to zero", v3Flat("0.4", "0.01"), "", ReasonStopNotPositive},
 	} {
@@ -527,14 +527,15 @@ func v3GuardHolding(t *testing.T, id, lastBuy, price, legPrice string, ones int)
 // TestV3AveragingTrigger 는 물타기 발동가를 고정함: 발동가 = 직전 매수 체결가 − 1.5 × max(ATR14, 0.0266667 × D 종가), half-even(D10 83 ATR 하한).
 // 종가 1,050 이면 하한 28.0000… → 1.5 배 42.0000… 이라 ATR 1 이어도 간격 42. 발동가가 직전 매수 체결가보다 낮지 않으면(하한 뒤에는
 // 1.5 × 0.0266667 × 종가 < 0.5 원인 종가 12 원 이하에서만) 물타기 조건을 보지 않고 계좌 B 에만 averaging_blocked trigger_not_below_last_buy(D10 82 (아)).
-// ATR 정확히 0 은 하한으로 채우지 않고 결측 갈래(B 에만 atr_unavailable — D10 85 V3 결정 3, V5 에서 기대값 바뀜). V5 보강(회신 2026-12-10 2절)부터
-// 결측 갈래는 레그 2 · 3 도 안 내고 레그 조건이 맞았으면 두 계좌에 leg_blocked atr_unavailable — ATR 0 두 행의 레그 기대값은 ATR 0 처리에 대한 사람 답에 따라 되돌릴 수 있는 줄.
+// ATR 정확히 0 은 하한으로 채우지 않고 결측 갈래(B 에만 averaging_blocked — D10 85 V3 결정 3, V5 에서 기대값 바뀜). V5 보강(회신 2026-12-10 2절)부터
+// 결측 갈래는 레그 2 · 3 도 안 내고 레그 조건이 맞았으면 두 계좌에 leg_blocked. 사유는 0 이라 atr_zero(V5d — 회신 2026-12-10 16:40 1절 「0은 결측이다」 ·
+// 「결측(봉 부족)과 0을 원장에서 구분」, 주문 기대는 V5 그대로).
 func TestV3AveragingTrigger(t *testing.T) {
 	leg2 := Order{Kind: OrderLimit, Side: SideBuy, Leg: 2, Limit: "1029"}
 	avg1 := Order{Kind: OrderLimit, Side: SideBuy, Qty: "9", Limit: "1039", AveragingTranche: 1}
 	blocked := []Event{{Kind: EventAveragingBlocked, Reason: ReasonAvgTriggerNotBelow}}
-	missing := []Event{{Kind: EventAveragingBlocked, Reason: ReasonATRUnavailable}}
-	missingLeg := append(slices.Clone(missing), Event{Kind: EventLegBlocked, Reason: ReasonATRUnavailable}) // 되돌릴 수 있는 줄(ATR 0 — 사람 답 대기)
+	missing := []Event{{Kind: EventAveragingBlocked, Reason: ReasonATRZero}}
+	missingLeg := append(slices.Clone(missing), Event{Kind: EventLegBlocked, Reason: ReasonATRZero})
 	for _, c := range []struct {
 		name, id, lastBuy, price, leg string
 		ones                          int
@@ -545,8 +546,8 @@ func TestV3AveragingTrigger(t *testing.T) {
 		{"floor widens the gap", AccountB, "1051", "1050", "", 14, []Order{leg2}, nil},
 		// 1,092 − 42.0000… = 1,049.9999… → 1,050 → 종가 1,050 ≤ 1,050 → 물타기 1차(경계 포함).
 		{"floor boundary averages", AccountB, "1092", "1050", "", 14, []Order{avg1}, nil},
-		{"ATR 0 is missing, not floored", AccountB, "1092", "1050", "", 0, nil, missingLeg},          // 되돌릴 수 있는 줄(V5: []Order{leg2}, missing)
-		{"ATR 0 at the last buy price is missing", AccountB, "1050", "1050", "", 0, nil, missingLeg}, // 되돌릴 수 있는 줄(V5: []Order{leg2}, missing)
+		{"ATR 0 is missing, not floored", AccountB, "1092", "1050", "", 0, nil, missingLeg},          // V5 전 기대: []Order{leg2}, B 에 averaging_blocked 한 줄(회신 2026-12-10 16:40 으로 V5 확정)
+		{"ATR 0 at the last buy price is missing", AccountB, "1050", "1050", "", 0, nil, missingLeg}, // V5 전 기대: []Order{leg2}, B 에 averaging_blocked 한 줄(회신 2026-12-10 16:40 으로 V5 확정)
 		// 종가 10 원: 1.5 × 0.266667 = 0.4 → 10 − 0.4 = 9.6 → 10 = 직전 매수가 → 가드(레그는 종가 < 레그가라 없음).
 		{"tiny price ATR 0 is missing B", AccountB, "10", "10", "", 0, nil, missing},
 		{"tiny price guard B-noavg", AccountBNoAvg, "10", "10", "", 0, nil, nil},
