@@ -223,4 +223,4 @@
 | `a236-sdd-test-runs-every-python-suite` | STORY-TOS-a236 | archived |
 | `a237-filldetect-live-sse-asserts-exact-events` | STORY-TOS-a237 | archived |
 | `a238-refresh-call-count` | STORY-TOS-a238 | archived |
-| `a240-logic-stop-local-model-reading-trial` | STORY-TOS-a240 | implemented |
+| `a240-logic-stop-local-model-reading-trial` | STORY-TOS-a240 | archived |

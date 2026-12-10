@@ -1,0 +1,59 @@
+18:39:43
+3.53 2.05 2.05 5/3631 965943
+4772624c4ef594800f63ade5ec674afb6abbe127
+bash tools/gate.sh a240-logic-stop-local-model-reading-trial
+GATE: a240-logic-stop-local-model-reading-trial
+repo: /home/daniel/tossos-work/a240
+
+==> 1/11 tasks.md 확인
+OK: openspec/changes/a240-logic-stop-local-model-reading-trial/tasks.md
+
+==> 2/11 미완료 태스크 확인
+OK: 미완료 태스크 0건
+
+==> 3/11 짝 change 확인 (deploy-pair.txt)
+OK: 짝 선언 없음 — 이 change 는 혼자 배포한다
+
+==> 4/11 gstack 리뷰 기록 확인
+OK: openspec/changes/a240-logic-stop-local-model-reading-trial/review.md
+
+==> 5/11 Function Logic Map 증거 확인
+[logic-map] a240-logic-stop-local-model-reading-trial: base 34da186ca852 → working tree (no landed-commit.txt in HEAD) required 0 function(s) — judged at HEAD 4772624c4ef5
+[logic-map] a240-logic-stop-local-model-reading-trial: the target is the working tree, so this window also holds 12 commit(s) that landed after the base and every existing function they changed is required here too — `--record-landing` cannot narrow it: no landing recorded — no `revision: current` evidence pins a landing for this change
+[logic-map] a240-logic-stop-local-model-reading-trial: evidence complete or diff-proven exempt
+OK: Function Logic Map
+
+==> 6/11 make sdd-check
+make[1]: Entering directory '/home/daniel/tossos-work/a240'
+python3 tools/sdd/sdd_doctor.py
+[tools]
+  OK   rtk: rtk 1.1.0
+  OK   openspec: 1.16.0
+  OK   codegraph: 1.6.7
+  OK   create-context-graph: create-context-graph, version 0.13.1
+  OK   ast-grep: ast-grep 0.45.0
+  OK   docker: Docker version 29.9.2, build a82e528
+[skills]
+  OK   gstack: /home/daniel/.agents/skills/gstack
+  OK   superpowers: /home/daniel/.codex/.tmp/plugins/plugins/superpowers
+[python_modules]
+  FAIL typedb-driver: mode=local raw=/home/daniel/tossos-work/a240/.sdd/.venv/bin/python resolved=unresolved ([Errno 2] No such file or directory: '/home/daniel/tossos-work/a240/.sdd/.venv'); run `make sdd-infra`
+[files]
+  OK   .mcp.json: present
+  OK   .codex/config.toml: present
+  OK   .codex/hooks.json: present
+  OK   .claude/settings.json: present
+  OK   .githooks/pre-commit: present
+  OK   .githooks/post-commit: present
+  OK   tools/sdd-history/refresh_indexes.py: present
+[services]
+  OK   typedb(shared): running
+  OK   neo4j(shared): running
+make[1]: *** [Makefile:136: sdd-doctor] Error 1
+make[1]: Leaving directory '/home/daniel/tossos-work/a240'
+
+GATE FAIL: a240-logic-stop-local-model-reading-trial — make sdd-check 실패
+make: *** [Makefile:187: gate] Error 1
+GATE_RC=2
+18:39:43
+3.53 2.05 2.05 4/3650 966117
