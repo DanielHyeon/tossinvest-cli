@@ -252,6 +252,8 @@ func cleanWorldsJSON(t *testing.T) string {
 // 청산 체결에 level(규칙 값)이 붙음. 1단계 값이 평단 + 진입 ATR 70 으로 올라(1060 → 1099, 물타기 뒤 1056 → 1095 · 사유 step_1:avg_lowered)
 // krWorld 의 둘째 날 S 11:00 고가를 1061 → 1100 으로 옮겨 단계 체결을 유지하고 다시 씀 — 그 결과 B · B-noavg 단계 체결가 · 금액 · 수수료 · 현금만 바뀜.
 // A 의 목표가(1272 · 1272.37) · 진입 · 익절 체결과 us 의 체결은 값 무변(analysis/measurements/v2-stops-atr-ab.txt).
+// 예외 네 번째(V5 보강, 사람 회신 2026-12-10 1절 조건 2 「물타기 체결 때 그 시점의 단계 인덱스를 함께 기록」): kr_avg 계좌 B 의 물타기 체결 하나에
+// "sell_steps_at_averaging":0 한 칸만 붙어 다시 씀 — 그 밖의 칸 · 체결 · 사건 · 원장은 바이트 무변(analysis/measurements/v5-expectation-changes.txt).
 func TestCleanInputByteIdenticalToBefore(t *testing.T) {
 	got := cleanWorldsJSON(t)
 	if os.Getenv("A233_WRITE_CLEAN_GOLDEN") == "1" {

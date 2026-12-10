@@ -26,3 +26,36 @@
 
 # 그 밖에 바꾼 기존 시험 파일 줄: 없음(v3_appendix_c_test.go 는 C14 한 서브시험 · 그 위 주석 두 줄, v3_rules_test.go 는 위 표 행 · missing 변수 한 줄 · 머리 주석 한 줄) — 그리고 자기 리뷰 뒤 더한 표 행 하나
 #   「tiny price guard ATR 1/7 below the floor」(기존 기대값을 바꾸지 않는 새 행: 위 4 · 5 로 빈 「하한으로 채워진 뒤 가드」 경로를 0 < ATR 로 다시 덮음, v5-self-review.txt 1).
+
+# ===== V5 보강(사람 회신 2026-12-10 「V5 병합 결정과 ATR 결측 처리」 1절 조건 1 · 2, 2절) [a233 3.30] =====
+# 모집단: 기준 420e63b34(V5) 의 패키지 시험 전부(최상위 633). 셈 방법: 생산 편집(account.go buyFill · CheckRecords · 칸 셋 · 사건 종류 하나, laneb.go laneBSignals)과
+#   새 시험 파일 v5b_test.go 만 넣고 기존 시험을 고치기 전 `go test -count=1 ./tools/a233-lane-paper-compare`(메모리 상한 6G)에서 실패한 기존 시험을 셈 → 최상위 4
+#   (TestCleanInputByteIdenticalToBefore · TestAveragingATRUnavailableKeepsLegs · TestV3AveragingTrigger 표 행 2 · TestV5ATRZeroSkipsAveraging 하위 1). 그 밖의 기존 시험은 그대로 통과.
+# 「되돌릴 수 있는 줄」 = ATR 0(평탄 봉) 픽스처로 결측 갈래를 타는 줄 — 회신 2절 둘째 줄 「ATR이 0으로 계산된 날은 결측이 아니다 … 주문은 서도 된다」 가 D10 85 V3 결정 3 과
+#   반대라 Manager 가 되묻는 중이고, 이 커밋은 조건식 `!ok || atr.Sign() <= 0` 을 그대로 둠. 사람 답이 「0 은 하한」 이면 이 줄들의 레그 기대값은 V5 값으로 돌아가고
+#   물타기 기대값(C14 · C70 · C71 · 발동가 표의 물타기 · 사건 줄)도 함께 바뀜 — 그때는 조건식 변경과 같은 로트. 실제 결측(봉 부족 · 값 없음) 줄은 되돌리지 않음.
+
+6. TestAveragingATRUnavailableKeepsLegs → 이름 TestAveragingATRUnavailableSkipsLegs (laneb_v1_test.go) — 입력: 창 안 봉 하나의 고가 nil(실제 결측, ATR 0 아님) · 종가 1,050 ≥ 레그가 1,020
+   옛 기대: 두 계좌 레그 2 @1,029 · 사건 B 만 [averaging_blocked/atr_unavailable](D10 78 Manager 기본값 「결측이 레그까지 막지 않음」)
+   새 기대: 두 계좌 주문 0 · 사건 B [averaging_blocked/atr_unavailable, leg_blocked/atr_unavailable] · B-noavg [leg_blocked/atr_unavailable]. 이름이 거짓이 되어 바꿈.
+   회신 2절 첫째 줄 「결측(값이 없음)이면 새 주문을 하나도 만들지 않는다 — 레그 2·3 포함. 사유 코드 atr_unavailable를 레그 건너뜀에도 붙여라」. 되돌리지 않음(실제 결측).
+7. [되돌릴 수 있는 줄] TestV3AveragingTrigger 표 행 「ATR 0 is missing, not floored」 (v3_rules_test.go) — ATR 0 · 직전 매수 1,092 · 종가 1,050 · 레그가 1,020
+   옛 기대(V5): 레그 2 @1,029 · 사건 [averaging_blocked/atr_unavailable]
+   새 기대: 주문 0 · 사건 [averaging_blocked/atr_unavailable, leg_blocked/atr_unavailable](변수 missingLeg). 회신 2절 첫째 줄(결측 갈래 = 레그도 안 냄) — ATR 0 이 결측 갈래인 것은 그대로.
+8. [되돌릴 수 있는 줄] TestV3AveragingTrigger 표 행 「ATR 0 at the last buy price is missing」 — ATR 0 · 직전 매수 1,050 · 종가 1,050
+   옛 기대(V5): 레그 2 @1,029 · 사건 [averaging_blocked/atr_unavailable]
+   새 기대: 주문 0 · 사건 [averaging_blocked/atr_unavailable, leg_blocked/atr_unavailable]. 회신 2절 첫째 줄.
+   (같은 표의 「tiny price ATR 0 is missing B」 · 「tiny price guard B-noavg」 행은 레그 조건이 안 맞아(종가 10 < 레그가 1,020) 기대값 그대로 — 건너뜀 기록은 레그 조건이 맞을 때만.)
+9. [되돌릴 수 있는 줄] TestV5ATRZeroSkipsAveraging/ATR_0_keeps_the_leg_check_on_both_accounts → 이름 /ATR_0_takes_the_missing_path_for_legs_too (v5_test.go) — ATR 0 · 종가 140,000 · 레그가 130,000
+   옛 기대(V5): 두 계좌 레그 2 @137,200 · 사건 B 만 [averaging_blocked/atr_unavailable]
+   새 기대: 두 계좌 주문 0 · 사건 B [averaging_blocked/atr_unavailable, leg_blocked/atr_unavailable] · B-noavg [leg_blocked/atr_unavailable]. 이름이 거짓이 되어 바꿈. 회신 2절 첫째 줄.
+10. TestCleanInputByteIdenticalToBefore (account_delayed_test.go · 골든 testdata/a233-lot1a-clean-ledger-golden.json) — 입력 그대로
+   옛 기대: 골든 바이트(V2 에서 쓴 것)
+   새 기대: kr_avg 계좌 B 의 물타기 체결 하나(logs[2].trades.B[0], 9주 @891 · 사다리 전)에 "sell_steps_at_averaging":0 한 칸 — JSON 구조 대조(골든 전후 python 재귀 비교)에서
+   ADDED /kr_avg/logs/2/trades/B/0/sell_steps_at_averaging 0 한 줄뿐(그 밖 칸 · 체결 · 사건 · 원장 무변). 회신 1절 조건 2 「물타기 체결 때 그 시점의 단계 인덱스를 함께 기록」
+   (0 도 남김 — Manager 보강 지시 B). 시험 머리 주석에 「예외 네 번째」 로 적고 A233_WRITE_CLEAN_GOLDEN=1 로 다시 씀. 되돌리지 않음(ATR 과 무관).
+
+# 그 밖에 바꾼 기존 시험 파일 줄: 기대값이 아닌 주석만 — v3_rules_test.go 머리 주석 두 줄 · 가드 행 주석 한 줄(「결측 갈래와 같게」 → 「결측이 아님」), v5_test.go 머리 주석 두 줄 · leg2 변수 삭제(쓰는 곳이 없어짐),
+#   laneb.go 가드 갈래 주석 한 구절(생산, 「결측 갈래처럼」 → 「결측이 아님」). 바꾸지 않은 ATR 0 기대값: C14 · C70 · C71 · 발동가 표의 물타기 · 사건 줄 · tiny price 행 — 글자 그대로.
+# 바이트 불변 확인(omitempty): 사다리 전 레그 · 물타기 · 레인 A · 잔여 0 의 체결 · 포지션 JSON 에 새 칸 없음 → TestV5bLateLegUnsold/no_leftover_record_outside_late_legs ·
+#   TestV5bAveragingRecordsStep/other_buys_carry_no_step_record, 그리고 위 10 의 골든 구조 대조(물타기 체결 한 칸 밖 무변).

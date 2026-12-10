@@ -1,0 +1,52 @@
+# V5 보강 RED — 사람 회신 2026-12-10 1절 조건 1 · 2, 2절. 선언(칸 둘 · 사건 종류 하나)만 넣고 동작은 V5(420e63b34) 그대로인 트리에서 새 시험만 실행.
+# 명령: systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -p OOMPolicy=continue go test -count=1 -run 'TestV5b' -v ./tools/a233-lane-paper-compare
+# 시각: 2026-12-10T14:14:38+09:00 · HEAD 420e63b34dac36a4b9eebba5f3f7dac5e3662ee4
+=== RUN   TestV5bLateLegUnsold
+=== RUN   TestV5bLateLegUnsold/KR_leg_2_and_3_after_steps_1_and_2
+    v5b_test.go:50: got   /  |  / 
+        want 5/7 / 5/7 | 8/7 / 13/7
+=== RUN   TestV5bLateLegUnsold/B_and_B-noavg_record_the_same
+    v5b_test.go:55: B        /  |  / 
+        B-noavg  /  |  / 
+=== RUN   TestV5bLateLegUnsold/step_7_leaves_the_whole_leg
+    v5b_test.go:64: trade "" position "", want the whole leg 5
+=== RUN   TestV5bLateLegUnsold/no_leftover_record_outside_late_legs
+=== RUN   TestV5bLateLegUnsold/US_fractional_leftover_keeps_the_fraction
+    v5b_test.go:93: trade "" position "", want 1/14
+--- FAIL: TestV5bLateLegUnsold (0.00s)
+    --- FAIL: TestV5bLateLegUnsold/KR_leg_2_and_3_after_steps_1_and_2 (0.00s)
+    --- FAIL: TestV5bLateLegUnsold/B_and_B-noavg_record_the_same (0.00s)
+    --- FAIL: TestV5bLateLegUnsold/step_7_leaves_the_whole_leg (0.00s)
+    --- PASS: TestV5bLateLegUnsold/no_leftover_record_outside_late_legs (0.00s)
+    --- FAIL: TestV5bLateLegUnsold/US_fractional_leftover_keeps_the_fraction (0.00s)
+=== RUN   TestV5bAveragingRecordsStep
+=== RUN   TestV5bAveragingRecordsStep/before_the_ladder_the_step_0_is_written
+    v5b_test.go:105: trade {"market":"KR","symbol":"S","side":"buy","kind":"limit","label":"10:00","price":"1000","qty":"3","amount":"3000","fee":"0","averaging_tranche":1,"avg_price":"1000.0000","position_qty":"13","invested":"3000"}, want sell_steps_at_averaging 0 written
+=== RUN   TestV5bAveragingRecordsStep/after_step_2_the_step_2_is_written
+    v5b_test.go:114: trade {"market":"KR","symbol":"S","side":"buy","kind":"limit","label":"10:00","price":"1000","qty":"3","amount":"3000","fee":"0","averaging_tranche":1,"avg_price":"1000.0000","position_qty":"11","invested":"3000"}, want sell_steps_at_averaging 2
+=== RUN   TestV5bAveragingRecordsStep/other_buys_carry_no_step_record
+--- FAIL: TestV5bAveragingRecordsStep (0.00s)
+    --- FAIL: TestV5bAveragingRecordsStep/before_the_ladder_the_step_0_is_written (0.00s)
+    --- FAIL: TestV5bAveragingRecordsStep/after_step_2_the_step_2_is_written (0.00s)
+    --- PASS: TestV5bAveragingRecordsStep/other_buys_carry_no_step_record (0.00s)
+=== RUN   TestV5bCheckRecordsUnsold
+    v5b_test.go:160: lane A rejects the field: err <nil>, want "lane A position carries lane B ladder fields"
+    v5b_test.go:160: not a number: err <nil>, want "bad unsold_from_late_legs value"
+    v5b_test.go:160: negative: err <nil>, want "bad unsold_from_late_legs value"
+    v5b_test.go:160: zero is not stored: err <nil>, want "unsold_from_late_legs must be a positive number"
+    v5b_test.go:160: without a ladder base: err <nil>, want "inconsistent ladder fields"
+--- FAIL: TestV5bCheckRecordsUnsold (0.00s)
+=== RUN   TestV5bATRMissingSkipsLegs
+=== RUN   TestV5bATRMissingSkipsLegs/missing_makes_no_leg_order_and_records_the_skip_on_both_accounts
+    v5b_test.go:198: B: orders [{"market":"","symbol":"","side":"buy","kind":"limit","limit":"142100","leg":2,"signal_date":""}] events [{"market":"","kind":"averaging_blocked","reason":"atr_unavailable"}], want none and [{"market":"","kind":"averaging_blocked","reason":"atr_unavailable"},{"market":"","kind":"leg_blocked","reason":"atr_unavailable"}]
+    v5b_test.go:198: B-noavg: orders [{"market":"","symbol":"","side":"buy","kind":"limit","limit":"142100","leg":2,"signal_date":""}] events null, want none and [{"market":"","kind":"leg_blocked","reason":"atr_unavailable"}]
+=== RUN   TestV5bATRMissingSkipsLegs/the_skip_is_recorded_only_when_the_leg_was_due
+=== RUN   TestV5bATRMissingSkipsLegs/no_step_is_consumed_and_the_same_leg_stands_when_ATR_returns
+--- FAIL: TestV5bATRMissingSkipsLegs (0.00s)
+    --- FAIL: TestV5bATRMissingSkipsLegs/missing_makes_no_leg_order_and_records_the_skip_on_both_accounts (0.00s)
+    --- PASS: TestV5bATRMissingSkipsLegs/the_skip_is_recorded_only_when_the_leg_was_due (0.00s)
+    --- PASS: TestV5bATRMissingSkipsLegs/no_step_is_consumed_and_the_same_leg_stands_when_ATR_returns (0.00s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.011s
+FAIL
+# rc=1

@@ -88,8 +88,8 @@ C68 하한이 걸린 종목의 3 ATR 손절폭은 8%    (a) TestV3EffATR(3 × AT
 C69 하한은 2.667% — 3배가 8%                (a) TestV3EffATR(ATR_eff / 가격 = 0.0267)
 
 C70 ATR이 정확히 0이면 판정 skip(하한으로 채우지 않음) (a) TestV5ATRZeroSkipsAveraging/C70_ATR_exactly_0_skips_averaging_instead_of_flooring(B · B-noavg 물타기 주문 0 —
-                                            하한으로 채웠다면 발동가 149,436 ≥ 종가 140,000 이라 1주가 섰음) + /ATR_0_keeps_the_leg_check_on_both_accounts(skip 은 물타기 판정만 — 레그 2 는 섬,
-                                            D10 85 Manager 읽기: 손절 · 분할 매도는 당일 ATR 을 안 읽음) + /tiny_positive_ATR_is_still_floored(0 < ATR < 하한은 그대로 하한)
+                                            하한으로 채웠다면 발동가 149,436 ≥ 종가 140,000 이라 1주가 섰음) + /ATR_0_takes_the_missing_path_for_legs_too(V5 보강 — 회신 2026-12-10 2절로 결측 갈래는 레그 2 · 3 도 안 내고
+                                            두 계좌 leg_blocked atr_unavailable; ATR 0 처리 사람 답 대기라 되돌릴 수 있는 줄. 손절 · 분할 매도는 당일 ATR 을 안 읽음) + /tiny_positive_ATR_is_still_floored(0 < ATR < 하한은 그대로 하한)
 C71 ATR 0이면 사유에 결측으로 남는다      (a) TestV5ATRZeroSkipsAveraging/C71_ATR_0_is_recorded_as_missing_on_B_only(B: averaging_blocked/atr_unavailable 한 줄 · B-noavg 기록 없음)
                                             + TestV3AppendixC/C14_ATR_near_0_no_trigger · TestV3AveragingTrigger 표 행 「ATR 0 is missing, not floored」 등. 사유 코드는 기존 atr_unavailable —
                                             v10 의 문구 「ATR 결측 — 판정하지 않음」 은 리포트에 따로 없음(리포트의 물타기 안 한 사유 줄은 「ATR 결측(atr_unavailable)」, report.go 는 V5 밖)

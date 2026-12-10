@@ -196,18 +196,25 @@ func (a *Account) laneBSignals(c *dayCtx, sigs []CandidateSignal, log *DayLog) e
 			continue
 		}
 		closeD := s[len(s)-1].close
+		legDue := p.Legs < maxLegs && isoWeek(c.in.Date) > isoWeek(p.LastLegDate) && closeD.Cmp(mustRat(p.LastLegPrice)) >= 0 && pass[p.Symbol]
 		if atr, ok := atr14(s); !ok || atr.Sign() <= 0 {
 			// ATR 결측: 물타기 조건을 잴 수 없어 주문 없음(0 으로 채우지 않음, D10 77). 사유는 B 만 남김 — B-noavg 는 물타기 단계 자체가 없음.
 			// ATR 정확히 0(창 안 봉이 전부 평탄 — 거래정지 · 데이터 결함)도 결측과 같은 길임: 하한으로 채우면 데이터 오류가 주문이 됨(D10 85 V3 결정 3,
 			// entryATR 과 같은 판정). 음수는 TR 이 절댓값 최대라 atr14 가 만들지 않음.
-			// 레그 2 · 3 판정은 「조건 안 닿음」 과 같이 이어서 봄(D10 78 Manager 기본값 — 결측이 레그까지 막지 않음, 두 계좌 같게).
 			if a.ID == AccountB {
 				log.event(a, m, p.Symbol, EventAveragingBlocked, ReasonATRUnavailable, "")
 			}
+			// 결측이면 레그 2 · 3 주문도 안 냄(사람 회신 2026-12-10 2절 「새 주문을 하나도 만들지 않는다 — 레그 2·3 포함」, 옛 D10 78 Manager 기본값을 바꿈).
+			// 그 회차만 건너뜀 — Legs · 직전 레그가 · 일을 안 바꾸므로 ATR 이 돌아온 회차에 같은 레그가 같은 조건으로 다시 섬(단계 소비 없음).
+			// 건너뜀은 레그 조건이 맞았을 때만 두 계좌 같게 남김(안 나간 레그 주문 수를 세게).
+			if legDue {
+				log.event(a, m, p.Symbol, EventLegBlocked, ReasonATRUnavailable, "")
+			}
+			continue
 		} else if trig := roundHalfEven(sub(mustRat(p.LastBuyPrice), mul(avgATRMult, effATR(atr, closeD))), priceUnit[m]); trig.Cmp(mustRat(p.LastBuyPrice)) >= 0 {
 			// 발동가의 ATR 은 ATR_eff = max(ATR14, 0.0266667 × D 종가)(D10 83 — 진입 ATR 과 같은 하한, 0 < ATR < 하한 만 하한으로 채움 · 0 은 위 결측 갈래).
 			// 발동가가 직전 매수 체결가보다 낮지 않음(하한 뒤에는 1.5 × ATR_eff 가 맞춤으로 0 인 아주 싼 종목) — 하락 없이 물타기가 나므로
-			// 조건을 보지 않음(D10 82 (아) G7). 사유는 B 만 남기고 레그 판정은 결측 갈래처럼 이어서 봄(두 계좌 같게).
+			// 조건을 보지 않음(D10 82 (아) G7). 사유는 B 만 남기고 레그 판정은 이어서 봄(결측이 아님 — 두 계좌 같게).
 			if a.ID == AccountB {
 				log.event(a, m, p.Symbol, EventAveragingBlocked, ReasonAvgTriggerNotBelow, "")
 			}
@@ -219,7 +226,7 @@ func (a *Account) laneBSignals(c *dayCtx, sigs []CandidateSignal, log *DayLog) e
 			}
 			continue
 		}
-		if p.Legs < maxLegs && isoWeek(c.in.Date) > isoWeek(p.LastLegDate) && closeD.Cmp(mustRat(p.LastLegPrice)) >= 0 && pass[p.Symbol] {
+		if legDue {
 			buys = append(buys, Order{Market: m, Symbol: p.Symbol, Sector: p.Sector, Side: SideBuy, Kind: OrderLimit,
 				Budget: fmtMoney(m, floorTo(mul(legBudget, b.equity), moneyUnit[m])), Limit: fmtPrice(m, floorTo(mul(closeD, legDiscount), priceUnit[m])),
 				Leg: p.Legs + 1, SignalDate: c.in.Date})
