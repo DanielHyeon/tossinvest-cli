@@ -1,0 +1,60 @@
+a233 V5d 병합 트리 검증(Manager, 2026-12-10) — 로컬 병합 aae64169f(로트 f66d05c39 --no-ff, push 전)
+도구 폴더 트리 해시: 병합 35c4cba56af4dd6b8c3aea6f696f315218570193 = 로트 35c4cba56af4dd6b8c3aea6f696f315218570193
+사본(git archive HEAD) · 메모리 상한 6G:
+test_rc=0
+vet_rc=0
+gofmt:[]
+top-level pass 640 fail 0 []
+
+tools/ numstat(5f6a0b073..aae64169f):
+8	3	tools/a233-lane-paper-compare/account.go
+4	3	tools/a233-lane-paper-compare/account_v2_test.go
+4	4	tools/a233-lane-paper-compare/laneb.go
+9	4	tools/a233-lane-paper-compare/report.go
+20	4	tools/a233-lane-paper-compare/rules.go
+125	0	tools/a233-lane-paper-compare/testdata/a233-v5d-old-ledger-report-golden.txt
+3	3	tools/a233-lane-paper-compare/v3_appendix_c_test.go
+9	8	tools/a233-lane-paper-compare/v3_rules_test.go
+7	8	tools/a233-lane-paper-compare/v5_test.go
+1	1	tools/a233-lane-paper-compare/v5b_test.go
+62	0	tools/a233-lane-paper-compare/v5d_oldledger_test.go
+67	0	tools/a233-lane-paper-compare/v5d_test.go
+
+기존 시험 파일에서 바뀐 기대값 줄(주석 제외) — 전부 사유 코드 ReasonATRUnavailable → ReasonATRZero:
+-		}, ReasonATRUnavailable},
++		}, ReasonATRZero},
+-		if got := v1Run(t, a, ctx, evalLaneB(ctx)); len(got.Orders) != 0 || jsonOf(t, got.Events) != jsonOf(t, []Event{{Kind: EventAveragingBlocked, Reason: ReasonATRUnavailable}}) {
+-			t.Errorf("orders %s events %s, want none and atr_unavailable (ATR exactly 0 is missing)", jsonOf(t, got.Orders), jsonOf(t, got.Events))
++		if got := v1Run(t, a, ctx, evalLaneB(ctx)); len(got.Orders) != 0 || jsonOf(t, got.Events) != jsonOf(t, []Event{{Kind: EventAveragingBlocked, Reason: ReasonATRZero}}) {
++			t.Errorf("orders %s events %s, want none and atr_zero (ATR exactly 0 is missing)", jsonOf(t, got.Orders), jsonOf(t, got.Events))
+-		{"ATR 0 stays missing", v3Flat("100000", "0"), "", ReasonATRUnavailable},
++		{"ATR 0 stays missing", v3Flat("100000", "0"), "", ReasonATRZero},
+-	missing := []Event{{Kind: EventAveragingBlocked, Reason: ReasonATRUnavailable}}
+-	missingLeg := append(slices.Clone(missing), Event{Kind: EventLegBlocked, Reason: ReasonATRUnavailable}) // 되돌릴 수 있는 줄(ATR 0 — 사람 답 대기)
++	missing := []Event{{Kind: EventAveragingBlocked, Reason: ReasonATRZero}}
++	missingLeg := append(slices.Clone(missing), Event{Kind: EventLegBlocked, Reason: ReasonATRZero})
+-		{"ATR 0 is missing, not floored", AccountB, "1092", "1050", "", 0, nil, missingLeg},          // 되돌릴 수 있는 줄(V5: []Order{leg2}, missing)
+-		{"ATR 0 at the last buy price is missing", AccountB, "1050", "1050", "", 0, nil, missingLeg}, // 되돌릴 수 있는 줄(V5: []Order{leg2}, missing)
++		{"ATR 0 is missing, not floored", AccountB, "1092", "1050", "", 0, nil, missingLeg},          // V5 전 기대: []Order{leg2}, B 에 averaging_blocked 한 줄(회신 2026-12-10 16:40 으로 V5 확정)
++		{"ATR 0 at the last buy price is missing", AccountB, "1050", "1050", "", 0, nil, missingLeg}, // V5 전 기대: []Order{leg2}, B 에 averaging_blocked 한 줄(회신 2026-12-10 16:40 으로 V5 확정)
+-	blocked := []Event{{Kind: EventAveragingBlocked, Reason: ReasonATRUnavailable}}
++	blocked := []Event{{Kind: EventAveragingBlocked, Reason: ReasonATRZero}}
+-		legBlocked := Event{Kind: EventLegBlocked, Reason: ReasonATRUnavailable}
++		legBlocked := Event{Kind: EventLegBlocked, Reason: ReasonATRZero}
+
+사유 코드를 읽는 생산 자리(시험 파일 제외 전수):
+tools/a233-lane-paper-compare/account.go:51:	ReasonATRUnavailable = "atr_unavailable"
+tools/a233-lane-paper-compare/account.go:56:	ReasonATRZero         = "atr_zero"
+tools/a233-lane-paper-compare/report.go:1590:				case ReasonATRUnavailable, ReasonATRZero:
+tools/a233-lane-paper-compare/report.go:1668:			if e.Reason == ReasonATRZero {
+tools/a233-lane-paper-compare/report.go:1669:				return ReasonATRUnavailable, true
+tools/a233-lane-paper-compare/report.go:1677:		{ReasonATRUnavailable, "ATR 결측(atr_unavailable)"},
+tools/a233-lane-paper-compare/rules.go:231:		return nil, ReasonATRUnavailable
+tools/a233-lane-paper-compare/rules.go:233:		return nil, ReasonATRZero
+
+글자 값을 직접 적은 시험(상수 이름이 아니라 문자열):
+tools/a233-lane-paper-compare/laneb_v1_test.go:268:		{AccountB, []Event{{Kind: EventAveragingBlocked, Reason: "atr_unavailable"}}},
+tools/a233-lane-paper-compare/laneb_v1_test.go:300:		legBlocked := Event{Kind: EventLegBlocked, Reason: "atr_unavailable"}
+tools/a233-lane-paper-compare/laneb_v1_test.go:301:		wantEv := map[string][]Event{AccountB: {{Kind: EventAveragingBlocked, Reason: "atr_unavailable"}, legBlocked}, AccountBNoAvg: {legBlocked}}[id]
+tools/a233-lane-paper-compare/w3cb_report_test.go:108:				ev(AccountB, "T", EventAveragingBlocked, "atr_unavailable"),
+→ "atr_unavailable" 는 넷, "atr_zero" 는 0 — Manager 변이 q1(값의 철자 변경)이 생존한 까닭.

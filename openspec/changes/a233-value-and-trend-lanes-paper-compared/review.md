@@ -1637,3 +1637,16 @@ Manager 가 아래 「대조」 칸의 항목을 코드에서 직접 다시 읽�
   4. 체결 기록 쪽 새 칸의 원장 검사(레그가 아닌 체결의 `late_leg_unsold` · 0..7 밖의 `sell_steps_at_averaging`)는 없음 — 포지션 쪽 칸만 검사.
 - **not-applicable**: 다중 적대 리뷰 · 정식 변이 원장 — 오프라인 종이 비교 도구라 비례 원칙으로 구현자 자기 리뷰 1회(`v5b-self-review.txt` — blocker 0) + Manager 독립 변이. CodeGraph: 로트 워크트리에 색인 없음 → `rg` 로 대체(구현자 보고).
 - **병합**: 기능 브랜치 `b7f154660`(--no-ff). main 은 따로 승인.
+
+## 48. V5d — ATR 사유 코드 분리(0 은 `atr_zero` · 봉 부족은 `atr_unavailable`, D10 105 · 106) — Manager 독립 검증(2026-12-10, 로컬 병합 `aae64169f` · push 는 사람 보고 대기)
+
+로트 `f66d05c39`(브랜치 `feat/a233-v5d-atr-zero-reason`, 기준 `5f6a0b073`). 사람 조건 셋(D10 106): ① 행동 0 변화 ② 시험 두 줄(0 → `atr_zero` · 봉 부족 → `atr_unavailable`) ③ 옛 원장 재읽기에서 판정이 달라지는 곳 0 + 진입 쪽 「0 = 결측」 고정 시험 유무.
+
+- **병합 트리**(`analysis/measurements/v5d-merged-verify.txt`): 도구 폴더 트리 해시가 로트와 같음(`35c4cba5…`). 사본에서 640/0(기준 637 + 새 시험 3) · `go vet` rc 0 · `gofmt -l` 빈 출력. `tools/` 변경은 생산 넷(`account.go` +8/−3 · `rules.go` +20/−4 · `laneb.go` +4/−4 · `report.go` +9/−4) + 시험 · 골든 하나. 도구 폴더 · change 디렉터리 밖 변경 0.
+- **① 행동 0 변화**: 기존 시험 파일에서 바뀐 기대값 줄(주석 제외)을 Manager 가 `git diff -U0` 로 전수 — 전부 `ReasonATRUnavailable` → `ReasonATRZero` 이고 주문 · 수량 · 체결 기대가 바뀐 줄 0(같은 파일 60행 기록). 리포트: `atr_zero` 는 진입 줄 「ATR 결측 — 손절선 미정」 · 물타기 줄 「ATR 결측(atr_unavailable)」 에 함께 셈 — 새 문구 · 새 줄 0(`TestV5dReportCountsATRZeroWithMissing` 이 두 원장의 머리말 바이트 동일로 고정).
+- **② 한 규칙**: 0 과 봉 부족을 가르는 자리는 `rules.go` `usableATR14` 한 곳, 진입(`entryATR`) · 물타기 · 레그(`laneBSignals`)가 그것을 씀. 진입 쪽 「0 = 결측」 고정 시험은 이미 있었음(`TestV2EntryATRMissingNoOrder` 의 평탄 창 행 · `TestV3EffATR` 「ATR 0 stays missing」) — 새 줄 없이 기대 코드만 바뀜.
+- **③ 옛 원장**: 사유 코드를 읽는 생산 자리는 리포트 둘뿐(Manager `rg` 전수 — 주문 · 수량 · 손절 · 단계 판정에 닿는 자리 0). 옛 코드로 만든 리포트 골든과 바이트 대조(`TestV5dOldLedgerReportUnchanged`). **숨기지 않고 적는 한 자리 — `verify` 의 다시 계산**: V5d 전에 ATR 0 인 날이 `atr_unavailable` 로 저장된 단계는 다시 계산하면 `atr_zero` 가 나와 기록(events)에서 바이트가 갈린다(계좌 · 체결 · 진행은 같음 — `TestV5dVerifyRecomputeDiffersOnlyInRecord`). 저장된 단계는 0개(§47 실측)라 지금 걸리는 것은 없음.
+- **변이(병합 트리)**: 구현자 53/53 CAUGHT(v5b 36 — 그대로 25 · 앵커만 옮김 11 — + D01~D09 · H01~H03 · R01~R05, `analysis/mutation/v5d-merged-impl-mutations.txt`). Manager 독립 여섯(`v5d-merged-mgr-mutations.txt`, 스크립트 `analysis/harness/v5d_mgr_mutation/manager_mutate.py`): q2~q6 CAUGHT, **q1 SURVIVED** — 상수 `ReasonATRZero` 의 값을 `"atr_zero"` 에서 다른 철자로 바꿔도 640건이 전부 통과한다. 시험이 모두 상수 이름으로 비교하고 글자 값 `"atr_zero"` 를 직접 적은 시험 · 골든이 0 이기 때문(`"atr_unavailable"` 은 넷이 직접 적음). 사람이 정한 코드 글자(「0에는 `atr_zero`」)가 시험으로 고정돼 있지 않다는 뜻 — 행동 결함은 아님. **사람 조건(생존이 나오면 시험을 더하지 말고 먼저 보고)에 따라 시험을 더하지 않았고 병합 push 를 멈춤.**
+- 구현자 기록의 작은 오류: `v5d-expectation-changes.txt` 가 골든을 「93 줄」 이라 적음(빈 줄을 뺀 수 — 실제 125 줄, sha256 은 맞음).
+
+사람이 볼 것: q1 처분(글자 값을 고정하는 시험 한 줄을 더하고 병합 push 할지).

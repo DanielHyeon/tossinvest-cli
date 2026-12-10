@@ -1,0 +1,11 @@
+SOURCE sha256 8bd56df65b2d7cadac04aabc6a5299408627948378e0aaeb18775f8052174ad0
+CONTROL (무변이) SURVIVED []
+q1 SURVIVED | 코드 값의 철자를 바꿈(상수 이름은 그대로 — 글자 값 「atr_zero」 를 고정한 시험이 있어야 잡힘) | account.go | 잡은 시험: -
+q2 CAUGHT | ATR 0 인 날 물타기 금지 기록을 안 남김(봉 부족만 남김) | laneb.go | 잡은 시험: TestV3AppendixC, TestV3AppendixC/C14_ATR_near_0_no_trigger, TestV3AveragingTrigger, TestV5ATRZeroSkipsAveraging, TestV5ATRZeroSkipsAveraging/ATR_0_takes_the_missing_path_for_legs_too, TestV5ATRZeroSkipsAveraging/C71_ATR_0_is_recorded_as_missing_on_B_only
+q3 CAUGHT | ATR 0 인 날 레그 건너뜀을 B 에만 남김(B-noavg 는 빠짐) | laneb.go | 잡은 시험: TestV5ATRZeroSkipsAveraging, TestV5ATRZeroSkipsAveraging/ATR_0_takes_the_missing_path_for_legs_too
+q4 CAUGHT | 리포트 진입 줄: atr_zero 를 「ATR 결측」 이 아니라 「손절선 0 이하」 에 셈 | report.go | 잡은 시험: TestV5dReportCountsATRZeroWithMissing
+q5 CAUGHT | 리포트 물타기 줄: atr_zero 를 「발동가 ≥ 직전 매수가」 줄에 합침 | report.go | 잡은 시험: TestV5dReportCountsATRZeroWithMissing
+q6 CAUGHT | 레그 건너뜀 사유를 B-noavg 에만 옛 코드로(두 계좌가 갈림) | laneb.go | 잡은 시험: TestV5ATRZeroSkipsAveraging, TestV5ATRZeroSkipsAveraging/ATR_0_takes_the_missing_path_for_legs_too
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 8bd56df65b2d7cadac04aabc6a5299408627948378e0aaeb18775f8052174ad0 unchanged
+합계 CAUGHT 5 · SURVIVED 1
