@@ -1,0 +1,24 @@
+a233 T1(시험 전용 · 행동 0줄) — Manager 병합 트리 검증 (2026-12-11)
+
+기준(기능 브랜치)  c4bac4967
+로트                9fcc7669a  (test/a233-t1-pin-streak-per-market-and-atr-zero-literal, 원격과 일치)
+로컬 병합           e5a5da84a  (--no-ff)
+
+범위: git diff --stat HEAD^1 HEAD -- tools/  →  tools/a233-lane-paper-compare/t1_pin_test.go 한 파일(+121). _test.go 가 아닌 .go 변경 0.
+      그 밖은 analysis/harness/t1_mutation/mutate.py · analysis/mutation/t1-mutations.txt · analysis/tdd/t1-green.txt.
+
+병합 트리 사본(git archive HEAD → tools/a233-lane-paper-compare-mgr-<pid>, MemoryMax=6G · MemorySwapMax=0):
+  go test -count=1 -json .   rc 0   pass 655 · fail 0  (`/` 없는 Test 이름. 전 653 → +2: TestT1RegimeUnjudgedStreakPerMarket · TestT1ATRZeroLiteralInRecord)
+  go vet .                   rc 0
+  gofmt -l .                 빈 출력
+
+변이(병합 트리에서 재실행 — 무변이 대조군 앞뒤 GREEN · 원본 sha256 불변):
+  Manager  v8  CAUGHT  (TestT1RegimeUnjudgedStreakPerMarket)   — review §49 에서 생존했던 것
+  Manager  q1  CAUGHT  (TestT1ATRZeroLiteralInRecord)          — review §48 에서 생존했던 것
+  구현자   t01~t05  5/5 CAUGHT
+  원문: analysis/mutation/t1-merged-mgr-mutations.txt · t1-merged-impl-mutations.txt
+
+Manager 가 시험 파일에서 확인한 것:
+  - 기대값은 글자 그대로("atr_zero" · 알림 머리 줄 · 항목 줄 전체) — 상수 ReasonATRZero 를 기대값으로 쓰지 않음.
+  - 행 (ii): KR 2회 → US 1회 → KR 1회 는 KR 줄 하나가 나온다(지금 행동 고정 — D10 106 의 세는 단위). 사람 예시 문장과 다른 점은 D10 108 Manager 읽기 ③.
+  - 행 (iv)(다른 시장의 판정된 날도 끊지 않음)는 구현자가 자기 변이 t05 생존을 보고 더한 것 — 범위 ① 안.

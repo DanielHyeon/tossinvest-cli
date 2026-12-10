@@ -1,0 +1,10 @@
+SOURCE sha256 f49336496ef40819834ce5e5e4b3c6764de2afcf86b8b72c11c242011951cc90
+CONTROL (무변이) SURVIVED []
+t01 CAUGHT | 다른 시장의 판정 불가일이 그 사이에 끼면 줄을 끊음(행 (ii) 가 잡아야 함) | report_v4.go | 잡은 시험: TestT1RegimeUnjudgedStreakPerMarket
+t02 CAUGHT | 알림 줄이 첫 시장만 찍힘(행 (iii) 이 잡아야 함) | report_v4.go | 잡은 시험: TestT1RegimeUnjudgedStreakPerMarket
+t03 CAUGHT | atr_zero 와 atr_unavailable 값 맞바꿈 | account.go | 잡은 시험: TestAveragingATRUnavailable, TestAveragingATRUnavailableSkipsLegs, TestT1ATRZeroLiteralInRecord, TestV5dReportCountsATRZeroWithMissing
+t04 CAUGHT | 판정 불가 연속을 KR 만 셈(행 (iii) 이 잡아야 함) | report_v4.go | 잡은 시험: TestT1RegimeUnjudgedStreakPerMarket
+t05 CAUGHT | 다른 시장의 판정된 날이 그 사이에 끼면 줄을 끊음 | report_v4.go | 잡은 시험: TestT1RegimeUnjudgedStreakPerMarket
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 f49336496ef40819834ce5e5e4b3c6764de2afcf86b8b72c11c242011951cc90 unchanged
+합계 CAUGHT 5

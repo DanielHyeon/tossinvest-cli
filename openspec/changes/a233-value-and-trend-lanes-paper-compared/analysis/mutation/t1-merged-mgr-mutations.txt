@@ -1,0 +1,12 @@
+SOURCE sha256 f49336496ef40819834ce5e5e4b3c6764de2afcf86b8b72c11c242011951cc90
+CONTROL (무변이) SURVIVED []
+v8 CAUGHT | 판정 불가 연속 세기가 시장 사이로 샘(KR 끝의 줄이 US 로 이어짐) | report_v4.go | 잡은 시험: TestT1RegimeUnjudgedStreakPerMarket
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 f49336496ef40819834ce5e5e4b3c6764de2afcf86b8b72c11c242011951cc90 unchanged
+합계 CAUGHT 1
+SOURCE sha256 f49336496ef40819834ce5e5e4b3c6764de2afcf86b8b72c11c242011951cc90
+CONTROL (무변이) SURVIVED []
+q1 CAUGHT | 코드 값의 철자를 바꿈(상수 이름은 그대로 — 글자 값 「atr_zero」 를 고정한 시험이 있어야 잡힘) | account.go | 잡은 시험: TestT1ATRZeroLiteralInRecord
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 f49336496ef40819834ce5e5e4b3c6764de2afcf86b8b72c11c242011951cc90 unchanged
+합계 CAUGHT 1
