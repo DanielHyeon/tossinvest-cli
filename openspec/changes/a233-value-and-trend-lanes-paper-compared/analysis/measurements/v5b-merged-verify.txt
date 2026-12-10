@@ -1,0 +1,35 @@
+# a233 V5(본체 420e63b34 + 보강 b5ff0ff74) 병합 트리 검증 — Manager, 2026-12-10
+병합 커밋: b7f154660 (기능 브랜치, --no-ff, 로트 feat/a233-v5-leg-ladder-base-atr-zero 끝 b5ff0ff74 = 원격)
+도구 폴더 트리 해시: 병합 3021108ca698fdb2067c31c5a360a52c69fd288d = 로트 3021108ca698fdb2067c31c5a360a52c69fd288d
+
+## 시험(git archive 사본 · 메모리 상한 6G)
+go test -count=1 -json . → rc 0 · 최상위 시험 637 통과 · 실패 0 · 건너뜀 0(하위 시험 490 통과) — 전 633(V5 본체) + 새 4(v5b_test.go)
+go vet . → rc 0
+gofmt -l . → 빈 출력(gofmt 있음)
+
+## tools/ diff 범위(git diff --numstat cc205be36 b7f154660 -- tools)
+39  7   account.go            (V5 본체 +7/−2 + 보강 +32/−5)
+14  5   laneb.go              (V5 본체 +4/−2 + 보강 +10/−3)
+2   0   account_delayed_test.go
+10  12  laneb_v1_test.go
+1   1   testdata/a233-lot1a-clean-ledger-golden.json   (물타기 체결 한 건에 "sell_steps_at_averaging":0 한 칸 — 「0 도 기록」 조건)
+4   3   v3_appendix_c_test.go
+14  7   v3_rules_test.go
+326 0   v5_test.go
+232 0   v5b_test.go
+생산 파일은 account.go · laneb.go 둘뿐. 문서 커밋 0cd2c7f3e · 1e1f3017e 는 tools/ 0줄.
+
+## 변이(analysis/mutation/v5b-merged-mutations.txt)
+Manager 11: CAUGHT 11 · 생존 0 · 대조군 앞뒤 GREEN
+구현자 36: CAUGHT 36 · 생존 0 · 대조군 앞뒤 GREEN
+사람이 이름 댄 「ATR 결측으로 레그를 만들어 보는 변이」: 구현자 C01(continue 삭제) · Manager n1(B-noavg 에만 레그가 섬) — 둘 다 CAUGHT.
+n1 을 잡은 시험에는 봉 부족 · 고가 없음으로 만든 결측 시험(TestAveragingATRUnavailableSkipsLegs)이 들어 있어 ATR 0 줄을 되돌려도 잡힘.
+
+## 저장된 원장의 늦은 레그 — 회신 1절 실측
+방법: V5 전(cc205be36) · V5(420e63b34) 도구를 각각 빌드해 기본 상태 경로에 verify(저장한 입력만으로 단계마다 다시 계산해 저장본과 바이트 대조 — 읽기 전용).
+결과: 둘 다 rc 1 「verify: 검증할 상태 단계가 없음」 — 저장된 단계 0 → 저장된 포지션 0 → 사다리 시작 뒤 체결된 레그 0.
+범위: 기본 경로만 봄(다른 경로에 상태가 있는지는 안 봄).
+따라서 회신 5절 「병합 뒤 첫 실행에서 원장 검사가 잡아내는지」 는 실제 자료로 볼 것이 없음. 코드로 말할 수 있는 것:
+- CheckRecords 는 옛 원장의 늦은 레그를 못 잡음 — 원장에는 레그와 사다리 시작의 선후가 없고, 새 칸(unsold_from_late_legs)은 새 코드가 쓴 체결에만 생김(빈 값 = 0 으로 통과).
+- verify(재계산)는 그 레그가 체결된 단계에서 ladder_base 가 달라져 「다시 계산한 값과 다름」 을 냄 — 추론이고 미실측(옛 도구가 쓴 상태가 없음).
+- 부수: 물타기 체결 기록에 새 칸이 붙어, 옛 도구가 쓴 상태에 물타기 체결이 있으면 새 verify 가 그 단계에서 다르다고 답함(저장 단계 0 이라 지금 걸리는 것 없음).
