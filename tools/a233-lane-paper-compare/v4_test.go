@@ -82,24 +82,24 @@ func TestV4ReduceLargestFirstAllAccounts(t *testing.T) {
 		{"largest first, not loss first", "1000000", map[string]string{"X": "1100", "Y": "900"},
 			[]pos{{"X", "1000", "1000.0000"}, {"Y", "1000", "1000.0000"}},
 			[]Order{{Symbol: "X", Qty: "455", Reason: "regime_reduce", ReduceNeed: "5000/11"}},
-			"cap=0.50 exposure=2000000 reason_sells=0 reduce=500500"},
+			"cap_from=0.90 cap=0.50 exposure=2000000 reason_sells=0 reduce=500500"},
 		// 현금 0 · 노출 300,000 → 150,000 초과. X(110,000) 전량 100주(필요 136.36… 이 보유를 넘어 보유 전량) → Z(100,000) 40주.
 		// 손실 큰 순이면 Y(−10%) 부터, 작은 순이면 Y(90,000) 부터.
 		{"spills to the next largest", "0", map[string]string{"X": "1100", "Y": "900", "Z": "1000"},
 			[]pos{{"X", "100", "1000.0000"}, {"Y", "100", "1000.0000"}, {"Z", "100", "1000.0000"}},
 			[]Order{{Symbol: "X", Qty: "100", Reason: "regime_reduce", ReduceNeed: "1500/11"}, {Symbol: "Z", Qty: "40", Reason: "regime_reduce", ReduceNeed: "40"}},
-			"cap=0.50 exposure=300000 reason_sells=0 reduce=150000"},
+			"cap_from=0.90 cap=0.50 exposure=300000 reason_sells=0 reduce=150000"},
 		// 같은 평가액 1,000,000 두 종목 → 종목코드 순 X 먼저 500주(손실 큰 순이면 Y — 평단 1100 이라 −9%).
 		{"tie by symbol", "1000000", map[string]string{"X": "1000", "Y": "1000"},
 			[]pos{{"X", "1000", "900.0000"}, {"Y", "1000", "1100.0000"}},
 			[]Order{{Symbol: "X", Qty: "500", Reason: "regime_reduce", ReduceNeed: "500"}},
-			"cap=0.50 exposure=2000000 reason_sells=0 reduce=500000"},
+			"cap_from=0.90 cap=0.50 exposure=2000000 reason_sells=0 reduce=500000"},
 		// 가격 순과 평가액 순이 갈림: X 100주 × 2,000 = 200,000 · Y 1,000주 × 1,000 = 1,000,000, 현금 0 → 600,000 초과.
 		// 평가액 큰 Y 가 혼자 600주로 덮음(가격 순이면 비싼 X 100주 전량 + Y 400주 — 수량 아닌 평가액이 순서임을 고정).
 		{"value not price", "0", map[string]string{"X": "2000", "Y": "1000"},
 			[]pos{{"X", "100", "1000.0000"}, {"Y", "1000", "1000.0000"}},
 			[]Order{{Symbol: "Y", Qty: "600", Reason: "regime_reduce", ReduceNeed: "600"}},
-			"cap=0.50 exposure=1200000 reason_sells=0 reduce=600000"},
+			"cap_from=0.90 cap=0.50 exposure=1200000 reason_sells=0 reduce=600000"},
 	}
 	for _, cs := range cases {
 		for _, i := range v4Accounts {
@@ -135,10 +135,10 @@ func TestV4ReasonSellsCountFirstLaneB(t *testing.T) {
 	}{
 		// 총자산 3,000,000 · 노출 2,000,000 → Y 900,000 정리 뒤 1,100,000 ≤ 1,500,000 — 추가 정정 0.
 		{"reason sell clears the excess", "1000000", "1000", []Order{{Symbol: "Y", Qty: "1000", Reason: "logic_stop:" + stop}},
-			"cap=0.50 exposure=2000000 reason_sells=900000 reduce=0"},
+			"cap_from=0.90 cap=0.50 exposure=2000000 reason_sells=900000 reduce=0"},
 		// 총자산 1,390,000 · 노출 1,190,000 · 상한 695,000 → Y 90,000 정리 뒤 1,100,000 → X 에서 405,000 ÷ 1,100 = 368.18… → 369주.
 		{"reason sell is not enough", "200000", "100", []Order{{Symbol: "X", Qty: "369", Reason: "regime_reduce", ReduceNeed: "4050/11"}, {Symbol: "Y", Qty: "100", Reason: "logic_stop:" + stop}},
-			"cap=0.50 exposure=1190000 reason_sells=90000 reduce=405900"},
+			"cap_from=0.90 cap=0.50 exposure=1190000 reason_sells=90000 reduce=405900"},
 	}
 	for _, cs := range cases {
 		for _, i := range []int{1, 2} {
@@ -173,6 +173,9 @@ func TestV4NoReduceUnlessWorsened(t *testing.T) {
 		for _, i := range v4Accounts {
 			c := v4Ctx(t, MarketKR, map[string]string{"X": "1100", "Y": "900"})
 			c.worsened, c.unjudged = cs.worsened, cs.unjudged
+			if !cs.worsened {
+				c.prevRegime = RegimeDefense // 방어 → 방어(상한 그대로) — 정정 회차는 이전 상한에서 나옴(V4b, D10 108 2번)
+			}
 			if cs.unjudged {
 				c.regime.Code = ReasonRegimeBarStale
 			}
@@ -241,6 +244,9 @@ func TestV4CapExcessAlert(t *testing.T) {
 		for _, i := range v4Accounts {
 			c := v4Ctx(t, MarketKR, map[string]string{"X": cs.mark})
 			c.worsened, c.unjudged = cs.worsened, cs.unjudged
+			if !cs.worsened {
+				c.prevRegime = RegimeDefense // 방어 → 방어(상한 그대로) — 정정 회차는 이전 상한에서 나옴(V4b, D10 108 2번)
+			}
 			if cs.unjudged {
 				c.regime.Code = ReasonMA200Unavailable
 			}
@@ -436,7 +442,7 @@ func TestV4CarriedSellCountsFirst(t *testing.T) {
 		if got := jsonOf(t, v4Sells(a)); got != jsonOf(t, want) {
 			t.Errorf("%s: sells %s, want %s", a.ID, got, jsonOf(t, want))
 		}
-		if e := eventsOf([]DayLog{log}, EventRegimeReduce); len(e) != 1 || e[0].Detail != "cap=0.50 exposure=2000000 reason_sells=110000 reduce=390500" {
+		if e := eventsOf([]DayLog{log}, EventRegimeReduce); len(e) != 1 || e[0].Detail != "cap_from=0.90 cap=0.50 exposure=2000000 reason_sells=110000 reduce=390500" {
 			t.Errorf("%s: regime_reduce %+v", a.ID, e)
 		}
 	}
@@ -458,7 +464,7 @@ func TestV4FullySignalledLargestIsSkipped(t *testing.T) {
 		if got := jsonOf(t, v4Sells(a)); got != jsonOf(t, want) {
 			t.Errorf("%s: sells %s, want %s", a.ID, got, jsonOf(t, want))
 		}
-		if e := eventsOf([]DayLog{log}, EventRegimeReduce); len(e) != 1 || e[0].Detail != "cap=0.50 exposure=2100000 reason_sells=800000 reduce=250000" {
+		if e := eventsOf([]DayLog{log}, EventRegimeReduce); len(e) != 1 || e[0].Detail != "cap_from=0.90 cap=0.50 exposure=2100000 reason_sells=800000 reduce=250000" {
 			t.Errorf("%s: regime_reduce %+v", a.ID, e)
 		}
 	}

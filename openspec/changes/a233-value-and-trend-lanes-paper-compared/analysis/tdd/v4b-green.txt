@@ -1,0 +1,21 @@
+# a233 V4b GREEN — 기준 c4bac4967 + V4b 구현(작업 트리, 커밋 전)
+# 실행: 사본 tools/a233-v4b-run-<pid>/ 에서 systemd-run --user --scope --quiet -p MemoryMax=6G -p MemorySwapMax=0 -p OOMPolicy=continue rtk proxy go test -count=1 -json . (rc=0)
+# 셈: go test -json 의 '/' 없는 Test 이름 action=pass 663 · fail 0 (기준 653 + 새 10). go vet . rc 0 · gofmt -l 빈 출력.
+# 골든(testdata) 변경 0 — git status 에 testdata 없음.
+# 첫 GREEN 실행(기존 시험 고치기 전)은 653 pass · 10 fail: 새 V4b 10 은 전부 pass, 실패 10 은 기존 시험 — 9 는 기대한 것(v4b-expectation-changes.txt),
+#   1 은 TestVerifyReportReachNoNetworkFileOrClock(오프라인 도달 검사): checkSwallowed 의 err.Error() 인터페이스 호출이 패키지의 모든 Error 메서드(네트워크 파일 disclosure_http.go 의 discError.Error)로 도달을 넓힘 → %w 로 감쌈(이웃 검사와 같은 꼴). 동작 변화 아님.
+
+--- PASS: TestV4bReduceOnlyWhenCapDrops
+--- PASS: TestV4bCarriedOverRecorded
+--- PASS: TestV4bCarriedCanceledWhenNotACapDropDay
+--- PASS: TestV4bCapStillDownSameRegimeNextDayCancelsAsWritten
+--- PASS: TestV4bCarriedRejudgedOnCapDropDay
+--- PASS: TestV4bSwallowedReasonSellRestored
+--- PASS: TestV4bPureReasonSellUntouched
+--- PASS: TestV4bSwallowedFieldOnlyOnCorrection
+--- PASS: TestV4bSwallowedRejectedWhenBroken
+--- PASS: TestV4bCarriedReportLine
+
+# 끝 실행(변이 뒤, 같은 방법): pass 664 · fail 0 — 위 663 + TestV4bNewDayCtxCarriesPrevCode(변이 실행 전에 더함, v4b-self-review.txt 7). go vet rc 0 · gofmt -l 빈 출력.
+
+# Manager 처분 뒤 실행(같은 방법): pass 668 · fail 0 — 위 664 + TestV4bUnjudgedDayAfterNeutralCancels · TestV4bKRCapSameForAllAccounts · TestV4bLaneBNeverReachesUSSignalStage · TestV4bFirstJudgedDayNeverCorrects. go vet rc 0 · gofmt -l 빈 출력.

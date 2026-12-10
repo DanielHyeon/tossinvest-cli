@@ -1,0 +1,38 @@
+# a233 V4b 기대값이 바뀐 기존 시험 — 전부(rtk proxy git diff -U0 기준 c4bac4967, 시험 파일 셋: v4_test.go · account_day_test.go · account_fill_test.go) [a233 3.33]
+# 근거 문장: 사람 D10 108 2번 「기록: 정정 매도에는 사유 코드 regime_reduce와 함께 바뀐 상한(70 → 50)을 남겨라. 나중에 「왜 이날 팔았나」를 라벨이 아니라
+# 숫자로 읽을 수 있어야 한다.」 · 「② 상한이 실제로 내려간 회차에만 정정 매도」(술어가 등급 플래그 c.worsened 가 아니라 이전 상한에서 나옴).
+# 골든(testdata) 변경 0. 기존 시험의 주문 · 체결 · 알림 기대값 변경 0 — 바뀐 것은 regime_reduce 사건 detail 문자열(앞에 cap_from=)과 장면을 짓는 손잡이뿐.
+
+## 「안 팔던 것을 팔게 된」 줄 — 기존 시험: 0
+- 기존 시험 기대값 가운데 정정 주문이 새로 생긴 줄 없음.
+- 새 동작으로 생기는 것은 예상대로 미국 레인 A 둘째 줄 하나: 중립(20일선 아래 · 200일선 위, 70%) → 중립(200일선 아래, 50%) — 새 시험 TestV4bReduceOnlyWhenCapDrops 둘째 행
+  (P 0.0300주 · regime_reduce neutral→neutral · cap_from=0.70 cap=0.50). 다른 「팔게 된」 줄 없음(멈춤 조건 아님).
+- 정정 회차가 다시 온 날 넘어온 정정 주문을 그날 숫자로 새로 계산함(TestV4bCarriedRejudgedOnCapDropDay — 옛 455주 → 450주). 옛 코드는 넘어온 455주를 먼저 세고 더하기만 했으므로
+  새 수량 ≤ 옛 수량(올림 차이 빼고) — 다만 그날 평가액 순서가 바뀌면 다른 종목을 고를 수 있음(사람 「그날 숫자로 새로」 · Manager 읽기 ② 그대로).
+
+## 「팔던 것을 안 팔게 된」 줄 — 기존 시험: 0, 새 동작으로는 둘
+- 미국 레인 A 첫째 줄: 중립(200일선 아래, 50%) → 방어(50%) — 정정 0(V4 에서는 0.0400주 정정), 노출 > 60% 면 cap_excess 만. 새 시험 TestV4bReduceOnlyWhenCapDrops 첫 행.
+- 넘어온 정정 매도가 정정 회차가 아닌 다음 신호 단계(회복 · 판정 불가 · 같은 국면)에서 지워짐(V4 에서는 다음 체결 가능한 날 그대로 체결) — 새 시험 TestV4bCarriedCanceledWhenNotACapDropDay ·
+  TestV4bCapStillDownSameRegimeNextDayCancelsAsWritten. 삼킨 사유 매도는 되살아나 그대로 체결(TestV4bSwallowedReasonSellRestored).
+
+## detail 문자열만 바뀐 줄(주문 · 체결 기대값 그대로) — 11
+| 시험 | 옛 기대 | 새 기대 | 근거 |
+| TestV4ReduceLargestFirstAllAccounts 「largest first, not loss first」(세 계좌) | cap=0.50 exposure=2000000 reason_sells=0 reduce=500500 | cap_from=0.90 cap=0.50 exposure=2000000 reason_sells=0 reduce=500500 | 「바뀐 상한(70 → 50)을 남겨라」 — 공세 0.90 → 방어 0.50 |
+| 같은 시험 「spills to the next largest」 | cap=0.50 exposure=300000 reason_sells=0 reduce=150000 | cap_from=0.90 cap=0.50 exposure=300000 reason_sells=0 reduce=150000 | 같음 |
+| 같은 시험 「tie by symbol」 | cap=0.50 exposure=2000000 reason_sells=0 reduce=500000 | cap_from=0.90 cap=0.50 … | 같음 |
+| 같은 시험 「value not price」 | cap=0.50 exposure=1200000 reason_sells=0 reduce=600000 | cap_from=0.90 cap=0.50 … | 같음 |
+| TestV4ReasonSellsCountFirstLaneB 「reason sell clears the excess」 | cap=0.50 exposure=2000000 reason_sells=900000 reduce=0 | cap_from=0.90 cap=0.50 … | 같음 |
+| 같은 시험 「reason sell is not enough」 | cap=0.50 exposure=1190000 reason_sells=90000 reduce=405900 | cap_from=0.90 cap=0.50 … | 같음 |
+| TestV4CarriedSellCountsFirst | cap=0.50 exposure=2000000 reason_sells=110000 reduce=390500 | cap_from=0.90 cap=0.50 … | 같음(넘어온 매도는 ma20_break — 재판정 대상 아님, 수량 455 그대로) |
+| TestV4FullySignalledLargestIsSkipped | cap=0.50 exposure=2100000 reason_sells=800000 reduce=250000 | cap_from=0.90 cap=0.50 … | 같음 |
+| TestRegimeReduceAfterReasonSells 「reason sells enough」 | cap=0.50 exposure=1450000 reason_sells=900000 reduce=0 | cap_from=0.90 cap=0.50 … | 같음 |
+| 같은 시험 「reduce only the shortfall」 | cap=0.50 exposure=1920000 reason_sells=270000 reduce=640200 | cap_from=0.90 cap=0.50 … | 같음 |
+| TestRegimeReduceEventUSCap(접두어 비교) | 「cap=0.50 」 으로 시작 | 「cap_from=0.90 cap=0.50 」 으로 시작 | 같음 — US 공세 0.90 → 레인 A 중립 0.50(laneACap) |
+
+## 장면을 짓는 손잡이만 바뀐 줄(기대값 그대로) — 3
+이 시험들은 문맥(dayCtx)을 손으로 지으며 「악화 여부」 를 c.worsened 칸으로 넣었음. 정정 회차가 이전 상한(prevRegime · prevCode)에서 나오므로 같은 장면을 이전 국면으로 지음.
+V4 코드가 newDayCtx 에서 만들 수 없던 조합(이전 공세 · 오늘 방어인데 worsened 거짓)을 실제로 만들어지는 조합으로 바꾼 것 — 주문 · 사건 기대값은 한 글자도 안 바뀜.
+| 시험 | 옛 장면 | 새 장면 |
+| TestV4NoReduceUnlessWorsened 「judged, not worsened」 · 「unjudged」 | v4Ctx 기본 prevRegime 공세 + worsened 거짓 | prevRegime 방어(방어 → 방어, 상한 그대로) + worsened 거짓 |
+| TestV4CapExcessAlert 악화 아닌 네 행(exactly · just over · within 10%p · unjudged) | 같음 | 같음(prevRegime 방어). 「worsened day」 행은 공세 → 방어 그대로 |
+| TestRegimeWorsening 악화 두 행(largest first · largest covers it) | ctxFor(이전 판정 없음) + worsened 참 | prevRegime 공세(공세 → 방어) + worsened 참. 「not worsened」 행은 그대로(이전 판정 없음 — V4 · V4b 모두 정정 0) |

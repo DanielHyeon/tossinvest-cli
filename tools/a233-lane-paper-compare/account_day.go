@@ -24,6 +24,7 @@ type dayCtx struct {
 	worsened   bool                // 마지막으로 판정된 국면보다 한 단계 이상 악화
 	unjudged   bool                // 데이터 결손(낡은 봉·200봉 미만)으로 판정 불가 — 악화로 세지 않고 새 포지션을 만들지 않음
 	prevRegime string              // 악화 비교의 기준(마지막으로 판정된 국면, 없으면 "")
+	prevCode   string              // 마지막으로 판정된 국면의 코드 — 이전 상한(accountCap, US 레인 A 는 코드로 갈림)을 다시 내려고 실음(D10 108 2번)
 	invalid    map[string]string   // 일봉 해석 실패 종목 → 오류 문구(비보유·대기 주문 없는 종목만 여기 남음, SignalPhase 가 확인)
 }
 
@@ -404,7 +405,7 @@ func newDayCtx(in DayInput, lastJudged RegimeResult) (*dayCtx, error) {
 	if err != nil {
 		return nil, err
 	}
-	c.regime, c.prevRegime = r, lastJudged.Regime
+	c.regime, c.prevRegime, c.prevCode = r, lastJudged.Regime, lastJudged.Code
 	c.unjudged = r.Code == ReasonMA200Unavailable || r.Code == ReasonRegimeBarStale
 	if !c.unjudged && lastJudged.Regime != "" {
 		c.worsened = regimeRank[r.Regime] > regimeRank[lastJudged.Regime]
@@ -612,7 +613,14 @@ func (a *Account) fillDay(c *dayCtx, fills Fills, marks map[string]*big.Rat, cap
 			delete(sells, sym) // 손절 등으로 이미 닫힌 종목의 시가 매도는 지움
 		}
 	}
-	a.Orders = append(a.Orders, sortedSells(sells)...)
+	carried := sortedSells(sells)
+	for _, o := range carried {
+		// 체결 못 하고 다음 거래일로 넘어가는 정정 매도만 기록함(사람 D10 108 3번 「원래 회차를 carried_over …로 남겨라」) — 사유 매도는 기록 0 · 행동 그대로.
+		if o.Reason == EventRegimeReduce {
+			log.event(a, m, o.Symbol, EventCarriedOver, EventRegimeReduce, fmt.Sprintf("signal_date=%s qty=%s", o.SignalDate, o.Qty))
+		}
+	}
+	a.Orders = append(a.Orders, carried...)
 	return nil
 }
 

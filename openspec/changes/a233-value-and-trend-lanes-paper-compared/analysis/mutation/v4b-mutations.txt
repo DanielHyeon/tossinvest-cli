@@ -1,0 +1,119 @@
+# a233 V4b 자기 변이 — 하네스 analysis/harness/v4b_mutation/mutate.py(공용 틀 w2c_mutation/mutate.py), 사본 tools/a233-v4b-mut-<pid>/ · 메모리 상한 6G · 원본 sha256 전후 같음
+# 첫 판 36(아래 1부) — BUILD-FAIL 4 는 변이 글이 변수를 안 쓰게 만들어 컴파일 실패(단언이 잡은 것 아님) → 앵커만 고쳐 그 넷을 다시 잼(2부).
+# 최종: CAUGHT 33 · SURVIVED 3(P04 · P09 동등 판단, P08 시험 공백) — 브리프 「생존이 나오면 시험을 더하지 말고 멈추고 보고」 에 따라 시험을 더하지 않고 커밋 · push 전에 멈춤.
+
+## 1부 — 첫 판
+SOURCE sha256 02c029e32ec5f6936051fce8cf20dfb44d6cf4cc19c1a5289bcbb7df9a7eaa59
+CONTROL (무변이) SURVIVED []
+P01 BUILD-FAIL | 술어를 등급 비교로 되돌림(V4 동작) | regime_cap.go | 잡은 시험: ./regime_cap.go:42:2: declared and not used: m
+P02 CAUGHT | < 를 <= 로(상한 그대로인 날도 정정) | regime_cap.go | 잡은 시험: TestCleanInputByteIdenticalToBefore, TestV4CapExcessAlert, TestV4NoReduceUnlessWorsened, TestV4bCapStillDownSameRegimeNextDayCancelsAsWritten, TestV4bReduceOnlyWhenCapDrops, TestWorsenedComparesWithPreviousRegime
+P03 CAUGHT | 이전 상한을 레인 B 식으로(A 에 RegimeCap — US 50% 제한 빠짐) | regime_cap.go | 잡은 시험: TestV4bReduceOnlyWhenCapDrops
+P04 SURVIVED | 이전 상한을 레인 A 식으로(B 에 laneACap — KR 에서 laneACap = RegimeCap 이라 동등 변이 예상) | regime_cap.go | 잡은 시험: -
+P05 CAUGHT | 이전 국면에서 코드를 뺌(US 중립 70% 를 50% 로 읽음) | regime_cap.go | 잡은 시험: TestV4bNewDayCtxCarriesPrevCode, TestV4bReduceOnlyWhenCapDrops
+P06 CAUGHT | newDayCtx 가 이전 코드를 안 실음 | account_day.go | 잡은 시험: TestV4bNewDayCtxCarriesPrevCode
+P07 CAUGHT | 판정 불가일에도 정정(술어와 regimeCapCheck 조기 반환 둘 다) | regime_cap.go | 잡은 시험: TestUnjudgedRegimeBlocksNewOnly, TestV4CapExcessAlert, TestV4NoReduceUnlessWorsened, TestWorsenedComparedWithLastJudged
+P08 SURVIVED | 술어만 판정 불가를 안 봄(재판정이 판정 불가일을 정정 회차로 — 지움 기록 없이 사라짐) | regime_cap.go | 잡은 시험: -
+P09 SURVIVED | 이전 판정 없음을 안 봄(첫 판정일의 상한 비교가 방어 기본값과) | regime_cap.go | 잡은 시험: -
+P10 CAUGHT | cap_from 에 새 상한을 적음 | regime_cap.go | 잡은 시험: TestRegimeReduceAfterReasonSells, TestRegimeReduceEventUSCap, TestV4CarriedSellCountsFirst, TestV4FullySignalledLargestIsSkipped, TestV4ReasonSellsCountFirstLaneB, TestV4ReduceLargestFirstAllAccounts, TestV4bCarriedRejudgedOnCapDropDay, TestV4bReduceOnlyWhenCapDrops
+R01 CAUGHT | 넘어온 정정 주문을 안 걷어냄 | regime_cap.go | 잡은 시험: TestV4bCapStillDownSameRegimeNextDayCancelsAsWritten, TestV4bCarriedCanceledWhenNotACapDropDay, TestV4bCarriedRejudgedOnCapDropDay
+R02 BUILD-FAIL | 정정 회차가 아닌 날에도 지움 기록을 안 남김 | regime_cap.go | 잡은 시험: ./regime_cap.go:54:2: declared and not used: reduceDay
+R03 CAUGHT | 정정 회차인 날 옛 주문(수량)을 그대로 둠 | regime_cap.go | 잡은 시험: TestV4bCarriedRejudgedOnCapDropDay
+R04 CAUGHT | 삼킨 사유 매도를 안 되살림 | regime_cap.go | 잡은 시험: TestV4bSwallowedReasonSellRestored
+R05 CAUGHT | 되살릴 때 수량을 정정 주문 수량으로 | regime_cap.go | 잡은 시험: TestV4bSwallowedReasonSellRestored
+R06 CAUGHT | 되살릴 때 사유를 regime_reduce 로 | regime_cap.go | 잡은 시험: TestV4bSwallowedReasonSellRestored
+R07 CAUGHT | 되살릴 때 신호일을 정정 회차로 | regime_cap.go | 잡은 시험: TestV4bSwallowedReasonSellRestored
+R08 BUILD-FAIL | reduceTo 가 삼킨 주문을 안 실음 | lanea.go | 잡은 시험: ./lanea.go:427:3: declared and not used: swallowed
+R09 CAUGHT | 순수 사유 매도까지 걷어냄 | regime_cap.go | 잡은 시험: TestV4CarriedSellCountsFirst, TestV4bPureReasonSellUntouched, TestV4bSwallowedFieldOnlyOnCorrection, TestV4bSwallowedReasonSellRestored
+C01 CAUGHT | carried_over 를 모든 매도에 남김 | account_day.go | 잡은 시험: TestExitPhaseDayTwo, TestV4bPureReasonSellUntouched
+C02 CAUGHT | carried_over 에서 B-noavg 만 뺌 | account_day.go | 잡은 시험: TestV4bCarriedOverRecorded
+C03 CAUGHT | carried_over 삭제 | account_day.go | 잡은 시험: TestV4bCarriedOverRecorded
+H01 CAUGHT | 도우미를 레인 B 에서 안 부름 | laneb.go | 잡은 시험: TestV4bCapStillDownSameRegimeNextDayCancelsAsWritten, TestV4bCarriedCanceledWhenNotACapDropDay, TestV4bCarriedRejudgedOnCapDropDay, TestV4bSwallowedReasonSellRestored
+H02 CAUGHT | 도우미를 레인 A 에서 안 부름 | lanea.go | 잡은 시험: TestV4bCapStillDownSameRegimeNextDayCancelsAsWritten, TestV4bCarriedCanceledWhenNotACapDropDay, TestV4bCarriedRejudgedOnCapDropDay, TestV4bSwallowedReasonSellRestored
+K01 CAUGHT | CheckRecords 가 checkSwallowed 를 안 부름 | account.go | 잡은 시험: TestV4bSwallowedRejectedWhenBroken
+K02 CAUGHT | 정정 주문에만 — 검사 제거 | regime_cap.go | 잡은 시험: TestV4bSwallowedRejectedWhenBroken
+K03 CAUGHT | 같은 시장 — 검사 제거 | regime_cap.go | 잡은 시험: TestV4bSwallowedRejectedWhenBroken
+K04 CAUGHT | 같은 종목 — 검사 제거 | regime_cap.go | 잡은 시험: TestV4bSwallowedRejectedWhenBroken
+K05 CAUGHT | 매도 — 검사 제거 | regime_cap.go | 잡은 시험: TestV4bSwallowedRejectedWhenBroken
+K06 CAUGHT | 삼킨 것이 정정 주문 아님 — 검사 제거 | regime_cap.go | 잡은 시험: TestV4bSwallowedRejectedWhenBroken
+K07 CAUGHT | 수량 양수 — 검사 제거(0 · 음수 통과, 깨진 값은 그대로 거절) | regime_cap.go | 잡은 시험: TestV4bSwallowedRejectedWhenBroken
+K08 BUILD-FAIL | 정정 주문 수량 이하 — 검사 제거 | regime_cap.go | 잡은 시험: ./regime_cap.go:91:2: declared and not used: q
+L01 CAUGHT | 넘어옴 목록이 첫 건만 | report_v4.go | 잡은 시험: TestV4bCarriedReportLine
+L02 CAUGHT | 리포트 항목이 첫 계좌만 | report_v4.go | 잡은 시험: TestV4bCarriedReportLine
+L03 CAUGHT | 지움 목록 삭제 | report_v4.go | 잡은 시험: TestV4bCarriedReportLine
+L04 CAUGHT | 머리말에서 줄 삭제 | report.go | 잡은 시험: TestV4bCarriedReportLine
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 02c029e32ec5f6936051fce8cf20dfb44d6cf4cc19c1a5289bcbb7df9a7eaa59 unchanged
+합계 BUILD-FAIL 4 · CAUGHT 29 · SURVIVED 3
+rc=0
+
+## 2부 — BUILD-FAIL 넷 다시
+SOURCE sha256 02c029e32ec5f6936051fce8cf20dfb44d6cf4cc19c1a5289bcbb7df9a7eaa59
+CONTROL (무변이) SURVIVED []
+P01 CAUGHT | 술어를 등급 비교로 되돌림(V4 동작) | regime_cap.go | 잡은 시험: TestV4bReduceOnlyWhenCapDrops
+R02 CAUGHT | 정정 회차가 아닌 날에도 지움 기록을 안 남김 | regime_cap.go | 잡은 시험: TestV4bCapStillDownSameRegimeNextDayCancelsAsWritten, TestV4bCarriedCanceledWhenNotACapDropDay, TestV4bSwallowedReasonSellRestored
+R08 CAUGHT | reduceTo 가 삼킨 주문을 안 실음 | lanea.go | 잡은 시험: TestV4bSwallowedFieldOnlyOnCorrection, TestV4bSwallowedReasonSellRestored
+K08 CAUGHT | 정정 주문 수량 이하 — 검사 제거 | regime_cap.go | 잡은 시험: TestV4bSwallowedRejectedWhenBroken
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 02c029e32ec5f6936051fce8cf20dfb44d6cf4cc19c1a5289bcbb7df9a7eaa59 unchanged
+합계 CAUGHT 4
+rc=0
+
+## 살아남은 셋 — 판단
+- P04(레인 B 의 이전 상한을 laneACap 으로): 동등 판단. 레인 B 는 KR 전용(SignalPhase 가 US 의 B 후보를 거절 · laneBSignals 는 KR 에서만 부름)이고 laneACap 은 US 갈래에서만 RegimeCap 과 다름 → KR 에서 둘이 같은 값. V4 의 C01 과 같은 의존.
+  그 의존을 고정하는 시험 제안: 「레인 B 계좌는 US 신호 단계에 닿지 않음」 + 「KR 에서 laneACap == RegimeCap(세 국면 × 코드)」 표 시험 한 줄(시험 전용).
+- P09(술어에서 「이전 판정 없음」 항을 뺌): 동등 판단. 이전 국면 이름이 "" 이면 accountCap 이 RegimeCap("") = 방어 상한 0.50(모르는 국면의 기본값)이고 US 레인 A 도 min(0.50, 0.50) = 0.50 —
+  상한 표의 최소값이 방어 0.50 이라 「오늘 상한 < 0.50」 이 될 수 없음. 의존: 「모르는 국면의 상한 = 표의 최소값」.
+  그 의존을 고정하는 시험 제안: 이전 판정 없음(첫 판정일) × 세 국면 × 두 시장 × 세 계좌에서 정정 0 · 넘어온 정정 주문은 지움 기록과 함께 지워짐(시험 전용).
+- P08(술어에서 판정 불가 항만 뺌 — regimeCapCheck 의 조기 반환은 그대로): **동등 아님 · 시험 공백**. 이 변이에서 판정 불가일의 상한(방어 0.50)이 이전 판정 상한보다 낮으면
+  재판정이 그날을 정정 회차로 읽어 넘어온 정정 주문을 canceled_not_aggravated 기록 없이 걷어냄(주문은 어차피 안 나감 — 「파는」 쪽 변화는 없고 기록만 사라짐).
+  시험 TestV4bCarriedCanceledWhenNotACapDropDay 「unjudged」 행은 이전 국면을 방어로 둬서(0.50 → 0.50) 판정 불가 항이 판정을 가르지 않았음 — 픽스처 선택이 축을 비켜감.
+  닫을 시험 제안(승인 뒤): 같은 행의 이전 국면을 중립(0.70 — 예: 전날 공세 → 중립 정정이 못 나간 뒤 판정 불가일)으로 둔 행 하나 더 — 기대: 지움 + canceled_not_aggravated 한 줄 · 새 주문 0 · regime_reduce 0.
+
+## 3부 — Manager 처분 뒤 재실행(36 전부, v4b_test.go 에 시험 4개 더함 · 생산 코드 변경 0)
+SOURCE sha256 a056cb384dfb1394a6e3203b509bb9377dc828eaecf01d25a6fe8cae32f6b8b5
+CONTROL (무변이) SURVIVED []
+P01 CAUGHT | 술어를 등급 비교로 되돌림(V4 동작) | regime_cap.go | 잡은 시험: TestV4bReduceOnlyWhenCapDrops
+P02 CAUGHT | < 를 <= 로(상한 그대로인 날도 정정) | regime_cap.go | 잡은 시험: TestCleanInputByteIdenticalToBefore, TestV4CapExcessAlert, TestV4NoReduceUnlessWorsened, TestV4bCapStillDownSameRegimeNextDayCancelsAsWritten, TestV4bReduceOnlyWhenCapDrops, TestWorsenedComparesWithPreviousRegime
+P03 CAUGHT | 이전 상한을 레인 B 식으로(A 에 RegimeCap — US 50% 제한 빠짐) | regime_cap.go | 잡은 시험: TestV4bReduceOnlyWhenCapDrops
+P04 SURVIVED | 이전 상한을 레인 A 식으로(B 에 laneACap — KR 에서 laneACap = RegimeCap 이라 동등 변이 예상) | regime_cap.go | 잡은 시험: -
+P05 CAUGHT | 이전 국면에서 코드를 뺌(US 중립 70% 를 50% 로 읽음) | regime_cap.go | 잡은 시험: TestV4bNewDayCtxCarriesPrevCode, TestV4bReduceOnlyWhenCapDrops
+P06 CAUGHT | newDayCtx 가 이전 코드를 안 실음 | account_day.go | 잡은 시험: TestV4bNewDayCtxCarriesPrevCode
+P07 CAUGHT | 판정 불가일에도 정정(술어와 regimeCapCheck 조기 반환 둘 다) | regime_cap.go | 잡은 시험: TestUnjudgedRegimeBlocksNewOnly, TestV4CapExcessAlert, TestV4NoReduceUnlessWorsened, TestV4bUnjudgedDayAfterNeutralCancels, TestWorsenedComparedWithLastJudged
+P08 CAUGHT | 술어만 판정 불가를 안 봄(재판정이 판정 불가일을 정정 회차로 — 지움 기록 없이 사라짐) | regime_cap.go | 잡은 시험: TestV4bUnjudgedDayAfterNeutralCancels
+P09 SURVIVED | 이전 판정 없음을 안 봄(첫 판정일의 상한 비교가 방어 기본값과) | regime_cap.go | 잡은 시험: -
+P10 CAUGHT | cap_from 에 새 상한을 적음 | regime_cap.go | 잡은 시험: TestRegimeReduceAfterReasonSells, TestRegimeReduceEventUSCap, TestV4CarriedSellCountsFirst, TestV4FullySignalledLargestIsSkipped, TestV4ReasonSellsCountFirstLaneB, TestV4ReduceLargestFirstAllAccounts, TestV4bCarriedRejudgedOnCapDropDay, TestV4bReduceOnlyWhenCapDrops
+R01 CAUGHT | 넘어온 정정 주문을 안 걷어냄 | regime_cap.go | 잡은 시험: TestV4bCapStillDownSameRegimeNextDayCancelsAsWritten, TestV4bCarriedCanceledWhenNotACapDropDay, TestV4bCarriedRejudgedOnCapDropDay, TestV4bUnjudgedDayAfterNeutralCancels
+R02 CAUGHT | 정정 회차가 아닌 날에도 지움 기록을 안 남김 | regime_cap.go | 잡은 시험: TestV4bCapStillDownSameRegimeNextDayCancelsAsWritten, TestV4bCarriedCanceledWhenNotACapDropDay, TestV4bSwallowedReasonSellRestored, TestV4bUnjudgedDayAfterNeutralCancels
+R03 CAUGHT | 정정 회차인 날 옛 주문(수량)을 그대로 둠 | regime_cap.go | 잡은 시험: TestV4bCarriedRejudgedOnCapDropDay
+R04 CAUGHT | 삼킨 사유 매도를 안 되살림 | regime_cap.go | 잡은 시험: TestV4bSwallowedReasonSellRestored, TestV4bUnjudgedDayAfterNeutralCancels
+R05 CAUGHT | 되살릴 때 수량을 정정 주문 수량으로 | regime_cap.go | 잡은 시험: TestV4bSwallowedReasonSellRestored, TestV4bUnjudgedDayAfterNeutralCancels
+R06 CAUGHT | 되살릴 때 사유를 regime_reduce 로 | regime_cap.go | 잡은 시험: TestV4bSwallowedReasonSellRestored, TestV4bUnjudgedDayAfterNeutralCancels
+R07 CAUGHT | 되살릴 때 신호일을 정정 회차로 | regime_cap.go | 잡은 시험: TestV4bSwallowedReasonSellRestored, TestV4bUnjudgedDayAfterNeutralCancels
+R08 CAUGHT | reduceTo 가 삼킨 주문을 안 실음 | lanea.go | 잡은 시험: TestV4bSwallowedFieldOnlyOnCorrection, TestV4bSwallowedReasonSellRestored, TestV4bUnjudgedDayAfterNeutralCancels
+R09 CAUGHT | 순수 사유 매도까지 걷어냄 | regime_cap.go | 잡은 시험: TestV4CarriedSellCountsFirst, TestV4bPureReasonSellUntouched, TestV4bSwallowedFieldOnlyOnCorrection, TestV4bSwallowedReasonSellRestored, TestV4bUnjudgedDayAfterNeutralCancels
+C01 CAUGHT | carried_over 를 모든 매도에 남김 | account_day.go | 잡은 시험: TestExitPhaseDayTwo, TestV4bPureReasonSellUntouched
+C02 CAUGHT | carried_over 에서 B-noavg 만 뺌 | account_day.go | 잡은 시험: TestV4bCarriedOverRecorded
+C03 CAUGHT | carried_over 삭제 | account_day.go | 잡은 시험: TestV4bCarriedOverRecorded
+H01 CAUGHT | 도우미를 레인 B 에서 안 부름 | laneb.go | 잡은 시험: TestV4bCapStillDownSameRegimeNextDayCancelsAsWritten, TestV4bCarriedCanceledWhenNotACapDropDay, TestV4bCarriedRejudgedOnCapDropDay, TestV4bSwallowedReasonSellRestored, TestV4bUnjudgedDayAfterNeutralCancels
+H02 CAUGHT | 도우미를 레인 A 에서 안 부름 | lanea.go | 잡은 시험: TestV4bCapStillDownSameRegimeNextDayCancelsAsWritten, TestV4bCarriedCanceledWhenNotACapDropDay, TestV4bCarriedRejudgedOnCapDropDay, TestV4bSwallowedReasonSellRestored, TestV4bUnjudgedDayAfterNeutralCancels
+K01 CAUGHT | CheckRecords 가 checkSwallowed 를 안 부름 | account.go | 잡은 시험: TestV4bSwallowedRejectedWhenBroken
+K02 CAUGHT | 정정 주문에만 — 검사 제거 | regime_cap.go | 잡은 시험: TestV4bSwallowedRejectedWhenBroken
+K03 CAUGHT | 같은 시장 — 검사 제거 | regime_cap.go | 잡은 시험: TestV4bSwallowedRejectedWhenBroken
+K04 CAUGHT | 같은 종목 — 검사 제거 | regime_cap.go | 잡은 시험: TestV4bSwallowedRejectedWhenBroken
+K05 CAUGHT | 매도 — 검사 제거 | regime_cap.go | 잡은 시험: TestV4bSwallowedRejectedWhenBroken
+K06 CAUGHT | 삼킨 것이 정정 주문 아님 — 검사 제거 | regime_cap.go | 잡은 시험: TestV4bSwallowedRejectedWhenBroken
+K07 CAUGHT | 수량 양수 — 검사 제거(0 · 음수 통과, 깨진 값은 그대로 거절) | regime_cap.go | 잡은 시험: TestV4bSwallowedRejectedWhenBroken
+K08 CAUGHT | 정정 주문 수량 이하 — 검사 제거 | regime_cap.go | 잡은 시험: TestV4bSwallowedRejectedWhenBroken
+L01 CAUGHT | 넘어옴 목록이 첫 건만 | report_v4.go | 잡은 시험: TestV4bCarriedReportLine
+L02 CAUGHT | 리포트 항목이 첫 계좌만 | report_v4.go | 잡은 시험: TestV4bCarriedReportLine
+L03 CAUGHT | 지움 목록 삭제 | report_v4.go | 잡은 시험: TestV4bCarriedReportLine
+L04 CAUGHT | 머리말에서 줄 삭제 | report.go | 잡은 시험: TestV4bCarriedReportLine
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 a056cb384dfb1394a6e3203b509bb9377dc828eaecf01d25a6fe8cae32f6b8b5 unchanged
+합계 CAUGHT 34 · SURVIVED 2
+rc=0
+최종: CAUGHT 34 · SURVIVED 2.
+- P08: CAUGHT — TestV4bUnjudgedDayAfterNeutralCancels(공백 닫음).
+- P04: SURVIVED(동등) — 의존 고정 시험 TestV4bKRCapSameForAllAccounts · TestV4bLaneBNeverReachesUSSignalStage.
+  기존 고정 시험 없음 확인: SignalPhase 의 `case m == MarketKR:` → `default:` 일회 측정에서 전 패키지 실패는 TestV4bLaneBNeverReachesUSSignalStage 하나뿐.
+- P09: SURVIVED(동등) — 의존 고정 시험 TestV4bFirstJudgedDayNeverCorrects(accountCap(빈 국면) = 상한 표 최솟값 등식 포함).

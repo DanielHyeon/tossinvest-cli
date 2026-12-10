@@ -446,6 +446,9 @@ func TestRegimeWorsening(t *testing.T) {
 	for _, cs := range cases {
 		c := ctxFor(t, sc.input(d, nil, nil))
 		c.regime.Regime, c.worsened = RegimeDefense, cs.worsened
+		if cs.worsened {
+			c.prevRegime = RegimeOffense // 공세 90% → 방어 50% — 정정 회차는 이전 상한에서 나옴(V4b, D10 108 2번)
+		}
 		a := NewLedger().Accounts[0]
 		a.Cash[MarketKR] = cs.cash
 		a.Positions = []Position{pos("X", "C26", cs.x), pos("Y", "C27", cs.y)}

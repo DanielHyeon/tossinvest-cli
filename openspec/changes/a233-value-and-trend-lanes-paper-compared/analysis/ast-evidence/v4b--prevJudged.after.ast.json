@@ -1,0 +1,30 @@
+{
+  "file": "tools/a233-lane-paper-compare/regime_cap.go",
+  "source_sha256": "10d32b57449d340e8f771a87871a268d282d4d855e2d2d07eee0d8b5f2a0fbb8",
+  "package": "main",
+  "function": "prevJudged",
+  "receiver": "dayCtx",
+  "signature": "dayCtx.prevJudged(params=0, results=1)",
+  "start": {
+    "line": 32,
+    "column": 1
+  },
+  "end": {
+    "line": 34,
+    "column": 2
+  },
+  "branches": null,
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 33,
+        "column": 2
+      }
+    }
+  ],
+  "calls": null,
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}

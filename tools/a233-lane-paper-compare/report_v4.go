@@ -1,6 +1,6 @@
 package main
 
-// report_v4.go 는 V4 알림 두 줄임(tasks 3.26, 사람 D10 105 (가)(나) · D10 106). 두 줄 모두 해당 기록이 있을 때만 찍음 — 알림이 없는 기간
+// report_v4.go 는 V4 알림 두 줄과 V4b 넘어온 정정 매도 줄임(tasks 3.26 · 3.33, 사람 D10 105 (가)(나) · D10 106 · D10 108 3번). 세 줄 모두 해당 기록이 있을 때만 찍음 — 알림이 없는 기간
 // (V4 전 원장 포함)의 머리말은 바이트 그대로(laneAOtherTakeProfit 의 「0건이면 줄을 내지 않음」 관례). 팔라는 말은 쓰지 않음
 // (「파는 결정은 그때 내가 판단해서 묻는다」).
 
@@ -95,5 +95,43 @@ func (r *reporter) capExcessLine(line func(string, ...any)) {
 	}
 	if len(rows) > 0 {
 		line("국면 상한 + 10%%p 초과(cap_excess — 주문 없음 · 계좌 · 시장 · 날짜 · 노출 비율 / 상한) — **경고**%s", subItems(rows))
+	}
+}
+
+// carriedReduceLine 은 넘어온 정정 매도 줄임(사람 D10 108 3번 「지울 때는 원래 회차를 carried_over와 canceled_not_aggravated로 남겨라. 세는 표에서 사라지면
+// 「왜 안 팔았나」를 못 읽는다」). 계좌 · 시장마다 한 항목 — 넘어간 날(체결 단계) · 지운 날(신호 단계)과 종목을 단계 순으로. 기록이 없으면 줄 없음
+// (capExcessLine 관례 — 그 밖의 머리말은 바이트 그대로). 팔라는 말 · 권하는 말 없음.
+func (r *reporter) carriedReduceLine(line func(string, ...any)) {
+	var rows []string
+	for _, id := range reportAccounts {
+		for _, m := range []Market{MarketKR, MarketUS} {
+			var carried, canceled []string
+			for _, l := range r.st[m] {
+				for _, e := range l.acc.Events {
+					if e.Account != id {
+						continue
+					}
+					switch e.Kind {
+					case EventCarriedOver:
+						carried = append(carried, l.ref.day+" "+e.Symbol)
+					case EventCanceledNotAggravated:
+						canceled = append(canceled, l.ref.day+" "+e.Symbol)
+					}
+				}
+			}
+			if len(carried)+len(canceled) == 0 {
+				continue
+			}
+			list := func(xs []string) string {
+				if len(xs) == 0 {
+					return "없음"
+				}
+				return strings.Join(xs, " · ")
+			}
+			rows = append(rows, id+" "+string(m)+" 넘어옴 "+list(carried)+" / 지움 "+list(canceled))
+		}
+	}
+	if len(rows) > 0 {
+		line("넘어온 정정 매도(regime_reduce — 체결 못 하고 다음 거래일로 넘어감 carried_over · 그중 악화 회차가 아니라 지움 canceled_not_aggravated — 계좌 · 시장 · 날짜 · 종목)%s", subItems(rows))
 	}
 }

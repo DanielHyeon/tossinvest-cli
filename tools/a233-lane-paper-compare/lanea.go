@@ -273,6 +273,7 @@ func (a *Account) laneASignals(c *dayCtx, sigs []CandidateSignal, log *DayLog) e
 		return fmt.Errorf("a233: %s account %s: equity unavailable (a held symbol has no mark)", m, a.ID)
 	}
 	sells := a.takeSells(m)
+	a.rejudgeCarried(c, sells, log) // 넘어온 정정 매도를 그날 새 매도와 합치기 전에 걷어냄(D10 108 3번 — 레인 B 와 같은 도우미)
 	var buys []Order
 	for _, p := range a.Positions {
 		if p.Market != m {
@@ -423,9 +424,11 @@ func (a *Account) reduceTo(c *dayCtx, b book, cap *big.Rat, sells map[string]*Or
 		}
 		raw := quo(sub(after, target), it.px) // 올림 전 필요 수량
 		need := minRat(left, ceilTo(raw, reduceQtyUnit[m]))
+		swallowed := sells[it.p.Symbol] // 있으면 정정 주문이 삼키는 사유 매도(nil 이면 칸 없음)
 		mergeSell(sells, m, it.p.Symbol, add(already, need), "regime_reduce", c.in.Date)
 		// already + need > already 라 mergeSell 이 이 종목 주문을 새 정정 주문으로 바꿨음 — 거기에 올림 전 필요 수량(사유 매도분 포함)을 실음.
-		sells[it.p.Symbol].ReduceNeed = add(already, raw).RatString()
+		// 삼킨 사유 매도 원래 주문도 실음 — 넘어온 정정 주문을 지울 때 그대로 되살림(D10 108 3번 「사유 매도는 지금대로 넘긴다」).
+		sells[it.p.Symbol].ReduceNeed, sells[it.p.Symbol].Swallowed = add(already, raw).RatString(), swallowed
 		after.Sub(after, mul(need, it.px))
 		reduce.Add(reduce, mul(need, it.px))
 	}
