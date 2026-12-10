@@ -1,0 +1,21 @@
+# W3c-A8 자기 리뷰(gstack review 1회) — 2026-12-10, 미커밋 작업 트리 대 d676fc3c5
+# 돌린 것: 전문가 셋(testing · maintainability · simplification — DIFF_LINES > 100, Go) + 적대 리뷰 1(같은 하네스의 새 문맥 에이전트). 읽기 전용, go test 실행 0.
+# 안 돌린 것: Codex 바깥 리뷰(브리프 — 네트워크는 로트 브랜치 push · ls-remote 만) · 웹 조사 · gate-diff 도구(미커밋 diff 라 기준이 HEAD 와 같아 「base_contains_head」 로 거절 — 시험 기대값 변경은 손으로 봄: w3ca7_test.go 두 줄, measurements/w3ca8-expectation-changes.txt).
+
+## 고친 것(6)
+1. [maintainability] opendart_audit.go dartAuditCurrentAbsent 상수 끝 주석이 「(당)기」 를 「든」(포함)으로 적음 → 「dartAuditIsCurrent 가 당기로 보는 행(「(당기)」 포함 · 「(당)기」 로 끝남)이 없음」. 상수 값 불변.
+2. [maintainability] dartAuditCurrentVerdict 머리 주석의 당기 정의가 옛 포함 규칙 → 「(당기)」 포함 · 「(당)기」 로 끝남.
+3. [maintainability] w3ca7_test.go 머리 주석 ② 에 W3c-A8 이후 끝 규칙 한 줄 덧붙임.
+4. [testing] 분기 · 반기 표지가 붙었는데 기 번호가 다른 라벨들이 읽혀야 함을 고정하는 시험이 없었음(표지 비교를 같은 기 번호에 한정하는 조건을 빼는 변이가 생존 가능) → TestW3ca8SubWithDifferentTerms 추가, 변이 X29.
+5. [testing] 기 번호 없는 라벨의 연도 겹침 지우기(Compact)를 고정하는 시험이 없었음(X26 설명의 「(2025년1월1일~…)」 은 기 번호가 있어 연도를 안 읽음) → 키 표에 「2025년(당기)(2025.1.1~2025.12.31)」, 변이 X30, X26 설명 정정.
+6. [testing] 넘침 가드의 시험이 넘치는 숫자열 하나뿐인 라벨이라 default 갈래가 대신 막고 있었음 → 키 표에 「제57기(당기)99999…」(기 번호 있음 + 넘침 → 못 읽음), 변이 X31.
+
+## 고치지 않은 것(판단 · 사람 결정)
+- [simplification, 권고] 숫자열 훑기를 regexp `[0-9]+` FindAllStringIndex 로 — 행동 같음, 7줄 줄어듦. 건너뜀: 변이 · AST 가 이 모양에 맞춰져 있고 이득이 줄 수뿐(고칠 결함 아님).
+- [적대 1 · INVESTIGATE · Medium] 당기 표지가 없는 행의 기수가 당기 묶음보다 크면(표지가 실제 최신 행에서 빠짐) 옛 해 의견을 읽음 — A8 이전부터 같은 동작, 「당기 표지가 없는 표를 자리로 읽는 규칙」 은 브리프 「이 로트가 아닌 것」. 실제 2,900 회사에서 이 모양 수를 Manager 측정 하네스로 셀 것을 제안.
+- [적대 4 · INVESTIGATE · Medium] 기수 간격의 그럴듯함 검사 없음 — 오타(예: 제75기(당기) 적정 + 제57기(당기) 비적정)면 최신 비적정이 판정 밖으로 밀려 통과가 됨(A8 이 새로 만든 방향). 사람 규칙은 「가장 큰 기수」 뿐이라 가드(간격 > 1 · 묶음 > 2 → 못 읽음)는 사람 결정. 사전 측정은 41곳 모두 이웃 기수 차 0 또는 1.
+- [적대 2 · FIXABLE · Low] 「기」 앞 숫자 규칙이 「31기준」 · 「기간」 · 「기말」 앞 숫자도 기 번호로 읽음 — 사람이 승인한 세부(「「기」 앞 숫자」)를 바꾸는 일이라 사람 결정. 실제 표기에서 본 적 없음.
+- [적대 3 · INVESTIGATE · Low] 새 사유 코드는 실제 경로(Audit 있음)에서 리포트의 「확인 불가」 로 세어지고 코드별 「못 읽음」 내역에는 안 나옴 — 기존 audit_opinion_absent 와 같은 처리. TestW3ca8ReportCountsNewCodes 가 두 경로를 다 고정. 브리프의 「audit_ 접두로 못 읽음을 셈」 전제는 Audit 없는 기록에만 맞음 — 사람 · Manager 확인.
+- [적대 5 · Low] 라벨 정규화(dartAuditSquash)가 보이지 않는 글자(ZWSP 등)를 안 지움 — dartAuditSquash 는 이 로트 밖(diff 0).
+- [적대 6 · Low] 「상반기」 · 「하반기」 가 같은 「반기」, 「1/4분기」 · 「3/4분기」 가 같은 「4분기」 — 같은 기 번호 표지 충돌을 놓칠 수 있음. 사업보고서만 읽으므로 실제 가능성 낮음.
+- [적대 7 · Low] 「제57(당기)」(숫자 바로 뒤 「(당기)」)는 기 번호를 못 읽음 → 라벨이 다르면 확인 불가(닫히는 방향). 승인된 세부 그대로.

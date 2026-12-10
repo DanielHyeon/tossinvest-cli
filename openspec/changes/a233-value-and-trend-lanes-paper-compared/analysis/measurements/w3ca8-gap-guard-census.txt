@@ -1,0 +1,36 @@
+# W3c-A8 보강(D10 102) — 기존 시험 픽스처 중 기수 간격 가드에 걸리는 것 · RED · GREEN
+# 하네스: analysis/harness/w3ca8_gap_guard/gap_census.py(사본의 가드에 기록 호출 — 시험 이름과 이웃 차만 남김, 기수 값 · 라벨 없음)
+# 잰 순간: 2026-12-10 KST 오전 · HEAD 03771f882 + 작업 트리(opendart_audit.go sha256 19868240b038…)
+
+## 센 결과 — 기대값이 바뀌는 기존 시험 0 · 숫자를 고친 기존 픽스처 0
+# 패키지 시험(사본, 가드 + 기록 호출) rc=0 · ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a233-w3ca8-gap-2569359	47.842s
+# 가드 발동 9 번 · 시험 함수 2
+  w3ca8_test.go TestW3ca8GapGuard gaps=[1 2] ×1
+  w3ca8_test.go TestW3ca8GapGuard gaps=[18] ×2
+  w3ca8_test.go TestW3ca8GapGuard gaps=[2 1] ×1
+  w3ca8_test.go TestW3ca8GapGuard gaps=[2] ×3
+  w3ca8_test.go TestW3ca8GapGuardRowOrder gaps=[2 1] ×2
+# 양성 대조(TestW3ca8GapGuard* 기록됨): 예 · 그 밖의 시험(기존 픽스처) 0: []
+# 원본 패키지 sha256 불변 · 사본 지움
+# 센 방법이 보는 범위: 가드에 닿는 입력(당기 라벨이 둘 이상 종류 · 모두 읽힘 · 꼴 섞임 없음 · 같은 기수 표지 같음)만. 그 앞에서 이미 못 읽음이 되는 입력은 가드와 무관.
+# 같은 사본 실행에서 패키지 시험 전부 통과(rc 0) — 가드를 켠 채 기존 시험 기대값 변경 0 과 같은 뜻.
+
+## RED — 가드 전 생산(HEAD 03771f882 의 opendart_audit.go, sha256 2e5305ca858e…) + 새 시험, 사본에서 -run TestW3ca8GapGuard
+    w3ca8_test.go:363: 75:적정 75:적정 57:비적정 57:비적정: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:363: 57:적정 55:비적정: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:363: 75:비적정 57:적정: {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence:한정의견 FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:363: 57:비적정 55:적정: {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence:한정의견 FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:363: 57:적정 56:적정 54:비적정: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:363: 57:적정 55:적정 54:비적정: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:363: y25:적정 y23:비적정: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+--- FAIL: TestW3ca8GapGuard (0.00s)
+    w3ca8_test.go:380: 56:적정 54:비적정 57:적정: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:380: 54:비적정 57:적정 56:적정: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+--- FAIL: TestW3ca8GapGuardRowOrder (0.00s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/<copy>	0.003s
+FAIL
+# 실패 9 줄 = 가드가 막아야 할 구성 전부(①② 넷 · ④ 둘 · ⑤ 하나 · 행 순서 둘). 차 1 · 묶음 하나 · 연속 세 묶음은 가드 전에도 통과(기존 행동).
+
+## GREEN — systemd-run(MemoryMax=6G …) go test -count=1 -json ./tools/a233-lane-paper-compare/ · 2026-12-10 11:15:11 KST
+# rc=0 · PASS 629 · FAIL 0 · SKIP 0(최상위 시험 함수) = 가드 전 627 + 2(TestW3ca8GapGuard · TestW3ca8GapGuardRowOrder) · gofmt -l 빈 출력 · go vet(같은 상한) rc 0

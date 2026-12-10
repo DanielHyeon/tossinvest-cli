@@ -1,0 +1,561 @@
+# W3c-A8 변이 원장 — 하네스 analysis/harness/w3ca8_mutation/mutate.py(사본 tools/a233-w3ca8-mut-<pid>/ 에서만 변이 · 시작 · 끝 무변이 대조 · 원본 sha256 전후 대조 · go test 는 systemd-run MemoryMax=6G MemorySwapMax=0 OOMPolicy=continue 안에서만 · 끝나면 사본 지움)
+# 실행: python3 -I mutate.py <저장소 루트>  /  대조 출력: python3 -I mutate.py <루트> --show '<시험 정규식>' X01 … X31
+# 잰 순간: 2026-12-10 KST 오전 · HEAD d676fc3c5 + 작업 트리(opendart_audit.go sha256 2e5305ca858e…) · 실호출 0
+
+## 판 1(자기 리뷰 전, 변이 28) — CAUGHT 26 · BUILD-FAIL 2(X03 「declared and not used: i」 · X08 「declared and not used: groups」 — 변이 문장이 컴파일 안 됨, 잰 것 아님)
+#   X03 → 「if keys[i].n == top || true {」, X08 → 「_ = groups」 를 남기도록 고쳐 다시 돌림 → 둘 다 CAUGHT(판 1 합 28/28). 무변이 대조 시작 · 끝 GREEN · 원본 sha 불변.
+## 자기 리뷰(gstack review testing 지적 셋)로 시험 더함 → 변이 X29 · X30 · X31 더하고 X26 설명 정정 → 판 3(아래, 전부 다시 돌림)이 이 로트의 정본.
+
+## 판 3(정본, 변이 31) — 합계 CAUGHT 31 · SURVIVED 0 · BUILD-FAIL 0 · 무변이 대조 시작 · 끝 GREEN · 원본 sha 불변 · 사본 남음 0
+SOURCE sha256 1f3af3caa5f5aa9fa7e143e90ac4530b3cf62f1a5fa9f4da9839e471bd723111
+CONTROL (무변이) SURVIVED []
+X01 CAUGHT | 가장 큰 묶음 대신 가장 작은 묶음 → 사전 측정 구성 · 방향 걸쇠 · 정수 비교 | opendart_audit.go | 잡은 시험: TestW3ca8DirectionLatch, TestW3ca8IntegerOrder, TestW3ca8LatestBlankHole, TestW3ca8SameTermNotations, TestW3ca8SubWithDifferentTerms
+X02 CAUGHT | 문서 맨 앞 묶음(맨 앞 행의 기수) → 방향 걸쇠(최신 묶음이 뒤) · 정수 비교 순서 둘 | opendart_audit.go | 잡은 시험: TestW3ca8DirectionLatch, TestW3ca8IntegerOrder, TestW3ca8LatestBlankHole, TestW3ca8SubWithDifferentTerms
+X03 CAUGHT | 모든 묶음(= 편집 전) → 사전 측정 발동→미발동 1 · 방향 걸쇠 | opendart_audit.go | 잡은 시험: TestW3ca8DirectionLatch, TestW3ca8IntegerOrder, TestW3ca8LatestBlankHole, TestW3ca8PremeasureShapes, TestW3ca8SameTermNotations, TestW3ca8SubWithDifferentTerms
+X04 CAUGHT | 정수 비교를 문자열 비교로 → 「제9기」/「제10기」 · 「제99기」/「제100기」 | opendart_audit.go | 잡은 시험: TestW3ca8IntegerOrder
+X05 CAUGHT | 최신 묶음이 전부 빈 칸이면 옛 묶음으로 내려감 → ⑷ 구멍(옛 묶음 적정 → 통과 · 비적정 → 비적정) | opendart_audit.go | 잡은 시험: TestW3ca8LatestBlankHole, TestW3ca8PremeasureShapes
+X06 CAUGHT | 최신 공란을 통과로 → ⑷ 구멍 · 사전 측정 전부 빈 칸 구성 | opendart_audit.go | 잡은 시험: TestW3ca8LatestBlankHole, TestW3ca8PremeasureShapes
+X07 CAUGHT | 최신 공란 코드를 묶음 하나에도 → 결정 2(묶음 하나 = audit_opinion_absent) | opendart_audit.go | 잡은 시험: TestW3ca7BlankRowTable, TestW3ca7BlankSafetyLatches, TestW3ca7BlankWithNewMark, TestW3ca8LatestBlankHole, TestW3ca8SameTextOneGroup
+X08 CAUGHT | 최신 공란 갈래 삭제(옛 사유 audit_opinion_absent) → 사전 측정 전부 빈 칸 구성 · ⑷ 구멍 | opendart_audit.go | 잡은 시험: TestW3ca8LatestBlankHole, TestW3ca8PremeasureShapes
+X09 CAUGHT | 묶음 수를 하나 적게 셈 → 두 묶음 최신 공란이 audit_opinion_absent 로 | opendart_audit.go | 잡은 시험: TestW3ca8LatestBlankHole, TestW3ca8PremeasureShapes
+X10 CAUGHT | 못 읽는 라벨을 건너뛰고 읽힌 라벨만으로 → 「제××기(당기)」 + 「제57기(당기)」 | opendart_audit.go | 잡은 시험: TestW3ca8Unreadable
+X11 CAUGHT | 못 읽음보다 비적정을 먼저 → 못 읽음 표의 비적정 행 | opendart_audit.go | 잡은 시험: TestW3ca8Unreadable
+X12 CAUGHT | 못 읽음 사유를 옛 코드(audit_opinion_absent)로 → 사유 코드 고정 | opendart_audit.go | 잡은 시험: TestW3ca8Unreadable
+X13 CAUGHT | 「같은 글 = 한 묶음」 빼기 → 실제 모양 셋(「제××기(당기)」 ×2 · 「제57기1분기(당기)」 ×2 · 「…(당반기)」 ×2) | opendart_audit.go | 잡은 시험: TestW3ca7CurrentMarkSpacing, TestW3ca8SameTextOneGroup, TestW3caAuditParserEdges, TestW3caAuditSentenceNormalizedWidth, TestW3caAuditUnknownSentenceFirstRow
+X14 CAUGHT | 같은 기 번호의 다른 표기를 다른 묶음으로(첫 표기만) → 「제57기(당기)」 + 「제57기(당기)(주1)」 뒤 표기 비적정 | opendart_audit.go | 잡은 시험: TestW3ca8SameTermNotations
+X15 CAUGHT | 기 번호 꼴과 연도 꼴 섞임 허용 → 「제57기(당기)」 + 「2025년(당기)」 | opendart_audit.go | 잡은 시험: TestW3ca8Unreadable
+X16 CAUGHT | 같은 기 번호에 분기 · 반기 표지만 다름을 허용 → 「1분기」/「2분기」 · 「(당반기)」 | opendart_audit.go | 잡은 시험: TestW3ca8Unreadable
+X17 CAUGHT | 연도의 앞뒤 숫자 경계 빼기(4자리 아닌 숫자열도 연도) → 「20251231(당기)」 · 「120250(당기)」 | opendart_audit.go | 잡은 시험: TestW3ca8PeriodKey, TestW3ca8Unreadable
+X18 CAUGHT | 연도 숫자열 길이를 4 이상으로 → 「20251231(당기)」 | opendart_audit.go | 잡은 시험: TestW3ca8PeriodKey, TestW3ca8Unreadable
+X19 CAUGHT | 연도의 19 · 20 시작 조건 빼기 → 「3025년(당기)」 | opendart_audit.go | 잡은 시험: TestW3ca8PeriodKey
+X20 CAUGHT | 「(당)기」 앞 숫자를 기 번호로 안 읽음 → 「제57(당)기」/「제56(당)기」 | opendart_audit.go | 잡은 시험: TestW3ca8IntegerOrder, TestW3ca8PeriodKey
+X21 CAUGHT | 기 번호 둘 이상이면 첫(작은) 값 → 「제57기(당기)제56기(당반기)」 | opendart_audit.go | 잡은 시험: TestW3ca8PeriodKey, TestW3ca8Unreadable
+X22 CAUGHT | 연도 둘 이상이면 첫 값 → 「2024년~2025년(당기)」 | opendart_audit.go | 잡은 시험: TestW3ca8PeriodKey, TestW3ca8Unreadable
+X23 CAUGHT | 분기 표지를 안 뽑음 → 「1분기」/「2분기」 | opendart_audit.go | 잡은 시험: TestW3ca8PeriodKey, TestW3ca8Unreadable
+X24 CAUGHT | 반기 표지를 안 뽑음 → 「제57기(당기)」/「…(당반기)」 | opendart_audit.go | 잡은 시험: TestW3ca8PeriodKey, TestW3ca8Unreadable
+X25 CAUGHT | 정수 범위를 넘는 숫자열을 0 으로 → 키 표 「제9999…기」 | opendart_audit.go | 잡은 시험: TestW3ca8PeriodKey
+X26 CAUGHT | 같은 기 번호 · 연도 겹침을 안 지움 → 「제57기(당기)제57기(당반기)」(첫 판 설명의 「(2025년1월1일~…)」 은 기 번호가 있어 연도를 안 읽음 — 자기 리뷰 testing 이 정정) | opendart_audit.go | 잡은 시험: TestW3ca8PeriodKey, TestW3ca8SubWithDifferentTerms
+X29 CAUGHT | 표지 비교를 같은 기 번호에 한정하지 않음(seen 빼기) → 「제57기1분기(당기)」 + 「제56기(당기)」 는 읽혀야 함 | opendart_audit.go | 잡은 시험: TestW3ca8SubWithDifferentTerms
+X30 CAUGHT | 연도 겹침만 안 지움 → 키 표 「2025년(당기)(2025.1.1~2025.12.31)」 | opendart_audit.go | 잡은 시험: TestW3ca8PeriodKey
+X31 CAUGHT | 넘치는 숫자열을 건너뜀 → 키 표 「제57기(당기)99999…」 | opendart_audit.go | 잡은 시험: TestW3ca8PeriodKey
+X27 CAUGHT | 「(당)기」 끝 규칙을 「들어 있음」 으로(편집 전) → 「제57(당)기(주1)」 · 「제57(당)기\n(2025년)」 | opendart_audit.go | 잡은 시험: TestW3ca7SplitMarkBoundaries, TestW3ca8SplitMarkEnd
+X28 CAUGHT | 「(당기)」 에도 끝 규칙 → 「(당기)」 뒤 글 실제 모양 여섯 | opendart_audit.go | 잡은 시험: TestDartAuditCurrentMarkNotSuffix, TestW3ca7CurrentMarkSpacing, TestW3ca8SameTermNotations, TestW3ca8SameTextOneGroup, TestW3ca8SplitMarkEnd, TestW3ca8Unreadable
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 1f3af3caa5f5aa9fa7e143e90ac4530b3cf62f1a5fa9f4da9839e471bd723111 unchanged
+합계 CAUGHT 31
+rc=0
+
+## 새 시험 줄 대조 — 변이마다 변이 코드에서 실패(rc=1, 실패 단언 줄) · 맨 끝 원본(무변이) 코드에서 통과(rc=0). 시험 정규식 'TestW3ca8|TestW3ca7SplitMarkBoundaries'. 31/31 변이 rc=1 · 원본 rc=0
+#  (블록마다 줄이 길면 하네스가 앞 14 줄만 남김 — 「… (줄 N 중 14 만)」)
+### X01 변이 코드 — 가장 큰 묶음 대신 가장 작은 묶음 → 사전 측정 구성 · 방향 걸쇠 · 정수 비교 rc=1
+--- PASS: TestW3ca7SplitMarkBoundaries (0.00s)
+--- PASS: TestW3ca8PremeasureShapes (0.00s)
+    w3ca8_test.go:103: latest blank, older 적정: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:105: older 적정, latest blank last: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:103: latest blank, older 비적정: {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence:한정의견 FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:105: older 비적정, latest blank last: {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence:한정의견 FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:103: latest blank, older 의견거절: {Outcome:nonclean Unconfirmed: NonCleanWord:의견거절 OpinionRaw:의견거절 OpinionSentence:의견거절 FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:105: older 의견거절, latest blank last: {Outcome:nonclean Unconfirmed: NonCleanWord:의견거절 OpinionRaw:의견거절 OpinionSentence:의견거절 FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:103: latest blank, older 적정: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:105: older 적정, latest blank last: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:103: latest blank, older 비적정: {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence:한정의견 FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:105: older 비적정, latest blank last: {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence:한정의견 FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:103: latest blank, older 의견거절: {Outcome:nonclean Unconfirmed: NonCleanWord:의견거절 OpinionRaw:의견거절 OpinionSentence:의견거절 FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:105: older 의견거절, latest blank last: {Outcome:nonclean Unconfirmed: NonCleanWord:의견거절 OpinionRaw:의견거절 OpinionSentence:의견거절 FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+… (줄 145 중 14 만)
+### X02 변이 코드 — 문서 맨 앞 묶음(맨 앞 행의 기수) → 방향 걸쇠(최신 묶음이 뒤) · 정수 비교 순서 둘 rc=1
+--- PASS: TestW3ca7SplitMarkBoundaries (0.00s)
+--- PASS: TestW3ca8PremeasureShapes (0.00s)
+    w3ca8_test.go:105: older 적정, latest blank last: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:105: older 비적정, latest blank last: {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence:한정의견 FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:105: older 의견거절, latest blank last: {Outcome:nonclean Unconfirmed: NonCleanWord:의견거절 OpinionRaw:의견거절 OpinionSentence:의견거절 FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:105: older 적정, latest blank last: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:105: older 비적정, latest blank last: {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence:한정의견 FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:105: older 의견거절, latest blank last: {Outcome:nonclean Unconfirmed: NonCleanWord:의견거절 OpinionRaw:의견거절 OpinionSentence:의견거절 FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:105: older 적정, latest blank last: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:105: older 비적정, latest blank last: {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence:한정의견 FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:105: older 의견거절, latest blank last: {Outcome:nonclean Unconfirmed: NonCleanWord:의견거절 OpinionRaw:의견거절 OpinionSentence:의견거절 FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:105: older 적정, latest blank last: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:105: older 비적정, latest blank last: {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence:한정의견 FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:105: older 의견거절, latest blank last: {Outcome:nonclean Unconfirmed: NonCleanWord:의견거절 OpinionRaw:의견거절 OpinionSentence:의견거절 FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+… (줄 76 중 14 만)
+### X03 변이 코드 — 모든 묶음(= 편집 전) → 사전 측정 발동→미발동 1 · 방향 걸쇠 rc=1
+--- PASS: TestW3ca7SplitMarkBoundaries (0.00s)
+    w3ca8_test.go:93: c*:적정 c*:적정 b*:비적정 b*:비적정 a*:적정 a*:적정: {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence:한정의견 FilingID:20260310000001}, want pass "" word ""
+--- FAIL: TestW3ca8PremeasureShapes (0.00s)
+    w3ca8_test.go:103: latest blank, older 적정: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:105: older 적정, latest blank last: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:103: latest blank, older 비적정: {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence:한정의견 FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:105: older 비적정, latest blank last: {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence:한정의견 FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:103: latest blank, older 의견거절: {Outcome:nonclean Unconfirmed: NonCleanWord:의견거절 OpinionRaw:의견거절 OpinionSentence:의견거절 FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:105: older 의견거절, latest blank last: {Outcome:nonclean Unconfirmed: NonCleanWord:의견거절 OpinionRaw:의견거절 OpinionSentence:의견거절 FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:103: latest blank, older 적정: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:105: older 적정, latest blank last: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:103: latest blank, older 비적정: {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence:한정의견 FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:105: older 비적정, latest blank last: {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence:한정의견 FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:103: latest blank, older 의견거절: {Outcome:nonclean Unconfirmed: NonCleanWord:의견거절 OpinionRaw:의견거절 OpinionSentence:의견거절 FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+… (줄 128 중 14 만)
+### X04 변이 코드 — 정수 비교를 문자열 비교로 → 「제9기」/「제10기」 · 「제99기」/「제100기」 rc=1
+--- PASS: TestW3ca7SplitMarkBoundaries (0.00s)
+--- PASS: TestW3ca8PremeasureShapes (0.00s)
+--- PASS: TestW3ca8LatestBlankHole (0.00s)
+--- PASS: TestW3ca8DirectionLatch (0.00s)
+    w3ca8_test.go:148: 제10기(당기) clean over 제9기(당기): {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence:한정의견 FilingID:20260310000001}, want pass "" word ""
+    w3ca8_test.go:154: 제10기(당기) qualified over 제9기(당기): {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want nonclean "" word "한정"
+    w3ca8_test.go:148: 제10기(당기) clean over 제9기(당기): {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence:한정의견 FilingID:20260310000001}, want pass "" word ""
+    w3ca8_test.go:154: 제10기(당기) qualified over 제9기(당기): {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want nonclean "" word "한정"
+    w3ca8_test.go:148: 제100기(당기) clean over 제99기(당기): {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence:한정의견 FilingID:20260310000001}, want pass "" word ""
+    w3ca8_test.go:154: 제100기(당기) qualified over 제99기(당기): {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want nonclean "" word "한정"
+    w3ca8_test.go:148: 제100기(당기) clean over 제99기(당기): {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence:한정의견 FilingID:20260310000001}, want pass "" word ""
+    w3ca8_test.go:154: 제100기(당기) qualified over 제99기(당기): {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want nonclean "" word "한정"
+--- FAIL: TestW3ca8IntegerOrder (0.00s)
+--- PASS: TestW3ca8SubWithDifferentTerms (0.00s)
+… (줄 24 중 14 만)
+### X05 변이 코드 — 최신 묶음이 전부 빈 칸이면 옛 묶음으로 내려감 → ⑷ 구멍(옛 묶음 적정 → 통과 · 비적정 → 비적정) rc=1
+--- PASS: TestW3ca7SplitMarkBoundaries (0.00s)
+    w3ca8_test.go:93: c*:없음B c*:없음B b*:없음B b*:없음B a:없음B a:없음B: {Outcome:unconfirmed Unconfirmed:audit_current_row_absent NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+--- FAIL: TestW3ca8PremeasureShapes (0.00s)
+    w3ca8_test.go:103: latest blank, older 적정: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:105: older 적정, latest blank last: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:103: latest blank, older 비적정: {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence:한정의견 FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:105: older 비적정, latest blank last: {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence:한정의견 FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:103: latest blank, older 의견거절: {Outcome:nonclean Unconfirmed: NonCleanWord:의견거절 OpinionRaw:의견거절 OpinionSentence:의견거절 FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:105: older 의견거절, latest blank last: {Outcome:nonclean Unconfirmed: NonCleanWord:의견거절 OpinionRaw:의견거절 OpinionSentence:의견거절 FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:110: one group two notations all blank: {Outcome:unconfirmed Unconfirmed:audit_current_row_absent NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_opinion_absent" word ""
+    w3ca8_test.go:103: latest blank, older 적정: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:105: older 적정, latest blank last: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:103: latest blank, older 비적정: {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence:한정의견 FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:105: older 비적정, latest blank last: {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence:한정의견 FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+… (줄 122 중 14 만)
+### X06 변이 코드 — 최신 공란을 통과로 → ⑷ 구멍 · 사전 측정 전부 빈 칸 구성 rc=1
+--- PASS: TestW3ca7SplitMarkBoundaries (0.00s)
+    w3ca8_test.go:93: c*:없음B c*:없음B b*:없음B b*:없음B a:없음B a:없음B: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+--- FAIL: TestW3ca8PremeasureShapes (0.00s)
+    w3ca8_test.go:103: latest blank, older 적정: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:105: older 적정, latest blank last: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:103: latest blank, older 비적정: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:105: older 비적정, latest blank last: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:103: latest blank, older 의견거절: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:105: older 의견거절, latest blank last: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:103: latest blank, older 적정: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:105: older 적정, latest blank last: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:103: latest blank, older 비적정: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:105: older 비적정, latest blank last: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:103: latest blank, older 의견거절: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+… (줄 107 중 14 만)
+### X07 변이 코드 — 최신 공란 코드를 묶음 하나에도 → 결정 2(묶음 하나 = audit_opinion_absent) rc=1
+--- PASS: TestW3ca7SplitMarkBoundaries (0.00s)
+--- PASS: TestW3ca8PremeasureShapes (0.00s)
+    w3ca8_test.go:108: one group same text all blank: {Outcome:unconfirmed Unconfirmed:audit_latest_period_blank NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_opinion_absent" word ""
+    w3ca8_test.go:110: one group two notations all blank: {Outcome:unconfirmed Unconfirmed:audit_latest_period_blank NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_opinion_absent" word ""
+    w3ca8_test.go:108: one group same text all blank: {Outcome:unconfirmed Unconfirmed:audit_latest_period_blank NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_opinion_absent" word ""
+    w3ca8_test.go:110: one group two notations all blank: {Outcome:unconfirmed Unconfirmed:audit_latest_period_blank NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_opinion_absent" word ""
+    w3ca8_test.go:108: one group same text all blank: {Outcome:unconfirmed Unconfirmed:audit_latest_period_blank NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_opinion_absent" word ""
+    w3ca8_test.go:110: one group two notations all blank: {Outcome:unconfirmed Unconfirmed:audit_latest_period_blank NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_opinion_absent" word ""
+    w3ca8_test.go:108: one group same text all blank: {Outcome:unconfirmed Unconfirmed:audit_latest_period_blank NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_opinion_absent" word ""
+    w3ca8_test.go:110: one group two notations all blank: {Outcome:unconfirmed Unconfirmed:audit_latest_period_blank NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_opinion_absent" word ""
+    w3ca8_test.go:108: one group same text all blank: {Outcome:unconfirmed Unconfirmed:audit_latest_period_blank NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_opinion_absent" word ""
+    w3ca8_test.go:110: one group two notations all blank: {Outcome:unconfirmed Unconfirmed:audit_latest_period_blank NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_opinion_absent" word ""
+    w3ca8_test.go:108: one group same text all blank: {Outcome:unconfirmed Unconfirmed:audit_latest_period_blank NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_opinion_absent" word ""
+    w3ca8_test.go:110: one group two notations all blank: {Outcome:unconfirmed Unconfirmed:audit_latest_period_blank NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_opinion_absent" word ""
+… (줄 49 중 14 만)
+### X08 변이 코드 — 최신 공란 갈래 삭제(옛 사유 audit_opinion_absent) → 사전 측정 전부 빈 칸 구성 · ⑷ 구멍 rc=1
+--- PASS: TestW3ca7SplitMarkBoundaries (0.00s)
+    w3ca8_test.go:93: c*:없음B c*:없음B b*:없음B b*:없음B a:없음B a:없음B: {Outcome:unconfirmed Unconfirmed:audit_opinion_absent NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+--- FAIL: TestW3ca8PremeasureShapes (0.00s)
+    w3ca8_test.go:103: latest blank, older 적정: {Outcome:unconfirmed Unconfirmed:audit_opinion_absent NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:105: older 적정, latest blank last: {Outcome:unconfirmed Unconfirmed:audit_opinion_absent NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:103: latest blank, older 비적정: {Outcome:unconfirmed Unconfirmed:audit_opinion_absent NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:105: older 비적정, latest blank last: {Outcome:unconfirmed Unconfirmed:audit_opinion_absent NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:103: latest blank, older 의견거절: {Outcome:unconfirmed Unconfirmed:audit_opinion_absent NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:105: older 의견거절, latest blank last: {Outcome:unconfirmed Unconfirmed:audit_opinion_absent NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:103: latest blank, older 적정: {Outcome:unconfirmed Unconfirmed:audit_opinion_absent NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:105: older 적정, latest blank last: {Outcome:unconfirmed Unconfirmed:audit_opinion_absent NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:103: latest blank, older 비적정: {Outcome:unconfirmed Unconfirmed:audit_opinion_absent NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:105: older 비적정, latest blank last: {Outcome:unconfirmed Unconfirmed:audit_opinion_absent NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:103: latest blank, older 의견거절: {Outcome:unconfirmed Unconfirmed:audit_opinion_absent NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+… (줄 107 중 14 만)
+### X09 변이 코드 — 묶음 수를 하나 적게 셈 → 두 묶음 최신 공란이 audit_opinion_absent 로 rc=1
+--- PASS: TestW3ca7SplitMarkBoundaries (0.00s)
+    w3ca8_test.go:93: c*:없음B c*:없음B b*:없음B b*:없음B a:없음B a:없음B: {Outcome:unconfirmed Unconfirmed:audit_opinion_absent NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+--- FAIL: TestW3ca8PremeasureShapes (0.00s)
+    w3ca8_test.go:103: latest blank, older 적정: {Outcome:unconfirmed Unconfirmed:audit_opinion_absent NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:105: older 적정, latest blank last: {Outcome:unconfirmed Unconfirmed:audit_opinion_absent NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:103: latest blank, older 비적정: {Outcome:unconfirmed Unconfirmed:audit_opinion_absent NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:105: older 비적정, latest blank last: {Outcome:unconfirmed Unconfirmed:audit_opinion_absent NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:103: latest blank, older 의견거절: {Outcome:unconfirmed Unconfirmed:audit_opinion_absent NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:105: older 의견거절, latest blank last: {Outcome:unconfirmed Unconfirmed:audit_opinion_absent NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:103: latest blank, older 적정: {Outcome:unconfirmed Unconfirmed:audit_opinion_absent NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:105: older 적정, latest blank last: {Outcome:unconfirmed Unconfirmed:audit_opinion_absent NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:103: latest blank, older 비적정: {Outcome:unconfirmed Unconfirmed:audit_opinion_absent NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:105: older 비적정, latest blank last: {Outcome:unconfirmed Unconfirmed:audit_opinion_absent NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:103: latest blank, older 의견거절: {Outcome:unconfirmed Unconfirmed:audit_opinion_absent NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+… (줄 107 중 14 만)
+### X10 변이 코드 — 못 읽는 라벨을 건너뛰고 읽힌 라벨만으로 → 「제××기(당기)」 + 「제57기(당기)」 rc=1
+--- PASS: TestW3ca7SplitMarkBoundaries (0.00s)
+--- PASS: TestW3ca8PremeasureShapes (0.00s)
+--- PASS: TestW3ca8LatestBlankHole (0.00s)
+--- PASS: TestW3ca8DirectionLatch (0.00s)
+--- PASS: TestW3ca8IntegerOrder (0.00s)
+--- PASS: TestW3ca8SubWithDifferentTerms (0.00s)
+--- PASS: TestW3ca8SameTextOneGroup (0.00s)
+    w3ca8_test.go:210: 제××기(당기)/제57기(당기) 적정,적정: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:211: 제××기(당기)/제57기(당기) 적정,적정 reversed: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:210: 제××기(당기)/제57기(당기) 비적정,적정: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:211: 제××기(당기)/제57기(당기) 비적정,적정 reversed: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:210: 제××기(당기)/제57기(당기) 적정,비적정: {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence:한정의견 FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:211: 제××기(당기)/제57기(당기) 적정,비적정 reversed: {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence:한정의견 FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:210: 제××기(당기)/제57기(당기) 비적정,비적정: {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence:한정의견 FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+… (줄 46 중 14 만)
+### X11 변이 코드 — 못 읽음보다 비적정을 먼저 → 못 읽음 표의 비적정 행 rc=1
+--- PASS: TestW3ca7SplitMarkBoundaries (0.00s)
+--- PASS: TestW3ca8PremeasureShapes (0.00s)
+--- PASS: TestW3ca8LatestBlankHole (0.00s)
+--- PASS: TestW3ca8DirectionLatch (0.00s)
+--- PASS: TestW3ca8IntegerOrder (0.00s)
+--- PASS: TestW3ca8SubWithDifferentTerms (0.00s)
+--- PASS: TestW3ca8SameTextOneGroup (0.00s)
+    w3ca8_test.go:210: 제××기(당기)/제57기(당기) 비적정,적정: {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:211: 제××기(당기)/제57기(당기) 비적정,적정 reversed: {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:210: 제××기(당기)/제57기(당기) 적정,비적정: {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:211: 제××기(당기)/제57기(당기) 적정,비적정 reversed: {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:210: 제××기(당기)/제57기(당기) 비적정,비적정: {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:211: 제××기(당기)/제57기(당기) 비적정,비적정 reversed: {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:210: 제57기(당기)/2025년(당기) 비적정,적정: {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+… (줄 70 중 14 만)
+### X12 변이 코드 — 못 읽음 사유를 옛 코드(audit_opinion_absent)로 → 사유 코드 고정 rc=1
+--- PASS: TestW3ca7SplitMarkBoundaries (0.00s)
+--- PASS: TestW3ca8PremeasureShapes (0.00s)
+--- PASS: TestW3ca8LatestBlankHole (0.00s)
+--- PASS: TestW3ca8DirectionLatch (0.00s)
+--- PASS: TestW3ca8IntegerOrder (0.00s)
+--- PASS: TestW3ca8SubWithDifferentTerms (0.00s)
+--- PASS: TestW3ca8SameTextOneGroup (0.00s)
+    w3ca8_test.go:210: 제××기(당기)/제57기(당기) 적정,적정: {Outcome:unconfirmed Unconfirmed:audit_opinion_absent NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:211: 제××기(당기)/제57기(당기) 적정,적정 reversed: {Outcome:unconfirmed Unconfirmed:audit_opinion_absent NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:210: 제××기(당기)/제57기(당기) 비적정,적정: {Outcome:unconfirmed Unconfirmed:audit_opinion_absent NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:211: 제××기(당기)/제57기(당기) 비적정,적정 reversed: {Outcome:unconfirmed Unconfirmed:audit_opinion_absent NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:210: 제××기(당기)/제57기(당기) 적정,비적정: {Outcome:unconfirmed Unconfirmed:audit_opinion_absent NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:211: 제××기(당기)/제57기(당기) 적정,비적정 reversed: {Outcome:unconfirmed Unconfirmed:audit_opinion_absent NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:210: 제××기(당기)/제57기(당기) 비적정,비적정: {Outcome:unconfirmed Unconfirmed:audit_opinion_absent NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+… (줄 106 중 14 만)
+### X13 변이 코드 — 「같은 글 = 한 묶음」 빼기 → 실제 모양 셋(「제××기(당기)」 ×2 · 「제57기1분기(당기)」 ×2 · 「…(당반기)」 ×2) rc=1
+--- PASS: TestW3ca7SplitMarkBoundaries (0.00s)
+--- PASS: TestW3ca8PremeasureShapes (0.00s)
+--- PASS: TestW3ca8LatestBlankHole (0.00s)
+--- PASS: TestW3ca8DirectionLatch (0.00s)
+--- PASS: TestW3ca8IntegerOrder (0.00s)
+--- PASS: TestW3ca8SubWithDifferentTerms (0.00s)
+    w3ca8_test.go:181: 제××기(당기) same text: {Outcome:unconfirmed Unconfirmed:audit_period_unreadable NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want pass "" word ""
+    w3ca8_test.go:182: 제××기(당기) same text + blank: {Outcome:unconfirmed Unconfirmed:audit_period_unreadable NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want pass "" word ""
+    w3ca8_test.go:183: 제××기(당기) same text all blank: {Outcome:unconfirmed Unconfirmed:audit_period_unreadable NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_opinion_absent" word ""
+    w3ca8_test.go:184: 제××기(당기) same text qualified: {Outcome:unconfirmed Unconfirmed:audit_period_unreadable NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want nonclean "" word "한정"
+    w3ca8_test.go:186: 제××기(당기) same text spaced: {Outcome:unconfirmed Unconfirmed:audit_period_unreadable NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want pass "" word ""
+--- FAIL: TestW3ca8SameTextOneGroup (0.00s)
+--- PASS: TestW3ca8Unreadable (0.00s)
+--- PASS: TestW3ca8SameTermNotations (0.00s)
+… (줄 21 중 14 만)
+### X14 변이 코드 — 같은 기 번호의 다른 표기를 다른 묶음으로(첫 표기만) → 「제57기(당기)」 + 「제57기(당기)(주1)」 뒤 표기 비적정 rc=1
+--- PASS: TestW3ca7SplitMarkBoundaries (0.00s)
+--- PASS: TestW3ca8PremeasureShapes (0.00s)
+--- PASS: TestW3ca8LatestBlankHole (0.00s)
+--- PASS: TestW3ca8DirectionLatch (0.00s)
+--- PASS: TestW3ca8IntegerOrder (0.00s)
+--- PASS: TestW3ca8SubWithDifferentTerms (0.00s)
+--- PASS: TestW3ca8SameTextOneGroup (0.00s)
+--- PASS: TestW3ca8Unreadable (0.00s)
+    w3ca8_test.go:226: 제57기(당기)+제57기(당기)(주1) qualified in 2nd notation: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want nonclean "" word "한정"
+    w3ca8_test.go:226: 57기(당기)+제57기(당기) qualified in 2nd notation: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want nonclean "" word "한정"
+    w3ca8_test.go:226: 제057기(당기)+제57기(당기) qualified in 2nd notation: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want nonclean "" word "한정"
+--- FAIL: TestW3ca8SameTermNotations (0.00s)
+--- PASS: TestW3ca8SplitMarkEnd (0.00s)
+--- PASS: TestW3ca8PeriodKey (0.00s)
+… (줄 19 중 14 만)
+### X15 변이 코드 — 기 번호 꼴과 연도 꼴 섞임 허용 → 「제57기(당기)」 + 「2025년(당기)」 rc=1
+--- PASS: TestW3ca7SplitMarkBoundaries (0.00s)
+--- PASS: TestW3ca8PremeasureShapes (0.00s)
+--- PASS: TestW3ca8LatestBlankHole (0.00s)
+--- PASS: TestW3ca8DirectionLatch (0.00s)
+--- PASS: TestW3ca8IntegerOrder (0.00s)
+--- PASS: TestW3ca8SubWithDifferentTerms (0.00s)
+--- PASS: TestW3ca8SameTextOneGroup (0.00s)
+    w3ca8_test.go:210: 제57기(당기)/2025년(당기) 적정,적정: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:211: 제57기(당기)/2025년(당기) 적정,적정 reversed: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:210: 제57기(당기)/2025년(당기) 비적정,적정: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:211: 제57기(당기)/2025년(당기) 비적정,적정 reversed: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:210: 제57기(당기)/2025년(당기) 적정,비적정: {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence:한정의견 FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:211: 제57기(당기)/2025년(당기) 적정,비적정 reversed: {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence:한정의견 FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:210: 제57기(당기)/2025년(당기) 비적정,비적정: {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence:한정의견 FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+… (줄 26 중 14 만)
+### X16 변이 코드 — 같은 기 번호에 분기 · 반기 표지만 다름을 허용 → 「1분기」/「2분기」 · 「(당반기)」 rc=1
+--- PASS: TestW3ca7SplitMarkBoundaries (0.00s)
+--- PASS: TestW3ca8PremeasureShapes (0.00s)
+--- PASS: TestW3ca8LatestBlankHole (0.00s)
+--- PASS: TestW3ca8DirectionLatch (0.00s)
+--- PASS: TestW3ca8IntegerOrder (0.00s)
+--- PASS: TestW3ca8SubWithDifferentTerms (0.00s)
+--- PASS: TestW3ca8SameTextOneGroup (0.00s)
+    w3ca8_test.go:210: 제57기1분기(당기)/제57기2분기(당기) 적정,적정: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:211: 제57기1분기(당기)/제57기2분기(당기) 적정,적정 reversed: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:210: 제57기1분기(당기)/제57기2분기(당기) 비적정,적정: {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence:한정의견 FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:211: 제57기1분기(당기)/제57기2분기(당기) 비적정,적정 reversed: {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence:한정의견 FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:210: 제57기1분기(당기)/제57기2분기(당기) 적정,비적정: {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence:한정의견 FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:211: 제57기1분기(당기)/제57기2분기(당기) 적정,비적정 reversed: {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence:한정의견 FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:210: 제57기1분기(당기)/제57기2분기(당기) 비적정,비적정: {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence:한정의견 FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+… (줄 36 중 14 만)
+### X17 변이 코드 — 연도의 앞뒤 숫자 경계 빼기(4자리 아닌 숫자열도 연도) → 「20251231(당기)」 · 「120250(당기)」 rc=1
+--- PASS: TestW3ca7SplitMarkBoundaries (0.00s)
+--- PASS: TestW3ca8PremeasureShapes (0.00s)
+--- PASS: TestW3ca8LatestBlankHole (0.00s)
+--- PASS: TestW3ca8DirectionLatch (0.00s)
+--- PASS: TestW3ca8IntegerOrder (0.00s)
+--- PASS: TestW3ca8SubWithDifferentTerms (0.00s)
+--- PASS: TestW3ca8SameTextOneGroup (0.00s)
+    w3ca8_test.go:210: 20251231(당기)/2024년(당기) 적정,적정: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:211: 20251231(당기)/2024년(당기) 적정,적정 reversed: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:210: 20251231(당기)/2024년(당기) 비적정,적정: {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence:한정의견 FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:211: 20251231(당기)/2024년(당기) 비적정,적정 reversed: {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence:한정의견 FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:210: 20251231(당기)/2024년(당기) 적정,비적정: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:211: 20251231(당기)/2024년(당기) 적정,비적정 reversed: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:210: 20251231(당기)/2024년(당기) 비적정,비적정: {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence:한정의견 FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+… (줄 27 중 14 만)
+### X18 변이 코드 — 연도 숫자열 길이를 4 이상으로 → 「20251231(당기)」 rc=1
+--- PASS: TestW3ca7SplitMarkBoundaries (0.00s)
+--- PASS: TestW3ca8PremeasureShapes (0.00s)
+--- PASS: TestW3ca8LatestBlankHole (0.00s)
+--- PASS: TestW3ca8DirectionLatch (0.00s)
+--- PASS: TestW3ca8IntegerOrder (0.00s)
+--- PASS: TestW3ca8SubWithDifferentTerms (0.00s)
+--- PASS: TestW3ca8SameTextOneGroup (0.00s)
+    w3ca8_test.go:210: 20251231(당기)/2024년(당기) 적정,적정: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:211: 20251231(당기)/2024년(당기) 적정,적정 reversed: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:210: 20251231(당기)/2024년(당기) 비적정,적정: {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence:한정의견 FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:211: 20251231(당기)/2024년(당기) 비적정,적정 reversed: {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence:한정의견 FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:210: 20251231(당기)/2024년(당기) 적정,비적정: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:211: 20251231(당기)/2024년(당기) 적정,비적정 reversed: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:210: 20251231(당기)/2024년(당기) 비적정,비적정: {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence:한정의견 FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+… (줄 27 중 14 만)
+### X19 변이 코드 — 연도의 19 · 20 시작 조건 빼기 → 「3025년(당기)」 rc=1
+--- PASS: TestW3ca7SplitMarkBoundaries (0.00s)
+--- PASS: TestW3ca8PremeasureShapes (0.00s)
+--- PASS: TestW3ca8LatestBlankHole (0.00s)
+--- PASS: TestW3ca8DirectionLatch (0.00s)
+--- PASS: TestW3ca8IntegerOrder (0.00s)
+--- PASS: TestW3ca8SubWithDifferentTerms (0.00s)
+--- PASS: TestW3ca8SameTextOneGroup (0.00s)
+--- PASS: TestW3ca8Unreadable (0.00s)
+--- PASS: TestW3ca8SameTermNotations (0.00s)
+--- PASS: TestW3ca8SplitMarkEnd (0.00s)
+    w3ca8_test.go:295: "3025년(당기)": {year:true n:3025 sub:} ok=true, want ok=false year=false n=0 sub=""
+--- FAIL: TestW3ca8PeriodKey (0.00s)
+--- PASS: TestW3ca8ReasonCodeNames (0.00s)
+--- PASS: TestW3ca8ReportCountsNewCodes (0.05s)
+… (줄 17 중 14 만)
+### X20 변이 코드 — 「(당)기」 앞 숫자를 기 번호로 안 읽음 → 「제57(당)기」/「제56(당)기」 rc=1
+--- PASS: TestW3ca7SplitMarkBoundaries (0.00s)
+--- PASS: TestW3ca8PremeasureShapes (0.00s)
+--- PASS: TestW3ca8LatestBlankHole (0.00s)
+--- PASS: TestW3ca8DirectionLatch (0.00s)
+    w3ca8_test.go:148: 제57(당)기 clean over 제56(당)기: {Outcome:unconfirmed Unconfirmed:audit_period_unreadable NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want pass "" word ""
+    w3ca8_test.go:154: 제57(당)기 qualified over 제56(당)기: {Outcome:unconfirmed Unconfirmed:audit_period_unreadable NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want nonclean "" word "한정"
+    w3ca8_test.go:148: 제57(당)기 clean over 제56(당)기: {Outcome:unconfirmed Unconfirmed:audit_period_unreadable NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want pass "" word ""
+    w3ca8_test.go:154: 제57(당)기 qualified over 제56(당)기: {Outcome:unconfirmed Unconfirmed:audit_period_unreadable NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want nonclean "" word "한정"
+--- FAIL: TestW3ca8IntegerOrder (0.00s)
+--- PASS: TestW3ca8SubWithDifferentTerms (0.00s)
+--- PASS: TestW3ca8SameTextOneGroup (0.00s)
+--- PASS: TestW3ca8Unreadable (0.00s)
+--- PASS: TestW3ca8SameTermNotations (0.00s)
+--- PASS: TestW3ca8SplitMarkEnd (0.00s)
+… (줄 21 중 14 만)
+### X21 변이 코드 — 기 번호 둘 이상이면 첫(작은) 값 → 「제57기(당기)제56기(당반기)」 rc=1
+--- PASS: TestW3ca7SplitMarkBoundaries (0.00s)
+--- PASS: TestW3ca8PremeasureShapes (0.00s)
+--- PASS: TestW3ca8LatestBlankHole (0.00s)
+--- PASS: TestW3ca8DirectionLatch (0.00s)
+--- PASS: TestW3ca8IntegerOrder (0.00s)
+--- PASS: TestW3ca8SubWithDifferentTerms (0.00s)
+--- PASS: TestW3ca8SameTextOneGroup (0.00s)
+    w3ca8_test.go:210: 제57기(당기)제56기(당반기)/제57기(당기) 적정,적정: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:211: 제57기(당기)제56기(당반기)/제57기(당기) 적정,적정 reversed: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:210: 제57기(당기)제56기(당반기)/제57기(당기) 비적정,적정: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:211: 제57기(당기)제56기(당반기)/제57기(당기) 비적정,적정 reversed: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:210: 제57기(당기)제56기(당반기)/제57기(당기) 적정,비적정: {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence:한정의견 FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:211: 제57기(당기)제56기(당반기)/제57기(당기) 적정,비적정 reversed: {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence:한정의견 FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:210: 제57기(당기)제56기(당반기)/제57기(당기) 비적정,비적정: {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence:한정의견 FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+… (줄 27 중 14 만)
+### X22 변이 코드 — 연도 둘 이상이면 첫 값 → 「2024년~2025년(당기)」 rc=1
+--- PASS: TestW3ca7SplitMarkBoundaries (0.00s)
+--- PASS: TestW3ca8PremeasureShapes (0.00s)
+--- PASS: TestW3ca8LatestBlankHole (0.00s)
+--- PASS: TestW3ca8DirectionLatch (0.00s)
+--- PASS: TestW3ca8IntegerOrder (0.00s)
+--- PASS: TestW3ca8SubWithDifferentTerms (0.00s)
+--- PASS: TestW3ca8SameTextOneGroup (0.00s)
+    w3ca8_test.go:210: 2024년~2025년(당기)/2025년(당기) 적정,적정: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:211: 2024년~2025년(당기)/2025년(당기) 적정,적정 reversed: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:210: 2024년~2025년(당기)/2025년(당기) 비적정,적정: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:211: 2024년~2025년(당기)/2025년(당기) 비적정,적정 reversed: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:210: 2024년~2025년(당기)/2025년(당기) 적정,비적정: {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence:한정의견 FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:211: 2024년~2025년(당기)/2025년(당기) 적정,비적정 reversed: {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence:한정의견 FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:210: 2024년~2025년(당기)/2025년(당기) 비적정,비적정: {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence:한정의견 FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+… (줄 27 중 14 만)
+### X23 변이 코드 — 분기 표지를 안 뽑음 → 「1분기」/「2분기」 rc=1
+--- PASS: TestW3ca7SplitMarkBoundaries (0.00s)
+--- PASS: TestW3ca8PremeasureShapes (0.00s)
+--- PASS: TestW3ca8LatestBlankHole (0.00s)
+--- PASS: TestW3ca8DirectionLatch (0.00s)
+--- PASS: TestW3ca8IntegerOrder (0.00s)
+--- PASS: TestW3ca8SubWithDifferentTerms (0.00s)
+--- PASS: TestW3ca8SameTextOneGroup (0.00s)
+    w3ca8_test.go:210: 제57기1분기(당기)/제57기2분기(당기) 적정,적정: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:211: 제57기1분기(당기)/제57기2분기(당기) 적정,적정 reversed: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:210: 제57기1분기(당기)/제57기2분기(당기) 비적정,적정: {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence:한정의견 FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:211: 제57기1분기(당기)/제57기2분기(당기) 비적정,적정 reversed: {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence:한정의견 FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:210: 제57기1분기(당기)/제57기2분기(당기) 적정,비적정: {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence:한정의견 FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:211: 제57기1분기(당기)/제57기2분기(당기) 적정,비적정 reversed: {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence:한정의견 FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:210: 제57기1분기(당기)/제57기2분기(당기) 비적정,비적정: {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence:한정의견 FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+… (줄 27 중 14 만)
+### X24 변이 코드 — 반기 표지를 안 뽑음 → 「제57기(당기)」/「…(당반기)」 rc=1
+--- PASS: TestW3ca7SplitMarkBoundaries (0.00s)
+--- PASS: TestW3ca8PremeasureShapes (0.00s)
+--- PASS: TestW3ca8LatestBlankHole (0.00s)
+--- PASS: TestW3ca8DirectionLatch (0.00s)
+--- PASS: TestW3ca8IntegerOrder (0.00s)
+--- PASS: TestW3ca8SubWithDifferentTerms (0.00s)
+--- PASS: TestW3ca8SameTextOneGroup (0.00s)
+    w3ca8_test.go:210: 제57기(당기)/제57기(당기)제57기(당반기) 적정,적정: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:211: 제57기(당기)/제57기(당기)제57기(당반기) 적정,적정 reversed: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:210: 제57기(당기)/제57기(당기)제57기(당반기) 비적정,적정: {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence:한정의견 FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:211: 제57기(당기)/제57기(당기)제57기(당반기) 비적정,적정 reversed: {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence:한정의견 FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:210: 제57기(당기)/제57기(당기)제57기(당반기) 적정,비적정: {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence:한정의견 FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:211: 제57기(당기)/제57기(당기)제57기(당반기) 적정,비적정 reversed: {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence:한정의견 FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:210: 제57기(당기)/제57기(당기)제57기(당반기) 비적정,비적정: {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence:한정의견 FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+… (줄 27 중 14 만)
+### X25 변이 코드 — 정수 범위를 넘는 숫자열을 0 으로 → 키 표 「제9999…기」 rc=1
+--- PASS: TestW3ca7SplitMarkBoundaries (0.00s)
+--- PASS: TestW3ca8PremeasureShapes (0.00s)
+--- PASS: TestW3ca8LatestBlankHole (0.00s)
+--- PASS: TestW3ca8DirectionLatch (0.00s)
+--- PASS: TestW3ca8IntegerOrder (0.00s)
+--- PASS: TestW3ca8SubWithDifferentTerms (0.00s)
+--- PASS: TestW3ca8SameTextOneGroup (0.00s)
+--- PASS: TestW3ca8Unreadable (0.00s)
+--- PASS: TestW3ca8SameTermNotations (0.00s)
+--- PASS: TestW3ca8SplitMarkEnd (0.00s)
+    w3ca8_test.go:295: "제99999999999999999999기(당기)": {year:false n:0 sub:} ok=true, want ok=false year=false n=0 sub=""
+    w3ca8_test.go:295: "제57기(당기)99999999999999999999": {year:false n:57 sub:} ok=true, want ok=false year=false n=0 sub=""
+--- FAIL: TestW3ca8PeriodKey (0.00s)
+--- PASS: TestW3ca8ReasonCodeNames (0.00s)
+… (줄 18 중 14 만)
+### X26 변이 코드 — 같은 기 번호 · 연도 겹침을 안 지움 → 「제57기(당기)제57기(당반기)」(첫 판 설명의 「(2025년1월1일~…)」 은 기 번호가 있어 연도를 안 읽음 — 자기 리뷰 testing 이 정정) rc=1
+--- PASS: TestW3ca7SplitMarkBoundaries (0.00s)
+--- PASS: TestW3ca8PremeasureShapes (0.00s)
+--- PASS: TestW3ca8LatestBlankHole (0.00s)
+--- PASS: TestW3ca8DirectionLatch (0.00s)
+--- PASS: TestW3ca8IntegerOrder (0.00s)
+    w3ca8_test.go:167: 제56기(당기)제56기(당반기) + 제57기(당기) newer clean: {Outcome:unconfirmed Unconfirmed:audit_period_unreadable NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want pass "" word ""
+    w3ca8_test.go:169: newer qualified, older has sub: {Outcome:unconfirmed Unconfirmed:audit_period_unreadable NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want nonclean "" word "한정"
+--- FAIL: TestW3ca8SubWithDifferentTerms (0.00s)
+--- PASS: TestW3ca8SameTextOneGroup (0.00s)
+--- PASS: TestW3ca8Unreadable (0.00s)
+--- PASS: TestW3ca8SameTermNotations (0.00s)
+--- PASS: TestW3ca8SplitMarkEnd (0.00s)
+    w3ca8_test.go:295: "제57기(당기)제57기(당반기)": {year:false n:0 sub:} ok=false, want ok=true year=false n=57 sub="반기"
+    w3ca8_test.go:295: "2025년(당기)(2025.1.1~2025.12.31)": {year:false n:0 sub:} ok=false, want ok=true year=true n=2025 sub=""
+… (줄 20 중 14 만)
+### X27 변이 코드 — 「(당)기」 끝 규칙을 「들어 있음」 으로(편집 전) → 「제57(당)기(주1)」 · 「제57(당)기\n(2025년)」 rc=1
+    w3ca7_test.go:289: "제57(당)기\n(2025년)" should not be current
+    w3ca7_test.go:292: "제57(당)기\n(2025년)": {Outcome:nonclean Unconfirmed: NonCleanWord:의견거절 OpinionRaw:의견거절 OpinionSentence:의견거절 FilingID:20260310000001}, want unconfirmed audit_current_row_absent
+    w3ca7_test.go:289: "제57(당)기(주1)" should not be current
+    w3ca7_test.go:292: "제57(당)기(주1)": {Outcome:nonclean Unconfirmed: NonCleanWord:의견거절 OpinionRaw:의견거절 OpinionSentence:의견거절 FilingID:20260310000001}, want unconfirmed audit_current_row_absent
+--- FAIL: TestW3ca7SplitMarkBoundaries (0.00s)
+--- PASS: TestW3ca8PremeasureShapes (0.00s)
+--- PASS: TestW3ca8LatestBlankHole (0.00s)
+--- PASS: TestW3ca8DirectionLatch (0.00s)
+--- PASS: TestW3ca8IntegerOrder (0.00s)
+--- PASS: TestW3ca8SubWithDifferentTerms (0.00s)
+--- PASS: TestW3ca8SameTextOneGroup (0.00s)
+--- PASS: TestW3ca8Unreadable (0.00s)
+--- PASS: TestW3ca8SameTermNotations (0.00s)
+    w3ca8_test.go:245: "제57(당)기(주1)" should not be current
+… (줄 24 중 14 만)
+### X28 변이 코드 — 「(당기)」 에도 끝 규칙 → 「(당기)」 뒤 글 실제 모양 여섯 rc=1
+--- PASS: TestW3ca7SplitMarkBoundaries (0.00s)
+--- PASS: TestW3ca8PremeasureShapes (0.00s)
+--- PASS: TestW3ca8LatestBlankHole (0.00s)
+--- PASS: TestW3ca8DirectionLatch (0.00s)
+--- PASS: TestW3ca8IntegerOrder (0.00s)
+--- PASS: TestW3ca8SubWithDifferentTerms (0.00s)
+    w3ca8_test.go:181: 제57기(당기)제57기(당반기) same text: {Outcome:unconfirmed Unconfirmed:audit_current_row_absent NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want pass "" word ""
+    w3ca8_test.go:182: 제57기(당기)제57기(당반기) same text + blank: {Outcome:unconfirmed Unconfirmed:audit_current_row_absent NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want pass "" word ""
+    w3ca8_test.go:183: 제57기(당기)제57기(당반기) same text all blank: {Outcome:unconfirmed Unconfirmed:audit_current_row_absent NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_opinion_absent" word ""
+    w3ca8_test.go:184: 제57기(당기)제57기(당반기) same text qualified: {Outcome:unconfirmed Unconfirmed:audit_current_row_absent NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want nonclean "" word "한정"
+    w3ca8_test.go:186: 제57기(당기)제57기(당반기) same text spaced: {Outcome:unconfirmed Unconfirmed:audit_current_row_absent NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want pass "" word ""
+--- FAIL: TestW3ca8SameTextOneGroup (0.00s)
+    w3ca8_test.go:210: 제57기(당기)제56기(당반기)/제57기(당기) 적정,적정: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:211: 제57기(당기)제56기(당반기)/제57기(당기) 적정,적정 reversed: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+… (줄 54 중 14 만)
+### X29 변이 코드 — 표지 비교를 같은 기 번호에 한정하지 않음(seen 빼기) → 「제57기1분기(당기)」 + 「제56기(당기)」 는 읽혀야 함 rc=1
+--- PASS: TestW3ca7SplitMarkBoundaries (0.00s)
+--- PASS: TestW3ca8PremeasureShapes (0.00s)
+--- PASS: TestW3ca8LatestBlankHole (0.00s)
+--- PASS: TestW3ca8DirectionLatch (0.00s)
+--- PASS: TestW3ca8IntegerOrder (0.00s)
+    w3ca8_test.go:167: 제56기(당기) + 제57기1분기(당기) newer clean: {Outcome:unconfirmed Unconfirmed:audit_period_unreadable NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want pass "" word ""
+    w3ca8_test.go:167: 제57기1분기(당기) + 제56기(당기) newer clean: {Outcome:unconfirmed Unconfirmed:audit_period_unreadable NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want pass "" word ""
+    w3ca8_test.go:167: 제56기(당기)제56기(당반기) + 제57기(당기) newer clean: {Outcome:unconfirmed Unconfirmed:audit_period_unreadable NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want pass "" word ""
+    w3ca8_test.go:169: newer qualified, older has sub: {Outcome:unconfirmed Unconfirmed:audit_period_unreadable NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want nonclean "" word "한정"
+--- FAIL: TestW3ca8SubWithDifferentTerms (0.00s)
+--- PASS: TestW3ca8SameTextOneGroup (0.00s)
+--- PASS: TestW3ca8Unreadable (0.00s)
+--- PASS: TestW3ca8SameTermNotations (0.00s)
+--- PASS: TestW3ca8SplitMarkEnd (0.00s)
+… (줄 20 중 14 만)
+### X30 변이 코드 — 연도 겹침만 안 지움 → 키 표 「2025년(당기)(2025.1.1~2025.12.31)」 rc=1
+--- PASS: TestW3ca7SplitMarkBoundaries (0.00s)
+--- PASS: TestW3ca8PremeasureShapes (0.00s)
+--- PASS: TestW3ca8LatestBlankHole (0.00s)
+--- PASS: TestW3ca8DirectionLatch (0.00s)
+--- PASS: TestW3ca8IntegerOrder (0.00s)
+--- PASS: TestW3ca8SubWithDifferentTerms (0.00s)
+--- PASS: TestW3ca8SameTextOneGroup (0.00s)
+--- PASS: TestW3ca8Unreadable (0.00s)
+--- PASS: TestW3ca8SameTermNotations (0.00s)
+--- PASS: TestW3ca8SplitMarkEnd (0.00s)
+    w3ca8_test.go:295: "2025년(당기)(2025.1.1~2025.12.31)": {year:false n:0 sub:} ok=false, want ok=true year=true n=2025 sub=""
+--- FAIL: TestW3ca8PeriodKey (0.00s)
+--- PASS: TestW3ca8ReasonCodeNames (0.00s)
+--- PASS: TestW3ca8ReportCountsNewCodes (0.05s)
+… (줄 17 중 14 만)
+### X31 변이 코드 — 넘치는 숫자열을 건너뜀 → 키 표 「제57기(당기)99999…」 rc=1
+--- PASS: TestW3ca7SplitMarkBoundaries (0.00s)
+--- PASS: TestW3ca8PremeasureShapes (0.00s)
+--- PASS: TestW3ca8LatestBlankHole (0.00s)
+--- PASS: TestW3ca8DirectionLatch (0.00s)
+--- PASS: TestW3ca8IntegerOrder (0.00s)
+--- PASS: TestW3ca8SubWithDifferentTerms (0.00s)
+--- PASS: TestW3ca8SameTextOneGroup (0.00s)
+--- PASS: TestW3ca8Unreadable (0.00s)
+--- PASS: TestW3ca8SameTermNotations (0.00s)
+--- PASS: TestW3ca8SplitMarkEnd (0.00s)
+    w3ca8_test.go:295: "제57기(당기)99999999999999999999": {year:false n:57 sub:} ok=true, want ok=false year=false n=0 sub=""
+--- FAIL: TestW3ca8PeriodKey (0.00s)
+--- PASS: TestW3ca8ReasonCodeNames (0.00s)
+--- PASS: TestW3ca8ReportCountsNewCodes (0.09s)
+… (줄 17 중 14 만)
+### 원본(무변이) 코드 rc=0
+--- PASS: TestW3ca7SplitMarkBoundaries (0.00s)
+--- PASS: TestW3ca8PremeasureShapes (0.00s)
+--- PASS: TestW3ca8LatestBlankHole (0.00s)
+--- PASS: TestW3ca8DirectionLatch (0.00s)
+--- PASS: TestW3ca8IntegerOrder (0.00s)
+--- PASS: TestW3ca8SubWithDifferentTerms (0.00s)
+--- PASS: TestW3ca8SameTextOneGroup (0.00s)
+--- PASS: TestW3ca8Unreadable (0.00s)
+--- PASS: TestW3ca8SameTermNotations (0.00s)
+--- PASS: TestW3ca8SplitMarkEnd (0.00s)
+--- PASS: TestW3ca8PeriodKey (0.00s)
+--- PASS: TestW3ca8ReasonCodeNames (0.00s)
+--- PASS: TestW3ca8ReportCountsNewCodes (0.05s)
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a233-w3ca8-mut-2352721	0.064s
+rc=0

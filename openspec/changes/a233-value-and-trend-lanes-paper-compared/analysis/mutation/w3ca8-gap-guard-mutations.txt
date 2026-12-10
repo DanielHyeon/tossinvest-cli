@@ -1,0 +1,113 @@
+# W3c-A8 보강(D10 102) 변이 — 기수 간격 가드. 하네스 analysis/harness/w3ca8_mutation/mutate.py 의 G01~G06(앞 X01~X31 과 같은 틀: 사본 tools/a233-w3ca8-mut-<pid>/ · 무변이 대조 시작 · 끝 GREEN · 앵커 정확히 한 곳 · 원본 sha 전후 대조 · 메모리 상한 6G · 끝나면 사본 지움)
+# 실행: python3 -I mutate.py <루트> G01 G02 G03 G04 G05 G06  /  대조: --show 'TestW3ca8GapGuard|TestW3ca8IntegerOrder|TestW3ca8PremeasureShapes' G01 … G06
+# 잰 순간: 2026-12-10 KST 오전 · HEAD 03771f882 + 작업 트리(opendart_audit.go sha256 19868240b038…) · 실호출 0
+# 닿음: 여섯 모두 가드 줄(또는 그 루프 머리 · 정렬 줄)에 앉고 CAUGHT — 무변이 대조 GREEN 이라 「CAUGHT = 그 변이 때문」.
+#
+# 판정 표
+#   처음부터 잡힘(가드와 함께 쓴 시험): G01 · G02 · G03 · G04 · G05 · G06 = 6/6
+#   생존 → 시험을 더해 잡힘: 0(생존 없음)
+#   G03(>= 1)은 기존 A8 시험 여섯(DirectionLatch · IntegerOrder · LatestBlankHole · PremeasureShapes · SameTermNotations · SubWithDifferentTerms)도 잡음 = 차 1 정상 문서 행동 보호.
+#   G05(정렬 삭제 · 문서 순서 이웃의 절댓값 차)는 TestW3ca8GapGuardRowOrder 만 잡음 — 그 시험이 없으면 생존했을 변이.
+#   G04(맨 위 둘만)는 「57 · 56 · 54」(위 차 1 · 아래 차 2)가 잡음.
+# 안 한 것: 앞 31 변이(X01~X31)는 보강 뒤 다시 안 돌림 — 가드는 이웃 차 > 1 인 입력만 거절하고 기존 픽스처 중 그런 입력이 0(measurements/w3ca8-gap-guard-census.txt)이라 기존 시험의 입력 · 판정은 같음.
+#   단 변이 코드가 새로 차 > 1 을 만드는 경우(예: 기수를 잘못 읽는 변이)는 가드가 다른 판정으로 덮을 수 있어 31 의 잡는 시험 목록은 바뀔 수 있음(생존으로 바뀔지는 안 잼).
+
+## 판(G01~G06) — CAUGHT 6
+SOURCE sha256 fff0f30a4efe3163354fd363bfc19ab28595abfa7e6d5c2708b9d92dce200066
+CONTROL (무변이) SURVIVED []
+G01 CAUGHT | 가드 삭제(조건을 거짓으로 — 괄호 짝 유지) → 오타 큰 기수 적정 + 진짜 비적정이 통과 | opendart_audit.go | 잡은 시험: TestW3ca8GapGuard, TestW3ca8GapGuardRowOrder
+G02 CAUGHT | > 1 → > 2 → 차 2 가 정상으로 | opendart_audit.go | 잡은 시험: TestW3ca8GapGuard, TestW3ca8GapGuardRowOrder
+G03 CAUGHT | > 1 → >= 1 → 차 1(정상 문서)도 못 읽음 — 기존 행동 보호 | opendart_audit.go | 잡은 시험: TestW3ca8DirectionLatch, TestW3ca8GapGuard, TestW3ca8GapGuardRowOrder, TestW3ca8IntegerOrder, TestW3ca8LatestBlankHole, TestW3ca8PremeasureShapes, TestW3ca8SameTermNotations, TestW3ca8SubWithDifferentTerms
+G04 CAUGHT | 맨 위 두 값만 검사 → 위 둘 차 1 · 아래 차 2 가 통과 | opendart_audit.go | 잡은 시험: TestW3ca8GapGuard, TestW3ca8GapGuardRowOrder
+G05 CAUGHT | 정렬 삭제 — 문서 순서 이웃(절댓값 차) → 섞인 행 순서의 정상 문서가 못 읽음 | opendart_audit.go | 잡은 시험: TestW3ca8GapGuardRowOrder
+G06 CAUGHT | 연도 꼴에는 안 걸게 → 2025 · 2023 이 통과 | opendart_audit.go | 잡은 시험: TestW3ca8GapGuard
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 fff0f30a4efe3163354fd363bfc19ab28595abfa7e6d5c2708b9d92dce200066 unchanged
+합계 CAUGHT 6
+rc=0
+
+## 대조 — 변이 코드에서 실패(rc=1, 실패 단언 줄) · 맨 끝 원본(무변이) 코드에서 통과(rc=0). 블록이 길면 앞 14 줄만.
+### G01 변이 코드 — 가드 삭제(조건을 거짓으로 — 괄호 짝 유지) → 오타 큰 기수 적정 + 진짜 비적정이 통과 rc=1
+--- PASS: TestW3ca8PremeasureShapes (0.00s)
+--- PASS: TestW3ca8IntegerOrder (0.00s)
+    w3ca8_test.go:363: 75:적정 75:적정 57:비적정 57:비적정: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:363: 57:적정 55:비적정: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:363: 75:비적정 57:적정: {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence:한정의견 FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:363: 57:비적정 55:적정: {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence:한정의견 FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:363: 57:적정 56:적정 54:비적정: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:363: 57:적정 55:적정 54:비적정: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:363: y25:적정 y23:비적정: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+--- FAIL: TestW3ca8GapGuard (0.00s)
+    w3ca8_test.go:380: 56:적정 54:비적정 57:적정: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:380: 54:비적정 57:적정 56:적정: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+--- FAIL: TestW3ca8GapGuardRowOrder (0.00s)
+FAIL
+… (줄 16 중 14 만)
+### G02 변이 코드 — > 1 → > 2 → 차 2 가 정상으로 rc=1
+--- PASS: TestW3ca8PremeasureShapes (0.00s)
+--- PASS: TestW3ca8IntegerOrder (0.00s)
+    w3ca8_test.go:363: 57:적정 55:비적정: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:363: 57:비적정 55:적정: {Outcome:nonclean Unconfirmed: NonCleanWord:한정 OpinionRaw:한정의견 OpinionSentence:한정의견 FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:363: 57:적정 56:적정 54:비적정: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:363: 57:적정 55:적정 54:비적정: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:363: y25:적정 y23:비적정: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+--- FAIL: TestW3ca8GapGuard (0.00s)
+    w3ca8_test.go:380: 56:적정 54:비적정 57:적정: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:380: 54:비적정 57:적정 56:적정: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+--- FAIL: TestW3ca8GapGuardRowOrder (0.00s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-w3ca8-mut-2573643	0.009s
+FAIL
+### G03 변이 코드 — > 1 → >= 1 → 차 1(정상 문서)도 못 읽음 — 기존 행동 보호 rc=1
+    w3ca8_test.go:93: c*:적정 c*:적정 b*:적정 b*:적정 a:적정 a:적정: {Outcome:unconfirmed Unconfirmed:audit_period_unreadable NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want pass "" word ""
+    w3ca8_test.go:93: c*:적정 c*:없음B b*:적정 b*:없음B a:적정 a:없음B: {Outcome:unconfirmed Unconfirmed:audit_period_unreadable NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want pass "" word ""
+    w3ca8_test.go:93: c*:비적정 c*:비적정 b*:비적정 b*:비적정 a:비적정 a:비적정: {Outcome:unconfirmed Unconfirmed:audit_period_unreadable NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want nonclean "" word "한정"
+    w3ca8_test.go:93: c*:비적정 c*:없음B b*:비적정 b*:없음B a:적정 a:없음B: {Outcome:unconfirmed Unconfirmed:audit_period_unreadable NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want nonclean "" word "한정"
+    w3ca8_test.go:93: c*:없음B c*:없음B b*:없음B b*:없음B a:없음B a:없음B: {Outcome:unconfirmed Unconfirmed:audit_period_unreadable NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_latest_period_blank" word ""
+    w3ca8_test.go:93: c*:적정 c*:없음A b*:적정 b*:없음A a:적정 a:적정: {Outcome:unconfirmed Unconfirmed:audit_period_unreadable NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_opinion_absent" word ""
+    w3ca8_test.go:93: c*:적정 c*:없음B b*:적정 b*:없음B a:없음B a:없음B: {Outcome:unconfirmed Unconfirmed:audit_period_unreadable NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want pass "" word ""
+    w3ca8_test.go:93: c*:적정 c*:적정 b*:비적정 b*:비적정 a*:적정 a*:적정: {Outcome:unconfirmed Unconfirmed:audit_period_unreadable NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want pass "" word ""
+    w3ca8_test.go:93: c*:적정 c*:적정 b*:적정 b*:적정 a*:적정 a*:적정: {Outcome:unconfirmed Unconfirmed:audit_period_unreadable NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want pass "" word ""
+--- FAIL: TestW3ca8PremeasureShapes (0.00s)
+    w3ca8_test.go:148: 제10기(당기) clean over 제9기(당기): {Outcome:unconfirmed Unconfirmed:audit_period_unreadable NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want pass "" word ""
+    w3ca8_test.go:154: 제10기(당기) qualified over 제9기(당기): {Outcome:unconfirmed Unconfirmed:audit_period_unreadable NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want nonclean "" word "한정"
+    w3ca8_test.go:148: 제10기(당기) clean over 제9기(당기): {Outcome:unconfirmed Unconfirmed:audit_period_unreadable NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want pass "" word ""
+    w3ca8_test.go:154: 제10기(당기) qualified over 제9기(당기): {Outcome:unconfirmed Unconfirmed:audit_period_unreadable NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want nonclean "" word "한정"
+… (줄 42 중 14 만)
+### G04 변이 코드 — 맨 위 두 값만 검사 → 위 둘 차 1 · 아래 차 2 가 통과 rc=1
+--- PASS: TestW3ca8PremeasureShapes (0.00s)
+--- PASS: TestW3ca8IntegerOrder (0.00s)
+    w3ca8_test.go:363: 57:적정 56:적정 54:비적정: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+--- FAIL: TestW3ca8GapGuard (0.00s)
+    w3ca8_test.go:380: 56:적정 54:비적정 57:적정: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+    w3ca8_test.go:380: 54:비적정 57:적정 56:적정: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+--- FAIL: TestW3ca8GapGuardRowOrder (0.00s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-w3ca8-mut-2573643	0.010s
+FAIL
+### G05 변이 코드 — 정렬 삭제 — 문서 순서 이웃(절댓값 차) → 섞인 행 순서의 정상 문서가 못 읽음 rc=1
+--- PASS: TestW3ca8PremeasureShapes (0.00s)
+--- PASS: TestW3ca8IntegerOrder (0.00s)
+--- PASS: TestW3ca8GapGuard (0.00s)
+    w3ca8_test.go:380: 55:비적정 57:적정 56:적정: {Outcome:unconfirmed Unconfirmed:audit_period_unreadable NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want pass "" word ""
+    w3ca8_test.go:380: 57:적정 55:비적정 56:적정: {Outcome:unconfirmed Unconfirmed:audit_period_unreadable NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want pass "" word ""
+--- FAIL: TestW3ca8GapGuardRowOrder (0.00s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-w3ca8-mut-2573643	0.010s
+FAIL
+### G06 변이 코드 — 연도 꼴에는 안 걸게 → 2025 · 2023 이 통과 rc=1
+--- PASS: TestW3ca8PremeasureShapes (0.00s)
+--- PASS: TestW3ca8IntegerOrder (0.00s)
+    w3ca8_test.go:363: y25:적정 y23:비적정: {Outcome:pass Unconfirmed: NonCleanWord: OpinionRaw: OpinionSentence: FilingID:20260310000001}, want unconfirmed "audit_period_unreadable" word ""
+--- FAIL: TestW3ca8GapGuard (0.00s)
+--- PASS: TestW3ca8GapGuardRowOrder (0.00s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-w3ca8-mut-2573643	0.011s
+FAIL
+### 원본(무변이) 코드 rc=0
+--- PASS: TestW3ca8PremeasureShapes (0.00s)
+--- PASS: TestW3ca8IntegerOrder (0.00s)
+--- PASS: TestW3ca8GapGuard (0.00s)
+--- PASS: TestW3ca8GapGuardRowOrder (0.00s)
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a233-w3ca8-mut-2573643	0.009s
+rc=0
