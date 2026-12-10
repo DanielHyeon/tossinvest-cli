@@ -60,3 +60,12 @@ Codex(`codex-cli 0.165.0`, 읽기 전용 샌드박스) 1회, 대상 `main...7a41
 - 외부 리뷰 원문 · 프롬프트: `analysis/review/`.
 - archive(`--skip-specs` — 생산 · spec 변화 0), Story 경로 · tracker 갱신.
 - **main 병합은 하지 않음** — 사람 결정(2026-12-10): 외부 리뷰 1회를 마치고 a233 의 V4 · 사유 코드 로트까지 끝난 시점에 한 번에 승인 여부를 정한다.
+
+## 8. main 병합 · CI 없음 (2026-12-11, Manager)
+
+- 사람 승인(2026-12-11 회신 4번): 「**① V4를 올린 뒤 a240만 먼저 main**」 · 「**새로 시작한 일: 내 쪽에는 없다.** … 병합 직전에 한 번 더 묻지 말고, 이 답을 그대로 근거로 써라」. a233 의 V4 병합은 먼저 기능 브랜치에 올림(`0676fdeeb`).
+- 병합 `71bf1c07c`(`--no-ff`, 부모 `34da186ca` · `325b56eac`). 병합 전 origin/main 은 `34da186ca` 그대로(0 뒤 · 13 앞). 바뀐 파일은 이 archive 폴더와 `docs/pm/` 뿐 — 그 밖 0, 생산 Go 0.
+- 병합된 main 에서: 하네스 시험 `python3 -m unittest discover -s analysis/harness -p 'test_*.py'` 70/0(rc 0), `generate_master_tracker.py --check` rc 0, `openspec validate --all` 52 passed · 0 failed. Go 시험은 다시 돌리지 않음 — 이 병합이 바꾼 Go 파일 0.
+- push 뒤 `git ls-remote origin main` = `71bf1c07cfe1012f3c2dc77a0c81946a3e140536`(로컬과 일치).
+- **CI 없음**: 워크플로는 의도적으로 꺼져 있음(기다리거나 켜지 않음). 로컬 게이트 r2 로 닫음.
+- 남긴 것(6절 그대로): HyperCLOVAX 미측정 · 생산에 강조사항 키워드 규칙을 넣는 change 는 사람 승인 뒤 별도 번호(열지 않음).
