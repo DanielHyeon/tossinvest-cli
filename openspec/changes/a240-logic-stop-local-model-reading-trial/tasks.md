@@ -26,6 +26,6 @@
 - [x] 4.1 결과 문서 둘: 저장소 `analysis/results.md`(익명 — 첫 줄은 proposal 머리의 문장, 칸별 판정 표 · 집계 · 판정 등급 · 한계) · 저장소 밖 원문 포함 판(표본 30건 표 · 불일치 목록 · 모델이 틀린 글의 원문) → 사람에게 파일로 전달. → 중간판 씀(생각 끔만 — `analysis/results.md` · `analysis/runs/` · 저장소 밖 원문 포함 판 `Q-off-1.with-text.md`). → 최종: 생각 켬은 결과 파일 없음(미측정)이라 원문 포함 판은 생각 끔 한 벌 — 사람에게 파일로 전달함(2026-12-10).
 - [x] 4.2 gstack review → 처분, `review.md`(「Function Logic Map: not-applicable」 표지). 변이 원장 · 다중 적대 리뷰 `not-applicable — 생산 Go 변경 0, 판정 경로 불변`. → `review.md` 씀. gstack `/review` 스킬 자체는 돌리지 않고 구현자 자기 리뷰 셋 + Manager 검증 · 독립 변이 + 외부 리뷰 1회로 갈음(사유는 review 6절).
 - [x] 4.3 사람 판단(채택 여부 · 표본 확대 여부) 기록. 외부 리뷰 1회(archive 전) → 처분. → **사람 판단(2026-12-10): 「모델은 경보기로도 채택하지 않음」 으로 종결 · 표본 확대 없음 · 키워드 규칙을 생산에 넣는 change 는 사용자 승인 뒤 별도 번호.** 외부 리뷰 1회 끝(Codex — 지적 5: 하네스 셋 수리 `fbf7ce186` · 문서 둘 정정 `6479b17aa`, review 5절).
-- [ ] 4.4 종결(사용자 승인 범위): 완료 게이트 → archive(`--skip-specs`) → Story 경로 · PM sync → push.
+- [x] 4.4 종결(사용자 승인 범위): 완료 게이트 → archive(`--skip-specs`) → Story 경로 · PM sync → push. → 종결 준비(2026-12-10): 게이트 ② 가 이 줄도 세므로 선례(a237 · a238)대로 먼저 체크 — origin/main `34da186ca` 기준 0 뒤 · ⑤ required 0(고친 Go 함수 0). 게이트 결과 · archive 는 아래 커밋에 적음. **main 병합은 하지 않음**(사람 결정 2026-12-10: a233 V4 · 사유 코드 로트가 끝난 시점에 한 번에).
 
 main 병합은 archive 뒤 Manager 가 한다(직전에 「새로 시작한 작업 있나」 확인 + 병합 · push 승인을 같은 메시지에서 물음). CI 없음(워크플로는 의도적으로 꺼져 있음).
