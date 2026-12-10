@@ -1,0 +1,82 @@
+# a233 V4b RED — 기준 c4bac4967 + 선언만(dayCtx.prevCode · Order.Swallowed · EventCarriedOver · EventCanceledNotAggravated 상수, 동작 0) + v4b_test.go
+# 실행: 사본 tools/a233-v4b-red-<pid>/ 에서 systemd-run --user --scope --quiet -p MemoryMax=6G -p MemorySwapMax=0 -p OOMPolicy=continue rtk proxy go test -count=1 -v -run TestV4b . (rc=1)
+# 실패 9 · 통과 1. 통과 하나(TestV4bPureReasonSellUntouched)는 편집 전 코드가 이미 지키는 것(사유 매도는 넘어갈 때 기록 0 · 다음 신호 단계 그대로 · 다음 체결 같음 — v4b-path-check.txt 1 · 2) — 회귀 방지로 둠.
+
+    v4b_test.go:98: neutral below 200 to defense: no sale: sells [{"market":"","symbol":"P","side":"","kind":"","qty":"0.0400","reason":"regime_reduce","reduce_need":"669/20000","signal_date":""}], want null
+    v4b_test.go:103: neutral below 200 to defense: no sale: regime_reduce [{Account:A Market:US Symbol: Kind:regime_reduce Reason:neutral→defense Detail:cap=0.50 exposure=11.00 reason_sells=0.00 reduce=4.00}], want none
+    v4b_test.go:112: neutral below 200 to defense: no sale: cap_excess [], want one "cap=0.50 exposure=11.00 equity=15.31"
+    v4b_test.go:98: neutral 20-below/200-above to neutral below 200: sells: sells null, want [{"market":"","symbol":"P","side":"","kind":"","qty":"0.0300","reason":"regime_reduce","reduce_need":"1/40","signal_date":""}]
+    v4b_test.go:105: neutral 20-below/200-above to neutral below 200: sells: regime_reduce [], want one neutral→neutral "cap_from=0.70 cap=0.50 exposure=11.00 reason_sells=0.00 reduce=3.00"
+    v4b_test.go:110: neutral 20-below/200-above to neutral below 200: sells: cap_excess [{Account:A Market:US Symbol: Kind:cap_excess Reason:neutral Detail:cap=0.50 exposure=11.00 equity=17.00}], want none
+    v4b_test.go:105: offense to neutral 20-below/200-above: regime_reduce [{Account:A Market:US Symbol: Kind:regime_reduce Reason:offense→neutral Detail:cap=0.70 exposure=11.00 reason_sells=0.00 reduce=2.00}], want one offense→neutral "cap_from=0.90 cap=0.70 exposure=11.00 reason_sells=0.00 reduce=2.00"
+    v4b_test.go:105: offense to neutral below 200: regime_reduce [{Account:A Market:US Symbol: Kind:regime_reduce Reason:offense→neutral Detail:cap=0.50 exposure=11.00 reason_sells=0.00 reduce=3.00}], want one offense→neutral "cap_from=0.90 cap=0.50 exposure=11.00 reason_sells=0.00 reduce=3.00"
+--- FAIL: TestV4bReduceOnlyWhenCapDrops (0.01s)
+    v4b_test.go:127: A minute unavailable: carried_over [], want one X regime_reduce signal_date=2025-12-30 qty=455
+    v4b_test.go:141: A no traded bar: carried_over [], want one X
+    v4b_test.go:127: B minute unavailable: carried_over [], want one X regime_reduce signal_date=2025-12-30 qty=455
+    v4b_test.go:141: B no traded bar: carried_over [], want one X
+    v4b_test.go:127: B-noavg minute unavailable: carried_over [], want one X regime_reduce signal_date=2025-12-30 qty=455
+    v4b_test.go:141: B-noavg no traded bar: carried_over [], want one X
+--- FAIL: TestV4bCarriedOverRecorded (0.01s)
+    v4b_test.go:167: recovered A: sells [{Market:KR Symbol:X Sector: Side:sell Kind:open Budget: Qty:455 Limit: New:false Leg:0 AveragingTranche:0 Tranche:0 Inverse:false High52: ATR: Reason:regime_reduce ReduceNeed:5000/11 Swallowed:<nil> SignalDate:2025-12-30}], want the carried correction removed
+    v4b_test.go:171: recovered A: canceled_not_aggravated [], want one X signal_date=2025-12-30 qty=455
+    v4b_test.go:177: recovered A: next fill trades [{Market:KR Symbol:X Side:sell Kind:open_sell Reason:regime_reduce Level: Label:09:01 Price:1000 Qty:455 Amount:455000 Fee:1820 Leg:0 AveragingTranche:0 Tranche:0 AvgPrice:1000.0000 PositionQty:545 Invested:0 LateLegUnsold: SellStepsAtAveraging:<nil> RoundUpExtra:5/11}], want none
+    v4b_test.go:167: recovered B: sells [{Market:KR Symbol:X Sector: Side:sell Kind:open Budget: Qty:455 Limit: New:false Leg:0 AveragingTranche:0 Tranche:0 Inverse:false High52: ATR: Reason:regime_reduce ReduceNeed:5000/11 Swallowed:<nil> SignalDate:2025-12-30}], want the carried correction removed
+    v4b_test.go:171: recovered B: canceled_not_aggravated [], want one X signal_date=2025-12-30 qty=455
+    v4b_test.go:177: recovered B: next fill trades [{Market:KR Symbol:X Side:sell Kind:open_sell Reason:regime_reduce Level: Label:09:01 Price:1000 Qty:455 Amount:455000 Fee:1820 Leg:0 AveragingTranche:0 Tranche:0 AvgPrice:1000.0000 PositionQty:545 Invested:0 LateLegUnsold: SellStepsAtAveraging:<nil> RoundUpExtra:5/11}], want none
+    v4b_test.go:167: recovered B-noavg: sells [{Market:KR Symbol:X Sector: Side:sell Kind:open Budget: Qty:455 Limit: New:false Leg:0 AveragingTranche:0 Tranche:0 Inverse:false High52: ATR: Reason:regime_reduce ReduceNeed:5000/11 Swallowed:<nil> SignalDate:2025-12-30}], want the carried correction removed
+    v4b_test.go:171: recovered B-noavg: canceled_not_aggravated [], want one X signal_date=2025-12-30 qty=455
+    v4b_test.go:177: recovered B-noavg: next fill trades [{Market:KR Symbol:X Side:sell Kind:open_sell Reason:regime_reduce Level: Label:09:01 Price:1000 Qty:455 Amount:455000 Fee:1820 Leg:0 AveragingTranche:0 Tranche:0 AvgPrice:1000.0000 PositionQty:545 Invested:0 LateLegUnsold: SellStepsAtAveraging:<nil> RoundUpExtra:5/11}], want none
+    v4b_test.go:167: unjudged A: sells [{Market:KR Symbol:X Sector: Side:sell Kind:open Budget: Qty:455 Limit: New:false Leg:0 AveragingTranche:0 Tranche:0 Inverse:false High52: ATR: Reason:regime_reduce ReduceNeed:5000/11 Swallowed:<nil> SignalDate:2025-12-30}], want the carried correction removed
+    v4b_test.go:171: unjudged A: canceled_not_aggravated [], want one X signal_date=2025-12-30 qty=455
+    v4b_test.go:177: unjudged A: next fill trades [{Market:KR Symbol:X Side:sell Kind:open_sell Reason:regime_reduce Level: Label:09:01 Price:1000 Qty:455 Amount:455000 Fee:1820 Leg:0 AveragingTranche:0 Tranche:0 AvgPrice:1000.0000 PositionQty:545 Invested:0 LateLegUnsold: SellStepsAtAveraging:<nil> RoundUpExtra:5/11}], want none
+    v4b_test.go:167: unjudged B: sells [{Market:KR Symbol:X Sector: Side:sell Kind:open Budget: Qty:455 Limit: New:false Leg:0 AveragingTranche:0 Tranche:0 Inverse:false High52: ATR: Reason:regime_reduce ReduceNeed:5000/11 Swallowed:<nil> SignalDate:2025-12-30}], want the carried correction removed
+    v4b_test.go:171: unjudged B: canceled_not_aggravated [], want one X signal_date=2025-12-30 qty=455
+    v4b_test.go:177: unjudged B: next fill trades [{Market:KR Symbol:X Side:sell Kind:open_sell Reason:regime_reduce Level: Label:09:01 Price:1000 Qty:455 Amount:455000 Fee:1820 Leg:0 AveragingTranche:0 Tranche:0 AvgPrice:1000.0000 PositionQty:545 Invested:0 LateLegUnsold: SellStepsAtAveraging:<nil> RoundUpExtra:5/11}], want none
+    v4b_test.go:167: unjudged B-noavg: sells [{Market:KR Symbol:X Sector: Side:sell Kind:open Budget: Qty:455 Limit: New:false Leg:0 AveragingTranche:0 Tranche:0 Inverse:false High52: ATR: Reason:regime_reduce ReduceNeed:5000/11 Swallowed:<nil> SignalDate:2025-12-30}], want the carried correction removed
+    v4b_test.go:171: unjudged B-noavg: canceled_not_aggravated [], want one X signal_date=2025-12-30 qty=455
+    v4b_test.go:177: unjudged B-noavg: next fill trades [{Market:KR Symbol:X Side:sell Kind:open_sell Reason:regime_reduce Level: Label:09:01 Price:1000 Qty:455 Amount:455000 Fee:1820 Leg:0 AveragingTranche:0 Tranche:0 AvgPrice:1000.0000 PositionQty:545 Invested:0 LateLegUnsold: SellStepsAtAveraging:<nil> RoundUpExtra:5/11}], want none
+--- FAIL: TestV4bCarriedCanceledWhenNotACapDropDay (0.06s)
+    v4b_test.go:195: A: sells [{Market:KR Symbol:X Sector: Side:sell Kind:open Budget: Qty:455 Limit: New:false Leg:0 AveragingTranche:0 Tranche:0 Inverse:false High52: ATR: Reason:regime_reduce ReduceNeed:5000/11 Swallowed:<nil> SignalDate:2025-12-30}], want none
+    v4b_test.go:198: A: canceled_not_aggravated []
+    v4b_test.go:195: B: sells [{Market:KR Symbol:X Sector: Side:sell Kind:open Budget: Qty:455 Limit: New:false Leg:0 AveragingTranche:0 Tranche:0 Inverse:false High52: ATR: Reason:regime_reduce ReduceNeed:5000/11 Swallowed:<nil> SignalDate:2025-12-30}], want none
+    v4b_test.go:198: B: canceled_not_aggravated []
+    v4b_test.go:195: B-noavg: sells [{Market:KR Symbol:X Sector: Side:sell Kind:open Budget: Qty:455 Limit: New:false Leg:0 AveragingTranche:0 Tranche:0 Inverse:false High52: ATR: Reason:regime_reduce ReduceNeed:5000/11 Swallowed:<nil> SignalDate:2025-12-30}], want none
+    v4b_test.go:198: B-noavg: canceled_not_aggravated []
+--- FAIL: TestV4bCapStillDownSameRegimeNextDayCancelsAsWritten (0.01s)
+    v4b_test.go:219: A: sells [{"market":"","symbol":"X","side":"","kind":"","qty":"455","reason":"regime_reduce","reduce_need":"5000/11","signal_date":""}], want [{"market":"","symbol":"X","side":"","kind":"","qty":"450","reason":"regime_reduce","reduce_need":"450","signal_date":""}]
+    v4b_test.go:228: A: regime_reduce [{Account:A Market:KR Symbol: Kind:regime_reduce Reason:neutral→defense Detail:cap=0.50 exposure=1900000 reason_sells=455000 reduce=0}]
+    v4b_test.go:219: B: sells [{"market":"","symbol":"X","side":"","kind":"","qty":"455","reason":"regime_reduce","reduce_need":"5000/11","signal_date":""}], want [{"market":"","symbol":"X","side":"","kind":"","qty":"450","reason":"regime_reduce","reduce_need":"450","signal_date":""}]
+    v4b_test.go:228: B: regime_reduce [{Account:B Market:KR Symbol: Kind:regime_reduce Reason:neutral→defense Detail:cap=0.50 exposure=1900000 reason_sells=455000 reduce=0}]
+    v4b_test.go:219: B-noavg: sells [{"market":"","symbol":"X","side":"","kind":"","qty":"455","reason":"regime_reduce","reduce_need":"5000/11","signal_date":""}], want [{"market":"","symbol":"X","side":"","kind":"","qty":"450","reason":"regime_reduce","reduce_need":"450","signal_date":""}]
+    v4b_test.go:228: B-noavg: regime_reduce [{Account:B-noavg Market:KR Symbol: Kind:regime_reduce Reason:neutral→defense Detail:cap=0.50 exposure=1900000 reason_sells=455000 reduce=0}]
+--- FAIL: TestV4bCarriedRejudgedOnCapDropDay (0.01s)
+    v4b_test.go:249: A: canceled_not_aggravated [], want qty=455 kept=100
+    v4b_test.go:265: A: restored sells [{"market":"KR","symbol":"X","side":"sell","kind":"open","qty":"455","reason":"regime_reduce","reduce_need":"5000/11","signal_date":"2025-12-30"}], want [{"market":"KR","symbol":"X","side":"sell","kind":"open","qty":"100","reason":"ma20_break","signal_date":"2026-02-02"}] (the run without a correction)
+    v4b_test.go:270: A: next fill [{"market":"KR","symbol":"X","side":"sell","kind":"open_sell","reason":"regime_reduce","label":"09:01","price":"1000","qty":"455","amount":"455000","fee":"1820","avg_price":"1000.0000","position_qty":"545","invested":"0","round_up_extra":"5/11"}], want [{"market":"KR","symbol":"X","side":"sell","kind":"open_sell","reason":"ma20_break","label":"09:01","price":"1000","qty":"100","amount":"100000","fee":"400","avg_price":"1000.0000","position_qty":"900","invested":"0"}] (one ma20_break 100)
+    v4b_test.go:249: B: canceled_not_aggravated [], want qty=455 kept=100
+    v4b_test.go:265: B: restored sells [{"market":"KR","symbol":"X","side":"sell","kind":"open","qty":"455","reason":"regime_reduce","reduce_need":"5000/11","signal_date":"2025-12-30"}], want [{"market":"KR","symbol":"X","side":"sell","kind":"open","qty":"100","reason":"ma20_break","signal_date":"2026-02-02"}] (the run without a correction)
+    v4b_test.go:270: B: next fill [{"market":"KR","symbol":"X","side":"sell","kind":"open_sell","reason":"regime_reduce","label":"09:01","price":"1000","qty":"455","amount":"455000","fee":"1820","avg_price":"1000.0000","position_qty":"545","invested":"0","round_up_extra":"5/11"}], want [{"market":"KR","symbol":"X","side":"sell","kind":"open_sell","reason":"ma20_break","label":"09:01","price":"1000","qty":"100","amount":"100000","fee":"400","avg_price":"1000.0000","position_qty":"900","invested":"0"}] (one ma20_break 100)
+    v4b_test.go:249: B-noavg: canceled_not_aggravated [], want qty=455 kept=100
+    v4b_test.go:265: B-noavg: restored sells [{"market":"KR","symbol":"X","side":"sell","kind":"open","qty":"455","reason":"regime_reduce","reduce_need":"5000/11","signal_date":"2025-12-30"}], want [{"market":"KR","symbol":"X","side":"sell","kind":"open","qty":"100","reason":"ma20_break","signal_date":"2026-02-02"}] (the run without a correction)
+    v4b_test.go:270: B-noavg: next fill [{"market":"KR","symbol":"X","side":"sell","kind":"open_sell","reason":"regime_reduce","label":"09:01","price":"1000","qty":"455","amount":"455000","fee":"1820","avg_price":"1000.0000","position_qty":"545","invested":"0","round_up_extra":"5/11"}], want [{"market":"KR","symbol":"X","side":"sell","kind":"open_sell","reason":"ma20_break","label":"09:01","price":"1000","qty":"100","amount":"100000","fee":"400","avg_price":"1000.0000","position_qty":"900","invested":"0"}] (one ma20_break 100)
+--- FAIL: TestV4bSwallowedReasonSellRestored (0.06s)
+--- PASS: TestV4bPureReasonSellUntouched (0.14s)
+    v4b_test.go:323: A: correction [{Market:KR Symbol:X Sector: Side:sell Kind:open Budget: Qty:455 Limit: New:false Leg:0 AveragingTranche:0 Tranche:0 Inverse:false High52: ATR: Reason:regime_reduce ReduceNeed:5000/11 Swallowed:<nil> SignalDate:2025-12-30}], want the swallowed reason sell carried
+    v4b_test.go:323: B: correction [{Market:KR Symbol:X Sector: Side:sell Kind:open Budget: Qty:455 Limit: New:false Leg:0 AveragingTranche:0 Tranche:0 Inverse:false High52: ATR: Reason:regime_reduce ReduceNeed:5000/11 Swallowed:<nil> SignalDate:2025-12-30}], want the swallowed reason sell carried
+    v4b_test.go:323: B-noavg: correction [{Market:KR Symbol:X Sector: Side:sell Kind:open Budget: Qty:455 Limit: New:false Leg:0 AveragingTranche:0 Tranche:0 Inverse:false High52: ATR: Reason:regime_reduce ReduceNeed:5000/11 Swallowed:<nil> SignalDate:2025-12-30}], want the swallowed reason sell carried
+--- FAIL: TestV4bSwallowedFieldOnlyOnCorrection (0.01s)
+    v4b_test.go:381: on a reason sell: err <nil>, want a swallowed rejection
+    v4b_test.go:381: other market: err <nil>, want a swallowed rejection
+    v4b_test.go:381: other symbol: err <nil>, want a swallowed rejection
+    v4b_test.go:381: buy: err <nil>, want a swallowed rejection
+    v4b_test.go:381: zero qty: err <nil>, want a swallowed rejection
+    v4b_test.go:381: broken qty: err <nil>, want a swallowed rejection
+    v4b_test.go:381: more than the correction: err <nil>, want a swallowed rejection
+    v4b_test.go:381: nested correction: err <nil>, want a swallowed rejection
+--- FAIL: TestV4bSwallowedRejectedWhenBroken (0.04s)
+    v4b_test.go:414: head lacks "- 넘어온 정정 매도(regime_reduce — 체결 못 하고 다음 거래일로 넘어감 carried_over · 그중 악화 회차가 아니라 지움 canceled_not_aggravated — 계좌 · 시장 · 날짜 · 종목)\n  - A KR 넘어옴 2027-01-04 X / 지움 2027-01-04 X\n  - B KR 넘어옴 2027-01-04 X · 2027-01-05 Y / 지움 없음\n"
+--- FAIL: TestV4bCarriedReportLine (0.15s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-v4b-red-1677325	0.500s
+FAIL

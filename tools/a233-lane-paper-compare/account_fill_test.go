@@ -284,10 +284,10 @@ func TestRegimeReduceAfterReasonSells(t *testing.T) {
 	}{
 		// 총자산 2,450,000, 노출 1,450,000, 상한 1,225,000 — X 900,000 을 팔면 550,000 이라 추가 축소 0.
 		{"reason sells enough", "1000000", "1000", "500", []Order{{Symbol: "X", Qty: "1000", Reason: "ma20_break"}},
-			"cap=0.50 exposure=1450000 reason_sells=900000 reduce=0"},
+			"cap_from=0.90 cap=0.50 exposure=1450000 reason_sells=900000 reduce=0"},
 		// 총자산 2,020,000, 노출 1,920,000, 상한 1,010,000 — X 270,000 뒤 1,650,000 → Y 에서 모자란 640,000 만(582주 = 640,200).
 		{"reduce only the shortfall", "100000", "300", "1500", []Order{{Symbol: "X", Qty: "300", Reason: "ma20_break"}, {Symbol: "Y", Qty: "582", Reason: "regime_reduce"}},
-			"cap=0.50 exposure=1920000 reason_sells=270000 reduce=640200"},
+			"cap_from=0.90 cap=0.50 exposure=1920000 reason_sells=270000 reduce=640200"},
 	}
 	for _, cs := range cases {
 		c := ctxFor(t, sc.input(d, nil, nil))
@@ -542,8 +542,8 @@ func TestRegimeReduceEventUSCap(t *testing.T) {
 		t.Fatal(err)
 	}
 	e := eventsOf([]DayLog{log}, EventRegimeReduce)
-	if len(e) != 1 || e[0].Reason != "offense→neutral" || !strings.HasPrefix(e[0].Detail, "cap=0.50 ") {
-		t.Errorf("regime_reduce events %+v, want offense→neutral cap=0.50", e)
+	if len(e) != 1 || e[0].Reason != "offense→neutral" || !strings.HasPrefix(e[0].Detail, "cap_from=0.90 cap=0.50 ") {
+		t.Errorf("regime_reduce events %+v, want offense→neutral cap_from=0.90 cap=0.50", e)
 	}
 }
 

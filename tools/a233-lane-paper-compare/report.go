@@ -622,6 +622,7 @@ func (r *reporter) head(b *strings.Builder) {
 	// V4 알림 둘(D10 105 (가)(나)) — 기록이 있을 때만 줄이 생김.
 	r.regimeUnjudgedStreakLine(line)
 	r.capExcessLine(line)
+	r.carriedReduceLine(line) // 넘어온 정정 매도(D10 108 3번) — 기록이 있을 때만
 	line("묵은 평가 가격(그날 일봉 없이 이전 종가로 평가한 보유 종목): %s", perMarket(func(m Market) string {
 		syms, pairs := map[string]bool{}, 0
 		for _, l := range r.stages(m, stageSignals) {

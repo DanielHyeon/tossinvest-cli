@@ -1,0 +1,213 @@
+{
+  "file": "tools/a233-lane-paper-compare/regime_cap.go",
+  "source_sha256": "bb352106c6a403869b9182f01fbaef3edc7a3f68192f4f9bf531724f8cf06edc",
+  "package": "main",
+  "function": "regimeCapCheck",
+  "receiver": "Account",
+  "signature": "Account.regimeCapCheck(params=4, results=0)",
+  "start": {
+    "line": 34,
+    "column": 1
+  },
+  "end": {
+    "line": 50,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 35,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 40,
+        "column": 2
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "if",
+      "at": {
+        "line": 46,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 36,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 44,
+        "column": 3
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 39,
+        "column": 14
+      },
+      "text": "accountCap"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 41,
+        "column": 26
+      },
+      "text": "a.reduceTo"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 42,
+        "column": 3
+      },
+      "text": "log.event"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 43,
+        "column": 4
+      },
+      "text": "fmt.Sprintf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 43,
+        "column": 64
+      },
+      "text": "capRatio.FloatString"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 43,
+        "column": 89
+      },
+      "text": "fmtMoney"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 43,
+        "column": 114
+      },
+      "text": "fmtMoney"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 43,
+        "column": 140
+      },
+      "text": "fmtMoney"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 46,
+        "column": 5
+      },
+      "text": "b.exposure.Cmp"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 46,
+        "column": 20
+      },
+      "text": "mul"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 46,
+        "column": 24
+      },
+      "text": "add"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 47,
+        "column": 3
+      },
+      "text": "log.event"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 48,
+        "column": 4
+      },
+      "text": "fmt.Sprintf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 48,
+        "column": 48
+      },
+      "text": "capRatio.FloatString"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 48,
+        "column": 73
+      },
+      "text": "fmtMoney"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 48,
+        "column": 98
+      },
+      "text": "fmtMoney"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 38,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 39,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 41,
+        "column": 3
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

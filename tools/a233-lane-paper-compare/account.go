@@ -181,6 +181,10 @@ type Order struct {
 	// ReduceNeed 는 국면 악화 정정 매도(regime_reduce) 주문만: 올림 전 필요 수량(앞서 잡힌 사유 매도 수량 + 초과액 ÷ 전일 종가, 분수 표기)임 —
 	// 체결 때 「넘는 만큼보다 더 판 수량」 을 남기려고 주문에 실어 나름(사람 회신 2026-12-10 3절). 다른 주문은 빈 값 · 칸 없음.
 	ReduceNeed string `json:"reduce_need,omitempty"`
+	// Swallowed 는 정정 매도(regime_reduce) 주문만: 정정이 같은 종목 주문 하나로 합치며 삼킨 사유 매도 원래 주문임(이평 이탈 절반 · 이월 매도 등) —
+	// 넘어온 정정 주문을 다음 신호 단계가 걷어낼 때 그 사유 매도를 그대로 되살리려고 실어 나름(사람 D10 108 3번 「사유 매도는 지금대로 넘긴다」).
+	// 삼킨 것이 없으면 칸 없음 — 다른 주문의 JSON 은 바이트 그대로.
+	Swallowed  *Order `json:"swallowed,omitempty"`
 	SignalDate string `json:"signal_date"`
 }
 
@@ -245,6 +249,10 @@ const (
 	EventRegimeReduce        = "regime_reduce"        // 국면 악화일 축소 기록 — 모든 계좌(D10 105 (가) · D10 82 G2)(이전→새 국면, 상한, 노출, 사유 매도 몫, 추가 축소 몫)
 	EventCapExcess           = "cap_excess"           // 판정된 악화 아닌 날 노출이 상한 + 10%p 초과 — 팔지 않고 알림만(D10 105 (가)), detail 은 상한 · 노출 · 총자산
 	EventMinuteInvalid       = "minute_invalid"       // 종목·날마다 값 결함 분봉을 버림(버린 봉 수 · 첫 결함 이름표)
+	// 넘어온 정정 매도 두 기록(사람 D10 108 3번 「지울 때는 원래 회차를 carried_over와 canceled_not_aggravated로 남겨라」 — 이름 그대로).
+	// 사유 칸은 주문 사유 regime_reduce, detail 은 원래 회차(signal_date)와 수량(qty, 지울 때 되살린 사유 매도가 있으면 kept).
+	EventCarriedOver           = "carried_over"            // 체결 단계 끝에 체결 못 하고 다음 거래일로 넘어가는 정정 매도(정정 매도만 — 사유 매도는 기록 0)
+	EventCanceledNotAggravated = "canceled_not_aggravated" // 다음 신호 단계가 정정 회차가 아니라 넘어온 정정 매도를 지움(주문 0)
 
 	DetailGapNotApplied = "판정 불가 — 갭 조건 미적용"
 )
@@ -404,6 +412,9 @@ func CheckRecords(l Ledger, log DayLog) error {
 				if _, err := parseATR("reduce_need", o.ReduceNeed); err != nil {
 					return fmt.Errorf("a233: account %s order %s: %w", a.ID, o.Symbol, err)
 				}
+			}
+			if err := checkSwallowed(a.ID, o); err != nil {
+				return err
 			}
 			if o.Side == SideBuy {
 				if err := checkBuyFields(a.ID, o.Symbol, o.Leg, o.AveragingTranche); err != nil {

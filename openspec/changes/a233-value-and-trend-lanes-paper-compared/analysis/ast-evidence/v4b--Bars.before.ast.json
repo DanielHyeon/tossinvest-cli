@@ -1,0 +1,71 @@
+{
+  "file": "tools/a233-lane-paper-compare/fill.go",
+  "source_sha256": "ce3c372baae1fcfeb1fbc486f1d053f5487b88059fa36bacbc259aa97b91a8e8",
+  "package": "main",
+  "function": "Bars",
+  "receiver": "MinuteFills",
+  "signature": "MinuteFills.Bars(params=2, results=3)",
+  "start": {
+    "line": 111,
+    "column": 1
+  },
+  "end": {
+    "line": 117,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 113,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 114,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 116,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 112,
+        "column": 20
+      },
+      "text": "f.stock"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 116,
+        "column": 9
+      },
+      "text": "tradedBars"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 112,
+        "column": 2
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

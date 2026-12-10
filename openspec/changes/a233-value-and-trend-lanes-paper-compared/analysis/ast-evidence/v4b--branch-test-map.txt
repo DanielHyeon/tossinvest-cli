@@ -1,0 +1,72 @@
+# a233 V4b Branch Test Map — 정정 매도 회차 = 그 계좌의 상한이 실제로 내려간 판정된 회차 · 넘어온 정정 매도의 다음 신호 단계 재판정 [a233 3.33]
+# 사람 원문: D10 108 2번 · 3번(design.md). 분기 목록은 같은 폴더 v4b--<함수>.before/after.ast.json(tools/logic-map/extract_go_ast.go,
+# 편집 전 = c4bac4967 워킹트리, 편집 후 = V4b 작업 트리)에서 옮김. 분기를 손으로 읽어 근거로 쓰지 않음.
+# before sha256(앞 16자): account.go b5a98eba3c3ba318 · account_day.go ff5a51b78848b118 · lanea.go bf04ef4463d46df0 · laneb.go c589a5aa0a8dab0d · regime_cap.go bb352106c6a40386 ·
+#   report.go 42fefed7c02083c8 · report_v4.go 3a37bca48cca1126
+# after  sha256(앞 16자): account.go 8dbdb7889a23489f · account_day.go 99e570676a62d3f3 · lanea.go 130d8fb8f6b4a991 · laneb.go 1952cd05c8252447 · regime_cap.go 10d32b57449d340e ·
+#   report.go bedc508ad1beea5c · report_v4.go 5f5a5564da45c814
+# Function Logic Map: 고친 기존 함수 여덟(newDayCtx · regimeCapCheck · reduceTo · fillDay · laneASignals · laneBSignals · CheckRecords · reporter.head)의 before AST 를
+#   편집 전에 만듦 + 경로 확인용 다섯(takeSells · mergeSell · SignalPhase · MinuteFills.Bars · tradedBars — 편집 0, before 만) + 새 함수 다섯(after 만:
+#   dayCtx.prevJudged · Account.capDropped · Account.rejudgeCarried · checkSwallowed · reporter.carriedReduceLine).
+#   tools/a233-lane-paper-compare 는 change base 에 없는 새 도구 디렉터리라 gate ⑤ 대상은 아님(V4 · V5 · V5d 처분과 같음).
+# CodeGraph: not-applicable — 이 워크트리에 .codegraph/ 색인 없음 · codegraph init 은 브리프 금지. 호출 자리는 rg 와 AST calls 로 셈(아래).
+# 「잡은 변이」 는 analysis/mutation/v4b-mutations.txt 의 번호.
+
+## 호출 자리(rg · AST calls, 생산 코드)
+- capDropped: regimeCapCheck · rejudgeCarried 두 곳(술어 한 곳). prevJudged: capDropped · regimeCapCheck(cap_from) 두 곳.
+- rejudgeCarried: laneASignals(takeSells 바로 뒤) · laneBSignals(takeSells 바로 뒤) 두 곳. checkSwallowed: CheckRecords 한 곳.
+- Order.Swallowed 쓰는 자리: reduceTo 한 곳. 읽는 자리: rejudgeCarried · checkSwallowed. carriedReduceLine: reporter.head 한 곳.
+- EventCarriedOver 쓰는 자리: fillDay 끝 한 곳. EventCanceledNotAggravated: rejudgeCarried 한 곳. 둘을 읽는 자리: carriedReduceLine.
+
+## 고친 기존 함수 — before → after
+- newDayCtx: 6 → 6 분기(종류 · 순서 같음), calls 같음. 407 → 408 한 대입에 prevCode 더함. | TestV4bNewDayCtxCarriesPrevCode | P06
+- regimeCapCheck: 3 → 3 분기. B2 조건 `c.worsened` → `a.capDropped(c)`, regime_reduce detail 앞에 cap_from. B1 · B3 그대로.
+  B1@107 판정 불가 반환: TestV4NoReduceUnlessWorsened/unjudged · TestV4CapExcessAlert 「unjudged day」 · TestV4bCarriedCanceledWhenNotACapDropDay/unjudged | P07
+  B2@112 참(정정): TestV4bReduceOnlyWhenCapDrops 둘째 · 셋째 · 넷째 행 · V4 정정 시험 전부(cap_from=0.90) · TestV4bCarriedRejudgedOnCapDropDay | P01 · P02 · P03 · P05 · P10
+  B2 거짓 → B3: TestV4bReduceOnlyWhenCapDrops 첫째 행(정정 0 · cap_excess) · 다섯째 행(상한 오름 — 알림도 0) · TestV4bCapStillDownSameRegimeNextDayCancelsAsWritten(cap_excess) | P01 · P02
+- reduceTo: 8 → 8 분기, calls 같음, 대입 17 → 18(삼킨 주문을 실음 — 426 앞 swallowed := sells[sym], 428 Swallowed). 순서 · 올림 · 사유 매도 먼저 세기 불변.
+  B7@418 참 ∧ B8 거짓(삼킴): TestV4bSwallowedFieldOnlyOnCorrection · TestV4bSwallowedReasonSellRestored | R08
+  B7 거짓(삼킬 것 없음 — 칸 없음): TestV4bSwallowedFieldOnlyOnCorrection 첫 단언
+- fillDay: 49 → 51 분기 — 끝에 B50@617 range(넘어가는 주문) · B51@619 if 사유 regime_reduce → carried_over. B1~B49 종류 · 순서 같음.
+  B51 참: TestV4bCarriedOverRecorded(분봉 판정 불가 FillPhase · 체결 봉 0 stubFills, 세 계좌) | C01 · C02 · C03
+  B51 거짓(사유 매도): TestV4bPureReasonSellUntouched(carried_over 0) | C01
+- laneASignals: 19 → 19 분기, calls + a.rejudgeCarried(275 뒤). | H02
+- laneBSignals: 26 → 26 분기, calls + a.rejudgeCarried(182 뒤). | H01
+- CheckRecords: 44 → 45 분기 — B37@416 `if err := checkSwallowed(a.ID, o); err != nil` 새로, 옛 B37 이후 번호 +1(종류 같음). | K01
+- reporter.head: 46 → 46 분기, calls + r.carriedReduceLine(capExcessLine 바로 뒤). | L04
+
+## 새 함수
+### dayCtx.prevJudged(regime_cap.go 32-34) — 0 분기
+코드를 실음: TestV4bNewDayCtxCarriesPrevCode · TestV4bReduceOnlyWhenCapDrops 둘째 행(이전 코드 below20_above200 → 이전 상한 0.70) | P05
+
+### Account.capDropped(41-44) — 0 분기(식 하나: !unjudged ∧ prevRegime ≠ "" ∧ accountCap(오늘) < accountCap(이전))
+- 판정 불가 항: regimeCapCheck 쪽은 TestV4NoReduceUnlessWorsened/unjudged 등 | P07. 재판정 쪽은 TestV4bUnjudgedDayAfterNeutralCancels(이전 중립 0.70 → 판정 불가 방어 0.50 — 이 항만 판정을 가름 · 삼킨 사유 매도 변형 포함, Manager 처분으로 더함) | P08(첫 판 SURVIVED → 재실행 CAUGHT). TestV4bCarriedCanceledWhenNotACapDropDay/unjudged 는 이전 방어(0.50 → 0.50)라 이 항을 가르지 않음
+- 이전 판정 없음 항: TestRegimeWorsening 「not worsened」(ctxFor — 이전 판정 없음, 정정 0) | P09 SURVIVED — 동등(모르는 국면 상한 = 표 최소 0.50) — 의존 고정 시험 TestV4bFirstJudgedDayNeverCorrects
+- < 비교(같으면 아님): TestV4bReduceOnlyWhenCapDrops 첫째 행(0.50 → 0.50 정정 0) · TestV4bCapStillDownSameRegimeNextDayCancelsAsWritten(방어 → 방어 지움) | P02
+- 이전 상한이 계좌 식(accountCap): 첫째 행(RegimeCap 이면 0.70 → 0.50 으로 정정) | P03 · P04 SURVIVED — 동등(레인 B 는 KR 전용 · KR 에서 laneACap = RegimeCap) — 의존 고정 시험 TestV4bKRCapSameForAllAccounts · TestV4bLaneBNeverReachesUSSignalStage
+- 등급이 아님: 첫째 행(등급 악화 · 정정 0) · 둘째 행(등급 같음 · 정정) | P01
+
+### Account.rejudgeCarried(53-69) — 4 분기
+B1@55 range(넘어온 매도 종목 순): 모든 재판정 시험
+B2@56 사유가 regime_reduce 아님 → 건드리지 않음: TestV4bPureReasonSellUntouched(ma20_break · logic_stop, 세 다음 날) | R09
+  거짓(정정 주문) → delete: TestV4bCarriedCanceledWhenNotACapDropDay(주문 0 · 다음 체결 0) · TestV4bCarriedRejudgedOnCapDropDay(450 ≠ 455) | R01 · R03
+B3@61 삼킨 주문 있음 → 되살림 + kept: TestV4bSwallowedReasonSellRestored(정정 없던 실행과 주문 · 체결 바이트 같음, kept=100) | R04 · R05 · R06 · R07
+  거짓: TestV4bCarriedCanceledWhenNotACapDropDay(kept 없음 — detail 정확 일치)
+B4@65 정정 회차 아님 → canceled_not_aggravated: TestV4bCarriedCanceledWhenNotACapDropDay(회복 · 판정 불가) · TestV4bCapStillDownSameRegimeNextDayCancelsAsWritten(같은 국면) | R02 · P08 — 판정 불가 · 이전 중립: TestV4bUnjudgedDayAfterNeutralCancels
+  거짓(정정 회차 — 기록 0 · 새로 계산): TestV4bCarriedRejudgedOnCapDropDay | R03
+
+### checkSwallowed(74-99) — 6 분기
+B1@76 칸 없음 → nil: 모든 정상 주문(653 기존 시험) · TestV4bSwallowedRejectedWhenBroken 대조(정상 칸 100 · 455 받음)
+B2@82 정정 주문이 아님: 「on a reason sell」 | K02
+B3@85 같은 시장 · 종목 · 매도: 「other market」 · 「other symbol」 · 「buy」 | K03 · K04 · K05
+B4@88 삼킨 것이 정정 주문: 「nested correction」 | K06
+B5@92 수량 양수 10진수: 「zero qty」 · 「broken qty」 | K07
+B6@95 정정 주문 수량 초과: 「more than the correction」(456 > 455) · 대조 455(같음 받음) | K08
+CheckRecords 가 부름: 위 전부(FillPhase 진입 CheckRecords 가 거절) | K01
+
+### reporter.carriedReduceLine(report_v4.go 104-137) — 11 분기
+B1 · B2 계좌 · 시장 순회, B3 · B4 단계 · 사건 순회, B5 다른 계좌 건너뜀: TestV4bCarriedReportLine(A · B 두 항목)
+B7 넘어옴 · B8 지움: 같은 시험(A 넘어옴 1 · 지움 1, B 넘어옴 2 · 지움 없음) | L01 · L03
+B9 둘 다 0 → 항목 없음: B-noavg 항목 없음 · 빈 상태 → 줄 없음
+B10 빈 목록 → 「없음」: B 「지움 없음」
+B11 항목 있음 → 줄: 같은 시험 · 빈 상태는 줄 없음(머리말 바이트 그대로 — 기존 리포트 시험 · 골든 전부 GREEN) | L02 · L04

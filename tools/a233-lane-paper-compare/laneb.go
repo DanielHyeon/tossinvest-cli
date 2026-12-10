@@ -180,6 +180,7 @@ func (a *Account) laneBSignals(c *dayCtx, sigs []CandidateSignal, log *DayLog) e
 		inputs[cand.Symbol] = cand
 	}
 	sells := a.takeSells(m)
+	a.rejudgeCarried(c, sells, log) // 넘어온 정정 매도를 그날 새 매도와 합치기 전에 걷어냄(D10 108 3번 — 레인 A 와 같은 도우미)
 	var buys []Order
 	for _, p := range a.Positions {
 		if p.Market != m {
