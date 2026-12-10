@@ -29,6 +29,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"net/url"
 	"slices"
 	"strconv"
@@ -194,7 +195,7 @@ func dartAuditPeriodKey(period string) (dartAuditPeriod, bool) {
 // 당기 라벨(공백 지운 글자열)이 모두 같은 글이면 기수를 읽지 않고 한 묶음(D10 101 결정 1) — 묶음이 하나임은 기수 없이도 알고,
 // 「제××기(당기)」 처럼 숫자 없는 실제 라벨이 그 덕에 지금 판정을 지킴. 그때 고른 행은 편집 전과 같음(판정 바이트 동일).
 // ok 거짓 = 라벨이 서로 다른데 기수를 못 읽는 라벨이 있음 · 기 번호 꼴과 연도 꼴이 섞임 · 같은 기수에 분기 · 반기 표지가 다름(D10 100 ⑸ —
-// 조용히 한쪽을 골라 읽지 않음).
+// 조용히 한쪽을 골라 읽지 않음) · 서로 다른 기수 사이가 건너뜀(이웃 차 > 1, D10 102).
 func dartAuditLatest(rows []DartAuditRow) (latest []DartAuditRow, groups int, ok bool) {
 	var labels []string
 	for _, r := range rows {
@@ -225,6 +226,13 @@ func dartAuditLatest(rows []DartAuditRow) (latest []DartAuditRow, groups int, ok
 		}
 		subs[k.n] = k.sub
 		top = max(top, k.n)
+	}
+	// 서로 다른 기수를 크기순으로 놓아 이웃 차가 1 보다 크면 못 읽음(D10 102) — 오타 난 큰 기수가 진짜 비적정을 옛 묶음으로 밀어 통과시키는 것을 막음
+	ns := slices.Sorted(maps.Keys(subs))
+	for i := 1; i < len(ns); i++ {
+		if ns[i]-ns[i-1] > 1 {
+			return nil, 0, false
+		}
 	}
 	var out []DartAuditRow
 	for i, r := range latest {

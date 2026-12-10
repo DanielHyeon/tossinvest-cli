@@ -325,3 +325,58 @@ func TestW3ca8ReportCountsNewCodes(t *testing.T) {
 	w3cbWant(t, "prefix head", head, "- 감사 판정 불가 — 2/3 (66.7%) · 확인 불가 0 · 못 읽음 2\n"+
 		pre+"KR 확인 불가 0/1 (0.0%) · 못 읽음 2 (audit_latest_period_blank 1 · audit_period_unreadable 1) · 보고서 없음 0 · 단계 뒤 접수 0"+us+"\n")
 }
+
+// w3ca8GapLabels 는 기수 간격 가드(D10 102) 시험용 지어낸 라벨임 — 「75」 는 「57」 의 오타를 흉내 낸 값.
+var w3ca8GapLabels = map[string]string{
+	"75": "제75기(당기)", "57": "제57기(당기)", "56": "제56기(당기)", "55": "제55기(당기)", "54": "제54기(당기)",
+	"50p": "제50기(전기)", // 당기 표지 없음 — 가드 밖
+	"y25": "2025년(당기)", "y24": "2024년(당기)", "y23": "2023년(당기)",
+}
+
+// TestW3ca8GapGuard 는 서로 다른 기수를 크기순으로 놓아 이웃 차가 1 보다 크면 못 읽음(audit_period_unreadable)임을 고정함(D10 102).
+// 막는 구멍: 오타 난 큰 기수(「제75기」)가 진짜 최신 비적정(「제57기」)을 옛 묶음으로 밀어 통과시킴. 방향은 안 가림 — 못 읽음은 비적정 행이 있어도 확인 불가.
+func TestW3ca8GapGuard(t *testing.T) {
+	for _, tc := range []struct {
+		spec string
+		want w3ca8Want
+	}{
+		// ① 큰 기수 적정 + 차 2 이상 작은 기수 비적정 → 통과가 아니라 못 읽음
+		{"75:적정 75:적정 57:비적정 57:비적정", w3ca8Unread},
+		{"57:적정 55:비적정", w3ca8Unread},
+		// ② 반대 배치도 못 읽음
+		{"75:비적정 57:적정", w3ca8Unread},
+		{"57:비적정 55:적정", w3ca8Unread},
+		// ③ 차 1 은 그대로 — 가장 큰 기수만 판정
+		{"57:적정 56:비적정", w3ca8Pass},
+		{"57:비적정 56:적정", w3ca8Qual},
+		// ④ 세 묶음: 연속은 정상, 가운데가 빈 것은 못 읽음 — 위 둘은 차 1 · 아래가 차 2 인 구성 포함
+		{"57:적정 56:적정 55:비적정", w3ca8Pass},
+		{"57:적정 56:적정 54:비적정", w3ca8Unread},
+		{"57:적정 55:적정 54:비적정", w3ca8Unread},
+		// ⑤ 연도 꼴에도 같은 규칙
+		{"y25:적정 y24:비적정", w3ca8Pass},
+		{"y25:적정 y23:비적정", w3ca8Unread},
+		// ⑥ 묶음 하나(당기 라벨 한 종류 · 같은 기수의 다른 표기)는 가드와 무관 — 표지 없는 먼 기수는 당기가 아님
+		{"57:비적정 50p:적정", w3ca8Qual},
+		{"57:적정 57:적정 50p:비적정", w3ca8Pass},
+	} {
+		w3ca8Check(t, tc.spec, w3ca8Rows(w3ca8GapLabels, tc.spec), tc.want)
+	}
+	w3ca8Check(t, "one group two notations, far prior", []DartAuditRow{
+		w3ca8R("제57기(당기)", "비적정"), w3ca8R("제57기(당기)(주1)", "적정"), w3ca8R("제50기(전기)", "적정")}, w3ca8Qual)
+}
+
+// TestW3ca8GapGuardRowOrder 는 이웃을 문서 순서가 아니라 크기순으로 봄을 고정함 — 행을 섞어도 같은 결과.
+func TestW3ca8GapGuardRowOrder(t *testing.T) {
+	for _, tc := range []struct {
+		spec string
+		want w3ca8Want
+	}{
+		{"55:비적정 57:적정 56:적정", w3ca8Pass}, // 문서 순서 이웃 차 2 · 1, 크기순 1 · 1 → 정상
+		{"57:적정 55:비적정 56:적정", w3ca8Pass},
+		{"56:적정 54:비적정 57:적정", w3ca8Unread}, // 크기순 1 · 2 → 못 읽음
+		{"54:비적정 57:적정 56:적정", w3ca8Unread},
+	} {
+		w3ca8Check(t, tc.spec, w3ca8Rows(w3ca8GapLabels, tc.spec), tc.want)
+	}
+}

@@ -40,6 +40,9 @@ SUBH = '\t\tk.sub += "반기"\n'
 GROUPS = "\treturn out, len(subs), true\n"
 # 최신 공란이면 옛 묶음으로 내려감(가장 큰 기수를 고를 때 빈 칸 행의 기수를 빼고 고름)
 BLANKROW = "(latest[i].Opinion == nil || strings.TrimSpace(*latest[i].Opinion) == \"\") && dartAuditBlankAuditor(latest[i].Auditor)"
+GAP = "\t\tif ns[i]-ns[i-1] > 1 {\n"
+GAPLOOP = "\tfor i := 1; i < len(ns); i++ {\n"
+GAPSORT = "\tns := slices.Sorted(maps.Keys(subs))\n"
 
 M = [
     # --- ⑶ 가장 큰 기수 묶음만 ---
@@ -90,6 +93,15 @@ M = [
     # --- ⑵ 당기 표지 ---
     ("X27", AU, [(ISC, "\treturn strings.Contains(s, dartAuditCurrentMark) || strings.Contains(s, dartAuditCurrentMarkSplit)\n")], "「(당)기」 끝 규칙을 「들어 있음」 으로(편집 전) → 「제57(당)기(주1)」 · 「제57(당)기\\n(2025년)」"),
     ("X28", AU, [(ISC, "\treturn strings.HasSuffix(s, dartAuditCurrentMark) || strings.HasSuffix(s, dartAuditCurrentMarkSplit)\n")], "「(당기)」 에도 끝 규칙 → 「(당기)」 뒤 글 실제 모양 여섯"),
+    # --- 보강(D10 102): 서로 다른 기수의 이웃 차 > 1 → 못 읽음. 앞 31 과 따로 셈(w3ca8-gap-guard-mutations.txt) ---
+    ("G01", AU, [(GAP, "\t\tif false {\n")], "가드 삭제(조건을 거짓으로 — 괄호 짝 유지) → 오타 큰 기수 적정 + 진짜 비적정이 통과"),
+    ("G02", AU, [(GAP, GAP.replace("> 1", "> 2"))], "> 1 → > 2 → 차 2 가 정상으로"),
+    ("G03", AU, [(GAP, GAP.replace("> 1", ">= 1"))], "> 1 → >= 1 → 차 1(정상 문서)도 못 읽음 — 기존 행동 보호"),
+    ("G04", AU, [(GAPLOOP, "\tfor i := max(1, len(ns)-1); i < len(ns); i++ {\n")], "맨 위 두 값만 검사 → 위 둘 차 1 · 아래 차 2 가 통과"),
+    ("G05", AU, [(GAPSORT, "\t_ = maps.Keys(subs)\n\tvar ns []int\n\tfor _, k := range keys {\n\t\tns = append(ns, k.n)\n\t}\n\tns = slices.Compact(ns)\n"),
+                 (GAP, GAP.replace("ns[i]-ns[i-1] > 1", "max(ns[i]-ns[i-1], ns[i-1]-ns[i]) > 1"))],
+     "정렬 삭제 — 문서 순서 이웃(절댓값 차) → 섞인 행 순서의 정상 문서가 못 읽음"),
+    ("G06", AU, [(GAP, GAP.replace("ns[i]-ns[i-1] > 1", "ns[i]-ns[i-1] > 1 && !keys[0].year"))], "연도 꼴에는 안 걸게 → 2025 · 2023 이 통과"),
 ]
 
 ns["M"] = M

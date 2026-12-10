@@ -1,19 +1,20 @@
 # W3c-A8 Branch Test Map(사람 결정 D10 100 · 101 — 가장 큰 기수 묶음만 당기 · 「(당)기」 끝 규칙 · 최신 공란 · 못 읽음) — 분기 목록은 같은 폴더 w3ca8--<함수>.before/after.ast.json(tools/logic-map/extract_go_ast.go)에서 옮김
 # Function Logic Map: not-applicable — opendart_audit.go 는 change base 에 없는 새 도구 디렉터리(gate ⑤ 대상 아님 — W3c-A7 · A6 · A5c · A5b · A5 · A4 로트 처분과 같음). 편집 전 · 후 AST 만 남김.
-# before = d676fc3c5(opendart_audit.go sha256 3ef0a39c7043… — W3c-A7 after AST 와 같은 sha) · after = 로트 끝(sha256 2e5305ca858e… — w3ca8--*.after.ast.json 네 개의 source_sha256, 자기 리뷰 주석 정정 뒤 다시 뽑음). 새 함수 dartAuditPeriodKey · dartAuditLatest 는 after 만.
+# before = d676fc3c5(opendart_audit.go sha256 3ef0a39c7043… — W3c-A7 after AST 와 같은 sha) · after = 로트 끝(sha256 19868240b038… — w3ca8--*.after.ast.json 네 개의 source_sha256, D10 102 기수 간격 가드 보강 뒤 다시 뽑음).
+# 아래 함수 머리의 줄 범위는 보강 뒤 AST 값. 갈래 안의 「B@줄」 은 보강 전 after(2e5305ca858e…) 의 줄 — 보강은 import 한 줄(+1)과 dartAuditLatest 안 8줄(+8, 그 뒤 함수)만 밀었고 갈래 순서 · 수는 dartAuditLatest 밖에서 그대로. 새 함수 dartAuditPeriodKey · dartAuditLatest 는 after 만.
 # CodeGraph: not-applicable — 이 워크트리(a233-lot7)와 기능 브랜치 워크트리(a233)에 .codegraph/ 색인이 없고(codegraph_explore 가 「isn't indexed」 로 답함) codegraph init 은 브리프 금지. 호출자는 rg 로 셈(시험 파일 제외):
 #   편집 전: dartAuditIsCurrent ← dartAuditCurrentVerdict 한 곳 · dartAuditCurrentVerdict ← assemble_laneb.go:246 한 곳.
 #   편집 뒤: dartAuditIsCurrent ← dartAuditLatest 한 곳 · dartAuditLatest ← dartAuditCurrentVerdict 한 곳 · dartAuditPeriodKey ← dartAuditLatest 한 곳(+ Manager 측정 하네스가 직접 부를 예정) ·
 #   dartAuditCurrentVerdict ← assemble_laneb.go:246 한 곳(그대로).
 # 「잡은 변이」 는 analysis/mutation/w3ca8-mutations.txt 의 X 번호.
 
-## dartAuditIsCurrent — before 0 분기 · return 1(126-129) → after 0 분기 · return 1(132-135)
+## dartAuditIsCurrent — before 0 분기 · return 1(126-129) → after 0 분기 · return 1(133-136)
 - 식이 바뀜: Contains(s, "(당기)") || Contains(s, "(당)기") → Contains(s, "(당기)") || HasSuffix(s, "(당)기")
   - 「(당기)」 쪽(들어 있음 그대로): 뒤에 글이 붙은 실제 모양 여섯 → TestW3ca8SplitMarkEnd | 「(당기)」 에도 끝 규칙 X28
   - 「(당)기」 쪽(끝만): 「제57(당)기」 · 「제 57 (당) 기」 · 「제57(당)기\n」 · 「제57（당）기」 당기 / 「제57(당)기(주1)」 · 「제57(당)기\n(2025년)」 당기 아님 → TestW3ca8SplitMarkEnd,
     TestW3ca7SplitMarkBoundaries(기대값 두 줄 뒤집음 — measurements/w3ca8-expectation-changes.txt) | 「들어 있음」 으로 되돌림 X27
 
-## dartAuditPeriodKey — 새 함수(after 13 분기 · return 3 + 닫힘 함수 1, 148-190)
+## dartAuditPeriodKey — 새 함수(after 13 분기 · return 3 + 닫힘 함수 1, 149-191)
 B1 for 숫자열 훑기 · B2 if 숫자 아님 → 다음 글자 · B3 for 숫자열 끝 찾기(앞뒤가 숫자가 아닌 통째)
 B4 if Atoi 실패 → 못 읽음 → TestW3ca8PeriodKey 「제9999…기」 · 「제57기(당기)99999…」(기 번호가 있어도 넘치면 못 읽음 — 자기 리뷰 추가) | 0 으로 X25 · 건너뛰기 X31
 B5 switch 숫자열 뒤
@@ -27,7 +28,7 @@ B10 switch
   B12 case 기 번호 0 · 연도 정확히 하나 → 연도 키 | 둘 이상이면 첫 값 X22(「2024년~2025년(당기)」)
   B13 default → 못 읽음 → 「제××기(당기)」 · 「(당기)」 · 기 번호 둘 · 연도 둘 → TestW3ca8PeriodKey, TestW3ca8Unreadable
 
-## dartAuditLatest — 새 함수(after 10 분기 · return 5 + 닫힘 함수 1, 198-236)
+## dartAuditLatest — 새 함수(after 12 분기 · return 6 + 닫힘 함수 1, 199-244 — D10 102 보강으로 B9 · B10 이 새로 들고 옛 B9 · B10 은 B11 · B12)
 B1 range · B2 if 당기 행 → 모음(옛 dartAuditCurrentVerdict B3 「당기 아님 → continue」 가 여기로 옮겨 옴 — 당기 판정 자체는 dartAuditIsCurrent 그대로)
 B3 if 당기 행 0 → (nil, 0, 참) → 판정 audit_current_row_absent 그대로 → TestW3ca8Unreadable 「no current rows」, TestW3ca7CurrentMarkSpacing 「잡히면 안 되는」
 B4 if 라벨이 모두 같은 글 → (당기 행 전부, 1, 참) — 결정 1, 편집 전과 같은 행 → TestW3ca8SameTextOneGroup(실제 못 읽는 모양 셋 · 공백만 다른 라벨), 기존 스위트 전부(전수 대조 K 판정 불변) | 빼기 X13
@@ -35,10 +36,13 @@ B5 range · B6 if 기수 못 읽음 → (nil, 0, 거짓) → audit_period_unread
 B7 range · B8 if 연도 꼴 · 기 번호 꼴 섞임 또는 같은 기수에 다른 분기 · 반기 표지 → 못 읽음 → TestW3ca8Unreadable | 섞임 허용 X15 · 표지 다름 허용 X16
    (표지 비교는 같은 기수끼리만 — 다른 기수의 표지가 달라도 읽음 → TestW3ca8SubWithDifferentTerms(자기 리뷰 추가) | seen 빼기 X29)
    (top = max — 가장 큰 기수: TestW3ca8PremeasureShapes · DirectionLatch · IntegerOrder | 가장 작은 X01 · 맨 앞 X02 · 문자열 비교 X04 · 빈 칸이면 내려감 X05)
-B9 range · B10 if 기수 == 가장 큰 기수 → 그 묶음 행만(문서 순서) → TestW3ca8PremeasureShapes 발동→미발동 구성, TestW3ca8SameTermNotations | 모든 묶음 X03 · 첫 표기만 X14
+B9 for · B10 if 서로 다른 기수(크기순, slices.Sorted(maps.Keys(subs)))의 이웃 차 > 1 → (nil, 0, 거짓) → audit_period_unreadable(D10 102 — 오타 난 큰 기수가 진짜 비적정을 옛 묶음으로 밀지 못하게)
+   → TestW3ca8GapGuard(① 큰 적정 + 먼 비적정 · ② 반대 · ③ 차 1 그대로 · ④ 세 묶음 1·1 / 1·2 / 2·1 · ⑤ 연도 · ⑥ 묶음 하나), TestW3ca8GapGuardRowOrder(행 순서 섞음)
+   | 가드 삭제 G01 · > 2 G02 · >= 1 G03 · 맨 위 둘만 G04 · 정렬 삭제(문서 순서 이웃) G05 · 연도 꼴 제외 G06 — mutation/w3ca8-gap-guard-mutations.txt
+B11 range · B12 if 기수 == 가장 큰 기수 → 그 묶음 행만(문서 순서) → TestW3ca8PremeasureShapes 발동→미발동 구성, TestW3ca8SameTermNotations | 모든 묶음 X03 · 첫 표기만 X14
 (groups = 서로 다른 기수 수 → TestW3ca8LatestBlankHole | 하나 적게 X09)
 
-## dartAuditCurrentVerdict — before 15 분기 · return 3(655-698) → after 16 분기 · return 4(766-813)
+## dartAuditCurrentVerdict — before 15 분기 · return 3(655-698) → after 16 분기 · return 4(774-821)
 번호 맞대기(편집 전 → 편집 후, 줄은 각 AST): B1@657→B1@768 · 새 B2@773(못 읽음) · B2@662(range a.Rows)→B3@778(range rows — 가장 큰 묶음의 행만) ·
   B3@663(당기 아님 → continue) → 삭제(dartAuditLatest B2 로 옮김) · B4@668→B4@781 · B5@669→B5@782 · B6@674→B6@787 · B7@675→B7@788 · B8@679→B8@792 · B9@680→B9@793 · B10@682→B10@795 ·
   B11@687→B11@800 · B12@688→B12@801 · B13@690→B13@803 · 새 B14@805(최신 공란) · B14@692→B15@807 · B15@694→B16@809
