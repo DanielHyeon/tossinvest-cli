@@ -1,0 +1,21 @@
+# a233 T1 GREEN — 시험 전용 로트(tasks 3.32). 기준 c4bac496780896d5616b8bcd29a407f8ee3e30db, 새 파일 tools/a233-lane-paper-compare/t1_pin_test.go 하나.
+# 측정: 저장소 안 사본(git archive HEAD tools/a233-lane-paper-compare + 새 파일 복사) · systemd-run --user --scope --quiet -p MemoryMax=6G -p MemorySwapMax=0 -p OOMPolicy=continue rtk proxy go test -count=1 -json .
+# 시험 수 = '/' 없는 Test 이름의 pass. 사본은 끝나고 그 폴더 하나만 지움.
+
+## 기준(새 파일 없음, git archive HEAD 그대로): pass 653 fail 0 · rc 0
+## 뒤(새 파일 포함): pass 655 fail 0
+
+test rc=0
+vet rc=0
+gofmt -l: []
+c07417d01685d4f1709a094140310ce9afc7afd758621db02e487ae748769495  t1_pin_test.go
+
+## 새 시험(-v -run TestT1)
+=== RUN   TestT1RegimeUnjudgedStreakPerMarket
+--- PASS: TestT1RegimeUnjudgedStreakPerMarket (0.41s)
+=== RUN   TestT1ATRZeroLiteralInRecord
+--- PASS: TestT1ATRZeroLiteralInRecord (0.00s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a233-t1-green-1791069	0.416s
+
+## 지금 코드의 답이 브리프 기대와 같음 — 행 (i) 줄 없음 · (ii) KR 줄 하나 · (iii) KR · US 두 줄 · (iv) KR 줄 하나, ② 세 기록 모두 reason "atr_zero". 시험을 맞춘 곳 0.
