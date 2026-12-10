@@ -605,7 +605,12 @@ func TestSignalPhaseMissingHeldDailyIsHardError(t *testing.T) {
 		if err != nil {
 			t.Fatalf("%s: %v", cs.name, err)
 		}
-		e := eventsOf([]DayLog{log}, EventRegimeReduce)
+		var e []Event // V4: 악화일 regime_reduce 는 계좌마다 한 줄(빈 B · B-noavg 도) — P 를 가진 A 의 줄만 봄
+		for _, x := range eventsOf([]DayLog{log}, EventRegimeReduce) {
+			if x.Account == AccountA {
+				e = append(e, x)
+			}
+		}
 		if len(e) != 1 || e[0].Reason != "offense→defense" || !strings.Contains(e[0].Detail, "exposure=1000000 ") {
 			t.Errorf("%s: regime_reduce %+v, want offense→defense with P marked at its last close 1000", cs.name, e)
 		}

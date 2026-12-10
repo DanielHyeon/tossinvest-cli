@@ -1,0 +1,109 @@
+{
+  "file": "tools/a233-lane-paper-compare/regime_cap.go",
+  "source_sha256": "bb352106c6a403869b9182f01fbaef3edc7a3f68192f4f9bf531724f8cf06edc",
+  "package": "main",
+  "function": "roundUpExtra",
+  "signature": "roundUpExtra(params=2, results=1)",
+  "start": {
+    "line": 55,
+    "column": 1
+  },
+  "end": {
+    "line": 64,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 56,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 60,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 57,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 61,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 63,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 59,
+        "column": 11
+      },
+      "text": "sub"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 59,
+        "column": 15
+      },
+      "text": "mustRat"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 59,
+        "column": 31
+      },
+      "text": "mustATR"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 60,
+        "column": 5
+      },
+      "text": "extra.Sign"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 63,
+        "column": 9
+      },
+      "text": "extra.RatString"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 59,
+        "column": 2
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

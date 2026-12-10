@@ -313,14 +313,8 @@ func (a *Account) laneASignals(c *dayCtx, sigs []CandidateSignal, log *DayLog) e
 			}
 		}
 	}
-	if c.worsened {
-		// 국면 악화일: 사유 매도(이평 이탈 등)를 먼저 정하고, 남은 노출이 새 상한을 넘을 때만 남은 포지션을 손실 큰 순서로 줄임.
-		// 그날 한 줄 regime_reduce 로 이전→새 국면·상한·악화 전 노출·사유 매도액·추가 축소액(0 가능)을 남김.
-		capRatio := laneACap(m, c.regime)
-		reasonSells, reduce := a.reduceTo(c, b, capRatio, sells)
-		log.event(a, m, "", EventRegimeReduce, c.prevRegime+"→"+c.regime.Regime,
-			fmt.Sprintf("cap=%s exposure=%s reason_sells=%s reduce=%s", capRatio.FloatString(2), fmtMoney(m, b.exposure), fmtMoney(m, reasonSells), fmtMoney(m, reduce)))
-	}
+	// 국면 악화 회차의 정정 매도 · 상한 + 10%p 초과 알림(레인 B 와 같은 함수 — D10 105 (가)(나)). 사유 매도(이평 이탈 등)를 sells 에 넣은 뒤 부름.
+	a.regimeCapCheck(c, b, sells, log)
 	newCount := 0
 	for _, sig := range sortedA(sigs) {
 		if _, held := a.position(m, sig.Symbol); held || !sig.Pass {
@@ -380,13 +374,16 @@ func sortedA(sigs []CandidateSignal) []CandidateSignal {
 	return out
 }
 
-// reduceTo 는 국면이 악화된 날 총 노출을 새 상한까지 줄이는 D+1 시가 매도를 정함(손실 큰 종목부터, design D7).
-// 이미 잡힌 사유 매도 수량은 줄인 몫으로 셈. 사유 매도액과 추가 축소액(전날 종가 평가)을 돌려줌.
+// reduceTo 는 국면이 악화된 날 총 노출을 새 상한까지 줄이는 D+1 시가 매도를 정함(세 계좌 공통 — regimeCapCheck 가 부름).
+// 이미 잡힌 사유 매도 수량을 먼저 줄인 몫으로 세고(사람 D10 82 G2 「그 종목을 먼저 팔아 초과분을 줄인다. 초과분이 그 매도로 해소되면 추가 정정은
+// 하지 않는다」), 남으면 전일 종가 평가액(평가 가격 × 보유 수량) 큰 종목부터, 같으면 종목코드 순(사람 D10 105 세부 — 옛 「손실 큰 순」 을 바꿈).
+// 수량은 넘는 만큼을 정정 전용 단위(reduceQtyUnit)로 올림하되 남은 보유를 넘지 않음. 올림 전 필요 수량을 주문에 실어 체결 기록이 더 판 몫을 남김.
+// 사유 매도액과 추가 축소액(전날 종가 평가)을 돌려줌.
 func (a *Account) reduceTo(c *dayCtx, b book, cap *big.Rat, sells map[string]*Order) (*big.Rat, *big.Rat) {
 	m := c.in.Market
 	type item struct {
 		p   Position
-		ret *big.Rat
+		val *big.Rat // 전일 종가 평가액
 		px  *big.Rat
 	}
 	var items []item
@@ -402,11 +399,11 @@ func (a *Account) reduceTo(c *dayCtx, b book, cap *big.Rat, sells map[string]*Or
 			after.Sub(after, v)
 			reasonSells.Add(reasonSells, v)
 		}
-		items = append(items, item{p: p, ret: sub(quo(px, mustRat(p.AvgPrice)), ratio("1")), px: px})
+		items = append(items, item{p: p, val: mul(mustRat(p.Qty), px), px: px})
 	}
 	sort.SliceStable(items, func(i, j int) bool {
-		if c := items[i].ret.Cmp(items[j].ret); c != 0 {
-			return c < 0
+		if c := items[i].val.Cmp(items[j].val); c != 0 {
+			return c > 0
 		}
 		return items[i].p.Symbol < items[j].p.Symbol
 	})
@@ -424,8 +421,11 @@ func (a *Account) reduceTo(c *dayCtx, b book, cap *big.Rat, sells map[string]*Or
 		if left.Sign() == 0 {
 			continue
 		}
-		need := minRat(left, ceilTo(quo(sub(after, target), it.px), qtyUnit[m]))
+		raw := quo(sub(after, target), it.px) // 올림 전 필요 수량
+		need := minRat(left, ceilTo(raw, reduceQtyUnit[m]))
 		mergeSell(sells, m, it.p.Symbol, add(already, need), "regime_reduce", c.in.Date)
+		// already + need > already 라 mergeSell 이 이 종목 주문을 새 정정 주문으로 바꿨음 — 거기에 올림 전 필요 수량(사유 매도분 포함)을 실음.
+		sells[it.p.Symbol].ReduceNeed = add(already, raw).RatString()
 		after.Sub(after, mul(need, it.px))
 		reduce.Add(reduce, mul(need, it.px))
 	}

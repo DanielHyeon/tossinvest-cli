@@ -1,0 +1,20 @@
+# a233 V4 — 기대값이 바뀐 기존 시험 전부(기준 f66d05c39 → V4 로트) [a233 3.26]
+# 찾은 법: V4 생산 편집 뒤 기존 시험을 고치기 전에 전건을 돌림(사본, 메모리 상한 6G) → 실패 3 함수(TestRegimeWorsening · TestWorsenedComparesWithPreviousRegime ·
+#   TestSignalPhaseMissingHeldDailyIsHardError), 나머지 기존 637 은 그대로 통과. 골든(testdata/a233-lot1a-clean-ledger-golden.json · a233-lot1b-report-golden.txt ·
+#   a233-v5d-old-ledger-report-golden.txt)과 바이트 동일 시험은 하나도 안 바뀜 — 세 골든에 regime_reduce · cap_excess 사건 · 국면 판정 불가 3연속이 없고,
+#   새 리포트 줄 둘은 기록이 있을 때만 생김(report_v4.go 머리 주석). 따라서 JSON 재귀 대조 대상 없음.
+# 표시: [팔게 됨] = 「안 팔던 것을 팔게 된」 줄 · [다른 종목] = 파는 양은 같은 규칙인데 순서가 바뀌어 다른 종목을 팜 · [기록만] = 주문 · 수량 변화 없음, 사건 줄만.
+
+| 시험 | 옛 기대 | 새 기대 | 근거 문장 | 표시 |
+| TestRegimeWorsening 「loss first」 → 「largest first」(레인 A, KR 방어, 노출 2,000,000 / 총자산 3,000,000) | X(평단 1000 · 종가 900, −10%) 556주 regime_reduce | Y(평단 1000 · 종가 1100, 평가 1,100,000) 455주 regime_reduce | 사람 D10 105 세부 「「큰 종목」 전일 종가 평가액 큰 순(같으면 종목코드 순)」 · D10 82 G2 「큰 종목부터」 — 손실 순서 폐기 | [다른 종목] |
+| TestRegimeWorsening 「spills to next」 → 「largest covers it」(노출 1,920,000) | X 300주(전량) + Y 137주 | Y 382주만(Y 평가 1,650,000 이 초과 420,000 을 혼자 덮음) | 같음 | [다른 종목] — X(손실 −10%)를 더는 안 팜 |
+| TestRegimeWorsening 레인 B 악화일(빈 B 계좌) | 사건이 정확히 1 개(not_held regime_worsened) | not_held regime_worsened 1 개 + regime_reduce 한 줄(cap=0.90 exposure=0 reason_sells=0 reduce=0 — 빈 계좌라 정정 0) — 시험은 not_held 만 셈 | 사람 D10 82 G2 「모든 계좌」 · 브리프 「기록: 계좌마다 지금의 regime_reduce 사건 한 줄」(레인 A 는 빈 계좌도 이미 한 줄을 남김 — TestRegimeReduceEventUSCap) | [기록만] |
+| TestWorsenedComparesWithPreviousRegime 「worsened control」 레인 B(빈 계좌) | 사건 정확히 1 개(not_held regime_worsened) | not_held 1 개 + regime_reduce 한 줄(exposure=0 reduce=0) — 시험은 not_held 만 셈 | 같음 | [기록만] |
+| TestSignalPhaseMissingHeldDailyIsHardError 「daily filled」 · 「halted」 | 전 계좌 regime_reduce 가 정확히 1 개(A) | A 1 개 + B · B-noavg 각 1 개(빈 계좌, reduce=0) — 시험은 A 줄만 봄(값 그대로 exposure=1000000 · reduce=450000) | 같음 | [기록만] |
+
+## 「안 팔던 것을 팔게 된」 변화 — 의도된 것만
+- 레인 B · B-noavg 의 악화일 정정 매도(V4 전에는 레인 B 가 악화일에 신규 매수만 막고 보유는 안 팖). 새 시험 TestV4ReduceLargestFirstAllAccounts · TestV4ReasonSellsCountFirstLaneB ·
+  TestV4CarriedSellCountsFirst · TestV4FullySignalledLargestIsSkipped 가 고정. 기존 시험 가운데 이 변화로 바뀐 줄은 없음(기존 레인 B 악화일 시험은 전부 빈 계좌 — 위 [기록만] 셋).
+- 레인 A 의 [다른 종목] 두 줄은 「안 팔던 종목을 팔게 됨」 이기도 함(Y 는 V4 전에 안 팔렸음) — 순서 규칙 변경(사람 D10 105 세부)의 직접 결과이고, 판 총액은 상한까지로 같은 규칙.
+- 레인 A US 의 올림 단위 0.0001 → 0.01주(D10 105 「A 달러는 0.01주 단위 올림」): 같은 종목을 올림 몫만큼(< 0.01주) 더 팖. 이를 고정한 기존 시험은 없었음(새 TestV4ReduceUnitsUS).
+- 그 밖에 판정 · 수량 · 체결이 바뀐 기존 시험 0.

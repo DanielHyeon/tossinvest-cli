@@ -1,0 +1,59 @@
+# a233 V4 경로 확인(편집 전) — 사람 회신 2026-12-10 16:40 2절 (다) 「구현 전에 그 경로(잔여 부족 → 부분 매도 → 0)를 AST로 확인해 오라」 [a233 3.26]
+# 기준 트리 f66d05c39(V5d 로트). 분기 번호는 같은 change 의 analysis/ast-evidence/v4--<함수>.before.ast.json(tools/logic-map/extract_go_ast.go, 편집 전 워킹트리)의 id.
+# source_sha256: account.go dbbd47b8… · account_day.go f2120938… · lanea.go c2fe2e4b… · laneb.go 233da3a8… · report.go 4d6f20cd….
+# 분기를 손으로 읽어 근거로 쓰지 않음 — 아래 「갈래」 는 before AST 의 id · 줄을 인용하고, 그 줄의 문장만 덧붙임.
+
+## 1. (다) 경로 — 레인 B 포지션이 정정 매도로 줄어든 뒤 takeProfitAt 이 단계에 닿을 때
+
+### 1-1. 정정 매도 체결 자체(fillDay ② → sellFill)
+- fillDay B38@570 `if o, ok := sells[sym]; ok && first[sym] == mn` → sellFill(o.Qty, 시가, open_sell, o.Reason).
+- sellFill(before 3 분기, 830-852): 837 `qty = minRat(qty, held)` — 분기 없이 보유 상한으로 자름(없는 수량을 팔지 않음).
+  845 `p.Qty = fmtQty(m, rest)` 만 고침 — 사다리 칸(SellSteps · LadderBase · StepAccumQty · LadderExhausted · UnsoldFromLateLegs)은 sellFill 의 assignments 에 없음
+  (AST assignments 11 개: 831 · 835 · 836 · 837 · 838 · 839 · 843 · 844 · 845 · 846 · 849 — 사다리 칸 대입 0).
+  B3@848 `if rest.Sign() == 0` → 포지션 줄 삭제(849). 즉 「보유 0」 은 장부에 남는 상태가 아니라 포지션이 닫힘.
+- fillDay B39@572 → 정정 매도 뒤 같은 분봉에서 `a.position` 이 없으면(닫힘) continue — takeProfitAt 에 안 닿음. 남아 있으면 같은 분봉의 takeProfitAt(581)으로 감.
+
+### 1-2. 뒤 단계(takeProfitAt 레인 B 갈래, before 16 분기 930-1008)
+- B1@932 포지션 없음 → return nil(933). 정정으로 보유가 0 이 된 포지션은 1-1 의 B3 로 이미 지워져 여기서 끝남 — 뒤 단계 판정 자체가 없음.
+- B2@936 레인 A 갈래(거짓 → 레인 B 로).
+- 963-967: share = ladder_base ÷ 7 (ladder_base 가 비면 그 판정의 현재 보유 p.Qty). 정정 매도는 ladder_base 를 안 바꾸므로(1-1) 사다리가 이미 시작됐으면 몫은 옛 시작값 기준 그대로.
+- B10@975 for k = SellSteps+1..7: B11@977 포지션 없으면 break · B12@981 가격 미도달 break.
+  986 `a.Positions[j].SellSteps, a.Positions[j].LadderBase = k, baseQty` — 가격에 닿으면 매도 수량과 무관하게 단계 번호가 k 로 나아감(소비).
+  987 qty = floor(누적분). B13@988 qty > 0 이면 sellFill(qty) — **sellFill 837 이 보유로 자름 = 「남은 보유만 판다」 가 지금 코드로 이미 됨**.
+  그때 rest = 0 이라 포지션이 닫히고(sellFill B3), 996 `acc.Sub(acc, qty)` 는 자르기 전 qty 를 빼지만 B15@998 이 포지션 없음으로 거짓 → 누적분을 안 씀(닫힌 포지션이라 버려짐).
+  다음 k 는 B11@977 에서 break.
+  B13 거짓(qty = 0, 누적분 < 1주) → 팔지 않고 누적만(V3 D10 82 G4 그대로) — 이것은 보유 부족이 아니라 기존 누적 규칙.
+- B16@1003 사다리 소진 사유 — 7단계를 마친 포지션만. 정정과 무관.
+
+### 1-3. 판정
+| 사람 문장 | 지금 코드(before) | 고칠 것 |
+| 「뒤 단계에서 팔 수량이 모자라면 남은 보유만 판다」 | takeProfitAt B13@988 → sellFill 837 minRat(qty, held) — 이미 됨. 판 뒤 포지션 닫힘(sellFill B3@848) | 없음(시험으로 고정만) |
+| 「0이면 그 단계는 건너뛴 것으로 기록」 | 보유 0 은 장부에 남지 않음 — 정정 매도가 보유 전량을 팔면 그 체결(sellFill B3)로 포지션이 지워지고 뒤 단계 판정 자체가 없음(takeProfitAt B1@932). 「보유 0 인데 사다리가 살아 있는」 상태는 만들어지지 않음(CheckRecords 가 qty 0 포지션을 거절 — 322 parsePrice qty 양수) | 없음 — 기록할 단계가 없음. 「건너뜀」 의 기록은 정정 매도 체결 줄 자체(사유 regime_reduce · position_qty 0)가 맡음 |
+| 「단계 번호가 그 단계만큼 나아가는지」(브리프) | 가격에 닿으면 986 에서 단계 번호 = k(매도 수량 0 이어도) — 소비. 보유가 남아 있는 한 그대로 | 없음 |
+| 「사다리 칸(시작값 · 누적분 · 단계 번호)은 건드리지 않는다」 | 정정 매도는 sellFill 만 거침 — 사다리 칸 대입 0(1-1) | 없음(체결 전후 바이트 비교 시험으로 고정) |
+- 사람 답과 다른 것: 없음. 사람 답이 전제한 「보유 0 · 사다리 살아 있음」 상태가 이 코드에는 없다(포지션 삭제) — 결과(없는 수량을 팔지 않음 · 칸 불변)는 같음. 이 점을 보고에 적음(Manager 판단용).
+
+## 2. 레인 B 의 다른 수량 불변식 — 「사다리 밖 부분 매도」 로 깨지는 자리
+
+정정 매도 전에 레인 B 에 있던 매도: 손절(stopAt — 전량) · 논리 손절(laneBSignals B6@189 mergeSell p.Qty — 전량) · 분할 매도(takeProfitAt — 사다리 안).
+즉 「사다리 밖 부분 매도」 는 레인 B 에서 V4 가 처음 만드는 모양. 사다리 칸을 읽는 자리 전수(rg `LadderBase|StepAccumQty|UnsoldFromLateLegs|SellSteps`, 생산 코드 — account.go 뿐):
+| 자리 | 읽는 값 | 부분 매도로 깨지는가 |
+| CheckRecords B15@334 · B16@337 누적분 < 1 수량 단위 | step_accum_qty | 아니오 — sellFill 이 안 씀 |
+| CheckRecords B17@340 · B19@345 ladder_base 가 수량 단위 배수 | ladder_base | 아니오 — 안 씀. ladder_base 와 현재 보유(qty)의 크기 비교 검사는 없음(어느 쪽이 커도 거절 안 함) |
+| CheckRecords B20@350 · B21@351 늦은 레그 잔여 양수 분수 | unsold_from_late_legs | 아니오 — 안 씀 |
+| CheckRecords B22@355 단계 번호 0..7 · B23@358 레인 A 칸 없음 · B24@364 칸 일관성(단계>0 ⇔ 시작값 있음 · 단계 0 이면 누적분 없음 · 소진은 7 단계에서만 · 잔여는 시작값 있을 때만) | 칸 다섯 | 아니오 — 다섯 칸 모두 그대로이므로 일관성 유지 |
+| buyFill 777-786 레그 체결이 ladder_base · 잔여에 더함 | ladder_base · sell_steps | 아니오 — 레그 체결 수량만 씀(보유와 무관) |
+| buyFill 790 물타기 체결의 단계 번호 기록 | sell_steps | 아니오 |
+| takeProfitAt 963-1003 | 다섯 칸 | 1-2 대로 — 몫은 옛 시작값 기준(사람 (다) 「2번(시작값을 줄인다)은 안 간다」 가 고른 결과), 모자라면 보유만 팜 |
+- 레그 · 물타기 발동가: laneBSignals 199 legDue(Legs · LastLegDate · LastLegPrice) · 214 발동가(LastBuyPrice) · averaging 301 수량(LastBuyQty) — 셋 다 sellFill 이 안 씀(매수 기록 칸) → 부분 매도로 안 바뀜.
+- 손절선(StopPrice)·진입 ATR — 포지션을 열 때 한 번 정한 값, sellFill 이 안 씀.
+- 결론: 「사다리 밖 부분 매도」 로 깨지는 불변식 없음. 멈춤 조건(브리프 「멈추고 보고할 때」 첫째) 아님 → 구현으로 감.
+
+## 3. 레인 B 의 「매도 신호」 가 sells 로 들어오는 자리(laneBSignals before AST)
+- 182 `sells := a.takeSells(m)` — 전날까지 못 채운 시가 매도(이월: 논리 손절 정리 · 정정 매도가 첫 유효 분봉이 없어 넘어온 것).
+- B6@189 `if cand.LogicStop != nil && *cand.LogicStop != ""` → mergeSell(p.Qty 전량, "logic_stop:<사유>").
+- 그 밖에 laneBSignals 가 sells 에 넣는 자리 없음(AST calls 의 mergeSell 은 190 한 곳). 손절 · 분할 매도는 체결 단계(fillDay)가 장중에 처리 — 신호 단계 sells 에 없음.
+- 레인 A(비교용, laneASignals before AST): 275 takeSells · B6@292 ma20_break(전량) · B7@295 ma60_break_volume(절반 halfQty). 악화일 축소는 B12@316 `if c.worsened` 안에서만.
+
+## 4. 판정 불가 · 악화의 출처(newDayCtx, account_day.go 407-411 — 이번에 안 고침)
+- unjudged = 국면 코드가 ma200_unavailable 또는 regime_bar_stale. worsened 는 unjudged 가 아닐 때만 섬(409). 그래서 「판정 불가 회차에 축소 0」 은 c.worsened 하나로 지켜짐.

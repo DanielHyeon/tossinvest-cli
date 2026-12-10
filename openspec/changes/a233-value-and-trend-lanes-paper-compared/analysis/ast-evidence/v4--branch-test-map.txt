@@ -1,0 +1,71 @@
+# a233 V4 Branch Test Map — 국면 악화 회차의 상한 초과 정정 매도(모든 계좌 · 큰 종목부터) + 알림 둘 + 올림 기록 [a233 3.26]
+# 사람 원문: D10 82 G2 · D10 105 (가)(나)(다) · 세부 · D10 106(올림 기록). 분기 목록은 같은 폴더 v4--<함수>.before/after.ast.json(tools/logic-map/extract_go_ast.go,
+# 편집 전 = f66d05c39 워킹트리, 편집 후 = V4 작업 트리)에서 옮김. 분기를 손으로 읽어 근거로 쓰지 않음.
+# before sha256: account.go dbbd47b8… · account_day.go f2120938… · lanea.go c2fe2e4b… · laneb.go 233da3a8… · report.go 4d6f20cd…
+# after  sha256: account.go b5a98eba… · account_day.go ff5a51b7… · lanea.go bf04ef44… · laneb.go c589a5aa… · report.go 42fefed7… · 새 파일 regime_cap.go · report_v4.go
+# Function Logic Map: 고친 기존 함수 일곱(reduceTo · laneASignals · laneBSignals · placeBuy · fillDay · CheckRecords · reporter.head)의 before AST 를 편집 전에 만듦 +
+#   경로 확인용 둘(takeProfitAt · sellFill — 편집 0, after 는 줄만 밀림: 분기 종류 · calls 같음) + 새 함수 다섯(after 만).
+#   tools/a233-lane-paper-compare 는 change base 에 없는 새 도구 디렉터리라 gate ⑤ 대상은 아님(V5 · V5d 처분과 같음).
+# CodeGraph: not-applicable — 이 워크트리에 .codegraph/ 색인 없음 · codegraph init 은 브리프 금지. 호출 자리는 rg 로 셈(아래).
+# 「잡은 변이」 는 analysis/mutation/v4-mutations.txt 의 번호.
+
+## 호출 자리(rg, 생산 코드)
+- reduceTo: 편집 전 laneASignals 한 곳 → 편집 후 regimeCapCheck 한 곳. regimeCapCheck: laneASignals · laneBSignals 두 곳.
+- accountCap: placeBuy · regimeCapCheck 두 곳(매수 상한과 정정 · 알림 상한이 한 식). laneACap 직접 호출: 편집 전 placeBuy · laneASignals → 편집 후 accountCap 한 곳.
+- roundUpExtra: fillDay ② 시가 매도 한 곳. Order.ReduceNeed 쓰는 자리: reduceTo 한 곳, 읽는 자리: roundUpExtra · CheckRecords.
+
+## regimeCapCheck(새, regime_cap.go 34-50) — 3 분기
+B1@35 if c.unjudged → return: TestV4NoReduceUnlessWorsened/unjudged(세 계좌 — 정정 0 · cap_excess 0) · TestV4CapExcessAlert 「unjudged day」 | W02 · W03
+B2@40 if c.worsened → reduceTo + regime_reduce 한 줄: TestV4ReduceLargestFirstAllAccounts(세 계좌 × 세 경우) · TestV4ReasonSellsCountFirstLaneB · TestV4CarriedSellCountsFirst ·
+   TestV4FullySignalledLargestIsSkipped · TestRegimeReduceAfterReasonSells · TestRegimeReduceEventUSCap · TestWorsenedComparedWithLastJudged · TestRegimeWorsening
+   거짓 갈래(악화 아님 → 정정 0): TestV4NoReduceUnlessWorsened/judged · TestRegimeWorsening 「not worsened」 | W01 · B01 · B02 · B03
+B3@46 노출 > (상한 + 0.10) × 총자산 → cap_excess: TestV4CapExcessAlert(같음 → 없음 · 넘음 → 있음 · 10%p 안 → 없음 · 악화일 → 없음 · 주문 0) | A01 · A02 · A03 · A04
+
+## accountCap(새, 23-28) — 1 분기
+B1@24 A → laneACap: TestV4ReduceUnitsUS 「US lane A cap 50% on neutral」 · TestRegimeReduceEventUSCap · placeBuy 의 기존 상한 시험(TestPlaceBuyReducesOrHolds 등) | C02 · C03
+B1 거짓(B · B-noavg → RegimeCap): TestV4ReduceLargestFirstAllAccounts(B · B-noavg cap=0.50) · TestUnjudgedNextDayAddsUseDefenseCap | C01 은 동등 변이(아래 변이 표)
+
+## roundUpExtra(새, 55-64) — 2 분기
+B1@56 필요 수량 없음 → "": TestV4RoundUpExtraOnFill 「other sell」(JSON 에 칸 없음) | R01
+B2@60 더 판 몫 ≤ 0 → "": 「exact need」 · 「clipped to holdings」 | R02
+둘 다 거짓 → 분수: 「rounded up 455 over 5000/11」 → 5/11 · 「lane A same path」 | R01 · R03(필요에서 이월분 뺌 — TestV4CarriedSellCountsFirst 의 5000/11) · R04
+
+## Account.reduceTo — before 8 분기(385-433) → after 8 분기(382-433)
+분기 종류 · 순서 같음. calls: 손실률(quo · sub · ratio · items.ret.Cmp) → 평가액(mul · items.val.Cmp), ReduceNeed 쓰기(add · RatString) 더함. 올림 단위 qtyUnit → reduceQtyUnit.
+B3@400(사유 매도 세기): TestV4ReasonSellsCountFirstLaneB · TestV4CarriedSellCountsFirst · TestRegimeReduceAfterReasonSells | S01
+B4@408(정렬 비교 — 평가액 큰 순, 같으면 종목코드): TestV4ReduceLargestFirstAllAccounts 「largest first」 · 「spills」 · 「tie by symbol」 · TestRegimeWorsening | O01 · O02 · O03 · O04
+B6@415(상한 아래면 멈춤): 「reason sell clears the excess」(추가 0) · 「spills」(둘째에서 멈춤)
+B8@424(남은 보유 0 → 건너뜀): TestV4FullySignalledLargestIsSkipped | S02
+수량(minRat · ceilTo reduceQtyUnit): TestV4ReduceUnitsUS(0.0400 · 0.0300) · 「spills」 X 보유 전량 100 | Q01 · Q02 · Q03 · Q04 · Q05
+
+## Account.laneASignals — before 20 분기 → after 19 분기
+before B12@316 `if c.worsened` 블록(reduceTo + log.event)이 빠지고 regimeCapCheck 호출 한 줄이 됨(분기는 regimeCapCheck B2 로 옮김). 나머지 19 분기 종류 · 순서 같음.
+호출: TestV4* 레인 A 줄 전부 · TestRegimeWorsening · TestRegimeReduceAfterReasonSells | B03
+
+## Account.laneBSignals — before 26 분기 → after 26 분기
+분기 종류 · 순서 같음. calls + a.regimeCapCheck(위치: 보유 루프 뒤 · 신규 진입 루프 앞 — 논리 손절 정리 · 이월 매도가 sells 에 든 뒤).
+B6@189 논리 손절 → sells: TestV4ReasonSellsCountFirstLaneB · TestV4FullySignalledLargestIsSkipped(그 매도가 먼저 세어짐) | S01 · S02 · B01 · B02
+
+## Account.placeBuy — before 17 분기 → after 16 분기
+before B8 `if a.ID == AccountA { capRatio = laneACap }` 가 accountCap 호출로 옮김(분기는 accountCap B1). 나머지 같음. 기존 상한 시험 전부 그대로 통과 | C01 · C02
+
+## Account.fillDay — before 49 → after 49 분기(종류 · 순서 같음), calls + roundUpExtra(B38@570 시가 매도 갈래 안 한 줄)
+TestV4RoundUpExtraOnFill · TestV4LadderFieldsUnchangedByCorrection · TestV4LaterStepSellsOnlyRemaining | R01 · L01 · L02
+
+## CheckRecords — before 42 → after 44 분기: 주문 루프에 `if o.ReduceNeed != ""` · `if err != nil` 두 분기 더함(parseATR — 양수 10진 · 분수만)
+TestV4ReduceNeedRejectedWhenBroken("abc" · "0" · "-1" · "1/0x" 거절) · 정상 값은 TestV4RoundUpExtraOnFill 이 통과 | R05
+
+## reporter.head — before 46 → after 46 분기(종류 같음), calls + regimeUnjudgedStreakLine · capExcessLine(「확정 못 해 새로 사지 않은 날」 줄 바로 뒤)
+골든 셋 바이트 그대로(기록이 없으면 줄이 안 생김) | A05 · U03
+
+## reporter.regimeUnjudgedStreakLine(새, report_v4.go 21-61) — 10 분기
+B3@27 판정 불가 코드 → 줄에 더함 · B4@32 판정된 날이 끊기 전 문턱 · B5@37 끝 문턱 · B6@40 줄 없음 · B8@47 코드 중복 없이 · B9@53 「(연속 d회)」 · B10@58 줄 찍기
+TestV4RegimeUnjudgedStreakLine(2연속 없음 · 사이에 판정된 날 → 끊김 · 3연속 있음 + 코드 둘 · 4연속 → 마지막 셋 + 「(연속 4회)」) | U01 · U02 · U03
+
+## reporter.capExcessLine(새, report_v4.go 66-99) — 10 분기
+B5@74 다른 계좌 · 다른 사건 건너뜀 · B8@84 총자산 ≤ 0 → 리포트 실패 · B9@91 계좌 · 시장 항목 · B10@96 줄 찍기
+TestV4CapExcessReportLine(A 두 날 · B 한 날, 비율 · 상한 글자 그대로 · 팔라는 말 없음 · 사건 없으면 줄 없음) | A05
+B8 은 시험 없음 — regimeCapCheck 는 총자산 0 이면 노출도 0 이라 사건을 안 만듦(곱 비교), 손으로 고친 상태만 닿음(리포트 실패로 막음).
+
+## takeProfitAt · sellFill — 편집 0(경로 확인용, v4-path-check.txt)
+after 가 13 줄 밀림(account.go 의 새 칸 주석 · CheckRecords 검사), 분기 종류 · calls 같음. (다) 경로: TestV4LaterStepSellsOnlyRemaining 이 B13@988(→ after 1001) 의 sellFill 보유 상한을 고정.
