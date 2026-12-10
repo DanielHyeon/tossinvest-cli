@@ -20,6 +20,8 @@ package main
 // W3c-A 가 이 파일에 더한 것: 당기 표지 「(당기)」 를 NFKC 뒤 찾음(전각 「（당기）」) · 확인 불가에도 「원문 문장」 을 남김(dartAuditUnknownSentence).
 // W3c-A7(사람 결정 D10 99)이 바꾼 것: 당기 행 중 빈 칸(의견 없음 + 감사인 빈 값/「-」)은 판정에서 뺌(전부 빈 칸이면 확인 불가) ·
 // 당기 표지는 공백을 지운 기간 이름의 「(당기)」 또는 「(당)기」. 낱말 · 문장 규칙은 그대로.
+// W3c-A8(사람 결정 D10 100 · 101)이 바꾼 것: 「(당)기」 는 라벨 끝에 있을 때만 당기 · 당기 행이 여러 기수 묶음이면 가장 큰 기수 묶음만 판정(dartAuditLatest) ·
+// 최신 묶음이 전부 빈 칸이면 audit_latest_period_blank · 기수를 못 읽으면 audit_period_unreadable. 낱말 · 문장 규칙은 그대로.
 // 원문 값은 그대로 보존함(의견 문자열을 다른 값으로 바꾸지 않음). 오류 문구에는 필드 이름 · 행 번호만 실음.
 
 import (
@@ -100,9 +102,12 @@ func parseDartAudit(body []byte, corp string, year int) (DartAudit, error) {
 // 당기 감사의견 확인 불가 사유.
 const (
 	dartAuditRowsAbsent     = "audit_rows_absent"          // 응답에 행이 없음
-	dartAuditCurrentAbsent  = "audit_current_row_absent"   // 당기 표지(「(당기)」 · 「(당)기」 — dartAuditIsCurrent)가 든 행이 없음
+	dartAuditCurrentAbsent  = "audit_current_row_absent"   // dartAuditIsCurrent 가 당기로 보는 행(「(당기)」 포함 · 「(당)기」 로 끝남)이 없음
 	dartAuditOpinionAbsent  = "audit_opinion_absent"       // 당기 행의 adt_opinion 키가 없거나 공백뿐 · 빈 값(반기 표본)
 	dartAuditOpinionUnknown = "audit_opinion_unrecognized" // 당기 의견에 비적정 낱말도 「적정」도 없음 · 또는 「적정」 이 같은 절 안에서 부정됨(D10 80)
+	// 아래 둘은 W3c-A8(D10 101 결정 3 — 이름 승인, 바꾸려면 마이그레이션 목록). 리포트는 audit_ 접두로 감사 코드를 가름(report_w3cc.go).
+	dartAuditLatestBlank      = "audit_latest_period_blank" // 기수 묶음이 둘 이상인데 가장 큰 묶음의 당기 행이 전부 빈 칸(D10 100 ⑷ · 101 결정 2)
+	dartAuditPeriodUnreadable = "audit_period_unreadable"   // 당기 라벨이 서로 다른데 기수를 못 읽는 라벨이 있음(D10 100 ⑸ · 101)
 )
 
 // dartAuditCurrentMark 는 당기 행 표지임(표본 세 응답의 당기 행 모두 이 글자를 담고, 전기 · 전전기 행은 담지 않음).
@@ -120,12 +125,114 @@ func dartAuditSquash(s string) string {
 	return strings.Join(strings.Fields(norm.NFKC.String(s)), "")
 }
 
-// dartAuditIsCurrent 는 기간 이름이 당기 행인지 봄 — 공백을 지운 글자열(dartAuditSquash)에 「(당기)」 또는 「(당)기」 포함.
+// dartAuditIsCurrent 는 기간 이름이 당기 행인지 봄 — 공백을 지운 글자열(dartAuditSquash)에 「(당기)」 포함 또는 「(당)기」 로 끝남.
 // 옛 규칙(W3c-A)은 괄호 안 띄어쓰기를 규칙 밖으로 두었으나 D10 99 ② 로 바뀜 — 실제 「(당   기)」 · 「(당)기」 표기 15 회사가 당기 행 없음 → 확인 불가로 샜음.
+// 「(당)기」 는 끝일 때만(D10 100 ⑵ — 실제 12행은 전부 끝, 바뀌는 실제 행 0). 「(당기)」 는 뒤에 「(주1)」 · 연도가 붙은 실제 표기가 있어 들어 있음 그대로.
 // 「맨 앞 행이 당기」 같은 자리 규칙은 쓰지 않음(당기가 맨 뒤인 반례 1 회사 — 틀리면 옛 의견을 지금 의견으로 읽음).
 func dartAuditIsCurrent(period string) bool {
 	s := dartAuditSquash(period)
-	return strings.Contains(s, dartAuditCurrentMark) || strings.Contains(s, dartAuditCurrentMarkSplit)
+	return strings.Contains(s, dartAuditCurrentMark) || strings.HasSuffix(s, dartAuditCurrentMarkSplit)
+}
+
+// dartAuditPeriod 는 당기 라벨 하나에서 읽은 기수 키임(D10 100 ⑴ — 문자열이 아니라 정수로 비교함: 「제9기」 < 「제10기」).
+type dartAuditPeriod struct {
+	year bool   // 기 번호가 없어 4자리 연도로 읽음 — 기 번호 꼴과 섞이면 크기 비교 불가(D10 101)
+	n    int    // 기 번호 또는 연도
+	sub  string // 분기 · 반기 표지(「1분기」 · 「반기」 — 없으면 빈 값). 같은 기 번호에 표지가 다르면 어느 쪽이 최신인지 근거 없음
+}
+
+// dartAuditPeriodKey 는 기간 이름 하나(원문 — 안에서 dartAuditSquash 함)의 기수 키를 읽음. ok 거짓이면 기수를 못 읽음.
+// 기 번호 = 「기」 또는 「(당)기」 바로 앞의 숫자열 — 서로 다른 값이 정확히 하나여야 함. 기 번호가 없으면 연도 = 앞뒤가 숫자가 아닌
+// 19 · 20 으로 시작하는 4자리 숫자열 — 서로 다른 값이 정확히 하나여야 함(D10 101 「「기」 앞 숫자를 정수로, 없으면 4자리 연도」).
+// Manager 측정 하네스가 실제 자료의 「당기 라벨이 한 종류인데 기수를 못 읽는 회사」 를 셀 때 이 함수를 직접 부름(D10 101 결정 1 의 계수).
+func dartAuditPeriodKey(period string) (dartAuditPeriod, bool) {
+	s := dartAuditSquash(period)
+	var terms, years []int
+	var k dartAuditPeriod
+	digit := func(c byte) bool { return '0' <= c && c <= '9' }
+	for i := 0; i < len(s); {
+		if !digit(s[i]) {
+			i++
+			continue
+		}
+		j := i
+		for j < len(s) && digit(s[j]) {
+			j++
+		}
+		// 숫자열은 앞뒤가 숫자가 아닌 통째 — 「20251231」 · 「120250」 안의 「2025」 는 연도가 아님
+		n, err := strconv.Atoi(s[i:j])
+		if err != nil {
+			return dartAuditPeriod{}, false // 정수 범위를 넘는 숫자열 — 크기를 못 읽음
+		}
+		switch rest := s[j:]; {
+		case strings.HasPrefix(rest, "기") || strings.HasPrefix(rest, dartAuditCurrentMarkSplit):
+			terms = append(terms, n)
+		case strings.HasPrefix(rest, "분기"):
+			k.sub += strconv.Itoa(n) + "분기"
+		case j-i == 4 && (s[i:i+2] == "19" || s[i:i+2] == "20"):
+			years = append(years, n)
+		}
+		i = j
+	}
+	if strings.Contains(s, "반기") {
+		k.sub += "반기"
+	}
+	terms, years = slices.Compact(slices.Sorted(slices.Values(terms))), slices.Compact(slices.Sorted(slices.Values(years)))
+	switch {
+	case len(terms) == 1:
+		k.n = terms[0]
+	case len(terms) == 0 && len(years) == 1:
+		k.year, k.n = true, years[0]
+	default:
+		return dartAuditPeriod{}, false // 기 번호가 둘 이상 · 기 번호 없이 연도가 0개 또는 둘 이상
+	}
+	return k, true
+}
+
+// dartAuditLatest 는 당기 행(dartAuditIsCurrent) 중 가장 큰 기수 묶음의 행만 문서 순서대로 고름(D10 100 ⑶). groups 는 기수 묶음 수.
+// 가장 큰 묶음만인 까닭: 실제 41 회사는 전기 칸에도 「당기」 가 한 칸 밀려 적혀 있어, 당기 표지 행을 전부 읽으면 지난해 비적정을 지금 의견으로 읽음.
+// 당기 라벨(공백 지운 글자열)이 모두 같은 글이면 기수를 읽지 않고 한 묶음(D10 101 결정 1) — 묶음이 하나임은 기수 없이도 알고,
+// 「제××기(당기)」 처럼 숫자 없는 실제 라벨이 그 덕에 지금 판정을 지킴. 그때 고른 행은 편집 전과 같음(판정 바이트 동일).
+// ok 거짓 = 라벨이 서로 다른데 기수를 못 읽는 라벨이 있음 · 기 번호 꼴과 연도 꼴이 섞임 · 같은 기수에 분기 · 반기 표지가 다름(D10 100 ⑸ —
+// 조용히 한쪽을 골라 읽지 않음).
+func dartAuditLatest(rows []DartAuditRow) (latest []DartAuditRow, groups int, ok bool) {
+	var labels []string
+	for _, r := range rows {
+		if dartAuditIsCurrent(r.Period) {
+			latest = append(latest, r)
+			labels = append(labels, dartAuditSquash(r.Period))
+		}
+	}
+	if len(latest) == 0 {
+		return nil, 0, true
+	}
+	if !slices.ContainsFunc(labels, func(l string) bool { return l != labels[0] }) {
+		return latest, 1, true
+	}
+	keys := make([]dartAuditPeriod, len(latest))
+	for i, r := range latest {
+		k, ok := dartAuditPeriodKey(r.Period)
+		if !ok {
+			return nil, 0, false
+		}
+		keys[i] = k
+	}
+	subs := map[int]string{} // 기수 → 분기 · 반기 표지
+	top := keys[0].n
+	for _, k := range keys {
+		if s, seen := subs[k.n]; k.year != keys[0].year || seen && s != k.sub {
+			return nil, 0, false
+		}
+		subs[k.n] = k.sub
+		top = max(top, k.n)
+	}
+	var out []DartAuditRow
+	for i, r := range latest {
+		if keys[i].n == top {
+			out = append(out, r)
+		}
+	}
+	return out, len(subs), true
 }
 
 // dartAuditBlankAuditor 는 감사인 칸이 비었는지 봄 — 공백을 지운 뒤(dartAuditSquash) 빈 값이거나 「-」 한 글자(전각 「－」 는 NFKC 로 「-」).
@@ -645,24 +752,30 @@ func dartAuditClassify(op *string) (out DartAuditOutcome, word, reason string) {
 	return DartAuditPass, "", ""
 }
 
-// dartAuditCurrentVerdict 는 당기 행(dartAuditIsCurrent — 공백 지운 기간 이름에 「(당기)」 · 「(당)기」)만 보고 판정함. 당기 행이 여럿이면(삼성 · 다이나믹디자인처럼 기간마다 두 행)
+// dartAuditCurrentVerdict 는 당기 행(dartAuditIsCurrent — 공백 지운 기간 이름에 「(당기)」 포함 · 「(당)기」 로 끝남)만 보고 판정함. 당기 행이 여럿이면(삼성 · 다이나믹디자인처럼 기간마다 두 행)
 // 하나라도 비적정이면 비적정 → 아니면 하나라도 확인 불가면 확인 불가(모르는 표기가 빈 값보다 우선 — 실제 비적정일 수 있는 쪽을 앞에) →
 // 전부 통과일 때만 통과. 전기 · 전전기 행은 판정에 쓰지 않음(원문은 Rows 에 남음).
 // 빈 칸(의견 없음 + 감사인 빈 값/「-」 — dartAuditBlankAuditor)인 당기 행은 판정에서 뺌(사람 결정 D10 99 ①): 실제 자료에서 당기 두 행 중 한 행이
 // 빈 칸(의견 · 감사인 두 칸만 봄 — 강조사항 · 핵심감사사항 칸은 보지 않음, D10 99)인 회사 594곳이 다른 행이 적정인데도 확인 불가였음. 빈 칸은 의견 없음 갈래에서만 가르므로 비적정 · 모르는 표기 행은 빠지지 않음.
 // 당기 행이 전부 빈 칸이면 확인 불가 audit_opinion_absent 임 — 빈 칸만으로 통과가 되면 의견을 하나도 못 본 회사를 매수 허용으로 냄.
 // 「당기 행 없음」(audit_current_row_absent)으로 적지 않음 — 당기 행은 있고 의견이 없는 것이므로 지금 사유 그대로(새 사유 코드 없음).
+// W3c-A8(D10 100 · 101): 위 규칙은 가장 큰 기수 묶음의 당기 행에만 씀(dartAuditLatest) — 옛 묶음의 비적정 · 의견 없음 · 모르는 표기는 판정 밖.
+// 기수를 못 읽으면 비적정 행이 있어도 audit_period_unreadable(어느 행이 지금 의견인지 모르면 비적정도 통과도 정하지 않음).
+// 묶음이 둘 이상인데 가장 큰 묶음이 전부 빈 칸이면 옛 묶음으로 내려가지 않고 audit_latest_period_blank — 옛 묶음은 지난해 의견이라 그것으로 통과 · 비적정을 내면
+// 지금 의견을 못 본 회사를 판정하게 됨(D10 100 ⑷). 묶음이 하나뿐이면 지금처럼 audit_opinion_absent(D10 101 결정 2 — 41곳 밖 사유 불변).
 func dartAuditCurrentVerdict(a DartAudit) DartAuditVerdict {
 	v := DartAuditVerdict{Outcome: DartAuditUnconfirmed, FilingID: a.FilingID}
 	if len(a.Rows) == 0 {
 		v.Unconfirmed = dartAuditRowsAbsent
 		return v
 	}
+	rows, groups, ok := dartAuditLatest(a.Rows)
+	if !ok {
+		v.Unconfirmed = dartAuditPeriodUnreadable
+		return v
+	}
 	current, blank, absent, unknown := 0, 0, false, false
-	for _, r := range a.Rows {
-		if !dartAuditIsCurrent(r.Period) {
-			continue
-		}
+	for _, r := range rows {
 		current++
 		out, word, reason := dartAuditClassify(r.Opinion)
 		switch {
@@ -689,6 +802,8 @@ func dartAuditCurrentVerdict(a DartAudit) DartAuditVerdict {
 		v.Unconfirmed = dartAuditCurrentAbsent
 	case unknown:
 		v.Unconfirmed = dartAuditOpinionUnknown
+	case blank == current && groups > 1: // 최신 묶음이 전부 빈 칸 — 옛 묶음으로 안 내려감
+		v.Unconfirmed = dartAuditLatestBlank
 	case absent || blank == current: // 당기 행이 전부 빈 칸이면 확인 불가(빈 칸만으로 통과 금지)
 		v.Unconfirmed = dartAuditOpinionAbsent
 	default:

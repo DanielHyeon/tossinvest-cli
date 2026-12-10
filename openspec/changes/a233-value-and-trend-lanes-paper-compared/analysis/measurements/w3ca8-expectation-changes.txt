@@ -1,0 +1,19 @@
+# W3c-A8 — 기존 시험 기대값을 바꾼 목록(사람 결정 D10 100 ⑵ 「(당)기는 라벨 끝에 있을 때만 당기」)
+# 기준: d676fc3c5(로트 기준 = W3c-A7 · W3c-D 병합 + A8 사전 측정 문서). 판정 = dartAuditCurrentVerdict 결과.
+
+## 결과: 2줄(예상한 A7 의 두 줄뿐) — 파일 w3ca7_test.go 의 TestW3ca7SplitMarkBoundaries
+1. 「제57(당)기\n(2025년)」(합성 — 표지 뒤에 줄바꿈 + 연도)
+   - 옛 기대: dartAuditIsCurrent 참 · (적정, 적정, 전기 의견거절 ×2, 전전기 의견거절 ×2) → 통과
+   - 새 기대: dartAuditIsCurrent 거짓 · (의견거절, 적정) → 확인 불가 audit_current_row_absent
+   - 사유: D10 100 ⑵ 「「(당)기」는 라벨 끝에 있을 때만 당기다」 · D10 100 (가) 「「끝에 있을 때만」은 W3c-A8 이 생산과 그 두 줄의 기대값을 함께 뒤집는다」.
+2. 「제57(당)기(주1)」(합성 — 표지 뒤에 각주 표시)
+   - 옛 기대 · 새 기대 · 사유는 1 과 같음.
+- 고친 방법: 두 표기를 그 시험의 「당기 아님」 목록(「(당)분기」 · 「(당)반기」 · 「(당)」 과 같은 줄)으로 옮김 — 그 목록의 단언(당기 아님 + 확인 불가 audit_current_row_absent)을 그대로 받음.
+  「당기」 목록에는 끝에 표지가 있는 「제57(당)기」 를 남김(A7 5절 「정상 (당)기 라벨 1줄 — 여전히 당기」 — 이미 TestW3ca7CurrentMarkSpacing 에도 있는 표기). 시험 머리 주석에 뒤집은 까닭을 적음.
+- 실제 자료 영향: 0 행(사전 측정 [4] 「A7 표지 규칙과 A8 표지 규칙이 갈리는 실제 행: 0」 — 실제 「(당)기」 12행은 전부 끝에 있음).
+
+## 그 밖의 기존 시험: 0줄
+- 생산 편집 뒤 패키지 시험 전체: PASS 627 · FAIL 0 · SKIP 0(= 기준선 615 + 새 시험 12 — 자기 리뷰로 더한 TestW3ca8SubWithDifferentTerms 포함, analysis/tdd/w3ca8-green.txt). 기존 시험 파일 중 고친 것은 w3ca7_test.go 하나(위 두 줄)뿐.
+- 전수 대조(measurements/w3ca8-fixture-verdicts.txt): base 시험 스위트가 dartAuditCurrentVerdict 에 넘긴 고유 입력(K) 중 판정이 바뀐 것은 위 두 줄의 입력 2개뿐(통과 → 확인 불가 audit_current_row_absent) ·
+  기록만 바뀐 것 0 · 「→ 비적정」 0. 골든(testdata/*golden*) 변경 0(`git diff --stat d676fc3c5 -- tools/` 에 testdata 없음).
+- 기존 시험에 당기 라벨이 서로 다른 입력이 없어서(기존 실제 표본 픽스처도 당기 라벨이 같은 글) 「같은 글 = 한 묶음」(D10 101 결정 1) 갈래를 타고 편집 전과 같은 행을 판정함.

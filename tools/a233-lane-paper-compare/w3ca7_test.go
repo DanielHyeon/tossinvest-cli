@@ -4,6 +4,7 @@ package main
 //   ① 빈 칸 건너뛰기: 당기 행 중 의견 없음(audit_opinion_absent 갈래) + 감사인이 NFKC · 공백 제거 뒤 빈 값 또는 「-」 인 행은 판정에서 뺌.
 //      당기 행이 있는데 전부 빈 칸이면 확인 불가 audit_opinion_absent(새 사유 코드 없음).
 //   ② 당기 표지: 기간 이름을 NFKC 뒤 유니코드 공백을 모두 지운 글자열에 「(당기)」 또는 「(당)기」 가 들어 있으면 당기 행.
+//      (W3c-A8 — D10 100 ⑵ 부터 「(당)기」 는 라벨 끝일 때만 — TestW3ca7SplitMarkBoundaries 의 두 줄 기대값을 뒤집음.)
 // 기대값 출처: design.md D10 99 의 「Manager 가 채운 것」 · analysis/measurements/w3ca7-premeasure.txt([1] 짝 구성 · [3] 새로 잡히는 표기 · 여전히 못 잡는 표기).
 // 기간 이름은 실제 표기의 숫자만 바꾼 모양(사전 측정 [3] — 숫자는 N 으로 실렸으므로 57 · 56 · 55 를 넣음). 감사인 이름은 지어낸 것(「가나회계법인」).
 // 회사명 · 종목코드 · 실제 공시 문장 없음. 실호출 0.
@@ -268,11 +269,12 @@ func TestW3ca7BlankWithNewMark(t *testing.T) {
 }
 
 // TestW3ca7SplitMarkBoundaries 는 둘째 표지 「(당)기」 의 경계임 — D10 99 ② — Manager 변이 m14 · m16 생존 보강, 합성 표기(실제 자료에 없는 꼴).
-//   - 표지 뒤에 글이 더 붙어도 당기(첫 표지의 TestDartAuditCurrentMarkNotSuffix 와 같은 뜻 — 끝 일치로 좁히면 샘)
+//   - 표지가 라벨 끝이면 당기
+//   - 표지 뒤에 글이 더 붙으면 당기 아님(W3c-A8 — D10 100 ⑵ 「(당)기는 라벨 끝에 있을 때만」 으로 기대값을 뒤집음, 옛 기대는 「당기」)
 //   - 「(당)」 뒤가 「기」 가 아니면 당기 아님(「(당)분기」 · 「(당)반기」 · 「(당)」 — 표지를 「(당)」 으로 줄이면 샘)
 func TestW3ca7SplitMarkBoundaries(t *testing.T) {
 	pass, nc := w3ca7Op("적정의견"), w3ca7Op("의견거절")
-	for _, cur := range []string{"제57(당)기\n(2025년)", "제57(당)기(주1)"} {
+	for _, cur := range []string{"제57(당)기"} {
 		if !dartAuditIsCurrent(cur) {
 			t.Errorf("%q should be current", cur)
 		}
@@ -282,7 +284,7 @@ func TestW3ca7SplitMarkBoundaries(t *testing.T) {
 			t.Errorf("%q: %+v, want pass", cur, v)
 		}
 	}
-	for _, p := range []string{"제57(당)분기", "제57(당)반기", "제 57 (당) 분기", "제57(당)"} {
+	for _, p := range []string{"제57(당)분기", "제57(당)반기", "제 57 (당) 분기", "제57(당)", "제57(당)기\n(2025년)", "제57(당)기(주1)"} {
 		if dartAuditIsCurrent(p) {
 			t.Errorf("%q should not be current", p)
 		}
