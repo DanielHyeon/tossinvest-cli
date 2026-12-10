@@ -1,0 +1,657 @@
+{
+  "file": "tools/a233-lane-paper-compare/account.go",
+  "source_sha256": "0a922a4ce0a5c6d75dfe93d5cfb111050efd729bb3caefc3ff52ddb582e84dc8",
+  "package": "main",
+  "function": "buyFill",
+  "receiver": "Account",
+  "signature": "Account.buyFill(params=6, results=2)",
+  "start": {
+    "line": 742,
+    "column": 1
+  },
+  "end": {
+    "line": 798,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 747,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 749,
+        "column": 3
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "switch",
+      "at": {
+        "line": 767,
+        "column": 2
+      }
+    },
+    {
+      "id": "B4",
+      "kind": "case",
+      "at": {
+        "line": 768,
+        "column": 2
+      }
+    },
+    {
+      "id": "B5",
+      "kind": "if",
+      "at": {
+        "line": 772,
+        "column": 3
+      }
+    },
+    {
+      "id": "B6",
+      "kind": "if",
+      "at": {
+        "line": 778,
+        "column": 4
+      }
+    },
+    {
+      "id": "B7",
+      "kind": "case",
+      "at": {
+        "line": 783,
+        "column": 2
+      }
+    },
+    {
+      "id": "B8",
+      "kind": "if",
+      "at": {
+        "line": 788,
+        "column": 2
+      }
+    },
+    {
+      "id": "B9",
+      "kind": "if",
+      "at": {
+        "line": 792,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 750,
+        "column": 4
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 795,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 744,
+        "column": 8
+      },
+      "text": "mustRat"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 746,
+        "column": 11
+      },
+      "text": "a.position"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 748,
+        "column": 19
+      },
+      "text": "openPosition"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 753,
+        "column": 17
+      },
+      "text": "append"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 754,
+        "column": 3
+      },
+      "text": "a.sortPositions"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 755,
+        "column": 10
+      },
+      "text": "a.position"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 757,
+        "column": 14
+      },
+      "text": "roundTo"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 757,
+        "column": 22
+      },
+      "text": "mul"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 758,
+        "column": 14
+      },
+      "text": "fmtMoney"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 758,
+        "column": 26
+      },
+      "text": "sub"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 758,
+        "column": 30
+      },
+      "text": "sub"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 758,
+        "column": 34
+      },
+      "text": "a.cash"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 760,
+        "column": 12
+      },
+      "text": "mustRat"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 761,
+        "column": 12
+      },
+      "text": "add"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 762,
+        "column": 9
+      },
+      "text": "quo"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 762,
+        "column": 13
+      },
+      "text": "add"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 762,
+        "column": 17
+      },
+      "text": "mul"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 762,
+        "column": 21
+      },
+      "text": "mustRat"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 762,
+        "column": 51
+      },
+      "text": "mul"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 763,
+        "column": 22
+      },
+      "text": "fmtQty"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 763,
+        "column": 41
+      },
+      "text": "fmtAvg"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 764,
+        "column": 15
+      },
+      "text": "fmtMoney"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 764,
+        "column": 27
+      },
+      "text": "add"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 764,
+        "column": 31
+      },
+      "text": "mustRat"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 765,
+        "column": 40
+      },
+      "text": "fmtQty"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 766,
+        "column": 32
+      }
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 773,
+        "column": 19
+      },
+      "text": "fmtQty"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 773,
+        "column": 29
+      },
+      "text": "add"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 773,
+        "column": 33
+      },
+      "text": "mustRat"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 776,
+        "column": 12
+      },
+      "text": "quo"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 776,
+        "column": 16
+      },
+      "text": "mul"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 776,
+        "column": 25
+      },
+      "text": "big.NewRat"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 776,
+        "column": 36
+      },
+      "text": "int64"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 776,
+        "column": 61
+      },
+      "text": "big.NewRat"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 776,
+        "column": 72
+      },
+      "text": "int64"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 779,
+        "column": 13
+      },
+      "text": "add"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 779,
+        "column": 17
+      },
+      "text": "mustATR"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 781,
+        "column": 39
+      },
+      "text": "total.RatString"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 781,
+        "column": 58
+      },
+      "text": "late.RatString"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 795,
+        "column": 120
+      },
+      "text": "fmtQty"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 796,
+        "column": 11
+      },
+      "text": "fmtMoney"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 796,
+        "column": 39
+      },
+      "text": "fmtMoney"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 743,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 744,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 745,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 746,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 748,
+        "column": 3
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 752,
+        "column": 3
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 753,
+        "column": 3
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 755,
+        "column": 3
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 757,
+        "column": 2
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 758,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 759,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 760,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 761,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 762,
+        "column": 2
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 763,
+        "column": 2
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 764,
+        "column": 2
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 765,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 766,
+        "column": 2
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 769,
+        "column": 3
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 773,
+        "column": 4
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 776,
+        "column": 4
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 777,
+        "column": 4
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 779,
+        "column": 5
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 781,
+        "column": 4
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 784,
+        "column": 3
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 785,
+        "column": 3
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 786,
+        "column": 3
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 789,
+        "column": 3
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 791,
+        "column": 2
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 793,
+        "column": 3
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

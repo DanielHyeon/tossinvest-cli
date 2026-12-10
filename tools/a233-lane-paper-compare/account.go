@@ -136,12 +136,15 @@ type Position struct {
 	// StepAccumQty 는 분할 매도 누적분(단계마다 LadderBase ÷ 7 을 더하고 판 만큼 뺀 나머지 — 늘 수량 단위 미만)임, big.Rat 분수 표기, 빈 값 = 0.
 	// 원장에 두는 까닭: 재기동에서 사라지면 7주 미만 포지션이 영영 못 팖(사람 결정 D10 82 G4 「포지션에 저장」).
 	StepAccumQty string `json:"step_accum_qty,omitempty"`
-	// LadderBase 는 사다리 시작 보유 수량(첫 단계에 처음 닿은 판정의 시작 보유)임 — 그 뒤 매도 · 물타기로 보유가 바뀌어도 그대로(D10 83
+	// LadderBase 는 사다리 시작 보유 수량(첫 단계에 처음 닿은 판정의 시작 보유)에 그 뒤 체결된 레그 2 · 3 수량을 더한 값임(D10 85) — 매도 · 물타기로는 그대로(D10 83
 	// 「분모를 ladder_base 로 고정」 — 현재 보유로 나누면 팔수록 1/7 이 작아져 7단계를 다 써도 다 못 팖). 빈 값 = 아직 사다리 전.
 	LadderBase string `json:"ladder_base,omitempty"`
 	// LadderExhausted 는 「사다리 소진」 사유를 이미 남겼음 표시임 — 7단계 뒤 가격이 분봉마다 8단계 위에 있어도 사유를 한 번만 남기려고 둠
 	// (D10 83 「한 줄만」, 셋째 저장 필드 밖의 넷째 — 사유 기록 전용, 매도 수량에는 안 쓰임).
 	LadderExhausted bool `json:"ladder_exhausted,omitempty"`
+	// UnsoldFromLateLegs 는 사다리가 시작된 뒤 체결된 레그 2 · 3 의 「지난 단계 몫」(체결 수량 × 그때 단계 번호 ÷ 7) 누계임 — 지난 단계를 소급해 팔지 않으므로
+	// 사다리로는 안 나가는 몫(사람 회신 2026-12-10 1절 조건 1). 기록 전용 — 어떤 매도 · 매수 수량 계산에도 안 씀. big.Rat 분수 표기, 빈 값 = 0.
+	UnsoldFromLateLegs string `json:"unsold_from_late_legs,omitempty"`
 	// 공통
 	LastBuyPrice        string `json:"last_buy_price"`
 	LastBuyQty          string `json:"last_buy_qty"`
@@ -199,6 +202,10 @@ type Trade struct {
 	AvgPrice         string `json:"avg_price"`    // 체결 뒤 평단
 	PositionQty      string `json:"position_qty"` // 체결 뒤 보유 수량
 	Invested         string `json:"invested"`     // 체결 뒤 투입 금액
+	// LateLegUnsold 는 사다리 시작 뒤 레그 체결의 이번 체결분 늦은 레그 잔여(포지션 unsold_from_late_legs 에 더한 값, 분수 표기)임 — 「늦은 레그 잔여 n주」 일지(회신 1절 조건 1).
+	LateLegUnsold string `json:"late_leg_unsold,omitempty"`
+	// SellStepsAtAveraging 은 물타기 체결 때의 분할 매도 단계 번호임(회신 1절 조건 2) — 사다리 전 물타기 = 0 도 남겨야 해서 포인터(물타기 아닌 체결은 nil · 칸 없음).
+	SellStepsAtAveraging *int `json:"sell_steps_at_averaging,omitempty"`
 }
 
 // Event 는 체결이 아닌 기록(보류·판정 불가·갭 미적용·물타기 소진·준비 등)임.
@@ -218,7 +225,8 @@ const (
 	EventGapNotApplied       = "gap_not_applied"      // 「판정 불가 — 갭 조건 미적용」
 	EventBuyReduced          = "buy_reduced"          // 체결 시점 현금·상한 재확인으로 수량을 줄임
 	EventAveragingExhausted  = "averaging_exhausted"  // 3차를 마친 종목에 넷째 물타기 조건
-	EventAveragingBlocked    = "averaging_blocked"    // 논리 손절 사유(또는 판정 불가) · ATR14 결측(atr_unavailable, D10 77) · 발동가 ≥ 직전 매수가(trigger_not_below_last_buy, D10 82)로 물타기 금지
+	EventAveragingBlocked    = "averaging_blocked"    // 논리 손절 사유(또는 판정 불가) · ATR14 결측 · 0(atr_unavailable, D10 77 · 85) · 발동가 ≥ 직전 매수가(trigger_not_below_last_buy, D10 82)로 물타기 금지
+	EventLegBlocked          = "leg_blocked"          // 레그 2 · 3 조건이 맞았지만 ATR14 결측이라 그 회차 레그 주문을 안 냄(atr_unavailable, 회신 2026-12-10 2절) — 단계 소비 없음
 	EventNotHeld             = "not_held"             // 규칙을 통과했지만 사지 않음(하루 2건·국면 악화·실적 구간 등)
 	EventSignalUnavailable   = "signal_unavailable"   // 그날 신호 계산 불가(일봉 없음 등)
 	EventDividend            = "dividend"             // 배당 현금 적립
@@ -333,17 +341,25 @@ func CheckRecords(l Ledger, log DayLog) error {
 					return fmt.Errorf("a233: account %s position %s: ladder_base %q is not a multiple of the quantity unit", a.ID, p.Symbol, p.LadderBase)
 				}
 			}
+			// 늦은 레그 잔여(회신 2026-12-10 1절 조건 1)는 양수 분수 · 10진수만 — 빈 값 = 0 이라 "0" 은 저장되지 않는 값.
+			if p.UnsoldFromLateLegs != "" {
+				if _, err := parseATR("unsold_from_late_legs", p.UnsoldFromLateLegs); err != nil {
+					return fmt.Errorf("a233: account %s position %s: %w", a.ID, p.Symbol, err)
+				}
+			}
 			if p.SellSteps < 0 || p.SellSteps > laneBSteps {
 				return fmt.Errorf("a233: account %s position %s: sell_steps %d outside 0..%d", a.ID, p.Symbol, p.SellSteps, laneBSteps)
 			}
-			if a.ID == AccountA && (p.StepAccumQty != "" || p.LadderBase != "" || p.SellSteps != 0 || p.LadderExhausted) {
+			if a.ID == AccountA && (p.StepAccumQty != "" || p.LadderBase != "" || p.SellSteps != 0 || p.LadderExhausted || p.UnsoldFromLateLegs != "") {
 				return fmt.Errorf("a233: account %s position %s: lane A position carries lane B ladder fields", a.ID, p.Symbol)
 			}
 			// takeProfitAt 은 단계 번호 · 사다리 시작값 · 누적분을 한 번에 씀 → 서로 어긋난 기록은 손으로 고친 원장이거나 V3 전 원장(단계 번호만 있고
 			// 시작값 없음 — 줄어든 현재 보유를 분모로 잡아 7단계에도 다 못 팖)임. 이전 경로가 없어 조용히 덜 팔지 않게 읽을 때 거절(fail-closed).
-			if (p.SellSteps > 0) != (p.LadderBase != "") || p.SellSteps == 0 && p.StepAccumQty != "" || p.LadderExhausted && p.SellSteps != laneBSteps {
-				return fmt.Errorf("a233: account %s position %s: inconsistent ladder fields (sell_steps %d, ladder_base %q, step_accum_qty %q, ladder_exhausted %v)",
-					a.ID, p.Symbol, p.SellSteps, p.LadderBase, p.StepAccumQty, p.LadderExhausted)
+			// 늦은 레그 잔여는 사다리 시작 뒤 레그에서만 생김 → 시작값 없이 있으면 같은 줄에서 거절.
+			if (p.SellSteps > 0) != (p.LadderBase != "") || p.SellSteps == 0 && p.StepAccumQty != "" || p.LadderExhausted && p.SellSteps != laneBSteps ||
+				p.UnsoldFromLateLegs != "" && p.LadderBase == "" {
+				return fmt.Errorf("a233: account %s position %s: inconsistent ladder fields (sell_steps %d, ladder_base %q, step_accum_qty %q, ladder_exhausted %v, unsold_from_late_legs %q)",
+					a.ID, p.Symbol, p.SellSteps, p.LadderBase, p.StepAccumQty, p.LadderExhausted, p.UnsoldFromLateLegs)
 			}
 			for name, v := range map[string]string{"target": p.Target, "last_leg_price": p.LastLegPrice} {
 				if v == "" {
@@ -747,11 +763,27 @@ func (a *Account) buyFill(o Order, date, price, label string, qty, fee *big.Rat)
 	p.Qty, p.AvgPrice = fmtQty(m, newQty), fmtAvg(avg)
 	p.Invested = fmtMoney(m, add(mustRat(p.Invested), notional))
 	p.LastBuyPrice, p.LastBuyQty = price, fmtQty(m, qty)
+	lateUnsold, stepsAtAvg := "", (*int)(nil)
 	switch {
 	case o.Leg > 0:
 		p.Legs, p.LastLegPrice, p.LastLegDate = o.Leg, price, date
+		// 사다리가 이미 시작된 포지션이면 레그 체결 수량을 사다리 시작값에 더함(사람 결정 D10 85 V3 결정 1 — 레그는 계획된 진입이라 사다리 대상,
+		// 주문 생성 때가 아니라 체결 때만 더함). 단계 번호 · 누적분은 그대로(지난 단계 몫을 소급하지 않음). 사다리 전이면 첫 단계가 그 판정의 보유를 씀.
+		if p.LadderBase != "" {
+			p.LadderBase = fmtQty(m, add(mustRat(p.LadderBase), qty))
+			// 소급하지 않은 지난 단계 몫 = 체결 수량 × 지난 단계 수 ÷ 7 을 기록으로만 남김(회신 2026-12-10 1절 조건 1 — 수량 계산에 안 씀).
+			// 누계는 CheckRecords 가 양수 분수로 읽힘을 확인한 값이라 mustATR 로 읽음.
+			late := quo(mul(qty, big.NewRat(int64(p.SellSteps), 1)), big.NewRat(int64(laneBSteps), 1))
+			total := late
+			if p.UnsoldFromLateLegs != "" {
+				total = add(mustATR(p.UnsoldFromLateLegs), late)
+			}
+			p.UnsoldFromLateLegs, lateUnsold = total.RatString(), late.RatString()
+		}
 	case o.AveragingTranche > 0:
 		p.Tranches = o.AveragingTranche
+		steps := p.SellSteps // 물타기 체결 때의 단계 번호(회신 1절 조건 2) — 0 도 남김
+		stepsAtAvg = &steps
 	}
 	if o.Tranche > 0 {
 		p.Tranche = o.Tranche
@@ -762,7 +794,7 @@ func (a *Account) buyFill(o Order, date, price, label string, qty, fee *big.Rat)
 	}
 	return Trade{Market: m, Symbol: o.Symbol, Side: SideBuy, Kind: kind, Reason: reason, Label: label, Price: price, Qty: fmtQty(m, qty),
 		Amount: fmtMoney(m, notional), Fee: fmtMoney(m, fee), Leg: o.Leg, AveragingTranche: o.AveragingTranche, Tranche: o.Tranche,
-		AvgPrice: p.AvgPrice, PositionQty: p.Qty, Invested: p.Invested}, nil
+		AvgPrice: p.AvgPrice, PositionQty: p.Qty, Invested: p.Invested, LateLegUnsold: lateUnsold, SellStepsAtAveraging: stepsAtAvg}, nil
 }
 
 // openPosition 은 진입 주문 체결로 새 포지션을 엶(사람 결정 D10 78 · 79): 진입가 = 체결가, 진입 ATR = 주문에 실린 신호일 ATR_eff(다시 계산 안 함),

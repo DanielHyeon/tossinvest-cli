@@ -1,0 +1,55 @@
+# a233 V5 RED — 새 시험 v5_test.go 를 편집 전 생산 코드(기준 cc205be36 · account.go/laneb.go 무변경)에 돌린 출력 [a233 3.30]
+# 명령: systemd-run --user --scope --quiet -p MemoryMax=6G -p MemorySwapMax=0 -p OOMPolicy=continue rtk proxy go test -count=1 -v -run 'TestV5' ./tools/a233-lane-paper-compare/ (rc=1)
+# 기대한 RED: ① 레그 뒤 분모가 10 그대로(2단계 1주 · US 0.1429) · ② ATR 0 에서 물타기 1주 @138600 이 섬 · 사유 없음 · 레그 판정 건너뜀.
+# ③ TestV5LadderExhaustedDoesNotBlockOtherSells 는 처음부터 PASS — 생산 변경 없는 고정 시험(D10 85 V3 결정 2). 대조 변이는 v5-mutations.txt M③.
+
+=== RUN   TestV5LegFillAddsToLadderBase
+=== RUN   TestV5LegFillAddsToLadderBase/KR_leg_2_and_3_after_step_1_widen_the_base
+    v5_test.go:95: got  step_1:1@1050 | base 10 steps 1 accum 3/7 qty 9 | base 10 steps 1 accum 3/7 qty 14 | step_2:1@1100 | base 10 steps 2 accum 6/7 qty 13 | base 10 steps 2 accum 6/7 qty 17 | step_3:2@1150 | base 10 steps 3 accum 2/7 qty 15
+        want step_1:1@1050 | base 10 steps 1 accum 3/7 qty 9 | base 15 steps 1 accum 3/7 qty 14 | step_2:2@1100 | base 15 steps 2 accum 4/7 qty 12 | base 19 steps 2 accum 4/7 qty 16 | step_3:3@1150 | base 19 steps 3 accum 2/7 qty 13
+=== RUN   TestV5LegFillAddsToLadderBase/B_and_B-noavg_get_the_same_ladder
+    v5_test.go:101: B       step_1:1@1050 | base 10 steps 1 accum 3/7 qty 9 | base 10 steps 1 accum 3/7 qty 14 | step_2:1@1100 | base 10 steps 2 accum 6/7 qty 13 | base 10 steps 2 accum 6/7 qty 17 | step_3:2@1150 | base 10 steps 3 accum 2/7 qty 15
+        B-noavg step_1:1@1050 | base 10 steps 1 accum 3/7 qty 9 | base 10 steps 1 accum 3/7 qty 14 | step_2:1@1100 | base 10 steps 2 accum 6/7 qty 13 | base 10 steps 2 accum 6/7 qty 17 | step_3:2@1150 | base 10 steps 3 accum 2/7 qty 15
+=== RUN   TestV5LegFillAddsToLadderBase/leg_before_the_ladder_leaves_the_base_empty
+=== RUN   TestV5LegFillAddsToLadderBase/averaging_after_the_ladder_start_keeps_the_base
+=== RUN   TestV5LegFillAddsToLadderBase/adds_the_filled_quantity,_not_the_order_budget_or_the_holding
+    v5_test.go:132: base 10, want 11 (10 + filled 1)
+=== RUN   TestV5LegFillAddsToLadderBase/step_7_cap_holds_after_a_leg
+    v5_test.go:141: after leg 2: base 7 steps 7 accum 0 qty 12 exhausted
+=== RUN   TestV5LegFillAddsToLadderBase/US_fractional_base
+    v5_test.go:163: got  step_1:0.1428@101.00 | base 1.0000 steps 1 accum 1/17500 qty 1.3572 | step_2:0.1429@102.00 | base 1.0000 steps 2 accum 1/70000 qty 1.2143
+        want step_1:0.1428@101.00 | base 1.5000 steps 1 accum 1/17500 qty 1.3572 | step_2:0.2143@102.00 | base 1.5000 steps 2 accum 3/70000 qty 1.1429
+=== RUN   TestV5LegFillAddsToLadderBase/lane_A_buy_makes_no_ladder_record
+=== RUN   TestV5LegFillAddsToLadderBase/placeBuy_adds_the_reduced_fill
+    v5_test.go:194: after reduced leg: base 10 steps 1 accum 3/7 qty 302, want base 303 steps 1 accum 3/7
+--- FAIL: TestV5LegFillAddsToLadderBase (0.00s)
+    --- FAIL: TestV5LegFillAddsToLadderBase/KR_leg_2_and_3_after_step_1_widen_the_base (0.00s)
+    --- FAIL: TestV5LegFillAddsToLadderBase/B_and_B-noavg_get_the_same_ladder (0.00s)
+    --- PASS: TestV5LegFillAddsToLadderBase/leg_before_the_ladder_leaves_the_base_empty (0.00s)
+    --- PASS: TestV5LegFillAddsToLadderBase/averaging_after_the_ladder_start_keeps_the_base (0.00s)
+    --- FAIL: TestV5LegFillAddsToLadderBase/adds_the_filled_quantity,_not_the_order_budget_or_the_holding (0.00s)
+    --- FAIL: TestV5LegFillAddsToLadderBase/step_7_cap_holds_after_a_leg (0.00s)
+    --- FAIL: TestV5LegFillAddsToLadderBase/US_fractional_base (0.00s)
+    --- PASS: TestV5LegFillAddsToLadderBase/lane_A_buy_makes_no_ladder_record (0.00s)
+    --- FAIL: TestV5LegFillAddsToLadderBase/placeBuy_adds_the_reduced_fill (0.00s)
+=== RUN   TestV5ATRZeroSkipsAveraging
+=== RUN   TestV5ATRZeroSkipsAveraging/fixture_ATR_is_exactly_0
+=== RUN   TestV5ATRZeroSkipsAveraging/C70_ATR_exactly_0_skips_averaging_instead_of_flooring
+    v5_test.go:233: B: orders [{"market":"","symbol":"","side":"buy","kind":"limit","qty":"1","limit":"138600","averaging_tranche":1,"signal_date":""}], want none (floored trigger 149436 would have bought)
+=== RUN   TestV5ATRZeroSkipsAveraging/C71_ATR_0_is_recorded_as_missing_on_B_only
+    v5_test.go:241: B: events null, want [{"market":"","kind":"averaging_blocked","reason":"atr_unavailable"}]
+=== RUN   TestV5ATRZeroSkipsAveraging/ATR_0_keeps_the_leg_check_on_both_accounts
+    v5_test.go:249: B-noavg: orders null events null, want leg 2 [{"market":"","symbol":"","side":"buy","kind":"limit","limit":"137200","leg":2,"signal_date":""}] and null
+    v5_test.go:249: B: orders [{"market":"","symbol":"","side":"buy","kind":"limit","qty":"1","limit":"138600","averaging_tranche":1,"signal_date":""}] events null, want leg 2 [{"market":"","symbol":"","side":"buy","kind":"limit","limit":"137200","leg":2,"signal_date":""}] and [{"market":"","kind":"averaging_blocked","reason":"atr_unavailable"}]
+=== RUN   TestV5ATRZeroSkipsAveraging/tiny_positive_ATR_is_still_floored
+--- FAIL: TestV5ATRZeroSkipsAveraging (0.01s)
+    --- PASS: TestV5ATRZeroSkipsAveraging/fixture_ATR_is_exactly_0 (0.00s)
+    --- FAIL: TestV5ATRZeroSkipsAveraging/C70_ATR_exactly_0_skips_averaging_instead_of_flooring (0.00s)
+    --- FAIL: TestV5ATRZeroSkipsAveraging/C71_ATR_0_is_recorded_as_missing_on_B_only (0.00s)
+    --- FAIL: TestV5ATRZeroSkipsAveraging/ATR_0_keeps_the_leg_check_on_both_accounts (0.00s)
+    --- PASS: TestV5ATRZeroSkipsAveraging/tiny_positive_ATR_is_still_floored (0.00s)
+=== RUN   TestV5LadderExhaustedDoesNotBlockOtherSells
+--- PASS: TestV5LadderExhaustedDoesNotBlockOtherSells (0.00s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.020s
+FAIL

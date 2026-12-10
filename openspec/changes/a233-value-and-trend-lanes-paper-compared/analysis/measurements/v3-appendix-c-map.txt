@@ -1,4 +1,7 @@
-# a233 V3 — v9 부록 C(`test_rules.py` 69건) ↔ Go 시험 대조표 [a233 3.25]
+# a233 V3 — v9 부록 C(`test_rules.py` 69건) ↔ Go 시험 대조표 [a233 3.25] · V5 에서 v10 부록 C 71건으로 갱신 [a233 3.30]
+# V5 갱신(D10 85 「부록 C는 이제 71건이다(내 쪽). a233의 Go 이관 목록도 69 → 71로 맞춰라.」): 새 2건 C70 · C71(v10 참조 구현은 저장소에 없어 두 문장의 뜻만 옮김 —
+#   숫자 기대값은 a233 규칙으로 계산한 지어낸 값) · C14 의 길 바뀜(ATR 정확히 0 → 결측 갈래) · 아래 불일치 (b) · 한계 줄 갱신. C01–C69 의 순번 · 뜻은 v9 그대로(v10 이 앞 69건을 바꿨는지는 못 봄).
+#   측정 시점(V5): 브랜치 feat/a233-v5-leg-ladder-base-atr-zero, 기준 cc205be36 + V5 작업 트리(이 파일과 같은 커밋) · 시험 통과는 analysis/tdd/v5-green.txt.
 # 원본: v9 문서 부록 C(사용자 업로드, 읽기 전용, 851행부터) — 순번 Cnn 은 `case(...)` 등장 순서(1 부터). v7(53건) 대조표를 D10 83 으로 갈음함.
 # 측정 시점: 브랜치 feat/a233-v3-half-floor-ladder-accum, 기준 305210c01 + V3 작업 트리(이 파일과 같은 커밋).
 # 모집단: 부록 C 의 case 69건 전부. 분류: (a) Go 시험 이름 · (b) 다른 로트가 소유 · (c) not-applicable 사유 · 불일치(Go 시험은 있으나 부록과 값 · 행동이 다름).
@@ -18,7 +21,9 @@ C10 정정 수량이 초과분 이상                 (b) V4(같은 이유)
 C11 종가 130,700 → 3 ATR 손절               (a) TestV3AppendixC/C11_130700_stops(a233 은 분봉 저가로 재고 손절선 130,757 에 체결)
 C12 종가 142,000 → 물타기 1주               (a) TestV3AppendixC/C12_142000_averages_1_share
 C13 물타기 3차 소진 뒤 추가 없음            (a) TestV3AppendixC/C13_exhausted_after_the_third(averaging_exhausted 사건)
-C14 ATR≈0 이면 발동가 ≥ 직전 체결가 → 발동 없음 (a) TestV3AppendixC/C14_ATR_near_0_no_trigger — 결과(물타기 없음)는 같으나 길이 다름: v9 는 0.1% 가드가
+C14 ATR≈0 이면 발동가 ≥ 직전 체결가 → 발동 없음 (a) TestV3AppendixC/C14_ATR_near_0_no_trigger — [V5 갱신] 시험 입력은 평탄 15봉 = ATR 정확히 0 → D10 85 V3 결정 3 으로
+                                            결측 갈래(물타기 없음 + B 에 averaging_blocked/atr_unavailable). 결과(물타기 없음)는 그대로, 사건 한 줄이 생김(v5-expectation-changes.txt).
+                                            [V5 전 기록] 결과(물타기 없음)는 같으나 길이 다름: v9 는 0.1% 가드가
                                             판정을 건너뛰고(아래 불일치 (b)), a233 은 하한으로 ATR_eff = 4,133.33 → 발동가 148,836 < 종가 155,000 이라 발동하지 않음(사건 없음).
                                             a233 의 「발동가 ≥ 직전 매수가」 가드 자체는 TestV3AveragingTrigger 의 가격 10 행(하한 뒤에도 1.5 × ATR_eff 가 맞춤으로 0)이 고정.
 C15 직전 체결가 150,000 / 종가 141,000 미발동 (a) TestV3AppendixC/C15_last_fill_150000_close_141000_no_trigger
@@ -82,15 +87,23 @@ C67 ATR 결측이면 진입 금지                  (a) TestV3EffATR 표 행 「
 C68 하한이 걸린 종목의 3 ATR 손절폭은 8%    (a) TestV3EffATR(3 × ATR_eff / 가격 = 0.0800)
 C69 하한은 2.667% — 3배가 8%                (a) TestV3EffATR(ATR_eff / 가격 = 0.0267)
 
-합계: (a) 51 · (b) 12 · (c) 3 · 불일치 3, 합 69
-# (a) = C01–C08 · C11–C26 · C29–C39 · C51–C54 · C56–C60 · C63–C69. (b) = V4: C09 · C10 · C61 · C62 / S5 · S6: C40–C43 / W3b: C46–C49.
+C70 ATR이 정확히 0이면 판정 skip(하한으로 채우지 않음) (a) TestV5ATRZeroSkipsAveraging/C70_ATR_exactly_0_skips_averaging_instead_of_flooring(B · B-noavg 물타기 주문 0 —
+                                            하한으로 채웠다면 발동가 149,436 ≥ 종가 140,000 이라 1주가 섰음) + /ATR_0_takes_the_missing_path_for_legs_too(V5 보강 — 회신 2026-12-10 2절로 결측 갈래는 레그 2 · 3 도 안 내고
+                                            두 계좌 leg_blocked atr_unavailable; ATR 0 처리 사람 답 대기라 되돌릴 수 있는 줄. 손절 · 분할 매도는 당일 ATR 을 안 읽음) + /tiny_positive_ATR_is_still_floored(0 < ATR < 하한은 그대로 하한)
+C71 ATR 0이면 사유에 결측으로 남는다      (a) TestV5ATRZeroSkipsAveraging/C71_ATR_0_is_recorded_as_missing_on_B_only(B: averaging_blocked/atr_unavailable 한 줄 · B-noavg 기록 없음)
+                                            + TestV3AppendixC/C14_ATR_near_0_no_trigger · TestV3AveragingTrigger 표 행 「ATR 0 is missing, not floored」 등. 사유 코드는 기존 atr_unavailable —
+                                            v10 의 문구 「ATR 결측 — 판정하지 않음」 은 리포트에 따로 없음(리포트의 물타기 안 한 사유 줄은 「ATR 결측(atr_unavailable)」, report.go 는 V5 밖)
+
+합계(V5, 71건): (a) 53 · (b) 12 · (c) 3 · 불일치 3, 합 71   (V3 때: (a) 51 · (b) 12 · (c) 3 · 불일치 3, 합 69)
+# (a) = C01–C08 · C11–C26 · C29–C39 · C51–C54 · C56–C60 · C63–C71. (b) = V4: C09 · C10 · C61 · C62 / S5 · S6: C40–C43 / W3b: C46–C49.
 # (c) = C44 · C45 · C50. 불일치 = C27 · C28 · C55.
 
 # 참조 구현(부록 B · rules.json) ↔ 사람 회신(D10 83) 불일치 — 맞추지 않고 적음(Manager 지시). a233 은 회신을 따름.
 # (a) 물타기 발동가: 부록 B 는 `trig = base − 1.5 × atr` 를 `atr = eff_atr(...)` 보다 먼저 계산함 — 하한이 발동가에 실제로 안 걸림.
 #     a233 은 발동가에도 ATR_eff 를 씀(laneb.go — 회신 「진입 ATR 과 물타기 발동가 양쪽」). 시험: TestV3AveragingTrigger(하한이 간격을 넓힘 1,051 · 경계 1,092).
-# (b) 0.1% 가드: 부록 B 는 `atr ≤ 0.001 × last` 면 물타기 판정을 건너뜀(하한 도입 뒤에도 남음). a233 은 이 가드가 없음 — ATR 0 · 과소도 하한으로 채워 판정하고,
+# (b) 0.1% 가드: 부록 B 는 `atr ≤ 0.001 × last` 면 물타기 판정을 건너뜀(하한 도입 뒤에도 남음). a233 은 이 가드가 없음 — 0 < ATR < 하한은 하한으로 채워 판정하고,
 #     하한 뒤에도 발동가 ≥ 직전 매수가인 아주 싼 종목만 trigger_not_below_last_buy 로 막음(D10 82 (아) G7). C14 의 결과는 같음.
+#     [V5] ATR 정확히 0 은 이제 하한으로 채우지 않고 결측 갈래(D10 85 V3 결정 3 — C70 · C71). 0.1% 가드 자체는 여전히 맞추지 않음(D10 83 (ㄷ), D10 85 Manager 메모).
 # (c) 누적분 반올림: 부록 B 는 `round(accum, 4)` 로 넷째 자리에서 끊어 저장함 — 4주 사다리는 7단계에서 누적 0.9998 로 1 에 못 닿아
 #     넷째 주를 못 팖. a233 은 정확 분수(big.Rat RatString)라 7단계에서 넷째 주까지 팖. 시험: TestV3LadderAccumulates/4_shares_over_7_steps_sell_at_2_4_6_7_and_close.
 # (d) rules.json `laneA.target_partial_if_below_one_unit` 값이 아직 "no_order_report_reason"(v9 363행) — 본문 표(79행)와 회신은 「전량 매도」.
@@ -105,4 +118,7 @@ C69 하한은 2.667% — 3배가 8%                (a) TestV3EffATR(ATR_eff / �
 #   손절 · 레인 B 청산 규칙으로만 나감. 시험: TestV3LadderAccumulates/averaging_after_the_ladder_start_keeps_the_base_(limit,_v9_as_is) ·
 #   /step_7_sale_and_exhaustion_in_the_same_bar. 같은 한계가 레그 2 · 3 매수(주 단위, 종가 ≥ 직전 레그가 — 오른 뒤에 삼)에도 걸림: 1단계 뒤 레그를 사면
 #   그 몫은 사다리로 팔리지 않음(gstack 리뷰 adversarial #1 — 지시는 물타기만 말함, 레그에 시작값을 올릴지는 사람 결정으로 남김. a233 은 v9 그대로 불변).
+#   [V5 — 레그 쪽 해소] D10 85 V3 결정 1 「레그 2 · 3 물량은 ladder_base 에 더한다」 · 「더하는 시점은 레그 체결 시」 → 사다리가 시작된 포지션의 레그 체결 수량을
+#   ladder_base 에 더함(buyFill). 단계 번호 · 누적분은 그대로라 레그 체결 전에 지난 단계의 그 레그 몫(레그 수량 × 지난 단계 수 ÷ 7)은 소급해 팔지 않음 — 7단계 뒤에도 남을 수 있음.
+#   시험: TestV5LegFillAddsToLadderBase. 물타기 쪽 한계는 그대로(D10 84 「ladder_base 불변」 은 물타기에 대해서만 남음).
 # 원장 이전 없음: V3 전 원장(sell_steps > 0 · ladder_base 없음)은 CheckRecords 가 「inconsistent ladder fields」로 거절(fail-closed) — 조용히 덜 팔지 않게 함.

@@ -1,0 +1,33 @@
+# V5 보강 GREEN — 패키지 전체(tools/a233-lane-paper-compare), 메모리 상한 6G · 스왑 0.
+# 명령: systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -p OOMPolicy=continue go test -count=1 -v ./tools/a233-lane-paper-compare
+# 시각: 2026-12-10T14:18:47+09:00 · HEAD 420e63b34dac36a4b9eebba5f3f7dac5e3662ee4 + 작업 트리(커밋 전)
+# 최상위 PASS 637 · FAIL 0 · 서브시험 PASS 490 · FAIL 0 · SKIP 0 (V5 기준선 633 / 0 · 서브 479 → 새 최상위 4: TestV5bLateLegUnsold · TestV5bAveragingRecordsStep · TestV5bCheckRecordsUnsold · TestV5bATRMissingSkipsLegs, 이름 바꿈 1: TestAveragingATRUnavailableKeepsLegs → …SkipsLegs)
+# go vet rc 0 · gofmt -l 빈 출력(양성 대조: 일부러 깨뜨린 사본 파일은 gofmt -l 이 이름을 냄)
+# 새 시험 · 바뀐 시험의 -v 줄:
+--- PASS: TestCleanInputByteIdenticalToBefore (0.09s)
+--- PASS: TestAveragingATRUnavailable (0.00s)
+--- PASS: TestAveragingATRUnavailableSkipsLegs (0.00s)
+--- PASS: TestV3AveragingTrigger (0.01s)
+--- PASS: TestV5ATRZeroSkipsAveraging (0.02s)
+    --- PASS: TestV5ATRZeroSkipsAveraging/fixture_ATR_is_exactly_0 (0.00s)
+    --- PASS: TestV5ATRZeroSkipsAveraging/C70_ATR_exactly_0_skips_averaging_instead_of_flooring (0.00s)
+    --- PASS: TestV5ATRZeroSkipsAveraging/C71_ATR_0_is_recorded_as_missing_on_B_only (0.00s)
+    --- PASS: TestV5ATRZeroSkipsAveraging/ATR_0_takes_the_missing_path_for_legs_too (0.00s)
+    --- PASS: TestV5ATRZeroSkipsAveraging/tiny_positive_ATR_is_still_floored (0.00s)
+--- PASS: TestV5bLateLegUnsold (0.00s)
+    --- PASS: TestV5bLateLegUnsold/KR_leg_2_and_3_after_steps_1_and_2 (0.00s)
+    --- PASS: TestV5bLateLegUnsold/B_and_B-noavg_record_the_same (0.00s)
+    --- PASS: TestV5bLateLegUnsold/step_7_leaves_the_whole_leg (0.00s)
+    --- PASS: TestV5bLateLegUnsold/no_leftover_record_outside_late_legs (0.00s)
+    --- PASS: TestV5bLateLegUnsold/US_fractional_leftover_keeps_the_fraction (0.00s)
+--- PASS: TestV5bAveragingRecordsStep (0.00s)
+    --- PASS: TestV5bAveragingRecordsStep/before_the_ladder_the_step_0_is_written (0.00s)
+    --- PASS: TestV5bAveragingRecordsStep/after_step_2_the_step_2_is_written (0.00s)
+    --- PASS: TestV5bAveragingRecordsStep/other_buys_carry_no_step_record (0.00s)
+--- PASS: TestV5bCheckRecordsUnsold (0.00s)
+--- PASS: TestV5bATRMissingSkipsLegs (0.00s)
+    --- PASS: TestV5bATRMissingSkipsLegs/missing_makes_no_leg_order_and_records_the_skip_on_both_accounts (0.00s)
+    --- PASS: TestV5bATRMissingSkipsLegs/the_skip_is_recorded_only_when_the_leg_was_due (0.00s)
+    --- PASS: TestV5bATRMissingSkipsLegs/no_step_is_consumed_and_the_same_leg_stands_when_ATR_returns (0.00s)
+# 끝 줄:
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	35.415s

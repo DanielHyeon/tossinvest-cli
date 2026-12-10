@@ -1,0 +1,23 @@
+# a233 V5 보강 자기 리뷰(1회, 커밋 전 작업 트리 — 외부 호출 0) [a233 3.30]
+# 대상: account.go(Position · Trade 칸 셋, EventLegBlocked, CheckRecords 새 검사, buyFill 잔여 · 단계 기록) · laneb.go(laneBSignals 결측 → 레그도 안 냄) · 시험 · 골든 한 칸.
+# 방법: `rtk proxy git diff` 전문을 hunk 마다 읽고, 바뀐 분기마다 「거부 · 통과 입력」 과 「같은 값의 다른 자리」 를 셈. 변이 36 결과(v5-mutations.txt 보강 판)와 대조.
+
+## 판정: blocker 0. 정보 6(고치지 않음 — 아래 사유).
+
+1. [INFO] legDue 를 결측 판정 앞으로 옮겨 물타기가 서는 포지션에서도 레그 조건을 평가함. 부작용 없는 순수 식이고 mustRat(LastLegPrice) 는 CheckRecords 가 레인 B 포지션에
+   레그 기록(last_leg_price 비어 있지 않음)을 요구해 늘 읽힘 → 새 panic 경로 없음. 레그 주문 조건식은 글자 그대로(diff 로 확인).
+2. [INFO] leg_blocked 는 리포트에 안 나옴(물타기 열쇠 함수가 averaging_* 만 셈, 그 밖 사건은 무시 — 「모르는 사건」 거절 없음). 지시대로 새 줄을 만들지 않았으므로
+   「몇 건이 안 나갔는지」 는 지금 원장 사건 기록으로만 셀 수 있음. 리포트 줄이 필요하면 별도 지시.
+3. [INFO] 「늦은 레그 잔여 n주」 문장: 리포트에 매수 체결을 문장으로 찍는 자리가 없음(체결 문장은 atrRuleLines → exitPhrase 의 손절 · 목표 · 분할 매도뿐).
+   그래서 리포트는 안 고치고, 레그 체결 Trade 의 late_leg_unsold(분수 표기)가 「일지 한 줄」 역할. 수량 자릿수(n주) 표기 변환은 없음.
+4. [INFO] CheckRecords 는 체결 쪽 새 칸(late_leg_unsold 가 레그 아닌 체결에 있음 · sell_steps_at_averaging 이 물타기 아닌 체결에 있거나 0..7 밖)을 검사하지 않음 —
+   지시 범위가 포지션 칸 검사였고 체결 기록은 buyFill 만 씀. 손으로 고친 일지만 닿는 경우.
+5. [INFO] buyFill 이 누계를 mustATR(양수 분수 읽기)로 읽음 — 이름은 ATR 이지만 CheckRecords 와 같은 parseATR 규칙(양수 10진 · 정수 분수)이라 둘이 같은 값 집합을 받음.
+   새 읽기 함수를 만들지 않으려고 재사용. 잔여는 사다리 시작 뒤(SellSteps ≥ 1)에만 계산되므로 0 이 저장되지 않음(체결 수량 > 0 전제 — placeBuy 가 0 주를 사지 않음).
+6. [INFO] 「결측 회차에 손절선 불변」 시험은 고정용 핀 — laneBSignals 는 손절선 · 진입 ATR 을 쓰지 않으므로 행동을 재는 변이가 없음(회신 2절이 요구한 「줄 하나」).
+
+## 덮임 대조(변이 → 잡은 시험, ATR 0 되돌릴 수 있는 줄에만 기대지 않는지)
+- C01(결측인데 레그 주문) · C03 · C04(한 계좌만 기록) · C02(늘 기록): 봉 14개 결측 시험(TestV5bATRMissingSkipsLegs) · 고가 nil 결측 시험(TestAveragingATRUnavailableSkipsLegs)이
+  같이 잡음 → ATR 0 처리 답이 「하한」 으로 와서 ATR 0 줄을 되돌려도 C 의 변이는 계속 잡힘.
+- A02 는 ATR 0 전용 변이라 ATR 0 줄(되돌릴 수 있는 줄)만 잡음 — 답에 따라 A02 의 뜻 자체가 바뀜.
+- K01(레인 A 칸 검사 삭제)은 일관성 줄도 같은 입력을 막아 문구 단언으로만 잡힘(실패 지점 단언 — 의도한 설계).

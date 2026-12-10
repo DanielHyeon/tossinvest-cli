@@ -279,12 +279,14 @@ func TestAveragingATRUnavailable(t *testing.T) {
 	}
 }
 
-// TestAveragingATRUnavailableKeepsLegs 는 ATR 결측일 때 정규 레그 2 · 3 판정을 「물타기 조건 안 닿음」 과 같이 이어서 봄을 고정함(D10 78 Manager 기본값).
+// TestAveragingATRUnavailableSkipsLegs 는 ATR 결측일 때 정규 레그 2 · 3 도 그 회차에 안 냄을 고정함(사람 회신 2026-12-10 2절 「결측(값이 없음)이면
+// 새 주문을 하나도 만들지 않는다 — 레그 2·3 포함. 사유 코드 atr_unavailable를 레그 건너뜀에도 붙여라」 — 옛 이름 …KeepsLegs, D10 78 Manager 기본값을 바꿈).
 // 일봉 해석(parseSeries)은 고가 · 저가가 빠진 봉을 거절하므로 레그가 가능한 이력(52주 이상)에서 ATR 이 결측인 입력은 해석 경로로 만들 수 없음 —
-// 판정(evalLaneB) 뒤 창 안 봉 하나의 고가를 지워 그 상태를 직접 만듦. B 와 B-noavg 의 레그 주문이 같고, B 에만 atr_unavailable 사건.
-func TestAveragingATRUnavailableKeepsLegs(t *testing.T) {
+// 판정(evalLaneB) 뒤 창 안 봉 하나의 고가를 지워 그 상태를 직접 만듦(ATR 0 아님 — 값 없음). 두 계좌 주문 없음, 레그 조건이 맞았으므로 두 계좌에 leg_blocked,
+// B 에만 averaging_blocked.
+func TestAveragingATRUnavailableSkipsLegs(t *testing.T) {
 	for _, id := range []string{AccountB, AccountBNoAvg} {
-		// 종가 1,050 ≥ 직전 레그가 1,020, 다른 ISO 주, 후보 통과 → 레그 2(지정가 1,050 × 0.98 = 1,029).
+		// 종가 1,050 ≥ 직전 레그가 1,020, 다른 ISO 주, 후보 통과 → 결측이 아니면 레그 2(지정가 1,050 × 0.98 = 1,029)가 서는 날.
 		a, ctx := laneBHolding(t, id, "1050", "2025-02-21", candB("S", "0.9"), nil)
 		sigs := evalLaneB(ctx)
 		s := ctx.series["S"]
@@ -295,14 +297,10 @@ func TestAveragingATRUnavailableKeepsLegs(t *testing.T) {
 			t.Fatalf("fixture ATR available")
 		}
 		got := v1Run(t, a, ctx, sigs)
-		want := []Order{{Kind: OrderLimit, Side: SideBuy, Leg: 2, Limit: "1029"}}
-		var legs []Order
-		for _, o := range got.Orders {
-			legs = append(legs, Order{Kind: o.Kind, Side: o.Side, Leg: o.Leg, Limit: o.Limit})
-		}
-		wantEv := map[string][]Event{AccountB: {{Kind: EventAveragingBlocked, Reason: "atr_unavailable"}}}[id]
-		if jsonOf(t, legs) != jsonOf(t, want) || jsonOf(t, got.Events) != jsonOf(t, wantEv) {
-			t.Errorf("%s: orders %s events %s, want leg 2 %s and %s", id, jsonOf(t, got.Orders), jsonOf(t, got.Events), jsonOf(t, want), jsonOf(t, wantEv))
+		legBlocked := Event{Kind: EventLegBlocked, Reason: "atr_unavailable"}
+		wantEv := map[string][]Event{AccountB: {{Kind: EventAveragingBlocked, Reason: "atr_unavailable"}, legBlocked}, AccountBNoAvg: {legBlocked}}[id]
+		if len(got.Orders) != 0 || jsonOf(t, got.Events) != jsonOf(t, wantEv) {
+			t.Errorf("%s: orders %s events %s, want none and %s", id, jsonOf(t, got.Orders), jsonOf(t, got.Events), jsonOf(t, wantEv))
 		}
 	}
 }
