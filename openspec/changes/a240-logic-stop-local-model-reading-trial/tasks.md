@@ -1,0 +1,30 @@
+# a240 tasks
+
+> 착수 2026-12-10(base `34da186ca`, 브랜치 `test/a240-logic-stop-local-model-reading-trial`, worktree `/home/daniel/tossos-work/a240`).
+> 사람 결정: 회신 1 「논리 손절 로컬 모델 시험, 세 결정과 실험 경계」 · 회신 2 「표본 30건 라벨 확정과 비교 기준선 (a240 사전 등록)」(둘 다 2026-12-10). 시험 하네스 · 결과 문서뿐 — 생산 0줄.
+
+## 1. 계약 · 사전 등록
+
+- [ ] 1.1 Manager: proposal · design(사전 등록 D1~D5) · tasks. 표본 · 라벨 파일의 sha256 을 design D1 에 적음. 생산 Go 변경 0 이라 Function Logic Map 은 `not-applicable`(review 에 표지).
+- [ ] 1.2 Story `STORY-TOS-a240` 등록(FEAT-TOS-001 · `_registry.yaml`), tracker 재생성 + `--check`, strict validate.
+- [ ] 1.3 사람 확인: design 의 「Manager 가 채움」(프롬프트 · 생성 설정 · 실행 계획 · 판정 등급 읽기) · 원문 포함 결과 문서를 저장소 밖에만 두는 것. 확인 뒤 사전 등록 커밋 sha 를 여기 적는다 — **이 줄이 체크되기 전에는 표본에 모델을 돌리지 않는다.**
+
+## 2. 하네스(구현 에이전트 — 실제 표본 · 모델 접근 0)
+
+- [ ] 2.1 RED → GREEN: `analysis/harness/run_trial.py`(표준 라이브러리만 — 로컬 서버 호출 · 스키마 검사 · 인용 강등 · 채점 · 키워드 규칙 두 벌 · 익명 결과 / 원문 포함 결과를 따로 씀)와 `test_run_trial.py`(가짜 모델 서버 · 지어낸 글). Acceptance 2 의 줄마다 시험 이름.
+- [ ] 2.2 자기 리뷰 1회 → 커밋 → push(브랜치 push 는 사람 승인 뒤).
+
+## 3. 실행(Manager — 실제 표본 · 로컬 모델)
+
+- [ ] 3.1 ③ 칸 재현(기본 26/28 · 보강 27/28 · 틀린 줄 E05 · E30). 다르면 멈춤.
+- [ ] 3.2 Qwen 실행 넷(생각 끔 둘 · 켬 둘, design D3) — 시작 전 사전 등록 커밋 sha 와 첫 호출 시각 기록. 지연 · 메모리 · 반복 일치.
+- [ ] 3.3 HyperCLOVAX 원본 가중치 — **사용자 게이트 동의 · 런타임 승인 뒤.** 그 전에는 결과 표에 「미측정」.
+
+## 4. 결과 · 리뷰 · 종결
+
+- [ ] 4.1 결과 문서 둘: 저장소 `analysis/results.md`(익명 — 첫 줄은 proposal 머리의 문장, 칸별 판정 표 · 집계 · 판정 등급 · 한계) · 저장소 밖 원문 포함 판(표본 30건 표 · 불일치 목록 · 모델이 틀린 글의 원문) → 사람에게 파일로 전달.
+- [ ] 4.2 gstack review → 처분, `review.md`(「Function Logic Map: not-applicable」 표지). 변이 원장 · 다중 적대 리뷰 `not-applicable — 생산 Go 변경 0, 판정 경로 불변`.
+- [ ] 4.3 사람 판단(채택 여부 · 표본 확대 여부) 기록. 외부 리뷰 1회(archive 전) → 처분.
+- [ ] 4.4 종결(사용자 승인 범위): 완료 게이트 → archive(`--skip-specs`) → Story 경로 · PM sync → push.
+
+main 병합은 archive 뒤 Manager 가 한다(직전에 「새로 시작한 작업 있나」 확인 + 병합 · push 승인을 같은 메시지에서 물음). CI 없음(워크플로는 의도적으로 꺼져 있음).

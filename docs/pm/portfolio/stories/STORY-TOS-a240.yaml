@@ -1,0 +1,21 @@
+{
+  "id": "STORY-TOS-a240",
+  "title": "논리 손절: 작은 로컬 모델이 감사 강조사항 글을 키워드 규칙보다 잘 읽는지 사전 등록한 채점으로 잰다(생산 0줄)",
+  "feature": "FEAT-TOS-001",
+  "intent": "active",
+  "openspec": {
+    "change_id": "a240-logic-stop-local-model-reading-trial",
+    "path": "openspec/changes/a240-logic-stop-local-model-reading-trial"
+  },
+  "found_by": {
+    "date": "2026-12-10",
+    "how": "a233 논리 손절(LS1)이 감사의견 칸만 읽는 데서 나온 제안. 사용자 결정 둘(2026-12-10): 「별도 change, 생산 판정 경로 0줄 … 시험 하네스와 결과 문서만」 · 「주 비교 기준선은 현행 LS1이 아니라 강조사항 키워드 규칙」.",
+    "record": "openspec/changes/a240-logic-stop-local-model-reading-trial/proposal.md (Why)"
+  },
+  "acceptance": [
+    "사전 등록 커밋(프롬프트 · 설정 · 채점 · 판정 등급)이 표본을 향한 첫 모델 호출보다 앞선다.",
+    "하네스 단위 시험(가짜 모델 서버 · 지어낸 글): 스키마 위반 · 인용 불일치 · 빈 인용은 모름, 오탐 · 놓침 · 모름을 따로 셈(분모 28), 모델이 없으면 미측정.",
+    "키워드 규칙 칸이 사람 회신의 수치(기본 26/28 · 보강 27/28)를 재현한다.",
+    "openspec validate --strict 통과, 생산 Go diff 0."
+  ]
+}
