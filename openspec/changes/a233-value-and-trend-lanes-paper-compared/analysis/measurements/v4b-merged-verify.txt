@@ -1,0 +1,42 @@
+a233 V4b(정정 회차 = 상한이 실제로 내려간 회차 · 넘어온 정정 매도 재판정) — Manager 병합 트리 검증 (2026-12-11)
+
+기준(기능 브랜치)  b0c470b8a  (T1 병합 포함)
+로트                1899c00f1  (feat/a233-v4b-reduce-on-cap-drop-and-rejudge-carried, 원격과 일치, 기준 c4bac4967)
+로컬 병합           33c958091  (--no-ff) — push 하지 않음(아래 생존 다섯을 사람에게 먼저 보고)
+
+범위: git diff --numstat HEAD^1 HEAD -- tools/  →  11 파일 +749/−21
+  생산: account.go +11 · account_day.go +10/−2 · lanea.go +4/−1 · laneb.go +1 · regime_cap.go +78/−5 · report.go +1 · report_v4.go +39/−1
+  시험: v4b_test.go +584(새, 시험 15) · v4_test.go +14/−8 · account_fill_test.go +4/−4 · account_day_test.go +3
+
+병합 트리 사본(git archive HEAD → tools/a233-lane-paper-compare-mgr-<pid>, MemoryMax=6G · MemorySwapMax=0):
+  go test -count=1 -json .   rc 0   pass 670 · fail 0  (`/` 없는 Test 이름. 653 + T1 2 + V4b 15)
+  go vet .                   rc 0
+  gofmt -l .                 빈 출력
+
+구현자 변이(병합 트리 재실행, 36): CAUGHT 34 · SURVIVED 2 — P04 · P09(동등. 의존 고정 시험: TestV4bKRCapSameForAllAccounts ·
+  TestV4bLaneBNeverReachesUSSignalStage · TestV4bFirstJudgedDayNeverCorrects). 무변이 대조군 앞뒤 GREEN · 원본 sha256 불변.
+  구현 단계 첫 판에서는 P08 도 생존(판정 불가일의 지움 기록) — Manager 승인으로 TestV4bUnjudgedDayAfterNeutralCancels 를 더해 닫음.
+
+Manager 독립 변이(병합 트리, 8 — 구현자 목록과 다른 축): CAUGHT 3(w6 · w7 · w8) · SURVIVED 5
+  w1 SURVIVED  정정 회차인 날에는 삼킨 사유 매도를 안 되살림
+               → 공백: 「삼킨 사유 매도가 든 정정 주문이 넘어왔는데 다음 날이 또 정정 회차」 인 시험이 없다(TestV4bCarriedRejudgedOnCapDropDay 는 삼킨 것 없는 주문만).
+  w2 SURVIVED  그날 손절 등으로 닫힌 종목의 정정 주문에도 carried_over 를 남김
+               → 공백: 「정정 주문이 걸린 종목이 그날 닫히면 넘어감 기록 0」 을 고정한 시험이 없다. (첫 판은 NOT_APPLIED — 하네스 치환 순서 탓, 고쳐 다시 잼)
+  w3 SURVIVED  레인 A: 재판정을 그날 사유 매도를 합친 뒤로 미룸
+  w4 SURVIVED  레인 B: 같은 변이
+               → 공백: 「넘어온 정정 주문이 있는 종목에 그날 새 사유 매도가 붙는」 시험이 없다. 순서가 뒤집히면 새 사유 매도가 정정 주문과 함께 지워지거나
+                 (작은 수량) 정정 주문이 지움 기록 없이 사유 매도로 바뀐다(큰 수량). 지금 코드는 takeSells 바로 뒤에 불러 맞다.
+  w5 SURVIVED  지움 기록의 원래 회차(signal_date)를 오늘 날짜로 적음
+               → 공백: 지움 시험들이 주문의 신호일과 지우는 날을 같은 날짜로 지어 「원래 회차」 가 고정돼 있지 않다.
+  무변이 대조군 앞뒤 GREEN · 원본 sha256 불변. 원문 analysis/mutation/v4b-merged-mgr-mutations.txt.
+
+다섯 모두 지금 코드의 결함이 아니라 시험 공백(지금 코드는 다섯 자리 모두 사람 답대로 동작 — Manager 가 diff 를 읽어 확인: rejudgeCarried 가 삼킨 주문을
+정정 회차 여부와 무관하게 되살림 · carried_over 는 닫힌 종목을 지운 뒤의 목록에만 · 두 레인 모두 takeSells 바로 뒤 호출 · detail 은 o.SignalDate).
+사람 조건(「생존이 나오면 시험을 더하지 말고 먼저 보고」)에 따라 시험을 더하지 않고 병합 push 를 멈춤.
+
+Manager 가 읽어 확인한 것:
+  - 술어 capDropped 한 곳(정정 · 재판정 둘이 읽음). c.worsened 와 레인 B 의 regime_worsened 는 그대로.
+  - 기존 시험에서 「판다 ↔ 안 판다」 가 바뀐 줄 0. 바뀐 것은 regime_reduce detail 앞의 cap_from= 11줄 · 장면 손잡이 3줄(v4b-expectation-changes.txt).
+  - 새로 팔게 되는 것: 미국 레인 A 둘째 줄 하나. 안 팔게 되는 것: 첫째 줄 · 넘어온 정정 주문 지움.
+  - 넘어온 정정 주문은 다음 신호 단계에서 항상 걷힌다 → 한 주문이 두 번 넘어가는 일은 없다. 문장 그대로 읽은 결과, 상한이 연이틀 내려가지 않는 한
+    못 나간 정정은 다시 나가지 않는다(D10 108 Manager 읽기 ② 「사람에게 알릴 것」).

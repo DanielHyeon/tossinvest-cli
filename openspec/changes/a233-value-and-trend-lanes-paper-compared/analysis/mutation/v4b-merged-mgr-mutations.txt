@@ -1,0 +1,21 @@
+SOURCE sha256 6726acc57314c6119d1b1c82bf7b5cf5622c9b23bc60f337f54abbdf0876e5a0
+CONTROL (무변이) SURVIVED []
+w1 SURVIVED | 정정 회차인 날에는 삼킨 사유 매도를 안 되살림(그날 정정이 그 종목에 안 닿으면 사유 매도가 사라짐) | regime_cap.go | 잡은 시험: -
+w2 NOT_APPLIED | 그날 손절 등으로 닫힌 종목의 정정 주문에도 carried_over 를 남김(넘어가지 않는 주문) | account_day.go | 잡은 시험: w2 matches 2 places in account_day.go: '\t\tif o.Reason == EventRegimeReduce {\n\t\t\tlog.event(a, m, o.Sy'
+w3 SURVIVED | 레인 A: 재판정을 그날 사유 매도를 합친 뒤로 미룸(넘어온 정정 주문이 그날 사유 매도를 mergeSell 에서 이기고 함께 지워짐) | lanea.go | 잡은 시험: -
+w4 SURVIVED | 레인 B: 재판정을 그날 사유 매도를 합친 뒤로 미룸 | laneb.go | 잡은 시험: -
+w5 SURVIVED | 지움 기록의 원래 회차(signal_date)를 오늘 날짜로 적음 | regime_cap.go | 잡은 시험: -
+w6 CAUGHT | 리포트 줄이 신호 단계 기록만 읽음(체결 단계의 넘어감 기록이 빠짐) | report_v4.go | 잡은 시험: TestV4bCarriedReportLine
+w7 CAUGHT | 삼킨 주문을 레인 A 에서만 실음(B · B-noavg 는 지울 때 사유 매도가 사라짐) | lanea.go | 잡은 시험: TestV4bSwallowedFieldOnlyOnCorrection, TestV4bSwallowedReasonSellRestored, TestV4bUnjudgedDayAfterNeutralCancels
+w8 CAUGHT | 등급 악화일에도 정정(상한이 그대로인 첫째 줄이 다시 팔림) | regime_cap.go | 잡은 시험: TestV4bReduceOnlyWhenCapDrops
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 6726acc57314c6119d1b1c82bf7b5cf5622c9b23bc60f337f54abbdf0876e5a0 unchanged
+합계 CAUGHT 3 · NOT_APPLIED 1 · SURVIVED 4
+
+===== w2 재실행(치환 순서 수정 뒤) =====
+SOURCE sha256 6726acc57314c6119d1b1c82bf7b5cf5622c9b23bc60f337f54abbdf0876e5a0
+CONTROL (무변이) SURVIVED []
+w2 SURVIVED | 그날 손절 등으로 닫힌 종목의 정정 주문에도 carried_over 를 남김(넘어가지 않는 주문) | account_day.go | 잡은 시험: -
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 6726acc57314c6119d1b1c82bf7b5cf5622c9b23bc60f337f54abbdf0876e5a0 unchanged
+합계 SURVIVED 1
