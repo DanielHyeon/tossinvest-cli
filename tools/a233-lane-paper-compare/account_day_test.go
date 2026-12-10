@@ -415,8 +415,8 @@ func TestPlaceBuyReducesOrHolds(t *testing.T) {
 	}
 }
 
-// TestRegimeWorsening 은 국면 악화일 규칙을 고정함(design D7): 레인 A 는 총 노출을 새 상한까지 손실 큰 종목부터 D+1 시가에 줄이고,
-// 레인 B 는 신규 매수만 막음.
+// TestRegimeWorsening 은 국면 악화일 규칙을 고정함(design D7 · V4 D10 105): 레인 A 는 총 노출을 새 상한까지 전일 종가 평가액 큰 종목부터
+// D+1 시가에 줄이고(V4 전에는 손실 큰 종목부터), 레인 B 는 신규 매수를 막음(빈 B 계좌는 정정 0 — regime_reduce 한 줄만, V4).
 func TestRegimeWorsening(t *testing.T) {
 	flat := func(p string) []dspec {
 		out := make([]dspec, 260)
@@ -436,10 +436,11 @@ func TestRegimeWorsening(t *testing.T) {
 		worsened bool
 		want     []Order
 	}{
-		// 총자산 3,000,000, 노출 2,000,000 → 방어 50% 1,500,000: 손실 -10% 인 X 부터 ceil(500,000 ÷ 900) = 556주.
-		{"loss first", "1000000", "1000", "1000", true, []Order{{Symbol: "X", Qty: "556", Reason: "regime_reduce"}}},
-		// 노출 1,920,000 → 420,000 줄임: X 300주 전부(270,000) 뒤 Y ceil(150,000 ÷ 1100) = 137주.
-		{"spills to next", "1080000", "300", "1500", true, []Order{{Symbol: "X", Qty: "300", Reason: "regime_reduce"}, {Symbol: "Y", Qty: "137", Reason: "regime_reduce"}}},
+		// 총자산 3,000,000, 노출 2,000,000 → 방어 50% 1,500,000: 평가액 큰 Y(1,100,000 — 수익 +10%) 부터 ceil(500,000 ÷ 1100) = 455주
+		// (V4 전 「손실 큰 X 부터 556주」 — D10 105 세부 「전일 종가 평가액 큰 순」 으로 바뀜, v4-expectation-changes.txt).
+		{"largest first", "1000000", "1000", "1000", true, []Order{{Symbol: "Y", Qty: "455", Reason: "regime_reduce"}}},
+		// 노출 1,920,000 → 420,000 줄임: 평가액 큰 Y(1,650,000) 에서 ceil(420,000 ÷ 1100) = 382주로 끝남(V4 전 「X 300 전부 뒤 Y 137」).
+		{"largest covers it", "1080000", "300", "1500", true, []Order{{Symbol: "Y", Qty: "382", Reason: "regime_reduce"}}},
 		{"not worsened", "1000000", "1000", "1000", false, nil},
 	}
 	for _, cs := range cases {
@@ -473,7 +474,8 @@ func TestRegimeWorsening(t *testing.T) {
 		if err := b.laneBSignals(c, evalLaneB(c), &log); err != nil {
 			t.Fatal(err)
 		}
-		blocked := len(log.Events) == 1 && log.Events[0].Kind == EventNotHeld && log.Events[0].Reason == "regime_worsened"
+		ne := eventsOf([]DayLog{log}, EventNotHeld) // V4: 악화일 B 에 regime_reduce 한 줄이 더 남음(빈 계좌라 정정 0)
+		blocked := len(ne) == 1 && ne[0].Reason == "regime_worsened"
 		if worsened != blocked || worsened == (len(b.Orders) == 1) {
 			t.Errorf("lane B worsened=%v: orders %+v events %+v", worsened, b.Orders, log.Events)
 		}
@@ -834,7 +836,8 @@ func TestWorsenedComparesWithPreviousRegime(t *testing.T) {
 			t.Fatal(err)
 		}
 		ordered := len(b.Orders) == 1 && b.Orders[0].Symbol == "N" && b.Orders[0].Leg == 1
-		blocked := len(log.Events) == 1 && log.Events[0].Kind == EventNotHeld && log.Events[0].Reason == "regime_worsened"
+		ne := eventsOf([]DayLog{log}, EventNotHeld) // V4: 악화일 B 에 regime_reduce 한 줄이 더 남음(빈 계좌라 정정 0)
+		blocked := len(ne) == 1 && ne[0].Reason == "regime_worsened"
 		if ordered == cs.worse || blocked != cs.worse {
 			t.Errorf("%s: lane B orders %+v events %+v, want blocked=%v", cs.name, b.Orders, log.Events, cs.worse)
 		}

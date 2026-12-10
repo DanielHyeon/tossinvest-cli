@@ -178,7 +178,10 @@ type Order struct {
 	High52           string `json:"high52,omitempty"`
 	ATR              string `json:"atr,omitempty"` // 신규 포지션 주문만: 신호일 D 의 ATR_eff(분수 표기, D10 83 하한) — 체결 때 포지션의 진입 ATR 이 됨(D10 78 · 81)
 	Reason           string `json:"reason,omitempty"`
-	SignalDate       string `json:"signal_date"`
+	// ReduceNeed 는 국면 악화 정정 매도(regime_reduce) 주문만: 올림 전 필요 수량(앞서 잡힌 사유 매도 수량 + 초과액 ÷ 전일 종가, 분수 표기)임 —
+	// 체결 때 「넘는 만큼보다 더 판 수량」 을 남기려고 주문에 실어 나름(사람 회신 2026-12-10 3절). 다른 주문은 빈 값 · 칸 없음.
+	ReduceNeed string `json:"reduce_need,omitempty"`
+	SignalDate string `json:"signal_date"`
 }
 
 // StopRecord 는 손절된 종목의 재진입 대기 기록임.
@@ -211,6 +214,9 @@ type Trade struct {
 	LateLegUnsold string `json:"late_leg_unsold,omitempty"`
 	// SellStepsAtAveraging 은 물타기 체결 때의 분할 매도 단계 번호임(회신 1절 조건 2) — 사다리 전 물타기 = 0 도 남겨야 해서 포인터(물타기 아닌 체결은 nil · 칸 없음).
 	SellStepsAtAveraging *int `json:"sell_steps_at_averaging,omitempty"`
+	// RoundUpExtra 는 정정 매도 체결이 올림 전 필요 수량보다 더 판 수량(분수 표기)임 — 「올림 축소 — 넘는 만큼보다 n주 더」(사람 회신 2026-12-10 3절
+	// 「나중에 「왜 44.6%가 아니라 43.9%인가」를 읽을 수 있어야 한다」). 더 판 것이 0 이하면(정확히 나눠짐 · 보유 전량으로 잘림) 칸 없음.
+	RoundUpExtra string `json:"round_up_extra,omitempty"`
 }
 
 // Event 는 체결이 아닌 기록(보류·판정 불가·갭 미적용·물타기 소진·준비 등)임.
@@ -236,7 +242,8 @@ const (
 	EventSignalUnavailable   = "signal_unavailable"   // 그날 신호 계산 불가(일봉 없음 등)
 	EventDividend            = "dividend"             // 배당 현금 적립
 	EventDividendUnreflected = "dividend_unreflected" // 배당 미반영(정보 없음)
-	EventRegimeReduce        = "regime_reduce"        // 국면 악화일 레인 A 축소 기록(이전→새 국면, 상한, 노출, 사유 매도 몫, 추가 축소 몫)
+	EventRegimeReduce        = "regime_reduce"        // 국면 악화일 축소 기록 — 모든 계좌(D10 105 (가) · D10 82 G2)(이전→새 국면, 상한, 노출, 사유 매도 몫, 추가 축소 몫)
+	EventCapExcess           = "cap_excess"           // 판정된 악화 아닌 날 노출이 상한 + 10%p 초과 — 팔지 않고 알림만(D10 105 (가)), detail 은 상한 · 노출 · 총자산
 	EventMinuteInvalid       = "minute_invalid"       // 종목·날마다 값 결함 분봉을 버림(버린 봉 수 · 첫 결함 이름표)
 
 	DetailGapNotApplied = "판정 불가 — 갭 조건 미적용"
@@ -389,6 +396,12 @@ func CheckRecords(l Ledger, log DayLog) error {
 			}
 			if o.ATR != "" {
 				if _, err := parseATR("atr", o.ATR); err != nil {
+					return fmt.Errorf("a233: account %s order %s: %w", a.ID, o.Symbol, err)
+				}
+			}
+			// 정정 매도의 올림 전 필요 수량은 체결 때 mustATR 로 읽음 — 깨진 값이 panic 이 되지 않게 여기서 양수 분수 · 10진수만 받음.
+			if o.ReduceNeed != "" {
+				if _, err := parseATR("reduce_need", o.ReduceNeed); err != nil {
 					return fmt.Errorf("a233: account %s order %s: %w", a.ID, o.Symbol, err)
 				}
 			}

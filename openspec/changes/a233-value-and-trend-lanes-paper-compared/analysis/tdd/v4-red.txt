@@ -1,0 +1,50 @@
+# a233 V4 RED — 기준 f66d05c39 + 선언만(Order.ReduceNeed · Trade.RoundUpExtra · EventCapExcess 상수, 동작 0) + v4_test.go
+# 실행: 사본 tools/a233-v4-red-<pid>/ 에서 systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -p OOMPolicy=continue rtk proxy go test -count=1 -v -run TestV4 . (rc=1)
+# 실패 6 · 통과 3. 통과 셋은 편집 전 코드가 이미 지키는 것(경로 확인 v4-path-check.txt 1-3 과 같음): 악화 아닌 날 · 판정 불가일 정정 0(TestV4NoReduceUnlessWorsened),
+#   정정 체결이 사다리 칸 불변(TestV4LadderFieldsUnchangedByCorrection), 뒤 단계가 남은 보유만 팜(TestV4LaterStepSellsOnlyRemaining) — 회귀 방지로 둠.
+
+    v4_test.go:109: largest first, not loss first A: sells [{"market":"","symbol":"Y","side":"","kind":"","qty":"556","reason":"regime_reduce","signal_date":""}], want [{"market":"","symbol":"X","side":"","kind":"","qty":"455","reason":"regime_reduce","reduce_need":"5000/11","signal_date":""}]
+    v4_test.go:113: largest first, not loss first A: regime_reduce [{Account:A Market:KR Symbol: Kind:regime_reduce Reason:offense→defense Detail:cap=0.50 exposure=2000000 reason_sells=0 reduce=500400}], want one offense→defense "cap=0.50 exposure=2000000 reason_sells=0 reduce=500500"
+    v4_test.go:109: largest first, not loss first B: sells null, want [{"market":"","symbol":"X","side":"","kind":"","qty":"455","reason":"regime_reduce","reduce_need":"5000/11","signal_date":""}]
+    v4_test.go:113: largest first, not loss first B: regime_reduce [], want one offense→defense "cap=0.50 exposure=2000000 reason_sells=0 reduce=500500"
+    v4_test.go:109: largest first, not loss first B-noavg: sells null, want [{"market":"","symbol":"X","side":"","kind":"","qty":"455","reason":"regime_reduce","reduce_need":"5000/11","signal_date":""}]
+    v4_test.go:113: largest first, not loss first B-noavg: regime_reduce [], want one offense→defense "cap=0.50 exposure=2000000 reason_sells=0 reduce=500500"
+    v4_test.go:109: spills to the next largest A: sells [{"market":"","symbol":"Y","side":"","kind":"","qty":"100","reason":"regime_reduce","signal_date":""},{"market":"","symbol":"Z","side":"","kind":"","qty":"60","reason":"regime_reduce","signal_date":""}], want [{"market":"","symbol":"X","side":"","kind":"","qty":"100","reason":"regime_reduce","reduce_need":"1500/11","signal_date":""},{"market":"","symbol":"Z","side":"","kind":"","qty":"40","reason":"regime_reduce","reduce_need":"40","signal_date":""}]
+    v4_test.go:109: spills to the next largest B: sells null, want [{"market":"","symbol":"X","side":"","kind":"","qty":"100","reason":"regime_reduce","reduce_need":"1500/11","signal_date":""},{"market":"","symbol":"Z","side":"","kind":"","qty":"40","reason":"regime_reduce","reduce_need":"40","signal_date":""}]
+    v4_test.go:113: spills to the next largest B: regime_reduce [], want one offense→defense "cap=0.50 exposure=300000 reason_sells=0 reduce=150000"
+    v4_test.go:109: spills to the next largest B-noavg: sells null, want [{"market":"","symbol":"X","side":"","kind":"","qty":"100","reason":"regime_reduce","reduce_need":"1500/11","signal_date":""},{"market":"","symbol":"Z","side":"","kind":"","qty":"40","reason":"regime_reduce","reduce_need":"40","signal_date":""}]
+    v4_test.go:113: spills to the next largest B-noavg: regime_reduce [], want one offense→defense "cap=0.50 exposure=300000 reason_sells=0 reduce=150000"
+    v4_test.go:109: tie by symbol A: sells [{"market":"","symbol":"Y","side":"","kind":"","qty":"500","reason":"regime_reduce","signal_date":""}], want [{"market":"","symbol":"X","side":"","kind":"","qty":"500","reason":"regime_reduce","reduce_need":"500","signal_date":""}]
+    v4_test.go:109: tie by symbol B: sells null, want [{"market":"","symbol":"X","side":"","kind":"","qty":"500","reason":"regime_reduce","reduce_need":"500","signal_date":""}]
+    v4_test.go:113: tie by symbol B: regime_reduce [], want one offense→defense "cap=0.50 exposure=2000000 reason_sells=0 reduce=500000"
+    v4_test.go:109: tie by symbol B-noavg: sells null, want [{"market":"","symbol":"X","side":"","kind":"","qty":"500","reason":"regime_reduce","reduce_need":"500","signal_date":""}]
+    v4_test.go:113: tie by symbol B-noavg: regime_reduce [], want one offense→defense "cap=0.50 exposure=2000000 reason_sells=0 reduce=500000"
+--- FAIL: TestV4ReduceLargestFirstAllAccounts (0.02s)
+    v4_test.go:150: reason sell clears the excess B: regime_reduce [], want "cap=0.50 exposure=2000000 reason_sells=900000 reduce=0"
+    v4_test.go:150: reason sell clears the excess B-noavg: regime_reduce [], want "cap=0.50 exposure=2000000 reason_sells=900000 reduce=0"
+    v4_test.go:147: reason sell is not enough B: sells [{"market":"","symbol":"Y","side":"","kind":"","qty":"100","reason":"logic_stop:audit_nonclean","signal_date":""}], want [{"market":"","symbol":"X","side":"","kind":"","qty":"369","reason":"regime_reduce","reduce_need":"4050/11","signal_date":""},{"market":"","symbol":"Y","side":"","kind":"","qty":"100","reason":"logic_stop:audit_nonclean","signal_date":""}]
+    v4_test.go:150: reason sell is not enough B: regime_reduce [], want "cap=0.50 exposure=1190000 reason_sells=90000 reduce=405900"
+    v4_test.go:147: reason sell is not enough B-noavg: sells [{"market":"","symbol":"Y","side":"","kind":"","qty":"100","reason":"logic_stop:audit_nonclean","signal_date":""}], want [{"market":"","symbol":"X","side":"","kind":"","qty":"369","reason":"regime_reduce","reduce_need":"4050/11","signal_date":""},{"market":"","symbol":"Y","side":"","kind":"","qty":"100","reason":"logic_stop:audit_nonclean","signal_date":""}]
+    v4_test.go:150: reason sell is not enough B-noavg: regime_reduce [], want "cap=0.50 exposure=1190000 reason_sells=90000 reduce=405900"
+--- FAIL: TestV4ReasonSellsCountFirstLaneB (0.01s)
+--- PASS: TestV4NoReduceUnlessWorsened (0.01s)
+    v4_test.go:210: 0.11 share, cent-share unit: sells [{"market":"","symbol":"P","side":"","kind":"","qty":"0.0335","reason":"regime_reduce","signal_date":""}], want [{"market":"","symbol":"P","side":"","kind":"","qty":"0.0400","reason":"regime_reduce","reduce_need":"669/20000","signal_date":""}]
+    v4_test.go:210: US lane A cap 50% on neutral: sells [{"market":"","symbol":"P","side":"","kind":"","qty":"0.0250","reason":"regime_reduce","signal_date":""}], want [{"market":"","symbol":"P","side":"","kind":"","qty":"0.0300","reason":"regime_reduce","reduce_need":"1/40","signal_date":""}]
+--- FAIL: TestV4ReduceUnitsUS (0.00s)
+    v4_test.go:247: just over cap + 10%p A: cap_excess [], want one "cap=0.50 exposure=1800000 equity=2999999"
+    v4_test.go:247: just over cap + 10%p B: cap_excess [], want one "cap=0.50 exposure=1800000 equity=2999999"
+    v4_test.go:247: just over cap + 10%p B-noavg: cap_excess [], want one "cap=0.50 exposure=1800000 equity=2999999"
+--- FAIL: TestV4CapExcessAlert (0.01s)
+    v4_test.go:288: rounded up 455 over 5000/11: trades [{Market:KR Symbol:X Side:sell Kind:open_sell Reason:regime_reduce Level: Label:09:01 Price:1000 Qty:455 Amount:455000 Fee:1820 Leg:0 AveragingTranche:0 Tranche:0 AvgPrice:1000.0000 PositionQty:545 Invested:0 LateLegUnsold: SellStepsAtAveraging:<nil> RoundUpExtra:}], want one open_sell 455 with round_up_extra "5/11"
+    v4_test.go:288: lane A same path: trades [{Market:KR Symbol:X Side:sell Kind:open_sell Reason:regime_reduce Level: Label:09:01 Price:1000 Qty:455 Amount:455000 Fee:1820 Leg:0 AveragingTranche:0 Tranche:0 AvgPrice:1000.0000 PositionQty:545 Invested:0 LateLegUnsold: SellStepsAtAveraging:<nil> RoundUpExtra:}], want one open_sell 455 with round_up_extra "5/11"
+--- FAIL: TestV4RoundUpExtraOnFill (0.01s)
+--- PASS: TestV4LadderFieldsUnchangedByCorrection (0.01s)
+--- PASS: TestV4LaterStepSellsOnlyRemaining (0.00s)
+    v4_test.go:380: three in a row: head
+    v4_test.go:380: four in a row keeps the last three: head
+--- FAIL: TestV4RegimeUnjudgedStreakLine (2.33s)
+    v4_test.go:398: head lacks "- 국면 상한 + 10%p 초과(cap_excess — 주문 없음 · 계좌 · 시장 · 날짜 · 노출 비율 / 상한) — **경고**\n  - A KR 2027-01-04 61.2% / 50.0% · 2027-01-05 63.3% / 50.0%\n  - B KR 2027-01-04 60.0% / 50.0%\n"
+--- FAIL: TestV4CapExcessReportLine (0.37s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-v4-red-<pid>	2.783s
+FAIL

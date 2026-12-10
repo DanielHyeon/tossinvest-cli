@@ -232,6 +232,9 @@ func (a *Account) laneBSignals(c *dayCtx, sigs []CandidateSignal, log *DayLog) e
 				Leg: p.Legs + 1, SignalDate: c.in.Date})
 		}
 	}
+	// 국면 악화 회차의 정정 매도 · 상한 + 10%p 초과 알림 — 레인 A 와 같은 함수(사람 D10 82 G2 「모든 계좌」 · D10 105 (가)(나)).
+	// 논리 손절 정리(위 mergeSell)와 이월된 시가 매도를 sells 에 넣은 뒤 부름 — 그 매도가 먼저 세어짐.
+	a.regimeCapCheck(c, b, sells, log)
 	newCount := 0
 	for _, sig := range sortedB(sigs) {
 		if _, held := a.position(m, sig.Symbol); held || !sig.Pass {

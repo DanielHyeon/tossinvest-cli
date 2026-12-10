@@ -619,6 +619,9 @@ func (r *reporter) head(b *strings.Builder) {
 	}
 	line("확정 못 해 새로 사지 않은 날: 국면 판정 불가(데이터 결손) %s · 상태 없는 거래일 %s (하드 오류 · 미실행 — 원장 미전진, 신규 매수 0)",
 		perMarket(unjudged), perMarket(unwritten))
+	// V4 알림 둘(D10 105 (가)(나)) — 기록이 있을 때만 줄이 생김.
+	r.regimeUnjudgedStreakLine(line)
+	r.capExcessLine(line)
 	line("묵은 평가 가격(그날 일봉 없이 이전 종가로 평가한 보유 종목): %s", perMarket(func(m Market) string {
 		syms, pairs := map[string]bool{}, 0
 		for _, l := range r.stages(m, stageSignals) {

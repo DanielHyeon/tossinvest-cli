@@ -572,6 +572,7 @@ func (a *Account) fillDay(c *dayCtx, fills Fills, marks map[string]*big.Rat, cap
 				if err != nil {
 					return err
 				}
+				t.RoundUpExtra = roundUpExtra(*o, t) // 정정 매도가 올림으로 더 판 몫(V4, D10 106) — 다른 매도는 ""
 				log.trade(a, t)
 				delete(sells, sym)
 				if _, h := a.position(m, sym); !h {
@@ -682,10 +683,7 @@ func (a *Account) placeBuy(c *dayCtx, o Order, out Outcome, factor *big.Rat, mar
 		log.event(a, m, o.Symbol, EventHeld, "equity_unavailable", "")
 		return false, nil
 	}
-	capRatio := ratio(RegimeCap(sigRegime.Regime))
-	if a.ID == AccountA {
-		capRatio = laneACap(m, sigRegime)
-	}
+	capRatio := accountCap(a.ID, m, sigRegime) // 정정 매도 · 알림과 같은 상한(V4 — 한 곳에서 나옴)
 	var legCap *big.Rat
 	if o.Leg > 0 {
 		legCap = legCapRatio
