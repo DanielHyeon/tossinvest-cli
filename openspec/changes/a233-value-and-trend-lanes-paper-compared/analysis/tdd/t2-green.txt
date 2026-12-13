@@ -1,0 +1,24 @@
+# a233 T2 GREEN — 시험 전용 로트(tasks 3.34 — 행동 0줄). 기준 5e9695e0d(기능 브랜치 원격 끝), 새 파일 tools/a233-lane-paper-compare/t2_pin_test.go 하나.
+# 측정: 저장소 안 사본(git archive HEAD tools/a233-lane-paper-compare + 새 파일 복사) · systemd-run --user --scope --quiet -p MemoryMax=6G -p MemorySwapMax=0 -p OOMPolicy=continue rtk proxy go test -count=1 -json .
+# 시험 수 = '/' 없는 Test 이름의 pass. 사본은 끝나고 그 폴더 하나만 지움.
+
+## 기준(새 파일 없음, git archive HEAD 그대로): pass 670 fail 0 · rc 0
+## 뒤(새 파일 포함): pass 674 fail 0 · rc 0
+
+vet rc=0
+gofmt -l: []
+51abf09b0cb47603d50197a22cb03cca6fed7dd118dbf464ce6a1239e2562689  t2_pin_test.go
+
+## 새 시험(-v -run TestT2)
+=== RUN   TestT2SwallowedRestoredOnCapDropDay
+--- PASS: TestT2SwallowedRestoredOnCapDropDay (0.04s)
+=== RUN   TestT2ClosedSymbolCorrectionNotCarried
+--- PASS: TestT2ClosedSymbolCorrectionNotCarried (0.01s)
+=== RUN   TestT2NewReasonSellOnCarriedCorrection
+--- PASS: TestT2NewReasonSellOnCarriedCorrection (0.01s)
+=== RUN   TestT2OriginalSignalDateInRecords
+--- PASS: TestT2OriginalSignalDateInRecords (0.02s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a233-t2-green-PID	0.086s
+
+## 지금 코드의 답이 브리프 기대와 같음 — 첫 실행부터 네 시험 모두 GREEN, 시험을 코드에 맞춘 곳 0(결함 후보 0).
