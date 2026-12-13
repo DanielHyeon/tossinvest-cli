@@ -173,6 +173,12 @@ func runCommand(vals map[string]string, state string, stdout io.Writer) error {
 	if n := len(refs); stages[0] == stageSignals && (n == 0 || refs[n-1].day != day) {
 		return fmt.Errorf("a233: %s %s signals needs that day's fills written just before", m, day)
 	}
+	// 규칙 판 줄(D10 111 (ㄹ)) — Run 이 단계에 싣는 값과 같은 자리(stageRulesStamp)에서 만들고, 첫 단계를 쓴 뒤 그 단계 줄 앞에 한 번만 냄
+	// (쓰지 못한 실행에는 내지 않음 — 버린 단계의 줄과 같은 관례). 순수 로컬 계산이라 클라이언트를 열기 전에 만듦(실패해도 HTTP 0).
+	stamp, err := stageRulesStamp()
+	if err != nil {
+		return err
+	}
 	var ds *discSession
 	if krFills {
 		// 캐시 전용 세션(키를 읽지 않음 · 요청 0 — 지난 신호 단계 메우기용). 캐시 인자가 없으면 아무 원문도 읽지 않아 가격 통과 후보 전원 결측.
@@ -210,9 +216,12 @@ func runCommand(vals map[string]string, state string, stdout io.Writer) error {
 		ds.future = sup.futureDays // US 실적 구간의 미래 거래일(공식 달력 다음 영업일 사슬)
 	}
 	// 체결 · 신호 단계의 시각 하한은 공급자(supply)가 D 단계 입력을 줄 때 봄 — 명령 경로(KR 두 회차 · US 한 회차 · 이어 쓰기 · 메우기)와 무관한 한 자리.
-	for _, st := range stages {
+	for i, st := range stages {
 		if err := Run(state, m, day, st, sup.days, sup.supply); err != nil {
 			return failed(err)
+		}
+		if i == 0 {
+			fmt.Fprintf(stdout, "run: 규칙 판 %s\n", stamp.label())
 		}
 		fmt.Fprintf(stdout, "run: %s %s %s 씀\n", m, day, st)
 	}

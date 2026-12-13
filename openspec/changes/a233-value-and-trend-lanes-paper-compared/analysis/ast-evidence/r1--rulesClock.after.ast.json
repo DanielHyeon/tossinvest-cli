@@ -1,0 +1,54 @@
+{
+  "file": "tools/a233-lane-paper-compare/rules_dump.go",
+  "source_sha256": "c7563ab7d007468d1b9136dbe40eac2d9d80231797037bafc873ef928c0c52ae",
+  "package": "main",
+  "function": "rulesClock",
+  "signature": "rulesClock(params=1, results=1)",
+  "start": {
+    "line": 86,
+    "column": 1
+  },
+  "end": {
+    "line": 88,
+    "column": 2
+  },
+  "branches": null,
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 87,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 87,
+        "column": 9
+      },
+      "text": "Format"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 87,
+        "column": 9
+      },
+      "text": "Add"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 87,
+        "column": 25
+      },
+      "text": "time.Duration"
+    }
+  ],
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}

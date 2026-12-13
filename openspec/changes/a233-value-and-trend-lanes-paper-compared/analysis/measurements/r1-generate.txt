@@ -1,0 +1,11 @@
+# a233 R1 거울 파일 생성(사람 결정 D10 110 — 손으로 고치지 않음, 명령 출력을 그대로 리다이렉트). 저장소 루트에서 실행.
+# 기준 32444b498 + R1 작업 트리 · 2026-12-13T09:40Z · go version go1.26.5 linux/amd64
+systemd-run --user --scope --quiet -p MemoryMax=6G -p MemorySwapMax=0 -p OOMPolicy=continue go run ./tools/a233-lane-paper-compare rules-dump > tools/a233-lane-paper-compare/rules/rules-2026-12-13.json
+sha256 2423bce448200499604bf345edd3a7c169e7c170f78e5b7b8ee36ff67710911b  tools/a233-lane-paper-compare/rules/rules-2026-12-13.json
+줄 284 · 바이트 10056
+
+# 2차 생성 — 외부 리뷰 1회 처분 뒤(지적 1 · 5: 덤프 글자 속 ATR14 · 20 · 200 을 atrWindow · ma20Days · ma200Days 로 조립, 머리 「12-09」 열의 수 셋을
+# 사본의 JSON 형 그대로 수로). 표류 시험이 먼저 어긋남 셋(12-09 사본과 다른 곳[2] · [4] · [6] 의 12-09: 파일 "0.7" · 코드 0.7 …)을 찍고 실패함을 본 뒤 다시 뽑음.
+# 도구 폴더에서: systemd-run … go run . rules-dump > <스크래치>/rules-new.json → 옛 파일과 diff(바뀐 줄 34 · 48 · 65 셋뿐, 글자 속 숫자 조립은 같은 바이트) → 복사
+sha256 391b1e9ac53721ac238d28da26523d0a220a91a146b721558f81dcb430ef2d1e  tools/a233-lane-paper-compare/rules/rules-2026-12-13.json
+줄 284 · 바이트 10050

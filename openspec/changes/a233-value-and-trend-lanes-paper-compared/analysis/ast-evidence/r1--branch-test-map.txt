@@ -1,0 +1,49 @@
+# a233 R1 Branch Test Map — rules 파일 거울(rules-dump) + 표류 시험, 리터럴 → 이름 있는 선언 치환 [a233 3.27, D10 110]
+# 분기 목록은 같은 폴더 r1--<함수>.before/after.ast.json(go run ./tools/logic-map, 메모리 상한 6G)에서 옮김 — 분기를 손으로 읽어 근거로 쓰지 않음.
+# before = base 32444b498 워킹트리(편집 전에 만듦), after = R1 작업 트리(외부 리뷰 처분 뒤 · 커밋 직전).
+# before sha256(앞 16자): cli.go bfa3d27137f187dc · account_day.go 99e570676a62d3f3 · account.go 8dbdb7889a23489f · valuation.go 253eb7eab8ed4d43
+# after  sha256(앞 16자): cli.go fd98585bd2b25fe3 · account_day.go 474a2a25583ddc33 · account.go da998836cf7a28de · valuation.go 14c786522301b48b ·
+#   rules_dump.go c7563ab7d007468d(새 파일 — after 만)
+# lanea.go · logicstop.go 는 주석만 바뀜(함수 본문 0) — AST 대상 아님.
+# tools/a233-lane-paper-compare 는 change base 에 없는 새 도구 디렉터리라 gate ⑤ 대상은 아님(V4 · V5 · V4b 처분과 같음).
+# CodeGraph: not-applicable — 이 워크트리에 .codegraph/ 색인 없음 · codegraph init 은 브리프 금지. 호출 자리는 rg 와 AST calls 로 셈.
+# 「변이」 는 analysis/mutation/r1-mutations.txt 의 번호(잡은 시험 이름은 그 파일 전문).
+
+## 고친 기존 함수 — before → after (분기 종류 · 순서 · 반환 수 대조, 바뀐 것은 calls 뿐 = 리터럴 → 식별자)
+- entryWithGap(account_day.go): 분기 11 → 11(종류 · 순서 같음) · 반환 7 → 7 · 대입 8 → 8 · calls 16 → 13(ratio 셋이 빠짐 —
+  ratio("-0.04") · ratio("-0.03") · ratio("-0.02") → indexGapBlockAt · indexGapHalveAt · stockGapHalveAt). half := ratio("0.5") 는 그대로(대응 키 없음).
+  분기를 잡는 시험: TestEntryGapRules · TestRunUSLaneAReachesGapRule · TestExtendedHoursBarsDoNotChangePrices(값 변이 V10 · V11 · V12 가 이들로 잡힘 — 선언이 판정에 닿음).
+- checkBuyFields(account.go): 분기 5 → 5 · 반환 5 → 5 · calls 4 → 4 — 조건 안 리터럴 3 → maxLegs(같은 값 var, laneb.go:19). AST 는 조건 글자를 안 싣으므로
+  구조 같음만 증명 — 값 같음은 maxLegs = 3 선언과 TestRulesFileMatchesCode(laneB.tranches 3)로.
+  B1(범위 밖) 참 갈래를 직접 넣는 시험은 이 로트 전부터 없음(leg 4 매수를 만드는 시험 0 — rg 'out of range' _test.go 0). 변이 V23 은 laneb.go 판정(레그 수)
+  쪽 행동 시험으로 잡힘. 참조 되돌림 R10(`leg > maxLegs` → `leg > 3`)은 SURVIVED — 동등(값 3 · 편집 전 바이트와 같음), 고정 길 제안은 r1-mutations.txt. 「leg > maxLegs+1」 같은 경계 변이는 돌리지 않음(이 로트가 만든 공백이 아니고 기존 공백 — 보고).
+- halfQty(account.go): 분기 2 → 2 · 반환 2 → 2 · calls 6 → 5(ratio("2") → halfQtyDivisor). TestV3HalfQty · 목표 1/2 익절 시험(V15).
+- Account.takeProfitAt(account.go): 분기 16 → 16 · 반환 8 → 8 · 대입 30 → 30 · calls 40 → 41 — **유일한 식 구조 변화**: level 닫힘이
+  mul(atr, k) → mul(mul(atr, ladderStepATRMult), k)(× 1, 정확한 유리수라 결과 같음 — 외부 리뷰도 확인). 사다리 시험(TestV3LadderAccumulates ·
+  TestV5LegFillAddsToLadderBase 등)이 값 변이 V28 을 잡음.
+- ValFairValue(valuation.go): 분기 4 → 4 · 반환 2 → 2 · calls 23 → 19(big.NewRat 넷 → valCoefEPS · valCoefBPS · valCoefDPS · valCoefScale). 간이식 갈래는 그대로.
+  TestValFairValueGoldenAndFloor(V17~V20).
+- cli(cli.go): 분기 20 → 23 · 반환 12 → 14 · 대입 15 → 17 · calls + rulesMirror · stdout.Write · fmt.Fprintln ×2(사용법 한 줄 · 오류 한 줄).
+  difflib 정렬(종류 · 줄): before B1~B7 = after B1~B7(줄 +1 — 사용법 한 줄), **새 B8@59 if args[0] == "rules-dump" · B9@61 if err == nil · B10@64 if err != nil**,
+  before B8~B20 = after B11~B23(종류 · 순서 같음, 줄 +14).
+  B8 참: TestRulesFileMatchesCode(stdout = 파일 바이트 · rc 0) | G06
+  B8 거짓: 기존 cli 시험 전부(verify · report · run 경로 — 기대값 변경 0)
+  B9 참 · B10 거짓: TestRulesFileMatchesCode 정상 경로
+  B9 거짓(rulesMirror 오류): 시험으로 못 만듦 — 오류는 유한 소수 아닌 값뿐이고 지금 선언은 전부 유한(아래 rulesDec B1 · TestRulesNumRefusesInexact 가 오류 생성 자체를 고정)
+  B10 참(쓰기 실패): TestRulesFileMatchesCode 의 rulesFailWriter — rc 1 · 오류 문구 | G07
+  인자를 더 준 rules-dump(--state DIR · x)는 B8 에 닿기 전 인자 검사에서 rc 2(허용 목록 없음) — 같은 시험이 rc 2 · 출력 0 을 단언.
+
+## 새 함수(rules_dump.go — after 만)
+- rulesObj.MarshalJSON: B1 range(모든 표류 시험) · B2 키 인코딩 오류(글자 키라 못 생김 — 시험 없음) · B3 값 인코딩 오류 → 키 이름을 붙여 돌려줌: TestRulesNumRefusesInexact(「셋째」)
+- rulesJSON: B1 Encode 오류: TestRulesNumRefusesInexact(MarshalJSON 을 거쳐)
+- rulesNum: 분기 0(rulesDec 에 맡김)
+- rulesDec: B1 유한 소수 아님 → 분수 표기(인코딩이 거절): TestRulesNumRefusesInexact(1/3) | G08 · 거짓: 3 · -0.04 · 0.0266667 같은 시험 + 표류 시험
+- rulesClock: 분기 0 — entry_time_local 값을 표류 시험이 대조(V07 · V08)
+- rulesJSONTag: B1 없는 필드 → panic(외부 리뷰 지적 11): 시험으로 직접 넣지 않음(필드 이름이 상수라 입력으로 못 생김) | G15 · 거짓: store_field 를 표류 시험이 대조(V34)
+- rulesMirror: B1 rulesJSON 오류(위 B9 거짓과 같은 이유로 시험 없음) · B2 Indent 오류(인코더가 만든 JSON 이라 못 생김 — 시험 없음)
+- rulesCurrent · rulesDiffs · rulesTree: 분기 0 — 값은 표류 시험 · 키는 TestRulesFileKeysMatch1209 · 가드는 TestRulesDumpHasNoRuleLiterals · TestRulesDumpNamesReachCode
+
+## 호출 자리(rg · AST calls, 생산 코드)
+- rulesMirror: cli 한 곳(TestRulesFileReadByTestsOnly 가 「cli.go 의 rulesMirror 하나」 를 고정). rules_dump.go 의 다른 이름은 rules_dump.go 밖 비시험 코드 0.
+- 뽑은 선언의 참조: indexGapBlockAt · indexGapHalveAt · stockGapHalveAt → entryWithGap 한 곳씩 · halfQtyDivisor → halfQty · ladderStepATRMult → takeProfitAt ·
+  valCoef* → ValFairValue · maxLegs → laneb.go(판정) + checkBuyFields(검증). 모두 덤프에서도 참조(TestRulesDumpNamesReachCode 가 「덤프 밖에서도 쓰임」 을 고정).

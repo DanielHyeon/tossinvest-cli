@@ -28,12 +28,13 @@ func Verify(root string) (int, error) {
 				return n, fmt.Errorf("verify: %s: %w", where, err)
 			}
 			got, next, err := computeStage(prev, m, ref.day, ref.stage, stored[0])
+			// 갈렸을 때만 그 단계에 찍힌 규칙 판을 덧붙임(D10 111 「정정」 — 지금 코드의 판은 만들지 않음) — 판이 달라도 바이트가 같으면 통과.
 			if err != nil {
-				return n, fmt.Errorf("verify: %s %s: 다시 계산 실패: %w", where, ref.stage, err)
+				return n, fmt.Errorf("verify: %s %s: 다시 계산 실패: %w%s", where, ref.stage, err, rulesStampNote(stored[0]))
 			}
 			for i := 1; i < len(stateFiles); i++ {
 				if !bytes.Equal(got[i], stored[i]) {
-					return n, fmt.Errorf("verify: %s %s/%s 이 다시 계산한 값과 다름 — 처음 갈린 곳: %s", where, ref.stage, stateFiles[i], firstDiff(i, got[i], stored[i]))
+					return n, fmt.Errorf("verify: %s %s/%s 이 다시 계산한 값과 다름 — 처음 갈린 곳: %s%s", where, ref.stage, stateFiles[i], firstDiff(i, got[i], stored[i]), rulesStampNote(stored[0]))
 				}
 			}
 			prev = next

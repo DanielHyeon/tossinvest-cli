@@ -1,0 +1,23 @@
+# a233 R1 2부 자기 리뷰 1회 — 적대 리뷰(code-reviewer 하위 에이전트, 읽기 전용 · go test 0회), 대상: 58d0291f7 대비 작업 트리(정정 반영 뒤, 처분 전)
+# 판정: 수정 요청(major 2 · minor 3 · nit 2). 처분 뒤 전건 692/0 · vet rc 0 · gofmt 빈 출력 · 도달 가드 diff 0.
+#
+# 번호 | 등급 | 지적 | 처분
+# 1 | major | Report 는 inputs.json 을 Unmarshal 만 하고 판 모양을 안 봄 — 판 글자에 줄바꿈 · 가짜 제목을 넣으면 리포트 둘째 줄에 끼어듦
+#   |       | (state.go 주석 「리포트 · verify 문장에 그대로 찍히지 않게」 가 거짓) | 고침: Report 가 단계마다 checkRulesStamp — 틀리면 리포트 전체 오류.
+#   |       |  | 시험 TestRulesStampInjectionRefused · 변이 R01.
+# 2 | major | verify 덧붙임(rulesStampNote)이 checkStageInput 이 거절한 판 글자를 오류 문장에 다시 찍음(위조 성공 줄) | 고침: 모양이 틀리면 덧붙이지
+#   |       |  | 않음(사유는 다시 계산 실패 문장에 이미 있음). 시험 TestRulesStampInjectionRefused · 변이 R02.
+# 3 | minor | 1 · 2 의 주입 경로를 재는 시험 없음 | 고침: TestRulesStampInjectionRefused(줄바꿈 판 글자 → verify 오류에 그 글자 없음 · 리포트 실패).
+# 4 | minor | 판을 만드는 자리(stageRulesStamp · rulesStamp)를 묶는 시험 없음 — Report · Verify 쪽 보호는 거울이 네트워크 파일 선언에 닿는다는
+#   |       | 우연에 기댐 | 고침: TestRulesStampMadeOnlyByRunAndRunCommand(비시험 소스 자리를 파일별로 셈). 변이 R03.
+# 5 | minor | runCommand 의 판 계산이 공급자(지수 일봉 · 달력 HTTP) 뒤 — 로컬 실패에도 호출을 씀 | 고침: 클라이언트를 열기 전으로 옮김(run_cmd.go 178).
+#   |       |  | 그 갈래를 넣는 시험은 없음 — 변이 S08 결과로 보고.
+# 6 | nit | rules_stamp.go 주석 「판을 만드는 곳 … rules-dump」 — rules-dump 는 판을 만들지 않음 | 고침: 「Run · runCommand 뿐 — rules-dump 는 거울 바이트만」.
+# 7 | nit | rules_dump.go 주석 「리포트 · verify 가 이 값과 … 판으로 찍음」 — 정정과 어긋남 | 고침: 「Run · run 출력이 만들어 찍고, 리포트 · verify 는 옮겨 적기만」.
+#
+# 리뷰가 확인했고 문제 없다고 본 것: 리포트 판 줄 결정성 · 판이 빠지거나 낡는 단계 없음(writeStage 호출은 Run 하나) · omitempty 로 옛 바이트 불변 ·
+# rulesStampNote 와 computeStage 의 JSON 해석 일치 · 새 시험이 빈 통과가 아님 · seam 경합(t.Parallel 0).
+# 남은 위험(리뷰 원문): 리포트는 이 change 전부터 inputs.json 의 다른 필드도 검증 없이 읽음 — 판 밖은 이 로트 범위 밖이라 손대지 않음.
+
+## 변이 결과(리뷰 처분 뒤 최종 코드)
+- 36 중 CAUGHT 35 · SURVIVED 1(S08, 동등 판단 — analysis/mutation/r1p2-mutations.txt). 시험은 더하지 않음.

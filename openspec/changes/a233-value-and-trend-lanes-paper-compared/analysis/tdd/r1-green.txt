@@ -1,0 +1,40 @@
+# a233 R1 GREEN — 거울 파일 생성 뒤 같은 R1 시험. 파일 sha256 2423bce448200499604bf345edd3a7c169e7c170f78e5b7b8ee36ff67710911b
+# 명령: systemd-run --user --scope --quiet -p MemoryMax=6G -p MemorySwapMax=0 -p OOMPolicy=continue rtk proxy go test -count=1 -run 'TestRules' -v .
+=== RUN   TestRulesFileMatchesCode
+--- PASS: TestRulesFileMatchesCode (0.00s)
+=== RUN   TestRulesDumpHasNoRuleLiterals
+--- PASS: TestRulesDumpHasNoRuleLiterals (0.00s)
+=== RUN   TestRulesFileKeysMatch1209
+--- PASS: TestRulesFileKeysMatch1209 (0.00s)
+=== RUN   TestRulesSplitKeysShareOneConstant
+--- PASS: TestRulesSplitKeysShareOneConstant (0.00s)
+=== RUN   TestRulesFileReadByTestsOnly
+--- PASS: TestRulesFileReadByTestsOnly (0.03s)
+=== RUN   TestRulesReportTextMatchesConstants
+--- PASS: TestRulesReportTextMatchesConstants (0.01s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.051s
+# rc 0
+
+# 2차 GREEN — 외부 리뷰 처분 뒤(시험 8: TestRulesNumRefusesInexact · TestRulesDumpNamesReachCode 추가, 가드 강화) · 파일 sha256 391b1e9ac53721ac238d28da26523d0a220a91a146b721558f81dcb430ef2d1e
+# 명령 같음
+=== RUN   TestRulesFileMatchesCode
+--- PASS: TestRulesFileMatchesCode (0.00s)
+=== RUN   TestRulesDumpHasNoRuleLiterals
+--- PASS: TestRulesDumpHasNoRuleLiterals (0.00s)
+=== RUN   TestRulesFileKeysMatch1209
+--- PASS: TestRulesFileKeysMatch1209 (0.00s)
+=== RUN   TestRulesSplitKeysShareOneConstant
+--- PASS: TestRulesSplitKeysShareOneConstant (0.00s)
+=== RUN   TestRulesFileReadByTestsOnly
+--- PASS: TestRulesFileReadByTestsOnly (0.02s)
+=== RUN   TestRulesReportTextMatchesConstants
+--- PASS: TestRulesReportTextMatchesConstants (0.01s)
+=== RUN   TestRulesNumRefusesInexact
+--- PASS: TestRulesNumRefusesInexact (0.00s)
+=== RUN   TestRulesDumpNamesReachCode
+--- PASS: TestRulesDumpNamesReachCode (0.03s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.069s
+# rc 0
+# 전건(같은 작업 트리, -json): pass 682 · fail 0 · rc 0 (기준 674 + 새 시험 8) · go vet rc 0 · gofmt -l 빈 출력

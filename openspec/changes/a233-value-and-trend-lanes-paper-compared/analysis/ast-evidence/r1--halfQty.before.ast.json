@@ -1,0 +1,124 @@
+{
+  "file": "tools/a233-lane-paper-compare/account.go",
+  "source_sha256": "8dbdb7889a23489f3357cfebd20738d68cc58ffd9c2da696896a11758de37e99",
+  "package": "main",
+  "function": "halfQty",
+  "signature": "halfQty(params=1, results=2)",
+  "start": {
+    "line": 898,
+    "column": 1
+  },
+  "end": {
+    "line": 907,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 900,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 903,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 904,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 906,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 900,
+        "column": 5
+      },
+      "text": "qty.IsInt"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 901,
+        "column": 10
+      },
+      "text": "ratio"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 903,
+        "column": 10
+      },
+      "text": "floorTo"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 903,
+        "column": 18
+      },
+      "text": "quo"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 903,
+        "column": 27
+      },
+      "text": "ratio"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 903,
+        "column": 47
+      },
+      "text": "h.Sign"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 899,
+        "column": 2
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 901,
+        "column": 3
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 903,
+        "column": 5
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

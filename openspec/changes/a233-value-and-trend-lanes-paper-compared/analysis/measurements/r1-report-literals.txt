@@ -1,0 +1,51 @@
+# r1-report-literals — 리포트 · 사유 문구 속 숫자와 상수의 대조표 (R1 브리프 §3 · D10 110 「문구 속 숫자는 시험」)
+#
+# 시험: tools/a233-lane-paper-compare/rules_dump_test.go TestRulesReportTextMatchesConstants (rulesTextCases 18 행)
+#   - 대상 파일을 go/parser 로 읽어 **글자 리터럴만**(주석 제외) 모음 → 행마다 정규식이 정확히 1 개 리터럴에 맞아야 함(0 · 2 이상이면 실패)
+#   - 잡은 수를 big.Rat 로 읽어 상수(또는 상수에서 유도한 값)와 Cmp — 문구만 바꾸거나 상수만 바꾸면 실패
+#   - 모집단: 아래 18 행. 문구 후보는 r1-unmirrored-numbers.txt 의 세 파일 열거(D · D/T 71 행) + regime.go · report_v4.go · account_day.go 의 사유 문구
+#
+# 표 1 — 시험이 고정하는 18 행
+#   파일:줄              | 문구(정규식이 잡는 부분)                                   | 수          | 상수(유도)
+#   regime.go:40         | 「20일선 아래·200일선 위 — 중립 70%」                       | 20·200·70   | ma20Days · ma200Days · regimeCaps[RegimeNeutral] × 100
+#   report.go:25         | 「…근사(시총 상위 500)」                                    | 500         | universeTop[MarketUS]
+#   report.go:36         | 「52주 고가가 진입가 아래 — 2 ATR 기준 적용」               | 2           | targetATRMult
+#   report.go:42         | 「…배당 증거 개념 9 개 목록…」                              | 9           | len(edgarDividendEvidence)
+#   report.go:149        | 「관측 4주 이상 8주 미만」                                  | 4·8         | prelimWeeks · judgeWeeks[0]
+#   report.go:233        | 「…) — 2주 연장」                                           | 2           | judgeWeeks[1] − judgeWeeks[0]
+#   report.go:665        | 「지수 일봉 시작일 · 200일선 첫 계산일: %s」                | 200         | ma200Days
+#   report.go:689        | 「아직 없음(200봉 미만)」                                   | 200         | ma200Days
+#   report.go:1049       | 「발행액 ÷ 자기자본 ≥ 30%%」                                | 30          | logicStopCBRatioMin × 100
+#   report.go:1210       | 「## 레인 A 익절(목표가 1/2)」                              | 2           | halfQtyDivisor
+#   report.go:1284       | 「진입가 + 2 × 진입 ATR — 52주 고가가 멀어 min 의 2 ATR 쪽」 | 2·2         | targetATRMult ×2
+#   report.go:1623       | 「3 × ATR_eff 가 D 종가의 25%% 초과」                       | 3·25        | stopATRMult · maxStopPctOfPrice × 100
+#   report.go:1654       | 「사다리 소진(7단계 종료)(레인 B — 8단계 이상 가격」        | 7·8         | laneBSteps · laneBSteps + 1
+#   report.go:1682       | 「3차 소진(averaging_exhausted)」                           | 3           | maxAveraging
+#   report.go:1732       | 「3 ATR 손절 — 」                                           | 3           | stopATRMult
+#   report.go:1742       | 「목표가 1/2 익절 — 」                                      | 2           | halfQtyDivisor
+#   report_v4.go:97      | 「국면 상한 + 10%%p 초과」                                  | 10          | capExcessAlert × 100
+#   account_day.go:654   | 「gap_index_down_4pct」(사유 코드)                          | 4           | −indexGapBlockAt × 100
+#   (report.go:25 · 42 · 665 · 689 네 행은 R1 1차 GREEN 뒤 세 파일 열거에서 찾아 더함 — 행 추가라 시험 함수 수는 늘지 않음)
+#   덧붙임(외부 리뷰 지적 10): 「2주 연장」 은 첫 간격만 대조하므로 judgeWeeks 의 간격이 모두 같아야 함을 같은 시험이 따로 단언.
+#
+# 표 2 — 숫자가 든 문구인데 시험하지 않은 행과 이유(세 파일 열거의 D 56 행 중 문구 27 행 전부 + 표 1 행의 시험 안 한 앞부분 1)
+#   ① 대조할 상수가 없음 — 수가 식 안 리터럴(상수로 꺼내면 생산 편집이 늘어 R1 범위 밖, 사람 판단: r1-unmirrored-numbers 표 1 · 경계 행)
+#   report.go:1146   「신호 단위 4·8주 수익 … 달력 28·56일」   | 4·8·28·56 | report.go:1156 []int{4, 8} · 7*w(식 안 리터럴)
+#   report.go:1284   「52주 고가 대비 -40%% 이하」(같은 문구의 앞부분 — 뒤의 2 · 2 는 표 1 이 고정) | 40 | report.go:1259 ratio("0.6")(식 안 리터럴)
+#   report.go:1543   「… 3년 무배당 %d」                        | 3         | edgar.go:663 a.fy-3(식 안 리터럴) · KR 은 OpenDART 서식 칸 셋
+#   report.go:1641   「60일선 이탈 절반 축소 …」                | 60        | lanea.go:290 cross(s, 60, false)(식 안 리터럴)
+#   report.go:1646   「ma60_break_volume:」(사유 코드)         | 60        | lanea.go 사유 코드 「ma60_break_volume」 과 같은 글자 — 수가 아니라 코드 이름
+#   report.go:1746   「… 1주 포지션, 절반 불가로 전량 익절」    | 1         | report.go:1744 big.NewRat(1, 1) — 사람 D10 83 2 원문 문구(1주 = 수량 1 일 때만 고름)
+#   ② 수가 규칙 값이 아님 — 이름 · 참조 · 표시
+#   report.go:22  「v4 수동 계좌…」 v4 = 판 이름          | report.go:26 「항목 6」 = 레인 A 항목 번호
+#   report.go:27  「52주 고가」 = 개념 이름(봉 수는 bars52Weeks 250 — 거울 밖, unmirrored (나) 19)
+#   report.go:31  「D10-7」 = 결정 참조                    | report.go:154 「D9」 = 설계 참조
+#   report.go:33 · 1330 · 1349 「Form 4」 = 서식 이름      | report.go:147 「a233」 = change 이름
+#   report.go:530 「1분봉」 = 자료 단위(분봉 조회)          | report.go:1259 「high52」 = 필드 이름
+#   ③ 0 = 사실 · 빈 값 표시(문턱 아님)
+#   report.go:342 · 1616 「 0」 · 620 「신규 매수 0」 · 656 「0 으로 계산하지 않음」 · 850 「(0 종목)」 · 969 「상승여력 0 이하」
+#   report.go:1001 「0 이하인지 모름」 · 1201 「진입가 0」 · 1355 「플래그 0건」 · 1565 「0건」 · 1749 「절반 내림 0」
+#   (「상승여력 0 이하」 의 0 은 부호 경계 — 상수 없이 Sign() 으로 판정, 규칙 값이 아님)
+#
+# 셈: 세 파일 열거의 D/T 15 + D 문구 27(① 5 · ② 11 · ③ 11 — report.go:1284 앞부분은 D/T 행이라 27 에 안 듦)
+#     나머지 D 29 행(num-lit 23 · conv-call 6)은 수 리터럴 · 변환 호출(백분율 × 100 · 자릿수 · 천 단위 묶음 · 중앙값 · 4·8 · 0.6 · 1주 판정) — 문구가 아님

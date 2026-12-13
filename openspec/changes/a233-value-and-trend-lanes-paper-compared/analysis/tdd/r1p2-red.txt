@@ -1,0 +1,54 @@
+# a233 R1 2부 RED (2026-12-13) — 기준 1부 커밋 58d0291f7. 메모리 상한 6G, 패키지 폴더에서:
+#   systemd-run --user --scope --quiet -p MemoryMax=6G -p MemorySwapMax=0 -p OOMPolicy=continue rtk proxy go test -count=1 -v -run '^TestRulesStamp' .
+# 상태: 타입(RulesStamp · StageInput.Rules)과 rules_stamp.go 의 함수만 있고 Run · checkStageInput · Verify · Report · runCommand 에는 아직 안 이음.
+# 1차(타입 전) 실행은 빌드 실패(undefined: RulesStamp …) — 행동 RED 를 보려고 타입만 먼저 넣음.
+# 이 상태에서 통과한 둘(TestRulesStampMatchesMirrorFile · TestRulesStampOmittedWhenAbsent)은 타입 · rulesStamp 자체의 약속이라 배선 전에도 참임.
+# rc=1
+    rules_stamp_test.go:118: 2025-10-08 fills inputs.json rules = &{Edition:bogus SHA256:0000000000000000000000000000000000000000000000000000000000000000}, want {Edition:2026-12-13 SHA256:391b1e9ac53721ac238d28da26523d0a220a91a146b721558f81dcb430ef2d1e}
+    rules_stamp_test.go:118: 2025-10-08 signals inputs.json rules = &{Edition:bogus SHA256:0000000000000000000000000000000000000000000000000000000000000000}, want {Edition:2026-12-13 SHA256:391b1e9ac53721ac238d28da26523d0a220a91a146b721558f81dcb430ef2d1e}
+    rules_stamp_test.go:118: 2025-10-09 fills inputs.json rules = &{Edition:bogus SHA256:0000000000000000000000000000000000000000000000000000000000000000}, want {Edition:2026-12-13 SHA256:391b1e9ac53721ac238d28da26523d0a220a91a146b721558f81dcb430ef2d1e}
+    rules_stamp_test.go:118: 2025-10-09 signals inputs.json rules = &{Edition:bogus SHA256:0000000000000000000000000000000000000000000000000000000000000000}, want {Edition:2026-12-13 SHA256:391b1e9ac53721ac238d28da26523d0a220a91a146b721558f81dcb430ef2d1e}
+    rules_stamp_test.go:118: 2025-10-10 fills inputs.json rules = &{Edition:bogus SHA256:0000000000000000000000000000000000000000000000000000000000000000}, want {Edition:2026-12-13 SHA256:391b1e9ac53721ac238d28da26523d0a220a91a146b721558f81dcb430ef2d1e}
+    rules_stamp_test.go:118: 2025-10-10 signals inputs.json rules = &{Edition:bogus SHA256:0000000000000000000000000000000000000000000000000000000000000000}, want {Edition:2026-12-13 SHA256:391b1e9ac53721ac238d28da26523d0a220a91a146b721558f81dcb430ef2d1e}
+    rules_stamp_test.go:118: 2025-10-13 fills inputs.json rules = &{Edition:bogus SHA256:0000000000000000000000000000000000000000000000000000000000000000}, want {Edition:2026-12-13 SHA256:391b1e9ac53721ac238d28da26523d0a220a91a146b721558f81dcb430ef2d1e}
+    rules_stamp_test.go:118: 2025-10-13 signals inputs.json rules = &{Edition:bogus SHA256:0000000000000000000000000000000000000000000000000000000000000000}, want {Edition:2026-12-13 SHA256:391b1e9ac53721ac238d28da26523d0a220a91a146b721558f81dcb430ef2d1e}
+--- FAIL: TestRulesStampWrittenByRun (0.16s)
+--- PASS: TestRulesStampMatchesMirrorFile (0.00s)
+--- PASS: TestRulesStampOmittedWhenAbsent (0.00s)
+    rules_stamp_test.go:206: report head "# a233 레인 A · B · B-noavg 종이 계좌 비교 — 기준일 2025-10-10 (관측 시작 2025-10-08, 마지막 상태 2025-10-10 — 두 시장 중 이른 쪽, 0주)\n", want title · rules line · blank
+    rules_stamp_test.go:206: report head "# a233 레인 A · B · B-noavg 종이 계좌 비교 — 기준일 2025-10-10 (관측 시작 2025-10-08, 마지막 상태 2025-10-10 — 두 시장 중 이른 쪽, 0주)\n", want title · rules line · blank
+    rules_stamp_test.go:206: report head "# a233 레인 A · B · B-noavg 종이 계좌 비교 — 기준일 2025-10-10 (관측 시작 2025-10-08, 마지막 상태 2025-10-10 — 두 시장 중 이른 쪽, 0주)\n", want title · rules line · blank
+    rules_stamp_test.go:206: report head "# a233 레인 A · B · B-noavg 종이 계좌 비교 — 기준일 2025-10-10 (관측 시작 2025-10-08, 마지막 상태 2025-10-10 — 두 시장 중 이른 쪽, 0주)\n", want title · rules line · blank
+    rules_stamp_test.go:206: report head "# a233 레인 A · B · B-noavg 종이 계좌 비교 — 기준일 2025-10-10 (관측 시작 2025-10-08, 마지막 상태 2025-10-10 — 두 시장 중 이른 쪽, 0주)\n", want title · rules line · blank
+--- FAIL: TestRulesStampReportLine (0.46s)
+    --- FAIL: TestRulesStampReportLine/all_current (0.09s)
+    --- FAIL: TestRulesStampReportLine/no_stamp (0.09s)
+    --- FAIL: TestRulesStampReportLine/one_old_stamp (0.10s)
+    --- FAIL: TestRulesStampReportLine/mixed (0.08s)
+    --- FAIL: TestRulesStampReportLine/two_stamps_both_current_edition (0.10s)
+    rules_stamp_test.go:236: empty edition: err <nil>, want "rules edition is empty"
+    rules_stamp_test.go:236: 63 chars: err <nil>, want "rules sha256 has 63 chars, want 64"
+    rules_stamp_test.go:236: 65 chars: err <nil>, want "rules sha256 has 65 chars, want 64"
+    rules_stamp_test.go:236: upper case: err <nil>, want "rules sha256 must be lowercase hex"
+    rules_stamp_test.go:236: not hex: err <nil>, want "rules sha256 must be lowercase hex"
+--- FAIL: TestRulesStampShapeRefused (0.00s)
+    rules_stamp_test.go:268: note present false, want true: verify: KR 2025-10-09 signals/accounts.json 이 다시 계산한 값과 다름 — 처음 갈린 곳: 직렬화 바이트
+    rules_stamp_test.go:271: Verify err verify: KR 2025-10-09 signals/accounts.json 이 다시 계산한 값과 다름 — 처음 갈린 곳: 직렬화 바이트, want suffix " — 이 단계는 규칙 판 2026-01-01 (sha256 bbbbbbbbbbbb) 로 쓰였고 지금 코드는 2026-12-13 (sha256 391b1e9ac537)"
+    rules_stamp_test.go:268: note present false, want true: verify: KR 2025-10-09 signals: 다시 계산 실패: a233: stage input is KR 2025-10-09 fills, want KR 2025-10-09 signals
+    rules_stamp_test.go:271: Verify err verify: KR 2025-10-09 signals: 다시 계산 실패: a233: stage input is KR 2025-10-09 fills, want KR 2025-10-09 signals, want suffix " — 이 단계는 규칙 판 2026-01-01 (sha256 bbbbbbbbbbbb) 로 쓰였고 지금 코드는 2026-12-13 (sha256 391b1e9ac537)"
+--- FAIL: TestRulesStampVerifyNote (0.56s)
+    --- FAIL: TestRulesStampVerifyNote/bytes_differ_·_old_stamp (0.08s)
+    --- PASS: TestRulesStampVerifyNote/bytes_differ_·_current_stamp (0.10s)
+    --- PASS: TestRulesStampVerifyNote/bytes_differ_·_no_stamp (0.13s)
+    --- FAIL: TestRulesStampVerifyNote/recompute_fails_·_old_stamp (0.12s)
+    --- PASS: TestRulesStampVerifyNote/recompute_fails_·_no_stamp (0.12s)
+    rules_stamp_test.go:321: Run err <nil>, want the stamp error
+--- FAIL: TestRulesStampErrorWritesNothing (0.11s)
+    rules_stamp_test.go:355: stdout "run: KR 2025-10-27 fills 씀\nrun: HTTP 시도 5 / 상한 5000\n", want "run: 규칙 판 2026-12-13 (sha256 391b1e9ac537)\n" once right before "run: KR 2025-10-27 fills 씀\n"
+    rules_stamp_test.go:355: stdout "run: US 2025-10-27 fills 씀\nrun: US 2025-10-27 signals 씀\nrun: 공시 HTTP 시도 0 / 상한 2000\nrun: HTTP 시도 13 / 상한 5000\n", want "run: 규칙 판 2026-12-13 (sha256 391b1e9ac537)\n" once right before "run: US 2025-10-27 fills 씀\n"
+--- FAIL: TestRulesStampRunStdout (0.12s)
+    --- FAIL: TestRulesStampRunStdout/KR_fills (0.04s)
+    --- FAIL: TestRulesStampRunStdout/US (0.08s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	1.403s
+FAIL

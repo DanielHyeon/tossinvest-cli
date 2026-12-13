@@ -70,7 +70,7 @@ const (
 var (
 	seedCash      = map[Market]string{MarketKR: "3000000", MarketUS: "100.00"} // 시드: 원화 3,000,000 + 달러 100, 환전 없음
 	cashMin       = ratio("0.2")                                               // 현금 20% 이상
-	stockMax      = ratio("0.4")                                               // 종목(같은 업종 묶음) 40%
+	stockMax      = ratio("0.4")                                               // 종목(같은 업종 묶음) 40% — rules 파일의 두 키 laneA.max_position_pct · laneB.averaging.position_cap_pct 를 함께 받침(원래 한 상수 — 한쪽만 바꾸려면 쪼개야 함, D10 110)
 	usBelow200Cap = ratio("0.5")                                               // US 레인 A: 나스닥(ONEQ) 200일선 아래면 총 노출 50%
 	newBuysPerDay = 2                                                          // 하루 신규 매수 2건
 )
@@ -478,7 +478,7 @@ func checkOrderShape(id string, o Order) error {
 // checkBuyFields 는 매수 하나의 leg·averaging_tranche 필드 분리를 확인함(design D6, spec 「한 매수가 두 필드를 가짐」).
 func checkBuyFields(id, symbol string, leg, tranche int) error {
 	switch {
-	case leg < 0 || leg > 3 || tranche < 0 || tranche > maxAveraging:
+	case leg < 0 || leg > maxLegs || tranche < 0 || tranche > maxAveraging:
 		return fmt.Errorf("a233: account %s buy %s: leg %d / averaging_tranche %d out of range", id, symbol, leg, tranche)
 	case id == AccountA && (leg != 0 || tranche != 0):
 		return fmt.Errorf("a233: account A buy %s carries lane B fields", symbol)
@@ -879,6 +879,7 @@ func (a *Account) sellFill(m Market, symbol string, qty *big.Rat, price, kind, r
 
 // 레인별 청산 상수(proposal 레인 A·B 규칙, 사람 결정 D10 78 · 79 — 옛 평단 −12% · −15% 손절, 목표 +20%, 단계 +3% 를 진입 ATR 로 바꿈).
 var (
+	// stopATRMult 는 rules 파일의 두 키 laneA.stop_atr_mult · laneB.stop_atr_mult 를 함께 받침(원래 한 상수 — 한쪽만 바꾸려면 쪼개야 함, D10 110).
 	stopATRMult   = ratio("3") // 손절선 = 첫 진입 체결가 − 3 × 진입 ATR(A · B 같음), 포지션을 열 때 한 번 정하고 불변
 	targetATRMult = ratio("2") // 레인 A 목표가 = min(52주 고가, 첫 매입가 + 2 × 진입 ATR)
 	laneBSteps    = 7          // 레인 B 분할 매도 단계 수: k = 1..7(상한 7) = 현재 평단 + k × 진입 ATR, 단계마다 ladder_base ÷ 7 누적(D10 82 G4 · D10 83)
@@ -886,9 +887,13 @@ var (
 	// halfFracUnit 은 소수 주 절반 매도의 내림 단위 0.01주임(v9 half_qty — 정수 주는 1주 단위). a233 US 수량 단위 qtyUnit(0.0001)과
 	// 다름: 절반 매도만 사람 규칙대로 0.01주로 내리고, 그 밖의 수량(분할 매도 · 진입)은 0.0001주 그대로.
 	halfFracUnit = ratio("0.01")
+	// halfQtyDivisor 는 절반 매도의 나눗수임 — rules 파일 laneA.target_partial = 1 ÷ 이 값(60일선 이탈 절반 축소도 같은 halfQty 를 씀).
+	halfQtyDivisor = ratio("2")
+	// ladderStepATRMult 는 레인 B 분할 매도 단계 간격의 진입 ATR 배수임(rules 파일 laneB.sell_ladder.step_atr_mult — k 단계 가격 = 현재 평단 + k × 이 값 × 진입 ATR).
+	ladderStepATRMult = ratio("1")
 	// ATR 하한 · 상한(사람 결정 D10 83, v9 rules.json 글자 그대로 — 본문 표의 0.0267 이 아님: 부록 C 「가격 10만 · ATR 100 → 2,666.67」 이
 	// 이 값으로만 나옴). ATR_eff = max(ATR14, 하한 × 가격) — 진입 ATR 과 물타기 발동가 양쪽. 3 × ATR_eff > 상한 × 가격이면 신규 진입 금지.
-	// 후속 로트 R1 이 rules.json 으로 옮김.
+	// R1 은 이 값을 rules 파일 거울(rules/)에 찍기만 함 — 정본은 여전히 이 선언(정본 뒤집기는 별도 로트, D10 110).
 	atrFloorRatio     = ratio("0.0266667")
 	maxStopPctOfPrice = ratio("0.25")
 )
@@ -900,7 +905,7 @@ func halfQty(qty *big.Rat) (*big.Rat, bool) {
 	if qty.IsInt() {
 		unit = ratio("1")
 	}
-	if h := floorTo(quo(qty, ratio("2")), unit); h.Sign() > 0 {
+	if h := floorTo(quo(qty, halfQtyDivisor), unit); h.Sign() > 0 {
 		return h, false
 	}
 	return qty, true
@@ -993,7 +998,9 @@ func (a *Account) takeProfitAt(m Market, symbol string, bar minuteBar, log *DayL
 	if err != nil {
 		return nil, err
 	}
-	level := func(k int) *big.Rat { return roundHalfEven(add(avg, mul(atr, big.NewRat(int64(k), 1))), priceUnit[m]) }
+	level := func(k int) *big.Rat {
+		return roundHalfEven(add(avg, mul(mul(atr, ladderStepATRMult), big.NewRat(int64(k), 1))), priceUnit[m])
+	}
 	var out []Trade
 	// 단계 번호는 7 에서 자름(D10 83 「단계 인덱스 상한 7」 — 더 가면 오를수록 파는 무한 청산). 반복은 많아야 7 번.
 	for k := p.SellSteps + 1; k <= laneBSteps; k++ {

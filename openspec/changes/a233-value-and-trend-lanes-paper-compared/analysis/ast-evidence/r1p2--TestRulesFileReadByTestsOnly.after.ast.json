@@ -1,0 +1,622 @@
+{
+  "file": "tools/a233-lane-paper-compare/rules_dump_test.go",
+  "source_sha256": "3dbfe37c7e2fc43637601dc00482c279d488bb5dcf0776a3aaef275c1b56e2d0",
+  "package": "main",
+  "function": "TestRulesFileReadByTestsOnly",
+  "signature": "TestRulesFileReadByTestsOnly(params=1, results=0)",
+  "start": {
+    "line": 521,
+    "column": 1
+  },
+  "end": {
+    "line": 600,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "range",
+      "at": {
+        "line": 526,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 527,
+        "column": 3
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "range",
+      "at": {
+        "line": 531,
+        "column": 3
+      }
+    },
+    {
+      "id": "B4",
+      "kind": "type-switch",
+      "at": {
+        "line": 532,
+        "column": 4
+      }
+    },
+    {
+      "id": "B5",
+      "kind": "case",
+      "at": {
+        "line": 533,
+        "column": 4
+      }
+    },
+    {
+      "id": "B6",
+      "kind": "if",
+      "at": {
+        "line": 534,
+        "column": 5
+      }
+    },
+    {
+      "id": "B7",
+      "kind": "case",
+      "at": {
+        "line": 537,
+        "column": 4
+      }
+    },
+    {
+      "id": "B8",
+      "kind": "range",
+      "at": {
+        "line": 538,
+        "column": 5
+      }
+    },
+    {
+      "id": "B9",
+      "kind": "type-switch",
+      "at": {
+        "line": 539,
+        "column": 6
+      }
+    },
+    {
+      "id": "B10",
+      "kind": "case",
+      "at": {
+        "line": 540,
+        "column": 6
+      }
+    },
+    {
+      "id": "B11",
+      "kind": "range",
+      "at": {
+        "line": 541,
+        "column": 7
+      }
+    },
+    {
+      "id": "B12",
+      "kind": "case",
+      "at": {
+        "line": 544,
+        "column": 6
+      }
+    },
+    {
+      "id": "B13",
+      "kind": "if",
+      "at": {
+        "line": 551,
+        "column": 2
+      }
+    },
+    {
+      "id": "B14",
+      "kind": "range",
+      "at": {
+        "line": 556,
+        "column": 2
+      }
+    },
+    {
+      "id": "B15",
+      "kind": "if",
+      "at": {
+        "line": 558,
+        "column": 3
+      }
+    },
+    {
+      "id": "B16",
+      "kind": "range",
+      "at": {
+        "line": 561,
+        "column": 3
+      }
+    },
+    {
+      "id": "B17",
+      "kind": "if",
+      "at": {
+        "line": 562,
+        "column": 4
+      }
+    },
+    {
+      "id": "B18",
+      "kind": "type-switch",
+      "at": {
+        "line": 567,
+        "column": 4
+      }
+    },
+    {
+      "id": "B19",
+      "kind": "case",
+      "at": {
+        "line": 568,
+        "column": 4
+      }
+    },
+    {
+      "id": "B20",
+      "kind": "if",
+      "at": {
+        "line": 569,
+        "column": 5
+      }
+    },
+    {
+      "id": "B21",
+      "kind": "else",
+      "at": {
+        "line": 571,
+        "column": 12
+      }
+    },
+    {
+      "id": "B22",
+      "kind": "if",
+      "at": {
+        "line": 571,
+        "column": 12
+      }
+    },
+    {
+      "id": "B23",
+      "kind": "range",
+      "at": {
+        "line": 572,
+        "column": 6
+      }
+    },
+    {
+      "id": "B24",
+      "kind": "if",
+      "at": {
+        "line": 573,
+        "column": 7
+      }
+    },
+    {
+      "id": "B25",
+      "kind": "case",
+      "at": {
+        "line": 578,
+        "column": 4
+      }
+    },
+    {
+      "id": "B26",
+      "kind": "if",
+      "at": {
+        "line": 579,
+        "column": 5
+      }
+    },
+    {
+      "id": "B27",
+      "kind": "switch",
+      "at": {
+        "line": 580,
+        "column": 6
+      }
+    },
+    {
+      "id": "B28",
+      "kind": "case",
+      "at": {
+        "line": 581,
+        "column": 6
+      }
+    },
+    {
+      "id": "B29",
+      "kind": "case",
+      "at": {
+        "line": 583,
+        "column": 6
+      }
+    },
+    {
+      "id": "B30",
+      "kind": "case",
+      "at": {
+        "line": 586,
+        "column": 6
+      }
+    },
+    {
+      "id": "B31",
+      "kind": "if",
+      "at": {
+        "line": 594,
+        "column": 2
+      }
+    },
+    {
+      "id": "B32",
+      "kind": "if",
+      "at": {
+        "line": 597,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 591,
+        "column": 4
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 522,
+        "column": 10
+      },
+      "text": "token.NewFileSet"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 523,
+        "column": 11
+      },
+      "text": "officialToolSources"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 527,
+        "column": 6
+      },
+      "text": "filepath.Base"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 527,
+        "column": 20
+      },
+      "text": "fset.Position"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 527,
+        "column": 34
+      },
+      "text": "f.Pos"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 552,
+        "column": 3
+      },
+      "text": "t.Fatalf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 557,
+        "column": 11
+      },
+      "text": "filepath.Base"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 557,
+        "column": 25
+      },
+      "text": "fset.Position"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 557,
+        "column": 39
+      },
+      "text": "f.Pos"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 562,
+        "column": 15
+      },
+      "text": "strconv.Unquote"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 563,
+        "column": 5
+      },
+      "text": "t.Errorf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 566,
+        "column": 3
+      },
+      "text": "ast.Inspect"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 569,
+        "column": 16
+      },
+      "text": "strconv.Unquote"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 569,
+        "column": 68
+      },
+      "text": "rulesReaderLiteral"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 570,
+        "column": 6
+      },
+      "text": "t.Errorf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 570,
+        "column": 73
+      },
+      "text": "fset.Position"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 570,
+        "column": 87
+      },
+      "text": "x.Pos"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 573,
+        "column": 10
+      },
+      "text": "strings.Contains"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 574,
+        "column": 8
+      },
+      "text": "t.Errorf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 574,
+        "column": 105
+      },
+      "text": "fset.Position"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 574,
+        "column": 119
+      },
+      "text": "x.Pos"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 587,
+        "column": 7
+      },
+      "text": "t.Errorf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 587,
+        "column": 129
+      },
+      "text": "fset.Position"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 587,
+        "column": 143
+      },
+      "text": "x.Pos"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 595,
+        "column": 3
+      },
+      "text": "t.Errorf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 598,
+        "column": 3
+      },
+      "text": "t.Errorf"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 522,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 523,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 524,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 525,
+        "column": 2
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 530,
+        "column": 3
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 532,
+        "column": 11
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 535,
+        "column": 6
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 539,
+        "column": 13
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 542,
+        "column": 8
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 545,
+        "column": 7
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 554,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 555,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 557,
+        "column": 3
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 562,
+        "column": 7
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 567,
+        "column": 11
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 569,
+        "column": 8
+      }
+    },
+    {
+      "kind": "++",
+      "at": {
+        "line": 582,
+        "column": 7
+      }
+    },
+    {
+      "kind": "++",
+      "at": {
+        "line": 585,
+        "column": 7
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

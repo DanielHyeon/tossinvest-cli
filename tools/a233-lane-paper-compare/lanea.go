@@ -12,7 +12,7 @@ import (
 var (
 	laneAPass       = 8             // 만점 10 중 8 이상이면 매수 후보
 	laneAFull       = 10            // 10점이면 목표 비중의 2/3
-	volumeBreakout  = ratio("1.5")  // 거래량 20일 평균 1.5배
+	volumeBreakout  = ratio("1.5")  // 거래량 20일 평균 1.5배 — rules 파일의 두 키 laneA.entry.volume_multiple_min · laneA.ma60_exit_volume_mult 를 함께 받침(원래 한 상수 — 한쪽만 바꾸려면 쪼개야 함, D10 110)
 	chaseBand       = ratio("0.97") // 저항 3% 아래부터 추격 금지(「2~3%」의 넓은 쪽)
 	nearHighBand    = ratio("0.9")  // 52주 고가 대비 -10% 이내
 	oneThird        = big.NewRat(1, 3)
