@@ -1,0 +1,25 @@
+SOURCE sha256 9a6ebba95c707a0b88c1335de8d0907b4316b0189dd07b3c91dd044d1f336a09
+CONTROL (무변이) SURVIVED []
+k1 SURVIVED | laneB.tranches 가 값이 같은 다른 선언(maxAveraging)을 읽음 — 거울 바이트 그대로 | rules_dump.go | 잡은 시험: -
+k2 SURVIVED | laneB.min_upside 가 값이 같은 다른 선언(usBelow200Cap)을 읽음 — 거울 바이트 그대로 | rules_dump.go | 잡은 시험: -
+k3 SURVIVED | trigger_atr_mult 가 값이 같은 다른 선언(volumeBreakout)을 읽음 — 거울 바이트 그대로 | rules_dump.go | 잡은 시험: -
+k4 CAUGHT | 값을 글자 수로 직접 적음(손 숫자) — 거울 바이트 그대로 | rules_dump.go | 잡은 시험: TestRulesDumpHasNoRuleLiterals
+k5 CAUGHT | 값을 단위원 산술로 지어 적음(리터럴 없는 손 숫자) — 거울 바이트 그대로 | rules_dump.go | 잡은 시험: TestRulesDumpHasNoRuleLiterals
+p1 CAUGHT | 공급자가 실어 준 판이 있으면 Run 이 덮어쓰지 않음 | state.go | 잡은 시험: TestRulesStampWrittenByRun
+p2 CAUGHT | SHA-256 을 끝 줄바꿈을 뺀 바이트로 계산(파일의 sha256sum 과 어긋남) | rules_stamp.go | 잡은 시험: TestReportGoldenAndDeterministic, TestRulesStampMatchesMirrorFile
+p3 SURVIVED | 체결 단계 입력은 판 모양 검사를 건너뜀 | state.go | 잡은 시험: -
+p4 BUILD-FAIL | run 이 판 줄을 단계마다 냄 | run_cmd.go | 잡은 시험: ./run_cmd.go:219:6: declared and not used: i
+p5 SURVIVED | 리포트가 KR 단계의 판 모양만 검사(US 는 틀려도 줄에 실림) | report.go | 잡은 시험: -
+p6 CAUGHT | 판 글자 32바이트도 거절(경계) | rules_stamp.go | 잡은 시험: TestRulesStampShapeRefused
+p7 CAUGHT | SHA-256 이 64자보다 길어도 받음 | rules_stamp.go | 잡은 시험: TestRulesStampShapeRefused
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 9a6ebba95c707a0b88c1335de8d0907b4316b0189dd07b3c91dd044d1f336a09 unchanged
+합계 BUILD-FAIL 1 · CAUGHT 6 · SURVIVED 5
+
+# p4 재실행(첫 판의 p4 는 Manager 변이가 빌드를 깸 — 반복문 머리도 함께 바꾸게 고쳐 단독 재실행)
+SOURCE sha256 9a6ebba95c707a0b88c1335de8d0907b4316b0189dd07b3c91dd044d1f336a09
+CONTROL (무변이) SURVIVED []
+p4 CAUGHT | run 이 판 줄을 단계마다 냄 | run_cmd.go | 잡은 시험: TestRulesStampRunStdout, TestRulesStampRunStdout/US
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 9a6ebba95c707a0b88c1335de8d0907b4316b0189dd07b3c91dd044d1f336a09 unchanged
+합계 CAUGHT 1
