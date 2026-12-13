@@ -1,0 +1,45 @@
+R1 3부(시험 전용) — Manager 병합 트리 검증(2026-12-14)
+
+잰 순간 · 모집단
+- 병합 커밋 27e700266(기능 브랜치 0f5b5ef2f + 로트 94c73af18), 워크트리 /mnt/D/Axipient/workspace/TossOS.worktrees/a233.
+- 시험 · vet · gofmt: `git archive HEAD tools/a233-lane-paper-compare` 사본, 메모리 상한(MemoryMax=6G · MemorySwapMax=0) 안,
+  `rtk proxy go test -count=1 -json .`(-trimpath 없음). 2026-12-14 00:07 KST 무렵.
+- 변이: 사본 · 무변이 대조군 앞뒤 · 원본 sha256 불변, 한 번에 한 판(Manager 22 → 구현자 25). 00:10 ~ 00:45 KST. 시작 · 끝 HEAD 둘 다 27e700266. 끝난 뒤 tools/ 에 남은 사본 0.
+
+시험
+- GO_TEST_RC=0 · 최상위 시험 pass 697 · fail 0(전 692 + 5).
+  새 시험: TestR1PinMirrorKeysReadNamedDeclarations · TestR1PinExtractedSitesReferenceNames · TestR1PinStampShapeFillsStage ·
+  TestR1PinReportRefusesBadStampEitherMarket · TestR1PinRunStampErrorStopsBeforeClients.
+- `go vet .` rc 0 · `gofmt -l .` 빈 출력.
+
+diff 범위(833a1bb22..94c73af18)
+- tools/: 새 파일 r1_pin_test.go 하나(+838). 비시험 .go · 골든 · rules/ 0줄 — 「시험 전용 · 생산 0줄」 조건 충족.
+- tools/ 밖: analysis/harness/r1p3_mutation/mutate.py · analysis/measurements/r1p3-self-review.txt · analysis/mutation/r1p3-mutations.txt.
+
+닫으려던 생존 일곱(D10 112) — 전부 CAUGHT
+- k1 · k2 · k3 → TestR1PinMirrorKeysReadNamedDeclarations
+- R10 → TestR1PinExtractedSitesReferenceNames
+- p3 → TestR1PinStampShapeFillsStage
+- p5 → TestR1PinReportRefusesBadStampEitherMarket(US 하위 시험)
+- S08 → TestR1PinRunStampErrorStopsBeforeClients
+
+구현자 변이 재실행(r1p3_mutation/mutate.py, 25개)
+- CAUGHT 25 · SURVIVED 0 · NOT_APPLIED 0 · BUILD-FAIL 0 · KILLED 0. 전문 analysis/mutation/r1p3-merged-impl-mutations.txt.
+
+Manager 변이(r1_mgr_mutation/manager_mutate.py, 22개 = 앞 판 12 + 구현자에게 알리지 않은 둘째 판 10)
+- CAUGHT 21 · SURVIVED 1. 전문 analysis/mutation/r1p3-merged-mgr-mutations.txt.
+- 둘째 판: n1 · n2 · n3 · n6 · n7(거울의 다른 키가 값이 같은 다른 상수를 읽음 — n3 는 rulesCurrent 의 필드 경유) CAUGHT ·
+  m1 · m2 · m3(뽑은 자리가 값이 같은 다른 상수를 참조 — 행동 불변) CAUGHT · p9(리포트가 체결 단계의 판은 안 봄) CAUGHT.
+- 생존 p8: computeStage 쪽 입력 검사(checkStageInput)가 **US 체결 단계만** 판 모양 검사를 건너뜀.
+  까닭: TestR1PinStampShapeFillsStage 가 체결 · 신호 두 단계를 KR 로만 지난다. 리포트 쪽은 US 체결 단계의 틀린 판을 거절함(p5 · p9 CAUGHT).
+  코드에서 그 검사는 checkStageInput 끝의 무조건 한 줄(`return checkRulesStamp(in.Rules, m, day, stage)`)이다.
+  시험은 더하지 않았음 — 사람에게 보고(시장 × 단계 조합을 하나씩 더하는 길은 끝이 없어 Manager 권장은 「지금대로」).
+
+구현자가 바로잡은 기록
+- S08 은 동등 변이가 아니었음: runCommand 가 판 오류를 삼키면 rc · stdout 은 같지만 클라이언트를 열고 서버 요청 3회 뒤에 멈춤(변이 실측).
+  지금 코드는 삼키지 않음 — 결함 아님.
+- checkBuyFields 의 `leg >` 자리는 AST 로 1곳(account.go). 1부 기록의 「두 줄」 은 지금 코드에 없음.
+
+하지 않은 것
+- `make gate` · 저장소 전체 시험(요청 없음). 실호출 0.
+- 1 · 2부의 구현자 변이 130개는 다시 돌리지 않음(생산 코드 0줄 변경 — 시험이 늘면 잡힘이 줄 수 없음. R10 · S08 은 3부 하네스에 들어 있어 다시 잼).

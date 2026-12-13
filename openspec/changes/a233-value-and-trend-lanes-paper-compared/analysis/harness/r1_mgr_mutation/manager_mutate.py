@@ -51,6 +51,23 @@ M += [
     ("p6", "rules_stamp.go", [(EMAX, EMAX.replace("> rulesEditionMax", ">= rulesEditionMax"))], "판 글자 32바이트도 거절(경계)"),
     ("p7", "rules_stamp.go", [(SLEN, SLEN.replace("!= sha256.Size*2", "< sha256.Size*2"))], "SHA-256 이 64자보다 길어도 받음"),
 ]
+# 3부(시험 전용 커밋) 뒤 Manager 둘째 판 — 구현자에게 알리지 않은 꼴(알려 준 k1~k3 · p3 · p5 · R10 · S08 과 다른 자리):
+#   n1 max_tranches 가 maxLegs 를 읽음 · n2 ma60_exit_volume_mult 가 avgATRMult 를 읽음 · n3 rulesCurrent 의 usBelow200 이 laneBBuy 를 읽음(now 필드 경유) ·
+#   n6 target_partial 이 laneBBuy 를 읽음 · n7 step_atr_mult 가 rulesUnity 를 읽음 ·
+#   m1 checkBuyFields 의 leg 상한이 maxAveraging · m2 절반 매도 나눗수 자리가 targetATRMult · m3 사다리 간격 자리가 rulesUnity(셋 다 값 같음 — 행동 불변) ·
+#   p8 US 체결 단계만 판 모양 검사를 건너뜀 · p9 리포트가 체결 단계의 판 모양은 안 봄.
+M += [
+    ("n1", "rules_dump.go", [('{"max_tranches", maxAveraging}', '{"max_tranches", maxLegs}')], "max_tranches 가 값이 같은 maxLegs 를 읽음"),
+    ("n2", "rules_dump.go", [('{"ma60_exit_volume_mult", rulesNum(volumeBreakout)}', '{"ma60_exit_volume_mult", rulesNum(avgATRMult)}')], "ma60_exit_volume_mult 가 값이 같은 avgATRMult 를 읽음"),
+    ("n3", "rules_dump.go", [("usBelow200:  rulesNum(usBelow200Cap),", "usBelow200:  rulesNum(laneBBuy),")], "rulesCurrent 의 usBelow200 이 값이 같은 laneBBuy 를 읽음(now 필드 경유)"),
+    ("n6", "rules_dump.go", [('{"target_partial", rulesNum(new(big.Rat).Inv(halfQtyDivisor))}', '{"target_partial", rulesNum(laneBBuy)}')], "target_partial 이 값이 같은 laneBBuy 를 읽음"),
+    ("n7", "rules_dump.go", [('{"step_atr_mult", rulesNum(ladderStepATRMult)}', '{"step_atr_mult", rulesNum(rulesUnity)}')], "step_atr_mult 가 값이 같은 rulesUnity 를 읽음"),
+    ("m1", "account.go", [("leg > maxLegs ||", "leg > maxAveraging ||")], "checkBuyFields 의 leg 상한이 값이 같은 maxAveraging"),
+    ("m2", "account.go", [("floorTo(quo(qty, halfQtyDivisor), unit)", "floorTo(quo(qty, targetATRMult), unit)")], "절반 매도 나눗수 자리가 값이 같은 targetATRMult"),
+    ("m3", "account.go", [("mul(mul(atr, ladderStepATRMult), big.NewRat", "mul(mul(atr, rulesUnity), big.NewRat")], "사다리 간격 자리가 값이 같은 rulesUnity"),
+    ("p8", "state.go", [(CHK, "\tif stage == StageFills && m == MarketUS {\n\t\treturn nil\n\t}\n" + CHK)], "US 체결 단계만 판 모양 검사를 건너뜀"),
+    ("p9", "report.go", [(RCHK, RCHK.replace("err != nil {", "err != nil && l.ref.stage != StageFills {"))], "리포트가 체결 단계의 판 모양은 안 봄"),
+]
 ns["M"] = M
 if DRY:
     bad = 0

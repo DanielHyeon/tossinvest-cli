@@ -1,0 +1,27 @@
+SOURCE sha256 9e70059b5c00290d940e90dc0567248de0a51215fce7f184c080ce7788e5b43e
+CONTROL (무변이) SURVIVED []
+k1 CAUGHT | laneB.tranches 가 값이 같은 다른 선언(maxAveraging)을 읽음 — 거울 바이트 그대로 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations
+k2 CAUGHT | laneB.min_upside 가 값이 같은 다른 선언(usBelow200Cap)을 읽음 — 거울 바이트 그대로 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations
+k3 CAUGHT | trigger_atr_mult 가 값이 같은 다른 선언(volumeBreakout)을 읽음 — 거울 바이트 그대로 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations
+k4 CAUGHT | 값을 글자 수로 직접 적음(손 숫자) — 거울 바이트 그대로 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations, TestRulesDumpHasNoRuleLiterals
+k5 CAUGHT | 값을 단위원 산술로 지어 적음(리터럴 없는 손 숫자) — 거울 바이트 그대로 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations, TestRulesDumpHasNoRuleLiterals
+p1 CAUGHT | 공급자가 실어 준 판이 있으면 Run 이 덮어쓰지 않음 | state.go | 잡은 시험: TestRulesStampWrittenByRun
+p2 CAUGHT | SHA-256 을 끝 줄바꿈을 뺀 바이트로 계산(파일의 sha256sum 과 어긋남) | rules_stamp.go | 잡은 시험: TestReportGoldenAndDeterministic, TestRulesStampMatchesMirrorFile
+p3 CAUGHT | 체결 단계 입력은 판 모양 검사를 건너뜀 | state.go | 잡은 시험: TestR1PinStampShapeFillsStage
+p4 CAUGHT | run 이 판 줄을 단계마다 냄 | run_cmd.go | 잡은 시험: TestRulesStampRunStdout, TestRulesStampRunStdout/US
+p5 CAUGHT | 리포트가 KR 단계의 판 모양만 검사(US 는 틀려도 줄에 실림) | report.go | 잡은 시험: TestR1PinReportRefusesBadStampEitherMarket, TestR1PinReportRefusesBadStampEitherMarket/33-byte_edition_US, TestR1PinReportRefusesBadStampEitherMarket/empty_edition_US, TestR1PinReportRefusesBadStampEitherMarket/forbidden_char_US, TestR1PinReportRefusesBadStampEitherMarket/sha_63_chars_US, TestR1PinReportRefusesBadStampEitherMarket/upper-case_hex_US
+p6 CAUGHT | 판 글자 32바이트도 거절(경계) | rules_stamp.go | 잡은 시험: TestRulesStampShapeRefused
+p7 CAUGHT | SHA-256 이 64자보다 길어도 받음 | rules_stamp.go | 잡은 시험: TestRulesStampShapeRefused
+n1 CAUGHT | max_tranches 가 값이 같은 maxLegs 를 읽음 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations
+n2 CAUGHT | ma60_exit_volume_mult 가 값이 같은 avgATRMult 를 읽음 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations
+n3 CAUGHT | rulesCurrent 의 usBelow200 이 값이 같은 laneBBuy 를 읽음(now 필드 경유) | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations
+n6 CAUGHT | target_partial 이 값이 같은 laneBBuy 를 읽음 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations, TestRulesDumpNamesReachCode
+n7 CAUGHT | step_atr_mult 가 값이 같은 rulesUnity 를 읽음 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations, TestRulesDumpHasNoRuleLiterals
+m1 CAUGHT | checkBuyFields 의 leg 상한이 값이 같은 maxAveraging | account.go | 잡은 시험: TestR1PinExtractedSitesReferenceNames
+m2 CAUGHT | 절반 매도 나눗수 자리가 값이 같은 targetATRMult | account.go | 잡은 시험: TestR1PinExtractedSitesReferenceNames, TestRulesDumpNamesReachCode
+m3 CAUGHT | 사다리 간격 자리가 값이 같은 rulesUnity | account.go | 잡은 시험: TestR1PinExtractedSitesReferenceNames, TestRulesDumpNamesReachCode, TestRulesFileReadByTestsOnly
+p8 SURVIVED | US 체결 단계만 판 모양 검사를 건너뜀 | state.go | 잡은 시험: -
+p9 CAUGHT | 리포트가 체결 단계의 판 모양은 안 봄 | report.go | 잡은 시험: TestR1PinReportRefusesBadStampEitherMarket, TestR1PinReportRefusesBadStampEitherMarket/33-byte_edition_KR, TestR1PinReportRefusesBadStampEitherMarket/33-byte_edition_US, TestR1PinReportRefusesBadStampEitherMarket/empty_edition_KR, TestR1PinReportRefusesBadStampEitherMarket/empty_edition_US, TestR1PinReportRefusesBadStampEitherMarket/forbidden_char_KR, TestR1PinReportRefusesBadStampEitherMarket/forbidden_char_US, TestR1PinReportRefusesBadStampEitherMarket/sha_63_chars_KR, TestR1PinReportRefusesBadStampEitherMarket/sha_63_chars_US, TestR1PinReportRefusesBadStampEitherMarket/upper-case_hex_KR, TestR1PinReportRefusesBadStampEitherMarket/upper-case_hex_US
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 9e70059b5c00290d940e90dc0567248de0a51215fce7f184c080ce7788e5b43e unchanged
+합계 CAUGHT 21 · SURVIVED 1
