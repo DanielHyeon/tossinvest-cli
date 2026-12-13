@@ -1,0 +1,10 @@
+# p8-merged-mgr-mutations — 병합 e59d4ab6e 에서 Manager 변이 p8 · p5 · p9 재실행(2026-12-14, MemoryMax=6G, 사본, 한 판) [a233 3.27]
+# HEAD 시작 = 끝 = e59d4ab6e5a22e95e9b7de9ae2f3b9065fd56281, 끝난 뒤 git status 는 미추적 openspec/config.yaml 하나 · 사본 잔여 0
+SOURCE sha256 7842fd5d69764f4b8aae56249bf2411d4922ea658012fdac992ee2106814a7f7
+CONTROL (무변이) SURVIVED []
+p5 CAUGHT | 리포트가 KR 단계의 판 모양만 검사(US 는 틀려도 줄에 실림) | report.go | 잡은 시험: TestR1PinReportRefusesBadStampEitherMarket, TestR1PinReportRefusesBadStampEitherMarket/33-byte_edition_US, TestR1PinReportRefusesBadStampEitherMarket/empty_edition_US, TestR1PinReportRefusesBadStampEitherMarket/forbidden_char_US, TestR1PinReportRefusesBadStampEitherMarket/sha_63_chars_US, TestR1PinReportRefusesBadStampEitherMarket/upper-case_hex_US
+p8 CAUGHT | US 체결 단계만 판 모양 검사를 건너뜀 | state.go | 잡은 시험: TestR1PinStampShapeUSStages
+p9 CAUGHT | 리포트가 체결 단계의 판 모양은 안 봄 | report.go | 잡은 시험: TestR1PinReportRefusesBadStampEitherMarket, TestR1PinReportRefusesBadStampEitherMarket/33-byte_edition_KR, TestR1PinReportRefusesBadStampEitherMarket/33-byte_edition_US, TestR1PinReportRefusesBadStampEitherMarket/empty_edition_KR, TestR1PinReportRefusesBadStampEitherMarket/empty_edition_US, TestR1PinReportRefusesBadStampEitherMarket/forbidden_char_KR, TestR1PinReportRefusesBadStampEitherMarket/forbidden_char_US, TestR1PinReportRefusesBadStampEitherMarket/sha_63_chars_KR, TestR1PinReportRefusesBadStampEitherMarket/sha_63_chars_US, TestR1PinReportRefusesBadStampEitherMarket/upper-case_hex_KR, TestR1PinReportRefusesBadStampEitherMarket/upper-case_hex_US
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 7842fd5d69764f4b8aae56249bf2411d4922ea658012fdac992ee2106814a7f7 unchanged
+합계 CAUGHT 3

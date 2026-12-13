@@ -1732,3 +1732,12 @@ Manager 가 아래 「대조」 칸의 항목을 코드에서 직접 다시 읽�
 - 지금 코드가 기대와 달랐던 곳 0 — 결함 후보 없음. gstack 리뷰: `not-applicable`(시험 전용 · 새 파일 하나 · 생산 diff 0, 판별력은 변이 47개로 잼 — T1 · T2 선례). 구현자 자기 리뷰 지적 8(기록으로 처분, `r1p3-self-review.txt`).
 - FLM: `not-applicable`(3부가 고친 기존 Go 함수 0). 1 · 2부의 번들은 `analysis/ast-evidence/r1--*` · `r1p2--*`.
 - 3.27 체크. 남은 것(사람 결정 대기, 답 없으면 지금대로): p8 · 「파일에 없는 숫자」 표 · 「뜻 확인 필요」 일곱 키 · D10 111 ⓐⓑⓒ. 정본 뒤집기(코드가 파일 값을 읽음 · 파일 없으면 기동 실패)는 별도 로트 — main 승인.
+
+## 55. p8 — 시험 전용 로트(생산 0줄): US 단계의 판 모양 검사 고정(D10 114 ③) — Manager 검증(2026-12-14, 병합 `e59d4ab6e`)
+
+- 사람 답(D10 114 ③ 「p8은 한 줄로 닫읍시다 … 시험을 더한 뒤 **p8 변이에 대고 다시 돌려 죽는 것까지** 확인해 오세요」). 로트 `a60a9c213` → 병합 `e59d4ab6e`. `tools/` diff 는 새 파일 `r1_pin_us_test.go` 하나(+52, 시험 1 `TestR1PinStampShapeUSStages`), 생산 코드 · 골든 · 거울 파일 0줄.
+- 병합 트리(사본 · 상한 6G): 698/0(전 697 + 1) · `go vet` rc 0 · `gofmt -l` 빈 출력.
+- 변이(병합 트리, Manager 가 직접 재실행 — 무변이 대조군 앞뒤 GREEN · 원본 sha256 불변 · HEAD 시작 = 끝 · 사본 잔여 0): **p8 CAUGHT**(잡은 시험 `TestR1PinStampShapeUSStages`) · 이웃 p5 · p9 CAUGHT. 기록 `analysis/mutation/p8-merged-mgr-mutations.txt`. 구현자: p8 · 자기 변이 q1(US 신호 단계만 건너뜀) 둘 다 CAUGHT(`p8-mutations.txt`).
+- 시험이 고정한 것: US 체결 · 신호 단계에서 틀린 판 다섯 가지(가드마다 그 가드만 어기는 값)의 거절 문구 전체 + 맞는 판의 양성 대조. 기대 문구는 손으로 적음.
+- 안 돌린 것: Manager 변이 22개 가운데 p8 · p5 · p9 밖의 19개는 이번에 다시 돌리지 않음(새 시험 파일 하나가 더해졌을 뿐 생산 코드가 같음 — §54 의 결과가 그대로).
+- gstack 리뷰 · FLM: `not-applicable`(시험 전용 · 새 파일의 새 함수 하나 · 고친 기존 Go 함수 0). D10 112 ⓓ 닫음.
