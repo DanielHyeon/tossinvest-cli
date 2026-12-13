@@ -1,0 +1,19 @@
+# a233 p8 — US 체결 · 신호 단계 판 모양 거절 고정(TestR1PinStampShapeUSStages, tools/a233-lane-paper-compare/r1_pin_us_test.go) 변이 기록
+# 시작 커밋 b15897dd0 · 측정 2026-12-14 · 워크트리 TossOS.worktrees/a233-p8(새 시험 파일만 더한 트리) · 두 판 모두 systemd-run MemoryMax=6G 안, 판은 한 번에 하나
+# 시험 전건(사본 · 상한 안, go test -count=1 -json .): 최상위 시험 697 → 698 PASS · FAIL 0(하위 시험 포함 PASS 1213 · FAIL 0) · go vet rc 0 · gofmt -l 빈 출력
+
+## 1. Manager 하네스 — python3 -I $C/analysis/harness/r1_mgr_mutation/manager_mutate.py <워크트리 루트> p8 (rc 0, 잘리지 않은 전문)
+SOURCE sha256 7842fd5d69764f4b8aae56249bf2411d4922ea658012fdac992ee2106814a7f7
+CONTROL (무변이) SURVIVED []
+p8 CAUGHT | US 체결 단계만 판 모양 검사를 건너뜀 | state.go | 잡은 시험: TestR1PinStampShapeUSStages
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 7842fd5d69764f4b8aae56249bf2411d4922ea658012fdac992ee2106814a7f7 unchanged
+합계 CAUGHT 1
+
+## 2. 구현자 자기 변이 — python3 -I $C/analysis/harness/p8_mutation/p8_mutate.py <워크트리 루트> (rc 0, 잘리지 않은 전문)
+SOURCE sha256 7842fd5d69764f4b8aae56249bf2411d4922ea658012fdac992ee2106814a7f7
+CONTROL (무변이) SURVIVED []
+q1 CAUGHT | US 신호 단계만 판 모양 검사를 건너뜀 | state.go | 잡은 시험: TestR1PinStampShapeUSStages
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 7842fd5d69764f4b8aae56249bf2411d4922ea658012fdac992ee2106814a7f7 unchanged
+합계 CAUGHT 1
