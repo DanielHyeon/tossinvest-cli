@@ -1,0 +1,21 @@
+# l1-merged-mgr-mutations — 병합 0636ab450 에서 Manager 독립 변이 12개(2026-12-14, 하네스 l1_mgr_mutation/manager_mutate.py, MemoryMax=6G, 사본, 한 판) [a233 3.28]
+# 구현자 목록을 보기 전에 생산 코드만 읽고 고름. HEAD 시작 = 끝 = 0636ab4501fc79e8b97c9247c03b1146ee0b6fc4 · 사본 잔여 0
+SOURCE sha256 c89505615b5b7e1bed28454ed05a229d02411b6ac73267be748d5cb19871e4c3
+CONTROL (무변이) SURVIVED []
+g1 SURVIVED | 표지 켜짐 · 그 종목 줄 없음을 「사유 없음」 으로(추가 매수 계속) | lanea_logic.go | 잡은 시험: -
+g2 CAUGHT | 「사유 없음」 을 판정 불가로(판정이 돌아와도 추가 매수 멈춤) | lanea_logic.go | 잡은 시험: TestL1InverseTrancheHeldWhileUnjudgeable
+g3 SURVIVED | 사유 있는 보유의 정리를 일봉이 있을 때만 | lanea.go | 잡은 시험: -
+g5 CAUGHT | 판정 불가면 60일선 이탈 절반 매도도 멈춤 | lanea.go | 잡은 시험: TestL1UnjudgeableKeepsMASells
+g6 CAUGHT | 신규 후보의 사유 글자 둘을 맞바꿈 | lanea.go | 잡은 시험: TestL1AssembleUSOperatingTurnOnly, TestL1EntryBlockedAfterLogicStopSale, TestL1NewCandidateBranches, TestL1VerifyRecomputes
+a1 SURVIVED | KR 전환사채 확인 여부를 늘 확인함으로 | assemble_lanea_logic.go | 잡은 시험: -
+a2 SURVIVED | KR 감사의견을 못 읽으면 통과로 채움 | assemble_lanea_logic.go | 잡은 시험: -
+a3 CAUGHT | 기록의 held 표지를 늘 false 로 | assemble_lanea_logic.go | 잡은 시험: TestL1AssembleKRHeldAndScreen, TestL1AssembleKRNoPeriodicReport
+a5 CAUGHT | US 최신 보고서를 가장 이른 보고서로 | assemble_lanea_logic.go | 잡은 시험: TestL1AssembleUSOperatingTurnOnly
+a8 SURVIVED | 후보군 밖 계좌 A 보유를 KR 단계에만 붙임 | supply_official.go | 잡은 시험: -
+a9 CAUGHT | laneAHeld 가 계좌를 가리지 않음 | lanea_logic.go | 잡은 시험: TestL1SupplierPassesHeldA
+s3 CAUGHT | 종목 문서를 받을 때 자리 번호를 후보 번호로 잘못 씀(다른 종목의 판정이 실림) | assemble_lanea_logic.go | 잡은 시험: TestL1AssembleKRHeldAndScreen
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 c89505615b5b7e1bed28454ed05a229d02411b6ac73267be748d5cb19871e4c3 unchanged
+합계 CAUGHT 7 · SURVIVED 5
+MUT_RC=0
+0636ab4501fc79e8b97c9247c03b1146ee0b6fc4

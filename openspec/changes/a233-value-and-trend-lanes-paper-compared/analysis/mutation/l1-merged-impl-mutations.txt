@@ -1,0 +1,52 @@
+# l1-merged-impl-mutations — 병합 0636ab450 에서 구현자 변이 43개 재실행(2026-12-14, 하네스 l1_mutation/mutate.py, MemoryMax=6G, 사본, 한 판) [a233 3.28]
+# HEAD 시작 = 끝 = 0636ab4501fc79e8b97c9247c03b1146ee0b6fc4 · 사본 잔여 0
+SOURCE sha256 48232926d4a8427ec01e013b40783a5f15b18be39e3d13863823b85e929e9499
+CONTROL (무변이) SURVIVED []
+H01 CAUGHT | 보유 · 판정 불가를 사유처럼 전량 매도 | lanea.go | 잡은 시험: TestL1HeldUnjudgeableNoSell, TestL1InverseTrancheHeldWhileUnjudgeable, TestL1UnjudgeableKeepsMASells
+H02 CAUGHT | 근거 없는 사유로 매도(다른 종목 줄의 판정을 보유에 씀) | lanea_logic.go | 잡은 시험: TestL1HeldUnjudgeableNoSell
+H03 CAUGHT | 사유 있는 보유를 안 팜(나머지 판정만 건너뜀) | lanea.go | 잡은 시험: TestL1EntryBlockedAfterLogicStopSale, TestL1HeldReasonSellsAll, TestL1InverseTrancheHeldWhileUnjudgeable
+H04 CAUGHT | 논리 손절 정리 수량 절반 | lanea.go | 잡은 시험: TestL1EntryBlockedAfterLogicStopSale, TestL1HeldReasonSellsAll, TestL1InverseTrancheHeldWhileUnjudgeable
+H05 CAUGHT | 사유 매도 뒤 나머지 판정을 건너뛰지 않음(ma60 절반이 덮을 수 있음) | lanea.go | 잡은 시험: TestL1InverseTrancheHeldWhileUnjudgeable
+N01 CAUGHT | 신규 · 판정 불가를 통과로 | lanea.go | 잡은 시험: TestL1AssembleUSOperatingTurnOnly, TestL1NewCandidateBranches, TestL1VerifyRecomputes
+N02 CAUGHT | 신규 · 사유를 통과로 | lanea.go | 잡은 시험: TestL1AssembleUSOperatingTurnOnly, TestL1EntryBlockedAfterLogicStopSale, TestL1NewCandidateBranches
+N03 CAUGHT | 신규 · 논리 손절 검사를 점수 검사 앞으로 | lanea.go | 잡은 시험: TestL1NewCandidateBranches
+N04 CAUGHT | 신규 · 판정 불가 표지(logic_unjudgeable)를 안 남김 | lanea.go | 잡은 시험: TestL1NewCandidateBranches, TestL1VerifyRecomputes
+N05 CAUGHT | 신규 · 단계 표지 무시(L1 전 기록에도 검사) | lanea.go | 잡은 시험: TestCleanInputByteIdenticalToBefore, TestDailyDefectScope, TestDayInputGuards, TestEntryDayExitAfterEntryLabel, TestEntryHeldNoCarry, TestExtendedHoursLedgerIdentical, TestL1NewCandidateBranches, TestLaneADailyLimitAndPriority, TestLaneADisclosureGapReason, TestLaneAPricePassDisclosureMissingIsInputMissing, TestLaneAPriceReasonWinsWithoutChangingTrades, TestLaneAPriceRules, TestLaneATotalExactlyEightBoundary, TestLaneAUSEarningsWindow, TestReentryWait, TestReportGoldenAndDeterministic, TestRunUSForm4OnOffIdentical, TestRunUSLaneAReachesGapRule, TestStateUnconfirmedDayNotWritten, TestUnjudgedRegimeBlocksNewOnly, TestV2ATRMissingDoesNotTakeDailySlot, TestV2EntryATRIsSignalDay, TestV2EntryATRMissingNoOrder, TestV2EntrySeriesReasonKept, TestV2OrderHigh52HalfEven, TestV3EntryOrderCarriesEffATR, TestV3StopTooWideBeforeDailyLimit
+T01 CAUGHT | 판정 불가에도 추가 매수 주문 | lanea.go | 잡은 시험: TestL1InverseTrancheHeldWhileUnjudgeable
+T02 CAUGHT | 판정 불가로 멈춘 회차에 Tranche 올림(단계 소비) | lanea.go | 잡은 시험: TestL1InverseTrancheHeldWhileUnjudgeable
+T03 CAUGHT | 돌파 없는 회차에도 leg_blocked 기록 | lanea.go | 잡은 시험: TestL1InverseTrancheHeldWhileUnjudgeable
+T04 CAUGHT | 멈춘 회차 기록(logical_unjudgeable) 삭제 | lanea.go | 잡은 시험: TestL1InverseTrancheHeldWhileUnjudgeable
+A01 CAUGHT | 보유를 가격 · 후보군으로 거름 | assemble_lanea_logic.go | 잡은 시험: TestL1AssembleKRHeldAndScreen, TestL1AssembleKRLimitDefersAll, TestL1AssembleKRLimitSweep, TestL1AssembleKRNoPeriodicReport
+A02 CAUGHT | 후보군 밖 계좌 A 보유를 후보 줄에 안 붙임 | supply_official.go | 잡은 시험: TestSupplierFetchesHeldAndPendingSymbols
+A03 CAUGHT | 가격 탈락 비보유 후보도 문서를 받음(D10 50) | assemble_lanea_logic.go | 잡은 시험: TestL1AssembleKRHeldAndScreen
+A04 CAUGHT | 공급자가 계좌 A 보유를 세션에 안 넘김 | supply_official.go | 잡은 시험: TestL1SupplierPassesHeldA
+A05 CAUGHT | 후보군 밖 보유 줄도 점수를 매김 | assemble_lanea.go | 잡은 시험: TestL1AssembleKRHeldAndScreen
+A06 CAUGHT | 받는 순서 보유 먼저를 뺌 | assemble_lanea_logic.go | 잡은 시험: TestL1AssembleKRHeldAndScreen
+A07 CAUGHT | 종목 한도를 단계 오류로(단계 미기록) | assemble_lanea_logic.go | 잡은 시험: TestL1AssembleKRLimitSweep
+A08 CAUGHT | 시장 전체 문서 한도를 단계 오류로 | assemble_lanea_logic.go | 잡은 시험: TestL1AssembleKRLimitDefersAll, TestL1AssembleKRLimitSweep
+A09 CAUGHT | 조립기가 단계 표지를 안 켬 | assemble_lanea_logic.go | 잡은 시험: TestL1AssembleKRHeldAndScreen, TestL1AssembleKRLimitDefersAll
+A10 CAUGHT | 생산 조립기에서 논리 손절 조립 호출 삭제 | assemble_laneb.go | 잡은 시험: TestL1AssembleKRCallsPerCandidate, TestL1AssembleKRHeldAndScreen, TestL1AssembleKRLimitDefersAll, TestL1AssembleKRLimitSweep, TestL1AssembleKRNoPeriodicReport
+A11 CAUGHT | stdout 지연 기록에서 레인 A 논리 손절 기록을 뺌 | supply_official.go | 잡은 시험: TestL1SupplierPassesHeldA
+K01 CAUGHT | KR 정기보고서 못 받음을 사유 없음으로 | assemble_lanea_logic.go | 잡은 시험: TestL1AssembleKRNoPeriodicReport
+K02 CAUGHT | 종목 한도(refresh_deferred)를 사유 없음으로 | assemble_lanea_logic.go | 잡은 시험: TestL1AssembleKRLimitSweep
+K03 CAUGHT | 시장 전체 한도를 사유 없음으로 | assemble_lanea_logic.go | 잡은 시험: TestL1AssembleKRLimitDefersAll, TestL1AssembleKRLimitSweep
+U01 CAUGHT | US ② 결측이 판정 불가 → US 매수를 막음 | assemble_lanea_logic.go | 잡은 시험: TestL1AssembleUSOperatingTurnOnly, TestL1USDecideSyntheticInputs
+U02 CAUGHT | US ③ 결측이 판정 불가 → US 매수를 막음 | assemble_lanea_logic.go | 잡은 시험: TestL1AssembleUSOperatingTurnOnly, TestL1USDecideSyntheticInputs
+U03 SURVIVED | US 합성 입력(전환사채 확인 끝)이 결과에 남음 | assemble_lanea_logic.go | 잡은 시험: -
+U04 CAUGHT | US 합성 감사의견(통과)이 기록에 실림 | assemble_lanea_logic.go | 잡은 시험: TestL1AssembleUSOperatingTurnOnly
+U05 CAUGHT | US 기록에 자동 판정 없음(not_judged) 표지 빠짐 | assemble_lanea_logic.go | 잡은 시험: TestL1AssembleUSOperatingTurnOnly
+P01 CAUGHT | (나) = (가) | report_l1.go | 잡은 시험: TestL1ReportUnjudgeableCounts
+P02 CAUGHT | (가) 0 이면 줄 생략 | report_l1.go | 잡은 시험: TestL1ReportUnjudgeableCounts, TestL1ReportZeroAndUnseen
+P03 CAUGHT | (나) 0 이면 줄 생략 | report_l1.go | 잡은 시험: TestL1ReportUnjudgeableCounts, TestL1ReportZeroAndUnseen
+P04 CAUGHT | 멈춘 추가 매수 0 이면 줄 생략 | report_l1.go | 잡은 시험: TestL1ReportUnjudgeableCounts, TestL1ReportZeroAndUnseen
+P05 CAUGHT | (가) · (나) 에서 보유 종목을 안 뺌 | report_l1.go | 잡은 시험: TestL1ReportUnjudgeableCounts
+P06 CAUGHT | L1 전 단계(표지 없음)를 0 건으로 셈 | report_l1.go | 잡은 시험: TestL1ReportUnjudgeableCounts, TestL1ReportZeroAndUnseen, TestL1VerifyRecomputes, TestReportGoldenAndDeterministic, TestV5dOldLedgerReportUnchanged
+P07 CAUGHT | US ② · ③ 자동 판정 없음 줄 삭제 | report_l1.go | 잡은 시험: TestL1ReportUnjudgeableCounts
+P08 CAUGHT | 리포트 본문에서 절 호출 삭제 | report.go | 잡은 시험: TestL1ReportUnjudgeableCounts, TestL1ReportZeroAndUnseen, TestL1VerifyRecomputes, TestReportGoldenAndDeterministic, TestV5dOldLedgerReportUnchanged
+P09 CAUGHT | L1 전 기록 단계 수 안내 삭제(「기록 없음」 만) | report_l1.go | 잡은 시험: TestL1ReportZeroAndUnseen, TestL1VerifyRecomputes, TestReportGoldenAndDeterministic, TestV5dOldLedgerReportUnchanged
+V01 CAUGHT | 보유 판정에서 단계 표지 무시(L1 전 기록이 판정 불가로 추가 매수를 멈춤) | lanea_logic.go | 잡은 시험: TestL1InverseTrancheHeldWhileUnjudgeable
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 48232926d4a8427ec01e013b40783a5f15b18be39e3d13863823b85e929e9499 unchanged
+합계 CAUGHT 42 · SURVIVED 1
+MUT_RC=0
+0636ab4501fc79e8b97c9247c03b1146ee0b6fc4

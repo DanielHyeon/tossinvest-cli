@@ -1741,3 +1741,27 @@ Manager 가 아래 「대조」 칸의 항목을 코드에서 직접 다시 읽�
 - 시험이 고정한 것: US 체결 · 신호 단계에서 틀린 판 다섯 가지(가드마다 그 가드만 어기는 값)의 거절 문구 전체 + 맞는 판의 양성 대조. 기대 문구는 손으로 적음.
 - 안 돌린 것: Manager 변이 22개 가운데 p8 · p5 · p9 밖의 19개는 이번에 다시 돌리지 않음(새 시험 파일 하나가 더해졌을 뿐 생산 코드가 같음 — §54 의 결과가 그대로).
 - gstack 리뷰 · FLM: `not-applicable`(시험 전용 · 새 파일의 새 함수 하나 · 고친 기존 Go 함수 0). D10 112 ⓓ 닫음.
+
+## 56. L1 — 레인 A 논리 손절(D10 82 5번 · D10 113 · 114) — Manager 독립 검증(2026-12-14, 병합 `0636ab450` — **생존 다섯, 처분 대기 · 병합 push 보류 · 3.28 미체크**)
+
+- 로트 `55ec67425` → 로컬 병합 `0636ab450`(p8 병합 `e59d4ab6e` 위). `tools/` diff 17파일 +1389 −22: 새 생산 파일 셋(`lanea_logic.go` · `assemble_lanea_logic.go` · `report_l1.go`), 새 시험 파일 셋(시험 17), 기존 생산 파일 여덟(+79 −20), 기존 시험 한 곳(`run_cmd_test.go` — 후보군 밖 계좌 A 보유 종목이 후보 줄 끝에 붙는 것이 의도된 변경), 골든 둘(새 절 5줄씩 더해짐 · 기존 줄 변경 0). `tools/` · change 폴더 밖 0줄. `LogicStopDecide` · `rules/` · `rules_dump.go` · `offline_reach_test.go` · `opendart_audit.go` 0줄.
+- 병합 트리(사본 · 상한 6G): 715/0(698 + 17) · `go vet` rc 0 · `gofmt -l` 빈 출력.
+- Manager 가 생산 diff 를 읽고 확인한 것: (ㄱ) 판정 코드는 새로 쓰지 않음 — KR 은 `laneBLoad` 가 받은 문서로 `LogicStopDecide`, US 는 ② · ③ 을 「해당 없음」 입력으로 같은 함수(`laneALogicUSDecide`, 기록에는 `not_judged` 만). (ㄴ) 보유 판정은 `laneALogic` 한 곳 — 줄이 없거나 nil 이면 판정 불가(매도 없음). (ㄷ) 신규 검사는 `laneACheck` 맨 끝. (ㄹ) 단계 표지 `lane_a_logic_stop`(조립기가 켬) — 꺼진 단계는 L1 전 규칙으로 계산되어 옛 기록 `verify` 바이트 불변, 리포트는 「L1 전 기록 신호 단계 n개」 로 적음. (ㅁ) 조립 순서: 레인 A 논리 손절(보유 먼저) → 레인 A 점수 → 레인 B.
+- FLM: `check_analysis` 의 required 는 하네스 셋뿐(§ `l1-pre-gate.txt`) — 도구 패키지는 base 에 없던 새 디렉터리라 L1 이 고친 함수는 요구 대상이 아님. 번들(`l1--*` before · after AST 16 + Branch Test Map)은 있음. 예외 하나: `laneABDisc.Assemble` 의 before 는 편집 뒤에 `git show b15897dd0:` 바이트로 만듦(구현자 보고).
+- 변이(병합 트리, 무변이 대조군 앞뒤 GREEN · 원본 sha256 불변 · HEAD 시작 = 끝 · 사본 잔여 0 · 한 번에 한 판):
+  - 구현자 43개 재실행: CAUGHT 42 · SURVIVED 1(U03 — US 는 발행결정 목록을 넘기지 않고 `LogicStopDecide` 는 그 목록을 돌 때만 `res.CB` 를 채우므로 `res.CB = nil` 은 하는 일이 없음. 동등 — Manager 가 판정 함수 원문으로 확인). 기록 `l1-merged-impl-mutations.txt`.
+  - Manager 독립 12개: CAUGHT 7(g2 g5 g6 a3 a5 a9 s3) · **SURVIVED 5**. 기록 `l1-merged-mgr-mutations.txt`.
+
+| 생존 | 바꾼 것 | 왜 살았나 | 방향 |
+|---|---|---|---|
+| g1 | 표지가 켜졌는데 그 종목 줄이 없으면 「사유 없음」 | 「줄 없음」 은 매도 0 만 재고 추가 매수 멈춤은 nil 줄로만 잼 | 더 삼(비정상 입력에서만) |
+| g3 | 사유 있는 보유의 정리를 일봉이 있을 때만 | 정리 주문이 일봉 검사보다 앞이라는 자리를 재는 시험 없음(D 봉이 없는 보유 종목 — `daily_bar_missing`) | 팔아야 할 것을 안 팖 |
+| a1 | KR 전환사채 확인 여부를 늘 「확인함」 | 레인 A 조립에 「발행결정 확인 실패」 픽스처 없음(레인 B 쪽에만) | 판정 불가가 「사유 없음」 으로 — 더 삼 |
+| a2 | KR 감사의견을 못 읽으면 통과로 채움 | 레인 A 조립에 「감사의견 못 읽음」 픽스처 없음 | 위와 같음 |
+| a8 | 후보군 밖 계좌 A 보유를 KR 단계에만 붙임 | 공급자 시험이 KR 로만 돎 | US 보유가 영영 판정 불가 — 팔아야 할 것을 안 팖 |
+
+- 「안 팔아야 할 것을 파는」 방향의 생존 0: 판정 불가 · 근거 없는 사유 · 다른 종목 줄의 사유 · 틀린 종목 문서(s3) · 수량(H04)은 전부 CAUGHT.
+- 지금 코드는 다섯 자리 모두 맞게 돈다(변이가 시험을 통과했을 뿐) — 결함이 아니라 시험 공백. 시험을 더하지 않고 사람에게 보고(Manager 권장: 다섯 다 시험 전용 커밋 하나로 닫음).
+- 구현자가 채운 것 · 어긋남(보고 9): (가) 에 `refresh_deferred`(공시를 못 받은 후보)도 셈 · (나) 는 브리프 정의(다른 조건 전부 통과)이고 「계속」(날짜 축)은 세지 않음 — 사람 확인 대기(D10 114 (다)). 리포트 절 자리는 레인 B 논리 손절 절 앞. 필드 이름 `lane_a_logic_stop` · `logic_stop` · `logic_unjudgeable` · `lane_a_logic_stops`.
+- 열어 둔 관찰(고치지 않음): `CandidateA.LogicStop` · `CandidateB.LogicStop` 값에 허용 목록이 없다(손으로 고친 `inputs.json` 의 임의 사유 글자가 정리 주문 사유로 감 — 레인 B 와 같은 상태, L1 이 새로 연 것은 아님). KR 후보 하나당 호출 +6(주식 총수 1 은 논리 손절이 안 쓰는 문서 — `laneBLoad` 재사용의 값). 레인 B 와 함께 돈 KR 순증 호출 수는 미측정.
+- gstack 리뷰: 구현자 자기 리뷰 1회(`l1-self-review.txt`). 외부 리뷰는 a233 종결 전 1회(4.4).
