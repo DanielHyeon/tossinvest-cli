@@ -707,3 +707,21 @@ merge 또는 deploy 상태와 memory 승격 근거
 - `upstream-sync`: upstream 선별 반영 전용 브랜치 — 여기서 충돌 해소 후 main으로 merge. 반영 내역은 `docs/upstream-sync-log.md`에 기록
 - 작업 브랜치: `feat/p<N>-<change-id>` (예: feat/p1-harden-execution-base). ※ feat/p0-foundation은 규칙 제정 전 생성분으로 유지
 - 커밋: upstream 관례를 따라 `type(scope): 제목` + 구현 커밋은 task id 참조 (예: `feat(trading): 주문 상태기계 추가 [T1.4]`)
+
+### 워크트리 자리 — D 드라이브
+
+연결 워크트리(Manager 용 · 로트용 · 종결 gate 용)는 `/mnt/D/Axipient/workspace/TossOS.worktrees/<이름>` 에 만든다. 홈
+(`/home/daniel/tossos-work/`)에는 만들지 않는다(사용자 지시 2026-12-13 「워크 트리는 이제 D에서 생성해서 작업 해줘 /home에 하지말고.
+기존 워크트리 작업 끝나면 다 삭제 하고 D에 생성하여 작업 할것」). `/mnt/D` 는 ext4 다(2026-12-13 `findmnt` 실측).
+
+- **지우기**: 일이 끝난 워크트리만 지운다 — `git -C <워크트리> status --porcelain` 이 비어 있고(미추적 파일 포함),
+  `git rev-list --count origin/<브랜치>..HEAD` 가 0 이며 `git ls-remote origin refs/heads/<브랜치>` 가 HEAD 와 같을 때
+  `git -C /mnt/D/Axipient/workspace/TossOS worktree remove <경로>`. `--force` 는 쓰지 않는다. 하나라도 어긋나면 지우지 않고
+  무엇이 남았는지 보고한다. 브랜치는 지우지 않는다. 지운 경로와 마지막 커밋 해시를 한 줄씩 남긴다(보고 · 커밋 메시지).
+- **다시 만들기**: 브랜치와 원격이 그대로이므로 필요할 때
+  `git -C /mnt/D/Axipient/workspace/TossOS worktree add /mnt/D/Axipient/workspace/TossOS.worktrees/<이름> <브랜치>`
+  (새 로트는 `worktree add -b <새 브랜치> <경로> <기준 sha>`). 홈 ↔ D 는 파일시스템이 달라 `git worktree move` 를 쓸 수 없다.
+- **워크트리마다 따로인 것**: `.codegraph/` 색인과 `.sdd/.venv` 는 새 워크트리에 없다 — gate 를 돌릴 워크트리에서만
+  `make sdd-infra` · 「설치·동기화 명령」 의 재색인을 한다. 무시되는 파일(`__pycache__` · `.sdd/history/events/commits.jsonl` 등)은
+  워크트리를 지울 때 같이 사라진다.
+- go 빌드 캐시(`~/.cache/go-build`)는 워크트리 자리와 무관하게 홈에 쌓인다(2026-12-13 실측 98G). 비우는 조건은 사람 승인을 따른다.
