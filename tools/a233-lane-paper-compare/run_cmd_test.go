@@ -577,8 +577,9 @@ func TestSupplierFetchesHeldAndPendingSymbols(t *testing.T) {
 	}
 	dClose := sig.Day.Daily["000030"][len(sig.Day.Daily["000030"])-1]
 	wantCap, _ := universeMarketCap(dClose.Close, "50")
-	if len(sig.Day.CandidatesA) != 2 || sig.Day.CandidatesA[0].Symbol != "000030" || *sig.Day.CandidatesA[0].MarketCap != wantCap ||
-		sig.Day.CandidatesA[0].Item2 != nil || sig.Day.CandidatesA[0].Sector != nil {
+	// L1: 후보군 밖 계좌 A 보유 종목(000040)은 레인 A 후보 뒤에 붙고 시가총액 nil(D10 113 (a) — 논리 손절 문서를 받게). US 보유(AAA)는 KR 단계에 안 붙음.
+	if len(sig.Day.CandidatesA) != 3 || sig.Day.CandidatesA[0].Symbol != "000030" || *sig.Day.CandidatesA[0].MarketCap != wantCap ||
+		sig.Day.CandidatesA[0].Item2 != nil || sig.Day.CandidatesA[0].Sector != nil || sig.Day.CandidatesA[2].Symbol != "000040" || sig.Day.CandidatesA[2].MarketCap != nil {
 		t.Errorf("레인 A 후보 %+v", sig.Day.CandidatesA)
 	}
 	b10 := sig.Day.Daily["000010"]

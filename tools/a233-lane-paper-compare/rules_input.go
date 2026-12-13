@@ -15,6 +15,11 @@ type DayInput struct {
 	CandidatesA []CandidateA          `json:"candidates_a"`
 	CandidatesB []CandidateB          `json:"candidates_b"` // KR 전용(US 에 값이 있으면 거부)
 	Dividends   []DividendInput       `json:"dividends"`
+	// LaneALogicStop 은 이 신호 단계의 레인 A 줄(CandidatesA)이 논리 손절 판정 입력(CandidateA.LogicStop)을 받았는지임(L1, tasks 3.28 — 레인 A 조립기가 켬).
+	// false(빈 값) = L1 전 기록 · 조립기 없는 시험 입력: 레인 A 논리 손절 검사를 하지 않음 — 옛 단계를 다시 계산해도 L1 전 판정 그대로(verify 바이트 불변).
+	// omitempty 라 false 면 inputs.json 바이트가 이 필드 전과 같음. true 면 CandidateA.LogicStop nil 과 줄이 없는 계좌 A 보유 종목은 판정 불가(매도 없음 ·
+	// 신규 매수 · 역배열 추가 매수 멈춤, D10 114).
+	LaneALogicStop bool `json:"lane_a_logic_stop,omitempty"`
 }
 
 // CandidateA 는 레인 A 후보 하나의 공시 입력임(KR KOSPI 시총 상위 200, US 시총 상위 500).
@@ -34,6 +39,10 @@ type CandidateA struct {
 	// DisclosureGap 은 공시 항목(Item2 · 3 · 4 · 6) · 업종이 비어 있는 까닭의 표지임(사람 결정 D10 71 · 총괄 지시 — 공시가 없음과 서버가 이상함을 가름).
 	// "" = 표지 없음(그 결측은 input_missing), 그 밖 = 허용 목록(disclosureGapReasons)의 신호 사유. 빈 값이면 inputs.json 바이트가 이 필드 전과 같음.
 	DisclosureGap string `json:"disclosure_gap,omitempty"`
+	// LogicStop 은 레인 A 논리 손절 판정임(L1 — DayInput.LaneALogicStop 이 켜진 단계에서만 읽음, 정의는 logicstop.go LogicStopDecide 하나).
+	// nil = 판정 불가(신규 매수 안 함 · 보유면 매도 없음 · 역배열 추가 매수 멈춤), "" = 사유 없음, 그 밖 = 사유 코드(보유면 다음 거래일 시가 전량 정리 · 신규 매수 안 함).
+	// omitempty — nil 이면 inputs.json 바이트가 이 필드 전과 같음("" 은 그대로 적힘).
+	LogicStop *string `json:"logic_stop,omitempty"`
 }
 
 // CandidateB 는 레인 B 후보(또는 보유 종목) 하나의 공시 입력임(KR 전용).

@@ -959,6 +959,7 @@ func (r *reporter) body(b *strings.Builder) {
 	r.form4(b)
 	r.filterContribution(b)
 	r.upsideNonPositive(b)
+	r.laneALogicSection(b) // 레인 A 논리 손절(L1 — report_l1.go). 레인 B 두 절(논리 손절 기록 · 보유 중 비적정)은 「판정」 절 바로 앞 그대로
 	r.logicStopRecords(b)
 	r.heldNonclean(b)
 }

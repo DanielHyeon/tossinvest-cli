@@ -1,0 +1,79 @@
+# a233 L1 Branch Test Map — 레인 A 논리 손절(보유 · 신규 · 역배열 추가 매수 · 조립 · 리포트) [a233 3.28, 사람 결정 D10 82 5번 · D10 114]
+# 분기 목록은 같은 폴더 l1--<함수>.before/after.ast.json(go run ./tools/logic-map, 메모리 상한 6G)에서 옮김 — 분기를 손으로 읽어 근거로 쓰지 않음.
+# before = 시작 커밋 b15897dd0 워킹트리(편집 전에 만듦), after = L1 작업 트리(커밋 직전).
+#   예외 하나: l1--laneABDisc.Assemble.before.ast.json 은 편집 **뒤에** `git show b15897dd0:tools/a233-lane-paper-compare/assemble_laneb.go` 를
+#   세션 스크래치 경로에 꺼내 만듦 — JSON 의 file 필드가 그 임시 경로이고, 꺼낸 바이트의 sha256 앞 16자는 아래 before 값(35842e6797303bae)과 같음.
+#   함수 본문 3줄 → 6줄(앞에 assembleLaneALogic 호출 하나)이라 편집 전 열거와 다를 여지는 없으나 「편집 전에 만듦」 규칙에서 벗어남을 적음.
+# before sha256(앞 16자, git show b15897dd0): lanea.go 98071ad7862f129d · supply_official.go 0f32c5779c0a6f29 · assemble_lanea.go 1a7c675c04029f88 ·
+#   assemble_laneb.go 35842e6797303bae · report.go 84e2ad212534b28e · run_cmd_test.go 5d2efa744827c5da
+# after  sha256(앞 16자): lanea.go 742bcbc121bb2cb3 · supply_official.go 39c91dc3a3984347 · assemble_lanea.go bcdb464c4d1351ef ·
+#   assemble_laneb.go 8a0cd9e88580024d · report.go edf76869e6e9e0a2 · run_cmd_test.go d81fd83b871f29bf ·
+#   새 파일(after 만): lanea_logic.go 539ba85cd0ea7450 · assemble_lanea_logic.go a2f4be11477be331 · report_l1.go 8dd2790de0c6f5b2
+# rules_input.go · state.go · disclosure_cache.go 는 타입에 필드만 더함(함수 본문 0) — AST 대상 아님.
+# 바꾸지 않음(브리프): logicstop.go 의 LogicStopDecide(l1--LogicStopDecide.before 만 — 참고용 열거), rules/ · rules_dump.go, offline_reach_test.go · opendart_audit.go.
+# 참고용 before 만(편집 안 함 — 재사용 근거): laneAFetchOrder · laneAScoreUS · laneBDisclosure · laneBSignals.
+# tools/a233-lane-paper-compare 는 change base 에 없는 새 도구 디렉터리라 gate ⑤ 대상은 아님(R1 · V4 · V5 처분과 같음) — 그래도 브리프대로 번들을 만듦.
+# CodeGraph: not-applicable — 이 워크트리에 .codegraph/ 색인 없음 · codegraph init 은 브리프 금지. 호출 자리는 rg 와 AST calls 로 셈.
+# 분기 번호는 전부 after AST 기준. 「변이」 는 analysis/mutation/l1-mutations.txt 의 id(잡은 시험 이름은 그 파일 전문).
+
+## 고친 기존 함수 — before → after (difflib 정렬: 종류 · 줄)
+
+- laneACheck(lanea.go): 분기 16 → 20 · 반환 14 → 16. before B1~B16 = after B1~B16(종류 · 순서 같음, 줄 +3~+6 — 주석 · 표지 대입).
+  표지 대입 `sig.LogicUnjudgeable = c.in.LaneALogicStop && cand.LogicStop == nil`(after 228줄)은 분기가 아님(AST branches 에 없음).
+  **새 B17@262 if c.in.LaneALogicStop · B18@263 switch · B19@264 case LogicStop == nil · B20@266 case *LogicStop != ""**(검사 자리 = return "" 바로 앞, 맨 끝).
+  B17 거짓(표지 꺼짐 — L1 전 기록 · laneADisc): TestL1NewCandidateBranches(flag off: nil · 사유여도 통과 · 표지 없음) · TestL1VerifyRecomputes(옛 기록 Verify 6)
+    · 기존 레인 A 시험 전부(기대값 변경 0).
+  B19 참(판정 불가 → logical_unjudgeable): TestL1NewCandidateBranches(A1) · TestL1AssembleUSOperatingTurnOnly(SYNB · SYND 불매수) · TestL1ReportUnjudgeableCounts.
+  B20 참(사유 → logic_stop): TestL1NewCandidateBranches(R) · TestL1EntryBlockedAfterLogicStopSale(입구 고정 — 가격 · 점수 10 · 실적 구간 통과 뒤 logic_stop).
+  B19 · B20 둘 다 거짓(사유 없음 "" → 통과): TestL1NewCandidateBranches(A2 · A3 매수) · TestL1EntryBlockedAfterLogicStopSale 대조("" 이면 P 매수 1건)
+    · TestL1AssembleUSOperatingTurnOnly(SYNC 만 매수).
+  자리(앞 검사가 먼저): TestL1NewCandidateBranches(C near_resistance · M input_missing · L total_below_8 · US E earnings_window_unknown — 각자 그 사유 그대로,
+    표지 LogicUnjudgeable 은 가격 통과 후보에만) · 가격 선판정 laneAPriceScreen(A1) == "" 단언(새 검사가 input_missing 을 가리지 않음).
+
+- Account.laneASignals(lanea.go): 분기 19 → 23 · 반환 2 → 2.
+  before B1~B3 = after B1~B3(줄 +16), **새 B4@301 if stop != ""**(보유 · 사유 → 전량 logic_stop:<코드>, continue — seriesAt 보다 앞),
+  before B4~B10 = after B5~B11, before B11 if@311(돌파 `if up`) → **after B12@334 switch · B13@335 case err != nil || !up · B14@336 case unjudged · B15@340 default**,
+  before B12~B19 = after B16~B23(종류 · 순서 같음).
+  B4 참: TestL1HeldReasonSellsAll(reason 1000주 전량 · 넘어온 500주보다 큼 · 넘어온 같은 수량은 앞의 것 유지 · 그날 ma60 절반 조건이 있어도 건너뜀 · 이벤트 0)
+    · TestL1EntryBlockedAfterLogicStopSale(D−1 매도 주문 · D 체결 open sell 10주).
+  B4 거짓(판정 불가 · 줄 없음 · 근거 없는 사유 → Decide 가 nil): TestL1HeldUnjudgeableNoSell(네 경우 매도 0) · TestL1UnjudgeableKeepsMASells(ma60 절반 · ma20 전량 그대로)
+    · TestL1HeldReasonSellsAll(control "" → ma60_break_volume 500).
+  B13 참(돌파 없음): TestL1InverseTrancheHeldWhileUnjudgeable(no cross — leg_blocked 0).
+  B14 참(돌파 · 판정 불가): TestL1InverseTrancheHeldWhileUnjudgeable(tranche 1 · 2 — 주문 0 · Tranche 불변 · leg_blocked logical_unjudgeable 한 줄).
+  B15(돌파 · 판정 됨): TestL1InverseTrancheHeldWhileUnjudgeable(judged next — 같은 차수 주문 · flag off — 후보 줄 없는 L1 전 단계도 같은 차수 주문, 변이 V01 생존 뒤 더함).
+  B4 참 뒤 continue: TestL1InverseTrancheHeldWhileUnjudgeable(reason — 같은 날 돌파여도 추가 매수 0, 변이 H05 생존 뒤 더함).
+  laneALogic 도우미(lanea_logic.go)의 표지 꺼짐 → ("", false): 기존 역배열 시험 전부가 B15 로 감(기대값 변경 0).
+
+- assembleLaneA(assemble_lanea.go): 분기 32 → 32 · 반환 · calls 대조 같음 — B3@74 의 조건만 `laneAPriceScreen(..) == ""` → `laneAInUniverse(..) && laneAPriceScreen(..) == ""`
+  (AST 는 조건 글자를 안 싣으므로 구조 같음만 증명). 후보군 밖 보유 줄(공급자가 붙임)은 점수를 매기지 않음.
+  B3 거짓(후보군 밖): TestL1AssembleKRHeldAndScreen(000400 — LaneAScores 에 보유 전용 종목 없음). B3 참: 같은 시험 000100 점수 · 기존 assemble 시험.
+
+- laneABDisc.Assemble(assemble_laneb.go): 분기 1 → 2 · **새 B2@31 if err := assembleLaneALogic(..); err != nil**(before B1 = after B1@28 → 줄 위치만).
+  B2 거짓: L1 조립 시험 전부(TestL1AssembleKRHeldAndScreen · TestL1AssembleKRCallsPerCandidate · TestL1AssembleKRLimitDefersAll · TestL1AssembleUSOperatingTurnOnly)
+    · 기존 run 시험(표지 켜짐 — 기대값 변경은 run_cmd_test 1곳뿐, 아래).
+  B2 참(조립 오류 — 목록 결정적 실패 · 세션 없음): 시험 없음(한도는 오류가 아님 — TestL1AssembleKRLimitSweep 가 한도 1~40 전부 단계를 씀을 고정). 오류는 그대로 위로 올라가 단계를 쓰지 않음(assembleLaneB 와 같은 모양) — 남은 위험으로 보고.
+
+- officialSupplier.supply(supply_official.go): 분기 8 → 8 · 바뀐 것은 signals 호출 인자(laneAHeld(prev, s.m) 하나 더)뿐.
+  TestSupplierFetchesHeldAndPendingSymbols(후보군 밖 계좌 A 보유 000040 이 CandidatesA 끝에 시가총액 nil 로 붙음) ·
+  TestL1SupplierPassesHeldA(세션 heldA = 그 시장 계좌 A 보유만 — 변이 A04 생존 뒤 더함).
+
+- officialSupplier.signals(supply_official.go): 분기 20 → 23 · 반환 6 → 7(새 ContainsFunc 닫힘의 return — heldB 닫힘과 같은 모양).
+  before B1~B7 = after B1~B7(줄 +1), **새 B8@362 range heldA · B9@363 if !ContainsFunc**, before B8~B17 = after B10~B19(종류 · 순서 같음),
+  **새 B20@404 range in.LaneALogic**(지연 기록 note), before B18~B20 = after B21~B23.
+  B8/B9 참(후보군 밖 보유를 붙임): TestSupplierFetchesHeldAndPendingSymbols(000040). B9 거짓(이미 후보군 안): 같은 시험의 후보군 종목 · TestL1AssembleKRHeldAndScreen(000200 은 후보군 안 보유).
+  B20: TestL1SupplierPassesHeldA(레인 A 논리 손절 기록에만 있는 refresh_deferred 보유 종목이 stdout 「공시 갱신 못 함」 줄에 실림 — 변이 A11 생존 뒤 더함).
+
+- reportCtx.body(report.go): 분기 15 → 15 · calls + laneALogicSection 하나(upsideNonPositive 와 logicStopRecords 사이).
+  TestL1ReportUnjudgeableCounts · TestL1ReportZeroAndUnseen · TestReportGoldenAndDeterministic · TestV5dOldLedgerReportUnchanged(골든 +5줄 — 새 절만)
+  · TestW3ccHeldNoncleanList(절 자리를 맨 끝에서 이 자리로 옮긴 까닭 — 맨 끝이면 인접 단언이 깨짐).
+
+- TestSupplierFetchesHeldAndPendingSymbols(run_cmd_test.go): 분기 17 → 17 · 바뀐 것은 B14@581 조건(len 2 → 3, [2] = 000040 · MarketCap nil) — 의도된 기대값 변경.
+  before AST 는 이 시험을 고치기 전에 만듦.
+
+## 새 함수(after 만 — 분기는 각 파일 AST 가 아니라 시험으로 고정)
+- lanea_logic.go: laneAHeld(정렬 · 중복 제거 · 그 시장 계좌 A 만 — TestL1SupplierPassesHeldA) · dayCtx.laneALogic(표지 꺼짐 / 줄 없음 · nil / 값 —
+  TestL1HeldUnjudgeableNoSell 「no line」 · 「another symbol's reason」(변이 H02 뒤) · TestL1InverseTrancheHeldWhileUnjudgeable flag off)
+- assemble_lanea_logic.go: assembleLaneALogic · laneALogicKR · laneALogicUS · laneALogicUSDecide · laneAInUniverse —
+  TestL1AssembleKRHeldAndScreen · TestL1AssembleKRCallsPerCandidate · TestL1AssembleKRLimitDefersAll · TestL1AssembleKRLimitSweep(변이 A07 · K02 뒤) ·
+  TestL1AssembleKRNoPeriodicReport(변이 K01 뒤) · TestL1AssembleUSOperatingTurnOnly · TestL1USDecideSyntheticInputs
+- report_l1.go: laneALogicSection — TestL1ReportUnjudgeableCounts · TestL1ReportZeroAndUnseen · TestL1VerifyRecomputes(옛 기록 「L1 전 기록 신호 단계 3개뿐」)

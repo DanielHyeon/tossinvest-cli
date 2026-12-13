@@ -1,0 +1,103 @@
+package main
+
+// report_l1.go 는 리포트의 레인 A 논리 손절 절임(L1, tasks 3.28 — 사람 결정 D10 82 5번 · D10 114).
+// 리포트 경로라 네트워크 · 공식 클라이언트를 import 하지 않음(offline_reach_test).
+// 「없음」 과 「못 봄」 을 가름: 표지(lane_a_logic_stop)가 켜진 신호 단계가 하나도 없는 시장은 0 이 아니라 「기록 없음」 이고,
+// 표지 없는 신호 단계(L1 전 기록 — 논리 손절 검사 없이 계산됨)는 세지 않고 그 단계 수를 따로 적음(조용히 빠지면 「신호가 없었다」 와 구분되지 않음).
+
+import (
+	"fmt"
+	"strings"
+)
+
+// l1ReportHead 는 레인 A 논리 손절 절의 머리임.
+const l1ReportHead = "\n## 논리 손절 기록(레인 A — 시장별 · 종목 · 일, 사람 결정 D10 82 5번 · D10 114)"
+
+// laneALogicSection 은 시장마다: 기록 갈래(사유 · 판정 불가 · 사유 없음 — 레인 B logicStopRecords 와 같은 갈래, 섞지 않음),
+// 사람 원문 D10 114 ① 의 두 수 (가) 가격 선판정을 통과했고 판정 불가인 후보(신호의 logic_unjudgeable 표지 — 뒤 검사에 가려진 후보 포함) ·
+// (나) 그중 판정 불가 하나 때문에 못 산 후보(신호 사유 logical_unjudgeable), 멈춘 역배열 추가 매수, US ② · ③ 「자동 판정 없음」.
+// 보유 종목(그 단계 기록의 held)은 신규 매수 대상이 아니라 (가) · (나) 에서 뺌.
+func (r *reporter) laneALogicSection(b *strings.Builder) {
+	b.WriteString(l1ReportHead + "\n\n")
+	for _, m := range []Market{MarketKR, MarketUS} {
+		var on []loaded
+		pre := 0
+		for _, l := range r.stages(m, stageSignals) {
+			if l.in.Day.LaneALogicStop {
+				on = append(on, l)
+			} else {
+				pre++
+			}
+		}
+		preNote := ""
+		if pre > 0 {
+			preNote = fmt.Sprintf("(L1 전 기록 신호 단계 %d개 — 논리 손절 검사 없음, 세지 않음)", pre)
+		}
+		if len(on) == 0 {
+			if pre > 0 {
+				fmt.Fprintf(b, "- %s %s(L1 전 기록 신호 단계 %d개뿐 — 논리 손절 검사 없음)\n", m, reportNoRecord, pre)
+			} else {
+				fmt.Fprintf(b, "- %s %s\n", m, reportNoRecord)
+			}
+			continue
+		}
+		var reasons, unknown []string
+		none := 0
+		var all, solo int
+		allSyms, soloSyms := map[string]bool{}, map[string]bool{}
+		blocked := 0
+		for _, l := range on {
+			held := map[string]bool{}
+			for _, rec := range l.in.LaneALogic {
+				who := l.ref.day + " " + rec.Symbol + " 후보"
+				if rec.Held {
+					held[rec.Symbol] = true
+					who = l.ref.day + " " + rec.Symbol + " 보유"
+				}
+				switch {
+				case rec.LogicStop == nil:
+					unknown = append(unknown, who)
+				case *rec.LogicStop == "":
+					none++
+				default:
+					filing := "접수번호 기록 없음"
+					if rec.LogicStopFiling != "" {
+						filing = "접수번호 " + rec.LogicStopFiling
+					}
+					reasons = append(reasons, who+" · "+*rec.LogicStop+" · "+filing)
+				}
+			}
+			for _, s := range l.sigs {
+				if s.Lane != "A" || !s.LogicUnjudgeable || held[s.Symbol] {
+					continue
+				}
+				all++
+				allSyms[s.Symbol] = true
+				if s.Reason == ReasonLogicalUnjudgeable {
+					solo++
+					soloSyms[s.Symbol] = true
+				}
+			}
+			for _, e := range l.acc.Events {
+				if e.Account == AccountA && e.Kind == EventLegBlocked && e.Reason == ReasonLogicalUnjudgeable {
+					blocked++
+				}
+			}
+		}
+		// 기록은 종목 · 일마다 하나라 기간이 길면 많아짐 — 머리 줄(건수) 아래 한 줄씩(logicStopRecords 와 같은 까닭, review §35).
+		var rows []string
+		for _, x := range reasons {
+			rows = append(rows, "사유: "+x)
+		}
+		for _, x := range unknown {
+			rows = append(rows, "판정 불가: "+x)
+		}
+		fmt.Fprintf(b, "- %s 기록(종목 · 일): 사유 %d건 · 판정 불가 %d건 · 사유 없음 %d건%s%s\n", m, len(reasons), len(unknown), none, preNote, subItems(rows))
+		fmt.Fprintf(b, "- %s 판정 불가로 안 산 후보(가격 선판정 통과 · 논리 손절 판정 불가, 보유 종목 제외): %d건(후보 · 일) · %d종목\n", m, all, len(allSyms))
+		fmt.Fprintf(b, "- %s 그중 판정 불가 하나 때문에 못 산 후보(다른 조건 전부 통과 — 신호 사유 logical_unjudgeable): %d건(후보 · 일) · %d종목\n", m, solo, len(soloSyms))
+		fmt.Fprintf(b, "- %s 멈춘 역배열 추가 매수(leg_blocked logical_unjudgeable, 단계 소비 없음): %d건\n", m, blocked)
+		if m == MarketUS {
+			fmt.Fprintf(b, "- %s 전환사채(②) · 감사의견(③): 자동 판정 없음(D10 82 5번 — US 는 분기 영업이익 ① 만 판정, 통과로 세지 않음)\n", m)
+		}
+	}
+}

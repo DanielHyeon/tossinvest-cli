@@ -1,0 +1,61 @@
+# a233 L1 — 골든 · 픽스처 diff [a233 3.28]
+# 명령: rtk proxy git diff --stat / git diff b15897dd0 -- tools/a233-lane-paper-compare/testdata/ tools/a233-lane-paper-compare/run_cmd_test.go
+# 다시 만든 방법: tools/a233-lane-paper-compare 에서 A233_WRITE_REPORT_GOLDEN=1 A233_WRITE_V5D_OLD_GOLDEN=1 go test -count=1 -run 'TestReportGoldenAndDeterministic|TestV5dOldLedgerReportUnchanged' . (메모리 상한 안) 뒤 쓰기 변수 없이 다시 돌려 GREEN.
+# 까닭: 리포트 본문에 새 절 「논리 손절 기록(레인 A …)」 이 생김(report.go body 의 laneALogicSection). 두 골든 모두 더한 줄만(+5/−0) — 기존 줄 바뀜 · 빠짐 0.
+#   두 골든 입력은 L1 전 형식(단계 표지 lane_a_logic_stop 없음)이라 절은 「이 기간 기록 없음(L1 전 기록 신호 단계 n개뿐 — 논리 손절 검사 없음)」 만 냄 — 옛 기록이 「신호가 없었다」 로 읽히지 않게 n 을 적음.
+# run_cmd_test.go TestSupplierFetchesHeldAndPendingSymbols: 후보군 밖 계좌 A 보유 000040 이 CandidatesA 끝에 붙는 것이 L1 의 의도된 변경(논리 손절 문서를 받으려면 줄이 있어야 함) — 기대값을 2 → 3 줄로 바꿈.
+# verify 옛 기록: 표지 없는 단계는 옛 규칙으로 재계산 → 신호 바이트 같음(TestL1VerifyRecomputes: 옛 형식 Verify 6 · 표지를 강제로 켜면 바이트가 갈림).
+
+ tools/a233-lane-paper-compare/run_cmd_test.go                        | 5 +++--
+ tools/a233-lane-paper-compare/testdata/a233-lot1b-report-golden.txt  | 5 +++++
+ .../testdata/a233-v5d-old-ledger-report-golden.txt                   | 5 +++++
+ 3 files changed, 13 insertions(+), 2 deletions(-)
+
+diff --git a/tools/a233-lane-paper-compare/run_cmd_test.go b/tools/a233-lane-paper-compare/run_cmd_test.go
+index 3f7ca0f25..9eb0f658f 100644
+--- a/tools/a233-lane-paper-compare/run_cmd_test.go
++++ b/tools/a233-lane-paper-compare/run_cmd_test.go
+@@ -577,8 +577,9 @@ func TestSupplierFetchesHeldAndPendingSymbols(t *testing.T) {
+ 	}
+ 	dClose := sig.Day.Daily["000030"][len(sig.Day.Daily["000030"])-1]
+ 	wantCap, _ := universeMarketCap(dClose.Close, "50")
+-	if len(sig.Day.CandidatesA) != 2 || sig.Day.CandidatesA[0].Symbol != "000030" || *sig.Day.CandidatesA[0].MarketCap != wantCap ||
+-		sig.Day.CandidatesA[0].Item2 != nil || sig.Day.CandidatesA[0].Sector != nil {
++	// L1: 후보군 밖 계좌 A 보유 종목(000040)은 레인 A 후보 뒤에 붙고 시가총액 nil(D10 113 (a) — 논리 손절 문서를 받게). US 보유(AAA)는 KR 단계에 안 붙음.
++	if len(sig.Day.CandidatesA) != 3 || sig.Day.CandidatesA[0].Symbol != "000030" || *sig.Day.CandidatesA[0].MarketCap != wantCap ||
++		sig.Day.CandidatesA[0].Item2 != nil || sig.Day.CandidatesA[0].Sector != nil || sig.Day.CandidatesA[2].Symbol != "000040" || sig.Day.CandidatesA[2].MarketCap != nil {
+ 		t.Errorf("레인 A 후보 %+v", sig.Day.CandidatesA)
+ 	}
+ 	b10 := sig.Day.Daily["000010"]
+diff --git a/tools/a233-lane-paper-compare/testdata/a233-lot1b-report-golden.txt b/tools/a233-lane-paper-compare/testdata/a233-lot1b-report-golden.txt
+index ba3944c45..279b95fb3 100644
+--- a/tools/a233-lane-paper-compare/testdata/a233-lot1b-report-golden.txt
++++ b/tools/a233-lane-paper-compare/testdata/a233-lot1b-report-golden.txt
+@@ -127,6 +127,11 @@
+ 
+ - 이 기간 기록 없음
+ 
++## 논리 손절 기록(레인 A — 시장별 · 종목 · 일, 사람 결정 D10 82 5번 · D10 114)
++
++- KR 이 기간 기록 없음(L1 전 기록 신호 단계 3개뿐 — 논리 손절 검사 없음)
++- US 이 기간 기록 없음(L1 전 기록 신호 단계 3개뿐 — 논리 손절 검사 없음)
++
+ ## 논리 손절 기록(레인 B, KR — 종목 · 일)
+ 
+ - 이 기간 기록 없음
+diff --git a/tools/a233-lane-paper-compare/testdata/a233-v5d-old-ledger-report-golden.txt b/tools/a233-lane-paper-compare/testdata/a233-v5d-old-ledger-report-golden.txt
+index 8d5c2a1c3..b40ac2c49 100644
+--- a/tools/a233-lane-paper-compare/testdata/a233-v5d-old-ledger-report-golden.txt
++++ b/tools/a233-lane-paper-compare/testdata/a233-v5d-old-ledger-report-golden.txt
+@@ -113,6 +113,11 @@
+ 
+ - 이 기간 기록 없음
+ 
++## 논리 손절 기록(레인 A — 시장별 · 종목 · 일, 사람 결정 D10 82 5번 · D10 114)
++
++- KR 이 기간 기록 없음(L1 전 기록 신호 단계 2개뿐 — 논리 손절 검사 없음)
++- US 이 기간 기록 없음
++
+ ## 논리 손절 기록(레인 B, KR — 종목 · 일)
+ 
+ - 이 기간 기록 없음

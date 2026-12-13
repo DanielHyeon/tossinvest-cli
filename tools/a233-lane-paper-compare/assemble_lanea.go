@@ -70,7 +70,8 @@ func assembleLaneA(ctx context.Context, ds *discSession, in *StageInput) error {
 	}
 	var pass []int
 	for i, cand := range in.Day.CandidatesA {
-		if laneAPriceScreen(c, cand.Symbol) == "" {
+		// 후보군 밖 줄(공급자가 붙인 계좌 A 보유 종목 — L1)은 점수를 매기지 않음: 신규 매수 대상이 아니고 논리 손절 문서만 받음(assemble_lanea_logic.go).
+		if laneAInUniverse(in.Universe, cand.Symbol) && laneAPriceScreen(c, cand.Symbol) == "" {
 			pass = append(pass, i)
 		}
 	}

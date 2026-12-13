@@ -1,0 +1,71 @@
+{
+  "file": "/tmp/claude-1000/s/670777079117/scratchpad/l1base/assemble_laneb.go",
+  "source_sha256": "35842e6797303baeec849743bff1332d5ed3ecf715a2a6e9c0b2633a4d58faa8",
+  "package": "main",
+  "function": "Assemble",
+  "receiver": "laneABDisc",
+  "signature": "laneABDisc.Assemble(params=3, results=1)",
+  "start": {
+    "line": 26,
+    "column": 1
+  },
+  "end": {
+    "line": 31,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 27,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 28,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 30,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 27,
+        "column": 12
+      },
+      "text": "assembleLaneA"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 30,
+        "column": 9
+      },
+      "text": "assembleLaneB"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 27,
+        "column": 5
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

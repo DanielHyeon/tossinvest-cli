@@ -1,0 +1,10 @@
+# a233 L1 — check_analysis 출력(전문) [a233 3.28]
+# 명령: systemd-run --user --scope --quiet -p MemoryMax=6G -p MemorySwapMax=0 -p OOMPolicy=continue python3 tools/logic-map/check_analysis.py --change a233-value-and-trend-lanes-paper-compared
+# 잰 순간: 2026-12-14T06:59:32+09:00 · HEAD b15897dd08cd + L1 작업 트리(미커밋) · rc=1
+# 판정: rc 1 의 누락 셋은 전부 analysis/harness/minute_coverage.go(main · dailyDepthRun · last) — 브리프가 미리 적은 L1 전부터의 누락과 같음.
+#   L1 이 고친 함수(laneACheck · laneASignals · assembleLaneA · laneABDisc.Assemble · supply · signals · body · TestSupplierFetchesHeldAndPendingSymbols)는 누락 목록에 없음.
+#   tools/a233-lane-paper-compare 는 change base 에 없는 새 디렉터리라 required 에 들지 않음(required 3 = minute_coverage 셋뿐).
+
+[logic-map] a233-value-and-trend-lanes-paper-compared: base 6a58cdd29a81 → working tree (no landed-commit.txt in HEAD) required 3 function(s) — judged at HEAD b15897dd08cd
+[logic-map] a233-value-and-trend-lanes-paper-compared: the target is the working tree, so this window also holds 284 commit(s) that landed after the base and every existing function they changed is required here too — `--record-landing` cannot narrow it: no landing recorded — no `revision: current` evidence pins a landing for this change
+[logic-map] missing Function Logic Map for 3 function(s) modified between base 6a58cdd29a81 and working tree (no landed-commit.txt in HEAD): openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/minute_coverage.go:main, openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/minute_coverage.go:dailyDepthRun, openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/minute_coverage.go:last

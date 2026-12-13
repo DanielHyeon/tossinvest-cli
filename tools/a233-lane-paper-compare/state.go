@@ -59,6 +59,9 @@ type StageInput struct {
 	// omitempty 라 그 밖 단계의 inputs.json 바이트는 이 필드가 없던 때와 같음.
 	LaneBRecords []LaneBRecord `json:"lane_b_records,omitempty"`
 	LaneBCalls   *LaneBCalls   `json:"lane_b_calls,omitempty"`
+	// LaneALogic 은 레인 A 논리 손절 판정 기록임(L1 — 계좌 A 보유 종목 ∪ 가격 통과 후보, 후보 순서, assemble_lanea_logic.go). 리포트만 읽음.
+	// 레인 A 조립기가 돈 단계는 Day.LaneALogicStop 이 켜짐 — 「기록 있음」 은 그 표지로 가름(이 목록은 omitempty 라 0건이면 없음과 같은 모양).
+	LaneALogic []LaneALogicRecord `json:"lane_a_logic_stops,omitempty"`
 	// Universe 는 신호 단계가 쓴 후보군임(design D12 — 주 1회 갱신은 그 주 첫 단계의 이 기록을 다음 실행이 다시 읽음).
 	// 체결 단계와 공급자 없는 시험 입력에서는 nil 이고 omitempty 라 그때 inputs.json 바이트는 이 필드가 없던 때와 같음.
 	Universe *UniverseRecord `json:"universe,omitempty"`

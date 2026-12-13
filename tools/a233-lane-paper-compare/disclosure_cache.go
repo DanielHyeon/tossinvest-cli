@@ -134,6 +134,8 @@ type discSession struct {
 	held     []string
 	// heldB 는 직전 원장의 그 시장 레인 B 계좌(B · B-noavg) 열린 포지션 종목임(사람 결정 D10 75 — 가격 선판정과 무관하게 공시를 받는 「보유 종목」).
 	heldB []string
+	// heldA 는 직전 원장의 그 시장 계좌 A 열린 포지션 종목임(L1 — 가격 선판정 · 후보군과 무관하게 논리 손절 문서를 받는 「보유 종목」, D10 113 (a)).
+	heldA []string
 	// market 은 세션의 시장임 — 메우기의 기업개황 수집일을 그 시장 현지 날짜로 바꿀 때 씀(단계 날짜가 곧 현지 날짜).
 	market Market
 }

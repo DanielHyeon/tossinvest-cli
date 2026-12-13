@@ -1,0 +1,101 @@
+{
+  "file": "tools/a233-lane-paper-compare/assemble_laneb.go",
+  "source_sha256": "8a0cd9e88580024d48fd26cf1db67cef213329ae84905b530fa07935e1f5958e",
+  "package": "main",
+  "function": "Assemble",
+  "receiver": "laneABDisc",
+  "signature": "laneABDisc.Assemble(params=3, results=1)",
+  "start": {
+    "line": 27,
+    "column": 1
+  },
+  "end": {
+    "line": 35,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 28,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 31,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 29,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 32,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 34,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 28,
+        "column": 12
+      },
+      "text": "assembleLaneALogic"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 31,
+        "column": 12
+      },
+      "text": "assembleLaneA"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 34,
+        "column": 9
+      },
+      "text": "assembleLaneB"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 28,
+        "column": 5
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 31,
+        "column": 5
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

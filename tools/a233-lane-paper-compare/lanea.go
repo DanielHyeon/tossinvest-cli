@@ -28,21 +28,24 @@ const (
 // CandidateSignal 은 레인 후보 하나의 그날 신호 판정임(계좌와 무관 — B 와 B-noavg 가 같은 값을 받음).
 // Pass 는 레인 규칙 통과, Reason 은 통과 못 한 첫 사유(미보유 사유).
 type CandidateSignal struct {
-	Lane        string `json:"lane"`
-	Symbol      string `json:"symbol"`
-	Pass        bool   `json:"pass"`
-	Reason      string `json:"reason,omitempty"`
-	Item7       *int   `json:"item7,omitempty"`
-	Total       *int   `json:"total,omitempty"`
-	Entry       string `json:"entry,omitempty"`
-	Inverse     bool   `json:"inverse,omitempty"`
-	Upside      string `json:"upside,omitempty"`
-	Ready       bool   `json:"ready,omitempty"` // 레인 B 상승여력 30~50%: 「준비」 기록만
-	CloseSource string `json:"close_source"`
-	mcap        *big.Rat
-	upside      *big.Rat
-	high52      *big.Rat
-	sector      string
+	Lane    string `json:"lane"`
+	Symbol  string `json:"symbol"`
+	Pass    bool   `json:"pass"`
+	Reason  string `json:"reason,omitempty"`
+	Item7   *int   `json:"item7,omitempty"`
+	Total   *int   `json:"total,omitempty"`
+	Entry   string `json:"entry,omitempty"`
+	Inverse bool   `json:"inverse,omitempty"`
+	Upside  string `json:"upside,omitempty"`
+	Ready   bool   `json:"ready,omitempty"` // 레인 B 상승여력 30~50%: 「준비」 기록만
+	// LogicUnjudgeable 은 레인 A 가격을 통과했고 논리 손절이 판정 불가인 후보 표지임(L1 — 사유와 따로: 뒤 검사에 가려진 후보도 리포트가 셈, D10 114 (나)).
+	// 빈 값이면 signals.json 바이트가 이 필드 전과 같음(레인 B 는 쓰지 않음).
+	LogicUnjudgeable bool   `json:"logic_unjudgeable,omitempty"`
+	CloseSource      string `json:"close_source"`
+	mcap             *big.Rat
+	upside           *big.Rat
+	high52           *big.Rat
+	sector           string
 }
 
 // laneAItem7 은 채점 항목 7(수급·차트, 0~2점)임: 일(종가 > 20일선)·주(주봉 종가 > 20주선)·월(월봉 종가 > 10개월선)이 모두 참이고
@@ -220,6 +223,9 @@ func laneACheck(c *dayCtx, cand CandidateA, sig *CandidateSignal) string {
 	if chasing {
 		return "near_resistance"
 	}
+	// 가격을 통과한 후보의 논리 손절 판정 불가 표지(L1 — 사유와 따로 남김: 뒤의 공시 · 점수 · 실적 구간 검사에 가려진 후보도 리포트가 셈, D10 114 (나)).
+	// 표지가 꺼진 단계(L1 전 기록 · 조립기 없는 입력)는 늘 false — signals.json 바이트가 L1 전과 같음.
+	sig.LogicUnjudgeable = c.in.LaneALogicStop && cand.LogicStop == nil
 	// 공시 문서를 읽을 수 없어서 빈 항목이면 그 표지가 사유(사람 결정 D10 71 — 「공시 없음」과 「서버 이상」을 가름). 시가총액 nil 은 공급 쪽 결측이라 언제나 input_missing.
 	if cand.DisclosureGap != "" && cand.MarketCap != nil && (cand.Item2 == nil || cand.Item3 == nil || cand.Item4 == nil || cand.Item6 == nil || cand.Sector == nil) {
 		return cand.DisclosureGap
@@ -251,6 +257,16 @@ func laneACheck(c *dayCtx, cand CandidateA, sig *CandidateSignal) string {
 			return "earnings_window_estimate" // 미보유 사유: 실적 추정 구간(design D5)
 		}
 	}
+	// 논리 손절(L1 — 사람 결정 D10 114 ① 「레인 A 신규 매수도 논리 손절을 봅니다」). 맨 끝에 둬 logical_unjudgeable 가 「다른 조건은 다 통과했고
+	// 이것 하나 때문에 못 삼」 을 뜻하게 하고, 앞 검사(특히 가격 선판정이 기대는 input_missing)를 가리지 않게 함. 표지가 꺼진 단계는 검사 없음(옛 기록 재계산 불변).
+	if c.in.LaneALogicStop {
+		switch {
+		case cand.LogicStop == nil:
+			return ReasonLogicalUnjudgeable // 판정 불가 — 사지 않음(통과로 흘리지 않음)
+		case *cand.LogicStop != "":
+			return "logic_stop" // 사유 있음 — 사지 않음(레인 B 신규 후보와 같은 글자)
+		}
+	}
 	return ""
 }
 
@@ -277,6 +293,13 @@ func (a *Account) laneASignals(c *dayCtx, sigs []CandidateSignal, log *DayLog) e
 	var buys []Order
 	for _, p := range a.Positions {
 		if p.Market != m {
+			continue
+		}
+		// 논리 손절(L1 — 브리프 규칙 표 「보유 · 사유」): 사유가 있으면 D+1 시가 전량 정리, 그 종목의 나머지 판정은 건너뜀(laneBSignals 와 같은 모양 ·
+		// 일봉 유무보다 앞). 판정 불가는 매도하지 않고 아래 역배열 추가 매수만 멈춤 — 20일선 · 60일선 매도 · 국면 축소는 그대로 돎.
+		stop, unjudged := c.laneALogic(p.Symbol)
+		if stop != "" {
+			mergeSell(sells, m, p.Symbol, mustRat(p.Qty), "logic_stop:"+stop, c.in.Date)
 			continue
 		}
 		s, why := c.seriesAt(p.Symbol)
@@ -308,7 +331,13 @@ func (a *Account) laneASignals(c *dayCtx, sigs []CandidateSignal, log *DayLog) e
 			if p.Tranche == 2 {
 				n = 60
 			}
-			if up, err := cross(s, n, true); err == nil && up {
+			switch up, err := cross(s, n, true); {
+			case err != nil || !up:
+			case unjudged:
+				// 논리 손절 판정 불가(사람 원문 D10 114 ②): 차수 주문을 내지 않고 Tranche 도 그대로(단계 소비 없음) — 돌파가 맞은 회차에만 사유를 남김
+				// (ATR 결측 때 레인 B 레그와 같은 규칙: EventLegBlocked). 다음 회차에 판정이 돌아오고 돌파가 다시 서면 같은 차수 주문.
+				log.event(a, m, p.Symbol, EventLegBlocked, ReasonLogicalUnjudgeable, "")
+			default:
 				buys = append(buys, Order{Market: m, Symbol: p.Symbol, Sector: p.Sector, Side: SideBuy, Kind: OrderEntry,
 					Budget: fmtMoney(m, floorTo(mul(mul(stockMax, oneThird), b.equity), moneyUnit[m])), Tranche: p.Tranche + 1, SignalDate: c.in.Date})
 			}
