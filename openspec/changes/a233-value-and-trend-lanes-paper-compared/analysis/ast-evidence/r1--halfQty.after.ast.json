@@ -1,0 +1,116 @@
+{
+  "file": "tools/a233-lane-paper-compare/account.go",
+  "source_sha256": "da998836cf7a28de1bf52a278e47aa64dfc0eaa08691c27dce0bdc1758c3cfa2",
+  "package": "main",
+  "function": "halfQty",
+  "signature": "halfQty(params=1, results=2)",
+  "start": {
+    "line": 903,
+    "column": 1
+  },
+  "end": {
+    "line": 912,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 905,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 908,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 909,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 911,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 905,
+        "column": 5
+      },
+      "text": "qty.IsInt"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 906,
+        "column": 10
+      },
+      "text": "ratio"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 908,
+        "column": 10
+      },
+      "text": "floorTo"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 908,
+        "column": 18
+      },
+      "text": "quo"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 908,
+        "column": 51
+      },
+      "text": "h.Sign"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 904,
+        "column": 2
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 906,
+        "column": 3
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 908,
+        "column": 5
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

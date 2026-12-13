@@ -1,0 +1,21 @@
+# a233 R1 RED — 거울 파일(rules/rules-2026-12-13.json) 없이 R1 시험을 돌림. HEAD 32444b498 + 작업 트리(rules_dump.go · 시험 · 리터럴 뽑기), rules/ 없음: ls: cannot access 'rules': No such file or directory
+# 명령: systemd-run --user --scope --quiet -p MemoryMax=6G -p MemorySwapMax=0 -p OOMPolicy=continue rtk proxy go test -count=1 -run 'TestRules' -v .
+=== RUN   TestRulesFileMatchesCode
+    rules_dump_test.go:130: 파일 없음: /mnt/D/Axipient/workspace/TossOS.worktrees/a233-r1/tools/a233-lane-paper-compare/rules/rules-2026-12-13.json — 도구 폴더에서 `go run . rules-dump > rules/rules-2026-12-13.json` 로 만듦
+--- FAIL: TestRulesFileMatchesCode (0.00s)
+=== RUN   TestRulesDumpHasNoRuleLiterals
+--- PASS: TestRulesDumpHasNoRuleLiterals (0.00s)
+=== RUN   TestRulesFileKeysMatch1209
+    rules_dump_test.go:356: 파일 없음: /mnt/D/Axipient/workspace/TossOS.worktrees/a233-r1/tools/a233-lane-paper-compare/rules/rules-2026-12-13.json — 도구 폴더에서 `go run . rules-dump > rules/rules-2026-12-13.json` 로 만듦
+--- FAIL: TestRulesFileKeysMatch1209 (0.00s)
+=== RUN   TestRulesSplitKeysShareOneConstant
+    rules_dump_test.go:436: 파일 없음: /mnt/D/Axipient/workspace/TossOS.worktrees/a233-r1/tools/a233-lane-paper-compare/rules/rules-2026-12-13.json — 도구 폴더에서 `go run . rules-dump > rules/rules-2026-12-13.json` 로 만듦
+--- FAIL: TestRulesSplitKeysShareOneConstant (0.00s)
+=== RUN   TestRulesFileReadByTestsOnly
+--- PASS: TestRulesFileReadByTestsOnly (0.03s)
+=== RUN   TestRulesReportTextMatchesConstants
+--- PASS: TestRulesReportTextMatchesConstants (0.01s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.046s
+FAIL
+# rc 1

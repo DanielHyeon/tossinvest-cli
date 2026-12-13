@@ -1,0 +1,165 @@
+{
+  "file": "tools/a233-lane-paper-compare/rules_dump.go",
+  "source_sha256": "c7563ab7d007468d1b9136dbe40eac2d9d80231797037bafc873ef928c0c52ae",
+  "package": "main",
+  "function": "rulesDiffs",
+  "signature": "rulesDiffs(params=1, results=1)",
+  "start": {
+    "line": 154,
+    "column": 1
+  },
+  "end": {
+    "line": 175,
+    "column": 2
+  },
+  "branches": null,
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 156,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 158,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 159,
+        "column": 3
+      },
+      "text": "row"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 160,
+        "column": 3
+      },
+      "text": "row"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 162,
+        "column": 3
+      },
+      "text": "row"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 162,
+        "column": 12
+      },
+      "text": "fmt.Sprintf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 162,
+        "column": 126
+      },
+      "text": "json.Number"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 164,
+        "column": 3
+      },
+      "text": "row"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 165,
+        "column": 3
+      },
+      "text": "row"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 165,
+        "column": 52
+      },
+      "text": "json.Number"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 166,
+        "column": 3
+      },
+      "text": "row"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 167,
+        "column": 3
+      },
+      "text": "row"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 167,
+        "column": 45
+      },
+      "text": "json.Number"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 168,
+        "column": 3
+      },
+      "text": "row"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 169,
+        "column": 3
+      },
+      "text": "row"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 171,
+        "column": 3
+      },
+      "text": "row"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 172,
+        "column": 3
+      },
+      "text": "row"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 155,
+        "column": 2
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

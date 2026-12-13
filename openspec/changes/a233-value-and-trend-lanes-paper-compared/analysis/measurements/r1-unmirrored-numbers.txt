@@ -1,0 +1,475 @@
+# r1-unmirrored-numbers — 「규칙 값인데 rules 파일에 없는 수」 (R1 브리프 §4 · D10 110 자잘한 것 3)
+#
+# 무엇을 쟀나
+#   - 모집단: tools/a233-lane-paper-compare 의 _test 아닌 여섯 파일
+#     report.go(bedc508ad1beea5c…) · edgar.go(db4315ae09df7dad…) · disclosure_asof.go(6fac043c72d05823…)
+#     disclosure_cache.go(58b7cdcdfb463081…) · disclosure_dividend.go(d9701965f847d280…) · disclosure_http.go(c38b170bd15d4c0d…)
+#     (sha256 앞 16자 · 로트 작업 트리, 이 여섯 파일은 R1 이 고치지 않음 — base 32444b498 과 같음)
+#   - 방법: 정규식이 아니라 go/ast 로 「수가 든 식」 을 하나씩 열거(analysis/harness/r1_scan/scan.go) →
+#     파일:줄 표로 분류(analysis/harness/r1_scan/classify.py — 손으로 고른 행은 전부 그 파일의 OVERRIDE 에 있음).
+#     열거 종류: num-lit(수 리터럴) · conv-call(ratio · big.NewRat · NewInt 등 글자→수 호출) · digit-string(숫자가 든 글자 리터럴)
+#   - 재현: go build -o <스크래치>/r1scan scan.go 뒤
+#     <스크래치>/r1scan report.go edgar.go disclosure_{asof,cache,dividend,http}.go | python3 classify.py
+#     (도구 디렉터리에서, go build 는 systemd-run MemoryMax=6G 안에서). 두 번 돌려 열거 바이트 동일(cmp) 확인.
+#
+# 열거 총수 364 = num-lit 229 · conv-call 7 · digit-string 128
+#   파일별: report.go 217 · edgar.go 78 · disclosure_cache.go 44 · disclosure_http.go 20 · disclosure_asof.go 3 · disclosure_dividend.go 2
+#
+# 분류별 수(364)
+#   R   규칙 값(파일에 없음)        8   — 아래 표 1 에 전부
+#   O   운영 상수(호출·캐시·권한)   16  — 아래 표 2 에 전부
+#   F   외부 서식(날짜 배치·정규식·서식 번호·상태 코드·경로·사유 코드 이름)  60
+#   P   배관(0·1·인덱스·배열 크기·단위 환산·오류 문구)                      209
+#   D   리포트 표시(문구·표시 자릿수·집계 창)                               56
+#   D/T 리포트 문구 — 숫자를 TestRulesReportTextMatchesConstants 가 상수와 대조  15
+#   파일 × 분류: report.go R7 · D56 · D/T15 · F7 · P132 | edgar.go R1 · F35 · P42 |
+#               disclosure_cache.go O9 · F11 · P24 | disclosure_http.go O7 · F4 · P9 | disclosure_asof.go F1 · P2 | disclosure_dividend.go F2
+#
+# 표 1 — 규칙 값(R) 8 개: 사람이 파일에 넣을지 정함(R1 은 넣지 않음 — 브리프 「a233 고유 값은 파일에 넣지 않고 표로」)
+#   위치             | 식                        | 값          | 뜻                                                   | 상수?
+#   report.go:50     | judgeWeeks []int{8,10,12} | 8 · 10 · 12 | 판정 일정(D9) — 8주 판정, 모자라면 10 · 12주로 연장     | 있음(judgeWeeks)
+#   report.go:53     | judgeMinCloses            | 10          | 판정에 필요한 최소 청산 건수                            | 있음
+#   report.go:54     | prelimWeeks               | 4           | 「예비」 표시 시작(관측 4주 이상 8주 미만)              | 있음
+#   report.go:524    | 10*n > 3*obs              | 10 · 3      | 20일선 아래·200일선 위 날이 관측의 30% 초과면 경고(design D7·D9 5b) | 없음 — 식 안 리터럴
+#   edgar.go:663     | y > a.fy-3                | 3           | US 무배당 판정이 보는 회계연도 수(no_dividend_3y)      | 없음 — 식 안 리터럴(KR 은 OpenDART 서식 칸 셋 — opendart.go 434-447, 수 아님)
+#   (judgeWeeks 의 8 · 10 · 12 를 셋으로 세어 R = 8: 50×3 + 53 + 54 + 524×2 + 663)
+#
+# 표 2 — 운영 상수(O) 16 개: 판정 규칙이 아니라 호출 한도 · 캐시 · 재시도 · 권한
+#   disclosure_cache.go:49  discCompanyTTL 30 × 24h(D10 71)        | :52 discNotJSONBackoff 1·2·4초 | :166 캐시 디렉터리 0o700
+#   disclosure_cache.go:229 discCacheMaxFile = 2 × discMaxBody      | :485 HTTP 4xx 가 아니면 일시 오류(경계 400 · 500)
+#   disclosure_http.go:36   dartDailyLimit 2000(design D3)          | :38 edgarMinInterval 초당 5회(design D3) | :41 discTimeout 30초
+#   disclosure_http.go:43   discMaxBody 64 << 20                    | :179 HTTP 300 미만 성공 · 400 이상 실패
+#
+# 경계 행(분류는 했으나 사람이 다르게 볼 수 있음)
+#   report.go:1259  ratio("0.6") — 리포트 「매입 시 52주 고가 대비 -40% 이하」 묶음 문턱. 판정이 아니라 리포트 묶음이라 D. 식 안 리터럴.
+#   report.go:1156  []int{4, 8} — 「신호 단위 4·8주 수익」 집계 창. D. 식 안 리터럴(문구 report.go:1146 의 4·8주 · 28·56일과 상수로 안 묶임).
+#   edgar.go:432    a.quarters*91 ± 7 — XBRL 사실의 기간 길이 확인(분기 = 91일 ± 7일). 자료 고르기 문턱이라 F.
+#   edgar.go:179    "8-K" · "2.02" — 실적 발표 서식 · 항목 번호. 외부 서식이라 F.
+#
+# 이 세 파일 밖(R1 이 열거하지 않음 — 아래 「조사 (나) 재계수」 와 「덧붙임」 참조)
+#
+# 조사 (나) 「Go 에만 있는 규칙 값」 40 행 재계수 — 로트 작업 트리(base 32444b498 + R1 편집)에서 줄 번호를 다시 열어 확인
+#   결과: 40 행 중 2 행은 R1 이 새 키로 거울에 넣음(사람 결정 D10 110 의 「다름」 9 곳 셋째 · 넷째를 적으려면 필요), 38 행은 여전히 파일에 없음.
+#   줄 번호가 바뀐 행은 하나(31 — R1 이 valuation.go var 블록에 정밀식 계수 넷을 꺼내 5줄 내려감).
+#   번호 | 값                                         | 위치(지금)                     | 파일에?
+#   1    | cashMin 0.2                                | account.go:72                  | 없음
+#   2    | newBuysPerDay 2                            | account.go:75                  | 없음
+#   3    | seedCash KR 3,000,000 / US 100.00          | account.go:71                  | 없음
+#   4    | usBelow200Cap 0.5                          | account.go:74                  | **있음 — 새 키 regime.us_laneA_below200_cap(다름 3 번 근거)**
+#   5    | capExcessAlert 0.1                         | regime_cap.go:16               | **있음 — 새 키 regime.cap_excess_alert(다름 4 번 근거)**
+#   6    | reduceQtyUnit KR 1 / US 0.01               | regime_cap.go:19               | 없음
+#   7    | 정정 매도 순서(평가액 큰 순, 같으면 코드 순) | lanea.go:405-410               | 없음
+#   8    | regimeStaleTradingDays 2                   | regime.go:44                   | 없음
+#   9    | ma20Days / ma200Days 20 / 200              | regime.go:67-68                | 없음(키 이름 above20 · above200 에만 — 값 아님)
+#   10   | qtyUnit US 0.0001                          | account.go:82                  | 없음
+#   11   | moneyUnit                                  | account.go:80                  | 없음(atr.rounding 은 priceUnit — 다른 표)
+#   12   | laneAPass 8                                | lanea.go:13                    | 없음
+#   13   | laneAFull 10                               | lanea.go:14                    | 없음
+#   14   | chaseBand 0.97                             | lanea.go:16                    | 없음
+#   15   | priorHighBars 60                           | rules.go:23                    | 없음
+#   16   | nearHighBand 0.9                           | lanea.go:17                    | 없음
+#   17   | 1차 비율 1/3 · 2/3                         | lanea.go:18-19                 | 없음
+#   18   | reentryWaitDays 2                          | lanea.go:20                    | 없음
+#   19   | bars52Weeks 250                            | rules.go:22                    | 없음
+#   20   | avgVolumeBars 20                           | rules.go:24                    | 없음
+#   21   | 항목 7 이평 5·20·60·120일 · 20주 · 10개월   | lanea.go:56,61,65              | 없음(식 안 리터럴)
+#   22   | 목표 뒤 20일선 이탈 전량(ma20_break)        | lanea.go:293-294               | 없음
+#   23   | 역배열 2·3차(20일 · 60일 회복)              | lanea.go:306-314               | 없음(식 안 리터럴 20 · 60)
+#   24   | laneBReady 0.3 / valUpsideReady 0.3        | laneb.go:15 / valuation.go:117 | 없음
+#   25   | legBudget 0.1                              | laneb.go:17                    | 없음
+#   26   | legCapRatio 0.3                            | laneb.go:18                    | 없음
+#   27   | avgPrice 0.99 / avgPriceDefense 0.98       | laneb.go:22-23                 | 없음(entry_discount 0.02 는 legDiscount — 다른 상수)
+#   28   | 차트 조건 2 · 3, 0.25, 52 · 104 · 26, 중간값 | laneb.go:25-30,69              | 없음(중간값 ÷ 2 는 식 안 리터럴)
+#   29   | reentryDays 14 + 주봉 바닥 6주             | laneb.go:31,76-94              | 없음(6 은 식 안 리터럴)
+#   30   | 국면 악화 시 레인 B 신규 금지               | laneb.go:248-250               | 없음
+#   31   | 간이식 (EPS × 10 + BPS) / 2(기록만)         | valuation.go:307-308(전 302-303)| 없음
+#   32   | 재무 필터 0.15 · 0.67 · 5 · 1, C 100% · F 600% | finfilter.go:108-111,125-126 | 없음
+#   33   | 채점 문턱 20% · 15% · 10% · 100% · 200% · 2% | score.go:52-57               | 없음
+#   34   | earnWindowTradingDays 3                    | earnings.go:37                 | 없음
+#   35   | form4WindowDays 30 / form4ClusterMin 3     | form4.go:46-47                 | 없음
+#   36   | universeTop KR 200 / US 500                | universe.go:29                 | 없음(US 500 은 이번에 리포트 문구 시험이 상수와 대조)
+#   37   | gapProxyMaxOffsetMin 5                     | minute.go:46                   | 없음
+#   38   | KR 동시호가 이름표 +1분                     | session.go:24                  | 없음
+#   39   | 상승여력 1e-6 내림                          | assemble_laneb.go:377          | 없음
+#   40   | 리포트 전용 0.6 · 10 · 4 · 3                | report.go:1259, 53-54 · report_v4.go:15 | 없음(위 표 1 · 경계 행과 겹침)
+#
+# 덧붙임 — 조사 40 행에도, 위 세 파일 열거에도 없던 상수(R1 이 `const X = N` · `X = N //` 꼴만 grep 으로 본 것 — 이 꼴 밖은 「안 봤음」)
+#   report_w3cc.go:41      unjudgedStreakMin 3       — 논리 손절 판정 불가 경고 연속 수(D10 66 → D10 92)       규칙 값(경고)
+#   opendart.go:696        dartCBListWindowMonths 3  — 전환사채 목록 한 질의 창(달, D10 84 · OpenDART 3개월 제한) 운영(호출 창)
+#   opendart_audit.go:333  dartAuditNegationWindow 12 — 감사의견 부정 낱말 창(rune, D10 76)                   규칙 값(감사의견 판정)
+#   opendart_audit.go:336  dartAuditSentenceMax 200  — 리포트에 싣는 원문 문장 상한(rune, D10 74)              리포트 표시
+#   opendart_audit.go:519  dartAuditCleanTermWindow 17 — 「적정」 용어 뒤 창(rune, A4)                       규칙 값(감사의견 판정)
+#   state.go:26            maxFillDays 10            — 한 번에 메우는 빠진 거래일 상한(design D8)               운영(실행 한도)
+#   markethours.go:23      marketHoursKRExitRun 15:45 — KR 청산 회차 시각                                      운영(실행 시각)
+#   opendart.go:44         dartCorpCodeMaxXML 128 MiB · opendart.go:575 dartListPageCount 100 · run_cmd.go:24 officialHTTPTimeout 15초  운영
+#   (atrWindow 14 · laneBSteps 7 · maxAveraging 3 등은 이미 거울에 있음 — atr.window · sell_ladder.steps · averaging.max_tranches)
+#   account_day.go:646    half := ratio("0.5")      — entryWithGap 의 「절반」 배율(지수 -3% · 종목 -2% 이면 예산 × 0.5, 겹치면 × 0.25)  규칙 값
+#     (외부 리뷰 지적 6: 거울 키 index_gap_halve_at · stock_gap_halve_at 이 이 배율에 기대지만 12-09 에 대응 키가 없어 R1 은 뽑지 않음 —
+#      뽑으면 거울 밖 선언이 하나 늘 뿐이라 사람 판단: 새 키로 거울에 넣을지 · 그대로 둘지)
+#
+# 전체 열거표(364 행) — 열: 파일:줄 · 종류 · 분류 · 식 또는 「수[문구 속 수] 문구 앞 16자」 · 메모
+#   문자열은 수 토큰과 앞 16자만 적음(저장소 산출물에 회사명 · 종목 기호가 섞이지 않게 — 전문은 파일:줄로 볼 것)
+report.go:22	digit-string	D	수[4] v4 수동 계좌와 출처·종목 …	
+report.go:25	digit-string	D/T	수[500·500·500] US 후보군은 「S&P 500…	
+report.go:26	digit-string	D	수[6] NOT_EVALUATED: 레…	
+report.go:27	digit-string	D	수[52] KR 일봉은 NXT 포함 — …	
+report.go:31	digit-string	D	수[10·7] 배당은 세전 · 현금 적립 ·…	
+report.go:33	digit-string	D	수[4] Form 4 클러스터 플래그는…	
+report.go:36	digit-string	D/T	수[52·2] 52주 고가가 진입가 아래 —…	
+report.go:42	digit-string	D/T	수[9·1·10·51] US 배당 증거 개념 9 개 …	
+report.go:50	num-lit	R	8	judgeWeeks 8·10·12 — 판정 일정(D9)
+report.go:50	num-lit	R	10	judgeWeeks 8·10·12 — 판정 일정(D9)
+report.go:50	num-lit	R	12	judgeWeeks 8·10·12 — 판정 일정(D9)
+report.go:53	num-lit	R	10	judgeMinCloses 10 — 판정 최소 청산 건수
+report.go:54	num-lit	R	4	prelimWeeks 4 — 예비 표시 시작 주
+report.go:133	num-lit	P	0	
+report.go:133	num-lit	P	1	
+report.go:134	num-lit	P	1	
+report.go:147	digit-string	D	수[233] # a233 레인 A · B …	머리줄 관측 주 수(days / 7)
+report.go:147	num-lit	D	7	머리줄 관측 주 수(days / 7)
+report.go:149	digit-string	D/T	수[4·8] **예비** — 관측 4주 이…	
+report.go:154	digit-string	D	수[9] \n## 판정(D9 일정)\n…	
+report.go:173	digit-string	F	수[2006·01·02] 2006-01-02	날짜 배치
+report.go:175	num-lit	P	0	
+report.go:177	digit-string	F	수[2006·01·02] 2006-01-02	날짜 배치
+report.go:179	num-lit	P	0	
+report.go:181	num-lit	P	24	
+report.go:186	num-lit	P	3	
+report.go:191	num-lit	P	0	
+report.go:192	digit-string	P	수[233] a233: as-of %s i…	오류 문구
+report.go:194	num-lit	P	7	
+report.go:195	num-lit	P	0	
+report.go:196	num-lit	P	0	
+report.go:198	digit-string	F	수[2006·01·02] 2006-01-02	날짜 배치
+report.go:199	num-lit	P	3	
+report.go:204	num-lit	P	0	
+report.go:204	num-lit	P	0	
+report.go:204	num-lit	P	7	
+report.go:204	digit-string	F	수[2006·01·02] 2006-01-02	날짜 배치
+report.go:221	num-lit	P	1	
+report.go:233	digit-string	D/T	수[2] %s: 판정 보류(청산 %d건…	
+report.go:248	num-lit	P	0	
+report.go:252	num-lit	P	3	
+report.go:253	num-lit	P	3	
+report.go:279	conv-call	D	big.NewInt(1)	fmtSigned 자릿수
+report.go:279	conv-call	D	big.NewInt(10)	fmtSigned 자릿수
+report.go:280	num-lit	P	0	
+report.go:282	num-lit	P	0	
+report.go:290	conv-call	D	ratio("100")	pct — 백분율 표시(× 100, 소수 2자리)
+report.go:290	num-lit	D	2	pct — 백분율 표시(× 100, 소수 2자리)
+report.go:298	num-lit	D	1	groupThousands
+report.go:302	num-lit	D	0	groupThousands
+report.go:304	num-lit	D	0	groupThousands 3자리 묶음
+report.go:304	num-lit	D	3	groupThousands 3자리 묶음
+report.go:304	num-lit	D	0	groupThousands 3자리 묶음
+report.go:320	digit-string	P	수[233] a233: report: ba…	오류 문구
+report.go:336	num-lit	P	0	
+report.go:341	num-lit	P	0	
+report.go:342	digit-string	D	수[0]  0	시장 목록 빈 값 표시
+report.go:379	num-lit	P	0	
+report.go:379	num-lit	P	0	
+report.go:405	num-lit	P	0	
+report.go:409	num-lit	P	1	
+report.go:421	num-lit	P	0	
+report.go:450	num-lit	P	0	
+report.go:451	num-lit	P	1	
+report.go:460	num-lit	P	0	
+report.go:476	num-lit	P	0	
+report.go:490	num-lit	P	0	
+report.go:493	num-lit	P	0	
+report.go:493	num-lit	P	1	
+report.go:512	num-lit	P	0	
+report.go:519	num-lit	P	0	
+report.go:524	num-lit	P	0	obs > 0 나눗셈 가드
+report.go:524	num-lit	R	10	10*n > 3*obs — 20일선 아래·200일선 위 날 30% 초과 경고(식 안 리터럴)
+report.go:524	num-lit	R	3	10*n > 3*obs — 20일선 아래·200일선 위 날 30% 초과 경고(식 안 리터럴)
+report.go:525	num-lit	D	100	백분율 표시 100
+report.go:525	num-lit	D	1	백분율 표시 100
+report.go:525	num-lit	D	1	백분율 표시 100
+report.go:525	num-lit	D	1	백분율 표시 100
+report.go:530	digit-string	D	수[1] 1분봉 결측 일수(분봉 조회 …	
+report.go:542	num-lit	P	0	
+report.go:560	num-lit	P	0	
+report.go:566	num-lit	P	0	
+report.go:588	num-lit	P	0	
+report.go:600	num-lit	P	0	
+report.go:603	num-lit	P	1	
+report.go:604	num-lit	P	1	
+report.go:605	num-lit	P	0	
+report.go:605	num-lit	P	1	
+report.go:612	num-lit	P	0	
+report.go:620	digit-string	D	수[0] 확정 못 해 새로 사지 않은 …	
+report.go:627	num-lit	P	0	
+report.go:634	num-lit	P	0	
+report.go:634	num-lit	P	1	
+report.go:656	digit-string	D	수[0] (시가총액 순위에서 뺌 — 0…	
+report.go:665	digit-string	D/T	수[200] 지수 일봉 시작일 · 200일…	
+report.go:667	num-lit	P	0	
+report.go:670	num-lit	P	1	
+report.go:689	digit-string	D/T	수[200] 아직 없음(200봉 미만)	
+report.go:717	num-lit	P	0	
+report.go:747	num-lit	P	0	
+report.go:757	digit-string	P	수[233] a233: report: %s…	오류 문구
+report.go:760	digit-string	F	수[2006·01·02] 2006-01-02	날짜 배치
+report.go:777	num-lit	P	0	
+report.go:784	num-lit	P	0	
+report.go:797	num-lit	P	0	
+report.go:801	num-lit	P	0	
+report.go:810	num-lit	P	0	
+report.go:849	num-lit	P	0	
+report.go:850	digit-string	D	수[0] 재무 필터 「적용 불가」 통과…	
+report.go:868	num-lit	P	0	
+report.go:889	num-lit	P	0	
+report.go:890	num-lit	P	1	
+report.go:907	num-lit	P	0	
+report.go:912	num-lit	P	1	
+report.go:935	num-lit	P	0	
+report.go:936	num-lit	P	1	
+report.go:937	num-lit	P	1	
+report.go:939	conv-call	D	ratio("100")	백분율 표시(× 100, 소수 2자리)
+report.go:939	num-lit	D	2	백분율 표시(× 100, 소수 2자리)
+report.go:969	digit-string	D	수[0] \n## 상승여력 0 이하 보…	
+report.go:978	num-lit	P	0	
+report.go:978	num-lit	P	0	
+report.go:978	num-lit	P	0	
+report.go:984	num-lit	P	0	
+report.go:986	digit-string	P	수[233] a233: report: %s…	오류 문구
+report.go:995	num-lit	P	0	
+report.go:1001	digit-string	D	수[0] - 상승여력 못 냄(보유 — …	
+report.go:1014	num-lit	P	0	
+report.go:1036	num-lit	P	0	
+report.go:1038	digit-string	P	수[233] a233: report: %s…	오류 문구
+report.go:1049	digit-string	D/T	수[30] - 전환사채(발행액 ÷ 자기자…	
+report.go:1090	num-lit	P	2	
+report.go:1092	num-lit	P	0	
+report.go:1093	num-lit	P	1	
+report.go:1096	num-lit	P	1	
+report.go:1096	num-lit	P	0	
+report.go:1099	num-lit	P	0	
+report.go:1102	num-lit	P	0	
+report.go:1112	num-lit	P	3	
+report.go:1115	num-lit	P	3	
+report.go:1123	num-lit	P	3	
+report.go:1139	num-lit	P	0	
+report.go:1139	num-lit	P	1	
+report.go:1139	num-lit	P	2	
+report.go:1146	digit-string	D	수[4·8·28·56·4·8] \n## 신호 단위 4·8주 …	
+report.go:1156	num-lit	D	4	[]int{4, 8} — 신호 단위 4·8주 수익 집계 창(식 안 리터럴, 경계: 사람 판단)
+report.go:1156	num-lit	D	8	[]int{4, 8} — 신호 단위 4·8주 수익 집계 창(식 안 리터럴, 경계: 사람 판단)
+report.go:1157	digit-string	F	수[2006·01·02] 2006-01-02	날짜 배치
+report.go:1158	num-lit	P	0	
+report.go:1158	num-lit	P	0	
+report.go:1158	num-lit	P	7	
+report.go:1158	digit-string	F	수[2006·01·02] 2006-01-02	날짜 배치
+report.go:1170	num-lit	P	0	
+report.go:1170	num-lit	P	1	
+report.go:1175	num-lit	P	1	
+report.go:1175	num-lit	P	0	
+report.go:1181	num-lit	P	0	
+report.go:1200	num-lit	P	0	
+report.go:1201	digit-string	D	수[0] 진입가 0	
+report.go:1203	conv-call	P	ratio("1")	
+report.go:1210	digit-string	D/T	수[1·2] \n## 레인 A 익절(목표가…	
+report.go:1216	num-lit	P	0	
+report.go:1219	num-lit	P	0	
+report.go:1222	num-lit	P	1	
+report.go:1252	num-lit	P	0	
+report.go:1259	digit-string	D	수[52] high52	ratio("0.6") — 리포트 「52주 고가 대비 -40% 이하」 묶음 문턱(식 안 리터럴, 경계: 사람 판단)
+report.go:1259	conv-call	D	ratio("0.6")	ratio("0.6") — 리포트 「52주 고가 대비 -40% 이하」 묶음 문턱(식 안 리터럴, 경계: 사람 판단)
+report.go:1259	num-lit	D	0	ratio("0.6") — 리포트 「52주 고가 대비 -40% 이하」 묶음 문턱(식 안 리터럴, 경계: 사람 판단)
+report.go:1267	num-lit	P	0	
+report.go:1274	num-lit	P	0	
+report.go:1277	num-lit	P	0	
+report.go:1281	num-lit	P	1	
+report.go:1284	digit-string	D/T	수[52·40·2·52·2] - 매입 시 52주 고가 대비…	
+report.go:1292	num-lit	P	0	
+report.go:1317	num-lit	P	0	
+report.go:1323	num-lit	D	1	중앙값 표시
+report.go:1323	num-lit	D	2	중앙값 표시
+report.go:1323	num-lit	D	2	중앙값 표시
+report.go:1323	num-lit	D	2	중앙값 표시
+report.go:1324	num-lit	D	0	중앙값 소수 1자리
+report.go:1324	num-lit	D	1	중앙값 소수 1자리
+report.go:1324	num-lit	D	1	중앙값 소수 1자리
+report.go:1330	digit-string	D	수[4] \n## Form 4 클러스터…	
+report.go:1333	num-lit	P	0	
+report.go:1349	digit-string	D	수[4] - Form 4 기록 대상 =…	
+report.go:1354	num-lit	P	0	
+report.go:1355	digit-string	D	수[0] - 플래그 0건\n	
+report.go:1422	num-lit	P	0	
+report.go:1429	num-lit	P	0	
+report.go:1470	num-lit	P	0	
+report.go:1470	num-lit	P	0	
+report.go:1472	num-lit	P	0	
+report.go:1479	num-lit	P	0	
+report.go:1494	num-lit	P	0	
+report.go:1494	num-lit	P	0	
+report.go:1510	num-lit	P	0	
+report.go:1521	num-lit	P	0	
+report.go:1543	digit-string	D	수[3] %s 공시 값 %d · 지급 …	
+report.go:1564	num-lit	P	0	
+report.go:1565	digit-string	D	수[0] 0건	
+report.go:1581	num-lit	P	0	
+report.go:1587	num-lit	P	0	
+report.go:1615	num-lit	P	0	
+report.go:1616	digit-string	D	수[0]  0	ATR 규칙 줄 빈 값 표시
+report.go:1623	digit-string	D/T	수[0·3·25] %s(신규 진입 주문 없음 —…	
+report.go:1631	num-lit	P	0	
+report.go:1641	digit-string	D	수[60] 60일선 이탈 절반 축소 — …	
+report.go:1646	digit-string	D	수[60] ma60_break_volum…	
+report.go:1654	digit-string	D/T	수[7·8] 사다리 소진(7단계 종료)(레…	
+report.go:1682	digit-string	D/T	수[3] 3차 소진(averaging_…	
+report.go:1708	num-lit	P	0	
+report.go:1732	digit-string	D/T	수[3] 3 ATR 손절 — 	
+report.go:1742	digit-string	D/T	수[1·2] 목표가 1/2 익절 — 	
+report.go:1744	conv-call	D	big.NewRat(1, 1)	1주 포지션 문구 고르기(qty == 1)
+report.go:1744	num-lit	D	0	1주 포지션 문구 고르기(qty == 1)
+report.go:1746	digit-string	D	수[1]  도달 · 1주 포지션, 절반…	
+report.go:1749	digit-string	D	수[0] 주) · 절반 내림 0 — 절…	
+edgar.go:25	digit-string	F	수[0·9·10·0·9·2·0·9·6] ^[0-9]{10}-[0-9]…	
+edgar.go:26	digit-string	F	수[0·9·10] ^[0-9]{10}$	
+edgar.go:27	digit-string	F	수[0·9·0·9] ^-?[0-9]+(\.[0-9…	
+edgar.go:28	digit-string	F	수[0·9·0·9] ^xsl[A-Za-z0-9]+…	
+edgar.go:30	digit-string	F	수[0·9·4] ^[0-9]{4}$	
+edgar.go:41	num-lit	P	0	
+edgar.go:46	num-lit	P	0	
+edgar.go:112	digit-string	F	수[010] %010d	
+edgar.go:143	num-lit	P	0	
+edgar.go:143	num-lit	P	0	
+edgar.go:143	num-lit	P	1	
+edgar.go:143	digit-string	F	수[2006·01·02] 2006-01-02	날짜 배치
+edgar.go:162	digit-string	F	수[010] /submissions/CIK…	
+edgar.go:179	digit-string	F	수[8] 8-K	8-K 항목 2.02(실적 발표 서식 번호)
+edgar.go:179	digit-string	F	수[2.02] 2.02	8-K 항목 2.02(실적 발표 서식 번호)
+edgar.go:191	num-lit	P	0	
+edgar.go:192	digit-string	P	수[4] form 4 primary d…	오류 문구
+edgar.go:194	num-lit	P	1	
+edgar.go:203	digit-string	F	수[1] 1	
+edgar.go:205	digit-string	F	수[0] 0	
+edgar.go:208	digit-string	P	수[4] form 4: %s boole…	오류 문구
+edgar.go:231	digit-string	P	수[4] form 4: xml shap…	오류 문구
+edgar.go:233	digit-string	F	수[4] 4	
+edgar.go:234	digit-string	P	수[4] form 4: document…	오류 문구
+edgar.go:237	digit-string	P	수[4] form 4: issuer c…	오류 문구
+edgar.go:240	digit-string	P	수[4] form 4: issuer c…	오류 문구
+edgar.go:242	num-lit	P	1	
+edgar.go:243	digit-string	P	수[4] form 4: reportin…	오류 문구
+edgar.go:245	num-lit	P	0	
+edgar.go:247	digit-string	P	수[4] form 4: owner ci…	오류 문구
+edgar.go:249	num-lit	P	3	
+edgar.go:263	digit-string	P	수[4] form 4: transact…	오류 문구
+edgar.go:266	digit-string	P	수[4] form 4: transact…	오류 문구
+edgar.go:268	num-lit	P	0	
+edgar.go:268	num-lit	P	1	
+edgar.go:268	num-lit	P	2	
+edgar.go:289	num-lit	P	0	
+edgar.go:289	num-lit	P	0	
+edgar.go:289	num-lit	P	1	
+edgar.go:289	digit-string	F	수[2006·01·02] 2006-01-02	날짜 배치
+edgar.go:290	digit-string	F	수[010] /submissions/CIK…	
+edgar.go:300	digit-string	F	수[4] 4	
+edgar.go:301	digit-string	F	수[4] 4/A	
+edgar.go:302	digit-string	P	수[4] form 4/A in wind…	오류 문구
+edgar.go:382	num-lit	P	0	
+edgar.go:390	digit-string	F	수[1] Q1	Q1·H1·Q3·FY ↔ 10-Q/10-K 서식과 순서
+edgar.go:390	num-lit	F	1	Q1·H1·Q3·FY ↔ 10-Q/10-K 서식과 순서
+edgar.go:390	digit-string	F	수[10] 10-Q	Q1·H1·Q3·FY ↔ 10-Q/10-K 서식과 순서
+edgar.go:390	digit-string	F	수[2] Q2	Q1·H1·Q3·FY ↔ 10-Q/10-K 서식과 순서
+edgar.go:390	num-lit	F	2	Q1·H1·Q3·FY ↔ 10-Q/10-K 서식과 순서
+edgar.go:390	digit-string	F	수[10] 10-Q	Q1·H1·Q3·FY ↔ 10-Q/10-K 서식과 순서
+edgar.go:390	digit-string	F	수[3] Q3	Q1·H1·Q3·FY ↔ 10-Q/10-K 서식과 순서
+edgar.go:390	num-lit	F	3	Q1·H1·Q3·FY ↔ 10-Q/10-K 서식과 순서
+edgar.go:390	digit-string	F	수[10] 10-Q	Q1·H1·Q3·FY ↔ 10-Q/10-K 서식과 순서
+edgar.go:390	num-lit	F	4	Q1·H1·Q3·FY ↔ 10-Q/10-K 서식과 순서
+edgar.go:390	digit-string	F	수[10] 10-K	Q1·H1·Q3·FY ↔ 10-Q/10-K 서식과 순서
+edgar.go:420	num-lit	P	0	
+edgar.go:424	num-lit	P	0	
+edgar.go:431	num-lit	P	24	
+edgar.go:432	num-lit	F	91	분기 길이 91일 ± 7일 — 사실 고르기 문턱(경계: 사람 판단)
+edgar.go:432	num-lit	F	7	분기 길이 91일 ± 7일 — 사실 고르기 문턱(경계: 사람 판단)
+edgar.go:432	num-lit	F	7	분기 길이 91일 ± 7일 — 사실 고르기 문턱(경계: 사람 판단)
+edgar.go:437	num-lit	P	0	
+edgar.go:441	num-lit	P	0	
+edgar.go:466	digit-string	F	수[0] 0	
+edgar.go:545	digit-string	F	수[10] 10-K	
+edgar.go:545	digit-string	F	수[10] 10-Q	
+edgar.go:586	num-lit	P	0	
+edgar.go:593	num-lit	P	1	
+edgar.go:597	num-lit	P	0	
+edgar.go:622	num-lit	P	1	기간 종류 정렬 순서 1~4
+edgar.go:622	num-lit	P	2	기간 종류 정렬 순서 1~4
+edgar.go:622	num-lit	P	3	기간 종류 정렬 순서 1~4
+edgar.go:622	num-lit	P	4	기간 종류 정렬 순서 1~4
+edgar.go:663	num-lit	R	3	a.fy-3 — US 무배당 판정 3개 회계연도(식 안 리터럴; KR 은 서식 칸 3개)
+edgar.go:665	num-lit	P	1	
+edgar.go:668	num-lit	P	0	
+edgar.go:677	digit-string	F	수[010] /api/xbrl/compan…	
+disclosure_asof.go:22	digit-string	P	수[233] a233: as-of grou…	오류 문구
+disclosure_asof.go:26	digit-string	P	수[233] a233: as-of zone…	오류 문구
+disclosure_asof.go:28	digit-string	F	수[2006·01·02] 2006-01-02	날짜 배치
+disclosure_cache.go:15	digit-string	F	수[256] crypto/sha256	
+disclosure_cache.go:41	digit-string	F	수[4] form4	
+disclosure_cache.go:49	num-lit	O	30	discCompanyTTL 30일(D10 71)
+disclosure_cache.go:49	num-lit	O	24	discCompanyTTL 30일(D10 71)
+disclosure_cache.go:52	num-lit	O	1	discNotJSONBackoff 1·2·4초
+disclosure_cache.go:52	num-lit	O	2	discNotJSONBackoff 1·2·4초
+disclosure_cache.go:52	num-lit	O	4	discNotJSONBackoff 1·2·4초
+disclosure_cache.go:67	digit-string	F	수[0·9] ^[A-Za-z0-9-]+$	
+disclosure_cache.go:80	digit-string	P	수[233] a233: disclosure…	오류 문구
+disclosure_cache.go:90	digit-string	F	수[256] json:"sha256	
+disclosure_cache.go:108	num-lit	P	1	
+disclosure_cache.go:148	num-lit	P	1	
+disclosure_cache.go:148	num-lit	P	1	
+disclosure_cache.go:155	digit-string	P	수[233] a233: disclosure…	오류 문구
+disclosure_cache.go:166	num-lit	O	0o700	캐시 디렉터리 권한 0o700
+disclosure_cache.go:167	digit-string	P	수[233] a233: disclosure…	오류 문구
+disclosure_cache.go:170	digit-string	P	수[233] a233: disclosure…	오류 문구
+disclosure_cache.go:188	digit-string	P	수[233] a233: disclosure…	오류 문구
+disclosure_cache.go:192	digit-string	P	수[233] a233: disclosure…	오류 문구
+disclosure_cache.go:196	num-lit	P	1	
+disclosure_cache.go:196	num-lit	P	1	
+disclosure_cache.go:208	digit-string	P	수[233] a233: cache-only…	오류 문구
+disclosure_cache.go:229	num-lit	O	2	discCacheMaxFile = 2 × discMaxBody
+disclosure_cache.go:241	num-lit	P	0	
+disclosure_cache.go:256	num-lit	P	1	
+disclosure_cache.go:291	digit-string	P	수[233] a233: disclosure…	오류 문구
+disclosure_cache.go:302	digit-string	P	수[233] a233: disclosure…	오류 문구
+disclosure_cache.go:363	num-lit	P	0	
+disclosure_cache.go:387	digit-string	P	수[233] a233: disclosure…	오류 문구
+disclosure_cache.go:421	num-lit	P	0	
+disclosure_cache.go:421	num-lit	P	0	
+disclosure_cache.go:421	num-lit	P	24	
+disclosure_cache.go:485	num-lit	O	400	HTTP 4xx 가 아니면 일시 오류(재시도 분류) — 경계 400·500
+disclosure_cache.go:485	num-lit	O	500	HTTP 4xx 가 아니면 일시 오류(재시도 분류) — 경계 400·500
+disclosure_cache.go:582	digit-string	P	수[233] a233: stage day …	오류 문구
+disclosure_cache.go:584	num-lit	P	0	
+disclosure_cache.go:584	num-lit	P	0	
+disclosure_cache.go:584	digit-string	F	수[20060102] 20060102	날짜 배치
+disclosure_cache.go:584	digit-string	F	수[20060102] 20060102	날짜 배치
+disclosure_cache.go:688	digit-string	F	수[010] %010d	
+disclosure_cache.go:697	digit-string	F	수[010] /submissions/CIK…	
+disclosure_cache.go:704	digit-string	F	수[010] %010d	
+disclosure_cache.go:713	digit-string	F	수[010] /api/xbrl/compan…	
+disclosure_cache.go:754	digit-string	F	수[4] form4_cluster_in…	
+disclosure_dividend.go:16	digit-string	F	수[3] no_dividend_3y	
+disclosure_dividend.go:35	digit-string	F	수[0] 0	
+disclosure_http.go:36	num-lit	O	2000	dartDailyLimit 2000(design D3)
+disclosure_http.go:38	num-lit	O	5	edgarMinInterval 초당 5회(design D3)
+disclosure_http.go:41	num-lit	O	30	discTimeout 30초
+disclosure_http.go:43	num-lit	O	64	discMaxBody 64 MiB
+disclosure_http.go:43	num-lit	O	20	discMaxBody 64 MiB
+disclosure_http.go:72	digit-string	P	수[233] a233: 	오류 문구
+disclosure_http.go:105	num-lit	P	1	
+disclosure_http.go:106	digit-string	P	수[233·1] a233: opendart c…	오류 문구
+disclosure_http.go:108	num-lit	P	1	
+disclosure_http.go:109	digit-string	P	수[233] a233: edgar call…	오류 문구
+disclosure_http.go:150	digit-string	P	수[233] a233: host %s no…	오류 문구
+disclosure_http.go:152	num-lit	P	0	
+disclosure_http.go:153	num-lit	P	0	
+disclosure_http.go:179	num-lit	O	300	HTTP 300 미만 = 성공, 400 이상 = 실패 분류
+disclosure_http.go:179	num-lit	O	400	HTTP 300 미만 = 성공, 400 이상 = 실패 분류
+disclosure_http.go:184	num-lit	P	1	
+disclosure_http.go:221	digit-string	F	수[000] 000	
+disclosure_http.go:222	digit-string	F	수[013] 013	
+disclosure_http.go:225	digit-string	F	수[020] 020	
+disclosure_http.go:228	digit-string	F	수[0·9·3] ^[0-9]{3}$	

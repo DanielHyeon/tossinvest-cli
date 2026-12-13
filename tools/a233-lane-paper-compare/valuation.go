@@ -115,6 +115,11 @@ const (
 var (
 	valUpsideBuy   = big.NewRat(1, 2)  // 50%
 	valUpsideReady = big.NewRat(3, 10) // 30%
+	// 정밀 모델 계수 — rules 파일 laneB.formula = (EPS × valCoefEPS + BPS × valCoefBPS + DPS × valCoefDPS) × valCoefScale(R1 이 ValFairValue 안 리터럴을 뽑음).
+	valCoefEPS   = big.NewRat(11, 2) // 5.5
+	valCoefBPS   = big.NewRat(9, 20) // 0.45
+	valCoefDPS   = big.NewRat(4, 1)  // 4
+	valCoefScale = big.NewRat(9, 10) // 0.9
 )
 
 // valItem 은 보고서 항목 하나(이름 + 읽는 함수)임. 이름은 결측 목록·출처 기록에 씀.
@@ -295,10 +300,10 @@ func ValFairValue(model string, eps, bps, dps *big.Rat) (*big.Int, error) {
 	switch model {
 	case ValModelPrecise:
 		// (EPS × 5.5 + BPS × 0.45 + DPS × 4) × 0.9
-		v.Add(v, new(big.Rat).Mul(eps, big.NewRat(11, 2)))
-		v.Add(v, new(big.Rat).Mul(bps, big.NewRat(9, 20)))
-		v.Add(v, new(big.Rat).Mul(dps, big.NewRat(4, 1)))
-		v.Mul(v, big.NewRat(9, 10))
+		v.Add(v, new(big.Rat).Mul(eps, valCoefEPS))
+		v.Add(v, new(big.Rat).Mul(bps, valCoefBPS))
+		v.Add(v, new(big.Rat).Mul(dps, valCoefDPS))
+		v.Mul(v, valCoefScale)
 	case ValModelQuick:
 		// (EPS × 10 + BPS) / 2
 		v.Add(new(big.Rat).Mul(eps, big.NewRat(10, 1)), bps)

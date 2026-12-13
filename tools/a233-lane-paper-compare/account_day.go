@@ -631,6 +631,14 @@ func (a *Account) markStopUnjudged(m Market, symbol string) {
 	}
 }
 
+// 레인 A 진입 갭 문턱(v4 — 경계 포함 ≤). rules 파일 laneA.entry 의 index_gap_block_at · index_gap_halve_at · stock_gap_halve_at 을 받침
+// (R1 이 함수 안 리터럴을 이름 있는 선언으로 뽑음 — 값 · 비교 방향 불변, 덤프가 이 선언을 읽음).
+var (
+	indexGapBlockAt = ratio("-0.04") // 지수 시가 대비 등락이 이 값 이하면 매수 없음(gap_index_down_4pct)
+	indexGapHalveAt = ratio("-0.03") // 지수 등락이 이 값 이하면 예산 절반
+	stockGapHalveAt = ratio("-0.02") // 종목 시가 대비 진입가 등락이 이 값 이하면 예산 절반(두 절반이 겹치면 1/4)
+)
+
 // entryWithGap 은 레인 A 진입가와 갭 조건(지수 -3% 절반·-4% 매수 없음, 종목 -2% 절반)을 적용한 예산 배율임.
 // 갭을 판정할 수 없으면 조건을 적용하지 않고 「판정 불가 — 갭 조건 미적용」을 기록함. 두 절반 조건은 각각 적용(겹치면 1/4).
 func (a *Account) entryWithGap(m Market, symbol string, fills Fills, idx GapResult, log *DayLog) (Outcome, *big.Rat, error) {
@@ -642,9 +650,9 @@ func (a *Account) entryWithGap(m Market, symbol string, fills Fills, idx GapResu
 			return Outcome{}, nil, err
 		}
 		switch {
-		case chg.Cmp(ratio("-0.04")) <= 0:
+		case chg.Cmp(indexGapBlockAt) <= 0:
 			return Outcome{Status: StatusHeld, Reason: "gap_index_down_4pct"}, factor, nil
-		case chg.Cmp(ratio("-0.03")) <= 0:
+		case chg.Cmp(indexGapHalveAt) <= 0:
 			factor = mul(factor, half)
 		}
 	} else {
@@ -666,7 +674,7 @@ func (a *Account) entryWithGap(m Market, symbol string, fills Fills, idx GapResu
 	if err != nil {
 		return Outcome{}, nil, err
 	}
-	if chg.Cmp(ratio("-0.02")) <= 0 {
+	if chg.Cmp(stockGapHalveAt) <= 0 {
 		factor = mul(factor, half)
 	}
 	return out, factor, nil

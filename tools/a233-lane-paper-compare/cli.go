@@ -11,7 +11,7 @@ import (
 
 // cli.go 는 명령 분기임(design D1): verify(재현 검증) · report(리포트) · run(하루 전진, run_cmd.go).
 // verify · report 는 상태 디렉터리만 읽고 외부 호출 · 시계 읽기가 없어 정규장 차단 창과 무관함(D10 26 ②).
-// run 만 공식 API 를 부르고 차단 창을 봄. self-test 는 다음 로트에서 배선함 — 지금은 실행하지 않고 거부함.
+// run 만 공식 API 를 부르고 차단 창을 봄. rules-dump 는 Go 상수에서 규칙 파일 거울을 찍기만 함(외부 호출 · 상태 · 시계 0). self-test 는 다음 로트에서 배선함 — 지금은 실행하지 않고 거부함.
 
 // defaultStateRoot 는 기본 상태 루트(~/.local/share/tossos-a233/state)임 — 홈 경로만 읽음.
 func defaultStateRoot() (string, error) {
@@ -29,6 +29,7 @@ func cli(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, "사용법: verify [--state DIR] | report --as-of YYYY-MM-DD [--state DIR] |")
 		fmt.Fprintln(stderr, "        run --market KR|US --date YYYY-MM-DD --config-dir DIR --max-calls N --disclosure-cache DIR")
 		fmt.Fprintln(stderr, "            (KR: --max-dart-calls N --stage fills|signals · US: --max-edgar-calls N) [--state DIR]")
+		fmt.Fprintln(stderr, "        rules-dump (Go 상수에서 뽑은 규칙 파일 거울을 stdout 에 — 인자 없음)")
 		return 2
 	}
 	if len(args) == 0 {
@@ -52,6 +53,19 @@ func cli(args []string, stdout, stderr io.Writer) int {
 			return usage("두 번 준 인자 " + args[i])
 		}
 		vals[args[i]] = args[i+1]
+	}
+	// rules-dump 는 받는 인자가 없고(위 허용 목록에 없음 — 무엇을 주든 사용법 오류) 상태 루트(홈 환경변수)를 읽기 전에 끝냄 —
+	// 같은 코드면 언제 돌려도 같은 바이트(rules_dump.go, D10 110).
+	if args[0] == "rules-dump" {
+		out, err := rulesMirror()
+		if err == nil {
+			_, err = stdout.Write(out)
+		}
+		if err != nil {
+			fmt.Fprintln(stderr, "a233-lane-paper-compare:", err)
+			return 1
+		}
+		return 0
 	}
 	state, asOf := vals["--state"], vals["--as-of"]
 	if state == "" {

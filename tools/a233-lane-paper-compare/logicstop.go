@@ -21,7 +21,7 @@ const (
 	LogicStopAuditNonClean = "audit_nonclean"
 )
 
-// logicStopCBRatioMin 은 ② 의 문턱(30%)임 — 지금은 Go 상수 하나(후속 로트 R1 이 rules.json logicStopAuto.rules.cb_issue.ratio_min 으로 옮김).
+// logicStopCBRatioMin 은 ② 의 문턱(30%)임 — Go 상수 하나가 정본(R1 은 rules 파일 거울의 logicStopAuto.rules.cb_issue.ratio_min 에 찍기만 함 — 정본 뒤집기는 별도 로트, D10 110).
 var logicStopCBRatioMin = big.NewRat(3, 10)
 
 // LogicStopInput 은 논리 손절 판정 입력임(레인 무관).
