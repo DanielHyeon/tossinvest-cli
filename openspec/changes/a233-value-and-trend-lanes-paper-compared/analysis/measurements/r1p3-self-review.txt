@@ -1,0 +1,31 @@
+# a233 R1 3부 자기 리뷰 1회(2026-12-13) — 대상: tools/a233-lane-paper-compare/r1_pin_test.go(새 파일, 시험 5개) · analysis/harness/r1p3_mutation/mutate.py
+# 방법: 새 시험을 한 줄씩 다시 읽고 「무엇이 통과시키나 · 무엇을 못 보나」 를 적음. 판별력은 변이(r1p3-mutations.txt)로 잼.
+
+## 조건 대조(브리프 「조건」)
+1. tools/ 안 diff 는 r1_pin_test.go 하나(새 파일) — 비시험 .go · 골든 · rules/ 0줄(커밋 전 `git diff --stat 833a1bb22 -- tools/` 로 다시 확인).
+2. 기존 시험 함수 본문 편집 0 — 기존 도우미(quietWorld · stampChain · writeComputed · reportRulesLine · newRunWorld · rulesFilePath · officialToolSources ·
+   fakeStamp · stampLabel)는 부르기만 함. 그래서 gate ⑤ FLM 요구 대상 함수 0(not-applicable: 고친 기존 Go 함수 없음).
+3. 기대값 표는 손으로 적음 — ① 158 잎 표 · ② 열 자리 표 · ③ 가드 문구 다섯 · ④ 문구. 시험 중에 같은 AST 에서 기대값을 읽는 곳 없음
+   (① 의 AST 는 「지금 코드가 읽는 것」 쪽이고 표는 소스 리터럴).
+4. 「그것이다」 단언 — ① 집합 같음(slices.Equal) · ② 자리 수 같음 + 자리마다 *ast.Ident 이름 같음 · ③ 오류 문구 전체 같음(==) · ④ rc == 1 · 요청 0 · 열기 0 · 단계 0.
+5. 좌표는 감싼 함수 + 식 모양(줄 번호 없음).
+
+## 지적 · 처분
+1. (minor, 처분: 기록) ① 잎 규칙의 가장자리 — 빈 객체는 양쪽 다 잎 0 이고 빈 배열은 파일 쪽만 잎 1 이 됨. 지금 거울에 빈 객체 · 빈 배열이 없어 일치함.
+   생기면 「파일 잎 ≠ AST 잎」 으로 실패하므로 조용히 통과하지는 않음.
+2. (minor, 처분: 기록) ① 은 잎 식이 직접 부르는 이름만 셈(함수 몸 안은 안 따라감) — rulesClock(MarketKR) 은 {MarketKR, rulesClock} 이고 rulesClock 이
+   읽는 markets 는 안 셈. now.필드 · 클로저 매개변수만 풀어 셈. 함수 안에서 다른 상수를 읽게 바꾸는 변이는 이 시험 밖(표류 시험 · 바이트 비교가 값만 봄).
+3. (minor, 처분: 기록) ① 이 rulesNum · rulesDec 를 집합에서 뺌(수 표기만 하는 함수). 이 둘을 다른 함수로 바꿔 넣으면 집합에 새 이름이 생겨 실패함.
+4. (nit, 처분: 기록) ② checkBuyFields 의 `leg >` 비교 자리는 AST 로 1곳(1부 기록의 「두 줄」 은 지금 코드에 없음 — account.go:481 한 줄 ·
+   같은 case 의 `tranche > maxAveraging` 은 다른 자리). 자리 수를 1 로 고정해 둘째 자리가 생기면 실패.
+5. (nit, 처분: 기록) ③ (가) 는 Run · Verify 가 함께 쓰는 computeStage 로 잼(디스크 읽기 경로 Verify 는 computeStage 를 부름). (나) 는 체결 단계
+   한 자리(used[1] fills)만 고침 — 신호 단계 US 는 같은 반복이라 따로 고치지 않음.
+6. (nit, 처분: 기록) ④ 양성 대조는 같은 세계에서 seam 을 되돌린 둘째 실행(rc 0 · 요청 > 0 · 단계 > 0) — 요청을 세는 눈이 열려 있음을 보임.
+7. (확인) 공유 seam stageRulesStamp 를 바꾸는 시험(④)은 t.Parallel 없음 · t.Cleanup 으로 되돌림. 새 시험 중 t.Parallel 쓰는 것 없음.
+
+## 검증 결과(같은 작업 트리)
+- 전건: `rtk proxy go test -count=1 -json .`(상한 안, -trimpath 없음) 최상위 통과 697 · 실패 0 · rc 0(전 692 + 새 5). go vet rc 0 · gofmt -l 빈 출력.
+- `git diff --stat 833a1bb22 -- tools/` 빈 출력(추적 파일 변경 0) — tools/ 의 변경은 새 파일 r1_pin_test.go 하나.
+- 변이: Manager k1 · k2 · k3 · p3 · p5 CAUGHT 5/5, 구현자 25/25 CAUGHT(analysis/mutation/r1p3-mutations.txt). 생존 0.
+- 지적 8(처분: 2부 기록 정정 — 보고에 적음): 2부가 「동등」 으로 둔 S08 은 동등이 아니었음 — 오류를 삼키면 rc · stdout 은 같지만 클라이언트를 열고
+  공식 HTTP 3 회를 쓴 뒤 멈춤. 2부 analysis/mutation/r1p2-mutations.txt 는 고치지 않음(지난 커밋의 측정 기록 — 이 파일 · r1p3-mutations.txt 가 정정).
