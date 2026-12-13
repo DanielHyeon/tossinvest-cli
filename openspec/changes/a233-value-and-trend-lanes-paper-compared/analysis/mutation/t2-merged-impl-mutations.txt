@@ -1,0 +1,12 @@
+# T2 병합 트리(9e96e4340) 구현자 변이 x01~x05 — 2026-12-13T17:57:15+09:00
+SOURCE sha256 d589d512965966197a188458cc394fee75840c20dac8c9149bd3fadfddae680e
+CONTROL (무변이) SURVIVED []
+x01 CAUGHT | 정정 회차인 날에도 넘어온 정정 주문을 걷을 때 canceled_not_aggravated 를 남김 | regime_cap.go | 잡은 시험: TestT2SwallowedRestoredOnCapDropDay, TestV4bCarriedRejudgedOnCapDropDay
+x02 CAUGHT | carried_over 의 signal_date 를 체결 단계 날짜로 적음 | account_day.go | 잡은 시험: TestT2ClosedSymbolCorrectionNotCarried, TestT2OriginalSignalDateInRecords, TestV4bCarriedOverRecorded
+x03 CAUGHT | 레인 B 만 재판정을 정정 확인(regimeCapCheck) 뒤로 미룸 | laneb.go | 잡은 시험: TestT2NewReasonSellOnCarriedCorrection, TestT2OriginalSignalDateInRecords, TestT2SwallowedRestoredOnCapDropDay, TestV4CarriedSellCountsFirst, TestV4FullySignalledLargestIsSkipped, TestV4ReasonSellsCountFirstLaneB, TestV4ReduceLargestFirstAllAccounts, TestV4bCapStillDownSameRegimeNextDayCancelsAsWritten, TestV4bCarriedCanceledWhenNotACapDropDay, TestV4bCarriedOverRecorded, TestV4bCarriedRejudgedOnCapDropDay, TestV4bSwallowedFieldOnlyOnCorrection, TestV4bSwallowedReasonSellRestored, TestV4bUnjudgedDayAfterNeutralCancels
+x04 CAUGHT | 되살린 사유 매도의 신호일을 오늘 날짜로 바꿈 | regime_cap.go | 잡은 시험: TestT2SwallowedRestoredOnCapDropDay, TestV4bSwallowedReasonSellRestored, TestV4bUnjudgedDayAfterNeutralCancels
+x05 CAUGHT | 닫힌 종목의 정정 주문을 지우지 않고 넘김(주문 · carried_over 둘 다 남음) | account_day.go | 잡은 시험: TestT2ClosedSymbolCorrectionNotCarried
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 d589d512965966197a188458cc394fee75840c20dac8c9149bd3fadfddae680e unchanged
+합계 CAUGHT 5
+HARNESS_RC=0

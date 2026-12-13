@@ -1,0 +1,15 @@
+# T2 병합 트리(9e96e4340) Manager 독립 변이 w1~w8 — 2026-12-13T17:49:21+09:00
+SOURCE sha256 d589d512965966197a188458cc394fee75840c20dac8c9149bd3fadfddae680e
+CONTROL (무변이) SURVIVED []
+w1 CAUGHT | 정정 회차인 날에는 삼킨 사유 매도를 안 되살림(그날 정정이 그 종목에 안 닿으면 사유 매도가 사라짐) | regime_cap.go | 잡은 시험: TestT2SwallowedRestoredOnCapDropDay
+w2 CAUGHT | 그날 손절 등으로 닫힌 종목의 정정 주문에도 carried_over 를 남김(넘어가지 않는 주문) | account_day.go | 잡은 시험: TestT2ClosedSymbolCorrectionNotCarried
+w3 CAUGHT | 레인 A: 재판정을 그날 사유 매도를 합친 뒤로 미룸(넘어온 정정 주문이 그날 사유 매도를 mergeSell 에서 이기고 함께 지워짐) | lanea.go | 잡은 시험: TestT2NewReasonSellOnCarriedCorrection
+w4 CAUGHT | 레인 B: 재판정을 그날 사유 매도를 합친 뒤로 미룸 | laneb.go | 잡은 시험: TestT2NewReasonSellOnCarriedCorrection
+w5 CAUGHT | 지움 기록의 원래 회차(signal_date)를 오늘 날짜로 적음 | regime_cap.go | 잡은 시험: TestT2NewReasonSellOnCarriedCorrection, TestT2OriginalSignalDateInRecords
+w6 CAUGHT | 리포트 줄이 신호 단계 기록만 읽음(체결 단계의 넘어감 기록이 빠짐) | report_v4.go | 잡은 시험: TestV4bCarriedReportLine
+w7 CAUGHT | 삼킨 주문을 레인 A 에서만 실음(B · B-noavg 는 지울 때 사유 매도가 사라짐) | lanea.go | 잡은 시험: TestT2SwallowedRestoredOnCapDropDay, TestV4bSwallowedFieldOnlyOnCorrection, TestV4bSwallowedReasonSellRestored, TestV4bUnjudgedDayAfterNeutralCancels
+w8 CAUGHT | 등급 악화일에도 정정(상한이 그대로인 첫째 줄이 다시 팔림) | regime_cap.go | 잡은 시험: TestV4bReduceOnlyWhenCapDrops
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 d589d512965966197a188458cc394fee75840c20dac8c9149bd3fadfddae680e unchanged
+합계 CAUGHT 8
+HARNESS_RC=0

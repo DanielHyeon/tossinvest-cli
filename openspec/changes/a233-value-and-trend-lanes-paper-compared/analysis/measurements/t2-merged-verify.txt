@@ -1,0 +1,42 @@
+a233 T2(시험 전용 · 행동 0줄 — V4b 의 시험 공백 다섯 닫기, tasks 3.34) — Manager 병합 트리 검증 (2026-12-13)
+
+기준(기능 브랜치)  8a0a06f0f  (D10 110 문서 커밋 — 로트 기준 5e9695e0d 뒤로 문서 2파일만)
+로트                119372faf  (test/a233-t2-pin-carried-reduce-gaps, 원격과 일치, 기준 5e9695e0d)
+로컬 병합           9e96e4340  (--no-ff)
+워크트리            /mnt/D/Axipient/workspace/TossOS.worktrees/a233 (2026-12-13 사용자 지시로 D 로 옮김 — D10 110)
+
+범위: git diff --numstat 5e9695e0d 119372faf
+  tools/a233-lane-paper-compare/t2_pin_test.go          +206  (새 파일, 시험 4)
+  analysis/harness/t2_mutation/mutate.py                +48
+  analysis/mutation/t2-mutations.txt                    +41
+  analysis/tdd/t2-green.txt                             +24
+  git diff --numstat HEAD^1 HEAD -- tools/  →  t2_pin_test.go 한 파일. 기존 .go(시험 파일 포함) 변경 0 — 「행동 0줄」 조건 충족.
+
+병합 트리 사본(git archive HEAD → tools/a233-lane-paper-compare-mgr-<pid>, MemoryMax=6G · MemorySwapMax=0 · OOMPolicy=continue):
+  go test -count=1 -json .   rc 0   pass 674 · fail 0  (`/` 없는 Test 이름. 670 + T2 4)
+  go vet .                   rc 0
+  gofmt -l .                 빈 출력
+  사본은 끝난 뒤 그 폴더 하나만 지움. 남은 사본 0.
+
+Manager 독립 변이(병합 트리, 8 — V4b 검증 때 쓴 그 하네스 그대로, 시험이 생기기 전에 쓴 변이): CAUGHT 8 · SURVIVED 0
+  w1 CAUGHT  TestT2SwallowedRestoredOnCapDropDay                                   (V4b 검증 때 SURVIVED)
+  w2 CAUGHT  TestT2ClosedSymbolCorrectionNotCarried                                (〃)
+  w3 CAUGHT  TestT2NewReasonSellOnCarriedCorrection                                (〃)
+  w4 CAUGHT  TestT2NewReasonSellOnCarriedCorrection                                (〃)
+  w5 CAUGHT  TestT2NewReasonSellOnCarriedCorrection · TestT2OriginalSignalDateInRecords  (〃)
+  w6 · w7 · w8 CAUGHT (회귀 없음)
+  --dry 앵커 어긋남 0 · 무변이 대조군 앞뒤 GREEN · 원본 sha256 d589d512… 불변. 원문 analysis/mutation/t2-merged-mgr-mutations.txt.
+
+구현자 변이(병합 트리 재실행, 5): CAUGHT 5 · SURVIVED 0 (x01~x05). 무변이 대조군 앞뒤 GREEN · 원본 sha256 불변.
+  원문 analysis/mutation/t2-merged-impl-mutations.txt. (구현 단계 첫 판에서 x01 은 BUILD-FAIL — 변이 글자를 고쳐 다시 잼, 두 판 다 t2-mutations.txt 에 있음.)
+
+Manager 가 시험 파일을 읽어 확인한 것:
+  - 네 시험 모두 주문 · 사건을 JSON 전체 또는 detail 글자 전체로 단언함(개수만 세는 단언 아님). 세 계좌(레인 A 행은 A, 레인 B 행은 B · B-noavg).
+  - w1: 두 픽스처(정정이 그 종목에 안 닿음 / 닿음) — 안 닿는 쪽은 되살린 사유 매도의 바이트, 닿는 쪽은 새 정정 주문의 swallowed 칸과 reason_sells 숫자로 가름.
+  - w2: 닫힌 종목 X 의 carried_over 0 + 같은 날 분봉 없는 Y 의 carried_over 1(양성 대조) — 「아무것도 안 남김」 변이와 「전부 남김」 변이를 함께 가름.
+  - w3 · w4: 넘어온 정정 수량 > · = · < 새 사유 매도 수량 세 행. 레인 B 의 「정정 1200주 > 보유 1000주」 행은 지금 흐름에서 생기지 않는 지어낸 모양(논리 손절은 늘 보유 전량) —
+    재판정 순서만 재는 행이라고 시험 주석에 적혀 있음.
+  - w5: 신호일 2025-12-30 ≠ 넘어가는 체결일 2026-02-03 ≠ 지우는 날 2025-12-31 을 글자로 단언.
+  - 지금 코드가 브리프 기대와 달랐던 곳: 구현자 보고 0 — 시험을 코드에 맞춘 곳 없음.
+gstack 리뷰: not-applicable — 시험 전용 · 새 파일 하나 · 생산 diff 0, 판별력은 변이 열셋으로 직접 잼.
+실행하지 않은 것: make gate · go test ./... (명시 요청 없음 — 이 로트 범위는 도구 패키지 하나).
