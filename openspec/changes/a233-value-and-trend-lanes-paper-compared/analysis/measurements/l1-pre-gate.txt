@@ -1,0 +1,46 @@
+# l1-pre-gate — L1 착수 전 `make gate` 한 번(사람 지시 2026-12-14, design D10 114)과 게이트가 닿지 않은 단계의 따로 실행 [a233 3.28]
+#
+# 잰 순간 · 모집단
+#   - HEAD b15897dd08cdd365955ad17f7f734a2ec706b3c4(기능 브랜치, 시작 · 끝 같음 · 끝의 git status 0줄)
+#   - 자리: 고정 워크트리 TossOS.worktrees/a233-gate(detached) — make sdd-infra rc 0 · make sdd-sync rc 0 뒤
+#   - 2026-12-14 05:40:02 ~ 06:25:44 KST, 시작 loadavg 3.64, 그동안 다른 시험 · 구현자 없음. systemd-run MemoryMax=20G 안.
+#   - 판정 명령은 파이프 없이 파일로 받음.
+#
+# 1. 게이트 본체(한 번): make gate CHANGE=a233-value-and-trend-lanes-paper-compared
+#    make rc 2(gate.sh exit 1) — 2/11 「미완료 태스크 23 건이 남아 있습니다」 에서 멈춤. 1/11 OK.
+#    gate.sh 는 첫 실패에서 exit 1 하므로 3~11 단계는 게이트 안에서 돌지 않음.
+#    미완료 23: 3.2 3.3 3.6 3.6.3 3.7 3.10 3.11 3.12 3.13 3.16 3.28 3.29 / 4.1 4.2 4.3 4.4 / 5.1 5.2 5.3 / 7.1 7.2 / 6.1 6.2
+#
+# 2. 아래는 게이트가 아님 — 닿지 않은 단계를 gate.sh 와 같은 명령으로 차례로 따로 돌림(멈추지 않고)
+#    단계                    rc   내용
+#    3 짝 change             —    deploy-pair.txt 없음(혼자 배포)
+#    4 review.md             —    있음
+#    5 check_analysis        1    FLM 번들 없는 함수 3: analysis/harness/minute_coverage.go 의 main · dailyDepthRun · last
+#                                 (base 6a58cdd29a81 → 작업 트리, 착지 기록 없음 · 창 안 커밋 284)
+#    6 make sdd-check        2    sdd-doctor OK · index-freshness OK · agent-config OK · memory_index valid ·
+#                                 generate_master_tracker --check 실패: 「expected matching Story STORY-TOS-a233」 · 「active change has no Story」
+#      (tracker 에서 멈춰 못 돈 뒤쪽을 따로) compileall rc 0 · make sdd-test rc 2:
+#        scripts 15 OK · tools/logic-map 503 OK · tools/sdd 132 OK · tools/sdd-history 47 OK ·
+#        tools/pm 16 중 실패 1(test_current_repository_is_valid — 위 Story 두 줄과 같은 까닭) ·
+#        (거기서 멈춰 못 돈 것을 따로) tools/deploy 18 OK · go test ./tools/logic-map ok
+#    7 make test             2    패키지 ok 122 · FAIL 1: internal/accountbudgetruntime TestA166WiringCensusBaseline
+#                                 「callsite inventory count changed: got 128 expected 120」
+#    8 make test-seams       2    패키지 ok 123 · FAIL 1: 같은 시험 같은 문구
+#    9 make test-race        0
+#   10 make vet              0
+#   11 check_openspec_validate 0  (가) strict valid · (나) 저장소 전체 오류 0 · advisory 5 passed / 48 failed(판정 아님)
+#
+# 3. 실패의 갈래(서로 다른 까닭 넷)
+#    (ㄱ) 미완료 태스크 23 — 진행 중인 change 라 예상된 것.
+#    (ㄴ) Story 없음 — docs/pm 에 STORY-TOS-a233 이 없음(sdd-check · tools/pm 시험 둘 다 이 하나에서 옴). 종결 때 등록.
+#    (ㄷ) FLM 3 함수 — change 폴더 안 하네스(minute_coverage.go)의 기존 함수 셋을 고친 기록에 번들이 없음. 종결 전 번들 또는 처분.
+#    (ㄹ) a166 census +8 — census 는 cmd · internal · tools 의 비시험 .go 에서 선택자 Do · RoundTrip · NewClient · Budget 과
+#         official.New 등을 셈(a166_wiring_census_test.go wiringImportant). a233 도구에 그 모양이 8 곳(rg, 같은 HEAD):
+#           source_record.go:65 RoundTrip · disclosure_cache.go:104 RoundTrip · disclosure_http.go:170 Do   (공시 HTTP 3)
+#           official.go:187 official.New                                                                    (토스 공식 클라이언트 생성 1)
+#           account.go:397 · 467 · 471 · account_day.go:722 의 o.Budget                                     (주문 구조체 필드 이름 4 — 계좌 예산 아님)
+#         120 + 8 = 128 로 수가 맞음. 기준 자료(internal/accountbudgetruntime/testdata/a166-wiring/)에 a233 항목 0.
+#         a233 이 main 에 들어가면 make test 가 이 시험에서 실패함 — 종결 전에 처분 필요(tools/ 밖 · 사람 보고 뒤).
+#    그 밖의 Go 시험 실패 0 · 경합 0 · vet 0.
+#
+# 안 한 것: 게이트를 다시 돌리지 않음(한 번만). census 의 8 곳을 시험이 내는 목록으로 대조하지 않음(시험은 수만 냄 — rg 로 센 수가 차이와 같음을 확인).
