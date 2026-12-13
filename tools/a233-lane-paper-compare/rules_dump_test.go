@@ -552,6 +552,7 @@ func TestRulesFileReadByTestsOnly(t *testing.T) {
 		t.Fatalf("rules_dump.go 를 비시험 소스에서 못 찾음(찾음 %v) — 아무것도 안 잼", found)
 	}
 	uses := 0
+	stampUses := map[string]int{}
 	for _, f := range files {
 		name := filepath.Base(fset.Position(f.Pos()).Filename)
 		if name == "rules_dump.go" {
@@ -576,10 +577,14 @@ func TestRulesFileReadByTestsOnly(t *testing.T) {
 				}
 			case *ast.Ident:
 				if dumpNames[x.Name] {
-					if name == "cli.go" && x.Name == "rulesMirror" {
+					switch {
+					case name == "cli.go" && x.Name == "rulesMirror":
 						uses++
-					} else {
-						t.Errorf("%s: %s 를 rules_dump.go 밖에서 씀 — 덤프는 cli 명령에서만 부름", fset.Position(x.Pos()), x.Name)
+					case name == "rules_stamp.go" && (x.Name == "rulesMirror" || x.Name == "rulesMirrorEdition"):
+						// 2부(D10 111): 판 = 판 글자 + 거울 바이트 해시 — 메모리에서 만든 바이트만 해시함(파일 읽기 0, 위 경로 글자 · embed 검사가 같이 지킴).
+						stampUses[x.Name]++
+					default:
+						t.Errorf("%s: %s 를 rules_dump.go 밖에서 씀 — 덤프는 cli 명령 · 판 계산(rules_stamp.go)에서만 부름", fset.Position(x.Pos()), x.Name)
 					}
 				}
 			}
@@ -588,6 +593,9 @@ func TestRulesFileReadByTestsOnly(t *testing.T) {
 	}
 	if uses != 1 {
 		t.Errorf("cli.go 의 rulesMirror 호출 %d 곳, want 1", uses)
+	}
+	if stampUses["rulesMirror"] != 1 || stampUses["rulesMirrorEdition"] != 1 {
+		t.Errorf("rules_stamp.go 의 덤프 이름 쓰임 %v, want rulesMirror 1 · rulesMirrorEdition 1", stampUses)
 	}
 }
 

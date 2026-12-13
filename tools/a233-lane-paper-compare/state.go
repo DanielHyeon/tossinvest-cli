@@ -62,6 +62,9 @@ type StageInput struct {
 	// Universe 는 신호 단계가 쓴 후보군임(design D12 — 주 1회 갱신은 그 주 첫 단계의 이 기록을 다음 실행이 다시 읽음).
 	// 체결 단계와 공급자 없는 시험 입력에서는 nil 이고 omitempty 라 그때 inputs.json 바이트는 이 필드가 없던 때와 같음.
 	Universe *UniverseRecord `json:"universe,omitempty"`
+	// Rules 는 이 단계를 쓴 코드의 규칙 판임(rules_stamp.go, D10 111). 공급자가 아니라 Run 이 한 곳에서 채움(공급자가 실어 줘도 덮어씀).
+	// nil = 판 표기 전의 옛 기록 — omitempty 라 그 inputs.json 바이트는 이 필드가 없던 때와 같고, accounts.json 의 inputs_sha256 이 판까지 묶음.
+	Rules *RulesStamp `json:"rules,omitempty"`
 }
 
 // universeBasis 는 후보군 순위 근거 문장임 — 사람 원문(design D10 68) 그대로, inputs.json 과 리포트에 같은 값을 실음.
@@ -294,7 +297,8 @@ func checkStageInput(in StageInput, m Market, day, stage string) error {
 			return fmt.Errorf("a233: %s %s %s lane B candidate %s disclosure_gap %q not allowed", m, day, stage, c.Symbol, c.DisclosureGap)
 		}
 	}
-	return nil
+	// 규칙 판 모양(D10 111 (ㄷ)) — 손으로 고친 inputs.json 의 판이 리포트 · verify 문장에 그대로 찍히지 않게. 판 없는 옛 기록은 통과.
+	return checkRulesStamp(in.Rules, m, day, stage)
 }
 
 // computeStage 는 이전 원장과 inputs.json 바이트로 단계 하나를 계산해 세 파일 바이트와 새 원장을 냄. Run 과 Verify 가 같은 함수를 씀.
@@ -481,11 +485,18 @@ func Run(root string, m Market, day, stage string, tradingDays []string, sup Sup
 			return err
 		}
 	}
+	// 규칙 판은 실행 한 번에 한 번 만들어 이번에 쓰는 모든 단계(메우기 포함)에 같은 값을 실음(D10 111 (ㄴ)).
+	// 만들 수 없으면 공급자를 부르기 전에 멈춤 — 판 없는 새 기록을 남기지 않음(원장 미전진, (ㄷ)).
+	stamp, err := stageRulesStamp()
+	if err != nil {
+		return err
+	}
 	for _, r := range todo {
 		in, err := sup(prev, r.day, r.stage)
 		if err != nil {
 			return fmt.Errorf("a233: %s %s %s input: %w", m, r.day, r.stage, err)
 		}
+		in.Rules = &stamp // 공급자가 실어 준 값이 있어도 덮어씀 — 판은 이 자리 한 곳에서만 정함
 		raw, err := encodeJSON(in)
 		if err != nil {
 			return err

@@ -142,9 +142,21 @@ func Report(root, asOf string) (string, error) {
 	if err != nil {
 		return "", err
 	}
+	// 규칙 판 줄(D10 111 (ㄹ) · 「정정」) — 기준일까지 읽은 단계 전부(두 시장)의 기록된 판만 셈(지금 코드의 판은 만들지 않음). 제목 바로 아래 한 줄이라 리포트의 다른 줄은 그대로임.
+	var stamps []*RulesStamp
+	for _, m := range []Market{MarketKR, MarketUS} {
+		for _, l := range r.st[m] {
+			// 리포트는 computeStage 를 거치지 않으므로 판 모양을 여기서 따로 봄 — 손으로 고친 판 글자가 리포트 줄을 쪼개지 못하게.
+			if err := checkRulesStamp(l.in.Rules, m, l.ref.day, l.ref.stage); err != nil {
+				return "", fmt.Errorf("report: %w", err)
+			}
+			stamps = append(stamps, l.in.Rules)
+		}
+	}
+	rulesLine := rulesReportLine(stamps)
 	var b strings.Builder
 	weeks, _ := daysBetween(r.start, r.last)
-	fmt.Fprintf(&b, "# a233 레인 A · B · B-noavg 종이 계좌 비교 — 기준일 %s (관측 시작 %s, 마지막 상태 %s — 두 시장 중 이른 쪽, %d주)\n\n", asOf, r.start, r.last, weeks/7)
+	fmt.Fprintf(&b, "# a233 레인 A · B · B-noavg 종이 계좌 비교 — 기준일 %s (관측 시작 %s, 마지막 상태 %s — 두 시장 중 이른 쪽, %d주)\n%s\n\n", asOf, r.start, r.last, weeks/7, rulesLine)
 	if prelim {
 		b.WriteString("**예비** — 관측 4주 이상 8주 미만, 판정 시점 전\n\n")
 	}

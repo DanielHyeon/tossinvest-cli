@@ -1,0 +1,40 @@
+# a233 R1 2부 Branch Test Map — 판 표기(D10 111 · 「정정」). 분기 목록은 같은 폴더 r1p2--<함수>.before/after.ast.json(go run ./tools/logic-map 을
+# 스크래치에 빌드한 바이너리, 메모리 상한 6G)에서 옮김 — 손으로 읽은 분기를 근거로 쓰지 않음. 「변이」 는 analysis/mutation/r1p2-mutations.txt 의 번호.
+# before: Run · checkStageInput · Verify · runCommand · Report 는 편집 전 작업 트리(= 1부 커밋 58d0291f7)에서 뜸.
+#         TestRulesFileReadByTestsOnly 는 편집 뒤에 고친 것을 알아 1부 커밋의 파일을 저장소 안 사본(tools/a233-r1p2-flmbase-<pid>/, 뜬 뒤 지움)에 꺼내 뜸 —
+#         그래서 그 before 의 "file" 칸은 사본 경로임(source_sha256 cb124fee9eedc90e… 는 58d0291f7 의 rules_dump_test.go 바이트).
+# 정렬: 분기 종류 순서열을 difflib 으로 맞춤(삽입 · 삭제만 적음, 나머지 분기는 같은 종류 · 같은 순서).
+
+## 고친 기존 함수
+Run (state.go) before aa2ed921ad679246 21 → after 8534d045cd55b1d4 22
+  삽입 B17@491 if — stageRulesStamp() 오류 → 공급자 호출 전 반환. 시험 TestRulesStampErrorWritesNothing(트리 지문 불변 · 공급자 호출 0). 변이 S06.
+  분기 없는 줄 499 in.Rules = &stamp — TestRulesStampWrittenByRun(체결 · 신호 · 메우기 8 단계, 공급자가 실은 가짜 판을 덮어씀). 변이 S01 · S02 · S03 · S04.
+  옛 B17~B21 → 새 B18~B22(종류 · 순서 같음).
+checkStageInput (state.go) before aa2ed921ad679246 10 → after 8534d045cd55b1d4 10 — 분기 변화 없음(마지막 return nil 이 return checkRulesStamp(...) 로).
+  시험 TestRulesStampShapeRefused · TestRulesStampInjectionRefused. 변이 C07.
+Verify (verify.go) before 2c00fca30d774590 8 → after afe0d7090d42f59e 8 — 분기 변화 없음(두 오류 문장 끝에 rulesStampNote 인자).
+  시험 TestRulesStampVerifyNote(바이트 다름 · 다시 계산 실패 × 판 있음 · 없음) · TestRulesStampReportLine(판이 섞여도 Verify 통과). 변이 V01 · V02.
+runCommand (run_cmd.go) before 6ddf348361420efd 35 → after 2d967a13ad01dc38 37
+  삽입 B25@183 if — stageRulesStamp() 오류 반환(클라이언트를 열기 전). 그 갈래를 직접 넣는 시험 없음(아래 「남은 것」). 변이 S08.
+  삽입 B35@223 if i == 0 — 판 줄을 첫 단계 줄 앞에 한 번. 시험 TestRulesStampRunStdout(KR 한 단계 · US 두 단계, stdout 판 = 그 실행의 inputs.json 판). 변이 O01~O04.
+Report (report.go) before bedc508ad1beea5c 18 → after 84e2ad212534b28e 21
+  삽입 B14@147 range · B15@148 range — 읽은 단계의 판 모으기(KR → US). 시험 TestRulesStampReportLine · 골든 둘.
+  삽입 B16@150 if — 판 모양 오류면 리포트 실패. 시험 TestRulesStampInjectionRefused. 변이 R01.
+  분기 없는 줄 159 제목 바로 아래 판 줄. 변이 P01.
+TestRulesFileReadByTestsOnly (rules_dump_test.go, 시험 함수) before cb124fee9eedc90e 29 → after 3dbfe37c7e2fc436 32
+  옛 B28 if/else(cli.go rulesMirror 만 허용) → 새 B27 switch · B28~B30 case(cli.go rulesMirror · rules_stamp.go rulesMirror/rulesMirrorEdition · 그 밖 오류).
+  rules_stamp.go 쓰임이 각각 정확히 1 인지 끝에서 단언. 변이 S05(rulesMirrorEdition 둘째 쓰임)가 이 단언에도 걸림.
+
+## 새 함수(rules_stamp.go, after ac28f020a3674e33)
+rulesStamp B1@30 if(rulesMirror 오류) — rulesMirror 가 실제로 실패하는 입력 없음(결정적 직렬화) → 직접 시험 없음, seam 으로 Run · runCommand 쪽만 잼. sha 는 S05.
+RulesStamp.label B1@40 if(12자보다 길면 자름) — TestRulesStampRunStdout · ReportLine · VerifyNote 가 기대 표기를 따로 만들어 대조. 변이 L01.
+checkRulesStamp B1@52 nil · B3 빈 판 글자 · B4 32바이트 초과 · B5 0-9A-Za-z.- 밖 · B6 sha 64자 · B7 소문자 16진 — TestRulesStampShapeRefused(가드별 문구,
+  32/33 바이트 경계 · 줄바꿈 · 공백 · 63/65자 · 대문자 · g). 변이 C01~C06 · C08.
+rulesStampNote B1@78 if(못 읽음 · 판 없음 · 모양 틀림 → 빈 값) — TestRulesStampVerifyNote · TestRulesStampInjectionRefused. 변이 V03 · R02.
+rulesReportLine B1@89 range · B2@90 if(판 없음 셈) · B3@97 range · B4@101 if(판 글자 정렬) · B5@107 range · B6@110 if(판 없음 조각) · B7@114 if(묶음 > 1 → 섞임)
+  — TestRulesStampReportLine 여섯 경우(전부 지금 판 · 전부 판 없음 · 전부 옛 판 · 넷 섞임 · 판 둘 · 판 하나 + 판 없음). 변이 P02~P09.
+판을 만드는 자리 census — TestRulesStampMadeOnlyByRunAndRunCommand(비시험 소스의 stageRulesStamp · rulesStamp 자리를 파일별로 셈). 변이 R03.
+
+## 남은 것(보고)
+- runCommand B25(판 오류) 갈래를 넣는 시험 없음 — 변이 S08 SURVIVED(동등 판단 · 까닭과 고정 길 제안은 r1p2-mutations.txt 「판정 요약」, 시험 더하지 않음).
+- 변이 36: CAUGHT 35 · SURVIVED 1(S08).

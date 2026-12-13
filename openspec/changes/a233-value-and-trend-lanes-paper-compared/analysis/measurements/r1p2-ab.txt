@@ -1,0 +1,30 @@
+# a233 R1 2부 A/B — 「행동 0줄」 증거 (2부 브리프 「행동 0줄의 증거」 · D10 111 (ㅅ))
+# 하네스: analysis/harness/r1p2_ab/ab.py(저장소에 커밋). 실행: python3 -I ab.py <워크트리 루트> 58d0291f7   (TMPDIR=스크래치, 메모리 상한 6G)
+# 방법: 옛 쪽 = 1부 커밋 58d0291f7 의 패키지(git archive), 새 쪽 = 2부 작업 트리 패키지(적대 리뷰 처분 반영 뒤 최종). 둘 다 저장소 안 사본
+#   (tools/a233-r1p2-ab-{old,new}-<pid>, 끝에 지움)에서 같은 계측: state.go trace() 에 abTrace 호출 + 변수 한 줄, 시험 파일 하나(init 에서 abTrace 설정 —
+#   단계가 rename 으로 공개될 때마다 세 파일을 순번 폴더에 뜸). 새 쪽 사본에서는 2부가 더한 rules_stamp_test.go 를 빼 같은 시험 집합을 돎.
+#   전체 스위트(go test -count=1 -p 1 .)를 양쪽에서 돌려 순번으로 맞댐. 픽스처 수 = 공개된 단계 수.
+#
+# 결과(최종 코드, 세 번째 실행 — 1 · 2 번째는 하네스 결함 수리 · 갈린 6 순번 원인 확인용)
+#   양쪽 go test rc 0 · 단계 2018 / 2018 · 상대 경로(days/<시장>/<날>/<단계>) 2018 순번 전부 같음
+#   signals.json   2018 / 2018 바이트 동일
+#   inputs.json    1736 바이트 동일(writeStage 를 직접 부른 합성 단계 — 판 없음) + 276 끝의 ,"rules":{"edition":…,"sha256":…} 만 더해짐(Run 이 쓴 단계)
+#                  + 6 순번 갈림 → 아래
+#   accounts.json  1742 바이트 동일 + 276 inputs_sha256 값만 다름(그 밖 바이트 동일 — Run 이 쓴 단계, inputs.json 에 판이 붙은 276 과 같은 수)
+#   갈린 6 순번(001880 · 001882 · 001884 · 001886 · 001888 · 001890, 모두 days/KR/2027-01-04/signals): w3cb_report_test.go:229 근처 경우 표를 map 으로 돌아
+#     실행마다 순서가 섞이는 합성 단계 — 두 쪽의 (경로 · 세 파일) 묶음이 다중집합으로 바이트까지 같음(permuted_same_bytes 6). 같은 쪽을 두 번 돌려도
+#     순서가 달랐음(1 · 2 번째 실행의 갈린 값이 서로 다름) → 판 표기와 무관.
+#   판정: 갈린 바이트 종류는 inputs.json 의 rules 필드와 accounts.json 의 inputs_sha256 둘뿐. BAD 0.
+#
+# 골든(git diff 58d0291f7 -- tools/a233-lane-paper-compare/testdata)
+#   a233-lot1b-report-golden.txt          +1 줄: 규칙 판 — 기록: 2026-12-13 (sha256 391b1e9ac537) 단계 12
+#   a233-v5d-old-ledger-report-golden.txt +1 줄: 규칙 판 — 기록: 판 기록 없음 단계 4
+#   a233-lot1a-clean-ledger-golden.json   diff 0
+#   (제목 줄 바로 아래 한 줄 — 다른 줄 바이트 그대로)
+#
+# 기존 시험 함수의 기대값을 고친 곳
+#   파일 | 시험 | 옛 → 새 | 까닭
+#   rules_dump_test.go | TestRulesFileReadByTestsOnly | 덤프 이름은 cli.go 의 rulesMirror 1 곳만 → + rules_stamp.go 의 rulesMirror 1 · rulesMirrorEdition 1(정확히 1 단언) |
+#     판 = 판 글자 + 코드가 만든 거울 바이트 해시(D10 111 (ㄱ)) — Manager 확인. 경로 글자 · embed · 거울 전용 키 검사는 그대로.
+#   testdata 골든 둘 | TestReportGoldenAndDeterministic · TestV5dOldLedgerReportUnchanged | 머리 판 줄 한 줄 추가 | 판 줄(브리프 허용)
+#   그 밖 기존 시험 기대값 변경 0. 도달 가드 offline_reach_test.go diff 0줄(git diff 58d0291f7 -- …offline_reach_test.go).
