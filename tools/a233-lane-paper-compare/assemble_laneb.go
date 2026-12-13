@@ -19,11 +19,15 @@ import (
 )
 
 // laneABDisc 는 레인 A · B 공시 조립기임(run 이 끼움). Lanes 는 W3c 끝까지 (true, false) — KR run 은 거부 그대로이고 레인 B 조립은 시험으로만 돎.
+// 순서: 레인 A 논리 손절(L1 — 보유 종목 문서를 가장 먼저 받음, D10 72 「보유 먼저」) → 레인 A 점수(같은 문서는 캐시) → 레인 B.
 type laneABDisc struct{}
 
 func (laneABDisc) Lanes() (bool, bool) { return true, false }
 
 func (laneABDisc) Assemble(ctx context.Context, ds *discSession, in *StageInput) error {
+	if err := assembleLaneALogic(ctx, ds, in); err != nil {
+		return err
+	}
 	if err := assembleLaneA(ctx, ds, in); err != nil {
 		return err
 	}

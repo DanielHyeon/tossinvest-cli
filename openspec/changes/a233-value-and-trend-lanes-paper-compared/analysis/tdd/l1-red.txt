@@ -1,0 +1,130 @@
+# L1 RED — 2026-12-14T06:49:36+09:00 · HEAD b15897dd0 + 미커밋 스켈레톤(필드 · 타입 · 스텁만, 판정 코드 0)
+# 명령: systemd-run --user --scope --quiet -p MemoryMax=6G -p MemorySwapMax=0 -p OOMPolicy=continue rtk proxy go test -count=1 -run 'TestL1' .  (tools/a233-lane-paper-compare)
+# 실패 12 · 통과 2(TestL1HeldUnjudgeableNoSell · TestL1UnjudgeableKeepsMASells — 「매도 없음 · 이평 매도 유지」 보존 시험이라 스텁에서도 통과: 변이로 따로 잼)
+
+--- FAIL: TestL1AssembleKRHeldAndScreen (0.05s)
+    l1_assemble_test.go:91: stage flag lane_a_logic_stop off after lane A assembly
+--- FAIL: TestL1AssembleKRCallsPerCandidate (0.05s)
+    l1_assemble_test.go:155: score only 10 calls, with logic stop 10 (+0): list 0 shares 0 audit 0 cvbd 0
+    l1_assemble_test.go:157: extra calls 0 (list 0 shares 0 audit 0 cvbd 0), want 6 = 4 + 1 + 1 + 0
+--- FAIL: TestL1AssembleKRLimitDefersAll (0.01s)
+    l1_assemble_test.go:172: no lane A logic record for 000100 in []
+--- FAIL: TestL1AssembleUSOperatingTurnOnly (0.00s)
+    l1_assemble_test.go:249: no lane A logic record for SYNA in []
+--- FAIL: TestL1USDecideSyntheticInputs (0.00s)
+    l1_assemble_test.go:305: turn: <nil> <nil> (cb []), want "operating_loss_turn"
+    l1_assemble_test.go:305: profit: <nil> <nil> (cb []), want ""
+    l1_assemble_test.go:305: loss continues: <nil> <nil> (cb []), want ""
+--- FAIL: TestL1ReportUnjudgeableCounts (0.11s)
+    l1_report_test.go:75: report: KR 2027-01-04: held X has no daily bar to value it
+--- FAIL: TestL1ReportZeroAndUnseen (0.05s)
+    l1_report_test.go:102: no lane A logic stop section
+        ## 계좌
+        
+        평가 기준: KR 2027-01-04 signals 단계 원장 · US 2027-01-04 signals 단계 원장 (보유 수량 × 그 단계 기준 마지막 일봉 종가, 원화 · 달러 따로 — 환전 없음)
+        
+        | 계좌 | KRW 총자산 | KRW 수익률 | USD 총자산 | USD 수익률 | 청산 거래 |
+        |---|---|---|---|---|---|
+        | A | 3,000,000 | 0.00% | 100.00 | 0.00% | 0 |
+        | B | 3,000,000 | 0.00% | — (레인 B 는 KR 전용) | — | 0 |
+        | B-noavg | 3,000,000 | 0.00% | — (레인 B 는 KR 전용) | — | 0 |
+        
+        ## 종목별 기여(실현 + 평가, 수수료 · 세금 · 배당 포함)
+        
+        | 계좌 | 시장 | 종목 | 기여 |
+        |---|---|---|---|
+        
+        ## 레인 간 갈린 지점(KR — 한 레인만 새로 산 종목)
+        
+        - A 만 산 종목: 없음
+        - B 만 산 종목: 없음
+        
+        ## 국면별 성과(그날 상한을 정한 전날 신호 국면별 총자산 변화 합)
+        
+        | 시장 | 국면 | 일수 | A | B | B-noavg |
+        |---|---|---|---|---|---|
+        | KR | 첫날(직전 신호 없음) | 1 | 0 | 0 | 0 |
+        | US | 첫날(직전 신호 없음) | 1 | 0.00 | 0.00 | 0.00 |
+        
+        ## B − B-noavg (KR)
+        
+        - 총자산 차이 0원 · 수익률 차이 0.00%p
+        
+        ## 신호 단위 4·8주 수익(진입가 대비, 달력 28·56일 뒤 그날 이하 마지막 종가)
+        
+        | 계좌 | 시장 | 종목 | 진입일 | 진입가 | 4주 | 8주 |
+        |---|---|---|---|---|---|---|
+        
+        ## 레인 A 익절(목표가 1/2)
+        
+        - 전체: — · 그중 절반 불가로 전량 익절 0건
+        - 매입 시 52주 고가 대비 -40% 이하였던 종목: — (목표가가 사실상 진입가 + 2 × 진입 ATR — 52주 고가가 멀어 min 의 2 ATR 쪽)
+        
+        ## US 갭 프록시(ONEQ 첫 체결 오프셋 α · 마지막 체결 오프셋 β, 분)
+        
+        | 날짜 | α | β | 판정 |
+        |---|---|---|---|
+        | 2027-01-04 | — | — | 판정 불가 — minute_unavailable |
+        
+        - 분포(최소 · 중앙 · 최대): α 값 없음 / β 값 없음 · 판정 불가 1일
+        
+        ## Form 4 클러스터 플래그(US)
+        
+        - Form 4 클러스터 플래그는 기록만이고 어느 레인의 매수 판정에도 쓰지 않음
+        - 이 기간 기록 없음
+        
+        ## 재무 필터 항목별 기여(레인 B, 적용 불가 제외)
+        
+        - 이 기간 기록 없음
+        
+        ## 상승여력 0 이하 보유(레인 B, KR — 추정 하향: 자동화 안 함, 사유로만 기록 · 정리 사유 아님 · 주문 없음)
+        
+        - 이 기간 기록 없음
+        
+        ## 논리 손절 기록(레인 B, KR — 종목 · 일)
+        
+        - 이 기간 기록 없음
+        
+        ## 보유 중 비적정(레인 B, KR — 감사의견 LS1 · 종목 · 일)
+        
+        - 이 기간 기록 없음
+        
+        ## 판정(D9 일정)
+        
+        - 관측 0주 — 판정 시점(8주) 전이라 표만 냄
+--- FAIL: TestL1VerifyRecomputes (0.32s)
+    l1_report_test.go:150: L1 signals.json lacks the reason or the flag: [{"lane":"A","symbol":"P","pass":true,"item7":2,"total":10,"entry":"pullback","close_source":"KR 종목 일봉 = NXT 08:01 시가 ~ 20:00 종가 · KOSPI 지수 일봉 = 정규장(측정 2026-12-07)"},{"lane":"B","symbol":"S","pass":true,"upside":"0.9","close_source":"KR 종목 일봉 = NXT 08:01 시가 ~ 20:00 종가 · KOSPI 지수 일봉 = 정규장(측정 2026-12-07)"}]
+         <nil>
+    l1_report_test.go:158: P bought although undecided (<nil>)
+    l1_report_test.go:172: old-format inputs.json carries L1 fields (<nil>)
+--- FAIL: TestL1EntryBlockedAfterLogicStopSale (0.01s)
+    l1_signals_test.go:94: D-1 orders [], want [{"market":"KR","symbol":"P","side":"sell","kind":"open","qty":"10","reason":"logic_stop:operating_loss_turn","signal_date":"2025-12-29"}]
+--- FAIL: TestL1HeldReasonSellsAll (0.01s)
+    l1_signals_test.go:144: reason: orders [{"market":"KR","symbol":"X","side":"sell","kind":"open","qty":"500","reason":"ma60_break_volume","signal_date":"2025-12-30"}], want [{"market":"KR","symbol":"X","side":"sell","kind":"open","qty":"1000","reason":"logic_stop:audit_nonclean","signal_date":"2025-12-30"}]
+    l1_signals_test.go:144: carried smaller: orders [{"market":"KR","symbol":"X","side":"sell","kind":"open","qty":"500","reason":"ma20_break","signal_date":"2025-01-01"}], want [{"market":"KR","symbol":"X","side":"sell","kind":"open","qty":"1000","reason":"logic_stop:convertible_bond_ratio","signal_date":"2025-12-30"}]
+--- FAIL: TestL1InverseTrancheHeldWhileUnjudgeable (0.01s)
+    l1_signals_test.go:209: tranche 1 undecided: buys [{Market: Symbol:X Sector: Side: Kind: Budget: Qty: Limit: New:false Leg:0 AveragingTranche:0 Tranche:2 Inverse:false High52: ATR: Reason: ReduceNeed: Swallowed:<nil> SignalDate:}], want none
+    l1_signals_test.go:216: tranche 1 undecided: leg_blocked [], want one X logical_unjudgeable
+    l1_signals_test.go:209: tranche 2 undecided: buys [{Market: Symbol:X Sector: Side: Kind: Budget: Qty: Limit: New:false Leg:0 AveragingTranche:0 Tranche:3 Inverse:false High52: ATR: Reason: ReduceNeed: Swallowed:<nil> SignalDate:}], want none
+    l1_signals_test.go:216: tranche 2 undecided: leg_blocked [], want one X logical_unjudgeable
+--- FAIL: TestL1NewCandidateBranches (0.02s)
+    l1_signals_test.go:278: R: reason "" unjudgeable false pass true, want "logic_stop" false
+    l1_signals_test.go:278: M: reason "input_missing" unjudgeable false pass false, want "input_missing" true
+    l1_signals_test.go:278: L: reason "total_below_8" unjudgeable false pass false, want "total_below_8" true
+    l1_signals_test.go:278: A1: reason "" unjudgeable false pass true, want "logical_unjudgeable" true
+    l1_signals_test.go:283: buys [{Market: Symbol:A1 Sector: Side: Kind: Budget: Qty: Limit: New:true Leg:0 AveragingTranche:0 Tranche:1 Inverse:false High52: ATR: Reason: ReduceNeed: Swallowed:<nil> SignalDate:} {Market: Symbol:A2 Sector: Side: Kind: Budget: Qty: Limit: New:true Leg:0 AveragingTranche:0 Tranche:1 Inverse:false High52: ATR: Reason: ReduceNeed: Swallowed:<nil> SignalDate:}], want A2 and A3 (the undecided A1 takes no daily slot)
+    l1_signals_test.go:286: not_held [{Account:A Market:KR Symbol:A3 Kind:not_held Reason:daily_new_buy_limit Detail:} {Account:A Market:KR Symbol:R Kind:not_held Reason:daily_new_buy_limit Detail:}], want none
+    l1_signals_test.go:307: US earnings unknown and undecided: {Lane:A Symbol:E Pass:false Reason:earnings_window_unknown Item7:0xff337b019e0 Total:0xff33769ad78 Entry:pullback Inverse:false Upside: Ready:false LogicUnjudgeable:false CloseSource:종가 출처 미확정 mcap:0xff337c0cc80 upside:<nil> high52:0xff3377fbac0 sector:C26}, want earnings_window_unknown with the flag
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.649s
+FAIL
+
+# 덧붙임 — 리포트 픽스처 수정 뒤 재실행(2026-12-14T06:49:54+09:00): 첫 실행의 TestL1Report* 실패는 픽스처 결함(보유 X 의 원장 포지션에 일봉이 없어 리포트가 평가 실패)이라 RED 가 아니었음.
+# 보유 판별을 원장 대신 논리 손절 기록의 held 로 바꾼 픽스처로 다시 돌림 — 이번 실패는 「절 없음」(구현 전).
+--- FAIL: TestL1ReportUnjudgeableCounts (0.10s)
+    l1_report_test.go:72: no lane A logic stop section
+--- FAIL: TestL1ReportZeroAndUnseen (0.04s)
+    l1_report_test.go:99: no lane A logic stop section
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.151s
+FAIL

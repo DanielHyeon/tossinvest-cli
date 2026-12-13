@@ -1,0 +1,82 @@
+# a233 L1 자기 리뷰 — 레인 A 논리 손절 [a233 3.28, 사람 결정 D10 82 5번 · D10 114]
+# 리뷰 대상: 시작 커밋 b15897dd0 → L1 작업 트리(tools/a233-lane-paper-compare 만 · 실주문 0 · 오프라인 종이 비교 도구).
+# 축: 사람이 가장 싫어하는 방향 「안 팔아야 할 것을 파는 것」 → 덜 사고 · 안 파는 쪽이 기본. fail-closed 가드는 거부하는 정상 입력을 먼저 열거.
+# 표기: [확인] = 시험 · 측정 · AST 로 본 것, [추정] = 코드를 읽고 판단했으나 돌려 보지 않은 것.
+
+## 1. 매도 경로 — 무엇이 보유를 팔게 하는가
+- 새 매도는 laneASignals B4(stop != "") 하나뿐. stop 은 dayCtx.laneALogic 이 돌려주고, 표지가 켜진 단계에서 그 종목 줄의 LogicStop 이 빈 글자가 아닐 때만 섬. [확인 — AST]
+- LogicStop 값의 출처는 LogicStopDecide(KR) · laneALogicUSDecide(US — 같은 함수를 ② · ③ 「해당 없음」 입력으로 부름) 둘뿐. 근거 접수번호가 없는 ① · ③ 은 Decide 가 nil 로 돌림
+  → 판정 불가 → 매도 0. TestL1HeldUnjudgeableNoSell 네 경우(판정 불가 · 줄 없음 · 근거 없는 ① · 근거 없는 ③). [확인]
+- 받지 못함(한도 refresh_deferred · 메우기 원문 없음 · 종목 결정적 실패 · cik 없음)은 전부 LogicStop nil → 매도 없음. 「사유 없음」 으로도 「사유」 로도 바꾸지 않음. [확인 — 코드 · 변이 K01~K03]
+- 같은 날 다른 매도(넘어온 정정 매도)와 겹치면 mergeSell 규칙(수량이 크거나 같으면 앞의 것 유지)을 그대로 씀 — 새 규칙 없음. TestL1HeldReasonSellsAll carried smaller/equal. [확인]
+- 판정 불가여도 MA 매도 · 손절 · 목표 · 국면 축소는 그대로(그 경로는 손대지 않음). TestL1UnjudgeableKeepsMASells(ma60 절반 · ma20 전량). 손절 · 목표 · 국면 축소는 L1 이 건드린
+  함수 밖이라 따로 단언하지 않음 — 기존 시험 기대값 변경 0 으로 갈음. [확인 — 전건 714 시험 통과]
+
+## 2. 표지가 빠지면 열리는 문
+- 단계 표지 LaneALogicStop 이 꺼지면 보유 · 신규 둘 다 옛 규칙(검사 없음). 표지를 켜는 곳은 assembleLaneALogic 하나이고, 이것을 부르는 곳은 생산 조립기 laneABDisc.Assemble 하나. [확인 — rg]
+- laneADisc(시험 전용 조립기) · 조립기 없는 입력은 표지가 꺼짐 — 시험 · 옛 기록 재계산용. 생산 run 은 laneABDisc 만 씀. [확인 — rg discAssembler 배선은 이전 로트 그대로]
+- 생산 run 의 KR 은 아직 Lanes() (true,false) 로 거부됨 → 이번 KR 조립 경로는 시험에서만 돎. US 는 생산 run 에서 표지가 켜짐. [확인 — Lanes 를 바꾸지 않음]
+- 위험: 누군가 생산 조립기를 laneADisc 로 바꾸면 조용히 옛 규칙이 됨. 그 경우 리포트 절이 「L1 전 기록 신호 단계 n개」 로 드러냄(조용히 0 이 되지 않음). [확인 — TestL1ReportZeroAndUnseen]
+
+## 3. fail-closed 가드가 거부하는 정상 입력(먼저 열거)
+- 신규 · 판정 불가 → 매수 0: 거부되는 정상 후보 =
+  (a) KR 정기보고서 직전 4분기 중 하나라도 결측(신규 상장 · 결산월 변경), (b) KR 전환사채 목록 · 상세 결정적 실패, (c) KR 감사의견 문서 없음,
+  (d) 공시 한도 날 refresh_deferred 대상 전원, (e) 메우기 단계 원문 없음, (f) US 직전 4분기 누적(Q1 · H1 · Q3 · FY) 중 결측(아래 6절 목록).
+  이 수가 리포트 (가) · (나) 로 드러남(사람 원문 1). [확인 — 리포트 시험]
+- 보유 · 판정 불가 → 역배열 2 · 3차 추가 매수 멈춤(단계 소비 없음 · leg_blocked logical_unjudgeable). 매도는 없음. [확인]
+- US ② · ③ 은 판정하지 않으므로 막지 않음 — 거부 0. 대신 리포트 · 기록에 「자동 판정 없음」(not_judged)을 남김. [확인 — TestL1AssembleUSOperatingTurnOnly · 리포트 US 줄]
+- 후보군 밖 보유: 후보 줄로 붙지만 시가총액 nil → 신규 판정은 input_missing(매수 대상 아님) · 점수 기록 없음. 논리 손절 문서만 받음. [확인 — TestL1AssembleKRHeldAndScreen 000400]
+- 시장 전체 문서(KR 법인코드 · 전환사채 목록, US 티커)의 결정적 실패(한도 · 메우기 원문 없음이 아닌 것)는 단계 미기록(오류) — 레인 A 점수 · 레인 B 와 같은 규칙.
+  이 갈래(laneABDisc.Assemble B2 참)를 직접 넣는 시험은 없음 — 남은 위험. [확인 — 지도]
+  한도는 이 갈래가 아님: 한도 1~40 어느 호출에서 걸려도 단계를 쓰고 기록은 「한도 없는 날과 같음」 또는 「refresh_deferred 판정 불가」(TestL1AssembleKRLimitSweep). [확인]
+
+## 4. 구현자가 채운 것 · 원문/브리프와 갈린 곳
+- 필드 이름: DayInput.lane_a_logic_stop(단계 표지) · CandidateA.logic_stop · CandidateSignal.logic_unjudgeable · StageInput.lane_a_logic_stops(LaneALogicRecord 배열 —
+  symbol · held · latest · logic_stop · logic_stop_filing · logic_stop_ratio · convertible_bonds · audit · not_judged · missing). 사유 상수 ReasonLogicalUnjudgeable = "logical_unjudgeable".
+- 매도 사유 글자 logic_stop:<코드>(레인 B 와 같은 모양) · 신규 신호 사유 logic_stop(레인 B 신규와 같은 글자).
+- 리포트 문구: 절 머리 「## 논리 손절 기록(레인 A — 시장별 · 종목 · 일, 사람 결정 D10 82 5번 · D10 114)」, 시장별 「기록(종목 · 일)」 · (가) · (나) · 멈춘 추가 매수 · US ② · ③ 줄.
+  절 자리는 upsideNonPositive 와 레인 B logicStopRecords 사이(맨 끝이면 TestW3ccHeldNoncleanList 의 인접 단언이 깨짐 — 기존 시험을 바꾸지 않으려고 고른 자리).
+- (가) 정의: 브리프 「가격 선판정을 통과해 공시를 받았고 … 판정 불가」. 구현은 「가격 선판정 통과 · 판정 불가 표지」 라 **refresh_deferred(공시를 못 받음)도 (가) 에 듦**.
+  브리프 문구 「공시를 받았고」 와 갈림 — 보수 쪽(덜 세지 않음 · 판정 불가로 안 산 것을 다 셈)으로 두고 여기 적음.
+- 사람 원문 1 은 「그중 가격 조건이 계속 맞았던 게 몇 건」 이고 브리프 (나) 는 「다른 조건을 전부 통과해 판정 불가 하나 때문에 못 산」 임. 구현은 브리프 정의를 따름 —
+  「계속」(여러 날 이어서)을 날짜 축으로 세지는 않음(후보 · 일 건수 · 종목 수만). 원문 해석이 다르면 사람 확인이 필요함.
+- (가) · (나) 는 신호의 보유 여부를 원장이 아니라 그 단계 기록의 held 로 가름(리포트가 일봉 없는 원장 보유를 다시 계산하지 않게). [확인 — TestL1ReportUnjudgeableCounts]
+- US 기록에 감사의견 · 전환사채 값을 싣지 않음(합성 입력이 기록에 실리지 않게 — 결과 CB 를 비우고 Audit 를 안 씀). [확인 — SYNC 기록 JSON 전문 대조]
+- 후보군 밖 보유 줄을 신호에도 남김(레인 B heldB 와 같은 모양) → signals.json 의 레인 A 신호 수가 보유 수만큼 늘 수 있음. 리포트에서 레인 A 신호를 세는 곳은
+  report.go 883(US 실적 구간 — 후보군 밖 보유는 input_missing 이 먼저라 닿지 않음)과 report_l1.go 뿐. [확인 — rg `Lane == "A"`] 다른 산출물 소비자는 안 봄.
+
+## 5. KR 호출 수(후보 하나당 · 단계당)
+- [확인 — TestL1AssembleKRCallsPerCandidate] 점수만(laneADisc) 대비 생산 조립기의 추가 호출 = 6 = 단계당 전환사채 목록 4(12개월을 3개월 이하 창 넷)
+  + 후보마다 주식 총수 1 + 감사의견 1, 목록에 그 종목 발행결정이 있으면 상세 +1(이 시험은 0). 정기보고서 · 기업개황 · 배당은 점수가 이미 받은 캐시라 0.
+- 주식 총수 1 은 논리 손절이 쓰지 않는 문서임(laneBLoad 를 고치지 않고 재사용한 값) — 줄일 수 있으나 레인 B 코드를 건드려야 해서 두었음.
+- [추정 — 미측정] 생산 조립기는 같은 단계에 레인 B 도 같은 전환사채 목록 · 감사의견 · 주식 총수를 같은 캐시로 받으므로, 레인 B 후보와 겹치는 종목 · 목록은 레인 B 쪽에서
+  캐시 적중이 되어 단계 전체 순증은 위 수보다 작을 것. 레인 B 와 함께 돌린 순증은 재지 않음.
+- [추정 — 미측정] 후보군 밖 보유는 점수 캐시가 없으므로 정기보고서 묶음 전체 + 주식 총수 + 감사의견(+ 상세)을 새로 받음.
+- 생산 KR run 은 아직 거부되므로 실제 운영 호출 증가는 지금 0.
+
+## 6. US 에서 ① 을 못 정하는 경우(판정 불가 — 매수 멈춤 · 매도 없음)
+- cik_absent(티커 표에 없음) · companyfacts 결정적 실패(그 사유 글자) · no_periodic_report(단계 날짜까지 정기보고서 0)
+- 최근 분기 단독 값 결측(그 분기 누적 또는 직전 누적이 없어 단독을 못 냄)
+- 최근 분기 단독 < 0 인데 직전 4분기 단독 중 하나라도 못 냄(Q1 · H1 · Q3 · FY 누적 중 결측) — TestL1USDecideSyntheticInputs prior missing
+- 최신 보고서 접수번호 없음(사유는 맞아도 근거 없음 → nil) — TestL1HeldUnjudgeableNoSell turn without filing
+- 보고서 모양 결함(LogicStopDecide 오류 → logic_stop_invalid)
+- 한도(refresh_deferred — 티커 표 또는 종목 companyfacts)
+- 최근 분기 단독 ≥ 0 이거나 직전 4분기 합 ≤ 0(적자 지속)은 판정 불가가 아니라 「사유 없음」(통과). [확인 — 같은 시험 profit · loss continues]
+
+## 7. verify · 옛 기록
+- 표지 없는 단계는 옛 규칙으로 재계산 → verify 바이트 같음. 옛 형식 상태에서 Verify 6 단계 일치, 같은 옛 입력에 표지를 강제로 켜면 신호 바이트가 갈리고 logical_unjudgeable 이 생김
+  (재계산이 표지를 실제로 읽는다는 양성 대조). [확인 — TestL1VerifyRecomputes]
+- 골든 둘은 새 절 5줄만 더해짐(기존 줄 변경 0) — l1-golden-diff.txt. [확인]
+
+## 8. 변이(analysis/mutation/l1-mutations.txt)
+- 43 변이 — 1판 CAUGHT 33 · 생존 9 · BUILD-FAIL 1(하네스 결함 A03). 생존을 먼저 기록하고 처분: 8 개는 뻔한 구멍이라 시험을 더해 닫음
+  (H02 · H05 · A04 · A07 · A11 · K01 · K02 · V01), U03 은 동등(근거 logicstop.go 142). 2판(생존 + 고친 A03): CAUGHT 9 · 동등 생존 1.
+- 닫으면서 더한 시험: TestL1AssembleKRLimitSweep · TestL1AssembleKRNoPeriodicReport · TestL1SupplierPassesHeldA(새 함수) + TestL1HeldUnjudgeableNoSell ·
+  TestL1InverseTrancheHeldWhileUnjudgeable 에 경우 셋. 이 시험들은 RED 를 먼저 찍지 않았음 — 각 시험이 그 변이를 잡는 2판 결과가 RED 증거를 대신함(생산 코드는 그대로).
+- 「안 팔아야 할 것을 파는」 방향 변이: H01 · H02 · H05(매수 쪽) 모두 잡힘.
+
+## 9. 하지 않은 것 · 남은 위험
+- laneABDisc.Assemble B2 참(논리 손절 조립 오류) · 시장 전체 문서 결정적 실패 갈래 직접 단언 시험 없음.
+- 레인 B 와 함께 돈 KR 단계 순증 호출 수 · 후보군 밖 보유 호출 수 미측정(추정만).
+- 「계속 맞았던」 의 날짜 축 해석은 사람 확인 필요(4절).
+- make gate · 저장소 전체 시험 · CodeGraph 는 돌리지 않음(브리프 금지 · 색인 없음).

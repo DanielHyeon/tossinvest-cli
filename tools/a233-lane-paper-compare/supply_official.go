@@ -283,7 +283,7 @@ func (s *officialSupplier) supply(prev Ledger, day, stage string) (StageInput, e
 		if err := s.fills(&in, day, held); err != nil {
 			return StageInput{}, err
 		}
-	} else if err := s.signals(&in, day, held, laneBHeld(prev, s.m)); err != nil {
+	} else if err := s.signals(&in, day, held, laneBHeld(prev, s.m), laneAHeld(prev, s.m)); err != nil {
 		return StageInput{}, err
 	}
 	if s.a.AuthStopped() {
@@ -328,7 +328,8 @@ func (s *officialSupplier) fills(in *StageInput, day string, held []string) erro
 
 // signals 는 신호 단계 입력임: 후보군 · 일봉 · 후보(market_cap 재계산) · 공시 조립.
 // heldB 는 레인 B 열린 포지션 종목(laneBHeld) — 후보군 밖이어도 CandidatesB 에 넣어 논리 손절을 판정받게 함(D10 75 — 빠지면 그 포지션의 논리 손절이 영영 nil).
-func (s *officialSupplier) signals(in *StageInput, day string, held, heldB []string) error {
+// heldA 는 계좌 A 열린 포지션 종목(laneAHeld) — 같은 까닭으로 후보군 밖이어도 CandidatesA 에 넣음(L1 · D10 113 (a) — 빠지면 판정 불가로 남아 매도 없이 추가 매수만 멈춤).
+func (s *officialSupplier) signals(in *StageInput, day string, held, heldB, heldA []string) error {
 	u, missing, err := s.universe(day)
 	if err != nil {
 		return err
@@ -357,6 +358,12 @@ func (s *officialSupplier) signals(in *StageInput, day string, held, heldB []str
 			in.Day.CandidatesB = append(in.Day.CandidatesB, CandidateB{Symbol: mb.Symbol, MarketCap: s.marketCap(in.Day.Daily[mb.Symbol], day, mb.SharesOutstanding)})
 		}
 	}
+	// 후보군 밖 계좌 A 보유 종목은 뒤에 붙임(L1 — 시가총액 nil · 점수 없음: 신규 진입 판정은 input_missing, 논리 손절 문서만 받음). 두 시장 모두.
+	for _, sym := range heldA {
+		if !slices.ContainsFunc(in.Day.CandidatesA, func(c CandidateA) bool { return c.Symbol == sym }) {
+			in.Day.CandidatesA = append(in.Day.CandidatesA, CandidateA{Symbol: sym})
+		}
+	}
 	if s.m == MarketKR {
 		// 후보군 밖 레인 B 보유 종목은 뒤에 붙임(시가총액은 후보군 기록에 주식수가 없어 nil — 신규 진입 판정은 input_missing, 논리 손절만 씀).
 		for _, sym := range heldB {
@@ -373,7 +380,7 @@ func (s *officialSupplier) signals(in *StageInput, day string, held, heldB []str
 		// 메우기 판정의 유일한 자리(D10 72): 단계 날짜가 주입 시계의 그 시장 현지 오늘이 아니면 메우기 — 공시 실호출 0, 그날 원문만 읽음.
 		// 실행 단위가 아니라 단계마다 정함(한 실행이 빠진 날의 단계 · 오늘 단계를 함께 씀). 현지 날짜로 봄(UTC 날짜로 보면 KST 아침 · ET 저녁이 어긋남).
 		s.ds.backfill = day != s.rec.now().In(markets[s.m].loc).Format(time.DateOnly)
-		s.ds.held, s.ds.heldB = held, heldB
+		s.ds.held, s.ds.heldB, s.ds.heldA = held, heldB, heldA
 	}
 	if err := s.disc.Assemble(s.ctx, s.ds, in); err != nil {
 		return err
@@ -392,6 +399,9 @@ func (s *officialSupplier) signals(in *StageInput, day string, held, heldB []str
 		note(r.Symbol, r.Missing)
 	}
 	for _, r := range in.LaneBRecords {
+		note(r.Symbol, r.Missing)
+	}
+	for _, r := range in.LaneALogic { // 레인 A 논리 손절(L1) — 보유 종목만 받은 경우도 빠지지 않게
 		note(r.Symbol, r.Missing)
 	}
 	if len(late) > 0 {
