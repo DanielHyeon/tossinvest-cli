@@ -1,0 +1,53 @@
+# a233 L1t(tasks 3.35 — 시험 전용 로트) 변이 기록 — 잘리지 않은 전문 [a233 3.35]
+# 사람 원문(D10 115): 「닫은 뒤 같은 변이 다섯을 다시 돌려 다섯 다 죽는 것까지 확인해 오세요.」
+# 판: 한 번에 하나(셋째 판은 둘째 판이 끝난 뒤 같은 셸에서 차례로). 각 판은 공용 틀(w2c_mutation/mutate.py) — 사본(tools/<접두사>-<pid>/)에서만 변이,
+#   go test 는 systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -p OOMPolicy=continue 안, -trimpath 없음.
+# 대상 트리: HEAD ed4dd3e8a + L1t 작업 트리(새 시험 파일 l1_gaps_test.go · l1_netcalls_test.go — 이 기록과 같은 커밋으로 들어감, 생산 코드 diff 0).
+# SOURCE sha256 이 판마다 다른 까닭: Manager 하네스(l1_mgr_mutation)는 공용 틀의 digest(패키지 맨 위 파일만), 구현자 하네스(l1t_mutation)는
+#   하위 폴더(testdata/ · rules/)까지 세는 digest — 셈 범위가 달라 값이 다름. 각 판 안에서 시작 = 끝(unchanged).
+# 첫째 판은 l1_netcalls_test.go 에 「L1 전」 두 행을 더하기 전 트리 — 더한 뒤 둘째 판으로 다시 돌림(결과 같음). 잡은 시험 이름이 새 시험인지는 둘째 판으로 봄.
+
+## 첫째 판 — Manager 변이 다섯(L1 전 두 행을 더하기 전 트리)
+# 명령: python3 -I openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/l1_mgr_mutation/manager_mutate.py <워크트리 루트> g1 g3 a1 a2 a8
+HEAD ed4dd3e8af03851fe1da97eef5eb62a56718db95 start 2026-12-14T09:29:58+09:00
+SOURCE sha256 f8909fa624f19c709ffe00f0dc78e67a544b2e72d562ad9766000d37f5ef5a2c
+CONTROL (무변이) SURVIVED []
+g1 CAUGHT | 표지 켜짐 · 그 종목 줄 없음을 「사유 없음」 으로(추가 매수 계속) | lanea_logic.go | 잡은 시험: TestL1tHeldNoLineStopsInverseTranche
+g3 CAUGHT | 사유 있는 보유의 정리를 일봉이 있을 때만 | lanea.go | 잡은 시험: TestL1tLogicStopSaleAcrossHalt
+a1 CAUGHT | KR 전환사채 확인 여부를 늘 확인함으로 | assemble_lanea_logic.go | 잡은 시험: TestL1tLaneAKRConvertibleBondUnconfirmed
+a2 CAUGHT | KR 감사의견을 못 읽으면 통과로 채움 | assemble_lanea_logic.go | 잡은 시험: TestL1tLaneAKRAuditUnread
+a8 CAUGHT | 후보군 밖 계좌 A 보유를 KR 단계에만 붙임 | supply_official.go | 잡은 시험: TestL1tSupplierAppendsHeldAUS
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 f8909fa624f19c709ffe00f0dc78e67a544b2e72d562ad9766000d37f5ef5a2c unchanged
+합계 CAUGHT 5
+rc 0 end 2026-12-14T09:45:11+09:00 HEAD ed4dd3e8af03851fe1da97eef5eb62a56718db95
+
+## 둘째 판 — Manager 변이 다섯(최종 트리)
+# Manager 변이 재실행 — HEAD ed4dd3e8af03851fe1da97eef5eb62a56718db95 + L1t 작업 트리(미커밋 새 시험 둘) · 시작 2026-12-14T09:45:56+09:00
+# 명령: python3 -I openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/l1_mgr_mutation/manager_mutate.py <워크트리 루트> g1 g3 a1 a2 a8
+SOURCE sha256 8f48d9e4c1e109e88a97a817b3fc73a5d469b2d68c6684c5cff7fa8394874855
+CONTROL (무변이) SURVIVED []
+g1 CAUGHT | 표지 켜짐 · 그 종목 줄 없음을 「사유 없음」 으로(추가 매수 계속) | lanea_logic.go | 잡은 시험: TestL1tHeldNoLineStopsInverseTranche
+g3 CAUGHT | 사유 있는 보유의 정리를 일봉이 있을 때만 | lanea.go | 잡은 시험: TestL1tLogicStopSaleAcrossHalt
+a1 CAUGHT | KR 전환사채 확인 여부를 늘 확인함으로 | assemble_lanea_logic.go | 잡은 시험: TestL1tLaneAKRConvertibleBondUnconfirmed
+a2 CAUGHT | KR 감사의견을 못 읽으면 통과로 채움 | assemble_lanea_logic.go | 잡은 시험: TestL1tLaneAKRAuditUnread
+a8 CAUGHT | 후보군 밖 계좌 A 보유를 KR 단계에만 붙임 | supply_official.go | 잡은 시험: TestL1tSupplierAppendsHeldAUS
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 8f48d9e4c1e109e88a97a817b3fc73a5d469b2d68c6684c5cff7fa8394874855 unchanged
+합계 CAUGHT 5
+# rc 0 · 끝 2026-12-14T09:54:15+09:00 · HEAD ed4dd3e8af03851fe1da97eef5eb62a56718db95
+
+## 셋째 판 — 구현자 자기 변이 다섯(최종 트리)
+# 구현자 자기 변이 — HEAD ed4dd3e8af03851fe1da97eef5eb62a56718db95 + L1t 작업 트리 · 시작 2026-12-14T09:54:15+09:00
+# 명령: python3 -I openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/l1t_mutation/mutate.py <워크트리 루트>
+SOURCE sha256 467e97770f932caea9afdf55df16013dc86d5142d76cc93e6478da4a0d3ec2bd
+CONTROL (무변이) SURVIVED []
+X01 CAUGHT | 넘어간 정리 주문을 다음 신호 단계가 지움 | lanea.go | 잡은 시험: TestL1tLogicStopSaleAcrossHalt, TestV4bPureReasonSellUntouched
+X02 CAUGHT | US 단계에서 붙인 보유 종목을 조립이 건너뜀 | assemble_lanea_logic.go | 잡은 시험: TestL1tSupplierAppendsHeldAUS
+X03 CAUGHT | 보유 종목 일봉 이력 없음 검사 삭제 | account_day.go | 잡은 시험: TestL1tHeldDailyHistoryHaltsSignalPhase, TestL1tHeldDailyHistoryHaltsSignalPhase/history_absent, TestMissingDailyNotFirstSymbolIsHardError, TestSignalPhaseMissingHeldDailyIsHardError, TestStateUnconfirmedDayNotWritten
+X04 CAUGHT | 보유 종목 일봉 해석 실패 검사 삭제 | account_day.go | 잡은 시험: TestDayInputGuards, TestL1tHeldDailyHistoryHaltsSignalPhase, TestL1tHeldDailyHistoryHaltsSignalPhase/history_unreadable
+X05 CAUGHT | 넘어간 시가 매도를 첫 봉 종가로 체결 | account_day.go | 잡은 시험: TestExitPhaseDayTwo, TestL1tLogicStopSaleAcrossHalt
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 467e97770f932caea9afdf55df16013dc86d5142d76cc93e6478da4a0d3ec2bd unchanged
+합계 CAUGHT 5
+# rc 0 · 끝 2026-12-14T10:05:03+09:00 · HEAD ed4dd3e8af03851fe1da97eef5eb62a56718db95
