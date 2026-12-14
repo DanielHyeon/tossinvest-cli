@@ -47,3 +47,28 @@ rc 0 HEAD start=end true
 #   P6b 최근 창 시작 -2 → -3: 최근 창이 더 보는 주 w[len(w)-3] 은 앞 창 w[len(w)-5 : len(w)-2] 안의 주라 low ≤ 그 주 저가 — 「Cmp(low) < 0」 이 참일 수 없음.
 #   한 값 두 자리를 함께 올린 P6c(뽑은 뒤 Q6 과 같은 변이)는 죽음 — 「최근 2주」 값 자체는 시험이 고정함.
 # P5a(4주)는 원래 있던 TestReportForwardReturnNeedsCurrentBar 가 잡음(⓪ 시험 불필요). P6a · P6c 는 R1m2-A 시험(r1m2a_pins_test.go)이 잡음.
+#
+# ── post(① 뽑은 뒤 — 선언 한 곳의 값 +1, 작업 트리 = ① 커밋 직전, HEAD 876b42de5): CAUGHT 7 / 7 ──
+SOURCE sha256 3defdfbfbe01c748e06e16ba1095f7b9d46fbc7dfbabff05a0bf3be2113f10cd
+CONTROL (무변이) SURVIVED []
+Q1 CAUGHT | 1 laneAEntryMADays 20 → 21(두 자리 함께) | lanea.go | 잡은 시험: TestR1m2bEntryMA20TwoSites
+Q2 CAUGHT | 2 laneAChaseMADays 60 → 61 | lanea.go | 잡은 시험: TestR1m2bChasingMA60
+Q3 CAUGHT | 3 laneAMA60ExitMADays 60 → 61 | lanea.go | 잡은 시험: TestR1m2bMA60ExitBreak
+Q4 CAUGHT | 4 laneAItemPointsMax 2 → 3 | lanea.go | 잡은 시험: TestR1m2bItemPointsMax2
+Q5a CAUGHT | 5 reportSignalReturnsFirstWeeks 4 → 5 | report.go | 잡은 시험: TestReportForwardReturnNeedsCurrentBar, TestReportSeriesDefectsDoNotBreakReport
+Q5b CAUGHT | 5 reportSignalReturnsSecondWeeks 8 → 9 | report.go | 잡은 시험: TestR1m2bSignalReturnsEightWeeks
+Q6 CAUGHT | 6 laneBReentryBottomRecentWeeks 2 → 3(두 자리 함께) | laneb.go | 잡은 시험: TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo, TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo/뒤에서_셋째가_최저_·_최근_위, TestR1m2aWeeklyBottomWindowEdges, TestR1m2aWeeklyBottomWindowEdges/ⓐ_앞_창_끝_—_뒤에서_셋째는_앞_창
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 3defdfbfbe01c748e06e16ba1095f7b9d46fbc7dfbabff05a0bf3be2113f10cd unchanged
+합계 CAUGHT 7
+rc 0 HEAD start=end true
+#
+# 뽑은 값 표(자리 × 변이 옛 값 → 새 값 × 죽인 시험 × 그 시험이 ⓪ 것인지):
+# 자리 | 옛 식 → 새 선언 | 거울 키(②) | 변이 | 죽인 시험 | ⓪?
+# 1 lanea.go laneAEntryKind | maClose(s, 20) · cross(s, 20, true) → laneAEntryMADays(한 선언 · 두 자리) | rule.laneA.entry.ma_days | Q1 20 → 21 | TestR1m2bEntryMA20TwoSites | ⓪
+# 2 lanea.go laneAChasing | maClose(s, 60) → laneAChaseMADays | rule.laneA.chase.ma_days | Q2 60 → 61 | TestR1m2bChasingMA60 | ⓪
+# 3 lanea.go laneASignals | cross(s, 60, false) → laneAMA60ExitMADays | rule.laneA.ma60_exit.ma_days | Q3 60 → 61 | TestR1m2bMA60ExitBreak | ⓪
+# 4 lanea.go laneACheck | *it > 2 → *it > laneAItemPointsMax | rule.laneA.item_points_max | Q4 2 → 3 | TestR1m2bItemPointsMax2 | ⓪
+# 5 report.go signalReturns | []int{4, 8} → []int{reportSignalReturnsFirstWeeks, …} | report.signal_returns.first_weeks | Q5a 4 → 5 | TestReportForwardReturnNeedsCurrentBar · TestReportSeriesDefectsDoNotBreakReport | 원래 있던 시험
+# 5 report.go signalReturns | … reportSignalReturnsSecondWeeks} | report.signal_returns.second_weeks | Q5b 8 → 9 | TestR1m2bSignalReturnsEightWeeks | ⓪
+# 6 laneb.go weeklyBottom | w[len(w)-5 : len(w)-2] · w[len(w)-2:] → laneBReentryBottomRecentWeeks(한 선언 · 두 자리) | rule.laneB.reentry.bottom.recent_weeks | Q6 2 → 3 | TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo · TestR1m2aWeeklyBottomWindowEdges | R1m2-A(원래 있던 시험)

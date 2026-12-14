@@ -33,6 +33,14 @@ const (
 	laneAInverseTranche3MADays = 60  // 역배열 진입 포지션의 3차 매수 = 이 이평 회복 돌파
 )
 
+// 레인 A 진입 · 추격 · 이탈 이평과 공시 항목 점수 범위(45행 밖 — 사람 표에 없던 식 안 숫자, R1m2-B 가 이름으로 뽑음 · D10 120, 값 · 식 모양 불변).
+const (
+	laneAEntryMADays    = 20 // 진입 조건(20일선 위 눌림 · 20일선 회복 돌파)의 이평 — 원래 한 상수를 두 자리가 받친다(눌림의 maClose · 돌파의 cross)
+	laneAChaseMADays    = 60 // 추격 금지의 저항 둘(전고점 · 이 이평) 중 이평 쪽 — 60일선
+	laneAMA60ExitMADays = 60 // 보유 포지션 「60일선 이탈 + 거래량」 절반 매도의 이평 — 추격의 60일선과 역할이 달라 합치지 않음
+	laneAItemPointsMax  = 2  // 공시 채점 항목 2 · 3 · 4 · 6 한 항목의 최대 점수(0 ~ 이 값 밖이면 input_missing)
+)
+
 const (
 	EntryPullback = "pullback" // 20일선 위 눌림: 종가 > 20일선, 저가 ≤ 20일선
 	EntryRecovery = "recovery" // 20일선 회복 돌파: 전일 종가 ≤ 전일 20일선, 종가 > 20일선, 거래량 ≥ 20일 평균 × 1.5
@@ -129,7 +137,7 @@ func volumeSurge(s []dayBar) (bool, error) {
 
 // laneAEntryKind 는 진입 조건임: 20일선 위 눌림, 또는 거래량 1.5배를 동반한 20일선 회복(돌파는 거래량이 있어야만).
 func laneAEntryKind(s []dayBar) (string, error) {
-	ma20, err := maClose(s, 20)
+	ma20, err := maClose(s, laneAEntryMADays)
 	if err != nil {
 		return "", err
 	}
@@ -137,7 +145,7 @@ func laneAEntryKind(s []dayBar) (string, error) {
 	if last.close.Cmp(ma20) > 0 && last.low.Cmp(ma20) <= 0 {
 		return EntryPullback, nil
 	}
-	up, err := cross(s, 20, true)
+	up, err := cross(s, laneAEntryMADays, true)
 	if err != nil {
 		return "", err
 	}
@@ -156,7 +164,7 @@ func laneAChasing(s []dayBar) (bool, error) {
 	if len(s) < priorHighBars+1 {
 		return false, fmt.Errorf("a233: prior high needs %d bars, have %d", priorHighBars+1, len(s))
 	}
-	ma60, err := maClose(s, 60)
+	ma60, err := maClose(s, laneAChaseMADays)
 	if err != nil {
 		return false, err
 	}
@@ -245,7 +253,7 @@ func laneACheck(c *dayCtx, cand CandidateA, sig *CandidateSignal) string {
 	}
 	items := []*int{cand.Item2, cand.Item3, cand.Item4, cand.Item6}
 	for _, it := range items {
-		if it == nil || *it < 0 || *it > 2 {
+		if it == nil || *it < 0 || *it > laneAItemPointsMax {
 			return "input_missing"
 		}
 	}
@@ -323,7 +331,7 @@ func (a *Account) laneASignals(c *dayCtx, sigs []CandidateSignal, log *DayLog) e
 		qty := mustRat(p.Qty)
 		last := s[len(s)-1]
 		ma20, err20 := maClose(s, laneATargetBreakMA20Days)
-		down60, err60 := cross(s, 60, false)
+		down60, err60 := cross(s, laneAMA60ExitMADays, false)
 		surge, errV := volumeSurge(s)
 		switch {
 		case err20 == nil && p.TargetHit && last.close.Cmp(ma20) < 0:
