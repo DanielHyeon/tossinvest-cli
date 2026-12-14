@@ -1765,3 +1765,14 @@ Manager 가 아래 「대조」 칸의 항목을 코드에서 직접 다시 읽�
 - 구현자가 채운 것 · 어긋남(보고 9): (가) 에 `refresh_deferred`(공시를 못 받은 후보)도 셈 · (나) 는 브리프 정의(다른 조건 전부 통과)이고 「계속」(날짜 축)은 세지 않음 — 사람 확인 대기(D10 114 (다)). 리포트 절 자리는 레인 B 논리 손절 절 앞. 필드 이름 `lane_a_logic_stop` · `logic_stop` · `logic_unjudgeable` · `lane_a_logic_stops`.
 - 열어 둔 관찰(고치지 않음): `CandidateA.LogicStop` · `CandidateB.LogicStop` 값에 허용 목록이 없다(손으로 고친 `inputs.json` 의 임의 사유 글자가 정리 주문 사유로 감 — 레인 B 와 같은 상태, L1 이 새로 연 것은 아님). KR 후보 하나당 호출 +6(주식 총수 1 은 논리 손절이 안 쓰는 문서 — `laneBLoad` 재사용의 값). 레인 B 와 함께 돈 KR 순증 호출 수는 미측정.
 - gstack 리뷰: 구현자 자기 리뷰 1회(`l1-self-review.txt`). 외부 리뷰는 a233 종결 전 1회(4.4).
+
+## 57. L1t — L1 생존 변이 다섯을 시험으로 닫음 + KR 순증 호출 수(D10 115) — Manager 독립 검증(2026-12-14, 병합 `41321a91b` — **닫음**)
+
+- 로트 `c75dfd976` → 병합 `41321a91b`. `tools/` diff = 새 `_test.go` 둘(`l1_gaps_test.go` +365 · `l1_netcalls_test.go` +160). 비시험 `.go` · 골든 · `rules/` · `testdata/` 0줄(Manager 가 `git diff --name-only` 로 확인).
+- 병합 트리(사본 · 상한 6G): 722/0(715 + 7) · `go vet` rc 0 · `gofmt -l` 빈 출력.
+- Manager 변이 다섯 재실행(같은 하네스 · 병합 트리): **다섯 다 CAUGHT**, 잡은 시험이 전부 새 시험 — g1 `TestL1tHeldNoLineStopsInverseTranche` · g3 `TestL1tLogicStopSaleAcrossHalt` · a1 `TestL1tLaneAKRConvertibleBondUnconfirmed` · a2 `TestL1tLaneAKRAuditUnread` · a8 `TestL1tSupplierAppendsHeldAUS`. 무변이 대조군 앞뒤 GREEN · 원본 sha256 불변 · HEAD 시작 = 끝 · 사본 잔여 0. 기록 `l1t-merged-mgr-mutations.txt`. 구현자 자기 변이 5/5 CAUGHT(`l1t-mutations.txt` — Manager 는 다시 돌리지 않음).
+- Manager 가 시험 원문을 읽고 확인한 것: g1 은 「줄 0」 과 「다른 종목 줄만」 두 모양 × 차수 1 · 2, 양성 대조(「사유 없음」 줄이면 차수 주문이 섬) 있음. g3 앞 문장은 D(봉 없음) 주문 → D+1(봉 없음) 체결 0 · 주문 하나 그대로 → D+2 첫 분봉 시가 전량 체결을 `AdvanceDay` 세 번으로 지남. g3 뒤 문장은 이력 없음 · 해석 실패 두 행, 오류 문구 전체를 손으로 적어 단언. 기대값을 실행 중인 코드에서 읽는 자리 없음.
+- **지금 코드가 사람 기대와 달랐던 곳 0** — g3 의 「정리 주문은 서고, 체결은 첫 봉이 나온 날의 시가」 는 코드 수정 없이 성립. 사유 코드 `bar_missing_halt` · `bars_unreadable` 은 넣지 않음(생산 코드 변경 — D10 115 (나), 사람에게 다시 물음).
+- **KR 순증 호출 수**(가짜 전송 계수기 · 실호출 0, `l1t-kr-net-calls.txt` — 시험 `TestL1tKRNetCallsWithLaneB` 가 14행을 글자 값으로 고정): 같은 종목이 레인 A · B 양쪽이면 **0** · 다른 종목이고 후보군 안이면 레인 B 기준선 대비 **+8**(그중 L1 논리 손절만의 몫 **+2** = 주식 총수 1 · 감사의견 1 — 나머지 6 은 L1 전에도 레인 A 점수가 받던 문서) · 후보군 밖 보유는 **+11** · 레인 B 없이 단독이면 +6(지난 보고의 수 — 공시 목록 4 가 레인 B 와 공유되지 않을 때). 안 잰 것: 실제 후보군에서 두 레인이 겹치는 비율(실 데이터 필요 — 5.2 뒤), 발행결정 행이 있는 종목의 상세 호출(+1/종목), 한도 · 메우기 날.
+- 사람 조건 「그 커밋을 붙인 뒤 push」 충족 → L1 병합(`0636ab450`) · 검증 기록 · L1t 병합을 기능 브랜치에 일반 push. tasks 3.28 · 3.35 체크.
+- 비례 원칙: 시험 전용 로트 — 다중 적대 리뷰 not-applicable(생산 diff 0줄), 변이로 닫음.

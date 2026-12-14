@@ -1,0 +1,13 @@
+# l1t-merged-mgr-mutations — 병합 41321a91b 에서 Manager 변이 다섯(g1 g3 a1 a2 a8 — review §56 의 생존) 재실행(2026-12-14, 하네스 l1_mgr_mutation/manager_mutate.py, MemoryMax=6G, 사본, 한 판) [a233 3.35]
+# HEAD 시작 = 끝 = 41321a91ba2a131266885e69da6b3c5111391ecb · 사본 잔여 0 · 시험 전건 722/0 · go vet rc 0 · gofmt -l 빈 출력(같은 병합 트리 사본)
+SOURCE sha256 8f48d9e4c1e109e88a97a817b3fc73a5d469b2d68c6684c5cff7fa8394874855
+CONTROL (무변이) SURVIVED []
+g1 CAUGHT | 표지 켜짐 · 그 종목 줄 없음을 「사유 없음」 으로(추가 매수 계속) | lanea_logic.go | 잡은 시험: TestL1tHeldNoLineStopsInverseTranche
+g3 CAUGHT | 사유 있는 보유의 정리를 일봉이 있을 때만 | lanea.go | 잡은 시험: TestL1tLogicStopSaleAcrossHalt
+a1 CAUGHT | KR 전환사채 확인 여부를 늘 확인함으로 | assemble_lanea_logic.go | 잡은 시험: TestL1tLaneAKRConvertibleBondUnconfirmed
+a2 CAUGHT | KR 감사의견을 못 읽으면 통과로 채움 | assemble_lanea_logic.go | 잡은 시험: TestL1tLaneAKRAuditUnread
+a8 CAUGHT | 후보군 밖 계좌 A 보유를 KR 단계에만 붙임 | supply_official.go | 잡은 시험: TestL1tSupplierAppendsHeldAUS
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 8f48d9e4c1e109e88a97a817b3fc73a5d469b2d68c6684c5cff7fa8394874855 unchanged
+합계 CAUGHT 5
+
