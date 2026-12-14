@@ -1794,3 +1794,34 @@ Manager 가 아래 「대조」 칸의 항목을 코드에서 직접 다시 읽�
 - gstack 리뷰: 구현자 자기 리뷰 1회(`l1r-self-review.txt` — 재리뷰 판은 돌리지 않음, 수리는 시험과 변이 최종 판으로 확인). 구현자의 `/verify` 는 저장소 전체 범위 · 상한 없음이라 돌리지 않고 패키지 단위 vet · gofmt · 시험으로 대신(구현자 보고). 외부 리뷰는 a233 종결 전 1회(4.4).
 - 비례 원칙: 리포트 글만 바꾸는 로트(판정 · 원장 0줄) — 변이 원장으로 닫음, 다중 적대 리뷰는 not-applicable(High-risk 경로 · 게이트 판정 변경 아님).
 - 사람 승인(D10 116 「통과하면 기능 브랜치 push 승인」)에 따라 기능 브랜치 일반 push. tasks 3.36 체크.
+
+
+## 59. R1m — 거울 정리 · 식 안 숫자 뽑기 · 입력 해시가 판을 덮지 않게 · 판 2026-12-14(D10 116 · 117 · 118) — Manager 독립 검증(2026-12-14, 로컬 병합 `3fe8b680c` — **생존 셋, 처분 대기 · 병합 push 보류 · 3.37 미체크**)
+
+- 로트 `feat/a233-r1m-mirror-cleanup` 커밋 여섯(시작 `47153095b`): ⓪ `386a5b82b`(시험만) → ① `ac022224a`(뽑기) → ①′ `b12b49c76`(해시) → ② `59e493711`(거울 · 판) → ③ `01d1385d2`(경고) → `b5a16a6f5`(자기 리뷰 · 시험 하나) → 로컬 병합 `3fe8b680c`(기능 브랜치 `5d53bac14` 위, 충돌 0).
+- **범위 확인**(`git show --stat` 커밋마다): ⓪ 생산 `.go` 0줄 · ① 생산 일곱 파일(`account_day.go` · `assemble_laneb.go` · `edgar.go` · `lanea.go` · `laneb.go` · `report.go` · `valuation.go`, +54 −16 — 선언과 그 이름을 쓰는 자리뿐) · ①′ `state.go`(+39 −4) · `rules_stamp.go` 주석 2줄 · ② `rules_dump.go` · 새 거울 `rules/rules-2026-12-14.json` · 시험 표 둘 · 골든 한 줄 · `docs/a233-rules-editions.md` · ③ `report_l1.go` 2줄 + 시험. 도구 폴더 · change 폴더 · `docs/a233-rules-editions.md` 밖 0줄. 옛 거울 `rules-2026-12-13.json` · `offline_reach_test.go` 0줄. `r1_pin_test.go` 는 표 `r1MirrorRefs` 안에서만 바뀜(`git diff -U0` 의 두 묶음이 둘 다 그 표 안 — 걷는 코드 0줄). 골든은 `a233-lot1b-report-golden.txt` 의 판 줄 한 줄.
+- **재실행**: 병합 트리 사본(상한 6G) 최상위 PASS **741** · FAIL 0(44.8 s) · `go vet` rc 0 · `gofmt -l` 빈 출력. 741 = 726 + ⓪ 6 + ①′ 5 + ② 2 + ③ 1 + 리뷰 뒤 1.
+- **코드 읽기**(생산 diff 전부):
+  - ① 은 같은 값을 이름으로 바꾼 것뿐 — 식 모양 · 분기 · 순서 그대로. 새 `*big.Rat` 전역 넷은 `mul` · `floorTo` · `new(big.Rat).Mul` 의 읽는 쪽 인자로만 쓰임(`mul` 은 새 값을 만듦 — 전역이 고쳐지지 않음).
+  - ①′ `stageInputsHash`: 판이 없으면 받은 바이트 그대로, 있으면 `Run` 이 쓰는 꼬리(`,"rules":<판>}` + 줄바꿈)일 때만 그 멤버를 바이트로 빼고 해시 · 그 모양이 아니면 고유 문구로 거절 · 뺀 뒤에도 `rules` 가 남으면 거절. `rules` 밖 바이트는 전부 해시에 들어감.
+  - ③ 경고 줄은 `ga.norec > 0` 갈래 안, 「기록 없음」 줄 바로 아래.
+  - 옛 기록 해시 시험(ⓒ)의 기대값 둘은 Manager 가 같은 글자를 `sha256` 으로 따로 계산해 일치(`7217…c839` · `84fb…96d9`).
+- **거울 비교**(Manager 가 두 파일을 잎 단위로 맞댐): 옛 88 잎 → 새 187 잎. 빠진 잎 셋(`atr.reference_price` · `atr.rounding.KRW` · `atr.rounding.USD`) · 값이 바뀐 잎 셋(`판` · `version` · `laneB.logic_stop` 넷째 원소에 「자동 아님 — 사람 판단」) · 더한 잎 102(쪼갠 둘 · `price.rounding` 둘 · `laneA.logic_stop` 13 · 이름표 다섯 아래 85). 옛 키의 규칙 값이 바뀐 잎 0.
+- **구현자 변이 재실행**(병합 트리, `analysis/mutation/r1m-merged-impl-mutations.txt`): 선언 값 +1 **18/18** · 해시 6/6 · 거울 10/10 · 경고 4/4 = **38/38 CAUGHT**(무변이 대조군 앞뒤 GREEN · 원본 sha256 불변 · HEAD 시작 = 끝 · 사본 잔여 0). 선언 값 +1 은 행동 시험(⓪ 시험 또는 기존 시험)과 거울 표류 시험 둘 다에 잡힘. 뽑기 전 묶음(pre — 1차 생존 11 → ⓪ 시험 뒤 18/18)은 구현자 기록이고 병합 트리에는 해당 없음(다시 돌리지 않음).
+- **Manager 독립 변이**(`analysis/harness/r1m_mgr_mutation/mutate.py` 13개 — 구현자 목록과 겹치지 않는 축, 기록 `analysis/mutation/r1m-merged-mgr-mutations.txt`): **CAUGHT 10 · SURVIVED 3**.
+  - 잡힘: G3 중간값 ÷ 2 → ÷ 3 · G4 간이식 ÷ 2 → ÷ 3(뽑지 않은 항등 둘 다 행동 시험이 고정) · G5 역배열 2차 · 3차 이평 맞바꿈 · G6 중립 경고 분자 · 분모 맞바꿈 · G8 판 찍힌 단계의 해시를 다시 인코딩으로 계산 · G9 체결 단계의 「바로 앞 거래일」 검사 제거(`TestDayInputGuards` · `TestDayPhaseOrder` — D10 117 §6 의 「시험 한 줄」 은 기존 시험이 이미 고정, 새 시험 없음) · G10~G12 거울 키가 값 같은 · 역할 다른 선언을 읽음(`TestR1PinMirrorKeysReadNamedDeclarations`) · G13 판 도장의 판 글자를 손으로 적음(`TestRulesFileReadByTestsOnly`).
+  - **생존 G1**: `weeklyBottom` 의 `w[len(w)-5 : len(w)-2]` 를 `-4` 로(앞 4주 중 한 주를 안 봄) — 잡는 시험 없음.
+  - **생존 G2**: 같은 함수의 `w[len(w)-2:]` 를 `-1` 로(최근 2주 대신 1주만 봄) — 잡는 시험 없음.
+  - **생존 G7**: 항목 7 「모두 위」 가 `ma[laneAItem7MA20Days]` 대신 `ma[laneAItem7MA5Days]` 를 봄 — 잡는 시험 없음(⓪ 시험은 창 길이를 고정하고 「어느 이평을 보는가」 는 고정하지 않음).
+  - 셋 다 R1m 이 판정을 바꾼 자리가 아님(뽑기 전 코드에 같은 손짓을 해도 같은 공백) — 시험 공백. 시험을 더하지 않고 사람 보고 먼저(운영 규칙).
+- **A/B**(Manager, `analysis/harness/r1m_mgr_ab/ab.py` — 처음 `47153095b` ↔ 끝 `3fe8b680c` 한 번에, 기록 `analysis/measurements/r1m-mgr-ab.txt`): 단계 2297 · 리포트 162 — **BAD 0**. `signals.json` 2297 전부 동일 · `inputs.json` 동일 1963 + 판 멤버 값만 328 + 순번만 섞임 6 · `accounts.json` 동일 1808(판 없는 단계 전부, 해시 포함) + `inputs_sha256` 값만 489(판 찍힌 단계 전부) · 새 해시 = 「판 멤버를 뺀 바이트의 sha256」 509/509 · 리포트 동일 142 + 판 표시만 18 + 경고 줄이 더해진 것 2. 구현자의 커밋별 세 판(`r1m-ab.txt` — 추출 2297/2297 동일, 해시 · 거울 BAD 0)과 같은 결론.
+- FLM: 번들 `analysis/ast-evidence/r1m--*`(before · after 44). 도구 패키지는 base(main)에 없던 디렉터리라 gate ⑤ required 대상은 아님(§56 과 같음).
+- gstack 리뷰: 구현자 자기 리뷰 1회(`r1m-self-review.txt` — 지적 7, 고침 1 · 문서 2 · 안 고침 3 · 열림 1). 외부 리뷰는 a233 종결 전 1회.
+- 비례 원칙: 오프라인 종이 비교 도구 — 변이 원장 · A/B 로 닫음, 다중 적대 리뷰 not-applicable.
+- **사람이 정할 것 · 알 것**(전부):
+  1. 생존 셋(G1 · G2 · G7)의 처분 — 시험만 더해 닫을지.
+  2. `weeklyBottom` 의 5 · 2(행 26, 구현자 리뷰 S2): 거울은 `bottom_weeks = 6` 만 적고 「앞 4주 + 최근 2주」 의 나눔은 파일에 없음. 2 는 같은 값을 이름으로 바꿀 수 있고(식 모양 불변), 5 는 `6 − 1` 이라 이름으로 쓰려면 식에 산술이 하나 생김(D10 117 조건 1 「식 구조 변경 금지」 에 걸림).
+  3. 45행 밖의 식 안 숫자 다섯 자리(사람 표에 없음 — 구현자가 세어 보고): `laneAEntryKind` 의 진입 20일선(`maClose(s, 20)` · `cross(s, 20, true)` 한 값 두 자리) · `laneAChasing` 의 60일선 · `laneASignals` 의 60일선 이탈(`cross(s, 60, false)`) · 항목 점수 범위 `*it > 2` · 리포트 사후 수익률 `[]int{4, 8}`(주). 거울에는 키 이름(`require_above_ma20` · `ma60_exit`)에만 있고 값으로는 없음.
+  4. 12-13 판 코드가 쓴 「판 찍힌 단계」 는 새 `verify` 에서 `inputs_sha256` 불일치로 멈추고 문구가 「입력이 바뀜」 으로 읽힘(실제로는 해시 정의가 바뀜). 저장소 픽스처에는 0개. 사람 기계의 상태 폴더는 읽지 않음 — 12-13 뒤 기능 브랜치 코드로 `run` 을 돌린 적이 있는지 사람 확인 필요.
+  5. 판 도장만 고치거나, 판 멤버를 통째로 지우거나, 판 없는 옛 단계에 판을 붙여도 `verify` 를 지남(D10 118 A 의 결과 — 앞의 것은 시험 ⓔ 로 적음, 뒤 둘은 문서에만). 막으려면 단계 사슬 단위의 판 검사가 따로 필요.
+  6. 「중간값」 은 통계의 중앙값이 아니라 최근 `sideways_weeks` 주 주봉 종가의 (최고 + 최저) / 2(거울 식 글자가 그렇게 적음).

@@ -1,0 +1,17 @@
+# r1m-mgr-ab — R1m Manager A/B: 로트 처음(47153095b) ↔ 끝(로컬 병합 3fe8b680c)을 한 번에 맞댐(2026-12-14, 하네스 r1m_mgr_ab/ab.py — 계측 · 사본 · 실행은 구현자 r1m_ab/ab.py 의 것, 판정은 따로 씀, MemoryMax=6G) [a233 3.37]
+# 입력 = 패키지 시험 스위트가 공개하는 단계 전부와 스위트가 만든 리포트 전부(상태 폴더는 읽지 않음). 새 쪽은 옛 쪽에 없는 시험 파일 셋을 뺌(같은 시험 집합).
+base 47153095b · HEAD 3fe8b680cc1ddffc18bc50aa39a4d93db0ac6254 · 새 쪽에서 뺀 시험 파일 ['r1m_hash_test.go', 'r1m_pins_test.go', 'r1m_report_warn_test.go']
+판 옛 2026-12-13 391b1e9ac537 · 새 2026-12-14 6c3d3768ea19
+old: go test rc 0
+new: go test rc 0
+stages old 2297 new 2297 · reports old 162 new 162
+갈린 순번(맵 순회 순서 — 같은 가림 뒤 다중집합 동일): 002159 002161 002163 002165 002167 002169
+{"stages": 2297, "signals_same": 2297, "inputs_same": 1963, "inputs_rules_only": 328, "accounts_same": 1808, "accounts_sha_only": 489, "stamped_stages": 489, "unstamped_stages": 1808, "hash_ok": 509, "fixture_no_hash": 1788, "reports": 162, "reports_same": 142, "reports_stamp_only": 18, "reports_warn_line": 2, "warn_lines_added": 2, "BAD": 0, "permuted_same_bytes": 6}
+HEAD 시작 = 끝: True
+# 판정: 단계 2297 · 리포트 162 — BAD 0.
+#   signals.json 2297 전부 바이트 동일.
+#   inputs.json = 동일 1963 + 끝의 판 멤버 값만 다름 328 + 순번만 섞임 6(맵 순회 — 같은 가림 뒤 다중집합 동일).
+#   accounts.json = 동일 1808(판 없는 단계 1808 전부 — 해시 포함) + 맨 앞 inputs_sha256 값만 다름 489(판 찍힌 단계 489 전부 — 해시 정의가 바뀜).
+#   새 쪽 inputs_sha256 = 「새 inputs.json 에서 판 멤버를 바이트로 뺀 것의 sha256」: 해시를 계산한 단계 509 전부 일치(손으로 쓴 픽스처 1788 은 해시 "" · {} 라 검사 밖).
+#   리포트 = 동일 142 + 판 표시만 다름 18 + 판 표시에 더해 새 쪽에만 「기록 없음」 경고 줄 2(경고 줄 2 — ③).
+# 원장 · 체결 · 사건 · 신호가 갈린 단계 0. 바뀐 자리는 판 도장 · 그 단계의 해시 값 · 리포트 판 표시 · 경고 줄뿐(D10 117 조건 3 · D10 118 A 의 기준).

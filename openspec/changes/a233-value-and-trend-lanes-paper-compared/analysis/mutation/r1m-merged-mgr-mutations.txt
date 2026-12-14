@@ -1,0 +1,20 @@
+# r1m-merged-mgr-mutations — 로컬 병합 3fe8b680c 에서 Manager 독립 변이 13개(2026-12-14, 하네스 r1m_mgr_mutation/mutate.py — 구현자 목록과 겹치지 않는 축: 뽑지 않은 식 안 숫자 · 뽑은 이름을 쓰는 자리 맞바꿈 · 다시 인코딩 해시 · 체결 단계 검사 · 값 같은 다른 선언 · 손으로 적은 판 글자) [a233 3.37]
+# HEAD 시작 = 끝 = 3fe8b680cc1ddffc18bc50aa39a4d93db0ac6254 · 사본 잔여 0 · MemoryMax=6G · 한 번에 한 판 · 합계 CAUGHT 10 · SURVIVED 3(G1 · G2 · G7 — 셋 다 R1m 이 고치지 않은 판정 자리의 시험 공백, 처분은 사람 보고 뒤 · review §59)
+SOURCE sha256 9cc8e090ba439b33a32fd9da3d36cc1e5d7e0d9ac8a95d1b39856c9eee6f0109
+CONTROL (무변이) SURVIVED []
+G1 SURVIVED | 주봉 바닥 앞 칸 시작 5 → 4(뽑지 않은 5) | laneb.go | 잡은 시험: -
+G2 SURVIVED | 주봉 바닥 최근 칸 2주 → 1주(뽑지 않은 2) | laneb.go | 잡은 시험: -
+G3 CAUGHT | 차트 중간값 ÷ 2 → ÷ 3(거울의 식 글자는 / 2 그대로) | laneb.go | 잡은 시험: TestBAndNoAvgByteIdentical, TestRegimeWorsening, PANIC panic: runtime error: slice bounds out of range [2:0] [recovered, repanicked]
+G4 CAUGHT | 간이식 평균 ÷ 2 → ÷ 3(뽑지 않은 항등) | valuation.go | 잡은 시험: TestValFairValueGoldenAndFloor, TestValFairValueGoldenAndFloor/quick_floor, TestValFairValueGoldenAndFloor/quick_golden, TestValTTMQuarterReversal
+G5 CAUGHT | 역배열 2차 · 3차 이평을 맞바꿈 | lanea.go | 잡은 시험: TestR1mInverseTrancheWindows
+G6 CAUGHT | 중립 경고 분자 · 분모를 맞바꿈 | report.go | 잡은 시험: TestReportBelow20Above200Boundary
+G7 SURVIVED | 항목 7 「모두 위」 가 20일선 대신 5일선을 봄 | lanea.go | 잡은 시험: -
+G8 CAUGHT | 판 찍힌 단계의 해시를 다시 인코딩한 바이트로 계산 | state.go | 잡은 시험: TestR1mInputsHashCoversInputBytes, TestR1mInputsHashStampShapeRefused
+G9 CAUGHT | 체결 단계의 「바로 앞 거래일」 검사 제거 | account_day.go | 잡은 시험: TestDayInputGuards, TestDayPhaseOrder
+G10 CAUGHT | item7.ma20_weeks 가 20일선 선언을 읽음(값 같음) | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations
+G11 CAUGHT | inverse.tranche2_ma_days 가 목표 이탈 선언을 읽음(값 같음) | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations
+G12 CAUGHT | reentry.bottom_weeks 가 상승여력 자릿수 선언을 읽음(값 같음 6) | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations
+G13 CAUGHT | 판 도장의 판 글자를 손으로 적음(값 같음) | rules_stamp.go | 잡은 시험: TestRulesFileReadByTestsOnly
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 9cc8e090ba439b33a32fd9da3d36cc1e5d7e0d9ac8a95d1b39856c9eee6f0109 unchanged
+합계 CAUGHT 10 · SURVIVED 3
