@@ -161,3 +161,15 @@ SOURCE sha256 1bc1cb654f9f0a318731c07d995389db8975fd5ef320176937a03cb846182fc5 u
 # 살아남은 변이 0. 같은 값을 다른 선언에서 읽는 변이(R2 국면 ma20Days · R4 moneyUnit)는 거울 바이트가 같아 표류 시험이 못 보지만
 # R1 의 잎 ↔ 선언 표 시험(TestR1PinMirrorKeysReadNamedDeclarations)이 잡음 — 그 표를 고치지 않고 보행기를 우회했다면 둘 다 살아남았을 자리.
 # 브리프 예시 「경고 줄 조건을 >= 0 으로」 는 ③ 의 변이(아래 ③ 절).
+#
+# ── ③ 「기록 없음」 경고 한 줄(D10 117) — 사본 · 하네스 r1m_mutation warn 묶음, 생산 = ③ 커밋 직전 작업 트리(브리프 예시 「경고 줄 조건을 >= 0 으로」 = W1) ──
+SOURCE sha256 90cb303da26607f75cb30185a2ab6e4ecbc2e806db06a59cd534f66a7cd9e273
+CONTROL (무변이) SURVIVED []
+W1 CAUGHT | 경고 줄 조건을 >= 0 으로(0 일 때도 찍음) | report_l1.go | 잡은 시험: TestL1ReportUnjudgeableCounts, TestL1ReportZeroAndUnseen, TestL1rReportSplitAndStreak, TestL1rSplitOnlyOneSide, TestR1mReportNoRecordWarning
+W2 CAUGHT | 경고 줄을 지움 | report_l1.go | 잡은 시험: TestL1rLongestNotFirst, TestL1rReportSplitAndStreak, TestR1mReportNoRecordWarning
+W3 CAUGHT | 경고 줄을 조건 밖으로(기록 없음 0 이어도 찍음) | report_l1.go | 잡은 시험: TestL1ReportUnjudgeableCounts, TestL1ReportZeroAndUnseen, TestL1rReportSplitAndStreak, TestL1rSplitOnlyOneSide, TestR1mReportNoRecordWarning
+W4 CAUGHT | 경고 줄을 「기록 없음」 줄 위로 | report_l1.go | 잡은 시험: TestL1rLongestNotFirst, TestL1rReportSplitAndStreak, TestR1mReportNoRecordWarning
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 90cb303da26607f75cb30185a2ab6e4ecbc2e806db06a59cd534f66a7cd9e273 unchanged
+합계 CAUGHT 4
+# 살아남은 변이 0.

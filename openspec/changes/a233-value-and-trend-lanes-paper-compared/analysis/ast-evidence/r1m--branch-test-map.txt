@@ -50,3 +50,11 @@
 - TestRulesSplitKeysShareOneConstant: 분기 4 → 5. 쌍 하나(laneB.averaging.qty_min ↔ rule.account.qty_unit.KR — 표 원소라 분기 아님) · 새 B5@609 if laneBReady.Cmp(valUpsideReady) != 0.
 - rulesKeyLits(새, 시험 도우미): 분기 8 · 반환 3 — TestRulesKeyLitsOnlyKeyPosition(지어낸 소스: rulesObj 원소 · 중첩 · rulesKV · []rulesKV · 세 칸 원소) | R8
 - TestRulesDebtCapSectionsMatchFilter(새): 거울 debt_ratio_cap 키 순서 = finKSICSections 순서.
+
+## ③ 「기록 없음」 경고 한 줄(D10 117) — reporter.laneALogicSection(기존 함수 본문 변경) · 시험 TestL1rReportSplitAndStreak · TestL1rLongestNotFirst(기대 글만 한 줄씩) · TestR1mReportNoRecordWarning(새)
+# before: report_l1.go 3f6ce942d2c7f555(시작 커밋과 같음 — ⓪~② 가 안 건드림) · l1r_report_test.go f9e79073e2634d1b / after: report_l1.go 17215b94cf54d7c4 · l1r_report_test.go 056977a29edb8e72
+- reporter.laneALogicSection: 분기 25 → 25 · 반환 0 → 0 · 호출 31 → 32(Fprintf 하나). B24@108 if ga.norec > 0 안에 Fprintf 한 줄만 더함 — 분기 · 순서 그대로.
+  B24 참(기록 없음 ≠ 0 → 「기록 없음」 줄 + 바로 아래 경고 줄): TestR1mReportNoRecordWarning(KR) · TestL1rReportSplitAndStreak · TestL1rLongestNotFirst | W2 · W3 · W4
+  B24 거짓(0 → 두 줄 다 없음, 지금과 바이트 동일): TestR1mReportNoRecordWarning(US) · TestL1rSplitOnlyOneSide · 골든 둘 | W1 · W3
+- TestL1rReportSplitAndStreak · TestL1rLongestNotFirst: 분기 4 · 1 그대로 — 기대 글자열에 경고 줄 하나씩(표는 보고에).
+- TestR1mReportNoRecordWarning(새): 분기 2(경고 줄 수 ≠ 1 · US 줄 있음).

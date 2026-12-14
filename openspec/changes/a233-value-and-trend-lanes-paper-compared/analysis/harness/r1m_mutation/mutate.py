@@ -143,7 +143,18 @@ MIRROR = [
     ("R9", RD, [('const rulesMidFormula = "중간값 = (최고 + 최저) / 2"', 'const rulesMidFormula = "중간값 = (최고 + 최저) / 3"')], "식 글자의 숫자를 바꿈(예외는 그 글자 그대로 한 곳뿐)"),
     ("R10", RT, [('\t\tswitch id, _ := c.Type.(*ast.Ident); {', '\t\tif true {\n\t\t\treturn true\n\t\t}\n\t\tswitch id, _ := c.Type.(*ast.Ident); {')], "키 자리 예외를 통째로 끔(키 이름 숫자가 걸리는지)"),
 ]
-GROUPS = {"pre": PRE, "post": POST, "hash": HASH, "mirror": MIRROR}
+RL = "report_l1.go"
+_NR = '\t\t\tfmt.Fprintf(b, "- %s 위 총계 중 기록 없음(신호 표지는 있으나 그 단계 논리 손절 기록에 그 종목 줄 없음): %d건(후보 · 일)\\n", m, ga.norec)\n'
+_WC = '\t\t\t// run 은 표지를 켠 단계에 가격 통과 후보 · 보유 종목마다 기록을 쓰므로(assembleLaneALogic) 0 이 아니면 기록이 고쳐졌거나 빠진 것임(R1m ③ · D10 117).\n'
+_WL = '\t\t\tfmt.Fprintf(b, "- %s 경고: 위 「기록 없음」 은 정상 실행(run)이 쓴 단계에서는 생기지 않는 수임 — 그 신호 단계 inputs.json 의 논리 손절 기록을 확인할 것\\n", m)\n'
+WARN = [
+    # ③ 「기록 없음」 경고 한 줄(D10 117).
+    ("W1", RL, [("if ga.norec > 0 {", "if ga.norec >= 0 {")], "경고 줄 조건을 >= 0 으로(0 일 때도 찍음)"),
+    ("W2", RL, [(_WL, "")], "경고 줄을 지움"),
+    ("W3", RL, [(_WC + _WL + "\t\t}\n", "\t\t}\n" + _WL)], "경고 줄을 조건 밖으로(기록 없음 0 이어도 찍음)"),
+    ("W4", RL, [(_NR + _WC + _WL, _WL + _NR)], "경고 줄을 「기록 없음」 줄 위로"),
+]
+GROUPS = {"pre": PRE, "post": POST, "hash": HASH, "mirror": MIRROR, "warn": WARN}
 M = GROUPS[GROUP]
 ns["M"] = M
 

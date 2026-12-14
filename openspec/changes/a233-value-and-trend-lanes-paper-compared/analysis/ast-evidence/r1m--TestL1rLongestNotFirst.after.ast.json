@@ -1,0 +1,187 @@
+{
+  "file": "tools/a233-lane-paper-compare/l1r_report_test.go",
+  "source_sha256": "056977a29edb8e72ad644d014ffbfcce63c32363150165ea39b2deaf09f2a6c2",
+  "package": "main",
+  "function": "TestL1rLongestNotFirst",
+  "signature": "TestL1rLongestNotFirst(params=1, results=0)",
+  "start": {
+    "line": 158,
+    "column": 1
+  },
+  "end": {
+    "line": 182,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "range",
+      "at": {
+        "line": 168,
+        "column": 2
+      }
+    }
+  ],
+  "returns": null,
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 159,
+        "column": 10
+      },
+      "text": "t.TempDir"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 163,
+        "column": 3
+      },
+      "text": "l1rStage"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 163,
+        "column": 50
+      },
+      "text": "l1rRec"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 163,
+        "column": 68
+      },
+      "text": "l1rRec"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 164,
+        "column": 22
+      },
+      "text": "l1Sig"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 164,
+        "column": 57
+      },
+      "text": "l1Sig"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 165,
+        "column": 3
+      },
+      "text": "l1rStage"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 165,
+        "column": 54
+      },
+      "text": "l1Sig"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 166,
+        "column": 3
+      },
+      "text": "l1rStage"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 166,
+        "column": 50
+      },
+      "text": "l1rRec"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 166,
+        "column": 87
+      },
+      "text": "l1Sig"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 169,
+        "column": 3
+      },
+      "text": "writeSynth"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 170,
+        "column": 3
+      },
+      "text": "writeSynth"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 172,
+        "column": 9
+      },
+      "text": "l1ReportSection"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 173,
+        "column": 2
+      },
+      "text": "w3cbWant"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 159,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 160,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 161,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 162,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 172,
+        "column": 2
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

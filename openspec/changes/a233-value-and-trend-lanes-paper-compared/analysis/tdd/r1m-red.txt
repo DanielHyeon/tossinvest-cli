@@ -27,3 +27,12 @@ FAIL
 FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.167s
 FAIL
 # GREEN(state.go stageInputsHash 뒤): 다섯 다 PASS · TestRulesStamp* 전부 PASS(기대값 변경 0).
+
+## ③ 「기록 없음」 경고 한 줄(D10 117 · 브리프 ③) — RED(② 커밋 59e493711 코드, 시험 r1m_report_warn_test.go 만 더함)
+# 픽스처: KR 01-04 P 후보(표지 켜짐 · 신호 판정 불가 · 기록 줄 없음 → 기록 없음 1), US 01-04 Q 후보(기록 있음 → 기록 없음 0).
+# 실행: rtk proxy go test -count=1 -run 'TestR1mReportNoRecordWarning' .  (메모리 상한 6G) — rc 1
+--- FAIL: TestR1mReportNoRecordWarning (0.06s)
+    r1m_report_warn_test.go:26: section lacks "- KR 위 총계 중 기록 없음(…): 1건(후보 · 일)\n- KR 경고: 위 「기록 없음」 은 … 확인할 것\n- KR 그중 …"
+    r1m_report_warn_test.go:31: 경고 줄 0 개, want 1(KR 만 — US 는 기록 없음 0)
+# 기대한 이유로 실패: 「기록 없음」 줄(1건)은 있으나 그 바로 아래 경고 줄이 없음(경고 줄 0 개).
+# GREEN: report_l1.go 의 if ga.norec > 0 { 안에 경고 Fprintf 한 줄 — TestR1mReportNoRecordWarning 통과, 기존 L1r 시험 둘은 기대 글에 경고 줄 한 줄씩 더해 통과(그 밖 L1 · L1r 시험 · 골든 둘 그대로 통과).
