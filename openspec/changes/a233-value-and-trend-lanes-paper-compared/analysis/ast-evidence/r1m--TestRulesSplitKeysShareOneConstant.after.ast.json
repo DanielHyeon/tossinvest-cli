@@ -1,0 +1,181 @@
+{
+  "file": "tools/a233-lane-paper-compare/rules_dump_test.go",
+  "source_sha256": "28405e43678aaab52d1401a8ca359f27fd85df2abc1a2ba0706068ca7e96505a",
+  "package": "main",
+  "function": "TestRulesSplitKeysShareOneConstant",
+  "signature": "TestRulesSplitKeysShareOneConstant(params=1, results=0)",
+  "start": {
+    "line": 587,
+    "column": 1
+  },
+  "end": {
+    "line": 612,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 589,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "range",
+      "at": {
+        "line": 592,
+        "column": 2
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "if",
+      "at": {
+        "line": 600,
+        "column": 3
+      }
+    },
+    {
+      "id": "B4",
+      "kind": "if",
+      "at": {
+        "line": 605,
+        "column": 2
+      }
+    },
+    {
+      "id": "B5",
+      "kind": "if",
+      "at": {
+        "line": 609,
+        "column": 2
+      }
+    }
+  ],
+  "returns": null,
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 588,
+        "column": 17
+      },
+      "text": "rulesLeaves"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 588,
+        "column": 29
+      },
+      "text": "readRulesFile"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 590,
+        "column": 3
+      },
+      "text": "t.Fatal"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 601,
+        "column": 4
+      },
+      "text": "t.Errorf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 605,
+        "column": 5
+      },
+      "text": "laneBBuy.Cmp"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 606,
+        "column": 3
+      },
+      "text": "t.Errorf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 606,
+        "column": 47
+      },
+      "text": "laneBBuy.RatString"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 606,
+        "column": 69
+      },
+      "text": "valUpsideBuy.RatString"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 609,
+        "column": 5
+      },
+      "text": "laneBReady.Cmp"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 610,
+        "column": 3
+      },
+      "text": "t.Errorf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 610,
+        "column": 51
+      },
+      "text": "laneBReady.RatString"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 610,
+        "column": 75
+      },
+      "text": "valUpsideReady.RatString"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 588,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 598,
+        "column": 3
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 599,
+        "column": 3
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

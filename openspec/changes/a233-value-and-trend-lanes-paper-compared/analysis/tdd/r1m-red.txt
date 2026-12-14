@@ -1,0 +1,38 @@
+# r1m-red — R1m RED 기록(절을 나눔). 시험을 먼저 넣고 생산 코드를 고치기 전 실패를 그대로 옮김(rtk proxy go test -v, 메모리 상한 6G).
+#
+# ── ①′ 입력 해시가 판을 안 덮게(D10 118 A) — 시험 r1m_hash_test.go, 생산 코드 = ① 커밋 ac022224a(state.go 미변경) ──
+# 기대: ⓐ IgnoresStamp FAIL · ⓑ CoversInputBytes PASS(지금 약속 — 유지) · ⓒ OldRecordUnchanged PASS(지금 동작 — 유지) ·
+#       ⓓ StampShapeRefused FAIL(가드 없음) · ⓔ VerifyPassesStampOnlyEdit FAIL(지금은 해시가 판을 덮어 verify 가 거절).
+=== RUN   TestR1mInputsHashIgnoresStamp
+    r1m_hash_test.go:54: accounts.json differs by rules stamp:
+        {"inputs_sha256":"d0a9a271ff73ca1f6f7fdb1b741e8e3802386d77833b4a350aa7fe2422937f4a","ledger":{"accounts":[{"id":"A","cas
+        {"inputs_sha256":"e4801add672c3c787b0c04c0fe27d909acf1ba3285ccf7112ed86d8a4a0fce25","ledger":{"accounts":[{"id":"A","cas
+        {"inputs_sha256":"387d8a27636f1bde97df53153603d111e223534a8322b1f9f8899048ba0deec2","ledger":{"accounts":[{"id":"A","cas
+--- FAIL: TestR1mInputsHashIgnoresStamp (0.00s)
+=== RUN   TestR1mInputsHashCoversInputBytes
+--- PASS: TestR1mInputsHashCoversInputBytes (0.08s)
+=== RUN   TestR1mVerifyPassesStampOnlyEdit
+    r1m_hash_test.go:98: Verify = 3, verify: KR 2025-10-09 signals/accounts.json 이 다시 계산한 값과 다름 — 처음 갈린 곳: inputs.json(sha256 — 입력이 바뀜) — 이 단계에 찍힌 규칙 판 2099-12-31.x (sha256 cccccccccccc), want 6 stages passing (stamp is outside the input hash)
+--- FAIL: TestR1mVerifyPassesStampOnlyEdit (0.07s)
+=== RUN   TestR1mInputsHashStampShapeRefused
+    r1m_hash_test.go:134: first member: err <nil>, want "rules stamp is not the run-written last member"
+    r1m_hash_test.go:134: twice: err <nil>, want "rules stamp appears more than once"
+    r1m_hash_test.go:134: space after colon: err <nil>, want "rules stamp is not the run-written last member"
+    r1m_hash_test.go:134: space before brace: err <nil>, want "rules stamp is not the run-written last member"
+    r1m_hash_test.go:134: no newline: err <nil>, want "rules stamp is not the run-written last member"
+--- FAIL: TestR1mInputsHashStampShapeRefused (0.00s)
+=== RUN   TestR1mInputsHashOldRecordUnchanged
+--- PASS: TestR1mInputsHashOldRecordUnchanged (0.00s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.167s
+FAIL
+# GREEN(state.go stageInputsHash 뒤): 다섯 다 PASS · TestRulesStamp* 전부 PASS(기대값 변경 0).
+
+## ③ 「기록 없음」 경고 한 줄(D10 117 · 브리프 ③) — RED(② 커밋 59e493711 코드, 시험 r1m_report_warn_test.go 만 더함)
+# 픽스처: KR 01-04 P 후보(표지 켜짐 · 신호 판정 불가 · 기록 줄 없음 → 기록 없음 1), US 01-04 Q 후보(기록 있음 → 기록 없음 0).
+# 실행: rtk proxy go test -count=1 -run 'TestR1mReportNoRecordWarning' .  (메모리 상한 6G) — rc 1
+--- FAIL: TestR1mReportNoRecordWarning (0.06s)
+    r1m_report_warn_test.go:26: section lacks "- KR 위 총계 중 기록 없음(…): 1건(후보 · 일)\n- KR 경고: 위 「기록 없음」 은 … 확인할 것\n- KR 그중 …"
+    r1m_report_warn_test.go:31: 경고 줄 0 개, want 1(KR 만 — US 는 기록 없음 0)
+# 기대한 이유로 실패: 「기록 없음」 줄(1건)은 있으나 그 바로 아래 경고 줄이 없음(경고 줄 0 개).
+# GREEN: report_l1.go 의 if ga.norec > 0 { 안에 경고 Fprintf 한 줄 — TestR1mReportNoRecordWarning 통과, 기존 L1r 시험 둘은 기대 글에 경고 줄 한 줄씩 더해 통과(그 밖 L1 · L1r 시험 · 골든 둘 그대로 통과).

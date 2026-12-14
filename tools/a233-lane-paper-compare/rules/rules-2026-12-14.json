@@ -1,0 +1,484 @@
+{
+  "판": "2026-12-14",
+  "version": "2026-12-14",
+  "상태": "Go 코드에서 생성한 거울 (정본은 아직 코드)",
+  "근거": [
+    "D10 73",
+    "D10 83",
+    "D10 85",
+    "D10 105",
+    "D10 108",
+    "design D3",
+    "design D4",
+    "design D7",
+    "v4 진입 시각"
+  ],
+  "12-09 사본과 다른 곳": [
+    {
+      "번호": "1",
+      "키": "regime.index_by_account.USD",
+      "12-09": "^IXIC",
+      "지금": "ONEQ",
+      "왜": "design D3 · design D7 — ONEQ 유지(D10 110)"
+    },
+    {
+      "번호": "2",
+      "키": "regime.table[].regime",
+      "12-09": "aggressive / neutral / defensive",
+      "지금": "offense / neutral / defense",
+      "왜": "원장에 저장된 글자라 바꾸면 기존 원장이 깨짐 — 대응만 regime.국면이름 에 적고 코드는 읽지 않음(D10 110)"
+    },
+    {
+      "번호": "3",
+      "키": "regime.table[].max_exposure (US 계좌 A · 20일선 위 · 200일선 아래)",
+      "12-09": 0.7,
+      "지금": 0.5,
+      "왜": "레인 A 규칙 유지 — regime.us_laneA_below200_cap(D10 110)"
+    },
+    {
+      "번호": "4",
+      "키": "regime.rebalance_when_over",
+      "12-09": true,
+      "지금": "상한이 내려간 회차만 정정, 그 밖은 알림",
+      "왜": "D10 105 · D10 108 — regime.cap_excess_alert"
+    },
+    {
+      "번호": "5",
+      "키": "laneA.entry.delay_after_open_minutes",
+      "12-09": 30,
+      "지금": {
+        "KR": "09:35",
+        "US": "10:00"
+      },
+      "왜": "v4 진입 시각 유지 — laneA.entry.entry_time_local(D10 110)"
+    },
+    {
+      "번호": "6",
+      "키": "laneA.target_partial_if_below_one_unit",
+      "12-09": "no_order_report_reason",
+      "지금": "전량 매도(절반 내림이 0 이면 보유 전량 — 사유 target_full:half_unavailable)",
+      "왜": "D10 83"
+    },
+    {
+      "번호": "7",
+      "키": "laneB.averaging.atr_floor_pct",
+      "12-09": 0.001,
+      "지금": "없음 — ATR14 가 양수가 아니면 결측(atr_zero), 그 밖은 atr.min_pct_of_price 하한으로 채움",
+      "왜": "D10 83 · D10 85"
+    },
+    {
+      "번호": "8",
+      "키": "logicStopAuto.rules.audit_opinion.bad_words",
+      "12-09": [
+        "의견거절",
+        "부적정",
+        "한정"
+      ],
+      "지금": [
+        "부적정",
+        "비적정",
+        "한정",
+        "의견거절"
+      ],
+      "왜": "D10 73"
+    },
+    {
+      "번호": "9",
+      "키": "priority",
+      "12-09": [
+        "logic_stop",
+        "atr_stop",
+        "target_partial",
+        "ma60_exit",
+        "averaging",
+        "entry"
+      ],
+      "지금": [
+        "atr_stop",
+        "logic_stop",
+        "ma60_exit",
+        "target_partial",
+        "averaging",
+        "entry"
+      ],
+      "왜": "design D4 — priority_rule"
+    },
+    {
+      "번호": "조건부 1",
+      "키": "atr.entry_atr.missing",
+      "12-09": "no_new_entry_and_skip_stop_judgement",
+      "지금": "신규 진입 없음(atr_unavailable · atr_zero) · 진입 ATR 없는 포지션은 원장 거절(단계 오류)",
+      "왜": "D10 78 · D10 79"
+    },
+    {
+      "번호": "조건부 2",
+      "키": "unknown_data.missing_bars",
+      "12-09": "skip_symbol_and_report",
+      "지금": "후보는 건너뜀(signal_unavailable 기록) · 보유 · 대기 종목의 봉이 없으면 단계 오류",
+      "왜": "결정 번호 없음 — 보유 · 대기 종목 평가 가격이 없으면 상한 · 현금 확인이 조용히 빠지므로 단계를 멈춤(account_day.go 주석)"
+    }
+  ],
+  "note": "고정 %를 폐기하고 모든 임계값을 ATR14 배수로 둔다. 값은 Go 상수에서 뽑은 거울이다 — 바꾸려면 코드를 바꾸고 rules-dump 로 다시 뽑는다(정본은 코드).",
+  "atr": {
+    "window": 14,
+    "method": "simple_mean_true_range",
+    "true_range": "max(high-low, abs(high-prev_close), abs(low-prev_close))",
+    "tr_previous_close": "previous_close",
+    "price_anchor": "signal_close",
+    "entry_atr": {
+      "capture_at": "new_entry_order",
+      "reference_bar": "신호일 D 의 마감 봉까지(D 봉 포함 — 체결일 봉은 쓰지 않음)",
+      "store_field": "entry_atr",
+      "recompute": false,
+      "missing": "신규 진입 없음(atr_unavailable · atr_zero) · 진입 ATR 없는 포지션은 원장 거절(단계 오류)"
+    },
+    "min_pct_of_price": 0.0266667,
+    "min_pct_note": "ATR 하한 = 가격 × min_pct_of_price — ATR_eff = max(ATR14, 하한). 저변동주에서 손절이 하루 소음에 털리지 않게 하는 하한(D10 83)",
+    "max_stop_pct_of_price": 0.25,
+    "max_stop_note": "stop_atr_mult × ATR_eff 가 가격 × max_stop_pct_of_price 를 넘으면 신규 진입하지 않는다(초변동주) · 이미 든 포지션은 손절선 그대로",
+    "where_floor_applies": "entry_atr 캡처와 당일 ATR(물타기 발동가) 모두"
+  },
+  "price": {
+    "rounding": {
+      "KRW": 1,
+      "USD": 0.01
+    }
+  },
+  "regime": {
+    "index_by_account": {
+      "KRW": "KOSPI",
+      "USD": "ONEQ"
+    },
+    "table": [
+      {
+        "above20": true,
+        "above200": true,
+        "regime": "offense",
+        "max_exposure": 0.9
+      },
+      {
+        "above20": true,
+        "above200": false,
+        "regime": "neutral",
+        "max_exposure": 0.7
+      },
+      {
+        "above20": false,
+        "above200": true,
+        "regime": "neutral",
+        "max_exposure": 0.7
+      },
+      {
+        "above20": false,
+        "above200": false,
+        "regime": "defense",
+        "max_exposure": 0.5
+      }
+    ],
+    "국면이름": {
+      "aggressive": "offense",
+      "defensive": "defense"
+    },
+    "us_laneA_below200_cap": 0.5,
+    "evaluate_before_buy": true,
+    "rebalance_when_over": "상한이 내려간 회차만 정정, 그 밖은 알림",
+    "cap_excess_alert": 0.1
+  },
+  "laneA": {
+    "entry": {
+      "delay_after_open_minutes": "Go 는 개장 뒤 지연이 아니라 시장별 현지 절대 진입 시각(entry_time_local)을 씀 — 개장 시각은 날마다 달력 입력",
+      "entry_time_local": {
+        "KR": "09:35",
+        "US": "10:00"
+      },
+      "require_above_ma20": true,
+      "volume_multiple_min": 1.5,
+      "index_gap_halve_at": -0.03,
+      "index_gap_block_at": -0.04,
+      "stock_gap_halve_at": -0.02
+    },
+    "stop_atr_mult": 3,
+    "stop_atr_source": "entry_atr",
+    "target_atr_mult": 2,
+    "target_atr_source": "entry_atr",
+    "target_use_nearer_of": "hi52",
+    "target_if_hi52_below_entry": "entry_price + target_atr_mult * entry_atr",
+    "target_partial": 0.5,
+    "ma60_exit_volume_mult": 1.5,
+    "max_position_pct": 0.4,
+    "target_partial_rounding": "floor",
+    "target_partial_unit": "whole_share, fractional positions 0.01",
+    "target_partial_if_below_one_unit": "전량 매도(절반 내림이 0 이면 보유 전량 — 사유 target_full:half_unavailable)",
+    "logic_stop": {
+      "targets": "계좌 A 보유 종목(가격 선판정 · 후보군과 무관) ∪ 가격 선판정을 통과한 후보",
+      "inputs": {
+        "KR": "정기보고서(분기 단독 영업이익) · 전환사채 발행결정 상세 · 최근 사업보고서 감사의견 — 레인 B 와 같은 조회",
+        "US": "EDGAR companyfacts 분기 영업이익(점수가 이미 받는 문서)"
+      },
+      "reasons": {
+        "KR": [
+          "operating_loss_turn",
+          "convertible_bond_ratio",
+          "audit_nonclean"
+        ],
+        "US": [
+          "operating_loss_turn"
+        ]
+      },
+      "not_judged": {
+        "US": [
+          "convertible_bond_ratio",
+          "audit_nonclean"
+        ]
+      },
+      "on_reason": "보유면 다음 시가 전량 매도(사유 logic_stop:<사유 코드>) · 후보면 매수 없음(사유 logic_stop)",
+      "unjudgeable": "logical_unjudgeable",
+      "on_unjudgeable": "매도 없음 · 신규 매수 없음 · 역배열 추가 매수 멈춤(차수 소비 없음)",
+      "unjudgeable_flag": "logic_unjudgeable",
+      "record": "lane_a_logic_stops",
+      "stage_flag": "lane_a_logic_stop",
+      "reentry_wait": "없음 — 논리 손절 매도는 손절 기록을 남기지 않음 · 사유가 남아 있는 동안은 후보 입구(logic_stop)가 매수를 막음"
+    }
+  },
+  "laneB": {
+    "formula": "(EPS*5.5 + BPS*0.45 + DPS*4) * 0.9",
+    "min_upside": 0.5,
+    "entry_discount": 0.02,
+    "tranches": 3,
+    "averaging": {
+      "trigger_atr_mult": 1.5,
+      "trigger_basis": "previous_tranche_price",
+      "qty_rule": "max(ceil(prev_qty * 0.03), 1) — prev_qty = 직전 매수 체결 수량(last_buy_qty), 올림 단위 qty_unit",
+      "qty_min": 1,
+      "qty_unit": "whole_share",
+      "max_tranches": 3,
+      "position_cap_pct": 0.4,
+      "atr_floor_pct": "없음 — ATR14 가 양수가 아니면 결측(atr_zero), 그 밖은 atr.min_pct_of_price 하한으로 채움"
+    },
+    "sell_ladder": {
+      "step_atr_mult": 1,
+      "step_atr_source": "entry_atr",
+      "basis": "current_avg",
+      "steps": 7,
+      "fraction_per_step": "1/7",
+      "min_share_accumulate": true,
+      "max_step": "steps (7단계에서 사다리 종료, 그보다 높은 단계 가격은 매도 없음)",
+      "accumulator": "매도하면 판 주식 수만 빼고 누적분의 나머지를 남긴다",
+      "step_cap_note": "단계 인덱스는 억지로 7을 넘기지 않는다",
+      "denominator": "ladder_base — 사다리 시작 시점 보유 수량으로 고정(현재 보유로 나누면 팔수록 1/7이 작아져 다 못 판다)"
+    },
+    "stop_atr_mult": 3,
+    "stop_atr_source": "entry_atr",
+    "logic_stop": [
+      "적자 전환",
+      "전환사채 대량 발행",
+      "감사의견 비적정(audit_nonclean — 「회계 문제」 가운데 Go 가 보는 것)",
+      "실적 추정 하향(자동 아님 — 사람 판단: 애널리스트 추정치를 받는 경로가 없어 자동화하지 않음, 규칙에서 뺀 것은 아님)"
+    ]
+  },
+  "priority": [
+    "atr_stop",
+    "logic_stop",
+    "ma60_exit",
+    "target_partial",
+    "averaging",
+    "entry"
+  ],
+  "priority_rule": "같은 봉에서 손절 → 시가 매도 → 익절 → 매수, 겹치면 수량 큰 쪽(시가 매도 = logic_stop · ma60_exit — 한 종목에 겹치면 수량 큰 쪽, 같으면 먼저 든 쪽 · 매수 = averaging · entry — 서로 우선 없이 종목 코드 순)",
+  "unknown_data": {
+    "fill_order_unknown": "체결 없는 분에는 체결을 만들지 않음 · 같은 이름표 안 순서는 priority_rule 로 고정이라 순서를 몰라 체결을 버리는 일은 없음",
+    "missing_bars": "후보는 건너뜀(signal_unavailable 기록) · 보유 · 대기 종목의 봉이 없으면 단계 오류"
+  },
+  "logicStopAuto": {
+    "note": "논리 손절을 공시 이벤트로 프로그램이 판정한다. 근거(접수번호 또는 URL)가 없는 이벤트는 발동시키지 않는다.",
+    "require_evidence": true,
+    "rules": {
+      "audit_opinion": {
+        "label": "감사의견 비적정",
+        "bad_words": [
+          "부적정",
+          "비적정",
+          "한정",
+          "의견거절"
+        ]
+      },
+      "quarter": {
+        "label": "적자 전환"
+      },
+      "cb_issue": {
+        "label": "전환사채 대량 발행",
+        "ratio_min": 0.3
+      }
+    },
+    "not_automated": {
+      "실적 추정 하향": "컨센서스 데이터가 없다 — 사유만 기록하고 매도하지 않는다"
+    }
+  },
+  "rule": {
+    "account": {
+      "cash_min": 0.2,
+      "new_buys_per_day": 2,
+      "qty_unit": {
+        "KR": 1,
+        "US": 0.0001
+      },
+      "reduce_qty_unit": {
+        "KR": 1,
+        "US": 0.01
+      },
+      "reduce_order": "평가액(보유 수량 × 종가) 큰 종목부터 · 같으면 종목 코드 순"
+    },
+    "regime": {
+      "ma20_days": 20,
+      "ma200_days": 200,
+      "stale_trading_days": 2
+    },
+    "laneA": {
+      "pass_score": 8,
+      "full_score": 10,
+      "chase_band": 0.97,
+      "prior_high_bars": 60,
+      "near_high_band": 0.9,
+      "week52_bars": 250,
+      "avg_volume_bars": 20,
+      "first_tranche": {
+        "one_third": "1/3",
+        "two_thirds": "2/3"
+      },
+      "reentry_wait_trading_days": 2,
+      "item7": {
+        "ma5_days": 5,
+        "ma20_days": 20,
+        "ma60_days": 60,
+        "ma120_days": 120,
+        "ma20_weeks": 20,
+        "ma10_months": 10
+      },
+      "target_break": {
+        "ma20_days": 20,
+        "action": "목표 익절 뒤 종가가 이 이평 아래면 보유 전량 매도"
+      },
+      "inverse": {
+        "tranche2_ma_days": 20,
+        "tranche3_ma_days": 60
+      },
+      "entry_gap": {
+        "halve_factor": 0.5
+      }
+    },
+    "laneB": {
+      "ready_upside_min": 0.3,
+      "leg_budget": 0.1,
+      "leg_cap": 0.3,
+      "averaging_price": {
+        "normal": 0.99,
+        "defense": 0.98
+      },
+      "chart": {
+        "range_ratio_low": 2,
+        "range_ratio_high": 3,
+        "min_weeks": 52,
+        "max_weeks": 104,
+        "sideways_weeks": 26,
+        "sideways_max": 0.25,
+        "above_mid": "마지막 종가 > 중간값이면 탈락 · 중간값 = (최고 + 최저) / 2 — 최고 · 최저 = 최근 26주 주봉 종가"
+      },
+      "reentry": {
+        "calendar_days": 14,
+        "bottom_weeks": 6
+      },
+      "regime_worsened": "국면이 나빠진 날은 레인 B 신규 매수 없음(사유 regime_worsened)",
+      "upside_floor": {
+        "unit": 0.000001,
+        "digits": 6
+      }
+    },
+    "logic_stop": {
+      "unjudged_streak_min": 3
+    },
+    "finfilter": {
+      "roe_min": 0.15,
+      "quick_min": 0.67,
+      "peer_min": 5,
+      "cb_window_years": 1,
+      "debt_ratio_cap": {
+        "C": 1,
+        "F": 6,
+        "K": "상한 없음(업종 평균만 봄)"
+      }
+    },
+    "score": {
+      "opm_high": 0.2,
+      "roe_high": 0.15,
+      "profit_low": 0.1,
+      "debt_high": 1,
+      "debt_low": 2,
+      "yield_high": 0.02
+    },
+    "earnings": {
+      "window_trading_days": 3
+    },
+    "form4": {
+      "window_days": 30,
+      "cluster_min": 3
+    },
+    "universe": {
+      "top": {
+        "KR": 200,
+        "US": 500
+      }
+    },
+    "minute": {
+      "gap_proxy_max_offset_min": 5
+    },
+    "session": {
+      "auction_label_min": {
+        "KR": 1
+      }
+    },
+    "judge": {
+      "weeks": [
+        8,
+        10,
+        12
+      ],
+      "min_closes": 10
+    },
+    "dividend": {
+      "us_no_dividend_fiscal_years": 3
+    },
+    "audit": {
+      "negation_window_runes": 12,
+      "clean_term_window_runes": 17
+    }
+  },
+  "report": {
+    "prelim_weeks": 4,
+    "neutral_warn": {
+      "over_num": 3,
+      "over_den": 10,
+      "rule": "「20일선 아래·200일선 위 — 중립 70%」 판정일 수 × over_den > 관측일 수 × over_num 이면 경고(초과만)"
+    },
+    "target_deep": {
+      "high52_ratio": 0.6
+    }
+  },
+  "seed": {
+    "cash": {
+      "KR": 3000000,
+      "US": 100.00
+    }
+  },
+  "format": {
+    "money_unit": {
+      "KR": 1,
+      "US": 0.01
+    }
+  },
+  "record": {
+    "valuation_quick": {
+      "eps_mult": 10,
+      "formula": "평균(EPS × eps_mult, BPS) — 기록만 하고 판정에 쓰지 않음"
+    }
+  }
+}

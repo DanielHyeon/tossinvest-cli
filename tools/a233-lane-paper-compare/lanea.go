@@ -20,6 +20,19 @@ var (
 	reentryWaitDays = 2 // 손절 뒤 2거래일 뒤 20일선 회복 시 재진입
 )
 
+// 레인 A 이평 창(사람 표 행 18 · 19 · 20 — R1m 이 식 안 숫자를 이름으로 뽑음, 값 · 식 모양 불변).
+const (
+	laneAItem7MA5Days          = 5   // 항목 7 역배열의 5일선
+	laneAItem7MA20Days         = 20  // 항목 7 역배열 · 「모두 위」 의 20일선
+	laneAItem7MA60Days         = 60  // 항목 7 역배열의 60일선
+	laneAItem7MA120Days        = 120 // 항목 7 역배열의 120일선
+	laneAItem7MA20Weeks        = 20  // 항목 7 「모두 위」 의 20주선(주봉 종가 평균)
+	laneAItem7MA10Months       = 10  // 항목 7 「모두 위」 의 10개월선(월봉 종가 평균)
+	laneATargetBreakMA20Days   = 20  // 목표 익절 뒤 종가가 이 이평 아래면 전량 매도(ma20_break)
+	laneAInverseTranche2MADays = 20  // 역배열 진입 포지션의 2차 매수 = 이 이평 회복 돌파
+	laneAInverseTranche3MADays = 60  // 역배열 진입 포지션의 3차 매수 = 이 이평 회복 돌파
+)
+
 const (
 	EntryPullback = "pullback" // 20일선 위 눌림: 종가 > 20일선, 저가 ≤ 20일선
 	EntryRecovery = "recovery" // 20일선 회복 돌파: 전일 종가 ≤ 전일 20일선, 종가 > 20일선, 거래량 ≥ 20일 평균 × 1.5
@@ -56,26 +69,26 @@ func laneAItem7(s []dayBar) (score int, inverse bool, h52 *big.Rat, err error) {
 		return 0, false, nil, err
 	}
 	ma := map[int]*big.Rat{}
-	for _, n := range []int{5, 20, 60, 120} {
+	for _, n := range []int{laneAItem7MA5Days, laneAItem7MA20Days, laneAItem7MA60Days, laneAItem7MA120Days} {
 		if ma[n], err = maClose(s, n); err != nil {
 			return 0, false, nil, err
 		}
 	}
-	wk, err := meanOf(periodCloses(weeks(s)), 20)
+	wk, err := meanOf(periodCloses(weeks(s)), laneAItem7MA20Weeks)
 	if err != nil {
 		return 0, false, nil, err
 	}
-	mo, err := meanOf(periodCloses(months(s)), 10)
+	mo, err := meanOf(periodCloses(months(s)), laneAItem7MA10Months)
 	if err != nil {
 		return 0, false, nil, err
 	}
 	last := s[len(s)-1]
 	w, mth := weeks(s), months(s)
-	allUp := last.close.Cmp(ma[20]) > 0 &&
+	allUp := last.close.Cmp(ma[laneAItem7MA20Days]) > 0 &&
 		w[len(w)-1].close.Cmp(wk) > 0 &&
 		mth[len(mth)-1].close.Cmp(mo) > 0 &&
 		last.close.Cmp(mul(nearHighBand, h52)) >= 0
-	inverse = ma[5].Cmp(ma[20]) < 0 && ma[20].Cmp(ma[60]) < 0 && ma[60].Cmp(ma[120]) < 0
+	inverse = ma[laneAItem7MA5Days].Cmp(ma[laneAItem7MA20Days]) < 0 && ma[laneAItem7MA20Days].Cmp(ma[laneAItem7MA60Days]) < 0 && ma[laneAItem7MA60Days].Cmp(ma[laneAItem7MA120Days]) < 0
 	switch {
 	case allUp:
 		return 2, inverse, h52, nil
@@ -309,7 +322,7 @@ func (a *Account) laneASignals(c *dayCtx, sigs []CandidateSignal, log *DayLog) e
 		}
 		qty := mustRat(p.Qty)
 		last := s[len(s)-1]
-		ma20, err20 := maClose(s, 20)
+		ma20, err20 := maClose(s, laneATargetBreakMA20Days)
 		down60, err60 := cross(s, 60, false)
 		surge, errV := volumeSurge(s)
 		switch {
@@ -327,9 +340,9 @@ func (a *Account) laneASignals(c *dayCtx, sigs []CandidateSignal, log *DayLog) e
 			continue
 		}
 		if p.Inverse && (p.Tranche == 1 || p.Tranche == 2) {
-			n := 20
+			n := laneAInverseTranche2MADays
 			if p.Tranche == 2 {
-				n = 60
+				n = laneAInverseTranche3MADays
 			}
 			switch up, err := cross(s, n, true); {
 			case err != nil || !up:

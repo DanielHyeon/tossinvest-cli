@@ -107,6 +107,8 @@ func (r *reporter) laneALogicSection(b *strings.Builder) {
 		fmt.Fprintf(b, "- %s 위 총계 중 수집 미룸(공시 한도로 그 회차에 문서를 못 받음 — 그 단계 기록 결측에 refresh_deferred, 판정 결과 아님): %d건(후보 · 일)\n", m, ga.deferred)
 		if ga.norec > 0 {
 			fmt.Fprintf(b, "- %s 위 총계 중 기록 없음(신호 표지는 있으나 그 단계 논리 손절 기록에 그 종목 줄 없음): %d건(후보 · 일)\n", m, ga.norec)
+			// run 은 표지를 켠 단계에 가격 통과 후보 · 보유 종목마다 기록을 쓰므로(assembleLaneALogic) 0 이 아니면 기록이 고쳐졌거나 빠진 것임(R1m ③ · D10 117).
+			fmt.Fprintf(b, "- %s 경고: 위 「기록 없음」 은 정상 실행(run)이 쓴 단계에서는 생기지 않는 수임 — 그 신호 단계 inputs.json 의 논리 손절 기록을 확인할 것\n", m)
 		}
 		fmt.Fprintf(b, "- %s 그중 판정 불가 하나 때문에 못 산 후보(다른 조건 전부 통과 — 신호 사유 logical_unjudgeable): %d건(후보 · 일) · %d종목%s\n", m, solo, len(soloSyms), na.splitNote())
 		fmt.Fprintf(b, "- %s 같은 종목이 연속 막힌 거래일(그 단계 입력의 거래일 목록에서 바로 앞 거래일에도 막혀야 이음 — 신호 단계가 없는 거래일 · L1 전 기록 단계에서 끊음): (가) 기준(가격 선판정 통과 · 판정 불가) %s / (나) 기준(신호 사유 logical_unjudgeable) %s\n", m, ga.streak(), na.streak())

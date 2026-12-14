@@ -1,0 +1,107 @@
+# r1m-key-map — 「파일에 없는 숫자」 45행(r1m-rows45.txt)의 거울 키 ↔ Go 선언 대조표(R1m, D10 116 · 117 · 118 C)
+# 한 줄 = 파일 키 하나 ↔ 선언 하나(사람이 눈으로 대조함). 한 키가 선언 둘을 읽거나 한 선언이 키 둘 이상에 쓰이면 「표시」 칸에 적음.
+# 「선언이 원래 있었나」: 있음 = 시작 커밋 47153095b 에 이름 있는 선언이 이미 있음 / 새 선언 = R1m ① 이 식 안 숫자를 이름으로 뽑음 /
+#   글 = 숫자 없는 규칙 문장(글자 키 — 선언 없음) / 식 글자 = 산술 항등이라 뽑지 않고 식을 글자로 적음(D10 118 B).
+# 파일:줄 은 R1m ② 커밋(거울 판 2026-12-14) 기준 — 「있음」 선언은 시작 커밋과 같은 줄이고, 새 선언은 ① 이 넣은 자리.
+# 값은 Go 선언이 거울에 찍히는 모양(유한 소수 아님 → 글자 분수, rulesDec).
+#
+# 번호 | 이름표 | 파일 키 ↔ 상수 이름 | 파일:줄 | 값 | 선언이 원래 있었나 | 표시
+1  | rule   | rule.account.cash_min ↔ cashMin | account.go:72 | 0.2 | 있음 |
+2  | rule   | rule.account.new_buys_per_day ↔ newBuysPerDay | account.go:75 | 2 | 있음 |
+3  | seed   | seed.cash.KR ↔ seedCash[MarketKR] | account.go:71 | 3000000 | 있음 | 한 선언(시장 표) → 키 둘(KR · US)
+3  | seed   | seed.cash.US ↔ seedCash[MarketUS] | account.go:71 | 100.00 | 있음 | 한 선언(시장 표) → 키 둘(KR · US)
+4  | rule   | rule.account.reduce_qty_unit.KR ↔ reduceQtyUnit[MarketKR] | regime_cap.go:19 | 1 | 있음 | 한 선언(시장 표) → 키 둘
+4  | rule   | rule.account.reduce_qty_unit.US ↔ reduceQtyUnit[MarketUS] | regime_cap.go:19 | 0.01 | 있음 | 한 선언(시장 표) → 키 둘
+5  | rule   | rule.account.reduce_order ↔ — | rules_dump.go(글자) | 평가액 큰 순 → 같으면 종목 코드 순 | 글 |
+6  | rule   | rule.regime.stale_trading_days ↔ regimeStaleTradingDays | regime.go:44 | 2 | 있음 |
+7  | rule   | rule.regime.ma20_days ↔ ma20Days | regime.go:67 | 20 | 있음 |
+7  | rule   | rule.regime.ma200_days ↔ ma200Days | regime.go:68 | 200 | 있음 |
+8  | rule   | rule.account.qty_unit.KR ↔ qtyUnit[MarketKR] | account.go:82 | 1 | 있음 | 한 선언(시장 표) → 키 둘 · 12-09 키 laneB.averaging.qty_min 도 같은 qtyUnit[MarketKR](TestRulesSplitKeysShareOneConstant)
+8  | rule   | rule.account.qty_unit.US ↔ qtyUnit[MarketUS] | account.go:82 | 0.0001 | 있음 | 한 선언(시장 표) → 키 둘
+9  | format | format.money_unit.KR ↔ moneyUnit[MarketKR] | account.go:80 | 1 | 있음 | 한 선언(시장 표) → 키 둘
+9  | format | format.money_unit.US ↔ moneyUnit[MarketUS] | account.go:80 | 0.01 | 있음 | 한 선언(시장 표) → 키 둘
+10 | rule   | rule.laneA.pass_score ↔ laneAPass | lanea.go:13 | 8 | 있음 |
+10 | rule   | rule.laneA.full_score ↔ laneAFull | lanea.go:14 | 10 | 있음 |
+11 | rule   | rule.laneA.chase_band ↔ chaseBand | lanea.go:16 | 0.97 | 있음 |
+12 | rule   | rule.laneA.prior_high_bars ↔ priorHighBars | rules.go:23 | 60 | 있음 |
+13 | rule   | rule.laneA.near_high_band ↔ nearHighBand | lanea.go:17 | 0.9 | 있음 |
+14 | rule   | rule.laneA.first_tranche.one_third ↔ oneThird | lanea.go:18 | "1/3"(글자 분수) | 있음 |
+14 | rule   | rule.laneA.first_tranche.two_thirds ↔ twoThirds | lanea.go:19 | "2/3"(글자 분수) | 있음 |
+15 | rule   | rule.laneA.reentry_wait_trading_days ↔ reentryWaitDays | lanea.go:20 | 2 | 있음 |
+16 | rule   | rule.laneA.week52_bars ↔ bars52Weeks | rules.go:22 | 250 | 있음 |
+17 | rule   | rule.laneA.avg_volume_bars ↔ avgVolumeBars | rules.go:24 | 20 | 있음 |
+18 | rule   | rule.laneA.item7.ma5_days ↔ laneAItem7MA5Days | lanea.go:25 | 5 | 새 선언 |
+18 | rule   | rule.laneA.item7.ma20_days ↔ laneAItem7MA20Days | lanea.go:26 | 20 | 새 선언 | 식 세 자리(ma[20] 셋)가 한 선언을 읽음
+18 | rule   | rule.laneA.item7.ma60_days ↔ laneAItem7MA60Days | lanea.go:27 | 60 | 새 선언 | 식 두 자리가 한 선언을 읽음
+18 | rule   | rule.laneA.item7.ma120_days ↔ laneAItem7MA120Days | lanea.go:28 | 120 | 새 선언 |
+18 | rule   | rule.laneA.item7.ma20_weeks ↔ laneAItem7MA20Weeks | lanea.go:29 | 20 | 새 선언 |
+18 | rule   | rule.laneA.item7.ma10_months ↔ laneAItem7MA10Months | lanea.go:30 | 10 | 새 선언 |
+19 | rule   | rule.laneA.target_break.ma20_days ↔ laneATargetBreakMA20Days | lanea.go:31 | 20 | 새 선언 |
+19 | rule   | rule.laneA.target_break.action ↔ — | rules_dump.go(글자) | 목표 익절 뒤 종가가 이평 아래면 전량 매도 | 글 |
+20 | rule   | rule.laneA.inverse.tranche2_ma_days ↔ laneAInverseTranche2MADays | lanea.go:32 | 20 | 새 선언 |
+20 | rule   | rule.laneA.inverse.tranche3_ma_days ↔ laneAInverseTranche3MADays | lanea.go:33 | 60 | 새 선언 |
+21 | rule   | rule.laneB.ready_upside_min ↔ laneBReady | laneb.go:15 | 0.3 | 있음 | 한 키 ↔ 선언 둘(laneBReady · valuation.go:117 valUpsideReady) — 같은 값임을 TestRulesSplitKeysShareOneConstant 가 셈
+22 | rule   | rule.laneB.leg_budget ↔ legBudget | laneb.go:17 | 0.1 | 있음 |
+23 | rule   | rule.laneB.leg_cap ↔ legCapRatio | laneb.go:18 | 0.3 | 있음 |
+24 | rule   | rule.laneB.averaging_price.normal ↔ avgPrice | laneb.go:22 | 0.99 | 있음 |
+24 | rule   | rule.laneB.averaging_price.defense ↔ avgPriceDefense | laneb.go:23 | 0.98 | 있음 |
+25 | rule   | rule.laneB.chart.range_ratio_low ↔ chartRatioLow | laneb.go:25 | 2 | 있음 |
+25 | rule   | rule.laneB.chart.range_ratio_high ↔ chartRatioHigh | laneb.go:26 | 3 | 있음 |
+25 | rule   | rule.laneB.chart.sideways_max ↔ sidewaysMax | laneb.go:27 | 0.25 | 있음 |
+25 | rule   | rule.laneB.chart.min_weeks ↔ chartMinWeeks | laneb.go:28 | 52 | 있음 |
+25 | rule   | rule.laneB.chart.max_weeks ↔ chartMaxWeeks | laneb.go:29 | 104 | 있음 |
+25 | rule   | rule.laneB.chart.sideways_weeks ↔ sidewaysWeeks | laneb.go:30 | 26 | 있음 | 키 above_mid 의 식 글자에도 그 값이 찍힘(같은 선언)
+25 | rule   | rule.laneB.chart.above_mid ↔ — | rules_dump.go(식 글자) | 마지막 종가 > 중간값이면 탈락 · 중간값 = (최고 + 최저) / 2 — 최고 · 최저 = 최근 sideways_weeks 주 주봉 종가 | 식 글자 | ÷ 2 는 산술 항등이라 뽑지 않음(D10 117) — 식 구절이 가드 예외 한 자리
+26 | rule   | rule.laneB.reentry.calendar_days ↔ reentryDays | laneb.go:31 | 14 | 있음 |
+26 | rule   | rule.laneB.reentry.bottom_weeks ↔ laneBReentryBottomWeeks | laneb.go:35 | 6 | 새 선언 | 식의 5(= 6−1) · 최근 2주 자리는 뽑지 않음(아래 「뽑지 않음」)
+27 | rule   | rule.laneB.regime_worsened ↔ — | rules_dump.go(글자) | 국면이 나빠지면 레인 B 신규 매수 없음 | 글 |
+28 | record | record.valuation_quick.eps_mult ↔ recordValuationQuickEPSMult | valuation.go:119 | 10 | 새 선언 |
+28 | record | record.valuation_quick.formula ↔ — | rules_dump.go(식 글자) | 평균(EPS × eps_mult, BPS) — 기록만, 판정에 쓰지 않음 | 식 글자 | 평균(÷ 2)은 산술 항등이라 뽑지 않음
+29 | rule   | rule.finfilter.roe_min ↔ finROEMin | finfilter.go:108 | 0.15 | 있음 |
+29 | rule   | rule.finfilter.quick_min ↔ finQuickMin | finfilter.go:109 | 0.67 | 있음 |
+29 | rule   | rule.finfilter.peer_min ↔ finPeerMin | finfilter.go:110 | 5 | 있음 |
+29 | rule   | rule.finfilter.cb_window_years ↔ finCBWindowYear | finfilter.go:111 | 1 | 있음 |
+29 | rule   | rule.finfilter.debt_ratio_cap.C ↔ finKSICSections[C].cap(거울 식 rulesDebtCap("C")) | finfilter.go:125 | 1 | 있음 | 한 선언(업종 표) → 키 셋(C · F · K)
+29 | rule   | rule.finfilter.debt_ratio_cap.F ↔ finKSICSections[F].cap(거울 식 rulesDebtCap("F")) | finfilter.go:126 | 6 | 있음 | 한 선언(업종 표) → 키 셋
+29 | rule   | rule.finfilter.debt_ratio_cap.K ↔ finKSICSections[K].cap(거울 식 rulesDebtCap("K")) | finfilter.go:127 | 상한 없음(nil — 업종 평균만) | 있음 | 한 선언(업종 표) → 키 셋
+30 | rule   | rule.score.opm_high ↔ scoreOPMHigh | score.go:52 | 0.2 | 있음 |
+30 | rule   | rule.score.roe_high ↔ scoreROEHigh | score.go:53 | 0.15 | 있음 |
+30 | rule   | rule.score.profit_low ↔ scoreProfitLow | score.go:54 | 0.1 | 있음 |
+30 | rule   | rule.score.debt_high ↔ scoreDebtHigh | score.go:55 | 1 | 있음 |
+30 | rule   | rule.score.debt_low ↔ scoreDebtLow | score.go:56 | 2 | 있음 |
+30 | rule   | rule.score.yield_high ↔ scoreYieldHigh | score.go:57 | 0.02 | 있음 |
+31 | rule   | rule.earnings.window_trading_days ↔ earnWindowTradingDays | earnings.go:37 | 3 | 있음 |
+32 | rule   | rule.form4.window_days ↔ form4WindowDays | form4.go:46 | 30 | 있음 |
+32 | rule   | rule.form4.cluster_min ↔ form4ClusterMin | form4.go:47 | 3 | 있음 |
+33 | rule   | rule.universe.top.KR ↔ universeTop[MarketKR] | universe.go:29 | 200 | 있음 | 한 선언(시장 표) → 키 둘
+33 | rule   | rule.universe.top.US ↔ universeTop[MarketUS] | universe.go:29 | 500 | 있음 | 한 선언(시장 표) → 키 둘
+34 | rule   | rule.minute.gap_proxy_max_offset_min ↔ gapProxyMaxOffsetMin | minute.go:46 | 5 | 있음 |
+35 | rule   | rule.session.auction_label_min.KR ↔ markets[MarketKR].auctionLabelMin | session.go:24 | 1 | 있음 | 시장 표의 한 칸
+36 | rule   | rule.laneB.upside_floor.unit ↔ laneBUpsideFloorUnit | assemble_laneb.go:325 | 0.000001 | 새 선언 |
+36 | rule   | rule.laneB.upside_floor.digits ↔ laneBUpsideFloorDigits | assemble_laneb.go:328 | 6 | 새 선언 |
+37 | rule   | rule.judge.weeks ↔ judgeWeeks | report.go:50 | [8, 10, 12] | 있음 |
+38 | rule   | rule.judge.min_closes ↔ judgeMinCloses | report.go:53 | 10 | 있음 |
+39 | report | report.prelim_weeks ↔ prelimWeeks | report.go:54 | 4 | 있음 |
+40 | report | report.neutral_warn.over_num ↔ reportNeutralWarnOverNum | report.go:59 | 3 | 새 선언 | 식 10n > 3·obs 의 3(30% 초과 = 3/10 초과)
+40 | report | report.neutral_warn.over_den ↔ reportNeutralWarnOverDen | report.go:60 | 10 | 새 선언 | 식의 10
+41 | rule   | rule.dividend.us_no_dividend_fiscal_years ↔ dividendUSNoDividendFiscalYears | edgar.go:641 | 3 | 새 선언 |
+42 | report | report.target_deep.high52_ratio ↔ reportTargetDeepHigh52Ratio | report.go:64 | 0.6 | 새 선언 |
+43 | rule   | rule.logic_stop.unjudged_streak_min ↔ unjudgedStreakMin | report_w3cc.go:41 | 3 | 있음 |
+44 | rule   | rule.audit.negation_window_runes ↔ dartAuditNegationWindow | opendart_audit.go:333 | 12 | 있음 |
+44 | rule   | rule.audit.clean_term_window_runes ↔ dartAuditCleanTermWindow | opendart_audit.go:519 | 17 | 있음 |
+45 | rule   | rule.laneA.entry_gap.halve_factor ↔ laneAEntryGapHalveFactor | account_day.go:641 | 0.5 | 새 선언 |
+#
+# 뽑지 않음 · 까닭
+# - 행 25 laneb.go 차트 「중간값」 ÷ 2(ratio("2")): (최고 + 최저) ÷ 2 는 산술 항등 — 규칙 값이 아니라 식(D10 117 · 118 B). 거울에는 식을 글자로 적음.
+# - 행 26 laneb.go weeklyBottom 의 w[len(w)-5 : len(w)-2] · w[len(w)-2:]: 6주 = 「앞 4주 + 최근 2주」 의 칸 나눔 — 5 = 6−1, 2 = 최근 칸.
+#   이름으로 바꾸면 식 모양(len(w)−6 … −5 … −2)을 새 선언 사이의 산술로 바꿔야 해 「식 구조 · 평가 수 불변」(D10 117 조건 1)을 지킬 수 없음 — 6 만 뽑음.
+# - 행 28 valuation.go ValFairValue 의 big.NewRat(1, 2): 평균(÷ 2)은 산술 항등.
+# - 행 45 account_day.go entryWithGap 의 factor := ratio("1"): 곱셈의 단위원(1) — 규칙 값이 아님.
+# - 행 20 lanea.go p.Tranche == 1 · == 2: 차수 번호(구조) — 규칙 값이 아님.
+# - 45행 밖(사람 표에 없음 — 뽑지 않고 보고만): lanea.go laneAEntryKind 의 maClose(s, 20) · cross(s, 20, true), laneAChasing 의 maClose(s, 60),
+#   laneASignals 의 cross(s, 60, false)(60일선 이탈), 항목 점수 *it > 2, report.go:1156 []int{4, 8}.
+#
+# ② 뒤 덧붙임(2026-12-14): 거울 쪽에서 rulesLabeled · rulesMarkets 함수를 두지 않고 rulesTree 끝에 바로 적음(R1 거울 키 ↔ 선언 시험
+#   TestR1PinMirrorKeysReadNamedDeclarations 의 AST 보행기가 rulesTree 리터럴 · 그 안 클로저만 따라감 — 보행기는 고치지 않고 표 r1MirrorRefs 에 잎 102 를 더함).
+#   시장 표는 rulesTree 안 클로저 perMarket, 부채비율 상한은 rulesDebtCap(대분류 글자) — 대분류 집합은 TestRulesDebtCapSectionsMatchFilter 가 고정.
+#   r1MirrorRefs 의 새 잎 83 개(45행)는 이 표의 「상수 이름」 칸과 하나씩 대조함(전부 일치 — 보행기 출력을 그대로 옮기지 않고 이 표와 맞춘 뒤 적음).

@@ -4,8 +4,10 @@ package main
 // 파일은 거울이고 정본은 코드임 — run · verify · report 어디서도 이 파일을 읽지 않음(읽는 것은 시험뿐, rules_dump_test.go 가 고정).
 // 정본 뒤집기(코드가 파일 값을 읽게 하는 일)는 R1 뒤 별도 로트(main 승인)임.
 // 값은 전부 기존 선언을 참조해서 찍음 — 이 파일에 규칙 숫자를 손으로 적지 않음(수 리터럴 0 · 글자 속 숫자 0 을 시험이 AST 로 고정 — 예외는 단위원
-// rulesUnity 하나, 12-09 열 · 행 번호, 결정 참조 · 날짜 · 12-09 키 이름 속 숫자뿐).
+// rulesUnity 하나, 식 글자 rulesMidFormula 하나, 12-09 열 · 행 번호, 결정 참조 · 날짜 · 12-09 키 이름 속 숫자, 그리고 키 자리(rulesKV 첫 칸)의 이름뿐 —
+// 키 이름 속 숫자(ma60_days)는 이름이지 값이 아님, R1m · D10 117 (사)).
 // 키 이름은 12-09 사본(rules.json 판 2026-12-08)의 이름을 그대로 쓰고 순서도 그 순서임. 새 키는 아홉 곳을 사실대로 적는 데 필요한 것만, 뜻이 가까운 키 바로 뒤에 둠.
+// R1m(D10 116 · 117): 쪼갬(atr.tr_previous_close · atr.price_anchor) · 옮김(최상위 price) · laneA.logic_stop, 그리고 45행은 맨 끝 이름표 다섯(rulesTree 끝).
 // 상태 디렉터리 · 네트워크 · 시계 · 환경변수를 읽지 않음 — 같은 코드면 언제 돌려도 같은 바이트.
 
 import (
@@ -23,7 +25,7 @@ import (
 // 판을 올리는 절차(D10 111 (ㅂ)): 규칙 상수를 바꾸면 ① 이 값을 새 판으로 올리고 ② rules-dump 로 rules/rules-<새 판>.json 을 새로 만듦 ·
 // ③ 옛 파일은 지우지 않음(옛 기록의 sha256 이 가리키는 파일 — 사람이 sha256sum 으로 맞대 봄) · ④ 리포트 골든 둘(testdata/a233-lot1b-report-golden.txt ·
 // a233-v5d-old-ledger-report-golden.txt)의 판 줄도 다시 만듦(골든에 실제 sha 앞 12자가 들어감). 표류 시험은 지금 판의 파일만 견줌.
-const rulesMirrorEdition = "2026-12-13"
+const rulesMirrorEdition = "2026-12-14"
 
 // rulesUnity 는 단위원 1 임 — laneB.entry_discount = 1 − legDiscount(Go 는 할인 뒤 배율 0.98 로 저장) 한 곳에만 씀. 규칙 값이 아니라 산술 항등원이라 리터럴 예외 목록의 유일한 항목.
 var rulesUnity = new(big.Rat).SetInt64(1)
@@ -184,6 +186,10 @@ func rulesTree() rulesObj {
 	table := func(above20, above200 bool, regime string) rulesObj {
 		return rulesObj{{"above20", above20}, {"above200", above200}, {"regime", regime}, {"max_exposure", json.Number(regimeCaps[regime])}}
 	}
+	// perMarket 은 시장별 단위 표(map[Market]*big.Rat)를 KR · US 순서의 객체로 찍음.
+	perMarket := func(t map[Market]*big.Rat) rulesObj {
+		return rulesObj{{string(MarketKR), rulesNum(t[MarketKR])}, {string(MarketUS), rulesNum(t[MarketUS])}}
+	}
 	return rulesObj{
 		{"판", rulesMirrorEdition},
 		{"version", rulesMirrorEdition},
@@ -195,8 +201,9 @@ func rulesTree() rulesObj {
 			{"window", atrWindow},
 			{"method", "simple_mean_true_range"},
 			{"true_range", "max(high-low, abs(high-prev_close), abs(low-prev_close))"},
-			{"reference_price", "TR 은 전일 종가(previous_close) 기준 · ATR 하한과 손절 상한의 「가격」 은 신호일 D 종가"},
-			{"rounding", rulesObj{{"KRW", rulesNum(priceUnit[MarketKR])}, {"USD", rulesNum(priceUnit[MarketUS])}}},
+			// 12-09 의 reference_price 를 둘로 쪼갬 · rounding 은 최상위 price 로 옮김(사람 D10 116 「일곱 키」 — atr. 아래면 ATR 을 반올림하는 것으로 읽힘).
+			{"tr_previous_close", "previous_close"},
+			{"price_anchor", "signal_close"},
 			{"entry_atr", rulesObj{
 				{"capture_at", "new_entry_order"},
 				{"reference_bar", "신호일 D 의 마감 봉까지(D 봉 포함 — 체결일 봉은 쓰지 않음)"},
@@ -210,6 +217,7 @@ func rulesTree() rulesObj {
 			{"max_stop_note", "stop_atr_mult × ATR_eff 가 가격 × max_stop_pct_of_price 를 넘으면 신규 진입하지 않는다(초변동주) · 이미 든 포지션은 손절선 그대로"},
 			{"where_floor_applies", "entry_atr 캡처와 당일 ATR(물타기 발동가) 모두"},
 		}},
+		{"price", rulesObj{{"rounding", rulesObj{{"KRW", rulesNum(priceUnit[MarketKR])}, {"USD", rulesNum(priceUnit[MarketUS])}}}}},
 		{"regime", rulesObj{
 			{"index_by_account", rulesObj{{"KRW", supplyIndex[MarketKR].symbol}, {"USD", now.usIndex}}},
 			{"table", []rulesObj{
@@ -246,6 +254,26 @@ func rulesTree() rulesObj {
 			{"target_partial_rounding", "floor"},
 			{"target_partial_unit", "whole_share, fractional positions " + rulesDec(halfFracUnit)},
 			{"target_partial_if_below_one_unit", now.belowOneUnit},
+			// 레인 A 논리 손절(L1 — 사람 D10 116 ①: 입력 · 판정 · 사유 · 재진입 대기 · logical_unjudgeable). 사유 판정 함수는 레인 B 와 같은 LogicStopDecide.
+			{"logic_stop", rulesObj{
+				{"targets", "계좌 A 보유 종목(가격 선판정 · 후보군과 무관) ∪ 가격 선판정을 통과한 후보"},
+				{"inputs", rulesObj{
+					{string(MarketKR), "정기보고서(분기 단독 영업이익) · 전환사채 발행결정 상세 · 최근 사업보고서 감사의견 — 레인 B 와 같은 조회"},
+					{string(MarketUS), "EDGAR companyfacts 분기 영업이익(점수가 이미 받는 문서)"},
+				}},
+				{"reasons", rulesObj{
+					{string(MarketKR), []string{LogicStopOperatingTurn, LogicStopConvertibleBond, LogicStopAuditNonClean}},
+					{string(MarketUS), []string{LogicStopOperatingTurn}},
+				}},
+				{"not_judged", rulesObj{{string(MarketUS), laneALogicUSNotJudged}}},
+				{"on_reason", "보유면 다음 시가 전량 매도(사유 logic_stop:<사유 코드>) · 후보면 매수 없음(사유 logic_stop)"},
+				{"unjudgeable", ReasonLogicalUnjudgeable},
+				{"on_unjudgeable", "매도 없음 · 신규 매수 없음 · 역배열 추가 매수 멈춤(차수 소비 없음)"},
+				{"unjudgeable_flag", rulesJSONTag(CandidateSignal{}, "LogicUnjudgeable")},
+				{"record", rulesJSONTag(StageInput{}, "LaneALogic")},
+				{"stage_flag", rulesJSONTag(DayInput{}, "LaneALogicStop")},
+				{"reentry_wait", "없음 — 논리 손절 매도는 손절 기록을 남기지 않음 · 사유가 남아 있는 동안은 후보 입구(logic_stop)가 매수를 막음"},
+			}},
 		}},
 		{"laneB", rulesObj{
 			{"formula", fmt.Sprintf("(EPS*%s + BPS*%s + DPS*%s) * %s", rulesDec(valCoefEPS), rulesDec(valCoefBPS), rulesDec(valCoefDPS), rulesDec(valCoefScale))},
@@ -277,7 +305,7 @@ func rulesTree() rulesObj {
 			}},
 			{"stop_atr_mult", rulesNum(stopATRMult)},
 			{"stop_atr_source", "entry_atr"},
-			{"logic_stop", []string{"적자 전환", "전환사채 대량 발행", "감사의견 비적정(" + LogicStopAuditNonClean + " — 「회계 문제」 가운데 Go 가 보는 것)", "실적 추정 하향"}},
+			{"logic_stop", []string{"적자 전환", "전환사채 대량 발행", "감사의견 비적정(" + LogicStopAuditNonClean + " — 「회계 문제」 가운데 Go 가 보는 것)", "실적 추정 하향(자동 아님 — 사람 판단: 애널리스트 추정치를 받는 경로가 없어 자동화하지 않음, 규칙에서 뺀 것은 아님)"}},
 		}},
 		{"priority", now.priority},
 		{"priority_rule", "같은 봉에서 손절 → 시가 매도 → 익절 → 매수, 겹치면 수량 큰 쪽(시가 매도 = logic_stop · ma60_exit — 한 종목에 겹치면 수량 큰 쪽, 같으면 먼저 든 쪽 · 매수 = averaging · entry — 서로 우선 없이 종목 코드 순)"},
@@ -296,5 +324,126 @@ func rulesTree() rulesObj {
 			}},
 			{"not_automated", rulesObj{{"실적 추정 하향", "컨센서스 데이터가 없다 — 사유만 기록하고 매도하지 않는다"}}},
 		}},
+		// 「파일에 없던 숫자」 45행(사람 표 — D10 116 ③)을 이름표 다섯(rule · report · seed · format · record)으로 가름(R1m). 값은 전부 선언에서 찍음 —
+		// 숫자 없는 규칙 문장(행 5 · 19 · 27)은 글자 키, 산술 항등(중간값 · 평균)은 식 글자. 키 ↔ 선언 대조는 analysis/measurements/r1m-key-map.txt.
+		// 운영 상수 16개는 넣지 않음(D10 116).
+		{"rule", rulesObj{
+			{"account", rulesObj{
+				{"cash_min", rulesNum(cashMin)},
+				{"new_buys_per_day", newBuysPerDay},
+				{"qty_unit", perMarket(qtyUnit)},
+				{"reduce_qty_unit", perMarket(reduceQtyUnit)},
+				{"reduce_order", "평가액(보유 수량 × 종가) 큰 종목부터 · 같으면 종목 코드 순"},
+			}},
+			{"regime", rulesObj{
+				{"ma20_days", ma20Days},
+				{"ma200_days", ma200Days},
+				{"stale_trading_days", regimeStaleTradingDays},
+			}},
+			{"laneA", rulesObj{
+				{"pass_score", laneAPass},
+				{"full_score", laneAFull},
+				{"chase_band", rulesNum(chaseBand)},
+				{"prior_high_bars", priorHighBars},
+				{"near_high_band", rulesNum(nearHighBand)},
+				{"week52_bars", bars52Weeks},
+				{"avg_volume_bars", avgVolumeBars},
+				{"first_tranche", rulesObj{{"one_third", rulesDec(oneThird)}, {"two_thirds", rulesDec(twoThirds)}}},
+				{"reentry_wait_trading_days", reentryWaitDays},
+				{"item7", rulesObj{
+					{"ma5_days", laneAItem7MA5Days},
+					{"ma20_days", laneAItem7MA20Days},
+					{"ma60_days", laneAItem7MA60Days},
+					{"ma120_days", laneAItem7MA120Days},
+					{"ma20_weeks", laneAItem7MA20Weeks},
+					{"ma10_months", laneAItem7MA10Months},
+				}},
+				{"target_break", rulesObj{
+					{"ma20_days", laneATargetBreakMA20Days},
+					{"action", "목표 익절 뒤 종가가 이 이평 아래면 보유 전량 매도"},
+				}},
+				{"inverse", rulesObj{
+					{"tranche2_ma_days", laneAInverseTranche2MADays},
+					{"tranche3_ma_days", laneAInverseTranche3MADays},
+				}},
+				{"entry_gap", rulesObj{{"halve_factor", rulesNum(laneAEntryGapHalveFactor)}}},
+			}},
+			{"laneB", rulesObj{
+				{"ready_upside_min", rulesNum(laneBReady)},
+				{"leg_budget", rulesNum(legBudget)},
+				{"leg_cap", rulesNum(legCapRatio)},
+				{"averaging_price", rulesObj{{"normal", rulesNum(avgPrice)}, {"defense", rulesNum(avgPriceDefense)}}},
+				{"chart", rulesObj{
+					{"range_ratio_low", rulesNum(chartRatioLow)},
+					{"range_ratio_high", rulesNum(chartRatioHigh)},
+					{"min_weeks", chartMinWeeks},
+					{"max_weeks", chartMaxWeeks},
+					{"sideways_weeks", sidewaysWeeks},
+					{"sideways_max", rulesNum(sidewaysMax)},
+					{"above_mid", fmt.Sprintf("마지막 종가 > 중간값이면 탈락 · %s — 최고 · 최저 = 최근 %d주 주봉 종가", rulesMidFormula, sidewaysWeeks)},
+				}},
+				{"reentry", rulesObj{{"calendar_days", reentryDays}, {"bottom_weeks", laneBReentryBottomWeeks}}},
+				{"regime_worsened", "국면이 나빠진 날은 레인 B 신규 매수 없음(사유 regime_worsened)"},
+				{"upside_floor", rulesObj{{"unit", rulesNum(laneBUpsideFloorUnit)}, {"digits", laneBUpsideFloorDigits}}},
+			}},
+			{"logic_stop", rulesObj{{"unjudged_streak_min", unjudgedStreakMin}}},
+			{"finfilter", rulesObj{
+				{"roe_min", rulesNum(finROEMin)},
+				{"quick_min", rulesNum(finQuickMin)},
+				{"peer_min", finPeerMin},
+				{"cb_window_years", finCBWindowYear},
+				{"debt_ratio_cap", rulesObj{{"C", rulesDebtCap("C")}, {"F", rulesDebtCap("F")}, {"K", rulesDebtCap("K")}}},
+			}},
+			{"score", rulesObj{
+				{"opm_high", rulesNum(scoreOPMHigh)},
+				{"roe_high", rulesNum(scoreROEHigh)},
+				{"profit_low", rulesNum(scoreProfitLow)},
+				{"debt_high", rulesNum(scoreDebtHigh)},
+				{"debt_low", rulesNum(scoreDebtLow)},
+				{"yield_high", rulesNum(scoreYieldHigh)},
+			}},
+			{"earnings", rulesObj{{"window_trading_days", earnWindowTradingDays}}},
+			{"form4", rulesObj{{"window_days", form4WindowDays}, {"cluster_min", form4ClusterMin}}},
+			{"universe", rulesObj{{"top", rulesObj{{string(MarketKR), universeTop[MarketKR]}, {string(MarketUS), universeTop[MarketUS]}}}}},
+			{"minute", rulesObj{{"gap_proxy_max_offset_min", gapProxyMaxOffsetMin}}},
+			{"session", rulesObj{{"auction_label_min", rulesObj{{string(MarketKR), markets[MarketKR].auctionLabelMin}}}}},
+			{"judge", rulesObj{{"weeks", judgeWeeks}, {"min_closes", judgeMinCloses}}},
+			{"dividend", rulesObj{{"us_no_dividend_fiscal_years", dividendUSNoDividendFiscalYears}}},
+			{"audit", rulesObj{{"negation_window_runes", dartAuditNegationWindow}, {"clean_term_window_runes", dartAuditCleanTermWindow}}},
+		}},
+		{"report", rulesObj{
+			{"prelim_weeks", prelimWeeks},
+			{"neutral_warn", rulesObj{
+				{"over_num", reportNeutralWarnOverNum},
+				{"over_den", reportNeutralWarnOverDen},
+				{"rule", fmt.Sprintf("「%s」 판정일 수 × over_den > 관측일 수 × over_num 이면 경고(초과만)", ReasonBelow20Above200)},
+			}},
+			{"target_deep", rulesObj{{"high52_ratio", rulesNum(reportTargetDeepHigh52Ratio)}}},
+		}},
+		{"seed", rulesObj{{"cash", rulesObj{{string(MarketKR), json.Number(seedCash[MarketKR])}, {string(MarketUS), json.Number(seedCash[MarketUS])}}}}},
+		{"format", rulesObj{{"money_unit", perMarket(moneyUnit)}}},
+		{"record", rulesObj{{"valuation_quick", rulesObj{
+			{"eps_mult", rulesNum(recordValuationQuickEPSMult)},
+			{"formula", "평균(EPS × eps_mult, BPS) — 기록만 하고 판정에 쓰지 않음"},
+		}}}},
 	}
+}
+
+// rulesMidFormula 는 레인 B 차트 「중간값」 의 식 글자임(laneb.go laneBChart — quo(add(cmax, cmin), 둘)). ÷ 2 는 규칙 값이 아니라 산술 항등이라
+// 상수로 뽑지 않고 식을 글자로 적음(사람 결정 D10 117 · 118 B). 글자 속 숫자 가드의 예외 자리는 이 선언 하나뿐(시험이 셈).
+const rulesMidFormula = "중간값 = (최고 + 최저) / 2"
+
+// rulesDebtCap 은 KSIC 대분류 하나의 부채비율 상한임(finKSICSections — cap nil 이면 상한 없음 글자). 대분류 키는 거울에 글자로 적고
+// 표와 같은 집합임을 시험이 고정함(TestRulesDebtCapSectionsMatchFilter). 표에 없는 대분류면 멈춤(프로그램 결함 — 입력으로 생길 수 없음).
+func rulesDebtCap(section string) any {
+	for _, s := range finKSICSections {
+		if s.section != section {
+			continue
+		}
+		if s.cap == nil {
+			return "상한 없음(업종 평균만 봄)"
+		}
+		return rulesNum(s.cap)
+	}
+	panic("a233: rules-dump: no KSIC section " + section)
 }

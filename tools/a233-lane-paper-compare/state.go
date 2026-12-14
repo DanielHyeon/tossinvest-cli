@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -66,7 +67,8 @@ type StageInput struct {
 	// 체결 단계와 공급자 없는 시험 입력에서는 nil 이고 omitempty 라 그때 inputs.json 바이트는 이 필드가 없던 때와 같음.
 	Universe *UniverseRecord `json:"universe,omitempty"`
 	// Rules 는 이 단계를 쓴 코드의 규칙 판임(rules_stamp.go, D10 111). 공급자가 아니라 Run 이 한 곳에서 채움(공급자가 실어 줘도 덮어씀).
-	// nil = 판 표기 전의 옛 기록 — omitempty 라 그 inputs.json 바이트는 이 필드가 없던 때와 같고, accounts.json 의 inputs_sha256 이 판까지 묶음.
+	// nil = 판 표기 전의 옛 기록 — omitempty 라 그 inputs.json 바이트는 이 필드가 없던 때와 같음. accounts.json 의 inputs_sha256 은 이 멤버를 뺀
+	// 입력 바이트만 덮음(stageInputsHash, D10 118 A — 판은 해시 옆 칸 · 판만 다르고 입력이 같으면 해시가 같음).
 	Rules *RulesStamp `json:"rules,omitempty"`
 }
 
@@ -152,8 +154,9 @@ type UniverseMember struct {
 	SharesOutstanding string `json:"shares_outstanding"`
 }
 
-// StageAccounts 는 accounts.json 임. InputsSHA256 은 같은 단계 inputs.json 바이트의 해시 — inputs.json 을 한 바이트라도 바꾸면
-// 다시 계산한 accounts.json 이 저장본과 달라져 verify 가 잡음(결과에 안 닿는 값을 바꿔도).
+// StageAccounts 는 accounts.json 임. InputsSHA256 은 같은 단계 inputs.json 바이트에서 규칙 판 멤버(rules)만 뺀 바이트의 해시(stageInputsHash —
+// 판 없는 옛 기록은 받은 바이트 그대로) — rules 밖을 한 바이트라도 바꾸면 다시 계산한 accounts.json 이 저장본과 달라져 verify 가 잡음(결과에 안 닿는 값을 바꿔도).
+// 판 도장만 바꾼 inputs.json 은 해시가 같아 verify 가 통과시킴(D10 118 A — 판 모양은 checkRulesStamp 가 따로 봄).
 type StageAccounts struct {
 	InputsSHA256 string             `json:"inputs_sha256"`
 	Ledger       Ledger             `json:"ledger"`
@@ -329,7 +332,10 @@ func computeStage(prev Ledger, m Market, day, stage string, inRaw []byte) ([3][]
 	if sigs == nil {
 		sigs = []CandidateSignal{}
 	}
-	sum := sha256.Sum256(inRaw)
+	sum, err := stageInputsHash(inRaw, in, m, day, stage)
+	if err != nil {
+		return files, Ledger{}, err
+	}
 	files[0] = inRaw
 	if files[1], err = encodeJSON(sigs); err != nil {
 		return files, Ledger{}, err
@@ -338,6 +344,35 @@ func computeStage(prev Ledger, m Market, day, stage string, inRaw []byte) ([3][]
 		return files, Ledger{}, err
 	}
 	return files, next, nil
+}
+
+// stageInputsHash 는 accounts.json 의 inputs_sha256 임 — inputs.json 바이트에서 규칙 판 멤버(rules)만 뺀 바이트의 SHA-256(D10 118).
+// 해시는 입력만 덮고 판은 그 옆 칸(inputs.json 의 rules)에 따로 둠: 판만 다르고 입력이 같으면 해시 · accounts.json 이 같음.
+// 판 없는 옛 기록은 받은 바이트 그대로 해시함(다시 인코딩하지 않음 — 결과에 안 닿는 바이트를 바꿔도 verify 가 잡게).
+// 판은 Run 이 쓰는 모양(마지막 멤버 `,"rules":{…}` 뒤에 `}` · 줄바꿈)일 때만 바이트 단위로 뺌 — 다른 자리 · 두 번 · 공백이 끼면 거절.
+// in 은 inRaw 를 읽은 값이고 판 모양(checkRulesStamp)은 이미 지난 상태임(computeStage).
+func stageInputsHash(inRaw []byte, in StageInput, m Market, day, stage string) ([sha256.Size]byte, error) {
+	if in.Rules == nil {
+		return sha256.Sum256(inRaw), nil
+	}
+	member, err := json.Marshal(in.Rules)
+	if err != nil {
+		return [sha256.Size]byte{}, err
+	}
+	// Run 이 쓰는 꼬리: encodeJSON(StageInput) 의 마지막 멤버가 rules 이고 그 뒤 닫는 괄호 · 줄바꿈.
+	tail := slices.Concat([]byte(`,"rules":`), member, []byte("}\n"))
+	if !bytes.HasSuffix(inRaw, tail) {
+		return [sha256.Size]byte{}, fmt.Errorf("a233: %s %s %s rules stamp is not the run-written last member", m, day, stage)
+	}
+	rest := slices.Concat(inRaw[:len(inRaw)-len(tail)], []byte("}\n"))
+	// 뺀 뒤에도 rules 가 남으면(두 번 적힘 — json 은 마지막 것만 읽음) 거절함.
+	var again struct {
+		Rules json.RawMessage `json:"rules"`
+	}
+	if err := json.Unmarshal(rest, &again); err != nil || again.Rules != nil {
+		return [sha256.Size]byte{}, fmt.Errorf("a233: %s %s %s rules stamp appears more than once", m, day, stage)
+	}
+	return sha256.Sum256(rest), nil
 }
 
 // syncDir 은 디렉터리 항목(생성 · rename)을 디스크에 고정함.

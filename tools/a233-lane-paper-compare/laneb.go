@@ -31,6 +31,9 @@ var (
 	reentryDays     = 14 // 손절 2주 뒤(달력 일)
 )
 
+// laneBReentryBottomWeeks 는 재진입 주봉 바닥 확인에 드는 주봉 수임(앞 4주 + 최근 2주 — 사람 표 행 26, R1m 이 식 안 숫자를 이름으로 뽑음).
+const laneBReentryBottomWeeks = 6
+
 // laneBChart 는 차트 조건(모두 참이어야 매수)이고 실패 사유를 돌려줌. s 는 D 이하 봉.
 func laneBChart(s []dayBar) string {
 	w := weeks(s)
@@ -75,10 +78,10 @@ func laneBChart(s []dayBar) string {
 // weeklyBottom 은 재진입의 주봉 바닥 확인임: 최근 2주 주봉 저가가 그 앞 4주 최저가 이상.
 func weeklyBottom(s []dayBar) bool {
 	w := weeks(s)
-	if len(w) < 6 {
+	if len(w) < laneBReentryBottomWeeks {
 		return false
 	}
-	prior := w[len(w)-6]
+	prior := w[len(w)-laneBReentryBottomWeeks]
 	low := prior.low
 	for _, p := range w[len(w)-5 : len(w)-2] {
 		if p.low.Cmp(low) < 0 {

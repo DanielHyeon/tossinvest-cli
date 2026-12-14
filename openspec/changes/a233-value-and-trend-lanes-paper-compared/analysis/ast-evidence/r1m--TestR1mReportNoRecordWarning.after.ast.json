@@ -1,0 +1,204 @@
+{
+  "file": "tools/a233-lane-paper-compare/r1m_report_warn_test.go",
+  "source_sha256": "cad06290963b3d0f8fa77c765bc42ad070beec6ff5ed8d292a7ec66d6cb5235d",
+  "package": "main",
+  "function": "TestR1mReportNoRecordWarning",
+  "signature": "TestR1mReportNoRecordWarning(params=1, results=0)",
+  "start": {
+    "line": 17,
+    "column": 1
+  },
+  "end": {
+    "line": 36,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 30,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 33,
+        "column": 2
+      }
+    }
+  ],
+  "returns": null,
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 18,
+        "column": 10
+      },
+      "text": "t.TempDir"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 20,
+        "column": 2
+      },
+      "text": "writeSynth"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 21,
+        "column": 2
+      },
+      "text": "writeSynth"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 21,
+        "column": 54
+      },
+      "text": "l1rStage"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 21,
+        "column": 105
+      },
+      "text": "l1Sig"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 22,
+        "column": 2
+      },
+      "text": "writeSynth"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 23,
+        "column": 2
+      },
+      "text": "writeSynth"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 23,
+        "column": 54
+      },
+      "text": "l1rStage"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 23,
+        "column": 101
+      },
+      "text": "l1rRec"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 24,
+        "column": 21
+      },
+      "text": "l1Sig"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 25,
+        "column": 9
+      },
+      "text": "l1ReportSection"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 26,
+        "column": 2
+      },
+      "text": "w3cbWant"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 30,
+        "column": 10
+      },
+      "text": "strings.Count"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 31,
+        "column": 3
+      },
+      "text": "t.Errorf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 33,
+        "column": 5
+      },
+      "text": "strings.Contains"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 33,
+        "column": 46
+      },
+      "text": "strings.Contains"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 34,
+        "column": 3
+      },
+      "text": "t.Errorf"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 18,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 19,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 25,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 30,
+        "column": 5
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

@@ -1,0 +1,369 @@
+{
+  "file": "tools/a233-lane-paper-compare/lanea.go",
+  "source_sha256": "72b94a08cc7db9df912640a7b7fdcf92bd2cea6b9973be3ff89b686da0211709",
+  "package": "main",
+  "function": "laneAItem7",
+  "signature": "laneAItem7(params=1, results=4)",
+  "start": {
+    "line": 66,
+    "column": 1
+  },
+  "end": {
+    "line": 99,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 68,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "range",
+      "at": {
+        "line": 72,
+        "column": 2
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "if",
+      "at": {
+        "line": 73,
+        "column": 3
+      }
+    },
+    {
+      "id": "B4",
+      "kind": "if",
+      "at": {
+        "line": 78,
+        "column": 2
+      }
+    },
+    {
+      "id": "B5",
+      "kind": "if",
+      "at": {
+        "line": 82,
+        "column": 2
+      }
+    },
+    {
+      "id": "B6",
+      "kind": "switch",
+      "at": {
+        "line": 92,
+        "column": 2
+      }
+    },
+    {
+      "id": "B7",
+      "kind": "case",
+      "at": {
+        "line": 93,
+        "column": 2
+      }
+    },
+    {
+      "id": "B8",
+      "kind": "case",
+      "at": {
+        "line": 95,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 69,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 74,
+        "column": 4
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 79,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 83,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 94,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 96,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 98,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 67,
+        "column": 13
+      },
+      "text": "high52"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 73,
+        "column": 19
+      },
+      "text": "maClose"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 77,
+        "column": 13
+      },
+      "text": "meanOf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 77,
+        "column": 20
+      },
+      "text": "periodCloses"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 77,
+        "column": 33
+      },
+      "text": "weeks"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 81,
+        "column": 13
+      },
+      "text": "meanOf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 81,
+        "column": 20
+      },
+      "text": "periodCloses"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 81,
+        "column": 33
+      },
+      "text": "months"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 85,
+        "column": 12
+      },
+      "text": "len"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 86,
+        "column": 12
+      },
+      "text": "weeks"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 86,
+        "column": 22
+      },
+      "text": "months"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 87,
+        "column": 11
+      },
+      "text": "last.close.Cmp"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 88,
+        "column": 3
+      },
+      "text": "w.close.Cmp"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 88,
+        "column": 5
+      },
+      "text": "len"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 89,
+        "column": 3
+      },
+      "text": "mth.close.Cmp"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 89,
+        "column": 7
+      },
+      "text": "len"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 90,
+        "column": 3
+      },
+      "text": "last.close.Cmp"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 90,
+        "column": 18
+      },
+      "text": "mul"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 91,
+        "column": 12
+      },
+      "text": "ma.Cmp"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 91,
+        "column": 69
+      },
+      "text": "ma.Cmp"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 91,
+        "column": 127
+      },
+      "text": "ma.Cmp"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": "=",
+      "at": {
+        "line": 67,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 71,
+        "column": 2
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 73,
+        "column": 6
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 77,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 81,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 85,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 86,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 87,
+        "column": 2
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 91,
+        "column": 2
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

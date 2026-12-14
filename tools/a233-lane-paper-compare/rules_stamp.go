@@ -14,6 +14,8 @@ import (
 // 판을 안 올린 기록이 옛 판 이름을 달고 나가는 것을 막음(D10 111 (ㄱ)). rules/ 파일은 읽지 않음 — 정본은 여전히 코드이고,
 // 표류 시험(TestRulesFileMatchesCode)이 「파일 바이트 = 이 바이트」 를 지키므로 사람이 sha256sum 으로 기록과 파일을 맞대 볼 수 있음.
 // 한계: 거울에 없는 값 · 로직 변경은 이 값에 안 잡힘(analysis/measurements/r1-unmirrored-numbers.txt).
+// 판은 inputs.json 의 rules 칸에만 있고 accounts.json 의 inputs_sha256 은 그 칸을 뺀 입력 바이트만 덮음(state.go stageInputsHash, D10 118 A) —
+// 판만 다르고 입력이 같으면 accounts.json 이 같고, 판 도장만 고친 inputs.json 은 verify 를 통과함(판 모양은 checkRulesStamp 가 봄).
 
 // RulesStamp 는 inputs.json 의 규칙 판 기록임(없으면 옛 기록 — omitempty 로 그 바이트는 이 필드가 없던 때와 같음).
 type RulesStamp struct {

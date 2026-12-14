@@ -1,0 +1,60 @@
+# a233 R1m Branch Test Map — 식 안 숫자를 이름으로 뽑기(①) · 입력 해시가 판을 안 덮게(①′) · 거울(②) · 리포트 경고(③) [D10 116 · 117 · 118]
+# 분기 목록은 같은 폴더 r1m--<함수>.before/after.ast.json(logic-map — ./tools/logic-map 을 메모리 상한 6G 안에서 빌드한 것)에서 옮김 — 분기를 손으로 읽어 근거로 쓰지 않음.
+# before = 로트 시작 커밋 47153095b 워킹트리(편집 전에 만듦), after = 각 커밋 직전 작업 트리.
+# tools/a233-lane-paper-compare 는 change base 에 없는 새 도구 디렉터리라 gate ⑤ 대상은 아님(R1 · L1r 처분과 같음) — 번들은 증거로 만듦.
+# CodeGraph: not-applicable — 이 워크트리에 .codegraph/ 색인 없음 · codegraph init 은 브리프 금지. 호출 자리는 rg 와 AST calls 로 셈.
+# 「변이」 는 analysis/mutation/r1m-mutations.txt 의 번호(잡은 시험 이름은 그 파일 전문).
+
+## ① 추출 — before → after(분기 종류 · 순서 · 반환 수 같음, 바뀐 것은 식 안 숫자 → 같은 값 선언 이름뿐)
+# before sha256(앞 16자): lanea.go 742bcbc121bb2cb3 · laneb.go 1952cd05c8252447 · valuation.go 14c786522301b48b · assemble_laneb.go 8a0cd9e88580024d ·
+#   report.go edf76869e6e9e0a2 · edgar.go db4315ae09df7dad · account_day.go 474a2a25583ddc33
+# after  sha256(앞 16자): lanea.go 72b94a08cc7db9df · laneb.go 65fab30b9d1a414a · valuation.go 20ead214486a06fd · assemble_laneb.go c4c41ef82bb372a1 ·
+#   report.go 583d78148194e28e · edgar.go b5c37d430b2d2596 · account_day.go de6cb57bd7365bc3
+- laneAItem7(lanea.go): 분기 8 → 8 · 반환 7 → 7 · calls 21 → 21(이름 같음). 행 18 — 일 이평 넷 · 20주 · 10개월. 잡는 시험: TestR1mItem7DayWindows · TestR1mItem7WeekMonthWindows(⓪) | Q18a~f
+- Account.laneASignals(lanea.go): 분기 23 → 23 · 반환 2 → 2 · calls 48 → 48. 행 19 목표 뒤 이탈 · 행 20 역배열 2 · 3차. TestR1mTargetBreakMA20 · TestR1mInverseTrancheWindows(⓪) | Q19 · Q20a · Q20b
+- weeklyBottom(laneb.go): 분기 5 → 5 · 반환 3 → 3 · calls 8 → 8. 행 26 — 6(두 자리)만 뽑음, 5 · 2 는 칸 나눔이라 뽑지 않음(r1m-key-map.txt). TestR1mWeeklyBottomSixWeeks(⓪) | Q26
+- ValFairValue(valuation.go): 분기 4 → 4 · 반환 2 → 2 · calls 19 → 18(big.NewRat(10, 1) → recordValuationQuickEPSMult 패키지 var). 행 28. TestValFairValueGoldenAndFloor(기존) | Q28
+- laneBJudge(assemble_laneb.go): 분기 24 → 24 · 반환 3 → 3 · calls 34 → 33(ratio("0.000001") → laneBUpsideFloorUnit 패키지 var · FloatString(6) → laneBUpsideFloorDigits). 행 36. TestAssembleLaneBKR(기존) | Q36a · Q36b
+- reporter.head(report.go): 분기 46 → 46 · 반환 22 → 22 · calls 113 → 113(10*n > 3*obs → reportNeutralWarnOverDen*n > reportNeutralWarnOverNum*obs — 곱 순서 · 비교 그대로). 행 40. TestReportBelow20Above200Boundary(기존) | Q40a · Q40b
+- reporter.laneATakeProfit(report.go): 분기 21 → 21 · 반환 2 → 2 · calls 27 → 26(ratio("0.6") → reportTargetDeepHigh52Ratio 패키지 var). 행 42. TestR1mTakeProfitDeepHigh52(⓪) | Q42
+- edgarDPS(edgar.go): 분기 7 → 7 · 반환 8 → 8 · calls 14 → 14(a.fy-3 → a.fy-dividendUSNoDividendFiscalYears). 행 41. TestEdgarDPSThreeYearRule(기존) | Q41
+- Account.entryWithGap(account_day.go): 분기 11 → 11 · 반환 7 → 7 · calls 13 → 12(half := ratio("0.5") → half := laneAEntryGapHalveFactor 패키지 var — mul 이 새 값을 만들어 공유 값을 바꾸지 않음). 행 45. TestEntryGapRules(기존) | Q45
+# 빠진 calls(ratio · big.NewRat 넷)는 평가 자리가 호출마다 → 패키지 초기화 한 번으로 옮겨진 것(브리프 「ratio("…") → 패키지 var — R1 valuation.go 처럼」). 판정 식의 평가 수 · 순서는 같음.
+# 공유 *big.Rat 를 바꾸는 호출이 없음: mul · quo · floorTo 는 new(big.Rat) 에 결과를 씀(rules.go:191 · 194, account.go:536), Mul 은 받는 쪽(v)만 바꿈(valuation.go).
+
+## ①′ 입력 해시가 판을 안 덮게(D10 118 A) — computeStage(기존 함수 본문 변경) · stageInputsHash(새 함수)
+# before sha256(앞 16자): state.go 2bb4baba98a58e01(① 커밋 ac022224a) · after: state.go 6f79de3f26b0fdd8
+- computeStage(state.go): 분기 8 → 9 · 반환 6 → 7. difflib 정렬: before B1~B6 = after B1~B6(종류 · 순서 같음, 줄 +3 — import 한 줄 · 함수 위치),
+  **새 B7@336 if err != nil(stageInputsHash 오류 — 반환 337 추가)**, before B7@334 · B8@337 = after B8@340 · B9@343(signals · accounts 인코딩 오류).
+  sha256.Sum256(inRaw) 호출 한 곳 → stageInputsHash(inRaw, in, m, day, stage). 다른 분기 · 순서 · 인코딩 그대로.
+  B7 참: TestR1mInputsHashStampShapeRefused(다섯 모양) | H3 · H4
+  B7 거짓: 단계를 쓰는 시험 전부(computeStage — Run · Verify · writeComputed), TestR1mInputsHashIgnoresStamp · OldRecordUnchanged | H1 · H2 · H5 · H6
+- stageInputsHash(state.go, 새 함수): 분기 4 · 반환 5.
+  B1@355 if in.Rules == nil 참(판 없는 옛 기록 — 받은 바이트 그대로): TestR1mInputsHashOldRecordUnchanged(sha256sum 글자 둘 — 그대로 · 공백 하나) | H2
+  B1 거짓(판 있음): TestR1mInputsHashIgnoresStamp · TestR1mVerifyPassesStampOnlyEdit · TestRulesStamp*(stampChain) | H1 · H5 · H6
+  B2@359 if err != nil(json.Marshal(RulesStamp) 실패): 도달 불가 — 문자열 필드 둘뿐인 구조체라 Marshal 이 실패하지 않음. 시험 없음(not-applicable).
+  B3@364 if !bytes.HasSuffix(inRaw, tail) 참: ShapeRefused 의 first member · space after colon · space before brace · no newline | H3
+  B3 거짓: run shape · IgnoresStamp | —
+  B4@372 if err != nil || again.Rules != nil 참: ShapeRefused 의 twice | H4
+  B4 거짓: run shape · IgnoresStamp | —
+
+## ② 거울 · 판(D10 116 · 117 · 118 B) — rulesTree(기존 함수 본문 변경) · rulesDebtCap(새) · 시험 TestRulesDumpHasNoRuleLiterals · TestRulesSplitKeysShareOneConstant(기존 본문 변경) · rulesKeyLits · TestRulesKeyLitsOnlyKeyPosition · TestRulesDebtCapSectionsMatchFilter(새)
+# before: rules_dump.go 5f8d0ba29ae9cc56 · rules_dump_test.go 3dbfe37c7e2f…(① · ①′ 가 안 건드림 — 시작 커밋과 같음) / after: rules_dump.go 24664be79974d700 · rules_dump_test.go 28405e43678aaab5
+- rulesTree(rules_dump.go): 분기 0 → 0 · 반환 2 → 3(새 클로저 perMarket 의 return 하나). 리터럴 원소만 늘어남(쪼갬 · price · laneA.logic_stop · 이름표 다섯).
+  분기 없음 — 잎마다 값 · 참조는 TestRulesFileMatchesCode(바이트) · TestR1PinMirrorKeysReadNamedDeclarations(잎 ↔ 선언 이름) · TestRulesFileKeysMatch1209(키 집합) | R1 · R3 · R5 · R6 · R7
+- rulesDebtCap(새): 분기 3 · 반환 2. B1@439 range · B2@440 if s.section != section(continue) · B3@443 if s.cap == nil 참(K → 「상한 없음」 글자) / 거짓(C · F → 수)
+  — 셋 다 거울 생성(TestRulesFileMatchesCode — 파일 값 C 1 · F 6 · K 글자). 표에 없는 대분류 panic: 도달 불가(키 셋이 표와 같음 — TestRulesDebtCapSectionsMatchFilter).
+- TestRulesDumpHasNoRuleLiterals: 분기 30 → 34. difflib 정렬 — 새 B18@311 case keyLits[x](키 자리 예외) · B19@313 case rulesMidFormula 글자(식 예외) ·
+  B24@323 if x.Name == "rulesMidFormula"(참조 셈) · B34@352 if mid != 1 || midRefs != 1. 나머지 순서 · 종류 같음.
+  B18 참: rules_dump.go 의 키 리터럴(ma60_days 등) | R10(끄면 실패) · B19 참: rulesMidFormula 한 곳 | R9(글자를 바꾸면 실패) · B34 참: 없음(정상 GREEN) | R9
+- TestRulesSplitKeysShareOneConstant: 분기 4 → 5. 쌍 하나(laneB.averaging.qty_min ↔ rule.account.qty_unit.KR — 표 원소라 분기 아님) · 새 B5@609 if laneBReady.Cmp(valUpsideReady) != 0.
+- rulesKeyLits(새, 시험 도우미): 분기 8 · 반환 3 — TestRulesKeyLitsOnlyKeyPosition(지어낸 소스: rulesObj 원소 · 중첩 · rulesKV · []rulesKV · 세 칸 원소) | R8
+- TestRulesDebtCapSectionsMatchFilter(새): 거울 debt_ratio_cap 키 순서 = finKSICSections 순서.
+
+## ③ 「기록 없음」 경고 한 줄(D10 117) — reporter.laneALogicSection(기존 함수 본문 변경) · 시험 TestL1rReportSplitAndStreak · TestL1rLongestNotFirst(기대 글만 한 줄씩) · TestR1mReportNoRecordWarning(새)
+# before: report_l1.go 3f6ce942d2c7f555(시작 커밋과 같음 — ⓪~② 가 안 건드림) · l1r_report_test.go f9e79073e2634d1b / after: report_l1.go 17215b94cf54d7c4 · l1r_report_test.go 056977a29edb8e72
+- reporter.laneALogicSection: 분기 25 → 25 · 반환 0 → 0 · 호출 31 → 32(Fprintf 하나). B24@108 if ga.norec > 0 안에 Fprintf 한 줄만 더함 — 분기 · 순서 그대로.
+  B24 참(기록 없음 ≠ 0 → 「기록 없음」 줄 + 바로 아래 경고 줄): TestR1mReportNoRecordWarning(KR) · TestL1rReportSplitAndStreak · TestL1rLongestNotFirst | W2 · W3 · W4
+  B24 거짓(0 → 두 줄 다 없음, 지금과 바이트 동일): TestR1mReportNoRecordWarning(US) · TestL1rSplitOnlyOneSide · 골든 둘 | W1 · W3
+- TestL1rReportSplitAndStreak · TestL1rLongestNotFirst: 분기 4 · 1 그대로 — 기대 글자열에 경고 줄 하나씩(표는 보고에).
+- TestR1mReportNoRecordWarning(새): 분기 2(경고 줄 수 ≠ 1 · US 줄 있음).

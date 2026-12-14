@@ -637,13 +637,15 @@ var (
 	indexGapBlockAt = ratio("-0.04") // 지수 시가 대비 등락이 이 값 이하면 매수 없음(gap_index_down_4pct)
 	indexGapHalveAt = ratio("-0.03") // 지수 등락이 이 값 이하면 예산 절반
 	stockGapHalveAt = ratio("-0.02") // 종목 시가 대비 진입가 등락이 이 값 이하면 예산 절반(두 절반이 겹치면 1/4)
+	// laneAEntryGapHalveFactor 는 갭 「절반」 조건 하나가 예산에 곱하는 배율임(둘이 겹치면 두 번 곱해 1/4 — 사람 표 행 45, R1m 이 식 안 숫자를 이름으로 뽑음).
+	laneAEntryGapHalveFactor = ratio("0.5")
 )
 
 // entryWithGap 은 레인 A 진입가와 갭 조건(지수 -3% 절반·-4% 매수 없음, 종목 -2% 절반)을 적용한 예산 배율임.
 // 갭을 판정할 수 없으면 조건을 적용하지 않고 「판정 불가 — 갭 조건 미적용」을 기록함. 두 절반 조건은 각각 적용(겹치면 1/4).
 func (a *Account) entryWithGap(m Market, symbol string, fills Fills, idx GapResult, log *DayLog) (Outcome, *big.Rat, error) {
 	factor := ratio("1")
-	half := ratio("0.5")
+	half := laneAEntryGapHalveFactor
 	if idx.Status == StatusOK {
 		chg, err := gapChange(idx.Open, idx.Current)
 		if err != nil {

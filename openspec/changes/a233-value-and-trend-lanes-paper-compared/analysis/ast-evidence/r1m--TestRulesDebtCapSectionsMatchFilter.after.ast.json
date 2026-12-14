@@ -1,0 +1,141 @@
+{
+  "file": "tools/a233-lane-paper-compare/rules_dump_test.go",
+  "source_sha256": "28405e43678aaab52d1401a8ca359f27fd85df2abc1a2ba0706068ca7e96505a",
+  "package": "main",
+  "function": "TestRulesDebtCapSectionsMatchFilter",
+  "signature": "TestRulesDebtCapSectionsMatchFilter(params=1, results=0)",
+  "start": {
+    "line": 889,
+    "column": 1
+  },
+  "end": {
+    "line": 911,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 897,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 901,
+        "column": 2
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "range",
+      "at": {
+        "line": 905,
+        "column": 2
+      }
+    },
+    {
+      "id": "B4",
+      "kind": "if",
+      "at": {
+        "line": 908,
+        "column": 2
+      }
+    }
+  ],
+  "returns": null,
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 897,
+        "column": 12
+      },
+      "text": "json.Unmarshal"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 897,
+        "column": 27
+      },
+      "text": "readRulesFile"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 898,
+        "column": 3
+      },
+      "text": "t.Fatal"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 900,
+        "column": 14
+      },
+      "text": "rulesOrderedLeaves"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 902,
+        "column": 3
+      },
+      "text": "t.Fatal"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 906,
+        "column": 10
+      },
+      "text": "append"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 908,
+        "column": 6
+      },
+      "text": "slices.Equal"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 909,
+        "column": 3
+      },
+      "text": "t.Errorf"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 897,
+        "column": 5
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 900,
+        "column": 2
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 906,
+        "column": 3
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

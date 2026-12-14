@@ -193,9 +193,68 @@ var rulesDumpImports = []string{"bytes", "encoding/json", "fmt", "math/big", "re
 // 이것을 지우고도 숫자가 남으면 손으로 적은 규칙 숫자임(예: 「ATR14」 의 14 는 atrWindow 에서 조립해야 함).
 var rulesDigitAllowed = regexp.MustCompile(`D10 \d+|design D\d+|v4 |a233|\d{4}-\d{2}-\d{2}|12-09|15:04|1/%d|[A-Za-z_]*(?:above200|below200|above20|ma20|ma60|hi52)[A-Za-z_]*|내림이 0`)
 
+// rulesMidPhrase 는 글자 속 숫자 가드의 식 글자 예외 하나임(사람 D10 118 B 「중간값 = (a + b) / 2 처럼 식을 글자로」 — ÷ 2 는 산술 항등).
+// 예외는 rulesMidFormula 선언의 이 글자 그대로 한 곳뿐(넓은 정규식으로 풀지 않음 — rulesUnity 선례).
+const rulesMidPhrase = "중간값 = (최고 + 최저) / 2"
+
+// rulesKeyLits 는 덤프 소스의 「키 자리」 글자 리터럴임 — rulesObj{…} 의 원소(타입 생략 2칸 합성 리터럴)와 rulesKV{…} 의 첫 칸.
+// 키 이름 속 숫자(ma60_days)는 이름이지 값이 아니라 글자 속 숫자 가드에서 이 자리만 구조적으로 뺌(R1m · D10 117 — 글자 목록으로 풀지 않음).
+// 둘째 칸(값 자리)은 넣지 않음 — 값 자리는 지금대로 숫자 0.
+func rulesKeyLits(n ast.Node) map[*ast.BasicLit]bool {
+	keys := map[*ast.BasicLit]bool{}
+	first := func(c *ast.CompositeLit) {
+		if len(c.Elts) == 2 {
+			if b, ok := c.Elts[0].(*ast.BasicLit); ok && b.Kind == token.STRING {
+				keys[b] = true
+			}
+		}
+	}
+	ast.Inspect(n, func(n ast.Node) bool {
+		c, ok := n.(*ast.CompositeLit)
+		if !ok {
+			return true
+		}
+		switch id, _ := c.Type.(*ast.Ident); {
+		case id != nil && id.Name == "rulesKV":
+			first(c)
+		case id != nil && id.Name == "rulesObj":
+			for _, e := range c.Elts {
+				if kv, ok := e.(*ast.CompositeLit); ok && kv.Type == nil {
+					first(kv)
+				}
+			}
+		}
+		return true
+	})
+	return keys
+}
+
+// TestRulesKeyLitsOnlyKeyPosition 은 키 자리 예외가 값 자리로 번지지 않음을 지어낸 소스로 고정함 — 값 자리 글자(숫자 든 것)가 예외에 들면 실패.
+func TestRulesKeyLitsOnlyKeyPosition(t *testing.T) {
+	src := `package p
+var a = rulesObj{{"ma60_days", "60일"}, {"outer", rulesObj{{"k1", "v2"}}}, {"k3", []string{"v4"}}}
+var b = rulesKV{"k5", "v6"}
+var c = []rulesKV{{"v7", "v8"}}
+var d = rulesObj{{"x", "y", "z"}}
+`
+	f, err := parser.ParseFile(token.NewFileSet(), "p.go", src, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got []string
+	for b := range rulesKeyLits(f) {
+		got = append(got, b.Value)
+	}
+	sort.Strings(got)
+	// []rulesKV{{…}} 의 원소 · 세 칸 원소는 키 자리가 아님(rulesObj 원소 · rulesKV 리터럴의 2칸 첫 칸만).
+	if want := []string{`"k1"`, `"k3"`, `"k5"`, `"ma60_days"`, `"outer"`}; !slices.Equal(got, want) {
+		t.Errorf("키 자리 리터럴 %q, want %q", got, want)
+	}
+}
+
 // TestRulesDumpHasNoRuleLiterals 는 덤프 소스에 손으로 적은 규칙 숫자가 없음을 AST 로 고정함(사람 원문 「손으로 적은 숫자 0개」):
 // 수 리터럴(INT · FLOAT · IMAG · CHAR) 0 — 예외는 단위원 rulesUnity 의 1 하나(그 이름의 참조도 하나), 「글자 → 수」 함수 호출 0,
-// 글자 리터럴 속 숫자 0(rulesDigitAllowed 를 지운 뒤), json.Number 에 리터럴 0. 예외 자리는 rulesDiffs 의 row 호출 첫째(번호) ·
+// 글자 리터럴 속 숫자 0(rulesDigitAllowed 를 지운 뒤 — 키 자리(rulesKeyLits)와 식 글자 rulesMidFormula 의 rulesMidPhrase 한 곳은 뺌), json.Number 에 리터럴 0. 예외 자리는 rulesDiffs 의 row 호출 첫째(번호) ·
 // 셋째(12-09 값 — 사람 허용 손 기록) 인자뿐이고, 넷째(지금)는 now 의 필드여야 함(손 값을 「지금」 에 못 적게).
 func TestRulesDumpHasNoRuleLiterals(t *testing.T) {
 	fset := token.NewFileSet()
@@ -234,7 +293,8 @@ func TestRulesDumpHasNoRuleLiterals(t *testing.T) {
 	inExempt := func(p token.Pos) bool {
 		return slices.ContainsFunc(exempt, func(s span) bool { return s.from <= p && p < s.to })
 	}
-	unity, unityRefs := 0, 0
+	keyLits := rulesKeyLits(f)
+	unity, unityRefs, mid, midRefs := 0, 0, 0, 0
 	for _, d := range f.Decls {
 		spec := ""
 		if gd, ok := d.(*ast.GenDecl); ok && len(gd.Specs) == 1 {
@@ -247,6 +307,9 @@ func TestRulesDumpHasNoRuleLiterals(t *testing.T) {
 			case *ast.BasicLit:
 				switch {
 				case inExempt(x.Pos()):
+				case keyLits[x]:
+				case x.Kind == token.STRING && spec == "rulesMidFormula" && x.Value == strconv.Quote(rulesMidPhrase):
+					mid++
 				case x.Kind == token.STRING:
 					if s, _ := strconv.Unquote(x.Value); strings.ContainsAny(rulesDigitAllowed.ReplaceAllString(s, ""), "0123456789") {
 						t.Errorf("%s: 글자 리터럴 %s 에 숫자 — 규칙 숫자는 기존 선언에서 조립함", fset.Position(x.Pos()), x.Value)
@@ -259,6 +322,9 @@ func TestRulesDumpHasNoRuleLiterals(t *testing.T) {
 			case *ast.Ident:
 				if x.Name == "rulesUnity" && spec != "rulesUnity" {
 					unityRefs++
+				}
+				if x.Name == "rulesMidFormula" && spec != "rulesMidFormula" {
+					midRefs++
 				}
 			case *ast.CallExpr:
 				name := ""
@@ -282,6 +348,9 @@ func TestRulesDumpHasNoRuleLiterals(t *testing.T) {
 	}
 	if unity != 1 || unityRefs != 1 {
 		t.Errorf("단위원 rulesUnity: 리터럴 1 이 %d 번 · 참조 %d 번 — 예외는 정확히 하나씩(1 − legDiscount 한 곳)", unity, unityRefs)
+	}
+	if mid != 1 || midRefs != 1 {
+		t.Errorf("식 글자 rulesMidFormula: 예외 글자 %d 번 · 참조 %d 번 — 예외는 정확히 하나씩(rule.laneB.chart.above_mid 한 곳)", mid, midRefs)
 	}
 }
 
@@ -309,19 +378,51 @@ var rules1209Leaves = []string{
 	"logicStopAuto.rules.cb_issue.ratio_min", "logicStopAuto.not_automated.실적 추정 하향",
 }
 
-// rules1209Omitted 는 12-09 경로 가운데 거울에서 의도해 뺀 것과 그 사유임 — Go 에 그 규칙이 없음.
+// rules1209Omitted 는 12-09 경로 가운데 거울에서 의도해 뺀 것과 그 사유임 — Go 에 그 규칙이 없음(넷), 또는 R1m 에서 쪼개거나 옮김(셋).
 var rules1209Omitted = map[string]string{
+	"atr.reference_price":                    "R1m 에서 둘로 쪼갬 → atr.tr_previous_close(previous_close) · atr.price_anchor(signal_close) — 한 키에 두 기준이 섞여 있었음(D10 116 「일곱 키」)",
+	"atr.rounding.KRW":                       "R1m 에서 최상위 price.rounding.KRW 로 옮김 — atr. 아래면 ATR 을 반올림하는 것으로 읽힘(D10 116), 값은 같은 priceUnit",
+	"atr.rounding.USD":                       "R1m 에서 최상위 price.rounding.USD 로 옮김(D10 116), 값은 같은 priceUnit",
 	"logicStopAuto.rules.designation.label":  "관리종목 · 상장폐지는 Go 에 없음(D10 82 「넣지 않음」 — logicstop.go 머리 주석)",
 	"logicStopAuto.rules.designation.values": "관리종목 · 상장폐지는 Go 에 없음(D10 82)",
 	"logicStopAuto.rules.embezzlement.label": "횡령 · 배임은 Go 에 없음(D10 82)",
 	"logicStopAuto.rules.restatement.label":  "재무제표 재작성은 Go 에 없음(D10 82)",
 }
 
-// rulesNewLeaves 는 12-09 에 없는 이름으로 더한 잎 전부임 — 머리 넷(사람 지정) + 아홉 곳을 사실대로 적는 데 필요한 것(D10 110).
+// rulesNewLeaves 는 12-09 에 없는 이름으로 더한 잎 전부임 — 머리 넷(사람 지정) + 아홉 곳을 사실대로 적는 데 필요한 것(D10 110)
+// + R1m 의 쪼갬 · 옮김 · 레인 A 논리 손절 · 45행(D10 116 · 117).
 var rulesNewLeaves = []string{
 	"판", "상태", "근거", rulesDiffHead,
 	"regime.국면이름.aggressive", "regime.국면이름.defensive", "regime.us_laneA_below200_cap", "regime.cap_excess_alert",
 	"laneA.entry.entry_time_local.KR", "laneA.entry.entry_time_local.US", "priority_rule",
+	// R1m(D10 116 · 117): 쪼갠 둘 · 옮긴 price · 레인 A 논리 손절(L1).
+	"atr.tr_previous_close", "atr.price_anchor", "price.rounding.KRW", "price.rounding.USD", "laneA.logic_stop.targets", "laneA.logic_stop.inputs.KR",
+	"laneA.logic_stop.inputs.US", "laneA.logic_stop.reasons.KR", "laneA.logic_stop.reasons.US", "laneA.logic_stop.not_judged.US",
+	"laneA.logic_stop.on_reason", "laneA.logic_stop.unjudgeable", "laneA.logic_stop.on_unjudgeable", "laneA.logic_stop.unjudgeable_flag",
+	"laneA.logic_stop.record", "laneA.logic_stop.stage_flag", "laneA.logic_stop.reentry_wait",
+	// R1m: 「파일에 없던 숫자」 45행 — 이름표 다섯(rule · report · seed · format · record, 사람 표 D10 116 ③). 키 ↔ 선언은 analysis/measurements/r1m-key-map.txt.
+	"rule.account.cash_min", "rule.account.new_buys_per_day", "rule.account.qty_unit.KR", "rule.account.qty_unit.US", "rule.account.reduce_qty_unit.KR",
+	"rule.account.reduce_qty_unit.US", "rule.account.reduce_order", "rule.regime.ma20_days", "rule.regime.ma200_days", "rule.regime.stale_trading_days",
+	"rule.laneA.pass_score", "rule.laneA.full_score", "rule.laneA.chase_band", "rule.laneA.prior_high_bars", "rule.laneA.near_high_band",
+	"rule.laneA.week52_bars", "rule.laneA.avg_volume_bars", "rule.laneA.first_tranche.one_third", "rule.laneA.first_tranche.two_thirds",
+	"rule.laneA.reentry_wait_trading_days", "rule.laneA.item7.ma5_days", "rule.laneA.item7.ma20_days", "rule.laneA.item7.ma60_days",
+	"rule.laneA.item7.ma120_days", "rule.laneA.item7.ma20_weeks", "rule.laneA.item7.ma10_months", "rule.laneA.target_break.ma20_days",
+	"rule.laneA.target_break.action", "rule.laneA.inverse.tranche2_ma_days", "rule.laneA.inverse.tranche3_ma_days", "rule.laneA.entry_gap.halve_factor",
+	"rule.laneB.ready_upside_min", "rule.laneB.leg_budget", "rule.laneB.leg_cap", "rule.laneB.averaging_price.normal",
+	"rule.laneB.averaging_price.defense", "rule.laneB.chart.range_ratio_low", "rule.laneB.chart.range_ratio_high", "rule.laneB.chart.min_weeks",
+	"rule.laneB.chart.max_weeks", "rule.laneB.chart.sideways_weeks", "rule.laneB.chart.sideways_max", "rule.laneB.chart.above_mid",
+	"rule.laneB.reentry.calendar_days", "rule.laneB.reentry.bottom_weeks", "rule.laneB.regime_worsened", "rule.laneB.upside_floor.unit",
+	"rule.laneB.upside_floor.digits", "rule.logic_stop.unjudged_streak_min", "rule.finfilter.roe_min", "rule.finfilter.quick_min",
+	"rule.finfilter.peer_min", "rule.finfilter.cb_window_years", "rule.finfilter.debt_ratio_cap.C", "rule.finfilter.debt_ratio_cap.F",
+	"rule.finfilter.debt_ratio_cap.K", "rule.score.opm_high", "rule.score.roe_high", "rule.score.profit_low", "rule.score.debt_high",
+	"rule.score.debt_low", "rule.score.yield_high", "rule.earnings.window_trading_days", "rule.form4.window_days", "rule.form4.cluster_min",
+	"rule.universe.top.KR", "rule.universe.top.US", "rule.minute.gap_proxy_max_offset_min", "rule.session.auction_label_min.KR", "rule.judge.weeks",
+	"rule.judge.min_closes", "rule.dividend.us_no_dividend_fiscal_years", "rule.audit.negation_window_runes", "rule.audit.clean_term_window_runes",
+	"report.prelim_weeks", "report.neutral_warn.over_num", "report.neutral_warn.over_den", "report.neutral_warn.rule",
+	"report.target_deep.high52_ratio",
+	"seed.cash.KR", "seed.cash.US",
+	"format.money_unit.KR", "format.money_unit.US",
+	"record.valuation_quick.eps_mult", "record.valuation_quick.formula",
 }
 
 // rulesDiffHead 는 머리 「12-09 사본과 다른 곳」 임 — 결정의 기록이라 키 비교에서는 통째로 잎 하나로 봄.
@@ -402,7 +503,7 @@ func rulesOrderedLeaves(b []byte) ([]string, error) {
 }
 
 // TestRulesFileKeysMatch1209 는 키 이름이 12-09 사본과 같음을 고정함(사람 원문 「키 이름은 12-09 사본의 이름을 그대로 … 새 키가 필요하면 12-09 사본에
-// 없는 이름만」): 12-09 경로 전부가 있고(뺀 넷은 없고) · 그 밖의 경로는 새 키 표와 정확히 같고 · 12-09 경로의 순서가 사본 순서이고 · 머리 다섯이 맨 앞.
+// 없는 이름만」): 12-09 경로 전부가 있고(뺀 일곱은 없고 — Go 에 없는 넷 · R1m 에서 쪼개거나 옮긴 셋) · 그 밖의 경로는 새 키 표와 정확히 같고 · 12-09 경로의 순서가 사본 순서이고 · 머리 다섯이 맨 앞.
 func TestRulesFileKeysMatch1209(t *testing.T) {
 	file := readRulesFile(t)
 	got, err := rulesOrderedLeaves(file)
@@ -492,6 +593,7 @@ func TestRulesSplitKeysShareOneConstant(t *testing.T) {
 		{"laneA.stop_atr_mult", "laneB.stop_atr_mult"},                     // stopATRMult
 		{"laneA.entry.volume_multiple_min", "laneA.ma60_exit_volume_mult"}, // volumeBreakout
 		{"laneA.max_position_pct", "laneB.averaging.position_cap_pct"},     // stockMax
+		{"laneB.averaging.qty_min", "rule.account.qty_unit.KR"},            // qtyUnit[MarketKR](R1m)
 	} {
 		a, okA := leaves[pair[0]]
 		b, okB := leaves[pair[1]]
@@ -502,6 +604,10 @@ func TestRulesSplitKeysShareOneConstant(t *testing.T) {
 	// 상승여력 매수 문턱은 판정(laneBBuy)과 기록(valUpsideBuy) 두 선언 — 이번 로트에서 합치지 않음(브리프), 같은 값만 고정.
 	if laneBBuy.Cmp(valUpsideBuy) != 0 {
 		t.Errorf("laneBBuy %s ≠ valUpsideBuy %s", laneBBuy.RatString(), valUpsideBuy.RatString())
+	}
+	// 「준비」 문턱도 판정(laneBReady — 거울 rule.laneB.ready_upside_min)과 기록(valUpsideReady) 두 선언 — 합치지 않음(R1m), 같은 값만 고정.
+	if laneBReady.Cmp(valUpsideReady) != 0 {
+		t.Errorf("laneBReady %s ≠ valUpsideReady %s", laneBReady.RatString(), valUpsideReady.RatString())
 	}
 }
 
@@ -775,5 +881,31 @@ func TestRulesDumpNamesReachCode(t *testing.T) {
 		if !checked[w] {
 			t.Errorf("%s 를 덤프 참조로 못 셈 — 시험이 눈멂", w)
 		}
+	}
+}
+
+// TestRulesDebtCapSectionsMatchFilter 는 거울 rule.finfilter.debt_ratio_cap 의 대분류 키(글자로 적음)가 필터의 표 finKSICSections 와
+// 같은 집합 · 같은 순서임을 고정함 — 표에 대분류가 늘거나 줄면 거울이 조용히 빠뜨리지 않게(rulesDebtCap 은 키 하나씩만 찾음).
+func TestRulesDebtCapSectionsMatchFilter(t *testing.T) {
+	var doc struct {
+		Rule struct {
+			Finfilter struct {
+				DebtRatioCap json.RawMessage `json:"debt_ratio_cap"`
+			} `json:"finfilter"`
+		} `json:"rule"`
+	}
+	if err := json.Unmarshal(readRulesFile(t), &doc); err != nil {
+		t.Fatal(err)
+	}
+	got, err := rulesOrderedLeaves(doc.Rule.Finfilter.DebtRatioCap)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var want []string
+	for _, s := range finKSICSections {
+		want = append(want, s.section)
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("거울 debt_ratio_cap 대분류 %q, want finKSICSections %q", got, want)
 	}
 }

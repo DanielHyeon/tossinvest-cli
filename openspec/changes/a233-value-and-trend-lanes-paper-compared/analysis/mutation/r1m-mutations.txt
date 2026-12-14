@@ -1,0 +1,175 @@
+# r1m-mutations — R1m 변이 원장(사람 결정 D10 117 조건 2 · 3, D10 118). 하네스 analysis/harness/r1m_mutation/mutate.py(메모리 상한 6G, 사본에서만 변이).
+# 표는 사람 표 45행 번호 순. 「⓪ 시험」 = R1m ⓪ 이 새로 넣은 r1m_pins_test.go 의 시험, 「기존」 = 시작 커밋 47153095b 에 이미 있던 시험.
+# 줄 원문은 하네스 출력 그대로(잘림 없음).
+#
+# ── pre ⓪ (뽑기 전 코드 — 시작 커밋 47153095b, 식 안 숫자를 한 칸 올림) ──
+# 1차 판(시험 넣기 전, 2026-12-14): CAUGHT 7 · SURVIVED 11 — 살아남은 것: P18a~f · P19 · P20a · P20b · P26 · P42(행 18 · 19 · 20 · 26 · 42).
+#   SOURCE sha256 beb5bd01a19764a1c2151f835875baa940175f9f96ed5d89937c6131318385a5
+#   CONTROL (무변이) SURVIVED []
+#   P18a SURVIVED | 행 18 항목 7 5일선 5 → 6 | lanea.go | 잡은 시험: -
+#   P18b SURVIVED | 행 18 항목 7 20일선 20 → 21 | lanea.go | 잡은 시험: -
+#   P18c SURVIVED | 행 18 항목 7 60일선 60 → 61 | lanea.go | 잡은 시험: -
+#   P18d SURVIVED | 행 18 항목 7 120일선 120 → 121 | lanea.go | 잡은 시험: -
+#   P18e SURVIVED | 행 18 항목 7 20주선 20 → 21 | lanea.go | 잡은 시험: -
+#   P18f SURVIVED | 행 18 항목 7 10개월선 10 → 11 | lanea.go | 잡은 시험: -
+#   P19 SURVIVED | 행 19 목표 뒤 이탈 20일선 20 → 21 | lanea.go | 잡은 시험: -
+#   P20a SURVIVED | 행 20 역배열 2차 20일선 20 → 21 | lanea.go | 잡은 시험: -
+#   P20b SURVIVED | 행 20 역배열 3차 60일선 60 → 61 | lanea.go | 잡은 시험: -
+#   P26 SURVIVED | 행 26 주봉 바닥 6주 → 7 | laneb.go | 잡은 시험: -
+#   P28 CAUGHT | 행 28 간이식 EPS 배수 10 → 11 | valuation.go | 잡은 시험: TestValFairValueGoldenAndFloor, TestValFairValueGoldenAndFloor/quick_golden, TestValTTMQuarterReversal
+#   P36a CAUGHT | 행 36 상승여력 내림 단위 0.000001 → 0.000002 | assemble_laneb.go | 잡은 시험: TestAssembleLaneBKR
+#   P36b CAUGHT | 행 36 상승여력 소수 자릿수 6 → 7 | assemble_laneb.go | 잡은 시험: TestAssembleLaneBKR
+#   P40a CAUGHT | 행 40 경고 분모 10 → 11 | report.go | 잡은 시험: TestReportBelow20Above200Boundary
+#   P40b CAUGHT | 행 40 경고 분자 3 → 4 | report.go | 잡은 시험: TestReportBelow20Above200Boundary
+#   P41 CAUGHT | 행 41 US 무배당 회계연도 3 → 4 | edgar.go | 잡은 시험: TestEdgarDPSDividendEvidenceConcepts, TestEdgarDPSThreeYearRule
+#   P42 SURVIVED | 행 42 52주 고가 깊은 묶음 0.6 → 0.7 | report.go | 잡은 시험: -
+#   P45 CAUGHT | 행 45 갭 절반 배율 0.5 → 0.6 | account_day.go | 잡은 시험: TestEntryGapRules, TestRunUSLaneAReachesGapRule
+#   CONTROL-END (무변이) SURVIVED []
+#   SOURCE sha256 beb5bd01a19764a1c2151f835875baa940175f9f96ed5d89937c6131318385a5 unchanged
+#   합계 CAUGHT 7 · SURVIVED 11
+# 2차 판(⓪ 시험 r1m_pins_test.go 를 넣은 뒤, 생산 .go 0줄): CAUGHT 18 · SURVIVED 0.
+SOURCE sha256 1818955f2010f757211790b609fe83ac51cacb052067cb7219e5171a08a8b7ae
+CONTROL (무변이) SURVIVED []
+P18a CAUGHT | 행 18 항목 7 5일선 5 → 6 | lanea.go | 잡은 시험: TestR1mItem7DayWindows
+P18b CAUGHT | 행 18 항목 7 20일선 20 → 21 | lanea.go | 잡은 시험: TestR1mItem7DayWindows
+P18c CAUGHT | 행 18 항목 7 60일선 60 → 61 | lanea.go | 잡은 시험: TestR1mItem7DayWindows
+P18d CAUGHT | 행 18 항목 7 120일선 120 → 121 | lanea.go | 잡은 시험: TestR1mItem7DayWindows
+P18e CAUGHT | 행 18 항목 7 20주선 20 → 21 | lanea.go | 잡은 시험: TestR1mItem7WeekMonthWindows
+P18f CAUGHT | 행 18 항목 7 10개월선 10 → 11 | lanea.go | 잡은 시험: TestR1mItem7WeekMonthWindows
+P19 CAUGHT | 행 19 목표 뒤 이탈 20일선 20 → 21 | lanea.go | 잡은 시험: TestR1mTargetBreakMA20
+P20a CAUGHT | 행 20 역배열 2차 20일선 20 → 21 | lanea.go | 잡은 시험: TestR1mInverseTrancheWindows
+P20b CAUGHT | 행 20 역배열 3차 60일선 60 → 61 | lanea.go | 잡은 시험: TestR1mInverseTrancheWindows
+P26 CAUGHT | 행 26 주봉 바닥 6주 → 7 | laneb.go | 잡은 시험: TestR1mWeeklyBottomSixWeeks
+P28 CAUGHT | 행 28 간이식 EPS 배수 10 → 11 | valuation.go | 잡은 시험: TestValFairValueGoldenAndFloor, TestValFairValueGoldenAndFloor/quick_golden, TestValTTMQuarterReversal
+P36a CAUGHT | 행 36 상승여력 내림 단위 0.000001 → 0.000002 | assemble_laneb.go | 잡은 시험: TestAssembleLaneBKR
+P36b CAUGHT | 행 36 상승여력 소수 자릿수 6 → 7 | assemble_laneb.go | 잡은 시험: TestAssembleLaneBKR
+P40a CAUGHT | 행 40 경고 분모 10 → 11 | report.go | 잡은 시험: TestReportBelow20Above200Boundary
+P40b CAUGHT | 행 40 경고 분자 3 → 4 | report.go | 잡은 시험: TestReportBelow20Above200Boundary
+P41 CAUGHT | 행 41 US 무배당 회계연도 3 → 4 | edgar.go | 잡은 시험: TestEdgarDPSDividendEvidenceConcepts, TestEdgarDPSThreeYearRule
+P42 CAUGHT | 행 42 52주 고가 깊은 묶음 0.6 → 0.7 | report.go | 잡은 시험: TestR1mTakeProfitDeepHigh52
+P45 CAUGHT | 행 45 갭 절반 배율 0.5 → 0.6 | account_day.go | 잡은 시험: TestEntryGapRules, TestRunUSLaneAReachesGapRule
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 1818955f2010f757211790b609fe83ac51cacb052067cb7219e5171a08a8b7ae unchanged
+합계 CAUGHT 18
+#
+# pre 표(행 · 변이 · 잡은 시험 · ⓪ 시험이냐)
+# 행 | 변이 | 옛 → 새 | 잡은 시험 | ⓪/기존
+18 | P18a | 5일선 5 → 6 | TestR1mItem7DayWindows | ⓪
+18 | P18b | 20일선 20 → 21(목록 · ma[20] 세 곳) | TestR1mItem7DayWindows | ⓪
+18 | P18c | 60일선 60 → 61(목록 · ma[60] 두 곳) | TestR1mItem7DayWindows | ⓪
+18 | P18d | 120일선 120 → 121 | TestR1mItem7DayWindows | ⓪
+18 | P18e | 20주선 20 → 21 | TestR1mItem7WeekMonthWindows | ⓪
+18 | P18f | 10개월선 10 → 11 | TestR1mItem7WeekMonthWindows | ⓪
+19 | P19  | 목표 뒤 이탈 20일선 20 → 21 | TestR1mTargetBreakMA20 | ⓪
+20 | P20a | 역배열 2차 20일선 20 → 21 | TestR1mInverseTrancheWindows | ⓪
+20 | P20b | 역배열 3차 60일선 60 → 61 | TestR1mInverseTrancheWindows | ⓪
+26 | P26  | 주봉 바닥 6주 → 7(두 곳) | TestR1mWeeklyBottomSixWeeks | ⓪
+28 | P28  | 간이식 EPS 배수 10 → 11 | TestValFairValueGoldenAndFloor · TestValTTMQuarterReversal | 기존
+36 | P36a | 상승여력 내림 단위 0.000001 → 0.000002 | TestAssembleLaneBKR | 기존
+36 | P36b | 상승여력 소수 자릿수 6 → 7 | TestAssembleLaneBKR | 기존
+40 | P40a | 경고 분모 10 → 11 | TestReportBelow20Above200Boundary | 기존
+40 | P40b | 경고 분자 3 → 4 | TestReportBelow20Above200Boundary | 기존
+41 | P41  | US 무배당 회계연도 3 → 4 | TestEdgarDPSDividendEvidenceConcepts · TestEdgarDPSThreeYearRule | 기존
+42 | P42  | 52주 고가 깊은 묶음 0.6 → 0.7 | TestR1mTakeProfitDeepHigh52 | ⓪
+45 | P45  | 갭 절반 배율 0.5 → 0.6 | TestEntryGapRules · TestRunUSLaneAReachesGapRule | 기존
+#
+# ── post ① (뽑은 뒤 코드 — 새 선언 한 곳의 값을 한 칸 올림, ⓪ 시험 포함) ──
+SOURCE sha256 c39e08f8be7282f3f704e9e41bdaae742d642e1718860ca74185adc7cbb61aac
+CONTROL (무변이) SURVIVED []
+Q18a CAUGHT | 행 18 laneAItem7MA5Days 5 → 6 | lanea.go | 잡은 시험: TestR1mItem7DayWindows
+Q18b CAUGHT | 행 18 laneAItem7MA20Days 20 → 21 | lanea.go | 잡은 시험: TestR1mItem7DayWindows
+Q18c CAUGHT | 행 18 laneAItem7MA60Days 60 → 61 | lanea.go | 잡은 시험: TestR1mItem7DayWindows
+Q18d CAUGHT | 행 18 laneAItem7MA120Days 120 → 121 | lanea.go | 잡은 시험: TestR1mItem7DayWindows
+Q18e CAUGHT | 행 18 laneAItem7MA20Weeks 20 → 21 | lanea.go | 잡은 시험: TestR1mItem7WeekMonthWindows
+Q18f CAUGHT | 행 18 laneAItem7MA10Months 10 → 11 | lanea.go | 잡은 시험: TestR1mItem7WeekMonthWindows
+Q19 CAUGHT | 행 19 laneATargetBreakMA20Days 20 → 21 | lanea.go | 잡은 시험: TestR1mTargetBreakMA20
+Q20a CAUGHT | 행 20 laneAInverseTranche2MADays 20 → 21 | lanea.go | 잡은 시험: TestR1mInverseTrancheWindows
+Q20b CAUGHT | 행 20 laneAInverseTranche3MADays 60 → 61 | lanea.go | 잡은 시험: TestR1mInverseTrancheWindows
+Q26 CAUGHT | 행 26 laneBReentryBottomWeeks 6 → 7 | laneb.go | 잡은 시험: TestR1mWeeklyBottomSixWeeks
+Q28 CAUGHT | 행 28 recordValuationQuickEPSMult 10 → 11 | valuation.go | 잡은 시험: TestValFairValueGoldenAndFloor, TestValFairValueGoldenAndFloor/quick_golden, TestValTTMQuarterReversal
+Q36a CAUGHT | 행 36 laneBUpsideFloorUnit 0.000001 → 0.000002 | assemble_laneb.go | 잡은 시험: TestAssembleLaneBKR
+Q36b CAUGHT | 행 36 laneBUpsideFloorDigits 6 → 7 | assemble_laneb.go | 잡은 시험: TestAssembleLaneBKR
+Q40a CAUGHT | 행 40 reportNeutralWarnOverDen 10 → 11 | report.go | 잡은 시험: TestReportBelow20Above200Boundary
+Q40b CAUGHT | 행 40 reportNeutralWarnOverNum 3 → 4 | report.go | 잡은 시험: TestReportBelow20Above200Boundary
+Q41 CAUGHT | 행 41 dividendUSNoDividendFiscalYears 3 → 4 | edgar.go | 잡은 시험: TestEdgarDPSDividendEvidenceConcepts, TestEdgarDPSThreeYearRule
+Q42 CAUGHT | 행 42 reportTargetDeepHigh52Ratio 0.6 → 0.7 | report.go | 잡은 시험: TestR1mTakeProfitDeepHigh52
+Q45 CAUGHT | 행 45 laneAEntryGapHalveFactor 0.5 → 0.6 | account_day.go | 잡은 시험: TestEntryGapRules, TestRunUSLaneAReachesGapRule
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 c39e08f8be7282f3f704e9e41bdaae742d642e1718860ca74185adc7cbb61aac unchanged
+합계 CAUGHT 18
+#
+# 뽑은 값 표(사람 표 45행 번호 순 — 브리프 「뽑은 값 표」 · D10 118 C)
+# 행 | 옛 식 → 새 선언 이름 | 파일 키 | +1 변이(pre / post) | 잡은 시험 | ⓪ 시험이냐
+18 | lanea.go laneAItem7 []int{5, …} · ma[5] → laneAItem7MA5Days | rule.laneA.item7.ma5_days | P18a / Q18a 5 → 6 | TestR1mItem7DayWindows | ⓪
+18 | []int{…, 20, …} · ma[20] ×3 → laneAItem7MA20Days | rule.laneA.item7.ma20_days | P18b / Q18b 20 → 21 | TestR1mItem7DayWindows | ⓪
+18 | []int{…, 60, …} · ma[60] ×2 → laneAItem7MA60Days | rule.laneA.item7.ma60_days | P18c / Q18c 60 → 61 | TestR1mItem7DayWindows | ⓪
+18 | []int{…, 120} · ma[120] → laneAItem7MA120Days | rule.laneA.item7.ma120_days | P18d / Q18d 120 → 121 | TestR1mItem7DayWindows | ⓪
+18 | meanOf(periodCloses(weeks(s)), 20) → laneAItem7MA20Weeks | rule.laneA.item7.ma20_weeks | P18e / Q18e 20 → 21 | TestR1mItem7WeekMonthWindows | ⓪
+18 | meanOf(periodCloses(months(s)), 10) → laneAItem7MA10Months | rule.laneA.item7.ma10_months | P18f / Q18f 10 → 11 | TestR1mItem7WeekMonthWindows | ⓪
+19 | laneASignals maClose(s, 20) → laneATargetBreakMA20Days | rule.laneA.target_break.ma20_days | P19 / Q19 20 → 21 | TestR1mTargetBreakMA20 | ⓪
+20 | laneASignals n := 20 → laneAInverseTranche2MADays | rule.laneA.inverse.tranche2_ma_days | P20a / Q20a 20 → 21 | TestR1mInverseTrancheWindows | ⓪
+20 | laneASignals n = 60 → laneAInverseTranche3MADays | rule.laneA.inverse.tranche3_ma_days | P20b / Q20b 60 → 61 | TestR1mInverseTrancheWindows | ⓪
+26 | weeklyBottom len(w) < 6 · w[len(w)-6] → laneBReentryBottomWeeks | rule.laneB.reentry.bottom_weeks | P26 / Q26 6 → 7 | TestR1mWeeklyBottomSixWeeks | ⓪
+28 | ValFairValue big.NewRat(10, 1) → recordValuationQuickEPSMult | record.valuation_quick.eps_mult | P28 / Q28 10 → 11 | TestValFairValueGoldenAndFloor · TestValTTMQuarterReversal | 기존
+36 | laneBJudge ratio("0.000001") → laneBUpsideFloorUnit | rule.laneB.upside_floor.unit | P36a / Q36a → 0.000002 | TestAssembleLaneBKR | 기존
+36 | laneBJudge FloatString(6) → laneBUpsideFloorDigits | rule.laneB.upside_floor.digits | P36b / Q36b 6 → 7 | TestAssembleLaneBKR | 기존
+40 | reporter.head 10*n → reportNeutralWarnOverDen | report.neutral_warn.over_den | P40a / Q40a 10 → 11 | TestReportBelow20Above200Boundary | 기존
+40 | reporter.head 3*obs → reportNeutralWarnOverNum | report.neutral_warn.over_num | P40b / Q40b 3 → 4 | TestReportBelow20Above200Boundary | 기존
+41 | edgarDPS a.fy-3 → dividendUSNoDividendFiscalYears | rule.dividend.us_no_dividend_fiscal_years | P41 / Q41 3 → 4 | TestEdgarDPSThreeYearRule · TestEdgarDPSDividendEvidenceConcepts | 기존
+42 | reporter.laneATakeProfit ratio("0.6") → reportTargetDeepHigh52Ratio | report.target_deep.high52_ratio | P42 / Q42 0.6 → 0.7 | TestR1mTakeProfitDeepHigh52 | ⓪
+45 | entryWithGap half := ratio("0.5") → laneAEntryGapHalveFactor | rule.laneA.entry_gap.halve_factor | P45 / Q45 0.5 → 0.6 | TestEntryGapRules · TestRunUSLaneAReachesGapRule | 기존
+#
+# ── ①′ hash(입력 해시가 판을 안 덮게, D10 118 A — 사본 · 하네스 r1m_mutation hash 묶음, 생산 = ①′ 작업 트리) ──
+SOURCE sha256 e9700a92535dfc61692f8ef8d7da6a23a1771360cb76b4dee73edcb7eee62f12
+CONTROL (무변이) SURVIVED []
+H1 CAUGHT | 판을 빼지 않고 전체 해시 | state.go | 잡은 시험: TestR1mInputsHashIgnoresStamp, TestR1mInputsHashStampShapeRefused, TestR1mVerifyPassesStampOnlyEdit
+H2 CAUGHT | 판 없는 기록도 다시 인코딩해 해시 | state.go | 잡은 시험: TestR1mInputsHashOldRecordUnchanged
+H3 CAUGHT | 모양 가드(마지막 멤버) 제거 | state.go | 잡은 시험: TestR1mInputsHashStampShapeRefused
+H4 CAUGHT | 두 번 적힘 가드 제거 | state.go | 잡은 시험: TestR1mInputsHashStampShapeRefused
+H5 CAUGHT | 뺀 뒤 줄바꿈을 붙이지 않음 | state.go | 잡은 시험: TestR1mInputsHashIgnoresStamp
+H6 CAUGHT | 판 멤버 앞의 다른 마지막 멤버까지 뺌 | state.go | 잡은 시험: TestR1PinRunStampErrorStopsBeforeClients, TestR1PinRunStampErrorStopsBeforeClients/US, TestR1mInputsHashIgnoresStamp, TestReportCarriesUniverseBasisAndLateFetchCount, TestReportRefusesUnreadableUniverseFetchTime, TestRulesStampRunStdout, TestRulesStampRunStdout/US, TestRunCommandEndToEnd, TestRunDisclosureArgs, TestRunDisclosureCapAndTransientResume, TestRunKRFillsBackfillsSignalsCacheOnly, TestRunKRLaneAEndToEnd, TestRunKRLaneBAveragingAcrossDays, TestRunKRLateSignalsIsBackfill, TestRunKRLimitWritesDeferredStage, TestRunKRSignalsFloorIs2000KST, TestRunRefusesRewriteBeforeOpening, TestRunRefusesStageOnTransientFailure, TestRunRefusesWithoutDisclosureAssembler, TestRunSkipsDisclosureWhenOfficialAlreadyFailed, TestRunStdoutListsEverySymbolPerStage, TestRunStdoutListsEverySymbolPerStage/backfill, TestRunStdoutListsEverySymbolPerStage/limit, TestRunUSForm4OnOffIdentical, TestRunUSLaneAReachesGapRule, TestRunUSReportHeadHasEarningsReasonLine, TestRunUSResumesNextDayAfterFillsOnlyDay, TestRunUSResumesSignalsAfterFillsOnly, TestRunUSSkippedDayIsBackfillPerStage, TestUnconfirmedUniverseIsRecordedNotReused, TestUniverseRecordsFetchTime
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 e9700a92535dfc61692f8ef8d7da6a23a1771360cb76b4dee73edcb7eee62f12 unchanged
+합계 CAUGHT 6
+# H 표: 변이 | 뜻 | 잡은 시험 | ①′ 시험이냐
+# H1 | 판을 빼지 않고 전체 해시(옛 동작) | TestR1mInputsHashIgnoresStamp · StampShapeRefused · VerifyPassesStampOnlyEdit | ①′
+# H2 | 판 없는 기록도 다시 인코딩해 해시 | TestR1mInputsHashOldRecordUnchanged | ①′
+# H3 | 모양 가드(마지막 멤버) 제거 | TestR1mInputsHashStampShapeRefused | ①′
+# H4 | 두 번 적힘 가드 제거 | TestR1mInputsHashStampShapeRefused | ①′
+# H5 | 뺀 뒤 줄바꿈을 붙이지 않음 | TestR1mInputsHashIgnoresStamp | ①′
+# H6 | 판 멤버 앞의 다른 마지막 멤버까지 뺌 | TestR1mInputsHashIgnoresStamp 외 기존 다수(전문은 위 줄) | ①′ · 기존
+#
+# ── ② 거울 · 판(D10 116 · 117 · 118 B) — 거울 쪽 변이(사본 · 하네스 r1m_mutation mirror 묶음, 생산 = ② 커밋 직전 작업 트리) ──
+# 첫 판은 무변이 대조군이 실패해 멈춤(TestR1PinMirrorKeysReadNamedDeclarations — R1 의 거울 잎 ↔ 선언 표가 새 잎 102 를 몰랐고, 보행기가
+# append(rulesObj{…}, rulesLabeled()...) 를 못 따라감). 거울 코드를 보행기가 읽는 모양(rulesTree 리터럴 안 · 클로저 perMarket · rulesDebtCap)으로
+# 바꾸고(거울 바이트 동일 — cmp) 표 r1MirrorRefs 에 잎을 더한 뒤 다시 돈 결과가 아래임.
+SOURCE sha256 1bc1cb654f9f0a318731c07d995389db8975fd5ef320176937a03cb846182fc5
+CONTROL (무변이) SURVIVED []
+R1 CAUGHT | 키가 다른 선언(값 다름)을 읽음 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+R2 CAUGHT | 키가 다른 선언(값 같음 · 역할 다름 — 국면 20일선)을 읽음 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations
+R3 CAUGHT | 쪼갠 두 키 값을 맞바꿈 | rules_dump.go | 잡은 시험: TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+R4 CAUGHT | price.rounding 이 다른 표(moneyUnit — 값 같음)를 읽음 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations
+R5 CAUGHT | price.rounding 이 다른 표(qtyUnit — US 값 다름)를 읽음 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+R6 CAUGHT | 새 판 글자를 파일 이름에만 반영(상수는 옛 판) | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations, TestReportGoldenAndDeterministic, TestRulesDebtCapSectionsMatchFilter, TestRulesFileKeysMatch1209, TestRulesFileMatchesCode, TestRulesSplitKeysShareOneConstant, TestRulesStampMatchesMirrorFile
+R7 CAUGHT | 레인 A 논리 손절 KR 사유 코드 하나를 뺌 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+R8 CAUGHT | 키 자리 예외를 값 자리로 넓힘 | rules_dump_test.go | 잡은 시험: TestRulesKeyLitsOnlyKeyPosition
+R9 CAUGHT | 식 글자의 숫자를 바꿈(예외는 그 글자 그대로 한 곳뿐) | rules_dump.go | 잡은 시험: TestReportGoldenAndDeterministic, TestRulesDumpHasNoRuleLiterals, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+R10 CAUGHT | 키 자리 예외를 통째로 끔(키 이름 숫자가 걸리는지) | rules_dump_test.go | 잡은 시험: TestRulesDumpHasNoRuleLiterals, TestRulesKeyLitsOnlyKeyPosition
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 1bc1cb654f9f0a318731c07d995389db8975fd5ef320176937a03cb846182fc5 unchanged
+합계 CAUGHT 10
+# 살아남은 변이 0. 같은 값을 다른 선언에서 읽는 변이(R2 국면 ma20Days · R4 moneyUnit)는 거울 바이트가 같아 표류 시험이 못 보지만
+# R1 의 잎 ↔ 선언 표 시험(TestR1PinMirrorKeysReadNamedDeclarations)이 잡음 — 그 표를 고치지 않고 보행기를 우회했다면 둘 다 살아남았을 자리.
+# 브리프 예시 「경고 줄 조건을 >= 0 으로」 는 ③ 의 변이(아래 ③ 절).
+#
+# ── ③ 「기록 없음」 경고 한 줄(D10 117) — 사본 · 하네스 r1m_mutation warn 묶음, 생산 = ③ 커밋 직전 작업 트리(브리프 예시 「경고 줄 조건을 >= 0 으로」 = W1) ──
+SOURCE sha256 90cb303da26607f75cb30185a2ab6e4ecbc2e806db06a59cd534f66a7cd9e273
+CONTROL (무변이) SURVIVED []
+W1 CAUGHT | 경고 줄 조건을 >= 0 으로(0 일 때도 찍음) | report_l1.go | 잡은 시험: TestL1ReportUnjudgeableCounts, TestL1ReportZeroAndUnseen, TestL1rReportSplitAndStreak, TestL1rSplitOnlyOneSide, TestR1mReportNoRecordWarning
+W2 CAUGHT | 경고 줄을 지움 | report_l1.go | 잡은 시험: TestL1rLongestNotFirst, TestL1rReportSplitAndStreak, TestR1mReportNoRecordWarning
+W3 CAUGHT | 경고 줄을 조건 밖으로(기록 없음 0 이어도 찍음) | report_l1.go | 잡은 시험: TestL1ReportUnjudgeableCounts, TestL1ReportZeroAndUnseen, TestL1rReportSplitAndStreak, TestL1rSplitOnlyOneSide, TestR1mReportNoRecordWarning
+W4 CAUGHT | 경고 줄을 「기록 없음」 줄 위로 | report_l1.go | 잡은 시험: TestL1rLongestNotFirst, TestL1rReportSplitAndStreak, TestR1mReportNoRecordWarning
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 90cb303da26607f75cb30185a2ab6e4ecbc2e806db06a59cd534f66a7cd9e273 unchanged
+합계 CAUGHT 4
+# 살아남은 변이 0.
