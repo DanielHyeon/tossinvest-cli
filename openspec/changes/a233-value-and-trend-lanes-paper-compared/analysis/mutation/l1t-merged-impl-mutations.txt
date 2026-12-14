@@ -1,0 +1,12 @@
+# l1t-merged-impl-mutations — 병합 c20adbf2a 에서 L1t 구현자 자기 변이 5개 재실행(2026-12-14, 하네스 l1t_mutation/mutate.py — 사람 지시 D10 116 「구현자 자기 변이 다섯도 병합 트리에서 한 번 재실행」) [a233 3.35]
+# HEAD 시작 = 끝 = c20adbf2a34ef9c87e6ef5adf78de4947809c1ae · 사본 잔여 0 · 같은 병합 트리 사본에서 시험 전건 726/0 · go vet rc 0 · gofmt -l 빈 출력 · MemoryMax=6G · 한 번에 한 판(세 판을 차례로)
+SOURCE sha256 beb5bd01a19764a1c2151f835875baa940175f9f96ed5d89937c6131318385a5
+CONTROL (무변이) SURVIVED []
+X01 CAUGHT | 넘어간 정리 주문을 다음 신호 단계가 지움 | lanea.go | 잡은 시험: TestL1tLogicStopSaleAcrossHalt, TestV4bPureReasonSellUntouched
+X02 CAUGHT | US 단계에서 붙인 보유 종목을 조립이 건너뜀 | assemble_lanea_logic.go | 잡은 시험: TestL1tSupplierAppendsHeldAUS
+X03 CAUGHT | 보유 종목 일봉 이력 없음 검사 삭제 | account_day.go | 잡은 시험: TestL1tHeldDailyHistoryHaltsSignalPhase, TestL1tHeldDailyHistoryHaltsSignalPhase/history_absent, TestMissingDailyNotFirstSymbolIsHardError, TestSignalPhaseMissingHeldDailyIsHardError, TestStateUnconfirmedDayNotWritten
+X04 CAUGHT | 보유 종목 일봉 해석 실패 검사 삭제 | account_day.go | 잡은 시험: TestDayInputGuards, TestL1tHeldDailyHistoryHaltsSignalPhase, TestL1tHeldDailyHistoryHaltsSignalPhase/history_unreadable
+X05 CAUGHT | 넘어간 시가 매도를 첫 봉 종가로 체결 | account_day.go | 잡은 시험: TestExitPhaseDayTwo, TestL1tLogicStopSaleAcrossHalt
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 beb5bd01a19764a1c2151f835875baa940175f9f96ed5d89937c6131318385a5 unchanged
+합계 CAUGHT 5

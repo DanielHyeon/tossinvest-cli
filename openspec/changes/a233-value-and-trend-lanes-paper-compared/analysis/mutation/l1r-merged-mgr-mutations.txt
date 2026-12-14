@@ -1,0 +1,14 @@
+# l1r-merged-mgr-mutations — 병합 c20adbf2a 에서 Manager 독립 변이 7개(2026-12-14, 하네스 l1r_mgr_mutation/manager_mutate.py) [a233 3.36]
+# HEAD 시작 = 끝 = c20adbf2a34ef9c87e6ef5adf78de4947809c1ae · 사본 잔여 0 · 같은 병합 트리 사본에서 시험 전건 726/0 · go vet rc 0 · gofmt -l 빈 출력 · MemoryMax=6G · 한 번에 한 판(세 판을 차례로)
+SOURCE sha256 a44d6ffea3779395bd4b3fc6466d480c8cb1bb3d8502fe8c44e64acffeaff9aa
+CONTROL (무변이) SURVIVED []
+k4 CAUGHT | 기록 없는 표지를 수집 미룸으로 셈 | report_l1_streak.go | 잡은 시험: TestL1rLongestNotFirst, TestL1rReportSplitAndStreak
+k6 CAUGHT | 연속 구간을 종목과 무관하게 이음 | report_l1_streak.go | 잡은 시험: TestL1rReportSplitAndStreak, TestL1rTieSortsNotInsertion
+k7 CAUGHT | 구간을 이어도 길이를 늘리지 않음 | report_l1_streak.go | 잡은 시험: TestL1rLongestNotFirst, TestL1rReportSplitAndStreak, TestL1rTieSortsNotInsertion
+k9 CAUGHT | 평균의 분모를 종목 수로 | report_l1_streak.go | 잡은 시험: TestL1ReportUnjudgeableCounts, TestL1rReportSplitAndStreak, TestL1rSplitOnlyOneSide
+k11 CAUGHT | 총계 아래 두 줄의 수를 맞바꿈 | report_l1.go | 잡은 시험: TestL1ReportUnjudgeableCounts, TestL1rLongestNotFirst, TestL1rReportSplitAndStreak, TestL1rSplitOnlyOneSide
+k15 CAUGHT | 기록이 있을 때만 셈(기록 없는 표지가 조용히 빠짐) | report_l1.go | 잡은 시험: TestL1rLongestNotFirst, TestL1rReportSplitAndStreak
+k18 CAUGHT | 연속 줄의 종목 수를 구간 수로 | report_l1_streak.go | 잡은 시험: TestL1ReportUnjudgeableCounts, TestL1rReportSplitAndStreak, TestL1rSplitOnlyOneSide
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 a44d6ffea3779395bd4b3fc6466d480c8cb1bb3d8502fe8c44e64acffeaff9aa unchanged
+합계 CAUGHT 7
