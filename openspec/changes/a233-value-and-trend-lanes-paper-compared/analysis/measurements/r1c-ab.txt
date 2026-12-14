@@ -1,0 +1,23 @@
+# r1c-ab — 로트 C A/B(「판정이 달라지지 않는다」 의 증거 — 브리프 「증명 — 판정 불변 A/B(③ 뒤 한 번, 옛 쪽 = 로트 시작 1a775055b, 새 쪽 = HEAD)」).
+# 하네스: analysis/harness/r1c_ab/ab.py — r1m_ab/ab.py 를 고치지 않고 읽어 실행, 한 곳만 바꿈: 새 쪽 사본의 시험 파일 중 옛 쪽과 바이트가 다른 것을
+# 옛 바이트로 갈아 끼움(로트 C 가 기존 r1m2b2_boundary_test.go 표에 줄을 더했고 그 줄이 새 파일 r1c_bounds_test.go 의 도우미를 불러, 새 파일만 빼면
+# 새 쪽이 빌드되지 않음). 그래서 두 쪽이 같은 시험 바이트를 돎 — 로트 C 의 새 시험은 시험 전건(764/0)에서 따로 셈. 모드 extract(전부 바이트 동일) ·
+# 메모리 상한 6G · 사본 둘(옛 = git archive, 새 = 작업 트리) · HEAD 시작 = 끝 단언. 새 쪽 = ③ 커밋 2739c71e8 의 작업 트리(미커밋 변경은 r1c_ab/ 하네스뿐 — 패키지 밖).
+#
+새 쪽 시험 파일을 옛 바이트로 갈아 끼움: ['r1m2b2_boundary_test.go']
+mode extract · base 1a775055b · HEAD 2739c71e892ef1cff1356376115704497d47f351 · 새 쪽에서 뺀 시험 파일 ['r1c_bounds_test.go', 'r1c_relations_test.go', 'r1c_report_head_test.go', 'r1c_rules_check_test.go']
+판 옛 2026-12-14 cc5e15be82ce · 새 2026-12-14 cc5e15be82ce
+old: go test rc 0
+new: go test rc 0
+stages old 2581 new 2581 · reports old 167 new 167
+갈린 순번(맵 순회 순서 — 다중집합 동일): 002443 002445 002447 002449 002451 002453 R000149 R000150 · ['days/KR/2027-01-04/signals']
+{"stages": 2581, "rel_same": 2581, "signals_same": 2581, "inputs_same": 2575, "inputs_rules_only": 0, "inputs_rules_only_other_sha": 0, "accounts_same": 2581, "accounts_sha_only": 0, "stamped_stages": 501, "unstamped_stages": 2080, "new_sha_is_input_without_rules": 0, "fixture_no_hash": 0, "reports": 167, "reports_same": 165, "reports_stamp_only": 0, "BAD": 0, "permuted_same_bytes": 8}
+HEAD 시작 = 끝: True
+#
+# 판정: 단계 2581 · 리포트 167 — signals 2581/2581 · accounts 2581/2581 바이트 동일, inputs 2575 동일 + 6(002443 · 002445 · 002447 · 002449 · 002451 · 002453),
+# 리포트 165 동일 + 2(R000149 · R000150). 다른 8 은 전부 「순번만 섞임 — 묶음 바이트가 다중집합으로 같음」(permuted_same_bytes 8) · BAD 0.
+# 판 도장 옛 = 새 = 2026-12-14 cc5e15be82ce(판 표시가 바뀐 리포트 0 · inputs_rules_only 0).
+# 순번만 섞인 8 의 까닭: 단계 여섯은 맵 순회로 도는 픽스처(days/KR/2027-01-04/signals) — 이전 판 기록과 같은 자리(r1m-ab ② 의 「첫 판의 6 개 단계 순번」,
+# r1m2b-ab ② 의 002303~002313). 리포트 둘의 자리 맞바뀜도 이전 판에서 이미 관측됨(r1m-ab ② R000150 ↔ R000151 · r1m2b-ab ② R000152 · R000153 —
+# 같은 두 글이 자리만 바뀜). 순번 숫자가 판마다 다른 것은 그 앞에 도는 시험 수가 판마다 달라서임. 이 판에서 그 두 리포트를 만든 시험 이름은 따로 재지 않았음
+# (하네스가 사본을 지운 뒤라 추적 안 함 — 이전 기록과 같은 현상이라는 판단은 「같은 두 글 · 다중집합 동일」 과 이전 기록의 일치에 기댐).

@@ -1,0 +1,25 @@
+# a233 로트 C Branch Test Map — 본문을 고친 기존 함수마다 편집 전후 logic-map AST(같은 폴더 r1c--<함수>.before/after.ast.json — ./tools/logic-map 을 메모리 상한 6G 안에서 빌드한 것).
+# tools/a233-lane-paper-compare 는 change base 에 없는 새 도구 디렉터리라 gate ⑤ 대상은 아님(R1m · R1m2-B 처분과 같음) — 번들은 보조 증거(주 증거는 변이 · A/B).
+# CodeGraph: not-applicable — 이 워크트리에 .codegraph/ 색인 없음 · codegraph init 은 브리프 금지. 자리는 rg 로 셈.
+# 「변이」 는 analysis/mutation/r1c-mutations.txt 의 번호(잡은 시험 이름은 그 파일 전문).
+#
+# ── ① 추출(before = ⓪ 커밋 46724d89c 트리 — 생산 .go 는 로트 시작 1a775055b 와 같음, after = ① 커밋 직전 작업 트리) ──
+# before sha256(앞 16자): lanea.go 203ee53c996bc0c4 · score.go 82c74453f4d04f9b   after: lanea.go a76fa2852acd1113 · score.go f2a2626f488e00e2
+- laneAItem7(lanea.go): 분기 8 → 8(종류 · 순서 같음) · 반환 7 → 7 · calls 21 → 21. 「모두 위」 갈래 return 2 → laneAItemPointsMax, 가운데 return 1 은 숫자 그대로 + 주석.
+  TestLaneAItem7 · TestR1mItem7WeekMonthWindows · TestR1m2aItem7AllUpReadsMA20 등(원래 있던 시험) | P1(뽑기 전 +1) · Q1(자리 +1) · Q5(선언 +1)
+- scoreProfitability(score.go): 분기 3 → 3 · 반환 4 → 4 · calls 5 → 5. 윗 칸 return 2 → laneAItemPointsMax, 가운데 return 1 그대로 + 주석. TestScoreProfitabilityTable | P2 · Q2
+- scoreLeverage(score.go): 분기 4 → 4 · 반환 4 → 4 · calls 2 → 2. 윗 칸 return 2 → laneAItemPointsMax. TestScoreLeverageTable | P3 · Q3
+- scoreYield(score.go): 분기 3 → 3 · 반환 3 → 3 · calls 2 → 2. 윗 칸 return 2 → laneAItemPointsMax. TestScoreYieldTable | P4 · Q4
+# 숫자 리터럴 2 → 타입 없는 const 이름(값 2)이라 평가 수 · 순서 · 타입(int) 변화 없음. scoreGrowth(항목 2)는 손대지 않음.
+#
+# ── ② 입력 검증(before = ① 커밋 eeb534bb5 트리, after = ② 커밋 직전 작업 트리) — cli.go sha256 앞 16자 fd98585bd2b25fe3 → a91ce7416b5f0301 ──
+- cli(cli.go): 분기 23 → 24 · 반환 14 → 15 · calls 31 → 33. 더한 것은 58행 `if err := startRulesCheck(); err != nil` 하나(그 갈래의 return 1 · calls startRulesCheck · Fprintln) —
+  58행 분기를 빼면 나머지 23 분기의 종류 · 순서가 before 와 같음. 자리: 인자 해석 루프 뒤 · rules-dump 앞(사용법 오류 rc 2 는 그대로 앞에서 남).
+  TestR1cRulesCheckStopsEveryCommand(verify · report · rules-dump · run — rc 1 · stdout 없음 · stderr 한 줄 · 요청 0 · 클라이언트 열기 0 · 단계 0 · 상태 트리 불변, seam 되돌리면 정상) ·
+  TestCLIVerifyAndReport(원래 있던 시험 — 사용법 rc 2 그대로) | C3(호출 삭제) · C4(오류 삼킴)
+- 새 함수(rules_check.go — 기존 함수 아님, FLM 대상 아님): checkBottomRecentWeeks(TestR1cBottomRecentWeeksRange | C1 · C2) · rulesCheck(TestR1cRulesCheckCurrentPasses | C5) · seam startRulesCheck.
+#
+# ── ③ 리포트 문구(before = ② 커밋 d1b4cdf45 트리, after = ③ 커밋 직전 작업 트리) — report.go sha256 앞 16자 c22f54442dc24868 → 3aef4ea288d1bdd1 ──
+- reporter.signalReturns(report.go): 분기 6 → 6(종류 · 순서 같음) · 반환 0 → 0 · calls 11 → 12(머리 글자 리터럴 → signalReturnsHead(reportSignalReturnsFirstWeeks, reportSignalReturnsSecondWeeks) 호출 하나).
+  계산 루프(7*w · []int{First, Second})는 손대지 않음. TestR1cSignalReturnsHeadReadsReportKeys(부르는 자리 AST) · TestReportGoldenAndDeterministic · TestR1m2b2SignalReturnsMonotonic(원래 있던 시험) | T4 · T2 · T3
+- 새 함수 signalReturnsHead(기존 함수 아님): TestR1cSignalReturnsHeadFollowsWeeks((4,8) 옛 글자 바이트 동일 · (5,9) 따라옴) | T1 · T2 · T3 · T5
