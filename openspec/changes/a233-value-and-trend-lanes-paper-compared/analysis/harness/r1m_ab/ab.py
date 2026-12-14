@@ -13,6 +13,8 @@
 #     순번이 섞인 묶음의 다중집합 대조도 판이 찍힌 단계만 해시를 가림(첫 판은 전부 가려 판 없는 단계의 해시 동일을 못 봤음 — 2026-12-14 고침).
 #   mirror(② 거울 · 판, ①′ 뒤) — signals · accounts 전부 동일 · inputs 는 rules 필드 값만(옛 판 도장 → 새 판 도장으로 바꾸면 동일) ·
 #     리포트는 판 표시(「<판> (sha256 <앞 12자>)」)를 옛 → 새로 바꾸면 동일. 판 · sha 는 각 쪽 rules/rules-<판>.json 바이트에서 계산.
+#     시험이 지어낸 sha 로 지금 판 글자를 찍은 단계(예: f×64)는 inputs_rules_only_other_sha — 끝의 판 멤버 값만 다르고 그 밖 바이트 동일,
+#     그 리포트는 「<옛 판> (sha256 」 → 「<새 판> (sha256 」 만 다름(reports_stamp_only 에 셈). 2026-12-14 ② 첫 판에서 이 둘이 BAD 로 떠 넓힘.
 #   공통 예외: 시험이 map 순회로 돈 픽스처는 실행마다 순번이 섞임 — 그 순번들은 묶음 바이트가 다중집합으로 같으면 「순서만 다름」.
 # 실행: python3 -I <this> <워크트리 루트> <시작 커밋> <extract|hash|mirror>   — 사본은 <워크트리>/tools/a233-r1m-ab-{old,new}-<pid>, 끝에 지움. 메모리 상한 6G.
 import hashlib, json, os, re, shutil, subprocess, sys, tempfile
@@ -124,6 +126,8 @@ def stamp(d):
 
 
 SHA = re.compile(rb'^\{"inputs_sha256":"[0-9a-f]*"')
+# Run 이 쓰는 판 멤버 꼬리(마지막 멤버) — mirror 모드에서 「rules 값만 다름」 을 판 글자 · sha 와 무관하게 봄(시험이 지어낸 sha 로 찍은 단계 포함).
+RULES_TAIL = re.compile(rb',"rules":\{"edition":"[0-9A-Za-z.-]+","sha256":"[0-9a-f]{64}"\}\}\n$')
 
 
 def main():
@@ -142,6 +146,7 @@ def main():
         ost = b'"rules":{"edition":"%s","sha256":"%s"}' % (oed.encode(), osha.encode())
         nst = b'"rules":{"edition":"%s","sha256":"%s"}' % (ned.encode(), nsha.encode())
         olab = f"{oed} (sha256 {osha[:12]})".encode()
+        oed_sha, ned_sha = f"{oed} (sha256 ".encode(), f"{ned} (sha256 ".encode()
         nlab = f"{ned} (sha256 {nsha[:12]})".encode()
         res = {}
         for tag, d in (("old", old), ("new", new)):
@@ -157,7 +162,7 @@ def main():
         ra, rb = [x for x in a if x.startswith("R")], [x for x in b if x.startswith("R")]
         print("stages old", len(sa), "new", len(sb), "· reports old", len(ra), "new", len(rb))
         assert sa == sb and ra == rb, "stage/report count differs"
-        cnt = {"stages": 0, "rel_same": 0, "signals_same": 0, "inputs_same": 0, "inputs_rules_only": 0, "accounts_same": 0,
+        cnt = {"stages": 0, "rel_same": 0, "signals_same": 0, "inputs_same": 0, "inputs_rules_only": 0, "inputs_rules_only_other_sha": 0, "accounts_same": 0,
                "accounts_sha_only": 0, "stamped_stages": 0, "unstamped_stages": 0, "new_sha_is_input_without_rules": 0, "fixture_no_hash": 0, "reports": 0, "reports_same": 0, "reports_stamp_only": 0, "BAD": 0}
         bad = []
         rd = lambda p, n: open(os.path.join(p, n), "rb").read()
@@ -176,6 +181,9 @@ def main():
                 cnt["inputs_same"] += 1
             elif MODE == "mirror" and ia.count(ost) == 1 and ia.replace(ost, nst) == ib:
                 cnt["inputs_rules_only"] += 1
+            elif MODE == "mirror" and RULES_TAIL.search(ia) and RULES_TAIL.search(ib) and RULES_TAIL.sub(b"}\n", ia) == RULES_TAIL.sub(b"}\n", ib):
+                # 판 멤버 값만 다름 — 시험이 지어낸 sha(예: f×64)와 지금 판 글자로 찍은 단계(옛 판 글자 → 새 판 글자).
+                cnt["inputs_rules_only_other_sha"] += 1
             else:
                 bad.append((k, "inputs", rd(pa, "REL").decode()))
             aa, ab = rd(pa, "accounts.json"), rd(pb, "accounts.json")
@@ -202,7 +210,8 @@ def main():
             xa, xb = rd(res["old"], k), rd(res["new"], k)
             if xa == xb:
                 cnt["reports_same"] += 1
-            elif MODE == "mirror" and olab in xa and xa.replace(olab, nlab) == xb:
+            elif MODE == "mirror" and olab in xa and xa.replace(olab, nlab).replace(oed_sha, ned_sha) == xb:
+                # 판 표시만 다름 — 실제 판(olab → nlab)과, 시험이 지어낸 sha 로 찍은 판의 판 글자(「<옛 판> (sha256 」 → 「<새 판> (sha256 」).
                 cnt["reports_stamp_only"] += 1
             else:
                 bad.append((k, "report"))
@@ -213,7 +222,9 @@ def main():
                 def fix(x, n):
                     if MODE == "mirror":
                         if is_old:
-                            x = x.replace(ost, nst).replace(olab, nlab)
+                            x = x.replace(ost, nst).replace(olab, nlab).replace(oed_sha, ned_sha)
+                        if n == "inputs.json":
+                            x = RULES_TAIL.sub(b',"rules":R}\n', x)  # 판 멤버 값만 가림(있음 · 없음은 그대로 견줌)
                     return x
                 def acc(root, k):
                     # hash 모드 — 판이 찍힌 단계(그 쪽 inputs.json 에 rules 멤버)만 inputs_sha256 을 가림. 판 없는 단계는 해시까지 바이트로 견줌.
@@ -242,7 +253,11 @@ def main():
     finally:
         for d in dirs:
             shutil.rmtree(d, ignore_errors=True)
-        shutil.rmtree(tmp, ignore_errors=True)
+        if os.environ.get("A233_AB_KEEP") == "1":
+            # 진단용 — 갈린 자리를 직접 보려고 산출 폴더를 남김(사본은 지움). 경로를 찍음.
+            print("남긴 산출:", tmp)
+        else:
+            shutil.rmtree(tmp, ignore_errors=True)
 
 
 main()

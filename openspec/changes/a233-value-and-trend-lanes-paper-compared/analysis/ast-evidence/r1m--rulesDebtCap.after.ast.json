@@ -1,0 +1,78 @@
+{
+  "file": "tools/a233-lane-paper-compare/rules_dump.go",
+  "source_sha256": "24664be79974d70026da8f31d8dc59f69ae1836e7a4c1b98a69f9a8754c317c8",
+  "package": "main",
+  "function": "rulesDebtCap",
+  "signature": "rulesDebtCap(params=1, results=1)",
+  "start": {
+    "line": 438,
+    "column": 1
+  },
+  "end": {
+    "line": 449,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "range",
+      "at": {
+        "line": 439,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 440,
+        "column": 3
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "if",
+      "at": {
+        "line": 443,
+        "column": 3
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 444,
+        "column": 4
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 446,
+        "column": 3
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 446,
+        "column": 10
+      },
+      "text": "rulesNum"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 448,
+        "column": 2
+      },
+      "text": "panic"
+    }
+  ],
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}

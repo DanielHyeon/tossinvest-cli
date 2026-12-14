@@ -1,0 +1,20 @@
+# a233 규칙 거울 판(edition) 표
+
+종이 비교 도구 `tools/a233-lane-paper-compare` 의 규칙 거울 파일(`rules/rules-<판>.json`) 판 기록이다.
+거울은 Go 상수에서 `rules-dump` 로 뽑은 것이고 정본은 코드다(design D10 110). 판 = 판 글자 + 거울 바이트의 SHA-256 이고,
+Run 이 단계 기록(`inputs.json` 의 `rules`)에 찍고 리포트 둘째 줄에 옮겨 적는다(D10 111).
+옛 파일은 지우지 않는다 — 옛 기록의 sha256 이 그 파일을 가리킨다(`sha256sum rules/rules-<판>.json` 으로 맞대 봄).
+
+| 판 | sha256 앞 12자 | 무엇이 바뀌었나 |
+|---|---|---|
+| 판 기록 없음 | — | 판 도장 전에 쓰인 단계(D10 111 이전). 리포트는 「판 기록 없음」 으로 적는다. |
+| 2026-12-13 | 391b1e9ac537 | 첫 거울(R1, D10 110) — 12-09 사본 키 이름 · 순서, 머리 「12-09 사본과 다른 곳」 아홉 곳 + 조건부 둘. |
+| 2026-12-14 | 6c3d3768ea19 | R1m(D10 116 · 117 · 118): 「파일에 없던 숫자」 45행을 이름표 다섯(`rule` · `report` · `seed` · `format` · `record`)으로 더함 · 식 안 숫자를 이름 있는 선언으로 뽑음(판정 불변 — 같은 값) · `atr.reference_price` 를 `atr.tr_previous_close` · `atr.price_anchor` 로 쪼갬 · `atr.rounding` 을 최상위 `price.rounding` 으로 옮김 · 레인 A 논리 손절(`laneA.logic_stop`) 추가 · `laneB.logic_stop` 넷째 원소에 「자동 아님 — 사람 판단」. 규칙 값 자체는 바뀌지 않았다. |
+
+- L1 이전 원장은 옛 판(2026-12-13 또는 판 기록 없음)이다.
+- 입력 해시는 판을 덮지 않는다(2026-12-14 판 코드부터) — 판이 달라도 입력이 같으면 해시가 같다.
+  `accounts.json` 의 `inputs_sha256` 은 `inputs.json` 바이트에서 `rules` 멤버만 바이트로 뺀 것의 SHA-256 이다(판 없는 옛 기록은 바이트 그대로).
+  그래서 12-13 판 코드가 쓴 「판 찍힌 단계」 는 새 코드의 verify 에서 `inputs_sha256` 불일치로 걸린다(저장소 픽스처에는 그런 저장본이 없다).
+  판 도장만 고친 `inputs.json` 은 이제 verify 를 지난다 — 판 모양 검사(`checkRulesStamp`)는 그대로다.
+
+판을 올리는 절차는 `tools/a233-lane-paper-compare/rules_dump.go` 의 `rulesMirrorEdition` 주석에 있다(그 한 곳만 손으로 고치고, 새 파일을 뽑고, 판 줄이 든 리포트 골든을 다시 만든다).

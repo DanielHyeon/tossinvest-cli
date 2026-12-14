@@ -138,3 +138,26 @@ SOURCE sha256 e9700a92535dfc61692f8ef8d7da6a23a1771360cb76b4dee73edcb7eee62f12 u
 # H4 | 두 번 적힘 가드 제거 | TestR1mInputsHashStampShapeRefused | ①′
 # H5 | 뺀 뒤 줄바꿈을 붙이지 않음 | TestR1mInputsHashIgnoresStamp | ①′
 # H6 | 판 멤버 앞의 다른 마지막 멤버까지 뺌 | TestR1mInputsHashIgnoresStamp 외 기존 다수(전문은 위 줄) | ①′ · 기존
+#
+# ── ② 거울 · 판(D10 116 · 117 · 118 B) — 거울 쪽 변이(사본 · 하네스 r1m_mutation mirror 묶음, 생산 = ② 커밋 직전 작업 트리) ──
+# 첫 판은 무변이 대조군이 실패해 멈춤(TestR1PinMirrorKeysReadNamedDeclarations — R1 의 거울 잎 ↔ 선언 표가 새 잎 102 를 몰랐고, 보행기가
+# append(rulesObj{…}, rulesLabeled()...) 를 못 따라감). 거울 코드를 보행기가 읽는 모양(rulesTree 리터럴 안 · 클로저 perMarket · rulesDebtCap)으로
+# 바꾸고(거울 바이트 동일 — cmp) 표 r1MirrorRefs 에 잎을 더한 뒤 다시 돈 결과가 아래임.
+SOURCE sha256 1bc1cb654f9f0a318731c07d995389db8975fd5ef320176937a03cb846182fc5
+CONTROL (무변이) SURVIVED []
+R1 CAUGHT | 키가 다른 선언(값 다름)을 읽음 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+R2 CAUGHT | 키가 다른 선언(값 같음 · 역할 다름 — 국면 20일선)을 읽음 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations
+R3 CAUGHT | 쪼갠 두 키 값을 맞바꿈 | rules_dump.go | 잡은 시험: TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+R4 CAUGHT | price.rounding 이 다른 표(moneyUnit — 값 같음)를 읽음 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations
+R5 CAUGHT | price.rounding 이 다른 표(qtyUnit — US 값 다름)를 읽음 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+R6 CAUGHT | 새 판 글자를 파일 이름에만 반영(상수는 옛 판) | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations, TestReportGoldenAndDeterministic, TestRulesDebtCapSectionsMatchFilter, TestRulesFileKeysMatch1209, TestRulesFileMatchesCode, TestRulesSplitKeysShareOneConstant, TestRulesStampMatchesMirrorFile
+R7 CAUGHT | 레인 A 논리 손절 KR 사유 코드 하나를 뺌 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+R8 CAUGHT | 키 자리 예외를 값 자리로 넓힘 | rules_dump_test.go | 잡은 시험: TestRulesKeyLitsOnlyKeyPosition
+R9 CAUGHT | 식 글자의 숫자를 바꿈(예외는 그 글자 그대로 한 곳뿐) | rules_dump.go | 잡은 시험: TestReportGoldenAndDeterministic, TestRulesDumpHasNoRuleLiterals, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+R10 CAUGHT | 키 자리 예외를 통째로 끔(키 이름 숫자가 걸리는지) | rules_dump_test.go | 잡은 시험: TestRulesDumpHasNoRuleLiterals, TestRulesKeyLitsOnlyKeyPosition
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 1bc1cb654f9f0a318731c07d995389db8975fd5ef320176937a03cb846182fc5 unchanged
+합계 CAUGHT 10
+# 살아남은 변이 0. 같은 값을 다른 선언에서 읽는 변이(R2 국면 ma20Days · R4 moneyUnit)는 거울 바이트가 같아 표류 시험이 못 보지만
+# R1 의 잎 ↔ 선언 표 시험(TestR1PinMirrorKeysReadNamedDeclarations)이 잡음 — 그 표를 고치지 않고 보행기를 우회했다면 둘 다 살아남았을 자리.
+# 브리프 예시 「경고 줄 조건을 >= 0 으로」 는 ③ 의 변이(아래 ③ 절).

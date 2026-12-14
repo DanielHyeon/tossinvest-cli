@@ -16,7 +16,7 @@
 6  | rule   | rule.regime.stale_trading_days ↔ regimeStaleTradingDays | regime.go:44 | 2 | 있음 |
 7  | rule   | rule.regime.ma20_days ↔ ma20Days | regime.go:67 | 20 | 있음 |
 7  | rule   | rule.regime.ma200_days ↔ ma200Days | regime.go:68 | 200 | 있음 |
-8  | rule   | rule.account.qty_unit.KR ↔ qtyUnit[MarketKR] | account.go:82 | 1 | 있음 | 한 선언(시장 표) → 키 둘
+8  | rule   | rule.account.qty_unit.KR ↔ qtyUnit[MarketKR] | account.go:82 | 1 | 있음 | 한 선언(시장 표) → 키 둘 · 12-09 키 laneB.averaging.qty_min 도 같은 qtyUnit[MarketKR](TestRulesSplitKeysShareOneConstant)
 8  | rule   | rule.account.qty_unit.US ↔ qtyUnit[MarketUS] | account.go:82 | 0.0001 | 있음 | 한 선언(시장 표) → 키 둘
 9  | format | format.money_unit.KR ↔ moneyUnit[MarketKR] | account.go:80 | 1 | 있음 | 한 선언(시장 표) → 키 둘
 9  | format | format.money_unit.US ↔ moneyUnit[MarketUS] | account.go:80 | 0.01 | 있음 | 한 선언(시장 표) → 키 둘
@@ -61,9 +61,9 @@
 29 | rule   | rule.finfilter.quick_min ↔ finQuickMin | finfilter.go:109 | 0.67 | 있음 |
 29 | rule   | rule.finfilter.peer_min ↔ finPeerMin | finfilter.go:110 | 5 | 있음 |
 29 | rule   | rule.finfilter.cb_window_years ↔ finCBWindowYear | finfilter.go:111 | 1 | 있음 |
-29 | rule   | rule.finfilter.debt_ratio_cap.C ↔ finKSICSections[C].cap | finfilter.go:125 | 1 | 있음 | 한 선언(업종 표) → 키 셋(C · F · K)
-29 | rule   | rule.finfilter.debt_ratio_cap.F ↔ finKSICSections[F].cap | finfilter.go:126 | 6 | 있음 | 한 선언(업종 표) → 키 셋
-29 | rule   | rule.finfilter.debt_ratio_cap.K ↔ finKSICSections[K].cap | finfilter.go:127 | 상한 없음(nil — 업종 평균만) | 있음 | 한 선언(업종 표) → 키 셋
+29 | rule   | rule.finfilter.debt_ratio_cap.C ↔ finKSICSections[C].cap(거울 식 rulesDebtCap("C")) | finfilter.go:125 | 1 | 있음 | 한 선언(업종 표) → 키 셋(C · F · K)
+29 | rule   | rule.finfilter.debt_ratio_cap.F ↔ finKSICSections[F].cap(거울 식 rulesDebtCap("F")) | finfilter.go:126 | 6 | 있음 | 한 선언(업종 표) → 키 셋
+29 | rule   | rule.finfilter.debt_ratio_cap.K ↔ finKSICSections[K].cap(거울 식 rulesDebtCap("K")) | finfilter.go:127 | 상한 없음(nil — 업종 평균만) | 있음 | 한 선언(업종 표) → 키 셋
 30 | rule   | rule.score.opm_high ↔ scoreOPMHigh | score.go:52 | 0.2 | 있음 |
 30 | rule   | rule.score.roe_high ↔ scoreROEHigh | score.go:53 | 0.15 | 있음 |
 30 | rule   | rule.score.profit_low ↔ scoreProfitLow | score.go:54 | 0.1 | 있음 |
@@ -100,3 +100,8 @@
 # - 행 20 lanea.go p.Tranche == 1 · == 2: 차수 번호(구조) — 규칙 값이 아님.
 # - 45행 밖(사람 표에 없음 — 뽑지 않고 보고만): lanea.go laneAEntryKind 의 maClose(s, 20) · cross(s, 20, true), laneAChasing 의 maClose(s, 60),
 #   laneASignals 의 cross(s, 60, false)(60일선 이탈), 항목 점수 *it > 2, report.go:1156 []int{4, 8}.
+#
+# ② 뒤 덧붙임(2026-12-14): 거울 쪽에서 rulesLabeled · rulesMarkets 함수를 두지 않고 rulesTree 끝에 바로 적음(R1 거울 키 ↔ 선언 시험
+#   TestR1PinMirrorKeysReadNamedDeclarations 의 AST 보행기가 rulesTree 리터럴 · 그 안 클로저만 따라감 — 보행기는 고치지 않고 표 r1MirrorRefs 에 잎 102 를 더함).
+#   시장 표는 rulesTree 안 클로저 perMarket, 부채비율 상한은 rulesDebtCap(대분류 글자) — 대분류 집합은 TestRulesDebtCapSectionsMatchFilter 가 고정.
+#   r1MirrorRefs 의 새 잎 83 개(45행)는 이 표의 「상수 이름」 칸과 하나씩 대조함(전부 일치 — 보행기 출력을 그대로 옮기지 않고 이 표와 맞춘 뒤 적음).

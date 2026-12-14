@@ -37,3 +37,16 @@
   B3 거짓: run shape · IgnoresStamp | —
   B4@372 if err != nil || again.Rules != nil 참: ShapeRefused 의 twice | H4
   B4 거짓: run shape · IgnoresStamp | —
+
+## ② 거울 · 판(D10 116 · 117 · 118 B) — rulesTree(기존 함수 본문 변경) · rulesDebtCap(새) · 시험 TestRulesDumpHasNoRuleLiterals · TestRulesSplitKeysShareOneConstant(기존 본문 변경) · rulesKeyLits · TestRulesKeyLitsOnlyKeyPosition · TestRulesDebtCapSectionsMatchFilter(새)
+# before: rules_dump.go 5f8d0ba29ae9cc56 · rules_dump_test.go 3dbfe37c7e2f…(① · ①′ 가 안 건드림 — 시작 커밋과 같음) / after: rules_dump.go 24664be79974d700 · rules_dump_test.go 28405e43678aaab5
+- rulesTree(rules_dump.go): 분기 0 → 0 · 반환 2 → 3(새 클로저 perMarket 의 return 하나). 리터럴 원소만 늘어남(쪼갬 · price · laneA.logic_stop · 이름표 다섯).
+  분기 없음 — 잎마다 값 · 참조는 TestRulesFileMatchesCode(바이트) · TestR1PinMirrorKeysReadNamedDeclarations(잎 ↔ 선언 이름) · TestRulesFileKeysMatch1209(키 집합) | R1 · R3 · R5 · R6 · R7
+- rulesDebtCap(새): 분기 3 · 반환 2. B1@439 range · B2@440 if s.section != section(continue) · B3@443 if s.cap == nil 참(K → 「상한 없음」 글자) / 거짓(C · F → 수)
+  — 셋 다 거울 생성(TestRulesFileMatchesCode — 파일 값 C 1 · F 6 · K 글자). 표에 없는 대분류 panic: 도달 불가(키 셋이 표와 같음 — TestRulesDebtCapSectionsMatchFilter).
+- TestRulesDumpHasNoRuleLiterals: 분기 30 → 34. difflib 정렬 — 새 B18@311 case keyLits[x](키 자리 예외) · B19@313 case rulesMidFormula 글자(식 예외) ·
+  B24@323 if x.Name == "rulesMidFormula"(참조 셈) · B34@352 if mid != 1 || midRefs != 1. 나머지 순서 · 종류 같음.
+  B18 참: rules_dump.go 의 키 리터럴(ma60_days 등) | R10(끄면 실패) · B19 참: rulesMidFormula 한 곳 | R9(글자를 바꾸면 실패) · B34 참: 없음(정상 GREEN) | R9
+- TestRulesSplitKeysShareOneConstant: 분기 4 → 5. 쌍 하나(laneB.averaging.qty_min ↔ rule.account.qty_unit.KR — 표 원소라 분기 아님) · 새 B5@609 if laneBReady.Cmp(valUpsideReady) != 0.
+- rulesKeyLits(새, 시험 도우미): 분기 8 · 반환 3 — TestRulesKeyLitsOnlyKeyPosition(지어낸 소스: rulesObj 원소 · 중첩 · rulesKV · []rulesKV · 세 칸 원소) | R8
+- TestRulesDebtCapSectionsMatchFilter(새): 거울 debt_ratio_cap 키 순서 = finKSICSections 순서.

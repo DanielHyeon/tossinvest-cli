@@ -1,0 +1,141 @@
+{
+  "file": "tools/a233-lane-paper-compare/rules_dump_test.go",
+  "source_sha256": "3dbfe37c7e2fc43637601dc00482c279d488bb5dcf0776a3aaef275c1b56e2d0",
+  "package": "main",
+  "function": "TestRulesSplitKeysShareOneConstant",
+  "signature": "TestRulesSplitKeysShareOneConstant(params=1, results=0)",
+  "start": {
+    "line": 486,
+    "column": 1
+  },
+  "end": {
+    "line": 506,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 488,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "range",
+      "at": {
+        "line": 491,
+        "column": 2
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "if",
+      "at": {
+        "line": 498,
+        "column": 3
+      }
+    },
+    {
+      "id": "B4",
+      "kind": "if",
+      "at": {
+        "line": 503,
+        "column": 2
+      }
+    }
+  ],
+  "returns": null,
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 487,
+        "column": 17
+      },
+      "text": "rulesLeaves"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 487,
+        "column": 29
+      },
+      "text": "readRulesFile"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 489,
+        "column": 3
+      },
+      "text": "t.Fatal"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 499,
+        "column": 4
+      },
+      "text": "t.Errorf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 503,
+        "column": 5
+      },
+      "text": "laneBBuy.Cmp"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 504,
+        "column": 3
+      },
+      "text": "t.Errorf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 504,
+        "column": 47
+      },
+      "text": "laneBBuy.RatString"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 504,
+        "column": 69
+      },
+      "text": "valUpsideBuy.RatString"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 487,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 496,
+        "column": 3
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 497,
+        "column": 3
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

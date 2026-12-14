@@ -32,3 +32,18 @@ HEAD 시작 = 끝: True
 # 단계 수 옛 = 새(2305) — 새 모양 가드가 정상 입력(스위트의 Run · Verify 단계)을 거절한 수 0(거절했다면 그 시험이 실패하거나 단계 수가 줄었음; 양쪽 go test rc 0).
 # 알려진 결과: 12-13 판 코드가 쓴 「판 찍힌 단계」 는 새 코드 verify 에서 inputs_sha256 불일치로 걸림. 저장소에 저장된 판 찍힌 단계 픽스처는 0 개
 #   (rg '"rules":{' — testdata · change 폴더의 json 0, 하네스 코드 문자열과 r1p2-ab.txt 글뿐) → 저장소 안에서 깨지는 저장본 없음. 상태 폴더는 읽지 않아 운영 원장 수는 모름.
+#
+# ── ② 거울 · 판(옛 = ①′ 커밋 b12b49c76, 새 = ② 커밋 직전 작업 트리), mode mirror — 덧붙임 A 9 의 센 기준 ──
+# 첫 판 BAD 12 · 둘째 판(산출을 남겨 직접 봄) BAD 4 — 전부 판정 밖: ⓐ 시험이 지금 판 글자 + 지어낸 sha(f×64)로 찍은 단계 1(001717) — 끝 rules 멤버의 판 글자만
+# 다름 · 그 리포트 1(「2026-12-13 (sha256 ffffffffffff)」 → 「2026-12-14 (sha256 ffffffffffff)」) ⓑ 리포트 둘의 순서 맞바뀜(R000150 ↔ R000151 — 같은 두 글이 자리만 바뀜,
+# 첫 판의 6 개 단계 순번도 같은 맵 순서) — ⓐ 가 다중집합 대조를 막아 ⓑ 가 BAD 로 남았음. 하네스를 넓혀(판 멤버 값만 다름 · 판 글자만 다름 — 셈은 따로) 다시 돈 결과가 아래임.
+mode mirror · base b12b49c76 · HEAD b12b49c7650a94af4d24840deaaa35ef251b3c71 · 새 쪽에서 뺀 시험 파일 []
+판 옛 2026-12-13 391b1e9ac537 · 새 2026-12-14 6c3d3768ea19
+old: go test rc 0
+new: go test rc 0
+stages old 2317 new 2317 · reports old 164 new 164
+{"stages": 2317, "rel_same": 2317, "signals_same": 2317, "inputs_same": 1989, "inputs_rules_only": 327, "inputs_rules_only_other_sha": 1, "accounts_same": 2317, "accounts_sha_only": 0, "stamped_stages": 501, "unstamped_stages": 1816, "new_sha_is_input_without_rules": 0, "fixture_no_hash": 0, "reports": 164, "reports_same": 146, "reports_stamp_only": 18, "BAD": 0}
+HEAD 시작 = 끝: True
+# 판정: 단계 2317 — signals.json 2317 · accounts.json 2317 전부 바이트 동일(①′ 덕에 inputs_sha256 도 같음) · inputs.json 은 1989 동일 + 판 멤버 값만 다름 328
+#   (지금 판 도장 2026-12-13 391b1e9ac537 → 2026-12-14 6c3d3768ea19 가 327 · 시험이 지어낸 sha 1) — 그 밖 바이트 동일. 판 찍힌 단계 501 중 나머지 173 은
+#   시험이 다른 판 글자로 찍은 단계라 양쪽 같음. 리포트 164 = 동일 146 + 판 표시만 다름 18. 골든: lot1b 판 줄 한 줄만(r1m-golden-diff.txt). BAD 0.

@@ -125,7 +125,25 @@ HASH = [
                  'rest := slices.Concat(inRaw[:bytes.LastIndex(inRaw[:len(inRaw)-len(tail)], []byte(",\\""))], []byte("}\\n"))')], "판 멤버 앞의 다른 마지막 멤버까지 뺌"),
 ]
 
-GROUPS = {"pre": PRE, "post": POST, "hash": HASH}
+RD, RT = "rules_dump.go", "rules_dump_test.go"
+MIRROR = [
+    # ② 거울 · 판(D10 116 · 117) — 거울 쪽 변이(브리프 「거울 쪽 변이 6개 이상」). 같은 값을 다른 선언에서 읽는 변이는 거울 바이트가 같아 표류 시험으로는 못 봄(한계 — 보고).
+    ("R1", RD, [('{"pass_score", laneAPass},', '{"pass_score", laneAFull},')], "키가 다른 선언(값 다름)을 읽음"),
+    ("R2", RD, [('{"ma20_days", laneAItem7MA20Days},', '{"ma20_days", ma20Days},')], "키가 다른 선언(값 같음 · 역할 다름 — 국면 20일선)을 읽음"),
+    ("R3", RD, [('\t\t\t{"tr_previous_close", "previous_close"},\n\t\t\t{"price_anchor", "signal_close"},',
+                 '\t\t\t{"tr_previous_close", "signal_close"},\n\t\t\t{"price_anchor", "previous_close"},')], "쪼갠 두 키 값을 맞바꿈"),
+    ("R4", RD, [('{"price", rulesObj{{"rounding", rulesObj{{"KRW", rulesNum(priceUnit[MarketKR])}, {"USD", rulesNum(priceUnit[MarketUS])}}}}},',
+                 '{"price", rulesObj{{"rounding", rulesObj{{"KRW", rulesNum(moneyUnit[MarketKR])}, {"USD", rulesNum(moneyUnit[MarketUS])}}}}},')], "price.rounding 이 다른 표(moneyUnit — 값 같음)를 읽음"),
+    ("R5", RD, [('{"price", rulesObj{{"rounding", rulesObj{{"KRW", rulesNum(priceUnit[MarketKR])}, {"USD", rulesNum(priceUnit[MarketUS])}}}}},',
+                 '{"price", rulesObj{{"rounding", rulesObj{{"KRW", rulesNum(qtyUnit[MarketKR])}, {"USD", rulesNum(qtyUnit[MarketUS])}}}}},')], "price.rounding 이 다른 표(qtyUnit — US 값 다름)를 읽음"),
+    ("R6", RD, [('const rulesMirrorEdition = "2026-12-14"', 'const rulesMirrorEdition = "2026-12-13"')], "새 판 글자를 파일 이름에만 반영(상수는 옛 판)"),
+    ("R7", RD, [('[]string{LogicStopOperatingTurn, LogicStopConvertibleBond, LogicStopAuditNonClean}', '[]string{LogicStopOperatingTurn, LogicStopConvertibleBond}')], "레인 A 논리 손절 KR 사유 코드 하나를 뺌"),
+    ("R8", RT, [('\t\t\tif b, ok := c.Elts[0].(*ast.BasicLit); ok && b.Kind == token.STRING {\n\t\t\t\tkeys[b] = true\n\t\t\t}',
+                 '\t\t\tif b, ok := c.Elts[0].(*ast.BasicLit); ok && b.Kind == token.STRING {\n\t\t\t\tkeys[b] = true\n\t\t\t}\n\t\t\tif b, ok := c.Elts[1].(*ast.BasicLit); ok && b.Kind == token.STRING {\n\t\t\t\tkeys[b] = true\n\t\t\t}')], "키 자리 예외를 값 자리로 넓힘"),
+    ("R9", RD, [('const rulesMidFormula = "중간값 = (최고 + 최저) / 2"', 'const rulesMidFormula = "중간값 = (최고 + 최저) / 3"')], "식 글자의 숫자를 바꿈(예외는 그 글자 그대로 한 곳뿐)"),
+    ("R10", RT, [('\t\tswitch id, _ := c.Type.(*ast.Ident); {', '\t\tif true {\n\t\t\treturn true\n\t\t}\n\t\tswitch id, _ := c.Type.(*ast.Ident); {')], "키 자리 예외를 통째로 끔(키 이름 숫자가 걸리는지)"),
+]
+GROUPS = {"pre": PRE, "post": POST, "hash": HASH, "mirror": MIRROR}
 M = GROUPS[GROUP]
 ns["M"] = M
 

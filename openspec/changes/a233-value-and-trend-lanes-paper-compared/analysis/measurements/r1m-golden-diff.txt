@@ -1,0 +1,13 @@
+# r1m-golden-diff — R1m ② 판 올림(2026-12-13 → 2026-12-14) 뒤 골든 diff 전문(rtk proxy git diff -- tools/a233-lane-paper-compare/testdata).
+# 판 줄이 든 골든은 lot1b 하나(v5d 골든은 「판 기록 없음 단계 4」 — 판 글자 없음, 바뀌지 않음). 판 줄 밖 변화 0.
+diff --git a/tools/a233-lane-paper-compare/testdata/a233-lot1b-report-golden.txt b/tools/a233-lane-paper-compare/testdata/a233-lot1b-report-golden.txt
+index 279b95fb3..a4e938589 100644
+--- a/tools/a233-lane-paper-compare/testdata/a233-lot1b-report-golden.txt
++++ b/tools/a233-lane-paper-compare/testdata/a233-lot1b-report-golden.txt
+@@ -1,5 +1,5 @@
+ # a233 레인 A · B · B-noavg 종이 계좌 비교 — 기준일 2026-02-26 (관측 시작 2026-02-24, 마지막 상태 2026-02-26 — 두 시장 중 이른 쪽, 0주)
+-규칙 판 — 기록: 2026-12-13 (sha256 391b1e9ac537) 단계 12
++규칙 판 — 기록: 2026-12-14 (sha256 6c3d3768ea19) 단계 12
+ 
+ ## 한계 — 먼저 읽을 것
+ 
