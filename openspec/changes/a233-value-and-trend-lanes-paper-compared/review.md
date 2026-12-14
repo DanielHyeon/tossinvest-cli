@@ -1796,7 +1796,7 @@ Manager 가 아래 「대조」 칸의 항목을 코드에서 직접 다시 읽�
 - 사람 승인(D10 116 「통과하면 기능 브랜치 push 승인」)에 따라 기능 브랜치 일반 push. tasks 3.36 체크.
 
 
-## 59. R1m — 거울 정리 · 식 안 숫자 뽑기 · 입력 해시가 판을 덮지 않게 · 판 2026-12-14(D10 116 · 117 · 118) — Manager 독립 검증(2026-12-14, 로컬 병합 `3fe8b680c` — **생존 셋 → 처분 D10 119: 기능 브랜치 push 함 · 후속 로트 R1m2 · 3.37 미체크**)
+## 59. R1m — 거울 정리 · 식 안 숫자 뽑기 · 입력 해시가 판을 덮지 않게 · 판 2026-12-14(D10 116 · 117 · 118) — Manager 독립 검증(2026-12-14, 로컬 병합 `3fe8b680c` — **생존 셋 → R1m2-A 로 닫음(§60)**)
 
 - 로트 `feat/a233-r1m-mirror-cleanup` 커밋 여섯(시작 `47153095b`): ⓪ `386a5b82b`(시험만) → ① `ac022224a`(뽑기) → ①′ `b12b49c76`(해시) → ② `59e493711`(거울 · 판) → ③ `01d1385d2`(경고) → `b5a16a6f5`(자기 리뷰 · 시험 하나) → 로컬 병합 `3fe8b680c`(기능 브랜치 `5d53bac14` 위, 충돌 0).
 - **범위 확인**(`git show --stat` 커밋마다): ⓪ 생산 `.go` 0줄 · ① 생산 일곱 파일(`account_day.go` · `assemble_laneb.go` · `edgar.go` · `lanea.go` · `laneb.go` · `report.go` · `valuation.go`, +54 −16 — 선언과 그 이름을 쓰는 자리뿐) · ①′ `state.go`(+39 −4) · `rules_stamp.go` 주석 2줄 · ② `rules_dump.go` · 새 거울 `rules/rules-2026-12-14.json` · 시험 표 둘 · 골든 한 줄 · `docs/a233-rules-editions.md` · ③ `report_l1.go` 2줄 + 시험. 도구 폴더 · change 폴더 · `docs/a233-rules-editions.md` 밖 0줄. 옛 거울 `rules-2026-12-13.json` · `offline_reach_test.go` 0줄. `r1_pin_test.go` 는 표 `r1MirrorRefs` 안에서만 바뀜(`git diff -U0` 의 두 묶음이 둘 다 그 표 안 — 걷는 코드 0줄). 골든은 `a233-lot1b-report-golden.txt` 의 판 줄 한 줄.
@@ -1827,3 +1827,22 @@ Manager 가 아래 「대조」 칸의 항목을 코드에서 직접 다시 읽�
   6. 「중간값」 은 통계의 중앙값이 아니라 최근 `sideways_weeks` 주 주봉 종가의 (최고 + 최저) / 2(거울 식 글자가 그렇게 적음).
 - **처분**(D10 119, 2026-12-14 — 사람 답 「네」): 병합 `3fe8b680c` · 이 기록을 기능 브랜치에 일반 push(생존 셋이 열린 채 — 사람 승인, 원격 `85e60a475`).
 - **처분 정정**(D10 120, 2026-12-14 — 회신 문서, push 뒤 도착): 로트를 둘로 — **A**(tasks 3.38, 시험 전용 · 생산 0줄: 생존 셋 + 「해시는 판을 읽지 않는다」 + 문서 한 줄 → Manager 가 G1 · G2 · G7 을 다시 돌려 셋 다 죽은 뒤 push) → **B**(tasks 3.39: 다섯 자리 + `bottom.recent_weeks: 2`, A 뒤에 엶 · 생존 0 확인 뒤 push). 주봉 바닥의 5 는 뽑지 않고 거울에도 넣지 않음(관계로 고정). 4번 = 사람 쪽 `run` 기록 없음 · 남아 있으면 재실행 대상. 5번 = 그대로, 별도 로트 없음. 문서가 정한 순서(A 먼저 → push)와 달리 R1m 병합 · 기록은 이미 올라가 있음(되돌리지 않음 — force 금지). 3.37 체크는 A 가 닫힌 뒤.
+
+## 60. R1m2-A — 시험 전용 로트(생산 0줄): R1m 생존 셋을 시험으로 닫음(D10 120) — Manager 독립 검증(2026-12-14, 병합 `315b5076c` — **닫음**)
+
+- 로트 `feat/a233-r1m2-gaps` 커밋 둘(시작 `85e60a475`): `328753d3e`(새 시험 `r1m2a_pins_test.go` 170줄 · 하네스 · 변이 기록) → `76b2a69a9`(`docs/a233-rules-editions.md` 한 줄 — 사람 문장 그대로) → 로컬 병합 `315b5076c`. 바뀐 파일 넷, 생산 `.go` · 기존 시험 · 거울 · 골든 0줄.
+- **재실행**(병합 트리 사본 · 상한 6G): 최상위 PASS **745** · FAIL 0(45.2 s) · `go vet` rc 0 · `gofmt -l` 빈 출력. 745 = 741 + 새 시험 넷.
+- **새 시험이 드는 사실**(Manager 가 시험 파일 전문을 읽음 — 기대값은 손 셈, 머리 주석에 셈):
+  - `TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo`: 앞 창 = 「6주 − 최근 2주」(뒤에서 여섯째 ~ 셋째). 네 주 각각이 최저일 때 그 주가 기준이 됨(최근 위 → 참 · 아래 → 거짓), 6주 창 밖의 최저는 기준 밖.
+  - `TestR1m2aWeeklyBottomWindowEdges`: 앞 창의 끝(뒤에서 셋째는 듦 · 둘째는 안 듦)과 최근 창의 시작(뒤에서 둘째만 아래 → 거짓 · 마지막만 아래 → 거짓 · 기준과 같으면 안 깸)을 나눈 단언.
+  - `TestR1m2aItem7AllUpReadsMA20`: 여섯 이평이 서로 다른 값인 픽스처 — 20일선 위 · 5일선 아래 → 2점, 5일선 위 · 20일선 아래 → 1점.
+  - `TestR1m2aItem7AllUpWeekAndMonthEach`: 20주선만 · 10개월선만 어긋나면 각각 1점(바탕 2점) — 기존 시험에 없던 공백(구현자 1차 변이에서 발견).
+- **「해시는 판을 읽지 않는다」**: 새로 쓰지 않음 — `r1m_hash_test.go` `TestR1mInputsHashIgnoresStamp` 가 같은 입력에 판 없음 · 판 A · 판 B 를 실어도 `accounts.json` 이 `inputs_sha256` 포함 바이트 동일임을 이미 단언(R1m 해시 변이 6/6 이 그 시험들에 잡힘, §59).
+- **변이 — 전부 Manager 가 병합 트리에서 직접 돌림**(`analysis/mutation/r1m2a-merged-mutations.txt`, 무변이 대조군 앞뒤 GREEN · 원본 sha256 불변 · HEAD 시작 = 끝 · 사본 잔여 0):
+  - R1m Manager 변이 재실행: **G1 · G2 · G7 셋 다 CAUGHT**(G1 `…PriorIsSixWeeksMinusRecentTwo/뒤에서 다섯째(루프 첫 주)…` · G2 같은 시험과 `…WindowEdges` · G7 `TestR1m2aItem7AllUpReadsMA20`).
+  - 구현자 변이 14: CAUGHT 12 · SURVIVED 2(A2 · A6).
+  - Manager 독립 변이 6(`analysis/harness/r1m2a_mgr_mutation/mutate.py` — 앞 창이 최고를 집음 · 최근 창을 맨 앞 주와 견줌 · 길이 가드 · 두 경계를 같이 옮김 5 + 1 · 3 + 3 · 「모두 위」 일 조건이 20주선): **6/6 CAUGHT**.
+  - **A2 · A6 은 동등 변이**(Manager 가 `weeklyBottom` 을 읽고 따로 확인): A2(앞 창 시작 −5 → −6)가 더 보는 주는 `prior` 가 이미 기준으로 잡은 주라 자기 자신보다 낮을 수 없고, A6(최근 창 시작 −2 → −3)가 더 보는 주는 앞 창 안의 주라 앞 창 최저보다 낮을 수 없음 — 결과가 달라지는 입력이 없음. 시험 공백이 아님.
+- 주봉 바닥의 `5` 는 뽑지 않음(D10 120) — 위 시험이 관계로 고정(G1 · A1 · A7 · A8 · H4 · H5 가 그 자리를 건드리는 변이).
+- gstack 리뷰: 생략 — 시험 전용 · 생산 0줄(not-applicable). 비례 원칙: 변이로 닫음.
+- 이것으로 §59 의 생존 셋은 닫힘 → tasks 3.37 · 3.38 체크. 다음은 로트 B(3.39).
