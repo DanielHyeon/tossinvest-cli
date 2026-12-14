@@ -1,0 +1,74 @@
+# r1m-mutations — R1m 변이 원장(사람 결정 D10 117 조건 2 · 3, D10 118). 하네스 analysis/harness/r1m_mutation/mutate.py(메모리 상한 6G, 사본에서만 변이).
+# 표는 사람 표 45행 번호 순. 「⓪ 시험」 = R1m ⓪ 이 새로 넣은 r1m_pins_test.go 의 시험, 「기존」 = 시작 커밋 47153095b 에 이미 있던 시험.
+# 줄 원문은 하네스 출력 그대로(잘림 없음).
+#
+# ── pre ⓪ (뽑기 전 코드 — 시작 커밋 47153095b, 식 안 숫자를 한 칸 올림) ──
+# 1차 판(시험 넣기 전, 2026-12-14): CAUGHT 7 · SURVIVED 11 — 살아남은 것: P18a~f · P19 · P20a · P20b · P26 · P42(행 18 · 19 · 20 · 26 · 42).
+#   SOURCE sha256 beb5bd01a19764a1c2151f835875baa940175f9f96ed5d89937c6131318385a5
+#   CONTROL (무변이) SURVIVED []
+#   P18a SURVIVED | 행 18 항목 7 5일선 5 → 6 | lanea.go | 잡은 시험: -
+#   P18b SURVIVED | 행 18 항목 7 20일선 20 → 21 | lanea.go | 잡은 시험: -
+#   P18c SURVIVED | 행 18 항목 7 60일선 60 → 61 | lanea.go | 잡은 시험: -
+#   P18d SURVIVED | 행 18 항목 7 120일선 120 → 121 | lanea.go | 잡은 시험: -
+#   P18e SURVIVED | 행 18 항목 7 20주선 20 → 21 | lanea.go | 잡은 시험: -
+#   P18f SURVIVED | 행 18 항목 7 10개월선 10 → 11 | lanea.go | 잡은 시험: -
+#   P19 SURVIVED | 행 19 목표 뒤 이탈 20일선 20 → 21 | lanea.go | 잡은 시험: -
+#   P20a SURVIVED | 행 20 역배열 2차 20일선 20 → 21 | lanea.go | 잡은 시험: -
+#   P20b SURVIVED | 행 20 역배열 3차 60일선 60 → 61 | lanea.go | 잡은 시험: -
+#   P26 SURVIVED | 행 26 주봉 바닥 6주 → 7 | laneb.go | 잡은 시험: -
+#   P28 CAUGHT | 행 28 간이식 EPS 배수 10 → 11 | valuation.go | 잡은 시험: TestValFairValueGoldenAndFloor, TestValFairValueGoldenAndFloor/quick_golden, TestValTTMQuarterReversal
+#   P36a CAUGHT | 행 36 상승여력 내림 단위 0.000001 → 0.000002 | assemble_laneb.go | 잡은 시험: TestAssembleLaneBKR
+#   P36b CAUGHT | 행 36 상승여력 소수 자릿수 6 → 7 | assemble_laneb.go | 잡은 시험: TestAssembleLaneBKR
+#   P40a CAUGHT | 행 40 경고 분모 10 → 11 | report.go | 잡은 시험: TestReportBelow20Above200Boundary
+#   P40b CAUGHT | 행 40 경고 분자 3 → 4 | report.go | 잡은 시험: TestReportBelow20Above200Boundary
+#   P41 CAUGHT | 행 41 US 무배당 회계연도 3 → 4 | edgar.go | 잡은 시험: TestEdgarDPSDividendEvidenceConcepts, TestEdgarDPSThreeYearRule
+#   P42 SURVIVED | 행 42 52주 고가 깊은 묶음 0.6 → 0.7 | report.go | 잡은 시험: -
+#   P45 CAUGHT | 행 45 갭 절반 배율 0.5 → 0.6 | account_day.go | 잡은 시험: TestEntryGapRules, TestRunUSLaneAReachesGapRule
+#   CONTROL-END (무변이) SURVIVED []
+#   SOURCE sha256 beb5bd01a19764a1c2151f835875baa940175f9f96ed5d89937c6131318385a5 unchanged
+#   합계 CAUGHT 7 · SURVIVED 11
+# 2차 판(⓪ 시험 r1m_pins_test.go 를 넣은 뒤, 생산 .go 0줄): CAUGHT 18 · SURVIVED 0.
+SOURCE sha256 1818955f2010f757211790b609fe83ac51cacb052067cb7219e5171a08a8b7ae
+CONTROL (무변이) SURVIVED []
+P18a CAUGHT | 행 18 항목 7 5일선 5 → 6 | lanea.go | 잡은 시험: TestR1mItem7DayWindows
+P18b CAUGHT | 행 18 항목 7 20일선 20 → 21 | lanea.go | 잡은 시험: TestR1mItem7DayWindows
+P18c CAUGHT | 행 18 항목 7 60일선 60 → 61 | lanea.go | 잡은 시험: TestR1mItem7DayWindows
+P18d CAUGHT | 행 18 항목 7 120일선 120 → 121 | lanea.go | 잡은 시험: TestR1mItem7DayWindows
+P18e CAUGHT | 행 18 항목 7 20주선 20 → 21 | lanea.go | 잡은 시험: TestR1mItem7WeekMonthWindows
+P18f CAUGHT | 행 18 항목 7 10개월선 10 → 11 | lanea.go | 잡은 시험: TestR1mItem7WeekMonthWindows
+P19 CAUGHT | 행 19 목표 뒤 이탈 20일선 20 → 21 | lanea.go | 잡은 시험: TestR1mTargetBreakMA20
+P20a CAUGHT | 행 20 역배열 2차 20일선 20 → 21 | lanea.go | 잡은 시험: TestR1mInverseTrancheWindows
+P20b CAUGHT | 행 20 역배열 3차 60일선 60 → 61 | lanea.go | 잡은 시험: TestR1mInverseTrancheWindows
+P26 CAUGHT | 행 26 주봉 바닥 6주 → 7 | laneb.go | 잡은 시험: TestR1mWeeklyBottomSixWeeks
+P28 CAUGHT | 행 28 간이식 EPS 배수 10 → 11 | valuation.go | 잡은 시험: TestValFairValueGoldenAndFloor, TestValFairValueGoldenAndFloor/quick_golden, TestValTTMQuarterReversal
+P36a CAUGHT | 행 36 상승여력 내림 단위 0.000001 → 0.000002 | assemble_laneb.go | 잡은 시험: TestAssembleLaneBKR
+P36b CAUGHT | 행 36 상승여력 소수 자릿수 6 → 7 | assemble_laneb.go | 잡은 시험: TestAssembleLaneBKR
+P40a CAUGHT | 행 40 경고 분모 10 → 11 | report.go | 잡은 시험: TestReportBelow20Above200Boundary
+P40b CAUGHT | 행 40 경고 분자 3 → 4 | report.go | 잡은 시험: TestReportBelow20Above200Boundary
+P41 CAUGHT | 행 41 US 무배당 회계연도 3 → 4 | edgar.go | 잡은 시험: TestEdgarDPSDividendEvidenceConcepts, TestEdgarDPSThreeYearRule
+P42 CAUGHT | 행 42 52주 고가 깊은 묶음 0.6 → 0.7 | report.go | 잡은 시험: TestR1mTakeProfitDeepHigh52
+P45 CAUGHT | 행 45 갭 절반 배율 0.5 → 0.6 | account_day.go | 잡은 시험: TestEntryGapRules, TestRunUSLaneAReachesGapRule
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 1818955f2010f757211790b609fe83ac51cacb052067cb7219e5171a08a8b7ae unchanged
+합계 CAUGHT 18
+#
+# pre 표(행 · 변이 · 잡은 시험 · ⓪ 시험이냐)
+# 행 | 변이 | 옛 → 새 | 잡은 시험 | ⓪/기존
+18 | P18a | 5일선 5 → 6 | TestR1mItem7DayWindows | ⓪
+18 | P18b | 20일선 20 → 21(목록 · ma[20] 세 곳) | TestR1mItem7DayWindows | ⓪
+18 | P18c | 60일선 60 → 61(목록 · ma[60] 두 곳) | TestR1mItem7DayWindows | ⓪
+18 | P18d | 120일선 120 → 121 | TestR1mItem7DayWindows | ⓪
+18 | P18e | 20주선 20 → 21 | TestR1mItem7WeekMonthWindows | ⓪
+18 | P18f | 10개월선 10 → 11 | TestR1mItem7WeekMonthWindows | ⓪
+19 | P19  | 목표 뒤 이탈 20일선 20 → 21 | TestR1mTargetBreakMA20 | ⓪
+20 | P20a | 역배열 2차 20일선 20 → 21 | TestR1mInverseTrancheWindows | ⓪
+20 | P20b | 역배열 3차 60일선 60 → 61 | TestR1mInverseTrancheWindows | ⓪
+26 | P26  | 주봉 바닥 6주 → 7(두 곳) | TestR1mWeeklyBottomSixWeeks | ⓪
+28 | P28  | 간이식 EPS 배수 10 → 11 | TestValFairValueGoldenAndFloor · TestValTTMQuarterReversal | 기존
+36 | P36a | 상승여력 내림 단위 0.000001 → 0.000002 | TestAssembleLaneBKR | 기존
+36 | P36b | 상승여력 소수 자릿수 6 → 7 | TestAssembleLaneBKR | 기존
+40 | P40a | 경고 분모 10 → 11 | TestReportBelow20Above200Boundary | 기존
+40 | P40b | 경고 분자 3 → 4 | TestReportBelow20Above200Boundary | 기존
+41 | P41  | US 무배당 회계연도 3 → 4 | TestEdgarDPSDividendEvidenceConcepts · TestEdgarDPSThreeYearRule | 기존
+42 | P42  | 52주 고가 깊은 묶음 0.6 → 0.7 | TestR1mTakeProfitDeepHigh52 | ⓪
+45 | P45  | 갭 절반 배율 0.5 → 0.6 | TestEntryGapRules · TestRunUSLaneAReachesGapRule | 기존
