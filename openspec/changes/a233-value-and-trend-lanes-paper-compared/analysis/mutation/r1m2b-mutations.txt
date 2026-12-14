@@ -1,0 +1,49 @@
+# r1m2b-mutations — R1m2-B(45행 밖 식 안 숫자 다섯 자리 + 주봉 바닥 「최근 2주」 를 이름으로 뽑아 거울에 — 사람 회신 2026-12-14 D10 120) 변이 원장.
+# 하네스: analysis/harness/r1m2b_mutation/mutate.py(묶음 pre · post · mirror). 메모리 상한 6G · 사본에서만 변이 · 무변이 대조군 앞뒤 GREEN ·
+# 앵커 일치 수 단언(아니면 NOT_APPLIED) · 원본 sha256 불변(testdata/ · rules/ 하위까지). 줄 원문은 하네스 출력 그대로(잘림 없음).
+# 「한 칸」 = 정수 +1(D10 117 (라)). 한 값 두 자리(진입 20일선 · 최근 2주)는 자리마다 하나씩 + 둘 다 하나, []int{4, 8} 은 숫자마다 하나.
+# 새 시험 파일 = tools/a233-lane-paper-compare/r1m2b_pins_test.go(⓪ — 시험 함수 다섯).
+#
+# ── pre 1차(⓪ 시험 넣기 전 — 시작 커밋 edd343743 그대로): CAUGHT 3 · SURVIVED 8 ──
+#   생존 8 = P1a · P1b · P1c(진입 20일선) · P2(추격 60일선) · P3(60일선 이탈) · P4(항목 점수 최대 2) · P5b(사후 수익률 8주) · P6b(최근 창 시작 — 동등 변이, 아래)
+#   SOURCE sha256 1dbe095c167b6f760b736c2d7d3bff6bf3fdcea752fa28a833407a1e5afed149
+#   CONTROL (무변이) SURVIVED []
+#   P1a SURVIVED | 1 진입 20일선 — 눌림 자리(maClose) 20 → 21 | lanea.go | 잡은 시험: -
+#   P1b SURVIVED | 1 진입 20일선 — 회복 돌파 자리(cross) 20 → 21 | lanea.go | 잡은 시험: -
+#   P1c SURVIVED | 1 진입 20일선 — 두 자리 함께 20 → 21 | lanea.go | 잡은 시험: -
+#   P2 SURVIVED | 2 추격 60일선 60 → 61 | lanea.go | 잡은 시험: -
+#   P3 SURVIVED | 3 60일선 이탈 60 → 61 | lanea.go | 잡은 시험: -
+#   P4 SURVIVED | 4 항목 점수 최대 2 → 3 | lanea.go | 잡은 시험: -
+#   P5a CAUGHT | 5 사후 수익률 첫 시점 4주 → 5 | report.go | 잡은 시험: TestReportForwardReturnNeedsCurrentBar, TestReportSeriesDefectsDoNotBreakReport
+#   P5b SURVIVED | 5 사후 수익률 둘째 시점 8주 → 9 | report.go | 잡은 시험: -
+#   P6a CAUGHT | 6 최근 2주 — 앞 창의 끝 자리 2 → 3 | laneb.go | 잡은 시험: TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo, TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo/뒤에서_셋째가_최저_·_최근_위, TestR1m2aWeeklyBottomWindowEdges, TestR1m2aWeeklyBottomWindowEdges/ⓐ_앞_창_끝_—_뒤에서_셋째는_앞_창
+#   P6b SURVIVED | 6 최근 2주 — 최근 창의 시작 자리 2 → 3(R1m2-A A6 과 같은 손짓 — 동등 변이) | laneb.go | 잡은 시험: -
+#   P6c CAUGHT | 6 최근 2주 — 두 자리 함께 2 → 3 | laneb.go | 잡은 시험: TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo, TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo/뒤에서_셋째가_최저_·_최근_위, TestR1m2aWeeklyBottomWindowEdges, TestR1m2aWeeklyBottomWindowEdges/ⓐ_앞_창_끝_—_뒤에서_셋째는_앞_창
+#   CONTROL-END (무변이) SURVIVED []
+#   SOURCE sha256 1dbe095c167b6f760b736c2d7d3bff6bf3fdcea752fa28a833407a1e5afed149 unchanged
+#   합계 CAUGHT 3 · SURVIVED 8
+#   rc 0 HEAD start=end true
+#
+# ── pre 2차(r1m2b_pins_test.go 를 넣은 뒤, 생산 .go 0줄): CAUGHT 10 · SURVIVED 1(P6b — 동등 변이) ──
+SOURCE sha256 ef7cdf920d89f8703a7fdf388f3ba14badce98299fb0c12b66cae3cece1bcd91
+CONTROL (무변이) SURVIVED []
+P1a CAUGHT | 1 진입 20일선 — 눌림 자리(maClose) 20 → 21 | lanea.go | 잡은 시험: TestR1m2bEntryMA20TwoSites
+P1b CAUGHT | 1 진입 20일선 — 회복 돌파 자리(cross) 20 → 21 | lanea.go | 잡은 시험: TestR1m2bEntryMA20TwoSites
+P1c CAUGHT | 1 진입 20일선 — 두 자리 함께 20 → 21 | lanea.go | 잡은 시험: TestR1m2bEntryMA20TwoSites
+P2 CAUGHT | 2 추격 60일선 60 → 61 | lanea.go | 잡은 시험: TestR1m2bChasingMA60
+P3 CAUGHT | 3 60일선 이탈 60 → 61 | lanea.go | 잡은 시험: TestR1m2bMA60ExitBreak
+P4 CAUGHT | 4 항목 점수 최대 2 → 3 | lanea.go | 잡은 시험: TestR1m2bItemPointsMax2
+P5a CAUGHT | 5 사후 수익률 첫 시점 4주 → 5 | report.go | 잡은 시험: TestReportForwardReturnNeedsCurrentBar, TestReportSeriesDefectsDoNotBreakReport
+P5b CAUGHT | 5 사후 수익률 둘째 시점 8주 → 9 | report.go | 잡은 시험: TestR1m2bSignalReturnsEightWeeks
+P6a CAUGHT | 6 최근 2주 — 앞 창의 끝 자리 2 → 3 | laneb.go | 잡은 시험: TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo, TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo/뒤에서_셋째가_최저_·_최근_위, TestR1m2aWeeklyBottomWindowEdges, TestR1m2aWeeklyBottomWindowEdges/ⓐ_앞_창_끝_—_뒤에서_셋째는_앞_창
+P6b SURVIVED | 6 최근 2주 — 최근 창의 시작 자리 2 → 3(R1m2-A A6 과 같은 손짓 — 동등 변이) | laneb.go | 잡은 시험: -
+P6c CAUGHT | 6 최근 2주 — 두 자리 함께 2 → 3 | laneb.go | 잡은 시험: TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo, TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo/뒤에서_셋째가_최저_·_최근_위, TestR1m2aWeeklyBottomWindowEdges, TestR1m2aWeeklyBottomWindowEdges/ⓐ_앞_창_끝_—_뒤에서_셋째는_앞_창
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 ef7cdf920d89f8703a7fdf388f3ba14badce98299fb0c12b66cae3cece1bcd91 unchanged
+합계 CAUGHT 10 · SURVIVED 1
+rc 0 HEAD start=end true
+#
+# 살아남은 하나 = 동등 변이(어떤 입력에서도 weeklyBottom 의 결과가 같음 — 시험으로 죽일 수 없음. R1m2-A 원장의 A6 과 같은 손짓, review §60 에서 Manager 가 따로 확인):
+#   P6b 최근 창 시작 -2 → -3: 최근 창이 더 보는 주 w[len(w)-3] 은 앞 창 w[len(w)-5 : len(w)-2] 안의 주라 low ≤ 그 주 저가 — 「Cmp(low) < 0」 이 참일 수 없음.
+#   한 값 두 자리를 함께 올린 P6c(뽑은 뒤 Q6 과 같은 변이)는 죽음 — 「최근 2주」 값 자체는 시험이 고정함.
+# P5a(4주)는 원래 있던 TestReportForwardReturnNeedsCurrentBar 가 잡음(⓪ 시험 불필요). P6a · P6c 는 R1m2-A 시험(r1m2a_pins_test.go)이 잡음.
