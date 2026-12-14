@@ -1,0 +1,48 @@
+# a233 R1m2-B2 — Manager 가 병합 트리(로컬 병합 69b124283, 묶음마다 HEAD 시작 = 끝)에서 직접 돌린 변이 기록 (2026-12-15, 05:09 ~ 05:35)
+# 시험 전건(사본 · 6G 상한): 최상위 PASS 752 · FAIL 0 (48.8 s) · go vet rc 0 · gofmt -l 빈 출력. 752 = 750 + 새 시험 둘.
+# 두 묶음 모두 무변이 대조군 앞뒤 GREEN · 원본 sha256 불변. 생존 0.
+#   · 로트 B 검증에서 살아남았던 아래 방향 여섯(S1b · S2b · S3b · S4b · S6b · S6d — r1m2b-merged-mutations.txt 1절)이 전부 CAUGHT.
+#   · 눌림 자리 변이(S1a · S1b)는 표의 entry_ma20_pullback 줄만, 회복 돌파 자리 변이(S2a · S2b)는 entry_ma20_recovery 줄만 새 파일에서 죽임(한 줄이 두 자리를 덮지 않음).
+#   · 4주 변이는 /4w 만, 8주 변이는 /8w 만.
+# 이 로트는 `tools/a233-lane-paper-compare` 에 시험 파일 하나만 더함(git diff 1f4be176f..69b124283 -- tools/ = r1m2b2_boundary_test.go 한 파일) —
+# 생산 바이트가 같으므로 r1m2b-merged-mutations.txt 의 나머지 묶음(W · K · 구현자 post · mirror · 앞 로트 · A/B)은 다시 돌리지 않음.
+
+## 1. Manager 자리별 ±1 변이 14 재실행 (harness/r1m2b_mgr_mutation/mutate.py S1a ~ S6d)
+SOURCE sha256 42096b54c8281691fe91283deb9c84f44ef84c718a6457e0e1367d94623b9d26
+CONTROL (무변이) SURVIVED []
+S1a CAUGHT | 진입 눌림 자리(maClose)만 20 → 21 | lanea.go | 잡은 시험: TestR1m2b2WindowBoundary, TestR1m2b2WindowBoundary/entry_ma20_pullback, TestR1m2bEntryMA20TwoSites
+S1b CAUGHT | 진입 눌림 자리(maClose)만 20 → 19 | lanea.go | 잡은 시험: TestR1m2b2WindowBoundary, TestR1m2b2WindowBoundary/entry_ma20_pullback
+S2a CAUGHT | 진입 회복 돌파 자리(cross)만 20 → 21 | lanea.go | 잡은 시험: TestR1m2b2WindowBoundary, TestR1m2b2WindowBoundary/entry_ma20_recovery, TestR1m2bEntryMA20TwoSites
+S2b CAUGHT | 진입 회복 돌파 자리(cross)만 20 → 19 | lanea.go | 잡은 시험: TestR1m2b2WindowBoundary, TestR1m2b2WindowBoundary/entry_ma20_recovery
+S3a CAUGHT | 추격 60일선 자리 60 → 61 | lanea.go | 잡은 시험: TestR1m2b2WindowBoundary, TestR1m2b2WindowBoundary/chase_ma60, TestR1m2bChasingMA60
+S3b CAUGHT | 추격 60일선 자리 60 → 59 | lanea.go | 잡은 시험: TestR1m2b2WindowBoundary, TestR1m2b2WindowBoundary/chase_ma60
+S4a CAUGHT | 60일선 이탈 자리 60 → 61 | lanea.go | 잡은 시험: TestR1m2b2WindowBoundary, TestR1m2b2WindowBoundary/ma60_exit_break, TestR1m2bMA60ExitBreak
+S4b CAUGHT | 60일선 이탈 자리 60 → 59 | lanea.go | 잡은 시험: TestR1m2b2WindowBoundary, TestR1m2b2WindowBoundary/ma60_exit_break
+S5a CAUGHT | 항목 점수 최대 2 → 3(자리에서) | lanea.go | 잡은 시험: TestR1m2bItemPointsMax2
+S5b CAUGHT | 항목 점수 최대 2 → 1(자리에서 — 2점이 범위 밖이 됨) | lanea.go | 잡은 시험: TestCleanInputByteIdenticalToBefore, TestDailyDefectScope, TestDayInputGuards, TestEntryDayExitAfterEntryLabel, TestEntryHeldNoCarry, TestExtendedHoursLedgerIdentical, TestL1AssembleUSOperatingTurnOnly, TestL1EntryBlockedAfterLogicStopSale, TestL1NewCandidateBranches, TestL1VerifyRecomputes, TestLaneADailyLimitAndPriority, TestLaneADisclosureGapReason, TestLaneAPricePassDisclosureMissingIsInputMissing, TestLaneAPriceReasonWinsWithoutChangingTrades, TestLaneAPriceRules, TestLaneATotalExactlyEightBoundary, TestLaneAUSEarningsWindow, TestR1m2bItemPointsMax2, TestReentryWait, TestReportGoldenAndDeterministic, TestRunKRLaneAEndToEnd, TestRunUSForm4OnOffIdentical, TestRunUSLaneAReachesGapRule, TestStateUnconfirmedDayNotWritten, TestUnjudgedRegimeBlocksNewOnly, TestV2ATRMissingDoesNotTakeDailySlot, TestV2EntryATRIsSignalDay, TestV2EntryATRMissingNoOrder, TestV2EntrySeriesReasonKept, TestV2OrderHigh52HalfEven, TestV3EntryOrderCarriesEffATR, TestV3StopTooWideBeforeDailyLimit
+S6a CAUGHT | 사후 수익률 첫 시점 4주 → 5주(자리에서) | report.go | 잡은 시험: TestR1m2b2SignalReturnsMonotonic, TestR1m2b2SignalReturnsMonotonic/4w, TestReportForwardReturnNeedsCurrentBar, TestReportSeriesDefectsDoNotBreakReport
+S6b CAUGHT | 사후 수익률 첫 시점 4주 → 3주(자리에서) | report.go | 잡은 시험: TestR1m2b2SignalReturnsMonotonic, TestR1m2b2SignalReturnsMonotonic/4w
+S6c CAUGHT | 사후 수익률 둘째 시점 8주 → 9주(자리에서) | report.go | 잡은 시험: TestR1m2b2SignalReturnsMonotonic, TestR1m2b2SignalReturnsMonotonic/8w, TestR1m2bSignalReturnsEightWeeks
+S6d CAUGHT | 사후 수익률 둘째 시점 8주 → 7주(자리에서) | report.go | 잡은 시험: TestR1m2b2SignalReturnsMonotonic, TestR1m2b2SignalReturnsMonotonic/8w
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 42096b54c8281691fe91283deb9c84f44ef84c718a6457e0e1367d94623b9d26 unchanged
+합계 CAUGHT 14
+
+## 2. 구현자 변이 12 재실행 (harness/r1m2b2_mutation/mutate.py — need/deny 판정 포함)
+SOURCE sha256 42096b54c8281691fe91283deb9c84f44ef84c718a6457e0e1367d94623b9d26
+CONTROL (무변이) SURVIVED []
+D1 CAUGHT OK | 진입 20일선 눌림 자리 −1 | lanea.go | need ['TestR1m2b2WindowBoundary/entry_ma20_pullback'] deny ['TestR1m2b2WindowBoundary/entry_ma20_recovery'] | 잡은 시험: TestR1m2b2WindowBoundary, TestR1m2b2WindowBoundary/entry_ma20_pullback
+D2 CAUGHT OK | 진입 20일선 눌림 자리 +1 | lanea.go | need ['TestR1m2b2WindowBoundary/entry_ma20_pullback'] deny ['TestR1m2b2WindowBoundary/entry_ma20_recovery'] | 잡은 시험: TestR1m2b2WindowBoundary, TestR1m2b2WindowBoundary/entry_ma20_pullback, TestR1m2bEntryMA20TwoSites
+D3 CAUGHT OK | 진입 20일선 회복 돌파 자리 −1 | lanea.go | need ['TestR1m2b2WindowBoundary/entry_ma20_recovery'] deny ['TestR1m2b2WindowBoundary/entry_ma20_pullback'] | 잡은 시험: TestR1m2b2WindowBoundary, TestR1m2b2WindowBoundary/entry_ma20_recovery
+D4 CAUGHT OK | 진입 20일선 회복 돌파 자리 +1 | lanea.go | need ['TestR1m2b2WindowBoundary/entry_ma20_recovery'] deny ['TestR1m2b2WindowBoundary/entry_ma20_pullback'] | 잡은 시험: TestR1m2b2WindowBoundary, TestR1m2b2WindowBoundary/entry_ma20_recovery, TestR1m2bEntryMA20TwoSites
+D5 CAUGHT OK | 추격 60일선 −1 | lanea.go | need ['TestR1m2b2WindowBoundary/chase_ma60'] deny [] | 잡은 시험: TestR1m2b2WindowBoundary, TestR1m2b2WindowBoundary/chase_ma60
+D6 CAUGHT OK | 추격 60일선 +1 | lanea.go | need ['TestR1m2b2WindowBoundary/chase_ma60'] deny [] | 잡은 시험: TestR1m2b2WindowBoundary, TestR1m2b2WindowBoundary/chase_ma60, TestR1m2bChasingMA60
+D7 CAUGHT OK | 60일선 이탈 매도 −1 | lanea.go | need ['TestR1m2b2WindowBoundary/ma60_exit_break'] deny [] | 잡은 시험: TestR1m2b2WindowBoundary, TestR1m2b2WindowBoundary/ma60_exit_break
+D8 CAUGHT OK | 60일선 이탈 매도 +1 | lanea.go | need ['TestR1m2b2WindowBoundary/ma60_exit_break'] deny [] | 잡은 시험: TestR1m2b2WindowBoundary, TestR1m2b2WindowBoundary/ma60_exit_break, TestR1m2bMA60ExitBreak
+D9 CAUGHT OK | 사후 수익률 첫 시점 4주 −1 | report.go | need ['TestR1m2b2SignalReturnsMonotonic/4w'] deny ['TestR1m2b2SignalReturnsMonotonic/8w'] | 잡은 시험: TestR1m2b2SignalReturnsMonotonic, TestR1m2b2SignalReturnsMonotonic/4w
+D10 CAUGHT OK | 사후 수익률 첫 시점 4주 +1 | report.go | need ['TestR1m2b2SignalReturnsMonotonic/4w'] deny ['TestR1m2b2SignalReturnsMonotonic/8w'] | 잡은 시험: TestR1m2b2SignalReturnsMonotonic, TestR1m2b2SignalReturnsMonotonic/4w, TestReportForwardReturnNeedsCurrentBar, TestReportSeriesDefectsDoNotBreakReport
+D11 CAUGHT OK | 사후 수익률 둘째 시점 8주 −1 | report.go | need ['TestR1m2b2SignalReturnsMonotonic/8w'] deny ['TestR1m2b2SignalReturnsMonotonic/4w'] | 잡은 시험: TestR1m2b2SignalReturnsMonotonic, TestR1m2b2SignalReturnsMonotonic/8w
+D12 CAUGHT OK | 사후 수익률 둘째 시점 8주 +1 | report.go | need ['TestR1m2b2SignalReturnsMonotonic/8w'] deny ['TestR1m2b2SignalReturnsMonotonic/4w'] | 잡은 시험: TestR1m2b2SignalReturnsMonotonic, TestR1m2b2SignalReturnsMonotonic/8w, TestR1m2bSignalReturnsEightWeeks
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 42096b54c8281691fe91283deb9c84f44ef84c718a6457e0e1367d94623b9d26 unchanged
+합계 CAUGHT 12 · need/deny 어긋남 0
