@@ -1,5 +1,6 @@
 # l1-merged-impl-mutations — 병합 0636ab450 에서 구현자 변이 43개 재실행(2026-12-14, 하네스 l1_mutation/mutate.py, MemoryMax=6G, 사본, 한 판) [a233 3.28]
 # HEAD 시작 = 끝 = 0636ab4501fc79e8b97c9247c03b1146ee0b6fc4 · 사본 잔여 0
+# U03 동등 판정(사람 수락 D10 115 「동등 판정으로 받되, 그 사유를 변이 기록에 한 줄로」): laneALogicUSDecide 는 LogicStopDecide 에 발행결정 목록(CBDecisions)을 넘기지 않고, 그 함수는 넘겨받은 목록을 돌 때만 결과의 CB 를 채우므로 뒤의 `res.CB = nil` 을 지워도 결과가 같다(판정 함수 원문으로 확인 — 조용히 넘긴 것이 아님).
 SOURCE sha256 48232926d4a8427ec01e013b40783a5f15b18be39e3d13863823b85e929e9499
 CONTROL (무변이) SURVIVED []
 H01 CAUGHT | 보유 · 판정 불가를 사유처럼 전량 매도 | lanea.go | 잡은 시험: TestL1HeldUnjudgeableNoSell, TestL1InverseTrancheHeldWhileUnjudgeable, TestL1UnjudgeableKeepsMASells
