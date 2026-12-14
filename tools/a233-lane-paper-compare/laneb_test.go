@@ -180,6 +180,9 @@ func TestLaneBLegs(t *testing.T) {
 		{"at last leg price", "1020", "2025-02-21", 1, "0.9", []Order{{Kind: OrderLimit, Side: SideBuy, Limit: "999", Leg: 2}}},
 		{"three legs done", "1050", "2025-02-21", 3, "0.9", nil},
 		{"no longer qualifies", "1050", "2025-02-21", 1, "0.4", nil},
+		// 레그 2 를 마친 보유 → 3차(로트 C2 — 레그 2 → 3 줄이 없어 `p.Legs < maxLegs-1` 변이가 살았음). 종가 · 날짜는 「leg 2 next week」 와 같아
+		// 총자산 3,008,700 · 지정가 1050 × 0.98 = 1029 내림 → 1029, 레그 번호 = 보유 레그 2 + 1 = 3. 3차 예산 300,870 은 r1c2_legs_test.go 가 고정함.
+		{"leg 3 after two", "1050", "2025-02-21", 2, "0.9", []Order{{Kind: OrderLimit, Side: SideBuy, Limit: "1029", Leg: 3}}},
 	}
 	for _, c := range cases {
 		a, ctx := laneBHolding(t, AccountBNoAvg, c.closeD, c.legDate, candB("S", c.upside), func(p *Position) { p.Legs = c.legs })
