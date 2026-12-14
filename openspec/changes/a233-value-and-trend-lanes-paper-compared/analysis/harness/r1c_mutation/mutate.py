@@ -74,6 +74,8 @@ M = [
     ("C3", "check", "cli.go", [("\tif err := startRulesCheck(); err != nil {\n\t\tfmt.Fprintln(stderr, \"a233-lane-paper-compare:\", err)\n\t\treturn 1\n\t}\n", "")], "cli 의 검사 호출 삭제", ["TestR1cRulesCheckStopsEveryCommand"], []),
     ("C4", "check", "cli.go", [("\t\tfmt.Fprintln(stderr, \"a233-lane-paper-compare:\", err)\n\t\treturn 1\n\t}\n\t// rules-dump", "\t\tfmt.Fprintln(stderr, \"a233-lane-paper-compare:\", err)\n\t}\n\t// rules-dump")], "검사 오류를 삼킴(찍고 계속)", ["TestR1cRulesCheckStopsEveryCommand"], []),
     ("C5", "check", "rules_check.go", [("checkBottomRecentWeeks(laneBReentryBottomRecentWeeks, laneBReentryBottomWeeks)", "checkBottomRecentWeeks(laneBReentryBottomWeeks, laneBReentryBottomRecentWeeks)")], "진입 함수 인자 맞바꿈", ["TestR1cRulesCheckCurrentPasses"], []),
+    ("C6", "check", "rules_check.go", [("return checkBottomRecentWeeks(laneBReentryBottomRecentWeeks, laneBReentryBottomWeeks)", "return nil")], "진입 함수가 nil 만 돌려줌(지금 값에서 행동 동등 — 자체 리뷰 지적 2)", ["TestR1cRulesCheckWiring"], []),
+    ("C7", "check", "rules_check.go", [("var startRulesCheck = rulesCheck", "var startRulesCheck = func() error { return nil }")], "seam 초기값이 검사를 건너뜀(지금 값에서 행동 동등 — 자체 리뷰 지적 2)", ["TestR1cRulesCheckWiring"], []),
     # --- text: 리포트 문구(③ 커밋부터) ---
     ("T1", "text", RP, [("신호 단위 %d·%d주 수익(진입가 대비, 달력 %d·%d일", "신호 단위 4·8주 수익(진입가 대비, 달력 %d·%d일"),
                         ("\t\tfirst, second, 7*first, 7*second, first, second)", "\t\t7*first, 7*second, first, second)")], "머리 줄의 주 수를 숫자 4·8 로 되돌림", ["TestR1cSignalReturnsHeadFollowsWeeks"], []),

@@ -60,3 +60,33 @@ T5 [text] CAUGHT OK | 표 머리의 주 수를 숫자로 되돌림 | report.go |
 CONTROL-END (무변이) SURVIVED []
 SOURCE sha256 0429e0315d141895e85a263b14c725d48b5149ecf784f5248d0f0404362842ff unchanged
 합계 CAUGHT 5 · need/deny 어긋남 0
+
+# ── 로트 B2 하네스(analysis/harness/r1m2b2_mutation/mutate.py, 고치지 않음) — 마지막 코드 커밋 2739c71e8 의 작업 트리에서 한 번(--dry 앵커 어긋남 0 먼저) ──
+SOURCE sha256 0429e0315d141895e85a263b14c725d48b5149ecf784f5248d0f0404362842ff
+CONTROL (무변이) SURVIVED []
+D1 CAUGHT OK | 진입 20일선 눌림 자리 −1 | lanea.go | need ['TestR1m2b2WindowBoundary/entry_ma20_pullback'] deny ['TestR1m2b2WindowBoundary/entry_ma20_recovery'] | 잡은 시험: TestR1m2b2WindowBoundary, TestR1m2b2WindowBoundary/entry_ma20_pullback
+D2 CAUGHT OK | 진입 20일선 눌림 자리 +1 | lanea.go | need ['TestR1m2b2WindowBoundary/entry_ma20_pullback'] deny ['TestR1m2b2WindowBoundary/entry_ma20_recovery'] | 잡은 시험: TestR1m2b2WindowBoundary, TestR1m2b2WindowBoundary/entry_ma20_pullback, TestR1m2bEntryMA20TwoSites
+D3 CAUGHT OK | 진입 20일선 회복 돌파 자리 −1 | lanea.go | need ['TestR1m2b2WindowBoundary/entry_ma20_recovery'] deny ['TestR1m2b2WindowBoundary/entry_ma20_pullback'] | 잡은 시험: TestR1m2b2WindowBoundary, TestR1m2b2WindowBoundary/entry_ma20_recovery
+D4 CAUGHT OK | 진입 20일선 회복 돌파 자리 +1 | lanea.go | need ['TestR1m2b2WindowBoundary/entry_ma20_recovery'] deny ['TestR1m2b2WindowBoundary/entry_ma20_pullback'] | 잡은 시험: TestR1m2b2WindowBoundary, TestR1m2b2WindowBoundary/entry_ma20_recovery, TestR1m2bEntryMA20TwoSites
+D5 CAUGHT OK | 추격 60일선 −1 | lanea.go | need ['TestR1m2b2WindowBoundary/chase_ma60'] deny [] | 잡은 시험: TestR1m2b2WindowBoundary, TestR1m2b2WindowBoundary/chase_ma60
+D6 CAUGHT OK | 추격 60일선 +1 | lanea.go | need ['TestR1m2b2WindowBoundary/chase_ma60'] deny [] | 잡은 시험: TestR1m2b2WindowBoundary, TestR1m2b2WindowBoundary/chase_ma60, TestR1m2bChasingMA60
+D7 CAUGHT OK | 60일선 이탈 매도 −1 | lanea.go | need ['TestR1m2b2WindowBoundary/ma60_exit_break'] deny [] | 잡은 시험: TestR1m2b2WindowBoundary, TestR1m2b2WindowBoundary/ma60_exit_break
+D8 CAUGHT OK | 60일선 이탈 매도 +1 | lanea.go | need ['TestR1m2b2WindowBoundary/ma60_exit_break'] deny [] | 잡은 시험: TestR1m2b2WindowBoundary, TestR1m2b2WindowBoundary/ma60_exit_break, TestR1m2bMA60ExitBreak
+D9 CAUGHT OK | 사후 수익률 첫 시점 4주 −1 | report.go | need ['TestR1m2b2SignalReturnsMonotonic/4w'] deny ['TestR1m2b2SignalReturnsMonotonic/8w'] | 잡은 시험: TestR1m2b2SignalReturnsMonotonic, TestR1m2b2SignalReturnsMonotonic/4w
+D10 CAUGHT OK | 사후 수익률 첫 시점 4주 +1 | report.go | need ['TestR1m2b2SignalReturnsMonotonic/4w'] deny ['TestR1m2b2SignalReturnsMonotonic/8w'] | 잡은 시험: TestR1m2b2SignalReturnsMonotonic, TestR1m2b2SignalReturnsMonotonic/4w, TestReportForwardReturnNeedsCurrentBar, TestReportSeriesDefectsDoNotBreakReport
+D11 CAUGHT OK | 사후 수익률 둘째 시점 8주 −1 | report.go | need ['TestR1m2b2SignalReturnsMonotonic/8w'] deny ['TestR1m2b2SignalReturnsMonotonic/4w'] | 잡은 시험: TestR1m2b2SignalReturnsMonotonic, TestR1m2b2SignalReturnsMonotonic/8w
+D12 CAUGHT OK | 사후 수익률 둘째 시점 8주 +1 | report.go | need ['TestR1m2b2SignalReturnsMonotonic/8w'] deny ['TestR1m2b2SignalReturnsMonotonic/4w'] | 잡은 시험: TestR1m2b2SignalReturnsMonotonic, TestR1m2b2SignalReturnsMonotonic/8w, TestR1m2bSignalReturnsEightWeeks
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 0429e0315d141895e85a263b14c725d48b5149ecf784f5248d0f0404362842ff unchanged
+합계 CAUGHT 12 · need/deny 어긋남 0
+
+# ── 자체 리뷰 뒤(적대 패스 지적 2: 「rulesCheck → nil」 · 「seam 초기값 → nil 함수」 는 지금 값 2 · 6 에서 행동 동등이라 시험 어디에도 안 걸림 — 이 둘은 첫 표에 없었고
+#    잡는 시험은 새 AST 시험 TestR1cRulesCheckWiring 하나뿐이므로 그 시험 전에는 생존이었을 것(측정은 시험을 넣은 뒤에만 함). C5 는 같은 판에서 다시 잼) — 묶음 check 의 C5 · C6 · C7 ──
+SOURCE sha256 787816955236907376973f2ac315c1664b831b4e42ff307704e5d37d8921c48f
+CONTROL (무변이) SURVIVED []
+C5 [check] CAUGHT OK | 진입 함수 인자 맞바꿈 | rules_check.go | need ['TestR1cRulesCheckCurrentPasses'] deny [] | 거울 셋 밖 48 | 잡은 시험: TestCLIVerifyAndReport, TestR1PinRunStampErrorStopsBeforeClients, TestR1PinRunStampErrorStopsBeforeClients/KR_fills, TestR1PinRunStampErrorStopsBeforeClients/US, TestR1cRulesCheckCurrentPasses, TestR1cRulesCheckStopsEveryCommand, TestR1cRulesCheckStopsEveryCommand/run, TestR1cRulesCheckStopsEveryCommand/verify_report_rules-dump, TestR1cRulesCheckWiring, TestReportCarriesUniverseBasisAndLateFetchCount, TestReportRefusesUnreadableUniverseFetchTime, TestRulesFileMatchesCode, TestRulesStampRunStdout, TestRulesStampRunStdout/KR_fills, TestRulesStampRunStdout/US, TestRunCallCapAsksToRaiseMaxCalls, TestRunCommandEndToEnd, TestRunCommandRefusals, TestRunDisclosureArgs, TestRunDisclosureCapAndTransientResume, TestRunKRFillsBackfillsSignalsCacheOnly, TestRunKRFillsOpensNoDisclosureSession, TestRunKRFillsRejectsDisclosureArgs, TestRunKRLaneAEndToEnd, TestRunKRLaneBAveragingAcrossDays, TestRunKRLateSignalsIsBackfill, TestRunKRLimitWritesDeferredStage, TestRunKRSignalsFloorIs2000KST, TestRunPrintsHTTPAttempts, TestRunRefusesRewriteBeforeOpening, TestRunRefusesStageOnTransientFailure, TestRunRefusesWithoutDisclosureAssembler, TestRunSignalsAuthFailureMakesNoDisclosureCall, TestRunSkipsDisclosureWhenOfficialAlreadyFailed, TestRunStdoutListsEverySymbolPerStage, TestRunStdoutListsEverySymbolPerStage/backfill, TestRunStdoutListsEverySymbolPerStage/limit, TestRunUSForm4OnOffIdentical, TestRunUSFutureCalendarFailureMakesNoEDGARCall, TestRunUSFutureCalendarFailureMakesNoEDGARCall/Service_Unavailable, TestRunUSFutureCalendarFailureMakesNoEDGARCall/Unauthorized, TestRunUSLaneAReachesGapRule, TestRunUSReportHeadHasEarningsReasonLine, TestRunUSResumesNextDayAfterFillsOnlyDay, TestRunUSResumesSignalsAfterFillsOnly, TestRunUSSkippedDayIsBackfillPerStage, TestSupplierFloorsHoldOnEveryPath, TestUnconfirmedUniverseIsRecordedNotReused, TestUniverseRecordsFetchTime
+C6 [check] CAUGHT OK | 진입 함수가 nil 만 돌려줌(지금 값에서 행동 동등 — 자체 리뷰 지적 2) | rules_check.go | need ['TestR1cRulesCheckWiring'] deny [] | 거울 셋 밖 1 | 잡은 시험: TestR1cRulesCheckWiring
+C7 [check] CAUGHT OK | seam 초기값이 검사를 건너뜀(지금 값에서 행동 동등 — 자체 리뷰 지적 2) | rules_check.go | need ['TestR1cRulesCheckWiring'] deny [] | 거울 셋 밖 1 | 잡은 시험: TestR1cRulesCheckWiring
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 787816955236907376973f2ac315c1664b831b4e42ff307704e5d37d8921c48f unchanged
+합계 CAUGHT 3 · need/deny 어긋남 0

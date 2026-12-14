@@ -1,0 +1,32 @@
+# r1c-self-review — 로트 C 자체 리뷰 1회(gstack review, diff 1a775055b..2739c71e8, 범위 tools/a233-lane-paper-compare) — 2026-12-15
+# 방식: 핵심 패스(구현자가 생산 diff 60여 줄 전부 읽음) + 적대 패스 1(같은 모델 Claude 하위 에이전트, 읽기 전용 · 시험 실행 없음 — 같은 워크트리에서 B2 변이가 돌던 중).
+# 전문가 패스 0(작은 diff — 오프라인 도구, I/O · 보안 · 성능 경로 변경 없음). Codex 바깥 패스 안 돌림(이 로트 브리프는 자체 리뷰 1회 — 외부 리뷰는 archive · main 병합 전 따로) → 바깥 커버리지 없음.
+#
+Pre-Landing Review: 0 unresolved (수리 1 · 남긴 정보 3)
+Gate edits: 9 listed, 2 read, 0 findings — 읽은 두 hunk 는 r1m2b2_boundary_test.go 의 ① boundaryFixture 기본 갈래 `cl[i] = r.base` → `r.base + r.step*int64(k)`
+  (step 기본 0 → 기존 네 줄의 픽스처 값 그대로 · B2 하네스 12/12 CAUGHT 로 기존 줄이 여전히 자기 변이를 죽임을 마지막 코드 커밋에서 잼) ② 표 머리 주석 한 줄. 완화 아님.
+
+## 수리한 것
+[FIXED + TEST] (적대 패스 지적 2, 확신 6/10) rules_check.go — 진입 함수 · seam 배선이 못 박혀 있지 않았음:
+  「func rulesCheck() error { return nil }」 · 「var startRulesCheck = func() error { return nil }」 는 지금 값(최근 주 2 · 창 6)이 검사를 통과하므로 행동이 같아
+  행동 시험 어디에도 안 걸림(TestR1cRulesCheckStopsEveryCommand 는 자기 함수를 끼우고, 복원은 `startRulesCheck = rulesCheck` 라 변이된 초기값을 오히려 고쳐 놓음).
+  → 새 시험 r1c_rules_wiring_test.go TestR1cRulesCheckWiring(AST — rulesCheck 본문 = return checkBottomRecentWeeks(laneBReentryBottomRecentWeeks, laneBReentryBottomWeeks) 한 줄 ·
+  startRulesCheck 초기값 = 이름 rulesCheck). 변이 C6 · C7 로 CAUGHT(잡은 시험 그 하나뿐 — 넣기 전에는 생존이었을 것, 넣기 전 측정은 안 함). 시험 764 → 765 / 0.
+
+## 남긴 것(정보 — 결함 아님, 까닭)
+[INFORMATIONAL] (확신 8/10) rules_check.go:14 `if recent < 2 || recent > window-1 {` 와 laneb.go:90 `w[len(w)-5 : len(w)-laneBReentryBottomRecentWeeks]` —
+  검사의 위 경계는 창 − 1 인데 panic 을 정하는 것은 숫자 5. 둘은 창 = 6 일 때만 같음(창 7 · 최근 6 은 검사 통과 · panic, 창 4 는 w[len-5] 범위 밖, 창 5 · 최근 5 는 panic 없는데 거부).
+  남긴 까닭: 브리프 ② 가 검사를 「2 ≤ 최근 주 ≤ laneBReentryBottomWeeks − 1」 로 정했고, 숫자 5 를 창에서 끌어내는 수리는 laneb.go 편집이라 이 로트의 금지 파일.
+  창 값이 6 에서 바뀌는 것은 지금 r1m2a 핀 시험(6주 행동 픽스처)이 막음. 사람 결정 거리로 보고에 올림.
+[INFORMATIONAL] (확신 5/10) r1c_rules_check_test.go — 「상태를 읽기 전에 멈춘다」 를 재는 것은 run 뿐(트리 해시 불변 + 단계 0). verify · report 는 읽기 전용이라
+  검사를 상태 해석 뒤(출력 전)로 옮겨도 rc 1 · stdout 빈 · 해시 같음으로 통과함. 지금 자리는 cli 의 인자 해석 직후(AST · FLM 전후 대조 — cli 분기 23 → 24 의 유일한 추가)이고
+  변이 C3(호출 삭제) · C4(오류 삼킴)는 잡힘. 자리를 아래로 옮기는 변이는 재지 않음.
+[INFORMATIONAL] 문서 — analysis/r1-report-literals.txt:33 · r1-unmirrored-numbers.txt 가 옛 리터럴 「4·8」 · []int{4, 8} 을 적고 있음. 날짜가 박힌 측정 기록이라 고치지 않음.
+(적대 패스 지적 4 — 워크트리의 tools/a233-r1m2b2-mut-<pid>/ 사본 — 는 그때 돌던 B2 하네스 사본이었고 하네스가 끝에 지움. 지금 tools/ 아래 a233-* 는 a233-lane-paper-compare 하나.)
+
+## 깨끗하다고 확인한 것(인용 근거)
+- return laneAItemPointsMax(타입 없는 상수 2) — lanea.go laneAItem7 · score.go 셋: 판정 같음, laneACheck 범위 검사 안 바뀜. A/B extract 2581 단계 · 167 리포트 BAD 0(r1c-ab.txt).
+- signalReturnsHead(4, 8) — 옛 리터럴과 바이트 동일(TestR1cSignalReturnsHeadFollowsWeeks), 7*first 는 루프의 AddDate(0,0,7*w) 와 같은 식. 골든 0줄.
+- cli.go 자리 — 사용법 오류는 여전히 2(검사가 인자 해석 뒤), rules-dump 허용 인자 없음 그대로, import 변화 없음.
+- 시험 seam 누수 없음 — 패키지에 t.Parallel 0, 서브시험마다 Cleanup.
+- gofmt -l 빈 출력 · go vet rc 0.
