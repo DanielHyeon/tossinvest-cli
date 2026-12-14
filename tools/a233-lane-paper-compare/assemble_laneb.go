@@ -321,6 +321,12 @@ func laneBPeer(ctx context.Context, ds *discSession, ids map[string]string, sym,
 	return FinPeer{Symbol: sym, IndustryCode: co.IndustryCode, TotalLiabilities: r.TotalLiabilities, TotalEquity: r.TotalEquity}, nil
 }
 
+// CandidateB.Upside 의 10진 표기 — 정밀식 상승여력을 이 단위로 내리고 이 자릿수로 적음(사람 표 행 36, R1m 이 식 안 숫자를 이름으로 뽑음).
+var laneBUpsideFloorUnit = ratio("0.000001")
+
+// laneBUpsideFloorDigits 는 CandidateB.Upside 의 소수 자릿수임(laneBUpsideFloorUnit 과 짝).
+const laneBUpsideFloorDigits = 6
+
 // laneBJudge 는 받은 문서로 종목 하나의 CandidateB 공시 필드와 기록(sl.rec)을 채움(호출 0). 비교 기업을 넣은 재무 필터 결과를 돌려줌(기록용, 못 돌렸으면 nil).
 // 결측은 0 이나 추정으로 채우지 않음: 업종 · 필터 · 상승여력 · 논리 손절 중 못 정한 것은 nil 이고 그 까닭을 sl.rec.Missing 에 남김.
 // peers 가 nil 이면 그날 후보군(비교 기업 집합)을 확인하지 못한 단계 — 업종 평균을 낼 수 없어 FilterPass nil(빈 표본의 적용 불가 통과로 흘리지 않음).
@@ -378,7 +384,7 @@ func laneBJudge(cand *CandidateB, sl *laneBSlot, day, price string, cb DartCBLis
 		if p := vals[0]; p.ValuationModel == ValModelPrecise && p.Status == ValStatusOK {
 			up, _ := new(big.Rat).SetString(p.Upside) // ValDecide 의 RatString — 늘 읽힘
 			// CandidateB.Upside 는 10진 문자열이라 1e-6 단위 내림으로 적음: 문턱 0.5 · 0.3 은 그 단위의 배수라 내림이 비교 결과를 바꾸지 않음.
-			u := floorTo(up, ratio("0.000001")).FloatString(6)
+			u := floorTo(up, laneBUpsideFloorUnit).FloatString(laneBUpsideFloorDigits)
 			cand.Upside = &u
 			if sl.held && up.Sign() <= 0 {
 				rec.UpsideNonPositive = p.Upside // 사유로만 기록 — 논리 손절이 아니고 주문 없음(D10 82 (사))

@@ -1,0 +1,78 @@
+{
+  "file": "tools/a233-lane-paper-compare/rules_dump.go",
+  "source_sha256": "5f8d0ba29ae9cc566285b64ec6e5fff40ae9c0a78dd87a187a4f42dcf04d8a2d",
+  "package": "main",
+  "function": "rulesCurrent",
+  "signature": "rulesCurrent(params=0, results=1)",
+  "start": {
+    "line": 135,
+    "column": 1
+  },
+  "end": {
+    "line": 153,
+    "column": 2
+  },
+  "branches": null,
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 136,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 139,
+        "column": 16
+      },
+      "text": "rulesNum"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 142,
+        "column": 27
+      },
+      "text": "string"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 142,
+        "column": 45
+      },
+      "text": "rulesClock"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 142,
+        "column": 69
+      },
+      "text": "string"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 142,
+        "column": 87
+      },
+      "text": "rulesClock"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 144,
+        "column": 17
+      },
+      "text": "fmt.Sprintf"
+    }
+  ],
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}

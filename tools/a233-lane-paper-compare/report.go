@@ -54,6 +54,15 @@ const (
 	prelimWeeks    = 4
 )
 
+// 중립 국면 날 경고 — 관측일 중 비율이 over_num ÷ over_den(30%) 「초과」 면 경고(정수 비교 over_den·n > over_num·obs). 사람 표 행 40, R1m 이 뽑음.
+const (
+	reportNeutralWarnOverNum = 3  // 경고 비율의 분자
+	reportNeutralWarnOverDen = 10 // 경고 비율의 분모
+)
+
+// reportTargetDeepHigh52Ratio 는 레인 A 익절 절의 「매입 시 52주 고가 대비 -40% 이하」 묶음 비율임(매입가 ≤ 52주 고가 × 이 값 — 사람 표 행 42, R1m 이 뽑음).
+var reportTargetDeepHigh52Ratio = ratio("0.6")
+
 // forbiddenSuperiority 는 우열 단정 단어임 — 리포트 전체에 하나라도 있으면 출력하지 않음(spec 「어느 시점에도 … 내서는 안 된다」).
 var forbiddenSuperiority = []string{"낫다", "나은", "우월", "우세", "열등", "열세", "앞선다", "앞섰", "뒤처", "이겼", "이긴", "승리", "패배", "더 좋", "더 나쁘", "최고", "최악"}
 
@@ -533,7 +542,7 @@ func (r *reporter) head(b *strings.Builder) {
 			continue
 		}
 		// 30% 「초과」만 경고 — 정수 비교 10n > 3·obs(부동소수 없음). 30% 이하면 일수만.
-		if obs > 0 && 10*n > 3*obs {
+		if obs > 0 && reportNeutralWarnOverDen*n > reportNeutralWarnOverNum*obs {
 			line("%s 판정일: %s %d일 / 관측 %d일 (%s%%) — **%s**", ReasonBelow20Above200, m, n, obs, quo(big.NewRat(int64(100*n), 1), big.NewRat(int64(obs), 1)).FloatString(1), reportDominated)
 		} else {
 			line("%s 판정일: %s %d일 / 관측 %d일", ReasonBelow20Above200, m, n, obs)
@@ -1269,7 +1278,7 @@ func (r *reporter) laneATakeProfit(b *strings.Builder) {
 						}
 					}
 					all = append(all, n)
-					if o.high52 != "" && o.price.Cmp(mul(r.num("high52", o.high52), ratio("0.6"))) <= 0 {
+					if o.high52 != "" && o.price.Cmp(mul(r.num("high52", o.high52), reportTargetDeepHigh52Ratio)) <= 0 {
 						deep = append(deep, n)
 					}
 				}

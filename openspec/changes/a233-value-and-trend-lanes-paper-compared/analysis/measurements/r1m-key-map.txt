@@ -30,16 +30,16 @@
 15 | rule   | rule.laneA.reentry_wait_trading_days ↔ reentryWaitDays | lanea.go:20 | 2 | 있음 |
 16 | rule   | rule.laneA.week52_bars ↔ bars52Weeks | rules.go:22 | 250 | 있음 |
 17 | rule   | rule.laneA.avg_volume_bars ↔ avgVolumeBars | rules.go:24 | 20 | 있음 |
-18 | rule   | rule.laneA.item7.ma5_days ↔ laneAItem7MA5Days | lanea.go(① 선언) | 5 | 새 선언 |
-18 | rule   | rule.laneA.item7.ma20_days ↔ laneAItem7MA20Days | lanea.go(① 선언) | 20 | 새 선언 | 식 세 자리(ma[20] 셋)가 한 선언을 읽음
-18 | rule   | rule.laneA.item7.ma60_days ↔ laneAItem7MA60Days | lanea.go(① 선언) | 60 | 새 선언 | 식 두 자리가 한 선언을 읽음
-18 | rule   | rule.laneA.item7.ma120_days ↔ laneAItem7MA120Days | lanea.go(① 선언) | 120 | 새 선언 |
-18 | rule   | rule.laneA.item7.ma20_weeks ↔ laneAItem7MA20Weeks | lanea.go(① 선언) | 20 | 새 선언 |
-18 | rule   | rule.laneA.item7.ma10_months ↔ laneAItem7MA10Months | lanea.go(① 선언) | 10 | 새 선언 |
-19 | rule   | rule.laneA.target_break.ma20_days ↔ laneATargetBreakMA20Days | lanea.go(① 선언) | 20 | 새 선언 |
+18 | rule   | rule.laneA.item7.ma5_days ↔ laneAItem7MA5Days | lanea.go:25 | 5 | 새 선언 |
+18 | rule   | rule.laneA.item7.ma20_days ↔ laneAItem7MA20Days | lanea.go:26 | 20 | 새 선언 | 식 세 자리(ma[20] 셋)가 한 선언을 읽음
+18 | rule   | rule.laneA.item7.ma60_days ↔ laneAItem7MA60Days | lanea.go:27 | 60 | 새 선언 | 식 두 자리가 한 선언을 읽음
+18 | rule   | rule.laneA.item7.ma120_days ↔ laneAItem7MA120Days | lanea.go:28 | 120 | 새 선언 |
+18 | rule   | rule.laneA.item7.ma20_weeks ↔ laneAItem7MA20Weeks | lanea.go:29 | 20 | 새 선언 |
+18 | rule   | rule.laneA.item7.ma10_months ↔ laneAItem7MA10Months | lanea.go:30 | 10 | 새 선언 |
+19 | rule   | rule.laneA.target_break.ma20_days ↔ laneATargetBreakMA20Days | lanea.go:31 | 20 | 새 선언 |
 19 | rule   | rule.laneA.target_break.action ↔ — | rules_dump.go(글자) | 목표 익절 뒤 종가가 이평 아래면 전량 매도 | 글 |
-20 | rule   | rule.laneA.inverse.tranche2_ma_days ↔ laneAInverseTranche2MADays | lanea.go(① 선언) | 20 | 새 선언 |
-20 | rule   | rule.laneA.inverse.tranche3_ma_days ↔ laneAInverseTranche3MADays | lanea.go(① 선언) | 60 | 새 선언 |
+20 | rule   | rule.laneA.inverse.tranche2_ma_days ↔ laneAInverseTranche2MADays | lanea.go:32 | 20 | 새 선언 |
+20 | rule   | rule.laneA.inverse.tranche3_ma_days ↔ laneAInverseTranche3MADays | lanea.go:33 | 60 | 새 선언 |
 21 | rule   | rule.laneB.ready_upside_min ↔ laneBReady | laneb.go:15 | 0.3 | 있음 | 한 키 ↔ 선언 둘(laneBReady · valuation.go:117 valUpsideReady) — 같은 값임을 TestRulesSplitKeysShareOneConstant 가 셈
 22 | rule   | rule.laneB.leg_budget ↔ legBudget | laneb.go:17 | 0.1 | 있음 |
 23 | rule   | rule.laneB.leg_cap ↔ legCapRatio | laneb.go:18 | 0.3 | 있음 |
@@ -53,9 +53,9 @@
 25 | rule   | rule.laneB.chart.sideways_weeks ↔ sidewaysWeeks | laneb.go:30 | 26 | 있음 | 키 above_mid 의 식 글자에도 그 값이 찍힘(같은 선언)
 25 | rule   | rule.laneB.chart.above_mid ↔ — | rules_dump.go(식 글자) | 마지막 종가 > 중간값이면 탈락 · 중간값 = (최고 + 최저) / 2 — 최고 · 최저 = 최근 sideways_weeks 주 주봉 종가 | 식 글자 | ÷ 2 는 산술 항등이라 뽑지 않음(D10 117) — 식 구절이 가드 예외 한 자리
 26 | rule   | rule.laneB.reentry.calendar_days ↔ reentryDays | laneb.go:31 | 14 | 있음 |
-26 | rule   | rule.laneB.reentry.bottom_weeks ↔ laneBReentryBottomWeeks | laneb.go(① 선언) | 6 | 새 선언 | 식의 5(= 6−1) · 최근 2주 자리는 뽑지 않음(아래 「뽑지 않음」)
+26 | rule   | rule.laneB.reentry.bottom_weeks ↔ laneBReentryBottomWeeks | laneb.go:35 | 6 | 새 선언 | 식의 5(= 6−1) · 최근 2주 자리는 뽑지 않음(아래 「뽑지 않음」)
 27 | rule   | rule.laneB.regime_worsened ↔ — | rules_dump.go(글자) | 국면이 나빠지면 레인 B 신규 매수 없음 | 글 |
-28 | record | record.valuation_quick.eps_mult ↔ recordValuationQuickEPSMult | valuation.go(① 선언) | 10 | 새 선언 |
+28 | record | record.valuation_quick.eps_mult ↔ recordValuationQuickEPSMult | valuation.go:119 | 10 | 새 선언 |
 28 | record | record.valuation_quick.formula ↔ — | rules_dump.go(식 글자) | 평균(EPS × eps_mult, BPS) — 기록만, 판정에 쓰지 않음 | 식 글자 | 평균(÷ 2)은 산술 항등이라 뽑지 않음
 29 | rule   | rule.finfilter.roe_min ↔ finROEMin | finfilter.go:108 | 0.15 | 있음 |
 29 | rule   | rule.finfilter.quick_min ↔ finQuickMin | finfilter.go:109 | 0.67 | 있음 |
@@ -77,19 +77,19 @@
 33 | rule   | rule.universe.top.US ↔ universeTop[MarketUS] | universe.go:29 | 500 | 있음 | 한 선언(시장 표) → 키 둘
 34 | rule   | rule.minute.gap_proxy_max_offset_min ↔ gapProxyMaxOffsetMin | minute.go:46 | 5 | 있음 |
 35 | rule   | rule.session.auction_label_min.KR ↔ markets[MarketKR].auctionLabelMin | session.go:24 | 1 | 있음 | 시장 표의 한 칸
-36 | rule   | rule.laneB.upside_floor.unit ↔ laneBUpsideFloorUnit | assemble_laneb.go(① 선언) | 0.000001 | 새 선언 |
-36 | rule   | rule.laneB.upside_floor.digits ↔ laneBUpsideFloorDigits | assemble_laneb.go(① 선언) | 6 | 새 선언 |
+36 | rule   | rule.laneB.upside_floor.unit ↔ laneBUpsideFloorUnit | assemble_laneb.go:325 | 0.000001 | 새 선언 |
+36 | rule   | rule.laneB.upside_floor.digits ↔ laneBUpsideFloorDigits | assemble_laneb.go:328 | 6 | 새 선언 |
 37 | rule   | rule.judge.weeks ↔ judgeWeeks | report.go:50 | [8, 10, 12] | 있음 |
 38 | rule   | rule.judge.min_closes ↔ judgeMinCloses | report.go:53 | 10 | 있음 |
 39 | report | report.prelim_weeks ↔ prelimWeeks | report.go:54 | 4 | 있음 |
-40 | report | report.neutral_warn.over_num ↔ reportNeutralWarnOverNum | report.go(① 선언) | 3 | 새 선언 | 식 10n > 3·obs 의 3(30% 초과 = 3/10 초과)
-40 | report | report.neutral_warn.over_den ↔ reportNeutralWarnOverDen | report.go(① 선언) | 10 | 새 선언 | 식의 10
-41 | rule   | rule.dividend.us_no_dividend_fiscal_years ↔ dividendUSNoDividendFiscalYears | edgar.go(① 선언) | 3 | 새 선언 |
-42 | report | report.target_deep.high52_ratio ↔ reportTargetDeepHigh52Ratio | report.go(① 선언) | 0.6 | 새 선언 |
+40 | report | report.neutral_warn.over_num ↔ reportNeutralWarnOverNum | report.go:59 | 3 | 새 선언 | 식 10n > 3·obs 의 3(30% 초과 = 3/10 초과)
+40 | report | report.neutral_warn.over_den ↔ reportNeutralWarnOverDen | report.go:60 | 10 | 새 선언 | 식의 10
+41 | rule   | rule.dividend.us_no_dividend_fiscal_years ↔ dividendUSNoDividendFiscalYears | edgar.go:641 | 3 | 새 선언 |
+42 | report | report.target_deep.high52_ratio ↔ reportTargetDeepHigh52Ratio | report.go:64 | 0.6 | 새 선언 |
 43 | rule   | rule.logic_stop.unjudged_streak_min ↔ unjudgedStreakMin | report_w3cc.go:41 | 3 | 있음 |
 44 | rule   | rule.audit.negation_window_runes ↔ dartAuditNegationWindow | opendart_audit.go:333 | 12 | 있음 |
 44 | rule   | rule.audit.clean_term_window_runes ↔ dartAuditCleanTermWindow | opendart_audit.go:519 | 17 | 있음 |
-45 | rule   | rule.laneA.entry_gap.halve_factor ↔ laneAEntryGapHalveFactor | account_day.go(① 선언) | 0.5 | 새 선언 |
+45 | rule   | rule.laneA.entry_gap.halve_factor ↔ laneAEntryGapHalveFactor | account_day.go:641 | 0.5 | 새 선언 |
 #
 # 뽑지 않음 · 까닭
 # - 행 25 laneb.go 차트 「중간값」 ÷ 2(ratio("2")): (최고 + 최저) ÷ 2 는 산술 항등 — 규칙 값이 아니라 식(D10 117 · 118 B). 거울에는 식을 글자로 적음.

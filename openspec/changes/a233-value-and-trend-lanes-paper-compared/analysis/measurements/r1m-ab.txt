@@ -1,0 +1,15 @@
+# r1m-ab — R1m A/B(사람 결정 D10 117 조건 3 · D10 118 A): 같은 입력에서 신호 · 주문 · 리포트 바이트가 같은가.
+# 하네스 analysis/harness/r1m_ab/ab.py(틀 r1p2_ab — 메모리 상한 6G). 입력 = 패키지 시험 스위트가 만드는 단계 전부(computeStage 로 쓰인 것 —
+# 저장소 옛 원장 픽스처 · 시험 픽스처 포함, 상태 폴더는 읽지 않음)와 스위트가 만든 리포트 전부. 맵 순회로 순번이 섞인 픽스처는 다중집합 비교.
+# 「stamped_stages」 = 새 쪽 inputs.json 에 판(rules)이 찍힌 단계 수.
+#
+# ── ① 추출(옛 = 로트 시작 47153095b, 새 = ① 커밋 직전 작업 트리 — HEAD 386a5b82b(⓪) + 추출 diff), mode extract ──
+mode extract · base 47153095b · HEAD 386a5b82bb171acfe3524f1070a7e8ab95ceab2f · 새 쪽에서 뺀 시험 파일 ['r1m_pins_test.go']
+판 옛 2026-12-13 391b1e9ac537 · 새 2026-12-13 391b1e9ac537
+old: go test rc 0
+new: go test rc 0
+stages old 2297 new 2297 · reports old 162 new 162
+{"stages": 2297, "rel_same": 2297, "signals_same": 2297, "inputs_same": 2297, "inputs_rules_only": 0, "accounts_same": 2297, "accounts_sha_only": 0, "stamped_stages": 489, "unstamped_stages": 1808, "new_sha_is_input_without_rules": 0, "reports": 162, "reports_same": 162, "reports_stamp_only": 0, "BAD": 0}
+HEAD 시작 = 끝: True
+# 판정: 단계 2297 · 리포트 162 — signals · inputs · accounts · 리포트 전부 바이트 동일(BAD 0, 순서만 다른 묶음 0). 판 도장 같음(2026-12-13 391b1e9ac537).
+# 새 쪽에서 뺀 시험 파일 r1m_pins_test.go(⓪ — 옛 쪽에 없음, 같은 시험 집합을 돌게). 골든 testdata/ diff 0(① 은 testdata 를 건드리지 않음 · 골든 시험 통과).

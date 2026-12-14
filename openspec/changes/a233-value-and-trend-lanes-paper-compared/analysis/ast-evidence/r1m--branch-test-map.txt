@@ -1,0 +1,23 @@
+# a233 R1m Branch Test Map — 식 안 숫자를 이름으로 뽑기(①) · 입력 해시가 판을 안 덮게(①′) · 거울(②) · 리포트 경고(③) [D10 116 · 117 · 118]
+# 분기 목록은 같은 폴더 r1m--<함수>.before/after.ast.json(logic-map — ./tools/logic-map 을 메모리 상한 6G 안에서 빌드한 것)에서 옮김 — 분기를 손으로 읽어 근거로 쓰지 않음.
+# before = 로트 시작 커밋 47153095b 워킹트리(편집 전에 만듦), after = 각 커밋 직전 작업 트리.
+# tools/a233-lane-paper-compare 는 change base 에 없는 새 도구 디렉터리라 gate ⑤ 대상은 아님(R1 · L1r 처분과 같음) — 번들은 증거로 만듦.
+# CodeGraph: not-applicable — 이 워크트리에 .codegraph/ 색인 없음 · codegraph init 은 브리프 금지. 호출 자리는 rg 와 AST calls 로 셈.
+# 「변이」 는 analysis/mutation/r1m-mutations.txt 의 번호(잡은 시험 이름은 그 파일 전문).
+
+## ① 추출 — before → after(분기 종류 · 순서 · 반환 수 같음, 바뀐 것은 식 안 숫자 → 같은 값 선언 이름뿐)
+# before sha256(앞 16자): lanea.go 742bcbc121bb2cb3 · laneb.go 1952cd05c8252447 · valuation.go 14c786522301b48b · assemble_laneb.go 8a0cd9e88580024d ·
+#   report.go edf76869e6e9e0a2 · edgar.go db4315ae09df7dad · account_day.go 474a2a25583ddc33
+# after  sha256(앞 16자): lanea.go 72b94a08cc7db9df · laneb.go 65fab30b9d1a414a · valuation.go 20ead214486a06fd · assemble_laneb.go c4c41ef82bb372a1 ·
+#   report.go 583d78148194e28e · edgar.go b5c37d430b2d2596 · account_day.go de6cb57bd7365bc3
+- laneAItem7(lanea.go): 분기 8 → 8 · 반환 7 → 7 · calls 21 → 21(이름 같음). 행 18 — 일 이평 넷 · 20주 · 10개월. 잡는 시험: TestR1mItem7DayWindows · TestR1mItem7WeekMonthWindows(⓪) | Q18a~f
+- Account.laneASignals(lanea.go): 분기 23 → 23 · 반환 2 → 2 · calls 48 → 48. 행 19 목표 뒤 이탈 · 행 20 역배열 2 · 3차. TestR1mTargetBreakMA20 · TestR1mInverseTrancheWindows(⓪) | Q19 · Q20a · Q20b
+- weeklyBottom(laneb.go): 분기 5 → 5 · 반환 3 → 3 · calls 8 → 8. 행 26 — 6(두 자리)만 뽑음, 5 · 2 는 칸 나눔이라 뽑지 않음(r1m-key-map.txt). TestR1mWeeklyBottomSixWeeks(⓪) | Q26
+- ValFairValue(valuation.go): 분기 4 → 4 · 반환 2 → 2 · calls 19 → 18(big.NewRat(10, 1) → recordValuationQuickEPSMult 패키지 var). 행 28. TestValFairValueGoldenAndFloor(기존) | Q28
+- laneBJudge(assemble_laneb.go): 분기 24 → 24 · 반환 3 → 3 · calls 34 → 33(ratio("0.000001") → laneBUpsideFloorUnit 패키지 var · FloatString(6) → laneBUpsideFloorDigits). 행 36. TestAssembleLaneBKR(기존) | Q36a · Q36b
+- reporter.head(report.go): 분기 46 → 46 · 반환 22 → 22 · calls 113 → 113(10*n > 3*obs → reportNeutralWarnOverDen*n > reportNeutralWarnOverNum*obs — 곱 순서 · 비교 그대로). 행 40. TestReportBelow20Above200Boundary(기존) | Q40a · Q40b
+- reporter.laneATakeProfit(report.go): 분기 21 → 21 · 반환 2 → 2 · calls 27 → 26(ratio("0.6") → reportTargetDeepHigh52Ratio 패키지 var). 행 42. TestR1mTakeProfitDeepHigh52(⓪) | Q42
+- edgarDPS(edgar.go): 분기 7 → 7 · 반환 8 → 8 · calls 14 → 14(a.fy-3 → a.fy-dividendUSNoDividendFiscalYears). 행 41. TestEdgarDPSThreeYearRule(기존) | Q41
+- Account.entryWithGap(account_day.go): 분기 11 → 11 · 반환 7 → 7 · calls 13 → 12(half := ratio("0.5") → half := laneAEntryGapHalveFactor 패키지 var — mul 이 새 값을 만들어 공유 값을 바꾸지 않음). 행 45. TestEntryGapRules(기존) | Q45
+# 빠진 calls(ratio · big.NewRat 넷)는 평가 자리가 호출마다 → 패키지 초기화 한 번으로 옮겨진 것(브리프 「ratio("…") → 패키지 var — R1 valuation.go 처럼」). 판정 식의 평가 수 · 순서는 같음.
+# 공유 *big.Rat 를 바꾸는 호출이 없음: mul · quo · floorTo 는 new(big.Rat) 에 결과를 씀(rules.go:191 · 194, account.go:536), Mul 은 받는 쪽(v)만 바꿈(valuation.go).

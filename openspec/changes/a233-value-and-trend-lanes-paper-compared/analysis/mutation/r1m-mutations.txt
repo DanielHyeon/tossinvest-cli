@@ -72,3 +72,49 @@ SOURCE sha256 1818955f2010f757211790b609fe83ac51cacb052067cb7219e5171a08a8b7ae u
 41 | P41  | US 무배당 회계연도 3 → 4 | TestEdgarDPSDividendEvidenceConcepts · TestEdgarDPSThreeYearRule | 기존
 42 | P42  | 52주 고가 깊은 묶음 0.6 → 0.7 | TestR1mTakeProfitDeepHigh52 | ⓪
 45 | P45  | 갭 절반 배율 0.5 → 0.6 | TestEntryGapRules · TestRunUSLaneAReachesGapRule | 기존
+#
+# ── post ① (뽑은 뒤 코드 — 새 선언 한 곳의 값을 한 칸 올림, ⓪ 시험 포함) ──
+SOURCE sha256 c39e08f8be7282f3f704e9e41bdaae742d642e1718860ca74185adc7cbb61aac
+CONTROL (무변이) SURVIVED []
+Q18a CAUGHT | 행 18 laneAItem7MA5Days 5 → 6 | lanea.go | 잡은 시험: TestR1mItem7DayWindows
+Q18b CAUGHT | 행 18 laneAItem7MA20Days 20 → 21 | lanea.go | 잡은 시험: TestR1mItem7DayWindows
+Q18c CAUGHT | 행 18 laneAItem7MA60Days 60 → 61 | lanea.go | 잡은 시험: TestR1mItem7DayWindows
+Q18d CAUGHT | 행 18 laneAItem7MA120Days 120 → 121 | lanea.go | 잡은 시험: TestR1mItem7DayWindows
+Q18e CAUGHT | 행 18 laneAItem7MA20Weeks 20 → 21 | lanea.go | 잡은 시험: TestR1mItem7WeekMonthWindows
+Q18f CAUGHT | 행 18 laneAItem7MA10Months 10 → 11 | lanea.go | 잡은 시험: TestR1mItem7WeekMonthWindows
+Q19 CAUGHT | 행 19 laneATargetBreakMA20Days 20 → 21 | lanea.go | 잡은 시험: TestR1mTargetBreakMA20
+Q20a CAUGHT | 행 20 laneAInverseTranche2MADays 20 → 21 | lanea.go | 잡은 시험: TestR1mInverseTrancheWindows
+Q20b CAUGHT | 행 20 laneAInverseTranche3MADays 60 → 61 | lanea.go | 잡은 시험: TestR1mInverseTrancheWindows
+Q26 CAUGHT | 행 26 laneBReentryBottomWeeks 6 → 7 | laneb.go | 잡은 시험: TestR1mWeeklyBottomSixWeeks
+Q28 CAUGHT | 행 28 recordValuationQuickEPSMult 10 → 11 | valuation.go | 잡은 시험: TestValFairValueGoldenAndFloor, TestValFairValueGoldenAndFloor/quick_golden, TestValTTMQuarterReversal
+Q36a CAUGHT | 행 36 laneBUpsideFloorUnit 0.000001 → 0.000002 | assemble_laneb.go | 잡은 시험: TestAssembleLaneBKR
+Q36b CAUGHT | 행 36 laneBUpsideFloorDigits 6 → 7 | assemble_laneb.go | 잡은 시험: TestAssembleLaneBKR
+Q40a CAUGHT | 행 40 reportNeutralWarnOverDen 10 → 11 | report.go | 잡은 시험: TestReportBelow20Above200Boundary
+Q40b CAUGHT | 행 40 reportNeutralWarnOverNum 3 → 4 | report.go | 잡은 시험: TestReportBelow20Above200Boundary
+Q41 CAUGHT | 행 41 dividendUSNoDividendFiscalYears 3 → 4 | edgar.go | 잡은 시험: TestEdgarDPSDividendEvidenceConcepts, TestEdgarDPSThreeYearRule
+Q42 CAUGHT | 행 42 reportTargetDeepHigh52Ratio 0.6 → 0.7 | report.go | 잡은 시험: TestR1mTakeProfitDeepHigh52
+Q45 CAUGHT | 행 45 laneAEntryGapHalveFactor 0.5 → 0.6 | account_day.go | 잡은 시험: TestEntryGapRules, TestRunUSLaneAReachesGapRule
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 c39e08f8be7282f3f704e9e41bdaae742d642e1718860ca74185adc7cbb61aac unchanged
+합계 CAUGHT 18
+#
+# 뽑은 값 표(사람 표 45행 번호 순 — 브리프 「뽑은 값 표」 · D10 118 C)
+# 행 | 옛 식 → 새 선언 이름 | 파일 키 | +1 변이(pre / post) | 잡은 시험 | ⓪ 시험이냐
+18 | lanea.go laneAItem7 []int{5, …} · ma[5] → laneAItem7MA5Days | rule.laneA.item7.ma5_days | P18a / Q18a 5 → 6 | TestR1mItem7DayWindows | ⓪
+18 | []int{…, 20, …} · ma[20] ×3 → laneAItem7MA20Days | rule.laneA.item7.ma20_days | P18b / Q18b 20 → 21 | TestR1mItem7DayWindows | ⓪
+18 | []int{…, 60, …} · ma[60] ×2 → laneAItem7MA60Days | rule.laneA.item7.ma60_days | P18c / Q18c 60 → 61 | TestR1mItem7DayWindows | ⓪
+18 | []int{…, 120} · ma[120] → laneAItem7MA120Days | rule.laneA.item7.ma120_days | P18d / Q18d 120 → 121 | TestR1mItem7DayWindows | ⓪
+18 | meanOf(periodCloses(weeks(s)), 20) → laneAItem7MA20Weeks | rule.laneA.item7.ma20_weeks | P18e / Q18e 20 → 21 | TestR1mItem7WeekMonthWindows | ⓪
+18 | meanOf(periodCloses(months(s)), 10) → laneAItem7MA10Months | rule.laneA.item7.ma10_months | P18f / Q18f 10 → 11 | TestR1mItem7WeekMonthWindows | ⓪
+19 | laneASignals maClose(s, 20) → laneATargetBreakMA20Days | rule.laneA.target_break.ma20_days | P19 / Q19 20 → 21 | TestR1mTargetBreakMA20 | ⓪
+20 | laneASignals n := 20 → laneAInverseTranche2MADays | rule.laneA.inverse.tranche2_ma_days | P20a / Q20a 20 → 21 | TestR1mInverseTrancheWindows | ⓪
+20 | laneASignals n = 60 → laneAInverseTranche3MADays | rule.laneA.inverse.tranche3_ma_days | P20b / Q20b 60 → 61 | TestR1mInverseTrancheWindows | ⓪
+26 | weeklyBottom len(w) < 6 · w[len(w)-6] → laneBReentryBottomWeeks | rule.laneB.reentry.bottom_weeks | P26 / Q26 6 → 7 | TestR1mWeeklyBottomSixWeeks | ⓪
+28 | ValFairValue big.NewRat(10, 1) → recordValuationQuickEPSMult | record.valuation_quick.eps_mult | P28 / Q28 10 → 11 | TestValFairValueGoldenAndFloor · TestValTTMQuarterReversal | 기존
+36 | laneBJudge ratio("0.000001") → laneBUpsideFloorUnit | rule.laneB.upside_floor.unit | P36a / Q36a → 0.000002 | TestAssembleLaneBKR | 기존
+36 | laneBJudge FloatString(6) → laneBUpsideFloorDigits | rule.laneB.upside_floor.digits | P36b / Q36b 6 → 7 | TestAssembleLaneBKR | 기존
+40 | reporter.head 10*n → reportNeutralWarnOverDen | report.neutral_warn.over_den | P40a / Q40a 10 → 11 | TestReportBelow20Above200Boundary | 기존
+40 | reporter.head 3*obs → reportNeutralWarnOverNum | report.neutral_warn.over_num | P40b / Q40b 3 → 4 | TestReportBelow20Above200Boundary | 기존
+41 | edgarDPS a.fy-3 → dividendUSNoDividendFiscalYears | rule.dividend.us_no_dividend_fiscal_years | P41 / Q41 3 → 4 | TestEdgarDPSThreeYearRule · TestEdgarDPSDividendEvidenceConcepts | 기존
+42 | reporter.laneATakeProfit ratio("0.6") → reportTargetDeepHigh52Ratio | report.target_deep.high52_ratio | P42 / Q42 0.6 → 0.7 | TestR1mTakeProfitDeepHigh52 | ⓪
+45 | entryWithGap half := ratio("0.5") → laneAEntryGapHalveFactor | rule.laneA.entry_gap.halve_factor | P45 / Q45 0.5 → 0.6 | TestEntryGapRules · TestRunUSLaneAReachesGapRule | 기존

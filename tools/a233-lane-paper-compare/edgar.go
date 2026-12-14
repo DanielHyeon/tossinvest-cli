@@ -637,6 +637,9 @@ func parseEdgarFacts(body []byte, cik int, asOf, observedAt string) (EdgarFacts,
 	return out, nil
 }
 
+// dividendUSNoDividendFiscalYears 는 US 무배당(no_dividend_3y) 판정에 보는 회계연도 수임(fy · fy−1 · fy−2 — 사람 표 행 41, R1m 이 식 안 숫자를 이름으로 뽑음).
+const dividendUSNoDividendFiscalYears = 3
+
 // edgarDPS 는 판정일까지 가장 늦게 접수된 10-K 의 주당 배당임(D10 44 · 56). 그 10-K 에 Declared 값이 있으면 그 값(reported),
 // Declared 사실이 없고 CashPaid 값이 있으면 그 값(cash_paid — 지급 기준 표시),
 // 둘 다 없으면(concept_absent) 회계연도 fy · fy−1 · fy−2 의 10-K(각각 한 접수번호)를 보고
@@ -660,7 +663,7 @@ func edgarDPS(byConcept map[string][]edgarRawFact, evidence []edgarRawFact, accn
 		return dpsMissing("dps_" + reason)
 	}
 	var three []string
-	for y := a.fy; y > a.fy-3; y-- {
+	for y := a.fy; y > a.fy-dividendUSNoDividendFiscalYears; y-- {
 		ks := byKey[fmt.Sprintf("%d %s", y, ValKindFY)]
 		if len(ks) != 1 {
 			return dpsMissing(edgarDPSHistoryShort)
