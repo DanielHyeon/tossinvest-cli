@@ -364,7 +364,17 @@
       },
       "entry_gap": {
         "halve_factor": 0.5
-      }
+      },
+      "entry": {
+        "ma_days": 20
+      },
+      "chase": {
+        "ma_days": 60
+      },
+      "ma60_exit": {
+        "ma_days": 60
+      },
+      "item_points_max": 2
     },
     "laneB": {
       "ready_upside_min": 0.3,
@@ -385,7 +395,10 @@
       },
       "reentry": {
         "calendar_days": 14,
-        "bottom_weeks": 6
+        "bottom_weeks": 6,
+        "bottom": {
+          "recent_weeks": 2
+        }
       },
       "regime_worsened": "국면이 나빠진 날은 레인 B 신규 매수 없음(사유 regime_worsened)",
       "upside_floor": {
@@ -461,6 +474,10 @@
     },
     "target_deep": {
       "high52_ratio": 0.6
+    },
+    "signal_returns": {
+      "first_weeks": 4,
+      "second_weeks": 8
     }
   },
   "seed": {

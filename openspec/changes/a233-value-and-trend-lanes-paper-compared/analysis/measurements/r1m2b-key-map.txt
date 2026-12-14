@@ -1,0 +1,39 @@
+# r1m2b-key-map — R1m2-B(D10 120): 45행 밖 식 안 숫자 다섯 자리 + 주봉 바닥 「최근 2주」 의 거울 키 ↔ Go 선언(1:1) · 그 뒤 판정 파일에 남은 식 안 숫자(뽑지 않음 — 목록만)
+#
+# ── 남은 식 안 숫자 훑기(① 커밋 직전 작업 트리 — 방법은 R1 · R1m 스캔 그대로: analysis/harness/r1_scan/scan.go 를 상한 안에서 빌드해
+#    파일마다 go/ast 로 수 리터럴(INT · FLOAT)과 글자 → 수 호출(ratio · big.NewRat …)을 찍고, 함수 본문 안에 있으면서 0 · 1 이 아닌 것만 남김) ──
+# 훑은 파일(R1m ① 이 고친 일곱 + 판정 · 채점 쪽 여섯): lanea.go · laneb.go · report.go · account_day.go · assemble_laneb.go · edgar.go · valuation.go ·
+#   score.go · regime.go · rules.go · account.go · regime_cap.go · finfilter.go. 수 리터럴 0 · 1 과 글자 속 숫자(digit-string)는 R1 분류대로 뺌.
+# 이 로트에서 뽑지 않음(사람 승인 범위 밖 — D10 120 「이 여섯 값 말고는 뽑지 않는다」). 분류는 구현자 읽기(사람 판단 아님).
+#
+# 규칙 값일 수 있는 것(사람에게 보고):
+#   lanea.go:102 laneAItem7 의 `return 2`(항목 7 점수 2점 — 같은 함수의 1점 · 0점 반환은 0 · 1 이라 스캔 밖)
+#   score.go:78 scoreProfitability · score.go:92 scoreLeverage · score.go:103 scoreYield 의 `return 2`(항목 3 · 4 · 6 점수 2점 — 1점 · 0점 반환은 스캔 밖)
+#     — 점수 「값」 자체(2 · 1 · 0)라 문턱(거울 rule.score.*)과 다름. 이번 로트의 laneAItemPointsMax(범위 검사)와는 역할이 다름(입력 검사 vs 점수 산출).
+# 이미 사람이 뺀 것(그대로):
+#   laneb.go:90 weeklyBottom 의 `5`(앞 창 시작 = 6 − 1 — D10 120 「5는 넣지 않는다」, r1m2a_pins_test.go 가 관계로 고정)
+#   laneb.go:76 laneBChart 의 ratio("2")(중간값 ÷ 2 — 산술 항등, 거울에는 식 글자 rulesMidFormula · D10 117 · 118 B)
+#   valuation.go:312 ValFairValue 의 big.NewRat(1, 2)(평균 ÷ 2 — 산술 항등, R1m 표 「뽑지 않음」)
+# 배관 · 구조 · 표시(규칙 값 아님):
+#   lanea.go:111 · 122 cross 의 2(전일 · 당일 두 봉) · lanea.go:350 · 352 laneASignals 의 Tranche == 2(차수 번호)
+#   report.go:174 · 221 · 231 · 1186 의 7(주 = 7일) · report.go:208 daysBetween 24(시간) · report.go:213 · 226 · 279 · 280 · 1140 · 1143 · 1151 의 3([3] 계좌 셋 배열)
+#   report.go:306 fmtSigned big.NewInt(1) · big.NewInt(10)(자릿수) · report.go:317 pct · report.go:552 · 966 의 100 · 2(백분율 표시 · 소수 자리) · report.go:331 groupThousands 3
+#   report.go:1118 [2]string(계좌 쌍) · report.go:1167 [3](계좌 셋) · report.go:1231 forwardReturn ratio("1")(단위원) · report.go:1351 usGap 2(중앙값 짝수 개 · 소수 자리)
+#   report.go:1772 exitPhrase big.NewRat(1, 1)(1주 문구 고르기) · account_day.go:509 · 647 ratio("1")(단위원 — R1m 표 「뽑지 않음」)
+#   edgar.go:249 · 268 [3]bool(Form 4 관계 칸 셋) · edgar.go:431 · 432 24 · 91 · 7(분기 길이 91일 ± 7일 — R1 분류 F) · edgar.go:622 기간 종류 정렬 순서
+#   valuation.go:248 · 251 · 290 의 4(한 해 네 분기) · score.go:147 · 156 · 158 · 160 · 181 · 184 · 187 · 202 · 205 · 209 · 216 · 220 의 2 · 3 · 4 · 5 · 6(항목 번호 · [4] 배열)
+#   rules.go:140 months 7 · account.go:551 · 559 ratio("2")(반올림의 절반) · account.go:624 fmtAvg 0.0001 · 4(평균단가 표시) · account.go:721 · 725 ratio("1000000")(수수료율을 금액 1,000,000 에서 읽음)
+#   account.go:730 · 906 ratio("1")(단위원) · regime_cap.go:115 · 121 FloatString(2)(기록 표시) · finfilter.go:137 · 140 · 149 의 2 · 10(KSIC 두 자리 코드 해석)
+#
+# ── 「파일 키 ↔ 상수 이름」 1:1(② — 이번에 더한 줄만, 한 줄에 키 하나 · 선언 하나) ──
+# 이름표 | 파일 키 ↔ 상수 이름 | 파일:줄(① 커밋 0328aff09) | 값 | 표시
+rule   | rule.laneA.entry.ma_days ↔ laneAEntryMADays | lanea.go:38 | 20 | 한 선언이 식 두 자리(laneAEntryKind 의 maClose · cross)를 받침 — 「원래 한 상수를 두 자리가 받친다」
+rule   | rule.laneA.chase.ma_days ↔ laneAChaseMADays | lanea.go:39 | 60 |
+rule   | rule.laneA.ma60_exit.ma_days ↔ laneAMA60ExitMADays | lanea.go:40 | 60 | 추격 60 과 값 같음 · 역할 다름(따로 둠)
+rule   | rule.laneA.item_points_max ↔ laneAItemPointsMax | lanea.go:41 | 2 |
+rule   | rule.laneB.reentry.bottom.recent_weeks ↔ laneBReentryBottomRecentWeeks | laneb.go:39 | 2 | 한 선언이 식 두 자리(weeklyBottom 앞 창의 끝 · 최근 창의 시작)를 받침
+report | report.signal_returns.first_weeks ↔ reportSignalReturnsFirstWeeks | report.go:68 | 4 |
+report | report.signal_returns.second_weeks ↔ reportSignalReturnsSecondWeeks | report.go:69 | 8 |
+# 지금 키 이름에만 숫자가 든 자리(laneA.entry.require_above_ma20 · laneA.ma60_exit_volume_mult · priority 의 ma60_exit)는 그대로 두고 값 키를 rule 아래에 더함(브리프).
+# 같은 역할의 기존 선언 확인: 항목 점수 최대 — score.go ScoreSubtotalMax = 8 은 네 항목 합(역할 다름)이라 새로 둠. 사후 수익률 4주 — report.go prelimWeeks = 4 는
+#   판정 일정의 「예비 시작 주」(역할 다름)라 새로 둠. 진입 20 · 추격 60 · 이탈 60 — 국면 ma20Days · 항목 7 · 목표 뒤 이탈 · 역배열 선언은 역할이 달라 끌어다 쓰지 않음(브리프).

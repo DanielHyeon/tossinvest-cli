@@ -1,0 +1,50 @@
+# R1m2-B 자기 리뷰 1회 — gstack `review` 스킬(2026-12-14)
+# 대상: edd343743f99683cf67acb8e3f60197cdc413971..7c9ab0dde(커밋 ⓪ 876b42de5 · ① 0328aff09 · ② 7c9ab0dde), *.ast.json(생성 증거) 제외 536줄.
+# 리뷰어: 핵심 패스(구현자 본인) + 전문 리뷰 에이전트 6(testing · maintainability · security · performance · simplification · state-machines)
+#        + 적대 패스 1 + red-team 1 — 모두 읽기 전용(같은 워크트리에서 변이 판이 도는 중이라 go 실행 금지 조건으로 보냄).
+# Codex 바깥 리뷰: 돌리지 않음(이 로트 브리프의 리뷰는 자기 리뷰 1회 · 외부 리뷰는 archive 전 Manager 몫) — 바깥 커버리지 없음.
+# 게이트 스캔(gstack-gate-diff): 워크트리에 변이 사본(tools/a233-r1m-mut-<pid>, 추적 안 됨)이 있어 목록이 오염됨 → 커밋된 시험 · 골든 덩어리를 손으로 읽음:
+#   골든 1줄(판 sha 6c3d3768ea19 → cc5e15be82ce, 브리프가 허용한 한 줄) · r1_pin_test.go +7(표 행만) · rules_dump_test.go +4(rulesNewLeaves 행만) · r1m2b_pins_test.go 새 파일.
+#   지운 단언 0 · 느슨해진 단언 0.
+
+판정: CRITICAL 0 · 고친 것 0 · 열린 INFORMATIONAL 6(아래) — 전부 이 로트 허용 범위 밖이거나 식 모양을 바꿔야 해서 손대지 않고 보고로 넘김.
+
+전문 리뷰 결과
+- security · performance · maintainability · state-machines: NO FINDINGS
+  (security: SCOPE_AUTH=true 는 낱말 일치 — 인증 · 세션 · 네트워크 · 주문 코드 0)
+- testing 1 · simplification 1(advisory) · 적대 3 · red-team 2
+
+열린 항목(INFORMATIONAL)
+1. [testing, 확신 6] r1m2b_pins_test.go 의 고정은 값 +1 방향만임(브리프 계약 = 값 +1 변이).
+   - 사후 수익률 4주 · 8주는 종가가 평평(110)해서 아래쪽으로 바꾸면 통과함:
+     8주 칸은 5~8주에서 같은 10.00%, 4주 칸은 0~4주에서 같은 값.
+   - 다른 넷(20 → 19, 60 → 59 두 자리, 2 → 3 의 반대쪽)도 +1 만 잡음.
+   - 고칠 길: 날마다 다른 종가 픽스처(리뷰어 test_stub 있음).
+   - 이 로트에서는 더하지 않음 — 브리프 순서 ⓪ → ① → ② 뒤의 새 시험이고 계약 밖.
+2. [적대, 중간] 판 글자 2026-12-14 가 두 바이트(sha 6c3d3768ea19 · cc5e15be82ce)를 가리킴.
+   - 「옛 기록의 sha256 이 그 파일을 가리킨다」(rules_dump.go:25-27 · docs/a233-rules-editions.md:6)가
+     6c3d… 도장 기록에는 깨짐. 옛 바이트는 git 객체(edd343743)로만 남음.
+   - 판 글자를 그대로 두는 것은 브리프 지시이고, 문서 표에 「앞 sha256 은 기능 브랜치에서만 있었음」 으로 적음.
+   - 망가지지 않는 것: 검증은 도장을 해시에서 뺌(state.go stageInputsHash). 리포트는 (판, sha) 묶음이 둘이면 「섞임」 으로 드러냄.
+   - 남은 확인(사람 · Manager): 운영 종이 상태 디렉터리에 6c3d3768ea19 도장이 있는지.
+     구현자는 그 디렉터리를 읽지 못하게 돼 있어 안 봄.
+     있으면 판 글자를 올리고 옛 파일을 되살리는 것이 정석.
+3. [적대, 낮음] laneBReentryBottomRecentWeeks 를 6 이상으로 바꾸면 w[len(w)-5 : len(w)-6] 에서 panic 함.
+   - 앞 창 시작 5(= 6 − 1)는 브리프가 뽑지 말라고 한 자리임.
+   - 관계는 r1m2a_pins_test.go 가 시험으로 고정함.
+   - 식 모양을 바꾸는 수리라 이 로트 밖.
+4. [적대, 낮음] 거울에 `entry` 객체가 둘 있음 — 새 rule.laneA.entry(ma_days)와 기존 최상위 laneA.entry(12-09 사본 키). 읽는 사람이 헷갈릴 수 있음(런타임 영향 0 — 시험만 읽음).
+   - ma60_exit.ma_days 는 기존 ma60_exit_volume_mult 와 떨어져 있음.
+   - 새 키 이름 중 rule.laneB.reentry.bottom.recent_weeks 만 사람 원문이고, 나머지 여섯은 구현자가 고름.
+5. [red-team, 확신 6] report.go 신호 단위 수익 절의 머리 · 열 이름(「4·8주」 · 「달력 28·56일」 · 「| 4주 | 8주 |」)은 고정 글자임.
+   - 두 상수를 바꾸면 값과 이름표가 어긋남.
+   - 이름표를 상수에서 만드는 것은 식 · 출력 모양 변경이라 이 로트 밖.
+6. [red-team, 확신 5] rule.laneA.item_points_max(2)는 full_score 10 · pass_score 8 · 항목 7 최대(lanea.go:102 `return 2`, 안 뽑음)와 산술로 묶여 있음.
+   - 이 관계를 고정하는 시험은 없음.
+   - 항목 7 의 2 는 key-map 「다른 식 안 숫자(안 뽑음)」 에 적어 둠.
+
+advisory(결정 대기, 결함 아님)
+- [simplification] r1m2b_mutation/mutate.py 의 `apply` 재정의는 셋째 원소(일치 수)를 안 쓰므로 공유 하네스 apply 로 갈음 가능(약 17줄).
+  - 이미 돈 판의 영수증이 그 파일을 가리키므로 고치지 않음.
+
+검증하지 않은 것: 리뷰어들은 아무것도 실행하지 않음(읽기 전용) — 컴파일 · 시험 상태는 구현자의 전체 시험(⓪ · ① · ② 각 PASS 750 / FAIL 0)과 A/B 영수증(r1m2b-ab.txt, BAD 0)에 기댐.

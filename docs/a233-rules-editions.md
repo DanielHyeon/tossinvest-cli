@@ -9,7 +9,7 @@ Run 이 단계 기록(`inputs.json` 의 `rules`)에 찍고 리포트 둘째 줄�
 |---|---|---|
 | 판 기록 없음 | — | 판 도장 전에 쓰인 단계(D10 111 이전). 리포트는 「판 기록 없음」 으로 적는다. |
 | 2026-12-13 | 391b1e9ac537 | 첫 거울(R1, D10 110) — 12-09 사본 키 이름 · 순서, 머리 「12-09 사본과 다른 곳」 아홉 곳 + 조건부 둘. |
-| 2026-12-14 | 6c3d3768ea19 | R1m(D10 116 · 117 · 118): 「파일에 없던 숫자」 45행을 이름표 다섯(`rule` · `report` · `seed` · `format` · `record`)으로 더함 · 식 안 숫자를 이름 있는 선언으로 뽑음(판정 불변 — 같은 값) · `atr.reference_price` 를 `atr.tr_previous_close` · `atr.price_anchor` 로 쪼갬 · `atr.rounding` 을 최상위 `price.rounding` 으로 옮김 · 레인 A 논리 손절(`laneA.logic_stop`) 추가 · `laneB.logic_stop` 넷째 원소에 「자동 아님 — 사람 판단」. 규칙 값 자체는 바뀌지 않았다. |
+| 2026-12-14 | cc5e15be82ce | 같은 판 글자로 한 번 더 고쳐 씀(R1m2-B, D10 120) — 앞 sha256 `6c3d3768ea19` 는 기능 브랜치에서만 있었음. R1m2-B: 45행 밖 식 안 숫자 다섯 자리(진입 20일선 · 추격 60일선 · 60일선 이탈 · 항목 점수 최대 2 · 사후 수익률 4주 · 8주)를 `rule.laneA.entry.ma_days` · `rule.laneA.chase.ma_days` · `rule.laneA.ma60_exit.ma_days` · `rule.laneA.item_points_max` · `report.signal_returns.first_weeks` · `report.signal_returns.second_weeks` 로, 주봉 바닥 「최근 2주」 를 `rule.laneB.reentry.bottom.recent_weeks` 로 더함(규칙 값 불변). R1m(D10 116 · 117 · 118): 「파일에 없던 숫자」 45행을 이름표 다섯(`rule` · `report` · `seed` · `format` · `record`)으로 더함 · 식 안 숫자를 이름 있는 선언으로 뽑음(판정 불변 — 같은 값) · `atr.reference_price` 를 `atr.tr_previous_close` · `atr.price_anchor` 로 쪼갬 · `atr.rounding` 을 최상위 `price.rounding` 으로 옮김 · 레인 A 논리 손절(`laneA.logic_stop`) 추가 · `laneB.logic_stop` 넷째 원소에 「자동 아님 — 사람 판단」. 규칙 값 자체는 바뀌지 않았다. |
 
 - L1 이전 원장은 옛 판(2026-12-13 또는 판 기록 없음)이다.
 - 입력 해시는 판을 덮지 않는다(2026-12-14 판 코드부터) — 판이 달라도 입력이 같으면 해시가 같다.

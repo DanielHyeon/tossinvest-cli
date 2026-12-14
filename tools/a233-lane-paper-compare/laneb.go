@@ -34,6 +34,10 @@ var (
 // laneBReentryBottomWeeks 는 재진입 주봉 바닥 확인에 드는 주봉 수임(앞 4주 + 최근 2주 — 사람 표 행 26, R1m 이 식 안 숫자를 이름으로 뽑음).
 const laneBReentryBottomWeeks = 6
 
+// laneBReentryBottomRecentWeeks 는 재진입 주봉 바닥 확인의 「최근 주」 수임(최근 2주 저가가 그 앞 주들의 최저 이상 — 사람 표 행 26, R1m2-B 가 뽑음 · D10 120).
+// 한 값이 두 자리(앞 창의 끝 · 최근 창의 시작)를 받침. 앞 창의 시작 5(= 6 − 1)는 뽑지 않음 — 관계로 시험이 고정함(r1m2a_pins_test.go, D10 120).
+const laneBReentryBottomRecentWeeks = 2
+
 // laneBChart 는 차트 조건(모두 참이어야 매수)이고 실패 사유를 돌려줌. s 는 D 이하 봉.
 func laneBChart(s []dayBar) string {
 	w := weeks(s)
@@ -83,12 +87,12 @@ func weeklyBottom(s []dayBar) bool {
 	}
 	prior := w[len(w)-laneBReentryBottomWeeks]
 	low := prior.low
-	for _, p := range w[len(w)-5 : len(w)-2] {
+	for _, p := range w[len(w)-5 : len(w)-laneBReentryBottomRecentWeeks] {
 		if p.low.Cmp(low) < 0 {
 			low = p.low
 		}
 	}
-	for _, p := range w[len(w)-2:] {
+	for _, p := range w[len(w)-laneBReentryBottomRecentWeeks:] {
 		if p.low.Cmp(low) < 0 {
 			return false
 		}

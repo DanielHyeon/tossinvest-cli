@@ -367,6 +367,11 @@ func rulesTree() rulesObj {
 					{"tranche3_ma_days", laneAInverseTranche3MADays},
 				}},
 				{"entry_gap", rulesObj{{"halve_factor", rulesNum(laneAEntryGapHalveFactor)}}},
+				// 45행 밖 식 안 숫자(R1m2-B · D10 120) — 진입 20일선(한 선언이 두 자리) · 추격 60일선 · 60일선 이탈 · 항목 점수 최대.
+				{"entry", rulesObj{{"ma_days", laneAEntryMADays}}},
+				{"chase", rulesObj{{"ma_days", laneAChaseMADays}}},
+				{"ma60_exit", rulesObj{{"ma_days", laneAMA60ExitMADays}}},
+				{"item_points_max", laneAItemPointsMax},
 			}},
 			{"laneB", rulesObj{
 				{"ready_upside_min", rulesNum(laneBReady)},
@@ -382,7 +387,7 @@ func rulesTree() rulesObj {
 					{"sideways_max", rulesNum(sidewaysMax)},
 					{"above_mid", fmt.Sprintf("마지막 종가 > 중간값이면 탈락 · %s — 최고 · 최저 = 최근 %d주 주봉 종가", rulesMidFormula, sidewaysWeeks)},
 				}},
-				{"reentry", rulesObj{{"calendar_days", reentryDays}, {"bottom_weeks", laneBReentryBottomWeeks}}},
+				{"reentry", rulesObj{{"calendar_days", reentryDays}, {"bottom_weeks", laneBReentryBottomWeeks}, {"bottom", rulesObj{{"recent_weeks", laneBReentryBottomRecentWeeks}}}}},
 				{"regime_worsened", "국면이 나빠진 날은 레인 B 신규 매수 없음(사유 regime_worsened)"},
 				{"upside_floor", rulesObj{{"unit", rulesNum(laneBUpsideFloorUnit)}, {"digits", laneBUpsideFloorDigits}}},
 			}},
@@ -419,6 +424,7 @@ func rulesTree() rulesObj {
 				{"rule", fmt.Sprintf("「%s」 판정일 수 × over_den > 관측일 수 × over_num 이면 경고(초과만)", ReasonBelow20Above200)},
 			}},
 			{"target_deep", rulesObj{{"high52_ratio", rulesNum(reportTargetDeepHigh52Ratio)}}},
+			{"signal_returns", rulesObj{{"first_weeks", reportSignalReturnsFirstWeeks}, {"second_weeks", reportSignalReturnsSecondWeeks}}},
 		}},
 		{"seed", rulesObj{{"cash", rulesObj{{string(MarketKR), json.Number(seedCash[MarketKR])}, {string(MarketUS), json.Number(seedCash[MarketUS])}}}}},
 		{"format", rulesObj{{"money_unit", perMarket(moneyUnit)}}},

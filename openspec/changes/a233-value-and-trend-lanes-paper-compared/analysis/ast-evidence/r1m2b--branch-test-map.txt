@@ -1,0 +1,18 @@
+# a233 R1m2-B Branch Test Map — 45행 밖 식 안 숫자 다섯 자리 + 주봉 바닥 「최근 2주」 를 이름으로 뽑기(① — D10 120 · 조건 D10 117)
+# 분기 목록은 같은 폴더 r1m2b--<함수>.before/after.ast.json(logic-map — ./tools/logic-map 을 메모리 상한 6G 안에서 빌드한 것)에서 옮김.
+# before = 로트 ⓪ 커밋 876b42de5 워킹트리(편집 전에 만듦 — 생산 .go 는 시작 커밋 edd343743 과 같음), after = ① 커밋 직전 작업 트리.
+# tools/a233-lane-paper-compare 는 change base 에 없는 새 도구 디렉터리라 gate ⑤ 대상은 아님(R1m 처분과 같음) — 번들은 보조 증거로 만듦(주 증거는 값 +1 변이).
+# CodeGraph: not-applicable — 이 워크트리에 .codegraph/ 색인 없음 · codegraph init 은 브리프 금지. 호출 자리는 rg 로 셈(각 숫자 한 자리 — 한 값 두 자리 둘).
+# 「변이」 는 analysis/mutation/r1m2b-mutations.txt 의 번호(잡은 시험 이름은 그 파일 전문).
+#
+# before sha256(앞 16자): lanea.go 72b94a08cc7db9df · laneb.go 65fab30b9d1a414a · report.go 583d78148194e28e
+# after  sha256(앞 16자): lanea.go 203ee53c996bc0c4 · laneb.go 427123280dab8e5f · report.go c22f54442dc24868
+- laneAEntryKind(lanea.go): 분기 5 → 5(종류 · 순서 같음) · 반환 6 → 6 · calls 6 → 6. maClose(s, 20) · cross(s, 20, true) → laneAEntryMADays(한 선언 · 두 자리). TestR1m2bEntryMA20TwoSites(⓪) | P1a · P1b · P1c · Q1
+- laneAChasing(lanea.go): 분기 4 → 4 · 반환 4 → 4 · calls 11 → 11. maClose(s, 60) → laneAChaseMADays. TestR1m2bChasingMA60(⓪) | P2 · Q2
+- laneACheck(lanea.go): 분기 20 → 20 · 반환 16 → 16 · calls 5 → 5. *it > 2 → *it > laneAItemPointsMax. TestR1m2bItemPointsMax2(⓪) | P4 · Q4
+- Account.laneASignals(lanea.go): 분기 23 → 23 · 반환 2 → 2 · calls 48 → 48. cross(s, 60, false) → laneAMA60ExitMADays. TestR1m2bMA60ExitBreak(⓪) | P3 · Q3
+- weeklyBottom(laneb.go): 분기 5 → 5 · 반환 3 → 3 · calls 8 → 8. 두 자리의 2 → laneBReentryBottomRecentWeeks(한 선언), 5 는 그대로(D10 120).
+  TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo · TestR1m2aWeeklyBottomWindowEdges(R1m2-A — 원래 있던 시험) | P6a · P6c · Q6 (P6b 동등 변이)
+- reporter.signalReturns(report.go): 분기 6 → 6 · 반환 0 → 0 · calls 11 → 11. []int{4, 8} → []int{reportSignalReturnsFirstWeeks, reportSignalReturnsSecondWeeks}(배열 모양 · 순서 그대로).
+  4주: TestReportForwardReturnNeedsCurrentBar(원래 있던 시험) · 8주: TestR1m2bSignalReturnsEightWeeks(⓪) | P5a · P5b · Q5a · Q5b
+# 숫자 리터럴 → 타입 없는 const 이름이라 평가 수 · 순서 · 타입(int) 변화 없음. calls 수가 같은 것은 숫자 리터럴이 호출이 아니었기 때문.

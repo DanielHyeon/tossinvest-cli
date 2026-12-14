@@ -1,0 +1,163 @@
+# r1m2b-mutations — R1m2-B(45행 밖 식 안 숫자 다섯 자리 + 주봉 바닥 「최근 2주」 를 이름으로 뽑아 거울에 — 사람 회신 2026-12-14 D10 120) 변이 원장.
+# 하네스: analysis/harness/r1m2b_mutation/mutate.py(묶음 pre · post · mirror). 메모리 상한 6G · 사본에서만 변이 · 무변이 대조군 앞뒤 GREEN ·
+# 앵커 일치 수 단언(아니면 NOT_APPLIED) · 원본 sha256 불변(testdata/ · rules/ 하위까지). 줄 원문은 하네스 출력 그대로(잘림 없음).
+# 「한 칸」 = 정수 +1(D10 117 (라)). 한 값 두 자리(진입 20일선 · 최근 2주)는 자리마다 하나씩 + 둘 다 하나, []int{4, 8} 은 숫자마다 하나.
+# 새 시험 파일 = tools/a233-lane-paper-compare/r1m2b_pins_test.go(⓪ — 시험 함수 다섯).
+#
+# ── pre 1차(⓪ 시험 넣기 전 — 시작 커밋 edd343743 그대로): CAUGHT 3 · SURVIVED 8 ──
+#   생존 8 = P1a · P1b · P1c(진입 20일선) · P2(추격 60일선) · P3(60일선 이탈) · P4(항목 점수 최대 2) · P5b(사후 수익률 8주) · P6b(최근 창 시작 — 동등 변이, 아래)
+#   SOURCE sha256 1dbe095c167b6f760b736c2d7d3bff6bf3fdcea752fa28a833407a1e5afed149
+#   CONTROL (무변이) SURVIVED []
+#   P1a SURVIVED | 1 진입 20일선 — 눌림 자리(maClose) 20 → 21 | lanea.go | 잡은 시험: -
+#   P1b SURVIVED | 1 진입 20일선 — 회복 돌파 자리(cross) 20 → 21 | lanea.go | 잡은 시험: -
+#   P1c SURVIVED | 1 진입 20일선 — 두 자리 함께 20 → 21 | lanea.go | 잡은 시험: -
+#   P2 SURVIVED | 2 추격 60일선 60 → 61 | lanea.go | 잡은 시험: -
+#   P3 SURVIVED | 3 60일선 이탈 60 → 61 | lanea.go | 잡은 시험: -
+#   P4 SURVIVED | 4 항목 점수 최대 2 → 3 | lanea.go | 잡은 시험: -
+#   P5a CAUGHT | 5 사후 수익률 첫 시점 4주 → 5 | report.go | 잡은 시험: TestReportForwardReturnNeedsCurrentBar, TestReportSeriesDefectsDoNotBreakReport
+#   P5b SURVIVED | 5 사후 수익률 둘째 시점 8주 → 9 | report.go | 잡은 시험: -
+#   P6a CAUGHT | 6 최근 2주 — 앞 창의 끝 자리 2 → 3 | laneb.go | 잡은 시험: TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo, TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo/뒤에서_셋째가_최저_·_최근_위, TestR1m2aWeeklyBottomWindowEdges, TestR1m2aWeeklyBottomWindowEdges/ⓐ_앞_창_끝_—_뒤에서_셋째는_앞_창
+#   P6b SURVIVED | 6 최근 2주 — 최근 창의 시작 자리 2 → 3(R1m2-A A6 과 같은 손짓 — 동등 변이) | laneb.go | 잡은 시험: -
+#   P6c CAUGHT | 6 최근 2주 — 두 자리 함께 2 → 3 | laneb.go | 잡은 시험: TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo, TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo/뒤에서_셋째가_최저_·_최근_위, TestR1m2aWeeklyBottomWindowEdges, TestR1m2aWeeklyBottomWindowEdges/ⓐ_앞_창_끝_—_뒤에서_셋째는_앞_창
+#   CONTROL-END (무변이) SURVIVED []
+#   SOURCE sha256 1dbe095c167b6f760b736c2d7d3bff6bf3fdcea752fa28a833407a1e5afed149 unchanged
+#   합계 CAUGHT 3 · SURVIVED 8
+#   rc 0 HEAD start=end true
+#
+# ── pre 2차(r1m2b_pins_test.go 를 넣은 뒤, 생산 .go 0줄): CAUGHT 10 · SURVIVED 1(P6b — 동등 변이) ──
+SOURCE sha256 ef7cdf920d89f8703a7fdf388f3ba14badce98299fb0c12b66cae3cece1bcd91
+CONTROL (무변이) SURVIVED []
+P1a CAUGHT | 1 진입 20일선 — 눌림 자리(maClose) 20 → 21 | lanea.go | 잡은 시험: TestR1m2bEntryMA20TwoSites
+P1b CAUGHT | 1 진입 20일선 — 회복 돌파 자리(cross) 20 → 21 | lanea.go | 잡은 시험: TestR1m2bEntryMA20TwoSites
+P1c CAUGHT | 1 진입 20일선 — 두 자리 함께 20 → 21 | lanea.go | 잡은 시험: TestR1m2bEntryMA20TwoSites
+P2 CAUGHT | 2 추격 60일선 60 → 61 | lanea.go | 잡은 시험: TestR1m2bChasingMA60
+P3 CAUGHT | 3 60일선 이탈 60 → 61 | lanea.go | 잡은 시험: TestR1m2bMA60ExitBreak
+P4 CAUGHT | 4 항목 점수 최대 2 → 3 | lanea.go | 잡은 시험: TestR1m2bItemPointsMax2
+P5a CAUGHT | 5 사후 수익률 첫 시점 4주 → 5 | report.go | 잡은 시험: TestReportForwardReturnNeedsCurrentBar, TestReportSeriesDefectsDoNotBreakReport
+P5b CAUGHT | 5 사후 수익률 둘째 시점 8주 → 9 | report.go | 잡은 시험: TestR1m2bSignalReturnsEightWeeks
+P6a CAUGHT | 6 최근 2주 — 앞 창의 끝 자리 2 → 3 | laneb.go | 잡은 시험: TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo, TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo/뒤에서_셋째가_최저_·_최근_위, TestR1m2aWeeklyBottomWindowEdges, TestR1m2aWeeklyBottomWindowEdges/ⓐ_앞_창_끝_—_뒤에서_셋째는_앞_창
+P6b SURVIVED | 6 최근 2주 — 최근 창의 시작 자리 2 → 3(R1m2-A A6 과 같은 손짓 — 동등 변이) | laneb.go | 잡은 시험: -
+P6c CAUGHT | 6 최근 2주 — 두 자리 함께 2 → 3 | laneb.go | 잡은 시험: TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo, TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo/뒤에서_셋째가_최저_·_최근_위, TestR1m2aWeeklyBottomWindowEdges, TestR1m2aWeeklyBottomWindowEdges/ⓐ_앞_창_끝_—_뒤에서_셋째는_앞_창
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 ef7cdf920d89f8703a7fdf388f3ba14badce98299fb0c12b66cae3cece1bcd91 unchanged
+합계 CAUGHT 10 · SURVIVED 1
+rc 0 HEAD start=end true
+#
+# 살아남은 하나 = 동등 변이(어떤 입력에서도 weeklyBottom 의 결과가 같음 — 시험으로 죽일 수 없음. R1m2-A 원장의 A6 과 같은 손짓, review §60 에서 Manager 가 따로 확인):
+#   P6b 최근 창 시작 -2 → -3: 최근 창이 더 보는 주 w[len(w)-3] 은 앞 창 w[len(w)-5 : len(w)-2] 안의 주라 low ≤ 그 주 저가 — 「Cmp(low) < 0」 이 참일 수 없음.
+#   한 값 두 자리를 함께 올린 P6c(뽑은 뒤 Q6 과 같은 변이)는 죽음 — 「최근 2주」 값 자체는 시험이 고정함.
+# P5a(4주)는 원래 있던 TestReportForwardReturnNeedsCurrentBar 가 잡음(⓪ 시험 불필요). P6a · P6c 는 R1m2-A 시험(r1m2a_pins_test.go)이 잡음.
+#
+# ── post(① 뽑은 뒤 — 선언 한 곳의 값 +1, 작업 트리 = ① 커밋 직전, HEAD 876b42de5): CAUGHT 7 / 7 ──
+SOURCE sha256 3defdfbfbe01c748e06e16ba1095f7b9d46fbc7dfbabff05a0bf3be2113f10cd
+CONTROL (무변이) SURVIVED []
+Q1 CAUGHT | 1 laneAEntryMADays 20 → 21(두 자리 함께) | lanea.go | 잡은 시험: TestR1m2bEntryMA20TwoSites
+Q2 CAUGHT | 2 laneAChaseMADays 60 → 61 | lanea.go | 잡은 시험: TestR1m2bChasingMA60
+Q3 CAUGHT | 3 laneAMA60ExitMADays 60 → 61 | lanea.go | 잡은 시험: TestR1m2bMA60ExitBreak
+Q4 CAUGHT | 4 laneAItemPointsMax 2 → 3 | lanea.go | 잡은 시험: TestR1m2bItemPointsMax2
+Q5a CAUGHT | 5 reportSignalReturnsFirstWeeks 4 → 5 | report.go | 잡은 시험: TestReportForwardReturnNeedsCurrentBar, TestReportSeriesDefectsDoNotBreakReport
+Q5b CAUGHT | 5 reportSignalReturnsSecondWeeks 8 → 9 | report.go | 잡은 시험: TestR1m2bSignalReturnsEightWeeks
+Q6 CAUGHT | 6 laneBReentryBottomRecentWeeks 2 → 3(두 자리 함께) | laneb.go | 잡은 시험: TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo, TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo/뒤에서_셋째가_최저_·_최근_위, TestR1m2aWeeklyBottomWindowEdges, TestR1m2aWeeklyBottomWindowEdges/ⓐ_앞_창_끝_—_뒤에서_셋째는_앞_창
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 3defdfbfbe01c748e06e16ba1095f7b9d46fbc7dfbabff05a0bf3be2113f10cd unchanged
+합계 CAUGHT 7
+rc 0 HEAD start=end true
+#
+# 뽑은 값 표(자리 × 변이 옛 값 → 새 값 × 죽인 시험 × 그 시험이 ⓪ 것인지):
+# 자리 | 옛 식 → 새 선언 | 거울 키(②) | 변이 | 죽인 시험 | ⓪?
+# 1 lanea.go laneAEntryKind | maClose(s, 20) · cross(s, 20, true) → laneAEntryMADays(한 선언 · 두 자리) | rule.laneA.entry.ma_days | Q1 20 → 21 | TestR1m2bEntryMA20TwoSites | ⓪
+# 2 lanea.go laneAChasing | maClose(s, 60) → laneAChaseMADays | rule.laneA.chase.ma_days | Q2 60 → 61 | TestR1m2bChasingMA60 | ⓪
+# 3 lanea.go laneASignals | cross(s, 60, false) → laneAMA60ExitMADays | rule.laneA.ma60_exit.ma_days | Q3 60 → 61 | TestR1m2bMA60ExitBreak | ⓪
+# 4 lanea.go laneACheck | *it > 2 → *it > laneAItemPointsMax | rule.laneA.item_points_max | Q4 2 → 3 | TestR1m2bItemPointsMax2 | ⓪
+# 5 report.go signalReturns | []int{4, 8} → []int{reportSignalReturnsFirstWeeks, …} | report.signal_returns.first_weeks | Q5a 4 → 5 | TestReportForwardReturnNeedsCurrentBar · TestReportSeriesDefectsDoNotBreakReport | 원래 있던 시험
+# 5 report.go signalReturns | … reportSignalReturnsSecondWeeks} | report.signal_returns.second_weeks | Q5b 8 → 9 | TestR1m2bSignalReturnsEightWeeks | ⓪
+# 6 laneb.go weeklyBottom | w[len(w)-5 : len(w)-2] · w[len(w)-2:] → laneBReentryBottomRecentWeeks(한 선언 · 두 자리) | rule.laneB.reentry.bottom.recent_weeks | Q6 2 → 3 | TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo · TestR1m2aWeeklyBottomWindowEdges | R1m2-A(원래 있던 시험)
+#
+# ── mirror(② 거울 — 작업 트리 = ② 커밋 직전, HEAD 0328aff09): CAUGHT 6 / 6 ──
+# 새 키가 값 같은 · 역할 다른 선언을 읽는 넷 + 항목 점수 최대 · 사후 수익률 맞바꿈. 값 같은 선언으로 바꾼 변이는 거울 바이트가 같아 표류 시험은 못 보고
+# 키 ↔ 선언 표(r1_pin_test.go r1MirrorRefs — TestR1PinMirrorKeysReadNamedDeclarations)가 잡음. 맞바꿈(R5)은 값이 달라 표류 · 골든 시험도 잡음.
+SOURCE sha256 1896944011765dff57e18f09284b1ba0f42dd0c0fce08a927b3f222a12101feb
+CONTROL (무변이) SURVIVED []
+R1 CAUGHT | 추격 60 키가 이탈 60 선언(값 같음)을 읽음 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations
+R2 CAUGHT | 이탈 60 키가 추격 60 선언(값 같음)을 읽음 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations
+R3 CAUGHT | 진입 20 키가 항목 7 의 20일선 선언(값 같음)을 읽음 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations
+R4 CAUGHT | 최근 2주 키가 재진입 대기 2 선언(값 같음)을 읽음 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations
+R5 CAUGHT | 사후 수익률 두 키 맞바꿈 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+R6 CAUGHT | 항목 점수 최대 키가 재진입 대기 2 선언(값 같음)을 읽음 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 1896944011765dff57e18f09284b1ba0f42dd0c0fce08a927b3f222a12101feb unchanged
+합계 CAUGHT 6
+rc 0 HEAD start=end true
+
+# ── 앞 로트 묶음 재실행(끝 커밋 7c9ab0dde, 하네스 파일 손대지 않음 — r1m_mutation post · hash · mirror · warn, r1m2a_mutation 차례로 한 판씩, 6G 상한) ──
+# r1m: post CAUGHT 18 · hash 6 · mirror 10 · warn 4 = 38 / 38 CAUGHT.
+# r1m2a: CAUGHT 8(A7 ~ A14) · NOT_APPLIED 6(A1 ~ A6) · SURVIVED 0.
+# NOT_APPLIED 6 은 앵커 어긋남임 — 이 로트 ①이 weeklyBottom 의 `len(w)-2` 두 자리를 laneBReentryBottomRecentWeeks 로 바꿔 r1m2a 하네스의 옛 줄
+# 'for _, p := range w[len(w)-5 : len(w)-2] {' · 'for _, p := range w[len(w)-2:] {' 가 0 곳에서 맞음(하네스가 want 1 로 거절).
+# 그 하네스 파일은 고치지 않음(브리프). 두 자리를 함께 옮기는 변이는 이 로트 post Q6(2 → 3)이 CAUGHT.
+# 자리 하나씩 옮기는 변이(옛 A3 · A4 · A5 · A6)는 새 앵커로 다시 잰 적 없음. 앞 창 시작 5(옛 A1 · A2)는 이 로트가 안 건드림 — 옛 줄만 바뀌어 안 닿은 것.
+# 옛 기록에서 A2 · A6 은 동등 변이라 SURVIVED 가 정상이었음 — 이번에는 앵커가 어긋나 NOT_APPLIED.
+# 각 묶음 무변이 대조 앞 · 뒤 GREEN, SOURCE sha256 1896944011765dff… 앞뒤 같음, 각 rc 0, HEAD start=end true.
+# 원 출력(변이 줄 전부):
+== r1m_mutation post
+Q18a CAUGHT | 행 18 laneAItem7MA5Days 5 → 6 | lanea.go 
+Q18b CAUGHT | 행 18 laneAItem7MA20Days 20 → 21 | lanea.go 
+Q18c CAUGHT | 행 18 laneAItem7MA60Days 60 → 61 | lanea.go 
+Q18d CAUGHT | 행 18 laneAItem7MA120Days 120 → 121 | lanea.go 
+Q18e CAUGHT | 행 18 laneAItem7MA20Weeks 20 → 21 | lanea.go 
+Q18f CAUGHT | 행 18 laneAItem7MA10Months 10 → 11 | lanea.go 
+Q19 CAUGHT | 행 19 laneATargetBreakMA20Days 20 → 21 | lanea.go 
+Q20a CAUGHT | 행 20 laneAInverseTranche2MADays 20 → 21 | lanea.go 
+Q20b CAUGHT | 행 20 laneAInverseTranche3MADays 60 → 61 | lanea.go 
+Q26 CAUGHT | 행 26 laneBReentryBottomWeeks 6 → 7 | laneb.go 
+Q28 CAUGHT | 행 28 recordValuationQuickEPSMult 10 → 11 | valuation.go 
+Q36a CAUGHT | 행 36 laneBUpsideFloorUnit 0.000001 → 0.000002 | assemble_laneb.go 
+Q36b CAUGHT | 행 36 laneBUpsideFloorDigits 6 → 7 | assemble_laneb.go 
+Q40a CAUGHT | 행 40 reportNeutralWarnOverDen 10 → 11 | report.go 
+Q40b CAUGHT | 행 40 reportNeutralWarnOverNum 3 → 4 | report.go 
+Q41 CAUGHT | 행 41 dividendUSNoDividendFiscalYears 3 → 4 | edgar.go 
+Q42 CAUGHT | 행 42 reportTargetDeepHigh52Ratio 0.6 → 0.7 | report.go 
+Q45 CAUGHT | 행 45 laneAEntryGapHalveFactor 0.5 → 0.6 | account_day.go 
+합계 CAUGHT 18
+== r1m_mutation hash
+H1 CAUGHT | 판을 빼지 않고 전체 해시 | state.go 
+H2 CAUGHT | 판 없는 기록도 다시 인코딩해 해시 | state.go 
+H3 CAUGHT | 모양 가드(마지막 멤버) 제거 | state.go 
+H4 CAUGHT | 두 번 적힘 가드 제거 | state.go 
+H5 CAUGHT | 뺀 뒤 줄바꿈을 붙이지 않음 | state.go 
+H6 CAUGHT | 판 멤버 앞의 다른 마지막 멤버까지 뺌 | state.go 
+합계 CAUGHT 6
+== r1m_mutation mirror
+R1 CAUGHT | 키가 다른 선언(값 다름)을 읽음 | rules_dump.go 
+R2 CAUGHT | 키가 다른 선언(값 같음 · 역할 다름 — 국면 20일선)을 읽음 | rules_dump.go 
+R3 CAUGHT | 쪼갠 두 키 값을 맞바꿈 | rules_dump.go 
+R4 CAUGHT | price.rounding 이 다른 표(moneyUnit — 값 같음)를 읽음 | rules_dump.go 
+R5 CAUGHT | price.rounding 이 다른 표(qtyUnit — US 값 다름)를 읽음 | rules_dump.go 
+R6 CAUGHT | 새 판 글자를 파일 이름에만 반영(상수는 옛 판) | rules_dump.go 
+R7 CAUGHT | 레인 A 논리 손절 KR 사유 코드 하나를 뺌 | rules_dump.go 
+R8 CAUGHT | 키 자리 예외를 값 자리로 넓힘 | rules_dump_test.go 
+R9 CAUGHT | 식 글자의 숫자를 바꿈(예외는 그 글자 그대로 한 곳뿐) | rules_dump.go 
+R10 CAUGHT | 키 자리 예외를 통째로 끔(키 이름 숫자가 걸리는지) | rules_dump_test.go 
+합계 CAUGHT 10
+== r1m_mutation warn
+W1 CAUGHT | 경고 줄 조건을 >= 0 으로(0 일 때도 찍음) | report_l1.go 
+W2 CAUGHT | 경고 줄을 지움 | report_l1.go 
+W3 CAUGHT | 경고 줄을 조건 밖으로(기록 없음 0 이어도 찍음) | report_l1.go 
+W4 CAUGHT | 경고 줄을 「기록 없음」 줄 위로 | report_l1.go 
+합계 CAUGHT 4
+== r1m2a_mutation
+A1 NOT_APPLIED | 앞 창 시작 -5 → -4(뒤에서 다섯째 주를 안 봄 — Manager G1) | laneb.go 
+A2 NOT_APPLIED | 앞 창 시작 -5 → -6(뒤에서 여섯째 주를 루프가 한 번 더 봄) | laneb.go 
+A3 NOT_APPLIED | 앞 창 끝 -2 → -1(뒤에서 둘째 주가 앞 창에 듦) | laneb.go 
+A4 NOT_APPLIED | 앞 창 끝 -2 → -3(뒤에서 셋째 주를 안 봄) | laneb.go 
+A5 NOT_APPLIED | 최근 창 시작 -2 → -1(최근 1주만 — Manager G2) | laneb.go 
+A6 NOT_APPLIED | 최근 창 시작 -2 → -3(뒤에서 셋째 주까지 최근 창) | laneb.go 
+A7 CAUGHT | 맨 앞 주를 한 칸 뒤(뒤에서 다섯째)로 | laneb.go 
+A8 CAUGHT | 맨 앞 주를 한 칸 앞(뒤에서 일곱째)으로 | laneb.go 
+A9 CAUGHT | 최근 창 비교 < 0 → <= 0(기준과 같은 저가도 깸) | laneb.go 
+B1 CAUGHT | 「모두 위」 20일선 → 5일선(Manager G7) | lanea.go 
+B2 CAUGHT | 「모두 위」 20일선 → 60일선 | lanea.go 
+B3 CAUGHT | 「모두 위」 20일선 → 120일선 | lanea.go 
+B4 CAUGHT | 「모두 위」 의 주 조건(주봉 종가 > 20주선)을 지움 | lanea.go 
+B5 CAUGHT | 「모두 위」 의 월 조건(월봉 종가 > 10개월선)을 지움 | lanea.go 
+합계 CAUGHT 8 · NOT_APPLIED 6

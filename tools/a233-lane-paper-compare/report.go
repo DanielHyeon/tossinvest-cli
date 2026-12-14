@@ -63,6 +63,12 @@ const (
 // reportTargetDeepHigh52Ratio 는 레인 A 익절 절의 「매입 시 52주 고가 대비 -40% 이하」 묶음 비율임(매입가 ≤ 52주 고가 × 이 값 — 사람 표 행 42, R1m 이 뽑음).
 var reportTargetDeepHigh52Ratio = ratio("0.6")
 
+// 신호 단위 사후 수익률의 두 시점(주 — 달력 7일 × 주, 45행 밖 · R1m2-B 가 뽑음 · D10 120). 배열 모양 · 순서는 리포트 열 순서 그대로.
+const (
+	reportSignalReturnsFirstWeeks  = 4 // 첫 시점 — 4주(달력 28일) 뒤 종가
+	reportSignalReturnsSecondWeeks = 8 // 둘째 시점 — 8주(달력 56일) 뒤 종가
+)
+
 // forbiddenSuperiority 는 우열 단정 단어임 — 리포트 전체에 하나라도 있으면 출력하지 않음(spec 「어느 시점에도 … 내서는 안 된다」).
 var forbiddenSuperiority = []string{"낫다", "나은", "우월", "우세", "열등", "열세", "앞선다", "앞섰", "뒤처", "이겼", "이긴", "승리", "패배", "더 좋", "더 나쁘", "최고", "최악"}
 
@@ -1175,7 +1181,7 @@ func (r *reporter) signalReturns(b *strings.Builder) {
 						continue
 					}
 					cells := []string{id, string(m), t.Symbol, l.ref.day + fillLabel(l), t.Price}
-					for _, w := range []int{4, 8} {
+					for _, w := range []int{reportSignalReturnsFirstWeeks, reportSignalReturnsSecondWeeks} {
 						d, _ := time.Parse("2006-01-02", l.ref.day)
 						target := d.AddDate(0, 0, 7*w).Format("2006-01-02")
 						cells = append(cells, r.forwardReturn(m, t.Symbol, t.Price, target))

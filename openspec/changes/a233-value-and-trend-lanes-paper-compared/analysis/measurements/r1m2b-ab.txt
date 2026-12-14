@@ -1,0 +1,33 @@
+# r1m2b-ab — R1m2-B A/B(「판정이 달라지지 않는다」 의 증거 — 사람 D10 120 「증명 기준은 R1m과 같다: 신호 … 바이트 동일, 원장 해시 동일, 리포트는 판 표시 외 동일」).
+# 하네스: analysis/harness/r1m_ab/ab.py 그대로(고치지 않음 — 브리프 「extract 모드를 그대로 쓰거나」). 메모리 상한 6G · 사본 둘(옛 = git archive, 새 = 작업 트리) ·
+# 새 쪽에만 있는 시험 파일은 뺌(두 쪽이 같은 시험 집합) · HEAD 시작 = 끝 단언. 단계 수 2321 은 시작 커밋 edd343743 의 시험 집합이 쓰는 공개 단계 전부
+# (R1m 기록의 2297 보다 24 많음 — R1m 이 더한 시험들이 쓰는 단계로 봄, 따로 세지 않음).
+#
+# ── ① 추출(옛 = 로트 시작 edd343743, 새 = ① 커밋 직전 작업 트리 — HEAD 876b42de5) — 모드 extract: 전부 바이트 동일 ──
+mode extract · base edd343743f99683cf67acb8e3f60197cdc413971 · HEAD 876b42de5a86ed83e0c25753ecd80814cd0190c1 · 새 쪽에서 뺀 시험 파일 ['r1m2b_pins_test.go']
+판 옛 2026-12-14 6c3d3768ea19 · 새 2026-12-14 6c3d3768ea19
+old: go test rc 0
+new: go test rc 0
+stages old 2321 new 2321 · reports old 165 new 165
+갈린 순번(맵 순회 순서 — 다중집합 동일): 002183 002185 002187 002189 002191 002193 · ['days/KR/2027-01-04/signals']
+{"stages": 2321, "rel_same": 2321, "signals_same": 2321, "inputs_same": 2315, "inputs_rules_only": 0, "inputs_rules_only_other_sha": 0, "accounts_same": 2321, "accounts_sha_only": 0, "stamped_stages": 501, "unstamped_stages": 1820, "new_sha_is_input_without_rules": 0, "fixture_no_hash": 0, "reports": 165, "reports_same": 165, "reports_stamp_only": 0, "BAD": 0, "permuted_same_bytes": 6}
+HEAD 시작 = 끝: True
+rc 0
+# 읽기: 단계 2321 — signals.json 2321/2321 동일 · accounts.json 2321/2321 동일(inputs_sha256 포함) · inputs.json 동일 2315 + 순번만 섞인 6(맵 순회 순서 —
+# 같은 날 같은 단계 묶음의 다중집합 바이트 동일, R1m 기록과 같은 자리 days/KR/2027-01-04/signals) · 리포트 165/165 동일 · BAD 0. 판 글자 · sha 는 두 쪽 같음(거울 0줄).
+#
+# ── ② 거울(옛 = ① 커밋 0328aff09, 새 = ② 커밋 직전 작업 트리) — 모드 mirror: signals · accounts 전부 동일(해시 포함) · inputs 는 rules 멤버 값만 · 리포트는 판 표시만 ──
+mode mirror · base 0328aff09 · HEAD 0328aff09257ee5d3cb94953ac3a458c6aaae87c · 새 쪽에서 뺀 시험 파일 []
+판 옛 2026-12-14 6c3d3768ea19 · 새 2026-12-14 cc5e15be82ce
+old: go test rc 0
+new: go test rc 0
+stages old 2441 new 2441 · reports old 166 new 166
+갈린 순번(맵 순회 순서 — 다중집합 동일): 002303 002305 002307 002309 002311 002313 R000152 R000153 · ['days/KR/2027-01-04/signals']
+{"stages": 2441, "rel_same": 2441, "signals_same": 2441, "inputs_same": 2108, "inputs_rules_only": 327, "inputs_rules_only_other_sha": 0, "accounts_same": 2441, "accounts_sha_only": 0, "stamped_stages": 501, "unstamped_stages": 1940, "new_sha_is_input_without_rules": 0, "fixture_no_hash": 0, "reports": 166, "reports_same": 146, "reports_stamp_only": 18, "BAD": 0, "permuted_same_bytes": 8}
+HEAD 시작 = 끝: True
+rc 0
+# 읽기: 단계 2441(① 의 2321 + ⓪ 의 TestR1m2bSignalReturnsEightWeeks 가 쓰는 120 — 이번엔 두 쪽 다 ⓪ 시험 파일을 가짐) ·
+# signals.json 2441/2441 동일 · accounts.json 2441/2441 동일(inputs_sha256 포함 — 판이 찍힌 단계 501 도 해시 그대로: 해시가 판을 덮지 않음, R1m ①′) ·
+# inputs.json 동일 2108 + rules 멤버 값만 다름 327(옛 판 도장 2026-12-14 · 6c3d… → 2026-12-14 · cc5e… 로 바꾸면 바이트 동일) + 순번만 섞인 6 ·
+# 리포트 166: 동일 146 + 판 표시만 18(「2026-12-14 (sha256 6c3d3768ea19)」 → 「… cc5e15be82ce」) + 순번만 섞인 2(R000152 · R000153 — 같은 바꿈 뒤 다중집합 동일) · BAD 0.
+# 판 찍힌 단계 501 중 rules 값이 바뀐 것 327 — 나머지 174 는 지금 거울 sha 가 아닌 도장(시험이 지어낸 sha · 옛 판 글자)으로 찍은 단계라 두 쪽 바이트가 같음(inputs_same 에 셈 — 출처는 따로 세지 않음).
