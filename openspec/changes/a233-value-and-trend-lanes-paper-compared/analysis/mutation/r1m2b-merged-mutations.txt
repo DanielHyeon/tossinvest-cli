@@ -1,0 +1,233 @@
+# a233 R1m2-B — Manager 가 병합 트리(로컬 병합 1f4be176f, 묶음마다 HEAD 시작 = 끝)에서 직접 돌린 변이 · A/B 기록 (2026-12-14, 21:00 ~ 23:11)
+# 시험 전건(사본 · 6G 상한): 최상위 PASS 750 · FAIL 0 (47.2 s) · go vet rc 0 · gofmt -l 빈 출력
+# 모든 묶음에서 무변이 대조군 앞뒤 GREEN · 원본 sha256 불변. 판정 요약:
+#   · 사람이 정한 기준(값 +1 변이가 자리마다 죽음, D10 120): 충족 — 1절 S1a · S2a · S3a · S4a · S5a · S6a · S6c, 2절 7/7, 12절(뽑기 전) 10/11(P6b 동등).
+#   · 기준 밖에서 Manager 가 더 잰 아래 방향(−1): 생존 여섯 — S1b · S2b · S3b · S4b · S6b · S6d(동등 변이 아님 — 픽스처가 위쪽 경계만 고정). 시험은 더하지 않음, push 전 보고.
+#   · W2 · W6 · P6b 는 R1m2-A 의 A2 · A6 과 같은 동등 변이(review §60).
+#   · 13절: 같은 아래 방향을 R1m 선언 18개에서 잼 — 선언 값을 바꾸므로 거울 표류 시험 셋(TestRulesFileMatchesCode · TestRulesStampMatchesMirrorFile ·
+#     TestReportGoldenAndDeterministic)은 늘 죽고, 그 셋 밖의 행동 시험이 죽인 것은 18 중 7(D26 · D28 · D36b · D40b · D41 · D42 · D45), 없는 것 11
+#     (D18a ~ f · D19 · D20a · D20b · D36a · D40a).
+# 1절은 하네스에 D 묶음을 더하기 전(변이 25)에, 13절은 더한 뒤 id 를 지정해 돌림(원본 sha256 같음).
+# 옛 하네스 앵커 어긋남(이 로트가 `len(w)-2` 를 선언으로 바꿈): r1m_mgr G1 · G2, r1m2a_mgr H4 · H5, r1m2a A1 ~ A6 은 0곳에 맞아 돌리지 않고 같은 손짓을 1절 W1 ~ W8 로 옮겨 잼.
+
+## 1. Manager 독립 변이 25 (harness/r1m2b_mgr_mutation/mutate.py — S 쓰는 자리 ±1 · W 창 경계 · K 거울)
+SOURCE sha256 1896944011765dff57e18f09284b1ba0f42dd0c0fce08a927b3f222a12101feb
+CONTROL (무변이) SURVIVED []
+S1a CAUGHT | 진입 눌림 자리(maClose)만 20 → 21 | lanea.go | 잡은 시험: TestR1m2bEntryMA20TwoSites
+S1b SURVIVED | 진입 눌림 자리(maClose)만 20 → 19 | lanea.go | 잡은 시험: -
+S2a CAUGHT | 진입 회복 돌파 자리(cross)만 20 → 21 | lanea.go | 잡은 시험: TestR1m2bEntryMA20TwoSites
+S2b SURVIVED | 진입 회복 돌파 자리(cross)만 20 → 19 | lanea.go | 잡은 시험: -
+S3a CAUGHT | 추격 60일선 자리 60 → 61 | lanea.go | 잡은 시험: TestR1m2bChasingMA60
+S3b SURVIVED | 추격 60일선 자리 60 → 59 | lanea.go | 잡은 시험: -
+S4a CAUGHT | 60일선 이탈 자리 60 → 61 | lanea.go | 잡은 시험: TestR1m2bMA60ExitBreak
+S4b SURVIVED | 60일선 이탈 자리 60 → 59 | lanea.go | 잡은 시험: -
+S5a CAUGHT | 항목 점수 최대 2 → 3(자리에서) | lanea.go | 잡은 시험: TestR1m2bItemPointsMax2
+S5b CAUGHT | 항목 점수 최대 2 → 1(자리에서 — 2점이 범위 밖이 됨) | lanea.go | 잡은 시험: TestCleanInputByteIdenticalToBefore, TestDailyDefectScope, TestDayInputGuards, TestEntryDayExitAfterEntryLabel, TestEntryHeldNoCarry, TestExtendedHoursLedgerIdentical, TestL1AssembleUSOperatingTurnOnly, TestL1EntryBlockedAfterLogicStopSale, TestL1NewCandidateBranches, TestL1VerifyRecomputes, TestLaneADailyLimitAndPriority, TestLaneADisclosureGapReason, TestLaneAPricePassDisclosureMissingIsInputMissing, TestLaneAPriceReasonWinsWithoutChangingTrades, TestLaneAPriceRules, TestLaneATotalExactlyEightBoundary, TestLaneAUSEarningsWindow, TestR1m2bItemPointsMax2, TestReentryWait, TestReportGoldenAndDeterministic, TestRunKRLaneAEndToEnd, TestRunUSForm4OnOffIdentical, TestRunUSLaneAReachesGapRule, TestStateUnconfirmedDayNotWritten, TestUnjudgedRegimeBlocksNewOnly, TestV2ATRMissingDoesNotTakeDailySlot, TestV2EntryATRIsSignalDay, TestV2EntryATRMissingNoOrder, TestV2EntrySeriesReasonKept, TestV2OrderHigh52HalfEven, TestV3EntryOrderCarriesEffATR, TestV3StopTooWideBeforeDailyLimit
+S6a CAUGHT | 사후 수익률 첫 시점 4주 → 5주(자리에서) | report.go | 잡은 시험: TestReportForwardReturnNeedsCurrentBar, TestReportSeriesDefectsDoNotBreakReport
+S6b SURVIVED | 사후 수익률 첫 시점 4주 → 3주(자리에서) | report.go | 잡은 시험: -
+S6c CAUGHT | 사후 수익률 둘째 시점 8주 → 9주(자리에서) | report.go | 잡은 시험: TestR1m2bSignalReturnsEightWeeks
+S6d SURVIVED | 사후 수익률 둘째 시점 8주 → 7주(자리에서) | report.go | 잡은 시험: -
+W1 CAUGHT | 앞 창 시작 -5 → -4(R1m G1 · R1m2-A A1) | laneb.go | 잡은 시험: TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo, TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo/뒤에서_다섯째(루프_첫_주)_가_최저_·_최근_위
+W2 SURVIVED | 앞 창 시작 -5 → -6(R1m2-A A2 — 동등 변이) | laneb.go | 잡은 시험: -
+W3 CAUGHT | 앞 창 끝만 -2 → -1(R1m2-A A3) | laneb.go | 잡은 시험: TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo, TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo/6주_창_밖(뒤에서_일곱째)_의_최저는_기준_밖, TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo/뒤에서_넷째가_최저_·_최근_아래, TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo/뒤에서_여섯째(prior)_가_최저_·_최근_아래, TestR1m2aWeeklyBottomWindowEdges, TestR1m2aWeeklyBottomWindowEdges/ⓐ_앞_창_끝_—_뒤에서_둘째는_앞_창_밖, TestR1m2aWeeklyBottomWindowEdges/ⓑ_최근_창_시작_—_뒤에서_둘째만_기준_아래
+W4 CAUGHT | 앞 창 끝만 -2 → -3(R1m2-A A4 · 구현자 P6a) | laneb.go | 잡은 시험: TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo, TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo/뒤에서_셋째가_최저_·_최근_위, TestR1m2aWeeklyBottomWindowEdges, TestR1m2aWeeklyBottomWindowEdges/ⓐ_앞_창_끝_—_뒤에서_셋째는_앞_창
+W5 CAUGHT | 최근 창 시작만 -2 → -1(R1m G2 · R1m2-A A5) | laneb.go | 잡은 시험: TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo, TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo/뒤에서_넷째가_최저_·_최근_아래, TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo/뒤에서_여섯째(prior)_가_최저_·_최근_아래, TestR1m2aWeeklyBottomWindowEdges, TestR1m2aWeeklyBottomWindowEdges/ⓐ_앞_창_끝_—_뒤에서_둘째는_앞_창_밖, TestR1m2aWeeklyBottomWindowEdges/ⓑ_최근_창_시작_—_뒤에서_둘째만_기준_아래
+W6 SURVIVED | 최근 창 시작만 -2 → -3(R1m2-A A6 · 구현자 P6b — 동등 변이) | laneb.go | 잡은 시험: -
+W7 CAUGHT | 두 경계를 같이 한 주 뒤로(R1m2-A H4 — 선언 값 2 → 1 과 같음) | laneb.go | 잡은 시험: TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo, TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo/6주_창_밖(뒤에서_일곱째)_의_최저는_기준_밖, TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo/뒤에서_넷째가_최저_·_최근_아래, TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo/뒤에서_여섯째(prior)_가_최저_·_최근_아래, TestR1m2aWeeklyBottomWindowEdges, TestR1m2aWeeklyBottomWindowEdges/ⓐ_앞_창_끝_—_뒤에서_둘째는_앞_창_밖, TestR1m2aWeeklyBottomWindowEdges/ⓑ_최근_창_시작_—_뒤에서_둘째만_기준_아래
+W8 CAUGHT | 두 경계를 같이 한 주 앞으로(R1m2-A H5 — 선언 값 2 → 3 과 같음) | laneb.go | 잡은 시험: TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo, TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo/뒤에서_셋째가_최저_·_최근_위, TestR1m2aWeeklyBottomWindowEdges, TestR1m2aWeeklyBottomWindowEdges/ⓐ_앞_창_끝_—_뒤에서_셋째는_앞_창
+K1 CAUGHT | 거울 파일에서 추격 60일선 값만 61 로(코드는 그대로) | rules/rules-2026-12-14.json | 잡은 시험: TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+K2 CAUGHT | rulesTree 에서 item_points_max 키를 뺌 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+K3 CAUGHT | bottom.recent_weeks 를 납작한 bottom_recent_weeks 로 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 1896944011765dff57e18f09284b1ba0f42dd0c0fce08a927b3f222a12101feb unchanged
+합계 CAUGHT 17 · SURVIVED 8
+
+## 2. 구현자 변이 post 7 재실행 (harness/r1m2b_mutation/mutate.py post)
+SOURCE sha256 1896944011765dff57e18f09284b1ba0f42dd0c0fce08a927b3f222a12101feb
+CONTROL (무변이) SURVIVED []
+Q1 CAUGHT | 1 laneAEntryMADays 20 → 21(두 자리 함께) | lanea.go | 잡은 시험: TestR1m2bEntryMA20TwoSites, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+Q2 CAUGHT | 2 laneAChaseMADays 60 → 61 | lanea.go | 잡은 시험: TestR1m2bChasingMA60, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+Q3 CAUGHT | 3 laneAMA60ExitMADays 60 → 61 | lanea.go | 잡은 시험: TestR1m2bMA60ExitBreak, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+Q4 CAUGHT | 4 laneAItemPointsMax 2 → 3 | lanea.go | 잡은 시험: TestR1m2bItemPointsMax2, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+Q5a CAUGHT | 5 reportSignalReturnsFirstWeeks 4 → 5 | report.go | 잡은 시험: TestReportForwardReturnNeedsCurrentBar, TestReportGoldenAndDeterministic, TestReportSeriesDefectsDoNotBreakReport, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+Q5b CAUGHT | 5 reportSignalReturnsSecondWeeks 8 → 9 | report.go | 잡은 시험: TestR1m2bSignalReturnsEightWeeks, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+Q6 CAUGHT | 6 laneBReentryBottomRecentWeeks 2 → 3(두 자리 함께) | laneb.go | 잡은 시험: TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo, TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo/뒤에서_셋째가_최저_·_최근_위, TestR1m2aWeeklyBottomWindowEdges, TestR1m2aWeeklyBottomWindowEdges/ⓐ_앞_창_끝_—_뒤에서_셋째는_앞_창, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 1896944011765dff57e18f09284b1ba0f42dd0c0fce08a927b3f222a12101feb unchanged
+합계 CAUGHT 7
+
+## 3. 구현자 변이 mirror 6 재실행 (harness/r1m2b_mutation/mutate.py mirror)
+SOURCE sha256 1896944011765dff57e18f09284b1ba0f42dd0c0fce08a927b3f222a12101feb
+CONTROL (무변이) SURVIVED []
+R1 CAUGHT | 추격 60 키가 이탈 60 선언(값 같음)을 읽음 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations
+R2 CAUGHT | 이탈 60 키가 추격 60 선언(값 같음)을 읽음 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations
+R3 CAUGHT | 진입 20 키가 항목 7 의 20일선 선언(값 같음)을 읽음 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations
+R4 CAUGHT | 최근 2주 키가 재진입 대기 2 선언(값 같음)을 읽음 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations
+R5 CAUGHT | 사후 수익률 두 키 맞바꿈 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+R6 CAUGHT | 항목 점수 최대 키가 재진입 대기 2 선언(값 같음)을 읽음 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 1896944011765dff57e18f09284b1ba0f42dd0c0fce08a927b3f222a12101feb unchanged
+합계 CAUGHT 6
+
+## 4. A/B 로트 시작 edd343743 ↔ 병합 트리 (harness/r1m_mgr_ab/ab.py)
+base edd343743f99683cf67acb8e3f60197cdc413971 · HEAD 1f4be176f199715ea4e2c332ac6cc9ac889f235f · 새 쪽에서 뺀 시험 파일 ['r1m2b_pins_test.go']
+판 옛 2026-12-14 6c3d3768ea19 · 새 2026-12-14 cc5e15be82ce
+old: go test rc 0
+new: go test rc 0
+stages old 2321 new 2321 · reports old 165 new 165
+갈린 순번(맵 순회 순서 — 같은 가림 뒤 다중집합 동일): 002183 002185 002187 002189 002191 002193
+{"stages": 2321, "signals_same": 2321, "inputs_same": 1988, "inputs_rules_only": 327, "accounts_same": 2321, "accounts_sha_only": 0, "stamped_stages": 501, "unstamped_stages": 1820, "hash_ok": 521, "fixture_no_hash": 1800, "reports": 165, "reports_same": 147, "reports_stamp_only": 18, "reports_warn_line": 0, "warn_lines_added": 0, "BAD": 0, "permuted_same_bytes": 6}
+HEAD 시작 = 끝: True
+
+## 5. R1m2-A Manager 변이 H1 H2 H3 H6 재실행 (harness/r1m2a_mgr_mutation/mutate.py)
+SOURCE sha256 1896944011765dff57e18f09284b1ba0f42dd0c0fce08a927b3f222a12101feb
+CONTROL (무변이) SURVIVED []
+H1 CAUGHT | 앞 창이 최저가 아니라 최고 저가를 기준으로 집음 | laneb.go | 잡은 시험: TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo, TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo/뒤에서_넷째가_최저_·_최근_위, TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo/뒤에서_다섯째(루프_첫_주)_가_최저_·_최근_위, TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo/뒤에서_셋째가_최저_·_최근_위, TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo/뒤에서_여섯째(prior)_가_최저_·_최근_위, TestR1m2aWeeklyBottomWindowEdges, TestR1m2aWeeklyBottomWindowEdges/ⓐ_앞_창_끝_—_뒤에서_셋째는_앞_창, TestR1mWeeklyBottomOldestWeekSetsFloor
+H2 CAUGHT | 최근 창을 앞 4주 최저가 아니라 맨 앞 주 저가와 견줌 | laneb.go | 잡은 시험: TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo, TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo/뒤에서_넷째가_최저_·_최근_위, TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo/뒤에서_다섯째(루프_첫_주)_가_최저_·_최근_위, TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo/뒤에서_셋째가_최저_·_최근_위, TestR1m2aWeeklyBottomWindowEdges, TestR1m2aWeeklyBottomWindowEdges/ⓐ_앞_창_끝_—_뒤에서_셋째는_앞_창
+H3 CAUGHT | 주봉이 꼭 6개일 때도 바닥 확인을 거절 | laneb.go | 잡은 시험: TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo, TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo/뒤에서_넷째가_최저_·_최근_위, TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo/뒤에서_다섯째(루프_첫_주)_가_최저_·_최근_위, TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo/뒤에서_셋째가_최저_·_최근_위, TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo/뒤에서_여섯째(prior)_가_최저_·_최근_위, TestR1m2aWeeklyBottomWindowEdges, TestR1m2aWeeklyBottomWindowEdges/ⓐ_앞_창_끝_—_뒤에서_셋째는_앞_창, TestR1m2aWeeklyBottomWindowEdges/ⓑ_최근_창_—_기준과_같으면_깨지_않음, TestR1mWeeklyBottomOldestWeekSetsFloor, TestR1mWeeklyBottomSixWeeks
+H6 CAUGHT | 「모두 위」 의 일 조건이 20일선 대신 20주선을 봄 | lanea.go | 잡은 시험: TestR1m2aItem7AllUpReadsMA20, TestR1m2aItem7AllUpReadsMA20/ⓑ_5일선_위_·_20일선_아래
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 1896944011765dff57e18f09284b1ba0f42dd0c0fce08a927b3f222a12101feb unchanged
+합계 CAUGHT 4
+
+## 6. R1m2-A 구현자 변이 A7 A8 A9 B1 ~ B5 재실행 (harness/r1m2a_mutation/mutate.py)
+SOURCE sha256 1896944011765dff57e18f09284b1ba0f42dd0c0fce08a927b3f222a12101feb
+CONTROL (무변이) SURVIVED []
+A7 CAUGHT | 맨 앞 주를 한 칸 뒤(뒤에서 다섯째)로 | laneb.go | 잡은 시험: TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo, TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo/뒤에서_여섯째(prior)_가_최저_·_최근_위, TestR1mWeeklyBottomOldestWeekSetsFloor
+A8 CAUGHT | 맨 앞 주를 한 칸 앞(뒤에서 일곱째)으로 | laneb.go | 잡은 시험: TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo, TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo/뒤에서_여섯째(prior)_가_최저_·_최근_위, PANIC panic: runtime error: index out of range [-1] [recovered, repanicked]
+A9 CAUGHT | 최근 창 비교 < 0 → <= 0(기준과 같은 저가도 깸) | laneb.go | 잡은 시험: TestR1m2aWeeklyBottomWindowEdges, TestR1m2aWeeklyBottomWindowEdges/ⓑ_최근_창_—_기준과_같으면_깨지_않음, TestR1mWeeklyBottomSixWeeks, TestReentryWait
+B1 CAUGHT | 「모두 위」 20일선 → 5일선(Manager G7) | lanea.go | 잡은 시험: TestR1m2aItem7AllUpReadsMA20, TestR1m2aItem7AllUpReadsMA20/ⓐ_20일선_위_·_5일선_아래, TestR1m2aItem7AllUpReadsMA20/ⓑ_5일선_위_·_20일선_아래
+B2 CAUGHT | 「모두 위」 20일선 → 60일선 | lanea.go | 잡은 시험: TestR1m2aItem7AllUpReadsMA20, TestR1m2aItem7AllUpReadsMA20/ⓑ_5일선_위_·_20일선_아래
+B3 CAUGHT | 「모두 위」 20일선 → 120일선 | lanea.go | 잡은 시험: TestR1m2aItem7AllUpReadsMA20, TestR1m2aItem7AllUpReadsMA20/ⓑ_5일선_위_·_20일선_아래
+B4 CAUGHT | 「모두 위」 의 주 조건(주봉 종가 > 20주선)을 지움 | lanea.go | 잡은 시험: TestR1m2aItem7AllUpWeekAndMonthEach, TestR1m2aItem7AllUpWeekAndMonthEach/주만_아래
+B5 CAUGHT | 「모두 위」 의 월 조건(월봉 종가 > 10개월선)을 지움 | lanea.go | 잡은 시험: TestR1m2aItem7AllUpWeekAndMonthEach, TestR1m2aItem7AllUpWeekAndMonthEach/월만_아래
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 1896944011765dff57e18f09284b1ba0f42dd0c0fce08a927b3f222a12101feb unchanged
+합계 CAUGHT 8
+
+## 7. R1m Manager 변이 G3 ~ G13 재실행 (harness/r1m_mgr_mutation/mutate.py)
+SOURCE sha256 1896944011765dff57e18f09284b1ba0f42dd0c0fce08a927b3f222a12101feb
+CONTROL (무변이) SURVIVED []
+G3 CAUGHT | 차트 중간값 ÷ 2 → ÷ 3(거울의 식 글자는 / 2 그대로) | laneb.go | 잡은 시험: TestBAndNoAvgByteIdentical, TestRegimeWorsening, PANIC panic: runtime error: slice bounds out of range [2:0] [recovered, repanicked]
+G4 CAUGHT | 간이식 평균 ÷ 2 → ÷ 3(뽑지 않은 항등) | valuation.go | 잡은 시험: TestValFairValueGoldenAndFloor, TestValFairValueGoldenAndFloor/quick_floor, TestValFairValueGoldenAndFloor/quick_golden, TestValTTMQuarterReversal
+G5 CAUGHT | 역배열 2차 · 3차 이평을 맞바꿈 | lanea.go | 잡은 시험: TestR1mInverseTrancheWindows
+G6 CAUGHT | 중립 경고 분자 · 분모를 맞바꿈 | report.go | 잡은 시험: TestReportBelow20Above200Boundary
+G7 CAUGHT | 항목 7 「모두 위」 가 20일선 대신 5일선을 봄 | lanea.go | 잡은 시험: TestR1m2aItem7AllUpReadsMA20, TestR1m2aItem7AllUpReadsMA20/ⓐ_20일선_위_·_5일선_아래, TestR1m2aItem7AllUpReadsMA20/ⓑ_5일선_위_·_20일선_아래
+G8 CAUGHT | 판 찍힌 단계의 해시를 다시 인코딩한 바이트로 계산 | state.go | 잡은 시험: TestR1mInputsHashCoversInputBytes, TestR1mInputsHashStampShapeRefused
+G9 CAUGHT | 체결 단계의 「바로 앞 거래일」 검사 제거 | account_day.go | 잡은 시험: TestDayInputGuards, TestDayPhaseOrder
+G10 CAUGHT | item7.ma20_weeks 가 20일선 선언을 읽음(값 같음) | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations
+G11 CAUGHT | inverse.tranche2_ma_days 가 목표 이탈 선언을 읽음(값 같음) | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations
+G12 CAUGHT | reentry.bottom_weeks 가 상승여력 자릿수 선언을 읽음(값 같음 6) | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations
+G13 CAUGHT | 판 도장의 판 글자를 손으로 적음(값 같음) | rules_stamp.go | 잡은 시험: TestRulesFileReadByTestsOnly
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 1896944011765dff57e18f09284b1ba0f42dd0c0fce08a927b3f222a12101feb unchanged
+합계 CAUGHT 11
+
+## 8. R1m 구현자 변이 post 18 재실행 (harness/r1m_mutation/mutate.py post)
+SOURCE sha256 1896944011765dff57e18f09284b1ba0f42dd0c0fce08a927b3f222a12101feb
+CONTROL (무변이) SURVIVED []
+Q18a CAUGHT | 행 18 laneAItem7MA5Days 5 → 6 | lanea.go | 잡은 시험: TestR1mItem7DayWindows, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+Q18b CAUGHT | 행 18 laneAItem7MA20Days 20 → 21 | lanea.go | 잡은 시험: TestR1mItem7DayWindows, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+Q18c CAUGHT | 행 18 laneAItem7MA60Days 60 → 61 | lanea.go | 잡은 시험: TestR1mItem7DayWindows, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+Q18d CAUGHT | 행 18 laneAItem7MA120Days 120 → 121 | lanea.go | 잡은 시험: TestR1mItem7DayWindows, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+Q18e CAUGHT | 행 18 laneAItem7MA20Weeks 20 → 21 | lanea.go | 잡은 시험: TestR1mItem7WeekMonthWindows, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+Q18f CAUGHT | 행 18 laneAItem7MA10Months 10 → 11 | lanea.go | 잡은 시험: TestR1mItem7WeekMonthWindows, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+Q19 CAUGHT | 행 19 laneATargetBreakMA20Days 20 → 21 | lanea.go | 잡은 시험: TestR1mTargetBreakMA20, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+Q20a CAUGHT | 행 20 laneAInverseTranche2MADays 20 → 21 | lanea.go | 잡은 시험: TestR1mInverseTrancheWindows, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+Q20b CAUGHT | 행 20 laneAInverseTranche3MADays 60 → 61 | lanea.go | 잡은 시험: TestR1mInverseTrancheWindows, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+Q26 CAUGHT | 행 26 laneBReentryBottomWeeks 6 → 7 | laneb.go | 잡은 시험: TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo, TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo/6주_창_밖(뒤에서_일곱째)_의_최저는_기준_밖, TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo/뒤에서_넷째가_최저_·_최근_위, TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo/뒤에서_다섯째(루프_첫_주)_가_최저_·_최근_위, TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo/뒤에서_셋째가_최저_·_최근_위, TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo/뒤에서_여섯째(prior)_가_최저_·_최근_위, TestR1m2aWeeklyBottomWindowEdges, TestR1m2aWeeklyBottomWindowEdges/ⓐ_앞_창_끝_—_뒤에서_셋째는_앞_창, TestR1m2aWeeklyBottomWindowEdges/ⓑ_최근_창_—_기준과_같으면_깨지_않음, TestR1mWeeklyBottomOldestWeekSetsFloor, TestR1mWeeklyBottomSixWeeks, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+Q28 CAUGHT | 행 28 recordValuationQuickEPSMult 10 → 11 | valuation.go | 잡은 시험: TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile, TestValFairValueGoldenAndFloor, TestValFairValueGoldenAndFloor/quick_golden, TestValTTMQuarterReversal
+Q36a CAUGHT | 행 36 laneBUpsideFloorUnit 0.000001 → 0.000002 | assemble_laneb.go | 잡은 시험: TestAssembleLaneBKR, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+Q36b CAUGHT | 행 36 laneBUpsideFloorDigits 6 → 7 | assemble_laneb.go | 잡은 시험: TestAssembleLaneBKR, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+Q40a CAUGHT | 행 40 reportNeutralWarnOverDen 10 → 11 | report.go | 잡은 시험: TestReportBelow20Above200Boundary, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+Q40b CAUGHT | 행 40 reportNeutralWarnOverNum 3 → 4 | report.go | 잡은 시험: TestReportBelow20Above200Boundary, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+Q41 CAUGHT | 행 41 dividendUSNoDividendFiscalYears 3 → 4 | edgar.go | 잡은 시험: TestEdgarDPSDividendEvidenceConcepts, TestEdgarDPSThreeYearRule, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+Q42 CAUGHT | 행 42 reportTargetDeepHigh52Ratio 0.6 → 0.7 | report.go | 잡은 시험: TestR1mTakeProfitDeepHigh52, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+Q45 CAUGHT | 행 45 laneAEntryGapHalveFactor 0.5 → 0.6 | account_day.go | 잡은 시험: TestEntryGapRules, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile, TestRunUSLaneAReachesGapRule
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 1896944011765dff57e18f09284b1ba0f42dd0c0fce08a927b3f222a12101feb unchanged
+합계 CAUGHT 18
+
+## 9. R1m 구현자 변이 hash 6 재실행
+SOURCE sha256 1896944011765dff57e18f09284b1ba0f42dd0c0fce08a927b3f222a12101feb
+CONTROL (무변이) SURVIVED []
+H1 CAUGHT | 판을 빼지 않고 전체 해시 | state.go | 잡은 시험: TestR1mInputsHashIgnoresStamp, TestR1mInputsHashStampShapeRefused, TestR1mVerifyPassesStampOnlyEdit
+H2 CAUGHT | 판 없는 기록도 다시 인코딩해 해시 | state.go | 잡은 시험: TestR1mInputsHashOldRecordUnchanged
+H3 CAUGHT | 모양 가드(마지막 멤버) 제거 | state.go | 잡은 시험: TestR1mInputsHashStampShapeRefused
+H4 CAUGHT | 두 번 적힘 가드 제거 | state.go | 잡은 시험: TestR1mInputsHashStampShapeRefused
+H5 CAUGHT | 뺀 뒤 줄바꿈을 붙이지 않음 | state.go | 잡은 시험: TestR1mInputsHashIgnoresStamp
+H6 CAUGHT | 판 멤버 앞의 다른 마지막 멤버까지 뺌 | state.go | 잡은 시험: TestR1PinRunStampErrorStopsBeforeClients, TestR1PinRunStampErrorStopsBeforeClients/US, TestR1mInputsHashIgnoresStamp, TestReportCarriesUniverseBasisAndLateFetchCount, TestReportRefusesUnreadableUniverseFetchTime, TestRulesStampRunStdout, TestRulesStampRunStdout/US, TestRunCommandEndToEnd, TestRunDisclosureArgs, TestRunDisclosureCapAndTransientResume, TestRunKRFillsBackfillsSignalsCacheOnly, TestRunKRLaneAEndToEnd, TestRunKRLaneBAveragingAcrossDays, TestRunKRLateSignalsIsBackfill, TestRunKRLimitWritesDeferredStage, TestRunKRSignalsFloorIs2000KST, TestRunRefusesRewriteBeforeOpening, TestRunRefusesStageOnTransientFailure, TestRunRefusesWithoutDisclosureAssembler, TestRunSkipsDisclosureWhenOfficialAlreadyFailed, TestRunStdoutListsEverySymbolPerStage, TestRunStdoutListsEverySymbolPerStage/backfill, TestRunStdoutListsEverySymbolPerStage/limit, TestRunUSForm4OnOffIdentical, TestRunUSLaneAReachesGapRule, TestRunUSReportHeadHasEarningsReasonLine, TestRunUSResumesNextDayAfterFillsOnlyDay, TestRunUSResumesSignalsAfterFillsOnly, TestRunUSSkippedDayIsBackfillPerStage, TestUnconfirmedUniverseIsRecordedNotReused, TestUniverseRecordsFetchTime
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 1896944011765dff57e18f09284b1ba0f42dd0c0fce08a927b3f222a12101feb unchanged
+합계 CAUGHT 6
+
+## 10. R1m 구현자 변이 mirror 10 재실행
+SOURCE sha256 1896944011765dff57e18f09284b1ba0f42dd0c0fce08a927b3f222a12101feb
+CONTROL (무변이) SURVIVED []
+R1 CAUGHT | 키가 다른 선언(값 다름)을 읽음 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+R2 CAUGHT | 키가 다른 선언(값 같음 · 역할 다름 — 국면 20일선)을 읽음 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations
+R3 CAUGHT | 쪼갠 두 키 값을 맞바꿈 | rules_dump.go | 잡은 시험: TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+R4 CAUGHT | price.rounding 이 다른 표(moneyUnit — 값 같음)를 읽음 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations
+R5 CAUGHT | price.rounding 이 다른 표(qtyUnit — US 값 다름)를 읽음 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+R6 CAUGHT | 새 판 글자를 파일 이름에만 반영(상수는 옛 판) | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations, TestReportGoldenAndDeterministic, TestRulesDebtCapSectionsMatchFilter, TestRulesFileKeysMatch1209, TestRulesFileMatchesCode, TestRulesSplitKeysShareOneConstant, TestRulesStampMatchesMirrorFile
+R7 CAUGHT | 레인 A 논리 손절 KR 사유 코드 하나를 뺌 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+R8 CAUGHT | 키 자리 예외를 값 자리로 넓힘 | rules_dump_test.go | 잡은 시험: TestRulesKeyLitsOnlyKeyPosition
+R9 CAUGHT | 식 글자의 숫자를 바꿈(예외는 그 글자 그대로 한 곳뿐) | rules_dump.go | 잡은 시험: TestReportGoldenAndDeterministic, TestRulesDumpHasNoRuleLiterals, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+R10 CAUGHT | 키 자리 예외를 통째로 끔(키 이름 숫자가 걸리는지) | rules_dump_test.go | 잡은 시험: TestRulesDumpHasNoRuleLiterals, TestRulesKeyLitsOnlyKeyPosition
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 1896944011765dff57e18f09284b1ba0f42dd0c0fce08a927b3f222a12101feb unchanged
+합계 CAUGHT 10
+
+## 11. R1m 구현자 변이 warn 4 재실행
+SOURCE sha256 1896944011765dff57e18f09284b1ba0f42dd0c0fce08a927b3f222a12101feb
+CONTROL (무변이) SURVIVED []
+W1 CAUGHT | 경고 줄 조건을 >= 0 으로(0 일 때도 찍음) | report_l1.go | 잡은 시험: TestL1ReportUnjudgeableCounts, TestL1ReportZeroAndUnseen, TestL1rReportSplitAndStreak, TestL1rSplitOnlyOneSide, TestR1mReportNoRecordWarning
+W2 CAUGHT | 경고 줄을 지움 | report_l1.go | 잡은 시험: TestL1rLongestNotFirst, TestL1rReportSplitAndStreak, TestR1mReportNoRecordWarning
+W3 CAUGHT | 경고 줄을 조건 밖으로(기록 없음 0 이어도 찍음) | report_l1.go | 잡은 시험: TestL1ReportUnjudgeableCounts, TestL1ReportZeroAndUnseen, TestL1rReportSplitAndStreak, TestL1rSplitOnlyOneSide, TestR1mReportNoRecordWarning
+W4 CAUGHT | 경고 줄을 「기록 없음」 줄 위로 | report_l1.go | 잡은 시험: TestL1rLongestNotFirst, TestL1rReportSplitAndStreak, TestR1mReportNoRecordWarning
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 1896944011765dff57e18f09284b1ba0f42dd0c0fce08a927b3f222a12101feb unchanged
+합계 CAUGHT 4
+
+## 12. 구현자 변이 pre 11 — 시험만 넣은 커밋 876b42de5 의 임시 워크트리에서 (harness/r1m2b_mutation/mutate.py pre)
+SOURCE sha256 ef7cdf920d89f8703a7fdf388f3ba14badce98299fb0c12b66cae3cece1bcd91
+CONTROL (무변이) SURVIVED []
+P1a CAUGHT | 1 진입 20일선 — 눌림 자리(maClose) 20 → 21 | lanea.go | 잡은 시험: TestR1m2bEntryMA20TwoSites
+P1b CAUGHT | 1 진입 20일선 — 회복 돌파 자리(cross) 20 → 21 | lanea.go | 잡은 시험: TestR1m2bEntryMA20TwoSites
+P1c CAUGHT | 1 진입 20일선 — 두 자리 함께 20 → 21 | lanea.go | 잡은 시험: TestR1m2bEntryMA20TwoSites
+P2 CAUGHT | 2 추격 60일선 60 → 61 | lanea.go | 잡은 시험: TestR1m2bChasingMA60
+P3 CAUGHT | 3 60일선 이탈 60 → 61 | lanea.go | 잡은 시험: TestR1m2bMA60ExitBreak
+P4 CAUGHT | 4 항목 점수 최대 2 → 3 | lanea.go | 잡은 시험: TestR1m2bItemPointsMax2
+P5a CAUGHT | 5 사후 수익률 첫 시점 4주 → 5 | report.go | 잡은 시험: TestReportForwardReturnNeedsCurrentBar, TestReportSeriesDefectsDoNotBreakReport
+P5b CAUGHT | 5 사후 수익률 둘째 시점 8주 → 9 | report.go | 잡은 시험: TestR1m2bSignalReturnsEightWeeks
+P6a CAUGHT | 6 최근 2주 — 앞 창의 끝 자리 2 → 3 | laneb.go | 잡은 시험: TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo, TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo/뒤에서_셋째가_최저_·_최근_위, TestR1m2aWeeklyBottomWindowEdges, TestR1m2aWeeklyBottomWindowEdges/ⓐ_앞_창_끝_—_뒤에서_셋째는_앞_창
+P6b SURVIVED | 6 최근 2주 — 최근 창의 시작 자리 2 → 3(R1m2-A A6 과 같은 손짓 — 동등 변이) | laneb.go | 잡은 시험: -
+P6c CAUGHT | 6 최근 2주 — 두 자리 함께 2 → 3 | laneb.go | 잡은 시험: TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo, TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo/뒤에서_셋째가_최저_·_최근_위, TestR1m2aWeeklyBottomWindowEdges, TestR1m2aWeeklyBottomWindowEdges/ⓐ_앞_창_끝_—_뒤에서_셋째는_앞_창
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 ef7cdf920d89f8703a7fdf388f3ba14badce98299fb0c12b66cae3cece1bcd91 unchanged
+합계 CAUGHT 10 · SURVIVED 1
+
+## 13. R1m 선언 18개 아래 방향 (harness/r1m2b_mgr_mutation/mutate.py D18a ~ D45)
+SOURCE sha256 1896944011765dff57e18f09284b1ba0f42dd0c0fce08a927b3f222a12101feb
+CONTROL (무변이) SURVIVED []
+D18a CAUGHT | 행 18 laneAItem7MA5Days 5 → 4 | lanea.go | 잡은 시험: TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+D18b CAUGHT | 행 18 laneAItem7MA20Days 20 → 19 | lanea.go | 잡은 시험: TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+D18c CAUGHT | 행 18 laneAItem7MA60Days 60 → 59 | lanea.go | 잡은 시험: TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+D18d CAUGHT | 행 18 laneAItem7MA120Days 120 → 119 | lanea.go | 잡은 시험: TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+D18e CAUGHT | 행 18 laneAItem7MA20Weeks 20 → 19 | lanea.go | 잡은 시험: TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+D18f CAUGHT | 행 18 laneAItem7MA10Months 10 → 9 | lanea.go | 잡은 시험: TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+D19 CAUGHT | 행 19 laneATargetBreakMA20Days 20 → 19 | lanea.go | 잡은 시험: TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+D20a CAUGHT | 행 20 laneAInverseTranche2MADays 20 → 19 | lanea.go | 잡은 시험: TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+D20b CAUGHT | 행 20 laneAInverseTranche3MADays 60 → 59 | lanea.go | 잡은 시험: TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+D26 CAUGHT | 행 26 laneBReentryBottomWeeks 6 → 5 | laneb.go | 잡은 시험: TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo, TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo/뒤에서_여섯째(prior)_가_최저_·_최근_위, TestR1mWeeklyBottomOldestWeekSetsFloor, TestR1mWeeklyBottomSixWeeks, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+D28 CAUGHT | 행 28 recordValuationQuickEPSMult 10 → 9 | valuation.go | 잡은 시험: TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile, TestValFairValueGoldenAndFloor, TestValFairValueGoldenAndFloor/quick_golden, TestValTTMQuarterReversal
+D36a CAUGHT | 행 36 laneBUpsideFloorUnit 0.000001 → 0.0000005 | assemble_laneb.go | 잡은 시험: TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+D36b CAUGHT | 행 36 laneBUpsideFloorDigits 6 → 5 | assemble_laneb.go | 잡은 시험: TestAssembleLaneBKR, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+D40a CAUGHT | 행 40 reportNeutralWarnOverDen 10 → 9 | report.go | 잡은 시험: TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+D40b CAUGHT | 행 40 reportNeutralWarnOverNum 3 → 2 | report.go | 잡은 시험: TestReportBelow20Above200Boundary, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+D41 CAUGHT | 행 41 dividendUSNoDividendFiscalYears 3 → 2 | edgar.go | 잡은 시험: TestEdgarDPSCashPaidSecondPriority, TestEdgarDPSDividendEvidenceConcepts, TestEdgarDPSThreeYearRule, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+D42 CAUGHT | 행 42 reportTargetDeepHigh52Ratio 0.6 → 0.5 | report.go | 잡은 시험: TestR1mTakeProfitDeepHigh52, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+D45 CAUGHT | 행 45 laneAEntryGapHalveFactor 0.5 → 0.4 | account_day.go | 잡은 시험: TestEntryGapRules, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile, TestRunUSLaneAReachesGapRule
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 1896944011765dff57e18f09284b1ba0f42dd0c0fce08a927b3f222a12101feb unchanged
+합계 CAUGHT 18
