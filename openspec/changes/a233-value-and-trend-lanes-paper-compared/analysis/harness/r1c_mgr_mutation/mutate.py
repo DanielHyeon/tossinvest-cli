@@ -52,7 +52,8 @@ def apply(m):
 
 ns["apply"] = apply
 
-AC, AD, VA, LB = "account.go", "account_day.go", "valuation.go", "laneb.go"
+AC, AD, VA, LB, LA = "account.go", "account_day.go", "valuation.go", "laneb.go", "lanea.go"
+CHK = '\tif err := startRulesCheck(); err != nil {\n\t\tfmt.Fprintln(stderr, "a233-lane-paper-compare:", err)\n\t\treturn 1\n\t}\n'
 M = [
     ("E01", AD, [('indexGapBlockAt = ratio("-0.04")', 'indexGapBlockAt = ratio("-0.039")')], "지수 갭 막음 -0.04 → -0.039(V10 의 반대)"),
     ("E02", AD, [('indexGapHalveAt = ratio("-0.03")', 'indexGapHalveAt = ratio("-0.029")')], "지수 갭 절반 -0.03 → -0.029(V11 의 반대)"),
@@ -64,6 +65,36 @@ M = [
     ("E08", VA, [("valCoefDPS   = big.NewRat(4, 1)", "valCoefDPS   = big.NewRat(3, 1)")], "정밀식 DPS 계수 4 → 3(V19 의 반대)"),
     ("E09", VA, [("valCoefScale = big.NewRat(9, 10)", "valCoefScale = big.NewRat(10, 10)")], "정밀식 배율 0.9 → 1.0(V20 의 반대)"),
     ("E10", LB, [("maxLegs         = 3", "maxLegs         = 2")], "분할 매수 차수 3 → 2(V23 의 반대)"),
+    # ─── 로트 C 병합 뒤(2026-12-15) Manager 독립 변이 — 구현자 묶음(r1c_mutation)이 안 건드린 자리 ───
+    # N  아래 방향 자리 변이: 선언은 그대로 두고 **쓰는 자리**에서 −1(거울 시험 셋은 안 죽음 — 죽였다면 행동 시험). 선언이 두 자리에서 읽히면 자리마다.
+    ("N1", LA, [("meanOf(periodCloses(weeks(s)), laneAItem7MA20Weeks)", "meanOf(periodCloses(weeks(s)), laneAItem7MA20Weeks-1)")], "항목 7 20주선 자리 −1"),
+    ("N2", LA, [("meanOf(periodCloses(months(s)), laneAItem7MA10Months)", "meanOf(periodCloses(months(s)), laneAItem7MA10Months-1)")], "항목 7 10개월선 자리 −1"),
+    ("N3", LA, [("maClose(s, laneATargetBreakMA20Days)", "maClose(s, laneATargetBreakMA20Days-1)")], "목표 도달 뒤 20일선 이탈 자리 −1"),
+    ("N4", LA, [("n := laneAInverseTranche2MADays\n", "n := laneAInverseTranche2MADays - 1\n")], "역배열 2차 20일선 자리 −1"),
+    ("N5", LA, [("n = laneAInverseTranche3MADays\n", "n = laneAInverseTranche3MADays - 1\n")], "역배열 3차 60일선 자리 −1"),
+    ("N6", "assemble_laneb.go", [("floorTo(up, laneBUpsideFloorUnit)", 'floorTo(up, ratio("0.0000005"))')], "상승여력 내림 단위 자리 0.000001 → 0.0000005"),
+    ("N7", "report.go", [("reportNeutralWarnOverDen*n > ", "(reportNeutralWarnOverDen-1)*n > ")], "중립 경고 분모 자리 −1"),
+    ("N8", AC, [("leg > maxLegs ||", "leg > maxLegs-1 ||")], "maxLegs — 매수 필드 검사 자리 −1"),
+    ("N9", LB, [("p.Legs < maxLegs &&", "p.Legs < maxLegs-1 &&")], "maxLegs — 다음 레그 판정(legDue) 자리 −1"),
+    ("N9u", LB, [("p.Legs < maxLegs &&", "p.Legs < maxLegs+1 &&")], "maxLegs — 다음 레그 판정(legDue) 자리 +1(비교용)"),
+    # X  뽑은 return 네 자리를 자리에서 −1(구현자 Q1 ~ Q4 는 +1) — 윗 칸이 가운데 칸 1 과 같아짐.
+    ("X1", LA, [("return laneAItemPointsMax, inverse, h52, nil", "return laneAItemPointsMax - 1, inverse, h52, nil")], "항목 7 「모두 위」 자리 −1"),
+    ("X2", "score.go", [("at(roe, scoreROEHigh):\n\t\treturn laneAItemPointsMax\n", "at(roe, scoreROEHigh):\n\t\treturn laneAItemPointsMax - 1\n")], "scoreProfitability 윗 칸 자리 −1"),
+    ("X3", "score.go", [("ratio.Cmp(scoreDebtHigh) <= 0:\n\t\treturn laneAItemPointsMax\n", "ratio.Cmp(scoreDebtHigh) <= 0:\n\t\treturn laneAItemPointsMax - 1\n")], "scoreLeverage 윗 칸 자리 −1"),
+    ("X4", "score.go", [("y.Cmp(scoreYieldHigh) >= 0:\n\t\treturn laneAItemPointsMax\n", "y.Cmp(scoreYieldHigh) >= 0:\n\t\treturn laneAItemPointsMax - 1\n")], "scoreYield 윗 칸 자리 −1"),
+    # K  입력 검증 — 경계의 반대쪽 · 논리 · 호출 자리 이동(구현자 C1 ~ C7 밖).
+    ("K1", "rules_check.go", [("recent > window-1 {", "recent > window-2 {")], "위 경계 창 − 1 → 창 − 2(5 를 거부)"),
+    ("K2", "rules_check.go", [("if recent < 2 ||", "if recent < 3 ||")], "아래 경계 2 → 3(지금 값 2 를 거부)"),
+    ("K3", "rules_check.go", [("recent < 2 || recent > window-1", "recent < 2 && recent > window-1")], "|| → &&(아무것도 거부 안 함)"),
+    ("K4", "cli.go", [(CHK, ""), ('\tstate, asOf := vals["--state"], vals["--as-of"]\n', CHK + '\tstate, asOf := vals["--state"], vals["--as-of"]\n')], "검사를 rules-dump 갈래 뒤로 옮김(rules-dump 는 검사 없이 끝남)"),
+    ("K5", "cli.go", [(CHK, ""), ("\tvar err error\n\tswitch args[0] {\n", CHK + "\tvar err error\n\tswitch args[0] {\n")], "검사를 상태 루트 결정 뒤 · 명령 갈래 앞으로 옮김"),
+    # R  관계 시험 셋 — 짝의 한쪽만 바꿈(선언 값이라 거울 셋도 죽음 — 관계 시험 이름이 잡은 목록에 있는지로 읽음).
+    ("R1", LA, [("laneAPass       = 8 ", "laneAPass       = 9 ")], "통과 8 → 9(만점의 80% 가 깨짐)"),
+    ("R2", LA, [("laneAFull       = 10 ", "laneAFull       = 11 ")], "만점 10 → 11(항목 5 × 최고 2 가 깨짐)"),
+    ("R3", LA, [("laneAItemPointsMax  = 2  //", "laneAItemPointsMax  = 1  //")], "항목 최고 2 → 1(가운데 칸 1 과 같아짐)"),
+    # U  리포트 문구 — 부르는 자리 인자 맞바꿈 · 날 수 식의 둘째를 첫째로.
+    ("U1", "report.go", [("signalReturnsHead(reportSignalReturnsFirstWeeks, reportSignalReturnsSecondWeeks)", "signalReturnsHead(reportSignalReturnsSecondWeeks, reportSignalReturnsFirstWeeks)")], "부르는 자리 인자 맞바꿈"),
+    ("U2", "report.go", [("first, second, 7*first, 7*second, first, second)", "first, second, 7*first, 7*first, first, second)")], "머리 줄 둘째 날 수를 첫째 주 수로"),
 ]
 ns["M"] = M
 

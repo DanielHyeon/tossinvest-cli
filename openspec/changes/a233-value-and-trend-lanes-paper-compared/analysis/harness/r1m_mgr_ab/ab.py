@@ -10,10 +10,14 @@
 #     바이트로 뺀 것의 sha256」 이어야 함(hash_ok — 손으로 쓴 픽스처(해시 "" · {})는 fixture_no_hash 로 따로 셈).
 #   리포트 — 동일, 또는 판 표시만 다름(reports_stamp_only), 또는 그에 더해 새 쪽에만 경고 줄이 있음(reports_warn_line — 줄 수도 셈).
 #   순번이 섞인 묶음(맵 순회)은 같은 가림을 한 바이트의 다중집합이 같으면 「순서만 다름」.
-# 실행: python3 -I <this> <워크트리 루트> <시작 커밋>
+# 실행: python3 -I <this> <워크트리 루트> <시작 커밋> [old-tests]
+#   old-tests(로트 C 부터): 새 쪽의 기존 시험 파일 중 바이트가 바뀐 것을 옛 바이트로 갈아 끼움 — 로트가 기존 시험 파일의 표에 줄을 더하고 그 줄이
+#   새 시험 파일의 도우미를 부르면, 새 파일만 빼서는 새 쪽이 빌드되지 않음. 두 쪽이 같은 시험 바이트를 돌아야 단계 · 리포트 순번이 맞음.
 import hashlib, json, os, re, shutil, sys, tempfile
 
 WT, BASE = os.path.abspath(sys.argv[1]), sys.argv[2]
+OLD_TESTS = sys.argv[3:] == ["old-tests"]
+assert OLD_TESTS or len(sys.argv) == 3, "모르는 인자"
 IMPL = os.path.join(WT, "openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/r1m_ab/ab.py")
 src = open(IMPL, encoding="utf-8").read()
 assert src.rstrip().endswith("\nmain()") and "MemoryMax=6G" in src, "implementer A/B harness changed"
@@ -38,6 +42,11 @@ def main():
         old_tests = {n for n in os.listdir(old) if n.endswith("_test.go")}
         new, dropped = prep("new", PKG, old_tests); dirs.append(new)
         print("base", BASE, "· HEAD", head0.decode(), "· 새 쪽에서 뺀 시험 파일", dropped)
+        if OLD_TESTS:
+            swapped = [n for n in sorted(old_tests) if os.path.exists(os.path.join(new, n)) and rd(old, n) != rd(new, n)]
+            for n in swapped:
+                shutil.copyfile(os.path.join(old, n), os.path.join(new, n))
+            print("새 쪽 시험 파일을 옛 바이트로 갈아 끼움:", swapped)
         (oed, osha), (ned, nsha) = stamp(old), stamp(new)
         print(f"판 옛 {oed} {osha[:12]} · 새 {ned} {nsha[:12]}")
         olab, nlab = f"{oed} (sha256 {osha[:12]})".encode(), f"{ned} (sha256 {nsha[:12]})".encode()
