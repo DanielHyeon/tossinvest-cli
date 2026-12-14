@@ -39,7 +39,7 @@ ns["digest"] = digest
 
 LA, SC, AB, LB, RP = "lanea.go", "score.go", "assemble_laneb.go", "laneb.go", "report.go"
 WB = "TestR1m2b2WindowBoundary/"
-# 거울 시험 셋 — 선언을 바꾸면 늘 죽음. down 묶음의 need 는 이 셋 밖의 새 시험.
+# 거울 시험 셋 — 선언을 바꾸면 늘 죽음(앞 둘은 거울 파일 · 판 — 선언을 안 건드린 자리 변이에는 걸리면 안 됨 = post 자리 변이의 deny). down 묶음의 need 는 이 셋 밖의 새 시험.
 MIRROR = ["TestRulesFileMatchesCode", "TestRulesStampMatchesMirrorFile", "TestReportGoldenAndDeterministic"]
 
 # (id, 묶음, 파일, [(옛, 새)], 설명, need, deny)
@@ -62,6 +62,12 @@ M = [
     ("P2", "pre", SC, [("at(roe, scoreROEHigh):\n\t\treturn 2\n", "at(roe, scoreROEHigh):\n\t\treturn 3\n")], "scoreProfitability(항목 3) 윗 칸 return 2 → 3", [], []),
     ("P3", "pre", SC, [("ratio.Cmp(scoreDebtHigh) <= 0:\n\t\treturn 2\n", "ratio.Cmp(scoreDebtHigh) <= 0:\n\t\treturn 3\n")], "scoreLeverage(항목 4) 윗 칸 return 2 → 3", [], []),
     ("P4", "pre", SC, [("y.Cmp(scoreYieldHigh) >= 0:\n\t\treturn 2\n", "y.Cmp(scoreYieldHigh) >= 0:\n\t\treturn 3\n")], "scoreYield(항목 6) 윗 칸 return 2 → 3", [], []),
+    # --- post: 뽑은 뒤 네 자리를 자리에서 +1(선언은 그대로 — 거울 시험이 아니라 행동 시험이 잡아야) · 선언 +1(① 커밋부터) ---
+    ("Q1", "post", LA, [("case allUp:\n\t\treturn laneAItemPointsMax, inverse, h52, nil", "case allUp:\n\t\treturn laneAItemPointsMax + 1, inverse, h52, nil")], "항목 7 「모두 위」 자리 +1", ["TestLaneAItem7"], MIRROR[:2]),
+    ("Q2", "post", SC, [("at(roe, scoreROEHigh):\n\t\treturn laneAItemPointsMax\n", "at(roe, scoreROEHigh):\n\t\treturn laneAItemPointsMax + 1\n")], "scoreProfitability 윗 칸 자리 +1", ["TestScoreProfitabilityTable"], MIRROR[:2]),
+    ("Q3", "post", SC, [("ratio.Cmp(scoreDebtHigh) <= 0:\n\t\treturn laneAItemPointsMax\n", "ratio.Cmp(scoreDebtHigh) <= 0:\n\t\treturn laneAItemPointsMax + 1\n")], "scoreLeverage 윗 칸 자리 +1", ["TestScoreLeverageTable"], MIRROR[:2]),
+    ("Q4", "post", SC, [("y.Cmp(scoreYieldHigh) >= 0:\n\t\treturn laneAItemPointsMax\n", "y.Cmp(scoreYieldHigh) >= 0:\n\t\treturn laneAItemPointsMax + 1\n")], "scoreYield 윗 칸 자리 +1", ["TestScoreYieldTable"], MIRROR[:2]),
+    ("Q5", "post", LA, [("laneAItemPointsMax  = 2  //", "laneAItemPointsMax  = 3  //")], "laneAItemPointsMax 선언 2 → 3", ["TestR1m2bItemPointsMax2", "TestR1cFullScoreIsFiveItemsAtMax"], []),
 ]
 
 

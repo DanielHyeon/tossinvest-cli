@@ -38,7 +38,7 @@ const (
 	laneAEntryMADays    = 20 // 진입 조건(20일선 위 눌림 · 20일선 회복 돌파)의 이평 — 원래 한 상수를 두 자리가 받친다(눌림의 maClose · 돌파의 cross)
 	laneAChaseMADays    = 60 // 추격 금지의 저항 둘(전고점 · 이 이평) 중 이평 쪽 — 60일선
 	laneAMA60ExitMADays = 60 // 보유 포지션 「60일선 이탈 + 거래량」 절반 매도의 이평 — 추격의 60일선과 역할이 달라 합치지 않음
-	laneAItemPointsMax  = 2  // 공시 채점 항목 2 · 3 · 4 · 6 한 항목의 최대 점수(0 ~ 이 값 밖이면 input_missing)
+	laneAItemPointsMax  = 2  // 항목 하나의 최고 점수 — 범위 검사(laneACheck)와 채점 함수 넷(laneAItem7 · scoreProfitability · scoreLeverage · scoreYield)이 읽음(0 ~ 이 값 밖이면 input_missing)
 )
 
 const (
@@ -99,11 +99,11 @@ func laneAItem7(s []dayBar) (score int, inverse bool, h52 *big.Rat, err error) {
 	inverse = ma[laneAItem7MA5Days].Cmp(ma[laneAItem7MA20Days]) < 0 && ma[laneAItem7MA20Days].Cmp(ma[laneAItem7MA60Days]) < 0 && ma[laneAItem7MA60Days].Cmp(ma[laneAItem7MA120Days]) < 0
 	switch {
 	case allUp:
-		return 2, inverse, h52, nil
+		return laneAItemPointsMax, inverse, h52, nil
 	case inverse:
 		return 0, inverse, h52, nil
 	}
-	return 1, inverse, h52, nil
+	return 1, inverse, h52, nil // 만점의 절반이 아님 — 별개의 부분 점수
 }
 
 // cross 는 전일·당일 종가와 n 일선으로 위로(up) 또는 아래로 뚫었는지 봄.

@@ -23,3 +23,15 @@ P4 [pre] CAUGHT OK | scoreYield(항목 6) 윗 칸 return 2 → 3 | score.go | ne
 CONTROL-END (무변이) SURVIVED []
 SOURCE sha256 4ed463da1c56d68fe36d5d1ad8e0bcd0f43cd8bb9b14947f558cb61f92b238f0 unchanged
 합계 CAUGHT 16 · need/deny 어긋남 0
+
+# ── ① 추출 커밋 직전 작업 트리(HEAD 46724d89c + ① 편집) — 묶음 post(자리 +1 넷 · 선언 +1) ──
+SOURCE sha256 2d14d4a2d7139b6991fd07c926da3e89b4a50f2e59d94bf8c188355cad2eb5e4
+CONTROL (무변이) SURVIVED []
+Q1 [post] CAUGHT OK | 항목 7 「모두 위」 자리 +1 | lanea.go | need ['TestLaneAItem7'] deny ['TestRulesFileMatchesCode', 'TestRulesStampMatchesMirrorFile'] | 거울 셋 밖 10 | 잡은 시험: TestCleanInputByteIdenticalToBefore, TestL1EntryBlockedAfterLogicStopSale, TestLaneAItem7, TestLaneAPriceRules, TestLaneATotalExactlyEightBoundary, TestR1m2aItem7AllUpReadsMA20, TestR1m2aItem7AllUpReadsMA20/ⓐ_20일선_위_·_5일선_아래, TestR1m2aItem7AllUpWeekAndMonthEach, TestR1mItem7WeekMonthWindows, TestRunKRLaneAEndToEnd
+Q2 [post] CAUGHT OK | scoreProfitability 윗 칸 자리 +1 | score.go | need ['TestScoreProfitabilityTable'] deny ['TestRulesFileMatchesCode', 'TestRulesStampMatchesMirrorFile'] | 거울 셋 밖 3 | 잡은 시험: TestScoreConfirmedZeroDividend, TestScoreEvaluateFull, TestScoreProfitabilityTable
+Q3 [post] CAUGHT OK | scoreLeverage 윗 칸 자리 +1 | score.go | need ['TestScoreLeverageTable'] deny ['TestRulesFileMatchesCode', 'TestRulesStampMatchesMirrorFile'] | 거울 셋 밖 7 | 잡은 시험: TestAssembleLaneAKR, TestAssembleLaneAKRScoreValuesTrackObservedPrice, TestLaneATotalExactlyEightBoundary, TestRunKRLaneAEndToEnd, TestScoreConfirmedZeroDividend, TestScoreEvaluateFull, TestScoreLeverageTable
+Q4 [post] CAUGHT OK | scoreYield 윗 칸 자리 +1 | score.go | need ['TestScoreYieldTable'] deny ['TestRulesFileMatchesCode', 'TestRulesStampMatchesMirrorFile'] | 거울 셋 밖 7 | 잡은 시험: TestAssembleLaneAKR, TestAssembleLaneAKRScoreValuesTrackObservedPrice, TestLaneATotalExactlyEightBoundary, TestRunKRLaneAEndToEnd, TestScoreEvaluateFull, TestScoreNonPositiveEquity, TestScoreYieldTable
+Q5 [post] CAUGHT OK | laneAItemPointsMax 선언 2 → 3 | lanea.go | need ['TestR1m2bItemPointsMax2', 'TestR1cFullScoreIsFiveItemsAtMax'] deny [] | 거울 셋 밖 20 | 잡은 시험: TestAssembleLaneAKR, TestAssembleLaneAKRScoreValuesTrackObservedPrice, TestCleanInputByteIdenticalToBefore, TestL1EntryBlockedAfterLogicStopSale, TestLaneAItem7, TestLaneAPriceRules, TestLaneATotalExactlyEightBoundary, TestR1cFullScoreIsFiveItemsAtMax, TestR1m2aItem7AllUpReadsMA20, TestR1m2aItem7AllUpReadsMA20/ⓐ_20일선_위_·_5일선_아래, TestR1m2aItem7AllUpWeekAndMonthEach, TestR1m2bItemPointsMax2, TestR1mItem7WeekMonthWindows, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile, TestRunKRLaneAEndToEnd, TestScoreConfirmedZeroDividend, TestScoreEvaluateFull, TestScoreLeverageTable, TestScoreNonPositiveEquity, TestScoreProfitabilityTable, TestScoreYieldTable
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 2d14d4a2d7139b6991fd07c926da3e89b4a50f2e59d94bf8c188355cad2eb5e4 unchanged
+합계 CAUGHT 5 · need/deny 어긋남 0

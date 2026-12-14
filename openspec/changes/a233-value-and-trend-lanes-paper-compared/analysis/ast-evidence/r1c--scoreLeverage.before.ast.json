@@ -1,0 +1,100 @@
+{
+  "file": "tools/a233-lane-paper-compare/score.go",
+  "source_sha256": "82c74453f4d04f9be606fe9522a5a21b49140578e13c35257edc392d100325bc",
+  "package": "main",
+  "function": "scoreLeverage",
+  "signature": "scoreLeverage(params=1, results=1)",
+  "start": {
+    "line": 87,
+    "column": 1
+  },
+  "end": {
+    "line": 97,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "switch",
+      "at": {
+        "line": 88,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "case",
+      "at": {
+        "line": 89,
+        "column": 2
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "case",
+      "at": {
+        "line": 91,
+        "column": 2
+      }
+    },
+    {
+      "id": "B4",
+      "kind": "case",
+      "at": {
+        "line": 93,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 90,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 92,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 94,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 96,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 91,
+        "column": 7
+      },
+      "text": "ratio.Cmp"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 93,
+        "column": 7
+      },
+      "text": "ratio.Cmp"
+    }
+  ],
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}

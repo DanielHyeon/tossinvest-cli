@@ -75,9 +75,9 @@ func scoreProfitability(opm, roe *big.Rat) int {
 	at := func(v, bound *big.Rat) bool { return v != nil && v.Cmp(bound) >= 0 }
 	switch {
 	case at(opm, scoreOPMHigh) || at(roe, scoreROEHigh):
-		return 2
+		return laneAItemPointsMax
 	case at(opm, scoreProfitLow) || at(roe, scoreProfitLow):
-		return 1
+		return 1 // 만점의 절반이 아님 — 별개의 부분 점수
 	}
 	return 0
 }
@@ -89,9 +89,9 @@ func scoreLeverage(ratio *big.Rat) int {
 	case ratio == nil:
 		return 0
 	case ratio.Cmp(scoreDebtHigh) <= 0:
-		return 2
+		return laneAItemPointsMax
 	case ratio.Cmp(scoreDebtLow) <= 0:
-		return 1
+		return 1 // 만점의 절반이 아님 — 별개의 부분 점수
 	}
 	return 0
 }
@@ -100,9 +100,9 @@ func scoreLeverage(ratio *big.Rat) int {
 func scoreYield(y *big.Rat) int {
 	switch {
 	case y.Cmp(scoreYieldHigh) >= 0:
-		return 2
+		return laneAItemPointsMax
 	case y.Sign() > 0:
-		return 1
+		return 1 // 만점의 절반이 아님 — 별개의 부분 점수
 	}
 	return 0
 }
