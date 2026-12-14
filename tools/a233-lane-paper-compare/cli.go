@@ -54,7 +54,7 @@ func cli(args []string, stdout, stderr io.Writer) int {
 		}
 		vals[args[i]] = args[i+1]
 	}
-	// 규칙 값 범위(rules_check.go, D10 121 — 「최근 주」 가 창을 넘으면 weeklyBottom 이 panic) — 어느 명령이든 상태 루트 · 조회 · 계산 전에 한 번. 오류면 종료 코드 1 과 한 줄.
+	// 규칙 값 범위(rules_check.go, D10 121 — 「최근 주」 가 창 길이 이상이면 weeklyBottomOf 가 panic) — 어느 명령이든 상태 루트 · 조회 · 계산 전에 한 번. 오류면 종료 코드 1 과 한 줄.
 	if err := startRulesCheck(); err != nil {
 		fmt.Fprintln(stderr, "a233-lane-paper-compare:", err)
 		return 1

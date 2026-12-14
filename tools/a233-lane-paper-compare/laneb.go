@@ -35,7 +35,7 @@ var (
 const laneBReentryBottomWeeks = 6
 
 // laneBReentryBottomRecentWeeks 는 재진입 주봉 바닥 확인의 「최근 주」 수임(최근 2주 저가가 그 앞 주들의 최저 이상 — 사람 표 행 26, R1m2-B 가 뽑음 · D10 120).
-// 한 값이 두 자리(앞 창의 끝 · 최근 창의 시작)를 받침. 앞 창의 시작 5(= 6 − 1)는 뽑지 않음 — 관계로 시험이 고정함(r1m2a_pins_test.go, D10 120).
+// 한 값이 두 자리(앞 창의 끝 · 최근 창의 시작)를 받침. 앞 창의 시작(= 창 − 1)은 숫자가 아니라 식 bottomWeeksAfterOldest 로 냄 — 입력 검증의 위 경계와 같은 식(로트 C2).
 const laneBReentryBottomRecentWeeks = 2
 
 // laneBChart 는 차트 조건(모두 참이어야 매수)이고 실패 사유를 돌려줌. s 는 D 이하 봉.
@@ -79,20 +79,31 @@ func laneBChart(s []dayBar) string {
 	return ""
 }
 
-// weeklyBottom 은 재진입의 주봉 바닥 확인임: 최근 2주 주봉 저가가 그 앞 4주 최저가 이상.
+// weeklyBottom 은 재진입의 주봉 바닥 확인임: 최근 2주 주봉 저가가 그 앞 4주 최저가 이상(창 6 · 최근 2 상수로 weeklyBottomOf 를 부름).
 func weeklyBottom(s []dayBar) bool {
+	return weeklyBottomOf(s, laneBReentryBottomWeeks, laneBReentryBottomRecentWeeks)
+}
+
+// bottomWeeksAfterOldest 는 바닥 창 window 주에서 맨 앞 기준 주를 뺀 주 수(window − 1)임 — 같은 뜻이 두 곳에 따로 살지 않게 두 자리가 이 식 하나를 읽음:
+// weeklyBottomOf 의 앞 창 시작(뒤에서 window − 1 번째 주)과 입력 검증 checkBottomRecentWeeks 의 「최근 주」 위 경계(넘으면 앞 창을 자르는 범위가 뒤집혀 panic).
+func bottomWeeksAfterOldest(window int) int { return window - 1 }
+
+// weeklyBottomOf 는 창 window 주 · 최근 recent 주로 본 주봉 바닥 확인임(창 · 최근 주를 인자로 받음 — 시험이 창 6 · 7 · 8 을 넣어 봄).
+// 기준 = 창 안 맨 앞 주(뒤에서 window 번째)와 앞 창(뒤에서 window − 1 번째 ~ recent + 1 번째)의 최저 저가, 최근 recent 주 저가가 모두 기준 이상이면 참.
+// recent 는 2 ~ window − 1 이어야 함 — 명령 시작의 rulesCheck 가 지금 상수를 확인함.
+func weeklyBottomOf(s []dayBar, window, recent int) bool {
 	w := weeks(s)
-	if len(w) < laneBReentryBottomWeeks {
+	if len(w) < window {
 		return false
 	}
-	prior := w[len(w)-laneBReentryBottomWeeks]
+	prior := w[len(w)-window]
 	low := prior.low
-	for _, p := range w[len(w)-5 : len(w)-laneBReentryBottomRecentWeeks] {
+	for _, p := range w[len(w)-bottomWeeksAfterOldest(window) : len(w)-recent] {
 		if p.low.Cmp(low) < 0 {
 			low = p.low
 		}
 	}
-	for _, p := range w[len(w)-laneBReentryBottomRecentWeeks:] {
+	for _, p := range w[len(w)-recent:] {
 		if p.low.Cmp(low) < 0 {
 			return false
 		}
