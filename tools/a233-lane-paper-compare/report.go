@@ -1169,9 +1169,16 @@ func (r *reporter) regimePerformance(b *strings.Builder) {
 	}
 }
 
-// signalReturns 는 새 포지션 매수(신호 단위)의 진입가 대비 4 · 8주(달력 28 · 56일) 뒤 종가 수익임. 그날까지 상태가 없으면 「미도달」.
+// signalReturnsHead 는 신호 단위 사후 수익률 절의 머리 줄과 표 머리임 — 두 시점(주)을 인자로 받아 글자를 만듦(사람 회신 D10 121 「두 report 키로 문구를 만들고」).
+// 달력 일 = 7 × 주(signalReturns 계산 루프의 7*w 와 같은 식). 지금 값(4 · 8)이면 로트 C 전 고정 문구와 바이트 같음.
+func signalReturnsHead(first, second int) string {
+	return fmt.Sprintf("\n## 신호 단위 %d·%d주 수익(진입가 대비, 달력 %d·%d일 뒤 그날 이하 마지막 종가)\n\n| 계좌 | 시장 | 종목 | 진입일 | 진입가 | %d주 | %d주 |\n|---|---|---|---|---|---|---|\n",
+		first, second, 7*first, 7*second, first, second)
+}
+
+// signalReturns 는 새 포지션 매수(신호 단위)의 진입가 대비 두 시점(reportSignalReturnsFirstWeeks · SecondWeeks 주 — 달력 7 × 주 일) 뒤 종가 수익임. 그날까지 상태가 없으면 「미도달」.
 func (r *reporter) signalReturns(b *strings.Builder) {
-	b.WriteString("\n## 신호 단위 4·8주 수익(진입가 대비, 달력 28·56일 뒤 그날 이하 마지막 종가)\n\n| 계좌 | 시장 | 종목 | 진입일 | 진입가 | 4주 | 8주 |\n|---|---|---|---|---|---|---|\n")
+	b.WriteString(signalReturnsHead(reportSignalReturnsFirstWeeks, reportSignalReturnsSecondWeeks))
 	for _, id := range reportAccounts {
 		for _, m := range []Market{MarketKR, MarketUS} {
 			ls := r.st[m]

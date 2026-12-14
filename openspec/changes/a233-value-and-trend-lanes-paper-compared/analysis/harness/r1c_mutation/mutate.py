@@ -74,6 +74,13 @@ M = [
     ("C3", "check", "cli.go", [("\tif err := startRulesCheck(); err != nil {\n\t\tfmt.Fprintln(stderr, \"a233-lane-paper-compare:\", err)\n\t\treturn 1\n\t}\n", "")], "cli 의 검사 호출 삭제", ["TestR1cRulesCheckStopsEveryCommand"], []),
     ("C4", "check", "cli.go", [("\t\tfmt.Fprintln(stderr, \"a233-lane-paper-compare:\", err)\n\t\treturn 1\n\t}\n\t// rules-dump", "\t\tfmt.Fprintln(stderr, \"a233-lane-paper-compare:\", err)\n\t}\n\t// rules-dump")], "검사 오류를 삼킴(찍고 계속)", ["TestR1cRulesCheckStopsEveryCommand"], []),
     ("C5", "check", "rules_check.go", [("checkBottomRecentWeeks(laneBReentryBottomRecentWeeks, laneBReentryBottomWeeks)", "checkBottomRecentWeeks(laneBReentryBottomWeeks, laneBReentryBottomRecentWeeks)")], "진입 함수 인자 맞바꿈", ["TestR1cRulesCheckCurrentPasses"], []),
+    # --- text: 리포트 문구(③ 커밋부터) ---
+    ("T1", "text", RP, [("신호 단위 %d·%d주 수익(진입가 대비, 달력 %d·%d일", "신호 단위 4·8주 수익(진입가 대비, 달력 %d·%d일"),
+                        ("\t\tfirst, second, 7*first, 7*second, first, second)", "\t\t7*first, 7*second, first, second)")], "머리 줄의 주 수를 숫자 4·8 로 되돌림", ["TestR1cSignalReturnsHeadFollowsWeeks"], []),
+    ("T2", "text", RP, [("\t\tfirst, second, 7*first, 7*second, first, second)", "\t\tsecond, first, 7*second, 7*first, second, first)")], "두 주 수 맞바꿈", ["TestR1cSignalReturnsHeadFollowsWeeks"], []),
+    ("T3", "text", RP, [("7*first, 7*second, first, second)", "6*first, 6*second, first, second)")], "날 수 식의 7 → 6", ["TestR1cSignalReturnsHeadFollowsWeeks"], []),
+    ("T4", "text", RP, [("signalReturnsHead(reportSignalReturnsFirstWeeks, reportSignalReturnsSecondWeeks)", "signalReturnsHead(4, 8)")], "부르는 자리에 숫자 4 · 8(상수를 바꿔도 문구가 안 따라옴)", ["TestR1cSignalReturnsHeadReadsReportKeys"], []),
+    ("T5", "text", RP, [("| 진입가 | %d주 | %d주 |", "| 진입가 | 4주 | 8주 |"), ("7*first, 7*second, first, second)", "7*first, 7*second)")], "표 머리의 주 수를 숫자로 되돌림", ["TestR1cSignalReturnsHeadFollowsWeeks"], []),
 ]
 
 

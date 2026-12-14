@@ -18,3 +18,8 @@
   TestR1cRulesCheckStopsEveryCommand(verify · report · rules-dump · run — rc 1 · stdout 없음 · stderr 한 줄 · 요청 0 · 클라이언트 열기 0 · 단계 0 · 상태 트리 불변, seam 되돌리면 정상) ·
   TestCLIVerifyAndReport(원래 있던 시험 — 사용법 rc 2 그대로) | C3(호출 삭제) · C4(오류 삼킴)
 - 새 함수(rules_check.go — 기존 함수 아님, FLM 대상 아님): checkBottomRecentWeeks(TestR1cBottomRecentWeeksRange | C1 · C2) · rulesCheck(TestR1cRulesCheckCurrentPasses | C5) · seam startRulesCheck.
+#
+# ── ③ 리포트 문구(before = ② 커밋 d1b4cdf45 트리, after = ③ 커밋 직전 작업 트리) — report.go sha256 앞 16자 c22f54442dc24868 → 3aef4ea288d1bdd1 ──
+- reporter.signalReturns(report.go): 분기 6 → 6(종류 · 순서 같음) · 반환 0 → 0 · calls 11 → 12(머리 글자 리터럴 → signalReturnsHead(reportSignalReturnsFirstWeeks, reportSignalReturnsSecondWeeks) 호출 하나).
+  계산 루프(7*w · []int{First, Second})는 손대지 않음. TestR1cSignalReturnsHeadReadsReportKeys(부르는 자리 AST) · TestReportGoldenAndDeterministic · TestR1m2b2SignalReturnsMonotonic(원래 있던 시험) | T4 · T2 · T3
+- 새 함수 signalReturnsHead(기존 함수 아님): TestR1cSignalReturnsHeadFollowsWeeks((4,8) 옛 글자 바이트 동일 · (5,9) 따라옴) | T1 · T2 · T3 · T5

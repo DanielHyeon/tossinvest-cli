@@ -48,3 +48,15 @@ C5 [check] CAUGHT OK | 진입 함수 인자 맞바꿈 | rules_check.go | need ['
 CONTROL-END (무변이) SURVIVED []
 SOURCE sha256 a8364b11d4b543621bfff75accc0262361fdf9a4f59446992806f3d8a95138fc unchanged
 합계 CAUGHT 5 · need/deny 어긋남 0
+
+# ── ③ 문구 커밋 직전 작업 트리(HEAD d1b4cdf45 + ③ 편집) — 묶음 text ──
+SOURCE sha256 0429e0315d141895e85a263b14c725d48b5149ecf784f5248d0f0404362842ff
+CONTROL (무변이) SURVIVED []
+T1 [text] CAUGHT OK | 머리 줄의 주 수를 숫자 4·8 로 되돌림 | report.go | need ['TestR1cSignalReturnsHeadFollowsWeeks'] deny [] | 거울 셋 밖 1 | 잡은 시험: TestR1cSignalReturnsHeadFollowsWeeks
+T2 [text] CAUGHT OK | 두 주 수 맞바꿈 | report.go | need ['TestR1cSignalReturnsHeadFollowsWeeks'] deny [] | 거울 셋 밖 2 | 잡은 시험: TestR1cSignalReturnsHeadFollowsWeeks, TestReportGoldenAndDeterministic, TestV5dOldLedgerReportUnchanged
+T3 [text] CAUGHT OK | 날 수 식의 7 → 6 | report.go | need ['TestR1cSignalReturnsHeadFollowsWeeks'] deny [] | 거울 셋 밖 2 | 잡은 시험: TestR1cSignalReturnsHeadFollowsWeeks, TestReportGoldenAndDeterministic, TestV5dOldLedgerReportUnchanged
+T4 [text] CAUGHT OK | 부르는 자리에 숫자 4 · 8(상수를 바꿔도 문구가 안 따라옴) | report.go | need ['TestR1cSignalReturnsHeadReadsReportKeys'] deny [] | 거울 셋 밖 1 | 잡은 시험: TestR1cSignalReturnsHeadReadsReportKeys
+T5 [text] CAUGHT OK | 표 머리의 주 수를 숫자로 되돌림 | report.go | need ['TestR1cSignalReturnsHeadFollowsWeeks'] deny [] | 거울 셋 밖 1 | 잡은 시험: TestR1cSignalReturnsHeadFollowsWeeks
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 0429e0315d141895e85a263b14c725d48b5149ecf784f5248d0f0404362842ff unchanged
+합계 CAUGHT 5 · need/deny 어긋남 0
