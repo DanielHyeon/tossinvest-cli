@@ -72,3 +72,19 @@ rc 0 HEAD start=end true
 # 5 report.go signalReturns | []int{4, 8} → []int{reportSignalReturnsFirstWeeks, …} | report.signal_returns.first_weeks | Q5a 4 → 5 | TestReportForwardReturnNeedsCurrentBar · TestReportSeriesDefectsDoNotBreakReport | 원래 있던 시험
 # 5 report.go signalReturns | … reportSignalReturnsSecondWeeks} | report.signal_returns.second_weeks | Q5b 8 → 9 | TestR1m2bSignalReturnsEightWeeks | ⓪
 # 6 laneb.go weeklyBottom | w[len(w)-5 : len(w)-2] · w[len(w)-2:] → laneBReentryBottomRecentWeeks(한 선언 · 두 자리) | rule.laneB.reentry.bottom.recent_weeks | Q6 2 → 3 | TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo · TestR1m2aWeeklyBottomWindowEdges | R1m2-A(원래 있던 시험)
+#
+# ── mirror(② 거울 — 작업 트리 = ② 커밋 직전, HEAD 0328aff09): CAUGHT 6 / 6 ──
+# 새 키가 값 같은 · 역할 다른 선언을 읽는 넷 + 항목 점수 최대 · 사후 수익률 맞바꿈. 값 같은 선언으로 바꾼 변이는 거울 바이트가 같아 표류 시험은 못 보고
+# 키 ↔ 선언 표(r1_pin_test.go r1MirrorRefs — TestR1PinMirrorKeysReadNamedDeclarations)가 잡음. 맞바꿈(R5)은 값이 달라 표류 · 골든 시험도 잡음.
+SOURCE sha256 1896944011765dff57e18f09284b1ba0f42dd0c0fce08a927b3f222a12101feb
+CONTROL (무변이) SURVIVED []
+R1 CAUGHT | 추격 60 키가 이탈 60 선언(값 같음)을 읽음 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations
+R2 CAUGHT | 이탈 60 키가 추격 60 선언(값 같음)을 읽음 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations
+R3 CAUGHT | 진입 20 키가 항목 7 의 20일선 선언(값 같음)을 읽음 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations
+R4 CAUGHT | 최근 2주 키가 재진입 대기 2 선언(값 같음)을 읽음 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations
+R5 CAUGHT | 사후 수익률 두 키 맞바꿈 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+R6 CAUGHT | 항목 점수 최대 키가 재진입 대기 2 선언(값 같음)을 읽음 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 1896944011765dff57e18f09284b1ba0f42dd0c0fce08a927b3f222a12101feb unchanged
+합계 CAUGHT 6
+rc 0 HEAD start=end true

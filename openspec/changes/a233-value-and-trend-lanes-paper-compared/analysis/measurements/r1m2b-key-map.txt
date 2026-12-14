@@ -24,3 +24,16 @@
 #   valuation.go:248 · 251 · 290 의 4(한 해 네 분기) · score.go:147 · 156 · 158 · 160 · 181 · 184 · 187 · 202 · 205 · 209 · 216 · 220 의 2 · 3 · 4 · 5 · 6(항목 번호 · [4] 배열)
 #   rules.go:140 months 7 · account.go:551 · 559 ratio("2")(반올림의 절반) · account.go:624 fmtAvg 0.0001 · 4(평균단가 표시) · account.go:721 · 725 ratio("1000000")(수수료율을 금액 1,000,000 에서 읽음)
 #   account.go:730 · 906 ratio("1")(단위원) · regime_cap.go:115 · 121 FloatString(2)(기록 표시) · finfilter.go:137 · 140 · 149 의 2 · 10(KSIC 두 자리 코드 해석)
+#
+# ── 「파일 키 ↔ 상수 이름」 1:1(② — 이번에 더한 줄만, 한 줄에 키 하나 · 선언 하나) ──
+# 이름표 | 파일 키 ↔ 상수 이름 | 파일:줄(① 커밋 0328aff09) | 값 | 표시
+rule   | rule.laneA.entry.ma_days ↔ laneAEntryMADays | lanea.go:38 | 20 | 한 선언이 식 두 자리(laneAEntryKind 의 maClose · cross)를 받침 — 「원래 한 상수를 두 자리가 받친다」
+rule   | rule.laneA.chase.ma_days ↔ laneAChaseMADays | lanea.go:39 | 60 |
+rule   | rule.laneA.ma60_exit.ma_days ↔ laneAMA60ExitMADays | lanea.go:40 | 60 | 추격 60 과 값 같음 · 역할 다름(따로 둠)
+rule   | rule.laneA.item_points_max ↔ laneAItemPointsMax | lanea.go:41 | 2 |
+rule   | rule.laneB.reentry.bottom.recent_weeks ↔ laneBReentryBottomRecentWeeks | laneb.go:39 | 2 | 한 선언이 식 두 자리(weeklyBottom 앞 창의 끝 · 최근 창의 시작)를 받침
+report | report.signal_returns.first_weeks ↔ reportSignalReturnsFirstWeeks | report.go:68 | 4 |
+report | report.signal_returns.second_weeks ↔ reportSignalReturnsSecondWeeks | report.go:69 | 8 |
+# 지금 키 이름에만 숫자가 든 자리(laneA.entry.require_above_ma20 · laneA.ma60_exit_volume_mult · priority 의 ma60_exit)는 그대로 두고 값 키를 rule 아래에 더함(브리프).
+# 같은 역할의 기존 선언 확인: 항목 점수 최대 — score.go ScoreSubtotalMax = 8 은 네 항목 합(역할 다름)이라 새로 둠. 사후 수익률 4주 — report.go prelimWeeks = 4 는
+#   판정 일정의 「예비 시작 주」(역할 다름)라 새로 둠. 진입 20 · 추격 60 · 이탈 60 — 국면 ma20Days · 항목 7 · 목표 뒤 이탈 · 역배열 선언은 역할이 달라 끌어다 쓰지 않음(브리프).

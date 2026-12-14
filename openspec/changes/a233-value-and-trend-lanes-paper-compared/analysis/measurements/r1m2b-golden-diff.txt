@@ -1,0 +1,13 @@
+# r1m2b-golden-diff — R1m2-B ② 골든 diff 전문(git diff, ① 커밋 0328aff09 → ② 작업 트리). 판 글자 2026-12-14 그대로, 판 줄의 sha256 앞 12자만 바뀜(6c3d3768ea19 → cc5e15be82ce). 판 줄 밖 0줄.
+# 골든 v5d 옛 원장(a233-v5d-old-ledger-report-golden.txt)에는 이 판 sha 가 없어 바뀌지 않음(rg 6c3d3768ea19 로 셈 — 도구 폴더에서 골든 하나만 걸림).
+diff --git a/tools/a233-lane-paper-compare/testdata/a233-lot1b-report-golden.txt b/tools/a233-lane-paper-compare/testdata/a233-lot1b-report-golden.txt
+index a4e938589..e3b8743c1 100644
+--- a/tools/a233-lane-paper-compare/testdata/a233-lot1b-report-golden.txt
++++ b/tools/a233-lane-paper-compare/testdata/a233-lot1b-report-golden.txt
+@@ -1,5 +1,5 @@
+ # a233 레인 A · B · B-noavg 종이 계좌 비교 — 기준일 2026-02-26 (관측 시작 2026-02-24, 마지막 상태 2026-02-26 — 두 시장 중 이른 쪽, 0주)
+-규칙 판 — 기록: 2026-12-14 (sha256 6c3d3768ea19) 단계 12
++규칙 판 — 기록: 2026-12-14 (sha256 cc5e15be82ce) 단계 12
+ 
+ ## 한계 — 먼저 읽을 것
+ 

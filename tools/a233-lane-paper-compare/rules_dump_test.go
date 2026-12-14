@@ -423,6 +423,10 @@ var rulesNewLeaves = []string{
 	"seed.cash.KR", "seed.cash.US",
 	"format.money_unit.KR", "format.money_unit.US",
 	"record.valuation_quick.eps_mult", "record.valuation_quick.formula",
+	// R1m2-B(D10 120): 45행 밖 식 안 숫자 다섯 자리 + 주봉 바닥 「최근 2주」 — 사람 원문 「추격 판단 60일선 · 60일선 이탈 매도는 rule, 항목 점수 최대 2는 rule,
+	// 리포트 사후 수익률 4주·8주는 report 이름표」 · 「2는 넣는다: bottom.recent_weeks: 2」. 키 ↔ 선언은 analysis/measurements/r1m2b-key-map.txt.
+	"rule.laneA.entry.ma_days", "rule.laneA.chase.ma_days", "rule.laneA.ma60_exit.ma_days", "rule.laneA.item_points_max",
+	"rule.laneB.reentry.bottom.recent_weeks", "report.signal_returns.first_weeks", "report.signal_returns.second_weeks",
 }
 
 // rulesDiffHead 는 머리 「12-09 사본과 다른 곳」 임 — 결정의 기록이라 키 비교에서는 통째로 잎 하나로 봄.
