@@ -1,0 +1,11 @@
+# a233 L1r — 골든 diff [a233 3.36]
+# 다시 만든 방법: tools/a233-lane-paper-compare 에서 A233_WRITE_REPORT_GOLDEN=1 A233_WRITE_V5D_OLD_GOLDEN=1 go test -count=1 -run 'TestReportGoldenAndDeterministic|TestV5dOldLedgerReportUnchanged' . (메모리 상한 6G 안) 뒤 쓰기 변수 없이 다시 돌려 GREEN(ok).
+# 쓰기 전 sha256 와 쓴 뒤 sha256 을 sha256sum -c 로 대조 — 둘 다 OK(바이트 같음):
+#   c89807205b6ee8e9e8b13bd03d5d30c7b5b986c9807935ea00f48b0d7aa957f8  testdata/a233-lot1b-report-golden.txt
+#   fa720cf7492a1d6a8f42e63b1daa8019ea330b51afdba9a7a03fd2f933c23d18  testdata/a233-v5d-old-ledger-report-golden.txt
+# 까닭: 두 골든 입력은 L1 전 형식(단계 표지 lane_a_logic_stop 없음)이라 레인 A 논리 손절 절이 「이 기간 기록 없음(L1 전 기록 신호 단계 n개뿐 — 논리 손절 검사 없음)」 줄만 냄 —
+#   L1r 이 더한 줄(총계 갈래 · (나) 괄호 · 연속 막힌 거래일)은 표지 켠 단계가 있는 시장에서만 나오므로 골든에는 나오지 않음. 바뀐 줄 0 · 빠진 줄 0.
+#   새 줄의 글자는 골든이 아니라 l1r_report_test.go(TestL1rReportSplitAndStreak · TestL1rSplitOnlyOneSide)와 l1_report_test.go 두 시험의 want 가 고정함.
+# 명령: rtk proxy git diff ed4dd3e8a -- tools/a233-lane-paper-compare/testdata/
+# ---- diff 전문 시작 ----
+# ---- diff 전문 끝(빈 출력) ----

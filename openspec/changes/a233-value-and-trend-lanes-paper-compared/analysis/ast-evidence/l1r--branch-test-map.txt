@@ -1,0 +1,47 @@
+# a233 L1r Branch Test Map — 레인 A 논리 손절 리포트 절 보강(수집 미룸 가름 · 연속 막힌 거래일) [a233 3.36, 사람 결정 D10 115 확인 거리 둘]
+# 분기 목록은 같은 폴더 l1r--<함수>.before/after.ast.json(go run ./tools/logic-map, 메모리 상한 6G)에서 옮김 — 분기를 손으로 읽어 근거로 쓰지 않음.
+# before = 시작 커밋 ed4dd3e8a 워킹트리(편집 전에 만듦 — report_l1.go sha256 앞 16자 8dd2790de0c6f5b2), after = L1r 작업 트리(커밋 직전).
+#   예외 하나: l1r--TestL1ReportUnjudgeableCounts · l1r--TestL1ReportZeroAndUnseen 의 before 는 편집 **뒤에**
+#   `git show ed4dd3e8a:tools/a233-lane-paper-compare/l1_report_test.go` 를 세션 스크래치 경로에 꺼내 만듦(JSON 의 file 필드가 그 임시 경로,
+#   꺼낸 바이트 sha256 앞 16자 5cf8feb750dd45e7). 두 시험은 want 문자열만 바뀜 — 분기 종류 · 수 같음(range · if / if), 호출 수 같음(15 / 8).
+#   L1 선례(l1--laneABDisc.Assemble.before)와 같은 벗어남이라 적음.
+# after sha256(앞 16자): report_l1.go 3f6ce942d2c7f555 · 새 파일 report_l1_streak.go b4ade8c6487bdc94 · l1_report_test.go a019cff42b499adb
+#   (자기 리뷰 뒤 문구 둘 — 연속 줄 「신호 단계가 없는 거래일」 · (나) 괄호 「건수 가름 —」 — 을 고치고 after 를 다시 만듦. 분기 종류 · 줄은 첫 after 와 같음)
+# 바꾸지 않음(브리프): lanea*.go · assemble_*.go · state.go · rules/ · logicstop.go · offline_reach_test.go · 골든 둘(다시 써도 바이트 같음 — measurements/l1r-golden-diff.txt).
+# 판정 · 주문 · 원장 · 신호 기록 · 입력 형식 0줄: 새 코드는 리포트가 이미 읽는 값(신호 LogicUnjudgeable · Reason, 그 단계 LaneALogic 의 Missing · Held,
+#   단계 입력 Day.TradingDays)만 읽음. Verify 불변은 TestL1VerifyRecomputes(L1 · 옛 형식 Verify 6) 가 그대로 통과로 확인.
+# tools/a233-lane-paper-compare 는 change base 에 없는 새 도구 디렉터리라 gate ⑤ 대상은 아님(L1 · R1 · V4 · V5 처분과 같음) — 그래도 브리프대로 번들을 만듦.
+# CodeGraph: not-applicable — 이 워크트리에 .codegraph/ 색인 없음 · codegraph init 은 브리프 금지. 호출 자리는 rg 로 셈:
+#   laneALogicSection 호출 1곳(report.go body), prevTradingDay 호출 2곳(account_day.go FillPhase 직전 단계 확인 · report_l1.go 새 자리).
+# 「변이」 는 analysis/mutation/l1r-mutations.txt 의 id(잡은 시험 이름은 그 파일 전문).
+
+## 고친 기존 함수 — before → after (종류 · 줄)
+
+- reporter.laneALogicSection(report_l1.go): 분기 24 → 25 · 반환 0 → 0.
+  before B1~B23 = after B1~B23(종류 · 순서 같음, 줄 +1~+9 — 주석 한 줄 · ga/na · recs · prev 선언 · ga/na add 호출).
+  **새 B24@108 if ga.norec > 0**(기록 없음 줄 — 0 이면 줄 없음). before B24@99 if m == MarketUS = after B25@114.
+  새 줄의 나머지(총계 갈래 두 줄 · (나) 괄호 · 연속 줄)는 분기가 아니라 호출(Fprintf · splitNote · streak).
+  B24 참: TestL1rReportSplitAndStreak(KR 04 E — 표지 있고 기록 줄 없음, 1건) · TestL1rLongestNotFirst(KR d2 Q). 변이 S03(숨김)
+  B24 거짓: TestL1ReportUnjudgeableCounts · TestL1ReportZeroAndUnseen · TestL1rSplitOnlyOneSide · TestL1rReportSplitAndStreak(US). 변이 S04(늘 냄)
+  B18(보유 · 표지 없음 건너뜀 — 기존): 새 갈래 · 연속도 같은 자리 뒤라 보유 제외를 물려받음 — TestL1rReportSplitAndStreak(H 보유 · 표지 있어도 빠짐). 변이 X02
+  B19(사유 logical_unjudgeable — 기존): (나) 기준의 na.add 자리 — TestL1rReportSplitAndStreak((가) 와 (나) 가 다른 값). 변이 X01 · S05
+  (나) 줄(분기 아님 — 0 이어도 냄): TestL1ReportZeroAndUnseen · TestL1rSplitOnlyOneSide(US 0). 변이 S07(L1 하네스 P03 의 앵커가 이 로트에서 0 곳이 되어 여기서 다시 잼)
+  B1(시장 순회 — 기존): ga · na 가 시장마다 새로 만들어짐 — TestL1rReportSplitAndStreak(US 에 KR 과 같은 기호 A). 변이 X03
+  prev(호출 — 분기 아님): 그 단계 입력의 거래일 목록으로 바로 앞 거래일 — TestL1rReportSplitAndStreak(07 기록 없음 · 11 L1 전 단계에서 끊김). 변이 C01 · C02
+
+## 새 함수(after 만 — report_l1_streak.go)
+
+- l1rBlocked.add: 분기 6 · 반환 1.
+  B1 switch · B2 case !ok(기록 없음): TestL1rReportSplitAndStreak(E) · TestL1rLongestNotFirst(Q d2). 변이 S02
+  B3 case Missing 에 refresh_deferred(수집 미룸): TestL1rReportSplitAndStreak(04 B · 05 A) · TestL1rSplitOnlyOneSide(KR 미룸만). 변이 S01
+  B4 default(판정 불가 — 메우기 원문 없음 포함): TestL1rReportSplitAndStreak(13 C cb_list_backfill_no_original) · TestL1rSplitOnlyOneSide(US 판정 불가만).
+  B5 if open == nil(첫 호출): 모든 비어 있지 않은 시험.
+  B6 if 마지막 구간이 prev 에서 끝남(잇기): 참 — TestL1rReportSplitAndStreak(A · B 04~06, US A 05~06) · TestL1rLongestNotFirst(Q d1~d3) · TestL1rTieSortsNotInsertion.
+     거짓 — 첫 구간 · 기록 없는 거래일 뒤(08) · L1 전 단계 뒤(12) · 앞 거래일 모름(TestL1rSplitOnlyOneSide · TestL1ReportUnjudgeableCounts — 거래일 목록이 그날 하나). 변이 C01 · C02
+- l1rBlocked.splitNote: 분기 1 · 반환 1.
+  B1 if norec > 0: 참 — TestL1rLongestNotFirst((나) 괄호 「기록 없음 1」). 거짓 — 나머지 (나) 줄 전부. 변이 S06
+- l1rBlocked.streak: 분기 3 · 반환 3.
+  B1 if 구간 0(「해당 없음」): 참 — TestL1ReportZeroAndUnseen(KR 둘) · TestL1ReportUnjudgeableCounts(US 둘) · TestL1rSplitOnlyOneSide(US (나)). 변이 C06
+  정렬(분기 아님 — SortStableFunc 호출): TestL1rTieSortsNotInsertion(기록 순서 B → A, 동률 → A). 변이 C08
+  B2 range(구간 순회 — 종목 수 · 합 · 최대): TestL1rReportSplitAndStreak(평균 11/7 → 1.57 · 5/3 → 1.67 반올림). 변이 C03 · C04
+  B3 if r.n > best.n: 참(정렬 첫째가 최대가 아님) — TestL1rLongestNotFirst(P 1 뒤 Q 3). 거짓(동률은 첫째 유지) — TestL1rReportSplitAndStreak(A · B 둘 다 3 → A). 변이 C05 · C07

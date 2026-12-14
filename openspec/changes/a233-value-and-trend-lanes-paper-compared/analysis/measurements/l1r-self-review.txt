@@ -1,0 +1,33 @@
+# a233 L1r 자기 리뷰 1회(gstack review) [a233 3.36]
+# 대상: 시작 커밋 ed4dd3e8a 에 대한 작업 트리(커밋 전) — tools/a233-lane-paper-compare/{report_l1.go, report_l1_streak.go(새), l1r_report_test.go(새), l1_report_test.go}.
+#   브리프의 「ed4dd3e8a..HEAD」 는 커밋 전이라 HEAD = ed4dd3e8a — 작업 트리 diff 로 잼. 리뷰어는 전부 읽기만(go test · build · vet 안 돌림 — 변이 판이 패키지를 쓰는 중).
+# 크기: 추적 파일 diff 36줄 + 새 파일 260줄 ≈ 296줄 → 상시 Testing · Maintainability, 100 초과 Simplification, 200 초과 Red Team, 상시 적대 리뷰(Claude 하위 에이전트).
+#   Security · Performance · API · Migration · Design · State Machines: 범위 아님(리포트 글 · 네트워크 0 · 상태 형식 0).
+# Gate 스캔(gstack-gate-diff): UNAVAILABLE — GATE_ERROR=base_contains_head(기준이 HEAD 와 같음, 변경이 커밋 전). 손으로 읽음: 시험 쪽 변경은
+#   l1_report_test.go 두 시험의 want 문자열(새 줄을 더하고 (나) 줄 끝을 바꿈 — 기대를 느슨하게 한 곳 0, 단언 삭제 0)과 새 시험 넷. 골든 변경 0.
+# Codex 바깥 리뷰: 돌리지 않음(이 로트의 바깥 리뷰는 Manager 의 archive 전 1회 — 이번엔 Claude 적대 리뷰만). 바깥 커버리지 없음으로 적음.
+
+## 리뷰어별 결과
+- Testing: 1건 INFORMATIONAL(신뢰 8) — 최대 구간 동률이 정렬이 아니라 넣은 순서로도 맞아 떨어져 정렬 줄을 지워도 스위트가 통과함.
+  → 고침: 새 시험 TestL1rTieSortsNotInsertion(기록 순서 B → A, 동률 → A) + 변이 C08(정렬 삭제).
+    실측: C08 사본에서 그 시험만 빼고 스위트 전체 rc 0(생존) · 그 시험 넣으면 FAIL — mutation/l1r-mutations.txt.
+- Maintainability: NO FINDINGS.
+- Simplification: NO FINDINGS.
+- Red Team: 1건 INFORMATIONAL(신뢰 7) — L1 하네스(l1_mutation/mutate.py) P03 「(나) 0 이면 줄 생략」 의 앵커가 이 로트가 바꾼 (나) 줄 끝이라 0 곳(NOT_APPLIED).
+  → 고침(이 로트 하네스에): 변이 S07 로 같은 손짓을 새 줄에 다시 잼. L1 하네스 파일은 다른 로트의 기록이라 고치지 않음 — Manager 에 보고.
+- 적대 리뷰(Claude 하위 에이전트, 시험 파일은 요약 모드): 막는 것 0, Low 넷.
+  1) 연속 줄의 「기록 없는 거래일」 과 갈래 「기록 없음」(표지는 있는데 기록 줄 없음 — 구간을 끊지 않음)이 같은 말 → 고침: 연속 줄을 「신호 단계가 없는 거래일」 로.
+  2) 단계 입력의 거래일 목록이 비거나 앞 거래일이 없으면 모든 막힌 날이 1일 구간(조용히 짧게) — 실 상태에서는 FillPhase 의 직전 거래일 검사(account_day.go 228)가 막아
+     도달 불가. 시험 픽스처(writeSynth 기본 목록 = 그날 하나)에서만 나옴 → 고치지 않음(사람 판단 거리로 보고: 「앞 거래일 모름」 단계 수를 따로 적을지).
+  3) 같은 날 같은 종목 신호가 둘이면 구간이 하나 더 생김 — verify 의 후보 중복 거절로 도달 불가 → 고치지 않음(건너뜀).
+  4) (나) 줄 끝 괄호가 종목 수 뒤라 종목 수를 가른 것처럼 읽힘 → 고침: 괄호 머리에 「건수 가름 —」.
+  확인한 것(적대 리뷰 원문 요지): 단계는 날짜 순 · 시장마다 하루 한 신호 단계, 합 = 총계는 add 가 all++ · solo++ 와 같은 자리라 늘 성립,
+    LaneALogicRecord.Missing 의 refresh_deferred 는 늘 맨 글자(assemble_lanea_logic.go 88 · 112), 새 파일 import 는 cmp · fmt · math/big · slices(오프라인 검사 통과).
+
+## 처분 요약
+고침 4(문구 2 · 시험 1 + 변이 C08 · 변이 S07), 건너뜀 2(도달 불가 — 2 · 3), 열린 것 0. 고친 뒤 대상 시험 GREEN, 변이 최종 판 · 전건 시험은 mutation/l1r-mutations.txt · 보고에.
+
+## 수리 뒤 확인(같은 트리, 커밋 직전)
+- 시험 전건(사본 tools/a233-l1r-full, 메모리 상한 6G, `rtk proxy go test -count=1 -json .`): 최상위 시험 pass 719 · fail 0 · skip 0, 패키지 pass(시작 715 + 새 시험 넷). 사본은 리터럴 경로로 지움.
+- `go vet .` rc 0 · `gofmt -l .` 빈 출력 · 골든 둘 sha256 시작 커밋과 같음(TestReportGoldenAndDeterministic · TestV5dOldLedgerReportUnchanged 통과).
+- 변이 최종 판 18/18 CAUGHT — mutation/l1r-mutations.txt.

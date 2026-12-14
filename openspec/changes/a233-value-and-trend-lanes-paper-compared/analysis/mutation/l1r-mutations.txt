@@ -1,0 +1,66 @@
+# a233 L1r 구현자 변이 [a233 3.36] — 하네스 analysis/harness/l1r_mutation/mutate.py(공용 틀 w2c_mutation — 사본 tools/a233-l1r-mut-<pid>, 메모리 상한 6G, 무변이 대조군 앞뒤, 원본 sha256 불변 확인)
+# 실행: python3 -I <하네스> <워크트리 루트> [변이 id ...] — 판은 한 번에 하나. 시험은 지어낸 상태 디렉터리만 읽음(실호출 0).
+# 결론: 최종 판 18/18 CAUGHT(대조군 앞뒤 GREEN · 원본 sha256 불변). 살아남은 것 셋(S06 · C07 · C08)은 시험을 더하기 전에 생존을 먼저 재서 아래에 남김.
+
+## 1판 — 변이 14(브리프 목록), 시험 = l1r_report_test.go 의 둘(SplitAndStreak · SplitOnlyOneSide) + l1_report_test.go 갱신분
+SOURCE sha256 08d8d0282644e79f13a2ff68b2c33a60f0ac9ff54eed3374e9daedd0931b6059
+CONTROL (무변이) SURVIVED []
+S01 CAUGHT | 수집 미룸(refresh_deferred)을 판정 불가에 합침 | report_l1_streak.go | 잡은 시험: TestL1rReportSplitAndStreak, TestL1rSplitOnlyOneSide
+S02 CAUGHT | 기록 없는 표지를 판정 불가에 넣음 | report_l1_streak.go | 잡은 시험: TestL1rReportSplitAndStreak
+S03 CAUGHT | 기록 없음 줄을 숨김(합이 총계와 안 맞음) | report_l1.go | 잡은 시험: TestL1rReportSplitAndStreak
+S04 CAUGHT | 기록 없음 0 이어도 줄을 냄 | report_l1.go | 잡은 시험: TestL1ReportUnjudgeableCounts, TestL1ReportZeroAndUnseen, TestL1rReportSplitAndStreak, TestL1rSplitOnlyOneSide
+S05 CAUGHT | (나) 괄호에 (가) 갈래를 씀 | report_l1.go | 잡은 시험: TestL1ReportUnjudgeableCounts, TestL1rReportSplitAndStreak, TestL1rSplitOnlyOneSide
+C01 CAUGHT | 끊김 무시 — 기록 없는 거래일을 건너뛰어 이어 붙임 | report_l1.go | 잡은 시험: TestL1rReportSplitAndStreak
+C02 CAUGHT | L1 전 기록 단계를 건너뛰어 이어 붙임 | report_l1.go | 잡은 시험: TestL1rReportSplitAndStreak
+C03 CAUGHT | 평균을 최대로 | report_l1_streak.go | 잡은 시험: TestL1rReportSplitAndStreak
+C04 CAUGHT | 평균을 반올림 대신 버림 | report_l1_streak.go | 잡은 시험: TestL1rReportSplitAndStreak
+C05 CAUGHT | 최대 동률에서 정렬 마지막을 고름 | report_l1_streak.go | 잡은 시험: TestL1ReportUnjudgeableCounts, TestL1rReportSplitAndStreak, TestL1rSplitOnlyOneSide
+C06 CAUGHT | 구간 0 이면 최대 · 평균을 0 으로 적음 | report_l1_streak.go | 잡은 시험: TestL1ReportUnjudgeableCounts, TestL1ReportZeroAndUnseen, TestL1rSplitOnlyOneSide
+X01 CAUGHT | (가) 기준과 (나) 기준을 바꿔 씀 | report_l1.go | 잡은 시험: TestL1ReportUnjudgeableCounts, TestL1rReportSplitAndStreak, TestL1rSplitOnlyOneSide
+X02 CAUGHT | 보유 종목을 빼는 조건 제거 | report_l1.go | 잡은 시험: TestL1ReportUnjudgeableCounts, TestL1rReportSplitAndStreak
+X03 CAUGHT | 시장을 섞음(KR · US 가 같은 갈래 · 구간을 씀) | report_l1.go | 잡은 시험: TestL1ReportUnjudgeableCounts, TestL1rReportSplitAndStreak, TestL1rSplitOnlyOneSide
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 08d8d0282644e79f13a2ff68b2c33a60f0ac9ff54eed3374e9daedd0931b6059 unchanged
+합계 CAUGHT 14
+
+## 2판 — 1판 뒤 Branch Test Map 점검에서 덮이지 않은 분기 둘(splitNote B1 참 · streak B3 참)을 보고 변이 S06 · C07 을 더해 시험 더하기 전에 돌림 → 둘 다 생존
+SOURCE sha256 08d8d0282644e79f13a2ff68b2c33a60f0ac9ff54eed3374e9daedd0931b6059
+CONTROL (무변이) SURVIVED []
+S06 SURVIVED | (나) 괄호에서 기록 없음 수를 숨김(첫 판 BTM 점검에서 더함 — 그 시험 TestL1rLongestNotFirst 와 함께) | report_l1_streak.go | 잡은 시험: -
+C07 SURVIVED | 최대를 늘 정렬 첫째로(더 긴 뒤 구간을 안 봄 — 첫 판 BTM 점검에서 더함, TestL1rLongestNotFirst 와 함께) | report_l1_streak.go | 잡은 시험: -
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 08d8d0282644e79f13a2ff68b2c33a60f0ac9ff54eed3374e9daedd0931b6059 unchanged
+합계 SURVIVED 2
+# → 시험 TestL1rLongestNotFirst 를 더함((나) 괄호 「기록 없음 1」 · 최대 구간이 정렬 둘째).
+
+## 자기 리뷰(testing) 지적 — 변이 C08(구간 정렬 삭제)을 시험 더하기 전에 잼(사본 tools/a233-l1r-c08chk, 하네스 밖 한 번 — 같은 손짓을 python 으로 넣음)
+# go test -count=1 -skip 'TestL1rTieSortsNotInsertion' .  → ok(57.714s) = 생존(그 시험을 뺀 스위트 전체가 정렬 삭제를 못 잡음)
+# go test -count=1 -run 'TestL1rTieSortsNotInsertion' . → --- FAIL: TestL1rTieSortsNotInsertion = 새 시험이 잡음. 사본은 리터럴 경로로 지움.
+# 자기 리뷰(red-team) 지적 — L1 하네스 P03 앵커가 이 로트의 (나) 줄 끝 변경으로 0 곳 → 같은 손짓을 S07 로 여기서 잼(L1 하네스 파일은 고치지 않음).
+
+## 3판 — 중단(내가 멈춤): S04 까지 넷 CAUGHT 뒤 자기 리뷰 수리(문구 둘 · 시험 하나)가 결과를 낡게 해서 TaskStop. 남은 사본 tools/a233-l1r-mut-1582052 는 리터럴 경로로 지움, 남은 프로세스 0 확인. 이 판 결과는 쓰지 않음.
+
+## 최종 판 — 변이 18(1판 14 + S06 · S07 · C07 · C08), 자기 리뷰 수리 뒤 트리
+SOURCE sha256 b6ad5091a1103e394a410b64856dc88450a73e6573590206f680107ba49d10a8
+CONTROL (무변이) SURVIVED []
+S01 CAUGHT | 수집 미룸(refresh_deferred)을 판정 불가에 합침 | report_l1_streak.go | 잡은 시험: TestL1rReportSplitAndStreak, TestL1rSplitOnlyOneSide
+S02 CAUGHT | 기록 없는 표지를 판정 불가에 넣음 | report_l1_streak.go | 잡은 시험: TestL1rLongestNotFirst, TestL1rReportSplitAndStreak
+S03 CAUGHT | 기록 없음 줄을 숨김(합이 총계와 안 맞음) | report_l1.go | 잡은 시험: TestL1rLongestNotFirst, TestL1rReportSplitAndStreak
+S04 CAUGHT | 기록 없음 0 이어도 줄을 냄 | report_l1.go | 잡은 시험: TestL1ReportUnjudgeableCounts, TestL1ReportZeroAndUnseen, TestL1rReportSplitAndStreak, TestL1rSplitOnlyOneSide
+S05 CAUGHT | (나) 괄호에 (가) 갈래를 씀 | report_l1.go | 잡은 시험: TestL1ReportUnjudgeableCounts, TestL1rLongestNotFirst, TestL1rReportSplitAndStreak, TestL1rSplitOnlyOneSide
+S06 CAUGHT | (나) 괄호에서 기록 없음 수를 숨김(첫 판 BTM 점검에서 더함 — 그 시험 TestL1rLongestNotFirst 와 함께) | report_l1_streak.go | 잡은 시험: TestL1rLongestNotFirst
+S07 CAUGHT | (나) 0 이면 줄 생략(L1 하네스 P03 — 이 로트가 그 줄 끝을 바꿔 P03 앵커가 0 곳이 되어 여기서 다시 잼, 자기 리뷰 red-team) | report_l1.go | 잡은 시험: TestL1ReportUnjudgeableCounts, TestL1ReportZeroAndUnseen, TestL1rSplitOnlyOneSide
+C01 CAUGHT | 끊김 무시 — 기록 없는 거래일을 건너뛰어 이어 붙임 | report_l1.go | 잡은 시험: TestL1rReportSplitAndStreak
+C02 CAUGHT | L1 전 기록 단계를 건너뛰어 이어 붙임 | report_l1.go | 잡은 시험: TestL1rReportSplitAndStreak
+C03 CAUGHT | 평균을 최대로 | report_l1_streak.go | 잡은 시험: TestL1rLongestNotFirst, TestL1rReportSplitAndStreak
+C04 CAUGHT | 평균을 반올림 대신 버림 | report_l1_streak.go | 잡은 시험: TestL1rReportSplitAndStreak
+C05 CAUGHT | 최대 동률에서 정렬 마지막을 고름 | report_l1_streak.go | 잡은 시험: TestL1ReportUnjudgeableCounts, TestL1rReportSplitAndStreak, TestL1rSplitOnlyOneSide, TestL1rTieSortsNotInsertion
+C06 CAUGHT | 구간 0 이면 최대 · 평균을 0 으로 적음 | report_l1_streak.go | 잡은 시험: TestL1ReportUnjudgeableCounts, TestL1ReportZeroAndUnseen, TestL1rSplitOnlyOneSide, TestL1rTieSortsNotInsertion
+C07 CAUGHT | 최대를 늘 정렬 첫째로(더 긴 뒤 구간을 안 봄 — 첫 판 BTM 점검에서 더함, TestL1rLongestNotFirst 와 함께) | report_l1_streak.go | 잡은 시험: TestL1rLongestNotFirst
+C08 CAUGHT | 구간 정렬 삭제(동률이 넣은 순서로 갈림 — 자기 리뷰 testing, TestL1rTieSortsNotInsertion 과 함께) | report_l1_streak.go | 잡은 시험: TestL1rTieSortsNotInsertion
+X01 CAUGHT | (가) 기준과 (나) 기준을 바꿔 씀 | report_l1.go | 잡은 시험: TestL1ReportUnjudgeableCounts, TestL1rLongestNotFirst, TestL1rReportSplitAndStreak, TestL1rSplitOnlyOneSide, TestL1rTieSortsNotInsertion
+X02 CAUGHT | 보유 종목을 빼는 조건 제거 | report_l1.go | 잡은 시험: TestL1ReportUnjudgeableCounts, TestL1rReportSplitAndStreak
+X03 CAUGHT | 시장을 섞음(KR · US 가 같은 갈래 · 구간을 씀) | report_l1.go | 잡은 시험: TestL1ReportUnjudgeableCounts, TestL1rReportSplitAndStreak, TestL1rSplitOnlyOneSide
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 b6ad5091a1103e394a410b64856dc88450a73e6573590206f680107ba49d10a8 unchanged
+합계 CAUGHT 18
