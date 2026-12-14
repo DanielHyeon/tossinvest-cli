@@ -68,6 +68,12 @@ M = [
     ("Q3", "post", SC, [("ratio.Cmp(scoreDebtHigh) <= 0:\n\t\treturn laneAItemPointsMax\n", "ratio.Cmp(scoreDebtHigh) <= 0:\n\t\treturn laneAItemPointsMax + 1\n")], "scoreLeverage 윗 칸 자리 +1", ["TestScoreLeverageTable"], MIRROR[:2]),
     ("Q4", "post", SC, [("y.Cmp(scoreYieldHigh) >= 0:\n\t\treturn laneAItemPointsMax\n", "y.Cmp(scoreYieldHigh) >= 0:\n\t\treturn laneAItemPointsMax + 1\n")], "scoreYield 윗 칸 자리 +1", ["TestScoreYieldTable"], MIRROR[:2]),
     ("Q5", "post", LA, [("laneAItemPointsMax  = 2  //", "laneAItemPointsMax  = 3  //")], "laneAItemPointsMax 선언 2 → 3", ["TestR1m2bItemPointsMax2", "TestR1cFullScoreIsFiveItemsAtMax"], []),
+    # --- check: 입력 검증(② 커밋부터) ---
+    ("C1", "check", "rules_check.go", [("if recent < 2 ||", "if recent < 1 ||")], "아래 경계 < 2 → < 1", ["TestR1cBottomRecentWeeksRange"], []),
+    ("C2", "check", "rules_check.go", [("recent > window-1 {", "recent > window {")], "위 경계에서 −1 빼기(창 길이 이하)", ["TestR1cBottomRecentWeeksRange"], []),
+    ("C3", "check", "cli.go", [("\tif err := startRulesCheck(); err != nil {\n\t\tfmt.Fprintln(stderr, \"a233-lane-paper-compare:\", err)\n\t\treturn 1\n\t}\n", "")], "cli 의 검사 호출 삭제", ["TestR1cRulesCheckStopsEveryCommand"], []),
+    ("C4", "check", "cli.go", [("\t\tfmt.Fprintln(stderr, \"a233-lane-paper-compare:\", err)\n\t\treturn 1\n\t}\n\t// rules-dump", "\t\tfmt.Fprintln(stderr, \"a233-lane-paper-compare:\", err)\n\t}\n\t// rules-dump")], "검사 오류를 삼킴(찍고 계속)", ["TestR1cRulesCheckStopsEveryCommand"], []),
+    ("C5", "check", "rules_check.go", [("checkBottomRecentWeeks(laneBReentryBottomRecentWeeks, laneBReentryBottomWeeks)", "checkBottomRecentWeeks(laneBReentryBottomWeeks, laneBReentryBottomRecentWeeks)")], "진입 함수 인자 맞바꿈", ["TestR1cRulesCheckCurrentPasses"], []),
 ]
 
 

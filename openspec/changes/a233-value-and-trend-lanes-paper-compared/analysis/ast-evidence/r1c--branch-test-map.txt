@@ -11,3 +11,10 @@
 - scoreLeverage(score.go): 분기 4 → 4 · 반환 4 → 4 · calls 2 → 2. 윗 칸 return 2 → laneAItemPointsMax. TestScoreLeverageTable | P3 · Q3
 - scoreYield(score.go): 분기 3 → 3 · 반환 3 → 3 · calls 2 → 2. 윗 칸 return 2 → laneAItemPointsMax. TestScoreYieldTable | P4 · Q4
 # 숫자 리터럴 2 → 타입 없는 const 이름(값 2)이라 평가 수 · 순서 · 타입(int) 변화 없음. scoreGrowth(항목 2)는 손대지 않음.
+#
+# ── ② 입력 검증(before = ① 커밋 eeb534bb5 트리, after = ② 커밋 직전 작업 트리) — cli.go sha256 앞 16자 fd98585bd2b25fe3 → a91ce7416b5f0301 ──
+- cli(cli.go): 분기 23 → 24 · 반환 14 → 15 · calls 31 → 33. 더한 것은 58행 `if err := startRulesCheck(); err != nil` 하나(그 갈래의 return 1 · calls startRulesCheck · Fprintln) —
+  58행 분기를 빼면 나머지 23 분기의 종류 · 순서가 before 와 같음. 자리: 인자 해석 루프 뒤 · rules-dump 앞(사용법 오류 rc 2 는 그대로 앞에서 남).
+  TestR1cRulesCheckStopsEveryCommand(verify · report · rules-dump · run — rc 1 · stdout 없음 · stderr 한 줄 · 요청 0 · 클라이언트 열기 0 · 단계 0 · 상태 트리 불변, seam 되돌리면 정상) ·
+  TestCLIVerifyAndReport(원래 있던 시험 — 사용법 rc 2 그대로) | C3(호출 삭제) · C4(오류 삼킴)
+- 새 함수(rules_check.go — 기존 함수 아님, FLM 대상 아님): checkBottomRecentWeeks(TestR1cBottomRecentWeeksRange | C1 · C2) · rulesCheck(TestR1cRulesCheckCurrentPasses | C5) · seam startRulesCheck.

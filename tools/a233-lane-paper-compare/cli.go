@@ -54,6 +54,11 @@ func cli(args []string, stdout, stderr io.Writer) int {
 		}
 		vals[args[i]] = args[i+1]
 	}
+	// 규칙 값 범위(rules_check.go, D10 121 — 「최근 주」 가 창을 넘으면 weeklyBottom 이 panic) — 어느 명령이든 상태 루트 · 조회 · 계산 전에 한 번. 오류면 종료 코드 1 과 한 줄.
+	if err := startRulesCheck(); err != nil {
+		fmt.Fprintln(stderr, "a233-lane-paper-compare:", err)
+		return 1
+	}
 	// rules-dump 는 받는 인자가 없고(위 허용 목록에 없음 — 무엇을 주든 사용법 오류) 상태 루트(홈 환경변수)를 읽기 전에 끝냄 —
 	// 같은 코드면 언제 돌려도 같은 바이트(rules_dump.go, D10 110).
 	if args[0] == "rules-dump" {
