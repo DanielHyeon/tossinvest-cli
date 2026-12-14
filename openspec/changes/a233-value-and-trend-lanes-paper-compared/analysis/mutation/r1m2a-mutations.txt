@@ -1,0 +1,85 @@
+# r1m2a-mutations — R1m2-A(시험 전용 로트 — R1m 생존 셋 G1 · G2 · G7 을 시험으로 닫음, 사람 회신 2026-12-14 「R1m 생존 셋 · 후속 로트 — 답」) 변이 원장.
+# 하네스: 구현자 analysis/harness/r1m2a_mutation/mutate.py(14 개) · Manager analysis/harness/r1m_mgr_mutation/mutate.py G1 G2 G7(고치지 않음).
+# 둘 다 메모리 상한 6G · 사본에서만 변이 · 무변이 대조군 앞뒤 GREEN · 앵커 1회 일치 · 원본 sha256 불변. 생산 .go 0줄(시작 85e60a475 그대로).
+# 줄 원문은 하네스 출력 그대로(잘림 없음). 새 시험 파일 = tools/a233-lane-paper-compare/r1m2a_pins_test.go(시험 함수 넷).
+#
+# ── 구현자 1차(새 시험 넣기 전 — 85e60a475 그대로): CAUGHT 3 · SURVIVED 11 ──
+#   SOURCE sha256 9cc8e090ba439b33a32fd9da3d36cc1e5d7e0d9ac8a95d1b39856c9eee6f0109
+#   CONTROL (무변이) SURVIVED []
+#   A1 SURVIVED | 앞 창 시작 -5 → -4(뒤에서 다섯째 주를 안 봄 — Manager G1) | laneb.go | 잡은 시험: -
+#   A2 SURVIVED | 앞 창 시작 -5 → -6(뒤에서 여섯째 주를 루프가 한 번 더 봄) | laneb.go | 잡은 시험: -
+#   A3 SURVIVED | 앞 창 끝 -2 → -1(뒤에서 둘째 주가 앞 창에 듦) | laneb.go | 잡은 시험: -
+#   A4 SURVIVED | 앞 창 끝 -2 → -3(뒤에서 셋째 주를 안 봄) | laneb.go | 잡은 시험: -
+#   A5 SURVIVED | 최근 창 시작 -2 → -1(최근 1주만 — Manager G2) | laneb.go | 잡은 시험: -
+#   A6 SURVIVED | 최근 창 시작 -2 → -3(뒤에서 셋째 주까지 최근 창) | laneb.go | 잡은 시험: -
+#   A7 CAUGHT | 맨 앞 주를 한 칸 뒤(뒤에서 다섯째)로 | laneb.go | 잡은 시험: TestR1mWeeklyBottomOldestWeekSetsFloor
+#   A8 CAUGHT | 맨 앞 주를 한 칸 앞(뒤에서 일곱째)으로 | laneb.go | 잡은 시험: TestR1mWeeklyBottomSixWeeks, PANIC panic: runtime error: index out of range [-1] [recovered, repanicked]
+#   A9 CAUGHT | 최근 창 비교 < 0 → <= 0(기준과 같은 저가도 깸) | laneb.go | 잡은 시험: TestR1mWeeklyBottomSixWeeks, TestReentryWait
+#   B1 SURVIVED | 「모두 위」 20일선 → 5일선(Manager G7) | lanea.go | 잡은 시험: -
+#   B2 SURVIVED | 「모두 위」 20일선 → 60일선 | lanea.go | 잡은 시험: -
+#   B3 SURVIVED | 「모두 위」 20일선 → 120일선 | lanea.go | 잡은 시험: -
+#   B4 SURVIVED | 「모두 위」 의 주 조건(주봉 종가 > 20주선)을 지움 | lanea.go | 잡은 시험: -
+#   B5 SURVIVED | 「모두 위」 의 월 조건(월봉 종가 > 10개월선)을 지움 | lanea.go | 잡은 시험: -
+#   CONTROL-END (무변이) SURVIVED []
+#   SOURCE sha256 9cc8e090ba439b33a32fd9da3d36cc1e5d7e0d9ac8a95d1b39856c9eee6f0109 unchanged
+#   합계 CAUGHT 3 · SURVIVED 11
+#
+# ── 구현자 2차(r1m2a_pins_test.go 를 넣은 뒤, 생산 .go 0줄): CAUGHT 12 · SURVIVED 2(둘 다 동등 변이 — 아래) ──
+SOURCE sha256 1dbe095c167b6f760b736c2d7d3bff6bf3fdcea752fa28a833407a1e5afed149
+CONTROL (무변이) SURVIVED []
+A1 CAUGHT | 앞 창 시작 -5 → -4(뒤에서 다섯째 주를 안 봄 — Manager G1) | laneb.go | 잡은 시험: TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo, TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo/뒤에서_다섯째(루프_첫_주)_가_최저_·_최근_위
+A2 SURVIVED | 앞 창 시작 -5 → -6(뒤에서 여섯째 주를 루프가 한 번 더 봄) | laneb.go | 잡은 시험: -
+A3 CAUGHT | 앞 창 끝 -2 → -1(뒤에서 둘째 주가 앞 창에 듦) | laneb.go | 잡은 시험: TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo, TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo/6주_창_밖(뒤에서_일곱째)_의_최저는_기준_밖, TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo/뒤에서_넷째가_최저_·_최근_아래, TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo/뒤에서_여섯째(prior)_가_최저_·_최근_아래, TestR1m2aWeeklyBottomWindowEdges, TestR1m2aWeeklyBottomWindowEdges/ⓐ_앞_창_끝_—_뒤에서_둘째는_앞_창_밖, TestR1m2aWeeklyBottomWindowEdges/ⓑ_최근_창_시작_—_뒤에서_둘째만_기준_아래
+A4 CAUGHT | 앞 창 끝 -2 → -3(뒤에서 셋째 주를 안 봄) | laneb.go | 잡은 시험: TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo, TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo/뒤에서_셋째가_최저_·_최근_위, TestR1m2aWeeklyBottomWindowEdges, TestR1m2aWeeklyBottomWindowEdges/ⓐ_앞_창_끝_—_뒤에서_셋째는_앞_창
+A5 CAUGHT | 최근 창 시작 -2 → -1(최근 1주만 — Manager G2) | laneb.go | 잡은 시험: TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo, TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo/뒤에서_넷째가_최저_·_최근_아래, TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo/뒤에서_여섯째(prior)_가_최저_·_최근_아래, TestR1m2aWeeklyBottomWindowEdges, TestR1m2aWeeklyBottomWindowEdges/ⓐ_앞_창_끝_—_뒤에서_둘째는_앞_창_밖, TestR1m2aWeeklyBottomWindowEdges/ⓑ_최근_창_시작_—_뒤에서_둘째만_기준_아래
+A6 SURVIVED | 최근 창 시작 -2 → -3(뒤에서 셋째 주까지 최근 창) | laneb.go | 잡은 시험: -
+A7 CAUGHT | 맨 앞 주를 한 칸 뒤(뒤에서 다섯째)로 | laneb.go | 잡은 시험: TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo, TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo/뒤에서_여섯째(prior)_가_최저_·_최근_위, TestR1mWeeklyBottomOldestWeekSetsFloor
+A8 CAUGHT | 맨 앞 주를 한 칸 앞(뒤에서 일곱째)으로 | laneb.go | 잡은 시험: TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo, TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo/뒤에서_여섯째(prior)_가_최저_·_최근_위, PANIC panic: runtime error: index out of range [-1] [recovered, repanicked]
+A9 CAUGHT | 최근 창 비교 < 0 → <= 0(기준과 같은 저가도 깸) | laneb.go | 잡은 시험: TestR1m2aWeeklyBottomWindowEdges, TestR1m2aWeeklyBottomWindowEdges/ⓑ_최근_창_—_기준과_같으면_깨지_않음, TestR1mWeeklyBottomSixWeeks, TestReentryWait
+B1 CAUGHT | 「모두 위」 20일선 → 5일선(Manager G7) | lanea.go | 잡은 시험: TestR1m2aItem7AllUpReadsMA20, TestR1m2aItem7AllUpReadsMA20/ⓐ_20일선_위_·_5일선_아래, TestR1m2aItem7AllUpReadsMA20/ⓑ_5일선_위_·_20일선_아래
+B2 CAUGHT | 「모두 위」 20일선 → 60일선 | lanea.go | 잡은 시험: TestR1m2aItem7AllUpReadsMA20, TestR1m2aItem7AllUpReadsMA20/ⓑ_5일선_위_·_20일선_아래
+B3 CAUGHT | 「모두 위」 20일선 → 120일선 | lanea.go | 잡은 시험: TestR1m2aItem7AllUpReadsMA20, TestR1m2aItem7AllUpReadsMA20/ⓑ_5일선_위_·_20일선_아래
+B4 CAUGHT | 「모두 위」 의 주 조건(주봉 종가 > 20주선)을 지움 | lanea.go | 잡은 시험: TestR1m2aItem7AllUpWeekAndMonthEach, TestR1m2aItem7AllUpWeekAndMonthEach/주만_아래
+B5 CAUGHT | 「모두 위」 의 월 조건(월봉 종가 > 10개월선)을 지움 | lanea.go | 잡은 시험: TestR1m2aItem7AllUpWeekAndMonthEach, TestR1m2aItem7AllUpWeekAndMonthEach/월만_아래
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 1dbe095c167b6f760b736c2d7d3bff6bf3fdcea752fa28a833407a1e5afed149 unchanged
+합계 CAUGHT 12 · SURVIVED 2
+rc 0 HEAD start=end true
+#
+# 살아남은 둘 = 동등 변이(어떤 입력에서도 weeklyBottom 의 결과가 같음 — 시험으로 죽일 수 없어 죽이려 들지 않음, 브리프 「검증」):
+#   A2 앞 창 시작 -5 → -6: 루프가 w[len(w)-6] 을 한 번 더 보는데 그 주는 prior 로 이미 기준(low)에 들어 있음 — 자기 자신과 Cmp < 0 은 거짓이라
+#      기준이 안 바뀜. len(w) < laneBReentryBottomWeeks(6) 이면 앞에서 false 로 돌아가 색인 -6 은 늘 유효. 결과 집합 = 같은 네 주.
+#   A6 최근 창 시작 -2 → -3: 최근 창에 w[len(w)-3] 이 더 드는데 그 주는 앞 창(-5 : -2)에 들어 기준이 그 주 저가 이하임 —
+#      w[len(w)-3].low ≥ low 가 늘 참이라 「기준보다 낮음」 이 안 섬. 결과가 같음.
+#   (사람 회신 「5는 넣지 않는다 … G1 시험이 잡는다」 의 5 → 4 는 A1 = Manager G1 로 죽음. 5 → 6 은 위 A2 처럼 값이 아니라 같은 집합이라 못 잡는 것이 맞음.)
+#
+# ── Manager 하네스 G1 · G2 · G7(같은 트리) ──
+SOURCE sha256 1dbe095c167b6f760b736c2d7d3bff6bf3fdcea752fa28a833407a1e5afed149
+CONTROL (무변이) SURVIVED []
+G1 CAUGHT | 주봉 바닥 앞 칸 시작 5 → 4(뽑지 않은 5) | laneb.go | 잡은 시험: TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo, TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo/뒤에서_다섯째(루프_첫_주)_가_최저_·_최근_위
+G2 CAUGHT | 주봉 바닥 최근 칸 2주 → 1주(뽑지 않은 2) | laneb.go | 잡은 시험: TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo, TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo/뒤에서_넷째가_최저_·_최근_아래, TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo/뒤에서_여섯째(prior)_가_최저_·_최근_아래, TestR1m2aWeeklyBottomWindowEdges, TestR1m2aWeeklyBottomWindowEdges/ⓐ_앞_창_끝_—_뒤에서_둘째는_앞_창_밖, TestR1m2aWeeklyBottomWindowEdges/ⓑ_최근_창_시작_—_뒤에서_둘째만_기준_아래
+G7 CAUGHT | 항목 7 「모두 위」 가 20일선 대신 5일선을 봄 | lanea.go | 잡은 시험: TestR1m2aItem7AllUpReadsMA20, TestR1m2aItem7AllUpReadsMA20/ⓐ_20일선_위_·_5일선_아래, TestR1m2aItem7AllUpReadsMA20/ⓑ_5일선_위_·_20일선_아래
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 1dbe095c167b6f760b736c2d7d3bff6bf3fdcea752fa28a833407a1e5afed149 unchanged
+합계 CAUGHT 3
+rc 0 HEAD start=end true
+#
+# 표(변이 × 죽인 시험 — 하위 시험 이름 생략 · ⓪ = 이 로트의 새 시험, 기존 = 시작 커밋에 있던 시험)
+# 변이 | 무엇 | 1차 | 2차 | 죽인 시험
+A1 (= Manager G1) | 앞 창 시작 -5 → -4 | SURVIVED | CAUGHT | TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo(⓪ — 「뒤에서 다섯째(루프 첫 주) 가 최저 · 최근 위」)
+A2 | 앞 창 시작 -5 → -6 | SURVIVED | SURVIVED | — 동등 변이
+A3 | 앞 창 끝 -2 → -1 | SURVIVED | CAUGHT | TestR1m2aWeeklyBottomWindowEdges(⓪ — ⓐ 「뒤에서 둘째는 앞 창 밖」 · ⓑ 「뒤에서 둘째만 기준 아래」) · TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo(⓪)
+A4 | 앞 창 끝 -2 → -3 | SURVIVED | CAUGHT | TestR1m2aWeeklyBottomWindowEdges(⓪ — ⓐ 「뒤에서 셋째는 앞 창」) · TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo(⓪)
+A5 (= Manager G2) | 최근 창 시작 -2 → -1 | SURVIVED | CAUGHT | TestR1m2aWeeklyBottomWindowEdges(⓪ — ⓑ 「뒤에서 둘째만 기준 아래」 · ⓐ 「뒤에서 둘째는 앞 창 밖」) · TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo(⓪)
+A6 | 최근 창 시작 -2 → -3 | SURVIVED | SURVIVED | — 동등 변이
+A7 | prior 한 칸 뒤(뒤에서 다섯째) | CAUGHT | CAUGHT | TestR1mWeeklyBottomOldestWeekSetsFloor(기존) · TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo(⓪)
+A8 | prior 한 칸 앞(뒤에서 일곱째) | CAUGHT | CAUGHT | TestR1mWeeklyBottomSixWeeks(기존 — 색인 -1 panic) · TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo(⓪)
+A9 | 최근 창 비교 < 0 → <= 0 | CAUGHT | CAUGHT | TestR1mWeeklyBottomSixWeeks · TestReentryWait(기존) · TestR1m2aWeeklyBottomWindowEdges(⓪ — 「기준과 같으면 깨지 않음」)
+B1 (= Manager G7) | 「모두 위」 20일선 → 5일선 | SURVIVED | CAUGHT | TestR1m2aItem7AllUpReadsMA20(⓪ — ⓐ · ⓑ 둘 다)
+B2 | 「모두 위」 20일선 → 60일선 | SURVIVED | CAUGHT | TestR1m2aItem7AllUpReadsMA20(⓪ — ⓑ)
+B3 | 「모두 위」 20일선 → 120일선 | SURVIVED | CAUGHT | TestR1m2aItem7AllUpReadsMA20(⓪ — ⓑ)
+B4 | 「모두 위」 주 조건 지움 | SURVIVED | CAUGHT | TestR1m2aItem7AllUpWeekAndMonthEach(⓪ — 「주만 아래」)
+B5 | 「모두 위」 월 조건 지움 | SURVIVED | CAUGHT | TestR1m2aItem7AllUpWeekAndMonthEach(⓪ — 「월만 아래」)
+G1 · G2 · G7(Manager 하네스) | 위 A1 · A5 · B1 과 같은 손짓 | — | CAUGHT 3/3 | 위와 같음
+#
+# 시험 전건(같은 트리, 사본 · 상한 6G): 최상위 PASS 745(741 + 새 4) · FAIL 0 · go vet rc 0 · gofmt -l 빈 출력 · HEAD 시작 = 끝(85e60a475).
