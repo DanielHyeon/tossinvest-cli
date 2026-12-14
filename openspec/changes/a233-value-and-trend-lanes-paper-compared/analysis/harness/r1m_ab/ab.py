@@ -8,7 +8,9 @@
 # 판정(모드):
 #   extract(① 추출) — signals · inputs · accounts · 리포트 전부 바이트 동일.
 #   hash(①′ 입력 해시가 판을 안 덮게, D10 118 A) — signals · inputs · 리포트 전부 동일, accounts 는 판이 찍힌 단계만 inputs_sha256 값이 다를 수 있음
-#     (새 쪽 값 = 새 쪽 inputs.json 에서 판 멤버를 바이트로 뺀 것의 sha256 임을 이 하네스가 따로 셈), 판 없는 단계의 accounts 는 전부 동일.
+#     (새 쪽 값 = 새 쪽 inputs.json 에서 판 멤버를 바이트로 뺀 것의 sha256 임을 이 하네스가 따로 셈), 판 없는 단계의 accounts 는 전부 동일(해시 포함).
+#     시험 픽스처가 computeStage 없이 쓴 단계(inputs_sha256 "" · `{}`)는 fixture_no_hash 로 따로 셈 — 해시 검사 밖, 옛 · 새 바이트 동일만 봄.
+#     순번이 섞인 묶음의 다중집합 대조도 판이 찍힌 단계만 해시를 가림(첫 판은 전부 가려 판 없는 단계의 해시 동일을 못 봤음 — 2026-12-14 고침).
 #   mirror(② 거울 · 판, ①′ 뒤) — signals · accounts 전부 동일 · inputs 는 rules 필드 값만(옛 판 도장 → 새 판 도장으로 바꾸면 동일) ·
 #     리포트는 판 표시(「<판> (sha256 <앞 12자>)」)를 옛 → 새로 바꾸면 동일. 판 · sha 는 각 쪽 rules/rules-<판>.json 바이트에서 계산.
 #   공통 예외: 시험이 map 순회로 돈 픽스처는 실행마다 순번이 섞임 — 그 순번들은 묶음 바이트가 다중집합으로 같으면 「순서만 다름」.
@@ -156,7 +158,7 @@ def main():
         print("stages old", len(sa), "new", len(sb), "· reports old", len(ra), "new", len(rb))
         assert sa == sb and ra == rb, "stage/report count differs"
         cnt = {"stages": 0, "rel_same": 0, "signals_same": 0, "inputs_same": 0, "inputs_rules_only": 0, "accounts_same": 0,
-               "accounts_sha_only": 0, "stamped_stages": 0, "unstamped_stages": 0, "new_sha_is_input_without_rules": 0, "reports": 0, "reports_same": 0, "reports_stamp_only": 0, "BAD": 0}
+               "accounts_sha_only": 0, "stamped_stages": 0, "unstamped_stages": 0, "new_sha_is_input_without_rules": 0, "fixture_no_hash": 0, "reports": 0, "reports_same": 0, "reports_stamp_only": 0, "BAD": 0}
         bad = []
         rd = lambda p, n: open(os.path.join(p, n), "rb").read()
         for k in sa:
@@ -179,7 +181,10 @@ def main():
             aa, ab = rd(pa, "accounts.json"), rd(pb, "accounts.json")
             stamped = ib.count(b',"rules":{') == 1
             cnt["stamped_stages" if stamped else "unstamped_stages"] += 1
-            if MODE == "hash":
+            if MODE == "hash" and (ab.startswith(b'{"inputs_sha256":"",') or ab == b"{}\n"):
+                # 시험 픽스처가 computeStage 를 거치지 않고 손으로 쓴 단계(report_test.go writeStage 류 · 변조 시험) — 해시를 계산한 적이 없어 셈에서 따로 둠(옛 · 새 바이트 동일은 아래에서 봄).
+                cnt["fixture_no_hash"] += 1
+            elif MODE == "hash":
                 # 새 쪽 inputs_sha256 = 새 쪽 inputs.json 에서 판 멤버(마지막 멤버)를 바이트로 뺀 것의 sha256(판 없으면 바이트 그대로).
                 body = ib[: ib.index(b',"rules":{')] + b"}\n" if stamped else ib
                 if ab.startswith(b'{"inputs_sha256":"%s"' % hashlib.sha256(body).hexdigest().encode()):
@@ -209,7 +214,11 @@ def main():
                     if MODE == "mirror":
                         if is_old:
                             x = x.replace(ost, nst).replace(olab, nlab)
-                    if MODE == "hash" and n == "accounts.json":
+                    return x
+                def acc(root, k):
+                    # hash 모드 — 판이 찍힌 단계(그 쪽 inputs.json 에 rules 멤버)만 inputs_sha256 을 가림. 판 없는 단계는 해시까지 바이트로 견줌.
+                    x = rd(os.path.join(root, k), "accounts.json")
+                    if MODE == "hash" and rd(os.path.join(root, k), "inputs.json").count(b',"rules":{') == 1:
                         x = SHA.sub(b'{"inputs_sha256":"X"', x)
                     return x
                 out = []
@@ -217,7 +226,7 @@ def main():
                     if k.startswith("R"):
                         out.append((fix(rd(root, k), "R"),))
                     else:
-                        out.append(tuple(fix(rd(os.path.join(root, k), n), n) for n in ("REL", "inputs.json", "signals.json", "accounts.json")))
+                        out.append(tuple(fix(rd(os.path.join(root, k), n), n) for n in ("REL", "inputs.json", "signals.json")) + (fix(acc(root, k), "accounts.json"),))
                 return sorted(out)
             if bag(res["old"], True) == bag(res["new"], False):
                 cnt["permuted_same_bytes"] = len(bad)

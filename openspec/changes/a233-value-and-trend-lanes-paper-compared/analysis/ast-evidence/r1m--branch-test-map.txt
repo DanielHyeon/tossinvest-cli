@@ -21,3 +21,19 @@
 - Account.entryWithGap(account_day.go): 분기 11 → 11 · 반환 7 → 7 · calls 13 → 12(half := ratio("0.5") → half := laneAEntryGapHalveFactor 패키지 var — mul 이 새 값을 만들어 공유 값을 바꾸지 않음). 행 45. TestEntryGapRules(기존) | Q45
 # 빠진 calls(ratio · big.NewRat 넷)는 평가 자리가 호출마다 → 패키지 초기화 한 번으로 옮겨진 것(브리프 「ratio("…") → 패키지 var — R1 valuation.go 처럼」). 판정 식의 평가 수 · 순서는 같음.
 # 공유 *big.Rat 를 바꾸는 호출이 없음: mul · quo · floorTo 는 new(big.Rat) 에 결과를 씀(rules.go:191 · 194, account.go:536), Mul 은 받는 쪽(v)만 바꿈(valuation.go).
+
+## ①′ 입력 해시가 판을 안 덮게(D10 118 A) — computeStage(기존 함수 본문 변경) · stageInputsHash(새 함수)
+# before sha256(앞 16자): state.go 2bb4baba98a58e01(① 커밋 ac022224a) · after: state.go 6f79de3f26b0fdd8
+- computeStage(state.go): 분기 8 → 9 · 반환 6 → 7. difflib 정렬: before B1~B6 = after B1~B6(종류 · 순서 같음, 줄 +3 — import 한 줄 · 함수 위치),
+  **새 B7@336 if err != nil(stageInputsHash 오류 — 반환 337 추가)**, before B7@334 · B8@337 = after B8@340 · B9@343(signals · accounts 인코딩 오류).
+  sha256.Sum256(inRaw) 호출 한 곳 → stageInputsHash(inRaw, in, m, day, stage). 다른 분기 · 순서 · 인코딩 그대로.
+  B7 참: TestR1mInputsHashStampShapeRefused(다섯 모양) | H3 · H4
+  B7 거짓: 단계를 쓰는 시험 전부(computeStage — Run · Verify · writeComputed), TestR1mInputsHashIgnoresStamp · OldRecordUnchanged | H1 · H2 · H5 · H6
+- stageInputsHash(state.go, 새 함수): 분기 4 · 반환 5.
+  B1@355 if in.Rules == nil 참(판 없는 옛 기록 — 받은 바이트 그대로): TestR1mInputsHashOldRecordUnchanged(sha256sum 글자 둘 — 그대로 · 공백 하나) | H2
+  B1 거짓(판 있음): TestR1mInputsHashIgnoresStamp · TestR1mVerifyPassesStampOnlyEdit · TestRulesStamp*(stampChain) | H1 · H5 · H6
+  B2@359 if err != nil(json.Marshal(RulesStamp) 실패): 도달 불가 — 문자열 필드 둘뿐인 구조체라 Marshal 이 실패하지 않음. 시험 없음(not-applicable).
+  B3@364 if !bytes.HasSuffix(inRaw, tail) 참: ShapeRefused 의 first member · space after colon · space before brace · no newline | H3
+  B3 거짓: run shape · IgnoresStamp | —
+  B4@372 if err != nil || again.Rules != nil 참: ShapeRefused 의 twice | H4
+  B4 거짓: run shape · IgnoresStamp | —

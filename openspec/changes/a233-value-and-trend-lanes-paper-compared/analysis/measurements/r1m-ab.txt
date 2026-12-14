@@ -1,6 +1,6 @@
 # r1m-ab — R1m A/B(사람 결정 D10 117 조건 3 · D10 118 A): 같은 입력에서 신호 · 주문 · 리포트 바이트가 같은가.
-# 하네스 analysis/harness/r1m_ab/ab.py(틀 r1p2_ab — 메모리 상한 6G). 입력 = 패키지 시험 스위트가 만드는 단계 전부(computeStage 로 쓰인 것 —
-# 저장소 옛 원장 픽스처 · 시험 픽스처 포함, 상태 폴더는 읽지 않음)와 스위트가 만든 리포트 전부. 맵 순회로 순번이 섞인 픽스처는 다중집합 비교.
+# 하네스 analysis/harness/r1m_ab/ab.py(틀 r1p2_ab — 메모리 상한 6G). 입력 = 패키지 시험 스위트가 공개(rename)하는 단계 전부(computeStage 로 쓰인 것과
+# 시험 픽스처가 손으로 쓴 것 둘 다 — ①′ 에서 셈: 손으로 쓴 것 1796 은 inputs_sha256 "" · `{}`, 2026-12-14 정정. 상태 폴더는 읽지 않음)와 스위트가 만든 리포트 전부. 맵 순회로 순번이 섞인 픽스처는 다중집합 비교.
 # 「stamped_stages」 = 새 쪽 inputs.json 에 판(rules)이 찍힌 단계 수.
 #
 # ── ① 추출(옛 = 로트 시작 47153095b, 새 = ① 커밋 직전 작업 트리 — HEAD 386a5b82b(⓪) + 추출 diff), mode extract ──
@@ -13,3 +13,22 @@ stages old 2297 new 2297 · reports old 162 new 162
 HEAD 시작 = 끝: True
 # 판정: 단계 2297 · 리포트 162 — signals · inputs · accounts · 리포트 전부 바이트 동일(BAD 0, 순서만 다른 묶음 0). 판 도장 같음(2026-12-13 391b1e9ac537).
 # 새 쪽에서 뺀 시험 파일 r1m_pins_test.go(⓪ — 옛 쪽에 없음, 같은 시험 집합을 돌게). 골든 testdata/ diff 0(① 은 testdata 를 건드리지 않음 · 골든 시험 통과).
+#
+# ── ①′ 입력 해시가 판을 안 덮게(옛 = ① 커밋 ac022224a, 새 = ①′ 커밋 직전 작업 트리), mode hash ──
+# 첫 판(같은 날 앞서 돈 것)은 BAD 0 이었으나 하네스 결함 둘: ⓐ 순번이 섞인 묶음을 다중집합으로 견줄 때 판 없는 단계까지 해시를 가려 「판 없는 단계 해시 동일」 을
+# 못 봤음 ⓑ 시험 픽스처가 손으로 쓴 단계(해시 "")를 해시 검사에 넣어 new_sha 509/2305 로 보였음(실패 1796 = 전부 픽스처 — 새 쪽만 따로 한 번 돌려 분류:
+# computeStage 단계 521 전부 일치, 픽스처 1794 개 "" · 2 개 `{}`). 하네스를 고쳐(판 찍힌 단계만 가림 · fixture_no_hash 따로 셈) 다시 돈 결과가 아래임.
+mode hash · base ac022224a · HEAD ac022224ac1b59c2996c308e46ba7dddaaef8eb0 · 새 쪽에서 뺀 시험 파일 ['r1m_hash_test.go']
+판 옛 2026-12-13 391b1e9ac537 · 새 2026-12-13 391b1e9ac537
+old: go test rc 0
+new: go test rc 0
+stages old 2305 new 2305 · reports old 164 new 164
+{"stages": 2305, "rel_same": 2305, "signals_same": 2305, "inputs_same": 2299, "inputs_rules_only": 0, "accounts_same": 1816, "accounts_sha_only": 489, "stamped_stages": 489, "unstamped_stages": 1816, "new_sha_is_input_without_rules": 509, "fixture_no_hash": 1796, "reports": 164, "reports_same": 164, "reports_stamp_only": 0, "BAD": 0, "permuted_same_bytes": 6}
+HEAD 시작 = 끝: True
+갈린 순번(맵 순회 순서 — 다중집합 동일): 002167 002169 002171 002173 002175 002177
+# 판정(덧붙임 A 8 기준): signals 2305 전부 동일 · inputs 전부 동일(순번 6 개는 맵 순회로 자리만 바뀜 — 다중집합 동일) · accounts 는 판 찍힌 단계 489 만
+# inputs_sha256 값이 다르고 나머지 바이트 동일 · 판 없는 단계 1816 은 해시 포함 전부 동일 · 리포트 164 전부 동일. 원장 · 체결 · 사건 · 신호 갈림 0 → ①′ 유지.
+# 새 해시 = 「inputs.json 에서 판 멤버를 바이트로 뺀 것의 sha256」: computeStage 단계 509(판 489 + 판 없음 20) 전부 일치. 픽스처 1796 은 해시 검사 밖.
+# 단계 수 옛 = 새(2305) — 새 모양 가드가 정상 입력(스위트의 Run · Verify 단계)을 거절한 수 0(거절했다면 그 시험이 실패하거나 단계 수가 줄었음; 양쪽 go test rc 0).
+# 알려진 결과: 12-13 판 코드가 쓴 「판 찍힌 단계」 는 새 코드 verify 에서 inputs_sha256 불일치로 걸림. 저장소에 저장된 판 찍힌 단계 픽스처는 0 개
+#   (rg '"rules":{' — testdata · change 폴더의 json 0, 하네스 코드 문자열과 r1p2-ab.txt 글뿐) → 저장소 안에서 깨지는 저장본 없음. 상태 폴더는 읽지 않아 운영 원장 수는 모름.

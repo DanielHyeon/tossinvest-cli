@@ -113,7 +113,19 @@ POST = [
     ("Q45", AD, [('laneAEntryGapHalveFactor = ratio("0.5")', 'laneAEntryGapHalveFactor = ratio("0.6")')], "행 45 laneAEntryGapHalveFactor 0.5 → 0.6"),
 ]
 
-GROUPS = {"pre": PRE, "post": POST}
+ST = "state.go"
+HASH = [
+    # ①′ 입력 해시가 판을 안 덮게(D10 118 A) — stageInputsHash.
+    ("H1", ST, [("\tif in.Rules == nil {\n\t\treturn sha256.Sum256(inRaw), nil", "\tif true {\n\t\treturn sha256.Sum256(inRaw), nil")], "판을 빼지 않고 전체 해시"),
+    ("H2", ST, [("\t\treturn sha256.Sum256(inRaw), nil\n\t}\n\tmember", "\t\tb, _ := json.Marshal(in)\n\t\treturn sha256.Sum256(append(b, '\\n')), nil\n\t}\n\tmember")], "판 없는 기록도 다시 인코딩해 해시"),
+    ("H3", ST, [("if !bytes.HasSuffix(inRaw, tail) {", "if !bytes.HasSuffix(inRaw, tail) && false {")], "모양 가드(마지막 멤버) 제거"),
+    ("H4", ST, [("err != nil || again.Rules != nil {", "err != nil {")], "두 번 적힘 가드 제거"),
+    ("H5", ST, [('rest := slices.Concat(inRaw[:len(inRaw)-len(tail)], []byte("}\\n"))', 'rest := slices.Concat(inRaw[:len(inRaw)-len(tail)], []byte("}"))')], "뺀 뒤 줄바꿈을 붙이지 않음"),
+    ("H6", ST, [('rest := slices.Concat(inRaw[:len(inRaw)-len(tail)], []byte("}\\n"))',
+                 'rest := slices.Concat(inRaw[:bytes.LastIndex(inRaw[:len(inRaw)-len(tail)], []byte(",\\""))], []byte("}\\n"))')], "판 멤버 앞의 다른 마지막 멤버까지 뺌"),
+]
+
+GROUPS = {"pre": PRE, "post": POST, "hash": HASH}
 M = GROUPS[GROUP]
 ns["M"] = M
 

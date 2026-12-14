@@ -118,3 +118,23 @@ SOURCE sha256 c39e08f8be7282f3f704e9e41bdaae742d642e1718860ca74185adc7cbb61aac u
 41 | edgarDPS a.fy-3 → dividendUSNoDividendFiscalYears | rule.dividend.us_no_dividend_fiscal_years | P41 / Q41 3 → 4 | TestEdgarDPSThreeYearRule · TestEdgarDPSDividendEvidenceConcepts | 기존
 42 | reporter.laneATakeProfit ratio("0.6") → reportTargetDeepHigh52Ratio | report.target_deep.high52_ratio | P42 / Q42 0.6 → 0.7 | TestR1mTakeProfitDeepHigh52 | ⓪
 45 | entryWithGap half := ratio("0.5") → laneAEntryGapHalveFactor | rule.laneA.entry_gap.halve_factor | P45 / Q45 0.5 → 0.6 | TestEntryGapRules · TestRunUSLaneAReachesGapRule | 기존
+#
+# ── ①′ hash(입력 해시가 판을 안 덮게, D10 118 A — 사본 · 하네스 r1m_mutation hash 묶음, 생산 = ①′ 작업 트리) ──
+SOURCE sha256 e9700a92535dfc61692f8ef8d7da6a23a1771360cb76b4dee73edcb7eee62f12
+CONTROL (무변이) SURVIVED []
+H1 CAUGHT | 판을 빼지 않고 전체 해시 | state.go | 잡은 시험: TestR1mInputsHashIgnoresStamp, TestR1mInputsHashStampShapeRefused, TestR1mVerifyPassesStampOnlyEdit
+H2 CAUGHT | 판 없는 기록도 다시 인코딩해 해시 | state.go | 잡은 시험: TestR1mInputsHashOldRecordUnchanged
+H3 CAUGHT | 모양 가드(마지막 멤버) 제거 | state.go | 잡은 시험: TestR1mInputsHashStampShapeRefused
+H4 CAUGHT | 두 번 적힘 가드 제거 | state.go | 잡은 시험: TestR1mInputsHashStampShapeRefused
+H5 CAUGHT | 뺀 뒤 줄바꿈을 붙이지 않음 | state.go | 잡은 시험: TestR1mInputsHashIgnoresStamp
+H6 CAUGHT | 판 멤버 앞의 다른 마지막 멤버까지 뺌 | state.go | 잡은 시험: TestR1PinRunStampErrorStopsBeforeClients, TestR1PinRunStampErrorStopsBeforeClients/US, TestR1mInputsHashIgnoresStamp, TestReportCarriesUniverseBasisAndLateFetchCount, TestReportRefusesUnreadableUniverseFetchTime, TestRulesStampRunStdout, TestRulesStampRunStdout/US, TestRunCommandEndToEnd, TestRunDisclosureArgs, TestRunDisclosureCapAndTransientResume, TestRunKRFillsBackfillsSignalsCacheOnly, TestRunKRLaneAEndToEnd, TestRunKRLaneBAveragingAcrossDays, TestRunKRLateSignalsIsBackfill, TestRunKRLimitWritesDeferredStage, TestRunKRSignalsFloorIs2000KST, TestRunRefusesRewriteBeforeOpening, TestRunRefusesStageOnTransientFailure, TestRunRefusesWithoutDisclosureAssembler, TestRunSkipsDisclosureWhenOfficialAlreadyFailed, TestRunStdoutListsEverySymbolPerStage, TestRunStdoutListsEverySymbolPerStage/backfill, TestRunStdoutListsEverySymbolPerStage/limit, TestRunUSForm4OnOffIdentical, TestRunUSLaneAReachesGapRule, TestRunUSReportHeadHasEarningsReasonLine, TestRunUSResumesNextDayAfterFillsOnlyDay, TestRunUSResumesSignalsAfterFillsOnly, TestRunUSSkippedDayIsBackfillPerStage, TestUnconfirmedUniverseIsRecordedNotReused, TestUniverseRecordsFetchTime
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 e9700a92535dfc61692f8ef8d7da6a23a1771360cb76b4dee73edcb7eee62f12 unchanged
+합계 CAUGHT 6
+# H 표: 변이 | 뜻 | 잡은 시험 | ①′ 시험이냐
+# H1 | 판을 빼지 않고 전체 해시(옛 동작) | TestR1mInputsHashIgnoresStamp · StampShapeRefused · VerifyPassesStampOnlyEdit | ①′
+# H2 | 판 없는 기록도 다시 인코딩해 해시 | TestR1mInputsHashOldRecordUnchanged | ①′
+# H3 | 모양 가드(마지막 멤버) 제거 | TestR1mInputsHashStampShapeRefused | ①′
+# H4 | 두 번 적힘 가드 제거 | TestR1mInputsHashStampShapeRefused | ①′
+# H5 | 뺀 뒤 줄바꿈을 붙이지 않음 | TestR1mInputsHashIgnoresStamp | ①′
+# H6 | 판 멤버 앞의 다른 마지막 멤버까지 뺌 | TestR1mInputsHashIgnoresStamp 외 기존 다수(전문은 위 줄) | ①′ · 기존
