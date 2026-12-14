@@ -1,0 +1,50 @@
+R1m 자기 리뷰 1회 (gstack review) — 2026-12-14
+대상: git diff 47153095b..01d1385d2 (⓪ 386a5b82b · ① ac022224a · ①′ b12b49c76 · ② 59e493711 · ③ 01d1385d2), tools/a233-lane-paper-compare + docs
+리뷰어: 핵심 패스(구현자) + 하위 에이전트 셋(Testing · Maintainability 전문 · 적대 패스 「Think like an attacker and a chaos engineer」) — 모두 읽기 전용, go test 안 돌림.
+Codex 외부 리뷰: 안 돌림(외부 프로세스 — 이 로트 브리프 범위 밖). 커버리지 공백으로 적음.
+Gate 스캔(gstack-gate-diff 47153095b): listed=18 eligible=6 inspected=6 unread=0 tagged={RH-3?:1} — 6 개 모두 읽음.
+  r1_pin_test.go r1MirrorRefs 표 −3/+102(키 쪼갬 · 새 잎, 걷는 코드 불변), rules_dump_test.go 키 자리 예외 · 허용 표 +3/+102,
+  골든 판 줄 1줄(2026-12-13 391b1e9ac537 → 2026-12-14 6c3d3768ea19). 기준을 느슨하게 한 것은 「키 자리 글자 속 숫자」 예외 하나이고
+  값 자리로 번지는 변이 R8 은 TestRulesKeyLitsOnlyKeyPosition 이 잡음(r1m-mutations.txt). 처분은 Manager 몫(열림).
+
+검증(리뷰 시점 HEAD 01d1385d2, 메모리 상한 6G 안): go test -count=1 -json . = 740 pass / 0 fail, go vet rc 0, gofmt -l 빈 출력, HEAD 시작 = 끝.
+
+== 지적과 처분 ==
+
+[S1] INFORMATIONAL · Testing · r1m_pins_test.go TestR1mWeeklyBottomSixWeeks — 저가가 전부 1000 이라 길이 가드만 재고
+     prior := w[len(w)-laneBReentryBottomWeeks] (시작 자리)는 결과에 안 닿음. 시작 자리만 옮기는 변이가 살 수 있었음.
+  처분: 고침(시험 추가). TestR1mWeeklyBottomOldestWeekSetsFloor — 가장 오래된 주 900 · 가운데 1000 · 최근 950 → 참.
+  변이(작업 트리 laneb.go 에서 prior 를 w[len(w)-laneBReentryBottomWeeks+1] 로 → 시험 → git checkout 복원 · sha256 동일 확인): 그 시험 FAIL = CAUGHT.
+  추가 뒤: 741 pass / 0 fail, vet rc 0, gofmt 빈 출력.
+
+[S2] INFORMATIONAL · Maintainability + 적대 F3 · laneb.go weeklyBottom — for _, p := range w[len(w)-5 : len(w)-2] 의 5 · 2 는 글자 그대로.
+     거울은 laneB.reentry.bottom_weeks = 6 을 규칙 값으로 냄 — 상수를 바꾸면 5 가 따라오지 않아 조용히 틀림(4 면 범위 밖 panic).
+  처분: 안 고침(열림 — 사람 결정). 행 26 은 「식 모양 불변」 브리프에 따라 6 만 뽑았음(r1m-key-map.txt 「뽑지 않은 자리」).
+  5 = laneBReentryBottomWeeks−1 로 쓰면 식 모양이 바뀌므로 판정 불변 증명(A/B · 변이)을 다시 해야 함. 같은 부류: lanea.go maClose(s, 20) · cross(s, 20, true) ·
+  maClose(s, 60) · cross(s, 60, false) — 45행 밖이라 거울에도 없음(보고에만).
+
+[S3] INFORMATIONAL · Testing + 적대 F2 · state.go stageInputsHash — 판 도장만 고친 것(ⓔ)뿐 아니라 rules 멤버를 통째로 지우거나(판 없는 옛 기록처럼 보임)
+     판 없는 옛 단계 끝에 run 모양의 rules 를 붙여도 verify 가 지남. 판 줄은 해시가 지키는 증거가 아님.
+  처분: 문서에 적음(docs/a233-rules-editions.md 한 줄 — 지움 · 붙임도 지남, 시험으로 고정 안 함). 시험으로 그 약함을 못 박지는 않았음 —
+  사람 D10 118 A(「판은 해시 옆 칸」)의 결과이고, 막으려면 사슬 단위 판 검사가 필요해 사람 결정 몫(열림).
+
+[S4] INFORMATIONAL(조건부 차단) · 적대 F1 · state.go — 12-13 판 코드가 쓴 판 찍힌 단계는 새 verify 에서 inputs_sha256 불일치로 멈추고,
+     firstDiff 문구가 「inputs.json(sha256 — 입력이 바뀜)」 이라 입력 변조처럼 읽힘. 이중 수락 · 재해시 경로 없음.
+  처분: 알려진 결과로 문서에 적음(docs 「입력이 바뀐 것처럼 읽힌다 — 실제로는 해시 정의가 바뀐 것」). 저장소 픽스처의 판 찍힌 저장본 0.
+  운영 상태 폴더는 브리프가 읽기를 금함 — 그 폴더에 "rules":{ 가 든 단계가 있는지 사람이 병합 전에 확인해야 함(있으면 차단 사유).
+
+[S5] INFORMATIONAL · 적대 F4 · stageInputsHash 는 Rules 가 StageInput 의 마지막 필드라는 데 기댐 — 뒤에 필드를 더하면 모든 단계가 오류(fail-closed).
+  처분: 안 고침. stageInputsHash 머리 주석에 「Run 이 쓰는 꼬리: … 마지막 멤버가 rules」 가 있고 run 시험 전부가 즉시 깨짐.
+
+[S6] INFORMATIONAL · 적대 F5 · json.Unmarshal(rest) 실패도 「appears more than once」 로 적음 — 유효 객체의 마지막 멤버를 뺀 바이트라 도달 불가로 판단. 안 고침.
+
+[S7] INFORMATIONAL · 적대 F6 · rulesDebtCap 의 panic — rulesJSONTag 와 같은 「프로그램 결함」 관례이고 TestRulesDebtCapSectionsMatchFilter 가 C · F · K 를 고정. 안 고침.
+
+확인했고 결함 없음:
+- 뽑은 *big.Rat 전역(laneAEntryGapHalveFactor · laneBUpsideFloorUnit · reportTargetDeepHigh52Ratio · recordValuationQuickEPSMult)은 mul · quo · floorTo ·
+  new(big.Rat).Mul 의 읽기 피연산자로만 쓰임 — entryWithGap 의 factor 는 새 ratio("1") 이나 mul 결과라 half 가 새어 나가거나 고쳐지지 않음
+  (잠재: 나중에 half.Mul(…) 이나 return half 를 쓰면 전역이 오염됨 — 기존 indexGapHalveAt 등과 같은 관례).
+- encodeJSON = json.Marshal + "\n" 이라 stageInputsHash 의 꼬리(json.Marshal(in.Rules) + "}\n")와 run 이 쓴 바이트가 같음. 대소문자 · 유니코드 접힘 키 · 중복 rules · 공백 끼임은 거절.
+- ③ 경고 문장의 전제(정상 run 에서 「기록 없음」 0)는 assembleLaneALogic · laneACheck 가 같은 가격 선판정을 쓰고 우주 밖 후보는 보유 종목뿐이라 성립.
+
+남은 커버리지 공백: Codex 외부 리뷰 안 돌림 · 운영 상태 폴더 안 읽음(브리프 금지) · 적대 패스는 시험 · 픽스처를 요약 모드로만 봄.

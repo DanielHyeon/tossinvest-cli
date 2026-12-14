@@ -16,5 +16,8 @@ Run 이 단계 기록(`inputs.json` 의 `rules`)에 찍고 리포트 둘째 줄�
   `accounts.json` 의 `inputs_sha256` 은 `inputs.json` 바이트에서 `rules` 멤버만 바이트로 뺀 것의 SHA-256 이다(판 없는 옛 기록은 바이트 그대로).
   그래서 12-13 판 코드가 쓴 「판 찍힌 단계」 는 새 코드의 verify 에서 `inputs_sha256` 불일치로 걸린다(저장소 픽스처에는 그런 저장본이 없다).
   판 도장만 고친 `inputs.json` 은 이제 verify 를 지난다 — 판 모양 검사(`checkRulesStamp`)는 그대로다.
+  같은 까닭으로 판 찍힌 단계에서 `rules` 멤버를 통째로 지우거나(「판 기록 없음」 으로 보임) 판 없는 옛 단계 끝에 그 모양의 `rules` 를 붙여도
+  verify 를 지난다 — 판 표기는 해시가 지키는 증거가 아니라 기록이고, 이 둘은 시험으로 고정하지 않았다(R1m 자기 리뷰).
+  12-13 판 단계의 verify 실패 문구는 `inputs.json(sha256 — 입력이 바뀜)` 이라 입력이 바뀐 것처럼 읽힌다 — 실제로는 해시 정의가 바뀐 것이다.
 
 판을 올리는 절차는 `tools/a233-lane-paper-compare/rules_dump.go` 의 `rulesMirrorEdition` 주석에 있다(그 한 곳만 손으로 고치고, 새 파일을 뽑고, 판 줄이 든 리포트 골든을 다시 만든다).

@@ -194,6 +194,28 @@ func TestR1mWeeklyBottomSixWeeks(t *testing.T) {
 	}
 }
 
+// TestR1mWeeklyBottomOldestWeekSetsFloor 는 바닥 기준의 시작 자리 w[len(w)-laneBReentryBottomWeeks] 를 따로 고정함(자기 리뷰 지적 —
+// 저가가 다 같으면 길이 가드만 재고 시작 자리를 옮기는 변이가 삼).
+// 30봉 = ISO 주 6개: 가장 오래된 주 저가 900 · 가운데 셋 1000 · 최근 둘 950 → 앞 4주 최저 900 ≤ 950 이라 참.
+// 시작 자리가 한 주 뒤로 밀리면 앞 최저가 1000 이 되어 950 < 1000 → 거짓.
+func TestR1mWeeklyBottomOldestWeekSetsFloor(t *testing.T) {
+	days := tradingDays(t, "2027-01-04", 30)
+	cl := make([]int64, len(days))
+	for i := range cl {
+		switch {
+		case i < 5:
+			cl[i] = 900
+		case i < 20:
+			cl[i] = 1000
+		default:
+			cl[i] = 950
+		}
+	}
+	if !weeklyBottom(r1mBars(days, cl)) {
+		t.Error("weeklyBottom = false, want true — 6주 중 가장 오래된 주가 바닥 기준에 들어야 함")
+	}
+}
+
 // TestR1mTakeProfitDeepHigh52 는 리포트 레인 A 익절 절의 「매입 시 52주 고가 대비 -40% 이하」 묶음 비율 0.6 을 고정함(행 42).
 // 묶음 조건 = 매입가 ≤ 52주 고가 × 0.6. 매입가 100(합성 매수 거래) — 52주 고가 167 이면 167 × 0.6 = 100.2 ≥ 100 → 묶음 1건,
 // 166 이면 99.6 < 100 → 묶음 없음(「—」). (0.7 이면 166 × 0.7 = 116.2 ≥ 100 이라 166 도 묶임.)
