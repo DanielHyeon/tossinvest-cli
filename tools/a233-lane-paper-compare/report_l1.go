@@ -17,6 +17,7 @@ const l1ReportHead = "\n## 논리 손절 기록(레인 A — 시장별 · 종목
 // 사람 원문 D10 114 ① 의 두 수 (가) 가격 선판정을 통과했고 판정 불가인 후보(신호의 logic_unjudgeable 표지 — 뒤 검사에 가려진 후보 포함) ·
 // (나) 그중 판정 불가 하나 때문에 못 산 후보(신호 사유 logical_unjudgeable), 멈춘 역배열 추가 매수, US ② · ③ 「자동 판정 없음」.
 // 보유 종목(그 단계 기록의 held)은 신규 매수 대상이 아니라 (가) · (나) 에서 뺌.
+// L1r(D10 115): (가) 총계 아래 판정 불가 · 수집 미룸(refresh_deferred) 두 줄(기록 없는 표지는 셋째 수), (나) 끝 괄호에 같은 갈래, 연속 막힌 거래일 한 줄(report_l1_streak.go).
 func (r *reporter) laneALogicSection(b *strings.Builder) {
 	b.WriteString(l1ReportHead + "\n\n")
 	for _, m := range []Market{MarketKR, MarketUS} {
@@ -46,9 +47,13 @@ func (r *reporter) laneALogicSection(b *strings.Builder) {
 		var all, solo int
 		allSyms, soloSyms := map[string]bool{}, map[string]bool{}
 		blocked := 0
+		ga, na := &l1rBlocked{}, &l1rBlocked{} // (가) · (나) 기준의 갈래 · 연속 구간(L1r — D10 115)
 		for _, l := range on {
 			held := map[string]bool{}
+			recs := map[string]LaneALogicRecord{}
+			prev := prevTradingDay(l.in.Day.TradingDays, l.ref.day)
 			for _, rec := range l.in.LaneALogic {
+				recs[rec.Symbol] = rec
 				who := l.ref.day + " " + rec.Symbol + " 후보"
 				if rec.Held {
 					held[rec.Symbol] = true
@@ -73,9 +78,12 @@ func (r *reporter) laneALogicSection(b *strings.Builder) {
 				}
 				all++
 				allSyms[s.Symbol] = true
+				rec, ok := recs[s.Symbol]
+				ga.add(s.Symbol, l.ref.day, prev, rec, ok)
 				if s.Reason == ReasonLogicalUnjudgeable {
 					solo++
 					soloSyms[s.Symbol] = true
+					na.add(s.Symbol, l.ref.day, prev, rec, ok)
 				}
 			}
 			for _, e := range l.acc.Events {
@@ -94,7 +102,14 @@ func (r *reporter) laneALogicSection(b *strings.Builder) {
 		}
 		fmt.Fprintf(b, "- %s 기록(종목 · 일): 사유 %d건 · 판정 불가 %d건 · 사유 없음 %d건%s%s\n", m, len(reasons), len(unknown), none, preNote, subItems(rows))
 		fmt.Fprintf(b, "- %s 판정 불가로 안 산 후보(가격 선판정 통과 · 논리 손절 판정 불가, 보유 종목 제외): %d건(후보 · 일) · %d종목\n", m, all, len(allSyms))
-		fmt.Fprintf(b, "- %s 그중 판정 불가 하나 때문에 못 산 후보(다른 조건 전부 통과 — 신호 사유 logical_unjudgeable): %d건(후보 · 일) · %d종목\n", m, solo, len(soloSyms))
+		// 총계 아래 두 갈래(D10 115 「판정 결과와 수집 실패를 한 칸에 합치지 않음」) — 합 = 총계, 기록 없는 표지는 셋째 수로 드러냄(0 이면 줄 없음).
+		fmt.Fprintf(b, "- %s 위 총계 중 판정 불가(문서를 받았거나 받을 수 없어 못 정함 — 그 단계 기록 결측에 refresh_deferred 없음, 메우기 원문 없음 포함): %d건(후보 · 일)\n", m, ga.unjudged)
+		fmt.Fprintf(b, "- %s 위 총계 중 수집 미룸(공시 한도로 그 회차에 문서를 못 받음 — 그 단계 기록 결측에 refresh_deferred, 판정 결과 아님): %d건(후보 · 일)\n", m, ga.deferred)
+		if ga.norec > 0 {
+			fmt.Fprintf(b, "- %s 위 총계 중 기록 없음(신호 표지는 있으나 그 단계 논리 손절 기록에 그 종목 줄 없음): %d건(후보 · 일)\n", m, ga.norec)
+		}
+		fmt.Fprintf(b, "- %s 그중 판정 불가 하나 때문에 못 산 후보(다른 조건 전부 통과 — 신호 사유 logical_unjudgeable): %d건(후보 · 일) · %d종목%s\n", m, solo, len(soloSyms), na.splitNote())
+		fmt.Fprintf(b, "- %s 같은 종목이 연속 막힌 거래일(그 단계 입력의 거래일 목록에서 바로 앞 거래일에도 막혀야 이음 — 신호 단계가 없는 거래일 · L1 전 기록 단계에서 끊음): (가) 기준(가격 선판정 통과 · 판정 불가) %s / (나) 기준(신호 사유 logical_unjudgeable) %s\n", m, ga.streak(), na.streak())
 		fmt.Fprintf(b, "- %s 멈춘 역배열 추가 매수(leg_blocked logical_unjudgeable, 단계 소비 없음): %d건\n", m, blocked)
 		if m == MarketUS {
 			fmt.Fprintf(b, "- %s 전환사채(②) · 감사의견(③): 자동 판정 없음(D10 82 5번 — US 는 분기 영업이익 ① 만 판정, 통과로 세지 않음)\n", m)
