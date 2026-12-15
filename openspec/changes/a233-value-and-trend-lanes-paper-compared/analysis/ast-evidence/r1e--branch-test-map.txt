@@ -20,3 +20,10 @@
 - w3ca_survivors_test.go TestW3casCBListTotalsMovedLaterWindow: 같은 손짓.
 
 # 리뷰 수리 뒤 L9(상장 행만 셈) SURVIVED — 이 지도의 행 수 분기를 지키는 시험이 「비상장 행이 든 목록」 을 갖지 않음. 시험 미추가(브리프: 생존은 먼저 보고).
+
+# ── ③ 9번 — ScoreEvaluate(score.go), Manager 지시 2026-12-15 로 8번과 따로 진행 ──
+# 전 = r1e--ScoreEvaluate.before.ast.json(b98bfd7d9 = e3b394321 의 score.go, 같은 바이트 확인 — 옛 이름 .current 를 git mv), 후 = .after.ast.json.
+- ScoreEvaluate: 분기 22 → 24 · 반환 14 → 14 · calls 50 → 52(liab.Sign · scoreMissing).
+    B16 if(전 203 → 후 205, 항목 4 결측 없음 → 판정) 그대로. 새 B17 if 206(부채총계 < 0) · 새 B18 else 209(옛 채점 본문). 전 B17 이후는 후 B19 이후로 2칸 밀림(위치 번호 — 분기 자체 변경 없음).
+    B17 참(부채 < 0 → 항목 4 미채점 · 사유 total_liabilities_negative · 소계 결측): TestR1eLiabNegativeUnscored(-1 · -1/2) · TestR1eLiabNegativeAssembly(조립 기록 · 후보 Item4 nil · input_missing) | D1 · D3 · D4 · D5
+    B17 거짓 → B18(지금 그대로 채점): TestR1eLiabNegativeUnscored(부채 0 → 2점 · debt_ratio "0") + 기존 항목 4 시험 전부(부채 양수 — 스캔 338 자리 중 부채 음수 0 · 부채 0 0) | D2

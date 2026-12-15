@@ -6,7 +6,8 @@
 # 묶음:
 #   list — ① 7번(목록 총건수 ↔ 받은 행 수): 가드 제거 · ≠ → < / > 한쪽만 · 「0건일 때만」 대조 · 마지막 쪽 행 수만 셈 ·
 #          캐시 지우기 인식 제거 · 문구에서 두 수 뺌 · 실패 종류를 schema 밖으로.
-#   (② 8번 · ③ 9번은 이번에 구현하지 않음 — 8번이 실측 표본 대조에서 멈춤 조건에 걸려 그 자리에서 멈춤. 보고 참조.)
+#   liab — ③ 9번(부채총계 음수 → 항목 4 미채점, Manager 지시 2026-12-15 로 8번과 따로 진행): 가드 제거 · < 0 → <= 0 · < 0 → < -1 · 사유 글자 값 · 미채점 대신 0점 채점.
+#   (② 8번은 구현하지 않음 — 실측 표본 대조에서 멈춤 조건에 걸려 사람 결정 대기.)
 # 첫 판(2026-12-15) L1~L8 은 ① 커밋 2976402b9 에서, 리뷰 수리(L6 앵커가 바뀐 판정식) 뒤 둘째 판은 L6 · L7 · L9 만.
 # 실행: python3 -I <this> <워크트리 루트> [--dry] [묶음 이름 · 변이 id ...]   (실호출 0 — 시험은 지어낸 입력만 씀)
 import hashlib, os, sys
@@ -47,6 +48,12 @@ MOVED = 'de.Reason == discReasonSchema && (de.Detail == dartCBTotalsMoved || str
 RM = "TestR1eListRowsMustMatchTotalCount"
 NS = "TestR1eListMismatchNotStuck"
 AS = "TestR1eListMismatchAssembly"
+SC = "score.go"
+LG = "\t\tif liab.Sign() < 0 {\n"
+LMISS = "\t\t\titem4 = scoreMissing(4, ScoreReasonLiabilitiesNeg, nil)\n"
+LREASON = 'ScoreReasonLiabilitiesNeg = "total_liabilities_negative"'
+UN = "TestR1eLiabNegativeUnscored"
+LA = "TestR1eLiabNegativeAssembly"
 
 # (id, 묶음, 파일, [(옛, 새)], 설명, need, deny)
 M = [
@@ -60,6 +67,11 @@ M = [
     # 자기 리뷰(testing specialist, 2026-12-15)가 든 변이 — 상장 행(stock_code 있음)만 셈. 생존하면 시험을 더하지 않고 보고(브리프).
     ("L9", "list", OD, [(ACC, "\t\tfor _, r := range p.Rows {\n\t\t\tif r.StockCode != \"\" {\n\t\t\t\trows++\n\t\t\t}\n\t\t}\n")], "상장 행만 셈(비상장 행이 든 정상 목록 거부)", [RM], []),
     ("L8", "list", OD, [(FAILC, FAILC.replace("discReasonSchema", "discReasonDartStatus"))], "실패 종류를 schema 밖(dart status)으로", [RM, NS], []),
+    ("D1", "liab", SC, [(LG, "\t\tif false {\n")], "가드 제거(음수 부채총계가 다시 2점)", [UN, LA], []),
+    ("D2", "liab", SC, [(LG, "\t\tif liab.Sign() <= 0 {\n")], "< 0 → <= 0(부채총계 0 도 미채점 — 정상 입력 거부)", [UN], []),
+    ("D3", "liab", SC, [(LG, "\t\tif liab.Cmp(big.NewRat(-1, 1)) < 0 {\n")], "< 0 → < -1(-1 · -1/2 가 다시 채점)", [UN, LA], []),
+    ("D4", "liab", SC, [(LREASON, 'ScoreReasonLiabilitiesNeg = "total_liabilities_negativ"')], "사유 글자 값 바꿈", [UN, LA], []),
+    ("D5", "liab", SC, [(LMISS, "\t\t\titem4 = scoreScored(4, 0, nil)\n")], "미채점 대신 0점 채점", [UN, LA], []),
 ]
 
 def groups_of(sel):

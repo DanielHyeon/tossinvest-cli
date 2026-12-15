@@ -25,3 +25,16 @@ stages old 2726 new 2726 · reports old 174 new 174
 {"stages": 2726, "rel_same": 2726, "signals_same": 2726, "inputs_same": 2726, "inputs_rules_only": 0, "inputs_rules_only_other_sha": 0, "accounts_same": 2726, "accounts_sha_only": 0, "stamped_stages": 514, "unstamped_stages": 2212, "new_sha_is_input_without_rules": 0, "fixture_no_hash": 0, "reports": 174, "reports_same": 170, "reports_stamp_only": 0, "BAD": 0, "permuted_same_bytes": 4}
 HEAD 시작 = 끝: True
 rc=0
+
+## 3판 — 옛 e3b394321(기록) ↔ 새 a9ea4a59e(③ 9번). 새 쪽에서 r1e_liab_test.go 를 뺌, 바뀐 기존 시험 파일 0.
+옛 e3b394321 ↔ 새(작업 트리) 사이 바뀐 패키지 파일: ['disclosure_cache.go', 'r1e_liab_test.go', 'score.go'] · 작업 트리 미커밋: []
+기존 시험 파일 중 바뀐 것(새 쪽은 새 바이트로 돎): []
+mode extract · base e3b394321 · HEAD a9ea4a59edff3b4e52a00ba121c1da7814f453bc · 새 쪽에서 뺀 시험 파일 ['r1e_liab_test.go']
+판 옛 2026-12-14 ca6691153ef7 · 새 2026-12-14 ca6691153ef7
+old: go test rc 0
+new: go test rc 0
+stages old 2726 new 2726 · reports old 174 new 174
+갈린 순번(맵 순회 순서 — 다중집합 동일): 002588 002590 002592 002594 002596 002598 R000147 R000148 · ['days/KR/2027-01-04/signals']
+{"stages": 2726, "rel_same": 2726, "signals_same": 2726, "inputs_same": 2720, "inputs_rules_only": 0, "inputs_rules_only_other_sha": 0, "accounts_same": 2726, "accounts_sha_only": 0, "stamped_stages": 514, "unstamped_stages": 2212, "new_sha_is_input_without_rules": 0, "fixture_no_hash": 0, "reports": 174, "reports_same": 172, "reports_stamp_only": 0, "BAD": 0, "permuted_same_bytes": 8}
+HEAD 시작 = 끝: True
+rc=0

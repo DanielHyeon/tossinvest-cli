@@ -28,3 +28,16 @@ SOURCE sha256 1774577f30be37582a28bc30cb909ec6f01843e12c601033940df04deee27a10 u
 합계 CAUGHT 2 · SURVIVED 1 · need/deny 어긋남 1
 rc=0
 # L9 SURVIVED: 모든 시험 행에 stock_code 가 있어 「상장 행만 셈」 변이를 못 가름 — 브리프대로 시험을 더하지 않고 보고함.
+
+# ── 3판: ③ 9번(Manager 지시 2026-12-15) — 소스 = 작업 트리(e3b394321 + ③ 미커밋, 같은 바이트가 a9ea4a59e 로 커밋됨) ──
+SOURCE sha256 037778a9c6337d0af2a93b41ff6cbb357ecc558604e97983806f4833cc076f58
+CONTROL (무변이) SURVIVED []
+D1 [liab] CAUGHT OK | 가드 제거(음수 부채총계가 다시 2점) | score.go | need ['TestR1eLiabNegativeUnscored', 'TestR1eLiabNegativeAssembly'] deny [] | 잡은 시험: TestR1eLiabNegativeAssembly, TestR1eLiabNegativeUnscored, TestR1eLiabNegativeUnscored/liabilities_-1, TestR1eLiabNegativeUnscored/liabilities_-1/2
+D2 [liab] CAUGHT OK | < 0 → <= 0(부채총계 0 도 미채점 — 정상 입력 거부) | score.go | need ['TestR1eLiabNegativeUnscored'] deny [] | 잡은 시험: TestR1eLiabNegativeUnscored, TestR1eLiabNegativeUnscored/liabilities_0
+D3 [liab] CAUGHT OK | < 0 → < -1(-1 · -1/2 가 다시 채점) | score.go | need ['TestR1eLiabNegativeUnscored', 'TestR1eLiabNegativeAssembly'] deny [] | 잡은 시험: TestR1eLiabNegativeAssembly, TestR1eLiabNegativeUnscored, TestR1eLiabNegativeUnscored/liabilities_-1, TestR1eLiabNegativeUnscored/liabilities_-1/2
+D4 [liab] CAUGHT OK | 사유 글자 값 바꿈 | score.go | need ['TestR1eLiabNegativeUnscored', 'TestR1eLiabNegativeAssembly'] deny [] | 잡은 시험: TestR1eLiabNegativeAssembly, TestR1eLiabNegativeUnscored, TestR1eLiabNegativeUnscored/liabilities_-1, TestR1eLiabNegativeUnscored/liabilities_-1/2
+D5 [liab] CAUGHT OK | 미채점 대신 0점 채점 | score.go | need ['TestR1eLiabNegativeUnscored', 'TestR1eLiabNegativeAssembly'] deny [] | 잡은 시험: TestR1eLiabNegativeAssembly, TestR1eLiabNegativeUnscored, TestR1eLiabNegativeUnscored/liabilities_-1, TestR1eLiabNegativeUnscored/liabilities_-1/2
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 037778a9c6337d0af2a93b41ff6cbb357ecc558604e97983806f4833cc076f58 unchanged
+합계 CAUGHT 5 · need/deny 어긋남 0
+rc=0

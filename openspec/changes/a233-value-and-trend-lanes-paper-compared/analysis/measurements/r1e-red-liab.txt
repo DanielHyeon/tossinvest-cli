@@ -1,0 +1,14 @@
+# a233 r1e ③ RED — 9번(부채총계 음수 → 항목 4 미채점) 시험을 고치기 전 코드(score.go = HEAD e3b394321 와 같은 바이트)에 돌린 출력.
+# 실행: (tools/a233-lane-paper-compare) systemd-run --user --scope --quiet -p MemoryMax=6G -p MemorySwapMax=0 -p OOMPolicy=continue rtk proxy go test -count=1 -run 'TestR1eLiab' .
+# 시각 2026-12-15T14:54:14+09:00 · score.go 작업 트리 = HEAD: yes
+--- FAIL: TestR1eLiabNegativeUnscored (0.00s)
+    --- FAIL: TestR1eLiabNegativeUnscored/liabilities_-1 (0.00s)
+        r1e_liab_test.go:42: item 4 = {Item:4 Status:scored Points:0x… Reason: Missing:[] Values:map[debt_ratio:-1/600] Note:}, want missing with reason "total_liabilities_negative" and no points
+    --- FAIL: TestR1eLiabNegativeUnscored/liabilities_-1/2 (0.00s)
+        r1e_liab_test.go:42: item 4 = {Item:4 Status:scored Points:0x… Reason: Missing:[] Values:map[debt_ratio:-1/1200] Note:}, want missing with reason "total_liabilities_negative" and no points
+--- FAIL: TestR1eLiabNegativeAssembly (0.07s)
+    r1e_liab_test.go:108: recorded item 4: status "scored" points 2 reason "", want missing "total_liabilities_negative"
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.081s
+FAIL
+rc=1

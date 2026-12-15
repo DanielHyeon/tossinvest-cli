@@ -16,3 +16,16 @@
 
 ## Gate edits
 Gate edits: not run — 브리프 금지(`make gate` · 저장소 전체 시험 금지). 대신 패키지 시험 787/0 · go vet · gofmt -l 빈 출력(0ae160d8d 작업 트리, 메모리 상한 안).
+
+# ── ③ 9번 자기 리뷰 1회(2026-12-15, 대상 e3b394321..a9ea4a59e) ──
+# 방식: 구현자가 diff 와 호출자를 한 번 읽음(score.go 항목 4 · ScoreEvaluate 호출자 둘 · 후보로 옮기는 자리 · laneACheck). gstack 전문가 하위 에이전트는 이번에 띄우지 않음 — 그 생략을 여기 적음.
+| id | 내용 | 처분 |
+|----|------|------|
+| R1 | 가드 위치: 결측 없음 분기 안 — liab 는 거기서 nil 이 아님(nil 이면 vr.take 가 결측으로 냄, 기존 시험 TestScoreMissingIsNotZero/liabilities) | 문제 없음 |
+| R2 | 부채 < 0 이면서 자본 ≤ 0 인 조합: 전에는 비율 nil → 0점 채점(소계 있음), 이제 미채점(소계 결측) — 사람 규칙 「부채총계가 음수면 미채점」 의 범위 안. 부채 ≥ 0 · 자본 ≤ 0 은 그대로 0점 | 보고(행동 변화 — 기존 입력에는 없음: 스캔 부채 음수 0) |
+| R3 | ScoreEvaluate 는 KR · US 공통 — US(EDGAR) 채점도 같은 규칙을 받음 | 보고(의도와 같다고 봄 — 「그 항목」 규칙) |
+| R4 | 둘째 호출자 scoreNeededReports 는 보고서 없이 돌려 결측 이름표만 모음 — liab nil 이라 새 분기에 닿지 않음 | 문제 없음 |
+| R5 | 후보에 공시 표지(DisclosureGap)가 같이 있으면 Item4 nil 이라 사유가 input_missing 대신 그 표지가 됨(lanea.go 266 기존 규칙) | 보고만(기존 규칙) |
+| R6 | 리포트 · 거울은 항목 사유 글자를 읽지 않음(report*.go · rules*.go 에 ScoreReason 참조 0) — 새 사유는 inputs 의 lane_a_scores 기록에만 실림 | 거울 키는 제안만(보고) |
+| R7 | 커밋 ③ 에 기록 파일 하나(r1e--ScoreEvaluate.current → .before 이름 바꿈)가 섞임 — git mv 로 먼저 스테이징된 것을 커밋 전 이름 목록에서 보고도 지나침. amend 금지라 그대로 둠 | 보고 |
+Gate edits: not run — 브리프 금지. 패키지 시험 789/0 · vet · gofmt 깨끗.
