@@ -39,3 +39,11 @@
     B25 참(판정 불가 cvbd_detail_incomplete · cbOK 세우지 않음): LaneB ⓐ · ⓔ · LaneA ⓐ · Cached(둘째 실행 캐시만) | C1 · C5 · C6 · C10
     B25 거짓(확인 완료): LaneB ⓑ · ⓒ · ⓓ · ⓕ · LaneA ⓑ + 기존 시험 전부(전수 스캔 — 새로 판정 불가 0) | C2 · C3
     B22 와 B25 의 순서(상세 0건은 기존 글자 먼저): LaneB ⓖ | C7
+# ── r1e3 8번 「가」 대조를 서로 다른 접수번호 수로 — 전 = r1e3--laneBLoad.before.ast.json(1027d3644, 편집 전에 뜸 · r1e2 after 와 sha 빼고 같음), 후 = .after.ast.json ──
+- laneBLoad: 분기 25 → 26 · 반환 10 → 10 · calls 30 → 31. B22 if 277(상세 0건 → cvbd_unmatched)은 그대로 먼저. B23 range 287 · B24 if 288(원 공시를 단계 날짜 이하로 → 집합 orig), 새 B25 range 293(상세 접수번호 → 집합 got), 옛 B25 if 290 → 후 B26 if 296(len(got) < len(orig)).
+    B24 거짓(접수번호로 단계 날짜 뒤): LaneB ⓕ | C4
+    B26 참(판정 불가): LaneB ⓐ · ⓔ · LaneA ⓐ · Cached · TestR1e3CBDistinctFilingIDs ⓑ(상세 한 공시 두 행 + 다른 공시 빠짐) | C1 · C5 · C6 · C10 · C13 · C14
+    B26 거짓(확인 완료): LaneB ⓑ · ⓒ · ⓓ · ⓕ · LaneA ⓑ · TestR1e3CBDistinctFilingIDs ⓐ(같은 원 공시가 두 창에) · ⓑ'(상세 a · a · b) + 기존 시험 전부(r1e3 전수 스캔 — 새로 판정 불가 0) | C2 · C3 · C12 · C15
+    B25 본문(상세를 접수번호로 걷음): TestR1e3CBDistinctFilingIDs ⓑ · ⓑ' | C13 · C15
+    B22 와 B26 의 순서: LaneB ⓖ | C7
+- dartCBCollectWindows: 몸통 변경 0(문서 주석만 — 「중복은 laneBLoad 가 서로 다른 접수번호로 걷어 냄」). r1e2 after AST 와 source_sha256 빼고 같음(분기 6 → 6) — 편집 전후 AST 번들 불요.

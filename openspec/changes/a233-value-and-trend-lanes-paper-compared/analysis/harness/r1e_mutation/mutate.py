@@ -12,6 +12,8 @@
 #   cb — r1e2 ② 8번 「가」: 가드 제거 · < ↔ <= · N 을 전체 행으로 · N 에서 날짜 거름 빼기 · 상세 쪽 거름 전 수 · 사유 글자 · 두 사유 순서 · 창 합치기(옛 캐시 · 새 칸 없음 꼴) ·
 #        원 공시 칸 안 채움 · 판정 불가에서 cbOK · 정정본도 원 공시로.
 # r1e2(2026-12-15 사람 회신 「생존은 시험 전용 커밋으로」): L9 의 need 를 새 시험 TestR1e2ListCountsUnlistedRows 로 바꾸고 N7(Manager 하네스와 같은 변이)을 need 와 함께 더함.
+# r1e3(2026-12-15 Manager 「행 수가 아니라 서로 다른 접수번호 수」): 판정식이 len(got) < len(orig) 로 바뀌어 C1 · C2 · C5 · C7 앵커를 새 코드에 맞춤 — 변이 뜻은 그대로.
+#   새 줄 변이 C12~C15: 원 공시 쪽 행 수로 셈 · 상세 쪽 행 수로 셈 · 원 공시를 집합에 안 넣음 · 상세 접수번호를 한 값으로 뭉갬.
 # 실행: python3 -I <this> <워크트리 루트> [--dry] [묶음 이름 · 변이 id ...]   (실호출 0 — 시험은 지어낸 입력만 씀)
 import hashlib, os, sys
 
@@ -61,7 +63,10 @@ U9 = "TestR1e2ListCountsUnlistedRows"  # r1e2 ① — L9 생존을 닫는 시험
 N7T = "TestR1e2NegativeLiabilitiesWithNonPositiveEquity"
 # r1e2 ② 8번 「가」(원 공시 수 대 상세 수)
 LBF = "assemble_laneb.go"
-CG = "\tif len(sl.cb) < n {\n"
+CG = "\tif len(got) < len(orig) {\n"  # r1e3 — 서로 다른 접수번호 수 대조
+CDET = "\tfor _, x := range sl.cb {\n\t\tgot[x.FilingID] = true\n"
+CSET = "\t\t\torig[id] = true\n"
+R3 = "TestR1e3CBDistinctFilingIDs"
 CN = "\tfor _, id := range cb.Originals[sym] {\n\t\tif krFiledOnOrBefore(id, day) {\n"
 CR = "\t\tsl.d.missing = append(sl.d.missing, \"cvbd_detail_incomplete\")\n"
 CU = "\tif listed && (noData || len(sl.cb) == 0) {\n"
@@ -88,16 +93,20 @@ M = [
     ("D4", "liab", SC, [(LREASON, 'ScoreReasonLiabilitiesNeg = "total_liabilities_negativ"')], "사유 글자 값 바꿈", [UN, LA], []),
     ("N7", "liab", SC, [(LG, "\t\tif liab.Sign() < 0 && eq.Sign() > 0 {\n")], "자본총계가 양수일 때만 미채점(Manager 변이 N7 — 부채 음수 · 자본 0 이하는 다시 채점)", [N7T], []),
     ("C1", "cb", LBF, [(CG, "\tif false {\n")], "가드 제거(원 공시보다 상세가 적어도 확인 완료)", [CLB, CLA, CCA], []),
-    ("C2", "cb", LBF, [(CG, "\tif len(sl.cb) <= n {\n")], "< → <=(원 공시 수만큼 온 정상 상세 거부 — ⓑ · ⓓ)", [CLB, CLA], []),
+    ("C2", "cb", LBF, [(CG, "\tif len(got) <= len(orig) {\n")], "< → <=(원 공시 수만큼 온 정상 상세 거부 — ⓑ · ⓓ)", [CLB, CLA], []),
     ("C3", "cb", LBF, [(CN, "\tfor _, f := range cb.Filings[sym] {\n\t\tif id := f.FilingID; krFiledOnOrBefore(id, day) {\n")], "N 을 정정 포함 전체 행으로(ⓑ 정상 정정 거부)", [CLB, CLA], []),
     ("C4", "cb", LBF, [("\t\tif krFiledOnOrBefore(id, day) {\n", "\t\tif id != \"\" {\n")], "N 에서 단계 날짜 거름 빼기(ⓕ)", [CLB], []),
-    ("C5", "cb", LBF, [(CG, "\tif len(decs) < n {\n")], "상세 쪽을 단계 날짜 거름 전 수로 대조(ⓔ)", [CLB], []),
+    ("C5", "cb", LBF, [(CDET, "\tfor _, x := range decs {\n\t\tgot[x.FilingID] = true\n")], "상세 쪽을 단계 날짜 거름 전 수로 대조(ⓔ)", [CLB], []),
     ("C6", "cb", LBF, [(CR, CR.replace("cvbd_detail_incomplete", "cvbd_detail_incomplet"))], "사유 글자 값 바꿈", [CLB, CLA, CCA], []),
-    ("C7", "cb", LBF, [(CU, "\tif k := func() int {\n\t\tc := 0\n\t\tfor _, id := range cb.Originals[sym] {\n\t\t\tif krFiledOnOrBefore(id, day) {\n\t\t\t\tc++\n\t\t\t}\n\t\t}\n\t\treturn c\n\t}(); len(sl.cb) < k {\n" + CR + "\t\treturn nil\n\t}\n" + CU)], "두 사유 순서 뒤집기(상세 0건이 새 사유로 — ⓖ)", [CLB], []),
+    ("C7", "cb", LBF, [(CU, "\tif k := func() int {\n\t\tc := map[string]bool{}\n\t\tfor _, id := range cb.Originals[sym] {\n\t\t\tif krFiledOnOrBefore(id, day) {\n\t\t\t\tc[id] = true\n\t\t\t}\n\t\t}\n\t\treturn len(c)\n\t}(); len(sl.cb) < k {\n" + CR + "\t\treturn nil\n\t}\n" + CU)], "두 사유 순서 뒤집기(상세 0건이 새 사유로 — ⓖ)", [CLB], []),
     ("C8", "cb", OD, [(CMERGE, "")], "창 합치기에서 원 공시 칸을 안 옮김(세션 경로 가드가 조용히 꺼짐 — 옛 캐시 · 새 칸 없음 꼴)", [CLB, CLA, CCA], []),
     ("C9", "cb", OD, [(CADD, "")], "목록에서 원 공시 칸을 안 채움(가드가 조용히 꺼짐)", [CLB, CLA, CCA], []),
     ("C10", "cb", LBF, [(CR, CR + "\t\tsl.cbOK = true\n")], "판정 불가에서도 cbOK 를 세움(논리 손절이 판정됨)", [CLB, CLA, CCA], []),
     ("C11", "cb", OD, [(CBR, "\t\t\tif true {\n")], "대괄호 머리(정정본)도 원 공시로 셈(ⓑ 정상 정정 거부)", [CLB, CLA], []),
+    ("C12", "cb", LBF, [(CG, "\tif len(got) < func() int {\n\t\tc := 0\n\t\tfor _, id := range cb.Originals[sym] {\n\t\t\tif krFiledOnOrBefore(id, day) {\n\t\t\t\tc++\n\t\t\t}\n\t\t}\n\t\treturn c\n\t}() {\n")], "원 공시 쪽을 행 수로 셈(같은 원 공시가 두 창에 나온 정상 입력 거부 — r1e3 ⓐ)", [R3], []),
+    ("C13", "cb", LBF, [(CG, "\tif len(sl.cb) < len(orig) {\n")], "상세 쪽을 행 수로 셈(한 공시의 상세 두 행이 다른 공시의 빠짐을 가림 — r1e3 ⓑ)", [R3], []),
+    ("C14", "cb", LBF, [(CSET, "\t\t\t_ = id\n")], "원 공시를 집합에 안 넣음(가드가 조용히 꺼짐)", [CLB, CLA, CCA], []),
+    ("C15", "cb", LBF, [("\t\tgot[x.FilingID] = true\n", "\t\tgot[x.FilingID[:0]] = true\n")], "상세 접수번호를 한 값으로 뭉갬(상세가 둘 이상인 정상 입력 거부 — 첫 판 got[\"\"] 는 x 미사용으로 빌드 실패, [:0] 로 고침)", [CLB, R3], []),
     ("D5", "liab", SC, [(LMISS, "\t\t\titem4 = scoreScored(4, 0, nil)\n")], "미채점 대신 0점 채점", [UN, LA], []),
 ]
 

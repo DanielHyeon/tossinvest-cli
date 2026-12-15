@@ -1,0 +1,38 @@
+# a233 r1e3 — 8번 「가」 대조를 행 수 → 서로 다른 접수번호 수로 바꾸기 전 픽스처 전수(harness/r1e3_scan/scan.py, 사본 계측 · 원본 불변). 건수 · 시험 이름만.
+# 지금 = r1e2 행 수 규칙(1027d3644), 새 = 단계 날짜 이하 원 공시의 서로 다른 접수번호 수 > 단계 날짜 이하 상세의 서로 다른 접수번호 수 → cvbd_detail_incomplete.
+#
+## 실측 표본(건수만)
+- 상세 dart-16: 행 5 · 서로 다른 접수번호 5 · 한 접수번호 여러 행 0(회차 bd_tm 도 5 가지). 상세 dart-17: 행 0.
+- 목록 dart-08(1쪽): 행 100 · 중복 접수번호 0.
+→ 「한 접수번호 · 상세 여러 행」 꼴은 실측 표본에 없음(표본 둘뿐 — 실서버에 없다는 뜻은 아님, 5.2 에서 잴 것).
+#
+HEAD 1027d36445fb09499c3e4ae87813bb8df210fcdc · go test rc 0
+
+=== 양성 · 음성 대조 === 상세를 받은 자리 2
+    원 공시 행 2 · 접수번호 1 (중복 1) · 상세 행 1 · 접수번호 1 (여러 행 0) · listed True · noData False · 지금 cvbd_detail_incomplete → 새 ok: 1 · 시험 ['TestR1e3ScanNegDupOriginal']
+    원 공시 행 2 · 접수번호 2 (중복 0) · 상세 행 2 · 접수번호 1 (여러 행 1) · listed True · noData False · 지금 ok → 새 cvbd_detail_incomplete: 1 · 시험 ['TestR1e3ScanPosDupDetail']
+  새로 판정 불가 1 · 시험 ['TestR1e3ScanPosDupDetail']
+  판정 불가 → 확인 완료 1 · 시험 ['TestR1e3ScanNegDupOriginal']
+  한 접수번호 · 상세 여러 행이 있는 자리 1 · 원 공시 중복이 있는 자리 1
+
+=== 시험 전건(대조 밖) === 상세를 받은 자리 21
+    원 공시 행 0 · 접수번호 0 (중복 0) · 상세 행 0 · 접수번호 0 (여러 행 0) · listed False · noData True · 지금 ok → 새 ok: 4 · 시험 ['TestAssembleLaneBCBIntoFinFilter', 'TestAssembleLaneBLogicStopFromDocuments']
+    원 공시 행 0 · 접수번호 0 (중복 0) · 상세 행 0 · 접수번호 0 (여러 행 0) · listed True · noData True · 지금 cvbd_unmatched → 새 cvbd_unmatched: 1 · 시험 ['TestAssembleLaneBLogicStopFromDocuments']
+    원 공시 행 0 · 접수번호 0 (중복 0) · 상세 행 1 · 접수번호 1 (여러 행 0) · listed True · noData False · 지금 ok → 새 ok: 3 · 시험 ['TestAssembleLaneBLogicStopFromDocuments', 'TestR1e2CBDetailIncompleteLaneB']
+    원 공시 행 1 · 접수번호 1 (중복 0) · 상세 행 0 · 접수번호 0 (여러 행 0) · listed True · noData False · 지금 cvbd_unmatched → 새 cvbd_unmatched: 1 · 시험 ['TestAssembleLaneBLookAhead']
+    원 공시 행 1 · 접수번호 1 (중복 0) · 상세 행 0 · 접수번호 0 (여러 행 0) · listed True · noData True · 지금 cvbd_unmatched → 새 cvbd_unmatched: 1 · 시험 ['TestL1tLaneAKRConvertibleBondUnconfirmed']
+    원 공시 행 1 · 접수번호 1 (중복 0) · 상세 행 1 · 접수번호 1 (여러 행 0) · listed True · noData False · 지금 ok → 새 ok: 4 · 시험 ['TestAssembleLaneBCBIntoFinFilter', 'TestR1e2CBDetailIncompleteLaneA', 'TestR1e2CBDetailIncompleteLaneB']
+    원 공시 행 2 · 접수번호 2 (중복 0) · 상세 행 0 · 접수번호 0 (여러 행 0) · listed True · noData True · 지금 cvbd_unmatched → 새 cvbd_unmatched: 1 · 시험 ['TestR1e2CBDetailIncompleteLaneB']
+    원 공시 행 2 · 접수번호 2 (중복 0) · 상세 행 1 · 접수번호 1 (여러 행 0) · listed True · noData False · 지금 cvbd_detail_incomplete → 새 cvbd_detail_incomplete: 5 · 시험 ['TestR1e2CBDetailIncompleteCached', 'TestR1e2CBDetailIncompleteLaneA', 'TestR1e2CBDetailIncompleteLaneB']
+    원 공시 행 2 · 접수번호 2 (중복 0) · 상세 행 2 · 접수번호 2 (여러 행 0) · listed True · noData False · 지금 ok → 새 ok: 1 · 시험 ['TestR1e2CBDetailIncompleteLaneB']
+  새로 판정 불가 0 · 시험 []
+  판정 불가 → 확인 완료 0 · 시험 []
+  한 접수번호 · 상세 여러 행이 있는 자리 0 · 원 공시 중복이 있는 자리 0
+
+원본 sha256 불변 · HEAD 시작 = 끝: True
+rc=0
+
+## 판정
+- 시험 전건에서 상세를 받은 자리 21: 새로 판정 불가 0 · 판정 불가 → 확인 완료 0(시험 전건에는 두 중복 꼴이 없어 판정이 하나도 안 바뀜).
+- 양성 대조(상세 한 접수번호 두 행 + 다른 원 공시 상세 빠짐): 지금 확인 완료(가려짐) → 새 판정 불가.
+- 음성 대조(같은 원 공시 목록 두 번 · 상세 전건): 지금 판정 불가(잘못 거부) → 새 확인 완료.

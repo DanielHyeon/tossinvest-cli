@@ -110,3 +110,38 @@ CONTROL-END (무변이) SURVIVED []
 SOURCE sha256 8446a374a5a84bed6305ffce9437a3924b46210d6effb6f8f855aa5cd7e54daf unchanged
 합계 CAUGHT 11 · need/deny 어긋남 0
 rc=0
+
+# ── r1e3(2026-12-15, 8번 「가」 대조를 서로 다른 접수번호 수로) — cb 묶음 C1~C15, 앵커는 새 판정식 len(got) < len(orig) 에 맞춤(C1 · C2 · C5 · C7), C12~C15 새 줄 변이 ──
+# 실행: python3 -I analysis/harness/r1e_mutation/mutate.py <wt> cb (사본 · 메모리 상한 6G · 원본 sha 불변). 시각 2026-12-15T20:47:54+09:00
+# 첫 판에서 C15 는 변이 문장이 x 를 안 써 BUILD-FAIL(하네스 잘못 — 생존 아님) → got[x.FilingID[:0]] 로 고쳐 C15 만 재실행.
+## 첫 판(C1~C15)
+SOURCE sha256 84ce4f41c22d30f49f4d9b3e2bf86847bcb6d8999c80ddeebf81a139fc26a840
+CONTROL (무변이) SURVIVED []
+C1 [cb] CAUGHT OK | 가드 제거(원 공시보다 상세가 적어도 확인 완료) | assemble_laneb.go | need ['TestR1e2CBDetailIncompleteLaneB', 'TestR1e2CBDetailIncompleteLaneA', 'TestR1e2CBDetailIncompleteCached'] deny [] | 잡은 시험: TestR1e2CBDetailIncompleteCached, TestR1e2CBDetailIncompleteLaneA, TestR1e2CBDetailIncompleteLaneB, TestR1e3CBDistinctFilingIDs
+C2 [cb] CAUGHT OK | < → <=(원 공시 수만큼 온 정상 상세 거부 — ⓑ · ⓓ) | assemble_laneb.go | need ['TestR1e2CBDetailIncompleteLaneB', 'TestR1e2CBDetailIncompleteLaneA'] deny [] | 잡은 시험: TestAssembleLaneBLogicStopFromDocuments, TestR1e2CBDetailIncompleteLaneA, TestR1e2CBDetailIncompleteLaneB, TestR1e3CBDistinctFilingIDs
+C3 [cb] CAUGHT OK | N 을 정정 포함 전체 행으로(ⓑ 정상 정정 거부) | assemble_laneb.go | need ['TestR1e2CBDetailIncompleteLaneB', 'TestR1e2CBDetailIncompleteLaneA'] deny [] | 잡은 시험: TestR1e2CBDetailIncompleteLaneA, TestR1e2CBDetailIncompleteLaneB
+C4 [cb] CAUGHT OK | N 에서 단계 날짜 거름 빼기(ⓕ) | assemble_laneb.go | need ['TestR1e2CBDetailIncompleteLaneB'] deny [] | 잡은 시험: TestR1e2CBDetailIncompleteLaneB
+C5 [cb] CAUGHT OK | 상세 쪽을 단계 날짜 거름 전 수로 대조(ⓔ) | assemble_laneb.go | need ['TestR1e2CBDetailIncompleteLaneB'] deny [] | 잡은 시험: TestR1e2CBDetailIncompleteLaneB
+C6 [cb] CAUGHT OK | 사유 글자 값 바꿈 | assemble_laneb.go | need ['TestR1e2CBDetailIncompleteLaneB', 'TestR1e2CBDetailIncompleteLaneA', 'TestR1e2CBDetailIncompleteCached'] deny [] | 잡은 시험: TestR1e2CBDetailIncompleteCached, TestR1e2CBDetailIncompleteLaneA, TestR1e2CBDetailIncompleteLaneB, TestR1e3CBDistinctFilingIDs
+C7 [cb] CAUGHT OK | 두 사유 순서 뒤집기(상세 0건이 새 사유로 — ⓖ) | assemble_laneb.go | need ['TestR1e2CBDetailIncompleteLaneB'] deny [] | 잡은 시험: TestAssembleLaneBLookAhead, TestL1tLaneAKRConvertibleBondUnconfirmed, TestR1e2CBDetailIncompleteLaneB
+C8 [cb] CAUGHT OK | 창 합치기에서 원 공시 칸을 안 옮김(세션 경로 가드가 조용히 꺼짐 — 옛 캐시 · 새 칸 없음 꼴) | opendart.go | need ['TestR1e2CBDetailIncompleteLaneB', 'TestR1e2CBDetailIncompleteLaneA', 'TestR1e2CBDetailIncompleteCached'] deny [] | 잡은 시험: TestR1e2CBDetailIncompleteCached, TestR1e2CBDetailIncompleteLaneA, TestR1e2CBDetailIncompleteLaneB, TestR1e3CBDistinctFilingIDs
+C9 [cb] CAUGHT OK | 목록에서 원 공시 칸을 안 채움(가드가 조용히 꺼짐) | opendart.go | need ['TestR1e2CBDetailIncompleteLaneB', 'TestR1e2CBDetailIncompleteLaneA', 'TestR1e2CBDetailIncompleteCached'] deny [] | 잡은 시험: TestR1e2CBDetailIncompleteCached, TestR1e2CBDetailIncompleteLaneA, TestR1e2CBDetailIncompleteLaneB, TestR1e3CBDistinctFilingIDs
+C10 [cb] CAUGHT OK | 판정 불가에서도 cbOK 를 세움(논리 손절이 판정됨) | assemble_laneb.go | need ['TestR1e2CBDetailIncompleteLaneB', 'TestR1e2CBDetailIncompleteLaneA', 'TestR1e2CBDetailIncompleteCached'] deny [] | 잡은 시험: TestR1e2CBDetailIncompleteCached, TestR1e2CBDetailIncompleteLaneA, TestR1e2CBDetailIncompleteLaneB, TestR1e3CBDistinctFilingIDs
+C11 [cb] CAUGHT OK | 대괄호 머리(정정본)도 원 공시로 셈(ⓑ 정상 정정 거부) | opendart.go | need ['TestR1e2CBDetailIncompleteLaneB', 'TestR1e2CBDetailIncompleteLaneA'] deny [] | 잡은 시험: TestR1e2CBDetailIncompleteLaneA, TestR1e2CBDetailIncompleteLaneB
+C12 [cb] CAUGHT OK | 원 공시 쪽을 행 수로 셈(같은 원 공시가 두 창에 나온 정상 입력 거부 — r1e3 ⓐ) | assemble_laneb.go | need ['TestR1e3CBDistinctFilingIDs'] deny [] | 잡은 시험: TestR1e3CBDistinctFilingIDs
+C13 [cb] CAUGHT OK | 상세 쪽을 행 수로 셈(한 공시의 상세 두 행이 다른 공시의 빠짐을 가림 — r1e3 ⓑ) | assemble_laneb.go | need ['TestR1e3CBDistinctFilingIDs'] deny [] | 잡은 시험: TestR1e3CBDistinctFilingIDs
+C14 [cb] CAUGHT OK | 원 공시를 집합에 안 넣음(가드가 조용히 꺼짐) | assemble_laneb.go | need ['TestR1e2CBDetailIncompleteLaneB', 'TestR1e2CBDetailIncompleteLaneA', 'TestR1e2CBDetailIncompleteCached'] deny [] | 잡은 시험: TestR1e2CBDetailIncompleteCached, TestR1e2CBDetailIncompleteLaneA, TestR1e2CBDetailIncompleteLaneB, TestR1e3CBDistinctFilingIDs
+C15 [cb] BUILD-FAIL BAD | 상세 접수번호를 한 값으로 뭉갬(상세가 둘 이상인 정상 입력 거부) | assemble_laneb.go | need ['TestR1e2CBDetailIncompleteLaneB', 'TestR1e3CBDistinctFilingIDs'] deny [] | 잡은 시험: ./assemble_laneb.go:293:9: declared and not used: x
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 84ce4f41c22d30f49f4d9b3e2bf86847bcb6d8999c80ddeebf81a139fc26a840 unchanged
+합계 BUILD-FAIL 1 · CAUGHT 14 · need/deny 어긋남 1
+rc=0
+## C15 재실행
+SOURCE sha256 84ce4f41c22d30f49f4d9b3e2bf86847bcb6d8999c80ddeebf81a139fc26a840
+CONTROL (무변이) SURVIVED []
+C15 [cb] CAUGHT OK | 상세 접수번호를 한 값으로 뭉갬(상세가 둘 이상인 정상 입력 거부 — 첫 판 got[""] 는 x 미사용으로 빌드 실패, [:0] 로 고침) | assemble_laneb.go | need ['TestR1e2CBDetailIncompleteLaneB', 'TestR1e3CBDistinctFilingIDs'] deny [] | 잡은 시험: TestR1e2CBDetailIncompleteLaneB, TestR1e3CBDistinctFilingIDs
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 84ce4f41c22d30f49f4d9b3e2bf86847bcb6d8999c80ddeebf81a139fc26a840 unchanged
+합계 CAUGHT 1 · need/deny 어긋남 0
+rc=0
+## 결론: CAUGHT 15/15 · need/deny 어긋남 0(C15 는 재실행 판 기준) · 생존 0

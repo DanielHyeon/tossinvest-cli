@@ -51,3 +51,16 @@ stages old 2726 new 2726 · reports old 174 new 174
 {"stages": 2726, "rel_same": 2726, "signals_same": 2726, "inputs_same": 2720, "inputs_rules_only": 0, "inputs_rules_only_other_sha": 0, "accounts_same": 2726, "accounts_sha_only": 0, "stamped_stages": 514, "unstamped_stages": 2212, "new_sha_is_input_without_rules": 0, "fixture_no_hash": 0, "reports": 174, "reports_same": 170, "reports_stamp_only": 0, "BAD": 0, "permuted_same_bytes": 10}
 HEAD 시작 = 끝: True
 rc=0
+
+# ── r1e3 A/B: 1027d3644 ↔ 작업 트리(서로 다른 접수번호 수 대조) — harness/r1e_ab/ab.py, 새 쪽 r1e3_cb_test.go 뺌 · 2026-12-15T20:54:37+09:00 ──
+옛 1027d3644 ↔ 새(작업 트리) 사이 바뀐 패키지 파일: ['assemble_laneb.go', 'opendart.go'] · 작업 트리 미커밋: [' M tools/a233-lane-paper-compare/assemble_laneb.go', ' M tools/a233-lane-paper-compare/opendart.go', '?? tools/a233-lane-paper-compare/r1e3_cb_test.go']
+기존 시험 파일 중 바뀐 것(새 쪽은 새 바이트로 돎): []
+mode extract · base 1027d3644 · HEAD 1027d36445fb09499c3e4ae87813bb8df210fcdc · 새 쪽에서 뺀 시험 파일 ['r1e3_cb_test.go']
+판 옛 2026-12-14 ca6691153ef7 · 새 2026-12-14 ca6691153ef7
+old: go test rc 0
+new: go test rc 0
+stages old 2726 new 2726 · reports old 174 new 174
+갈린 순번(맵 순회 순서 — 다중집합 동일): 002588 002590 002592 002594 002596 002598 R000156 R000157 · ['days/KR/2027-01-04/signals']
+{"stages": 2726, "rel_same": 2726, "signals_same": 2726, "inputs_same": 2720, "inputs_rules_only": 0, "inputs_rules_only_other_sha": 0, "accounts_same": 2726, "accounts_sha_only": 0, "stamped_stages": 514, "unstamped_stages": 2212, "new_sha_is_input_without_rules": 0, "fixture_no_hash": 0, "reports": 174, "reports_same": 172, "reports_stamp_only": 0, "BAD": 0, "permuted_same_bytes": 8}
+HEAD 시작 = 끝: True
+rc=0
