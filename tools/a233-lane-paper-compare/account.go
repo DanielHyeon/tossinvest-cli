@@ -423,6 +423,9 @@ func CheckRecords(l Ledger, log DayLog) error {
 			}
 		}
 	}
+	if err := checkNewBuyDup(l); err != nil {
+		return err
+	}
 	for id, ts := range log.Trades {
 		if id != AccountA && id != AccountB && id != AccountBNoAvg {
 			return fmt.Errorf("a233: trades for unknown account %q", id)
@@ -437,6 +440,37 @@ func CheckRecords(l Ledger, log DayLog) error {
 					return err
 				}
 			}
+		}
+	}
+	return nil
+}
+
+// checkNewBuyDup 은 같은 계좌 · 시장 · 종목의 신규 매수(매수 · New) 주문이 두 줄 이상인 원장을 거절함(외부 리뷰 4번, 사람 회신 2026-12-15).
+// 신호 단계는 한 종목에 신규 매수를 한 줄만 내므로(후보 중복 거절 · 체결 단계가 그 시장 매수를 전부 소비) 두 줄이면 상태 파일이 손상된 것 —
+// 체결 단계가 한 줄을 골라 쓰거나 두 번 사지 않게 무엇이 겹쳤는지(계좌 · 시장 · 종목 · 줄 수)를 싣고 멈춤. 신규 아닌 주문의 중복은 범위 밖.
+func checkNewBuyDup(l Ledger) error {
+	type key struct {
+		id     string
+		market Market
+		symbol string
+	}
+	n := map[key]int{}
+	var keys []key // 처음 나온 순서 — 오류 문구가 맵 순회 순서에 흔들리지 않게 함
+	for _, a := range l.Accounts {
+		for _, o := range a.Orders {
+			if o.Side != SideBuy || !o.New {
+				continue
+			}
+			k := key{id: a.ID, market: o.Market, symbol: o.Symbol}
+			if n[k] == 0 {
+				keys = append(keys, k)
+			}
+			n[k]++
+		}
+	}
+	for _, k := range keys {
+		if n[k] > 1 {
+			return fmt.Errorf("a233: account %s %s %s: %d new buy orders for one symbol — the ledger is damaged (rejected, none chosen)", k.id, k.market, k.symbol, n[k])
 		}
 	}
 	return nil
