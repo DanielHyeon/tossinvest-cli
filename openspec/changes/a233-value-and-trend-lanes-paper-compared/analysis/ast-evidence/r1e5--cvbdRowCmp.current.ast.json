@@ -1,0 +1,70 @@
+{
+  "file": "tools/a233-lane-paper-compare/assemble_laneb.go",
+  "source_sha256": "5f76dd688f4167747774cbbc717bc75bfec6ef7aa507d1a5a8147c5ea5d642eb",
+  "package": "main",
+  "function": "cvbdRowCmp",
+  "signature": "cvbdRowCmp(params=2, results=1)",
+  "start": {
+    "line": 323,
+    "column": 1
+  },
+  "end": {
+    "line": 328,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 324,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 325,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 327,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 324,
+        "column": 10
+      },
+      "text": "strings.Compare"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 327,
+        "column": 9
+      },
+      "text": "cmp.Compare"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 324,
+        "column": 5
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

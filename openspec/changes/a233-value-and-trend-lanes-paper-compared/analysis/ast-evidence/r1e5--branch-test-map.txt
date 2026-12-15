@@ -1,0 +1,50 @@
+# a233 r1e5 Branch Test Map — 편집 전 1692ab3bf ↔ 편집 후 0b382ac98(생산 커밋). 이 도구 폴더는 change base 밖이라 gate ⑤ 대상 아님 — 보조 증거.
+# AST: tools/logic-map(--file --func) 산출물 r1e5--<함수>.{before,after,current}.ast.json. after · current 는 HEAD 98629edb3 바이트에서 다시 뽑아 cmp 로 같음 확인.
+# 정렬: python3 -I harness/r1d2_flm/btm.py <워크트리> 1692ab3bf 0b382ac98 r1e5 laneBLoad reporter.head (rc 0) — 출력 그대로 §1.
+# 분기 → 시험 → 그 분기를 없앤 변이(판정은 measurements/r1e5-mutation-run5.txt — 44 중 CAUGHT 43 · C5 동등, 표는 mutation/r1e5-mutations.txt).
+
+## 1. btm.py 출력
+## laneBLoad (tools/a233-lane-paper-compare/assemble_laneb.go) 분기 26 → 27 · 반환 10 → 10
+  같음 21개
+  + 새로 B22 range @282: for _, x := range sl.cb {
+  + 새로 B23 range @288: for _, id := range cb.Held[sym] {
+  + 새로 B24 if @289: if krFiledOnOrBefore(id, day) && !got[id] {
+  + 새로 B25 if @293: if !heldOK {
+  같음 1개 (번호만 바뀜: B22→B26)
+  - 사라짐 B23 range @287: for _, id := range cb.Originals[sym] {
+  - 사라짐 B24 if @288: if krFiledOnOrBefore(id, day) {
+  - 사라짐 B25 range @293: for _, x := range sl.cb {
+  - 사라짐 B26 if @296: if len(got) < len(orig) {
+  + 새로 B27 if @304: if !ok {
+
+## reporter.head (tools/a233-lane-paper-compare/report.go) 분기 58 → 58 · 반환 26 → 26
+  같음 58개
+  (호출 130 → 131: r.cvbdCountLine(line) 한 줄 — 분기 변화 없음)
+
+## 2. 새 · 바뀐 분기 ↔ 시험 ↔ 없앤 변이
+# laneBLoad
+B22 range @282 sl.cb → got                 | TestR1e3CBDistinctFilingIDs · TestR1e2CBDetailIncompleteLaneB | C15(상세 접수번호 뭉갬) · C13(상세 하나면 모든 행 확인)
+B23 range @288 보류 행 걷기                  | TestR1e5CBUnitRule · TestR1e5LaneA · TestAssembleLaneBLogicStopFromDocuments | U8(보류 검사 뺌)
+B24 if @289 단계 날짜 이하 && 상세 없음      | TestR1e5CBUnitRule(「ok: a held row filed after the stage is not checked」) | U9b(날짜 거름 뺌) · U8(조건 결과 뺌)
+B25 if @293 !heldOK → 사유                   | TestR1e5CBUnitRule(두 사유 동시 · 상세 0건 옆 보류) | U17(사유를 단위 확인 뒤로) · U10(사유 글자 맞바꿈) · U18(cbOK 를 세움)
+B26 if (옛 B22) listed && 상세 0건 → unmatched | 기존 시험(번호만 바뀜) | C7(두 사유 순서 뒤집기)
+B27 if @304 !ok → cvbd_detail_incomplete     | TestR1e2CBDetailIncomplete{LaneB,LaneA,Cached} · TestR1e5CBUnitRule | C1(가드 제거) · C10(판정 불가에서도 cbOK) · C6(사유 글자 값)
+사라진 B23~B26(옛 원 공시 수 대조) — 옛 C 묶음은 새 자리로 옮김(대응표 mutation/r1e5-mutations.txt §2).
+
+# cvbdUnits(새 함수, assemble_laneb.go) 분기 8 · 반환 4
+B1 range @340 원 공시 집합                   | TestR1e5CBUnitRule | C14(집합에 안 넣음)
+B2 range @345 목록 행 걷기                   | 전 시험(행이 하나라도 있는 장면)
+B3 if @346 단계 날짜 뒤 || 중복              | TestR1e5CBUnitRule(「ok: a correction filed after the stage is not a row」) · TestR1e5UnitsDirect(중복 걷기 · 대조) | U7(날짜 거름 뺌) · U6 = C12(중복 걷기 뺌)
+B4 if @351 접수번호 숫자 아님                | TestR1e5UnitsDirect | U15(건너뜀)
+B5 range @358 늦은 것부터 훑기               | TestR1e5CBUnitRule · TestR1e5SameDay | U3(순서 뒤집기) · U5(두 줄 순서 바꿈) · U4b(같은 날 묶음)
+B6 if @359 상세 없는 행                      | TestR1e5CBUnitRule · TestR1e5SameDay | U24(가드 뺌) · U13 · U11 · U12(덮임 수)
+B7 if @360 덮개 없음 → 판정 불가             | TestR1e5CBUnitRule · TestR1e5SameDay | U23(가드 뺌) · C2(경계 한 칸) · U1(덮개 소진 뺌)
+B8 if @366 머리 행 → 덮개 하나               | TestR1e5CBUnitRule | U2(원 공시도 덮개) · C3 · C11 · K4(머리 행 분류)
+# cvbdRowCmp(새 함수) 분기 1 · 반환 2
+B1 if @324 접수일 먼저                       | TestR1e5SameDay(접수일이 먼저) | U16(접수일 열쇠 뺌)
+(반환 2: 접수번호 숫자 비교)                 | TestR1e5SameDay · TestR1e5UnitsDirect(999 vs 1000) | U4(같은 날 가름 뺌) · U14(문자열 비교)
+# reporter.cvbdCountLine(새 함수, report_cvbd.go) 분기 5 · 반환 1
+B1 if @14 기록 없는 기간                     | TestR1e5ReportCounts · 골든 두 시험 | U22
+B2 · B3 range 단계 · 기록 걷기               | TestR1e5ReportCounts | U21(덮임을 기록 수로)
+B4 if @22 미확인 셈                          | TestR1e5ReportCounts | U25(조건 뺌) · U19(두 수 맞바꿈)
+B5 if @25 보류 셈                            | TestR1e5ReportCounts | U26(조건 뺌) · U19 · U20
