@@ -1,0 +1,72 @@
+package main
+
+import (
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/JungHoonGhae/tossinvest-cli/internal/official"
+)
+
+// r1d2_guard_test.go 는 ④ · ⑥ 에서 새로 생긴 거절 갈래 중 r1d2_redirect_test.go · r1d2_bar_test.go 가 닿지 않던 자리를 고정함
+// (Branch Test Map r1d2 — openRecordedOfficial B1 · B2, minuteInvalidDropped 의 Atoi 실패 · 0 이하). 입력은 전부 지어낸 값, 실호출 0.
+
+// TestR1d2OpenRecordedRefusesUnusableBase 는 openRecordedOfficial 이 기준 주소에서 허용 주소를 못 뽑으면(빈 값 · 해석 실패 · 호스트 없음 ·
+// http(s) 아닌 scheme) 클라이언트를 돌려주지 않고 거절함을 고정함 — 기록 전송에 기준 주소가 안 박힌 채 쓰이는 길이 없음. 거절 문구에 주소를 싣지 않음.
+// 자격 파일을 못 여는 경우(officialOpen 오류)도 그 오류를 그대로 돌려줌.
+func TestR1d2OpenRecordedRefusesUnusableBase(t *testing.T) {
+	for _, base := range []string{"", "127.0.0.1:18080", "http:///api", "ftp://127.0.0.1:18080", "file:///tmp/x"} {
+		cnt := &r1d2Count{}
+		rec := &sourceRecorder{now: time.Now}
+		c, err := openRecordedOfficial(r1d2Config(t, true), rec, cnt, official.WithBaseURL(base))
+		if err == nil || c != nil {
+			t.Errorf("base %q: client %v err %v, want refused", base, c, err)
+			continue
+		}
+		if !strings.Contains(err.Error(), "기준 주소를 해석하지 못해 거부") {
+			t.Errorf("base %q: err %v, want the base refusal", base, err)
+		}
+		if base != "" && strings.Contains(err.Error(), base) || strings.Contains(err.Error(), "127.0.0.1") {
+			t.Errorf("base %q: refusal %q carries the address", base, err)
+		}
+		if rec.origin != nil || cnt.n != 0 {
+			t.Errorf("base %q: origin %v · base calls %d, want nil · 0", base, rec.origin, cnt.n)
+		}
+	}
+	// 대조: 같은 꼴의 쓸 수 있는 기준 주소는 열림(거절이 모든 입력을 막는 것이 아님).
+	rec := &sourceRecorder{now: time.Now}
+	if _, err := openRecordedOfficial(r1d2Config(t, true), rec, &r1d2Count{}, official.WithBaseURL("http://127.0.0.1:18080")); err != nil || rec.origin == nil {
+		t.Fatalf("usable base refused: %v (origin %v)", err, rec.origin)
+	}
+	// 자격 디렉터리가 비면 officialOpen 오류 그대로 — 기준 주소 검사까지 안 감.
+	rec2 := &sourceRecorder{now: time.Now}
+	if c, err := openRecordedOfficial(t.TempDir(), rec2, &r1d2Count{}, official.WithBaseURL("http://127.0.0.1:18080")); err == nil || c != nil || rec2.origin != nil {
+		t.Errorf("empty config dir: client %v err %v origin %v, want the open error", c, err, rec2.origin)
+	} else if strings.Contains(err.Error(), "기준 주소") {
+		t.Errorf("empty config dir: err %v came from the base check, want officialOpen's", err)
+	}
+}
+
+// TestR1d2MinuteInvalidDroppedParse 는 리포트가 minute_invalid detail 을 읽는 규칙을 고정함: 첫 낱말 「dropped=N」 의 N 이 양의 정수일 때만 셈,
+// 그 밖(빈 값 · 다른 낱말 · 숫자 아님 · 0 · 음수)은 0 으로 삼키지 않고 「셈 불가」 로 감.
+func TestR1d2MinuteInvalidDroppedParse(t *testing.T) {
+	for _, cs := range []struct {
+		in string
+		n  int
+		ok bool
+	}{
+		{"dropped=3 first=09:05", 3, true},
+		{"dropped=1", 1, true},
+		{"", 0, false},
+		{"first=09:05 dropped=3", 0, false},
+		{"dropped=x first=09:05", 0, false},
+		{"dropped=0 first=09:05", 0, false},
+		{"dropped=-2 first=09:05", 0, false},
+		{"garbled", 0, false},
+	} {
+		n, ok := minuteInvalidDropped(cs.in)
+		if ok != cs.ok || ok && n != cs.n {
+			t.Errorf("minuteInvalidDropped(%q) = %d %v, want %d %v", cs.in, n, ok, cs.n, cs.ok)
+		}
+	}
+}

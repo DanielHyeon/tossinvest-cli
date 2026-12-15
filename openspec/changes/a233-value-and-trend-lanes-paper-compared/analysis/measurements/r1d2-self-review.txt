@@ -1,0 +1,58 @@
+# a233 r1d2 자기 리뷰 — 커밋 ④ c057abef6 · ⑤ e68708d9a · ⑥ 0115c9106(브랜치 feat/a233-r1d-review-fixes, 시작 b98bfd7d9).
+# 보안 변경(④)이 들어 있어 생략하지 않음. 외부 리뷰 · Manager 검증은 아님 — 구현자가 자기 diff 를 다시 읽은 기록.
+# 「확인」 = 코드를 읽었거나 시험 · 측정으로 봄. 「추정」 = 읽지 않았거나 돌려 보지 않음.
+
+## ④ 공식 API 리다이렉트 거부 + 기록 전송의 주소 허용 목록(외부 리뷰 5번)
+확인
+- internal/official 이 3xx 를 다루는 길(읽음): client.go doRequest(203–222행)가 c.hc.Do 를 부름 → send(335–381행)의 재시도 고리는
+  code == 401 일 때만(359행), 그 밖은 classifyStatus(377–378행) → errors.go classifyStatus(39–61행)에서 3xx 는 default 갈래 *APIError{Code, Body}.
+  토큰: token.go exchange(132–182행) — 주소는 m.base+"/oauth2/token"(시세와 같은 기준 주소), 200 아니면 classifyStatus(163–164행). refresh(110–128행).
+  도구 쪽 official.go officialErrorOutcome(657–685행): APIError → "official_api_<code>", 상태 unconfirmed, 일시 실패 걸쇠 아님.
+  → CheckRedirect 가 ErrUseLastResponse 를 돌려주면 3xx 는 기존 「2xx 아님」 오류 길 그대로(새 오류 종류 없음). 시험 ①②③ 이 APIError 코드와 사유
+  official_api_<code> 를 단언함.
+- 토큰 교환도 같은 http.Client 를 씀: WithHTTPClient 로 넣은 hc 가 newTokenManager(creds, c.base, cacheFile, c.hc)(client.go 121행)에 넘어감 —
+  시험 ③(307 · 308, 401 경유 포함)에서 키 · 비밀키 글자가 정상 호스트 A 에 각 1번, 다른 호스트 B 에 0번.
+- 허용 주소의 출처: c.BaseURL()(client.go 183–188행 — 클라이언트가 실제로 부를 기준 주소, 유일하게 내보낸 접근자; defaultBaseURL 은 비공개 21행).
+  요청에서 읽지 않음(변이 H12 가 그 꼴을 잡음). scheme · Hostname · Port 세 칸 정확 일치 — 접두 · 접미 · 포트 생략 대 :80 을 다르게 봄(L4, 변이 H4–H8).
+- 거절은 base 전송을 부르기 전(L4 base 호출 0, 변이 H11), 요청 본문을 닫음, 거절 문구에 주소 · 질의 없음(L4).
+- origin 이 nil(openRecordedOfficial 을 안 거친 기록 전송)이면 전부 거절 — 시험만 검사를 끄는 길 없음(L4N, 변이 H13).
+- 정상 요청을 거절하지 않음: r1d2-hostscan.txt — 패키지 전 시험의 기록 전송 요청 930 중 기준 주소 있는 919(33 시험) 불일치 0. 기준 주소 없는 11 은
+  TestSourceRecorderHashesReceivedBodyOnAllowListOnly 하나(직접 만든 sourceRecorder) — 그 시험은 origin 한 줄을 넣어 고침(아래 「바뀐 기존 시험」).
+- A/B c4(b98bfd7d9 ↔ c057abef6): 단계 2726 · 리포트 174 전부 바이트 동일(판 3; 판 1 · 2 에서는 한 시험의 맵 순회 순번 6 개가 섞였고 다중집합 동일) — r1d2-ab.txt.
+남은 약점(고치지 않음 — 보고만)
+- 3xx 토큰 실패는 auth 걸쇠를 안 걸어 run 안에서 다음 논리 호출마다 같은 정상 호스트 A 로 토큰 POST 를 다시 보낼 수 있음 — 5xx 토큰 실패와 같은
+  기존 동작(추정: run 의 호출 상한이 묶음, 횟수는 안 잼). 다른 호스트로는 안 감(확인: 시험 ②③).
+- 엔진 쪽 공식 클라이언트 internal/official/client.go newOfficialHTTPClient(127–138행)는 &http.Client{Timeout, Transport} 로 CheckRedirect 가 없음 →
+  같은 약점(토큰 교환 POST 가 307/308 을 따라 다른 호스트로 본문째 갈 수 있음 — Go 기본 동작). 코드를 읽어 확인, 실행은 안 함. 대조: 같은 패키지
+  a112_mbus_read.go 159행 · 도구 disclosure_http.go 119행 · internal/execgw/replay_transport.go 178행은 CheckRedirect 가 있음. internal/ 편집 금지라
+  별도 change 후보로만 적음(High-risk 인증 경로).
+- openRecordedOfficial 의 새 거절 갈래(쓸 수 없는 기준 주소 · officialOpen 오류)는 이 함수 경유 직접 시험 없음 — branch-test-map 「덮이지 않은 것」.
+
+## ⑤ 「개장 지연」 줄은 레인 A 만
+확인: 줄에서 B · B-noavg 칸을 빼고 까닭 꼬리(reportOpenDelayedLaneB)를 붙임 — 세는 조건(EventHeld && ReasonOpenDelayed)은 그대로. A/B c5: 옛 줄의
+  B · B-noavg 수는 바뀐 픽스처 하나 밖에서 전부 0(구조상 0 이라는 주장 실측), 옛 줄을 새 꼴로 바꾸면 리포트 바이트 동일 — r1d2-ab.txt. 변이 O1–O3 CAUGHT.
+
+## ⑥ 고가 < 저가 봉 = 값 결함(외부 리뷰 1번 「가」, D10 125)
+확인
+- 가드는 regular 의 거래량 갈래 뒤(네 가격이 다 읽힌 봉에만): 결함이면 기존 길 그대로 — 네 가격 nil, fillDay 의 minute_invalid(dropped · first),
+  보유 종목은 markStopUnjudged → 다음 유효 봉 stopAt 에서 delayed_stop. 결함 봉 값은 체결가 · 기준가에 안 들어감(DST: 체결가 = 다음 유효 봉의
+  min(손절가, 시가), Level = 저장된 손절가).
+- 넓은 관계(시가 · 종가가 고저 밖)는 안 넣음 — WIDE 가 고정, 변이 B3 CAUGHT. 고가 = 저가 는 정상 — EQ(단 변이 B1 은 다른 시험 panic 으로 잡혀
+  EQ 의 반증력은 이 판으로 미증명 — r1d2-mutations.txt).
+- 이 가드가 거절할 정상 입력: r1d2-barscan.txt — 패키지 전 시험의 값 결함 아닌 정규장 봉 654,719(129 시험) 중 고가 < 저가 0. A/B c6: 단계 · 리포트
+  전부 같음(지연 손절 줄 정규화 뒤), 새 사건이 나온 기존 시험 0 — 기존 시험 결과를 하나도 안 바꿈.
+- 새 사건 조건(account_day.go fillDay 분 고리 뒤): position 보유 && StopUnjudged && len(bad[sym]) > 0 → exit_unavailable · bar_malformed_no_valid_bar.
+  StopUnjudged 는 stopAt 이 유효 봉을 볼 때 풀므로(account.go 971–975행, 0115c9106 기준) 「결함 봉 뒤 유효 봉 없음」 과 같음. 그날 분봉 통째 없음(why != "")은 bad 가
+  nil 이라 기존 exit_unavailable 로만 셈(중복 없음). FLM 정렬: r1d2--branch-test-map.txt.
+- RegularBars(session.go 180행)는 이제 고가 < 저가 봉에서 오류를 냄 — 생산 호출자 0(시험만), 영향 없음(rg 로 확인).
+- 결함 오류 문구에 원시 고가 · 저가 글자가 실림 — 그 오류는 RegularBars 반환에만 나가고 기록 · 리포트에 안 실림(확인: mb.bad 를 읽는 곳은 session.go 188행 하나).
+남은 것
+- 변이 B7(사유 글자 값) · B11(유효 봉 없음 셈이 사유를 안 봄) 생존 — 시험을 더하지 않고 보고(브리프). 닫는 법 후보는 r1d2-mutations.txt.
+- ⓓ 「기존 결함 봉과 같은 결과」 7 장면은 고치기 전 전부 갈렸음(RED 122행 7 줄 — r1d2-red.txt). 그 시험의 「비교가 헛돌지 않음」 검사는 GREEN 때 따옴표 결함을 고침.
+
+## 바뀐 기존 시험 줄(허용 목록 밖 셋 포함)
+- run_cmd_test.go TestSourceRecorderHashesReceivedBodyOnAllowListOnly: `origin, _ := url.Parse(srv.URL)` 한 줄 + 리터럴에 `origin: origin`(④, 허용 목록 밖).
+- static_official_test.go officialClientWhitelist: `"official.Client.BaseURL"` 한 줄(④, 허용 목록 밖 — 이 줄 없으면 TestOfficialClientNamesEqualWhitelist RED).
+- report_test.go 867행: 옛 「(값이 깨진 분봉을 버린 기록 minute_invalid 1건)」 → 새 결함 봉 문구(⑥, 허용 목록 밖 — 줄 문구가 바뀌어서).
+- r1d_gap_test.go TestR1dReportOpenDelayedLine: B 사건 픽스처 삭제 · 기대값 · B 칸 없음 검사(⑤, 허용 목록 안).
+- 골든 둘: 개장 지연 줄(⑤) · 지연 손절 줄(⑥).

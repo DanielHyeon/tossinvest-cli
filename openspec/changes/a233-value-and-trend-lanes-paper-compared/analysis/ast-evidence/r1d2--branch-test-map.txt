@@ -1,0 +1,82 @@
+# a233 r1d2 Function Logic Map · Branch Test Map — 편집한 기존 함수 다섯(편집 전 b98bfd7d9 · 편집 후 0115c9106) + 새 함수 둘.
+# AST: tools/logic-map/extract_go_ast.go 산출물 r1d2--<함수>.{before,after}.ast.json(편집 전은 b98bfd7d9 트리에서, 편집 후는 0115c9106 트리에서 뽑음).
+# 정렬: analysis/harness/r1d2_flm/btm.py(분기 「종류 + 그 줄의 소스 글자」 difflib 정렬 — 번호는 위치라 손 재번호 안 함). 아래 「정렬 출력」 은 그 도구의 출력 그대로.
+# 바뀌지 않은 분기(「같음」)는 기존 시험이 그대로 받침 — 이 묶음은 그 갈래의 동작을 안 바꿈(A/B r1d2-ab.txt 로 실측).
+#
+# ── 정렬 출력(btm.py b98bfd7d9 0115c9106) ──
+## openRecordedOfficial (tools/a233-lane-paper-compare/run_cmd.go) 분기 0 → 2 · 반환 1 → 4
+  + 새로 B1 if @66: if err != nil {
+  + 새로 B2 if @70: if err != nil || o.Host == "" || o.Scheme != "https" && o.Scheme != "http" {
+
+## sourceRecorder.RoundTrip (tools/a233-lane-paper-compare/source_record.go) 분기 5 → 8 · 반환 4 → 4
+  같음 1개
+  - 사라짐 B2 if @58: if name == "" && !(req.Method == http.MethodPost && req.URL.Path == officialTokenPath) {
+  + 새로 B2 switch @73: switch {
+  + 새로 B3 case @74: case name == "" && !(req.Method == http.MethodPost && req.URL.Path == officialTokenPath):
+  + 새로 B4 case @76: case !r.sameOrigin(req.URL):
+  + 새로 B5 if @79: if why != "" {
+  같음 3개 (번호만 바뀜: B3→B6, B4→B7, B5→B8)
+
+## reporter.head (tools/a233-lane-paper-compare/report.go) 분기 52 → 58 · 반환 24 → 26
+  같음 24개
+  - 사라짐 B25 if @604: if e.Kind == EventMinuteInvalid {
+  + 새로 B25 switch @625: switch {
+  + 새로 B26 case @626: case e.Kind == EventExitUnavailable && e.Reason == ReasonBarMalformedNoValidBar:
+  + 새로 B27 case @628: case e.Kind == EventMinuteInvalid:
+  + 새로 B28 if @631: if !ok {
+  + 새로 B29 if @636: if seen[k] {
+  + 새로 B30 if @650: if len(defectSyms[m]) > 0 {
+  + 새로 B31 if @654: if unread[m] > 0 {
+  같음 27개 (번호만 바뀜: B26→B32, B27→B33, B28→B34, B29→B35, B30→B36, B31→B37, B32→B38, B33→B39, B34→B40, B35→B41, B36→B42, B37→B43, B38→B44, B39→B45, B40→B46, B41→B47, B42→B48, B43→B49, B44→B50, B45→B51, B46→B52, B47→B53, B48→B54, B49→B55, B50→B56, B51→B57, B52→B58)
+
+## regular (tools/a233-lane-paper-compare/session.go) 분기 12 → 14 · 반환 5 → 5
+  같음 7개
+  - 사라짐 B8 if @153: if err != nil {
+  - 사라짐 B9 else @155: } else {
+  + 새로 B8 switch @153: switch {
+  + 새로 B9 case @154: case err != nil:
+  + 새로 B10 case @156: case mb.high.Cmp(mb.low) < 0:
+  + 새로 B11 case @161: default:
+  같음 3개 (번호만 바뀜: B10→B12, B11→B13, B12→B14)
+
+## Account.fillDay (tools/a233-lane-paper-compare/account_day.go) 분기 51 → 53 · 반환 9 → 9
+  같음 47개
+  + 새로 B48 range @614: for _, sym := range syms {
+  + 새로 B49 if @615: if i, h := a.position(m, sym); h && a.Positions[i].StopUnjudged && len(bad[sym]) > 0 {
+  같음 4개 (번호만 바뀜: B48→B50, B49→B51, B50→B52, B51→B53)
+
+## 새 함수(편집 전 없음)
+- sourceRecorder.sameOrigin(source_record.go) 분기 0 · 반환 1 — scheme · Hostname · Port 세 칸 정확 일치, origin nil 이면 거짓.
+- minuteInvalidDropped(report.go) 분기 2 · 반환 3 — 빈 detail → false, 첫 낱말이 dropped= 아님 → false, Atoi 실패 또는 n ≤ 0 → false.
+
+## Branch Test Map — 새로 생긴 · 모양이 바뀐 분기마다 그것을 지나는 시험과 그 분기를 반증하는 변이(r1d2-mutations.txt)
+openRecordedOfficial
+  B1 if err != nil (officialOpen 오류)              — officialOpen 의 거절은 official_test.go 764행 등이 officialOpen 을 직접 불러 잼. openRecordedOfficial 을 거쳐 이 갈래를 지나는 시험이 있는지는 확인 안 함(아래 「덮이지 않은 것」).
+  B2 기준 주소 해석 실패 · 호스트 없음 · http(s) 아님  — 시험 없음(덮이지 않음 — 아래). 변이 없음.
+  (분기 아님) CheckRedirect = ErrUseLastResponse     — C1 · C2 · C3(TestR1d2Redirect* · TokenRedirectSendsKeysOnce) · 변이 H1 · H2.
+  (분기 아님) rec.origin = o                        — 변이 H14(생산 run 시험 50여 개 + C1 · L4 가 잡음).
+sourceRecorder.RoundTrip
+  B2 switch · B3 case 허용 목록 밖(옛 B2 와 같은 조건) — TestSourceRecorderHashesReceivedBodyOnAllowListOnly(기존).
+  B4 case !r.sameOrigin                             — L4 TestR1d2RecorderRefusesOtherOrigin · L4N TestR1d2RecorderWithoutOriginRefusesAll · 변이 H3 · H9 · H10 · H12.
+  B5 if why != ""(본문 닫고 거절)                    — L4 · L4N(본문 닫힘 · base 호출 0) · 변이 H11.
+sourceRecorder.sameOrigin                           — L4(scheme / host / 접두 · 접미 host / port / 포트 생략 대 :80) · L4N(nil) · 변이 H4–H8 · H13.
+regular
+  B8 switch · B9 case err != nil(거래량 해석 실패 — 옛 B8 의 참 갈래) — 기존 거래량 결함 시험(minute_test.go 348행 등).
+  B10 case 고가 < 저가                              — INV · DST · SAME6 · NOV · PF(TestR1d2*) · 변이 B2(제거) · B1(<= — 아래 주의) · B3(넓힘 → WIDE).
+  B11 default(옛 B9 else)                           — EQ TestR1d2EqualHighLowIsNotDefect · WIDE TestR1d2WideRelationStaysNormal · 기존 정상 봉 시험 전부.
+Account.fillDay
+  B48 range syms · B49 if 보유 && StopUnjudged && len(bad[sym]) > 0 — NOV TestR1d2NoValidBarAfterDefect(참: 마지막 봉 결함 B · B-noavg, 그날 산 포지션;
+      거짓: 첫 봉 · 중간 · 마지막 바로 앞 결함, 보유 아님) · INV(거짓: 뒤에 유효 봉) · 변이 B4 · B5 · B6. 사유 글자 값(B7)은 생존 — 아래.
+reporter.head
+  B25 switch · B26 case 새 사유 exit_unavailable     — RPT TestR1d2ReportDefectLine · 변이 B11 생존 — 아래.
+  B27 case minute_invalid · B28 if !ok(셈 불가)       — RPT · TestReportPerMarketCountsAndFlags(빈 detail) · 변이 B10.
+  B29 if seen[k](시장 · 날 · 종목 한 번)              — RPT(세 계좌 같은 봉) · 변이 B8.
+  B30 if len(defectSyms[m]) > 0 · B31 if unread[m] > 0 — RPT(종목 목록 · 셈 불가 있음 / 0건 줄) · 골든 둘(0건).
+  (분기 아님) bars[m] += n                          — RPT · 변이 B9(r1d2-mutations.txt).
+minuteInvalidDropped                                — RPT("garbled" · 정상) · TestReportPerMarketCountsAndFlags(빈 값). Atoi 실패 · 0 · 음수 갈래는 직접 시험 없음(아래).
+개장 지연 줄(reporter.head 안, 분기 변화 없음 — 반환 문자열만)  — TestR1dReportOpenDelayedLine · 골든 둘 · 변이 O1–O3.
+
+## 덮이지 않은 것(숨기지 않음)
+- openRecordedOfficial B2(쓸 수 없는 기준 주소 거절)와 이 함수 안의 B1 은 직접 시험이 없음. minuteInvalidDropped 의 Atoi 실패 · n ≤ 0 갈래도 직접 시험 없음.
+  시험 초안은 만들어 두었으나(measurements/r1d2-draft-guard-test.go.txt — 패키지에 넣지 않음, 돌려 보지 않음) 변이 생존(B7 · B11)이 나와 브리프 「생존이 나오면 시험을 더하지 말고 먼저 보고」 에 따라 넣지 않았음.
+- 변이 B7(사유 글자 값) · B11(유효 봉 없음 건수가 다른 exit_unavailable 까지 셈) 생존 — r1d2-mutations.txt.
