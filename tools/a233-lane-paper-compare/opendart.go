@@ -724,7 +724,7 @@ func dartCBListWindows(bgn, end string, months int) ([][2]string, error) {
 
 // dartCBCollectWindows 는 [bgn, end] 를 dartCBListWindows 창들로 나눠 창마다 쪽을 끝까지 읽고(dartCBCollect — 쪽 읽기는 get) 합침.
 // 한 창이라도 실패하면 전체 오류 — 나머지 창만으로 「공시 없음」을 만들지 않음(D10 84 — 지금 규칙 그대로). 합치는 순서는 최근 창부터(한 번 질의의 최신순과 같게).
-// 창은 접수일 기준으로 겹치지 않으므로 같은 공시가 두 창에 나오지 않음(서버가 창 밖 행을 섞어 주면 중복될 수 있으나 재무 필터 · 상세 조회는 중복에 판정이 바뀌지 않음).
+// 창은 접수일 기준으로 겹치지 않으므로 같은 공시가 두 창에 나오지 않음(서버가 창 밖 행을 섞어 주면 중복될 수 있음 — 재무 필터 · 상세 조회는 중복에 판정이 바뀌지 않고, 상세 전건 대조는 laneBLoad 가 서로 다른 접수번호로 세어 중복을 걷어 냄).
 func (c *discClient) dartCBCollectWindows(bgn, end string, get func(wb, we string, page int) (DartListPage, error)) (DartCBList, error) {
 	ws, err := dartCBListWindows(bgn, end, dartCBListWindowMonths)
 	if err != nil {
