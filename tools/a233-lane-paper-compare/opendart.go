@@ -646,10 +646,13 @@ func dartIsCBDecision(name string) bool {
 type DartCBList struct {
 	Filings map[string][]FinFiling `json:"filings"`
 	Held    map[string][]string    `json:"held"`
+	// Originals 는 종목별 원 공시(대괄호 머리 없는 발행결정 행) 접수번호임 — 상세가 결정 전건을 실었는지 셀 기준(외부 리뷰 둘째 라운드 8번 「가」).
+	// 정정본([기재정정] 등)은 상세에서 원 공시를 대신하므로 세지 않음. 디스크에 따로 저장되지 않고 캐시된 목록 원문에서 매번 다시 만듦.
+	Originals map[string][]string `json:"originals"`
 }
 
 func newDartCBList() DartCBList {
-	return DartCBList{Filings: map[string][]FinFiling{}, Held: map[string][]string{}}
+	return DartCBList{Filings: map[string][]FinFiling{}, Held: map[string][]string{}, Originals: map[string][]string{}}
 }
 
 // addConvertibleBonds 는 목록 줄 중 상장 종목의 전환사채 발행결정을 종목별로 더함. 날짜는 접수일 rcept_dt
@@ -664,6 +667,9 @@ func addConvertibleBonds(m DartCBList, rows []DartListRow) {
 		case dartIsCBDecision(r.ReportName):
 			date := r.RceptDt[:4] + "-" + r.RceptDt[4:6] + "-" + r.RceptDt[6:]
 			m.Filings[r.StockCode] = append(m.Filings[r.StockCode], FinFiling{FilingID: r.RceptNo, Date: date})
+			if !strings.HasPrefix(r.ReportName, "[") {
+				m.Originals[r.StockCode] = append(m.Originals[r.StockCode], r.RceptNo)
+			}
 		case strings.Contains(r.ReportName, dartCBPhrase):
 			m.Held[r.StockCode] = append(m.Held[r.StockCode], r.RceptNo)
 		}
@@ -735,6 +741,9 @@ func (c *discClient) dartCBCollectWindows(bgn, end string, get func(wb, we strin
 		}
 		for k, v := range part.Held {
 			out.Held[k] = append(out.Held[k], v...)
+		}
+		for k, v := range part.Originals { // 안 옮기면 세션 경로에서 원 공시 수가 0 이 되어 상세 전건 대조가 조용히 꺼짐
+			out.Originals[k] = append(out.Originals[k], v...)
 		}
 	}
 	return out, nil

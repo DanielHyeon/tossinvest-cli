@@ -279,6 +279,18 @@ func laneBLoad(ctx context.Context, ds *discSession, ids map[string]string, cb D
 		sl.d.missing = append(sl.d.missing, "cvbd_unmatched")
 		return nil
 	}
+	// 전건 확인됐을 때만 확인 완료(사람 회신 2026-12-15 8번 「가」): 단계 날짜 이하 접수 원 공시 수보다 상세가 적으면 빠진 결정이 있는 셈 — 판정 불가.
+	// 날짜는 상세 쪽과 같은 접수번호 앞 8자리로 셈(목록 접수일 rcept_dt 와 다른 행이 있음). 상세 응답에는 총건수 · 쪽이 없어 이 대조가 잘림을 잡는 유일한 그물.
+	n := 0
+	for _, id := range cb.Originals[sym] {
+		if krFiledOnOrBefore(id, day) {
+			n++
+		}
+	}
+	if len(sl.cb) < n {
+		sl.d.missing = append(sl.d.missing, "cvbd_detail_incomplete")
+		return nil
+	}
 	sl.cbOK = true
 	return nil
 }
