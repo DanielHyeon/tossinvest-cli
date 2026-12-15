@@ -590,7 +590,7 @@ func dartCBWindow(day string) (string, string, error) {
 // 12개월을 3개월 이하 창으로 나눠 물음(dartCBCollectWindows — D10 84). 창 · 쪽마다 단계 날짜 이름 문서 하나(같은 단계의 재개 실행은 호출 0).
 // 모으는 규칙은 클라이언트 직접 읽기와 같은 dartCBCollect 한 곳.
 // 013(목록 없음)은 시장 전체 목록으로는 정상이 아니라 실패로 돌려줌(호출자가 시장 전체 문서 규칙으로 다룸) — 「공시 없음」으로 바꾸지 않음.
-// 쪽 사이 총계가 바뀌면(dartCBListTotalsMoved) 이번 실행은 실패로 두고 그 창의 오늘 쪽 캐시를 지움 — 지우지 않으면 같은 날 다시 돌려도
+// 쪽 사이 총계가 바뀌거나 받은 행 수 합이 총건수와 다르면(dartCBListTotalsMoved — 둘 다 가름) 이번 실행은 실패로 두고 그 창의 오늘 쪽 캐시를 지움 — 지우지 않으면 같은 날 다시 돌려도
 // 어긋난 두 쪽을 캐시에서 다시 읽어 같은 실패에 영영 묶임(review §37 캐시 고착). 메우기는 다시 받을 수 없으므로 원문을 지우지 않음.
 func (s *discSession) dartCBList(ctx context.Context, day string) (DartCBList, error) {
 	bgn, end, err := dartCBWindow(day)

@@ -11,7 +11,9 @@ const (
 	ScoreReasonInputMissing     = "input_missing"
 	ScoreReasonNoOfficialSource = "no_official_source"
 	ScoreReasonRevenueNonPos    = "ttm_revenue_nonpositive"
-	ScoreNoteBuyback            = "buyback NOT_EVALUATED"
+	// ScoreReasonLiabilitiesNeg 는 부채총계 음수(깨진 재무)로 항목 4 를 미채점한 사유임(외부 리뷰 둘째 라운드 9번, 사람 회신 2026-12-15).
+	ScoreReasonLiabilitiesNeg = "total_liabilities_negative"
+	ScoreNoteBuyback          = "buyback NOT_EVALUATED"
 
 	// ScoreSubtotalMax 는 항목 2·3·4·6 의 만점 합(각 2점).
 	ScoreSubtotalMax = 8
@@ -201,8 +203,13 @@ func ScoreEvaluate(in ScoreInput) (ScoreResult, error) {
 	}
 	item4 := scoreMissing(4, ScoreReasonInputMissing, nil)
 	if _, item4.Missing = vr.take(); len(item4.Missing) == 0 {
-		ratio := finRatio(liab, eq)
-		item4 = scoreScored(4, scoreLeverage(ratio), map[string]string{"debt_ratio": scoreRatString(ratio)})
+		if liab.Sign() < 0 {
+			// 음수 부채총계는 비율을 음수로 만들어 만점(2)이 붙음 — 0점 채점이 아니라 미채점(점수 칸 없음)으로 둬 소계 결측 규칙을 탐
+			item4 = scoreMissing(4, ScoreReasonLiabilitiesNeg, nil)
+		} else {
+			ratio := finRatio(liab, eq)
+			item4 = scoreScored(4, scoreLeverage(ratio), map[string]string{"debt_ratio": scoreRatString(ratio)})
+		}
 	}
 
 	// 항목 6 — 배당수익률 = 직전 연도 DPS ÷ 관측가. 자사주는 공식 출처로 판정하지 않음.
