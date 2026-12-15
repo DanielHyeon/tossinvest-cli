@@ -139,7 +139,7 @@ func TestR1c2BottomAcceptedNeverPanics(t *testing.T) {
 // TestR1c2BottomWindowWiring 은 「창 − 1」 이 식 하나에서만 나옴을 AST 로 고정함 — 지금 값(창 6)에서는 숫자 5 · window-1 을 따로 적어도 행동이 같아 행동 시험이 못 봄:
 // ① weeklyBottom 본문 = return weeklyBottomOf(s, laneBReentryBottomWeeks, laneBReentryBottomRecentWeeks) 한 줄(이 순서 — 숫자 6 · 2 아님),
 // ② weeklyBottomOf 의 앞 창 시작(슬라이스 아래 끝) = len(w) - bottomWeeksAfterOldest(window) 이고 그 본문에 0 아닌 정수 리터럴이 없음,
-// ③ checkBottomRecentWeeks 가 bottomWeeksAfterOldest(window) 를 한 번 부르고 window − 숫자 를 따로 적지 않음.
+// ③ checkBottomRecentWeeks 가 bottomWeeksAfterOldest(window) 를 한 번 불러 그 값으로 위 경계를 비교 · 문구를 만들고 window − 숫자 를 따로 적지 않음.
 func TestR1c2BottomWindowWiring(t *testing.T) {
 	funcs := map[string]*ast.FuncDecl{}
 	for _, file := range []string{"laneb.go", "rules_check.go"} {
@@ -221,10 +221,39 @@ func TestR1c2BottomWindowWiring(t *testing.T) {
 		}
 	}
 
-	// ③ checkBottomRecentWeeks: 같은 식을 한 번 읽고 window − 숫자 를 따로 적지 않음.
+	// ③ checkBottomRecentWeeks: 같은 식을 한 번 읽어 most 에 담고, 위 경계 비교가 바로 그 most 를 씀(recent > most) · 오류 문구도 most 를 실음 ·
+	// window − 숫자 를 따로 적지 않음(자체 리뷰 적대 패스 지적 3 — 식을 부르기만 하고 비교는 recent >= window 로 따로 적으면 행동이 같아 못 봄).
 	if fd := funcs["rules_check.go:checkBottomRecentWeeks"]; fd == nil {
 		t.Error("checkBottomRecentWeeks 없음")
-	} else if calls, argsOK, _, windowMinus := callsOf(fd); calls != 1 || !argsOK || windowMinus != 0 {
-		t.Errorf("checkBottomRecentWeeks: bottomWeeksAfterOldest 호출 %d(인자 window %v) · window − 무엇 %d, want 1 · true · 0", calls, argsOK, windowMinus)
+	} else {
+		calls, argsOK, _, windowMinus := callsOf(fd)
+		bound, upper, msg := 0, 0, 0
+		ast.Inspect(fd.Body, func(n ast.Node) bool {
+			switch n := n.(type) {
+			case *ast.AssignStmt:
+				if len(n.Lhs) == 1 && len(n.Rhs) == 1 && isIdent(n.Lhs[0], "most") {
+					if c, ok := n.Rhs[0].(*ast.CallExpr); ok && isIdent(c.Fun, "bottomWeeksAfterOldest") {
+						bound++
+					}
+				}
+			case *ast.BinaryExpr:
+				if n.Op == token.GTR && isIdent(n.X, "recent") && isIdent(n.Y, "most") {
+					upper++
+				}
+			case *ast.CallExpr:
+				if sel, ok := n.Fun.(*ast.SelectorExpr); ok && isIdent(sel.X, "fmt") && sel.Sel.Name == "Errorf" {
+					for _, a := range n.Args {
+						if isIdent(a, "most") {
+							msg++
+						}
+					}
+				}
+			}
+			return true
+		})
+		if calls != 1 || !argsOK || windowMinus != 0 || bound != 1 || upper != 1 || msg != 1 {
+			t.Errorf("checkBottomRecentWeeks: bottomWeeksAfterOldest 호출 %d(인자 window %v) · window − 무엇 %d · most := 식 %d · recent > most %d · 문구 인자 most %d, want 1 · true · 0 · 1 · 1 · 1",
+				calls, argsOK, windowMinus, bound, upper, msg)
+		}
 	}
 }
