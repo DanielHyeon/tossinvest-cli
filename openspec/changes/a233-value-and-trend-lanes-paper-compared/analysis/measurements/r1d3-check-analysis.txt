@@ -1,0 +1,11 @@
+# a233 r1d3 후속 — check_analysis(gate ⑤) 로트 단계 실행. 명령: systemd-run --user --scope --quiet -p MemoryMax=6G -p MemorySwapMax=0 -p OOMPolicy=continue python3 tools/logic-map/check_analysis.py --change a233-value-and-trend-lanes-paper-compared
+# 워크트리 a233-r1d3 · 아래 HEAD 의 작업 트리(r1d3 AST 넷 · btm.py 인자 추가가 아직 미커밋인 상태에서 잼). 출력 원문:
+2026-12-15 21:15:57 KST
+deb8e25197fc22492c09195c0ac2f6e1aa87ea13
+[logic-map] a233-value-and-trend-lanes-paper-compared: base 6a58cdd29a81 → working tree (no landed-commit.txt in HEAD) required 3 function(s) — judged at HEAD deb8e25197fc
+[logic-map] a233-value-and-trend-lanes-paper-compared: the target is the working tree, so this window also holds 348 commit(s) that landed after the base and every existing function they changed is required here too — `--record-landing` cannot narrow it: no landing recorded — no `revision: current` evidence pins a landing for this change
+[logic-map] missing Function Logic Map for 3 function(s) modified between base 6a58cdd29a81 and working tree (no landed-commit.txt in HEAD): openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/minute_coverage.go:main, openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/minute_coverage.go:dailyDepthRun, openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/minute_coverage.go:last
+rc=1
+# 해석: required 3 은 L1(l1-check-analysis.txt) 때와 같은 minute_coverage.go 셋. r1d3 가 고친 두 함수는 required 에 없음 —
+#   git cat-file -e 6a58cdd29…:tools/a233-lane-paper-compare → rc 128(「exists on disk, but not in '6a58cdd29…'」), change base 에 없는 새 디렉터리라 「기존 함수」 로 안 셈.
+#   따라서 두 함수의 AST · 분기 지도는 gate ⑤ 가 요구해서가 아니라 기록으로 남김(r1d3--branch-test-map.txt). rc 1 은 진행 중 로트에서 기대되는 값(착지 기록 없음) — gate 실패 판정 아님.
