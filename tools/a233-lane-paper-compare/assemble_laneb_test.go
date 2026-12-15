@@ -578,7 +578,7 @@ func TestAssembleLaneBLogicStopFromDocuments(t *testing.T) {
 	}
 	r := laneBRec(t, in, "005930")
 	if r.LogicStop == nil || *r.LogicStop != LogicStopConvertibleBond || r.LogicStopFiling != "20260520000002" || r.LogicStopRatio == "" || len(r.CB) != 1 || r.CB[0].Ratio != r.LogicStopRatio {
-		t.Errorf("samsung with a large CB decision: %+v", r)
+		t.Fatalf("samsung with a large CB decision: %+v", r) // 실패 뒤 멈춤 — 계속 가면 빈 비율로 ratio 가 panic 해 뒤 시험까지 막음
 	}
 	if ratio(r.LogicStopRatio).Cmp(logicStopCBRatioMin) < 0 {
 		t.Errorf("recorded ratio %s below the threshold", r.LogicStopRatio)
