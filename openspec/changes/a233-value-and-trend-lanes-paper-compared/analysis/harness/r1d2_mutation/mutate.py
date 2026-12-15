@@ -61,6 +61,10 @@ INV, DST, SAME6, NOV, EQ, WIDE, PF, RPT = ("TestR1d2InvertedBarIsValueDefect", "
                                            "TestR1d2NoValidBarAfterDefect", "TestR1d2EqualHighLowIsNotDefect", "TestR1d2WideRelationStaysNormal",
                                            "TestR1d2PriceFieldDefects", "TestR1d2ReportDefectLine")
 
+# r1d3(2026-12-15) — 생존 B7 · B11 과 panic 으로만 잡히던 B1 을 닫는 시험(r1d3_survivor_test.go). need 를 그 시험으로 바꿈:
+# B7 · B11 은 r1d2 판에서 SURVIVED 였으므로 옛 need(NOV · RPT)는 그 변이를 못 잡는 시험이었음.
+EQ3, LIT3, CNT3 = "TestR1d3EqualHighLowBarsAreNormal", "TestR1d3NoValidBarReasonLiteral", "TestR1d3NoValidBarCountIgnoresOtherReasons"
+
 # (id, 묶음, 파일, [(옛, 새)], 설명, need, deny)
 M = [
     # --- redir(④) ---
@@ -84,18 +88,18 @@ M = [
     ("O2", "delay", RP, [('return fmt.Sprintf("A %d", n[AccountA])', 'return fmt.Sprintf("A %d", n[AccountB])')], "개장 지연 줄이 A 대신 B 를 셈", [OD], []),
     ("O3", "delay", RP, [('})+" "+reportOpenDelayedLaneB)', "}))")], "까닭 꼬리 삭제", [OD] + GOLD, []),
     # --- bar(⑥) ---
-    ("B1", "bar", SE, [(GUARD, "case mb.high.Cmp(mb.low) <= 0:")], "< → <=(고가 = 저가가 결함)", [EQ], []),
+    ("B1", "bar", SE, [(GUARD, "case mb.high.Cmp(mb.low) <= 0:")], "< → <=(고가 = 저가가 결함)", [EQ, EQ3], []),
     ("B2", "bar", SE, [(GUARD, "case false:")], "가드 제거", [INV, DST, SAME6, NOV, PF], []),
     ("B3", "bar", SE, [(GUARD, "case mb.high.Cmp(mb.low) < 0 || mb.open.Cmp(mb.low) < 0 || mb.open.Cmp(mb.high) > 0 || mb.close.Cmp(mb.low) < 0 || mb.close.Cmp(mb.high) > 0:")],
      "가드를 넓은 관계로 넓힘", [WIDE], []),
     ("B4", "bar", AD, [(NOVALID, "if i, h := a.position(m, sym); h && i >= 0 && len(bad[sym]) > 0 {")], "새 사건 조건을 「결함 봉이 있었으면 늘」 로", [NOV], []),
     ("B5", "bar", AD, [(NOVALID, "if i, h := a.position(m, sym); h && i >= 0 && len(bad[sym]) > 0 && bad[sym][mins[0]] {")], "「마지막 봉이 결함」 대신 「첫 봉이 결함」 으로", [NOV], []),
     ("B6", "bar", AD, [(EV, "_ = sym")], "새 사건 삭제", [NOV], []),
-    ("B7", "bar", "account.go", [('ReasonBarMalformedNoValidBar = "bar_malformed_no_valid_bar"', 'ReasonBarMalformedNoValidBar = "bar_malformed_last"')], "사유 글자 값", [NOV, RPT], []),
+    ("B7", "bar", "account.go", [('ReasonBarMalformedNoValidBar = "bar_malformed_no_valid_bar"', 'ReasonBarMalformedNoValidBar = "bar_malformed_last"')], "사유 글자 값", [LIT3], []),
     ("B8", "bar", RP, [("\t\t\t\t\tif seen[k] {\n\t\t\t\t\t\tcontinue\n\t\t\t\t\t}\n", "")], "리포트 결함 봉 수가 계좌마다 겹쳐 셈", [RPT], []),
     ("B9", "bar", RP, [("bars[m] += n", "bars[m] += n / n")], "리포트 결함 봉 수가 사건 건수를 셈", [RPT], []),
     ("B10", "bar", RP, [("\t\t\t\t\t\tunread[m]++\n\t\t\t\t\t\tcontinue\n", "\t\t\t\t\t\tcontinue\n")], "못 읽는 detail 을 셈 불가 대신 0 으로", [RPT], []),
-    ("B11", "bar", RP, [("e.Kind == EventExitUnavailable && e.Reason == ReasonBarMalformedNoValidBar", "e.Kind == EventExitUnavailable")], "유효 봉 없음 건수가 다른 청산 판정 불가까지 셈", [RPT], []),
+    ("B11", "bar", RP, [("e.Kind == EventExitUnavailable && e.Reason == ReasonBarMalformedNoValidBar", "e.Kind == EventExitUnavailable")], "유효 봉 없음 건수가 다른 청산 판정 불가까지 셈", [CNT3], []),
 ]
 
 
