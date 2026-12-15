@@ -64,6 +64,9 @@ const (
 	// ReasonLadderExhausted 는 7단계를 마친 레인 B 포지션이 8단계 이상 가격에 닿아 더 팔지 않은 사유임(held 사건, 포지션마다 한 번 —
 	// 사람 결정 D10 83 「사다리 소진(7단계 종료) 한 줄만 남긴다」).
 	ReasonLadderExhausted = "ladder_exhausted"
+	// ReasonBarMalformedNoValidBar 는 보유 종목에 그날 값 결함 봉(minute_invalid)이 있었고 그 뒤로 유효 봉 없이 장이 끝나 손절을 끝내 못 잰 사유임
+	// (exit_unavailable 사건, 계좌 · 종목 · 날마다 한 번 — 외부 리뷰 1번 「가」, 사람 회신 D10 125). 표시는 원장으로 넘어가 다음 거래일 첫 유효 봉에서 지연 손절.
+	ReasonBarMalformedNoValidBar = "bar_malformed_no_valid_bar"
 )
 
 // 공통 규칙 상수(v4 §1, design D7). 사람이 바꿀 수 있게 한곳에 모음.

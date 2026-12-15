@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -48,10 +49,29 @@ var runDeps = struct {
 
 // openRecordedOfficial 은 응답 기록 전송(rec)을 base 위에 끼운 공식 클라이언트를 엶. 키 디렉터리 검사는 officialOpen 그대로.
 // extra 는 시험이 로컬 서버 주소를 넘기는 자리임.
+// 외부 리뷰 5번(사람 회신 2026-12-15 — 조건 셋): 리다이렉트는 따라가지 않음 — 3xx 는 응답 그대로 돌아와 공식 클라이언트의 「2xx 아님」 길
+// (client.go send · token.go exchange → classifyStatus → *official.APIError)로 감. Go 기본 동작은 10번까지 따라가고 307 · 308 이면 토큰 발급 본문(키 · 비밀키)째
+// 다른 호스트로 다시 보냄. 기록 전송의 허용 기준 주소는 클라이언트가 실제로 부를 기준 주소(BaseURL)에서 유도함 — 생산은 internal/official 기본값,
+// 시험은 extra 의 WithBaseURL 로컬 서버(같은 자리 · 같은 방법). 클라이언트 생성은 요청을 보내지 않으므로 첫 요청 전에 기준 주소가 섬.
 func openRecordedOfficial(configDir string, rec *sourceRecorder, base http.RoundTripper, extra ...official.Option) (*official.Client, error) {
 	rec.base = base
-	opts := append([]official.Option{official.WithHTTPClient(&http.Client{Timeout: officialHTTPTimeout, Transport: rec})}, extra...)
-	return officialOpen(configDir, opts...)
+	hc := &http.Client{
+		Timeout:   officialHTTPTimeout,
+		Transport: rec,
+		// 공시 클라이언트(disclosure_http.go)와 같은 꼴 — 3xx 를 그대로 받음.
+		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
+	}
+	opts := append([]official.Option{official.WithHTTPClient(hc)}, extra...)
+	c, err := officialOpen(configDir, opts...)
+	if err != nil {
+		return nil, err
+	}
+	o, err := url.Parse(c.BaseURL())
+	if err != nil || o.Host == "" || o.Scheme != "https" && o.Scheme != "http" {
+		return nil, errors.New("a233: 공식 API 기준 주소를 해석하지 못해 거부") // 주소는 싣지 않음(기록 전송 거절 문구와 같은 관례)
+	}
+	rec.origin = o
+	return c, nil
 }
 
 // openDiscSessionD2 는 design D2 의 비밀 파일(~/.config/tossos-a233/opendart.key · edgar-contact)로 공시 세션을 엶.

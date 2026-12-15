@@ -421,6 +421,7 @@ var officialClientWhitelist = []string{
 	"official.AttemptTrace.Body",
 	"official.AttemptTrace.StatusCode",
 	"official.Client",
+	"official.Client.BaseURL", // 기록 전송의 허용 기준 주소를 클라이언트가 실제로 부를 주소에서 유도(외부 리뷰 5번, run_cmd.go openRecordedOfficial)
 	"official.Credentials.APIKey",
 	"official.Credentials.SecretKey",
 	"official.ErrAuth",

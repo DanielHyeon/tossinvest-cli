@@ -213,15 +213,15 @@ func TestR1dDelayedOpenFillPhase(t *testing.T) {
 	}
 }
 
-// TestR1dReportOpenDelayedLine 는 리포트 머리의 「개장 지연(open_delayed)」 줄을 고정함: 시장별 · 계좌별 건수, 0건이어도 냄,
-// 「진입 보류(entry_minute_missing)」 와 서로 다른 사유를 세지 않음.
+// TestR1dReportOpenDelayedLine 는 리포트 머리의 「개장 지연(open_delayed)」 줄을 고정함: 시장별 레인 A 건수, 0건이어도 냄,
+// 「진입 보류(entry_minute_missing)」 와 서로 다른 사유를 세지 않음. 줄에 B 칸이 없고 끝에 그 까닭이 붙음(Manager 결정 2026-12-15, r1d2 ⑤) —
+// B 계좌의 open_delayed 보류는 생길 수 없으므로(레인 B 는 지정가) 지어내지 않음.
 func TestR1dReportOpenDelayedLine(t *testing.T) {
 	d0 := "2027-01-04"
 	d1 := addDays(t, d0, 1)
 	root := t.TempDir()
 	writeSynth(t, root, MarketKR, d0, StageFills, synthStage{events: []Event{
 		{Account: AccountA, Market: MarketKR, Symbol: "P", Kind: EventHeld, Reason: "open_delayed"},
-		{Account: AccountB, Market: MarketKR, Symbol: "Q", Kind: EventHeld, Reason: "open_delayed"},
 		{Account: AccountBNoAvg, Market: MarketKR, Symbol: "R", Kind: EventHeld, Reason: ReasonEntryMinuteMissing},
 		{Account: AccountA, Market: MarketKR, Symbol: "P", Kind: EventGapNotApplied, Reason: "index:open_delayed"}, // 보류가 아님 — 세지 않음
 	}})
@@ -236,10 +236,16 @@ func TestR1dReportOpenDelayedLine(t *testing.T) {
 	}
 	nr := "US " + reportNoRecord
 	for _, w := range []string{
-		"- 진입 보류(entry_minute_missing): KR A 0 · B 0 · B-noavg 1 · " + nr + "\n- 개장 지연(open_delayed): KR A 2 · B 1 · B-noavg 0 · " + nr + "\n",
+		"- 진입 보류(entry_minute_missing): KR A 0 · B 0 · B-noavg 1 · " + nr + "\n- 개장 지연(open_delayed): KR A 2 · " + nr + " " + reportOpenDelayedLaneB + "\n",
 	} {
 		if !strings.Contains(out, w) {
 			t.Errorf("report lacks %q\n%s", w, out)
+		}
+	}
+	// 줄에 B 칸이 없음(「B 0」 이 「B 는 영향 없음」 으로 읽히지 않게).
+	for _, ln := range strings.Split(out, "\n") {
+		if strings.HasPrefix(ln, "- 개장 지연(open_delayed):") && (strings.Contains(ln, "· B ") || strings.Contains(ln, "B-noavg")) {
+			t.Errorf("open_delayed line carries a lane B count: %q", ln)
 		}
 	}
 	// 0건이어도 줄이 나옴.
@@ -250,7 +256,7 @@ func TestR1dReportOpenDelayedLine(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if w := "- 개장 지연(open_delayed): KR A 0 · B 0 · B-noavg 0 · " + nr + "\n"; !strings.Contains(out2, w) {
+	if w := "- 개장 지연(open_delayed): KR A 0 · " + nr + " " + reportOpenDelayedLaneB + "\n"; !strings.Contains(out2, w) {
 		t.Errorf("zero-count report lacks %q\n%s", w, out2)
 	}
 }

@@ -262,6 +262,10 @@ func eqSold(a, b []sold) bool {
 func (a *Account) exitOverBars(m Market, symbol string, bars []minuteBar, date string) ([]Trade, error) {
 	var out []Trade
 	for _, bar := range bars {
+		if bar.bad != nil {
+			// fillDay 는 값 결함 봉을 stopAt 에 넘기지 않음 — 시험 도구도 넘기지 않고 그 결함을 오류로 돌려줌(가격 nil 로 panic 하지 않고 시험이 실패하게, r1d3).
+			return out, bar.bad
+		}
 		t, hit, err := a.stopAt(m, symbol, bar, date)
 		if err != nil {
 			return out, err

@@ -67,6 +67,9 @@ REENTRY = "TestR1dOverlapReentry"
 SIGREC = "TestR1dOverlapSignalRecord"
 RL3 = "TestR1dReportOverlapLine"
 NOERR = "TestR1dEntryKindNoNewError"
+CROSS_IN = "if up, err := cross(s, laneAEntryMADays, true); err == nil && up {"  # 눌림 갈래 안 돌파(Manager 하네스 CROSS 와 같은 글자)
+XBND = "TestR1d3EntryCrossDayBoundary"
+XRE = "TestR1d3PullbackSurgeNoCrossNoReentry"
 DRIFT = "TestRulesFileMatchesCode"  # 거울 표류 시험(rules_dump_test.go — 거울 파일 바이트 = rules-dump 출력)
 
 # (id, 묶음, 파일, [(옛, 새)], 설명, need, deny)
@@ -107,6 +110,9 @@ M = [
     ("K9", "kind", LA, [("if up, err := cross(s, laneAEntryMADays, true); err == nil && up {", "if up, err := cross(s, laneAEntryMADays, true); err != nil || up {\n\t\t\tif err != nil {\n\t\t\t\treturn \"\", false, err\n\t\t\t}")],
      "새 오류 길: 눌림인데 돌파를 못 재면 오류", [NOERR], []),
     ("K10", "kind", LA, [(SETFLAG, "sig.Entry, sig.EntryBoth = kind, both && false")], "신호 기록에 표지를 안 실음", [SIGREC], []),
+    # r1d3(2026-12-15) — Manager 독립 변이(r1d_mgr_mutation)에서 살아남은 둘을 같은 글자로 옮김, 닫는 시험을 need 로.
+    ("X2", "kind", LA, [(CROSS_IN, CROSS_IN.replace("laneAEntryMADays", "laneAEntryMADays-1"))], "눌림 갈래 안 돌파의 일수 −1(Manager X2)", [XBND], []),
+    ("X5", "kind", LA, [(CROSS_IN, "if _, err := cross(s, laneAEntryMADays, true); err == nil {")], "겹침 판정에서 돌파 조건을 뺌(Manager X5)", [XBND, XRE], []),
 ]
 
 
