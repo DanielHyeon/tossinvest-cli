@@ -141,13 +141,13 @@ func TestSessionCalendarInput(t *testing.T) {
 			t.Errorf("%s: IsRegularLabel = %v, want %v", c.name, got, c.expect)
 		}
 	}
-	// 지연 개장일: 09:35 이름표 봉은 장 전이라 진입 보류(직전·다음 값으로 채우지 않음).
+	// 지연 개장일: 09:35 이름표 봉은 장 전이라 진입 보류(직전·다음 값으로 채우지 않음). 사유는 open_delayed(로트 D ① — 「데이터 없음」 과 가름).
 	bars := dayBars(t, MarketKR, "2026-11-19", []string{"09:35", "10:01", "10:05"}, "1000", "10", nil)
 	got, err := EntryPrice(krLate, bars)
 	if err != nil {
 		t.Fatalf("EntryPrice late open: %v", err)
 	}
-	if want := (Outcome{Status: StatusHeld, Reason: ReasonEntryMinuteMissing, Label: "09:35"}); got != want {
+	if want := (Outcome{Status: StatusHeld, Reason: ReasonOpenDelayed, Label: "09:35"}); got != want {
 		t.Errorf("EntryPrice late open = %+v, want %+v", got, want)
 	}
 	// 휴장·틀린 시각·개장 ≥ 폐장은 가격 판정을 하지 않고 거절함.

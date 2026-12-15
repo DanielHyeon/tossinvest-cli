@@ -678,6 +678,18 @@ func (r *reporter) head(b *strings.Builder) {
 		}
 		return fmt.Sprintf("A %d · B %d · B-noavg %d", n[AccountA], n[AccountB], n[AccountBNoAvg])
 	}))
+	// 개장 지연(외부 리뷰 3번, 사람 회신 2026-12-15): 「데이터 없음」 보류와 가르려고 따로 셈 — 0건이어도 냄.
+	line("개장 지연(open_delayed): %s", perMarket(func(m Market) string {
+		n := map[string]int{}
+		for _, l := range r.st[m] {
+			for _, e := range l.acc.Events {
+				if e.Kind == EventHeld && e.Reason == ReasonOpenDelayed {
+					n[e.Account]++
+				}
+			}
+		}
+		return fmt.Sprintf("A %d · B %d · B-noavg %d", n[AccountA], n[AccountB], n[AccountBNoAvg])
+	}))
 	line("%s", reportDividendBasis)
 	r.dividendLine(line)
 	r.recordedSymbols(line, "발행주식수 결측", "(시가총액 순위에서 뺌 — 0 으로 계산하지 않음)", func(in StageInput) []string { return in.SharesMissing })
