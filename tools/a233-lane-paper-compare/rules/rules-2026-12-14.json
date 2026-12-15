@@ -195,7 +195,8 @@
       "volume_multiple_min": 1.5,
       "index_gap_halve_at": -0.03,
       "index_gap_block_at": -0.04,
-      "stock_gap_halve_at": -0.02
+      "stock_gap_halve_at": -0.02,
+      "pullback_and_recovery_same_day": "recovery"
     },
     "stop_atr_mult": 3,
     "stop_atr_source": "entry_atr",

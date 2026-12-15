@@ -264,6 +264,9 @@ var r1MirrorRefs = map[string][]string{
 	"format.money_unit.US":                      {"MarketUS", "moneyUnit"},
 	"record.valuation_quick.eps_mult":           {"recordValuationQuickEPSMult"},
 	"record.valuation_quick.formula":            {},
+
+	// 로트 D ③(외부 리뷰 2번 · 사람 회신 2026-12-15 「가」): 눌림 · 회복이 같은 날 겹치면 회복 — 값이 EntryRecovery.
+	"laneA.entry.pullback_and_recovery_same_day": {"EntryRecovery"},
 }
 
 // r1Bind 는 지역 이름(클로저 매개변수 · now)이 가리키는 식과 그 식을 읽을 범위임.

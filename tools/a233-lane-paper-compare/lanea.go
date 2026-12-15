@@ -63,6 +63,7 @@ type CandidateSignal struct {
 	// 빈 값이면 signals.json 바이트가 이 필드 전과 같음(레인 B 는 쓰지 않음).
 	LogicUnjudgeable bool   `json:"logic_unjudgeable,omitempty"`
 	CloseSource      string `json:"close_source"`
+	EntryBoth        bool   `json:"entry_both,omitempty"` // 눌림 · 회복이 같은 날 둘 다 맞아 회복으로 기록한 신호(외부 리뷰 2번 · 사람 회신 2026-12-15 「가」 — 리포트가 셈). 빈 값이면 signals.json 바이트가 전과 같음
 	mcap             *big.Rat
 	upside           *big.Rat
 	high52           *big.Rat
@@ -135,28 +136,42 @@ func volumeSurge(s []dayBar) (bool, error) {
 	return s[len(s)-1].vol.Cmp(mul(volumeBreakout, av)) >= 0, nil
 }
 
-// laneAEntryKind 는 진입 조건임: 20일선 위 눌림, 또는 거래량 1.5배를 동반한 20일선 회복(돌파는 거래량이 있어야만).
+// laneAEntryKind 는 진입 조건임: 20일선 위 눌림, 또는 거래량 1.5배를 동반한 20일선 회복(돌파는 거래량이 있어야만). 둘 다 맞으면 회복(laneAEntrySetup).
 func laneAEntryKind(s []dayBar) (string, error) {
+	kind, _, err := laneAEntrySetup(s)
+	return kind, err
+}
+
+// laneAEntrySetup 은 laneAEntryKind 의 판정에 「눌림 · 회복이 같은 날 둘 다 맞음」 표지를 더해 돌려줌.
+// 둘 다 맞으면 회복으로 봄(사람 회신 2026-12-15 2번 「가」 — 제안서 「손절 뒤 재진입은 2거래일 뒤 20일선 회복 시」 를 눌림 분류가 막지 않게).
+// 눌림만 · 회복만 · 둘 다 아님은 전과 같음.
+func laneAEntrySetup(s []dayBar) (string, bool, error) {
 	ma20, err := maClose(s, laneAEntryMADays)
 	if err != nil {
-		return "", err
+		return "", false, err
 	}
 	last := s[len(s)-1]
 	if last.close.Cmp(ma20) > 0 && last.low.Cmp(ma20) <= 0 {
-		return EntryPullback, nil
+		// 눌림이 맞는 날도 회복 돌파를 봄. 봉이 모자라 돌파 · 거래량을 못 재면 전처럼 눌림 · 오류 없음(전엔 눌림이면 둘을 부르지 않아 오류가 날 수 없었음).
+		if up, err := cross(s, laneAEntryMADays, true); err == nil && up {
+			if surge, err := volumeSurge(s); err == nil && surge {
+				return EntryRecovery, true, nil
+			}
+		}
+		return EntryPullback, false, nil
 	}
 	up, err := cross(s, laneAEntryMADays, true)
 	if err != nil {
-		return "", err
+		return "", false, err
 	}
 	surge, err := volumeSurge(s)
 	if err != nil {
-		return "", err
+		return "", false, err
 	}
 	if up && surge {
-		return EntryRecovery, nil
+		return EntryRecovery, false, nil
 	}
-	return "", nil
+	return "", false, nil
 }
 
 // laneAChasing 은 저항(D 전 60봉 고가 최댓값 = 전고점, 60일선) 바로 아래(저항 × 0.97 ≤ 종가 < 저항)인지 봄 — 추격 금지.
@@ -229,11 +244,11 @@ func laneACheck(c *dayCtx, cand CandidateA, sig *CandidateSignal) string {
 	if err != nil {
 		return "history_short"
 	}
-	kind, err := laneAEntryKind(s)
+	kind, both, err := laneAEntrySetup(s)
 	if err != nil {
 		return "history_short"
 	}
-	sig.Entry = kind
+	sig.Entry, sig.EntryBoth = kind, both
 	if kind == "" {
 		return "no_entry_setup"
 	}

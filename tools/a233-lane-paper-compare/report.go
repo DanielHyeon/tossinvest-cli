@@ -690,6 +690,18 @@ func (r *reporter) head(b *strings.Builder) {
 		}
 		return fmt.Sprintf("A %d · B %d · B-noavg %d", n[AccountA], n[AccountB], n[AccountBNoAvg])
 	}))
+	// 눌림 · 회복 겹침(외부 리뷰 2번, 사람 회신 2026-12-15 「가」): 회복으로 기록한 판단이 실제로 얼마나 자주 걸리는지 — 레인 A 신호(후보 · 일), 0건이어도 냄.
+	line("레인 A 진입 눌림 · 회복이 같은 날 겹친 신호(회복으로 기록함 — 손절 뒤 재진입 허용): %s", perMarket(func(m Market) string {
+		n := 0
+		for _, l := range r.stages(m, stageSignals) {
+			for _, s := range l.sigs {
+				if s.Lane == "A" && s.EntryBoth {
+					n++
+				}
+			}
+		}
+		return fmt.Sprintf("%d건", n)
+	}))
 	line("%s", reportDividendBasis)
 	r.dividendLine(line)
 	r.recordedSymbols(line, "발행주식수 결측", "(시가총액 순위에서 뺌 — 0 으로 계산하지 않음)", func(in StageInput) []string { return in.SharesMissing })

@@ -427,6 +427,8 @@ var rulesNewLeaves = []string{
 	// 리포트 사후 수익률 4주·8주는 report 이름표」 · 「2는 넣는다: bottom.recent_weeks: 2」. 키 ↔ 선언은 analysis/measurements/r1m2b-key-map.txt.
 	"rule.laneA.entry.ma_days", "rule.laneA.chase.ma_days", "rule.laneA.ma60_exit.ma_days", "rule.laneA.item_points_max",
 	"rule.laneB.reentry.bottom.recent_weeks", "report.signal_returns.first_weeks", "report.signal_returns.second_weeks",
+	// 로트 D ③(외부 리뷰 2번 · 사람 회신 2026-12-15 「가」): 눌림 · 회복이 같은 날 겹치면 회복.
+	"laneA.entry.pullback_and_recovery_same_day",
 }
 
 // rulesDiffHead 는 머리 「12-09 사본과 다른 곳」 임 — 결정의 기록이라 키 비교에서는 통째로 잎 하나로 봄.
