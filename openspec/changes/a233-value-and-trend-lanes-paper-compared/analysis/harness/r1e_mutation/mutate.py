@@ -9,6 +9,9 @@
 #   liab — ③ 9번(부채총계 음수 → 항목 4 미채점, Manager 지시 2026-12-15 로 8번과 따로 진행): 가드 제거 · < 0 → <= 0 · < 0 → < -1 · 사유 글자 값 · 미채점 대신 0점 채점.
 #   (② 8번은 구현하지 않음 — 실측 표본 대조에서 멈춤 조건에 걸려 사람 결정 대기.)
 # 첫 판(2026-12-15) L1~L8 은 ① 커밋 2976402b9 에서, 리뷰 수리(L6 앵커가 바뀐 판정식) 뒤 둘째 판은 L6 · L7 · L9 만.
+#   cb — r1e2 ② 8번 「가」: 가드 제거 · < ↔ <= · N 을 전체 행으로 · N 에서 날짜 거름 빼기 · 상세 쪽 거름 전 수 · 사유 글자 · 두 사유 순서 · 창 합치기(옛 캐시 · 새 칸 없음 꼴) ·
+#        원 공시 칸 안 채움 · 판정 불가에서 cbOK · 정정본도 원 공시로.
+# r1e2(2026-12-15 사람 회신 「생존은 시험 전용 커밋으로」): L9 의 need 를 새 시험 TestR1e2ListCountsUnlistedRows 로 바꾸고 N7(Manager 하네스와 같은 변이)을 need 와 함께 더함.
 # 실행: python3 -I <this> <워크트리 루트> [--dry] [묶음 이름 · 변이 id ...]   (실호출 0 — 시험은 지어낸 입력만 씀)
 import hashlib, os, sys
 
@@ -54,6 +57,18 @@ LMISS = "\t\t\titem4 = scoreMissing(4, ScoreReasonLiabilitiesNeg, nil)\n"
 LREASON = 'ScoreReasonLiabilitiesNeg = "total_liabilities_negative"'
 UN = "TestR1eLiabNegativeUnscored"
 LA = "TestR1eLiabNegativeAssembly"
+U9 = "TestR1e2ListCountsUnlistedRows"  # r1e2 ① — L9 생존을 닫는 시험(시험 전용 커밋)
+N7T = "TestR1e2NegativeLiabilitiesWithNonPositiveEquity"
+# r1e2 ② 8번 「가」(원 공시 수 대 상세 수)
+LBF = "assemble_laneb.go"
+CG = "\tif len(sl.cb) < n {\n"
+CN = "\tfor _, id := range cb.Originals[sym] {\n\t\tif krFiledOnOrBefore(id, day) {\n"
+CR = "\t\tsl.d.missing = append(sl.d.missing, \"cvbd_detail_incomplete\")\n"
+CU = "\tif listed && (noData || len(sl.cb) == 0) {\n"
+CMERGE = "\t\tfor k, v := range part.Originals { // 안 옮기면 세션 경로에서 원 공시 수가 0 이 되어 상세 전건 대조가 조용히 꺼짐\n\t\t\tout.Originals[k] = append(out.Originals[k], v...)\n\t\t}\n"
+CADD = "\t\t\t\tm.Originals[r.StockCode] = append(m.Originals[r.StockCode], r.RceptNo)\n"
+CBR = "\t\t\tif !strings.HasPrefix(r.ReportName, \"[\") {\n"
+CLB, CLA, CCA = "TestR1e2CBDetailIncompleteLaneB", "TestR1e2CBDetailIncompleteLaneA", "TestR1e2CBDetailIncompleteCached"  # r1e2 ① — Manager 변이 N7 을 닫는 시험
 
 # (id, 묶음, 파일, [(옛, 새)], 설명, need, deny)
 M = [
@@ -65,12 +80,24 @@ M = [
     ("L6", "list", OD, [(MOVED, 'de.Reason == discReasonSchema && (de.Detail == dartCBTotalsMoved)')], "캐시 지우기 인식에서 행 수 실패를 뺌(같은 날 재실행이 묶임)", [RM, NS], []),
     ("L7", "list", OD, [(FAILC, 'return DartCBList{}, discFail(&c.dart, dartHost+"/api/list.json", discReasonSchema, dartCBRowsMismatch+" ()")')], "문구에서 두 수를 뺌", [RM, NS], []),
     # 자기 리뷰(testing specialist, 2026-12-15)가 든 변이 — 상장 행(stock_code 있음)만 셈. 생존하면 시험을 더하지 않고 보고(브리프).
-    ("L9", "list", OD, [(ACC, "\t\tfor _, r := range p.Rows {\n\t\t\tif r.StockCode != \"\" {\n\t\t\t\trows++\n\t\t\t}\n\t\t}\n")], "상장 행만 셈(비상장 행이 든 정상 목록 거부)", [RM], []),
+    ("L9", "list", OD, [(ACC, "\t\tfor _, r := range p.Rows {\n\t\t\tif r.StockCode != \"\" {\n\t\t\t\trows++\n\t\t\t}\n\t\t}\n")], "상장 행만 셈(비상장 행이 든 정상 목록 거부)", [U9], []),
     ("L8", "list", OD, [(FAILC, FAILC.replace("discReasonSchema", "discReasonDartStatus"))], "실패 종류를 schema 밖(dart status)으로", [RM, NS], []),
     ("D1", "liab", SC, [(LG, "\t\tif false {\n")], "가드 제거(음수 부채총계가 다시 2점)", [UN, LA], []),
     ("D2", "liab", SC, [(LG, "\t\tif liab.Sign() <= 0 {\n")], "< 0 → <= 0(부채총계 0 도 미채점 — 정상 입력 거부)", [UN], []),
     ("D3", "liab", SC, [(LG, "\t\tif liab.Cmp(big.NewRat(-1, 1)) < 0 {\n")], "< 0 → < -1(-1 · -1/2 가 다시 채점)", [UN, LA], []),
     ("D4", "liab", SC, [(LREASON, 'ScoreReasonLiabilitiesNeg = "total_liabilities_negativ"')], "사유 글자 값 바꿈", [UN, LA], []),
+    ("N7", "liab", SC, [(LG, "\t\tif liab.Sign() < 0 && eq.Sign() > 0 {\n")], "자본총계가 양수일 때만 미채점(Manager 변이 N7 — 부채 음수 · 자본 0 이하는 다시 채점)", [N7T], []),
+    ("C1", "cb", LBF, [(CG, "\tif false {\n")], "가드 제거(원 공시보다 상세가 적어도 확인 완료)", [CLB, CLA, CCA], []),
+    ("C2", "cb", LBF, [(CG, "\tif len(sl.cb) <= n {\n")], "< → <=(원 공시 수만큼 온 정상 상세 거부 — ⓑ · ⓓ)", [CLB, CLA], []),
+    ("C3", "cb", LBF, [(CN, "\tfor _, f := range cb.Filings[sym] {\n\t\tif id := f.FilingID; krFiledOnOrBefore(id, day) {\n")], "N 을 정정 포함 전체 행으로(ⓑ 정상 정정 거부)", [CLB, CLA], []),
+    ("C4", "cb", LBF, [("\t\tif krFiledOnOrBefore(id, day) {\n", "\t\tif id != \"\" {\n")], "N 에서 단계 날짜 거름 빼기(ⓕ)", [CLB], []),
+    ("C5", "cb", LBF, [(CG, "\tif len(decs) < n {\n")], "상세 쪽을 단계 날짜 거름 전 수로 대조(ⓔ)", [CLB], []),
+    ("C6", "cb", LBF, [(CR, CR.replace("cvbd_detail_incomplete", "cvbd_detail_incomplet"))], "사유 글자 값 바꿈", [CLB, CLA, CCA], []),
+    ("C7", "cb", LBF, [(CU, "\tif k := func() int {\n\t\tc := 0\n\t\tfor _, id := range cb.Originals[sym] {\n\t\t\tif krFiledOnOrBefore(id, day) {\n\t\t\t\tc++\n\t\t\t}\n\t\t}\n\t\treturn c\n\t}(); len(sl.cb) < k {\n" + CR + "\t\treturn nil\n\t}\n" + CU)], "두 사유 순서 뒤집기(상세 0건이 새 사유로 — ⓖ)", [CLB], []),
+    ("C8", "cb", OD, [(CMERGE, "")], "창 합치기에서 원 공시 칸을 안 옮김(세션 경로 가드가 조용히 꺼짐 — 옛 캐시 · 새 칸 없음 꼴)", [CLB, CLA, CCA], []),
+    ("C9", "cb", OD, [(CADD, "")], "목록에서 원 공시 칸을 안 채움(가드가 조용히 꺼짐)", [CLB, CLA, CCA], []),
+    ("C10", "cb", LBF, [(CR, CR + "\t\tsl.cbOK = true\n")], "판정 불가에서도 cbOK 를 세움(논리 손절이 판정됨)", [CLB, CLA, CCA], []),
+    ("C11", "cb", OD, [(CBR, "\t\t\tif true {\n")], "대괄호 머리(정정본)도 원 공시로 셈(ⓑ 정상 정정 거부)", [CLB, CLA], []),
     ("D5", "liab", SC, [(LMISS, "\t\t\titem4 = scoreScored(4, 0, nil)\n")], "미채점 대신 0점 채점", [UN, LA], []),
 ]
 

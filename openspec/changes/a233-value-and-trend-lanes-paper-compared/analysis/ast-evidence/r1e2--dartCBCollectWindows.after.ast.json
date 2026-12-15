@@ -1,0 +1,200 @@
+{
+  "file": "tools/a233-lane-paper-compare/opendart.go",
+  "source_sha256": "ebb984948cbaf9bd7e15590aa9cd0bcf23b7077b0bc6e01fbdde2aa84324ec84",
+  "package": "main",
+  "function": "dartCBCollectWindows",
+  "receiver": "discClient",
+  "signature": "discClient.dartCBCollectWindows(params=3, results=2)",
+  "start": {
+    "line": 728,
+    "column": 1
+  },
+  "end": {
+    "line": 750,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 730,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "range",
+      "at": {
+        "line": 734,
+        "column": 2
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "if",
+      "at": {
+        "line": 736,
+        "column": 3
+      }
+    },
+    {
+      "id": "B4",
+      "kind": "range",
+      "at": {
+        "line": 739,
+        "column": 3
+      }
+    },
+    {
+      "id": "B5",
+      "kind": "range",
+      "at": {
+        "line": 742,
+        "column": 3
+      }
+    },
+    {
+      "id": "B6",
+      "kind": "range",
+      "at": {
+        "line": 745,
+        "column": 3
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 731,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 735,
+        "column": 71
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 737,
+        "column": 4
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 749,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 729,
+        "column": 13
+      },
+      "text": "dartCBListWindows"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 733,
+        "column": 9
+      },
+      "text": "newDartCBList"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 735,
+        "column": 16
+      },
+      "text": "c.dartCBCollect"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 735,
+        "column": 78
+      },
+      "text": "get"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 740,
+        "column": 21
+      },
+      "text": "append"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 743,
+        "column": 18
+      },
+      "text": "append"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 746,
+        "column": 23
+      },
+      "text": "append"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 729,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 733,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 735,
+        "column": 3
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 740,
+        "column": 4
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 743,
+        "column": 4
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 746,
+        "column": 4
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

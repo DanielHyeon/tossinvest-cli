@@ -27,3 +27,15 @@
     B16 if(전 203 → 후 205, 항목 4 결측 없음 → 판정) 그대로. 새 B17 if 206(부채총계 < 0) · 새 B18 else 209(옛 채점 본문). 전 B17 이후는 후 B19 이후로 2칸 밀림(위치 번호 — 분기 자체 변경 없음).
     B17 참(부채 < 0 → 항목 4 미채점 · 사유 total_liabilities_negative · 소계 결측): TestR1eLiabNegativeUnscored(-1 · -1/2) · TestR1eLiabNegativeAssembly(조립 기록 · 후보 Item4 nil · input_missing) | D1 · D3 · D4 · D5
     B17 거짓 → B18(지금 그대로 채점): TestR1eLiabNegativeUnscored(부채 0 → 2점 · debt_ratio "0") + 기존 항목 4 시험 전부(부채 양수 — 스캔 338 자리 중 부채 음수 0 · 부채 0 0) | D2
+
+# ── r1e2 ② 8번 「가」 — 전 = r1e2--<함수>.before.ast.json(fb226b92c = 7b192d946 과 같은 바이트, 편집 전에 뜸), 후 = .after.ast.json(d81ca4b9d) ──
+- newDartCBList: 분기 0 → 0 · 반환 1 → 1 · calls 0 → 0(반환 리터럴에 Originals 칸만 더함). 지키는 시험: 아래 laneBLoad 참 갈래 시험 전부(칸이 nil 이면 addConvertibleBonds 가 패닉) | C9 와 같은 자리
+- addConvertibleBonds: 분기 5 → 6 · calls 4 → 6. 새 B5 if 670(대괄호 머리 없음 → Originals 에 더함), 옛 B5 case 667 → 후 B6 673(번호만 밀림).
+    B5 참(원 공시): TestR1e2CBDetailIncompleteLaneB ⓐ · ⓓ · ⓔ · TestR1e2CBDetailIncompleteLaneA ⓐ · Cached | C9
+    B5 거짓([기재정정] 등): TestR1e2CBDetailIncompleteLaneB ⓑ · ⓒ · LaneA ⓑ | C11
+- dartCBCollectWindows: 분기 5 → 6 · 반환 4 → 4 · calls 6 → 7. 새 B6 range 745(창마다 Originals 합침). 세션 경로 시험 전부가 이 길을 탐 | C8
+- laneBLoad: 분기 22 → 25 · 반환 9 → 10 · calls 27 → 30. B22 if 277(상세 0건 → cvbd_unmatched)은 그대로 먼저. 새 B23 range 285 · B24 if 286(원 공시를 단계 날짜 이하로 셈) · B25 if 290(상세 < N).
+    B24 거짓(접수번호로 단계 날짜 뒤): LaneB ⓕ | C4
+    B25 참(판정 불가 cvbd_detail_incomplete · cbOK 세우지 않음): LaneB ⓐ · ⓔ · LaneA ⓐ · Cached(둘째 실행 캐시만) | C1 · C5 · C6 · C10
+    B25 거짓(확인 완료): LaneB ⓑ · ⓒ · ⓓ · ⓕ · LaneA ⓑ + 기존 시험 전부(전수 스캔 — 새로 판정 불가 0) | C2 · C3
+    B22 와 B25 의 순서(상세 0건은 기존 글자 먼저): LaneB ⓖ | C7
