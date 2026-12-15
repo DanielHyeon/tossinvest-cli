@@ -83,9 +83,9 @@ M = [
     ("X3", "score.go", [("ratio.Cmp(scoreDebtHigh) <= 0:\n\t\treturn laneAItemPointsMax\n", "ratio.Cmp(scoreDebtHigh) <= 0:\n\t\treturn laneAItemPointsMax - 1\n")], "scoreLeverage 윗 칸 자리 −1"),
     ("X4", "score.go", [("y.Cmp(scoreYieldHigh) >= 0:\n\t\treturn laneAItemPointsMax\n", "y.Cmp(scoreYieldHigh) >= 0:\n\t\treturn laneAItemPointsMax - 1\n")], "scoreYield 윗 칸 자리 −1"),
     # K  입력 검증 — 경계의 반대쪽 · 논리 · 호출 자리 이동(구현자 C1 ~ C7 밖).
-    ("K1", "rules_check.go", [("recent > window-1 {", "recent > window-2 {")], "위 경계 창 − 1 → 창 − 2(5 를 거부)"),
-    ("K2", "rules_check.go", [("if recent < 2 ||", "if recent < 3 ||")], "아래 경계 2 → 3(지금 값 2 를 거부)"),
-    ("K3", "rules_check.go", [("recent < 2 || recent > window-1", "recent < 2 && recent > window-1")], "|| → &&(아무것도 거부 안 함)"),
+    ("K1", "rules_check.go", [("recent > most {", "recent > most-1 {")], "위 경계 창 − 1 → 창 − 2(5 를 거부) — C2 뒤 앵커(most)"),
+    ("K2", "rules_check.go", [("; recent < 2 ||", "; recent < 3 ||")], "아래 경계 2 → 3(지금 값 2 를 거부) — C2 뒤 앵커"),
+    ("K3", "rules_check.go", [("recent < 2 || recent > most", "recent < 2 && recent > most")], "|| → &&(아무것도 거부 안 함) — C2 뒤 앵커(most)"),
     ("K4", "cli.go", [(CHK, ""), ('\tstate, asOf := vals["--state"], vals["--as-of"]\n', CHK + '\tstate, asOf := vals["--state"], vals["--as-of"]\n')], "검사를 rules-dump 갈래 뒤로 옮김(rules-dump 는 검사 없이 끝남)"),
     ("K5", "cli.go", [(CHK, ""), ("\tvar err error\n\tswitch args[0] {\n", CHK + "\tvar err error\n\tswitch args[0] {\n")], "검사를 상태 루트 결정 뒤 · 명령 갈래 앞으로 옮김"),
     # R  관계 시험 셋 — 짝의 한쪽만 바꿈(선언 값이라 거울 셋도 죽음 — 관계 시험 이름이 잡은 목록에 있는지로 읽음).
@@ -95,6 +95,14 @@ M = [
     # U  리포트 문구 — 부르는 자리 인자 맞바꿈 · 날 수 식의 둘째를 첫째로.
     ("U1", "report.go", [("signalReturnsHead(reportSignalReturnsFirstWeeks, reportSignalReturnsSecondWeeks)", "signalReturnsHead(reportSignalReturnsSecondWeeks, reportSignalReturnsFirstWeeks)")], "부르는 자리 인자 맞바꿈"),
     ("U2", "report.go", [("first, second, 7*first, 7*second, first, second)", "first, second, 7*first, 7*first, first, second)")], "머리 줄 둘째 날 수를 첫째 주 수로"),
+    # ─── 로트 C2 병합 뒤(2026-12-15) Manager 독립 변이 — 구현자 묶음(r1c2_mutation)이 안 건드린 자리. 안쪽 함수가 인자 대신 상수 · 숫자를 읽는 손짓(지금 값에서는 행동 같음) ───
+    ("Z1", LB, [("func bottomWeeksAfterOldest(window int) int { return window - 1 }", "func bottomWeeksAfterOldest(window int) int { return 5 }")], "식이 창을 안 읽고 숫자 5 를 냄(창 6 에서만 같음)"),
+    ("Z2", LB, [("w[len(w)-bottomWeeksAfterOldest(window) : len(w)-recent]", "w[len(w)-bottomWeeksAfterOldest(window) : len(w)-laneBReentryBottomRecentWeeks]")], "앞 창 끝이 인자 recent 대신 상수를 읽음"),
+    ("Z3", LB, [("for _, p := range w[len(w)-recent:] {", "for _, p := range w[len(w)-laneBReentryBottomRecentWeeks:] {")], "최근 창 시작이 인자 recent 대신 상수를 읽음"),
+    ("Z4", LB, [("if len(w) < window {", "if len(w) < laneBReentryBottomWeeks {")], "길이 가드가 인자 window 대신 상수를 읽음"),
+    ("Z5", LB, [("prior := w[len(w)-window]", "prior := w[len(w)-laneBReentryBottomWeeks]")], "맨 앞 주가 인자 window 대신 상수를 읽음"),
+    ("Z6", "rules_check.go", [("recent < 2 || recent > most {", "recent < 2 || recent >= window {")], "위 경계 비교를 식 값 대신 창으로 따로 적음(행동 같음 — AST 가 잡아야)"),
+    ("Z8", LB, [("return weeklyBottomOf(s, laneBReentryBottomWeeks, laneBReentryBottomRecentWeeks)", "return weeklyBottomOf(s, laneBReentryBottomWeeks, 2)")], "weeklyBottom 이 최근 주를 숫자 2 로 넘김(행동 같음 — AST 가 잡아야)"),
 ]
 ns["M"] = M
 

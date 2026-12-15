@@ -1,0 +1,16 @@
+# r1c-merged-ab — 로트 C + C2 판정 불변 A/B(Manager, 2026-12-15 10:16 ~ 10:18 KST)
+# 명령: python3 -I analysis/harness/r1m_mgr_ab/ab.py <Manager 워크트리> 1a775055b old-tests
+#       옛 쪽 = 로트 C 시작(원격 기능 브랜치 1a775055b), 새 쪽 = 로컬 병합 235168323. `old-tests` = 새 쪽의 기존 시험 파일 중 바뀐 것을 옛 바이트로 갈아 끼움
+#       (로트가 기존 표에 줄을 더했고 그 줄이 새 파일 도우미를 부름 — 새 파일만 빼면 빌드가 안 됨).
+# 읽는 법: signals_same · accounts_same = 단계 수, accounts_sha_only 0 · inputs_rules_only 0 · reports_stamp_only 0 · warn_lines_added 0 · BAD 0 이면 판정 불변.
+#          permuted_same_bytes 8 = 맵 순회 순서로 줄 순서만 갈린 단계 · 리포트(가림 뒤 다중집합 동일 — 로트와 무관, 같은 커밋끼리도 갈림).
+# 아래는 하네스 출력 그대로(잘라내지 않음).
+base 1a775055b533eb7482f3102126996c4d834649fd · HEAD 2351683233472b270ab6a321a80a914d50e9d58f · 새 쪽에서 뺀 시험 파일 ['r1c2_bottom_window_test.go', 'r1c2_legs_test.go', 'r1c_bounds_test.go', 'r1c_relations_test.go', 'r1c_report_head_test.go', 'r1c_rules_check_test.go', 'r1c_rules_wiring_test.go']
+새 쪽 시험 파일을 옛 바이트로 갈아 끼움: ['laneb_test.go', 'r1m2b2_boundary_test.go']
+판 옛 2026-12-14 cc5e15be82ce · 새 2026-12-14 cc5e15be82ce
+old: go test rc 0
+new: go test rc 0
+stages old 2581 new 2581 · reports old 167 new 167
+갈린 순번(맵 순회 순서 — 같은 가림 뒤 다중집합 동일): 002443 002445 002447 002449 002451 002453 R000149 R000150
+{"stages": 2581, "signals_same": 2581, "inputs_same": 2575, "inputs_rules_only": 0, "accounts_same": 2581, "accounts_sha_only": 0, "stamped_stages": 501, "unstamped_stages": 2080, "hash_ok": 521, "fixture_no_hash": 2060, "reports": 167, "reports_same": 165, "reports_stamp_only": 0, "reports_warn_line": 0, "warn_lines_added": 0, "BAD": 0, "permuted_same_bytes": 8}
+HEAD 시작 = 끝: True
