@@ -117,6 +117,9 @@ type LaneBRecord struct {
 	LogicStopFiling string        `json:"logic_stop_filing,omitempty"`
 	LogicStopRatio  string        `json:"logic_stop_ratio,omitempty"`
 	CB              []LogicStopCB `json:"convertible_bonds,omitempty"`
+	// CBCovered 는 상세 없이 정정 · 추가본(대괄호 머리 행)에 덮여 확인된 발행결정 목록 행 수임(r1e5 확인 단위 규칙 — 관측만, 판정에 안 씀).
+	// 전 단위가 확인된 종목만 셈(미확인 종목은 0). 0 이면 안 찍힘 — 옛 기록 바이트 불변.
+	CBCovered int `json:"cvbd_covered_by_amendment,omitempty"`
 	// UpsideNonPositive 는 보유 종목의 다시 계산한 정밀식 상승여력이 0 이하인 날 그 값임(D10 82 (사) — 사유로만 기록, 주문 없음). 그 밖은 빈 값.
 	UpsideNonPositive string `json:"upside_nonpositive,omitempty"`
 	// Audit 는 논리 손절 ③ 의 감사의견(최근 사업보고서 당기 — 판정 갈래 · 걸린 낱말 · 원문 문장 · 접수번호, D10 84). 못 읽었으면 nil(까닭은 Missing).
@@ -133,6 +136,13 @@ type LaneBCalls struct {
 	Peers      int `json:"peers"`
 	Market     int `json:"market"`
 }
+
+// 전환사채 발행결정 확인의 결측 사유 글자(조립 assemble_laneb.go 가 쓰고 리포트가 셈 — 리포트가 조립 파일에 기대지 않게 상태 계층에 둠).
+// cvbdDetailIncomplete = 확인 단위 규칙(cvbdUnits)이 미확인, cvbdHeldUnconfirmed = 보류 행의 접수번호에 상세 없음(D10 128 (라) — 따로 셈).
+const (
+	cvbdDetailIncomplete = "cvbd_detail_incomplete"
+	cvbdHeldUnconfirmed  = "cvbd_held_unconfirmed"
+)
 
 // discFormatReasons 는 「응답 형식 오류」로 치는 결정적 공시 실패 사유임(D10 71 범위 — 비 JSON · 모양 불일치 · 표본 밖 모양 · 본문 상한).
 // 013 · 보고서 없음 · 값 결측 · 법인코드 · CIK 없음 · 4xx · 단계 날짜 뒤 접수는 「공시 없음」이라 넣지 않음(input_missing 그대로).

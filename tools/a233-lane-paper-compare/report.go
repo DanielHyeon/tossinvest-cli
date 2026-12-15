@@ -759,6 +759,7 @@ func (r *reporter) head(b *strings.Builder) {
 	r.laneAScoreLine(line)
 	r.formatErrorLine(line)
 	r.disclosureGapLines(line)
+	r.cvbdCountLine(line)
 	r.dpsBasisLine(line)
 	r.usEarningsReasonLine(line)
 	r.notApplicableLine(line)

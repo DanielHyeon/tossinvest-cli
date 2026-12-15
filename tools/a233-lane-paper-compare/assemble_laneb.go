@@ -11,11 +11,14 @@ package main
 // 논리 손절 ③ LS1 의 감사의견은 종목마다 최근 사업보고서(주식 총수와 같은 사업연도) 하나를 받음(D10 84 — 보유 · 신규 후보 모두 종목당 1 호출, 같은 날 재개 0).
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
 	"math/big"
 	"slices"
+	"strconv"
+	"strings"
 )
 
 // laneABDisc 는 레인 A · B 공시 조립기임(run 이 끼움). Lanes 는 W3c 끝까지 (true, false) — KR run 은 거부 그대로이고 레인 B 조립은 시험으로만 돎.
@@ -54,16 +57,17 @@ func laneBHeld(prev Ledger, m Market) []string {
 
 // laneBSlot 은 받는 종목 하나의 조립 재료임.
 type laneBSlot struct {
-	held   bool
-	d      krStockDocs
-	shares *ValFact
-	basis  string           // 주식수 근거(D10 43 — 「대체」 이면 SharesSubstituted)
-	cb     []DartCBDecision // 12개월 안 발행결정 상세(단계 날짜까지 접수)
-	cbOK   bool             // 발행결정을 끝까지 확인함(목록에 없음 · 상세 조회 성공) — false 면 논리 손절 ② 판정 불가
-	audit  *LogicStopAudit  // 최근 사업보고서 당기 감사의견(단계 날짜까지 접수) — nil 이면 못 읽음(논리 손절 ③ 판정 불가, 까닭은 sl.d.missing)
-	whole  string           // 통째 결측 사유(refresh_deferred · 시장 전체 문서 메우기 원문 없음) — 받은 문서를 판정에 쓰지 않음
-	src    []SourceRecord   // 그 종목 문서 출처
-	rec    LaneBRecord
+	held    bool
+	d       krStockDocs
+	shares  *ValFact
+	basis   string           // 주식수 근거(D10 43 — 「대체」 이면 SharesSubstituted)
+	cb      []DartCBDecision // 12개월 안 발행결정 상세(단계 날짜까지 접수)
+	cbOK    bool             // 발행결정을 끝까지 확인함(목록에 없음 · 상세 조회 성공) — false 면 논리 손절 ② 판정 불가
+	covered int              // 확인 단위 규칙에서 정정 · 추가본에 덮여 확인된 행 수(cvbdUnits — 관측만, 기록 CBCovered)
+	audit   *LogicStopAudit  // 최근 사업보고서 당기 감사의견(단계 날짜까지 접수) — nil 이면 못 읽음(논리 손절 ③ 판정 불가, 까닭은 sl.d.missing)
+	whole   string           // 통째 결측 사유(refresh_deferred · 시장 전체 문서 메우기 원문 없음) — 받은 문서를 판정에 쓰지 않음
+	src     []SourceRecord   // 그 종목 문서 출처
+	rec     LaneBRecord
 }
 
 // assembleLaneB 는 in 의 레인 B 후보에 공시 필드를 채우고 기록(lane_b_records · fin_results · shares_substituted · lane_b_calls)을 적음. KR 밖은 아무것도 안 함.
@@ -274,31 +278,96 @@ func laneBLoad(ctx context.Context, ds *discSession, ids map[string]string, cb D
 			sl.cb = append(sl.cb, x)
 		}
 	}
+	got := map[string]bool{} // 단계 날짜 이하 상세의 접수번호(한 공시가 상세 여러 행이어도 한 번)
+	for _, x := range sl.cb {
+		got[x.FilingID] = true
+	}
+	// 보류 행(이름이 애매 — 무슨 공시인지 모름)은 자기 접수번호의 상세가 와야 확인됨(사람 회신 2026-12-15 4번 · D10 128 (라)). 덮기 대상이 아니고,
+	// 발행결정 행이 같이 있는 종목도 같음. 단위 규칙 사유와 따로 실음(한 종목에 둘 다 서면 둘 다 — 셈이 가려지지 않게).
+	heldOK := true
+	for _, id := range cb.Held[sym] {
+		if krFiledOnOrBefore(id, day) && !got[id] {
+			heldOK = false
+		}
+	}
+	if !heldOK {
+		sl.d.missing = append(sl.d.missing, cvbdHeldUnconfirmed)
+	}
 	if listed && (noData || len(sl.cb) == 0) {
 		// 목록은 발행결정이 있다는데 상세가 없음 — 규모를 모르는 건이 있는 셈이라 판정 불가(없음으로 바꾸지 않음).
 		sl.d.missing = append(sl.d.missing, "cvbd_unmatched")
 		return nil
 	}
-	// 전건 확인됐을 때만 확인 완료(사람 회신 2026-12-15 8번 「가」): 단계 날짜 이하 접수 원 공시보다 상세가 덮은 공시가 적으면 빠진 결정이 있는 셈 — 판정 불가.
-	// 날짜는 상세 쪽과 같은 접수번호 앞 8자리로 셈(목록 접수일 rcept_dt 와 다른 행이 있음). 상세 응답에는 총건수 · 쪽이 없어 이 대조가 잘림을 잡는 유일한 그물.
-	// 양쪽 다 행이 아니라 서로 다른 접수번호로 셈(r1e3): 같은 원 공시가 창 · 쪽에 거듭 나와도 정상 입력을 거부하지 않고, 한 공시의 상세 여러 행이 다른 공시의 빠짐을 가리지 않게 함.
-	// 중복은 여기 한 곳에서만 걷어 냄 — 목록을 만드는 길(새로 읽기 · 캐시 · 창 합치기)이 몇이든 대조는 같고, sl.cb 의 행은 그대로 판정에 넘김.
-	orig := map[string]bool{}
-	for _, id := range cb.Originals[sym] {
-		if krFiledOnOrBefore(id, day) {
-			orig[id] = true
-		}
-	}
-	got := map[string]bool{}
-	for _, x := range sl.cb {
-		got[x.FilingID] = true
-	}
-	if len(got) < len(orig) {
-		sl.d.missing = append(sl.d.missing, "cvbd_detail_incomplete")
+	// 확인 단위 규칙(사람 회신 2026-12-15 「가」 + 접수일 조건, D10 128 · 129) — 옛 「서로 다른 상세 수 ≥ 원 공시 수」 대조를 대체함(둘을 나란히 두지 않음).
+	// 상세 응답에는 총건수 · 쪽이 없어 이 대조가 잘림을 잡는 유일한 그물. sl.cb 의 행은 그대로 판정에 넘김(목록에 없는 접수번호의 상세 포함).
+	covered, ok := cvbdUnits(cb.Filings[sym], cb.Originals[sym], got, day)
+	if !ok {
+		sl.d.missing = append(sl.d.missing, cvbdDetailIncomplete)
 		return nil
 	}
-	sl.cbOK = true
+	sl.covered = covered
+	sl.cbOK = heldOK
 	return nil
+}
+
+// cvbdRow 는 확인 단위 규칙이 훑는 발행결정 목록 행 하나임. date = 목록 접수일(YYYY-MM-DD), num = 접수번호를 숫자로 읽은 값.
+type cvbdRow struct {
+	date         string
+	id           string
+	num          uint64
+	head, detail bool // head = 대괄호 머리 행(정정 · 추가본), detail = 그 접수번호의 상세가 옴
+}
+
+// cvbdRowCmp 는 (목록 접수일, 접수번호 숫자) 오름차순 비교임. 접수번호는 문자열이 아니라 숫자로 비교함(자릿수가 늘어도 순서가 깨지지 않게 — 사람 조건 D10 129).
+// 같은 날은 접수번호로 가름: 접수일만 보면 같은 날의 상세 없는 머리 행 둘이 서로를 덮는 고리가 생김(D10 128 (나) — 사람 승인).
+func cvbdRowCmp(a, b cvbdRow) int {
+	if c := strings.Compare(a.date, b.date); c != 0 {
+		return c
+	}
+	return cmp.Compare(a.num, b.num)
+}
+
+// cvbdUnits 는 확인 단위 규칙임: 목록에 어느 원 공시의 정정본인지 알 칸이 없어 「어떻게 묶어도 미확인」 일 때만 ok 거짓(판정 불가).
+//   - 대상 = 단계 날짜 이하(접수번호 앞 8자리 — 상세 쪽과 같은 기준) 발행결정 행, 접수번호로 중복을 걷음(같은 행이 창 · 쪽에 거듭 나와도 판정이 같게).
+//   - (접수일, 접수번호) 늦은 행부터 훑음: 상세 없는 행은 자기보다 늦은 머리 행 하나가 덮어야 함. 머리 행 하나는 한 행만 덮고,
+//     덮는 머리 행도 상세가 없으면 다시 덮여야 함(사슬의 끝은 상세가 있는 행). 남은 덮개 수 avail 하나로 셈 — 자기는 자기를 못 덮으므로
+//     「상세 확인 → 머리 행이면 avail+1」 순서.
+//   - covered = 덮여서 넘어간 행 수(관측만 — 판정에 안 씀). 숫자로 못 읽는 접수번호는 판정 불가 쪽으로 닫음(조용히 0 으로 두지 않음).
+//
+// 못 잡는 꼴(장치로만 드러냄 — D10 128 (다)): 원 공시보다 같거나 늦게 접수된 무관한 정정본 + 잘린 상세.
+func cvbdUnits(filings []FinFiling, originals []string, got map[string]bool, day string) (covered int, ok bool) {
+	orig := map[string]bool{}
+	for _, id := range originals {
+		orig[id] = true
+	}
+	seen := map[string]bool{}
+	var rows []cvbdRow
+	for _, f := range filings {
+		if !krFiledOnOrBefore(f.FilingID, day) || seen[f.FilingID] {
+			continue
+		}
+		seen[f.FilingID] = true
+		n, err := strconv.ParseUint(f.FilingID, 10, 64)
+		if err != nil {
+			return 0, false
+		}
+		rows = append(rows, cvbdRow{date: f.Date, id: f.FilingID, num: n, head: !orig[f.FilingID], detail: got[f.FilingID]})
+	}
+	slices.SortFunc(rows, func(a, b cvbdRow) int { return cvbdRowCmp(b, a) }) // 늦은 것부터
+	avail := 0
+	for _, r := range rows {
+		if !r.detail {
+			if avail == 0 {
+				return 0, false
+			}
+			avail--
+			covered++
+		}
+		if r.head {
+			avail++
+		}
+	}
+	return covered, true
 }
 
 // laneBPeer 는 업종 평균의 비교 기업 하나임(기업개황 업종 + 최신 정기보고서의 부채총계 · 자본총계 — D10 65).
@@ -351,6 +420,7 @@ const laneBUpsideFloorDigits = 6
 func laneBJudge(cand *CandidateB, sl *laneBSlot, day, price string, cb DartCBList, peers []FinPeer) *FinResult {
 	d, rec := sl.d, &sl.rec
 	rec.Missing = append(rec.Missing, d.missing...)
+	rec.CBCovered = sl.covered
 	dc := dividendCalendarFromDisclosure(cand.Symbol, discGroupDART, d.dps)
 	rec.Dividend = &dc // 배당락일이 공시에 없어 늘 미반영(disclosure_dividend.go)
 	code := ""         // 깨진 · 빈 업종 코드는 필터에 넘기지 않음(업종 평균 · 절대 상한이 보류 — finDivision 오류로 종목 평가 전체가 멈추지 않게)
