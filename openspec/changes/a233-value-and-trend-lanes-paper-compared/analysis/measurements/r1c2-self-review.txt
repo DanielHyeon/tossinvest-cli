@@ -1,0 +1,28 @@
+# r1c2-self-review — 로트 C2 자체 리뷰 1회(gstack review — 생산 판정 함수를 고치므로 생략하지 않음). 대상 diff 086ef3813..19608d52f(⓪ · ①), 리뷰 중 시험 · 컴파일 실행 없음(변이 판이 돌던 중).
+# 구성: 핵심 패스(구현자 — checklist 의 CRITICAL/INFORMATIONAL) + 적대 패스(Agent 하나 — 「Think like an attacker and a chaos engineer」, 코드만 주고 결론은 주지 않음, 읽기 전용).
+# 전문 리뷰어(Review Army): 생산 diff 가 50줄 미만(laneb.go 23 · rules_check.go 10 · cli.go 주석 1)이라 보내지 않음.
+# Gate edits(시험 · 골든 · 설정 편집): gstack-gate-diff 출력은 돌던 변이 사본(tools/a233-r1c2-mut-*)까지 세어 쓸 수 없었음 — 손으로 셈: 시험 쪽 편집은
+#   laneb_test.go 표 줄 1 + 주석 2(더하기만) · r1c_rules_check_test.go 주석 1 · 새 파일 r1c2_legs_test.go · r1c2_bottom_window_test.go. 단언을 느슨하게 한 자리 0 · 골든 · 거울 0.
+#
+# 결과: Pre-Landing Review: 0 issues 남음(CRITICAL 0). 고친 것 1(INFORMATIONAL), 기록만 2, 해당 없음 1.
+#
+# 핵심 패스
+# - 창 6 · 최근 2 에서 새 식이 옛 식과 같은 값: 길이 가드 len(w) < 6 · 맨 앞 주 w[len(w)-6] · 앞 창 w[len(w)-5 : len(w)-2] · 최근 창 w[len(w)-2:] — 그대로. 생산 호출자 laneb.go laneBSignals 재진입 갈래 한 곳(rg).
+# - 검사가 받는 (창, 최근 주) 에서 panic 없음의 일반 논증: 받음 ⇔ 2 ≤ recent ≤ window − 1 ⇒ window ≥ 3. len(w) ≥ window 이면 맨 앞 주 색인 ≥ 0, 앞 창 [len−window+1 : len−recent] 은
+#   아래 ≤ 위(recent ≤ window − 1) · 위 ≤ len, 최근 창 [len−recent:] 유효. window ≤ 2 · 음수는 어떤 recent 도 거절. 시험은 창 6 · 7 · 8 만 실제로 돎.
+# - 오류 문구: most = window − 1 을 같은 %d 로 — 창 6 에서 바이트 같음(TestR1cBottomRecentWeeksRange 단언 그대로 통과 · TestR1c2BottomCheckAtWindowEdges 가 창 6 · 7 · 8 전문을 손으로 적음).
+# - 정보: r1c_mutation C2 앵커 `recent > window-1 {` 가 이제 0곳(그 하네스를 다시 돌리면 C2 는 NOT_APPLIED) — 같은 손짓은 r1c2 R1 · B4 가 맡음. 옛 하네스 파일은 고치지 않음(브리프).
+#
+# 적대 패스(Agent) — CRITICAL 0. 확인한 것: 창 6 동등 · 문구 바이트 · 받는 값 panic 없음(창 3 ~ 5 포함 산술) · 픽스처 주 경계(r1m2aWeeks 가 주 수 어긋나면 Fatalf) · 표 줄 손 셈
+#   (2,700,000 + 294 × 1050 = 3,008,700 → 300,870 · 1050 × 0.98 = 1029 · 물타기 발동가 915 < 1050 · B-noavg).
+# 지적과 처분:
+#   1. (INFORMATIONAL 9/10) r1m_pins_test.go:197 머리 주석 「w[len(w)-laneBReentryBottomWeeks]」 가 이제 낡음(코드는 weeklyBottomOf 의 w[len(w)-window]).
+#      → 기록만: r1m_pins_test.go 는 브리프가 바꿔도 된다고 한 파일 목록 밖(주석 한 줄이라 판정 무관). Manager 결정에 맡김.
+#   2. (INFORMATIONAL 9/10) 옛 하네스 앵커가 0곳(r1m2a FIRST · r1m2a_mgr H3 · r1m2b_mgr PRIOR/RECENT · r1c C2). → 기록만: 브리프가 예상한 일 — moved 묶음이 새 앵커로 옮겨 적음.
+#   3. (INFORMATIONAL 6/10) TestR1c2BottomWindowWiring ③ 이 「검사가 식을 한 번 부름 · window − 숫자 없음」 만 봐서, 식을 부르기만 하고 비교는
+#      `recent >= window` 로 따로 적는 꼴(모든 창에서 행동 동등)을 통과시킴 — 「두 자리가 같은 식 하나를 읽음」 이 AST 로 증명되지 않음.
+#      → 고침(커밋 ddfcbe478, 시험 전용): ③ 이 most := bottomWeeksAfterOldest(window) 하나 · recent > most 하나 · Errorf 인자 most 하나를 셈.
+#        변이 R1(비교를 recent >= window 로) · R2(문구 인자를 window-1 로) 둘 다 CAUGHT(TestR1c2BottomWindowWiring) · B4 다시 CAUGHT — r1c2-mutations.txt 둘째 판.
+#   4. (3/10, 이 diff 이전부터) window = math.MinInt 면 window − 1 이 넘쳐 검사가 받고 panic. → 해당 없음: 창은 상수 6, 옛 window-1 도 같았음.
+#
+# 리뷰 뒤 재확인: 시험 전건 771/0(사본 · 상한 6G · HEAD ddfcbe478) · go vet rc 0 · gofmt -l 빈 출력.

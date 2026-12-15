@@ -12,7 +12,7 @@ import (
 )
 
 // TestR1cBottomRecentWeeksRange 는 「최근 주」 범위 2 ~ 창 길이 − 1 을 창 6 에서 고정함: 1 → 오류(아래쪽 2 미만) · 2 → 통과 · 5 → 통과 ·
-// 6 → 오류(= 창 길이 — weeklyBottom 의 앞 창 w[len(w)-5 : len(w)-6] 이 뒤집혀 panic 나는 값). 오류 문구에 거울 키 · 받은 값 · 허용 범위.
+// 6 → 오류(= 창 길이 — weeklyBottomOf 의 앞 창 w[len(w)-bottomWeeksAfterOldest(6) : len(w)-6] 이 뒤집혀 panic 나는 값). 오류 문구에 거울 키 · 받은 값 · 허용 범위.
 func TestR1cBottomRecentWeeksRange(t *testing.T) {
 	for _, c := range []struct {
 		recent int

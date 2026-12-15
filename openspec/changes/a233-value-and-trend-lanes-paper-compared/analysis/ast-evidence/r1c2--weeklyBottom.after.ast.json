@@ -1,0 +1,38 @@
+{
+  "file": "tools/a233-lane-paper-compare/laneb.go",
+  "source_sha256": "9053e2ffdc1645c98cddf7b682e07e7b1d90d6c5824083fca8e9df41ab8ecec9",
+  "package": "main",
+  "function": "weeklyBottom",
+  "signature": "weeklyBottom(params=1, results=1)",
+  "start": {
+    "line": 83,
+    "column": 1
+  },
+  "end": {
+    "line": 85,
+    "column": 2
+  },
+  "branches": null,
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 84,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 84,
+        "column": 9
+      },
+      "text": "weeklyBottomOf"
+    }
+  ],
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}

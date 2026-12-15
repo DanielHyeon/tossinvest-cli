@@ -8,11 +8,13 @@ import "fmt"
 // 지금 값(최근 주 2 · 창 6)은 아무것도 거부하지 않음.
 
 // checkBottomRecentWeeks 는 재진입 주봉 바닥의 「최근 주」 수 recent 가 2 이상 · 창 길이 window − 1 이하인지 봄(값을 인자로 받음 — 시험이 1 · 2 · 5 · 6 을 넣어 봄).
-// 위쪽이 「창 길이 이하」 가 아니라 「창 길이 − 1」 인 까닭: weeklyBottom 은 앞 창을 w[len(w)-5 : len(w)-최근 주] 로 자르므로 최근 주가 6(= 창 길이)이면
-// 자르는 범위가 뒤집혀 그 자리에서 panic(5 면 앞 창이 비고 맨 앞 주만 기준 — panic 없음). 아래쪽 2 는 사람 원문 「recent_weeks ≥ 2」.
+// 위쪽이 「창 길이 이하」 가 아니라 「창 길이 − 1」 인 까닭: weeklyBottomOf 는 앞 창을 w[len(w)-bottomWeeksAfterOldest(창) : len(w)-최근 주] 로 자르므로
+// 최근 주가 창 길이와 같으면 자르는 범위가 뒤집혀 그 자리에서 panic(창 − 1 이면 앞 창이 비고 맨 앞 주만 기준 — panic 없음).
+// 위 경계는 그 앞 창 시작과 같은 식 bottomWeeksAfterOldest 하나를 읽음(로트 C2 — 숫자가 두 곳에 따로 살면 창을 올리는 날 검사만 통과하고 panic).
+// 아래쪽 2 는 사람 원문 「recent_weeks ≥ 2」.
 func checkBottomRecentWeeks(recent, window int) error {
-	if recent < 2 || recent > window-1 {
-		return fmt.Errorf("a233: rule.laneB.reentry.bottom.recent_weeks = %d out of range — allowed 2 ~ %d (rule.laneB.reentry.bottom_weeks %d − 1)", recent, window-1, window)
+	if most := bottomWeeksAfterOldest(window); recent < 2 || recent > most {
+		return fmt.Errorf("a233: rule.laneB.reentry.bottom.recent_weeks = %d out of range — allowed 2 ~ %d (rule.laneB.reentry.bottom_weeks %d − 1)", recent, most, window)
 	}
 	return nil
 }

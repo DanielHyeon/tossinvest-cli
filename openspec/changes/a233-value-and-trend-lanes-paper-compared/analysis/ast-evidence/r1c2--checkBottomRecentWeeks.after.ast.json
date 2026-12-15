@@ -1,0 +1,70 @@
+{
+  "file": "tools/a233-lane-paper-compare/rules_check.go",
+  "source_sha256": "b6b1b6b1f845e9c6fe206960d6c80a9c3b7cd3a65014b34e3e3b97e2df5ff37b",
+  "package": "main",
+  "function": "checkBottomRecentWeeks",
+  "signature": "checkBottomRecentWeeks(params=2, results=1)",
+  "start": {
+    "line": 15,
+    "column": 1
+  },
+  "end": {
+    "line": 20,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 16,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 17,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 19,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 16,
+        "column": 13
+      },
+      "text": "bottomWeeksAfterOldest"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 17,
+        "column": 10
+      },
+      "text": "fmt.Errorf"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 16,
+        "column": 5
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}
