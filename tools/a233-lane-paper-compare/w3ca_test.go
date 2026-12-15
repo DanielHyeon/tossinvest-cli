@@ -184,7 +184,7 @@ func TestW3caCBListTotalsMovedNotStuck(t *testing.T) {
 	ctx := context.Background()
 	newest := "20261116"
 	row := [4]string{"00000108", "000108", laneBCBName, "20261110000001"}
-	p1Moved, p1, p2 := w3caListPage(t, 1, 2, 101, laneBCBUnrelated), w3caListPage(t, 1, 2, 102, laneBCBUnrelated), w3caListPage(t, 2, 2, 102, row)
+	p1Moved, p1, p2 := w3caListPage(t, 1, 2, 1, laneBCBUnrelated), w3caListPage(t, 1, 2, 2, laneBCBUnrelated), w3caListPage(t, 2, 2, 2, row)
 	empty := w3caListPage(t, 1, 1, 0)
 	moved := true
 	mem := &discMem{resp: func(hp string, q url.Values) (int, []byte) {
