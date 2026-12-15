@@ -1,0 +1,28 @@
+# a233 로트 C2 Branch Test Map — 본문을 고친 기존 함수 weeklyBottom 의 편집 전후 logic-map AST(같은 폴더 r1c2--*.ast.json — ./tools/logic-map 을 메모리 상한 6G 안에서 빌드한 것).
+# tools/a233-lane-paper-compare 는 change base 에 없는 새 도구 디렉터리라 gate ⑤ 대상은 아님(로트 C · R1m 처분과 같음) — 번들은 보조 증거(주 증거는 변이 · A/B).
+# CodeGraph: not-applicable — 이 워크트리에 .codegraph/ 색인 없음 · codegraph init 은 브리프 금지. 자리는 rg 로 셈(weeklyBottom 의 생산 호출자는 laneb.go laneBSignals 의 재진입 갈래 한 곳).
+# 「변이」 는 analysis/mutation/r1c2-mutations.txt 의 번호.
+#
+# ── ① (before = ⓪ 커밋 86498c051 트리 — laneb.go 는 로트 C 끝 086ef3813 과 같음, after = ① 커밋 19608d52f) ──
+# laneb.go sha256 앞 16자 427123280dab8e5f → 9053e2ffdc1645c9 · rules_check.go 1f15f561094060fe → b6b1b6b1f845e9c6
+- weeklyBottom(laneb.go): 분기 5 → 0 · 반환 3 → 1 · calls 8 → 1(weeklyBottomOf). 본문이 return weeklyBottomOf(s, laneBReentryBottomWeeks, laneBReentryBottomRecentWeeks) 한 줄로 바뀜 —
+  옛 분기 다섯은 새 함수 weeklyBottomOf(r1c2--weeklyBottomOf.after.ast.json)로 순서 · 종류 그대로 옮겨 감. 옛/새 번호 맞대기(줄은 각 ast 의 at.line):
+    옛 B1 if    85(len(w) < laneBReentryBottomWeeks)          → weeklyBottomOf B1 if    96(len(w) < window)
+    옛 B2 range 90(w[len(w)-5 : len(w)-최근])                  → weeklyBottomOf B2 range 101(w[len(w)-bottomWeeksAfterOldest(window) : len(w)-recent])
+    옛 B3 if    91(p.low.Cmp(low) < 0 — 기준 내림)            → weeklyBottomOf B3 if    102(같은 식)
+    옛 B4 range 95(w[len(w)-최근:])                            → weeklyBottomOf B4 range 106(w[len(w)-recent:])
+    옛 B5 if    96(p.low.Cmp(low) < 0 — 최근 주가 기준 아래)   → weeklyBottomOf B5 if    107(같은 식)
+  반환 3 → 3(false · false · true, 같은 순서) · calls 8 → 9(bottomWeeksAfterOldest 하나 더 — 숫자 5 자리). 창 6 · 최근 2 에서 각 식의 값이 옛 식과 같음(6 − 1 = 5).
+  시험(분기별): B1 TestR1mWeeklyBottomSixWeeks · TestR1c2BottomRecentIsWindowMinusOne ⓐ(꼭 창 개) | 변이 B9 · H3 · P26
+               B2 TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo · TestR1c2BottomPriorStartFollowsWindow(창 6 · 7 · 8) · TestR1c2BottomWindowWiring ② | B1 · B3 · B12 · B13 · G1 · A1 · A3 · A4 · W1 · W3 · W4 · P6a
+               B3 TestR1m2aWeeklyBottomPriorIsSixWeeksMinusRecentTwo · TestR1c2BottomPriorStartFollowsWindow ⓐⓑ | (기준 내림 — 위 B2 변이가 이 갈래로 닿음)
+               B4 TestR1m2aWeeklyBottomWindowEdges ⓑ · TestR1c2BottomRecentIsWindowMinusOne ⓑⓒ | B10 · G2 · A5 · W5 · H4 · W7
+               B5 TestR1m2aWeeklyBottomWindowEdges · TestR1c2BottomRecentIsWindowMinusOne ⓑⓒ · TestR1c2BottomPriorStartFollowsWindow ⓒ | (최근 주가 기준 아래 → false)
+               맨 앞 주(prior := w[len(w)-window], 분기 아님) TestR1mWeeklyBottomOldestWeekSetsFloor · TestR1c2BottomRecentIsWindowMinusOne ⓓ | B7 · B8 · A7 · A8
+  호출 배선: TestR1c2BottomWindowWiring ① | B5(숫자 6, 2) · B6(인자 맞바꿈 — 슬라이스 panic 으로 TestReentryWait 가 먼저 잡음)
+- 새 함수(기존 함수 아님): bottomWeeksAfterOldest(분기 0 — TestR1c2BottomCheckAtWindowEdges · TestR1c2BottomPriorStartFollowsWindow | B1 · B2), weeklyBottomOf(위 표).
+- checkBottomRecentWeeks(rules_check.go — 로트 C(1a775055b 뒤)에 생긴 함수라 브리프상 FLM 대상 아님, 참고로 전후 AST 를 둠): 분기 1 → 1(if 14 → if 16) · 반환 2 → 2 ·
+  calls 1 → 2(bottomWeeksAfterOldest 하나 더 — if 의 init `most :=`). 비교 recent > window-1 → recent > most, 문구 인자 window-1 → most(창 6 에서 바이트 같음).
+  TestR1cBottomRecentWeeksRange(창 6 — 원래 있던 시험, 단언 그대로) · TestR1c2BottomCheckAtWindowEdges · TestR1c2BottomAcceptedNeverPanics · TestR1c2BottomWindowWiring ③ | B1 · B2 · B4 · R1 · R2
+#
+# ⓪ 는 시험 전용(laneb_test.go 표 줄 · r1c2_legs_test.go) — 생산 함수 본문 편집 0, FLM 없음.

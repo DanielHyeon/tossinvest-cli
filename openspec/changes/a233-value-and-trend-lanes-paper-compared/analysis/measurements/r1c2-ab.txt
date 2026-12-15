@@ -1,0 +1,44 @@
+# r1c2-ab — 로트 C2 A/B(「판정이 달라지지 않는다」 — 브리프 「증명」: 옛 쪽 = 로트 C 끝 086ef3813, 새 쪽 = 작업 트리(= 자체 리뷰 수리 커밋 ddfcbe478, 미커밋 변경은 analysis/ 아래뿐)).
+# 하네스: analysis/harness/r1c2_ab/ab.py — r1c_ab/ab.py(→ r1m_ab/ab.py)를 고치지 않고 읽어 실행. 새 쪽 시험 파일 중 옛 쪽과 다른 것(laneb_test.go · r1c_rules_check_test.go)은 옛 바이트로,
+# 새 쪽에만 있는 것(r1c2_bottom_window_test.go · r1c2_legs_test.go)은 뺌 — 두 쪽이 같은 시험 바이트를 돎(로트 C2 새 시험은 시험 전건 771/0 에서 따로 셈). 모드 extract · 메모리 상한 6G · HEAD 시작 = 끝 단언.
+# 더한 것: 계측 abReport 가 runtime.Callers 로 리포트를 만든 시험 이름(맨 바깥 TestX)을 순번마다 적고, 옛 · 새 바이트가 다른 리포트 순번마다 그 이름을 찍음(로트 C 기록이 「따로 재지 않았음」 으로 남긴 자리).
+#
+# ── 판 1(이름 계측 결함 — 접두를 「main.」 으로 가정, 시험 바이너리는 가져오기 경로라 이름 340 전부 「?」) ──
+새 쪽 시험 파일을 옛 바이트로 갈아 끼움: ['laneb_test.go', 'r1c_rules_check_test.go']
+mode extract · base 086ef3813 · HEAD ddfcbe47899a3a98656c1f06341507751643f84f · 새 쪽에서 뺀 시험 파일 ['r1c2_bottom_window_test.go', 'r1c2_legs_test.go']
+판 옛 2026-12-14 cc5e15be82ce · 새 2026-12-14 cc5e15be82ce
+old: go test rc 0
+new: go test rc 0
+stages old 2714 new 2714 · reports old 170 new 170
+{"stages": 2714, "rel_same": 2714, "signals_same": 2714, "inputs_same": 2714, "inputs_rules_only": 0, "inputs_rules_only_other_sha": 0, "accounts_same": 2714, "accounts_sha_only": 0, "stamped_stages": 514, "unstamped_stages": 2200, "new_sha_is_input_without_rules": 0, "fixture_no_hash": 0, "reports": 170, "reports_same": 170, "reports_stamp_only": 0, "BAD": 0}
+HEAD 시작 = 끝: True
+남긴 산출: /tmp/r1c2ab-ga9so0u6/r1mab-qqjepd2t
+바이트가 다른 리포트 순번과 만든 시험(옛 쪽 · 새 쪽):
+  (없음)
+이름을 못 찾은 리포트(시험 고루틴 밖): 340
+#  → 판 1 은 순번 섞임이 0 이라 이름을 쓸 자리가 없었음. 계측을 고쳐(마지막 / 뒤 「pkg.TestX…」 에서 TestX) 다시 돌림.
+#
+# ── 판 2(이름 계측 고친 뒤 — 같은 HEAD · 같은 작업 트리) ──
+새 쪽 시험 파일을 옛 바이트로 갈아 끼움: ['laneb_test.go', 'r1c_rules_check_test.go']
+mode extract · base 086ef3813 · HEAD ddfcbe47899a3a98656c1f06341507751643f84f · 새 쪽에서 뺀 시험 파일 ['r1c2_bottom_window_test.go', 'r1c2_legs_test.go']
+판 옛 2026-12-14 cc5e15be82ce · 새 2026-12-14 cc5e15be82ce
+old: go test rc 0
+new: go test rc 0
+stages old 2714 new 2714 · reports old 170 new 170
+갈린 순번(맵 순회 순서 — 다중집합 동일): 002576 002578 002580 002582 002584 002586 R000143 R000144 · ['days/KR/2027-01-04/signals']
+{"stages": 2714, "rel_same": 2714, "signals_same": 2714, "inputs_same": 2708, "inputs_rules_only": 0, "inputs_rules_only_other_sha": 0, "accounts_same": 2714, "accounts_sha_only": 0, "stamped_stages": 514, "unstamped_stages": 2200, "new_sha_is_input_without_rules": 0, "fixture_no_hash": 0, "reports": 170, "reports_same": 168, "reports_stamp_only": 0, "BAD": 0, "permuted_same_bytes": 8}
+HEAD 시작 = 끝: True
+남긴 산출: /tmp/r1c2ab-qejkw11l/r1mab-r6917irj
+바이트가 다른 리포트 순번과 만든 시험(옛 쪽 · 새 쪽):
+  R000143: 옛 TestW3ccRevertLineSecond · 새 TestW3ccRevertLineSecond
+  R000144: 옛 TestW3ccRevertLineSecond · 새 TestW3ccRevertLineSecond
+리포트를 만든 시험(옛 쪽, 서로 다른 이름): 71 ['TestCLIVerifyAndReport', 'TestL1ReportUnjudgeableCounts', 'TestL1ReportZeroAndUnseen', 'TestL1VerifyRecomputes', 'TestL1rLongestNotFirst', 'TestL1rReportSplitAndStreak', 'TestL1rSplitOnlyOneSide', 'TestL1rTieSortsNotInsertion']
+이름을 못 찾은 리포트(시험 고루틴 밖): 0
+
+#
+# 판정: 두 판 모두 단계 2714 · 리포트 170 — signals 2714/2714 · accounts 2714/2714 바이트 동일, BAD 0. 판 1 은 inputs 2714/2714 · 리포트 170/170 전부 순번까지 동일.
+# 판 2 는 inputs 2708 동일 + 6(002576 ~ 002586 짝수 — 맵 순회로 도는 픽스처 days/KR/2027-01-04/signals), 리포트 168 동일 + 2(R000143 · R000144) —
+# 다른 8 은 전부 「순번만 섞임 — 묶음 바이트가 다중집합으로 같음」(permuted_same_bytes 8). 섞인 리포트 둘을 만든 시험은 옛 · 새 쪽 모두 TestW3ccRevertLineSecond
+# (같은 시험이 낸 두 리포트가 실행마다 순서를 바꿈 — 로트 C 기록의 R000149 · R000150 과 같은 현상으로 봄, 순번 숫자는 앞에 도는 시험 수에 따라 다름).
+# 섞인 단계 여섯을 만든 시험 이름은 재지 않았음(브리프는 리포트만 요구 · 계측은 리포트에만 걸림).
+# 판 도장 옛 = 새 = 2026-12-14 cc5e15be82ce(판 표시가 바뀐 리포트 0 · inputs_rules_only 0). 거울 rules/*.json · rules_dump.go · 골든은 이 로트 diff 0줄.
