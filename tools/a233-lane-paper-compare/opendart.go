@@ -750,7 +750,7 @@ const dartCBRowsMismatch = "list: rows received differ from total_count"
 // 둘 다 그 창의 쪽 캐시를 지워야 같은 날 다시 돌릴 때 어긋난 쪽을 캐시에서 다시 읽어 같은 실패에 묶이지 않음(review §37 캐시 고착과 같은 까닭).
 func dartCBListTotalsMoved(err error) bool {
 	var de *discError
-	return errors.As(err, &de) && de.Reason == discReasonSchema && (de.Detail == dartCBTotalsMoved || strings.HasPrefix(de.Detail, dartCBRowsMismatch+" ("))
+	return errors.As(err, &de) && de.Reason == discReasonSchema && (de.Detail == dartCBTotalsMoved || strings.HasPrefix(de.Detail, dartCBRowsMismatch))
 }
 
 // dartCBListQuery 는 전환사채 목록 한 쪽의 질의임(키 제외).
