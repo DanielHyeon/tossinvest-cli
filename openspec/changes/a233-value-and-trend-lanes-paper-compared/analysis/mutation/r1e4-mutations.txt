@@ -1,0 +1,124 @@
+# a233 r1e4 — 8번 몫 생존 K3 · K4 를 시험 전용 커밋으로 닫음 + K1 시험의 panic 한 줄(사람 회신 2026-12-15 「r1e 검증: K3·K4 닫기, 3번은 로트 D로, 8번 대조 단위 정정」).
+# 시험 커밋 1b442c439(브랜치 feat/a233-r1e-disclosure-guards, 기준 4a94e25c3). 생산 .go 0줄 — A/B 는 not-applicable(생산 diff 0줄).
+# 모든 go test · 변이는 systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -p OOMPolicy=continue 안에서, 한 번에 한 판. 실호출 0(지어낸 입력 · 메모리 전송).
+
+## 1. 생산 diff 0줄 — rtk proxy git diff --stat 4a94e25c3..HEAD -- tools/
+ .../a233-lane-paper-compare/assemble_laneb_test.go |   2 +-
+ tools/a233-lane-paper-compare/r1e4_cb_test.go      | 124 +++++++++++++++++++++
+ 2 files changed, 125 insertions(+), 1 deletion(-)
+
+## 2. 패키지 시험 · vet · gofmt (커밋 전 작업 트리 = 1b442c439 와 같은 바이트)
+# rtk proxy go test -count=1 -json .  → rc 0, 최상위 시험 pass 797 · fail 0 · skip 0
+# rtk proxy go vet .                  → rc 0
+# /usr/local/go/bin/gofmt -l .        → 빈 출력
+
+## 3. 표 — 변이 id | 바꾼 줄 | 잡은 시험 | 그 시험의 어느 단언 (단언 위치는 §6 탐침 출력에서)
+# K1 | assemble_laneb.go `if len(got) < len(orig) {` → `!=` | TestAssembleLaneBLogicStopFromDocuments · TestR1e2CBDetailIncompleteLaneB |
+#      assemble_laneb_test.go:581 삼성 단언(이제 Fatalf — PANIC 0) · r1e2_cb_test.go:91 ⓒ 「정정본만 · 상세 1 → 확인 완료」
+#      TestR1e2CB* · TestR1e3CB* 중 K1 을 잡는 것 = TestR1e2CBDetailIncompleteLaneB 하나(LaneA · Cached · R1e3 는 원 공시 수 = 상세 수 꼴뿐이라 못 잡음)
+# K2 | opendart.go 보류 행(Held)도 Originals 에 더함 | TestAssembleLaneBLogicStopFromDocuments | assemble_laneb_test.go:587 000200 애매한 이름 → 사유 없음 단언
+# K3 | opendart.go `out.Originals[k] = append(out.Originals[k], v...)` → `= v` | TestR1e4CBWindowMergeAppends |
+#      r1e4_cb_test.go:69 경계 양쪽 원 공시 둘 다(1번, Fatalf) — 1번을 사본에서만 Errorf 로 늦추면(K3-soft) 3번도 혼자 잡음:
+#      :80 「X 상세 뺌(fetched)」 · :96 「첫 실행」 · :98 「캐시만 읽는 둘째 실행」 → 각각 cvbd_detail_incomplete 기대인데 확인 완료로 나옴. 2번(:79 확인 완료)은 K3 에서도 초록(정상).
+#      K3-soft 에서 6 경계 전부(krDay 3 · 2026-08-31 3, 그중 [20251201 20260301]|[20260302 20260530] 이 달 끝 넘김 경계) 덮어씀이 보임.
+# K4 | opendart.go `if !strings.HasPrefix(r.ReportName, "[") {` → `"[기재정정]"` | TestR1e4CBBracketHeadNotOriginal |
+#      r1e4_cb_test.go:119 분류 직접(Originals 가 머리 없는 원 공시 하나뿐) · :122 조립(최신 판 상세 하나 → 확인 완료) — [첨부추가] · [첨부정정] 에서 둘 다 실패,
+#      [기재정정] · [기재정정][첨부추가] 는 K4 에서도 원 공시로 안 세어 초록(변이가 앞머리 [기재정정] 을 보므로).
+
+## 4. Manager 하네스(읽기 전용) — python3 -I <a233>/…/r1e_mgr_mutation/mutate.py <r1e 루트> cb
+HEAD start 1b442c43990880c36f04c712ff6f73ae6dc2b6f2
+SOURCE sha256 30a5d2f6a06e190926a373a7f471b2df26050a2c310b94d5ad6d4c44b057690b
+CONTROL (무변이) SURVIVED []
+K1 [cb] CAUGHT OK | 상세가 원 공시보다 많아도 판정 불가(등호 — 정정본만 온 정상 꼴 거부) | assemble_laneb.go | need [] deny [] | 잡은 시험: TestAssembleLaneBLogicStopFromDocuments, TestR1e2CBDetailIncompleteLaneB
+K2 [cb] CAUGHT OK | 보류 행(이름이 정확히 같지 않은 것)도 원 공시로 셈 | opendart.go | need [] deny [] | 잡은 시험: TestAssembleLaneBLogicStopFromDocuments
+K3 [cb] CAUGHT OK | 창 합치기가 원 공시를 덮어씀(두 창에 나뉜 원 공시 중 한 창 것만 남음) | opendart.go | need [] deny [] | 잡은 시험: TestR1e4CBWindowMergeAppends
+K4 [cb] CAUGHT OK | 기재정정이 아닌 대괄호 머리 행을 원 공시로 셈 | opendart.go | need [] deny [] | 잡은 시험: TestR1e4CBBracketHeadNotOriginal
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 30a5d2f6a06e190926a373a7f471b2df26050a2c310b94d5ad6d4c44b057690b unchanged
+합계 CAUGHT 4 · need/deny 어긋남 0
+rc 0
+HEAD end 1b442c43990880c36f04c712ff6f73ae6dc2b6f2
+
+## 5. 구현자 하네스 r1e_mutation/mutate.py — 기존 30(L1~L9 · D1~D5 · N7 · C1~C15) + K3 · K4(need 와 함께) = 32, 한 판
+HEAD start 1b442c43990880c36f04c712ff6f73ae6dc2b6f2
+SOURCE sha256 30a5d2f6a06e190926a373a7f471b2df26050a2c310b94d5ad6d4c44b057690b
+CONTROL (무변이) SURVIVED []
+L1 [list] CAUGHT OK | 가드 제거(총건수 ≠ 행 수도 통과) | opendart.go | need ['TestR1eListRowsMustMatchTotalCount', 'TestR1eListMismatchNotStuck', 'TestR1eListMismatchAssembly'] deny [] | 잡은 시험: TestR1e2ListCountsUnlistedRows, TestR1eListMismatchAssembly, TestR1eListMismatchNotStuck, TestR1eListRowsMustMatchTotalCount
+L2 [list] CAUGHT OK | ≠ → <(더 온 목록 통과) | opendart.go | need ['TestR1eListRowsMustMatchTotalCount'] deny [] | 잡은 시험: TestR1eListRowsMustMatchTotalCount
+L3 [list] CAUGHT OK | ≠ → >(덜 온 목록 통과 — 「총 1건 · 0줄」 포함) | opendart.go | need ['TestR1eListRowsMustMatchTotalCount', 'TestR1eListMismatchNotStuck', 'TestR1eListMismatchAssembly'] deny [] | 잡은 시험: TestR1e2ListCountsUnlistedRows, TestR1eListMismatchAssembly, TestR1eListMismatchNotStuck, TestR1eListRowsMustMatchTotalCount
+L4 [list] CAUGHT OK | 수 대조를 0줄일 때만(행이 하나라도 오면 통과) | opendart.go | need ['TestR1eListRowsMustMatchTotalCount', 'TestR1eListMismatchNotStuck'] deny [] | 잡은 시험: TestR1e2ListCountsUnlistedRows, TestR1eListMismatchNotStuck, TestR1eListRowsMustMatchTotalCount
+L5 [list] CAUGHT OK | 마지막 쪽 행 수만 셈(여러 쪽 합이 맞는 정상 목록 거부) | opendart.go | need ['TestR1eListRowsMustMatchTotalCount'] deny [] | 잡은 시험: TestDartConvertibleBondsPaging, TestR1e2ListCountsUnlistedRows, TestR1eListRowsMustMatchTotalCount, TestW3caCBListTotalsMovedNotStuck, TestW3casCBListOtherSchemaKeepsCache, TestW3casCBListTotalsMovedLaterWindow
+L6 [list] CAUGHT OK | 캐시 지우기 인식에서 행 수 실패를 뺌(같은 날 재실행이 묶임) | opendart.go | need ['TestR1eListRowsMustMatchTotalCount', 'TestR1eListMismatchNotStuck'] deny [] | 잡은 시험: TestR1eListMismatchNotStuck, TestR1eListRowsMustMatchTotalCount
+L7 [list] CAUGHT OK | 문구에서 두 수를 뺌 | opendart.go | need ['TestR1eListRowsMustMatchTotalCount', 'TestR1eListMismatchNotStuck'] deny [] | 잡은 시험: TestR1eListMismatchNotStuck, TestR1eListRowsMustMatchTotalCount
+L9 [list] CAUGHT OK | 상장 행만 셈(비상장 행이 든 정상 목록 거부) | opendart.go | need ['TestR1e2ListCountsUnlistedRows'] deny [] | 잡은 시험: TestR1e2ListCountsUnlistedRows
+L8 [list] CAUGHT OK | 실패 종류를 schema 밖(dart status)으로 | opendart.go | need ['TestR1eListRowsMustMatchTotalCount', 'TestR1eListMismatchNotStuck'] deny [] | 잡은 시험: TestR1e2ListCountsUnlistedRows, TestR1eListMismatchNotStuck, TestR1eListRowsMustMatchTotalCount
+D1 [liab] CAUGHT OK | 가드 제거(음수 부채총계가 다시 2점) | score.go | need ['TestR1eLiabNegativeUnscored', 'TestR1eLiabNegativeAssembly'] deny [] | 잡은 시험: TestR1e2NegativeLiabilitiesWithNonPositiveEquity, TestR1eLiabNegativeAssembly, TestR1eLiabNegativeUnscored, TestR1eLiabNegativeUnscored/liabilities_-1, TestR1eLiabNegativeUnscored/liabilities_-1/2
+D2 [liab] CAUGHT OK | < 0 → <= 0(부채총계 0 도 미채점 — 정상 입력 거부) | score.go | need ['TestR1eLiabNegativeUnscored'] deny [] | 잡은 시험: TestR1eLiabNegativeUnscored, TestR1eLiabNegativeUnscored/liabilities_0
+D3 [liab] CAUGHT OK | < 0 → < -1(-1 · -1/2 가 다시 채점) | score.go | need ['TestR1eLiabNegativeUnscored', 'TestR1eLiabNegativeAssembly'] deny [] | 잡은 시험: TestR1e2NegativeLiabilitiesWithNonPositiveEquity, TestR1eLiabNegativeAssembly, TestR1eLiabNegativeUnscored, TestR1eLiabNegativeUnscored/liabilities_-1, TestR1eLiabNegativeUnscored/liabilities_-1/2
+D4 [liab] CAUGHT OK | 사유 글자 값 바꿈 | score.go | need ['TestR1eLiabNegativeUnscored', 'TestR1eLiabNegativeAssembly'] deny [] | 잡은 시험: TestR1e2NegativeLiabilitiesWithNonPositiveEquity, TestR1eLiabNegativeAssembly, TestR1eLiabNegativeUnscored, TestR1eLiabNegativeUnscored/liabilities_-1, TestR1eLiabNegativeUnscored/liabilities_-1/2
+N7 [liab] CAUGHT OK | 자본총계가 양수일 때만 미채점(Manager 변이 N7 — 부채 음수 · 자본 0 이하는 다시 채점) | score.go | need ['TestR1e2NegativeLiabilitiesWithNonPositiveEquity'] deny [] | 잡은 시험: TestR1e2NegativeLiabilitiesWithNonPositiveEquity
+C1 [cb] CAUGHT OK | 가드 제거(원 공시보다 상세가 적어도 확인 완료) | assemble_laneb.go | need ['TestR1e2CBDetailIncompleteLaneB', 'TestR1e2CBDetailIncompleteLaneA', 'TestR1e2CBDetailIncompleteCached'] deny [] | 잡은 시험: TestR1e2CBDetailIncompleteCached, TestR1e2CBDetailIncompleteLaneA, TestR1e2CBDetailIncompleteLaneB, TestR1e3CBDistinctFilingIDs, TestR1e4CBWindowMergeAppends
+C2 [cb] CAUGHT OK | < → <=(원 공시 수만큼 온 정상 상세 거부 — ⓑ · ⓓ) | assemble_laneb.go | need ['TestR1e2CBDetailIncompleteLaneB', 'TestR1e2CBDetailIncompleteLaneA'] deny [] | 잡은 시험: TestAssembleLaneBLogicStopFromDocuments, TestR1e2CBDetailIncompleteLaneA, TestR1e2CBDetailIncompleteLaneB, TestR1e3CBDistinctFilingIDs, TestR1e4CBBracketHeadNotOriginal, TestR1e4CBWindowMergeAppends
+C3 [cb] CAUGHT OK | N 을 정정 포함 전체 행으로(ⓑ 정상 정정 거부) | assemble_laneb.go | need ['TestR1e2CBDetailIncompleteLaneB', 'TestR1e2CBDetailIncompleteLaneA'] deny [] | 잡은 시험: TestR1e2CBDetailIncompleteLaneA, TestR1e2CBDetailIncompleteLaneB, TestR1e4CBBracketHeadNotOriginal, TestR1e4CBWindowMergeAppends
+C4 [cb] CAUGHT OK | N 에서 단계 날짜 거름 빼기(ⓕ) | assemble_laneb.go | need ['TestR1e2CBDetailIncompleteLaneB'] deny [] | 잡은 시험: TestR1e2CBDetailIncompleteLaneB
+C5 [cb] CAUGHT OK | 상세 쪽을 단계 날짜 거름 전 수로 대조(ⓔ) | assemble_laneb.go | need ['TestR1e2CBDetailIncompleteLaneB'] deny [] | 잡은 시험: TestR1e2CBDetailIncompleteLaneB
+C6 [cb] CAUGHT OK | 사유 글자 값 바꿈 | assemble_laneb.go | need ['TestR1e2CBDetailIncompleteLaneB', 'TestR1e2CBDetailIncompleteLaneA', 'TestR1e2CBDetailIncompleteCached'] deny [] | 잡은 시험: TestR1e2CBDetailIncompleteCached, TestR1e2CBDetailIncompleteLaneA, TestR1e2CBDetailIncompleteLaneB, TestR1e3CBDistinctFilingIDs, TestR1e4CBWindowMergeAppends
+C7 [cb] CAUGHT OK | 두 사유 순서 뒤집기(상세 0건이 새 사유로 — ⓖ) | assemble_laneb.go | need ['TestR1e2CBDetailIncompleteLaneB'] deny [] | 잡은 시험: TestAssembleLaneBLookAhead, TestL1tLaneAKRConvertibleBondUnconfirmed, TestR1e2CBDetailIncompleteLaneB
+C8 [cb] CAUGHT OK | 창 합치기에서 원 공시 칸을 안 옮김(세션 경로 가드가 조용히 꺼짐 — 옛 캐시 · 새 칸 없음 꼴) | opendart.go | need ['TestR1e2CBDetailIncompleteLaneB', 'TestR1e2CBDetailIncompleteLaneA', 'TestR1e2CBDetailIncompleteCached'] deny [] | 잡은 시험: TestR1e2CBDetailIncompleteCached, TestR1e2CBDetailIncompleteLaneA, TestR1e2CBDetailIncompleteLaneB, TestR1e3CBDistinctFilingIDs, TestR1e4CBWindowMergeAppends
+C9 [cb] CAUGHT OK | 목록에서 원 공시 칸을 안 채움(가드가 조용히 꺼짐) | opendart.go | need ['TestR1e2CBDetailIncompleteLaneB', 'TestR1e2CBDetailIncompleteLaneA', 'TestR1e2CBDetailIncompleteCached'] deny [] | 잡은 시험: TestR1e2CBDetailIncompleteCached, TestR1e2CBDetailIncompleteLaneA, TestR1e2CBDetailIncompleteLaneB, TestR1e3CBDistinctFilingIDs, TestR1e4CBBracketHeadNotOriginal, TestR1e4CBWindowMergeAppends
+C10 [cb] CAUGHT OK | 판정 불가에서도 cbOK 를 세움(논리 손절이 판정됨) | assemble_laneb.go | need ['TestR1e2CBDetailIncompleteLaneB', 'TestR1e2CBDetailIncompleteLaneA', 'TestR1e2CBDetailIncompleteCached'] deny [] | 잡은 시험: TestR1e2CBDetailIncompleteCached, TestR1e2CBDetailIncompleteLaneA, TestR1e2CBDetailIncompleteLaneB, TestR1e3CBDistinctFilingIDs, TestR1e4CBWindowMergeAppends
+C11 [cb] CAUGHT OK | 대괄호 머리(정정본)도 원 공시로 셈(ⓑ 정상 정정 거부) | opendart.go | need ['TestR1e2CBDetailIncompleteLaneB', 'TestR1e2CBDetailIncompleteLaneA'] deny [] | 잡은 시험: TestR1e2CBDetailIncompleteLaneA, TestR1e2CBDetailIncompleteLaneB, TestR1e4CBBracketHeadNotOriginal, TestR1e4CBWindowMergeAppends
+C12 [cb] CAUGHT OK | 원 공시 쪽을 행 수로 셈(같은 원 공시가 두 창에 나온 정상 입력 거부 — r1e3 ⓐ) | assemble_laneb.go | need ['TestR1e3CBDistinctFilingIDs'] deny [] | 잡은 시험: TestR1e3CBDistinctFilingIDs
+C13 [cb] CAUGHT OK | 상세 쪽을 행 수로 셈(한 공시의 상세 두 행이 다른 공시의 빠짐을 가림 — r1e3 ⓑ) | assemble_laneb.go | need ['TestR1e3CBDistinctFilingIDs'] deny [] | 잡은 시험: TestR1e3CBDistinctFilingIDs
+C14 [cb] CAUGHT OK | 원 공시를 집합에 안 넣음(가드가 조용히 꺼짐) | assemble_laneb.go | need ['TestR1e2CBDetailIncompleteLaneB', 'TestR1e2CBDetailIncompleteLaneA', 'TestR1e2CBDetailIncompleteCached'] deny [] | 잡은 시험: TestR1e2CBDetailIncompleteCached, TestR1e2CBDetailIncompleteLaneA, TestR1e2CBDetailIncompleteLaneB, TestR1e3CBDistinctFilingIDs, TestR1e4CBWindowMergeAppends
+C15 [cb] CAUGHT OK | 상세 접수번호를 한 값으로 뭉갬(상세가 둘 이상인 정상 입력 거부 — 첫 판 got[""] 는 x 미사용으로 빌드 실패, [:0] 로 고침) | assemble_laneb.go | need ['TestR1e2CBDetailIncompleteLaneB', 'TestR1e3CBDistinctFilingIDs'] deny [] | 잡은 시험: TestR1e2CBDetailIncompleteLaneB, TestR1e3CBDistinctFilingIDs, TestR1e4CBWindowMergeAppends
+D5 [liab] CAUGHT OK | 미채점 대신 0점 채점 | score.go | need ['TestR1eLiabNegativeUnscored', 'TestR1eLiabNegativeAssembly'] deny [] | 잡은 시험: TestR1e2NegativeLiabilitiesWithNonPositiveEquity, TestR1eLiabNegativeAssembly, TestR1eLiabNegativeUnscored, TestR1eLiabNegativeUnscored/liabilities_-1, TestR1eLiabNegativeUnscored/liabilities_-1/2
+K3 [cb] CAUGHT OK | 창 합치기가 원 공시를 덮어씀(Manager K3 — 창 경계 양쪽에 나뉜 원 공시 중 한 창 것만 남음) | opendart.go | need ['TestR1e4CBWindowMergeAppends'] deny [] | 잡은 시험: TestR1e4CBWindowMergeAppends
+K4 [cb] CAUGHT OK | [기재정정] 이 아닌 대괄호 머리 행을 원 공시로 셈(Manager K4) | opendart.go | need ['TestR1e4CBBracketHeadNotOriginal'] deny [] | 잡은 시험: TestR1e4CBBracketHeadNotOriginal
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 30a5d2f6a06e190926a373a7f471b2df26050a2c310b94d5ad6d4c44b057690b unchanged
+합계 CAUGHT 32 · need/deny 어긋남 0
+rc 0
+HEAD end 1b442c43990880c36f04c712ff6f73ae6dc2b6f2
+
+## 6. 단언 탐침 — analysis/harness/r1e4_probe/probe.py(사본에서만 · 상한 6G · -run TestAssembleLaneB|TestR1e2CB|TestR1e3CB|TestR1e4)
+== K1 rc 1
+  assemble_laneb_test.go:581: samsung with a large CB decision: {Symbol:005930 Held:false Latest:2026 Q3 Missing:[cvbd_detail_incomplete logic_stop_undecided] Valuation:[{ValuationModel:laneB-precise-v1 Symbol:005930 Status:ok Reason: Missing:[] EPS:{Value:88521
+  --- FAIL: TestAssembleLaneBLogicStopFromDocuments (0.06s)
+  r1e2_cb_test.go:91: c: correction only, detail 1: logic stop <nil> missing [cvbd_detail_incomplete logic_stop_undecided], want confirmed with no reason and no cvbd missing
+  --- FAIL: TestR1e2CBDetailIncompleteLaneB (0.18s)
+== K2 rc 1
+  assemble_laneb_test.go:587: 000200 with an ambiguous list name: {Symbol:000200 Held:false Latest:2026 Q3 Missing:[cvbd_detail_incomplete logic_stop_undecided] Valuation:[{ValuationModel:laneB-precise-v1 Symbol:000200 Status:ok Reason: Missing:[] EPS:{Value:885
+  --- FAIL: TestAssembleLaneBLogicStopFromDocuments (0.19s)
+== K3 rc 1
+  r1e4_cb_test.go:69: 2026-11-16 boundary [20260515 20260815]|[20260816 20261116]: originals [20260815000001], want both sides of the boundary [20260815000001 20260816000002] — a later window overwrote an earlier one
+  --- FAIL: TestR1e4CBWindowMergeAppends (0.01s)
+== K3-soft rc 1
+  r1e4_cb_test.go:69: 2026-11-16 boundary [20260515 20260815]|[20260816 20261116]: originals [20260815000001], want both sides of the boundary [20260815000001 20260816000002] — a later window overwrote an earlier one
+  r1e4_cb_test.go:69: 2026-11-16 boundary [20260214 20260514]|[20260515 20260815]: originals [20260514000001], want both sides of the boundary [20260514000001 20260515000002] — a later window overwrote an earlier one
+  r1e4_cb_test.go:69: 2026-11-16 boundary [20251116 20260213]|[20260214 20260514]: originals [20260213000001], want both sides of the boundary [20260213000001 20260214000002] — a later window overwrote an earlier one
+  r1e4_cb_test.go:69: 2026-08-31 boundary [20260302 20260530]|[20260531 20260831]: originals [20260530000001], want both sides of the boundary [20260530000001 20260531000002] — a later window overwrote an earlier one
+  r1e4_cb_test.go:69: 2026-08-31 boundary [20251201 20260301]|[20260302 20260530]: originals [20260301000001], want both sides of the boundary [20260301000001 20260302000002] — a later window overwrote an earlier one
+  r1e4_cb_test.go:69: 2026-08-31 boundary [20250831 20251130]|[20251201 20260301]: originals [20251130000001], want both sides of the boundary [20251130000001 20251201000002] — a later window overwrote an earlier one
+  r1e4_cb_test.go:80: unit X detail dropped (fetched): logic stop 0x3f2050cc00c0 missing [], want undecided with cvbd_detail_incomplete only
+  r1e4_cb_test.go:96: unit X detail dropped (first run, fetched): logic stop 0x3f2050b12420 missing [], want undecided with cvbd_detail_incomplete only
+  r1e4_cb_test.go:98: unit X detail dropped (second run, cache only): logic stop 0x3f2050b12d40 missing [], want undecided with cvbd_detail_incomplete only
+  --- FAIL: TestR1e4CBWindowMergeAppends (0.12s)
+== K4 rc 1
+  r1e4_cb_test.go:119: head [첨부추가]: originals [20260520000001 20260521000001] filings [{20260520000001 2026-05-20} {20260521000001 2026-05-21}], want only the head-less original 20260520000001 (both rows still decisions)
+  r1e4_cb_test.go:122: head [첨부추가]: original + latest edition, detail = latest only: logic stop <nil> missing [cvbd_detail_incomplete logic_stop_undecided], want confirmed with no reason and no cvbd missing
+  r1e4_cb_test.go:119: head [첨부정정]: originals [20260520000001 20260521000001] filings [{20260520000001 2026-05-20} {20260521000001 2026-05-21}], want only the head-less original 20260520000001 (both rows still decisions)
+  r1e4_cb_test.go:122: head [첨부정정]: original + latest edition, detail = latest only: logic stop <nil> missing [cvbd_detail_incomplete logic_stop_undecided], want confirmed with no reason and no cvbd missing
+  --- FAIL: TestR1e4CBBracketHeadNotOriginal (0.10s)
+stale: []
+
+## 7. K4 장면 2(회신 원문 「최신 판 상세가 없으면 cvbd_detail_incomplete」) — 지금 생산 코드의 동작(시험으로 넣지 않음 · 다음 로트 RED 감)
+# 임시 시험 파일 r1e4_probe_tmp_test.go(잰 뒤 지움, 커밋 안 함). 목록 = 원 공시 20260520000001 + [첨부추가] 20260521000001(합성 000100).
+#   show("1 no detail", r1e2LaneB(t, rows))
+#   show("2 old original detail only", r1e2LaneB(t, rows, [2]string{orig, "1,000"}))
+#   show("ref latest detail only", r1e2LaneB(t, rows, [2]string{latest, "1,000"}))
+# 출력:
+#   PROBE 1 no detail: LogicStop=<nil> Missing=[cvbd_unmatched logic_stop_undecided] CB=0
+#   PROBE 2 old original detail only: LogicStop="" Missing=[] CB=1
+#   PROBE ref latest detail only: LogicStop="" Missing=[] CB=1
+# → ① 상세가 아예 없으면 cvbd_unmatched(판정 불가 — 새 사유 아님) ② 옛 원 공시 접수번호의 상세만 오면 확인 완료(수만 셈 — 최신 판 빠짐을 못 봄). 브리프의 코드 읽기와 같음.

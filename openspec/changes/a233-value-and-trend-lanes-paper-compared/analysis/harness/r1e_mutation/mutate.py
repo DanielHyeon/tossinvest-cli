@@ -14,6 +14,8 @@
 # r1e2(2026-12-15 사람 회신 「생존은 시험 전용 커밋으로」): L9 의 need 를 새 시험 TestR1e2ListCountsUnlistedRows 로 바꾸고 N7(Manager 하네스와 같은 변이)을 need 와 함께 더함.
 # r1e3(2026-12-15 Manager 「행 수가 아니라 서로 다른 접수번호 수」): 판정식이 len(got) < len(orig) 로 바뀌어 C1 · C2 · C5 · C7 앵커를 새 코드에 맞춤 — 변이 뜻은 그대로.
 #   새 줄 변이 C12~C15: 원 공시 쪽 행 수로 셈 · 상세 쪽 행 수로 셈 · 원 공시를 집합에 안 넣음 · 상세 접수번호를 한 값으로 뭉갬.
+# r1e4(2026-12-15 사람 회신 「r1e 검증: K3·K4 닫기」): Manager 하네스(r1e_mgr_mutation)의 생존 K3 · K4 와 같은 변이를 need 와 함께 더함 —
+#   K3 창 합치기가 원 공시를 덮어씀 → TestR1e4CBWindowMergeAppends, K4 [기재정정] 만 머리로 봄 → TestR1e4CBBracketHeadNotOriginal(시험 전용 커밋).
 # 실행: python3 -I <this> <워크트리 루트> [--dry] [묶음 이름 · 변이 id ...]   (실호출 0 — 시험은 지어낸 입력만 씀)
 import hashlib, os, sys
 
@@ -74,6 +76,7 @@ CMERGE = "\t\tfor k, v := range part.Originals { // 안 옮기면 세션 경로�
 CADD = "\t\t\t\tm.Originals[r.StockCode] = append(m.Originals[r.StockCode], r.RceptNo)\n"
 CBR = "\t\t\tif !strings.HasPrefix(r.ReportName, \"[\") {\n"
 CLB, CLA, CCA = "TestR1e2CBDetailIncompleteLaneB", "TestR1e2CBDetailIncompleteLaneA", "TestR1e2CBDetailIncompleteCached"  # r1e2 ① — Manager 변이 N7 을 닫는 시험
+K3T, K4T = "TestR1e4CBWindowMergeAppends", "TestR1e4CBBracketHeadNotOriginal"  # r1e4 — Manager 변이 K3 · K4 를 닫는 시험
 
 # (id, 묶음, 파일, [(옛, 새)], 설명, need, deny)
 M = [
@@ -108,6 +111,8 @@ M = [
     ("C14", "cb", LBF, [(CSET, "\t\t\t_ = id\n")], "원 공시를 집합에 안 넣음(가드가 조용히 꺼짐)", [CLB, CLA, CCA], []),
     ("C15", "cb", LBF, [("\t\tgot[x.FilingID] = true\n", "\t\tgot[x.FilingID[:0]] = true\n")], "상세 접수번호를 한 값으로 뭉갬(상세가 둘 이상인 정상 입력 거부 — 첫 판 got[\"\"] 는 x 미사용으로 빌드 실패, [:0] 로 고침)", [CLB, R3], []),
     ("D5", "liab", SC, [(LMISS, "\t\t\titem4 = scoreScored(4, 0, nil)\n")], "미채점 대신 0점 채점", [UN, LA], []),
+    ("K3", "cb", OD, [("out.Originals[k] = append(out.Originals[k], v...)", "out.Originals[k] = v")], "창 합치기가 원 공시를 덮어씀(Manager K3 — 창 경계 양쪽에 나뉜 원 공시 중 한 창 것만 남음)", [K3T], []),
+    ("K4", "cb", OD, [('if !strings.HasPrefix(r.ReportName, "[") {', 'if !strings.HasPrefix(r.ReportName, "[기재정정]") {')], "[기재정정] 이 아닌 대괄호 머리 행을 원 공시로 셈(Manager K4)", [K4T], []),
 ]
 
 def groups_of(sel):
