@@ -509,7 +509,7 @@ func TestBAndNoAvgByteIdentical(t *testing.T) {
 	_, logs = krWorld(t, krAvgDay300).run(t, 299, 301, false)
 	b, n = tradesOf(logs, AccountB), tradesOf(logs, AccountBNoAvg)
 	if len(b) != 3 || b[1].AveragingTranche != 1 || b[1].Qty != "9" || b[1].Price != "891" || b[1].Leg != 0 {
-		t.Errorf("B trades with averaging = %+v", b)
+		t.Fatalf("B trades with averaging = %+v", b) // 아래가 b[2:] 를 자르므로 여기서 멈춤 — 건수가 모자라면 panic 대신 실패(r1d3)
 	}
 	if !eqSold(soldOf(b[2:]), []sold{{TradeTakeProfit, "11:00", "1095", "42"}}) {
 		t.Errorf("B after averaging = %+v, want the 11:00 step 1 at the new average", soldOf(b[2:]))
