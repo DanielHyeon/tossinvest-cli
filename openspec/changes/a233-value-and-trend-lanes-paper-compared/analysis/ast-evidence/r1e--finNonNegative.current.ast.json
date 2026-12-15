@@ -1,0 +1,62 @@
+{
+  "file": "tools/a233-lane-paper-compare/finfilter.go",
+  "source_sha256": "56af8540ba2f49a1c54847410472f6da5e69372b09acfbe87d6765dc67b23039",
+  "package": "main",
+  "function": "finNonNegative",
+  "signature": "finNonNegative(params=4, results=1)",
+  "start": {
+    "line": 167,
+    "column": 1
+  },
+  "end": {
+    "line": 172,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 168,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 169,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 171,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 168,
+        "column": 17
+      },
+      "text": "v.Sign"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 169,
+        "column": 10
+      },
+      "text": "fmt.Errorf"
+    }
+  ],
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}

@@ -1,0 +1,27 @@
+# r1e A/B — r1m_ab extract 방식(harness/r1e_ab/ab.py), 옛 b98bfd7d9 ↔ 새 커밋. 새 쪽에서 r1e_list_test.go 를 뺌, 바뀐 기존 시험 두 파일은 새 바이트로 돎.
+# 판정: 두 판 모두 BAD 0 · signals/accounts 2726/2726 동일. 「갈린 순번」 은 맵 순회 순서 치환(다중집합 바이트 동일) — 두 판에서 치환된 순번이 서로 달라 순서가 실행마다 바뀜을 보여 줌(코드 차이 아님, 추정 아닌 관찰: 같은 입력에서 판마다 다른 순번).
+
+## 1판 — HEAD 2976402b9(① 가드)
+옛 b98bfd7d9 ↔ 새(작업 트리) 사이 바뀐 패키지 파일: ['opendart.go', 'r1e_list_test.go', 'w3ca_survivors_test.go', 'w3ca_test.go'] · 작업 트리 미커밋: []
+기존 시험 파일 중 바뀐 것(새 쪽은 새 바이트로 돎): ['w3ca_survivors_test.go', 'w3ca_test.go']
+mode extract · base b98bfd7d9 · HEAD 2976402b9e014fccec76ff017c4b321ad3471875 · 새 쪽에서 뺀 시험 파일 ['r1e_list_test.go']
+판 옛 2026-12-14 ca6691153ef7 · 새 2026-12-14 ca6691153ef7
+old: go test rc 0
+new: go test rc 0
+stages old 2726 new 2726 · reports old 174 new 174
+갈린 순번(맵 순회 순서 — 다중집합 동일): 002588 002590 002592 002594 002596 002598 R000160 R000161 · ['days/KR/2027-01-04/signals']
+{"stages": 2726, "rel_same": 2726, "signals_same": 2726, "inputs_same": 2720, "inputs_rules_only": 0, "inputs_rules_only_other_sha": 0, "accounts_same": 2726, "accounts_sha_only": 0, "stamped_stages": 514, "unstamped_stages": 2212, "new_sha_is_input_without_rules": 0, "fixture_no_hash": 0, "reports": 174, "reports_same": 172, "reports_stamp_only": 0, "BAD": 0, "permuted_same_bytes": 8}
+HEAD 시작 = 끝: True
+
+## 2판 — HEAD 0ae160d8d(① + 리뷰 수리, 최종 코드)
+옛 b98bfd7d9 ↔ 새(작업 트리) 사이 바뀐 패키지 파일: ['opendart.go', 'r1e_list_test.go', 'w3ca_survivors_test.go', 'w3ca_test.go'] · 작업 트리 미커밋: []
+기존 시험 파일 중 바뀐 것(새 쪽은 새 바이트로 돎): ['w3ca_survivors_test.go', 'w3ca_test.go']
+mode extract · base b98bfd7d9 · HEAD 0ae160d8d48a7eacd4dfa8586b9fcfd95a788520 · 새 쪽에서 뺀 시험 파일 ['r1e_list_test.go']
+판 옛 2026-12-14 ca6691153ef7 · 새 2026-12-14 ca6691153ef7
+old: go test rc 0
+new: go test rc 0
+stages old 2726 new 2726 · reports old 174 new 174
+갈린 순번(맵 순회 순서 — 다중집합 동일): R000147 R000148 R000160 R000161 · []
+{"stages": 2726, "rel_same": 2726, "signals_same": 2726, "inputs_same": 2726, "inputs_rules_only": 0, "inputs_rules_only_other_sha": 0, "accounts_same": 2726, "accounts_sha_only": 0, "stamped_stages": 514, "unstamped_stages": 2212, "new_sha_is_input_without_rules": 0, "fixture_no_hash": 0, "reports": 174, "reports_same": 170, "reports_stamp_only": 0, "BAD": 0, "permuted_same_bytes": 4}
+HEAD 시작 = 끝: True
+rc=0

@@ -1,0 +1,30 @@
+# a233 로트 D 셋째 묶음(r1e) 구현자 변이 — 하네스 analysis/harness/r1e_mutation/mutate.py(틀 r1d_mutation · 공용 w2c_mutation, 메모리 상한 6G).
+# 대상 = ① 커밋 2976402b9 작업 트리(HEAD 2976402b9). 실행: python3 -I <mutate.py> <워크트리 루트>. ② 8번 · ③ 9번은 구현하지 않아 변이 없음(보고 참조).
+# 「수 대조를 0건일 때만」 되돌림 = L4, 「새 사유 글자 값」 은 7번에 새 사유 글자가 없어(문구 머리 상수는 만드는 쪽 · 읽는 쪽이 같은 상수) not-applicable.
+
+SOURCE sha256 51597c6b6ad3172c91d8e1662ef04de028e68584fc79e2b722fd0e56dcd60ac3
+CONTROL (무변이) SURVIVED []
+L1 [list] CAUGHT OK | 가드 제거(총건수 ≠ 행 수도 통과) | opendart.go | need ['TestR1eListRowsMustMatchTotalCount', 'TestR1eListMismatchNotStuck', 'TestR1eListMismatchAssembly'] deny [] | 잡은 시험: TestR1eListMismatchAssembly, TestR1eListMismatchNotStuck, TestR1eListRowsMustMatchTotalCount
+L2 [list] CAUGHT OK | ≠ → <(더 온 목록 통과) | opendart.go | need ['TestR1eListRowsMustMatchTotalCount'] deny [] | 잡은 시험: TestR1eListRowsMustMatchTotalCount
+L3 [list] CAUGHT OK | ≠ → >(덜 온 목록 통과 — 「총 1건 · 0줄」 포함) | opendart.go | need ['TestR1eListRowsMustMatchTotalCount', 'TestR1eListMismatchNotStuck', 'TestR1eListMismatchAssembly'] deny [] | 잡은 시험: TestR1eListMismatchAssembly, TestR1eListMismatchNotStuck, TestR1eListRowsMustMatchTotalCount
+L4 [list] CAUGHT OK | 수 대조를 0줄일 때만(행이 하나라도 오면 통과) | opendart.go | need ['TestR1eListRowsMustMatchTotalCount', 'TestR1eListMismatchNotStuck'] deny [] | 잡은 시험: TestR1eListMismatchNotStuck, TestR1eListRowsMustMatchTotalCount
+L5 [list] CAUGHT OK | 마지막 쪽 행 수만 셈(여러 쪽 합이 맞는 정상 목록 거부) | opendart.go | need ['TestR1eListRowsMustMatchTotalCount'] deny [] | 잡은 시험: TestDartConvertibleBondsPaging, TestR1eListRowsMustMatchTotalCount, TestW3caCBListTotalsMovedNotStuck, TestW3casCBListOtherSchemaKeepsCache, TestW3casCBListTotalsMovedLaterWindow
+L6 [list] CAUGHT OK | 캐시 지우기 인식에서 행 수 실패를 뺌(같은 날 재실행이 묶임) | opendart.go | need ['TestR1eListRowsMustMatchTotalCount', 'TestR1eListMismatchNotStuck'] deny [] | 잡은 시험: TestR1eListMismatchNotStuck, TestR1eListRowsMustMatchTotalCount
+L7 [list] CAUGHT OK | 문구에서 두 수를 뺌 | opendart.go | need ['TestR1eListRowsMustMatchTotalCount', 'TestR1eListMismatchNotStuck'] deny [] | 잡은 시험: TestR1eListMismatchNotStuck, TestR1eListRowsMustMatchTotalCount
+L8 [list] CAUGHT OK | 실패 종류를 schema 밖(dart status)으로 | opendart.go | need ['TestR1eListRowsMustMatchTotalCount', 'TestR1eListMismatchNotStuck'] deny [] | 잡은 시험: TestR1eListMismatchNotStuck, TestR1eListRowsMustMatchTotalCount
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 51597c6b6ad3172c91d8e1662ef04de028e68584fc79e2b722fd0e56dcd60ac3 unchanged
+합계 CAUGHT 8 · need/deny 어긋남 0
+
+# ── 2판(리뷰 수리 뒤 — dartCBListTotalsMoved 가 접두 `dartCBRowsMismatch` 로 가름, L6 닻 갱신, L9 추가) ──
+# 소스 = 작업 트리(2976402b9 + opendart.go 리뷰 수리 미커밋)
+SOURCE sha256 1774577f30be37582a28bc30cb909ec6f01843e12c601033940df04deee27a10
+CONTROL (무변이) SURVIVED []
+L6 [list] CAUGHT OK | 캐시 지우기 인식에서 행 수 실패를 뺌(같은 날 재실행이 묶임) | opendart.go | need ['TestR1eListRowsMustMatchTotalCount', 'TestR1eListMismatchNotStuck'] deny [] | 잡은 시험: TestR1eListMismatchNotStuck, TestR1eListRowsMustMatchTotalCount
+L7 [list] CAUGHT OK | 문구에서 두 수를 뺌 | opendart.go | need ['TestR1eListRowsMustMatchTotalCount', 'TestR1eListMismatchNotStuck'] deny [] | 잡은 시험: TestR1eListMismatchNotStuck, TestR1eListRowsMustMatchTotalCount
+L9 [list] SURVIVED BAD | 상장 행만 셈(비상장 행이 든 정상 목록 거부) | opendart.go | need ['TestR1eListRowsMustMatchTotalCount'] deny [] | 잡은 시험: -
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 1774577f30be37582a28bc30cb909ec6f01843e12c601033940df04deee27a10 unchanged
+합계 CAUGHT 2 · SURVIVED 1 · need/deny 어긋남 1
+rc=0
+# L9 SURVIVED: 모든 시험 행에 stock_code 가 있어 「상장 행만 셈」 변이를 못 가름 — 브리프대로 시험을 더하지 않고 보고함.

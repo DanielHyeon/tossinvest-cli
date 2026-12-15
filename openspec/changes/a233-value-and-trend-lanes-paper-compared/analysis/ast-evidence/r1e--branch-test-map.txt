@@ -1,0 +1,22 @@
+# a233 로트 D 셋째 묶음(r1e) Branch Test Map — 본문을 고친 기존 함수의 편집 전후 logic-map AST(같은 폴더 r1e--*.{before,after}.ast.json).
+# before = 시작 b98bfd7d9 트리, after = ① 커밋 2976402b9 트리. logic-map 은 ./tools/logic-map 을 바이너리로 빌드해 씀(로트 D 첫 묶음과 같은 방법).
+# tools/a233-lane-paper-compare 는 change base 에 없는 새 도구 디렉터리라 gate ⑤ 대상은 아님(로트 C · C2 · D 처분과 같음) — 번들은 보조 증거(주 증거는 변이 · A/B).
+# CodeGraph: not-applicable — 이 워크트리에 .codegraph/ 색인 없음 · codegraph init 은 브리프 금지. 자리는 rg 와 logic-map 으로 셈.
+# 「변이」 는 analysis/mutation/r1e-mutations.txt 의 번호(L = ①). ② 8번 · ③ 9번은 구현하지 않아 전후 AST 없음 — 넣기 전 측정에 쓴 현재 AST(*.current.ast.json)만 있음.
+#
+# ── ① 목록 총건수 ↔ 받은 행 수(opendart.go) ──
+- dartCBCollect: 분기 6 → 7 · 반환 3 → 4 · calls 4 → 7(len · discFail · fmt.Sprintf 더함). 옛 B1~B6 은 새 B1~B6(식 같음, 줄만 6 밀림 — 옛 771/773/776/778/778/782 → 새 777/779/782/784/784/789).
+    새 B7 if 790(rows != first.TotalCount — 옛 B6 참 갈래 안, return out 앞):
+      참(총건수 ≠ 행 수 → schema 실패 · Detail 「… (total_count N, rows M)」): TestR1eListRowsMustMatchTotalCount(총 1 · 0줄 / 한 줄 모자람 / 한 줄 많음 둘) ·
+        TestR1eListMismatchNotStuck · TestR1eListMismatchAssembly | L1 · L2 · L3 · L4 · L7 · L8
+      거짓(합 = 총): TestR1eListRowsMustMatchTotalCount(여러 쪽 합 맞음 · 총 0 · 0줄) + 기존 목록 시험 전부(계측 421 모음) | L5(마지막 쪽만 세면 여러 쪽 정상 목록이 참 쪽으로 감)
+    새 대입 rows += len(p.Rows)(줄 788 — 분기 아님): L5
+- dartCBListTotalsMoved: 분기 0 → 0 · 반환 1 → 1 · calls 1 → 2(strings.HasPrefix). 반환식에 「|| Detail 이 dartCBRowsMismatch 로 시작」 을 더함(리뷰 수리로 「+" ("」 결합을 뺌 — after.ast 는 수리 뒤 재생성):
+    TestR1eListRowsMustMatchTotalCount(dartCBListTotalsMoved 참 단언) · TestR1eListMismatchNotStuck(같은 날 재실행이 그 창을 다시 받음) | L6
+    옛 갈래(쪽 사이 총계 바뀜): 기존 TestW3caCBListTotalsMovedNotStuck · TestW3casCBListTotalsMovedLaterWindow(픽스처 총건수만 1/2 로 고침 — 갈래는 그대로)
+#
+# ── 바뀐 기존 시험 줄(픽스처만 — 단언 안 바꿈) ──
+- w3ca_test.go TestW3caCBListTotalsMovedNotStuck: p1Moved, p1, p2 의 total_count 101/102/102 → 1/2/2(쪽마다 1줄).
+- w3ca_survivors_test.go TestW3casCBListTotalsMovedLaterWindow: 같은 손짓.
+
+# 리뷰 수리 뒤 L9(상장 행만 셈) SURVIVED — 이 지도의 행 수 분기를 지키는 시험이 「비상장 행이 든 목록」 을 갖지 않음. 시험 미추가(브리프: 생존은 먼저 보고).

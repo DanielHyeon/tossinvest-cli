@@ -1,0 +1,14 @@
+# a233 r1e ① RED — 7번(목록 총건수 ↔ 받은 행 수) 시험을 고치기 전 코드(시작 b98bfd7d9 의 opendart.go)에 돌린 출력.
+# 실행: (tools/a233-lane-paper-compare) systemd-run --user --scope --quiet -p MemoryMax=6G -p MemorySwapMax=0 -p OOMPolicy=continue rtk proxy go test -count=1 -run 'TestR1eList' .
+# 시각 2026-12-15T13:47:08+09:00 · HEAD b98bfd7d9840689cc07de1174dc5655306e27e67 · opendart.go 작업 트리 = HEAD: yes
+--- FAIL: TestR1eListRowsMustMatchTotalCount (0.00s)
+    r1e_list_test.go:66: want *discError, got <nil> <nil>
+--- FAIL: TestR1eListMismatchNotStuck (0.00s)
+    r1e_list_test.go:94: want *discError, got <nil> <nil>
+--- FAIL: TestR1eListMismatchAssembly (0.13s)
+    r1e_list_test.go:145: lane B with total_count ≠ rows: <nil> (1 records), want a stage error naming cblist and the counts
+    r1e_list_test.go:153: lane A logic stop with total_count ≠ rows: <nil> (1 records), want a stage error naming cblist
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.139s
+FAIL
+rc=1

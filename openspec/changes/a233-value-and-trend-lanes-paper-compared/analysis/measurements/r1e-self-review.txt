@@ -1,0 +1,18 @@
+# r1e 자체 리뷰(gstack review) — Pre-Landing Review 기록
+# 대상: b98bfd7d9..2976402b9 (① 7번 가드), 리뷰 수리는 0ae160d8d
+# 전문가: Testing · Maintainability+Simplification · 적대(공격자 · 혼돈 공학) 하위 에이전트 셋. Codex 는 브리프 금지라 안 돌림.
+# CRITICAL 0.
+
+## 처분
+| id | 출처 | 내용 | 처분 |
+|----|------|------|------|
+| M2 | 유지보수 | 만드는 쪽 Detail 문구와 인식하는 쪽 HasPrefix(…+" (") 결합 — 꼬리를 바꾸면 캐시 지우기 인식이 조용히 풀림 | 고침(0ae160d8d, 접두 상수만으로 가름). 변이 2판 L6 · L7 CAUGHT |
+| M1 | 유지보수 | disclosure_cache.go:592 주석이 「쪽 사이 총계 바뀜」 만 말함 · 이름 dartCBListTotalsMoved 가 이제 행 수 실패도 덮어 오해 소지 | 보고만 — disclosure_cache.go 는 브리프 허용 목록 밖, 이름 바꾸기는 호출자 파일까지 번짐 |
+| S1 | 단순화 | r1eListBody 가 w3caListPage 와 겹침 · rune('0'+i) 는 i ≥ 10 에서 깨짐 | 건너뜀(시험 안 행 수 ≤ 3, 권고 수준) |
+| T1 | 시험 | 「상장(stock_code 있는) 행만 셈」 변이가 살아남을 것 — 모든 시험 행에 stock_code 가 있음 | 변이 L9 로 실측 → SURVIVED. 브리프대로 시험 미추가, 보고 |
+| A1 | 적대(확신 4) | 쪽 읽기 사이 한 행 중복 + 한 행 삭제면 합이 total_count 와 같아 통과 | 보고만 — 새 규칙(접수번호 중복 검사)이라 범위 밖 |
+| A2 | 적대 | 000 + 0줄 응답을 「없음」 으로 받음(브리프 요구), 실서버는 빈 결과에 013 을 줌 | 보고 — 5.2 첫 실호출에서 잴 것 |
+| A3 | 적대 | 실서버 total_count 의미(거르기 전 행 수인지) 미측정 | 보고 — 5.2 첫 실호출에서 잴 것 |
+
+## Gate edits
+Gate edits: not run — 브리프 금지(`make gate` · 저장소 전체 시험 금지). 대신 패키지 시험 787/0 · go vet · gofmt -l 빈 출력(0ae160d8d 작업 트리, 메모리 상한 안).

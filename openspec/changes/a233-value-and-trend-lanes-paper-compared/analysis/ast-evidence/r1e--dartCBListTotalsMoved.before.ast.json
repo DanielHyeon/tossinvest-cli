@@ -1,0 +1,38 @@
+{
+  "file": "tools/a233-lane-paper-compare/opendart.go",
+  "source_sha256": "46e79b2f6da4b8133cf3516990a7105af79b677bf0999c66572f39c638dbf345",
+  "package": "main",
+  "function": "dartCBListTotalsMoved",
+  "signature": "dartCBListTotalsMoved(params=1, results=1)",
+  "start": {
+    "line": 747,
+    "column": 1
+  },
+  "end": {
+    "line": 750,
+    "column": 2
+  },
+  "branches": null,
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 749,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 749,
+        "column": 9
+      },
+      "text": "errors.As"
+    }
+  ],
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}
