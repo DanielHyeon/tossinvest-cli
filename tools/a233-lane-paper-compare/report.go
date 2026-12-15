@@ -35,6 +35,9 @@ const (
 	reportATRMissing       = "ATR 결측 — 손절선 미정"              // not_held atr_unavailable · atr_zero(0 도 결측 — 같은 줄, V5d)
 	reportHigh52BelowEntry = "52주 고가가 진입가 아래 — 2 ATR 기준 적용" // 진입 체결 사유 high52_below_entry
 	reportAvgLowered       = "평단 변동으로 단계 하향"                // 분할 매도 사유 꼬리 avg_lowered
+	// reportOpenDelayedLaneB 는 「개장 지연」 줄 끝의 까닭임(Manager 결정 2026-12-15): 레인 B 지정가(LimitFill)는 지연 개장일에도 개장 뒤 봉에서
+	// 그대로 재므로 B 계좌에 open_delayed 보류가 생길 수 없음 — B 칸을 0 으로 내면 「B 는 영향 없음」 으로 읽혀 칸을 빼고 까닭을 적음.
+	reportOpenDelayedLaneB = "(레인 B 지정가 주문은 지연 개장일에도 개장 뒤 봉에서 그대로 잼 — 이 줄에 세지 않음)"
 	// reportFillNoDisc 는 체결 단계 매매의 표시임(D10 71 — 체결 단계는 공시를 쓰지 않음. KR 체결 회차가 여는 캐시 전용 세션은
 	// 빠진 지난 신호 단계를 메울 때만 쓰고 실호출 0 — D10 72).
 	reportFillNoDisc = "공시 없이 집행"
@@ -679,6 +682,7 @@ func (r *reporter) head(b *strings.Builder) {
 		return fmt.Sprintf("A %d · B %d · B-noavg %d", n[AccountA], n[AccountB], n[AccountBNoAvg])
 	}))
 	// 개장 지연(외부 리뷰 3번, 사람 회신 2026-12-15): 「데이터 없음」 보류와 가르려고 따로 셈 — 0건이어도 냄.
+	// 레인 A 칸만 냄(Manager 결정 2026-12-15 — B 칸은 구조상 늘 0 이라 「B 는 영향 없음」 으로 읽힘), 까닭은 줄 끝 reportOpenDelayedLaneB.
 	line("개장 지연(open_delayed): %s", perMarket(func(m Market) string {
 		n := map[string]int{}
 		for _, l := range r.st[m] {
@@ -688,8 +692,8 @@ func (r *reporter) head(b *strings.Builder) {
 				}
 			}
 		}
-		return fmt.Sprintf("A %d · B %d · B-noavg %d", n[AccountA], n[AccountB], n[AccountBNoAvg])
-	}))
+		return fmt.Sprintf("A %d", n[AccountA])
+	})+" "+reportOpenDelayedLaneB)
 	// 눌림 · 회복 겹침(외부 리뷰 2번, 사람 회신 2026-12-15 「가」): 회복으로 기록한 판단이 실제로 얼마나 자주 걸리는지 — 레인 A 신호(후보 · 일), 0건이어도 냄.
 	line("레인 A 진입 눌림 · 회복이 같은 날 겹친 신호(회복으로 기록함 — 손절 뒤 재진입 허용): %s", perMarket(func(m Market) string {
 		n := 0
