@@ -150,9 +150,15 @@ func regular(cal SessionDay, bars []Bar) (session, []minuteBar, error) {
 		}
 		if mb.bad == nil {
 			vol, err := parseDecimal("volume", b.Volume)
-			if err != nil {
+			switch {
+			case err != nil:
 				mb.bad = err
-			} else {
+			case mb.high.Cmp(mb.low) < 0:
+				// 고가 < 저가 봉은 네 가격이 다 읽혀도 값 결함으로 봄(외부 리뷰 1번 「가」, D10 125) — 그 저가로 손절이 서거나
+				// 체결가 · 기준가가 되면 안 되므로 기존 결함 봉과 같은 길(가격 nil · minute_invalid · 다음 유효 봉에서 지연 손절)로 보냄.
+				// 시가 · 종가가 고저 밖인 넓은 관계 위반은 넣지 않음 — 실측(r1d2-barscan) 0건이고 그 봉의 저가 · 고가 자체는 모순이 없음.
+				mb.bad = fmt.Errorf("a233: high %s below low %s", b.High, b.Low)
+			default:
 				mb.traded = vol.Sign() > 0
 			}
 		}

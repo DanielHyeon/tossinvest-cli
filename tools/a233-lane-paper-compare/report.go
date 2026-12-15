@@ -497,6 +497,21 @@ func sortedKeys[V any](m map[string]V) []string {
 
 // --- 한계 머리말 -------------------------------------------------------------------
 
+// minuteInvalidDropped 는 minute_invalid 사건 detail(fillDay 가 쓰는 「dropped=N first=HH:MM」)의 N 을 읽음.
+// 첫 낱말이 dropped= 꼴이 아니거나 N 이 양의 정수가 아니면 false — 리포트가 0 이 아니라 「셈 불가」로 세게 함.
+func minuteInvalidDropped(detail string) (int, bool) {
+	f := strings.Fields(detail)
+	if len(f) == 0 {
+		return 0, false
+	}
+	v, ok := strings.CutPrefix(f[0], "dropped=")
+	if !ok {
+		return 0, false
+	}
+	n, err := strconv.Atoi(v)
+	return n, err == nil && n > 0
+}
+
 func (r *reporter) head(b *strings.Builder) {
 	b.WriteString("## 한계 — 먼저 읽을 것\n\n")
 	line := func(f string, a ...any) { fmt.Fprintf(b, "- "+f+"\n", a...) }
@@ -592,8 +607,11 @@ func (r *reporter) head(b *strings.Builder) {
 		}
 		return fmt.Sprintf("%d일 · 종목 %s", len(days), list)
 	}))
-	delayed := map[Market]int{}
-	invalid := 0
+	// 결함 봉은 사건 수가 아니라 dropped 값으로 셈 — 세 계좌가 같은 종목 · 같은 날 봉을 각자 적으므로 시장 · 날 · 종목마다 한 번만 더함
+	// (외부 리뷰 1번 「가」, D10 125). 못 읽는 detail(옛 기록 · 빈 값)은 0 으로 삼키지 않고 「셈 불가」로 따로 셈.
+	delayed, bars, unread, noValid := map[Market]int{}, map[Market]int{}, map[Market]int{}, map[Market]int{}
+	defectSyms := map[Market]map[string]bool{MarketKR: {}, MarketUS: {}}
+	seen := map[[3]string]bool{}
 	for _, m := range []Market{MarketKR, MarketUS} {
 		for _, l := range r.st[m] {
 			for _, id := range reportAccounts {
@@ -604,14 +622,41 @@ func (r *reporter) head(b *strings.Builder) {
 				}
 			}
 			for _, e := range l.acc.Events {
-				if e.Kind == EventMinuteInvalid {
-					invalid++
+				switch {
+				case e.Kind == EventExitUnavailable && e.Reason == ReasonBarMalformedNoValidBar:
+					noValid[m]++
+				case e.Kind == EventMinuteInvalid:
+					defectSyms[m][e.Symbol] = true
+					n, ok := minuteInvalidDropped(e.Detail)
+					if !ok {
+						unread[m]++
+						continue
+					}
+					k := [3]string{string(m), l.ref.day, e.Symbol}
+					if seen[k] {
+						continue
+					}
+					seen[k] = true
+					bars[m] += n
 				}
 			}
 		}
 	}
-	line("지연 손절 %d건 (%s) — %s (값이 깨진 분봉을 버린 기록 minute_invalid %d건)", delayed[MarketKR]+delayed[MarketUS],
-		perMarket(func(m Market) string { return strconv.Itoa(delayed[m]) }), reportDelayedStop, invalid)
+	line("지연 손절 %d건 (%s) — stop_delayed(기록 코드 delayed_stop) — %s · 결함 봉(bar_malformed — 기록 코드 minute_invalid, 시장 · 날 · 종목마다 한 번): %s"+
+		" · 결함 봉 뒤 그날 유효 봉 없이 끝난 보유(bar_malformed_no_valid_bar): %s", delayed[MarketKR]+delayed[MarketUS],
+		perMarket(func(m Market) string { return strconv.Itoa(delayed[m]) }), reportDelayedStop,
+		perMarket(func(m Market) string {
+			list := "없음"
+			if len(defectSyms[m]) > 0 {
+				list = strings.Join(sortedKeys(defectSyms[m]), ", ")
+			}
+			s := fmt.Sprintf("봉 %d · 종목 %s", bars[m], list)
+			if unread[m] > 0 {
+				s += fmt.Sprintf(" · 셈 불가 %d건", unread[m])
+			}
+			return s
+		}),
+		perMarket(func(m Market) string { return fmt.Sprintf("계좌·종목·날 %d건", noValid[m]) }))
 	r.atrRuleLines(line)
 	r.v3ReasonLines(line)
 	unjudged := func(m Market) string {
