@@ -1,0 +1,170 @@
+{
+  "file": "tools/a233-lane-paper-compare/minute.go",
+  "source_sha256": "943dfd09e3ae630bbae1013a2c299881f8682e3636cc68824548f51ad0ddb6aa",
+  "package": "main",
+  "function": "EntryPrice",
+  "signature": "EntryPrice(params=2, results=2)",
+  "start": {
+    "line": 77,
+    "column": 1
+  },
+  "end": {
+    "line": 92,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 79,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 82,
+        "column": 2
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "if",
+      "at": {
+        "line": 85,
+        "column": 2
+      }
+    },
+    {
+      "id": "B4",
+      "kind": "if",
+      "at": {
+        "line": 88,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 80,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 83,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 86,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 89,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 91,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 78,
+        "column": 16
+      },
+      "text": "regular"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 82,
+        "column": 5
+      },
+      "text": "s.openDelayed"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 83,
+        "column": 72
+      },
+      "text": "hhmm"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 85,
+        "column": 5
+      },
+      "text": "badAt"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 86,
+        "column": 74
+      },
+      "text": "hhmm"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 88,
+        "column": 14
+      },
+      "text": "tradedAt"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 89,
+        "column": 47
+      },
+      "text": "b.label"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 91,
+        "column": 78
+      },
+      "text": "hhmm"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 78,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 88,
+        "column": 5
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

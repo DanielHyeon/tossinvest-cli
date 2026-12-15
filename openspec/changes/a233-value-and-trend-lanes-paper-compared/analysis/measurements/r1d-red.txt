@@ -1,0 +1,763 @@
+# a233 로트 D ① RED — r1d_gap_test.go 의 TestR1d* 를 고치기 전 생산 코드(시작 fdbd1f2e4 트리, 생산 .go 편집 0)에 돌린 출력.
+# 명령: systemd-run --user --scope --quiet -p MemoryMax=6G -p MemorySwapMax=0 -p OOMPolicy=continue rtk proxy go test -count=1 -v -run 'TestR1d' .  (2026-12-15, 워크트리 a233-r1d)
+# 기대: TestR1dLimitFillDelayedOpenIsCurrentBehaviour 만 PASS(지금 행동 고정), 나머지 넷 FAIL — KRIndexGap 이 StatusOK 에 빈 시가 · 현재가, 종단 시험은 체결 단계 오류(gap open 숫자 해석).
+=== RUN   TestR1dOpenDelayedMinuteFunctions
+    r1d_gap_test.go:61: KR open 10:00: EntryPrice = {Status:held Reason:entry_minute_missing Label:09:35 Price:} · <nil>, want held · open_delayed · 09:35
+    r1d_gap_test.go:65: KR open 10:00: SessionOpen = {Status:unavailable Reason:open_minute_missing Label: Price:} · <nil>, want unavailable · open_delayed
+    r1d_gap_test.go:74: KR open 10:00: gap = {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>} · <nil>, want unavailable · open_delayed (no prices, no offsets)
+    r1d_gap_test.go:61: KR open 09:35 (= entry): EntryPrice = {Status:held Reason:entry_minute_missing Label:09:35 Price:} · <nil>, want held · open_delayed · 09:35
+    r1d_gap_test.go:65: KR open 09:35 (= entry): SessionOpen = {Status:unavailable Reason:open_minute_missing Label: Price:} · <nil>, want unavailable · open_delayed
+    r1d_gap_test.go:74: KR open 09:35 (= entry): gap = {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>} · <nil>, want unavailable · open_delayed (no prices, no offsets)
+    r1d_gap_test.go:61: KR open 10:00 no bars: EntryPrice = {Status:held Reason:entry_minute_missing Label:09:35 Price:} · <nil>, want held · open_delayed · 09:35
+    r1d_gap_test.go:65: KR open 10:00 no bars: SessionOpen = {Status:unavailable Reason:open_minute_missing Label: Price:} · <nil>, want unavailable · open_delayed
+    r1d_gap_test.go:74: KR open 10:00 no bars: gap = {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>} · <nil>, want unavailable · open_delayed (no prices, no offsets)
+    r1d_gap_test.go:61: US open 10:00 (= entry): EntryPrice = {Status:held Reason:entry_minute_missing Label:10:00 Price:} · <nil>, want held · open_delayed · 10:00
+    r1d_gap_test.go:65: US open 10:00 (= entry): SessionOpen = {Status:unavailable Reason:open_minute_missing Label: Price:} · <nil>, want unavailable · open_delayed
+    r1d_gap_test.go:74: US open 10:00 (= entry): gap = {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>} · <nil>, want unavailable · open_delayed (no prices, no offsets)
+--- FAIL: TestR1dOpenDelayedMinuteFunctions (0.03s)
+=== RUN   TestR1dGapOKNeverEmpty
+    r1d_gap_test.go:142: KR open 09:35 full: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:35 full: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:35 sparse: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:35 sparse: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:35 late: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:35 late: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:36 full: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:36 full: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:36 sparse: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:36 sparse: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:36 late: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:36 late: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:37 full: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:37 full: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:37 sparse: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:37 sparse: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:37 late: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:37 late: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:38 full: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:38 full: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:38 sparse: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:38 sparse: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:38 late: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:38 late: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:39 full: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:39 full: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:39 sparse: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:39 sparse: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:39 late: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:39 late: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:40 full: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:40 full: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:40 sparse: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:40 sparse: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:40 late: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:40 late: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:41 full: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:41 full: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:41 sparse: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:41 sparse: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:41 late: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:41 late: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:42 full: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:42 full: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:42 sparse: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:42 sparse: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:42 late: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:42 late: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:43 full: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:43 full: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:43 sparse: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:43 sparse: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:43 late: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:43 late: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:44 full: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:44 full: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:44 sparse: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:44 sparse: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:44 late: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:44 late: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:45 full: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:45 full: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:45 sparse: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:45 sparse: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:45 late: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:45 late: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:46 full: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:46 full: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:46 sparse: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:46 sparse: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:46 late: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:46 late: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:47 full: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:47 full: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:47 sparse: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:47 sparse: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:47 late: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:47 late: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:48 full: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:48 full: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:48 sparse: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:48 sparse: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:48 late: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:48 late: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:49 full: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:49 full: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:49 sparse: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:49 sparse: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:49 late: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:49 late: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:50 full: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:50 full: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:50 sparse: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:50 sparse: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:50 late: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:50 late: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:51 full: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:51 full: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:51 sparse: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:51 sparse: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:51 late: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:51 late: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:52 full: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:52 full: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:52 sparse: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:52 sparse: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:52 late: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:52 late: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:53 full: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:53 full: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:53 sparse: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:53 sparse: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:53 late: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:53 late: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:54 full: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:54 full: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:54 sparse: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:54 sparse: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:54 late: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:54 late: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:55 full: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:55 full: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:55 sparse: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:55 sparse: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:55 late: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:55 late: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:56 full: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:56 full: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:56 sparse: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:56 sparse: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:56 late: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:56 late: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:57 full: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:57 full: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:57 sparse: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:57 sparse: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:57 late: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:57 late: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:58 full: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:58 full: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:58 sparse: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:58 sparse: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:58 late: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:58 late: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:59 full: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:59 full: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:59 sparse: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:59 sparse: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 09:59 late: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 09:59 late: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:00 full: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:00 full: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:00 sparse: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:00 sparse: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:00 late: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:00 late: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:01 full: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:01 full: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:01 sparse: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:01 sparse: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:01 late: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:01 late: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:02 full: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:02 full: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:02 sparse: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:02 sparse: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:02 late: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:02 late: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:03 full: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:03 full: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:03 sparse: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:03 sparse: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:03 late: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:03 late: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:04 full: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:04 full: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:04 sparse: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:04 sparse: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:04 late: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:04 late: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:05 full: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:05 full: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:05 sparse: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:05 sparse: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:05 late: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:05 late: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:06 full: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:06 full: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:06 sparse: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:06 sparse: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:06 late: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:06 late: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:07 full: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:07 full: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:07 sparse: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:07 sparse: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:07 late: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:07 late: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:08 full: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:08 full: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:08 sparse: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:08 sparse: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:08 late: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:08 late: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:09 full: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:09 full: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:09 sparse: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:09 sparse: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:09 late: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:09 late: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:10 full: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:10 full: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:10 sparse: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:10 sparse: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:10 late: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:10 late: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:11 full: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:11 full: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:11 sparse: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:11 sparse: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:11 late: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:11 late: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:12 full: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:12 full: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:12 sparse: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:12 sparse: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:12 late: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:12 late: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:13 full: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:13 full: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:13 sparse: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:13 sparse: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:13 late: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:13 late: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:14 full: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:14 full: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:14 sparse: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:14 sparse: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:14 late: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:14 late: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:15 full: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:15 full: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:15 sparse: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:15 sparse: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:15 late: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:15 late: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:16 full: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:16 full: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:16 sparse: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:16 sparse: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:16 late: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:16 late: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:17 full: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:17 full: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:17 sparse: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:17 sparse: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:17 late: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:17 late: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:18 full: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:18 full: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:18 sparse: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:18 sparse: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:18 late: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:18 late: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:19 full: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:19 full: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:19 sparse: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:19 sparse: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:19 late: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:19 late: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:20 full: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:20 full: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:20 sparse: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:20 sparse: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:20 late: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:20 late: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:21 full: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:21 full: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:21 sparse: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:21 sparse: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:21 late: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:21 late: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:22 full: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:22 full: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:22 sparse: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:22 sparse: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:22 late: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:22 late: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:23 full: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:23 full: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:23 sparse: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:23 sparse: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:23 late: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:23 late: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:24 full: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:24 full: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:24 sparse: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:24 sparse: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:24 late: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:24 late: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:25 full: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:25 full: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:25 sparse: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:25 sparse: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:25 late: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:25 late: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:26 full: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:26 full: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:26 sparse: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:26 sparse: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:26 late: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:26 late: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:27 full: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:27 full: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:27 sparse: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:27 sparse: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:27 late: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:27 late: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:28 full: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:28 full: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:28 sparse: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:28 sparse: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:28 late: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:28 late: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:29 full: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:29 full: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:29 sparse: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:29 sparse: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:29 late: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:29 late: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:30 full: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:30 full: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:30 sparse: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:30 sparse: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: KR open 10:30 late: {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:147: KR open 10:30 late: StatusOK with an empty field {Status:ok Reason: OpenLabel:00:00 Open: CurrentLabel:00:00 Current: AlphaMin:<nil> BetaMin:<nil>}
+    r1d_gap_test.go:142: US open 10:00 full: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:00 sparse: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:00 late: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:01 full: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:01 sparse: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:01 late: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:02 full: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:02 sparse: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:02 late: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:03 full: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:03 sparse: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:03 late: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:04 full: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:04 sparse: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:04 late: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:05 full: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:05 sparse: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:05 late: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:06 full: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:06 sparse: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:06 late: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:07 full: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:07 sparse: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:07 late: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:08 full: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:08 sparse: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:08 late: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:09 full: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:09 sparse: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:09 late: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:10 full: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:10 sparse: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:10 late: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:11 full: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:11 sparse: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:11 late: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:12 full: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:12 sparse: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:12 late: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:13 full: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:13 sparse: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:13 late: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:14 full: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:14 sparse: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:14 late: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:15 full: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:15 sparse: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:15 late: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:16 full: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:16 sparse: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:16 late: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:17 full: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:17 sparse: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:17 late: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:18 full: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:18 sparse: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:18 late: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:19 full: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:19 sparse: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:19 late: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:20 full: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:20 sparse: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:20 late: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:21 full: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:21 sparse: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:21 late: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:22 full: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:22 sparse: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:22 late: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:23 full: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:23 sparse: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:23 late: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:24 full: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:24 sparse: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:24 late: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:25 full: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:25 sparse: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:25 late: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:26 full: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:26 sparse: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:26 late: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:27 full: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:27 sparse: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:27 late: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:28 full: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:28 sparse: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:28 late: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:29 full: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:29 sparse: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:29 late: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:30 full: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:30 sparse: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+    r1d_gap_test.go:142: US open 10:30 late: {Status:unavailable Reason:gap_proxy_first_trade_late OpenLabel: Open: CurrentLabel: Current: AlphaMin:<nil> BetaMin:<nil>}, want unavailable · open_delayed
+--- FAIL: TestR1dGapOKNeverEmpty (0.86s)
+=== RUN   TestR1dLimitFillDelayedOpenIsCurrentBehaviour
+--- PASS: TestR1dLimitFillDelayedOpenIsCurrentBehaviour (0.00s)
+=== RUN   TestR1dDelayedOpenFillPhase
+    r1d_gap_test.go:191: delayed-open fill phase failed: a233: bad gap open decimal ""
+--- FAIL: TestR1dDelayedOpenFillPhase (0.01s)
+=== RUN   TestR1dReportOpenDelayedLine
+    r1d_gap_test.go:242: report lacks "- 진입 보류(entry_minute_missing): KR A 0 · B 0 · B-noavg 1 · US 이 기간 기록 없음\n- 개장 지연(open_delayed): KR A 2 · B 1 · B-noavg 0 · US 이 기간 기록 없음\n"
+        # a233 레인 A · B · B-noavg 종이 계좌 비교 — 기준일 2027-01-05 (관측 시작 2027-01-04, 마지막 상태 2027-01-05 — 두 시장 중 이른 쪽, 0주)
+        규칙 판 — 기록: 판 기록 없음 단계 4
+        
+        ## 한계 — 먼저 읽을 것
+        
+        - 관리종목 · 상장폐지 / 횡령 · 배임 / 재무제표 재작성 — 자동 판정 없음(표본 전)
+        - 사전 등록 되돌림: LS1(감사의견 비적정 매도) 때문에 파는 종목에서 오탐이 1건이라도 확인되면, LS1을 매도에서 경고로 내리는 change를 그 자리에서 올린다. 그전에 표본을 더 모으자는 말로 미루지 않는다.
+        - 감사의견(레인 B — 고유 종목·접수번호): KR 이 기간 기록 없음 · US — (레인 B 는 KR 전용)
+        - 논리 손절 판정 불가 연속 3회(레인 B — 종목 · 날짜 · 사유 코드(상태 결측 전체)): KR 이 기간 기록 없음 · US — (레인 B 는 KR 전용)
+        - v4 수동 계좌와 출처·종목 선택이 다름 — 공식 Open API·OpenDART·EDGAR 입력으로 규칙을 다시 계산한 종이 계좌임
+        - 표본 기간: KR 2027-01-04 ~ 2027-01-05 (관측 2일) · US 이 기간 기록 없음
+        - 국면 쏠림(신호 단계 국면 일수): KR 공격 2일 · 중립 0일 · 방어 0일 · US 이 기간 기록 없음
+        - 나스닥 종합 대신 ONEQ 일봉 사용
+        - 미국 갭 조건은 ONEQ 체결 봉으로 근사한 것이라 KOSPI 지수 분봉을 쓰는 한국보다 느슨한 프록시다 — ONEQ 빈 분의 원인 미확인
+        - US 후보군은 「S&P 500 근사(시총 상위 500)」 — 실제 S&P 500 은 위원회가 유동성·수익성·업종 대표성으로 고르고, 이 근사는 NYSE·NASDAQ 보통주 시총 상위만 본다
+        - NOT_EVALUATED: 레인 A 항목 6 의 자사주, 「반증 조건」 매도(사람 판단) — 가격 규칙만 집행함
+        - KR 일봉은 NXT 포함 — 이평선·52주 고가·주봉 조건과 거래량 기반 항목이 이 일봉을 씀
+        - US 배당 증거 개념 9 개 목록은 AAPL 1곳 표본에서 고른 것 — 다른 회사의 배당 개념 이름이 다르면 결측으로 남음(D10 51)
+        - 체결 단계 2회: 공시 없이 집행(가격만 씀 — 공시 판정은 그 주문을 낸 신호 단계의 것)
+        - 종가 출처: KR 종목 일봉 = NXT 08:01 시가 ~ 20:00 종가 · KOSPI 지수 일봉 = 정규장(측정 2026-12-07) · US 종가 출처 미확정
+        - 20일선 아래·200일선 위 — 중립 70% 판정일: KR 0일 / 관측 2일
+        - 20일선 아래·200일선 위 — 중립 70% 판정일: US 이 기간 기록 없음
+        - 1분봉 결측 일수(분봉 조회 실패 사유가 하나라도 있는 날): KR 0일 · US 이 기간 기록 없음
+        - 달력 미수신으로 가격 판정 불가: KR 0일 · US 이 기간 기록 없음
+        - 청산 판정 불가(exit_unavailable — 분봉 미수신 · 개장 분 미도달 등): KR 0일 · 종목 없음 · US 이 기간 기록 없음
+        - 지연 손절 0건 (KR 0 · US 이 기간 기록 없음) — 분봉 결손 구간의 손절은 잡지 못한다 (값이 깨진 분봉을 버린 기록 minute_invalid 0건)
+        - ATR 결측 — 손절선 미정(신규 진입 주문 없음 — 계좌·종목·일 건수와 종목): KR 0 · US 이 기간 기록 없음 · 손절선 0 이하 KR 0 · US 이 기간 기록 없음 · 3 × ATR_eff 가 D 종가의 25% 초과(stop_too_wide) KR 0 · US 이 기간 기록 없음
+        - 52주 고가가 진입가 아래 — 2 ATR 기준 적용(레인 A 진입 체결 건수와 종목): KR 0 · US 이 기간 기록 없음
+        - 손절 · 목표 · 분할 매도 체결(사유 — 규칙 값): KR 0건 · US 이 기간 기록 없음
+        - 60일선 이탈 절반 축소 — 절반 불가로 전량 매도(계좌·종목·일 건수와 종목): KR 0 · US 이 기간 기록 없음
+        - 사다리 소진(7단계 종료)(레인 B — 8단계 이상 가격, 더 팔지 않음 · 계좌·종목·일 건수와 종목): KR 0 · US — (레인 B 는 KR 전용)
+        - 물타기 안 함(계좌·종목·일 건수와 계좌 · 종목, 사유별):
+          - 발동가 ≥ 직전 매수가(trigger_not_below_last_buy): KR 0 · US — (레인 B 는 KR 전용)
+          - ATR 결측(atr_unavailable): KR 0 · US — (레인 B 는 KR 전용)
+          - 3차 소진(averaging_exhausted): KR 0 · US — (레인 B 는 KR 전용)
+          - 논리 손절 판정 불가(logic_stop_unknown): KR 0 · US — (레인 B 는 KR 전용)
+        - 확정 못 해 새로 사지 않은 날: 국면 판정 불가(데이터 결손) KR 0일 · US 이 기간 기록 없음 · 상태 없는 거래일 KR 0일 · US 이 기간 기록 없음 (하드 오류 · 미실행 — 원장 미전진, 신규 매수 0)
+        - 묵은 평가 가격(그날 일봉 없이 이전 종가로 평가한 보유 종목): KR 종목 0 · 계좌·종목·날 0건 · US 이 기간 기록 없음
+        - 진입 보류(entry_minute_missing): KR A 0 · B 0 · B-noavg 1 · US 이 기간 기록 없음
+        - 배당은 세전 · 현금 적립 · 재투자 없음(D10-7)
+        - 배당 미반영: 이 기간 기록 없음 — 배당 미반영은 고배당 레인 B 에 불리한 편향
+        - 발행주식수 결측: 이 기간 기록 없음
+        - 주식수 「대체」: 이 기간 기록 없음
+        - 공시 응답 형식 오류(응답 형식 오류 — 문서 건수 · 종목·일 건수): KR 이 기간 기록 없음 · US 이 기간 기록 없음
+        - 공시 원문 없음(메우기 — 종목·일 건수): KR 이 기간 기록 없음 · US 이 기간 기록 없음
+        - 공시 갱신 못 함(한도 — 종목·일 건수와 종목): KR 이 기간 기록 없음 · US 이 기간 기록 없음
+        - 주당 배당 근거(종목 · 일 건수): KR 이 기간 기록 없음 · US 이 기간 기록 없음
+        - 재무 필터 「적용 불가」 통과: 이 기간 기록 없음
+        - 지수 일봉 시작일 · 200일선 첫 계산일: KR 지수 일봉 없음 · US 이 기간 기록 없음
+        - US 실적 구간: 추정 오류 이 기간 기록 없음 · 미보유 사유: 실적 추정 구간 0건
+        
+        ## 계좌
+        
+        평가 기준: KR 2027-01-05 signals 단계 원장 · US 이 기간 기록 없음 (보유 수량 × 그 단계 기준 마지막 일봉 종가, 원화 · 달러 따로 — 환전 없음)
+        
+        | 계좌 | KRW 총자산 | KRW 수익률 | USD 총자산 | USD 수익률 | 청산 거래 |
+        |---|---|---|---|---|---|
+        | A | 3,000,000 | 0.00% | 이 기간 기록 없음 | — | 0 |
+        | B | 3,000,000 | 0.00% | 이 기간 기록 없음 | — | 0 |
+        | B-noavg | 3,000,000 | 0.00% | 이 기간 기록 없음 | — | 0 |
+        
+        ## 종목별 기여(실현 + 평가, 수수료 · 세금 · 배당 포함)
+        
+        | 계좌 | 시장 | 종목 | 기여 |
+        |---|---|---|---|
+        
+        ## 레인 간 갈린 지점(KR — 한 레인만 새로 산 종목)
+        
+        - A 만 산 종목: 없음
+        - B 만 산 종목: 없음
+        
+        ## 국면별 성과(그날 상한을 정한 전날 신호 국면별 총자산 변화 합)
+        
+        | 시장 | 국면 | 일수 | A | B | B-noavg |
+        |---|---|---|---|---|---|
+        | KR | 공격 | 1 | 0 | 0 | 0 |
+        | KR | 첫날(직전 신호 없음) | 1 | 0 | 0 | 0 |
+        
+        ## B − B-noavg (KR)
+        
+        - 총자산 차이 0원 · 수익률 차이 0.00%p
+        
+        ## 신호 단위 4·8주 수익(진입가 대비, 달력 28·56일 뒤 그날 이하 마지막 종가)
+        
+        | 계좌 | 시장 | 종목 | 진입일 | 진입가 | 4주 | 8주 |
+        |---|---|---|---|---|---|---|
+        
+        ## 레인 A 익절(목표가 1/2)
+        
+        - 전체: — · 그중 절반 불가로 전량 익절 0건
+        - 매입 시 52주 고가 대비 -40% 이하였던 종목: — (목표가가 사실상 진입가 + 2 × 진입 ATR — 52주 고가가 멀어 min 의 2 ATR 쪽)
+        
+        ## US 갭 프록시(ONEQ 첫 체결 오프셋 α · 마지막 체결 오프셋 β, 분)
+        
+        | 날짜 | α | β | 판정 |
+        |---|---|---|---|
+        
+        - 분포(최소 · 중앙 · 최대): α 값 없음 / β 값 없음 · 판정 불가 0일
+        
+        ## Form 4 클러스터 플래그(US)
+        
+        - Form 4 클러스터 플래그는 기록만이고 어느 레인의 매수 판정에도 쓰지 않음
+        - 이 기간 기록 없음
+        
+        ## 재무 필터 항목별 기여(레인 B, 적용 불가 제외)
+        
+        - 이 기간 기록 없음
+        
+        ## 상승여력 0 이하 보유(레인 B, KR — 추정 하향: 자동화 안 함, 사유로만 기록 · 정리 사유 아님 · 주문 없음)
+        
+        - 이 기간 기록 없음
+        
+        ## 논리 손절 기록(레인 A — 시장별 · 종목 · 일, 사람 결정 D10 82 5번 · D10 114)
+        
+        - KR 이 기간 기록 없음(L1 전 기록 신호 단계 2개뿐 — 논리 손절 검사 없음)
+        - US 이 기간 기록 없음
+        
+        ## 논리 손절 기록(레인 B, KR — 종목 · 일)
+        
+        - 이 기간 기록 없음
+        
+        ## 보유 중 비적정(레인 B, KR — 감사의견 LS1 · 종목 · 일)
+        
+        - 이 기간 기록 없음
+        
+        ## 판정(D9 일정)
+        
+        - 관측 0주 — 판정 시점(8주) 전이라 표만 냄
+    r1d_gap_test.go:254: zero-count report lacks "- 개장 지연(open_delayed): KR A 0 · B 0 · B-noavg 0 · US 이 기간 기록 없음\n"
+        # a233 레인 A · B · B-noavg 종이 계좌 비교 — 기준일 2027-01-04 (관측 시작 2027-01-04, 마지막 상태 2027-01-04 — 두 시장 중 이른 쪽, 0주)
+        규칙 판 — 기록: 판 기록 없음 단계 2
+        
+        ## 한계 — 먼저 읽을 것
+        
+        - 관리종목 · 상장폐지 / 횡령 · 배임 / 재무제표 재작성 — 자동 판정 없음(표본 전)
+        - 사전 등록 되돌림: LS1(감사의견 비적정 매도) 때문에 파는 종목에서 오탐이 1건이라도 확인되면, LS1을 매도에서 경고로 내리는 change를 그 자리에서 올린다. 그전에 표본을 더 모으자는 말로 미루지 않는다.
+        - 감사의견(레인 B — 고유 종목·접수번호): KR 이 기간 기록 없음 · US — (레인 B 는 KR 전용)
+        - 논리 손절 판정 불가 연속 3회(레인 B — 종목 · 날짜 · 사유 코드(상태 결측 전체)): KR 이 기간 기록 없음 · US — (레인 B 는 KR 전용)
+        - v4 수동 계좌와 출처·종목 선택이 다름 — 공식 Open API·OpenDART·EDGAR 입력으로 규칙을 다시 계산한 종이 계좌임
+        - 표본 기간: KR 2027-01-04 ~ 2027-01-04 (관측 1일) · US 이 기간 기록 없음
+        - 국면 쏠림(신호 단계 국면 일수): KR 공격 1일 · 중립 0일 · 방어 0일 · US 이 기간 기록 없음
+        - 나스닥 종합 대신 ONEQ 일봉 사용
+        - 미국 갭 조건은 ONEQ 체결 봉으로 근사한 것이라 KOSPI 지수 분봉을 쓰는 한국보다 느슨한 프록시다 — ONEQ 빈 분의 원인 미확인
+        - US 후보군은 「S&P 500 근사(시총 상위 500)」 — 실제 S&P 500 은 위원회가 유동성·수익성·업종 대표성으로 고르고, 이 근사는 NYSE·NASDAQ 보통주 시총 상위만 본다
+        - NOT_EVALUATED: 레인 A 항목 6 의 자사주, 「반증 조건」 매도(사람 판단) — 가격 규칙만 집행함
+        - KR 일봉은 NXT 포함 — 이평선·52주 고가·주봉 조건과 거래량 기반 항목이 이 일봉을 씀
+        - US 배당 증거 개념 9 개 목록은 AAPL 1곳 표본에서 고른 것 — 다른 회사의 배당 개념 이름이 다르면 결측으로 남음(D10 51)
+        - 체결 단계 1회: 공시 없이 집행(가격만 씀 — 공시 판정은 그 주문을 낸 신호 단계의 것)
+        - 종가 출처: KR 종목 일봉 = NXT 08:01 시가 ~ 20:00 종가 · KOSPI 지수 일봉 = 정규장(측정 2026-12-07) · US 종가 출처 미확정
+        - 20일선 아래·200일선 위 — 중립 70% 판정일: KR 0일 / 관측 1일
+        - 20일선 아래·200일선 위 — 중립 70% 판정일: US 이 기간 기록 없음
+        - 1분봉 결측 일수(분봉 조회 실패 사유가 하나라도 있는 날): KR 0일 · US 이 기간 기록 없음
+        - 달력 미수신으로 가격 판정 불가: KR 0일 · US 이 기간 기록 없음
+        - 청산 판정 불가(exit_unavailable — 분봉 미수신 · 개장 분 미도달 등): KR 0일 · 종목 없음 · US 이 기간 기록 없음
+        - 지연 손절 0건 (KR 0 · US 이 기간 기록 없음) — 분봉 결손 구간의 손절은 잡지 못한다 (값이 깨진 분봉을 버린 기록 minute_invalid 0건)
+        - ATR 결측 — 손절선 미정(신규 진입 주문 없음 — 계좌·종목·일 건수와 종목): KR 0 · US 이 기간 기록 없음 · 손절선 0 이하 KR 0 · US 이 기간 기록 없음 · 3 × ATR_eff 가 D 종가의 25% 초과(stop_too_wide) KR 0 · US 이 기간 기록 없음
+        - 52주 고가가 진입가 아래 — 2 ATR 기준 적용(레인 A 진입 체결 건수와 종목): KR 0 · US 이 기간 기록 없음
+        - 손절 · 목표 · 분할 매도 체결(사유 — 규칙 값): KR 0건 · US 이 기간 기록 없음
+        - 60일선 이탈 절반 축소 — 절반 불가로 전량 매도(계좌·종목·일 건수와 종목): KR 0 · US 이 기간 기록 없음
+        - 사다리 소진(7단계 종료)(레인 B — 8단계 이상 가격, 더 팔지 않음 · 계좌·종목·일 건수와 종목): KR 0 · US — (레인 B 는 KR 전용)
+        - 물타기 안 함(계좌·종목·일 건수와 계좌 · 종목, 사유별):
+          - 발동가 ≥ 직전 매수가(trigger_not_below_last_buy): KR 0 · US — (레인 B 는 KR 전용)
+          - ATR 결측(atr_unavailable): KR 0 · US — (레인 B 는 KR 전용)
+          - 3차 소진(averaging_exhausted): KR 0 · US — (레인 B 는 KR 전용)
+          - 논리 손절 판정 불가(logic_stop_unknown): KR 0 · US — (레인 B 는 KR 전용)
+        - 확정 못 해 새로 사지 않은 날: 국면 판정 불가(데이터 결손) KR 0일 · US 이 기간 기록 없음 · 상태 없는 거래일 KR 0일 · US 이 기간 기록 없음 (하드 오류 · 미실행 — 원장 미전진, 신규 매수 0)
+        - 묵은 평가 가격(그날 일봉 없이 이전 종가로 평가한 보유 종목): KR 종목 0 · 계좌·종목·날 0건 · US 이 기간 기록 없음
+        - 진입 보류(entry_minute_missing): KR A 0 · B 0 · B-noavg 0 · US 이 기간 기록 없음
+        - 배당은 세전 · 현금 적립 · 재투자 없음(D10-7)
+        - 배당 미반영: 이 기간 기록 없음 — 배당 미반영은 고배당 레인 B 에 불리한 편향
+        - 발행주식수 결측: 이 기간 기록 없음
+        - 주식수 「대체」: 이 기간 기록 없음
+        - 공시 응답 형식 오류(응답 형식 오류 — 문서 건수 · 종목·일 건수): KR 이 기간 기록 없음 · US 이 기간 기록 없음
+        - 공시 원문 없음(메우기 — 종목·일 건수): KR 이 기간 기록 없음 · US 이 기간 기록 없음
+        - 공시 갱신 못 함(한도 — 종목·일 건수와 종목): KR 이 기간 기록 없음 · US 이 기간 기록 없음
+        - 주당 배당 근거(종목 · 일 건수): KR 이 기간 기록 없음 · US 이 기간 기록 없음
+        - 재무 필터 「적용 불가」 통과: 이 기간 기록 없음
+        - 지수 일봉 시작일 · 200일선 첫 계산일: KR 지수 일봉 없음 · US 이 기간 기록 없음
+        - US 실적 구간: 추정 오류 이 기간 기록 없음 · 미보유 사유: 실적 추정 구간 0건
+        
+        ## 계좌
+        
+        평가 기준: KR 2027-01-04 signals 단계 원장 · US 이 기간 기록 없음 (보유 수량 × 그 단계 기준 마지막 일봉 종가, 원화 · 달러 따로 — 환전 없음)
+        
+        | 계좌 | KRW 총자산 | KRW 수익률 | USD 총자산 | USD 수익률 | 청산 거래 |
+        |---|---|---|---|---|---|
+        | A | 3,000,000 | 0.00% | 이 기간 기록 없음 | — | 0 |
+        | B | 3,000,000 | 0.00% | 이 기간 기록 없음 | — | 0 |
+        | B-noavg | 3,000,000 | 0.00% | 이 기간 기록 없음 | — | 0 |
+        
+        ## 종목별 기여(실현 + 평가, 수수료 · 세금 · 배당 포함)
+        
+        | 계좌 | 시장 | 종목 | 기여 |
+        |---|---|---|---|
+        
+        ## 레인 간 갈린 지점(KR — 한 레인만 새로 산 종목)
+        
+        - A 만 산 종목: 없음
+        - B 만 산 종목: 없음
+        
+        ## 국면별 성과(그날 상한을 정한 전날 신호 국면별 총자산 변화 합)
+        
+        | 시장 | 국면 | 일수 | A | B | B-noavg |
+        |---|---|---|---|---|---|
+        | KR | 첫날(직전 신호 없음) | 1 | 0 | 0 | 0 |
+        
+        ## B − B-noavg (KR)
+        
+        - 총자산 차이 0원 · 수익률 차이 0.00%p
+        
+        ## 신호 단위 4·8주 수익(진입가 대비, 달력 28·56일 뒤 그날 이하 마지막 종가)
+        
+        | 계좌 | 시장 | 종목 | 진입일 | 진입가 | 4주 | 8주 |
+        |---|---|---|---|---|---|---|
+        
+        ## 레인 A 익절(목표가 1/2)
+        
+        - 전체: — · 그중 절반 불가로 전량 익절 0건
+        - 매입 시 52주 고가 대비 -40% 이하였던 종목: — (목표가가 사실상 진입가 + 2 × 진입 ATR — 52주 고가가 멀어 min 의 2 ATR 쪽)
+        
+        ## US 갭 프록시(ONEQ 첫 체결 오프셋 α · 마지막 체결 오프셋 β, 분)
+        
+        | 날짜 | α | β | 판정 |
+        |---|---|---|---|
+        
+        - 분포(최소 · 중앙 · 최대): α 값 없음 / β 값 없음 · 판정 불가 0일
+        
+        ## Form 4 클러스터 플래그(US)
+        
+        - Form 4 클러스터 플래그는 기록만이고 어느 레인의 매수 판정에도 쓰지 않음
+        - 이 기간 기록 없음
+        
+        ## 재무 필터 항목별 기여(레인 B, 적용 불가 제외)
+        
+        - 이 기간 기록 없음
+        
+        ## 상승여력 0 이하 보유(레인 B, KR — 추정 하향: 자동화 안 함, 사유로만 기록 · 정리 사유 아님 · 주문 없음)
+        
+        - 이 기간 기록 없음
+        
+        ## 논리 손절 기록(레인 A — 시장별 · 종목 · 일, 사람 결정 D10 82 5번 · D10 114)
+        
+        - KR 이 기간 기록 없음(L1 전 기록 신호 단계 1개뿐 — 논리 손절 검사 없음)
+        - US 이 기간 기록 없음
+        
+        ## 논리 손절 기록(레인 B, KR — 종목 · 일)
+        
+        - 이 기간 기록 없음
+        
+        ## 보유 중 비적정(레인 B, KR — 감사의견 LS1 · 종목 · 일)
+        
+        - 이 기간 기록 없음
+        
+        ## 판정(D9 일정)
+        
+        - 관측 0주 — 판정 시점(8주) 전이라 표만 냄
+--- FAIL: TestR1dReportOpenDelayedLine (0.12s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	1.029s
+FAIL
+# rc 1
+
+# ── ② RED — r1d_dup_test.go 의 TestR1d(CheckRecords|FillPhaseRejects)* 를 ① 커밋 7cf60bf4e 의 생산 코드(account.go 편집 0)에 돌린 출력.
+# 기대: 거절 시험 둘 FAIL(중복이 조용히 통과), 통과 시험 PASS(가드 없이도 통과 — 가드가 이것들을 거부하면 안 됨).
+=== RUN   TestR1dCheckRecordsRejectsDuplicateNewBuy
+    r1d_dup_test.go:46: A KR P twice: CheckRecords = <nil>, want an error starting "a233: account A KR P: 2 new buy orders for one symbol" (ledger is damaged)
+    r1d_dup_test.go:46: B KR Q three times with another symbol between: CheckRecords = <nil>, want an error starting "a233: account B KR Q: 3 new buy orders for one symbol" (ledger is damaged)
+    r1d_dup_test.go:46: A US P twice: CheckRecords = <nil>, want an error starting "a233: account A US P: 2 new buy orders for one symbol" (ledger is damaged)
+--- FAIL: TestR1dCheckRecordsRejectsDuplicateNewBuy (0.00s)
+=== RUN   TestR1dCheckRecordsAcceptsNonDuplicates
+--- PASS: TestR1dCheckRecordsAcceptsNonDuplicates (0.00s)
+=== RUN   TestR1dFillPhaseRejectsDuplicateNewBuyState
+    r1d_dup_test.go:79: FillPhase on a duplicated new buy = <nil>, want the duplicate rejected
+--- FAIL: TestR1dFillPhaseRejectsDuplicateNewBuyState (0.01s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.020s
+FAIL
+# rc 1
+
+== ③ RED (커밋 ② 8f12797ba 코드, 사본 tools/a233-r1d-red3-<pid>, 2026-12-15) ==
+-- 가) 새 시험 r1d_kind_test.go 그대로: 새 API(laneAEntrySetup · CandidateSignal.EntryBoth)가 없어 빌드 실패
+$ go test -count=1 -run 'TestR1d(EntryKind|Overlap|ReportOverlap)' .
+# github.com/JungHoonGhae/tossinvest-cli/tools/a233-r1d-red3-409690 [github.com/JungHoonGhae/tossinvest-cli/tools/a233-r1d-red3-409690.test]
+./r1d_kind_test.go:41:21: undefined: laneAEntrySetup
+./r1d_kind_test.go:46:21: undefined: laneAEntrySetup
+./r1d_kind_test.go:51:21: undefined: laneAEntrySetup
+./r1d_kind_test.go:66:21: undefined: laneAEntrySetup
+./r1d_kind_test.go:124:41: s.EntryBoth undefined (type CandidateSignal has no field or method EntryBoth)
+./r1d_kind_test.go:125:109: s.EntryBoth undefined (type CandidateSignal has no field or method EntryBoth)
+./r1d_kind_test.go:136:84: unknown field EntryBoth in struct literal of type CandidateSignal
+./r1d_kind_test.go:141:163: unknown field EntryBoth in struct literal of type CandidateSignal
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-r1d-red3-409690 [build failed]
+FAIL
+rc 1
+
+-- 나) 행동 RED: 같은 헬퍼(r1dReviewerBars · r1dBothSpecs)와 TestR1dOverlapReentry 본문을 기존 API 만으로 돌림
+   (리뷰어 꼴 laneAEntryKind 기대 recovery · 겹친 날 손절 1거래일/2거래일 · 눌림만 2거래일). 2거래일 겹침만 실패 = 고칠 자리, 나머지 둘은 지금도 맞음
+$ go test -count=1 -v -run 'TestR1d(RedReviewerShape|OverlapReentry)' .
+=== RUN   TestR1dRedReviewerShape
+    r1d_kindred_test.go:35: reviewer shape: laneAEntryKind = "pullback" · <nil>, want recovery
+--- FAIL: TestR1dRedReviewerShape (0.00s)
+=== RUN   TestR1dOverlapReentry
+    r1d_kindred_test.go:72: overlap 2 trading days: orders [] events [{Account:A Market:KR Symbol:BOTH Kind:not_held Reason:reentry_wait Detail:}], want ordered true
+--- FAIL: TestR1dOverlapReentry (0.01s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-r1d-red3-409690	0.012s
+FAIL
+rc 1

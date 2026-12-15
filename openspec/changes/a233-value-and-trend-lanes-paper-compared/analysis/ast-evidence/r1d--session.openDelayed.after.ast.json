@@ -1,0 +1,30 @@
+{
+  "file": "tools/a233-lane-paper-compare/minute.go",
+  "source_sha256": "943dfd09e3ae630bbae1013a2c299881f8682e3636cc68824548f51ad0ddb6aa",
+  "package": "main",
+  "function": "openDelayed",
+  "receiver": "session",
+  "signature": "session.openDelayed(params=0, results=1)",
+  "start": {
+    "line": 50,
+    "column": 1
+  },
+  "end": {
+    "line": 50,
+    "column": 65
+  },
+  "branches": null,
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 50,
+        "column": 39
+      }
+    }
+  ],
+  "calls": null,
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}

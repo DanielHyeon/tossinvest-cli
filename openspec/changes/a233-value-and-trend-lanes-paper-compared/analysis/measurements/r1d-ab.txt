@@ -1,0 +1,47 @@
+# a233 로트 D A/B — 브리프 「증명」: 커밋 경계마다(시작 fdbd1f2e4 ↔ ①, ① ↔ ②, ② ↔ ③). 하네스 analysis/harness/r1d_ab/ab.py(r1m_ab 의 prep · run · stamp · 계측을 읽어 씀 — 대조는 새로).
+# 옛 쪽 = 인자 커밋(git archive), 새 쪽 = 그 경계 커밋 직전 작업 트리(도는 동안 커밋 없음 — HEAD 시작 = 끝 단언). 새 쪽에만 있는 시험 파일은 뺌(두 쪽 같은 시험 집합). 메모리 상한 6G.
+#
+# ── c1: 시작 fdbd1f2e4 ↔ ① (작업 트리 = ① 변경 — minute.go · report.go · session_test.go 한 줄 · 골든 둘 · r1d_gap_test.go) ──
+step c1 · base fdbd1f2e4 · HEAD fdbd1f2e4edeff54d4c9c8e1a8b871ae24dae480 · 새 쪽에서 뺀 시험 파일 ['r1d_gap_test.go']
+두 쪽이 바이트가 다른 시험 파일(새 쪽은 새 바이트로 돎): ['session_test.go']
+판 옛 2026-12-14 cc5e15be82ce · 새 2026-12-14 cc5e15be82ce
+old: go test rc 0
+new: go test rc 0
+stages old 2714 new 2714 · reports old 170 new 170
+겹친 날 신호가 있는 시험: {}
+갈린 순번(맵 순회 순서 — 다중집합 동일): 002576 002578 002580 002582 002584 002586 R000152 R000153
+{"BAD": 0, "accounts_same": 2714, "inputs_same": 2708, "permuted_same_bytes": 8, "reports": 170, "reports_same_after_added_lines": 168, "signals_same": 2714, "stages": 2714}
+귀속한 차이(ⓐ — 겹친 날 종목이 같은 시험에 있음): 0
+HEAD 시작 = 끝: True
+#  → 판정 불변: signals · accounts 2714/2714 바이트 동일, inputs 2708 동일 + 6 맵 순서(다중집합 동일), 리포트 170 = 168 「개장 지연」 줄만 더함(빼면 바이트 동일) + 2 맵 순서. 0 이 아닌 「개장 지연」 줄 0건 — 지연 개장 픽스처가 단계를 만드는 기존 시험 없음(사유가 바뀐 단계 0).
+
+# ── c2: ① 7cf60bf4e ↔ ② (작업 트리 = ② 변경 — account.go checkNewBuyDup · r1d_dup_test.go). 첫 판은 키가 문자열인 초안(같은 판정 · 같은 문구 바이트)을 쟀고, 키를 구조체로 바꾼 뒤 다시 돎 — 아래가 둘째 판(커밋된 코드).
+step c2 · base 7cf60bf4e · HEAD 7cf60bf4ee7222c3a0931cf3d1f1c0953ce355f1 · 새 쪽에서 뺀 시험 파일 ['r1d_dup_test.go']
+두 쪽이 바이트가 다른 시험 파일(새 쪽은 새 바이트로 돎): []
+판 옛 2026-12-14 cc5e15be82ce · 새 2026-12-14 cc5e15be82ce
+old: go test rc 0
+new: go test rc 0
+stages old 2720 new 2720 · reports old 172 new 172
+겹친 날 신호가 있는 시험: {}
+갈린 순번(맵 순회 순서 — 다중집합 동일): R000145 R000146
+{"BAD": 0, "accounts_same": 2720, "inputs_same": 2720, "permuted_same_bytes": 2, "reports": 172, "reports_same_after_added_lines": 170, "signals_same": 2720, "stages": 2720}
+귀속한 차이(ⓐ — 겹친 날 종목이 같은 시험에 있음): 0
+HEAD 시작 = 끝: True
+#  → 판정 불변: signals · inputs · accounts 2720/2720 바이트 동일, 리포트 172 = 170 동일 + 2 맵 순서. (첫 판도 BAD 0 — inputs 6 · 리포트 0 이 맵 순서였음)
+
+# ── c3: ② 8f12797ba ↔ ③ (작업 트리 = ③ 변경 — lanea.go laneAEntrySetup · EntryBoth · report.go 줄 · rules_dump.go 키 · rules/rules-2026-12-14.json · 골든 둘 · rules_dump_test.go · r1_pin_test.go 키 목록 · r1d_kind_test.go) ──
+step c3 · base 8f12797ba · HEAD 8f12797ba72d45abc2fd27086c03ae5eeb8591d2 · 새 쪽에서 뺀 시험 파일 ['r1d_kind_test.go']
+두 쪽이 바이트가 다른 시험 파일(새 쪽은 새 바이트로 돎): ['r1_pin_test.go', 'rules_dump_test.go']
+판 옛 2026-12-14 cc5e15be82ce · 새 2026-12-14 ca6691153ef7
+old: go test rc 0
+new: go test rc 0
+stages old 2720 new 2720 · reports old 172 new 172
+겹친 날 신호가 있는 시험: {}
+갈린 순번(맵 순회 순서 — 다중집합 동일): 002582 002584 002586 002588 002590 002592
+{"BAD": 0, "accounts_same": 2720, "inputs_rules_only": 340, "inputs_same": 2374, "permuted_same_bytes": 6, "reports": 172, "reports_same_after_added_lines": 172, "signals_same": 2720, "stages": 2720}
+귀속한 차이(ⓐ — 겹친 날 종목이 같은 시험에 있음): 0
+HEAD 시작 = 끝: True
+#  → 바뀐 단계 0: signals · accounts 2720/2720 바이트 동일, inputs 2374 동일 + 340 판 sha 만(cc5e15be82ce → ca6691153ef7, ⓑ) + 6 맵 순서(다중집합 동일 — 판 멤버 정규화 뒤),
+#     리포트 172 = 172 판 표시 + 「겹친 신호」 줄만 다름(ⓑ ⓒ, 빼면 바이트 동일). 0 이 아닌 겹침 줄 0건 · 새 쪽 signals 의 entry_both 0건.
+#  ※ 한계: 이 A/B 의 기존 시험 집합에는 겹친 날(눌림 · 회복 둘 다 맞음) 표본이 0 이라 ⓐ 귀속 길(sig_ok · diff_syms)은 빈 표본으로 통과함 —
+#     「겹친 날 밖 판정 불변」 의 증거이지 겹친 날 판정의 증거가 아님. 겹친 날 판정은 r1d_kind_test.go(새 시험 다섯)와 변이 kind 묶음이 고정함.

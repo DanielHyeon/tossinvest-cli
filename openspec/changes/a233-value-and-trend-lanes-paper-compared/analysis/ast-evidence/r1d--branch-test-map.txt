@@ -1,0 +1,45 @@
+# a233 로트 D Branch Test Map — 본문을 고친 기존 함수의 편집 전후 logic-map AST(같은 폴더 r1d--*.{before,after}.ast.json).
+# before = 로트 D 시작 fdbd1f2e4 트리, after = ③ 커밋 aba0675fe 트리. logic-map 은 ./tools/logic-map 을 바이너리로 빌드해 씀(이 워크트리에 .sdd/.venv 없음 — 로트 C/C2 와 같은 방법).
+# tools/a233-lane-paper-compare 는 change base 에 없는 새 도구 디렉터리라 gate ⑤ 대상은 아님(로트 C · C2 처분과 같음) — 번들은 보조 증거(주 증거는 변이 · A/B).
+# CodeGraph: not-applicable — 이 워크트리에 .codegraph/ 색인 없음 · codegraph init 은 브리프 금지. 자리는 rg 와 go/ast 스캔으로 셈.
+# 「변이」 는 analysis/mutation/r1d-mutations.txt 의 번호(G = ① · D = ② · K = ③). 번호 맞대기는 옛/새 ast 의 branches(kind · at.line)를 소스 줄과 맞대 본 것.
+#
+# ── ① 지연 개장(minute.go) ──
+- EntryPrice: 분기 3 → 4 · 반환 4 → 5 · calls 6 → 8. 새 B2 if 82(s.openDelayed()) — 옛 B2 · B3 은 새 B3 · B4(한 칸 밀림, 식 같음).
+    새 B2 참(지연 개장 → held open_delayed, Label 진입 시각): TestR1dOpenDelayedMinuteFunctions · TestR1dGapOKNeverEmpty · TestR1dDelayedOpenFillPhase · TestSessionCalendarInput(기대 사유 한 줄 고침) | G1 · G5 · G6 · G13
+    새 B2 거짓(개장 < 진입): 대조 KR 09:34 · US 09:59(TestR1dOpenDelayedMinuteFunctions) + 기존 EntryPrice 시험 전부 | G5(>= → > 이면 개장 = 진입 시각에서 갈림)
+- SessionOpen: 분기 5 → 6 · 반환 4 → 5 · calls 2 → 3. 새 B2 if 101 — 옛 B2~B5 는 새 B3~B6.
+    새 B2 참: TestR1dOpenDelayedMinuteFunctions · TestR1dGapOKNeverEmpty | G2 · G7 · G13   거짓: 기존 SessionOpen 시험(TestReviewFollowUps 등)
+- KRIndexGap: 분기 6 → 7 · 반환 5 → 6 · calls 6 → 7. 새 B3 if 129(B1 시장 · B2 오류 뒤, for 고리 앞) — 옛 B3~B6 은 새 B4~B7.
+    새 B3 참(전엔 고리가 0 번 돌아 빈 값 StatusOK 로 떨어져 다음 단계가 "bad gap open decimal" 로 멈춤): TestR1dOpenDelayedMinuteFunctions · TestR1dGapOKNeverEmpty(StatusOK 면 네 칸이 비지 않음) · TestR1dDelayedOpenFillPhase | G3 · G8 · G10 · G13
+- USProxyGap: 분기 10 → 11 · 반환 5 → 6 · calls 7 → 8. 새 B3 if 161 — 옛 B3~B10 은 새 B4~B11.
+    새 B3 참(전엔 gap_proxy_first_trade_late): TestR1dOpenDelayedMinuteFunctions · TestR1dGapOKNeverEmpty | G4 · G9 · G13
+- LimitFill: 본문 안 고침 — 참고로 전후 AST(분기 8 → 8 · 반환 7 → 7 · calls 8 → 8 동일). 지연 개장일 현재 동작 고정: TestR1dLimitFillDelayedOpenIsCurrentBehaviour.
+- 새 함수 session.openDelayed(분기 0 · 반환 1): 위 넷의 B2/B3 이 부름 | G5.
+- reporter.head(report.go — ① 과 ③ 이 함께 고침): 분기 46 → 52 · 반환 22 → 24 · calls 113 → 120. 옛 B1~B40 은 그대로, 옛 B41~B46 은 새 B47~B52(여섯 칸 밀림, 식 같음).
+    새 B41 range 684 · B42 range 685 · B43 if 686(e.Kind == EventHeld && e.Reason == ReasonOpenDelayed) — ① 「개장 지연」 줄: TestR1dReportOpenDelayedLine(2 · 1 · 0 과 0건) · 골든 둘 | G11 · G12 · G13
+    새 B44 range 696 · B45 range 697 · B46 if 698(s.Lane == "A" && s.EntryBoth) — ③ 「겹친 신호」 줄: TestR1dReportOverlapLine(3건 · 0건, 회복만 · 눌림만 안 셈, 통과 못 한 신호도 셈) · 골든 둘 | K5 · K6
+#
+# ── ② 신규 매수 중복(account.go) ──
+- CheckRecords: 분기 45 → 46 · 반환 28 → 29 · calls 46 → 47. 새 B40 if 426(checkNewBuyDup(l) 오류) — 옛 B1~B39 그대로, 옛 B40~B45 는 새 B41~B46.
+    새 B40 참: TestR1dCheckRecordsRejectsDuplicateNewBuy · TestR1dFillPhaseRejectsDuplicateNewBuyState | D1 · D6 · D7   거짓: 기존 CheckRecords 시험 전부 + TestR1dCheckRecordsAcceptsNonDuplicates
+- 새 함수 checkNewBuyDup: 분기 6(B1 range 459 계좌 · B2 range 460 주문 · B3 if 461 매수 · 신규 아님 건너뜀 · B4 if 465 첫 출현 순서 · B5 range 471 · B6 if 472 둘 이상) · 반환 2 · calls 2.
+    B3: TestR1dCheckRecordsAcceptsNonDuplicates(신규 아님 · 매도) | D4 · D5   키(B4 앞 k := key{…}): 같은 시험(시장만 · 계좌만 다름) | D2 · D3
+    B4 · B5(문구가 처음 나온 순서): TestR1dCheckRecordsRejectsDuplicateNewBuy(셋 사이에 다른 종목) | D7   B6: 같은 시험 | D6
+#
+# ── ③ 눌림 · 회복 겹침(lanea.go) ──
+- laneAEntryKind: 분기 5 → 0 · 반환 6 → 1 · calls 6 → 1. 본문이 laneAEntrySetup 을 부르고 표지를 버리는 두 줄로 바뀜 — 옛 분기 다섯은 새 함수 laneAEntrySetup 으로 옮겨 감.
+  옛/새 번호 맞대기:
+    옛 B1 if 141(maClose 오류)                            → laneAEntrySetup B1 if 150
+    옛 B2 if 145(종가 > 20일선 · 저가 ≤ 20일선 = 눌림)     → laneAEntrySetup B2 if 154 — 참 갈래 안에 새 B3 if 156(cross 오류 없음 · 위로) · 새 B4 if 157(volumeSurge 오류 없음 · 참)
+    옛 B3 if 149(cross 오류)                              → laneAEntrySetup B5 if 164
+    옛 B4 if 153(volumeSurge 오류)                        → laneAEntrySetup B6 if 168
+    옛 B5 if 156(돌파 · 거래량)                           → laneAEntrySetup B7 if 171
+  반환: 옛 눌림 반환 하나가 새 B4 참(회복 · 표지 참) · B3/B4 거짓(눌림 · 표지 거짓) 둘로 갈림. 그 밖 반환은 표지 false 를 더한 것뿐.
+    새 B3/B4 참(겹친 날 → 회복): TestR1dEntryKindOverlapIsRecovery(리뷰어 꼴) · TestR1dOverlapReentry(2거래일 → 주문) · TestR1dOverlapSignalRecord | K1 · K3
+    새 B4 거짓(거래량 149): TestR1dEntryKindOverlapIsRecovery | K4(눌림만도 회복이면 잡힘)   새 B3 거짓(눌림만 — laneAPullback): TestR1dOverlapReentry · TestR1dOverlapSignalRecord · TestLaneAPriceRules | K4
+    새 B3 의 err != nil(20봉 — cross 가 21봉을 요구): TestR1dEntryKindNoNewError | K9
+    옛 B5(회복만): TestR1dEntryKindOverlapIsRecovery(저가 100.5) · TestR1dOverlapSignalRecord(REC) + 기존 회복 시험
+- laneACheck: 분기 20 → 20 · 반환 16 → 16 · calls 5 → 5(부르는 함수만 laneAEntryKind → laneAEntrySetup). 대입 sig.Entry, sig.EntryBoth = kind, both: TestR1dOverlapSignalRecord | K2 · K10
+- rulesTree(rules_dump.go): 분기 0 → 0 · 반환 3 → 3 · calls 100 → 100(새 잎은 상수 EntryRecovery 라 call 없음). 잎 {"pullback_and_recovery_same_day", EntryRecovery}: TestRulesFileMatchesCode(거울 바이트) · TestRulesFileKeysMatch1209(rulesNewLeaves) · TestR1PinMirrorKeysReadNamedDeclarations(r1MirrorRefs) | K7 · K8
+- CandidateSignal.EntryBoth(필드, 함수 아님): TestR1dOverlapSignalRecord(겹치지 않은 신호 JSON 에 entry_both 칸 없음) | K10

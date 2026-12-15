@@ -1,0 +1,46 @@
+{
+  "file": "tools/a233-lane-paper-compare/lanea.go",
+  "source_sha256": "6977905ce19f4c6d84441be3cc8239399052bf40f1f37b93741e8fd521e20b81",
+  "package": "main",
+  "function": "laneAEntryKind",
+  "signature": "laneAEntryKind(params=1, results=2)",
+  "start": {
+    "line": 140,
+    "column": 1
+  },
+  "end": {
+    "line": 143,
+    "column": 2
+  },
+  "branches": null,
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 142,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 141,
+        "column": 18
+      },
+      "text": "laneAEntrySetup"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 141,
+        "column": 2
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}
