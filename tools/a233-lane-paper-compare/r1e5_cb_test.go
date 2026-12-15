@@ -9,7 +9,6 @@ package main
 // 입력은 전부 지어낸 값(합성 복제 000100 · 레인 A 합성 종목) · 메모리 전송뿐(실호출 0).
 
 import (
-	"fmt"
 	"slices"
 	"strings"
 	"testing"
@@ -167,11 +166,11 @@ func TestR1e5UnitsDirect(t *testing.T) {
 }
 
 // TestR1e5ReportCounts 는 리포트 머리 셈 줄을 고정함: 덮임 행 합 · 확인 단위 미확인 · 보류 행 미확인을 따로(값이 서로 달라 맞바꿈이 보임), 0 이면 0, 기록 없으면 「기록 없음」.
+// r1e6: 줄 모양이 레인마다 「종목·일 합 / 서로 다른 종목 수」 로 바뀜(사람 승인 2026-12-16) — 같은 픽스처, 기대 줄만 새 모양(r1e6_report_test.go 의 r1e6Line).
 func TestR1e5ReportCounts(t *testing.T) {
 	d := "2027-01-04"
-	const pre = "- 전환사채 발행결정 확인(레인 B — 종목·일 기록): KR "
-	line := func(cov, inc, held int) string {
-		return fmt.Sprintf(pre+"정정본에 덮여 확인된 행(cvbd_covered_by_amendment) %d행 · 확인 단위 미확인 판정 불가(cvbd_detail_incomplete) %d건 · 보류 행 상세 없음 판정 불가(cvbd_held_unconfirmed) %d건 · US — (레인 B 는 KR 전용)\n", cov, inc, held)
+	line := func(cov, covS, inc, incS, held, heldS int) string {
+		return r1e6Line("B", r1e6TailB, [6]int{cov, covS, inc, incS, held, heldS})
 	}
 	none := ""
 	root := t.TempDir()
@@ -183,13 +182,13 @@ func TestR1e5ReportCounts(t *testing.T) {
 		{Symbol: "D", Missing: []string{"cvbd_held_unconfirmed", "logic_stop_undecided"}, CBCovered: 1},
 	}}})
 	head, _ := w3cbReport(t, root, d)
-	w3cbWant(t, "head", head, line(3, 1, 2))
+	w3cbWant(t, "head", head, line(3, 2, 1, 1, 2, 2))
 	flat := t.TempDir()
 	writeSynth(t, flat, MarketKR, d, StageFills, synthStage{})
 	writeSynth(t, flat, MarketKR, d, stageSignals, synthStage{in: StageInput{LaneBRecords: []LaneBRecord{{Symbol: "V", Missing: []string{}, LogicStop: &none}}}})
 	head0, _ := w3cbReport(t, flat, d)
-	w3cbWant(t, "zero head", head0, line(0, 0, 0))
+	w3cbWant(t, "zero head", head0, line(0, 0, 0, 0, 0, 0))
 	empty := closesState(t, d, 0, func(int) [3]int { return [3]int{} })
 	headE, _ := w3cbReport(t, empty, d)
-	w3cbWant(t, "no-record head", headE, pre+reportNoRecord+" · US — (레인 B 는 KR 전용)\n")
+	w3cbWant(t, "no-record head", headE, r1e6NoRecord("B", r1e6TailB))
 }

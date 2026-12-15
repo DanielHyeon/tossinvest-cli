@@ -25,6 +25,8 @@ type LaneALogicRecord struct {
 	Audit           *LogicStopAudit `json:"audit,omitempty"`
 	NotJudged       []string        `json:"not_judged,omitempty"`
 	Missing         []string        `json:"missing"`
+	// CBCovered 는 LaneBRecord.CBCovered 와 같은 뜻(r1e6 — 같은 적재 laneBLoad 의 덮임 수, 관측만 · 판정에 안 씀). 0 이면 안 찍힘 — 옛 기록 바이트 불변.
+	CBCovered int `json:"cvbd_covered_by_amendment,omitempty"`
 }
 
 // laneAHeld 는 직전 원장의 시장 m 계좌 A 열린 포지션 종목임(정렬 · 중복 없음 — 대기 주문 · 레인 B 계좌 제외, laneBHeld 와 짝).
