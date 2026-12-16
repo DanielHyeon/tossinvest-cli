@@ -41,3 +41,30 @@ $ go test -count=1 -run TestR1hReportDailyInvalidLine .
 FAIL
 FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.462s
 FAIL
+
+## 커밋 ② 필터 기여 매매 단위 — 시험 둘(생산 편집 전)
+### 그대로 돌림 — 새 도우미 laneBPositions 가 없어 빌드 실패
+$ go test -count=1 -run TestR1hFilter .
+# github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare [github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare.test]
+./r1h_report_test.go:134:17: r.laneBPositions undefined (type *reporter has no field or method laneBPositions)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare [build failed]
+FAIL
+### 단언 수준 — 보존 단언 블록만 뺀 시험을 임시 사본(tools/a233-r1h-red2-<pid>, 끝에 지움)에서 옛 생산 코드로 돌림
+--- FAIL: TestR1hFilterContributionPerTrade (0.41s)
+    r1h_report_test.go:128: 절
+        - debt_ratio_vs_industry: 통과 종목 1 · B 기여 합 2,500 · 적용 불가로 뺀 종목 없음 (매수는 체결 단계 — 공시 없이 집행)
+        - quick_ratio: 통과 종목 0 · B 기여 합 0 · 적용 불가로 뺀 종목 X (매수는 체결 단계 — 공시 없이 집행)
+        want
+        - 기여는 매매 단위(새 매수 → 보유 0 — 매수 · 매도 · 배당과 끝 평가를 그 매매에 귀속), 그 매수를 낸 신호 단계의 필터 결과에만 셈
+        - debt_ratio_vs_industry: 통과 매매 2(종목 1) · B 기여 합 2,500 · 적용 불가로 뺀 매매 0(종목 없음) (매수는 체결 단계 — 공시 없이 집행)
+        - quick_ratio: 통과 매매 1(종목 1) · B 기여 합 -1,000 · 적용 불가로 뺀 매매 1(종목 X) (매수는 체결 단계 — 공시 없이 집행)
+        - 필터 결과 없는 새 매수(그 매수를 낸 신호 단계에 그 종목 재무 결과 없음 — 어느 항목에도 넣지 않음): 매매 1 · 종목 Y
+--- FAIL: TestR1hFilterContributionNoFinZero (0.22s)
+    r1h_report_test.go:151: 절
+        - 필터 결과가 있는 레인 B 매수 종목 없음
+        want
+        - 기여는 매매 단위(새 매수 → 보유 0 — 매수 · 매도 · 배당과 끝 평가를 그 매매에 귀속), 그 매수를 낸 신호 단계의 필터 결과에만 셈
+        - 필터 결과가 있는 레인 B 매매 없음
+        - 필터 결과 없는 새 매수(그 매수를 낸 신호 단계에 그 종목 재무 결과 없음 — 어느 항목에도 넣지 않음): 매매 0 · 종목 없음
+FAIL
+FAIL

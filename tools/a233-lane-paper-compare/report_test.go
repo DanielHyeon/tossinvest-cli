@@ -410,8 +410,8 @@ func TestReportNotApplicableListAndContribution(t *testing.T) {
 	}
 	for _, w := range []string{
 		"재무 필터 「적용 불가」 통과: 000660 · quick_ratio · 업종 C, 105560 · quick_ratio · 업종 K",
-		"quick_ratio: 통과 종목 1 · B 기여 합 -1,000 · 적용 불가로 뺀 종목 105560",
-		"debt_ratio_vs_industry: 통과 종목 2 · B 기여 합 4,000",
+		"quick_ratio: 통과 매매 1(종목 1) · B 기여 합 -1,000 · 적용 불가로 뺀 매매 1(종목 105560)",
+		"debt_ratio_vs_industry: 통과 매매 2(종목 2) · B 기여 합 4,000",
 	} {
 		if !strings.Contains(out, w) {
 			t.Errorf("report lacks %q\n%s", w, out)

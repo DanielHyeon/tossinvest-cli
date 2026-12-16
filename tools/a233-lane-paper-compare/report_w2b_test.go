@@ -57,7 +57,7 @@ func TestReportTradesCarryNoDisclosureLabel(t *testing.T) {
 	}
 	b.Reset()
 	r.filterContribution(&b)
-	if !strings.Contains(b.String(), "- debt: 통과 종목 1 · B 기여 합") || !strings.Contains(b.String(), "공시 없이 집행") {
+	if !strings.Contains(b.String(), "- debt: 통과 매매 1(종목 1) · B 기여 합") || !strings.Contains(b.String(), "공시 없이 집행") {
 		t.Errorf("filter contribution lacks the label:\n%s", b.String())
 	}
 	if r.err != nil {
