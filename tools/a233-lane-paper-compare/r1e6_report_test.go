@@ -46,10 +46,10 @@ func TestR1e6ReportCountsPerLane(t *testing.T) {
 	none := ""
 	days := []string{"2027-01-04", "2027-01-05", "2027-01-06"}
 	inc, held := []string{"cvbd_detail_incomplete", "logic_stop_undecided"}, []string{"cvbd_held_unconfirmed", "logic_stop_undecided"}
-	// 레인 B: P 가 사흘 덮임 1 · 둘째 날 Q 덮임 2, 미확인은 첫 날 R · 셋째 날 R(합 2 · 종목 1), 보류는 셋째 날 S 하나.
+	// 레인 B: P 가 사흘 덮임 1 · 둘째 날 Q 덮임 2, 미확인은 첫 날 R · 셋째 날 R(합 2 · 종목 1), 보류는 첫 날 · 셋째 날 S(합 2 · 종목 1 — 보류 칸도 합 ≠ 종목 수, r1e6 첫 판 생존 E4c · E5c 닫음).
 	// 레인 A: 첫 날 P 덮임 3 · 둘째 날 보류 T · U 둘(합 2 · 종목 2) · 셋째 날 미확인 V — 레인 B 와 칸마다 값이 다름.
 	b := [][]LaneBRecord{
-		{{Symbol: "P", Missing: []string{}, LogicStop: &none, CBCovered: 1}, {Symbol: "R", Missing: inc}},
+		{{Symbol: "P", Missing: []string{}, LogicStop: &none, CBCovered: 1}, {Symbol: "R", Missing: inc}, {Symbol: "S", Missing: held}},
 		{{Symbol: "P", Missing: []string{}, LogicStop: &none, CBCovered: 1}, {Symbol: "Q", Missing: []string{}, LogicStop: &none, CBCovered: 2}},
 		{{Symbol: "P", Missing: []string{}, LogicStop: &none, CBCovered: 1}, {Symbol: "R", Missing: inc}, {Symbol: "S", Missing: held}},
 	}
@@ -75,15 +75,15 @@ func TestR1e6ReportCountsPerLane(t *testing.T) {
 	both := t.TempDir()
 	write(both, true, true)
 	head, _ := w3cbReport(t, both, last)
-	// 레인 B: 덮임 합 1+1+2+1=5 · 종목 P Q 2 / 미확인 2 · 종목 R 1 / 보류 1 · 종목 S 1.
-	w3cbWant(t, "lane B, three days", head, r1e6Line("B", r1e6TailB, [6]int{5, 2, 2, 1, 1, 1}))
+	// 레인 B: 덮임 합 1+1+2+1=5 · 종목 P Q 2 / 미확인 2 · 종목 R 1 / 보류 2 · 종목 S 1.
+	w3cbWant(t, "lane B, three days", head, r1e6Line("B", r1e6TailB, [6]int{5, 2, 2, 1, 2, 1}))
 	// 레인 A: 덮임 3 · 종목 1 / 미확인 1 · 종목 1 / 보류 2 · 종목 2.
 	w3cbWant(t, "lane A, three days", head, r1e6Line("A 논리 손절", r1e6TailA, [6]int{3, 1, 1, 1, 2, 2}))
 
 	onlyB := t.TempDir()
 	write(onlyB, false, true)
 	headB, _ := w3cbReport(t, onlyB, last)
-	w3cbWant(t, "only lane B recorded", headB, r1e6Line("B", r1e6TailB, [6]int{5, 2, 2, 1, 1, 1}), r1e6NoRecord("A 논리 손절", r1e6TailA))
+	w3cbWant(t, "only lane B recorded", headB, r1e6Line("B", r1e6TailB, [6]int{5, 2, 2, 1, 2, 1}), r1e6NoRecord("A 논리 손절", r1e6TailA))
 	onlyA := t.TempDir()
 	write(onlyA, true, false)
 	headA, _ := w3cbReport(t, onlyA, last)
