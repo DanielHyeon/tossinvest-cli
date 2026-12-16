@@ -1,0 +1,115 @@
+# a233 r1h Manager 재실행 원문 — 대상 50c480190(로트 브랜치 feat/a233-r1h-daily-guard-report-fixes), 2026-12-17 07:04 ~ 08:31 KST
+# 두 워크트리(a233-r1h · a233-premain, 둘 다 HEAD 50c480190) · 변이 판마다 MemoryMax=6G · 사본에서만 변이. A/B 는 Manager 워크트리(a233)에서 git archive 사본으로.
+# 요약: 시험 843 pass / 0 fail · go vet rc 0 · gofmt -l 빈 출력 · 구현자 변이 28 CAUGHT(panic 0) · A/B BAD 0 · OTHER 0 ·
+#       Manager 독립 변이 23: CAUGHT 15 · CAUGHT-OTHER 4(K2 K3 K5b K15) · SURVIVED 4(K12 K14b K18 K18b) — 처분은 review.md
+
+## 1. 시험 전건 · vet · gofmt · 구현자 변이 H01 ~ F09 (a233-r1h)
+start 07:04:11 HEAD 50c480190606f29d01791e11f19209a571214508
+test rc=0
+vet rc=0
+gofmt: []
+SOURCE sha256 f4cb8ee63378b64316b7f72a610cacbb8b7b56d1fd8a8e718845c576441f67a0
+CONTROL (무변이) SURVIVED []
+H01 CAUGHT | ① 가드 < → <=(고가 = 저가도 결함) — 「고가 = 저가」 시험이 단언으로 잡아야 함 | need TestR1hDailyHighEqualsLowAccepted | 잡은 시험: TestAssembleLaneBLogicStopFromDocuments, TestAveragingThenStopKeepsEntryStop, TestBadBarBlocksBuys, TestBadBarDoesNotStopOtherStops, TestBadIndexBarGapNotApplied, TestBadStockOpenBarGapNotApplied, TestBuyBarNotExitJudged, TestBuyJudgedFromNextBar, TestDailyDefectScope, TestDelayedStopCarriesAcrossDays, TestDelayedStopMarkClearsOnValidBar, TestDelayedStopOnNextValidBar, TestDroppedBarPriceNeverFills, TestExitPhaseDayTwo, TestFillMarksUseDayBeforeEvenWithValidDayBar, TestFillPhaseMissingDailyIsHardError, TestL1HeldReasonSellsAll, TestL1HeldUnjudgeableNoSell, TestL1InverseTrancheHeldWhileUnjudgeable, TestL1UnjudgeableKeepsMASells, TestL1tHeldNoLineStopsInverseTranche, TestL1tLogicStopSaleAcrossHalt, TestLaneBChart, TestLaneBPriceReasonKeepsSideFields, TestLaneBPriceReasonWinsWithoutChangingTrades, TestLaneBPriceScreenEquivalence, TestLaterSellCashNotUsedForEarlierBuy, TestMissingDailyNotFirstSymbolIsHardError, TestNewEntryClearsOldStopRecord, TestNewEntryExitUnavailableDelayedStopNextDay, TestOpenSellAndStopFirstBarStopWins, TestR1d2EqualHighLowIsNotDefect, TestR1d2InvertedBarDelayedStopOnNextValidBar, TestR1d2InvertedBarIsValueDefect, TestR1d2InvertedBarSameAsExistingDefect, TestR1d2NoValidBarAfterDefect, TestR1d2WideRelationStaysNormal, TestR1d3EqualHighLowBarsAreNormal, TestR1d3NoValidBarReasonLiteral, TestR1d4ZeroVolumeInvertedBarIsDefect, TestR1dDelayedOpenFillPhase, TestR1hDailyHighEqualsLowAccepted, TestR1hDailyInvalidCandidateOnly, TestR1hFilterContributionPerTrade, TestR1hForwardReturnEarlierStage, TestR1hForwardReturnEarlierStage/단계마다_자기_거래일_목록, TestR1hForwardReturnEarlierStage/범위_안_어느_단계에도_없음_—_목표일_전_단계는_안_봄, TestR1hForwardReturnEarlierStage/수익_0, TestR1hForwardReturnEarlierStage/진입가_0, TestR1hForwardReturnEarlierStage/최신_단계에서_찾음_—_표시_없음, TestR1hForwardReturnEarlierStage/한_단계_앞에서_찾음_—_단계_표시, TestR1hParseSeriesHighBelowLow, TestR1hSignalReturnsNote, TestR1m2b2SignalReturnsMonotonic, TestR1m2b2SignalReturnsMonotonic/4w, TestR1m2b2SignalReturnsMonotonic/8w, TestR1m2b2WindowBoundary, TestR1m2b2WindowBoundary/inverse_tranche2_ma20, TestR1m2b2WindowBoundary/inverse_tranche3_ma60, TestR1m2b2WindowBoundary/ma60_exit_break, TestR1m2b2WindowBoundary/target_break_ma20, TestR1m2bMA60ExitBreak, TestR1m2bSignalReturnsEightWeeks, TestR1mInverseTrancheWindows, TestR1mTargetBreakMA20, TestRegimeReduceAfterReasonSells, TestRegimeWorsening, TestReportForwardReturnNeedsCurrentBar, TestReportPerMarketCountsAndFlags, TestReportSeriesDefectsDoNotBreakReport, TestSameBarAveragingAndStopStopWins, TestSameBarTakeProfitFundsBuy, TestSameLabelBuysInSymbolOrder, TestSameLabelStopsInSymbolOrder, TestSignalPhaseMissingCandidateDailyIsNotAnError, TestSignalPhaseMissingHeldDailyIsHardError, TestT1ATRZeroLiteralInRecord, TestT2ClosedSymbolCorrectionNotCarried, TestT2NewReasonSellOnCarriedCorrection, TestT2OriginalSignalDateInRecords, TestT2SwallowedRestoredOnCapDropDay, TestTakeProfitAfterBadBarIsNotMarked, TestUnjudgedNextDayAddsUseDefenseCap, TestV2AveragingLowersStepsNotStop, TestV2EntryATRIsSignalDay, TestV2FillStopNotPositiveSkipsOrderOnly, TestV3AppendixC, TestV3AppendixC/C14_ATR_near_0_no_trigger, TestV3FillPhaseLadderExhaustedReachesDayLog, TestV3FillPhaseOneShareTargetSellsAll, TestV3MA60HalfOrFull, TestV3StepAccumRecord, TestV4CapExcessAlert, TestV4CarriedSellCountsFirst, TestV4FullySignalledLargestIsSkipped, TestV4LadderFieldsUnchangedByCorrection, TestV4LaterStepSellsOnlyRemaining, TestV4NoReduceUnlessWorsened, TestV4ReasonSellsCountFirstLaneB, TestV4ReduceLargestFirstAllAccounts, TestV4ReduceUnitsUS, TestV4RoundUpExtraOnFill, TestV4bCapStillDownSameRegimeNextDayCancelsAsWritten, TestV4bCarriedCanceledWhenNotACapDropDay, TestV4bCarriedOverRecorded, TestV4bCarriedRejudgedOnCapDropDay, TestV4bFirstJudgedDayNeverCorrects, TestV4bPureReasonSellUntouched, TestV4bReduceOnlyWhenCapDrops, TestV4bSwallowedFieldOnlyOnCorrection, TestV4bSwallowedReasonSellRestored, TestV4bSwallowedRejectedWhenBroken, TestV4bUnjudgedDayAfterNeutralCancels, TestV5ATRZeroSkipsAveraging, TestV5ATRZeroSkipsAveraging/ATR_0_takes_the_missing_path_for_legs_too, TestV5ATRZeroSkipsAveraging/C70_ATR_exactly_0_skips_averaging_instead_of_flooring, TestV5ATRZeroSkipsAveraging/C71_ATR_0_is_recorded_as_missing_on_B_only, TestV5ATRZeroSkipsAveraging/fixture_ATR_is_exactly_0, TestV5ATRZeroSkipsAveraging/tiny_positive_ATR_is_still_floored, TestW3caAuditLS1Assembly, TestWorsenedComparesWithPreviousRegime
+H02 CAUGHT | ② 가드 삭제 | need TestR1hParseSeriesHighBelowLow, TestR1hDailyInvalidCandidateOnly, TestR1hDailyInvalidHeldStopsPhase, TestR1hReportDailyInvalidFromSignalPhase | 잡은 시험: TestR1hDailyInvalidCandidateOnly, TestR1hDailyInvalidCandidateOnly/D_뒤_봉, TestR1hDailyInvalidCandidateOnly/D_봉, TestR1hDailyInvalidCandidateOnly/D_전_봉, TestR1hDailyInvalidHeldStopsPhase, TestR1hDailyInvalidHeldStopsPhase/대기_D_봉_—_신호_단계, TestR1hDailyInvalidHeldStopsPhase/대기_D−1_봉_—_체결_단계, TestR1hDailyInvalidHeldStopsPhase/보유_D_뒤_봉_—_신호_단계, TestR1hDailyInvalidHeldStopsPhase/보유_D_봉_—_신호_단계, TestR1hDailyInvalidHeldStopsPhase/보유_D−1_봉_—_체결_단계, TestR1hParseSeriesHighBelowLow, TestR1hReportDailyInvalidFromSignalPhase
+H03 CAUGHT | ③ 가드가 오류 대신 그 봉을 건너뜀(continue) | need TestR1hParseSeriesHighBelowLow, TestR1hDailyInvalidCandidateOnly, TestR1hDailyInvalidHeldStopsPhase, TestR1hReportDailyInvalidFromSignalPhase | 잡은 시험: TestR1hDailyInvalidCandidateOnly, TestR1hDailyInvalidCandidateOnly/D_뒤_봉, TestR1hDailyInvalidCandidateOnly/D_봉, TestR1hDailyInvalidCandidateOnly/D_전_봉, TestR1hDailyInvalidHeldStopsPhase, TestR1hDailyInvalidHeldStopsPhase/대기_D_봉_—_신호_단계, TestR1hDailyInvalidHeldStopsPhase/대기_D−1_봉_—_체결_단계, TestR1hDailyInvalidHeldStopsPhase/보유_D_뒤_봉_—_신호_단계, TestR1hDailyInvalidHeldStopsPhase/보유_D_봉_—_신호_단계, TestR1hDailyInvalidHeldStopsPhase/보유_D−1_봉_—_체결_단계, TestR1hParseSeriesHighBelowLow, TestR1hReportDailyInvalidFromSignalPhase
+H04 CAUGHT | ④ 신호 단계의 보유 · 대기 종목 확인을 통째로 건너뜀 | need TestR1hDailyInvalidHeldStopsPhase | 잡은 시험: TestDailyDefectScope, TestDayInputGuards, TestL1tHeldDailyHistoryHaltsSignalPhase, TestL1tHeldDailyHistoryHaltsSignalPhase/history_absent, TestL1tHeldDailyHistoryHaltsSignalPhase/history_unreadable, TestMissingDailyNotFirstSymbolIsHardError, TestR1hDailyInvalidHeldStopsPhase, TestR1hDailyInvalidHeldStopsPhase/대기_D_봉_—_신호_단계, TestR1hDailyInvalidHeldStopsPhase/보유_D_뒤_봉_—_신호_단계, TestR1hDailyInvalidHeldStopsPhase/보유_D_봉_—_신호_단계, TestSignalPhaseMissingHeldDailyIsHardError, TestStateUnconfirmedDayNotWritten
+H04b CAUGHT | ④′ 보유 · 대기 종목의 해석 실패 확인만 건너뜀(봉 없음 확인은 남음 — 문구가 「below low」 · 봉 날짜 없이 바뀜) | need TestR1hDailyInvalidHeldStopsPhase | 잡은 시험: TestDayInputGuards, TestL1tHeldDailyHistoryHaltsSignalPhase, TestL1tHeldDailyHistoryHaltsSignalPhase/history_unreadable, TestR1hDailyInvalidHeldStopsPhase, TestR1hDailyInvalidHeldStopsPhase/대기_D_봉_—_신호_단계, TestR1hDailyInvalidHeldStopsPhase/보유_D_뒤_봉_—_신호_단계, TestR1hDailyInvalidHeldStopsPhase/보유_D_봉_—_신호_단계
+H04c CAUGHT | ④″ 체결 단계(fillMarks)가 보유 · 대기 종목의 해석 실패를 건너뜀 | need TestR1hDailyInvalidHeldStopsPhase | 잡은 시험: TestDailyDefectScope, TestR1hDailyInvalidHeldStopsPhase, TestR1hDailyInvalidHeldStopsPhase/대기_D−1_봉_—_체결_단계, TestR1hDailyInvalidHeldStopsPhase/보유_D−1_봉_—_체결_단계
+H05 CAUGHT | ⑤ 리포트 결함 일봉 셈에서 사유 비교를 지움(다른 signal_unavailable 이 섞임) | need TestR1hReportDailyInvalidLine | 잡은 시험: TestR1hReportDailyInvalidLine, TestR1hReportDailyInvalidLine/다른_사유만_·_US_0, TestR1hReportDailyInvalidLine/섞음_·_US_0, TestR1hReportDailyInvalidLine/섞음_·_US_기록_없음
+H05b CAUGHT | ⑤′ 종류 비교를 지움(다른 종류의 daily_invalid 가 섞임) | need TestR1hReportDailyInvalidLine | 잡은 시험: TestR1hReportDailyInvalidLine, TestR1hReportDailyInvalidLine/다른_사유만_·_US_0, TestR1hReportDailyInvalidLine/섞음_·_US_0, TestR1hReportDailyInvalidLine/섞음_·_US_기록_없음
+H06 CAUGHT | ⑥ 셈의 중복 제거를 지움(같은 날 같은 종목 기록마다 셈) | need TestR1hReportDailyInvalidLine | 잡은 시험: TestR1hReportDailyInvalidLine, TestR1hReportDailyInvalidLine/섞음_·_US_0, TestR1hReportDailyInvalidLine/섞음_·_US_기록_없음
+H06b CAUGHT | ⑥′ 날 축을 지움(종목 수만 셈) | need TestR1hReportDailyInvalidLine | 잡은 시험: TestR1hReportDailyInvalidLine, TestR1hReportDailyInvalidLine/섞음_·_US_0, TestR1hReportDailyInvalidLine/섞음_·_US_기록_없음
+H06c CAUGHT | ⑥″ 종목·날 대신 종목 수를 냄 | need TestR1hReportDailyInvalidLine | 잡은 시험: TestR1hReportDailyInvalidLine, TestR1hReportDailyInvalidLine/섞음_·_US_0, TestR1hReportDailyInvalidLine/섞음_·_US_기록_없음
+F07 CAUGHT | ⑦ 필터 기여를 다시 종목 단위로(재매수가 앞 매매에 합쳐지고 마지막 매수의 결과로 덮어씀) | need TestR1hFilterContributionPerTrade | 잡은 시험: TestR1hFilterContributionPerTrade
+F08 CAUGHT | ⑧ 끝 평가를 그 종목의 첫(닫힌) 매매에 더함 | need TestR1hFilterContributionPerTrade | 잡은 시험: TestR1hFilterContributionPerTrade
+F09 CAUGHT | ⑨ 필터 결과 없는 매수를 항목에 넣음(통과로 셈 · 따로 줄에서 빠짐) | need TestR1hFilterContributionPerTrade | 잡은 시험: TestR1hFilterContributionPerTrade
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 f4cb8ee63378b64316b7f72a610cacbb8b7b56d1fd8a8e718845c576441f67a0 unchanged
+합계 CAUGHT 14
+impl-A rc=0
+end 07:55:25 HEAD 50c480190606f29d01791e11f19209a571214508
+
+## 2. 구현자 변이 F09b ~ U14c (a233-premain)
+start 07:04:11 HEAD 50c480190606f29d01791e11f19209a571214508
+SOURCE sha256 f4cb8ee63378b64316b7f72a610cacbb8b7b56d1fd8a8e718845c576441f67a0
+CONTROL (무변이) SURVIVED []
+F09b CAUGHT | ⑨′ 결과 없는 매수에 빈 결과를 묶음(따로 줄의 셈이 빠짐) | need TestR1hFilterContributionPerTrade | 잡은 시험: TestR1hFilterContributionPerTrade
+F16 CAUGHT | 배당을 매매 뒤에(여기서는 함수 끝에) 귀속 — 닫히는 날의 배당이 새 매매로 감 | need TestR1hFilterContributionPerTrade | 잡은 시험: TestR1hFilterContributionPerTrade
+F17 CAUGHT | 다른 계좌의 배당까지 B 매매에 넣음 | need TestR1hFilterContributionPerTrade | 잡은 시험: TestR1hFilterContributionPerTrade
+W10 CAUGHT | ⑩ 넘어가기를 다시 즉시 「봉 없음」 으로 | need TestR1hForwardReturnEarlierStage, TestR1hSignalReturnsNote | 잡은 시험: TestR1hForwardReturnEarlierStage, TestR1hForwardReturnEarlierStage/단계마다_자기_거래일_목록, TestR1hForwardReturnEarlierStage/수익_0, TestR1hForwardReturnEarlierStage/진입가_0, TestR1hForwardReturnEarlierStage/한_단계_앞에서_찾음_—_단계_표시, TestR1hSignalReturnsNote
+W11 CAUGHT | ⑪ 범위 조건 >= target 을 지움(목표일 전 단계까지 감) | need TestR1hForwardReturnEarlierStage | 잡은 시험: TestR1hForwardReturnEarlierStage, TestR1hForwardReturnEarlierStage/범위_안_어느_단계에도_없음_—_목표일_전_단계는_안_봄, TestReportForwardReturnNeedsCurrentBar
+W12 CAUGHT | ⑫ 단계 표시를 지움 | need TestR1hForwardReturnEarlierStage, TestR1hSignalReturnsNote | 잡은 시험: TestR1hForwardReturnEarlierStage, TestR1hForwardReturnEarlierStage/단계마다_자기_거래일_목록, TestR1hForwardReturnEarlierStage/수익_0, TestR1hForwardReturnEarlierStage/한_단계_앞에서_찾음_—_단계_표시, TestR1hSignalReturnsNote
+W12b CAUGHT | ⑫′ 최신 단계 값에도 단계 표시 | need TestR1hForwardReturnEarlierStage | 잡은 시험: TestR1hForwardReturnEarlierStage, TestR1hForwardReturnEarlierStage/최신_단계에서_찾음_—_표시_없음, TestR1m2b2SignalReturnsMonotonic, TestR1m2b2SignalReturnsMonotonic/4w, TestR1m2b2SignalReturnsMonotonic/8w, TestR1m2bSignalReturnsEightWeeks, TestReportForwardReturnNeedsCurrentBar
+W12c CAUGHT | 설명 줄 글자 | need TestR1hSignalReturnsNote | 잡은 시험: TestR1hSignalReturnsNote, TestReportGoldenAndDeterministic, TestV5dOldLedgerReportUnchanged
+W15 CAUGHT | 목표 거래일을 최신 단계의 거래일 목록으로 잼 | need TestR1hForwardReturnEarlierStage | 잡은 시험: TestR1hForwardReturnEarlierStage, TestR1hForwardReturnEarlierStage/단계마다_자기_거래일_목록
+W16 CAUGHT | 봉 결함 단계를 넘어 더 이른 단계 값을 적음 | need TestR1hForwardReturnEarlierStage | 잡은 시험: TestR1hForwardReturnEarlierStage, TestR1hForwardReturnEarlierStage/최신_단계_봉_결함_—_앞_단계로_넘어가지_않음, TestReportSeriesDefectsDoNotBreakReport
+U13 CAUGHT | ⑬ usGap 의 기록 없음 갈래를 지움 | need TestR1hUSGapNoRecord | 잡은 시험: TestR1hUSGapNoRecord, TestV5dOldLedgerReportUnchanged
+U14 CAUGHT | ⑭ 기록 없음 조건을 뒤집음 | need TestR1hUSGapNoRecord | 잡은 시험: TestR1hUSGapNoRecord, TestReportGoldenAndDeterministic, TestReportPerMarketCountsAndFlags, TestV5dOldLedgerReportUnchanged
+U14b CAUGHT | 잰 날을 안 셈(늘 기록 없음) | need TestR1hUSGapNoRecord | 잡은 시험: TestR1hUSGapNoRecord, TestReportGoldenAndDeterministic, TestReportPerMarketCountsAndFlags
+U14c CAUGHT | Fills 없는 US 체결 단계도 잰 날로 셈 | need TestR1hUSGapNoRecord | 잡은 시험: TestR1hUSGapNoRecord
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 f4cb8ee63378b64316b7f72a610cacbb8b7b56d1fd8a8e718845c576441f67a0 unchanged
+합계 CAUGHT 14
+impl-B rc=0
+end 07:52:57 HEAD 50c480190606f29d01791e11f19209a571214508
+
+## 3. Manager 독립 변이 K1 ~ K10 (a233-r1h) — 하네스 analysis/harness/r1h_mgr_mutation/mutate.py
+start 07:56:03 HEAD 50c480190606f29d01791e11f19209a571214508
+SOURCE sha256 f4cb8ee63378b64316b7f72a610cacbb8b7b56d1fd8a8e718845c576441f67a0
+CONTROL (무변이) SURVIVED []
+K1 CAUGHT | 가드가 넓어짐: 종가 < 저가도 결함 | need TestR1hDailyWideRelationNotChecked | 잡은 시험: TestLaneBAveraging, TestR1hDailyWideRelationNotChecked, TestV2HumanStopFour, TestV2HumanStopFour/1_constant_ATR_sells_at_the_third_tranche_price, TestV2HumanStopFour/2_ATR_6474_triggers_the_third_tranche
+K2 CAUGHT-OTHER | 가드가 넓어짐: 종가 > 고가도 결함 | need TestR1hDailyWideRelationNotChecked | 잡은 시험: TestAveragingATRUnavailable, TestV3AppendixC, TestV3AppendixC/C20_logic_stop_before_price, TestV5LadderExhaustedDoesNotBlockOtherSells, TestV5LegOrderLeavesBaseAlone, TestV5bATRMissingSkipsLegs, TestV5bATRMissingSkipsLegs/no_step_is_consumed_and_the_same_leg_stands_when_ATR_returns
+K3 CAUGHT-OTHER | 가드가 넓어짐: 시가 < 저가도 결함 | need TestR1hDailyWideRelationNotChecked | 잡은 시험: TestLaneBAveraging
+K4 CAUGHT | 가드가 넓어짐: 시가 > 고가도 결함 | need TestR1hDailyWideRelationNotChecked | 잡은 시험: TestR1hDailyWideRelationNotChecked
+K5 CAUGHT | 가드가 첫 봉에만 걸림 | need TestR1hParseSeriesHighBelowLow | 잡은 시험: TestR1hDailyInvalidCandidateOnly, TestR1hDailyInvalidCandidateOnly/D_봉, TestR1hDailyInvalidCandidateOnly/D_전_봉, TestR1hDailyInvalidHeldStopsPhase, TestR1hDailyInvalidHeldStopsPhase/대기_D_봉_—_신호_단계, TestR1hParseSeriesHighBelowLow, TestR1hReportDailyInvalidFromSignalPhase
+K5b CAUGHT-OTHER | 가드가 첫 봉을 건너뜀 | need TestR1hParseSeriesHighBelowLow | 잡은 시험: TestR1hDailyInvalidCandidateOnly, TestR1hDailyInvalidCandidateOnly/D_뒤_봉, TestR1hDailyInvalidHeldStopsPhase, TestR1hDailyInvalidHeldStopsPhase/대기_D−1_봉_—_체결_단계, TestR1hDailyInvalidHeldStopsPhase/보유_D_뒤_봉_—_신호_단계, TestR1hDailyInvalidHeldStopsPhase/보유_D_봉_—_신호_단계, TestR1hDailyInvalidHeldStopsPhase/보유_D−1_봉_—_체결_단계
+K6 CAUGHT | 오류 문구에서 봉 날짜가 빠짐 | need TestR1hParseSeriesHighBelowLow | 잡은 시험: TestR1hDailyInvalidCandidateOnly, TestR1hDailyInvalidCandidateOnly/D_뒤_봉, TestR1hDailyInvalidCandidateOnly/D_봉, TestR1hDailyInvalidCandidateOnly/D_전_봉, TestR1hDailyInvalidHeldStopsPhase, TestR1hDailyInvalidHeldStopsPhase/대기_D_봉_—_신호_단계, TestR1hDailyInvalidHeldStopsPhase/대기_D−1_봉_—_체결_단계, TestR1hDailyInvalidHeldStopsPhase/보유_D_뒤_봉_—_신호_단계, TestR1hDailyInvalidHeldStopsPhase/보유_D_봉_—_신호_단계, TestR1hDailyInvalidHeldStopsPhase/보유_D−1_봉_—_체결_단계, TestR1hParseSeriesHighBelowLow
+K7 CAUGHT | 결함 일봉 셈에서 종목 축을 지움(날 수만 셈) | need TestR1hReportDailyInvalidLine | 잡은 시험: TestR1hReportDailyInvalidLine, TestR1hReportDailyInvalidLine/섞음_·_US_0, TestR1hReportDailyInvalidLine/섞음_·_US_기록_없음
+K8 CAUGHT | 결함 일봉 셈이 시장과 무관하게 늘 KR 을 읽음 | need TestR1hReportDailyInvalidLine | 잡은 시험: TestR1hReportDailyInvalidLine, TestR1hReportDailyInvalidLine/섞음_·_US_0
+K8b CAUGHT | 0 일 때 「없음」 대신 빈 목록 | need TestR1hReportDailyInvalidLine | 잡은 시험: TestR1hReportDailyInvalidLine, TestR1hReportDailyInvalidLine/다른_사유만_·_US_0, TestR1hReportDailyInvalidLine/섞음_·_US_0, TestReportGoldenAndDeterministic, TestV5dOldLedgerReportUnchanged
+K9 CAUGHT | 단계 표시에 찾은 단계가 아니라 최신 단계 날짜를 적음 | need TestR1hForwardReturnEarlierStage | 잡은 시험: TestR1hForwardReturnEarlierStage, TestR1hForwardReturnEarlierStage/단계마다_자기_거래일_목록, TestR1hForwardReturnEarlierStage/수익_0, TestR1hForwardReturnEarlierStage/한_단계_앞에서_찾음_—_단계_표시, TestR1hSignalReturnsNote
+K10 CAUGHT | 단계 표시 조건을 「가장 이른 단계가 아니면」 으로 | need TestR1hForwardReturnEarlierStage | 잡은 시험: TestR1hForwardReturnEarlierStage, TestR1hForwardReturnEarlierStage/최신_단계에서_찾음_—_표시_없음, TestR1hSignalReturnsNote, TestR1m2b2SignalReturnsMonotonic, TestR1m2b2SignalReturnsMonotonic/4w, TestR1m2b2SignalReturnsMonotonic/8w, TestR1m2bSignalReturnsEightWeeks, TestReportForwardReturnNeedsCurrentBar
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 f4cb8ee63378b64316b7f72a610cacbb8b7b56d1fd8a8e718845c576441f67a0 unchanged
+합계 CAUGHT 9 · CAUGHT-OTHER 3
+mgr-ma rc=0
+end 08:31:20 HEAD 50c480190606f29d01791e11f19209a571214508
+
+## 4. Manager 독립 변이 K11 ~ K15 (a233-premain)
+start 07:56:03 HEAD 50c480190606f29d01791e11f19209a571214508
+SOURCE sha256 f4cb8ee63378b64316b7f72a610cacbb8b7b56d1fd8a8e718845c576441f67a0
+CONTROL (무변이) SURVIVED []
+K11 CAUGHT | 목표 거래일을 목표일 미만으로 잼(목록 쪽 경계) | need TestR1hForwardReturnEarlierStage | 잡은 시험: TestR1hForwardReturnEarlierStage, TestR1hForwardReturnEarlierStage/단계마다_자기_거래일_목록, TestR1hForwardReturnEarlierStage/범위_안_어느_단계에도_없음_—_목표일_전_단계는_안_봄, TestR1hForwardReturnEarlierStage/수익_0, TestR1hForwardReturnEarlierStage/최신_단계에서_찾음_—_표시_없음, TestR1hForwardReturnEarlierStage/한_단계_앞에서_찾음_—_단계_표시, TestR1hSignalReturnsNote, TestR1m2b2SignalReturnsMonotonic, TestR1m2b2SignalReturnsMonotonic/4w, TestR1m2b2SignalReturnsMonotonic/8w, TestR1m2bSignalReturnsEightWeeks, TestReportForwardReturnNeedsCurrentBar
+K11b CAUGHT | 봉을 목표일 미만에서만 찾음(봉 쪽 경계) | need  | 잡은 시험: TestR1hForwardReturnEarlierStage, TestR1hForwardReturnEarlierStage/수익_0, TestR1hForwardReturnEarlierStage/진입가_0, TestR1hForwardReturnEarlierStage/최신_단계에서_찾음_—_표시_없음, TestR1hForwardReturnEarlierStage/한_단계_앞에서_찾음_—_단계_표시, TestR1hSignalReturnsNote, TestR1m2b2SignalReturnsMonotonic, TestR1m2b2SignalReturnsMonotonic/4w, TestR1m2b2SignalReturnsMonotonic/8w, TestR1m2bSignalReturnsEightWeeks, TestReportForwardReturnNeedsCurrentBar
+K12 SURVIVED | 매매가 닫혀도 열린 매매로 남김(구현자가 동등이라 한 것 — 측정) | need  | 잡은 시험: -
+K13 CAUGHT | 적용 불가로 뺀 매매의 손익도 그 항목 합에 더함 | need TestR1hFilterContributionPerTrade | 잡은 시험: TestR1hFilterContributionPerTrade, TestReportNotApplicableListAndContribution
+K14 CAUGHT | 필터 결과 표를 신호 단계마다 새로 만들지 않음(묵은 결과에 묶임) | need  | 잡은 시험: TestR1hFilterContributionPerTrade
+K14b SURVIVED | 신호 단계의 새 매수도 그 단계 결과에 묶음 | need  | 잡은 시험: -
+K16 CAUGHT | 배당을 매매에 귀속하지 않음 | need  | 잡은 시험: TestR1hFilterContributionPerTrade
+K17 CAUGHT | 끝 평가액을 열린 매매에 귀속하지 않음 | need  | 잡은 시험: TestR1hFilterContributionPerTrade
+K18 SURVIVED | 매수 수수료 부호를 뒤집음 | need  | 잡은 시험: -
+K18b SURVIVED | 매도 수수료 부호를 뒤집음 | need  | 잡은 시험: -
+K15 CAUGHT-OTHER | 잰 날이 전부 판정 불가이면 「US 기록 없음」 으로 섞음 | need TestR1hUSGapNoRecord | 잡은 시험: TestReportPerMarketCountsAndFlags
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 f4cb8ee63378b64316b7f72a610cacbb8b7b56d1fd8a8e718845c576441f67a0 unchanged
+합계 CAUGHT 6 · CAUGHT-OTHER 1 · SURVIVED 4
+mgr-mb rc=0
+end 08:29:01 HEAD 50c480190606f29d01791e11f19209a571214508
+
+## 5. 판정 불변 A/B 3699b6798 ↔ 50c480190 (r1h_ab/ab.py, Manager 워크트리)
+start 07:05:49
+old 3699b6798 · new 50c480190 · HEAD bdead672a9985e166db86c2869a412663d762651 · 새 쪽에서 뺀 시험 파일 ['r1h_daily_guard_test.go', 'r1h_report_test.go']
+old: go test rc 0
+new: go test rc 0
+stages old 2774 new 2774 · reports old 188 new 188
+갈린 순번(맵 순회 순서 — 다중집합 동일): 000355 000356 000357 000358 002636 002638 002640 002642 002644 002646 ['TestR1d3NoValidBarCountIgnoresOtherReasons', 'TestW3cbBadRecordValuesFailReport']
+순번만 바뀐 리포트 짝: 옛 R000170 ↔ 새 R000171 · 옛 R000171 ↔ 새 R000170 — 짝지은 diff 의 바뀐 절 ['daily_line', 'fwd', 'usgap']
+{"stages": 2774, "REL_same": 2770, "inputs.json_same": 2764, "signals.json_same": 2774, "accounts.json_same": 2770, "permuted_same_bytes": 10, "BAD": 0, "reports": 188, "reports_permuted_pairs": 1, "reports_changed": 188, "reports_OTHER": 0}
+바뀐 리포트 수(절별): {"daily_line": 188, "usgap": 158, "fwd": 188, "filter": 1, "## B − B-noavg (KR)": 2, "## 논리 손절 기록(레인 A — 시장별 · 종목 · 일, 사람 결정 D10 82 5번 · D10 114)": 2, "## 계좌": 2, "## 한계 — 먼저 읽을 것": 2, "## 국면별 성과(그날 상한을 정한 전날 신호 국면별 총자산 변화 합)": 2}
+
+(바뀐 줄 표는 싣지 않음 — 구현자 기록 measurements/r1h-ab-run1.txt · r1h-report-diff.txt 와 같은 표. 이번 판의 절별 수는 위 요약 줄.)
+
+HEAD 시작 = 끝: True
+ab rc=0
+end 07:12:45
