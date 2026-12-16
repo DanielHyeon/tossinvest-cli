@@ -657,6 +657,7 @@ func (r *reporter) head(b *strings.Builder) {
 			return s
 		}),
 		perMarket(func(m Market) string { return fmt.Sprintf("계좌·종목·날 %d건", noValid[m]) }))
+	r.dailyInvalidLine(line, perMarket)
 	r.atrRuleLines(line)
 	r.v3ReasonLines(line)
 	unjudged := func(m Market) string {
@@ -793,6 +794,30 @@ func (r *reporter) head(b *strings.Builder) {
 		return h.OldestDate + " / " + first
 	}))
 	r.earningsLine(line)
+}
+
+// dailyInvalidLine 은 결함 일봉(외부 리뷰 셋째 묶음 지적 3 「가」, 사람 회신 2026-12-17 2번 — 회신 낱말 daily_bar_malformed, 기록 코드 daily_invalid)을
+// 시장 · 날 · 종목마다 한 번 세고 종목을 나열함(0 이면 0 과 「없음」). 원천은 신호 단계 이벤트 signal_unavailable · 사유 daily_invalid 뿐 —
+// 읽기는 종목의 첫 결함에서 멈추므로 봉 수가 아니고, 보유 · 대기 종목의 결함 일봉은 단계 오류(원장 미기록)라 이 수에 들어오지 않음.
+func (r *reporter) dailyInvalidLine(line func(string, ...any), perMarket func(func(Market) string) string) {
+	// 사유 글자는 account_day.go 의 기록 자리(SignalPhase · dayCtx.seriesAt)와 같은 리터럴 — 거기는 가격 사유 census(TestLaneBPriceReasonsCensus)가
+	// return 리터럴을 세므로 상수로 바꾸지 않음. 두 글자가 갈리면 TestR1hReportDailyInvalidLine 의 「실제 신호 단계 기록」 줄이 깨짐.
+	line("결함 일봉(daily_bar_malformed — 기록 코드 daily_invalid, 종목 · 날 단위 — 읽기는 첫 결함에서 멈추므로 봉 수가 아님): %s"+
+		" — 보유 · 대기 종목의 결함 일봉은 단계를 멈추므로(실행 오류) 이 수에 없음", perMarket(func(m Market) string {
+		seen, syms := map[[2]string]bool{}, map[string]bool{}
+		for _, l := range r.st[m] {
+			for _, e := range l.acc.Events {
+				if e.Kind == EventSignalUnavailable && e.Reason == "daily_invalid" {
+					seen[[2]string{l.ref.day, e.Symbol}], syms[e.Symbol] = true, true
+				}
+			}
+		}
+		list := "없음"
+		if len(syms) > 0 {
+			list = strings.Join(sortedKeys(syms), ", ")
+		}
+		return fmt.Sprintf("종목·날 %d · 종목 %s", len(seen), list)
+	}))
 }
 
 // dividendLine 은 배당 미반영 종목 수(시장 · 종목 중복 제거, 계좌별)와 편향 문구임. 기간 중 배당 입력이 한 번도 없으면(null) 「기록 없음」.
