@@ -1,0 +1,204 @@
+{
+  "file": "tools/a233-lane-paper-compare/report.go",
+  "source_sha256": "b2f4f31eb81bfab01eb0e12d0e005950d73d83600bfa251808e8b4afea50212c",
+  "package": "main",
+  "function": "signalReturns",
+  "receiver": "reporter",
+  "signature": "reporter.signalReturns(params=1, results=0)",
+  "start": {
+    "line": 1254,
+    "column": 1
+  },
+  "end": {
+    "line": 1275,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "range",
+      "at": {
+        "line": 1256,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "range",
+      "at": {
+        "line": 1257,
+        "column": 3
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "range",
+      "at": {
+        "line": 1259,
+        "column": 4
+      }
+    },
+    {
+      "id": "B4",
+      "kind": "range",
+      "at": {
+        "line": 1260,
+        "column": 5
+      }
+    },
+    {
+      "id": "B5",
+      "kind": "if",
+      "at": {
+        "line": 1261,
+        "column": 6
+      }
+    },
+    {
+      "id": "B6",
+      "kind": "range",
+      "at": {
+        "line": 1265,
+        "column": 6
+      }
+    }
+  ],
+  "returns": null,
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 1255,
+        "column": 2
+      },
+      "text": "b.WriteString"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1255,
+        "column": 16
+      },
+      "text": "signalReturnsHead"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1261,
+        "column": 10
+      },
+      "text": "r.newBuy"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1264,
+        "column": 28
+      },
+      "text": "string"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1264,
+        "column": 61
+      },
+      "text": "fillLabel"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1266,
+        "column": 15
+      },
+      "text": "time.Parse"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1267,
+        "column": 17
+      },
+      "text": "Format"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1267,
+        "column": 17
+      },
+      "text": "d.AddDate"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1268,
+        "column": 15
+      },
+      "text": "append"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1268,
+        "column": 29
+      },
+      "text": "r.forwardReturn"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1270,
+        "column": 6
+      },
+      "text": "b.WriteString"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 1270,
+        "column": 27
+      },
+      "text": "strings.Join"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 1258,
+        "column": 4
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 1264,
+        "column": 6
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 1266,
+        "column": 7
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 1267,
+        "column": 7
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 1268,
+        "column": 7
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

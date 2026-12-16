@@ -801,7 +801,7 @@ func (r *reporter) head(b *strings.Builder) {
 // 읽기는 종목의 첫 결함에서 멈추므로 봉 수가 아니고, 보유 · 대기 종목의 결함 일봉은 단계 오류(원장 미기록)라 이 수에 들어오지 않음.
 func (r *reporter) dailyInvalidLine(line func(string, ...any), perMarket func(func(Market) string) string) {
 	// 사유 글자는 account_day.go 의 기록 자리(SignalPhase · dayCtx.seriesAt)와 같은 리터럴 — 거기는 가격 사유 census(TestLaneBPriceReasonsCensus)가
-	// return 리터럴을 세므로 상수로 바꾸지 않음. 두 글자가 갈리면 TestR1hReportDailyInvalidLine 의 「실제 신호 단계 기록」 줄이 깨짐.
+	// return 리터럴을 세므로 상수로 바꾸지 않음. 두 글자가 갈리면 TestR1hReportDailyInvalidFromSignalPhase(실제 신호 단계 기록 → 이 줄)가 깨짐.
 	line("결함 일봉(daily_bar_malformed — 기록 코드 daily_invalid, 종목 · 날 단위 — 읽기는 첫 결함에서 멈추므로 봉 수가 아님): %s"+
 		" — 보유 · 대기 종목의 결함 일봉은 단계를 멈추므로(실행 오류) 이 수에 없음", perMarket(func(m Market) string {
 		seen, syms := map[[2]string]bool{}, map[string]bool{}
@@ -1298,6 +1298,7 @@ func (r *reporter) signalReturns(b *strings.Builder) {
 			}
 		}
 	}
+	b.WriteString("\n- 표시 없는 값은 최신 신호 단계의 봉 · 「(날짜 단계)」 는 최신 단계에 그 봉이 없어 더 이른 신호 단계(목표일 이후에 쓴 것)에서 찾은 봉\n")
 }
 
 func (r *reporter) forwardReturn(m Market, sym, price, target string) string {
@@ -1306,15 +1307,14 @@ func (r *reporter) forwardReturn(m Market, sym, price, target string) string {
 		return "미도달"
 	}
 	// 목표일 이후에 쓴 신호 단계의 일봉만 씀 — 그보다 이른 단계의 봉은 목표일 전에 끝나 묵은 종가를 수익으로 적게 됨.
-	// 그리고 그 단계 거래일 목록에서 목표일 이하 마지막 거래일의 봉이어야 함(종목이 입력에서 빠져 봉이 끊겼으면 「봉 없음」).
+	// 그 범위를 최신부터 거슬러, 단계마다 그 단계 거래일 목록에서 목표일 이하 마지막 거래일의 봉을 찾음 — 없으면(종목이 그 단계 입력에서 빠졌거나
+	// 봉이 끊김) 더 이른 단계로 넘어감(외부 리뷰 셋째 지적 5, 사람 회신 2026-12-17 3번). 「봉 없음」 은 범위의 어느 단계에도 없을 때만.
 	for i := len(sig) - 1; i >= 0 && sig[i].ref.day >= target; i-- {
 		// 보유가 끝난 종목은 단계 계산이 봉 결함을 견디고 넘기므로(후보 무효 처리), 여기서도 리포트를 깨지 않고 칸에만 적음.
+		// 결함 단계를 넘어 더 이른 단계의 값을 적지 않음(틀린 수를 내지 않는 쪽).
 		s, err := seriesAt(m, sig[i], sym)
 		if err != nil {
 			return "봉 결함"
-		}
-		if len(s) == 0 {
-			continue
 		}
 		want := ""
 		for _, d := range sig[i].in.Day.TradingDays {
@@ -1329,13 +1329,17 @@ func (r *reporter) forwardReturn(m Market, sym, price, target string) string {
 			}
 		}
 		if last == nil || last.date != want {
-			return "봉 없음"
+			continue
 		}
 		p := r.num("price", price)
 		if p.Sign() == 0 {
 			return "진입가 0"
 		}
-		return pct(sub(quo(last.close, p), ratio("1")))
+		v := pct(sub(quo(last.close, p), ratio("1")))
+		if i != len(sig)-1 {
+			v += " (" + sig[i].ref.day + " 단계)" // 최신 단계가 아닌 곳에서 찾은 봉 — 어느 단계인지 같이 적음
+		}
+		return v
 	}
 	return "봉 없음"
 }
@@ -1420,15 +1424,16 @@ func (r *reporter) laneATakeProfit(b *strings.Builder) {
 	r.laneAOtherTakeProfit(b)
 }
 
-// usGap 은 US 갭 프록시(ONEQ 실제 체결 봉)의 날마다 α · β 와 기간 분포, 판정 불가 일수임 — 저장된 분봉 입력에서 다시 계산함.
+// usGap 은 US 갭 프록시(ONEQ 실제 체결 봉)의 날마다 α · β 와 기간 분포, 판정 불가 일수임 — 저장된 분봉 입력에서 다시 계산함. 잰 날이 0 이면 「US 기록 없음」.
 func (r *reporter) usGap(b *strings.Builder) {
 	b.WriteString("\n## US 갭 프록시(ONEQ 첫 체결 오프셋 α · 마지막 체결 오프셋 β, 분)\n\n| 날짜 | α | β | 판정 |\n|---|---|---|---|\n")
 	var alphas, betas []int
-	unavailable := 0
+	unavailable, measured := 0, 0
 	for _, l := range r.stages(MarketUS, StageFills) {
 		if l.in.Fills == nil {
 			continue
 		}
+		measured++
 		g, err := l.in.Fills.IndexGap()
 		if err != nil {
 			r.fail(fmt.Errorf("US %s gap: %w", l.ref.day, err))
@@ -1457,6 +1462,12 @@ func (r *reporter) usGap(b *strings.Builder) {
 		n := len(s)
 		med := big.NewRat(int64(s[(n-1)/2]+s[n/2]), 2)
 		return fmt.Sprintf("%d · %s · %d", s[0], med.FloatString(1), s[n-1])
+	}
+	// 잰 날(분봉 입력이 있는 US 체결 단계)이 0 이면 「판정 불가 0일」 이 아니라 기록 없음(외부 리뷰 셋째 지적 6, 사람 회신 2026-12-17 3번 —
+	// 기록 없음 / 0건 / N건을 가름). Fills 가 없는 US 체결 단계는 위에서 건너뛰므로 잰 날에 안 들어감.
+	if measured == 0 {
+		b.WriteString("\n- US 기록 없음\n")
+		return
 	}
 	fmt.Fprintf(b, "\n- 분포(최소 · 중앙 · 최대): α %s / β %s · 판정 불가 %d일\n", dist(alphas), dist(betas), unavailable)
 }
@@ -1495,77 +1506,130 @@ func (r *reporter) form4(b *strings.Builder) {
 	}
 }
 
-// filterContribution 은 레인 B(계좌 B)가 새로 산 종목의 기여를 재무 필터 항목별로 합산함 — 그 항목이 통과(pass)인 종목만 넣고,
-// 「적용 불가」로 통과한 종목은 그 항목에서 빼고 이름을 적음(D6 · D9 — 필터를 못 건 종목의 결과를 그 항목의 공으로 세지 않음).
+// laneBTrade 은 계좌 B(KR)의 매매(포지션) 하나임 — 새 매수(newBuy)가 열고 보유 수량이 0 이 되는 매도가 닫음.
+type laneBTrade struct {
+	symbol string
+	fin    *FinResult // 그 새 매수를 낸 신호 단계(체결 단계 바로 앞 신호 단계)의 그 종목 재무 결과 — 없으면 nil
+	sum    *big.Rat   // 기여 = 매도 금액 − 수수료 − 매수 금액 − 수수료 + 배당 + (끝에 열려 있으면) 끝 평가액
+}
+
+// laneBPositions 는 계좌 B 의 KR 매매를 단계 순서로 걸어 매매 단위로 가름(외부 리뷰 셋째 묶음 지적 4, 사람 회신 2026-12-17 3번 —
+// 같은 종목 재매수 때 앞 매매 손익이 뒤 매수의 필터로 옮겨가지 않게). 새 매수 뒤 그 종목의 추가 매수 · 매도 · 배당은 열린 매매에,
+// 끝 평가액은 끝에 열려 있는 매매에만 귀속함. 열린 매매가 없는 금액(상태 앞에서 연 보유 등)은 rest 로 — 매매 합 + rest = contributions(KR, B) 합.
+func (r *reporter) laneBPositions() (out []*laneBTrade, rest *big.Rat) {
+	rest = new(big.Rat)
+	open := map[string]*laneBTrade{}
+	addTo := func(sym string, x *big.Rat) {
+		if p := open[sym]; p != nil {
+			p.sum = add(p.sum, x)
+		} else {
+			rest = add(rest, x)
+		}
+	}
+	var orderFin map[string]FinResult
+	ls := r.st[MarketKR]
+	for _, l := range ls {
+		if l.ref.stage == stageSignals {
+			orderFin = map[string]FinResult{}
+			for _, f := range l.in.FinResults {
+				orderFin[f.Symbol] = f
+			}
+		}
+		// 배당은 체결 단계에서 그날 체결보다 먼저 적립되므로(FillPhase: applyDividends → fillDay) 같은 단계 안에서도 매매보다 먼저 귀속함.
+		for _, e := range l.acc.Events {
+			if e.Account == AccountB && e.Kind == EventDividend {
+				addTo(e.Symbol, r.num("dividend", e.Detail))
+			}
+		}
+		for _, t := range l.acc.Trades[AccountB] {
+			if r.newBuy(t) {
+				p := &laneBTrade{symbol: t.Symbol, sum: new(big.Rat)}
+				// 매수 시점의 필터 결과로 셈: 체결 단계의 새 매수는 바로 앞 신호 단계(그 주문을 낸 단계)의 결과에만 묶음 — 뒤에 바뀐 결과로 공을 옮기지 않음.
+				if f, ok := orderFin[t.Symbol]; ok && l.ref.stage != stageSignals {
+					p.fin = &f
+				}
+				open[t.Symbol] = p
+				out = append(out, p)
+			}
+			amt, fee := r.num("amount", t.Amount), r.num("fee", t.Fee)
+			if t.Side == SideBuy {
+				addTo(t.Symbol, new(big.Rat).Neg(add(amt, fee)))
+			} else {
+				addTo(t.Symbol, sub(amt, fee))
+			}
+			if closed, err := isClose(t); err != nil {
+				r.fail(fmt.Errorf("KR %s B %s: %w", l.ref.day, t.Symbol, err))
+			} else if closed {
+				delete(open, t.Symbol)
+			}
+		}
+	}
+	if len(ls) > 0 {
+		_, vals := r.equity(MarketKR, ls[len(ls)-1], AccountB)
+		for _, sym := range sortedKeys(vals) {
+			addTo(sym, vals[sym])
+		}
+	}
+	return out, rest
+}
+
+// filterContribution 은 레인 B(계좌 B)의 매매(새 매수 → 보유 0) 기여를 재무 필터 항목별로 합산함 — 그 매매를 연 매수의 필터 결과에서
+// 그 항목이 통과(pass)인 매매만 넣고, 「적용 불가」로 통과한 매매는 그 항목에서 빼고 종목을 적음(D6 · D9 — 필터를 못 건 매매의 결과를 그 항목의 공으로 세지 않음).
+// 필터 결과가 없는 새 매수는 어느 항목에도 넣지 않고 따로 한 줄(0 이면 0 · 없음).
 func (r *reporter) filterContribution(b *strings.Builder) {
 	b.WriteString("\n## 재무 필터 항목별 기여(레인 B, 적용 불가 제외)\n\n")
 	if !r.finRecorded() {
 		b.WriteString("- " + reportNoRecord + "\n")
 		return
 	}
-	// 매수 시점의 필터 결과로 셈: 체결 단계의 새 매수는 바로 앞 신호 단계(그 주문을 낸 단계)의 재무 결과에 묶음 — 뒤에 바뀐 결과로 공을 옮기지 않음.
-	res := map[string]FinResult{}
-	var orderFin map[string]FinResult
-	for _, l := range r.st[MarketKR] {
-		if l.ref.stage == stageSignals {
-			orderFin = map[string]FinResult{}
-			for _, f := range l.in.FinResults {
-				orderFin[f.Symbol] = f
-			}
-			continue
-		}
-		for _, t := range l.acc.Trades[AccountB] {
-			if f, ok := orderFin[t.Symbol]; ok && r.newBuy(t) {
-				res[t.Symbol] = f
-			}
-		}
-	}
-	bought := map[string]bool{}
-	for sym := range res {
-		bought[sym] = true
-	}
-	contrib := r.contributions(MarketKR, AccountB)
+	b.WriteString("- 기여는 매매 단위(새 매수 → 보유 0 — 매수 · 매도 · 배당과 끝 평가를 그 매매에 귀속), 그 매수를 낸 신호 단계의 필터 결과에만 셈\n")
+	pos, _ := r.laneBPositions()
 	type row struct {
-		n        int
-		sum      *big.Rat
-		excluded []string
+		n, excluded int
+		syms, exSym map[string]bool
+		sum         *big.Rat
 	}
 	rows := map[string]*row{}
-	for _, sym := range sortedKeys(bought) {
-		f, ok := res[sym]
-		if !ok {
+	noFin, noFinSym := 0, map[string]bool{}
+	for _, p := range pos {
+		if p.fin == nil {
+			noFin++
+			noFinSym[p.symbol] = true
 			continue
 		}
-		for _, c := range f.Checks {
+		for _, c := range p.fin.Checks {
 			rw := rows[c.Check]
 			if rw == nil {
-				rw = &row{sum: new(big.Rat)}
+				rw = &row{sum: new(big.Rat), syms: map[string]bool{}, exSym: map[string]bool{}}
 				rows[c.Check] = rw
 			}
 			switch {
 			// 적용 불가는 검사 상태 하나로만 판정 — FinResult.NotApplicable 은 FinEvaluate 가 이 상태에서 만든 파생 목록(finfilter.go)이라 둘을 OR 하면 판정이 둘이 됨.
 			case c.Status == FinStatusNotApplicable:
-				rw.excluded = append(rw.excluded, sym)
+				rw.excluded++
+				rw.exSym[p.symbol] = true
 			case c.Status == FinStatusPass:
 				rw.n++
-				if v, ok := contrib[sym]; ok {
-					rw.sum = add(rw.sum, v)
-				}
+				rw.syms[p.symbol] = true
+				rw.sum = add(rw.sum, p.sum)
 			}
 		}
 	}
+	names := func(m map[string]bool) string {
+		if len(m) == 0 {
+			return "없음"
+		}
+		return strings.Join(sortedKeys(m), ", ")
+	}
 	if len(rows) == 0 {
-		b.WriteString("- 필터 결과가 있는 레인 B 매수 종목 없음\n")
-		return
+		b.WriteString("- 필터 결과가 있는 레인 B 매매 없음\n")
 	}
 	for _, name := range sortedKeys(rows) {
 		rw := rows[name]
-		ex := "없음"
-		if len(rw.excluded) > 0 {
-			ex = strings.Join(rw.excluded, ", ")
-		}
-		fmt.Fprintf(b, "- %s: 통과 종목 %d · B 기여 합 %s · 적용 불가로 뺀 종목 %s (매수는 체결 단계 — %s)\n", name, rw.n, money(MarketKR, rw.sum), ex, reportFillNoDisc)
+		fmt.Fprintf(b, "- %s: 통과 매매 %d(종목 %d) · B 기여 합 %s · 적용 불가로 뺀 매매 %d(종목 %s) (매수는 체결 단계 — %s)\n",
+			name, rw.n, len(rw.syms), money(MarketKR, rw.sum), rw.excluded, names(rw.exSym), reportFillNoDisc)
 	}
+	fmt.Fprintf(b, "- 필터 결과 없는 새 매수(그 매수를 낸 신호 단계에 그 종목 재무 결과 없음 — 어느 항목에도 넣지 않음): 매매 %d · 종목 %s\n", noFin, names(noFinSym))
 }
 
 // fillLabel 은 체결 단계 매매에 다는 표시임 — 상태 필드가 아니라 단계 종류에서 나옴(체결 단계는 공시를 부르지 않음, D10 71).

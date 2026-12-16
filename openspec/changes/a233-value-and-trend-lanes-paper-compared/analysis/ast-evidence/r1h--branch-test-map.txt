@@ -1,0 +1,63 @@
+## parseSeries (tools/a233-lane-paper-compare/rules.go) 분기 8 → 9 · 반환 7 → 8
+  같음 5개
+  + 새로 B6 if @52: if d.high.Cmp(d.low) < 0 {
+  같음 3개 (번호만 바뀜: B6→B7, B7→B8, B8→B9)
+
+## reporter.head (tools/a233-lane-paper-compare/report.go) 분기 58 → 58 · 반환 26 → 26
+  같음 58개
+
+## reporter.forwardReturn (tools/a233-lane-paper-compare/report.go) 분기 10 → 10 · 반환 6 → 5
+  같음 3개
+  - 사라짐 B4 if @1290: if len(s) == 0 {
+  같음 6개 (번호만 바뀜: B5→B4, B6→B5, B7→B6, B8→B7, B9→B8, B10→B9)
+  + 새로 B10 if @1338: if i != len(sig)-1 {
+
+## reporter.signalReturns (tools/a233-lane-paper-compare/report.go) 분기 6 → 6 · 반환 0 → 0
+  같음 6개
+
+## reporter.filterContribution (tools/a233-lane-paper-compare/report.go) 분기 18 → 11 · 반환 2 → 3
+  같음 1개
+  - 사라짐 B2 range @1483: for _, l := range r.st[MarketKR] {
+  - 사라짐 B3 if @1484: if l.ref.stage == stageSignals {
+  - 사라짐 B4 range @1486: for _, f := range l.in.FinResults {
+  - 사라짐 B5 range @1491: for _, t := range l.acc.Trades[AccountB] {
+  - 사라짐 B6 if @1492: if f, ok := orderFin[t.Symbol]; ok && r.newBuy(t) {
+  - 사라짐 B7 range @1498: for sym := range res {
+  - 사라짐 B8 range @1508: for _, sym := range sortedKeys(bought) {
+  - 사라짐 B9 if @1510: if !ok {
+  - 사라짐 B10 range @1513: for _, c := range f.Checks {
+  + 새로 B2 range @1593: for _, p := range pos {
+  + 새로 B3 if @1594: if p.fin == nil {
+  + 새로 B4 range @1599: for _, c := range p.fin.Checks {
+  같음 4개 (번호만 바뀜: B11→B5, B12→B6, B13→B7, B14→B8)
+  - 사라짐 B15 if @1525: if v, ok := contrib[sym]; ok {
+  + 새로 B9 if @1618: if len(m) == 0 {
+  같음 2개 (번호만 바뀜: B16→B10, B17→B11)
+  - 사라짐 B18 if @1538: if len(rw.excluded) > 0 {
+
+## reporter.usGap (tools/a233-lane-paper-compare/report.go) 분기 6 → 7 · 반환 4 → 5
+  같음 6개
+  + 새로 B7 if @1467: if measured == 0 {
+
+## TestReportNotApplicableListAndContribution (tools/a233-lane-paper-compare/report_test.go) 분기 5 → 5 · 반환 3 → 3
+  같음 5개
+
+## TestReportTradesCarryNoDisclosureLabel (tools/a233-lane-paper-compare/report_w2b_test.go) 분기 6 → 6 · 반환 1 → 1
+  같음 4개
+  - 사라짐 B5 if @60: if !strings.Contains(b.String(), "- debt: 통과 종목 1 · B 기여 합") || !strings.Contains(b.String(), "공시 없이 집행") {
+  + 새로 B5 if @60: if !strings.Contains(b.String(), "- debt: 통과 매매 1(종목 1) · B 기여 합") || !strings.Contains(b.String(), "공시 없이 집행") {
+  같음 1개
+
+## 새 · 바뀐 분기 → 시험(변이로 잼 — mutation/r1h-mutations-run1.txt · run2.txt)
+- parseSeries 새 B6(고가 < 저가): TestR1hParseSeriesHighBelowLow · TestR1hDailyHighEqualsLowAccepted(경계 =) · TestR1hDailyInvalidCandidateOnly · TestR1hDailyInvalidHeldStopsPhase — H01 · H02 · H03 CAUGHT
+- forwardReturn 사라진 B4(len(s)==0 → continue): 새 B7(last == nil || 날짜 불일치 → continue)이 흡수 — W10 CAUGHT
+- forwardReturn 새 B10(최신 단계 아님 → 단계 표시): TestR1hForwardReturnEarlierStage — W12 · W12b CAUGHT
+- forwardReturn 범위 조건(for 머리) · 봉 결함 즉시 반환: TestR1hForwardReturnEarlierStage — W11 · W16 CAUGHT
+- signalReturns(분기 변화 0, 설명 줄 추가): TestR1hSignalReturnsNote — W12c CAUGHT
+- filterContribution 새 B2~B4(매매 순회 · fin 없음 · 검사 순회): TestR1hFilterContributionPerTrade · TestR1hFilterContributionNoFinZero — F07 · F09 · F09b(run2) CAUGHT
+- filterContribution 새 B9(이름 목록 비었음 → 없음): TestR1hFilterContributionNoFinZero(「종목 없음」) · TestR1hFilterContributionPerTrade(「종목 없음」 칸)
+- usGap 새 B7(measured == 0): TestR1hUSGapNoRecord — U13 · U14 · U14b · U14c CAUGHT
+- head(분기 변화 0, dailyInvalidLine 호출 한 줄): TestR1hReportDailyInvalidLine · TestR1hReportDailyInvalidFromSignalPhase
+- 새 함수(편집 전 없음 — after 만 r1h--*.new.ast.json): reporter.dailyInvalidLine — H05 · H05b · H06 · H06b · H06c CAUGHT; reporter.laneBPositions — F07 · F08 · F16 · F17(run2) CAUGHT
+- 기존 시험 두 함수: 분기 변화 0, 기대 글자만(값 그대로)
+- signalReturns before-AST 는 편집 뒤에 3699b6798 의 report.go(git show)에서 뽑음 — source_sha256 b2f4f31e… 가 다른 before 와 같음
