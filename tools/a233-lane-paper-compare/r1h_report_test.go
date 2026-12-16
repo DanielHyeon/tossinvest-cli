@@ -258,3 +258,49 @@ func TestR1hSignalReturnsNote(t *testing.T) {
 		}
 	}
 }
+
+// TestR1hUSGapNoRecord 는 US 갭 요약 줄이 기록 없음 / 판정 불가 0일 / 판정 불가 N일 세 가지로 갈림을 고정함(외부 리뷰 셋째 지적 6, 사람 회신 2026-12-17 3번):
+// 갭을 잰 US 체결 단계(분봉 입력 Fills 가 있는 것)가 0 이면 글자 그대로 「US 기록 없음」(분포 · 판정 불가 일수를 적지 않음) —
+// US 단계가 아예 없을 때와 Fills == nil 인 US 체결 단계만 있을 때(usGap 이 건너뜀 — 잰 날 0) 둘 다.
+func TestR1hUSGapNoRecord(t *testing.T) {
+	fillsStage := func(day string, f *MinuteFills) loaded {
+		return loaded{ref: stageRef{day: day, stage: StageFills}, acc: StageAccounts{Ledger: NewLedger()}, in: StageInput{Fills: f}}
+	}
+	okFills := func(day string) *MinuteFills {
+		f := fillsFor(MarketUS, day, newestFirst(minuteDay(t, MarketUS, day, "100", nil)), nil)
+		return &f
+	}
+	noIndex := func(day string) *MinuteFills {
+		cal := StandardSession(MarketUS, day)
+		return &MinuteFills{Cal: &cal}
+	}
+	summary := func(t *testing.T, us []loaded) string {
+		t.Helper()
+		r := &reporter{st: map[Market][]loaded{MarketUS: us}, asOf: "2027-01-06"}
+		var b strings.Builder
+		r.usGap(&b)
+		if r.err != nil {
+			t.Fatal(r.err)
+		}
+		lines := strings.Split(strings.TrimRight(b.String(), "\n"), "\n")
+		return lines[len(lines)-1]
+	}
+	none := summary(t, nil)
+	nilOnly := summary(t, []loaded{fillsStage("2027-01-04", nil), fillsStage("2027-01-05", nil)})
+	zero := summary(t, []loaded{fillsStage("2027-01-04", okFills("2027-01-04")), fillsStage("2027-01-05", nil)})
+	two := summary(t, []loaded{fillsStage("2027-01-04", noIndex("2027-01-04")), fillsStage("2027-01-05", okFills("2027-01-05")), fillsStage("2027-01-06", noIndex("2027-01-06"))})
+	for name, got := range map[string]string{"US 단계 없음": none, "Fills 없는 체결 단계만": nilOnly} {
+		if got != "- US 기록 없음" {
+			t.Errorf("%s: 요약 %q, want 「- US 기록 없음」", name, got)
+		}
+	}
+	if !strings.HasPrefix(zero, "- 분포(최소 · 중앙 · 최대): α ") || !strings.HasSuffix(zero, " · 판정 불가 0일") || strings.Contains(zero, "값 없음") {
+		t.Errorf("기록 있고 판정 불가 0: 요약 %q", zero)
+	}
+	if !strings.HasPrefix(two, "- 분포(최소 · 중앙 · 최대): α ") || !strings.HasSuffix(two, " · 판정 불가 2일") {
+		t.Errorf("기록 있고 판정 불가 2: 요약 %q", two)
+	}
+	if none == zero || zero == two || none == two {
+		t.Errorf("세 글자가 같음: %q · %q · %q", none, zero, two)
+	}
+}

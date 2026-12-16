@@ -1423,15 +1423,16 @@ func (r *reporter) laneATakeProfit(b *strings.Builder) {
 	r.laneAOtherTakeProfit(b)
 }
 
-// usGap 은 US 갭 프록시(ONEQ 실제 체결 봉)의 날마다 α · β 와 기간 분포, 판정 불가 일수임 — 저장된 분봉 입력에서 다시 계산함.
+// usGap 은 US 갭 프록시(ONEQ 실제 체결 봉)의 날마다 α · β 와 기간 분포, 판정 불가 일수임 — 저장된 분봉 입력에서 다시 계산함. 잰 날이 0 이면 「US 기록 없음」.
 func (r *reporter) usGap(b *strings.Builder) {
 	b.WriteString("\n## US 갭 프록시(ONEQ 첫 체결 오프셋 α · 마지막 체결 오프셋 β, 분)\n\n| 날짜 | α | β | 판정 |\n|---|---|---|---|\n")
 	var alphas, betas []int
-	unavailable := 0
+	unavailable, measured := 0, 0
 	for _, l := range r.stages(MarketUS, StageFills) {
 		if l.in.Fills == nil {
 			continue
 		}
+		measured++
 		g, err := l.in.Fills.IndexGap()
 		if err != nil {
 			r.fail(fmt.Errorf("US %s gap: %w", l.ref.day, err))
@@ -1460,6 +1461,12 @@ func (r *reporter) usGap(b *strings.Builder) {
 		n := len(s)
 		med := big.NewRat(int64(s[(n-1)/2]+s[n/2]), 2)
 		return fmt.Sprintf("%d · %s · %d", s[0], med.FloatString(1), s[n-1])
+	}
+	// 잰 날(분봉 입력이 있는 US 체결 단계)이 0 이면 「판정 불가 0일」 이 아니라 기록 없음(외부 리뷰 셋째 지적 6, 사람 회신 2026-12-17 3번 —
+	// 기록 없음 / 0건 / N건을 가름). Fills 가 없는 US 체결 단계는 위에서 건너뛰므로 잰 날에 안 들어감.
+	if measured == 0 {
+		b.WriteString("\n- US 기록 없음\n")
+		return
 	}
 	fmt.Fprintf(b, "\n- 분포(최소 · 중앙 · 최대): α %s / β %s · 판정 불가 %d일\n", dist(alphas), dist(betas), unavailable)
 }
