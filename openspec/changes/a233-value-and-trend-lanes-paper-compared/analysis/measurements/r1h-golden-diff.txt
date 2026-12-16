@@ -26,3 +26,32 @@ index 9cf9988af..950e696d5 100644
  - ATR 결측 — 손절선 미정(신규 진입 주문 없음 — 계좌·종목·일 건수와 종목): KR 4(A M, B Q, A M, B Q) · US 이 기간 기록 없음 · 손절선 0 이하 KR 0 · US 이 기간 기록 없음 · 3 × ATR_eff 가 D 종가의 25% 초과(stop_too_wide) KR 1(A X) · US 이 기간 기록 없음
  - 52주 고가가 진입가 아래 — 2 ATR 기준 적용(레인 A 진입 체결 건수와 종목): KR 0 · US 이 기간 기록 없음
  - 손절 · 목표 · 분할 매도 체결(사유 — 규칙 값): KR 0건 · US 이 기간 기록 없음
+
+## 골든 ③ (커밋 ③ 뒤) — 신호 단위 수익 표 끝 설명 줄(+ 빈 줄) 하나씩만 · 표 칸 변화 0
+
+diff --git a/tools/a233-lane-paper-compare/testdata/a233-lot1b-report-golden.txt b/tools/a233-lane-paper-compare/testdata/a233-lot1b-report-golden.txt
+index 853eb565f..deced171c 100644
+--- a/tools/a233-lane-paper-compare/testdata/a233-lot1b-report-golden.txt
++++ b/tools/a233-lane-paper-compare/testdata/a233-lot1b-report-golden.txt
+@@ -104,6 +104,8 @@
+ | B | KR | S | 2026-02-25 (공시 없이 집행) | 1029 | 미도달 | 미도달 |
+ | B-noavg | KR | S | 2026-02-25 (공시 없이 집행) | 1029 | 미도달 | 미도달 |
+ 
++- 표시 없는 값은 최신 신호 단계의 봉 · 「(날짜 단계)」 는 최신 단계에 그 봉이 없어 더 이른 신호 단계(목표일 이후에 쓴 것)에서 찾은 봉
++
+ ## 레인 A 익절(목표가 1/2)
+ 
+ - 전체: 2건 · 평균 보유 1.0거래일 · 그중 절반 불가로 전량 익절 0건
+diff --git a/tools/a233-lane-paper-compare/testdata/a233-v5d-old-ledger-report-golden.txt b/tools/a233-lane-paper-compare/testdata/a233-v5d-old-ledger-report-golden.txt
+index 950e696d5..1c5c1e0ff 100644
+--- a/tools/a233-lane-paper-compare/testdata/a233-v5d-old-ledger-report-golden.txt
++++ b/tools/a233-lane-paper-compare/testdata/a233-v5d-old-ledger-report-golden.txt
+@@ -93,6 +93,8 @@
+ | A | KR | H | 2027-01-04 (공시 없이 집행) | 100 | 미도달 | 미도달 |
+ | A | KR | H | 2027-01-05 (공시 없이 집행) | 100 | 미도달 | 미도달 |
+ 
++- 표시 없는 값은 최신 신호 단계의 봉 · 「(날짜 단계)」 는 최신 단계에 그 봉이 없어 더 이른 신호 단계(목표일 이후에 쓴 것)에서 찾은 봉
++
+ ## 레인 A 익절(목표가 1/2)
+ 
+ - 전체: — · 그중 절반 불가로 전량 익절 0건
