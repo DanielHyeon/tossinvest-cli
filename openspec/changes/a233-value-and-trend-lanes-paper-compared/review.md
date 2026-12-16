@@ -1997,3 +1997,24 @@ Manager 가 아래 「대조」 칸의 항목을 코드에서 직접 다시 읽�
   5. (중간, c1) `report.go` `forwardReturn` — 목표일 이후 신호 단계를 최신부터 보다가 그 단계의 봉에 목표일(이하 마지막 거래일) 봉이 없으면 곧바로 「봉 없음」 을 돌려주고 더 이른 단계를 보지 않음. **확인함**(`return "봉 없음"` 이 반복 안). 주석은 「봉이 끊겼으면 봉 없음」 이라 의도한 모양일 수 있음. 방향: 틀린 수를 내지 않고 값 대신 「봉 없음」.
   6. (낮음, c1) `report.go` `usGap` — US 체결 단계가 하나도 없어도 「α 값 없음 / β 값 없음 · 판정 불가 0일」 을 냄(기록 없음과 0건이 섞임). **확인함** — 다른 절은 `reportNoRecord` 를 씀. 사람 기준 「0 이면 0, 기록 없으면 기록 없음」(D10 128 (마))과 어긋남.
 - **Manager 의견**(결정 아님): 4 · 5 · 6 은 판정을 안 바꾸는 리포트 수리라 한 로트로 닫을 만함(5 는 「이른 단계로 내려가 본다」 로 할지 「봉 없음 그대로 + 까닭 표기」 로 할지 한 줄 결정이 필요). 1 · 3 은 **판정을 바꾸는 규칙** 이라 사람 결정 — 둘 다 가드가 거부할 정상 입력을 먼저 재야 함(1: 실제 지수 응답에 봉이 빠지는 날이 있는가 · 달력으로 과거 거래일을 따로 얻을 길이 없음(공식 달력은 하루치), 3: 실제 일봉에 종가 · 시가가 고저 밖인 봉이 오는가 — 분봉 때는 좁은 가드 `고가 < 저가` 만 넣기로 했음). 2 는 규칙은 아니지만 실행 절차를 바꿈(「run 이 마지막 단계를 먼저 다시 계산해 본다」 는 비용 · 범위 결정) — 사람 결정.
+
+## 68. r1g — 생존 M14 닫기(시험 전용, D10 131 1번) — Manager 독립 검증과 r1f · r1g 병합(2026-12-17, 로트 끝 `143f2fb74` → 병합 `623eb60a3` — **생존 0 · 병합됨**)
+
+- **무엇을**: 새 시험 `TestRulesJSONTagNoFieldStops`(`r1g_jsontag_test.go`) 하나 — `rulesJSONTag` 에 없는 필드를 주면 멈추고 멈춘 값이 글자 그대로 `a233: rules-dump: no field <이름>` 임을 `recover()` 로 받아 단언(멈추지 않으면 `t.Fatalf` — 시험 자신은 panic 으로 죽지 않음), 있는 필드는 `entry_atr` 를 글자로 단언. **생산 코드 0줄**(`git diff 3699b6798 --stat -- tools/… ':!*_test.go'` 빈 출력 — Manager 가 다시 잼). 자기 리뷰는 시험 전용이라 생략.
+- **Manager 재실행**(원문 `analysis/mutation/r1g-mgr-rerun.txt`, 05:47 ~ 06:01 KST, 워크트리 둘 · 6G 상한 · 대조군 앞뒤 GREEN · 원본 sha256 `77c969ac…` 불변 · 시작 HEAD = 끝 HEAD)
+
+  | 변이 | 무엇을 | 판정 | 잡은 시험 | panic |
+  |---|---|---|---|---|
+  | g1(구현자) | 가드를 `return ""` 로(= M14) | CAUGHT | TestRulesJSONTagNoFieldStops | 없음 |
+  | g2(구현자) | 가드를 `return field` 로 | CAUGHT | TestRulesJSONTagNoFieldStops | 없음 |
+  | g3(구현자) | 가드 문구 글자 바꿈 | CAUGHT | TestRulesJSONTagNoFieldStops | 없음 |
+  | g4(구현자) | 가드 조건을 끔 | CAUGHT | TestRulesJSONTagNoFieldStops | 없음 |
+  | M11(Manager) | 판 없는 옛 기록을 거절 | CAUGHT | TestAssembleLaneABackfillKR 등 | 없음 |
+  | M12(Manager) | 다른 있는 필드를 읽음 | CAUGHT | TestRulesFileMatchesCode 등 | 없음 |
+  | M13(Manager) | 없는 필드 + 가드 지움 | CAUGHT | TestRulesFileMatchesCode · TestRulesJSONTagNoFieldStops 등 | 없음 |
+  | **M14(Manager)** | **가드만 지움(§66 의 생존)** | **CAUGHT** | **TestRulesJSONTagNoFieldStops** | 없음 |
+
+  시험 전건 832/0(시작 831 + 1) · `go vet` rc 0 · `gofmt -l` 빈 출력 · 원격 = 로컬. M1 ~ M10 은 `3699b6798` 에서 잰 것(§66 — 그 뒤 생산 바이트 불변, 더해진 것은 시험 하나)이라 다시 돌리지 않음.
+- **한계(구현자가 적음)**: 새 시험이 단언하는 것은 가드와 `EntryATR` 한 자리. 나머지 세 자리(`LogicUnjudgeable` · `LaneALogic` · `LaneALogicStop`)의 값은 거울 표류 시험(커밋된 거울 파일 바이트)이 고정함 — M12 가 그 길로 잡힘.
+- **병합**: `feat/a233-r1f-rules-edition-1215`(`143f2fb74`)를 기능 브랜치에 `--no-ff` 병합 → `623eb60a3`. 병합 트리의 도구 폴더는 `143f2fb74` 와 바이트 동일 · 시험 832/0 · vet rc 0 · gofmt 빈 출력. main 은 건드리지 않음.
+

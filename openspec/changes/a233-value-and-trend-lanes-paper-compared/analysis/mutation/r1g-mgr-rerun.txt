@@ -1,0 +1,33 @@
+# a233 r1g Manager 재실행 원문(2026-12-17 05:47 ~ 06:01 KST, 대상 143f2fb74 — 워크트리 둘에서 나란히, 6G 상한)
+## 구현자 r1g_mutation (워크트리 a233-r1e5) — 앞의 시험 전건 832/0 · vet rc 0 · gofmt 빈 출력 포함
+start 05:47:03 HEAD 143f2fb744b287836bf150bc0ff772449311ef57
+test rc=0
+vet rc=0
+gofmt: []
+SOURCE sha256 77c969acb3128830b58e7073e8e9b2a08c3607ebd1cadd0c9898aca18bba2429
+CONTROL (무변이) SURVIVED []
+g1 CAUGHT | 가드를 return "" 로(= Manager M14) | need TestRulesJSONTagNoFieldStops | 잡은 시험: TestRulesJSONTagNoFieldStops
+g2 CAUGHT | 가드를 return field 로(빈 글자가 아닌 틀린 값) | need TestRulesJSONTagNoFieldStops | 잡은 시험: TestRulesJSONTagNoFieldStops
+g3 CAUGHT | 가드 문구 글자를 바꿈(no field → no such field) | need TestRulesJSONTagNoFieldStops | 잡은 시험: TestRulesJSONTagNoFieldStops
+g4 CAUGHT | 가드 조건을 끔(if false && !ok — 빈 태그를 돌려줌) | need TestRulesJSONTagNoFieldStops | 잡은 시험: TestRulesJSONTagNoFieldStops
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 77c969acb3128830b58e7073e8e9b2a08c3607ebd1cadd0c9898aca18bba2429 unchanged
+합계 CAUGHT 4
+r1g impl rc=0
+end 06:01:45 HEAD 143f2fb744b287836bf150bc0ff772449311ef57
+
+## Manager r1f_mgr_mutation M11 ~ M14 (워크트리 a233-premain)
+start 05:47:03 HEAD 143f2fb744b287836bf150bc0ff772449311ef57
+SOURCE sha256 77c969acb3128830b58e7073e8e9b2a08c3607ebd1cadd0c9898aca18bba2429
+CONTROL (무변이) SURVIVED []
+M11 CAUGHT | 판 없는 옛 기록(nil)을 통과 대신 거절(r1p2 C01 의 panic 없는 꼴) | need  | 잡은 시험: TestAssembleLaneABackfillKR, TestAssembleLaneAHeldFirstOnLimit, TestAssembleLaneBKR, TestAssembleLaneBLimitDefersCandidatesNotHeld, TestL1ReportUnjudgeableCounts, TestL1ReportZeroAndUnseen, TestL1rLongestNotFirst, TestL1rReportSplitAndStreak, TestL1rSplitOnlyOneSide, TestL1rTieSortsNotInsertion, TestLaneBDisclosureGapInputCheck, TestR1cNeutralWarnDenominator, TestR1cNeutralWarnDenominator/10_of_30, TestR1cNeutralWarnDenominator/9_of_30, TestR1d2ReportDefectLine, TestR1d3NoValidBarCountIgnoresOtherReasons, TestR1d3NoValidBarReasonLiteral, TestR1dReportOpenDelayedLine, TestR1dReportOverlapLine, TestR1e5ReportCounts, TestR1e6ReportCountsPerLane, TestR1m2b2SignalReturnsMonotonic, TestR1m2bSignalReturnsEightWeeks, TestR1mInputsHashIgnoresStamp, TestR1mInputsHashOldRecordUnchanged, TestR1mReportNoRecordWarning, TestR1mTakeProfitDeepHigh52, TestReportAccountArithmetic, TestReportAccountArithmetic/B_ahead_of_B-noavg, TestReportAccountArithmetic/B_behind_B-noavg, TestReportAsOfCutsLaterStages, TestReportAsOfPastLastStateNoVerdict, TestReportBelow20Above200Boundary, TestReportDelayedStopsAndUnconfirmedDays, TestReportDivergenceUsesReasonAtBuy, TestReportForwardReturnNeedsCurrentBar, TestReportHeadCountsAndNoStateMarket, TestReportJudgmentCountsCloses, TestReportMissingIsNotZero, TestReportNoSuperiorityWordsAnyTime, TestReportNotApplicableListAndContribution, TestReportPerMarketCountsAndFlags, TestReportPreliminaryLabel, TestReportSeriesDefectsDoNotBreakReport, TestReportVerdictWaitsForLaggingMarket, TestRulesStampReportLine, TestRulesStampReportLine/mixed, TestRulesStampReportLine/no_stamp, TestRulesStampReportLine/one_stamp_and_no_stamp, TestRulesStampShapeRefused, TestRulesStampVerifyNote, TestRulesStampVerifyNote/bytes_differ_·_no_stamp, TestRulesStampVerifyNote/recompute_fails_·_no_stamp, TestSourceRecorderHashesReceivedBodyOnAllowListOnly, TestStageInputAcceptsW2CGaps, TestStageInputRejectsUnknownDisclosureGap, TestT1RegimeUnjudgedStreakPerMarket, TestV2ReportPhrases, TestV4CapExcessReportLine, TestV4RegimeUnjudgedStreakLine, TestV4bCarriedReportLine, TestV5dOldLedgerReportUnchanged, TestV5dReportCountsATRZeroWithMissing, TestW3ca6AuditJudgeFailHead, TestW3ca6AuditUnreadByCode, TestW3ca6ReportAbsentLine, TestW3ca6ReportAbsentSymbolNotDay, TestW3ca6StreakLabel, TestW3ca8ReportCountsNewCodes, TestW3cbBadRecordValuesFailReport, TestW3cbBadRecordValuesFailReport/bad_cb_ratio, TestW3cbBadRecordValuesFailReport/bad_upside_value, TestW3cbBadRecordValuesFailReport/cb_ratio_below_30%, TestW3cbBadRecordValuesFailReport/hex_upside, TestW3cbBadRecordValuesFailReport/positive_upside_flag, TestW3cbBadRecordValuesFailReport/unreduced_upside, TestW3cbEntryLadderAveragingReasons, TestW3cbExitsOneLinePerFill, TestW3cbHalfUnavailableShown, TestW3cbHeadWarningFirst, TestW3cbLogicStopRatio, TestW3cbUpsideNonPositiveHeld, TestW3ccAuditUnconfirmedRatio, TestW3ccAuditUnknownOutcomeFails, TestW3ccHeldNoncleanList, TestW3ccHeldNoncleanOneLine, TestW3ccLadderExhaustedHeldOnly, TestW3ccLaneAOtherTakeProfit, TestW3ccLaneAOtherTakeProfitMarkets, TestW3ccRevertLineSecond, TestW3ccUnjudgedStreak, TestW3ccUnjudgedStreakClosedRun, TestW3ccUnjudgedStreakOneSymbol, TestW3ccUnknownExitReasons
+M12 CAUGHT | store_field 가 다른 있는 필드를 읽음(r1 G15 의 panic 없는 꼴) | need TestRulesFileMatchesCode | 잡은 시험: TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+M13 CAUGHT | 없는 필드 + 멈춤 가드 지움 → 빈 store_field(r1 G15 를 가드 없이) | need TestRulesFileMatchesCode | 잡은 시험: TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesJSONTagNoFieldStops, TestRulesStampMatchesMirrorFile
+M14 CAUGHT | 멈춤 가드만 지움(없는 필드가 없으면 결과 같음 — 가드를 단언하는 시험이 있는지 측정) | need  | 잡은 시험: TestRulesJSONTagNoFieldStops
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 77c969acb3128830b58e7073e8e9b2a08c3607ebd1cadd0c9898aca18bba2429 unchanged
+합계 CAUGHT 4
+mgr rc=0
+end 05:59:08 HEAD 143f2fb744b287836bf150bc0ff772449311ef57
+
+## 병합 트리(623eb60a3) 시험 전건: 최상위 832 통과 / 0 실패 · vet rc 0 · gofmt 빈 출력 · 도구 폴더는 143f2fb74 와 바이트 동일(git diff --stat 빈 출력)
