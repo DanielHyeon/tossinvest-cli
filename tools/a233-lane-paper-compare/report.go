@@ -800,7 +800,7 @@ func (r *reporter) head(b *strings.Builder) {
 // 읽기는 종목의 첫 결함에서 멈추므로 봉 수가 아니고, 보유 · 대기 종목의 결함 일봉은 단계 오류(원장 미기록)라 이 수에 들어오지 않음.
 func (r *reporter) dailyInvalidLine(line func(string, ...any), perMarket func(func(Market) string) string) {
 	// 사유 글자는 account_day.go 의 기록 자리(SignalPhase · dayCtx.seriesAt)와 같은 리터럴 — 거기는 가격 사유 census(TestLaneBPriceReasonsCensus)가
-	// return 리터럴을 세므로 상수로 바꾸지 않음. 두 글자가 갈리면 TestR1hReportDailyInvalidLine 의 「실제 신호 단계 기록」 줄이 깨짐.
+	// return 리터럴을 세므로 상수로 바꾸지 않음. 두 글자가 갈리면 TestR1hReportDailyInvalidFromSignalPhase(실제 신호 단계 기록 → 이 줄)가 깨짐.
 	line("결함 일봉(daily_bar_malformed — 기록 코드 daily_invalid, 종목 · 날 단위 — 읽기는 첫 결함에서 멈추므로 봉 수가 아님): %s"+
 		" — 보유 · 대기 종목의 결함 일봉은 단계를 멈추므로(실행 오류) 이 수에 없음", perMarket(func(m Market) string {
 		seen, syms := map[[2]string]bool{}, map[string]bool{}

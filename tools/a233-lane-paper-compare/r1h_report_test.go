@@ -97,7 +97,9 @@ func r1hRebuyRoot(t *testing.T) (string, []string) {
 		fin("Y", check(FinCheckDebtIndustry, FinStatusPass))}, nil)})
 	writeSynth(t, root, MarketKR, days[2], StageFills, synthStage{in: in(2, nil, nil), trades: map[string][]Trade{AccountB: {
 		tr("X", SideSell, "10", "9000", "0"), tr("X", SideBuy, "10", "10000", "10")}},
-		events: []Event{{Account: AccountB, Market: MarketKR, Symbol: "X", Kind: EventDividend, Detail: "500"}}})
+		// 계좌 A 의 X 배당 7000 은 B 매매에 안 들어가야 함(계좌 비교를 지우는 변이 F17 을 잡는 값).
+		events: []Event{{Account: AccountB, Market: MarketKR, Symbol: "X", Kind: EventDividend, Detail: "500"},
+			{Account: AccountA, Market: MarketKR, Symbol: "X", Kind: EventDividend, Detail: "7000"}}})
 	writeSynth(t, root, MarketKR, days[2], stageSignals, synthStage{in: in(2, []FinResult{fin("X", check(FinCheckDebtIndustry, "fail"))}, nil)})
 	writeSynth(t, root, MarketKR, days[3], StageFills, synthStage{in: in(3, nil, nil)})
 	l := NewLedger()
@@ -141,7 +143,10 @@ func TestR1hFilterContributionPerTrade(t *testing.T) {
 		total.Add(total, p.sum)
 		f := "-"
 		if p.fin != nil {
-			f = p.fin.Checks[len(p.fin.Checks)-1].Status
+			f = "빈 결과" // 결과 없는 매수에 빈 결과를 묶는 변이(F09b)가 panic 이 아니라 이 단언으로 잡히게
+			if n := len(p.fin.Checks); n > 0 {
+				f = p.fin.Checks[n-1].Status
+			}
 		}
 		got = append(got, p.symbol+" "+p.sum.RatString()+" "+f)
 	}
