@@ -212,7 +212,7 @@ func TestR1iStopStillFiresAfterIndexDefectDay(t *testing.T) {
 	}
 }
 
-// TestR1iIndexDefectReportLine 은 지수 봉 결손 줄(0 이어도 냄)과, 새 두 코드가 국면 판정 불가 연속 경고에도 들어감을 고정함(판정 불가 목록 한 곳).
+// TestR1iIndexDefectReportLine 은 지수 봉 결손 줄(0 이어도 냄)과, 새 두 코드가 머리의 국면 판정 불가 일수 · 연속 경고에도 들어감을 고정함(판정 불가 목록 한 곳).
 func TestR1iIndexDefectReportLine(t *testing.T) {
 	days := []string{"2027-01-04", "2027-01-05", "2027-01-06", "2027-01-07", "2027-01-08"}
 	miss := &RegimeResult{Regime: RegimeDefense, Code: ReasonIndexBarMissing}
@@ -221,12 +221,12 @@ func TestR1iIndexDefectReportLine(t *testing.T) {
 	const pre = "- 지수 봉 결손으로 국면 판정 불가(매수 금지 — 신호 단계 일수): "
 	const tail = " · US 이 기간 기록 없음 (휴장일은 거래일 목록에 없어 세지 않음 — 휴장과 다른 코드)\n"
 	cases := []struct {
-		name, line, streak string
-		seq                []*RegimeResult
+		name, line, streak, count string
+		seq                       []*RegimeResult
 	}{
-		{"none", "KR index_bar_missing 0일 · index_bar_malformed 0일", "", []*RegimeResult{judged, judged, judged, judged, judged}},
+		{"none", "KR index_bar_missing 0일 · index_bar_malformed 0일", "", "KR 0일 · ", []*RegimeResult{judged, judged, judged, judged, judged}},
 		{"both codes", "KR index_bar_missing 2일(2027-01-04, 2027-01-06) · index_bar_malformed 1일(2027-01-05)",
-			"\n  - KR 2027-01-04 · 2027-01-05 · 2027-01-06 · 사유 index_bar_missing, index_bar_malformed\n", []*RegimeResult{miss, bad, miss, judged, judged}},
+			"\n  - KR 2027-01-04 · 2027-01-05 · 2027-01-06 · 사유 index_bar_missing, index_bar_malformed\n", "KR 3일 · ", []*RegimeResult{miss, bad, miss, judged, judged}},
 	}
 	for _, cs := range cases {
 		root := t.TempDir()
@@ -237,6 +237,10 @@ func TestR1iIndexDefectReportLine(t *testing.T) {
 		head, _ := w3cbReport(t, root, days[len(days)-1])
 		if !strings.Contains(head, pre+cs.line+tail) {
 			t.Errorf("%s: head\n%s\nwant line %q", cs.name, head, pre+cs.line+tail)
+		}
+		// 머리 「국면 판정 불가(데이터 결손)」 일수도 같은 목록으로 셈(변이 R19 생존 — 이 단언 전에는 머리 셈이 옛 두 글자여도 통과했음).
+		if want := "국면 판정 불가(데이터 결손) " + cs.count; !strings.Contains(head, want) {
+			t.Errorf("%s: head\n%s\nwant %q", cs.name, head, want)
 		}
 		if has := strings.Contains(head, "국면 판정 불가 연속"); has != (cs.streak != "") || cs.streak != "" && !strings.Contains(head, cs.streak) {
 			t.Errorf("%s: head\n%s\nwant streak %q", cs.name, head, cs.streak)
