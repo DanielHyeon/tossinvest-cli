@@ -1,0 +1,425 @@
+# a233 r1d2 RED 기록 — 고치기 전 실패를 잘리지 않은 go test -v 출력 그대로 남김(rtk proxy, 메모리 상한 6G 안).
+# 실호출 0 — 시험은 httptest 로컬 서버 · 지어낸 입력만 씀. 키 · 비밀키 · 토큰은 지어낸 글자.
+#
+# ── ④ RED: 생산 고치기 전(작업 트리 = b98bfd7d9 + r1d2_redirect_test.go 만), -run TestR1d2 ──
+# 다섯 시험 전부 FAIL: 같은 호스트 302 를 10번 따라감(official_transport) · 다른 호스트 B 가 GET 과 키가 든 토큰 POST 를 받음 ·
+# 기록 전송에 주소 검사가 없어 scheme / host / port 가 다른 요청이 다 통과(base 호출 12) · 기준 주소 없는 기록 전송도 통과.
+--- FAIL: TestR1d2RedirectSameHostNotFollowed (0.00s)
+    r1d2_redirect_test.go:128: same-host 302: err official: transport error: Get "/api/v1/candles?symbol=X": stopped after 10 redirects, want *official.APIError 302 (the 3xx returned as is)
+    r1d2_redirect_test.go:128: same-host 302: tool reason "official_transport", want official_api_302 (existing non-2xx path)
+    r1d2_redirect_test.go:130: A received [GET /api/v1/market-calendar/KR GET /api/v1/candles GET /api/v1/candles GET /api/v1/candles GET /api/v1/candles GET /api/v1/candles GET /api/v1/candles GET /api/v1/candles GET /api/v1/candles GET /api/v1/candles], want exactly the one calendar GET
+--- FAIL: TestR1d2RedirectOtherHostNotFollowed (0.00s)
+    --- FAIL: TestR1d2RedirectOtherHostNotFollowed/GET_302 (0.00s)
+        r1d2_redirect_test.go:144: GET 302 to B: err official: server error: decoding envelope: unexpected end of JSON input, want *official.APIError 302 (the 3xx returned as is)
+        r1d2_redirect_test.go:144: GET 302 to B: tool reason "official_server", want official_api_302 (existing non-2xx path)
+        r1d2_redirect_test.go:148: A received [GET /api/v1/market-calendar/KR] · B received [GET /api/v1/market-calendar/KR], want A 1 · B 0
+    --- FAIL: TestR1d2RedirectOtherHostNotFollowed/token_POST_307 (0.00s)
+        r1d2_redirect_test.go:156: token POST to B: err official: server error: parsing token response: unexpected end of JSON input, want *official.APIError 307 (the 3xx returned as is)
+        r1d2_redirect_test.go:156: token POST to B: tool reason "official_server", want official_api_307 (existing non-2xx path)
+        r1d2_redirect_test.go:160: A received [POST /oauth2/token] · B received [POST /oauth2/token], want A one token POST · B 0
+    --- FAIL: TestR1d2RedirectOtherHostNotFollowed/token_POST_308 (0.00s)
+        r1d2_redirect_test.go:156: token POST to B: err official: server error: parsing token response: unexpected end of JSON input, want *official.APIError 308 (the 3xx returned as is)
+        r1d2_redirect_test.go:156: token POST to B: tool reason "official_server", want official_api_308 (existing non-2xx path)
+        r1d2_redirect_test.go:160: A received [POST /oauth2/token] · B received [POST /oauth2/token], want A one token POST · B 0
+--- FAIL: TestR1d2TokenRedirectSendsKeysOnce (0.01s)
+    --- FAIL: TestR1d2TokenRedirectSendsKeysOnce/token_307 (0.00s)
+        r1d2_redirect_test.go:186: token 307: err official: server error: parsing token response: unexpected end of JSON input, want *official.APIError 307 (the 3xx returned as is)
+        r1d2_redirect_test.go:186: token 307: tool reason "official_server", want official_api_307 (existing non-2xx path)
+        r1d2_redirect_test.go:191: key appears 2 · secret 2 times across A [POST /oauth2/token] · B [POST /oauth2/token] bodies, want 1 · 1
+        r1d2_redirect_test.go:198: A received [POST /oauth2/token] · B received [POST /oauth2/token], want A [POST /oauth2/token] · B 0
+    --- FAIL: TestR1d2TokenRedirectSendsKeysOnce/token_307_after_401 (0.00s)
+        r1d2_redirect_test.go:186: token 307 after 401: err official: server error: parsing token response: unexpected end of JSON input, want *official.APIError 307 (the 3xx returned as is)
+        r1d2_redirect_test.go:186: token 307 after 401: tool reason "official_server", want official_api_307 (existing non-2xx path)
+        r1d2_redirect_test.go:191: key appears 2 · secret 2 times across A [GET /api/v1/market-calendar/KR POST /oauth2/token] · B [POST /oauth2/token] bodies, want 1 · 1
+        r1d2_redirect_test.go:198: A received [GET /api/v1/market-calendar/KR POST /oauth2/token] · B received [POST /oauth2/token], want A [GET /api/v1/market-calendar/KR POST /oauth2/token] · B 0
+    --- FAIL: TestR1d2TokenRedirectSendsKeysOnce/token_308 (0.00s)
+        r1d2_redirect_test.go:186: token 308: err official: server error: parsing token response: unexpected end of JSON input, want *official.APIError 308 (the 3xx returned as is)
+        r1d2_redirect_test.go:186: token 308: tool reason "official_server", want official_api_308 (existing non-2xx path)
+        r1d2_redirect_test.go:191: key appears 2 · secret 2 times across A [POST /oauth2/token] · B [POST /oauth2/token] bodies, want 1 · 1
+        r1d2_redirect_test.go:198: A received [POST /oauth2/token] · B received [POST /oauth2/token], want A [POST /oauth2/token] · B 0
+    --- FAIL: TestR1d2TokenRedirectSendsKeysOnce/token_308_after_401 (0.00s)
+        r1d2_redirect_test.go:186: token 308 after 401: err official: server error: parsing token response: unexpected end of JSON input, want *official.APIError 308 (the 3xx returned as is)
+        r1d2_redirect_test.go:186: token 308 after 401: tool reason "official_server", want official_api_308 (existing non-2xx path)
+        r1d2_redirect_test.go:191: key appears 2 · secret 2 times across A [GET /api/v1/market-calendar/KR POST /oauth2/token] · B [POST /oauth2/token] bodies, want 1 · 1
+        r1d2_redirect_test.go:198: A received [GET /api/v1/market-calendar/KR POST /oauth2/token] · B received [POST /oauth2/token], want A [GET /api/v1/market-calendar/KR POST /oauth2/token] · B 0
+--- FAIL: TestR1d2RecorderRefusesOtherOrigin (0.00s)
+    r1d2_redirect_test.go:260: GET https://127.0.0.1:18080/api/v1/candles?symbol=X passed the recorder, want refused
+    r1d2_redirect_test.go:260: GET http://localhost:18080/api/v1/candles?symbol=X passed the recorder, want refused
+    r1d2_redirect_test.go:260: GET http://127.0.0.1.evil.invalid:18080/api/v1/candles?symbol=X passed the recorder, want refused
+    r1d2_redirect_test.go:260: GET http://evil127.0.0.1:18080/api/v1/candles?symbol=X passed the recorder, want refused
+    r1d2_redirect_test.go:260: GET http://127.0.0.1:18081/api/v1/candles?symbol=X passed the recorder, want refused
+    r1d2_redirect_test.go:260: GET http://127.0.0.1/api/v1/candles?symbol=X passed the recorder, want refused
+    r1d2_redirect_test.go:260: POST https://127.0.0.1:18080/oauth2/token passed the recorder, want refused
+    r1d2_redirect_test.go:260: POST http://localhost:18080/oauth2/token passed the recorder, want refused
+    r1d2_redirect_test.go:260: POST http://127.0.0.1.evil.invalid:18080/oauth2/token passed the recorder, want refused
+    r1d2_redirect_test.go:260: POST http://evil127.0.0.1:18080/oauth2/token passed the recorder, want refused
+    r1d2_redirect_test.go:260: POST http://127.0.0.1:18081/oauth2/token passed the recorder, want refused
+    r1d2_redirect_test.go:260: POST http://127.0.0.1/oauth2/token passed the recorder, want refused
+    r1d2_redirect_test.go:275: base transport called 12 times, want 0 — refusal must come before sending
+    r1d2_redirect_test.go:291: base transport called 14 times for two same-origin requests, want 2
+    r1d2_redirect_test.go:298: explicit :80 passed a port-less origin, want refused
+    r1d2_redirect_test.go:301: port-less origin: base called 1, want 0
+--- FAIL: TestR1d2RecorderWithoutOriginRefusesAll (0.00s)
+    r1d2_redirect_test.go:318: GET passed a recorder without an origin
+    r1d2_redirect_test.go:318: POST passed a recorder without an origin
+    r1d2_redirect_test.go:322: base called 2, want 0
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.022s
+FAIL
+
+# ── ⑥ RED: 생산 고치기 전(작업 트리 = e68708d9a(⑤) + r1d2_bar_test.go + account.go 사유 상수 한 줄만), -run TestR1d2 ──
+# 상수 없이 돌린 첫 판은 빌드 실패(undefined: ReasonBarMalformedNoValidBar) — 행동 RED 를 보려고 상수 한 줄만 먼저 넣고 다시 돎(아래).
+# 그 전 판은 TestR1d2InvertedBarIsValueDefect 가 Positions[0] 에서 panic(전량 손절로 포지션이 비어서 — RED 그 자체)해 나머지를 못 봐서,
+# 시험을 len 검사로 고친 뒤 이 판을 남김.
+# 기대대로 FAIL: InvertedBarIsValueDefect · InvertedBarDelayedStopOnNextValidBar · InvertedBarSameAsExistingDefect(7 장면 전부 122행 「결과가 기존 결함과
+#   다름」 — 고치기 전에는 고가 < 저가 봉이 정상 봉으로 쓰임) · NoValidBarAfterDefect · PriceFieldDefects(가격 칸 32 경우는 통과, 마지막 고가 < 저가
+#   한 줄만 실패) · ReportDefectLine.
+# 기대대로 PASS: EqualHighLowIsNotDefect · WideRelationStaysNormal(고치기 전 행동을 고정하는 시험) · ④ 시험 다섯.
+# 주의: 이 판의 InvertedBarSameAsExistingDefect 125행(「no minute_invalid … vacuous」)은 7 장면 모두 찍힘 — 고치기 전에는 결함이 없으니 당연함.
+#   다만 그 검사 자체에 결함이 있었음: 지수 갭 자리는 사유가 "index:minute_invalid" 라 따옴표 붙은 `"minute_invalid"` 를 못 찾아 고친 뒤에도
+#   index gap 장면이 실패함. GREEN 단계에서 따옴표 없는 부분 문자열로 고침(생산 무관).
+# (중간 메모 정정: 작업 중 「7 장면 중 3 장면은 고치기 전에도 같았다」 고 적었던 것은 출력 세기 실수 — 아래 원문에서 7 장면 모두 122행이 찍힘.)
+=== RUN   TestR1d2InvertedBarIsValueDefect
+    r1d2_bar_test.go:25: B trades [10:00 S stop 100@600 ], want none — the inverted bar's low must not judge the stop
+    r1d2_bar_test.go:28: minute_invalid events [], want one for B's S dropped=1 first=10:00
+    r1d2_bar_test.go:31: positions [], want one with qty 100 and the mark cleared by the 10:01 valid bar
+--- FAIL: TestR1d2InvertedBarIsValueDefect (0.00s)
+=== RUN   TestR1d2InvertedBarDelayedStopOnNextValidBar
+    r1d2_bar_test.go:54: open above stop fills at stop: B trades "10:00 S stop 100@600 ", want "10:01 S stop 100@850 delayed_stop"
+    r1d2_bar_test.go:54: open below stop fills at that open: B trades "10:00 S stop 100@600 ", want "10:01 S stop 100@800 delayed_stop"
+--- FAIL: TestR1d2InvertedBarDelayedStopOnNextValidBar (0.01s)
+=== RUN   TestR1d2InvertedBarSameAsExistingDefect
+    r1d2_bar_test.go:122: entry reference bar 09:35: inverted bar result differs from the existing defect
+         got  {"ledger":{"accounts":[{"id":"A","cash":{"KR":"2829179","US":"100.00"},"positions":[{"market":"KR","symbol":"P","sector":"C26","qty":"308","avg_price":"650.0000","invested":"399750","entry_date":"2026-02-03","entry_price":"650","entry_atr":"50","stop_price":"500","target":"750","target_hit":true,"tranche":1,"last_buy_price":"650","last_buy_qty":"615"}],"orders":[],"stops":[],"hold_counts":{}},{"id":"B","cash":{"KR":"3000000","US":"100.00"},"positions":[],"orders":[],"stops":[],"hold_counts":{}},{"id":"B-noavg","cash":{"KR":"3000000","US":"100.00"},"positions":[],"orders":[],"stops":[],"hold_counts":{}}],"progress":{"KR":{"date":"2026-02-03","stage":"fills","regime":{"as_of":"","regime":"offense","bars":0,"close_source":""},"last_judged":{"as_of":"","regime":"offense","bars":0,"close_source":""}}}},"log":{"trades":{"A":[{"market":"KR","symbol":"P","side":"buy","kind":"entry","label":"09:35","price":"650","qty":"615","amount":"399750","fee":"400","tranche":1,"avg_price":"650.0000","position_qty":"615","invested":"399750"},{"market":"KR","symbol":"P","side":"sell","kind":"take_profit","reason":"target_half","level":"750","label":"09:36","price":"750","qty":"307","amount":"230250","fee":"921","avg_price":"650.0000","position_qty":"308","invested":"399750"}]},"events":[]}}
+         want {"ledger":{"accounts":[{"id":"A","cash":{"KR":"3000000","US":"100.00"},"positions":[],"orders":[],"stops":[],"hold_counts":{"KR:minute_invalid":1}},{"id":"B","cash":{"KR":"3000000","US":"100.00"},"positions":[],"orders":[],"stops":[],"hold_counts":{}},{"id":"B-noavg","cash":{"KR":"3000000","US":"100.00"},"positions":[],"orders":[],"stops":[],"hold_counts":{}}],"progress":{"KR":{"date":"2026-02-03","stage":"fills","regime":{"as_of":"","regime":"offense","bars":0,"close_source":""},"last_judged":{"as_of":"","regime":"offense","bars":0,"close_source":""}}}},"log":{"trades":{},"events":[{"account":"A","market":"KR","symbol":"P","kind":"minute_invalid","detail":"dropped=1 first=09:35"},{"account":"A","market":"KR","symbol":"P","kind":"held","reason":"minute_invalid"}]}}
+    r1d2_bar_test.go:125: entry reference bar 09:35: no minute_invalid in {"ledger":{"accounts":[{"id":"A","cash":{"KR":"2829179","US":"100.00"},"positions":[{"market":"KR","symbol":"P","sector":"C26","qty":"308","avg_price":"650.0000","invested":"399750","entry_date":"2026-02-03","entry_price":"650","entry_atr":"50","stop_price":"500","target":"750","target_hit":true,"tranche":1,"last_buy_price":"650","last_buy_qty":"615"}],"orders":[],"stops":[],"hold_counts":{}},{"id":"B","cash":{"KR":"3000000","US":"100.00"},"positions":[],"orders":[],"stops":[],"hold_counts":{}},{"id":"B-noavg","cash":{"KR":"3000000","US":"100.00"},"positions":[],"orders":[],"stops":[],"hold_counts":{}}],"progress":{"KR":{"date":"2026-02-03","stage":"fills","regime":{"as_of":"","regime":"offense","bars":0,"close_source":""},"last_judged":{"as_of":"","regime":"offense","bars":0,"close_source":""}}}},"log":{"trades":{"A":[{"market":"KR","symbol":"P","side":"buy","kind":"entry","label":"09:35","price":"650","qty":"615","amount":"399750","fee":"400","tranche":1,"avg_price":"650.0000","position_qty":"615","invested":"399750"},{"market":"KR","symbol":"P","side":"sell","kind":"take_profit","reason":"target_half","level":"750","label":"09:36","price":"750","qty":"307","amount":"230250","fee":"921","avg_price":"650.0000","position_qty":"308","invested":"399750"}]},"events":[]}} — the comparison would be vacuous
+    r1d2_bar_test.go:122: limit range bar: inverted bar result differs from the existing defect
+         got  {"ledger":{"accounts":[{"id":"A","cash":{"KR":"3000000","US":"100.00"},"positions":[],"orders":[],"stops":[],"hold_counts":{}},{"id":"B","cash":{"KR":"3059760","US":"100.00"},"positions":[],"orders":[],"stops":[{"market":"KR","symbol":"S","date":"2026-02-03"}],"hold_counts":{"KR:position_closed":1}},{"id":"B-noavg","cash":{"KR":"3000000","US":"100.00"},"positions":[],"orders":[],"stops":[],"hold_counts":{}}],"progress":{"KR":{"date":"2026-02-03","stage":"fills","regime":{"as_of":"","regime":"offense","bars":0,"close_source":""},"last_judged":{"as_of":"","regime":"offense","bars":0,"close_source":""}}}},"log":{"trades":{"B":[{"market":"KR","symbol":"S","side":"sell","kind":"stop","level":"850","label":"10:00","price":"600","qty":"100","amount":"60000","fee":"240","avg_price":"1000.0000","position_qty":"0","invested":"0"}]},"events":[{"account":"B","market":"KR","symbol":"S","kind":"held","reason":"position_closed"}]}}
+         want {"ledger":{"accounts":[{"id":"A","cash":{"KR":"3000000","US":"100.00"},"positions":[],"orders":[],"stops":[],"hold_counts":{}},{"id":"B","cash":{"KR":"3000000","US":"100.00"},"positions":[{"market":"KR","symbol":"S","sector":"C26","qty":"100","avg_price":"1000.0000","invested":"0","entry_date":"","entry_price":"1000","entry_atr":"50","stop_price":"850","legs":1,"last_leg_price":"1000.0000","last_leg_date":"2026-01-20","last_buy_price":"1000.0000","last_buy_qty":"100"}],"orders":[],"stops":[],"hold_counts":{"KR:minute_invalid":1}},{"id":"B-noavg","cash":{"KR":"3000000","US":"100.00"},"positions":[],"orders":[],"stops":[],"hold_counts":{}}],"progress":{"KR":{"date":"2026-02-03","stage":"fills","regime":{"as_of":"","regime":"offense","bars":0,"close_source":""},"last_judged":{"as_of":"","regime":"offense","bars":0,"close_source":""}}}},"log":{"trades":{},"events":[{"account":"B","market":"KR","symbol":"S","kind":"minute_invalid","detail":"dropped=1 first=10:00"},{"account":"B","market":"KR","symbol":"S","kind":"held","reason":"minute_invalid"}]}}
+    r1d2_bar_test.go:125: limit range bar: no minute_invalid in {"ledger":{"accounts":[{"id":"A","cash":{"KR":"3000000","US":"100.00"},"positions":[],"orders":[],"stops":[],"hold_counts":{}},{"id":"B","cash":{"KR":"3059760","US":"100.00"},"positions":[],"orders":[],"stops":[{"market":"KR","symbol":"S","date":"2026-02-03"}],"hold_counts":{"KR:position_closed":1}},{"id":"B-noavg","cash":{"KR":"3000000","US":"100.00"},"positions":[],"orders":[],"stops":[],"hold_counts":{}}],"progress":{"KR":{"date":"2026-02-03","stage":"fills","regime":{"as_of":"","regime":"offense","bars":0,"close_source":""},"last_judged":{"as_of":"","regime":"offense","bars":0,"close_source":""}}}},"log":{"trades":{"B":[{"market":"KR","symbol":"S","side":"sell","kind":"stop","level":"850","label":"10:00","price":"600","qty":"100","amount":"60000","fee":"240","avg_price":"1000.0000","position_qty":"0","invested":"0"}]},"events":[{"account":"B","market":"KR","symbol":"S","kind":"held","reason":"position_closed"}]}} — the comparison would be vacuous
+    r1d2_bar_test.go:122: limit reference bar 09:35: inverted bar result differs from the existing defect
+         got  {"ledger":{"accounts":[{"id":"A","cash":{"KR":"3000000","US":"100.00"},"positions":[],"orders":[],"stops":[],"hold_counts":{}},{"id":"B","cash":{"KR":"3059760","US":"100.00"},"positions":[],"orders":[],"stops":[{"market":"KR","symbol":"S","date":"2026-02-03"}],"hold_counts":{"KR:position_closed":1}},{"id":"B-noavg","cash":{"KR":"3000000","US":"100.00"},"positions":[],"orders":[],"stops":[],"hold_counts":{}}],"progress":{"KR":{"date":"2026-02-03","stage":"fills","regime":{"as_of":"","regime":"offense","bars":0,"close_source":""},"last_judged":{"as_of":"","regime":"offense","bars":0,"close_source":""}}}},"log":{"trades":{"B":[{"market":"KR","symbol":"S","side":"sell","kind":"stop","level":"850","label":"09:35","price":"600","qty":"100","amount":"60000","fee":"240","avg_price":"1000.0000","position_qty":"0","invested":"0"}]},"events":[{"account":"B","market":"KR","symbol":"S","kind":"held","reason":"position_closed"}]}}
+         want {"ledger":{"accounts":[{"id":"A","cash":{"KR":"3000000","US":"100.00"},"positions":[],"orders":[],"stops":[],"hold_counts":{}},{"id":"B","cash":{"KR":"3000000","US":"100.00"},"positions":[{"market":"KR","symbol":"S","sector":"C26","qty":"100","avg_price":"1000.0000","invested":"0","entry_date":"","entry_price":"1000","entry_atr":"50","stop_price":"850","legs":1,"last_leg_price":"1000.0000","last_leg_date":"2026-01-20","last_buy_price":"1000.0000","last_buy_qty":"100"}],"orders":[],"stops":[],"hold_counts":{"KR:minute_invalid":1}},{"id":"B-noavg","cash":{"KR":"3000000","US":"100.00"},"positions":[],"orders":[],"stops":[],"hold_counts":{}}],"progress":{"KR":{"date":"2026-02-03","stage":"fills","regime":{"as_of":"","regime":"offense","bars":0,"close_source":""},"last_judged":{"as_of":"","regime":"offense","bars":0,"close_source":""}}}},"log":{"trades":{},"events":[{"account":"B","market":"KR","symbol":"S","kind":"minute_invalid","detail":"dropped=1 first=09:35"},{"account":"B","market":"KR","symbol":"S","kind":"held","reason":"minute_invalid"}]}}
+    r1d2_bar_test.go:125: limit reference bar 09:35: no minute_invalid in {"ledger":{"accounts":[{"id":"A","cash":{"KR":"3000000","US":"100.00"},"positions":[],"orders":[],"stops":[],"hold_counts":{}},{"id":"B","cash":{"KR":"3059760","US":"100.00"},"positions":[],"orders":[],"stops":[{"market":"KR","symbol":"S","date":"2026-02-03"}],"hold_counts":{"KR:position_closed":1}},{"id":"B-noavg","cash":{"KR":"3000000","US":"100.00"},"positions":[],"orders":[],"stops":[],"hold_counts":{}}],"progress":{"KR":{"date":"2026-02-03","stage":"fills","regime":{"as_of":"","regime":"offense","bars":0,"close_source":""},"last_judged":{"as_of":"","regime":"offense","bars":0,"close_source":""}}}},"log":{"trades":{"B":[{"market":"KR","symbol":"S","side":"sell","kind":"stop","level":"850","label":"09:35","price":"600","qty":"100","amount":"60000","fee":"240","avg_price":"1000.0000","position_qty":"0","invested":"0"}]},"events":[{"account":"B","market":"KR","symbol":"S","kind":"held","reason":"position_closed"}]}} — the comparison would be vacuous
+    r1d2_bar_test.go:122: index gap bar: inverted bar result differs from the existing defect
+         got  {"ledger":{"accounts":[{"id":"A","cash":{"KR":"2200371","US":"100.00"},"positions":[{"market":"KR","symbol":"P","sector":"C26","qty":"629","avg_price":"1270.0000","invested":"798830","entry_date":"2026-02-03","entry_price":"1270","entry_atr":"50","stop_price":"1120","target":"1370","tranche":1,"last_buy_price":"1270","last_buy_qty":"629"}],"orders":[],"stops":[],"hold_counts":{}},{"id":"B","cash":{"KR":"3000000","US":"100.00"},"positions":[],"orders":[],"stops":[],"hold_counts":{}},{"id":"B-noavg","cash":{"KR":"3000000","US":"100.00"},"positions":[],"orders":[],"stops":[],"hold_counts":{}}],"progress":{"KR":{"date":"2026-02-03","stage":"fills","regime":{"as_of":"","regime":"offense","bars":0,"close_source":""},"last_judged":{"as_of":"","regime":"offense","bars":0,"close_source":""}}}},"log":{"trades":{"A":[{"market":"KR","symbol":"P","side":"buy","kind":"entry","label":"09:35","price":"1270","qty":"629","amount":"798830","fee":"799","tranche":1,"avg_price":"1270.0000","position_qty":"629","invested":"798830"}]},"events":[]}}
+         want {"ledger":{"accounts":[{"id":"A","cash":{"KR":"2200371","US":"100.00"},"positions":[{"market":"KR","symbol":"P","sector":"C26","qty":"629","avg_price":"1270.0000","invested":"798830","entry_date":"2026-02-03","entry_price":"1270","entry_atr":"50","stop_price":"1120","target":"1370","tranche":1,"last_buy_price":"1270","last_buy_qty":"629"}],"orders":[],"stops":[],"hold_counts":{}},{"id":"B","cash":{"KR":"3000000","US":"100.00"},"positions":[],"orders":[],"stops":[],"hold_counts":{}},{"id":"B-noavg","cash":{"KR":"3000000","US":"100.00"},"positions":[],"orders":[],"stops":[],"hold_counts":{}}],"progress":{"KR":{"date":"2026-02-03","stage":"fills","regime":{"as_of":"","regime":"offense","bars":0,"close_source":""},"last_judged":{"as_of":"","regime":"offense","bars":0,"close_source":""}}}},"log":{"trades":{"A":[{"market":"KR","symbol":"P","side":"buy","kind":"entry","label":"09:35","price":"1270","qty":"629","amount":"798830","fee":"799","tranche":1,"avg_price":"1270.0000","position_qty":"629","invested":"798830"}]},"events":[{"account":"A","market":"KR","symbol":"P","kind":"gap_not_applied","reason":"index:minute_invalid","detail":"판정 불가 — 갭 조건 미적용"}]}}
+    r1d2_bar_test.go:125: index gap bar: no minute_invalid in {"ledger":{"accounts":[{"id":"A","cash":{"KR":"2200371","US":"100.00"},"positions":[{"market":"KR","symbol":"P","sector":"C26","qty":"629","avg_price":"1270.0000","invested":"798830","entry_date":"2026-02-03","entry_price":"1270","entry_atr":"50","stop_price":"1120","target":"1370","tranche":1,"last_buy_price":"1270","last_buy_qty":"629"}],"orders":[],"stops":[],"hold_counts":{}},{"id":"B","cash":{"KR":"3000000","US":"100.00"},"positions":[],"orders":[],"stops":[],"hold_counts":{}},{"id":"B-noavg","cash":{"KR":"3000000","US":"100.00"},"positions":[],"orders":[],"stops":[],"hold_counts":{}}],"progress":{"KR":{"date":"2026-02-03","stage":"fills","regime":{"as_of":"","regime":"offense","bars":0,"close_source":""},"last_judged":{"as_of":"","regime":"offense","bars":0,"close_source":""}}}},"log":{"trades":{"A":[{"market":"KR","symbol":"P","side":"buy","kind":"entry","label":"09:35","price":"1270","qty":"629","amount":"798830","fee":"799","tranche":1,"avg_price":"1270.0000","position_qty":"629","invested":"798830"}]},"events":[]}} — the comparison would be vacuous
+    r1d2_bar_test.go:122: stock open bar 09:01: inverted bar result differs from the existing defect
+         got  {"ledger":{"accounts":[{"id":"A","cash":{"KR":"2200371","US":"100.00"},"positions":[{"market":"KR","symbol":"P","sector":"C26","qty":"629","avg_price":"1270.0000","invested":"798830","entry_date":"2026-02-03","entry_price":"1270","entry_atr":"50","stop_price":"1120","target":"1370","tranche":1,"last_buy_price":"1270","last_buy_qty":"629"}],"orders":[],"stops":[],"hold_counts":{}},{"id":"B","cash":{"KR":"3000000","US":"100.00"},"positions":[],"orders":[],"stops":[],"hold_counts":{}},{"id":"B-noavg","cash":{"KR":"3000000","US":"100.00"},"positions":[],"orders":[],"stops":[],"hold_counts":{}}],"progress":{"KR":{"date":"2026-02-03","stage":"fills","regime":{"as_of":"","regime":"offense","bars":0,"close_source":""},"last_judged":{"as_of":"","regime":"offense","bars":0,"close_source":""}}}},"log":{"trades":{"A":[{"market":"KR","symbol":"P","side":"buy","kind":"entry","label":"09:35","price":"1270","qty":"629","amount":"798830","fee":"799","tranche":1,"avg_price":"1270.0000","position_qty":"629","invested":"798830"}]},"events":[]}}
+         want {"ledger":{"accounts":[{"id":"A","cash":{"KR":"2200371","US":"100.00"},"positions":[{"market":"KR","symbol":"P","sector":"C26","qty":"629","avg_price":"1270.0000","invested":"798830","entry_date":"2026-02-03","entry_price":"1270","entry_atr":"50","stop_price":"1120","target":"1370","tranche":1,"last_buy_price":"1270","last_buy_qty":"629"}],"orders":[],"stops":[],"hold_counts":{}},{"id":"B","cash":{"KR":"3000000","US":"100.00"},"positions":[],"orders":[],"stops":[],"hold_counts":{}},{"id":"B-noavg","cash":{"KR":"3000000","US":"100.00"},"positions":[],"orders":[],"stops":[],"hold_counts":{}}],"progress":{"KR":{"date":"2026-02-03","stage":"fills","regime":{"as_of":"","regime":"offense","bars":0,"close_source":""},"last_judged":{"as_of":"","regime":"offense","bars":0,"close_source":""}}}},"log":{"trades":{"A":[{"market":"KR","symbol":"P","side":"buy","kind":"entry","label":"09:35","price":"1270","qty":"629","amount":"798830","fee":"799","tranche":1,"avg_price":"1270.0000","position_qty":"629","invested":"798830"}]},"events":[{"account":"A","market":"KR","symbol":"P","kind":"minute_invalid","detail":"dropped=1 first=09:01"},{"account":"A","market":"KR","symbol":"P","kind":"gap_not_applied","reason":"stock:minute_invalid","detail":"판정 불가 — 갭 조건 미적용"}]}}
+    r1d2_bar_test.go:125: stock open bar 09:01: no minute_invalid in {"ledger":{"accounts":[{"id":"A","cash":{"KR":"2200371","US":"100.00"},"positions":[{"market":"KR","symbol":"P","sector":"C26","qty":"629","avg_price":"1270.0000","invested":"798830","entry_date":"2026-02-03","entry_price":"1270","entry_atr":"50","stop_price":"1120","target":"1370","tranche":1,"last_buy_price":"1270","last_buy_qty":"629"}],"orders":[],"stops":[],"hold_counts":{}},{"id":"B","cash":{"KR":"3000000","US":"100.00"},"positions":[],"orders":[],"stops":[],"hold_counts":{}},{"id":"B-noavg","cash":{"KR":"3000000","US":"100.00"},"positions":[],"orders":[],"stops":[],"hold_counts":{}}],"progress":{"KR":{"date":"2026-02-03","stage":"fills","regime":{"as_of":"","regime":"offense","bars":0,"close_source":""},"last_judged":{"as_of":"","regime":"offense","bars":0,"close_source":""}}}},"log":{"trades":{"A":[{"market":"KR","symbol":"P","side":"buy","kind":"entry","label":"09:35","price":"1270","qty":"629","amount":"798830","fee":"799","tranche":1,"avg_price":"1270.0000","position_qty":"629","invested":"798830"}]},"events":[]}} — the comparison would be vacuous
+    r1d2_bar_test.go:122: take-profit bar: inverted bar result differs from the existing defect
+         got  {"ledger":{"accounts":[{"id":"A","cash":{"KR":"3005976","US":"100.00"},"positions":[{"market":"KR","symbol":"X","sector":"C27","qty":"5","avg_price":"1000.0000","invested":"10000","entry_date":"","entry_price":"1000","entry_atr":"40","stop_price":"880","target":"1200","target_hit":true,"tranche":1,"last_buy_price":"1000","last_buy_qty":"10"}],"orders":[],"stops":[],"hold_counts":{}},{"id":"B","cash":{"KR":"3000000","US":"100.00"},"positions":[],"orders":[],"stops":[],"hold_counts":{}},{"id":"B-noavg","cash":{"KR":"3000000","US":"100.00"},"positions":[],"orders":[],"stops":[],"hold_counts":{}}],"progress":{"KR":{"date":"2026-02-03","stage":"fills","regime":{"as_of":"","regime":"offense","bars":0,"close_source":""},"last_judged":{"as_of":"","regime":"offense","bars":0,"close_source":""}}}},"log":{"trades":{"A":[{"market":"KR","symbol":"X","side":"sell","kind":"take_profit","reason":"target_half","level":"1200","label":"10:00","price":"1200","qty":"5","amount":"6000","fee":"24","avg_price":"1000.0000","position_qty":"5","invested":"10000"}]},"events":[]}}
+         want {"ledger":{"accounts":[{"id":"A","cash":{"KR":"3005976","US":"100.00"},"positions":[{"market":"KR","symbol":"X","sector":"C27","qty":"5","avg_price":"1000.0000","invested":"10000","entry_date":"","entry_price":"1000","entry_atr":"40","stop_price":"880","target":"1200","target_hit":true,"tranche":1,"last_buy_price":"1000","last_buy_qty":"10"}],"orders":[],"stops":[],"hold_counts":{}},{"id":"B","cash":{"KR":"3000000","US":"100.00"},"positions":[],"orders":[],"stops":[],"hold_counts":{}},{"id":"B-noavg","cash":{"KR":"3000000","US":"100.00"},"positions":[],"orders":[],"stops":[],"hold_counts":{}}],"progress":{"KR":{"date":"2026-02-03","stage":"fills","regime":{"as_of":"","regime":"offense","bars":0,"close_source":""},"last_judged":{"as_of":"","regime":"offense","bars":0,"close_source":""}}}},"log":{"trades":{"A":[{"market":"KR","symbol":"X","side":"sell","kind":"take_profit","reason":"target_half","level":"1200","label":"10:01","price":"1200","qty":"5","amount":"6000","fee":"24","avg_price":"1000.0000","position_qty":"5","invested":"10000"}]},"events":[{"account":"A","market":"KR","symbol":"X","kind":"minute_invalid","detail":"dropped=1 first=10:00"}]}}
+    r1d2_bar_test.go:125: take-profit bar: no minute_invalid in {"ledger":{"accounts":[{"id":"A","cash":{"KR":"3005976","US":"100.00"},"positions":[{"market":"KR","symbol":"X","sector":"C27","qty":"5","avg_price":"1000.0000","invested":"10000","entry_date":"","entry_price":"1000","entry_atr":"40","stop_price":"880","target":"1200","target_hit":true,"tranche":1,"last_buy_price":"1000","last_buy_qty":"10"}],"orders":[],"stops":[],"hold_counts":{}},{"id":"B","cash":{"KR":"3000000","US":"100.00"},"positions":[],"orders":[],"stops":[],"hold_counts":{}},{"id":"B-noavg","cash":{"KR":"3000000","US":"100.00"},"positions":[],"orders":[],"stops":[],"hold_counts":{}}],"progress":{"KR":{"date":"2026-02-03","stage":"fills","regime":{"as_of":"","regime":"offense","bars":0,"close_source":""},"last_judged":{"as_of":"","regime":"offense","bars":0,"close_source":""}}}},"log":{"trades":{"A":[{"market":"KR","symbol":"X","side":"sell","kind":"take_profit","reason":"target_half","level":"1200","label":"10:00","price":"1200","qty":"5","amount":"6000","fee":"24","avg_price":"1000.0000","position_qty":"5","invested":"10000"}]},"events":[]}} — the comparison would be vacuous
+    r1d2_bar_test.go:122: stop bar: inverted bar result differs from the existing defect
+         got  {"ledger":{"accounts":[{"id":"A","cash":{"KR":"3000000","US":"100.00"},"positions":[],"orders":[],"stops":[],"hold_counts":{}},{"id":"B","cash":{"KR":"3059760","US":"100.00"},"positions":[],"orders":[],"stops":[{"market":"KR","symbol":"S","date":"2026-02-03"}],"hold_counts":{}},{"id":"B-noavg","cash":{"KR":"3000000","US":"100.00"},"positions":[],"orders":[],"stops":[],"hold_counts":{}}],"progress":{"KR":{"date":"2026-02-03","stage":"fills","regime":{"as_of":"","regime":"offense","bars":0,"close_source":""},"last_judged":{"as_of":"","regime":"offense","bars":0,"close_source":""}}}},"log":{"trades":{"B":[{"market":"KR","symbol":"S","side":"sell","kind":"stop","level":"850","label":"10:00","price":"600","qty":"100","amount":"60000","fee":"240","avg_price":"1000.0000","position_qty":"0","invested":"0"}]},"events":[]}}
+         want {"ledger":{"accounts":[{"id":"A","cash":{"KR":"3000000","US":"100.00"},"positions":[],"orders":[],"stops":[],"hold_counts":{}},{"id":"B","cash":{"KR":"3084660","US":"100.00"},"positions":[],"orders":[],"stops":[{"market":"KR","symbol":"S","date":"2026-02-03"}],"hold_counts":{}},{"id":"B-noavg","cash":{"KR":"3000000","US":"100.00"},"positions":[],"orders":[],"stops":[],"hold_counts":{}}],"progress":{"KR":{"date":"2026-02-03","stage":"fills","regime":{"as_of":"","regime":"offense","bars":0,"close_source":""},"last_judged":{"as_of":"","regime":"offense","bars":0,"close_source":""}}}},"log":{"trades":{"B":[{"market":"KR","symbol":"S","side":"sell","kind":"stop","reason":"delayed_stop","level":"850","label":"10:01","price":"850","qty":"100","amount":"85000","fee":"340","avg_price":"1000.0000","position_qty":"0","invested":"0"}]},"events":[{"account":"B","market":"KR","symbol":"S","kind":"minute_invalid","detail":"dropped=1 first=10:00"}]}}
+    r1d2_bar_test.go:125: stop bar: no minute_invalid in {"ledger":{"accounts":[{"id":"A","cash":{"KR":"3000000","US":"100.00"},"positions":[],"orders":[],"stops":[],"hold_counts":{}},{"id":"B","cash":{"KR":"3059760","US":"100.00"},"positions":[],"orders":[],"stops":[{"market":"KR","symbol":"S","date":"2026-02-03"}],"hold_counts":{}},{"id":"B-noavg","cash":{"KR":"3000000","US":"100.00"},"positions":[],"orders":[],"stops":[],"hold_counts":{}}],"progress":{"KR":{"date":"2026-02-03","stage":"fills","regime":{"as_of":"","regime":"offense","bars":0,"close_source":""},"last_judged":{"as_of":"","regime":"offense","bars":0,"close_source":""}}}},"log":{"trades":{"B":[{"market":"KR","symbol":"S","side":"sell","kind":"stop","level":"850","label":"10:00","price":"600","qty":"100","amount":"60000","fee":"240","avg_price":"1000.0000","position_qty":"0","invested":"0"}]},"events":[]}} — the comparison would be vacuous
+    r1d2_bar_test.go:132: USProxyGap = {Status:ok Reason: OpenLabel:09:31 Open:100 CurrentLabel:10:00 Current:95 AlphaMin:0x10c8b2325040 BetaMin:0x10c8b2325048} <nil>, want unavailable minute_invalid
+--- FAIL: TestR1d2InvertedBarSameAsExistingDefect (0.06s)
+=== RUN   TestR1d2NoValidBarAfterDefect
+    r1d2_bar_test.go:155: day 1 exit_unavailable [], want one each for B and B-noavg
+--- FAIL: TestR1d2NoValidBarAfterDefect (0.01s)
+=== RUN   TestR1d2EqualHighLowIsNotDefect
+--- PASS: TestR1d2EqualHighLowIsNotDefect (0.00s)
+=== RUN   TestR1d2WideRelationStaysNormal
+--- PASS: TestR1d2WideRelationStaysNormal (0.01s)
+=== RUN   TestR1d2PriceFieldDefects
+    r1d2_bar_test.go:285: inverted bar [{min:541 raw:{Timestamp:2026-12-04T09:01:00.000+09:00 Open:600 High:690 Low:700 Close:650 Volume:100} open:0x10c8b2323e00 high:0x10c8b2323e40 low:0x10c8b2323e80 close:0x10c8b2323ec0 traded:true bad:<nil>}] <nil>, want a value defect with no prices
+--- FAIL: TestR1d2PriceFieldDefects (0.00s)
+=== RUN   TestR1d2ReportDefectLine
+    r1d2_bar_test.go:322: report lacks
+        "- 지연 손절 1건 (KR 1 · US 이 기간 기록 없음) — stop_delayed(기록 코드 delayed_stop) — 분봉 결손 구간의 손절은 잡지 못한다 · 결함 봉(bar_malformed — 기록 코드 minute_invalid, 시장 · 날 · 종목마다 한 번): KR 봉 6 · 종목 P, Q, R · 셈 불가 1건 · US 이 기간 기록 없음 · 결함 봉 뒤 그날 유효 봉 없이 끝난 보유(bar_malformed_no_valid_bar): KR 계좌·종목·날 1건 · US 이 기간 기록 없음\n"
+        # a233 레인 A · B · B-noavg 종이 계좌 비교 — 기준일 2027-01-05 (관측 시작 2027-01-04, 마지막 상태 2027-01-05 — 두 시장 중 이른 쪽, 0주)
+        규칙 판 — 기록: 판 기록 없음 단계 4
+        
+        ## 한계 — 먼저 읽을 것
+        
+        - 관리종목 · 상장폐지 / 횡령 · 배임 / 재무제표 재작성 — 자동 판정 없음(표본 전)
+        - 사전 등록 되돌림: LS1(감사의견 비적정 매도) 때문에 파는 종목에서 오탐이 1건이라도 확인되면, LS1을 매도에서 경고로 내리는 change를 그 자리에서 올린다. 그전에 표본을 더 모으자는 말로 미루지 않는다.
+        - 감사의견(레인 B — 고유 종목·접수번호): KR 이 기간 기록 없음 · US — (레인 B 는 KR 전용)
+        - 논리 손절 판정 불가 연속 3회(레인 B — 종목 · 날짜 · 사유 코드(상태 결측 전체)): KR 이 기간 기록 없음 · US — (레인 B 는 KR 전용)
+        - v4 수동 계좌와 출처·종목 선택이 다름 — 공식 Open API·OpenDART·EDGAR 입력으로 규칙을 다시 계산한 종이 계좌임
+        - 표본 기간: KR 2027-01-04 ~ 2027-01-05 (관측 2일) · US 이 기간 기록 없음
+        - 국면 쏠림(신호 단계 국면 일수): KR 공격 2일 · 중립 0일 · 방어 0일 · US 이 기간 기록 없음
+        - 나스닥 종합 대신 ONEQ 일봉 사용
+        - 미국 갭 조건은 ONEQ 체결 봉으로 근사한 것이라 KOSPI 지수 분봉을 쓰는 한국보다 느슨한 프록시다 — ONEQ 빈 분의 원인 미확인
+        - US 후보군은 「S&P 500 근사(시총 상위 500)」 — 실제 S&P 500 은 위원회가 유동성·수익성·업종 대표성으로 고르고, 이 근사는 NYSE·NASDAQ 보통주 시총 상위만 본다
+        - NOT_EVALUATED: 레인 A 항목 6 의 자사주, 「반증 조건」 매도(사람 판단) — 가격 규칙만 집행함
+        - KR 일봉은 NXT 포함 — 이평선·52주 고가·주봉 조건과 거래량 기반 항목이 이 일봉을 씀
+        - US 배당 증거 개념 9 개 목록은 AAPL 1곳 표본에서 고른 것 — 다른 회사의 배당 개념 이름이 다르면 결측으로 남음(D10 51)
+        - 체결 단계 2회: 공시 없이 집행(가격만 씀 — 공시 판정은 그 주문을 낸 신호 단계의 것)
+        - 종가 출처: KR 종목 일봉 = NXT 08:01 시가 ~ 20:00 종가 · KOSPI 지수 일봉 = 정규장(측정 2026-12-07) · US 종가 출처 미확정
+        - 20일선 아래·200일선 위 — 중립 70% 판정일: KR 0일 / 관측 2일
+        - 20일선 아래·200일선 위 — 중립 70% 판정일: US 이 기간 기록 없음
+        - 1분봉 결측 일수(분봉 조회 실패 사유가 하나라도 있는 날): KR 0일 · US 이 기간 기록 없음
+        - 달력 미수신으로 가격 판정 불가: KR 0일 · US 이 기간 기록 없음
+        - 청산 판정 불가(exit_unavailable — 분봉 미수신 · 개장 분 미도달 등): KR 1일 · 종목 Q · US 이 기간 기록 없음
+        - 지연 손절 1건 (KR 1 · US 이 기간 기록 없음) — 분봉 결손 구간의 손절은 잡지 못한다 (값이 깨진 분봉을 버린 기록 minute_invalid 6건)
+        - ATR 결측 — 손절선 미정(신규 진입 주문 없음 — 계좌·종목·일 건수와 종목): KR 0 · US 이 기간 기록 없음 · 손절선 0 이하 KR 0 · US 이 기간 기록 없음 · 3 × ATR_eff 가 D 종가의 25% 초과(stop_too_wide) KR 0 · US 이 기간 기록 없음
+        - 52주 고가가 진입가 아래 — 2 ATR 기준 적용(레인 A 진입 체결 건수와 종목): KR 0 · US 이 기간 기록 없음
+        - 손절 · 목표 · 분할 매도 체결(사유 — 규칙 값): KR 1건 · US 이 기간 기록 없음
+          - KR 2027-01-04 B P 3 ATR 손절 —  이탈 · 지연 손절
+        - 60일선 이탈 절반 축소 — 절반 불가로 전량 매도(계좌·종목·일 건수와 종목): KR 0 · US 이 기간 기록 없음
+        - 사다리 소진(7단계 종료)(레인 B — 8단계 이상 가격, 더 팔지 않음 · 계좌·종목·일 건수와 종목): KR 0 · US — (레인 B 는 KR 전용)
+        - 물타기 안 함(계좌·종목·일 건수와 계좌 · 종목, 사유별):
+          - 발동가 ≥ 직전 매수가(trigger_not_below_last_buy): KR 0 · US — (레인 B 는 KR 전용)
+          - ATR 결측(atr_unavailable): KR 0 · US — (레인 B 는 KR 전용)
+          - 3차 소진(averaging_exhausted): KR 0 · US — (레인 B 는 KR 전용)
+          - 논리 손절 판정 불가(logic_stop_unknown): KR 0 · US — (레인 B 는 KR 전용)
+        - 확정 못 해 새로 사지 않은 날: 국면 판정 불가(데이터 결손) KR 0일 · US 이 기간 기록 없음 · 상태 없는 거래일 KR 0일 · US 이 기간 기록 없음 (하드 오류 · 미실행 — 원장 미전진, 신규 매수 0)
+        - 묵은 평가 가격(그날 일봉 없이 이전 종가로 평가한 보유 종목): KR 종목 0 · 계좌·종목·날 0건 · US 이 기간 기록 없음
+        - 진입 보류(entry_minute_missing): KR A 0 · B 0 · B-noavg 0 · US 이 기간 기록 없음
+        - 개장 지연(open_delayed): KR A 0 · US 이 기간 기록 없음 (레인 B 지정가 주문은 지연 개장일에도 개장 뒤 봉에서 그대로 잼 — 이 줄에 세지 않음)
+        - 레인 A 진입 눌림 · 회복이 같은 날 겹친 신호(회복으로 기록함 — 손절 뒤 재진입 허용): KR 0건 · US 이 기간 기록 없음
+        - 배당은 세전 · 현금 적립 · 재투자 없음(D10-7)
+        - 배당 미반영: 이 기간 기록 없음 — 배당 미반영은 고배당 레인 B 에 불리한 편향
+        - 발행주식수 결측: 이 기간 기록 없음
+        - 주식수 「대체」: 이 기간 기록 없음
+        - 공시 응답 형식 오류(응답 형식 오류 — 문서 건수 · 종목·일 건수): KR 이 기간 기록 없음 · US 이 기간 기록 없음
+        - 공시 원문 없음(메우기 — 종목·일 건수): KR 이 기간 기록 없음 · US 이 기간 기록 없음
+        - 공시 갱신 못 함(한도 — 종목·일 건수와 종목): KR 이 기간 기록 없음 · US 이 기간 기록 없음
+        - 주당 배당 근거(종목 · 일 건수): KR 이 기간 기록 없음 · US 이 기간 기록 없음
+        - 재무 필터 「적용 불가」 통과: 이 기간 기록 없음
+        - 지수 일봉 시작일 · 200일선 첫 계산일: KR 지수 일봉 없음 · US 이 기간 기록 없음
+        - US 실적 구간: 추정 오류 이 기간 기록 없음 · 미보유 사유: 실적 추정 구간 0건
+        
+        ## 계좌
+        
+        평가 기준: KR 2027-01-05 signals 단계 원장 · US 이 기간 기록 없음 (보유 수량 × 그 단계 기준 마지막 일봉 종가, 원화 · 달러 따로 — 환전 없음)
+        
+        | 계좌 | KRW 총자산 | KRW 수익률 | USD 총자산 | USD 수익률 | 청산 거래 |
+        |---|---|---|---|---|---|
+        | A | 3,000,000 | 0.00% | 이 기간 기록 없음 | — | 0 |
+        | B | 3,000,000 | 0.00% | 이 기간 기록 없음 | — | 1 |
+        | B-noavg | 3,000,000 | 0.00% | 이 기간 기록 없음 | — | 0 |
+        
+        ## 종목별 기여(실현 + 평가, 수수료 · 세금 · 배당 포함)
+        
+        | 계좌 | 시장 | 종목 | 기여 |
+        |---|---|---|---|
+        | B | KR | P | 100 |
+        
+        ## 레인 간 갈린 지점(KR — 한 레인만 새로 산 종목)
+        
+        - A 만 산 종목: 없음
+        - B 만 산 종목: 없음
+        
+        ## 국면별 성과(그날 상한을 정한 전날 신호 국면별 총자산 변화 합)
+        
+        | 시장 | 국면 | 일수 | A | B | B-noavg |
+        |---|---|---|---|---|---|
+        | KR | 공격 | 1 | 0 | 0 | 0 |
+        | KR | 첫날(직전 신호 없음) | 1 | 0 | 0 | 0 |
+        
+        ## B − B-noavg (KR)
+        
+        - 총자산 차이 0원 · 수익률 차이 0.00%p
+        
+        ## 신호 단위 4·8주 수익(진입가 대비, 달력 28·56일 뒤 그날 이하 마지막 종가)
+        
+        | 계좌 | 시장 | 종목 | 진입일 | 진입가 | 4주 | 8주 |
+        |---|---|---|---|---|---|---|
+        
+        ## 레인 A 익절(목표가 1/2)
+        
+        - 전체: — · 그중 절반 불가로 전량 익절 0건
+        - 매입 시 52주 고가 대비 -40% 이하였던 종목: — (목표가가 사실상 진입가 + 2 × 진입 ATR — 52주 고가가 멀어 min 의 2 ATR 쪽)
+        
+        ## US 갭 프록시(ONEQ 첫 체결 오프셋 α · 마지막 체결 오프셋 β, 분)
+        
+        | 날짜 | α | β | 판정 |
+        |---|---|---|---|
+        
+        - 분포(최소 · 중앙 · 최대): α 값 없음 / β 값 없음 · 판정 불가 0일
+        
+        ## Form 4 클러스터 플래그(US)
+        
+        - Form 4 클러스터 플래그는 기록만이고 어느 레인의 매수 판정에도 쓰지 않음
+        - 이 기간 기록 없음
+        
+        ## 재무 필터 항목별 기여(레인 B, 적용 불가 제외)
+        
+        - 이 기간 기록 없음
+        
+        ## 상승여력 0 이하 보유(레인 B, KR — 추정 하향: 자동화 안 함, 사유로만 기록 · 정리 사유 아님 · 주문 없음)
+        
+        - 이 기간 기록 없음
+        
+        ## 논리 손절 기록(레인 A — 시장별 · 종목 · 일, 사람 결정 D10 82 5번 · D10 114)
+        
+        - KR 이 기간 기록 없음(L1 전 기록 신호 단계 2개뿐 — 논리 손절 검사 없음)
+        - US 이 기간 기록 없음
+        
+        ## 논리 손절 기록(레인 B, KR — 종목 · 일)
+        
+        - 이 기간 기록 없음
+        
+        ## 보유 중 비적정(레인 B, KR — 감사의견 LS1 · 종목 · 일)
+        
+        - 이 기간 기록 없음
+        
+        ## 판정(D9 일정)
+        
+        - 관측 0주 — 판정 시점(8주) 전이라 표만 냄
+    r1d2_bar_test.go:336: zero report lacks
+        "- 지연 손절 0건 (KR 0 · US 이 기간 기록 없음) — stop_delayed(기록 코드 delayed_stop) — 분봉 결손 구간의 손절은 잡지 못한다 · 결함 봉(bar_malformed — 기록 코드 minute_invalid, 시장 · 날 · 종목마다 한 번): KR 봉 0 · 종목 없음 · US 이 기간 기록 없음 · 결함 봉 뒤 그날 유효 봉 없이 끝난 보유(bar_malformed_no_valid_bar): KR 계좌·종목·날 0건 · US 이 기간 기록 없음\n"
+        # a233 레인 A · B · B-noavg 종이 계좌 비교 — 기준일 2027-01-04 (관측 시작 2027-01-04, 마지막 상태 2027-01-04 — 두 시장 중 이른 쪽, 0주)
+        규칙 판 — 기록: 판 기록 없음 단계 2
+        
+        ## 한계 — 먼저 읽을 것
+        
+        - 관리종목 · 상장폐지 / 횡령 · 배임 / 재무제표 재작성 — 자동 판정 없음(표본 전)
+        - 사전 등록 되돌림: LS1(감사의견 비적정 매도) 때문에 파는 종목에서 오탐이 1건이라도 확인되면, LS1을 매도에서 경고로 내리는 change를 그 자리에서 올린다. 그전에 표본을 더 모으자는 말로 미루지 않는다.
+        - 감사의견(레인 B — 고유 종목·접수번호): KR 이 기간 기록 없음 · US — (레인 B 는 KR 전용)
+        - 논리 손절 판정 불가 연속 3회(레인 B — 종목 · 날짜 · 사유 코드(상태 결측 전체)): KR 이 기간 기록 없음 · US — (레인 B 는 KR 전용)
+        - v4 수동 계좌와 출처·종목 선택이 다름 — 공식 Open API·OpenDART·EDGAR 입력으로 규칙을 다시 계산한 종이 계좌임
+        - 표본 기간: KR 2027-01-04 ~ 2027-01-04 (관측 1일) · US 이 기간 기록 없음
+        - 국면 쏠림(신호 단계 국면 일수): KR 공격 1일 · 중립 0일 · 방어 0일 · US 이 기간 기록 없음
+        - 나스닥 종합 대신 ONEQ 일봉 사용
+        - 미국 갭 조건은 ONEQ 체결 봉으로 근사한 것이라 KOSPI 지수 분봉을 쓰는 한국보다 느슨한 프록시다 — ONEQ 빈 분의 원인 미확인
+        - US 후보군은 「S&P 500 근사(시총 상위 500)」 — 실제 S&P 500 은 위원회가 유동성·수익성·업종 대표성으로 고르고, 이 근사는 NYSE·NASDAQ 보통주 시총 상위만 본다
+        - NOT_EVALUATED: 레인 A 항목 6 의 자사주, 「반증 조건」 매도(사람 판단) — 가격 규칙만 집행함
+        - KR 일봉은 NXT 포함 — 이평선·52주 고가·주봉 조건과 거래량 기반 항목이 이 일봉을 씀
+        - US 배당 증거 개념 9 개 목록은 AAPL 1곳 표본에서 고른 것 — 다른 회사의 배당 개념 이름이 다르면 결측으로 남음(D10 51)
+        - 체결 단계 1회: 공시 없이 집행(가격만 씀 — 공시 판정은 그 주문을 낸 신호 단계의 것)
+        - 종가 출처: KR 종목 일봉 = NXT 08:01 시가 ~ 20:00 종가 · KOSPI 지수 일봉 = 정규장(측정 2026-12-07) · US 종가 출처 미확정
+        - 20일선 아래·200일선 위 — 중립 70% 판정일: KR 0일 / 관측 1일
+        - 20일선 아래·200일선 위 — 중립 70% 판정일: US 이 기간 기록 없음
+        - 1분봉 결측 일수(분봉 조회 실패 사유가 하나라도 있는 날): KR 0일 · US 이 기간 기록 없음
+        - 달력 미수신으로 가격 판정 불가: KR 0일 · US 이 기간 기록 없음
+        - 청산 판정 불가(exit_unavailable — 분봉 미수신 · 개장 분 미도달 등): KR 0일 · 종목 없음 · US 이 기간 기록 없음
+        - 지연 손절 0건 (KR 0 · US 이 기간 기록 없음) — 분봉 결손 구간의 손절은 잡지 못한다 (값이 깨진 분봉을 버린 기록 minute_invalid 0건)
+        - ATR 결측 — 손절선 미정(신규 진입 주문 없음 — 계좌·종목·일 건수와 종목): KR 0 · US 이 기간 기록 없음 · 손절선 0 이하 KR 0 · US 이 기간 기록 없음 · 3 × ATR_eff 가 D 종가의 25% 초과(stop_too_wide) KR 0 · US 이 기간 기록 없음
+        - 52주 고가가 진입가 아래 — 2 ATR 기준 적용(레인 A 진입 체결 건수와 종목): KR 0 · US 이 기간 기록 없음
+        - 손절 · 목표 · 분할 매도 체결(사유 — 규칙 값): KR 0건 · US 이 기간 기록 없음
+        - 60일선 이탈 절반 축소 — 절반 불가로 전량 매도(계좌·종목·일 건수와 종목): KR 0 · US 이 기간 기록 없음
+        - 사다리 소진(7단계 종료)(레인 B — 8단계 이상 가격, 더 팔지 않음 · 계좌·종목·일 건수와 종목): KR 0 · US — (레인 B 는 KR 전용)
+        - 물타기 안 함(계좌·종목·일 건수와 계좌 · 종목, 사유별):
+          - 발동가 ≥ 직전 매수가(trigger_not_below_last_buy): KR 0 · US — (레인 B 는 KR 전용)
+          - ATR 결측(atr_unavailable): KR 0 · US — (레인 B 는 KR 전용)
+          - 3차 소진(averaging_exhausted): KR 0 · US — (레인 B 는 KR 전용)
+          - 논리 손절 판정 불가(logic_stop_unknown): KR 0 · US — (레인 B 는 KR 전용)
+        - 확정 못 해 새로 사지 않은 날: 국면 판정 불가(데이터 결손) KR 0일 · US 이 기간 기록 없음 · 상태 없는 거래일 KR 0일 · US 이 기간 기록 없음 (하드 오류 · 미실행 — 원장 미전진, 신규 매수 0)
+        - 묵은 평가 가격(그날 일봉 없이 이전 종가로 평가한 보유 종목): KR 종목 0 · 계좌·종목·날 0건 · US 이 기간 기록 없음
+        - 진입 보류(entry_minute_missing): KR A 0 · B 0 · B-noavg 0 · US 이 기간 기록 없음
+        - 개장 지연(open_delayed): KR A 0 · US 이 기간 기록 없음 (레인 B 지정가 주문은 지연 개장일에도 개장 뒤 봉에서 그대로 잼 — 이 줄에 세지 않음)
+        - 레인 A 진입 눌림 · 회복이 같은 날 겹친 신호(회복으로 기록함 — 손절 뒤 재진입 허용): KR 0건 · US 이 기간 기록 없음
+        - 배당은 세전 · 현금 적립 · 재투자 없음(D10-7)
+        - 배당 미반영: 이 기간 기록 없음 — 배당 미반영은 고배당 레인 B 에 불리한 편향
+        - 발행주식수 결측: 이 기간 기록 없음
+        - 주식수 「대체」: 이 기간 기록 없음
+        - 공시 응답 형식 오류(응답 형식 오류 — 문서 건수 · 종목·일 건수): KR 이 기간 기록 없음 · US 이 기간 기록 없음
+        - 공시 원문 없음(메우기 — 종목·일 건수): KR 이 기간 기록 없음 · US 이 기간 기록 없음
+        - 공시 갱신 못 함(한도 — 종목·일 건수와 종목): KR 이 기간 기록 없음 · US 이 기간 기록 없음
+        - 주당 배당 근거(종목 · 일 건수): KR 이 기간 기록 없음 · US 이 기간 기록 없음
+        - 재무 필터 「적용 불가」 통과: 이 기간 기록 없음
+        - 지수 일봉 시작일 · 200일선 첫 계산일: KR 지수 일봉 없음 · US 이 기간 기록 없음
+        - US 실적 구간: 추정 오류 이 기간 기록 없음 · 미보유 사유: 실적 추정 구간 0건
+        
+        ## 계좌
+        
+        평가 기준: KR 2027-01-04 signals 단계 원장 · US 이 기간 기록 없음 (보유 수량 × 그 단계 기준 마지막 일봉 종가, 원화 · 달러 따로 — 환전 없음)
+        
+        | 계좌 | KRW 총자산 | KRW 수익률 | USD 총자산 | USD 수익률 | 청산 거래 |
+        |---|---|---|---|---|---|
+        | A | 3,000,000 | 0.00% | 이 기간 기록 없음 | — | 0 |
+        | B | 3,000,000 | 0.00% | 이 기간 기록 없음 | — | 0 |
+        | B-noavg | 3,000,000 | 0.00% | 이 기간 기록 없음 | — | 0 |
+        
+        ## 종목별 기여(실현 + 평가, 수수료 · 세금 · 배당 포함)
+        
+        | 계좌 | 시장 | 종목 | 기여 |
+        |---|---|---|---|
+        
+        ## 레인 간 갈린 지점(KR — 한 레인만 새로 산 종목)
+        
+        - A 만 산 종목: 없음
+        - B 만 산 종목: 없음
+        
+        ## 국면별 성과(그날 상한을 정한 전날 신호 국면별 총자산 변화 합)
+        
+        | 시장 | 국면 | 일수 | A | B | B-noavg |
+        |---|---|---|---|---|---|
+        | KR | 첫날(직전 신호 없음) | 1 | 0 | 0 | 0 |
+        
+        ## B − B-noavg (KR)
+        
+        - 총자산 차이 0원 · 수익률 차이 0.00%p
+        
+        ## 신호 단위 4·8주 수익(진입가 대비, 달력 28·56일 뒤 그날 이하 마지막 종가)
+        
+        | 계좌 | 시장 | 종목 | 진입일 | 진입가 | 4주 | 8주 |
+        |---|---|---|---|---|---|---|
+        
+        ## 레인 A 익절(목표가 1/2)
+        
+        - 전체: — · 그중 절반 불가로 전량 익절 0건
+        - 매입 시 52주 고가 대비 -40% 이하였던 종목: — (목표가가 사실상 진입가 + 2 × 진입 ATR — 52주 고가가 멀어 min 의 2 ATR 쪽)
+        
+        ## US 갭 프록시(ONEQ 첫 체결 오프셋 α · 마지막 체결 오프셋 β, 분)
+        
+        | 날짜 | α | β | 판정 |
+        |---|---|---|---|
+        
+        - 분포(최소 · 중앙 · 최대): α 값 없음 / β 값 없음 · 판정 불가 0일
+        
+        ## Form 4 클러스터 플래그(US)
+        
+        - Form 4 클러스터 플래그는 기록만이고 어느 레인의 매수 판정에도 쓰지 않음
+        - 이 기간 기록 없음
+        
+        ## 재무 필터 항목별 기여(레인 B, 적용 불가 제외)
+        
+        - 이 기간 기록 없음
+        
+        ## 상승여력 0 이하 보유(레인 B, KR — 추정 하향: 자동화 안 함, 사유로만 기록 · 정리 사유 아님 · 주문 없음)
+        
+        - 이 기간 기록 없음
+        
+        ## 논리 손절 기록(레인 A — 시장별 · 종목 · 일, 사람 결정 D10 82 5번 · D10 114)
+        
+        - KR 이 기간 기록 없음(L1 전 기록 신호 단계 1개뿐 — 논리 손절 검사 없음)
+        - US 이 기간 기록 없음
+        
+        ## 논리 손절 기록(레인 B, KR — 종목 · 일)
+        
+        - 이 기간 기록 없음
+        
+        ## 보유 중 비적정(레인 B, KR — 감사의견 LS1 · 종목 · 일)
+        
+        - 이 기간 기록 없음
+        
+        ## 판정(D9 일정)
+        
+        - 관측 0주 — 판정 시점(8주) 전이라 표만 냄
+--- FAIL: TestR1d2ReportDefectLine (0.14s)
+=== RUN   TestR1d2RedirectSameHostNotFollowed
+--- PASS: TestR1d2RedirectSameHostNotFollowed (0.00s)
+=== RUN   TestR1d2RedirectOtherHostNotFollowed
+=== RUN   TestR1d2RedirectOtherHostNotFollowed/GET_302
+=== RUN   TestR1d2RedirectOtherHostNotFollowed/token_POST_307
+=== RUN   TestR1d2RedirectOtherHostNotFollowed/token_POST_308
+--- PASS: TestR1d2RedirectOtherHostNotFollowed (0.00s)
+    --- PASS: TestR1d2RedirectOtherHostNotFollowed/GET_302 (0.00s)
+    --- PASS: TestR1d2RedirectOtherHostNotFollowed/token_POST_307 (0.00s)
+    --- PASS: TestR1d2RedirectOtherHostNotFollowed/token_POST_308 (0.00s)
+=== RUN   TestR1d2TokenRedirectSendsKeysOnce
+=== RUN   TestR1d2TokenRedirectSendsKeysOnce/token_307
+=== RUN   TestR1d2TokenRedirectSendsKeysOnce/token_307_after_401
+=== RUN   TestR1d2TokenRedirectSendsKeysOnce/token_308
+=== RUN   TestR1d2TokenRedirectSendsKeysOnce/token_308_after_401
+--- PASS: TestR1d2TokenRedirectSendsKeysOnce (0.00s)
+    --- PASS: TestR1d2TokenRedirectSendsKeysOnce/token_307 (0.00s)
+    --- PASS: TestR1d2TokenRedirectSendsKeysOnce/token_307_after_401 (0.00s)
+    --- PASS: TestR1d2TokenRedirectSendsKeysOnce/token_308 (0.00s)
+    --- PASS: TestR1d2TokenRedirectSendsKeysOnce/token_308_after_401 (0.00s)
+=== RUN   TestR1d2RecorderRefusesOtherOrigin
+--- PASS: TestR1d2RecorderRefusesOtherOrigin (0.00s)
+=== RUN   TestR1d2RecorderWithoutOriginRefusesAll
+--- PASS: TestR1d2RecorderWithoutOriginRefusesAll (0.00s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.253s
+FAIL

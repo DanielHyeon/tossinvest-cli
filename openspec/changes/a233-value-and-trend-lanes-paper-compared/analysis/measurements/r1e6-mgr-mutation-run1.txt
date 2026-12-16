@@ -1,0 +1,16 @@
+SOURCE sha256 466ab661a486227a6a7b8c1b24a74c518a20533b12a631e6564f633428babbf8
+CONTROL (무변이) SURVIVED []
+R1 [held] CAUGHT OK | 보류 행이 둘 이상이면 마지막 것만 봄(앞 보류 행의 상세 없음이 묻힘) | assemble_laneb.go | need [] deny [] | 잡은 시험: TestR1e6HeldRowsAcrossWindows, TestR1e6HeldRowsEach
+R2 [held] CAUGHT OK | 창 합치기가 보류 행을 덮어씀(두 창에 나뉜 보류 행 중 한 창 것만 남음) | opendart.go | need [] deny [] | 잡은 시험: TestR1e6HeldRowsAcrossWindows
+R3 [held] CAUGHT OK | 한 창 안 보류 행을 마지막 하나만 남김 | opendart.go | need [] deny [] | 잡은 시험: TestR1e6HeldRowsEach
+R4 [held] CAUGHT OK | 발행결정 행이 같이 있으면 보류 미확인을 통과시킴(사유 글자만 남음) | assemble_laneb.go | need [] deny [] | 잡은 시험: TestR1e5CBUnitRule
+R5 [unit] CAUGHT OK | 남은 덮개를 하나까지만 쌓음(원 공시 둘 뒤에 정정본 둘이 온 정상 꼴 거부) | assemble_laneb.go | need [] deny [] | 잡은 시험: TestR1e6TwoCorrectionsCoverTwoOriginals
+R6 [unit] CAUGHT OK | 상세가 온 머리 행만 덮개로 침(정정 사슬 거부) | assemble_laneb.go | need [] deny [] | 잡은 시험: TestR1e5CBUnitRule
+R7 [unit] CAUGHT OK | 창 합치기가 발행결정 행을 덮어씀(다른 창의 미확인 단위가 사라짐) | opendart.go | need [] deny [] | 잡은 시험: TestR1e4CBWindowMergeAppends, TestR1e5CBUnitRule, TestW3casCBListSameSymbolTwoWindows
+R8 [unit] CAUGHT OK | 한 창 안 발행결정 행을 마지막 하나만 남김 | opendart.go | need [] deny [] | 잡은 시험: TestDartCBFilingIDMatchesListAmendmentOnly, TestDartCBHeldWhenContainsButNotExact, TestDartConvertibleBondsPaging, TestDartListPageConvertibleBonds, TestR1e4CBBracketHeadNotOriginal, TestR1e4CBWindowMergeAppends, TestR1e5CBUnitRule, TestR1e5SameDay, TestR1e6LaneACoveredRecorded, TestR1e6TwoCorrectionsCoverTwoOriginals
+R9 [lanea] CAUGHT OK | 레인 A 가 결측이 있어도 확인된 것으로 넘김 | assemble_lanea_logic.go | need [] deny [] | 잡은 시험: TestL1tLaneAKRConvertibleBondUnconfirmed, TestR1e2CBDetailIncompleteLaneA, TestR1e5LaneA
+R10 [report] CAUGHT OK | 셈이 첫 날만 셈(여러 날 합이 아님) | report_cvbd.go | need [] deny [] | 잡은 시험: TestR1e6ReportCountsPerLane, TestRunUSReportHeadHasEarningsReasonLine, PANIC panic: runtime error: slice bounds out of range [:1] with capacity 0 [recovered, repanicked]
+R11 [unit] CAUGHT OK | 덮임 수를 있다 · 없다로만 기록 | assemble_laneb.go | need [] deny [] | 잡은 시험: TestR1e5CBUnitRule, TestR1e6TwoCorrectionsCoverTwoOriginals
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 466ab661a486227a6a7b8c1b24a74c518a20533b12a631e6564f633428babbf8 unchanged
+합계 CAUGHT 11 · need/deny 어긋남 0

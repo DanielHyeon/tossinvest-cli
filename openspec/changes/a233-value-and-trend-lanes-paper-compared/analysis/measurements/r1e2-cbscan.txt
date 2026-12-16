@@ -1,0 +1,58 @@
+# a233 r1e2 ② 8번 「가」 — 가드를 넣기 전 픽스처 전수(harness/r1e2_scan/scan.py, 사본 계측 · 원본 불변). 값 · 종목 · 접수번호는 싣지 않음(건수 · 시험 이름만).
+# 규칙(Manager 해석 — 선택지 가): N = 그 종목 목록 발행결정 행 중 대괄호 머리 없는 원 공시 행으로 접수번호 앞 8자리 ≤ 단계 날짜(상세 쪽 krFiledOnOrBefore 와 같은 기준).
+#   listed && (noData || 단계 날짜 이하 상세 0) → cvbd_unmatched(지금 그대로 · 먼저), 그 밖에 단계 날짜 이하 상세 < N → cvbd_detail_incomplete, 아니면 확인 완료.
+#
+# 첫 판은 무효(보존: 아래 「첫 판」): 계측이 창 합치기(dartCBCollectWindows)에서 원 공시 칸을 옮기지 않아 원 공시가 늘 0 — 양성 대조(원 공시 2 · 상세 1)가
+# 「새 ok」 로 찍혀 계측기가 눈멀었음을 드러냄. 합치기 hook 을 더한 둘째 판이 아래 결과. 이 발견은 구현에도 그대로 적용(창 합치기가 새 칸을 옮겨야 함 —
+# 안 옮기면 세션 경로에서 가드가 조용히 꺼짐 → 변이 C8 로 못 박음).
+#
+## 둘째 판(유효)
+HEAD fb226b92ca50aa053e6a439a6c7dee68f1e27968 · go test rc 0
+
+=== 양성 · 음성 대조 === 상세를 받은 자리 2
+    N 1 · 원 공시 전체 1 · 대괄호 행 1 · Held 0 · 상세 1/1 · noData False · listed True · 지금 ok → 새 ok: 1 · 시험 ['TestR1e2ScanPosCorrection']
+    N 2 · 원 공시 전체 2 · 대괄호 행 0 · Held 0 · 상세 1/1 · noData False · listed True · 지금 ok → 새 cvbd_detail_incomplete: 1 · 시험 ['TestR1e2ScanPosIncomplete']
+  새로 판정 불가가 되는 자리 1 · 시험 ['TestR1e2ScanPosIncomplete']
+
+=== 시험 전건(대조 밖) === 상세를 받은 자리 10
+    N 0 · 원 공시 전체 0 · 대괄호 행 0 · Held 1 · 상세 0/0 · noData True · listed False · 지금 ok → 새 ok: 4 · 시험 ['TestAssembleLaneBCBIntoFinFilter', 'TestAssembleLaneBLogicStopFromDocuments']
+    N 0 · 원 공시 전체 0 · 대괄호 행 1 · Held 0 · 상세 0/0 · noData True · listed True · 지금 cvbd_unmatched → 새 cvbd_unmatched: 1 · 시험 ['TestAssembleLaneBLogicStopFromDocuments']
+    N 0 · 원 공시 전체 0 · 대괄호 행 1 · Held 0 · 상세 1/1 · noData False · listed True · 지금 ok → 새 ok: 1 · 시험 ['TestAssembleLaneBLogicStopFromDocuments']
+    N 0 · 원 공시 전체 0 · 대괄호 행 1 · Held 0 · 상세 1/2 · noData False · listed True · 지금 ok → 새 ok: 1 · 시험 ['TestAssembleLaneBLogicStopFromDocuments']
+    N 1 · 원 공시 전체 1 · 대괄호 행 0 · Held 0 · 상세 0/0 · noData True · listed True · 지금 cvbd_unmatched → 새 cvbd_unmatched: 1 · 시험 ['TestL1tLaneAKRConvertibleBondUnconfirmed']
+    N 1 · 원 공시 전체 1 · 대괄호 행 0 · Held 0 · 상세 0/1 · noData False · listed True · 지금 cvbd_unmatched → 새 cvbd_unmatched: 1 · 시험 ['TestAssembleLaneBLookAhead']
+    N 1 · 원 공시 전체 1 · 대괄호 행 0 · Held 0 · 상세 1/1 · noData False · listed True · 지금 ok → 새 ok: 1 · 시험 ['TestAssembleLaneBCBIntoFinFilter']
+  새로 판정 불가가 되는 자리 0 · 시험 []
+
+원본 sha256 불변 · HEAD 시작 = 끝: True
+rc=0
+
+## 판정
+- 시험 전건에서 상세를 받은 자리 10, 새로 판정 불가가 되는 자리 0 → 픽스처 기준 「정상 입력 거부 0」(사람 회신: 「정상 입력 거부 0은 픽스처 기준」).
+- 양성 대조(원 공시 2 · 상세 1)는 새 규칙에 잡힘, 음성 대조(원 공시 + [기재정정] · 상세 정정본 1 — 2026-12-07 표본 꼴)는 확인 완료로 남음.
+- 기존 시험의 「원 공시 0 · 대괄호 행 1 · 상세 1」(정정본만 창 안) 꼴도 확인 완료로 남음.
+
+## 실측 목록 표본(testdata dart-08 — 4쪽 중 1쪽, 100행) 재셈(건수만)
+- 발행결정 행 14: 대괄호 머리 없음 6 · [기재정정] 8. 다른 대괄호 머리(첨부추가 등)는 이 쪽에 없음.
+- 발행결정 행이 있는 상장 회사 10의 (원 공시, 대괄호 행) 꼴: (0,1) 4 · (1,0) 3 · (2,0) 1 · (1,1) 1 · (0,2) 1.
+- 접수일 rcept_dt ≠ 접수번호 앞 8자리인 행 2(그래서 N 은 상세 쪽과 같은 접수번호 기준으로 셈).
+- 상세 실측 표본은 두 회사뿐(dart-16 · dart-17)이라 위 꼴 대부분의 「N 대 상세 수」 는 잴 수 없음 — 5.2 첫 실호출에서 잴 것.
+- 상세 표본 응답의 최상위 키는 status · message · list 뿐(총건수 · 쪽 없음) → 「상세가 잘렸는지」 를 응답에서 알 방법이 없음 — 행 수 대조가 유일한 그물.
+
+## 첫 판(무효 — 계측기 결함, 보존)
+HEAD fb226b92ca50aa053e6a439a6c7dee68f1e27968 · go test rc 0
+
+=== 양성 · 음성 대조 === 상세를 받은 자리 2
+    N 0 · 원 공시 전체 0 · 대괄호 행 2 · Held 0 · 상세 1/1 · noData False · listed True · 지금 ok → 새 ok: 2 · 시험 ['TestR1e2ScanPosCorrection', 'TestR1e2ScanPosIncomplete']
+  새로 판정 불가가 되는 자리 0 · 시험 []
+
+=== 시험 전건(대조 밖) === 상세를 받은 자리 10
+    N 0 · 원 공시 전체 0 · 대괄호 행 0 · Held 1 · 상세 0/0 · noData True · listed False · 지금 ok → 새 ok: 4 · 시험 ['TestAssembleLaneBCBIntoFinFilter', 'TestAssembleLaneBLogicStopFromDocuments']
+    N 0 · 원 공시 전체 0 · 대괄호 행 1 · Held 0 · 상세 0/0 · noData True · listed True · 지금 cvbd_unmatched → 새 cvbd_unmatched: 2 · 시험 ['TestAssembleLaneBLogicStopFromDocuments', 'TestL1tLaneAKRConvertibleBondUnconfirmed']
+    N 0 · 원 공시 전체 0 · 대괄호 행 1 · Held 0 · 상세 0/1 · noData False · listed True · 지금 cvbd_unmatched → 새 cvbd_unmatched: 1 · 시험 ['TestAssembleLaneBLookAhead']
+    N 0 · 원 공시 전체 0 · 대괄호 행 1 · Held 0 · 상세 1/1 · noData False · listed True · 지금 ok → 새 ok: 2 · 시험 ['TestAssembleLaneBCBIntoFinFilter', 'TestAssembleLaneBLogicStopFromDocuments']
+    N 0 · 원 공시 전체 0 · 대괄호 행 1 · Held 0 · 상세 1/2 · noData False · listed True · 지금 ok → 새 ok: 1 · 시험 ['TestAssembleLaneBLogicStopFromDocuments']
+  새로 판정 불가가 되는 자리 0 · 시험 []
+
+원본 sha256 불변 · HEAD 시작 = 끝: True
+rc=0

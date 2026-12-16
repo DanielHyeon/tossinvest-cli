@@ -35,6 +35,9 @@ const (
 	reportATRMissing       = "ATR 결측 — 손절선 미정"              // not_held atr_unavailable · atr_zero(0 도 결측 — 같은 줄, V5d)
 	reportHigh52BelowEntry = "52주 고가가 진입가 아래 — 2 ATR 기준 적용" // 진입 체결 사유 high52_below_entry
 	reportAvgLowered       = "평단 변동으로 단계 하향"                // 분할 매도 사유 꼬리 avg_lowered
+	// reportOpenDelayedLaneB 는 「개장 지연」 줄 끝의 까닭임(Manager 결정 2026-12-15): 레인 B 지정가(LimitFill)는 지연 개장일에도 개장 뒤 봉에서
+	// 그대로 재므로 B 계좌에 open_delayed 보류가 생길 수 없음 — B 칸을 0 으로 내면 「B 는 영향 없음」 으로 읽혀 칸을 빼고 까닭을 적음.
+	reportOpenDelayedLaneB = "(레인 B 지정가 주문은 지연 개장일에도 개장 뒤 봉에서 그대로 잼 — 이 줄에 세지 않음)"
 	// reportFillNoDisc 는 체결 단계 매매의 표시임(D10 71 — 체결 단계는 공시를 쓰지 않음. KR 체결 회차가 여는 캐시 전용 세션은
 	// 빠진 지난 신호 단계를 메울 때만 쓰고 실호출 0 — D10 72).
 	reportFillNoDisc = "공시 없이 집행"
@@ -494,6 +497,21 @@ func sortedKeys[V any](m map[string]V) []string {
 
 // --- 한계 머리말 -------------------------------------------------------------------
 
+// minuteInvalidDropped 는 minute_invalid 사건 detail(fillDay 가 쓰는 「dropped=N first=HH:MM」)의 N 을 읽음.
+// 첫 낱말이 dropped= 꼴이 아니거나 N 이 양의 정수가 아니면 false — 리포트가 0 이 아니라 「셈 불가」로 세게 함.
+func minuteInvalidDropped(detail string) (int, bool) {
+	f := strings.Fields(detail)
+	if len(f) == 0 {
+		return 0, false
+	}
+	v, ok := strings.CutPrefix(f[0], "dropped=")
+	if !ok {
+		return 0, false
+	}
+	n, err := strconv.Atoi(v)
+	return n, err == nil && n > 0
+}
+
 func (r *reporter) head(b *strings.Builder) {
 	b.WriteString("## 한계 — 먼저 읽을 것\n\n")
 	line := func(f string, a ...any) { fmt.Fprintf(b, "- "+f+"\n", a...) }
@@ -589,8 +607,11 @@ func (r *reporter) head(b *strings.Builder) {
 		}
 		return fmt.Sprintf("%d일 · 종목 %s", len(days), list)
 	}))
-	delayed := map[Market]int{}
-	invalid := 0
+	// 결함 봉은 사건 수가 아니라 dropped 값으로 셈 — 세 계좌가 같은 종목 · 같은 날 봉을 각자 적으므로 시장 · 날 · 종목마다 한 번만 더함
+	// (외부 리뷰 1번 「가」, D10 125). 못 읽는 detail(옛 기록 · 빈 값)은 0 으로 삼키지 않고 「셈 불가」로 따로 셈.
+	delayed, bars, unread, noValid := map[Market]int{}, map[Market]int{}, map[Market]int{}, map[Market]int{}
+	defectSyms := map[Market]map[string]bool{MarketKR: {}, MarketUS: {}}
+	seen := map[[3]string]bool{}
 	for _, m := range []Market{MarketKR, MarketUS} {
 		for _, l := range r.st[m] {
 			for _, id := range reportAccounts {
@@ -601,14 +622,41 @@ func (r *reporter) head(b *strings.Builder) {
 				}
 			}
 			for _, e := range l.acc.Events {
-				if e.Kind == EventMinuteInvalid {
-					invalid++
+				switch {
+				case e.Kind == EventExitUnavailable && e.Reason == ReasonBarMalformedNoValidBar:
+					noValid[m]++
+				case e.Kind == EventMinuteInvalid:
+					defectSyms[m][e.Symbol] = true
+					n, ok := minuteInvalidDropped(e.Detail)
+					if !ok {
+						unread[m]++
+						continue
+					}
+					k := [3]string{string(m), l.ref.day, e.Symbol}
+					if seen[k] {
+						continue
+					}
+					seen[k] = true
+					bars[m] += n
 				}
 			}
 		}
 	}
-	line("지연 손절 %d건 (%s) — %s (값이 깨진 분봉을 버린 기록 minute_invalid %d건)", delayed[MarketKR]+delayed[MarketUS],
-		perMarket(func(m Market) string { return strconv.Itoa(delayed[m]) }), reportDelayedStop, invalid)
+	line("지연 손절 %d건 (%s) — stop_delayed(기록 코드 delayed_stop) — %s · 결함 봉(bar_malformed — 기록 코드 minute_invalid, 시장 · 날 · 종목마다 한 번): %s"+
+		" · 결함 봉 뒤 그날 유효 봉 없이 끝난 보유(bar_malformed_no_valid_bar): %s", delayed[MarketKR]+delayed[MarketUS],
+		perMarket(func(m Market) string { return strconv.Itoa(delayed[m]) }), reportDelayedStop,
+		perMarket(func(m Market) string {
+			list := "없음"
+			if len(defectSyms[m]) > 0 {
+				list = strings.Join(sortedKeys(defectSyms[m]), ", ")
+			}
+			s := fmt.Sprintf("봉 %d · 종목 %s", bars[m], list)
+			if unread[m] > 0 {
+				s += fmt.Sprintf(" · 셈 불가 %d건", unread[m])
+			}
+			return s
+		}),
+		perMarket(func(m Market) string { return fmt.Sprintf("계좌·종목·날 %d건", noValid[m]) }))
 	r.atrRuleLines(line)
 	r.v3ReasonLines(line)
 	unjudged := func(m Market) string {
@@ -678,6 +726,31 @@ func (r *reporter) head(b *strings.Builder) {
 		}
 		return fmt.Sprintf("A %d · B %d · B-noavg %d", n[AccountA], n[AccountB], n[AccountBNoAvg])
 	}))
+	// 개장 지연(외부 리뷰 3번, 사람 회신 2026-12-15): 「데이터 없음」 보류와 가르려고 따로 셈 — 0건이어도 냄.
+	// 레인 A 칸만 냄(Manager 결정 2026-12-15 — B 칸은 구조상 늘 0 이라 「B 는 영향 없음」 으로 읽힘), 까닭은 줄 끝 reportOpenDelayedLaneB.
+	line("개장 지연(open_delayed): %s", perMarket(func(m Market) string {
+		n := map[string]int{}
+		for _, l := range r.st[m] {
+			for _, e := range l.acc.Events {
+				if e.Kind == EventHeld && e.Reason == ReasonOpenDelayed {
+					n[e.Account]++
+				}
+			}
+		}
+		return fmt.Sprintf("A %d", n[AccountA])
+	})+" "+reportOpenDelayedLaneB)
+	// 눌림 · 회복 겹침(외부 리뷰 2번, 사람 회신 2026-12-15 「가」): 회복으로 기록한 판단이 실제로 얼마나 자주 걸리는지 — 레인 A 신호(후보 · 일), 0건이어도 냄.
+	line("레인 A 진입 눌림 · 회복이 같은 날 겹친 신호(회복으로 기록함 — 손절 뒤 재진입 허용): %s", perMarket(func(m Market) string {
+		n := 0
+		for _, l := range r.stages(m, stageSignals) {
+			for _, s := range l.sigs {
+				if s.Lane == "A" && s.EntryBoth {
+					n++
+				}
+			}
+		}
+		return fmt.Sprintf("%d건", n)
+	}))
 	line("%s", reportDividendBasis)
 	r.dividendLine(line)
 	r.recordedSymbols(line, "발행주식수 결측", "(시가총액 순위에서 뺌 — 0 으로 계산하지 않음)", func(in StageInput) []string { return in.SharesMissing })
@@ -686,6 +759,7 @@ func (r *reporter) head(b *strings.Builder) {
 	r.laneAScoreLine(line)
 	r.formatErrorLine(line)
 	r.disclosureGapLines(line)
+	r.cvbdCountLine(line)
 	r.dpsBasisLine(line)
 	r.usEarningsReasonLine(line)
 	r.notApplicableLine(line)

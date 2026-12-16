@@ -1,0 +1,401 @@
+{
+  "file": "tools/a233-lane-paper-compare/account_day_test.go",
+  "source_sha256": "f648f219c7a8cf3a261cce6e21a4c5f66ad24a28e5b7724263babc2463ace123",
+  "package": "main",
+  "function": "TestBAndNoAvgByteIdentical",
+  "signature": "TestBAndNoAvgByteIdentical(params=1, results=0)",
+  "start": {
+    "line": 490,
+    "column": 1
+  },
+  "end": {
+    "line": 523,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 494,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 497,
+        "column": 2
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "if",
+      "at": {
+        "line": 502,
+        "column": 2
+      }
+    },
+    {
+      "id": "B4",
+      "kind": "if",
+      "at": {
+        "line": 511,
+        "column": 2
+      }
+    },
+    {
+      "id": "B5",
+      "kind": "if",
+      "at": {
+        "line": 514,
+        "column": 2
+      }
+    },
+    {
+      "id": "B6",
+      "kind": "if",
+      "at": {
+        "line": 517,
+        "column": 2
+      }
+    },
+    {
+      "id": "B7",
+      "kind": "if",
+      "at": {
+        "line": 520,
+        "column": 2
+      }
+    }
+  ],
+  "returns": null,
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 491,
+        "column": 13
+      },
+      "text": "run"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 491,
+        "column": 13
+      },
+      "text": "krWorld"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 492,
+        "column": 10
+      },
+      "text": "tradesOf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 492,
+        "column": 36
+      },
+      "text": "tradesOf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 494,
+        "column": 6
+      },
+      "text": "eqSold"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 494,
+        "column": 13
+      },
+      "text": "soldOf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 495,
+        "column": 3
+      },
+      "text": "t.Errorf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 495,
+        "column": 40
+      },
+      "text": "soldOf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 497,
+        "column": 5
+      },
+      "text": "jsonOf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 497,
+        "column": 21
+      },
+      "text": "jsonOf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 498,
+        "column": 3
+      },
+      "text": "t.Errorf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 498,
+        "column": 70
+      },
+      "text": "jsonOf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 498,
+        "column": 84
+      },
+      "text": "jsonOf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 502,
+        "column": 5
+      },
+      "text": "jsonOf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 502,
+        "column": 22
+      },
+      "text": "jsonOf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 503,
+        "column": 3
+      },
+      "text": "t.Errorf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 503,
+        "column": 70
+      },
+      "text": "jsonOf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 503,
+        "column": 85
+      },
+      "text": "jsonOf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 509,
+        "column": 12
+      },
+      "text": "run"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 509,
+        "column": 12
+      },
+      "text": "krWorld"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 510,
+        "column": 9
+      },
+      "text": "tradesOf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 510,
+        "column": 35
+      },
+      "text": "tradesOf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 511,
+        "column": 5
+      },
+      "text": "len"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 512,
+        "column": 3
+      },
+      "text": "t.Fatalf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 514,
+        "column": 6
+      },
+      "text": "eqSold"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 514,
+        "column": 13
+      },
+      "text": "soldOf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 515,
+        "column": 3
+      },
+      "text": "t.Errorf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 515,
+        "column": 81
+      },
+      "text": "soldOf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 518,
+        "column": 3
+      },
+      "text": "t.Errorf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 520,
+        "column": 6
+      },
+      "text": "eqSold"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 520,
+        "column": 13
+      },
+      "text": "soldOf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 520,
+        "column": 33
+      },
+      "text": "jsonOf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 520,
+        "column": 53
+      },
+      "text": "jsonOf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 521,
+        "column": 3
+      },
+      "text": "t.Errorf"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 491,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 492,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 493,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 500,
+        "column": 2
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 501,
+        "column": 2
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 509,
+        "column": 2
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 510,
+        "column": 2
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

@@ -864,7 +864,7 @@ func TestReportPerMarketCountsAndFlags(t *testing.T) {
 	}
 	for _, w := range []string{
 		"지연 손절 3건 (KR 1 · US 2)",
-		"(값이 깨진 분봉을 버린 기록 minute_invalid 1건)",
+		"결함 봉(bar_malformed — 기록 코드 minute_invalid, 시장 · 날 · 종목마다 한 번): KR 봉 0 · 종목 X · 셈 불가 1건 · US 봉 0 · 종목 없음 · ",
 		"묵은 평가 가격(그날 일봉 없이 이전 종가로 평가한 보유 종목): KR 종목 1 · 계좌·종목·날 1건",
 		"청산 판정 불가(exit_unavailable — 분봉 미수신 · 개장 분 미도달 등): KR 1일 · 종목 X, Y",
 		"· 판정 불가 2일",

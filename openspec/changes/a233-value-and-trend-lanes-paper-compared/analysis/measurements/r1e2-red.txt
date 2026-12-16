@@ -1,0 +1,16 @@
+# a233 r1e2 ② RED — 8번 「가」 시험을 고치기 전 코드(opendart.go · assemble_laneb.go = HEAD fb226b92c)에 돌린 출력.
+# 실행: (tools/a233-lane-paper-compare) systemd-run … rtk proxy go test -count=1 -run 'TestR1e2CB' .
+# 시각 2026-12-15T18:43:46+09:00
+--- FAIL: TestR1e2CBDetailIncompleteLaneB (0.19s)
+    r1e2_cb_test.go:87: a: originals 2, detail 1: logic stop 0x… missing [], want undecided with cvbd_detail_incomplete only
+    r1e2_cb_test.go:95: e: originals 2, detail 2 but one filed after the stage: logic stop 0x… missing [], want undecided with cvbd_detail_incomplete only
+--- FAIL: TestR1e2CBDetailIncompleteLaneA (0.05s)
+    r1e2_cb_test.go:113: a: originals 2, detail 1: record {…기록 JSON 생략 — 실측 표본 기반 수치가 실림…}, want undecided (nil) with cvbd_detail_incomplete and logic_stop_undecided
+    r1e2_cb_test.go:113: a: originals 2, detail 1: candidate logic stop "", want nil
+--- FAIL: TestR1e2CBDetailIncompleteCached (0.04s)
+    r1e2_cb_test.go:134: first run (fetched): logic stop 0x… missing [], want undecided with cvbd_detail_incomplete only
+    r1e2_cb_test.go:136: second run (cache only): logic stop 0x… missing [], want undecided with cvbd_detail_incomplete only
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.286s
+FAIL
+rc=1

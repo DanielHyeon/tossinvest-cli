@@ -40,7 +40,14 @@ const (
 	ReasonGapProxyFirstLate     = "gap_proxy_first_trade_late"
 	ReasonGapProxyLastEarly     = "gap_proxy_last_trade_early"
 	ReasonLimitNotReached       = "limit_not_reached"
+	// ReasonOpenDelayed 는 그날 개장 시각이 진입 시각 이후라 진입 시각까지 정규장 봉이 있을 수 없다는 판정 불가 사유임
+	// (KR 수능일 · 연초 첫 거래일 10:00 개장 등 — 외부 리뷰 3번, 사람 회신 2026-12-15). 「데이터 없음」 류 사유와 리포트에서 가르려고 따로 둠.
+	ReasonOpenDelayed = "open_delayed"
 )
+
+// openDelayed 는 그날 개장 시각이 진입 시각과 같거나 뒤인지임(개장 시각 이름표 봉은 장 전 1분이라 같은 시각도 진입 봉이 없음).
+// 진입 시각은 시장별 절대 시각이라 이런 날은 갭 · 진입가 · 종목 시가를 잴 수 없음 — 빈 값을 정상으로 돌려주지 않고 판정 불가로 끝내려고 한 곳에서 판정함.
+func (s session) openDelayed() bool { return s.open >= s.entry }
 
 // gapProxyMaxOffsetMin 은 ONEQ 첫·마지막 체결 오프셋 α·β 의 상한(분)임(design D4, 사람 확정 6b).
 const gapProxyMaxOffsetMin = 5
@@ -72,6 +79,9 @@ func EntryPrice(cal SessionDay, bars []Bar) (Outcome, error) {
 	if err != nil {
 		return Outcome{}, err
 	}
+	if s.openDelayed() {
+		return Outcome{Status: StatusHeld, Reason: ReasonOpenDelayed, Label: hhmm(s.entry)}, nil // 지연 개장일 — 진입 봉이 있을 수 없어 그날 보류
+	}
 	if badAt(rb, s.entry) {
 		return Outcome{Status: StatusHeld, Reason: ReasonMinuteInvalid, Label: hhmm(s.entry)}, nil // 기준 봉 결함 → 그날 미체결
 	}
@@ -87,6 +97,9 @@ func SessionOpen(cal SessionDay, bars []Bar) (Outcome, error) {
 	s, rb, err := regular(cal, bars)
 	if err != nil {
 		return Outcome{}, err
+	}
+	if s.openDelayed() {
+		return Outcome{Status: StatusUnavailable, Reason: ReasonOpenDelayed}, nil // 지연 개장일 — 진입 시각까지 봉이 있을 수 없음
 	}
 	for _, b := range rb {
 		if b.min > s.entry {
@@ -112,6 +125,10 @@ func KRIndexGap(cal SessionDay, bars []Bar) (GapResult, error) {
 	s, rb, err := regular(cal, bars)
 	if err != nil {
 		return GapResult{}, err
+	}
+	if s.openDelayed() {
+		// 지연 개장일엔 아래 고리가 한 번도 안 돌아 빈 시가 · 현재가가 StatusOK 로 나갔음(외부 리뷰 3번) — 판정 불가로 끝냄.
+		return GapResult{Status: StatusUnavailable, Reason: ReasonOpenDelayed}, nil
 	}
 	var first, last minuteBar
 	for min := s.open + 1; min <= s.entry; min++ {
@@ -140,6 +157,9 @@ func USProxyGap(cal SessionDay, bars []Bar) (GapResult, error) {
 	s, rb, err := regular(cal, bars)
 	if err != nil {
 		return GapResult{}, err
+	}
+	if s.openDelayed() {
+		return GapResult{Status: StatusUnavailable, Reason: ReasonOpenDelayed}, nil // 지연 개장일 — 「첫 체결 늦음」 이 아니라 개장 지연으로 가름
 	}
 	var trades []minuteBar
 	for _, b := range rb {

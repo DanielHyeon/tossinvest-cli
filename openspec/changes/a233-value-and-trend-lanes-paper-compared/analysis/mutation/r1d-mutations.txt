@@ -1,0 +1,57 @@
+# a233 로트 D 구현자 변이 — 하네스 analysis/harness/r1d_mutation/mutate.py(공용 w2c_mutation 틀, 메모리 상한 6G, 사본 tools/a233-r1d-mut-<pid>), 대상 HEAD aba0675fe(③ 커밋), 2026-12-15.
+# 판정: 변이 30 = CAUGHT 30 · SURVIVED 0 · NOT_APPLIED 0, need/deny 어긋남 0(둘째 판 반영). 무변이 대조군 앞뒤 GREEN · 원본 sha256 불변 · HEAD 시작 = 끝(두 판 다).
+# 첫 판에서 K2 · K10 은 변이 꼴이 지역 변수 both 를 안 쓰게 만들어 빌드 실패(BUILD-FAIL — CAUGHT 로 세지 않음, BAD). 생존이 아니라 하네스 꼴 결함이라
+# 꼴만 「both || true」 · 「both && false」 로 고쳐 그 둘만 다시 돎(시험 추가 0). 아래 첫 판 전문 → 둘째 판 전문.
+#
+# ── 첫 판(gap · dup · kind 전부) ── $ python3 -I mutate.py <워크트리> gap dup kind
+SOURCE sha256 ba38d1df763f1d8ce5f4a624a4d7a587da80bd8b3bfff16d2cd97eef7b867beb
+CONTROL (무변이) SURVIVED []
+G1 [gap] CAUGHT OK | EntryPrice 지연 개장 가드 제거 | minute.go | need ['TestR1dOpenDelayedMinuteFunctions', 'TestR1dDelayedOpenFillPhase'] deny [] | 잡은 시험: TestR1dDelayedOpenFillPhase, TestR1dOpenDelayedMinuteFunctions, TestSessionCalendarInput
+G2 [gap] CAUGHT OK | SessionOpen 지연 개장 가드 제거 | minute.go | need ['TestR1dOpenDelayedMinuteFunctions'] deny [] | 잡은 시험: TestR1dOpenDelayedMinuteFunctions
+G3 [gap] CAUGHT OK | KRIndexGap 지연 개장 가드 제거(빈 값 ok 로 돌아감) | minute.go | need ['TestR1dOpenDelayedMinuteFunctions', 'TestR1dGapOKNeverEmpty', 'TestR1dDelayedOpenFillPhase'] deny [] | 잡은 시험: TestR1dDelayedOpenFillPhase, TestR1dGapOKNeverEmpty, TestR1dOpenDelayedMinuteFunctions
+G4 [gap] CAUGHT OK | USProxyGap 지연 개장 가드 제거 | minute.go | need ['TestR1dOpenDelayedMinuteFunctions', 'TestR1dGapOKNeverEmpty'] deny [] | 잡은 시험: TestR1dGapOKNeverEmpty, TestR1dOpenDelayedMinuteFunctions
+G5 [gap] CAUGHT OK | openDelayed >= → >(개장 = 진입 시각이 지연 아님) | minute.go | need ['TestR1dOpenDelayedMinuteFunctions', 'TestR1dGapOKNeverEmpty'] deny [] | 잡은 시험: TestR1dGapOKNeverEmpty, TestR1dOpenDelayedMinuteFunctions
+G6 [gap] CAUGHT OK | EntryPrice 사유를 옛 entry_minute_missing 으로 | minute.go | need ['TestR1dOpenDelayedMinuteFunctions', 'TestR1dDelayedOpenFillPhase'] deny [] | 잡은 시험: TestR1dDelayedOpenFillPhase, TestR1dOpenDelayedMinuteFunctions, TestSessionCalendarInput
+G7 [gap] CAUGHT OK | SessionOpen 사유를 옛 open_minute_missing 으로 | minute.go | need ['TestR1dOpenDelayedMinuteFunctions'] deny [] | 잡은 시험: TestR1dOpenDelayedMinuteFunctions
+G8 [gap] CAUGHT OK | KRIndexGap 사유를 gap_index_minute_missing 으로 | minute.go | need ['TestR1dOpenDelayedMinuteFunctions', 'TestR1dGapOKNeverEmpty', 'TestR1dDelayedOpenFillPhase'] deny [] | 잡은 시험: TestR1dDelayedOpenFillPhase, TestR1dGapOKNeverEmpty, TestR1dOpenDelayedMinuteFunctions
+G9 [gap] CAUGHT OK | USProxyGap 사유를 옛 gap_proxy_first_trade_late 로 | minute.go | need ['TestR1dOpenDelayedMinuteFunctions', 'TestR1dGapOKNeverEmpty'] deny [] | 잡은 시험: TestR1dGapOKNeverEmpty, TestR1dOpenDelayedMinuteFunctions
+G10 [gap] CAUGHT OK | KRIndexGap 가드가 빈 값 ok 를 냄 | minute.go | need ['TestR1dOpenDelayedMinuteFunctions', 'TestR1dGapOKNeverEmpty', 'TestR1dDelayedOpenFillPhase'] deny [] | 잡은 시험: TestR1dDelayedOpenFillPhase, TestR1dGapOKNeverEmpty, TestR1dOpenDelayedMinuteFunctions
+G11 [gap] CAUGHT OK | 리포트 개장 지연 줄이 entry_minute_missing 을 셈 | report.go | need ['TestR1dReportOpenDelayedLine'] deny [] | 잡은 시험: TestR1dReportOpenDelayedLine
+G12 [gap] CAUGHT OK | 리포트 개장 지연 줄 삭제 | report.go | need ['TestR1dReportOpenDelayedLine'] deny [] | 잡은 시험: TestR1dReportOpenDelayedLine, TestReportGoldenAndDeterministic, TestV5dOldLedgerReportUnchanged
+G13 [gap] CAUGHT OK | 사유 글자 값 바꿈 | minute.go | need ['TestR1dOpenDelayedMinuteFunctions', 'TestR1dDelayedOpenFillPhase', 'TestR1dReportOpenDelayedLine'] deny [] | 잡은 시험: TestR1dDelayedOpenFillPhase, TestR1dGapOKNeverEmpty, TestR1dOpenDelayedMinuteFunctions, TestR1dReportOpenDelayedLine
+D1 [dup] CAUGHT OK | 중복 검사 제거(빈 원장만 봄) | account.go | need ['TestR1dCheckRecordsRejectsDuplicateNewBuy', 'TestR1dFillPhaseRejectsDuplicateNewBuyState'] deny [] | 잡은 시험: TestR1dCheckRecordsRejectsDuplicateNewBuy, TestR1dFillPhaseRejectsDuplicateNewBuyState
+D2 [dup] CAUGHT OK | 키에서 시장을 뺌 | account.go | need ['TestR1dCheckRecordsAcceptsNonDuplicates'] deny [] | 잡은 시험: TestR1dCheckRecordsAcceptsNonDuplicates, TestR1dCheckRecordsRejectsDuplicateNewBuy, TestR1dFillPhaseRejectsDuplicateNewBuyState
+D3 [dup] CAUGHT OK | 키에서 계좌를 뺌 | account.go | need ['TestR1dCheckRecordsAcceptsNonDuplicates'] deny [] | 잡은 시험: TestBAndNoAvgByteIdentical, TestCLIVerifyAndReport, TestCleanInputByteIdenticalToBefore, TestDailyDefectScope, TestDayInputGuards, TestDayPhaseOrder, TestEntryDayExitAfterEntryLabel, TestEntryHeldNoCarry, TestExtendedHoursLedgerIdentical, TestFillPhaseIgnoresDayBar, TestL1VerifyRecomputes, TestLaneBDisclosureGapChangesOnlyTheReason, TestLaneBPriceReasonWinsWithoutChangingTrades, TestPendingAddAfterStopIsDropped, TestR1cRulesCheckStopsEveryCommand, TestR1cRulesCheckStopsEveryCommand/verify_report_rules-dump, TestR1dCheckRecordsAcceptsNonDuplicates, TestR1dCheckRecordsRejectsDuplicateNewBuy, TestR1dFillPhaseRejectsDuplicateNewBuyState, TestReportCarriesUniverseBasisAndLateFetchCount, TestReportGoldenAndDeterministic, TestReportHeadComesFirst, TestReportRefusesUnreadableUniverseFetchTime, TestRunHandsSupplierTheLedgerItJustComputed, TestRunKRLaneBAveragingAcrossDays, TestSignalPhaseMakesNoTrades, TestStateRejectsMalformedTree, TestStateRejectsSymlinkedTree, TestStateUnconfirmedDayNotWritten, TestVerifyCatchesTamper, TestVerifyCleanStatePasses
+D4 [dup] CAUGHT OK | 키에서 방향(매수)을 뺌 | account.go | need ['TestR1dCheckRecordsAcceptsNonDuplicates'] deny [] | 잡은 시험: TestR1dCheckRecordsAcceptsNonDuplicates
+D5 [dup] CAUGHT OK | 키에서 신규를 뺌 | account.go | need ['TestR1dCheckRecordsAcceptsNonDuplicates'] deny [] | 잡은 시험: TestR1dCheckRecordsAcceptsNonDuplicates
+D6 [dup] CAUGHT OK | 둘 이상 → 셋 이상 | account.go | need ['TestR1dCheckRecordsRejectsDuplicateNewBuy', 'TestR1dFillPhaseRejectsDuplicateNewBuyState'] deny [] | 잡은 시험: TestR1dCheckRecordsRejectsDuplicateNewBuy, TestR1dFillPhaseRejectsDuplicateNewBuyState
+D7 [dup] CAUGHT OK | 문구에서 종목을 뺌 | account.go | need ['TestR1dCheckRecordsRejectsDuplicateNewBuy', 'TestR1dFillPhaseRejectsDuplicateNewBuyState'] deny [] | 잡은 시험: TestR1dCheckRecordsRejectsDuplicateNewBuy, TestR1dFillPhaseRejectsDuplicateNewBuyState
+K1 [kind] CAUGHT OK | 판정 순서를 눌림 먼저로 되돌림(겹친 날 = 눌림) | lanea.go | need ['TestR1dEntryKindOverlapIsRecovery', 'TestR1dOverlapReentry', 'TestR1dOverlapSignalRecord'] deny [] | 잡은 시험: TestR1dEntryKindOverlapIsRecovery, TestR1dOverlapReentry, TestR1dOverlapSignalRecord
+K2 [kind] BUILD-FAIL BAD | 겹친 날 표시 늘 참 | lanea.go | need ['TestR1dOverlapSignalRecord'] deny [] | 잡은 시험: ./lanea.go:247:8: declared and not used: both
+K3 [kind] CAUGHT OK | 겹친 날 표시 늘 거짓 | lanea.go | need ['TestR1dEntryKindOverlapIsRecovery', 'TestR1dOverlapSignalRecord'] deny [] | 잡은 시험: TestR1dEntryKindOverlapIsRecovery, TestR1dOverlapSignalRecord
+K4 [kind] CAUGHT OK | 눌림만 맞는 날도 회복 | lanea.go | need ['TestR1dEntryKindOverlapIsRecovery', 'TestR1dOverlapReentry', 'TestR1dOverlapSignalRecord', 'TestLaneAPriceRules'] deny [] | 잡은 시험: TestCleanInputByteIdenticalToBefore, TestL1EntryBlockedAfterLogicStopSale, TestLaneAPriceRules, TestR1dEntryKindNoNewError, TestR1dEntryKindOverlapIsRecovery, TestR1dOverlapReentry, TestR1dOverlapSignalRecord, TestR1m2b2WindowBoundary, TestR1m2b2WindowBoundary/entry_ma20_pullback, TestR1m2bEntryMA20TwoSites, TestReentryWait
+K5 [kind] CAUGHT OK | 리포트 건수가 회복 신호 전부를 셈 | report.go | need ['TestR1dReportOverlapLine'] deny [] | 잡은 시험: TestR1dReportOverlapLine
+K6 [kind] CAUGHT OK | 리포트 겹침 줄 삭제 | report.go | need ['TestR1dReportOverlapLine'] deny [] | 잡은 시험: TestR1dReportOverlapLine, TestReportGoldenAndDeterministic, TestV5dOldLedgerReportUnchanged
+K7 [kind] CAUGHT OK | 거울 키 값 바꿈 | rules_dump.go | need ['TestRulesFileMatchesCode'] deny [] | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+K8 [kind] CAUGHT OK | 거울 키 삭제 | rules_dump.go | need ['TestRulesFileMatchesCode'] deny [] | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+K9 [kind] CAUGHT OK | 새 오류 길: 눌림인데 돌파를 못 재면 오류 | lanea.go | need ['TestR1dEntryKindNoNewError'] deny [] | 잡은 시험: TestR1dEntryKindNoNewError
+K10 [kind] BUILD-FAIL BAD | 신호 기록에 표지를 안 실음 | lanea.go | need ['TestR1dOverlapSignalRecord'] deny [] | 잡은 시험: ./lanea.go:247:8: declared and not used: both
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 ba38d1df763f1d8ce5f4a624a4d7a587da80bd8b3bfff16d2cd97eef7b867beb unchanged
+합계 BUILD-FAIL 2 · CAUGHT 28 · need/deny 어긋남 2
+rc 0
+aba0675fed693269c78f158e66b422de2de054fa
+#
+# ── 둘째 판(K2 · K10 만) ── $ python3 -I mutate.py <워크트리> K2 K10
+SOURCE sha256 ba38d1df763f1d8ce5f4a624a4d7a587da80bd8b3bfff16d2cd97eef7b867beb
+CONTROL (무변이) SURVIVED []
+K2 [kind] CAUGHT OK | 겹친 날 표시 늘 참 | lanea.go | need ['TestR1dOverlapSignalRecord'] deny [] | 잡은 시험: TestCleanInputByteIdenticalToBefore, TestR1dOverlapSignalRecord, TestReportGoldenAndDeterministic
+K10 [kind] CAUGHT OK | 신호 기록에 표지를 안 실음 | lanea.go | need ['TestR1dOverlapSignalRecord'] deny [] | 잡은 시험: TestR1dOverlapSignalRecord
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 ba38d1df763f1d8ce5f4a624a4d7a587da80bd8b3bfff16d2cd97eef7b867beb unchanged
+합계 CAUGHT 2 · need/deny 어긋남 0
+rc 0
+aba0675fed693269c78f158e66b422de2de054fa
+#
+# 묶음별: gap 13/13 CAUGHT · dup 7/7 CAUGHT · kind 10/10 CAUGHT(K2 · K10 은 둘째 판).
+# 안 잰 것: ③ 이 눌림 갈래 안에 더한 cross 의 일수 인자(laneAEntryMADays) 변이 — 브리프 최소 목록 밖, 이 판에 없음.

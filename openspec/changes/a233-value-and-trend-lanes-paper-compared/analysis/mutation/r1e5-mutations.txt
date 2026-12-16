@@ -1,0 +1,93 @@
+# a233 r1e5 변이 표 — 확인 단위 규칙(가 + 접수일 조건) · 보류 행 상세 대조 · 덮임 수 · 리포트 셈 줄.
+# 생산 커밋 0b382ac98 · 골든 커밋 98629edb3(브랜치 feat/a233-r1e5-cb-unit-rule, 시작 1692ab3bf). 하네스 harness/r1e5_mutation/mutate.py
+# (공용 w2c_mutation/mutate.py 위 — 사본 tools/a233-r1e5-mut-<pid> 에서만 변이 · 앵커 1회 일치 · 원본 sha256 불변 · 무변이 대조군 앞뒤 GREEN ·
+#  메모리 상한 systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 -p OOMPolicy=continue · 한 번에 한 판 · BUILD-FAIL · KILLED · PANIC 은 잡힌 것 아님).
+# 판정 OK = CAUGHT 이고 need 시험이 모두 잡았고 PANIC 없음.
+#
+## 1. 판 이력(원 출력 measurements/r1e5-mutation-run{1..5}.txt — 숨기지 않음)
+# 1판(40, 작업 트리 · 커밋 전): CAUGHT 33 · BUILD-FAIL 5 · SURVIVED 2 · 어긋남 8
+#   - BUILD-FAIL 5 = U4 · U11 · U14 · U16 · C1 — 변이가 쓰지 않는 import(cmp · strings) · 변수(covered · ok)를 남겨 빌드 실패. 하네스 앵커 문제(같은 뜻으로 다시 앉힘).
+#   - SURVIVED U9b(보류 행의 단계 날짜 거름 뺌) — 이유: TestR1e5CBUnitRule 의 「단계 뒤 접수 보류 행」 장면이 목록 접수일(rcept_dt)도 단계 뒤라
+#     목록 쪽 날짜 거름에서 먼저 빠져 접수번호 거름에 닿지 않음.
+#   - CAUGHT 인데 need 어긋남 U7(cvbdUnits 단계 날짜 거름 뺌) — 같은 이유로 TestR1e5CBUnitRule 이 못 잡고 옛 TestR1e2CBDetailIncompleteLaneB 만 잡음.
+#   - SURVIVED C5(상세 쪽을 단계 날짜 거름 전으로) — 새 꼴에서 동등 변이(§3).
+#   처분: 시험 장면 둘의 목록 접수일을 단계 날짜로(접수번호만 단계 뒤) — 생산 0줄. 이 고침은 생산 커밋 0b382ac98 에 같이 들어감(커밋 전 고침).
+# 2판(7 — U4 U7 U9b U11 U14 U16 C1, 고친 시험 · 다시 앉힌 앵커): CAUGHT 7 · 어긋남 0.
+# 3판(40 전부, 커밋 98629edb3): CAUGHT 39 · SURVIVED 1(C5) · PANIC 0. 단언 칸 계측이 통과한 시험의 t.Log 줄을 섞어 표에 쓰지 않음(하네스 고침).
+# 4판(U23~U26 — 분기 대조표를 쓰다 「없앤 변이」 가 직접 없던 가드 넷을 찾아 더함): CAUGHT 4 · 어긋남 0.
+# 5판(44 전부, 커밋 98629edb3, 단언 칸 계측 고친 뒤 — 이 표의 출처): CAUGHT 43 · SURVIVED 1(C5, 동등) · PANIC 0 · 원본 sha256 7987992e… 불변 · 대조군 앞뒤 GREEN.
+#
+## 2. 표 — 변이 id | 파일 | 바꾼 것 | 판정 | 잡은 시험 | 그 시험의 어느 단언(실패한 첫 파일:줄, 시험당 1 · 최대 3) | panic
+U1 | assemble_laneb.go | 덮개 소진 뺌(머리 행 하나가 여러 행을 덮음) | CAUGHT OK | TestR1e5CBUnitRule, TestR1e5UnitsDirect | TestR1e5CBUnitRule r1e5_cb_test.go:103; TestR1e5UnitsDirect r1e5_cb_test.go:162 | panic 없음
+U2 | assemble_laneb.go | 원 공시도 덮개로 셈 | CAUGHT OK | TestR1e5CBUnitRule, TestR1e5UnitsDirect | TestR1e5CBUnitRule r1e5_cb_test.go:66; TestR1e5UnitsDirect r1e5_cb_test.go:162 | panic 없음
+U3 | assemble_laneb.go | 순서 뒤집기(이른 것부터 훑음 — 옛 정정본이 새 원 공시를 덮음) | CAUGHT OK | TestR1e2CBDetailIncompleteLaneA, TestR1e2CBDetailIncompleteLaneB, TestR1e4CBBracketHeadNotOriginal, TestR1e4CBWindowMergeAppends, TestR1e5CBUnitRule, TestR1e5SameDay, TestR1e5UnitsDirect | TestR1e2CBDetailIncompleteLaneA r1e2_cb_test.go:115; TestR1e2CBDetailIncompleteLaneB r1e2_cb_test.go:89; TestR1e4CBBracketHeadNotOriginal r1e4_cb_test.go:122 | panic 없음
+U4 | assemble_laneb.go | 같은 날 접수번호 가름 뺌(입력 순서대로 — 1판 `return 0` 은 cmp 미사용 BUILD-FAIL, 2판에서 다시 앉 | CAUGHT OK | TestR1e5SameDay, TestR1e5UnitsDirect | TestR1e5SameDay r1e5_cb_test.go:116; TestR1e5UnitsDirect r1e5_cb_test.go:149 | panic 없음
+U4b | assemble_laneb.go | 같은 날은 서로 덮음(접수일 묶음마다 머리 행을 먼저 덮개로 셈 — 「같거나 늦어야」 를 접수일만으로) | CAUGHT OK | TestR1e5CBUnitRule, TestR1e5LaneA, TestR1e5SameDay | TestR1e5CBUnitRule r1e5_cb_test.go:61; TestR1e5LaneA r1e5_cb_test.go:137; TestR1e5SameDay r1e5_cb_test.go:114 | panic 없음
+U5 | assemble_laneb.go | 두 줄 순서 바꿈(머리 행이 자기를 덮음) | CAUGHT OK | TestR1e5CBUnitRule, TestR1e5LaneA, TestR1e5SameDay | TestR1e5CBUnitRule r1e5_cb_test.go:61; TestR1e5LaneA r1e5_cb_test.go:137; TestR1e5SameDay r1e5_cb_test.go:114 | panic 없음
+U6 | assemble_laneb.go | 접수번호 중복 걷기 뺌 | CAUGHT OK | TestR1e5UnitsDirect | TestR1e5UnitsDirect r1e5_cb_test.go:162 | panic 없음
+U7 | assemble_laneb.go | 단계 날짜 거름 뺌(옛 C4 와 같은 뜻) | CAUGHT OK | TestR1e2CBDetailIncompleteLaneB, TestR1e5CBUnitRule | TestR1e2CBDetailIncompleteLaneB r1e2_cb_test.go:99; TestR1e5CBUnitRule r1e5_cb_test.go:95 | panic 없음
+U8 | assemble_laneb.go | 보류 검사 뺌 | CAUGHT OK | TestAssembleLaneBLogicStopFromDocuments, TestR1e5CBUnitRule, TestR1e5LaneA | TestAssembleLaneBLogicStopFromDocuments assemble_laneb_test.go:588; TestR1e5CBUnitRule r1e5_cb_test.go:69; TestR1e5LaneA r1e5_cb_test.go:138 | panic 없음
+U9 | assemble_laneb.go | 보류 검사를 발행결정 없는 종목에만 | CAUGHT OK | TestR1e5CBUnitRule | TestR1e5CBUnitRule r1e5_cb_test.go:72 | panic 없음
+U9b | assemble_laneb.go | 보류 행의 단계 날짜 거름 뺌 | CAUGHT OK | TestR1e5CBUnitRule | TestR1e5CBUnitRule r1e5_cb_test.go:89 | panic 없음
+U10 | state.go | 두 사유 글자 맞바꿈 | CAUGHT OK | TestAssembleLaneBLogicStopFromDocuments, TestR1e2CBDetailIncompleteCached, TestR1e2CBDetailIncompleteLaneA, TestR1e2CBDetailIncompleteLaneB, TestR1e3CBDistinctFilingIDs, TestR1e4CBWindowMergeAppends, TestR1e5CBUnitRule, TestR1e5LaneA, TestR1e5ReportCounts, TestR1e5SameDay | TestAssembleLaneBLogicStopFromDocuments assemble_laneb_test.go:588; TestR1e2CBDetailIncompleteCached r1e2_cb_test.go:134; TestR1e2CBDetailIncompleteLaneA r1e2_cb_test.go:113 | panic 없음
+U11 | assemble_laneb.go | 덮임 수 0 고정(1판은 covered 미사용 BUILD-FAIL — 2판에서 _ = covered 로 다시 앉힘) | CAUGHT OK | TestR1e5CBUnitRule, TestR1e5SameDay | TestR1e5CBUnitRule r1e5_cb_test.go:72; TestR1e5SameDay r1e5_cb_test.go:116 | panic 없음
+U12 | assemble_laneb.go | 덮임 수를 행 수로 | CAUGHT OK | TestR1e5CBUnitRule, TestR1e5SameDay, TestR1e5UnitsDirect | TestR1e5CBUnitRule r1e5_cb_test.go:72; TestR1e5SameDay r1e5_cb_test.go:116; TestR1e5UnitsDirect r1e5_cb_test.go:165 | panic 없음
+U13 | assemble_laneb.go | 기록에 덮임 수를 안 실음 | CAUGHT OK | TestR1e5CBUnitRule, TestR1e5SameDay | TestR1e5CBUnitRule r1e5_cb_test.go:72; TestR1e5SameDay r1e5_cb_test.go:116 | panic 없음
+U14 | assemble_laneb.go | 접수번호 숫자 비교 → 문자열 비교(1판 strings.Compare 는 cmp 미사용 BUILD-FAIL — 2판에서 cmp | CAUGHT OK | TestR1e5UnitsDirect | TestR1e5UnitsDirect r1e5_cb_test.go:149 | panic 없음
+U15 | assemble_laneb.go | 숫자로 못 읽는 접수번호를 건너뜀(조용히 통과) | CAUGHT OK | TestR1e5UnitsDirect | TestR1e5UnitsDirect r1e5_cb_test.go:156 | panic 없음
+U16 | assemble_laneb.go | 접수일 열쇠 뺌(접수번호만으로 순서 — 1판 줄 삭제는 strings 미사용 BUILD-FAIL, 2판에서 a.date 자기  | CAUGHT OK | TestR1e5SameDay, TestR1e5UnitsDirect | TestR1e5SameDay r1e5_cb_test.go:122; TestR1e5UnitsDirect r1e5_cb_test.go:152 | panic 없음
+U17 | assemble_laneb.go | 보류 사유를 단위 확인 뒤에만 실음(두 사유 동시 · 상세 0건 옆 보류가 가려짐) | CAUGHT OK | TestR1e5CBUnitRule | TestR1e5CBUnitRule r1e5_cb_test.go:80 | panic 없음
+U18 | assemble_laneb.go | 보류 미확인이어도 cbOK 세움(사유는 싣고 판정은 됨) | CAUGHT OK | TestAssembleLaneBLogicStopFromDocuments, TestR1e5CBUnitRule, TestR1e5LaneA | TestAssembleLaneBLogicStopFromDocuments assemble_laneb_test.go:588; TestR1e5CBUnitRule r1e5_cb_test.go:69; TestR1e5LaneA r1e5_cb_test.go:138 | panic 없음
+U19 | report_cvbd.go | 리포트 줄 미확인 · 보류 두 수 맞바꿈 | CAUGHT OK | TestR1e5ReportCounts | TestR1e5ReportCounts r1e5_cb_test.go:186 | panic 없음
+U20 | report_cvbd.go | 리포트 줄 덮임 · 미확인 두 수 맞바꿈 | CAUGHT OK | TestR1e5ReportCounts | TestR1e5ReportCounts r1e5_cb_test.go:186 | panic 없음
+U21 | report_cvbd.go | 리포트 덮임을 행 합이 아니라 기록 수로 | CAUGHT OK | TestR1e5ReportCounts | TestR1e5ReportCounts r1e5_cb_test.go:186 | panic 없음
+U22 | report_cvbd.go | 기록 없는 기간을 0 으로 찍음 | CAUGHT OK | TestR1e5ReportCounts, TestReportGoldenAndDeterministic, TestV5dOldLedgerReportUnchanged | TestR1e5ReportCounts r1e5_cb_test.go:194; TestReportGoldenAndDeterministic report_test.go:524; TestV5dOldLedgerReportUnchanged v5d_oldledger_test.go:60 | panic 없음
+U23 | assemble_laneb.go | 덮개 없음 가드 뺌(cvbdUnits B7 — 덮개가 없어도 덮인 셈) | CAUGHT OK | TestR1e2CBDetailIncompleteCached, TestR1e2CBDetailIncompleteLaneA, TestR1e2CBDetailIncompleteLaneB, TestR1e3CBDistinctFilingIDs, TestR1e4CBWindowMergeAppends, TestR1e5CBUnitRule, TestR1e5LaneA, TestR1e5SameDay, TestR1e5UnitsDirect | TestR1e2CBDetailIncompleteCached r1e2_cb_test.go:134; TestR1e2CBDetailIncompleteLaneA r1e2_cb_test.go:113; TestR1e2CBDetailIncompleteLaneB r1e2_cb_test.go:87 | panic 없음
+U24 | assemble_laneb.go | 상세 없는 행 가드 뺌(cvbdUnits B6 — 상세 없는 행을 덮개 없이 통과) | CAUGHT OK | TestR1e2CBDetailIncompleteCached, TestR1e2CBDetailIncompleteLaneA, TestR1e2CBDetailIncompleteLaneB, TestR1e3CBDistinctFilingIDs, TestR1e4CBWindowMergeAppends, TestR1e5CBUnitRule, TestR1e5LaneA, TestR1e5SameDay, TestR1e5UnitsDirect | TestR1e2CBDetailIncompleteCached r1e2_cb_test.go:134; TestR1e2CBDetailIncompleteLaneA r1e2_cb_test.go:113; TestR1e2CBDetailIncompleteLaneB r1e2_cb_test.go:87 | panic 없음
+U25 | report_cvbd.go | 리포트 미확인 셈 조건 뺌(cvbdCountLine B4 — 모든 기록을 셈) | CAUGHT OK | TestR1e5ReportCounts | TestR1e5ReportCounts r1e5_cb_test.go:186 | panic 없음
+U26 | report_cvbd.go | 리포트 보류 셈 조건 뺌(cvbdCountLine B5 — 모든 기록을 셈) | CAUGHT OK | TestR1e5ReportCounts | TestR1e5ReportCounts r1e5_cb_test.go:186 | panic 없음
+C1 | assemble_laneb.go | 단위 규칙 가드 제거(1판 `if false` 는 ok 미사용 BUILD-FAIL — 2판에서 !ok && false 로) | CAUGHT OK | TestR1e2CBDetailIncompleteCached, TestR1e2CBDetailIncompleteLaneA, TestR1e2CBDetailIncompleteLaneB, TestR1e3CBDistinctFilingIDs, TestR1e4CBWindowMergeAppends, TestR1e5CBUnitRule, TestR1e5LaneA, TestR1e5SameDay | TestR1e2CBDetailIncompleteCached r1e2_cb_test.go:134; TestR1e2CBDetailIncompleteLaneA r1e2_cb_test.go:113; TestR1e2CBDetailIncompleteLaneB r1e2_cb_test.go:87 | panic 없음
+C2 | assemble_laneb.go | 경계 한 칸(덮개 하나로 덮인 정상 정정 거부 — 옛 < → <=) | CAUGHT OK | TestR1e2CBDetailIncompleteLaneA, TestR1e2CBDetailIncompleteLaneB, TestR1e4CBBracketHeadNotOriginal, TestR1e4CBWindowMergeAppends, TestR1e5CBUnitRule, TestR1e5SameDay, TestR1e5UnitsDirect | TestR1e2CBDetailIncompleteLaneA r1e2_cb_test.go:115; TestR1e2CBDetailIncompleteLaneB r1e2_cb_test.go:89; TestR1e4CBBracketHeadNotOriginal r1e4_cb_test.go:122 | panic 없음
+C3 | assemble_laneb.go | 머리 행도 원 공시로 셈(정상 정정 거부 — 옛 N 을 전체 행으로) | CAUGHT OK | TestR1e2CBDetailIncompleteLaneA, TestR1e2CBDetailIncompleteLaneB, TestR1e4CBBracketHeadNotOriginal, TestR1e4CBWindowMergeAppends, TestR1e5CBUnitRule, TestR1e5SameDay, TestR1e5UnitsDirect | TestR1e2CBDetailIncompleteLaneA r1e2_cb_test.go:115; TestR1e2CBDetailIncompleteLaneB r1e2_cb_test.go:89; TestR1e4CBBracketHeadNotOriginal r1e4_cb_test.go:122 | panic 없음
+C5 | assemble_laneb.go | 상세 쪽을 단계 날짜 거름 전으로 — 새 꼴에서는 동등 변이(1판 SURVIVED): got 은 접수번호 거름을 지난 id 로 | SURVIVED BAD |  | - | panic 없음
+#   ↳ r1e6 갱신(2026-12-16): C5 CAUGHT OK — 자리 핀 TestR1e6PinCvbdGotFromStageFiltered(r1e6_cb_test.go:116, r1e6-mutations.txt §4). 위 SURVIVED 는 r1e5 판 기록으로 그대로 둠.
+C6 | state.go | 사유 글자 값 바꿈 | CAUGHT OK | TestR1e2CBDetailIncompleteCached, TestR1e2CBDetailIncompleteLaneA, TestR1e2CBDetailIncompleteLaneB, TestR1e3CBDistinctFilingIDs, TestR1e4CBWindowMergeAppends, TestR1e5CBUnitRule, TestR1e5LaneA, TestR1e5ReportCounts, TestR1e5SameDay | TestR1e2CBDetailIncompleteCached r1e2_cb_test.go:134; TestR1e2CBDetailIncompleteLaneA r1e2_cb_test.go:113; TestR1e2CBDetailIncompleteLaneB r1e2_cb_test.go:87 | panic 없음
+C7 | assemble_laneb.go | 두 사유 순서 뒤집기(상세 0건이 새 사유로) | CAUGHT OK | TestAssembleLaneBLogicStopFromDocuments, TestAssembleLaneBLookAhead, TestL1tLaneAKRConvertibleBondUnconfirmed, TestR1e2CBDetailIncompleteLaneB, TestR1e5CBUnitRule | TestAssembleLaneBLogicStopFromDocuments assemble_laneb_test.go:627; TestAssembleLaneBLookAhead w3b_review_test.go:50; TestL1tLaneAKRConvertibleBondUnconfirmed l1_gaps_test.go:267 | panic 없음
+C8 | opendart.go | 창 합치기에서 원 공시 칸을 안 옮김(세션 경로에서 원 공시가 전부 머리 행으로 보임) | CAUGHT OK | TestR1e4CBWindowMergeAppends, TestR1e5CBUnitRule | TestR1e4CBWindowMergeAppends r1e4_cb_test.go:69; TestR1e5CBUnitRule r1e5_cb_test.go:66 | panic 없음
+C9 | opendart.go | 목록에서 원 공시 칸을 안 채움 | CAUGHT OK | TestR1e4CBBracketHeadNotOriginal, TestR1e4CBWindowMergeAppends, TestR1e5CBUnitRule | TestR1e4CBBracketHeadNotOriginal r1e4_cb_test.go:119; TestR1e4CBWindowMergeAppends r1e4_cb_test.go:69; TestR1e5CBUnitRule r1e5_cb_test.go:66 | panic 없음
+C10 | assemble_laneb.go | 판정 불가에서도 cbOK 를 세움 | CAUGHT OK | TestR1e2CBDetailIncompleteCached, TestR1e2CBDetailIncompleteLaneA, TestR1e2CBDetailIncompleteLaneB, TestR1e3CBDistinctFilingIDs, TestR1e4CBWindowMergeAppends, TestR1e5CBUnitRule, TestR1e5LaneA, TestR1e5SameDay | TestR1e2CBDetailIncompleteCached r1e2_cb_test.go:134; TestR1e2CBDetailIncompleteLaneA r1e2_cb_test.go:113; TestR1e2CBDetailIncompleteLaneB r1e2_cb_test.go:87 | panic 없음
+C11 | opendart.go | 대괄호 머리 행도 원 공시로 분류(정상 정정 거부) | CAUGHT OK | TestR1e2CBDetailIncompleteLaneA, TestR1e2CBDetailIncompleteLaneB, TestR1e4CBBracketHeadNotOriginal, TestR1e4CBWindowMergeAppends, TestR1e5CBUnitRule, TestR1e5SameDay | TestR1e2CBDetailIncompleteLaneA r1e2_cb_test.go:115; TestR1e2CBDetailIncompleteLaneB r1e2_cb_test.go:89; TestR1e4CBBracketHeadNotOriginal r1e4_cb_test.go:119 | panic 없음
+C12 | assemble_laneb.go | (= U6) 중복 걷기 뺌 — 옛 「원 공시 쪽 행 수」 의 새 꼴 | CAUGHT OK | TestR1e5UnitsDirect | TestR1e5UnitsDirect r1e5_cb_test.go:162 | panic 없음
+C13 | assemble_laneb.go | 상세가 하나라도 있으면 모든 행 확인(한 공시의 상세가 다른 공시 빠짐을 가림 — 옛 「상세 쪽 행 수」 의 새 꼴) | CAUGHT OK | TestR1e2CBDetailIncompleteCached, TestR1e2CBDetailIncompleteLaneA, TestR1e2CBDetailIncompleteLaneB, TestR1e3CBDistinctFilingIDs, TestR1e4CBWindowMergeAppends, TestR1e5CBUnitRule, TestR1e5LaneA, TestR1e5SameDay, TestR1e5UnitsDirect | TestR1e2CBDetailIncompleteCached r1e2_cb_test.go:134; TestR1e2CBDetailIncompleteLaneA r1e2_cb_test.go:113; TestR1e2CBDetailIncompleteLaneB r1e2_cb_test.go:87 | panic 없음
+C14 | assemble_laneb.go | 원 공시를 집합에 안 넣음(전부 머리 행 — 덮개가 늘어남) | CAUGHT OK | TestR1e5CBUnitRule, TestR1e5UnitsDirect | TestR1e5CBUnitRule r1e5_cb_test.go:66; TestR1e5UnitsDirect r1e5_cb_test.go:162 | panic 없음
+C15 | assemble_laneb.go | 상세 접수번호를 한 값으로 뭉갬(정상 입력 거부) | CAUGHT OK | TestAssembleLaneBLogicStopFromDocuments, TestR1e2CBDetailIncompleteLaneA, TestR1e2CBDetailIncompleteLaneB, TestR1e3CBDistinctFilingIDs, TestR1e4CBBracketHeadNotOriginal, TestR1e4CBWindowMergeAppends, TestR1e5CBUnitRule, TestR1e5LaneA, TestR1e5SameDay | TestAssembleLaneBLogicStopFromDocuments assemble_laneb_test.go:582; TestR1e2CBDetailIncompleteLaneA r1e2_cb_test.go:115; TestR1e2CBDetailIncompleteLaneB r1e2_cb_test.go:89 | panic 없음
+K3 | opendart.go | 창 합치기가 원 공시를 덮어씀 | CAUGHT OK | TestR1e4CBWindowMergeAppends | TestR1e4CBWindowMergeAppends r1e4_cb_test.go:69 | panic 없음
+K4 | opendart.go | [기재정정] 아닌 머리 행을 원 공시로 | CAUGHT OK | TestR1e4CBBracketHeadNotOriginal | TestR1e4CBBracketHeadNotOriginal r1e4_cb_test.go:119 | panic 없음
+#
+## 3. 동등 변이 C5 — 닫지 않음(시험으로 잡을 수 없는 꼴)
+# 변이: laneBLoad 의 got 을 sl.cb(단계 날짜 이하 상세) 대신 decs(거름 전 상세 전부)에서 만듦.
+# got 이 조회되는 자리는 둘뿐: cvbdUnits 의 행(B3 krFiledOnOrBefore(f.FilingID, day) 를 지난 id) · 보류 검사(B24 krFiledOnOrBefore(id, day) && !got[id]).
+# 상세와 목록 행은 같은 접수번호를 쓰므로 decs 에만 있는 키(접수번호 앞 8자리가 단계 날짜 뒤)는 두 자리 어디서도 조회되지 않음 → 판정 동일.
+# 이 동등성을 지키는 것은 U7(B3 거름) · U9b(B24 거름)이고 둘 다 잡힘. 옛 r1e2 의 C5 는 「상세 수」 를 셌기 때문에 의미가 있었음(새 꼴에는 수 대조가 없음).
+#
+## 4. 옛 cb 묶음(r1e-mutations.txt C1~C15) → 새 꼴 대응
+# 옛 C1  가드 제거(원 공시보다 상세가 적어도 확인)              → C1  `if !ok` 가드 제거(!ok && false)
+# 옛 C2  < → <=(원 공시 수만큼 온 정상 상세 거부)               → C2  `avail == 0` → `avail <= 1`(덮개 하나로 덮인 정상 정정 거부)
+# 옛 C3  N 을 정정 포함 전체 행으로                              → C3  head: false(머리 행도 원 공시)
+# 옛 C4  N 에서 단계 날짜 거름 빼기                              → U7  cvbdUnits 날짜 거름 뺌(같은 뜻 — 새 id)
+# 옛 C5  상세 쪽을 단계 날짜 거름 전 수로                        → C5  got 을 decs 에서(동등 — §3)
+# 옛 C6  사유 글자 값                                            → C6
+# 옛 C7  두 사유 순서 뒤집기                                     → C7  단위 규칙을 cvbd_unmatched 앞으로
+# 옛 C8  창 합치기에서 원 공시 칸 안 옮김                         → C8(opendart.go 앵커 그대로)
+# 옛 C9  목록에서 원 공시 칸 안 채움                             → C9(그대로)
+# 옛 C10 판정 불가에서도 cbOK                                    → C10
+# 옛 C11 대괄호 머리도 원 공시로 분류                            → C11(그대로)
+# 옛 C12 원 공시 쪽을 행 수로(같은 원 공시 두 창)                 → C12 = U6 중복 걷기 뺌
+# 옛 C13 상세 쪽을 행 수로(한 공시 상세 두 행이 다른 공시 빠짐을 가림) → C13 detail: len(got) > 0
+# 옛 C14 원 공시를 집합에 안 넣음                                → C14 _ = id(전부 머리 행 — 덮개가 늘어남)
+# 옛 C15 상세 접수번호를 한 값으로 뭉갬                          → C15 got[x.FilingID[:0]]
+# r1e4 K3 · K4(opendart.go)                                     → K3 · K4 앵커 그대로
+#
+## 5. 못 잡는 꼴(브리프 그대로 — 새로 알게 된 것 없음)
+# 무관한 늦은 정정본(대괄호 머리 행) + 잘린 상세: 늦은 머리 행 하나가 상세 없는 원 공시 하나를 덮어 확인 완료가 됨. 판정으로는 못 잡고
+# cvbd_covered_by_amendment(기록) · 리포트 셈 줄로만 드러남. 시험·변이 어디에도 이 꼴을 「잡힘」 으로 세지 않음.

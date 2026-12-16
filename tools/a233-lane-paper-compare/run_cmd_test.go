@@ -43,7 +43,8 @@ func TestSourceRecorderHashesReceivedBodyOnAllowListOnly(t *testing.T) {
 	}))
 	defer srv.Close()
 	at := time.Date(2026, 12, 4, 6, 45, 0, 0, time.UTC)
-	rec := &sourceRecorder{base: srv.Client().Transport, now: func() time.Time { return at }}
+	origin, _ := url.Parse(srv.URL) // 허용 기준 주소 = 이 시험의 로컬 서버(외부 리뷰 5번 — 기준 주소 없는 기록 전송은 전부 거절하므로 직접 만든 기록 전송도 줌)
+	rec := &sourceRecorder{base: srv.Client().Transport, now: func() time.Time { return at }, origin: origin}
 	hc := &http.Client{Transport: rec}
 	get := func(path string) (string, error) {
 		resp, err := hc.Get(srv.URL + path)

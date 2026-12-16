@@ -1,0 +1,13 @@
+# a233 로트 D ② ⓑ — 신규 매수 중복 가드가 거부할 정상 입력이 있는지(하네스 analysis/harness/r1d_dupscan/scan.py — CheckRecords 첫 줄 계측, 사본 · 메모리 상한 6G).
+# ── 판 1: ① 커밋 7cf60bf4e 트리(가드 없음 · r1d_dup_test.go 없음)에서 시험 전건(776 — 771 + ① 다섯) — 이 셈이 0 이라 가드를 넣음 ──
+go test rc 0 ['ok  \tgithub.com/JungHoonGhae/tossinvest-cli/tools/a233-r1d-dupscan-327759\t87.246s']
+CheckRecords 호출 2493 · 주문 줄 749
+new_buy_dup: 0건 · 시험 0개 [] · 보기 []
+side_dup: 0건 · 시험 0개 [] · 보기 []
+buy_and_sell: 0건 · 시험 0개 [] · 보기 []
+# ── 판 2(양성 대조): r1d_dup_test.go 를 더한 뒤 그 시험만(-run 'TestR1dCheckRecords|TestR1dFillPhaseRejects', 가드 없음 — RED) — 계측이 중복 원장을 실제로 봄 ──
+go test rc 1 ['FAIL']
+CheckRecords 호출 9 · 주문 줄 19
+new_buy_dup: 4건 · 시험 2개 ['TestR1dCheckRecordsRejectsDuplicateNewBuy', 'TestR1dFillPhaseRejectsDuplicateNewBuyState'] · 보기 [('TestR1dCheckRecordsRejectsDuplicateNewBuy', 'A', 'KR', 'P', 2), ('TestR1dCheckRecordsRejectsDuplicateNewBuy', 'B', 'KR', 'Q', 3), ('TestR1dCheckRecordsRejectsDuplicateNewBuy', 'A', 'US', 'P', 2), ('TestR1dFillPhaseRejectsDuplicateNewBuyState', 'A', 'KR', 'P', 2)]
+side_dup: 5건 · 시험 3개 ['TestR1dCheckRecordsAcceptsNonDuplicates', 'TestR1dCheckRecordsRejectsDuplicateNewBuy', 'TestR1dFillPhaseRejectsDuplicateNewBuyState'] · 보기 [('TestR1dCheckRecordsRejectsDuplicateNewBuy', 'A', 'KR', 'P', 'buy', 2), ('TestR1dCheckRecordsRejectsDuplicateNewBuy', 'B', 'KR', 'Q', 'buy', 3), ('TestR1dCheckRecordsRejectsDuplicateNewBuy', 'A', 'US', 'P', 'buy', 2), ('TestR1dCheckRecordsAcceptsNonDuplicates', 'A', 'KR', 'P', 'buy', 2), ('TestR1dFillPhaseRejectsDuplicateNewBuyState', 'A', 'KR', 'P', 'buy', 2)]
+buy_and_sell: 1건 · 시험 1개 ['TestR1dCheckRecordsAcceptsNonDuplicates'] · 보기 [('TestR1dCheckRecordsAcceptsNonDuplicates', 'A', 'KR', 'P')]

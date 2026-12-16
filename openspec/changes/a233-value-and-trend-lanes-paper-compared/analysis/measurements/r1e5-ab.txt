@@ -1,0 +1,80 @@
+# a233 r1e5 A/B — harness/r1e5_ab/ab.py(r1m_ab prep · run · stamp 재사용 + 시험 이름 계측), 옛 1692ab3bf(시작) ↔ 새 작업 트리(편집 뒤 · 커밋 전, HEAD 1692ab3bf 시작 = 끝).
+# 1판은 TestW3cbBadRecordValuesFailReport 의 inputs 여섯 순번(맵 순회 순서 — r1e-ab.txt 에도 같은 순번이 순서만 다름)이 다중집합 비교에 inputs 를 안 넣어 BAD 6 → 하네스를 넓혀 2판. 1판 출력도 아래에 그대로.
+
+## 1판
+old 1692ab3bf · new worktree · HEAD 1692ab3bfce9aa6ed9e27c6503858f67dbbc0de8 · 새 쪽에서 뺀 시험 파일 ['r1e5_cb_test.go']
+두 쪽이 바이트가 다른 시험 파일(새 쪽은 새 바이트로 돎): ['assemble_laneb_test.go']
+판 옛 2026-12-14 ca6691153ef7 · 새 2026-12-14 ca6691153ef7
+old: go test rc 0
+new: go test rc 0
+stages old 2746 new 2746 · reports old 180 new 180
+{"BAD": 6, "accounts.json_same": 2746, "inputs_same": 2740, "reports": 180, "reports_line_with_values": 39, "reports_same_without_new_line": 180, "signals.json_same": 2746, "stages": 2746}
+규칙이 바꾼 inputs 자리(시험 · 자리):
+BAD ('002608', 'inputs(other)', 'TestW3cbBadRecordValuesFailReport', 'days/KR/2027-01-04/signals')
+BAD ('002610', 'inputs(other)', 'TestW3cbBadRecordValuesFailReport', 'days/KR/2027-01-04/signals')
+BAD ('002612', 'inputs(other)', 'TestW3cbBadRecordValuesFailReport', 'days/KR/2027-01-04/signals')
+BAD ('002614', 'inputs(other)', 'TestW3cbBadRecordValuesFailReport', 'days/KR/2027-01-04/signals')
+BAD ('002616', 'inputs(other)', 'TestW3cbBadRecordValuesFailReport', 'days/KR/2027-01-04/signals')
+BAD ('002618', 'inputs(other)', 'TestW3cbBadRecordValuesFailReport', 'days/KR/2027-01-04/signals')
+HEAD 시작 = 끝: True
+rc=1
+
+## 2판(최종)
+old 1692ab3bf · new worktree · HEAD 1692ab3bfce9aa6ed9e27c6503858f67dbbc0de8 · 새 쪽에서 뺀 시험 파일 ['r1e5_cb_test.go']
+두 쪽이 바이트가 다른 시험 파일(새 쪽은 새 바이트로 돎): ['assemble_laneb_test.go']
+판 옛 2026-12-14 ca6691153ef7 · 새 2026-12-14 ca6691153ef7
+old: go test rc 0
+new: go test rc 0
+stages old 2746 new 2746 · reports old 180 new 180
+갈린 순번(맵 순회 순서 — 다중집합 동일): 002608 002610 002612 002614 002616 002618
+{"BAD": 0, "accounts.json_same": 2746, "inputs_same": 2740, "permuted_same_bytes": 6, "reports": 180, "reports_line_with_values": 39, "reports_same_without_new_line": 180, "signals.json_same": 2746, "stages": 2746}
+규칙이 바꾼 inputs 자리(시험 · 자리):
+HEAD 시작 = 끝: True
+rc=0
+
+## 판정
+- 단계 2746 · signals 2746/2746 · accounts 2746/2746 바이트 동일, inputs 2740 동일 + 6 순서만 다름, 규칙이 바꾼 inputs 자리 0(단계 산출물에 보류 행 · 정정본 꼴이 든 레인 B · 레인 A 기록이 없음).
+- 리포트 180/180 이 새 머리 줄 한 줄을 지우면 옛 쪽과 바이트 동일. 그 줄이 값을 찍은 리포트 39 · 0 아닌 값 0(reports_line_nonzero 키 없음).
+- 의도한 판정 변화(보류 행만 · 상세 없음 → cvbd_held_unconfirmed)는 단계 산출물 밖(조립 단위 시험)에만 있음 — r1e5-cbscan.txt 의 4 자리.
+
+## 3판 — 커밋 ↔ 커밋(옛 1692ab3bf ↔ 새 98629edb3 — 생산 커밋 0b382ac98 + 골든 커밋, 시험 장면 고친 뒤). 명령: TMPDIR=<scratch> python3 -I harness/r1e5_ab/ab.py <워크트리> 1692ab3bf 98629edb3
+# 3판 첫 시도: BAD 14 = inputs(other) 6(TestW3cbBadRecordValuesFailReport — 1·2판과 같은 순번) + REL 4(TestR1d3NoValidBarCountIgnoresOtherReasons) + report 4(TestW3ccRevertLineSecond · TestW3ccAuditUnconfirmedRatio).
+#   REL 이 허용 목록에 없어 다중집합 대조가 통째로 건너뛰어짐. 셋 다 map 순회 시험(rg: for … range map[…]). 하네스 허용 목록에 REL 을 더함(다중집합은 REL 을 튜플에 담아 엄격함 그대로).
+#   ※ 다시 돌린 둘째 시도에서는 REL · report 순번 섞임이 다시 일어나지 않아 넓힌 갈래는 실행되지 않았음 — 첫 시도의 REL 4 · report 4 가 「순서만 다름」 이라는 것은 측정이 아니라 원인 추정(map 순회 시험)임.
+# 첫 시도 원 출력:
+#   old 1692ab3bf · new 98629edb3 · HEAD 98629edb3c1f352a77b0f7045a5020bf2e344406 · 새 쪽에서 뺀 시험 파일 ['r1e5_cb_test.go']
+#   두 쪽이 바이트가 다른 시험 파일(새 쪽은 새 바이트로 돎): ['assemble_laneb_test.go']
+#   판 옛 2026-12-14 ca6691153ef7 · 새 2026-12-14 ca6691153ef7
+#   old: go test rc 0
+#   new: go test rc 0
+#   stages old 2746 new 2746 · reports old 180 new 180
+#   {"BAD": 14, "accounts.json_same": 2742, "inputs_same": 2736, "reports": 180, "reports_line_with_values": 39, "reports_same_without_new_line": 176, "signals.json_same": 2742, "stages": 2746}
+#   규칙이 바꾼 inputs 자리(시험 · 자리):
+#   BAD ('000359', 'REL', 'TestR1d3NoValidBarCountIgnoresOtherReasons')
+#   BAD ('000360', 'REL', 'TestR1d3NoValidBarCountIgnoresOtherReasons')
+#   BAD ('000361', 'REL', 'TestR1d3NoValidBarCountIgnoresOtherReasons')
+#   BAD ('000362', 'REL', 'TestR1d3NoValidBarCountIgnoresOtherReasons')
+#   BAD ('002608', 'inputs(other)', 'TestW3cbBadRecordValuesFailReport', 'days/KR/2027-01-04/signals')
+#   BAD ('002610', 'inputs(other)', 'TestW3cbBadRecordValuesFailReport', 'days/KR/2027-01-04/signals')
+#   BAD ('002612', 'inputs(other)', 'TestW3cbBadRecordValuesFailReport', 'days/KR/2027-01-04/signals')
+#   BAD ('002614', 'inputs(other)', 'TestW3cbBadRecordValuesFailReport', 'days/KR/2027-01-04/signals')
+#   BAD ('002616', 'inputs(other)', 'TestW3cbBadRecordValuesFailReport', 'days/KR/2027-01-04/signals')
+#   BAD ('002618', 'inputs(other)', 'TestW3cbBadRecordValuesFailReport', 'days/KR/2027-01-04/signals')
+#   BAD ('R000153', 'report', 'TestW3ccRevertLineSecond')
+#   BAD ('R000154', 'report', 'TestW3ccRevertLineSecond')
+#   BAD ('R000162', 'report', 'TestW3ccAuditUnconfirmedRatio')
+#   BAD ('R000163', 'report', 'TestW3ccAuditUnconfirmedRatio')
+#   HEAD 시작 = 끝: True
+#   rc=1
+# 둘째 시도(이 판의 결과):
+old 1692ab3bf · new 98629edb3 · HEAD 98629edb3c1f352a77b0f7045a5020bf2e344406 · 새 쪽에서 뺀 시험 파일 ['r1e5_cb_test.go']
+두 쪽이 바이트가 다른 시험 파일(새 쪽은 새 바이트로 돎): ['assemble_laneb_test.go']
+판 옛 2026-12-14 ca6691153ef7 · 새 2026-12-14 ca6691153ef7
+old: go test rc 0
+new: go test rc 0
+stages old 2746 new 2746 · reports old 180 new 180
+갈린 순번(맵 순회 순서 — 다중집합 동일): 002608 002610 002612 002614 002616 002618 · 시험 ['TestW3cbBadRecordValuesFailReport']
+{"BAD": 0, "accounts.json_same": 2746, "inputs_same": 2740, "permuted_same_bytes": 6, "reports": 180, "reports_line_with_values": 39, "reports_same_without_new_line": 180, "signals.json_same": 2746, "stages": 2746}
+규칙이 바꾼 inputs 자리(시험 · 자리):
+HEAD 시작 = 끝: True
+rc=0

@@ -608,6 +608,14 @@ func (a *Account) fillDay(c *dayCtx, fills Fills, marks map[string]*big.Rat, cap
 			}
 		}
 	}
+	// 그날 결함 봉이 있었던 보유 종목이 그 뒤 유효 봉 없이 장을 마치면(표시가 안 풀린 채 남음) 손절을 끝내 못 잰 것 — 사람이 보게 사건 하나를 남김
+	// (외부 리뷰 1번 「가」, D10 125). 유효 봉이 뒤따랐으면 stopAt 이 표시를 풀었으므로 사건 없음. 그날 분봉이 통째로 없는 종목은 bad 가 비어
+	// 위(why)의 exit_unavailable 로만 셈. 표시 자체는 그대로 원장에 남아 다음 거래일 첫 유효 봉에서 지연 손절.
+	for _, sym := range syms {
+		if i, h := a.position(m, sym); h && a.Positions[i].StopUnjudged && len(bad[sym]) > 0 {
+			log.event(a, m, sym, EventExitUnavailable, ReasonBarMalformedNoValidBar, "")
+		}
+	}
 	for sym := range sells {
 		if _, h := a.position(m, sym); !h {
 			delete(sells, sym) // 손절 등으로 이미 닫힌 종목의 시가 매도는 지움

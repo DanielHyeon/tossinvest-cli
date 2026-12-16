@@ -1,0 +1,9 @@
+# a233 로트 D — 옛 변이 하네스(analysis/harness/*/mutate.py) 앵커 표류 셈. 하네스 r1d_anchor_scan/scan.py, 옛 = 로트 D 시작 fdbd1f2e4, 새 = 작업 트리 aba0675fe(③ 커밋 뒤).
+# ①② 뒤(작업 트리 = ② 직전)에도 같은 셈을 했고 그때는 0 이었음(양성 대조: minute.go 후보 앵커 20 · lanea.go 145 를 찾음).
+$ python3 -I openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/r1d_anchor_scan/scan.py <워크트리> fdbd1f2e4
+r1m2b2_mutation | var ? | lanea.go | 2 | up, err := cross(s, laneAEntryMADays, true)
+r1m2b_mgr_mutation | var ? | lanea.go | 2 | up, err := cross(s, laneAEntryMADays, true)
+어긋난 앵커: 2 · 하네스 2
+# → 어긋난 상수 E2 = "up, err := cross(s, laneAEntryMADays, true)" — ③ 의 laneAEntrySetup 이 눌림 갈래 안에 「if up, err := cross(s, laneAEntryMADays, true); …」 를 더해 한 번 → 두 번.
+#   그 상수를 쓰는 옛 변이: r1m2b2_mutation D3 · D4(진입 회복 돌파 자리 ±1), r1m2b_mgr_mutation S2a · S2b(cross 자리만 20 → 21 / 19). 다시 돌리면 NOT_APPLIED(앵커 1회 단언).
+#   이 넷이 지키던 것(회복 돌파 cross 의 일수 인자)은 지금 자리가 둘(눌림 갈래 안 · 밖) — 로트 D 변이는 그 일수를 바꾸지 않음(새 자리의 일수 변이 없음 — 보고 항목).

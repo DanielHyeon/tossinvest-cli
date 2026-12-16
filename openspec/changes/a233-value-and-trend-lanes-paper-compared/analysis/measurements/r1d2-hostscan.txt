@@ -1,0 +1,27 @@
+# a233 로트 D 둘째 묶음 ④-4 — 「주소 검사가 거절할 정상 요청」 셈(하네스 analysis/harness/r1d2_scan/scan.py host — sourceRecorder.RoundTrip 첫 줄 계측 +
+# openRecordedOfficial 이 연 클라이언트의 BaseURL 을 기록 전송별로 적음, 사본 · 메모리 상한 6G). 트리 = b98bfd7d9(가드 없음 · 새 시험 없음), 2026-12-15. HEAD 시작 = 끝.
+# 판정: 기준 주소가 있는 기록 전송의 요청 919(33 시험 · GET 5 경로 무리 + 토큰 POST 4)에서 scheme · host · port 불일치 0 → 가드가 거절할 정상 요청 0.
+#   기준 주소 없는 기록 전송(시험이 struct 리터럴로 직접 만든 것)은 TestSourceRecorderHashesReceivedBodyOnAllowListOnly 하나 · 요청 11 · 주소 1개(그 시험의 로컬 서버) —
+#   가드는 기준 주소 없는 기록 전송을 전부 거절하므로(빈 기준 주소 = 허용 0, 시험만 검사를 끄는 길을 두지 않음) 이 시험 픽스처에 그 서버 주소를 기준 주소로 한 줄 더함(run_cmd_test.go).
+# 첫 판(같은 트리)은 계측 자체가 Client.BaseURL 을 써서 이름 화이트리스트 census(TestOfficialClientNamesEqualWhitelist)가 RED 라 결과 무효였음 —
+#   계측 사본의 화이트리스트에 그 이름 하나를 더해 다시 돎(아래 전문). 생산 ④ 도 같은 이름을 쓰므로 같은 한 줄을 static_official_test.go 에 더함.
+# 양성 대조(pos): 사본에 더한 지어낸 시험 하나가 기준 주소 A 로 연 기록 전송에 다른 포트 B 로 GET 하나 → 불일치 1 로 잡힘(계측이 눈멀지 않음).
+#
+  b98bfd7d9840689cc07de1174dc5655306e27e67
+  ### host pos
+  go test rc 0 ['ok  \tgithub.com/JungHoonGhae/tossinvest-cli/tools/a233-r1d2-scan-1687695\t0.006s']
+  RoundTrip 요청 1 · 기준 주소 있는 기록 전송의 요청 1 · 그중 scheme·host·port 불일치 1
+  기준 주소 있는 요청의 (메서드, 경로 머리) 분포: {('GET', '/api/v1/candles'): 1}
+  기준 주소 있는 요청의 시험 수: 1 · 기준 주소 scheme 집합: ['http']
+    MISMATCH TestZZScanHostPositive GET http 127.0.0.1 40155 /api/v1/candles origin http://127.0.0.1:40633
+  기준 주소 없는 기록 전송(시험이 직접 만듦)의 요청 0 · 시험 0:
+  exit 0
+  ### host
+  go test rc 0 ['ok  \tgithub.com/JungHoonGhae/tossinvest-cli/tools/a233-r1d2-scan-1688248\t162.374s']
+  RoundTrip 요청 930 · 기준 주소 있는 기록 전송의 요청 919 · 그중 scheme·host·port 불일치 0
+  기준 주소 있는 요청의 (메서드, 경로 머리) 분포: {('GET', '/api/v1/candles'): 348, ('GET', '/api/v1/market-indicators'): 253, ('GET', '/api/v1/market-calendar'): 152, ('GET', '/api/v1/stocks'): 116, ('GET', '/api/v1/prices'): 46, ('POST', '/oauth2/token'): 4}
+  기준 주소 있는 요청의 시험 수: 33 · 기준 주소 scheme 집합: ['http']
+  기준 주소 없는 기록 전송(시험이 직접 만듦)의 요청 11 · 시험 1:
+    TestSourceRecorderHashesReceivedBodyOnAllowListOnly: 서로 다른 (scheme, host, port) 1개
+  exit 0
+  b98bfd7d9840689cc07de1174dc5655306e27e67

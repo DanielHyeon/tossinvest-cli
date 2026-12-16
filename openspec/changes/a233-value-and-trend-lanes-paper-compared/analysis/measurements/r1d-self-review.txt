@@ -1,0 +1,30 @@
+# a233 로트 D 자체 리뷰 — gstack /review 1회(브리프 「자체 리뷰」), 범위 fdbd1f2e4..aba0675fe · tools/a233-lane-paper-compare 만(2026-12-15).
+# 방법: 핵심 체크리스트(CRITICAL · INFORMATIONAL) + 전문가 다섯(testing · maintainability · security · performance · simplification — 서로 모름, 읽기 전용,
+#   go test · build 금지) + 적대 패스 1(Claude 하위 에이전트, "Think like an attacker and a chaos engineer") + red team 1(앞 결과를 받고 놓친 것만).
+# 외부 리뷰(Codex)는 브리프 금지라 돌리지 않음 — 외부 범위 없음(missing coverage). 시험 · 골든 파일은 보안 · 적대 · red team 에서 요약 모드(diff --stat)로만 읽음.
+# 고친 것 0(편집 없는 한 판 — converged). 아래 항목은 전부 Manager · 사람 판단으로 넘김.
+
+PR type: application
+Scope Check: CLEAN(브리프 ①②③ 셋 다 구현 · 시험 있음) — Diff read: full(14 파일). 기록 커밋(변이 · FLM · 측정)은 이 리뷰 뒤.
+Undeclared behavior changes: 없음(①의 session_test.go 기대 사유 변경은 커밋 메시지 · 보고에 적음).
+Gate edits: 9 listed(이 도구 안), 4 read(골든 둘의 세 덩이 RH-3? · session_test.go 한 줄), findings 2 — 0 kept, 0 restored, 2 open(하위 에이전트라 사람에게 직접 못 물음 — 권고는 B Keep):
+  - RH-3? 골든 둘(da0474075be5 · 16428fefb8f9 · bf6f34fcf1f7): 판 sha 줄 + 새 줄 둘. 주인 소스(report.go · rules 거울)와 같은 커밋에서 바뀜, A/B c1 · c3 가 「더한 줄 · 판 표시만」 을 쟀음 — 권고 B(verified: r1d-ab.txt).
+  - session_test.go(4f89875005f1) 150행 기대 entry_minute_missing → open_delayed: 브리프 ① 의 의도된 사유 변경(사람 회신 3번) — 권고 B(verified: 브리프 3번 · r1d-red.txt ① RED). 브리프의 「기존 시험은 새 줄 · 판 도장 때문일 때만」 밖이라 이탈로 보고.
+  (gstack-gate-diff 전체 listed=160 · RH-1:1 은 그때 돌던 변이 사본 tools/a233-r1d-mut-* 의 파일 — 커밋 대상 아님.)
+
+Pre-Landing Review: 0 issues (0 critical, 0 informational) — 차단 결함 없음. 사람 판단 거리(결함으로 세지 않음):
+1. [적대 #1, Low, FIXABLE 표지] report.go 겹침 줄이 통과 못 한 신호 · 손절 기록 없는 종목까지 셈(「10건」 인데 바뀐 주문 0 가능). 브리프 문구는 「겹친 신호 건수」 라 지금 구현이 브리프 그대로 —
+   「통과한 신호만」 또는 「실제로 풀린 재진입」 으로 셀지는 사람 결정. 고치지 않음.
+2. [적대 #4 + red team] 거울을 같은 판 글자(2026-12-14)로 다시 씀(브리프 지시) — 옛 단계의 sha cc5e15be82ce 는 이제 저장소의 어떤 파일과도 안 맞음,
+   docs/a233-rules-editions.md 가 아직 cc5e15be82ce 를 적고 있음(브리프 허용 파일 밖이라 안 고침). red team: 앞선 같은 글자 재기록은 「규칙 값 안 바뀜」 이 근거였고
+   이번엔 판정 규칙이 바뀜 — D10 111 (ㄱ) 이 막으려던 경우와 겹침. 판 글자를 올릴지 · 편집 표에 줄을 더할지 사람 결정.
+3. [적대 #5] 이 변경 전에 쓴 상태 폴더에 겹친 날 · 지연 개장일이 있으면 Verify(재계산 바이트 비교)가 어긋남. 저장소 픽스처는 A/B 로 0 단계 — 저장소 밖 상태 폴더는 미확인.
+4. [적대 #3] 공식 달력 응답이 지연 개장을 실제로 10:00 으로 알리는지 미측정(실 API 금지) — 다음 실제 사례(2027-01-04 첫 거래일 등)에서 확인 거리.
+5. [적대 #2] 「개장 지연」 줄은 B · B-noavg 가 구조상 늘 0(LimitFill 은 그대로, 지연 개장일 지정가는 개장 뒤 봉으로 체결) — 「B 는 영향 없음」 으로 읽힐 수 있음. 지연 개장일 수 자체는 안 셈.
+6. [red team, conf 5] laneAEntryKind 는 이제 시험만 부름(생산 호출자 laneACheck 는 laneAEntrySetup) — 새 생산 호출자가 감싸기를 쓰면 표지를 잃음. 브리프가 계약 보존을 요구해 남김.
+[ADVISORY] simplification(conf 7): report.go 682 「개장 지연」 셈이 바로 위 「진입 보류」 셈과 사유 상수만 다름 — 지역 클로저 하나로 8줄 줄일 수 있음(출력 바이트 같음). 적용 안 함(선택).
+
+전문가 결과: testing NO FINDINGS · maintainability NO FINDINGS · security NO FINDINGS(fixture 요약 모드, ② 가 FillPhase · SignalPhase 앞뒤 둘 다에서 돎 · 정상 원장 거절 없음 확인) ·
+  performance NO FINDINGS · simplification 1(advisory). 적대: 5건 전부 Low · Blocks no. red team: 1건(conf 5, INFORMATIONAL).
+Quality score(전문가 비자문 결함 기준): 10.0
+# 기록: gstack review-log completed:false — 4.7 탐색 QA 탐침을 따로 돌리지 않음(변이 판이 도는 중이라 시험 실행 금지; 대신 시험 전건 784/0 · A/B · 변이가 행동 증거) · 외부(Codex) 범위 없음. converged:true(편집 0).

@@ -1,0 +1,11 @@
+old fd7ee24bf · new 9b3fdc2ad · HEAD 9b3fdc2adf46e522ea500547a7b330e3fe3fe8c8 · 새 쪽에서 뺀 시험 파일 ['r1e6_cb_test.go', 'r1e6_report_test.go'] · r1e6_report_test.go 는 도우미로 되살림(Test 2개 끔)  · 장면 시험(레인 A 조립 단계 하나)
+두 쪽이 바이트가 다른 시험 파일(새 쪽은 새 바이트로 돎): ['r1e5_cb_test.go']
+판 옛 2026-12-14 ca6691153ef7 · 새 2026-12-14 ca6691153ef7
+old: go test rc 0
+new: go test rc 0
+stages old 2754 new 2754 · reports old 183 new 183
+갈린 순번(맵 순회 순서 — 다중집합 동일): 002614 002616 002618 002620 002622 002624 · 시험 ['TestW3cbBadRecordValuesFailReport']
+{"BAD": 0, "accounts.json_same": 2754, "inputs_new_field_only": 1, "inputs_same": 2747, "permuted_same_bytes": 6, "reports": 183, "reports_laneA_values": 7, "reports_laneB_nonzero": 1, "reports_laneB_nonzero_in:TestR1e5ReportCounts": 1, "reports_laneB_values": 41, "reports_same_without_count_lines": 183, "signals.json_same": 2754, "stages": 2754, "stages_with_lane_a_records": 20}
+새 칸이 바꾼 inputs 자리(시험 · 자리):
+    TestZZR1e6ABScene · lane_a_logic_stops ZZT001: cvbd_covered_by_amendment 0 → 1
+HEAD 시작 = 끝: True

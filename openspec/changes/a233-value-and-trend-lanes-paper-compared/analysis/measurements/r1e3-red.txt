@@ -1,0 +1,10 @@
+# a233 r1e3 RED — 서로 다른 접수번호 수 시험을 고치기 전 코드(assemble_laneb.go = HEAD 1027d3644)에 돌린 출력.
+# 실행: (tools/a233-lane-paper-compare) systemd-run … rtk proxy go test -count=1 -run 'TestR1e3|TestR1e2CB' .
+# 시각 2026-12-15T19:42:16+09:00
+--- FAIL: TestR1e3CBDistinctFilingIDs (0.08s)
+    r1e3_cb_test.go:38: a: the same original repeated across list windows, detail complete: logic stop <nil> missing [cvbd_detail_incomplete logic_stop_undecided], want confirmed with no reason and no cvbd missing
+    r1e3_cb_test.go:40: b: two detail rows for one filing hide a missing decision: logic stop 0x… missing [], want undecided with cvbd_detail_incomplete only
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.356s
+FAIL
+rc=1

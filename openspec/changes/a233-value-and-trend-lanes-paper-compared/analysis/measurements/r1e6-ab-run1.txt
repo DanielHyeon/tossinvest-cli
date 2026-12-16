@@ -1,0 +1,19 @@
+# a233 r1e6 A/B — harness/r1e6_ab/ab.py, 옛 fd7ee24bf ↔ 새 9b3fdc2ad(로트 끝 시험 커밋 — 생산은 2732d5873 과 같음), 메모리 상한 6G, HEAD 시작 = 끝.
+# 결과(이 파일 = 본 판): 단계 2752 · signals 2752/2752 · accounts 2752/2752 바이트 동일 · inputs 2746 동일 + 6 순서만 다름(TestW3cbBadRecordValuesFailReport — r1e5 1·2판과 같은 순번) ·
+#   새 칸 자리 0 · 리포트 183 모두 셈 줄(옛 1줄 · 새 2줄)을 지우면 바이트 동일 · BAD 0.
+#   r1e5 3판이 못 잰 「순서만 다름」 8건(REL 4 TestR1d3NoValidBarCountIgnoresOtherReasons · report 4 TestW3ccRevertLineSecond · TestW3ccAuditUnconfirmedRatio)은 이 판에서 다시 안 나옴.
+#   양성 대조군 판(r1e6-ab-positive-control.txt, 덮임 +1)에서는 TestR1d3NoValidBarCountIgnoresOtherReasons 의 순번 넷이 다시 섞였고 다중집합 비교로 동일.
+# 양성 대조군 1(r1e6-ab-positive-control.txt, A233_AB_PERTURB=1 — 새 쪽 덮임을 +1): 새 칸 자리 0 · BAD 0 —
+#   계측의 맹점: 스위트의 공개 단계 중 laneALogicKR 을 지난 것이 0(레인 A 기록이 든 19 단계는 시험이 합성해 쓴 것). 본 판의 「자리 0」 은 그래서 공허함.
+# 양성 대조군 2(r1e6-ab-scene.txt, A233_AB_SCENE=1 — 두 사본에 같은 장면 시험: 원 공시 + 정정본을 레인 A 조립기로 조립해 공개):
+#   새 칸 자리 1(TestZZR1e6ABScene · 지어낸 종목 cvbd_covered_by_amendment 0 → 1) · 그 단계 signals · accounts 동일(writeSynth 는 inputs 해시를 안 찍음) · BAD 0 — 계측이 새 칸을 봄.
+old fd7ee24bf · new 9b3fdc2ad · HEAD 9b3fdc2adf46e522ea500547a7b330e3fe3fe8c8 · 새 쪽에서 뺀 시험 파일 ['r1e6_cb_test.go', 'r1e6_report_test.go'] · r1e6_report_test.go 는 도우미로 되살림(Test 2개 끔) 
+두 쪽이 바이트가 다른 시험 파일(새 쪽은 새 바이트로 돎): ['r1e5_cb_test.go']
+판 옛 2026-12-14 ca6691153ef7 · 새 2026-12-14 ca6691153ef7
+old: go test rc 0
+new: go test rc 0
+stages old 2752 new 2752 · reports old 183 new 183
+갈린 순번(맵 순회 순서 — 다중집합 동일): 002614 002616 002618 002620 002622 002624 · 시험 ['TestW3cbBadRecordValuesFailReport']
+{"BAD": 0, "accounts.json_same": 2752, "inputs_same": 2746, "permuted_same_bytes": 6, "reports": 183, "reports_laneA_values": 7, "reports_laneB_nonzero": 1, "reports_laneB_nonzero_in:TestR1e5ReportCounts": 1, "reports_laneB_values": 41, "reports_same_without_count_lines": 183, "signals.json_same": 2752, "stages": 2752, "stages_with_lane_a_records": 19}
+새 칸이 바꾼 inputs 자리(시험 · 자리):
+HEAD 시작 = 끝: True

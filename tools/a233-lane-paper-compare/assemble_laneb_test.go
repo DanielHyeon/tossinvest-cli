@@ -552,7 +552,8 @@ func laneBCvbd(t *testing.T, corp string, rows ...[2]string) []byte {
 
 // TestAssembleLaneBLogicStopFromDocuments 는 조립이 문서에서 논리 손절(v6, D10 82)을 정함을 고정함:
 //   - 삼성: 목록에 12개월 안 발행결정 → 상세를 받아 건별 권면총액 ÷ 자본총계 ≥ 30% → 사유 · 비율 · 접수번호 기록.
-//   - 000200: 목록에 「전환사채」 를 포함하지만 같지 않은 이름만 → 상세 조회(013 = 발행결정 없음) → 사유 없음(애매한 이름을 상세로 풂).
+//   - 000200: 목록에 「전환사채」 를 포함하지만 같지 않은 이름만 → 상세 조회(013) → 그 보류 행의 상세가 없어 판정 불가 · cvbd_held_unconfirmed
+//     (r1e5 — 사람 회신 2026-12-15 4번 · D10 128 (라): 보류 행은 자기 접수번호의 상세가 와야 확인됨. 그 전에는 「사유 없음」 으로 통과했음).
 //   - 000100(보유, 관측가가 적정가 위): 상승여력 ≤ 0 은 사유가 아님 → 논리 손절 "" + upside_nonpositive 기록, 목록에 없어 상세 호출 0.
 //   - 777777(보유, 법인코드 없음): 판정 불가(nil).
 //   - 같은 목록에서 상세가 비면(cvbd 013) 판정 불가 · cvbd_unmatched, 비율 30% 미만이면 사유 없음(비율은 기록).
@@ -578,13 +579,13 @@ func TestAssembleLaneBLogicStopFromDocuments(t *testing.T) {
 	}
 	r := laneBRec(t, in, "005930")
 	if r.LogicStop == nil || *r.LogicStop != LogicStopConvertibleBond || r.LogicStopFiling != "20260520000002" || r.LogicStopRatio == "" || len(r.CB) != 1 || r.CB[0].Ratio != r.LogicStopRatio {
-		t.Errorf("samsung with a large CB decision: %+v", r)
+		t.Fatalf("samsung with a large CB decision: %+v", r) // 실패 뒤 멈춤 — 계속 가면 빈 비율로 ratio 가 panic 해 뒤 시험까지 막음
 	}
 	if ratio(r.LogicStopRatio).Cmp(logicStopCBRatioMin) < 0 {
 		t.Errorf("recorded ratio %s below the threshold", r.LogicStopRatio)
 	}
-	if r := laneBRec(t, in, "000200"); r.LogicStop == nil || *r.LogicStop != "" || mem.calls("cvbdIsDecsn.json?bgn_de=20251116&corp_code=00000200&end_de=20261116") != 1 {
-		t.Errorf("000200 with an ambiguous list name: %+v (cvbd calls %d)", r, mem.calls("cvbdIsDecsn.json?bgn_de=20251116&corp_code=00000200"))
+	if r := laneBRec(t, in, "000200"); r.LogicStop != nil || !slices.Contains(r.Missing, "cvbd_held_unconfirmed") || mem.calls("cvbdIsDecsn.json?bgn_de=20251116&corp_code=00000200&end_de=20261116") != 1 {
+		t.Errorf("000200 with an ambiguous list name and no detail: %+v, want undecided with cvbd_held_unconfirmed (cvbd calls %d)", r, mem.calls("cvbdIsDecsn.json?bgn_de=20251116&corp_code=00000200"))
 	}
 	h := laneBRec(t, in, "000100")
 	if h.LogicStop == nil || *h.LogicStop != "" || h.UpsideNonPositive == "" || ratio(h.UpsideNonPositive).Sign() > 0 || mem.calls("corp_code=00000100&end_de") != 0 {

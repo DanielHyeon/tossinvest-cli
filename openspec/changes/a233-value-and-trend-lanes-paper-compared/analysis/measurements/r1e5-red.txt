@@ -1,0 +1,28 @@
+# a233 r1e5 RED — 생산 코드 편집 전(시작 1692ab3bf + state.go LaneBRecord.CBCovered 칸만 더함 · r1e5_cb_test.go). 명령: rtk proxy go test -count=1 -run TestR1e5 . (메모리 상한 6G)
+# 「guard:」 두 장면 · 정상 장면 일부는 지금 코드도 통과(수 대조가 같은 답) — 아래 FAIL 줄이 RED 전부.
+--- FAIL: TestR1e5CBUnitRule (0.44s)
+    r1e5_cb_test.go:60: 1: original + [첨부추가], detail = old original only: logic stop 0x17f5b7627670 cvbd missing [], want undecided (nil) with exactly [cvbd_detail_incomplete]
+    r1e5_cb_test.go:63: 2: older correction cannot cover a newer original: logic stop 0x17f5b7ab60d0 cvbd missing [], want undecided (nil) with exactly [cvbd_detail_incomplete]
+    r1e5_cb_test.go:65: 3: correction of an out-of-window original, detail only of another unit: logic stop 0x17f5b79ab520 cvbd missing [], want undecided (nil) with exactly [cvbd_detail_incomplete]
+    r1e5_cb_test.go:68: 4: held row only, no detail: logic stop 0x17f5b7948e00 cvbd missing [], want undecided (nil) with exactly [cvbd_held_unconfirmed]
+    r1e5_cb_test.go:71: 5: decision units confirmed, held row without detail: logic stop 0x17f5b74181f0 cvbd missing [], want undecided (nil) with exactly [cvbd_held_unconfirmed]
+    r1e5_cb_test.go:71: 5: decision units confirmed, held row without detail: covered 0, want 1
+    r1e5_cb_test.go:74: 6a: original + correction, detail = correction: covered 0, want 1
+    r1e5_cb_test.go:75: 6b: original + two corrections, detail = last: covered 0, want 2
+    r1e5_cb_test.go:79: both reasons: logic stop 0x17f5b7a83980 cvbd missing [], want undecided (nil) with exactly [cvbd_detail_incomplete cvbd_held_unconfirmed]
+    r1e5_cb_test.go:81: no detail at all, with a held row: logic stop <nil> cvbd missing [cvbd_unmatched], want undecided (nil) with exactly [cvbd_held_unconfirmed cvbd_unmatched]
+    r1e5_cb_test.go:85: ok: held row with detail beside a confirmed unit: covered 0, want 1
+    r1e5_cb_test.go:86: ok: two units each confirmed by its correction: covered 0, want 2
+--- FAIL: TestR1e5SameDay (0.11s)
+    r1e5_cb_test.go:108: same-day loop: two heads without detail do not cover each other: logic stop 0x17f5b78820b0 cvbd missing [], want undecided (nil) with exactly [cvbd_detail_incomplete]
+    r1e5_cb_test.go:110: same day, original number < correction number: covered 0, want 1
+    r1e5_cb_test.go:113: same day, original number > correction number: logic stop 0x17f5b76e2080 cvbd missing [], want undecided (nil) with exactly [cvbd_detail_incomplete]
+    r1e5_cb_test.go:116: list date first: a later-dated correction covers even with a smaller number: covered 0, want 1
+--- FAIL: TestR1e5LaneA (0.10s)
+    r1e5_cb_test.go:131: unit: latest edition detail missing: record {"symbol":"ZZT001","held":true,"latest":"2026 Q3","logic_stop":"","convertible_bonds":[{"filing_id":"20260520000007","ratio":"1/614111577000"}],"audit":{"outcome":"pass","filing_id":"20260310002820"},"missing":[]}, want undecided (nil) with cvbd_detail_incomplete and logic_stop_undecided
+    r1e5_cb_test.go:131: unit: latest edition detail missing: candidate logic stop "", want nil
+    r1e5_cb_test.go:132: held row without detail: record {"symbol":"ZZT001","held":true,"latest":"2026 Q3","logic_stop":"","audit":{"outcome":"pass","filing_id":"20260310002820"},"missing":[]}, want undecided (nil) with cvbd_held_unconfirmed and logic_stop_undecided
+    r1e5_cb_test.go:132: held row without detail: candidate logic stop "", want nil
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.648s
+FAIL

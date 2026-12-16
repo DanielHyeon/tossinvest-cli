@@ -1,0 +1,67 @@
+# a233 r1e5 — 확인 단위 규칙 · 보류 종목 수리 픽스처 전수(harness/r1e5_scan/scan.py, 사본 계측 · 원본 불변). 건수 · 시험 이름만.
+# 옛 = 시작 1692ab3bf 의 규칙(보류 무시 · 서로 다른 접수번호 수 대조), 새 = 작업 트리(편집 뒤 · 커밋 전) 생산 cvbdUnits + 보류 검사. 명령: TMPDIR=<scratch> python3 -I <scan.py> <워크트리>
+#
+# 2판(커밋 98629edb3 위 — 시험 장면 두 개의 목록 접수일을 단계 날짜로 고친 뒤). 1판(작업 트리 · 고치기 전)과 다른 것은 대조 자리 23 → 24 하나:
+#   단계 뒤 접수번호 보류 행 장면이 이제 목록 날짜 거름을 지나 자리로 들어옴(덮임 0 · 옛 ok → 새 ok). 대조 밖 32 자리 · 새 판정 불가 4 · 분포 {0: 25, 1: 7} 는 1판과 같음.
+#
+HEAD 98629edb3c1f352a77b0f7045a5020bf2e344406 · 사본 go test rc 0
+
+=== 대조(r1e5 시험 — 양성 · 음성) === 상세를 받은 자리 24
+    행 0(머리 0 · 원 공시 0) · 상세 접수번호 0 · 보류 행 0 · 같은 날 역순 0 · listed False · noData True · 옛 ok → 새 ok · 덮임 0: 1 · 시험 ['TestR1e5CBUnitRule']
+    행 0(머리 0 · 원 공시 0) · 상세 접수번호 0 · 보류 행 1 · 같은 날 역순 0 · listed False · noData True · 옛 ok → 새 cvbd_held_unconfirmed · 덮임 0: 2 · 시험 ['TestR1e5CBUnitRule', 'TestR1e5LaneA']
+    행 0(머리 0 · 원 공시 0) · 상세 접수번호 1 · 보류 행 1 · 같은 날 역순 0 · listed False · noData False · 옛 ok → 새 ok · 덮임 0: 2 · 시험 ['TestR1e5CBUnitRule', 'TestR1e5LaneA']
+    행 1(머리 0 · 원 공시 1) · 상세 접수번호 0 · 보류 행 1 · 같은 날 역순 0 · listed True · noData True · 옛 cvbd_unmatched → 새 cvbd_held_unconfirmed+cvbd_unmatched · 덮임 0: 1 · 시험 ['TestR1e5CBUnitRule']
+    행 1(머리 0 · 원 공시 1) · 상세 접수번호 1 · 보류 행 0 · 같은 날 역순 0 · listed True · noData False · 옛 ok → 새 ok · 덮임 0: 1 · 시험 ['TestR1e5CBUnitRule']
+    행 2(머리 0 · 원 공시 2) · 상세 접수번호 1 · 보류 행 0 · 같은 날 역순 0 · listed True · noData False · 옛 cvbd_detail_incomplete → 새 cvbd_detail_incomplete · 덮임 0: 1 · 시험 ['TestR1e5CBUnitRule']
+    행 2(머리 1 · 원 공시 1) · 상세 접수번호 1 · 보류 행 0 · 같은 날 역순 0 · listed True · noData False · 옛 ok → 새 cvbd_detail_incomplete · 덮임 0: 4 · 시험 ['TestR1e5CBUnitRule', 'TestR1e5LaneA']
+    행 2(머리 1 · 원 공시 1) · 상세 접수번호 1 · 보류 행 0 · 같은 날 역순 0 · listed True · noData False · 옛 ok → 새 ok · 덮임 1: 3 · 시험 ['TestR1e5CBUnitRule', 'TestR1e5SameDay']
+    행 2(머리 1 · 원 공시 1) · 상세 접수번호 1 · 보류 행 0 · 같은 날 역순 1 · listed True · noData False · 옛 ok → 새 cvbd_detail_incomplete · 덮임 0: 1 · 시험 ['TestR1e5SameDay']
+    행 2(머리 1 · 원 공시 1) · 상세 접수번호 1 · 보류 행 1 · 같은 날 역순 0 · listed True · noData False · 옛 ok → 새 cvbd_held_unconfirmed · 덮임 1: 1 · 시험 ['TestR1e5CBUnitRule']
+    행 2(머리 1 · 원 공시 1) · 상세 접수번호 1 · 보류 행 1 · 같은 날 역순 0 · listed True · noData False · 옛 ok → 새 cvbd_held_unconfirmed+cvbd_detail_incomplete · 덮임 0: 1 · 시험 ['TestR1e5CBUnitRule']
+    행 2(머리 1 · 원 공시 1) · 상세 접수번호 2 · 보류 행 1 · 같은 날 역순 0 · listed True · noData False · 옛 ok → 새 ok · 덮임 1: 1 · 시험 ['TestR1e5CBUnitRule']
+    행 3(머리 1 · 원 공시 2) · 상세 접수번호 1 · 보류 행 0 · 같은 날 역순 0 · listed True · noData False · 옛 cvbd_detail_incomplete → 새 cvbd_detail_incomplete · 덮임 0: 1 · 시험 ['TestR1e5CBUnitRule']
+    행 3(머리 2 · 원 공시 1) · 상세 접수번호 1 · 보류 행 0 · 같은 날 역순 0 · listed True · noData False · 옛 ok → 새 cvbd_detail_incomplete · 덮임 0: 1 · 시험 ['TestR1e5SameDay']
+    행 3(머리 2 · 원 공시 1) · 상세 접수번호 1 · 보류 행 0 · 같은 날 역순 0 · listed True · noData False · 옛 ok → 새 ok · 덮임 2: 1 · 시험 ['TestR1e5CBUnitRule']
+    행 3(머리 2 · 원 공시 1) · 상세 접수번호 3 · 보류 행 0 · 같은 날 역순 0 · listed True · noData False · 옛 ok → 새 ok · 덮임 0: 1 · 시험 ['TestR1e5CBUnitRule']
+    행 4(머리 2 · 원 공시 2) · 상세 접수번호 2 · 보류 행 0 · 같은 날 역순 0 · listed True · noData False · 옛 ok → 새 ok · 덮임 2: 1 · 시험 ['TestR1e5CBUnitRule']
+  새로 판정 불가 10 · 시험 ['TestR1e5CBUnitRule', 'TestR1e5LaneA', 'TestR1e5SameDay']
+    · TestR1e5CBUnitRule: 행 2(머리 1 · 원 공시 1) · 상세 접수번호 1 · 보류 행 0 · 같은 날 역순 0 · listed True · noData False · 옛 ok → 새 cvbd_detail_incomplete · 덮임 0
+    · TestR1e5CBUnitRule: 행 2(머리 1 · 원 공시 1) · 상세 접수번호 1 · 보류 행 0 · 같은 날 역순 0 · listed True · noData False · 옛 ok → 새 cvbd_detail_incomplete · 덮임 0
+    · TestR1e5CBUnitRule: 행 2(머리 1 · 원 공시 1) · 상세 접수번호 1 · 보류 행 0 · 같은 날 역순 0 · listed True · noData False · 옛 ok → 새 cvbd_detail_incomplete · 덮임 0
+    · TestR1e5CBUnitRule: 행 0(머리 0 · 원 공시 0) · 상세 접수번호 0 · 보류 행 1 · 같은 날 역순 0 · listed False · noData True · 옛 ok → 새 cvbd_held_unconfirmed · 덮임 0
+    · TestR1e5CBUnitRule: 행 2(머리 1 · 원 공시 1) · 상세 접수번호 1 · 보류 행 1 · 같은 날 역순 0 · listed True · noData False · 옛 ok → 새 cvbd_held_unconfirmed · 덮임 1
+    · TestR1e5CBUnitRule: 행 2(머리 1 · 원 공시 1) · 상세 접수번호 1 · 보류 행 1 · 같은 날 역순 0 · listed True · noData False · 옛 ok → 새 cvbd_held_unconfirmed+cvbd_detail_incomplete · 덮임 0
+    · TestR1e5SameDay: 행 3(머리 2 · 원 공시 1) · 상세 접수번호 1 · 보류 행 0 · 같은 날 역순 0 · listed True · noData False · 옛 ok → 새 cvbd_detail_incomplete · 덮임 0
+    · TestR1e5SameDay: 행 2(머리 1 · 원 공시 1) · 상세 접수번호 1 · 보류 행 0 · 같은 날 역순 1 · listed True · noData False · 옛 ok → 새 cvbd_detail_incomplete · 덮임 0
+    · TestR1e5LaneA: 행 2(머리 1 · 원 공시 1) · 상세 접수번호 1 · 보류 행 0 · 같은 날 역순 0 · listed True · noData False · 옛 ok → 새 cvbd_detail_incomplete · 덮임 0
+    · TestR1e5LaneA: 행 0(머리 0 · 원 공시 0) · 상세 접수번호 0 · 보류 행 1 · 같은 날 역순 0 · listed False · noData True · 옛 ok → 새 cvbd_held_unconfirmed · 덮임 0
+  판정 불가 → 확인 완료 0 · 시험 []
+  판정 불가 사유만 바뀜(둘 다 판정 불가) 1 · 시험 ['TestR1e5CBUnitRule']
+  같은 날 역순 쌍이 있는 자리 1(쌍 합 1) · 보류 행이 있는 자리 8 · 덮임 수 분포 {0: 17, 1: 5, 2: 2}
+
+=== 시험 전건(대조 밖) === 상세를 받은 자리 32
+    행 0(머리 0 · 원 공시 0) · 상세 접수번호 0 · 보류 행 1 · 같은 날 역순 0 · listed False · noData True · 옛 ok → 새 cvbd_held_unconfirmed · 덮임 0: 4 · 시험 ['TestAssembleLaneBCBIntoFinFilter', 'TestAssembleLaneBLogicStopFromDocuments']
+    행 1(머리 0 · 원 공시 1) · 상세 접수번호 0 · 보류 행 0 · 같은 날 역순 0 · listed True · noData False · 옛 cvbd_unmatched → 새 cvbd_unmatched · 덮임 0: 1 · 시험 ['TestAssembleLaneBLookAhead']
+    행 1(머리 0 · 원 공시 1) · 상세 접수번호 0 · 보류 행 0 · 같은 날 역순 0 · listed True · noData True · 옛 cvbd_unmatched → 새 cvbd_unmatched · 덮임 0: 1 · 시험 ['TestL1tLaneAKRConvertibleBondUnconfirmed']
+    행 1(머리 0 · 원 공시 1) · 상세 접수번호 1 · 보류 행 0 · 같은 날 역순 0 · listed True · noData False · 옛 ok → 새 ok · 덮임 0: 3 · 시험 ['TestAssembleLaneBCBIntoFinFilter', 'TestR1e2CBDetailIncompleteLaneB', 'TestR1e3CBDistinctFilingIDs']
+    행 1(머리 1 · 원 공시 0) · 상세 접수번호 0 · 보류 행 0 · 같은 날 역순 0 · listed True · noData True · 옛 cvbd_unmatched → 새 cvbd_unmatched · 덮임 0: 1 · 시험 ['TestAssembleLaneBLogicStopFromDocuments']
+    행 1(머리 1 · 원 공시 0) · 상세 접수번호 1 · 보류 행 0 · 같은 날 역순 0 · listed True · noData False · 옛 ok → 새 ok · 덮임 0: 3 · 시험 ['TestAssembleLaneBLogicStopFromDocuments', 'TestR1e2CBDetailIncompleteLaneB']
+    행 2(머리 0 · 원 공시 2) · 상세 접수번호 0 · 보류 행 0 · 같은 날 역순 0 · listed True · noData True · 옛 cvbd_unmatched → 새 cvbd_unmatched · 덮임 0: 1 · 시험 ['TestR1e2CBDetailIncompleteLaneB']
+    행 2(머리 0 · 원 공시 2) · 상세 접수번호 1 · 보류 행 0 · 같은 날 역순 0 · listed True · noData False · 옛 cvbd_detail_incomplete → 새 cvbd_detail_incomplete · 덮임 0: 6 · 시험 ['TestR1e2CBDetailIncompleteCached', 'TestR1e2CBDetailIncompleteLaneA', 'TestR1e2CBDetailIncompleteLaneB', 'TestR1e3CBDistinctFilingIDs']
+    행 2(머리 0 · 원 공시 2) · 상세 접수번호 2 · 보류 행 0 · 같은 날 역순 0 · listed True · noData False · 옛 ok → 새 ok · 덮임 0: 2 · 시험 ['TestR1e2CBDetailIncompleteLaneB', 'TestR1e3CBDistinctFilingIDs']
+    행 2(머리 1 · 원 공시 1) · 상세 접수번호 1 · 보류 행 0 · 같은 날 역순 0 · listed True · noData False · 옛 ok → 새 ok · 덮임 1: 6 · 시험 ['TestR1e2CBDetailIncompleteLaneA', 'TestR1e2CBDetailIncompleteLaneB', 'TestR1e4CBBracketHeadNotOriginal']
+    행 3(머리 1 · 원 공시 2) · 상세 접수번호 1 · 보류 행 0 · 같은 날 역순 0 · listed True · noData False · 옛 cvbd_detail_incomplete → 새 cvbd_detail_incomplete · 덮임 0: 3 · 시험 ['TestR1e4CBWindowMergeAppends']
+    행 3(머리 1 · 원 공시 2) · 상세 접수번호 2 · 보류 행 0 · 같은 날 역순 0 · listed True · noData False · 옛 ok → 새 ok · 덮임 1: 1 · 시험 ['TestR1e4CBWindowMergeAppends']
+  새로 판정 불가 4 · 시험 ['TestAssembleLaneBCBIntoFinFilter', 'TestAssembleLaneBLogicStopFromDocuments']
+    · TestAssembleLaneBLogicStopFromDocuments: 행 0(머리 0 · 원 공시 0) · 상세 접수번호 0 · 보류 행 1 · 같은 날 역순 0 · listed False · noData True · 옛 ok → 새 cvbd_held_unconfirmed · 덮임 0
+    · TestAssembleLaneBLogicStopFromDocuments: 행 0(머리 0 · 원 공시 0) · 상세 접수번호 0 · 보류 행 1 · 같은 날 역순 0 · listed False · noData True · 옛 ok → 새 cvbd_held_unconfirmed · 덮임 0
+    · TestAssembleLaneBLogicStopFromDocuments: 행 0(머리 0 · 원 공시 0) · 상세 접수번호 0 · 보류 행 1 · 같은 날 역순 0 · listed False · noData True · 옛 ok → 새 cvbd_held_unconfirmed · 덮임 0
+    · TestAssembleLaneBCBIntoFinFilter: 행 0(머리 0 · 원 공시 0) · 상세 접수번호 0 · 보류 행 1 · 같은 날 역순 0 · listed False · noData True · 옛 ok → 새 cvbd_held_unconfirmed · 덮임 0
+  판정 불가 → 확인 완료 0 · 시험 []
+  판정 불가 사유만 바뀜(둘 다 판정 불가) 0 · 시험 []
+  같은 날 역순 쌍이 있는 자리 0(쌍 합 0) · 보류 행이 있는 자리 4 · 덮임 수 분포 {0: 25, 1: 7}
+
+=== 실측 표본(건수만) ===
+    {"dart16_in_dart08": "rows 2 · covered 1 · ok true", "decision_stocks": 10, "detail_ids": 5, "detail_rows": 5, "head_stocks": 6, "held_rows": 0, "held_stocks": 0, "rows": 100, "same_day_reverse_pairs": 0, "same_day_reverse_stocks": 0}
+
+원본 sha256 불변 · HEAD 시작 = 끝: True

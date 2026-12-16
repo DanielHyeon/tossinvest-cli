@@ -1,0 +1,37 @@
+# a233 r1e5 자기 리뷰 — gstack `review` 스킬 1회(구현자 본인, 커밋 전 작업 트리 diff — 시작 1692ab3bf 대비).
+# 리뷰어 diff: `rtk proxy git diff -- tools/a233-lane-paper-compare ':!…/testdata'` + 새 파일 `git diff --no-index` (472줄, 세션 스크래치에 둠 — 저장소에 안 넣음).
+# 스킬과 다르게 한 것: 스킬은 전문가 에이전트 · 적대 에이전트를 띄우라 하나 Manager 지시 「하위 에이전트를 새로 띄우지 마라」 가 우선 —
+#   specialists-dispatched · adversarial-pass 두 항목을 waive(사유 기록)하고 같은 관점(정확성 · 공격자/카오스)으로 본인이 읽음. 독립 리뷰가 아님(남은 위험).
+#   gate-diff 도구는 base 가 main 이라 a233 전체 diff 를 잡아 돌리지 않음 — 게이트 편집은 아래에 손으로 열거.
+#
+## 지적과 처분
+1. [INFORMATIONAL] (확신 8/10) report_cvbd.go cvbdCountLine — 세 수의 단위가 「종목 · 일 기록」 임(같은 종목이 여러 날이면 여러 번 셈).
+   브리프는 미확인 · 보류를 「종목 수」 라 적음. 처분: 다른 머리 줄(공시 응답 형식 오류 · 메우기 · 한도)이 모두 종목·일 단위라 그 관례를 따르고
+   줄 머리에 「종목·일 기록」 을 적어 단위를 밝힘. 고유 종목 수가 필요하면 Manager 결정(보고).
+2. [INFORMATIONAL] (확신 8/10) lanea_logic.go LaneALogicRecord — 덮임 칸이 레인 A 기록에는 없음(레인 A 길도 laneBLoad 를 쓰므로 사유 글자 두 개는 레인 A 기록 Missing 에 실림 —
+   TestR1e5LaneA). 리포트 셈도 레인 B 기록만 셈. 처분: 브리프 「inputs 의 레인 B 기록」 대로 둠 · 보고(5.2 실측이 레인 A 길로 돌면 덮임 수가 안 보임).
+3. [INFORMATIONAL] (확신 4/10, 부록) cvbdUnits — 같은 접수번호가 접수일이 다른 두 행으로 오면 먼저 온 행의 접수일을 씀(순서 의존). 목록 원문이 같은 접수번호에
+   다른 rcept_dt 를 주는 꼴은 표본에 없음(dart-08 중복 0). 처분: 고치지 않음.
+4. [확인 — 결함 아님] FinFiling.Date 의 꼴: DartCBList 를 만드는 곳은 addConvertibleBonds 하나(opendart.go:669)이고 Date 는 모양 검사를 거친 rcept_dt 에서 만든
+   YYYY-MM-DD — 문자열 비교가 날짜 순서와 같음. 캐시 경로도 목록 원문에서 다시 만듦(디스크에 DartCBList JSON 을 읽는 길 없음 — rg 로 확인).
+5. [확인 — 결함 아님] 보류 검사는 단위 규칙 · cvbd_unmatched 와 독립(사유를 먼저 싣고 cbOK 에만 반영) — 두 사유 동시 · 상세 0건 옆 보류는 TestR1e5CBUnitRule 이 고정.
+6. [공격자 · 카오스 관점] 무관한 늦은 정정본 + 잘린 상세는 여전히 통과(브리프 「못 잡는 꼴」 그대로 — 덮임 수 · 리포트 줄로만 드러남). 숫자로 못 읽는 접수번호는
+   파서(dartRceptNoShape)가 먼저 막고, 여기까지 오면 판정 불가로 닫힘(TestR1e5UnitsDirect). 새 실패 경로가 매도를 만들지 않음(판정 불가 = 매수 · 물타기 멈춤).
+#
+## 게이트 편집(시험 · 골든)
+- assemble_laneb_test.go TestAssembleLaneBLogicStopFromDocuments 000200 단언: 「사유 없음」 → 「판정 불가 · cvbd_held_unconfirmed」. 처분: 유지 —
+  사람 결정 D10 128 (라)(보류 행만 · 상세 없음 → 판정 불가)이 옛 단언을 뒤집음. 픽스처 · 호출 수 단언은 그대로.
+- 골든 둘(testdata/a233-lot1b-report-golden.txt · a233-v5d-old-ledger-report-golden.txt): 새 머리 줄 한 줄만 더함(「KR 이 기간 기록 없음」). 유지.
+- 새 시험 r1e5_cb_test.go. 기존 시험 단언 완화 0.
+#
+## 판정
+CRITICAL 0 · INFORMATIONAL 3(처분: 보고 2 · 그대로 1). 코드 수정 0(변이 판이 돌던 중이라 파일 수정 금지 — 지적도 수정이 필요한 것이 없었음).
+#
+## 리뷰 뒤 — 변이 1판이 찾은 것과 처분(시험만 고침, 생산 0줄)
+- U7 · U9b: TestR1e5CBUnitRule 의 「단계 뒤 접수」 두 장면이 목록 접수일(rcept_dt)을 단계 뒤로 줘서 목록 쪽 날짜 거름에서 먼저 빠짐 —
+  접수번호 거름(cvbdUnits B3 · 보류 검사 B24)에 닿지 않았음(U9b SURVIVED, U7 은 옛 r1e2 시험만 잡음). 처분: 두 장면의 목록 접수일을 단계 날짜로
+  (접수번호만 단계 뒤) — 2판에서 둘 다 TestR1e5CBUnitRule 이 잡음. 커밋 0b382ac98 에 이미 고친 시험이 들어감(커밋 전 고침).
+- C5: 새 꼴에서 동등 변이 — got 은 접수번호 거름을 지난 id 로만 조회됨(cvbdUnits B3 · 보류 B24), 상세와 행이 같은 접수번호라 더해지는 키는 조회되지 않음.
+  지키는 것은 U7 · U9b 의 거름이고 그 둘은 잡힘. 처분: 닫지 않고 동등으로 보고(시험으로 잡을 수 없는 꼴).
+- 하네스 앵커 다섯(U4 · U11 · U14 · U16 · C1)이 쓰지 않는 import · 변수로 BUILD-FAIL — 같은 뜻으로 다시 앉혀 2판에서 모두 CAUGHT.
+- 분기 대조표를 쓰다가 「없앤 변이」 가 직접 없던 가드 넷(cvbdUnits B6 · B7, cvbdCountLine B4 · B5)을 찾아 U23~U26 을 더함 — 4판 모두 CAUGHT.

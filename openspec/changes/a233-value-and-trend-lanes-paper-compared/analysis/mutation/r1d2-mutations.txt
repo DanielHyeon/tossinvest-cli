@@ -1,0 +1,64 @@
+# a233 r1d2 변이 원장 — analysis/harness/r1d2_mutation/mutate.py(공용 w2c 틀: 사본 tools/a233-r1d2-mut-<pid> · 메모리 상한 6G · 무변이 대조군 앞뒤 GREEN ·
+# 원본 패키지 sha256 시작 = 끝 · 빌드 실패는 CAUGHT 로 안 셈 · 변이마다 need / deny). 대상 HEAD 0115c9106(⑥), 시작 = 끝(아래 원문 끝 줄).
+#
+# 요약(판 1 + B9 재판):
+#   CAUGHT OK 25(H1–H14 · O1–O3 · B2–B6 · B8 · B10) + B9 재판 CAUGHT OK 1
+#   SURVIVED 2 — B7(사유 글자 값 "bar_malformed_no_valid_bar" → 다른 글자) · B11(리포트 「유효 봉 없이 끝난 보유」 셈이 사유를 안 보고 exit_unavailable 전부를 셈)
+#   B1(< → <=) CAUGHT 이지만 need 어긋남(BAD) — 모든 평탄 봉(고가 = 저가)이 결함이 되어 다른 시험에서 panic(slice bounds out of range)이 나
+#     시험 바이너리가 멈췄고, 겨눈 시험 TestR1d2EqualHighLowIsNotDefect 는 돌기 전이었음 → 「잡혔다」 는 사실이지만 EQ 가 잡는지는 이 판으로 증명 안 됨.
+#   B9 판 1 은 BUILD-FAIL(변이 글자 「bars[m]++」 이 n 을 안 써 컴파일 오류 — 하네스 결함) → 변이 글자를 「bars[m] += n / n」(n > 0 자리라 1 씩, 사건 건수)로
+#     고쳐 B9 만 다시 돎: CAUGHT OK(TestR1d2ReportDefectLine).
+#
+# 생존 둘의 뜻(시험은 더하지 않음 — 브리프 「생존이 나오면 시험을 더하지 말고 먼저 보고」):
+#   B7: 시험이 전부 상수 이름 ReasonBarMalformedNoValidBar 로 비교해 글자 값이 어디서도 고정 안 됨. 기록 · 리포트 줄의 글자
+#       bar_malformed_no_valid_bar 는 사람 회신의 이름이라 바뀌면 안 되는데, 리포트 줄 기대 문자열의 그 글자는 문구(괄호 안 라벨)이지 사건의 사유 값이 아님.
+#       닫는 법 후보: 시험 하나가 사건 JSON 의 "reason":"bar_malformed_no_valid_bar" 글자를 직접 봄(또는 골든에 그 사건 한 줄).
+#   B11: TestR1d2ReportDefectLine 의 합성 기록에 다른 사유의 exit_unavailable 이 없어 「사유를 본다」 가 반증 안 됨.
+#       닫는 법 후보: 같은 시험 합성 기록에 다른 사유(예: 분봉 미수신)의 exit_unavailable 을 한 건 넣고 「계좌·종목·날 1건」 이 그대로인지 봄.
+#
+# ── 판 1 원문(잘리지 않음) ──
+SOURCE sha256 d472f88a11b6409dda8499517d614479c1af10fed4b49f8ac5ed641e16ed06cc
+CONTROL (무변이) SURVIVED []
+H1 [redir] CAUGHT OK | CheckRedirect 제거(기본 동작 — 10번까지 따라감) | run_cmd.go | need ['TestR1d2RedirectSameHostNotFollowed', 'TestR1d2RedirectOtherHostNotFollowed', 'TestR1d2TokenRedirectSendsKeysOnce'] deny ['TestR1d2RecorderRefusesOtherOrigin', 'TestR1d2RecorderWithoutOriginRefusesAll'] | 잡은 시험: TestR1d2RedirectOtherHostNotFollowed, TestR1d2RedirectOtherHostNotFollowed/GET_302, TestR1d2RedirectOtherHostNotFollowed/token_POST_307, TestR1d2RedirectOtherHostNotFollowed/token_POST_308, TestR1d2RedirectSameHostNotFollowed, TestR1d2TokenRedirectSendsKeysOnce, TestR1d2TokenRedirectSendsKeysOnce/token_307, TestR1d2TokenRedirectSendsKeysOnce/token_307_after_401, TestR1d2TokenRedirectSendsKeysOnce/token_308, TestR1d2TokenRedirectSendsKeysOnce/token_308_after_401
+H2 [redir] CAUGHT OK | ErrUseLastResponse → nil(따라감) | run_cmd.go | need ['TestR1d2RedirectSameHostNotFollowed', 'TestR1d2RedirectOtherHostNotFollowed', 'TestR1d2TokenRedirectSendsKeysOnce'] deny ['TestR1d2RecorderRefusesOtherOrigin', 'TestR1d2RecorderWithoutOriginRefusesAll'] | 잡은 시험: TestR1d2RedirectOtherHostNotFollowed, TestR1d2RedirectOtherHostNotFollowed/GET_302, TestR1d2RedirectOtherHostNotFollowed/token_POST_307, TestR1d2RedirectOtherHostNotFollowed/token_POST_308, TestR1d2RedirectSameHostNotFollowed, TestR1d2TokenRedirectSendsKeysOnce, TestR1d2TokenRedirectSendsKeysOnce/token_307, TestR1d2TokenRedirectSendsKeysOnce/token_307_after_401, TestR1d2TokenRedirectSendsKeysOnce/token_308, TestR1d2TokenRedirectSendsKeysOnce/token_308_after_401
+H3 [redir] CAUGHT OK | 주소 검사 제거 | source_record.go | need ['TestR1d2RecorderRefusesOtherOrigin', 'TestR1d2RecorderWithoutOriginRefusesAll'] deny ['TestR1d2RedirectSameHostNotFollowed', 'TestR1d2RedirectOtherHostNotFollowed', 'TestR1d2TokenRedirectSendsKeysOnce'] | 잡은 시험: TestR1d2RecorderRefusesOtherOrigin, TestR1d2RecorderWithoutOriginRefusesAll
+H4 [redir] CAUGHT OK | scheme 비교를 뺌 | source_record.go | need ['TestR1d2RecorderRefusesOtherOrigin'] deny ['TestR1d2RedirectSameHostNotFollowed', 'TestR1d2RedirectOtherHostNotFollowed', 'TestR1d2TokenRedirectSendsKeysOnce'] | 잡은 시험: TestR1d2RecorderRefusesOtherOrigin
+H5 [redir] CAUGHT OK | host 비교를 뺌 | source_record.go | need ['TestR1d2RecorderRefusesOtherOrigin'] deny ['TestR1d2RedirectSameHostNotFollowed', 'TestR1d2RedirectOtherHostNotFollowed', 'TestR1d2TokenRedirectSendsKeysOnce'] | 잡은 시험: TestR1d2RecorderRefusesOtherOrigin
+H6 [redir] CAUGHT OK | port 비교를 뺌 | source_record.go | need ['TestR1d2RecorderRefusesOtherOrigin'] deny ['TestR1d2RedirectSameHostNotFollowed', 'TestR1d2RedirectOtherHostNotFollowed', 'TestR1d2TokenRedirectSendsKeysOnce'] | 잡은 시험: TestR1d2RecorderRefusesOtherOrigin
+H7 [redir] CAUGHT OK | 호스트 비교를 접두 일치로 | source_record.go | need ['TestR1d2RecorderRefusesOtherOrigin'] deny ['TestR1d2RedirectSameHostNotFollowed', 'TestR1d2RedirectOtherHostNotFollowed', 'TestR1d2TokenRedirectSendsKeysOnce'] | 잡은 시험: TestR1d2RecorderRefusesOtherOrigin
+H8 [redir] CAUGHT OK | 호스트 비교를 접미 일치로 | source_record.go | need ['TestR1d2RecorderRefusesOtherOrigin'] deny ['TestR1d2RedirectSameHostNotFollowed', 'TestR1d2RedirectOtherHostNotFollowed', 'TestR1d2TokenRedirectSendsKeysOnce'] | 잡은 시험: TestR1d2RecorderRefusesOtherOrigin
+H9 [redir] CAUGHT OK | 주소 검사가 GET 만 봄 | source_record.go | need ['TestR1d2RecorderRefusesOtherOrigin', 'TestR1d2RecorderWithoutOriginRefusesAll'] deny ['TestR1d2RedirectSameHostNotFollowed', 'TestR1d2RedirectOtherHostNotFollowed', 'TestR1d2TokenRedirectSendsKeysOnce'] | 잡은 시험: TestR1d2RecorderRefusesOtherOrigin, TestR1d2RecorderWithoutOriginRefusesAll
+H10 [redir] CAUGHT OK | 주소 검사가 POST 만 봄 | source_record.go | need ['TestR1d2RecorderRefusesOtherOrigin', 'TestR1d2RecorderWithoutOriginRefusesAll'] deny ['TestR1d2RedirectSameHostNotFollowed', 'TestR1d2RedirectOtherHostNotFollowed', 'TestR1d2TokenRedirectSendsKeysOnce'] | 잡은 시험: TestR1d2RecorderRefusesOtherOrigin, TestR1d2RecorderWithoutOriginRefusesAll
+H11 [redir] CAUGHT OK | 거절 때 base 를 부른 뒤 거절 | source_record.go | need ['TestR1d2RecorderRefusesOtherOrigin', 'TestR1d2RecorderWithoutOriginRefusesAll'] deny ['TestR1d2RedirectSameHostNotFollowed', 'TestR1d2RedirectOtherHostNotFollowed', 'TestR1d2TokenRedirectSendsKeysOnce'] | 잡은 시험: TestR1d2RecorderRefusesOtherOrigin, TestR1d2RecorderWithoutOriginRefusesAll, TestSourceRecorderHashesReceivedBodyOnAllowListOnly
+H12 [redir] CAUGHT OK | 허용 기준 주소를 요청에서 읽음(자기 자신과 비교) | source_record.go | need ['TestR1d2RecorderRefusesOtherOrigin', 'TestR1d2RecorderWithoutOriginRefusesAll'] deny ['TestR1d2RedirectSameHostNotFollowed', 'TestR1d2RedirectOtherHostNotFollowed', 'TestR1d2TokenRedirectSendsKeysOnce'] | 잡은 시험: TestR1d2RecorderRefusesOtherOrigin, TestR1d2RecorderWithoutOriginRefusesAll
+H13 [redir] CAUGHT OK | 기준 주소 없는 기록 전송은 다 통과 | source_record.go | need ['TestR1d2RecorderWithoutOriginRefusesAll'] deny ['TestR1d2RedirectSameHostNotFollowed', 'TestR1d2RedirectOtherHostNotFollowed', 'TestR1d2TokenRedirectSendsKeysOnce'] | 잡은 시험: TestR1d2RecorderWithoutOriginRefusesAll
+H14 [redir] CAUGHT OK | openRecordedOfficial 이 기준 주소를 안 넘김(생산 기록 전송이 전부 거절) | run_cmd.go | need ['TestR1d2RedirectSameHostNotFollowed', 'TestR1d2RecorderRefusesOtherOrigin'] deny [] | 잡은 시험: TestR1PinRunStampErrorStopsBeforeClients, TestR1PinRunStampErrorStopsBeforeClients/KR_fills, TestR1PinRunStampErrorStopsBeforeClients/US, TestR1cRulesCheckStopsEveryCommand, TestR1cRulesCheckStopsEveryCommand/run, TestR1d2RecorderRefusesOtherOrigin, TestR1d2RedirectOtherHostNotFollowed, TestR1d2RedirectOtherHostNotFollowed/GET_302, TestR1d2RedirectOtherHostNotFollowed/token_POST_307, TestR1d2RedirectOtherHostNotFollowed/token_POST_308, TestR1d2RedirectSameHostNotFollowed, TestR1d2TokenRedirectSendsKeysOnce, TestR1d2TokenRedirectSendsKeysOnce/token_307, TestR1d2TokenRedirectSendsKeysOnce/token_307_after_401, TestR1d2TokenRedirectSendsKeysOnce/token_308, TestR1d2TokenRedirectSendsKeysOnce/token_308_after_401, TestReportCarriesUniverseBasisAndLateFetchCount, TestRulesStampRunStdout, TestRulesStampRunStdout/KR_fills, TestRulesStampRunStdout/US, TestRunCallCapAsksToRaiseMaxCalls, TestRunCommandEndToEnd, TestRunCommandRefusals, TestRunDisclosureArgs, TestRunDisclosureCapAndTransientResume, TestRunKRFillsBackfillsSignalsCacheOnly, TestRunKRFillsOpensNoDisclosureSession, TestRunKRLaneAEndToEnd, TestRunKRLaneBAveragingAcrossDays, TestRunKRLateSignalsIsBackfill, TestRunKRLimitWritesDeferredStage, TestRunKRSignalsFloorIs2000KST, TestRunPrintsHTTPAttempts, TestRunRefusesRewriteBeforeOpening, TestRunRefusesStageOnTransientFailure, TestRunRefusesWithoutDisclosureAssembler, TestRunSignalsAuthFailureMakesNoDisclosureCall, TestRunSkipsDisclosureWhenOfficialAlreadyFailed, TestRunStdoutListsEverySymbolPerStage, TestRunStdoutListsEverySymbolPerStage/backfill, TestRunStdoutListsEverySymbolPerStage/limit, TestRunUSForm4OnOffIdentical, TestRunUSFutureCalendarFailureMakesNoEDGARCall, TestRunUSFutureCalendarFailureMakesNoEDGARCall/Service_Unavailable, TestRunUSFutureCalendarFailureMakesNoEDGARCall/Unauthorized, TestRunUSLaneAReachesGapRule, TestRunUSReportHeadHasEarningsReasonLine, TestRunUSResumesNextDayAfterFillsOnlyDay, TestRunUSResumesSignalsAfterFillsOnly, TestRunUSSkippedDayIsBackfillPerStage, TestSupplierFloorsHoldOnEveryPath, TestUnconfirmedUniverseIsRecordedNotReused, TestUniverseRecordsFetchTime
+O1 [delay] CAUGHT OK | 개장 지연 줄이 B 칸을 다시 냄 | report.go | need ['TestR1dReportOpenDelayedLine', 'TestReportGoldenAndDeterministic', 'TestV5dOldLedgerReportUnchanged'] deny [] | 잡은 시험: TestR1dReportOpenDelayedLine, TestReportGoldenAndDeterministic, TestV5dOldLedgerReportUnchanged
+O2 [delay] CAUGHT OK | 개장 지연 줄이 A 대신 B 를 셈 | report.go | need ['TestR1dReportOpenDelayedLine'] deny [] | 잡은 시험: TestR1dReportOpenDelayedLine
+O3 [delay] CAUGHT OK | 까닭 꼬리 삭제 | report.go | need ['TestR1dReportOpenDelayedLine', 'TestReportGoldenAndDeterministic', 'TestV5dOldLedgerReportUnchanged'] deny [] | 잡은 시험: TestR1dReportOpenDelayedLine, TestReportGoldenAndDeterministic, TestV5dOldLedgerReportUnchanged
+B1 [bar] CAUGHT BAD | < → <=(고가 = 저가가 결함) | session.go | need ['TestR1d2EqualHighLowIsNotDefect'] deny [] | 잡은 시험: TestBAndNoAvgByteIdentical, TestEntryDayExitAfterEntryLabel, TestEntryHeldNoCarry, TestExitPhaseDayTwo, PANIC panic: runtime error: slice bounds out of range [2:0] [recovered, repanicked]
+B2 [bar] CAUGHT OK | 가드 제거 | session.go | need ['TestR1d2InvertedBarIsValueDefect', 'TestR1d2InvertedBarDelayedStopOnNextValidBar', 'TestR1d2InvertedBarSameAsExistingDefect', 'TestR1d2NoValidBarAfterDefect', 'TestR1d2PriceFieldDefects'] deny [] | 잡은 시험: TestR1d2InvertedBarDelayedStopOnNextValidBar, TestR1d2InvertedBarIsValueDefect, TestR1d2InvertedBarSameAsExistingDefect, TestR1d2NoValidBarAfterDefect, TestR1d2PriceFieldDefects
+B3 [bar] CAUGHT OK | 가드를 넓은 관계로 넓힘 | session.go | need ['TestR1d2WideRelationStaysNormal'] deny [] | 잡은 시험: TestR1d2WideRelationStaysNormal
+B4 [bar] CAUGHT OK | 새 사건 조건을 「결함 봉이 있었으면 늘」 로 | account_day.go | need ['TestR1d2NoValidBarAfterDefect'] deny [] | 잡은 시험: TestR1d2InvertedBarIsValueDefect, TestR1d2NoValidBarAfterDefect
+B5 [bar] CAUGHT OK | 「마지막 봉이 결함」 대신 「첫 봉이 결함」 으로 | account_day.go | need ['TestR1d2NoValidBarAfterDefect'] deny [] | 잡은 시험: TestR1d2NoValidBarAfterDefect
+B6 [bar] CAUGHT OK | 새 사건 삭제 | account_day.go | need ['TestR1d2NoValidBarAfterDefect'] deny [] | 잡은 시험: TestR1d2NoValidBarAfterDefect
+B7 [bar] SURVIVED BAD | 사유 글자 값 | account.go | need ['TestR1d2NoValidBarAfterDefect', 'TestR1d2ReportDefectLine'] deny [] | 잡은 시험: -
+B8 [bar] CAUGHT OK | 리포트 결함 봉 수가 계좌마다 겹쳐 셈 | report.go | need ['TestR1d2ReportDefectLine'] deny [] | 잡은 시험: TestR1d2ReportDefectLine
+B9 [bar] BUILD-FAIL BAD | 리포트 결함 봉 수가 사건 건수를 셈 | report.go | need ['TestR1d2ReportDefectLine'] deny [] | 잡은 시험: ./report.go:630:6: declared and not used: n
+B10 [bar] CAUGHT OK | 못 읽는 detail 을 셈 불가 대신 0 으로 | report.go | need ['TestR1d2ReportDefectLine'] deny [] | 잡은 시험: TestR1d2ReportDefectLine, TestReportPerMarketCountsAndFlags
+B11 [bar] SURVIVED BAD | 유효 봉 없음 건수가 다른 청산 판정 불가까지 셈 | report.go | need ['TestR1d2ReportDefectLine'] deny [] | 잡은 시험: -
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 d472f88a11b6409dda8499517d614479c1af10fed4b49f8ac5ed641e16ed06cc unchanged
+합계 BUILD-FAIL 1 · CAUGHT 25 · SURVIVED 2 · need/deny 어긋남 4
+rc=0
+0115c91068bced6d95ddee327b1ea07c39b1aace
+
+# ── B9 재판 원문(변이 글자 고친 뒤, 같은 HEAD) ──
+SOURCE sha256 d472f88a11b6409dda8499517d614479c1af10fed4b49f8ac5ed641e16ed06cc
+CONTROL (무변이) SURVIVED []
+B9 [bar] CAUGHT OK | 리포트 결함 봉 수가 사건 건수를 셈 | report.go | need ['TestR1d2ReportDefectLine'] deny [] | 잡은 시험: TestR1d2ReportDefectLine
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 d472f88a11b6409dda8499517d614479c1af10fed4b49f8ac5ed641e16ed06cc unchanged
+합계 CAUGHT 1 · need/deny 어긋남 0
+rc=0
+0115c91068bced6d95ddee327b1ea07c39b1aace

@@ -1,0 +1,54 @@
+{
+  "file": "../../../../tools/a233-lane-paper-compare/report_cvbd.go",
+  "source_sha256": "3ea1a3afc4e52223aad4020279c74059ed0fa1c62e45abec1fab522b7101ff64",
+  "package": "main",
+  "function": "cvbdHas",
+  "signature": "cvbdHas(params=2, results=1)",
+  "start": {
+    "line": 40,
+    "column": 1
+  },
+  "end": {
+    "line": 45,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 41,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 42,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 44,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 41,
+        "column": 5
+      },
+      "text": "slices.Contains"
+    }
+  ],
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}

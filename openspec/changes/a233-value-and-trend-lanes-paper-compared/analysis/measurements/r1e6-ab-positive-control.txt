@@ -1,0 +1,10 @@
+old fd7ee24bf · new 9b3fdc2ad · HEAD 9b3fdc2adf46e522ea500547a7b330e3fe3fe8c8 · 새 쪽에서 뺀 시험 파일 ['r1e6_cb_test.go', 'r1e6_report_test.go'] · r1e6_report_test.go 는 도우미로 되살림(Test 2개 끔) · 양성 대조군(덮임 +1)
+두 쪽이 바이트가 다른 시험 파일(새 쪽은 새 바이트로 돎): ['r1e5_cb_test.go']
+판 옛 2026-12-14 ca6691153ef7 · 새 2026-12-14 ca6691153ef7
+old: go test rc 0
+new: go test rc 0
+stages old 2752 new 2752 · reports old 183 new 183
+갈린 순번(맵 순회 순서 — 다중집합 동일): 000351 000352 000353 000354 · 시험 ['TestR1d3NoValidBarCountIgnoresOtherReasons']
+{"BAD": 0, "accounts.json_same": 2748, "inputs_same": 2748, "permuted_same_bytes": 4, "reports": 183, "reports_laneA_values": 7, "reports_laneB_nonzero": 1, "reports_laneB_nonzero_in:TestR1e5ReportCounts": 1, "reports_laneB_values": 41, "reports_same_without_count_lines": 183, "signals.json_same": 2748, "stages": 2752, "stages_with_lane_a_records": 19}
+새 칸이 바꾼 inputs 자리(시험 · 자리):
+HEAD 시작 = 끝: True

@@ -139,6 +139,7 @@ func laneALogicKR(ctx context.Context, ds *discSession, ids map[string]string, c
 		return rec, err
 	}
 	rec.Missing = append(rec.Missing, sl.d.missing...)
+	rec.CBCovered = sl.covered // 일찍 돌아가는 갈래보다 앞에 실음(r1e6 — 정기보고서가 없으면 laneBLoad 가 전환사채 앞에서 돌아가 늘 0)
 	if sl.d.p.latestQ == 0 {
 		rec.Missing = append(rec.Missing, "logic_stop_undecided") // 정기보고서를 못 받음 → 판정 불가(④)
 		return rec, nil

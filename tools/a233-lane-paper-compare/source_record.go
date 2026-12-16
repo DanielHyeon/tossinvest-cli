@@ -5,6 +5,8 @@ package main
 // 기록하는 것: 경로 허용 목록(시세 · 달력 · 종목 경로)의 GET 2xx 응답 본문의 SHA-256 · 조회 시각(주입한 시계) · 엔드포인트 이름.
 // 기록하지 않는 것: URL 질의 문자열 · 헤더 · 본문(키 · 토큰 · 종목 질의가 섞임), 토큰 발급 응답, 실패한 요청(응답이 없으면 해시도 없음).
 // 허용 목록에도 토큰 발급에도 없는 요청은 서버로 보내지 않고 거절함 — 계좌 · 주문 경로가 이 전송을 지나갈 길을 막는 마지막 겹.
+// 허용 목록은 경로만이 아니라 scheme · host · port 도 봄(외부 리뷰 5번, 사람 회신 2026-12-15): 기준 주소(origin — openRecordedOfficial 이 공식 클라이언트의
+// BaseURL 에서 유도)와 하나라도 다르면 같은 자리에서 거절함. 기준 주소가 없는 기록 전송은 모든 요청을 거절함(빈 기준 주소 = 허용 0).
 
 import (
 	"bytes"
@@ -13,6 +15,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"strings"
 	"time"
 )
@@ -46,21 +49,40 @@ func officialEndpointName(path string) string {
 type sourceRecorder struct {
 	base http.RoundTripper // 실제 전송(생산은 기본 전송 사본, 시험은 httptest 서버의 전송)
 	now  func() time.Time  // 조회 시각 시계(주입 — 시험은 고정 시계)
-	recs []SourceRecord
+	// origin 은 허용 기준 주소(scheme · host · port 만 봄)임. openRecordedOfficial 이 클라이언트의 BaseURL 에서 정함 — nil 이면 모든 요청 거절.
+	origin *url.URL
+	recs   []SourceRecord
+}
+
+// sameOrigin 은 요청 주소가 허용 기준 주소와 scheme · host · port 가 전부 같은지임. 포트는 글자 그대로 비교함 — 생략(기본 포트)과 명시(:443 · :80)를
+// 다른 주소로 봄: 공식 클라이언트는 요청 주소를 기준 주소 + 경로로 만들므로(client.go · token.go) 정상 요청의 포트 글자는 늘 기준 주소와 같고,
+// 같은 것으로 보는 느슨한 쪽은 지킬 정상 요청이 없음. 호스트도 일치만(접두 · 접미 · 포함 아님).
+func (r *sourceRecorder) sameOrigin(u *url.URL) bool {
+	o := r.origin
+	return o != nil && u.Scheme == o.Scheme && u.Hostname() == o.Hostname() && u.Port() == o.Port()
 }
 
 // RoundTrip 은 허용된 요청만 보내고, 허용 목록 경로의 GET 2xx 응답이면 본문을 끝까지 읽어 해시한 뒤 같은 바이트로 되돌려 줌.
+// 거절은 메서드 · 경로 검사와 주소(scheme · host · port) 검사가 한 자리에서 함 — 어느 쪽이든 base 를 부르기 전에 끝남.
 func (r *sourceRecorder) RoundTrip(req *http.Request) (*http.Response, error) {
 	name := ""
 	if req.Method == http.MethodGet {
 		name = officialEndpointName(req.URL.Path)
 	}
-	if name == "" && !(req.Method == http.MethodPost && req.URL.Path == officialTokenPath) {
-		// 경로 · 질의는 오류에 싣지 않음 — 질의에 종목 · 키가 섞일 수 있음. RoundTripper 계약상 거절할 때도 요청 본문을 닫음.
+	why := ""
+	switch {
+	case name == "" && !(req.Method == http.MethodPost && req.URL.Path == officialTokenPath):
+		why = "outside the read allow list"
+	case !r.sameOrigin(req.URL):
+		why = "outside the allowed origin"
+	}
+	if why != "" {
+		// 주소 · 경로 · 질의는 오류에 싣지 않음 — 질의에 종목 · 키가 섞일 수 있음. RoundTripper 계약상 거절할 때도 요청 본문을 닫음
+		// (주소 거절은 토큰 POST 본문이 닿을 수 있는 자리 — 경로 거절 쪽은 방어용, 공식 클라이언트의 읽기는 본문 없는 GET 임).
 		if req.Body != nil {
-			req.Body.Close() // 방어용, 도달 경로 없음 — 공식 클라이언트의 읽기는 본문 없는 GET 이고, 본문이 있는 요청은 허용된 토큰 POST 뿐임
+			req.Body.Close()
 		}
-		return nil, fmt.Errorf("a233: %s request outside the read allow list refused", req.Method)
+		return nil, fmt.Errorf("a233: %s request %s refused", req.Method, why)
 	}
 	resp, err := r.base.RoundTrip(req)
 	if err != nil || name == "" || resp.StatusCode < 200 || resp.StatusCode >= 300 {

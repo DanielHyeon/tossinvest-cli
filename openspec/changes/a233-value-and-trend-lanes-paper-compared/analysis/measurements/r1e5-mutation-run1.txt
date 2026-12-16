@@ -1,0 +1,46 @@
+SOURCE sha256 94a03c1893102731153f0385d3aa8b86b72e7db4a102fd9ec1d42f571268edcc
+CONTROL (무변이) SURVIVED []
+U1 [u] CAUGHT OK | 덮개 소진 뺌(머리 행 하나가 여러 행을 덮음) | assemble_laneb.go | need ['TestR1e5CBUnitRule'] deny [] | 잡은 시험: TestR1e5CBUnitRule, TestR1e5UnitsDirect
+U2 [u] CAUGHT OK | 원 공시도 덮개로 셈 | assemble_laneb.go | need ['TestR1e5CBUnitRule'] deny [] | 잡은 시험: TestR1e5CBUnitRule, TestR1e5UnitsDirect
+U3 [u] CAUGHT OK | 순서 뒤집기(이른 것부터 훑음 — 옛 정정본이 새 원 공시를 덮음) | assemble_laneb.go | need ['TestR1e5CBUnitRule'] deny [] | 잡은 시험: TestR1e2CBDetailIncompleteLaneA, TestR1e2CBDetailIncompleteLaneB, TestR1e4CBBracketHeadNotOriginal, TestR1e4CBWindowMergeAppends, TestR1e5CBUnitRule, TestR1e5SameDay, TestR1e5UnitsDirect
+U4 [u] BUILD-FAIL BAD | 같은 날 접수번호 가름 뺌(입력 순서대로) | assemble_laneb.go | need ['TestR1e5SameDay'] deny [] | 잡은 시험: ./assemble_laneb.go:14:2: "cmp" imported and not used
+U4b [u] CAUGHT OK | 같은 날은 서로 덮음(접수일 묶음마다 머리 행을 먼저 덮개로 셈 — 「같거나 늦어야」 를 접수일만으로) | assemble_laneb.go | need ['TestR1e5SameDay'] deny [] | 잡은 시험: TestR1e5CBUnitRule, TestR1e5LaneA, TestR1e5SameDay
+U5 [u] CAUGHT OK | 두 줄 순서 바꿈(머리 행이 자기를 덮음) | assemble_laneb.go | need ['TestR1e5CBUnitRule'] deny [] | 잡은 시험: TestR1e5CBUnitRule, TestR1e5LaneA, TestR1e5SameDay
+U6 [u] CAUGHT OK | 접수번호 중복 걷기 뺌 | assemble_laneb.go | need ['TestR1e5UnitsDirect'] deny [] | 잡은 시험: TestR1e5UnitsDirect
+U7 [u] CAUGHT BAD | 단계 날짜 거름 뺌(옛 C4 와 같은 뜻) | assemble_laneb.go | need ['TestR1e5CBUnitRule', 'TestR1e2CBDetailIncompleteLaneB'] deny [] | 잡은 시험: TestR1e2CBDetailIncompleteLaneB
+U8 [u] CAUGHT OK | 보류 검사 뺌 | assemble_laneb.go | need ['TestR1e5CBUnitRule', 'TestR1e5LaneA', 'TestAssembleLaneBLogicStopFromDocuments'] deny [] | 잡은 시험: TestAssembleLaneBLogicStopFromDocuments, TestR1e5CBUnitRule, TestR1e5LaneA
+U9 [u] CAUGHT OK | 보류 검사를 발행결정 없는 종목에만 | assemble_laneb.go | need ['TestR1e5CBUnitRule'] deny [] | 잡은 시험: TestR1e5CBUnitRule
+U9b [u] SURVIVED BAD | 보류 행의 단계 날짜 거름 뺌 | assemble_laneb.go | need ['TestR1e5CBUnitRule'] deny [] | 잡은 시험: -
+U10 [u] CAUGHT OK | 두 사유 글자 맞바꿈 | state.go | need ['TestR1e5CBUnitRule', 'TestR1e5LaneA', 'TestR1e2CBDetailIncompleteLaneB'] deny [] | 잡은 시험: TestAssembleLaneBLogicStopFromDocuments, TestR1e2CBDetailIncompleteCached, TestR1e2CBDetailIncompleteLaneA, TestR1e2CBDetailIncompleteLaneB, TestR1e3CBDistinctFilingIDs, TestR1e4CBWindowMergeAppends, TestR1e5CBUnitRule, TestR1e5LaneA, TestR1e5ReportCounts, TestR1e5SameDay
+U11 [u] BUILD-FAIL BAD | 덮임 수 0 고정 | assemble_laneb.go | need ['TestR1e5CBUnitRule'] deny [] | 잡은 시험: ./assemble_laneb.go:303:2: declared and not used: covered
+U12 [u] CAUGHT OK | 덮임 수를 행 수로 | assemble_laneb.go | need ['TestR1e5CBUnitRule'] deny [] | 잡은 시험: TestR1e5CBUnitRule, TestR1e5SameDay, TestR1e5UnitsDirect
+U13 [u] CAUGHT OK | 기록에 덮임 수를 안 실음 | assemble_laneb.go | need ['TestR1e5CBUnitRule'] deny [] | 잡은 시험: TestR1e5CBUnitRule, TestR1e5SameDay
+U14 [u] BUILD-FAIL BAD | 접수번호 숫자 비교 → 문자열 비교 | assemble_laneb.go | need ['TestR1e5UnitsDirect'] deny [] | 잡은 시험: ./assemble_laneb.go:14:2: "cmp" imported and not used
+U15 [u] CAUGHT OK | 숫자로 못 읽는 접수번호를 건너뜀(조용히 통과) | assemble_laneb.go | need ['TestR1e5UnitsDirect'] deny [] | 잡은 시험: TestR1e5UnitsDirect
+U16 [u] BUILD-FAIL BAD | 접수일 열쇠 뺌(접수번호만으로 순서) | assemble_laneb.go | need ['TestR1e5SameDay'] deny [] | 잡은 시험: ./assemble_laneb.go:21:2: "strings" imported and not used
+U17 [u] CAUGHT OK | 보류 사유를 단위 확인 뒤에만 실음(두 사유 동시 · 상세 0건 옆 보류가 가려짐) | assemble_laneb.go | need ['TestR1e5CBUnitRule'] deny [] | 잡은 시험: TestR1e5CBUnitRule
+U18 [u] CAUGHT OK | 보류 미확인이어도 cbOK 세움(사유는 싣고 판정은 됨) | assemble_laneb.go | need ['TestR1e5CBUnitRule'] deny [] | 잡은 시험: TestAssembleLaneBLogicStopFromDocuments, TestR1e5CBUnitRule, TestR1e5LaneA
+U19 [u] CAUGHT OK | 리포트 줄 미확인 · 보류 두 수 맞바꿈 | report_cvbd.go | need ['TestR1e5ReportCounts'] deny [] | 잡은 시험: TestR1e5ReportCounts
+U20 [u] CAUGHT OK | 리포트 줄 덮임 · 미확인 두 수 맞바꿈 | report_cvbd.go | need ['TestR1e5ReportCounts'] deny [] | 잡은 시험: TestR1e5ReportCounts
+U21 [u] CAUGHT OK | 리포트 덮임을 행 합이 아니라 기록 수로 | report_cvbd.go | need ['TestR1e5ReportCounts'] deny [] | 잡은 시험: TestR1e5ReportCounts
+U22 [u] CAUGHT OK | 기록 없는 기간을 0 으로 찍음 | report_cvbd.go | need ['TestR1e5ReportCounts'] deny [] | 잡은 시험: TestR1e5ReportCounts, TestReportGoldenAndDeterministic, TestV5dOldLedgerReportUnchanged
+C1 [c] BUILD-FAIL BAD | 단위 규칙 가드 제거 | assemble_laneb.go | need ['TestR1e2CBDetailIncompleteLaneB', 'TestR1e2CBDetailIncompleteLaneA', 'TestR1e2CBDetailIncompleteCached', 'TestR1e5CBUnitRule'] deny [] | 잡은 시험: ./assemble_laneb.go:303:11: declared and not used: ok
+C2 [c] CAUGHT OK | 경계 한 칸(덮개 하나로 덮인 정상 정정 거부 — 옛 < → <=) | assemble_laneb.go | need ['TestR1e2CBDetailIncompleteLaneB', 'TestR1e2CBDetailIncompleteLaneA', 'TestR1e4CBBracketHeadNotOriginal'] deny [] | 잡은 시험: TestR1e2CBDetailIncompleteLaneA, TestR1e2CBDetailIncompleteLaneB, TestR1e4CBBracketHeadNotOriginal, TestR1e4CBWindowMergeAppends, TestR1e5CBUnitRule, TestR1e5SameDay, TestR1e5UnitsDirect
+C3 [c] CAUGHT OK | 머리 행도 원 공시로 셈(정상 정정 거부 — 옛 N 을 전체 행으로) | assemble_laneb.go | need ['TestR1e2CBDetailIncompleteLaneB', 'TestR1e2CBDetailIncompleteLaneA'] deny [] | 잡은 시험: TestR1e2CBDetailIncompleteLaneA, TestR1e2CBDetailIncompleteLaneB, TestR1e4CBBracketHeadNotOriginal, TestR1e4CBWindowMergeAppends, TestR1e5CBUnitRule, TestR1e5SameDay, TestR1e5UnitsDirect
+C5 [c] SURVIVED BAD | 상세 쪽을 단계 날짜 거름 전으로 | assemble_laneb.go | need ['TestR1e2CBDetailIncompleteLaneB'] deny [] | 잡은 시험: -
+C6 [c] CAUGHT OK | 사유 글자 값 바꿈 | state.go | need ['TestR1e2CBDetailIncompleteLaneB', 'TestR1e2CBDetailIncompleteLaneA', 'TestR1e2CBDetailIncompleteCached', 'TestR1e5CBUnitRule'] deny [] | 잡은 시험: TestR1e2CBDetailIncompleteCached, TestR1e2CBDetailIncompleteLaneA, TestR1e2CBDetailIncompleteLaneB, TestR1e3CBDistinctFilingIDs, TestR1e4CBWindowMergeAppends, TestR1e5CBUnitRule, TestR1e5LaneA, TestR1e5ReportCounts, TestR1e5SameDay
+C7 [c] CAUGHT OK | 두 사유 순서 뒤집기(상세 0건이 새 사유로) | assemble_laneb.go | need ['TestR1e2CBDetailIncompleteLaneB'] deny [] | 잡은 시험: TestAssembleLaneBLogicStopFromDocuments, TestAssembleLaneBLookAhead, TestL1tLaneAKRConvertibleBondUnconfirmed, TestR1e2CBDetailIncompleteLaneB, TestR1e5CBUnitRule
+C8 [c] CAUGHT OK | 창 합치기에서 원 공시 칸을 안 옮김(세션 경로에서 원 공시가 전부 머리 행으로 보임) | opendart.go | need ['TestR1e5CBUnitRule'] deny [] | 잡은 시험: TestR1e4CBWindowMergeAppends, TestR1e5CBUnitRule
+C9 [c] CAUGHT OK | 목록에서 원 공시 칸을 안 채움 | opendart.go | need ['TestR1e5CBUnitRule'] deny [] | 잡은 시험: TestR1e4CBBracketHeadNotOriginal, TestR1e4CBWindowMergeAppends, TestR1e5CBUnitRule
+C10 [c] CAUGHT OK | 판정 불가에서도 cbOK 를 세움 | assemble_laneb.go | need ['TestR1e2CBDetailIncompleteLaneB', 'TestR1e2CBDetailIncompleteLaneA', 'TestR1e2CBDetailIncompleteCached', 'TestR1e5CBUnitRule'] deny [] | 잡은 시험: TestR1e2CBDetailIncompleteCached, TestR1e2CBDetailIncompleteLaneA, TestR1e2CBDetailIncompleteLaneB, TestR1e3CBDistinctFilingIDs, TestR1e4CBWindowMergeAppends, TestR1e5CBUnitRule, TestR1e5LaneA, TestR1e5SameDay
+C11 [c] CAUGHT OK | 대괄호 머리 행도 원 공시로 분류(정상 정정 거부) | opendart.go | need ['TestR1e2CBDetailIncompleteLaneB', 'TestR1e2CBDetailIncompleteLaneA'] deny [] | 잡은 시험: TestR1e2CBDetailIncompleteLaneA, TestR1e2CBDetailIncompleteLaneB, TestR1e4CBBracketHeadNotOriginal, TestR1e4CBWindowMergeAppends, TestR1e5CBUnitRule, TestR1e5SameDay
+C12 [c] CAUGHT OK | (= U6) 중복 걷기 뺌 — 옛 「원 공시 쪽 행 수」 의 새 꼴 | assemble_laneb.go | need ['TestR1e5UnitsDirect'] deny [] | 잡은 시험: TestR1e5UnitsDirect
+C13 [c] CAUGHT OK | 상세가 하나라도 있으면 모든 행 확인(한 공시의 상세가 다른 공시 빠짐을 가림 — 옛 「상세 쪽 행 수」 의 새 꼴) | assemble_laneb.go | need ['TestR1e3CBDistinctFilingIDs', 'TestR1e2CBDetailIncompleteLaneB'] deny [] | 잡은 시험: TestR1e2CBDetailIncompleteCached, TestR1e2CBDetailIncompleteLaneA, TestR1e2CBDetailIncompleteLaneB, TestR1e3CBDistinctFilingIDs, TestR1e4CBWindowMergeAppends, TestR1e5CBUnitRule, TestR1e5LaneA, TestR1e5SameDay, TestR1e5UnitsDirect
+C14 [c] CAUGHT OK | 원 공시를 집합에 안 넣음(전부 머리 행 — 덮개가 늘어남) | assemble_laneb.go | need ['TestR1e5CBUnitRule'] deny [] | 잡은 시험: TestR1e5CBUnitRule, TestR1e5UnitsDirect
+C15 [c] CAUGHT OK | 상세 접수번호를 한 값으로 뭉갬(정상 입력 거부) | assemble_laneb.go | need ['TestR1e2CBDetailIncompleteLaneB', 'TestR1e3CBDistinctFilingIDs'] deny [] | 잡은 시험: TestAssembleLaneBLogicStopFromDocuments, TestR1e2CBDetailIncompleteLaneA, TestR1e2CBDetailIncompleteLaneB, TestR1e3CBDistinctFilingIDs, TestR1e4CBBracketHeadNotOriginal, TestR1e4CBWindowMergeAppends, TestR1e5CBUnitRule, TestR1e5LaneA, TestR1e5SameDay
+K3 [k] CAUGHT OK | 창 합치기가 원 공시를 덮어씀 | opendart.go | need ['TestR1e4CBWindowMergeAppends'] deny [] | 잡은 시험: TestR1e4CBWindowMergeAppends
+K4 [k] CAUGHT OK | [기재정정] 아닌 머리 행을 원 공시로 | opendart.go | need ['TestR1e4CBBracketHeadNotOriginal'] deny [] | 잡은 시험: TestR1e4CBBracketHeadNotOriginal
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 94a03c1893102731153f0385d3aa8b86b72e7db4a102fd9ec1d42f571268edcc unchanged
+합계 BUILD-FAIL 5 · CAUGHT 33 · SURVIVED 2 · need/deny/panic 어긋남 8
+rc=0

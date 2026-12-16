@@ -646,10 +646,13 @@ func dartIsCBDecision(name string) bool {
 type DartCBList struct {
 	Filings map[string][]FinFiling `json:"filings"`
 	Held    map[string][]string    `json:"held"`
+	// Originals 는 종목별 원 공시(대괄호 머리 없는 발행결정 행) 접수번호임 — 상세가 결정 전건을 실었는지 셀 기준(외부 리뷰 둘째 라운드 8번 「가」).
+	// 정정본([기재정정] 등)은 상세에서 원 공시를 대신하므로 세지 않음. 디스크에 따로 저장되지 않고 캐시된 목록 원문에서 매번 다시 만듦.
+	Originals map[string][]string `json:"originals"`
 }
 
 func newDartCBList() DartCBList {
-	return DartCBList{Filings: map[string][]FinFiling{}, Held: map[string][]string{}}
+	return DartCBList{Filings: map[string][]FinFiling{}, Held: map[string][]string{}, Originals: map[string][]string{}}
 }
 
 // addConvertibleBonds 는 목록 줄 중 상장 종목의 전환사채 발행결정을 종목별로 더함. 날짜는 접수일 rcept_dt
@@ -664,6 +667,9 @@ func addConvertibleBonds(m DartCBList, rows []DartListRow) {
 		case dartIsCBDecision(r.ReportName):
 			date := r.RceptDt[:4] + "-" + r.RceptDt[4:6] + "-" + r.RceptDt[6:]
 			m.Filings[r.StockCode] = append(m.Filings[r.StockCode], FinFiling{FilingID: r.RceptNo, Date: date})
+			if !strings.HasPrefix(r.ReportName, "[") {
+				m.Originals[r.StockCode] = append(m.Originals[r.StockCode], r.RceptNo)
+			}
 		case strings.Contains(r.ReportName, dartCBPhrase):
 			m.Held[r.StockCode] = append(m.Held[r.StockCode], r.RceptNo)
 		}
@@ -718,7 +724,7 @@ func dartCBListWindows(bgn, end string, months int) ([][2]string, error) {
 
 // dartCBCollectWindows 는 [bgn, end] 를 dartCBListWindows 창들로 나눠 창마다 쪽을 끝까지 읽고(dartCBCollect — 쪽 읽기는 get) 합침.
 // 한 창이라도 실패하면 전체 오류 — 나머지 창만으로 「공시 없음」을 만들지 않음(D10 84 — 지금 규칙 그대로). 합치는 순서는 최근 창부터(한 번 질의의 최신순과 같게).
-// 창은 접수일 기준으로 겹치지 않으므로 같은 공시가 두 창에 나오지 않음(서버가 창 밖 행을 섞어 주면 중복될 수 있으나 재무 필터 · 상세 조회는 중복에 판정이 바뀌지 않음).
+// 창은 접수일 기준으로 겹치지 않으므로 같은 공시가 두 창에 나오지 않음(서버가 창 밖 행을 섞어 주면 중복될 수 있음 — 재무 필터 · 상세 조회는 중복에 판정이 바뀌지 않고, 상세 전건 대조는 laneBLoad 가 서로 다른 접수번호로 세어 중복을 걷어 냄).
 func (c *discClient) dartCBCollectWindows(bgn, end string, get func(wb, we string, page int) (DartListPage, error)) (DartCBList, error) {
 	ws, err := dartCBListWindows(bgn, end, dartCBListWindowMonths)
 	if err != nil {
@@ -736,6 +742,9 @@ func (c *discClient) dartCBCollectWindows(bgn, end string, get func(wb, we strin
 		for k, v := range part.Held {
 			out.Held[k] = append(out.Held[k], v...)
 		}
+		for k, v := range part.Originals { // 안 옮기면 세션 경로에서 원 공시 수가 0 이 되어 상세 전건 대조가 조용히 꺼짐
+			out.Originals[k] = append(out.Originals[k], v...)
+		}
 	}
 	return out, nil
 }
@@ -743,10 +752,14 @@ func (c *discClient) dartCBCollectWindows(bgn, end string, get func(wb, we strin
 // dartCBTotalsMoved 는 「쪽 사이 총계 바뀜」 실패의 Detail 임 — 공시 세션이 그 창의 쪽 캐시를 지울지 가르는 데 씀(dartCBListTotalsMoved).
 const dartCBTotalsMoved = "list: totals moved between pages"
 
-// dartCBListTotalsMoved 는 err 가 목록 「쪽 사이 총계 바뀜」 인지임(타입 · 사유 · 고정 Detail 로만 가름).
+// dartCBRowsMismatch 는 「받은 행 수 합 ≠ total_count」 실패의 Detail 머리임(뒤에 「 (total_count N, rows M)」 — 두 수만 실음, 회사 · 접수번호는 싣지 않음).
+const dartCBRowsMismatch = "list: rows received differ from total_count"
+
+// dartCBListTotalsMoved 는 err 가 목록 총계 실패(「쪽 사이 총계 바뀜」 · 「받은 행 수 ≠ 총건수」)인지임(타입 · 사유 · 고정 Detail 로만 가름).
+// 둘 다 그 창의 쪽 캐시를 지워야 같은 날 다시 돌릴 때 어긋난 쪽을 캐시에서 다시 읽어 같은 실패에 묶이지 않음(review §37 캐시 고착과 같은 까닭).
 func dartCBListTotalsMoved(err error) bool {
 	var de *discError
-	return errors.As(err, &de) && de.Reason == discReasonSchema && de.Detail == dartCBTotalsMoved
+	return errors.As(err, &de) && de.Reason == discReasonSchema && (de.Detail == dartCBTotalsMoved || strings.HasPrefix(de.Detail, dartCBRowsMismatch))
 }
 
 // dartCBListQuery 는 전환사채 목록 한 쪽의 질의임(키 제외).
@@ -764,10 +777,12 @@ func (c *discClient) dartCBPage(body []byte, page int) (DartListPage, error) {
 }
 
 // dartCBCollect 는 쪽을 1 부터 끝 쪽까지 읽어 모음(쪽 읽기는 get — 클라이언트 직접 · 공시 세션 캐시 경유가 같은 모음 규칙을 씀).
-// 한 쪽이라도 실패하거나 총건수 · 총쪽수가 쪽 사이에 바뀌면 전체 오류 — 부분 목록으로 「공시 없음」을 만들지 않음.
+// 한 쪽이라도 실패하거나 총건수 · 총쪽수가 쪽 사이에 바뀌거나, 끝 쪽까지 받은 행 수의 합(걸러내기 전)이 total_count 와 다르면 전체 오류 —
+// 부분 목록으로 「공시 없음」을 만들지 않음(「총 1건 · 0줄」 을 「발행결정 없음」 으로 통과시키지 않음 — 사람 결정 2026-12-15 7번).
 func (c *discClient) dartCBCollect(get func(page int) (DartListPage, error)) (DartCBList, error) {
 	out := newDartCBList()
 	var first DartListPage
+	rows := 0 // 모든 쪽이 준 행 수의 합 — 상장 여부 · 공시 이름으로 거르기 전 원 행 수
 	for page := 1; ; page++ {
 		p, err := get(page)
 		if err != nil {
@@ -779,7 +794,12 @@ func (c *discClient) dartCBCollect(get func(page int) (DartListPage, error)) (Da
 			return DartCBList{}, discFail(&c.dart, dartHost+"/api/list.json", discReasonSchema, dartCBTotalsMoved)
 		}
 		addConvertibleBonds(out, p.Rows)
+		rows += len(p.Rows)
 		if page >= p.TotalPage {
+			if rows != first.TotalCount {
+				// 덜 오거나 더 온 목록은 확인 불가 — 「쪽 사이 총계 바뀜」 과 같은 종류(schema)로 끝내고, 무엇이 달랐는지 두 수만 실음
+				return DartCBList{}, discFail(&c.dart, dartHost+"/api/list.json", discReasonSchema, fmt.Sprintf("%s (total_count %d, rows %d)", dartCBRowsMismatch, first.TotalCount, rows))
+			}
 			return out, nil
 		}
 	}

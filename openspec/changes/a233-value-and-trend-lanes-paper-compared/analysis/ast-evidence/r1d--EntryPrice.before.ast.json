@@ -1,0 +1,139 @@
+{
+  "file": "tools/a233-lane-paper-compare/minute.go",
+  "source_sha256": "2f59458536291118b290c619eeb2c2d7b83022626c103bce85b16fa8c04b713c",
+  "package": "main",
+  "function": "EntryPrice",
+  "signature": "EntryPrice(params=2, results=2)",
+  "start": {
+    "line": 70,
+    "column": 1
+  },
+  "end": {
+    "line": 82,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 72,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 75,
+        "column": 2
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "if",
+      "at": {
+        "line": 78,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 73,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 76,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 79,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 81,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 71,
+        "column": 16
+      },
+      "text": "regular"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 75,
+        "column": 5
+      },
+      "text": "badAt"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 76,
+        "column": 74
+      },
+      "text": "hhmm"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 78,
+        "column": 14
+      },
+      "text": "tradedAt"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 79,
+        "column": 47
+      },
+      "text": "b.label"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 81,
+        "column": 78
+      },
+      "text": "hhmm"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 71,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 78,
+        "column": 5
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

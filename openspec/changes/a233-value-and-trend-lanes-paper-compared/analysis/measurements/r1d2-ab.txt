@@ -1,0 +1,87 @@
+# a233 r1d2 A/B — analysis/harness/r1d2_ab/ab.py(r1m_ab 의 prep · run · stamp · 계측을 읽어 씀, 두 쪽 다 git archive, 메모리 상한 6G).
+# 경계: c4 b98bfd7d9 ↔ c057abef6(④) · c5 c057abef6 ↔ e68708d9a(⑤) · c6 e68708d9a ↔ 0115c9106(⑥). 측정 중 HEAD 0115c9106 시작 = 끝(각 판 끝 줄).
+#
+# 결론(판 3 — 아래 원문): 세 경계 모두 BAD 0, rc 0.
+#   c4: 단계 2726 · 리포트 174 전부 바이트 동일.
+#   c5: 리포트 172 가 「개장 지연」 줄을 새 꼴로 바꾸면 바이트 동일, 2 개(R000147 · R000148, TestW3ccRevertLineSecond)는 순서만 다름(다중집합 동일).
+#       옛 줄의 B · B-noavg 수가 0 이 아닌 리포트는 1 — 커밋 ⑤ 가 픽스처에서 B 사건을 뺀 TestR1dReportOpenDelayedLine 하나뿐(구조상 0 이라는 주장 실측).
+#       그 시험의 accounts 1 단계는 옛 쪽에서 그 사건과 B 의 보류 집계 한 칸을 빼면 새 쪽과 같음(귀속). 그 시험의 둘째 리포트(R000016, 0건 리포트)는
+#       정규화 뒤 같음 — ATTR 표기는 「그 시험의 리포트」 라는 뜻이고 둘째 리포트에는 B 칸 차이가 없음.
+#   c6: 단계 · 리포트 전부 같음(지연 손절 줄 정규화 뒤 — 지연 손절 수 · 시장 칸 동일). 새 사건(bar_malformed_no_valid_bar)이 나온 기존 시험 0.
+#       새 줄의 결함 봉 셈이 0 이 아닌 기존 리포트 2(TestReportDelayedStopsAndUnconfirmedDays · TestReportPerMarketCountsAndFlags — 둘 다 합성
+#       minute_invalid 사건을 이미 가진 시험).
+#   맵 순회로 순번이 섞인 단계: TestW3cbBadRecordValuesFailReport 의 6 개(002588–002598)가 판마다 섞이기도 안 섞이기도 함(판 2 c4 · c6 섞임,
+#     판 3 c5 만 섞임) — 생산 비결정이 아니라 그 시험의 맵 순회 순서(r1m_ab 와 같은 허용). c5 판 1 의 R000156 · R000157(TestW3ccAuditUnconfirmedRatio)
+#     차이도 판 3 에서는 안 나옴 — 같은 종류(순번)로 봄(추정: 판 3 에서 사라져 바이트로는 확인 못 함).
+#
+# 하네스 고침 이력(숨기지 않음):
+#   판 1: c5 BAD 12 · c6 BAD 6 — 「순서만 다름」 다중집합 비교가 c4 에만 적용돼 있었음(c5 · c6 의 BAD 대부분이 c4 에서 순서만 다름으로 판정된 바로
+#         그 순번), c5 의 픽스처 변경 시험을 귀속하는 규칙이 없었음. → 다중집합 비교를 모든 경계로(리포트는 한쪽 정규형), c5 픽스처 귀속(strip_fixture5).
+#   판 2: c5 에서 하네스 TypeError(str 과 bytes 정렬) — 다중집합 원소를 bytes 로 맞춤. 새 쪽 셈(report_defect_line_nonzero)을 버리던 것도 고침.
+#   판 3: 아래 원문.
+#
+# ── 판 1 요약(원문 scratchpad, BAD 줄만) ──
+=== c4 b98bfd7d9 → c057abef6
+{"BAD": 0, "accounts_same": 2726, "inputs.json_same": 2720, "permuted_same_bytes": 6, "reports": 174, "reports_same": 174, "signals.json_same": 2726, "stages": 2726}
+=== c5 c057abef6 → e68708d9a
+{"BAD": 12, "accounts_same": 2725, "inputs.json_same": 2720, "old_open_delayed_B_nonzero": 1, "reports": 174, "reports_same_after_line": 169, "signals.json_same": 2726, "stages": 2726}
+BAD ('000343', 'accounts', 'days/KR/2027-01-04/fills', 'TestR1dReportOpenDelayedLine')
+BAD ('002588', 'inputs.json', 'days/KR/2027-01-04/signals', 'TestW3cbBadRecordValuesFailReport')
+BAD ('002590', 'inputs.json', 'days/KR/2027-01-04/signals', 'TestW3cbBadRecordValuesFailReport')
+BAD ('002592', 'inputs.json', 'days/KR/2027-01-04/signals', 'TestW3cbBadRecordValuesFailReport')
+BAD ('002594', 'inputs.json', 'days/KR/2027-01-04/signals', 'TestW3cbBadRecordValuesFailReport')
+BAD ('002596', 'inputs.json', 'days/KR/2027-01-04/signals', 'TestW3cbBadRecordValuesFailReport')
+BAD ('002598', 'inputs.json', 'days/KR/2027-01-04/signals', 'TestW3cbBadRecordValuesFailReport')
+BAD ('R000015', 'report: changed line missing / misplaced / count differs', 'TestR1dReportOpenDelayedLine')
+BAD ('R000147', 'report', 'TestW3ccRevertLineSecond')
+BAD ('R000148', 'report', 'TestW3ccRevertLineSecond')
+BAD ('R000156', 'report', 'TestW3ccAuditUnconfirmedRatio')
+BAD ('R000157', 'report', 'TestW3ccAuditUnconfirmedRatio')
+=== c6 e68708d9a → 0115c9106
+{"BAD": 6, "accounts_same": 2726, "inputs.json_same": 2720, "report_defect_line_nonzero": 2, "reports": 174, "reports_same_after_line": 174, "signals.json_same": 2726, "stages": 2726}
+BAD ('002588', 'inputs.json', 'days/KR/2027-01-04/signals', 'TestW3cbBadRecordValuesFailReport')
+BAD ('002590', 'inputs.json', 'days/KR/2027-01-04/signals', 'TestW3cbBadRecordValuesFailReport')
+BAD ('002592', 'inputs.json', 'days/KR/2027-01-04/signals', 'TestW3cbBadRecordValuesFailReport')
+BAD ('002594', 'inputs.json', 'days/KR/2027-01-04/signals', 'TestW3cbBadRecordValuesFailReport')
+BAD ('002596', 'inputs.json', 'days/KR/2027-01-04/signals', 'TestW3cbBadRecordValuesFailReport')
+BAD ('002598', 'inputs.json', 'days/KR/2027-01-04/signals', 'TestW3cbBadRecordValuesFailReport')
+
+# ── 판 3 원문(잘리지 않음) ──
+=== c4 b98bfd7d9 → c057abef6
+step c4 · old b98bfd7d9 · new c057abef6 · HEAD 0115c91068bced6d95ddee327b1ea07c39b1aace · 새 쪽에서 뺀 시험 파일 ['r1d2_redirect_test.go']
+두 쪽이 바이트가 다른 시험 파일(새 쪽은 새 바이트로 돎): ['run_cmd_test.go', 'static_official_test.go']
+판 옛 2026-12-14 ca6691153ef7 · 새 2026-12-14 ca6691153ef7
+old: go test rc 0
+new: go test rc 0
+stages old 2726 new 2726 · reports old 174 new 174
+{"BAD": 0, "accounts_same": 2726, "inputs.json_same": 2726, "reports": 174, "reports_same": 174, "signals.json_same": 2726, "stages": 2726}
+귀속한 차이: 0 · 새 사건이 나온 시험: []
+HEAD 시작 = 끝: True
+rc=0
+=== c5 c057abef6 → e68708d9a
+step c5 · old c057abef6 · new e68708d9a · HEAD 0115c91068bced6d95ddee327b1ea07c39b1aace · 새 쪽에서 뺀 시험 파일 []
+두 쪽이 바이트가 다른 시험 파일(새 쪽은 새 바이트로 돎): ['r1d_gap_test.go']
+판 옛 2026-12-14 ca6691153ef7 · 새 2026-12-14 ca6691153ef7
+old: go test rc 0
+new: go test rc 0
+stages old 2726 new 2726 · reports old 174 new 174
+갈린 순번(맵 순회 순서 — 다중집합 동일): 002588 002590 002592 002594 002596 002598 R000147 R000148
+{"BAD": 0, "accounts_fixture5_attributed": 1, "accounts_same": 2725, "inputs.json_same": 2720, "old_open_delayed_B_nonzero": 1, "old_open_delayed_B_nonzero_in:TestR1dReportOpenDelayedLine": 1, "open_delayed_A_nonzero": 1, "permuted_same_bytes": 8, "reports": 174, "reports_same_after_line": 172, "signals.json_same": 2726, "stages": 2726}
+귀속한 차이: 3 · 새 사건이 나온 시험: []
+  ATTR ('000343', 'accounts — 픽스처에서 뺀 B 사건', 'days/KR/2027-01-04/fills', 'TestR1dReportOpenDelayedLine')
+  ATTR ('R000015', 'report — 픽스처에서 뺀 B 사건(옛 줄 B 칸만)', 'TestR1dReportOpenDelayedLine')
+  ATTR ('R000016', 'report — 픽스처에서 뺀 B 사건(옛 줄 B 칸만)', 'TestR1dReportOpenDelayedLine')
+HEAD 시작 = 끝: True
+rc=0
+=== c6 e68708d9a → 0115c9106
+step c6 · old e68708d9a · new 0115c9106 · HEAD 0115c91068bced6d95ddee327b1ea07c39b1aace · 새 쪽에서 뺀 시험 파일 ['r1d2_bar_test.go']
+두 쪽이 바이트가 다른 시험 파일(새 쪽은 새 바이트로 돎): ['report_test.go']
+판 옛 2026-12-14 ca6691153ef7 · 새 2026-12-14 ca6691153ef7
+old: go test rc 0
+new: go test rc 0
+stages old 2726 new 2726 · reports old 174 new 174
+{"BAD": 0, "accounts_same": 2726, "inputs.json_same": 2726, "report_defect_line_nonzero": 2, "report_defect_line_nonzero_in:TestReportDelayedStopsAndUnconfirmedDays": 1, "report_defect_line_nonzero_in:TestReportPerMarketCountsAndFlags": 1, "reports": 174, "reports_same_after_line": 174, "signals.json_same": 2726, "stages": 2726}
+귀속한 차이: 0 · 새 사건이 나온 시험: []
+HEAD 시작 = 끝: True
+rc=0
+ALLDONE

@@ -1,0 +1,147 @@
+# a233 로트 D 셋째 묶음(r1e) 구현자 변이 — 하네스 analysis/harness/r1e_mutation/mutate.py(틀 r1d_mutation · 공용 w2c_mutation, 메모리 상한 6G).
+# 대상 = ① 커밋 2976402b9 작업 트리(HEAD 2976402b9). 실행: python3 -I <mutate.py> <워크트리 루트>. ② 8번 · ③ 9번은 구현하지 않아 변이 없음(보고 참조).
+# 「수 대조를 0건일 때만」 되돌림 = L4, 「새 사유 글자 값」 은 7번에 새 사유 글자가 없어(문구 머리 상수는 만드는 쪽 · 읽는 쪽이 같은 상수) not-applicable.
+
+SOURCE sha256 51597c6b6ad3172c91d8e1662ef04de028e68584fc79e2b722fd0e56dcd60ac3
+CONTROL (무변이) SURVIVED []
+L1 [list] CAUGHT OK | 가드 제거(총건수 ≠ 행 수도 통과) | opendart.go | need ['TestR1eListRowsMustMatchTotalCount', 'TestR1eListMismatchNotStuck', 'TestR1eListMismatchAssembly'] deny [] | 잡은 시험: TestR1eListMismatchAssembly, TestR1eListMismatchNotStuck, TestR1eListRowsMustMatchTotalCount
+L2 [list] CAUGHT OK | ≠ → <(더 온 목록 통과) | opendart.go | need ['TestR1eListRowsMustMatchTotalCount'] deny [] | 잡은 시험: TestR1eListRowsMustMatchTotalCount
+L3 [list] CAUGHT OK | ≠ → >(덜 온 목록 통과 — 「총 1건 · 0줄」 포함) | opendart.go | need ['TestR1eListRowsMustMatchTotalCount', 'TestR1eListMismatchNotStuck', 'TestR1eListMismatchAssembly'] deny [] | 잡은 시험: TestR1eListMismatchAssembly, TestR1eListMismatchNotStuck, TestR1eListRowsMustMatchTotalCount
+L4 [list] CAUGHT OK | 수 대조를 0줄일 때만(행이 하나라도 오면 통과) | opendart.go | need ['TestR1eListRowsMustMatchTotalCount', 'TestR1eListMismatchNotStuck'] deny [] | 잡은 시험: TestR1eListMismatchNotStuck, TestR1eListRowsMustMatchTotalCount
+L5 [list] CAUGHT OK | 마지막 쪽 행 수만 셈(여러 쪽 합이 맞는 정상 목록 거부) | opendart.go | need ['TestR1eListRowsMustMatchTotalCount'] deny [] | 잡은 시험: TestDartConvertibleBondsPaging, TestR1eListRowsMustMatchTotalCount, TestW3caCBListTotalsMovedNotStuck, TestW3casCBListOtherSchemaKeepsCache, TestW3casCBListTotalsMovedLaterWindow
+L6 [list] CAUGHT OK | 캐시 지우기 인식에서 행 수 실패를 뺌(같은 날 재실행이 묶임) | opendart.go | need ['TestR1eListRowsMustMatchTotalCount', 'TestR1eListMismatchNotStuck'] deny [] | 잡은 시험: TestR1eListMismatchNotStuck, TestR1eListRowsMustMatchTotalCount
+L7 [list] CAUGHT OK | 문구에서 두 수를 뺌 | opendart.go | need ['TestR1eListRowsMustMatchTotalCount', 'TestR1eListMismatchNotStuck'] deny [] | 잡은 시험: TestR1eListMismatchNotStuck, TestR1eListRowsMustMatchTotalCount
+L8 [list] CAUGHT OK | 실패 종류를 schema 밖(dart status)으로 | opendart.go | need ['TestR1eListRowsMustMatchTotalCount', 'TestR1eListMismatchNotStuck'] deny [] | 잡은 시험: TestR1eListMismatchNotStuck, TestR1eListRowsMustMatchTotalCount
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 51597c6b6ad3172c91d8e1662ef04de028e68584fc79e2b722fd0e56dcd60ac3 unchanged
+합계 CAUGHT 8 · need/deny 어긋남 0
+
+# ── 2판(리뷰 수리 뒤 — dartCBListTotalsMoved 가 접두 `dartCBRowsMismatch` 로 가름, L6 닻 갱신, L9 추가) ──
+# 소스 = 작업 트리(2976402b9 + opendart.go 리뷰 수리 미커밋)
+SOURCE sha256 1774577f30be37582a28bc30cb909ec6f01843e12c601033940df04deee27a10
+CONTROL (무변이) SURVIVED []
+L6 [list] CAUGHT OK | 캐시 지우기 인식에서 행 수 실패를 뺌(같은 날 재실행이 묶임) | opendart.go | need ['TestR1eListRowsMustMatchTotalCount', 'TestR1eListMismatchNotStuck'] deny [] | 잡은 시험: TestR1eListMismatchNotStuck, TestR1eListRowsMustMatchTotalCount
+L7 [list] CAUGHT OK | 문구에서 두 수를 뺌 | opendart.go | need ['TestR1eListRowsMustMatchTotalCount', 'TestR1eListMismatchNotStuck'] deny [] | 잡은 시험: TestR1eListMismatchNotStuck, TestR1eListRowsMustMatchTotalCount
+L9 [list] SURVIVED BAD | 상장 행만 셈(비상장 행이 든 정상 목록 거부) | opendart.go | need ['TestR1eListRowsMustMatchTotalCount'] deny [] | 잡은 시험: -
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 1774577f30be37582a28bc30cb909ec6f01843e12c601033940df04deee27a10 unchanged
+합계 CAUGHT 2 · SURVIVED 1 · need/deny 어긋남 1
+rc=0
+# L9 SURVIVED: 모든 시험 행에 stock_code 가 있어 「상장 행만 셈」 변이를 못 가름 — 브리프대로 시험을 더하지 않고 보고함.
+
+# ── 3판: ③ 9번(Manager 지시 2026-12-15) — 소스 = 작업 트리(e3b394321 + ③ 미커밋, 같은 바이트가 a9ea4a59e 로 커밋됨) ──
+SOURCE sha256 037778a9c6337d0af2a93b41ff6cbb357ecc558604e97983806f4833cc076f58
+CONTROL (무변이) SURVIVED []
+D1 [liab] CAUGHT OK | 가드 제거(음수 부채총계가 다시 2점) | score.go | need ['TestR1eLiabNegativeUnscored', 'TestR1eLiabNegativeAssembly'] deny [] | 잡은 시험: TestR1eLiabNegativeAssembly, TestR1eLiabNegativeUnscored, TestR1eLiabNegativeUnscored/liabilities_-1, TestR1eLiabNegativeUnscored/liabilities_-1/2
+D2 [liab] CAUGHT OK | < 0 → <= 0(부채총계 0 도 미채점 — 정상 입력 거부) | score.go | need ['TestR1eLiabNegativeUnscored'] deny [] | 잡은 시험: TestR1eLiabNegativeUnscored, TestR1eLiabNegativeUnscored/liabilities_0
+D3 [liab] CAUGHT OK | < 0 → < -1(-1 · -1/2 가 다시 채점) | score.go | need ['TestR1eLiabNegativeUnscored', 'TestR1eLiabNegativeAssembly'] deny [] | 잡은 시험: TestR1eLiabNegativeAssembly, TestR1eLiabNegativeUnscored, TestR1eLiabNegativeUnscored/liabilities_-1, TestR1eLiabNegativeUnscored/liabilities_-1/2
+D4 [liab] CAUGHT OK | 사유 글자 값 바꿈 | score.go | need ['TestR1eLiabNegativeUnscored', 'TestR1eLiabNegativeAssembly'] deny [] | 잡은 시험: TestR1eLiabNegativeAssembly, TestR1eLiabNegativeUnscored, TestR1eLiabNegativeUnscored/liabilities_-1, TestR1eLiabNegativeUnscored/liabilities_-1/2
+D5 [liab] CAUGHT OK | 미채점 대신 0점 채점 | score.go | need ['TestR1eLiabNegativeUnscored', 'TestR1eLiabNegativeAssembly'] deny [] | 잡은 시험: TestR1eLiabNegativeAssembly, TestR1eLiabNegativeUnscored, TestR1eLiabNegativeUnscored/liabilities_-1, TestR1eLiabNegativeUnscored/liabilities_-1/2
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 037778a9c6337d0af2a93b41ff6cbb357ecc558604e97983806f4833cc076f58 unchanged
+합계 CAUGHT 5 · need/deny 어긋남 0
+rc=0
+
+# ── r1e2 ① 4판: 생존 둘(L9 · N7) 시험 전용 커밋 fb226b92c — 소스 = 작업 트리(fb226b92c 와 같은 바이트 + 하네스) ──
+## 자기 하네스 L9 · N7
+SOURCE sha256 c778dcd48989ae1707d1f7c565dfa8ef57904a7f399cea123e4924834be46c43
+CONTROL (무변이) SURVIVED []
+L9 [list] CAUGHT OK | 상장 행만 셈(비상장 행이 든 정상 목록 거부) | opendart.go | need ['TestR1e2ListCountsUnlistedRows'] deny [] | 잡은 시험: TestR1e2ListCountsUnlistedRows
+N7 [liab] CAUGHT OK | 자본총계가 양수일 때만 미채점(Manager 변이 N7 — 부채 음수 · 자본 0 이하는 다시 채점) | score.go | need ['TestR1e2NegativeLiabilitiesWithNonPositiveEquity'] deny [] | 잡은 시험: TestR1e2NegativeLiabilitiesWithNonPositiveEquity
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 c778dcd48989ae1707d1f7c565dfa8ef57904a7f399cea123e4924834be46c43 unchanged
+합계 CAUGHT 2 · need/deny 어긋남 0
+rc=0
+
+## Manager 하네스(읽기 전용 — a233 워크트리 analysis/harness/r1e_mgr_mutation/mutate.py) N7
+SOURCE sha256 c778dcd48989ae1707d1f7c565dfa8ef57904a7f399cea123e4924834be46c43
+CONTROL (무변이) SURVIVED []
+N7 [liab] CAUGHT OK | 자본총계가 양수일 때만 미채점(부채 음수 · 자본 0 이하는 다시 채점) | score.go | need [] deny [] | 잡은 시험: TestR1e2NegativeLiabilitiesWithNonPositiveEquity
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 c778dcd48989ae1707d1f7c565dfa8ef57904a7f399cea123e4924834be46c43 unchanged
+합계 CAUGHT 1 · need/deny 어긋남 0
+rc=0
+
+## 묶음 전체(L1~L9 · D1~D5 · N7)
+SOURCE sha256 c778dcd48989ae1707d1f7c565dfa8ef57904a7f399cea123e4924834be46c43
+CONTROL (무변이) SURVIVED []
+L1 [list] CAUGHT OK | 가드 제거(총건수 ≠ 행 수도 통과) | opendart.go | need ['TestR1eListRowsMustMatchTotalCount', 'TestR1eListMismatchNotStuck', 'TestR1eListMismatchAssembly'] deny [] | 잡은 시험: TestR1e2ListCountsUnlistedRows, TestR1eListMismatchAssembly, TestR1eListMismatchNotStuck, TestR1eListRowsMustMatchTotalCount
+L2 [list] CAUGHT OK | ≠ → <(더 온 목록 통과) | opendart.go | need ['TestR1eListRowsMustMatchTotalCount'] deny [] | 잡은 시험: TestR1eListRowsMustMatchTotalCount
+L3 [list] CAUGHT OK | ≠ → >(덜 온 목록 통과 — 「총 1건 · 0줄」 포함) | opendart.go | need ['TestR1eListRowsMustMatchTotalCount', 'TestR1eListMismatchNotStuck', 'TestR1eListMismatchAssembly'] deny [] | 잡은 시험: TestR1e2ListCountsUnlistedRows, TestR1eListMismatchAssembly, TestR1eListMismatchNotStuck, TestR1eListRowsMustMatchTotalCount
+L4 [list] CAUGHT OK | 수 대조를 0줄일 때만(행이 하나라도 오면 통과) | opendart.go | need ['TestR1eListRowsMustMatchTotalCount', 'TestR1eListMismatchNotStuck'] deny [] | 잡은 시험: TestR1e2ListCountsUnlistedRows, TestR1eListMismatchNotStuck, TestR1eListRowsMustMatchTotalCount
+L5 [list] CAUGHT OK | 마지막 쪽 행 수만 셈(여러 쪽 합이 맞는 정상 목록 거부) | opendart.go | need ['TestR1eListRowsMustMatchTotalCount'] deny [] | 잡은 시험: TestDartConvertibleBondsPaging, TestR1e2ListCountsUnlistedRows, TestR1eListRowsMustMatchTotalCount, TestW3caCBListTotalsMovedNotStuck, TestW3casCBListOtherSchemaKeepsCache, TestW3casCBListTotalsMovedLaterWindow
+L6 [list] CAUGHT OK | 캐시 지우기 인식에서 행 수 실패를 뺌(같은 날 재실행이 묶임) | opendart.go | need ['TestR1eListRowsMustMatchTotalCount', 'TestR1eListMismatchNotStuck'] deny [] | 잡은 시험: TestR1eListMismatchNotStuck, TestR1eListRowsMustMatchTotalCount
+L7 [list] CAUGHT OK | 문구에서 두 수를 뺌 | opendart.go | need ['TestR1eListRowsMustMatchTotalCount', 'TestR1eListMismatchNotStuck'] deny [] | 잡은 시험: TestR1eListMismatchNotStuck, TestR1eListRowsMustMatchTotalCount
+L9 [list] CAUGHT OK | 상장 행만 셈(비상장 행이 든 정상 목록 거부) | opendart.go | need ['TestR1e2ListCountsUnlistedRows'] deny [] | 잡은 시험: TestR1e2ListCountsUnlistedRows
+L8 [list] CAUGHT OK | 실패 종류를 schema 밖(dart status)으로 | opendart.go | need ['TestR1eListRowsMustMatchTotalCount', 'TestR1eListMismatchNotStuck'] deny [] | 잡은 시험: TestR1e2ListCountsUnlistedRows, TestR1eListMismatchNotStuck, TestR1eListRowsMustMatchTotalCount
+D1 [liab] CAUGHT OK | 가드 제거(음수 부채총계가 다시 2점) | score.go | need ['TestR1eLiabNegativeUnscored', 'TestR1eLiabNegativeAssembly'] deny [] | 잡은 시험: TestR1e2NegativeLiabilitiesWithNonPositiveEquity, TestR1eLiabNegativeAssembly, TestR1eLiabNegativeUnscored, TestR1eLiabNegativeUnscored/liabilities_-1, TestR1eLiabNegativeUnscored/liabilities_-1/2
+D2 [liab] CAUGHT OK | < 0 → <= 0(부채총계 0 도 미채점 — 정상 입력 거부) | score.go | need ['TestR1eLiabNegativeUnscored'] deny [] | 잡은 시험: TestR1eLiabNegativeUnscored, TestR1eLiabNegativeUnscored/liabilities_0
+D3 [liab] CAUGHT OK | < 0 → < -1(-1 · -1/2 가 다시 채점) | score.go | need ['TestR1eLiabNegativeUnscored', 'TestR1eLiabNegativeAssembly'] deny [] | 잡은 시험: TestR1e2NegativeLiabilitiesWithNonPositiveEquity, TestR1eLiabNegativeAssembly, TestR1eLiabNegativeUnscored, TestR1eLiabNegativeUnscored/liabilities_-1, TestR1eLiabNegativeUnscored/liabilities_-1/2
+D4 [liab] CAUGHT OK | 사유 글자 값 바꿈 | score.go | need ['TestR1eLiabNegativeUnscored', 'TestR1eLiabNegativeAssembly'] deny [] | 잡은 시험: TestR1e2NegativeLiabilitiesWithNonPositiveEquity, TestR1eLiabNegativeAssembly, TestR1eLiabNegativeUnscored, TestR1eLiabNegativeUnscored/liabilities_-1, TestR1eLiabNegativeUnscored/liabilities_-1/2
+N7 [liab] CAUGHT OK | 자본총계가 양수일 때만 미채점(Manager 변이 N7 — 부채 음수 · 자본 0 이하는 다시 채점) | score.go | need ['TestR1e2NegativeLiabilitiesWithNonPositiveEquity'] deny [] | 잡은 시험: TestR1e2NegativeLiabilitiesWithNonPositiveEquity
+D5 [liab] CAUGHT OK | 미채점 대신 0점 채점 | score.go | need ['TestR1eLiabNegativeUnscored', 'TestR1eLiabNegativeAssembly'] deny [] | 잡은 시험: TestR1e2NegativeLiabilitiesWithNonPositiveEquity, TestR1eLiabNegativeAssembly, TestR1eLiabNegativeUnscored, TestR1eLiabNegativeUnscored/liabilities_-1, TestR1eLiabNegativeUnscored/liabilities_-1/2
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 c778dcd48989ae1707d1f7c565dfa8ef57904a7f399cea123e4924834be46c43 unchanged
+합계 CAUGHT 15 · need/deny 어긋남 0
+rc=0
+
+## r1e2 ① 표 — 「이 줄이 없으면 이 시험이 죽는다」
+| 변이 | 바꾼 줄 | 잡은 시험 | 어느 단언 |
+|---|---|---|---|
+| L9 | opendart.go dartCBCollect `rows += len(p.Rows)` → stock_code 있는 행만 셈 | TestR1e2ListCountsUnlistedRows | 「one page, 2 listed + 1 unlisted, total 3」 · 「two pages, unlisted on both, total 4」 의 `err != nil || n != c.listed` — 비상장 행이 셈에서 빠지면 합 2 ≠ 총 3/4 라 정상 목록이 schema 실패로 거부됨 |
+| N7 | score.go 항목 4 `if liab.Sign() < 0 {` → `if liab.Sign() < 0 && eq.Sign() > 0 {` | TestR1e2NegativeLiabilitiesWithNonPositiveEquity(자기 · Manager 하네스 둘 다) | 「liabilities -1 · equity 0」 · 「liabilities -1 · equity -1」 의 `it.Status != ScoreStatusMissing … it.Reason != "total_liabilities_negative"` — 자본 ≤ 0 이면 가드를 건너 비율 nil → 0점 채점으로 떨어짐 |
+(부채 양수 · 자본 ≤ 0 두 줄은 지금 그대로 0점 채점임을 같은 시험에서 단언 — TestScoreNonPositiveEquity 와 같은 규칙.)
+
+# ── r1e2 ② 5판: 8번 「가」 cb 묶음 C1~C11 — 소스 = 작업 트리(d81ca4b9d 와 같은 바이트) ──
+SOURCE sha256 8446a374a5a84bed6305ffce9437a3924b46210d6effb6f8f855aa5cd7e54daf
+CONTROL (무변이) SURVIVED []
+C1 [cb] CAUGHT OK | 가드 제거(원 공시보다 상세가 적어도 확인 완료) | assemble_laneb.go | need ['TestR1e2CBDetailIncompleteLaneB', 'TestR1e2CBDetailIncompleteLaneA', 'TestR1e2CBDetailIncompleteCached'] deny [] | 잡은 시험: TestR1e2CBDetailIncompleteCached, TestR1e2CBDetailIncompleteLaneA, TestR1e2CBDetailIncompleteLaneB
+C2 [cb] CAUGHT OK | < → <=(원 공시 수만큼 온 정상 상세 거부 — ⓑ · ⓓ) | assemble_laneb.go | need ['TestR1e2CBDetailIncompleteLaneB', 'TestR1e2CBDetailIncompleteLaneA'] deny [] | 잡은 시험: TestAssembleLaneBLogicStopFromDocuments, TestR1e2CBDetailIncompleteLaneA, TestR1e2CBDetailIncompleteLaneB
+C3 [cb] CAUGHT OK | N 을 정정 포함 전체 행으로(ⓑ 정상 정정 거부) | assemble_laneb.go | need ['TestR1e2CBDetailIncompleteLaneB', 'TestR1e2CBDetailIncompleteLaneA'] deny [] | 잡은 시험: TestR1e2CBDetailIncompleteLaneA, TestR1e2CBDetailIncompleteLaneB
+C4 [cb] CAUGHT OK | N 에서 단계 날짜 거름 빼기(ⓕ) | assemble_laneb.go | need ['TestR1e2CBDetailIncompleteLaneB'] deny [] | 잡은 시험: TestR1e2CBDetailIncompleteLaneB
+C5 [cb] CAUGHT OK | 상세 쪽을 단계 날짜 거름 전 수로 대조(ⓔ) | assemble_laneb.go | need ['TestR1e2CBDetailIncompleteLaneB'] deny [] | 잡은 시험: TestR1e2CBDetailIncompleteLaneB
+C6 [cb] CAUGHT OK | 사유 글자 값 바꿈 | assemble_laneb.go | need ['TestR1e2CBDetailIncompleteLaneB', 'TestR1e2CBDetailIncompleteLaneA', 'TestR1e2CBDetailIncompleteCached'] deny [] | 잡은 시험: TestR1e2CBDetailIncompleteCached, TestR1e2CBDetailIncompleteLaneA, TestR1e2CBDetailIncompleteLaneB
+C7 [cb] CAUGHT OK | 두 사유 순서 뒤집기(상세 0건이 새 사유로 — ⓖ) | assemble_laneb.go | need ['TestR1e2CBDetailIncompleteLaneB'] deny [] | 잡은 시험: TestAssembleLaneBLookAhead, TestL1tLaneAKRConvertibleBondUnconfirmed, TestR1e2CBDetailIncompleteLaneB
+C8 [cb] CAUGHT OK | 창 합치기에서 원 공시 칸을 안 옮김(세션 경로 가드가 조용히 꺼짐 — 옛 캐시 · 새 칸 없음 꼴) | opendart.go | need ['TestR1e2CBDetailIncompleteLaneB', 'TestR1e2CBDetailIncompleteLaneA', 'TestR1e2CBDetailIncompleteCached'] deny [] | 잡은 시험: TestR1e2CBDetailIncompleteCached, TestR1e2CBDetailIncompleteLaneA, TestR1e2CBDetailIncompleteLaneB
+C9 [cb] CAUGHT OK | 목록에서 원 공시 칸을 안 채움(가드가 조용히 꺼짐) | opendart.go | need ['TestR1e2CBDetailIncompleteLaneB', 'TestR1e2CBDetailIncompleteLaneA', 'TestR1e2CBDetailIncompleteCached'] deny [] | 잡은 시험: TestR1e2CBDetailIncompleteCached, TestR1e2CBDetailIncompleteLaneA, TestR1e2CBDetailIncompleteLaneB
+C10 [cb] CAUGHT OK | 판정 불가에서도 cbOK 를 세움(논리 손절이 판정됨) | assemble_laneb.go | need ['TestR1e2CBDetailIncompleteLaneB', 'TestR1e2CBDetailIncompleteLaneA', 'TestR1e2CBDetailIncompleteCached'] deny [] | 잡은 시험: TestR1e2CBDetailIncompleteCached, TestR1e2CBDetailIncompleteLaneA, TestR1e2CBDetailIncompleteLaneB
+C11 [cb] CAUGHT OK | 대괄호 머리(정정본)도 원 공시로 셈(ⓑ 정상 정정 거부) | opendart.go | need ['TestR1e2CBDetailIncompleteLaneB', 'TestR1e2CBDetailIncompleteLaneA'] deny [] | 잡은 시험: TestR1e2CBDetailIncompleteLaneA, TestR1e2CBDetailIncompleteLaneB
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 8446a374a5a84bed6305ffce9437a3924b46210d6effb6f8f855aa5cd7e54daf unchanged
+합계 CAUGHT 11 · need/deny 어긋남 0
+rc=0
+
+# ── r1e3(2026-12-15, 8번 「가」 대조를 서로 다른 접수번호 수로) — cb 묶음 C1~C15, 앵커는 새 판정식 len(got) < len(orig) 에 맞춤(C1 · C2 · C5 · C7), C12~C15 새 줄 변이 ──
+# 실행: python3 -I analysis/harness/r1e_mutation/mutate.py <wt> cb (사본 · 메모리 상한 6G · 원본 sha 불변). 시각 2026-12-15T20:47:54+09:00
+# 첫 판에서 C15 는 변이 문장이 x 를 안 써 BUILD-FAIL(하네스 잘못 — 생존 아님) → got[x.FilingID[:0]] 로 고쳐 C15 만 재실행.
+## 첫 판(C1~C15)
+SOURCE sha256 84ce4f41c22d30f49f4d9b3e2bf86847bcb6d8999c80ddeebf81a139fc26a840
+CONTROL (무변이) SURVIVED []
+C1 [cb] CAUGHT OK | 가드 제거(원 공시보다 상세가 적어도 확인 완료) | assemble_laneb.go | need ['TestR1e2CBDetailIncompleteLaneB', 'TestR1e2CBDetailIncompleteLaneA', 'TestR1e2CBDetailIncompleteCached'] deny [] | 잡은 시험: TestR1e2CBDetailIncompleteCached, TestR1e2CBDetailIncompleteLaneA, TestR1e2CBDetailIncompleteLaneB, TestR1e3CBDistinctFilingIDs
+C2 [cb] CAUGHT OK | < → <=(원 공시 수만큼 온 정상 상세 거부 — ⓑ · ⓓ) | assemble_laneb.go | need ['TestR1e2CBDetailIncompleteLaneB', 'TestR1e2CBDetailIncompleteLaneA'] deny [] | 잡은 시험: TestAssembleLaneBLogicStopFromDocuments, TestR1e2CBDetailIncompleteLaneA, TestR1e2CBDetailIncompleteLaneB, TestR1e3CBDistinctFilingIDs
+C3 [cb] CAUGHT OK | N 을 정정 포함 전체 행으로(ⓑ 정상 정정 거부) | assemble_laneb.go | need ['TestR1e2CBDetailIncompleteLaneB', 'TestR1e2CBDetailIncompleteLaneA'] deny [] | 잡은 시험: TestR1e2CBDetailIncompleteLaneA, TestR1e2CBDetailIncompleteLaneB
+C4 [cb] CAUGHT OK | N 에서 단계 날짜 거름 빼기(ⓕ) | assemble_laneb.go | need ['TestR1e2CBDetailIncompleteLaneB'] deny [] | 잡은 시험: TestR1e2CBDetailIncompleteLaneB
+C5 [cb] CAUGHT OK | 상세 쪽을 단계 날짜 거름 전 수로 대조(ⓔ) | assemble_laneb.go | need ['TestR1e2CBDetailIncompleteLaneB'] deny [] | 잡은 시험: TestR1e2CBDetailIncompleteLaneB
+C6 [cb] CAUGHT OK | 사유 글자 값 바꿈 | assemble_laneb.go | need ['TestR1e2CBDetailIncompleteLaneB', 'TestR1e2CBDetailIncompleteLaneA', 'TestR1e2CBDetailIncompleteCached'] deny [] | 잡은 시험: TestR1e2CBDetailIncompleteCached, TestR1e2CBDetailIncompleteLaneA, TestR1e2CBDetailIncompleteLaneB, TestR1e3CBDistinctFilingIDs
+C7 [cb] CAUGHT OK | 두 사유 순서 뒤집기(상세 0건이 새 사유로 — ⓖ) | assemble_laneb.go | need ['TestR1e2CBDetailIncompleteLaneB'] deny [] | 잡은 시험: TestAssembleLaneBLookAhead, TestL1tLaneAKRConvertibleBondUnconfirmed, TestR1e2CBDetailIncompleteLaneB
+C8 [cb] CAUGHT OK | 창 합치기에서 원 공시 칸을 안 옮김(세션 경로 가드가 조용히 꺼짐 — 옛 캐시 · 새 칸 없음 꼴) | opendart.go | need ['TestR1e2CBDetailIncompleteLaneB', 'TestR1e2CBDetailIncompleteLaneA', 'TestR1e2CBDetailIncompleteCached'] deny [] | 잡은 시험: TestR1e2CBDetailIncompleteCached, TestR1e2CBDetailIncompleteLaneA, TestR1e2CBDetailIncompleteLaneB, TestR1e3CBDistinctFilingIDs
+C9 [cb] CAUGHT OK | 목록에서 원 공시 칸을 안 채움(가드가 조용히 꺼짐) | opendart.go | need ['TestR1e2CBDetailIncompleteLaneB', 'TestR1e2CBDetailIncompleteLaneA', 'TestR1e2CBDetailIncompleteCached'] deny [] | 잡은 시험: TestR1e2CBDetailIncompleteCached, TestR1e2CBDetailIncompleteLaneA, TestR1e2CBDetailIncompleteLaneB, TestR1e3CBDistinctFilingIDs
+C10 [cb] CAUGHT OK | 판정 불가에서도 cbOK 를 세움(논리 손절이 판정됨) | assemble_laneb.go | need ['TestR1e2CBDetailIncompleteLaneB', 'TestR1e2CBDetailIncompleteLaneA', 'TestR1e2CBDetailIncompleteCached'] deny [] | 잡은 시험: TestR1e2CBDetailIncompleteCached, TestR1e2CBDetailIncompleteLaneA, TestR1e2CBDetailIncompleteLaneB, TestR1e3CBDistinctFilingIDs
+C11 [cb] CAUGHT OK | 대괄호 머리(정정본)도 원 공시로 셈(ⓑ 정상 정정 거부) | opendart.go | need ['TestR1e2CBDetailIncompleteLaneB', 'TestR1e2CBDetailIncompleteLaneA'] deny [] | 잡은 시험: TestR1e2CBDetailIncompleteLaneA, TestR1e2CBDetailIncompleteLaneB
+C12 [cb] CAUGHT OK | 원 공시 쪽을 행 수로 셈(같은 원 공시가 두 창에 나온 정상 입력 거부 — r1e3 ⓐ) | assemble_laneb.go | need ['TestR1e3CBDistinctFilingIDs'] deny [] | 잡은 시험: TestR1e3CBDistinctFilingIDs
+C13 [cb] CAUGHT OK | 상세 쪽을 행 수로 셈(한 공시의 상세 두 행이 다른 공시의 빠짐을 가림 — r1e3 ⓑ) | assemble_laneb.go | need ['TestR1e3CBDistinctFilingIDs'] deny [] | 잡은 시험: TestR1e3CBDistinctFilingIDs
+C14 [cb] CAUGHT OK | 원 공시를 집합에 안 넣음(가드가 조용히 꺼짐) | assemble_laneb.go | need ['TestR1e2CBDetailIncompleteLaneB', 'TestR1e2CBDetailIncompleteLaneA', 'TestR1e2CBDetailIncompleteCached'] deny [] | 잡은 시험: TestR1e2CBDetailIncompleteCached, TestR1e2CBDetailIncompleteLaneA, TestR1e2CBDetailIncompleteLaneB, TestR1e3CBDistinctFilingIDs
+C15 [cb] BUILD-FAIL BAD | 상세 접수번호를 한 값으로 뭉갬(상세가 둘 이상인 정상 입력 거부) | assemble_laneb.go | need ['TestR1e2CBDetailIncompleteLaneB', 'TestR1e3CBDistinctFilingIDs'] deny [] | 잡은 시험: ./assemble_laneb.go:293:9: declared and not used: x
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 84ce4f41c22d30f49f4d9b3e2bf86847bcb6d8999c80ddeebf81a139fc26a840 unchanged
+합계 BUILD-FAIL 1 · CAUGHT 14 · need/deny 어긋남 1
+rc=0
+## C15 재실행
+SOURCE sha256 84ce4f41c22d30f49f4d9b3e2bf86847bcb6d8999c80ddeebf81a139fc26a840
+CONTROL (무변이) SURVIVED []
+C15 [cb] CAUGHT OK | 상세 접수번호를 한 값으로 뭉갬(상세가 둘 이상인 정상 입력 거부 — 첫 판 got[""] 는 x 미사용으로 빌드 실패, [:0] 로 고침) | assemble_laneb.go | need ['TestR1e2CBDetailIncompleteLaneB', 'TestR1e3CBDistinctFilingIDs'] deny [] | 잡은 시험: TestR1e2CBDetailIncompleteLaneB, TestR1e3CBDistinctFilingIDs
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 84ce4f41c22d30f49f4d9b3e2bf86847bcb6d8999c80ddeebf81a139fc26a840 unchanged
+합계 CAUGHT 1 · need/deny 어긋남 0
+rc=0
+## 결론: CAUGHT 15/15 · need/deny 어긋남 0(C15 는 재실행 판 기준) · 생존 0

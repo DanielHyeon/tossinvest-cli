@@ -241,6 +241,8 @@ func rulesTree() rulesObj {
 				{"index_gap_halve_at", rulesNum(indexGapHalveAt)},
 				{"index_gap_block_at", rulesNum(indexGapBlockAt)},
 				{"stock_gap_halve_at", rulesNum(stockGapHalveAt)},
+				// 눌림과 회복 돌파가 같은 날 둘 다 맞으면 회복으로 봄(외부 리뷰 2번 · 사람 회신 2026-12-15 「가」 — laneAEntrySetup).
+				{"pullback_and_recovery_same_day", EntryRecovery},
 			}},
 			{"stop_atr_mult", rulesNum(stopATRMult)},
 			{"stop_atr_source", "entry_atr"},

@@ -1,0 +1,49 @@
+# a233 로트 D 셋째 묶음(r1e) Branch Test Map — 본문을 고친 기존 함수의 편집 전후 logic-map AST(같은 폴더 r1e--*.{before,after}.ast.json).
+# before = 시작 b98bfd7d9 트리, after = ① 커밋 2976402b9 트리. logic-map 은 ./tools/logic-map 을 바이너리로 빌드해 씀(로트 D 첫 묶음과 같은 방법).
+# tools/a233-lane-paper-compare 는 change base 에 없는 새 도구 디렉터리라 gate ⑤ 대상은 아님(로트 C · C2 · D 처분과 같음) — 번들은 보조 증거(주 증거는 변이 · A/B).
+# CodeGraph: not-applicable — 이 워크트리에 .codegraph/ 색인 없음 · codegraph init 은 브리프 금지. 자리는 rg 와 logic-map 으로 셈.
+# 「변이」 는 analysis/mutation/r1e-mutations.txt 의 번호(L = ①). ② 8번 · ③ 9번은 구현하지 않아 전후 AST 없음 — 넣기 전 측정에 쓴 현재 AST(*.current.ast.json)만 있음.
+#
+# ── ① 목록 총건수 ↔ 받은 행 수(opendart.go) ──
+- dartCBCollect: 분기 6 → 7 · 반환 3 → 4 · calls 4 → 7(len · discFail · fmt.Sprintf 더함). 옛 B1~B6 은 새 B1~B6(식 같음, 줄만 6 밀림 — 옛 771/773/776/778/778/782 → 새 777/779/782/784/784/789).
+    새 B7 if 790(rows != first.TotalCount — 옛 B6 참 갈래 안, return out 앞):
+      참(총건수 ≠ 행 수 → schema 실패 · Detail 「… (total_count N, rows M)」): TestR1eListRowsMustMatchTotalCount(총 1 · 0줄 / 한 줄 모자람 / 한 줄 많음 둘) ·
+        TestR1eListMismatchNotStuck · TestR1eListMismatchAssembly | L1 · L2 · L3 · L4 · L7 · L8
+      거짓(합 = 총): TestR1eListRowsMustMatchTotalCount(여러 쪽 합 맞음 · 총 0 · 0줄) + 기존 목록 시험 전부(계측 421 모음) | L5(마지막 쪽만 세면 여러 쪽 정상 목록이 참 쪽으로 감)
+    새 대입 rows += len(p.Rows)(줄 788 — 분기 아님): L5
+- dartCBListTotalsMoved: 분기 0 → 0 · 반환 1 → 1 · calls 1 → 2(strings.HasPrefix). 반환식에 「|| Detail 이 dartCBRowsMismatch 로 시작」 을 더함(리뷰 수리로 「+" ("」 결합을 뺌 — after.ast 는 수리 뒤 재생성):
+    TestR1eListRowsMustMatchTotalCount(dartCBListTotalsMoved 참 단언) · TestR1eListMismatchNotStuck(같은 날 재실행이 그 창을 다시 받음) | L6
+    옛 갈래(쪽 사이 총계 바뀜): 기존 TestW3caCBListTotalsMovedNotStuck · TestW3casCBListTotalsMovedLaterWindow(픽스처 총건수만 1/2 로 고침 — 갈래는 그대로)
+#
+# ── 바뀐 기존 시험 줄(픽스처만 — 단언 안 바꿈) ──
+- w3ca_test.go TestW3caCBListTotalsMovedNotStuck: p1Moved, p1, p2 의 total_count 101/102/102 → 1/2/2(쪽마다 1줄).
+- w3ca_survivors_test.go TestW3casCBListTotalsMovedLaterWindow: 같은 손짓.
+
+# 리뷰 수리 뒤 L9(상장 행만 셈) SURVIVED — 이 지도의 행 수 분기를 지키는 시험이 「비상장 행이 든 목록」 을 갖지 않음. 시험 미추가(브리프: 생존은 먼저 보고).
+
+# ── ③ 9번 — ScoreEvaluate(score.go), Manager 지시 2026-12-15 로 8번과 따로 진행 ──
+# 전 = r1e--ScoreEvaluate.before.ast.json(b98bfd7d9 = e3b394321 의 score.go, 같은 바이트 확인 — 옛 이름 .current 를 git mv), 후 = .after.ast.json.
+- ScoreEvaluate: 분기 22 → 24 · 반환 14 → 14 · calls 50 → 52(liab.Sign · scoreMissing).
+    B16 if(전 203 → 후 205, 항목 4 결측 없음 → 판정) 그대로. 새 B17 if 206(부채총계 < 0) · 새 B18 else 209(옛 채점 본문). 전 B17 이후는 후 B19 이후로 2칸 밀림(위치 번호 — 분기 자체 변경 없음).
+    B17 참(부채 < 0 → 항목 4 미채점 · 사유 total_liabilities_negative · 소계 결측): TestR1eLiabNegativeUnscored(-1 · -1/2) · TestR1eLiabNegativeAssembly(조립 기록 · 후보 Item4 nil · input_missing) | D1 · D3 · D4 · D5
+    B17 거짓 → B18(지금 그대로 채점): TestR1eLiabNegativeUnscored(부채 0 → 2점 · debt_ratio "0") + 기존 항목 4 시험 전부(부채 양수 — 스캔 338 자리 중 부채 음수 0 · 부채 0 0) | D2
+
+# ── r1e2 ② 8번 「가」 — 전 = r1e2--<함수>.before.ast.json(fb226b92c = 7b192d946 과 같은 바이트, 편집 전에 뜸), 후 = .after.ast.json(d81ca4b9d) ──
+- newDartCBList: 분기 0 → 0 · 반환 1 → 1 · calls 0 → 0(반환 리터럴에 Originals 칸만 더함). 지키는 시험: 아래 laneBLoad 참 갈래 시험 전부(칸이 nil 이면 addConvertibleBonds 가 패닉) | C9 와 같은 자리
+- addConvertibleBonds: 분기 5 → 6 · calls 4 → 6. 새 B5 if 670(대괄호 머리 없음 → Originals 에 더함), 옛 B5 case 667 → 후 B6 673(번호만 밀림).
+    B5 참(원 공시): TestR1e2CBDetailIncompleteLaneB ⓐ · ⓓ · ⓔ · TestR1e2CBDetailIncompleteLaneA ⓐ · Cached | C9
+    B5 거짓([기재정정] 등): TestR1e2CBDetailIncompleteLaneB ⓑ · ⓒ · LaneA ⓑ | C11
+- dartCBCollectWindows: 분기 5 → 6 · 반환 4 → 4 · calls 6 → 7. 새 B6 range 745(창마다 Originals 합침). 세션 경로 시험 전부가 이 길을 탐 | C8
+- laneBLoad: 분기 22 → 25 · 반환 9 → 10 · calls 27 → 30. B22 if 277(상세 0건 → cvbd_unmatched)은 그대로 먼저. 새 B23 range 285 · B24 if 286(원 공시를 단계 날짜 이하로 셈) · B25 if 290(상세 < N).
+    B24 거짓(접수번호로 단계 날짜 뒤): LaneB ⓕ | C4
+    B25 참(판정 불가 cvbd_detail_incomplete · cbOK 세우지 않음): LaneB ⓐ · ⓔ · LaneA ⓐ · Cached(둘째 실행 캐시만) | C1 · C5 · C6 · C10
+    B25 거짓(확인 완료): LaneB ⓑ · ⓒ · ⓓ · ⓕ · LaneA ⓑ + 기존 시험 전부(전수 스캔 — 새로 판정 불가 0) | C2 · C3
+    B22 와 B25 의 순서(상세 0건은 기존 글자 먼저): LaneB ⓖ | C7
+# ── r1e3 8번 「가」 대조를 서로 다른 접수번호 수로 — 전 = r1e3--laneBLoad.before.ast.json(1027d3644, 편집 전에 뜸 · r1e2 after 와 sha 빼고 같음), 후 = .after.ast.json ──
+- laneBLoad: 분기 25 → 26 · 반환 10 → 10 · calls 30 → 31. B22 if 277(상세 0건 → cvbd_unmatched)은 그대로 먼저. B23 range 287 · B24 if 288(원 공시를 단계 날짜 이하로 → 집합 orig), 새 B25 range 293(상세 접수번호 → 집합 got), 옛 B25 if 290 → 후 B26 if 296(len(got) < len(orig)).
+    B24 거짓(접수번호로 단계 날짜 뒤): LaneB ⓕ | C4
+    B26 참(판정 불가): LaneB ⓐ · ⓔ · LaneA ⓐ · Cached · TestR1e3CBDistinctFilingIDs ⓑ(상세 한 공시 두 행 + 다른 공시 빠짐) | C1 · C5 · C6 · C10 · C13 · C14
+    B26 거짓(확인 완료): LaneB ⓑ · ⓒ · ⓓ · ⓕ · LaneA ⓑ · TestR1e3CBDistinctFilingIDs ⓐ(같은 원 공시가 두 창에) · ⓑ'(상세 a · a · b) + 기존 시험 전부(r1e3 전수 스캔 — 새로 판정 불가 0) | C2 · C3 · C12 · C15
+    B25 본문(상세를 접수번호로 걷음): TestR1e3CBDistinctFilingIDs ⓑ · ⓑ' | C13 · C15
+    B22 와 B26 의 순서: LaneB ⓖ | C7
+- dartCBCollectWindows: 몸통 변경 0(문서 주석만 — 「중복은 laneBLoad 가 서로 다른 접수번호로 걷어 냄」). r1e2 after AST 와 source_sha256 빼고 같음(분기 6 → 6) — 편집 전후 AST 번들 불요.

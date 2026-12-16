@@ -1,0 +1,18 @@
+# a233 로트 D 둘째 묶음 ⑥ 새로 넣는 것 1 — 「고가 < 저가 가드가 거절할 정상 봉」 셈(하네스 analysis/harness/r1d2_scan/scan.py bar — session.go regular 에서
+# 네 가격 · 거래량이 다 읽힌 정규장 봉마다 계측, 사본 · 메모리 상한 6G). 트리 = b98bfd7d9(가드 없음 · 새 시험 없음), 2026-12-15. HEAD 시작 = 끝(b98bfd7d9 → b98bfd7d9).
+# 판정: 기존 시험 전건(784)이 regular 에 넘긴 값 결함 아닌 정규장 봉 654,719(129 시험)에서 고가 < 저가 0 → 가드가 거절할 정상 봉 0(픽스처 표 불필요).
+#   참고(넣지 않는 검사 — 5.2 실측 뒤 판정): 넓은 관계(저가 ≤ 시가 · 종가 ≤ 고가) 위반도 0. ⓖ 시험(TestR1d2WideRelationStaysNormal)이 위반 봉 넷을 지어내 「정상 봉」 으로 고정함.
+# 양성 대조(pos): 사본에 더한 지어낸 시험 하나가 고가 99 · 저가 101 봉 하나 → 고가 < 저가 1 로 잡힘.
+#
+  ### bar pos
+  go test rc 0 ['ok  \tgithub.com/JungHoonGhae/tossinvest-cli/tools/a233-r1d2-scan-1673909\t0.006s']
+  값 결함 아닌 정규장 봉 1 · 시험 1개
+  고가 < 저가 1 · 시험 ['TestZZScanBarPositive']
+  (참고 · 넣지 않는 검사) 넓은 관계 위반 1 · 시험 1개 ['TestZZScanBarPositive']
+  exit 0
+  ### bar
+  go test rc 0 ['ok  \tgithub.com/JungHoonGhae/tossinvest-cli/tools/a233-r1d2-scan-1674212\t177.908s']
+  값 결함 아닌 정규장 봉 654719 · 시험 129개
+  고가 < 저가 0 · 시험 []
+  (참고 · 넣지 않는 검사) 넓은 관계 위반 0 · 시험 0개 []
+  exit 0

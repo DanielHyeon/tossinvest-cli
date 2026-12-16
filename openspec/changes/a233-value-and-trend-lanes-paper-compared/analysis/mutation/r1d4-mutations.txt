@@ -1,0 +1,212 @@
+# a233 r1d4 변이 원장 — Manager 생존 넷(P1 · P2 · Q8 · Q15)과 선언 맞바꿈 생존 16(W01 · W02 · W04 · W05 · W13 · W14 · W15 · W16 · W19 · W20 ·
+# W21 · W23 · W24 · W30 · W31 · W37)을 시험 전용 커밋 50cd5506a 로 닫음(사람 회신 2026-12-15 「r1e 검증」 3 · 5번).
+# 생산 코드 0줄 — 아래 「생산 diff」 출력. 하네스: Manager r1d2_mgr_mutation · r1c_mgr_swap(읽기 전용, a233 워크트리의 것을 그대로 실행) ·
+# 구현자 r1d4_mutation(새로 — 같은 손짓에 need = 그 시험 이름) · 구현자 r1d_mutation · r1d2_mutation 전체 재실행.
+# 공용 w2c 틀(메모리 상한 6G · 사본 · 대조군 앞뒤 · 원본 sha256 불변). 판마다 HEAD 시작 = 끝(원문 첫 · 끝 줄).
+#
+# ── --dry(이 트리 09b9f719e 에서, 시험을 더하기 전) ──
+#   r1c_mgr_swap --dry: 변이 42 · 앵커 어긋남 1 — 「ANCHOR W05 2 'cross(s, laneAEntryMADays, true)'」. 이 트리는 fdbd1f2e4 뒤에 laneAEntrySetup 의
+#     눌림 갈래 안에도 같은 호출이 생겨(r1d 겹침 판정) 앵커가 두 곳에 맞음. Manager 하네스는 고치지 않음(Manager 몫) — 그래서 Manager 판의 W05 는
+#     NOT_APPLIED. 구현자 하네스 r1d4_mutation 은 두 자리를 W05a(눌림 갈래 안) · W05b(회복 갈래 — fdbd1f2e4 의 유일한 자리)로 나눠 겸.
+#   r1d2_mgr_mutation --dry P1 P2 Q8 Q15: 변이 4 · 앵커 어긋남 0.  r1d4_mutation --dry: 변이 21 · 앵커 어긋남 0.
+#
+# ── 표: 변이 | 바꾼 줄 | 잡은 시험(이름) | 그 시험의 어느 단언(맞바꿈은 r1d4_swap_pin_test.go 표의 어느 줄) ──
+# P1  | run_cmd.go openRecordedOfficial `o.Host == "" ||` 삭제 | TestR1d4OpenRecordedRefusesUnusableBase
+#     | 「http:///api」 · 「https:///api」 → err == nil 이면 「client … want refused」(반환 nil · 거절 문구 · origin nil · base 요청 0 단언이 이 입력에 걸림)
+# P2  | 같은 줄 scheme 검사 삭제 | TestR1d4OpenRecordedRefusesUnusableBase
+#     | 「ftp://127.0.0.1:18080」 · 「ws://127.0.0.1:18080」 → 「client … want refused」. 양성 대조 http · https 열림 + origin = 기준 주소 + 여는 동안 요청 0
+# Q8  | report.go minuteInvalidDropped `n > 0` → `n >= 0` | TestR1d4MinuteInvalidDroppedParse
+#     | 표 줄 {"dropped=0 first=09:05", 0, false} · {"dropped=0", 0, false} — ok 가 참이 되어 실패. 음수 · 숫자 아님 · 빈 숫자 · 둘째 낱말도 같은 표
+# Q15 | session.go regular `case mb.high.Cmp(mb.low) < 0:` → `case vol.Sign() > 0 && …` | TestR1d4ZeroVolumeInvertedBarIsDefect
+#     | 「zero-volume inverted bar」 장면: regular 결과 bad != nil(→ 「bad = <nil>, want defect true」) · 네 가격 nil · 체결 단계 minute_invalid 정확히 1건
+#       (B 의 S dropped=1 first=10:00) · 리포트 셈 minuteInvalidDropped = 1. 짝 「zero-volume flat bar」 는 결함 아님 · minute_invalid 0
+# W01 | lanea.go laneAItem7 `[]int{laneAItem7MA5Days, laneAItem7MA20Days,` 의 #2 → laneAEntryMADays | TestR1d4PinSwapSitesReferenceNames | 줄 「W01 · W14」 #2
+# W14 | 같은 목록 #3 → laneAChaseMADays | TestR1d4PinSwapSitesReferenceNames | 줄 「W01 · W14」 #3
+# W02 | laneAItem7 `last.close.Cmp(ma[laneAItem7MA20Days])` → ma[laneATargetBreakMA20Days] | TestR1d4PinSwapSitesReferenceNames | 줄 「W02 · W37」 #2
+# W37 | laneAItem7 `inverse = ma[laneAItem7MA5Days]` → ma[finPeerMin] | TestR1d4PinSwapSitesReferenceNames | 줄 「W02 · W37」 #3
+# W15 | laneAItem7 `return laneAItemPointsMax, inverse, h52, nil` → laneBReentryBottomRecentWeeks | TestR1d4PinSwapSitesReferenceNames | 줄 「W15」(case allUp 갈래) #1
+# W04 | lanea.go laneAEntrySetup `maClose(s, laneAEntryMADays)` → laneAItem7MA20Days | TestR1d4PinSwapSitesReferenceNames | 줄 「W04」 #1
+# W05 | laneAEntrySetup `cross(s, laneAEntryMADays, true)` → laneATargetBreakMA20Days(W05a 눌림 갈래 안 · W05b 회복 갈래) | TestR1d4PinSwapSitesReferenceNames
+#     | 줄 「W05」 #1(W05a) · #2(W05b). Manager 판은 앵커 2곳이라 NOT_APPLIED — 구현자 판 W05a · W05b 둘 다 CAUGHT
+# W13 | lanea.go laneAChasing `if len(s) < priorHighBars+1 {` → laneAChaseMADays+1 | TestR1d4PinSwapSitesReferenceNames | 줄 「W13」 #1(#2 는 같은 함수 오류 문구)
+# W16 | lanea.go laneACheck `*it > laneAItemPointsMax {` → newBuysPerDay | TestR1d4PinSwapSitesReferenceNames | 줄 「W16」 #1
+# W19 | laneb.go laneBSignals `if newCount == newBuysPerDay {` → reentryWaitDays | TestR1d4PinSwapSitesReferenceNames | 줄 「W19」 #1
+# W21 | laneb.go laneBSignals `p.Legs < maxLegs &&` → maxAveraging | TestR1d4PinSwapSitesReferenceNames | 줄 「W21」 #1
+# W24 | laneb.go averaging `p.Tranches >= maxAveraging:` → maxLegs | TestR1d4PinSwapSitesReferenceNames | 줄 「W24」 #1
+# W20 | score.go scoreProfitability `at(roe, scoreROEHigh):\n\t\treturn laneAItemPointsMax` → newBuysPerDay | TestR1d4PinSwapSitesReferenceNames | 줄 「W20」(scoreROEHigh case 갈래) #1
+# W23 | account.go checkBuyFields `tranche > maxAveraging:` → maxLegs | TestR1d4PinSwapSitesReferenceNames | 줄 「W23」 #1
+# W30 | report.go signalReturns `[]int{reportSignalReturnsFirstWeeks, reportSignalReturnsSecondWeeks}` #2 → laneAPass | TestR1d4PinSwapSitesReferenceNames | 줄 「W30 · W31」 #2
+# W31 | 같은 목록 #1 → prelimWeeks | TestR1d4PinSwapSitesReferenceNames | 줄 「W30 · W31」 #1
+#
+# 핀 표의 금지 꼴: 줄마다 그 함수(갈래) 안 그 모양의 자리를 전부 세어 자리 수를 단언하고, 자리마다 이름 일치(다른 이름 → 「X 를 읽음, 표는 Y」,
+#   리터럴 → 「lit …」, 그 밖 식 → 「expr *ast.…」 로 실패). 같은 함수 안 다른 자리에 그 이름이 있어도 통과하지 않음(위치별 대조).
+#
+# ── 결과 요약(아래 원문) ──
+#   구현자 r1d4_mutation 21(P1 · P2 · Q8 · Q15 · W01 … W37, W05 는 W05a · W05b): CAUGHT 21 · need/deny · panic 어긋남 0 · NOT_APPLIED 0
+#     (HEAD 09b9f719e — 시험은 미커밋 작업 트리, 시작 = 끝 · 원본 sha256 시작 = 끝 2d5c933b… — 시험 커밋 50cd5506a 의 내용과 같은 바이트).
+#   Manager r1d2_mgr_mutation P1 P2 Q8 Q15: CAUGHT 4 · 잡은 시험이 이름으로(PANIC 줄 없음) — P1 · P2 ← TestR1d4OpenRecordedRefusesUnusableBase,
+#     Q8 ← TestR1d4MinuteInvalidDroppedParse, Q15 ← TestR1d4ZeroVolumeInvertedBarIsDefect.
+#   Manager r1c_mgr_swap 16: CAUGHT 15 · NOT_APPLIED 1(W05 — 앵커 2곳, 위 --dry). 잡은 시험은 전부 TestR1d4PinSwapSitesReferenceNames.
+#     W05 는 구현자 판 W05a · W05b 로 두 자리 다 CAUGHT — Manager 하네스 W05 앵커를 한 곳으로 좁히면 Manager 판에서도 재야 함(하네스는 Manager 몫).
+#   구현자 r1d_mutation 전체 32: CAUGHT 32 · need/deny 어긋남 0.  구현자 r1d2_mutation 전체 28: CAUGHT 28 · need/deny 어긋남 0.
+#   Manager 판 · 재실행 넷은 HEAD 50cd5506a(시험 커밋)에서 시작 = 끝. 다섯 판 전체에 PANIC 0 · KILLED 0 · BUILD-FAIL 0 · SURVIVED 0.
+#
+# ── 패키지 검사(50cd5506a 와 같은 바이트, 상한 6G 안) ──
+#   rtk proxy go test -count=1 -json . : rc 0 · 최상위 시험 pass 806 · fail 0(r1d3 의 802 + 새 4)
+#   rtk proxy go vet . : rc 0      /usr/local/go/bin/gofmt -l . : 빈 출력
+#
+# ── 생산 diff(09b9f719e..50cd5506a -- tools/) — _test.go 만 ──
+#   .../a233-lane-paper-compare/r1d4_survivor_test.go  | 152 +++++++++++++++
+#   .../a233-lane-paper-compare/r1d4_swap_pin_test.go  | 217 +++++++++++++++++++++
+#   2 files changed, 369 insertions(+)
+#   비시험 .go 줄 수: 0
+#
+# A/B: not-applicable — 생산 .go 변경 0줄(위)이라 단계 산출물 · 리포트 판정이 바뀔 길이 없음(시험 파일은 패키지 빌드 산출물에 안 들어감).
+
+# ── 원문(잘리지 않음) ──
+=== R1D4 OWN(구현자 r1d4_mutation 전체)
+HEAD start 09b9f719ec6a346078d0f3eb440d96d77f09e3d0
+SOURCE sha256 2d5c933b535a680b703b97a94fd4ae194bc2071daea90d2cf083a0d0cbfb95aa
+CONTROL (무변이) SURVIVED []
+P1 [guard] CAUGHT OK | 기준 주소의 빈 호스트 검사를 뺌 | run_cmd.go | need ['TestR1d4OpenRecordedRefusesUnusableBase'] deny [] | 잡은 시험: TestR1d4OpenRecordedRefusesUnusableBase
+P2 [guard] CAUGHT OK | 기준 주소의 scheme 검사를 뺌 | run_cmd.go | need ['TestR1d4OpenRecordedRefusesUnusableBase'] deny [] | 잡은 시험: TestR1d4OpenRecordedRefusesUnusableBase
+Q8 [guard] CAUGHT OK | dropped=0 을 읽은 것으로 봄 | report.go | need ['TestR1d4MinuteInvalidDroppedParse'] deny [] | 잡은 시험: TestR1d4MinuteInvalidDroppedParse
+Q15 [guard] CAUGHT OK | 거래량 0 인 뒤집힌 봉은 결함으로 안 봄 | session.go | need ['TestR1d4ZeroVolumeInvertedBarIsDefect'] deny [] | 잡은 시험: TestR1d4ZeroVolumeInvertedBarIsDefect
+W01 [swap] CAUGHT OK | 항목 7 일봉 창 목록의 20 ← 진입 20일선 선언 | lanea.go | need ['TestR1d4PinSwapSitesReferenceNames'] deny [] | 잡은 시험: TestR1d4PinSwapSitesReferenceNames
+W02 [swap] CAUGHT OK | 항목 7 「모두 위」 의 20일선 ← 목표 이탈 20일선 선언 | lanea.go | need ['TestR1d4PinSwapSitesReferenceNames'] deny [] | 잡은 시험: TestR1d4PinSwapSitesReferenceNames
+W04 [swap] CAUGHT OK | 진입 눌림 20일선 ← 항목 7 20일선 선언 | lanea.go | need ['TestR1d4PinSwapSitesReferenceNames'] deny [] | 잡은 시험: TestR1d4PinSwapSitesReferenceNames
+W05a [swap] CAUGHT OK | 눌림 갈래 안 회복 돌파 20일선 ← 목표 이탈 선언(W05 의 첫 자리) | lanea.go | need ['TestR1d4PinSwapSitesReferenceNames'] deny [] | 잡은 시험: TestR1d4PinSwapSitesReferenceNames
+W05b [swap] CAUGHT OK | 회복 갈래 돌파 20일선 ← 목표 이탈 선언(W05 의 둘째 자리 — fdbd1f2e4 의 유일한 자리) | lanea.go | need ['TestR1d4PinSwapSitesReferenceNames'] deny [] | 잡은 시험: TestR1d4PinSwapSitesReferenceNames
+W13 [swap] CAUGHT OK | 직전 고점 봉 수 가드 ← 추격 60일선 선언 | lanea.go | need ['TestR1d4PinSwapSitesReferenceNames'] deny [] | 잡은 시험: TestR1d4PinSwapSitesReferenceNames
+W14 [swap] CAUGHT OK | 항목 7 일봉 창 목록의 60 ← 추격 선언 | lanea.go | need ['TestR1d4PinSwapSitesReferenceNames'] deny [] | 잡은 시험: TestR1d4PinSwapSitesReferenceNames
+W15 [swap] CAUGHT OK | 항목 7 「모두 위」 점수 ← 주봉 바닥 최근 주 선언 | lanea.go | need ['TestR1d4PinSwapSitesReferenceNames'] deny [] | 잡은 시험: TestR1d4PinSwapSitesReferenceNames
+W16 [swap] CAUGHT OK | 항목 점수 상한 검사 ← 하루 새 매수 수 선언 | lanea.go | need ['TestR1d4PinSwapSitesReferenceNames'] deny [] | 잡은 시험: TestR1d4PinSwapSitesReferenceNames
+W19 [swap] CAUGHT OK | 레인 B 하루 새 매수 수 ← 재진입 대기 선언 | laneb.go | need ['TestR1d4PinSwapSitesReferenceNames'] deny [] | 잡은 시험: TestR1d4PinSwapSitesReferenceNames
+W20 [swap] CAUGHT OK | scoreProfitability 윗 칸 ← 하루 새 매수 수 선언 | score.go | need ['TestR1d4PinSwapSitesReferenceNames'] deny [] | 잡은 시험: TestR1d4PinSwapSitesReferenceNames
+W21 [swap] CAUGHT OK | 다음 레그 판정 ← 물타기 차수 선언 | laneb.go | need ['TestR1d4PinSwapSitesReferenceNames'] deny [] | 잡은 시험: TestR1d4PinSwapSitesReferenceNames
+W23 [swap] CAUGHT OK | 매수 필드 검사 물타기 상한 ← 레그 선언 | account.go | need ['TestR1d4PinSwapSitesReferenceNames'] deny [] | 잡은 시험: TestR1d4PinSwapSitesReferenceNames
+W24 [swap] CAUGHT OK | 물타기 소진 판정 ← 레그 선언 | laneb.go | need ['TestR1d4PinSwapSitesReferenceNames'] deny [] | 잡은 시험: TestR1d4PinSwapSitesReferenceNames
+W30 [swap] CAUGHT OK | 사후 수익 둘째 주 수 ← 통과 점수 선언 | report.go | need ['TestR1d4PinSwapSitesReferenceNames'] deny [] | 잡은 시험: TestR1d4PinSwapSitesReferenceNames
+W31 [swap] CAUGHT OK | 사후 수익 첫째 주 수 ← 예비 판정 주 수 선언 | report.go | need ['TestR1d4PinSwapSitesReferenceNames'] deny [] | 잡은 시험: TestR1d4PinSwapSitesReferenceNames
+W37 [swap] CAUGHT OK | 역배열 5일선 ← 업종 최소 수 선언 | lanea.go | need ['TestR1d4PinSwapSitesReferenceNames'] deny [] | 잡은 시험: TestR1d4PinSwapSitesReferenceNames
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 2d5c933b535a680b703b97a94fd4ae194bc2071daea90d2cf083a0d0cbfb95aa unchanged
+합계 CAUGHT 21 · need/deny · panic 어긋남 0
+rc 0
+HEAD end 09b9f719ec6a346078d0f3eb440d96d77f09e3d0
+=== MGR r1d2_mgr_mutation P1 P2 Q8 Q15
+HEAD start 50cd5506a6501aa8abc69bafa1e7d14439e29b51
+SOURCE sha256 2d5c933b535a680b703b97a94fd4ae194bc2071daea90d2cf083a0d0cbfb95aa
+CONTROL (무변이) SURVIVED []
+P1 [redir] CAUGHT OK | 기준 주소의 빈 호스트 검사를 뺌 | run_cmd.go | need [] deny [] | 잡은 시험: TestR1d4OpenRecordedRefusesUnusableBase
+P2 [redir] CAUGHT OK | 기준 주소의 scheme 검사를 뺌 | run_cmd.go | need [] deny [] | 잡은 시험: TestR1d4OpenRecordedRefusesUnusableBase
+Q8 [bar] CAUGHT OK | dropped=0 을 읽은 것으로 봄 | report.go | need [] deny [] | 잡은 시험: TestR1d4MinuteInvalidDroppedParse
+Q15 [bar] CAUGHT OK | 거래량 0 인 뒤집힌 봉은 결함으로 안 봄 | session.go | need [] deny [] | 잡은 시험: TestR1d4ZeroVolumeInvertedBarIsDefect
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 2d5c933b535a680b703b97a94fd4ae194bc2071daea90d2cf083a0d0cbfb95aa unchanged
+합계 CAUGHT 4 · need/deny 어긋남 0
+rc 0
+HEAD end 50cd5506a6501aa8abc69bafa1e7d14439e29b51
+=== MGR r1c_mgr_swap 16
+HEAD start 50cd5506a6501aa8abc69bafa1e7d14439e29b51
+SOURCE sha256 2d5c933b535a680b703b97a94fd4ae194bc2071daea90d2cf083a0d0cbfb95aa
+CONTROL (무변이) SURVIVED []
+W01 CAUGHT | 항목 7 일봉 창 목록의 20 ← 진입 20일선 선언 | lanea.go | 잡은 시험: TestR1d4PinSwapSitesReferenceNames
+W02 CAUGHT | 항목 7 「모두 위」 의 20일선 ← 목표 이탈 20일선 선언 | lanea.go | 잡은 시험: TestR1d4PinSwapSitesReferenceNames
+W04 CAUGHT | 진입 눌림 20일선 ← 항목 7 20일선 선언 | lanea.go | 잡은 시험: TestR1d4PinSwapSitesReferenceNames
+W05 NOT_APPLIED | 진입 회복 돌파 20일선 ← 목표 이탈 선언 | lanea.go | 잡은 시험: W05 matches 2 places in lanea.go (want 1): 'cross(s, laneAEntryMADays, true)'
+W13 CAUGHT | 직전 고점 봉 수 가드 ← 추격 60일선 선언 | lanea.go | 잡은 시험: TestR1d4PinSwapSitesReferenceNames
+W14 CAUGHT | 항목 7 일봉 창 목록의 60 ← 추격 선언 | lanea.go | 잡은 시험: TestR1d4PinSwapSitesReferenceNames
+W15 CAUGHT | 항목 7 「모두 위」 점수 ← 주봉 바닥 최근 주 선언 | lanea.go | 잡은 시험: TestR1d4PinSwapSitesReferenceNames
+W16 CAUGHT | 항목 점수 상한 검사 ← 하루 새 매수 수 선언 | lanea.go | 잡은 시험: TestR1d4PinSwapSitesReferenceNames
+W19 CAUGHT | 레인 B 하루 새 매수 수 ← 재진입 대기 선언 | laneb.go | 잡은 시험: TestR1d4PinSwapSitesReferenceNames
+W20 CAUGHT | scoreProfitability 윗 칸 ← 하루 새 매수 수 선언 | score.go | 잡은 시험: TestR1d4PinSwapSitesReferenceNames
+W21 CAUGHT | 다음 레그 판정 ← 물타기 차수 선언 | laneb.go | 잡은 시험: TestR1d4PinSwapSitesReferenceNames
+W23 CAUGHT | 매수 필드 검사 물타기 상한 ← 레그 선언 | account.go | 잡은 시험: TestR1d4PinSwapSitesReferenceNames
+W24 CAUGHT | 물타기 소진 판정 ← 레그 선언 | laneb.go | 잡은 시험: TestR1d4PinSwapSitesReferenceNames
+W30 CAUGHT | 사후 수익 둘째 주 수 ← 통과 점수 선언 | report.go | 잡은 시험: TestR1d4PinSwapSitesReferenceNames
+W31 CAUGHT | 사후 수익 첫째 주 수 ← 예비 판정 주 수 선언 | report.go | 잡은 시험: TestR1d4PinSwapSitesReferenceNames
+W37 CAUGHT | 역배열 5일선 ← 업종 최소 수 선언 | lanea.go | 잡은 시험: TestR1d4PinSwapSitesReferenceNames
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 2d5c933b535a680b703b97a94fd4ae194bc2071daea90d2cf083a0d0cbfb95aa unchanged
+합계 CAUGHT 15 · NOT_APPLIED 1
+rc 0
+HEAD end 50cd5506a6501aa8abc69bafa1e7d14439e29b51
+=== R1D ALL
+HEAD start 50cd5506a6501aa8abc69bafa1e7d14439e29b51
+SOURCE sha256 2d5c933b535a680b703b97a94fd4ae194bc2071daea90d2cf083a0d0cbfb95aa
+CONTROL (무변이) SURVIVED []
+G1 [gap] CAUGHT OK | EntryPrice 지연 개장 가드 제거 | minute.go | need ['TestR1dOpenDelayedMinuteFunctions', 'TestR1dDelayedOpenFillPhase'] deny [] | 잡은 시험: TestR1dDelayedOpenFillPhase, TestR1dOpenDelayedMinuteFunctions, TestSessionCalendarInput
+G2 [gap] CAUGHT OK | SessionOpen 지연 개장 가드 제거 | minute.go | need ['TestR1dOpenDelayedMinuteFunctions'] deny [] | 잡은 시험: TestR1dOpenDelayedMinuteFunctions
+G3 [gap] CAUGHT OK | KRIndexGap 지연 개장 가드 제거(빈 값 ok 로 돌아감) | minute.go | need ['TestR1dOpenDelayedMinuteFunctions', 'TestR1dGapOKNeverEmpty', 'TestR1dDelayedOpenFillPhase'] deny [] | 잡은 시험: TestR1dDelayedOpenFillPhase, TestR1dGapOKNeverEmpty, TestR1dOpenDelayedMinuteFunctions
+G4 [gap] CAUGHT OK | USProxyGap 지연 개장 가드 제거 | minute.go | need ['TestR1dOpenDelayedMinuteFunctions', 'TestR1dGapOKNeverEmpty'] deny [] | 잡은 시험: TestR1dGapOKNeverEmpty, TestR1dOpenDelayedMinuteFunctions
+G5 [gap] CAUGHT OK | openDelayed >= → >(개장 = 진입 시각이 지연 아님) | minute.go | need ['TestR1dOpenDelayedMinuteFunctions', 'TestR1dGapOKNeverEmpty'] deny [] | 잡은 시험: TestR1dGapOKNeverEmpty, TestR1dOpenDelayedMinuteFunctions
+G6 [gap] CAUGHT OK | EntryPrice 사유를 옛 entry_minute_missing 으로 | minute.go | need ['TestR1dOpenDelayedMinuteFunctions', 'TestR1dDelayedOpenFillPhase'] deny [] | 잡은 시험: TestR1dDelayedOpenFillPhase, TestR1dOpenDelayedMinuteFunctions, TestSessionCalendarInput
+G7 [gap] CAUGHT OK | SessionOpen 사유를 옛 open_minute_missing 으로 | minute.go | need ['TestR1dOpenDelayedMinuteFunctions'] deny [] | 잡은 시험: TestR1dOpenDelayedMinuteFunctions
+G8 [gap] CAUGHT OK | KRIndexGap 사유를 gap_index_minute_missing 으로 | minute.go | need ['TestR1dOpenDelayedMinuteFunctions', 'TestR1dGapOKNeverEmpty', 'TestR1dDelayedOpenFillPhase'] deny [] | 잡은 시험: TestR1dDelayedOpenFillPhase, TestR1dGapOKNeverEmpty, TestR1dOpenDelayedMinuteFunctions
+G9 [gap] CAUGHT OK | USProxyGap 사유를 옛 gap_proxy_first_trade_late 로 | minute.go | need ['TestR1dOpenDelayedMinuteFunctions', 'TestR1dGapOKNeverEmpty'] deny [] | 잡은 시험: TestR1dGapOKNeverEmpty, TestR1dOpenDelayedMinuteFunctions
+G10 [gap] CAUGHT OK | KRIndexGap 가드가 빈 값 ok 를 냄 | minute.go | need ['TestR1dOpenDelayedMinuteFunctions', 'TestR1dGapOKNeverEmpty', 'TestR1dDelayedOpenFillPhase'] deny [] | 잡은 시험: TestR1dDelayedOpenFillPhase, TestR1dGapOKNeverEmpty, TestR1dOpenDelayedMinuteFunctions
+G11 [gap] CAUGHT OK | 리포트 개장 지연 줄이 entry_minute_missing 을 셈 | report.go | need ['TestR1dReportOpenDelayedLine'] deny [] | 잡은 시험: TestR1dReportOpenDelayedLine
+G12 [gap] CAUGHT OK | 리포트 개장 지연 줄 삭제 | report.go | need ['TestR1dReportOpenDelayedLine'] deny [] | 잡은 시험: TestR1dReportOpenDelayedLine, TestReportGoldenAndDeterministic, TestV5dOldLedgerReportUnchanged
+G13 [gap] CAUGHT OK | 사유 글자 값 바꿈 | minute.go | need ['TestR1dOpenDelayedMinuteFunctions', 'TestR1dDelayedOpenFillPhase', 'TestR1dReportOpenDelayedLine'] deny [] | 잡은 시험: TestR1dDelayedOpenFillPhase, TestR1dGapOKNeverEmpty, TestR1dOpenDelayedMinuteFunctions, TestR1dReportOpenDelayedLine
+D1 [dup] CAUGHT OK | 중복 검사 제거(빈 원장만 봄) | account.go | need ['TestR1dCheckRecordsRejectsDuplicateNewBuy', 'TestR1dFillPhaseRejectsDuplicateNewBuyState'] deny [] | 잡은 시험: TestR1dCheckRecordsRejectsDuplicateNewBuy, TestR1dFillPhaseRejectsDuplicateNewBuyState
+D2 [dup] CAUGHT OK | 키에서 시장을 뺌 | account.go | need ['TestR1dCheckRecordsAcceptsNonDuplicates'] deny [] | 잡은 시험: TestR1dCheckRecordsAcceptsNonDuplicates, TestR1dCheckRecordsRejectsDuplicateNewBuy, TestR1dFillPhaseRejectsDuplicateNewBuyState
+D3 [dup] CAUGHT OK | 키에서 계좌를 뺌 | account.go | need ['TestR1dCheckRecordsAcceptsNonDuplicates'] deny [] | 잡은 시험: TestBAndNoAvgByteIdentical, TestCLIVerifyAndReport, TestCleanInputByteIdenticalToBefore, TestDailyDefectScope, TestDayInputGuards, TestDayPhaseOrder, TestEntryDayExitAfterEntryLabel, TestEntryHeldNoCarry, TestExtendedHoursLedgerIdentical, TestFillPhaseIgnoresDayBar, TestL1VerifyRecomputes, TestLaneBDisclosureGapChangesOnlyTheReason, TestLaneBPriceReasonWinsWithoutChangingTrades, TestPendingAddAfterStopIsDropped, TestR1cRulesCheckStopsEveryCommand, TestR1cRulesCheckStopsEveryCommand/verify_report_rules-dump, TestR1dCheckRecordsAcceptsNonDuplicates, TestR1dCheckRecordsRejectsDuplicateNewBuy, TestR1dFillPhaseRejectsDuplicateNewBuyState, TestReportCarriesUniverseBasisAndLateFetchCount, TestReportGoldenAndDeterministic, TestReportHeadComesFirst, TestReportRefusesUnreadableUniverseFetchTime, TestRunHandsSupplierTheLedgerItJustComputed, TestRunKRLaneBAveragingAcrossDays, TestSignalPhaseMakesNoTrades, TestStateRejectsMalformedTree, TestStateRejectsSymlinkedTree, TestStateUnconfirmedDayNotWritten, TestVerifyCatchesTamper, TestVerifyCleanStatePasses
+D4 [dup] CAUGHT OK | 키에서 방향(매수)을 뺌 | account.go | need ['TestR1dCheckRecordsAcceptsNonDuplicates'] deny [] | 잡은 시험: TestR1dCheckRecordsAcceptsNonDuplicates
+D5 [dup] CAUGHT OK | 키에서 신규를 뺌 | account.go | need ['TestR1dCheckRecordsAcceptsNonDuplicates'] deny [] | 잡은 시험: TestR1dCheckRecordsAcceptsNonDuplicates
+D6 [dup] CAUGHT OK | 둘 이상 → 셋 이상 | account.go | need ['TestR1dCheckRecordsRejectsDuplicateNewBuy', 'TestR1dFillPhaseRejectsDuplicateNewBuyState'] deny [] | 잡은 시험: TestR1dCheckRecordsRejectsDuplicateNewBuy, TestR1dFillPhaseRejectsDuplicateNewBuyState
+D7 [dup] CAUGHT OK | 문구에서 종목을 뺌 | account.go | need ['TestR1dCheckRecordsRejectsDuplicateNewBuy', 'TestR1dFillPhaseRejectsDuplicateNewBuyState'] deny [] | 잡은 시험: TestR1dCheckRecordsRejectsDuplicateNewBuy, TestR1dFillPhaseRejectsDuplicateNewBuyState
+K1 [kind] CAUGHT OK | 판정 순서를 눌림 먼저로 되돌림(겹친 날 = 눌림) | lanea.go | need ['TestR1dEntryKindOverlapIsRecovery', 'TestR1dOverlapReentry', 'TestR1dOverlapSignalRecord'] deny [] | 잡은 시험: TestR1d3EntryCrossDayBoundary, TestR1dEntryKindOverlapIsRecovery, TestR1dOverlapReentry, TestR1dOverlapSignalRecord
+K2 [kind] CAUGHT OK | 겹친 날 표시 늘 참 | lanea.go | need ['TestR1dOverlapSignalRecord'] deny [] | 잡은 시험: TestCleanInputByteIdenticalToBefore, TestR1d3PullbackSurgeNoCrossNoReentry, TestR1dOverlapSignalRecord, TestReportGoldenAndDeterministic
+K3 [kind] CAUGHT OK | 겹친 날 표시 늘 거짓 | lanea.go | need ['TestR1dEntryKindOverlapIsRecovery', 'TestR1dOverlapSignalRecord'] deny [] | 잡은 시험: TestR1d3EntryCrossDayBoundary, TestR1dEntryKindOverlapIsRecovery, TestR1dOverlapSignalRecord
+K4 [kind] CAUGHT OK | 눌림만 맞는 날도 회복 | lanea.go | need ['TestR1dEntryKindOverlapIsRecovery', 'TestR1dOverlapReentry', 'TestR1dOverlapSignalRecord', 'TestLaneAPriceRules'] deny [] | 잡은 시험: TestCleanInputByteIdenticalToBefore, TestL1EntryBlockedAfterLogicStopSale, TestLaneAPriceRules, TestR1d3EntryCrossDayBoundary, TestR1d3PullbackSurgeNoCrossNoReentry, TestR1dEntryKindNoNewError, TestR1dEntryKindOverlapIsRecovery, TestR1dOverlapReentry, TestR1dOverlapSignalRecord, TestR1m2b2WindowBoundary, TestR1m2b2WindowBoundary/entry_ma20_pullback, TestR1m2bEntryMA20TwoSites, TestReentryWait
+K5 [kind] CAUGHT OK | 리포트 건수가 회복 신호 전부를 셈 | report.go | need ['TestR1dReportOverlapLine'] deny [] | 잡은 시험: TestR1dReportOverlapLine
+K6 [kind] CAUGHT OK | 리포트 겹침 줄 삭제 | report.go | need ['TestR1dReportOverlapLine'] deny [] | 잡은 시험: TestR1dReportOverlapLine, TestReportGoldenAndDeterministic, TestV5dOldLedgerReportUnchanged
+K7 [kind] CAUGHT OK | 거울 키 값 바꿈 | rules_dump.go | need ['TestRulesFileMatchesCode'] deny [] | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+K8 [kind] CAUGHT OK | 거울 키 삭제 | rules_dump.go | need ['TestRulesFileMatchesCode'] deny [] | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations, TestReportGoldenAndDeterministic, TestRulesFileMatchesCode, TestRulesStampMatchesMirrorFile
+K9 [kind] CAUGHT OK | 새 오류 길: 눌림인데 돌파를 못 재면 오류 | lanea.go | need ['TestR1dEntryKindNoNewError'] deny [] | 잡은 시험: TestR1dEntryKindNoNewError
+K10 [kind] CAUGHT OK | 신호 기록에 표지를 안 실음 | lanea.go | need ['TestR1dOverlapSignalRecord'] deny [] | 잡은 시험: TestR1dOverlapSignalRecord
+X2 [kind] CAUGHT OK | 눌림 갈래 안 돌파의 일수 −1(Manager X2) | lanea.go | need ['TestR1d3EntryCrossDayBoundary'] deny [] | 잡은 시험: TestR1d3EntryCrossDayBoundary, TestR1d4PinSwapSitesReferenceNames
+X5 [kind] CAUGHT OK | 겹침 판정에서 돌파 조건을 뺌(Manager X5) | lanea.go | need ['TestR1d3EntryCrossDayBoundary', 'TestR1d3PullbackSurgeNoCrossNoReentry'] deny [] | 잡은 시험: TestR1d3EntryCrossDayBoundary, TestR1d3PullbackSurgeNoCrossNoReentry
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 2d5c933b535a680b703b97a94fd4ae194bc2071daea90d2cf083a0d0cbfb95aa unchanged
+합계 CAUGHT 32 · need/deny 어긋남 0
+rc 0
+HEAD end 50cd5506a6501aa8abc69bafa1e7d14439e29b51
+=== R1D2 ALL
+HEAD start 50cd5506a6501aa8abc69bafa1e7d14439e29b51
+SOURCE sha256 2d5c933b535a680b703b97a94fd4ae194bc2071daea90d2cf083a0d0cbfb95aa
+CONTROL (무변이) SURVIVED []
+H1 [redir] CAUGHT OK | CheckRedirect 제거(기본 동작 — 10번까지 따라감) | run_cmd.go | need ['TestR1d2RedirectSameHostNotFollowed', 'TestR1d2RedirectOtherHostNotFollowed', 'TestR1d2TokenRedirectSendsKeysOnce'] deny ['TestR1d2RecorderRefusesOtherOrigin', 'TestR1d2RecorderWithoutOriginRefusesAll'] | 잡은 시험: TestR1d2RedirectOtherHostNotFollowed, TestR1d2RedirectOtherHostNotFollowed/GET_302, TestR1d2RedirectOtherHostNotFollowed/token_POST_307, TestR1d2RedirectOtherHostNotFollowed/token_POST_308, TestR1d2RedirectSameHostNotFollowed, TestR1d2TokenRedirectSendsKeysOnce, TestR1d2TokenRedirectSendsKeysOnce/token_307, TestR1d2TokenRedirectSendsKeysOnce/token_307_after_401, TestR1d2TokenRedirectSendsKeysOnce/token_308, TestR1d2TokenRedirectSendsKeysOnce/token_308_after_401
+H2 [redir] CAUGHT OK | ErrUseLastResponse → nil(따라감) | run_cmd.go | need ['TestR1d2RedirectSameHostNotFollowed', 'TestR1d2RedirectOtherHostNotFollowed', 'TestR1d2TokenRedirectSendsKeysOnce'] deny ['TestR1d2RecorderRefusesOtherOrigin', 'TestR1d2RecorderWithoutOriginRefusesAll'] | 잡은 시험: TestR1d2RedirectOtherHostNotFollowed, TestR1d2RedirectOtherHostNotFollowed/GET_302, TestR1d2RedirectOtherHostNotFollowed/token_POST_307, TestR1d2RedirectOtherHostNotFollowed/token_POST_308, TestR1d2RedirectSameHostNotFollowed, TestR1d2TokenRedirectSendsKeysOnce, TestR1d2TokenRedirectSendsKeysOnce/token_307, TestR1d2TokenRedirectSendsKeysOnce/token_307_after_401, TestR1d2TokenRedirectSendsKeysOnce/token_308, TestR1d2TokenRedirectSendsKeysOnce/token_308_after_401
+H3 [redir] CAUGHT OK | 주소 검사 제거 | source_record.go | need ['TestR1d2RecorderRefusesOtherOrigin', 'TestR1d2RecorderWithoutOriginRefusesAll'] deny ['TestR1d2RedirectSameHostNotFollowed', 'TestR1d2RedirectOtherHostNotFollowed', 'TestR1d2TokenRedirectSendsKeysOnce'] | 잡은 시험: TestR1d2RecorderRefusesOtherOrigin, TestR1d2RecorderWithoutOriginRefusesAll
+H4 [redir] CAUGHT OK | scheme 비교를 뺌 | source_record.go | need ['TestR1d2RecorderRefusesOtherOrigin'] deny ['TestR1d2RedirectSameHostNotFollowed', 'TestR1d2RedirectOtherHostNotFollowed', 'TestR1d2TokenRedirectSendsKeysOnce'] | 잡은 시험: TestR1d2RecorderRefusesOtherOrigin
+H5 [redir] CAUGHT OK | host 비교를 뺌 | source_record.go | need ['TestR1d2RecorderRefusesOtherOrigin'] deny ['TestR1d2RedirectSameHostNotFollowed', 'TestR1d2RedirectOtherHostNotFollowed', 'TestR1d2TokenRedirectSendsKeysOnce'] | 잡은 시험: TestR1d2RecorderRefusesOtherOrigin
+H6 [redir] CAUGHT OK | port 비교를 뺌 | source_record.go | need ['TestR1d2RecorderRefusesOtherOrigin'] deny ['TestR1d2RedirectSameHostNotFollowed', 'TestR1d2RedirectOtherHostNotFollowed', 'TestR1d2TokenRedirectSendsKeysOnce'] | 잡은 시험: TestR1d2RecorderRefusesOtherOrigin
+H7 [redir] CAUGHT OK | 호스트 비교를 접두 일치로 | source_record.go | need ['TestR1d2RecorderRefusesOtherOrigin'] deny ['TestR1d2RedirectSameHostNotFollowed', 'TestR1d2RedirectOtherHostNotFollowed', 'TestR1d2TokenRedirectSendsKeysOnce'] | 잡은 시험: TestR1d2RecorderRefusesOtherOrigin
+H8 [redir] CAUGHT OK | 호스트 비교를 접미 일치로 | source_record.go | need ['TestR1d2RecorderRefusesOtherOrigin'] deny ['TestR1d2RedirectSameHostNotFollowed', 'TestR1d2RedirectOtherHostNotFollowed', 'TestR1d2TokenRedirectSendsKeysOnce'] | 잡은 시험: TestR1d2RecorderRefusesOtherOrigin
+H9 [redir] CAUGHT OK | 주소 검사가 GET 만 봄 | source_record.go | need ['TestR1d2RecorderRefusesOtherOrigin', 'TestR1d2RecorderWithoutOriginRefusesAll'] deny ['TestR1d2RedirectSameHostNotFollowed', 'TestR1d2RedirectOtherHostNotFollowed', 'TestR1d2TokenRedirectSendsKeysOnce'] | 잡은 시험: TestR1d2RecorderRefusesOtherOrigin, TestR1d2RecorderWithoutOriginRefusesAll
+H10 [redir] CAUGHT OK | 주소 검사가 POST 만 봄 | source_record.go | need ['TestR1d2RecorderRefusesOtherOrigin', 'TestR1d2RecorderWithoutOriginRefusesAll'] deny ['TestR1d2RedirectSameHostNotFollowed', 'TestR1d2RedirectOtherHostNotFollowed', 'TestR1d2TokenRedirectSendsKeysOnce'] | 잡은 시험: TestR1d2RecorderRefusesOtherOrigin, TestR1d2RecorderWithoutOriginRefusesAll
+H11 [redir] CAUGHT OK | 거절 때 base 를 부른 뒤 거절 | source_record.go | need ['TestR1d2RecorderRefusesOtherOrigin', 'TestR1d2RecorderWithoutOriginRefusesAll'] deny ['TestR1d2RedirectSameHostNotFollowed', 'TestR1d2RedirectOtherHostNotFollowed', 'TestR1d2TokenRedirectSendsKeysOnce'] | 잡은 시험: TestR1d2RecorderRefusesOtherOrigin, TestR1d2RecorderWithoutOriginRefusesAll, TestSourceRecorderHashesReceivedBodyOnAllowListOnly
+H12 [redir] CAUGHT OK | 허용 기준 주소를 요청에서 읽음(자기 자신과 비교) | source_record.go | need ['TestR1d2RecorderRefusesOtherOrigin', 'TestR1d2RecorderWithoutOriginRefusesAll'] deny ['TestR1d2RedirectSameHostNotFollowed', 'TestR1d2RedirectOtherHostNotFollowed', 'TestR1d2TokenRedirectSendsKeysOnce'] | 잡은 시험: TestR1d2RecorderRefusesOtherOrigin, TestR1d2RecorderWithoutOriginRefusesAll
+H13 [redir] CAUGHT OK | 기준 주소 없는 기록 전송은 다 통과 | source_record.go | need ['TestR1d2RecorderWithoutOriginRefusesAll'] deny ['TestR1d2RedirectSameHostNotFollowed', 'TestR1d2RedirectOtherHostNotFollowed', 'TestR1d2TokenRedirectSendsKeysOnce'] | 잡은 시험: TestR1d2RecorderWithoutOriginRefusesAll
+H14 [redir] CAUGHT OK | openRecordedOfficial 이 기준 주소를 안 넘김(생산 기록 전송이 전부 거절) | run_cmd.go | need ['TestR1d2RedirectSameHostNotFollowed', 'TestR1d2RecorderRefusesOtherOrigin'] deny [] | 잡은 시험: TestR1PinRunStampErrorStopsBeforeClients, TestR1PinRunStampErrorStopsBeforeClients/KR_fills, TestR1PinRunStampErrorStopsBeforeClients/US, TestR1cRulesCheckStopsEveryCommand, TestR1cRulesCheckStopsEveryCommand/run, TestR1d2RecorderRefusesOtherOrigin, TestR1d2RedirectOtherHostNotFollowed, TestR1d2RedirectOtherHostNotFollowed/GET_302, TestR1d2RedirectOtherHostNotFollowed/token_POST_307, TestR1d2RedirectOtherHostNotFollowed/token_POST_308, TestR1d2RedirectSameHostNotFollowed, TestR1d2TokenRedirectSendsKeysOnce, TestR1d2TokenRedirectSendsKeysOnce/token_307, TestR1d2TokenRedirectSendsKeysOnce/token_307_after_401, TestR1d2TokenRedirectSendsKeysOnce/token_308, TestR1d2TokenRedirectSendsKeysOnce/token_308_after_401, TestR1d4OpenRecordedRefusesUnusableBase, TestReportCarriesUniverseBasisAndLateFetchCount, TestRulesStampRunStdout, TestRulesStampRunStdout/KR_fills, TestRulesStampRunStdout/US, TestRunCallCapAsksToRaiseMaxCalls, TestRunCommandEndToEnd, TestRunCommandRefusals, TestRunDisclosureArgs, TestRunDisclosureCapAndTransientResume, TestRunKRFillsBackfillsSignalsCacheOnly, TestRunKRFillsOpensNoDisclosureSession, TestRunKRLaneAEndToEnd, TestRunKRLaneBAveragingAcrossDays, TestRunKRLateSignalsIsBackfill, TestRunKRLimitWritesDeferredStage, TestRunKRSignalsFloorIs2000KST, TestRunPrintsHTTPAttempts, TestRunRefusesRewriteBeforeOpening, TestRunRefusesStageOnTransientFailure, TestRunRefusesWithoutDisclosureAssembler, TestRunSignalsAuthFailureMakesNoDisclosureCall, TestRunSkipsDisclosureWhenOfficialAlreadyFailed, TestRunStdoutListsEverySymbolPerStage, TestRunStdoutListsEverySymbolPerStage/backfill, TestRunStdoutListsEverySymbolPerStage/limit, TestRunUSForm4OnOffIdentical, TestRunUSFutureCalendarFailureMakesNoEDGARCall, TestRunUSFutureCalendarFailureMakesNoEDGARCall/Service_Unavailable, TestRunUSFutureCalendarFailureMakesNoEDGARCall/Unauthorized, TestRunUSLaneAReachesGapRule, TestRunUSReportHeadHasEarningsReasonLine, TestRunUSResumesNextDayAfterFillsOnlyDay, TestRunUSResumesSignalsAfterFillsOnly, TestRunUSSkippedDayIsBackfillPerStage, TestSupplierFloorsHoldOnEveryPath, TestUnconfirmedUniverseIsRecordedNotReused, TestUniverseRecordsFetchTime
+O1 [delay] CAUGHT OK | 개장 지연 줄이 B 칸을 다시 냄 | report.go | need ['TestR1dReportOpenDelayedLine', 'TestReportGoldenAndDeterministic', 'TestV5dOldLedgerReportUnchanged'] deny [] | 잡은 시험: TestR1dReportOpenDelayedLine, TestReportGoldenAndDeterministic, TestV5dOldLedgerReportUnchanged
+O2 [delay] CAUGHT OK | 개장 지연 줄이 A 대신 B 를 셈 | report.go | need ['TestR1dReportOpenDelayedLine'] deny [] | 잡은 시험: TestR1dReportOpenDelayedLine
+O3 [delay] CAUGHT OK | 까닭 꼬리 삭제 | report.go | need ['TestR1dReportOpenDelayedLine', 'TestReportGoldenAndDeterministic', 'TestV5dOldLedgerReportUnchanged'] deny [] | 잡은 시험: TestR1dReportOpenDelayedLine, TestReportGoldenAndDeterministic, TestV5dOldLedgerReportUnchanged
+B1 [bar] CAUGHT OK | < → <=(고가 = 저가가 결함) | session.go | need ['TestR1d2EqualHighLowIsNotDefect', 'TestR1d3EqualHighLowBarsAreNormal'] deny [] | 잡은 시험: TestAveragingThenStopKeepsEntryStop, TestBAndNoAvgByteIdentical, TestBadBarDoesNotStopOtherStops, TestBadIndexBarGapNotApplied, TestBadStockOpenBarGapNotApplied, TestBuyJudgedFromNextBar, TestCleanInputByteIdenticalToBefore, TestDailyDefectScope, TestDayInputGuards, TestDelayedStopMarkClearsOnValidBar, TestDelayedStopOnNextValidBar, TestDroppedBarPriceNeverFills, TestEntryDayExitAfterEntryLabel, TestEntryHeldNoCarry, TestExitOverBarsLaneA, TestExitPhaseDayTwo, TestExtendedHoursBarsDoNotChangePrices, TestExtendedHoursBarsDoNotChangePrices/KR_index_gap, TestExtendedHoursBarsDoNotChangePrices/KR_stock, TestExtendedHoursBarsDoNotChangePrices/US_ONEQ_gap_2026-07-01, TestExtendedHoursBarsDoNotChangePrices/US_ONEQ_gap_2026-12-04, TestExtendedHoursBarsDoNotChangePrices/US_stock_2026-07-01, TestExtendedHoursBarsDoNotChangePrices/US_stock_2026-12-04, TestExtendedHoursLedgerIdentical, TestFillMarksUseDayBeforeEvenWithValidDayBar, TestFillPhaseIgnoresDayBar, TestL1EntryBlockedAfterLogicStopSale, TestLaterSellCashNotUsedForEarlierBuy, TestMinuteFillsCalendarAndMissing, TestNewEntryClearsOldStopRecord, TestPendingAddAfterStopIsDropped, TestR1d2EqualHighLowIsNotDefect, TestR1d2InvertedBarIsValueDefect, TestR1d2NoValidBarAfterDefect, TestR1d2WideRelationStaysNormal, TestR1d3EqualHighLowBarsAreNormal, TestR1d4ZeroVolumeInvertedBarIsDefect, TestR1dDelayedOpenFillPhase, TestR1dGapOKNeverEmpty, TestR1dLimitFillDelayedOpenIsCurrentBehaviour, TestR1dOpenDelayedMinuteFunctions, TestRegularBarsOnMeasuredKREdges, TestReportGoldenAndDeterministic, TestReviewFollowUps, TestRunHandsSupplierTheLedgerItJustComputed, TestRunKRLaneBAveragingAcrossDays, TestRunUSForm4OnOffIdentical, TestRunUSLaneAReachesGapRule, TestSameBarAveragingAndStopStopWins, TestSameBarTakeProfitFundsBuy, TestSameLabelBuysInSymbolOrder, TestStateUnconfirmedDayNotWritten, TestUSProxyGapOffsets, TestUnjudgedNextDayAddsUseDefenseCap, TestV2AveragingLowersStepsNotStop, TestV2EntryATRIsSignalDay, TestV2FillStopNotPositiveSkipsOrderOnly, TestV2HalfEvenAtExactHalf, TestV4LadderFieldsUnchangedByCorrection, TestV4LaterStepSellsOnlyRemaining, TestV4RoundUpExtraOnFill, TestV4bPureReasonSellUntouched, TestV4bSwallowedReasonSellRestored, TestVerifyCleanStatePasses, TestZeroVolumeBarsAreEmpty
+B2 [bar] CAUGHT OK | 가드 제거 | session.go | need ['TestR1d2InvertedBarIsValueDefect', 'TestR1d2InvertedBarDelayedStopOnNextValidBar', 'TestR1d2InvertedBarSameAsExistingDefect', 'TestR1d2NoValidBarAfterDefect', 'TestR1d2PriceFieldDefects'] deny [] | 잡은 시험: TestR1d2InvertedBarDelayedStopOnNextValidBar, TestR1d2InvertedBarIsValueDefect, TestR1d2InvertedBarSameAsExistingDefect, TestR1d2NoValidBarAfterDefect, TestR1d2PriceFieldDefects, TestR1d3NoValidBarReasonLiteral, TestR1d4ZeroVolumeInvertedBarIsDefect
+B3 [bar] CAUGHT OK | 가드를 넓은 관계로 넓힘 | session.go | need ['TestR1d2WideRelationStaysNormal'] deny [] | 잡은 시험: TestR1d2WideRelationStaysNormal
+B4 [bar] CAUGHT OK | 새 사건 조건을 「결함 봉이 있었으면 늘」 로 | account_day.go | need ['TestR1d2NoValidBarAfterDefect'] deny [] | 잡은 시험: TestR1d2InvertedBarIsValueDefect, TestR1d2NoValidBarAfterDefect
+B5 [bar] CAUGHT OK | 「마지막 봉이 결함」 대신 「첫 봉이 결함」 으로 | account_day.go | need ['TestR1d2NoValidBarAfterDefect'] deny [] | 잡은 시험: TestR1d2NoValidBarAfterDefect, TestR1d3NoValidBarReasonLiteral
+B6 [bar] CAUGHT OK | 새 사건 삭제 | account_day.go | need ['TestR1d2NoValidBarAfterDefect'] deny [] | 잡은 시험: TestR1d2NoValidBarAfterDefect, TestR1d3NoValidBarReasonLiteral
+B7 [bar] CAUGHT OK | 사유 글자 값 | account.go | need ['TestR1d3NoValidBarReasonLiteral'] deny [] | 잡은 시험: TestR1d3NoValidBarCountIgnoresOtherReasons, TestR1d3NoValidBarReasonLiteral
+B8 [bar] CAUGHT OK | 리포트 결함 봉 수가 계좌마다 겹쳐 셈 | report.go | need ['TestR1d2ReportDefectLine'] deny [] | 잡은 시험: TestR1d2ReportDefectLine
+B9 [bar] CAUGHT OK | 리포트 결함 봉 수가 사건 건수를 셈 | report.go | need ['TestR1d2ReportDefectLine'] deny [] | 잡은 시험: TestR1d2ReportDefectLine
+B10 [bar] CAUGHT OK | 못 읽는 detail 을 셈 불가 대신 0 으로 | report.go | need ['TestR1d2ReportDefectLine'] deny [] | 잡은 시험: TestR1d2ReportDefectLine, TestReportPerMarketCountsAndFlags
+B11 [bar] CAUGHT OK | 유효 봉 없음 건수가 다른 청산 판정 불가까지 셈 | report.go | need ['TestR1d3NoValidBarCountIgnoresOtherReasons'] deny [] | 잡은 시험: TestR1d3NoValidBarCountIgnoresOtherReasons
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 2d5c933b535a680b703b97a94fd4ae194bc2071daea90d2cf083a0d0cbfb95aa unchanged
+합계 CAUGHT 28 · need/deny 어긋남 0
+rc 0
+HEAD end 50cd5506a6501aa8abc69bafa1e7d14439e29b51

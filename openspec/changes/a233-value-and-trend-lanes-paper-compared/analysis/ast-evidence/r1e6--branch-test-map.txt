@@ -1,0 +1,26 @@
+# a233 r1e6 Branch Test Map — 편집한 기존 함수 둘(laneALogicKR · reporter.cvbdCountLine) + 새 함수 둘(cvbdTally.add · cvbdHas).
+# 분기 목록은 tools/logic-map 산출물(r1e6--*.before/after/new.ast.json)에서, 옛 → 새 정렬은 harness/r1d2_flm/btm.py(measurements/r1e6-btm.txt).
+# 변이 id 는 mutation/r1e6-mutations.txt(구현자 r1e6_mutation · Manager R).  BASE fd7ee24bf · HEAD 2732d5873(생산), 시험은 9b3fdc2ad.
+# (cvbdTally.text 는 분기 0 — 칸 자리는 E4a~c · E5a~c · U19 · U20 이 잼.)
+
+## laneALogicKR (assemble_lanea_logic.go) 분기 5 → 5 · 반환 3 → 3 — 분기 불변, 새 문장 1(@142 rec.CBCovered = sl.covered, B2 앞)
+- 새 문장 @142 → TestR1e6LaneACoveredRecorded(E1 CAUGHT, 단언 r1e6_report_test.go:24)
+- B2 @143 `if sl.d.p.latestQ == 0` 갈래에서의 값 → 시험 불가(동등 E2 SURVIVED — 그 갈래의 sl.covered 는 늘 0: laneBLoad B1 @217 이 전환사채 블록 앞에서 돌아감, 쓰기는 assemble_laneb.go:308 한 곳)
+- 나머지 B1 · B3~B5 → 기존 시험 그대로(r1e5 묶음 · Manager R9 CAUGHT)
+
+## reporter.cvbdCountLine (report_cvbd.go) 분기 5 → 6 · 반환 1 → 0
+- B1 range @56 (KR 신호 단계) → TestR1e6ReportCountsPerLane(E6a · E6b · Manager R10 CAUGHT — 날짜 하나만 셈)
+- B2 range @57 (레인 B 기록) → TestR1e5ReportCounts · TestR1e6ReportCountsPerLane(U21 · U25 · U26 · E3)
+- B3 if @60 `l.in.Day.LaneALogicStop` (새) → TestR1e6ReportCountsPerLane(E8 — 표지 꺼진 단계도 셈)
+- B4 range @62 (레인 A 기록, 새) → TestR1e6ReportCountsPerLane(E11 — 레인 A 덮임 버림 · E3 맞바꿈)
+- B5 if @68 `r.laneBRecorded()` (옛 B1 `!r.laneBRecorded()` 의 뒤집힌 자리) → TestR1e5ReportCounts · TestR1e6ReportCountsPerLane(E7a · U22)
+- B6 if @71 `aOn` (새) → TestR1e6ReportCountsPerLane(E7b — 2판, 1판은 하네스 BUILD-FAIL)
+- 사라진 옛 B4 · B5(slices.Contains 둘) → cvbdTally.add 의 cvbdHas 호출로 옮김(U25 · U26)
+
+## cvbdTally.add (report_cvbd.go, 새) 분기 3
+- B1 range @22 (세 칸) → U19 · U20 · E4/E5(칸 자리)
+- B2 if @23 `n == 0 → continue` → TestR1e6ReportCountsPerLane · TestR1e5ReportCounts(E9 — 0 인 칸도 종목 수에 셈)
+- B3 if @27 `c.syms[i] == nil` (맵 초기화) → 변이 안 돌림: 빼면 nil 맵 쓰기 panic(값 0 이 아닌 첫 기록에서) — 판정 갈래가 아니라 초기화
+
+## cvbdHas (report_cvbd.go, 새) 분기 1
+- B1 if @41 → U25 · U26(조건 뺌 — 모든 기록을 셈) CAUGHT

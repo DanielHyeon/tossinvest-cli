@@ -1,0 +1,115 @@
+{
+  "file": "tools/a233-lane-paper-compare/report.go",
+  "source_sha256": "51972fcca1a8406eeee251145224cdac3baae232dcadec07b10e72406a9b5fc7",
+  "package": "main",
+  "function": "minuteInvalidDropped",
+  "signature": "minuteInvalidDropped(params=1, results=2)",
+  "start": {
+    "line": 502,
+    "column": 1
+  },
+  "end": {
+    "line": 513,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 504,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 508,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 505,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 509,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 512,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 503,
+        "column": 7
+      },
+      "text": "strings.Fields"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 504,
+        "column": 5
+      },
+      "text": "len"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 507,
+        "column": 11
+      },
+      "text": "strings.CutPrefix"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 511,
+        "column": 12
+      },
+      "text": "strconv.Atoi"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 503,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 507,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 511,
+        "column": 2
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

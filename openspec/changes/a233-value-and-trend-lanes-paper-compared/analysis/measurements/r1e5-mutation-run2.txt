@@ -1,0 +1,13 @@
+SOURCE sha256 7987992ece45f9afa6a68faaec8c5379ab84704bef24bf569587f483686d9666
+CONTROL (무변이) SURVIVED []
+U4 [u] CAUGHT OK | 같은 날 접수번호 가름 뺌(입력 순서대로 — 1판 `return 0` 은 cmp 미사용 BUILD-FAIL, 2판에서 다시 앉힘) | assemble_laneb.go | need ['TestR1e5SameDay'] deny [] | 잡은 시험: TestR1e5SameDay, TestR1e5UnitsDirect
+U7 [u] CAUGHT OK | 단계 날짜 거름 뺌(옛 C4 와 같은 뜻) | assemble_laneb.go | need ['TestR1e5CBUnitRule', 'TestR1e2CBDetailIncompleteLaneB'] deny [] | 잡은 시험: TestR1e2CBDetailIncompleteLaneB, TestR1e5CBUnitRule
+U9b [u] CAUGHT OK | 보류 행의 단계 날짜 거름 뺌 | assemble_laneb.go | need ['TestR1e5CBUnitRule'] deny [] | 잡은 시험: TestR1e5CBUnitRule
+U11 [u] CAUGHT OK | 덮임 수 0 고정(1판은 covered 미사용 BUILD-FAIL — 2판에서 _ = covered 로 다시 앉힘) | assemble_laneb.go | need ['TestR1e5CBUnitRule'] deny [] | 잡은 시험: TestR1e5CBUnitRule, TestR1e5SameDay
+U14 [u] CAUGHT OK | 접수번호 숫자 비교 → 문자열 비교(1판 strings.Compare 는 cmp 미사용 BUILD-FAIL — 2판에서 cmp.Compare(문자열) 로) | assemble_laneb.go | need ['TestR1e5UnitsDirect'] deny [] | 잡은 시험: TestR1e5UnitsDirect
+U16 [u] CAUGHT OK | 접수일 열쇠 뺌(접수번호만으로 순서 — 1판 줄 삭제는 strings 미사용 BUILD-FAIL, 2판에서 a.date 자기 비교로) | assemble_laneb.go | need ['TestR1e5SameDay'] deny [] | 잡은 시험: TestR1e5SameDay, TestR1e5UnitsDirect
+C1 [c] CAUGHT OK | 단위 규칙 가드 제거(1판 `if false` 는 ok 미사용 BUILD-FAIL — 2판에서 !ok && false 로) | assemble_laneb.go | need ['TestR1e2CBDetailIncompleteLaneB', 'TestR1e2CBDetailIncompleteLaneA', 'TestR1e2CBDetailIncompleteCached', 'TestR1e5CBUnitRule'] deny [] | 잡은 시험: TestR1e2CBDetailIncompleteCached, TestR1e2CBDetailIncompleteLaneA, TestR1e2CBDetailIncompleteLaneB, TestR1e3CBDistinctFilingIDs, TestR1e4CBWindowMergeAppends, TestR1e5CBUnitRule, TestR1e5LaneA, TestR1e5SameDay
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 7987992ece45f9afa6a68faaec8c5379ab84704bef24bf569587f483686d9666 unchanged
+합계 CAUGHT 7 · need/deny/panic 어긋남 0
+rc=0

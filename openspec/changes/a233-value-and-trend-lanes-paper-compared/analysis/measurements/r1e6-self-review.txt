@@ -1,0 +1,40 @@
+# a233 r1e6 gstack review(/review 스킬 1회, 구현자가 직접 — 브리프 r1e6 5번) · 2026-12-16
+# 범위: fd7ee24bf..2732d5873 -- tools/a233-lane-paper-compare (8 파일 +310 −27). PR type: application.
+# 하위 에이전트 금지(브리프)라 스킬의 Review Army specialist 파견 · 적대 패스 Agent 파견은 하지 않고, 같은 질문(공격자 · 혼돈 공학자 시각)을 인라인으로 돌림 —
+# 스킬 계약의 specialists-dispatched · adversarial-pass 두 항목은 「안 함(사유: 브리프의 하위 에이전트 금지)」. gstack-gate-diff 는 base(main) 기준이라 이 로트 범위만 손으로 읽음.
+# 리뷰 중 go test 안 돌림(변이 판이 도는 중 — 한 번에 한 판).
+
+Pre-Landing Review: 0 issues (0 critical, 0 informational defects) · 관찰 3(결함 아님, 보고용)
+
+## Pass 1 (CRITICAL)
+- SQL · 경합 · LLM 경계 · 셸 주입: 해당 없음(리포트 문자열 · 기록 칸 하나, 네트워크 · DB · 셸 없음).
+- 값 완전성(새 칸 cvbd_covered_by_amendment 를 레인 A 기록에 더함): 소비자 전수 rg `CBCovered` → 생산 쓰기 2곳(assemble_laneb.go:423 레인 B, assemble_lanea_logic.go:142 레인 A) ·
+  읽기 2곳(report_cvbd.go:58 · :63)뿐. 판정 함수(LogicStopDecide · lanea.go 신호)는 이 칸을 안 읽음. 규칙 거울(rules_dump.go · rules_*.go)은 기록 구조를 열거하지 않음(rg 0) — 판 올림 불필요.
+- 「기록됨」 판별: report_cvbd.go:60 `l.in.Day.LaneALogicStop` 은 report_l1.go:27 과 같은 표지 · 같은 단계 집합(r.stages(MarketKR, stageSignals)). 레인 B 는 기존 laneBRecorded(report.go:1058) 그대로.
+- Gate Integrity: 고친 기존 시험 1(TestR1e5ReportCounts, r1e5_cb_test.go) — 같은 픽스처 · 옛 합 값(3,1,2 · 0,0,0 · 기록 없음) 그대로 두고 종목 수 칸을 더함(완화 아님, 강화).
+  골든 두 벌(testdata/*-report-golden.txt) — 각 파일 옛 줄 1 → 새 줄 2, 그 밖 바이트 동일, 소유 소스(report_cvbd.go)와 같은 로트에서 별도 커밋(2732d5873). RH 표지 0.
+
+## Pass 2 (INFORMATIONAL)
+- 완전성: 브리프가 요구한 시험 여섯(레인 A 조립 기록 · 여러 날 · 레인 A≠B 값 · 0 · 기록 없음 · 한 레인만) 모두 r1e6_report_test.go 에 있음.
+  「일찍 돌아가는 갈래에서도 실림」 은 코드 사실로 시험 불가(아래 관찰 2) — 대신 변이 E2 로 동등성을 잼.
+- 시간 창 · 형 변환 · 문서: 해당 없음. TODOS.md 없음.
+
+## 인라인 적대 패스(공격자 · 혼돈 공학자 시각)
+- 단계 순서가 섞이면? 합 · 집합 크기는 순서 무관, syms 맵은 len 만 씀 → 출력 결정적.
+- 표지 꺼진 단계에 레인 A 기록이 있으면(망가진 상태)? 안 셈 · 「기록 없음」 — report_l1 과 같은 처리(같은 표지). 변이 E8 이 이 판별을 잼.
+- 옛 저장 기록(새 칸 없음)을 verify 로 다시 계산하면? omitempty 라 값 0 은 바이트 불변 → 옛 run 의 inputs.json · accounts.json 불변.
+- 같은 종목이 두 레인에 다 있으면? 레인마다 따로 셈(합치지 않음 — 의도, report_cvbd.go 머리 주석).
+
+## 관찰(결함 아님 — 보고)
+1. accounts.json 의 inputs_sha256 은 inputs.json 바이트 해시(state.go:364 stageInputsHash)라, 레인 A 덮임이 0 이 아닌 새 단계는 그 해시가 r1e5 판과 달라짐(r1e5 의 레인 B 칸과 같은 성질).
+   판정 · 원장 · 체결은 그대로. A/B 하네스(r1e6_ab)는 이 경우를 BAD 와 따로 「accounts_sha_follows_new_field」 로 셈.
+2. laneALogicKR 의 일찍 돌아가는 갈래(정기보고서 없음)에서는 laneBLoad 가 전환사채 블록 앞에서 돌아가(assemble_laneb.go B1 @217 → return @218) sl.covered 가 늘 0 —
+   대입을 갈래 앞에 둔 것은 브리프 문구를 따른 것이고 값으로는 가를 수 없음(변이 E2 예상 동등).
+3. 「건」 칸(미확인 · 보류)은 기록 하나당 1(cvbdHas) — 한 종목·일에 보류 행이 여럿이어도 1. r1e5 와 같은 뜻(종목·일 합), 행 수는 덮임 칸만.
+
+Gate edits: 3 listed, 3 read, 0 findings (TestR1e5ReportCounts 기대 줄 새 모양 · 골든 두 벌 — 소유 소스와 같은 로트, 완화 없음)
+
+## 리뷰 뒤 측정에서 나온 것(증거의 결함 — 코드 결함 아님)
+4. A/B 본 판의 「새 칸 자리 0」 은 공허했음: 덮임 +1 섭동(양성 대조군 1)에도 자리 0 — 스위트가 공개하는 단계 중 laneALogicKR 을 지난 것이 없음.
+   처분: 두 사본에 같은 장면 시험을 넣는 양성 대조군 2(A233_AB_SCENE=1)를 하네스에 더함 → 자리 1 · BAD 0(r1e6-ab-scene.txt). 저장소 시험 · 생산 0줄.
+5. 첫 변이 판 생존 E4c · E5c(보류 칸 합 = 종목 수인 픽스처) → 시험 픽스처 고침(9b3fdc2ad), 2판 CAUGHT.
