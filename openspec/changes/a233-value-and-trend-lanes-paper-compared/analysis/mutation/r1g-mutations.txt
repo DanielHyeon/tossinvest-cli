@@ -1,0 +1,13 @@
+# a233 r1g 변이 — 하네스 openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/r1g_mutation/mutate.py, HEAD 3699b6798 + 미커밋 r1g_jsontag_test.go, 시작 2026-12-17T05:39:33+09:00
+# 실행: systemd-run --user --scope --quiet -p MemoryMax=6G -p MemorySwapMax=0 -p OOMPolicy=continue python3 -I <하네스> <워크트리 루트>  (시험마다 하네스가 다시 6G 상한 scope 로 go test -count=1 -v . 전체를 돌림)
+SOURCE sha256 77c969acb3128830b58e7073e8e9b2a08c3607ebd1cadd0c9898aca18bba2429
+CONTROL (무변이) SURVIVED []
+g1 CAUGHT | 가드를 return "" 로(= Manager M14) | need TestRulesJSONTagNoFieldStops | 잡은 시험: TestRulesJSONTagNoFieldStops
+g2 CAUGHT | 가드를 return field 로(빈 글자가 아닌 틀린 값) | need TestRulesJSONTagNoFieldStops | 잡은 시험: TestRulesJSONTagNoFieldStops
+g3 CAUGHT | 가드 문구 글자를 바꿈(no field → no such field) | need TestRulesJSONTagNoFieldStops | 잡은 시험: TestRulesJSONTagNoFieldStops
+g4 CAUGHT | 가드 조건을 끔(if false && !ok — 빈 태그를 돌려줌) | need TestRulesJSONTagNoFieldStops | 잡은 시험: TestRulesJSONTagNoFieldStops
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 77c969acb3128830b58e7073e8e9b2a08c3607ebd1cadd0c9898aca18bba2429 unchanged
+합계 CAUGHT 4
+rc=0
+# 끝 2026-12-17T05:46:03+09:00
