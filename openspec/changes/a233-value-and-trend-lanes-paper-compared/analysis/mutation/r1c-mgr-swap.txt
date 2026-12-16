@@ -1,0 +1,49 @@
+START 18:59:52 HEAD fdbd1f2e4
+SOURCE sha256 0aaf14d8bafcb2ac880b50608f9cd59af9a84ff545a048076d974d09e85b9486
+CONTROL (무변이) SURVIVED []
+W01 SURVIVED | 항목 7 일봉 창 목록의 20 ← 진입 20일선 선언 | lanea.go | 잡은 시험: -
+W02 SURVIVED | 항목 7 「모두 위」 의 20일선 ← 목표 이탈 20일선 선언 | lanea.go | 잡은 시험: -
+W03 CAUGHT | 항목 7 20주선 ← 20일선 선언(단위가 다른 같은 수) | lanea.go | 잡은 시험: TestRulesDumpNamesReachCode
+W04 SURVIVED | 진입 눌림 20일선 ← 항목 7 20일선 선언 | lanea.go | 잡은 시험: -
+W05 SURVIVED | 진입 회복 돌파 20일선 ← 목표 이탈 선언 | lanea.go | 잡은 시험: -
+W06 CAUGHT | 목표 도달 뒤 이탈 20일선 ← 진입 선언 | lanea.go | 잡은 시험: TestRulesDumpNamesReachCode
+W07 CAUGHT | 역배열 2차 20일선 ← 진입 선언 | lanea.go | 잡은 시험: TestRulesDumpNamesReachCode
+W08 CAUGHT | 평균 거래량 봉 수 ← 진입 20일선 선언 | lanea.go | 잡은 시험: TestRulesDumpNamesReachCode
+W09 CAUGHT | 장세 20일선 ← 레인 A 진입 선언 | regime.go | 잡은 시험: TestRulesDumpNamesReachCode
+W10 CAUGHT | 추격 60일선 ← 이탈 60일선 선언 | lanea.go | 잡은 시험: TestRulesDumpNamesReachCode
+W11 CAUGHT | 이탈 60일선 ← 추격 선언 | lanea.go | 잡은 시험: TestRulesDumpNamesReachCode
+W12 CAUGHT | 역배열 3차 60일선 ← 추격 선언 | lanea.go | 잡은 시험: TestRulesDumpNamesReachCode
+W13 SURVIVED | 직전 고점 봉 수 가드 ← 추격 60일선 선언 | lanea.go | 잡은 시험: -
+W14 SURVIVED | 항목 7 일봉 창 목록의 60 ← 추격 선언 | lanea.go | 잡은 시험: -
+W15 SURVIVED | 항목 7 「모두 위」 점수 ← 주봉 바닥 최근 주 선언 | lanea.go | 잡은 시험: -
+W16 SURVIVED | 항목 점수 상한 검사 ← 하루 새 매수 수 선언 | lanea.go | 잡은 시험: -
+W17 CAUGHT | 주봉 바닥 최근 주 인자 ← 항목 점수 선언 | laneb.go | 잡은 시험: TestR1c2BottomWindowWiring
+W18 CAUGHT | 재진입 대기 거래일 ← 하루 새 매수 수 선언 | lanea.go | 잡은 시험: TestRulesDumpNamesReachCode
+W19 SURVIVED | 레인 B 하루 새 매수 수 ← 재진입 대기 선언 | laneb.go | 잡은 시험: -
+W20 SURVIVED | scoreProfitability 윗 칸 ← 하루 새 매수 수 선언 | score.go | 잡은 시험: -
+W21 SURVIVED | 다음 레그 판정 ← 물타기 차수 선언 | laneb.go | 잡은 시험: -
+W22 CAUGHT | 매수 필드 검사 레그 상한 ← 물타기 차수 선언(R1 핀이 덮는 자리) | account.go | 잡은 시험: TestR1PinExtractedSitesReferenceNames
+W23 SURVIVED | 매수 필드 검사 물타기 상한 ← 레그 선언 | account.go | 잡은 시험: -
+W24 SURVIVED | 물타기 소진 판정 ← 레그 선언 | laneb.go | 잡은 시험: -
+W25 CAUGHT | 중립 경고 분자 ← 레그 선언 | report.go | 잡은 시험: TestRulesDumpNamesReachCode
+W26 CAUGHT | 만점 판정 ← 10개월선 선언 | lanea.go | 잡은 시험: TestRulesDumpNamesReachCode
+W27 CAUGHT | 항목 7 10개월선 ← 만점 선언 | lanea.go | 잡은 시험: TestRulesDumpNamesReachCode
+W28 CAUGHT | 중립 경고 분모 ← 만점 선언 | report.go | 잡은 시험: TestRulesDumpNamesReachCode
+W29 CAUGHT | 통과 점수 판정 ← 리포트 둘째 주 수 선언 | lanea.go | 잡은 시험: TestRulesDumpNamesReachCode
+W30 SURVIVED | 사후 수익 둘째 주 수 ← 통과 점수 선언 | report.go | 잡은 시험: -
+W31 SURVIVED | 사후 수익 첫째 주 수 ← 예비 판정 주 수 선언 | report.go | 잡은 시험: -
+W32 CAUGHT | 예비 판정 주 수 ← 사후 수익 첫째 주 수 선언 | report.go | 잡은 시험: TestRulesDumpNamesReachCode
+W33 CAUGHT | 주봉 바닥 창 인자 ← 상승여력 자릿수 선언 | laneb.go | 잡은 시험: TestR1c2BottomWindowWiring
+W34 CAUGHT | 상승여력 자릿수 ← 주봉 바닥 창 선언 | assemble_laneb.go | 잡은 시험: TestRulesDumpNamesReachCode
+W35 CAUGHT | 입력 검증이 읽는 최근 주 ← 항목 점수 선언 | rules_check.go | 잡은 시험: TestR1cRulesCheckWiring
+W36 CAUGHT | 재진입 달력일 14 ← ATR 창 선언 | laneb.go | 잡은 시험: TestRulesDumpNamesReachCode
+W37 SURVIVED | 역배열 5일선 ← 업종 최소 수 선언 | lanea.go | 잡은 시험: -
+D1 CAUGHT | 거울 목표 이탈 20일선 키 ← 진입 선언 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations
+D2 CAUGHT | 거울 진입 20일선 키 ← 항목 7 선언 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations
+D3 CAUGHT | 거울 레그 수 키 ← 물타기 차수 선언 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations
+D4 CAUGHT | 거울 항목 점수 키 ← 하루 새 매수 수 선언 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations
+D5 CAUGHT | 거울 추격 60일선 키 ← 이탈 선언 | rules_dump.go | 잡은 시험: TestR1PinMirrorKeysReadNamedDeclarations
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 0aaf14d8bafcb2ac880b50608f9cd59af9a84ff545a048076d974d09e85b9486 unchanged
+합계 CAUGHT 26 · SURVIVED 16
+rc 0 END 21:15:46 HEAD fdbd1f2e4
