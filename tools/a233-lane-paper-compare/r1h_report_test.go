@@ -180,3 +180,81 @@ func TestR1hFilterContributionNoFinZero(t *testing.T) {
 		t.Errorf("절\n%s\nwant\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
 	}
 }
+
+// r1hSig 는 신호 단계 하나임(그 단계의 거래일 목록 · 종목 X 일봉 — days[i] 에 closes[i], 지어낸 값).
+func r1hSig(t *testing.T, day string, td []string, xDays []string, xCloses []string) loaded {
+	t.Helper()
+	specs := make([]dspec, len(xCloses))
+	for i, c := range xCloses {
+		specs[i] = flatSpec(c, "1")
+	}
+	daily := map[string][]DailyBar{}
+	if len(xDays) > 0 {
+		daily["X"] = dailyFor(t, MarketKR, xDays, specs)
+	}
+	return loaded{ref: stageRef{day: day, stage: stageSignals}, acc: StageAccounts{Ledger: NewLedger()}, in: StageInput{Day: DayInput{TradingDays: td, Daily: daily}}}
+}
+
+// TestR1hForwardReturnEarlierStage 는 사후 수익률이 목표일 이후에 쓴 신호 단계를 최신부터 거슬러 목표 거래일 봉을 찾음을 고정함
+// (외부 리뷰 셋째 지적 5, 사람 회신 2026-12-17 3번): 최신 단계에 그 봉이 없으면 더 이른 단계로 넘어가고, 찾은 단계가 최신이 아니면 그 단계 날짜를 적음.
+// 「봉 없음」 은 범위(단계 날짜 ≥ 목표일)의 어느 단계에도 목표 거래일 봉이 없을 때만 — 목표일 전 단계는 보지 않음(묵은 종가를 수익으로 적지 않음).
+// 목표 거래일(want)은 단계마다 그 단계의 거래일 목록으로 잼. 「봉 결함」 · 「미도달」 · 「진입가 0」 · 0.00% 는 서로 다른 글자.
+func TestR1hForwardReturnEarlierStage(t *testing.T) {
+	const target = "2027-02-01" // 월요일
+	tdTo := func(last string) []string {
+		all := []string{"2027-01-27", "2027-01-28", "2027-01-29", "2027-02-01", "2027-02-02", "2027-02-03"}
+		var out []string
+		for _, d := range all {
+			if d <= last {
+				out = append(out, d)
+			}
+		}
+		return out
+	}
+	cut := r1hSig(t, "2027-02-03", tdTo("2027-02-03"), []string{"2027-01-28", "2027-01-29"}, []string{"105", "110"}) // 최신 단계 — X 봉이 목표일 전에 끊김
+	full := r1hSig(t, "2027-02-02", tdTo("2027-02-02"), []string{"2027-01-29", "2027-02-01", "2027-02-02"}, []string{"110", "120", "125"})
+	early := r1hSig(t, "2027-01-29", tdTo("2027-01-29"), []string{"2027-01-28", "2027-01-29"}, []string{"105", "110"}) // 목표일 전 단계
+	cases := []struct {
+		name  string
+		sig   []loaded
+		price string
+		want  string
+	}{
+		{"최신 단계에서 찾음 — 표시 없음", []loaded{early, r1hSig(t, "2027-02-03", tdTo("2027-02-03"), []string{"2027-01-29", "2027-02-01"}, []string{"110", "120"})}, "100", "20.00%"},
+		{"한 단계 앞에서 찾음 — 단계 표시", []loaded{early, full, cut}, "100", "20.00% (2027-02-02 단계)"},
+		{"범위 안 어느 단계에도 없음 — 목표일 전 단계는 안 봄", []loaded{early, r1hSig(t, "2027-02-02", tdTo("2027-02-02"), []string{"2027-01-28", "2027-01-29"}, []string{"105", "110"}), cut}, "100", "봉 없음"},
+		// 앞 단계의 거래일 목록에 02-01 이 없음(그 단계 기준 휴장) — 그 단계의 목표 거래일은 01-29 이고 그 봉이 있으므로 찾음(최신 단계 목록으로 재면 02-01 이라 못 찾음).
+		{"단계마다 자기 거래일 목록", []loaded{early, r1hSig(t, "2027-02-02", []string{"2027-01-28", "2027-01-29", "2027-02-02"}, []string{"2027-01-29", "2027-02-02"}, []string{"110", "125"}), cut}, "100", "10.00% (2027-02-02 단계)"},
+		{"최신 단계 봉 결함 — 앞 단계로 넘어가지 않음", []loaded{early, full, r1hSig(t, "2027-02-03", tdTo("2027-02-03"), []string{"2027-01-29", "2027-02-01"}, []string{"110", "0"})}, "100", "봉 결함"},
+		{"진입가 0", []loaded{early, full, cut}, "0", "진입가 0"},
+		{"수익 0", []loaded{early, full, cut}, "120", "0.00% (2027-02-02 단계)"},
+		{"미도달", []loaded{early}, "100", "미도달"},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			r := &reporter{st: map[Market][]loaded{MarketKR: c.sig}, asOf: "2027-02-03"}
+			if got := r.forwardReturn(MarketKR, "X", c.price, target); got != c.want {
+				t.Errorf("forwardReturn = %q, want %q", got, c.want)
+			}
+		})
+	}
+}
+
+// TestR1hSignalReturnsNote 는 신호 단위 수익 표가 단계 표시를 칸에 달고 「표시 없는 값은 최신 신호 단계의 봉」 한 줄을 적음을 고정함.
+func TestR1hSignalReturnsNote(t *testing.T) {
+	fill := loaded{ref: stageRef{day: "2027-01-04", stage: StageFills}, acc: StageAccounts{Ledger: NewLedger(), Trades: map[string][]Trade{AccountA: {buyTrade(MarketKR, "X", "1", "1")}}}}
+	td := []string{"2027-01-29", "2027-02-01", "2027-02-02", "2027-02-03"}
+	r := &reporter{st: map[Market][]loaded{MarketKR: {fill,
+		r1hSig(t, "2027-02-02", td[:3], []string{"2027-02-01", "2027-02-02"}, []string{"120", "125"}),
+		r1hSig(t, "2027-02-03", td, []string{"2027-01-29"}, []string{"110"})}}, asOf: "2027-02-03"}
+	var b strings.Builder
+	r.signalReturns(&b)
+	for _, w := range []string{
+		"| A | KR | X | 2027-01-04 (" + reportFillNoDisc + ") | 100 | 20.00% (2027-02-02 단계) | 미도달 |\n",
+		"\n- 표시 없는 값은 최신 신호 단계의 봉 · 「(날짜 단계)」 는 최신 단계에 그 봉이 없어 더 이른 신호 단계(목표일 이후에 쓴 것)에서 찾은 봉\n",
+	} {
+		if !strings.Contains(b.String(), w) {
+			t.Errorf("표에 %q 없음\n%s", w, b.String())
+		}
+	}
+}

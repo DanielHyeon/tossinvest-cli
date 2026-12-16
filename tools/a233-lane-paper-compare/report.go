@@ -1297,6 +1297,7 @@ func (r *reporter) signalReturns(b *strings.Builder) {
 			}
 		}
 	}
+	b.WriteString("\n- 표시 없는 값은 최신 신호 단계의 봉 · 「(날짜 단계)」 는 최신 단계에 그 봉이 없어 더 이른 신호 단계(목표일 이후에 쓴 것)에서 찾은 봉\n")
 }
 
 func (r *reporter) forwardReturn(m Market, sym, price, target string) string {
@@ -1305,15 +1306,14 @@ func (r *reporter) forwardReturn(m Market, sym, price, target string) string {
 		return "미도달"
 	}
 	// 목표일 이후에 쓴 신호 단계의 일봉만 씀 — 그보다 이른 단계의 봉은 목표일 전에 끝나 묵은 종가를 수익으로 적게 됨.
-	// 그리고 그 단계 거래일 목록에서 목표일 이하 마지막 거래일의 봉이어야 함(종목이 입력에서 빠져 봉이 끊겼으면 「봉 없음」).
+	// 그 범위를 최신부터 거슬러, 단계마다 그 단계 거래일 목록에서 목표일 이하 마지막 거래일의 봉을 찾음 — 없으면(종목이 그 단계 입력에서 빠졌거나
+	// 봉이 끊김) 더 이른 단계로 넘어감(외부 리뷰 셋째 지적 5, 사람 회신 2026-12-17 3번). 「봉 없음」 은 범위의 어느 단계에도 없을 때만.
 	for i := len(sig) - 1; i >= 0 && sig[i].ref.day >= target; i-- {
 		// 보유가 끝난 종목은 단계 계산이 봉 결함을 견디고 넘기므로(후보 무효 처리), 여기서도 리포트를 깨지 않고 칸에만 적음.
+		// 결함 단계를 넘어 더 이른 단계의 값을 적지 않음(틀린 수를 내지 않는 쪽).
 		s, err := seriesAt(m, sig[i], sym)
 		if err != nil {
 			return "봉 결함"
-		}
-		if len(s) == 0 {
-			continue
 		}
 		want := ""
 		for _, d := range sig[i].in.Day.TradingDays {
@@ -1328,13 +1328,17 @@ func (r *reporter) forwardReturn(m Market, sym, price, target string) string {
 			}
 		}
 		if last == nil || last.date != want {
-			return "봉 없음"
+			continue
 		}
 		p := r.num("price", price)
 		if p.Sign() == 0 {
 			return "진입가 0"
 		}
-		return pct(sub(quo(last.close, p), ratio("1")))
+		v := pct(sub(quo(last.close, p), ratio("1")))
+		if i != len(sig)-1 {
+			v += " (" + sig[i].ref.day + " 단계)" // 최신 단계가 아닌 곳에서 찾은 봉 — 어느 단계인지 같이 적음
+		}
+		return v
 	}
 	return "봉 없음"
 }

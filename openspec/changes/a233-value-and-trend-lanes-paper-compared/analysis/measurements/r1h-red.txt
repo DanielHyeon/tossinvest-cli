@@ -68,3 +68,33 @@ FAIL
         - 필터 결과 없는 새 매수(그 매수를 낸 신호 단계에 그 종목 재무 결과 없음 — 어느 항목에도 넣지 않음): 매매 0 · 종목 없음
 FAIL
 FAIL
+
+## 커밋 ③ 사후 수익률 더 이른 단계 — 시험 둘(생산 편집 전)
+$ go test -count=1 -run "TestR1hForwardReturnEarlierStage|TestR1hSignalReturnsNote" .
+--- FAIL: TestR1hForwardReturnEarlierStage (0.00s)
+    --- FAIL: TestR1hForwardReturnEarlierStage/한_단계_앞에서_찾음_—_단계_표시 (0.00s)
+        r1h_report_test.go:237: forwardReturn = "봉 없음", want "20.00% (2027-02-02 단계)"
+    --- FAIL: TestR1hForwardReturnEarlierStage/단계마다_자기_거래일_목록 (0.00s)
+        r1h_report_test.go:237: forwardReturn = "봉 없음", want "10.00% (2027-02-02 단계)"
+    --- FAIL: TestR1hForwardReturnEarlierStage/진입가_0 (0.00s)
+        r1h_report_test.go:237: forwardReturn = "봉 없음", want "진입가 0"
+    --- FAIL: TestR1hForwardReturnEarlierStage/수익_0 (0.00s)
+        r1h_report_test.go:237: forwardReturn = "봉 없음", want "0.00% (2027-02-02 단계)"
+--- FAIL: TestR1hSignalReturnsNote (0.00s)
+    r1h_report_test.go:257: 표에 "| A | KR | X | 2027-01-04 (공시 없이 집행) | 100 | 20.00% (2027-02-02 단계) | 미도달 |\n" 없음
+        
+        ## 신호 단위 4·8주 수익(진입가 대비, 달력 28·56일 뒤 그날 이하 마지막 종가)
+        
+        | 계좌 | 시장 | 종목 | 진입일 | 진입가 | 4주 | 8주 |
+        |---|---|---|---|---|---|---|
+        | A | KR | X | 2027-01-04 (공시 없이 집행) | 100 | 봉 없음 | 미도달 |
+    r1h_report_test.go:257: 표에 "\n- 표시 없는 값은 최신 신호 단계의 봉 · 「(날짜 단계)」 는 최신 단계에 그 봉이 없어 더 이른 신호 단계(목표일 이후에 쓴 것)에서 찾은 봉\n" 없음
+        
+        ## 신호 단위 4·8주 수익(진입가 대비, 달력 28·56일 뒤 그날 이하 마지막 종가)
+        
+        | 계좌 | 시장 | 종목 | 진입일 | 진입가 | 4주 | 8주 |
+        |---|---|---|---|---|---|---|
+        | A | KR | X | 2027-01-04 (공시 없이 집행) | 100 | 봉 없음 | 미도달 |
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.020s
+FAIL
