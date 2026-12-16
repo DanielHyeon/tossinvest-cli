@@ -1,0 +1,64 @@
+{
+  "file": "tools/a233-lane-paper-compare/supply_official.go",
+  "source_sha256": "39c91dc3a398434795bc3b424190e2a9fa217552c360b0eb2e304ba51556774c",
+  "package": "main",
+  "function": "daysUpTo",
+  "receiver": "officialSupplier",
+  "signature": "officialSupplier.daysUpTo(params=1, results=1)",
+  "start": {
+    "line": 206,
+    "column": 1
+  },
+  "end": {
+    "line": 214,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "range",
+      "at": {
+        "line": 208,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 209,
+        "column": 3
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 213,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 210,
+        "column": 10
+      },
+      "text": "append"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": "=",
+      "at": {
+        "line": 210,
+        "column": 4
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

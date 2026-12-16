@@ -1,0 +1,178 @@
+{
+  "file": "tools/a233-lane-paper-compare/supply_official.go",
+  "source_sha256": "39c91dc3a398434795bc3b424190e2a9fa217552c360b0eb2e304ba51556774c",
+  "package": "main",
+  "function": "futureDays",
+  "receiver": "officialSupplier",
+  "signature": "officialSupplier.futureDays(params=1, results=2)",
+  "start": {
+    "line": 176,
+    "column": 1
+  },
+  "end": {
+    "line": 193,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "for",
+      "at": {
+        "line": 178,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 179,
+        "column": 3
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "if",
+      "at": {
+        "line": 182,
+        "column": 3
+      }
+    },
+    {
+      "id": "B4",
+      "kind": "if",
+      "at": {
+        "line": 186,
+        "column": 3
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 180,
+        "column": 4
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 183,
+        "column": 4
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 192,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 178,
+        "column": 18
+      },
+      "text": "len"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 179,
+        "column": 16
+      },
+      "text": "s.calendar"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 182,
+        "column": 6
+      },
+      "text": "s.a.AuthStopped"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 182,
+        "column": 27
+      },
+      "text": "s.a.Transient"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 183,
+        "column": 16
+      },
+      "text": "fmt.Errorf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 183,
+        "column": 120
+      },
+      "text": "s.a.Transient"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 186,
+        "column": 14
+      },
+      "text": "officialValidDate"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 190,
+        "column": 9
+      },
+      "text": "append"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 178,
+        "column": 6
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 179,
+        "column": 6
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 185,
+        "column": 3
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 189,
+        "column": 3
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 190,
+        "column": 3
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}
