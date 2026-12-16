@@ -491,10 +491,20 @@ func Run(root string, m Market, day, stage string, tradingDays []string, sup Sup
 	if !slices.Contains(tradingDays, day) {
 		return fmt.Errorf("a233: %s %s is not in the trading-day list", m, day)
 	}
-	refs, err := marketStages(root, m)
+	// 규칙 판은 실행 한 번에 한 번 만들어 이번에 쓰는 모든 단계(메우기 포함)에 같은 값을 실음(D10 111 (ㄴ)).
+	// 만들 수 없으면 검증 · 공급자를 부르기 전에 멈춤 — 판 없는 새 기록을 남기지 않음(원장 미전진, (ㄷ)).
+	stamp, err := stageRulesStamp()
 	if err != nil {
 		return err
 	}
+	// 진입 조건(외부 리뷰 지적 2): 두 시장 모든 단계를 다시 계산해 저장본과 대조 — 하나라도 다르면 아무것도 쓰지 않음.
+	// 이어 쓸 원장은 검증이 다시 계산한 값(파일을 다시 읽지 않음 — 검증한 바이트와 이어 쓰는 바이트 사이의 틈을 없앰).
+	vs, _, err := verifyState(root, &stamp)
+	if err != nil {
+		return fmt.Errorf("a233: run refused — %w", err)
+	}
+	trace("verified", root)
+	refs := vs[m].refs
 	var seq []stageRef
 	for _, d := range tradingDays {
 		seq = append(seq, stageRef{day: d, stage: StageFills}, stageRef{day: d, stage: stageSignals})
@@ -527,18 +537,7 @@ func Run(root string, m Market, day, stage string, tradingDays []string, sup Sup
 	if len(missing) > maxFillDays {
 		return fmt.Errorf("a233: %s has %d missing trading days before %s (max %d) — not filling", m, len(missing), day, maxFillDays)
 	}
-	prev := NewLedger()
-	if len(refs) > 0 {
-		if prev, err = readLedger(refs[len(refs)-1]); err != nil {
-			return err
-		}
-	}
-	// 규칙 판은 실행 한 번에 한 번 만들어 이번에 쓰는 모든 단계(메우기 포함)에 같은 값을 실음(D10 111 (ㄴ)).
-	// 만들 수 없으면 공급자를 부르기 전에 멈춤 — 판 없는 새 기록을 남기지 않음(원장 미전진, (ㄷ)).
-	stamp, err := stageRulesStamp()
-	if err != nil {
-		return err
-	}
+	prev := vs[m].ledger
 	for _, r := range todo {
 		in, err := sup(prev, r.day, r.stage)
 		if err != nil {

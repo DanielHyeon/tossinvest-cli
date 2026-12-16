@@ -12,34 +12,12 @@ import (
 // 다시 계산한 원장으로 다음 단계를 이으므로 중간 날 삭제 · 날 뒤바뀜은 다음 단계 계산이나 날짜 대조에서 걸림.
 // 한계: 마지막 날을 통째로 지우면 그 뒤에 참조하는 단계가 없어 잡지 못함.
 
-// Verify 는 검증한 단계 수를 돌려주거나 처음 갈린 날 · 파일 · 계좌를 담은 오류를 돌려줌. 단계가 하나도 없으면 오류(빈 검증은 통과가 아님).
+// Verify 는 검증한 단계 수를 돌려주거나 멈춤 사유(state_unreadable · state_mismatch — verify_gate.go)와 처음 갈린 날 · 파일 · 계좌 ·
+// 불일치 목록을 담은 오류를 돌려줌. 판정은 run 과 같은 함수(verifyState)이고, 단계가 하나도 없으면 오류(빈 검증은 통과가 아님).
 func Verify(root string) (int, error) {
-	n := 0
-	for _, m := range []Market{MarketKR, MarketUS} {
-		refs, err := marketStages(root, m)
-		if err != nil {
-			return n, fmt.Errorf("verify: %w", err)
-		}
-		prev := NewLedger()
-		for _, ref := range refs {
-			where := fmt.Sprintf("%s %s", m, ref.day)
-			stored, err := readStage(ref)
-			if err != nil {
-				return n, fmt.Errorf("verify: %s: %w", where, err)
-			}
-			got, next, err := computeStage(prev, m, ref.day, ref.stage, stored[0])
-			// 갈렸을 때만 그 단계에 찍힌 규칙 판을 덧붙임(D10 111 「정정」 — 지금 코드의 판은 만들지 않음) — 판이 달라도 바이트가 같으면 통과.
-			if err != nil {
-				return n, fmt.Errorf("verify: %s %s: 다시 계산 실패: %w%s", where, ref.stage, err, rulesStampNote(stored[0]))
-			}
-			for i := 1; i < len(stateFiles); i++ {
-				if !bytes.Equal(got[i], stored[i]) {
-					return n, fmt.Errorf("verify: %s %s/%s 이 다시 계산한 값과 다름 — 처음 갈린 곳: %s%s", where, ref.stage, stateFiles[i], firstDiff(i, got[i], stored[i]), rulesStampNote(stored[0]))
-				}
-			}
-			prev = next
-			n++
-		}
+	_, n, err := verifyState(root, nil)
+	if err != nil {
+		return n, fmt.Errorf("verify: %w", err)
 	}
 	if n == 0 {
 		return 0, errors.New("verify: 검증할 상태 단계가 없음")

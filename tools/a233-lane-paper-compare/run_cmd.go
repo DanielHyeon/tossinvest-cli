@@ -199,6 +199,11 @@ func runCommand(vals map[string]string, state string, stdout io.Writer) error {
 	if err != nil {
 		return err
 	}
+	// 진입 조건(외부 리뷰 지적 2): 공시 세션 · 공식 클라이언트를 열기 전(HTTP 0)에 두 시장 상태 전체를 검증함 — 갈리면 멈추고 아무것도 쓰지 않음.
+	// Run 도 쓰기 전에 같은 함수로 다시 검증하고 그 원장으로 이어 씀(여기서는 호출 전에 거부하려는 것).
+	if _, _, err := verifyState(state, &stamp); err != nil {
+		return fmt.Errorf("a233: run refused — %w", err)
+	}
 	var ds *discSession
 	if krFills {
 		// 캐시 전용 세션(키를 읽지 않음 · 요청 0 — 지난 신호 단계 메우기용). 캐시 인자가 없으면 아무 원문도 읽지 않아 가격 통과 후보 전원 결측.
