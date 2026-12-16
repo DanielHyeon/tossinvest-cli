@@ -64,12 +64,13 @@ func r1hSection(t *testing.T, out, head string) []string {
 //	d0 신호: X 재무 결과 = 부채비율 통과 · 당좌비율 통과, Z 재무 결과 = 부채비율 통과(Z 는 사지 않음).
 //	d1 체결: B 가 X 10주 1000 매수(새 매수 → 매매 1, d0 결과), Y 10주 1000 매수(d0 에 Y 결과 없음 → 필터 결과 없는 새 매수).
 //	d1 신호: X 결과 = 부채비율 통과 · 당좌비율 적용 불가, Y 결과 = 부채비율 통과(Y 매수 뒤라 그 매수에 안 묶임).
-//	d2 체결: X 10주 900 매도(보유 0 → 매매 1 닫힘, 기여 −1000) 뒤 X 10주 1000 다시 매수(매매 2, d1 결과).
+//	d2 체결: X 배당 500(그날 체결보다 먼저 적립 — 매매 1) · X 10주 900 매도(보유 0 → 매매 1 닫힘) 뒤 X 10주 1000 다시 매수(매매 2, d1 결과).
 //	d2 신호: X 결과 = 부채비율 미통과(fail) — 뒤에 바뀐 결과는 어느 매매에도 안 묶임.
-//	d3 체결: X 배당 500(매매 2).
+//	d3 체결: 없음.
 //	d3 신호(마지막): B 보유 X 10 · Y 10, 종가 X 1300 · Y 1100 → 끝 평가 X 13000(매매 2) · Y 11000.
 //
-// 매매 1 = −1000, 매매 2 = −10000 + 500 + 13000 = 3500, Y = −10000 + 11000 = 1000. 종목 단위(수리 전)라면 X 는 마지막 새 매수의 결과로 −1000 + 3500 = 2500.
+// 매매 1 = −10000 + 500 + 9000 = −500, 매매 2 = −10000 + 13000 = 3000, Y = −10000 + 11000 = 1000. 종목 단위(수리 전)라면 X 는 마지막 새 매수의 결과로 −500 + 3000 = 2500.
+// 같은 단계 안에서 배당을 매매 뒤에 귀속하면 배당이 닫힌 매매 1 이 아니라 새 매매 2 로 감(매매 1 −1000 · 매매 2 3500) — 순서를 이 픽스처가 고정함.
 func r1hRebuyRoot(t *testing.T) (string, []string) {
 	t.Helper()
 	root := t.TempDir()
@@ -95,10 +96,10 @@ func r1hRebuyRoot(t *testing.T) (string, []string) {
 		fin("X", check(FinCheckDebtIndustry, FinStatusPass), check(FinCheckQuickRatio, FinStatusNotApplicable)),
 		fin("Y", check(FinCheckDebtIndustry, FinStatusPass))}, nil)})
 	writeSynth(t, root, MarketKR, days[2], StageFills, synthStage{in: in(2, nil, nil), trades: map[string][]Trade{AccountB: {
-		tr("X", SideSell, "10", "9000", "0"), tr("X", SideBuy, "10", "10000", "10")}}})
-	writeSynth(t, root, MarketKR, days[2], stageSignals, synthStage{in: in(2, []FinResult{fin("X", check(FinCheckDebtIndustry, "fail"))}, nil)})
-	writeSynth(t, root, MarketKR, days[3], StageFills, synthStage{in: in(3, nil, nil),
+		tr("X", SideSell, "10", "9000", "0"), tr("X", SideBuy, "10", "10000", "10")}},
 		events: []Event{{Account: AccountB, Market: MarketKR, Symbol: "X", Kind: EventDividend, Detail: "500"}}})
+	writeSynth(t, root, MarketKR, days[2], stageSignals, synthStage{in: in(2, []FinResult{fin("X", check(FinCheckDebtIndustry, "fail"))}, nil)})
+	writeSynth(t, root, MarketKR, days[3], StageFills, synthStage{in: in(3, nil, nil)})
 	l := NewLedger()
 	for i := range l.Accounts {
 		if l.Accounts[i].ID == AccountB {
@@ -124,7 +125,7 @@ func TestR1hFilterContributionPerTrade(t *testing.T) {
 	want := []string{
 		"- 기여는 매매 단위(새 매수 → 보유 0 — 매수 · 매도 · 배당과 끝 평가를 그 매매에 귀속), 그 매수를 낸 신호 단계의 필터 결과에만 셈",
 		"- debt_ratio_vs_industry: 통과 매매 2(종목 1) · B 기여 합 2,500 · 적용 불가로 뺀 매매 0(종목 없음) (매수는 체결 단계 — " + reportFillNoDisc + ")",
-		"- quick_ratio: 통과 매매 1(종목 1) · B 기여 합 -1,000 · 적용 불가로 뺀 매매 1(종목 X) (매수는 체결 단계 — " + reportFillNoDisc + ")",
+		"- quick_ratio: 통과 매매 1(종목 1) · B 기여 합 -500 · 적용 불가로 뺀 매매 1(종목 X) (매수는 체결 단계 — " + reportFillNoDisc + ")",
 		"- 필터 결과 없는 새 매수(그 매수를 낸 신호 단계에 그 종목 재무 결과 없음 — 어느 항목에도 넣지 않음): 매매 1 · 종목 Y",
 	}
 	if got := r1hSection(t, out, r1hFilterHead); strings.Join(got, "\n") != strings.Join(want, "\n") {
@@ -144,7 +145,7 @@ func TestR1hFilterContributionPerTrade(t *testing.T) {
 		}
 		got = append(got, p.symbol+" "+p.sum.RatString()+" "+f)
 	}
-	if g := strings.Join(got, "; "); g != "X -1000 pass; Y 1000 -; X 3500 not_applicable" {
+	if g := strings.Join(got, "; "); g != "X -500 pass; Y 1000 -; X 3000 not_applicable" {
 		t.Errorf("매매 %q", g)
 	}
 	sum := new(big.Rat)
