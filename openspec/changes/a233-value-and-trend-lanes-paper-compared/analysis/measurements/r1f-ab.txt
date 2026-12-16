@@ -1,0 +1,13 @@
+# a233 r1f A/B — 시작 e1d0a3e7c ↔ 끝 dd75445a1(작업 트리 = HEAD, 커밋 안 된 변경 0)
+# 하네스: analysis/harness/r1m_ab/ab.py mirror 모드(R1m 판 올림 때 쓴 것 그대로 — 고치지 않음). 실행: TMPDIR=<스크래치> python3 -I r1m_ab/ab.py <워크트리> e1d0a3e7c mirror
+# 판정: signals · accounts 전부 바이트 동일이어야 함 · inputs 는 rules 멤버 값만(옛 판 도장 → 새 판 도장) · 리포트는 판 표시만. 그 밖이 다르면 BAD.
+# accounts 의 inputs_sha256 은 R1m ①′(b12b49c76)부터 판 멤버를 뺀 바이트의 해시라 판 도장이 바뀌어도 그대로여야 함 — accounts_same 2770 + 순서만 다른 10 이 그 증거.
+
+mode mirror · base e1d0a3e7c · HEAD dd75445a1c2f04487ef1ac59bcefeaf68ba79f45 · 새 쪽에서 뺀 시험 파일 ['r1f_editions_test.go']
+판 옛 2026-12-14 ca6691153ef7 · 새 2026-12-15 d42dbbc5b572
+old: go test rc 0
+new: go test rc 0
+stages old 2774 new 2774 · reports old 188 new 188
+갈린 순번(맵 순회 순서 — 다중집합 동일): 000359 000360 000361 000362 002636 002638 002640 002642 002644 002646 · ['days/KR/2027-01-04/signals']
+{"stages": 2774, "rel_same": 2770, "signals_same": 2770, "inputs_same": 2423, "inputs_rules_only": 340, "inputs_rules_only_other_sha": 1, "accounts_same": 2770, "accounts_sha_only": 0, "stamped_stages": 514, "unstamped_stages": 2256, "new_sha_is_input_without_rules": 0, "fixture_no_hash": 0, "reports": 188, "reports_same": 169, "reports_stamp_only": 19, "BAD": 0, "permuted_same_bytes": 10}
+HEAD 시작 = 끝: True

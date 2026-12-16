@@ -24,8 +24,9 @@ import (
 // Run · run 출력이 이 값과 거울 바이트의 SHA-256 을 판으로 만들어 단계 기록에 찍고(rules_stamp.go, D10 111), 리포트 · verify 는 기록된 판을 옮겨 적기만 함.
 // 판을 올리는 절차(D10 111 (ㅂ)): 규칙 상수를 바꾸면 ① 이 값을 새 판으로 올리고 ② rules-dump 로 rules/rules-<새 판>.json 을 새로 만듦 ·
 // ③ 옛 파일은 지우지 않음(옛 기록의 sha256 이 가리키는 파일 — 사람이 sha256sum 으로 맞대 봄) · ④ 리포트 골든 둘(testdata/a233-lot1b-report-golden.txt ·
-// a233-v5d-old-ledger-report-golden.txt)의 판 줄도 다시 만듦(골든에 실제 sha 앞 12자가 들어감). 표류 시험은 지금 판의 파일만 견줌.
-const rulesMirrorEdition = "2026-12-14"
+// a233-v5d-old-ledger-report-golden.txt)의 판 줄도 다시 만듦(골든에 실제 sha 앞 12자가 들어감) · ⑤ 앞 판과 그 파일 sha256 전문을
+// r1f_editions_test.go 의 rulesPastEditions 에 더함(지난 판 파일 바이트 고정, r1f). 표류 시험은 지금 판의 파일만 견줌.
+const rulesMirrorEdition = "2026-12-15"
 
 // rulesUnity 는 단위원 1 임 — laneB.entry_discount = 1 − legDiscount(Go 는 할인 뒤 배율 0.98 로 저장) 한 곳에만 씀. 규칙 값이 아니라 산술 항등원이라 리터럴 예외 목록의 유일한 항목.
 var rulesUnity = new(big.Rat).SetInt64(1)

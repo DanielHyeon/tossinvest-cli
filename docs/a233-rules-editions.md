@@ -10,6 +10,7 @@ Run 이 단계 기록(`inputs.json` 의 `rules`)에 찍고 리포트 둘째 줄�
 | 판 기록 없음 | — | 판 도장 전에 쓰인 단계(D10 111 이전). 리포트는 「판 기록 없음」 으로 적는다. |
 | 2026-12-13 | 391b1e9ac537 | 첫 거울(R1, D10 110) — 12-09 사본 키 이름 · 순서, 머리 「12-09 사본과 다른 곳」 아홉 곳 + 조건부 둘. |
 | 2026-12-14 | cc5e15be82ce | 같은 판 글자로 한 번 더 고쳐 씀(R1m2-B, D10 120) — 앞 sha256 `6c3d3768ea19` 는 기능 브랜치에서만 있었음. R1m2-B: 45행 밖 식 안 숫자 다섯 자리(진입 20일선 · 추격 60일선 · 60일선 이탈 · 항목 점수 최대 2 · 사후 수익률 4주 · 8주)를 `rule.laneA.entry.ma_days` · `rule.laneA.chase.ma_days` · `rule.laneA.ma60_exit.ma_days` · `rule.laneA.item_points_max` · `report.signal_returns.first_weeks` · `report.signal_returns.second_weeks` 로, 주봉 바닥 「최근 2주」 를 `rule.laneB.reentry.bottom.recent_weeks` 로 더함(규칙 값 불변). R1m(D10 116 · 117 · 118): 「파일에 없던 숫자」 45행을 이름표 다섯(`rule` · `report` · `seed` · `format` · `record`)으로 더함 · 식 안 숫자를 이름 있는 선언으로 뽑음(판정 불변 — 같은 값) · `atr.reference_price` 를 `atr.tr_previous_close` · `atr.price_anchor` 로 쪼갬 · `atr.rounding` 을 최상위 `price.rounding` 으로 옮김 · 레인 A 논리 손절(`laneA.logic_stop`) 추가 · `laneB.logic_stop` 넷째 원소에 「자동 아님 — 사람 판단」. 규칙 값 자체는 바뀌지 않았다. |
+| 2026-12-15 | d42dbbc5b572 | 판정 규칙 하나가 바뀜(로트 D 2가, D10 124 · D10 125 (바)) — 레인 A 진입에서 눌림과 회복 돌파가 같은 날 둘 다 맞으면 회복으로 봄. 거울 키 `laneA.entry.pullback_and_recovery_same_day` = `recovery` 하나가 더해짐(로트 D 커밋 `aba0675fe`). 로트 D 가 12-14 파일을 제자리에서 고쳐 그 sha256 이 `ca6691153ef7` 로 바뀌었던 것을 판을 올려 바로잡음 — 그 바이트는 기능 브랜치에서만 있었고, 12-14 파일은 `cc5e15be82ce` 바이트로 되돌림. 그 밖의 규칙 값 · 문턱은 그대로. |
 
 - L1 이전 원장은 옛 판(2026-12-13 또는 판 기록 없음)이다.
 - 입력 해시는 판을 덮지 않는다(2026-12-14 판 코드부터) — 판이 달라도 입력이 같으면 해시가 같다.
@@ -21,4 +22,4 @@ Run 이 단계 기록(`inputs.json` 의 `rules`)에 찍고 리포트 둘째 줄�
   verify 를 지난다 — 판 표기는 해시가 지키는 증거가 아니라 기록이고, 이 둘은 시험으로 고정하지 않았다(R1m 자기 리뷰).
   12-13 판 단계의 verify 실패 문구는 `inputs.json(sha256 — 입력이 바뀜)` 이라 입력이 바뀐 것처럼 읽힌다 — 실제로는 해시 정의가 바뀐 것이다.
 
-판을 올리는 절차는 `tools/a233-lane-paper-compare/rules_dump.go` 의 `rulesMirrorEdition` 주석에 있다(그 한 곳만 손으로 고치고, 새 파일을 뽑고, 판 줄이 든 리포트 골든을 다시 만든다).
+판을 올리는 절차는 `tools/a233-lane-paper-compare/rules_dump.go` 의 `rulesMirrorEdition` 주석에 있다(그 한 곳만 손으로 고치고, 새 파일을 뽑고, 판 줄이 든 리포트 골든을 다시 만들고, 앞 판의 sha256 전문을 `r1f_editions_test.go` 의 `rulesPastEditions` 에 더한다 — 지난 판 파일을 지우거나 고치면 그 시험이 실패한다).

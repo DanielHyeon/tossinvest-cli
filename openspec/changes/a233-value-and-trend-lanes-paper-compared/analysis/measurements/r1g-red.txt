@@ -1,0 +1,10 @@
+# a233 r1g RED — HEAD 3699b6798 + 새 시험 r1g_jsontag_test.go, 사본 tools/a233-r1g-red-<pid> 의 rules_dump.go 에 M14(panic("a233: rules-dump: no field " + field) → return "") 적용
+# 실행: systemd-run --user --scope --quiet -p MemoryMax=6G -p MemorySwapMax=0 -p OOMPolicy=continue rtk proxy go test -count=1 -v -run '^TestRulesJSONTagNoFieldStops$' .  (2026-12-17T05:38:17+09:00)
+# 사본의 변이 줄: 102:		return "" 
+=== RUN   TestRulesJSONTagNoFieldStops
+    r1g_jsontag_test.go:28: 없는 필드에서 멈추지 않음 — "" 를 돌려줌
+--- FAIL: TestRulesJSONTagNoFieldStops (0.00s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-r1g-red-1214675	0.003s
+FAIL
+rc=1
