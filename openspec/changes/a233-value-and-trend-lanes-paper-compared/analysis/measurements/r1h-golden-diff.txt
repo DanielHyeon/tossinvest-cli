@@ -55,3 +55,19 @@ index 950e696d5..1c5c1e0ff 100644
  ## 레인 A 익절(목표가 1/2)
  
  - 전체: — · 그중 절반 불가로 전량 익절 0건
+
+## 골든 ④ (커밋 ④ 뒤) — v5d 옛 원장(US 상태 없음) US 갭 요약 줄 하나만 · lot1b 골든은 그대로(US 잰 날 있음)
+
+diff --git a/tools/a233-lane-paper-compare/testdata/a233-v5d-old-ledger-report-golden.txt b/tools/a233-lane-paper-compare/testdata/a233-v5d-old-ledger-report-golden.txt
+index 1c5c1e0ff..048e2eaeb 100644
+--- a/tools/a233-lane-paper-compare/testdata/a233-v5d-old-ledger-report-golden.txt
++++ b/tools/a233-lane-paper-compare/testdata/a233-v5d-old-ledger-report-golden.txt
+@@ -105,7 +105,7 @@
+ | 날짜 | α | β | 판정 |
+ |---|---|---|---|
+ 
+-- 분포(최소 · 중앙 · 최대): α 값 없음 / β 값 없음 · 판정 불가 0일
++- US 기록 없음
+ 
+ ## Form 4 클러스터 플래그(US)
+ 
