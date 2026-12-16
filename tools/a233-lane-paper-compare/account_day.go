@@ -406,7 +406,7 @@ func newDayCtx(in DayInput, lastJudged RegimeResult) (*dayCtx, error) {
 		return nil, err
 	}
 	c.regime, c.prevRegime, c.prevCode = r, lastJudged.Regime, lastJudged.Code
-	c.unjudged = r.Code == ReasonMA200Unavailable || r.Code == ReasonRegimeBarStale
+	c.unjudged = regimeUnjudged(r.Code)
 	if !c.unjudged && lastJudged.Regime != "" {
 		c.worsened = regimeRank[r.Regime] > regimeRank[lastJudged.Regime]
 	}

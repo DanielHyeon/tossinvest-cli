@@ -19,7 +19,8 @@ func dailySeries(t *testing.T, m Market, start string, closes []string) (bars []
 		for d.Weekday() == time.Saturday || d.Weekday() == time.Sunday {
 			d = d.AddDate(0, 0, 1)
 		}
-		bars = append(bars, DailyBar{Timestamp: d.In(kstZone).Format("2006-01-02T15:04:05.000-07:00"), Close: c})
+		// 고가 · 저가 = 종가(지수 봉 가드가 읽는 칸 — 비워 두면 index_bar_malformed, r1i 사전 실측 9건)
+		bars = append(bars, DailyBar{Timestamp: d.In(kstZone).Format("2006-01-02T15:04:05.000-07:00"), High: c, Low: c, Close: c})
 		dates = append(dates, d.Format("2006-01-02"))
 		d = d.AddDate(0, 0, 1)
 	}

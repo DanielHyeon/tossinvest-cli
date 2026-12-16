@@ -14,7 +14,7 @@ import (
 // 그 시장의 신호 단계, 사이에 판정된 날이 끼면 끊김: Manager · D10 106 승인). 논리 손절 연속(unjudgedStreakMin)과 같은 3 이지만 다른 규칙이라 따로 둠.
 const regimeUnjudgedStreakMin = 3
 
-// regimeUnjudgedStreakLine 은 국면 판정 불가(데이터 결손 — ma200_unavailable · regime_bar_stale) 연속 알림 줄임. 새 사유 코드 · 새 낱말 없이
+// regimeUnjudgedStreakLine 은 국면 판정 불가(데이터 결손 — regimeUnjudgedCodes: ma200_unavailable · regime_bar_stale · index_bar_missing · index_bar_malformed) 연속 알림 줄임. 새 사유 코드 · 새 낱말 없이
 // 기존 줄의 「국면 판정 불가(데이터 결손)」 과 unjudgedStreakLine 의 「연속 n회 · 날짜 · 사유 · **경고**」 꼴을 이어 씀(사람 「새 문구를 만들지 마라」).
 // 시장마다 문턱에 닿은 가장 최근 줄 하나 — 가장 최근 세 날짜와 그 세 날의 국면 코드(중복 없이), 3회보다 길면 「(연속 d회)」.
 // 기록이 없는 날(상태 없는 거래일)은 세지도 끊지도 않음(unjudgedStreakLine 과 같은 읽기).
@@ -24,7 +24,7 @@ func (r *reporter) regimeUnjudgedStreakLine(line func(string, ...any)) {
 	for _, m := range []Market{MarketKR, MarketUS} {
 		var run, last []try
 		for _, l := range r.stages(m, stageSignals) {
-			if c := l.acc.Ledger.Progress[m].Regime.Code; c == ReasonMA200Unavailable || c == ReasonRegimeBarStale {
+			if c := l.acc.Ledger.Progress[m].Regime.Code; regimeUnjudged(c) {
 				run = append(run, try{l.ref.day, c})
 				continue
 			}

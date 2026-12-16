@@ -5,6 +5,7 @@ import (
 	"math/big"
 	"slices"
 	"sort"
+	"strings"
 	"time"
 )
 
@@ -25,6 +26,11 @@ type RegimeResult struct {
 	Bars        int    `json:"bars"`                    // asOf 이하 봉 수
 	LastBarDate string `json:"last_bar_date,omitempty"` // 판정에 쓴 마지막 봉 날짜(asOf 와 다를 수 있음)
 	CloseSource string `json:"close_source"`            // 일봉 종가 출처 표지
+	// 지수 봉 가드(regime_index_guard.go)가 찾은 날짜 — 코드가 index_bar_missing · index_bar_malformed 일 때만(둘 다 찾으면 둘 다 적음).
+	// 날짜는 오름차순 · 공백 구분 한 글자열(RegimeResult 를 == 로 견주는 자리가 있어 목록 대신 글자열). 없으면 칸이 생략됨(omitempty) —
+	// 옛 단계의 다시 계산한 바이트가 이 칸 없던 때와 같음.
+	IndexBarMissing   string `json:"index_bar_missing_dates,omitempty"`
+	IndexBarMalformed string `json:"index_bar_malformed_dates,omitempty"`
 }
 
 const (
@@ -69,8 +75,9 @@ const (
 )
 
 type dailyClose struct {
-	date  string // 시장 현지 날짜
-	close *big.Rat
+	date      string // 시장 현지 날짜
+	close     *big.Rat
+	high, low string // 원문 그대로 — 지수 봉 가드(indexBarDefects)만 읽음(종가와 달리 해석 실패가 단계 오류가 아님)
 }
 
 // dailyCloses 는 일봉을 시장 현지 날짜 오름차순으로 해석함. ONEQ 일봉 시각은 ET 자정이라 ET 로 날짜를 읽음.
@@ -90,7 +97,7 @@ func dailyCloses(m Market, bars []DailyBar) ([]dailyClose, error) {
 		if err != nil {
 			return nil, err
 		}
-		out = append(out, dailyClose{date: date, close: c})
+		out = append(out, dailyClose{date: date, close: c, high: b.High, low: b.Low})
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].date < out[j].date })
 	for i := 1; i < len(out); i++ {
@@ -141,7 +148,8 @@ func mean(dc []dailyClose, n int) (*big.Rat, error) {
 
 // RegimeAt 은 asOf(시장 현지 날짜) 장 마감 기준 국면을 판정함. asOf 이하 봉만 씀(룩어헤드 방지).
 // 공격 = 종가가 20·200일선 위, 중립 = 20일선 위·200일선 아래, 방어 = 둘 다 아래. 「위」는 종가 > 이평.
-// 판정 불가(→ 방어 + 사유): 봉 < 200(ma200_unavailable), 마지막 봉이 asOf 기준 2거래일 이상 낡음(regime_bar_stale).
+// 판정 불가(→ 방어 + 사유): 봉 < 200(ma200_unavailable), 마지막 봉이 asOf 기준 2거래일 이상 낡음(regime_bar_stale),
+// 읽는 200봉에 고가 · 저가 결함 봉(index_bar_malformed) · 가운데 구멍(index_bar_missing — 둘 다면 malformed 글자, 날짜는 둘 다). 순서는 이 순서.
 // tradingDays 는 그 시장의 거래일 목록(입력)이고 asOf 를 담아야 함.
 func RegimeAt(m Market, bars []DailyBar, asOf string, tradingDays []string) (RegimeResult, error) {
 	if _, err := time.Parse("2006-01-02", asOf); err != nil {
@@ -172,6 +180,16 @@ func RegimeAt(m Market, bars []DailyBar, asOf string, tradingDays []string) (Reg
 	}
 	if stale >= regimeStaleTradingDays {
 		r.Regime, r.Reason, r.Code = RegimeDefense, ReasonRegimeBarStale, ReasonRegimeBarStale
+		return r, nil
+	}
+	// 지수 봉 가드(외부 리뷰 지적 1) — 기존 두 판정 뒤. 결함 봉 · 구멍이 있으면 그날 국면 판정 불가(매수 금지).
+	if bad, gap := indexBarDefects(avail[n-ma200Days:], tradingDays); len(bad) > 0 || len(gap) > 0 {
+		code := ReasonIndexBarMissing
+		if len(bad) > 0 {
+			code = ReasonIndexBarMalformed
+		}
+		r.Regime, r.Reason, r.Code = RegimeDefense, code, code
+		r.IndexBarMalformed, r.IndexBarMissing = strings.Join(bad, " "), strings.Join(gap, " ")
 		return r, nil
 	}
 	last := avail[n-1].close

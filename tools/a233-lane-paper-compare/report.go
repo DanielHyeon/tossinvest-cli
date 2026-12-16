@@ -662,7 +662,7 @@ func (r *reporter) head(b *strings.Builder) {
 	unjudged := func(m Market) string {
 		n := 0
 		for _, l := range r.stages(m, stageSignals) {
-			if c := l.acc.Ledger.Progress[m].Regime.Code; c == ReasonMA200Unavailable || c == ReasonRegimeBarStale {
+			if regimeUnjudged(l.acc.Ledger.Progress[m].Regime.Code) {
 				n++
 			}
 		}
@@ -696,6 +696,7 @@ func (r *reporter) head(b *strings.Builder) {
 		perMarket(unjudged), perMarket(unwritten))
 	// V4 알림 둘(D10 105 (가)(나)) — 기록이 있을 때만 줄이 생김.
 	r.regimeUnjudgedStreakLine(line)
+	r.indexBarDefectLine(line, perMarket) // 지수 봉 결손 일수(r1i 지적 1) — 0 이어도 냄
 	r.capExcessLine(line)
 	r.carriedReduceLine(line) // 넘어온 정정 매도(D10 108 3번) — 기록이 있을 때만
 	line("묵은 평가 가격(그날 일봉 없이 이전 종가로 평가한 보유 종목): %s", perMarket(func(m Market) string {
