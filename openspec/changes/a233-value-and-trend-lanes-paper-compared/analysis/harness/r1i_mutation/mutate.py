@@ -1,0 +1,204 @@
+#!/usr/bin/env python3
+# a233 r1i(외부 리뷰 셋째 묶음 지적 1 · 2 — 사람 회신 2026-12-17) 구현자 변이: 검증 진입 조건(verify_gate.go · Run · runCommand · Verify)과
+# 지수 봉 가드(regime_index_guard.go · RegimeAt) · 판정 불가 목록 한 곳 · 리포트 줄.
+# 틀은 r1f_mutation/mutate.py 와 같음(공용 하네스 w2c_mutation/mutate.py — 메모리 상한 6G): 사본에서만 변이 · 무변이 대조군 앞뒤 GREEN ·
+# 앵커 정확히 한 번(아니면 NOT_APPLIED) · 원본 sha256 불변(testdata/ 하위까지) · 빌드 실패 · 메모리 상한은 CAUGHT 로 세지 않음.
+# 변이마다 need(잡아야 할 시험 이름 — 미리 적음)를 두고, 잡은 시험에 need 가 전부 있고 panic 이 없을 때만 CAUGHT
+# (need 없이 실패 = CAUGHT-OTHER, panic 이 낌 = CAUGHT-PANIC — 둘 다 잡힌 것으로 세지 않음).
+# 하지 않은 갈래(브리프 최소 목록 중): 사슬 멈춤 조건 · 걸음 상한 · 목록 합치기 · report 진입 조건 — 구현이 멈춰 대상 코드가 없음.
+# 실행: python3 -I <this> <워크트리 루트> [--dry] [변이 id ...]   (실호출 0 — 시험은 지어낸 입력 · 저장소 파일만 씀)
+import hashlib, os, shutil, sys
+
+ROOT = os.path.abspath(sys.argv[1])
+HARN = os.path.join(ROOT, "openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/w2c_mutation/mutate.py")
+src = open(HARN, encoding="utf-8").read()
+assert "MEMCAP" in src and "MemoryMax=" in src, "base harness has no memory cap — refuse to run"
+assert src.rstrip().endswith("\nmain()"), "harness tail changed"
+DRY = "--dry" in sys.argv
+sys.argv = [HARN, ROOT] + [a for a in sys.argv[2:] if a != "--dry"]
+ns = {"__name__": "r1i_mut"}
+exec(compile(src.rstrip()[: -len("main()")], HARN, "exec"), ns)
+ns["MUT"] = os.path.join(ROOT, "tools", f"a233-r1i-mut-{os.getpid()}")
+ns["STALE_PREFIX"] = "a233-r1i-mut-"
+PKG = ns["PKG"]
+
+
+def digest():
+    # 원본 패키지 무변이 확인 — 하위 폴더(testdata/ · rules/)까지.
+    h = hashlib.sha256()
+    for dp, dns, fns in sorted(os.walk(PKG)):
+        dns.sort()
+        for n in sorted(fns):
+            fp = os.path.join(dp, n)
+            h.update(os.path.relpath(fp, PKG).encode()); h.update(open(fp, "rb").read())
+    return h.hexdigest()
+
+
+ns["digest"] = digest
+
+VG, ST, RC, VF = "verify_gate.go", "state.go", "run_cmd.go", "verify.go"
+GD, RG, AD, RP, RV4, RR = "regime_index_guard.go", "regime.go", "account_day.go", "report.go", "report_v4.go", "report_r1i.go"
+REASONS = "TestR1iVerifyReasonsAndList"
+CAP = "TestR1iDiffListCap"
+REFUSE = "TestR1iRunRefusesBeforeOpening"
+NOCHANGE = "TestR1iRunAndVerifyChangeNothing"
+LEDGER = "TestR1iRunWritesFromVerifiedLedger"
+EMPTY = "TestR1iRunEmptyStatePasses"
+E2E = "TestRunCommandEndToEnd"
+VEMPTY = "TestVerifyEmptyStateIsAnError"
+GUARD = "TestR1iRegimeIndexGuard"
+ONELIST = "TestR1iUnjudgedCodesOneList"
+BUYS = "TestR1iIndexDefectBlocksBuys"
+RLINE = "TestR1iIndexDefectReportLine"
+GOLD = "TestReportGoldenAndDeterministic"
+
+STALE_BLOCK = ("\tif stale >= regimeStaleTradingDays {\n\t\tr.Regime, r.Reason, r.Code = RegimeDefense, ReasonRegimeBarStale, ReasonRegimeBarStale\n\t\treturn r, nil\n\t}\n")
+GUARD_BLOCK = ("\t// 지수 봉 가드(외부 리뷰 지적 1) — 기존 두 판정 뒤. 결함 봉 · 구멍이 있으면 그날 국면 판정 불가(매수 금지).\n"
+               "\tif bad, gap := indexBarDefects(avail[n-ma200Days:], tradingDays); len(bad) > 0 || len(gap) > 0 {\n"
+               "\t\tcode := ReasonIndexBarMissing\n\t\tif len(bad) > 0 {\n\t\t\tcode = ReasonIndexBarMalformed\n\t\t}\n"
+               "\t\tr.Regime, r.Reason, r.Code = RegimeDefense, code, code\n"
+               "\t\tr.IndexBarMalformed, r.IndexBarMissing = strings.Join(bad, \" \"), strings.Join(gap, \" \")\n\t\treturn r, nil\n\t}\n")
+RUN_VERIFY = "\tvs, _, err := verifyState(root, &stamp)\n\tif err != nil {\n\t\treturn fmt.Errorf(\"a233: run refused — %w\", err)\n\t}\n"
+OLD_UNJ = "r.Code == ReasonMA200Unavailable || r.Code == ReasonRegimeBarStale"
+
+# (id, [(파일, 옛, 새)...], need, 설명) — 옛 글자는 사본에서 정확히 한 번 맞아야 함.
+M = [
+    # ---- 2부: 검증 진입 조건
+    ("G01", [(RC, "if _, _, err := verifyState(state, &stamp); err != nil {", "if _, _, err := verifyState(state, &stamp); false && err != nil {")], [REFUSE],
+     "runCommand 가 검증을 건너뜀(클라이언트를 연 뒤 Run 이 거절 — 열기 · 호출 0 단언)"),
+    ("G02", [(ST, RUN_VERIFY, RUN_VERIFY.replace("if err != nil", "if false && err != nil"))], [NOCHANGE],
+     "Run 이 검증 거절을 무시(직접 Run — 트리 불변 · state_mismatch 단언)"),
+    ("G03", [(ST, "\tprev := vs[m].ledger\n", "\tprev := NewLedger()\n\tif len(refs) > 0 {\n\t\tif prev, err = readLedger(refs[len(refs)-1]); err != nil {\n\t\t\treturn err\n\t\t}\n\t}\n")], [LEDGER],
+     "Run 이 검증한 원장 대신 파일을 다시 읽음(검증 뒤 바뀐 파일로 이어 씀)"),
+    ("G04", [(VG, "\tfor _, m := range []Market{MarketKR, MarketUS} {\n\t\trefs, err := marketStages(root, m)", "\tfor _, m := range []Market{MarketKR} {\n\t\trefs, err := marketStages(root, m)")], [REASONS],
+     "검증이 KR 만 봄"),
+    ("G05", [(VG, "\tfor i := 1; i < len(stateFiles); i++ {\n\t\tif !bytes.Equal(got[i], stored[i]) {\n\t\t\tfirst = i",
+              "\tfor i := 2; i < len(stateFiles); i++ {\n\t\tif !bytes.Equal(got[i], stored[i]) {\n\t\t\tfirst = i")], [REASONS],
+     "검증이 signals.json 을 안 봄"),
+    ("G06", [(VG, "if !json.Valid(stored[i]) {", "if false && !json.Valid(stored[i]) {")], [REASONS],
+     "저장본 JSON 아님 가르기 삭제(state_unreadable → state_mismatch)"),
+    ("G07", [(ST, RUN_VERIFY, "\tvs, nz, err := verifyState(root, &stamp)\n\tif err == nil && nz == 0 {\n\t\terr = fmt.Errorf(\"empty\")\n\t}\n\tif err != nil {\n\t\treturn fmt.Errorf(\"a233: run refused — %w\", err)\n\t}\n")], [EMPTY],
+     "Run 이 단계 0 을 거부"),
+    ("G08", [(RC, "if _, _, err := verifyState(state, &stamp); err != nil {", "if _, nz, err := verifyState(state, &stamp); err != nil || nz == 0 {")], [E2E],
+     "runCommand 가 단계 0 을 거부(빈 상태에서 시작하는 run 전체가 막힘)"),
+    ("G09", [(VG, "file, strings.TrimPrefix(path, \".\"), stored, got)", "file, strings.TrimPrefix(path, \".\"), got, stored)")], [REASONS],
+     "불일치 목록의 저장값 · 다시 계산한 값 맞바꿈"),
+    ("G10", [(VG, "if i == stateDiffMax {", "if i == stateDiffMax+1 {")], [CAP], "목록 상한 경계 +1"),
+    ("G11", [(VG, "const stateDiffMax = 20", "const stateDiffMax = 19")], [CAP], "목록 상한 20 → 19"),
+    ("G12", [(VG, "stateUnreadable   = \"state_unreadable\"", "stateUnreadable   = \"state_unread\"")], [REASONS], "사유 글자 state_unreadable 바꿈"),
+    ("G13", [(VG, "stateMismatch     = \"state_mismatch\"", "stateMismatch     = \"state_mismatched\"")], [REASONS], "사유 글자 state_mismatch 바꿈"),
+    ("G14", [(VG, "stateOtherEdition = \"state_other_edition\"", "stateOtherEdition = \"state_other\"")], [REFUSE], "사유 글자 state_other_edition 바꿈"),
+    ("G15", [(VG, "was == nil || *was != *cur", "was != nil && *was != *cur")], [REFUSE], "판 없는 옛 기록을 다른 판으로 안 봄"),
+    ("G16", [(VG, "\tif cur != nil {\n\t\tif was := storedStamp", "\tif false {\n\t\tif was := storedStamp")], [REFUSE], "run 에서도 state_other_edition 을 안 냄"),
+    ("G17", [(VG, "filepath.Base(clean)+\"-rules-\"+cur.Edition", "filepath.Base(clean)+\"-new\"")], [REFUSE], "제안 경로에서 판 글자 뺌"),
+    ("G18", [(VG, "wasText = was.Edition + \" (sha256 \" + was.SHA256 + \")\"", "wasText = was.Edition")], [REFUSE], "그 단계 판의 sha256 을 안 적음"),
+    ("G19", [(VF, "\tif n == 0 {\n\t\treturn 0, errors.New", "\tif false {\n\t\treturn 0, errors.New")], [VEMPTY], "verify 가 단계 0 을 통과시킴"),
+    ("G20", [(VG, "\tif len(rows) == 0 {\n\t\tb.WriteString(\"\\n  - (JSON 값은 같고", "\tif false {\n\t\tb.WriteString(\"\\n  - (JSON 값은 같고")], [CAP], "빈 목록 표기 삭제"),
+    # ---- 1부: 지수 봉 가드 · 판정 불가 목록 · 리포트 줄
+    ("R01", [(RG, "len(bad) > 0 || len(gap) > 0 {", "false && (len(bad) > 0 || len(gap) > 0) {")], [GUARD, BUYS], "가드 삭제"),
+    ("R02", [(RG, "len(bad) > 0 || len(gap) > 0 {", "len(bad) > 0 {")], [GUARD, BUYS], "구멍 판정 삭제(malformed 만)"),
+    ("R03", [(RG, "len(bad) > 0 || len(gap) > 0 {", "len(gap) > 0 {")], [GUARD, BUYS], "malformed 판정 삭제(구멍만)"),
+    ("R04", [(RG, "\t\tif len(bad) > 0 {\n\t\t\tcode = ReasonIndexBarMalformed", "\t\tif len(gap) == 0 {\n\t\t\tcode = ReasonIndexBarMalformed")], [GUARD], "둘 다일 때 missing 이 이김"),
+    ("R05", [(GD, "ReasonIndexBarMissing   = \"index_bar_missing\"", "ReasonIndexBarMissing   = \"index_bar_gap\"")], [GUARD], "사유 글자 index_bar_missing 바꿈"),
+    ("R06", [(GD, "ReasonIndexBarMalformed = \"index_bar_malformed\"", "ReasonIndexBarMalformed = \"index_bar_bad\"")], [GUARD], "사유 글자 index_bar_malformed 바꿈"),
+    ("R07", [(GD, "h.Cmp(l) < 0", "h.Cmp(l) <= 0")], [GUARD], "고가 < 저가 → <=(고가 = 저가를 결함으로)"),
+    ("R08", [(GD, "if errH != nil || errL != nil || h.Cmp(l) < 0 {", "if errL != nil || errH == nil && h.Cmp(l) < 0 {")], [GUARD], "고가 해석 실패를 결함으로 안 봄"),
+    ("R09", [(GD, "if errH != nil || errL != nil || h.Cmp(l) < 0 {", "if errH != nil || errL == nil && h.Cmp(l) < 0 {")], [GUARD], "저가 해석 실패를 결함으로 안 봄"),
+    ("R10", [(GD, "first, last := win[0].date, win[len(win)-1].date", "first, last := win[1].date, win[len(win)-1].date")], [GUARD], "구멍 구간 아래 경계 한 봉 안으로(가장 오래된 봉 바로 뒤 구멍 놓침)"),
+    ("R11", [(GD, "first, last := win[0].date, win[len(win)-1].date", "first, last := win[0].date, win[len(win)-2].date")], [GUARD], "구멍 구간 위 경계 한 봉 안으로(마지막 봉 바로 앞 구멍 놓침)"),
+    ("R12", [(GD, "if d > first && d < last && !have[d] {", "if d < last && !have[d] {")], [GUARD], "아래 경계 삭제(창 밖 날을 구멍으로)"),
+    ("R13", [(GD, "if d > first && d < last && !have[d] {", "if d > first && !have[d] {")], [GUARD], "위 경계 삭제(마지막 봉 뒤를 구멍으로 — 낡음과 겹침)"),
+    # R12 · R13 첫 꼴은 first · last 가 안 쓰여 BUILD-FAIL(2026-12-17 첫 판) — 변수를 쓰는 채로 경계만 빼는 꼴로 다시.
+    ("R12b", [(GD, "if d > first && d < last && !have[d] {", "if (first != \"\" || true) && d < last && !have[d] {")], [GUARD], "아래 경계 삭제(창 밖 날을 구멍으로) — 빌드되는 꼴"),
+    ("R13b", [(GD, "if d > first && d < last && !have[d] {", "if d > first && (last != \"\" || true) && !have[d] {")], [GUARD], "위 경계 삭제(마지막 봉 뒤를 구멍으로) — 빌드되는 꼴"),
+    ("R14", [(RG, "indexBarDefects(avail[n-ma200Days:], tradingDays)", "indexBarDefects(avail, tradingDays)")], [GUARD], "창을 200봉이 아닌 전 기록으로"),
+    ("R15", [(RG, STALE_BLOCK + GUARD_BLOCK, GUARD_BLOCK + STALE_BLOCK)], [GUARD], "새 판정을 낡음 판정 앞으로"),
+    ("R16", [(GD, "ReasonRegimeBarStale, ReasonIndexBarMissing, ReasonIndexBarMalformed}", "ReasonRegimeBarStale, ReasonIndexBarMalformed}")], [ONELIST, BUYS], "판정 불가 목록에서 index_bar_missing 뺌"),
+    ("R17", [(GD, "ReasonRegimeBarStale, ReasonIndexBarMissing, ReasonIndexBarMalformed}", "ReasonRegimeBarStale, ReasonIndexBarMissing}")], [ONELIST, BUYS], "판정 불가 목록에서 index_bar_malformed 뺌"),
+    ("R18", [(AD, "c.unjudged = regimeUnjudged(r.Code)", "c.unjudged = " + OLD_UNJ)], [ONELIST, BUYS], "newDayCtx 가 목록 대신 옛 두 글자"),
+    ("R19", [(RP, "if regimeUnjudged(l.acc.Ledger.Progress[m].Regime.Code) {", "if c := l.acc.Ledger.Progress[m].Regime.Code; c == ReasonMA200Unavailable || c == ReasonRegimeBarStale {")], [RLINE],
+     "리포트 머리 판정 불가 일수가 목록 대신 옛 두 글자"),
+    ("R20", [(RV4, "if c := l.acc.Ledger.Progress[m].Regime.Code; regimeUnjudged(c) {", "if c := l.acc.Ledger.Progress[m].Regime.Code; c == ReasonMA200Unavailable || c == ReasonRegimeBarStale {")], [RLINE],
+     "연속 경고가 목록 대신 옛 두 글자"),
+    ("R21", [(RR, "c == ReasonIndexBarMissing || c == ReasonIndexBarMalformed {", "c == ReasonIndexBarMissing {")], [RLINE], "리포트 줄이 malformed 를 안 셈"),
+    ("R22", [(RP, "\tr.indexBarDefectLine(line, perMarket) // 지수 봉 결손 일수(r1i 지적 1) — 0 이어도 냄\n", "")], [RLINE, GOLD], "리포트 줄 호출 삭제"),
+    ("R23", [(RR, "if len(days[c]) > 0 {", "if len(days[c]) > 1 {")], [RLINE], "날짜 하나뿐이면 날짜를 안 적음"),
+]
+M = [(mid, ops, need, desc) for mid, ops, need, desc in M]
+
+
+def ops_check(base, ops):
+    for f, old, new in ops:
+        n = open(os.path.join(base, f), encoding="utf-8").read().count(old)
+        if n != 1 or old == new:
+            return f"{f} matches {n}: {old[:60]!r}"
+    return None
+
+
+def apply(m):
+    mid, ops, _, _ = m
+    base = ns["MUT"]
+    bad = ops_check(base, ops)
+    if bad:
+        return f"{mid} {bad}"
+    for f, old, new in ops:
+        p = os.path.join(base, f)
+        s = open(p, encoding="utf-8").read()
+        open(p, "w", encoding="utf-8").write(s.replace(old, new))
+    return None
+
+
+def main():
+    only = set(sys.argv[2:])
+    stale = [d for d in os.listdir(os.path.join(ROOT, "tools")) if d.startswith(ns["STALE_PREFIX"])]
+    if stale:
+        sys.exit(f"stale mutation copies under tools/: {stale} — remove them first")
+    try:
+        start = digest()
+        print(f"SOURCE sha256 {start}", flush=True)
+        ns["fresh"]()
+        v, d = ns["run"]()
+        print(f"CONTROL (무변이) {v} {d}", flush=True)
+        if v != "SURVIVED":
+            sys.exit("control not GREEN — stop")
+        tally = {}
+        for m in M:
+            if only and m[0] not in only:
+                continue
+            ns["fresh"]()
+            bad = apply(m)
+            if bad:
+                v, d = "NOT_APPLIED", [bad]
+            else:
+                v, d = ns["run"]()
+                if v == "CAUGHT":
+                    if any(x.startswith("PANIC") for x in d):
+                        v = "CAUGHT-PANIC"
+                    elif not set(m[2]) <= set(d):
+                        v = "CAUGHT-OTHER"
+            tally[v] = tally.get(v, 0) + 1
+            print(f"{m[0]} {v} | {m[3]} | need {', '.join(m[2])} | 잡은 시험: {', '.join(x for x in d if '/' not in x) if d else '-'}", flush=True)
+        ns["fresh"]()
+        v, d = ns["run"]()
+        print(f"CONTROL-END (무변이) {v} {d}", flush=True)
+        if v != "SURVIVED":
+            sys.exit("end control not GREEN — results invalid")
+        end = digest()
+        print(f"SOURCE sha256 {end} {'unchanged' if end == start else 'CHANGED — results invalid'}", flush=True)
+        if end != start:
+            sys.exit("source package changed during the run")
+        print("합계", " · ".join(f"{k} {v}" for k, v in sorted(tally.items())))
+    finally:
+        shutil.rmtree(ns["MUT"], ignore_errors=True)
+
+
+if DRY:
+    bad = 0
+    for m in M:
+        b = ops_check(PKG, m[1])
+        if b:
+            bad += 1
+            print("ANCHOR", m[0], b)
+    print("dry: r1i 변이", len(M), "· 앵커 어긋남", bad)
+    sys.exit(1 if bad else 0)
+main()

@@ -1,0 +1,77 @@
+# a233 r1i 1부 사전 실측 — 새 국면 규칙 · 달력 사슬이 거부할 정상 입력(go test 사본 계측, 상한 6G)
+# 사본 go test rc 0 · 사본에서 실패한 시험(계측 때문이면 정상): -
+# RegimeAt 호출 1366 · 오류 6
+#   새 규칙 same: 1351
+#   새 규칙 missing: 0
+#   새 규칙 malformed: 9
+#   새 규칙 both: 0
+#   원래 코드별: (판정) 1343 · below20_above200 1 · err 6 · ma200_unavailable 14 · regime_bar_stale 2
+#   malformed 중 고저 빈 값만(hl_bad=0): 9 · 고저 값 결함 있음: 0
+# newOfficialSupplier 성공 128
+#   첫 걸음: P1_invalid_or_empty 128
+#   사슬: P1_only 110 · skips_L 18
+#   P1 이 지수 봉 날짜에 없어 목록에 더해지는 실행 0 · 그중 D 국면 코드가 바뀌는 것 0
+
+## 새 규칙이 판정을 바꾸는 RegimeAt 호출(시험 · 시장 · 날 · 원래 코드 · 새 판정 · 근거)
+TestRegime199Versus200Bars	malformed	hl_empty=200 hl_bad=0 holes=0	호출 2	예: KR 2025-10-08 원래 (판정)
+TestRegimeRules	malformed	hl_empty=200 hl_bad=0 holes=0	호출 5	예: KR 2025-10-08 원래 (판정)
+TestRegimeStaleLastBar	malformed	hl_empty=200 hl_bad=0 holes=0	호출 2	예: KR 2025-12-17 원래 (판정)
+
+## newOfficialSupplier 성공 호출(시험별 묶음)
+TestL1SupplierPassesHeldA	P1_invalid_or_empty	P1_only	호출 1	예: KR D=2025-10-27 P1="" L="" -
+TestL1tSupplierAppendsHeldAUS	P1_invalid_or_empty	P1_only	호출 1	예: US D=2025-10-27 P1="" L="" -
+TestR1PinRunStampErrorStopsBeforeClients.func1	P1_invalid_or_empty	P1_only	호출 2	예: KR D=2025-10-27 P1="" L="" -
+TestR1cRulesCheckStopsEveryCommand.func4	P1_invalid_or_empty	P1_only	호출 1	예: KR D=2025-10-27 P1="" L="" -
+TestReportCarriesUniverseBasisAndLateFetchCount	P1_invalid_or_empty	P1_only	호출 3	예: KR D=2025-10-27 P1="" L="" -
+TestReportCarriesUniverseBasisAndLateFetchCount	P1_invalid_or_empty	skips_L	호출 2	예: KR D=2025-10-28 P1="" L="2025-10-27" -
+TestRulesStampRunStdout.func1	P1_invalid_or_empty	P1_only	호출 2	예: KR D=2025-10-27 P1="" L="" -
+TestRunCallCapAsksToRaiseMaxCalls	P1_invalid_or_empty	P1_only	호출 3	예: KR D=2025-10-27 P1="" L="" -
+TestRunCommandEndToEnd.func1	P1_invalid_or_empty	P1_only	호출 5	예: KR D=2025-10-27 P1="" L="" -
+TestRunCommandEndToEnd.func1	P1_invalid_or_empty	skips_L	호출 2	예: KR D=2025-10-28 P1="" L="2025-10-27" -
+TestRunCommandRefusals	P1_invalid_or_empty	P1_only	호출 3	예: KR D=2025-10-27 P1="" L="" -
+TestRunDisclosureArgs	P1_invalid_or_empty	P1_only	호출 3	예: KR D=2025-10-27 P1="" L="" -
+TestRunDisclosureCapAndTransientResume	P1_invalid_or_empty	P1_only	호출 3	예: KR D=2026-11-16 P1="" L="" -
+TestRunKRFillsBackfillsSignalsCacheOnly	P1_invalid_or_empty	P1_only	호출 2	예: KR D=2026-11-16 P1="" L="" -
+TestRunKRFillsBackfillsSignalsCacheOnly.func3	P1_invalid_or_empty	P1_only	호출 2	예: KR D=2026-11-16 P1="" L="" -
+TestRunKRFillsBackfillsSignalsCacheOnly.func3	P1_invalid_or_empty	skips_L	호출 2	예: KR D=2026-11-17 P1="" L="2026-11-16" -
+TestRunKRFillsOpensNoDisclosureSession	P1_invalid_or_empty	P1_only	호출 1	예: KR D=2026-11-16 P1="" L="" -
+TestRunKRLaneAEndToEnd	P1_invalid_or_empty	P1_only	호출 2	예: KR D=2026-11-16 P1="" L="" -
+TestRunKRLaneBAveragingAcrossDays	P1_invalid_or_empty	P1_only	호출 4	예: KR D=2026-06-09 P1="" L="" -
+TestRunKRLaneBAveragingAcrossDays	P1_invalid_or_empty	skips_L	호출 2	예: KR D=2026-06-10 P1="" L="2026-06-09" -
+TestRunKRLateSignalsIsBackfill	P1_invalid_or_empty	P1_only	호출 2	예: KR D=2026-11-16 P1="" L="" -
+TestRunKRLimitWritesDeferredStage	P1_invalid_or_empty	P1_only	호출 2	예: KR D=2026-11-16 P1="" L="" -
+TestRunKRSignalsFloorIs2000KST	P1_invalid_or_empty	P1_only	호출 3	예: KR D=2025-10-27 P1="" L="" -
+TestRunPrintsHTTPAttempts	P1_invalid_or_empty	P1_only	호출 1	예: KR D=2025-10-27 P1="" L="" -
+TestRunRefusesRewriteBeforeOpening	P1_invalid_or_empty	P1_only	호출 4	예: KR D=2025-10-27 P1="" L="" -
+TestRunRefusesRewriteBeforeOpening	P1_invalid_or_empty	skips_L	호출 1	예: KR D=2025-10-28 P1="" L="2025-10-27" -
+TestRunRefusesStageOnTransientFailure	P1_invalid_or_empty	P1_only	호출 4	예: KR D=2025-10-27 P1="" L="" -
+TestRunRefusesWithoutDisclosureAssembler	P1_invalid_or_empty	P1_only	호출 3	예: US D=2025-10-27 P1="" L="" -
+TestRunSignalsAuthFailureMakesNoDisclosureCall	P1_invalid_or_empty	P1_only	호출 2	예: KR D=2026-11-16 P1="" L="" -
+TestRunSkipsDisclosureWhenOfficialAlreadyFailed	P1_invalid_or_empty	P1_only	호출 9	예: KR D=2026-11-16 P1="" L="" -
+TestRunStdoutListsEverySymbolPerStage.func1	P1_invalid_or_empty	P1_only	호출 4	예: KR D=2026-11-16 P1="" L="" -
+TestRunUSForm4OnOffIdentical	P1_invalid_or_empty	P1_only	호출 2	예: US D=2026-12-07 P1="" L="" -
+TestRunUSForm4OnOffIdentical	P1_invalid_or_empty	skips_L	호출 2	예: US D=2026-12-08 P1="" L="2026-12-07" -
+TestRunUSFutureCalendarFailureMakesNoEDGARCall.func1	P1_invalid_or_empty	P1_only	호출 2	예: US D=2026-12-04 P1="" L="" -
+TestRunUSLaneAReachesGapRule	P1_invalid_or_empty	P1_only	호출 2	예: US D=2026-12-07 P1="" L="" -
+TestRunUSLaneAReachesGapRule	P1_invalid_or_empty	skips_L	호출 2	예: US D=2026-12-08 P1="" L="2026-12-07" -
+TestRunUSReportHeadHasEarningsReasonLine	P1_invalid_or_empty	P1_only	호출 1	예: US D=2026-12-07 P1="" L="" -
+TestRunUSReportHeadHasEarningsReasonLine	P1_invalid_or_empty	skips_L	호출 1	예: US D=2026-12-08 P1="" L="2026-12-07" -
+TestRunUSResumesNextDayAfterFillsOnlyDay	P1_invalid_or_empty	P1_only	호출 1	예: US D=2025-10-27 P1="" L="" -
+TestRunUSResumesNextDayAfterFillsOnlyDay	P1_invalid_or_empty	skips_L	호출 1	예: US D=2025-10-28 P1="" L="2025-10-27" -
+TestRunUSResumesSignalsAfterFillsOnly	P1_invalid_or_empty	P1_only	호출 2	예: US D=2025-10-27 P1="" L="" -
+TestRunUSSkippedDayIsBackfillPerStage	P1_invalid_or_empty	P1_only	호출 1	예: US D=2026-12-02 P1="" L="" -
+TestRunUSSkippedDayIsBackfillPerStage	P1_invalid_or_empty	skips_L	호출 1	예: US D=2026-12-04 P1="" L="2026-12-02" -
+TestSupplierAsksMinuteFromFirstLabel	P1_invalid_or_empty	P1_only	호출 1	예: KR D=2025-10-27 P1="" L="" -
+TestSupplierFetchesHeldAndPendingSymbols	P1_invalid_or_empty	P1_only	호출 1	예: KR D=2025-10-27 P1="" L="" -
+TestSupplierFillsUndecidableBranches	P1_invalid_or_empty	P1_only	호출 1	예: KR D=2025-10-27 P1="" L="" -
+TestSupplierFloorsHoldOnEveryPath	P1_invalid_or_empty	P1_only	호출 6	예: KR D=2025-10-27 P1="" L="" -
+TestSupplierFutureDays.func1	P1_invalid_or_empty	P1_only	호출 5	예: US D=2025-10-27 P1="" L="" -
+TestSupplierFutureDaysCancelledIsError	P1_invalid_or_empty	P1_only	호출 1	예: US D=2025-10-27 P1="" L="" -
+TestSupplierFutureDaysStopsOnSameOrMalformedNext.func1	P1_invalid_or_empty	P1_only	호출 2	예: US D=2025-10-27 P1="" L="" -
+TestSupplierLaneBHeldAndKRDaily	P1_invalid_or_empty	P1_only	호출 1	예: KR D=2025-10-27 P1="" L="" -
+TestSupplierPassesHeldToDisclosureSession	P1_invalid_or_empty	P1_only	호출 1	예: KR D=2025-10-27 P1="" L="" -
+TestSupplierTradingDaysAndCalendar	P1_invalid_or_empty	P1_only	호출 2	예: KR D=2025-10-27 P1="" L="" -
+TestUnconfirmedUniverseIsRecordedNotReused	P1_invalid_or_empty	P1_only	호출 3	예: KR D=2025-10-27 P1="" L="" -
+TestUnconfirmedUniverseIsRecordedNotReused	P1_invalid_or_empty	skips_L	호출 1	예: KR D=2025-10-28 P1="" L="2025-10-27" -
+TestUniverseRecordsFetchTime	P1_invalid_or_empty	P1_only	호출 3	예: KR D=2025-10-27 P1="" L="" -
+TestUniverseRecordsFetchTime	P1_invalid_or_empty	skips_L	호출 1	예: KR D=2025-10-28 P1="" L="2025-10-27" -

@@ -1,0 +1,12 @@
+# a233 r1i 판정 불변 A/B — python3 -I harness/r1i_ab/ab.py <워크트리> 143f2fb74 f52a38144 (r1m_ab 틀 · 모드 r1i, 2026-12-17, 상한 6G)
+# 끝 = r1i 마지막 코드 커밋 f52a38144(r1h 병합 a8e118d30 전 — r1h 의 리포트 줄 · parseSeries 변경이 섞이지 않게). 뒤 커밋 4216df11e 은 시험 · runbook 만.
+끝 커밋 f52a38144
+mode r1i · base 143f2fb74 · HEAD 4216df11e21ae45747c09a287dcc909c4d51c644 · 새 쪽에서 뺀 시험 파일 ['r1i_gate_test.go', 'r1i_regime_test.go']
+판 옛 2026-12-15 d42dbbc5b572 · 새 2026-12-15 d42dbbc5b572
+old: go test rc 0
+new: go test rc 0
+stages old 2774 new 2774 · reports old 188 new 188
+갈린 순번(맵 순회 순서 — 다중집합 동일): 000355 000356 000357 000358 000359 000360 000361 000362 002636 002638 002640 002642 002644 002646 · ['days/KR/2027-01-04/signals']
+{"stages": 2774, "rel_same": 2766, "signals_same": 2766, "inputs_same": 2760, "inputs_rules_only": 0, "inputs_rules_only_other_sha": 0, "accounts_same": 2766, "accounts_sha_only": 0, "stamped_stages": 514, "unstamped_stages": 2252, "new_sha_is_input_without_rules": 0, "fixture_no_hash": 0, "reports": 188, "reports_same": 0, "reports_stamp_only": 0, "BAD": 0, "reports_new_line_only": 188, "permuted_same_bytes": 14}
+HEAD 시작 = 끝: True
+rc=0

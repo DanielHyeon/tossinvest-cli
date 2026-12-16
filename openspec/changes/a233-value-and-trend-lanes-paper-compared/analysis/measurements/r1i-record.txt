@@ -1,0 +1,68 @@
+# a233 r1i 기록 — 검증 진입 조건(2부) · 지수 봉 가드(1부 일부) · 멈춤 둘 · 자기 리뷰 (2026-12-17, 구현 Opus)
+
+## 커밋(브랜치 feat/a233-r1i-verify-gate-trading-days, 시작 143f2fb74)
+- f9202aa7d ①② verifyState · 불일치 목록 · run 진입 조건 · 검증한 원장으로 이어 씀
+- d55098b1a ④⑥ RegimeAt index_bar_missing · index_bar_malformed · 판정 불가 목록 한 곳 · 리포트 줄 · runbook
+- f52a38144 골든 둘 한 줄씩
+- a8e118d30 r1h(da8d0f5f3) 일반 병합 — 충돌 docs/a233-runbook.md 머리 한 줄
+- 4216df11e 변이 R19 생존 닫기(시험) · runbook 생산 경로 한계
+- 이 기록 커밋(⑦)
+- ③ report 진입 조건 · ⑤ 달력 사슬 · 목록 합치기: 하지 않음(멈춤 — 아래)
+
+## 멈춤 둘(브리프 「거부할 정상 입력을 먼저 셈」)
+1. report 진입 조건(③): measurements/r1i-gate-premeasure.txt — 계측 호출 624(Run 299 · Report 212 · runCommand 113), 검증 실패 190 호출 · 69 (시험, 자리),
+   그중 지금 성공하는데 거부될 자리 65 — 전부 Report, 전부 report_test.go writeSynth 류 합성 단계(계산 경로를 안 거침 — 「inputs.json(sha256 — 입력이 바뀜)」),
+   옛 원장 골든 TestV5dOldLedgerReportUnchanged 포함. Run · runCommand 자리는 0. → 시험을 고치기 전에 멈춤(사람 결정 필요: 합성 픽스처를 계산 경로로 바꿀지 · report 만 다른 길).
+2. 달력 사슬(⑤): measurements/r1i-regime-premeasure.txt — newOfficialSupplier 성공 128 호출 전부 시험 달력(runCalendarJSON 등)에 previousBusinessDay 가 없거나
+   무효(사슬 갈래: P1 만 110 · 더 필요 18) → 사슬을 넣으면 공급자 경로 run 시험 전부가 trading_days_undecidable 로 거부됨. 실 API 가 이 칸을 주는지는 미측정.
+   낡음 규칙 1 → 2 변화는 P1 이 한 번도 없어 잴 수 없었음.
+
+## 1부 사전 실측(새 판정에 걸린 기존 입력)
+- RegimeAt 1366 호출(오류 6) — 새 규칙 아래 같음 1351 · missing 0 · malformed 9 · 둘 다 0. malformed 9 는 전부 regime_test.go dailySeries 생성기의 빈 고저
+  (TestRegime199Versus200Bars ×2 · TestRegimeRules ×5 · TestRegimeStaleLastBar ×2) — 브리프가 허용한 예외라 생성기를 고침.
+
+## 시험
+- 시작 832 → 끝 850 통과 / 0 실패(r1i 새 시험 11 + r1h 병합 7), vet rc 0, gofmt 빈 출력(상한 6G, 도구 폴더 go test -count=1 .).
+  중간 커밋 f9202aa7d 단독 시험: 2부 편집만 있던 작업 트리에서 838/0(커밋 직전 같은 파일 — 커밋 뒤 따로 돌리지 않음).
+- RED: measurements/r1i-red.txt(2부 20 FAIL 줄 · 1부 18 FAIL — 사본 shim 은 각 머리에 적음).
+
+## 검증 시간 — measurements/r1i-verify-timing.txt
+- 406 단계 verifyState 1.68 ~ 1.71 s(단계당 4.1 ~ 4.2 ms), Run 한 번(검증 포함) 1.67 s. run 한 번에 검증 2회(runCommand 진입 + Run).
+- 시험이 상태를 처음부터 쌓으면 매 Run 이 앞 단계 전부를 다시 검증해 이차 시간(days[200..301] 구축 시험 456 s).
+
+## 제안 경로 꼴 · 둘 다 걸릴 때
+- state_other_edition 제안: <상태 루트(Clean)>-rules-<지금 판 글자> — 루트 옆 형제 폴더, 출력만 하고 만들지 않음(시험이 폴더 없음 단언).
+- index_bar_missing · index_bar_malformed 가 함께면 코드 = index_bar_malformed, 날짜 칸 둘(index_bar_missing_dates · index_bar_malformed_dates) 다 적음.
+
+## 변이 — mutation/r1i-mutations.txt
+- 첫 판 43 + 둘째 판 3: CAUGHT 40(R19 포함 — 둘째 판) · CAUGHT-OTHER 2(R05 · R06 사유 글자: need 로 적은 TestR1iRegimeIndexGuard 는 상수 이름으로 견줘 못 봄,
+  글자 그대로 단언하는 TestR1iUnjudgedCodesOneList · TestR1iIndexDefectReportLine · 골든이 잡음) · BUILD-FAIL 2(R12 · R13 첫 꼴 — 셈 밖, R12b · R13b 로 다시 CAUGHT)
+  · SURVIVED 0(첫 판 생존 R19 는 시험 더해 닫음) · panic 0 · 대조군 앞뒤 GREEN 두 판 모두 · 원본 sha256 두 판 모두 불변.
+
+## A/B — measurements/r1i-ab.txt · r1i-report-diff.txt
+- 143f2fb74 ↔ f52a38144: 단계 2774 · 리포트 188, signals · accounts BAD 0(같음 2766 + 맵 순서만 섞인 14 — 다중집합 동일), 리포트 188 전부 새 줄 하나만 다름.
+  끝을 f52a38144 로 한 까닭: 브랜치 끝(병합 뒤)은 r1h 의 리포트 줄 · parseSeries 변경이 섞임. 4216df11e 는 시험 · runbook 만.
+
+## FLM — ast-evidence/r1i--*.before|after.ast.json(바뀐 기존 함수 10) · r1i--branch-test-map.txt
+- 함수 목록은 logic-map --list 로 143f2fb74 ↔ f52a38144 함수 본문을 견줘 셈(사라진 함수 0). 편집 전 AST = 편집 전 작업 트리 추출 = Manager AST(Verify · Run · runCommand · RegimeAt) 바이트 같음.
+
+## 자기 리뷰(gstack review 1회, 직접 — 브리프대로 하위 에이전트 없음: 전문가 · 적대 단계의 에이전트 파견은 waive 로 적고 직접 함)
+- [INFORMATIONAL] (9/10) supply_official.go newOfficialSupplier — 거래일 목록을 지수 일봉 날짜 + 그날로 만듦 → 공식 공급자 경로에서는 「목록에 있는데 봉이 없는 날」 이
+  생길 수 없어 index_bar_missing 이 운영에서 나지 않음(시험 · 다른 공급자에서만). 처분: runbook 에 한계 적음(4216df11e), 코드는 ⑤(멈춤)가 들어와야 함 — Manager 판단.
+- [INFORMATIONAL] (8/10) 검증 비용 — run 마다 두 시장 전 단계를 2회 다시 계산(위 시간). 처분: 보고만(브리프 「단계당 시간을 재서 보고」).
+- [INFORMATIONAL] (7/10) 변이 R19 생존 — 머리 판정 불가 일수의 목록 사용을 시험이 안 잼. 처분: 시험 더함(4216df11e), 다시 CAUGHT.
+- [INFORMATIONAL] (6/10) computeStage 실패(지금 코드가 옛 판 도장 모양을 거절하는 경우 포함)는 state_unreadable 로 분류 — 「다른 판」 이 아니라 「못 읽음」 으로 보임.
+  처분: 그대로(사유 문구에 판 단서 rulesStampNote 를 붙임), Manager 판단.
+- 적대(공격자 · 혼돈) 관점으로 본 것: 검증 뒤 · 쓰기 전 파일 변경(Run 은 다시 계산한 원장으로 이어 씀 — 시험 고정), 동시 run(기존 O_EXCL + 디렉터리 rename — 기존 동작),
+  JSON 아님 · 파일 없음 · 빈 상태 · 판 없는 옛 기록 · 다른 판 같은 바이트(통과) — 새 지적 0.
+- Gate edits: 4 listed, 4 read, 4 findings — 0 kept, 0 restored, 4 open(위임 세션이라 사람 · Manager 처분):
+  RH-15 rules_stamp_test.go TestRulesStampVerifyNote 끝 단언을 첫 줄로 좁힘(이유 초안: 불일치 목록이 머리 뒤 줄에 붙어 오류 전체의 끝이 판 단서가 아니게 됨 — 판 단서가 머리 줄 끝에 있음은 같은 시험이 계속 단언, 검증됨; r1i_gate_test 는 판 단서 문구를 단언하지 않음) ·
+  regime_test.go dailySeries 고저 채움(이유 초안: 사전 실측 9 호출이 전부 이 생성기 — 브리프 허용 예외, 검증됨) ·
+  RH-3 골든 둘 한 줄씩(이유 초안: 같은 브랜치의 리포트 줄 추가 — r1i-golden-diff.txt, 검증됨).
+  gstack-gate-diff 는 실행했으나 돌던 변이 사본 · r1h 병합 파일까지 잡아 목록으로 쓰지 않고 손으로 읽음.
+
+## 브리프와 다른 점
+- ①② 한 커밋. ③ · ⑤ 없음(멈춤).
+- 커밋 f9202aa7d · d55098b1a · f52a38144 의 메시지에 제목 뒤 빈 줄이 빠져 git log %s 가 본문까지 한 줄로 보임(amend 금지라 그대로).
+- TestRulesStampVerifyNote 단언 변경(위). RegimeResult 날짜 칸은 목록이 아니라 공백 구분 글자열(== 비교 자리). 저장본 JSON 아님 · 다시 계산 실패는 state_unreadable.
+- A/B 끝 = f52a38144(위 까닭).

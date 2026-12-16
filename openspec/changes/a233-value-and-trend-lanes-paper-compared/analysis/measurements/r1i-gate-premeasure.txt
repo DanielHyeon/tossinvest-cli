@@ -1,0 +1,703 @@
+# a233 r1i 2부 사전 실측 — 검증 진입 조건이 거부할 정상 입력(go test 사본 계측, 상한 6G)
+# go test 결과 꼬리: FAIL | FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-r1i-scan-1398547	87.801s | FAIL (rc 1)
+# 사본에서 실패한 시험(계측 때문 — 함수 이름 · 파일을 세는 census 시험이면 정상): TestVerifyReportReachNoNetworkFileOrClock
+# 계측 호출 수: 624 (Run 299 · Report 212 · runCommand 진입 자리 113)
+# 검증 실패 호출 수: 190
+# 검증 실패 (시험 · 자리) 수: 69
+# 그중 원래 호출이 성공한 것(수리 뒤 거부되는 것): 65
+
+TestL1ReportUnjudgeableCounts	Report	호출 1(원래 성공 1)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+TestL1ReportZeroAndUnseen	Report	호출 1(원래 성공 1)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+TestL1rLongestNotFirst	Report	호출 1(원래 성공 1)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+TestL1rReportSplitAndStreak	Report	호출 1(원래 성공 1)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+TestL1rSplitOnlyOneSide	Report	호출 1(원래 성공 1)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+TestL1rTieSortsNotInsertion	Report	호출 1(원래 성공 1)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+TestR1PinReportRefusesBadStampEitherMarket.func2	Report	호출 10(원래 성공 0)	FAIL recompute KR 2025-10-09 fills: a233: KR 2025-10-09 fills rules edition is empty	첫 호출 결과: call-err report: a233: KR 2025-10-09 fills rules edition is empty
+TestR1cNeutralWarnDenominator.func1	Report	호출 2(원래 성공 2)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+TestR1d2ReportDefectLine	Report	호출 2(원래 성공 2)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+TestR1d3NoValidBarCountIgnoresOtherReasons	Report	호출 3(원래 성공 3)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+TestR1d3NoValidBarReasonLiteral	Report	호출 1(원래 성공 1)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+TestR1dReportOpenDelayedLine	Report	호출 2(원래 성공 2)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+TestR1dReportOverlapLine	Report	호출 2(원래 성공 2)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+TestR1e5ReportCounts	Report	호출 3(원래 성공 3)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+TestR1e6ReportCountsPerLane	Report	호출 5(원래 성공 5)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+TestR1m2b2SignalReturnsMonotonic	Report	호출 1(원래 성공 1)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+TestR1m2bSignalReturnsEightWeeks	Report	호출 1(원래 성공 1)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+TestR1mReportNoRecordWarning	Report	호출 1(원래 성공 1)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+TestR1mTakeProfitDeepHigh52	Report	호출 2(원래 성공 2)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+TestReportAccountArithmetic.func1	Report	호출 2(원래 성공 2)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+TestReportAsOfCutsLaterStages	Report	호출 2(원래 성공 2)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+TestReportAsOfPastLastStateNoVerdict	Report	호출 1(원래 성공 1)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+TestReportBelow20Above200Boundary	Report	호출 2(원래 성공 2)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+TestReportDelayedStopsAndUnconfirmedDays	Report	호출 1(원래 성공 1)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+TestReportDivergenceUsesReasonAtBuy	Report	호출 1(원래 성공 1)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+TestReportForwardReturnNeedsCurrentBar.func2	Report	호출 3(원래 성공 3)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+TestReportHeadCountsAndNoStateMarket	Report	호출 1(원래 성공 1)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+TestReportJudgmentCountsCloses	Report	호출 1(원래 성공 1)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+TestReportMissingIsNotZero.func1	Report	호출 3(원래 성공 3)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+TestReportNoSuperiorityWordsAnyTime	Report	호출 33(원래 성공 32)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+TestReportNotApplicableListAndContribution	Report	호출 2(원래 성공 2)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+TestReportPerMarketCountsAndFlags	Report	호출 1(원래 성공 1)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+TestReportPreliminaryLabel	Report	호출 4(원래 성공 4)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+TestReportSeriesDefectsDoNotBreakReport	Report	호출 1(원래 성공 1)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+TestReportVerdictWaitsForLaggingMarket	Report	호출 1(원래 성공 1)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+TestRulesStampInjectionRefused	Report	호출 1(원래 성공 0)	FAIL recompute KR 2025-10-09 signals: a233: KR 2025-10-09 signals rules edition must be 0-9A-Za-z.- only	첫 호출 결과: call-err report: a233: KR 2025-10-09 signals rules edition must be 0-9A-Za-z.- only
+TestStateSignalsNeedFills	Run	호출 1(원래 성공 0)	FAIL stages: a233: state KR 2025-10-15 has signals/ without fills/	첫 호출 결과: call-err a233: state KR 2025-10-15 has signals/ without fills/
+TestT1RegimeUnjudgedStreakPerMarket	Report	호출 4(원래 성공 4)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+TestV2ReportPhrases	Report	호출 1(원래 성공 1)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+TestV4CapExcessReportLine	Report	호출 2(원래 성공 2)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+TestV4RegimeUnjudgedStreakLine	Report	호출 4(원래 성공 4)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+TestV4bCarriedReportLine	Report	호출 2(원래 성공 2)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+TestV5dOldLedgerReportUnchanged	Report	호출 1(원래 성공 1)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+TestV5dReportCountsATRZeroWithMissing.func1	Report	호출 2(원래 성공 2)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+TestW3ca6AuditJudgeFailHead.func1	Report	호출 7(원래 성공 7)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+TestW3ca6AuditUnreadByCode	Report	호출 1(원래 성공 1)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+TestW3ca6ReportAbsentLine.func1	Report	호출 4(원래 성공 4)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+TestW3ca6ReportAbsentSymbolNotDay.func1	Report	호출 2(원래 성공 2)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+TestW3ca6StreakLabel	Report	호출 1(원래 성공 1)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+TestW3ca8ReportCountsNewCodes	Report	호출 2(원래 성공 2)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+TestW3cbBadRecordValuesFailReport.func1	Report	호출 6(원래 성공 0)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-err report: a233: report: 2027-01-04 S upside_nonpositive "1/20" is positive
+TestW3cbEntryLadderAveragingReasons	Report	호출 2(원래 성공 2)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+TestW3cbExitsOneLinePerFill	Report	호출 2(원래 성공 2)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+TestW3cbHalfUnavailableShown	Report	호출 2(원래 성공 2)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+TestW3cbHeadWarningFirst	Report	호출 1(원래 성공 1)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+TestW3cbLogicStopRatio	Report	호출 3(원래 성공 3)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+TestW3cbUpsideNonPositiveHeld	Report	호출 3(원래 성공 3)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+TestW3ccAuditUnconfirmedRatio	Report	호출 9(원래 성공 9)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+TestW3ccAuditUnknownOutcomeFails	Report	호출 8(원래 성공 3)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-err report: a233: report: 2027-01-04 B audit outcome "" is not a known outcome
+TestW3ccHeldNoncleanList	Report	호출 3(원래 성공 3)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+TestW3ccHeldNoncleanOneLine	Report	호출 1(원래 성공 1)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+TestW3ccLadderExhaustedHeldOnly	Report	호출 1(원래 성공 1)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+TestW3ccLaneAOtherTakeProfit	Report	호출 2(원래 성공 2)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+TestW3ccLaneAOtherTakeProfitMarkets	Report	호출 2(원래 성공 2)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+TestW3ccRevertLineSecond	Report	호출 2(원래 성공 2)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+TestW3ccUnjudgedStreak	Report	호출 4(원래 성공 4)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+TestW3ccUnjudgedStreakClosedRun	Report	호출 1(원래 성공 1)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+TestW3ccUnjudgedStreakOneSymbol	Report	호출 2(원래 성공 2)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+TestW3ccUnknownExitReasons	Report	호출 1(원래 성공 1)	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	첫 호출 결과: call-ok
+
+# 전 행(호출자 · 시험 · 단계 수 · 검증 · 원래 호출)
+Report	TestV2ReportPhrases	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Run	TestCLIVerifyAndReport	stages=0	OK	call-ok
+Run	TestCLIVerifyAndReport	stages=1	OK	call-ok
+Run	TestCLIVerifyAndReport	stages=2	OK	call-ok
+Run	TestCLIVerifyAndReport	stages=3	OK	call-ok
+Run	TestCLIVerifyAndReport	stages=4	OK	call-ok
+Run	TestCLIVerifyAndReport	stages=5	OK	call-ok
+Run	TestCLIVerifyAndReport	stages=6	OK	call-ok
+Run	TestCLIVerifyAndReport	stages=7	OK	call-ok
+Run	TestCLIVerifyAndReport	stages=8	OK	call-ok
+Run	TestCLIVerifyAndReport	stages=9	OK	call-ok
+Run	TestCLIVerifyAndReport	stages=10	OK	call-ok
+Run	TestCLIVerifyAndReport	stages=11	OK	call-ok
+Report	TestCLIVerifyAndReport	stages=12	OK	call-ok
+Report	TestCLIVerifyAndReport	stages=12	OK	call-ok
+Report	TestL1ReportUnjudgeableCounts	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestL1ReportZeroAndUnseen	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Run	TestL1VerifyRecomputes	stages=0	OK	call-ok
+Run	TestL1VerifyRecomputes	stages=1	OK	call-ok
+Run	TestL1VerifyRecomputes	stages=2	OK	call-ok
+Run	TestL1VerifyRecomputes	stages=3	OK	call-ok
+Run	TestL1VerifyRecomputes	stages=4	OK	call-ok
+Run	TestL1VerifyRecomputes	stages=5	OK	call-ok
+Run	TestL1VerifyRecomputes	stages=0	OK	call-ok
+Run	TestL1VerifyRecomputes	stages=1	OK	call-ok
+Run	TestL1VerifyRecomputes	stages=2	OK	call-ok
+Run	TestL1VerifyRecomputes	stages=3	OK	call-ok
+Run	TestL1VerifyRecomputes	stages=4	OK	call-ok
+Run	TestL1VerifyRecomputes	stages=5	OK	call-ok
+Report	TestL1VerifyRecomputes	stages=6	OK	call-ok
+Report	TestL1rReportSplitAndStreak	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestL1rSplitOnlyOneSide	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestL1rLongestNotFirst	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestL1rTieSortsNotInsertion	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestR1PinReportRefusesBadStampEitherMarket	stages=12	OK	call-ok
+Report	TestR1PinReportRefusesBadStampEitherMarket.func2	stages=2	FAIL recompute KR 2025-10-09 fills: a233: KR 2025-10-09 fills rules edition is empty	call-err report: a233: KR 2025-10-09 fills rules edition is empty
+Report	TestR1PinReportRefusesBadStampEitherMarket.func2	stages=8	FAIL recompute US 2025-10-09 fills: a233: US 2025-10-09 fills rules edition is empty	call-err report: a233: US 2025-10-09 fills rules edition is empty
+Report	TestR1PinReportRefusesBadStampEitherMarket.func2	stages=2	FAIL recompute KR 2025-10-09 fills: a233: KR 2025-10-09 fills rules edition has 33 bytes, max 32	call-err report: a233: KR 2025-10-09 fills rules edition has 33 bytes, max 32
+Report	TestR1PinReportRefusesBadStampEitherMarket.func2	stages=8	FAIL recompute US 2025-10-09 fills: a233: US 2025-10-09 fills rules edition has 33 bytes, max 32	call-err report: a233: US 2025-10-09 fills rules edition has 33 bytes, max 32
+Report	TestR1PinReportRefusesBadStampEitherMarket.func2	stages=2	FAIL recompute KR 2025-10-09 fills: a233: KR 2025-10-09 fills rules edition must be 0-9A-Za-z.- only	call-err report: a233: KR 2025-10-09 fills rules edition must be 0-9A-Za-z.- only
+Report	TestR1PinReportRefusesBadStampEitherMarket.func2	stages=8	FAIL recompute US 2025-10-09 fills: a233: US 2025-10-09 fills rules edition must be 0-9A-Za-z.- only	call-err report: a233: US 2025-10-09 fills rules edition must be 0-9A-Za-z.- only
+Report	TestR1PinReportRefusesBadStampEitherMarket.func2	stages=2	FAIL recompute KR 2025-10-09 fills: a233: KR 2025-10-09 fills rules sha256 has 63 chars, want 64	call-err report: a233: KR 2025-10-09 fills rules sha256 has 63 chars, want 64
+Report	TestR1PinReportRefusesBadStampEitherMarket.func2	stages=8	FAIL recompute US 2025-10-09 fills: a233: US 2025-10-09 fills rules sha256 has 63 chars, want 64	call-err report: a233: US 2025-10-09 fills rules sha256 has 63 chars, want 64
+Report	TestR1PinReportRefusesBadStampEitherMarket.func2	stages=2	FAIL recompute KR 2025-10-09 fills: a233: KR 2025-10-09 fills rules sha256 must be lowercase hex	call-err report: a233: KR 2025-10-09 fills rules sha256 must be lowercase hex
+Report	TestR1PinReportRefusesBadStampEitherMarket.func2	stages=8	FAIL recompute US 2025-10-09 fills: a233: US 2025-10-09 fills rules sha256 must be lowercase hex	call-err report: a233: US 2025-10-09 fills rules sha256 must be lowercase hex
+runCommand	TestR1PinRunStampErrorStopsBeforeClients.func1	stages=0	OK	call-err stamp boom
+Run	TestR1PinRunStampErrorStopsBeforeClients.func1	stages=0	OK	call-ok
+runCommand	TestR1PinRunStampErrorStopsBeforeClients.func1	stages=0	OK	call-ok
+runCommand	TestR1PinRunStampErrorStopsBeforeClients.func1	stages=0	OK	call-err stamp boom
+Run	TestR1PinRunStampErrorStopsBeforeClients.func1	stages=0	OK	call-ok
+Run	TestR1PinRunStampErrorStopsBeforeClients.func1	stages=1	OK	call-ok
+runCommand	TestR1PinRunStampErrorStopsBeforeClients.func1	stages=0	OK	call-ok
+Report	TestR1cNeutralWarnDenominator.func1	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestR1cNeutralWarnDenominator.func1	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Run	TestR1cRulesCheckStopsEveryCommand.func3	stages=0	OK	call-ok
+Run	TestR1cRulesCheckStopsEveryCommand.func3	stages=1	OK	call-ok
+Run	TestR1cRulesCheckStopsEveryCommand.func3	stages=2	OK	call-ok
+Run	TestR1cRulesCheckStopsEveryCommand.func3	stages=3	OK	call-ok
+Run	TestR1cRulesCheckStopsEveryCommand.func3	stages=4	OK	call-ok
+Run	TestR1cRulesCheckStopsEveryCommand.func3	stages=5	OK	call-ok
+Run	TestR1cRulesCheckStopsEveryCommand.func3	stages=6	OK	call-ok
+Run	TestR1cRulesCheckStopsEveryCommand.func3	stages=7	OK	call-ok
+Run	TestR1cRulesCheckStopsEveryCommand.func3	stages=8	OK	call-ok
+Run	TestR1cRulesCheckStopsEveryCommand.func3	stages=9	OK	call-ok
+Run	TestR1cRulesCheckStopsEveryCommand.func3	stages=10	OK	call-ok
+Run	TestR1cRulesCheckStopsEveryCommand.func3	stages=11	OK	call-ok
+Report	TestR1cRulesCheckStopsEveryCommand.func3	stages=12	OK	call-ok
+Run	TestR1cRulesCheckStopsEveryCommand.func4	stages=0	OK	call-ok
+runCommand	TestR1cRulesCheckStopsEveryCommand.func4	stages=0	OK	call-ok
+Report	TestR1d2ReportDefectLine	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestR1d2ReportDefectLine	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestR1d3NoValidBarReasonLiteral	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestR1d3NoValidBarCountIgnoresOtherReasons	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestR1d3NoValidBarCountIgnoresOtherReasons	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestR1d3NoValidBarCountIgnoresOtherReasons	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestR1dReportOpenDelayedLine	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestR1dReportOpenDelayedLine	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestR1dReportOverlapLine	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestR1dReportOverlapLine	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestR1e5ReportCounts	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestR1e5ReportCounts	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestR1e5ReportCounts	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestR1e6ReportCountsPerLane	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestR1e6ReportCountsPerLane	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestR1e6ReportCountsPerLane	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestR1e6ReportCountsPerLane	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestR1e6ReportCountsPerLane	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestR1m2b2SignalReturnsMonotonic	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestR1m2bSignalReturnsEightWeeks	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestR1mTakeProfitDeepHigh52	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestR1mTakeProfitDeepHigh52	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestR1mReportNoRecordWarning	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestReportJudgmentCountsCloses	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestReportNoSuperiorityWordsAnyTime	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestReportNoSuperiorityWordsAnyTime	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestReportNoSuperiorityWordsAnyTime	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestReportNoSuperiorityWordsAnyTime	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestReportNoSuperiorityWordsAnyTime	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestReportNoSuperiorityWordsAnyTime	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestReportNoSuperiorityWordsAnyTime	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestReportNoSuperiorityWordsAnyTime	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestReportNoSuperiorityWordsAnyTime	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestReportNoSuperiorityWordsAnyTime	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestReportNoSuperiorityWordsAnyTime	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestReportNoSuperiorityWordsAnyTime	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestReportNoSuperiorityWordsAnyTime	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestReportNoSuperiorityWordsAnyTime	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestReportNoSuperiorityWordsAnyTime	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestReportNoSuperiorityWordsAnyTime	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestReportNoSuperiorityWordsAnyTime	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestReportNoSuperiorityWordsAnyTime	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestReportNoSuperiorityWordsAnyTime	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestReportNoSuperiorityWordsAnyTime	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestReportNoSuperiorityWordsAnyTime	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestReportNoSuperiorityWordsAnyTime	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestReportNoSuperiorityWordsAnyTime	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestReportNoSuperiorityWordsAnyTime	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestReportNoSuperiorityWordsAnyTime	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestReportNoSuperiorityWordsAnyTime	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestReportNoSuperiorityWordsAnyTime	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestReportNoSuperiorityWordsAnyTime	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestReportNoSuperiorityWordsAnyTime	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestReportNoSuperiorityWordsAnyTime	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestReportNoSuperiorityWordsAnyTime	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestReportNoSuperiorityWordsAnyTime	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestReportNoSuperiorityWordsAnyTime	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-err report: 출력에 우열 단정 단어 "우월" 가 있음 — 내지 않음
+Report	TestReportBelow20Above200Boundary	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestReportBelow20Above200Boundary	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestReportMissingIsNotZero.func1	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestReportMissingIsNotZero.func1	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestReportMissingIsNotZero.func1	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestReportNotApplicableListAndContribution	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestReportNotApplicableListAndContribution	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestReportDelayedStopsAndUnconfirmedDays	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Run	TestReportHeadComesFirst	stages=0	OK	call-ok
+Run	TestReportHeadComesFirst	stages=1	OK	call-ok
+Run	TestReportHeadComesFirst	stages=2	OK	call-ok
+Run	TestReportHeadComesFirst	stages=3	OK	call-ok
+Run	TestReportHeadComesFirst	stages=4	OK	call-ok
+Run	TestReportHeadComesFirst	stages=5	OK	call-ok
+Run	TestReportHeadComesFirst	stages=6	OK	call-ok
+Run	TestReportHeadComesFirst	stages=7	OK	call-ok
+Run	TestReportHeadComesFirst	stages=8	OK	call-ok
+Run	TestReportHeadComesFirst	stages=9	OK	call-ok
+Run	TestReportHeadComesFirst	stages=10	OK	call-ok
+Run	TestReportHeadComesFirst	stages=11	OK	call-ok
+Report	TestReportHeadComesFirst	stages=12	OK	call-ok
+Run	TestReportGoldenAndDeterministic	stages=0	OK	call-ok
+Run	TestReportGoldenAndDeterministic	stages=1	OK	call-ok
+Run	TestReportGoldenAndDeterministic	stages=2	OK	call-ok
+Run	TestReportGoldenAndDeterministic	stages=3	OK	call-ok
+Run	TestReportGoldenAndDeterministic	stages=4	OK	call-ok
+Run	TestReportGoldenAndDeterministic	stages=5	OK	call-ok
+Run	TestReportGoldenAndDeterministic	stages=6	OK	call-ok
+Run	TestReportGoldenAndDeterministic	stages=7	OK	call-ok
+Run	TestReportGoldenAndDeterministic	stages=8	OK	call-ok
+Run	TestReportGoldenAndDeterministic	stages=9	OK	call-ok
+Run	TestReportGoldenAndDeterministic	stages=10	OK	call-ok
+Run	TestReportGoldenAndDeterministic	stages=11	OK	call-ok
+Report	TestReportGoldenAndDeterministic	stages=12	OK	call-ok
+Report	TestReportGoldenAndDeterministic	stages=12	OK	call-ok
+Report	TestReportGoldenAndDeterministic	stages=12	OK	call-ok
+Report	TestReportAsOfPastLastStateNoVerdict	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestReportPreliminaryLabel	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestReportPreliminaryLabel	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestReportPreliminaryLabel	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestReportPreliminaryLabel	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestReportAsOfCutsLaterStages	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestReportAsOfCutsLaterStages	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestReportHeadCountsAndNoStateMarket	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestReportForwardReturnNeedsCurrentBar.func2	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestReportForwardReturnNeedsCurrentBar.func2	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestReportForwardReturnNeedsCurrentBar.func2	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestReportSeriesDefectsDoNotBreakReport	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestReportDivergenceUsesReasonAtBuy	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestReportVerdictWaitsForLaggingMarket	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestReportPerMarketCountsAndFlags	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestReportAccountArithmetic.func1	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestReportAccountArithmetic.func1	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Run	TestRulesStampWrittenByRun	stages=0	OK	call-ok
+Run	TestRulesStampWrittenByRun	stages=1	OK	call-ok
+Run	TestRulesStampWrittenByRun	stages=7	OK	call-ok
+Report	TestRulesStampReportLine.func1	stages=6	OK	call-ok
+Report	TestRulesStampReportLine.func1	stages=6	OK	call-ok
+Report	TestRulesStampReportLine.func1	stages=6	OK	call-ok
+Report	TestRulesStampReportLine.func1	stages=6	OK	call-ok
+Report	TestRulesStampReportLine.func1	stages=6	OK	call-ok
+Report	TestRulesStampReportLine.func1	stages=6	OK	call-ok
+Run	TestRulesStampErrorWritesNothing	stages=0	OK	call-ok
+Run	TestRulesStampErrorWritesNothing	stages=1	OK	call-err stamp boom
+Run	TestRulesStampRunStdout.func1	stages=0	OK	call-ok
+runCommand	TestRulesStampRunStdout.func1	stages=0	OK	call-ok
+Run	TestRulesStampRunStdout.func1	stages=0	OK	call-ok
+Run	TestRulesStampRunStdout.func1	stages=1	OK	call-ok
+runCommand	TestRulesStampRunStdout.func1	stages=0	OK	call-ok
+Report	TestRulesStampInjectionRefused	stages=3	FAIL recompute KR 2025-10-09 signals: a233: KR 2025-10-09 signals rules edition must be 0-9A-Za-z.- only	call-err report: a233: KR 2025-10-09 signals rules edition must be 0-9A-Za-z.- only
+Run	TestRunHandsSupplierTheLedgerItJustComputed	stages=0	OK	call-ok
+Run	TestRunHandsSupplierTheLedgerItJustComputed	stages=1	OK	call-ok
+Run	TestRunCommandEndToEnd.func1	stages=0	OK	call-ok
+runCommand	TestRunCommandEndToEnd.func1	stages=0	OK	call-ok
+Run	TestRunCommandEndToEnd.func1	stages=1	OK	call-ok
+runCommand	TestRunCommandEndToEnd.func1	stages=1	OK	call-ok
+Run	TestRunCommandEndToEnd.func1	stages=2	OK	call-ok
+runCommand	TestRunCommandEndToEnd.func1	stages=2	OK	call-ok
+Run	TestRunCommandEndToEnd.func1	stages=3	OK	call-ok
+runCommand	TestRunCommandEndToEnd.func1	stages=3	OK	call-ok
+Run	TestRunCommandEndToEnd.func1	stages=4	OK	call-ok
+runCommand	TestRunCommandEndToEnd.func1	stages=4	OK	call-ok
+Run	TestRunCommandEndToEnd.func1	stages=15	OK	call-ok
+runCommand	TestRunCommandEndToEnd.func1	stages=15	OK	call-ok
+Run	TestRunCommandEndToEnd.func1	stages=16	OK	call-ok
+Run	TestRunCommandEndToEnd.func1	stages=17	OK	call-ok
+runCommand	TestRunCommandEndToEnd.func1	stages=16	OK	call-ok
+Report	TestRunCommandEndToEnd	stages=18	OK	call-ok
+Run	TestRunCommandRefusals	stages=0	OK	call-err a233: KR 2025-10-27 fills input: a233: KR 2025-10-27 regular session has not ended (last label) 2025-10-27T15:31:00+09:00 — fills not written
+runCommand	TestRunCommandRefusals	stages=0	OK	call-err a233: KR 2025-10-27 fills input: a233: KR 2025-10-27 regular session has not ended (last label) 2025-10-27T15:31:00+09:00 — fills not written (HTTP attempts 3)
+Run	TestRunCommandRefusals	stages=0	OK	call-ok
+runCommand	TestRunCommandRefusals	stages=0	OK	call-ok
+Run	TestRunCommandRefusals	stages=1	OK	call-err a233: KR 2025-10-27 signals input: a233: official API auth failed — stage not written
+runCommand	TestRunCommandRefusals	stages=1	OK	call-err a233: KR 2025-10-27 signals input: a233: official API auth failed — stage not written (HTTP attempts 4) (disclosure HTTP attempts 0)
+Run	TestRunRefusesStageOnTransientFailure	stages=0	OK	call-ok
+runCommand	TestRunRefusesStageOnTransientFailure	stages=0	OK	call-ok
+Run	TestRunRefusesStageOnTransientFailure	stages=1	OK	call-err a233: KR 2025-10-27 signals input: a233: official API transient failure (call_cap) — stage not written, rerun later
+runCommand	TestRunRefusesStageOnTransientFailure	stages=1	OK	call-err a233: KR 2025-10-27 signals input: a233: official API transient failure (call_cap) — stage not written, rerun later (HTTP attempts 3) (disclosure HTTP attempts 0) — 호출 상한 도달: --max-calls 를 올려 다시 실행
+Run	TestRunRefusesStageOnTransientFailure	stages=1	OK	call-err a233: KR 2025-10-27 signals input: a233: official API transient failure (official_server) — stage not written, rerun later
+runCommand	TestRunRefusesStageOnTransientFailure	stages=1	OK	call-err a233: KR 2025-10-27 signals input: a233: official API transient failure (official_server) — stage not written, rerun later (HTTP attempts 6) (disclosure HTTP attempts 0)
+Run	TestRunRefusesStageOnTransientFailure	stages=1	OK	call-ok
+runCommand	TestRunRefusesStageOnTransientFailure	stages=1	OK	call-ok
+Run	TestRunUSResumesSignalsAfterFillsOnly	stages=0	OK	call-ok
+Run	TestRunUSResumesSignalsAfterFillsOnly	stages=1	OK	call-err a233: US 2025-10-27 signals input: a233: official API transient failure (official_server) — stage not written, rerun later
+runCommand	TestRunUSResumesSignalsAfterFillsOnly	stages=0	OK	call-err a233: US 2025-10-27 signals input: a233: official API transient failure (official_server) — stage not written, rerun later (HTTP attempts 6) (disclosure HTTP attempts 0)
+Run	TestRunUSResumesSignalsAfterFillsOnly	stages=1	OK	call-ok
+runCommand	TestRunUSResumesSignalsAfterFillsOnly	stages=1	OK	call-ok
+Run	TestUnconfirmedUniverseIsRecordedNotReused	stages=0	OK	call-ok
+runCommand	TestUnconfirmedUniverseIsRecordedNotReused	stages=0	OK	call-ok
+Run	TestUnconfirmedUniverseIsRecordedNotReused	stages=1	OK	call-ok
+runCommand	TestUnconfirmedUniverseIsRecordedNotReused	stages=1	OK	call-ok
+Run	TestUnconfirmedUniverseIsRecordedNotReused	stages=2	OK	call-ok
+runCommand	TestUnconfirmedUniverseIsRecordedNotReused	stages=2	OK	call-ok
+Run	TestUnconfirmedUniverseIsRecordedNotReused	stages=3	OK	call-ok
+runCommand	TestUnconfirmedUniverseIsRecordedNotReused	stages=3	OK	call-ok
+Run	TestRunDisclosureArgs	stages=0	OK	call-ok
+runCommand	TestRunDisclosureArgs	stages=0	OK	call-ok
+Run	TestRunDisclosureArgs	stages=1	OK	call-ok
+runCommand	TestRunDisclosureArgs	stages=1	OK	call-ok
+Run	TestRunDisclosureArgs	stages=2	OK	call-err a233: US 2025-10-27 fills input: a233: US 2025-10-27 regular session has not ended (last label) 2025-10-27T16:00:00-04:00 — fills not written
+runCommand	TestRunDisclosureArgs	stages=2	OK	call-err a233: US 2025-10-27 fills input: a233: US 2025-10-27 regular session has not ended (last label) 2025-10-27T16:00:00-04:00 — fills not written (HTTP attempts 3) (disclosure HTTP attempts 0)
+Run	TestRunKRLaneAEndToEnd	stages=0	OK	call-ok
+runCommand	TestRunKRLaneAEndToEnd	stages=0	OK	call-ok
+Run	TestRunKRLaneAEndToEnd	stages=1	OK	call-ok
+runCommand	TestRunKRLaneAEndToEnd	stages=1	OK	call-ok
+Report	TestRunKRLaneAEndToEnd	stages=2	OK	call-ok
+Run	TestRunDisclosureCapAndTransientResume	stages=0	OK	call-ok
+runCommand	TestRunDisclosureCapAndTransientResume	stages=0	OK	call-ok
+Run	TestRunDisclosureCapAndTransientResume	stages=1	OK	call-err a233: KR 2026-11-16 signals input: a233: lane A KR 2026-11-16 000010: a233: opendart opendart.fss.or.kr/api/fnlttSinglAcntAll.json: http_status (503)
+runCommand	TestRunDisclosureCapAndTransientResume	stages=1	OK	call-err a233: KR 2026-11-16 signals input: a233: lane A KR 2026-11-16 000010: a233: opendart opendart.fss.or.kr/api/fnlttSinglAcntAll.json: http_status (503) (HTTP attempts 10) (disclosure HTTP attempts 8)
+Run	TestRunDisclosureCapAndTransientResume	stages=1	OK	call-ok
+runCommand	TestRunDisclosureCapAndTransientResume	stages=1	OK	call-ok
+Run	TestRunSkipsDisclosureWhenOfficialAlreadyFailed	stages=0	OK	call-ok
+runCommand	TestRunSkipsDisclosureWhenOfficialAlreadyFailed	stages=0	OK	call-ok
+runCommand	TestRunSkipsDisclosureWhenOfficialAlreadyFailed	stages=1	OK	call-err a233: KR 2026-11-16 index daily KOSPI unconfirmed (call_cap) — trading-day list undecidable, nothing written (HTTP attempts 1) (disclosure HTTP attempts 0) — 호출 상한 도달: --max-calls 를 올려 다시 실행
+runCommand	TestRunSkipsDisclosureWhenOfficialAlreadyFailed	stages=1	OK	call-err a233: KR 2026-11-16 calendar unconfirmed (call_cap) — day undecidable, nothing written (HTTP attempts 2) (disclosure HTTP attempts 0) — 호출 상한 도달: --max-calls 를 올려 다시 실행
+Run	TestRunSkipsDisclosureWhenOfficialAlreadyFailed	stages=1	OK	call-err a233: KR 2026-11-16 signals input: a233: official API transient failure (call_cap) — stage not written, rerun later
+runCommand	TestRunSkipsDisclosureWhenOfficialAlreadyFailed	stages=1	OK	call-err a233: KR 2026-11-16 signals input: a233: official API transient failure (call_cap) — stage not written, rerun later (HTTP attempts 3) (disclosure HTTP attempts 0) — 호출 상한 도달: --max-calls 를 올려 다시 실행
+Run	TestRunSkipsDisclosureWhenOfficialAlreadyFailed	stages=1	OK	call-err a233: KR 2026-11-16 signals input: a233: official API transient failure (call_cap) — stage not written, rerun later
+runCommand	TestRunSkipsDisclosureWhenOfficialAlreadyFailed	stages=1	OK	call-err a233: KR 2026-11-16 signals input: a233: official API transient failure (call_cap) — stage not written, rerun later (HTTP attempts 4) (disclosure HTTP attempts 0) — 호출 상한 도달: --max-calls 를 올려 다시 실행
+Run	TestRunSkipsDisclosureWhenOfficialAlreadyFailed	stages=1	OK	call-err a233: KR 2026-11-16 signals input: a233: official API transient failure (call_cap) — stage not written, rerun later
+runCommand	TestRunSkipsDisclosureWhenOfficialAlreadyFailed	stages=1	OK	call-err a233: KR 2026-11-16 signals input: a233: official API transient failure (call_cap) — stage not written, rerun later (HTTP attempts 5) (disclosure HTTP attempts 0) — 호출 상한 도달: --max-calls 를 올려 다시 실행
+Run	TestRunSkipsDisclosureWhenOfficialAlreadyFailed	stages=1	OK	call-err a233: KR 2026-11-16 signals input: a233: official API transient failure (call_cap) — stage not written, rerun later
+runCommand	TestRunSkipsDisclosureWhenOfficialAlreadyFailed	stages=1	OK	call-err a233: KR 2026-11-16 signals input: a233: official API transient failure (call_cap) — stage not written, rerun later (HTTP attempts 6) (disclosure HTTP attempts 0) — 호출 상한 도달: --max-calls 를 올려 다시 실행
+Run	TestRunSkipsDisclosureWhenOfficialAlreadyFailed	stages=1	OK	call-err a233: KR 2026-11-16 signals input: a233: official API transient failure (call_cap) — stage not written, rerun later
+runCommand	TestRunSkipsDisclosureWhenOfficialAlreadyFailed	stages=1	OK	call-err a233: KR 2026-11-16 signals input: a233: official API transient failure (call_cap) — stage not written, rerun later (HTTP attempts 7) (disclosure HTTP attempts 0) — 호출 상한 도달: --max-calls 를 올려 다시 실행
+Run	TestRunSkipsDisclosureWhenOfficialAlreadyFailed	stages=1	OK	call-err a233: KR 2026-11-16 signals input: a233: official API transient failure (call_cap) — stage not written, rerun later
+runCommand	TestRunSkipsDisclosureWhenOfficialAlreadyFailed	stages=1	OK	call-err a233: KR 2026-11-16 signals input: a233: official API transient failure (call_cap) — stage not written, rerun later (HTTP attempts 8) (disclosure HTTP attempts 0) — 호출 상한 도달: --max-calls 를 올려 다시 실행
+Run	TestRunSkipsDisclosureWhenOfficialAlreadyFailed	stages=1	OK	call-err a233: KR 2026-11-16 signals input: a233: official API transient failure (call_cap) — stage not written, rerun later
+runCommand	TestRunSkipsDisclosureWhenOfficialAlreadyFailed	stages=1	OK	call-err a233: KR 2026-11-16 signals input: a233: official API transient failure (call_cap) — stage not written, rerun later (HTTP attempts 9) (disclosure HTTP attempts 0) — 호출 상한 도달: --max-calls 를 올려 다시 실행
+Run	TestRunSkipsDisclosureWhenOfficialAlreadyFailed	stages=1	OK	call-ok
+runCommand	TestRunSkipsDisclosureWhenOfficialAlreadyFailed	stages=1	OK	call-ok
+Run	TestRunUSResumesNextDayAfterFillsOnlyDay	stages=0	OK	call-ok
+Run	TestRunUSResumesNextDayAfterFillsOnlyDay	stages=1	OK	call-err a233: US 2025-10-27 signals input: a233: official API transient failure (official_server) — stage not written, rerun later
+runCommand	TestRunUSResumesNextDayAfterFillsOnlyDay	stages=0	OK	call-err a233: US 2025-10-27 signals input: a233: official API transient failure (official_server) — stage not written, rerun later (HTTP attempts 6) (disclosure HTTP attempts 0)
+Run	TestRunUSResumesNextDayAfterFillsOnlyDay	stages=1	OK	call-ok
+Run	TestRunUSResumesNextDayAfterFillsOnlyDay	stages=3	OK	call-ok
+runCommand	TestRunUSResumesNextDayAfterFillsOnlyDay	stages=1	OK	call-ok
+Run	TestRunPrintsHTTPAttempts	stages=0	OK	call-ok
+runCommand	TestRunPrintsHTTPAttempts	stages=0	OK	call-ok
+runCommand	TestRunCallCapAsksToRaiseMaxCalls	stages=0	OK	call-err a233: KR 2025-10-27 index daily KOSPI unconfirmed (call_cap) — trading-day list undecidable, nothing written (HTTP attempts 1) — 호출 상한 도달: --max-calls 를 올려 다시 실행
+Run	TestRunCallCapAsksToRaiseMaxCalls	stages=0	OK	call-ok
+runCommand	TestRunCallCapAsksToRaiseMaxCalls	stages=0	OK	call-ok
+Run	TestRunCallCapAsksToRaiseMaxCalls	stages=1	OK	call-err a233: KR 2025-10-27 signals input: a233: official API transient failure (call_cap) — stage not written, rerun later
+runCommand	TestRunCallCapAsksToRaiseMaxCalls	stages=1	OK	call-err a233: KR 2025-10-27 signals input: a233: official API transient failure (call_cap) — stage not written, rerun later (HTTP attempts 3) (disclosure HTTP attempts 0) — 호출 상한 도달: --max-calls 를 올려 다시 실행
+Run	TestRunCallCapAsksToRaiseMaxCalls	stages=1	OK	call-err a233: KR 2025-10-27 signals input: a233: official API transient failure (official_server) — stage not written, rerun later
+runCommand	TestRunCallCapAsksToRaiseMaxCalls	stages=1	OK	call-err a233: KR 2025-10-27 signals input: a233: official API transient failure (official_server) — stage not written, rerun later (HTTP attempts 6) (disclosure HTTP attempts 0)
+Run	TestRunKRSignalsFloorIs2000KST	stages=0	OK	call-ok
+runCommand	TestRunKRSignalsFloorIs2000KST	stages=0	OK	call-ok
+Run	TestRunKRSignalsFloorIs2000KST	stages=1	OK	call-err a233: KR 2025-10-27 signals input: a233: KR 2025-10-27 daily bar has not closed (KR signals wait past 20:00 KST) 2025-10-27T20:00:00+09:00 — signals not written
+runCommand	TestRunKRSignalsFloorIs2000KST	stages=1	OK	call-err a233: KR 2025-10-27 signals input: a233: KR 2025-10-27 daily bar has not closed (KR signals wait past 20:00 KST) 2025-10-27T20:00:00+09:00 — signals not written (HTTP attempts 3) (disclosure HTTP attempts 0)
+Run	TestRunKRSignalsFloorIs2000KST	stages=1	OK	call-ok
+runCommand	TestRunKRSignalsFloorIs2000KST	stages=1	OK	call-ok
+Run	TestSupplierFloorsHoldOnEveryPath	stages=0	OK	call-err a233: KR 2025-10-27 fills input: a233: KR 2025-10-27 regular session has not ended (last label) 2025-10-27T15:31:00+09:00 — fills not written
+runCommand	TestSupplierFloorsHoldOnEveryPath	stages=0	OK	call-err a233: KR 2025-10-27 fills input: a233: KR 2025-10-27 regular session has not ended (last label) 2025-10-27T15:31:00+09:00 — fills not written (HTTP attempts 3)
+Run	TestSupplierFloorsHoldOnEveryPath	stages=0	OK	call-err a233: US 2025-10-27 fills input: a233: US 2025-10-27 regular session has not ended (last label) 2025-10-27T16:00:00-04:00 — fills not written
+runCommand	TestSupplierFloorsHoldOnEveryPath	stages=0	OK	call-err a233: US 2025-10-27 fills input: a233: US 2025-10-27 regular session has not ended (last label) 2025-10-27T16:00:00-04:00 — fills not written (HTTP attempts 3) (disclosure HTTP attempts 0)
+Run	TestRunRefusesWithoutDisclosureAssembler	stages=0	OK	call-ok
+Run	TestRunRefusesWithoutDisclosureAssembler	stages=1	OK	call-ok
+runCommand	TestRunRefusesWithoutDisclosureAssembler	stages=0	OK	call-ok
+Run	TestRunRefusesWithoutDisclosureAssembler	stages=2	OK	call-ok
+runCommand	TestRunRefusesWithoutDisclosureAssembler	stages=2	OK	call-ok
+Run	TestRunRefusesWithoutDisclosureAssembler	stages=0	OK	call-ok
+Run	TestRunRefusesWithoutDisclosureAssembler	stages=1	OK	call-ok
+runCommand	TestRunRefusesWithoutDisclosureAssembler	stages=0	OK	call-ok
+Run	TestUniverseRecordsFetchTime	stages=0	OK	call-ok
+runCommand	TestUniverseRecordsFetchTime	stages=0	OK	call-ok
+Run	TestUniverseRecordsFetchTime	stages=1	OK	call-ok
+runCommand	TestUniverseRecordsFetchTime	stages=1	OK	call-ok
+Run	TestUniverseRecordsFetchTime	stages=2	OK	call-ok
+runCommand	TestUniverseRecordsFetchTime	stages=2	OK	call-ok
+Run	TestUniverseRecordsFetchTime	stages=3	OK	call-ok
+runCommand	TestUniverseRecordsFetchTime	stages=3	OK	call-ok
+Run	TestReportCarriesUniverseBasisAndLateFetchCount	stages=0	OK	call-ok
+runCommand	TestReportCarriesUniverseBasisAndLateFetchCount	stages=0	OK	call-ok
+Run	TestReportCarriesUniverseBasisAndLateFetchCount	stages=1	OK	call-err a233: KR 2025-10-28 fills input: a233: KR 2025-10-28 regular session has not ended (last label) 2025-10-28T15:31:00+09:00 — fills not written
+runCommand	TestReportCarriesUniverseBasisAndLateFetchCount	stages=1	OK	call-err a233: KR 2025-10-28 fills input: a233: KR 2025-10-28 regular session has not ended (last label) 2025-10-28T15:31:00+09:00 — fills not written (HTTP attempts 10)
+Run	TestReportCarriesUniverseBasisAndLateFetchCount	stages=2	OK	call-ok
+runCommand	TestReportCarriesUniverseBasisAndLateFetchCount	stages=2	OK	call-ok
+Run	TestReportCarriesUniverseBasisAndLateFetchCount	stages=3	OK	call-ok
+runCommand	TestReportCarriesUniverseBasisAndLateFetchCount	stages=3	OK	call-ok
+Run	TestReportCarriesUniverseBasisAndLateFetchCount	stages=4	OK	call-ok
+Run	TestReportCarriesUniverseBasisAndLateFetchCount	stages=5	OK	call-ok
+runCommand	TestReportCarriesUniverseBasisAndLateFetchCount	stages=4	OK	call-ok
+Report	TestReportCarriesUniverseBasisAndLateFetchCount.func1	stages=6	OK	call-ok
+Run	TestReportCarriesUniverseBasisAndLateFetchCount	stages=0	OK	call-ok
+Run	TestReportCarriesUniverseBasisAndLateFetchCount	stages=1	OK	call-ok
+Run	TestReportCarriesUniverseBasisAndLateFetchCount	stages=2	OK	call-ok
+Run	TestReportCarriesUniverseBasisAndLateFetchCount	stages=3	OK	call-ok
+Run	TestReportCarriesUniverseBasisAndLateFetchCount	stages=4	OK	call-ok
+Run	TestReportCarriesUniverseBasisAndLateFetchCount	stages=5	OK	call-ok
+Report	TestReportCarriesUniverseBasisAndLateFetchCount	stages=6	OK	call-ok
+Run	TestReportRefusesUnreadableUniverseFetchTime	stages=0	OK	call-ok
+Run	TestReportRefusesUnreadableUniverseFetchTime	stages=1	OK	call-ok
+Report	TestReportRefusesUnreadableUniverseFetchTime	stages=2	OK	call-err report: a233: report: KR 2026-02-24 signals universe fetched_at: parsing time "" as "2006-01-02T15:04:05Z07:00": cannot parse "" as "2006"
+Run	TestRunRefusesRewriteBeforeOpening	stages=0	OK	call-ok
+runCommand	TestRunRefusesRewriteBeforeOpening	stages=0	OK	call-ok
+Run	TestRunRefusesRewriteBeforeOpening	stages=1	OK	call-ok
+runCommand	TestRunRefusesRewriteBeforeOpening	stages=1	OK	call-ok
+Run	TestRunRefusesRewriteBeforeOpening	stages=2	OK	call-ok
+runCommand	TestRunRefusesRewriteBeforeOpening	stages=2	OK	call-ok
+Run	TestRunRefusesRewriteBeforeOpening	stages=3	OK	call-ok
+Run	TestRunRefusesRewriteBeforeOpening	stages=4	OK	call-ok
+runCommand	TestRunRefusesRewriteBeforeOpening	stages=3	OK	call-ok
+Run	TestRunRefusesRewriteBeforeOpening	stages=5	OK	call-ok
+runCommand	TestRunRefusesRewriteBeforeOpening	stages=5	OK	call-ok
+Run	TestRunKRLaneBAveragingAcrossDays	stages=0	OK	call-ok
+runCommand	TestRunKRLaneBAveragingAcrossDays	stages=0	OK	call-ok
+Run	TestRunKRLaneBAveragingAcrossDays	stages=1	OK	call-ok
+runCommand	TestRunKRLaneBAveragingAcrossDays	stages=1	OK	call-ok
+Run	TestRunKRLaneBAveragingAcrossDays	stages=2	OK	call-ok
+runCommand	TestRunKRLaneBAveragingAcrossDays	stages=2	OK	call-ok
+Run	TestRunKRLaneBAveragingAcrossDays	stages=3	OK	call-ok
+runCommand	TestRunKRLaneBAveragingAcrossDays	stages=3	OK	call-ok
+Run	TestRunKRLaneBAveragingAcrossDays	stages=4	OK	call-ok
+runCommand	TestRunKRLaneBAveragingAcrossDays	stages=4	OK	call-ok
+Run	TestRunKRLaneBAveragingAcrossDays	stages=7	OK	call-ok
+runCommand	TestRunKRLaneBAveragingAcrossDays	stages=7	OK	call-ok
+Run	TestRunKRFillsOpensNoDisclosureSession	stages=0	OK	call-ok
+runCommand	TestRunKRFillsOpensNoDisclosureSession	stages=0	OK	call-ok
+runCommand	TestRunKRFillsOpensNoDisclosureSession	stages=0	OK	call-err a233: KR 2026-11-16 index daily KOSPI unconfirmed (official_auth) — trading-day list undecidable, nothing written (HTTP attempts 1)
+Run	TestRunSignalsAuthFailureMakesNoDisclosureCall	stages=0	OK	call-ok
+runCommand	TestRunSignalsAuthFailureMakesNoDisclosureCall	stages=0	OK	call-ok
+Run	TestRunSignalsAuthFailureMakesNoDisclosureCall	stages=1	OK	call-err a233: KR 2026-11-16 signals input: a233: official API auth failed — stage not written
+runCommand	TestRunSignalsAuthFailureMakesNoDisclosureCall	stages=1	OK	call-err a233: KR 2026-11-16 signals input: a233: official API auth failed — stage not written (HTTP attempts 9) (disclosure HTTP attempts 0)
+Run	TestRunUSLaneAReachesGapRule	stages=0	OK	call-ok
+Run	TestRunUSLaneAReachesGapRule	stages=1	OK	call-ok
+runCommand	TestRunUSLaneAReachesGapRule	stages=0	OK	call-ok
+Run	TestRunUSLaneAReachesGapRule	stages=2	OK	call-ok
+Run	TestRunUSLaneAReachesGapRule	stages=3	OK	call-ok
+runCommand	TestRunUSLaneAReachesGapRule	stages=2	OK	call-ok
+Run	TestRunUSLaneAReachesGapRule	stages=0	OK	call-ok
+Run	TestRunUSLaneAReachesGapRule	stages=1	OK	call-ok
+runCommand	TestRunUSLaneAReachesGapRule	stages=0	OK	call-ok
+Run	TestRunUSLaneAReachesGapRule	stages=2	OK	call-ok
+Run	TestRunUSLaneAReachesGapRule	stages=3	OK	call-ok
+runCommand	TestRunUSLaneAReachesGapRule	stages=2	OK	call-ok
+Run	TestRunUSForm4OnOffIdentical	stages=0	OK	call-ok
+Run	TestRunUSForm4OnOffIdentical	stages=1	OK	call-ok
+runCommand	TestRunUSForm4OnOffIdentical	stages=0	OK	call-ok
+Run	TestRunUSForm4OnOffIdentical	stages=2	OK	call-ok
+Run	TestRunUSForm4OnOffIdentical	stages=3	OK	call-ok
+runCommand	TestRunUSForm4OnOffIdentical	stages=2	OK	call-ok
+Run	TestRunUSForm4OnOffIdentical	stages=0	OK	call-ok
+Run	TestRunUSForm4OnOffIdentical	stages=1	OK	call-ok
+runCommand	TestRunUSForm4OnOffIdentical	stages=0	OK	call-ok
+Run	TestRunUSForm4OnOffIdentical	stages=2	OK	call-ok
+Run	TestRunUSForm4OnOffIdentical	stages=3	OK	call-ok
+runCommand	TestRunUSForm4OnOffIdentical	stages=2	OK	call-ok
+Run	TestRunKRLimitWritesDeferredStage	stages=0	OK	call-ok
+runCommand	TestRunKRLimitWritesDeferredStage	stages=0	OK	call-ok
+Run	TestRunKRLimitWritesDeferredStage	stages=1	OK	call-ok
+runCommand	TestRunKRLimitWritesDeferredStage	stages=1	OK	call-ok
+Report	TestRunKRLimitWritesDeferredStage	stages=2	OK	call-ok
+Run	TestRunKRLateSignalsIsBackfill	stages=0	OK	call-ok
+runCommand	TestRunKRLateSignalsIsBackfill	stages=0	OK	call-ok
+Run	TestRunKRLateSignalsIsBackfill	stages=1	OK	call-ok
+runCommand	TestRunKRLateSignalsIsBackfill	stages=1	OK	call-ok
+Report	TestRunKRLateSignalsIsBackfill	stages=2	OK	call-ok
+Run	TestRunKRFillsBackfillsSignalsCacheOnly	stages=0	OK	call-ok
+runCommand	TestRunKRFillsBackfillsSignalsCacheOnly	stages=0	OK	call-ok
+Run	TestRunKRFillsBackfillsSignalsCacheOnly	stages=1	OK	call-ok
+runCommand	TestRunKRFillsBackfillsSignalsCacheOnly	stages=1	OK	call-ok
+Run	TestRunKRFillsBackfillsSignalsCacheOnly.func3	stages=0	OK	call-ok
+runCommand	TestRunKRFillsBackfillsSignalsCacheOnly.func3	stages=0	OK	call-ok
+Run	TestRunKRFillsBackfillsSignalsCacheOnly.func3	stages=1	OK	call-ok
+runCommand	TestRunKRFillsBackfillsSignalsCacheOnly.func3	stages=1	OK	call-ok
+Run	TestRunKRFillsBackfillsSignalsCacheOnly.func3	stages=0	OK	call-ok
+runCommand	TestRunKRFillsBackfillsSignalsCacheOnly.func3	stages=0	OK	call-ok
+Run	TestRunKRFillsBackfillsSignalsCacheOnly.func3	stages=1	OK	call-ok
+runCommand	TestRunKRFillsBackfillsSignalsCacheOnly.func3	stages=1	OK	call-ok
+Run	TestRunUSSkippedDayIsBackfillPerStage	stages=0	OK	call-ok
+Run	TestRunUSSkippedDayIsBackfillPerStage	stages=1	OK	call-ok
+runCommand	TestRunUSSkippedDayIsBackfillPerStage	stages=0	OK	call-ok
+Run	TestRunUSSkippedDayIsBackfillPerStage	stages=2	OK	call-ok
+Run	TestRunUSSkippedDayIsBackfillPerStage	stages=5	OK	call-ok
+runCommand	TestRunUSSkippedDayIsBackfillPerStage	stages=2	OK	call-ok
+Run	TestRunUSFutureCalendarFailureMakesNoEDGARCall.func1	stages=0	OK	call-ok
+Run	TestRunUSFutureCalendarFailureMakesNoEDGARCall.func1	stages=1	OK	call-err a233: US 2026-12-04 signals input: a233: lane A US 2026-12-04 future trading days: a233: US 2026-12-04 future trading days: official API failed (official_server) — stage not written
+runCommand	TestRunUSFutureCalendarFailureMakesNoEDGARCall.func1	stages=0	OK	call-err a233: US 2026-12-04 signals input: a233: lane A US 2026-12-04 future trading days: a233: US 2026-12-04 future trading days: official API failed (official_server) — stage not written (HTTP attempts 14) (disclosure HTTP attempts 0)
+Run	TestRunUSFutureCalendarFailureMakesNoEDGARCall.func1	stages=0	OK	call-ok
+Run	TestRunUSFutureCalendarFailureMakesNoEDGARCall.func1	stages=1	OK	call-err a233: US 2026-12-04 signals input: a233: lane A US 2026-12-04 future trading days: a233: US 2026-12-04 future trading days: official API failed () — stage not written
+runCommand	TestRunUSFutureCalendarFailureMakesNoEDGARCall.func1	stages=0	OK	call-err a233: US 2026-12-04 signals input: a233: lane A US 2026-12-04 future trading days: a233: US 2026-12-04 future trading days: official API failed () — stage not written (HTTP attempts 14) (disclosure HTTP attempts 0)
+Run	TestRunUSReportHeadHasEarningsReasonLine	stages=0	OK	call-ok
+Run	TestRunUSReportHeadHasEarningsReasonLine	stages=1	OK	call-ok
+runCommand	TestRunUSReportHeadHasEarningsReasonLine	stages=0	OK	call-ok
+Run	TestRunUSReportHeadHasEarningsReasonLine	stages=2	OK	call-ok
+Run	TestRunUSReportHeadHasEarningsReasonLine	stages=3	OK	call-ok
+runCommand	TestRunUSReportHeadHasEarningsReasonLine	stages=2	OK	call-ok
+Report	TestRunUSReportHeadHasEarningsReasonLine	stages=4	OK	call-ok
+Run	TestRunStdoutListsEverySymbolPerStage.func1	stages=0	OK	call-ok
+runCommand	TestRunStdoutListsEverySymbolPerStage.func1	stages=0	OK	call-ok
+Run	TestRunStdoutListsEverySymbolPerStage.func1	stages=1	OK	call-ok
+runCommand	TestRunStdoutListsEverySymbolPerStage.func1	stages=1	OK	call-ok
+Run	TestRunStdoutListsEverySymbolPerStage.func1	stages=0	OK	call-ok
+runCommand	TestRunStdoutListsEverySymbolPerStage.func1	stages=0	OK	call-ok
+Run	TestRunStdoutListsEverySymbolPerStage.func1	stages=1	OK	call-ok
+runCommand	TestRunStdoutListsEverySymbolPerStage.func1	stages=1	OK	call-ok
+Run	TestStateRerunSameDayRefused	stages=0	OK	call-ok
+Run	TestStateRerunSameDayRefused	stages=1	OK	call-ok
+Run	TestStateRerunSameDayRefused	stages=2	OK	call-err a233: state stage already written: KR 2025-10-15 fills (last written 2025-10-15 signals)
+Run	TestStateRerunSameDayRefused	stages=2	OK	call-err a233: state stage already written: KR 2025-10-15 signals (last written 2025-10-15 signals)
+Run	TestStateRerunSameDayRefused	stages=2	OK	call-err a233: state stage already written: KR 2025-10-14 fills (last written 2025-10-15 signals)
+Run	TestStateSignalsNeedFills	stages=0	OK	call-err a233: KR 2025-10-15 signals needs that day's fills written just before
+Run	TestStateSignalsNeedFills.func1	stages=0	OK	call-ok
+Run	TestStateSignalsNeedFills.func1	stages=1	OK	call-ok
+Run	TestStateSignalsNeedFills	stages=2	OK	call-err a233: KR 2025-10-16 signals needs that day's fills written just before
+Run	TestStateSignalsNeedFills	stages=0	FAIL stages: a233: state KR 2025-10-15 has signals/ without fills/	call-err a233: state KR 2025-10-15 has signals/ without fills/
+Run	TestStateCrashResidueIgnored	stages=0	OK	call-err a233: KR 2025-10-15 signals needs that day's fills written just before
+Run	TestStateCrashResidueIgnored	stages=0	OK	call-ok
+Run	TestStateCrashResidueIgnored	stages=1	OK	call-ok
+Run	TestStateCrashResidueIgnored	stages=2	OK	call-ok
+Run	TestStateGapFillUpToTen	stages=0	OK	call-ok
+Run	TestStateGapFillUpToTen	stages=1	OK	call-ok
+Run	TestStateGapFillUpToTen	stages=2	OK	call-ok
+Run	TestStateGapFillElevenRefused	stages=0	OK	call-ok
+Run	TestStateGapFillElevenRefused	stages=1	OK	call-ok
+Run	TestStateGapFillElevenRefused	stages=2	OK	call-err a233: KR has 11 missing trading days before 2025-10-31 (max 10) — not filling
+Run	TestStateGapFillElevenRefused	stages=2	OK	call-ok
+Run	TestStateGapFillElevenRefused	stages=3	OK	call-err a233: KR has 11 missing trading days before 2025-10-31 (max 10) — not filling
+Run	TestStateGapFillElevenRefused	stages=3	OK	call-ok
+Run	TestStateUnconfirmedDayNotWritten	stages=0	OK	call-ok
+Run	TestStateUnconfirmedDayNotWritten	stages=1	OK	call-ok
+Run	TestStateUnconfirmedDayNotWritten	stages=2	OK	call-ok
+Run	TestStateUnconfirmedDayNotWritten	stages=3	OK	call-ok
+Run	TestStateUnconfirmedDayNotWritten	stages=4	OK	call-err a233: KR fill phase for 2026-02-26: daily P has no bar before the day (held or pending)
+Run	TestStateUnconfirmedDayNotWritten	stages=4	OK	call-ok
+Run	TestStateUnconfirmedDayNotWritten	stages=5	OK	call-err a233: KR signal phase for 2026-02-26: daily P has no bar up to the day (held or pending)
+Run	TestStateInputsCarryNoSecrets	stages=0	OK	call-err a233: KR 2025-10-15 fills source 1 endpoint must be a bare name (no URL, query or contact)
+Run	TestStateInputsCarryNoSecrets	stages=0	OK	call-err a233: KR 2025-10-15 fills source 1 endpoint must be a bare name (no URL, query or contact)
+Run	TestStateInputsCarryNoSecrets	stages=0	OK	call-err a233: KR 2025-10-15 fills source 1 endpoint must be a bare name (no URL, query or contact)
+Run	TestStateInputsCarryNoSecrets	stages=0	OK	call-err a233: KR 2025-10-15 fills source 1 endpoint must be a bare name (no URL, query or contact)
+Run	TestStateRejectsSymlinkedTree	stages=0	OK	call-ok
+Run	TestStateRejectsSymlinkedTree	stages=1	OK	call-ok
+Run	TestStateRejectsSymlinkedTree	stages=2	OK	call-ok
+Run	TestStateRejectsSymlinkedTree	stages=3	OK	call-ok
+Run	TestStateRejectsSymlinkedTree	stages=4	OK	call-ok
+Run	TestStateRejectsSymlinkedTree	stages=5	OK	call-ok
+Run	TestStateRejectsSymlinkedTree	stages=6	OK	call-ok
+Run	TestStateRejectsSymlinkedTree	stages=7	OK	call-ok
+Run	TestStateRejectsSymlinkedTree	stages=8	OK	call-ok
+Run	TestStateRejectsSymlinkedTree	stages=9	OK	call-ok
+Run	TestStateRejectsSymlinkedTree	stages=10	OK	call-ok
+Run	TestStateRejectsSymlinkedTree	stages=11	OK	call-ok
+Run	TestStateRejectsMalformedTree	stages=0	OK	call-ok
+Run	TestStateRejectsMalformedTree	stages=1	OK	call-ok
+Run	TestStateRejectsMalformedTree	stages=2	OK	call-ok
+Run	TestStateRejectsMalformedTree	stages=3	OK	call-ok
+Run	TestStateRejectsMalformedTree	stages=4	OK	call-ok
+Run	TestStateRejectsMalformedTree	stages=5	OK	call-ok
+Run	TestStateRejectsMalformedTree	stages=6	OK	call-ok
+Run	TestStateRejectsMalformedTree	stages=7	OK	call-ok
+Run	TestStateRejectsMalformedTree	stages=8	OK	call-ok
+Run	TestStateRejectsMalformedTree	stages=9	OK	call-ok
+Run	TestStateRejectsMalformedTree	stages=10	OK	call-ok
+Run	TestStateRejectsMalformedTree	stages=11	OK	call-ok
+Run	TestStateRunRefusesBadArgsAndInputs	stages=0	OK	call-ok
+Run	TestStateRunRefusesBadArgsAndInputs	stages=1	OK	call-ok
+Run	TestStateRunRefusesBadArgsAndInputs.func7	stages=2	OK	call-err a233: unknown stage "bogus"
+Run	TestStateRunRefusesBadArgsAndInputs.func7	stages=2	OK	call-err a233: KR 2030-01-02 is not in the trading-day list
+Run	TestStateRunRefusesBadArgsAndInputs.func7	stages=2	OK	call-err a233: KR last written day 2025-10-15 is not in the trading-day list
+Run	TestStateRunRefusesBadArgsAndInputs.func7	stages=2	OK	call-err a233: stage input is KR 2025-10-17 fills, want KR 2025-10-16 fills
+Run	TestStateRunRefusesBadArgsAndInputs.func7	stages=2	OK	call-err a233: stage input is US 2025-10-16 fills, want KR 2025-10-16 fills
+Run	TestStateRunRefusesBadArgsAndInputs.func7	stages=2	OK	call-err a233: KR 2025-10-16 fills input has no minute fills
+Run	TestStateRunRefusesBadArgsAndInputs.func7	stages=2	OK	call-ok
+Run	TestStateRunRefusesBadArgsAndInputs.func7	stages=3	OK	call-err a233: KR 2025-10-16 signals input carries minute fills
+Run	TestStateRunRefusesBadArgsAndInputs.func7	stages=2	OK	call-err a233: KR 2025-10-16 fills source 0 endpoint must be a bare name (no URL, query or contact)
+Report	TestT1RegimeUnjudgedStreakPerMarket	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestT1RegimeUnjudgedStreakPerMarket	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestT1RegimeUnjudgedStreakPerMarket	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestT1RegimeUnjudgedStreakPerMarket	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestV4RegimeUnjudgedStreakLine	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestV4RegimeUnjudgedStreakLine	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestV4RegimeUnjudgedStreakLine	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestV4RegimeUnjudgedStreakLine	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestV4CapExcessReportLine	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestV4CapExcessReportLine	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestV4bCarriedReportLine	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestV4bCarriedReportLine	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestV5dOldLedgerReportUnchanged	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestV5dReportCountsATRZeroWithMissing.func1	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestV5dReportCountsATRZeroWithMissing.func1	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Run	TestVerifyCleanStatePasses	stages=0	OK	call-ok
+Run	TestVerifyCleanStatePasses	stages=1	OK	call-ok
+Run	TestVerifyCleanStatePasses	stages=2	OK	call-ok
+Run	TestVerifyCleanStatePasses	stages=3	OK	call-ok
+Run	TestVerifyCleanStatePasses	stages=4	OK	call-ok
+Run	TestVerifyCleanStatePasses	stages=5	OK	call-ok
+Run	TestVerifyCleanStatePasses	stages=6	OK	call-ok
+Run	TestVerifyCleanStatePasses	stages=7	OK	call-ok
+Run	TestVerifyCleanStatePasses	stages=8	OK	call-ok
+Run	TestVerifyCleanStatePasses	stages=9	OK	call-ok
+Run	TestVerifyCleanStatePasses	stages=10	OK	call-ok
+Run	TestVerifyCleanStatePasses	stages=11	OK	call-ok
+Run	TestVerifyCatchesTamper	stages=0	OK	call-ok
+Run	TestVerifyCatchesTamper	stages=1	OK	call-ok
+Run	TestVerifyCatchesTamper	stages=2	OK	call-ok
+Run	TestVerifyCatchesTamper	stages=3	OK	call-ok
+Run	TestVerifyCatchesTamper	stages=4	OK	call-ok
+Run	TestVerifyCatchesTamper	stages=5	OK	call-ok
+Run	TestVerifyCatchesTamper	stages=6	OK	call-ok
+Run	TestVerifyCatchesTamper	stages=7	OK	call-ok
+Run	TestVerifyCatchesTamper	stages=8	OK	call-ok
+Run	TestVerifyCatchesTamper	stages=9	OK	call-ok
+Run	TestVerifyCatchesTamper	stages=10	OK	call-ok
+Run	TestVerifyCatchesTamper	stages=11	OK	call-ok
+Report	TestW3ca6AuditUnreadByCode	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestW3ca6AuditJudgeFailHead.func1	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestW3ca6AuditJudgeFailHead.func1	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestW3ca6AuditJudgeFailHead.func1	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestW3ca6AuditJudgeFailHead.func1	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestW3ca6AuditJudgeFailHead.func1	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestW3ca6AuditJudgeFailHead.func1	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestW3ca6AuditJudgeFailHead.func1	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestW3ca6ReportAbsentLine.func1	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestW3ca6ReportAbsentLine.func1	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestW3ca6ReportAbsentLine.func1	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestW3ca6ReportAbsentLine.func1	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestW3ca6StreakLabel	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestW3ca6ReportAbsentSymbolNotDay.func1	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestW3ca6ReportAbsentSymbolNotDay.func1	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestW3ca8ReportCountsNewCodes	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestW3ca8ReportCountsNewCodes	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestW3cbHeadWarningFirst	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestW3cbHalfUnavailableShown	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestW3cbHalfUnavailableShown	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestW3cbEntryLadderAveragingReasons	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestW3cbEntryLadderAveragingReasons	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestW3cbUpsideNonPositiveHeld	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestW3cbUpsideNonPositiveHeld	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestW3cbUpsideNonPositiveHeld	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestW3cbLogicStopRatio	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestW3cbLogicStopRatio	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestW3cbLogicStopRatio	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestW3cbBadRecordValuesFailReport.func1	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-err report: a233: report: 2027-01-04 S upside_nonpositive "1/20" is positive
+Report	TestW3cbBadRecordValuesFailReport.func1	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-err report: a233: report: bad upside_nonpositive "minus"
+Report	TestW3cbBadRecordValuesFailReport.func1	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-err report: a233: report: bad logic_stop_ratio "x"
+Report	TestW3cbBadRecordValuesFailReport.func1	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-err report: a233: report: bad upside_nonpositive "-2/40"
+Report	TestW3cbBadRecordValuesFailReport.func1	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-err report: a233: report: bad upside_nonpositive "-0x10"
+Report	TestW3cbBadRecordValuesFailReport.func1	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-err report: a233: report: 2027-01-04 S logic_stop_ratio "29/100" is below the threshold
+Report	TestW3cbExitsOneLinePerFill	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestW3cbExitsOneLinePerFill	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestW3ccHeldNoncleanList	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestW3ccHeldNoncleanList	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestW3ccHeldNoncleanList	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestW3ccRevertLineSecond	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestW3ccRevertLineSecond	stages=0	FAIL mismatch US 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestW3ccAuditUnconfirmedRatio	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestW3ccAuditUnconfirmedRatio	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestW3ccAuditUnconfirmedRatio	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestW3ccAuditUnconfirmedRatio	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestW3ccAuditUnconfirmedRatio	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestW3ccAuditUnconfirmedRatio	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestW3ccAuditUnconfirmedRatio	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestW3ccAuditUnconfirmedRatio	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestW3ccAuditUnconfirmedRatio	stages=0	FAIL mismatch US 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestW3ccUnjudgedStreak	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestW3ccUnjudgedStreak	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestW3ccUnjudgedStreak	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestW3ccUnjudgedStreak	stages=0	FAIL mismatch US 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestW3ccUnjudgedStreakClosedRun	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestW3ccUnjudgedStreakOneSymbol	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestW3ccUnjudgedStreakOneSymbol	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestW3ccLaneAOtherTakeProfitMarkets	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestW3ccLaneAOtherTakeProfitMarkets	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestW3ccHeldNoncleanOneLine	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestW3ccLadderExhaustedHeldOnly	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestW3ccUnknownExitReasons	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestW3ccLaneAOtherTakeProfit	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestW3ccLaneAOtherTakeProfit	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestW3ccAuditUnknownOutcomeFails	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-err report: a233: report: 2027-01-04 B audit outcome "" is not a known outcome
+Report	TestW3ccAuditUnknownOutcomeFails	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-err report: a233: report: 2027-01-04 B audit outcome "other" is not a known outcome
+Report	TestW3ccAuditUnknownOutcomeFails	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-err report: a233: report: 2027-01-04 B audit outcome "Pass" is not a known outcome
+Report	TestW3ccAuditUnknownOutcomeFails	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-err report: a233: report: 2027-01-04 B audit outcome "pass " is not a known outcome
+Report	TestW3ccAuditUnknownOutcomeFails	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-err report: a233: report: 2027-01-04 H audit outcome "x" is not a known outcome
+Report	TestW3ccAuditUnknownOutcomeFails	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestW3ccAuditUnknownOutcomeFails	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok
+Report	TestW3ccAuditUnknownOutcomeFails	stages=0	FAIL mismatch KR 2027-01-04 fills/accounts.json: inputs.json(sha256 — 입력이 바뀜)	call-ok

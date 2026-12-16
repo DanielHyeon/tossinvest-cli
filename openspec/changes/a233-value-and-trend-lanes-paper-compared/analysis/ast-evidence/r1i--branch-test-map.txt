@@ -1,0 +1,69 @@
+# a233 r1i Branch Test Map — harness/r1d2_flm/btm.py <root> 143f2fb74 f52a38144 r1i <함수 10> (편집 전 = 143f2fb74, 편집 후 = r1i 마지막 코드 커밋 f52a38144 — r1h 병합 a8e118d30 전)
+# 함수 목록은 logic-map --list 로 두 리비전의 함수 본문을 견줘 센 것(바뀐 기존 함수 10, 사라진 함수 0). 편집 전 AST 는 편집 전 작업 트리에서 뽑은 것과 바이트 같음, Manager AST(Verify · Run · runCommand · RegimeAt)와도 같음.
+
+## Verify (tools/a233-lane-paper-compare/verify.go) 분기 8 → 2 · 반환 6 → 3
+  - 사라짐 B1 range @18: for _, m := range []Market{MarketKR, MarketUS} {
+  같음 1개 (번호만 바뀜: B2→B1)
+  - 사라짐 B3 range @24: for _, ref := range refs {
+  - 사라짐 B4 if @27: if err != nil {
+  - 사라짐 B5 if @32: if err != nil {
+  - 사라짐 B6 for @35: for i := 1; i < len(stateFiles); i++ {
+  - 사라짐 B7 if @36: if !bytes.Equal(got[i], stored[i]) {
+  같음 1개 (번호만 바뀜: B8→B2)
+
+## Run (tools/a233-lane-paper-compare/state.go) 분기 22 → 20 · 반환 18 → 17
+  같음 4개
+  + 새로 B5 if @497: if err != nil {
+  같음 10개 (번호만 바뀜: B5→B6, B6→B7, B7→B8, B8→B9, B9→B10, B10→B11, B11→B12, B12→B13, B13→B14, B14→B15)
+  - 사라짐 B15 if @531: if len(refs) > 0 {
+  - 사라짐 B16 if @532: if prev, err = readLedger(refs[len(refs)-1]); err != nil {
+  - 사라짐 B17 if @539: if err != nil {
+  같음 5개 (번호만 바뀜: B18→B16, B19→B17, B20→B18, B21→B19, B22→B20)
+
+## runCommand (tools/a233-lane-paper-compare/run_cmd.go) 분기 37 → 38 · 반환 24 → 25
+  같음 24개
+  + 새로 B25 if @204: if _, _, err := verifyState(state, &stamp); err != nil {
+  같음 13개 (번호만 바뀜: B25→B26, B26→B27, B27→B28, B28→B29, B29→B30, B30→B31, B31→B32, B32→B33, B33→B34, B34→B35, B35→B36, B36→B37, B37→B38)
+
+## RegimeAt (tools/a233-lane-paper-compare/regime.go) 분기 15 → 17 · 반환 9 → 10
+  같음 8개
+  + 새로 B9 if @186: if bad, gap := indexBarDefects(avail[n-ma200Days:], tradingDays); len(bad) > 0 || len(gap) > 0 {
+  + 새로 B10 if @188: if len(bad) > 0 {
+  같음 7개 (번호만 바뀜: B9→B11, B10→B12, B11→B13, B12→B14, B13→B15, B14→B16, B15→B17)
+
+## dailyCloses (tools/a233-lane-paper-compare/regime.go) 분기 6 → 6 · 반환 6 → 6
+  같음 6개
+
+## newDayCtx (tools/a233-lane-paper-compare/account_day.go) 분기 6 → 6 · 반환 2 → 2
+  같음 6개
+
+## reporter.head (tools/a233-lane-paper-compare/report.go) 분기 58 → 58 · 반환 26 → 26
+  같음 32개
+  - 사라짐 B33 if @665: if c := l.acc.Ledger.Progress[m].Regime.Code; c == ReasonMA200Unavailable || c == ReasonRegimeBarStale {
+  + 새로 B33 if @665: if regimeUnjudged(l.acc.Ledger.Progress[m].Regime.Code) {
+  같음 25개
+
+## reporter.regimeUnjudgedStreakLine (tools/a233-lane-paper-compare/report_v4.go) 분기 10 → 10 · 반환 0 → 0
+  같음 2개
+  - 사라짐 B3 if @27: if c := l.acc.Ledger.Progress[m].Regime.Code; c == ReasonMA200Unavailable || c == ReasonRegimeBarStale {
+  + 새로 B3 if @27: if c := l.acc.Ledger.Progress[m].Regime.Code; regimeUnjudged(c) {
+  같음 7개
+
+## dailySeries (tools/a233-lane-paper-compare/regime_test.go) 분기 4 → 4 · 반환 1 → 1
+  같음 4개
+
+## TestRulesStampVerifyNote (tools/a233-lane-paper-compare/rules_stamp_test.go) 분기 5 → 5 · 반환 0 → 0
+  같음 4개
+  - 사라짐 B5 if @277: if want := " — 이 단계에 찍힌 규칙 판 " + stampLabel(*tc.stamp); !strings.HasSuffix(err.Error(), want) {
+  + 새로 B5 if @278: if want := " — 이 단계에 찍힌 규칙 판 " + stampLabel(*tc.stamp); !strings.HasSuffix(strings.SplitN(err.Error(), "\n", 2)[0], want) {
+
+
+## 새 · 바뀐 분기 → 시험
+- Verify B1(err) · B2(n == 0): TestR1iVerifyReasonsAndList(사유 글자 · 목록) · verify_test.go TestVerifyCleanStatePasses · TestVerifyEmptyStateIsAnError(0 단계 오류), Verify 사라진 B1·B3~B7 은 verify_gate.go verifyState 로 옮김(같은 시험이 잼)
+- Run B5(verifyState 거절): TestR1iRunAndVerifyChangeNothing(state_mismatch · 트리 불변) · TestR1iRunRefusesBeforeOpening(행 1~5) · 이어 쓰기(사라진 B15~B17 대체): TestR1iRunWritesFromVerifiedLedger · TestR1iRunEmptyStatePasses(0 단계 통과)
+- runCommand B25(verifyState 거절 → HTTP 0): TestR1iRunRefusesBeforeOpening(opened · discOpens · hits 0, state_other_edition 제안 경로 · 폴더 안 만듦)
+- RegimeAt B9(결손 있음) · B10(malformed 가 이김): TestR1iRegimeIndexGuard 16 경우(경계 · 순서 · 둘 다) · TestR1iIndexDefectBlocksBuys
+- reporter.head B33 · regimeUnjudgedStreakLine B3(판정 불가 목록 한 곳): TestR1iUnjudgedCodesOneList · TestR1iIndexDefectReportLine(연속 경고에 새 코드) · TestV4RegimeUnjudgedStreakLine(옛 코드)
+- dailyCloses(분기 변화 0 — high · low 칸만 채움): TestR1iRegimeIndexGuard 의 high_empty · low_not_a_decimal · high<low
+- dailySeries(분기 변화 0 — 시험 생성기 고저 채움): TestRegime199Versus200Bars · TestRegimeRules · TestRegimeStaleLastBar 가 새 규칙 아래 그대로 통과
+- TestRulesStampVerifyNote B5: 시험 함수 자신(단언을 첫 줄로 좁힘)

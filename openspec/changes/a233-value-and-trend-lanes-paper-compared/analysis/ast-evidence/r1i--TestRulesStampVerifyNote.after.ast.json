@@ -1,0 +1,242 @@
+{
+  "file": "tools/a233-lane-paper-compare/rules_stamp_test.go",
+  "source_sha256": "f7c6126bbc58d51fd039059a5bd88a38b347baecaa812aeb096d19d67f3943ee",
+  "package": "main",
+  "function": "TestRulesStampVerifyNote",
+  "signature": "TestRulesStampVerifyNote(params=1, results=0)",
+  "start": {
+    "line": 251,
+    "column": 1
+  },
+  "end": {
+    "line": 284,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "range",
+      "at": {
+        "line": 254,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 270,
+        "column": 4
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "if",
+      "at": {
+        "line": 273,
+        "column": 4
+      }
+    },
+    {
+      "id": "B4",
+      "kind": "if",
+      "at": {
+        "line": 276,
+        "column": 4
+      }
+    },
+    {
+      "id": "B5",
+      "kind": "if",
+      "at": {
+        "line": 278,
+        "column": 5
+      }
+    }
+  ],
+  "returns": null,
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 252,
+        "column": 9
+      },
+      "text": "codeStamp"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 253,
+        "column": 9
+      },
+      "text": "fakeStamp"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 266,
+        "column": 3
+      },
+      "text": "t.Run"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 267,
+        "column": 18
+      },
+      "text": "stampChain"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 268,
+        "column": 4
+      },
+      "text": "tc.break_"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 269,
+        "column": 14
+      },
+      "text": "Verify"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 270,
+        "column": 22
+      },
+      "text": "strings.Contains"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 270,
+        "column": 39
+      },
+      "text": "err.Error"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 271,
+        "column": 5
+      },
+      "text": "t.Fatalf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 273,
+        "column": 14
+      },
+      "text": "strings.Contains"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 273,
+        "column": 31
+      },
+      "text": "err.Error"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 274,
+        "column": 5
+      },
+      "text": "t.Errorf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 278,
+        "column": 58
+      },
+      "text": "stampLabel"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 278,
+        "column": 82
+      },
+      "text": "strings.HasSuffix"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 278,
+        "column": 100
+      },
+      "text": "strings.SplitN"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 278,
+        "column": 115
+      },
+      "text": "err.Error"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 279,
+        "column": 6
+      },
+      "text": "t.Errorf"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 252,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 253,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 267,
+        "column": 4
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 269,
+        "column": 4
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 273,
+        "column": 7
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 278,
+        "column": 8
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}
