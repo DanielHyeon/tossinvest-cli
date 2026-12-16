@@ -1,0 +1,8 @@
+SOURCE sha256 f4cb8ee63378b64316b7f72a610cacbb8b7b56d1fd8a8e718845c576441f67a0
+CONTROL (무변이) SURVIVED []
+F09b CAUGHT | ⑨′ 결과 없는 매수에 빈 결과를 묶음(따로 줄의 셈이 빠짐) | need TestR1hFilterContributionPerTrade | 잡은 시험: TestR1hFilterContributionPerTrade
+F17 CAUGHT | 다른 계좌의 배당까지 B 매매에 넣음 | need TestR1hFilterContributionPerTrade | 잡은 시험: TestR1hFilterContributionPerTrade
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 f4cb8ee63378b64316b7f72a610cacbb8b7b56d1fd8a8e718845c576441f67a0 unchanged
+합계 CAUGHT 2
+rc=0
