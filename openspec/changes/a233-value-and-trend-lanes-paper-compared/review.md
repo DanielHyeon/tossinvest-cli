@@ -2018,3 +2018,29 @@ Manager 가 아래 「대조」 칸의 항목을 코드에서 직접 다시 읽�
 - **한계(구현자가 적음)**: 새 시험이 단언하는 것은 가드와 `EntryATR` 한 자리. 나머지 세 자리(`LogicUnjudgeable` · `LaneALogic` · `LaneALogicStop`)의 값은 거울 표류 시험(커밋된 거울 파일 바이트)이 고정함 — M12 가 그 길로 잡힘.
 - **병합**: `feat/a233-r1f-rules-edition-1215`(`143f2fb74`)를 기능 브랜치에 `--no-ff` 병합 → `623eb60a3`. 병합 트리의 도구 폴더는 `143f2fb74` 와 바이트 동일 · 시험 832/0 · vet rc 0 · gofmt 빈 출력. main 은 건드리지 않음.
 
+## 69. r1h — 일봉 `고가 < 저가` 가드 · 리포트 수리 셋(D10 131 2 · 3번) — Manager 독립 검증(2026-12-17, 로트 끝 `50c480190` — **구현자 변이 28 전부 CAUGHT · A/B BAD 0 · Manager 독립 변이에서 생존 4 → 사람에게 먼저 보고, 병합 보류**)
+
+- **무엇을**: `rules.go` `parseSeries` 에 `고가 < 저가` 가드(기존 값 결함과 같은 길 — 후보는 그 종목만 `daily_invalid`, 보유 · 대기 종목은 단계 오류), `report.go` 에 결함 일봉 줄 · 매매 단위 필터 기여(`laneBPositions`) · 선행 수익을 더 이른 단계까지 · 「US 기록 없음」. 범위는 도구 폴더 · `docs/a233-runbook.md` · `analysis/` 뿐.
+- **Manager 재실행**(원문 `analysis/mutation/r1h-mgr-rerun.txt`, 07:04 ~ 08:31 KST, 워크트리 둘 · 6G 상한 · 대조군 앞뒤 GREEN · 원본 sha256 `f4cb8ee6…` 불변 · 시작 HEAD = 끝 HEAD): 시험 전건 843/0 · `go vet` rc 0 · `gofmt -l` 빈 출력. 구현자 변이 28(H01 ~ U14c) **전부 CAUGHT · panic 0**(구현자 첫 판의 CAUGHT-PANIC F09b · 생존 F17 포함 — need 시험이 단언으로 잡음).
+- **판정 불변 A/B**(`3699b6798` ↔ `50c480190`, Manager 워크트리에서 다시 돌림): 단계 2774 · signals 2774 같음 · accounts 2770 같음 + 순번만 다른 10(네 파일 바이트 다중집합 동일) · **BAD 0**. 리포트 188 전부 바뀜 — 결함 일봉 줄 188 · 선행 수익 설명 줄 188 · US 갭 158 · 재무 필터 1(기여 합 4,000 · −1,000 그대로, 「통과 종목」 → 「통과 매매(종목)」 표기), 허용 절 밖 0. 「순번만 바뀐 리포트 짝」 판정(옛 R000170 ↔ 새 R000171 — `TestW3ccAuditUnconfirmedRatio` 가 KR 전용 · US 전용 리포트를 맵 순회로 만듦)은 바꿔 짝지은 diff 가 허용 절 안인지 다시 재는 것이라 받아들임.
+- **Manager 독립 변이 23**(하네스 `analysis/harness/r1h_mgr_mutation/mutate.py`): CAUGHT 15(K1 K4 K5 K6 K7 K8 K8b K9 K10 K11 K11b K13 K14 K16 K17) · CAUGHT-OTHER 4 · **SURVIVED 4** · panic 0.
+
+  | 변이 | 판정 | 무엇을 | 읽은 원인 |
+  |---|---|---|---|
+  | K18 | SURVIVED | 매매 단위 기여의 매수 수수료 부호 뒤집음 | `r1hRebuyRoot` 픽스처의 수수료가 전부 `"0"` — 보존 단언(매매 합 + rest = 종목별 기여 합)도 같은 식이라 못 봄 |
+  | K18b | SURVIVED | 매도 수수료 부호 뒤집음 | 같음 |
+  | K12 | SURVIVED | 매매가 닫혀도 열린 매매로 남김(구현자가 동등이라 한 것) | 실제 원장에서는 같음 — 배당은 보유가 있을 때만 적립(`dividend.go` `applyDividends` 의 `a.position` 확인), 보유 0 뒤의 매수는 새 매수. 지어낸 원장에서만 갈림 |
+  | K14b | SURVIVED | 신호 단계의 새 매수도 그 단계 결과에 묶음 | 닿지 않는 갈래 — `log.trade` 호출 넷이 전부 `fillDay` · `placeBuy`(체결 단계) |
+  | K2 · K3 | CAUGHT-OTHER | 가드에 「종가 > 고가」 · 「시가 < 저가」 를 넣음 | `TestR1hDailyWideRelationNotChecked` 가 넷 중 둘(종가 < 저가 · 시가 > 고가)만 단언 — 다른 시험의 픽스처가 잡음 |
+  | K15 | CAUGHT-OTHER | 잰 날이 전부 판정 불가이면 「US 기록 없음」 | `TestR1hUSGapNoRecord` 에 그 경우 없음 — 옛 `TestReportPerMarketCountsAndFlags` 가 잡음 |
+  | K5b | CAUGHT-OTHER | 가드가 첫 봉을 건너뜀 | r1h 의 후보 · 보유 경로 시험이 단언으로 잡음 — Manager 가 need 로 둔 `TestR1hParseSeriesHighBelowLow` 만 결함 봉을 둘째 자리에 둠 |
+- **그 밖에 찾은 것**: ① `rules.go` · `report.go` 주석과 runbook 이 회신 번호를 뒤바꿔 적음(지적 3 = 회신 3번, 지적 4·5·6 = 회신 2번 — 동작 무관) ② 기존 동작: 입력에 D 뒤 날짜의 결함 봉이 있어도 그 종목은 판정 불가(`newDayCtx` 가 전 봉을 해석한 뒤 자름 — 이 로트가 바꾼 것 아님).
+- **처분**: 병합하지 않음(생존 0 확인 전 병합 금지). 사람에게 「시험 전용 후속 로트(수수료 0 아닌 픽스처 · 닫힌 뒤 금액 · 신호 단계 매수 · 넓은 관계 넷 · 전부 판정 불가 · 첫 봉 + 주석 번호 정정)」 를 권하고 답을 기다림.
+
+## 70. r1i — 검증 진입 조건 · 거래일 목록(D10 132) — 첫 보고(2026-12-17, 끝 `f068a01f3` — **일부만: `run` 진입 조건 · 새 국면 판정 둘은 됨, `report` 진입 조건 · 달력 사슬은 멈춤 — Manager 검증은 끝난 뒤에**)
+
+- 구현자 보고(Manager 미검증): 시험 832 → 855/0 · vet · gofmt 통과, 변이 46 중 CAUGHT 40 · CAUGHT-OTHER 2(R05 · R06 — need 로 둔 시험이 상수 이름으로 견줌, 글자 그대로 단언하는 다른 시험이 잡음) · 빌드 실패 2(다시 짠 꼴은 CAUGHT) · 생존 0(R19 는 첫 판 생존 → 시험 보강 뒤 CAUGHT), A/B `143f2fb74` ↔ `f52a38144` signals · accounts BAD 0.
+- **Manager 가 직접 본 것**: 워크트리 깨끗 · HEAD = 원격 = `f068a01f3` · 범위 밖 파일 0. 사전 실측 `r1i-gate-premeasure.txt` — 검증을 `Report` 안에 넣으면 거부되는 「지금 성공하는」 자리 65 는 전부 `Report` 를 합성 원장으로 직접 부르는 시험(사유 「inputs.json(sha256 — 입력이 바뀜)」). 생산 코드에서 `Report` 호출자는 `cli.go` 한 자리. `r1i-regime-premeasure.txt` — 공급자 성공 128 호출 전부 달력 스텁의 직전 영업일 칸이 빈 값.
+- **자기 리뷰 1번(구현자)**: 지금 공급자 경로는 거래일 목록을 지수 봉 날짜로 만들므로 `index_bar_missing` 이 운영에서 날 수 없음 — ⑤ 가 들어와야 닫힘.
+- **처분**: D10 133 — ⑤ 진행(스텁을 명세대로) · ③ 은 사람에게 물음 · 다시 계산 실패의 분류 정함. r1h 는 후속 로트가 정해질 때까지 r1i 에 다시 병합하지 않음.
+
