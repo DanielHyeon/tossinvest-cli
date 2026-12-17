@@ -101,3 +101,18 @@ r1i6 RED — 2026-12-17, 워크트리 a233-r1i-report, 시작 커밋 f4e75cb14 �
 FAIL
 FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-r1i6-red-3959225	13.152s
 FAIL
+
+== 6번(겹친 날 두 쪽 셈) RED — 커밋 45c0b18d4 의 생산 코드(report_r1i.go 고치기 전) + 새 시험 r1i_defect_overlap_test.go, 도구 폴더에서 직접
+# 명령: go test -count=1 -run 'TestR1iIndexDefect' -v .  (상한 6G)
+# 기대: one overlap · two overlaps 는 FAIL(옛 코드는 코드로만 셈 — 실제 줄 아래), no overlap 은 PASS(바이트 그대로의 고정), 기존 TestR1iIndexDefectReportLine PASS
+# 옛 코드가 낸 실제 줄:
+- 지수 봉 결손으로 국면 판정 불가(매수 금지 — 신호 단계 일수): KR index_bar_missing 1일(2027-01-06) · index_bar_malformed 1일(2027-01-04) · US 이 기간 기록 없음 (휴장일은 거래일 목록에 없어 세지 않음 — 휴장과 다른 코드)
+- 지수 봉 결손으로 국면 판정 불가(매수 금지 — 신호 단계 일수): KR index_bar_missing 0일 · index_bar_malformed 3일(2027-01-05, 2027-01-07, 2027-01-08) · US 이 기간 기록 없음 (휴장일은 거래일 목록에 없어 세지 않음 — 휴장과 다른 코드)
+want line "- 지수 봉 결손으로 국면 판정 불가(매수 금지 — 신호 단계 일수): KR index_bar_missing 2일(2027-01-04, 2027-01-06) · index_bar_malformed 1일(2027-01-04) (겹친 날 1일은 두 쪽에 다 셈) · US 이 기간 기록 없음 (휴장일은 거래일 목록에 없어 세지 않음 — 휴장과 다른 코드)\n"
+want line "- 지수 봉 결손으로 국면 판정 불가(매수 금지 — 신호 단계 일수): KR index_bar_missing 2일(2027-01-05, 2027-01-07) · index_bar_malformed 3일(2027-01-05, 2027-01-07, 2027-01-08) (겹친 날 2일은 두 쪽에 다 셈) · US 이 기간 기록 없음 (휴장일은 거래일 목록에 없어 세지 않음 — 휴장과 다른 코드)\n"
+--- FAIL: TestR1iIndexDefectOverlapCountsBothSides (1.73s)
+--- PASS: TestR1iIndexDefectBlocksBuys (0.05s)
+--- PASS: TestR1iIndexDefectReportLine (1.30s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	3.081s
+FAIL
