@@ -192,6 +192,7 @@ func TestR1iChainListAndCalls(t *testing.T) {
 			}
 		})
 	}
+	r1i7ChainLongState(t)
 }
 
 // r1iLaneBWorld 는 run_integration_test 의 KR 레인 B 세계(주 4 거래일 — 금 · 토 · 일 휴장, d0 신호에서 레인 B 레그 매수)를 만들고
@@ -327,6 +328,7 @@ func TestR1iChainHoleIsIndexBarMissingOnRun(t *testing.T) {
 			}
 		})
 	}
+	r1i7ChainHoleFromLastStage(t)
 }
 
 // TestR1iChainRegimeBarStaleNowFires 는 거절 표 4 행을 고정함: D 봉과 P1 봉이 둘 다 없으면 regime_bar_stale(P1 이 사슬로 목록에 들어가 낡음이 2).
