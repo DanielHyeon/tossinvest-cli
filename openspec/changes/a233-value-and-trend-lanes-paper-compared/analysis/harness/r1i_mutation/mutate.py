@@ -10,8 +10,12 @@
 #   need 는 글자 그대로 단언하는 시험만(사유 상수 이름 비교 시험 금지 — 브리프 2 「R05/R06 교훈」).
 # r1i 셋째 지시(r1i6 — report 진입 조건 · 6번 겹친 날): 갈래 P 를 더함. 읽기 · 판정을 나눠(readState · judgeState) 옮긴 앵커 G04 를 같은 뜻으로
 #   judgeState 로, 6번이 지운 리포트 줄 셈 R21 을 같은 뜻(malformed 를 안 셈)으로 새 셈에 옮김. 위 「하지 않은 갈래(report 진입 조건)」 는 이제 P 로 함.
-# 실행: python3 -I <this> <워크트리 루트> [--dry] [변이 id ...]   (실호출 0 — 시험은 지어낸 입력 · 저장소 파일만 씀)
-import hashlib, os, shutil, sys
+# r1i8(사람 회신 2026-12-17 「디스크 — 문턱을 규칙으로」): main() 에 디스크 문턱 — 변이 20개 이상이면 여유 20 GB 미만에서 시작 거절,
+#   시작 · 10개마다 · 끝 · 최솟값을 DISK 줄로 찍고, 대조군 무효 사유에 수치를 붙이고, 도는 중 2 GB 아래로 내려갔으면 판 무효. 끄는 길 없음.
+#   갈래 P 에 P18 ~ P22(리포트 쓰기 실패 — need TestR1iReportWriteFailureIsFailure)를 더함.
+# 실행: python3 -I <this> <워크트리 루트> [--dry] [--min-free-gb N(20 이상 — 올리는 쪽만)] [--disk-selfcheck] [변이 id ...]
+#   (실호출 0 — 시험은 지어낸 입력 · 저장소 파일만 씀)
+import hashlib, os, shutil, subprocess, sys, tempfile
 
 ROOT = os.path.abspath(sys.argv[1])
 HARN = os.path.join(ROOT, "openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/w2c_mutation/mutate.py")
@@ -19,7 +23,22 @@ src = open(HARN, encoding="utf-8").read()
 assert "MEMCAP" in src and "MemoryMax=" in src, "base harness has no memory cap — refuse to run"
 assert src.rstrip().endswith("\nmain()"), "harness tail changed"
 DRY = "--dry" in sys.argv
-sys.argv = [HARN, ROOT] + [a for a in sys.argv[2:] if a != "--dry"]
+DISK_SELFCHECK = "--disk-selfcheck" in sys.argv
+_args = [a for a in sys.argv[2:] if a not in ("--dry", "--disk-selfcheck")]
+# 디스크 문턱(사람 회신 2026-12-17): 긴 판(변이 20개 이상)은 여유 20 GB 미만이면 시작하지 않음. --min-free-gb 는 시험용으로 올리는 쪽만 받음.
+DISK_LONG_RUN = 20
+DISK_MIN_GB = 20.0
+DISK_FLOOR_GB = 2.0  # 도는 중 바닥 — Manager 가 고른 수(r1i8 브리프 B5): 가득 찼다가 풀리면 끝 대조군이 못 보므로 최솟값으로 판을 버림
+if "--min-free-gb" in _args:
+    i = _args.index("--min-free-gb")
+    try:
+        DISK_MIN_GB = float(_args[i + 1])
+    except (IndexError, ValueError):
+        sys.exit("사용법: --min-free-gb N (숫자)")
+    if not DISK_MIN_GB >= 20.0:
+        sys.exit(f"사용법: --min-free-gb {_args[i + 1]} — 20 미만으로 낮출 수 없음(올리는 쪽만)")
+    del _args[i : i + 2]
+sys.argv = [HARN, ROOT] + _args
 ns = {"__name__": "r1i_mut"}
 exec(compile(src.rstrip()[: -len("main()")], HARN, "exec"), ns)
 ns["MUT"] = os.path.join(ROOT, "tools", f"a233-r1i-mut-{os.getpid()}")
@@ -206,6 +225,18 @@ M += [
     ("P16", [(VG, "\t\thm := heldMarket{err: err}\n", "\t\thm := heldMarket{}\n\t\t_ = err\n")], [RDRAWERR], "읽기가 시장 목록 실패를 버림(판정 · 그리기 둘 다 못 봄)"),
     ("P17", [(RCMD, "\"a233: report refused — %w\"", "\"a233: report — %w\"")], [RREFUSE], "거부 머리 글자 바꿈"),
 ]
+# ---- r1i8: 리포트 쓰기 실패(사람 회신 2026-12-17 Q6 → 1번) — need 는 전부 쓰기 실패 시험 하나.
+RWRITE = "TestR1iReportWriteFailureIsFailure"
+P_WRITE = "\t_, err = io.WriteString(stdout, out)\n\treturn err\n"
+M += [
+    ("P18", [(RCMD, P_WRITE, "\t_, _ = io.WriteString(stdout, out)\n\treturn nil\n")], [RWRITE], "쓰기 오류를 버림(Q6 와 같은 뜻)"),
+    # errors 를 들이지 않고 fmt 로 — import 를 안 바꿔 빌드되는 꼴 하나로 둠.
+    ("P19", [(RCMD, P_WRITE, "\tif _, err = io.WriteString(stdout, out); err != nil {\n\t\treturn fmt.Errorf(\"report failed\")\n\t}\n\treturn nil\n")], [RWRITE], "쓰기 오류를 뜻 없는 다른 오류로(무엇이 실패했는지 사라짐)"),
+    ("P20", [(RCMD, P_WRITE, "\tif _, err = io.WriteString(stdout, out); err != nil {\n\t\t_, err = io.WriteString(stdout, out)\n\t}\n\treturn err\n")], [RWRITE], "쓰기에 실패하면 다시 한 번 씀"),
+    ("P21", [(RCMD, P_WRITE, "\tn, err := io.WriteString(stdout, out)\n\tif n > 0 {\n\t\treturn nil\n\t}\n\treturn err\n")], [RWRITE], "한 바이트라도 썼으면 성공으로 봄"),
+    ("P22", [("cli.go", "\t\terr = reportCommand(state, asOf, stdout)\n", "\t\tif rerr := reportCommand(state, asOf, stdout); rerr != nil {\n\t\t\tfmt.Fprintln(stderr, \"a233-lane-paper-compare:\", rerr)\n\t\t\treturn 0\n\t\t}\n")],
+     [RWRITE], "cli 가 report 오류를 stderr 에 쓰되 rc 0"),
+]
 M = [(mid, ops, need, desc) for mid, ops, need, desc in M]
 
 
@@ -230,8 +261,71 @@ def apply(m):
     return None
 
 
+_GOCACHE = []
+
+
+def disk_free():
+    # 세 자리의 여유(GB, 소수 한 자리): go 빌드 캐시 · 임시 폴더 · 워크트리 루트 — 어느 하나가 차면 빌드 실패가 「CAUGHT」 로 읽힐 수 있음.
+    if not _GOCACHE:
+        _GOCACHE.append(subprocess.run(["go", "env", "GOCACHE"], capture_output=True, text=True, check=True).stdout.strip())
+    out = {}
+    for k, p in (("gocache", _GOCACHE[0]), ("tmp", tempfile.gettempdir()), ("root", ROOT)):
+        st = os.statvfs(p)
+        out[k] = round(st.f_bavail * st.f_frsize / 1e9, 1)
+    return out
+
+
+def disk_fmt(f):
+    return " ".join(f"{k}={v}" for k, v in f.items())
+
+
+def disk_refuse(n, free, min_gb):
+    # 문턱 판정만(자기 점검이 따로 부름): 고른 변이 수 · 세 수치 → 거절 문구(막지 않으면 None).
+    if n >= DISK_LONG_RUN and min(free.values()) < min_gb:
+        return (f"disk below {min_gb} GB for a run of {n} mutations ({disk_fmt(free)}) — "
+                "`go clean -cache` 로 비운 뒤(도는 빌드 · 변이 없음 확인) 다시 재고 시작")
+    return None
+
+
+def disk_selfcheck():
+    # 표: (고른 수, gocache, tmp, root, 문턱) → 거절 여부. 바닥 판정(2 GB)도 같이.
+    rows = [(19, 100.0, 100.0, 100.0, 100000.0, False), (20, 100.0, 100.0, 100.0, 100000.0, True),
+            (0, 1.0, 1.0, 1.0, 20.0, False), (19, 1.0, 1.0, 1.0, 20.0, False), (20, 20.0, 20.0, 20.0, 20.0, False),
+            (20, 19.9, 25.0, 25.0, 20.0, True), (20, 25.0, 19.9, 25.0, 20.0, True), (20, 25.0, 25.0, 19.9, 20.0, True),
+            (86, 25.0, 25.0, 25.0, 20.0, False), (86, 25.0, 25.0, 25.0, 30.0, True)]
+    bad = 0
+    print("n | gocache | tmp | root | min_gb | 거절 | 기대")
+    for n, g, t, r, mg, want in rows:
+        got = disk_refuse(n, {"gocache": g, "tmp": t, "root": r}, mg) is not None
+        bad += got != want
+        print(f"{n} | {g} | {t} | {r} | {mg} | {got} | {want}{'' if got == want else '  ← 어긋남'}")
+    for lo, want in ((1.9, True), (2.0, False), (0.0, True)):
+        got = lo < DISK_FLOOR_GB
+        bad += got != want
+        print(f"바닥: 최솟값 {lo} < {DISK_FLOOR_GB} → 무효 {got} | 기대 {want}{'' if got == want else '  ← 어긋남'}")
+    print("disk-selfcheck 어긋남", bad)
+    sys.exit(1 if bad else 0)
+
+
 def main():
     only = set(sys.argv[2:])
+    n_sel = sum(1 for m in M if not only or m[0] in only)
+    d_start = disk_free()
+    print(f"DISK start {disk_fmt(d_start)}", flush=True)
+    refuse = disk_refuse(n_sel, d_start, DISK_MIN_GB)
+    if refuse:
+        sys.exit(refuse)  # 사본 · 대조군 전에 끝냄 — 하네스는 캐시를 스스로 지우지 않음(다른 세션 빌드를 깰 수 있음)
+    d_min = dict(d_start)
+
+    def disk_mark():
+        now = disk_free()
+        for k, v in now.items():
+            d_min[k] = min(d_min[k], v)
+        return now
+
+    def disk_tail(now):
+        return f" | DISK start {disk_fmt(d_start)} · min {disk_fmt(d_min)} · now {disk_fmt(now)}"
+
     stale = [d for d in os.listdir(os.path.join(ROOT, "tools")) if d.startswith(ns["STALE_PREFIX"])]
     if stale:
         sys.exit(f"stale mutation copies under tools/: {stale} — remove them first")
@@ -242,8 +336,9 @@ def main():
         v, d = ns["run"]()
         print(f"CONTROL (무변이) {v} {d}", flush=True)
         if v != "SURVIVED":
-            sys.exit("control not GREEN — stop")
+            sys.exit("control not GREEN — stop" + disk_tail(disk_mark()))
         tally = {}
+        done = 0
         for m in M:
             if only and m[0] not in only:
                 continue
@@ -260,11 +355,20 @@ def main():
                         v = "CAUGHT-OTHER"
             tally[v] = tally.get(v, 0) + 1
             print(f"{m[0]} {v} | {m[3]} | need {', '.join(m[2])} | 잡은 시험: {', '.join(x for x in d if '/' not in x) if d else '-'}", flush=True)
+            done += 1
+            now = disk_mark()
+            if done % 10 == 0:
+                print(f"DISK after-{done} {disk_fmt(now)}", flush=True)
         ns["fresh"]()
         v, d = ns["run"]()
         print(f"CONTROL-END (무변이) {v} {d}", flush=True)
+        now = disk_mark()
+        print(f"DISK end {disk_fmt(now)}", flush=True)
+        print(f"DISK min {disk_fmt(d_min)}", flush=True)
         if v != "SURVIVED":
-            sys.exit("end control not GREEN — results invalid")
+            sys.exit("end control not GREEN — results invalid" + disk_tail(now))
+        if min(d_min.values()) < DISK_FLOOR_GB:
+            sys.exit(f"disk fell below {DISK_FLOOR_GB} GB during the run — results invalid" + disk_tail(now))
         end = digest()
         print(f"SOURCE sha256 {end} {'unchanged' if end == start else 'CHANGED — results invalid'}", flush=True)
         if end != start:
@@ -274,6 +378,8 @@ def main():
         shutil.rmtree(ns["MUT"], ignore_errors=True)
 
 
+if DISK_SELFCHECK:
+    disk_selfcheck()
 if DRY:
     bad = 0
     for m in M:
