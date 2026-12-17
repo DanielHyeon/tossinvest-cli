@@ -1,0 +1,62 @@
+{
+  "file": "tools/a233-lane-paper-compare/verify_gate.go",
+  "source_sha256": "0c920b8cfb3b8a76a8aedaaeec16078356962aa9294b991f293347442c57c593",
+  "package": "main",
+  "function": "storedStamp",
+  "signature": "storedStamp(params=1, results=1)",
+  "start": {
+    "line": 114,
+    "column": 1
+  },
+  "end": {
+    "line": 122,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 118,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 119,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 121,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 118,
+        "column": 5
+      },
+      "text": "json.Unmarshal"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 118,
+        "column": 61
+      },
+      "text": "checkRulesStamp"
+    }
+  ],
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}

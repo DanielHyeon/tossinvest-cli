@@ -123,6 +123,7 @@ func krTwoDayWorld(t *testing.T) (*runWorld, string, string) {
 	all := daysEnding(t, "2026-11-17", 261)
 	d0, d1 := all[259], all[260]
 	w := newRunWorld(t, []string{d0, d1})
+	w.calendarsFrom(MarketKR, all) // 달력의 직전 · 다음 영업일은 이 시험의 평일 목록에서(r1i — 월요일 D 의 직전 영업일은 금요일)
 	runDeps.disc = laneAOn{}
 	noDip := laneAPullback(260)
 	noDip[259] = dspec{"1262", "1272", "1251", "1270", "1000"}

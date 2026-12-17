@@ -1,0 +1,260 @@
+{
+  "file": "tools/a233-lane-paper-compare/verify_gate.go",
+  "source_sha256": "96e02cef5dfdd924251b360ea893c9f55cdeb81fc576d53b0868f852b6b3d8a5",
+  "package": "main",
+  "function": "stageDiffError",
+  "signature": "stageDiffError(params=6, results=1)",
+  "start": {
+    "line": 100,
+    "column": 1
+  },
+  "end": {
+    "line": 123,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "for",
+      "at": {
+        "line": 102,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 103,
+        "column": 3
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "if",
+      "at": {
+        "line": 108,
+        "column": 2
+      }
+    },
+    {
+      "id": "B4",
+      "kind": "for",
+      "at": {
+        "line": 112,
+        "column": 2
+      }
+    },
+    {
+      "id": "B5",
+      "kind": "if",
+      "at": {
+        "line": 113,
+        "column": 3
+      }
+    },
+    {
+      "id": "B6",
+      "kind": "if",
+      "at": {
+        "line": 119,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 109,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 122,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 102,
+        "column": 18
+      },
+      "text": "len"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 103,
+        "column": 7
+      },
+      "text": "bytes.Equal"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 112,
+        "column": 22
+      },
+      "text": "len"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 113,
+        "column": 7
+      },
+      "text": "bytes.Equal"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 114,
+        "column": 11
+      },
+      "text": "append"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 114,
+        "column": 24
+      },
+      "text": "jsonDiffRows"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 117,
+        "column": 10
+      },
+      "text": "fmt.Sprintf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 117,
+        "column": 128
+      },
+      "text": "firstDiff"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 118,
+        "column": 33
+      },
+      "text": "rulesStampNote"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 119,
+        "column": 17
+      },
+      "text": "otherEditionTail"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 122,
+        "column": 9
+      },
+      "text": "fmt.Errorf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 122,
+        "column": 56
+      },
+      "text": "diffListText"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 101,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 102,
+        "column": 6
+      }
+    },
+    {
+      "kind": "++",
+      "at": {
+        "line": 102,
+        "column": 35
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 104,
+        "column": 4
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 112,
+        "column": 6
+      }
+    },
+    {
+      "kind": "++",
+      "at": {
+        "line": 112,
+        "column": 39
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 114,
+        "column": 4
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 117,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 118,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 119,
+        "column": 5
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 120,
+        "column": 3
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

@@ -165,6 +165,26 @@ func calendarJSON(m Market, day, prev, next string) string {
 	return b + "}"
 }
 
+// calendarsFrom 은 평일 거래일 목록 all(오름차순)을 쓰는 시험 세계에서, newRunWorld 가 넣은 m 달력(달력 날짜 하루 전 · 뒤)을
+// 그 목록의 이웃으로 다시 냄 — 직전 영업일 = all 의 앞 날, 다음 영업일 = all 의 뒤 날(끝 날이면 다음 평일). 달력이 없는 날 · all 의 첫 날은 건드리지 않음.
+func (w *runWorld) calendarsFrom(m Market, all []string) {
+	for i := 1; i < len(all); i++ {
+		d := all[i]
+		if _, ok := w.f.calendar[string(m)+"|"+d]; !ok {
+			continue
+		}
+		next := calendarDayShift(d, 1)
+		if i+1 < len(all) {
+			next = all[i+1]
+		} else {
+			for wd, _ := time.Parse("2006-01-02", next); wd.Weekday() == time.Saturday || wd.Weekday() == time.Sunday; wd, _ = time.Parse("2006-01-02", next) {
+				next = calendarDayShift(next, 1)
+			}
+		}
+		w.f.calendar[string(m)+"|"+d] = calendarJSON(m, d, all[i-1], next)
+	}
+}
+
 // runMinutes 는 여러 날의 정규장 1분봉을 한 이력으로 이음(KR 08:59~15:32 KST, US 09:29~16:00 ET).
 func runMinutes(m Market, currency string, days []string) *officialSeries {
 	s := &officialSeries{currency: currency}

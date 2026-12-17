@@ -8,6 +8,8 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"errors"
+	"net/http"
 	"net/url"
 	"os"
 	"slices"
@@ -94,6 +96,57 @@ func TestR1iChainRejects(t *testing.T) {
 	if got := r1iCalendarDates(w.f); len(got) != 11 || got[0] != d || got[10] != "2025-10-17" {
 		t.Errorf("cap case calendar calls %v, want D then 2025-10-26 .. 2025-10-17", got)
 	}
+}
+
+// TestR1iChainCallFailures 는 사슬 위 지난 날 달력 호출의 나머지 갈래를 고정함: 인증 실패는 trading_days_undecidable 이 아니라 기존 인증 문구 하나,
+// 취소된 실행은 취소 오류 그대로, 창이 분 경계가 아니면 trading_days_undecidable(어느 날 · 왜).
+func TestR1iChainCallFailures(t *testing.T) {
+	const d, l, p2 = "2025-10-27", "2025-10-24", "2025-10-25"
+	days := []string{}
+	for i := 15; i >= 0; i-- {
+		days = append(days, calendarDayShift(d, -i))
+	}
+	t.Run("auth", func(t *testing.T) {
+		w := newRunWorld(t, days)
+		a, _ := officialTestAdapter(t, w.f, 1000)
+		// 그 날 달력 호출 중 인증 걸쇠가 걸린 것으로 둠(어댑터의 401 처리는 official_review3_test 가 고정 — 여기서는 사슬이 걸쇠를 보는 자리만).
+		w.f.fail = func(_ http.ResponseWriter, r *http.Request) bool {
+			if strings.Contains(r.URL.Path, "/market-calendar/") && r.URL.Query().Get("date") == p2 {
+				a.authStopped = true
+			}
+			return false
+		}
+		_, err := newOfficialSupplier(context.Background(), a, lateRec(d), MarketKR, w.state, d, r1iWritten(l))
+		if err == nil || err.Error() != "a233: official API auth failed — run stopped, nothing written" {
+			t.Errorf("err = %v, want the existing auth message only", err)
+		}
+	})
+	t.Run("cancelled", func(t *testing.T) {
+		w := newRunWorld(t, days)
+		ctx, cancel := context.WithCancel(context.Background())
+		defer cancel()
+		w.f.fail = func(rw http.ResponseWriter, r *http.Request) bool {
+			if strings.Contains(r.URL.Path, "/market-calendar/") && r.URL.Query().Get("date") == p2 {
+				cancel()
+			}
+			return false
+		}
+		a, _ := officialTestAdapter(t, w.f, 1000)
+		_, err := newOfficialSupplier(ctx, a, lateRec(d), MarketKR, w.state, d, r1iWritten(l))
+		if !errors.Is(err, context.Canceled) || strings.Contains(err.Error(), "trading_days_undecidable") {
+			t.Errorf("err = %v, want context.Canceled as is", err)
+		}
+	})
+	t.Run("window off minute", func(t *testing.T) {
+		w := newRunWorld(t, days)
+		w.f.calendar["KR|"+p2] = `{"today":{"date":"2025-10-25","integrated":{"regularMarket":{"startTime":"2025-10-25T09:00:30+09:00","endTime":"2025-10-25T15:30:00+09:00"}}},"previousBusinessDay":{"date":"2025-10-24"}}`
+		a, _ := officialTestAdapter(t, w.f, 1000)
+		_, err := newOfficialSupplier(context.Background(), a, lateRec(d), MarketKR, w.state, d, r1iWritten(l))
+		want := "a233: KR 2025-10-27 trading_days_undecidable: 사슬 위 지난 날 2025-10-25 달력 창이 분 경계가 아님 — 그 시장 그날 실행 오류, 아무것도 안 씀"
+		if err == nil || err.Error() != want {
+			t.Errorf("err = %v\nwant %s", err, want)
+		}
+	})
 }
 
 // TestR1iChainListAndCalls 는 사슬이 닿는 경우의 거래일 목록(합집합)과 달력 호출 수를 고정함:

@@ -1,0 +1,109 @@
+## newOfficialSupplier (tools/a233-lane-paper-compare/supply_official.go) 분기 12 → 15 · 반환 9 → 10
+  같음 9개
+  + 새로 B10 if @117: if err != nil {
+  + 새로 B11 if @124: if d < day && !seen[d] {
+  + 새로 B12 range @129: for _, d := range chain {
+  + 새로 B13 range @132: for _, d := range prev.days {
+  같음 2개 (번호만 바뀜: B10→B14, B11→B15)
+  - 사라짐 B12 if @123: if d < day && !seen[d] {
+
+## runCommand (tools/a233-lane-paper-compare/run_cmd.go) 분기 38 → 38 · 반환 25 → 25
+  같음 24개
+  - 사라짐 B25 if @204: if _, _, err := verifyState(state, &stamp); err != nil {
+  + 새로 B25 if @206: if err != nil {
+  같음 13개
+
+## verifyState (tools/a233-lane-paper-compare/verify_gate.go) 분기 8 → 11 · 반환 6 → 8
+  같음 7개
+  + 새로 B8 if @69: if tail, other := otherEditionTail(root, stored[0], cur); other {
+  같음 1개 (번호만 바뀜: B8→B9)
+  + 새로 B10 if @81: if lastIn != nil {
+  + 새로 B11 if @88: if err := json.Unmarshal(lastIn, &in); err != nil {
+
+## stageDiffError (tools/a233-lane-paper-compare/verify_gate.go) 분기 8 → 6 · 반환 2 → 2
+  같음 5개
+  - 사라짐 B6 if @99: if cur != nil {
+  - 사라짐 B7 if @100: if was := storedStamp(stored[0]); was == nil || *was != *cur {
+  - 사라짐 B8 if @102: if was != nil {
+  + 새로 B6 if @119: if t, other := otherEditionTail(root, stored[0], cur); other {
+
+## runCalendarJSON (tools/a233-lane-paper-compare/run_cmd_test.go) 분기 1 → 0 · 반환 2 → 1
+  - 사라짐 B1 if @133: if m == MarketKR {
+
+## usCalendarNextJSON (tools/a233-lane-paper-compare/run_w2b_test.go) 분기 0 → 1 · 반환 1 → 1
+  + 새로 B1 for @129: for d, _ := time.Parse("2006-01-02", prev); d.Weekday() == time.Saturday || d.Weekday() == time.Sunday; d, _ = time.Parse("2006-01-02", prev) {
+
+## TestSupplierLaneBHeldAndKRDaily (tools/a233-lane-paper-compare/assemble_laneb_test.go) 분기 8 → 8 · 반환 0 → 0
+  같음 8개
+
+## TestSupplierFutureDays (tools/a233-lane-paper-compare/assemble_us_test.go) 분기 6 → 6 · 반환 3 → 3
+  같음 6개
+
+## TestL1SupplierPassesHeldA (tools/a233-lane-paper-compare/l1_assemble_test.go) 분기 4 → 4 · 반환 0 → 0
+  같음 4개
+
+## TestL1tSupplierAppendsHeldAUS (tools/a233-lane-paper-compare/l1_gaps_test.go) 분기 7 → 7 · 반환 2 → 2
+  같음 7개
+
+## TestSupplierFutureDaysCancelledIsError (tools/a233-lane-paper-compare/review_w2b_test.go) 분기 2 → 2 · 반환 0 → 0
+  같음 2개
+
+## TestSupplierFetchesHeldAndPendingSymbols (tools/a233-lane-paper-compare/run_cmd_test.go) 분기 17 → 17 · 반환 1 → 1
+  같음 17개
+
+## TestSupplierFillsUndecidableBranches (tools/a233-lane-paper-compare/run_cmd_test.go) 분기 9 → 9 · 반환 4 → 4
+  같음 9개
+
+## TestSupplierTradingDaysAndCalendar (tools/a233-lane-paper-compare/run_cmd_test.go) 분기 11 → 11 · 반환 0 → 0
+  같음 10개
+  - 사라짐 B11 if @517: if _, err := newOfficialSupplier(ctx, a, lateRec(c.day), c.m, w.state, c.day); err == nil || !strings.Contains(err.Error(), c.msg) {
+  + 새로 B11 if @544: if _, err := newOfficialSupplier(ctx, a, lateRec(c.day), c.m, w.state, c.day, verifiedMarket{}); err == nil || !strings.Contains(err.Error(), c.msg) {
+
+## TestSupplierAsksMinuteFromFirstLabel (tools/a233-lane-paper-compare/run_guards_test.go) 분기 3 → 3 · 반환 0 → 0
+  같음 3개
+
+## TestSupplierFloorsHoldOnEveryPath (tools/a233-lane-paper-compare/run_guards_test.go) 분기 11 → 11 · 반환 1 → 1
+  같음 11개
+
+## TestRunKRLaneBAveragingAcrossDays (tools/a233-lane-paper-compare/run_integration_test.go) 분기 19 → 22 · 반환 7 → 7
+  같음 2개
+  + 새로 B3 for @74: for nd = nd.AddDate(0, 0, 1); nd.Weekday() == time.Friday || nd.Weekday() == time.Saturday || nd.Weekday() == time.Sunday; nd = nd.AddDate(0, 0, 1) {
+  + 새로 B4 for @76: for i := 299; i <= 302; i++ {
+  + 새로 B5 if @78: if i < 302 {
+  같음 17개 (번호만 바뀜: B3→B6, B4→B7, B5→B8, B6→B9, B7→B10, B8→B11, B9→B12, B10→B13, B11→B14, B12→B15, B13→B16, B14→B17, B15→B18, B16→B19, B17→B20, B18→B21, B19→B22)
+
+## TestSupplierFutureDaysStopsOnSameOrMalformedNext (tools/a233-lane-paper-compare/run_w2c_test.go) 분기 4 → 4 · 반환 0 → 0
+  같음 4개
+
+## TestSupplierPassesHeldToDisclosureSession (tools/a233-lane-paper-compare/run_w2c_test.go) 분기 3 → 3 · 반환 0 → 0
+  같음 3개
+
+
+## 새 함수 · 새 분기 → 시험 (r1i 이어 하기, after AST 의 id — r1i5--officialSupplier.chainDays · r1i5--otherEditionTail.after.ast.json)
+officialSupplier.chainDays (분기 11 · 반환 10)
+  B1 if  refs > 0 (L 있음)               TestR1iChainListAndCalls/L_=_P1 · L_=_D · 10_missing_days
+  B2 for 사슬 걸음                       TestR1iChainListAndCalls/10_missing_days (11 원소)
+  B3 if  직전 영업일 무효 · 그날 이후     TestR1iChainRejects/row_1:* (넷) · row_1_on_the_chain
+  B4 if  L 없음 · L >= D → P1 만         TestR1iChainListAndCalls/no_stages · L_=_D (호출 1)
+  B5 if  P_k < L                          TestR1iChainRejects/row_3:* (둘)
+  B6 if  P_k == L                         TestR1iChainListAndCalls/L_=_P1 · 10_missing_days
+  B7 if  걸음 상한                        TestR1iChainRejects/step_cap · 상한 호출 11 단언 · TestR1iChainCapBeforeRunMissingDays(run 층 문구 순서)
+  B8 if  달력 호출 오류(취소)             TestR1iChainCallFailures/cancelled
+  B9 if  인증 걸쇠                        TestR1iChainCallFailures/auth
+  B10 if 지난 날 달력 OK 아님             TestR1iChainRejects/row_2:* (404 · closed · regular_market_missing)
+  B11 if 창이 분 경계 아님                TestR1iChainCallFailures/window_off_minute
+otherEditionTail (분기 4 · 반환 4)
+  B1 if  cur == nil (verify)              TestR1iRecomputeFailureEdition/other_edition_(verify) · TestR1iVerifyReasonsAndList
+  B2 if  inputs 못 읽음 · 판 모양 틀림     TestR1iRecomputeFailureEdition/malformed_stamp_(run) — inputs 못 읽음 갈래는 computeStage 가 먼저 실패하는 자리라 판 모양 틀림만 시험
+  B3 if  판 있음                          TestR1iRecomputeFailureEdition/other_edition_(run) · TestR1iRunRefusesBeforeOpening/other_edition,_bytes_differ
+  B4 if  같은 판                          TestR1iRecomputeFailureEdition/same_edition_(run) · TestR1iRunRefusesBeforeOpening/same_edition…
+  (판 없음 → 「없음(판 기록 전 옛 기록)」) TestR1iRecomputeFailureEdition/no_stamp_(run) · TestR1iRunRefusesBeforeOpening/old_record_without_stamp
+verifyState 새 분기
+  B8 if  다시 계산 실패 + 다른 판          TestR1iRecomputeFailureEdition (run 둘)
+  B10 if 마지막 단계 inputs 있음 → days   TestR1iChainHoleIsIndexBarMissingOnRun/hole,_next_run_bar_filled=no (저장 목록이 구멍 날을 넘김)
+  B11 if 그 바이트 해석 실패              시험 없음 — 방어용(같은 바이트를 computeStage 가 이미 해석함, 도달 경로 없음)
+newOfficialSupplier 새 분기
+  B10 if chainDays 오류                   TestR1iChainRejects · TestR1iChainCallFailures
+  B11 if add(D 미만 · 처음)               TestR1iChainListAndCalls (정렬 · 중복 없음 · D 로 끝남)
+  B12 range 사슬                           TestR1iChainBackfillsDayWithoutIndexBar · TestR1iChainRegimeBarStaleNowFires
+  B13 range 저장 목록                      TestR1iChainListAndCalls/stored_list_day_outside_index_and_chain · TestR1iChainHoleIsIndexBarMissingOnRun/…=no

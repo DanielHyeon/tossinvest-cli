@@ -5,7 +5,9 @@
 # 앵커 정확히 한 번(아니면 NOT_APPLIED) · 원본 sha256 불변(testdata/ 하위까지) · 빌드 실패 · 메모리 상한은 CAUGHT 로 세지 않음.
 # 변이마다 need(잡아야 할 시험 이름 — 미리 적음)를 두고, 잡은 시험에 need 가 전부 있고 panic 이 없을 때만 CAUGHT
 # (need 없이 실패 = CAUGHT-OTHER, panic 이 낌 = CAUGHT-PANIC — 둘 다 잡힌 것으로 세지 않음).
-# 하지 않은 갈래(브리프 최소 목록 중): 사슬 멈춤 조건 · 걸음 상한 · 목록 합치기 · report 진입 조건 — 구현이 멈춰 대상 코드가 없음.
+# 하지 않은 갈래(브리프 최소 목록 중): report 진입 조건 — 사람 답 대기라 대상 코드가 없음.
+# r1i 이어 하기(⑤ · (3)): 사슬 C · 목록 합집합 U · 검증 결과 넘김 V · 사유 글자 L · 다시 계산 실패 분류 K 를 더하고, 바뀐 앵커(G01 · G08 · G15 · G16)를 새 코드로 옮김.
+#   need 는 글자 그대로 단언하는 시험만(사유 상수 이름 비교 시험 금지 — 브리프 2 「R05/R06 교훈」).
 # 실행: python3 -I <this> <워크트리 루트> [--dry] [변이 id ...]   (실호출 0 — 시험은 지어낸 입력 · 저장소 파일만 씀)
 import hashlib, os, shutil, sys
 
@@ -36,7 +38,7 @@ def digest():
 
 ns["digest"] = digest
 
-VG, ST, RC, VF = "verify_gate.go", "state.go", "run_cmd.go", "verify.go"
+VG, ST, RC, VF, SO = "verify_gate.go", "state.go", "run_cmd.go", "verify.go", "supply_official.go"
 GD, RG, AD, RP, RV4, RR = "regime_index_guard.go", "regime.go", "account_day.go", "report.go", "report_v4.go", "report_r1i.go"
 REASONS = "TestR1iVerifyReasonsAndList"
 CAP = "TestR1iDiffListCap"
@@ -51,6 +53,15 @@ ONELIST = "TestR1iUnjudgedCodesOneList"
 BUYS = "TestR1iIndexDefectBlocksBuys"
 RLINE = "TestR1iIndexDefectReportLine"
 GOLD = "TestReportGoldenAndDeterministic"
+REJ = "TestR1iChainRejects"
+CALLS = "TestR1iChainListAndCalls"
+FAILS = "TestR1iChainCallFailures"
+HOLE = "TestR1iChainHoleIsIndexBarMissingOnRun"
+STALEF = "TestR1iChainRegimeBarStaleNowFires"
+BACK = "TestR1iChainBackfillsDayWithoutIndexBar"
+CAPRUN = "TestR1iChainCapBeforeRunMissingDays"
+RECOMP = "TestR1iRecomputeFailureEdition"
+RC_VERIFY = "\tvs, _, err := verifyState(state, &stamp)\n\tif err != nil {"
 
 STALE_BLOCK = ("\tif stale >= regimeStaleTradingDays {\n\t\tr.Regime, r.Reason, r.Code = RegimeDefense, ReasonRegimeBarStale, ReasonRegimeBarStale\n\t\treturn r, nil\n\t}\n")
 GUARD_BLOCK = ("\t// 지수 봉 가드(외부 리뷰 지적 1) — 기존 두 판정 뒤. 결함 봉 · 구멍이 있으면 그날 국면 판정 불가(매수 금지).\n"
@@ -64,7 +75,7 @@ OLD_UNJ = "r.Code == ReasonMA200Unavailable || r.Code == ReasonRegimeBarStale"
 # (id, [(파일, 옛, 새)...], need, 설명) — 옛 글자는 사본에서 정확히 한 번 맞아야 함.
 M = [
     # ---- 2부: 검증 진입 조건
-    ("G01", [(RC, "if _, _, err := verifyState(state, &stamp); err != nil {", "if _, _, err := verifyState(state, &stamp); false && err != nil {")], [REFUSE],
+    ("G01", [(RC, RC_VERIFY, RC_VERIFY.replace("if err != nil", "if false && err != nil"))], [REFUSE],
      "runCommand 가 검증을 건너뜀(클라이언트를 연 뒤 Run 이 거절 — 열기 · 호출 0 단언)"),
     ("G02", [(ST, RUN_VERIFY, RUN_VERIFY.replace("if err != nil", "if false && err != nil"))], [NOCHANGE],
      "Run 이 검증 거절을 무시(직접 Run — 트리 불변 · state_mismatch 단언)"),
@@ -79,7 +90,7 @@ M = [
      "저장본 JSON 아님 가르기 삭제(state_unreadable → state_mismatch)"),
     ("G07", [(ST, RUN_VERIFY, "\tvs, nz, err := verifyState(root, &stamp)\n\tif err == nil && nz == 0 {\n\t\terr = fmt.Errorf(\"empty\")\n\t}\n\tif err != nil {\n\t\treturn fmt.Errorf(\"a233: run refused — %w\", err)\n\t}\n")], [EMPTY],
      "Run 이 단계 0 을 거부"),
-    ("G08", [(RC, "if _, _, err := verifyState(state, &stamp); err != nil {", "if _, nz, err := verifyState(state, &stamp); err != nil || nz == 0 {")], [E2E],
+    ("G08", [(RC, RC_VERIFY, "\tvs, nz, err := verifyState(state, &stamp)\n\tif err != nil || nz == 0 {")], [E2E],
      "runCommand 가 단계 0 을 거부(빈 상태에서 시작하는 run 전체가 막힘)"),
     ("G09", [(VG, "file, strings.TrimPrefix(path, \".\"), stored, got)", "file, strings.TrimPrefix(path, \".\"), got, stored)")], [REASONS],
      "불일치 목록의 저장값 · 다시 계산한 값 맞바꿈"),
@@ -88,8 +99,8 @@ M = [
     ("G12", [(VG, "stateUnreadable   = \"state_unreadable\"", "stateUnreadable   = \"state_unread\"")], [REASONS], "사유 글자 state_unreadable 바꿈"),
     ("G13", [(VG, "stateMismatch     = \"state_mismatch\"", "stateMismatch     = \"state_mismatched\"")], [REASONS], "사유 글자 state_mismatch 바꿈"),
     ("G14", [(VG, "stateOtherEdition = \"state_other_edition\"", "stateOtherEdition = \"state_other\"")], [REFUSE], "사유 글자 state_other_edition 바꿈"),
-    ("G15", [(VG, "was == nil || *was != *cur", "was != nil && *was != *cur")], [REFUSE], "판 없는 옛 기록을 다른 판으로 안 봄"),
-    ("G16", [(VG, "\tif cur != nil {\n\t\tif was := storedStamp", "\tif false {\n\t\tif was := storedStamp")], [REFUSE], "run 에서도 state_other_edition 을 안 냄"),
+    ("G15", [(VG, "\twasText := \"없음(판 기록 전 옛 기록)\"\n", "\tif in.Rules == nil {\n\t\treturn \"\", false\n\t}\n\twasText := \"없음(판 기록 전 옛 기록)\"\n")], [REFUSE, RECOMP], "판 없는 옛 기록을 다른 판으로 안 봄"),
+    ("G16", [(VG, "if t, other := otherEditionTail(root, stored[0], cur); other {", "if t, other := otherEditionTail(root, stored[0], cur); false && other {")], [REFUSE], "run 에서도 (갈린 단계에) state_other_edition 을 안 냄"),
     ("G17", [(VG, "filepath.Base(clean)+\"-rules-\"+cur.Edition", "filepath.Base(clean)+\"-new\"")], [REFUSE], "제안 경로에서 판 글자 뺌"),
     ("G18", [(VG, "wasText = was.Edition + \" (sha256 \" + was.SHA256 + \")\"", "wasText = was.Edition")], [REFUSE], "그 단계 판의 sha256 을 안 적음"),
     ("G19", [(VF, "\tif n == 0 {\n\t\treturn 0, errors.New", "\tif false {\n\t\treturn 0, errors.New")], [VEMPTY], "verify 가 단계 0 을 통과시킴"),
@@ -123,6 +134,32 @@ M = [
     ("R21", [(RR, "c == ReasonIndexBarMissing || c == ReasonIndexBarMalformed {", "c == ReasonIndexBarMissing {")], [RLINE], "리포트 줄이 malformed 를 안 셈"),
     ("R22", [(RP, "\tr.indexBarDefectLine(line, perMarket) // 지수 봉 결손 일수(r1i 지적 1) — 0 이어도 냄\n", "")], [RLINE, GOLD], "리포트 줄 호출 삭제"),
     ("R23", [(RR, "if len(days[c]) > 0 {", "if len(days[c]) > 1 {")], [RLINE], "날짜 하나뿐이면 날짜를 안 적음"),
+    # ---- r1i 이어 하기: ⑤ 직전 영업일 사슬(chainDays)
+    ("C01", [(SO, "\t\tout = append(out, p)\n", "\t\tif cur != s.day {\n\t\t\tout = append(out, p)\n\t\t}\n")], [BACK], "사슬 첫 걸음(P1)을 목록에 안 넣음"),
+    ("C01b", [(SO, "\t\t\treturn []string{p}, nil\n", "\t\t\treturn nil, nil\n")], [HOLE, STALEF], "단계 없음 · L >= D 에서 P1 을 안 돌려줌"),
+    ("C02", [(SO, "\t\tif p < last {\n", "\t\tif false && p < last {\n")], [REJ], "P_k < L(건너뜀)을 허용"),
+    ("C03", [(SO, "if len(out) > maxFillDays {", "if len(out) > maxFillDays+1 {")], [REJ, CAPRUN], "걸음 상한 +1"),
+    ("C04", [(SO, "if len(out) > maxFillDays {", "if len(out) > maxFillDays-1 {")], [CALLS], "걸음 상한 -1"),
+    ("C05", [(SO, "if !officialValidDate(p) || p >= cur {", "if !officialValidDate(p) || p > cur {")], [REJ], "직전 영업일이 그날과 같으면 통과"),
+    ("C05b", [(SO, "if !officialValidDate(p) || p >= cur {", "if !officialValidDate(p) {")], [REJ], "직전 영업일이 그날 이후여도 통과"),
+    ("C05c", [(SO, "if !officialValidDate(p) || p >= cur {", "if p >= cur {")], [REJ], "직전 영업일 날짜 검사 삭제"),
+    ("C06", [(SO, "\t\tif res.Status != officialStatusOK {\n\t\t\treturn nil, undecidable(", "\t\tif res.Status != officialStatusOK {\n\t\t\treturn out, nil\n\t\t\treturn nil, undecidable(")], [REJ], "사슬 위 지난 날 달력 실패를 삼키고 거기까지로 끝냄"),
+    ("C07", [(SO, "\t\tres, err := s.a.Calendar(s.ctx, string(s.m), p)\n\t\tif err != nil {\n\t\t\treturn nil, err", "\t\tres, err := s.a.Calendar(s.ctx, string(s.m), p)\n\t\tif err != nil {\n\t\t\treturn out, nil")], [FAILS], "사슬 위 달력 호출 오류(취소)를 삼킴"),
+    ("C08", [(SO, "\t\tif s.a.AuthStopped() {\n\t\t\treturn nil, errors.New", "\t\tif false && s.a.AuthStopped() {\n\t\t\treturn nil, errors.New")], [FAILS], "사슬 위 인증 걸쇠를 안 봄"),
+    ("C09", [(SO, "\t\tif sd == nil {\n\t\t\treturn nil, undecidable(\"사슬 위", "\t\tif false && sd == nil {\n\t\t\treturn nil, undecidable(\"사슬 위")], [FAILS], "사슬 위 창 분 경계 검사 삭제"),
+    # ---- 거래일 목록 합집합 · 검증 결과 넘김
+    ("U01", [(SO, "for _, d := range prev.days {", "for _, d := range prev.days[:0] {")], [CALLS, HOLE], "마지막 단계 저장 목록을 안 합침"),
+    ("U02", [(SO, "for _, d := range chain {", "for _, d := range chain[:0] {")], [BACK, STALEF], "사슬의 날을 목록에 안 넣음"),
+    ("U03", [(SO, "for _, d := range chain {", "for _, d := range chain[:0] {"), (SO, "for _, d := range prev.days {", "for _, d := range prev.days[:0] {")], [BACK, HOLE, CALLS], "지수 봉 날짜만(옛 동작)"),
+    ("V01", [(RC, "day, vs[m])", "day, verifiedMarket{refs: vs[m].refs})")], [HOLE], "run 이 저장 목록을 공급자에 안 넘김"),
+    ("V02", [(RC, "day, vs[m])", "day, verifiedMarket{days: vs[m].days})")], [CAPRUN], "run 이 쓴 단계(L)를 공급자에 안 넘김(사슬이 P1 만)"),
+    ("V03", [(VG, "prev, lastIn = next, stored[0]", "prev, lastIn = next, []byte(nil)")], [HOLE], "검증이 마지막 단계 목록을 안 돌려줌"),
+    ("L01", [(SO, "const tradingDaysUndecidable = \"trading_days_undecidable\"", "const tradingDaysUndecidable = \"trading_days_unknown\"")], [REJ, CAPRUN], "사유 글자 trading_days_undecidable 바꿈"),
+    # ---- (3) 다시 계산 실패 분류
+    ("K01", [(VG, "if tail, other := otherEditionTail(root, stored[0], cur); other {", "if tail, other := otherEditionTail(root, stored[0], cur); false && other {")], [RECOMP], "다시 계산 실패를 늘 state_unreadable 로(옛 동작)"),
+    ("K02", [(VG, "\t\tif *was == *cur {\n\t\t\treturn \"\", false", "\t\tif false {\n\t\t\treturn \"\", false")], [RECOMP, REFUSE], "같은 판도 다른 판으로"),
+    ("K04", [(VG, "(in.Rules != nil && checkRulesStamp(in.Rules, \"\", \"\", \"\") != nil)", "false")], [RECOMP], "판 모양 틀림을 다른 판으로"),
+    ("K05", [(VG, "fmt.Errorf(\"%s: %s %s: 다시 계산 실패: %w%s\", stateOtherEdition", "fmt.Errorf(\"%s: %s %s: %w%s\", stateOtherEdition")], [RECOMP], "다른 판 분류에서 「다시 계산 실패」 를 뺌"),
 ]
 M = [(mid, ops, need, desc) for mid, ops, need, desc in M]
 
