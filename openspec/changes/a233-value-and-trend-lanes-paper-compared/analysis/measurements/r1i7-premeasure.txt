@@ -1,0 +1,47 @@
+# r1i7 사전 측정 — 시작 f4e75cb14 (시험 추가 전), 메모리 상한 systemd-run MemoryMax=6G
+
+## 1단계 — 생존 재현
+
+### Manager 하네스 (/mnt/D/Axipient/workspace/TossOS.worktrees/a233/openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/r1i_mgr_mutation/mutate.py, 고치지 않음)
+SOURCE sha256 3cad8e82f5a119d74ed5fb0485eda8a8306cb5c409308dac3258c31608be13b0
+CONTROL (무변이) SURVIVED []
+N1 SURVIVED | 사슬의 끝점 L 을 마지막이 아니라 첫 단계의 날로 잡음 | need TestR1iChainListAndCalls | 잡은 시험: -
+N4 CAUGHT-OTHER | 사슬이 시장과 무관하게 늘 KR 달력을 부름 | need TestR1iMarketsNotMixed | 잡은 시험: TestRunUSSkippedDayIsBackfillPerStage
+N14 SURVIVED | run 이 공급자에 늘 KR 의 검증 결과(L · 저장 목록)를 넘김 | need TestR1iMarketsNotMixed | 잡은 시험: -
+N11 SURVIVED | 저장 목록을 마지막 단계가 아니라 첫 단계에서 읽음 | need TestR1iChainHoleIsIndexBarMissingOnRun | 잡은 시험: -
+N29 SURVIVED | 불일치 목록이 처음 갈린 파일만 담음(뒤 파일의 항목이 빠짐) | need TestR1iVerifyReasonsAndList | 잡은 시험: -
+N28 SURVIVED | 불일치 목록 값 글자 상한이 사실상 없음 | need TestR1iDiffListCap | 잡은 시험: -
+N36 SURVIVED | 가드 창을 asOf 뒤 봉까지 포함한 마지막 200봉으로(룩어헤드) | need TestR1iRegimeIndexGuard | 잡은 시험: -
+N40 SURVIVED | 리포트 줄이 시장과 무관하게 늘 KR 국면을 읽음 | need TestR1iMarketsNotMixed | 잡은 시험: -
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 3cad8e82f5a119d74ed5fb0485eda8a8306cb5c409308dac3258c31608be13b0 unchanged
+합계 CAUGHT-OTHER 1 · SURVIVED 7
+rc 0
+
+### 구현자 하네스 R05 R06 (openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/r1i_mutation/mutate.py)
+SOURCE sha256 3cad8e82f5a119d74ed5fb0485eda8a8306cb5c409308dac3258c31608be13b0
+CONTROL (무변이) SURVIVED []
+R05 CAUGHT-OTHER | 사유 글자 index_bar_missing 바꿈 | need TestR1iRegimeIndexGuard | 잡은 시험: TestR1iChainHoleIsIndexBarMissingOnRun, TestR1iIndexDefectReportLine, TestR1iUnjudgedCodesOneList, TestReportGoldenAndDeterministic, TestV5dOldLedgerReportUnchanged
+R06 CAUGHT-OTHER | 사유 글자 index_bar_malformed 바꿈 | need TestR1iRegimeIndexGuard | 잡은 시험: TestR1iIndexDefectReportLine, TestR1iUnjudgedCodesOneList, TestReportGoldenAndDeterministic, TestV5dOldLedgerReportUnchanged
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 3cad8e82f5a119d74ed5fb0485eda8a8306cb5c409308dac3258c31608be13b0 unchanged
+합계 CAUGHT-OTHER 2
+rc 0
+
+판정: 표와 같음 — N1 N11 N29 N28 N36 N14 N40 생존 7, N4 CAUGHT-OTHER(TestRunUSSkippedDayIsBackfillPerStage),
+R05 · R06 은 지정 시험 TestR1iRegimeIndexGuard 밖에서만 잡힘. 대조 둘 GREEN, 원본 sha 불변.
+
+## 2단계 — 왜 못 잡았나 (탐침 사본에서 실행해 확인, 원문 r1i7-probe.txt)
+
+- N1  같은 값: 지정 시험의 모든 칸이 단계 0 개 또는 1 개 — refs[0].day == refs[n-1].day (2025-10-26 · 10-27 · 10-16 · 10-26, same=true), 단계 0 이면 끝점을 아예 안 읽음. [probe1 N1]
+- N11 같은 값: HOLE 시험의 첫 단계 2026-06-09 fills 목록이 이미 구멍 날을 담고, 마지막 단계에만 있는 날은 [] 또는 [2026-06-10](그 단계 자기 날)뿐 — 길이 250/251/252. [probe1 N11]
+- N29 표본 0: 변조 넷이 각각 한 파일만 갈리게 함 — accounts · signals · accounts · accounts (KR 2026-02-24 fills/signals, 2026-02-26 fills, US 2026-02-24 fills). 두 파일이 갈린 단계가 없음. [probe1 N29]
+- N28 읽되 단언 안 함 — 이름과 실제가 다름: TestR1iDiffListCap 의 통째 교체가 120 넘는 칸 288 · 347×2 · 242 · 234×2 를 만들지만 시험은 줄 수(21)와 「외」 만 단언, 칸 글자 수 · 「…」 는 안 봄. stateDiffValueMax 를 참조하는 시험 0(rg). [probe1 N28]
+- N36 표본 0: 가드 시험 모든 칸에서 asOf 뒤 봉 0 개(봉 260/259/258/150 = asOf 이하 전부). 미래 봉이 없으니 창을 미래까지 넓혀도 같은 창. [probe1 N36]
+- N14 읽되 단언 안 함: 전건 실행에서 US 실행 27 회 중 자기 L ≠ KR L 12 회 — P1 만 쓰는 5 회는 목록 같음=true(같은 값), 사슬을 걷는 7 회(TestRunUSResumesNextDayAfterFillsOnlyDay · TestRunUSLaneAReachesGapRule · TestRunUSForm4OnOffIdentical · TestRunUSSkippedDayIsBackfillPerStage · TestRunUSReportHeadHasEarningsReasonLine)는 변이가 공급자 목록을 실제로 바꿈(N14c vs 무변이 N14c0, 104 줄 중 6 줄 다름: 옛 저장 날 탈락 251→250, SkippedDay 252→250, 달력 요청 순서도 바뀜). 그 시험들은 trading_days 목록 · 호출 순서를 단언하지 않음. [probe2 N14, probe3/4 N14b · N14c · N14c0]
+- N40 표본 0: 전건에서 US 신호 단계의 자기 코드는 "" 또는 ma200_unavailable(TestT1RegimeUnjudgedStreakPerMarket)뿐 — index_bar 코드가 US 에 선 적이 없어 KR 을 읽어도 세는 수가 같음. [probe2 N40]
+- N4  지정 시험 없음 · 우연으로 잡힘: 전건에서 US 사슬 달력 호출은 TestRunUSSkippedDayIsBackfillPerStage 의 US 2026-12-03 하나뿐. KR 픽스처에 2026-12-03 이 없어(404) trading_days_undecidable → fri rc 1 (run_w2c_test.go:251 t.Fatalf). KR 달력이 그날을 가졌으면 생존. [probe2 N4]
+- R05/R06 지정 시험이 상수 대 상수: TestR1iRegimeIndexGuard 표가 ReasonIndexBarMissing/Malformed 상수를 기대값으로 써 글자를 바꿔도 양쪽이 같이 바뀜. 잡은 곳은 글자를 적은 다른 시험 — R05: r1i_chain_test.go:310(HOLE) · r1i_regime_test.go:109 regimeUnjudged 맵 키 · 리포트 줄(239/246) · 골든 report_test.go:524 · v5d_oldledger_test.go:60, R06: HOLE 제외 같은 곳. [probe2 R05 · R06]
+
+이름과 실제가 다른 시험: TestR1iDiffListCap(상한을 이름에 달았지만 줄 수 상한만 봄 — 값 칸 120 글자 상한은 안 봄).
+탐침 사본은 실행마다 지움, 원본 sha 3cad8e82… 매 실행 불변. 탐침 사본이 static_official_test 의 폐포 목록에 잠깐 보임(사본 경로, 해 없음).

@@ -1,0 +1,15 @@
+## TestR1iChainListAndCalls (tools/a233-lane-paper-compare/r1i_chain_test.go) 분기 7 → 7 · 반환 0 → 0
+  같음 7개
+
+## TestR1iChainHoleIsIndexBarMissingOnRun (tools/a233-lane-paper-compare/r1i_chain_test.go) 분기 9 → 9 · 반환 0 → 0
+  같음 9개
+
+## TestR1iVerifyReasonsAndList (tools/a233-lane-paper-compare/r1i_gate_test.go) 분기 11 → 11 · 반환 0 → 0
+  같음 11개
+
+## TestR1iDiffListCap (tools/a233-lane-paper-compare/r1i_gate_test.go) 분기 7 → 7 · 반환 1 → 1
+  같음 7개
+
+## TestR1iRegimeIndexGuard (tools/a233-lane-paper-compare/r1i_regime_test.go) 분기 7 → 7 · 반환 1 → 1
+  같음 7개
+

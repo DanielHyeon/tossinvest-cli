@@ -1,0 +1,973 @@
+# r1i7 변이 원인 탐침 원문 — 하네스 openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/r1i7_probe/probe.py (사본 tools/a233-r1i7-probe-<pid>, 메모리 상한 6G, 시작 HEAD f4e75cb14 · 시험 추가 전 트리)
+
+######## probe1.log
+SOURCE sha256 3cad8e82f5a119d74ed5fb0485eda8a8306cb5c409308dac3258c31608be13b0
+## N1 — 사슬 끝점을 첫 단계 날로 · 시험 ^TestR1iChainListAndCalls$ · rc 0
+TestR1iChainListAndCalls/no_stages: PROBE N1 refs=0 (첫 단계 · 사슬 끝점 읽기 없음) last=""
+TestR1iChainListAndCalls/L_=_P1: PROBE N1 refs=1 refs[0].day=2025-10-26 refs[n-1].day=2025-10-26 same=true
+TestR1iChainListAndCalls/L_=_D: PROBE N1 refs=1 refs[0].day=2025-10-27 refs[n-1].day=2025-10-27 same=true
+TestR1iChainListAndCalls/10_missing_days_(cap_boundary): PROBE N1 refs=1 refs[0].day=2025-10-16 refs[n-1].day=2025-10-16 same=true
+TestR1iChainListAndCalls/stored_list_day_outside_index_and_chain: PROBE N1 refs=1 refs[0].day=2025-10-26 refs[n-1].day=2025-10-26 same=true
+panic: False
+## N11 — 저장 목록을 첫 단계에서 읽음 · 시험 ^TestR1iChainHoleIsIndexBarMissingOnRun$ · rc 0
+TestR1iChainHoleIsIndexBarMissingOnRun/control:_bar_present: PROBE N11 KR refs=1 first_stage=2026-06-09 fills last_stage=2026-06-09 fills first_len=250 last_len=250 only_in_last=[] only_in_first=[]  (×2)
+TestR1iChainHoleIsIndexBarMissingOnRun/hole,_next_run_bar_filled=yes: PROBE N11 KR refs=1 first_stage=2026-06-09 fills last_stage=2026-06-09 fills first_len=251 last_len=251 only_in_last=[] only_in_first=[]  (×2)
+TestR1iChainHoleIsIndexBarMissingOnRun/hole,_next_run_bar_filled=yes: PROBE N11 KR refs=2 first_stage=2026-06-09 fills last_stage=2026-06-09 signals first_len=251 last_len=251 only_in_last=[] only_in_first=[]  (×2)
+TestR1iChainHoleIsIndexBarMissingOnRun/hole,_next_run_bar_filled=yes: PROBE N11 KR refs=3 first_stage=2026-06-09 fills last_stage=2026-06-10 fills first_len=251 last_len=252 only_in_last=[2026-06-10] only_in_first=[]  (×2)
+TestR1iChainHoleIsIndexBarMissingOnRun/hole,_next_run_bar_filled=no: PROBE N11 KR refs=1 first_stage=2026-06-09 fills last_stage=2026-06-09 fills first_len=251 last_len=251 only_in_last=[] only_in_first=[]  (×2)
+TestR1iChainHoleIsIndexBarMissingOnRun/hole,_next_run_bar_filled=no: PROBE N11 KR refs=2 first_stage=2026-06-09 fills last_stage=2026-06-09 signals first_len=251 last_len=251 only_in_last=[] only_in_first=[]  (×2)
+TestR1iChainHoleIsIndexBarMissingOnRun/hole,_next_run_bar_filled=no: PROBE N11 KR refs=3 first_stage=2026-06-09 fills last_stage=2026-06-10 fills first_len=251 last_len=252 only_in_last=[2026-06-10] only_in_first=[]  (×2)
+panic: False
+## N29 — 불일치 목록이 처음 갈린 파일만 · 시험 ^TestR1iVerifyReasonsAndList$ · rc 0
+TestR1iVerifyReasonsAndList/accounts_cash_(row_1): PROBE N29 KR 2026-02-24 fills 갈린 파일 [accounts.json]
+TestR1iVerifyReasonsAndList/signals_(row_1): PROBE N29 KR 2026-02-24 signals 갈린 파일 [signals.json]
+TestR1iVerifyReasonsAndList/inputs_(row_2): PROBE N29 KR 2026-02-26 fills 갈린 파일 [accounts.json]
+TestR1iVerifyReasonsAndList/US_stage_(row_5): PROBE N29 US 2026-02-24 fills 갈린 파일 [accounts.json]
+panic: False
+## N28 — 값 글자 상한이 사실상 없음 · 시험 ^TestR1iDiffListCap$ · rc 0
+TestR1iDiffListCap: PROBE N28 칸 글자 수 66  (×2)
+TestR1iDiffListCap: PROBE N28 칸 글자 수 9  (×10)
+TestR1iDiffListCap: PROBE N28 칸 글자 수 8  (×6)
+TestR1iDiffListCap: PROBE N28 칸 글자 수 3  (×6)
+TestR1iDiffListCap: PROBE N28 칸 글자 수 288
+TestR1iDiffListCap: PROBE N28 칸 글자 수 347  (×2)
+TestR1iDiffListCap: PROBE N28 칸 글자 수 12  (×6)
+TestR1iDiffListCap: PROBE N28 칸 글자 수 2  (×6)
+TestR1iDiffListCap: PROBE N28 칸 글자 수 1  (×2)
+TestR1iDiffListCap: PROBE N28 칸 글자 수 71  (×2)
+TestR1iDiffListCap: PROBE N28 칸 글자 수 7  (×2)
+TestR1iDiffListCap: PROBE N28 칸 글자 수 242
+TestR1iDiffListCap: PROBE N28 칸 글자 수 234  (×2)
+panic: False
+## N36 — 가드 창을 asOf 뒤 봉까지 · 시험 ^TestR1iRegimeIndexGuard$ · rc 0
+TestR1iRegimeIndexGuard/clean: PROBE N36 asOf=2025-12-30 봉 260 · asOf 이하 260 · asOf 뒤 0
+TestR1iRegimeIndexGuard/high_=_low_is_not_a_defect: PROBE N36 asOf=2025-12-30 봉 260 · asOf 이하 260 · asOf 뒤 0
+TestR1iRegimeIndexGuard/high_<_low: PROBE N36 asOf=2025-12-30 봉 260 · asOf 이하 260 · asOf 뒤 0
+TestR1iRegimeIndexGuard/high_empty: PROBE N36 asOf=2025-12-30 봉 260 · asOf 이하 260 · asOf 뒤 0
+TestR1iRegimeIndexGuard/low_not_a_decimal: PROBE N36 asOf=2025-12-30 봉 260 · asOf 이하 260 · asOf 뒤 0
+TestR1iRegimeIndexGuard/high_zero: PROBE N36 asOf=2025-12-30 봉 260 · asOf 이하 260 · asOf 뒤 0
+TestR1iRegimeIndexGuard/malformed_oldest_bar_in_the_window: PROBE N36 asOf=2025-12-30 봉 260 · asOf 이하 260 · asOf 뒤 0
+TestR1iRegimeIndexGuard/malformed_bar_just_outside_the_window: PROBE N36 asOf=2025-12-30 봉 260 · asOf 이하 260 · asOf 뒤 0
+TestR1iRegimeIndexGuard/malformed_last_bar: PROBE N36 asOf=2025-12-30 봉 260 · asOf 이하 260 · asOf 뒤 0
+TestR1iRegimeIndexGuard/hole_in_the_middle: PROBE N36 asOf=2025-12-30 봉 259 · asOf 이하 259 · asOf 뒤 0
+TestR1iRegimeIndexGuard/hole_right_after_the_oldest_bar: PROBE N36 asOf=2025-12-30 봉 259 · asOf 이하 259 · asOf 뒤 0
+TestR1iRegimeIndexGuard/hole_right_before_the_last_bar: PROBE N36 asOf=2025-12-30 봉 259 · asOf 이하 259 · asOf 뒤 0
+TestR1iRegimeIndexGuard/no_bar_on_the_day_before_the_oldest_(outside_the_window): PROBE N36 asOf=2025-12-30 봉 259 · asOf 이하 259 · asOf 뒤 0
+TestR1iRegimeIndexGuard/day_off_(not_a_trading_day)_is_not_a_hole: PROBE N36 asOf=2025-12-30 봉 259 · asOf 이하 259 · asOf 뒤 0
+TestR1iRegimeIndexGuard/one_day_after_the_last_bar_is_the_stale_rule,_not_a_hole: PROBE N36 asOf=2025-12-30 봉 259 · asOf 이하 259 · asOf 뒤 0
+TestR1iRegimeIndexGuard/two_holes_·_two_malformed_—_both_dates,_malformed_wins: PROBE N36 asOf=2025-12-30 봉 258 · asOf 이하 258 · asOf 뒤 0  (×2)
+TestR1iRegimeIndexGuard/two_holes_·_two_malformed_—_both_dates,_malformed_wins: PROBE N36 asOf=2025-07-29 봉 150 · asOf 이하 150 · asOf 뒤 0
+panic: False
+SOURCE sha256 3cad8e82f5a119d74ed5fb0485eda8a8306cb5c409308dac3258c31608be13b0 unchanged
+
+######## probe2.log
+SOURCE sha256 3cad8e82f5a119d74ed5fb0485eda8a8306cb5c409308dac3258c31608be13b0
+## N14 — run 이 공급자에 늘 KR 검증 결과 · 시험 패키지 전건 · rc 0
+TestR1PinRunStampErrorStopsBeforeClients/KR_fills: PROBE N14 m=KR 자기 L="" 목록 0 · KR L="" 목록 0 · 같음=true
+TestR1PinRunStampErrorStopsBeforeClients/US: PROBE N14 m=US 자기 L="" 목록 0 · KR L="" 목록 0 · 같음=true
+TestR1cRulesCheckStopsEveryCommand/run: PROBE N14 m=KR 자기 L="" 목록 0 · KR L="" 목록 0 · 같음=true
+TestR1iChainHoleIsIndexBarMissingOnRun/control:_bar_present: PROBE N14 m=KR 자기 L="" 목록 0 · KR L="" 목록 0 · 같음=true
+TestR1iChainHoleIsIndexBarMissingOnRun/control:_bar_present: PROBE N14 m=KR 자기 L="2026-06-09" 목록 250 · KR L="2026-06-09" 목록 250 · 같음=true
+TestR1iChainHoleIsIndexBarMissingOnRun/hole,_next_run_bar_filled=yes: PROBE N14 m=KR 자기 L="" 목록 0 · KR L="" 목록 0 · 같음=true
+TestR1iChainHoleIsIndexBarMissingOnRun/hole,_next_run_bar_filled=yes: PROBE N14 m=KR 자기 L="2026-06-09" 목록 251 · KR L="2026-06-09" 목록 251 · 같음=true  (×2)
+TestR1iChainHoleIsIndexBarMissingOnRun/hole,_next_run_bar_filled=yes: PROBE N14 m=KR 자기 L="2026-06-10" 목록 252 · KR L="2026-06-10" 목록 252 · 같음=true
+TestR1iChainHoleIsIndexBarMissingOnRun/hole,_next_run_bar_filled=no: PROBE N14 m=KR 자기 L="" 목록 0 · KR L="" 목록 0 · 같음=true
+TestR1iChainHoleIsIndexBarMissingOnRun/hole,_next_run_bar_filled=no: PROBE N14 m=KR 자기 L="2026-06-09" 목록 251 · KR L="2026-06-09" 목록 251 · 같음=true  (×2)
+TestR1iChainHoleIsIndexBarMissingOnRun/hole,_next_run_bar_filled=no: PROBE N14 m=KR 자기 L="2026-06-10" 목록 252 · KR L="2026-06-10" 목록 252 · 같음=true
+TestR1iChainRegimeBarStaleNowFires: PROBE N14 m=KR 자기 L="" 목록 0 · KR L="" 목록 0 · 같음=true
+TestR1iChainRegimeBarStaleNowFires: PROBE N14 m=KR 자기 L="2026-06-09" 목록 252 · KR L="2026-06-09" 목록 252 · 같음=true
+TestR1iChainBackfillsDayWithoutIndexBar: PROBE N14 m=KR 자기 L="" 목록 0 · KR L="" 목록 0 · 같음=true
+TestR1iChainBackfillsDayWithoutIndexBar: PROBE N14 m=KR 자기 L="2026-06-09" 목록 250 · KR L="2026-06-09" 목록 250 · 같음=true  (×2)
+TestR1iChainCapBeforeRunMissingDays: PROBE N14 m=KR 자기 L="" 목록 0 · KR L="" 목록 0 · 같음=true
+TestR1iChainCapBeforeRunMissingDays: PROBE N14 m=KR 자기 L="2025-10-15" 목록 250 · KR L="2025-10-15" 목록 250 · 같음=true
+TestR1iRunRefusesBeforeOpening/clean: PROBE N14 m=KR 자기 L="2026-02-26" 목록 302 · KR L="2026-02-26" 목록 302 · 같음=true
+TestR1iRunRefusesBeforeOpening/other_edition,_same_bytes_(passes): PROBE N14 m=KR 자기 L="2026-02-26" 목록 302 · KR L="2026-02-26" 목록 302 · 같음=true
+TestRulesStampRunStdout/KR_fills: PROBE N14 m=KR 자기 L="" 목록 0 · KR L="" 목록 0 · 같음=true
+TestRulesStampRunStdout/US: PROBE N14 m=US 자기 L="" 목록 0 · KR L="" 목록 0 · 같음=true
+TestRunCommandEndToEnd: PROBE N14 m=KR 자기 L="" 목록 0 · KR L="" 목록 0 · 같음=true
+TestRunCommandEndToEnd: PROBE N14 m=KR 자기 L="2025-10-27" 목록 250 · KR L="2025-10-27" 목록 250 · 같음=true  (×2)
+TestRunCommandEndToEnd: PROBE N14 m=KR 자기 L="2025-10-28" 목록 251 · KR L="2025-10-28" 목록 251 · 같음=true  (×2)
+TestRunCommandEndToEnd: PROBE N14 m=KR 자기 L="2025-11-03" 목록 257 · KR L="2025-11-03" 목록 257 · 같음=true
+TestRunCommandEndToEnd: PROBE N14 m=US 자기 L="" 목록 0 · KR L="2025-11-03" 목록 257 · 같음=false
+TestRunCommandRefusals: PROBE N14 m=KR 자기 L="" 목록 0 · KR L="" 목록 0 · 같음=true  (×2)
+TestRunCommandRefusals: PROBE N14 m=KR 자기 L="2025-10-27" 목록 250 · KR L="2025-10-27" 목록 250 · 같음=true
+TestRunRefusesStageOnTransientFailure: PROBE N14 m=KR 자기 L="" 목록 0 · KR L="" 목록 0 · 같음=true
+TestRunRefusesStageOnTransientFailure: PROBE N14 m=KR 자기 L="2025-10-27" 목록 250 · KR L="2025-10-27" 목록 250 · 같음=true  (×3)
+TestRunUSResumesSignalsAfterFillsOnly: PROBE N14 m=US 자기 L="" 목록 0 · KR L="" 목록 0 · 같음=true
+TestRunUSResumesSignalsAfterFillsOnly: PROBE N14 m=US 자기 L="2025-10-27" 목록 250 · KR L="" 목록 0 · 같음=false
+TestUnconfirmedUniverseIsRecordedNotReused: PROBE N14 m=KR 자기 L="" 목록 0 · KR L="" 목록 0 · 같음=true
+TestUnconfirmedUniverseIsRecordedNotReused: PROBE N14 m=KR 자기 L="2025-10-27" 목록 250 · KR L="2025-10-27" 목록 250 · 같음=true  (×2)
+TestUnconfirmedUniverseIsRecordedNotReused: PROBE N14 m=KR 자기 L="2025-10-28" 목록 251 · KR L="2025-10-28" 목록 251 · 같음=true
+TestRunDisclosureArgs: PROBE N14 m=KR 자기 L="" 목록 0 · KR L="" 목록 0 · 같음=true
+TestRunDisclosureArgs: PROBE N14 m=KR 자기 L="2025-10-27" 목록 250 · KR L="2025-10-27" 목록 250 · 같음=true
+TestRunDisclosureArgs: PROBE N14 m=US 자기 L="" 목록 0 · KR L="2025-10-27" 목록 250 · 같음=false
+TestRunKRLaneAEndToEnd: PROBE N14 m=KR 자기 L="" 목록 0 · KR L="" 목록 0 · 같음=true
+TestRunKRLaneAEndToEnd: PROBE N14 m=KR 자기 L="2026-11-16" 목록 250 · KR L="2026-11-16" 목록 250 · 같음=true
+TestRunDisclosureCapAndTransientResume: PROBE N14 m=KR 자기 L="" 목록 0 · KR L="" 목록 0 · 같음=true
+TestRunDisclosureCapAndTransientResume: PROBE N14 m=KR 자기 L="2026-11-16" 목록 250 · KR L="2026-11-16" 목록 250 · 같음=true  (×2)
+TestRunSkipsDisclosureWhenOfficialAlreadyFailed: PROBE N14 m=KR 자기 L="" 목록 0 · KR L="" 목록 0 · 같음=true
+TestRunSkipsDisclosureWhenOfficialAlreadyFailed: PROBE N14 m=KR 자기 L="2026-11-16" 목록 250 · KR L="2026-11-16" 목록 250 · 같음=true  (×10)
+TestRunUSResumesNextDayAfterFillsOnlyDay: PROBE N14 m=US 자기 L="" 목록 0 · KR L="" 목록 0 · 같음=true
+TestRunUSResumesNextDayAfterFillsOnlyDay: PROBE N14 m=US 자기 L="2025-10-27" 목록 250 · KR L="" 목록 0 · 같음=false
+TestRunPrintsHTTPAttempts: PROBE N14 m=KR 자기 L="" 목록 0 · KR L="" 목록 0 · 같음=true
+TestRunCallCapAsksToRaiseMaxCalls: PROBE N14 m=KR 자기 L="" 목록 0 · KR L="" 목록 0 · 같음=true  (×2)
+TestRunCallCapAsksToRaiseMaxCalls: PROBE N14 m=KR 자기 L="2025-10-27" 목록 250 · KR L="2025-10-27" 목록 250 · 같음=true  (×2)
+TestRunKRSignalsFloorIs2000KST: PROBE N14 m=KR 자기 L="" 목록 0 · KR L="" 목록 0 · 같음=true
+TestRunKRSignalsFloorIs2000KST: PROBE N14 m=KR 자기 L="2025-10-27" 목록 250 · KR L="2025-10-27" 목록 250 · 같음=true  (×2)
+TestSupplierFloorsHoldOnEveryPath: PROBE N14 m=KR 자기 L="" 목록 0 · KR L="" 목록 0 · 같음=true
+TestSupplierFloorsHoldOnEveryPath: PROBE N14 m=US 자기 L="" 목록 0 · KR L="" 목록 0 · 같음=true
+TestRunRefusesWithoutDisclosureAssembler: PROBE N14 m=US 자기 L="" 목록 0 · KR L="" 목록 0 · 같음=true  (×2)
+TestRunRefusesWithoutDisclosureAssembler: PROBE N14 m=KR 자기 L="" 목록 0 · KR L="" 목록 0 · 같음=true
+TestUniverseRecordsFetchTime: PROBE N14 m=KR 자기 L="" 목록 0 · KR L="" 목록 0 · 같음=true
+TestUniverseRecordsFetchTime: PROBE N14 m=KR 자기 L="2025-10-27" 목록 250 · KR L="2025-10-27" 목록 250 · 같음=true  (×2)
+TestUniverseRecordsFetchTime: PROBE N14 m=KR 자기 L="2025-10-28" 목록 251 · KR L="2025-10-28" 목록 251 · 같음=true
+TestReportCarriesUniverseBasisAndLateFetchCount: PROBE N14 m=KR 자기 L="" 목록 0 · KR L="" 목록 0 · 같음=true
+TestReportCarriesUniverseBasisAndLateFetchCount: PROBE N14 m=KR 자기 L="2025-10-27" 목록 250 · KR L="2025-10-27" 목록 250 · 같음=true  (×2)
+TestReportCarriesUniverseBasisAndLateFetchCount: PROBE N14 m=KR 자기 L="2025-10-28" 목록 251 · KR L="2025-10-28" 목록 251 · 같음=true
+TestReportCarriesUniverseBasisAndLateFetchCount: PROBE N14 m=US 자기 L="" 목록 0 · KR L="2025-10-28" 목록 251 · 같음=false
+TestRunRefusesRewriteBeforeOpening: PROBE N14 m=KR 자기 L="" 목록 0 · KR L="" 목록 0 · 같음=true
+TestRunRefusesRewriteBeforeOpening: PROBE N14 m=KR 자기 L="2025-10-27" 목록 250 · KR L="2025-10-27" 목록 250 · 같음=true  (×2)
+TestRunRefusesRewriteBeforeOpening: PROBE N14 m=US 자기 L="" 목록 0 · KR L="2025-10-28" 목록 251 · 같음=false
+TestRunRefusesRewriteBeforeOpening: PROBE N14 m=KR 자기 L="2025-10-28" 목록 251 · KR L="2025-10-28" 목록 251 · 같음=true
+TestRunKRLaneBAveragingAcrossDays: PROBE N14 m=KR 자기 L="" 목록 0 · KR L="" 목록 0 · 같음=true
+TestRunKRLaneBAveragingAcrossDays: PROBE N14 m=KR 자기 L="2026-06-09" 목록 250 · KR L="2026-06-09" 목록 250 · 같음=true  (×2)
+TestRunKRLaneBAveragingAcrossDays: PROBE N14 m=KR 자기 L="2026-06-10" 목록 251 · KR L="2026-06-10" 목록 251 · 같음=true  (×2)
+TestRunKRLaneBAveragingAcrossDays: PROBE N14 m=KR 자기 L="2026-06-15" 목록 253 · KR L="2026-06-15" 목록 253 · 같음=true
+TestRunKRFillsOpensNoDisclosureSession: PROBE N14 m=KR 자기 L="" 목록 0 · KR L="" 목록 0 · 같음=true  (×2)
+TestRunSignalsAuthFailureMakesNoDisclosureCall: PROBE N14 m=KR 자기 L="" 목록 0 · KR L="" 목록 0 · 같음=true
+TestRunSignalsAuthFailureMakesNoDisclosureCall: PROBE N14 m=KR 자기 L="2026-11-16" 목록 250 · KR L="2026-11-16" 목록 250 · 같음=true
+TestRunUSLaneAReachesGapRule: PROBE N14 m=US 자기 L="" 목록 0 · KR L="" 목록 0 · 같음=true  (×2)
+TestRunUSLaneAReachesGapRule: PROBE N14 m=US 자기 L="2026-12-07" 목록 250 · KR L="" 목록 0 · 같음=false  (×2)
+TestRunUSForm4OnOffIdentical: PROBE N14 m=US 자기 L="" 목록 0 · KR L="" 목록 0 · 같음=true  (×2)
+TestRunUSForm4OnOffIdentical: PROBE N14 m=US 자기 L="2026-12-07" 목록 250 · KR L="" 목록 0 · 같음=false  (×2)
+TestRunKRLimitWritesDeferredStage: PROBE N14 m=KR 자기 L="" 목록 0 · KR L="" 목록 0 · 같음=true
+TestRunKRLimitWritesDeferredStage: PROBE N14 m=KR 자기 L="2026-11-16" 목록 250 · KR L="2026-11-16" 목록 250 · 같음=true
+TestRunKRLateSignalsIsBackfill: PROBE N14 m=KR 자기 L="" 목록 0 · KR L="" 목록 0 · 같음=true
+TestRunKRLateSignalsIsBackfill: PROBE N14 m=KR 자기 L="2026-11-16" 목록 250 · KR L="2026-11-16" 목록 250 · 같음=true
+TestRunKRFillsBackfillsSignalsCacheOnly: PROBE N14 m=KR 자기 L="" 목록 0 · KR L="" 목록 0 · 같음=true
+TestRunKRFillsBackfillsSignalsCacheOnly: PROBE N14 m=KR 자기 L="2026-11-16" 목록 250 · KR L="2026-11-16" 목록 250 · 같음=true
+TestRunKRFillsBackfillsSignalsCacheOnly/no_cache: PROBE N14 m=KR 자기 L="" 목록 0 · KR L="" 목록 0 · 같음=true
+TestRunKRFillsBackfillsSignalsCacheOnly/no_cache: PROBE N14 m=KR 자기 L="2026-11-16" 목록 250 · KR L="2026-11-16" 목록 250 · 같음=true
+TestRunKRFillsBackfillsSignalsCacheOnly/cache: PROBE N14 m=KR 자기 L="" 목록 0 · KR L="" 목록 0 · 같음=true
+TestRunKRFillsBackfillsSignalsCacheOnly/cache: PROBE N14 m=KR 자기 L="2026-11-16" 목록 250 · KR L="2026-11-16" 목록 250 · 같음=true
+TestRunUSSkippedDayIsBackfillPerStage: PROBE N14 m=US 자기 L="" 목록 0 · KR L="" 목록 0 · 같음=true
+TestRunUSSkippedDayIsBackfillPerStage: PROBE N14 m=US 자기 L="2026-12-02" 목록 250 · KR L="" 목록 0 · 같음=false
+TestRunUSFutureCalendarFailureMakesNoEDGARCall/Service_Unavailable: PROBE N14 m=US 자기 L="" 목록 0 · KR L="" 목록 0 · 같음=true
+TestRunUSFutureCalendarFailureMakesNoEDGARCall/Unauthorized: PROBE N14 m=US 자기 L="" 목록 0 · KR L="" 목록 0 · 같음=true
+TestRunUSReportHeadHasEarningsReasonLine: PROBE N14 m=US 자기 L="" 목록 0 · KR L="" 목록 0 · 같음=true
+TestRunUSReportHeadHasEarningsReasonLine: PROBE N14 m=US 자기 L="2026-12-07" 목록 250 · KR L="" 목록 0 · 같음=false
+TestRunStdoutListsEverySymbolPerStage/limit: PROBE N14 m=KR 자기 L="" 목록 0 · KR L="" 목록 0 · 같음=true
+TestRunStdoutListsEverySymbolPerStage/limit: PROBE N14 m=KR 자기 L="2026-11-16" 목록 250 · KR L="2026-11-16" 목록 250 · 같음=true
+TestRunStdoutListsEverySymbolPerStage/backfill: PROBE N14 m=KR 자기 L="" 목록 0 · KR L="" 목록 0 · 같음=true
+TestRunStdoutListsEverySymbolPerStage/backfill: PROBE N14 m=KR 자기 L="2026-11-16" 목록 250 · KR L="2026-11-16" 목록 250 · 같음=true
+    l1_assemble_test.go:155: score only 10 calls, with logic stop 16 (+6): list 4 shares 1 audit 1 cvbd 0
+    l1_netcalls_test.go:148: g B candidate S only                                 [1 2 9 1 1 1 4 0 19]
+    l1_netcalls_test.go:148: g' B held S only                                     [1 2 9 1 1 1 4 0 19]
+    l1_netcalls_test.go:148: n-held A held T only (price fail)                    [1 1 7 1 1 1 4 0 16]
+    l1_netcalls_test.go:148: n-pass A price-pass T only                           [1 1 7 1 1 1 4 0 16]
+    l1_netcalls_test.go:148: n-pass-score A price-pass T only, score assembler    [1 1 7 1 0 0 0 0 10]
+    l1_netcalls_test.go:148: d-held same S: A held + B candidate                  [1 2 9 1 1 1 4 0 19]
+    l1_netcalls_test.go:148: r-held T A held (price fail) + S B candidate         [1 2 14 2 2 2 4 0 27]
+    l1_netcalls_test.go:148: r-pass T A price-pass + S B candidate                [1 2 14 2 2 2 4 0 27]
+    l1_netcalls_test.go:148: g'' B held T only (pullback daily)                   [1 2 9 1 1 1 4 0 19]
+    l1_netcalls_test.go:148: d-pass same T: A price-pass + B held                 [1 2 9 1 1 1 4 0 19]
+    l1_netcalls_test.go:148: g-u B candidate S only, universe {S}                 [1 1 7 1 1 1 4 0 16]
+    l1_netcalls_test.go:148: r-held-out T A held out of universe + S B candidate  [1 2 14 2 2 2 4 0 27]
+    l1_netcalls_test.go:148: r-pass-preL1 T A price-pass + S B candidate, score + B only [1 2 14 2 1 1 4 0 25]
+    l1_netcalls_test.go:148: d-pass-preL1 same T: A price-pass + B held, score + B only [1 2 9 1 1 1 4 0 19]
+    l1_netcalls_test.go:154: columns: corpCode company fnltt alot shares audit list cvbd sum
+    offline_reach_test.go:245: 선언 1229 중 verify · report 도달 597 · 네트워크 파일 9
+    r1_pin_test.go:641: 잎: 선언을 읽는 166 · 손 값 99 · 합 265 · 거울 파일 265
+    static_official_test.go:136: 폐포의 저장소 내부 패키지 15개: [internal/settingmeta internal/exitpolicy internal/version internal/config internal/app/paths internal/clock internal/costs internal/domain internal/accountbudget internal/orderintent internal/redact internal/orderlineage internal/trading internal/official tools/a233-r1i7-probe-162343]
+    static_official_test.go:276: 공개 쓰기 메서드 7개: [CancelConditionalOrder CancelOrder CreateConditionalOrder ModifyConditionalOrder ModifyConditionalOrderRef ModifyOrder PlaceOrder] (쓰기 원시 포함 전체 11개)
+    static_official_test.go:362: 타입 검사 48332 식 · 소요 161ms
+    w3ca3_test.go:214: population 8916 · (a) 41 · (b) 399 · (a) 밖 묶음 둘 2
+panic: False
+## N40 — 리포트 줄이 늘 KR 국면 · 시험 패키지 전건 · rc 0
+TestCLIVerifyAndReport: PROBE N40 US 2026-02-24 자기 코드 "" · KR 코드 ""  (×2)
+TestCLIVerifyAndReport: PROBE N40 US 2026-02-25 자기 코드 "" · KR 코드 ""  (×2)
+TestCLIVerifyAndReport: PROBE N40 US 2026-02-26 자기 코드 "" · KR 코드 ""  (×2)
+TestL1ReportUnjudgeableCounts: PROBE N40 US 2027-01-04 자기 코드 "" · KR 코드 ""
+TestL1ReportZeroAndUnseen: PROBE N40 US 2027-01-04 자기 코드 "" · KR 코드 ""
+TestL1rReportSplitAndStreak: PROBE N40 US 2027-01-05 자기 코드 "" · KR 코드 ""
+TestL1rReportSplitAndStreak: PROBE N40 US 2027-01-06 자기 코드 "" · KR 코드 ""
+TestL1rSplitOnlyOneSide: PROBE N40 US 2027-01-04 자기 코드 "" · KR 코드 ""
+TestR1PinReportRefusesBadStampEitherMarket: PROBE N40 US 2025-10-08 자기 코드 "" · KR 코드 ""
+TestR1PinReportRefusesBadStampEitherMarket: PROBE N40 US 2025-10-09 자기 코드 "" · KR 코드 ""
+TestR1PinReportRefusesBadStampEitherMarket: PROBE N40 US 2025-10-10 자기 코드 "" · KR 코드 ""
+TestR1cRulesCheckStopsEveryCommand/verify_report_rules-dump: PROBE N40 US 2026-02-24 자기 코드 "" · KR 코드 ""
+TestR1cRulesCheckStopsEveryCommand/verify_report_rules-dump: PROBE N40 US 2026-02-25 자기 코드 "" · KR 코드 ""
+TestR1cRulesCheckStopsEveryCommand/verify_report_rules-dump: PROBE N40 US 2026-02-26 자기 코드 "" · KR 코드 ""
+TestR1d3NoValidBarCountIgnoresOtherReasons: PROBE N40 US 2027-01-04 자기 코드 "" · KR 코드 ""  (×3)
+TestR1hReportDailyInvalidLine/섞음_·_US_0: PROBE N40 US 2027-01-04 자기 코드 "" · KR 코드 ""
+TestR1hReportDailyInvalidLine/섞음_·_US_0: PROBE N40 US 2027-01-05 자기 코드 "" · KR 코드 ""
+TestR1hReportDailyInvalidLine/다른_사유만_·_US_0: PROBE N40 US 2027-01-04 자기 코드 "" · KR 코드 ""
+TestR1hReportDailyInvalidLine/다른_사유만_·_US_0: PROBE N40 US 2027-01-05 자기 코드 "" · KR 코드 ""
+TestR1mReportNoRecordWarning: PROBE N40 US 2027-01-04 자기 코드 "" · KR 코드 ""
+TestReportJudgmentCountsCloses: PROBE N40 US 2027-01-04 자기 코드 "" · KR 코드 ""
+TestReportJudgmentCountsCloses: PROBE N40 US 2027-01-05 자기 코드 "" · KR 코드 ""
+TestReportJudgmentCountsCloses: PROBE N40 US 2027-01-06 자기 코드 "" · KR 코드 ""
+TestReportJudgmentCountsCloses: PROBE N40 US 2027-01-07 자기 코드 "" · KR 코드 ""
+TestReportJudgmentCountsCloses: PROBE N40 US 2027-01-08 자기 코드 "" · KR 코드 ""
+TestReportJudgmentCountsCloses: PROBE N40 US 2027-01-09 자기 코드 "" · KR 코드 ""
+TestReportJudgmentCountsCloses: PROBE N40 US 2027-01-10 자기 코드 "" · KR 코드 ""
+TestReportJudgmentCountsCloses: PROBE N40 US 2027-01-11 자기 코드 "" · KR 코드 ""
+TestReportJudgmentCountsCloses: PROBE N40 US 2027-01-12 자기 코드 "" · KR 코드 ""
+TestReportJudgmentCountsCloses: PROBE N40 US 2027-01-13 자기 코드 "" · KR 코드 ""
+TestReportJudgmentCountsCloses: PROBE N40 US 2027-01-14 자기 코드 "" · KR 코드 ""
+TestReportJudgmentCountsCloses: PROBE N40 US 2027-01-15 자기 코드 "" · KR 코드 ""
+TestReportJudgmentCountsCloses: PROBE N40 US 2027-01-16 자기 코드 "" · KR 코드 ""
+TestReportJudgmentCountsCloses: PROBE N40 US 2027-01-17 자기 코드 "" · KR 코드 ""
+TestReportJudgmentCountsCloses: PROBE N40 US 2027-01-18 자기 코드 "" · KR 코드 ""
+TestReportJudgmentCountsCloses: PROBE N40 US 2027-01-19 자기 코드 "" · KR 코드 ""
+TestReportJudgmentCountsCloses: PROBE N40 US 2027-01-20 자기 코드 "" · KR 코드 ""
+TestReportJudgmentCountsCloses: PROBE N40 US 2027-01-21 자기 코드 "" · KR 코드 ""
+TestReportJudgmentCountsCloses: PROBE N40 US 2027-01-22 자기 코드 "" · KR 코드 ""
+TestReportJudgmentCountsCloses: PROBE N40 US 2027-01-23 자기 코드 "" · KR 코드 ""
+TestReportJudgmentCountsCloses: PROBE N40 US 2027-01-24 자기 코드 "" · KR 코드 ""
+TestReportJudgmentCountsCloses: PROBE N40 US 2027-01-25 자기 코드 "" · KR 코드 ""
+TestReportJudgmentCountsCloses: PROBE N40 US 2027-01-26 자기 코드 "" · KR 코드 ""
+TestReportJudgmentCountsCloses: PROBE N40 US 2027-01-27 자기 코드 "" · KR 코드 ""
+TestReportJudgmentCountsCloses: PROBE N40 US 2027-01-28 자기 코드 "" · KR 코드 ""
+TestReportJudgmentCountsCloses: PROBE N40 US 2027-01-29 자기 코드 "" · KR 코드 ""
+TestReportJudgmentCountsCloses: PROBE N40 US 2027-01-30 자기 코드 "" · KR 코드 ""
+TestReportJudgmentCountsCloses: PROBE N40 US 2027-01-31 자기 코드 "" · KR 코드 ""
+TestReportJudgmentCountsCloses: PROBE N40 US 2027-02-01 자기 코드 "" · KR 코드 ""
+TestReportJudgmentCountsCloses: PROBE N40 US 2027-02-02 자기 코드 "" · KR 코드 ""
+TestReportJudgmentCountsCloses: PROBE N40 US 2027-02-03 자기 코드 "" · KR 코드 ""
+TestReportJudgmentCountsCloses: PROBE N40 US 2027-02-04 자기 코드 "" · KR 코드 ""
+TestReportJudgmentCountsCloses: PROBE N40 US 2027-02-05 자기 코드 "" · KR 코드 ""
+TestReportJudgmentCountsCloses: PROBE N40 US 2027-02-06 자기 코드 "" · KR 코드 ""
+TestReportJudgmentCountsCloses: PROBE N40 US 2027-02-07 자기 코드 "" · KR 코드 ""
+TestReportJudgmentCountsCloses: PROBE N40 US 2027-02-08 자기 코드 "" · KR 코드 ""
+TestReportJudgmentCountsCloses: PROBE N40 US 2027-02-09 자기 코드 "" · KR 코드 ""
+TestReportJudgmentCountsCloses: PROBE N40 US 2027-02-10 자기 코드 "" · KR 코드 ""
+TestReportJudgmentCountsCloses: PROBE N40 US 2027-02-11 자기 코드 "" · KR 코드 ""
+TestReportJudgmentCountsCloses: PROBE N40 US 2027-02-12 자기 코드 "" · KR 코드 ""
+TestReportJudgmentCountsCloses: PROBE N40 US 2027-02-13 자기 코드 "" · KR 코드 ""
+TestReportJudgmentCountsCloses: PROBE N40 US 2027-02-14 자기 코드 "" · KR 코드 ""
+TestReportJudgmentCountsCloses: PROBE N40 US 2027-02-15 자기 코드 "" · KR 코드 ""
+TestReportJudgmentCountsCloses: PROBE N40 US 2027-02-16 자기 코드 "" · KR 코드 ""
+TestReportJudgmentCountsCloses: PROBE N40 US 2027-02-17 자기 코드 "" · KR 코드 ""
+TestReportJudgmentCountsCloses: PROBE N40 US 2027-02-18 자기 코드 "" · KR 코드 ""
+TestReportJudgmentCountsCloses: PROBE N40 US 2027-02-19 자기 코드 "" · KR 코드 ""
+TestReportJudgmentCountsCloses: PROBE N40 US 2027-02-20 자기 코드 "" · KR 코드 ""
+TestReportJudgmentCountsCloses: PROBE N40 US 2027-02-21 자기 코드 "" · KR 코드 ""
+TestReportJudgmentCountsCloses: PROBE N40 US 2027-02-22 자기 코드 "" · KR 코드 ""
+TestReportJudgmentCountsCloses: PROBE N40 US 2027-02-23 자기 코드 "" · KR 코드 ""
+TestReportJudgmentCountsCloses: PROBE N40 US 2027-02-24 자기 코드 "" · KR 코드 ""
+TestReportJudgmentCountsCloses: PROBE N40 US 2027-02-25 자기 코드 "" · KR 코드 ""
+TestReportJudgmentCountsCloses: PROBE N40 US 2027-02-26 자기 코드 "" · KR 코드 ""
+TestReportJudgmentCountsCloses: PROBE N40 US 2027-02-27 자기 코드 "" · KR 코드 ""
+TestReportJudgmentCountsCloses: PROBE N40 US 2027-02-28 자기 코드 "" · KR 코드 ""
+TestReportJudgmentCountsCloses: PROBE N40 US 2027-03-01 자기 코드 "" · KR 코드 ""
+TestReportJudgmentCountsCloses: PROBE N40 US 2027-03-02 자기 코드 "" · KR 코드 ""
+TestReportNoSuperiorityWordsAnyTime: PROBE N40 US 2027-01-04 자기 코드 "" · KR 코드 ""
+TestReportHeadComesFirst: PROBE N40 US 2026-02-24 자기 코드 "" · KR 코드 ""
+TestReportHeadComesFirst: PROBE N40 US 2026-02-25 자기 코드 "" · KR 코드 ""
+TestReportHeadComesFirst: PROBE N40 US 2026-02-26 자기 코드 "" · KR 코드 ""
+TestReportGoldenAndDeterministic: PROBE N40 US 2026-02-24 자기 코드 "" · KR 코드 ""  (×3)
+TestReportGoldenAndDeterministic: PROBE N40 US 2026-02-25 자기 코드 "" · KR 코드 ""  (×3)
+TestReportGoldenAndDeterministic: PROBE N40 US 2026-02-26 자기 코드 "" · KR 코드 ""  (×3)
+TestReportVerdictWaitsForLaggingMarket: PROBE N40 US 2027-01-04 자기 코드 "" · KR 코드 ""
+TestReportVerdictWaitsForLaggingMarket: PROBE N40 US 2027-01-05 자기 코드 "" · KR 코드 ""
+TestReportVerdictWaitsForLaggingMarket: PROBE N40 US 2027-01-06 자기 코드 "" · KR 코드 ""
+TestReportVerdictWaitsForLaggingMarket: PROBE N40 US 2027-01-07 자기 코드 "" · KR 코드 ""
+TestReportVerdictWaitsForLaggingMarket: PROBE N40 US 2027-01-08 자기 코드 "" · KR 코드 ""
+TestReportVerdictWaitsForLaggingMarket: PROBE N40 US 2027-01-09 자기 코드 "" · KR 코드 ""
+TestReportVerdictWaitsForLaggingMarket: PROBE N40 US 2027-01-10 자기 코드 "" · KR 코드 ""
+TestReportVerdictWaitsForLaggingMarket: PROBE N40 US 2027-01-11 자기 코드 "" · KR 코드 ""
+TestReportVerdictWaitsForLaggingMarket: PROBE N40 US 2027-01-12 자기 코드 "" · KR 코드 ""
+TestReportVerdictWaitsForLaggingMarket: PROBE N40 US 2027-01-13 자기 코드 "" · KR 코드 ""
+TestReportVerdictWaitsForLaggingMarket: PROBE N40 US 2027-01-14 자기 코드 "" · KR 코드 ""
+TestReportVerdictWaitsForLaggingMarket: PROBE N40 US 2027-01-15 자기 코드 "" · KR 코드 ""
+TestReportVerdictWaitsForLaggingMarket: PROBE N40 US 2027-01-16 자기 코드 "" · KR 코드 ""
+TestReportVerdictWaitsForLaggingMarket: PROBE N40 US 2027-01-17 자기 코드 "" · KR 코드 ""
+TestReportVerdictWaitsForLaggingMarket: PROBE N40 US 2027-01-18 자기 코드 "" · KR 코드 ""
+TestReportVerdictWaitsForLaggingMarket: PROBE N40 US 2027-01-19 자기 코드 "" · KR 코드 ""
+TestReportVerdictWaitsForLaggingMarket: PROBE N40 US 2027-01-20 자기 코드 "" · KR 코드 ""
+TestReportVerdictWaitsForLaggingMarket: PROBE N40 US 2027-01-21 자기 코드 "" · KR 코드 ""
+TestReportVerdictWaitsForLaggingMarket: PROBE N40 US 2027-01-22 자기 코드 "" · KR 코드 ""
+TestReportVerdictWaitsForLaggingMarket: PROBE N40 US 2027-01-23 자기 코드 "" · KR 코드 ""
+TestReportVerdictWaitsForLaggingMarket: PROBE N40 US 2027-01-24 자기 코드 "" · KR 코드 ""
+TestReportVerdictWaitsForLaggingMarket: PROBE N40 US 2027-01-25 자기 코드 "" · KR 코드 ""
+TestReportVerdictWaitsForLaggingMarket: PROBE N40 US 2027-01-26 자기 코드 "" · KR 코드 ""
+TestReportVerdictWaitsForLaggingMarket: PROBE N40 US 2027-01-27 자기 코드 "" · KR 코드 ""
+TestReportVerdictWaitsForLaggingMarket: PROBE N40 US 2027-01-28 자기 코드 "" · KR 코드 ""
+TestReportVerdictWaitsForLaggingMarket: PROBE N40 US 2027-01-29 자기 코드 "" · KR 코드 ""
+TestReportVerdictWaitsForLaggingMarket: PROBE N40 US 2027-01-30 자기 코드 "" · KR 코드 ""
+TestReportVerdictWaitsForLaggingMarket: PROBE N40 US 2027-01-31 자기 코드 "" · KR 코드 ""
+TestReportVerdictWaitsForLaggingMarket: PROBE N40 US 2027-02-01 자기 코드 "" · KR 코드 ""
+TestReportVerdictWaitsForLaggingMarket: PROBE N40 US 2027-02-02 자기 코드 "" · KR 코드 ""
+TestReportVerdictWaitsForLaggingMarket: PROBE N40 US 2027-02-03 자기 코드 "" · KR 코드 ""
+TestReportPerMarketCountsAndFlags: PROBE N40 US 2027-01-04 자기 코드 "" · KR 코드 ""
+TestReportPerMarketCountsAndFlags: PROBE N40 US 2027-01-05 자기 코드 "" · KR 코드 ""
+TestReportDPSBasisAndSampleLimit: PROBE N40 US 2026-12-07 자기 코드 "" · KR 코드 ""
+TestRunCommandEndToEnd: PROBE N40 US 2025-10-27 자기 코드 "" · KR 코드 ""
+TestReportCarriesUniverseBasisAndLateFetchCount: PROBE N40 US 2025-10-27 자기 코드 "" · KR 코드 ""
+TestRunUSReportHeadHasEarningsReasonLine: PROBE N40 US 2026-12-07 자기 코드 "" · KR 코드 ""
+TestRunUSReportHeadHasEarningsReasonLine: PROBE N40 US 2026-12-08 자기 코드 "" · KR 코드 ""
+TestT1RegimeUnjudgedStreakPerMarket: PROBE N40 US 2027-01-07 자기 코드 "ma200_unavailable" · KR 코드 ""
+TestT1RegimeUnjudgedStreakPerMarket: PROBE N40 US 2027-01-08 자기 코드 "" · KR 코드 ""
+TestT1RegimeUnjudgedStreakPerMarket: PROBE N40 US 2027-01-06 자기 코드 "ma200_unavailable" · KR 코드 ""  (×2)
+TestT1RegimeUnjudgedStreakPerMarket: PROBE N40 US 2027-01-06 자기 코드 "" · KR 코드 ""
+TestT1RegimeUnjudgedStreakPerMarket: PROBE N40 US 2027-01-04 자기 코드 "ma200_unavailable" · KR 코드 ""
+TestT1RegimeUnjudgedStreakPerMarket: PROBE N40 US 2027-01-05 자기 코드 "ma200_unavailable" · KR 코드 ""
+TestW3cbHalfUnavailableShown: PROBE N40 US 2027-01-04 자기 코드 "" · KR 코드 ""
+TestW3ccRevertLineSecond: PROBE N40 US 2027-01-04 자기 코드 "" · KR 코드 ""
+TestW3ccAuditUnconfirmedRatio: PROBE N40 US 2027-01-04 자기 코드 "" · KR 코드 ""
+TestW3ccUnjudgedStreak: PROBE N40 US 2027-01-04 자기 코드 "" · KR 코드 ""
+TestW3ccLaneAOtherTakeProfitMarkets: PROBE N40 US 2027-01-04 자기 코드 "" · KR 코드 ""
+    l1_assemble_test.go:155: score only 10 calls, with logic stop 16 (+6): list 4 shares 1 audit 1 cvbd 0
+    l1_netcalls_test.go:148: g B candidate S only                                 [1 2 9 1 1 1 4 0 19]
+    l1_netcalls_test.go:148: g' B held S only                                     [1 2 9 1 1 1 4 0 19]
+    l1_netcalls_test.go:148: n-held A held T only (price fail)                    [1 1 7 1 1 1 4 0 16]
+    l1_netcalls_test.go:148: n-pass A price-pass T only                           [1 1 7 1 1 1 4 0 16]
+    l1_netcalls_test.go:148: n-pass-score A price-pass T only, score assembler    [1 1 7 1 0 0 0 0 10]
+    l1_netcalls_test.go:148: d-held same S: A held + B candidate                  [1 2 9 1 1 1 4 0 19]
+    l1_netcalls_test.go:148: r-held T A held (price fail) + S B candidate         [1 2 14 2 2 2 4 0 27]
+    l1_netcalls_test.go:148: r-pass T A price-pass + S B candidate                [1 2 14 2 2 2 4 0 27]
+    l1_netcalls_test.go:148: g'' B held T only (pullback daily)                   [1 2 9 1 1 1 4 0 19]
+    l1_netcalls_test.go:148: d-pass same T: A price-pass + B held                 [1 2 9 1 1 1 4 0 19]
+    l1_netcalls_test.go:148: g-u B candidate S only, universe {S}                 [1 1 7 1 1 1 4 0 16]
+    l1_netcalls_test.go:148: r-held-out T A held out of universe + S B candidate  [1 2 14 2 2 2 4 0 27]
+    l1_netcalls_test.go:148: r-pass-preL1 T A price-pass + S B candidate, score + B only [1 2 14 2 1 1 4 0 25]
+    l1_netcalls_test.go:148: d-pass-preL1 same T: A price-pass + B held, score + B only [1 2 9 1 1 1 4 0 19]
+    l1_netcalls_test.go:154: columns: corpCode company fnltt alot shares audit list cvbd sum
+    offline_reach_test.go:245: 선언 1228 중 verify · report 도달 597 · 네트워크 파일 9
+    r1_pin_test.go:641: 잎: 선언을 읽는 166 · 손 값 99 · 합 265 · 거울 파일 265
+    static_official_test.go:136: 폐포의 저장소 내부 패키지 15개: [internal/settingmeta internal/exitpolicy internal/version internal/config internal/app/paths internal/clock internal/costs internal/domain internal/accountbudget internal/orderintent internal/redact internal/orderlineage internal/trading internal/official tools/a233-r1i7-probe-162343]
+    static_official_test.go:276: 공개 쓰기 메서드 7개: [CancelConditionalOrder CancelOrder CreateConditionalOrder ModifyConditionalOrder ModifyConditionalOrderRef ModifyOrder PlaceOrder] (쓰기 원시 포함 전체 11개)
+    static_official_test.go:362: 타입 검사 48288 식 · 소요 142ms
+    w3ca3_test.go:214: population 8916 · (a) 41 · (b) 399 · (a) 밖 묶음 둘 2
+panic: False
+## N4 — 사슬이 늘 KR 달력 · 시험 패키지 전건 · rc 1
+TestR1iChainRejects/row_1_on_the_chain:_past_day_prev_empty: PROBE N4 KR 사슬 달력 호출 2025-10-26
+TestR1iChainRejects/row_2:_past_day_calendar_missing_(404): PROBE N4 KR 사슬 달력 호출 2025-10-26
+TestR1iChainRejects/row_2:_past_day_calendar_missing_(404): PROBE N4 KR 사슬 달력 호출 2025-10-25
+TestR1iChainRejects/row_2:_past_day_calendar_closed: PROBE N4 KR 사슬 달력 호출 2025-10-26
+TestR1iChainRejects/row_2:_past_day_regular_window_missing: PROBE N4 KR 사슬 달력 호출 2025-10-26
+TestR1iChainRejects/row_3:_chain_skips_L: PROBE N4 KR 사슬 달력 호출 2025-10-26
+TestR1iChainRejects/step_cap:_11_missing_days: PROBE N4 KR 사슬 달력 호출 2025-10-26  (×2)
+TestR1iChainRejects/step_cap:_11_missing_days: PROBE N4 KR 사슬 달력 호출 2025-10-25  (×2)
+TestR1iChainRejects/step_cap:_11_missing_days: PROBE N4 KR 사슬 달력 호출 2025-10-24  (×2)
+TestR1iChainRejects/step_cap:_11_missing_days: PROBE N4 KR 사슬 달력 호출 2025-10-23  (×2)
+TestR1iChainRejects/step_cap:_11_missing_days: PROBE N4 KR 사슬 달력 호출 2025-10-22  (×2)
+TestR1iChainRejects/step_cap:_11_missing_days: PROBE N4 KR 사슬 달력 호출 2025-10-21  (×2)
+TestR1iChainRejects/step_cap:_11_missing_days: PROBE N4 KR 사슬 달력 호출 2025-10-20  (×2)
+TestR1iChainRejects/step_cap:_11_missing_days: PROBE N4 KR 사슬 달력 호출 2025-10-19  (×2)
+TestR1iChainRejects/step_cap:_11_missing_days: PROBE N4 KR 사슬 달력 호출 2025-10-18  (×2)
+TestR1iChainRejects/step_cap:_11_missing_days: PROBE N4 KR 사슬 달력 호출 2025-10-17  (×2)
+TestR1iChainCallFailures/auth: PROBE N4 KR 사슬 달력 호출 2025-10-26
+TestR1iChainCallFailures/auth: PROBE N4 KR 사슬 달력 호출 2025-10-25
+TestR1iChainCallFailures/cancelled: PROBE N4 KR 사슬 달력 호출 2025-10-26
+TestR1iChainCallFailures/cancelled: PROBE N4 KR 사슬 달력 호출 2025-10-25
+TestR1iChainCallFailures/window_off_minute: PROBE N4 KR 사슬 달력 호출 2025-10-26
+TestR1iChainCallFailures/window_off_minute: PROBE N4 KR 사슬 달력 호출 2025-10-25
+TestR1iChainListAndCalls/10_missing_days_(cap_boundary): PROBE N4 KR 사슬 달력 호출 2025-10-26
+TestR1iChainListAndCalls/10_missing_days_(cap_boundary): PROBE N4 KR 사슬 달력 호출 2025-10-25
+TestR1iChainListAndCalls/10_missing_days_(cap_boundary): PROBE N4 KR 사슬 달력 호출 2025-10-24
+TestR1iChainListAndCalls/10_missing_days_(cap_boundary): PROBE N4 KR 사슬 달력 호출 2025-10-23
+TestR1iChainListAndCalls/10_missing_days_(cap_boundary): PROBE N4 KR 사슬 달력 호출 2025-10-22
+TestR1iChainListAndCalls/10_missing_days_(cap_boundary): PROBE N4 KR 사슬 달력 호출 2025-10-21
+TestR1iChainListAndCalls/10_missing_days_(cap_boundary): PROBE N4 KR 사슬 달력 호출 2025-10-20
+TestR1iChainListAndCalls/10_missing_days_(cap_boundary): PROBE N4 KR 사슬 달력 호출 2025-10-19
+TestR1iChainListAndCalls/10_missing_days_(cap_boundary): PROBE N4 KR 사슬 달력 호출 2025-10-18
+TestR1iChainListAndCalls/10_missing_days_(cap_boundary): PROBE N4 KR 사슬 달력 호출 2025-10-17
+TestR1iChainBackfillsDayWithoutIndexBar: PROBE N4 KR 사슬 달력 호출 2026-06-10
+TestR1iChainCapBeforeRunMissingDays: PROBE N4 KR 사슬 달력 호출 2025-10-26
+TestR1iChainCapBeforeRunMissingDays: PROBE N4 KR 사슬 달력 호출 2025-10-25
+TestR1iChainCapBeforeRunMissingDays: PROBE N4 KR 사슬 달력 호출 2025-10-24
+TestR1iChainCapBeforeRunMissingDays: PROBE N4 KR 사슬 달력 호출 2025-10-23
+TestR1iChainCapBeforeRunMissingDays: PROBE N4 KR 사슬 달력 호출 2025-10-22
+TestR1iChainCapBeforeRunMissingDays: PROBE N4 KR 사슬 달력 호출 2025-10-21
+TestR1iChainCapBeforeRunMissingDays: PROBE N4 KR 사슬 달력 호출 2025-10-20
+TestR1iChainCapBeforeRunMissingDays: PROBE N4 KR 사슬 달력 호출 2025-10-19
+TestR1iChainCapBeforeRunMissingDays: PROBE N4 KR 사슬 달력 호출 2025-10-18
+TestR1iChainCapBeforeRunMissingDays: PROBE N4 KR 사슬 달력 호출 2025-10-17
+TestR1iRunRefusesBeforeOpening/clean: PROBE N4 KR 사슬 달력 호출 2026-03-01
+TestR1iRunRefusesBeforeOpening/other_edition,_same_bytes_(passes): PROBE N4 KR 사슬 달력 호출 2026-03-01
+TestRunCommandEndToEnd: PROBE N4 KR 사슬 달력 호출 2025-11-02
+TestRunCommandEndToEnd: PROBE N4 KR 사슬 달력 호출 2025-11-01
+TestRunCommandEndToEnd: PROBE N4 KR 사슬 달력 호출 2025-10-31
+TestRunCommandEndToEnd: PROBE N4 KR 사슬 달력 호출 2025-10-30
+TestRunCommandEndToEnd: PROBE N4 KR 사슬 달력 호출 2025-10-29
+TestRunKRLaneBAveragingAcrossDays: PROBE N4 KR 사슬 달력 호출 2026-06-11
+TestRunUSSkippedDayIsBackfillPerStage: PROBE N4 US 사슬 달력 호출 2026-12-03
+    l1_assemble_test.go:155: score only 10 calls, with logic stop 16 (+6): list 4 shares 1 audit 1 cvbd 0
+    l1_netcalls_test.go:148: g B candidate S only                                 [1 2 9 1 1 1 4 0 19]
+    l1_netcalls_test.go:148: g' B held S only                                     [1 2 9 1 1 1 4 0 19]
+    l1_netcalls_test.go:148: n-held A held T only (price fail)                    [1 1 7 1 1 1 4 0 16]
+    l1_netcalls_test.go:148: n-pass A price-pass T only                           [1 1 7 1 1 1 4 0 16]
+    l1_netcalls_test.go:148: n-pass-score A price-pass T only, score assembler    [1 1 7 1 0 0 0 0 10]
+    l1_netcalls_test.go:148: d-held same S: A held + B candidate                  [1 2 9 1 1 1 4 0 19]
+    l1_netcalls_test.go:148: r-held T A held (price fail) + S B candidate         [1 2 14 2 2 2 4 0 27]
+    l1_netcalls_test.go:148: r-pass T A price-pass + S B candidate                [1 2 14 2 2 2 4 0 27]
+    l1_netcalls_test.go:148: g'' B held T only (pullback daily)                   [1 2 9 1 1 1 4 0 19]
+    l1_netcalls_test.go:148: d-pass same T: A price-pass + B held                 [1 2 9 1 1 1 4 0 19]
+    l1_netcalls_test.go:148: g-u B candidate S only, universe {S}                 [1 1 7 1 1 1 4 0 16]
+    l1_netcalls_test.go:148: r-held-out T A held out of universe + S B candidate  [1 2 14 2 2 2 4 0 27]
+    l1_netcalls_test.go:148: r-pass-preL1 T A price-pass + S B candidate, score + B only [1 2 14 2 1 1 4 0 25]
+    l1_netcalls_test.go:148: d-pass-preL1 same T: A price-pass + B held, score + B only [1 2 9 1 1 1 4 0 19]
+    l1_netcalls_test.go:154: columns: corpCode company fnltt alot shares audit list cvbd sum
+    offline_reach_test.go:245: 선언 1228 중 verify · report 도달 597 · 네트워크 파일 9
+    r1_pin_test.go:641: 잎: 선언을 읽는 166 · 손 값 99 · 합 265 · 거울 파일 265
+    run_w2c_test.go:251: fri rc 1 out "" err "a233-lane-paper-compare: a233: US 2026-12-04 trading_days_undecidable: 사슬 위 지난 날 2026-12-03 달력 unconfirmed (official_api_404) — 그 시장 그날 실행 오류, 아무것도 안 씀 (HTTP attempts 4) (disclosure HTTP attempts 0)\n"
+--- FAIL: TestRunUSSkippedDayIsBackfillPerStage (0.19s)
+    static_official_test.go:136: 폐포의 저장소 내부 패키지 15개: [internal/settingmeta internal/exitpolicy internal/version internal/config internal/app/paths internal/clock internal/costs internal/domain internal/accountbudget internal/orderintent internal/redact internal/orderlineage internal/trading internal/official tools/a233-r1i7-probe-162343]
+    static_official_test.go:276: 공개 쓰기 메서드 7개: [CancelConditionalOrder CancelOrder CreateConditionalOrder ModifyConditionalOrder ModifyConditionalOrderRef ModifyOrder PlaceOrder] (쓰기 원시 포함 전체 11개)
+    static_official_test.go:362: 타입 검사 48267 식 · 소요 153ms
+    w3ca3_test.go:214: population 8916 · (a) 41 · (b) 399 · (a) 밖 묶음 둘 2
+panic: False
+## R05 — 사유 글자 index_bar_missing 바꿈 · 시험 패키지 전건 · rc 1
+    l1_assemble_test.go:155: score only 10 calls, with logic stop 16 (+6): list 4 shares 1 audit 1 cvbd 0
+    l1_netcalls_test.go:148: g B candidate S only                                 [1 2 9 1 1 1 4 0 19]
+    l1_netcalls_test.go:148: g' B held S only                                     [1 2 9 1 1 1 4 0 19]
+    l1_netcalls_test.go:148: n-held A held T only (price fail)                    [1 1 7 1 1 1 4 0 16]
+    l1_netcalls_test.go:148: n-pass A price-pass T only                           [1 1 7 1 1 1 4 0 16]
+    l1_netcalls_test.go:148: n-pass-score A price-pass T only, score assembler    [1 1 7 1 0 0 0 0 10]
+    l1_netcalls_test.go:148: d-held same S: A held + B candidate                  [1 2 9 1 1 1 4 0 19]
+    l1_netcalls_test.go:148: r-held T A held (price fail) + S B candidate         [1 2 14 2 2 2 4 0 27]
+    l1_netcalls_test.go:148: r-pass T A price-pass + S B candidate                [1 2 14 2 2 2 4 0 27]
+    l1_netcalls_test.go:148: g'' B held T only (pullback daily)                   [1 2 9 1 1 1 4 0 19]
+    l1_netcalls_test.go:148: d-pass same T: A price-pass + B held                 [1 2 9 1 1 1 4 0 19]
+    l1_netcalls_test.go:148: g-u B candidate S only, universe {S}                 [1 1 7 1 1 1 4 0 16]
+    l1_netcalls_test.go:148: r-held-out T A held out of universe + S B candidate  [1 2 14 2 2 2 4 0 27]
+    l1_netcalls_test.go:148: r-pass-preL1 T A price-pass + S B candidate, score + B only [1 2 14 2 1 1 4 0 25]
+    l1_netcalls_test.go:148: d-pass-preL1 same T: A price-pass + B held, score + B only [1 2 9 1 1 1 4 0 19]
+    l1_netcalls_test.go:154: columns: corpCode company fnltt alot shares audit list cvbd sum
+    offline_reach_test.go:245: 선언 1228 중 verify · report 도달 597 · 네트워크 파일 9
+    r1_pin_test.go:641: 잎: 선언을 읽는 166 · 손 값 99 · 합 265 · 거울 파일 265
+    r1i_chain_test.go:310: d0 regime {AsOf:2026-06-09 Regime:defense Reason:index_bar_gap Code:index_bar_gap Bars:250 LastBarDate:2026-06-09 CloseSource:KR 종목 일봉 = NXT 08:01 시가 ~ 20:00 종가 · KOSPI 지수 일봉 = 정규장(측정 2026-12-07) IndexBarMissing:2026-06-08 IndexBarMalformed:}, want code index_bar_missing on 2026-06-08
+    r1i_chain_test.go:310: d0 regime {AsOf:2026-06-09 Regime:defense Reason:index_bar_gap Code:index_bar_gap Bars:250 LastBarDate:2026-06-09 CloseSource:KR 종목 일봉 = NXT 08:01 시가 ~ 20:00 종가 · KOSPI 지수 일봉 = 정규장(측정 2026-12-07) IndexBarMissing:2026-06-08 IndexBarMalformed:}, want code index_bar_missing on 2026-06-08
+--- FAIL: TestR1iChainHoleIsIndexBarMissingOnRun (0.59s)
+    --- FAIL: TestR1iChainHoleIsIndexBarMissingOnRun/hole,_next_run_bar_filled=yes (0.19s)
+    --- FAIL: TestR1iChainHoleIsIndexBarMissingOnRun/hole,_next_run_bar_filled=no (0.19s)
+    r1i_regime_test.go:109: regimeUnjudged("index_bar_missing") = false, want true
+--- FAIL: TestR1iUnjudgedCodesOneList (0.00s)
+    r1i_regime_test.go:239: none: head
+    r1i_regime_test.go:239: both codes: head
+    r1i_regime_test.go:246: both codes: head
+--- FAIL: TestR1iIndexDefectReportLine (1.26s)
+    report_test.go:524: report differs from golden testdata/a233-lot1b-report-golden.txt
+--- FAIL: TestReportGoldenAndDeterministic (1.29s)
+    static_official_test.go:136: 폐포의 저장소 내부 패키지 15개: [internal/settingmeta internal/exitpolicy internal/version internal/config internal/app/paths internal/clock internal/costs internal/domain internal/accountbudget internal/orderintent internal/redact internal/orderlineage internal/trading internal/official tools/a233-r1i7-probe-162343]
+    static_official_test.go:276: 공개 쓰기 메서드 7개: [CancelConditionalOrder CancelOrder CreateConditionalOrder ModifyConditionalOrder ModifyConditionalOrderRef ModifyOrder PlaceOrder] (쓰기 원시 포함 전체 11개)
+    static_official_test.go:362: 타입 검사 48260 식 · 소요 164ms
+    v5d_oldledger_test.go:60: report of the old ledger differs from the pre-V5d golden
+--- FAIL: TestV5dOldLedgerReportUnchanged (0.23s)
+    w3ca3_test.go:214: population 8916 · (a) 41 · (b) 399 · (a) 밖 묶음 둘 2
+panic: False
+## R06 — 사유 글자 index_bar_malformed 바꿈 · 시험 패키지 전건 · rc 1
+    l1_assemble_test.go:155: score only 10 calls, with logic stop 16 (+6): list 4 shares 1 audit 1 cvbd 0
+    l1_netcalls_test.go:148: g B candidate S only                                 [1 2 9 1 1 1 4 0 19]
+    l1_netcalls_test.go:148: g' B held S only                                     [1 2 9 1 1 1 4 0 19]
+    l1_netcalls_test.go:148: n-held A held T only (price fail)                    [1 1 7 1 1 1 4 0 16]
+    l1_netcalls_test.go:148: n-pass A price-pass T only                           [1 1 7 1 1 1 4 0 16]
+    l1_netcalls_test.go:148: n-pass-score A price-pass T only, score assembler    [1 1 7 1 0 0 0 0 10]
+    l1_netcalls_test.go:148: d-held same S: A held + B candidate                  [1 2 9 1 1 1 4 0 19]
+    l1_netcalls_test.go:148: r-held T A held (price fail) + S B candidate         [1 2 14 2 2 2 4 0 27]
+    l1_netcalls_test.go:148: r-pass T A price-pass + S B candidate                [1 2 14 2 2 2 4 0 27]
+    l1_netcalls_test.go:148: g'' B held T only (pullback daily)                   [1 2 9 1 1 1 4 0 19]
+    l1_netcalls_test.go:148: d-pass same T: A price-pass + B held                 [1 2 9 1 1 1 4 0 19]
+    l1_netcalls_test.go:148: g-u B candidate S only, universe {S}                 [1 1 7 1 1 1 4 0 16]
+    l1_netcalls_test.go:148: r-held-out T A held out of universe + S B candidate  [1 2 14 2 2 2 4 0 27]
+    l1_netcalls_test.go:148: r-pass-preL1 T A price-pass + S B candidate, score + B only [1 2 14 2 1 1 4 0 25]
+    l1_netcalls_test.go:148: d-pass-preL1 same T: A price-pass + B held, score + B only [1 2 9 1 1 1 4 0 19]
+    l1_netcalls_test.go:154: columns: corpCode company fnltt alot shares audit list cvbd sum
+    offline_reach_test.go:245: 선언 1228 중 verify · report 도달 597 · 네트워크 파일 9
+    r1_pin_test.go:641: 잎: 선언을 읽는 166 · 손 값 99 · 합 265 · 거울 파일 265
+    r1i_regime_test.go:109: regimeUnjudged("index_bar_malformed") = false, want true
+--- FAIL: TestR1iUnjudgedCodesOneList (0.00s)
+    r1i_regime_test.go:239: none: head
+    r1i_regime_test.go:239: both codes: head
+    r1i_regime_test.go:246: both codes: head
+--- FAIL: TestR1iIndexDefectReportLine (1.12s)
+    report_test.go:524: report differs from golden testdata/a233-lot1b-report-golden.txt
+--- FAIL: TestReportGoldenAndDeterministic (1.49s)
+    static_official_test.go:136: 폐포의 저장소 내부 패키지 15개: [internal/settingmeta internal/exitpolicy internal/version internal/config internal/app/paths internal/clock internal/costs internal/domain internal/accountbudget internal/orderintent internal/redact internal/orderlineage internal/trading internal/official tools/a233-r1i7-probe-162343]
+    static_official_test.go:276: 공개 쓰기 메서드 7개: [CancelConditionalOrder CancelOrder CreateConditionalOrder ModifyConditionalOrder ModifyConditionalOrderRef ModifyOrder PlaceOrder] (쓰기 원시 포함 전체 11개)
+    static_official_test.go:362: 타입 검사 48260 식 · 소요 142ms
+    v5d_oldledger_test.go:60: report of the old ledger differs from the pre-V5d golden
+--- FAIL: TestV5dOldLedgerReportUnchanged (0.22s)
+    w3ca3_test.go:214: population 8916 · (a) 41 · (b) 399 · (a) 밖 묶음 둘 2
+panic: False
+SOURCE sha256 3cad8e82f5a119d74ed5fb0485eda8a8306cb5c409308dac3258c31608be13b0 unchanged
+
+######## probe3.log
+SOURCE sha256 3cad8e82f5a119d74ed5fb0485eda8a8306cb5c409308dac3258c31608be13b0
+## N14b — run 이 공급자에 늘 KR 검증 결과 — 목록 비교 · 시험 패키지 전건 · rc 0
+TestR1PinRunStampErrorStopsBeforeClients/KR_fills: PROBE N14b KR D=2025-10-27 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestR1PinRunStampErrorStopsBeforeClients/US: PROBE N14b US D=2025-10-27 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestR1cRulesCheckStopsEveryCommand/run: PROBE N14b KR D=2025-10-27 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestR1iChainHoleIsIndexBarMissingOnRun/control:_bar_present: PROBE N14b KR D=2026-06-09 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestR1iChainHoleIsIndexBarMissingOnRun/control:_bar_present: PROBE N14b KR D=2026-06-09 자기 L="2026-06-09" · 넘긴 L="2026-06-09" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestR1iChainHoleIsIndexBarMissingOnRun/hole,_next_run_bar_filled=yes: PROBE N14b KR D=2026-06-09 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 251 · 자기 결과로 251)
+TestR1iChainHoleIsIndexBarMissingOnRun/hole,_next_run_bar_filled=yes: PROBE N14b KR D=2026-06-09 자기 L="2026-06-09" · 넘긴 L="2026-06-09" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 251 · 자기 결과로 251)
+TestR1iChainHoleIsIndexBarMissingOnRun/hole,_next_run_bar_filled=yes: PROBE N14b KR D=2026-06-10 자기 L="2026-06-09" · 넘긴 L="2026-06-09" — 둘 중 하나가 사슬을 걸음(호출 없이 비교 불가)
+TestR1iChainHoleIsIndexBarMissingOnRun/hole,_next_run_bar_filled=yes: PROBE N14b KR D=2026-06-10 자기 L="2026-06-10" · 넘긴 L="2026-06-10" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 252 · 자기 결과로 252)
+TestR1iChainHoleIsIndexBarMissingOnRun/hole,_next_run_bar_filled=no: PROBE N14b KR D=2026-06-09 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 251 · 자기 결과로 251)
+TestR1iChainHoleIsIndexBarMissingOnRun/hole,_next_run_bar_filled=no: PROBE N14b KR D=2026-06-09 자기 L="2026-06-09" · 넘긴 L="2026-06-09" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 251 · 자기 결과로 251)
+TestR1iChainHoleIsIndexBarMissingOnRun/hole,_next_run_bar_filled=no: PROBE N14b KR D=2026-06-10 자기 L="2026-06-09" · 넘긴 L="2026-06-09" — 둘 중 하나가 사슬을 걸음(호출 없이 비교 불가)
+TestR1iChainHoleIsIndexBarMissingOnRun/hole,_next_run_bar_filled=no: PROBE N14b KR D=2026-06-10 자기 L="2026-06-10" · 넘긴 L="2026-06-10" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 252 · 자기 결과로 252)
+TestR1iChainRegimeBarStaleNowFires: PROBE N14b KR D=2026-06-09 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 252 · 자기 결과로 252)
+TestR1iChainRegimeBarStaleNowFires: PROBE N14b KR D=2026-06-09 자기 L="2026-06-09" · 넘긴 L="2026-06-09" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 252 · 자기 결과로 252)
+TestR1iChainBackfillsDayWithoutIndexBar: PROBE N14b KR D=2026-06-09 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestR1iChainBackfillsDayWithoutIndexBar: PROBE N14b KR D=2026-06-09 자기 L="2026-06-09" · 넘긴 L="2026-06-09" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestR1iChainBackfillsDayWithoutIndexBar: PROBE N14b KR D=2026-06-11 자기 L="2026-06-09" · 넘긴 L="2026-06-09" — 둘 중 하나가 사슬을 걸음(호출 없이 비교 불가)
+TestR1iChainCapBeforeRunMissingDays: PROBE N14b KR D=2025-10-15 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestSupplierFutureDaysCancelledIsError: PROBE N14b US D=2025-10-27 자기 L="2026-02-26" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=false (넘긴 결과로 250 · 자기 결과로 286)
+TestRulesStampRunStdout/KR_fills: PROBE N14b KR D=2025-10-27 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRulesStampRunStdout/US: PROBE N14b US D=2025-10-27 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunCommandEndToEnd: PROBE N14b KR D=2025-10-27 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunCommandEndToEnd: PROBE N14b KR D=2025-10-27 자기 L="2025-10-27" · 넘긴 L="2025-10-27" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunCommandEndToEnd: PROBE N14b KR D=2025-10-28 자기 L="2025-10-27" · 넘긴 L="2025-10-27" — 둘 중 하나가 사슬을 걸음(호출 없이 비교 불가)
+TestRunCommandEndToEnd: PROBE N14b KR D=2025-10-28 자기 L="2025-10-28" · 넘긴 L="2025-10-28" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 251 · 자기 결과로 251)
+TestRunCommandEndToEnd: PROBE N14b KR D=2025-11-03 자기 L="2025-10-28" · 넘긴 L="2025-10-28" — 둘 중 하나가 사슬을 걸음(호출 없이 비교 불가)
+TestRunCommandEndToEnd: PROBE N14b KR D=2025-11-03 자기 L="2025-11-03" · 넘긴 L="2025-11-03" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 257 · 자기 결과로 257)
+TestRunCommandEndToEnd: PROBE N14b US D=2025-10-27 자기 L="" · 넘긴 L="2025-11-03" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunCommandRefusals: PROBE N14b KR D=2025-10-27 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)  (×2)
+TestRunCommandRefusals: PROBE N14b KR D=2025-10-27 자기 L="2025-10-27" · 넘긴 L="2025-10-27" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunRefusesStageOnTransientFailure: PROBE N14b KR D=2025-10-27 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunRefusesStageOnTransientFailure: PROBE N14b KR D=2025-10-27 자기 L="2025-10-27" · 넘긴 L="2025-10-27" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)  (×3)
+TestRunUSResumesSignalsAfterFillsOnly: PROBE N14b US D=2025-10-27 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunUSResumesSignalsAfterFillsOnly: PROBE N14b US D=2025-10-27 자기 L="2025-10-27" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestUnconfirmedUniverseIsRecordedNotReused: PROBE N14b KR D=2025-10-27 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestUnconfirmedUniverseIsRecordedNotReused: PROBE N14b KR D=2025-10-27 자기 L="2025-10-27" · 넘긴 L="2025-10-27" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestUnconfirmedUniverseIsRecordedNotReused: PROBE N14b KR D=2025-10-28 자기 L="2025-10-27" · 넘긴 L="2025-10-27" — 둘 중 하나가 사슬을 걸음(호출 없이 비교 불가)
+TestUnconfirmedUniverseIsRecordedNotReused: PROBE N14b KR D=2025-10-28 자기 L="2025-10-28" · 넘긴 L="2025-10-28" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 251 · 자기 결과로 251)
+TestRunDisclosureArgs: PROBE N14b KR D=2025-10-27 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunDisclosureArgs: PROBE N14b KR D=2025-10-27 자기 L="2025-10-27" · 넘긴 L="2025-10-27" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunDisclosureArgs: PROBE N14b US D=2025-10-27 자기 L="" · 넘긴 L="2025-10-27" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunKRLaneAEndToEnd: PROBE N14b KR D=2026-11-16 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunKRLaneAEndToEnd: PROBE N14b KR D=2026-11-16 자기 L="2026-11-16" · 넘긴 L="2026-11-16" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunDisclosureCapAndTransientResume: PROBE N14b KR D=2026-11-16 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunDisclosureCapAndTransientResume: PROBE N14b KR D=2026-11-16 자기 L="2026-11-16" · 넘긴 L="2026-11-16" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)  (×2)
+TestRunSkipsDisclosureWhenOfficialAlreadyFailed: PROBE N14b KR D=2026-11-16 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunSkipsDisclosureWhenOfficialAlreadyFailed: PROBE N14b KR D=2026-11-16 자기 L="2026-11-16" · 넘긴 L="2026-11-16" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)  (×8)
+TestRunUSResumesNextDayAfterFillsOnlyDay: PROBE N14b US D=2025-10-27 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunUSResumesNextDayAfterFillsOnlyDay: PROBE N14b US D=2025-10-28 자기 L="2025-10-27" · 넘긴 L="" — 둘 중 하나가 사슬을 걸음(호출 없이 비교 불가)
+TestRunPrintsHTTPAttempts: PROBE N14b KR D=2025-10-27 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunCallCapAsksToRaiseMaxCalls: PROBE N14b KR D=2025-10-27 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunCallCapAsksToRaiseMaxCalls: PROBE N14b KR D=2025-10-27 자기 L="2025-10-27" · 넘긴 L="2025-10-27" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)  (×2)
+TestRunKRSignalsFloorIs2000KST: PROBE N14b KR D=2025-10-27 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunKRSignalsFloorIs2000KST: PROBE N14b KR D=2025-10-27 자기 L="2025-10-27" · 넘긴 L="2025-10-27" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)  (×2)
+TestSupplierFloorsHoldOnEveryPath: PROBE N14b KR D=2025-10-27 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestSupplierFloorsHoldOnEveryPath: PROBE N14b US D=2025-10-27 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunRefusesWithoutDisclosureAssembler: PROBE N14b US D=2025-10-27 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)  (×2)
+TestRunRefusesWithoutDisclosureAssembler: PROBE N14b KR D=2025-10-27 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestUniverseRecordsFetchTime: PROBE N14b KR D=2025-10-27 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestUniverseRecordsFetchTime: PROBE N14b KR D=2025-10-27 자기 L="2025-10-27" · 넘긴 L="2025-10-27" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestUniverseRecordsFetchTime: PROBE N14b KR D=2025-10-28 자기 L="2025-10-27" · 넘긴 L="2025-10-27" — 둘 중 하나가 사슬을 걸음(호출 없이 비교 불가)
+TestUniverseRecordsFetchTime: PROBE N14b KR D=2025-10-28 자기 L="2025-10-28" · 넘긴 L="2025-10-28" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 251 · 자기 결과로 251)
+TestReportCarriesUniverseBasisAndLateFetchCount: PROBE N14b KR D=2025-10-27 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestReportCarriesUniverseBasisAndLateFetchCount: PROBE N14b KR D=2025-10-28 자기 L="2025-10-27" · 넘긴 L="2025-10-27" — 둘 중 하나가 사슬을 걸음(호출 없이 비교 불가)  (×2)
+TestReportCarriesUniverseBasisAndLateFetchCount: PROBE N14b KR D=2025-10-28 자기 L="2025-10-28" · 넘긴 L="2025-10-28" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 251 · 자기 결과로 251)
+TestReportCarriesUniverseBasisAndLateFetchCount: PROBE N14b US D=2025-10-27 자기 L="" · 넘긴 L="2025-10-28" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunRefusesRewriteBeforeOpening: PROBE N14b KR D=2025-10-27 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunRefusesRewriteBeforeOpening: PROBE N14b KR D=2025-10-27 자기 L="2025-10-27" · 넘긴 L="2025-10-27" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunRefusesRewriteBeforeOpening: PROBE N14b KR D=2025-10-28 자기 L="2025-10-27" · 넘긴 L="2025-10-27" — 둘 중 하나가 사슬을 걸음(호출 없이 비교 불가)
+TestRunRefusesRewriteBeforeOpening: PROBE N14b US D=2025-10-27 자기 L="" · 넘긴 L="2025-10-28" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunRefusesRewriteBeforeOpening: PROBE N14b KR D=2025-10-28 자기 L="2025-10-28" · 넘긴 L="2025-10-28" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 251 · 자기 결과로 251)
+TestRunKRLaneBAveragingAcrossDays: PROBE N14b KR D=2026-06-09 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunKRLaneBAveragingAcrossDays: PROBE N14b KR D=2026-06-09 자기 L="2026-06-09" · 넘긴 L="2026-06-09" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunKRLaneBAveragingAcrossDays: PROBE N14b KR D=2026-06-10 자기 L="2026-06-09" · 넘긴 L="2026-06-09" — 둘 중 하나가 사슬을 걸음(호출 없이 비교 불가)
+TestRunKRLaneBAveragingAcrossDays: PROBE N14b KR D=2026-06-10 자기 L="2026-06-10" · 넘긴 L="2026-06-10" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 251 · 자기 결과로 251)
+TestRunKRLaneBAveragingAcrossDays: PROBE N14b KR D=2026-06-15 자기 L="2026-06-10" · 넘긴 L="2026-06-10" — 둘 중 하나가 사슬을 걸음(호출 없이 비교 불가)
+TestRunKRLaneBAveragingAcrossDays: PROBE N14b KR D=2026-06-15 자기 L="2026-06-15" · 넘긴 L="2026-06-15" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 253 · 자기 결과로 253)
+TestRunKRFillsOpensNoDisclosureSession: PROBE N14b KR D=2026-11-16 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunSignalsAuthFailureMakesNoDisclosureCall: PROBE N14b KR D=2026-11-16 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunSignalsAuthFailureMakesNoDisclosureCall: PROBE N14b KR D=2026-11-16 자기 L="2026-11-16" · 넘긴 L="2026-11-16" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunUSLaneAReachesGapRule: PROBE N14b US D=2026-12-07 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)  (×2)
+TestRunUSLaneAReachesGapRule: PROBE N14b US D=2026-12-08 자기 L="2026-12-07" · 넘긴 L="" — 둘 중 하나가 사슬을 걸음(호출 없이 비교 불가)  (×2)
+TestRunUSForm4OnOffIdentical: PROBE N14b US D=2026-12-07 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)  (×2)
+TestRunUSForm4OnOffIdentical: PROBE N14b US D=2026-12-08 자기 L="2026-12-07" · 넘긴 L="" — 둘 중 하나가 사슬을 걸음(호출 없이 비교 불가)  (×2)
+TestRunKRLimitWritesDeferredStage: PROBE N14b KR D=2026-11-16 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunKRLimitWritesDeferredStage: PROBE N14b KR D=2026-11-16 자기 L="2026-11-16" · 넘긴 L="2026-11-16" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunKRLateSignalsIsBackfill: PROBE N14b KR D=2026-11-16 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunKRLateSignalsIsBackfill: PROBE N14b KR D=2026-11-16 자기 L="2026-11-16" · 넘긴 L="2026-11-16" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunKRFillsBackfillsSignalsCacheOnly: PROBE N14b KR D=2026-11-16 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunKRFillsBackfillsSignalsCacheOnly: PROBE N14b KR D=2026-11-16 자기 L="2026-11-16" · 넘긴 L="2026-11-16" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunKRFillsBackfillsSignalsCacheOnly/no_cache: PROBE N14b KR D=2026-11-16 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunKRFillsBackfillsSignalsCacheOnly/no_cache: PROBE N14b KR D=2026-11-17 자기 L="2026-11-16" · 넘긴 L="2026-11-16" — 둘 중 하나가 사슬을 걸음(호출 없이 비교 불가)
+TestRunKRFillsBackfillsSignalsCacheOnly/cache: PROBE N14b KR D=2026-11-16 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunKRFillsBackfillsSignalsCacheOnly/cache: PROBE N14b KR D=2026-11-17 자기 L="2026-11-16" · 넘긴 L="2026-11-16" — 둘 중 하나가 사슬을 걸음(호출 없이 비교 불가)
+TestRunUSSkippedDayIsBackfillPerStage: PROBE N14b US D=2026-12-02 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunUSSkippedDayIsBackfillPerStage: PROBE N14b US D=2026-12-04 자기 L="2026-12-02" · 넘긴 L="" — 둘 중 하나가 사슬을 걸음(호출 없이 비교 불가)
+TestRunUSFutureCalendarFailureMakesNoEDGARCall/Service_Unavailable: PROBE N14b US D=2026-12-04 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunUSFutureCalendarFailureMakesNoEDGARCall/Unauthorized: PROBE N14b US D=2026-12-04 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunUSReportHeadHasEarningsReasonLine: PROBE N14b US D=2026-12-07 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunUSReportHeadHasEarningsReasonLine: PROBE N14b US D=2026-12-08 자기 L="2026-12-07" · 넘긴 L="" — 둘 중 하나가 사슬을 걸음(호출 없이 비교 불가)
+TestRunStdoutListsEverySymbolPerStage/limit: PROBE N14b KR D=2026-11-16 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunStdoutListsEverySymbolPerStage/limit: PROBE N14b KR D=2026-11-16 자기 L="2026-11-16" · 넘긴 L="2026-11-16" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunStdoutListsEverySymbolPerStage/backfill: PROBE N14b KR D=2026-11-16 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunStdoutListsEverySymbolPerStage/backfill: PROBE N14b KR D=2026-11-16 자기 L="2026-11-16" · 넘긴 L="2026-11-16" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+    l1_assemble_test.go:155: score only 10 calls, with logic stop 16 (+6): list 4 shares 1 audit 1 cvbd 0
+    l1_netcalls_test.go:148: g B candidate S only                                 [1 2 9 1 1 1 4 0 19]
+    l1_netcalls_test.go:148: g' B held S only                                     [1 2 9 1 1 1 4 0 19]
+    l1_netcalls_test.go:148: n-held A held T only (price fail)                    [1 1 7 1 1 1 4 0 16]
+    l1_netcalls_test.go:148: n-pass A price-pass T only                           [1 1 7 1 1 1 4 0 16]
+    l1_netcalls_test.go:148: n-pass-score A price-pass T only, score assembler    [1 1 7 1 0 0 0 0 10]
+    l1_netcalls_test.go:148: d-held same S: A held + B candidate                  [1 2 9 1 1 1 4 0 19]
+    l1_netcalls_test.go:148: r-held T A held (price fail) + S B candidate         [1 2 14 2 2 2 4 0 27]
+    l1_netcalls_test.go:148: r-pass T A price-pass + S B candidate                [1 2 14 2 2 2 4 0 27]
+    l1_netcalls_test.go:148: g'' B held T only (pullback daily)                   [1 2 9 1 1 1 4 0 19]
+    l1_netcalls_test.go:148: d-pass same T: A price-pass + B held                 [1 2 9 1 1 1 4 0 19]
+    l1_netcalls_test.go:148: g-u B candidate S only, universe {S}                 [1 1 7 1 1 1 4 0 16]
+    l1_netcalls_test.go:148: r-held-out T A held out of universe + S B candidate  [1 2 14 2 2 2 4 0 27]
+    l1_netcalls_test.go:148: r-pass-preL1 T A price-pass + S B candidate, score + B only [1 2 14 2 1 1 4 0 25]
+    l1_netcalls_test.go:148: d-pass-preL1 same T: A price-pass + B held, score + B only [1 2 9 1 1 1 4 0 19]
+    l1_netcalls_test.go:154: columns: corpCode company fnltt alot shares audit list cvbd sum
+    offline_reach_test.go:245: 선언 1230 중 verify · report 도달 597 · 네트워크 파일 9
+    r1_pin_test.go:641: 잎: 선언을 읽는 166 · 손 값 99 · 합 265 · 거울 파일 265
+    static_official_test.go:136: 폐포의 저장소 내부 패키지 15개: [internal/settingmeta internal/exitpolicy internal/version internal/config internal/app/paths internal/clock internal/costs internal/domain internal/accountbudget internal/orderintent internal/redact internal/orderlineage internal/trading internal/official tools/a233-r1i7-probe-202649]
+    static_official_test.go:276: 공개 쓰기 메서드 7개: [CancelConditionalOrder CancelOrder CreateConditionalOrder ModifyConditionalOrder ModifyConditionalOrderRef ModifyOrder PlaceOrder] (쓰기 원시 포함 전체 11개)
+    static_official_test.go:362: 타입 검사 48398 식 · 소요 144ms
+    w3ca3_test.go:214: population 8916 · (a) 41 · (b) 399 · (a) 밖 묶음 둘 2
+panic: False
+SOURCE sha256 3cad8e82f5a119d74ed5fb0485eda8a8306cb5c409308dac3258c31608be13b0 unchanged
+rc 0
+
+######## probe4.log
+SOURCE sha256 3cad8e82f5a119d74ed5fb0485eda8a8306cb5c409308dac3258c31608be13b0
+## N14b — run 이 공급자에 늘 KR 검증 결과 — 목록 비교 · 시험 패키지 전건 · rc 0
+TestR1PinRunStampErrorStopsBeforeClients/KR_fills: PROBE N14b KR D=2025-10-27 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestR1PinRunStampErrorStopsBeforeClients/US: PROBE N14b US D=2025-10-27 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestR1cRulesCheckStopsEveryCommand/run: PROBE N14b KR D=2025-10-27 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestR1iChainHoleIsIndexBarMissingOnRun/control:_bar_present: PROBE N14b KR D=2026-06-09 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestR1iChainHoleIsIndexBarMissingOnRun/control:_bar_present: PROBE N14b KR D=2026-06-09 자기 L="2026-06-09" · 넘긴 L="2026-06-09" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestR1iChainHoleIsIndexBarMissingOnRun/hole,_next_run_bar_filled=yes: PROBE N14b KR D=2026-06-09 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 251 · 자기 결과로 251)
+TestR1iChainHoleIsIndexBarMissingOnRun/hole,_next_run_bar_filled=yes: PROBE N14b KR D=2026-06-09 자기 L="2026-06-09" · 넘긴 L="2026-06-09" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 251 · 자기 결과로 251)
+TestR1iChainHoleIsIndexBarMissingOnRun/hole,_next_run_bar_filled=yes: PROBE N14b KR D=2026-06-10 자기 L="2026-06-09" · 넘긴 L="2026-06-09" — 둘 중 하나가 사슬을 걸음(호출 없이 비교 불가)
+TestR1iChainHoleIsIndexBarMissingOnRun/hole,_next_run_bar_filled=yes: PROBE N14b KR D=2026-06-10 자기 L="2026-06-10" · 넘긴 L="2026-06-10" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 252 · 자기 결과로 252)
+TestR1iChainHoleIsIndexBarMissingOnRun/hole,_next_run_bar_filled=no: PROBE N14b KR D=2026-06-09 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 251 · 자기 결과로 251)
+TestR1iChainHoleIsIndexBarMissingOnRun/hole,_next_run_bar_filled=no: PROBE N14b KR D=2026-06-09 자기 L="2026-06-09" · 넘긴 L="2026-06-09" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 251 · 자기 결과로 251)
+TestR1iChainHoleIsIndexBarMissingOnRun/hole,_next_run_bar_filled=no: PROBE N14b KR D=2026-06-10 자기 L="2026-06-09" · 넘긴 L="2026-06-09" — 둘 중 하나가 사슬을 걸음(호출 없이 비교 불가)
+TestR1iChainHoleIsIndexBarMissingOnRun/hole,_next_run_bar_filled=no: PROBE N14b KR D=2026-06-10 자기 L="2026-06-10" · 넘긴 L="2026-06-10" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 252 · 자기 결과로 252)
+TestR1iChainRegimeBarStaleNowFires: PROBE N14b KR D=2026-06-09 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 252 · 자기 결과로 252)
+TestR1iChainRegimeBarStaleNowFires: PROBE N14b KR D=2026-06-09 자기 L="2026-06-09" · 넘긴 L="2026-06-09" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 252 · 자기 결과로 252)
+TestR1iChainBackfillsDayWithoutIndexBar: PROBE N14b KR D=2026-06-09 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestR1iChainBackfillsDayWithoutIndexBar: PROBE N14b KR D=2026-06-09 자기 L="2026-06-09" · 넘긴 L="2026-06-09" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestR1iChainBackfillsDayWithoutIndexBar: PROBE N14b KR D=2026-06-11 자기 L="2026-06-09" · 넘긴 L="2026-06-09" — 둘 중 하나가 사슬을 걸음(호출 없이 비교 불가)
+TestR1iChainCapBeforeRunMissingDays: PROBE N14b KR D=2025-10-15 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRulesStampRunStdout/KR_fills: PROBE N14b KR D=2025-10-27 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRulesStampRunStdout/US: PROBE N14b US D=2025-10-27 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunCommandEndToEnd: PROBE N14b KR D=2025-10-27 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunCommandEndToEnd: PROBE N14b KR D=2025-10-27 자기 L="2025-10-27" · 넘긴 L="2025-10-27" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunCommandEndToEnd: PROBE N14b KR D=2025-10-28 자기 L="2025-10-27" · 넘긴 L="2025-10-27" — 둘 중 하나가 사슬을 걸음(호출 없이 비교 불가)
+TestRunCommandEndToEnd: PROBE N14b KR D=2025-10-28 자기 L="2025-10-28" · 넘긴 L="2025-10-28" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 251 · 자기 결과로 251)
+TestRunCommandEndToEnd: PROBE N14b KR D=2025-11-03 자기 L="2025-10-28" · 넘긴 L="2025-10-28" — 둘 중 하나가 사슬을 걸음(호출 없이 비교 불가)
+TestRunCommandEndToEnd: PROBE N14b KR D=2025-11-03 자기 L="2025-11-03" · 넘긴 L="2025-11-03" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 257 · 자기 결과로 257)
+TestRunCommandEndToEnd: PROBE N14b US D=2025-10-27 자기 L="" · 넘긴 L="2025-11-03" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunCommandRefusals: PROBE N14b KR D=2025-10-27 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)  (×2)
+TestRunCommandRefusals: PROBE N14b KR D=2025-10-27 자기 L="2025-10-27" · 넘긴 L="2025-10-27" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunRefusesStageOnTransientFailure: PROBE N14b KR D=2025-10-27 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunRefusesStageOnTransientFailure: PROBE N14b KR D=2025-10-27 자기 L="2025-10-27" · 넘긴 L="2025-10-27" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)  (×3)
+TestRunUSResumesSignalsAfterFillsOnly: PROBE N14b US D=2025-10-27 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunUSResumesSignalsAfterFillsOnly: PROBE N14b US D=2025-10-27 자기 L="2025-10-27" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestUnconfirmedUniverseIsRecordedNotReused: PROBE N14b KR D=2025-10-27 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestUnconfirmedUniverseIsRecordedNotReused: PROBE N14b KR D=2025-10-27 자기 L="2025-10-27" · 넘긴 L="2025-10-27" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestUnconfirmedUniverseIsRecordedNotReused: PROBE N14b KR D=2025-10-28 자기 L="2025-10-27" · 넘긴 L="2025-10-27" — 둘 중 하나가 사슬을 걸음(호출 없이 비교 불가)
+TestUnconfirmedUniverseIsRecordedNotReused: PROBE N14b KR D=2025-10-28 자기 L="2025-10-28" · 넘긴 L="2025-10-28" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 251 · 자기 결과로 251)
+TestRunDisclosureArgs: PROBE N14b KR D=2025-10-27 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunDisclosureArgs: PROBE N14b KR D=2025-10-27 자기 L="2025-10-27" · 넘긴 L="2025-10-27" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunDisclosureArgs: PROBE N14b US D=2025-10-27 자기 L="" · 넘긴 L="2025-10-27" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunKRLaneAEndToEnd: PROBE N14b KR D=2026-11-16 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunKRLaneAEndToEnd: PROBE N14b KR D=2026-11-16 자기 L="2026-11-16" · 넘긴 L="2026-11-16" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunDisclosureCapAndTransientResume: PROBE N14b KR D=2026-11-16 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunDisclosureCapAndTransientResume: PROBE N14b KR D=2026-11-16 자기 L="2026-11-16" · 넘긴 L="2026-11-16" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)  (×2)
+TestRunSkipsDisclosureWhenOfficialAlreadyFailed: PROBE N14b KR D=2026-11-16 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunSkipsDisclosureWhenOfficialAlreadyFailed: PROBE N14b KR D=2026-11-16 자기 L="2026-11-16" · 넘긴 L="2026-11-16" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)  (×8)
+TestRunUSResumesNextDayAfterFillsOnlyDay: PROBE N14b US D=2025-10-27 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunUSResumesNextDayAfterFillsOnlyDay: PROBE N14b US D=2025-10-28 자기 L="2025-10-27" · 넘긴 L="" — 둘 중 하나가 사슬을 걸음(호출 없이 비교 불가)
+TestRunPrintsHTTPAttempts: PROBE N14b KR D=2025-10-27 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunCallCapAsksToRaiseMaxCalls: PROBE N14b KR D=2025-10-27 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunCallCapAsksToRaiseMaxCalls: PROBE N14b KR D=2025-10-27 자기 L="2025-10-27" · 넘긴 L="2025-10-27" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)  (×2)
+TestRunKRSignalsFloorIs2000KST: PROBE N14b KR D=2025-10-27 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunKRSignalsFloorIs2000KST: PROBE N14b KR D=2025-10-27 자기 L="2025-10-27" · 넘긴 L="2025-10-27" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)  (×2)
+TestSupplierFloorsHoldOnEveryPath: PROBE N14b KR D=2025-10-27 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestSupplierFloorsHoldOnEveryPath: PROBE N14b US D=2025-10-27 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunRefusesWithoutDisclosureAssembler: PROBE N14b US D=2025-10-27 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)  (×2)
+TestRunRefusesWithoutDisclosureAssembler: PROBE N14b KR D=2025-10-27 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestUniverseRecordsFetchTime: PROBE N14b KR D=2025-10-27 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestUniverseRecordsFetchTime: PROBE N14b KR D=2025-10-27 자기 L="2025-10-27" · 넘긴 L="2025-10-27" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestUniverseRecordsFetchTime: PROBE N14b KR D=2025-10-28 자기 L="2025-10-27" · 넘긴 L="2025-10-27" — 둘 중 하나가 사슬을 걸음(호출 없이 비교 불가)
+TestUniverseRecordsFetchTime: PROBE N14b KR D=2025-10-28 자기 L="2025-10-28" · 넘긴 L="2025-10-28" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 251 · 자기 결과로 251)
+TestReportCarriesUniverseBasisAndLateFetchCount: PROBE N14b KR D=2025-10-27 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestReportCarriesUniverseBasisAndLateFetchCount: PROBE N14b KR D=2025-10-28 자기 L="2025-10-27" · 넘긴 L="2025-10-27" — 둘 중 하나가 사슬을 걸음(호출 없이 비교 불가)  (×2)
+TestReportCarriesUniverseBasisAndLateFetchCount: PROBE N14b KR D=2025-10-28 자기 L="2025-10-28" · 넘긴 L="2025-10-28" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 251 · 자기 결과로 251)
+TestReportCarriesUniverseBasisAndLateFetchCount: PROBE N14b US D=2025-10-27 자기 L="" · 넘긴 L="2025-10-28" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunRefusesRewriteBeforeOpening: PROBE N14b KR D=2025-10-27 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunRefusesRewriteBeforeOpening: PROBE N14b KR D=2025-10-27 자기 L="2025-10-27" · 넘긴 L="2025-10-27" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunRefusesRewriteBeforeOpening: PROBE N14b KR D=2025-10-28 자기 L="2025-10-27" · 넘긴 L="2025-10-27" — 둘 중 하나가 사슬을 걸음(호출 없이 비교 불가)
+TestRunRefusesRewriteBeforeOpening: PROBE N14b US D=2025-10-27 자기 L="" · 넘긴 L="2025-10-28" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunRefusesRewriteBeforeOpening: PROBE N14b KR D=2025-10-28 자기 L="2025-10-28" · 넘긴 L="2025-10-28" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 251 · 자기 결과로 251)
+TestRunKRLaneBAveragingAcrossDays: PROBE N14b KR D=2026-06-09 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunKRLaneBAveragingAcrossDays: PROBE N14b KR D=2026-06-09 자기 L="2026-06-09" · 넘긴 L="2026-06-09" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunKRLaneBAveragingAcrossDays: PROBE N14b KR D=2026-06-10 자기 L="2026-06-09" · 넘긴 L="2026-06-09" — 둘 중 하나가 사슬을 걸음(호출 없이 비교 불가)
+TestRunKRLaneBAveragingAcrossDays: PROBE N14b KR D=2026-06-10 자기 L="2026-06-10" · 넘긴 L="2026-06-10" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 251 · 자기 결과로 251)
+TestRunKRLaneBAveragingAcrossDays: PROBE N14b KR D=2026-06-15 자기 L="2026-06-10" · 넘긴 L="2026-06-10" — 둘 중 하나가 사슬을 걸음(호출 없이 비교 불가)
+TestRunKRLaneBAveragingAcrossDays: PROBE N14b KR D=2026-06-15 자기 L="2026-06-15" · 넘긴 L="2026-06-15" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 253 · 자기 결과로 253)
+TestRunKRFillsOpensNoDisclosureSession: PROBE N14b KR D=2026-11-16 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunSignalsAuthFailureMakesNoDisclosureCall: PROBE N14b KR D=2026-11-16 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunSignalsAuthFailureMakesNoDisclosureCall: PROBE N14b KR D=2026-11-16 자기 L="2026-11-16" · 넘긴 L="2026-11-16" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunUSLaneAReachesGapRule: PROBE N14b US D=2026-12-07 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)  (×2)
+TestRunUSLaneAReachesGapRule: PROBE N14b US D=2026-12-08 자기 L="2026-12-07" · 넘긴 L="" — 둘 중 하나가 사슬을 걸음(호출 없이 비교 불가)  (×2)
+TestRunUSForm4OnOffIdentical: PROBE N14b US D=2026-12-07 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)  (×2)
+TestRunUSForm4OnOffIdentical: PROBE N14b US D=2026-12-08 자기 L="2026-12-07" · 넘긴 L="" — 둘 중 하나가 사슬을 걸음(호출 없이 비교 불가)  (×2)
+TestRunKRLimitWritesDeferredStage: PROBE N14b KR D=2026-11-16 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunKRLimitWritesDeferredStage: PROBE N14b KR D=2026-11-16 자기 L="2026-11-16" · 넘긴 L="2026-11-16" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunKRLateSignalsIsBackfill: PROBE N14b KR D=2026-11-16 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunKRLateSignalsIsBackfill: PROBE N14b KR D=2026-11-16 자기 L="2026-11-16" · 넘긴 L="2026-11-16" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunKRFillsBackfillsSignalsCacheOnly: PROBE N14b KR D=2026-11-16 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunKRFillsBackfillsSignalsCacheOnly: PROBE N14b KR D=2026-11-16 자기 L="2026-11-16" · 넘긴 L="2026-11-16" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunKRFillsBackfillsSignalsCacheOnly/no_cache: PROBE N14b KR D=2026-11-16 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunKRFillsBackfillsSignalsCacheOnly/no_cache: PROBE N14b KR D=2026-11-17 자기 L="2026-11-16" · 넘긴 L="2026-11-16" — 둘 중 하나가 사슬을 걸음(호출 없이 비교 불가)
+TestRunKRFillsBackfillsSignalsCacheOnly/cache: PROBE N14b KR D=2026-11-16 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunKRFillsBackfillsSignalsCacheOnly/cache: PROBE N14b KR D=2026-11-17 자기 L="2026-11-16" · 넘긴 L="2026-11-16" — 둘 중 하나가 사슬을 걸음(호출 없이 비교 불가)
+TestRunUSSkippedDayIsBackfillPerStage: PROBE N14b US D=2026-12-02 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunUSSkippedDayIsBackfillPerStage: PROBE N14b US D=2026-12-04 자기 L="2026-12-02" · 넘긴 L="" — 둘 중 하나가 사슬을 걸음(호출 없이 비교 불가)
+TestRunUSFutureCalendarFailureMakesNoEDGARCall/Service_Unavailable: PROBE N14b US D=2026-12-04 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunUSFutureCalendarFailureMakesNoEDGARCall/Unauthorized: PROBE N14b US D=2026-12-04 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunUSReportHeadHasEarningsReasonLine: PROBE N14b US D=2026-12-07 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunUSReportHeadHasEarningsReasonLine: PROBE N14b US D=2026-12-08 자기 L="2026-12-07" · 넘긴 L="" — 둘 중 하나가 사슬을 걸음(호출 없이 비교 불가)
+TestRunStdoutListsEverySymbolPerStage/limit: PROBE N14b KR D=2026-11-16 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunStdoutListsEverySymbolPerStage/limit: PROBE N14b KR D=2026-11-16 자기 L="2026-11-16" · 넘긴 L="2026-11-16" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunStdoutListsEverySymbolPerStage/backfill: PROBE N14b KR D=2026-11-16 자기 L="" · 넘긴 L="" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+TestRunStdoutListsEverySymbolPerStage/backfill: PROBE N14b KR D=2026-11-16 자기 L="2026-11-16" · 넘긴 L="2026-11-16" — 둘 다 P1 만, 목록 같음=true (넘긴 결과로 250 · 자기 결과로 250)
+    l1_assemble_test.go:155: score only 10 calls, with logic stop 16 (+6): list 4 shares 1 audit 1 cvbd 0
+    l1_netcalls_test.go:148: g B candidate S only                                 [1 2 9 1 1 1 4 0 19]
+    l1_netcalls_test.go:148: g' B held S only                                     [1 2 9 1 1 1 4 0 19]
+    l1_netcalls_test.go:148: n-held A held T only (price fail)                    [1 1 7 1 1 1 4 0 16]
+    l1_netcalls_test.go:148: n-pass A price-pass T only                           [1 1 7 1 1 1 4 0 16]
+    l1_netcalls_test.go:148: n-pass-score A price-pass T only, score assembler    [1 1 7 1 0 0 0 0 10]
+    l1_netcalls_test.go:148: d-held same S: A held + B candidate                  [1 2 9 1 1 1 4 0 19]
+    l1_netcalls_test.go:148: r-held T A held (price fail) + S B candidate         [1 2 14 2 2 2 4 0 27]
+    l1_netcalls_test.go:148: r-pass T A price-pass + S B candidate                [1 2 14 2 2 2 4 0 27]
+    l1_netcalls_test.go:148: g'' B held T only (pullback daily)                   [1 2 9 1 1 1 4 0 19]
+    l1_netcalls_test.go:148: d-pass same T: A price-pass + B held                 [1 2 9 1 1 1 4 0 19]
+    l1_netcalls_test.go:148: g-u B candidate S only, universe {S}                 [1 1 7 1 1 1 4 0 16]
+    l1_netcalls_test.go:148: r-held-out T A held out of universe + S B candidate  [1 2 14 2 2 2 4 0 27]
+    l1_netcalls_test.go:148: r-pass-preL1 T A price-pass + S B candidate, score + B only [1 2 14 2 1 1 4 0 25]
+    l1_netcalls_test.go:148: d-pass-preL1 same T: A price-pass + B held, score + B only [1 2 9 1 1 1 4 0 19]
+    l1_netcalls_test.go:154: columns: corpCode company fnltt alot shares audit list cvbd sum
+    offline_reach_test.go:245: 선언 1230 중 verify · report 도달 597 · 네트워크 파일 9
+    r1_pin_test.go:641: 잎: 선언을 읽는 166 · 손 값 99 · 합 265 · 거울 파일 265
+    static_official_test.go:136: 폐포의 저장소 내부 패키지 15개: [internal/settingmeta internal/exitpolicy internal/version internal/config internal/app/paths internal/clock internal/costs internal/domain internal/accountbudget internal/orderintent internal/redact internal/orderlineage internal/trading internal/official tools/a233-r1i7-probe-213740]
+    static_official_test.go:276: 공개 쓰기 메서드 7개: [CancelConditionalOrder CancelOrder CreateConditionalOrder ModifyConditionalOrder ModifyConditionalOrderRef ModifyOrder PlaceOrder] (쓰기 원시 포함 전체 11개)
+    static_official_test.go:362: 타입 검사 48399 식 · 소요 157ms
+    w3ca3_test.go:214: population 8916 · (a) 41 · (b) 399 · (a) 밖 묶음 둘 2
+panic: False
+## N14c — run 이 공급자에 늘 KR 검증 결과 — 변이 사본 · 시험 ^(TestRunCommandEndToEnd|TestRunDisclosureArgs|TestReportCarriesUniverseBasisAndLateFetchCount|TestRunRefusesRewriteBeforeOpening|TestRunUSResumesSignalsAfterFillsOnly|TestRunUSResumesNextDayAfterFillsOnlyDay|TestRunUSLaneAReachesGapRule|TestRunUSForm4OnOffIdentical|TestRunUSSkippedDayIsBackfillPerStage|TestRunUSReportHeadHasEarningsReasonLine)$ · rc 0
+TestRunCommandEndToEnd: PROBE N14c run KR 2025-10-27 자기 L="" 목록 0
+TestRunCommandEndToEnd: PROBE N14c 달력 요청 KR 2025-10-27  (×2)
+TestRunCommandEndToEnd: PROBE N14c KR 2025-10-27 공급자 목록 250개 2025-02-20 ~ 2025-10-27 · sha b263f7e968226ec0b9787629bd36948ba1c4b2ee86f565adad136f166847de67  (×2)
+TestRunCommandEndToEnd: PROBE N14c run KR 2025-10-27 자기 L="2025-10-27" 목록 250
+TestRunCommandEndToEnd: PROBE N14c run KR 2025-10-28 자기 L="2025-10-27" 목록 250
+TestRunCommandEndToEnd: PROBE N14c 달력 요청 KR 2025-10-28  (×2)
+TestRunCommandEndToEnd: PROBE N14c KR 2025-10-28 공급자 목록 251개 2025-02-20 ~ 2025-10-28 · sha 900b6c1ea727be7a512f062ad107b6e21a5b0b2de39b1dbe4166d09956bb882f  (×2)
+TestRunCommandEndToEnd: PROBE N14c run KR 2025-10-28 자기 L="2025-10-28" 목록 251
+TestRunCommandEndToEnd: PROBE N14c run KR 2025-11-03 자기 L="2025-10-28" 목록 251
+TestRunCommandEndToEnd: PROBE N14c 달력 요청 KR 2025-11-03  (×2)
+TestRunCommandEndToEnd: PROBE N14c 달력 요청 KR 2025-11-02
+TestRunCommandEndToEnd: PROBE N14c 달력 요청 KR 2025-11-01
+TestRunCommandEndToEnd: PROBE N14c 달력 요청 KR 2025-10-31
+TestRunCommandEndToEnd: PROBE N14c 달력 요청 KR 2025-10-30
+TestRunCommandEndToEnd: PROBE N14c 달력 요청 KR 2025-10-29
+TestRunCommandEndToEnd: PROBE N14c KR 2025-11-03 공급자 목록 257개 2025-02-20 ~ 2025-11-03 · sha 516ab0bc1e34ac0b9894fdd6fef28c0a93e110eb08b19c24dacc0ef1ec1a4faa  (×2)
+TestRunCommandEndToEnd: PROBE N14c run KR 2025-11-03 자기 L="2025-11-03" 목록 257
+TestRunCommandEndToEnd: PROBE N14c run US 2025-10-27 자기 L="" 목록 0
+TestRunCommandEndToEnd: PROBE N14c 달력 요청 US 2025-10-27
+TestRunCommandEndToEnd: PROBE N14c US 2025-10-27 공급자 목록 250개 2025-02-20 ~ 2025-10-27 · sha b263f7e968226ec0b9787629bd36948ba1c4b2ee86f565adad136f166847de67
+TestRunUSResumesSignalsAfterFillsOnly: PROBE N14c run US 2025-10-27 자기 L="" 목록 0
+TestRunUSResumesSignalsAfterFillsOnly: PROBE N14c 달력 요청 US 2025-10-27  (×2)
+TestRunUSResumesSignalsAfterFillsOnly: PROBE N14c US 2025-10-27 공급자 목록 250개 2025-02-20 ~ 2025-10-27 · sha b263f7e968226ec0b9787629bd36948ba1c4b2ee86f565adad136f166847de67  (×2)
+TestRunUSResumesSignalsAfterFillsOnly: PROBE N14c run US 2025-10-27 자기 L="2025-10-27" 목록 250
+TestRunDisclosureArgs: PROBE N14c run KR 2025-10-27 자기 L="" 목록 0
+TestRunDisclosureArgs: PROBE N14c 달력 요청 KR 2025-10-27  (×2)
+TestRunDisclosureArgs: PROBE N14c KR 2025-10-27 공급자 목록 250개 2025-02-20 ~ 2025-10-27 · sha b263f7e968226ec0b9787629bd36948ba1c4b2ee86f565adad136f166847de67  (×2)
+TestRunDisclosureArgs: PROBE N14c run KR 2025-10-27 자기 L="2025-10-27" 목록 250
+TestRunDisclosureArgs: PROBE N14c run US 2025-10-27 자기 L="" 목록 0
+TestRunDisclosureArgs: PROBE N14c 달력 요청 US 2025-10-27
+TestRunDisclosureArgs: PROBE N14c US 2025-10-27 공급자 목록 250개 2025-02-20 ~ 2025-10-27 · sha b263f7e968226ec0b9787629bd36948ba1c4b2ee86f565adad136f166847de67
+TestRunUSResumesNextDayAfterFillsOnlyDay: PROBE N14c run US 2025-10-27 자기 L="" 목록 0
+TestRunUSResumesNextDayAfterFillsOnlyDay: PROBE N14c 달력 요청 US 2025-10-27
+TestRunUSResumesNextDayAfterFillsOnlyDay: PROBE N14c US 2025-10-27 공급자 목록 250개 2025-02-20 ~ 2025-10-27 · sha b263f7e968226ec0b9787629bd36948ba1c4b2ee86f565adad136f166847de67
+TestRunUSResumesNextDayAfterFillsOnlyDay: PROBE N14c run US 2025-10-28 자기 L="2025-10-27" 목록 250
+TestRunUSResumesNextDayAfterFillsOnlyDay: PROBE N14c 달력 요청 US 2025-10-28
+TestRunUSResumesNextDayAfterFillsOnlyDay: PROBE N14c US 2025-10-28 공급자 목록 250개 2025-02-21 ~ 2025-10-28 · sha 75f95c60d8a6f058f5658ed2bda99f738eabae52a9c99f74f28798904e3b3b10
+TestReportCarriesUniverseBasisAndLateFetchCount: PROBE N14c run KR 2025-10-27 자기 L="" 목록 0
+TestReportCarriesUniverseBasisAndLateFetchCount: PROBE N14c 달력 요청 KR 2025-10-27
+TestReportCarriesUniverseBasisAndLateFetchCount: PROBE N14c KR 2025-10-27 공급자 목록 250개 2025-02-20 ~ 2025-10-27 · sha b263f7e968226ec0b9787629bd36948ba1c4b2ee86f565adad136f166847de67
+TestReportCarriesUniverseBasisAndLateFetchCount: PROBE N14c run KR 2025-10-28 자기 L="2025-10-27" 목록 250  (×2)
+TestReportCarriesUniverseBasisAndLateFetchCount: PROBE N14c 달력 요청 KR 2025-10-28  (×3)
+TestReportCarriesUniverseBasisAndLateFetchCount: PROBE N14c KR 2025-10-28 공급자 목록 251개 2025-02-20 ~ 2025-10-28 · sha 900b6c1ea727be7a512f062ad107b6e21a5b0b2de39b1dbe4166d09956bb882f  (×3)
+TestReportCarriesUniverseBasisAndLateFetchCount: PROBE N14c run KR 2025-10-28 자기 L="2025-10-28" 목록 251
+TestReportCarriesUniverseBasisAndLateFetchCount: PROBE N14c run US 2025-10-27 자기 L="" 목록 0
+TestReportCarriesUniverseBasisAndLateFetchCount: PROBE N14c 달력 요청 US 2025-10-27
+TestReportCarriesUniverseBasisAndLateFetchCount: PROBE N14c US 2025-10-27 공급자 목록 250개 2025-02-20 ~ 2025-10-27 · sha b263f7e968226ec0b9787629bd36948ba1c4b2ee86f565adad136f166847de67
+TestRunRefusesRewriteBeforeOpening: PROBE N14c run KR 2025-10-27 자기 L="" 목록 0
+TestRunRefusesRewriteBeforeOpening: PROBE N14c 달력 요청 KR 2025-10-27  (×2)
+TestRunRefusesRewriteBeforeOpening: PROBE N14c KR 2025-10-27 공급자 목록 250개 2025-02-20 ~ 2025-10-27 · sha b263f7e968226ec0b9787629bd36948ba1c4b2ee86f565adad136f166847de67  (×2)
+TestRunRefusesRewriteBeforeOpening: PROBE N14c run KR 2025-10-27 자기 L="2025-10-27" 목록 250
+TestRunRefusesRewriteBeforeOpening: PROBE N14c run KR 2025-10-28 자기 L="2025-10-27" 목록 250
+TestRunRefusesRewriteBeforeOpening: PROBE N14c 달력 요청 KR 2025-10-28  (×2)
+TestRunRefusesRewriteBeforeOpening: PROBE N14c KR 2025-10-28 공급자 목록 251개 2025-02-20 ~ 2025-10-28 · sha 900b6c1ea727be7a512f062ad107b6e21a5b0b2de39b1dbe4166d09956bb882f  (×2)
+TestRunRefusesRewriteBeforeOpening: PROBE N14c run US 2025-10-27 자기 L="" 목록 0
+TestRunRefusesRewriteBeforeOpening: PROBE N14c 달력 요청 US 2025-10-27
+TestRunRefusesRewriteBeforeOpening: PROBE N14c US 2025-10-27 공급자 목록 250개 2025-02-20 ~ 2025-10-27 · sha b263f7e968226ec0b9787629bd36948ba1c4b2ee86f565adad136f166847de67
+TestRunRefusesRewriteBeforeOpening: PROBE N14c run KR 2025-10-28 자기 L="2025-10-28" 목록 251
+TestRunUSLaneAReachesGapRule: PROBE N14c run US 2026-12-07 자기 L="" 목록 0  (×2)
+TestRunUSLaneAReachesGapRule: PROBE N14c 달력 요청 US 2026-12-07  (×2)
+TestRunUSLaneAReachesGapRule: PROBE N14c US 2026-12-07 공급자 목록 250개 2025-12-23 ~ 2026-12-07 · sha 77c1e400e3f1f9fb2629c27f146a6f7dbfaec6748a57fa12ee922300cedec086  (×2)
+TestRunUSLaneAReachesGapRule: PROBE N14c 달력 요청 US 2026-12-08  (×4)
+TestRunUSLaneAReachesGapRule: PROBE N14c 달력 요청 US 2026-12-09  (×2)
+TestRunUSLaneAReachesGapRule: PROBE N14c 달력 요청 US 2026-12-10  (×2)
+TestRunUSLaneAReachesGapRule: PROBE N14c 달력 요청 US 2026-12-11  (×2)
+TestRunUSLaneAReachesGapRule: PROBE N14c 달력 요청 US 2026-12-14  (×2)
+TestRunUSLaneAReachesGapRule: PROBE N14c 달력 요청 US 2026-12-15  (×2)
+TestRunUSLaneAReachesGapRule: PROBE N14c run US 2026-12-08 자기 L="2026-12-07" 목록 250  (×2)
+TestRunUSLaneAReachesGapRule: PROBE N14c US 2026-12-08 공급자 목록 250개 2025-12-24 ~ 2026-12-08 · sha 6202cde8e690b468921acac5402edb7d19b5c5bbfefa37f4b0a0b9b1a31821db  (×2)
+TestRunUSForm4OnOffIdentical: PROBE N14c run US 2026-12-07 자기 L="" 목록 0  (×2)
+TestRunUSForm4OnOffIdentical: PROBE N14c 달력 요청 US 2026-12-07  (×2)
+TestRunUSForm4OnOffIdentical: PROBE N14c US 2026-12-07 공급자 목록 250개 2025-12-23 ~ 2026-12-07 · sha 77c1e400e3f1f9fb2629c27f146a6f7dbfaec6748a57fa12ee922300cedec086  (×2)
+TestRunUSForm4OnOffIdentical: PROBE N14c 달력 요청 US 2026-12-08  (×4)
+TestRunUSForm4OnOffIdentical: PROBE N14c 달력 요청 US 2026-12-09  (×2)
+TestRunUSForm4OnOffIdentical: PROBE N14c 달력 요청 US 2026-12-10  (×2)
+TestRunUSForm4OnOffIdentical: PROBE N14c 달력 요청 US 2026-12-11  (×2)
+TestRunUSForm4OnOffIdentical: PROBE N14c 달력 요청 US 2026-12-14  (×2)
+TestRunUSForm4OnOffIdentical: PROBE N14c 달력 요청 US 2026-12-15  (×2)
+TestRunUSForm4OnOffIdentical: PROBE N14c run US 2026-12-08 자기 L="2026-12-07" 목록 250  (×2)
+TestRunUSForm4OnOffIdentical: PROBE N14c US 2026-12-08 공급자 목록 250개 2025-12-24 ~ 2026-12-08 · sha 6202cde8e690b468921acac5402edb7d19b5c5bbfefa37f4b0a0b9b1a31821db  (×2)
+TestRunUSSkippedDayIsBackfillPerStage: PROBE N14c run US 2026-12-02 자기 L="" 목록 0
+TestRunUSSkippedDayIsBackfillPerStage: PROBE N14c 달력 요청 US 2026-12-02
+TestRunUSSkippedDayIsBackfillPerStage: PROBE N14c US 2026-12-02 공급자 목록 250개 2025-12-18 ~ 2026-12-02 · sha 84b41f29363bfbb93b344a73e9d7ac15bd5b018cd761a45b6bf2cd881f648b98
+TestRunUSSkippedDayIsBackfillPerStage: PROBE N14c run US 2026-12-04 자기 L="2026-12-02" 목록 250
+TestRunUSSkippedDayIsBackfillPerStage: PROBE N14c 달력 요청 US 2026-12-04
+TestRunUSSkippedDayIsBackfillPerStage: PROBE N14c US 2026-12-04 공급자 목록 250개 2025-12-22 ~ 2026-12-04 · sha 321e53bfa39861fb4c398973f59ca533530f4035f750a5d888196038b2897959
+TestRunUSSkippedDayIsBackfillPerStage: PROBE N14c 달력 요청 US 2026-12-03
+TestRunUSSkippedDayIsBackfillPerStage: PROBE N14c 달력 요청 US 2026-12-07
+TestRunUSSkippedDayIsBackfillPerStage: PROBE N14c 달력 요청 US 2026-12-08
+TestRunUSSkippedDayIsBackfillPerStage: PROBE N14c 달력 요청 US 2026-12-09
+TestRunUSSkippedDayIsBackfillPerStage: PROBE N14c 달력 요청 US 2026-12-10
+TestRunUSSkippedDayIsBackfillPerStage: PROBE N14c 달력 요청 US 2026-12-11
+TestRunUSSkippedDayIsBackfillPerStage: PROBE N14c 달력 요청 US 2026-12-14
+TestRunUSReportHeadHasEarningsReasonLine: PROBE N14c run US 2026-12-07 자기 L="" 목록 0
+TestRunUSReportHeadHasEarningsReasonLine: PROBE N14c 달력 요청 US 2026-12-07
+TestRunUSReportHeadHasEarningsReasonLine: PROBE N14c US 2026-12-07 공급자 목록 250개 2025-12-23 ~ 2026-12-07 · sha 77c1e400e3f1f9fb2629c27f146a6f7dbfaec6748a57fa12ee922300cedec086
+TestRunUSReportHeadHasEarningsReasonLine: PROBE N14c 달력 요청 US 2026-12-08  (×2)
+TestRunUSReportHeadHasEarningsReasonLine: PROBE N14c 달력 요청 US 2026-12-09
+TestRunUSReportHeadHasEarningsReasonLine: PROBE N14c 달력 요청 US 2026-12-10
+TestRunUSReportHeadHasEarningsReasonLine: PROBE N14c 달력 요청 US 2026-12-11
+TestRunUSReportHeadHasEarningsReasonLine: PROBE N14c 달력 요청 US 2026-12-14
+TestRunUSReportHeadHasEarningsReasonLine: PROBE N14c 달력 요청 US 2026-12-15
+TestRunUSReportHeadHasEarningsReasonLine: PROBE N14c run US 2026-12-08 자기 L="2026-12-07" 목록 250
+TestRunUSReportHeadHasEarningsReasonLine: PROBE N14c US 2026-12-08 공급자 목록 250개 2025-12-24 ~ 2026-12-08 · sha 6202cde8e690b468921acac5402edb7d19b5c5bbfefa37f4b0a0b9b1a31821db
+panic: False
+## N14c0 — 같은 임시 출력 — 무변이 사본(대조) · 시험 ^(TestRunCommandEndToEnd|TestRunDisclosureArgs|TestReportCarriesUniverseBasisAndLateFetchCount|TestRunRefusesRewriteBeforeOpening|TestRunUSResumesSignalsAfterFillsOnly|TestRunUSResumesNextDayAfterFillsOnlyDay|TestRunUSLaneAReachesGapRule|TestRunUSForm4OnOffIdentical|TestRunUSSkippedDayIsBackfillPerStage|TestRunUSReportHeadHasEarningsReasonLine)$ · rc 0
+TestRunCommandEndToEnd: PROBE N14c run KR 2025-10-27 자기 L="" 목록 0
+TestRunCommandEndToEnd: PROBE N14c 달력 요청 KR 2025-10-27  (×2)
+TestRunCommandEndToEnd: PROBE N14c KR 2025-10-27 공급자 목록 250개 2025-02-20 ~ 2025-10-27 · sha b263f7e968226ec0b9787629bd36948ba1c4b2ee86f565adad136f166847de67  (×2)
+TestRunCommandEndToEnd: PROBE N14c run KR 2025-10-27 자기 L="2025-10-27" 목록 250
+TestRunCommandEndToEnd: PROBE N14c run KR 2025-10-28 자기 L="2025-10-27" 목록 250
+TestRunCommandEndToEnd: PROBE N14c 달력 요청 KR 2025-10-28  (×2)
+TestRunCommandEndToEnd: PROBE N14c KR 2025-10-28 공급자 목록 251개 2025-02-20 ~ 2025-10-28 · sha 900b6c1ea727be7a512f062ad107b6e21a5b0b2de39b1dbe4166d09956bb882f  (×2)
+TestRunCommandEndToEnd: PROBE N14c run KR 2025-10-28 자기 L="2025-10-28" 목록 251
+TestRunCommandEndToEnd: PROBE N14c run KR 2025-11-03 자기 L="2025-10-28" 목록 251
+TestRunCommandEndToEnd: PROBE N14c 달력 요청 KR 2025-11-03  (×2)
+TestRunCommandEndToEnd: PROBE N14c 달력 요청 KR 2025-11-02
+TestRunCommandEndToEnd: PROBE N14c 달력 요청 KR 2025-11-01
+TestRunCommandEndToEnd: PROBE N14c 달력 요청 KR 2025-10-31
+TestRunCommandEndToEnd: PROBE N14c 달력 요청 KR 2025-10-30
+TestRunCommandEndToEnd: PROBE N14c 달력 요청 KR 2025-10-29
+TestRunCommandEndToEnd: PROBE N14c KR 2025-11-03 공급자 목록 257개 2025-02-20 ~ 2025-11-03 · sha 516ab0bc1e34ac0b9894fdd6fef28c0a93e110eb08b19c24dacc0ef1ec1a4faa  (×2)
+TestRunCommandEndToEnd: PROBE N14c run KR 2025-11-03 자기 L="2025-11-03" 목록 257
+TestRunCommandEndToEnd: PROBE N14c run US 2025-10-27 자기 L="" 목록 0
+TestRunCommandEndToEnd: PROBE N14c 달력 요청 US 2025-10-27
+TestRunCommandEndToEnd: PROBE N14c US 2025-10-27 공급자 목록 250개 2025-02-20 ~ 2025-10-27 · sha b263f7e968226ec0b9787629bd36948ba1c4b2ee86f565adad136f166847de67
+TestRunUSResumesSignalsAfterFillsOnly: PROBE N14c run US 2025-10-27 자기 L="" 목록 0
+TestRunUSResumesSignalsAfterFillsOnly: PROBE N14c 달력 요청 US 2025-10-27  (×2)
+TestRunUSResumesSignalsAfterFillsOnly: PROBE N14c US 2025-10-27 공급자 목록 250개 2025-02-20 ~ 2025-10-27 · sha b263f7e968226ec0b9787629bd36948ba1c4b2ee86f565adad136f166847de67  (×2)
+TestRunUSResumesSignalsAfterFillsOnly: PROBE N14c run US 2025-10-27 자기 L="2025-10-27" 목록 250
+TestRunDisclosureArgs: PROBE N14c run KR 2025-10-27 자기 L="" 목록 0
+TestRunDisclosureArgs: PROBE N14c 달력 요청 KR 2025-10-27  (×2)
+TestRunDisclosureArgs: PROBE N14c KR 2025-10-27 공급자 목록 250개 2025-02-20 ~ 2025-10-27 · sha b263f7e968226ec0b9787629bd36948ba1c4b2ee86f565adad136f166847de67  (×2)
+TestRunDisclosureArgs: PROBE N14c run KR 2025-10-27 자기 L="2025-10-27" 목록 250
+TestRunDisclosureArgs: PROBE N14c run US 2025-10-27 자기 L="" 목록 0
+TestRunDisclosureArgs: PROBE N14c 달력 요청 US 2025-10-27
+TestRunDisclosureArgs: PROBE N14c US 2025-10-27 공급자 목록 250개 2025-02-20 ~ 2025-10-27 · sha b263f7e968226ec0b9787629bd36948ba1c4b2ee86f565adad136f166847de67
+TestRunUSResumesNextDayAfterFillsOnlyDay: PROBE N14c run US 2025-10-27 자기 L="" 목록 0
+TestRunUSResumesNextDayAfterFillsOnlyDay: PROBE N14c 달력 요청 US 2025-10-27
+TestRunUSResumesNextDayAfterFillsOnlyDay: PROBE N14c US 2025-10-27 공급자 목록 250개 2025-02-20 ~ 2025-10-27 · sha b263f7e968226ec0b9787629bd36948ba1c4b2ee86f565adad136f166847de67
+TestRunUSResumesNextDayAfterFillsOnlyDay: PROBE N14c run US 2025-10-28 자기 L="2025-10-27" 목록 250
+TestRunUSResumesNextDayAfterFillsOnlyDay: PROBE N14c 달력 요청 US 2025-10-28
+TestRunUSResumesNextDayAfterFillsOnlyDay: PROBE N14c US 2025-10-28 공급자 목록 251개 2025-02-20 ~ 2025-10-28 · sha 900b6c1ea727be7a512f062ad107b6e21a5b0b2de39b1dbe4166d09956bb882f
+TestReportCarriesUniverseBasisAndLateFetchCount: PROBE N14c run KR 2025-10-27 자기 L="" 목록 0
+TestReportCarriesUniverseBasisAndLateFetchCount: PROBE N14c 달력 요청 KR 2025-10-27
+TestReportCarriesUniverseBasisAndLateFetchCount: PROBE N14c KR 2025-10-27 공급자 목록 250개 2025-02-20 ~ 2025-10-27 · sha b263f7e968226ec0b9787629bd36948ba1c4b2ee86f565adad136f166847de67
+TestReportCarriesUniverseBasisAndLateFetchCount: PROBE N14c run KR 2025-10-28 자기 L="2025-10-27" 목록 250  (×2)
+TestReportCarriesUniverseBasisAndLateFetchCount: PROBE N14c 달력 요청 KR 2025-10-28  (×3)
+TestReportCarriesUniverseBasisAndLateFetchCount: PROBE N14c KR 2025-10-28 공급자 목록 251개 2025-02-20 ~ 2025-10-28 · sha 900b6c1ea727be7a512f062ad107b6e21a5b0b2de39b1dbe4166d09956bb882f  (×3)
+TestReportCarriesUniverseBasisAndLateFetchCount: PROBE N14c run KR 2025-10-28 자기 L="2025-10-28" 목록 251
+TestReportCarriesUniverseBasisAndLateFetchCount: PROBE N14c run US 2025-10-27 자기 L="" 목록 0
+TestReportCarriesUniverseBasisAndLateFetchCount: PROBE N14c 달력 요청 US 2025-10-27
+TestReportCarriesUniverseBasisAndLateFetchCount: PROBE N14c US 2025-10-27 공급자 목록 250개 2025-02-20 ~ 2025-10-27 · sha b263f7e968226ec0b9787629bd36948ba1c4b2ee86f565adad136f166847de67
+TestRunRefusesRewriteBeforeOpening: PROBE N14c run KR 2025-10-27 자기 L="" 목록 0
+TestRunRefusesRewriteBeforeOpening: PROBE N14c 달력 요청 KR 2025-10-27  (×2)
+TestRunRefusesRewriteBeforeOpening: PROBE N14c KR 2025-10-27 공급자 목록 250개 2025-02-20 ~ 2025-10-27 · sha b263f7e968226ec0b9787629bd36948ba1c4b2ee86f565adad136f166847de67  (×2)
+TestRunRefusesRewriteBeforeOpening: PROBE N14c run KR 2025-10-27 자기 L="2025-10-27" 목록 250
+TestRunRefusesRewriteBeforeOpening: PROBE N14c run KR 2025-10-28 자기 L="2025-10-27" 목록 250
+TestRunRefusesRewriteBeforeOpening: PROBE N14c 달력 요청 KR 2025-10-28  (×2)
+TestRunRefusesRewriteBeforeOpening: PROBE N14c KR 2025-10-28 공급자 목록 251개 2025-02-20 ~ 2025-10-28 · sha 900b6c1ea727be7a512f062ad107b6e21a5b0b2de39b1dbe4166d09956bb882f  (×2)
+TestRunRefusesRewriteBeforeOpening: PROBE N14c run US 2025-10-27 자기 L="" 목록 0
+TestRunRefusesRewriteBeforeOpening: PROBE N14c 달력 요청 US 2025-10-27
+TestRunRefusesRewriteBeforeOpening: PROBE N14c US 2025-10-27 공급자 목록 250개 2025-02-20 ~ 2025-10-27 · sha b263f7e968226ec0b9787629bd36948ba1c4b2ee86f565adad136f166847de67
+TestRunRefusesRewriteBeforeOpening: PROBE N14c run KR 2025-10-28 자기 L="2025-10-28" 목록 251
+TestRunUSLaneAReachesGapRule: PROBE N14c run US 2026-12-07 자기 L="" 목록 0  (×2)
+TestRunUSLaneAReachesGapRule: PROBE N14c 달력 요청 US 2026-12-07  (×2)
+TestRunUSLaneAReachesGapRule: PROBE N14c US 2026-12-07 공급자 목록 250개 2025-12-23 ~ 2026-12-07 · sha 77c1e400e3f1f9fb2629c27f146a6f7dbfaec6748a57fa12ee922300cedec086  (×2)
+TestRunUSLaneAReachesGapRule: PROBE N14c 달력 요청 US 2026-12-08  (×4)
+TestRunUSLaneAReachesGapRule: PROBE N14c 달력 요청 US 2026-12-09  (×2)
+TestRunUSLaneAReachesGapRule: PROBE N14c 달력 요청 US 2026-12-10  (×2)
+TestRunUSLaneAReachesGapRule: PROBE N14c 달력 요청 US 2026-12-11  (×2)
+TestRunUSLaneAReachesGapRule: PROBE N14c 달력 요청 US 2026-12-14  (×2)
+TestRunUSLaneAReachesGapRule: PROBE N14c 달력 요청 US 2026-12-15  (×2)
+TestRunUSLaneAReachesGapRule: PROBE N14c run US 2026-12-08 자기 L="2026-12-07" 목록 250  (×2)
+TestRunUSLaneAReachesGapRule: PROBE N14c US 2026-12-08 공급자 목록 251개 2025-12-23 ~ 2026-12-08 · sha e7938ec367c3ec5bd2ab43df9d978ea8856de26cac3ac6bad29d3bab077d5f9b  (×2)
+TestRunUSForm4OnOffIdentical: PROBE N14c run US 2026-12-07 자기 L="" 목록 0  (×2)
+TestRunUSForm4OnOffIdentical: PROBE N14c 달력 요청 US 2026-12-07  (×2)
+TestRunUSForm4OnOffIdentical: PROBE N14c US 2026-12-07 공급자 목록 250개 2025-12-23 ~ 2026-12-07 · sha 77c1e400e3f1f9fb2629c27f146a6f7dbfaec6748a57fa12ee922300cedec086  (×2)
+TestRunUSForm4OnOffIdentical: PROBE N14c 달력 요청 US 2026-12-08  (×4)
+TestRunUSForm4OnOffIdentical: PROBE N14c 달력 요청 US 2026-12-09  (×2)
+TestRunUSForm4OnOffIdentical: PROBE N14c 달력 요청 US 2026-12-10  (×2)
+TestRunUSForm4OnOffIdentical: PROBE N14c 달력 요청 US 2026-12-11  (×2)
+TestRunUSForm4OnOffIdentical: PROBE N14c 달력 요청 US 2026-12-14  (×2)
+TestRunUSForm4OnOffIdentical: PROBE N14c 달력 요청 US 2026-12-15  (×2)
+TestRunUSForm4OnOffIdentical: PROBE N14c run US 2026-12-08 자기 L="2026-12-07" 목록 250  (×2)
+TestRunUSForm4OnOffIdentical: PROBE N14c US 2026-12-08 공급자 목록 251개 2025-12-23 ~ 2026-12-08 · sha e7938ec367c3ec5bd2ab43df9d978ea8856de26cac3ac6bad29d3bab077d5f9b  (×2)
+TestRunUSSkippedDayIsBackfillPerStage: PROBE N14c run US 2026-12-02 자기 L="" 목록 0
+TestRunUSSkippedDayIsBackfillPerStage: PROBE N14c 달력 요청 US 2026-12-02
+TestRunUSSkippedDayIsBackfillPerStage: PROBE N14c US 2026-12-02 공급자 목록 250개 2025-12-18 ~ 2026-12-02 · sha 84b41f29363bfbb93b344a73e9d7ac15bd5b018cd761a45b6bf2cd881f648b98
+TestRunUSSkippedDayIsBackfillPerStage: PROBE N14c run US 2026-12-04 자기 L="2026-12-02" 목록 250
+TestRunUSSkippedDayIsBackfillPerStage: PROBE N14c 달력 요청 US 2026-12-04
+TestRunUSSkippedDayIsBackfillPerStage: PROBE N14c 달력 요청 US 2026-12-03
+TestRunUSSkippedDayIsBackfillPerStage: PROBE N14c US 2026-12-04 공급자 목록 252개 2025-12-18 ~ 2026-12-04 · sha ef22d2cab75607e2e7244f11e1cc5524796a5f4527adc09cc6b96b5259207101
+TestRunUSSkippedDayIsBackfillPerStage: PROBE N14c 달력 요청 US 2026-12-07
+TestRunUSSkippedDayIsBackfillPerStage: PROBE N14c 달력 요청 US 2026-12-08
+TestRunUSSkippedDayIsBackfillPerStage: PROBE N14c 달력 요청 US 2026-12-09
+TestRunUSSkippedDayIsBackfillPerStage: PROBE N14c 달력 요청 US 2026-12-10
+TestRunUSSkippedDayIsBackfillPerStage: PROBE N14c 달력 요청 US 2026-12-11
+TestRunUSSkippedDayIsBackfillPerStage: PROBE N14c 달력 요청 US 2026-12-14
+TestRunUSReportHeadHasEarningsReasonLine: PROBE N14c run US 2026-12-07 자기 L="" 목록 0
+TestRunUSReportHeadHasEarningsReasonLine: PROBE N14c 달력 요청 US 2026-12-07
+TestRunUSReportHeadHasEarningsReasonLine: PROBE N14c US 2026-12-07 공급자 목록 250개 2025-12-23 ~ 2026-12-07 · sha 77c1e400e3f1f9fb2629c27f146a6f7dbfaec6748a57fa12ee922300cedec086
+TestRunUSReportHeadHasEarningsReasonLine: PROBE N14c 달력 요청 US 2026-12-08  (×2)
+TestRunUSReportHeadHasEarningsReasonLine: PROBE N14c 달력 요청 US 2026-12-09
+TestRunUSReportHeadHasEarningsReasonLine: PROBE N14c 달력 요청 US 2026-12-10
+TestRunUSReportHeadHasEarningsReasonLine: PROBE N14c 달력 요청 US 2026-12-11
+TestRunUSReportHeadHasEarningsReasonLine: PROBE N14c 달력 요청 US 2026-12-14
+TestRunUSReportHeadHasEarningsReasonLine: PROBE N14c 달력 요청 US 2026-12-15
+TestRunUSReportHeadHasEarningsReasonLine: PROBE N14c run US 2026-12-08 자기 L="2026-12-07" 목록 250
+TestRunUSReportHeadHasEarningsReasonLine: PROBE N14c US 2026-12-08 공급자 목록 251개 2025-12-23 ~ 2026-12-08 · sha e7938ec367c3ec5bd2ab43df9d978ea8856de26cac3ac6bad29d3bab077d5f9b
+panic: False
+SOURCE sha256 3cad8e82f5a119d74ed5fb0485eda8a8306cb5c409308dac3258c31608be13b0 unchanged
