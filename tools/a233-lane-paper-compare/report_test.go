@@ -16,6 +16,13 @@ import (
 	"time"
 )
 
+// Report 는 시험 전용 그리기 진입점임 — 상태를 한 번 읽어(readState) 생산의 그리는 함수(drawReport)로 그림(검증 없음).
+// 리포트 모양을 재는 시험(52곳)이 이 이름을 그대로 부름. 생산에서 drawReport 를 부르는 자리는 report 명령(reportCommand) 하나뿐이고,
+// 이 진입점과 명령이 같은 함수를 부름을 r1i_report_gate_test.go 가 구조로 고정함(사람 조건 2 · 4).
+func Report(root, asOf string) (string, error) {
+	return drawReport(readState(root), asOf)
+}
+
 // synthStage 는 리포트 시험용 단계 하나를 상태 디렉터리에 씀(계산 없이 그대로).
 type synthStage struct {
 	in     StageInput

@@ -10,7 +10,8 @@ import (
 )
 
 // verify_gate.go 는 상태 검증의 유일한 판정 함수임(외부 리뷰 셋째 묶음 지적 2 — 사람 회신 2026-12-17 「검증을 진입 조건으로」).
-// verify 명령(Verify) · run(runCommand 가 클라이언트를 열기 전 · Run 이 쓰기 전)이 같은 함수를 부름. 두 시장 모든 단계를 첫 단계부터
+// verify 명령(Verify) · run(runCommand 가 클라이언트를 열기 전 · Run 이 쓰기 전) · report 명령(reportCommand — r1i 셋째 지시)이 같은 함수를 부름.
+// 읽기(readState)와 판정(judgeState)을 나눔 — report 는 한 번 읽은 바이트로 판정하고 그 바이트로 그림(사람 조건 1: 다시 읽지 않음). 두 시장 모든 단계를 첫 단계부터
 // 저장된 inputs.json 으로 다시 계산해 signals.json · accounts.json 바이트를 대조함(시장과 무관하게 전체 — 사람 「파일 손상은 시장 자료와 다른 층」).
 // 아무것도 고치지 않음(사람 「불일치는 고치지 않는다 — 자동 보정은 손상된 원장을 정상처럼 보이게 만든다」): 읽기와 순수 계산뿐.
 // 지금 코드의 규칙 판은 여기서 만들지 않음 — run 만 자기가 만든 판(cur)을 넘김(verify · report 는 판을 만들지 않음, D10 111 「정정」).
@@ -36,26 +37,75 @@ type verifiedMarket struct {
 	days   []string
 }
 
-// verifyState 는 상태 루트 전체(두 시장)를 검증함. 돌려주는 원장은 다시 계산한 값 — 이어 쓰는 쪽(Run)은 파일을 다시 읽지 않고 이것을 씀
-// (검증한 바이트와 이어 쓰는 바이트 사이의 틈을 없앰). 단계 0 은 오류가 아님(run 첫 실행) — 「빈 검증은 통과가 아님」 은 Verify 가 봄.
+// heldStage 는 단계 하나를 한 번 읽은 바이트(inputs · signals · accounts 순)임. err 는 그 단계 읽기(readStage) 실패 — 그때 files 는 쓰지 않음.
+type heldStage struct {
+	ref   stageRef
+	files [3][]byte
+	err   error
+}
+
+// heldMarket 은 시장 하나의 읽은 단계들(쓴 순서)임. err 는 단계 목록(marketStages) 실패 — 그때 stages 는 비어 있음.
+// 읽기 실패한 단계에서 그 시장 읽기를 멈춤(그 뒤 단계는 없음) — 판정 · 그리기 둘 다 그 단계에서 멈추므로 뒤는 쓰이지 않음.
+type heldMarket struct {
+	stages []heldStage
+	err    error
+}
+
+// heldState 는 상태 루트(두 시장)를 한 번 읽은 값임 — 판정(judgeState)과 리포트 그리기(drawReport)가 이 바이트만 씀(다시 읽지 않음).
+// root 는 경로 글자로만 씀(다른 판 기록일 때 제안하는 새 폴더 이름 — otherEditionRoot).
+type heldState struct {
+	root    string
+	markets map[Market]heldMarket
+}
+
+// readState 는 상태 루트의 두 시장 모든 단계를 한 번 읽음(상태 단계 파일만 — marketStages · readStage). 실패는 값 안에 남겨
+// 판정 · 그리기가 지금과 같은 자리 · 같은 문구로 멈추게 함(읽는 순서와 판정 순서가 갈려도 사유가 바뀌지 않게).
+func readState(root string) heldState {
+	s := heldState{root: root, markets: map[Market]heldMarket{}}
+	for _, m := range []Market{MarketKR, MarketUS} {
+		refs, err := marketStages(root, m)
+		hm := heldMarket{err: err}
+		for _, ref := range refs {
+			files, err := readStage(ref)
+			hm.stages = append(hm.stages, heldStage{ref: ref, files: files, err: err})
+			if err != nil {
+				break
+			}
+		}
+		s.markets[m] = hm
+	}
+	return s
+}
+
+// verifyState 는 상태 루트를 읽어(readState) 판정함(judgeState) — verify · run 이 부름(판정 · 문구는 judgeState 그대로).
+func verifyState(root string, cur *RulesStamp) (map[Market]verifiedMarket, int, error) {
+	return judgeState(readState(root), cur)
+}
+
+// judgeState 는 한 번 읽은 상태(두 시장)를 검증함 — 디스크를 다시 읽지 않음. 돌려주는 원장은 다시 계산한 값 — 이어 쓰는 쪽(Run)은 파일을
+// 다시 읽지 않고 이것을 씀(검증한 바이트와 이어 쓰는 바이트 사이의 틈을 없앰). 단계 0 은 오류가 아님(run 첫 실행) — 「빈 검증은 통과가 아님」 은 Verify 가 봄.
 // cur 는 run 이 만든 지금 판(그 밖은 nil): 갈린 단계의 판이 cur 와 다르거나 없으면 state_other_edition, 같으면 state_mismatch.
 // 찍힌 판이 지금 판과 달라도 바이트가 같으면 통과함(판은 갈린 까닭을 가르는 데만 씀).
-func verifyState(root string, cur *RulesStamp) (map[Market]verifiedMarket, int, error) {
+func judgeState(s heldState, cur *RulesStamp) (map[Market]verifiedMarket, int, error) {
+	root := s.root
 	out := map[Market]verifiedMarket{}
 	n := 0
 	for _, m := range []Market{MarketKR, MarketUS} {
-		refs, err := marketStages(root, m)
-		if err != nil {
-			return nil, n, fmt.Errorf("%s: %s: %w", stateUnreadable, m, err)
+		hm := s.markets[m]
+		if hm.err != nil {
+			return nil, n, fmt.Errorf("%s: %s: %w", stateUnreadable, m, hm.err)
 		}
 		prev := NewLedger()
 		var lastIn []byte
-		for _, ref := range refs {
+		var refs []stageRef
+		for _, st := range hm.stages {
+			ref := st.ref
+			refs = append(refs, ref)
 			where := fmt.Sprintf("%s %s", m, ref.day)
-			stored, err := readStage(ref)
-			if err != nil {
-				return nil, n, fmt.Errorf("%s: %s: %w", stateUnreadable, where, err)
+			if st.err != nil {
+				return nil, n, fmt.Errorf("%s: %s: %w", stateUnreadable, where, st.err)
 			}
+			stored := st.files
 			// 저장된 signals.json · accounts.json 이 JSON 으로 안 읽히면 「손상」 이 아니라 「못 읽음」 — 바이트 대조 전에 가름.
 			for i := 1; i < len(stateFiles); i++ {
 				if !json.Valid(stored[i]) {

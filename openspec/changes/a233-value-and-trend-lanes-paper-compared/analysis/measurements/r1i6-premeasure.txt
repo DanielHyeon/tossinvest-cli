@@ -1,0 +1,106 @@
+r1i6 사전 측정 — report 그리기 경로의 디스크 읽기 열거 (2026-12-17, 워크트리 a233-r1i-report, HEAD f4e75cb148302d2679460a73cc0bbdcdca4d93c3 · 편집 전)
+
+계측기: offline_reach_test.go 의 offlineReach(go/types 타입 검사 + 과대 근사 도달 — 이름을 쓴 선언 · 식의 타입으로 닿는 이 패키지 타입과
+그 메서드 전부 · 인터페이스 메서드 호출은 같은 이름의 이 패키지 메서드 전부 · 변수는 초기화 식까지)로 뿌리에서 닿는 패키지 수준 선언을 모으고,
+닿은 선언 안의 식별자 중 os · io/ioutil · io/fs · path/filepath · syscall · os/exec · embed 객체 사용과
+이 패키지 수준 함수형 변수(func 타입 var — 걷지 못하는 갈래) 사용을 셈. 임시 시험 zz_premeasure_test.go(측정 뒤 지움 — 커밋 안 함)로 돌림.
+명령: systemd-run --user --scope -p MemoryMax=6G … go test -count=1 -run TestZZPremeasure -v .
+
+결론:
+- Report 에서 닿는 선언 516개 중 디스크를 읽는 것은 marketStages(os.Lstat · os.ReadDir) · readStage(os.Lstat · os.ReadFile) 둘뿐 — 둘 다 상태 단계.
+  상태 단계 밖을 읽는 것 0 → 멈춤 조건 해당 없음.
+- 함수형 패키지 변수(걷지 못하는 갈래) 사용 0 (Report · verifyState 둘 다).
+- verifyState 도달(454)의 디스크 읽기도 같은 둘(marketStages · readStage). path/filepath 는 otherEditionRoot 의 경로 글자 연산(Base · Clean · Dir · Join)뿐(파일 시스템 안 읽음).
+- 지금 코드 대조: 브리프 「지금 코드」 와 같음 — cli.go case "report" → Report(state, asOf) 한 곳(비시험 파일에서 Report 식별자 사용 = cli.go:96 하나),
+  Report 가 marketStages → readStage → json.Unmarshal 로 스스로 읽음(report.go:122 · 130 · 137), verifyState 도 marketStages · readStage 로 읽음(verify_gate.go:47 · 54).
+- 단계 0 · 기준일까지 단계 없음: Report AST B5(report.go:127 ref.day > asOf → break) · B12(report.go:155 r.start == "") — 둘 다
+  errors.New("report: 기준일까지 쓴 상태 단계가 없음") 로 끝남(AST r1i6--Report.before.ast.json). 이 동작을 그대로 둠.
+- 그 밖에 잰 것: 비시험 .go 의 os.Getenv · LookupEnv · Environ · ExpandEnv · Setenv 0건, 모든 .go(시험 포함)의 //go:build · // +build 줄 0건,
+  시험 파일의 Report( 호출 52곳(33 파일 — grep -o '\bReport(' 기준).
+
+원문(시험 로그, 같은 줄 반복 포함):
+=== RUN   TestZZPremeasure
+ROOT Report reached 516
+  STATE-READER state.go:marketStages
+  STATE-READER state.go:readStage
+  EXT state.go:marketStages -> io/fs.ErrNotExist
+  EXT state.go:marketStages -> io/fs.IsDir
+  EXT state.go:marketStages -> io/fs.IsDir
+  EXT state.go:marketStages -> io/fs.IsDir
+  EXT state.go:marketStages -> io/fs.ModeSymlink
+  EXT state.go:marketStages -> io/fs.ModeSymlink
+  EXT state.go:marketStages -> io/fs.Name
+  EXT state.go:marketStages -> io/fs.Name
+  EXT state.go:marketStages -> io/fs.Name
+  EXT state.go:marketStages -> io/fs.Name
+  EXT state.go:marketStages -> io/fs.Name
+  EXT state.go:marketStages -> io/fs.Name
+  EXT state.go:marketStages -> io/fs.Name
+  EXT state.go:marketStages -> io/fs.Name
+  EXT state.go:marketStages -> io/fs.Name
+  EXT state.go:marketStages -> io/fs.Name
+  EXT state.go:marketStages -> io/fs.Name
+  EXT state.go:marketStages -> io/fs.Name
+  EXT state.go:marketStages -> io/fs.Name
+  EXT state.go:marketStages -> io/fs.Name
+  EXT state.go:marketStages -> io/fs.Name
+  EXT state.go:marketStages -> io/fs.Type
+  EXT state.go:marketStages -> io/fs.Type
+  EXT state.go:marketStages -> os.Lstat
+  EXT state.go:marketStages -> os.ReadDir
+  EXT state.go:marketStages -> os.ReadDir
+  EXT state.go:marketStages -> path/filepath.Dir
+  EXT state.go:marketStages -> path/filepath.Join
+  EXT state.go:marketStages -> path/filepath.Join
+  EXT state.go:marketStages -> path/filepath.Join
+  EXT state.go:readStage -> io/fs.IsRegular
+  EXT state.go:readStage -> io/fs.Mode
+  EXT state.go:readStage -> os.Lstat
+  EXT state.go:readStage -> os.ReadFile
+  EXT state.go:readStage -> path/filepath.Join
+ROOT verifyState reached 454
+  STATE-READER state.go:marketStages
+  STATE-READER state.go:readStage
+  STATE-READER verify_gate.go:verifyState
+  EXT state.go:marketStages -> io/fs.ErrNotExist
+  EXT state.go:marketStages -> io/fs.IsDir
+  EXT state.go:marketStages -> io/fs.IsDir
+  EXT state.go:marketStages -> io/fs.IsDir
+  EXT state.go:marketStages -> io/fs.ModeSymlink
+  EXT state.go:marketStages -> io/fs.ModeSymlink
+  EXT state.go:marketStages -> io/fs.Name
+  EXT state.go:marketStages -> io/fs.Name
+  EXT state.go:marketStages -> io/fs.Name
+  EXT state.go:marketStages -> io/fs.Name
+  EXT state.go:marketStages -> io/fs.Name
+  EXT state.go:marketStages -> io/fs.Name
+  EXT state.go:marketStages -> io/fs.Name
+  EXT state.go:marketStages -> io/fs.Name
+  EXT state.go:marketStages -> io/fs.Name
+  EXT state.go:marketStages -> io/fs.Name
+  EXT state.go:marketStages -> io/fs.Name
+  EXT state.go:marketStages -> io/fs.Name
+  EXT state.go:marketStages -> io/fs.Name
+  EXT state.go:marketStages -> io/fs.Name
+  EXT state.go:marketStages -> io/fs.Name
+  EXT state.go:marketStages -> io/fs.Type
+  EXT state.go:marketStages -> io/fs.Type
+  EXT state.go:marketStages -> os.Lstat
+  EXT state.go:marketStages -> os.ReadDir
+  EXT state.go:marketStages -> os.ReadDir
+  EXT state.go:marketStages -> path/filepath.Dir
+  EXT state.go:marketStages -> path/filepath.Join
+  EXT state.go:marketStages -> path/filepath.Join
+  EXT state.go:marketStages -> path/filepath.Join
+  EXT state.go:readStage -> io/fs.IsRegular
+  EXT state.go:readStage -> io/fs.Mode
+  EXT state.go:readStage -> os.Lstat
+  EXT state.go:readStage -> os.ReadFile
+  EXT state.go:readStage -> path/filepath.Join
+  EXT verify_gate.go:otherEditionRoot -> path/filepath.Base
+  EXT verify_gate.go:otherEditionRoot -> path/filepath.Clean
+  EXT verify_gate.go:otherEditionRoot -> path/filepath.Dir
+  EXT verify_gate.go:otherEditionRoot -> path/filepath.Join
+--- PASS: TestZZPremeasure (0.15s)
+PASS
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	0.160s

@@ -92,10 +92,7 @@ func cli(args []string, stdout, stderr io.Writer) int {
 		if asOf == "" {
 			return usage("report 는 --as-of 가 필요함")
 		}
-		var out string
-		if out, err = Report(state, asOf); err == nil {
-			_, err = io.WriteString(stdout, out)
-		}
+		err = reportCommand(state, asOf, stdout)
 	case "run":
 		if err = runCommand(vals, state, stdout); errors.Is(err, errRunUsage) {
 			return usage(err.Error())

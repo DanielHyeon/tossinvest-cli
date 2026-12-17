@@ -1,0 +1,103 @@
+r1i6 RED — 2026-12-17, 워크트리 a233-r1i-report, 시작 커밋 f4e75cb14 의 생산 코드(비시험 .go 전부) + 지금 작업 트리의 시험(r1i_report_gate_test.go 새로 · report_test.go 에 시험 진입점 Report · offline_reach_test.go 뿌리 Report→reportCommand).
+하네스: analysis/harness/r1i6_red/red.py(사본에 shim — 옛 동작: 검증 없이 그림). 편집 전 생산 코드라 실패해야 할 시험이 실패하는지를 봄.
+기대: 구조 넷 · 거부 · 다시 읽기 시험은 FAIL, 동작을 그대로 두는 시험(깨끗한 상태 출력 = 진입점 · 단계 0 문구 · 기존 TestCLIVerifyAndReport · 도달 시험)은 PASS(지금 동작의 고정).
+
+# 명령: go test -count=1 -run 'TestR1iReport|TestVerifyReportReachNoNetworkFileOrClock|TestCLIVerifyAndReport' -v .  (rc 1)
+--- PASS: TestCLIVerifyAndReport (1.74s)
+    offline_reach_test.go:250: 선언 1233 중 verify · report 도달 598 · 네트워크 파일 9
+--- PASS: TestVerifyReportReachNoNetworkFileOrClock (0.82s)
+    r1i_report_gate_test.go:189: 시험 파일 밖 drawReport 사용 = [], want [report_cmd.go:reportCommand]
+    r1i_report_gate_test.go:200: 양성 대조 second call: [zz_side.go:r1iSide] — 둘째 자리 zz_side.go:r1iSide 를 못 잡음
+    r1i_report_gate_test.go:200: 양성 대조 func value: [zz_side.go:r1iSide] — 둘째 자리 zz_side.go:r1iSide 를 못 잡음
+    r1i_report_gate_test.go:200: 양성 대조 package var: [zz_side.go:(패키지 변수)] — 둘째 자리 zz_side.go:(패키지 변수) 를 못 잡음
+    r1i_report_gate_test.go:200: 양성 대조 method: [zz_side.go:r1iT.side] — 둘째 자리 zz_side.go:r1iT.side 를 못 잡음
+    r1i_report_gate_test.go:206: 시험 파일 자리를 셈: []
+--- FAIL: TestR1iReportDrawSingleProductionCall (0.30s)
+    r1i_report_gate_test.go:546: report 명령 모양 위반:
+        cli case report 의 reportCommand 호출 0번
+        reportCommand 첫 문장이 `S := readState(state)` 가 아님
+    r1i_report_gate_test.go:560: heldState 서명 · 정의 = "struct {\n\troot string\n}", want "struct {\n\troot\tstring\n\tmarkets\tmap[Market]heldMarket\n}"
+    r1i_report_gate_test.go:560: heldMarket 서명 · 정의 = "", want "struct {\n\tstages\t[]heldStage\n\terr\terror\n}"
+    r1i_report_gate_test.go:560: heldStage 서명 · 정의 = "", want "struct {\n\tref\tstageRef\n\tfiles\t[3][]byte\n\terr\terror\n}"
+    r1i_report_gate_test.go:574: 대조 앵커 "\tif _, _, err := judgeState(s, nil); err != nil {\n\t\treturn fmt.Errorf(\"a233: report refused — %w\", err)\n\t}\n" 가 0번 — 1번이어야 함
+--- FAIL: TestR1iReportVerifyCannotBeDisabled (0.05s)
+    r1i_report_gate_test.go:701: 시험 진입점 · 명령의 그리기 함수가 갈림:
+        그리기 호출: 시험 drawReport · 명령 reportOld
+--- FAIL: TestR1iReportHelperSameDrawFunction (0.21s)
+    r1i_report_gate_test.go:836: drawReport 폐포의 디스크 읽기 · 걷지 못하는 갈래:
+        state.go:marketStages io/fs.ErrNotExist
+        state.go:marketStages io/fs.IsDir
+        state.go:marketStages io/fs.ModeSymlink
+        state.go:marketStages io/fs.Name
+        state.go:marketStages io/fs.Type
+        state.go:marketStages os.Lstat
+        state.go:marketStages os.ReadDir
+        state.go:readStage io/fs.IsRegular
+        state.go:readStage io/fs.Mode
+        state.go:readStage os.Lstat
+        state.go:readStage os.ReadFile
+        상태 읽기 함수 marketStages
+        상태 읽기 함수 readStage
+    r1i_report_gate_test.go:836: judgeState 폐포의 디스크 읽기 · 걷지 못하는 갈래:
+        state.go:marketStages io/fs.ErrNotExist
+        state.go:marketStages io/fs.IsDir
+        state.go:marketStages io/fs.ModeSymlink
+        state.go:marketStages io/fs.Name
+        state.go:marketStages io/fs.Type
+        state.go:marketStages os.Lstat
+        state.go:marketStages os.ReadDir
+        state.go:readStage io/fs.IsRegular
+        state.go:readStage io/fs.Mode
+        state.go:readStage os.Lstat
+        state.go:readStage os.ReadFile
+        상태 읽기 함수 marketStages
+        상태 읽기 함수 readStage
+        상태 읽기 함수 verifyState
+    r1i_report_gate_test.go:842: 대조 readState 폐포에 "상태 읽기 함수 readStage" 가 없음 — 계측기가 읽기를 못 봄:
+        상태 읽기 함수 readState
+    r1i_report_gate_test.go:842: 대조 readState 폐포에 "상태 읽기 함수 marketStages" 가 없음 — 계측기가 읽기를 못 봄:
+        상태 읽기 함수 readState
+    r1i_report_gate_test.go:842: 대조 readState 폐포에 "state.go:readStage os.ReadFile" 가 없음 — 계측기가 읽기를 못 봄:
+        상태 읽기 함수 readState
+    r1i_report_gate_test.go:842: 대조 readState 폐포에 "state.go:marketStages os.ReadDir" 가 없음 — 계측기가 읽기를 못 봄:
+        상태 읽기 함수 readState
+    r1i_report_gate_test.go:852: 대조 앵커 "func drawReport(s heldState, asOf string) (string, error) {\n" 가 0번 — 1번이어야 함
+--- FAIL: TestR1iReportDrawReadsNoDisk (0.16s)
+    r1i_report_gate_test.go:935: rc 0 stdout 11303 바이트, want rc 1 · 0 바이트
+    r1i_report_gate_test.go:938: stderr "" 가 거부 머리로 시작하지 않음
+    r1i_report_gate_test.go:942: stderr lacks "a233-lane-paper-compare: a233: report refused — state_mismatch: KR 2026-02-24 fills/accounts.json 이 다시 계산한 값과 다름":
+    r1i_report_gate_test.go:942: stderr lacks "\n  - accounts.json ledger.accounts[1].cash.KR: 저장값 \"3000001\" · 다시 계산한 값 \"3000000\"":
+    r1i_report_gate_test.go:935: rc 0 stdout 11303 바이트, want rc 1 · 0 바이트
+    r1i_report_gate_test.go:938: stderr "" 가 거부 머리로 시작하지 않음
+    r1i_report_gate_test.go:942: stderr lacks "a233-lane-paper-compare: a233: report refused — state_mismatch: KR 2026-02-24 signals/signals.json 이 다시 계산한 값과 다름":
+    r1i_report_gate_test.go:942: stderr lacks ": 저장값 false · 다시 계산한 값 true":
+    r1i_report_gate_test.go:938: stderr "a233-lane-paper-compare: report: KR 2026-02-25 signals/accounts.json: invalid character 'o' in literal null (expecting 'u')\n" 가 거부 머리로 시작하지 않음
+    r1i_report_gate_test.go:942: stderr lacks "a233-lane-paper-compare: a233: report refused — state_unreadable: KR 2026-02-25 signals/accounts.json 해석 실패(JSON 아님)\n":
+        a233-lane-paper-compare: report: KR 2026-02-25 signals/accounts.json: invalid character 'o' in literal null (expecting 'u')
+    r1i_report_gate_test.go:938: stderr "a233-lane-paper-compare: report: KR 2026-02-25: a233: state signals/signals.json: open /tmp/TestR1iReportRefusesTamperedStatemissing_file278783618/001/days/KR/2026-02-25/signals/signals.json: no such file or directory\n" 가 거부 머리로 시작하지 않음
+    r1i_report_gate_test.go:942: stderr lacks "a233-lane-paper-compare: a233: report refused — state_unreadable: KR 2026-02-25: a233: state signals/signals.json: open ":
+        a233-lane-paper-compare: report: KR 2026-02-25: a233: state signals/signals.json: open /tmp/TestR1iReportRefusesTamperedStatemissing_file278783618/001/days/KR/2026-02-25/signals/signals.json: no such file or directory
+    r1i_report_gate_test.go:935: rc 0 stdout 10989 바이트, want rc 1 · 0 바이트
+    r1i_report_gate_test.go:938: stderr "" 가 거부 머리로 시작하지 않음
+    r1i_report_gate_test.go:942: stderr lacks "a233-lane-paper-compare: a233: report refused — state_mismatch: KR 2026-02-26 signals/accounts.json 이 다시 계산한 값과 다름":
+    r1i_report_gate_test.go:942: stderr lacks "\n  - accounts.json inputs_sha256: 저장값 \"0":
+    r1i_report_gate_test.go:935: rc 0 stdout 10989 바이트, want rc 1 · 0 바이트
+    r1i_report_gate_test.go:938: stderr "" 가 거부 머리로 시작하지 않음
+    r1i_report_gate_test.go:942: stderr lacks "a233-lane-paper-compare: a233: report refused — state_mismatch: US 2026-02-26 fills/accounts.json 이 다시 계산한 값과 다름":
+--- FAIL: TestR1iReportRefusesTamperedState (1.90s)
+    --- FAIL: TestR1iReportRefusesTamperedState/accounts_value (0.13s)
+    --- FAIL: TestR1iReportRefusesTamperedState/signals_value (0.09s)
+    --- FAIL: TestR1iReportRefusesTamperedState/not_json (0.02s)
+    --- FAIL: TestR1iReportRefusesTamperedState/missing_file (0.02s)
+    --- FAIL: TestR1iReportRefusesTamperedState/after_as-of_only (0.06s)
+    --- FAIL: TestR1iReportRefusesTamperedState/US_stage_after_as-of (0.06s)
+--- PASS: TestR1iReportCleanEqualsHelper (4.70s)
+    r1i_report_gate_test.go:1037: 관찰점 [], want [verified] — 검증 직후 바꾸기가 안 일어남
+    r1i_report_gate_test.go:1037: 관찰점 [], want [verified] — 검증 직후 바꾸기가 안 일어남
+--- FAIL: TestR1iReportNoRereadAfterVerify (1.65s)
+    --- FAIL: TestR1iReportNoRereadAfterVerify/days_removed (0.04s)
+    --- FAIL: TestR1iReportNoRereadAfterVerify/swapped_to_a_shorter_state (0.04s)
+--- PASS: TestR1iReportEmptyState (1.60s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-r1i6-red-3959225	13.152s
+FAIL

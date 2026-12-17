@@ -112,25 +112,28 @@ func (r *reporter) num(field, v string) *big.Rat {
 	return x
 }
 
-// Report 는 asOf(포함)까지 쓴 단계로 리포트를 만듦.
-func Report(root, asOf string) (string, error) {
+// drawReport 는 한 번 읽은 상태(readState)에서 asOf(포함)까지 쓴 단계로 리포트를 만듦 — 디스크를 읽지 않음(사람 조건 1).
+// 생산에서 부르는 자리는 report 명령(reportCommand — 검증을 지난 뒤) 하나뿐, 시험은 시험 진입점 Report 로 직접 부름(조건 2 · 4,
+// r1i_report_gate_test.go 가 구조로 고정). 읽기 실패는 지금까지와 같은 자리 · 문구로 멈춤(기준일 뒤 단계의 실패는 보지 않음).
+func drawReport(s heldState, asOf string) (string, error) {
 	if err := checkDay(asOf); err != nil {
 		return "", err
 	}
 	r := &reporter{st: map[Market][]loaded{}, asOf: asOf}
 	for _, m := range []Market{MarketKR, MarketUS} {
-		refs, err := marketStages(root, m)
-		if err != nil {
-			return "", err
+		hm := s.markets[m]
+		if hm.err != nil {
+			return "", hm.err
 		}
-		for _, ref := range refs {
+		for _, st := range hm.stages {
+			ref := st.ref
 			if ref.day > asOf {
 				break
 			}
-			files, err := readStage(ref)
-			if err != nil {
-				return "", fmt.Errorf("report: %s %s: %w", m, ref.day, err)
+			if st.err != nil {
+				return "", fmt.Errorf("report: %s %s: %w", m, ref.day, st.err)
 			}
+			files := st.files
 			var l loaded
 			l.ref = ref
 			for i, v := range []any{&l.in, &l.sigs, &l.acc} {
