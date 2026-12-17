@@ -1,6 +1,6 @@
 package main
 
-// r1h_daily_guard_test.go 는 외부 리뷰 셋째 묶음 지적 3 「가」(사람 회신 2026-12-17 2번)의 시험임: 일봉 고가 < 저가는 parseSeries 의 값 결함이고
+// r1h_daily_guard_test.go 는 외부 리뷰 셋째 묶음 지적 3 「가」(사람 회신 2026-12-17 3번)의 시험임: 일봉 고가 < 저가는 parseSeries 의 값 결함이고
 // 기존 값 결함과 같은 길로 감(기록 코드 daily_invalid 그대로 — Manager 결정 (가) · (나)). 고가 = 저가(상하한가 종목)는 결함이 아니고,
 // 넓은 관계(시가 · 종가가 고저 밖)는 아직 보지 않음(회신 「5.2 실측 뒤에 정한다」). 입력은 전부 지어낸 값.
 
@@ -13,15 +13,18 @@ import (
 var r1hDays = []string{"2027-01-04", "2027-01-05", "2027-01-06"}
 
 // TestR1hParseSeriesHighBelowLow 는 고가 < 저가 봉 하나가 종목 일봉 전체를 오류로 돌리고, 문구에 그 봉 날짜 · 고가 · 저가가 들어감을 고정함.
+// 결함 봉이 첫 자리 · 가운데 · 마지막 자리인 세 경우 모두(입력은 최신 먼저라 읽는 순서로도 첫 · 가운데 · 끝) — 가드가 봉 위치에 달리는 편집(K5b: 첫 봉 건너뜀)을 잡게.
 func TestR1hParseSeriesHighBelowLow(t *testing.T) {
-	bars := dailyFor(t, MarketKR, r1hDays, []dspec{flatSpec("100", "1"), {"100", "95", "105", "100", "1"}, flatSpec("100", "1")})
-	s, err := parseSeries(MarketKR, bars)
-	if err == nil {
-		t.Fatalf("고가 95 < 저가 105 봉을 받음: %d 봉", len(s))
-	}
-	for _, want := range []string{"2027-01-05", "high 95 below low 105"} {
-		if !strings.Contains(err.Error(), want) {
-			t.Errorf("오류 %q 에 %q 없음", err, want)
+	for at := range r1hDays {
+		specs := []dspec{flatSpec("100", "1"), flatSpec("100", "1"), flatSpec("100", "1")}
+		specs[at] = dspec{"100", "95", "105", "100", "1"}
+		s, err := parseSeries(MarketKR, dailyFor(t, MarketKR, r1hDays, specs))
+		if err == nil {
+			t.Errorf("%s 의 고가 95 < 저가 105 봉을 받음: %d 봉", r1hDays[at], len(s))
+			continue
+		}
+		if want := "a233: daily bar " + r1hDays[at] + " high 95 below low 105"; err.Error() != want {
+			t.Errorf("오류 %q, want %q", err, want)
 		}
 	}
 }
@@ -48,15 +51,31 @@ func TestR1hDailyHighEqualsLowAccepted(t *testing.T) {
 	}
 }
 
-// TestR1hDailyWideRelationNotChecked 는 넓은 관계(종가가 저가 아래 · 시가가 고가 위)를 지금은 보지 않음을 고정함 — 그 검사는 5.2 실측 뒤에 정함.
+// TestR1hDailyWideRelationNotChecked 는 넓은 관계 넷(종가 < 저가 · 종가 > 고가 · 시가 < 저가 · 시가 > 고가)을 지금은 보지 않음을 하나씩 고정함
+// (각각 오류가 아니고 네 값이 그대로 읽힘) — 그 검사는 5.2 실측 뒤에 정함. 봉마다 위반은 하나뿐(나머지 관계는 맞음).
 func TestR1hDailyWideRelationNotChecked(t *testing.T) {
-	bars := dailyFor(t, MarketKR, r1hDays[:2], []dspec{{"100", "110", "90", "85", "1"}, {"115", "110", "90", "100", "1"}})
-	s, err := parseSeries(MarketKR, bars)
-	if err != nil {
-		t.Fatalf("넓은 관계 위반 봉을 거부함(넣지 않는 검사): %v", err)
-	}
-	if len(s) != 2 || s[0].close.RatString() != "85" || s[1].open.RatString() != "115" {
-		t.Errorf("봉 %+v", s)
+	for _, c := range []struct {
+		name string
+		bar  dspec
+	}{
+		{"종가 < 저가", dspec{"100", "110", "90", "85", "1"}},
+		{"종가 > 고가", dspec{"100", "110", "90", "115", "1"}},
+		{"시가 < 저가", dspec{"85", "110", "90", "100", "1"}},
+		{"시가 > 고가", dspec{"115", "110", "90", "100", "1"}},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			s, err := parseSeries(MarketKR, dailyFor(t, MarketKR, r1hDays[:1], []dspec{c.bar}))
+			if err != nil {
+				t.Fatalf("넓은 관계 위반 봉을 거부함(넣지 않는 검사): %v", err)
+			}
+			if len(s) != 1 {
+				t.Fatalf("봉 %d 개, want 1", len(s))
+			}
+			got := strings.Join([]string{s[0].open.RatString(), s[0].high.RatString(), s[0].low.RatString(), s[0].close.RatString()}, " ")
+			if want := strings.Join([]string{c.bar.o, c.bar.h, c.bar.l, c.bar.c}, " "); got != want {
+				t.Errorf("시가 · 고가 · 저가 · 종가 %s, want %s", got, want)
+			}
+		})
 	}
 }
 

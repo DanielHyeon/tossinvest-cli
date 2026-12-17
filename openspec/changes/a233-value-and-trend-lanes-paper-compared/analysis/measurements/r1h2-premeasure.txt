@@ -1,0 +1,32 @@
+# a233 r1h2 사전 재실행(브리프 r1h-brief-2 1번 · 2번) — 대상 50c480190(편집 전, 워크트리 a233-r1h), 2026-12-17 10:56 ~ 11:30 KST
+# 명령: systemd-run --user --scope --quiet -p MemoryMax=6G -p MemorySwapMax=0 -p OOMPolicy=continue \
+#   python3 -I <a233 워크트리>/$C/analysis/harness/r1h_mgr_mutation/mutate.py /mnt/D/Axipient/workspace/TossOS.worktrees/a233-r1h K18 K18b K12 K14b K2 K3 K15 K5b
+# 판정: 여덟 줄 모두 Manager 기록(a233 워크트리 $C/analysis/mutation/r1h-mgr-rerun.txt)의 같은 id 줄과 문자열이 같음(판정 · need · 잡은 시험 목록까지) — 멈출 까닭 없음.
+
+## 1. 재실행 원문
+start 2026-12-17 10:56:31 HEAD 50c480190606f29d01791e11f19209a571214508
+SOURCE sha256 f4cb8ee63378b64316b7f72a610cacbb8b7b56d1fd8a8e718845c576441f67a0
+CONTROL (무변이) SURVIVED []
+K2 CAUGHT-OTHER | 가드가 넓어짐: 종가 > 고가도 결함 | need TestR1hDailyWideRelationNotChecked | 잡은 시험: TestAveragingATRUnavailable, TestV3AppendixC, TestV3AppendixC/C20_logic_stop_before_price, TestV5LadderExhaustedDoesNotBlockOtherSells, TestV5LegOrderLeavesBaseAlone, TestV5bATRMissingSkipsLegs, TestV5bATRMissingSkipsLegs/no_step_is_consumed_and_the_same_leg_stands_when_ATR_returns
+K3 CAUGHT-OTHER | 가드가 넓어짐: 시가 < 저가도 결함 | need TestR1hDailyWideRelationNotChecked | 잡은 시험: TestLaneBAveraging
+K5b CAUGHT-OTHER | 가드가 첫 봉을 건너뜀 | need TestR1hParseSeriesHighBelowLow | 잡은 시험: TestR1hDailyInvalidCandidateOnly, TestR1hDailyInvalidCandidateOnly/D_뒤_봉, TestR1hDailyInvalidHeldStopsPhase, TestR1hDailyInvalidHeldStopsPhase/대기_D−1_봉_—_체결_단계, TestR1hDailyInvalidHeldStopsPhase/보유_D_뒤_봉_—_신호_단계, TestR1hDailyInvalidHeldStopsPhase/보유_D_봉_—_신호_단계, TestR1hDailyInvalidHeldStopsPhase/보유_D−1_봉_—_체결_단계
+K12 SURVIVED | 매매가 닫혀도 열린 매매로 남김(구현자가 동등이라 한 것 — 측정) | need  | 잡은 시험: -
+K14b SURVIVED | 신호 단계의 새 매수도 그 단계 결과에 묶음 | need  | 잡은 시험: -
+K18 SURVIVED | 매수 수수료 부호를 뒤집음 | need  | 잡은 시험: -
+K18b SURVIVED | 매도 수수료 부호를 뒤집음 | need  | 잡은 시험: -
+K15 CAUGHT-OTHER | 잰 날이 전부 판정 불가이면 「US 기록 없음」 으로 섞음 | need TestR1hUSGapNoRecord | 잡은 시험: TestReportPerMarketCountsAndFlags
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 f4cb8ee63378b64316b7f72a610cacbb8b7b56d1fd8a8e718845c576441f67a0 unchanged
+합계 CAUGHT-OTHER 4 · SURVIVED 4
+rc=0
+end 2026-12-17 11:30:29 HEAD 50c480190606f29d01791e11f19209a571214508
+
+## 2. 「지정 시험 밖 4」 — 지정 시험이 왜 못 잡았나 · 실제로 잡은 시험이 무엇으로 잡았나(줄 번호는 50c480190 기준, 잡은 쪽 문구는 이 로트에서 변이 사본으로 그 시험만 돌려 잰 것)
+K2  못 잡음: TestR1hDailyWideRelationNotChecked(r1h_daily_guard_test.go:53)의 입력 봉 둘이 {100,110,90,85}(종가 < 저가) · {115,110,90,100}(시가 > 고가)뿐이라 「종가 > 고가」 봉을 한 번도 안 넣음 — 58행 단언(종가 85 · 시가 115 읽힘)은 변이 아래서도 참.
+K2  잡은 쪽: TestAveragingATRUnavailable 등 — 픽스처 마지막 봉(laneb_v1_test.go:263 short[13].c = "155000" > 고가 148093)이 우연히 종가 > 고가라 S 일봉 전체가 거절되고, 275행 v1Run 이 「a233: KR account B: equity unavailable (a held symbol has no mark)」 로 실패 — 넓은 관계를 단언한 것이 아니라 픽스처 모양에 걸린 것.
+K3  못 잡음: 같은 시험(r1h_daily_guard_test.go:53)의 두 봉 시가 100 · 115 가 둘 다 저가 90 이상 — 「시가 < 저가」 봉을 안 넣음.
+K3  잡은 쪽: TestLaneBAveraging — laneBHolding(laneb_test.go:94 specs[299] = {closeD, 1060, 990, closeD})의 시가 915 · 916 이 저가 990 아래라 S 일봉이 거절되고, 146행 laneBSignals 가 「equity unavailable (a held symbol has no mark)」 로 t.Fatal — 역시 픽스처 모양.
+K15 못 잡음: TestR1hUSGapNoRecord(r1h_report_test.go:294~297)의 네 경우 중 「잰 날 ≥ 1 이고 그 날이 전부 판정 불가」 가 없음 — two(297행)는 okFills 하루가 있어 잰 날 3 · 판정 불가 2(measured ≠ unavailable), nilOnly 는 잰 날 0.
+K15 잡은 쪽: TestReportPerMarketCountsAndFlags — US 체결 단계 둘이 writeSynth 기본(지수 분봉 없음)이라 잰 날 2 · 전부 판정 불가 → 변이가 「- US 기록 없음」 을 써서 report_test.go:870 「· 판정 불가 2일」 포함 단언(875행)이 깨짐.
+K5b 못 잡음: TestR1hParseSeriesHighBelowLow(r1h_daily_guard_test.go:17)의 결함 봉이 가운데(r1hDays[1]) 하나뿐 — dailyFor 가 최신 먼저로 내므로 읽는 순서의 첫 봉은 정상 2027-01-06, 변이가 건너뛰는 자리에 결함이 없음.
+K5b 잡은 쪽: TestR1hDailyInvalidCandidateOnly/D_뒤_봉 등 — 결함 봉 days[301] 이 가장 최신 = 읽는 순서의 첫 봉이라 변이가 그 봉을 통과시킴 → 116행 「Q 신호 … want 통과 아님 · daily_invalid」(Q 가 no_entry_setup) · 120행 「이벤트 [] want Q daily_invalid 하나」 단언이 깨짐.

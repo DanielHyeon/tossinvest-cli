@@ -1,6 +1,6 @@
 package main
 
-// r1h_report_test.go 는 외부 리뷰 셋째 묶음 지적 4 · 5 · 6(사람 회신 2026-12-17 3번)의 리포트 시험임: 재무 필터 기여를 매매(포지션) 단위로,
+// r1h_report_test.go 는 외부 리뷰 셋째 묶음 지적 4 · 5 · 6(사람 회신 2026-12-17 2번)의 리포트 시험임: 재무 필터 기여를 매매(포지션) 단위로,
 // 사후 수익률이 더 이른 신호 단계의 봉을 찾음, US 갭의 「US 기록 없음」. 상태는 writeSynth 로 쓴 합성 단계(지어낸 종목 · 값).
 
 import (
@@ -202,7 +202,7 @@ func r1hSig(t *testing.T, day string, td []string, xDays []string, xCloses []str
 }
 
 // TestR1hForwardReturnEarlierStage 는 사후 수익률이 목표일 이후에 쓴 신호 단계를 최신부터 거슬러 목표 거래일 봉을 찾음을 고정함
-// (외부 리뷰 셋째 지적 5, 사람 회신 2026-12-17 3번): 최신 단계에 그 봉이 없으면 더 이른 단계로 넘어가고, 찾은 단계가 최신이 아니면 그 단계 날짜를 적음.
+// (외부 리뷰 셋째 지적 5, 사람 회신 2026-12-17 2번): 최신 단계에 그 봉이 없으면 더 이른 단계로 넘어가고, 찾은 단계가 최신이 아니면 그 단계 날짜를 적음.
 // 「봉 없음」 은 범위(단계 날짜 ≥ 목표일)의 어느 단계에도 목표 거래일 봉이 없을 때만 — 목표일 전 단계는 보지 않음(묵은 종가를 수익으로 적지 않음).
 // 목표 거래일(want)은 단계마다 그 단계의 거래일 목록으로 잼. 「봉 결함」 · 「미도달」 · 「진입가 0」 · 0.00% 는 서로 다른 글자.
 func TestR1hForwardReturnEarlierStage(t *testing.T) {
@@ -265,7 +265,7 @@ func TestR1hSignalReturnsNote(t *testing.T) {
 	}
 }
 
-// TestR1hUSGapNoRecord 는 US 갭 요약 줄이 기록 없음 / 판정 불가 0일 / 판정 불가 N일 세 가지로 갈림을 고정함(외부 리뷰 셋째 지적 6, 사람 회신 2026-12-17 3번):
+// TestR1hUSGapNoRecord 는 US 갭 요약 줄이 기록 없음 / 판정 불가 0일 / 판정 불가 N일 세 가지로 갈림을 고정함(외부 리뷰 셋째 지적 6, 사람 회신 2026-12-17 2번):
 // 갭을 잰 US 체결 단계(분봉 입력 Fills 가 있는 것)가 0 이면 글자 그대로 「US 기록 없음」(분포 · 판정 불가 일수를 적지 않음) —
 // US 단계가 아예 없을 때와 Fills == nil 인 US 체결 단계만 있을 때(usGap 이 건너뜀 — 잰 날 0) 둘 다.
 func TestR1hUSGapNoRecord(t *testing.T) {
@@ -295,6 +295,14 @@ func TestR1hUSGapNoRecord(t *testing.T) {
 	nilOnly := summary(t, []loaded{fillsStage("2027-01-04", nil), fillsStage("2027-01-05", nil)})
 	zero := summary(t, []loaded{fillsStage("2027-01-04", okFills("2027-01-04")), fillsStage("2027-01-05", nil)})
 	two := summary(t, []loaded{fillsStage("2027-01-04", noIndex("2027-01-04")), fillsStage("2027-01-05", okFills("2027-01-05")), fillsStage("2027-01-06", noIndex("2027-01-06"))})
+	// 잰 날이 전부 판정 불가(Fills 있는 날 하나 · 지수 분봉 없음, Fills 없는 날 하나)는 기록 없음이 아니라 판정 불가 1일 — 둘을 섞는 편집(K15)을 잡게.
+	allUn := summary(t, []loaded{fillsStage("2027-01-04", noIndex("2027-01-04")), fillsStage("2027-01-05", nil)})
+	if allUn != "- 분포(최소 · 중앙 · 최대): α 값 없음 / β 값 없음 · 판정 불가 1일" {
+		t.Errorf("기록 있고 전부 판정 불가: 요약 %q", allUn)
+	}
+	if allUn == none || allUn == zero || allUn == two {
+		t.Errorf("전부 판정 불가 %q 가 다른 셋(%q · %q · %q) 중 하나와 같음", allUn, none, zero, two)
+	}
 	for name, got := range map[string]string{"US 단계 없음": none, "Fills 없는 체결 단계만": nilOnly} {
 		if got != "- US 기록 없음" {
 			t.Errorf("%s: 요약 %q, want 「- US 기록 없음」", name, got)
