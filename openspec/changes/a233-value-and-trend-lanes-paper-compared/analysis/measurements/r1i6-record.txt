@@ -1,0 +1,42 @@
+r1i6 기록 — r1i 셋째 지시(③ report 진입 조건 · 6번 겹친 날), 워크트리 a233-r1i-report, 브랜치 feat/a233-r1i-report-entry, 시작 f4e75cb14
+
+== 고른 모양
+- 읽기 readState(root) heldState — 두 시장 모든 단계 바이트를 한 번(marketStages · readStage). 읽기 실패는 값 안(heldMarket.err · heldStage.err), 실패한 단계에서 그 시장 읽기 멈춤.
+- 판정 judgeState(s heldState, cur *RulesStamp) — 옛 verifyState 본문 그대로(사유 글자 · 불일치 목록 · 판 분류 같은 줄). verifyState(root, cur) = judgeState(readState(root), cur).
+- 그리기 drawReport(s heldState, asOf) — 옛 Report 본문, 디스크 대신 받은 값(읽기 실패 문구 · 기준일 뒤 무시 그대로).
+- 명령 reportCommand(state, asOf, stdout) — readState → judgeState(s, nil) 실패면 「a233: report refused — 」+사유 → trace("verified", state) → drawReport(s, asOf) → stdout.
+- 시험 진입점 Report(root, asOf) = drawReport(readState(root), asOf) — report_test.go(기존 시험 파일 — A/B 가 새 시험 파일을 빼도 옛 시험이 컴파일되게).
+
+누가 무엇을 부르나(비시험 파일 · 시험 파일):
+  cli case "report"      → reportCommand
+  reportCommand          → readState · judgeState · trace · drawReport
+  Verify                 → verifyState → readState · judgeState
+  runCommand · Run       → verifyState(state, &stamp) → readState · judgeState
+  Report(시험 진입점)    → readState · drawReport   (검증 없음 — 리포트 모양 시험 52곳)
+  drawReport 를 쓰는 비시험 자리 = report_cmd.go:reportCommand 하나(조건 2 시험이 셈)
+
+== 조건 → 못 박는 시험
+1 검증은 이미 읽은 바이트로만: TestR1iReportDrawReadsNoDisk(drawReport · judgeState 타입 검사 도달에 상태 읽기 함수 · os/io/fs/syscall/exec/embed · filepath Walk/Glob/Abs · 함수형 패키지 변수 0, 대조 readState 폐포에는 보임, 양성 대조 넷) ·
+  TestR1iReportVerifyCannotBeDisabled(명령 본문: 첫 문장 S := readState(state), 둘째 if judgeState(S, nil) return, 그 뒤 drawReport(S) — S 재대입 · 주소 0) · TestR1iReportNoRereadAfterVerify(검증 직후 days 지움 · 짧은 상태로 바꿈 → 출력 = 바꾸기 전 바이트)
+2 생산 호출 한 자리: TestR1iReportDrawSingleProductionCall(시험 파일 밖 drawReport 식별자 = [report_cmd.go:reportCommand], 함수 값 · 패키지 변수 · 메서드 대조)
+3 끄는 길 0: TestR1iReportVerifyCannotBeDisabled ① 모양 ② 환경변수 읽기 = [cli.go:defaultStateRoot os.UserHomeDir, run_cmd.go:openDiscSessionD2 os.UserHomeDir](Getenv · LookupEnv · Environ · ExpandEnv 0 — 브리프는 0건이라 했고 UserHomeDir 둘은 실측으로 더함, 둘 다 검증과 무관한 홈 경로) ③ 빌드 조건 0(//go:build · // +build · linux/amd64 · windows/arm64 MatchFile) ④ report 인자 표 = [--state --as-of] ⑤ 서명 다섯 · heldState/heldMarket/heldStage 필드 글자
+4 같은 함수: TestR1iReportHelperSameDrawFunction(Report 는 시험 파일에 하나 · 본문 「return drawReport(readState(root), asOf)」 · drawReport 선언 하나 · 명령과 진입점의 그리기 호출 = {drawReport}, 양성 대조 셋)
+행동: TestR1iReportRefusesTamperedState(accounts 값 · signals 값 · JSON 아님 · 파일 없음 · 기준일 뒤만 · US 기준일 뒤 → rc 1 · stdout 0 바이트 · 머리 · 사유 글자 · 목록 줄 · 폴더 그대로, 대조로 진입점은 그 변조에서 그려짐/안 그려짐) · TestR1iReportCleanEqualsHelper(깨끗 · 판만 다른 같은 바이트, 기준일 둘) · TestR1iReportEmptyState(빈 폴더 · 없는 폴더 · 첫 단계 전 기준일 → 「report: 기준일까지 쓴 상태 단계가 없음」 그대로) · TestR1iDrawKeepsReadErrors
+
+== 자기 리뷰(gstack review — diff 를 직접 읽음, 하위 에이전트 · 적대 리뷰 에이전트는 브리프 「하위 에이전트 금지」 로 쓰지 않음 — 스킬 계약의 specialists · adversarial 두 칸은 빈 채)
+읽은 범위: f4e75cb14..4f6607a40 의 생산 파일 5(cli.go · report.go · report_cmd.go · report_r1i.go · verify_gate.go) 전부, 시험 · 하네스 diff.
+CRITICAL 0.
+I1 (확신 7) verify_gate.go readState — 두 시장 모든 단계의 원 바이트를 한꺼번에 듦. 옛 verifyState 는 한 단계씩, 옛 Report 는 해석한 값만(종목 분봉 버림) 들었음 → run · verify · report 의 최대 메모리가 상태 폴더 크기만큼 늘어남. 실제 상태 크기는 재지 않음(읽기 금지 경로). 처분: 고치지 않음 — report 는 조건 1 때문에 바이트를 들어야 하고, run · verify 를 따로 흘려 읽게 하면 판정 길이 둘이 됨. Manager 의 성능 측정에서 같이 볼 것.
+I2 (확신 8) reportCommand — 틀린 --as-of(날짜 아님)도 상태 전체를 읽고 검증한 뒤에야 거부됨(검증이 갈리면 as-of 오류 대신 report refused). 처분: 고치지 않음 — checkDay 를 명령 앞에 두면 명령 본문 모양(조건 3 ① 고정)에 문장이 하나 늘고, 오류 글자는 상태가 깨끗하면 그대로.
+I3 (확신 8) report 가 이제 상태 전체를 다시 계산함(옛 report 는 안 함) — 지어낸 상태로 잰 verify 406 단계 ≈ 1.7 s(r1i ⑤ 측정). 의도된 비용(사람 회신). 수치는 Manager.
+I4 (확신 6) trace 관찰점 이름 「verified」 를 Run 과 같이 씀 — 한 시험이 run 과 report 를 같이 돌리며 이 이름으로 바꾸기를 걸면 둘 다에서 불림. 지금 그런 시험 0(stateTrace 를 쓰는 시험 r1i_gate_test · run_guards_test · state_test · 새 시험 — report 를 같이 부르지 않음). 처분: 그대로(브리프 「같은 trace 꼴」).
+게이트(시험) 편집: offline_reach_test.go 도달 뿌리 Report → reportCommand(생산 Report 가 없어짐). 새 뿌리는 readState · judgeState · drawReport 를 다 닿아 옛 뿌리보다 넓음(도달 598 → 605) — 느슨해지지 않음, 유지. 그 밖 기존 시험의 인자 · 기대 변경 0.
+6번: 코드 또는 날짜 칸으로 셈(날짜 칸만이 아님) — 기존 TestR1iIndexDefectReportLine 의 합성 국면이 날짜 칸 없이 코드만이라, 날짜 칸만으로 세면 그 시험 기대를 바꿔야 해서(멈춤 조건). 가드가 쓰는 상태에서는 코드 ⇒ 그 날짜 칸(regime.go RegimeAt, 같은 커밋 d55098b1a)이라 생산 상태에서는 브리프의 셈과 같음.
+
+== 검증(재 본 것만)
+- 시험: 도구 폴더 go test -count=1 . (상한 6G) — 최상위 873 통과 · 0 실패(시작 863), 패키지 92.3 s(다른 판이 같이 돌던 부하). go vet rc 0 · gofmt -l 빈 출력. 골든 파일 변경 0(도구 폴더 git status 빈).
+- RED: r1i6-red.txt(구조 넷 · 거부 · 재읽기 FAIL / 6번 겹침 둘 FAIL, 겹침 없음 PASS).
+- 변이: mutation/r1i6-mutations.txt — 86(전 갈래 G · R · C · K · P, P01b 덧판 포함) CAUGHT 81 · CAUGHT-OTHER 2(R05 · R06, 첫 r1i 판과 같음) · BUILD-FAIL 3(R12 · R13 · P01, 빌드되는 꼴 R12b · R13b · P01b 는 CAUGHT) · SURVIVED 0 · PANIC 0, 무변이 대조 넷 초록, 원본 sha256 unchanged.
+- A/B: measurements/r1i6-ab.txt — f4e75cb14 ↔ 4f6607a40, BAD 0, 리포트 196 = 196, 갈린 순번 12 는 순서만(다중집합 동일).
+- 토큰 해시: measurements/r1i6-token-hash.txt — 다른 파일 다섯(cli.go · report.go · report_cmd.go(새) · report_r1i.go · verify_gate.go).
+- 안 한 것: readState 의 「실패한 단계에서 멈춤(break)」 지우기 변이(멈춰도 안 멈춰도 judgeState · drawReport 가 첫 실패에서 돌아가 출력 같음 — 동등으로 보고 돌리지 않음). 실제 상태 크기 · 메모리 측정(읽기 금지 경로). 저장소 전체 시험 · make gate(금지).

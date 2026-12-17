@@ -184,6 +184,8 @@ M = [
 M += [
     # ---- r1i6: report 진입 조건(사람 조건 넷) · 6번 겹친 날
     ("P01", [(RCMD, P_VERIFY, "")], [RREFUSE, RSHAPE], "report 가 검증을 건너뜀"),
+    # P01 첫 꼴은 fmt 가 안 쓰여 BUILD-FAIL(2026-12-17 r1i6 판) — fmt 를 쓰는 채로 검증만 빼는 꼴로 다시.
+    ("P01b", [(RCMD, P_VERIFY, "\t_ = fmt.Errorf\n")], [RREFUSE, RSHAPE], "report 가 검증을 건너뜀 — 빌드되는 꼴"),
     ("P02", [(RCMD, "; err != nil {\n\t\treturn fmt.Errorf(\"a233: report refused", "; false && err != nil {\n\t\treturn fmt.Errorf(\"a233: report refused")], [RREFUSE, RSHAPE], "검증 오류를 무시하고 그림"),
     ("P03", [(RCMD, P_VERIFY, ""), (RCMD, P_DRAW, P_DRAW + P_VERIFY)], [RREFUSE, RSHAPE], "그린 뒤에 검증(쓰기 전 거부는 남음)"),
     ("P04", [(RCMD, P_TRACE, P_TRACE + "\ts = readState(state)\n")], [RNOREREAD, RSHAPE], "검증 뒤 디스크를 다시 읽어 그림"),

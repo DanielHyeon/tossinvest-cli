@@ -1,0 +1,16 @@
+# a233 r1i6 A/B — python3 -I harness/r1i6_ab/ab.py <워크트리> f4e75cb14 4f6607a40 (r1m_ab 틀 · 모드 extract = 전부 바이트 동일, 2026-12-17, 상한 6G, 실호출 0)
+# 끝 = 4f6607a40(도구 폴더 마지막 커밋 — 그 뒤 커밋은 analysis · runbook 만). 새 쪽에서 뺀 새 시험 파일 둘(r1m 관례).
+# 계측 훅 바뀜: r1i6 부터 생산 Report 가 없음 → 새 쪽은 drawReport 를 같은 모양으로 감쌈(옛 쪽은 옛 Report 감싸개 그대로). 새 쪽에서 리포트를 그리는 길(명령 reportCommand · 시험 진입점 Report)이 둘 다 drawReport 를 지나므로 같은 리포트 집합을 뜸 — 리포트 수 옛 196 = 새 196 으로 확인.
+끝 커밋 4f6607a40
+old 리포트 계측 앵커 func Report(root, asOf string) (string, error) {
+new 리포트 계측 앵커 func drawReport(s heldState, asOf string) (string, error) {
+mode extract · base f4e75cb14 · HEAD 4f6607a403b4ad5adf7c18210241f0b40b454cdb · 새 쪽에서 뺀 시험 파일 ['r1i_defect_overlap_test.go', 'r1i_report_gate_test.go']
+판 옛 2026-12-15 d42dbbc5b572 · 새 2026-12-15 d42dbbc5b572
+old: go test rc 0
+new: go test rc 0
+stages old 2928 new 2928 · reports old 196 new 196
+갈린 순번(맵 순회 순서 — 다중집합 동일): 000355 000356 000357 000358 002790 002792 002794 002796 002798 002800 R000178 R000179 · ['days/KR/2027-01-04/signals']
+{"stages": 2928, "rel_same": 2924, "signals_same": 2924, "inputs_same": 2918, "inputs_rules_only": 0, "inputs_rules_only_other_sha": 0, "accounts_same": 2924, "accounts_sha_only": 0, "stamped_stages": 614, "unstamped_stages": 2310, "new_sha_is_input_without_rules": 0, "fixture_no_hash": 0, "reports": 196, "reports_same": 194, "reports_stamp_only": 0, "BAD": 0, "permuted_same_bytes": 12}
+HEAD 시작 = 끝: True
+rc=0
+# 판정: BAD 0. 갈린 순번 12(단계 10 · 리포트 2)는 같은 시험 안에서 단계 · 리포트를 뜬 순서만 바뀐 것 — 갈린 순번들의 (REL · inputs · signals · accounts) 와 리포트 바이트를 모아 정렬한 다중집합이 양쪽 같음(하네스 bag 판정). 같은 날(days/KR/2027-01-04/signals) 순서 갈림이 r1i 첫 A/B(r1i-ab.txt, 14 순번)에도 있었음. 내용이 바뀐 단계 · 리포트 0.

@@ -1,0 +1,46 @@
+{
+  "file": "tools/a233-lane-paper-compare/report_test.go",
+  "source_sha256": "32123141aa05faf7ad3a7cce966e72914e5c4c45322f336002c3a7c1367d4f80",
+  "package": "main",
+  "function": "Report",
+  "signature": "Report(params=2, results=2)",
+  "start": {
+    "line": 22,
+    "column": 1
+  },
+  "end": {
+    "line": 24,
+    "column": 2
+  },
+  "branches": null,
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 23,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 23,
+        "column": 9
+      },
+      "text": "drawReport"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 23,
+        "column": 20
+      },
+      "text": "readState"
+    }
+  ],
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}
