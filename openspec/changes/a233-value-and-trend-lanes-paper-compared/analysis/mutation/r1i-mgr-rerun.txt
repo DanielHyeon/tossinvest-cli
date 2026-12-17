@@ -1,0 +1,167 @@
+# a233 r1i Manager 재실행 원문 — 대상 f4e75cb14(로트 브랜치 feat/a233-r1i-verify-gate-trading-days), 2026-12-17 10:41 ~ 12:46 KST
+# 두 워크트리(a233-r1i · a233-premain, 둘 다 HEAD f4e75cb14) · 변이 판마다 MemoryMax=6G · 사본에서만 변이. A/B 는 Manager 워크트리(a233)에서 git archive 사본으로.
+# 요약: 시험 863 pass / 0 fail · go vet rc 0 · gofmt -l 빈 출력 ·
+#       구현자 변이 68: CAUGHT 64 · CAUGHT-OTHER 2(R05 R06 — 사유 글자를 바꾸면 지정 시험 TestR1iRegimeIndexGuard 는 통과, 다른 시험 넷 ~ 다섯이 잡음) · BUILD-FAIL 2(R12 R13 — 빌드되는 꼴 R12b R13b 는 CAUGHT) · SURVIVED 0 · panic 0
+#       Manager 독립 변이 19: CAUGHT 11 · CAUGHT-OTHER 1(N4) · SURVIVED 7(N1 N14 N11 N29 N28 N36 N40) — 처분은 review.md §71
+#       A/B 50c480190 ↔ f4e75cb14: signals 2808/2808 바이트 동일 — 하네스의 rc 1 · BAD 줄은 inputs · accounts 의 설명된 차이(아래 4)
+# 세 판은 같은 시각에 같이 돎(벽시계는 비교에 못 씀). 무변이 대조군은 판마다 앞뒤 둘 다 통과, 원본 sha256 불변.
+
+## 1. 시험 전건 · vet · gofmt · 구현자 변이 G01 ~ R12b (a233-r1i)
+start 10:41:12 HEAD f4e75cb148302d2679460a73cc0bbdcdca4d93c3
+test rc=0
+vet rc=0
+gofmt: []
+SOURCE sha256 3cad8e82f5a119d74ed5fb0485eda8a8306cb5c409308dac3258c31608be13b0
+CONTROL (무변이) SURVIVED []
+G01 CAUGHT | runCommand 가 검증을 건너뜀(클라이언트를 연 뒤 Run 이 거절 — 열기 · 호출 0 단언) | need TestR1iRunRefusesBeforeOpening | 잡은 시험: TestR1iRunRefusesBeforeOpening
+G02 CAUGHT | Run 이 검증 거절을 무시(직접 Run — 트리 불변 · state_mismatch 단언) | need TestR1iRunAndVerifyChangeNothing | 잡은 시험: TestR1iRunAndVerifyChangeNothing, TestStateSignalsNeedFills
+G03 CAUGHT | Run 이 검증한 원장 대신 파일을 다시 읽음(검증 뒤 바뀐 파일로 이어 씀) | need TestR1iRunWritesFromVerifiedLedger | 잡은 시험: TestR1iRunWritesFromVerifiedLedger
+G04 CAUGHT | 검증이 KR 만 봄 | need TestR1iVerifyReasonsAndList | 잡은 시험: TestCLIVerifyAndReport, TestR1PinRunStampErrorStopsBeforeClients, TestR1cRulesCheckStopsEveryCommand, TestR1iDiffListCap, TestR1iRecomputeFailureEdition, TestR1iRunRefusesBeforeOpening, TestR1iVerifyReasonsAndList, TestReportCarriesUniverseBasisAndLateFetchCount, TestReportGoldenAndDeterministic, TestReportHeadComesFirst, TestRulesStampRunStdout, TestRunCommandEndToEnd, TestRunRefusesRewriteBeforeOpening, TestRunRefusesWithoutDisclosureAssembler, TestRunUSForm4OnOffIdentical, TestRunUSFutureCalendarFailureMakesNoEDGARCall, TestRunUSLaneAReachesGapRule, TestRunUSReportHeadHasEarningsReasonLine, TestRunUSResumesNextDayAfterFillsOnlyDay, TestRunUSResumesSignalsAfterFillsOnly, TestRunUSSkippedDayIsBackfillPerStage, TestStateRejectsMalformedTree, TestStateRejectsSymlinkedTree, TestVerifyCatchesTamper, TestVerifyCleanStatePasses
+G05 CAUGHT | 검증이 signals.json 을 안 봄 | need TestR1iVerifyReasonsAndList | 잡은 시험: TestR1iRunRefusesBeforeOpening, TestR1iVerifyReasonsAndList
+G06 CAUGHT | 저장본 JSON 아님 가르기 삭제(state_unreadable → state_mismatch) | need TestR1iVerifyReasonsAndList | 잡은 시험: TestR1iRunRefusesBeforeOpening, TestR1iVerifyReasonsAndList
+G07 CAUGHT | Run 이 단계 0 을 거부 | need TestR1iRunEmptyStatePasses | 잡은 시험: TestCLIVerifyAndReport, TestL1VerifyRecomputes, TestR1PinRunStampErrorStopsBeforeClients, TestR1cRulesCheckStopsEveryCommand, TestR1iChainBackfillsDayWithoutIndexBar, TestR1iChainCapBeforeRunMissingDays, TestR1iChainHoleIsIndexBarMissingOnRun, TestR1iChainRegimeBarStaleNowFires, TestR1iDiffListCap, TestR1iRecomputeFailureEdition, TestR1iRunAndVerifyChangeNothing, TestR1iRunEmptyStatePasses, TestR1iRunRefusesBeforeOpening, TestR1iRunWritesFromVerifiedLedger, TestR1iVerifyReasonsAndList, TestReportCarriesUniverseBasisAndLateFetchCount, TestReportGoldenAndDeterministic, TestReportHeadComesFirst, TestReportRefusesUnreadableUniverseFetchTime, TestRulesStampErrorWritesNothing, TestRulesStampRunStdout, TestRulesStampWrittenByRun, TestRunCallCapAsksToRaiseMaxCalls, TestRunCommandEndToEnd, TestRunCommandRefusals, TestRunDisclosureArgs, TestRunDisclosureCapAndTransientResume, TestRunHandsSupplierTheLedgerItJustComputed, TestRunKRFillsBackfillsSignalsCacheOnly, TestRunKRFillsOpensNoDisclosureSession, TestRunKRLaneAEndToEnd, TestRunKRLaneBAveragingAcrossDays, TestRunKRLateSignalsIsBackfill, TestRunKRLimitWritesDeferredStage, TestRunKRSignalsFloorIs2000KST, TestRunPrintsHTTPAttempts, TestRunRefusesRewriteBeforeOpening, TestRunRefusesStageOnTransientFailure, TestRunRefusesWithoutDisclosureAssembler, TestRunSignalsAuthFailureMakesNoDisclosureCall, TestRunSkipsDisclosureWhenOfficialAlreadyFailed, TestRunStdoutListsEverySymbolPerStage, TestRunUSForm4OnOffIdentical, TestRunUSFutureCalendarFailureMakesNoEDGARCall, TestRunUSLaneAReachesGapRule, TestRunUSReportHeadHasEarningsReasonLine, TestRunUSResumesNextDayAfterFillsOnlyDay, TestRunUSResumesSignalsAfterFillsOnly, TestRunUSSkippedDayIsBackfillPerStage, TestStateCrashResidueIgnored, TestStateGapFillElevenRefused, TestStateGapFillUpToTen, TestStateRejectsMalformedTree, TestStateRejectsSymlinkedTree, TestStateRerunSameDayRefused, TestStateRunRefusesBadArgsAndInputs, TestStateSignalsNeedFills, TestStateUnconfirmedDayNotWritten, TestSupplierFloorsHoldOnEveryPath, TestUnconfirmedUniverseIsRecordedNotReused, TestUniverseRecordsFetchTime, TestVerifyCatchesTamper, TestVerifyCleanStatePasses
+G08 CAUGHT | runCommand 가 단계 0 을 거부(빈 상태에서 시작하는 run 전체가 막힘) | need TestRunCommandEndToEnd | 잡은 시험: TestR1PinRunStampErrorStopsBeforeClients, TestR1cRulesCheckStopsEveryCommand, TestR1iChainBackfillsDayWithoutIndexBar, TestR1iChainCapBeforeRunMissingDays, TestR1iChainHoleIsIndexBarMissingOnRun, TestR1iChainRegimeBarStaleNowFires, TestReportCarriesUniverseBasisAndLateFetchCount, TestRulesStampRunStdout, TestRunCallCapAsksToRaiseMaxCalls, TestRunCommandEndToEnd, TestRunCommandRefusals, TestRunDisclosureArgs, TestRunDisclosureCapAndTransientResume, TestRunKRFillsBackfillsSignalsCacheOnly, TestRunKRFillsOpensNoDisclosureSession, TestRunKRLaneAEndToEnd, TestRunKRLaneBAveragingAcrossDays, TestRunKRLateSignalsIsBackfill, TestRunKRLimitWritesDeferredStage, TestRunKRSignalsFloorIs2000KST, TestRunPrintsHTTPAttempts, TestRunRefusesRewriteBeforeOpening, TestRunRefusesStageOnTransientFailure, TestRunRefusesWithoutDisclosureAssembler, TestRunSignalsAuthFailureMakesNoDisclosureCall, TestRunSkipsDisclosureWhenOfficialAlreadyFailed, TestRunStdoutListsEverySymbolPerStage, TestRunUSForm4OnOffIdentical, TestRunUSFutureCalendarFailureMakesNoEDGARCall, TestRunUSLaneAReachesGapRule, TestRunUSReportHeadHasEarningsReasonLine, TestRunUSResumesNextDayAfterFillsOnlyDay, TestRunUSResumesSignalsAfterFillsOnly, TestRunUSSkippedDayIsBackfillPerStage, TestSupplierFloorsHoldOnEveryPath, TestUnconfirmedUniverseIsRecordedNotReused, TestUniverseRecordsFetchTime
+G09 CAUGHT | 불일치 목록의 저장값 · 다시 계산한 값 맞바꿈 | need TestR1iVerifyReasonsAndList | 잡은 시험: TestR1iVerifyReasonsAndList
+G10 CAUGHT | 목록 상한 경계 +1 | need TestR1iDiffListCap | 잡은 시험: TestR1iDiffListCap
+G11 CAUGHT | 목록 상한 20 → 19 | need TestR1iDiffListCap | 잡은 시험: TestR1iDiffListCap
+G12 CAUGHT | 사유 글자 state_unreadable 바꿈 | need TestR1iVerifyReasonsAndList | 잡은 시험: TestR1iRecomputeFailureEdition, TestR1iRunRefusesBeforeOpening, TestR1iVerifyReasonsAndList
+G13 CAUGHT | 사유 글자 state_mismatch 바꿈 | need TestR1iVerifyReasonsAndList | 잡은 시험: TestR1iRunRefusesBeforeOpening, TestR1iVerifyReasonsAndList
+G14 CAUGHT | 사유 글자 state_other_edition 바꿈 | need TestR1iRunRefusesBeforeOpening | 잡은 시험: TestR1iRecomputeFailureEdition, TestR1iRunRefusesBeforeOpening
+G15 CAUGHT | 판 없는 옛 기록을 다른 판으로 안 봄 | need TestR1iRunRefusesBeforeOpening, TestR1iRecomputeFailureEdition | 잡은 시험: TestR1iRecomputeFailureEdition, TestR1iRunRefusesBeforeOpening
+G16 CAUGHT | run 에서도 (갈린 단계에) state_other_edition 을 안 냄 | need TestR1iRunRefusesBeforeOpening | 잡은 시험: TestR1iRunRefusesBeforeOpening
+G17 CAUGHT | 제안 경로에서 판 글자 뺌 | need TestR1iRunRefusesBeforeOpening | 잡은 시험: TestR1iRecomputeFailureEdition, TestR1iRunRefusesBeforeOpening
+G18 CAUGHT | 그 단계 판의 sha256 을 안 적음 | need TestR1iRunRefusesBeforeOpening | 잡은 시험: TestR1iRecomputeFailureEdition, TestR1iRunRefusesBeforeOpening
+G19 CAUGHT | verify 가 단계 0 을 통과시킴 | need TestVerifyEmptyStateIsAnError | 잡은 시험: TestR1iRunEmptyStatePasses, TestVerifyEmptyStateIsAnError
+G20 CAUGHT | 빈 목록 표기 삭제 | need TestR1iDiffListCap | 잡은 시험: TestR1iDiffListCap
+R01 CAUGHT | 가드 삭제 | need TestR1iRegimeIndexGuard, TestR1iIndexDefectBlocksBuys | 잡은 시험: TestR1iChainHoleIsIndexBarMissingOnRun, TestR1iIndexDefectBlocksBuys, TestR1iRegimeIndexGuard, TestR1iUnjudgedCodesOneList
+R02 CAUGHT | 구멍 판정 삭제(malformed 만) | need TestR1iRegimeIndexGuard, TestR1iIndexDefectBlocksBuys | 잡은 시험: TestR1iChainHoleIsIndexBarMissingOnRun, TestR1iIndexDefectBlocksBuys, TestR1iRegimeIndexGuard, TestR1iUnjudgedCodesOneList
+R03 CAUGHT | malformed 판정 삭제(구멍만) | need TestR1iRegimeIndexGuard, TestR1iIndexDefectBlocksBuys | 잡은 시험: TestR1iIndexDefectBlocksBuys, TestR1iRegimeIndexGuard, TestR1iUnjudgedCodesOneList
+R04 CAUGHT | 둘 다일 때 missing 이 이김 | need TestR1iRegimeIndexGuard | 잡은 시험: TestR1iRegimeIndexGuard
+R05 CAUGHT-OTHER | 사유 글자 index_bar_missing 바꿈 | need TestR1iRegimeIndexGuard | 잡은 시험: TestR1iChainHoleIsIndexBarMissingOnRun, TestR1iIndexDefectReportLine, TestR1iUnjudgedCodesOneList, TestReportGoldenAndDeterministic, TestV5dOldLedgerReportUnchanged
+R06 CAUGHT-OTHER | 사유 글자 index_bar_malformed 바꿈 | need TestR1iRegimeIndexGuard | 잡은 시험: TestR1iIndexDefectReportLine, TestR1iUnjudgedCodesOneList, TestReportGoldenAndDeterministic, TestV5dOldLedgerReportUnchanged
+R07 CAUGHT | 고가 < 저가 → <=(고가 = 저가를 결함으로) | need TestR1iRegimeIndexGuard | 잡은 시험: TestAveragingATRTrigger, TestBAndNoAvgByteIdentical, TestCleanInputByteIdenticalToBefore, TestDailyDefectScope, TestDayInputGuards, TestEntryDayExitAfterEntryLabel, TestEntryHeldNoCarry, TestExtendedHoursLedgerIdentical, TestFillPhaseIgnoresDayBar, TestL1AssembleUSOperatingTurnOnly, TestL1EntryBlockedAfterLogicStopSale, TestL1NewCandidateBranches, TestLaneADailyLimitAndPriority, TestLaneAPriceReasonWinsWithoutChangingTrades, TestLaneBAveraging, TestLaneBDisclosureGapChangesOnlyTheReason, TestLaneBHeldPriceFailOrdersUnchanged, TestLaneBPriceReasonWinsWithoutChangingTrades, TestPendingAddAfterStopIsDropped, TestR1d3PullbackSurgeNoCrossNoReentry, TestR1dOverlapReentry, TestR1hDailyInvalidHeldStopsPhase, TestR1iChainBackfillsDayWithoutIndexBar, TestR1iChainHoleIsIndexBarMissingOnRun, TestR1iDiffListCap, TestR1iIndexDefectBlocksBuys, TestR1iRegimeIndexGuard, TestReentryWait, TestRegime199Versus200Bars, TestRegimeReduceAfterReasonSells, TestRegimeReduceEventUSCap, TestRegimeRules, TestRegimeStaleLastBar, TestRegimeWorsening, TestReportGoldenAndDeterministic, TestRunHandsSupplierTheLedgerItJustComputed, TestRunKRLaneBAveragingAcrossDays, TestRunUSForm4OnOffIdentical, TestRunUSLaneAReachesGapRule, TestSignalPhaseMissingHeldDailyIsHardError, TestStateUnconfirmedDayNotWritten, TestT2OriginalSignalDateInRecords, TestT2SwallowedRestoredOnCapDropDay, TestV2ATRMissingDoesNotTakeDailySlot, TestV2EntryATRIsSignalDay, TestV2EntryATRMissingNoOrder, TestV2EntrySeriesReasonKept, TestV2OrderHigh52HalfEven, TestV3AveragingTrigger, TestV3EntryOrderCarriesEffATR, TestV3StopTooWideBeforeDailyLimit, TestV4CarriedSellCountsFirst, TestV4FullySignalledLargestIsSkipped, TestV4ReasonSellsCountFirstLaneB, TestV4ReduceLargestFirstAllAccounts, TestV4ReduceUnitsUS, TestV4bCapStillDownSameRegimeNextDayCancelsAsWritten, TestV4bCarriedCanceledWhenNotACapDropDay, TestV4bCarriedOverRecorded, TestV4bCarriedRejudgedOnCapDropDay, TestV4bLaneBNeverReachesUSSignalStage, TestV4bReduceOnlyWhenCapDrops, TestV4bSwallowedFieldOnlyOnCorrection, TestV4bSwallowedReasonSellRestored, TestV4bUnjudgedDayAfterNeutralCancels, TestV5ATRZeroSkipsAveraging, TestVerifyCleanStatePasses, TestWorsenedComparedWithLastJudged, TestWorsenedComparesWithPreviousRegime
+R08 CAUGHT | 고가 해석 실패를 결함으로 안 봄 | need TestR1iRegimeIndexGuard | 잡은 시험: TestR1iRegimeIndexGuard
+R09 CAUGHT | 저가 해석 실패를 결함으로 안 봄 | need TestR1iRegimeIndexGuard | 잡은 시험: TestR1iRegimeIndexGuard
+R10 CAUGHT | 구멍 구간 아래 경계 한 봉 안으로(가장 오래된 봉 바로 뒤 구멍 놓침) | need TestR1iRegimeIndexGuard | 잡은 시험: TestR1iRegimeIndexGuard
+R11 CAUGHT | 구멍 구간 위 경계 한 봉 안으로(마지막 봉 바로 앞 구멍 놓침) | need TestR1iRegimeIndexGuard | 잡은 시험: TestR1iChainHoleIsIndexBarMissingOnRun, TestR1iRegimeIndexGuard
+R12 BUILD-FAIL | 아래 경계 삭제(창 밖 날을 구멍으로) | need TestR1iRegimeIndexGuard | 잡은 시험: 
+R13 BUILD-FAIL | 위 경계 삭제(마지막 봉 뒤를 구멍으로 — 낡음과 겹침) | need TestR1iRegimeIndexGuard | 잡은 시험: 
+R12b CAUGHT | 아래 경계 삭제(창 밖 날을 구멍으로) — 빌드되는 꼴 | need TestR1iRegimeIndexGuard | 잡은 시험: TestAveragingATRTrigger, TestBAndNoAvgByteIdentical, TestCleanInputByteIdenticalToBefore, TestDailyDefectScope, TestDayInputGuards, TestEntryDayExitAfterEntryLabel, TestEntryHeldNoCarry, TestExtendedHoursLedgerIdentical, TestFillPhaseIgnoresDayBar, TestL1AssembleUSOperatingTurnOnly, TestL1EntryBlockedAfterLogicStopSale, TestL1NewCandidateBranches, TestLaneADailyLimitAndPriority, TestLaneAPriceReasonWinsWithoutChangingTrades, TestLaneBAveraging, TestLaneBDisclosureGapChangesOnlyTheReason, TestLaneBHeldPriceFailOrdersUnchanged, TestLaneBPriceReasonWinsWithoutChangingTrades, TestPendingAddAfterStopIsDropped, TestR1d3PullbackSurgeNoCrossNoReentry, TestR1dOverlapReentry, TestR1hDailyInvalidHeldStopsPhase, TestR1iChainBackfillsDayWithoutIndexBar, TestR1iChainHoleIsIndexBarMissingOnRun, TestR1iDiffListCap, TestR1iIndexDefectBlocksBuys, TestR1iRegimeIndexGuard, TestReentryWait, TestRegime199Versus200Bars, TestRegimeReduceAfterReasonSells, TestRegimeReduceEventUSCap, TestRegimeStaleLastBar, TestRegimeWorsening, TestReportGoldenAndDeterministic, TestRunHandsSupplierTheLedgerItJustComputed, TestRunKRLaneBAveragingAcrossDays, TestRunUSForm4OnOffIdentical, TestRunUSLaneAReachesGapRule, TestSignalPhaseMissingHeldDailyIsHardError, TestStateUnconfirmedDayNotWritten, TestT2OriginalSignalDateInRecords, TestT2SwallowedRestoredOnCapDropDay, TestV2ATRMissingDoesNotTakeDailySlot, TestV2EntryATRIsSignalDay, TestV2EntryATRMissingNoOrder, TestV2EntrySeriesReasonKept, TestV2OrderHigh52HalfEven, TestV3AveragingTrigger, TestV3EntryOrderCarriesEffATR, TestV3StopTooWideBeforeDailyLimit, TestV4CarriedSellCountsFirst, TestV4FullySignalledLargestIsSkipped, TestV4ReasonSellsCountFirstLaneB, TestV4ReduceLargestFirstAllAccounts, TestV4ReduceUnitsUS, TestV4bCapStillDownSameRegimeNextDayCancelsAsWritten, TestV4bCarriedCanceledWhenNotACapDropDay, TestV4bCarriedOverRecorded, TestV4bCarriedRejudgedOnCapDropDay, TestV4bLaneBNeverReachesUSSignalStage, TestV4bReduceOnlyWhenCapDrops, TestV4bSwallowedFieldOnlyOnCorrection, TestV4bSwallowedReasonSellRestored, TestV4bUnjudgedDayAfterNeutralCancels, TestV5ATRZeroSkipsAveraging, TestVerifyCleanStatePasses, TestWorsenedComparedWithLastJudged, TestWorsenedComparesWithPreviousRegime
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 3cad8e82f5a119d74ed5fb0485eda8a8306cb5c409308dac3258c31608be13b0 unchanged
+합계 BUILD-FAIL 2 · CAUGHT 30 · CAUGHT-OTHER 2
+impl-A rc=0
+end 12:42:05 HEAD f4e75cb148302d2679460a73cc0bbdcdca4d93c3
+
+## 2. 구현자 변이 R13b ~ K05 (a233-premain)
+start 10:41:12 HEAD f4e75cb148302d2679460a73cc0bbdcdca4d93c3
+SOURCE sha256 3cad8e82f5a119d74ed5fb0485eda8a8306cb5c409308dac3258c31608be13b0
+CONTROL (무변이) SURVIVED []
+R13b CAUGHT | 위 경계 삭제(마지막 봉 뒤를 구멍으로) — 빌드되는 꼴 | need TestR1iRegimeIndexGuard | 잡은 시험: TestBAndNoAvgByteIdentical, TestCleanInputByteIdenticalToBefore, TestDailyDefectScope, TestDayInputGuards, TestEntryDayExitAfterEntryLabel, TestEntryHeldNoCarry, TestExtendedHoursLedgerIdentical, TestFillPhaseIgnoresDayBar, TestL1AssembleUSOperatingTurnOnly, TestL1EntryBlockedAfterLogicStopSale, TestL1NewCandidateBranches, TestLaneADailyLimitAndPriority, TestPendingAddAfterStopIsDropped, TestR1d3PullbackSurgeNoCrossNoReentry, TestR1dOverlapReentry, TestR1hDailyInvalidHeldStopsPhase, TestR1iDiffListCap, TestR1iRegimeIndexGuard, TestReentryWait, TestRegime199Versus200Bars, TestRegimeReduceAfterReasonSells, TestRegimeReduceEventUSCap, TestRegimeStaleLastBar, TestRegimeWorsening, TestReportGoldenAndDeterministic, TestRunHandsSupplierTheLedgerItJustComputed, TestStateUnconfirmedDayNotWritten, TestT2OriginalSignalDateInRecords, TestT2SwallowedRestoredOnCapDropDay, TestV2EntryATRIsSignalDay, TestV2EntryATRMissingNoOrder, TestV2EntrySeriesReasonKept, TestV3EntryOrderCarriesEffATR, TestV3StopTooWideBeforeDailyLimit, TestV4CarriedSellCountsFirst, TestV4FullySignalledLargestIsSkipped, TestV4ReasonSellsCountFirstLaneB, TestV4ReduceLargestFirstAllAccounts, TestV4ReduceUnitsUS, TestV4bCapStillDownSameRegimeNextDayCancelsAsWritten, TestV4bCarriedCanceledWhenNotACapDropDay, TestV4bCarriedOverRecorded, TestV4bCarriedRejudgedOnCapDropDay, TestV4bLaneBNeverReachesUSSignalStage, TestV4bReduceOnlyWhenCapDrops, TestV4bSwallowedFieldOnlyOnCorrection, TestV4bSwallowedReasonSellRestored, TestV4bUnjudgedDayAfterNeutralCancels, TestVerifyCleanStatePasses, TestWorsenedComparedWithLastJudged
+R14 CAUGHT | 창을 200봉이 아닌 전 기록으로 | need TestR1iRegimeIndexGuard | 잡은 시험: TestR1iRegimeIndexGuard
+R15 CAUGHT | 새 판정을 낡음 판정 앞으로 | need TestR1iRegimeIndexGuard | 잡은 시험: TestR1iRegimeIndexGuard
+R16 CAUGHT | 판정 불가 목록에서 index_bar_missing 뺌 | need TestR1iUnjudgedCodesOneList, TestR1iIndexDefectBlocksBuys | 잡은 시험: TestR1iChainHoleIsIndexBarMissingOnRun, TestR1iIndexDefectBlocksBuys, TestR1iIndexDefectReportLine, TestR1iUnjudgedCodesOneList
+R17 CAUGHT | 판정 불가 목록에서 index_bar_malformed 뺌 | need TestR1iUnjudgedCodesOneList, TestR1iIndexDefectBlocksBuys | 잡은 시험: TestR1iIndexDefectBlocksBuys, TestR1iIndexDefectReportLine, TestR1iUnjudgedCodesOneList
+R18 CAUGHT | newDayCtx 가 목록 대신 옛 두 글자 | need TestR1iUnjudgedCodesOneList, TestR1iIndexDefectBlocksBuys | 잡은 시험: TestR1iChainHoleIsIndexBarMissingOnRun, TestR1iIndexDefectBlocksBuys, TestR1iUnjudgedCodesOneList
+R19 CAUGHT | 리포트 머리 판정 불가 일수가 목록 대신 옛 두 글자 | need TestR1iIndexDefectReportLine | 잡은 시험: TestR1iIndexDefectReportLine
+R20 CAUGHT | 연속 경고가 목록 대신 옛 두 글자 | need TestR1iIndexDefectReportLine | 잡은 시험: TestR1iIndexDefectReportLine
+R21 CAUGHT | 리포트 줄이 malformed 를 안 셈 | need TestR1iIndexDefectReportLine | 잡은 시험: TestR1iIndexDefectReportLine
+R22 CAUGHT | 리포트 줄 호출 삭제 | need TestR1iIndexDefectReportLine, TestReportGoldenAndDeterministic | 잡은 시험: TestR1iIndexDefectReportLine, TestReportGoldenAndDeterministic, TestV5dOldLedgerReportUnchanged
+R23 CAUGHT | 날짜 하나뿐이면 날짜를 안 적음 | need TestR1iIndexDefectReportLine | 잡은 시험: TestR1iIndexDefectReportLine
+C01 CAUGHT | 사슬 첫 걸음(P1)을 목록에 안 넣음 | need TestR1iChainBackfillsDayWithoutIndexBar | 잡은 시험: TestR1iChainBackfillsDayWithoutIndexBar, TestR1iChainCapBeforeRunMissingDays, TestR1iChainRejects
+C01b CAUGHT | 단계 없음 · L >= D 에서 P1 을 안 돌려줌 | need TestR1iChainHoleIsIndexBarMissingOnRun, TestR1iChainRegimeBarStaleNowFires | 잡은 시험: TestR1iChainHoleIsIndexBarMissingOnRun, TestR1iChainRegimeBarStaleNowFires
+C02 CAUGHT | P_k < L(건너뜀)을 허용 | need TestR1iChainRejects | 잡은 시험: TestR1iChainRejects
+C03 CAUGHT | 걸음 상한 +1 | need TestR1iChainRejects, TestR1iChainCapBeforeRunMissingDays | 잡은 시험: TestR1iChainCapBeforeRunMissingDays, TestR1iChainRejects
+C04 CAUGHT | 걸음 상한 -1 | need TestR1iChainListAndCalls | 잡은 시험: TestR1iChainListAndCalls, TestR1iChainRejects
+C05 CAUGHT | 직전 영업일이 그날과 같으면 통과 | need TestR1iChainRejects | 잡은 시험: TestR1iChainRejects
+C05b CAUGHT | 직전 영업일이 그날 이후여도 통과 | need TestR1iChainRejects | 잡은 시험: TestR1iChainRejects
+C05c CAUGHT | 직전 영업일 날짜 검사 삭제 | need TestR1iChainRejects | 잡은 시험: TestR1iChainRejects
+C06 CAUGHT | 사슬 위 지난 날 달력 실패를 삼키고 거기까지로 끝냄 | need TestR1iChainRejects | 잡은 시험: TestR1iChainRejects
+C07 CAUGHT | 사슬 위 달력 호출 오류(취소)를 삼킴 | need TestR1iChainCallFailures | 잡은 시험: TestR1iChainCallFailures
+C08 CAUGHT | 사슬 위 인증 걸쇠를 안 봄 | need TestR1iChainCallFailures | 잡은 시험: TestR1iChainCallFailures
+C09 CAUGHT | 사슬 위 창 분 경계 검사 삭제 | need TestR1iChainCallFailures | 잡은 시험: TestR1iChainCallFailures
+U01 CAUGHT | 마지막 단계 저장 목록을 안 합침 | need TestR1iChainListAndCalls, TestR1iChainHoleIsIndexBarMissingOnRun | 잡은 시험: TestR1iChainHoleIsIndexBarMissingOnRun, TestR1iChainListAndCalls
+U02 CAUGHT | 사슬의 날을 목록에 안 넣음 | need TestR1iChainBackfillsDayWithoutIndexBar, TestR1iChainRegimeBarStaleNowFires | 잡은 시험: TestR1iChainBackfillsDayWithoutIndexBar, TestR1iChainHoleIsIndexBarMissingOnRun, TestR1iChainRegimeBarStaleNowFires
+U03 CAUGHT | 지수 봉 날짜만(옛 동작) | need TestR1iChainBackfillsDayWithoutIndexBar, TestR1iChainHoleIsIndexBarMissingOnRun, TestR1iChainListAndCalls | 잡은 시험: TestR1iChainBackfillsDayWithoutIndexBar, TestR1iChainHoleIsIndexBarMissingOnRun, TestR1iChainListAndCalls, TestR1iChainRegimeBarStaleNowFires
+V01 CAUGHT | run 이 저장 목록을 공급자에 안 넘김 | need TestR1iChainHoleIsIndexBarMissingOnRun | 잡은 시험: TestR1iChainHoleIsIndexBarMissingOnRun
+V02 CAUGHT | run 이 쓴 단계(L)를 공급자에 안 넘김(사슬이 P1 만) | need TestR1iChainCapBeforeRunMissingDays | 잡은 시험: TestR1iChainCapBeforeRunMissingDays
+V03 CAUGHT | 검증이 마지막 단계 목록을 안 돌려줌 | need TestR1iChainHoleIsIndexBarMissingOnRun | 잡은 시험: TestR1iChainHoleIsIndexBarMissingOnRun
+L01 CAUGHT | 사유 글자 trading_days_undecidable 바꿈 | need TestR1iChainRejects, TestR1iChainCapBeforeRunMissingDays | 잡은 시험: TestR1iChainCallFailures, TestR1iChainCapBeforeRunMissingDays, TestR1iChainRejects
+K01 CAUGHT | 다시 계산 실패를 늘 state_unreadable 로(옛 동작) | need TestR1iRecomputeFailureEdition | 잡은 시험: TestR1iRecomputeFailureEdition
+K02 CAUGHT | 같은 판도 다른 판으로 | need TestR1iRecomputeFailureEdition, TestR1iRunRefusesBeforeOpening | 잡은 시험: TestR1iRecomputeFailureEdition, TestR1iRunAndVerifyChangeNothing, TestR1iRunRefusesBeforeOpening
+K04 CAUGHT | 판 모양 틀림을 다른 판으로 | need TestR1iRecomputeFailureEdition | 잡은 시험: TestR1iRecomputeFailureEdition
+K05 CAUGHT | 다른 판 분류에서 「다시 계산 실패」 를 뺌 | need TestR1iRecomputeFailureEdition | 잡은 시험: TestR1iRecomputeFailureEdition
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 3cad8e82f5a119d74ed5fb0485eda8a8306cb5c409308dac3258c31608be13b0 unchanged
+합계 CAUGHT 34
+impl-B rc=0
+end 12:46:19 HEAD f4e75cb148302d2679460a73cc0bbdcdca4d93c3
+
+## 3. Manager 독립 변이 N1 ~ N40 (a233-r1i, 사본 접두 a233-r1imgr-mut-, 하네스 analysis/harness/r1i_mgr_mutation/mutate.py)
+start 10:44:12 HEAD f4e75cb148302d2679460a73cc0bbdcdca4d93c3
+SOURCE sha256 3cad8e82f5a119d74ed5fb0485eda8a8306cb5c409308dac3258c31608be13b0
+CONTROL (무변이) SURVIVED []
+N1 SURVIVED | 사슬의 끝점 L 을 마지막이 아니라 첫 단계의 날로 잡음 | need TestR1iChainListAndCalls | 잡은 시험: -
+N2 CAUGHT | L = D(같은 날 이어 실행)를 「P1 만」 갈래에서 뺌 | need TestR1iChainListAndCalls | 잡은 시험: TestR1iChainBackfillsDayWithoutIndexBar, TestR1iChainHoleIsIndexBarMissingOnRun, TestR1iChainListAndCalls, TestR1iChainRegimeBarStaleNowFires, TestReportCarriesUniverseBasisAndLateFetchCount, TestRunCallCapAsksToRaiseMaxCalls, TestRunCommandEndToEnd, TestRunCommandRefusals, TestRunDisclosureArgs, TestRunDisclosureCapAndTransientResume, TestRunKRFillsBackfillsSignalsCacheOnly, TestRunKRLaneAEndToEnd, TestRunKRLaneBAveragingAcrossDays, TestRunKRLateSignalsIsBackfill, TestRunKRLimitWritesDeferredStage, TestRunKRSignalsFloorIs2000KST, TestRunRefusesRewriteBeforeOpening, TestRunRefusesStageOnTransientFailure, TestRunSignalsAuthFailureMakesNoDisclosureCall, TestRunSkipsDisclosureWhenOfficialAlreadyFailed, TestRunStdoutListsEverySymbolPerStage, TestRunUSResumesSignalsAfterFillsOnly, TestUnconfirmedUniverseIsRecordedNotReused, TestUniverseRecordsFetchTime
+N3 CAUGHT | 사슬이 받은 지난 날 달력을 담아 두지 않음(메울 때 다시 부름 · 호출 수) | need TestR1iChainListAndCalls | 잡은 시험: TestR1iChainBackfillsDayWithoutIndexBar, TestR1iChainCallFailures, TestR1iChainCapBeforeRunMissingDays, TestR1iChainListAndCalls, TestR1iChainRejects, TestRunCommandEndToEnd, TestRunKRLaneBAveragingAcrossDays, TestRunUSSkippedDayIsBackfillPerStage
+N4 CAUGHT-OTHER | 사슬이 시장과 무관하게 늘 KR 달력을 부름 | need TestR1iChainListAndCalls | 잡은 시험: TestRunUSSkippedDayIsBackfillPerStage
+N7 CAUGHT | 거절 문구에서 「어느 날 · 왜」 가 빠짐 | need TestR1iChainRejects | 잡은 시험: TestR1iChainCallFailures, TestR1iChainCapBeforeRunMissingDays, TestR1iChainRejects
+N43 CAUGHT | 단계 없는 첫 실행에서는 직전 영업일 검사를 건너뜀 | need TestR1iChainRejects | 잡은 시험: TestR1iChainRejects
+N14 SURVIVED | run 이 공급자에 늘 KR 의 검증 결과(L · 저장 목록)를 넘김 | need TestR1iChainListAndCalls | 잡은 시험: -
+N11 SURVIVED | 저장 목록을 마지막 단계가 아니라 첫 단계에서 읽음 | need TestR1iChainHoleIsIndexBarMissingOnRun | 잡은 시험: -
+N30 CAUGHT | run 진입 검증이 지금 판을 안 넘김(다른 판 단계가 손상으로 보임) | need TestR1iRunRefusesBeforeOpening | 잡은 시험: TestR1iRunRefusesBeforeOpening
+N29 SURVIVED | 불일치 목록이 처음 갈린 파일만 담음(뒤 파일의 항목이 빠짐) | need TestR1iVerifyReasonsAndList | 잡은 시험: -
+N28 SURVIVED | 불일치 목록 값 글자 상한이 사실상 없음 | need TestR1iDiffListCap | 잡은 시험: -
+N33 CAUGHT | 제안하는 새 폴더가 옆이 아니라 지금 상태 폴더 안 | need TestR1iRunRefusesBeforeOpening | 잡은 시험: TestR1iRecomputeFailureEdition, TestR1iRunRefusesBeforeOpening, TestRulesFileReadByTestsOnly
+N19 CAUGHT | 날짜 칸 둘을 맞바꿈 | need TestR1iRegimeIndexGuard | 잡은 시험: TestR1iChainHoleIsIndexBarMissingOnRun, TestR1iRegimeIndexGuard
+N21 CAUGHT | 둘 다일 때 구멍 날짜를 버림 | need TestR1iRegimeIndexGuard | 잡은 시험: TestR1iRegimeIndexGuard
+N36 SURVIVED | 가드 창을 asOf 뒤 봉까지 포함한 마지막 200봉으로(룩어헤드) | need TestR1iRegimeIndexGuard | 잡은 시험: -
+N23 CAUGHT | 리포트 줄이 신호 단계가 아니라 체결 단계를 셈 | need TestR1iIndexDefectReportLine | 잡은 시험: TestR1iIndexDefectReportLine
+N24 CAUGHT | 리포트 줄의 두 코드 순서를 맞바꿈 | need TestR1iIndexDefectReportLine | 잡은 시험: TestR1iIndexDefectReportLine, TestReportGoldenAndDeterministic, TestV5dOldLedgerReportUnchanged
+N26 CAUGHT | 0 일인 코드를 줄에 안 적음 | need TestR1iIndexDefectReportLine | 잡은 시험: TestR1iIndexDefectReportLine, TestReportGoldenAndDeterministic, TestV5dOldLedgerReportUnchanged
+N40 SURVIVED | 리포트 줄이 시장과 무관하게 늘 KR 국면을 읽음 | need TestR1iIndexDefectReportLine | 잡은 시험: -
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 3cad8e82f5a119d74ed5fb0485eda8a8306cb5c409308dac3258c31608be13b0 unchanged
+합계 CAUGHT 11 · CAUGHT-OTHER 1 · SURVIVED 7
+mgr rc=0
+end 12:00:16 HEAD f4e75cb148302d2679460a73cc0bbdcdca4d93c3
+
+## 4. A/B 판정 불변 — 50c480190(r1h 끝) ↔ f4e75cb14 (하네스 r1i 구현자 analysis/harness/r1i_ab/ab.py · abdiff.py, a233 워크트리)
+# 하네스는 inputs · accounts 가 한 바이트라도 다르면 BAD 로 세므로 rc 1 임. 차이를 abdiff.py 와 직접 대조로 전부 갈래에 넣음:
+#   단계 2808 · signals 바이트 동일 2808 · inputs 동일 2677(차이 131) · accounts 동일 2683(차이 125)
+#   accounts 차이 125: 전부 `.inputs_sha256` 한 칸뿐
+#   inputs 차이 131: `.sources[].sha256` 만 75(달력 스텁 본문이 직전 영업일 칸을 실음) · `.day.trading_days` + sha 34 · `.day.trading_days` + `.sources` 16 · `lane_b_records` 순번 6(다중집합 같음)
+#   trading_days 가 달라진 단계 50: 전부 앞쪽으로만 늘어남 · 빠진 날 0 · 안쪽 추가 0
+#   리포트 194: 새 줄(지수 봉 결손 일수) 하나만 다른 것 190 · 나머지 넷(R000167 R000168 R000180 R000181)은 새 줄을 지우면 내용이 같은 짝끼리 순번만 바뀐 것 · 새 리포트마다 새 줄 정확히 1개
+start 10:44:37 HEAD 7a4267948384326596a4bbea2ada361e9924e39c
+끝 커밋 f4e75cb14
+mode r1i · base 50c480190 · HEAD 7a4267948384326596a4bbea2ada361e9924e39c · 새 쪽에서 뺀 시험 파일 ['r1g_jsontag_test.go', 'r1i_chain_test.go', 'r1i_gate_test.go', 'r1i_regime_test.go']
+판 옛 2026-12-15 d42dbbc5b572 · 새 2026-12-15 d42dbbc5b572
+old: go test rc 0
+new: go test rc 0
+stages old 2808 new 2808 · reports old 194 new 194
+{"stages": 2808, "rel_same": 2808, "signals_same": 2808, "inputs_same": 2677, "inputs_rules_only": 0, "inputs_rules_only_other_sha": 0, "accounts_same": 2683, "accounts_sha_only": 0, "stamped_stages": 514, "unstamped_stages": 2294, "new_sha_is_input_without_rules": 0, "fixture_no_hash": 0, "reports": 194, "reports_same": 0, "reports_stamp_only": 0, "BAD": 260, "reports_new_line_only": 190}
+BAD ('000205', 'inputs', 'days/KR/2025-10-27/fills')
+BAD ('000205', 'accounts', 'days/KR/2025-10-27/fills')
+BAD ('000206', 'inputs', 'days/US/2025-10-27/fills')
+BAD ('000206', 'accounts', 'days/US/2025-10-27/fills')
+BAD ('000207', 'inputs', 'days/US/2025-10-27/signals')
+BAD ('000207', 'accounts', 'days/US/2025-10-27/signals')
+BAD ('000342', 'inputs', 'days/KR/2025-10-27/fills')
+BAD ('000342', 'accounts', 'days/KR/2025-10-27/fills')
+BAD ('002246', 'inputs', 'days/KR/2025-10-27/fills')
+BAD ('002246', 'accounts', 'days/KR/2025-10-27/fills')
+BAD ('002247', 'inputs', 'days/US/2025-10-27/fills')
+BAD ('002247', 'accounts', 'days/US/2025-10-27/fills')
+BAD ('002248', 'inputs', 'days/US/2025-10-27/signals')
+BAD ('002248', 'accounts', 'days/US/2025-10-27/signals')
+BAD ('002260', 'inputs', 'days/KR/2025-10-27/fills')
+BAD ('002260', 'accounts', 'days/KR/2025-10-27/fills')
+BAD ('002261', 'inputs', 'days/KR/2025-10-27/signals')
+BAD ('002261', 'accounts', 'days/KR/2025-10-27/signals')
+BAD ('002262', 'inputs', 'days/KR/2025-10-28/fills')
+BAD ('002262', 'accounts', 'days/KR/2025-10-28/fills')
+HEAD 시작 = 끝: True
+남긴 산출: /tmp/claude-1000/s/476423836490/scratchpad/r1i/abtmp/r1mab-en2_k5w9
+ab rc=1
+end 10:50:31 HEAD 7a4267948384326596a4bbea2ada361e9924e39c

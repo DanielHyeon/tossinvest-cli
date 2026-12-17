@@ -1,0 +1,59 @@
+# a233 r1i — 상태 길이별 verifyState 벽시계(Manager 측정, 2026-12-17 13시대, 대상 f4e75cb14)
+# 방법: a233-premain(HEAD f4e75cb14, 깨끗)에서 도구 폴더를 tools/a233-mgrperf-copy 로 복사 → 아래 임시 시험을 넣어
+#       `go test -count=1 -run 'TestZZPerf$' -v .`(MemoryMax=6G) 한 번 → 사본 삭제. 생산 · 시험 파일은 안 바꿈.
+# 상태: krWorld · usWorld 를 마지막 n 거래일(두 시장 · 날마다 fills + signals)만큼 Run 으로 씀. 공급자는 시험 스텁(네트워크 0).
+# 주의: 같은 시각에 구현자 둘이 시험을 돌리고 있었음 — verify 는 다섯 번 중 최솟값, 나머지는 한 번 잰 값.
+#
+#   n(거래일)  단계 수   verifyState 한 번(최소)   단계당     마지막 하루 Run 넷(검증 포함)   그중 검증(4 × 한 번)
+#   3           12        64 ms                     5.4 ms     561 ms                          257 ms(46%)
+#   30          120       589 ms                    4.9 ms     2,829 ms                        2,356 ms(83%)
+#   97          388       1,621 ms                  4.2 ms     6,795 ms                        6,486 ms(95%)
+#
+# 읽기: 검증 한 번은 상태 길이에 비례함(단계당 4 ~ 5 ms). `run` 명령 하나는 검증을 두 번 부름(진입 · 쓰기 직전).
+#       250 거래일(약 1년, 두 시장 1,000 단계)로 곧게 늘리면 한 번 약 4 ~ 5 초 · 명령 하나에 약 9 초 · 하루(명령 넷)에 약 35 초 — 외삽이고 잰 값이 아님.
+#       스텁 세계에서는 검증을 뺀 계산이 하루 약 0.3 초라 비율이 처음부터 30% 를 넘음. 실제 `run` 은 API 호출 시간이 붙는데 그 값은 미측정(5.2).
+#       상태를 쌓는 데 든 시간(97 일 6 분 22 초)은 Run 마다 검증이 돌아 길이의 제곱으로 늚.
+# 원문:
+#   PERF days=3 count=12 build=842.543567ms last_day_4_runs=561.409714ms verify_min=64.347059ms
+#   PERF days=30 count=120 build=48.327874754s last_day_4_runs=2.829443887s verify_min=588.986847ms
+#   PERF days=97 count=388 build=6m22.384830566s last_day_4_runs=6.795100597s verify_min=1.621499854s
+#   --- PASS: TestZZPerf (453.56s)
+#
+# 임시 시험 원문(zz_perf_test.go — 커밋하지 않은 파일, 다시 잴 때 도구 폴더 사본에 넣음):
+package main
+
+import (
+	"testing"
+	"time"
+)
+
+// Manager 임시 측정(커밋 안 함): 상태 길이별 verifyState 벽시계와 마지막 하루 Run 의 벽시계.
+func TestZZPerf(t *testing.T) {
+	for _, n := range []int{3, 30, 97} {
+		root := t.TempDir()
+		kr := krWorld(t, dspec{"1050", "1060", "990", "1050", "1000"})
+		us := usWorld(t)
+		t0 := time.Now()
+		runDays(t, root, kr, 302-n, 300)
+		runDays(t, root, us, 302-n, 300)
+		build := time.Since(t0)
+		t1 := time.Now()
+		runDays(t, root, kr, 301, 301)
+		runDays(t, root, us, 301, 301)
+		lastDay := time.Since(t1)
+		best := time.Duration(1 << 62)
+		cnt := 0
+		for i := 0; i < 5; i++ {
+			t2 := time.Now()
+			_, c, err := verifyState(root, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			cnt = c
+			if d := time.Since(t2); d < best {
+				best = d
+			}
+		}
+		t.Logf("PERF days=%d count=%d build=%v last_day_4_runs=%v verify_min=%v", n, cnt, build, lastDay, best)
+	}
+}
