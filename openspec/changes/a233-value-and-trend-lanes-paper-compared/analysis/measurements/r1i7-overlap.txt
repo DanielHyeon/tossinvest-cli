@@ -1,0 +1,21 @@
+# r1i7 겹침 표 — 새 단언 하나에 한 줄 (gstack 리뷰 대신, brief-4 4단계)
+# 형식: 새 단언(파일:줄) | 못 박는 것 | 같은 것을 이미 단언하는 기존 시험 | 그 시험이 변이를 못 잡은 까닭(2단계 증거 → r1i7-premeasure.txt · r1i7-probe.txt)
+
+r1i7_chain_test.go:93  (사전 확인) | 픽스처가 「첫 단계 목록에 10-22 없음 · 마지막 단계 목록에만 있음 · 마지막이 더 긺」 을 실제로 만듦 | 없음(픽스처 대조) | 해당 없음 — N1/N11 이 다른 값을 내려면 이 조건이 서야 함
+r1i7_chain_test.go:98  CALLS 여러 날 상태의 달력 호출 = [KR 10-27, 10-26, 10-25] | 사슬 끝점 L = 마지막 쓴 날 10-24 (N1) | TestR1iChainListAndCalls (r1i_chain_test.go:182, 같은 모양의 호출 목록) | 모든 칸이 단계 0/1 개라 첫 단계 = 마지막 단계 (N1 탐침 same=true)
+r1i7_chain_test.go:101 CALLS 거래일 목록 전체 = 2025-02-12..D 에서 10-18 만 뺌 | 저장 목록을 마지막 단계에서 읽음(N11) · 사슬 끝점(N1) | TestR1iChainListAndCalls (r1i_chain_test.go:185, 포함 여부만 · 정렬) | 포함만 보고 전체 목록을 안 봄 + 단계 1 개(N1 탐침)
+r1i7_chain_test.go:114 HOLE 마지막 단계 목록에만 있는 구멍 10-22 → D 국면 index_bar_missing · missing 2025-10-22 · malformed "" | 저장 목록을 마지막 단계에서 읽음(N11) | TestR1iChainHoleIsIndexBarMissingOnRun (r1i_chain_test.go:310, 같은 코드) | 첫 단계 목록이 이미 구멍 날을 가짐 — only_in_last 는 [] 또는 그 단계 자기 날 (N11 탐침)
+r1i7_verify_test.go:30 (1) signals.json [0].pass 줄 | 한 단계에서 두 파일이 갈릴 때 뒤 파일의 항목도 목록에 남음(N29) | TestR1iVerifyReasonsAndList (같은 줄 모양, 파일 하나씩) | 변조 넷이 각각 한 파일만 갈리게 함 (N29 탐침)
+r1i7_verify_test.go:30 (2) accounts.json ledger.accounts[1].cash.KR 줄 "30000001"/"3000000" | 같은 단계 두 번째 파일 항목(N29) | TestR1iVerifyReasonsAndList "accounts cash (row 1)" (같은 경로 모양) | 같음 — 그 칸은 accounts 하나만 갈림
+r1i7_verify_test.go:48 칸 119/120/121/400 글자 각각 한 줄 | 줄 수 1 (픽스처 대조) | TestR1iDiffListCap (줄 수만) | 해당 없음 — 아래 칸 글자 단언의 전제
+r1i7_verify_test.go:56 ≤120 그대로 · >120 = 앞 120 글자 + 「…」 (121 글자) | 값 칸 글자 상한 stateDiffValueMax = 120 (N28) | 없음 | TestR1iDiffListCap 은 120 넘는 칸(288 · 347 · 242 · 234)을 만들지만 줄 수 · 「외」 만 단언 — 이름과 실제가 다름 (N28 탐침), 상수를 참조하는 시험 0
+r1i7_verify_test.go:61 못 읽는 저장 파일 → 「signals.json (전체): 저장값 [ {"a": · 다시 계산한 값 []」 한 줄 | 줄바꿈 접기 + (전체) 갈래 | 없음(글자 그대로) | N28 변이 대상 밖 — 같은 short() 의 다른 출구를 고정
+r1i7_regime_test.go:17 (사전 확인) 미래 봉이 멀쩡하면 offense · 코드 "" | 대조 결과 | 없음(픽스처 대조) | 해당 없음
+r1i7_regime_test.go:28 asOf 뒤 봉 high<low · asOf 뒤 구멍 → 결과 = 대조와 같음 | 가드가 asOf 뒤 봉을 안 읽음(N36) | 없음 | TestR1iRegimeIndexGuard 모든 칸에서 asOf 뒤 봉 0 개 (N36 탐침)
+r1i7_regime_test.go:34 asOf 봉 high<low → index_bar_malformed · 날 = asOf | 같은 결함이 창 안이면 잡힘(위 단언이 가드 꺼짐으로 통과하지 않게 하는 짝) | TestR1iRegimeIndexGuard "malformed last bar" (같은 판정) | 겹침 — 짝으로 일부러 둠(같은 픽스처에서 가드가 살아 있음을 보임)
+r1i7_markets_test.go:25 (사전 확인) KR 마지막 10-24 · US 마지막 10-25 · 10-18 은 US 목록에만 | 두 시장의 L · 저장 목록이 다름 | 없음(픽스처 대조) | 해당 없음 — N14 가 다른 값을 내려면 이 조건이 서야 함
+r1i7_markets_test.go:36 KR D 실행의 달력 호출이 모두 「KR 」 | 사슬이 제 시장 달력만 부름(N4, KR 쪽) | TestR1iChainListAndCalls (KR 만) | KR 쪽은 변이가 같은 값 — 아래 US 단언과 짝
+r1i7_markets_test.go:40 US D 실행 달력 호출 = [US 10-27, US 10-26] | 사슬이 제 시장 달력을 부름(N4) · US 의 L 을 넘김(N14) | 없음 | 전건에서 US 사슬 호출은 TestRunUSSkippedDayIsBackfillPerStage 하나, 거기서 잡힌 것은 KR 픽스처 404 우연 (N4 탐침, run_w2c_test.go:251)
+r1i7_markets_test.go:45 US fills · signals 거래일 목록 = 2025-02-11..D 전부 | US 공급자가 US 의 L · 저장 목록을 받음(N14) | 없음 | 사슬을 걷는 US 시험 다섯이 목록을 실제로 바꾸지만 trading_days 를 단언 안 함 (N14c vs N14c0)
+r1i7_markets_test.go:55 리포트 줄 「KR index_bar_missing 5일(…) · US index_bar_missing 9일(…)」 글자 그대로 | 리포트 줄이 시장마다 제 국면을 읽음(N40) | TestR1iIndexDefectReportLine (r1i_regime_test.go:240, KR 만 · US 「이 기간 기록 없음」) | US 신호 단계의 코드는 "" 또는 ma200_unavailable 뿐 (N40 탐침)
+r1i_regime_test.go TestR1iRegimeIndexGuard 칸 10 (상수 → "index_bar_malformed" 7 · "index_bar_missing" 3) | 사유 글자(R05 · R06) | TestR1iChainHoleIsIndexBarMissingOnRun · TestR1iIndexDefectReportLine · TestR1iUnjudgedCodesOneList · TestReportGoldenAndDeterministic · TestV5dOldLedgerReportUnchanged | 겹침 — 지정 시험이 상수 대 상수라 못 잡았음, 이제 지정 시험도 글자로 잡음

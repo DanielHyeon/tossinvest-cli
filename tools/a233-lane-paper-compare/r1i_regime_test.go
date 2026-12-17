@@ -58,21 +58,21 @@ func TestR1iRegimeIndexGuard(t *testing.T) {
 	}{
 		{"clean", idx(), days, "", "", ""},
 		{"high = low is not a defect", idx().set(days[200], "2140", "2140"), days, "", "", ""},
-		{"high < low", idx().set(days[200], "2139", "2141"), days, ReasonIndexBarMalformed, days[200], ""},
-		{"high empty", idx().set(days[201], "", "2141"), days, ReasonIndexBarMalformed, days[201], ""},
-		{"low not a decimal", idx().set(days[202], "2142", "x"), days, ReasonIndexBarMalformed, days[202], ""},
-		{"high zero", idx().set(days[203], "0", "0"), days, ReasonIndexBarMalformed, days[203], ""},
-		{"malformed oldest bar in the window", idx().set(win0, "1", "2"), days, ReasonIndexBarMalformed, win0, ""},
+		{"high < low", idx().set(days[200], "2139", "2141"), days, "index_bar_malformed", days[200], ""},
+		{"high empty", idx().set(days[201], "", "2141"), days, "index_bar_malformed", days[201], ""},
+		{"low not a decimal", idx().set(days[202], "2142", "x"), days, "index_bar_malformed", days[202], ""},
+		{"high zero", idx().set(days[203], "0", "0"), days, "index_bar_malformed", days[203], ""},
+		{"malformed oldest bar in the window", idx().set(win0, "1", "2"), days, "index_bar_malformed", win0, ""},
 		{"malformed bar just outside the window", idx().set(days[59], "1", "2"), days, "", "", ""},
-		{"malformed last bar", idx().set(asOf, "1", "2"), days, ReasonIndexBarMalformed, asOf, ""},
-		{"hole in the middle", idx().drop(days[200]), days, ReasonIndexBarMissing, "", days[200]},
-		{"hole right after the oldest bar", idx().drop(days[60]), days, ReasonIndexBarMissing, "", days[60]},
-		{"hole right before the last bar", idx().drop(days[258]), days, ReasonIndexBarMissing, "", days[258]},
+		{"malformed last bar", idx().set(asOf, "1", "2"), days, "index_bar_malformed", asOf, ""},
+		{"hole in the middle", idx().drop(days[200]), days, "index_bar_missing", "", days[200]},
+		{"hole right after the oldest bar", idx().drop(days[60]), days, "index_bar_missing", "", days[60]},
+		{"hole right before the last bar", idx().drop(days[258]), days, "index_bar_missing", "", days[258]},
 		{"no bar on the day before the oldest (outside the window)", idx().drop(days[58]), days, "", "", ""},
 		{"day off (not a trading day) is not a hole", idx().drop(days[200]), append(append([]string{}, days[:200]...), days[201:]...), "", "", ""},
 		{"one day after the last bar is the stale rule, not a hole", idx().drop(asOf), days, "", "", ""},
 		{"two holes · two malformed — both dates, malformed wins", idx().drop(days[150]).drop(days[151]).set(days[100], "1", "2").set(days[220], "", ""), days,
-			ReasonIndexBarMalformed, days[100] + " " + days[220], days[150] + " " + days[151]},
+			"index_bar_malformed", days[100] + " " + days[220], days[150] + " " + days[151]},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			got, err := RegimeAt(MarketKR, c.bars.bars, asOf, c.td)
@@ -99,6 +99,7 @@ func TestR1iRegimeIndexGuard(t *testing.T) {
 	if got, err := RegimeAt(MarketKR, stale.bars, asOf, days); err != nil || got.Code != ReasonRegimeBarStale || got.IndexBarMalformed != "" {
 		t.Errorf("stale + malformed = %+v, %v; want regime_bar_stale first", got, err)
 	}
+	r1i7FutureBarsIgnored(t)
 }
 
 // TestR1iUnjudgedCodesOneList 는 판정 불가 목록 한 곳(regimeUnjudged)의 원소를 고정하고, newDayCtx 가 새 코드를 판정 불가(악화 아님)로 봄을 고정함.

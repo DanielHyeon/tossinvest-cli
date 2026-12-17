@@ -138,6 +138,7 @@ func TestR1iVerifyReasonsAndList(t *testing.T) {
 			t.Errorf("verify error %v, want state_mismatch on US", err)
 		}
 	})
+	r1i7TwoFilesDiffer(t)
 }
 
 // TestR1iDiffListCap 는 불일치 목록의 줄 상한(20) 경계와 「외 N건」 을 고정함.
@@ -178,6 +179,7 @@ func TestR1iDiffListCap(t *testing.T) {
 	if err == nil || strings.Count(err.Error(), "\n  - ") != stateDiffMax+1 || !strings.Contains(err.Error(), "  - … 외 ") {
 		t.Errorf("whole-file swap: verify error lines %d, want %d rows + 외 N건\n%v", strings.Count(errString(err), "\n  - "), stateDiffMax, err)
 	}
+	r1i7ValueCap(t)
 }
 
 func errString(err error) string {
