@@ -17,7 +17,9 @@ src = open(IMPL, encoding="utf-8").read()
 assert src.count("\nM = [\n") == 1 and src.count("a233-r1i-mut-") == 2, "구현자 하네스 모양이 바뀜"
 src = src.replace("a233-r1i-mut-", "a233-r1imgr-mut-")  # 구현자 판과 사본 접두를 가름(같은 워크트리의 낡은 사본 검사에 서로 안 걸리게)
 a = src.index("\nM = [\n")
-b = src.index("\n]\n", a) + len("\n]\n")
+# r1i6 부터 구현자 하네스는 M 을 두 덩이(M = [...] · M += [...])로 적고 끝에 정리 줄을 둠 — 그 줄까지 통째로 바꿔 끼움(둘째 덩이가 Manager 목록에 붙지 않게).
+TAIL = "\nM = [(mid, ops, need, desc) for mid, ops, need, desc in M]\n"
+b = src.index(TAIL) + len(TAIL) if TAIL in src else src.index("\n]\n", a) + len("\n]\n")
 
 VG, RC, SO, RG, RR = "verify_gate.go", "run_cmd.go", "supply_official.go", "regime.go", "report_r1i.go"
 REASONS, CAP, REFUSE = "TestR1iVerifyReasonsAndList", "TestR1iDiffListCap", "TestR1iRunRefusesBeforeOpening"
@@ -41,6 +43,10 @@ SIB = "\treturn filepath.Join(filepath.Dir(clean), filepath.Base(clean)+\"-rules
 DATES = "\t\tr.IndexBarMalformed, r.IndexBarMissing = strings.Join(bad, \" \"), strings.Join(gap, \" \")\n"
 WIN = "indexBarDefects(avail[n-ma200Days:], tradingDays)"
 STG = "\t\tfor _, l := range r.stages(m, stageSignals) {\n\t\t\tif c := l.acc.Ledger.Progress[m].Regime.Code; c == ReasonIndexBarMissing"
+# r1i6(6번 겹친 날 수리)가 리포트 줄의 셈 꼴을 바꿈 — 그 트리에서는 같은 뜻의 새 앵커를 씀(N23 단계 종류 · N40 시장).
+NEW_RR = "g := l.acc.Ledger.Progress[m].Regime" in open(os.path.join(ROOT, "tools/a233-lane-paper-compare", RR), encoding="utf-8").read()
+STG23 = ("\t\tfor _, l := range r.stages(m, stageSignals) {\n", "\t\tfor _, l := range r.stages(m, StageFills) {\n") if NEW_RR else (STG, STG.replace("stageSignals", "StageFills"))
+STG40 = ("\t\t\tg := l.acc.Ledger.Progress[m].Regime\n", "\t\t\tg := l.acc.Ledger.Progress[MarketKR].Regime\n") if NEW_RR else (STG, STG.replace("Progress[m]", "Progress[MarketKR]"))
 ORDER = "\t\tfor _, c := range []string{ReasonIndexBarMissing, ReasonIndexBarMalformed} {\n"
 ZERO = "\t\t\ts := fmt.Sprintf(\"%s %d일\", c, len(days[c]))\n"
 
@@ -60,10 +66,10 @@ MGR_M = [
     ("N19", [(RG, DATES, "\t\tr.IndexBarMalformed, r.IndexBarMissing = strings.Join(gap, \" \"), strings.Join(bad, \" \")\n")], [GUARD], "날짜 칸 둘을 맞바꿈"),
     ("N21", [(RG, DATES, DATES + "\t\tif len(bad) > 0 {\n\t\t\tr.IndexBarMissing = \"\"\n\t\t}\n")], [GUARD], "둘 다일 때 구멍 날짜를 버림"),
     ("N36", [(RG, WIN, "indexBarDefects(dc[len(dc)-ma200Days:], tradingDays)")], [GUARD], "가드 창을 asOf 뒤 봉까지 포함한 마지막 200봉으로(룩어헤드)"),
-    ("N23", [(RR, STG, STG.replace("stageSignals", "StageFills"))], [RLINE], "리포트 줄이 신호 단계가 아니라 체결 단계를 셈"),
+    ("N23", [(RR, STG23[0], STG23[1])], [RLINE], "리포트 줄이 신호 단계가 아니라 체결 단계를 셈"),
     ("N24", [(RR, ORDER, "\t\tfor _, c := range []string{ReasonIndexBarMalformed, ReasonIndexBarMissing} {\n")], [RLINE], "리포트 줄의 두 코드 순서를 맞바꿈"),
     ("N26", [(RR, ZERO, "\t\t\tif len(days[c]) == 0 {\n\t\t\t\tcontinue\n\t\t\t}\n" + ZERO)], [RLINE], "0 일인 코드를 줄에 안 적음"),
-    ("N40", [(RR, STG, STG.replace("Progress[m]", "Progress[MarketKR]"))], [MIX], "리포트 줄이 시장과 무관하게 늘 KR 국면을 읽음"),
+    ("N40", [(RR, STG40[0], STG40[1])], [MIX], "리포트 줄이 시장과 무관하게 늘 KR 국면을 읽음"),
 ]
 
 exec(compile(src[:a] + "\nM = MGR_M\n" + src[b:], IMPL, "exec"), {"__name__": "r1i_mgr_mut", "MGR_M": MGR_M})
