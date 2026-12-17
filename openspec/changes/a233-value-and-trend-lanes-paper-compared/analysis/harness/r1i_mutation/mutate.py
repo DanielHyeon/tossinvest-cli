@@ -285,14 +285,26 @@ def gc_stale_verdict(name, alive):
     return "keep" if alive(int(m.group(1))) else "remove"
 
 
-def rm_loud(p, what):
-    # 지우기 — 없으면 조용히, 실패는 삼키지 않고 한 줄로 찍음.
+def rm_note(p, what):
+    # 지우기 — 없으면 None, 실패는 삼키지 않고 찍을 한 줄을 돌려줌(찍기는 부른 쪽이 지우기를 다 마친 뒤에).
     try:
         shutil.rmtree(p)
     except FileNotFoundError:
         pass
     except OSError as e:
-        print(f"CLEANUP-FAILED {what} {p}: {e}", flush=True)
+        return f"CLEANUP-FAILED {what} {p}: {e}"
+    return None
+
+
+def say(lines):
+    # 정리 끝의 찍기 — stdout 이 끊겼으면(세션 종료로 읽는 쪽이 사라짐 · 2026-12-17 23:24 실측) stderr 로, 그것도 끊겼으면 버림.
+    for l in lines:
+        for f in (sys.stdout, sys.stderr):
+            try:
+                print(l, file=f, flush=True)
+                break
+            except OSError:
+                continue
 
 
 def dir_gb(p):
@@ -387,8 +399,7 @@ def main():
     for name in sorted(os.listdir(GC_BASE)) if os.path.isdir(GC_BASE) else []:
         v = gc_stale_verdict(name, gc_alive)
         if v == "remove":
-            rm_loud(os.path.join(GC_BASE, name), "GOCACHE-STALE")
-            print(f"GOCACHE-STALE removed {name}", flush=True)
+            print(rm_note(os.path.join(GC_BASE, name), "GOCACHE-STALE") or f"GOCACHE-STALE removed {name}", flush=True)
         elif v == "skip":
             print(f"GOCACHE-STALE skipped {name}", flush=True)
 
@@ -454,10 +465,10 @@ def main():
     finally:
         for s in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT):
             signal.signal(s, signal.SIG_IGN)  # 정리 도중 신호로 정리가 끊기지 않게
-        rm_loud(ns["MUT"], "copy")
-        if os.path.isdir(gc):
-            print(f"GOCACHE size={dir_gb(gc)}", flush=True)
-        rm_loud(gc, "GOCACHE")
+        # 지우기를 모두 끝낸 뒤에 찍음 — 찍기가 끊긴 stdout 에서 BrokenPipeError 를 내도 캐시가 남지 않게(r1i9 실측: 찍기가 먼저면 남음).
+        size = dir_gb(gc) if os.path.isdir(gc) else None
+        notes = [rm_note(ns["MUT"], "copy"), rm_note(gc, "GOCACHE")]
+        say(([f"GOCACHE size={size}"] if size is not None else []) + [n for n in notes if n])
 
 
 if DISK_SELFCHECK:
