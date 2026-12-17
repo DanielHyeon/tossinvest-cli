@@ -1,0 +1,74 @@
+# a233 r1i8 변이 — 리포트 쓰기 실패 시험(TestR1iReportWriteFailureIsFailure) · 하네스 디스크 문턱
+# 대상 커밋 c8d7e9923(시험 914cde80b + 하네스). 한 번에 한 판, 하네스가 메모리 상한 6G 를 스스로 검.
+
+## 표
+변이 | 판정 | 잡은 시험(need 포함 여부)
+Q6(Manager r1i6) | 시작 커밋 d7ed8e757: SURVIVED(잡은 시험 0 — r1i8-premeasure.txt) → c8d7e9923: CAUGHT | TestR1iReportWriteFailureIsFailure(need 비어 있음)
+P12 | CAUGHT | 잡은 시험: TestR1iIndexDefectOverlapCountsBothSides, TestR1iIndexDefectReportLine, TestReportGoldenAndDeterministic, TestV5dOldLedgerReportUnchanged
+P13 | CAUGHT | 잡은 시험: TestR1iDrawKeepsReadErrors
+P14 | CAUGHT | 잡은 시험: TestR1iDrawKeepsReadErrors
+P15 | CAUGHT | 잡은 시험: TestR1iDrawKeepsReadErrors
+P16 | CAUGHT | 잡은 시험: TestR1iDrawKeepsReadErrors, TestStateRejectsMalformedTree, TestStateRejectsSymlinkedTree, TestStateSignalsNeedFills, TestVerifyCatchesTamper
+P17 | CAUGHT | 잡은 시험: TestR1iDrawKeepsReadErrors, TestR1iReportRefusesTamperedState, TestR1iReportVerifyCannotBeDisabled
+P18 | CAUGHT | 잡은 시험: TestR1iReportWriteFailureIsFailure
+P19 | CAUGHT | 잡은 시험: TestR1iReportWriteFailureIsFailure
+P20 | CAUGHT | 잡은 시험: TestR1iReportWriteFailureIsFailure
+P21 | CAUGHT | 잡은 시험: TestR1iReportWriteFailureIsFailure
+P22 | CAUGHT | 잡은 시험: TestR1iDrawKeepsReadErrors, TestR1iReportEmptyState, TestR1iReportRefusesTamperedState, TestR1iReportVerifyCannotBeDisabled, TestR1iReportWriteFailureIsFailure, TestReportRefusesUnreadableUniverseFetchTime
+
+합계: 구현자 11 CAUGHT(CAUGHT-OTHER 0 · CAUGHT-PANIC 0 · SURVIVED 0 · BUILD-FAIL 0 — 그래서 b 꼴 없음) · Manager Q6 CAUGHT. 앞뒤 대조군 GREEN, 원본 sha256 불변.
+살아남은 변이: 이 로트 시험을 넣은 뒤 0. 처음 살아 있던 것은 Q6 하나(시작 커밋 — 기존 빈 자리, 브리프 배경과 같음).
+P12 ~ P17 은 ④(변이 11개 실제 실행 · DISK after-10)를 채우려고 같이 돌린 기존 갈래 — 이전 판과 같게 CAUGHT.
+구현자 하네스 91 전체는 돌리지 않음(브리프 — Manager 가 최종 병합 트리에서 돌림).
+A/B: not-applicable — 생산 토큰 같음(r1i8-token-hash.txt: d7ed8e757 ↔ 914cde80b · c8d7e9923 「같음」).
+
+## 구현자 하네스 전문
+$ date; git rev-parse HEAD
+2026-12-17T21:19:32+09:00
+c8d7e992348be19e41598eb8286f53ca3991af88
+$ df -h / /mnt/D
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p3  411G  253G  137G  65% /
+/dev/nvme1n1p1  423G   89G  313G  23% /mnt/D
+$ python3 -I <구현자 하네스 r1i_mutation> <워크트리> P12 P13 P14 P15 P16 P17 P18 P19 P20 P21 P22
+DISK start gocache=147.1 tmp=147.1 root=335.2
+SOURCE sha256 98820fbfc083de4f56b91e445c12807da84b10d73ec5c35be37c47f5d07937d0
+CONTROL (무변이) SURVIVED []
+P12 CAUGHT | 6번: 겹친 날 0 에도 꼬리를 붙임 | need TestR1iIndexDefectOverlapCountsBothSides, TestR1iIndexDefectReportLine | 잡은 시험: TestR1iIndexDefectOverlapCountsBothSides, TestR1iIndexDefectReportLine, TestReportGoldenAndDeterministic, TestV5dOldLedgerReportUnchanged
+P13 CAUGHT | 그리기가 시장 목록 실패를 무시 | need TestR1iDrawKeepsReadErrors | 잡은 시험: TestR1iDrawKeepsReadErrors
+P14 CAUGHT | 그리기가 단계 읽기 실패를 무시 | need TestR1iDrawKeepsReadErrors | 잡은 시험: TestR1iDrawKeepsReadErrors
+P15 CAUGHT | 그리기가 기준일 뒤 단계의 읽기 실패도 봄 | need TestR1iDrawKeepsReadErrors | 잡은 시험: TestR1iDrawKeepsReadErrors
+P16 CAUGHT | 읽기가 시장 목록 실패를 버림(판정 · 그리기 둘 다 못 봄) | need TestR1iDrawKeepsReadErrors | 잡은 시험: TestR1iDrawKeepsReadErrors, TestStateRejectsMalformedTree, TestStateRejectsSymlinkedTree, TestStateSignalsNeedFills, TestVerifyCatchesTamper
+P17 CAUGHT | 거부 머리 글자 바꿈 | need TestR1iReportRefusesTamperedState | 잡은 시험: TestR1iDrawKeepsReadErrors, TestR1iReportRefusesTamperedState, TestR1iReportVerifyCannotBeDisabled
+P18 CAUGHT | 쓰기 오류를 버림(Q6 와 같은 뜻) | need TestR1iReportWriteFailureIsFailure | 잡은 시험: TestR1iReportWriteFailureIsFailure
+P19 CAUGHT | 쓰기 오류를 뜻 없는 다른 오류로(무엇이 실패했는지 사라짐) | need TestR1iReportWriteFailureIsFailure | 잡은 시험: TestR1iReportWriteFailureIsFailure
+P20 CAUGHT | 쓰기에 실패하면 다시 한 번 씀 | need TestR1iReportWriteFailureIsFailure | 잡은 시험: TestR1iReportWriteFailureIsFailure
+P21 CAUGHT | 한 바이트라도 썼으면 성공으로 봄 | need TestR1iReportWriteFailureIsFailure | 잡은 시험: TestR1iReportWriteFailureIsFailure
+DISK after-10 gocache=146.4 tmp=146.4 root=335.2
+P22 CAUGHT | cli 가 report 오류를 stderr 에 쓰되 rc 0 | need TestR1iReportWriteFailureIsFailure | 잡은 시험: TestR1iDrawKeepsReadErrors, TestR1iReportEmptyState, TestR1iReportRefusesTamperedState, TestR1iReportVerifyCannotBeDisabled, TestR1iReportWriteFailureIsFailure, TestReportRefusesUnreadableUniverseFetchTime
+CONTROL-END (무변이) SURVIVED []
+DISK end gocache=146.3 tmp=146.3 root=335.2
+DISK min gocache=146.3 tmp=146.3 root=335.2
+SOURCE sha256 98820fbfc083de4f56b91e445c12807da84b10d73ec5c35be37c47f5d07937d0 unchanged
+합계 CAUGHT 11
+rc=0
+2026-12-17T21:48:30+09:00
+
+## Manager r1i6 하네스 Q6 전문
+$ date; git rev-parse HEAD
+2026-12-17T21:48:30+09:00
+c8d7e992348be19e41598eb8286f53ca3991af88
+$ sha256sum <Manager 하네스>
+77175e301a45d3bf1bc4d4e8b5a77f39e0a65c397f2bb4f4216042edf139e229  /mnt/D/Axipient/workspace/TossOS.worktrees/a233/openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/r1i6_mgr_mutation/mutate.py
+$ python3 -I <Manager r1i6 하네스> <워크트리> Q6
+DISK start gocache=146.3 tmp=146.3 root=335.2
+SOURCE sha256 98820fbfc083de4f56b91e445c12807da84b10d73ec5c35be37c47f5d07937d0
+CONTROL (무변이) SURVIVED []
+Q6 CAUGHT | 리포트 쓰기 오류를 삼킴(잘린 리포트에 rc 0) | need  | 잡은 시험: TestR1iReportWriteFailureIsFailure
+CONTROL-END (무변이) SURVIVED []
+DISK end gocache=146.2 tmp=146.2 root=335.2
+DISK min gocache=146.2 tmp=146.2 root=335.2
+SOURCE sha256 98820fbfc083de4f56b91e445c12807da84b10d73ec5c35be37c47f5d07937d0 unchanged
+합계 CAUGHT 1
+rc=0
+2026-12-17T21:52:41+09:00

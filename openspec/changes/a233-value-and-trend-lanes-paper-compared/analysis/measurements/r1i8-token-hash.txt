@@ -1,0 +1,16 @@
+# a233 r1i8 토큰 해시(브리프 순서 3) — 시작 커밋 d7ed8e757 ↔ 시험 커밋 914cde80b · 하네스 커밋 c8d7e9923. 둘 다 「같음」 — 생산 .go 토큰 · 지시문 · 비시험 파일 바이트 불변(생산 0줄).
+# 이 기록을 담는 기록 커밋은 analysis/ 아래 .txt 만 더하므로 생산 토큰에 닿지 않음(끝 커밋 재실행은 보고에 적음).
+
+## 시험 커밋
+$ python3 -I /mnt/D/Axipient/workspace/TossOS.worktrees/a233/openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/token_hash/token_hash.py /mnt/D/Axipient/workspace/TossOS.worktrees/a233-r1i-report d7ed8e757 914cde80b44f385adb6c819f22ebb94bb4ce5cc9
+d7ed8e7575fb04d432a883f54b7d733ba3dab583 생산 .go 58 파일 · 토큰 115890 · 그 밖 비시험 파일 3 · 전체 해시 e35eee246cdeb3ff4d28fce511fd5861a21780e1fa6d875c36bc8a9348bc2b69
+914cde80b44f385adb6c819f22ebb94bb4ce5cc9 생산 .go 58 파일 · 토큰 115890 · 그 밖 비시험 파일 3 · 전체 해시 e35eee246cdeb3ff4d28fce511fd5861a21780e1fa6d875c36bc8a9348bc2b69
+판정: 같음 — 생산 코드 토큰 · 지시문 · 비시험 파일 바이트가 같다
+rc=0
+
+## 하네스 커밋
+$ python3 -I /mnt/D/Axipient/workspace/TossOS.worktrees/a233/openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/token_hash/token_hash.py /mnt/D/Axipient/workspace/TossOS.worktrees/a233-r1i-report d7ed8e757 c8d7e992348be19e41598eb8286f53ca3991af88
+d7ed8e7575fb04d432a883f54b7d733ba3dab583 생산 .go 58 파일 · 토큰 115890 · 그 밖 비시험 파일 3 · 전체 해시 e35eee246cdeb3ff4d28fce511fd5861a21780e1fa6d875c36bc8a9348bc2b69
+c8d7e992348be19e41598eb8286f53ca3991af88 생산 .go 58 파일 · 토큰 115890 · 그 밖 비시험 파일 3 · 전체 해시 e35eee246cdeb3ff4d28fce511fd5861a21780e1fa6d875c36bc8a9348bc2b69
+판정: 같음 — 생산 코드 토큰 · 지시문 · 비시험 파일 바이트가 같다
+rc=0
