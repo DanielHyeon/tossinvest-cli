@@ -78,9 +78,11 @@ type officialSupplier struct {
 	deferred []string                      // 공시 한도로 「갱신 못 함」(D10 72) · 메우기 「원문 없음」(D12 추가 4)이 된 종목 — 단계 · 사유마다 한 줄, run 이 stdout 에 냄
 }
 
-// newOfficialSupplier 는 지수 일봉과 D 달력으로 거래일 목록을 만듦. 하나라도 못 받으면 오류 — 그 시장 그날은 판정 불가이고 아무것도 쓰지 않음
-// (기본 창 StandardSession 이나 직전 목록으로 대신하지 않음).
-func newOfficialSupplier(ctx context.Context, a *officialAdapter, rec *sourceRecorder, m Market, root, day string) (*officialSupplier, error) {
+// newOfficialSupplier 는 지수 일봉 · D 달력 · 직전 영업일 사슬로 거래일 목록을 만듦. 하나라도 못 받으면 오류 — 그 시장 그날은 판정 불가이고 아무것도 쓰지 않음
+// (기본 창 StandardSession 으로 대신하지 않음). prev 는 그 시장의 검증 결과(verifyState — 쓴 단계 · 마지막 단계의 거래일 목록, 단계가 없으면 빈 값).
+// 거래일 목록 = 사슬의 날 ∪ 마지막 단계에 저장된 목록 ∪ 지수 봉 날짜(D 미만) ∪ {D}(r1i ⑤ — 지수 봉에 구멍이 난 거래일도 목록에 남아
+// 국면 가드가 그 구멍을 셈, 사슬의 날은 지수 봉이 없어도 Run 이 메움).
+func newOfficialSupplier(ctx context.Context, a *officialAdapter, rec *sourceRecorder, m Market, root, day string, prev verifiedMarket) (*officialSupplier, error) {
 	s := &officialSupplier{ctx: ctx, a: a, rec: rec, m: m, root: root, day: day, disc: disclosureMissing{},
 		sessions: map[string]officialSessionDay{}, cals: map[string]*SessionDay{}}
 	ix := supplyIndex[m]
@@ -111,23 +113,91 @@ func newOfficialSupplier(ctx context.Context, a *officialAdapter, rec *sourceRec
 	}
 	s.sessions[day], s.cals[day] = cal.Day, sd
 	s.index = officialDailyBars(res.Bars)
+	chain, err := s.chainDays(prev)
+	if err != nil {
+		return nil, err
+	}
 	seen := map[string]bool{day: true}
 	s.days = []string{day}
-	for _, b := range s.index {
-		d, err := dailyDate(markets[m], b.Timestamp)
-		if err != nil {
-			return nil, fmt.Errorf("a233: %s index daily: %w", m, err)
-		}
-		// d < day 는 방어용, 도달 경로 없음 — official.go Daily 가 AsOf(=day) 뒤 봉을 이미 버리고(kept: localDate(b) <= req.AsOf),
-		// day 자신은 seen 에 먼저 넣어 둠.
+	// add 는 D 미만의 날을 한 번씩 더함 — day 자신은 seen 에 먼저 넣어 둠.
+	add := func(d string) {
 		if d < day && !seen[d] {
 			seen[d] = true
 			s.days = append(s.days, d)
 		}
 	}
+	for _, d := range chain {
+		add(d)
+	}
+	for _, d := range prev.days {
+		add(d) // 마지막 단계의 목록(검증한 저장본) — 지난 실행이 사슬로 넣은 날(지수 봉 없는 날 포함)이 다음 실행에서 빠지지 않게
+	}
+	for _, b := range s.index {
+		d, err := dailyDate(markets[m], b.Timestamp)
+		if err != nil {
+			return nil, fmt.Errorf("a233: %s index daily: %w", m, err)
+		}
+		// d < day 는 방어용, 도달 경로 없음 — official.go Daily 가 AsOf(=day) 뒤 봉을 이미 버림(kept: localDate(b) <= req.AsOf).
+		add(d)
+	}
 	sort.Strings(s.days)
 	s.shared = rec.take()
 	return s, nil
+}
+
+// tradingDaysUndecidable 은 직전 영업일 사슬로 거래일을 못 정했을 때의 사유 글자임(오류 문구에 글자 그대로 들어감).
+const tradingDaysUndecidable = "trading_days_undecidable"
+
+// chainDays 는 D 달력의 직전 영업일(P1)부터 공식 달력의 previousBusinessDay 를 거꾸로 따라가 마지막으로 쓴 날 L 까지의 날을 돌려줌(P1, P2, …, L).
+// 단계가 없거나 L ≥ D 면 P1 만(추가 호출 0). 사슬은 L 에 정확히 닿아야 하고(P_k < L 은 L 을 건너뛴 것), 걸음은 maxFillDays+1 이 상한
+// (넘으면 Run 의 「missing trading days … (max 10)」 와 같은 뜻 — 빠진 거래일이 상한을 넘음). 직전 영업일이 비었거나 날짜가 아니거나
+// 그날보다 앞서지 않으면 · 사슬 위 지난 날 달력이 OK 가 아니면 오류(trading_days_undecidable — 그 시장 그날 실행 오류, 아무것도 안 씀).
+// 인증 걸쇠는 기존 문구 그대로, 호출 상한 · 일시 실패는 사유에 실음(run 의 failed 가 상한 안내를 덧붙임 — 판정은 하나).
+func (s *officialSupplier) chainDays(prev verifiedMarket) ([]string, error) {
+	last := ""
+	if n := len(prev.refs); n > 0 {
+		last = prev.refs[n-1].day
+	}
+	undecidable := func(why string, args ...any) error {
+		return fmt.Errorf("a233: %s %s %s: %s — 그 시장 그날 실행 오류, 아무것도 안 씀", s.m, s.day, tradingDaysUndecidable, fmt.Sprintf(why, args...))
+	}
+	var out []string
+	for cur := s.day; ; {
+		p := s.sessions[cur].PreviousBusinessDay
+		if !officialValidDate(p) || p >= cur {
+			return nil, undecidable("%s 달력의 직전 영업일 %q 이 날짜가 아니거나 그날보다 앞서지 않음", cur, p)
+		}
+		if last == "" || last >= s.day {
+			return []string{p}, nil
+		}
+		if p < last {
+			return nil, undecidable("직전 영업일 사슬이 마지막으로 쓴 날 %s 를 건너뜀(%s 의 직전 영업일 %s)", last, cur, p)
+		}
+		out = append(out, p)
+		if p == last {
+			return out, nil
+		}
+		// 걸음 상한: 사슬이 L 아닌 날을 maxFillDays+1 개 모으면 빠진 거래일이 상한을 넘은 것 — 더 부르지 않음.
+		if len(out) > maxFillDays {
+			return nil, undecidable("직전 영업일 사슬이 %d 걸음 안에 마지막으로 쓴 날 %s 에 닿지 않음 — 빠진 거래일이 %d 일을 넘음(max %d)", maxFillDays+1, last, maxFillDays, maxFillDays)
+		}
+		res, err := s.a.Calendar(s.ctx, string(s.m), p)
+		if err != nil {
+			return nil, err
+		}
+		if s.a.AuthStopped() {
+			return nil, errors.New("a233: official API auth failed — run stopped, nothing written")
+		}
+		if res.Status != officialStatusOK {
+			return nil, undecidable("사슬 위 지난 날 %s 달력 %s (%s)", p, res.Status, res.Reason)
+		}
+		sd := officialToSession(s.m, res.Day)
+		if sd == nil {
+			return nil, undecidable("사슬 위 지난 날 %s 달력 창이 분 경계가 아님", p)
+		}
+		s.sessions[p], s.cals[p] = res.Day, sd // 그날 단계를 메울 때 다시 부르지 않음(calendar 가 이 값을 씀)
+		cur = p
+	}
 }
 
 // officialToSession 은 달력 정규장 창을 계산 계층의 달력 입력(현지 HH:MM)으로 바꿈.

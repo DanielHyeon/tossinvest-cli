@@ -310,3 +310,82 @@ FAIL
 FAIL
 FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-r1i-red-1530201	0.480s
 FAIL
+
+## r1i 이어 하기 — ⑤ 사슬 · 합집합 · 메우기 · trading_days_undecidable · (3) 다시 계산 실패 분류 RED (2026-12-17)
+# 하네스: analysis/harness/r1i_scan/red_chain.py <wt> f068a01f3 — 지금 시험 · 스텁 + 시작 커밋 생산 코드(supply_official.go · verify_gate.go · run_cmd.go, shim 은 서명 · 칸만)
+# PASS 는 대조군(단계 없음 · L=P1 · L=D 의 호출 1 · 봉 있는 대조 · 같은 판 · verify · 판 모양 틀림)만 — 나머지 전부 FAIL
+# 명령: go test -count=1 -run 'TestR1i(Chain|RecomputeFailureEdition)' -v .  (rc 1)
+    r1i_chain_test.go:84: err = <nil>
+        want a233: KR 2025-10-27 trading_days_undecidable: 2025-10-27 달력의 직전 영업일 "" 이 날짜가 아니거나 그날보다 앞서지 않음 — 그 시장 그날 실행 오류, 아무것도 안 씀
+    r1i_chain_test.go:84: err = <nil>
+        want a233: KR 2025-10-27 trading_days_undecidable: 2025-10-27 달력의 직전 영업일 "20251026" 이 날짜가 아니거나 그날보다 앞서지 않음 — 그 시장 그날 실행 오류, 아무것도 안 씀
+    r1i_chain_test.go:84: err = <nil>
+        want a233: KR 2025-10-27 trading_days_undecidable: 2025-10-27 달력의 직전 영업일 "2025-10-27" 이 날짜가 아니거나 그날보다 앞서지 않음 — 그 시장 그날 실행 오류, 아무것도 안 씀
+    r1i_chain_test.go:84: err = <nil>
+        want a233: KR 2025-10-27 trading_days_undecidable: 2025-10-27 달력의 직전 영업일 "2025-10-28" 이 날짜가 아니거나 그날보다 앞서지 않음 — 그 시장 그날 실행 오류, 아무것도 안 씀
+    r1i_chain_test.go:84: err = <nil>
+        want a233: KR 2025-10-27 trading_days_undecidable: 2025-10-26 달력의 직전 영업일 "" 이 날짜가 아니거나 그날보다 앞서지 않음 — 그 시장 그날 실행 오류, 아무것도 안 씀
+    r1i_chain_test.go:84: err = <nil>
+        want a233: KR 2025-10-27 trading_days_undecidable: 사슬 위 지난 날 2025-10-25 달력 unconfirmed (official_api_404) — 그 시장 그날 실행 오류, 아무것도 안 씀
+    r1i_chain_test.go:84: err = <nil>
+        want a233: KR 2025-10-27 trading_days_undecidable: 사슬 위 지난 날 2025-10-26 달력 closed (today_date_mismatch) — 그 시장 그날 실행 오류, 아무것도 안 씀
+    r1i_chain_test.go:84: err = <nil>
+        want a233: KR 2025-10-27 trading_days_undecidable: 사슬 위 지난 날 2025-10-26 달력 undecidable (regular_market_missing) — 그 시장 그날 실행 오류, 아무것도 안 씀
+    r1i_chain_test.go:84: err = <nil>
+        want a233: KR 2025-10-27 trading_days_undecidable: 직전 영업일 사슬이 마지막으로 쓴 날 2025-10-24 를 건너뜀(2025-10-26 의 직전 영업일 2025-10-23) — 그 시장 그날 실행 오류, 아무것도 안 씀
+    r1i_chain_test.go:84: err = <nil>
+        want a233: KR 2025-10-27 trading_days_undecidable: 직전 영업일 사슬이 마지막으로 쓴 날 2025-10-26 를 건너뜀(2025-10-27 의 직전 영업일 2025-10-25) — 그 시장 그날 실행 오류, 아무것도 안 씀
+    r1i_chain_test.go:84: err = <nil>
+        want a233: KR 2025-10-27 trading_days_undecidable: 직전 영업일 사슬이 11 걸음 안에 마지막으로 쓴 날 2025-10-15 에 닿지 않음 — 빠진 거래일이 10 일을 넘음(max 10) — 그 시장 그날 실행 오류, 아무것도 안 씀
+=== NAME  TestR1iChainRejects
+    r1i_chain_test.go:92: cap case passed
+--- FAIL: TestR1iChainRejects (0.48s)
+    --- FAIL: TestR1iChainRejects/row_1:_D_prev_empty (0.05s)
+    --- FAIL: TestR1iChainRejects/row_1:_D_prev_not_a_date (0.04s)
+    --- FAIL: TestR1iChainRejects/row_1:_D_prev_on_that_day (0.05s)
+    --- FAIL: TestR1iChainRejects/row_1:_D_prev_after_that_day (0.03s)
+    --- FAIL: TestR1iChainRejects/row_1_on_the_chain:_past_day_prev_empty (0.03s)
+    --- FAIL: TestR1iChainRejects/row_2:_past_day_calendar_missing_(404) (0.04s)
+    --- FAIL: TestR1iChainRejects/row_2:_past_day_calendar_closed (0.04s)
+    --- FAIL: TestR1iChainRejects/row_2:_past_day_regular_window_missing (0.04s)
+    --- FAIL: TestR1iChainRejects/row_3:_chain_skips_L (0.04s)
+    --- FAIL: TestR1iChainRejects/row_3:_P1_already_before_L (0.04s)
+    --- FAIL: TestR1iChainRejects/step_cap:_11_missing_days (0.04s)
+    r1i_chain_test.go:130: calendar calls [2025-10-27], want [2025-10-27 2025-10-26 2025-10-25 2025-10-24 2025-10-23 2025-10-22 2025-10-21 2025-10-20 2025-10-19 2025-10-18 2025-10-17]
+    r1i_chain_test.go:134: trading-day list lacks 2025-02-10
+--- FAIL: TestR1iChainListAndCalls (0.18s)
+    --- PASS: TestR1iChainListAndCalls/no_stages (0.04s)
+    --- PASS: TestR1iChainListAndCalls/L_=_P1 (0.04s)
+    --- PASS: TestR1iChainListAndCalls/L_=_D (0.03s)
+    --- FAIL: TestR1iChainListAndCalls/10_missing_days_(cap_boundary) (0.04s)
+    --- FAIL: TestR1iChainListAndCalls/stored_list_day_outside_index_and_chain (0.04s)
+    r1i_chain_test.go:257: d0 regime {AsOf:2026-06-09 Regime:offense Reason: Code: Bars:250 LastBarDate:2026-06-09 CloseSource:KR 종목 일봉 = NXT 08:01 시가 ~ 20:00 종가 · KOSPI 지수 일봉 = 정규장(측정 2026-12-07) IndexBarMissing: IndexBarMalformed:}, want code index_bar_missing on 2026-06-08
+    r1i_chain_test.go:257: d0 regime {AsOf:2026-06-09 Regime:offense Reason: Code: Bars:250 LastBarDate:2026-06-09 CloseSource:KR 종목 일봉 = NXT 08:01 시가 ~ 20:00 종가 · KOSPI 지수 일봉 = 정규장(측정 2026-12-07) IndexBarMissing: IndexBarMalformed:}, want code index_bar_missing on 2026-06-08
+--- FAIL: TestR1iChainHoleIsIndexBarMissingOnRun (0.26s)
+    --- PASS: TestR1iChainHoleIsIndexBarMissingOnRun/control:_bar_present (0.09s)
+    --- FAIL: TestR1iChainHoleIsIndexBarMissingOnRun/hole,_next_run_bar_filled=yes (0.08s)
+    --- FAIL: TestR1iChainHoleIsIndexBarMissingOnRun/hole,_next_run_bar_filled=no (0.06s)
+    r1i_chain_test.go:288: d0 regime {AsOf:2026-06-09 Regime:offense Reason: Code: Bars:250 LastBarDate:2026-06-04 CloseSource:KR 종목 일봉 = NXT 08:01 시가 ~ 20:00 종가 · KOSPI 지수 일봉 = 정규장(측정 2026-12-07) IndexBarMissing: IndexBarMalformed:}, want code regime_bar_stale with last bar 2026-06-04
+    r1i_chain_test.go:291: d0 new buys 2 on an unjudged day, want 0
+--- FAIL: TestR1iChainRegimeBarStaleNowFires (0.10s)
+    r1i_chain_test.go:306: 2026-06-10 fills not backfilled: stat /tmp/TestR1iChainBackfillsDayWithoutIndexBar1608230976/011/state/days/KR/2026-06-10/fills/accounts.json: no such file or directory
+--- FAIL: TestR1iChainBackfillsDayWithoutIndexBar (0.14s)
+    r1i_chain_test.go:332: rc 1 err "a233-lane-paper-compare: a233: KR has 12 missing trading days before 2025-10-27 (max 10) — not filling (HTTP attempts 3)\n", want the chain cap message first (not Run's missing trading days)
+--- FAIL: TestR1iChainCapBeforeRunMissingDays (0.06s)
+    r1i_chain_test.go:399: err "state_unreadable: KR 2026-02-24 fills: 다시 계산 실패: a233: stage input is KR 2026-02-24 signals, want KR 2026-02-24 fills — 이 단계에 찍힌 규칙 판 2000-01-01 (sha256 abababababab)" lacks "state_other_edition: KR 2026-02-24 fills: 다시 계산 실패: "
+    r1i_chain_test.go:399: err "state_unreadable: KR 2026-02-24 fills: 다시 계산 실패: a233: stage input is KR 2026-02-24 signals, want KR 2026-02-24 fills — 이 단계에 찍힌 규칙 판 2000-01-01 (sha256 abababababab)" lacks " — 이 단계를 쓴 규칙 판 2000-01-01 (sha256 abababababababababababababababababababababababababababababababab) · 지금 판 2026-12-15 (sha256 d42dbbc5b5724afb5a90394e4cee3a0a1b5dcb19f203037b681fa8410bcb2b52) — 이어 가려면 새 상태 폴더에서 다시 시작: --state "
+    r1i_chain_test.go:399: err "state_unreadable: KR 2026-02-24 fills: 다시 계산 실패: a233: stage input is KR 2026-02-24 signals, want KR 2026-02-24 fills — 이 단계에 찍힌 규칙 판 2000-01-01 (sha256 abababababab)" lacks "-rules-2026-12-15"
+    r1i_chain_test.go:403: err "state_unreadable: KR 2026-02-24 fills: 다시 계산 실패: a233: stage input is KR 2026-02-24 signals, want KR 2026-02-24 fills — 이 단계에 찍힌 규칙 판 2000-01-01 (sha256 abababababab)" says state_unreadable
+    r1i_chain_test.go:399: err "state_unreadable: KR 2026-02-24 fills: 다시 계산 실패: a233: stage input is KR 2026-02-24 signals, want KR 2026-02-24 fills" lacks "state_other_edition: KR 2026-02-24 fills: 다시 계산 실패: "
+    r1i_chain_test.go:399: err "state_unreadable: KR 2026-02-24 fills: 다시 계산 실패: a233: stage input is KR 2026-02-24 signals, want KR 2026-02-24 fills" lacks " — 이 단계를 쓴 규칙 판 없음(판 기록 전 옛 기록) · 지금 판 2026-12-15 (sha256 d42dbbc5b5724afb5a90394e4cee3a0a1b5dcb19f203037b681fa8410bcb2b52) — 이어 가려면 새 상태 폴더에서 다시 시작: --state "
+    r1i_chain_test.go:399: err "state_unreadable: KR 2026-02-24 fills: 다시 계산 실패: a233: stage input is KR 2026-02-24 signals, want KR 2026-02-24 fills" lacks "-rules-2026-12-15"
+    r1i_chain_test.go:403: err "state_unreadable: KR 2026-02-24 fills: 다시 계산 실패: a233: stage input is KR 2026-02-24 signals, want KR 2026-02-24 fills" says state_unreadable
+--- FAIL: TestR1iRecomputeFailureEdition (1.67s)
+    --- FAIL: TestR1iRecomputeFailureEdition/other_edition_(run) (0.01s)
+    --- FAIL: TestR1iRecomputeFailureEdition/no_stamp_(run) (0.01s)
+    --- PASS: TestR1iRecomputeFailureEdition/same_edition_(run) (0.01s)
+    --- PASS: TestR1iRecomputeFailureEdition/other_edition_(verify) (0.01s)
+    --- PASS: TestR1iRecomputeFailureEdition/malformed_stamp_(run) (0.01s)
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-r1i-redc-2903140	2.901s
+FAIL

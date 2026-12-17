@@ -28,10 +28,12 @@ const stateDiffMax = 20
 // stateDiffValueMax 는 불일치 목록 한 칸(저장값 · 다시 계산한 값)의 글자 상한임 — 넘으면 잘라 「…」.
 const stateDiffValueMax = 120
 
-// verifiedMarket 은 시장 하나의 검증 결과임: 쓴 단계(순서대로)와 마지막 단계까지 다시 계산한 원장(단계가 없으면 NewLedger()).
+// verifiedMarket 은 시장 하나의 검증 결과임: 쓴 단계(순서대로) · 마지막 단계까지 다시 계산한 원장(단계가 없으면 NewLedger()) ·
+// 마지막 단계에 저장된 거래일 목록(day.trading_days — 공급자가 다음 실행의 목록에 합침, 단계가 없으면 nil).
 type verifiedMarket struct {
 	refs   []stageRef
 	ledger Ledger
+	days   []string
 }
 
 // verifyState 는 상태 루트 전체(두 시장)를 검증함. 돌려주는 원장은 다시 계산한 값 — 이어 쓰는 쪽(Run)은 파일을 다시 읽지 않고 이것을 씀
@@ -47,6 +49,7 @@ func verifyState(root string, cur *RulesStamp) (map[Market]verifiedMarket, int, 
 			return nil, n, fmt.Errorf("%s: %s: %w", stateUnreadable, m, err)
 		}
 		prev := NewLedger()
+		var lastIn []byte
 		for _, ref := range refs {
 			where := fmt.Sprintf("%s %s", m, ref.day)
 			stored, err := readStage(ref)
@@ -62,15 +65,32 @@ func verifyState(root string, cur *RulesStamp) (map[Market]verifiedMarket, int, 
 			got, next, err := computeStage(prev, m, ref.day, ref.stage, stored[0])
 			// 갈렸을 때만 그 단계에 찍힌 규칙 판을 덧붙임 — 판이 달라도 바이트가 같으면 통과.
 			if err != nil {
+				// run 에서 그 단계에 찍힌 판이 지금 판과 다르거나 없으면 다른 판 기록(다시 계산이 지금 규칙으로 안 되는 것) — 같거나 verify 면 못 읽음.
+				if tail, other := otherEditionTail(root, stored[0], cur); other {
+					return nil, n, fmt.Errorf("%s: %s %s: 다시 계산 실패: %w%s", stateOtherEdition, where, ref.stage, err, tail)
+				}
 				return nil, n, fmt.Errorf("%s: %s %s: 다시 계산 실패: %w%s", stateUnreadable, where, ref.stage, err, rulesStampNote(stored[0]))
 			}
 			if err := stageDiffError(root, where, ref.stage, got, stored, cur); err != nil {
 				return nil, n, err
 			}
-			prev = next
+			prev, lastIn = next, stored[0]
 			n++
 		}
-		out[m] = verifiedMarket{refs: refs, ledger: prev}
+		vm := verifiedMarket{refs: refs, ledger: prev}
+		if lastIn != nil {
+			var in struct {
+				Day struct {
+					TradingDays []string `json:"trading_days"`
+				} `json:"day"`
+			}
+			// 방어용 — 같은 바이트를 computeStage 가 이미 해석했음.
+			if err := json.Unmarshal(lastIn, &in); err != nil {
+				return nil, n, fmt.Errorf("%s: %s %s: %w", stateUnreadable, m, refs[len(refs)-1].name(), err)
+			}
+			vm.days = in.Day.TradingDays
+		}
+		out[m] = vm
 	}
 	return out, n, nil
 }
@@ -96,29 +116,33 @@ func stageDiffError(root, where, stage string, got, stored [3][]byte, cur *Rules
 	}
 	head := fmt.Sprintf("%s %s/%s 이 다시 계산한 값과 다름 — 처음 갈린 곳: %s", where, stage, stateFiles[first], firstDiff(first, got[first], stored[first]))
 	reason, tail := stateMismatch, rulesStampNote(stored[0])
-	if cur != nil {
-		if was := storedStamp(stored[0]); was == nil || *was != *cur {
-			wasText := "없음(판 기록 전 옛 기록)"
-			if was != nil {
-				wasText = was.Edition + " (sha256 " + was.SHA256 + ")"
-			}
-			reason = stateOtherEdition
-			tail = fmt.Sprintf(" — 이 단계를 쓴 규칙 판 %s · 지금 판 %s (sha256 %s) — 이어 가려면 새 상태 폴더에서 다시 시작: --state %s",
-				wasText, cur.Edition, cur.SHA256, otherEditionRoot(root, *cur))
-		}
+	if t, other := otherEditionTail(root, stored[0], cur); other {
+		reason, tail = stateOtherEdition, t
 	}
 	return fmt.Errorf("%s: %s%s\n%s", reason, head, tail, diffListText(rows))
 }
 
-// storedStamp 는 저장된 inputs.json 의 규칙 판임(없거나 모양이 틀리면 nil — 모양이 틀린 판은 computeStage 가 이미 거절함).
-func storedStamp(inRaw []byte) *RulesStamp {
+// otherEditionTail 은 run(cur != nil)에서 그 단계에 찍힌 규칙 판이 지금 판과 다르거나 없을 때 오류 끝에 붙일 문장임(두 판 · 해시 · 제안 폴더).
+// verify(cur nil) · 같은 판 · inputs.json 을 못 읽음 · 판 모양이 틀림이면 ("", false) — 그때는 손상(state_mismatch · state_unreadable)으로 둠.
+func otherEditionTail(root string, inRaw []byte, cur *RulesStamp) (string, bool) {
+	if cur == nil {
+		return "", false
+	}
 	var in struct {
 		Rules *RulesStamp `json:"rules"`
 	}
-	if json.Unmarshal(inRaw, &in) != nil || in.Rules == nil || checkRulesStamp(in.Rules, "", "", "") != nil {
-		return nil
+	if json.Unmarshal(inRaw, &in) != nil || (in.Rules != nil && checkRulesStamp(in.Rules, "", "", "") != nil) {
+		return "", false
 	}
-	return in.Rules
+	wasText := "없음(판 기록 전 옛 기록)"
+	if was := in.Rules; was != nil {
+		if *was == *cur {
+			return "", false
+		}
+		wasText = was.Edition + " (sha256 " + was.SHA256 + ")"
+	}
+	return fmt.Sprintf(" — 이 단계를 쓴 규칙 판 %s · 지금 판 %s (sha256 %s) — 이어 가려면 새 상태 폴더에서 다시 시작: --state %s",
+		wasText, cur.Edition, cur.SHA256, otherEditionRoot(root, *cur)), true
 }
 
 // otherEditionRoot 는 다른 판 단계를 만났을 때 제안하는 새 상태 폴더임: 지금 상태 루트 옆, 이름 = 루트 이름 + "-rules-" + 지금 판 글자.

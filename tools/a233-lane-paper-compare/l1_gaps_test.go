@@ -333,7 +333,7 @@ func TestL1tSupplierAppendsHeldAUS(t *testing.T) {
 	w.f.series[officialStockKey("SYNA", "1d")] = officialDailySeries("USD", runFirstDaily, 320) // 보유 종목 평가용 일봉(후보군 목록에는 없음)
 	a, _ := officialTestAdapter(t, w.f, 1000)
 	at := atKST(next, 12, 0) // US 정규장 마지막 이름표(D 16:00 ET) 뒤
-	s, err := newOfficialSupplier(context.Background(), a, &sourceRecorder{now: func() time.Time { return at }}, MarketUS, w.state, day)
+	s, err := newOfficialSupplier(context.Background(), a, &sourceRecorder{now: func() time.Time { return at }}, MarketUS, w.state, day, verifiedMarket{})
 	if err != nil {
 		t.Fatal(err)
 	}

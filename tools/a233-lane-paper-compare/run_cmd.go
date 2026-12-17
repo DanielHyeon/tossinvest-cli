@@ -201,7 +201,9 @@ func runCommand(vals map[string]string, state string, stdout io.Writer) error {
 	}
 	// 진입 조건(외부 리뷰 지적 2): 공시 세션 · 공식 클라이언트를 열기 전(HTTP 0)에 두 시장 상태 전체를 검증함 — 갈리면 멈추고 아무것도 쓰지 않음.
 	// Run 도 쓰기 전에 같은 함수로 다시 검증하고 그 원장으로 이어 씀(여기서는 호출 전에 거부하려는 것).
-	if _, _, err := verifyState(state, &stamp); err != nil {
+	// 검증 결과(마지막으로 쓴 날 · 그 단계의 거래일 목록)는 공급자의 직전 영업일 사슬에 넘김.
+	vs, _, err := verifyState(state, &stamp)
+	if err != nil {
 		return fmt.Errorf("a233: run refused — %w", err)
 	}
 	var ds *discSession
@@ -232,7 +234,7 @@ func runCommand(vals map[string]string, state string, stdout io.Writer) error {
 		}
 		return err
 	}
-	sup, err := newOfficialSupplier(context.Background(), a, rec, m, state, day)
+	sup, err := newOfficialSupplier(context.Background(), a, rec, m, state, day, vs[m])
 	if err != nil {
 		return failed(err)
 	}

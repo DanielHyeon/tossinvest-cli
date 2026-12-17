@@ -117,7 +117,7 @@ func TestSupplierFutureDaysCancelledIsError(t *testing.T) {
 	w.f.calendar["US|"+day] = usCalendarNextJSON(day, "2025-10-28")
 	w.f.calendar["US|2025-10-28"] = usCalendarNextJSON("2025-10-28", "2025-10-29")
 	a, _ := officialTestAdapter(t, w.f, 100)
-	s, err := newOfficialSupplier(context.Background(), a, lateRec(day), MarketUS, w.state, day)
+	s, err := newOfficialSupplier(context.Background(), a, lateRec(day), MarketUS, w.state, day, verifiedMarket{})
 	if err != nil {
 		t.Fatal(err)
 	}
