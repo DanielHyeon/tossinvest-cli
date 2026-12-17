@@ -1,0 +1,70 @@
+{
+  "file": "tools/a233-lane-paper-compare/regime_cap.go",
+  "source_sha256": "10d32b57449d340e8f771a87871a268d282d4d855e2d2d07eee0d8b5f2a0fbb8",
+  "package": "main",
+  "function": "accountCap",
+  "signature": "accountCap(params=3, results=1)",
+  "start": {
+    "line": 24,
+    "column": 1
+  },
+  "end": {
+    "line": 29,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 25,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 26,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 28,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 26,
+        "column": 10
+      },
+      "text": "laneACap"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 28,
+        "column": 9
+      },
+      "text": "ratio"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 28,
+        "column": 15
+      },
+      "text": "RegimeCap"
+    }
+  ],
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}

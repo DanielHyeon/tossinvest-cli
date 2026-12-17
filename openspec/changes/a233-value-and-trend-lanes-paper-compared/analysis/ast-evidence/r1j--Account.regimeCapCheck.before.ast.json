@@ -1,0 +1,245 @@
+{
+  "file": "tools/a233-lane-paper-compare/regime_cap.go",
+  "source_sha256": "10d32b57449d340e8f771a87871a268d282d4d855e2d2d07eee0d8b5f2a0fbb8",
+  "package": "main",
+  "function": "regimeCapCheck",
+  "receiver": "Account",
+  "signature": "Account.regimeCapCheck(params=4, results=0)",
+  "start": {
+    "line": 106,
+    "column": 1
+  },
+  "end": {
+    "line": 123,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 107,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 112,
+        "column": 2
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "if",
+      "at": {
+        "line": 119,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 108,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 117,
+        "column": 3
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 111,
+        "column": 14
+      },
+      "text": "accountCap"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 112,
+        "column": 5
+      },
+      "text": "a.capDropped"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 113,
+        "column": 26
+      },
+      "text": "a.reduceTo"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 114,
+        "column": 3
+      },
+      "text": "log.event"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 115,
+        "column": 4
+      },
+      "text": "fmt.Sprintf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 115,
+        "column": 76
+      },
+      "text": "FloatString"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 115,
+        "column": 76
+      },
+      "text": "accountCap"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 115,
+        "column": 96
+      },
+      "text": "c.prevJudged"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 115,
+        "column": 128
+      },
+      "text": "capRatio.FloatString"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 116,
+        "column": 5
+      },
+      "text": "fmtMoney"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 116,
+        "column": 30
+      },
+      "text": "fmtMoney"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 116,
+        "column": 56
+      },
+      "text": "fmtMoney"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 119,
+        "column": 5
+      },
+      "text": "b.exposure.Cmp"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 119,
+        "column": 20
+      },
+      "text": "mul"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 119,
+        "column": 24
+      },
+      "text": "add"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 120,
+        "column": 3
+      },
+      "text": "log.event"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 121,
+        "column": 4
+      },
+      "text": "fmt.Sprintf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 121,
+        "column": 48
+      },
+      "text": "capRatio.FloatString"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 121,
+        "column": 73
+      },
+      "text": "fmtMoney"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 121,
+        "column": 98
+      },
+      "text": "fmtMoney"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 110,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 111,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 113,
+        "column": 3
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}
