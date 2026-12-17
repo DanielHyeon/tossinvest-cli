@@ -8,6 +8,8 @@
 # 하지 않은 갈래(브리프 최소 목록 중): report 진입 조건 — 사람 답 대기라 대상 코드가 없음.
 # r1i 이어 하기(⑤ · (3)): 사슬 C · 목록 합집합 U · 검증 결과 넘김 V · 사유 글자 L · 다시 계산 실패 분류 K 를 더하고, 바뀐 앵커(G01 · G08 · G15 · G16)를 새 코드로 옮김.
 #   need 는 글자 그대로 단언하는 시험만(사유 상수 이름 비교 시험 금지 — 브리프 2 「R05/R06 교훈」).
+# r1i 셋째 지시(r1i6 — report 진입 조건 · 6번 겹친 날): 갈래 P 를 더함. 읽기 · 판정을 나눠(readState · judgeState) 옮긴 앵커 G04 를 같은 뜻으로
+#   judgeState 로, 6번이 지운 리포트 줄 셈 R21 을 같은 뜻(malformed 를 안 셈)으로 새 셈에 옮김. 위 「하지 않은 갈래(report 진입 조건)」 는 이제 P 로 함.
 # 실행: python3 -I <this> <워크트리 루트> [--dry] [변이 id ...]   (실호출 0 — 시험은 지어낸 입력 · 저장소 파일만 씀)
 import hashlib, os, shutil, sys
 
@@ -39,6 +41,7 @@ def digest():
 ns["digest"] = digest
 
 VG, ST, RC, VF, SO = "verify_gate.go", "state.go", "run_cmd.go", "verify.go", "supply_official.go"
+RCMD, RT = "report_cmd.go", "report_test.go"
 GD, RG, AD, RP, RV4, RR = "regime_index_guard.go", "regime.go", "account_day.go", "report.go", "report_v4.go", "report_r1i.go"
 REASONS = "TestR1iVerifyReasonsAndList"
 CAP = "TestR1iDiffListCap"
@@ -62,6 +65,23 @@ BACK = "TestR1iChainBackfillsDayWithoutIndexBar"
 CAPRUN = "TestR1iChainCapBeforeRunMissingDays"
 RECOMP = "TestR1iRecomputeFailureEdition"
 RC_VERIFY = "\tvs, _, err := verifyState(state, &stamp)\n\tif err != nil {"
+RSINGLE = "TestR1iReportDrawSingleProductionCall"
+RSHAPE = "TestR1iReportVerifyCannotBeDisabled"
+RHELPER = "TestR1iReportHelperSameDrawFunction"
+RNODISK = "TestR1iReportDrawReadsNoDisk"
+RREFUSE = "TestR1iReportRefusesTamperedState"
+RNOREREAD = "TestR1iReportNoRereadAfterVerify"
+RDRAWERR = "TestR1iDrawKeepsReadErrors"
+OVERLAP = "TestR1iIndexDefectOverlapCountsBothSides"
+P_VERIFY = "\tif _, _, err := judgeState(s, nil); err != nil {\n\t\treturn fmt.Errorf(\"a233: report refused — %w\", err)\n\t}\n"
+P_TRACE = "\ttrace(\"verified\", state)\n"
+P_DRAW = "\tout, err := drawReport(s, asOf)\n\tif err != nil {\n\t\treturn err\n\t}\n"
+P_HELPER = "func Report(root, asOf string) (string, error) {\n\treturn drawReport(readState(root), asOf)\n}\n"
+P_UPTO = ("\n// r1iUpTo 는 변이 전용: 기준일까지 단계만 남긴 값.\nfunc r1iUpTo(s heldState, asOf string) heldState {\n\to := heldState{root: s.root, markets: map[Market]heldMarket{}}\n"
+          "\tfor m, hm := range s.markets {\n\t\tvar st []heldStage\n\t\tfor _, x := range hm.stages {\n\t\t\tif x.ref.day <= asOf {\n\t\t\t\tst = append(st, x)\n\t\t\t}\n\t\t}\n"
+          "\t\to.markets[m] = heldMarket{stages: st, err: hm.err}\n\t}\n\treturn o\n}\n")
+P_MISS = "\t\t\tmiss := g.Code == ReasonIndexBarMissing || g.IndexBarMissing != \"\"\n"
+P_BAD = "\t\t\tbad := g.Code == ReasonIndexBarMalformed || g.IndexBarMalformed != \"\"\n"
 
 STALE_BLOCK = ("\tif stale >= regimeStaleTradingDays {\n\t\tr.Regime, r.Reason, r.Code = RegimeDefense, ReasonRegimeBarStale, ReasonRegimeBarStale\n\t\treturn r, nil\n\t}\n")
 GUARD_BLOCK = ("\t// 지수 봉 가드(외부 리뷰 지적 1) — 기존 두 판정 뒤. 결함 봉 · 구멍이 있으면 그날 국면 판정 불가(매수 금지).\n"
@@ -81,8 +101,8 @@ M = [
      "Run 이 검증 거절을 무시(직접 Run — 트리 불변 · state_mismatch 단언)"),
     ("G03", [(ST, "\tprev := vs[m].ledger\n", "\tprev := NewLedger()\n\tif len(refs) > 0 {\n\t\tif prev, err = readLedger(refs[len(refs)-1]); err != nil {\n\t\t\treturn err\n\t\t}\n\t}\n")], [LEDGER],
      "Run 이 검증한 원장 대신 파일을 다시 읽음(검증 뒤 바뀐 파일로 이어 씀)"),
-    ("G04", [(VG, "\tfor _, m := range []Market{MarketKR, MarketUS} {\n\t\trefs, err := marketStages(root, m)", "\tfor _, m := range []Market{MarketKR} {\n\t\trefs, err := marketStages(root, m)")], [REASONS],
-     "검증이 KR 만 봄"),
+    ("G04", [(VG, "\tfor _, m := range []Market{MarketKR, MarketUS} {\n\t\thm := s.markets[m]", "\tfor _, m := range []Market{MarketKR} {\n\t\thm := s.markets[m]")], [REASONS],
+     "검증이 KR 만 봄(r1i6: 판정 judgeState 의 시장 돌기로 옮김)"),
     ("G05", [(VG, "\tfor i := 1; i < len(stateFiles); i++ {\n\t\tif !bytes.Equal(got[i], stored[i]) {\n\t\t\tfirst = i",
               "\tfor i := 2; i < len(stateFiles); i++ {\n\t\tif !bytes.Equal(got[i], stored[i]) {\n\t\t\tfirst = i")], [REASONS],
      "검증이 signals.json 을 안 봄"),
@@ -131,7 +151,7 @@ M = [
      "리포트 머리 판정 불가 일수가 목록 대신 옛 두 글자"),
     ("R20", [(RV4, "if c := l.acc.Ledger.Progress[m].Regime.Code; regimeUnjudged(c) {", "if c := l.acc.Ledger.Progress[m].Regime.Code; c == ReasonMA200Unavailable || c == ReasonRegimeBarStale {")], [RLINE],
      "연속 경고가 목록 대신 옛 두 글자"),
-    ("R21", [(RR, "c == ReasonIndexBarMissing || c == ReasonIndexBarMalformed {", "c == ReasonIndexBarMissing {")], [RLINE], "리포트 줄이 malformed 를 안 셈"),
+    ("R21", [(RR, P_BAD, "\t\t\tbad := false\n")], [RLINE], "리포트 줄이 malformed 를 안 셈(r1i6: 6번의 새 셈으로 옮김)"),
     ("R22", [(RP, "\tr.indexBarDefectLine(line, perMarket) // 지수 봉 결손 일수(r1i 지적 1) — 0 이어도 냄\n", "")], [RLINE, GOLD], "리포트 줄 호출 삭제"),
     ("R23", [(RR, "if len(days[c]) > 0 {", "if len(days[c]) > 1 {")], [RLINE], "날짜 하나뿐이면 날짜를 안 적음"),
     # ---- r1i 이어 하기: ⑤ 직전 영업일 사슬(chainDays)
@@ -160,6 +180,29 @@ M = [
     ("K02", [(VG, "\t\tif *was == *cur {\n\t\t\treturn \"\", false", "\t\tif false {\n\t\t\treturn \"\", false")], [RECOMP, REFUSE], "같은 판도 다른 판으로"),
     ("K04", [(VG, "(in.Rules != nil && checkRulesStamp(in.Rules, \"\", \"\", \"\") != nil)", "false")], [RECOMP], "판 모양 틀림을 다른 판으로"),
     ("K05", [(VG, "fmt.Errorf(\"%s: %s %s: 다시 계산 실패: %w%s\", stateOtherEdition", "fmt.Errorf(\"%s: %s %s: %w%s\", stateOtherEdition")], [RECOMP], "다른 판 분류에서 「다시 계산 실패」 를 뺌"),
+]
+M += [
+    # ---- r1i6: report 진입 조건(사람 조건 넷) · 6번 겹친 날
+    ("P01", [(RCMD, P_VERIFY, "")], [RREFUSE, RSHAPE], "report 가 검증을 건너뜀"),
+    ("P02", [(RCMD, "; err != nil {\n\t\treturn fmt.Errorf(\"a233: report refused", "; false && err != nil {\n\t\treturn fmt.Errorf(\"a233: report refused")], [RREFUSE, RSHAPE], "검증 오류를 무시하고 그림"),
+    ("P03", [(RCMD, P_VERIFY, ""), (RCMD, P_DRAW, P_DRAW + P_VERIFY)], [RREFUSE, RSHAPE], "그린 뒤에 검증(쓰기 전 거부는 남음)"),
+    ("P04", [(RCMD, P_TRACE, P_TRACE + "\ts = readState(state)\n")], [RNOREREAD, RSHAPE], "검증 뒤 디스크를 다시 읽어 그림"),
+    ("P05", [(RCMD, "\t\treturn fmt.Errorf(\"a233: report refused — %w\", err)\n", "\t\tif out, derr := drawReport(s, asOf); derr == nil {\n\t\t\t_, _ = io.WriteString(stdout, out)\n\t\t}\n\t\treturn fmt.Errorf(\"a233: report refused — %w\", err)\n")],
+     [RREFUSE], "거부하면서 stdout 에 씀"),
+    ("P06", [(RCMD, "judgeState(s, nil)", "judgeState(r1iUpTo(s, asOf), nil)"), (RCMD, "\treturn err\n}\n", "\treturn err\n}\n" + P_UPTO)], [RREFUSE, RSHAPE], "기준일까지만 검증"),
+    ("P07", [(RCMD, "\treturn err\n}\n", "\treturn err\n}\n\n// reportSide 는 변이 전용 옆문.\nfunc reportSide(s heldState) string {\n\tout, _ := drawReport(s, \"\")\n\treturn out\n}\n")], [RSINGLE], "둘째 생산 호출(옆문)"),
+    ("P08", [(RCMD, "import (\n\t\"fmt\"\n\t\"io\"\n)", "import (\n\t\"fmt\"\n\t\"io\"\n\t\"os\"\n)"),
+             (RCMD, "; err != nil {\n\t\treturn fmt.Errorf(\"a233: report refused", "; err != nil && os.Getenv(\"A233_SKIP_VERIFY\") == \"\" {\n\t\treturn fmt.Errorf(\"a233: report refused")], [RSHAPE], "환경변수로 검증을 끔"),
+    ("P09", [(RT, P_HELPER, "func Report(root, asOf string) (string, error) {\n\treturn drawReportCopy(readState(root), asOf)\n}\n\n// drawReportCopy 는 변이 전용 — 시험만 부르는 다른 그리기 함수.\nfunc drawReportCopy(s heldState, asOf string) (string, error) {\n\treturn drawReport(s, asOf)\n}\n")],
+     [RHELPER], "시험 진입점이 다른 그리기 함수를 부름(조건 4)"),
+    ("P10", [(RP, "\t\t\tfiles := st.files\n", "\t\t\tfiles, err := readStage(ref)\n\t\t\tif err != nil {\n\t\t\t\treturn \"\", err\n\t\t\t}\n")], [RNODISK, RNOREREAD], "그리기 안에서 readStage 를 되살림"),
+    ("P11", [(RR, P_MISS, "\t\t\tmiss := g.Code == ReasonIndexBarMissing\n"), (RR, P_BAD, "\t\t\tbad := g.Code == ReasonIndexBarMalformed\n")], [OVERLAP], "6번: 겹친 날을 코드로만 셈(옛 셈)"),
+    ("P12", [(RR, "\t\tif overlap > 0 {", "\t\tif overlap >= 0 {")], [OVERLAP, RLINE], "6번: 겹친 날 0 에도 꼬리를 붙임"),
+    ("P13", [(RP, "\t\thm := s.markets[m]\n\t\tif hm.err != nil {\n\t\t\treturn \"\", hm.err", "\t\thm := s.markets[m]\n\t\tif false && hm.err != nil {\n\t\t\treturn \"\", hm.err")], [RDRAWERR], "그리기가 시장 목록 실패를 무시"),
+    ("P14", [(RP, "\t\t\tif st.err != nil {\n\t\t\t\treturn \"\", fmt.Errorf(\"report:", "\t\t\tif false && st.err != nil {\n\t\t\t\treturn \"\", fmt.Errorf(\"report:")], [RDRAWERR], "그리기가 단계 읽기 실패를 무시"),
+    ("P15", [(RP, "\t\t\tref := st.ref\n\t\t\tif ref.day > asOf {\n\t\t\t\tbreak\n\t\t\t}\n\t\t\tif st.err != nil {", "\t\t\tref := st.ref\n\t\t\tif st.err != nil {\n\t\t\t\treturn \"\", st.err\n\t\t\t}\n\t\t\tif ref.day > asOf {\n\t\t\t\tbreak\n\t\t\t}\n\t\t\tif st.err != nil {")], [RDRAWERR], "그리기가 기준일 뒤 단계의 읽기 실패도 봄"),
+    ("P16", [(VG, "\t\thm := heldMarket{err: err}\n", "\t\thm := heldMarket{}\n\t\t_ = err\n")], [RDRAWERR], "읽기가 시장 목록 실패를 버림(판정 · 그리기 둘 다 못 봄)"),
+    ("P17", [(RCMD, "\"a233: report refused — %w\"", "\"a233: report — %w\"")], [RREFUSE], "거부 머리 글자 바꿈"),
 ]
 M = [(mid, ops, need, desc) for mid, ops, need, desc in M]
 

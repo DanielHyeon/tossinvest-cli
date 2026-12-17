@@ -1058,3 +1058,40 @@ func TestR1iReportEmptyState(t *testing.T) {
 		}
 	}
 }
+
+// TestR1iDrawKeepsReadErrors 는 그리는 함수가 받은 값 안의 읽기 실패를 지금까지(옛 Report)와 같은 자리 · 같은 문구로 냄을 고정함 —
+// 시험 진입점(검증 없음)으로만 닿는 갈래(명령에서는 검증이 먼저 거부): 기준일 안 단계 파일 없음은 「report: <시장> <날>: …」,
+// 기준일 뒤 단계의 실패는 보지 않음(그려짐), 시장 디렉터리 모양이 틀리면 marketStages 문구 그대로.
+func TestR1iDrawKeepsReadErrors(t *testing.T) {
+	clean := realState(t)
+	kr := krWorld(t, dspec{"1050", "1060", "990", "1050", "1000"}).sc.days
+	root := t.TempDir()
+	copyTree(t, clean, root)
+	if err := os.Remove(stagePath(root, MarketKR, kr[300], stageSignals, "signals.json")); err != nil {
+		t.Fatal(err)
+	}
+	_, err := Report(root, kr[301])
+	if want := "report: KR " + kr[300] + ": a233: state signals/signals.json: open "; err == nil || !strings.HasPrefix(err.Error(), want) {
+		t.Errorf("기준일 안 단계 파일 없음: err %v, want prefix %q", err, want)
+	}
+	if _, err := Report(root, kr[299]); err != nil {
+		t.Errorf("기준일 뒤 단계의 실패를 봄: %v", err)
+	}
+	bad := t.TempDir()
+	copyTree(t, clean, bad)
+	if err := os.RemoveAll(filepath.Join(bad, "days", "US")); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(bad, "days", "US"), []byte("x"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	_, err = Report(bad, kr[301])
+	if want := "a233: state " + filepath.Join(bad, "days", "US") + " is not a plain directory"; err == nil || err.Error() != want {
+		t.Errorf("시장 디렉터리 모양: err %v, want %q", err, want)
+	}
+	// 같은 상태를 명령으로 돌리면 검증이 먼저 거부함(사유 글자 state_unreadable).
+	if rc, out, errOut := r1iReportCLI(bad, kr[301]); rc != 1 || out != "" ||
+		errOut != "a233-lane-paper-compare: a233: report refused — state_unreadable: US: a233: state "+filepath.Join(bad, "days", "US")+" is not a plain directory\n" {
+		t.Errorf("명령: rc %d stdout %q stderr %q", rc, out, errOut)
+	}
+}
