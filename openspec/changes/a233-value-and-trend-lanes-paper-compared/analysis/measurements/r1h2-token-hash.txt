@@ -1,0 +1,6 @@
+# a233 r1h2 생산 코드 토큰 해시(브리프 r1h-brief-2 6번) — Manager 도구, 고치지 않고 돌림. 2026-12-17 11:39 KST, 워크트리 a233-r1h
+# 명령: python3 -I /mnt/D/Axipient/workspace/TossOS.worktrees/a233/$C/analysis/harness/token_hash/token_hash.py /mnt/D/Axipient/workspace/TossOS.worktrees/a233-r1h 50c480190 dc76e4747
+# rc 0 · 출력 전문:
+50c480190606f29d01791e11f19209a571214508 생산 .go 54 파일 · 토큰 112765 · 그 밖 비시험 파일 3 · 전체 해시 58a1a865410c8ef5d388a2967fd15c123c84485afcb04f07cfa7d9f06647fa25
+dc76e474751066657b4dbedaf6c677c70d519d0a 생산 .go 54 파일 · 토큰 112765 · 그 밖 비시험 파일 3 · 전체 해시 58a1a865410c8ef5d388a2967fd15c123c84485afcb04f07cfa7d9f06647fa25
+판정: 같음 — 생산 코드 토큰 · 지시문 · 비시험 파일 바이트가 같다
