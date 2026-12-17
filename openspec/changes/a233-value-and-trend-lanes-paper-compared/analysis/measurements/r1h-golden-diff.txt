@@ -1,0 +1,73 @@
+# a233 r1h 골든 diff — 커밋마다 A233_WRITE_REPORT_GOLDEN=1 · A233_WRITE_V5D_OLD_GOLDEN=1 로 다시 쓴 뒤 git diff
+
+## 골든 ① (커밋 ① 63c904a5e 뒤) — 결함 일봉 줄 한 줄씩만
+
+diff --git a/tools/a233-lane-paper-compare/testdata/a233-lot1b-report-golden.txt b/tools/a233-lane-paper-compare/testdata/a233-lot1b-report-golden.txt
+index 361ce3659..853eb565f 100644
+--- a/tools/a233-lane-paper-compare/testdata/a233-lot1b-report-golden.txt
++++ b/tools/a233-lane-paper-compare/testdata/a233-lot1b-report-golden.txt
+@@ -24,6 +24,7 @@
+ - 달력 미수신으로 가격 판정 불가: KR 0일 · US 0일
+ - 청산 판정 불가(exit_unavailable — 분봉 미수신 · 개장 분 미도달 등): KR 0일 · 종목 없음 · US 0일 · 종목 없음
+ - 지연 손절 0건 (KR 0 · US 0) — stop_delayed(기록 코드 delayed_stop) — 분봉 결손 구간의 손절은 잡지 못한다 · 결함 봉(bar_malformed — 기록 코드 minute_invalid, 시장 · 날 · 종목마다 한 번): KR 봉 0 · 종목 없음 · US 봉 0 · 종목 없음 · 결함 봉 뒤 그날 유효 봉 없이 끝난 보유(bar_malformed_no_valid_bar): KR 계좌·종목·날 0건 · US 계좌·종목·날 0건
++- 결함 일봉(daily_bar_malformed — 기록 코드 daily_invalid, 종목 · 날 단위 — 읽기는 첫 결함에서 멈추므로 봉 수가 아님): KR 종목·날 0 · 종목 없음 · US 종목·날 0 · 종목 없음 — 보유 · 대기 종목의 결함 일봉은 단계를 멈추므로(실행 오류) 이 수에 없음
+ - ATR 결측 — 손절선 미정(신규 진입 주문 없음 — 계좌·종목·일 건수와 종목): KR 0 · US 0 · 손절선 0 이하 KR 0 · US 0 · 3 × ATR_eff 가 D 종가의 25% 초과(stop_too_wide) KR 0 · US 0
+ - 52주 고가가 진입가 아래 — 2 ATR 기준 적용(레인 A 진입 체결 건수와 종목): KR 0 · US 0
+ - 손절 · 목표 · 분할 매도 체결(사유 — 규칙 값): KR 3건 · US 1건
+diff --git a/tools/a233-lane-paper-compare/testdata/a233-v5d-old-ledger-report-golden.txt b/tools/a233-lane-paper-compare/testdata/a233-v5d-old-ledger-report-golden.txt
+index 9cf9988af..950e696d5 100644
+--- a/tools/a233-lane-paper-compare/testdata/a233-v5d-old-ledger-report-golden.txt
++++ b/tools/a233-lane-paper-compare/testdata/a233-v5d-old-ledger-report-golden.txt
+@@ -24,6 +24,7 @@
+ - 달력 미수신으로 가격 판정 불가: KR 0일 · US 이 기간 기록 없음
+ - 청산 판정 불가(exit_unavailable — 분봉 미수신 · 개장 분 미도달 등): KR 0일 · 종목 없음 · US 이 기간 기록 없음
+ - 지연 손절 0건 (KR 0 · US 이 기간 기록 없음) — stop_delayed(기록 코드 delayed_stop) — 분봉 결손 구간의 손절은 잡지 못한다 · 결함 봉(bar_malformed — 기록 코드 minute_invalid, 시장 · 날 · 종목마다 한 번): KR 봉 0 · 종목 없음 · US 이 기간 기록 없음 · 결함 봉 뒤 그날 유효 봉 없이 끝난 보유(bar_malformed_no_valid_bar): KR 계좌·종목·날 0건 · US 이 기간 기록 없음
++- 결함 일봉(daily_bar_malformed — 기록 코드 daily_invalid, 종목 · 날 단위 — 읽기는 첫 결함에서 멈추므로 봉 수가 아님): KR 종목·날 0 · 종목 없음 · US 이 기간 기록 없음 — 보유 · 대기 종목의 결함 일봉은 단계를 멈추므로(실행 오류) 이 수에 없음
+ - ATR 결측 — 손절선 미정(신규 진입 주문 없음 — 계좌·종목·일 건수와 종목): KR 4(A M, B Q, A M, B Q) · US 이 기간 기록 없음 · 손절선 0 이하 KR 0 · US 이 기간 기록 없음 · 3 × ATR_eff 가 D 종가의 25% 초과(stop_too_wide) KR 1(A X) · US 이 기간 기록 없음
+ - 52주 고가가 진입가 아래 — 2 ATR 기준 적용(레인 A 진입 체결 건수와 종목): KR 0 · US 이 기간 기록 없음
+ - 손절 · 목표 · 분할 매도 체결(사유 — 규칙 값): KR 0건 · US 이 기간 기록 없음
+
+## 골든 ③ (커밋 ③ 뒤) — 신호 단위 수익 표 끝 설명 줄(+ 빈 줄) 하나씩만 · 표 칸 변화 0
+
+diff --git a/tools/a233-lane-paper-compare/testdata/a233-lot1b-report-golden.txt b/tools/a233-lane-paper-compare/testdata/a233-lot1b-report-golden.txt
+index 853eb565f..deced171c 100644
+--- a/tools/a233-lane-paper-compare/testdata/a233-lot1b-report-golden.txt
++++ b/tools/a233-lane-paper-compare/testdata/a233-lot1b-report-golden.txt
+@@ -104,6 +104,8 @@
+ | B | KR | S | 2026-02-25 (공시 없이 집행) | 1029 | 미도달 | 미도달 |
+ | B-noavg | KR | S | 2026-02-25 (공시 없이 집행) | 1029 | 미도달 | 미도달 |
+ 
++- 표시 없는 값은 최신 신호 단계의 봉 · 「(날짜 단계)」 는 최신 단계에 그 봉이 없어 더 이른 신호 단계(목표일 이후에 쓴 것)에서 찾은 봉
++
+ ## 레인 A 익절(목표가 1/2)
+ 
+ - 전체: 2건 · 평균 보유 1.0거래일 · 그중 절반 불가로 전량 익절 0건
+diff --git a/tools/a233-lane-paper-compare/testdata/a233-v5d-old-ledger-report-golden.txt b/tools/a233-lane-paper-compare/testdata/a233-v5d-old-ledger-report-golden.txt
+index 950e696d5..1c5c1e0ff 100644
+--- a/tools/a233-lane-paper-compare/testdata/a233-v5d-old-ledger-report-golden.txt
++++ b/tools/a233-lane-paper-compare/testdata/a233-v5d-old-ledger-report-golden.txt
+@@ -93,6 +93,8 @@
+ | A | KR | H | 2027-01-04 (공시 없이 집행) | 100 | 미도달 | 미도달 |
+ | A | KR | H | 2027-01-05 (공시 없이 집행) | 100 | 미도달 | 미도달 |
+ 
++- 표시 없는 값은 최신 신호 단계의 봉 · 「(날짜 단계)」 는 최신 단계에 그 봉이 없어 더 이른 신호 단계(목표일 이후에 쓴 것)에서 찾은 봉
++
+ ## 레인 A 익절(목표가 1/2)
+ 
+ - 전체: — · 그중 절반 불가로 전량 익절 0건
+
+## 골든 ④ (커밋 ④ 뒤) — v5d 옛 원장(US 상태 없음) US 갭 요약 줄 하나만 · lot1b 골든은 그대로(US 잰 날 있음)
+
+diff --git a/tools/a233-lane-paper-compare/testdata/a233-v5d-old-ledger-report-golden.txt b/tools/a233-lane-paper-compare/testdata/a233-v5d-old-ledger-report-golden.txt
+index 1c5c1e0ff..048e2eaeb 100644
+--- a/tools/a233-lane-paper-compare/testdata/a233-v5d-old-ledger-report-golden.txt
++++ b/tools/a233-lane-paper-compare/testdata/a233-v5d-old-ledger-report-golden.txt
+@@ -105,7 +105,7 @@
+ | 날짜 | α | β | 판정 |
+ |---|---|---|---|
+ 
+-- 분포(최소 · 중앙 · 최대): α 값 없음 / β 값 없음 · 판정 불가 0일
++- US 기록 없음
+ 
+ ## Form 4 클러스터 플래그(US)
+ 

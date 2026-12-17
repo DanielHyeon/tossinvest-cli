@@ -1,0 +1,23 @@
+# a233 r1h ② 일봉 가드(고가 < 저가) 전 「거부할 정상 입력」 셈 — 시작 커밋 3699b6798 작업 트리(편집 전), 2026-12-17
+# 하네스: openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/r1h_scan/scan.py (사본에서 parseSeries 계측 · 시험 전건 · 메모리 상한 6G · 사본 지움)
+
+## 양성 대조(pos — 지어낸 고가<저가 봉 1 · 고가=저가 봉 1, 그 시험만)
+go test rc 0 ['ok  \tgithub.com/JungHoonGhae/tossinvest-cli/tools/a233-r1h-scan-1236260\t0.004s']
+동적: parseSeries 가 읽은 일봉(값 결함 아님) 해석 2회 · 서로 다른 봉(시험·시장·날짜·네 값) 2 · 시험 1개
+고가 < 저가: 해석 1회 · 서로 다른 봉 1 · 시험 ['TestZZScanDailyPositive']
+고가 = 저가: 해석 1회 · 서로 다른 봉 1 · 시험 1개 ['TestZZScanDailyPositive']
+(참고 · 넣지 않는 검사) 넓은 관계 위반: 서로 다른 봉 1 · 시험 1개 ['TestZZScanDailyPositive']
+
+## 전수(시험 전건 + testdata 정적)
+go test rc 0 ['ok  \tgithub.com/JungHoonGhae/tossinvest-cli/tools/a233-r1h-scan-1227625\t88.725s']
+동적: parseSeries 가 읽은 일봉(값 결함 아님) 해석 894145회 · 서로 다른 봉(시험·시장·날짜·네 값) 86342 · 시험 259개
+고가 < 저가: 해석 0회 · 서로 다른 봉 0 · 시험 []
+고가 = 저가: 해석 113130회 · 서로 다른 봉 18628 · 시험 102개 ['TestAssembleLaneBLogicStopFromDocuments', 'TestAveragingThenStopKeepsEntryStop', 'TestBadBarBlocksBuys', 'TestBadBarDoesNotStopOtherStops', 'TestBadIndexBarGapNotApplied', 'TestBadStockOpenBarGapNotApplied', 'TestBuyBarNotExitJudged', 'TestBuyJudgedFromNextBar', 'TestDailyDefectScope', 'TestDelayedStopCarriesAcrossDays', 'TestDelayedStopMarkClearsOnValidBar', 'TestDelayedStopOnNextValidBar']
+(참고 · 넣지 않는 검사) 넓은 관계 위반: 서로 다른 봉 10 · 시험 8개 ['TestAveragingATRUnavailable', 'TestLaneBAveraging', 'TestLaneSignalsEquityUnavailableIsAnError', 'TestV2HumanStopFour', 'TestV3AppendixC', 'TestV5LadderExhaustedDoesNotBlockOtherSells', 'TestV5LegOrderLeavesBaseAlone', 'TestV5bATRMissingSkipsLegs']
+정적(testdata JSON 27 파일): high·low 객체 40 · 고가 < 저가 0 [] · 고가 = 저가 40 · 해석 불가 0
+
+## 결론
+- 고가 < 저가: 동적 0(해석 0회) · 정적 0 → 가드가 새로 거부할 픽스처 입력 0 — 브리프 멈춤 조건에 안 닿음.
+- 고가 = 저가: 동적 서로 다른 봉 18628(시험 102개) · 정적 40 → 가드는 「<」 라 이 봉들은 그대로 읽혀야 함(시험 TestR1hDailyHighEqualsLowAccepted 가 직접 단언).
+- 넓은 관계(저가 ≤ 시가·종가 ≤ 고가) 위반 10 봉 · 시험 8개 — 넣지 않는 검사(회신 2번 「5.2 실측 뒤」), 참고만.
+- A/B 하네스의 단계 입력은 같은 스위트 실행이 만든 것(r1m_ab prep/run — 시험 전건의 단계 공개)이라 동적 셈에 포함됨.

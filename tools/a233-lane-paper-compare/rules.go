@@ -24,7 +24,7 @@ const (
 	avgVolumeBars = 20  // 거래량 20일 평균(D 제외 직전 20봉)
 )
 
-// parseSeries 는 종목 일봉을 시장 현지 날짜 오름차순으로 해석함. 시가·고가·저가·종가·거래량 중 하나라도 없으면 거절함.
+// parseSeries 는 종목 일봉을 시장 현지 날짜 오름차순으로 해석함. 시가·고가·저가·종가·거래량 중 하나라도 없거나 고가 < 저가면 거절함.
 func parseSeries(m Market, bars []DailyBar) ([]dayBar, error) {
 	mi, ok := markets[m]
 	if !ok {
@@ -45,6 +45,12 @@ func parseSeries(m Market, bars []DailyBar) ([]dayBar, error) {
 			if *f.dst, err = parsePrice(f.name, f.v); err != nil {
 				return nil, err
 			}
+		}
+		// 고가 < 저가 봉은 어떤 공급원에서도 정상일 수 없으므로 값 결함임(외부 리뷰 셋째 묶음 지적 3 「가」, 사람 회신 2026-12-17 3번) —
+		// 건너뛰지 않고 기존 값 결함과 같은 길(후보는 그 종목만 daily_invalid, 보유 · 대기 종목은 단계 오류)로 보냄. 고가 = 저가(상하한가)는 정상.
+		// 넓은 관계(시가 · 종가가 고저 밖)는 넣지 않음 — 첫 실호출(5.2) 실측 뒤에 정함.
+		if d.high.Cmp(d.low) < 0 {
+			return nil, fmt.Errorf("a233: daily bar %s high %s below low %s", date, b.High, b.Low)
 		}
 		if d.vol, err = parseDecimal("daily volume", b.Volume); err != nil {
 			return nil, err

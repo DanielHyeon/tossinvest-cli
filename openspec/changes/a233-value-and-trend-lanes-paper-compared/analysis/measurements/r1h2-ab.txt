@@ -1,0 +1,18 @@
+# a233 r1h2 A/B(브리프 r1h-brief-2 8번) — r1h_ab/ab.py, 50c480190 ↔ dc76e4747, 바깥 MemoryMax=6G(하네스 안 go test 도 6G), 2026-12-17 14:16 ~ 14:22 KST
+# 판정: BAD 0 · 바뀐 리포트 0(194 중 194 같음) · OTHER 0. 순번이 갈린 단계 8(TestR1d3NoValidBarCountIgnoresOtherReasons 의 맵 순회 순서 — 네 바이트 묶음의 다중집합이 같음, 50c480190 Manager 판에도 있던 것).
+# 새 쪽에서 뺀 시험 파일 r1h2_report_test.go(새 쪽에만 있음 — 두 쪽 시험 집합을 맞춤). 바뀐 r1h_*_test.go 의 단언 · 하위 시험은 상태를 쓰지 않아 단계 · 리포트 수가 같음(2808 · 194).
+
+start 2026-12-17 14:16:58 HEAD dc76e474751066657b4dbedaf6c677c70d519d0a
+old 50c480190 · new dc76e4747 · HEAD dc76e474751066657b4dbedaf6c677c70d519d0a · 새 쪽에서 뺀 시험 파일 ['r1h2_report_test.go']
+old: go test rc 0
+new: go test rc 0
+stages old 2808 new 2808 · reports old 194 new 194
+갈린 순번(맵 순회 순서 — 다중집합 동일): 000351 000352 000353 000354 000355 000356 000357 000358 ['TestR1d3NoValidBarCountIgnoresOtherReasons']
+{"stages": 2808, "REL_same": 2800, "inputs.json_same": 2800, "signals.json_same": 2808, "accounts.json_same": 2800, "permuted_same_bytes": 8, "BAD": 0, "reports": 194, "reports_same": 194, "reports_permuted_pairs": 0, "reports_changed": 0, "reports_OTHER": 0}
+바뀐 리포트 수(절별): {}
+
+## 바뀐 줄 표 — (절, 옛 줄 → 새 줄) · 리포트 수 · 처음 시험 이름
+
+HEAD 시작 = 끝: True
+ab rc=0
+end 2026-12-17 14:22:25 HEAD dc76e474751066657b4dbedaf6c677c70d519d0a
