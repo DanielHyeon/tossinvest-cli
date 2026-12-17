@@ -13,9 +13,12 @@
 # r1i8(사람 회신 2026-12-17 「디스크 — 문턱을 규칙으로」): main() 에 디스크 문턱 — 변이 20개 이상이면 여유 20 GB 미만에서 시작 거절,
 #   시작 · 10개마다 · 끝 · 최솟값을 DISK 줄로 찍고, 대조군 무효 사유에 수치를 붙이고, 도는 중 2 GB 아래로 내려갔으면 판 무효. 끄는 길 없음.
 #   갈래 P 에 P18 ~ P22(리포트 쓰기 실패 — need TestR1iReportWriteFailureIsFailure)를 더함.
+# r1i9(사람 회신 2026-12-17 21:58 질문 2 승인): 판마다 전용 go 빌드 캐시 <ROOT 의 부모>/.a233-mut-gocache/<트리 SHA 12자>-<시작 시각>-<pid>/ 를
+#   쓰고 정상 종료 · 판 무효 · 예외 · Ctrl-C · SIGTERM · SIGHUP 모두에서 지움. 죽은 판(pid 가 mutate.py 가 아님)의 찌꺼기는 다음 판이 지움.
+#   디스크 여유의 gocache 칸은 그 캐시가 놓이는 드라이브를 잼. SIGKILL · 호스트 OOM 은 못 덮음(다음 판이 지움).
 # 실행: python3 -I <this> <워크트리 루트> [--dry] [--min-free-gb N(20 이상 — 올리는 쪽만)] [--disk-selfcheck] [변이 id ...]
 #   (실호출 0 — 시험은 지어낸 입력 · 저장소 파일만 씀)
-import hashlib, os, shutil, subprocess, sys, tempfile
+import hashlib, os, re, shutil, signal, subprocess, sys, tempfile, time
 
 ROOT = os.path.abspath(sys.argv[1])
 HARN = os.path.join(ROOT, "openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/w2c_mutation/mutate.py")
@@ -261,15 +264,64 @@ def apply(m):
     return None
 
 
-_GOCACHE = []
+# 판 전용 go 빌드 캐시 자리(저장소 밖 — 워크트리들의 부모 폴더). 이름 = <트리 SHA 12자>-<시작 시각>-<pid>.
+GC_BASE = os.path.join(os.path.dirname(ROOT), ".a233-mut-gocache")
+GC_NAME = re.compile(r"^[0-9a-f]{12,40}-\d{8}T\d{6}-(\d+)$")
+
+
+def gc_alive(pid):
+    # 「살아 있는 판」 = /proc/<pid>/cmdline 이 있고 mutate.py 가 들어 있음(구현자 · Manager 하네스 모두 그 파일 이름).
+    try:
+        return b"mutate.py" in open(f"/proc/{pid}/cmdline", "rb").read()
+    except OSError:
+        return False
+
+
+def gc_stale_verdict(name, alive):
+    # 찌꺼기 판정만(자기 점검이 따로 부름): 이름 · 살아 있음 판정 함수 → remove(죽은 판) / keep(살아 있는 판) / skip(모양이 다름).
+    m = GC_NAME.match(name)
+    if not m:
+        return "skip"
+    return "keep" if alive(int(m.group(1))) else "remove"
+
+
+def rm_note(p, what):
+    # 지우기 — 없으면 None, 실패는 삼키지 않고 찍을 한 줄을 돌려줌(찍기는 부른 쪽이 지우기를 다 마친 뒤에).
+    try:
+        shutil.rmtree(p)
+    except FileNotFoundError:
+        pass
+    except OSError as e:
+        return f"CLEANUP-FAILED {what} {p}: {e}"
+    return None
+
+
+def say(lines):
+    # 정리 끝의 찍기 — stdout 이 끊겼으면(세션 종료로 읽는 쪽이 사라짐 · 2026-12-17 23:24 실측) stderr 로, 그것도 끊겼으면 버림.
+    for l in lines:
+        for f in (sys.stdout, sys.stderr):
+            try:
+                print(l, file=f, flush=True)
+                break
+            except OSError:
+                continue
+
+
+def dir_gb(p):
+    n = 0
+    for dp, _, fns in os.walk(p):
+        for f in fns:
+            try:
+                n += os.lstat(os.path.join(dp, f)).st_blocks * 512
+            except OSError:
+                pass
+    return round(n / 1e9, 2)
 
 
 def disk_free():
-    # 세 자리의 여유(GB, 소수 한 자리): go 빌드 캐시 · 임시 폴더 · 워크트리 루트 — 어느 하나가 차면 빌드 실패가 「CAUGHT」 로 읽힐 수 있음.
-    if not _GOCACHE:
-        _GOCACHE.append(subprocess.run(["go", "env", "GOCACHE"], capture_output=True, text=True, check=True).stdout.strip())
+    # 세 자리의 여유(GB, 소수 한 자리): 판 전용 go 빌드 캐시가 놓이는 드라이브 · 임시 폴더 · 워크트리 루트 — 어느 하나가 차면 빌드 실패가 「CAUGHT」 로 읽힐 수 있음.
     out = {}
-    for k, p in (("gocache", _GOCACHE[0]), ("tmp", tempfile.gettempdir()), ("root", ROOT)):
+    for k, p in (("gocache", GC_BASE if os.path.isdir(GC_BASE) else os.path.dirname(GC_BASE)), ("tmp", tempfile.gettempdir()), ("root", ROOT)):
         st = os.statvfs(p)
         out[k] = round(st.f_bavail * st.f_frsize / 1e9, 1)
     return out
@@ -303,6 +355,19 @@ def disk_selfcheck():
         got = lo < DISK_FLOOR_GB
         bad += got != want
         print(f"바닥: 최솟값 {lo} < {DISK_FLOOR_GB} → 무효 {got} | 기대 {want}{'' if got == want else '  ← 어긋남'}")
+    # 캐시 찌꺼기 판정 — 지어낸 살아 있음(pid 111 만 살아 있음)으로 세 갈래, 그리고 실제 gc_alive 를 세 pid 로.
+    fake = lambda pid: pid == 111
+    for name, want in (("0123456789ab-20261217T220000-111", "keep"), ("0123456789ab-20261217T220000-222", "remove"),
+                       ("junk", "skip"), ("0123456789ab-20261217T220000-x1", "skip"), ("0123456789ab-20261217-222", "skip"),
+                       ("a233-r1i-cache", "skip")):
+        got = gc_stale_verdict(name, fake)
+        bad += got != want
+        print(f"캐시 찌꺼기: {name} → {got} | 기대 {want}{'' if got == want else '  ← 어긋남'}")
+    pid_max = int(open("/proc/sys/kernel/pid_max").read())
+    for pid, want in ((os.getpid(), True), (1, False), (pid_max, False)):  # 자기(mutate.py) · init · 있을 수 없는 pid
+        got = gc_alive(pid)
+        bad += got != want
+        print(f"살아 있음: pid {pid} → {got} | 기대 {want}{'' if got == want else '  ← 어긋남'}")
     print("disk-selfcheck 어긋남", bad)
     sys.exit(1 if bad else 0)
 
@@ -318,6 +383,7 @@ def main():
     d_min = dict(d_start)
 
     def disk_mark():
+        # 여유는 변이와 변이 사이에서만 잼 — go test 도중 찼다가 풀린 것은 못 봄(사람이 받아들인 한계, 2026-12-17 21:58). 판 시작 · 끝 여유를 남기는 것은 유지.
         now = disk_free()
         for k, v in now.items():
             d_min[k] = min(d_min[k], v)
@@ -329,7 +395,29 @@ def main():
     stale = [d for d in os.listdir(os.path.join(ROOT, "tools")) if d.startswith(ns["STALE_PREFIX"])]
     if stale:
         sys.exit(f"stale mutation copies under tools/: {stale} — remove them first")
+    # 죽은 판의 캐시 찌꺼기만 지움 — 살아 있는 판(다른 워크트리의 판 포함)의 캐시를 지우면 그 판의 빌드가 깨져 거짓 판정이 남.
+    for name in sorted(os.listdir(GC_BASE)) if os.path.isdir(GC_BASE) else []:
+        v = gc_stale_verdict(name, gc_alive)
+        if v == "remove":
+            print(rm_note(os.path.join(GC_BASE, name), "GOCACHE-STALE") or f"GOCACHE-STALE removed {name}", flush=True)
+        elif v == "skip":
+            print(f"GOCACHE-STALE skipped {name}", flush=True)
+
+    def on_signal(signum, _frame):
+        # SIGTERM · SIGHUP 을 SystemExit 로 바꿔 finally(캐시 · 사본 정리)가 돌게 함. 도는 go test 는 subprocess.run 이 죽임.
+        raise SystemExit(f"signal {signal.Signals(signum).name} — 판 중단(정리 뒤 끝냄)")
+
+    signal.signal(signal.SIGTERM, on_signal)
+    signal.signal(signal.SIGHUP, on_signal)
+    sha = subprocess.run(["git", "-C", ROOT, "rev-parse", "--short=12", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
+    gc = os.path.join(GC_BASE, f"{sha}-{time.strftime('%Y%m%dT%H%M%S')}-{os.getpid()}")
     try:
+        os.makedirs(gc)
+        os.environ["GOCACHE"] = gc  # 공용 하네스 run() 은 env 를 안 넘겨 이 환경을 물려줌(systemd-run --scope · rtk proxy 도 물려줌 — 아래에서 확인)
+        child = subprocess.run(ns["MEMCAP"] + ["rtk", "proxy", "go", "env", "GOCACHE"], capture_output=True, text=True).stdout.strip()
+        print(f"GOCACHE {gc} (자식 go env GOCACHE={child})", flush=True)
+        if child != gc:
+            sys.exit("자식 go 가 전용 캐시를 안 씀 — stop")
         start = digest()
         print(f"SOURCE sha256 {start}", flush=True)
         ns["fresh"]()
@@ -375,7 +463,12 @@ def main():
             sys.exit("source package changed during the run")
         print("합계", " · ".join(f"{k} {v}" for k, v in sorted(tally.items())))
     finally:
-        shutil.rmtree(ns["MUT"], ignore_errors=True)
+        for s in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT):
+            signal.signal(s, signal.SIG_IGN)  # 정리 도중 신호로 정리가 끊기지 않게
+        # 지우기를 모두 끝낸 뒤에 찍음 — 찍기가 끊긴 stdout 에서 BrokenPipeError 를 내도 캐시가 남지 않게(r1i9 실측: 찍기가 먼저면 남음).
+        size = dir_gb(gc) if os.path.isdir(gc) else None
+        notes = [rm_note(ns["MUT"], "copy"), rm_note(gc, "GOCACHE")]
+        say(([f"GOCACHE size={size}"] if size is not None else []) + [n for n in notes if n])
 
 
 if DISK_SELFCHECK:

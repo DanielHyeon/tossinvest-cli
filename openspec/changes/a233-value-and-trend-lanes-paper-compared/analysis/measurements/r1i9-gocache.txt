@@ -1,0 +1,598 @@
+# a233 r1i9 — 변이 하네스 판별 전용 go 빌드 캐시 실측(브리프 r1i9 「재서 적기」 1 ~ 5)
+# 대상: openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/r1i_mutation/mutate.py
+# 커밋: d924b7030(전용 캐시 처음 판) → cbea991e2(정리 순서 수리 — 아래 4-다). 실측 2026-12-17 22:07 ~ 2026-12-18 00:02 KST.
+# 실호출 0 · 실주문 0. 시각은 로그 줄 앞의 HH:MM:SS(셸 date). 출력은 잘라 내지 않음(줄이 긴 것은 원문 그대로).
+# Manager 변이 판 둘(a233-premain · a233-r1i-merge)이 같은 시간에 돌았음 — 그 워크트리는 읽지 않았고 프로세스도 건드리지 않음.
+
+## 요약
+1. --dry 91 · 앵커 어긋남 0, --disk-selfcheck 어긋남 0, Manager 하네스 r1i_mgr --dry 19/0 · r1i6_mgr --dry 18/0 — d924 · cbea 둘 다.
+   뒤에 .a233-mut-gocache/ 아래 새 폴더 0(d924: 폴더 자체가 없음 → 그대로 없음, cbea: 앞서 있던 찌꺼기 하나 그대로 · 새 것 0).
+2. 정상 판(d924, P12 ~ P22 변이 11개): GOCACHE 줄 · DISK 줄 · GOCACHE size=0.63 이 찍힘, 11/11 CAUGHT, 끝 대조군 SURVIVED, 끝난 뒤 폴더 없음, rc 0.
+   홈 캐시 ~/.cache/go-build 는 4529 MB → 5518 MB 로 늘었음 — 같은 시간에 Manager 판 둘이 홈 캐시를 씀(브리프가 예상한 사정).
+   대신: 자식 환경의 go env GOCACHE 가 전용 폴더와 같음(하네스가 systemd-run --scope · rtk proxy 를 거친 같은 사슬로 찍고, 다르면 멈춤),
+   판 도중 전용 폴더에 446 MB(22:32 du) · 끝 0.63 GB 가 쌓임.
+3. SIGTERM(d924 · cbea 두 번): 첫 변이 줄 뒤 kill -TERM <$! pid> → 1 초 안에 끝남(kill -0 no such process) · 전용 폴더 없음 ·
+   tools/ 아래 사본 없음 · git status 깨끗 · 그 GOCACHE 를 환경에 가진 프로세스 0(+0 · +10 · +40 초).
+4. SIGKILL → 다음 판:
+   가. d924: kill -KILL 뒤 폴더 · 사본이 남음 → 하네스가 낡은 사본으로 거절 → 사본을 리터럴 경로로 지움 → 다음 판이
+       「GOCACHE-STALE removed d924b7030c2c-20261217T230243-1475815」 를 찍음. 그러나 이 판은 23:24 세션 종료(VS Code 확장 호스트)로 끝 대조군 도중 죽음.
+   나. 그 죽은 판의 찌꺼기 …-1531677 은 사본은 지워지고 캐시 폴더만 남았음 → 원인을 재현으로 확인: finally 의 「GOCACHE size」 찍기가
+       끊긴 stdout 에서 BrokenPipeError 를 내 캐시 지우기를 건너뜀(pipe-pre2). …-1531677 은 다음 재현 판(pipe-pre)이 지웠으나
+       그 판은 「removed」 줄을 찍다가 같은 BrokenPipeError 로 끝나 줄은 남지 않음(앞뒤 ls 로만 보임).
+   다. 수리(cbea991e2): 사본 · 캐시를 다 지운 뒤 찍고, 찍기는 stdout → stderr 순(둘 다 끊기면 버림). 수리 뒤 같은 재현(pipe-post)에서 폴더 없음,
+       size 줄은 stderr 로 감.
+   라. cbea 로 다시: kill -KILL 뒤 폴더 · 사본이 남음 → 사본을 리터럴 경로로 지움 → 다음 판(P12 하나)이
+       「GOCACHE-STALE removed cbea991e26c6-20261217T233730-1602951」 을 찍고 정상으로 끝남(아래 전문).
+   SIGKILL 뒤에도 그 GOCACHE 를 환경에 가진 프로세스는 0(+0 초부터) — rtk proxy · go test 는 python 이 죽으며 닫힌 파이프로 곧 끝남.
+   검출기 양성 대조군: GOCACHE=<지어낸 경로> sleep 20 을 띄우면 같은 검출 루프가 그 pid 를 찾음(23:11 에 한 번, 23:47 에 다시 — 기록은 23:47 것, 아래).
+5. 살아 있는 판은 안 지움: --disk-selfcheck 표 — 지어낸 살아 있음(pid 111 만)에서 111 → keep, 222 → remove, 모양 다른 이름 넷 → skip,
+   실제 gc_alive 로 자기 pid(mutate.py) → True, pid 1 → False, pid_max → False. 어긋남 0.
+   실제 판에서도: Manager 판 둘이 도는 동안 매 판 시작에 .a233-mut-gocache/ 를 훑었고 지운 것은 죽은 pid 의 폴더뿐(Manager 판은 옛 하네스라 이 폴더를 안 씀).
+
+## 캐시가 차가워져 판이 얼마나 느려졌나(실측)
+- 이번 정상 판(d924, 11 변이 + 대조군 2 = go test 13번): 2667 초(평균 205 초/번). 앞 로트 r1i8 의 같은 11 변이 판(공용 홈 캐시): 21:19:32 → 21:48:30 = 1738 초(134 초/번).
+- 그러나 차가운 첫 번(대조군)과 데워진 둘째 번(P12)의 차이는 작음: d924 SIGTERM 판 3:39 vs 3:28, d924 SIGKILL 판 3:38 vs 3:29, cbea SIGTERM 판 2:03 vs 3:09, cbea SIGKILL 판 3:17 vs 3:29.
+  → 차가운 캐시 값은 첫 번에 많아야 10 초 남짓이고, 판 전체가 느린 것은 같은 시간 Manager 판 둘의 부하(load average 7 안팎)로 보임. 둘을 갈라 잰 것은 아님.
+- 전용 캐시 크기: 판 끝 0.63 GB(11 변이) · 0.26 / 0.23 GB(중단 시점).
+
+## 자기 리뷰 — 신호 처리가 못 덮는 길
+- SIGKILL · 호스트 OOM 이 하네스(python)를 죽이면 finally 가 안 돎 → 캐시 폴더 · 사본이 남음. 사본은 다음 판이 거절로 알리고(사람이 지움), 캐시는 다음 판이 pid 로 판정해 지움(4-라 실측).
+- 세션 종료처럼 stdout 을 읽는 쪽이 먼저 사라지는 길 — 수리 전에는 캐시가 남았음(4-나), 수리 뒤 재현에서 남지 않음(4-다). 찍기 실패로 판정 줄이 안 남는 것은 그대로(그 판은 어차피 끝까지 못 감).
+- go test 고아: subprocess.run 이 예외(SystemExit 포함) 때 자식(rtk)을 죽이고, SIGKILL 때는 파이프가 닫혀 곧 끝남 — 두 경우 모두 그 GOCACHE 를 가진 프로세스 0 을 실측. 다만 자식이 출력을 안 쓰는 동안(긴 컴파일)에는 조금 더 살 수 있음 — 그 창은 재지 못함.
+- pid 재사용: 죽은 판의 pid 를 다른 mutate.py 가 다시 받으면 그 찌꺼기는 「살아 있음」 으로 남음(안전한 쪽 — 지우지 않음). 그 판이 끝난 뒤 다음 판이 지움.
+- 「살아 있음」 은 cmdline 에 mutate.py 가 있는지로만 봄 — 이름이 같은 다른 프로그램이면 남겨 둠(안전한 쪽).
+- disk_free 의 gocache 칸은 .a233-mut-gocache 가 있으면 그 자리, 없으면 그 부모(워크트리들의 부모)를 잼 — 같은 드라이브가 아닐 수 있는 것은 그 폴더가 다른 드라이브의 마운트 지점일 때뿐.
+
+## 안 한 것
+- 구현자 하네스 91 전체 · 저장소 전체 시험 · make gate 는 돌리지 않음(브리프). 정상 11 변이 판은 d924 로만 돌림 — cbea 수리는 finally 의 찍기 순서뿐이라
+  정상 끝 · SIGTERM · SIGKILL 뒤 다음 판을 cbea 로 다시 잼(1 변이 판의 정상 끝 포함), 11 변이를 cbea 로 다시 돌리지는 않음.
+- 홈 캐시가 「이 판으로 늘지 않았음」 은 du 로 보이지 못함(Manager 판이 같은 시간에 씀) — 위 2 의 대신 근거로 갈음.
+
+## 시험 · vet · gofmt(HEAD cbea991e2, 메모리 상한 6G 안)
+23:59:01 HEAD cbea991e26c6
+go test rc=0
+최상위 시험 pass 874 fail 0 | 하위 pass 680 fail 0
+go vet rc=0
+gofmt -l rc=0 (위에 파일 이름 없음 = 0개)
+00:02:26
+
+## 1-가. d924 — --dry · --disk-selfcheck · Manager 하네스 둘 --dry(22:07)
+$ date +%Y-%m-%d %H:%M:%S %Z
+2026-12-17 22:07:25 KST
+(rc=0)
+
+$ df -h / /mnt/D
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p3  411G  255G  136G  66% /
+/dev/nvme1n1p1  423G   90G  312G  23% /mnt/D
+(rc=0)
+
+$ ls -la /mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache
+ls: cannot access '/mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache': No such file or directory
+(rc=2)
+
+$ python3 -I /mnt/D/Axipient/workspace/TossOS.worktrees/a233-r1i-report/openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/r1i_mutation/mutate.py /mnt/D/Axipient/workspace/TossOS.worktrees/a233-r1i-report --dry
+dry: r1i 변이 91 · 앵커 어긋남 0
+(rc=0)
+
+$ python3 -I /mnt/D/Axipient/workspace/TossOS.worktrees/a233-r1i-report/openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/r1i_mutation/mutate.py /mnt/D/Axipient/workspace/TossOS.worktrees/a233-r1i-report --disk-selfcheck
+n | gocache | tmp | root | min_gb | 거절 | 기대
+19 | 100.0 | 100.0 | 100.0 | 100000.0 | False | False
+20 | 100.0 | 100.0 | 100.0 | 100000.0 | True | True
+0 | 1.0 | 1.0 | 1.0 | 20.0 | False | False
+19 | 1.0 | 1.0 | 1.0 | 20.0 | False | False
+20 | 20.0 | 20.0 | 20.0 | 20.0 | False | False
+20 | 19.9 | 25.0 | 25.0 | 20.0 | True | True
+20 | 25.0 | 19.9 | 25.0 | 20.0 | True | True
+20 | 25.0 | 25.0 | 19.9 | 20.0 | True | True
+86 | 25.0 | 25.0 | 25.0 | 20.0 | False | False
+86 | 25.0 | 25.0 | 25.0 | 30.0 | True | True
+바닥: 최솟값 1.9 < 2.0 → 무효 True | 기대 True
+바닥: 최솟값 2.0 < 2.0 → 무효 False | 기대 False
+바닥: 최솟값 0.0 < 2.0 → 무효 True | 기대 True
+캐시 찌꺼기: 0123456789ab-20261217T220000-111 → keep | 기대 keep
+캐시 찌꺼기: 0123456789ab-20261217T220000-222 → remove | 기대 remove
+캐시 찌꺼기: junk → skip | 기대 skip
+캐시 찌꺼기: 0123456789ab-20261217T220000-x1 → skip | 기대 skip
+캐시 찌꺼기: 0123456789ab-20261217-222 → skip | 기대 skip
+캐시 찌꺼기: a233-r1i-cache → skip | 기대 skip
+살아 있음: pid 1313337 → True | 기대 True
+살아 있음: pid 1 → False | 기대 False
+살아 있음: pid 4194304 → False | 기대 False
+disk-selfcheck 어긋남 0
+(rc=0)
+
+$ python3 -I /mnt/D/Axipient/workspace/TossOS.worktrees/a233/openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/r1i_mgr_mutation/mutate.py /mnt/D/Axipient/workspace/TossOS.worktrees/a233-r1i-report --dry
+dry: r1i 변이 19 · 앵커 어긋남 0
+(rc=0)
+
+$ python3 -I /mnt/D/Axipient/workspace/TossOS.worktrees/a233/openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/r1i6_mgr_mutation/mutate.py /mnt/D/Axipient/workspace/TossOS.worktrees/a233-r1i-report --dry
+dry: r1i 변이 18 · 앵커 어긋남 0
+(rc=0)
+
+$ ls -la /mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache
+ls: cannot access '/mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache': No such file or directory
+(rc=2)
+
+$ rtk proxy git -C /mnt/D/Axipient/workspace/TossOS.worktrees/a233-r1i-report status --short
+ M openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/r1i_mutation/mutate.py
+(rc=0)
+
+## 1-나. cbea 내용 — 같은 것(23:29, 파일 내용은 cbea991e2 커밋과 같음 · 커밋 직전에 잼)
+$ date +%Y-%m-%d %H:%M:%S %Z
+2026-12-17 23:29:02 KST
+(rc=0)
+
+$ git -C /mnt/D/Axipient/workspace/TossOS.worktrees/a233-r1i-report rev-parse --short=12 HEAD
+d924b7030c2c
+(rc=0)
+
+$ df -h / /mnt/D
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p3  411G  257G  134G  66% /
+/dev/nvme1n1p1  423G   90G  312G  23% /mnt/D
+(rc=0)
+
+$ ls -la /mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache
+total 12
+drwxrwxr-x  3 daniel daniel 4096 12월 17 23:28 .
+drwxr-xr-x 10 daniel daniel 4096 12월 17 22:07 ..
+drwxrwxr-x  2 daniel daniel 4096 12월 17 23:28 d924b7030c2c-20261217T232825-1569831
+(rc=0)
+
+$ python3 -I -c import sys;s=open(sys.argv[1]).read();print('a233-r1i-mut-',s.count('a233-r1i-mut-'),'| \\nM = [\\n',s.count('\nM = [\n'),'| 정리 줄',s.count('\nM = [(mid, ops, need, desc) for mid, ops, need, desc in M]\n')) /mnt/D/Axipient/workspace/TossOS.worktrees/a233-r1i-report/openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/r1i_mutation/mutate.py
+a233-r1i-mut- 2 | \nM = [\n 1 | 정리 줄 1
+(rc=0)
+
+$ python3 -I /mnt/D/Axipient/workspace/TossOS.worktrees/a233-r1i-report/openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/r1i_mutation/mutate.py /mnt/D/Axipient/workspace/TossOS.worktrees/a233-r1i-report --dry
+dry: r1i 변이 91 · 앵커 어긋남 0
+(rc=0)
+
+$ python3 -I /mnt/D/Axipient/workspace/TossOS.worktrees/a233-r1i-report/openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/r1i_mutation/mutate.py /mnt/D/Axipient/workspace/TossOS.worktrees/a233-r1i-report --disk-selfcheck
+n | gocache | tmp | root | min_gb | 거절 | 기대
+19 | 100.0 | 100.0 | 100.0 | 100000.0 | False | False
+20 | 100.0 | 100.0 | 100.0 | 100000.0 | True | True
+0 | 1.0 | 1.0 | 1.0 | 20.0 | False | False
+19 | 1.0 | 1.0 | 1.0 | 20.0 | False | False
+20 | 20.0 | 20.0 | 20.0 | 20.0 | False | False
+20 | 19.9 | 25.0 | 25.0 | 20.0 | True | True
+20 | 25.0 | 19.9 | 25.0 | 20.0 | True | True
+20 | 25.0 | 25.0 | 19.9 | 20.0 | True | True
+86 | 25.0 | 25.0 | 25.0 | 20.0 | False | False
+86 | 25.0 | 25.0 | 25.0 | 30.0 | True | True
+바닥: 최솟값 1.9 < 2.0 → 무효 True | 기대 True
+바닥: 최솟값 2.0 < 2.0 → 무효 False | 기대 False
+바닥: 최솟값 0.0 < 2.0 → 무효 True | 기대 True
+캐시 찌꺼기: 0123456789ab-20261217T220000-111 → keep | 기대 keep
+캐시 찌꺼기: 0123456789ab-20261217T220000-222 → remove | 기대 remove
+캐시 찌꺼기: junk → skip | 기대 skip
+캐시 찌꺼기: 0123456789ab-20261217T220000-x1 → skip | 기대 skip
+캐시 찌꺼기: 0123456789ab-20261217-222 → skip | 기대 skip
+캐시 찌꺼기: a233-r1i-cache → skip | 기대 skip
+살아 있음: pid 1572140 → True | 기대 True
+살아 있음: pid 1 → False | 기대 False
+살아 있음: pid 4194304 → False | 기대 False
+disk-selfcheck 어긋남 0
+(rc=0)
+
+$ python3 -I /mnt/D/Axipient/workspace/TossOS.worktrees/a233/openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/r1i_mgr_mutation/mutate.py /mnt/D/Axipient/workspace/TossOS.worktrees/a233-r1i-report --dry
+dry: r1i 변이 19 · 앵커 어긋남 0
+(rc=0)
+
+$ python3 -I /mnt/D/Axipient/workspace/TossOS.worktrees/a233/openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/r1i6_mgr_mutation/mutate.py /mnt/D/Axipient/workspace/TossOS.worktrees/a233-r1i-report --dry
+dry: r1i 변이 18 · 앵커 어긋남 0
+(rc=0)
+
+$ ls -la /mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache
+total 12
+drwxrwxr-x  3 daniel daniel 4096 12월 17 23:28 .
+drwxr-xr-x 10 daniel daniel 4096 12월 17 22:07 ..
+drwxrwxr-x  2 daniel daniel 4096 12월 17 23:28 d924b7030c2c-20261217T232825-1569831
+(rc=0)
+
+## 2. 정상 판(d924) — 변이 11개 P12 ~ P22
+$ du -s --block-size=1M ~/.cache/go-build   (판 전, 22:07)
+4529	/home/daniel/.cache/go-build
+$ (판 도중 22:32) du -s --block-size=1M <전용 폴더>
+446	/mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/d924b7030c2c-20261217T220743-1314311
+$ python3 -I -u <r1i_mutation> <워크트리> P12 P13 P14 P15 P16 P17 P18 P19 P20 P21 P22   (/usr/bin/time · 끝난 뒤 du 홈 캐시 · ls 전용 자리 · ls tools/)
+start 22:07:43
+DISK start gocache=334.7 tmp=145.1 root=334.7
+GOCACHE /mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/d924b7030c2c-20261217T220743-1314311 (자식 go env GOCACHE=/mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/d924b7030c2c-20261217T220743-1314311)
+SOURCE sha256 0f2bb07446bb8a5cbc11f1f3f417d0796a27c4e17993e107467a36b97c43b656
+CONTROL (무변이) SURVIVED []
+P12 CAUGHT | 6번: 겹친 날 0 에도 꼬리를 붙임 | need TestR1iIndexDefectOverlapCountsBothSides, TestR1iIndexDefectReportLine | 잡은 시험: TestR1iIndexDefectOverlapCountsBothSides, TestR1iIndexDefectReportLine, TestReportGoldenAndDeterministic, TestV5dOldLedgerReportUnchanged
+P13 CAUGHT | 그리기가 시장 목록 실패를 무시 | need TestR1iDrawKeepsReadErrors | 잡은 시험: TestR1iDrawKeepsReadErrors
+P14 CAUGHT | 그리기가 단계 읽기 실패를 무시 | need TestR1iDrawKeepsReadErrors | 잡은 시험: TestR1iDrawKeepsReadErrors
+P15 CAUGHT | 그리기가 기준일 뒤 단계의 읽기 실패도 봄 | need TestR1iDrawKeepsReadErrors | 잡은 시험: TestR1iDrawKeepsReadErrors
+P16 CAUGHT | 읽기가 시장 목록 실패를 버림(판정 · 그리기 둘 다 못 봄) | need TestR1iDrawKeepsReadErrors | 잡은 시험: TestR1iDrawKeepsReadErrors, TestStateRejectsMalformedTree, TestStateRejectsSymlinkedTree, TestStateSignalsNeedFills, TestVerifyCatchesTamper
+P17 CAUGHT | 거부 머리 글자 바꿈 | need TestR1iReportRefusesTamperedState | 잡은 시험: TestR1iDrawKeepsReadErrors, TestR1iReportRefusesTamperedState, TestR1iReportVerifyCannotBeDisabled
+P18 CAUGHT | 쓰기 오류를 버림(Q6 와 같은 뜻) | need TestR1iReportWriteFailureIsFailure | 잡은 시험: TestR1iReportWriteFailureIsFailure
+P19 CAUGHT | 쓰기 오류를 뜻 없는 다른 오류로(무엇이 실패했는지 사라짐) | need TestR1iReportWriteFailureIsFailure | 잡은 시험: TestR1iReportWriteFailureIsFailure
+P20 CAUGHT | 쓰기에 실패하면 다시 한 번 씀 | need TestR1iReportWriteFailureIsFailure | 잡은 시험: TestR1iReportWriteFailureIsFailure
+P21 CAUGHT | 한 바이트라도 썼으면 성공으로 봄 | need TestR1iReportWriteFailureIsFailure | 잡은 시험: TestR1iReportWriteFailureIsFailure
+DISK after-10 gocache=334.1 tmp=144.2 root=334.1
+P22 CAUGHT | cli 가 report 오류를 stderr 에 쓰되 rc 0 | need TestR1iReportWriteFailureIsFailure | 잡은 시험: TestR1iDrawKeepsReadErrors, TestR1iReportEmptyState, TestR1iReportRefusesTamperedState, TestR1iReportVerifyCannotBeDisabled, TestR1iReportWriteFailureIsFailure, TestReportRefusesUnreadableUniverseFetchTime
+CONTROL-END (무변이) SURVIVED []
+DISK end gocache=334.1 tmp=144.0 root=334.1
+DISK min gocache=334.1 tmp=144.0 root=334.1
+SOURCE sha256 0f2bb07446bb8a5cbc11f1f3f417d0796a27c4e17993e107467a36b97c43b656 unchanged
+합계 CAUGHT 11
+GOCACHE size=0.63
+elapsed 2667.24 s
+rc=0
+end 22:52:11
+5518	/home/daniel/.cache/go-build
+total 8
+drwxrwxr-x  2 daniel daniel 4096 12월 17 22:52 .
+drwxr-xr-x 10 daniel daniel 4096 12월 17 22:07 ..
+a087-market-sell-probe
+a112-family-activation
+a112-family-shadow
+a112-l1c-quote-probe
+a112-mb-us-source
+a128-d2-receipts
+a128-jev-shadow-probe
+a130-outcome-backfill
+a138-held-preimage-check
+a140-breakout-signal-shadow
+a145-jev-offline-analysis
+a147-jev-mfi-offline
+a151-compare-stop-policies-offline
+a152-qualify-volume-profile-evidence
+a153-evaluate-cost-aware-strategy-variants
+a155-observe-versioned-strategy-decisions
+a166-budget-state
+a233-lane-paper-compare
+boundarymap
+capture_post_bodies.mjs
+deploy
+engine-autostart.sh
+fetch_auth_fixtures.py
+fetch_public_fixtures.py
+gate.sh
+gen_star_history.py
+logic-map
+make_badges.py
+pm
+render_homebrew_formula.sh
+sample.har
+sanitize_har.py
+scrub_fixture_values.py
+sdd
+sdd-history
+sponsors_allowlist.json
+sponsors.py
+sync_changelog.py
+update_new_markers.py
+update_stats.py
+wts_endpoints.py
+
+## 3-가. SIGTERM(d924)
+22:53:32 $ ls -la /mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache
+total 8
+drwxrwxr-x  2 daniel daniel 4096 12월 17 22:52 .
+drwxr-xr-x 10 daniel daniel 4096 12월 17 22:07 ..
+22:53:32 launched pid=1442298
+22:53:32 DISK start gocache=334.7 tmp=144.0 root=334.7
+22:53:32 GOCACHE /mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/d924b7030c2c-20261217T225332-1442298 (자식 go env GOCACHE=/mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/d924b7030c2c-20261217T225332-1442298)
+22:53:32 SOURCE sha256 0f2bb07446bb8a5cbc11f1f3f417d0796a27c4e17993e107467a36b97c43b656
+22:57:11 CONTROL (무변이) SURVIVED []
+23:00:39 P12 CAUGHT | 6번: 겹친 날 0 에도 꼬리를 붙임 | need TestR1iIndexDefectOverlapCountsBothSides, TestR1iIndexDefectReportLine | 잡은 시험: TestR1iIndexDefectOverlapCountsBothSides, TestR1iIndexDefectReportLine, TestReportGoldenAndDeterministic, TestV5dOldLedgerReportUnchanged
+23:00:42 GC=/mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/d924b7030c2c-20261217T225332-1442298
+23:00:42 children of 1442298 before signal:
+    PID    PPID STAT COMMAND
+1442300 1442298 S    /bin/bash /tmp/claude-1000/s/476423836490/scratchpad/sig.sh TERM /tmp/claude-1000/s/476423836490/scratchpad/term.log P12 P13
+1467266 1442298 Sl   /home/daniel/.local/bin/rtk proxy go test -count=1 -v .
+23:00:42 $ kill -TERM 1442298
+23:00:42 GOCACHE size=0.26
+23:00:42 signal SIGTERM — 판 중단(정리 뒤 끝냄)
+23:00:43 kill -0 1442298: 끝남(no such process)
+23:00:44 [+0s 뒤] GOCACHE=/mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/d924b7030c2c-20261217T225332-1442298 를 환경에 가진 프로세스:
+23:00:45 [+0s 뒤] $ ls -la /mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache
+total 8
+drwxrwxr-x  2 daniel daniel 4096 12월 17 23:00 .
+drwxr-xr-x 10 daniel daniel 4096 12월 17 22:07 ..
+23:00:55 [+10s 뒤] GOCACHE=/mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/d924b7030c2c-20261217T225332-1442298 를 환경에 가진 프로세스:
+23:00:55 [+10s 뒤] $ ls -la /mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache
+total 8
+drwxrwxr-x  2 daniel daniel 4096 12월 17 23:00 .
+drwxr-xr-x 10 daniel daniel 4096 12월 17 22:07 ..
+23:01:35 [+40s 뒤] GOCACHE=/mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/d924b7030c2c-20261217T225332-1442298 를 환경에 가진 프로세스:
+23:01:36 [+40s 뒤] $ ls -la /mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache
+total 8
+drwxrwxr-x  2 daniel daniel 4096 12월 17 23:00 .
+drwxr-xr-x 10 daniel daniel 4096 12월 17 22:07 ..
+23:01:36 $ ls -d /mnt/D/Axipient/workspace/TossOS.worktrees/a233-r1i-report/tools/a233-r1i-mut-*
+ls: cannot access '/mnt/D/Axipient/workspace/TossOS.worktrees/a233-r1i-report/tools/a233-r1i-mut-*': No such file or directory
+23:01:36 $ git status --short
+(status 끝)
+DONE
+
+## 3-나. SIGTERM(cbea)
+23:29:21 $ ls -la /mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache
+total 8
+drwxrwxr-x  2 daniel daniel 4096 12월 17 23:29 .
+drwxr-xr-x 10 daniel daniel 4096 12월 17 22:07 ..
+23:29:21 launched pid=1573490
+23:29:21 DISK start gocache=334.7 tmp=143.0 root=334.7
+23:29:21 GOCACHE /mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/cbea991e26c6-20261217T232921-1573490 (자식 go env GOCACHE=/mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/cbea991e26c6-20261217T232921-1573490)
+23:29:21 SOURCE sha256 0f2bb07446bb8a5cbc11f1f3f417d0796a27c4e17993e107467a36b97c43b656
+23:31:24 CONTROL (무변이) SURVIVED []
+23:34:33 P12 CAUGHT | 6번: 겹친 날 0 에도 꼬리를 붙임 | need TestR1iIndexDefectOverlapCountsBothSides, TestR1iIndexDefectReportLine | 잡은 시험: TestR1iIndexDefectOverlapCountsBothSides, TestR1iIndexDefectReportLine, TestReportGoldenAndDeterministic, TestV5dOldLedgerReportUnchanged
+23:34:36 GC=/mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/cbea991e26c6-20261217T232921-1573490
+23:34:36 children of 1573490 before signal:
+    PID    PPID STAT COMMAND
+1573492 1573490 S    /bin/bash /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/72be7f5c-35eb-4205-83f5-e36927f14df1/scratchpad/sig.sh TERM /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/72be7f5c-35eb-4205-83f5-e36927f14df1/scratchpad/term2.log P12 P13
+1593334 1573490 Sl   /home/daniel/.local/bin/rtk proxy go test -count=1 -v .
+23:34:36 $ kill -TERM 1573490
+23:34:36 GOCACHE size=0.23
+23:34:36 signal SIGTERM — 판 중단(정리 뒤 끝냄)
+23:34:37 kill -0 1573490: 끝남(no such process)
+23:34:38 [+0s 뒤] GOCACHE=/mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/cbea991e26c6-20261217T232921-1573490 를 환경에 가진 프로세스:
+23:34:39 [+0s 뒤] $ ls -la /mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache
+total 8
+drwxrwxr-x  2 daniel daniel 4096 12월 17 23:34 .
+drwxr-xr-x 10 daniel daniel 4096 12월 17 22:07 ..
+23:34:49 [+10s 뒤] GOCACHE=/mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/cbea991e26c6-20261217T232921-1573490 를 환경에 가진 프로세스:
+23:34:50 [+10s 뒤] $ ls -la /mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache
+total 8
+drwxrwxr-x  2 daniel daniel 4096 12월 17 23:34 .
+drwxr-xr-x 10 daniel daniel 4096 12월 17 22:07 ..
+23:35:30 [+40s 뒤] GOCACHE=/mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/cbea991e26c6-20261217T232921-1573490 를 환경에 가진 프로세스:
+23:35:30 [+40s 뒤] $ ls -la /mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache
+total 8
+drwxrwxr-x  2 daniel daniel 4096 12월 17 23:34 .
+drwxr-xr-x 10 daniel daniel 4096 12월 17 22:07 ..
+23:35:30 $ ls -d /mnt/D/Axipient/workspace/TossOS.worktrees/a233-r1i-report/tools/a233-r1i-mut-*
+ls: cannot access '/mnt/D/Axipient/workspace/TossOS.worktrees/a233-r1i-report/tools/a233-r1i-mut-*': No such file or directory
+23:35:30 $ git status --short
+(status 끝)
+DONE
+
+## 4-가. SIGKILL(d924) → 다음 판
+23:02:43 $ ls -la /mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache
+total 8
+drwxrwxr-x  2 daniel daniel 4096 12월 17 23:00 .
+drwxr-xr-x 10 daniel daniel 4096 12월 17 22:07 ..
+23:02:43 launched pid=1475815
+23:02:43 DISK start gocache=334.7 tmp=143.8 root=334.7
+23:02:43 GOCACHE /mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/d924b7030c2c-20261217T230243-1475815 (자식 go env GOCACHE=/mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/d924b7030c2c-20261217T230243-1475815)
+23:02:43 SOURCE sha256 0f2bb07446bb8a5cbc11f1f3f417d0796a27c4e17993e107467a36b97c43b656
+23:06:21 CONTROL (무변이) SURVIVED []
+23:09:50 P12 CAUGHT | 6번: 겹친 날 0 에도 꼬리를 붙임 | need TestR1iIndexDefectOverlapCountsBothSides, TestR1iIndexDefectReportLine | 잡은 시험: TestR1iIndexDefectOverlapCountsBothSides, TestR1iIndexDefectReportLine, TestReportGoldenAndDeterministic, TestV5dOldLedgerReportUnchanged
+23:09:54 GC=/mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/d924b7030c2c-20261217T230243-1475815
+23:09:54 children of 1475815 before signal:
+    PID    PPID STAT COMMAND
+1475817 1475815 S    /bin/bash /tmp/claude-1000/s/476423836490/scratchpad/sigk.sh KILL /tmp/claude-1000/s/476423836490/scratchpad/kill.log P12 P13
+1505987 1475815 Sl   /home/daniel/.local/bin/rtk proxy go test -count=1 -v .
+23:09:54 $ kill -KILL 1475815
+23:09:55 kill -0 1475815: 끝남(no such process)
+23:09:56 [+0s 뒤] GOCACHE=/mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/d924b7030c2c-20261217T230243-1475815 를 환경에 가진 프로세스:
+23:09:56 [+0s 뒤] $ ls -la /mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache
+total 12
+drwxrwxr-x   3 daniel daniel 4096 12월 17 23:02 .
+drwxr-xr-x  10 daniel daniel 4096 12월 17 22:07 ..
+drwxrwxr-x 258 daniel daniel 4096 12월 17 23:06 d924b7030c2c-20261217T230243-1475815
+23:10:06 [+10s 뒤] GOCACHE=/mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/d924b7030c2c-20261217T230243-1475815 를 환경에 가진 프로세스:
+23:10:07 [+10s 뒤] $ ls -la /mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache
+total 12
+drwxrwxr-x   3 daniel daniel 4096 12월 17 23:02 .
+drwxr-xr-x  10 daniel daniel 4096 12월 17 22:07 ..
+drwxrwxr-x 258 daniel daniel 4096 12월 17 23:06 d924b7030c2c-20261217T230243-1475815
+23:10:47 [+40s 뒤] GOCACHE=/mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/d924b7030c2c-20261217T230243-1475815 를 환경에 가진 프로세스:
+23:10:48 [+40s 뒤] $ ls -la /mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache
+total 12
+drwxrwxr-x   3 daniel daniel 4096 12월 17 23:02 .
+drwxr-xr-x  10 daniel daniel 4096 12월 17 22:07 ..
+drwxrwxr-x 258 daniel daniel 4096 12월 17 23:06 d924b7030c2c-20261217T230243-1475815
+23:11:48 [+60s 뒤] GOCACHE=/mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/d924b7030c2c-20261217T230243-1475815 를 환경에 가진 프로세스:
+23:11:49 [+60s 뒤] $ ls -la /mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache
+total 12
+drwxrwxr-x   3 daniel daniel 4096 12월 17 23:02 .
+drwxr-xr-x  10 daniel daniel 4096 12월 17 22:07 ..
+drwxrwxr-x 258 daniel daniel 4096 12월 17 23:06 d924b7030c2c-20261217T230243-1475815
+23:12:49 [+60s 뒤] GOCACHE=/mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/d924b7030c2c-20261217T230243-1475815 를 환경에 가진 프로세스:
+23:12:49 [+60s 뒤] $ ls -la /mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache
+total 12
+drwxrwxr-x   3 daniel daniel 4096 12월 17 23:02 .
+drwxr-xr-x  10 daniel daniel 4096 12월 17 22:07 ..
+drwxrwxr-x 258 daniel daniel 4096 12월 17 23:06 d924b7030c2c-20261217T230243-1475815
+23:13:49 [+60s 뒤] GOCACHE=/mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/d924b7030c2c-20261217T230243-1475815 를 환경에 가진 프로세스:
+23:13:50 [+60s 뒤] $ ls -la /mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache
+total 12
+drwxrwxr-x   3 daniel daniel 4096 12월 17 23:02 .
+drwxr-xr-x  10 daniel daniel 4096 12월 17 22:07 ..
+drwxrwxr-x 258 daniel daniel 4096 12월 17 23:06 d924b7030c2c-20261217T230243-1475815
+23:14:50 [+60s 뒤] GOCACHE=/mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/d924b7030c2c-20261217T230243-1475815 를 환경에 가진 프로세스:
+23:14:51 [+60s 뒤] $ ls -la /mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache
+total 12
+drwxrwxr-x   3 daniel daniel 4096 12월 17 23:02 .
+drwxr-xr-x  10 daniel daniel 4096 12월 17 22:07 ..
+drwxrwxr-x 258 daniel daniel 4096 12월 17 23:06 d924b7030c2c-20261217T230243-1475815
+23:15:51 [+60s 뒤] GOCACHE=/mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/d924b7030c2c-20261217T230243-1475815 를 환경에 가진 프로세스:
+23:15:52 [+60s 뒤] $ ls -la /mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache
+total 12
+drwxrwxr-x   3 daniel daniel 4096 12월 17 23:02 .
+drwxr-xr-x  10 daniel daniel 4096 12월 17 22:07 ..
+drwxrwxr-x 258 daniel daniel 4096 12월 17 23:06 d924b7030c2c-20261217T230243-1475815
+23:16:52 [+60s 뒤] GOCACHE=/mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/d924b7030c2c-20261217T230243-1475815 를 환경에 가진 프로세스:
+23:16:52 [+60s 뒤] $ ls -la /mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache
+total 12
+drwxrwxr-x   3 daniel daniel 4096 12월 17 23:02 .
+drwxr-xr-x  10 daniel daniel 4096 12월 17 22:07 ..
+drwxrwxr-x 258 daniel daniel 4096 12월 17 23:06 d924b7030c2c-20261217T230243-1475815
+23:16:52 $ ls -d /mnt/D/Axipient/workspace/TossOS.worktrees/a233-r1i-report/tools/a233-r1i-mut-*
+/mnt/D/Axipient/workspace/TossOS.worktrees/a233-r1i-report/tools/a233-r1i-mut-1475815
+23:16:52 $ git status --short
+?? tools/a233-r1i-mut-1475815/
+(status 끝)
+DONE
+23:17:03 $ python3 -I <r1i_mutation> <워크트리> P12   (사본을 지우기 전)
+DISK start gocache=334.4 tmp=143.4 root=334.4
+stale mutation copies under tools/: ['a233-r1i-mut-1475815'] — remove them first
+(rc=1)
+23:17:03 $ ls -la .a233-mut-gocache
+total 12
+drwxrwxr-x   3 daniel daniel 4096 12월 17 23:02 .
+drwxr-xr-x  10 daniel daniel 4096 12월 17 22:07 ..
+drwxrwxr-x 258 daniel daniel 4096 12월 17 23:06 d924b7030c2c-20261217T230243-1475815
+23:17:03 $ rm -rf /mnt/D/Axipient/workspace/TossOS.worktrees/a233-r1i-report/tools/a233-r1i-mut-1475815
+(rc=0)
+(status 끝)
+--- 다음 판(이 판은 23:24 세션 종료로 끝 대조군 도중 죽음 — 줄은 여기까지):
+23:17:07 $ python3 -I <r1i_mutation> <워크트리> P12
+23:17:07 DISK start gocache=334.5 tmp=143.4 root=334.5
+23:17:07 GOCACHE-STALE removed d924b7030c2c-20261217T230243-1475815
+23:17:07 GOCACHE /mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/d924b7030c2c-20261217T231707-1531677 (자식 go env GOCACHE=/mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/d924b7030c2c-20261217T231707-1531677)
+23:17:07 SOURCE sha256 0f2bb07446bb8a5cbc11f1f3f417d0796a27c4e17993e107467a36b97c43b656
+23:20:45 CONTROL (무변이) SURVIVED []
+23:24:18 P12 CAUGHT | 6번: 겹친 날 0 에도 꼬리를 붙임 | need TestR1iIndexDefectOverlapCountsBothSides, TestR1iIndexDefectReportLine | 잡은 시험: TestR1iIndexDefectOverlapCountsBothSides, TestR1iIndexDefectReportLine, TestReportGoldenAndDeterministic, TestV5dOldLedgerReportUnchanged
+
+## 4-나. 세션 종료로 죽은 판의 찌꺼기와 원인 재현(d924)
+23:27 Manager 측정: tools/ 아래 사본 없음 · .a233-mut-gocache/d924b7030c2c-20261217T231707-1531677/ 남음 · pid 1531677 죽음(이 쪽 23:27:44 재측정도 같음 — /proc/1531677/cmdline 없음).
+23:28:16 HEAD d924b7030c2c
+$ ls -la .a233-mut-gocache
+total 12
+drwxrwxr-x   3 daniel daniel 4096 12월 17 23:17 .
+drwxr-xr-x  10 daniel daniel 4096 12월 17 22:07 ..
+drwxrwxr-x 258 daniel daniel 4096 12월 17 23:20 d924b7030c2c-20261217T231707-1531677
+$ python3 -I -u <r1i_mutation> <워크트리> P12 2>stderr | head -c 1 >/dev/null   (stdout 읽는 쪽이 첫 바이트 뒤 사라짐)
+(python rc=1)
+--- stderr:
+Traceback (most recent call last):
+  File "/mnt/D/Axipient/workspace/TossOS.worktrees/a233-r1i-report/openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/r1i_mutation/mutate.py", line 474, in <module>
+    main()
+  File "/mnt/D/Axipient/workspace/TossOS.worktrees/a233-r1i-report/openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/r1i_mutation/mutate.py", line 391, in main
+    print(f"GOCACHE-STALE removed {name}", flush=True)
+BrokenPipeError: [Errno 32] Broken pipe
+$ ls -la .a233-mut-gocache
+total 8
+drwxrwxr-x  2 daniel daniel 4096 12월 17 23:28 .
+drwxr-xr-x 10 daniel daniel 4096 12월 17 22:07 ..
+$ ls -d tools/a233-r1i-mut-*
+ls: cannot access '/mnt/D/Axipient/workspace/TossOS.worktrees/a233-r1i-report/tools/a233-r1i-mut-*': No such file or directory
+(status 끝)
+
+23:28:25 HEAD d924b7030c2c
+$ python3 -I -u <r1i_mutation> <워크트리> P12 2>stderr | head -n 2   (두 줄 뒤 읽는 쪽이 사라짐)
+DISK start gocache=334.7 tmp=143.1 root=334.7
+GOCACHE /mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/d924b7030c2c-20261217T232825-1569831 (자식 go env GOCACHE=/mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/d924b7030c2c-20261217T232825-1569831)
+(python rc=1)
+--- stderr:
+Traceback (most recent call last):
+  File "/mnt/D/Axipient/workspace/TossOS.worktrees/a233-r1i-report/openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/r1i_mutation/mutate.py", line 411, in main
+    print(f"SOURCE sha256 {start}", flush=True)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/mnt/D/Axipient/workspace/TossOS.worktrees/a233-r1i-report/openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/r1i_mutation/mutate.py", line 474, in <module>
+    main()
+  File "/mnt/D/Axipient/workspace/TossOS.worktrees/a233-r1i-report/openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/r1i_mutation/mutate.py", line 459, in main
+    print(f"GOCACHE size={dir_gb(gc)}", flush=True)
+BrokenPipeError: [Errno 32] Broken pipe
+$ ls -la .a233-mut-gocache
+total 12
+drwxrwxr-x  3 daniel daniel 4096 12월 17 23:28 .
+drwxr-xr-x 10 daniel daniel 4096 12월 17 22:07 ..
+drwxrwxr-x  2 daniel daniel 4096 12월 17 23:28 d924b7030c2c-20261217T232825-1569831
+ls: cannot access '/mnt/D/Axipient/workspace/TossOS.worktrees/a233-r1i-report/tools/a233-r1i-mut-*': No such file or directory
+(status 끝)
+
+## 4-다. 수리(cbea991e2) 뒤 같은 재현
+23:29:16 HEAD cbea991e26c6
+$ python3 -I -u <r1i_mutation> <워크트리> P12 2>stderr | head -n 3   (세 줄 뒤 읽는 쪽이 사라짐)
+DISK start gocache=334.7 tmp=143.0 root=334.7
+GOCACHE-STALE removed d924b7030c2c-20261217T232825-1569831
+GOCACHE /mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/cbea991e26c6-20261217T232916-1573118 (자식 go env GOCACHE=/mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/cbea991e26c6-20261217T232916-1573118)
+(python rc=1)
+--- stderr:
+GOCACHE size=0.0
+Traceback (most recent call last):
+  File "/mnt/D/Axipient/workspace/TossOS.worktrees/a233-r1i-report/openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/r1i_mutation/mutate.py", line 485, in <module>
+    main()
+  File "/mnt/D/Axipient/workspace/TossOS.worktrees/a233-r1i-report/openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/r1i_mutation/mutate.py", line 422, in main
+    print(f"SOURCE sha256 {start}", flush=True)
+BrokenPipeError: [Errno 32] Broken pipe
+$ ls -la .a233-mut-gocache
+total 8
+drwxrwxr-x  2 daniel daniel 4096 12월 17 23:29 .
+drwxr-xr-x 10 daniel daniel 4096 12월 17 22:07 ..
+ls: cannot access '/mnt/D/Axipient/workspace/TossOS.worktrees/a233-r1i-report/tools/a233-r1i-mut-*': No such file or directory
+(status 끝)
+
+## 4-라. SIGKILL(cbea) → 사본 리터럴 지움 → 다음 판 정상 끝
+23:37:30 $ ls -la /mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache
+total 8
+drwxrwxr-x  2 daniel daniel 4096 12월 17 23:34 .
+drwxr-xr-x 10 daniel daniel 4096 12월 17 22:07 ..
+23:37:30 launched pid=1602951
+23:37:30 DISK start gocache=334.7 tmp=142.7 root=334.7
+23:37:30 GOCACHE /mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/cbea991e26c6-20261217T233730-1602951 (자식 go env GOCACHE=/mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/cbea991e26c6-20261217T233730-1602951)
+23:37:30 SOURCE sha256 0f2bb07446bb8a5cbc11f1f3f417d0796a27c4e17993e107467a36b97c43b656
+23:40:47 CONTROL (무변이) SURVIVED []
+23:44:16 P12 CAUGHT | 6번: 겹친 날 0 에도 꼬리를 붙임 | need TestR1iIndexDefectOverlapCountsBothSides, TestR1iIndexDefectReportLine | 잡은 시험: TestR1iIndexDefectOverlapCountsBothSides, TestR1iIndexDefectReportLine, TestReportGoldenAndDeterministic, TestV5dOldLedgerReportUnchanged
+23:44:20 GC=/mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/cbea991e26c6-20261217T233730-1602951
+23:44:20 children of 1602951 before signal:
+    PID    PPID STAT COMMAND
+1602955 1602951 S    /bin/bash /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/72be7f5c-35eb-4205-83f5-e36927f14df1/scratchpad/sig.sh KILL /tmp/claude-1000/-mnt-D-Axipient-workspace-TossOS/72be7f5c-35eb-4205-83f5-e36927f14df1/scratchpad/kill2.log P12 P13
+1627448 1602951 Sl   /home/daniel/.local/bin/rtk proxy go test -count=1 -v .
+23:44:20 $ kill -KILL 1602951
+23:44:20 kill -0 1602951: 끝남(no such process)
+23:44:21 [+0s 뒤] GOCACHE=/mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/cbea991e26c6-20261217T233730-1602951 를 환경에 가진 프로세스:
+23:44:22 [+0s 뒤] $ ls -la /mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache
+total 12
+drwxrwxr-x   3 daniel daniel 4096 12월 17 23:37 .
+drwxr-xr-x  10 daniel daniel 4096 12월 17 22:07 ..
+drwxrwxr-x 258 daniel daniel 4096 12월 17 23:40 cbea991e26c6-20261217T233730-1602951
+23:44:32 [+10s 뒤] GOCACHE=/mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/cbea991e26c6-20261217T233730-1602951 를 환경에 가진 프로세스:
+23:44:33 [+10s 뒤] $ ls -la /mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache
+total 12
+drwxrwxr-x   3 daniel daniel 4096 12월 17 23:37 .
+drwxr-xr-x  10 daniel daniel 4096 12월 17 22:07 ..
+drwxrwxr-x 258 daniel daniel 4096 12월 17 23:40 cbea991e26c6-20261217T233730-1602951
+23:45:13 [+40s 뒤] GOCACHE=/mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/cbea991e26c6-20261217T233730-1602951 를 환경에 가진 프로세스:
+23:45:13 [+40s 뒤] $ ls -la /mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache
+total 12
+drwxrwxr-x   3 daniel daniel 4096 12월 17 23:37 .
+drwxr-xr-x  10 daniel daniel 4096 12월 17 22:07 ..
+drwxrwxr-x 258 daniel daniel 4096 12월 17 23:40 cbea991e26c6-20261217T233730-1602951
+23:45:13 $ ls -d /mnt/D/Axipient/workspace/TossOS.worktrees/a233-r1i-report/tools/a233-r1i-mut-*
+/mnt/D/Axipient/workspace/TossOS.worktrees/a233-r1i-report/tools/a233-r1i-mut-1602951
+23:45:13 $ git status --short
+?? tools/a233-r1i-mut-1602951/
+(status 끝)
+DONE
+23:46:28 $ rm -rf /mnt/D/Axipient/workspace/TossOS.worktrees/a233-r1i-report/tools/a233-r1i-mut-1602951
+(rc=0)
+(status 끝)
+23:46:33 HEAD cbea991e26c6 $ python3 -I -u <r1i_mutation> <워크트리> P12
+23:46:33 DISK start gocache=334.5 tmp=142.2 root=334.5
+23:46:33 GOCACHE-STALE removed cbea991e26c6-20261217T233730-1602951
+23:46:34 GOCACHE /mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/cbea991e26c6-20261217T234633-1638544 (자식 go env GOCACHE=/mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/cbea991e26c6-20261217T234633-1638544)
+23:46:34 SOURCE sha256 0f2bb07446bb8a5cbc11f1f3f417d0796a27c4e17993e107467a36b97c43b656
+23:50:04 CONTROL (무변이) SURVIVED []
+23:53:37 P12 CAUGHT | 6번: 겹친 날 0 에도 꼬리를 붙임 | need TestR1iIndexDefectOverlapCountsBothSides, TestR1iIndexDefectReportLine | 잡은 시험: TestR1iIndexDefectOverlapCountsBothSides, TestR1iIndexDefectReportLine, TestReportGoldenAndDeterministic, TestV5dOldLedgerReportUnchanged
+23:57:07 CONTROL-END (무변이) SURVIVED []
+23:57:07 DISK end gocache=334.5 tmp=141.9 root=334.5
+23:57:07 DISK min gocache=334.5 tmp=141.9 root=334.5
+23:57:07 SOURCE sha256 0f2bb07446bb8a5cbc11f1f3f417d0796a27c4e17993e107467a36b97c43b656 unchanged
+23:57:07 합계 CAUGHT 1
+23:57:07 GOCACHE size=0.23
+23:57:07 (python rc=0)
+23:57:08 $ ls -la .a233-mut-gocache
+total 8
+drwxrwxr-x  2 daniel daniel 4096 12월 17 23:57 .
+drwxr-xr-x 10 daniel daniel 4096 12월 17 22:07 ..
+ls: cannot access '/mnt/D/Axipient/workspace/TossOS.worktrees/a233-r1i-report/tools/a233-r1i-mut-*': No such file or directory
+(status 끝)
+DONE
+
+## 검출기 양성 대조군
+23:47:16 $ GOCACHE=<지어낸 경로> sleep 20 &  → 같은 검출 루프
+sleep pid=1647014
+  찾음 pid 1647014: sleep 20 
+[1]+  Terminated              GOCACHE=$X sleep 20
+pid 1647014 끝남
