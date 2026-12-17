@@ -2037,6 +2037,17 @@ Manager 가 아래 「대조」 칸의 항목을 코드에서 직접 다시 읽�
 - **그 밖에 찾은 것**: ① `rules.go` · `report.go` 주석과 runbook 이 회신 번호를 뒤바꿔 적음(지적 3 = 회신 3번, 지적 4·5·6 = 회신 2번 — 동작 무관) ② 기존 동작: 입력에 D 뒤 날짜의 결함 봉이 있어도 그 종목은 판정 불가(`newDayCtx` 가 전 봉을 해석한 뒤 자름 — 이 로트가 바꾼 것 아님).
 - **처분**: 병합하지 않음(생존 0 확인 전 병합 금지). 사람에게 「시험 전용 후속 로트(수수료 0 아닌 픽스처 · 닫힌 뒤 금액 · 신호 단계 매수 · 넓은 관계 넷 · 전부 판정 불가 · 첫 봉 + 주석 번호 정정)」 를 권하고 답을 기다림.
 
+### r1h2 — 시험 전용 후속 로트의 Manager 검증과 r1h · r1h2 병합 (대상 `6da69c30b`, 2026-12-17 14:25 ~ 16:02 KST → 병합 `b75d578d8`)
+
+- **생존 0 · 지정 시험 밖 0 · panic 0 — 병합함.** 원문: `analysis/mutation/r1h2-mgr-rerun.txt`.
+- 시험 전건 846 통과 / 실패 0(하위 608 / 0) · `go vet` rc 0 · `gofmt -l` 빈 출력.
+- 생산 토큰 해시 `50c480190 ↔ 6da69c30b` · `50c480190 ↔ dc76e4747` 둘 다 「같음」(54 파일 · 토큰 112765) — 생산에 닿은 것은 주석의 회신 번호 정정뿐(사람 조건 「다르면 시험 전용이 아니다」 충족).
+- A/B `50c480190 ↔ dc76e4747`: 단계 2808 · 리포트 194, signals 2808 동일 · BAD 0 · 바뀐 리포트 0 · OTHER 0(순번만 갈린 단계 10 — 맵 순회, 다중집합 동일).
+- 변이: 구현자 28 / 28 CAUGHT · Manager 독립 23 / 23 CAUGHT. 앞 판(§69)의 생존 4(K12 · K14b · K18 · K18b)와 지정 시험 밖 4(K2 · K3 · K5b · K15)가 모두 지정 시험의 단언으로 잡힘 — K12 `TestR1h2FilterContributionAfterClose` · K14b `TestR1h2FilterContributionSignalStageBuy` · K18 · K18b `TestR1h2FilterContributionFees` · K2 · K3 `TestR1hDailyWideRelationNotChecked` 하위 시험 · K5b `TestR1hParseSeriesHighBelowLow` · K15 `TestR1hUSGapNoRecord`. 무변이 대조군 앞 · 뒤 통과, 원본 sha256 불변(두 판).
+- 구현자의 「왜 못 잡았나」 한 줄씩과 겹치지 않음 표(`analysis/measurements/r1h2-overlap.txt`)는 Manager 가 읽어 타당하다고 봄(실행 근거는 위 변이 판).
+- 병합 트리는 r1h 끝과 도구 폴더가 `r1g_jsontag_test.go` 하나만 다름(기능 브랜치에 먼저 들어온 r1g 시험) → 병합 트리에서 다시 돌림: 847 통과 / 실패 0 · vet rc 0 · gofmt 빈 출력.
+- 안 한 것: 저장소 전체 시험 · `make gate`(최종 트리에서 한 번 — 사람 지시).
+
 ## 70. r1i — 검증 진입 조건 · 거래일 목록(D10 132) — 첫 보고(2026-12-17, 끝 `f068a01f3` — **일부만: `run` 진입 조건 · 새 국면 판정 둘은 됨, `report` 진입 조건 · 달력 사슬은 멈춤 — Manager 검증은 끝난 뒤에**)
 
 - 구현자 보고(Manager 미검증): 시험 832 → 855/0 · vet · gofmt 통과, 변이 46 중 CAUGHT 40 · CAUGHT-OTHER 2(R05 · R06 — need 로 둔 시험이 상수 이름으로 견줌, 글자 그대로 단언하는 다른 시험이 잡음) · 빌드 실패 2(다시 짠 꼴은 CAUGHT) · 생존 0(R19 는 첫 판 생존 → 시험 보강 뒤 CAUGHT), A/B `143f2fb74` ↔ `f52a38144` signals · accounts BAD 0.
