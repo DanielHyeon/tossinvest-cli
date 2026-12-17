@@ -1,0 +1,30 @@
+# a233 r1i9 토큰 해시 — 생산 코드(도구 폴더의 시험 아닌 파일) 토큰이 d7ed8e757 과 같은가. 2026-12-18 00:03:27 KST
+# 이 로트 커밋: 3a1befa77(시험 주석) · d924b7030(하네스) · cbea991e2(하네스 수리). 기록 커밋은 $C/analysis/measurements/*.txt 만 더함(도구 폴더 0).
+$ sha256sum <토큰 해시 도구>
+4163a0659ea4ee76f66514377fc2a81769466fe4e8bfc5b3bd38780b8888ed91  /mnt/D/Axipient/workspace/TossOS.worktrees/a233/openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/token_hash/token_hash.py
+
+$ python3 -I <토큰 해시 도구> /mnt/D/Axipient/workspace/TossOS.worktrees/a233-r1i-report d7ed8e757 3a1befa77
+d7ed8e7575fb04d432a883f54b7d733ba3dab583 생산 .go 58 파일 · 토큰 115890 · 그 밖 비시험 파일 3 · 전체 해시 e35eee246cdeb3ff4d28fce511fd5861a21780e1fa6d875c36bc8a9348bc2b69
+3a1befa7723bd576f0ac93f34453f2205d4b0d3e 생산 .go 58 파일 · 토큰 115890 · 그 밖 비시험 파일 3 · 전체 해시 e35eee246cdeb3ff4d28fce511fd5861a21780e1fa6d875c36bc8a9348bc2b69
+판정: 같음 — 생산 코드 토큰 · 지시문 · 비시험 파일 바이트가 같다
+(rc=0)
+
+$ python3 -I <토큰 해시 도구> /mnt/D/Axipient/workspace/TossOS.worktrees/a233-r1i-report d7ed8e757 d924b7030
+d7ed8e7575fb04d432a883f54b7d733ba3dab583 생산 .go 58 파일 · 토큰 115890 · 그 밖 비시험 파일 3 · 전체 해시 e35eee246cdeb3ff4d28fce511fd5861a21780e1fa6d875c36bc8a9348bc2b69
+d924b7030c2c50d23d9c9e28962da6079ac807b7 생산 .go 58 파일 · 토큰 115890 · 그 밖 비시험 파일 3 · 전체 해시 e35eee246cdeb3ff4d28fce511fd5861a21780e1fa6d875c36bc8a9348bc2b69
+판정: 같음 — 생산 코드 토큰 · 지시문 · 비시험 파일 바이트가 같다
+(rc=0)
+
+$ python3 -I <토큰 해시 도구> /mnt/D/Axipient/workspace/TossOS.worktrees/a233-r1i-report d7ed8e757 cbea991e2
+d7ed8e7575fb04d432a883f54b7d733ba3dab583 생산 .go 58 파일 · 토큰 115890 · 그 밖 비시험 파일 3 · 전체 해시 e35eee246cdeb3ff4d28fce511fd5861a21780e1fa6d875c36bc8a9348bc2b69
+cbea991e26c60d4cf5250c2b03bf223c9f381bd5 생산 .go 58 파일 · 토큰 115890 · 그 밖 비시험 파일 3 · 전체 해시 e35eee246cdeb3ff4d28fce511fd5861a21780e1fa6d875c36bc8a9348bc2b69
+판정: 같음 — 생산 코드 토큰 · 지시문 · 비시험 파일 바이트가 같다
+(rc=0)
+
+$ git diff --stat d7ed8e757 cbea991e2 -- tools/a233-lane-paper-compare
+ .../r1i8_report_write_test.go                      | 109 +++++++++++++++++++++
+ 1 file changed, 109 insertions(+)
+$ git diff --stat dc6d517b2 cbea991e2
+ .../analysis/harness/r1i_mutation/mutate.py        | 107 +++++++++++++++++++--
+ .../r1i8_report_write_test.go                      |   5 +
+ 2 files changed, 105 insertions(+), 7 deletions(-)
