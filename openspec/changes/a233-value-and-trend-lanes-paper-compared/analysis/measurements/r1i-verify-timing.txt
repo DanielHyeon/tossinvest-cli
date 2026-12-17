@@ -1,0 +1,16 @@
+# a233 r1i 검증 시간 — harness/r1i_scan/verify_timing.py (사본 패키지, 상한 6G, 실호출 0)
+# 실행: python3 -I verify_timing.py <워크트리> 200 — 2026-12-17, 커밋 전 작業 트리(143f2fb74 위, 2부 구현 뒤 — 1부 편집이 일부 들어 있었을 수 있음, 검증 경로는 같음)
+# 상태: krWorld days[200..300] + usWorld days[200..301], 시장별 fills·signals 단계 → 406 단계
+# from days[200] (KR 200..300 + 다음 Run 301 체결, US 200..301) rc 0
+TIMING verifyState stages=406 total=1.678997617s per_stage=4.135462ms
+TIMING verifyState stages=406 total=1.713230926s per_stage=4.21978ms
+TIMING verifyState stages=406 total=1.693847675s per_stage=4.172038ms
+TIMING Run(one stage incl. verify) total=1.667295761s
+ok  	(사본 패키지)	456.479s
+# 해석
+# - 단계당 약 4.1~4.2 ms(다시 계산 + 바이트 비교 + 해시). 406 단계 전부 약 1.7 s.
+# - Run 한 번 = 검증 전부(약 1.7 s) + 그 날 계산. 검증이 지배적.
+# - 한 실행에서 검증이 도는 횟수: runCommand 진입에서 1번 + Run 안에서 1번(KR: Run 1회 → 2번),
+#   US 는 runCommand 가 Run 을 KR 이후 따로 부르면 그만큼 더(브리프 「여러 번 도는 꼴」 — 줄이지 않음, 보고만).
+# - 상태를 처음부터 쌓을 때(시험 runDays) 매 Run 이 앞 단계 전부를 다시 검증해 이차 시간: 위 시험 456 s 의 대부분.
+#   운영(하루 한두 번 Run)에는 영향이 작고, 시험 · 하네스의 장기 상태 구축이 느려진다.

@@ -1,0 +1,4 @@
+# 명령: python3 -I /mnt/D/Axipient/workspace/TossOS.worktrees/a233/openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/token_hash/token_hash.py /mnt/D/Axipient/workspace/TossOS.worktrees/a233-r1i f4e75cb14 36f8e2d6d   (2026-12-17, 시험 커밋 36f8e2d6d 직후)
+f4e75cb148302d2679460a73cc0bbdcdca4d93c3 생산 .go 57 파일 · 토큰 115464 · 그 밖 비시험 파일 3 · 전체 해시 35c8bf9f1ecf4471b9768df36e27a65aa30214a0b7166d8b34c39a711658a354
+36f8e2d6d1200d8255032d180b8754885956af22 생산 .go 57 파일 · 토큰 115464 · 그 밖 비시험 파일 3 · 전체 해시 35c8bf9f1ecf4471b9768df36e27a65aa30214a0b7166d8b34c39a711658a354
+판정: 같음 — 생산 코드 토큰 · 지시문 · 비시험 파일 바이트가 같다

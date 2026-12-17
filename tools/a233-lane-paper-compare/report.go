@@ -112,25 +112,28 @@ func (r *reporter) num(field, v string) *big.Rat {
 	return x
 }
 
-// Report 는 asOf(포함)까지 쓴 단계로 리포트를 만듦.
-func Report(root, asOf string) (string, error) {
+// drawReport 는 한 번 읽은 상태(readState)에서 asOf(포함)까지 쓴 단계로 리포트를 만듦 — 디스크를 읽지 않음(사람 조건 1).
+// 생산에서 부르는 자리는 report 명령(reportCommand — 검증을 지난 뒤) 하나뿐, 시험은 시험 진입점 Report 로 직접 부름(조건 2 · 4,
+// r1i_report_gate_test.go 가 구조로 고정). 읽기 실패는 지금까지와 같은 자리 · 문구로 멈춤(기준일 뒤 단계의 실패는 보지 않음).
+func drawReport(s heldState, asOf string) (string, error) {
 	if err := checkDay(asOf); err != nil {
 		return "", err
 	}
 	r := &reporter{st: map[Market][]loaded{}, asOf: asOf}
 	for _, m := range []Market{MarketKR, MarketUS} {
-		refs, err := marketStages(root, m)
-		if err != nil {
-			return "", err
+		hm := s.markets[m]
+		if hm.err != nil {
+			return "", hm.err
 		}
-		for _, ref := range refs {
+		for _, st := range hm.stages {
+			ref := st.ref
 			if ref.day > asOf {
 				break
 			}
-			files, err := readStage(ref)
-			if err != nil {
-				return "", fmt.Errorf("report: %s %s: %w", m, ref.day, err)
+			if st.err != nil {
+				return "", fmt.Errorf("report: %s %s: %w", m, ref.day, st.err)
 			}
+			files := st.files
 			var l loaded
 			l.ref = ref
 			for i, v := range []any{&l.in, &l.sigs, &l.acc} {
@@ -663,7 +666,7 @@ func (r *reporter) head(b *strings.Builder) {
 	unjudged := func(m Market) string {
 		n := 0
 		for _, l := range r.stages(m, stageSignals) {
-			if c := l.acc.Ledger.Progress[m].Regime.Code; c == ReasonMA200Unavailable || c == ReasonRegimeBarStale {
+			if regimeUnjudged(l.acc.Ledger.Progress[m].Regime.Code) {
 				n++
 			}
 		}
@@ -697,6 +700,7 @@ func (r *reporter) head(b *strings.Builder) {
 		perMarket(unjudged), perMarket(unwritten))
 	// V4 알림 둘(D10 105 (가)(나)) — 기록이 있을 때만 줄이 생김.
 	r.regimeUnjudgedStreakLine(line)
+	r.indexBarDefectLine(line, perMarket) // 지수 봉 결손 일수(r1i 지적 1) — 0 이어도 냄
 	r.capExcessLine(line)
 	r.carriedReduceLine(line) // 넘어온 정정 매도(D10 108 3번) — 기록이 있을 때만
 	line("묵은 평가 가격(그날 일봉 없이 이전 종가로 평가한 보유 종목): %s", perMarket(func(m Market) string {

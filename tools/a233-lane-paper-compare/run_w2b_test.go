@@ -9,7 +9,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"math/big"
 	"net/http"
 	"net/url"
@@ -123,10 +122,14 @@ func (b laneAUSBump) Assemble(ctx context.Context, ds *discSession, in *StageInp
 	return nil
 }
 
-// usCalendarNextJSON 은 US 달력 응답에 다음 영업일을 더한 것임(공식 응답 MarketCalendarResponse 의 nextBusinessDay 자리 — 값은 **합성** 평일 사슬).
+// usCalendarNextJSON 은 다음 영업일을 정해 준 US 달력 응답임(공식 응답 MarketCalendarResponse 의 nextBusinessDay 자리 — 값은 **합성** 평일 사슬).
+// 직전 영업일은 같은 평일 사슬에서 냄(그 날 앞의 가장 가까운 평일 — r1i, 명세의 필수 칸).
 func usCalendarNextJSON(day, next string) string {
-	b := runCalendarJSON(MarketUS, day)
-	return strings.TrimSuffix(b, "}") + fmt.Sprintf(`,"nextBusinessDay":{"date":%q}}`, next)
+	prev := calendarDayShift(day, -1)
+	for d, _ := time.Parse("2006-01-02", prev); d.Weekday() == time.Saturday || d.Weekday() == time.Sunday; d, _ = time.Parse("2006-01-02", prev) {
+		prev = calendarDayShift(prev, -1)
+	}
+	return calendarJSON(MarketUS, day, prev, next)
 }
 
 // usLaneARun 은 US 레인 A 를 d0(2026-12-07) 신호 → d1(12-08) 체결까지 run 으로 돌리고 d0 신호 바이트와 d1 체결 단계 계좌를 돌려줌.

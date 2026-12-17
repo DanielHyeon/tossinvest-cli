@@ -325,7 +325,7 @@ func TestSupplierFutureDays(t *testing.T) {
 			edit(w.f.calendar)
 		}
 		a, _ := officialTestAdapter(t, w.f, 100)
-		s, err := newOfficialSupplier(context.Background(), a, lateRec(day), MarketUS, w.state, day)
+		s, err := newOfficialSupplier(context.Background(), a, lateRec(day), MarketUS, w.state, day, verifiedMarket{})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -345,7 +345,9 @@ func TestSupplierFutureDays(t *testing.T) {
 		want []string
 	}{
 		"calendar missing mid-chain": {func(cal map[string]string) { delete(cal, "US|2025-10-30") }, chain[1:4]},
-		"next business day empty":    {func(cal map[string]string) { cal["US|2025-10-29"] = runCalendarJSON(MarketUS, "2025-10-29") }, chain[1:3]},
+		"next business day empty": {func(cal map[string]string) {
+			cal["US|2025-10-29"] = calendarJSON(MarketUS, "2025-10-29", "2025-10-28", "")
+		}, chain[1:3]},
 		"next business day backward": {func(cal map[string]string) { cal["US|2025-10-29"] = usCalendarNextJSON("2025-10-29", "2025-10-28") }, chain[1:3]},
 		"today date mismatch":        {func(cal map[string]string) { cal["US|2025-10-29"] = usCalendarNextJSON("2025-10-30", "2025-10-31") }, chain[1:3]},
 	} {

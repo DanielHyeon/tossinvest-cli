@@ -1,0 +1,124 @@
+{
+  "file": "tools/a233-lane-paper-compare/run_w2b_test.go",
+  "source_sha256": "b86ee1139835f06c1f594546d9461e4b5825ffcefb8f5fb50c72c7904559ba0d",
+  "package": "main",
+  "function": "usCalendarNextJSON",
+  "signature": "usCalendarNextJSON(params=2, results=1)",
+  "start": {
+    "line": 127,
+    "column": 1
+  },
+  "end": {
+    "line": 133,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "for",
+      "at": {
+        "line": 129,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 132,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 128,
+        "column": 10
+      },
+      "text": "calendarDayShift"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 129,
+        "column": 14
+      },
+      "text": "time.Parse"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 129,
+        "column": 46
+      },
+      "text": "d.Weekday"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 129,
+        "column": 78
+      },
+      "text": "d.Weekday"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 129,
+        "column": 113
+      },
+      "text": "time.Parse"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 130,
+        "column": 10
+      },
+      "text": "calendarDayShift"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 132,
+        "column": 9
+      },
+      "text": "calendarJSON"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 128,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 129,
+        "column": 6
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 129,
+        "column": 106
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 130,
+        "column": 3
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

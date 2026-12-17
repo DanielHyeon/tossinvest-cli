@@ -1,0 +1,10 @@
+# a233 r1i6 생산 토큰 해시 — python3 -I <a233 워크트리>/$C/analysis/harness/token_hash/token_hash.py <a233-r1i-report> f4e75cb14 4f6607a40 (읽기만, 2026-12-17). 끝 = 도구 폴더 마지막 커밋(그 뒤는 analysis · runbook 만 — 도구 폴더 git status 빈 것으로 확인).
+f4e75cb148302d2679460a73cc0bbdcdca4d93c3 생산 .go 57 파일 · 토큰 115464 · 그 밖 비시험 파일 3 · 전체 해시 35c8bf9f1ecf4471b9768df36e27a65aa30214a0b7166d8b34c39a711658a354
+4f6607a403b4ad5adf7c18210241f0b40b454cdb 생산 .go 58 파일 · 토큰 115890 · 그 밖 비시험 파일 3 · 전체 해시 e35eee246cdeb3ff4d28fce511fd5861a21780e1fa6d875c36bc8a9348bc2b69
+갈림 cli.go: ed188a9c16a694fb → c2ff21cab85a7243
+갈림 report.go: 4336bea4917aea91 → 6dd7c67cf419943c
+갈림 report_cmd.go: - → 6e8def9772cccd9c
+갈림 report_r1i.go: 0c43cb67acdf480a → 86354519c42b016d
+갈림 verify_gate.go: 5889ec1349b9d8b1 → a72da3f765693b8b
+판정: 다름 — 파일 5
+rc=1(다름 — 예상: 생산 파일 다섯이 이번 지시의 바꾼 자리)

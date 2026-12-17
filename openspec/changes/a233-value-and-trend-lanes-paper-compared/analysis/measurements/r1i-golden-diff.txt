@@ -1,0 +1,12 @@
+diff --git a/tools/a233-lane-paper-compare/testdata/a233-lot1b-report-golden.txt b/tools/a233-lane-paper-compare/testdata/a233-lot1b-report-golden.txt
+index 361ce3659..4f275c5bb 100644
+--- a/tools/a233-lane-paper-compare/testdata/a233-lot1b-report-golden.txt
++++ b/tools/a233-lane-paper-compare/testdata/a233-lot1b-report-golden.txt
+@@ -41,0 +42 @@
++- 지수 봉 결손으로 국면 판정 불가(매수 금지 — 신호 단계 일수): KR index_bar_missing 0일 · index_bar_malformed 0일 · US index_bar_missing 0일 · index_bar_malformed 0일 (휴장일은 거래일 목록에 없어 세지 않음 — 휴장과 다른 코드)
+diff --git a/tools/a233-lane-paper-compare/testdata/a233-v5d-old-ledger-report-golden.txt b/tools/a233-lane-paper-compare/testdata/a233-v5d-old-ledger-report-golden.txt
+index 9cf9988af..5e3da573d 100644
+--- a/tools/a233-lane-paper-compare/testdata/a233-v5d-old-ledger-report-golden.txt
++++ b/tools/a233-lane-paper-compare/testdata/a233-v5d-old-ledger-report-golden.txt
+@@ -37,0 +38 @@
++- 지수 봉 결손으로 국면 판정 불가(매수 금지 — 신호 단계 일수): KR index_bar_missing 0일 · index_bar_malformed 0일 · US 이 기간 기록 없음 (휴장일은 거래일 목록에 없어 세지 않음 — 휴장과 다른 코드)

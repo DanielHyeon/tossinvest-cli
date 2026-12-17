@@ -1,0 +1,54 @@
+{
+  "file": "tools/a233-lane-paper-compare/run_cmd_test.go",
+  "source_sha256": "695923a7029135f77f7d8f645949e44f0e36db4028461290aeb039232863253c",
+  "package": "main",
+  "function": "runCalendarJSON",
+  "signature": "runCalendarJSON(params=2, results=1)",
+  "start": {
+    "line": 135,
+    "column": 1
+  },
+  "end": {
+    "line": 137,
+    "column": 2
+  },
+  "branches": null,
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 136,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 136,
+        "column": 9
+      },
+      "text": "calendarJSON"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 136,
+        "column": 30
+      },
+      "text": "calendarDayShift"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 136,
+        "column": 57
+      },
+      "text": "calendarDayShift"
+    }
+  ],
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}

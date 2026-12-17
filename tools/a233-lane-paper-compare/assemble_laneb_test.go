@@ -333,7 +333,7 @@ func TestSupplierLaneBHeldAndKRDaily(t *testing.T) {
 	w := newRunWorld(t, []string{day})
 	w.f.series[officialStockKey("000030", "1d")] = officialDailySeries("KRW", runFirstDaily.AddDate(0, 0, -400), 720)
 	a, _ := officialTestAdapter(t, w.f, 1000)
-	s, err := newOfficialSupplier(context.Background(), a, lateRec(day), MarketKR, w.state, day)
+	s, err := newOfficialSupplier(context.Background(), a, lateRec(day), MarketKR, w.state, day, verifiedMarket{})
 	if err != nil {
 		t.Fatal(err)
 	}

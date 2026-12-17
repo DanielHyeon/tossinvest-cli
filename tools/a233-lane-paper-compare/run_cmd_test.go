@@ -129,13 +129,60 @@ var (
 )
 
 // runCalendarJSON 은 그날 정규장 창을 담은 달력 응답(result)임 — KR 09:00~15:30 KST(integrated 아래), US 09:30~16:00 ET.
+// 직전 · 다음 영업일은 이 시험 세계의 거래일 목록(달력의 모든 날 — runFirstDaily 주석의 「하루 간격(주말 포함)」)에서 냄:
+// 공식 명세는 KR · US 둘 다 previousBusinessDay · nextBusinessDay 를 필수 칸으로 둠(docs/migration/openapi.latest.json, r1i).
+// 지수 봉에서 내지 않음 — 지수 봉을 뺀 구멍 시험에서 달력(거래일)과 지수 봉이 갈려야 함.
 func runCalendarJSON(m Market, day string) string {
-	if m == MarketKR {
-		return fmt.Sprintf(`{"today":{"date":%q,"integrated":{"regularMarket":{"startTime":"%sT09:00:00+09:00","endTime":"%sT15:30:00+09:00"}}}}`, day, day, day)
+	return calendarJSON(m, day, calendarDayShift(day, -1), calendarDayShift(day, 1))
+}
+
+// calendarDayShift 는 day 에서 n 일 옮긴 달력 날짜임(시험 세계의 거래일 목록 = 모든 날).
+func calendarDayShift(day string, n int) string {
+	d, err := time.Parse("2006-01-02", day)
+	if err != nil {
+		return ""
 	}
-	d, _ := time.ParseInLocation("2006-01-02", day, officialTestET)
-	off := d.Add(12 * time.Hour).Format("-07:00")
-	return fmt.Sprintf(`{"today":{"date":%q,"regularMarket":{"startTime":"%sT09:30:00%s","endTime":"%sT16:00:00%s"}}}`, day, day, off, day, off)
+	return d.AddDate(0, 0, n).Format("2006-01-02")
+}
+
+// calendarJSON 은 달력 응답(result)임 — 직전 · 다음 영업일이 "" 이면 그 칸을 뺌(명세와 다른 응답을 일부러 만드는 시험용).
+func calendarJSON(m Market, day, prev, next string) string {
+	var today string
+	if m == MarketKR {
+		today = fmt.Sprintf(`{"date":%q,"integrated":{"regularMarket":{"startTime":"%sT09:00:00+09:00","endTime":"%sT15:30:00+09:00"}}}`, day, day, day)
+	} else {
+		d, _ := time.ParseInLocation("2006-01-02", day, officialTestET)
+		off := d.Add(12 * time.Hour).Format("-07:00")
+		today = fmt.Sprintf(`{"date":%q,"regularMarket":{"startTime":"%sT09:30:00%s","endTime":"%sT16:00:00%s"}}`, day, day, off, day, off)
+	}
+	b := `{"today":` + today
+	if prev != "" {
+		b += fmt.Sprintf(`,"previousBusinessDay":{"date":%q}`, prev)
+	}
+	if next != "" {
+		b += fmt.Sprintf(`,"nextBusinessDay":{"date":%q}`, next)
+	}
+	return b + "}"
+}
+
+// calendarsFrom 은 평일 거래일 목록 all(오름차순)을 쓰는 시험 세계에서, newRunWorld 가 넣은 m 달력(달력 날짜 하루 전 · 뒤)을
+// 그 목록의 이웃으로 다시 냄 — 직전 영업일 = all 의 앞 날, 다음 영업일 = all 의 뒤 날(끝 날이면 다음 평일). 달력이 없는 날 · all 의 첫 날은 건드리지 않음.
+func (w *runWorld) calendarsFrom(m Market, all []string) {
+	for i := 1; i < len(all); i++ {
+		d := all[i]
+		if _, ok := w.f.calendar[string(m)+"|"+d]; !ok {
+			continue
+		}
+		next := calendarDayShift(d, 1)
+		if i+1 < len(all) {
+			next = all[i+1]
+		} else {
+			for wd, _ := time.Parse("2006-01-02", next); wd.Weekday() == time.Saturday || wd.Weekday() == time.Sunday; wd, _ = time.Parse("2006-01-02", next) {
+				next = calendarDayShift(next, 1)
+			}
+		}
+		w.f.calendar[string(m)+"|"+d] = calendarJSON(m, d, all[i-1], next)
+	}
 }
 
 // runMinutes 는 여러 날의 정규장 1분봉을 한 이력으로 이음(KR 08:59~15:32 KST, US 09:29~16:00 ET).
@@ -170,7 +217,7 @@ type runRoundTrip func(*http.Request) (*http.Response, error)
 
 func (f runRoundTrip) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
 
-// runFirstDaily 는 일봉 fixture 의 첫 봉(2025-01-01 14:00 KST — ET 로도 같은 날짜)임. 하루 간격(주말 포함 — 어댑터 · 거래일 목록은 지수 봉 날짜만 봄).
+// runFirstDaily 는 일봉 fixture 의 첫 봉(2025-01-01 14:00 KST — ET 로도 같은 날짜)임. 하루 간격(주말 포함 — 달력 스텁의 직전 · 다음 영업일도 하루 간격, runCalendarJSON).
 var runFirstDaily = time.Date(2025, 1, 1, 14, 0, 0, 0, officialTestKST)
 
 // newRunWorld 는 로컬 공식 API · 키 디렉터리 · 상태 루트 · 주입 의존(runDeps)을 만듦. days 는 달력 · 1분봉을 줄 날짜.
@@ -474,7 +521,7 @@ func TestSupplierTradingDaysAndCalendar(t *testing.T) {
 	w := newRunWorld(t, []string{day})
 	a, _ := officialTestAdapter(t, w.f, 100)
 	ctx := context.Background()
-	s, err := newOfficialSupplier(ctx, a, lateRec(day), MarketKR, w.state, day)
+	s, err := newOfficialSupplier(ctx, a, lateRec(day), MarketKR, w.state, day, verifiedMarket{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -500,7 +547,7 @@ func TestSupplierTradingDaysAndCalendar(t *testing.T) {
 		t.Errorf("지난 날 지수 봉 끝 %s — 미래 봉이 섞임", last)
 	}
 	// US 달력은 ET 로 옮김.
-	us, err := newOfficialSupplier(ctx, a, lateRec(day), MarketUS, w.state, day)
+	us, err := newOfficialSupplier(ctx, a, lateRec(day), MarketUS, w.state, day, verifiedMarket{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -514,7 +561,7 @@ func TestSupplierTradingDaysAndCalendar(t *testing.T) {
 		m        Market
 		day, msg string
 	}{{MarketKR, "2025-10-26", "undecidable"}, {MarketKR, "2025-10-28", "not a trading day"}, {MarketUS, day, "index daily"}} {
-		if _, err := newOfficialSupplier(ctx, a, lateRec(c.day), c.m, w.state, c.day); err == nil || !strings.Contains(err.Error(), c.msg) {
+		if _, err := newOfficialSupplier(ctx, a, lateRec(c.day), c.m, w.state, c.day, verifiedMarket{}); err == nil || !strings.Contains(err.Error(), c.msg) {
 			t.Errorf("%s %s: err %v, want %q", c.m, c.day, err, c.msg)
 		}
 	}
@@ -526,7 +573,7 @@ func TestSupplierFetchesHeldAndPendingSymbols(t *testing.T) {
 	day := "2025-10-27"
 	w := newRunWorld(t, []string{day})
 	a, _ := officialTestAdapter(t, w.f, 1000)
-	s, err := newOfficialSupplier(context.Background(), a, lateRec(day), MarketKR, w.state, day)
+	s, err := newOfficialSupplier(context.Background(), a, lateRec(day), MarketKR, w.state, day, verifiedMarket{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1088,7 +1135,7 @@ func TestSupplierFillsUndecidableBranches(t *testing.T) {
 	w.f.calendar["KR|2025-10-24"] = runCalendarJSON(MarketKR, "2025-10-23") // 휴장(today 가 다른 날)
 	// 2025-10-23 은 달력 없음 → 404
 	a, _ := officialTestAdapter(t, w.f, 1000)
-	s, err := newOfficialSupplier(context.Background(), a, lateRec(day), MarketKR, w.state, day)
+	s, err := newOfficialSupplier(context.Background(), a, lateRec(day), MarketKR, w.state, day, verifiedMarket{})
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -274,7 +274,8 @@ func TestRulesStampVerifyNote(t *testing.T) {
 				t.Errorf("note present %t, want %t: %v", got, tc.stamp != nil, err)
 			}
 			if tc.stamp != nil {
-				if want := " — 이 단계에 찍힌 규칙 판 " + stampLabel(*tc.stamp); !strings.HasSuffix(err.Error(), want) {
+				// 판 단서는 첫 줄(머리)의 끝 — 바이트가 갈린 경우 그 뒤 줄들은 불일치 목록(r1i 지적 2).
+				if want := " — 이 단계에 찍힌 규칙 판 " + stampLabel(*tc.stamp); !strings.HasSuffix(strings.SplitN(err.Error(), "\n", 2)[0], want) {
 					t.Errorf("Verify err %v, want suffix %q", err, want)
 				}
 			}

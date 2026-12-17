@@ -1,0 +1,85 @@
+# a233 r1i8 디스크 문턱 실측(브리프 B8) — 하네스 openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/r1i_mutation/mutate.py, 2026-12-17T21:19:11+09:00
+
+## ① --dry — 줄 모양 같음, 변이 86 → 91(P18 ~ P22 더함), 앵커 어긋남 0. Manager 하네스(이 파일 본문을 읽어 씀)도 모양 단언 통과.
+$ python3 -I <하네스> <워크트리> --dry
+dry: r1i 변이 91 · 앵커 어긋남 0
+rc=0
+$ python3 -I <Manager r1i6 하네스> <워크트리> --dry
+dry: r1i 변이 13 · 앵커 어긋남 0
+rc=0
+
+## ② 전부(91개 ≥ 20) 고르고 --min-free-gb 100000 → 사본 · 대조군 없이 거절
+$ ls <워크트리>/tools | grep -c mut   (전)
+0
+$ python3 -I <하네스> <워크트리> --min-free-gb 100000
+DISK start gocache=147.1 tmp=147.1 root=335.2
+disk below 100000.0 GB for a run of 91 mutations (gocache=147.1 tmp=147.1 root=335.2) — `go clean -cache` 로 비운 뒤(도는 빌드 · 변이 없음 확인) 다시 재고 시작
+rc=1
+$ ls <워크트리>/tools | grep -c mut   (후)
+0
+(Manager r1i6 하네스는 13개 < 20 이라 문턱이 막지 않음 — ④ · 변이 실행에서 Q6 로 실제로 돎. 수치 단위는 GB = 10^9 바이트 — df -h 의 G(GiB)와 다름.)
+
+## ②' 낮추는 길이 없음 — 20 미만 · 숫자 아님 · 값 없음은 사용법 오류(사본 · 대조군 전)
+$ python3 -I <하네스> <워크트리> --min-free-gb 19
+사용법: --min-free-gb 19 — 20 미만으로 낮출 수 없음(올리는 쪽만)
+rc=1
+$ python3 -I <하네스> <워크트리> --min-free-gb 0
+사용법: --min-free-gb 0 — 20 미만으로 낮출 수 없음(올리는 쪽만)
+rc=1
+$ python3 -I <하네스> <워크트리> --min-free-gb nan
+사용법: --min-free-gb nan — 20 미만으로 낮출 수 없음(올리는 쪽만)
+rc=1
+$ python3 -I <하네스> <워크트리> --min-free-gb
+사용법: --min-free-gb N (숫자)
+rc=1
+$ grep -n 'environ\|getenv' <하네스>   (환경변수로 문턱을 바꾸는 길 0)
+rc=1 (1 = 없음)
+
+## ③ 문턱 판정 함수 disk_refuse 자기 점검(표) — 19개 · 문턱 100000 은 막지 않음, 20개는 막음
+$ python3 -I <하네스> <워크트리> --disk-selfcheck
+n | gocache | tmp | root | min_gb | 거절 | 기대
+19 | 100.0 | 100.0 | 100.0 | 100000.0 | False | False
+20 | 100.0 | 100.0 | 100.0 | 100000.0 | True | True
+0 | 1.0 | 1.0 | 1.0 | 20.0 | False | False
+19 | 1.0 | 1.0 | 1.0 | 20.0 | False | False
+20 | 20.0 | 20.0 | 20.0 | 20.0 | False | False
+20 | 19.9 | 25.0 | 25.0 | 20.0 | True | True
+20 | 25.0 | 19.9 | 25.0 | 20.0 | True | True
+20 | 25.0 | 25.0 | 19.9 | 20.0 | True | True
+86 | 25.0 | 25.0 | 25.0 | 20.0 | False | False
+86 | 25.0 | 25.0 | 25.0 | 30.0 | True | True
+바닥: 최솟값 1.9 < 2.0 → 무효 True | 기대 True
+바닥: 최솟값 2.0 < 2.0 → 무효 False | 기대 False
+바닥: 최솟값 0.0 < 2.0 → 무효 True | 기대 True
+disk-selfcheck 어긋남 0
+rc=0
+
+### ③ 의 양성 대조 — 판정을 일부러 틀리게 바꾼 사본 셋을 메모리에서 돌려 표가 어긋남을 잡는지(파일은 안 고침)
+$ [n >= DISK_LONG_RUN|n > DISK_LONG_RUN]
+20 | 100.0 | 100.0 | 100.0 | 100000.0 | False | True  ← 어긋남
+20 | 19.9 | 25.0 | 25.0 | 20.0 | False | True  ← 어긋남
+20 | 25.0 | 19.9 | 25.0 | 20.0 | False | True  ← 어긋남
+20 | 25.0 | 25.0 | 19.9 | 20.0 | False | True  ← 어긋남
+disk-selfcheck 어긋남 4
+rc=1
+$ [min(free.values()) < min_gb|min(free.values()) <= min_gb]
+20 | 20.0 | 20.0 | 20.0 | 20.0 | True | False  ← 어긋남
+disk-selfcheck 어긋남 1
+rc=1
+$ [min(free.values()) < min_gb|free['root'] < min_gb]
+20 | 19.9 | 25.0 | 25.0 | 20.0 | False | True  ← 어긋남
+20 | 25.0 | 19.9 | 25.0 | 20.0 | False | True  ← 어긋남
+disk-selfcheck 어긋남 2
+rc=1
+
+## ④ 변이 11개(P12 ~ P22)를 실제로 돌림 — DISK start · after-10 · end · min 줄이 찍힘(전문은 analysis/mutation/r1i8-mutations.txt). DISK 줄만:
+DISK start gocache=147.1 tmp=147.1 root=335.2
+DISK after-10 gocache=146.4 tmp=146.4 root=335.2
+DISK end gocache=146.3 tmp=146.3 root=335.2
+DISK min gocache=146.3 tmp=146.3 root=335.2
+(Manager r1i6 하네스도 이 main() 을 그대로 쓰므로 Q6 판에서 DISK start · end · min 이 찍힘 — 같은 기록 파일.)
+
+## 한계(자기 리뷰)
+- 최솟값은 변이 하나가 끝날 때마다 잼 — 한 판(go test) 도중 잠깐 가득 찼다가 풀린 것은 못 봄. 그 경우는 끝 대조군 · 빌드 실패 분류에 기댐.
+- 바닥 판정(최솟값 < 2.0)은 main() 안의 한 줄이고, 자기 점검의 「바닥」 줄은 상수 DISK_FLOOR_GB 와의 비교만 봄(그 줄을 함수로 빼지 않음).
+- 사용법 오류는 rc 1(sys.exit 문구) — rc 2 로 가르지 않음.

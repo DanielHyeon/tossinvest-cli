@@ -1,0 +1,138 @@
+{
+  "file": "tools/a233-lane-paper-compare/report_cmd.go",
+  "source_sha256": "043a038135a52e817401f5795e87711d2ad823f41c11adb68164ba9e5c3b75ba",
+  "package": "main",
+  "function": "reportCommand",
+  "signature": "reportCommand(params=3, results=1)",
+  "start": {
+    "line": 12,
+    "column": 1
+  },
+  "end": {
+    "line": 25,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 14,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 20,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 15,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 21,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 24,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 13,
+        "column": 7
+      },
+      "text": "readState"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 14,
+        "column": 18
+      },
+      "text": "judgeState"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 15,
+        "column": 10
+      },
+      "text": "fmt.Errorf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 18,
+        "column": 2
+      },
+      "text": "trace"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 19,
+        "column": 14
+      },
+      "text": "drawReport"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 23,
+        "column": 11
+      },
+      "text": "io.WriteString"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 13,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 14,
+        "column": 5
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 19,
+        "column": 2
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 23,
+        "column": 2
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

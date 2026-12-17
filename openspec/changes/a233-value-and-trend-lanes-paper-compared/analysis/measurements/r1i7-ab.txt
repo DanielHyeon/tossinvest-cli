@@ -1,0 +1,31 @@
+# r1i7 A/B — python3 -I openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/r1i_ab/ab.py <워크트리> f4e75cb14 36f8e2d6d (메모리 상한 6G, 하네스 고치지 않음)
+# 판정: 측정 불가(BAD 아님) — 새 쪽 시험 빌드 실패로 하네스가 「results invalid」 로 멈춤. 바이트 대조 0 건.
+# 원인: 하네스(r1m_ab prep)는 새 쪽에만 있는 _test.go(r1i7_*_test.go 넷)를 지우고 기존 시험 파일은 새 내용 그대로 둠.
+#       브리프가 허용한 기존 시험 끝 helper 한 줄(r1i_chain_test.go:195 · 331, r1i_gate_test.go:141 · 182, r1i_regime_test.go:102)이
+#       지워진 파일의 함수를 불러 undefined → 새 쪽 go test rc 1. 생산 동작 차이가 아니라 하네스의 시험 파일 처리와 이번 로트 모양의 충돌.
+# 대신 남긴 증거(같은 질문 「생산이 바뀌었나」 에 대한 답):
+#   - git diff --name-only f4e75cb14 36f8e2d6d -- ':!*_test.go' → 0 파일 (도구 폴더 한정도 0)
+#   - 생산 토큰 해시 같음(r1i7-token-hash.txt: 57 파일 · 115464 토큰 · 35c8bf9f…)
+#   - 생산이 같으니 옛 쪽 = 새 쪽 생산 트리 → 하네스를 돌릴 수 있는 유일한 입력(f4e75cb14 대 f4e75cb14)은 같은 측정의 반복이라 돌리지 않음.
+
+## 실행 원문
+끝 커밋 36f8e2d6d
+mode r1i · base f4e75cb14 · HEAD 36f8e2d6d1200d8255032d180b8754885956af22 · 새 쪽에서 뺀 시험 파일 ['r1i7_chain_test.go', 'r1i7_markets_test.go', 'r1i7_regime_test.go', 'r1i7_verify_test.go']
+판 옛 2026-12-15 d42dbbc5b572 · 새 2026-12-15 d42dbbc5b572
+old: go test rc 0
+new: go test rc 1
+FAIL	github.com/JungHoonGhae/tossinvest-cli/tools/a233-r1i-ab-new-631038 [build failed]
+FAIL
+# github.com/JungHoonGhae/tossinvest-cli/tools/a233-r1i-ab-new-631038 [github.com/JungHoonGhae/tossinvest-cli/tools/a233-r1i-ab-new-631038.test]
+./r1i_chain_test.go:195:2: undefined: r1i7ChainLongState
+./r1i_chain_test.go:331:2: undefined: r1i7ChainHoleFromLastStage
+./r1i_gate_test.go:141:2: undefined: r1i7TwoFilesDiffer
+./r1i_gate_test.go:182:2: undefined: r1i7ValueCap
+./r1i_regime_test.go:102:2: undefined: r1i7FutureBarsIgnored
+
+new go test failed — results invalid
+
+real	2m48.136s
+user	1m5.698s
+sys	0m11.412s
+rc 1

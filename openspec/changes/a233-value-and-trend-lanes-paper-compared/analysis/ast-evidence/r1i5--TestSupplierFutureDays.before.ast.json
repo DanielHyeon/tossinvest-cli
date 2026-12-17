@@ -1,0 +1,444 @@
+{
+  "file": "tools/a233-lane-paper-compare/assemble_us_test.go",
+  "source_sha256": "dc08f78d1ceac541b21f32cf35be5988e09acbc1d00a41f7bc56f85ddc498ff0",
+  "package": "main",
+  "function": "TestSupplierFutureDays",
+  "signature": "TestSupplierFutureDays(params=1, results=0)",
+  "start": {
+    "line": 315,
+    "column": 1
+  },
+  "end": {
+    "line": 359,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "for",
+      "at": {
+        "line": 321,
+        "column": 3
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 324,
+        "column": 3
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "if",
+      "at": {
+        "line": 329,
+        "column": 3
+      }
+    },
+    {
+      "id": "B4",
+      "kind": "if",
+      "at": {
+        "line": 340,
+        "column": 2
+      }
+    },
+    {
+      "id": "B5",
+      "kind": "range",
+      "at": {
+        "line": 343,
+        "column": 2
+      }
+    },
+    {
+      "id": "B6",
+      "kind": "if",
+      "at": {
+        "line": 354,
+        "column": 4
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 332,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 335,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 335,
+        "column": 45
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 319,
+        "column": 3
+      },
+      "text": "t.Helper"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 320,
+        "column": 8
+      },
+      "text": "newRunWorld"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 321,
+        "column": 21
+      },
+      "text": "len"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 322,
+        "column": 35
+      },
+      "text": "usCalendarNextJSON"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 325,
+        "column": 4
+      },
+      "text": "edit"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 327,
+        "column": 11
+      },
+      "text": "officialTestAdapter"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 328,
+        "column": 13
+      },
+      "text": "newOfficialSupplier"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 328,
+        "column": 33
+      },
+      "text": "context.Background"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 328,
+        "column": 58
+      },
+      "text": "lateRec"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 330,
+        "column": 4
+      },
+      "text": "t.Fatal"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 335,
+        "column": 10
+      },
+      "text": "w.hitCount"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 335,
+        "column": 52
+      },
+      "text": "strings.HasPrefix"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 337,
+        "column": 10
+      },
+      "text": "setup"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 338,
+        "column": 12
+      },
+      "text": "calHits"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 339,
+        "column": 14
+      },
+      "text": "s.futureDays"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 340,
+        "column": 20
+      },
+      "text": "slices.Equal"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 340,
+        "column": 53
+      },
+      "text": "calHits"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 341,
+        "column": 3
+      },
+      "text": "t.Errorf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 341,
+        "column": 76
+      },
+      "text": "calHits"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 347,
+        "column": 64
+      },
+      "text": "delete"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 348,
+        "column": 87
+      },
+      "text": "runCalendarJSON"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 349,
+        "column": 87
+      },
+      "text": "usCalendarNextJSON"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 350,
+        "column": 87
+      },
+      "text": "usCalendarNextJSON"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 352,
+        "column": 3
+      },
+      "text": "t.Run"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 353,
+        "column": 12
+      },
+      "text": "setup"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 354,
+        "column": 19
+      },
+      "text": "s.futureDays"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 354,
+        "column": 53
+      },
+      "text": "slices.Equal"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 355,
+        "column": 5
+      },
+      "text": "t.Errorf"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 316,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 317,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 318,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 320,
+        "column": 3
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 321,
+        "column": 7
+      }
+    },
+    {
+      "kind": "++",
+      "at": {
+        "line": 321,
+        "column": 33
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 322,
+        "column": 4
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 327,
+        "column": 3
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 328,
+        "column": 3
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 334,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 337,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 338,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 339,
+        "column": 2
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 348,
+        "column": 64
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 349,
+        "column": 64
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 350,
+        "column": 64
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 353,
+        "column": 4
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 354,
+        "column": 7
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

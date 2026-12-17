@@ -1,0 +1,100 @@
+r1i6 Branch Test Map — 2026-12-17, 워크트리 a233-r1i-report, BASE f4e75cb14 → HEAD 4f6607a40(도구 폴더 = 작업 트리, git diff --quiet 확인)
+정렬: harness/r1d2_flm/btm.py(분기 「종류 + 그 줄 소스」 difflib 정렬 — 번호는 위치라 손 재번호 안 함).
+옮긴 함수는 before 를 옛 이름 AST 의 사본으로 둠: judgeState.before = verifyState.before(판정 본문이 옮겨 감), drawReport.before = Report.before,
+offlineReachOf.before = newOfflineReach.before. 편집 안 한 브리프 대상(readStage · marketStages · Verify · Run · runCommand)은 after AST 를 떠서
+위치 칸(source_sha256 · start · end)을 뺀 나머지가 before 와 같음을 확인(전부 same).
+
+== btm.py 출력
+## judgeState (tools/a233-lane-paper-compare/verify_gate.go) 분기 11 → 11 · 반환 8 → 8
+  같음 1개
+  - 사라짐 B2 if @48: if err != nil {
+  - 사라짐 B3 range @53: for _, ref := range refs {
+  - 사라짐 B4 if @56: if err != nil {
+  + 새로 B2 if @95: if hm.err != nil {
+  + 새로 B3 range @101: for _, st := range hm.stages {
+  + 새로 B4 if @105: if st.err != nil {
+  같음 7개
+
+## drawReport (tools/a233-lane-paper-compare/report.go) 분기 21 → 21 · 반환 10 → 10
+  같음 2개
+  - 사라짐 B3 if @123: if err != nil {
+  - 사라짐 B4 range @126: for _, ref := range refs {
+  + 새로 B3 if @125: if hm.err != nil {
+  + 새로 B4 range @128: for _, st := range hm.stages {
+  같음 1개
+  - 사라짐 B6 if @131: if err != nil {
+  + 새로 B6 if @133: if st.err != nil {
+  같음 15개
+
+## cli (tools/a233-lane-paper-compare/cli.go) 분기 24 → 23 · 반환 15 → 15
+  같음 18개
+  - 사라짐 B19 if @96: if out, err = Report(state, asOf); err == nil {
+  같음 5개 (번호만 바뀜: B20→B19, B21→B20, B22→B21, B23→B22, B24→B23)
+
+## reporter.indexBarDefectLine (tools/a233-lane-paper-compare/report_r1i.go) 분기 4 → 7 · 반환 1 → 1
+  같음 1개
+  - 사라짐 B2 if @17: if c := l.acc.Ledger.Progress[m].Regime.Code; c == ReasonIndexBarMissing || c == ReasonIndexBarMalformed {
+  + 새로 B2 if @24: if miss {
+  + 새로 B3 if @27: if bad {
+  + 새로 B4 if @30: if miss && bad {
+  같음 2개 (번호만 바뀜: B3→B5, B4→B6)
+  + 새로 B7 if @43: if overlap > 0 {
+
+## verifyState (tools/a233-lane-paper-compare/verify_gate.go) 분기 11 → 0 · 반환 8 → 1
+  - 사라짐 B1 range @46: for _, m := range []Market{MarketKR, MarketUS} {
+  - 사라짐 B2 if @48: if err != nil {
+  - 사라짐 B3 range @53: for _, ref := range refs {
+  - 사라짐 B4 if @56: if err != nil {
+  - 사라짐 B5 for @60: for i := 1; i < len(stateFiles); i++ {
+  - 사라짐 B6 if @61: if !json.Valid(stored[i]) {
+  - 사라짐 B7 if @67: if err != nil {
+  - 사라짐 B8 if @69: if tail, other := otherEditionTail(root, stored[0], cur); other {
+  - 사라짐 B9 if @74: if err := stageDiffError(root, where, ref.stage, got, stored, cur); err != nil {
+  - 사라짐 B10 if @81: if lastIn != nil {
+  - 사라짐 B11 if @88: if err := json.Unmarshal(lastIn, &in); err != nil {
+
+## newOfflineReach (tools/a233-lane-paper-compare/offline_reach_test.go) 분기 16 → 0 · 반환 1 → 1
+  - 사라짐 B1 range @48: for _, f := range files {
+  - 사라짐 B2 range @50: for _, im := range f.Imports {
+  - 사라짐 B3 if @51: if p, _ := strconv.Unquote(im.Path.Value); offlineBannedImport(p) {
+  - 사라짐 B4 if @56: if obj := info.Defs[id]; obj != nil {
+  - 사라짐 B5 range @61: for _, d := range f.Decls {
+  - 사라짐 B6 type-switch @62: switch d := d.(type) {
+  - 사라짐 B7 case @63: case *ast.FuncDecl:
+  - 사라짐 B8 if @66: if fn == nil || fn.Signature().Recv() == nil {
+  - 사라짐 B9 if @71: if p, ok := rt.(*types.Pointer); ok {
+  - 사라짐 B10 if @74: if n, ok := rt.(*types.Named); ok {
+  - 사라짐 B11 case @78: case *ast.GenDecl:
+  - 사라짐 B12 range @79: for _, s := range d.Specs {
+  - 사라짐 B13 type-switch @80: switch s := s.(type) {
+  - 사라짐 B14 case @81: case *ast.ValueSpec:
+  - 사라짐 B15 range @82: for _, id := range s.Names {
+  - 사라짐 B16 case @85: case *ast.TypeSpec:
+
+## offlineReachOf (tools/a233-lane-paper-compare/offline_reach_test.go) 분기 16 → 16 · 반환 1 → 1
+  같음 16개
+
+## TestVerifyReportReachNoNetworkFileOrClock (tools/a233-lane-paper-compare/offline_reach_test.go) 분기 6 → 6 · 반환 0 → 0
+  같음 6개
+
+== 새 함수(before 없음)
+readState (verify_gate.go) 분기 3 · 반환 1: B1 range(두 시장) · B2 range(단계) · B3 if(읽기 실패면 그 시장 멈춤)
+reportCommand (report_cmd.go) 분기 2 · 반환 3: B1 if(검증 실패 → 거부) · B2 if(그리기 실패)
+Report (report_test.go, 시험 진입점) 분기 0 · 반환 1
+
+== 새로 생긴 · 바뀐 분기 → 시험(변이 id — 판정은 mutation/r1i6-mutations.txt)
+judgeState B2 hm.err(시장 목록 실패)        → TestR1iDrawKeepsReadErrors(명령 쪽 「report refused — state_unreadable: US: …」) — P16
+judgeState B3 range hm.stages               → TestR1iVerifyReasonsAndList · TestR1iRunRefusesBeforeOpening · TestR1iReportRefusesTamperedState — G04(KR 만)
+judgeState B4 st.err(단계 읽기 실패)        → TestR1iVerifyReasonsAndList 「middle signals missing」, TestR1iReportRefusesTamperedState 「missing file」 — P01 · P02
+drawReport B3 hm.err                        → TestR1iDrawKeepsReadErrors(시장 디렉터리 모양 문구 그대로) — P13 · P16
+drawReport B4 range hm.stages               → 리포트 시험 전부(골든 TestReportGoldenAndDeterministic 포함)
+drawReport B6 st.err(기준일 안 단계만)      → TestR1iDrawKeepsReadErrors(「report: KR <날>: …」 · 기준일 뒤 실패는 안 봄) — P14 · P15
+cli B19(옛 Report 분기) 사라짐              → reportCommand 로: TestCLIVerifyAndReport · TestR1iReportCleanEqualsHelper · TestR1iReportVerifyCannotBeDisabled(case "report" 모양) — P01~P06
+reportCommand B1 검증 실패 → 거부           → TestR1iReportRefusesTamperedState(변조 넷 + 기준일 뒤 + US) · TestR1iReportVerifyCannotBeDisabled — P01 · P02 · P03 · P05 · P06 · P08 · P17
+reportCommand B2 그리기 실패                → TestR1iReportEmptyState(단계 0 · 기준일까지 없음 문구) · TestReportRefusesUnreadableUniverseFetchTime
+reportCommand 다시 읽지 않음(분기 아님)     → TestR1iReportNoRereadAfterVerify · TestR1iReportDrawReadsNoDisk — P04 · P10
+readState B3 읽기 실패에서 멈춤             → TestR1iDrawKeepsReadErrors(기준일 뒤 실패 안 봄). 멈춤(break)을 지우는 변이는 판정 · 그리기가 그 단계에서 이미 멈춰 결과가 같음(동등) — 돌리지 않음
+indexBarDefectLine B2 miss · B3 bad · B4 겹침 · B7 overlap > 0 → TestR1iIndexDefectOverlapCountsBothSides · TestR1iIndexDefectReportLine — P11 · P12 · R21 · R23
+verifyState(한 줄 — judgeState(readState(root), cur)) → verify · run 시험 전부(문구 그대로 — 기존 시험 기대 변경 0)
+offlineReachOf(본문 그대로 옮김, 같음 16) · TestVerifyReportReachNoNetworkFileOrClock(뿌리 Report → reportCommand, 분기 같음 6) → 두 시험 자체 + TestR1iReportDrawReadsNoDisk
+조건 2 · 4 구조 시험(분기 아님): TestR1iReportDrawSingleProductionCall — P07, TestR1iReportHelperSameDrawFunction — P09

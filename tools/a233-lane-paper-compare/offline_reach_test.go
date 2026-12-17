@@ -1,7 +1,7 @@
 package main
 
 // offline_reach_test.go 는 verify · report 의 offline(시계 · 네트워크 미사용) 시험 범위를 파일 목록에서 도달 그래프로 올림(review §21.4-3, tasks 3.11).
-// 파일 목록(verify_test.go offlineFiles)만 보면 그 파일이 부르는 다른 파일의 함수는 안 보임 — 그래서 go/types 로 Verify · Report 에서
+// 파일 목록(verify_test.go offlineFiles)만 보면 그 파일이 부르는 다른 파일의 함수는 안 보임 — 그래서 go/types 로 Verify · report 명령(reportCommand)에서
 // 닿는 패키지 수준 선언 전부를 모으고, 그 어느 것도 (1) 네트워크 · 프로세스 · 공식 클라이언트를 import 하는 파일에 선언돼 있지 않고
 // (2) 벽시계(time.Now 류)를 쓰지 않음을 단언함.
 // 도달은 넉넉하게 셈(과대 근사): 이름을 쓴 선언, 식의 타입으로 닿는 이 패키지 타입과 그 타입의 메서드 전부, 인터페이스 메서드 호출은
@@ -9,6 +9,7 @@ package main
 
 import (
 	"go/ast"
+	"go/token"
 	"go/types"
 	"path/filepath"
 	"sort"
@@ -42,7 +43,11 @@ type offlineReach struct {
 
 func newOfflineReach(t *testing.T) *offlineReach {
 	t.Helper()
-	fset, files, info, pkg := officialTypeCheck(t)
+	return offlineReachOf(officialTypeCheck(t))
+}
+
+// offlineReachOf 는 타입 검사 결과로 도달 계산기를 만듦 — r1i_report_gate_test.go 의 양성 대조가 고친 소스를 타입 검사해 같은 계산기로 잼.
+func offlineReachOf(fset *token.FileSet, files []*ast.File, info *types.Info, pkg *types.Package) *offlineReach {
 	r := &offlineReach{pkg: pkg, info: info, node: map[types.Object]ast.Node{}, file: map[types.Object]string{},
 		methods: map[*types.TypeName][]types.Object{}, byName: map[string][]types.Object{}, netFiles: map[string]bool{}}
 	for _, f := range files {
@@ -224,7 +229,7 @@ func (r *offlineReach) violations(reached map[types.Object]bool, clock map[types
 	return out
 }
 
-// TestVerifyReportReachNoNetworkFileOrClock 는 Verify · Report 에서 닿는 선언 전부가 네트워크 · 프로세스 · 공식 클라이언트를 import 하는
+// TestVerifyReportReachNoNetworkFileOrClock 는 Verify · report 명령(reportCommand — 읽기 · 검증 · 그리기, r1i6 부터 Report 는 시험 진입점)에서 닿는 선언 전부가 네트워크 · 프로세스 · 공식 클라이언트를 import 하는
 // 파일 밖에 있고 벽시계를 쓰지 않음을 고정함(design D8 「report 는 상태 디렉터리만 읽고 외부 호출을 하지 않는다」).
 // 양성 대조: 같은 계측기로 runCommand 에서 출발하면 네트워크 파일 · 시계 위반이 둘 다 보여야 함(계측기가 눈먼 경우를 가름).
 func TestVerifyReportReachNoNetworkFileOrClock(t *testing.T) {
@@ -232,7 +237,7 @@ func TestVerifyReportReachNoNetworkFileOrClock(t *testing.T) {
 	if len(r.netFiles) < 4 {
 		t.Fatalf("네트워크 파일 %v — 계측기가 import 를 못 읽음", r.netFiles)
 	}
-	reached, clock := r.walk(t, "Verify", "Report")
+	reached, clock := r.walk(t, "Verify", "reportCommand")
 	if v := r.violations(reached, clock); len(v) > 0 {
 		t.Errorf("verify · report 에서 닿는 선언이 offline 규칙을 어김:\n%s", strings.Join(v, "\n"))
 	}

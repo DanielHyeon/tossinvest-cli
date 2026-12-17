@@ -253,7 +253,7 @@ func TestL1SupplierPassesHeldA(t *testing.T) {
 	day := "2025-10-27"
 	w := newRunWorld(t, []string{day})
 	a, _ := officialTestAdapter(t, w.f, 1000)
-	s, err := newOfficialSupplier(context.Background(), a, lateRec(day), MarketKR, w.state, day)
+	s, err := newOfficialSupplier(context.Background(), a, lateRec(day), MarketKR, w.state, day, verifiedMarket{})
 	if err != nil {
 		t.Fatal(err)
 	}

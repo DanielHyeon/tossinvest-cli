@@ -1,0 +1,54 @@
+{
+  "file": "tools/a233-lane-paper-compare/offline_reach_test.go",
+  "source_sha256": "0e17d3b323d83b4cd06a78ab3cd903348a7e9d7d3f6cf31aa5f833f67b0a5ad6",
+  "package": "main",
+  "function": "newOfflineReach",
+  "signature": "newOfflineReach(params=1, results=1)",
+  "start": {
+    "line": 44,
+    "column": 1
+  },
+  "end": {
+    "line": 47,
+    "column": 2
+  },
+  "branches": null,
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 46,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 45,
+        "column": 2
+      },
+      "text": "t.Helper"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 46,
+        "column": 9
+      },
+      "text": "offlineReachOf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 46,
+        "column": 24
+      },
+      "text": "officialTypeCheck"
+    }
+  ],
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}

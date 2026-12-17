@@ -1,0 +1,404 @@
+{
+  "file": "tools/a233-lane-paper-compare/r1i_chain_test.go",
+  "source_sha256": "dbb4bbbb444173779dde492d795f56b1db2c4544f9a0f665f0a3d48bc0040fff",
+  "package": "main",
+  "function": "TestR1iChainHoleIsIndexBarMissingOnRun",
+  "signature": "TestR1iChainHoleIsIndexBarMissingOnRun(params=1, results=0)",
+  "start": {
+    "line": 289,
+    "column": 1
+  },
+  "end": {
+    "line": 332,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 297,
+        "column": 3
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 300,
+        "column": 3
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "range",
+      "at": {
+        "line": 304,
+        "column": 2
+      }
+    },
+    {
+      "id": "B4",
+      "kind": "if",
+      "at": {
+        "line": 310,
+        "column": 4
+      }
+    },
+    {
+      "id": "B5",
+      "kind": "if",
+      "at": {
+        "line": 313,
+        "column": 4
+      }
+    },
+    {
+      "id": "B6",
+      "kind": "if",
+      "at": {
+        "line": 316,
+        "column": 4
+      }
+    },
+    {
+      "id": "B7",
+      "kind": "switch",
+      "at": {
+        "line": 323,
+        "column": 4
+      }
+    },
+    {
+      "id": "B8",
+      "kind": "case",
+      "at": {
+        "line": 324,
+        "column": 4
+      }
+    },
+    {
+      "id": "B9",
+      "kind": "case",
+      "at": {
+        "line": 326,
+        "column": 4
+      }
+    }
+  ],
+  "returns": null,
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 290,
+        "column": 12
+      },
+      "text": "r1iLaneBWorld"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 292,
+        "column": 2
+      },
+      "text": "t.Run"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 293,
+        "column": 11
+      },
+      "text": "r1iLaneBWorld"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 294,
+        "column": 3
+      },
+      "text": "r1iRunKR"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 295,
+        "column": 3
+      },
+      "text": "r1iRunKR"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 296,
+        "column": 8
+      },
+      "text": "r1iStageAccounts"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 298,
+        "column": 4
+      },
+      "text": "t.Fatalf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 300,
+        "column": 6
+      },
+      "text": "r1iNewBuys"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 301,
+        "column": 4
+      },
+      "text": "t.Fatal"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 305,
+        "column": 3
+      },
+      "text": "t.Run"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 306,
+        "column": 12
+      },
+      "text": "r1iLaneBWorld"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 307,
+        "column": 4
+      },
+      "text": "r1iRunKR"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 308,
+        "column": 4
+      },
+      "text": "r1iRunKR"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 309,
+        "column": 9
+      },
+      "text": "r1iStageAccounts"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 311,
+        "column": 5
+      },
+      "text": "t.Fatalf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 313,
+        "column": 12
+      },
+      "text": "r1iNewBuys"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 314,
+        "column": 5
+      },
+      "text": "t.Errorf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 317,
+        "column": 16
+      },
+      "text": "officialIndexKey"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 317,
+        "column": 51
+      },
+      "text": "runSeries"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 317,
+        "column": 68
+      },
+      "text": "dailyAsBars"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 317,
+        "column": 80
+      },
+      "text": "dailyFor"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 317,
+        "column": 107
+      },
+      "text": "risingIndex"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 319,
+        "column": 4
+      },
+      "text": "r1iRunKR"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 320,
+        "column": 4
+      },
+      "text": "r1iRunKR"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 321,
+        "column": 9
+      },
+      "text": "r1iStageAccounts"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 325,
+        "column": 5
+      },
+      "text": "t.Errorf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 327,
+        "column": 5
+      },
+      "text": "t.Errorf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 331,
+        "column": 2
+      },
+      "text": "r1i7ChainHoleFromLastStage"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 290,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 291,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 293,
+        "column": 3
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 296,
+        "column": 3
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 297,
+        "column": 6
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 306,
+        "column": 4
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 309,
+        "column": 4
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 310,
+        "column": 7
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 313,
+        "column": 7
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 317,
+        "column": 5
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 321,
+        "column": 4
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 322,
+        "column": 4
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

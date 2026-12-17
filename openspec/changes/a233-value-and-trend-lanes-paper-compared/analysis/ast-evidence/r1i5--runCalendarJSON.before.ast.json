@@ -1,0 +1,101 @@
+{
+  "file": "tools/a233-lane-paper-compare/run_cmd_test.go",
+  "source_sha256": "36b45d3472ab58cd34581c3a1804f399810dcd0acbb7a6f5f8984ec1b63f7d1d",
+  "package": "main",
+  "function": "runCalendarJSON",
+  "signature": "runCalendarJSON(params=2, results=1)",
+  "start": {
+    "line": 132,
+    "column": 1
+  },
+  "end": {
+    "line": 139,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 133,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 134,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 138,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 134,
+        "column": 10
+      },
+      "text": "fmt.Sprintf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 136,
+        "column": 10
+      },
+      "text": "time.ParseInLocation"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 137,
+        "column": 9
+      },
+      "text": "Format"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 137,
+        "column": 9
+      },
+      "text": "d.Add"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 138,
+        "column": 9
+      },
+      "text": "fmt.Sprintf"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 136,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 137,
+        "column": 2
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

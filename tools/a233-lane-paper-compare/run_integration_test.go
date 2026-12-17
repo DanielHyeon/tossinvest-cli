@@ -69,6 +69,17 @@ func TestRunKRLaneBAveragingAcrossDays(t *testing.T) {
 	w := newRunWorld(t, []string{d0, d1, d2, d3})
 	runDeps.disc = laneBDisc{}
 	f := w.f
+	// 달력의 직전 · 다음 영업일은 이 시험의 거래일 목록(금 · 토 · 일 휴장)에서 냄 — d3 다음은 같은 규칙의 다음 날(r1i, 공식 명세의 필수 칸).
+	nd, _ := time.Parse("2006-01-02", d3)
+	for nd = nd.AddDate(0, 0, 1); nd.Weekday() == time.Friday || nd.Weekday() == time.Saturday || nd.Weekday() == time.Sunday; nd = nd.AddDate(0, 0, 1) {
+	}
+	for i := 299; i <= 302; i++ {
+		n := nd.Format("2006-01-02")
+		if i < 302 {
+			n = all[i+1]
+		}
+		f.calendar["KR|"+all[i]] = calendarJSON(MarketKR, all[i], all[i-1], n)
+	}
 	specs := append(laneBBase(300), krAvgDay300, dspec{"1050", "1060", "990", "1050", "1000"}, dspec{"1050", "1060", "990", "1050", "1000"})
 	f.series[officialStockKey(sym, "1d")] = runSeries(t, "KRW", dailyAsBars(dailyFor(t, MarketKR, all, specs)))
 	f.series[officialIndexKey("KOSPI", "1d")] = runSeries(t, "", dailyAsBars(dailyFor(t, MarketKR, all, risingIndex(303))))

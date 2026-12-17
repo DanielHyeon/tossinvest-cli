@@ -1,0 +1,20 @@
+# a233 r1i8 시작 전 측정 — 시작 커밋 d7ed8e757 에서 Manager 하네스 Q6(리포트 쓰기 오류를 삼킴) = SURVIVED 여야 함(브리프 순서 1). 결과: SURVIVED(잡은 시험 0) — 브리프와 같음.
+$ date
+2026-12-17T21:08:40+09:00
+$ df -h / /mnt/D
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p3  411G  253G  138G  65% /
+/dev/nvme1n1p1  423G   89G  313G  23% /mnt/D
+$ git -C <워크트리> rev-parse HEAD
+d7ed8e7575fb04d432a883f54b7d733ba3dab583
+$ sha256sum <Manager 하네스>
+77175e301a45d3bf1bc4d4e8b5a77f39e0a65c397f2bb4f4216042edf139e229  /mnt/D/Axipient/workspace/TossOS.worktrees/a233/openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/r1i6_mgr_mutation/mutate.py
+$ python3 -I /mnt/D/Axipient/workspace/TossOS.worktrees/a233/openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/r1i6_mgr_mutation/mutate.py /mnt/D/Axipient/workspace/TossOS.worktrees/a233-r1i-report Q6
+SOURCE sha256 69544cb9d6b68900c2324b2fda7fc587f69a321f04daba55b15df6982ba1109c
+CONTROL (무변이) SURVIVED []
+Q6 SURVIVED | 리포트 쓰기 오류를 삼킴(잘린 리포트에 rc 0) | need  | 잡은 시험: -
+CONTROL-END (무변이) SURVIVED []
+SOURCE sha256 69544cb9d6b68900c2324b2fda7fc587f69a321f04daba55b15df6982ba1109c unchanged
+합계 SURVIVED 1
+rc=0
+2026-12-17T21:15:17+09:00

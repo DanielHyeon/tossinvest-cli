@@ -24,7 +24,7 @@ func TestSupplierAsksMinuteFromFirstLabel(t *testing.T) {
 	w.f.series[officialStockKey("000010", "1m")] = officialMinuteSeries("KRW", officialKR(day, 9, 1), officialKR(day, 15, 31))
 	w.f.series[officialIndexKey("KOSPI", "1m")] = officialMinuteSeries("", officialKR(day, 9, 1), officialKR(day, 15, 31))
 	a, _ := officialTestAdapter(t, w.f, 1000)
-	s, err := newOfficialSupplier(context.Background(), a, lateRec(day), MarketKR, w.state, day)
+	s, err := newOfficialSupplier(context.Background(), a, lateRec(day), MarketKR, w.state, day, verifiedMarket{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -167,7 +167,7 @@ func TestSupplierFloorsHoldOnEveryPath(t *testing.T) {
 		{MarketUS, stageSignals, officialUS(usDay, 16, 0)}, // US 신호는 체결 하한과 같음(이어 쓰기 경로도 체결 하한 아래로 못 감)
 	} {
 		now = c.floor.Add(time.Hour) // 공급자 시작(지수 · 달력)은 하한과 무관
-		s, err := newOfficialSupplier(context.Background(), a, rec, c.m, w.state, day)
+		s, err := newOfficialSupplier(context.Background(), a, rec, c.m, w.state, day, verifiedMarket{})
 		if err != nil {
 			t.Fatal(err)
 		}
