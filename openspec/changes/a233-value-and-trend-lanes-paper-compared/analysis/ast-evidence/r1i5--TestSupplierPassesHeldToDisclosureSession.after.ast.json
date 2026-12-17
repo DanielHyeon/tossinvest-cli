@@ -1,15 +1,15 @@
 {
   "file": "tools/a233-lane-paper-compare/run_w2c_test.go",
-  "source_sha256": "b4073be045825d58be38d05e628316d2ea7da65b48b50d4f887139096e7c4ef1",
+  "source_sha256": "064bc2b966d429813ce4317c5c849286dc421a701e07247b8115495bf47c42c4",
   "package": "main",
   "function": "TestSupplierPassesHeldToDisclosureSession",
   "signature": "TestSupplierPassesHeldToDisclosureSession(params=1, results=0)",
   "start": {
-    "line": 320,
+    "line": 321,
     "column": 1
   },
   "end": {
-    "line": 339,
+    "line": 340,
     "column": 2
   },
   "branches": [
@@ -17,7 +17,7 @@
       "id": "B1",
       "kind": "if",
       "at": {
-        "line": 325,
+        "line": 326,
         "column": 2
       }
     },
@@ -25,7 +25,7 @@
       "id": "B2",
       "kind": "if",
       "at": {
-        "line": 333,
+        "line": 334,
         "column": 2
       }
     },
@@ -33,7 +33,7 @@
       "id": "B3",
       "kind": "if",
       "at": {
-        "line": 336,
+        "line": 337,
         "column": 2
       }
     }
@@ -43,7 +43,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 322,
+        "line": 323,
         "column": 7
       },
       "text": "newRunWorld"
@@ -51,7 +51,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 323,
+        "line": 324,
         "column": 10
       },
       "text": "officialTestAdapter"
@@ -59,7 +59,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 324,
+        "line": 325,
         "column": 12
       },
       "text": "newOfficialSupplier"
@@ -67,7 +67,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 324,
+        "line": 325,
         "column": 32
       },
       "text": "context.Background"
@@ -75,7 +75,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 324,
+        "line": 325,
         "column": 57
       },
       "text": "lateRec"
@@ -83,7 +83,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 326,
+        "line": 327,
         "column": 3
       },
       "text": "t.Fatal"
@@ -91,7 +91,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 330,
+        "line": 331,
         "column": 10
       },
       "text": "NewLedger"
@@ -99,7 +99,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 333,
+        "line": 334,
         "column": 15
       },
       "text": "s.supply"
@@ -107,7 +107,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 334,
+        "line": 335,
         "column": 3
       },
       "text": "t.Fatal"
@@ -115,7 +115,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 336,
+        "line": 337,
         "column": 20
       },
       "text": "slices.Equal"
@@ -123,7 +123,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 337,
+        "line": 338,
         "column": 3
       },
       "text": "t.Errorf"
@@ -133,13 +133,6 @@
     {
       "kind": ":=",
       "at": {
-        "line": 321,
-        "column": 2
-      }
-    },
-    {
-      "kind": ":=",
-      "at": {
         "line": 322,
         "column": 2
       }
@@ -161,26 +154,26 @@
     {
       "kind": ":=",
       "at": {
-        "line": 328,
-        "column": 2
-      }
-    },
-    {
-      "kind": "=",
-      "at": {
-        "line": 329,
+        "line": 325,
         "column": 2
       }
     },
     {
       "kind": ":=",
       "at": {
-        "line": 330,
+        "line": 329,
         "column": 2
       }
     },
     {
       "kind": "=",
+      "at": {
+        "line": 330,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
       "at": {
         "line": 331,
         "column": 2
@@ -194,9 +187,16 @@
       }
     },
     {
-      "kind": ":=",
+      "kind": "=",
       "at": {
         "line": 333,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 334,
         "column": 5
       }
     }

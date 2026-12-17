@@ -57,7 +57,7 @@
 ## TestSupplierTradingDaysAndCalendar (tools/a233-lane-paper-compare/run_cmd_test.go) 분기 11 → 11 · 반환 0 → 0
   같음 10개
   - 사라짐 B11 if @517: if _, err := newOfficialSupplier(ctx, a, lateRec(c.day), c.m, w.state, c.day); err == nil || !strings.Contains(err.Error(), c.msg) {
-  + 새로 B11 if @544: if _, err := newOfficialSupplier(ctx, a, lateRec(c.day), c.m, w.state, c.day, verifiedMarket{}); err == nil || !strings.Contains(err.Error(), c.msg) {
+  + 새로 B11 if @564: if _, err := newOfficialSupplier(ctx, a, lateRec(c.day), c.m, w.state, c.day, verifiedMarket{}); err == nil || !strings.Contains(err.Error(), c.msg) {
 
 ## TestSupplierAsksMinuteFromFirstLabel (tools/a233-lane-paper-compare/run_guards_test.go) 분기 3 → 3 · 반환 0 → 0
   같음 3개
@@ -77,6 +77,10 @@
 
 ## TestSupplierPassesHeldToDisclosureSession (tools/a233-lane-paper-compare/run_w2c_test.go) 분기 3 → 3 · 반환 0 → 0
   같음 3개
+
+## laneARunWorld (tools/a233-lane-paper-compare/run_disclosure_test.go) 분기 0 → 0 · 반환 1 → 1
+
+## krTwoDayWorld (tools/a233-lane-paper-compare/run_w2c_test.go) 분기 0 → 0 · 반환 1 → 1
 
 
 ## 새 함수 · 새 분기 → 시험 (r1i 이어 하기, after AST 의 id — r1i5--officialSupplier.chainDays · r1i5--otherEditionTail.after.ast.json)
@@ -107,3 +111,4 @@ newOfficialSupplier 새 분기
   B11 if add(D 미만 · 처음)               TestR1iChainListAndCalls (정렬 · 중복 없음 · D 로 끝남)
   B12 range 사슬                           TestR1iChainBackfillsDayWithoutIndexBar · TestR1iChainRegimeBarStaleNowFires
   B13 range 저장 목록                      TestR1iChainListAndCalls/stored_list_day_outside_index_and_chain · TestR1iChainHoleIsIndexBarMissingOnRun/…=no
+runWorld.calendarsFrom(시험 도우미, 새) — TestRunKRLaneAEndToEnd 등 laneARunWorld · krTwoDayWorld 를 쓰는 시험 전부가 지남(A/B 둘째 판: KR 2026-11-16 국면 변화 0)

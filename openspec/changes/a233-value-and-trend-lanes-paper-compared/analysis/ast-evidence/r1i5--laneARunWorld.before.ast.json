@@ -1,0 +1,312 @@
+{
+  "file": "tools/a233-lane-paper-compare/run_disclosure_test.go",
+  "source_sha256": "102388b490ea2ab7d704265fd6e03e8aa6c32e86977a8ef7a0bc6ff30812c595",
+  "package": "main",
+  "function": "laneARunWorld",
+  "signature": "laneARunWorld(params=1, results=3)",
+  "start": {
+    "line": 113,
+    "column": 1
+  },
+  "end": {
+    "line": 130,
+    "column": 2
+  },
+  "branches": null,
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 129,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 114,
+        "column": 2
+      },
+      "text": "t.Helper"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 115,
+        "column": 9
+      },
+      "text": "daysEnding"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 116,
+        "column": 13
+      },
+      "text": "len"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 117,
+        "column": 7
+      },
+      "text": "newRunWorld"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 119,
+        "column": 11
+      },
+      "text": "laneAPullback"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 121,
+        "column": 13
+      },
+      "text": "officialIndexKey"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 121,
+        "column": 48
+      },
+      "text": "runSeries"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 121,
+        "column": 65
+      },
+      "text": "dailyAsBars"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 121,
+        "column": 77
+      },
+      "text": "dailyFor"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 121,
+        "column": 104
+      },
+      "text": "risingIndex"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 122,
+        "column": 13
+      },
+      "text": "officialStockKey"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 122,
+        "column": 49
+      },
+      "text": "runSeries"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 122,
+        "column": 69
+      },
+      "text": "dailyAsBars"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 122,
+        "column": 81
+      },
+      "text": "dailyFor"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 122,
+        "column": 108
+      },
+      "text": "laneAPullback"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 123,
+        "column": 13
+      },
+      "text": "officialStockKey"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 123,
+        "column": 49
+      },
+      "text": "runSeries"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 123,
+        "column": 69
+      },
+      "text": "dailyAsBars"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 123,
+        "column": 81
+      },
+      "text": "dailyFor"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 124,
+        "column": 10
+      },
+      "text": "samsungDocs"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 125,
+        "column": 26
+      },
+      "text": "dartTestZip"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 127,
+        "column": 34
+      },
+      "text": "bytes.ReplaceAll"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 127,
+        "column": 82
+      }
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 127,
+        "column": 115
+      }
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 115,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 116,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 117,
+        "column": 2
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 118,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 119,
+        "column": 2
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 120,
+        "column": 2
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 121,
+        "column": 2
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 122,
+        "column": 2
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 123,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 124,
+        "column": 2
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 125,
+        "column": 2
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 127,
+        "column": 2
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 128,
+        "column": 2
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

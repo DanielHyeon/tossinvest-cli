@@ -1,15 +1,15 @@
 {
   "file": "tools/a233-lane-paper-compare/run_cmd_test.go",
-  "source_sha256": "ccc0a3d1e4750ee993f9553f60f15a8345dc49a3ace3f28d26a90525a0811546",
+  "source_sha256": "695923a7029135f77f7d8f645949e44f0e36db4028461290aeb039232863253c",
   "package": "main",
   "function": "TestSupplierFetchesHeldAndPendingSymbols",
   "signature": "TestSupplierFetchesHeldAndPendingSymbols(params=1, results=0)",
   "start": {
-    "line": 552,
+    "line": 572,
     "column": 1
   },
   "end": {
-    "line": 627,
+    "line": 647,
     "column": 2
   },
   "branches": [
@@ -17,7 +17,7 @@
       "id": "B1",
       "kind": "if",
       "at": {
-        "line": 557,
+        "line": 577,
         "column": 2
       }
     },
@@ -25,7 +25,7 @@
       "id": "B2",
       "kind": "if",
       "at": {
-        "line": 565,
+        "line": 585,
         "column": 2
       }
     },
@@ -33,7 +33,7 @@
       "id": "B3",
       "kind": "range",
       "at": {
-        "line": 570,
+        "line": 590,
         "column": 3
       }
     },
@@ -41,7 +41,7 @@
       "id": "B4",
       "kind": "if",
       "at": {
-        "line": 576,
+        "line": 596,
         "column": 2
       }
     },
@@ -49,7 +49,7 @@
       "id": "B5",
       "kind": "if",
       "at": {
-        "line": 579,
+        "line": 599,
         "column": 2
       }
     },
@@ -57,7 +57,7 @@
       "id": "B6",
       "kind": "range",
       "at": {
-        "line": 583,
+        "line": 603,
         "column": 2
       }
     },
@@ -65,7 +65,7 @@
       "id": "B7",
       "kind": "if",
       "at": {
-        "line": 584,
+        "line": 604,
         "column": 3
       }
     },
@@ -73,7 +73,7 @@
       "id": "B8",
       "kind": "range",
       "at": {
-        "line": 588,
+        "line": 608,
         "column": 2
       }
     },
@@ -81,7 +81,7 @@
       "id": "B9",
       "kind": "if",
       "at": {
-        "line": 589,
+        "line": 609,
         "column": 3
       }
     },
@@ -89,7 +89,7 @@
       "id": "B10",
       "kind": "if",
       "at": {
-        "line": 593,
+        "line": 613,
         "column": 2
       }
     },
@@ -97,7 +97,7 @@
       "id": "B11",
       "kind": "if",
       "at": {
-        "line": 598,
+        "line": 618,
         "column": 2
       }
     },
@@ -105,7 +105,7 @@
       "id": "B12",
       "kind": "range",
       "at": {
-        "line": 601,
+        "line": 621,
         "column": 2
       }
     },
@@ -113,7 +113,7 @@
       "id": "B13",
       "kind": "if",
       "at": {
-        "line": 602,
+        "line": 622,
         "column": 3
       }
     },
@@ -121,7 +121,7 @@
       "id": "B14",
       "kind": "if",
       "at": {
-        "line": 609,
+        "line": 629,
         "column": 2
       }
     },
@@ -129,7 +129,7 @@
       "id": "B15",
       "kind": "if",
       "at": {
-        "line": 616,
+        "line": 636,
         "column": 2
       }
     },
@@ -137,7 +137,7 @@
       "id": "B16",
       "kind": "if",
       "at": {
-        "line": 620,
+        "line": 640,
         "column": 2
       }
     },
@@ -145,7 +145,7 @@
       "id": "B17",
       "kind": "if",
       "at": {
-        "line": 624,
+        "line": 644,
         "column": 2
       }
     }
@@ -154,7 +154,7 @@
     {
       "kind": "return",
       "at": {
-        "line": 574,
+        "line": 594,
         "column": 3
       }
     }
@@ -163,7 +163,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 554,
+        "line": 574,
         "column": 7
       },
       "text": "newRunWorld"
@@ -171,7 +171,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 555,
+        "line": 575,
         "column": 10
       },
       "text": "officialTestAdapter"
@@ -179,7 +179,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 556,
+        "line": 576,
         "column": 12
       },
       "text": "newOfficialSupplier"
@@ -187,7 +187,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 556,
+        "line": 576,
         "column": 32
       },
       "text": "context.Background"
@@ -195,7 +195,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 556,
+        "line": 576,
         "column": 57
       },
       "text": "lateRec"
@@ -203,7 +203,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 558,
+        "line": 578,
         "column": 3
       },
       "text": "t.Fatal"
@@ -211,7 +211,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 560,
+        "line": 580,
         "column": 10
       },
       "text": "NewLedger"
@@ -219,7 +219,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 564,
+        "line": 584,
         "column": 13
       },
       "text": "s.supply"
@@ -227,7 +227,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 566,
+        "line": 586,
         "column": 3
       },
       "text": "t.Fatal"
@@ -235,7 +235,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 571,
+        "line": 591,
         "column": 10
       },
       "text": "append"
@@ -243,7 +243,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 573,
+        "line": 593,
         "column": 3
       },
       "text": "slices.Sort"
@@ -251,7 +251,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 576,
+        "line": 596,
         "column": 12
       },
       "text": "keys"
@@ -259,7 +259,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 576,
+        "line": 596,
         "column": 36
       },
       "text": "reflect.DeepEqual"
@@ -267,7 +267,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 577,
+        "line": 597,
         "column": 3
       },
       "text": "t.Fatalf"
@@ -275,7 +275,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 579,
+        "line": 599,
         "column": 5
       },
       "text": "len"
@@ -283,7 +283,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 580,
+        "line": 600,
         "column": 3
       },
       "text": "t.Errorf"
@@ -291,7 +291,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 580,
+        "line": 600,
         "column": 46
       },
       "text": "len"
@@ -299,7 +299,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 584,
+        "line": 604,
         "column": 6
       },
       "text": "Get"
@@ -307,7 +307,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 584,
+        "line": 604,
         "column": 6
       },
       "text": "u.Query"
@@ -315,7 +315,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 585,
+        "line": 605,
         "column": 26
       },
       "text": "Get"
@@ -323,7 +323,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 585,
+        "line": 605,
         "column": 26
       },
       "text": "u.Query"
@@ -331,7 +331,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 590,
+        "line": 610,
         "column": 4
       },
       "text": "t.Errorf"
@@ -339,7 +339,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 593,
+        "line": 613,
         "column": 5
       },
       "text": "len"
@@ -347,7 +347,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 594,
+        "line": 614,
         "column": 3
       },
       "text": "t.Errorf"
@@ -355,7 +355,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 597,
+        "line": 617,
         "column": 14
       },
       "text": "s.supply"
@@ -363,7 +363,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 599,
+        "line": 619,
         "column": 3
       },
       "text": "t.Fatal"
@@ -371,7 +371,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 603,
+        "line": 623,
         "column": 4
       },
       "text": "t.Errorf"
@@ -379,7 +379,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 606,
+        "line": 626,
         "column": 36
       },
       "text": "len"
@@ -387,7 +387,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 607,
+        "line": 627,
         "column": 16
       },
       "text": "universeMarketCap"
@@ -395,7 +395,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 609,
+        "line": 629,
         "column": 5
       },
       "text": "len"
@@ -403,7 +403,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 611,
+        "line": 631,
         "column": 3
       },
       "text": "t.Errorf"
@@ -411,7 +411,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 614,
+        "line": 634,
         "column": 14
       },
       "text": "universeMarketCap"
@@ -419,7 +419,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 614,
+        "line": 634,
         "column": 36
       },
       "text": "len"
@@ -427,7 +427,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 616,
+        "line": 636,
         "column": 5
       },
       "text": "len"
@@ -435,7 +435,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 618,
+        "line": 638,
         "column": 3
       },
       "text": "t.Errorf"
@@ -443,7 +443,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 620,
+        "line": 640,
         "column": 6
       },
       "text": "strings.HasPrefix"
@@ -451,7 +451,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 621,
+        "line": 641,
         "column": 3
       },
       "text": "t.Errorf"
@@ -459,7 +459,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 624,
+        "line": 644,
         "column": 12
       },
       "text": "s.marketCap"
@@ -467,7 +467,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 624,
+        "line": 644,
         "column": 49
       },
       "text": "len"
@@ -475,7 +475,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 625,
+        "line": 645,
         "column": 3
       },
       "text": "t.Errorf"
@@ -485,140 +485,140 @@
     {
       "kind": ":=",
       "at": {
-        "line": 553,
+        "line": 573,
         "column": 2
       }
     },
     {
       "kind": ":=",
       "at": {
-        "line": 554,
+        "line": 574,
         "column": 2
       }
     },
     {
       "kind": ":=",
       "at": {
-        "line": 555,
+        "line": 575,
         "column": 2
-      }
-    },
-    {
-      "kind": ":=",
-      "at": {
-        "line": 556,
-        "column": 2
-      }
-    },
-    {
-      "kind": ":=",
-      "at": {
-        "line": 560,
-        "column": 2
-      }
-    },
-    {
-      "kind": "=",
-      "at": {
-        "line": 561,
-        "column": 2
-      }
-    },
-    {
-      "kind": "=",
-      "at": {
-        "line": 562,
-        "column": 2
-      }
-    },
-    {
-      "kind": "=",
-      "at": {
-        "line": 563,
-        "column": 2
-      }
-    },
-    {
-      "kind": ":=",
-      "at": {
-        "line": 564,
-        "column": 2
-      }
-    },
-    {
-      "kind": ":=",
-      "at": {
-        "line": 568,
-        "column": 2
-      }
-    },
-    {
-      "kind": "=",
-      "at": {
-        "line": 571,
-        "column": 4
       }
     },
     {
       "kind": ":=",
       "at": {
         "line": 576,
-        "column": 5
+        "column": 2
       }
     },
     {
       "kind": ":=",
+      "at": {
+        "line": 580,
+        "column": 2
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 581,
+        "column": 2
+      }
+    },
+    {
+      "kind": "=",
       "at": {
         "line": 582,
         "column": 2
       }
     },
     {
-      "kind": "++",
+      "kind": "=",
       "at": {
-        "line": 585,
+        "line": 583,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 584,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 588,
+        "column": 2
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 591,
         "column": 4
       }
     },
     {
       "kind": ":=",
       "at": {
-        "line": 597,
+        "line": 596,
+        "column": 5
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 602,
+        "column": 2
+      }
+    },
+    {
+      "kind": "++",
+      "at": {
+        "line": 605,
+        "column": 4
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 617,
         "column": 2
       }
     },
     {
       "kind": ":=",
       "at": {
-        "line": 606,
+        "line": 626,
         "column": 2
       }
     },
     {
       "kind": ":=",
       "at": {
-        "line": 607,
+        "line": 627,
         "column": 2
       }
     },
     {
       "kind": ":=",
       "at": {
-        "line": 613,
+        "line": 633,
         "column": 2
       }
     },
     {
       "kind": ":=",
       "at": {
-        "line": 614,
+        "line": 634,
         "column": 2
       }
     },
     {
       "kind": ":=",
       "at": {
-        "line": 624,
+        "line": 644,
         "column": 5
       }
     }

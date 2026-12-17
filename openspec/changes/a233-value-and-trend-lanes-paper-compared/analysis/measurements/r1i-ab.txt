@@ -10,3 +10,36 @@ stages old 2774 new 2774 · reports old 188 new 188
 {"stages": 2774, "rel_same": 2766, "signals_same": 2766, "inputs_same": 2760, "inputs_rules_only": 0, "inputs_rules_only_other_sha": 0, "accounts_same": 2766, "accounts_sha_only": 0, "stamped_stages": 514, "unstamped_stages": 2252, "new_sha_is_input_without_rules": 0, "fixture_no_hash": 0, "reports": 188, "reports_same": 0, "reports_stamp_only": 0, "BAD": 0, "reports_new_line_only": 188, "permuted_same_bytes": 14}
 HEAD 시작 = 끝: True
 rc=0
+
+## r1i 이어 하기 — A/B 143f2fb74 ↔ r1i 코드 끝(r1h 뺌), 2026-12-17
+# 끝 = f52a38144 + 4216df11e^..4216df11e + f068a01f3..<⑤ 커밋>(harness/r1i_ab/ab.py 의 조립 — 도구 폴더 diff 를 patch -p3, r1h 병합 둘은 안 얹음). 새 쪽에서 뺀 새 시험 파일: r1i_chain_test.go · r1i_gate_test.go · r1i_regime_test.go
+# 첫 판(끝 …..0fafbedc4): KR 2026-11-16 신호 12 단계 국면 offense → index_bar_missing(직전 영업일 2026-11-15 일요일) — 평일 지수 세계 laneARunWorld · krTwoDayWorld 의 달력 스텁이 달력 날짜 전날을 줌(스텁이 그 시험의 목록을 안 따름). fa1b8e436 에서 스텁만 고치고 다시:
+얹음 4216df11e^..4216df11e 3009 B
+얹음 f068a01f3..fa1b8e436 56206 B
+끝 커밋 f52a38144+4216df11e^..4216df11e+f068a01f3..fa1b8e436
+mode r1i · base 143f2fb74 · HEAD fa1b8e4368ff6707682767499b26a958db612b56 · 새 쪽에서 뺀 시험 파일 ['r1i_chain_test.go', 'r1i_gate_test.go', 'r1i_regime_test.go']
+판 옛 2026-12-15 d42dbbc5b572 · 새 2026-12-15 d42dbbc5b572
+old: go test rc 0
+new: go test rc 0
+stages old 2774 new 2774 · reports old 188 new 188
+{"stages": 2774, "rel_same": 2774, "signals_same": 2774, "inputs_same": 2643, "inputs_rules_only": 0, "inputs_rules_only_other_sha": 0, "accounts_same": 2649, "accounts_sha_only": 0, "stamped_stages": 514, "unstamped_stages": 2260, "new_sha_is_input_without_rules": 0, "fixture_no_hash": 0, "reports": 188, "reports_same": 0, "reports_stamp_only": 0, "BAD": 258, "reports_new_line_only": 186}
+HEAD 시작 = 끝: True
+남긴 산출: /tmp/r1mab-lgzn32h3
+# BAD 줄(앞 20 줄만 찍힘)은 하네스의 바이트 판정 — 아래 갈래 분석(harness/r1i_ab/abdiff.py)으로 전부 설명됨:
+stages 2774 signals differ 0
+accounts diff kinds:
+  125 ('.inputs_sha256',)
+inputs diff kinds:
+  75 ('.sources[].sha256',)
+  34 ('.day.trading_days', '.sources[].sha256')
+  16 ('.day.trading_days', '.sources')
+  4 ('.lane_b_records[].logic_stop', '.lane_b_records[].logic_stop_filing', '.lane_b_records[].logic_stop_ratio', '.lane_b_records[].upside_nonpositive')
+  2 ('.lane_b_records[].upside_nonpositive',)
+trading_days: front-grown stages 50 · removed 0 · inner additions {}
+갈래:
+- signals 2774/2774 바이트 동일 · accounts 차이 125 는 전부 inputs_sha256 하나(입력 바이트가 바뀐 결과) — 원장 · 국면 · 체결 · 이벤트 차이 0
+- inputs .sources[].sha256: 달력 응답 본문 해시 — 시험 달력 스텁이 previousBusinessDay · nextBusinessDay 를 싣게 돼 본문 바이트가 바뀜(픽스처 변화)
+- inputs .sources 길이(16): 사슬이 지난 날 달력을 공급자 시작 때 받아 shared 기록(그 실행의 모든 단계)에 실림 — 옛 쪽은 메우는 그날 단계에만 그날 달력 기록(KR 2025-10-29 등 +4 · +5)
+- inputs .day.trading_days(50): 전부 앞쪽에 늘어남(마지막 단계 저장 목록 ∪ — 지수 창 시작에서 밀려난 날이 남음), 빠진 날 0, 안쪽 추가 0
+- inputs .lane_b_records(6): KR 2027-01-04 신호 — 순번만 바뀐 묶음(다중집합 동일, map 순회 시험)
+- 리포트 188: 새 줄 하나만 다름 186 + R000170 ↔ R000171 맞바뀜(KR · US 하위 시험 순서 — 새 줄 지우면 서로 같음) — 그 밖 0
