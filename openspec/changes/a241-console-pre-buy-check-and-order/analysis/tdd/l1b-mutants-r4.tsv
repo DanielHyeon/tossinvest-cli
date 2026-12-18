@@ -1,0 +1,11 @@
+# 시작 · 디스크 여유 331 GB
+# 무변이 대조군 GREEN(console · journal)
+id	변이	결과	근거
+M20	판정 못 함 오류 원문을 본문 문장에	CAUGHT	TestA241PreTradeUnknownHidesTheOrderSheet,TestA241ThreeStates
+# 20개 뒤 디스크 여유 331 GB
+M26	최근 칩 중복 제거 없음	CAUGHT	TestA241PreTradeRecentChipsAreDedupedAndCapped
+# 끝 · 디스크 여유 331 GB · 원본 복원 일치
+# sha256 internal/console/a241_pretrade.go 7d79ed13e4fd888f
+# sha256 internal/console/a241_pretrade_http.go 958669ca6ac3ac02
+# sha256 internal/console/a241_pretrade_templates.go 15793b151bc58ef3
+# sha256 internal/journal/a241_last_sell.go 896c594e4f826a7b

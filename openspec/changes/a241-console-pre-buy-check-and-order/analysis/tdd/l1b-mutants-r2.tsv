@@ -1,0 +1,10 @@
+# 시작 · 디스크 여유 332 GB
+# 무변이 대조군 GREEN(console · journal)
+id	변이	결과	근거
+M4	판정 못 함 → 추격 신호 없음	CAUGHT	TestA241AWholeReadFailureKeepsTheInputSideColumns,TestA241PreTradeCacheBoundsFailuresAndStaleness,TestA241PreTradeUnknownHidesTheOrderSheet,TestA241ThreeStates
+M13	최근 칩이 보유 종목을 빼지 않음	CAUGHT	TestA241PreTradeChipsCarryTheSymbolOnly
+# 끝 · 디스크 여유 332 GB · 원본 복원 일치
+# sha256 internal/console/a241_pretrade.go 55cfb7cf886e1b6f
+# sha256 internal/console/a241_pretrade_http.go dda5f3aa2846bf9f
+# sha256 internal/console/a241_pretrade_templates.go ec43ece178f702ab
+# sha256 internal/journal/a241_last_sell.go 896c594e4f826a7b

@@ -1,0 +1,99 @@
+# a241 L1b GREEN — 2026-12-18 14:31:22 KST 작업 트리(커밋 전 최종), go test -count=1 -v -run A241 ./internal/console/ ./internal/journal/
+# PASS 59 · FAIL 0
+--- PASS: TestA241TrailingFloorFactorsMatchTheEngine (0.00s)
+--- PASS: TestA241BreakEvenUsesTheEnginesCostModelConstructor (0.00s)
+--- PASS: TestA241PreTradeChaseScreenMatchesTheApprovedDraft (0.00s)
+--- PASS: TestA241PreTradeNoChaseScreenIsGreyWithItsBoundary (0.00s)
+--- PASS: TestA241PreTradeUnknownHidesTheOrderSheet (0.00s)
+--- PASS: TestA241PreTradeScreenIsAReadOnlyGET (0.00s)
+--- PASS: TestA241PreTradeScreenNeedsTheSessionGate (0.00s)
+--- PASS: TestA241PreTradeSymbolErrorIsSummarisedAndFocused (0.00s)
+--- PASS: TestA241PreTradeInputErrorFocusesTheFirstBadField (0.00s)
+--- PASS: TestA241PreTradeFarPriceWarnsUnderTheField (0.00s)
+--- PASS: TestA241PreTradeYieldsToALiveVerification (0.00s)
+--- PASS: TestA241PreTradeCacheBoundsFailuresAndStaleness (0.00s)
+--- PASS: TestA241PreTradeNameAndItsMissingSentence (0.00s)
+--- PASS: TestA241PreTradeChipsCarryTheSymbolOnly (0.00s)
+--- PASS: TestA241PreTradeRecentSellFromTheJournal (2.04s)
+--- PASS: TestA241OtherScreensLinkToThePreTradeCheck (0.01s)
+--- PASS: TestA241PreTradeAdoptionWarningIsRendered (0.00s)
+--- PASS: TestA241PreTradeAmountRadioDrivesTheQuantityField (0.00s)
+--- PASS: TestA241PreTradeUnknownDropsErrorsForHiddenFields (0.00s)
+--- PASS: TestA241PreTradeUnwiredIsNotATransientFailure (0.01s)
+--- PASS: TestA241PreTradeRecentChipsAreDedupedAndCapped (0.02s)
+--- PASS: TestA241DefaultPriceIsTheLowerOfLastAndTheChaseLimit (0.00s)
+--- PASS: TestA241NoChaseLimitMeansNoDefaultPrice (0.00s)
+--- PASS: TestA241ThreeStates (0.00s)
+--- PASS: TestA241ReadFailureSentenceAndAdvice (0.00s)
+--- PASS: TestA241StopWidthInATRMultiples (0.00s)
+--- PASS: TestA241PriceFarFromLastIsFlaggedNotBlocked (0.00s)
+--- PASS: TestA241RecentSellLine (0.00s)
+--- PASS: TestA241TicketIsOneOrderSheet (0.00s)
+--- PASS: TestA241UserTextCarriesNoDeveloperTerms (0.00s)
+--- PASS: TestA241USSentencesUseTheirOwnParticles (0.00s)
+--- PASS: TestA241InputAboveTheChaseLimitIsFlagged (0.00s)
+--- PASS: TestA241UnusableSoldPriceIsAReadFailure (0.00s)
+--- PASS: TestA241UnknownTicketCarriesTheUnknownState (0.00s)
+--- PASS: TestA241PreTradeStyleIsScopedToThisScreen (0.00s)
+--- PASS: TestA241PreTradeColoursMeetWCAGInBothThemes (0.00s)
+--- PASS: TestA241ATRNeedsFifteenCompletedDailyBars (0.00s)
+--- PASS: TestA241ATRLeavesTodaysBarOut (0.00s)
+--- PASS: TestA241UsageOfExactlyTwoIsACaution (0.00s)
+--- PASS: TestA241NoTodayBarMeansNoTodayLow (0.00s)
+--- PASS: TestA241KRSessionCautionBeforeNine (0.00s)
+--- PASS: TestA241SessionUnreadableIsNotACaution (0.00s)
+--- PASS: TestA241USOutsideRegularHoursIsACaution (0.00s)
+--- PASS: TestA241PriceIsFlooredToTheTick (0.00s)
+--- PASS: TestA241SharesAndAmount (0.00s)
+--- PASS: TestA241OnceCapBoundaryIsInWonRoundedUp (0.00s)
+--- PASS: TestA241NoExchangeRateMeansNoWonTotal (0.00s)
+--- PASS: TestA241StopLineUsesTheEngineFunctions (0.00s)
+--- PASS: TestA241USTrailingArmIsAboveTheBreakEvenMargin (0.00s)
+--- PASS: TestA241AdoptionStateIsShown (0.00s)
+--- PASS: TestA241AWholeReadFailureKeepsTheInputSideColumns (0.00s)
+--- PASS: TestA241DailyOrderDoesNotMatter (0.00s)
+--- PASS: TestA241RiseFirstTradeAndPriceInputErrors (0.00s)
+--- PASS: TestA241StopNeedsAUsableAdoptionBlock (0.00s)
+--- PASS: TestA241KRLateOpenDayIsStillPreOpen (0.00s)
+--- PASS: TestA241BreakEvenIsShownRoundedUp (0.00s)
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/console	2.146s
+--- PASS: TestA241LastSellIsTheNewestSellFillOfThatSymbolAndMarket (0.59s)
+--- PASS: TestA241LastSellWindowIncludesItsStartAndNothingBefore (0.61s)
+--- PASS: TestA241LastSellWithNoRowsIsNotFound (0.62s)
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	1.820s
+
+# 넓은 판(무태그, 바뀐 패키지 internal/journal 의 추이 의존 + census)
+ok  	github.com/JungHoonGhae/tossinvest-cli/cmd/tossctl	107.258s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	1009.138s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/console	188.425s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/enginewatch	0.011s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/execgw	252.429s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/filldetect	11.424s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/flatten	14.814s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/httpapi	0.687s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/measure	2.967s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/obs	62.051s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/operatorview	0.017s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/performancejournal	0.017s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/protection	7.485s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/reconcile	123.946s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategydispatch	0.020s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyproposal	6.052s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/testenv	1.372s
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a130-outcome-backfill	3.373s
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a138-held-preimage-check	3.755s
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a140-breakout-signal-shadow	61.341s
+?   	github.com/JungHoonGhae/tossinvest-cli/tools/boundarymap	[no test files]
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/accountbudgetruntime	28.480s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/verifylive	39.768s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyhandoff	12.117s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/position	0.062s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyworker	2.288s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/candidate	9.020s
+untagged rc=0
+# internal/journal 전체(무태그, 같은 journal 코드): ok 1046.496s — 앞 판
+
+# 태그 tossos_testseams
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/console	141.674s
+ok  	github.com/JungHoonGhae/tossinvest-cli/cmd/tossctl	108.245s
+tagged rc=0

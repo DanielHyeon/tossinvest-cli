@@ -62,3 +62,20 @@
 - **기술 정보**: change ID·절대경로·digest·SHA 는 `{{template "tech" 값}}`(`<details class="tech">`)로 접는다. 값은 DOM 에 남는다. 안전 상태(UNWIRED·OFF·미충족·stale)는 접지 않는다. `.notice`/`.danger` 는 `<details>` 안에 두지 않는다.
 - **상태 표시줄**: 칸 설명은 한 줄(≤40자), 긴 사유는 `title`. 실패는 `읽지 못함 · <사유 코드>`. 데스크톱 ≤72px, 좁은 화면 칩 묶음 ≤120px.
 - **산문 폭** `max-inline-size: 42rem`(표·폼·그리드 제외), 섹션 제목은 한글 우선(영문 식별자는 `<code>`), "적용 후/실행되는 것" 은 저장 버튼 옆 한 문단(`p.card-preview`), 비교 행이 있는 미리보기만 `dl.card-preview`.
+
+## 예외: `/buy-check` 는 토스 참고 모양 (사람 결정 2026-12-18, a241 D1-7)
+
+- **범위**: 「사기 전 확인」(`/buy-check`) 한 화면만. 다른 콘솔 화면 · 공통 `{{define "style"}}` · `:root` 토큰은 바꾸지 않는다.
+- **이유**: 사람이 UX 점검(D1-6) 뒤 이 화면을 토스 증권 참고 시안(`openspec/changes/a241-console-pre-buy-check-and-order/analysis/screens/v3/`)대로
+  다시 만들라고 승인했고(「전체 레이아웃과 문구, 다크 모드 대비까지 이 시안대로」), 적용 범위는 ①「이 화면에만」 을 골랐다.
+- **어떻게**: 화면이 자기 문서를 그린다(`internal/console/a241_pretrade_templates.go` 의 `pretrade` · `pretrade-style`). 공통 `head` · nav 6칸 ·
+  상태 줄 · `foot` 을 싣지 않고 「‹ 콘솔」 뒤로 가기 + 제목만 둔다. 스타일은 `body[data-screen=buy-check]` 아래로만 걸고 토큰 이름은 `--bc-*` 다.
+  보안 머리(CSP `consoleHTMLCSP` · `Referrer-Policy` · `no-store`)와 세션 게이트(`session0` · `readOnly`)는 공통 경로 그대로다.
+- **모양**: 회색 바탕 · 흰 카드(반경 18px) · 파란 버튼 하나(조회 / 다시 계산 / 다시 조회), 상태 알약 셋(추격 자리 = 주황, 추격 신호 없음 · 판정 못 함 = 회색 —
+  초록 금지), system-ui 글꼴, 숫자 `tabular-nums`, 여백 `clamp(18px, 5vw, 24px)`. 칩 줄은 줄바꿈(가로 스크롤 아님).
+- **이 화면에서 빠지는 공통 규칙**: 경계 배지(`status-pill scope`) · 상태 표시줄 · 앰비언트 · 비대칭 반경(시안이 같은 반경 카드). 경계 문장은 맨 아래
+  「이 화면의 경계」 접기 한 줄이다. 모션은 두지 않는다(전환 · 키프레임 0).
+- **그대로 지키는 규칙**: 측면 띠 금지 · 전환 `all` · blur 금지 · 포커스 링 3px · 44px 이상 터치 타깃 · 두 테마 모두 본문 글자 4.5:1 · UI 경계 3:1.
+  시험 `TestA241PreTradeStyleIsScopedToThisScreen` · `TestA241PreTradeColoursMeetWCAGInBothThemes`(공통 대비 · 모션 시험은 공통 블록만 보므로 이 블록은 이 둘이 잰다).
+- **시안에서 바꾼 색**(대비 미달 → 가장 가까운 통과 값): 라이트 `--bc-ink3` `#6b7684`→`#66717e` · `--bc-warn` `#b25c00`→`#ac5900` · `--bc-field-line` `#b0b8c1`→`#828e9d`,
+  다크 `--bc-blue` `#5b9bff`→`#106dff` · `--bc-field-line` `#5a5f68`→`#626872`, 칩 테두리 `--bc-line`→`--bc-field-line`.

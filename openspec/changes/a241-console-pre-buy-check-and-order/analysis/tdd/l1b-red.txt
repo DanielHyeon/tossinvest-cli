@@ -1,0 +1,23 @@
+# a241 L1b RED — 2026-12-18 13:38:01 KST HEAD c4f8cec74, 구현 전(시험만 추가 · 갱신)
+# 명령: go test -count=1 -run A241 ./internal/console/ ./internal/journal/  → rc=1 (새 API 미구현 — 빌드 실패가 RED)
+# github.com/JungHoonGhae/tossinvest-cli/internal/console [github.com/JungHoonGhae/tossinvest-cli/internal/console.test]
+internal/console/a241_pretrade_l1b_test.go:15:24: r.Why undefined (type preTradeResult has no field or method Why)
+internal/console/a241_pretrade_l1b_test.go:35:60: got.PriceSuffix undefined (type preTradeResult has no field or method PriceSuffix)
+internal/console/a241_pretrade_l1b_test.go:35:122: got.PriceHint undefined (type preTradeResult has no field or method PriceHint)
+internal/console/a241_pretrade_l1b_test.go:36:108: got.PriceSuffix undefined (type preTradeResult has no field or method PriceSuffix)
+internal/console/a241_pretrade_l1b_test.go:36:125: got.PriceHint undefined (type preTradeResult has no field or method PriceHint)
+internal/console/a241_pretrade_l1b_test.go:38:10: got.Ticket undefined (type preTradeResult has no field or method Ticket)
+internal/console/a241_pretrade_l1b_test.go:39:76: got.Ticket undefined (type preTradeResult has no field or method Ticket)
+internal/console/a241_pretrade_l1b_test.go:51:117: got.PriceSuffix undefined (type preTradeResult has no field or method PriceSuffix)
+internal/console/a241_pretrade_l1b_test.go:52:60: got.PriceSuffix undefined (type preTradeResult has no field or method PriceSuffix)
+internal/console/a241_pretrade_l1b_test.go:67:79: got.Ticket undefined (type preTradeResult has no field or method Ticket)
+internal/console/a241_pretrade_l1b_test.go:67:79: too many errors
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/console [build failed]
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/journal [build failed]
+# github.com/JungHoonGhae/tossinvest-cli/internal/journal [github.com/JungHoonGhae/tossinvest-cli/internal/journal.test]
+internal/journal/a241_last_sell_test.go:37:21: undefined: LastSellSince
+internal/journal/a241_last_sell_test.go:50:22: undefined: LastSellSince
+internal/journal/a241_last_sell_test.go:53:24: undefined: LastSellSince
+internal/journal/a241_last_sell_test.go:60:24: undefined: LastSellSince
+internal/journal/a241_last_sell_test.go:63:18: undefined: LastSellSince
+FAIL
