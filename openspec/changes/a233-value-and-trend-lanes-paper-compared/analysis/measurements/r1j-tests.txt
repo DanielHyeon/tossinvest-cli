@@ -1,0 +1,5 @@
+# a233 r1j 시험 수 · 벽시계(패키지 tools/a233-lane-paper-compare, systemd-run MemoryMax=6G, rtk proxy go test -count=1 -v .)
+# 시작 ea78820bb: 878 통과(브리프 · review §72). 끝 6cf6eb313: 901 통과 / 실패 0(최상위 시험 — 새 r1j 시험 23), go vet 0, gofmt -l 빈 출력.
+# 전건 벽시계(같은 트리, 기계 부하에 따라 다름): 91 s(12:0x KST, 부하 낮음) · 168 s(17:5x KST, 다른 워크트리 시험과 겹침). 시작 트리 첫 전건(편집 중, 11:18)은 265 s.
+# 창 확인 한 번(약 200 걸음)의 스텁 시간: TestR1jWindowFirstRunWalksToTheWindowEnd 전체 0.25 s(세계 둘 · run 다섯 · 걷기 둘 포함) → 걷기 한 번은 0.1 s 아래(httptest 로컬).
+#   실 API 의 걸음당 시간은 재지 않음(실호출 금지 — 5.2 몫). 시간 상한 60 s 는 주입 시계로만 시험함(TestR1jWindowTimeLimit).
