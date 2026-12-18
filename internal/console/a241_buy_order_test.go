@@ -240,7 +240,7 @@ func TestA241BuyRefusalsCallTheBrokerZeroTimes(t *testing.T) {
 			form := g.mustTicket(t, map[bool]string{true: ptUSSymbol, false: ptKRSymbol}[tc.in().Market == "US"], tc.price, tc.qty)
 			tc.before(t, g, form)
 			g.desk.mu.Lock()
-			before := len(g.desk.ledger)
+			before, readyBefore := len(g.desk.ledger), g.desk.readyCalls
 			g.desk.mu.Unlock()
 			status, res := g.confirm(t, form)
 			if status != tc.status || !strings.Contains(res, tc.want) {
@@ -248,6 +248,15 @@ func TestA241BuyRefusalsCallTheBrokerZeroTimes(t *testing.T) {
 			}
 			if n := g.desk.calls(); n != 0 {
 				t.Fatalf("거부 갈래에서 브로커 호출 %d", n)
+			}
+			// 결속 확인(Ready) 앞의 거부는 Ready 를 부르지 않음 — 앞 검사가 뒤의 재확인에 기대지 않게(변이 X07 · X10 · X11).
+			if tc.name != "budget 없음" && tc.name != "발주 전 기록 실패" {
+				g.desk.mu.Lock()
+				got := g.desk.readyCalls - readyBefore
+				g.desk.mu.Unlock()
+				if got != 0 {
+					t.Fatalf("Ready 앞에서 거부해야 할 갈래가 Ready 를 %d 번 부름", got)
+				}
 			}
 			g.desk.mu.Lock()
 			after := g.desk.ledger[before:]
@@ -666,13 +675,15 @@ func TestA241BuyConfirmDoesNotQueueBehindAnother(t *testing.T) {
 	req, _ := http.NewRequestWithContext(ctx, http.MethodPost, g.h.srv.URL+"/buy-check/confirm", strings.NewReader(form.Encode()))
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	resp, err := g.h.client.Do(req)
-	cancel()
-	g.h.buyMu.Unlock()
 	if err != nil {
+		cancel()
+		g.h.buyMu.Unlock()
 		t.Fatalf("처리 중 확정이 기다림(줄 섬): %v", err)
 	}
 	res := body(t, resp)
 	resp.Body.Close()
+	cancel()
+	g.h.buyMu.Unlock()
 	if resp.StatusCode != http.StatusConflict || !strings.Contains(res, "다른 확정이 처리 중") || g.desk.calls() != 0 {
 		t.Fatalf("처리 중 확정 = %d %s calls=%d", resp.StatusCode, res, g.desk.calls())
 	}
