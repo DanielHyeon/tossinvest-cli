@@ -262,3 +262,50 @@ func TestA241FairValueUnavailableDoesNotBlockTheOrder(t *testing.T) {
 		t.Fatalf("확정 = %d calls=%d %s", status, g.desk.calls(), res)
 	}
 }
+
+func TestA241BuySpentCountsAnOrphanEvenWhenTheKeyIsReused(t *testing.T) {
+	d := "2026-03-18"
+	// 앞 시도가 결과 없이 끝난 뒤(재시작 등) 같은 키의 다음 시도가 브로커 전에 막힘 — 앞 시도는 여전히 셈.
+	for name, tc := range map[string]struct {
+		lines []string
+		want  int64
+	}{
+		"고아 뒤 not_sent":        {[]string{ledgerLine(d, buyResultSubmitting, "K", 100), ledgerLine(d, buyResultSubmitting, "K", 100), ledgerLine(d, buyResultNotSent, "K", 100)}, 100},
+		"고아 뒤 broker_rejected": {[]string{ledgerLine(d, buyResultSubmitting, "K", 100), ledgerLine(d, buyResultSubmitting, "K", 100), ledgerLine(d, buyResultBrokerRefused, "K", 100)}, 100},
+		"고아 뒤 접수(같은 주문)":       {[]string{ledgerLine(d, buyResultSubmitting, "K", 100), ledgerLine(d, buyResultSubmitting, "K", 100), ledgerLine(d, buyResultAccepted, "K", 100)}, 100},
+		"같은 키는 큰 금액 하나":        {[]string{ledgerLine(d, buyResultBrokerError, "K", 100), ledgerLine(d, buyResultAccepted, "K", 120)}, 120},
+		"다른 키는 따로":             {[]string{ledgerLine(d, buyResultAccepted, "K", 100), ledgerLine(d, buyResultAccepted, "L", 100)}, 200},
+	} {
+		if got, err := buySpentOn(tc.lines, d); err != nil || got != tc.want {
+			t.Errorf("%s: %d %v, want %d", name, got, err, tc.want)
+		}
+	}
+}
+
+func TestA241BuyKeyMustStillBeInItsWindowAtSubmit(t *testing.T) {
+	// 표지는 5분 살지만 키는 받은 시각의 10분 칸 것 — 칸이 바뀌었거나 끝 10초 안이면 내지 않음(같은 키가 브로커 멱등 10분을 넘지 않게).
+	for _, tc := range []struct {
+		name      string
+		previewAt time.Time
+		submitAt  time.Time
+		ok        bool
+	}{
+		{"칸 안", time.Date(2026, 3, 18, 10, 9, 0, 0, ptSeoul), time.Date(2026, 3, 18, 10, 9, 49, 0, ptSeoul), true},
+		{"끝 10초 안", time.Date(2026, 3, 18, 10, 9, 0, 0, ptSeoul), time.Date(2026, 3, 18, 10, 9, 51, 0, ptSeoul), false},
+		{"칸 바뀜", time.Date(2026, 3, 18, 10, 9, 55, 0, ptSeoul), time.Date(2026, 3, 18, 10, 10, 1, 0, ptSeoul), false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			g := newBuyRig(t, ptKRInput(10040), buyOn())
+			*g.now = tc.previewAt
+			form := g.mustTicket(t, ptKRSymbol, "", "10")
+			*g.now = tc.submitAt
+			status, res := g.confirm(t, form)
+			if tc.ok != (status == http.StatusOK) || (tc.ok != (g.desk.calls() == 1)) {
+				t.Fatalf("%d calls=%d %s", status, g.desk.calls(), res)
+			}
+			if !tc.ok && !strings.Contains(res, "확인한 지 오래돼 주문하지 않았어요") {
+				t.Fatalf("거부 문장 = %s", res)
+			}
+		})
+	}
+}
