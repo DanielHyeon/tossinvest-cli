@@ -96,6 +96,8 @@ const (
 	buyKeyPrefix = "a241c-"
 	// buyKeyWindow 는 같은 주문 내용이 같은 멱등 키를 받는 창임(사람 결정 D1-9 3번 — 브로커 멱등 키 유효 10분과 같음).
 	buyKeyWindow = 10 * time.Minute
+	// buyKeyEdge 는 칸 끝 여유임 — 칸이 이만큼 안 남았으면 그 키로 내지 않음(브로커 시계와의 어긋남).
+	buyKeyEdge = 10 * time.Second
 	// buyConfirmWriteWindow 는 확정 응답의 쓰기 기한임 — 서버 공통 WriteTimeout(30초)보다 길게 이 route 만 늘림.
 	// 앞 단계(읽기 10초 · 종목명 10초 · 결속 10초) + 발주 30초가 기한을 넘으면 결과 화면이 사라지고, 결과를 못 본 사람이
 	// 「매수」 부터 다시 해 새 멱등 키로 두 번째 주문을 낼 수 있음(적대 리뷰 R1 P1-1).
@@ -219,11 +221,16 @@ type buyLedgerLine struct {
 // buySpentOn 은 기록 줄에서 KST 날짜 day 의 콘솔 매수 합(원)을 셈. 한 줄이라도 읽지 못하면 오류(모르고 내지 않음).
 // 셈하는 것: accepted(접수) · broker_error(보냈지만 결과 모름 — 사람 결정 D1-9 2번) · 결과 줄이 없는 submitting(발주 뒤 결과를
 // 못 적음 — 접수됐을 수 있음). 빼는 것: rejected · not_sent(브로커 전 거부) · broker_rejected(브로커가 명시적으로 거절).
-// 같은 멱등 키는 한 번만 셈 — 10분 안의 같은 키 재접수는 브로커가 같은 주문으로 접음(D1-9 3번).
+// 같은 멱등 키는 한 번만(그 키의 가장 큰 금액) 셈 — 10분 칸 안의 같은 키 재접수는 브로커가 같은 주문으로 접음(D1-9 3번).
 func buySpentOn(lines []string, day string) (int64, error) {
+	// open 은 결과 줄을 아직 못 본 발주 전 줄(키 → 금액), counted 는 센 키(키 → 금액, 같은 키는 큰 금액 하나).
 	open := map[string]int64{}
-	counted := map[string]bool{}
-	var total int64
+	counted := map[string]int64{}
+	count := func(key string, krw int64) {
+		if cur, ok := counted[key]; !ok || krw > cur {
+			counted[key] = krw
+		}
+	}
 	for i, raw := range lines {
 		var l buyLedgerLine
 		dec := json.NewDecoder(strings.NewReader(raw))
@@ -249,20 +256,24 @@ func buySpentOn(lines []string, day string) (int64, error) {
 			if l.Key == "" {
 				return 0, fmt.Errorf("기록 %d번째 줄에 멱등 키가 없음", i+1)
 			}
-			if !counted[l.Key] {
-				open[l.Key] = l.TotalKRW
+			// 같은 키의 앞 발주 전 줄이 결과 없이 열려 있으면 그 시도는 결과를 못 적고 끝난 것(확정은 buyMu 로 한 번에 하나라
+			// 결과 줄은 자기 발주 전 줄 바로 뒤에 옴) — 접수됐을 수 있으므로 지금 셈. 뒤 시도의 결과가 앞 시도를 지우지 않게(D1-9 리뷰).
+			if prev, ok := open[l.Key]; ok {
+				count(l.Key, prev)
 			}
+			open[l.Key] = l.TotalKRW
 		case buyResultAccepted, buyResultBrokerError:
 			delete(open, l.Key)
-			if !counted[l.Key] {
-				counted[l.Key] = true
-				total += l.TotalKRW
-			}
+			count(l.Key, l.TotalKRW)
 		case buyResultNotSent, buyResultBrokerRefused:
 			delete(open, l.Key)
 		}
 	}
-	for _, krw := range open {
+	for key, krw := range open {
+		count(key, krw)
+	}
+	var total int64
+	for _, krw := range counted {
 		total += krw
 	}
 	return total, nil
@@ -642,6 +653,12 @@ func (c *Console) handleBuyConfirm(w http.ResponseWriter, r *http.Request) {
 	switch {
 	case late.Sub(ticket.issued) >= buyTicketTTL:
 		refuse(http.StatusConflict, "확인 표지가 만료됐어요(5분) — 「매수」부터 다시 눌러 주세요.", "확인이 오래 걸려 아무것도 전송하지 않았어요.")
+		return
+	case buyIdempotencyKey(ticket.market, ticket.symbol, ticket.priceText, ticket.shares, late) != ticket.key ||
+		buyIdempotencyKey(ticket.market, ticket.symbol, ticket.priceText, ticket.shares, late.Add(buyKeyEdge)) != ticket.key:
+		// 표지의 키가 만들어진 10분 칸이 지났거나 끝나 가면 내지 않음 — 같은 키를 실은 발주가 모두 한 칸(브로커 멱등 10분) 안에
+		// 들어야 브로커가 한 주문으로 접고, 하루 누적의 「같은 키는 한 번」 이 참이 됨(D1-9 리뷰). 끝 몇 초는 브로커 시계 어긋남 여유.
+		refuse(http.StatusConflict, "확인한 지 오래돼 주문하지 않았어요 — 「매수」부터 다시 눌러 주세요.", "같은 주문을 두 번 내지 않으려고 10분 칸이 바뀌면 다시 확인받아요. 아무것도 전송되지 않았어요.")
 		return
 	case late.Sub(now) > buyConfirmPrepLimit:
 		refuse(http.StatusServiceUnavailable, "확인이 너무 오래 걸려 주문하지 않았어요", "잠시 뒤 「매수」부터 다시 해 주세요. 아무것도 전송되지 않았어요.")
