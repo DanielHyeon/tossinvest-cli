@@ -1,5 +1,10 @@
 [
   {
+    "site": "cmd/tossctl/a241_console_buy.go|consoleBuyBudgetBound|factory.Budget",
+    "class": "required-or-off-boundary",
+    "reason": "a241 console limit-buy readiness: borrows the root factory budget only to ask UsesAccountBudget; nil (OFF) or error refuses the order, never builds or sends"
+  },
+  {
     "site": "cmd/tossctl/console.go|consoleBroker.lock|c.gateOnce.Do",
     "class": "nonhttp-once",
     "reason": "sync.Once; not HTTP"

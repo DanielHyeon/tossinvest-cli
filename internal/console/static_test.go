@@ -410,6 +410,9 @@ func TestEveryStateChangingRouteAlsoGoesThroughTheCSRFGate(t *testing.T) {
 		"/position-management/quarantine/apply":   true,
 		"/openapi/login/save":                     true,
 		"/logout":                                 true,
+		// 콘솔 지정가 매수(a241 L3). preview 는 확인 표지를 발급하고 confirm 은 계좌에 주문을 냄 — 둘 다 행위라 CSRF 안.
+		"/buy-check/preview": true,
+		"/buy-check/confirm": true,
 	}
 	computeOnly := map[string]bool{"/optimization/hypothetical": true}
 	seen := map[string]bool{}
@@ -678,7 +681,16 @@ var consoleStateChanging = []string{
 	"/settings/notifications/test",
 	"/settings/notifications/off",
 	"/openapi/login/save",
+	// 콘솔 지정가 매수(a241 L3, console-pre-buy-order). 이 목록에서 계좌에 닿는 유일한 둘 — 확인 표지 발급과 발주.
+	// spec 문장(operator-console 「지정가 매수 발주뿐」)과 같은 커밋에서 움직임.
+	"/buy-check/preview",
+	"/buy-check/confirm",
 }
+
+// consoleBuyLimitRoutes 는 계좌 동사 「buy」 를 이름에 가질 수 있는 주문 route 전부임(a241 L3, console-pre-buy-order
+// 「주문 능력은 확인 · 확정 route 둘에만」). consoleGateWriters 와 같은 모양: 경로 전체를 byte 단위로, 낱말 하나(「buy」)만,
+// 그리고 CSRF 게이트 안일 때만 예외가 섬 — /buy-check/sell · /buy-check/confirm/ · /Buy-check/confirm 은 그대로 걸림.
+var consoleBuyLimitRoutes = map[string]bool{"/buy-check/preview": true, "/buy-check/confirm": true}
 
 // consoleGateWriters is the exact route that may spell "gate" (change
 // console-owns-the-operating-toggles).
@@ -839,6 +851,10 @@ func routeFindings(r route) []string {
 		// that word: /settings/gate must still not be allowed to grow "credential"
 		// or "sell".
 		if verb == "gate" && consoleGateWriters[r.Path] {
+			continue
+		}
+		// 콘솔 지정가 매수의 두 route(a241 L3) — 「buy」 한 낱말만, CSRF 안일 때만.
+		if verb == "buy" && consoleBuyLimitRoutes[r.Path] && r.CSRFGated {
 			continue
 		}
 		findings = append(findings, fmt.Sprintf(
@@ -1099,6 +1115,19 @@ var consoleCapabilities = map[string]capability{
 	// 「사기 전 확인」 읽기(a241 L1). 메서드 하나이고 숫자 · 문자열 · 시각만 돌려줌 — 시세 · 일봉 · 달력 · 환율은
 	// cmd/tossctl 이 콘솔 공유 공식 클라이언트로 읽어 값으로 넘기므로 브로커 · 주문 · 설정 쓰기 능력이 건너오지 않음.
 	"PreTrade": {Methods: []string{"Read"}},
+	// 콘솔 지정가 매수(a241 L3) — 이 콘솔의 유일한 주문 능력. 메서드 다섯이고 Submit 이 받는 DeskTicket 에는 방향 · 주문 종류
+	// 칸이 없어 매도 · 시장가 · 정정 · 취소를 표현할 수 없음(a241_buy_static_test.go 가 칸 목록을 고정). 기록 파일 읽기 · 덧붙이기와
+	// 발주는 cmd/tossctl 이 함 — 콘솔은 파일을 쓰지 않음.
+	"BuyLimit": {
+		Methods: []string{"Settings", "Ledger", "Append", "Ready", "Submit"},
+		VerbExemptions: map[string]string{
+			"BuyLimit": "the Options field. console-pre-buy-order requires the name to say what it does — a buying " +
+				"capability under a vaguer name would defeat the audit it leaves",
+			"BuyLimitDesk": "the seam type; its method set above is the whole capability",
+			"Submit": "places exactly one limit buy, after every refusal in handleBuyConfirm; its argument type " +
+				"has no side or order-type field",
+		},
+	},
 	"SystemUpdater": {
 		Methods: []string{"Inspect", "Install"},
 		VerbExemptions: map[string]string{

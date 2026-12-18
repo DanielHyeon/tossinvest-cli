@@ -205,6 +205,8 @@ func TestTheSeamsWithVerbExemptionsAreEnumeratedAndArgued(t *testing.T) {
 		"Protections": {
 			"Protections": true, "ProtectionCommander": true, "Apply": true,
 		},
+		// 콘솔 지정가 매수(a241 L3) — 이름이 하는 일을 말해야 함(console-pre-buy-order).
+		"BuyLimit": {"BuyLimit": true, "BuyLimitDesk": true, "Submit": true},
 	}
 
 	for field, cap := range consoleCapabilities {
