@@ -26,8 +26,9 @@ func TestA241DefaultPriceIsTheLowerOfLastAndTheChaseLimit(t *testing.T) {
 	}{
 		// 지금가 10,360 > 한도 10,300 → 한도 가격.
 		{10360, "10,300원", "이하 지정가", "추격 한도 가격이에요. 지금가로 사면 추격입니다.", "가격을 비우면 추격 한도로 계산해요."},
-		// 지금가 = 한도 → 지금가(같은 값).
-		{10300, "10,300원", "지정가", "지금가예요. 이 가격에 산다고 보고 계산했습니다.", "가격을 비우면 지금가로 계산해요."},
+		// 지금가 = 한도 → 추격 판정과 같은 경계(≥ 내린 한도, D1-8 2번)라 한도 가격.
+		{10300, "10,300원", "이하 지정가", "추격 한도 가격이에요. 지금가로 사면 추격입니다.", "가격을 비우면 추격 한도로 계산해요."},
+		{10290, "10,290원", "지정가", "지금가예요. 이 가격에 산다고 보고 계산했습니다.", "가격을 비우면 지금가로 계산해요."},
 		{10040, "10,040원", "지정가", "지금가예요. 이 가격에 산다고 보고 계산했습니다.", "가격을 비우면 지금가로 계산해요."},
 	}
 	for _, tc := range cases {
@@ -89,11 +90,11 @@ func TestA241ThreeStates(t *testing.T) {
 	if why := ptWhyText(computePreTrade(ptKRInput(10300))); why != "지금가 10,300원이 추격 한도와 같아요. 오늘 이미 하루 평균 움직임의 2.0배를 올랐습니다." {
 		t.Fatalf("한도와 같은 지금가 문장 = %q", why)
 	}
-	// 추격 자리 — 세션 사유만(배수는 1.0).
+	// 장 밖 시간 — 세션 사유만(배수는 1.0). 「추격 자리」 와 따로 보임(D1-8 1번).
 	in := ptKRInput(10100)
 	in.Now = time.Date(2026, 3, 18, 8, 59, 0, 0, ptSeoul)
-	if got := computePreTrade(in); got.State != ptStateChase || !strings.Contains(ptWhyText(got), "정규장 시작 전") {
-		t.Fatalf("08:59: state=%q why=%q", got.State, ptWhyText(got))
+	if got := computePreTrade(in); got.State != ptStateOffHours || got.StateLabel() != "장 밖 시간" || ptWhyText(got) != "지금은 정규장 시작 전이에요." || got.ChaseLine != nil {
+		t.Fatalf("08:59: state=%q why=%q chase=%v", got.State, ptWhyText(got), got.ChaseLine)
 	}
 	// 추격 신호 없음 — 경계값 문장, 「보통」 낱말 없음.
 	got = computePreTrade(ptKRInput(10040))
@@ -122,11 +123,11 @@ func TestA241ThreeStates(t *testing.T) {
 			t.Errorf("%s: 오류 원문이 본문 문장에 섞임 — %q", name, ptWhyText(got))
 		}
 	}
-	// 판정 못 한 기준이 있어도 추격 사유가 있으면 추격 자리.
+	// 판정 못 한 기준이 있어도 장 밖이면 장 밖 시간(배지 순서 장 밖 > 추격 > 판정 못 함).
 	in = ptKRInput(10100)
 	in.Now = time.Date(2026, 3, 18, 8, 30, 0, 0, ptSeoul)
 	in.Reading.Daily = in.Reading.Daily[:len(in.Reading.Daily)-1]
-	if got := computePreTrade(in); got.State != ptStateChase {
+	if got := computePreTrade(in); got.State != ptStateOffHours {
 		t.Fatalf("세션 사유 + 배수 판정 못 함: state=%q", got.State)
 	}
 }
@@ -315,5 +316,78 @@ func TestA241UnknownTicketCarriesTheUnknownState(t *testing.T) {
 	in.Reading.CalendarErr = "fabricated calendar"
 	if got := computePreTrade(in); got.Ticket.State != ptStateUnknown {
 		t.Fatalf("판정 못 함인데 주문표 상태 = %q — L3 는 State 를 보고 주문표를 막아야 함", got.Ticket.State)
+	}
+}
+
+// ptKRInputATR201 은 ptKRInput 과 같되 ATR14 = 201원이라 원래 한도 10,302원 · 호가로 내린 한도 10,300원인 입력임.
+func ptKRInputATR201(last float64) preTradeInput {
+	in := ptKRInput(last)
+	for i := range in.Reading.Daily[:len(in.Reading.Daily)-1] {
+		in.Reading.Daily[i].High = 10101
+	}
+	return in
+}
+
+func TestA241ChaseIsJudgedAgainstTheFlooredLimit(t *testing.T) {
+	// 지금가 10,300 = 내린 한도 · 원래 한도 10,302 미만(배수 1.99). 옛 판정은 「추격 신호 없음」 + 「조금 위」 였음 — 이제 추격 자리.
+	got := computePreTrade(ptKRInputATR201(10300))
+	if got.ChaseLimit.Text != "10,300원" || got.Usage.Text != "1.9배" {
+		t.Fatalf("한도 %+v · 배수 %+v, want 10,300원 · 1.9배", got.ChaseLimit, got.Usage)
+	}
+	if got.State != ptStateChase || ptWhyText(got) != "지금가 10,300원이 추격 한도와 같아요. 오늘 이미 하루 평균 움직임의 1.9배를 올랐습니다." {
+		t.Fatalf("내린 한도와 같은 지금가: state=%q why=%q", got.State, ptWhyText(got))
+	}
+	// 한 호가 아래는 추격 신호 없음 — 문장 경계와 판정 경계가 같음.
+	got = computePreTrade(ptKRInputATR201(10290))
+	if got.State != ptStateNone || ptWhyText(got) != "10,300원을 넘기면 추격이에요. 지금가 10,290원은 그 아래입니다." {
+		t.Fatalf("한 호가 아래: state=%q why=%q", got.State, ptWhyText(got))
+	}
+}
+
+func TestA241OffHoursKeepsTheChaseLineVisible(t *testing.T) {
+	// 장 밖(08:30)인데 지금가도 한도 위 — 배지는 장 밖 시간, 추격 한도 초과 줄은 따로 계산돼 보임(D1-8 보완).
+	in := ptKRInput(10360)
+	in.Now = time.Date(2026, 3, 18, 8, 30, 0, 0, ptSeoul)
+	got := computePreTrade(in)
+	if got.State != ptStateOffHours || got.Ticket.State != ptStateOffHours {
+		t.Fatalf("state=%q ticket=%q, want offhours", got.State, got.Ticket.State)
+	}
+	var chase strings.Builder
+	for _, seg := range got.ChaseLine {
+		chase.WriteString(seg.Text)
+	}
+	if chase.String() != "지금가 10,360원이 추격 한도보다 60원 위예요. 오늘 이미 하루 평균 움직임의 2.3배를 올랐습니다." {
+		t.Fatalf("장 밖의 추격 줄 = %q", chase.String())
+	}
+	if ptWhyText(got) != "지금은 정규장 시작 전이에요." {
+		t.Fatalf("장 밖 문장 = %q", ptWhyText(got))
+	}
+	// 넣은 가격이 한도 위면 그 줄도 장 밖과 함께 보임.
+	in.Price = "10310"
+	if got := computePreTrade(in); got.State != ptStateOffHours || !strings.Contains(got.PriceWarn, "추격 한도 10,300원보다 높은 가격이에요") {
+		t.Fatalf("장 밖 + 한도 위 입력: state=%q warn=%q", got.State, got.PriceWarn)
+	}
+	// US 애프터마켓도 장 밖 시간.
+	us := ptUSInput(100.5, "1400")
+	us.Now = time.Date(2026, 3, 18, 16, 30, 0, 0, ptNewYork)
+	if got := computePreTrade(us); got.State != ptStateOffHours || got.StateLabel() != "장 밖 시간" {
+		t.Fatalf("US 애프터마켓 state=%q", got.State)
+	}
+}
+
+func TestA241OffHoursScreenShowsBothRisks(t *testing.T) {
+	in := ptKRInput(10360)
+	in.Now = time.Date(2026, 3, 18, 8, 30, 0, 0, ptSeoul)
+	stub := &stubPreTrade{reading: in.Reading}
+	now := in.Now
+	h := ptHarness(t, stub, &now)
+	page := body(t, h.get(t, "/buy-check?symbol="+ptKRSymbol))
+	for _, want := range []string{
+		`<span class="state offhours">장 밖 시간</span><p class="state-why">지금은 정규장 시작 전이에요.</p>`,
+		`<p class="state-why">지금가 <b class="num">10,360원</b>이 추격 한도보다 <b class="num">60원</b> 위예요.`,
+	} {
+		if !strings.Contains(page, want) {
+			t.Errorf("장 밖 화면에 %q 가 없음", want)
+		}
 	}
 }
