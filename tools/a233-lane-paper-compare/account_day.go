@@ -401,7 +401,7 @@ func newDayCtx(in DayInput, lastJudged RegimeResult) (*dayCtx, error) {
 			}
 		}
 	}
-	r, err := RegimeAt(in.Market, in.IndexDaily, in.Date, in.TradingDays)
+	r, err := RegimeAt(in.Market, in.IndexDaily, in.Date, in.TradingDays, in.CalendarCheckedFrom, in.CalendarWindowGaps)
 	if err != nil {
 		return nil, err
 	}
@@ -710,6 +710,15 @@ func (a *Account) placeBuy(c *dayCtx, o Order, out Outcome, factor *big.Rat, mar
 		return false, nil
 	}
 	capRatio := accountCap(a.ID, m, sigRegime) // 정정 매도 · 알림과 같은 상한(V4 — 한 곳에서 나옴)
+	// 구멍 하향(r1j — D10 137 (라) · D10 138 (가)): 신호 날 국면의 k 가 3 ~ 9 면 체결 때 매수 상한만 사다리 한 칸 아래(정정 매도 · 알림 · 악화 비교는 하향 전 그대로).
+	// 하향된 상한이 매수를 줄이거나 막았으면 binding 을 gap_regime_cap 으로, 하향 전 / 후 상한과 k 를 detail 에 남김(셀 수 있게).
+	gapNote := ""
+	if k := sigRegime.IndexGapCount; gapDowngrade(k) {
+		if low := gapCapDown(capRatio); low.Cmp(capRatio) != 0 {
+			gapNote = fmt.Sprintf("cap=%s→%s k=%d", capRatio.FloatString(2), low.FloatString(2), k)
+			capRatio = low
+		}
+	}
 	var legCap *big.Rat
 	if o.Leg > 0 {
 		legCap = legCapRatio
@@ -719,13 +728,18 @@ func (a *Account) placeBuy(c *dayCtx, o Order, out Outcome, factor *big.Rat, mar
 	if err != nil {
 		return false, err
 	}
+	if gapNote != "" && binding == "regime_cap" {
+		binding = "gap_regime_cap"
+	} else {
+		gapNote = ""
+	}
 	price := mustRat(out.Price)
 	unit := qtyUnit[m]
 	var qty, want *big.Rat
 	if o.AveragingTranche > 0 {
 		qty = mustRat(o.Qty)
 		if roundTo(mul(price, qty), moneyUnit[m]).Cmp(room) > 0 {
-			log.event(a, m, o.Symbol, EventHeld, "averaging_"+binding, "")
+			log.event(a, m, o.Symbol, EventHeld, "averaging_"+binding, gapNote)
 			return false, nil
 		}
 	} else {
@@ -751,12 +765,16 @@ func (a *Account) placeBuy(c *dayCtx, o Order, out Outcome, factor *big.Rat, mar
 		qty = sub(qty, unit)
 	}
 	if qty.Sign() <= 0 {
-		log.event(a, m, o.Symbol, EventHeld, "qty_zero:"+binding, "")
+		log.event(a, m, o.Symbol, EventHeld, "qty_zero:"+binding, gapNote)
 		return false, nil
 	}
 	// 줄인 기록은 현금 바닥 재확인 뒤 최종 수량으로 남김(재확인이 더 줄일 수 있음).
 	if want != nil && qty.Cmp(want) < 0 {
-		log.event(a, m, o.Symbol, EventBuyReduced, binding, fmt.Sprintf("%s→%s", fmtQty(m, want), fmtQty(m, qty)))
+		detail := fmt.Sprintf("%s→%s", fmtQty(m, want), fmtQty(m, qty))
+		if gapNote != "" {
+			detail += " " + gapNote
+		}
+		log.event(a, m, o.Symbol, EventBuyReduced, binding, detail)
 	}
 	t, err := a.buyFill(o, c.in.Date, out.Price, out.Label, qty, fee)
 	if err != nil {

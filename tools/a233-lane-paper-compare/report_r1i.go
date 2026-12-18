@@ -16,10 +16,11 @@ func (r *reporter) indexBarDefectLine(line func(string, ...any), perMarket func(
 		days := map[string][]string{}
 		overlap := 0
 		for _, l := range r.stages(m, stageSignals) {
-			// 코드 또는 그 코드의 날짜 칸으로 셈 — 구멍 · 결함 봉이 같은 날 함께 나면 코드는 malformed 하나지만 날짜 칸은 둘 다라
-			// 두 쪽에 다 셈(겹친 날). 가드가 쓰는 상태에서는 코드가 있으면 그 날짜 칸도 있으므로(RegimeAt) 겹치지 않은 날은 셈이 그대로임.
+			// 코드 또는 그 코드의 근거 칸으로 셈 — 마지막 봉 바로 앞 구멍 · 결함 봉이 같은 날 함께 나면 코드는 malformed 하나지만 근거 칸은 둘 다라
+			// 두 쪽에 다 셈(겹친 날). index_bar_missing 의 근거 칸은 r1j 부터 index_bar_missing_last(마지막 봉 바로 앞 영업일 구멍 — D10 137 (다) ⓐ 로 좁아짐) —
+			// index_bar_missing_dates 는 이제 창 안 구멍 전부(k)라 판정된 날에도 있음.
 			g := l.acc.Ledger.Progress[m].Regime
-			miss := g.Code == ReasonIndexBarMissing || g.IndexBarMissing != ""
+			miss := g.Code == ReasonIndexBarMissing || g.IndexBarMissingLast != ""
 			bad := g.Code == ReasonIndexBarMalformed || g.IndexBarMalformed != ""
 			if miss {
 				days[ReasonIndexBarMissing] = append(days[ReasonIndexBarMissing], l.ref.day)

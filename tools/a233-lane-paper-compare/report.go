@@ -176,6 +176,7 @@ func drawReport(s heldState, asOf string) (string, error) {
 	}
 	rulesLine := rulesReportLine(stamps)
 	var b strings.Builder
+	b.WriteString(r.windowEndFirstLines()) // 창 끝 물음이 「답하지 않음」 인 시장만 — 맨 첫 줄(r1j, 그 밖이면 빈 글자)
 	weeks, _ := daysBetween(r.start, r.last)
 	fmt.Fprintf(&b, "# a233 레인 A · B · B-noavg 종이 계좌 비교 — 기준일 %s (관측 시작 %s, 마지막 상태 %s — 두 시장 중 이른 쪽, %d주)\n%s\n\n", asOf, r.start, r.last, weeks/7, rulesLine)
 	if prelim {
@@ -701,6 +702,9 @@ func (r *reporter) head(b *strings.Builder) {
 	// V4 알림 둘(D10 105 (가)(나)) — 기록이 있을 때만 줄이 생김.
 	r.regimeUnjudgedStreakLine(line)
 	r.indexBarDefectLine(line, perMarket) // 지수 봉 결손 일수(r1i 지적 1) — 0 이어도 냄
+	r.indexWindowLine(line, perMarket)    // 창 확인 · 구멍 수 판정 불가 일수(r1j) — 0 이어도 냄
+	r.gapLine(line, perMarket)            // 구멍 k · 등급 · 이유(r1j)
+	r.holdExcessLine(line)                // 보유 초과 · 매도 안 함(r1j) — 0 이어도 냄
 	r.capExcessLine(line)
 	r.carriedReduceLine(line) // 넘어온 정정 매도(D10 108 3번) — 기록이 있을 때만
 	line("묵은 평가 가격(그날 일봉 없이 이전 종가로 평가한 보유 종목): %s", perMarket(func(m Market) string {

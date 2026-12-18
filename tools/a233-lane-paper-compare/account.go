@@ -252,6 +252,9 @@ const (
 	EventRegimeReduce        = "regime_reduce"        // 국면 악화일 축소 기록 — 모든 계좌(D10 105 (가) · D10 82 G2)(이전→새 국면, 상한, 노출, 사유 매도 몫, 추가 축소 몫)
 	EventCapExcess           = "cap_excess"           // 판정된 악화 아닌 날 노출이 상한 + 10%p 초과 — 팔지 않고 알림만(D10 105 (가)), detail 은 상한 · 노출 · 총자산
 	EventMinuteInvalid       = "minute_invalid"       // 종목·날마다 값 결함 분봉을 버림(버린 봉 수 · 첫 결함 이름표)
+	// EventGapCapExcessHeld 는 지수 봉 구멍(k 3 ~ 9)으로 매수 상한이 한 칸 내려간 날 노출이 그 상한을 넘는데 팔지 않음의 기록임(r1j — 사람 D10 138
+	// 「보유 초과 · 매도 안 함 · 사유: 자료 구멍 k」 · 주문 0). detail 은 k · 하향 전 상한 · 하향된 상한 · 노출 · 총자산.
+	EventGapCapExcessHeld = "gap_cap_excess_held"
 	// 넘어온 정정 매도 두 기록(사람 D10 108 3번 「지울 때는 원래 회차를 carried_over와 canceled_not_aggravated로 남겨라」 — 이름 그대로).
 	// 사유 칸은 주문 사유 regime_reduce, detail 은 원래 회차(signal_date)와 수량(qty, 지울 때 되살린 사유 매도가 있으면 kept).
 	EventCarriedOver           = "carried_over"            // 체결 단계 끝에 체결 못 하고 다음 거래일로 넘어가는 정정 매도(정정 매도만 — 사유 매도는 기록 0)

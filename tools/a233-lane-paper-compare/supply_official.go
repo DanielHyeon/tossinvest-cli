@@ -76,6 +76,7 @@ type officialSupplier struct {
 	cals     map[string]*SessionDay        // 날짜별 달력 입력(nil = 판정 불가)
 	shared   []SourceRecord                // 시작할 때 받은 응답 기록(지수 일봉 · D 달력) — 모든 단계에 실음
 	deferred []string                      // 공시 한도로 「갱신 못 함」(D10 72) · 메우기 「원문 없음」(D12 추가 4)이 된 종목 — 단계 · 사유마다 한 줄, run 이 stdout 에 냄
+	win      windowCheck                   // 창 확인 상태(r1j — window_check.go)
 }
 
 // newOfficialSupplier 는 지수 일봉 · D 달력 · 직전 영업일 사슬로 거래일 목록을 만듦. 하나라도 못 받으면 오류 — 그 시장 그날은 판정 불가이고 아무것도 쓰지 않음
@@ -141,6 +142,7 @@ func newOfficialSupplier(ctx context.Context, a *officialAdapter, rec *sourceRec
 		add(d)
 	}
 	sort.Strings(s.days)
+	s.win = startWindowCheck(prev, s.sessions[day].PreviousBusinessDay)
 	s.shared = rec.take()
 	return s, nil
 }
@@ -363,6 +365,10 @@ func (s *officialSupplier) supply(prev Ledger, day, stage string) (StageInput, e
 	// 입력이 한 번만 쓰는 단계에 「확인 불가」로 굳음. 앞 단계(이미 쓴 날)는 그대로 두고 다음 실행이 이 단계부터 이어 씀.
 	if r := s.a.Transient(); r != "" {
 		return StageInput{}, fmt.Errorf("a233: official API transient failure (%s) — stage not written, rerun later", r)
+	}
+	// 창 확인(r1j) — 본 호출이 다 끝나고 일시 실패 검사를 통과한 뒤(창 확인이 한도를 먼저 써서 본 호출이 실패하는 고리를 피함). 걸은 날은 거래일 목록에 넣지 않음.
+	if err := s.windowStage(&in, day, stage, idx); err != nil {
+		return StageInput{}, err
 	}
 	// 공시 조립기가 더한 출처 기록(in.Sources)은 공식 API 기록 뒤에 둠 — 덮어쓰면 캐시 문서의 근거가 inputs.json 에서 빠짐.
 	in.Sources = slices.Concat(s.shared, s.rec.take(), in.Sources)

@@ -109,6 +109,14 @@ func (a *Account) regimeCapCheck(c *dayCtx, b book, sells map[string]*Order, log
 	}
 	m := c.in.Market
 	capRatio := accountCap(a.ID, m, c.regime)
+	// 보유 초과 · 매도 안 함(r1j — D10 138 (나)): k 3 ~ 9 라 체결 때 매수 상한이 한 칸 내려간 날, 노출이 그 하향된 상한 × 총자산을 넘으면 기록만(주문 0).
+	// 정정 매도 회차여도 따로 한 줄 — 아래 정정 매도 · 초과 알림은 하향 전 상한 그대로.
+	if k := c.regime.IndexGapCount; gapDowngrade(k) {
+		if low := gapCapDown(capRatio); b.exposure.Cmp(mul(low, b.equity)) > 0 {
+			log.event(a, m, "", EventGapCapExcessHeld, c.regime.Regime,
+				fmt.Sprintf("k=%d cap=%s gap_cap=%s exposure=%s equity=%s", k, capRatio.FloatString(2), low.FloatString(2), fmtMoney(m, b.exposure), fmtMoney(m, b.equity)))
+		}
+	}
 	if a.capDropped(c) {
 		reasonSells, reduce := a.reduceTo(c, b, capRatio, sells)
 		log.event(a, m, "", EventRegimeReduce, c.prevRegime+"→"+c.regime.Regime,

@@ -650,6 +650,16 @@ func (a *officialAdapter) Calendar(ctx context.Context, country, date string) (o
 	}}, nil
 }
 
+// calendarUnlatched 는 일시 실패 걸쇠를 남기지 않는 달력 호출임(r1j 창 확인 전용 — design D10 135 (바)): 창 확인 구간의 일시 실패 · 상한이 걸쇠를 걸면
+// 그 실행이 쓰는 단계가 통째로 버려져 「200회를 한 번에 성공해야 하는 구조」 가 되므로, 부르기 전 걸쇠 값으로 되돌림. 인증 걸쇠 · 시도 수 · 결과는 Calendar 그대로.
+// Calendar 자신(본 호출)의 걸쇠 동작은 바꾸지 않음.
+func (a *officialAdapter) calendarUnlatched(ctx context.Context, country, date string) (officialCalendarResult, error) {
+	before := a.transient
+	res, err := a.Calendar(ctx, country, date)
+	a.transient = before
+	return res, err
+}
+
 var officialRefusalReason = regexp.MustCompile(`^[A-Z0-9_]{1,40}$`)
 
 // officialErrorOutcome 은 공식 클라이언트 오류를 분류 코드로만 바꿈. err.Error() 는 싣지 않음 — APIError 는 응답 본문을,
