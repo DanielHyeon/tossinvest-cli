@@ -252,7 +252,7 @@ func TestR1jWindowTimeLimit(t *testing.T) {
 	got := r1i7Calls(w.f, from, w.f.hitCount())
 	x := calendarDayShift("2025-10-26", -60)
 	if want := append([]string{"KR " + r1jD}, r1jWalk(w0, "2025-10-26")[:61]...); !slices.Equal(got, want) {
-		t.Fatalf("calls (%d) %v, want (%d) — 61 window calls (60 s exactly is still inside)", len(got), got[len(got)-2:], len(want))
+		t.Fatalf("calls (%d) %v, want (%d) — 61 window calls (60 s exactly is still inside)", len(got), got[max(0, len(got)-2):], len(want))
 	}
 	if in := w.stageInput(t, MarketKR, r1jD, StageFills).Day; in.CalendarCheckedFrom != x {
 		t.Errorf("X %s, want %s", in.CalendarCheckedFrom, x)
