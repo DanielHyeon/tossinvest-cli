@@ -157,6 +157,14 @@ func TestA241BuyRefusesWhenASafetyCriterionIsUnknown(t *testing.T) {
 			o.Settings = &fakeSettings{block: config.Adoption{Enabled: true, DefaultStopPct: 0.03}, loadErr: errors.New("fabricated")}
 		}, "엔진 손절선"},
 		{"원/달러 환율", ptUSInput(100.5, ""), ptUSSymbol, "100", nil, "원/달러 환율"},
+		// 하루 평균 움직임이 0 — 한도는 오늘 저점으로 계산되지만 추격 배수는 모름.
+		{"추격 배수", func() preTradeInput {
+			in := kr(10040)
+			for i := range in.Reading.Daily[:len(in.Reading.Daily)-1] {
+				in.Reading.Daily[i].High, in.Reading.Daily[i].Low, in.Reading.Daily[i].Close = 10000, 10000, 10000
+			}
+			return in
+		}(), ptKRSymbol, "10000", nil, "추격 한도(오늘 저점 · 하루 평균 움직임)"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
