@@ -165,6 +165,35 @@ func calendarJSON(m Market, day, prev, next string) string {
 	return b + "}"
 }
 
+// weekdayCalendarJSON 은 평일만 영업일인 달력 응답임(직전 · 다음 영업일 = 앞 · 뒤 평일) — 시험 세계의 옛 날짜(oldCalendar)용(r1j 창 확인).
+// 시험 지수 봉은 모든 날(주말 포함) 또는 평일에 있으므로 평일 사슬은 봉 없는 영업일(구멍)을 만들지 않음.
+func weekdayCalendarJSON(m Market, day string) string {
+	step := func(d string, n int) string {
+		for d = calendarDayShift(d, n); ; d = calendarDayShift(d, n) {
+			if t, _ := time.Parse("2006-01-02", d); t.Weekday() != time.Saturday && t.Weekday() != time.Sunday {
+				return d
+			}
+		}
+	}
+	return calendarJSON(m, day, step(day, -1), step(day, 1))
+}
+
+// calendarFromList 는 거래일 목록 all(오름차순)로 답하는 달력 응답 생성기임(옛 날짜용 oldCalendarJSON — 평일과 다른 휴장 규칙의 세계).
+// 직전 영업일 = all 에서 그날보다 앞선 가장 늦은 날, 다음 영업일 = 그날이 all 에 있으면 다음 날(없으면 칸 없음).
+func calendarFromList(all []string) func(Market, string) string {
+	return func(m Market, day string) string {
+		i, found := slices.BinarySearch(all, day)
+		prev, next := "", ""
+		if i > 0 {
+			prev = all[i-1]
+		}
+		if found && i+1 < len(all) {
+			next = all[i+1]
+		}
+		return calendarJSON(m, day, prev, next)
+	}
+}
+
 // calendarsFrom 은 평일 거래일 목록 all(오름차순)을 쓰는 시험 세계에서, newRunWorld 가 넣은 m 달력(달력 날짜 하루 전 · 뒤)을
 // 그 목록의 이웃으로 다시 냄 — 직전 영업일 = all 의 앞 날, 다음 영업일 = all 의 뒤 날(끝 날이면 다음 평일). 달력이 없는 날 · all 의 첫 날은 건드리지 않음.
 func (w *runWorld) calendarsFrom(m Market, all []string) {
@@ -244,6 +273,9 @@ func newRunWorld(t *testing.T, days []string) *runWorld {
 	for _, d := range days {
 		f.calendar["KR|"+d] = runCalendarJSON(MarketKR, d)
 		f.calendar["US|"+d] = runCalendarJSON(MarketUS, d)
+	}
+	if len(days) > 0 { // 첫 날보다 앞선 날은 평일 달력(r1j 창 확인이 창 끝까지 걸음) — 첫 날 이후의 표에 없는 날은 지금처럼 404
+		f.oldCalendar = map[string]string{"KR": days[0], "US": days[0]}
 	}
 	table := func(sym string) ([2]string, bool) {
 		if v, ok := runTestKR[sym]; ok {
@@ -519,6 +551,7 @@ func TestUniverseMarketCapIsExactDecimal(t *testing.T) {
 func TestSupplierTradingDaysAndCalendar(t *testing.T) {
 	day := "2025-10-27"
 	w := newRunWorld(t, []string{day})
+	w.f.oldCalendar = nil // 이 시험은 표에 없는 옛 날짜(2025-10-26)가 404 여야 함(r1j 옛 날짜 달력을 끔)
 	a, _ := officialTestAdapter(t, w.f, 100)
 	ctx := context.Background()
 	s, err := newOfficialSupplier(ctx, a, lateRec(day), MarketKR, w.state, day, verifiedMarket{})
@@ -1132,6 +1165,7 @@ func wrapRoute(route func(url.Values) string, see func(url.Values)) func(url.Val
 func TestSupplierFillsUndecidableBranches(t *testing.T) {
 	day := "2025-10-27"
 	w := newRunWorld(t, []string{day})
+	w.f.oldCalendar = nil                                                   // 이 시험은 표에 없는 옛 날짜가 404 여야 함(r1j 옛 날짜 달력을 끔)
 	w.f.calendar["KR|2025-10-24"] = runCalendarJSON(MarketKR, "2025-10-23") // 휴장(today 가 다른 날)
 	// 2025-10-23 은 달력 없음 → 404
 	a, _ := officialTestAdapter(t, w.f, 1000)

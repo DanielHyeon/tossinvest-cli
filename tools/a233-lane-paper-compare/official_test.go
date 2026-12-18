@@ -144,6 +144,11 @@ type officialFixture struct {
 	calendar map[string]string                    // "KR|2026-12-04" → result JSON
 	routes   map[string]func(q url.Values) string // 경로 → result JSON(종목 목록 · 상세 · 현재가), 없으면 404
 	fail     func(w http.ResponseWriter, r *http.Request) bool
+	// oldCalendar 는 시장("KR" · "US")마다 이 날짜보다 앞선 날의 달력을 calendar 표에 없어도 평일 달력으로 답함(r1j 창 확인 — 지수 봉 200개 창 끝까지
+	// 거꾸로 걷는 직전 영업일 사슬이 시험 세계의 옛 날짜에 닿음). 없으면(빈 표) 지금처럼 404. 실 API 의 옛 날짜 응답을 재지 않은 시험용 가정임.
+	oldCalendar map[string]string
+	// oldCalendarJSON 은 옛 날짜 달력 응답을 만드는 함수임(nil = 평일 달력 weekdayCalendarJSON) — 평일과 다른 휴장 규칙의 시험 세계가 자기 거래일로 바꿈.
+	oldCalendarJSON func(m Market, day string) string
 }
 
 func officialStockKey(symbol, interval string) string {
@@ -183,6 +188,13 @@ func (f *officialFixture) serve(w http.ResponseWriter, r *http.Request) {
 	}
 	if rest, ok := strings.CutPrefix(r.URL.Path, "/api/v1/market-calendar/"); ok {
 		body, found := f.calendar[rest+"|"+q.Get("date")]
+		if cut, ok := f.oldCalendar[rest]; !found && ok && q.Get("date") < cut {
+			gen := f.oldCalendarJSON
+			if gen == nil {
+				gen = weekdayCalendarJSON
+			}
+			body, found = gen(Market(rest), q.Get("date")), true
+		}
 		if !found {
 			http.NotFound(w, r)
 			return

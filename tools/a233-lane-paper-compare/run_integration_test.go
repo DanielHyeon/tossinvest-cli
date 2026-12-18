@@ -80,6 +80,8 @@ func TestRunKRLaneBAveragingAcrossDays(t *testing.T) {
 		}
 		f.calendar["KR|"+all[i]] = calendarJSON(MarketKR, all[i], all[i-1], n)
 	}
+	// 옛 날짜(창 확인이 걷는 d0 앞)도 이 세계의 거래일(금 · 토 · 일 휴장)로 답함(r1j) — 평일 달력이면 금요일이 봉 없는 영업일(구멍)이 됨.
+	f.oldCalendarJSON = calendarFromList(all)
 	specs := append(laneBBase(300), krAvgDay300, dspec{"1050", "1060", "990", "1050", "1000"}, dspec{"1050", "1060", "990", "1050", "1000"})
 	f.series[officialStockKey(sym, "1d")] = runSeries(t, "KRW", dailyAsBars(dailyFor(t, MarketKR, all, specs)))
 	f.series[officialIndexKey("KOSPI", "1d")] = runSeries(t, "", dailyAsBars(dailyFor(t, MarketKR, all, risingIndex(303))))

@@ -13,9 +13,10 @@ import (
 // 꼬리 없이 그대로임을 글자로 고정함(시장별 — US 는 기록 없음).
 func TestR1iIndexDefectOverlapCountsBothSides(t *testing.T) {
 	days := []string{"2027-01-04", "2027-01-05", "2027-01-06", "2027-01-07", "2027-01-08"}
-	// 가드가 쓰는 모양 그대로: 둘 다 찾으면 코드는 malformed, 날짜 칸은 둘 다(regime.go RegimeAt 의 지수 봉 가드).
-	both := &RegimeResult{Regime: RegimeDefense, Code: ReasonIndexBarMalformed, IndexBarMalformed: "2026-10-01", IndexBarMissing: "2026-10-02 2026-10-05"}
-	miss := &RegimeResult{Regime: RegimeDefense, Code: ReasonIndexBarMissing, IndexBarMissing: "2026-10-02"}
+	// 가드가 쓰는 모양 그대로: 둘 다 찾으면 코드는 malformed, 근거 칸은 둘 다(regime.go RegimeAt 의 지수 봉 가드 — r1j 부터 index_bar_missing 의 근거는
+	// 마지막 봉 바로 앞 영업일 구멍 칸 index_bar_missing_last, index_bar_missing_dates 는 창 안 구멍 전부).
+	both := &RegimeResult{Regime: RegimeDefense, Code: ReasonIndexBarMalformed, IndexBarMalformed: "2026-10-01", IndexBarMissing: "2026-10-02 2026-10-05", IndexBarMissingLast: "2026-10-05", IndexGapCount: 2}
+	miss := &RegimeResult{Regime: RegimeDefense, Code: ReasonIndexBarMissing, IndexBarMissing: "2026-10-02", IndexBarMissingLast: "2026-10-02", IndexGapCount: 1}
 	bad := &RegimeResult{Regime: RegimeDefense, Code: ReasonIndexBarMalformed, IndexBarMalformed: "2026-10-01"}
 	judged := &RegimeResult{Regime: RegimeOffense}
 	const pre = "- 지수 봉 결손으로 국면 판정 불가(매수 금지 — 신호 단계 일수): "

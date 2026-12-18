@@ -213,6 +213,7 @@ func r1iLaneBWorld(t *testing.T, drop ...string) (*runWorld, []string) {
 	for i := 296; i <= 302; i++ {
 		f.calendar["KR|"+all[i]] = calendarJSON(MarketKR, all[i], all[i-1], all[i+1])
 	}
+	f.oldCalendarJSON = calendarFromList(all) // 옛 날짜(창 확인이 걷는 live 앞)도 이 세계의 거래일로(r1j)
 	all = all[:303]
 	specs := append(laneBBase(300), krAvgDay300, dspec{"1050", "1060", "990", "1050", "1000"}, dspec{"1050", "1060", "990", "1050", "1000"})
 	f.series[officialStockKey(sym, "1d")] = runSeries(t, "KRW", dailyAsBars(dailyFor(t, MarketKR, all, specs)))
@@ -323,8 +324,9 @@ func TestR1iChainHoleIsIndexBarMissingOnRun(t *testing.T) {
 			switch {
 			case filled && (r.Code != "" || r.IndexBarMissing != ""):
 				t.Errorf("d1 regime %+v after the bar was filled, want judged", r)
-			case !filled && (r.Code != "index_bar_missing" || r.IndexBarMissing != hole):
-				t.Errorf("d1 regime %+v with the bar still missing, want code index_bar_missing on %s (stored list keeps the day)", r, hole)
+			// r1j(D10 137 (바) ⓑ): 안 채워진 구멍은 마지막 봉 바로 앞일 때(하루)만 판정 불가 — 다음 거래일부터는 k 로 셈(k = 1 → 판정됨, 날짜는 남음).
+			case !filled && (r.Code != "" || r.IndexBarMissing != hole || r.IndexGapCount != 1 || r.IndexBarMissingLast != ""):
+				t.Errorf("d1 regime %+v with the bar still missing, want judged with k=1 on %s (stored list keeps the day)", r, hole)
 			}
 		})
 	}

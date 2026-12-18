@@ -65,8 +65,9 @@ func TestR1iRegimeIndexGuard(t *testing.T) {
 		{"malformed oldest bar in the window", idx().set(win0, "1", "2"), days, "index_bar_malformed", win0, ""},
 		{"malformed bar just outside the window", idx().set(days[59], "1", "2"), days, "", "", ""},
 		{"malformed last bar", idx().set(asOf, "1", "2"), days, "index_bar_malformed", asOf, ""},
-		{"hole in the middle", idx().drop(days[200]), days, "index_bar_missing", "", days[200]},
-		{"hole right after the oldest bar", idx().drop(days[60]), days, "index_bar_missing", "", days[60]},
+		// r1j(D10 137 (다) · (바)): 가운데 구멍은 k 로 셈(k = 1 → 판정됨, 날짜는 기록에 남음) — index_bar_missing 은 마지막 봉 바로 앞 영업일 구멍만.
+		{"hole in the middle", idx().drop(days[200]), days, "", "", days[200]},
+		{"hole right after the oldest bar", idx().drop(days[60]), days, "", "", days[60]},
 		{"hole right before the last bar", idx().drop(days[258]), days, "index_bar_missing", "", days[258]},
 		{"no bar on the day before the oldest (outside the window)", idx().drop(days[58]), days, "", "", ""},
 		{"day off (not a trading day) is not a hole", idx().drop(days[200]), append(append([]string{}, days[:200]...), days[201:]...), "", "", ""},
@@ -75,7 +76,7 @@ func TestR1iRegimeIndexGuard(t *testing.T) {
 			"index_bar_malformed", days[100] + " " + days[220], days[150] + " " + days[151]},
 	} {
 		t.Run(c.name, func(t *testing.T) {
-			got, err := RegimeAt(MarketKR, c.bars.bars, asOf, c.td)
+			got, err := RegimeAt(MarketKR, c.bars.bars, asOf, c.td, "", nil)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -92,11 +93,11 @@ func TestR1iRegimeIndexGuard(t *testing.T) {
 	}
 	// 순서: 기존 두 판정이 먼저(봉 < 200 · 낡음) — 결함 봉이 있어도 그 글자.
 	short := tradingDays(t, "2025-01-01", 150)
-	if got, err := RegimeAt(MarketKR, newR1iIndex(t, MarketKR, short).set(short[100], "1", "2").bars, short[149], short); err != nil || got.Code != ReasonMA200Unavailable || got.IndexBarMalformed != "" {
+	if got, err := RegimeAt(MarketKR, newR1iIndex(t, MarketKR, short).set(short[100], "1", "2").bars, short[149], short, "", nil); err != nil || got.Code != ReasonMA200Unavailable || got.IndexBarMalformed != "" {
 		t.Errorf("199 bars + malformed = %+v, %v; want ma200_unavailable first", got, err)
 	}
 	stale := newR1iIndex(t, MarketKR, days).set(days[200], "1", "2").drop(days[259]).drop(days[258])
-	if got, err := RegimeAt(MarketKR, stale.bars, asOf, days); err != nil || got.Code != ReasonRegimeBarStale || got.IndexBarMalformed != "" {
+	if got, err := RegimeAt(MarketKR, stale.bars, asOf, days, "", nil); err != nil || got.Code != ReasonRegimeBarStale || got.IndexBarMalformed != "" {
 		t.Errorf("stale + malformed = %+v, %v; want regime_bar_stale first", got, err)
 	}
 	r1i7FutureBarsIgnored(t)
@@ -111,7 +112,8 @@ func TestR1iUnjudgedCodesOneList(t *testing.T) {
 		}
 	}
 	days := tradingDays(t, "2025-01-01", 260)
-	for _, ix := range []*r1iIndex{newR1iIndex(t, MarketKR, days).drop(days[200]), newR1iIndex(t, MarketKR, days).set(days[200], "1", "2")} {
+	// 구멍은 마지막 봉 바로 앞 영업일(days[258]) — r1j 부터 가운데 구멍은 k 로 세어 판정됨(D10 137 (다)).
+	for _, ix := range []*r1iIndex{newR1iIndex(t, MarketKR, days).drop(days[258]), newR1iIndex(t, MarketKR, days).set(days[200], "1", "2")} {
 		c, err := newDayCtx(DayInput{Market: MarketKR, Date: days[259], TradingDays: days, IndexDaily: ix.bars, Daily: map[string][]DailyBar{}}, RegimeResult{Regime: RegimeOffense})
 		if err != nil {
 			t.Fatal(err)
@@ -135,7 +137,8 @@ func TestR1iIndexDefectBlocksBuys(t *testing.T) {
 			code string
 		}{
 			{"clean (control)", func() *r1iIndex { return newR1iIndex(t, m, days) }, ""},
-			{"hole", func() *r1iIndex { return newR1iIndex(t, m, days).drop(days[250]) }, ReasonIndexBarMissing},
+			// 구멍은 마지막 봉 바로 앞 영업일(days[298]) — r1j 부터 가운데 구멍은 k 로 세어 판정됨(D10 137 (다)).
+			{"hole", func() *r1iIndex { return newR1iIndex(t, m, days).drop(days[298]) }, ReasonIndexBarMissing},
 			{"malformed", func() *r1iIndex { return newR1iIndex(t, m, days).set(days[250], "1", "2") }, ReasonIndexBarMalformed},
 		} {
 			t.Run(string(m)+" "+c.name, func(t *testing.T) {
