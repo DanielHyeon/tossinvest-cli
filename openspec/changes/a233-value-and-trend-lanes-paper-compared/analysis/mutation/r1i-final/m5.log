@@ -1,0 +1,39 @@
+/dev/nvme0n1p3  411G  254G  137G  66% /
+start 21:55:43 HEAD 4afa46f81f80d55d048565d1abba4a83a63947b3
+DISK start gocache=146.2 tmp=146.2 root=334.7
+SOURCE sha256 78e527d4dcb3fed6e7ba50f563da75f0da01ebbb38579450e8ccf2cfd3e87764
+CONTROL (무변이) SURVIVED []
+N1 CAUGHT | 사슬의 끝점 L 을 마지막이 아니라 첫 단계의 날로 잡음 | need TestR1iChainListAndCalls | 잡은 시험: TestR1iChainListAndCalls, TestR1iMarketsNotMixed
+N2 CAUGHT | L = D(같은 날 이어 실행)를 「P1 만」 갈래에서 뺌 | need TestR1iChainListAndCalls | 잡은 시험: TestR1iChainBackfillsDayWithoutIndexBar, TestR1iChainHoleIsIndexBarMissingOnRun, TestR1iChainListAndCalls, TestR1iChainRegimeBarStaleNowFires, TestR1iMarketsNotMixed, TestReportCarriesUniverseBasisAndLateFetchCount, TestRunCallCapAsksToRaiseMaxCalls, TestRunCommandEndToEnd, TestRunCommandRefusals, TestRunDisclosureArgs, TestRunDisclosureCapAndTransientResume, TestRunKRFillsBackfillsSignalsCacheOnly, TestRunKRLaneAEndToEnd, TestRunKRLaneBAveragingAcrossDays, TestRunKRLateSignalsIsBackfill, TestRunKRLimitWritesDeferredStage, TestRunKRSignalsFloorIs2000KST, TestRunRefusesRewriteBeforeOpening, TestRunRefusesStageOnTransientFailure, TestRunSignalsAuthFailureMakesNoDisclosureCall, TestRunSkipsDisclosureWhenOfficialAlreadyFailed, TestRunStdoutListsEverySymbolPerStage, TestRunUSResumesSignalsAfterFillsOnly, TestUnconfirmedUniverseIsRecordedNotReused, TestUniverseRecordsFetchTime
+N3 CAUGHT | 사슬이 받은 지난 날 달력을 담아 두지 않음(메울 때 다시 부름 · 호출 수) | need TestR1iChainListAndCalls | 잡은 시험: TestR1iChainBackfillsDayWithoutIndexBar, TestR1iChainCallFailures, TestR1iChainCapBeforeRunMissingDays, TestR1iChainHoleIsIndexBarMissingOnRun, TestR1iChainListAndCalls, TestR1iChainRejects, TestR1iMarketsNotMixed, TestRunCommandEndToEnd, TestRunKRLaneBAveragingAcrossDays, TestRunUSSkippedDayIsBackfillPerStage
+N4 CAUGHT | 사슬이 시장과 무관하게 늘 KR 달력을 부름 | need TestR1iMarketsNotMixed | 잡은 시험: TestR1iMarketsNotMixed, TestRunUSSkippedDayIsBackfillPerStage
+N7 CAUGHT | 거절 문구에서 「어느 날 · 왜」 가 빠짐 | need TestR1iChainRejects | 잡은 시험: TestR1iChainCallFailures, TestR1iChainCapBeforeRunMissingDays, TestR1iChainRejects
+N43 CAUGHT | 단계 없는 첫 실행에서는 직전 영업일 검사를 건너뜀 | need TestR1iChainRejects | 잡은 시험: TestR1iChainRejects
+N14 CAUGHT | run 이 공급자에 늘 KR 의 검증 결과(L · 저장 목록)를 넘김 | need TestR1iMarketsNotMixed | 잡은 시험: TestR1iMarketsNotMixed
+N11 CAUGHT | 저장 목록을 마지막 단계가 아니라 첫 단계에서 읽음 | need TestR1iChainHoleIsIndexBarMissingOnRun | 잡은 시험: TestR1iChainHoleIsIndexBarMissingOnRun, TestR1iChainListAndCalls, TestR1iMarketsNotMixed
+N30 CAUGHT | run 진입 검증이 지금 판을 안 넘김(다른 판 단계가 손상으로 보임) | need TestR1iRunRefusesBeforeOpening | 잡은 시험: TestR1iRunRefusesBeforeOpening
+N29 CAUGHT | 불일치 목록이 처음 갈린 파일만 담음(뒤 파일의 항목이 빠짐) | need TestR1iVerifyReasonsAndList | 잡은 시험: TestR1iVerifyReasonsAndList
+DISK after-10 gocache=144.7 tmp=144.7 root=334.3
+N28 CAUGHT | 불일치 목록 값 글자 상한이 사실상 없음 | need TestR1iDiffListCap | 잡은 시험: TestR1iDiffListCap
+N33 CAUGHT | 제안하는 새 폴더가 옆이 아니라 지금 상태 폴더 안 | need TestR1iRunRefusesBeforeOpening | 잡은 시험: TestR1iRecomputeFailureEdition, TestR1iRunRefusesBeforeOpening, TestRulesFileReadByTestsOnly
+N19 CAUGHT | 날짜 칸 둘을 맞바꿈 | need TestR1iRegimeIndexGuard | 잡은 시험: TestR1iChainHoleIsIndexBarMissingOnRun, TestR1iMarketsNotMixed, TestR1iRegimeIndexGuard
+N21 CAUGHT | 둘 다일 때 구멍 날짜를 버림 | need TestR1iRegimeIndexGuard | 잡은 시험: TestR1iRegimeIndexGuard
+N36 CAUGHT | 가드 창을 asOf 뒤 봉까지 포함한 마지막 200봉으로(룩어헤드) | need TestR1iRegimeIndexGuard | 잡은 시험: TestR1iRegimeIndexGuard
+N23 CAUGHT | 리포트 줄이 신호 단계가 아니라 체결 단계를 셈 | need TestR1iIndexDefectReportLine | 잡은 시험: TestR1iIndexDefectOverlapCountsBothSides, TestR1iIndexDefectReportLine, TestR1iMarketsNotMixed
+N24 CAUGHT | 리포트 줄의 두 코드 순서를 맞바꿈 | need TestR1iIndexDefectReportLine | 잡은 시험: TestR1iIndexDefectOverlapCountsBothSides, TestR1iIndexDefectReportLine, TestR1iMarketsNotMixed, TestReportGoldenAndDeterministic, TestV5dOldLedgerReportUnchanged
+N26 CAUGHT | 0 일인 코드를 줄에 안 적음 | need TestR1iIndexDefectReportLine | 잡은 시험: TestR1iIndexDefectReportLine, TestR1iMarketsNotMixed, TestReportGoldenAndDeterministic, TestV5dOldLedgerReportUnchanged
+N40 CAUGHT | 리포트 줄이 시장과 무관하게 늘 KR 국면을 읽음 | need TestR1iMarketsNotMixed | 잡은 시험: TestR1iMarketsNotMixed
+CONTROL-END (무변이) SURVIVED []
+DISK end gocache=143.9 tmp=143.9 root=334.7
+DISK min gocache=143.8 tmp=143.8 root=334.1
+SOURCE sha256 78e527d4dcb3fed6e7ba50f563da75f0da01ebbb38579450e8ccf2cfd3e87764 unchanged
+합계 CAUGHT 19
+mgr19 rc=0
+DISK start gocache=143.9 tmp=143.9 root=334.7
+SOURCE sha256 78e527d4dcb3fed6e7ba50f563da75f0da01ebbb38579450e8ccf2cfd3e87764
+CONTROL (무변이) SURVIVED []
+Q1 CAUGHT | report 검증이 KR 만 봄(US 단계 손상을 그대로 그림) | need TestR1iReportRefusesTamperedState | 잡은 시험: TestR1iDrawKeepsReadErrors, TestR1iReportRefusesTamperedState, TestR1iReportVerifyCannotBeDisabled
+Q2 CAUGHT | 거부하면서 stdout 에 한 글자를 씀 | need TestR1iReportRefusesTamperedState | 잡은 시험: TestR1iDrawKeepsReadErrors, TestR1iReportRefusesTamperedState, TestR1iReportVerifyCannotBeDisabled
+Q4 CAUGHT | 거부 사유에서 불일치 목록(둘째 줄부터)을 버림 | need TestR1iReportRefusesTamperedState | 잡은 시험: TestR1iReportRefusesTamperedState, TestR1iReportVerifyCannotBeDisabled, TestVerifyReportReachNoNetworkFileOrClock
+Q5 CAUGHT | report 가 판을 넘김(손상이 다른 판 기록으로 보임) | need TestR1iReportRefusesTamperedState | 잡은 시험: TestR1iReportRefusesTamperedState, TestR1iReportVerifyCannotBeDisabled
+Q6 CAUGHT | 리포트 쓰기 오류를 삼킴(잘린 리포트에 rc 0) | need TestR1iReportWriteFailureIsFailure | 잡은 시험: TestR1iReportWriteFailureIsFailure
