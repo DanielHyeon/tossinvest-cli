@@ -1,0 +1,5 @@
+start 11:16:09 HEAD ea78820bb
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	1013.131s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/journal	1079.215s
+rc=0
+end 11:34:10

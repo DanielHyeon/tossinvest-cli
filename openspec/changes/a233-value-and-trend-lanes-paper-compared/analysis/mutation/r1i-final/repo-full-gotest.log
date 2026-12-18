@@ -1,0 +1,414 @@
+ok  	github.com/JungHoonGhae/tossinvest-cli/cmd/tossctl	106.927s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/accountbudget	76.145s
+--- FAIL: TestA166WiringCensusBaseline (0.93s)
+    a166_wiring_census_test.go:303: callsite inventory count changed: got 128 expected 120
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/accountbudgetruntime	31.151s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app	0.008s
+panic: test timed out after 10m0s
+	running tests:
+		TestA193TheContextSettlerDerivesTheBoundFromTheResolverBudget (0s)
+		TestA193TheContextSettlerDerivesTheBoundFromTheResolverBudget/a_one-minute_budget_makes_the_bound_two_minutes (0s)
+
+goroutine 78967 [running]:
+testing.(*M).startAlarm.func1()
+	/usr/local/go/src/testing/testing.go:2802 +0x354
+created by time.goFunc
+	/usr/local/go/src/time/sleep.go:215 +0x2d
+
+goroutine 1 [chan receive]:
+testing.(*T).Run(0x2b02e5e6ab48, {0x168e214?, 0x0?}, 0x1799b10)
+	/usr/local/go/src/testing/testing.go:2109 +0x4e5
+testing.runTests.func1(0x2b02e5e6ab48)
+	/usr/local/go/src/testing/testing.go:2585 +0x3e
+testing.tRunner(0x2b02e5e6ab48, 0x2b02e5f1faf0)
+	/usr/local/go/src/testing/testing.go:2036 +0xea
+testing.runTests({0x164ee45, 0x26}, {0x168778b, 0x3a}, 0x2b02e5e2a1f8, {0x22b1200, 0x4b3, 0x4b3}, {0xc2c1425beb1f7122, 0x8bb2e5350f, ...})
+	/usr/local/go/src/testing/testing.go:2583 +0x505
+testing.(*M).Run(0x2b02e5ec4640)
+	/usr/local/go/src/testing/testing.go:2443 +0x6ac
+github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.a210RunBoxed(0x2b02e5ec4640)
+	/mnt/D/Axipient/workspace/TossOS.worktrees/a233-premain/internal/app/engine/a210_isolated_home_test.go:95 +0x5be
+github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestMain(0x22dd2c0?)
+	/mnt/D/Axipient/workspace/TossOS.worktrees/a233-premain/internal/app/engine/a210_isolated_home_test.go:43 +0x13
+main.main()
+	_testmain.go:2462 +0xa5
+
+goroutine 78836 [syscall]:
+syscall.Syscall6(0x4a, 0x7, 0x0, 0x0, 0x0, 0x0, 0x0)
+	/usr/local/go/src/syscall/syscall_linux.go:96 +0x39
+modernc.org/libc.___syscall_cp(0x7c4000116028?, 0x7c4000001000?, 0x7c40002100e8?, 0x100000235900?, 0x7c4000116028?, 0x89d10?, 0x2b02e634e128?, 0x8070e3?)
+	/home/daniel/go/pkg/mod/modernc.org/libc@v1.74.1/syscall_musl.go:15 +0x35
+modernc.org/libc.Xfsync(0x2b02e61dc210, 0x4a3836?)
+	/home/daniel/go/pkg/mod/modernc.org/libc@v1.74.1/ccgo_linux_amd64.go:149735 +0x2e
+modernc.org/sqlite/lib._full_fsync(0x2b02e61dc210?, 0x4a3831?, 0x7c40?, 0x21008c?)
+	/home/daniel/go/pkg/mod/modernc.org/sqlite@v1.54.0/lib/sqlite_g_000000000001fffc.go:288 +0x13
+modernc.org/sqlite/lib._unixSync(0x2b02e61dc210, 0x7c40002100c8, 0x2)
+	/home/daniel/go/pkg/mod/modernc.org/sqlite@v1.54.0/lib/sqlite_g_0000000000003a80.go:30117 +0x8e
+modernc.org/sqlite/lib._sqlite3OsSync(0x2b02e61dc210?, 0x7c40004ae020?, 0x117060?)
+	/home/daniel/go/pkg/mod/modernc.org/sqlite@v1.54.0/lib/sqlite.go:34728 +0x25
+modernc.org/sqlite/lib._walFrames(0x2b02e61dc210, 0x7c4000210028, 0x1000, 0x7c400044b060, 0x62, 0x1, 0xa)
+	/home/daniel/go/pkg/mod/modernc.org/sqlite@v1.54.0/lib/sqlite_g_000000000001fea8.go:18217 +0xc25
+modernc.org/sqlite/lib._sqlite3WalFrames(...)
+	/home/daniel/go/pkg/mod/modernc.org/sqlite@v1.54.0/lib/sqlite.go:38437
+modernc.org/sqlite/lib._pagerWalFrames(0x2b02e61dc210, 0x7c40004a0828, 0x7c400044b060, 0x62, 0x1)
+	/home/daniel/go/pkg/mod/modernc.org/sqlite@v1.54.0/lib/sqlite_g_000000000001feab.go:12252 +0x112
+modernc.org/sqlite/lib._sqlite3PagerCommitPhaseOne(0x2b02e61dc210, 0x7c40004a0828, 0x0, 0x0)
+	/home/daniel/go/pkg/mod/modernc.org/sqlite@v1.54.0/lib/sqlite_g_000000000001ffff.go:9958 +0x172
+modernc.org/sqlite/lib._sqlite3BtreeCommitPhaseOne(0x2b02e61dc210, 0x7c40004c00a8, 0x0)
+	/home/daniel/go/pkg/mod/modernc.org/sqlite@v1.54.0/lib/sqlite_g_000000000001ffff.go:6759 +0xc8
+modernc.org/sqlite/lib._vdbeCommit(0x2b02e61dc210, 0x7c4001223c28, 0x7c4000237558)
+	/home/daniel/go/pkg/mod/modernc.org/sqlite@v1.54.0/lib/sqlite_g_0000000000003a80.go:30336 +0xd92
+modernc.org/sqlite/lib._sqlite3VdbeHalt(0x2b02e61dc210, 0x7c4000237558)
+	/home/daniel/go/pkg/mod/modernc.org/sqlite@v1.54.0/lib/sqlite_g_000000000001feab.go:23076 +0x2b1
+modernc.org/sqlite/lib._sqlite3VdbeExec(0x2b02e61dc210, 0x7c4000237558)
+	/home/daniel/go/pkg/mod/modernc.org/sqlite@v1.54.0/lib/sqlite_linux_amd64.go:21757 +0x9d3
+modernc.org/sqlite/lib._sqlite3Step(0x2b02e61dc210, 0x7c4000237558)
+	/home/daniel/go/pkg/mod/modernc.org/sqlite@v1.54.0/lib/sqlite_g_000000000001feab.go:22162 +0x6c
+modernc.org/sqlite/lib.Xsqlite3_step(0x2b02e61dc210, 0x7c4000237558)
+	/home/daniel/go/pkg/mod/modernc.org/sqlite@v1.54.0/lib/sqlite.go:11977 +0xab
+modernc.org/sqlite/lib.Xsqlite3_exec(0x2b02e61dc210, 0x7c4001223c28, 0x7c400124f290, 0x0, 0x0, 0x0)
+	/home/daniel/go/pkg/mod/modernc.org/sqlite@v1.54.0/lib/sqlite_linux_amd64.go:116 +0x295
+modernc.org/sqlite.(*tx).exec(0x2b02e6b000e0, {0x17b5d70, 0x22dd2c0}, {0x16140cb?, 0x0?})
+	/home/daniel/go/pkg/mod/modernc.org/sqlite@v1.54.0/tx.go:74 +0x13a
+modernc.org/sqlite.(*tx).Commit(0x2b02e6b000e0)
+	/home/daniel/go/pkg/mod/modernc.org/sqlite@v1.54.0/tx.go:36 +0x36
+database/sql.(*Tx).Commit.func1()
+	/usr/local/go/src/database/sql/sql.go:2313 +0x29
+database/sql.withLock({0x17b3058, 0x2b02e5df4800}, 0x2b02e634f1d0)
+	/usr/local/go/src/database/sql/sql.go:3572 +0x71
+database/sql.(*Tx).Commit(0x2b02e5df4e00)
+	/usr/local/go/src/database/sql/sql.go:2312 +0xea
+github.com/JungHoonGhae/tossinvest-cli/internal/journal.(*Journal).applyMigration(0x2b02e5e67680, {0x17b5d70, 0x22dd2c0}, {0x684fc0?, {0x16f9b97?, 0x2b02e602d430?}})
+	/mnt/D/Axipient/workspace/TossOS.worktrees/a233-premain/internal/journal/journal.go:340 +0x7c5
+github.com/JungHoonGhae/tossinvest-cli/internal/journal.(*Journal).migrate(0x2b02e5e67680, {0x17b5d70, 0x22dd2c0}, {{0x22a8aa0?, 0x492af2?, 0x60?}, 0x0?})
+	/mnt/D/Axipient/workspace/TossOS.worktrees/a233-premain/internal/journal/journal.go:290 +0x235
+github.com/JungHoonGhae/tossinvest-cli/internal/journal.Open({0x17b5d70, 0x22dd2c0}, {{0x2b02e612e1e0, 0x5c}, {0x17b3f38, 0x2b02e5f4e880}, {0x17ad6c0, 0x2b02e6066d08}, 0x0, 0x0, ...})
+	/mnt/D/Axipient/workspace/TossOS.worktrees/a233-premain/internal/journal/journal.go:196 +0x637
+github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.newExitHarness(0x2b02e633e6c8, 0x2b02e634fd78)
+	/mnt/D/Axipient/workspace/TossOS.worktrees/a233-premain/internal/app/engine/exitloop_test.go:196 +0x25b
+github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.a094Harness(0x2b02e633e6c8, 0x0)
+	/mnt/D/Axipient/workspace/TossOS.worktrees/a233-premain/internal/app/engine/a094_exit_clear_test.go:163 +0x73
+github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA193TheContextSettlerDerivesTheBoundFromTheResolverBudget.func1(0x2b02e633e6c8)
+	/mnt/D/Axipient/workspace/TossOS.worktrees/a233-premain/internal/app/engine/a193_in_doubt_settle_context_test.go:239 +0x34
+testing.tRunner(0x2b02e633e6c8, 0x2b02e5cfc370)
+	/usr/local/go/src/testing/testing.go:2036 +0xea
+created by testing.(*T).Run in goroutine 78835
+	/usr/local/go/src/testing/testing.go:2101 +0x4c5
+
+goroutine 78847 [runnable]:
+database/sql.(*Tx).awaitDone(0x2b02e5df4e00)
+	/usr/local/go/src/database/sql/sql.go:2212 +0x29
+created by database/sql.(*DB).beginDC in goroutine 78836
+	/usr/local/go/src/database/sql/sql.go:1925 +0x1ef
+
+goroutine 78837 [select]:
+database/sql.(*DB).connectionOpener(0x2b02e6494680, {0x17b65f8, 0x2b02e5cfc410})
+	/usr/local/go/src/database/sql/sql.go:1261 +0x89
+created by database/sql.OpenDB in goroutine 78836
+	/usr/local/go/src/database/sql/sql.go:841 +0x130
+
+goroutine 78835 [chan receive]:
+testing.(*T).Run(0x2b02e633e488, {0x166a689?, 0x562c0d?}, 0x2b02e5cfc370)
+	/usr/local/go/src/testing/testing.go:2109 +0x4e5
+github.com/JungHoonGhae/tossinvest-cli/internal/app/engine_test.TestA193TheContextSettlerDerivesTheBoundFromTheResolverBudget(0x2b02e633e488)
+	/mnt/D/Axipient/workspace/TossOS.worktrees/a233-premain/internal/app/engine/a193_in_doubt_settle_context_test.go:238 +0xfe
+testing.tRunner(0x2b02e633e488, 0x1799b10)
+	/usr/local/go/src/testing/testing.go:2036 +0xea
+created by testing.(*T).Run in goroutine 1
+	/usr/local/go/src/testing/testing.go:2101 +0x4c5
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	600.012s
+?   	github.com/JungHoonGhae/tossinvest-cli/internal/app/paths	[no test files]
+?   	github.com/JungHoonGhae/tossinvest-cli/internal/attemptthaw	[no test files]
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/attest	0.126s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/audit	0.936s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/auth	0.021s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/binstamp	0.003s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/breakoutlane	0.439s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/breakoutsignal	0.007s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/brokerstate	0.004s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/campaignstateevidence	0.523s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/candidate	10.287s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/candidatesrc	0.019s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/client	0.083s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/clock	0.077s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/config	0.076s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/console	178.912s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/continuationlane	0.032s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/costs	0.646s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/dailyloss	0.004s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/deployguard	0.013s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/doctor	0.005s
+?   	github.com/JungHoonGhae/tossinvest-cli/internal/domain	[no test files]
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/enginelock	0.455s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/enginewatch	0.018s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/execgw	244.872s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/exitpolicy	0.548s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/exitquarantine	0.006s
+?   	github.com/JungHoonGhae/tossinvest-cli/internal/export	[no test files]
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/filldetect	12.829s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/flatten	15.976s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/handoff	0.121s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/httpapi	0.701s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/hybrid	0.008s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/i18n	0.009s
+panic: test timed out after 10m0s
+	running tests:
+		TestEvaluatedEventRequiresExactFlattenedTuple (15s)
+		TestEvaluatedEventRequiresExactFlattenedTuple/proposal_ratio_mismatch (0s)
+
+goroutine 77263 [running]:
+testing.(*M).startAlarm.func1()
+	/usr/local/go/src/testing/testing.go:2802 +0x354
+created by time.goFunc
+	/usr/local/go/src/time/sleep.go:215 +0x2d
+
+goroutine 1 [chan receive]:
+testing.(*T).Run(0x1598e503c248, {0x10d7dcb?, 0x0?}, 0x1206cf0)
+	/usr/local/go/src/testing/testing.go:2109 +0x4e5
+testing.runTests.func1(0x1598e503c248)
+	/usr/local/go/src/testing/testing.go:2585 +0x3e
+testing.tRunner(0x1598e503c248, 0x1598e4eedc58)
+	/usr/local/go/src/testing/testing.go:2036 +0xea
+testing.runTests({0x10c8c23, 0x26}, {0x10edd23, 0x37}, 0x1598e4ec21c8, {0x19d6e60, 0x48a, 0x48a}, {0xc2c1425bf0377cdf, 0x8bb2dc6836, ...})
+	/usr/local/go/src/testing/testing.go:2583 +0x505
+testing.(*M).Run(0x1598e4ef3680)
+	/usr/local/go/src/testing/testing.go:2443 +0x6ac
+main.main()
+	_testmain.go:2374 +0x9b
+
+goroutine 62152 [chan receive, 2 minutes]:
+testing.(*T).Parallel(0x1598e5418488)
+	/usr/local/go/src/testing/testing.go:1803 +0x230
+github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestGuardedExitColumnsAreWrittenOnlyByTheApplyHook(0x1598e5418488)
+	/mnt/D/Axipient/workspace/TossOS.worktrees/a233-premain/internal/journal/apply_hook_test.go:569 +0x2a
+testing.tRunner(0x1598e5418488, 0x1206f30)
+	/usr/local/go/src/testing/testing.go:2036 +0xea
+created by testing.(*T).Run in goroutine 1
+	/usr/local/go/src/testing/testing.go:2101 +0x4c5
+
+goroutine 77444 [select]:
+database/sql.(*DB).connectionOpener(0x1598e51976c0, {0x121c3d8, 0x1598e504c410})
+	/usr/local/go/src/database/sql/sql.go:1261 +0x89
+created by database/sql.OpenDB in goroutine 77443
+	/usr/local/go/src/database/sql/sql.go:841 +0x130
+
+goroutine 60945 [chan receive, 2 minutes]:
+testing.(*T).Parallel(0x1598e51d3b08)
+	/usr/local/go/src/testing/testing.go:1803 +0x230
+github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestAdoptionIDIsWrittenOnlyByTheAdoptionAPI(0x1598e51d3b08)
+	/mnt/D/Axipient/workspace/TossOS.worktrees/a233-premain/internal/journal/adoption_static_test.go:109 +0x2a
+testing.tRunner(0x1598e51d3b08, 0x1206748)
+	/usr/local/go/src/testing/testing.go:2036 +0xea
+created by testing.(*T).Run in goroutine 1
+	/usr/local/go/src/testing/testing.go:2101 +0x4c5
+
+goroutine 75447 [chan receive]:
+testing.(*T).Run(0x1598e52bed88, {0x10acdab?, 0xffffffffffffffff?}, 0x1598e51d8700)
+	/usr/local/go/src/testing/testing.go:2109 +0x4e5
+github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestEvaluatedEventRequiresExactFlattenedTuple(0x1598e52bed88)
+	/mnt/D/Axipient/workspace/TossOS.worktrees/a233-premain/internal/journal/exit_snapshot_persistence_test.go:719 +0x277
+testing.tRunner(0x1598e52bed88, 0x1206cf0)
+	/usr/local/go/src/testing/testing.go:2036 +0xea
+created by testing.(*T).Run in goroutine 1
+	/usr/local/go/src/testing/testing.go:2101 +0x4c5
+
+goroutine 77443 [syscall]:
+syscall.Syscall6(0x4a, 0x7, 0x0, 0x0, 0x0, 0x0, 0x0)
+	/usr/local/go/src/syscall/syscall_linux.go:96 +0x39
+modernc.org/libc.___syscall_cp(0x79bb00e76028?, 0x79bb00001000?, 0x79bb01a60ae8?, 0x100000f087e0?, 0x79bb00e76028?, 0x304b8?, 0x1598e4eebd78?, 0x7bdd83?)
+	/home/daniel/go/pkg/mod/modernc.org/libc@v1.74.1/syscall_musl.go:15 +0x35
+modernc.org/libc.Xfsync(0x1598e5204790, 0x1003836?)
+	/home/daniel/go/pkg/mod/modernc.org/libc@v1.74.1/ccgo_linux_amd64.go:149735 +0x2e
+modernc.org/sqlite/lib._full_fsync(0x1598e5204790?, 0x1003831?, 0x79bb?, 0x1a60a8c?)
+	/home/daniel/go/pkg/mod/modernc.org/sqlite@v1.54.0/lib/sqlite_g_000000000001fffc.go:288 +0x13
+modernc.org/sqlite/lib._unixSync(0x1598e5204790, 0x79bb01a60ac8, 0x2)
+	/home/daniel/go/pkg/mod/modernc.org/sqlite@v1.54.0/lib/sqlite_g_0000000000003a80.go:30117 +0x8e
+modernc.org/sqlite/lib._sqlite3OsSync(0x1598e5204790?, 0x79bb018c1420?, 0xe77060?)
+	/home/daniel/go/pkg/mod/modernc.org/sqlite@v1.54.0/lib/sqlite.go:34728 +0x25
+modernc.org/sqlite/lib._walFrames(0x1598e5204790, 0x79bb01a60a28, 0x1000, 0x79bb00f3b060, 0x26, 0x1, 0x10201a8)
+	/home/daniel/go/pkg/mod/modernc.org/sqlite@v1.54.0/lib/sqlite_g_000000000001fea8.go:18217 +0xc25
+modernc.org/sqlite/lib._sqlite3WalFrames(...)
+	/home/daniel/go/pkg/mod/modernc.org/sqlite@v1.54.0/lib/sqlite.go:38437
+modernc.org/sqlite/lib._pagerWalFrames(0x8d7885, 0x1598e5204790, 0x79bb01a60a28, 0x1000828, 0x79bb)
+	/home/daniel/go/pkg/mod/modernc.org/sqlite@v1.54.0/lib/sqlite_g_000000000001feab.go:12252 +0x112
+runtime: g 77443: unexpected return pc for modernc.org/sqlite/lib._pagerWalFrames called from 0x1598e4eebfa8
+stack: frame={sp:0x1598e4eebef8, fp:0x1598e4eebf68} stack=[0x1598e4eea000,0x1598e4eee000)
+                   7 6 5 4  3 2 1 0   f e d c  b a 9 8  0123456789abcdef
+00001598e4eebdf0:                    000079bb 00f30020           ....y..
+00001598e4eebe00: 00000000 00836180  00001598 e4eebe28  .a......(.......
+                  ^ <modernc.org/sqlite/lib._unixShmSystemLock.deferwrap1+0x0>
+00001598e4eebe10: 00000000 00836493  00001598 e4eebdf8  .d..............
+                  ^ <modernc.org/sqlite/lib._pthreadMutexLeave+0x13>
+00001598e4eebe20: 00001598 e4eebe00  00001598 e4eebea0  ................
+00001598e4eebe30: 00000000 008342d5  00001598 e5204790  .B.......G .....
+                  ^ <modernc.org/sqlite/lib._unixShmLock+0x315>
+00001598e4eebe40: 000079bb 010009b0  0000007c 00000002  .....y......|...
+00001598e4eebe50: 00000000 00000001  00000000 01a21228  ........(.......
+00001598e4eebe60: 00000000 00000010  ffffffef 00000005  ................
+00001598e4eebe70: 000079bb 00f1037a  000079bb 01a21228  z....y..(....y..
+00001598e4eebe80: 00001598 e4eebe60  00001598 e4eebe68  `.......h.......
+                                     ^ <modernc.org/sqlite/lib._btreeBeginTrans+0x2c5>
+00001598e4eebe90: 00001598 e5204790  000079bb 01a20628  .G .....(....y..
+00001598e4eebea0: 00001598 e4eebed0  00000000 007bdc38  ........8.{.....
+                                     ^ <modernc.org/sqlite/lib._walUnlockShared+0x38>
+00001598e4eebeb0: 000079bb 01000828  000079bb 01a20628  (....y..(....y..
+00001598e4eebec0: 00000001 e4eebee0  00001598 e4eebef8  ................
+00001598e4eebed0: 00000000 008ffc4b  00000000 00000000  K...............
+                  ^ <modernc.org/sqlite/lib._releaseAllSavepoints+0xab>
+00001598e4eebee0: 00001598 e4eebf28  00000000 008b9298  (...............
+                                     ^ <modernc.org/sqlite/lib._sqlite3VdbeHalt+0x78>
+00001598e4eebef0: 00001598 e5204790  000079bb 00f07558  .G .....Xu...y..
+                                     ^ SP
+00001598e4eebf00: 000079bb 01021928  00001598 e4eebf28  (....y..(.......
+00001598e4eebf10: 00000000 0096209c  000079bb 018c0028  . ......(....y..
+                  ^ <modernc.org/sqlite/lib._sqlite3VdbeExec.deferwrap1+0x1c>
+00001598e4eebf20: 000079bb 00f07620  00001598 e4eec8c0   v...y..........
+00001598e4eebf30: 00000000 00950275  00001598 e5204790  u........G .....
+                  ^ <modernc.org/sqlite/lib._sqlite3VdbeExec+0x655>
+00001598e4eebf40: 000079bb 018c0028  000079bb 018c1828  (....y..(....y..
+00001598e4eebf50: 00000000 00000000  000079bb 018c1960  ........`....y..
+00001598e4eebf60: 00001598 e4eebf88  00000000 007b9806  ..........{.....
+                                     ^ FP
+                                     ^ <modernc.org/sqlite/lib._sqlite3PagerUnrefPageOne+0x46>
+00001598e4eebf70: 00001598 e5204790  000079bb 018c1828  .G .....(....y..
+00001598e4eebf80: 00007901 01011800  00001598 e4ee00a8  .....y..........
+00001598e4eebf90: 00000000 008e4c71  00001598 e5204790  qL.......G .....
+                  ^ <modernc.org/sqlite/lib._unlockBtreeIfUnused+0x31>
+00001598e4eebfa0: 00000000 01a21128  00001598 00000000  (...............
+00001598e4eebfb0: 00000000 008d0a76  00001598 e5204790  v........G .....
+                  ^ <modernc.org/sqlite/lib._btreeEndTransaction+0xb6>
+00001598e4eebfc0: 00000065 00000065  000079bb 01a21128  e...e...(....y..
+00001598e4eebfd0: 00001598 e4eec000  00000000 008da265  ........e.......
+                                     ^ <modernc.org/sqlite/lib._sqlite3BtreeCommitPhaseTwo+0xe5>
+00001598e4eebfe0: 00001598 e4eec000  00000000 0081f99c  ................
+                                     ^ <modernc.org/sqlite/lib._vdbeCommit.deferwrap1+0x1c>
+00001598e4eebff0: 000079bb 018c1828  000079bb 01a21128  (....y..(....y..
+00001598e4eec000: 00001598 e4eec160  00000000 0081f6cc  `...............
+                                     ^ <modernc.org/sqlite/lib._vdbeCommit+0xb4c>
+00001598e4eec010: 00001598 e5204790  000079bb 00000000  .G ..........y..
+00001598e4eec020: 00000000 00000000  000079bb 00000000  .............y..
+00001598e4eec030: 00001598 e4eec050  00000000 0083359c  P........5......
+                                     ^ <modernc.org/sqlite/lib._pthreadMutexAlloc.deferwrap1+0x1c>
+00001598e4eec040: 000079bb 018c1458  00000000 00000000  X....y..........
+00001598e4eec050: 00001598 00000000  00000000 0083353c  ........<5......
+                                     ^ <modernc.org/sqlite/lib._pthreadMutexAlloc+0x11c>
+00001598e4eec060: 00001598 e5204790                     .G .....
+created by testing.(*T).Run in goroutine 75447
+	/usr/local/go/src/testing/testing.go:2101 +0x4c5
+
+goroutine 60946 [chan receive, 2 minutes]:
+testing.(*T).Parallel(0x1598e51d3d48)
+	/usr/local/go/src/testing/testing.go:1803 +0x230
+github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestEntryDecisionIDIsNeverUpdated(0x1598e51d3d48)
+	/mnt/D/Axipient/workspace/TossOS.worktrees/a233-premain/internal/journal/adoption_static_test.go:155 +0x2a
+testing.tRunner(0x1598e51d3d48, 0x1206cb0)
+	/usr/local/go/src/testing/testing.go:2036 +0xea
+created by testing.(*T).Run in goroutine 1
+	/usr/local/go/src/testing/testing.go:2101 +0x4c5
+
+goroutine 62153 [chan receive, 2 minutes]:
+testing.(*T).Parallel(0x1598e54186c8)
+	/usr/local/go/src/testing/testing.go:1803 +0x230
+github.com/JungHoonGhae/tossinvest-cli/internal/journal.TestNoExportedAPIHandsOutAnApplyTx(0x1598e54186c8)
+	/mnt/D/Axipient/workspace/TossOS.worktrees/a233-premain/internal/journal/apply_hook_test.go:632 +0x2a
+testing.tRunner(0x1598e54186c8, 0x1207280)
+	/usr/local/go/src/testing/testing.go:2036 +0xea
+created by testing.(*T).Run in goroutine 1
+	/usr/local/go/src/testing/testing.go:2101 +0x4c5
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/journal	600.010s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/localupdate	5.568s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/manualbuy	0.005s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/markout	0.006s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/mcp	0.108s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/measure	3.039s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/measure/degrade	1.748s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/monitor	0.005s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/networkboundary	0.003s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/obs	59.697s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/official	5.974s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/officialbars	5.699s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/officialfx	0.412s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/offlinecontinuation	0.003s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/onboarding	0.003s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/operatorview	0.005s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/ops	0.123s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/optimization	7.321s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/optimizationevidence	0.005s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/orderintent	0.003s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/orderlineage	0.003s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/output	0.012s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/performance	38.911s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/performancejournal	0.005s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/position	0.089s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/positioncampaign	0.012s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/positionpolicy	0.006s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/positionpolicyrpc	0.039s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/protection	7.855s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/protectionlifecycle	0.020s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/protectionofficial	0.006s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/protectionreadiness	0.470s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/push	0.008s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/qr	0.181s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/ratebudget	0.025s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/reconcile	121.721s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/redact	1.206s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/releaseupdate	0.119s
+?   	github.com/JungHoonGhae/tossinvest-cli/internal/replay	[no test files]
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/reversallane	0.066s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/risk	0.007s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/riskbucket	0.452s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/riskcalc	0.003s
+?   	github.com/JungHoonGhae/tossinvest-cli/internal/riskrelaxation	[no test files]
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/runlock	0.005s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/scheduler	2.706s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/selfupdate	0.002s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/session	0.003s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/settingmeta	0.002s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/shadowsession	4.427s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/soak	0.724s
+?   	github.com/JungHoonGhae/tossinvest-cli/internal/strategy	[no test files]
+?   	github.com/JungHoonGhae/tossinvest-cli/internal/strategyaccount	[no test files]
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyarbiter	0.005s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategycandidate	0.007s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategycandle	0.007s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategycoordinator	0.005s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategydispatch	0.008s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyengine	1.180s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyevidence	4.614s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyflow	1.132s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyhandoff	13.455s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategymarket	0.750s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyobserve	0.664s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyprojection	0.698s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyprojectionrpc	4.872s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyproposal	6.613s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyrouter	4.013s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyruntime	0.009s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyshadow	2.337s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategyworker	2.683s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/testenv	0.825s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/trading	0.005s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/tui	0.005s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/updatecheck	0.012s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/verifylive	65.074s
+?   	github.com/JungHoonGhae/tossinvest-cli/internal/version	[no test files]
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/weeklyvaluelane	1.223s
+ok  	github.com/JungHoonGhae/tossinvest-cli/openspec/changes/a166-account-shared-rate-limit/analysis/queue-prototype	2.167s
+ok  	github.com/JungHoonGhae/tossinvest-cli/openspec/changes/a166-account-shared-rate-limit/analysis/transport-prototype	17.319s
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a087-market-sell-probe	4.787s
+?   	github.com/JungHoonGhae/tossinvest-cli/tools/a112-family-activation	[no test files]
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a112-family-shadow	0.007s
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a112-l1c-quote-probe	0.487s
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a112-mb-us-source	353.765s
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a128-d2-receipts	0.513s
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a128-jev-shadow-probe	5.391s
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a130-outcome-backfill	2.660s
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a138-held-preimage-check	2.955s
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a140-breakout-signal-shadow	65.583s
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a155-observe-versioned-strategy-decisions	0.079s
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a166-budget-state	0.092s
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a233-lane-paper-compare	318.222s
+?   	github.com/JungHoonGhae/tossinvest-cli/tools/boundarymap	[no test files]
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/logic-map	0.003s
+FAIL

@@ -1,0 +1,16 @@
+/dev/nvme0n1p3  411G  265G  125G  68% /
+start 10:42:19 HEAD ea78820bb9967a83168b05d0e9069fa59998fe13
+go test ./... rc=1
+ok 패키지 120
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/accountbudgetruntime	31.151s
+panic: test timed out after 10m0s
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	600.012s
+panic: test timed out after 10m0s
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/journal	600.010s
+FAIL
+make test-seams rc=2
+make lint rc=0
+Change 'a233-value-and-trend-lanes-paper-compared' is valid
+/dev/nvme0n1p3  411G  267G  124G  69% /
+end 11:14:47 HEAD ea78820bb9967a83168b05d0e9069fa59998fe13

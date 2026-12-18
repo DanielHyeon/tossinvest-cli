@@ -2182,4 +2182,9 @@ Manager 가 아래 「대조」 칸의 항목을 코드에서 직접 다시 읽�
 | 디스크 여유 최저(판별 전용 캐시 드라이브 · 임시 · 루트) | 330.4 / 134.4 / 330.4 GB | — |
 
 - 원문: `analysis/mutation/r1i-final/`(f1 · f2 = 최종 트리, m4 ~ m7 = `4afa46f81` 중간 판).
-- 아직: 저장소 전체 시험(병합 트리 순서에서 한 번 — 사람 지시 2026-12-17 21:00) · 판 올림 · `make gate`(최종 트리).
+- **저장소 전체 시험(2026-12-18, 기능 브랜치 끝 `ea78820bb` — 사람 지시 2026-12-17 21:00 「병합 트리 순서에서 한 번」)**:
+  - `go test ./...`(Manager 가 `-timeout` 을 빠뜨려 Go 기본 10분으로 돎): 120 패키지 ok · 실패 셋 — `internal/accountbudgetruntime` `TestA166WiringCensusBaseline`(「callsite inventory count changed: got 128 expected 120」) · `internal/app/engine` · `internal/journal` 시간 초과(10m0s).
+  - 시간 초과 둘은 저장소 표준 제한(Makefile `test` 의 `-timeout 30m`)으로 다시 돌려 **둘 다 ok**(engine 1013초 · journal 1079초 — 구현자 두 명이 같은 기계에서 돌던 때). Manager 의 측정 실수였다.
+  - census 실패는 **새 문제가 아님**: main `4e3b1a41d` 에서는 같은 시험이 통과하고 이 트리에서만 실패한다. design D10(L1 앞 게이트 기록)에 이미 「a166 census 128 대 120(a233 도구의 호출 모양 8곳 — 종결 전 처분)」 으로 적힌 항목이다. 이 도구의 새 자리: `official.go` 187 `official.New` · `disclosure_cache.go` 104 · `source_record.go` 87 `RoundTrip` · `disclosure_http.go` 170 `Do` 등(분류는 종결 전, `tools/` 밖 파일이라 사람 보고 뒤).
+  - `make test-seams` rc 2 — 실패는 같은 census 하나. `make lint` rc 0. `openspec validate --strict` 통과.
+- 아직: census 8곳 분류(종결 전) · r1j 로트 · 판 올림 · `make gate`(최종 트리).
