@@ -1,0 +1,8 @@
+# RED(정적 검사) 2026-12-18 — /buy-check 를 consoleAccountReads 에 넣은 뒤 · orders_static_test.go 의 found 에 넣기 전. go test ./internal/console/ 전체 실행을 grep -E "^(--- FAIL|ok|FAIL|panic)|_test.go:[0-9]+:" 로 거른 출력(마지막 줄은 셸 래퍼의 종료 표시)
+--- FAIL: TestTheOrdersRouteIsRegisteredReadOnlyAndNothingElseIs (0.02s)
+    orders_static_test.go:154: /buy-check carries the readOnly wrapper. It is the orders exception's precondition and nothing else needs it: every other read route on this console is already covered by not naming an account verb
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/console	174.930s
+FAIL
+
+[exited with code 0]

@@ -1,0 +1,16 @@
+# RED 2026-12-18T11:17:48+09:00 HEAD 7bb567c90 — a241_pretrade_test.go 만 있고 구현 없음
+# github.com/JungHoonGhae/tossinvest-cli/internal/console [github.com/JungHoonGhae/tossinvest-cli/internal/console.test]
+internal/console/a241_pretrade_test.go:49:30: undefined: preTradeInput
+internal/console/a241_pretrade_test.go:52:9: undefined: preTradeInput
+internal/console/a241_pretrade_test.go:54:12: undefined: PreTradeReading
+internal/console/a241_pretrade_test.go:56:20: undefined: PreTradeSession
+internal/console/a241_pretrade_test.go:64:43: undefined: preTradeInput
+internal/console/a241_pretrade_test.go:67:9: undefined: preTradeInput
+internal/console/a241_pretrade_test.go:69:12: undefined: PreTradeReading
+internal/console/a241_pretrade_test.go:71:20: undefined: PreTradeSession
+internal/console/a241_pretrade_test.go:80:18: undefined: preTradeResult
+internal/console/a241_pretrade_test.go:85:9: undefined: computePreTrade
+internal/console/a241_pretrade_test.go:85:9: too many errors
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/console [build failed]
+FAIL
+rc=1
