@@ -758,7 +758,11 @@ var accountVerbs = append(append([]string{}, sharedAccountVerbs...), routeOnlyAc
 // orders_static_test.go registers all three shapes and requires the guard to
 // fail on each, which is the only form of that assertion that measures anything:
 // "the allowlist does not contain /orders/cancel" stays true under all three.
-var consoleAccountReads = map[string]bool{"/orders": true}
+//
+// "/buy-check" 는 a241 L1 의 「사기 전 확인」 조회 화면임 — 계좌가 아니라 시세 · 일봉을 읽고, 경로의 "buy" 는
+// 무엇을 확인하는 화면인지 말할 뿐 주문 능력이 아님(console-pre-buy-order spec). 같은 세 조건(byte 단위 경로 ·
+// readOnly · CSRF 밖)을 그대로 받음. 주문 route(L3)는 이 목록이 아니라 상태변경 목록으로 따로 논증해야 함.
+var consoleAccountReads = map[string]bool{"/orders": true, "/buy-check": true}
 
 // routeReadsTheAccountRecord reports the account-verb exception applying to one
 // route.
@@ -1092,6 +1096,9 @@ var consoleCapabilities = map[string]capability{
 	// internal/candidate, whose own dependency closure is {internal/clock}, so
 	// there is no order verb anywhere in what this seam can reach.
 	"Signals": {Methods: []string{"Signals"}},
+	// 「사기 전 확인」 읽기(a241 L1). 메서드 하나이고 숫자 · 문자열 · 시각만 돌려줌 — 시세 · 일봉 · 달력 · 환율은
+	// cmd/tossctl 이 콘솔 공유 공식 클라이언트로 읽어 값으로 넘기므로 브로커 · 주문 · 설정 쓰기 능력이 건너오지 않음.
+	"PreTrade": {Methods: []string{"Read"}},
 	"SystemUpdater": {
 		Methods: []string{"Inspect", "Install"},
 		VerbExemptions: map[string]string{

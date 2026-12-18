@@ -135,6 +135,8 @@ func TestTheRouteTableJudgementStillCatchesAnActingRouteThatIsNotOnTheAllowlist(
 func TestTheOrdersRouteIsRegisteredReadOnlyAndNothingElseIs(t *testing.T) {
 	found := map[string]bool{
 		"/orders": false, "/positions": false, "/history": false, "/position-management": false,
+		// a241 L1 「사기 전 확인」 — 경로에 "buy" 가 있어 consoleAccountReads 예외(readOnly 전제)를 받는 읽기 화면.
+		"/buy-check": false,
 	}
 	for _, r := range registeredRoutes(t) {
 		if _, tradingView := found[r.Path]; tradingView {
