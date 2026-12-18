@@ -1,0 +1,40 @@
+# a233 r1j 토큰 해시 — 시작 ea78820bb ↔ 생산 끝 19e91ee17(생산 · 골든 커밋 뒤). 2026-12-18 12:13:33 KST
+$ sha256sum <토큰 해시 도구>
+4163a0659ea4ee76f66514377fc2a81769466fe4e8bfc5b3bd38780b8888ed91  openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/token_hash/token_hash.py
+
+$ python3 -I <토큰 해시 도구> <워크트리> ea78820bb 19e91ee17
+ea78820bb9967a83168b05d0e9069fa59998fe13 생산 .go 58 파일 · 토큰 115890 · 그 밖 비시험 파일 3 · 전체 해시 e35eee246cdeb3ff4d28fce511fd5861a21780e1fa6d875c36bc8a9348bc2b69
+19e91ee17b8d8a2dc2c6cedf328a7d0a80787bc7 생산 .go 60 파일 · 토큰 118884 · 그 밖 비시험 파일 3 · 전체 해시 c73d6a87e1eb54ae016401b1cecf4f6b1a48c8eb64a7ab7dd2b0cc5aea2b145f
+갈림 account.go: 5cb103932f6b6d48 → f06e95d8ae72e3b5
+갈림 account_day.go: e89fbe1880aca6f2 → da6b98cc064e0b1d
+갈림 official.go: 5a12dada737ecfe0 → b5dbbccee476cc02
+갈림 regime.go: 7b606e1be8867b61 → f2c38ae74b9f0b6f
+갈림 regime_cap.go: 49d5e980e9ce23c9 → 3f73c2d897ca47b2
+갈림 regime_index_guard.go: 99a2b12da8f25d7a → d6a916a454c37e9a
+갈림 report.go: 6dd7c67cf419943c → be77dc3267856c51
+갈림 report_r1i.go: 86354519c42b016d → 6d244c26daf02f58
+갈림 report_r1j.go: - → 42c41355e7ea2ea4
+갈림 rules_input.go: 9918622d75916813 → 973d79fe2d0b33d2
+갈림 run_cmd.go: fc3185409f660221 → 88c67ac21a4cd8cb
+갈림 supply_official.go: dbd8b51bec8d2ab6 → a625d712ebb53803
+갈림 verify_gate.go: a72da3f765693b8b → 0bd23d9ac576b4d0
+갈림 window_check.go: - → afe6e6fb51c8cd71
+판정: 다름 — 파일 14
+(rc=1)
+
+$ git diff --stat ea78820bb 19e91ee17 -- tools/a233-lane-paper-compare ':!*_test.go' ':!*/testdata/*'
+ tools/a233-lane-paper-compare/account.go           |   3 +
+ tools/a233-lane-paper-compare/account_day.go       |  26 ++-
+ tools/a233-lane-paper-compare/official.go          |  10 +
+ tools/a233-lane-paper-compare/regime.go            |  64 +++++--
+ tools/a233-lane-paper-compare/regime_cap.go        |   8 +
+ .../a233-lane-paper-compare/regime_index_guard.go  |  41 ++++-
+ tools/a233-lane-paper-compare/report.go            |   4 +
+ tools/a233-lane-paper-compare/report_r1i.go        |   7 +-
+ tools/a233-lane-paper-compare/report_r1j.go        | 126 +++++++++++++
+ tools/a233-lane-paper-compare/rules_input.go       |   8 +
+ tools/a233-lane-paper-compare/run_cmd.go           |   4 +
+ tools/a233-lane-paper-compare/supply_official.go   |   6 +
+ tools/a233-lane-paper-compare/verify_gate.go       |   9 +-
+ tools/a233-lane-paper-compare/window_check.go      | 203 +++++++++++++++++++++
+ 14 files changed, 496 insertions(+), 23 deletions(-)

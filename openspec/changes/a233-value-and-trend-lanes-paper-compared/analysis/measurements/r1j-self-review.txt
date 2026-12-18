@@ -1,0 +1,34 @@
+# a233 r1j 자기 리뷰 — gstack review 1회(직접 · 하위 에이전트 없음, 2026-12-18). 대상: ea78820bb ↔ 19e91ee17 생산 14 파일 + 시험 변경.
+# 하네스 계약 항목 specialists-dispatched · adversarial-pass 는 브리프(「직접, 하위 에이전트 없음」)대로 waive — 리뷰 기록(gstack-review-log)은 자동 모드 분류기가
+# 막아 남기지 못함(그래서 이 파일이 기록). PR type: application.
+
+## Pass 1(CRITICAL) — 결함 0
+- 데이터 안전: 단계는 지금처럼 한 번만 씀(writeStage 그대로). 새 칸은 inputs.json 에 들어가 accounts.json 의 inputs_sha256 이 덮음 — 손으로 고친 X · 구멍은 verify 가 해시로 잡음.
+- 동시성 · 셸 · LLM: 해당 없음(공급자는 run 한 번 단일 고루틴, 실호출 없는 시험).
+- 새 값의 소비자 추적(Enum Completeness — 코드 밖까지 읽음):
+  · 새 사유 셋 → regimeUnjudgedCodes 한 목록(newDayCtx · report.go 판정 불가 일수 · report_v4 연속 경고가 regimeUnjudged 로 봄). laneACap 은 이름 · CodeBelow20Above200 만 봐서
+    판정 불가(방어)는 US 50% 그대로. report_r1i 의 index_bar_missing 일수는 index_bar_missing_last 칸으로 옮김(가운데 구멍이 판정된 날을 결손으로 세지 않게).
+  · 새 사건 gap_cap_excess_held → 리포트 소비자는 전부 Kind 를 골라 읽음(report.go 479 · 603 · 630 · 731 · 744 · 817 · 840 · 1796 · 1864 · 1874, report_v4 74 · 114) — 새 종류가 다른 셈에 섞이지 않음.
+  · 새 binding gap_regime_cap(held 「averaging_gap_regime_cap」 · 「qty_zero:gap_regime_cap」 · buy_reduced 사유) → 이 글자를 읽는 생산 소비자 0(grep "regime_cap" · "averaging_" · "qty_zero").
+  · DayInput.CalendarWindowEnd 값 셋 → 리포트 첫 줄만 no_answer 를 읽음.
+- 게이트 무결성(gstack-gate-diff — 요약은 도는 A/B 사본 폴더 tools/a233-r1j-ab-* 까지 셌으므로 부분 · 아래는 손으로 읽은 실제 편집):
+  · 골든 둘(RH-3?): 더한 줄만(r1j-golden-diff.txt — 지운 줄 0), 소유 시험(TestReportGoldenAndDeterministic · TestV5dOldLedgerReportUnchanged) 그대로.
+  · r1i 시험 기대값 바꿈(가운데 구멍 → k 로 판정됨, index_bar_missing 일수 5 · 9 → 1 · 1): 사람 회신 2026-12-17 16:05 · design D10 137 (바) ⓑ 가 근거(design.md 그 줄 확인함 — verified).
+    판정이 바뀐 단계는 A/B(r1j-ab.txt)가 전부 세어 표로 둠. 사람 · Manager 가 볼 것으로 남김(open — 구현자가 정할 일이 아님).
+  · 두 시험(TestSupplierTradingDaysAndCalendar · TestSupplierFillsUndecidableBranches)의 w.f.oldCalendar = nil: 새 옛 날짜 달력을 끄고 원래의 404 세계로 되돌린 것(완화 아님).
+  · r1j_ab/ab.py 의 「noqa: BLE001」(RH-13): 하네스 분류 코드(손으로 쓴 픽스처 원장의 국면 칸이 없을 때 「?」 로 표에 남김) — 생산 아님.
+
+## Pass 2(INFORMATIONAL) — 남김(고치지 않음, 보고)
+1. 하향된 상한으로 줄거나 막힌 매수(gap_regime_cap)는 원장 사건으로 셀 수 있지만 리포트 줄은 없음 — design D10 137 (차) 5.2 계측의 「하향된 매수 건수」 는 원장에서 셈. 리포트 줄이 필요하면 후속.
+2. 판 글자를 올리기 전(브리프: Manager 가 r1h · r1i · r1j 병합 뒤 한 번)에는, r1j 전 상태에 가운데 구멍 단계 · 구멍 있는 단계가 있으면 다시 계산이 달라져 run · verify · report 가
+   state_other_edition 이 아니라 state_mismatch 로 멈춤(판이 같으므로). 구멍 없는 단계는 바이트 그대로(A/B 3076 단계 동일).
+3. checkDayInput 은 새 칸(X · 구멍 · 물음 결과)의 모양을 따로 검사하지 않음 — 변조는 inputs_sha256 이 잡고, 깨진 값은 판정이 보수 쪽(X 가 날짜가 아니면 문자열 비교로
+   미완료 또는 완료)으로 갈 수 있음. 기존 함수 편집(FLM)이 따라 들어와 이 로트에서는 넣지 않음.
+4. 창 확인 구간의 인증 실패 오류 문구는 supply 의 기존 문구와 같은 「official API auth failed — stage not written」(새 글자 없음).
+5. 상태 폴더의 마지막 단계 X 가 빈 값(r1j 전 상태)이고 마지막 단계가 D 와 같은 날이면 X = D 에서 걷기 시작(D 달력 1회 더 부름) — 손해는 호출 하나.
+
+## 확인한 주장의 근거
+- 「본 Calendar 의 걸쇠 동작 그대로」: official.go Calendar 본문 무변경(토큰 해시 diff 는 calendarUnlatched 추가뿐 — AST Branch Test Map 에 Calendar 없음),
+  시험 TestR1jWindowCallLeavesNoLatch · TestR1jWindowLeavesTheRunAdapterUnlatched.
+- 「걸은 날은 거래일 목록에 없음」: TestR1jWindowFirstRunWalksToTheWindowEnd + A/B 거래일 목록 전 단계 동일.
+- 「정정 매도 · 악화 · 국면 이름은 하향 전」: capDropped · newDayCtx worsened · laneACap 무변경(BTM), TestR1jDowngradeIsNotAWorsening.
