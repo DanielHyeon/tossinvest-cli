@@ -119,8 +119,8 @@ func TestA241ConsoleBuySubmitGoesThroughTheTradingGate(t *testing.T) {
 		"trading.place 꺼짐": {`{"schema_version":5,"trading":{"place":false,"allow_live_order_actions":true}}`, nil, "trading.place"},
 		"live 꺼짐":          {`{"schema_version":5,"trading":{"place":true,"allow_live_order_actions":false}}`, nil, "allow_live_order_actions"},
 		"설정 없음":            {"", nil, "trading.place"},
-		"budget 결속 아님":     {a241OpenConfig, errors.New("fabricated: budget OFF"), "budget OFF"},
-		"설정 깨짐":            {`{"trading":`, nil, "주문 설정을 읽지 못함"},
+		"budget 결속 아님":     {a241OpenConfig, errors.New("fabricated: budget OFF"), "rate budget 결속을 확인하지 못했어요"},
+		"설정 깨짐":            {`{"trading":`, nil, "주문 설정을 읽지 못했어요"},
 	}
 	for name, tc := range cases {
 		off := &fakeConsoleOrderer{orderID: "X"}
@@ -293,5 +293,25 @@ func TestA241ConsoleBuySeamCarriesFiveMethods(t *testing.T) {
 	}
 	if !consoleOptionFields(t)["BuyLimit"] {
 		t.Fatal("runConsole 이 BuyLimit 을 배선하지 않음")
+	}
+}
+
+func TestA241ConsoleBuyViewCarriesSentThrough(t *testing.T) {
+	// 게이트가 막으면 콘솔에 Sent=false 로 건너감 — 「결과 모름」 으로 바뀌지 않음.
+	off := &fakeConsoleOrderer{orderID: "X"}
+	v := consoleBuyLimitView{desk: a241Desk(t, `{"trading":{"place":false,"allow_live_order_actions":true}}`, off, nil)}
+	r, err := v.Submit(context.Background(), console.DeskTicket{Market: "KR", Symbol: "999999", Shares: 1, Price: "10040", Key: a241Key})
+	if err == nil || r.Sent || off.callCount != 0 || strings.Contains(err.Error(), "/") {
+		t.Fatalf("게이트 거부 = %+v %v calls=%d", r, err, off.callCount)
+	}
+	off = &fakeConsoleOrderer{orderID: "ORD-9"}
+	v = consoleBuyLimitView{desk: a241Desk(t, a241OpenConfig, off, nil)}
+	if r, err := v.Submit(context.Background(), console.DeskTicket{Market: "KR", Symbol: "999999", Shares: 1, Price: "10040", Key: a241Key}); err != nil || !r.Sent || r.Number != "ORD-9" {
+		t.Fatalf("접수 = %+v %v", r, err)
+	}
+	// 설정 파일을 못 읽어도 경로가 문장에 실리지 않음.
+	v = consoleBuyLimitView{desk: a241Desk(t, `{"trading":`, off, nil)}
+	if _, err := v.Submit(context.Background(), console.DeskTicket{Market: "KR", Symbol: "999999", Shares: 1, Price: "10040", Key: a241Key}); err == nil || strings.Contains(err.Error(), "config.json") {
+		t.Fatalf("설정 오류 문장 = %v", err)
 	}
 }

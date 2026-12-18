@@ -134,7 +134,8 @@ func TestA241BuyHappyPathKR(t *testing.T) {
 	lines := g.ledger(t)
 	if len(lines) != 2 || lines[0].Result != buyResultSubmitting || lines[1].Result != buyResultAccepted ||
 		lines[1].Number != "ORD-FAKE-1" || lines[0].Key != got.Key || lines[1].TotalKRW != 100400 || lines[0].Peer != "127.0.0.1" ||
-		lines[0].Name != "예시전자" || lines[0].Day != "2026-03-18" || lines[0].At != "2026-03-18T10:00:00+09:00" {
+		lines[0].Name != "예시전자" || lines[0].Day != "2026-03-18" || lines[0].At != "2026-03-18T10:00:00+09:00" ||
+		lines[0].State != ptStateNone || len(lines[0].Reasons) != 0 || lines[0].Market != "KR" || lines[0].Shares != 10 || lines[0].Price != "10040" {
 		t.Fatalf("기록 = %+v", lines)
 	}
 	// 리다이렉트가 아니라 바로 그림 — 주문 내용이 URL 에 실리지 않음.
@@ -254,6 +255,10 @@ func TestA241BuyRefusalsCallTheBrokerZeroTimes(t *testing.T) {
 			if tc.record {
 				if len(after) != 1 || !strings.Contains(after[0], `"result":"rejected"`) {
 					t.Fatalf("거부 줄 = %q", after)
+				}
+				var l buyLedgerLine
+				if err := json.Unmarshal([]byte(after[0]), &l); err != nil || l.Peer != "127.0.0.1" || !strings.Contains(l.Why, strings.Split(tc.want, "(")[0]) {
+					t.Fatalf("거부 줄 칸 = %+v %v", l, err)
 				}
 			} else if len(after) != 0 {
 				t.Fatalf("기록하지 말아야 할 갈래에서 줄 %q", after)
@@ -681,7 +686,7 @@ func TestA241BuyRejectLinesStopAtTheCap(t *testing.T) {
 	desk := buyOn()
 	desk.settings.AllowedPeers = []string{"100.64.0.9"}
 	g := newBuyRig(t, ptKRInput(10040), desk)
-	filler := acceptedLine("2026-03-10", 1, "a241c-OLD")
+	filler := acceptedLine("2026-03-18", 1, "a241c-OLD") // 상한은 그날 줄 수로 셈
 	for i := 0; i < buyLedgerRejectCap; i++ {
 		desk.ledger = append(desk.ledger, filler)
 	}
@@ -708,5 +713,171 @@ func TestA241BuyOverCapRejectLineDoesNotBlockLaterDays(t *testing.T) {
 	ok, _ := json.Marshal(buyLedgerLine{Day: "2026-03-18", TotalKRW: 3_000_000, Key: "a241c-Z", Result: buyResultAccepted})
 	if got, err := buySpentOn([]string{string(ok)}, "2026-03-18"); err != nil || got != 3_000_000 {
 		t.Fatalf("상한과 같은 접수 줄 = %d %v", got, err)
+	}
+}
+
+func TestA241BuyHumanDecisionTextsAreVerbatim(t *testing.T) {
+	// 사람 결정 원문(D1-8 · spec) — 상수를 시험이 참조만 하면 문구가 바뀌어도 통과하므로 글자로 고정.
+	for got, want := range map[string]string{
+		buyNameMissing:  "종목 이름을 확인하지 못해 주문을 막았어요. (조회 오류 후 최대 1분 뒤 다시 시도해 주세요)",
+		buyToggleOff:    "콘솔 매수 꺼짐",
+		buyOnceCapText:  "1회 상한 300만 원 초과",
+		buyDailyCapText: "하루 상한 5,000만 원 초과",
+	} {
+		if got != want {
+			t.Errorf("문구 %q, want %q", got, want)
+		}
+	}
+}
+
+func TestA241BuyChaseAndOffHoursStillConfirm(t *testing.T) {
+	// 「추격 자리」 · 「장 밖 시간」 은 막지 않음(D6-12) — 확인 · 확정이 나감.
+	chase := ptKRInput(10360)
+	off := ptKRInput(10100)
+	off.Now = time.Date(2026, 3, 18, 8, 30, 0, 0, ptSeoul)
+	for name, in := range map[string]preTradeInput{"추격 자리": chase, "장 밖 시간": off} {
+		g := newBuyRig(t, in, buyOn())
+		status, res := g.confirm(t, g.mustTicket(t, ptKRSymbol, "", "10"))
+		if status != http.StatusOK || g.desk.calls() != 1 {
+			t.Fatalf("%s: %d calls=%d %s", name, status, g.desk.calls(), res)
+		}
+		if l := g.ledger(t); l[0].State != map[string]string{"추격 자리": ptStateChase, "장 밖 시간": ptStateOffHours}[name] || len(l[0].Reasons) == 0 {
+			t.Fatalf("%s: 기록 상태 = %+v", name, l[0])
+		}
+	}
+	// 추격 + 판정 못 한 기준(달력 실패)은 추격 자리(배지 순서 추격 > 판정 못 함).
+	in := ptKRInput(10360)
+	in.Reading.CalendarErr = "fabricated"
+	if got := computePreTrade(in); got.State != ptStateChase {
+		t.Fatalf("추격 + 달력 실패 = %q", got.State)
+	}
+}
+
+func TestA241BuyLedgerKeepsTheLargerWon(t *testing.T) {
+	// 확정 때 환율이 올랐으면(한도 안) 기록 줄은 올라간 원화 금액.
+	g := newBuyRig(t, ptUSInput(100.5, "1400"), buyOn())
+	form := g.mustTicket(t, ptUSSymbol, "100", "20") // 2,000 × 1400 = 2,800,000
+	g.stub.mu.Lock()
+	g.stub.reading.USDKRW = "1400.25" // 2,800,500
+	g.stub.mu.Unlock()
+	*g.now = g.now.Add(preTradeTTL)
+	if status, res := g.confirm(t, form); status != http.StatusOK {
+		t.Fatalf("확정 = %d %s", status, res)
+	}
+	for _, l := range g.ledger(t) {
+		if l.TotalKRW != 2_800_500 {
+			t.Fatalf("기록 금액 = %d, want 2,800,500", l.TotalKRW)
+		}
+	}
+	// 환율이 내렸으면 표지(확인 화면) 금액 — 큰 쪽. 47,200,001 + 2,800,000 > 5,000만 → 하루 상한 거부.
+	g = newBuyRig(t, ptUSInput(100.5, "1400"), buyOn())
+	usDay, _ := buyDay(*g.now)                                             // 뉴욕 11:00 = 한국 다음 날 00:00
+	g.desk.ledger = []string{acceptedLine(usDay, 47_200_000, "a241c-OLD")} // + 2,800,000 = 5,000만 정확히
+	form = g.mustTicket(t, ptUSSymbol, "100", "20")
+	g.desk.ledger = append(g.desk.ledger, acceptedLine(usDay, 1, "a241c-ONE")) // 확인 뒤 1원 더 — 큰 쪽(2,800,000)이면 넘음
+	g.stub.mu.Lock()
+	g.stub.reading.USDKRW = "1300"
+	g.stub.mu.Unlock()
+	*g.now = g.now.Add(preTradeTTL)
+	if status, res := g.confirm(t, form); status != http.StatusUnprocessableEntity || !strings.Contains(res, buyDailyCapText) || g.desk.calls() != 0 {
+		t.Fatalf("환율 내림 = %d %s", status, res)
+	}
+	// 지금 환산이 int64 를 넘으면 상한 초과로 거부.
+	g = newBuyRig(t, ptUSInput(100.5, "1400"), buyOn())
+	form = g.mustTicket(t, ptUSSymbol, "100", "1")
+	g.stub.mu.Lock()
+	g.stub.reading.USDKRW = "100000000000000000000"
+	g.stub.mu.Unlock()
+	*g.now = g.now.Add(preTradeTTL)
+	if status, res := g.confirm(t, form); status != http.StatusUnprocessableEntity || !strings.Contains(res, buyOnceCapText) || g.desk.calls() != 0 {
+		t.Fatalf("큰 환율 = %d %s", status, res)
+	}
+}
+
+func TestA241BuySpentCountsAKeyOnce(t *testing.T) {
+	sub, _ := json.Marshal(buyLedgerLine{Day: "2026-03-18", TotalKRW: 100, Key: "K", Result: buyResultSubmitting})
+	acc, _ := json.Marshal(buyLedgerLine{Day: "2026-03-18", TotalKRW: 100, Key: "K", Result: buyResultAccepted})
+	if got, err := buySpentOn([]string{string(sub), string(acc)}, "2026-03-18"); err != nil || got != 100 {
+		t.Fatalf("발주 전 + 접수 한 쌍 = %d %v, want 100", got, err)
+	}
+}
+
+func TestA241BuyResultRecordFailureWordingByResult(t *testing.T) {
+	g := newBuyRig(t, ptKRInput(10040), buyOn())
+	g.desk.submitErr = errors.New("fabricated")
+	g.desk.appendErr = func(line string) error {
+		if strings.Contains(line, `"result":"broker_error"`) {
+			return errors.New("fabricated disk full")
+		}
+		return nil
+	}
+	_, res := g.confirm(t, g.mustTicket(t, ptKRSymbol, "", "10"))
+	if !strings.Contains(res, "주문 결과를 기록하지 못했어요") || strings.Contains(res, "접수됐지만") {
+		t.Fatalf("결과 모름 + 기록 실패 화면 = %s", res)
+	}
+}
+
+func TestA241BuyPreviewMoreBlocks(t *testing.T) {
+	// 검증 중이면 확인 화면도 막음.
+	// (시세는 캐시에 있어야 판정이 됨 — 검증 중에는 새로 읽지 않으므로 먼저 한 번 읽어 둠.)
+	g := newBuyRig(t, ptKRInput(10040), buyOn())
+	body(t, g.h.get(t, "/buy-check?symbol="+ptKRSymbol))
+	marker := filepath.Join(t.TempDir(), "verify.lock")
+	if _, err := runlock.Acquire(marker, time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	g.h.opts.RunLockPath = marker
+	if page, form := g.preview(t, ptKRSymbol, "", "10"); form != nil || !strings.Contains(page, "실계좌 검증이 도는 중이라 주문할 수 없어요") {
+		t.Fatalf("검증 중 확인 화면:\n%s", page)
+	}
+	// 금액 모드: 100,000원 → 10,040원 9주.
+	g = newBuyRig(t, ptKRInput(10040), buyOn())
+	resp := g.h.post(t, "/buy-check/preview", url.Values{"csrf": {g.h.csrf}, "symbol": {ptKRSymbol}, "by": {"amount"}, "qty": {"100000"}})
+	if page := body(t, resp); !strings.Contains(page, `name="qty" value="9"`) || !strings.Contains(page, "10,040원 지정가로 9주 매수(90,360원)") {
+		t.Fatalf("금액 모드 확인 화면:\n%s", page)
+	}
+	// US 확인 화면은 원화 환산을 같이 보임 · trading 게이트 꺼짐 안내.
+	desk := buyOn()
+	desk.settings.TradingOpen = false
+	g = newBuyRig(t, ptUSInput(100.5, "1500"), desk)
+	page, _ := g.preview(t, ptUSSymbol, "100", "20")
+	if !strings.Contains(page, "$2,000.00 · 약 3,000,000원") || !strings.Contains(page, "이 화면은 그 설정을 바꾸지 않아요") {
+		t.Fatalf("US · 게이트 꺼짐 확인 화면:\n%s", page)
+	}
+}
+
+func TestA241BuyLateChecksBeforeSubmitting(t *testing.T) {
+	cases := map[string]struct {
+		age  time.Duration
+		hook func(g *buyRig, t *testing.T)
+		want string
+	}{
+		"앞 단계가 길어 표지 5분 넘김": {4 * time.Minute, func(g *buyRig, _ *testing.T) { *g.now = g.now.Add(time.Minute) }, "확인 표지가 만료됐어요"},
+		"앞 단계 상한 넘김":        {0, func(g *buyRig, _ *testing.T) { *g.now = g.now.Add(buyConfirmPrepLimit + time.Second) }, "확인이 너무 오래 걸려"},
+		"그 사이 검증 시작": {0, func(g *buyRig, t *testing.T) {
+			marker := filepath.Join(t.TempDir(), "verify.lock")
+			if _, err := runlock.Acquire(marker, time.Now()); err != nil {
+				t.Fatal(err)
+			}
+			g.h.opts.RunLockPath = marker
+		}, "실계좌 검증이 도는 중"},
+	}
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			g := newBuyRig(t, ptKRInput(10040), buyOn())
+			*g.now = g.now.Add(-tc.age) // 표지를 age 전에 받음
+			form := g.mustTicket(t, ptKRSymbol, "", "10")
+			*g.now = g.now.Add(tc.age)
+			g.desk.readyHook = func() { tc.hook(g, t) }
+			status, res := g.confirm(t, form)
+			if status < 400 || !strings.Contains(res, tc.want) || g.desk.calls() != 0 {
+				t.Fatalf("%d calls=%d %s", status, g.desk.calls(), res)
+			}
+			for _, l := range g.ledger(t) {
+				if l.Result == buyResultSubmitting {
+					t.Fatal("발주 전 줄이 남음 — 발주하지 않을 시도")
+				}
+			}
+		})
 	}
 }

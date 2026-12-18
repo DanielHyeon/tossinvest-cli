@@ -51,6 +51,7 @@ type fakeBuyDesk struct {
 	ledgerErr   error
 	appendErr   func(line string) error
 	readyErr    error
+	readyHook   func()
 	submitErr   error
 	notSent     bool
 	number      string
@@ -86,6 +87,9 @@ func (d *fakeBuyDesk) Ready(context.Context) error {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	d.readyCalls++
+	if d.readyHook != nil {
+		d.readyHook()
+	}
 	return d.readyErr
 }
 
