@@ -1,0 +1,30 @@
+{
+  "file": "tools/a233-lane-paper-compare/official.go",
+  "source_sha256": "5aafff73e6c1ac1a7e7b80cc877af58990508b079e6904a98b54acdc63c0617a",
+  "package": "main",
+  "function": "capped",
+  "receiver": "officialAdapter",
+  "signature": "officialAdapter.capped(params=0, results=1)",
+  "start": {
+    "line": 145,
+    "column": 1
+  },
+  "end": {
+    "line": 145,
+    "column": 79
+  },
+  "branches": null,
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 145,
+        "column": 43
+      }
+    }
+  ],
+  "calls": null,
+  "assignments": null,
+  "go_statements": null,
+  "defers": null
+}

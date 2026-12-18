@@ -1,0 +1,152 @@
+# a233 r1j Branch Test Map 정렬 — r1d2_flm/btm.py(편집 전 ea78820bb ↔ 편집 후 19e91ee17, 수정된 기존 함수 32개 — 생산 11 · 시험 21)
+# 시험 근거(분기 → 시험): 생산 함수의 새 갈래는 아래 「+ 새로」 줄 — RegimeAt: TestR1jRegimeGapGrades · TestR1jRegimeGapMovesWithTheWindow · TestR1jRegimeSameRuleWhoeverFound · TestR1jRegimeWindowUnverifiedOrder;
+#   placeBuy: TestR1jDowngradeOnlyTheBuyCap · TestR1jDowngradeReducedBuyRecord · TestR1jStopsIgnoreTheGrade; regimeCapCheck: TestR1jDowngradeIsNotAWorsening · TestR1jGapCapExcessHeldBoundaries;
+#   supply · newOfficialSupplier · runCommand · judgeState: TestR1jWindow* · TestR1jDayInputBuiltInOnePlace; drawReport · head · indexBarDefectLine: TestR1jReportLines · TestR1jWindowEndQuestion · TestR1iIndexDefectOverlapCountsBothSides · 골든 둘.
+#   시험 함수의 변경은 기대값 · 픽스처(옛 날짜 달력) · RegimeAt 인자 둘뿐. 새 함수(window_check.go · report_r1j.go · 세 도우미)는 .after 만.
+
+## Account.placeBuy (tools/a233-lane-paper-compare/account_day.go) 분기 16 → 21 · 반환 9 → 9
+  같음 4개
+  + 새로 B5 if @716: if k := sigRegime.IndexGapCount; gapDowngrade(k) {
+  + 새로 B6 if @717: if low := gapCapDown(capRatio); low.Cmp(capRatio) != 0 {
+  같음 2개 (번호만 바뀜: B5→B7, B6→B8)
+  + 새로 B9 if @731: if gapNote != "" && binding == "regime_cap" {
+  + 새로 B10 else @733: } else {
+  같음 9개 (번호만 바뀜: B7→B11, B8→B12, B9→B13, B10→B14, B11→B15, B12→B16, B13→B17, B14→B18, B15→B19)
+  + 새로 B20 if @774: if gapNote != "" {
+  같음 1개 (번호만 바뀜: B16→B21)
+
+## newDayCtx (tools/a233-lane-paper-compare/account_day.go) 분기 6 → 6 · 반환 2 → 2
+  같음 6개
+
+## RegimeAt (tools/a233-lane-paper-compare/regime.go) 분기 17 → 26 · 반환 10 → 10
+  같음 8개
+  - 사라짐 B9 if @186: if bad, gap := indexBarDefects(avail[n-ma200Days:], tradingDays); len(bad) > 0 || len(gap) > 0 {
+  - 사라짐 B10 if @188: if len(bad) > 0 {
+  + 새로 B9 if @201: if checkedFrom != "" {
+  + 새로 B10 range @207: for _, g := range gap {
+  + 새로 B11 if @208: if g > recent {
+  + 새로 B12 if @213: if len(gap) > 0 && gap[len(gap)-1] > win[len(win)-2].date {
+  + 새로 B13 switch @218: switch {
+  + 새로 B14 case @219: case len(bad) > 0:
+  + 새로 B15 case @221: case windowUnverified(checkedFrom, w0):
+  + 새로 B16 case @224: case r.IndexBarMissingLast != "":
+  + 새로 B17 case @226: case r.IndexGapCount > indexGapDowngradeMax:
+  + 새로 B18 case @228: case r.IndexRecentGapCount >= indexRecentGapLimit:
+  + 새로 B19 if @231: if code != "" {
+  같음 7개 (번호만 바뀜: B11→B20, B12→B21, B13→B22, B14→B23, B15→B24, B16→B25, B17→B26)
+
+## Account.regimeCapCheck (tools/a233-lane-paper-compare/regime_cap.go) 분기 3 → 5 · 반환 2 → 2
+  같음 1개
+  + 새로 B2 if @114: if k := c.regime.IndexGapCount; gapDowngrade(k) {
+  + 새로 B3 if @115: if low := gapCapDown(capRatio); b.exposure.Cmp(mul(low, b.equity)) > 0 {
+  같음 2개 (번호만 바뀜: B2→B4, B3→B5)
+
+## drawReport (tools/a233-lane-paper-compare/report.go) 분기 21 → 21 · 반환 10 → 10
+  같음 21개
+
+## reporter.head (tools/a233-lane-paper-compare/report.go) 분기 58 → 58 · 반환 26 → 26
+  같음 58개
+
+## reporter.indexBarDefectLine (tools/a233-lane-paper-compare/report_r1i.go) 분기 7 → 7 · 반환 1 → 1
+  같음 7개
+
+## runCommand (tools/a233-lane-paper-compare/run_cmd.go) 분기 38 → 39 · 반환 25 → 25
+  같음 36개
+  + 새로 B37 if @256: if line := sup.windowLine(); line != "" {
+  같음 2개 (번호만 바뀜: B37→B38, B38→B39)
+
+## newOfficialSupplier (tools/a233-lane-paper-compare/supply_official.go) 분기 15 → 15 · 반환 10 → 10
+  같음 15개
+
+## officialSupplier.supply (tools/a233-lane-paper-compare/supply_official.go) 분기 8 → 9 · 반환 7 → 8
+  같음 8개
+  + 새로 B9 if @370: if err := s.windowStage(&in, day, stage, idx); err != nil {
+
+## judgeState (tools/a233-lane-paper-compare/verify_gate.go) 분기 11 → 11 · 반환 8 → 8
+  같음 11개
+
+## officialFixture.serve (tools/a233-lane-paper-compare/official_test.go) 분기 8 → 10 · 반환 6 → 6
+  같음 5개
+  + 새로 B6 if @191: if cut, ok := f.oldCalendar[rest]; !found && ok && q.Get("date") < cut {
+  + 새로 B7 if @193: if gen == nil {
+  같음 3개 (번호만 바뀜: B6→B8, B7→B9, B8→B10)
+
+## r1i7ChainHoleFromLastStage (tools/a233-lane-paper-compare/r1i7_chain_test.go) 분기 1 → 1 · 반환 0 → 0
+  - 사라짐 B1 if @113: if r := r1iStageAccounts(t, w.state, r1i7D, stageSignals).Ledger.Progress[MarketKR].Regime; r.Code != "index_bar_missing" || r.IndexBarMissing != "2025-10-22" || r.IndexBarMalformed != "" {
+  + 새로 B1 if @114: if r := r1iStageAccounts(t, w.state, r1i7D, stageSignals).Ledger.Progress[MarketKR].Regime; r.Code != "" || r.IndexBarMissing != "2025-10-18 2025-10-22" || r.IndexGapCount != 2 || r.IndexBarMalformed != "" {
+
+## TestR1iMarketsNotMixed (tools/a233-lane-paper-compare/r1i7_markets_test.go) 분기 8 → 8 · 반환 0 → 0
+  같음 8개
+
+## r1i7FutureBarsIgnored (tools/a233-lane-paper-compare/r1i7_regime_test.go) 분기 4 → 4 · 반환 0 → 0
+  같음 4개
+
+## TestR1iChainHoleIsIndexBarMissingOnRun (tools/a233-lane-paper-compare/r1i_chain_test.go) 분기 9 → 9 · 반환 0 → 0
+  같음 8개
+  - 사라짐 B9 case @326: case !filled && (r.Code != "index_bar_missing" || r.IndexBarMissing != hole):
+  + 새로 B9 case @328: case !filled && (r.Code != "" || r.IndexBarMissing != hole || r.IndexGapCount != 1 || r.IndexBarMissingLast != ""):
+
+## r1iLaneBWorld (tools/a233-lane-paper-compare/r1i_chain_test.go) 분기 6 → 6 · 반환 4 → 4
+  같음 6개
+
+## TestR1iIndexDefectOverlapCountsBothSides (tools/a233-lane-paper-compare/r1i_defect_overlap_test.go) 분기 4 → 4 · 반환 0 → 0
+  같음 4개
+
+## TestR1iIndexDefectBlocksBuys (tools/a233-lane-paper-compare/r1i_regime_test.go) 분기 18 → 18 · 반환 4 → 4
+  같음 18개
+
+## TestR1iRegimeIndexGuard (tools/a233-lane-paper-compare/r1i_regime_test.go) 분기 7 → 7 · 반환 1 → 1
+  같음 5개
+  - 사라짐 B6 if @95: if got, err := RegimeAt(MarketKR, newR1iIndex(t, MarketKR, short).set(short[100], "1", "2").bars, short[149], short); err != nil || got.Code != ReasonMA200Unavailable || got.IndexBarMalformed != "" {
+  - 사라짐 B7 if @99: if got, err := RegimeAt(MarketKR, stale.bars, asOf, days); err != nil || got.Code != ReasonRegimeBarStale || got.IndexBarMalformed != "" {
+  + 새로 B6 if @96: if got, err := RegimeAt(MarketKR, newR1iIndex(t, MarketKR, short).set(short[100], "1", "2").bars, short[149], short, "", nil); err != nil || got.Code != ReasonMA200Unavailable || got.IndexBarMalformed != "" {
+  + 새로 B7 if @100: if got, err := RegimeAt(MarketKR, stale.bars, asOf, days, "", nil); err != nil || got.Code != ReasonRegimeBarStale || got.IndexBarMalformed != "" {
+
+## TestR1iUnjudgedCodesOneList (tools/a233-lane-paper-compare/r1i_regime_test.go) 분기 5 → 5 · 반환 0 → 0
+  같음 2개
+  - 사라짐 B3 range @114: for _, ix := range []*r1iIndex{newR1iIndex(t, MarketKR, days).drop(days[200]), newR1iIndex(t, MarketKR, days).set(days[200], "1", "2")} {
+  + 새로 B3 range @116: for _, ix := range []*r1iIndex{newR1iIndex(t, MarketKR, days).drop(days[258]), newR1iIndex(t, MarketKR, days).set(days[200], "1", "2")} {
+  같음 2개
+
+## TestDailyRejectsBadInput (tools/a233-lane-paper-compare/regime_test.go) 분기 3 → 3 · 반환 0 → 0
+  같음 2개
+  - 사라짐 B3 if @226: if _, err := RegimeAt(MarketKR, bars, "2026-12-04", []string{"2026-12-04"}); err == nil {
+  + 새로 B3 if @226: if _, err := RegimeAt(MarketKR, bars, "2026-12-04", []string{"2026-12-04"}, "", nil); err == nil {
+
+## TestRegime199Versus200Bars (tools/a233-lane-paper-compare/regime_test.go) 분기 3 → 3 · 반환 0 → 0
+  같음 3개
+
+## TestRegimeRejectsBadAsOfAndEmpty (tools/a233-lane-paper-compare/regime_test.go) 분기 3 → 3 · 반환 0 → 0
+  같음 1개
+  - 사라짐 B2 if @236: if _, err := RegimeAt(MarketKR, bars, d, []string{d}); err == nil {
+  + 새로 B2 if @236: if _, err := RegimeAt(MarketKR, bars, d, []string{d}, "", nil); err == nil {
+  같음 1개
+
+## TestRegimeRules (tools/a233-lane-paper-compare/regime_test.go) 분기 5 → 5 · 반환 1 → 1
+  같음 5개
+
+## TestRegimeStaleLastBar (tools/a233-lane-paper-compare/regime_test.go) 분기 4 → 4 · 반환 0 → 0
+  같음 3개
+  - 사라짐 B4 if @210: if _, err := RegimeAt(MarketKR, bars, "2026-12-26", days); err == nil {
+  + 새로 B4 if @210: if _, err := RegimeAt(MarketKR, bars, "2026-12-26", days, "", nil); err == nil {
+
+## TestSupplierFillsUndecidableBranches (tools/a233-lane-paper-compare/run_cmd_test.go) 분기 9 → 9 · 반환 4 → 4
+  같음 9개
+
+## TestSupplierTradingDaysAndCalendar (tools/a233-lane-paper-compare/run_cmd_test.go) 분기 11 → 11 · 반환 0 → 0
+  같음 11개
+
+## newRunWorld (tools/a233-lane-paper-compare/run_cmd_test.go) 분기 15 → 16 · 반환 12 → 12
+  같음 3개
+  + 새로 B4 if @277: if len(days) > 0 { // 첫 날보다 앞선 날은 평일 달력(r1j 창 확인이 창 끝까지 걸음) — 첫 날 이후의 표에 없는 날은 지금처럼 404
+  같음 12개 (번호만 바뀜: B4→B5, B5→B6, B6→B7, B7→B8, B8→B9, B9→B10, B10→B11, B11→B12, B12→B13, B13→B14, B14→B15, B15→B16)
+
+## TestRunKRLaneBAveragingAcrossDays (tools/a233-lane-paper-compare/run_integration_test.go) 분기 22 → 22 · 반환 7 → 7
+  같음 22개
+
+## usLaneARun (tools/a233-lane-paper-compare/run_w2b_test.go) 분기 8 → 8 · 반환 5 → 5
+  같음 8개
+
+## usSkipWorld (tools/a233-lane-paper-compare/run_w2c_test.go) 분기 3 → 3 · 반환 5 → 5
+  같음 3개
+

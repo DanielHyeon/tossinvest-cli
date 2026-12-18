@@ -1,0 +1,117 @@
+{
+  "file": "tools/a233-lane-paper-compare/regime_test.go",
+  "source_sha256": "92ab92b615e8ea108857025f4c281c7f027c8ecfce884a09e6cde8724e46edc8",
+  "package": "main",
+  "function": "TestRegimeRejectsBadAsOfAndEmpty",
+  "signature": "TestRegimeRejectsBadAsOfAndEmpty(params=1, results=0)",
+  "start": {
+    "line": 233,
+    "column": 1
+  },
+  "end": {
+    "line": 243,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "range",
+      "at": {
+        "line": 235,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 236,
+        "column": 3
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "if",
+      "at": {
+        "line": 240,
+        "column": 2
+      }
+    }
+  ],
+  "returns": null,
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 234,
+        "column": 13
+      },
+      "text": "dailySeries"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 234,
+        "column": 52
+      },
+      "text": "seq"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 236,
+        "column": 16
+      },
+      "text": "RegimeAt"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 237,
+        "column": 4
+      },
+      "text": "t.Errorf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 240,
+        "column": 15
+      },
+      "text": "DailyHistory"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 241,
+        "column": 3
+      },
+      "text": "t.Errorf"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 234,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 236,
+        "column": 6
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 240,
+        "column": 5
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

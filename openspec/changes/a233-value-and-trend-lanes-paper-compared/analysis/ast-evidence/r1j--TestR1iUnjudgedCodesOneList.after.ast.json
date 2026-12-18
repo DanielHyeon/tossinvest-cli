@@ -1,0 +1,158 @@
+{
+  "file": "tools/a233-lane-paper-compare/r1i_regime_test.go",
+  "source_sha256": "f0785cba090f1278fcac6bfbb44a1368dc2d32b48592f3adf2feb7cf6641d388",
+  "package": "main",
+  "function": "TestR1iUnjudgedCodesOneList",
+  "signature": "TestR1iUnjudgedCodesOneList(params=1, results=0)",
+  "start": {
+    "line": 107,
+    "column": 1
+  },
+  "end": {
+    "line": 125,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "range",
+      "at": {
+        "line": 108,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 110,
+        "column": 3
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "range",
+      "at": {
+        "line": 116,
+        "column": 2
+      }
+    },
+    {
+      "id": "B4",
+      "kind": "if",
+      "at": {
+        "line": 118,
+        "column": 3
+      }
+    },
+    {
+      "id": "B5",
+      "kind": "if",
+      "at": {
+        "line": 121,
+        "column": 3
+      }
+    }
+  ],
+  "returns": null,
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 110,
+        "column": 6
+      },
+      "text": "regimeUnjudged"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 111,
+        "column": 4
+      },
+      "text": "t.Errorf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 114,
+        "column": 10
+      },
+      "text": "tradingDays"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 116,
+        "column": 33
+      },
+      "text": "drop"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 116,
+        "column": 33
+      },
+      "text": "newR1iIndex"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 116,
+        "column": 81
+      },
+      "text": "set"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 116,
+        "column": 81
+      },
+      "text": "newR1iIndex"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 117,
+        "column": 13
+      },
+      "text": "newDayCtx"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 119,
+        "column": 4
+      },
+      "text": "t.Fatal"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 122,
+        "column": 4
+      },
+      "text": "t.Errorf"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 114,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 117,
+        "column": 3
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

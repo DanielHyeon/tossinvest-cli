@@ -1,0 +1,94 @@
+{
+  "file": "tools/a233-lane-paper-compare/r1i7_chain_test.go",
+  "source_sha256": "e349581fbac29162bef8b3bd9fad3873adbb139a56d980470bede41c22cca890",
+  "package": "main",
+  "function": "r1i7ChainHoleFromLastStage",
+  "signature": "r1i7ChainHoleFromLastStage(params=1, results=0)",
+  "start": {
+    "line": 108,
+    "column": 1
+  },
+  "end": {
+    "line": 117,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 113,
+        "column": 3
+      }
+    }
+  ],
+  "returns": null,
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 109,
+        "column": 2
+      },
+      "text": "t.Run"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 110,
+        "column": 8
+      },
+      "text": "r1i7World"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 111,
+        "column": 3
+      },
+      "text": "r1iRunKR"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 112,
+        "column": 3
+      },
+      "text": "r1iRunKR"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 113,
+        "column": 11
+      },
+      "text": "r1iStageAccounts"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 114,
+        "column": 4
+      },
+      "text": "t.Errorf"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 110,
+        "column": 3
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 113,
+        "column": 6
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}

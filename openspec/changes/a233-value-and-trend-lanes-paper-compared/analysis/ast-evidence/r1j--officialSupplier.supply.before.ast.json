@@ -1,0 +1,339 @@
+{
+  "file": "tools/a233-lane-paper-compare/supply_official.go",
+  "source_sha256": "789ffcad684b477fdeec72a44501f03d0a6dd050ac83a8f6cfa5764dacacc676",
+  "package": "main",
+  "function": "supply",
+  "receiver": "officialSupplier",
+  "signature": "officialSupplier.supply(params=3, results=2)",
+  "start": {
+    "line": 342,
+    "column": 1
+  },
+  "end": {
+    "line": 370,
+    "column": 2
+  },
+  "branches": [
+    {
+      "id": "B1",
+      "kind": "if",
+      "at": {
+        "line": 343,
+        "column": 2
+      }
+    },
+    {
+      "id": "B2",
+      "kind": "if",
+      "at": {
+        "line": 347,
+        "column": 2
+      }
+    },
+    {
+      "id": "B3",
+      "kind": "if",
+      "at": {
+        "line": 352,
+        "column": 2
+      }
+    },
+    {
+      "id": "B4",
+      "kind": "else",
+      "at": {
+        "line": 356,
+        "column": 9
+      }
+    },
+    {
+      "id": "B5",
+      "kind": "if",
+      "at": {
+        "line": 353,
+        "column": 3
+      }
+    },
+    {
+      "id": "B6",
+      "kind": "if",
+      "at": {
+        "line": 356,
+        "column": 9
+      }
+    },
+    {
+      "id": "B7",
+      "kind": "if",
+      "at": {
+        "line": 359,
+        "column": 2
+      }
+    },
+    {
+      "id": "B8",
+      "kind": "if",
+      "at": {
+        "line": 364,
+        "column": 2
+      }
+    }
+  ],
+  "returns": [
+    {
+      "kind": "return",
+      "at": {
+        "line": 344,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 348,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 354,
+        "column": 4
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 357,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 360,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 365,
+        "column": 3
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 369,
+        "column": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "kind": "call",
+      "at": {
+        "line": 343,
+        "column": 19
+      },
+      "text": "s.notBefore"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 343,
+        "column": 45
+      },
+      "text": "After"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 343,
+        "column": 45
+      },
+      "text": "s.rec.now"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 344,
+        "column": 24
+      },
+      "text": "fmt.Errorf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 344,
+        "column": 90
+      },
+      "text": "floor.Format"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 346,
+        "column": 14
+      },
+      "text": "s.indexUpTo"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 350,
+        "column": 84
+      },
+      "text": "s.daysUpTo"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 351,
+        "column": 10
+      },
+      "text": "heldSymbols"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 353,
+        "column": 13
+      },
+      "text": "s.fills"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 356,
+        "column": 19
+      },
+      "text": "s.signals"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 356,
+        "column": 45
+      },
+      "text": "laneBHeld"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 356,
+        "column": 67
+      },
+      "text": "laneAHeld"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 359,
+        "column": 5
+      },
+      "text": "s.a.AuthStopped"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 360,
+        "column": 24
+      },
+      "text": "errors.New"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 364,
+        "column": 10
+      },
+      "text": "s.a.Transient"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 365,
+        "column": 24
+      },
+      "text": "fmt.Errorf"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 368,
+        "column": 15
+      },
+      "text": "slices.Concat"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 368,
+        "column": 39
+      },
+      "text": "s.rec.take"
+    }
+  ],
+  "assignments": [
+    {
+      "kind": ":=",
+      "at": {
+        "line": 343,
+        "column": 5
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 346,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 350,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 351,
+        "column": 2
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 353,
+        "column": 6
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 356,
+        "column": 12
+      }
+    },
+    {
+      "kind": ":=",
+      "at": {
+        "line": 364,
+        "column": 5
+      }
+    },
+    {
+      "kind": "=",
+      "at": {
+        "line": 368,
+        "column": 2
+      }
+    }
+  ],
+  "go_statements": null,
+  "defers": null
+}
