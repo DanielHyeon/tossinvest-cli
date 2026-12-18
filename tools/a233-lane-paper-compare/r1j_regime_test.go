@@ -133,7 +133,8 @@ func TestR1jRegimeSameRuleWhoeverFound(t *testing.T) {
 		viaWindow := r1jRegime(t, days, asOf, without(days, h), x, []string{h}, h)
 		viaList := r1jRegime(t, days, asOf, days, "", nil, h)
 		both := r1jRegime(t, days, asOf, days, x, []string{h}, h)
-		for name, r := range map[string]RegimeResult{"window": viaWindow, "list": viaList, "both": both} {
+		listWithX := r1jRegime(t, days, asOf, days, x, nil, h) // 창 확인을 마친 단계에서 목록에만 있는 구멍(실행 중에 드러난 것)
+		for name, r := range map[string]RegimeResult{"window": viaWindow, "list": viaList, "both": both, "list with X": listWithX} {
 			if r.Regime != viaList.Regime || r.Code != viaList.Code || r.Reason != viaList.Reason || r.IndexGapCount != 1 || r.IndexBarMissing != h {
 				t.Errorf("hole %s via %s: regime %q code %q k %d missing %q, want %q · %q · k 1 · %s", h, name, r.Regime, r.Code, r.IndexGapCount, r.IndexBarMissing, viaList.Regime, viaList.Code, h)
 			}
@@ -180,6 +181,7 @@ func TestR1jRegimeWindowUnverifiedOrder(t *testing.T) {
 		{"unverified wins over a last-bar hole", days[61], []string{days[258]}, nil, "index_window_unverified"},
 		{"unverified wins over k>=10", days[61], days[100:110], nil, "index_window_unverified"},
 		{"malformed wins over unverified", days[61], nil, func(x *r1iIndex) { x.set(days[200], "1", "2") }, "index_bar_malformed"},
+		{"malformed wins over a last-bar hole", "", []string{days[258]}, func(x *r1iIndex) { x.set(days[200], "1", "2") }, "index_bar_malformed"},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			ix := newR1iIndex(t, MarketKR, days)

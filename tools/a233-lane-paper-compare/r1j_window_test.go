@@ -554,3 +554,58 @@ func TestR1jWindowCallLeavesNoLatch(t *testing.T) {
 		t.Errorf("unlatched kept transient %q, want the earlier latch untouched", b.Transient())
 	}
 }
+
+// TestR1jWindowLeavesTheRunAdapterUnlatched 는 공급자 경로(supply → 창 확인)의 일시 실패가 그 실행의 어댑터에 걸쇠를 남기지 않음을 고정함 —
+// 걸쇠가 남으면 같은 실행의 뒤 단계가 「stage not written」 이 됨(브리프 4번). 대조: 같은 어댑터의 본 달력 호출은 걸쇠를 검.
+func TestR1jWindowLeavesTheRunAdapterUnlatched(t *testing.T) {
+	w := r1jWorld(t)
+	w.f.fail = func(rw http.ResponseWriter, r *http.Request) bool {
+		if calendarAt(r, "2025-10-20") {
+			http.Error(rw, "slow", http.StatusTooManyRequests)
+			return true
+		}
+		return false
+	}
+	a, _ := officialTestAdapter(t, w.f, 5000)
+	s, err := newOfficialSupplier(t.Context(), a, lateRec(r1jD), MarketKR, w.state, r1jD, verifiedMarket{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	in, err := s.supply(NewLedger(), r1jD, StageFills)
+	if err != nil {
+		t.Fatalf("supply: %v — a window-check failure must not drop the stage", err)
+	}
+	if in.Day.CalendarCheckedFrom != "2025-10-20" || s.win.stop != "일시 실패" || a.Transient() != "" {
+		t.Errorf("X %q stop %q transient %q, want 2025-10-20 · 일시 실패 · no latch", in.Day.CalendarCheckedFrom, s.win.stop, a.Transient())
+	}
+	if _, err := a.Calendar(t.Context(), "KR", "2025-10-20"); err != nil || a.Transient() != "official_rate_limited" {
+		t.Errorf("main Calendar transient %q err %v, want the latch (control)", a.Transient(), err)
+	}
+}
+
+// TestR1jStartWindowCheck 는 창 확인의 시작점을 고정함: 상태 없음 → D 의 직전 영업일 P1, 마지막 단계에 X 가 있으면 그 X(첫 단계가 아님),
+// 마지막 단계의 X 가 빈 값(이 칸 전 상태)이면 마지막으로 쓴 날 L. 구멍은 마지막 단계 것을 복사(공유하지 않음).
+func TestR1jStartWindowCheck(t *testing.T) {
+	refs := []stageRef{{day: "2025-10-20", stage: StageFills}, {day: "2025-10-24", stage: stageSignals}}
+	gaps := []string{"2025-06-02"}
+	for _, c := range []struct {
+		name string
+		prev verifiedMarket
+		want string
+	}{
+		{"no state", verifiedMarket{}, "2025-10-26"},
+		{"stored X", verifiedMarket{refs: refs, x: "2025-04-11", gaps: gaps}, "2025-04-11"},
+		{"stored X empty → L", verifiedMarket{refs: refs, gaps: gaps}, "2025-10-24"},
+	} {
+		w := startWindowCheck(c.prev, "2025-10-26")
+		if w.x != c.want || !slices.Equal(w.gaps, c.prev.gaps) {
+			t.Errorf("%s: x %q gaps %v, want %q · %v", c.name, w.x, w.gaps, c.want, c.prev.gaps)
+		}
+		if len(w.gaps) > 0 {
+			w.gaps[0] = "changed"
+			if gaps[0] != "2025-06-02" {
+				t.Errorf("%s: gaps shared with the verified result", c.name)
+			}
+		}
+	}
+}
