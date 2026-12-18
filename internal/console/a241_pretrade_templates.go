@@ -176,7 +176,7 @@ margin:0;background:var(--bc-bg);color:var(--bc-ink);font-family:system-ui,-appl
 <section class="card" aria-labelledby="who"><p class="who" id="who"><b>{{if .Name}}{{.Name}}{{else}}{{.Symbol}}{{end}}</b><span>{{if .Name}}{{.Symbol}} · {{end}}{{.MarketLabel}}</span></p>
 {{with .Result}}<span class="state {{.State}}">{{.StateLabel}}</span><p class="state-why">{{range .Why}}{{if .Strong}}<b class="num">{{.Text}}</b>{{else}}{{.Text}}{{end}}{{end}}</p>
 {{if and (eq .State "offhours") .ChaseLine}}<p class="state-why">{{range .ChaseLine}}{{if .Strong}}<b class="num">{{.Text}}</b>{{else}}{{.Text}}{{end}}{{end}}</p>{{end}}
-<div class="ticket"><dl class="rows"><dt>지정가</dt><dd class="num">{{if $.PriceText}}{{$.PriceText}}{{else}}<span class="ask">{{.Price.Note}}</span>{{end}}</dd>
+<div><dl class="rows"><dt>지정가</dt><dd class="num">{{if $.PriceText}}{{$.PriceText}}{{else}}<span class="ask">{{.Price.Note}}</span>{{end}}</dd>
 <dt>수량</dt><dd class="num">{{if $.SharesText}}{{$.SharesText}}{{else}}<span class="ask">{{.Shares.Note}}</span>{{end}}</dd>
 <dt>총액</dt><dd class="num">{{if $.TotalText}}{{$.TotalText}}{{else}}<span class="ask">{{.Total.Note}}</span>{{end}}</dd>
 <dt>손절선</dt><dd class="num">{{if .Stop.Known}}{{.Stop.Text}}<span class="tag stop">{{.StopTag}}</span>{{with .StopNote}}<small>{{.}}</small>{{end}}{{else}}<span class="ask">{{.Stop.Note}}</span>{{end}}{{if .AdoptionWarn}}<small class="warn">{{.Adoption}}</small>{{end}}</dd>
