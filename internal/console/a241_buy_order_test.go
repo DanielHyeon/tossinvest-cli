@@ -4,6 +4,7 @@ package console
 // 거부 갈래마다 「브로커 호출 0」 을 잼. 값은 전부 지어낸 것.
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"math/big"
@@ -655,10 +656,20 @@ func TestA241BuyConfirmDoesNotQueueBehindAnother(t *testing.T) {
 	g := newBuyRig(t, ptKRInput(10040), buyOn())
 	form := g.mustTicket(t, ptKRSymbol, "", "10")
 	g.h.buyMu.Lock()
-	status, res := g.confirm(t, form)
+	// 줄을 서면(Lock) 이 요청이 끝나지 않음 — 5초 상한으로 잼.
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	req, _ := http.NewRequestWithContext(ctx, http.MethodPost, g.h.srv.URL+"/buy-check/confirm", strings.NewReader(form.Encode()))
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	resp, err := g.h.client.Do(req)
+	cancel()
 	g.h.buyMu.Unlock()
-	if status != http.StatusConflict || !strings.Contains(res, "다른 확정이 처리 중") || g.desk.calls() != 0 {
-		t.Fatalf("처리 중 확정 = %d %s calls=%d", status, res, g.desk.calls())
+	if err != nil {
+		t.Fatalf("처리 중 확정이 기다림(줄 섬): %v", err)
+	}
+	res := body(t, resp)
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusConflict || !strings.Contains(res, "다른 확정이 처리 중") || g.desk.calls() != 0 {
+		t.Fatalf("처리 중 확정 = %d %s calls=%d", resp.StatusCode, res, g.desk.calls())
 	}
 	// 표지는 쓰지 않았으므로 다시 누르면 나감.
 	if status, res := g.confirm(t, form); status != http.StatusOK {

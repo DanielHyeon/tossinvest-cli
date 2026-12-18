@@ -100,8 +100,13 @@ func TestA241BuyRouteExceptionIsExact(t *testing.T) {
 		{Path: "/buy-now", CSRFGated: true},
 	}
 	for _, r := range bad {
-		if f := routeFindings(r); len(f) == 0 {
-			t.Errorf("%s (CSRF %v): 예외가 넓어짐 — 걸려야 함", r.Path, r.CSRFGated)
+		// 첫 고리(계좌 동사)가 스스로 걸어야 함 — 둘째 고리(상태 변경 목록 밖 행위 동사)에 기대지 않게(변이 X54).
+		found := false
+		for _, f := range routeFindings(r) {
+			found = found || strings.Contains(f, "this console has no route that touches the account")
+		}
+		if !found {
+			t.Errorf("%s (CSRF %v): 계좌 동사 예외가 넓어짐 — 첫 고리에서 걸려야 함", r.Path, r.CSRFGated)
 		}
 	}
 }
