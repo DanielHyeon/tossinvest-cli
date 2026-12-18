@@ -95,6 +95,9 @@ const (
 	// 앞 단계(읽기 10초 · 종목명 10초 · 결속 10초) + 발주 30초가 기한을 넘으면 결과 화면이 사라지고, 결과를 못 본 사람이
 	// 「매수」 부터 다시 해 새 멱등 키로 두 번째 주문을 낼 수 있음(적대 리뷰 R1 P1-1).
 	buyConfirmWriteWindow = 2 * time.Minute
+	// buyConfirmPrepLimit 은 확정 앞 단계(읽기 · 종목명 · 결속)의 상한임 — 넘으면 발주하지 않음.
+	// 앞 단계 상한 + 발주 30초 + 기록이 쓰기 기한(2분) 안에 들어가게 함.
+	buyConfirmPrepLimit = 60 * time.Second
 	// buyLedgerRejectCap 은 거부 줄을 더 쓰지 않는 기록 줄 수임 — 주문 peer 밖 기기가 거부 줄을 끝없이 fsync 해
 	// 장부와 같은 볼륨을 채우지 못하게 함(적대 리뷰 R2 P2-3). 발주 전 · 결과 줄은 상한 없이 씀.
 	buyLedgerRejectCap = 5000
@@ -466,12 +469,6 @@ func (c *Console) handleBuyPreview(w http.ResponseWriter, r *http.Request) {
 func (c *Console) handleBuyConfirm(w http.ResponseWriter, r *http.Request) {
 	// 이 route 만 쓰기 기한을 늘림 — 결과 화면이 끊기지 않게. 실패해도(기한을 못 바꾸는 연결) 그대로 진행.
 	_ = http.NewResponseController(w).SetWriteDeadline(time.Now().Add(buyConfirmWriteWindow))
-	// 앞선 확정이 도는 중이면 기다리지 않고 거부 — 줄을 서면 뒤 요청의 응답이 기한을 넘음. 표지는 쓰지 않으므로 다시 누를 수 있음.
-	if !c.buyMu.TryLock() {
-		c.buyResult(w, http.StatusConflict, "다른 확정이 처리 중이에요", "앞 주문의 결과가 나온 뒤 다시 눌러 주세요. 이 요청은 아무것도 전송하지 않았어요.")
-		return
-	}
-	defer c.buyMu.Unlock()
 	now := c.now()
 	day, at := buyDay(now)
 	attempt := buyLedgerLine{At: at, Day: day, Market: "", Symbol: ptClip(r.PostFormValue("symbol")), Price: ptClip(r.PostFormValue("price"))}
@@ -488,10 +485,17 @@ func (c *Console) handleBuyConfirm(w http.ResponseWriter, r *http.Request) {
 		c.buyRecord(attempt)
 		c.buyResult(w, status, title, detail)
 	}
+	// peer 밖은 확정 자리(buyMu)를 잡기 전에 거부 — 허용 목록 밖 기기의 반복 요청이 정상 확정을 409 로 밀어내지 않게.
 	if !peerOK {
 		refuse(http.StatusForbidden, "이 기기에서는 주문할 수 없어요", why)
 		return
 	}
+	// 앞선 확정이 도는 중이면 기다리지 않고 거부 — 줄을 서면 뒤 요청의 응답이 기한을 넘음. 표지는 쓰지 않으므로 다시 누를 수 있음.
+	if !c.buyMu.TryLock() {
+		c.buyResult(w, http.StatusConflict, "다른 확정이 처리 중이에요", "앞 주문의 결과가 나온 뒤 다시 눌러 주세요. 이 요청은 아무것도 전송하지 않았어요.")
+		return
+	}
+	defer c.buyMu.Unlock()
 	if hold, _ := c.verifyHold(now); hold {
 		refuse(http.StatusConflict, "실계좌 검증이 도는 중이라 주문하지 않았어요", "검증이 끝난 뒤 「매수」부터 다시 해 주세요.")
 		return
@@ -579,6 +583,21 @@ func (c *Console) handleBuyConfirm(w http.ResponseWriter, r *http.Request) {
 		refuse(http.StatusServiceUnavailable, "계정 공유 호출 한도(rate budget)에 연결되지 않아 주문하지 않았어요", "엔진 손절 호출을 밀어내지 않도록 이 연결 없이는 내지 않아요. 아무것도 전송되지 않았어요.")
 		return
 	}
+	// 발주 직전 다시 봄(주입 시계): 앞 단계가 길어 표지 5분을 넘겼거나 쓰기 기한 안에 발주 · 결과를 마칠 수 없으면,
+	// 그 사이 실계좌 검증이 시작됐으면 내지 않음(gstack 적대 패스 — 결과 화면을 잃으면 새 키로 두 번째 주문이 생김).
+	late := c.now()
+	switch {
+	case late.Sub(ticket.issued) >= buyTicketTTL:
+		refuse(http.StatusConflict, "확인 표지가 만료됐어요(5분) — 「매수」부터 다시 눌러 주세요.", "확인이 오래 걸려 아무것도 전송하지 않았어요.")
+		return
+	case late.Sub(now) > buyConfirmPrepLimit:
+		refuse(http.StatusServiceUnavailable, "확인이 너무 오래 걸려 주문하지 않았어요", "잠시 뒤 「매수」부터 다시 해 주세요. 아무것도 전송되지 않았어요.")
+		return
+	}
+	if hold, _ := c.verifyHold(late); hold {
+		refuse(http.StatusConflict, "실계좌 검증이 도는 중이라 주문하지 않았어요", "검증이 끝난 뒤 「매수」부터 다시 해 주세요.")
+		return
+	}
 	// 발주 전 기록 — 실패면 내지 않음(기록 없는 주문 금지, D6-8).
 	attempt.Result, attempt.Why = buyResultSubmitting, ""
 	if err := c.buyAppend(attempt); err != nil {
@@ -629,9 +648,20 @@ func (c *Console) buyAppend(l buyLedgerLine) error {
 }
 
 // buyRecord 는 거부 줄을 남김 — 거부는 이미 정해졌으므로 기록 실패가 결과를 바꾸지 않음.
-// 기록이 buyLedgerRejectCap 줄 이상이거나 읽히지 않으면 거부 줄은 쓰지 않음(디스크를 채우지 않음).
+// 그날(KST) 줄이 buyLedgerRejectCap 개 이상이거나 기록이 읽히지 않으면 거부 줄은 쓰지 않음(디스크를 채우지 않음).
+// 날짜로 세므로 다음 날이면 다시 남음.
 func (c *Console) buyRecord(l buyLedgerLine) {
-	if lines, err := c.opts.BuyLimit.Ledger(); err != nil || len(lines) >= buyLedgerRejectCap {
+	lines, err := c.opts.BuyLimit.Ledger()
+	if err != nil {
+		return
+	}
+	today, mark := 0, `"day":"`+l.Day+`"`
+	for _, raw := range lines {
+		if strings.Contains(raw, mark) {
+			today++
+		}
+	}
+	if today >= buyLedgerRejectCap {
 		return
 	}
 	_ = c.buyAppend(l)

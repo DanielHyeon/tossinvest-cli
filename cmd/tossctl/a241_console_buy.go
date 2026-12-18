@@ -249,21 +249,22 @@ func consoleBuyIntent(market, symbol string, shares int64, price, key string) (o
 
 // submit 은 지정가 매수 한 건을 냄. sent 가 거짓이면 브로커로 아무것도 나가지 않았음(게이트 · 결속 · 입력 거부).
 func (d *consoleBuyDesk) submit(ctx context.Context, market, symbol string, shares int64, price, key string) (number string, sent bool, err error) {
+	// 브로커 전 거부 문장은 고정 문장만 — 오류 원문(설정 파일 경로 · 클라이언트 오류)을 화면 · 기록에 싣지 않음.
 	intent, err := consoleBuyIntent(market, symbol, shares, price, key)
 	if err != nil {
-		return "", false, err
+		return "", false, errors.New("주문 내용이 발주 규칙에 맞지 않아요")
 	}
 	// 발주 직전에 결속을 다시 확인 — 확인과 발주 사이에 budget 이 닫혔을 수 있음.
 	if err := d.ready(ctx); err != nil {
-		return "", false, err
+		return "", false, errors.New("계정 공유 rate budget 결속을 확인하지 못했어요")
 	}
 	cfg, err := d.cfg.Load(context.Background())
 	if err != nil {
-		return "", false, fmt.Errorf("주문 설정을 읽지 못함: %w", err)
+		return "", false, errors.New("주문 설정을 읽지 못했어요")
 	}
 	off, err := d.orderer(ctx)
 	if err != nil {
-		return "", false, err
+		return "", false, errors.New("공식 API 클라이언트를 준비하지 못했어요")
 	}
 	broker := &consoleBuyBroker{off: off}
 	svc := trading.NewService(cfg.Trading, broker)
@@ -288,6 +289,6 @@ func consoleBuyGateSentence(err error) error {
 	case errors.Is(err, trading.ErrLiveActionsDisabled):
 		return errors.New("주문 설정 trading.allow_live_order_actions 가 꺼져 있어요")
 	default:
-		return fmt.Errorf("기존 주문 게이트가 막았어요: %v", err)
+		return errors.New("기존 주문 게이트가 막았어요")
 	}
 }
