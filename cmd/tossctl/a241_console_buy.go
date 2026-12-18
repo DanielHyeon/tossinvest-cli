@@ -280,6 +280,19 @@ func (d *consoleBuyDesk) submit(ctx context.Context, market, symbol string, shar
 	return res.OrderID, true, nil
 }
 
+// consoleBuyBrokerRefused 는 브로커로 나간 요청의 오류가 「브로커가 명시적으로 거절함」(접수 안 됨이 확실)인지 판정함(D1-9 2번).
+// 확실한 것: 4xx 업무 거절(*official.APIError), 인증 · IP 거절(401/403), 요청 수 초과(429) — 서버가 응답으로 받지 않았다고 말함,
+// 그리고 계정 budget transport 가 보내지 않았다고 표시한 것(ErrNotSent). 그 밖(5xx · 전송 오류 · 시간 초과 · 응답 해석 실패 ·
+// 멱등 키 메아리 불일치)은 접수됐을 수 있으므로 거절로 보지 않음 — 「결과 모름」 으로 하루 누적에 셈.
+func consoleBuyBrokerRefused(err error) bool {
+	if err == nil {
+		return false
+	}
+	var api *official.APIError
+	return errors.As(err, &api) || errors.Is(err, official.ErrAuth) || errors.Is(err, official.ErrIPNotAllowed) ||
+		errors.Is(err, official.ErrRateLimited) || errors.Is(err, accountbudget.ErrNotSent)
+}
+
 // consoleBuyGateSentence 는 브로커 전에 기존 주문 게이트가 막은 사유를 사람 말로 바꿈(콘솔은 이 설정을 바꾸지 않음 — 알리기만).
 func consoleBuyGateSentence(err error) error {
 	var disabled *trading.DisabledActionError

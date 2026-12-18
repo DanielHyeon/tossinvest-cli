@@ -185,7 +185,7 @@ margin:0;background:var(--bc-bg);color:var(--bc-ink);font-family:system-ui,-appl
 <p class="fresh num">{{$.QuoteAt}} 시세 기준 (한국 시간)</p></div>{{end}}
 {{with .TradingNote}}<p class="buy-note">{{.}}</p>{{end}}
 {{if .Ticket}}<form method="post" action="/buy-check/confirm" class="go"><input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="ticket" value="{{.Ticket}}"><input type="hidden" name="symbol" value="{{.Symbol}}"><input type="hidden" name="price" value="{{.FormPrice}}"><input type="hidden" name="qty" value="{{.FormQty}}"><input type="hidden" name="side" value="buy"><input type="hidden" name="type" value="limit"><button class="btn" type="submit">{{.Button}}</button></form>
-<p class="buy-note">「확정」을 누르면 바로 주문이 나가요. 이 확인은 5분 동안 한 번만 쓸 수 있어요.</p>
+<p class="buy-note">「확정」을 누르면 바로 주문이 나가요. 이 확인은 5분 동안 한 번만 쓸 수 있어요.</p><p class="buy-note">같은 종목 · 가격 · 수량으로 10분 안에 다시 주문하면 중복으로 보고 한 번만 나가요.</p>
 {{else}}<p class="blocked" role="alert">{{.Blocked}}</p>{{with .MaxShares}}<p class="buy-note">{{.}}</p>{{end}}<button class="btn" type="button" disabled>{{if .Button}}{{.Button}}{{else}}확정{{end}}</button>{{end}}
 </section></main></body></html>{{end}}
 

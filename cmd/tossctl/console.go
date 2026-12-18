@@ -975,7 +975,8 @@ func (v consoleBuyLimitView) Ready(ctx context.Context) error { return v.desk.re
 
 func (v consoleBuyLimitView) Submit(ctx context.Context, t console.DeskTicket) (console.DeskReceipt, error) {
 	number, sent, err := v.desk.submit(ctx, t.Market, t.Symbol, t.Shares, t.Price, t.Key)
-	return console.DeskReceipt{Number: number, Sent: sent}, err
+	// 거절 판정은 보낸 요청에만 — 보내지 않은 거부(게이트 · 결속)는 Sent=false 로 따로 감.
+	return console.DeskReceipt{Number: number, Sent: sent, Rejected: sent && consoleBuyBrokerRefused(err)}, err
 }
 
 var _ console.PreTradeReader = consolePreTradeView{}

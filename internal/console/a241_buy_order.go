@@ -19,6 +19,7 @@ package console
 import (
 	"context"
 	"crypto/sha256"
+	"encoding/base32"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -74,10 +75,12 @@ type DeskTicket struct {
 	Key string
 }
 
-// DeskReceipt 는 발주 결과임. Number 는 브로커 주문 번호, Sent 는 요청이 브로커로 나갔는지(오류여도 나갔으면 접수 여부를 모름).
+// DeskReceipt 는 발주 결과임. Number 는 브로커 주문 번호, Sent 는 요청이 브로커로 나갔는지(오류여도 나갔으면 접수 여부를 모름),
+// Rejected 는 브로커가 명시적으로 거절했다는 응답을 받았음(접수 안 됨이 확실 — 하루 누적에서 뺌, 사람 결정 D1-9 2번).
 type DeskReceipt struct {
-	Number string
-	Sent   bool
+	Number   string
+	Sent     bool
+	Rejected bool
 }
 
 const (
@@ -91,6 +94,8 @@ const (
 	buyReadyTimeout = 10 * time.Second
 	// buyKeyPrefix 는 콘솔 멱등 키의 머리임 — 기록 · 브로커 화면에서 콘솔 주문을 가려냄.
 	buyKeyPrefix = "a241c-"
+	// buyKeyWindow 는 같은 주문 내용이 같은 멱등 키를 받는 창임(사람 결정 D1-9 3번 — 브로커 멱등 키 유효 10분과 같음).
+	buyKeyWindow = 10 * time.Minute
 	// buyConfirmWriteWindow 는 확정 응답의 쓰기 기한임 — 서버 공통 WriteTimeout(30초)보다 길게 이 route 만 늘림.
 	// 앞 단계(읽기 10초 · 종목명 10초 · 결속 10초) + 발주 30초가 기한을 넘으면 결과 화면이 사라지고, 결과를 못 본 사람이
 	// 「매수」 부터 다시 해 새 멱등 키로 두 번째 주문을 낼 수 있음(적대 리뷰 R1 P1-1).
@@ -105,15 +110,16 @@ const (
 
 // 기록 줄의 결과 낱말. 하루 누적은 accepted 와 「결과 줄이 없는 submitting」(접수 여부 모름 — 더 막는 쪽)만 셈.
 const (
-	buyResultRejected    = "rejected"     // 콘솔이 발주 전에 거부함
-	buyResultSubmitting  = "submitting"   // 발주 전 기록 — 이 뒤에 발주
-	buyResultAccepted    = "accepted"     // 브로커가 접수함
-	buyResultNotSent     = "not_sent"     // 기존 주문 게이트(trading.*)가 브로커 전에 거부함
-	buyResultBrokerError = "broker_error" // 브로커로 나갔지만 오류 — 사람 결정(D6-4a)으로 누적에서 뺌
+	buyResultRejected      = "rejected"        // 콘솔이 발주 전에 거부함
+	buyResultSubmitting    = "submitting"      // 발주 전 기록 — 이 뒤에 발주
+	buyResultAccepted      = "accepted"        // 브로커가 접수함
+	buyResultNotSent       = "not_sent"        // 기존 주문 게이트(trading.*)가 브로커 전에 거부함
+	buyResultBrokerError   = "broker_error"    // 브로커로 나갔지만 결과 모름 — 접수됐을 수 있어 누적에 셈(사람 결정 D1-9 2번)
+	buyResultBrokerRefused = "broker_rejected" // 브로커가 명시적으로 거절함 — 접수 안 됨이 확실해 누적에서 뺌
 )
 
 var deskResults = map[string]bool{buyResultRejected: true, buyResultSubmitting: true, buyResultAccepted: true,
-	buyResultNotSent: true, buyResultBrokerError: true}
+	buyResultNotSent: true, buyResultBrokerError: true, buyResultBrokerRefused: true}
 
 // 사람 결정 원문의 문구(D1-8 · spec) — 바꾸지 않음.
 const (
@@ -210,11 +216,13 @@ type buyLedgerLine struct {
 	Why      string   `json:"why,omitempty"`
 }
 
-// buySpentOn 은 기록 줄에서 KST 날짜 day 의 콘솔 매수 접수 합(원)을 셈. 한 줄이라도 읽지 못하면 오류(모르고 내지 않음).
-// accepted 는 더하고, submitting 은 같은 키의 결과 줄(accepted · not_sent · broker_error)이 없으면 더함 — 발주 뒤 결과를
-// 못 적은 주문은 접수됐을 수 있으므로 더 막는 쪽. rejected · not_sent · broker_error 는 더하지 않음(사람 결정 D6-4a).
+// buySpentOn 은 기록 줄에서 KST 날짜 day 의 콘솔 매수 합(원)을 셈. 한 줄이라도 읽지 못하면 오류(모르고 내지 않음).
+// 셈하는 것: accepted(접수) · broker_error(보냈지만 결과 모름 — 사람 결정 D1-9 2번) · 결과 줄이 없는 submitting(발주 뒤 결과를
+// 못 적음 — 접수됐을 수 있음). 빼는 것: rejected · not_sent(브로커 전 거부) · broker_rejected(브로커가 명시적으로 거절).
+// 같은 멱등 키는 한 번만 셈 — 10분 안의 같은 키 재접수는 브로커가 같은 주문으로 접음(D1-9 3번).
 func buySpentOn(lines []string, day string) (int64, error) {
 	open := map[string]int64{}
+	counted := map[string]bool{}
 	var total int64
 	for i, raw := range lines {
 		var l buyLedgerLine
@@ -229,8 +237,8 @@ func buySpentOn(lines []string, day string) (int64, error) {
 		if !deskDayPattern.MatchString(l.Day) || !deskResults[l.Result] || l.TotalKRW < 0 {
 			return 0, fmt.Errorf("기록 %d번째 줄의 날짜 · 결과 · 금액이 맞지 않음", i+1)
 		}
-		// 셈에 들어가는 줄만 금액 상한을 봄 — 상한 초과로 거부된 줄(rejected)이 이후 모든 확정을 영구히 막지 않게(적대 리뷰 P3).
-		if (l.Result == buyResultSubmitting || l.Result == buyResultAccepted) && l.TotalKRW > preTradeDailyCapKRW {
+		// 셈에 들어갈 수 있는 줄만 금액 상한을 봄 — 상한 초과로 거부된 줄(rejected)이 이후 모든 확정을 영구히 막지 않게(적대 리뷰 P3).
+		if (l.Result == buyResultSubmitting || l.Result == buyResultAccepted || l.Result == buyResultBrokerError) && l.TotalKRW > preTradeDailyCapKRW {
 			return 0, fmt.Errorf("기록 %d번째 줄의 발주 금액이 하루 상한을 넘음", i+1)
 		}
 		if l.Day != day {
@@ -241,11 +249,16 @@ func buySpentOn(lines []string, day string) (int64, error) {
 			if l.Key == "" {
 				return 0, fmt.Errorf("기록 %d번째 줄에 멱등 키가 없음", i+1)
 			}
-			open[l.Key] = l.TotalKRW
-		case buyResultAccepted:
+			if !counted[l.Key] {
+				open[l.Key] = l.TotalKRW
+			}
+		case buyResultAccepted, buyResultBrokerError:
 			delete(open, l.Key)
-			total += l.TotalKRW
-		case buyResultNotSent, buyResultBrokerError:
+			if !counted[l.Key] {
+				counted[l.Key] = true
+				total += l.TotalKRW
+			}
+		case buyResultNotSent, buyResultBrokerRefused:
 			delete(open, l.Key)
 		}
 	}
@@ -291,6 +304,46 @@ func buyPeerAllowed(peer netip.Addr, list []string) (bool, error) {
 func buyDay(now time.Time) (day, at string) {
 	kst := now.In(ptKST)
 	return kst.Format("2006-01-02"), kst.Format(time.RFC3339)
+}
+
+// buyIdempotencyKey 는 확인 표지의 멱등 키임 — 무작위가 아니라 시장 · 종목 · 지정가 · 주 수 · 10분 창 시작 시각(주입 시계)에서
+// 결정적으로 만듦(D1-9 3번): 뒤로 가기 · 탭 둘로 확인을 두 번 받아도 같은 키라 브로커가 한 주문으로 접음. 창은 시각을 10분 단위로
+// 내린 고정 창이라, 창 경계를 사이에 둔 두 번(예: 10:09:59 · 10:10:00)은 다른 키가 됨.
+// 형식: buyKeyPrefix + base32 24자(sha256 앞 15바이트) — journal.ValidClientOrderID(≤ 36자 · [A-Za-z0-9_-]) 안.
+func buyIdempotencyKey(market, symbol, priceText string, shares int64, now time.Time) string {
+	window := now.UTC().Truncate(buyKeyWindow)
+	sum := sha256.Sum256([]byte(strings.Join([]string{"a241-console-buy-key", market, symbol, priceText,
+		strconv.FormatInt(shares, 10), window.Format(time.RFC3339)}, "\x00")))
+	return buyKeyPrefix + base32.StdEncoding.EncodeToString(sum[:15])
+}
+
+// buySafetyGaps 는 주문 안전 판정 기준 중 확인하지 못한 것의 사람 말 목록임(D1-9 4번) — 하나라도 있으면 표지 발급 · 확정 거부.
+// 기준: 장 시간(거래일 달력) · 지금가 · 추격 한도(오늘 저점 · 하루 평균 움직임 · 추격 배수) · 엔진 손절선(처음 손절 · 추적 하한) ·
+// (US) 원/달러 환율. 하루 누적 · 종목명은 처리기가 따로 봄. 「기업가치 적정가」 는 기준이 아님(참고값 — 막지 않음).
+// 살 가격이 없어 계산하지 않은 손절선은 여기서 세지 않음(「살 가격과 주 수를 먼저」 가 막음).
+func buySafetyGaps(res preTradeResult) []string {
+	var gaps []string
+	if !res.Session.Known {
+		gaps = append(gaps, "장 시간(거래일 달력)")
+	}
+	if !res.Last.Known {
+		gaps = append(gaps, "지금가")
+	}
+	if !res.ChaseLimit.Known || !res.Usage.Known {
+		gaps = append(gaps, "추격 한도(오늘 저점 · 하루 평균 움직임)")
+	}
+	if res.Ticket.Price != nil && (!res.Stop.Known || !res.Trailing.Known) {
+		gaps = append(gaps, "엔진 손절선")
+	}
+	if res.Market != verifylive.MarketKR && res.Ticket.Total != nil && res.Ticket.TotalKRW == nil {
+		gaps = append(gaps, "원/달러 환율")
+	}
+	return gaps
+}
+
+// buySafetyText 는 안전 기준 미확인 거부의 사람 문장임 — 무엇을 확인하지 못했는지와 다시 조회 권고.
+func buySafetyText(gaps []string) string {
+	return "주문 안전 기준을 확인하지 못했어요 — " + strings.Join(gaps, " · ") + ". 잠시 뒤 다시 조회해 주세요."
 }
 
 // buyPriceText 는 호가 단위 가격의 십진 원문임(쉼표 없음) — 해시 · 폼 · 발주가 같은 글자를 씀.
@@ -416,15 +469,14 @@ func (c *Console) handleBuyPreview(w http.ResponseWriter, r *http.Request) {
 		page.SpentLine = "오늘 콘솔 주문 " + ptGroup(strconv.FormatInt(spent, 10)) + "원 / " + ptManWon(preTradeDailyCapKRW)
 	}
 	hold, _ := c.verifyHold(now)
+	gaps := buySafetyGaps(res)
 	switch {
 	case run.name == "":
 		page.Blocked = buyNameMissing
-	case res.State == ptStateUnknown:
-		page.Blocked = "지금은 추격인지 판정하지 못해 주문할 수 없어요. 잠시 뒤 다시 조회해 주세요."
+	case len(gaps) > 0:
+		page.Blocked = buySafetyText(gaps)
 	case tk.Price == nil || tk.Shares == nil || tk.Total == nil:
 		page.Blocked = "살 가격과 주 수를 먼저 정해 주세요."
-	case tk.TotalKRW == nil:
-		page.Blocked = "환율을 읽지 못해 원화 금액을 몰라 주문할 수 없어요."
 	case tk.CapOver:
 		page.Blocked = buyOnceCapText
 		page.MaxShares = buyMaxShares(tk.TotalKRW, tk.Shares)
@@ -446,8 +498,8 @@ func (c *Console) handleBuyPreview(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if page.Blocked == "" {
-		key := buyKeyPrefix + newToken(15)
 		priceText := buyPriceText(tk.Price, market)
+		key := buyIdempotencyKey(market, symbol, priceText, tk.Shares.Int64(), now)
 		t := &buyTicket{id: newToken(16), market: market, symbol: symbol, name: run.name, price: tk.Price, priceText: priceText,
 			shares: tk.Shares.Int64(), totalKRW: tk.TotalKRW.Int64(), key: key, issued: now}
 		t.hash = buyTicketHash(market, symbol, run.name, priceText, t.shares, t.totalKRW, key)
@@ -531,11 +583,12 @@ func (c *Console) handleBuyConfirm(w http.ResponseWriter, r *http.Request) {
 		refuse(http.StatusUnprocessableEntity, "한국 · 미국 종목만 주문할 수 있어요", "아무것도 전송되지 않았어요.")
 		return
 	}
-	// 지금 다시 계산 — 판정 못 함이면 거부(D6-12), US 는 발주 시점 환율을 여기서 얻음(D6-4a).
+	// 지금 다시 계산 — 안전 기준(달력 · 지금가 · 추격 한도 · 손절선 · US 환율) 하나라도 모르면 거부(D1-9 4번 — 「판정 못 함」 도
+	// 여기에 듦: 판정 못 함이면 추격 배수나 달력을 모름), US 는 발주 시점 환율을 여기서 얻음(D6-4a).
 	run := c.preTradeCompute(r.Context(), now, ticket.market, ticket.symbol, ticket.priceText, "", strconv.FormatInt(ticket.shares, 10))
 	attempt.State, attempt.Reasons = run.result.State, run.result.Reasons
-	if run.result.State == ptStateUnknown {
-		refuse(http.StatusUnprocessableEntity, "지금은 추격인지 판정하지 못해 주문하지 않았어요", "잠시 뒤 다시 조회해 주세요. 아무것도 전송되지 않았어요.")
+	if gaps := buySafetyGaps(run.result); len(gaps) > 0 {
+		refuse(http.StatusUnprocessableEntity, "주문 안전 기준을 확인하지 못해 주문하지 않았어요", buySafetyText(gaps)+" 아무것도 전송되지 않았어요.")
 		return
 	}
 	if !deskSharesPattern.MatchString(qtyText) || ticket.shares <= 0 {
@@ -547,7 +600,7 @@ func (c *Console) handleBuyConfirm(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	fresh := run.result.Ticket.TotalKRW
-	if fresh == nil {
+	if fresh == nil { // 안전 기준(환율)이 먼저 막으므로 닿지 않는 방어 — 지우면 nil 을 읽음
 		refuse(http.StatusServiceUnavailable, "환율을 읽지 못해 주문하지 않았어요", "원화 금액을 모르면 상한과 비교할 수 없어요. 아무것도 전송되지 않았어요.")
 		return
 	}
@@ -621,11 +674,17 @@ func (c *Console) handleBuyConfirm(w http.ResponseWriter, r *http.Request) {
 		attempt.Result, attempt.Why = buyResultNotSent, submitErr.Error()
 		status, title = http.StatusConflict, "브로커로 보내기 전에 막혀 주문하지 않았어요"
 		detail = []string{submitErr.Error(), "아무것도 전송되지 않았어요."}
+	case receipt.Rejected:
+		// 브로커가 명시적으로 거절한 응답 — 접수 안 됨이 확실해 누적에서 뺌(D1-9 2번). 응답 원문은 싣지 않음(D6-10).
+		attempt.Result, attempt.Why = buyResultBrokerRefused, "브로커가 거절함(원문은 남기지 않음)"
+		status, title = http.StatusUnprocessableEntity, "브로커가 주문을 거절했어요"
+		detail = []string{"접수되지 않았어요. 토스 앱에서도 확인해 보세요."}
 	default:
 		// 브로커 응답 원문은 보이지도 적지도 않음(D6-10) — 접수 여부를 모르는 상태임을 말함.
 		attempt.Result, attempt.Why = buyResultBrokerError, "브로커 오류(원문은 남기지 않음)"
 		status, title = http.StatusBadGateway, "주문 결과를 알 수 없어요"
-		detail = []string{"토스 앱에서 접수됐는지 먼저 확인하세요. 확인하기 전에 같은 주문을 다시 내지 마세요."}
+		detail = []string{"토스 앱에서 접수됐는지 먼저 확인하세요. 확인하기 전에 같은 주문을 다시 내지 마세요.",
+			"이 주문은 오늘 콘솔 주문 금액에 들어가요(접수됐을 수 있어서)."}
 	}
 	if err := c.buyAppend(attempt); err != nil {
 		title = title + " — 접수됐지만 기록 실패"
