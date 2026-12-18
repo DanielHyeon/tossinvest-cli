@@ -54,6 +54,7 @@ type fakeBuyDesk struct {
 	readyHook   func()
 	submitErr   error
 	notSent     bool
+	rejected    bool
 	number      string
 	submitted   []DeskTicket
 	readyCalls  int
@@ -98,7 +99,7 @@ func (d *fakeBuyDesk) Submit(_ context.Context, ticket DeskTicket) (DeskReceipt,
 	defer d.mu.Unlock()
 	d.submitted = append(d.submitted, ticket)
 	if d.submitErr != nil {
-		return DeskReceipt{Sent: !d.notSent}, d.submitErr
+		return DeskReceipt{Sent: !d.notSent, Rejected: d.rejected}, d.submitErr
 	}
 	return DeskReceipt{Number: d.number, Sent: true}, nil
 }

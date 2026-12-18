@@ -111,7 +111,8 @@ func TestA241BuyHappyPathKR(t *testing.T) {
 		t.Fatalf("표지 없음: %s", page)
 	}
 	for _, want := range []string{"<h1>주문 확인</h1>", "<b>예시전자</b>", "10,040원 지정가로 10주 매수(100,400원)",
-		`<span class="state none">추격 신호 없음</span>`, `<dt>손절선</dt><dd class="num">9,7`, "오늘 콘솔 주문 0원 / 5,000만 원", `name="side" value="buy"`, `name="type" value="limit"`} {
+		`<span class="state none">추격 신호 없음</span>`, `<dt>손절선</dt><dd class="num">9,7`, "오늘 콘솔 주문 0원 / 5,000만 원", `name="side" value="buy"`, `name="type" value="limit"`,
+		"같은 종목 · 가격 · 수량으로 10분 안에 다시 주문하면 중복으로 보고 한 번만 나가요."} {
 		if !strings.Contains(page, want) {
 			t.Errorf("확인 화면에 %q 없음", want)
 		}
@@ -188,14 +189,14 @@ func TestA241BuyRefusalsCallTheBrokerZeroTimes(t *testing.T) {
 			before: func(_ *testing.T, _ *buyRig, f url.Values) { f.Set("qty", "10.5") }},
 		{name: "앞 0 수량", in: kr, qty: "10", status: http.StatusUnprocessableEntity, want: "1 이상의 정수 주 수만", record: true,
 			before: func(_ *testing.T, _ *buyRig, f url.Values) { f.Set("qty", "010") }},
-		{name: "판정 못 함(지금)", in: kr, qty: "10", status: http.StatusUnprocessableEntity, want: "추격인지 판정하지 못해", record: true,
+		{name: "판정 못 함(지금)", in: kr, qty: "10", status: http.StatusUnprocessableEntity, want: "주문 안전 기준을 확인하지 못해", record: true,
 			before: func(_ *testing.T, g *buyRig, _ url.Values) {
 				g.stub.mu.Lock()
 				g.stub.reading.CalendarErr = "fabricated calendar"
 				g.stub.mu.Unlock()
 				*g.now = g.now.Add(preTradeTTL)
 			}},
-		{name: "US 환율 없음(지금)", in: us, price: "100", qty: "20", status: http.StatusServiceUnavailable, want: "환율을 읽지 못해", record: true,
+		{name: "US 환율 없음(지금)", in: us, price: "100", qty: "20", status: http.StatusUnprocessableEntity, want: "주문 안전 기준을 확인하지 못해", record: true,
 			before: func(_ *testing.T, g *buyRig, _ url.Values) {
 				g.stub.mu.Lock()
 				g.stub.reading.USDKRW, g.stub.reading.FXErr = "", "fabricated fx"
@@ -288,7 +289,7 @@ func TestA241BuyBoundariesPass(t *testing.T) {
 	// 하루 누적 + 이번 = 50,000,000 은 나감(거부 · 브로커 오류 · 다른 날 줄은 세지 않음).
 	g = newBuyRig(t, ptKRInput(10040), buyOn())
 	rejected, _ := json.Marshal(buyLedgerLine{Day: "2026-03-18", TotalKRW: 3_000_000, Key: "a241c-R", Result: buyResultRejected})
-	brokerErr, _ := json.Marshal(buyLedgerLine{Day: "2026-03-18", TotalKRW: 3_000_000, Key: "a241c-B", Result: buyResultBrokerError})
+	brokerErr, _ := json.Marshal(buyLedgerLine{Day: "2026-03-18", TotalKRW: 3_000_000, Key: "a241c-B", Result: buyResultBrokerRefused})
 	g.desk.ledger = []string{acceptedLine("2026-03-18", 49_899_600, "a241c-OLD"), string(rejected), string(brokerErr),
 		acceptedLine("2026-03-17", 50_000_000, "a241c-YESTERDAY")}
 	if status, res := g.confirm(t, g.mustTicket(t, ptKRSymbol, "", "10")); status != http.StatusOK {
@@ -388,10 +389,10 @@ func TestA241BuyPreviewBlocksWithoutATicket(t *testing.T) {
 			in := ptKRInput(10040)
 			in.Reading.CalendarErr = "fabricated"
 			return in
-		}, sym: ptKRSymbol, qty: "10", want: "추격인지 판정하지 못해"},
+		}, sym: ptKRSymbol, qty: "10", want: "장 시간(거래일 달력)"},
 		{name: "수량 없음", in: func() preTradeInput { return ptKRInput(10040) }, sym: ptKRSymbol, qty: "", want: "살 가격과 주 수를 먼저"},
 		{name: "1회 초과", in: func() preTradeInput { return ptKRInput(10040) }, sym: ptKRSymbol, qty: "300", want: buyOnceCapText},
-		{name: "US 환율 없음", in: func() preTradeInput { return ptUSInput(100.5, "") }, sym: ptUSSymbol, qty: "1", want: "환율을 읽지 못해"},
+		{name: "US 환율 없음", in: func() preTradeInput { return ptUSInput(100.5, "") }, sym: ptUSSymbol, qty: "1", want: "원/달러 환율"},
 		{name: "trading 게이트 꺼짐", in: func() preTradeInput { return ptKRInput(10040) }, desk: func(d *fakeBuyDesk) { d.settings.TradingOpen = false }, sym: ptKRSymbol, qty: "10", want: "주문 설정이 꺼져 있어"},
 		{name: "하루 초과", in: func() preTradeInput { return ptKRInput(10040) }, desk: func(d *fakeBuyDesk) {
 			d.ledger = []string{acceptedLine("2026-03-18", 49_950_000, "a241c-OLD")}
@@ -501,14 +502,15 @@ func TestA241BuySpentOnCountsOnlyAcceptedToday(t *testing.T) {
 	lines := []string{
 		line("2026-03-18", buyResultAccepted, "A", 1_000_000),
 		line("2026-03-18", buyResultRejected, "R", 2_000_000),
-		line("2026-03-18", buyResultSubmitting, "B", 300_000), line("2026-03-18", buyResultBrokerError, "B", 300_000),
+		line("2026-03-18", buyResultSubmitting, "B", 300_000), line("2026-03-18", buyResultBrokerError, "B", 300_000), // 결과 모름 — 셈(D1-9)
+		line("2026-03-18", buyResultSubmitting, "J", 700_000), line("2026-03-18", buyResultBrokerRefused, "J", 700_000), // 브로커 거절 — 안 셈
 		line("2026-03-18", buyResultSubmitting, "N", 400_000), line("2026-03-18", buyResultNotSent, "N", 400_000),
 		line("2026-03-18", buyResultSubmitting, "O", 50_000), // 결과 줄 없음 → 셈
 		line("2026-03-17", buyResultAccepted, "Y", 9_000_000),
 		line("2026-03-19", buyResultAccepted, "T", 9_000_000),
 	}
-	if got, err := buySpentOn(lines, "2026-03-18"); err != nil || got != 1_050_000 {
-		t.Fatalf("누적 = %d %v, want 1,050,000", got, err)
+	if got, err := buySpentOn(lines, "2026-03-18"); err != nil || got != 1_350_000 {
+		t.Fatalf("누적 = %d %v, want 1,350,000(접수 1,000,000 + 결과 모름 300,000 + 결과 줄 없음 50,000)", got, err)
 	}
 	for name, bad := range map[string]string{
 		"잘린 줄":    `{"day":"2026-03-18"`,

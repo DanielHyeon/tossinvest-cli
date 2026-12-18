@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -313,5 +314,46 @@ func TestA241ConsoleBuyViewCarriesSentThrough(t *testing.T) {
 	v = consoleBuyLimitView{desk: a241Desk(t, `{"trading":`, off, nil)}
 	if _, err := v.Submit(context.Background(), console.DeskTicket{Market: "KR", Symbol: "999999", Shares: 1, Price: "10040", Key: a241Key}); err == nil || strings.Contains(err.Error(), "config.json") {
 		t.Fatalf("설정 오류 문장 = %v", err)
+	}
+}
+
+func TestA241ConsoleBuyBrokerRefusalIsOnlyADefiniteNo(t *testing.T) {
+	// 브로커가 받지 않았다고 말한 것만 거절(누적에서 뺌) — 나머지는 접수됐을 수 있어 「결과 모름」(D1-9 2번).
+	for _, tc := range []struct {
+		name string
+		err  error
+		want bool
+	}{
+		{"4xx 업무 거절", &official.APIError{Code: 400, Body: "fabricated"}, true},
+		{"감싼 4xx", fmt.Errorf("wrapped: %w", &official.APIError{Code: 422}), true},
+		{"401", fmt.Errorf("%w (HTTP 401)", official.ErrAuth), true},
+		{"IP", official.ErrIPNotAllowed, true},
+		{"429", official.ErrRateLimited, true},
+		{"budget 안 보냄", accountbudget.ErrNotSent, true},
+		{"5xx", official.ErrServer, false},
+		{"전송 오류", official.ErrTransport, false},
+		{"시간 초과", context.DeadlineExceeded, false},
+		{"메아리 불일치", errors.New("order response echoed clientOrderId \"x\" but the request sent \"y\""), false},
+		{"오류 없음", nil, false},
+	} {
+		if got := consoleBuyBrokerRefused(tc.err); got != tc.want {
+			t.Errorf("%s: %v, want %v", tc.name, got, tc.want)
+		}
+	}
+	// 어댑터: 보낸 요청의 거절만 Rejected.
+	ticket := console.DeskTicket{Market: "KR", Symbol: "999999", Shares: 1, Price: "10040", Key: a241Key}
+	off := &fakeConsoleOrderer{err: &official.APIError{Code: 400, Body: "fabricated"}}
+	r, err := consoleBuyLimitView{desk: a241Desk(t, a241OpenConfig, off, nil)}.Submit(context.Background(), ticket)
+	if err == nil || !r.Sent || !r.Rejected {
+		t.Fatalf("브로커 거절 = %+v %v", r, err)
+	}
+	off = &fakeConsoleOrderer{err: official.ErrServer}
+	if r, _ := (consoleBuyLimitView{desk: a241Desk(t, a241OpenConfig, off, nil)}).Submit(context.Background(), ticket); !r.Sent || r.Rejected {
+		t.Fatalf("5xx = %+v", r)
+	}
+	// 보내지 않은 거부는 Rejected 가 아님(Sent=false 로 따로 감).
+	off = &fakeConsoleOrderer{}
+	if r, _ := (consoleBuyLimitView{desk: a241Desk(t, `{"trading":{"place":false,"allow_live_order_actions":true}}`, off, nil)}).Submit(context.Background(), ticket); r.Sent || r.Rejected {
+		t.Fatalf("게이트 거부 = %+v", r)
 	}
 }
