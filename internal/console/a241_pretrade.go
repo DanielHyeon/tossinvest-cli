@@ -81,11 +81,13 @@ type PreTradeReading struct {
 // PreTradeSession 은 정규장 창 하나임.
 type PreTradeSession struct{ Open, Close time.Time }
 
-// 화면 상태 셋(사람 결정 D1-6 P1-2). 「보통」 낱말 · 초록은 쓰지 않음 — 「신호 없음」 이 허락처럼 읽히지 않게.
+// 화면 상태 넷(사람 결정 D1-6 P1-2 · D1-8 1번). 「보통」 낱말 · 초록은 쓰지 않음 — 「신호 없음」 이 허락처럼 읽히지 않게.
+// 배지는 하나만 고름: 장 밖 시간 > 추격 자리 > 판정 못 함 > 추격 신호 없음(D1-8 Manager 결정 — 장 밖이면 늘 장 밖 배지).
 const (
-	ptStateChase   = "chase"   // 추격 자리 — 추격 사유가 하나라도 있음(주황)
-	ptStateNone    = "none"    // 추격 신호 없음 — 사유도, 판정 못 한 기준도 없음(회색)
-	ptStateUnknown = "unknown" // 판정 못 함 — 사유는 없고 판정 못 한 기준이 있음(회색, 주문표 숨김)
+	ptStateOffHours = "offhours" // 장 밖 시간 — KR 09:00 전 · US 정규장 밖(주황). 추격 한도 초과 줄은 따로 늘 보임
+	ptStateChase    = "chase"    // 추격 자리 — 지금가가 호가로 내린 추격 한도 이상(주황)
+	ptStateNone     = "none"     // 추격 신호 없음 — 사유도, 판정 못 한 기준도 없음(회색)
+	ptStateUnknown  = "unknown"  // 판정 못 함 — 사유는 없고 판정 못 한 기준이 있음(회색, 주문표 숨김)
 )
 
 // preTradeResoldWindow 는 「최근 매도」 를 찾는 기간임(D1-7 Manager 결정 — 30일 안 마지막 매도 1건).
@@ -183,11 +185,13 @@ type preTradeResult struct {
 	Caution  bool
 	Reasons  []string
 	Unjudged []string
-	// State 는 상태 셋 중 하나, Why 는 그 아래 문장, Advice 는 판정 못 함일 때의 권고(다시 조회로 풀릴 사유일 때만).
-	State  string
-	Why    []ptSeg
-	Advice string
-	Ticket preTradeTicket
+	// State 는 상태 넷 중 하나, Why 는 그 아래 문장, Advice 는 판정 못 함일 때의 권고(다시 조회로 풀릴 사유일 때만).
+	// ChaseLine 은 지금가가 추격 한도 이상일 때의 문장임 — 배지와 따로 늘 계산함(장 밖 배지여도 두 위험이 다 보이게, D1-8 보완).
+	State     string
+	Why       []ptSeg
+	ChaseLine []ptSeg
+	Advice    string
+	Ticket    preTradeTicket
 
 	Last, FirstTrade, TodayLow, Rise, ATR, Usage, ChaseLimit, Session preTradeValue
 
@@ -221,6 +225,8 @@ type preTradeResult struct {
 // StateLabel 은 상태 알약 낱말임.
 func (r preTradeResult) StateLabel() string {
 	switch r.State {
+	case ptStateOffHours:
+		return "장 밖 시간"
 	case ptStateChase:
 		return "추격 자리"
 	case ptStateNone:
@@ -356,7 +362,9 @@ func computePreTrade(in preTradeInput) preTradeResult {
 		out.ChaseLimit = ptKnown(ptPrice(limit, in.Market), "호가 단위로 내림")
 	}
 
-	// ATR 사용 배수 = (지금가 − 오늘 저점) ÷ ATR14. 표시는 소수 한 자리 내림이라 추격 기준(≥ 2)과 어긋나지 않음.
+	// ATR 사용 배수 = (지금가 − 오늘 저점) ÷ ATR14 — 표시용 값임. 추격 판정은 호가로 내린 추격 한도로 함(사람 결정 D1-8 2번 —
+	// 화면의 「N원을 넘기면 추격」 경계와 판정을 맞추고 보수 쪽으로): 지금가 ≥ 내린 한도면 추격. 내린 한도 ≤ 원래 한도라
+	// 옛 판정(배수 ≥ 2)이 추격이던 지금가는 모두 여전히 추격임.
 	usageChase := false
 	switch {
 	case last.why != "":
@@ -392,7 +400,7 @@ func computePreTrade(in preTradeInput) preTradeResult {
 		usage := new(big.Rat).Quo(new(big.Rat).Sub(last.v, low), atr)
 		text := ptFixed(usage, 1, true) + "배"
 		out.Usage = ptKnown(text, "")
-		if usage.Cmp(big.NewRat(preTradeChaseMultiple, 1)) >= 0 {
+		if last.v.Cmp(limit) >= 0 {
 			usageChase = true
 			out.Reasons = append(out.Reasons, "추격 매수: 하루 평균 폭의 "+text+"를 이미 씀(ATR14 기준)")
 		}
@@ -402,7 +410,7 @@ func computePreTrade(in preTradeInput) preTradeResult {
 	}
 
 	// --- 세션 -------------------------------------------------------------------
-	sessionSay := ""
+	sessionSay, offHours := "", false
 	label, caution, unjudged := preTradeSession(in.Market, in.Now, loc, in.ReadErr, r)
 	switch {
 	case unjudged != "":
@@ -421,13 +429,16 @@ func computePreTrade(in preTradeInput) preTradeResult {
 		if caution != "" {
 			out.Reasons = append(out.Reasons, caution)
 			sessionSay = ptSessionSay(in.Market, label)
+			offHours = true
 		}
 	}
 
-	// --- 상태 셋: 사유가 하나라도 있으면 추격 자리, 아니면 판정 못 한 기준이 있으면 판정 못 함 ---------------------
+	// --- 상태 넷: 장 밖 시간 > 추격 자리 > 판정 못 함 > 추격 신호 없음(D1-8) ---------------------------------
 	out.Caution = len(out.Reasons) > 0
 	switch {
-	case out.Caution:
+	case offHours:
+		out.State = ptStateOffHours
+	case usageChase:
 		out.State = ptStateChase
 	case len(out.Unjudged) > 0:
 		out.State = ptStateUnknown
@@ -435,7 +446,10 @@ func computePreTrade(in preTradeInput) preTradeResult {
 		out.State = ptStateNone
 	}
 	out.Ticket.State = out.State
-	out.Why, out.Advice = ptWhy(out.State, in.Market, last, limit, out.Usage.Text, usageChase, sessionSay, causes)
+	if usageChase {
+		out.ChaseLine = ptChaseSegs(in.Market, last, limit, out.Usage.Text)
+	}
+	out.Why, out.Advice = ptWhy(out.State, in.Market, last, limit, out.ChaseLine, sessionSay, causes)
 
 	// --- 가격 · 수량 · 금액 -------------------------------------------------------
 	price := preTradePrice(&out, in, last, limit)
@@ -447,43 +461,37 @@ func computePreTrade(in preTradeInput) preTradeResult {
 	return out
 }
 
-// ptWhy 는 상태 알약 아래 문장임. 숫자는 굵게(시안 v3 그대로). 판정 못 함은 첫 사유 한 문장 + 고정 문장.
-func ptWhy(state, market string, last ptReading, limit *big.Rat, usage string, usageChase bool, sessionSay string, causes []ptCause) ([]ptSeg, string) {
+// ptChaseSegs 는 지금가가 (호가로 내린) 추격 한도 이상일 때의 문장임. 숫자는 굵게(시안 v3 그대로).
+func ptChaseSegs(market string, last ptReading, limit *big.Rat, usage string) []ptSeg {
+	b := func(s string) ptSeg { return ptSeg{Text: s, Strong: true} }
+	t := func(s string) ptSeg { return ptSeg{Text: s} }
+	var segs []ptSeg
+	if diff := new(big.Rat).Sub(last.v, limit); diff.Sign() > 0 {
+		segs = append(segs, t("지금가 "), b(ptPrice(last.v, market)), t(ptJosa(market, "이", "가")+" 추격 한도보다 "), b(ptPrice(diff, market)), t(" 위예요."))
+	} else {
+		segs = append(segs, t("지금가 "), b(ptPrice(last.v, market)), t(ptJosa(market, "이", "가")+" 추격 한도와 같아요."))
+	}
+	return append(segs, t(" 오늘 이미 하루 평균 움직임의 "), b(usage), t("를 올랐습니다."))
+}
+
+// ptWhy 는 상태 알약 아래 문장임. 장 밖 시간은 세션 문장(추격 한도 초과 줄은 ChaseLine 으로 따로), 추격 자리는 초과 문장,
+// 판정 못 함은 첫 사유 한 문장 + 고정 문장.
+func ptWhy(state, market string, last ptReading, limit *big.Rat, chase []ptSeg, sessionSay string, causes []ptCause) ([]ptSeg, string) {
 	b := func(s string) ptSeg { return ptSeg{Text: s, Strong: true} }
 	t := func(s string) ptSeg { return ptSeg{Text: s} }
 	switch state {
+	case ptStateOffHours:
+		return []ptSeg{t(sessionSay)}, ""
 	case ptStateChase:
-		var segs []ptSeg
-		if usageChase && limit != nil {
-			diff := new(big.Rat).Sub(last.v, limit)
-			if diff.Sign() > 0 {
-				segs = append(segs, t("지금가 "), b(ptPrice(last.v, market)), t(ptJosa(market, "이", "가")+" 추격 한도보다 "), b(ptPrice(diff, market)), t(" 위예요."))
-			} else {
-				segs = append(segs, t("지금가 "), b(ptPrice(last.v, market)), t(ptJosa(market, "이", "가")+" 추격 한도와 같아요."))
-			}
-			segs = append(segs, t(" 오늘 이미 하루 평균 움직임의 "), b(usage), t("를 올랐습니다."))
-		}
-		if sessionSay != "" {
-			if len(segs) > 0 {
-				segs = append(segs, t(" "))
-			}
-			segs = append(segs, t(sessionSay))
-		}
-		return segs, ""
+		return chase, ""
 	case ptStateNone:
-		// 「추격 신호 없음」 은 지금가 · 한도를 다 알 때만 나옴(상태 판정의 불변식). 깨지면 패닉 대신 판정 못 함 문장으로 떨어짐.
+		// 「추격 신호 없음」 은 지금가 · 한도를 다 알고 지금가 < 내린 한도일 때만 나옴(상태 판정의 불변식).
+		// 깨지면 패닉 대신 판정 못 함 문장으로 떨어짐.
 		if limit == nil || last.v == nil {
 			break
 		}
-		tail := "그 아래입니다."
-		switch last.v.Cmp(limit) {
-		case 0:
-			tail = "그 가격과 같아요."
-		case 1:
-			tail = "그 가격보다 조금 위예요."
-		}
 		return []ptSeg{b(ptPrice(limit, market)), t(ptJosa(market, "을", "를") + " 넘기면 추격이에요. 지금가 "),
-			b(ptPrice(last.v, market)), t(ptJosa(market, "은", "는") + " " + tail)}, ""
+			b(ptPrice(last.v, market)), t(ptJosa(market, "은", "는") + " 그 아래입니다.")}, ""
 	}
 	first := ptCause{say: "판정에 필요한 값을 읽지 못했어요."}
 	if len(causes) > 0 {
@@ -645,8 +653,9 @@ func preTradePrice(out *preTradeResult, in preTradeInput, last ptReading, limit 
 	case limit == nil || last.why != "":
 		out.PriceHint = "추격 한도를 몰라 가격을 비우면 계산하지 않아요."
 	default:
+		// 지금가가 내린 한도 이상이면 추격 판정과 같은 경계로 한도 가격을 기본값으로 씀(D1-8 2번).
 		lastTick := ptFloorTick(last.v, in.Market)
-		if lastTick.Cmp(limit) > 0 {
+		if lastTick.Cmp(limit) >= 0 {
 			def, basis = limit, "limit"
 			out.PriceHint = "가격을 비우면 추격 한도로 계산해요."
 		} else {
@@ -703,6 +712,7 @@ func preTradePrice(out *preTradeResult, in preTradeInput, last ptReading, limit 
 		}
 	}
 	// 넣은 가격이 추격 한도보다 높으면 한 줄 더(막지 않음) — 상태는 시장만 보므로 넣은 가격의 추격은 여기서만 보임.
+	// 배지와 따로 늘 계산함(장 밖 배지여도 보임 — D1-8 보완).
 	if limit != nil && price.Cmp(limit) > 0 {
 		over := "추격 한도 " + ptPrice(limit, in.Market) + "보다 높은 가격이에요"
 		if out.PriceWarn != "" {

@@ -32,7 +32,7 @@
 
 ## 3. L3 — 지정가 매수 발주(High-risk)
 
-- [ ] 3.0 L1 보정(사람 결정 D1-8): 「장 밖 시간」 별도 배지 + 추격 한도 초과 줄 병기 · 추격 판정을 호가로 내린 한도로
+- [x] 3.0 L1 보정(사람 결정 D1-8): 「장 밖 시간」 별도 배지 + 추격 한도 초과 줄 병기 · 추격 판정을 호가로 내린 한도로
 - [ ] 3.1 CodeGraph + 증거 조정: 콘솔 route 등록 · CSRF · origin gate · network boundary peer IP · 설정 저장 · audit · `trading.Service.Place` · hybrid 공식 경로 · 콘솔 budget 배선([확인 필요] D6-7)
 - [ ] 3.2 고칠 기존 함수마다 FLM/BTM(`tools/logic-map`) — High-risk 라 면제 없음, Pre-Edit 선언
 - [ ] 3.3 설정 `console.buy_order.enabled` · `console.buy_order.allowed_peers`(기본 꺼짐 · 빈 목록) — 토글 OFF 바이트 동일 시험

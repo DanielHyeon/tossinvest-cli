@@ -5,7 +5,7 @@ package console
 //
 // 이 화면만 토스 참고 모양(흰 카드 · 회색 바탕 · 파란 버튼 하나 — 사람 결정 ①)이라 공통 "head" · "style" · "foot" 을 싣지 않고
 // 자기 문서를 그림. 스타일은 body[data-screen=buy-check] 아래로만 걸고 공통 토큰(:root)을 건드리지 않음 —
-// 다른 콘솔 화면은 바뀌지 않음. 폼은 모두 GET 이고 단추는 조회 · 다시 계산 · 다시 조회뿐(주문 단추 없음 — L3 는 사람 결정 뒤).
+// 다른 콘솔 화면은 바뀌지 않음. 상태 배지는 넷(장 밖 시간 · 추격 자리 — 주황, 판정 못 함 · 추격 신호 없음 — 회색). 폼은 모두 GET 이고 단추는 조회 · 다시 계산 · 다시 조회뿐(주문 단추 없음 — L3 는 사람 결정 뒤).
 //
 // 시안에서 바꾼 값(대비 4.5:1 · 3:1 미달 — a241_pretrade_style_test.go 가 두 테마를 잼):
 // 라이트 --bc-ink3 #6b7684→#66717e · --bc-warn #b25c00→#ac5900 · --bc-field-line #b0b8c1→#828e9d,
@@ -43,7 +43,7 @@ margin:0;background:var(--bc-bg);color:var(--bc-ink);font-family:system-ui,-appl
 [data-screen=buy-check] .who span{color:var(--bc-ink3);font-size:14px}
 [data-screen=buy-check] .name-miss{margin:-8px 0 14px;color:var(--bc-ink2);font-size:14px}
 [data-screen=buy-check] .state{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-weight:700;font-size:15px}
-[data-screen=buy-check] .state.chase{background:var(--bc-warn-bg);color:var(--bc-warn);box-shadow:inset 0 0 0 1px var(--bc-warn-line)}
+[data-screen=buy-check] .state.chase,[data-screen=buy-check] .state.offhours{background:var(--bc-warn-bg);color:var(--bc-warn);box-shadow:inset 0 0 0 1px var(--bc-warn-line)}
 [data-screen=buy-check] .state.none,[data-screen=buy-check] .state.unknown{background:var(--bc-muted-bg);color:var(--bc-ink2)}
 [data-screen=buy-check] .state-why{margin:8px 0 0;color:var(--bc-ink2);font-size:15px}
 [data-screen=buy-check] .ticket{margin-top:18px;border-top:1px solid var(--bc-line);padding-top:16px}
@@ -123,6 +123,7 @@ margin:0;background:var(--bc-bg);color:var(--bc-ink);font-family:system-ui,-appl
 <section class="card" aria-labelledby="who"><p class="who" id="who"><b>{{if $.Name}}{{$.Name}}{{else}}{{.Symbol}}{{end}}</b><span>{{if $.Name}}{{.Symbol}} · {{end}}{{$.MarketLabel}}{{if .Session.Known}} · {{.Session.Text}}{{end}}</span></p>
 {{if not $.Name}}<p class="name-miss">종목 이름을 읽지 못했어요 — 코드를 다시 확인하세요</p>{{end}}
 <span class="state {{.State}}">{{.StateLabel}}</span><p class="state-why">{{range .Why}}{{if .Strong}}<b class="num">{{.Text}}</b>{{else}}{{.Text}}{{end}}{{end}}</p>
+{{if and (eq .State "offhours") .ChaseLine}}<p class="state-why">{{range .ChaseLine}}{{if .Strong}}<b class="num">{{.Text}}</b>{{else}}{{.Text}}{{end}}{{end}}</p>{{end}}
 {{if eq .State "unknown"}}<div class="ticket unknown-box">{{with .Advice}}<p>{{.}}</p>{{end}}
 <form method="get" action="/buy-check"><input type="hidden" name="symbol" value="{{.Symbol}}"><button class="btn" type="submit">다시 조회</button></form></div>
 <p class="fresh num">시도한 시각 {{$.Tried}} (한국 시간)</p></section>
