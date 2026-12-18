@@ -68,7 +68,7 @@ var pages = func() *template.Template {
 	for _, source := range []string{
 		portfolioTemplates, settingsTemplates, overviewTemplates, ordersTemplates,
 		signalsTemplates, optimizationTemplates, openAPIOnboardingTemplates,
-		positionPolicyTemplates, exitQuarantineTemplates,
+		positionPolicyTemplates, exitQuarantineTemplates, preTradeTemplates,
 	} {
 		t = template.Must(t.Parse(source))
 	}

@@ -439,6 +439,9 @@ func runConsole(cmd *cobra.Command, root *rootOptions, opts *consoleOptions) err
 		// capability block so the older dashboard source contract remains stable.
 		MarketSchedule: consoleMarketScheduleView{reader: consoleMarketScheduleSeam(root, reads)},
 
+		// 「사기 전 확인」(a241 L1) 읽기 — 같은 공유 해석기(reads) 위에서 시세 · 일봉 · 달력 · 환율만 읽음.
+		PreTrade: consolePreTradeView{reader: newConsolePreTradeReader(root, reads)},
+
 		// The overview's read-only view of the Guardian's ceilings (change
 		// console-operator-overview). Five numbers and a currency: this seam
 		// displays what the file says and can change none of it.
@@ -917,6 +920,30 @@ func (v consoleMarketScheduleView) Read(ctx context.Context) (console.MarketSche
 }
 
 var _ console.MarketScheduleReader = consoleMarketScheduleView{}
+
+// consolePreTradeView 는 「사기 전 확인」(a241 L1) 읽기를 console 타입으로 옮김. 읽기는 a241_pretrade_reads.go 에 있고,
+// internal/console 을 import 하는 파일은 이것 하나라는 규칙 때문에 값 옮겨 담기만 여기 둠. 건너가는 것은 숫자 · 문자열 · 시각뿐임.
+type consolePreTradeView struct{ reader *consolePreTradeReader }
+
+func (v consolePreTradeView) Read(ctx context.Context, market, symbol string) (console.PreTradeReading, error) {
+	data, err := v.reader.read(ctx, market, symbol)
+	if err != nil {
+		return console.PreTradeReading{}, err
+	}
+	out := console.PreTradeReading{
+		Last: data.Last, LastErr: data.LastErr,
+		Daily: data.Daily, DailyErr: data.DailyErr,
+		CalendarDate: data.CalendarDate, CalendarErr: data.CalendarErr,
+		USDKRW: data.USDKRW, FXErr: data.FXErr,
+		TrailingFloor: data.TrailingFloor, TrailingFloorErr: data.TrailingFloorErr,
+	}
+	if data.HasRegular {
+		out.Regular = &console.PreTradeSession{Open: data.RegularOpen, Close: data.RegularClose}
+	}
+	return out, nil
+}
+
+var _ console.PreTradeReader = consolePreTradeView{}
 
 // newConsoleHoldings builds the console's holdings reader.
 //
