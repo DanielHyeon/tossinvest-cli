@@ -92,6 +92,29 @@
         }
       }
     },
+    "console": {
+      "description": "Operator console settings. buy_order gates the console's limit-buy route (change a241); both keys default closed and the console has no control that writes them.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "buy_order": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": false
+            },
+            "allowed_peers": {
+              "description": "Exact peer IP addresses (no CIDR) allowed to place a console limit buy. Empty means loopback only.",
+              "type": "array",
+              "items": { "type": "string" },
+              "default": []
+            }
+          }
+        }
+      }
+    },
     "engine": {
       "description": "Unattended trading engine settings. Ignored by tossctl itself.",
       "type": "object",

@@ -10,6 +10,7 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -80,6 +81,8 @@ type ptFieldError struct {
 // registerPreTrade 는 화면을 mux 에 올림 — session0 다음 readOnly(GET · HEAD 만, 그 밖은 405).
 func (c *Console) registerPreTrade(mux *http.ServeMux) {
 	mux.HandleFunc("/buy-check", c.session0(c.readOnly(c.handlePreTrade)))
+	// 콘솔 지정가 매수(a241 L3)의 확인 · 확정 POST 둘 — 상태 변경 route 와 같은 게이트(a241_buy_order.go).
+	c.registerBuyLimit(mux)
 }
 
 // preTradePage 는 화면 전체임. 이 화면은 공통 머리(nav · 상태 줄 · 공통 스타일)를 싣지 않음 — 사람 결정 ①(D1-7):
@@ -99,6 +102,11 @@ type preTradePage struct {
 	Errors           []ptFieldError
 	Focus            string
 	PriceErr, QtyErr string
+	// BuyOn 은 운영 설정에서 콘솔 매수가 켜짐(a241 L3) — 거짓이면 화면은 L1b 와 바이트 단위로 같음.
+	// BuyPeerOK 는 이 접속이 주문 peer 허용 목록 안, BuyNote 는 아닐 때의 문장, CSRF 는 「매수」 폼의 토큰,
+	// MaxShares 는 1회 상한 초과 때의 「300만 원 안에서는 최대 N주」 임.
+	BuyOn, BuyPeerOK         bool
+	BuyNote, CSRF, MaxShares string
 }
 
 func (c *Console) handlePreTrade(w http.ResponseWriter, r *http.Request) {
@@ -136,57 +144,17 @@ func (c *Console) handlePreTrade(w http.ResponseWriter, r *http.Request) {
 		page.MarketLabel = "한국"
 	}
 
-	fetch := c.preTradeRead(r.Context(), now, market, symbol)
-	in := preTradeInput{
-		Market: market, Symbol: symbol, Now: now, QuoteAt: fetch.At,
-		Reading: fetch.Reading,
-		// 계산에는 자르지 않은 원문을 넘김 — 길이 검사(hypotheticalNumber 32자)가 긴 값을 거부하게 함. 자른 값은 화면에 되돌려 보일 때만 씀.
-		Price: q.Get("price"),
-	}
+	amount, shares := "", q.Get("qty")
 	// 「주 수 / 금액」 라디오 하나가 수량 칸 하나의 뜻을 정함(자바스크립트 없음).
 	if page.By == "amount" {
-		in.Amount = q.Get("qty")
-	} else {
-		in.Shares = q.Get("qty")
+		amount, shares = shares, ""
 	}
-	page.Tried = now.In(ptKST).Format("15:04:05")
-	switch {
-	case !fetch.Present:
-		in.ReadErr, in.ReadSay, in.ReadPermanent = fetch.Err, fetch.Say, c.opts.PreTrade == nil
-	case fetch.Err != "" && now.Sub(fetch.At) >= preTradeStaleAfter:
-		// 오래된 시세로 판정하지 않음 — 판정 칸은 판정 못 함으로 돌림.
-		in.ReadErr = fmt.Sprintf("마지막 시세가 %d초 전 값이라 판정에 쓰지 않음 — %s", int(now.Sub(fetch.At)/time.Second), fetch.Err)
-		in.ReadSay = "마지막으로 읽은 시세가 오래돼 판정에 쓰지 않았어요."
-	case fetch.Err != "":
-		page.ReadNote = "새로 읽지 못해 " + fetch.At.In(ptKST).Format("15:04:05") + "(한국 시간)에 읽은 값을 보여 줘요."
-	}
-	if fetch.Present {
-		page.QuoteAt = fetch.At.In(ptKST).Format("15:04:05")
-	}
-	if c.opts.Settings != nil {
-		in.AdoptionWired = true
-		block, verdict, err := c.opts.Settings.Load()
-		in.Adoption, in.AdoptionVerdict = block, verdict
-		if err != nil {
-			in.AdoptionErr = err.Error()
-		}
-	}
-	in.LastSell, in.LastSellErr = c.preTradeLastSell(r.Context(), now, market, symbol)
-
-	// 종목명은 이력 화면과 같은 공유 캐시 · 같은 읽기 seam(InstrumentNames)으로 — 새 API 경로 없음.
-	hold, holdReason := c.verifyHold(now)
-	names, nameNotice := c.instrumentNames.get(r.Context(), c.opts.InstrumentNames,
-		[]InstrumentRef{{Market: market, Symbol: symbol}}, now, hold, holdReason)
-	page.Name = names[symbolKey(market, symbol)]
-
-	result := computePreTrade(in)
+	// 계산에는 자르지 않은 원문을 넘김 — 길이 검사(hypotheticalNumber 32자)가 긴 값을 거부하게 함. 자른 값은 화면에 되돌려 보일 때만 씀.
+	run := c.preTradeCompute(r.Context(), now, market, symbol, q.Get("price"), amount, shares)
+	page.Tried, page.QuoteAt, page.ReadNote, page.Name = run.tried, run.quoteAt, run.readNote, run.name
+	result := run.result
 	page.Result = &result
-	if page.Name == "" && nameNotice != "" {
-		result.Tech = append(result.Tech, "종목명 — "+nameNotice)
-	}
-	if fetch.Err != "" && in.ReadErr == "" {
-		result.Tech = append(result.Tech, "새 읽기 실패 — "+fetch.Err)
-	}
+	c.preTradeBuyLine(r, now, &page)
 	// 오류 요약은 화면에 있는 칸만 — 판정 못 함이면 가격 · 수량 폼이 없으므로 그 칸 오류는 싣지 않음.
 	if result.State != ptStateUnknown {
 		if msg := result.Errors["price"]; msg != "" {
@@ -206,6 +174,87 @@ func (c *Console) handlePreTrade(w http.ResponseWriter, r *http.Request) {
 	}
 	c.preTrade.remember(ptChip{Symbol: symbol, Name: page.Name})
 	c.render(w, "pretrade", page)
+}
+
+// preTradeBuyLine 은 콘솔 매수가 켜졌을 때만 「매수」 단추 · 오늘 누적 줄을 채움(꺼짐이면 아무것도 바꾸지 않음 — 바이트 동일).
+func (c *Console) preTradeBuyLine(r *http.Request, now time.Time, page *preTradePage) {
+	_, on, peerOK, _, why := c.buySettings(r)
+	if !on {
+		return
+	}
+	page.BuyOn, page.BuyPeerOK, page.CSRF = true, peerOK, c.csrf
+	if !peerOK {
+		page.BuyNote = why
+	}
+	res := page.Result
+	day, _ := buyDay(now)
+	spentLine := "오늘 콘솔 주문 금액을 읽지 못했어요(확정하지 않아요) / " + ptManWon(preTradeDailyCapKRW)
+	if lines, err := c.opts.BuyLimit.Ledger(); err == nil {
+		if spent, err := buySpentOn(lines, day); err == nil {
+			spentLine = "오늘 콘솔 주문 " + ptGroup(strconv.FormatInt(spent, 10)) + "원 / " + ptManWon(preTradeDailyCapKRW)
+		}
+	}
+	res.CapNote = strings.Replace(res.CapNote, preTradeDailyLine, spentLine, 1)
+	if res.Ticket.CapOver {
+		page.MaxShares = buyMaxShares(res.Ticket.TotalKRW, res.Ticket.Shares)
+	}
+}
+
+// preTradeRun 은 조회 한 번의 결과임 — GET 화면 · 확인(preview) · 확정(confirm)이 같은 읽기 · 계산을 씀(a241 L3).
+type preTradeRun struct {
+	in     preTradeInput
+	result preTradeResult
+	// name 은 종목명(못 읽으면 빈 값), tried · quoteAt 은 시도 · 시세 시각(한국 시간 HH:MM:SS), readNote 는 앞 읽기를 보이는 사유임.
+	name, tried, quoteAt, readNote string
+}
+
+// preTradeCompute 는 캐시를 거친 읽기 · 편입 설정 · 최근 매도 · 종목명을 모아 계산 한 번을 함.
+func (c *Console) preTradeCompute(ctx context.Context, now time.Time, market, symbol, price, amount, shares string) preTradeRun {
+	fetch := c.preTradeRead(ctx, now, market, symbol)
+	in := preTradeInput{
+		Market: market, Symbol: symbol, Now: now, QuoteAt: fetch.At,
+		Reading: fetch.Reading,
+		Price:   price, Amount: amount, Shares: shares,
+	}
+	run := preTradeRun{tried: now.In(ptKST).Format("15:04:05")}
+	switch {
+	case !fetch.Present:
+		in.ReadErr, in.ReadSay, in.ReadPermanent = fetch.Err, fetch.Say, c.opts.PreTrade == nil
+	case fetch.Err != "" && now.Sub(fetch.At) >= preTradeStaleAfter:
+		// 오래된 시세로 판정하지 않음 — 판정 칸은 판정 못 함으로 돌림.
+		in.ReadErr = fmt.Sprintf("마지막 시세가 %d초 전 값이라 판정에 쓰지 않음 — %s", int(now.Sub(fetch.At)/time.Second), fetch.Err)
+		in.ReadSay = "마지막으로 읽은 시세가 오래돼 판정에 쓰지 않았어요."
+	case fetch.Err != "":
+		run.readNote = "새로 읽지 못해 " + fetch.At.In(ptKST).Format("15:04:05") + "(한국 시간)에 읽은 값을 보여 줘요."
+	}
+	if fetch.Present {
+		run.quoteAt = fetch.At.In(ptKST).Format("15:04:05")
+	}
+	if c.opts.Settings != nil {
+		in.AdoptionWired = true
+		block, verdict, err := c.opts.Settings.Load()
+		in.Adoption, in.AdoptionVerdict = block, verdict
+		if err != nil {
+			in.AdoptionErr = err.Error()
+		}
+	}
+	in.LastSell, in.LastSellErr = c.preTradeLastSell(ctx, now, market, symbol)
+
+	// 종목명은 이력 화면과 같은 공유 캐시 · 같은 읽기 seam(InstrumentNames)으로 — 새 API 경로 없음.
+	hold, holdReason := c.verifyHold(now)
+	names, nameNotice := c.instrumentNames.get(ctx, c.opts.InstrumentNames,
+		[]InstrumentRef{{Market: market, Symbol: symbol}}, now, hold, holdReason)
+	run.name = names[symbolKey(market, symbol)]
+
+	result := computePreTrade(in)
+	if run.name == "" && nameNotice != "" {
+		result.Tech = append(result.Tech, "종목명 — "+nameNotice)
+	}
+	if fetch.Err != "" && in.ReadErr == "" {
+		result.Tech = append(result.Tech, "새 읽기 실패 — "+fetch.Err)
+	}
+	run.in, run.result = in, result
+	return run
 }
 
 // preTradeLastSell 은 운영 장부를 읽기 전용으로 열어(openJournal — 요청마다 mode=ro) 30일 안 마지막 매도를 읽음.

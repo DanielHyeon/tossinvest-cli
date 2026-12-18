@@ -240,6 +240,9 @@ type Options struct {
 	// PreTrade 는 「사기 전 확인」(a241 L1) 의 읽기 seam 임 — 종목 하나의 시세 · 일봉 · 달력 · 환율 · 추적 하한 토글을
 	// 숫자로 돌려주는 메서드 하나뿐이고 주문 · 설정 쓰기 능력은 없음. nil 이면 화면이 「seam 미배선」 을 보임.
 	PreTrade PreTradeReader
+	// BuyLimit 는 콘솔 지정가 매수(a241 L3)의 유일한 주문 능력임 — 매수 · 지정가 한 종류만 낼 수 있고(요청 타입에 방향 ·
+	// 주문 종류 칸이 없음) 정정 · 취소 · 매도 · 시장가 능력은 닿지 않음. nil 이면 주문 단추 · 주문 route 가 「콘솔 매수 꺼짐」.
+	BuyLimit BuyLimitDesk
 	// Performance is the derived performance.db read model. Its interface has one
 	// query method and exposes no collector, pruning, journal, broker, config, or
 	// operating-control capability.
@@ -414,6 +417,9 @@ type Console struct {
 	instrumentNames instrumentNameCache
 	// preTrade 는 「사기 전 확인」(a241) 의 종목별 TTL 캐시임 — Options.PreTrade 앞에 섬. 영값 그대로 씀(a241_pretrade_http.go).
 	preTrade preTradeCache
+	// buyTickets 는 콘솔 매수 확인 표지(1회용 · 5분)이고 buyMu 는 확정 한 건(누적 읽기 → 기록 → 발주 → 기록)을 한 줄로 세움(a241 L3).
+	buyTickets buyTicketStore
+	buyMu      sync.Mutex
 	// enginePolicy is the interval'd cache in front of the two engine reads the
 	// protection-line screens make. It exists so the number of open screens and
 	// how often they redraw stop being inputs to how much of the engine's single

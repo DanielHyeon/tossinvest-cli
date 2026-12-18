@@ -110,7 +110,7 @@ margin:0;background:var(--bc-bg);color:var(--bc-ink);font-family:system-ui,-appl
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="same-origin">
 <title>사기 전 확인 · tossctl console</title>
-<style>{{template "pretrade-style"}}</style>
+<style>{{template "pretrade-style"}}</style>{{if .BuyOn}}<style>{{template "pretrade-buy-style"}}</style>{{end}}
 </head><body data-screen="buy-check">
 <header><div class="bar"><a class="back" href="/">‹ 콘솔</a><h1>사기 전 확인</h1></div>
 <form class="search" method="get" action="/buy-check"><label for="symbol">종목 코드</label><input id="symbol" name="symbol" value="{{.Symbol}}" maxlength="12" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="종목 코드" required{{if .SymbolErr}} aria-invalid="true" aria-describedby="symbol-err"{{end}}{{if eq .Focus "symbol"}} autofocus{{end}}><button type="submit">조회</button></form>
@@ -133,7 +133,7 @@ margin:0;background:var(--bc-bg);color:var(--bc-ink);font-family:system-ui,-appl
 <dt>수량</dt><dd class="num">{{if .Total.Known}}{{.Shares.Text}} · {{.Total.Text}}{{if ne .Market "KR"}}{{if .TotalKRW.Known}} ({{.TotalKRW.Text}}){{end}}{{end}}{{with .CapTag}}<span class="tag {{if $.Result.CapOver}}over{{else}}ok{{end}}">{{.}}</span>{{end}}{{else}}<span class="ask">{{.Total.Note}}</span>{{end}}<small>{{.CapNote}}</small></dd>
 {{if .Trailing.Known}}<dt>오르면</dt><dd class="num rise">{{.Trailing.Text}}<small>{{.Trailing.Note}}</small></dd>{{end}}</dl>
 {{with .Resold}}{{if .Warn}}<p class="resold num">이 종목을 <b>{{.Date}}</b>에 <b>{{.Price}}</b>에 팔았어요. 지금 사면 판 값보다 비싸게 다시 사는 거예요.</p>{{else}}<p class="sold num">최근 매도: {{.Date}} {{.Price}}</p>{{end}}{{end}}
-<p class="fresh num">{{$.QuoteAt}} 시세 기준 (한국 시간)</p>{{with $.ReadNote}}<p class="fresh">{{.}}</p>{{end}}</div></section>
+<p class="fresh num">{{$.QuoteAt}} 시세 기준 (한국 시간)</p>{{with $.ReadNote}}<p class="fresh">{{.}}</p>{{end}}{{if $.BuyOn}}{{template "pretrade-buy-go" $}}{{end}}</div></section>
 <section class="card change" aria-labelledby="chg"><h2 id="chg">가격 · 수량 바꾸기</h2>
 <form method="get" action="/buy-check"><input type="hidden" name="symbol" value="{{.Symbol}}">
 <fieldset><legend>수량 입력 방식</legend><label class="seg"><input type="radio" name="by" value="shares"{{if ne $.By "amount"}} checked{{end}}><span>주 수</span></label><label class="seg"><input type="radio" name="by" value="amount"{{if eq $.By "amount"}} checked{{end}}><span>금액</span></label></fieldset>
@@ -148,6 +148,56 @@ margin:0;background:var(--bc-bg);color:var(--bc-ink);font-family:system-ui,-appl
 {{if .Tech}}<p>기술 정보</p><ul class="tech">{{range .Tech}}<li>{{.}}</li>{{end}}</ul>{{end}}</details>
 {{end}}
 <details><summary>기업가치 적정가</summary><p>아직 연결하지 않았어요. 재무 자료를 붙이면 여기에 보여 드려요.</p></details>
-<details><summary>이 화면의 경계</summary><p>이 화면은 조회만 해요. 주문은 토스 앱에서 합니다.</p></details>
+<details><summary>이 화면의 경계</summary><p>{{if .BuyOn}}이 화면에서는 지정가 매수만 할 수 있어요. 「매수」 뒤 확인 화면에서 「확정」을 눌러야 주문이 나가요. 1회 300만 원 · 하루 5,000만 원까지이고, 매도 · 정정 · 취소는 토스 앱에서 합니다.{{else}}이 화면은 조회만 해요. 주문은 토스 앱에서 합니다.{{end}}</p></details>
+</main></body></html>{{end}}
+
+{{define "pretrade-buy-style"}}
+[data-screen=buy-check] form.buy-go{margin:16px 0 0}
+[data-screen=buy-check] form.buy-go .btn,[data-screen=buy-check] form.go .btn{width:100%}
+[data-screen=buy-check] .buy-note{margin:14px 0 0;color:var(--bc-ink2);font-size:14px}
+[data-screen=buy-check] .blocked{margin:16px 0 0;padding:12px 14px;border-radius:12px;background:var(--bc-stop-tag-bg);color:var(--bc-ink);font-weight:600;font-size:15px}
+[data-screen=buy-check] .btn[disabled]{background:var(--bc-muted-bg);color:var(--bc-ink2);width:100%;margin-top:12px}
+[data-screen=buy-check] form.go{margin:16px 0 0}
+[data-screen=buy-check] .result p{margin:8px 0 0;color:var(--bc-ink2);font-size:15px}
+[data-screen=buy-check] .result a{color:var(--bc-blue);font-weight:600}
+{{end}}
+
+{{define "pretrade-buy-go"}}{{if .BuyPeerOK}}{{with .Result}}{{if and .Ticket.Price .Ticket.Shares}}<form method="post" action="/buy-check/preview" class="buy-go"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="symbol" value="{{.Symbol}}"><input type="hidden" name="price" value="{{$.Price}}"><input type="hidden" name="by" value="{{$.By}}"><input type="hidden" name="qty" value="{{$.Qty}}"><button class="btn" type="submit">매수</button></form>{{with $.MaxShares}}<p class="buy-note">{{.}}</p>{{end}}{{else}}<p class="buy-note">살 가격과 주 수를 정하면 「매수」를 누를 수 있어요.</p>{{end}}{{end}}{{else}}<p class="buy-note">{{.BuyNote}}</p>{{end}}{{end}}
+
+{{define "pretrade-confirm"}}<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="same-origin">
+<title>주문 확인 · tossctl console</title>
+<style>{{template "pretrade-style"}}</style><style>{{template "pretrade-buy-style"}}</style>
+</head><body data-screen="buy-check">
+<header><div class="bar"><a class="back" href="/buy-check?symbol={{.Symbol}}">‹ 다시 보기</a><h1>주문 확인</h1></div></header><main>
+<section class="card" aria-labelledby="who"><p class="who" id="who"><b>{{if .Name}}{{.Name}}{{else}}{{.Symbol}}{{end}}</b><span>{{if .Name}}{{.Symbol}} · {{end}}{{.MarketLabel}}</span></p>
+{{with .Result}}<span class="state {{.State}}">{{.StateLabel}}</span><p class="state-why">{{range .Why}}{{if .Strong}}<b class="num">{{.Text}}</b>{{else}}{{.Text}}{{end}}{{end}}</p>
+{{if and (eq .State "offhours") .ChaseLine}}<p class="state-why">{{range .ChaseLine}}{{if .Strong}}<b class="num">{{.Text}}</b>{{else}}{{.Text}}{{end}}{{end}}</p>{{end}}
+<div class="ticket"><dl class="rows"><dt>지정가</dt><dd class="num">{{if $.PriceText}}{{$.PriceText}}{{else}}<span class="ask">{{.Price.Note}}</span>{{end}}</dd>
+<dt>수량</dt><dd class="num">{{if $.SharesText}}{{$.SharesText}}{{else}}<span class="ask">{{.Shares.Note}}</span>{{end}}</dd>
+<dt>총액</dt><dd class="num">{{if $.TotalText}}{{$.TotalText}}{{else}}<span class="ask">{{.Total.Note}}</span>{{end}}</dd>
+<dt>손절선</dt><dd class="num">{{if .Stop.Known}}{{.Stop.Text}}<span class="tag stop">{{.StopTag}}</span>{{with .StopNote}}<small>{{.}}</small>{{end}}{{else}}<span class="ask">{{.Stop.Note}}</span>{{end}}{{if .AdoptionWarn}}<small class="warn">{{.Adoption}}</small>{{end}}</dd>
+<dt>상한</dt><dd class="num">1회 300만 원<small>{{if $.SpentLine}}{{$.SpentLine}}{{else}}오늘 콘솔 주문 금액을 읽지 못했어요{{end}}</small></dd></dl>
+{{with .PriceWarn}}<p class="pwarn">{{.}}</p>{{end}}
+<p class="fresh num">{{$.QuoteAt}} 시세 기준 (한국 시간)</p></div>{{end}}
+{{with .TradingNote}}<p class="buy-note">{{.}}</p>{{end}}
+{{if .Ticket}}<form method="post" action="/buy-check/confirm" class="go"><input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="ticket" value="{{.Ticket}}"><input type="hidden" name="symbol" value="{{.Symbol}}"><input type="hidden" name="price" value="{{.FormPrice}}"><input type="hidden" name="qty" value="{{.FormQty}}"><input type="hidden" name="side" value="buy"><input type="hidden" name="type" value="limit"><button class="btn" type="submit">{{.Button}}</button></form>
+<p class="buy-note">「확정」을 누르면 바로 주문이 나가요. 이 확인은 5분 동안 한 번만 쓸 수 있어요.</p>
+{{else}}<p class="blocked" role="alert">{{.Blocked}}</p>{{with .MaxShares}}<p class="buy-note">{{.}}</p>{{end}}<button class="btn" type="button" disabled>{{if .Button}}{{.Button}}{{else}}확정{{end}}</button>{{end}}
+</section></main></body></html>{{end}}
+
+{{define "pretrade-result"}}<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="same-origin">
+<title>주문 결과 · tossctl console</title>
+<style>{{template "pretrade-style"}}</style><style>{{template "pretrade-buy-style"}}</style>
+</head><body data-screen="buy-check">
+<header><div class="bar"><a class="back" href="/buy-check{{with .Symbol}}?symbol={{.}}{{end}}">‹ 사기 전 확인</a><h1>주문 결과</h1></div></header><main>
+<section class="card result" role="status"><p class="who"><b>{{.Title}}</b></p>{{with .Number}}<p>주문 번호 <b class="num">{{.}}</b></p>{{end}}{{range .Lines}}<p>{{.}}</p>{{end}}</section>
 </main></body></html>{{end}}
 `

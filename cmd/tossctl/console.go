@@ -442,6 +442,10 @@ func runConsole(cmd *cobra.Command, root *rootOptions, opts *consoleOptions) err
 		// 「사기 전 확인」(a241 L1) 읽기 — 같은 공유 해석기(reads) 위에서 시세 · 일봉 · 달력 · 환율만 읽음.
 		PreTrade: consolePreTradeView{reader: newConsolePreTradeReader(root, reads)},
 
+		// 콘솔 지정가 매수(a241 L3) — 같은 공유 해석기(reads) 위의 발주 전용 창구. 기본 꺼짐(console.buy_order.enabled),
+		// 켜는 것은 운영 설정 파일로만(사람). 매수 · 지정가 한 종류만 내고 정정 · 취소 · 매도 능력은 건너가지 않음.
+		BuyLimit: consoleBuyLimitSeam(root, reads),
+
 		// The overview's read-only view of the Guardian's ceilings (change
 		// console-operator-overview). Five numbers and a currency: this seam
 		// displays what the file says and can change none of it.
@@ -941,6 +945,37 @@ func (v consolePreTradeView) Read(ctx context.Context, market, symbol string) (c
 		out.Regular = &console.PreTradeSession{Open: data.RegularOpen, Close: data.RegularClose}
 	}
 	return out, nil
+}
+
+// consoleBuyLimitSeam 은 콘솔 매수 창구(a241_console_buy.go)를 콘솔 타입으로 옮김. 창구를 못 만들면 nil(콘솔 매수 꺼짐) —
+// 타입 있는 nil 이 인터페이스에 들어가 「배선됨」 으로 보이지 않게 구체 포인터에서 거름(위 seam 들과 같은 관례).
+func consoleBuyLimitSeam(root *rootOptions, shared *consoleBroker) console.BuyLimitDesk {
+	if d := newConsoleBuyDesk(root, shared); d != nil {
+		return consoleBuyLimitView{desk: d}
+	}
+	return nil
+}
+
+// consoleBuyLimitView 는 창구의 메서드 다섯만 콘솔에 건넴 — 공식 클라이언트 · trading.Service 는 건너가지 않음.
+type consoleBuyLimitView struct{ desk *consoleBuyDesk }
+
+func (v consoleBuyLimitView) Settings() (console.DeskSettings, error) {
+	enabled, peers, open, err := v.desk.settings()
+	if err != nil {
+		return console.DeskSettings{}, err
+	}
+	return console.DeskSettings{Enabled: enabled, AllowedPeers: peers, TradingOpen: open}, nil
+}
+
+func (v consoleBuyLimitView) Ledger() ([]string, error) { return v.desk.lines() }
+
+func (v consoleBuyLimitView) Append(line string) error { return v.desk.appendLine(line) }
+
+func (v consoleBuyLimitView) Ready(ctx context.Context) error { return v.desk.ready(ctx) }
+
+func (v consoleBuyLimitView) Submit(ctx context.Context, t console.DeskTicket) (console.DeskReceipt, error) {
+	number, sent, err := v.desk.submit(ctx, t.Market, t.Symbol, t.Shares, t.Price, t.Key)
+	return console.DeskReceipt{Number: number, Sent: sent}, err
 }
 
 var _ console.PreTradeReader = consolePreTradeView{}
