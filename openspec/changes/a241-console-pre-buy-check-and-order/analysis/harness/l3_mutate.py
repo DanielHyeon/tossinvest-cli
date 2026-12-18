@@ -24,6 +24,7 @@ T = "cmd/tossctl/a241_console_buy.go"
 G = "internal/config/a241_console_buy_order.go"
 P = "internal/console/a241_pretrade.go"
 V = "cmd/tossctl/console.go"
+TM = "internal/console/a241_pretrade_templates.go"
 
 CONSOLE = (["./internal/console/"], "A241|TestEveryStateChanging|TestNoRouteNames|TestEveryCapability|TestTheSeamsWith|TestTheTabsAdd|TestNoCapabilityReaches")
 TOSSCTL = (["./cmd/tossctl/"], "A241")
@@ -64,14 +65,12 @@ mut("X17", "해시에서 수량 뺌", CONSOLE, (C, "\t\tpriceText, strconv.Forma
 mut("X18", "종목명 없음 검사 끔(확정)", CONSOLE, (C, "\tif strings.TrimSpace(ticket.name) == \"\" {\n", "\tif false {\n"))
 mut("X19", "시장 검사 끔", CONSOLE,
     (C, "\tif ticket.market != verifylive.MarketKR && ticket.market != verifylive.MarketUS {\n", "\tif false {\n"))
-mut("X20", "판정 못 함 검사 끔(확정)", CONSOLE,
-    (C, "\tif run.result.State == ptStateUnknown {\n\t\trefuse(", "\tif false {\n\t\trefuse("))
+mut("X20", "안전 기준 검사 끔(확정)", CONSOLE, (C, "\tif gaps := buySafetyGaps(run.result); len(gaps) > 0 {\n", "\tif gaps := buySafetyGaps(run.result); false && len(gaps) > 0 {\n"))
 mut("X21", "수량 글자 규칙 뺌", CONSOLE,
     (C, "\tif !deskSharesPattern.MatchString(qtyText) || ticket.shares <= 0 {\n", "\tif ticket.shares <= 0 {\n"))
 mut("X22", "호가 단위 검사 끔", CONSOLE,
     (C, "ptFloorTick(ticket.price, ticket.market).Cmp(ticket.price) != 0 {\n", "false {\n"))
-mut("X23", "지금 환율 없으면 표지 값으로", CONSOLE,
-    (C, "\tif fresh == nil {\n\t\trefuse(", "\tif fresh == nil {\n\t\tfresh = big.NewInt(ticket.totalKRW)\n\t}\n\tif false {\n\t\trefuse("))
+# X23(지금 환율 없으면 표지 값으로)은 D1-9 뒤 빠짐 — 환율 없음은 안전 기준(D17)이 먼저 막아 그 갈래는 닿지 않는 nil 방어가 됨(동등 변이).
 mut("X24", "지금 환율이 높아도 표지 값", CONSOLE, (C, "\tif fresh.IsInt64() && fresh.Int64() > krw {\n", "\tif false {\n"))
 mut("X25", "1회 상한 경계 > → >=", CONSOLE, (C, "\tif krw > preTradeOnceCapKRW {\n", "\tif krw >= preTradeOnceCapKRW {\n"))
 mut("X26", "1회 상한 끔(확정)", CONSOLE, (C, "\tif krw > preTradeOnceCapKRW {\n", "\tif false {\n"))
@@ -102,24 +101,22 @@ mut("X34", "순서: 하루 누적 검사를 발주 뒤로(검사 자체 없앰�
 # --- 결과 처리 -----------------------------------------------------------------------
 mut("X35", "게이트가 막은 결과를 브로커 오류로", CONSOLE, (C, "\tcase !receipt.Sent:\n", "\tcase false:\n"))
 mut("X36", "브로커 오류 원문을 화면에", CONSOLE,
-    (C, "\t\tdetail = []string{\"토스 앱에서 접수됐는지 먼저 확인하세요. 확인하기 전에 같은 주문을 다시 내지 마세요.\"}\n",
+    (C, "\t\tdetail = []string{\"토스 앱에서 접수됐는지 먼저 확인하세요. 확인하기 전에 같은 주문을 다시 내지 마세요.\",\n\t\t\t\"이 주문은 오늘 콘솔 주문 금액에 들어가요(접수됐을 수 있어서).\"}\n",
      "\t\tdetail = []string{submitErr.Error()}\n"))
 mut("X37", "결과 기록 실패를 숨김", CONSOLE, (C, "\t\ttitle = title + \" — 접수됐지만 기록 실패\"\n", ""))
 # --- 하루 누적 셈(buySpentOn) ------------------------------------------------------------
-mut("X38", "결과 줄 없는 발주를 세지 않음", CONSOLE, (C, "\tfor _, krw := range open {\n\t\ttotal += krw\n\t}\n", "\tfor range open {\n\t}\n"))
-mut("X39", "브로커 오류를 누적에 셈", CONSOLE,
-    (C, "\t\tcase buyResultNotSent, buyResultBrokerError:\n\t\t\tdelete(open, l.Key)\n",
-     "\t\tcase buyResultNotSent:\n\t\t\tdelete(open, l.Key)\n\t\tcase buyResultBrokerError:\n\t\t\tdelete(open, l.Key)\n\t\t\ttotal += l.TotalKRW\n"))
+mut("X38", "결과 없는 발주를 세지 않음", CONSOLE, (C, "\tfor key, krw := range open {\n\t\tcount(key, krw)\n\t}\n", "\tfor range open {\n\t}\n"))
+mut("X39", "결과 모름을 다시 누적에서 뺌", CONSOLE,
+    (C, "\t\tcase buyResultAccepted, buyResultBrokerError:\n", "\t\tcase buyResultAccepted:\n"),
+    (C, "\t\tcase buyResultNotSent, buyResultBrokerRefused:\n", "\t\tcase buyResultNotSent, buyResultBrokerRefused, buyResultBrokerError:\n"))
 mut("X40", "날짜 거름 뺌", CONSOLE, (C, "\t\tif l.Day != day {\n\t\t\tcontinue\n\t\t}\n", ""))
 mut("X41", "못 읽는 줄 건너뜀", CONSOLE,
     (C, "\t\tif err := dec.Decode(&l); err != nil {\n\t\t\treturn 0,", "\t\tif err := dec.Decode(&l); err != nil {\n\t\t\tcontinue\n\t\t}\n\t\tif err := error(nil); err != nil {\n\t\t\treturn 0,"))
 mut("X42", "모르는 칸 허용", CONSOLE, (C, "\t\tdec.DisallowUnknownFields()\n", ""))
-mut("X43", "거부 줄도 누적에 셈", CONSOLE,
-    (C, "\t\tcase buyResultAccepted:\n\t\t\tdelete(open, l.Key)\n\t\t\ttotal += l.TotalKRW\n",
-     "\t\tcase buyResultAccepted, buyResultRejected:\n\t\t\tdelete(open, l.Key)\n\t\t\ttotal += l.TotalKRW\n"))
+mut("X43", "거부 줄도 누적에 셈", CONSOLE, (C, "\t\tcase buyResultAccepted, buyResultBrokerError:\n", "\t\tcase buyResultAccepted, buyResultBrokerError, buyResultRejected:\n"))
 mut("X44", "날짜를 UTC 로", CONSOLE, (C, "\tkst := now.In(ptKST)\n", "\tkst := now.UTC()\n"))
 # --- 확인 화면(preview) ---------------------------------------------------------------
-mut("X45", "확인: 판정 못 함에도 표지", CONSOLE, (C, "\tcase res.State == ptStateUnknown:\n\t\tpage.Blocked", "\tcase false:\n\t\tpage.Blocked"))
+mut("X45", "확인: 안전 기준 미확인에도 표지", CONSOLE, (C, "\tcase len(gaps) > 0:\n\t\tpage.Blocked = buySafetyText(gaps)\n", "\tcase false:\n\t\tpage.Blocked = buySafetyText(gaps)\n"))
 mut("X46", "확인: 종목명 없음에도 표지", CONSOLE, (C, "\tcase run.name == \"\":\n", "\tcase false:\n"))
 mut("X47", "확인: 1회 초과에도 표지", CONSOLE, (C, "\tcase tk.CapOver:\n", "\tcase false:\n"))
 mut("X48", "확인: trading 게이트 꺼져도 표지", CONSOLE, (C, "\tcase !settings.TradingOpen:\n\t\tpage.Blocked", "\tcase false:\n\t\tpage.Blocked"))
@@ -137,12 +134,12 @@ mut("X54", "「buy」 예외를 접두로", CONSOLE,
      "\t\tif verb == \"buy\" && strings.HasPrefix(r.Path, \"/buy-check/\") && r.CSRFGated {\n"))
 # --- 적대 리뷰 뒤 수리 ------------------------------------------------------------------
 mut("X55", "거부 줄 상한 끔", CONSOLE, (C, "\tif today >= buyLedgerRejectCap {\n", "\tif today < 0 {\n"))
-mut("X56", "셈하는 줄의 1회 상한 검사 끔", CONSOLE,
-    (C, "\t\tif (l.Result == buyResultSubmitting || l.Result == buyResultAccepted) && l.TotalKRW > preTradeDailyCapKRW {\n", "\t\tif false {\n"))
+mut("X56", "셈하는 줄의 금액 상한 검사 끔", CONSOLE,
+    (C, "\t\tif (l.Result == buyResultSubmitting || l.Result == buyResultAccepted || l.Result == buyResultBrokerError) && l.TotalKRW > preTradeDailyCapKRW {\n", "\t\tif false {\n"))
 mut("X57", "확정 줄 세우기(TryLock → Lock)", CONSOLE,
     (C, "\tif !c.buyMu.TryLock() {\n", "\tc.buyMu.Lock()\n\tif false {\n"))
 mut("X58", "거부 줄 금액 상한을 모든 줄에", CONSOLE,
-    (C, "\t\tif (l.Result == buyResultSubmitting || l.Result == buyResultAccepted) && l.TotalKRW > preTradeDailyCapKRW {\n",
+    (C, "\t\tif (l.Result == buyResultSubmitting || l.Result == buyResultAccepted || l.Result == buyResultBrokerError) && l.TotalKRW > preTradeDailyCapKRW {\n",
      "\t\tif l.TotalKRW > preTradeDailyCapKRW {\n"))
 # --- gstack review(전문 · 적대 패스) 뒤 보강 ------------------------------------------------
 mut("X59", "발주 직전 표지 만료 재확인 끔", CONSOLE, (C, "\tcase late.Sub(ticket.issued) >= buyTicketTTL:\n", "\tcase false:\n"))
@@ -152,9 +149,8 @@ mut("X62", "거부 줄 상한을 그날 아닌 줄로 안 셈(늘 0)", CONSOLE, 
 mut("X63", "기록 금액을 큰 쪽으로 안 바꿈", CONSOLE, (C, "\tattempt.TotalKRW = krw\n", ""))
 mut("X64", "큰 쪽 대신 지금 값", CONSOLE, (C, "\tif fresh.IsInt64() && fresh.Int64() > krw {\n", "\tif fresh.IsInt64() && fresh.Int64() != krw {\n"))
 mut("X65", "int64 넘는 환산 갈래 뺌", CONSOLE, (C, "\t} else if !fresh.IsInt64() {\n\t\tkrw = preTradeDailyCapKRW + 1\n\t}\n", "\t}\n"))
-mut("X66", "접수 줄이 발주 전 줄을 지우지 않음(두 번 셈)", CONSOLE,
-    (C, "\t\tcase buyResultAccepted:\n\t\t\tdelete(open, l.Key)\n", "\t\tcase buyResultAccepted:\n"))
-mut("X67", "확정: 신호 없음 말고는 다 거부", CONSOLE, (C, "\tif run.result.State == ptStateUnknown {\n\t\trefuse(", "\tif run.result.State != ptStateNone {\n\t\trefuse("))
+# X66(접수 줄이 발주 전 줄을 지우지 않음)은 r5 에서 동등 변이로 살아 그 delete 를 지움 — 같은 시도의 금액을 count 가 큰 값 하나로 접으므로 delete 는 결과를 바꾸지 않았음.
+mut("X67", "확정: 신호 없음 말고는 다 거부", CONSOLE, (C, "\tif gaps := buySafetyGaps(run.result); len(gaps) > 0 {\n", "\tif gaps := buySafetyGaps(run.result); len(gaps) > 0 || run.result.State != ptStateNone {\n"))
 mut("X68", "상태 순서: 판정 못 함을 추격보다 먼저", CONSOLE,
     (P, "\tcase usageChase:\n\t\tout.State = ptStateChase\n\tcase len(out.Unjudged) > 0:\n\t\tout.State = ptStateUnknown\n",
      "\tcase len(out.Unjudged) > 0:\n\t\tout.State = ptStateUnknown\n\tcase usageChase:\n\t\tout.State = ptStateChase\n"))
@@ -163,8 +159,41 @@ mut("X70", "결과 모름 + 기록 실패를 「접수됐지만」 으로", CONS
 mut("X71", "US 확인 화면 원화 환산 뺌", CONSOLE, (C, "\t\t\tpage.TotalText += \" · 약 \" + ptGroup(tk.TotalKRW.String()) + \"원\"\n", ""))
 mut("X72", "확인: 검증 중에도 표지", CONSOLE, (C, "\tcase hold:\n", "\tcase hold && false:\n"))
 mut("X73", "확인: 금액 모드 무시", CONSOLE, (C, "\tif r.PostFormValue(\"by\") == \"amount\" {\n", "\tif r.PostFormValue(\"by\") == \"never\" {\n"))
-mut("V01", "어댑터가 Sent 를 늘 참으로", TOSSCTL, (V, "Sent: sent}, err", "Sent: sent || true}, err"))
+mut("V01", "어댑터가 Sent 를 늘 참으로", TOSSCTL, (V, "Sent: sent, Rejected:", "Sent: sent || true, Rejected:"))
 mut("Y16", "게이트 밖 오류 원문을 문장에", TOSSCTL, (T, "\t\treturn \"\", false, errors.New(\"주문 설정을 읽지 못했어요\")\n", "\t\treturn \"\", false, err\n"))
+# --- 사람 결정 D1-9(결과 모름 누적 · 10분 같은 키 · 안전 기준) ------------------------------------
+mut("D01", "멱등 키를 무작위로", CONSOLE, (C, "\treturn buyKeyPrefix + base32.StdEncoding.EncodeToString(sum[:15])\n", "\t_, _ = sum, base32.StdEncoding\n\treturn buyKeyPrefix + newToken(15)\n"))
+mut("D02", "창을 내리지 않음(시각 그대로)", CONSOLE, (C, "\twindow := now.UTC().Truncate(buyKeyWindow)\n", "\twindow := now.UTC()\n"))
+mut("D03", "창 10분 → 11분", CONSOLE, (C, "\tbuyKeyWindow = 10 * time.Minute\n", "\tbuyKeyWindow = 11 * time.Minute\n"))
+mut("D04", "키에서 가격 뺌", CONSOLE, (C, "market, symbol, priceText,\n", "market, symbol,\n"))
+mut("D05", "키에서 수량 뺌", CONSOLE, (C, "\t\tstrconv.FormatInt(shares, 10), window.Format(time.RFC3339)}", "\t\twindow.Format(time.RFC3339)}"))
+mut("D06", "키에서 종목 뺌", CONSOLE, (C, "\"a241-console-buy-key\", market, symbol, priceText,", "\"a241-console-buy-key\", market, priceText,"))
+mut("D07", "키에서 시장 뺌", CONSOLE, (C, "\"a241-console-buy-key\", market, symbol, priceText,", "\"a241-console-buy-key\", symbol, priceText,"))
+mut("D08", "같은 키를 두 번 셈", CONSOLE, (C, "\t\tif cur, ok := counted[key]; !ok || krw > cur {\n\t\t\tcounted[key] = krw\n\t\t}\n", "\t\tcounted[key+strconv.Itoa(len(counted))] = krw\n"))
+mut("D09", "같은 키의 열린 앞 시도를 셈하지 않고 덮어씀", CONSOLE, (C, "\t\t\tif prev, ok := open[l.Key]; ok {\n\t\t\t\tcount(l.Key, prev)\n\t\t\t}\n", ""))
+mut("D10", "브로커 거절도 셈", CONSOLE,
+    (C, "\t\tcase buyResultAccepted, buyResultBrokerError:\n", "\t\tcase buyResultAccepted, buyResultBrokerError, buyResultBrokerRefused:\n"),
+    (C, "\t\tcase buyResultNotSent, buyResultBrokerRefused:\n", "\t\tcase buyResultNotSent:\n"))
+mut("D11", "안전 기준: 장 시간 끔", CONSOLE, (C, "\tif !res.Session.Known {\n", "\tif false {\n"))
+mut("D12", "안전 기준: 지금가 끔", CONSOLE, (C, "\tif !res.Last.Known {\n\t\tgaps = append", "\tif false {\n\t\tgaps = append"))
+mut("D13", "안전 기준: 추격 한도 끔", CONSOLE, (C, "\tif !res.ChaseLimit.Known || !res.Usage.Known {\n", "\tif false {\n"))
+mut("D14", "안전 기준: 추격 배수 빼먹음", CONSOLE, (C, "\tif !res.ChaseLimit.Known || !res.Usage.Known {\n", "\tif !res.ChaseLimit.Known {\n"))
+mut("D15", "안전 기준: 손절선 끔", CONSOLE, (C, "\tif res.Ticket.Price != nil && (!res.Stop.Known || !res.Trailing.Known) {\n", "\tif false {\n"))
+mut("D16", "안전 기준: 추적 하한 빼먹음", CONSOLE, (C, "(!res.Stop.Known || !res.Trailing.Known)", "(!res.Stop.Known)"))
+mut("D17", "안전 기준: 환율 끔", CONSOLE, (C, "res.Ticket.Total != nil && res.Ticket.TotalKRW == nil {\n", "false {\n"))
+mut("D18", "적정가를 안전 기준에 넣음", CONSOLE, (C, "\treturn gaps\n}\n\n// buySafetyText", "\treturn append(gaps, \"기업가치 적정가\")\n}\n\n// buySafetyText"))
+mut("D19", "브로커 거절 갈래 끔(결과 모름으로)", CONSOLE, (C, "\tcase receipt.Rejected:\n", "\tcase false:\n"))
+mut("D20", "결과 모름 화면의 누적 안내 뺌", CONSOLE, (C, ",\n\t\t\t\"이 주문은 오늘 콘솔 주문 금액에 들어가요(접수됐을 수 있어서).\"}", "}"))
+mut("D21", "확인 화면 중복 방지 줄 뺌", CONSOLE, (TM, "<p class=\"buy-note\">같은 종목 · 가격 · 수량으로 10분 안에 다시 주문하면 중복으로 보고 한 번만 나가요.</p>", ""))
+mut("D22", "거절 판정: 4xx 코드 안 봄", TOSSCTL, (T, "\tcase errors.As(err, &api):\n\t\tstatus = api.Code\n", "\tcase errors.As(err, &api):\n\t\treturn false\n"))
+mut("D23", "거절 판정: 429 도 거절로", TOSSCTL, (T, "\tcase errors.Is(err, official.ErrAuth), errors.Is(err, official.ErrIPNotAllowed):\n\t\tstatus = 401\n", "\tcase errors.Is(err, official.ErrAuth), errors.Is(err, official.ErrIPNotAllowed):\n\t\tstatus = 401\n\tcase errors.Is(err, official.ErrRateLimited):\n\t\treturn true\n"))
+mut("D24", "어댑터: 보내지 않은 거부도 거절 판정", TOSSCTL, (V, "Rejected: sent && consoleBuyBrokerRefused(err)", "Rejected: true"))
+mut("D25", "거절 판정: 모든 4xx 를 거절로", TOSSCTL, (T, "\treturn journal.ClassifyHTTPMutation(journal.SendComplete, status, nil).Class == journal.DispatchRejected\n", "\treturn status >= 400 && status < 500\n"))
+mut("D26", "거절 판정: 401/403 빼먹음", TOSSCTL, (T, "\tcase errors.Is(err, official.ErrAuth), errors.Is(err, official.ErrIPNotAllowed):\n\t\tstatus = 401\n", ""))
+mut("D27", "거절 판정: 안 보냄 빼먹음", TOSSCTL, (T, "\tif errors.Is(err, accountbudget.ErrNotSent) {\n\t\treturn true\n\t}\n", ""))
+mut("D28", "발주 직전 키 칸 확인 끔", CONSOLE, (C, "\tcase buyIdempotencyKey(ticket.market, ticket.symbol, ticket.priceText, ticket.shares, late.Add(buyKeyEdge)) != ticket.key:\n", "\tcase false:\n"))
+mut("D29", "칸 끝 여유 끔", CONSOLE, (C, "\tbuyKeyEdge = 10 * time.Second\n", "\tbuyKeyEdge = 0\n"))
+mut("D30", "같은 키는 큰 금액 대신 처음 금액", CONSOLE, (C, "!ok || krw > cur {\n", "!ok || cur < 0 {\n"))
 # --- cmd/tossctl 창구 -----------------------------------------------------------------
 mut("Y01", "방향 buy → sell", TOSSCTL, (T, "\t\tSymbol: symbol, Side: \"buy\", OrderType: \"limit\",\n", "\t\tSymbol: symbol, Side: \"sell\", OrderType: \"limit\",\n"))
 mut("Y02", "종류 limit → market", TOSSCTL, (T, "\t\tSymbol: symbol, Side: \"buy\", OrderType: \"limit\",\n", "\t\tSymbol: symbol, Side: \"buy\", OrderType: \"market\",\n"))

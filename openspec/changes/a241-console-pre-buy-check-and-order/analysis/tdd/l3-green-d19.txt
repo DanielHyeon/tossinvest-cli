@@ -1,0 +1,28 @@
+# a241 L3 D1-9 GREEN — HEAD eec30feaa
+HEAD eec30feaa 2026-12-18T17:51:27+09:00
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/console	73.607s
+ok  	github.com/JungHoonGhae/tossinvest-cli/cmd/tossctl	74.160s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/config	0.031s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/accountbudgetruntime	24.499s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/trading	0.003s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/hybrid	0.004s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/official	4.505s
+rc=0
+## -tags tossos_testseams
+HEAD eec30feaa 2026-12-18T17:52:44+09:00
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/console	143.057s
+ok  	github.com/JungHoonGhae/tossinvest-cli/cmd/tossctl	103.009s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/config	0.026s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/accountbudgetruntime	31.429s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/trading	0.003s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/hybrid	0.004s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/official	4.495s
+rc=0
+## -race -run A241 (console · cmd/tossctl)
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/console	12.225s
+ok  	github.com/JungHoonGhae/tossinvest-cli/cmd/tossctl	1.141s
+rc=0
+## vet · gofmt
+rc=0
+rc=0
+gofmt: 

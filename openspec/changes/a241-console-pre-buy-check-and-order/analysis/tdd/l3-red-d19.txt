@@ -1,0 +1,20 @@
+# github.com/JungHoonGhae/tossinvest-cli/internal/console [github.com/JungHoonGhae/tossinvest-cli/internal/console.test]
+internal/console/a241_buy_d19_test.go:29:61: undefined: buyResultBrokerRefused
+internal/console/a241_buy_d19_test.go:51:35: undefined: buyResultBrokerRefused
+internal/console/a241_buy_d19_test.go:94:8: undefined: buyIdempotencyKey
+internal/console/a241_buy_d19_test.go:95:10: undefined: buyIdempotencyKey
+internal/console/a241_buy_d19_test.go:98:10: undefined: buyIdempotencyKey
+internal/console/a241_buy_d19_test.go:101:10: undefined: buyIdempotencyKey
+internal/console/a241_buy_d19_test.go:106:13: undefined: buyIdempotencyKey
+internal/console/a241_buy_d19_test.go:107:13: undefined: buyIdempotencyKey
+internal/console/a241_buy_d19_test.go:108:13: undefined: buyIdempotencyKey
+internal/console/a241_buy_d19_test.go:109:13: undefined: buyIdempotencyKey
+internal/console/a241_buy_d19_test.go:109:13: too many errors
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/console [build failed]
+# github.com/JungHoonGhae/tossinvest-cli/cmd/tossctl [github.com/JungHoonGhae/tossinvest-cli/cmd/tossctl.test]
+cmd/tossctl/a241_console_buy_test.go:339:13: undefined: consoleBuyBrokerRefused
+cmd/tossctl/a241_console_buy_test.go:347:33: r.Rejected undefined (type console.DeskReceipt has no field or method Rejected)
+cmd/tossctl/a241_console_buy_test.go:351:131: r.Rejected undefined (type console.DeskReceipt has no field or method Rejected)
+cmd/tossctl/a241_console_buy_test.go:356:177: r.Rejected undefined (type console.DeskReceipt has no field or method Rejected)
+FAIL	github.com/JungHoonGhae/tossinvest-cli/cmd/tossctl [build failed]
+FAIL

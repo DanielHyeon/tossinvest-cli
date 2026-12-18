@@ -47,3 +47,16 @@
   번들: `cmd-tossctl--runconsole` · `internal-console--routefindings`(분기 7 → 8) · `internal-console--testeverystatechangingroutealsogoesthroughthecsrfgate` ·
   `internal-console--testtheseamswithverbexemptionsareenumeratedandargued`(L3 편집) · `internal-console--console.routes` · `internal-console--testtheordersrouteisregisteredreadonlyandnothingelseis`(L1 — 같은 파일 편집으로 AST 만 다시).
   표는 `harness/l3_flm.py` 가 ast.json 에서 다시 씀(편집 전 AST 와 분기 열 대조 단언).
+
+## D1-9 후속(사람 결정 2026-12-18, 시작 `7abe4822b`)
+
+- 커밋: `2a61bcc3b`(시험 + spec) · `236c51f7f`(코드) · `72c570d9c`(운영 문서) · 적대 리뷰 뒤 `7f485eb8c`(시험) · `a3f701af0`(코드) · `3271609c6`(문서) · 변이 뒤 `5c64677b6`(시험) · `eec30feaa`(코드 정리).
+- 시험(HEAD `eec30feaa`, `tdd/l3-green-d19.txt`): console · cmd/tossctl · config · accountbudgetruntime(census) · trading · hybrid · official — 무태그 rc 0, 태그 rc 0, `-race -run A241` rc 0, vet 0, gofmt 0.
+  저장소 전체 시험 · `make gate` 는 돌리지 않음(Manager).
+- RED: 새 시험은 편집 전 코드에서 컴파일 실패(`tdd/l3-red-d19.txt` — 새 심볼 없음). 갈래별 증명은 변이 r6(120, 생존 0).
+- 새 시험 함수(`internal/console/a241_buy_d19_test.go` 9 · `cmd/tossctl/a241_console_buy_test.go` 1 더함): 결과 모름 누적 경계 · 브로커 거절 안 셈 · 같은 내용 같은 키(두 번 확인 → 같은 키 두 번 발주 · 9분 59초 / 10분 0초 · 값 하나 다르면 새 키) ·
+  같은 키 한 번만 셈 · 열린 앞 시도 · 키 칸이 지나면 거부 · 안전 기준 7갈래(장 시간 · 지금가 · 추격 한도 · 추격 배수 · 추적 하한 · 편입 손절 설정 · 환율) · 판정 못 함 ⊂ 안전 기준 미확인 ·
+  **적정가 둘**(`TestA241FairValueFoldAlwaysRenders` — 적정가 칸이 늘 「아직 연결하지 않았어요 …」 로 깨지지 않고 보임, 다크는 같은 HTML 에 CSS 만 다름 ·
+  `TestA241FairValueUnavailableDoesNotBlockTheOrder` — 계산 불가인 채로 표지 발급 · 확정 · 가짜 브로커 1회) · 거절 판정 표.
+- 캡처: `screens/l3/confirm-dedupe-390.png`(확인 화면 중복 방지 줄), `screens/l3/blocked-safety-390.png`(달력 못 읽음 + 추격 자리 → 「장 시간(거래일 달력)」 미확인 거부). CSP · 콘솔 오류 0.
+- 운영 문서: `docs/console-buy-order-runbook.md`.
