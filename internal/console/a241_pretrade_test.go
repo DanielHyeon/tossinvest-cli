@@ -122,18 +122,11 @@ func TestA241UsageOfExactlyTwoIsACaution(t *testing.T) {
 	if got.Caution || got.Usage.Text != "1.9배" {
 		t.Fatalf("배수 1.995: caution=%v usage=%+v reasons=%q", got.Caution, got.Usage, got.Reasons)
 	}
-	if got.Verdict() != "보통" {
-		t.Fatalf("verdict = %q, want 보통", got.Verdict())
+	if got.State != ptStateNone {
+		t.Fatalf("배수 1.995 의 상태 = %q, want 추격 신호 없음", got.State)
 	}
-}
-
-func TestA241AboveTheChaseLimitRecommendsALimitPrice(t *testing.T) {
-	got := computePreTrade(ptKRInput(10360))
-	if !strings.Contains(got.ChaseAdvice, "10,300원") {
-		t.Fatalf("지금가가 한도 위인데 권고가 없음: %q", got.ChaseAdvice)
-	}
-	if got := computePreTrade(ptKRInput(10300)); got.ChaseAdvice != "" {
-		t.Fatalf("지금가 = 한도인데 권고가 나옴: %q", got.ChaseAdvice)
+	if got := computePreTrade(ptKRInput(10300)); got.State != ptStateChase {
+		t.Fatalf("배수 2.0 의 상태 = %q, want 추격 자리", got.State)
 	}
 }
 
@@ -269,8 +262,8 @@ func TestA241OnceCapBoundaryIsInWonRoundedUp(t *testing.T) {
 		t.Fatalf("KR 3,000,000원: total=%+v over=%v", got.TotalKRW, got.CapOver)
 	}
 	in.Shares = "301"
-	if got := computePreTrade(in); !got.CapOver || !strings.Contains(got.CapOnce, "초과") {
-		t.Fatalf("KR 3,010,000원: over=%v cap=%q", got.CapOver, got.CapOnce)
+	if got := computePreTrade(in); !got.CapOver || got.CapTag != "300만 원 넘음" {
+		t.Fatalf("KR 3,010,000원: over=%v tag=%q", got.CapOver, got.CapTag)
 	}
 
 	us := ptUSInput(100.5, "1000")
@@ -295,15 +288,15 @@ func TestA241NoExchangeRateMeansNoWonTotal(t *testing.T) {
 	if got.TotalKRW.Known || !strings.Contains(got.TotalKRW.Note, "환율 없음") {
 		t.Fatalf("환율 없음의 원화 = %+v", got.TotalKRW)
 	}
-	if got.CapOver || !strings.Contains(got.CapOnce, "환율 없음") {
-		t.Fatalf("환율 없이 상한을 판정함: over=%v cap=%q", got.CapOver, got.CapOnce)
+	if got.CapOver || got.CapTag != "" || !strings.Contains(got.CapNote, "환율을 읽지 못해") {
+		t.Fatalf("환율 없이 상한을 판정함: over=%v tag=%q note=%q", got.CapOver, got.CapTag, got.CapNote)
 	}
 }
 
 func TestA241StopLineUsesTheEngineFunctions(t *testing.T) {
 	got := computePreTrade(ptKRInput(10000))
-	if !got.Stop.Known || got.Stop.Text != "9,700원 (−3%)" {
-		t.Fatalf("처음 손절 = %+v, want 9,700원 (−3%%)", got.Stop)
+	if !got.Stop.Known || got.Stop.Text != "9,700원" || got.StopTag != "−3%" {
+		t.Fatalf("처음 손절 = %+v tag=%q, want 9,700원 · −3%%", got.Stop, got.StopTag)
 	}
 	want, err := costs.DefaultModel().BreakEvenSellPrice("10000", "1", clock.MarketKR)
 	if err != nil {
@@ -312,13 +305,13 @@ func TestA241StopLineUsesTheEngineFunctions(t *testing.T) {
 	if !got.BreakEven.Known || got.BreakEvenRaw != want {
 		t.Fatalf("본전 = %+v (raw %q), want 엔진 모형 값 %q", got.BreakEven, got.BreakEvenRaw, want)
 	}
-	if !got.Trailing.Known || !strings.Contains(got.Trailing.Text, "10,120원(+1.2%)") || !strings.Contains(got.Trailing.Text, "고점에서 2% 밀리면") {
-		t.Fatalf("KR 추적 하한 설명 = %+v, want 무장 10,120원(+1.2%%) · 고점에서 2%%", got.Trailing)
+	if !got.Trailing.Known || got.Trailing.Text != "+1.2% 넘으면 손절선이 본전으로" || got.Trailing.Note != "그 뒤 고점에서 2% 밀리면 팔아요" {
+		t.Fatalf("KR 오르면 줄 = %+v, want +1.2%% 넘으면 · 고점에서 2%%", got.Trailing)
 	}
 
 	off := ptKRInput(10000)
 	off.Reading.TrailingFloor = false
-	if got := computePreTrade(off); !strings.Contains(got.Trailing.Text, "추적 하한 꺼짐") {
+	if got := computePreTrade(off); got.Trailing.Text != "손절선이 따라 올라가지 않아요" {
 		t.Fatalf("토글 꺼짐 = %+v", got.Trailing)
 	}
 }
@@ -338,15 +331,17 @@ func TestA241USTrailingArmIsAboveTheBreakEvenMargin(t *testing.T) {
 		t.Fatal(err)
 	}
 	armRat, _ := new(big.Rat).SetString(arm)
-	if !got.Trailing.Known || !strings.Contains(got.Trailing.Text, "고점이 "+ptPriceUp(armRat, "US")) || strings.Contains(got.Trailing.Text, "$101.20") {
-		t.Fatalf("US 무장가 = %+v, want 본전 × 1.007 = %s(올림 표시)", got.Trailing, arm)
+	armPct := new(big.Rat).Mul(new(big.Rat).Sub(new(big.Rat).Quo(armRat, big.NewRat(100, 1)), big.NewRat(1, 1)), big.NewRat(100, 1))
+	want := ptPercent(armPct, true) + " 넘으면 손절선이 본전으로"
+	if !got.Trailing.Known || got.Trailing.Text != want || want == "+1.2% 넘으면 손절선이 본전으로" {
+		t.Fatalf("US 오르면 줄 = %+v, want 본전 × 1.007 = %s 의 %q", got.Trailing, arm, want)
 	}
 }
 
 func TestA241AdoptionStateIsShown(t *testing.T) {
 	in := ptKRInput(10000)
 	in.Adoption = config.Adoption{Enabled: false, DefaultStopPct: 0.03}
-	if got := computePreTrade(in); !got.AdoptionWarn || !strings.Contains(got.Adoption, "편입 꺼짐") {
+	if got := computePreTrade(in); !got.AdoptionWarn || !strings.Contains(got.Adoption, "자동관리가 꺼져") {
 		t.Fatalf("편입 꺼짐: warn=%v text=%q", got.AdoptionWarn, got.Adoption)
 	}
 	in.Adoption = config.Adoption{Enabled: true, DefaultStopPct: 0.03, ExcludeSymbols: []string{ptKRSymbol}}
@@ -363,12 +358,6 @@ func TestA241AdoptionStateIsShown(t *testing.T) {
 	}
 }
 
-func TestA241FairValueIsFixedUnavailable(t *testing.T) {
-	if got := computePreTrade(ptKRInput(10000)); got.FairValue != "계산 불가 — 재무 자료 경로 없음" {
-		t.Fatalf("적정가 칸 = %q", got.FairValue)
-	}
-}
-
 func TestA241AWholeReadFailureKeepsTheInputSideColumns(t *testing.T) {
 	in := ptKRInput(10000)
 	in.Reading = PreTradeReading{}
@@ -381,8 +370,8 @@ func TestA241AWholeReadFailureKeepsTheInputSideColumns(t *testing.T) {
 	if !got.Total.Known || got.Total.Text != "100,000원" || !got.Stop.Known {
 		t.Fatalf("입력 가격으로 셀 수 있는 칸이 사라짐: total=%+v stop=%+v", got.Total, got.Stop)
 	}
-	if got.Caution {
-		t.Fatalf("읽기 실패가 주의로 셈: %q", got.Reasons)
+	if got.Caution || got.State != ptStateUnknown {
+		t.Fatalf("읽기 실패: caution=%v state=%q reasons=%q", got.Caution, got.State, got.Reasons)
 	}
 }
 
@@ -425,9 +414,9 @@ func TestA241StopNeedsAUsableAdoptionBlock(t *testing.T) {
 		edit func(*preTradeInput)
 		note string
 	}{
-		{"거부된 설정", func(in *preTradeInput) { in.AdoptionVerdict = "fabricated verdict" }, "편입 설정이 거부됨 — fabricated verdict"},
-		{"읽기 실패", func(in *preTradeInput) { in.AdoptionErr = "fabricated read error" }, "편입 설정을 읽지 못함 — fabricated read error"},
-		{"비율 없음", func(in *preTradeInput) { in.Adoption.DefaultStopPct = 0 }, "편입 손절 % 가 비어 있음"},
+		{"거부된 설정", func(in *preTradeInput) { in.AdoptionVerdict = "fabricated verdict" }, "손절 % 설정이 거부된 상태예요"},
+		{"읽기 실패", func(in *preTradeInput) { in.AdoptionErr = "fabricated read error" }, "손절 % 설정을 읽지 못했어요"},
+		{"비율 없음", func(in *preTradeInput) { in.Adoption.DefaultStopPct = 0 }, "손절 % 설정이 비어 있어요"},
 	}
 	for _, tc := range cases {
 		in := ptKRInput(10000)
@@ -438,6 +427,10 @@ func TestA241StopNeedsAUsableAdoptionBlock(t *testing.T) {
 		}
 		if tc.name != "비율 없음" && !got.AdoptionWarn {
 			t.Errorf("%s: 편입 경고가 없음 — %q", tc.name, got.Adoption)
+		}
+		// 설정 원문 · 오류 원문은 본문이 아니라 기술 정보로만 감.
+		if tc.name == "읽기 실패" && !strings.Contains(strings.Join(got.Tech, " "), "fabricated read error") {
+			t.Errorf("%s: 오류 원문이 기술 정보에 없음 — %q", tc.name, got.Tech)
 		}
 	}
 }
