@@ -1,0 +1,11 @@
+# github.com/JungHoonGhae/tossinvest-cli/internal/console [github.com/JungHoonGhae/tossinvest-cli/internal/console.test]
+internal/console/a241_pretrade_l1b_test.go:96:46: undefined: ptStateOffHours
+internal/console/a241_pretrade_l1b_test.go:96:173: got.ChaseLine undefined (type preTradeResult has no field or method ChaseLine)
+internal/console/a241_pretrade_l1b_test.go:97:78: got.ChaseLine undefined (type preTradeResult has no field or method ChaseLine)
+internal/console/a241_pretrade_l1b_test.go:130:46: undefined: ptStateOffHours
+internal/console/a241_pretrade_l1b_test.go:352:18: undefined: ptStateOffHours
+internal/console/a241_pretrade_l1b_test.go:356:26: got.ChaseLine undefined (type preTradeResult has no field or method ChaseLine)
+internal/console/a241_pretrade_l1b_test.go:367:46: undefined: ptStateOffHours
+internal/console/a241_pretrade_l1b_test.go:373:46: undefined: ptStateOffHours
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/console [build failed]
+FAIL

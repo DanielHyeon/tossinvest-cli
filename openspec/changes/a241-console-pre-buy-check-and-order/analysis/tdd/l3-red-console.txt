@@ -1,0 +1,14 @@
+# github.com/JungHoonGhae/tossinvest-cli/internal/console [github.com/JungHoonGhae/tossinvest-cli/internal/console.test]
+internal/console/a241_buy_off_fixtures_test.go:48:14: undefined: DeskSettings
+internal/console/a241_buy_off_fixtures_test.go:57:16: undefined: DeskTicket
+internal/console/a241_buy_off_fixtures_test.go:61:35: undefined: DeskSettings
+internal/console/a241_buy_off_fixtures_test.go:92:56: undefined: DeskTicket
+internal/console/a241_buy_off_fixtures_test.go:92:69: undefined: DeskReceipt
+internal/console/a241_buy_off_fixtures_test.go:97:10: undefined: DeskReceipt
+internal/console/a241_buy_off_fixtures_test.go:99:9: undefined: DeskReceipt
+internal/console/a241_buy_off_fixtures_test.go:114:39: undefined: BuyLimitDesk
+internal/console/a241_buy_off_fixtures_test.go:116:40: undefined: DeskSettings
+internal/console/a241_buy_order_test.go:86:41: undefined: buyLedgerLine
+internal/console/a241_buy_off_fixtures_test.go:116:40: too many errors
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/console [build failed]
+FAIL

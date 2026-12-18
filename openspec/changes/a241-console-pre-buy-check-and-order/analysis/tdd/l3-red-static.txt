@@ -1,0 +1,64 @@
+# a241 L3 정적 검사 RED — 정적 검사 목록 · 예외를 넣기 전(a241_buy_order.go 가 route 둘 · Options.BuyLimit 를 더한 직후) 실행
+# go test -count=1 ./internal/console/ (2026-12-18, 워크트리 a241, 3.0 커밋 30acc60d0 위 미커밋 편집)
+## 1차 — 정적 검사 편집 전
+2026/12/18 15:25:56 http: TLS handshake error from 127.0.0.1:60420: write tcp 127.0.0.1:37121->127.0.0.1:60420: use of closed network connection
+2026/12/18 15:25:56 http: TLS handshake error from 127.0.0.1:60434: write tcp 127.0.0.1:37121->127.0.0.1:60434: use of closed network connection
+--- FAIL: TestTheTabsAddNoStateChangingRoute (0.02s)
+    settings_cadence_test.go:227: route /buy-check/preview names "buy"; this console has no route that touches the account, its gate or its credentials
+    settings_cadence_test.go:227: route /buy-check/preview names "buy" but is not in consoleStateChanging; a route that acts has to be argued for and CSRF-gated
+    settings_cadence_test.go:227: route /buy-check/confirm names "buy"; this console has no route that touches the account, its gate or its credentials
+    settings_cadence_test.go:227: route /buy-check/confirm names "buy" but is not in consoleStateChanging; a route that acts has to be argued for and CSRF-gated
+--- FAIL: TestEveryStateChangingRouteAlsoGoesThroughTheCSRFGate (0.02s)
+    static_test.go:424: /buy-check/preview is a read route behind the CSRF gate; it would be unopenable
+    static_test.go:424: /buy-check/confirm is a read route behind the CSRF gate; it would be unopenable
+--- FAIL: TestNoRouteNamesAnAccountMutation (0.02s)
+    static_test.go:884: route /buy-check/preview names "buy"; this console has no route that touches the account, its gate or its credentials
+    static_test.go:884: route /buy-check/preview names "buy" but is not in consoleStateChanging; a route that acts has to be argued for and CSRF-gated
+    static_test.go:884: route /buy-check/confirm names "buy"; this console has no route that touches the account, its gate or its credentials
+    static_test.go:884: route /buy-check/confirm names "buy" but is not in consoleStateChanging; a route that acts has to be argued for and CSRF-gated
+--- FAIL: TestEveryCapabilityTheConsoleReceivesIsEnumeratedAndDeclaresNothingButReads (0.02s)
+    static_test.go:1191: console.Options declares "BuyLimit", which is not in consoleCapabilities; a capability the console receives without being enumerated is one nobody argued for
+    static_test.go:1193: the Options field BuyLimit names the mutation verb "buy"; this console is handed readings
+--- FAIL: TestNoCapabilityReachesTheConsoleAroundOptions (0.02s)
+    static_test.go:1704: the package-level var buyResults in a241_buy_order.go names the mutation verb "buy"; this console is handed readings
+    static_test.go:1704: the package-level var buyDayPattern in a241_buy_order.go names the mutation verb "buy"; this console is handed readings
+    static_test.go:1704: the package-level var buySharesPattern in a241_buy_order.go names the mutation verb "buy"; this console is handed readings
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/console	78.321s
+FAIL
+
+## 2차 — 패키지 var 이름(buy*→desk*)을 바꾼 뒤, static_test 지도 편집 전
+2026/12/18 15:27:40 http: TLS handshake error from 127.0.0.1:36804: read tcp 127.0.0.1:37655->127.0.0.1:36804: use of closed network connection
+2026/12/18 15:27:40 http: TLS handshake error from 127.0.0.1:36828: write tcp 127.0.0.1:37655->127.0.0.1:36828: use of closed network connection
+--- FAIL: TestTheTabsAddNoStateChangingRoute (0.02s)
+    settings_cadence_test.go:227: route /buy-check/preview names "buy"; this console has no route that touches the account, its gate or its credentials
+    settings_cadence_test.go:227: route /buy-check/preview names "buy" but is not in consoleStateChanging; a route that acts has to be argued for and CSRF-gated
+    settings_cadence_test.go:227: route /buy-check/confirm names "buy"; this console has no route that touches the account, its gate or its credentials
+    settings_cadence_test.go:227: route /buy-check/confirm names "buy" but is not in consoleStateChanging; a route that acts has to be argued for and CSRF-gated
+--- FAIL: TestEveryStateChangingRouteAlsoGoesThroughTheCSRFGate (0.02s)
+    static_test.go:424: /buy-check/preview is a read route behind the CSRF gate; it would be unopenable
+    static_test.go:424: /buy-check/confirm is a read route behind the CSRF gate; it would be unopenable
+--- FAIL: TestNoRouteNamesAnAccountMutation (0.02s)
+    static_test.go:884: route /buy-check/preview names "buy"; this console has no route that touches the account, its gate or its credentials
+    static_test.go:884: route /buy-check/preview names "buy" but is not in consoleStateChanging; a route that acts has to be argued for and CSRF-gated
+    static_test.go:884: route /buy-check/confirm names "buy"; this console has no route that touches the account, its gate or its credentials
+    static_test.go:884: route /buy-check/confirm names "buy" but is not in consoleStateChanging; a route that acts has to be argued for and CSRF-gated
+--- FAIL: TestEveryCapabilityTheConsoleReceivesIsEnumeratedAndDeclaresNothingButReads (0.02s)
+    static_test.go:1191: console.Options declares "BuyLimit", which is not in consoleCapabilities; a capability the console receives without being enumerated is one nobody argued for
+    static_test.go:1193: the Options field BuyLimit names the mutation verb "buy"; this console is handed readings
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/console	77.489s
+FAIL
+
+## 3차 — static_test 편집 뒤, orders_static_test 의 want 지도 편집 전
+2026/12/18 15:29:10 http: TLS handshake error from 127.0.0.1:60684: write tcp 127.0.0.1:34843->127.0.0.1:60684: use of closed network connection
+2026/12/18 15:29:10 http: TLS handshake error from 127.0.0.1:60698: write tcp 127.0.0.1:34843->127.0.0.1:60698: use of closed network connection
+2026/12/18 15:29:10 http: TLS handshake error from 127.0.0.1:60680: write tcp 127.0.0.1:34843->127.0.0.1:60680: use of closed network connection
+--- FAIL: TestTheSeamsWithVerbExemptionsAreEnumeratedAndArgued (0.00s)
+    orders_static_test.go:216: console.Options.BuyLimit carries verb exemptions and is not enumerated here. A seam that needs a forbidden word needs an argument for it in this file, beside the others, where the set can be read at a glance
+FAIL
+FAIL	github.com/JungHoonGhae/tossinvest-cli/internal/console	78.237s
+FAIL
+
+## 4차 — 모두 편집 뒤(GREEN)
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/console	75.354s

@@ -1,40 +1,40 @@
 # Branch Test Map: `runConsole`
 
-- Source: `cmd/tossctl/console.go` (209-520) — 편집 뒤 판. AST branches 33.
-- a241 편집은 분기 밖(Options 리터럴 필드 한 줄)이라 분기별 RED 없음. 새 필드의 값은 `TestA241PreTradeReadsThroughTheSharedConsoleClient` · `TestA241PreTradeSeamCarriesOneReadMethod` 가 잼(GREEN — `analysis/tdd/green.txt`).
+- Source: `cmd/tossctl/console.go` (209-524) — a241 L3 편집 뒤 판. AST branches 33.
+- RED/GREEN 원문: `analysis/tdd/l3-red-static.txt` · `analysis/tdd/l3-green.txt`.
 
 | Branch | Anchor | Scenario | Test | RED observed | GREEN observed |
 |---|---|---|---|---|---|
-| B1 | `if at 211:2` | `if ctx == nil {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음(편집 전후 AST 분기 열 `iiiiiiiiiieieieieieieieiieiiiiiii` 동일). 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수 — 본문 주석 「runConsole은 0.0%다」) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
-| B2 | `if at 220:2` | `if err != nil {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음(편집 전후 AST 분기 열 `iiiiiiiiiieieieieieieieiieiiiiiii` 동일). 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수 — 본문 주석 「runConsole은 0.0%다」) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
-| B3 | `if at 225:2` | `if err != nil {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음(편집 전후 AST 분기 열 `iiiiiiiiiieieieieieieieiieiiiiiii` 동일). 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수 — 본문 주석 「runConsole은 0.0%다」) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
-| B4 | `if at 229:2` | `if err != nil {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음(편집 전후 AST 분기 열 `iiiiiiiiiieieieieieieieiieiiiiiii` 동일). 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수 — 본문 주석 「runConsole은 0.0%다」) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
-| B5 | `if at 233:2` | `if err != nil {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음(편집 전후 AST 분기 열 `iiiiiiiiiieieieieieieieiieiiiiiii` 동일). 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수 — 본문 주석 「runConsole은 0.0%다」) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
-| B6 | `if at 237:2` | `if err != nil {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음(편집 전후 AST 분기 열 `iiiiiiiiiieieieieieieieiieiiiiiii` 동일). 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수 — 본문 주석 「runConsole은 0.0%다」) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
-| B7 | `if at 241:2` | `if err != nil {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음(편집 전후 AST 분기 열 `iiiiiiiiiieieieieieieieiieiiiiiii` 동일). 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수 — 본문 주석 「runConsole은 0.0%다」) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
-| B8 | `if at 246:2` | `if err != nil {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음(편집 전후 AST 분기 열 `iiiiiiiiiieieieieieieieiieiiiiiii` 동일). 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수 — 본문 주석 「runConsole은 0.0%다」) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
-| B9 | `if at 254:2` | `if journalPath != "" {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음(편집 전후 AST 분기 열 `iiiiiiiiiieieieieieieieiieiiiiiii` 동일). 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수 — 본문 주석 「runConsole은 0.0%다」) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
-| B10 | `if at 256:3` | `if err != nil {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음(편집 전후 AST 분기 열 `iiiiiiiiiieieieieieieieiieiiiiiii` 동일). 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수 — 본문 주석 「runConsole은 0.0%다」) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
-| B11 | `else at 259:10` | `} else {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음(편집 전후 AST 분기 열 `iiiiiiiiiieieieieieieieiieiiiiiii` 동일). 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수 — 본문 주석 「runConsole은 0.0%다」) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
-| B12 | `if at 263:3` | `if err != nil {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음(편집 전후 AST 분기 열 `iiiiiiiiiieieieieieieieiieiiiiiii` 동일). 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수 — 본문 주석 「runConsole은 0.0%다」) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
-| B13 | `else at 266:10` | `} else {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음(편집 전후 AST 분기 열 `iiiiiiiiiieieieieieieieiieiiiiiii` 동일). 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수 — 본문 주석 「runConsole은 0.0%다」) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
-| B14 | `if at 277:2` | `if dir, derr := engineJournalDir(root); derr == nil {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음(편집 전후 AST 분기 열 `iiiiiiiiiieieieieieieieiieiiiiiii` 동일). 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수 — 본문 주석 「runConsole은 0.0%다」) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
-| B15 | `else at 280:9` | `} else {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음(편집 전후 AST 분기 열 `iiiiiiiiiieieieieieieieiieiiiiiii` 동일). 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수 — 본문 주석 「runConsole은 0.0%다」) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
-| B16 | `if at 288:2` | `if os.Getenv("TOSSOS_CONTAINER") == "1" {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음(편집 전후 AST 분기 열 `iiiiiiiiiieieieieieieieiieiiiiiii` 동일). 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수 — 본문 주석 「runConsole은 0.0%다」) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
-| B17 | `else at 291:9` | `} else if self, serr := binstamp.SelfPath(); serr != nil {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음(편집 전후 AST 분기 열 `iiiiiiiiiieieieieieieieiieiiiiiii` 동일). 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수 — 본문 주석 「runConsole은 0.0%다」) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
-| B18 | `if at 291:9` | `} else if self, serr := binstamp.SelfPath(); serr != nil {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음(편집 전후 AST 분기 열 `iiiiiiiiiieieieieieieieiieiiiiiii` 동일). 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수 — 본문 주석 「runConsole은 0.0%다」) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
-| B19 | `else at 293:9` | `} else {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음(편집 전후 AST 분기 열 `iiiiiiiiiieieieieieieieiieiiiiiii` 동일). 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수 — 본문 주석 「runConsole은 0.0%다」) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
-| B20 | `if at 295:3` | `if cerr != nil {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음(편집 전후 AST 분기 열 `iiiiiiiiiieieieieieieieiieiiiiiii` 동일). 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수 — 본문 주석 「runConsole은 0.0%다」) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
-| B21 | `else at 303:10` | `} else {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음(편집 전후 AST 분기 열 `iiiiiiiiiieieieieieieieiieiiiiiii` 동일). 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수 — 본문 주석 「runConsole은 0.0%다」) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
-| B22 | `if at 297:4` | `if updater, uerr := localupdate.New(self); uerr != nil {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음(편집 전후 AST 분기 열 `iiiiiiiiiieieieieieieieiieiiiiiii` 동일). 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수 — 본문 주석 「runConsole은 0.0%다」) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
-| B23 | `else at 299:11` | `} else {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음(편집 전후 AST 분기 열 `iiiiiiiiiieieieieieieieiieiiiiiii` 동일). 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수 — 본문 주석 「runConsole은 0.0%다」) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
-| B24 | `if at 306:4` | `if updater != nil {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음(편집 전후 AST 분기 열 `iiiiiiiiiieieieieieieieiieiiiiiii` 동일). 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수 — 본문 주석 「runConsole은 0.0%다」) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
-| B25 | `if at 310:4` | `if uerr != nil {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음(편집 전후 AST 분기 열 `iiiiiiiiiieieieieieieieiieiiiiiii` 동일). 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수 — 본문 주석 「runConsole은 0.0%다」) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
-| B26 | `else at 312:11` | `} else {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음(편집 전후 AST 분기 열 `iiiiiiiiiieieieieieieieiieiiiiiii` 동일). 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수 — 본문 주석 「runConsole은 0.0%다」) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
-| B27 | `if at 319:2` | `if engineDir != "" {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음(편집 전후 AST 분기 열 `iiiiiiiiiieieieieieieieiieiiiiiii` 동일). 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수 — 본문 주석 「runConsole은 0.0%다」) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
-| B28 | `if at 322:4` | `if err != nil {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음(편집 전후 AST 분기 열 `iiiiiiiiiieieieieieieieiieiiiiiii` 동일). 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수 — 본문 주석 「runConsole은 0.0%다」) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
-| B29 | `if at 336:2` | `if engineBoot != nil {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음(편집 전후 AST 분기 열 `iiiiiiiiiieieieieieieieiieiiiiiii` 동일). 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수 — 본문 주석 「runConsole은 0.0%다」) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
-| B30 | `if at 343:2` | `if engineBootNote != "" {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음(편집 전후 AST 분기 열 `iiiiiiiiiieieieieieieieiieiiiiiii` 동일). 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수 — 본문 주석 「runConsole은 0.0%다」) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
-| B31 | `if at 364:2` | `if soakBoot != nil {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음(편집 전후 AST 분기 열 `iiiiiiiiiieieieieieieieiieiiiiiii` 동일). 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수 — 본문 주석 「runConsole은 0.0%다」) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
-| B32 | `if at 392:2` | `if engineDir != "" {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음(편집 전후 AST 분기 열 `iiiiiiiiiieieieieieieieiieiiiiiii` 동일). 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수 — 본문 주석 「runConsole은 0.0%다」) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
-| B33 | `if at 489:4` | `if soakBoot != nil {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음(편집 전후 AST 분기 열 `iiiiiiiiiieieieieieieieiieiiiiiii` 동일). 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수 — 본문 주석 「runConsole은 0.0%다」) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
+| B1 | `if at 211:2` | `if ctx == nil {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음. 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
+| B2 | `if at 220:2` | `if err != nil {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음. 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
+| B3 | `if at 225:2` | `if err != nil {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음. 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
+| B4 | `if at 229:2` | `if err != nil {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음. 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
+| B5 | `if at 233:2` | `if err != nil {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음. 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
+| B6 | `if at 237:2` | `if err != nil {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음. 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
+| B7 | `if at 241:2` | `if err != nil {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음. 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
+| B8 | `if at 246:2` | `if err != nil {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음. 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
+| B9 | `if at 254:2` | `if journalPath != "" {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음. 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
+| B10 | `if at 256:3` | `if err != nil {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음. 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
+| B11 | `else at 259:10` | `} else {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음. 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
+| B12 | `if at 263:3` | `if err != nil {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음. 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
+| B13 | `else at 266:10` | `} else {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음. 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
+| B14 | `if at 277:2` | `if dir, derr := engineJournalDir(root); derr == nil {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음. 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
+| B15 | `else at 280:9` | `} else {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음. 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
+| B16 | `if at 288:2` | `if os.Getenv("TOSSOS_CONTAINER") == "1" {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음. 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
+| B17 | `else at 291:9` | `} else if self, serr := binstamp.SelfPath(); serr != nil {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음. 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
+| B18 | `if at 291:9` | `} else if self, serr := binstamp.SelfPath(); serr != nil {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음. 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
+| B19 | `else at 293:9` | `} else {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음. 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
+| B20 | `if at 295:3` | `if cerr != nil {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음. 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
+| B21 | `else at 303:10` | `} else {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음. 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
+| B22 | `if at 297:4` | `if updater, uerr := localupdate.New(self); uerr != nil {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음. 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
+| B23 | `else at 299:11` | `} else {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음. 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
+| B24 | `if at 306:4` | `if updater != nil {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음. 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
+| B25 | `if at 310:4` | `if uerr != nil {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음. 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
+| B26 | `else at 312:11` | `} else {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음. 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
+| B27 | `if at 319:2` | `if engineDir != "" {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음. 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
+| B28 | `if at 322:4` | `if err != nil {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음. 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
+| B29 | `if at 336:2` | `if engineBoot != nil {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음. 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
+| B30 | `if at 343:2` | `if engineBootNote != "" {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음. 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
+| B31 | `if at 364:2` | `if soakBoot != nil {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음. 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
+| B32 | `if at 392:2` | `if engineDir != "" {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음. 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
+| B33 | `if at 493:4` | `if soakBoot != nil {` — 기존 경로 | 편집 밖 분기 — a241 는 조건 · 본문을 바꾸지 않음. 직접 시험 없음(`runConsole` 은 시험이 부르지 않는 조립 함수) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |

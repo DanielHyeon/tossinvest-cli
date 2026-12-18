@@ -1,9 +1,9 @@
 # Branch Test Map: `Console.routes`
 
-- Source: `internal/console/console.go` (761-894) — 편집 뒤 판. AST branches 2.
-- RED: `analysis/tdd/red.txt` 는 계산 시험의 RED(구현 없음 컴파일 실패). 이 함수의 분기는 a241 이 바꾸지 않아 분기별 RED 없음.
+- Source: `internal/console/console.go` (767-900) — a241 L3 편집 뒤 판. AST branches 2.
+- RED/GREEN 원문: `analysis/tdd/l3-red-static.txt` · `analysis/tdd/l3-green.txt`.
 
 | Branch | Anchor | Scenario | Test | RED observed | GREEN observed |
 |---|---|---|---|---|---|
-| B1 | `if at 764:2` | 원격 · 신뢰망 아님 — 로그인 route 등록 | `TestEveryRouteGoesThroughTheSessionGate` | 해당 없음(a241 이 바꾸지 않은 분기) | PASS(`analysis/tdd/green.txt`) |
-| B2 | `if at 890:2` | 원격 — 보안 감싸개 | `TestA241PreTradeScreenNeedsTheSessionGate` | 해당 없음(a241 이 바꾸지 않은 분기) | PASS(`analysis/tdd/green.txt`) |
+| B1 | `if at 770:2` | `if c.remote != nil && !c.remote.trustedNetwork {` — 기존 경로 | 편집 밖 분기 — 조건 · 본문 그대로(L1 · L3 둘 다) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |
+| B2 | `if at 896:2` | `if c.remote != nil {` — 기존 경로 | 편집 밖 분기 — 조건 · 본문 그대로(L1 · L3 둘 다) | 해당 없음(a241 이 바꾸지 않은 분기) | 해당 없음 |

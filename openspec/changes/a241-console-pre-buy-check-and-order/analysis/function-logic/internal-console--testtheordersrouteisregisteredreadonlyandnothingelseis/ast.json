@@ -1,6 +1,6 @@
 {
   "file": "internal/console/orders_static_test.go",
-  "source_sha256": "fa2b2ce6c26e9a8247b16888c5246e1a3edf5de2afda6ecf1dbc4471a1b96c61",
+  "source_sha256": "27eb4023fee02c8dc0e555e2ea348e4fe8c009987a4802af38ef1429a3ef6b10",
   "package": "console",
   "function": "TestTheOrdersRouteIsRegisteredReadOnlyAndNothingElseIs",
   "signature": "TestTheOrdersRouteIsRegisteredReadOnlyAndNothingElseIs(params=1, results=0)",

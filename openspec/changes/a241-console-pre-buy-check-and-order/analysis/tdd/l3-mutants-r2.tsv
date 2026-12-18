@@ -1,0 +1,16 @@
+# 시작 · 디스크 여유 329 GB · 변이 75개
+# 무변이 대조군 GREEN(console · cmd/tossctl · config)
+id	변이	결과	근거
+X02	peer 허용 목록 판정 끔	CAUGHT	TestA241BuyPreviewRefusesWhenOffOrOutsideThePeerList,TestA241BuyRefusalsCallTheBrokerZeroTimes,TestA241BuyRefusalsCallTheBrokerZeroTimes/peer_밖,TestA241BuyRejectLinesStopAtTheCap,TestA241BuyScreenWhenOn
+X41	못 읽는 줄 건너뜀	CAUGHT	TestA241BuyRefusalsCallTheBrokerZeroTimes,TestA241BuyRefusalsCallTheBrokerZeroTimes/기록_줄_깨짐,TestA241BuySpentOnCountsOnlyAcceptedToday
+X49	확인: budget 결속 확인 끔	CAUGHT	TestA241BuyPreviewBlocksWithoutATicket,TestA241BuyPreviewBlocksWithoutATicket/budget_없음
+X54	「buy」 예외를 접두로	CAUGHT	TestA241BuyRouteExceptionIsExact
+X55	거부 줄 상한 끔	CAUGHT	TestA241BuyRejectLinesStopAtTheCap
+X57	확정 줄 세우기(TryLock → Lock)	CAUGHT	TestA241BuyConfirmDoesNotQueueBehindAnother
+Z02	형식 오류를 꺼짐 · 오류 없음으로	CAUGHT	TestA241ConsoleBuyOrderDefaultsClosed
+# 끝 · 디스크 여유 329 GB · 원본 복원 일치
+# sha256 cmd/tossctl/a241_console_buy.go 6f64e9444903f9eb
+# sha256 internal/config/a241_console_buy_order.go 6f8656df0e40e9c8
+# sha256 internal/console/a241_buy_order.go 8f19bf916b45906a
+# sha256 internal/console/a241_pretrade_http.go 4ac7d561c841f39c
+# sha256 internal/console/static_test.go 143ff6cc68187e06

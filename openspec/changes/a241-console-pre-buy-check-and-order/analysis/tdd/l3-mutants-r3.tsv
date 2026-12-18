@@ -1,0 +1,113 @@
+# 시작 · 디스크 여유 329 GB · 변이 92개
+# 무변이 대조군 GREEN(console · cmd/tossctl · config)
+id	변이	결과	근거
+X01	토글 검사 끔	CAUGHT	TestA241BuyPreviewRefusesWhenOffOrOutsideThePeerList,TestA241BuyRefusalsCallTheBrokerZeroTimes,TestA241BuyRefusalsCallTheBrokerZeroTimes/토글_꺼짐,TestA241BuyToggleOffScreenIsByteIdenticalToL1b
+X02	peer 허용 목록 판정 끔	CAUGHT	TestA241BuyPreviewRefusesWhenOffOrOutsideThePeerList,TestA241BuyRefusalsCallTheBrokerZeroTimes,TestA241BuyRefusalsCallTheBrokerZeroTimes/peer_밖,TestA241BuyRejectLinesStopAtTheCap,TestA241BuyScreenWhenOn
+X03	빈 목록 = 아무 peer	CAUGHT	TestA241BuyPeerAllowed
+X04	목록 일치를 늘 참으로	CAUGHT	TestA241BuyPeerAllowed,TestA241BuyPreviewRefusesWhenOffOrOutsideThePeerList,TestA241BuyRefusalsCallTheBrokerZeroTimes,TestA241BuyRefusalsCallTheBrokerZeroTimes/peer_밖,TestA241BuyRejectLinesStopAtTheCap,TestA241BuyScreenWhenOn
+X05	목록의 IP 아닌 값을 건너뜀	CAUGHT	TestA241BuyPeerAllowed
+X06	목록 오류를 허용으로	CAUGHT	TestA241BuyRefusalsCallTheBrokerZeroTimes,TestA241BuyRefusalsCallTheBrokerZeroTimes/peer_목록에_CIDR
+X07	실계좌 검증 중 거부 끔	SURVIVED	선택 시험 통과
+X08	표지 1회용 아님(used 표시 안 함)	CAUGHT	TestA241BuyTicketIsSingleUse,TestA241BuyTicketStoreRace
+X09	이미 사용 검사 끔	CAUGHT	TestA241BuyTicketIsSingleUse,TestA241BuyTicketStoreRace
+X10	만료 검사 끔	SURVIVED	선택 시험 통과
+# 10개 뒤 디스크 여유 329 GB
+X11	만료 경계 >= → >	SURVIVED	선택 시험 통과
+X12	표지 거부 문장 무시	CAUGHT	TestA241BuyRefusalsCallTheBrokerZeroTimes,TestA241BuyRefusalsCallTheBrokerZeroTimes/표지_없음,TestA241BuyTicketIsSingleUse
+X13	매수 · 지정가 검사 끔	CAUGHT	TestA241BuyRefusalsCallTheBrokerZeroTimes,TestA241BuyRefusalsCallTheBrokerZeroTimes/매도,TestA241BuyRefusalsCallTheBrokerZeroTimes/시장가
+X14	주문 종류 검사 뺌(방향만)	CAUGHT	TestA241BuyRefusalsCallTheBrokerZeroTimes,TestA241BuyRefusalsCallTheBrokerZeroTimes/시장가
+X15	해시 검사 끔	CAUGHT	TestA241BuyRefusalsCallTheBrokerZeroTimes,TestA241BuyRefusalsCallTheBrokerZeroTimes/가격_바꿈,TestA241BuyRefusalsCallTheBrokerZeroTimes/소수_주,TestA241BuyRefusalsCallTheBrokerZeroTimes/수량_바꿈,TestA241BuyRefusalsCallTheBrokerZeroTimes/종목_바꿈
+X16	해시에서 가격 뺌	CAUGHT	TestA241BuyRefusalsCallTheBrokerZeroTimes,TestA241BuyRefusalsCallTheBrokerZeroTimes/가격_바꿈
+X17	해시에서 수량 뺌	CAUGHT	TestA241BuyRefusalsCallTheBrokerZeroTimes,TestA241BuyRefusalsCallTheBrokerZeroTimes/소수_주,TestA241BuyRefusalsCallTheBrokerZeroTimes/수량_바꿈
+X18	종목명 없음 검사 끔(확정)	CAUGHT	TestA241BuyServerChecksTicketFieldsItself,TestA241BuyServerChecksTicketFieldsItself/종목명_없음
+X19	시장 검사 끔	CAUGHT	TestA241BuyServerChecksTicketFieldsItself,TestA241BuyServerChecksTicketFieldsItself/시장_밖
+X20	판정 못 함 검사 끔(확정)	CAUGHT	TestA241BuyRefusalsCallTheBrokerZeroTimes,TestA241BuyRefusalsCallTheBrokerZeroTimes/판정_못_함(지금)
+# 20개 뒤 디스크 여유 329 GB
+X21	수량 글자 규칙 뺌	CAUGHT	TestA241BuyRefusalsCallTheBrokerZeroTimes,TestA241BuyRefusalsCallTheBrokerZeroTimes/앞_0_수량
+X22	호가 단위 검사 끔	CAUGHT	TestA241BuyServerChecksTicketFieldsItself,TestA241BuyServerChecksTicketFieldsItself/호가_어긋남
+X23	지금 환율 없으면 표지 값으로	CAUGHT	TestA241BuyConfirmDoesNotQueueBehindAnother,TestA241BuyRefusalsCallTheBrokerZeroTimes,TestA241BuyRefusalsCallTheBrokerZeroTimes/US_환율_없음(지금)
+X24	지금 환율이 높아도 표지 값	CAUGHT	TestA241BuyLedgerKeepsTheLargerWon,TestA241BuyRefusalsCallTheBrokerZeroTimes,TestA241BuyRefusalsCallTheBrokerZeroTimes/1회_3,000,001
+X25	1회 상한 경계 > → >=	CAUGHT	TestA241BuyBoundariesPass
+X26	1회 상한 끔(확정)	CAUGHT	TestA241BuyLedgerKeepsTheLargerWon,TestA241BuyRefusalsCallTheBrokerZeroTimes,TestA241BuyRefusalsCallTheBrokerZeroTimes/1회_3,000,001
+X27	하루 상한 경계 > → >=(확정)	CAUGHT	TestA241BuyBoundariesPass
+X28	하루 상한 끔(확정)	CAUGHT	TestA241BuyLedgerKeepsTheLargerWon,TestA241BuyRefusalsCallTheBrokerZeroTimes,TestA241BuyRefusalsCallTheBrokerZeroTimes/하루_50,000,001
+X29	기록 읽기 실패 무시(확정)	CAUGHT	TestA241BuyRefusalsCallTheBrokerZeroTimes,TestA241BuyRefusalsCallTheBrokerZeroTimes/기록_읽기_실패,TestA241BuyRefusalsCallTheBrokerZeroTimes/기록_줄_깨짐
+X30	budget 결속 확인 끔(확정)	CAUGHT	TestA241BuyRefusalsCallTheBrokerZeroTimes,TestA241BuyRefusalsCallTheBrokerZeroTimes/budget_없음
+# 30개 뒤 디스크 여유 329 GB
+X31	발주 전 기록 실패 무시	CAUGHT	TestA241BuyRefusalsCallTheBrokerZeroTimes,TestA241BuyRefusalsCallTheBrokerZeroTimes/발주_전_기록_실패
+X32	순서: 발주 전 기록을 발주 뒤로	CAUGHT	TestA241BuyConfirmDoesNotQueueBehindAnother,TestA241BuyRefusalsCallTheBrokerZeroTimes,TestA241BuyRefusalsCallTheBrokerZeroTimes/발주_전_기록_실패
+X33	순서: budget 확인을 발주 전 기록 뒤로	CAUGHT	TestA241BuyLateChecksBeforeSubmitting,TestA241BuyLateChecksBeforeSubmitting/그_사이_검증_시작,TestA241BuyLateChecksBeforeSubmitting/앞_단계_상한_넘김,TestA241BuyLateChecksBeforeSubmitting/앞_단계가_길어_표지_5분_넘김,TestA241BuyRefusalsCallTheBrokerZeroTimes,TestA241BuyRefusalsCallTheBrokerZeroTimes/budget_없음
+X34	순서: 하루 누적 검사를 발주 뒤로(검사 자체 없앰과 같음)	CAUGHT	TestA241BuyLedgerKeepsTheLargerWon,TestA241BuyRefusalsCallTheBrokerZeroTimes,TestA241BuyRefusalsCallTheBrokerZeroTimes/하루_50,000,001
+X35	게이트가 막은 결과를 브로커 오류로	CAUGHT	TestA241BuyResultsAfterTheBroker
+X36	브로커 오류 원문을 화면에	CAUGHT	TestA241BuyResultsAfterTheBroker
+X37	결과 기록 실패를 숨김	CAUGHT	TestA241BuyResultsAfterTheBroker
+X38	결과 줄 없는 발주를 세지 않음	CAUGHT	TestA241BuyResultsAfterTheBroker,TestA241BuySpentOnCountsOnlyAcceptedToday
+X39	브로커 오류를 누적에 셈	CAUGHT	TestA241BuyBoundariesPass,TestA241BuySpentOnCountsOnlyAcceptedToday
+X40	날짜 거름 뺌	CAUGHT	TestA241BuyBoundariesPass,TestA241BuyConfirmDoesNotQueueBehindAnother,TestA241BuyDayIsTheKSTCalendarDate,TestA241BuySpentOnCountsOnlyAcceptedToday
+# 40개 뒤 디스크 여유 329 GB
+X41	못 읽는 줄 건너뜀	CAUGHT	TestA241BuyRefusalsCallTheBrokerZeroTimes,TestA241BuyRefusalsCallTheBrokerZeroTimes/기록_줄_깨짐,TestA241BuySpentOnCountsOnlyAcceptedToday
+X42	모르는 칸 허용	CAUGHT	TestA241BuySpentOnCountsOnlyAcceptedToday
+X43	거부 줄도 누적에 셈	CAUGHT	TestA241BuyBoundariesPass,TestA241BuySpentOnCountsOnlyAcceptedToday
+X44	날짜를 UTC 로	CAUGHT	TestA241BuyConfirmDoesNotQueueBehindAnother,TestA241BuyDayIsTheKSTCalendarDate,TestA241BuyHappyPathKR
+X45	확인: 판정 못 함에도 표지	CAUGHT	TestA241BuyPreviewBlocksWithoutATicket,TestA241BuyPreviewBlocksWithoutATicket/판정_못_함
+X46	확인: 종목명 없음에도 표지	CAUGHT	TestA241BuyPreviewBlocksWithoutATicket,TestA241BuyPreviewBlocksWithoutATicket/종목명_없음
+X47	확인: 1회 초과에도 표지	CAUGHT	TestA241BuyPreviewBlocksWithoutATicket,TestA241BuyPreviewBlocksWithoutATicket/1회_초과
+X48	확인: trading 게이트 꺼져도 표지	CAUGHT	TestA241BuyPreviewBlocksWithoutATicket,TestA241BuyPreviewBlocksWithoutATicket/trading_게이트_꺼짐
+X49	확인: budget 결속 확인 끔	CAUGHT	TestA241BuyPreviewBlocksWithoutATicket,TestA241BuyPreviewBlocksWithoutATicket/budget_없음
+X50	확인: 하루 초과에도 표지	CAUGHT	TestA241BuyPreviewBlocksWithoutATicket,TestA241BuyPreviewBlocksWithoutATicket/하루_초과
+# 50개 뒤 디스크 여유 329 GB
+X51	GET: 꺼져도 매수 단추	CAUGHT	TestA241BuyToggleOffScreenIsByteIdenticalToL1b,TestA241OffHoursScreenShowsBothRisks,TestA241PreTradeAdoptionWarningIsRendered,TestA241PreTradeAmountRadioDrivesTheQuantityField,TestA241PreTradeCacheBoundsFailuresAndStaleness,TestA241PreTradeChaseScreenMatchesTheApprovedDraft,TestA241PreTradeChipsCarryTheSymbolOnly,TestA241PreTradeFarPriceWarnsUnderTheField,TestA241PreTradeInputErrorFocusesTheFirstBadField,TestA241PreTradeNameAndItsMissingSentence,TestA241PreTradeNoChaseScreenIsGreyWithItsBoundary,TestA241PreTradeRecentChipsAreDedupedAndCapped,TestA241PreTradeRecentSellFromTheJournal,TestA241PreTradeScreenIsAReadOnlyGET,TestA241PreTradeUnknownDropsErrorsForHiddenFields,TestA241PreTradeUnknownHidesTheOrderSheet,TestA241PreTradeUnwiredIsNotATransientFailure,TestA241PreTradeYieldsToALiveVerification
+X52	GET: peer 밖에도 단추	CAUGHT	TestA241BuyScreenWhenOn
+X53	「buy」 예외에서 CSRF 조건 뺌	CAUGHT	TestA241BuyRouteExceptionIsExact
+X54	「buy」 예외를 접두로	CAUGHT	TestA241BuyRouteExceptionIsExact
+X55	거부 줄 상한 끔	CAUGHT	TestA241BuyRejectLinesStopAtTheCap
+X56	셈하는 줄의 1회 상한 검사 끔	CAUGHT	TestA241BuyConfirmDoesNotQueueBehindAnother,TestA241BuyOverCapRejectLineDoesNotBlockLaterDays
+X57	확정 줄 세우기(TryLock → Lock)	CAUGHT	TestA241BuyConfirmDoesNotQueueBehindAnother
+X58	거부 줄 금액 상한을 모든 줄에	CAUGHT	TestA241BuyConfirmDoesNotQueueBehindAnother,TestA241BuyOverCapRejectLineDoesNotBlockLaterDays
+X59	발주 직전 표지 만료 재확인 끔	CAUGHT	TestA241BuyLateChecksBeforeSubmitting,TestA241BuyLateChecksBeforeSubmitting/앞_단계가_길어_표지_5분_넘김
+X60	앞 단계 상한 끔	CAUGHT	TestA241BuyLateChecksBeforeSubmitting,TestA241BuyLateChecksBeforeSubmitting/앞_단계_상한_넘김
+# 60개 뒤 디스크 여유 329 GB
+X61	발주 직전 검증 중 재확인 끔	CAUGHT	TestA241BuyLateChecksBeforeSubmitting,TestA241BuyLateChecksBeforeSubmitting/그_사이_검증_시작
+X62	거부 줄 상한을 그날 아닌 줄로 안 셈(늘 0)	CAUGHT	TestA241BuyRejectLinesStopAtTheCap
+X63	기록 금액을 큰 쪽으로 안 바꿈	CAUGHT	TestA241BuyLedgerKeepsTheLargerWon
+X64	큰 쪽 대신 지금 값	CAUGHT	TestA241BuyLedgerKeepsTheLargerWon
+X65	int64 넘는 환산 갈래 뺌	CAUGHT	TestA241BuyLedgerKeepsTheLargerWon
+X66	접수 줄이 발주 전 줄을 지우지 않음(두 번 셈)	CAUGHT	TestA241BuySpentCountsAKeyOnce
+X67	확정: 신호 없음 말고는 다 거부	CAUGHT	TestA241BuyChaseAndOffHoursStillConfirm
+X68	상태 순서: 판정 못 함을 추격보다 먼저	CAUGHT	TestA241BuyChaseAndOffHoursStillConfirm
+X69	기록에 상태 · 사유 안 적음	CAUGHT	TestA241BuyChaseAndOffHoursStillConfirm,TestA241BuyHappyPathKR
+X70	결과 모름 + 기록 실패를 「접수됐지만」 으로	CAUGHT	TestA241BuyConfirmDoesNotQueueBehindAnother,TestA241BuyResultRecordFailureWordingByResult
+# 70개 뒤 디스크 여유 329 GB
+X71	US 확인 화면 원화 환산 뺌	CAUGHT	TestA241BuyPreviewMoreBlocks
+X72	확인: 검증 중에도 표지	INVALID	빌드 실패: internal/console/a241_buy_order.go:418:2: declared and not used: hold
+X73	확인: 금액 모드 무시	CAUGHT	TestA241BuyPreviewMoreBlocks
+V01	어댑터가 Sent 를 늘 참으로	INVALID	빌드 실패: cmd/tossctl/console.go:977:10: declared and not used: sent
+Y16	게이트 밖 오류 원문을 문장에	CAUGHT	TestA241ConsoleBuySubmitGoesThroughTheTradingGate
+Y01	방향 buy → sell	CAUGHT	TestA241ConsoleBuyIntentIsALimitBuyWithTheKey,TestA241ConsoleBuyKeyReachesTheWireBody,TestA241ConsoleBuySubmitGoesThroughTheTradingGate,TestA241ConsoleBuyViewCarriesSentThrough
+Y02	종류 limit → market	CAUGHT	TestA241ConsoleBuyIntentIsALimitBuyWithTheKey,TestA241ConsoleBuyKeyReachesTheWireBody,TestA241ConsoleBuySubmitGoesThroughTheTradingGate,TestA241ConsoleBuyViewCarriesSentThrough
+Y03	멱등 키 빼먹음	CAUGHT	TestA241ConsoleBuyIntentIsALimitBuyWithTheKey,TestA241ConsoleBuyKeyReachesTheWireBody,TestA241ConsoleBuySubmitGoesThroughTheTradingGate
+Y04	우선순위 Normal 못 박기 뺌	CAUGHT	TestA241ConsoleBuySubmitGoesThroughTheTradingGate
+Y05	발주 직전 결속 재확인 뺌	CAUGHT	TestA241ConsoleBuySubmitGoesThroughTheTradingGate
+# 80개 뒤 디스크 여유 329 GB
+Y06	budget OFF(nil) 허용	CAUGHT	TestA241ConsoleBuyBudgetBinding
+Y07	결속 검사 끔	CAUGHT	TestA241ConsoleBuyBudgetBinding
+Y08	보냄 표시 안 함	CAUGHT	TestA241ConsoleBuySubmitGoesThroughTheTradingGate
+Y09	끊긴 마지막 줄 허용	CAUGHT	TestA241ConsoleBuyLedgerFile
+Y10	줄바꿈 품은 줄 허용	CAUGHT	TestA241ConsoleBuyLedgerFile
+Y11	trading 게이트: live 무시	CAUGHT	TestA241ConsoleBuySettings
+Y12	KR 통화를 USD 로	CAUGHT	TestA241ConsoleBuyIntentIsALimitBuyWithTheKey,TestA241ConsoleBuyKeyReachesTheWireBody,TestA241ConsoleBuySubmitGoesThroughTheTradingGate,TestA241ConsoleBuyViewCarriesSentThrough
+Y13	게이트 거부를 보냄으로	CAUGHT	TestA241ConsoleBuySubmitGoesThroughTheTradingGate,TestA241ConsoleBuyViewCarriesSentThrough
+Y14	멱등 키 형식 검사 끔	CAUGHT	TestA241ConsoleBuyIntentIsALimitBuyWithTheKey
+Y15	0주 허용	CAUGHT	TestA241ConsoleBuyIntentIsALimitBuyWithTheKey
+# 90개 뒤 디스크 여유 329 GB
+Z01	enabled 기본 켜짐	CAUGHT	TestA241ConsoleBuyOrderDefaultsClosed
+Z02	형식 오류를 꺼짐 · 오류 없음으로	CAUGHT	TestA241ConsoleBuyOrderDefaultsClosed
+# 끝 · 디스크 여유 329 GB · 원본 복원 일치
+# sha256 cmd/tossctl/a241_console_buy.go 06335fa85b9ae5d2
+# sha256 cmd/tossctl/console.go 72b06aa2af39f9f3
+# sha256 internal/config/a241_console_buy_order.go 6f8656df0e40e9c8
+# sha256 internal/console/a241_buy_order.go 7678fe61dc711f50
+# sha256 internal/console/a241_pretrade.go cf35e5422ebcf29b
+# sha256 internal/console/a241_pretrade_http.go 4ac7d561c841f39c
+# sha256 internal/console/static_test.go 143ff6cc68187e06
+rc=0

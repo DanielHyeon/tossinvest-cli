@@ -1,15 +1,14 @@
 # Function Logic Map: `Console.routes`
 
-- Source: `internal/console/console.go` (761-894)
+- Source: `internal/console/console.go` (767-900)
 - Qualified: `Console.routes`
-- Revision: `current`(편집 뒤 판, `source_sha256` 664d51fdd5d19b3b…). 편집 전 판은 base `7bb567c90` — 분기 2 · return 2 동일.
+- Revision: `current`(a241 L3 편집 뒤 판, `source_sha256` c48a12aed5bd7e2b…). 편집 전후 분기 열 동일 — 이 번들은 같은 파일의 다른 편집으로 파일 해시만 바뀜.
 - AST evidence: `ast.json` — AST branches 2 · returns 2
 - Risk scan: `risk-pattern-report.md`
 
-**역할.** 콘솔의 route 표 조립. 화면별 등록 함수(`registerOverview` · `registerOrders` · `registerSignals`)를 부르고, 원격 모드면 보안 감싸개를 씌움.
+**역할.** 콘솔의 route 표 조립. 화면별 등록 함수(`registerOverview` · `registerOrders` · `registerSignals` · `registerPreTrade`)를 부르고 원격 모드면 보안 감싸개를 씌움.
 
-**a241 편집.** `c.registerSignals(mux)` 다음에 `c.registerPreTrade(mux)` 한 줄(+ 주석 1줄). `registerPreTrade` 는 `mux.HandleFunc("/buy-check", c.session0(c.readOnly(c.handlePreTrade)))` 하나 —
-GET · HEAD 만, CSRF 밖, 세션 게이트 안. route 정적 검사가 이 등록을 읽음(`static_test.go` 의 `registeredRoutes` 는 패키지 모든 파일을 봄).
+**a241 편집.** a241 L1 편집: `c.registerPreTrade(mux)` 한 줄. L3 는 이 함수를 고치지 않음 — 확인 · 확정 route 는 `registerPreTrade` 안의 `c.registerBuyLimit(mux)`(a241 이 만든 함수)가 등록함. 이 번들의 AST 를 다시 뽑은 이유는 같은 파일(`internal/console/console.go`)의 `Options` · `Console` 구조체에 칸이 더해져 파일 해시가 바뀌었기 때문임(함수 본문 · 분기 같음).
 
 ## Inputs and invariants
 
@@ -17,28 +16,28 @@ GET · HEAD 만, CSRF 밖, 세션 게이트 안. route 정적 검사가 이 등�
 |---|---|---|---|
 | `c.remote` | nil 또는 원격 설정 | `New` | 기존 그대로 |
 
-불변식: 상태를 바꾸는 route 목록(`consoleStateChanging`)은 그대로 — `/buy-check` 는 읽기 route.
+불변식: 모든 route 는 같은 원격 보안 감싸개 안. L3 두 route 는 `session0(mutating(…))` — 정적 검사 `TestEveryStateChangingRouteAlsoGoesThroughTheCSRFGate`.
 
 ## Branches and early returns
 
-Exact AST return positions: 891:3, 893:2
+Exact AST return positions: 897:3, 899:2
 
 | Branch | Anchor | Condition | Mutation/side effect | Return/error | Required test |
 |---|---|---|---|---|---|
-| B1 | `if at 764:2` | `c.remote != nil && !c.remote.trustedNetwork` | `/login` · `/logout` 등록 | — | 편집 밖 분기(조건 · 본문 그대로). 등록 표 전체는 `TestEveryRouteGoesThroughTheSessionGate` · `TestEveryStateChangingRouteAlsoGoesThroughTheCSRFGate` 가 읽음 |
-| B2 | `if at 890:2` | `c.remote != nil` | — | return(891) `c.remote.security(mux)` | 편집 밖 분기. a241 등록은 이 분기 앞이라 원격 · 로컬 두 갈래 모두 같은 보안 감싸개 안 — `TestA241PreTradeScreenNeedsTheSessionGate`(로컬) |
+| B1 | `if at 770:2` | `if c.remote != nil && !c.remote.trustedNetwork {` | 기존 그대로 | 기존 그대로 | 편집 밖 분기 — 조건 · 본문 그대로(L1 · L3 둘 다) |
+| B2 | `if at 896:2` | `if c.remote != nil {` | 기존 그대로 | 기존 그대로 | 편집 밖 분기 — 조건 · 본문 그대로(L1 · L3 둘 다) |
 
 ## Calls and live bindings
 
 | Callee | Why called | Error/timeout/retry contract | Evidence |
 |---|---|---|---|
-| `c.registerPreTrade` (a241 새 함수) | `/buy-check` 등록 | 오류 없음 | `TestA241PreTradeScreenIsAReadOnlyGET` · `TestTheOrdersRouteIsRegisteredReadOnlyAndNothingElseIs` |
+| `c.registerPreTrade(mux)`(a241) | `/buy-check` GET + L3 확인 · 확정 POST 등록 | 오류 없음 | `TestA241BuyLimitIsReachedFromOneHandlerOnly` |
 
 ## State mutations and fallbacks
 
-- mux 에 route 하나 더함. 그 밖 없음.
+- 없음.
 
 ## Safety conclusion
 
-- Safe edit boundary: 등록 함수 호출 한 줄, 원격 보안 감싸개(B2) 앞.
-- High-risk impact: no — 읽기 화면 등록. 주문 · 손절 · 원장 경로 무접촉.
+- Safe edit boundary: L1 의 한 줄 그대로. L3 편집 0.
+- High-risk impact: no(이 함수) — 주문 route 는 a241 새 함수가 등록하고 정적 검사가 게이트 사슬을 고정함.

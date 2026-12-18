@@ -1,0 +1,41 @@
+HEAD 3160adbef 시작 2026-12-18T16:21:43+09:00
+ok  	github.com/JungHoonGhae/tossinvest-cli/cmd/tossctl	122.221s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/accountbudgetruntime	37.400s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app	0.013s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/app/engine	1084.207s
+?   	github.com/JungHoonGhae/tossinvest-cli/internal/app/paths	[no test files]
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/auth	0.017s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/candidatesrc	0.009s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/client	0.053s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/config	0.079s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/console	189.346s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/doctor	0.004s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/enginewatch	0.019s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/execgw	346.643s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/filldetect	17.590s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/flatten	26.050s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/hybrid	0.007s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/mcp	0.060s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/monitor	0.008s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/obs	71.312s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/official	6.311s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/officialbars	3.986s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/ops	0.115s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/output	0.013s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/protectionofficial	0.005s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/push	0.005s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/reconcile	131.276s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/scheduler	2.672s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategycandle	0.007s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/strategydispatch	0.007s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/trading	0.003s
+ok  	github.com/JungHoonGhae/tossinvest-cli/internal/verifylive	78.141s
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a087-market-sell-probe	6.430s
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a112-l1c-quote-probe	0.622s
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a112-mb-us-source	348.153s
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a128-d2-receipts	0.685s
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a128-jev-shadow-probe	8.240s
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a130-outcome-backfill	4.709s
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a140-breakout-signal-shadow	71.866s
+ok  	github.com/JungHoonGhae/tossinvest-cli/tools/a166-budget-state	0.168s
+rc=0

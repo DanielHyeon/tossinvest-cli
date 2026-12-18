@@ -33,16 +33,16 @@
 ## 3. L3 — 지정가 매수 발주(High-risk)
 
 - [x] 3.0 L1 보정(사람 결정 D1-8): 「장 밖 시간」 별도 배지 + 추격 한도 초과 줄 병기 · 추격 판정을 호가로 내린 한도로
-- [ ] 3.1 CodeGraph + 증거 조정: 콘솔 route 등록 · CSRF · origin gate · network boundary peer IP · 설정 저장 · audit · `trading.Service.Place` · hybrid 공식 경로 · 콘솔 budget 배선([확인 필요] D6-7)
-- [ ] 3.2 고칠 기존 함수마다 FLM/BTM(`tools/logic-map`) — High-risk 라 면제 없음, Pre-Edit 선언
-- [ ] 3.3 설정 `console.buy_order.enabled` · `console.buy_order.allowed_peers`(기본 꺼짐 · 빈 목록) — 토글 OFF 바이트 동일 시험
-- [ ] 3.4 확인 표지(1회 · 5분 · 내용 해시 · 멱등 키) — RED: 재사용 · 만료 · 해시 불일치
-- [ ] 3.5 확정 route — 검증 순서(D6-4) · 거부 갈래마다 브로커 호출 0 RED · 상한 경계 3,000,000 / 3,000,001 · 하루 누적 50,000,000 / 50,000,001(D6-4a) · US 환율 없음 거부
-- [ ] 3.5a 종목명 미확인 · 판정 못 함이면 표지 발급 거부 · 확정 거부(D6-11 · 12)
-- [ ] 3.6 audit 줄 · 발주 전 audit 실패 시 발주 0 · 발주 뒤 기록 실패 화면
-- [ ] 3.7 route 정적 검사 갱신 — 주문 route 는 둘뿐 · 매수 · 지정가만(spec 문장과 같은 커밋)
-- [ ] 3.8 spec 델타 확정(operator-console · vpn-console-access · console-pre-buy-order) · `openspec validate --strict`
-- [ ] 3.9 변이 원장(거부 갈래 각각 + 순서 변이) — 생존 0, panic 은 잡힌 것 아님
+- [x] 3.1 CodeGraph + 증거 조정: 콘솔 route 등록 · CSRF · origin gate · network boundary peer IP · 설정 저장 · audit · `trading.Service.Place` · hybrid 공식 경로 · 콘솔 budget 배선([확인 필요] D6-7)
+- [x] 3.2 고칠 기존 함수마다 FLM/BTM(`tools/logic-map`) — High-risk 라 면제 없음, Pre-Edit 선언
+- [x] 3.3 설정 `console.buy_order.enabled` · `console.buy_order.allowed_peers`(기본 꺼짐 · 빈 목록) — 토글 OFF 바이트 동일 시험
+- [x] 3.4 확인 표지(1회 · 5분 · 내용 해시 · 멱등 키) — RED: 재사용 · 만료 · 해시 불일치
+- [x] 3.5 확정 route — 검증 순서(D6-4) · 거부 갈래마다 브로커 호출 0 RED · 상한 경계 3,000,000 / 3,000,001 · 하루 누적 50,000,000 / 50,000,001(D6-4a) · US 환율 없음 거부
+- [x] 3.5a 종목명 미확인 · 판정 못 함이면 표지 발급 거부 · 확정 거부(D6-11 · 12)
+- [x] 3.6 audit 줄 · 발주 전 audit 실패 시 발주 0 · 발주 뒤 기록 실패 화면
+- [x] 3.7 route 정적 검사 갱신 — 주문 route 는 둘뿐 · 매수 · 지정가만(spec 문장과 같은 커밋)
+- [x] 3.8 spec 델타 확정(operator-console · vpn-console-access · console-pre-buy-order) · `openspec validate --strict`
+- [x] 3.9 변이 원장(거부 갈래 각각 + 순서 변이) — 생존 0, panic 은 잡힌 것 아님
 - [ ] 3.10 다중 적대 리뷰 · gstack 리뷰 · Manager 독립 변이
 - [ ] 3.11 외부 리뷰 1회(archive 전)
 

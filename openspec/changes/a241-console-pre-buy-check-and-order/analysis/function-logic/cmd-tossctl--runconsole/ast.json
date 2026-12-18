@@ -1,6 +1,6 @@
 {
   "file": "cmd/tossctl/console.go",
-  "source_sha256": "5ddc37c9866ac061a31a64b8a5e2a8779721a8a72cd5dbd589b9275a8bab8e32",
+  "source_sha256": "72b06aa2af39f9f339b9f9adbf42278cc6b48f0635c2c21b35fc796bbd1d6997",
   "package": "main",
   "function": "runConsole",
   "signature": "runConsole(params=3, results=1)",
@@ -9,7 +9,7 @@
     "column": 1
   },
   "end": {
-    "line": 520,
+    "line": 524,
     "column": 2
   },
   "branches": [
@@ -273,7 +273,7 @@
       "id": "B33",
       "kind": "if",
       "at": {
-        "line": 489,
+        "line": 493,
         "column": 4
       }
     }
@@ -380,49 +380,49 @@
     {
       "kind": "return",
       "at": {
-        "line": 492,
+        "line": 496,
         "column": 4
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 495,
+        "line": 499,
         "column": 4
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 498,
+        "line": 502,
         "column": 4
-      }
-    },
-    {
-      "kind": "return",
-      "at": {
-        "line": 510,
-        "column": 44
-      }
-    },
-    {
-      "kind": "return",
-      "at": {
-        "line": 511,
-        "column": 44
       }
     },
     {
       "kind": "return",
       "at": {
         "line": 514,
+        "column": 44
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 515,
+        "column": 44
+      }
+    },
+    {
+      "kind": "return",
+      "at": {
+        "line": 518,
         "column": 2
       }
     },
     {
       "kind": "return",
       "at": {
-        "line": 517,
+        "line": 521,
         "column": 28
       }
     }
@@ -1079,7 +1079,15 @@
     {
       "kind": "call",
       "at": {
-        "line": 448,
+        "line": 447,
+        "column": 13
+      },
+      "text": "consoleBuyLimitSeam"
+    },
+    {
+      "kind": "call",
+      "at": {
+        "line": 452,
         "column": 15
       },
       "text": "consoleGateLimitsSeam"
@@ -1087,7 +1095,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 454,
+        "line": 458,
         "column": 11
       },
       "text": "consoleLimitSettingsSeam"
@@ -1095,7 +1103,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 460,
+        "line": 464,
         "column": 18
       },
       "text": "consoleTradingPolicySeam"
@@ -1103,7 +1111,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 461,
+        "line": 465,
         "column": 18
       },
       "text": "consoleGateSwitchSeam"
@@ -1111,7 +1119,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 467,
+        "line": 471,
         "column": 18
       },
       "text": "consoleNotificationSeam"
@@ -1119,7 +1127,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 473,
+        "line": 477,
         "column": 12
       },
       "text": "consoleSignalsSeam"
@@ -1127,7 +1135,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 478,
+        "line": 482,
         "column": 13
       },
       "text": "consoleRelaunch"
@@ -1135,7 +1143,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 479,
+        "line": 483,
         "column": 13
       },
       "text": "handoff.New"
@@ -1143,7 +1151,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 479,
+        "line": 483,
         "column": 25
       },
       "text": "consoleHandoffPath"
@@ -1151,7 +1159,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 492,
+        "line": 496,
         "column": 11
       },
       "text": "guardedSoakRestart"
@@ -1159,7 +1167,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 495,
+        "line": 499,
         "column": 11
       },
       "text": "toConsoleOpenAPICredentialCheck"
@@ -1167,7 +1175,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 495,
+        "line": 499,
         "column": 43
       },
       "text": "openAPISeam.Check"
@@ -1175,7 +1183,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 498,
+        "line": 502,
         "column": 11
       },
       "text": "toConsoleOpenAPICredentialCheck"
@@ -1183,7 +1191,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 498,
+        "line": 502,
         "column": 43
       },
       "text": "openAPISeam.Save"
@@ -1191,7 +1199,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 510,
+        "line": 514,
         "column": 51
       },
       "text": "startEngine"
@@ -1199,7 +1207,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 511,
+        "line": 515,
         "column": 51
       },
       "text": "stopEngine"
@@ -1207,7 +1215,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 514,
+        "line": 518,
         "column": 9
       },
       "text": "finishConsole"
@@ -1215,7 +1223,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 515,
+        "line": 519,
         "column": 3
       },
       "text": "os.Getenv"
@@ -1223,7 +1231,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 517,
+        "line": 521,
         "column": 35
       },
       "text": "stopEngine"
@@ -1231,7 +1239,7 @@
     {
       "kind": "call",
       "at": {
-        "line": 518,
+        "line": 522,
         "column": 3
       },
       "text": "cmd.ErrOrStderr"
@@ -1542,7 +1550,7 @@
     {
       "kind": "=",
       "at": {
-        "line": 490,
+        "line": 494,
         "column": 5
       }
     }
