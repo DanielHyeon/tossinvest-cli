@@ -252,7 +252,7 @@ const signalsTemplates = `
   <tbody>
   {{range .Rows}}
     <tr>
-      <td><code>{{.Symbol}}</code></td>
+      <td><code>{{.Symbol}}</code><br><a class="buy-check-link" href="/buy-check?symbol={{.Symbol}}">사기 전 확인</a></td>
       <td>{{.StateText}}</td>
       <td>{{.FirstSeen}}<br><span class="muted">{{.AgeText}}</span></td>
       <td>{{if .Verdict.Vetoed}}<strong class="bad">{{.Verdict.Label}}</strong>{{else if .Verdict.Passed}}<strong class="ok">{{.Verdict.Label}}</strong>{{else}}<strong>{{.Verdict.Label}}</strong>{{end}}

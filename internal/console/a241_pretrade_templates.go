@@ -1,98 +1,152 @@
 package console
 
-// a241_pretrade_templates.go — 「사기 전 확인」 화면 마크업. 휴대폰 폭이 먼저임: 한 줄에 칸 하나, 판정이 맨 위.
-// 폼은 GET 하나뿐이고 단추는 「확인」 하나(주문 · 매수 단추 없음 — L3 는 사람 결정 뒤).
+// a241_pretrade_templates.go — 「사기 전 확인」 화면 마크업 · 스타일. 승인된 시안 그대로임
+// (openspec/changes/a241-console-pre-buy-check-and-order/analysis/screens/v3/ — 사람 승인 D1-7 「레이아웃 · 문구 · 다크 대비까지」).
+//
+// 이 화면만 토스 참고 모양(흰 카드 · 회색 바탕 · 파란 버튼 하나 — 사람 결정 ①)이라 공통 "head" · "style" · "foot" 을 싣지 않고
+// 자기 문서를 그림. 스타일은 body[data-screen=buy-check] 아래로만 걸고 공통 토큰(:root)을 건드리지 않음 —
+// 다른 콘솔 화면은 바뀌지 않음. 폼은 모두 GET 이고 단추는 조회 · 다시 계산 · 다시 조회뿐(주문 단추 없음 — L3 는 사람 결정 뒤).
+//
+// 시안에서 바꾼 값(대비 4.5:1 · 3:1 미달 — a241_pretrade_style_test.go 가 두 테마를 잼):
+// 라이트 --bc-ink3 #6b7684→#66717e · --bc-warn #b25c00→#ac5900 · --bc-field-line #b0b8c1→#828e9d,
+// 다크 --bc-blue #5b9bff→#106dff(흰 글자 4.5:1) · --bc-field-line #5a5f68→#626872, 칩 테두리 --bc-line→--bc-field-line.
+// 칩 줄은 가로 스크롤 대신 줄바꿈(사람 수정 요청 D1-7).
 
 const preTradeTemplates = `
-{{define "pretrade-value"}}{{if .Known}}{{.Text}}{{with .Note}} <small class="muted">{{.}}</small>{{end}}{{else}}<span class="muted">계산 불가 — {{.Note}}</span>{{end}}{{end}}
+{{define "pretrade-style"}}
+body[data-screen=buy-check]{color-scheme:light dark;--bc-bg:#f2f4f6;--bc-card:#ffffff;--bc-ink:#191f28;--bc-ink2:#4e5968;--bc-ink3:#66717e;--bc-line:#e5e8eb;--bc-field-line:#828e9d;
+--bc-blue:#2a6fd9;--bc-on-blue:#ffffff;--bc-warn:#ac5900;--bc-warn-bg:#fff1e0;--bc-warn-line:#f0a347;--bc-muted-bg:#eef0f3;--bc-stop-tag:#c4302b;--bc-stop-tag-bg:#fdecea;--bc-ok-ink:#1f6b4f;--bc-ok-bg:#e3f4ec;
+--bc-r:18px;--bc-pad:clamp(18px,5vw,24px);
+margin:0;background:var(--bc-bg);color:var(--bc-ink);font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-size:16px;line-height:1.5;letter-spacing:-.01em}
+@media (prefers-color-scheme:dark){body[data-screen=buy-check]{--bc-bg:#101013;--bc-card:#1c1c21;--bc-ink:#f2f3f5;--bc-ink2:#c3c6cc;--bc-ink3:#a1a6ae;--bc-line:#2c2c33;--bc-field-line:#626872;
+--bc-blue:#106dff;--bc-on-blue:#ffffff;--bc-warn:#ffb15c;--bc-warn-bg:#33240f;--bc-warn-line:#a86a1e;--bc-muted-bg:#24242a;--bc-stop-tag:#ff8a80;--bc-stop-tag-bg:#3a1c1a;--bc-ok-ink:#7fd4ac;--bc-ok-bg:#16291f}}
+[data-screen=buy-check] *{box-sizing:border-box}
+[data-screen=buy-check] .num{font-variant-numeric:tabular-nums}
+[data-screen=buy-check] :focus-visible{outline:3px solid var(--bc-blue);outline-offset:2px}
+[data-screen=buy-check] header{padding:10px var(--bc-pad) 6px}
+[data-screen=buy-check] header .bar{display:flex;justify-content:space-between;align-items:center;min-height:44px}
+[data-screen=buy-check] header a.back{color:var(--bc-ink2);text-decoration:none;font-size:15px;min-height:44px;display:flex;align-items:center}
+[data-screen=buy-check] header h1{font-size:15px;font-weight:600;color:var(--bc-ink3);margin:0}
+[data-screen=buy-check] form.search{display:grid;grid-template-columns:1fr auto;gap:8px}
+[data-screen=buy-check] form.search label{position:absolute;left:-9999px}
+[data-screen=buy-check] form.search input{min-width:0;min-height:48px;border:1px solid var(--bc-field-line);border-radius:14px;background:var(--bc-card);padding:0 14px;font-size:17px;font-weight:600;color:var(--bc-ink)}
+[data-screen=buy-check] form.search button,[data-screen=buy-check] .btn{min-height:48px;padding:0 18px;border:0;border-radius:14px;background:var(--bc-blue);color:var(--bc-on-blue);font-size:17px;font-weight:700;font-family:inherit}
+[data-screen=buy-check] input::placeholder{color:var(--bc-ink3);font-weight:400}
+[data-screen=buy-check] .chips{display:flex;flex-wrap:wrap;gap:8px;padding:10px 0 2px;margin:0;list-style:none}
+[data-screen=buy-check] .chips li a{display:flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:999px;background:var(--bc-card);color:var(--bc-ink);text-decoration:none;font-size:14px;white-space:nowrap;border:1px solid var(--bc-field-line)}
+[data-screen=buy-check] .chips small{color:var(--bc-ink3);font-size:12px}
+[data-screen=buy-check] .chips .h{color:var(--bc-ink3);font-size:13px;align-self:center;padding:0 2px 0 4px;white-space:nowrap;flex:none}
+[data-screen=buy-check] main{padding:6px var(--bc-pad) 40px;display:grid;gap:12px}
+[data-screen=buy-check] .card{background:var(--bc-card);border-radius:var(--bc-r);padding:var(--bc-pad)}
+[data-screen=buy-check] .who{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+[data-screen=buy-check] .who b{font-size:22px;font-weight:800;letter-spacing:-.02em}
+[data-screen=buy-check] .who span{color:var(--bc-ink3);font-size:14px}
+[data-screen=buy-check] .name-miss{margin:-8px 0 14px;color:var(--bc-ink2);font-size:14px}
+[data-screen=buy-check] .state{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-weight:700;font-size:15px}
+[data-screen=buy-check] .state.chase{background:var(--bc-warn-bg);color:var(--bc-warn);box-shadow:inset 0 0 0 1px var(--bc-warn-line)}
+[data-screen=buy-check] .state.none,[data-screen=buy-check] .state.unknown{background:var(--bc-muted-bg);color:var(--bc-ink2)}
+[data-screen=buy-check] .state-why{margin:8px 0 0;color:var(--bc-ink2);font-size:15px}
+[data-screen=buy-check] .ticket{margin-top:18px;border-top:1px solid var(--bc-line);padding-top:16px}
+[data-screen=buy-check] .ticket .lab{color:var(--bc-ink3);font-size:14px;margin:0}
+[data-screen=buy-check] .ticket .buy{font-size:clamp(28px,8.5vw,34px);font-weight:800;letter-spacing:-.03em;margin:2px 0 0;line-height:1.2}
+[data-screen=buy-check] .ticket .buy small{font-size:17px;font-weight:700;color:var(--bc-ink2)}
+[data-screen=buy-check] .ticket .buy.ask{font-size:22px;color:var(--bc-ink2)}
+[data-screen=buy-check] .ticket .basis{margin:4px 0 0;color:var(--bc-ink2);font-size:14px}
+[data-screen=buy-check] dl.rows{margin:16px 0 0;display:grid;grid-template-columns:auto 1fr;gap:0}
+[data-screen=buy-check] dl.rows dt,[data-screen=buy-check] dl.rows dd{padding:12px 0;border-top:1px solid var(--bc-line);margin:0}
+[data-screen=buy-check] dl.rows dt{color:var(--bc-ink2);font-size:15px}
+[data-screen=buy-check] dl.rows dd{text-align:right;font-weight:700;font-size:16px}
+[data-screen=buy-check] dl.rows dd small{display:block;font-weight:500;color:var(--bc-ink3);font-size:13px}
+[data-screen=buy-check] dl.rows dd small.warn{color:var(--bc-warn);font-weight:600}
+[data-screen=buy-check] dl.rows dd .ask{font-weight:500;color:var(--bc-ink2)}
+[data-screen=buy-check] dl.rows dd.rise{font-weight:600}
+[data-screen=buy-check] .tag{display:inline-block;padding:2px 8px;border-radius:6px;font-size:12px;font-weight:700;margin-left:6px;vertical-align:1px}
+[data-screen=buy-check] .tag.stop{background:var(--bc-stop-tag-bg);color:var(--bc-stop-tag)}
+[data-screen=buy-check] .tag.ok{background:var(--bc-ok-bg);color:var(--bc-ok-ink)}
+[data-screen=buy-check] .tag.over{background:var(--bc-warn-bg);color:var(--bc-warn)}
+[data-screen=buy-check] .resold{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:var(--bc-warn-bg);color:var(--bc-ink);font-size:15px}
+[data-screen=buy-check] .resold b{color:var(--bc-warn)}
+[data-screen=buy-check] .sold{margin:14px 0 0;color:var(--bc-ink2);font-size:14px}
+[data-screen=buy-check] .fresh{margin:12px 0 0;color:var(--bc-ink3);font-size:13px}
+[data-screen=buy-check] .note{margin:0;padding:12px 14px;border-radius:12px;background:var(--bc-muted-bg);color:var(--bc-ink2);font-size:15px}
+[data-screen=buy-check] .errors{padding:14px 16px;border-radius:14px;background:var(--bc-stop-tag-bg);color:var(--bc-ink)}
+[data-screen=buy-check] .errors p{margin:0 0 6px;font-weight:700}
+[data-screen=buy-check] .errors ul{margin:0;padding-left:18px}
+[data-screen=buy-check] .errors a{color:var(--bc-stop-tag);font-weight:600}
+[data-screen=buy-check] .field-err{margin:6px 0 0;color:var(--bc-stop-tag);font-size:13px;font-weight:600}
+[data-screen=buy-check] .pwarn{margin:6px 0 0;color:var(--bc-warn);font-size:13px;font-weight:600}
+[data-screen=buy-check] .change h2{font-size:16px;margin:0 0 10px}
+[data-screen=buy-check] .change .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+[data-screen=buy-check] .change label{display:block;font-size:14px;color:var(--bc-ink2);margin-bottom:4px}
+[data-screen=buy-check] .change input[type=text]{width:100%;min-height:48px;border:1px solid var(--bc-field-line);border-radius:12px;background:var(--bc-card);padding:0 12px;font-size:17px;color:var(--bc-ink)}
+[data-screen=buy-check] .change fieldset{border:0;padding:0;margin:0 0 10px;display:flex;flex-wrap:wrap;gap:8px}
+[data-screen=buy-check] .change fieldset legend{font-size:14px;color:var(--bc-ink2);margin-bottom:4px;padding:0}
+[data-screen=buy-check] .change .seg{flex:1;margin:0}
+[data-screen=buy-check] .change .seg input{position:absolute;opacity:0}
+[data-screen=buy-check] .change .seg span{display:flex;justify-content:center;align-items:center;min-height:44px;border-radius:10px;border:1px solid var(--bc-field-line);font-size:15px;color:var(--bc-ink)}
+[data-screen=buy-check] .change .seg input:checked+span{background:var(--bc-ink);color:var(--bc-card);border-color:var(--bc-ink);font-weight:700}
+[data-screen=buy-check] .change .seg input:focus-visible+span{outline:3px solid var(--bc-blue);outline-offset:2px}
+[data-screen=buy-check] .change .hint{font-size:13px;color:var(--bc-ink3);margin:6px 0 0}
+[data-screen=buy-check] .change .btn{width:100%;margin-top:12px}
+[data-screen=buy-check] details{background:var(--bc-card);border-radius:var(--bc-r);padding:0 var(--bc-pad)}
+[data-screen=buy-check] details summary{min-height:52px;display:flex;align-items:center;justify-content:space-between;font-size:15px;color:var(--bc-ink2);cursor:pointer;list-style:none}
+[data-screen=buy-check] details summary::-webkit-details-marker{display:none}
+[data-screen=buy-check] details summary::after{content:"펼치기";font-size:13px;color:var(--bc-ink3)}
+[data-screen=buy-check] details[open] summary::after{content:"접기"}
+[data-screen=buy-check] details dl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:14px;color:var(--bc-ink2);margin:0 0 16px}
+[data-screen=buy-check] details dd{margin:0;text-align:right;color:var(--bc-ink)}
+[data-screen=buy-check] details p{font-size:14px;color:var(--bc-ink2);margin:0 0 16px}
+[data-screen=buy-check] details ul.tech{font-size:13px;color:var(--bc-ink2);margin:0 0 16px;padding-left:18px;overflow-wrap:anywhere}
+[data-screen=buy-check] .unknown-box p{margin:0 0 12px;color:var(--bc-ink2)}
+{{end}}
 
-{{define "pretrade"}}
-{{template "head" .}}
-<h1>사기 전 확인</h1><span class="status-pill scope">조회 전용</span>
-<p class="page-intro aside">사려는 종목이 지금 추격 자리인지, 사면 손절선이 어디인지 봅니다. 이 화면은 읽기만 하고 주문을 내지 않습니다 — 주문은 토스 앱에서 합니다.</p>
-{{if .Unwired}}<p class="notice">시세 읽기 seam 미배선 — 이 빌드에서는 시세 · 일봉 칸이 계산 불가로 보입니다.</p>{{end}}
-<form method="get" action="/buy-check#pt-verdict" class="pretrade-form" aria-label="사기 전 확인 조회">
-<div class="hypothetical-fields">
-  <div>
-    <label for="pt-symbol">종목 코드</label>
-    <input type="text" id="pt-symbol" name="symbol" value="{{.Symbol}}" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" required aria-describedby="pt-symbol-help{{if .SymbolErr}} pt-symbol-err{{end}}"{{if .SymbolErr}} aria-invalid="true"{{end}}>
-    <small id="pt-symbol-help" class="muted">KR 6자리 숫자 · US 영문 티커</small>
-    {{with .SymbolErr}}<span id="pt-symbol-err" class="danger" role="alert">{{.}}</span>{{end}}
-  </div>
-  <div>
-    <label for="pt-price">가격 (선택)</label>
-    <input type="text" id="pt-price" name="price" value="{{.Price}}" maxlength="32" inputmode="decimal" autocomplete="off" aria-describedby="pt-price-help{{with .Result}}{{if index .Errors "price"}} pt-price-err{{end}}{{end}}">
-    <small id="pt-price-help" class="muted">비우면 지금가 · 호가 단위로 내림</small>
-    {{with .Result}}{{with index .Errors "price"}}<span id="pt-price-err" class="danger" role="alert">{{.}}</span>{{end}}{{end}}
-  </div>
-  <div>
-    <label for="pt-amount">금액 (선택)</label>
-    <input type="text" id="pt-amount" name="amount" value="{{.Amount}}" maxlength="32" inputmode="decimal" autocomplete="off" aria-describedby="pt-amount-help{{with .Result}}{{if index .Errors "amount"}} pt-amount-err{{end}}{{end}}">
-    <small id="pt-amount-help" class="muted">KR 은 원 · US 는 달러 — 주 수와 둘 중 하나</small>
-    {{with .Result}}{{with index .Errors "amount"}}<span id="pt-amount-err" class="danger" role="alert">{{.}}</span>{{end}}{{end}}
-  </div>
-  <div>
-    <label for="pt-shares">주 수 (선택)</label>
-    <input type="text" id="pt-shares" name="shares" value="{{.Shares}}" maxlength="9" inputmode="numeric" autocomplete="off" aria-describedby="pt-shares-help{{with .Result}}{{if index .Errors "shares"}} pt-shares-err{{end}}{{end}}">
-    <small id="pt-shares-help" class="muted">정수만(소수 주 없음)</small>
-    {{with .Result}}{{with index .Errors "shares"}}<span id="pt-shares-err" class="danger" role="alert">{{.}}</span>{{end}}{{end}}
-  </div>
-</div>
-<p class="pretrade-submit"><button type="submit">확인</button></p>
-</form>
+{{define "pretrade-v"}}{{if .Known}}{{.Text}}{{else}}계산 못 함{{end}}{{end}}
 
+{{define "pretrade-chips"}}{{range .}}<li><a href="/buy-check?symbol={{.Symbol}}">{{if .Name}}{{.Name}} <small>{{.Symbol}}</small>{{else}}{{.Symbol}}{{end}}</a></li>{{end}}{{end}}
+
+{{define "pretrade"}}<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="same-origin">
+<title>사기 전 확인 · tossctl console</title>
+<style>{{template "pretrade-style"}}</style>
+</head><body data-screen="buy-check">
+<header><div class="bar"><a class="back" href="/">‹ 콘솔</a><h1>사기 전 확인</h1></div>
+<form class="search" method="get" action="/buy-check"><label for="symbol">종목 코드</label><input id="symbol" name="symbol" value="{{.Symbol}}" maxlength="12" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="종목 코드" required{{if .SymbolErr}} aria-invalid="true" aria-describedby="symbol-err"{{end}}{{if eq .Focus "symbol"}} autofocus{{end}}><button type="submit">조회</button></form>
+{{with .SymbolErr}}<p id="symbol-err" class="field-err">{{.}}</p>{{end}}
+{{if or .Held .Recent}}<ul class="chips" aria-label="빠른 조회">{{if .Held}}<li class="h">보유</li>{{template "pretrade-chips" .Held}}{{end}}{{if .Recent}}<li class="h">최근</li>{{template "pretrade-chips" .Recent}}{{end}}</ul>{{end}}
+</header><main>
+{{if .Errors}}<div class="errors" role="alert"><p>입력을 확인해 주세요</p><ul>{{range .Errors}}<li><a href="#{{.ID}}">{{.Label}}: {{.Text}}</a></li>{{end}}</ul></div>{{end}}
+{{if and .Unwired (not .Result)}}<p class="note">이 콘솔은 시세를 읽도록 연결되어 있지 않아요.</p>{{end}}
 {{with .Result}}
-<section class="pretrade-verdict" data-verdict="{{if .Caution}}caution{{else}}normal{{end}}" aria-labelledby="pt-verdict">
-  <h2 id="pt-verdict">{{.Verdict}} <small class="muted"><code>{{.Symbol}}</code> · {{.Market}}</small></h2>
-  {{if .Reasons}}<ul>{{range .Reasons}}<li>{{.}}</li>{{end}}</ul>{{end}}
-  {{if .Unjudged}}<p class="muted">판정 못 한 기준(주의로 세지 않음)</p><ul class="muted">{{range .Unjudged}}<li>{{.}}</li>{{end}}</ul>{{end}}
-  <p class="muted">주의 기준(ATR 사용 배수 2 이상 · KR 09:00 전 · US 정규장 밖)은 2주 72건 표본에서 나왔고 바뀔 수 있습니다. 이 판정은 아무것도 막지 않습니다.</p>
-</section>
-{{with $.ReadNote}}<p class="notice">{{.}}</p>{{end}}
-
-<section aria-labelledby="pt-chase">
-  <h2 id="pt-chase">추격 자리인가</h2>
-  <dl class="pretrade-values">
-    <dt>지금가</dt><dd>{{template "pretrade-value" .Last}}</dd>
-    <dt>오늘 첫 거래가</dt><dd>{{template "pretrade-value" .FirstTrade}}</dd>
-    <dt>오늘 저점</dt><dd>{{template "pretrade-value" .TodayLow}}</dd>
-    <dt>저점 대비</dt><dd>{{template "pretrade-value" .Rise}}</dd>
-    <dt>ATR14</dt><dd>{{template "pretrade-value" .ATR}}</dd>
-    <dt>ATR 사용 배수</dt><dd>{{template "pretrade-value" .Usage}}</dd>
-    <dt>추격 한도</dt><dd>{{template "pretrade-value" .ChaseLimit}}</dd>
-    <dt>세션</dt><dd>{{template "pretrade-value" .Session}}</dd>
-  </dl>
-  {{with .ChaseAdvice}}<p class="notice">{{.}}</p>{{end}}
-  <p class="muted">추격 한도 = 오늘 저점 + 2 × ATR14(오늘 봉을 뺀 일봉 14개의 평균 폭).{{with $.ReadAt}} 시세 읽은 시각 {{.}}.{{end}}</p>
-</section>
-
-<section aria-labelledby="pt-stop">
-  <h2 id="pt-stop">사면 손절선은</h2>
-  <dl class="pretrade-values">
-    <dt>가격</dt><dd>{{template "pretrade-value" .Price}}</dd>
-    <dt>처음 손절</dt><dd>{{template "pretrade-value" .Stop}}</dd>
-    <dt>본전</dt><dd>{{template "pretrade-value" .BreakEven}}</dd>
-    <dt>추적 하한</dt><dd>{{template "pretrade-value" .Trailing}}</dd>
-  </dl>
-  <p class="{{if .AdoptionWarn}}notice{{else}}aside{{end}}">{{.Adoption}}</p>
-</section>
-
-<section aria-labelledby="pt-size">
-  <h2 id="pt-size">수량과 금액</h2>
-  <dl class="pretrade-values">
-    <dt>주 수</dt><dd>{{template "pretrade-value" .Shares}}</dd>
-    <dt>총액</dt><dd>{{template "pretrade-value" .Total}}</dd>
-    <dt>원화</dt><dd>{{template "pretrade-value" .TotalKRW}}</dd>
-  </dl>
-  <p class="{{if .CapOver}}notice{{else}}aside{{end}}">{{.CapOnce}}</p>
-  <p class="muted">{{.CapDaily}}</p>
-</section>
-
-<section aria-labelledby="pt-value">
-  <h2 id="pt-value">기업가치 적정가</h2>
-  <p class="aside">{{.FairValue}}</p>
-</section>
+<section class="card" aria-labelledby="who"><p class="who" id="who"><b>{{if $.Name}}{{$.Name}}{{else}}{{.Symbol}}{{end}}</b><span>{{if $.Name}}{{.Symbol}} · {{end}}{{$.MarketLabel}}{{if .Session.Known}} · {{.Session.Text}}{{end}}</span></p>
+{{if not $.Name}}<p class="name-miss">종목 이름을 읽지 못했어요 — 코드를 다시 확인하세요</p>{{end}}
+<span class="state {{.State}}">{{.StateLabel}}</span><p class="state-why">{{range .Why}}{{if .Strong}}<b class="num">{{.Text}}</b>{{else}}{{.Text}}{{end}}{{end}}</p>
+{{if eq .State "unknown"}}<div class="ticket unknown-box">{{with .Advice}}<p>{{.}}</p>{{end}}
+<form method="get" action="/buy-check"><input type="hidden" name="symbol" value="{{.Symbol}}"><button class="btn" type="submit">다시 조회</button></form></div>
+<p class="fresh num">시도한 시각 {{$.Tried}} (한국 시간)</p></section>
+{{else}}<div class="ticket"><p class="lab">살 가격</p>
+{{if .Price.Known}}<p class="buy num">{{.Price.Text}} <small>{{.PriceSuffix}}</small></p><p class="basis">{{.Price.Note}}</p>{{else}}<p class="buy ask">{{.Price.Note}}</p>{{end}}
+<dl class="rows"><dt>손절선</dt><dd class="num">{{if .Stop.Known}}{{.Stop.Text}}<span class="tag stop">{{.StopTag}}</span>{{with .StopNote}}<small>{{.}}</small>{{end}}{{else}}<span class="ask">{{.Stop.Note}}</span>{{end}}{{if .AdoptionWarn}}<small class="warn">{{.Adoption}}</small>{{end}}</dd>
+<dt>수량</dt><dd class="num">{{if .Total.Known}}{{.Shares.Text}} · {{.Total.Text}}{{if ne .Market "KR"}}{{if .TotalKRW.Known}} ({{.TotalKRW.Text}}){{end}}{{end}}{{with .CapTag}}<span class="tag {{if $.Result.CapOver}}over{{else}}ok{{end}}">{{.}}</span>{{end}}{{else}}<span class="ask">{{.Total.Note}}</span>{{end}}<small>{{.CapNote}}</small></dd>
+{{if .Trailing.Known}}<dt>오르면</dt><dd class="num rise">{{.Trailing.Text}}<small>{{.Trailing.Note}}</small></dd>{{end}}</dl>
+{{with .Resold}}{{if .Warn}}<p class="resold num">이 종목을 <b>{{.Date}}</b>에 <b>{{.Price}}</b>에 팔았어요. 지금 사면 판 값보다 비싸게 다시 사는 거예요.</p>{{else}}<p class="sold num">최근 매도: {{.Date}} {{.Price}}</p>{{end}}{{end}}
+<p class="fresh num">{{$.QuoteAt}} 시세 기준 (한국 시간)</p>{{with $.ReadNote}}<p class="fresh">{{.}}</p>{{end}}</div></section>
+<section class="card change" aria-labelledby="chg"><h2 id="chg">가격 · 수량 바꾸기</h2>
+<form method="get" action="/buy-check"><input type="hidden" name="symbol" value="{{.Symbol}}">
+<fieldset><legend>수량 입력 방식</legend><label class="seg"><input type="radio" name="by" value="shares"{{if ne $.By "amount"}} checked{{end}}><span>주 수</span></label><label class="seg"><input type="radio" name="by" value="amount"{{if eq $.By "amount"}} checked{{end}}><span>금액</span></label></fieldset>
+<div class="grid"><div><label for="p">가격</label><input type="text" id="p" name="price" value="{{$.Price}}" maxlength="32" inputmode="decimal" autocomplete="off" placeholder="{{.PricePlaceholder}}" aria-describedby="p-hint{{if $.PriceErr}} p-err{{end}}{{if .PriceWarn}} p-warn{{end}}"{{if $.PriceErr}} aria-invalid="true"{{end}}{{if eq $.Focus "p"}} autofocus{{end}}>
+{{with $.PriceErr}}<p id="p-err" class="field-err">{{.}}</p>{{end}}{{with .PriceWarn}}<p id="p-warn" class="pwarn">{{.}}</p>{{end}}</div>
+<div><label for="q">주 수 또는 금액{{if ne .Market "KR"}}(달러){{end}}</label><input type="text" id="q" name="qty" value="{{$.Qty}}" maxlength="32" inputmode="decimal" autocomplete="off"{{if $.QtyErr}} aria-invalid="true" aria-describedby="q-err"{{end}}{{if eq $.Focus "q"}} autofocus{{end}}>
+{{with $.QtyErr}}<p id="q-err" class="field-err">{{.}}</p>{{end}}</div></div>
+<p class="hint" id="p-hint">{{.PriceHint}}</p><button class="btn" type="submit">다시 계산</button></form></section>
 {{end}}
-{{template "foot" .}}
+<details><summary>숫자의 근거</summary><dl class="num"><dt>지금가</dt><dd>{{template "pretrade-v" .Last}}</dd><dt>오늘 저점</dt><dd>{{template "pretrade-v" .TodayLow}}</dd><dt>오늘 첫 거래가</dt><dd>{{template "pretrade-v" .FirstTrade}}</dd><dt>하루 평균 움직임</dt><dd>{{if .ATR.Known}}{{.ATR.Text}} (최근 14일){{else}}계산 못 함{{end}}</dd><dt>추격 한도</dt><dd>오늘 저점 + 평균 움직임 × 2</dd><dt>본전</dt><dd>엔진과 같은 비용 계산</dd><dt>기준</dt><dd>2배 · 오전 9시 전은 72건 표본 값</dd></dl>
+{{with .ResoldNote}}<p>{{.}}</p>{{end}}<p>최근 확인한 종목은 콘솔을 다시 켜면 비워져요.</p>
+{{if .Tech}}<p>기술 정보</p><ul class="tech">{{range .Tech}}<li>{{.}}</li>{{end}}</ul>{{end}}</details>
 {{end}}
+<details><summary>기업가치 적정가</summary><p>아직 연결하지 않았어요. 재무 자료를 붙이면 여기에 보여 드려요.</p></details>
+<details><summary>이 화면의 경계</summary><p>이 화면은 조회만 해요. 주문은 토스 앱에서 합니다.</p></details>
+</main></body></html>{{end}}
 `

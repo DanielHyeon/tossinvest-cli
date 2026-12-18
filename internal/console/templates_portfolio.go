@@ -99,6 +99,7 @@ v{{.Build}}보다 새롭다. 모르는 컬럼을 "없음"으로 읽으면 화면
     <th scope="row" data-label="종목">
       <span class="holding-name"><code>{{.Symbol}}</code>{{if .Name}} · {{.Name}}{{end}}</span>
       <span class="submetric">{{.MarketLabel}} · {{.CurrencyLabel}}</span>
+      <a class="buy-check-link" href="/buy-check?symbol={{.Symbol}}">사기 전 확인</a>
       <span class="holding-verdicts">
         <strong class="status-pill holding-status">{{.Label}}</strong>
         {{if .HasExitReference}}

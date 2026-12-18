@@ -278,15 +278,6 @@ dl.card-preview dt { color: var(--ink-2); font-weight: 600; }
 .hypothetical-fields input, .hypothetical-fields select { box-sizing: border-box; width: 100%; min-height: 44px; padding: 0.4rem; }
 .hypothetical-fields .danger { display: block; margin-top: 0.25rem; }
 .hypothetical-fields :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-/* a241 사기 전 확인: 판정은 한눈에 읽히게 크게, 주의는 경고 면 · 값 칸은 휴대폰에서 한 줄에 하나 */
-.pretrade-submit button { min-height: 44px; min-width: 8rem; }
-.pretrade-verdict { border-top: 0; padding: var(--space-3) var(--space-4); background: var(--surface-1);
-  border-radius: var(--radius-card); box-shadow: var(--lift); }
-.pretrade-verdict[data-verdict=caution] { background: var(--warn-bg); box-shadow: var(--lift), inset 0 0 0 1px var(--warn-line); }
-.pretrade-verdict h2 { margin-top: 0; font-size: var(--text-3); }
-.pretrade-verdict[data-verdict=caution] h2 { color: var(--warn); }
-.pretrade-verdict h2 small { font-size: var(--text--1); font-weight: 400; }
-.pretrade-values { grid-template-columns: minmax(7rem, 11rem) minmax(0, 1fr); font-variant-numeric: tabular-nums; }
 .optimization-shell { display: grid; grid-template-columns: minmax(13rem, 16rem) minmax(0, 1fr); gap: var(--space-3); align-items: start; }
 .optimization-nav { position: sticky; top: 0.75rem; display: grid; gap: 0.35rem; }
 .optimization-nav a { min-height: 56px; display: flex; flex-direction: column; justify-content: center; padding: 0.55rem 0.75rem;

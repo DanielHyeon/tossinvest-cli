@@ -1,9 +1,10 @@
 package console
 
-// a241_pretrade.go — 「사기 전 확인」(/buy-check) 의 읽기 seam 과 계산(change a241 design D3).
+// a241_pretrade.go — 「사기 전 확인」(/buy-check) 의 읽기 seam 과 계산(change a241 design D3 · D1-6 · D1-7).
 //
-// 화면은 읽기만 함: 상태 변경 route · 주문 능력 · 설정 쓰기 없음(design D2 L1). 「주의 / 보통」 판정은 표시일 뿐
-// 아무것도 막지 않음(spec console-pre-buy-order). 계산은 시세 seam 과 떨어진 순수 함수라 시험이 경계를 직접 잼.
+// 화면은 읽기만 함: 상태 변경 route · 주문 능력 · 설정 쓰기 없음(design D2 L1). 상태 셋(추격 자리 · 추격 신호 없음 ·
+// 판정 못 함)은 표시일 뿐 아무것도 막지 않음(spec console-pre-buy-order). 계산은 시세 seam · 장부와 떨어진 순수 함수라
+// 시험이 경계를 직접 잼.
 // 돈 계산은 math/big.Rat 로만 함 — 공식 API 가 float64 로 준 값은 가장 짧은 십진 표기로 되돌린 뒤 씀.
 
 import (
@@ -25,11 +26,11 @@ import (
 	"github.com/JungHoonGhae/tossinvest-cli/internal/verifylive"
 )
 
-// 주의 기준(design D3). 2주 72건 표본에서 나온 값이라 화면에 「바뀔 수 있음」 을 같이 적음 — 바꾸려면 이 자리 + 사람 결정.
+// 추격 기준(design D3). 2주 72건 표본에서 나온 값이라 근거 접기에 「72건 표본 값」 을 같이 적음 — 바꾸려면 이 자리 + 사람 결정.
 const (
-	// preTradeChaseMultiple 은 ATR 사용 배수의 주의 기준임 — 이 값 이상이면 「추격 매수」 주의.
+	// preTradeChaseMultiple 은 ATR 사용 배수의 추격 기준임 — 이 값 이상이면 「추격 자리」.
 	preTradeChaseMultiple = 2
-	// preTradeKRCautionHour 는 KR 장 시작 전 주의의 기준 시각(KST, 시 단위)임 — 이 시각 전이면 주의.
+	// preTradeKRCautionHour 는 KR 장 시작 전 사유의 기준 시각(KST, 시 단위)임 — 이 시각 전이면 「추격 자리」.
 	preTradeKRCautionHour = 9
 	// preTradeATRDays 는 ATR 기간임. 전일 종가가 하나 더 필요해 완성 일봉은 이것 + 1 개가 있어야 함.
 	preTradeATRDays = 14
@@ -45,12 +46,9 @@ const (
 
 // 상한 안내(사람 결정 D1-3 · D1-5). 이 로트는 표시만 하고 막는 것은 다음 로트(L3)의 서버 몫임.
 const (
-	preTradeOnceCapKRW  = 3_000_000
-	preTradeDailyCapKRW = 50_000_000
+	preTradeOnceCapKRW  int64 = 3_000_000
+	preTradeDailyCapKRW int64 = 50_000_000
 )
-
-// preTradeFairValueText 는 기업가치 적정가 칸의 고정 문구임 — L2(재무 자료 경로)가 사람 결정으로 뒤로 밀림(design D1-5 · D5).
-const preTradeFairValueText = "계산 불가 — 재무 자료 경로 없음"
 
 // PreTradeReader 는 「사기 전 확인」 화면의 읽기 seam 임 — 종목 하나의 시세 · 일봉 · 거래일 달력 · (US) 환율 · 추적 하한 토글.
 //
@@ -83,13 +81,38 @@ type PreTradeReading struct {
 // PreTradeSession 은 정규장 창 하나임.
 type PreTradeSession struct{ Open, Close time.Time }
 
-// preTradeInput 은 계산 한 번의 입력 전부임 — 읽은 값 · 사람이 넣은 값 · 편입 설정 · 지금 시각.
+// 화면 상태 셋(사람 결정 D1-6 P1-2). 「보통」 낱말 · 초록은 쓰지 않음 — 「신호 없음」 이 허락처럼 읽히지 않게.
+const (
+	ptStateChase   = "chase"   // 추격 자리 — 추격 사유가 하나라도 있음(주황)
+	ptStateNone    = "none"    // 추격 신호 없음 — 사유도, 판정 못 한 기준도 없음(회색)
+	ptStateUnknown = "unknown" // 판정 못 함 — 사유는 없고 판정 못 한 기준이 있음(회색, 주문표 숨김)
+)
+
+// preTradeResoldWindow 는 「최근 매도」 를 찾는 기간임(D1-7 Manager 결정 — 30일 안 마지막 매도 1건).
+const preTradeResoldWindow = 30 * 24 * time.Hour
+
+// preTradePriceWarnPct 는 넣은 가격이 지금가에서 이 % 를 넘게 벌어지면 오타 확인 문장을 붙이는 기준임(막지 않음).
+const preTradePriceWarnPct = 10
+
+// preTradeStopNormalMultiple 은 손절 폭이 하루 평균 움직임(ATR14)의 이 배수 미만이면
+// 「평범한 날에도 닿을 수 있어요」 를 붙이는 기준임(D1-7 Manager 결정).
+const preTradeStopNormalMultiple = 2
+
+// preTradeTransientAdvice 는 다시 조회하면 풀릴 수 있는 「판정 못 함」 에만 붙이는 권고임(시안 v3-unknown 문구 그대로).
+const preTradeTransientAdvice = "잠시 뒤 다시 조회해 보세요. 계속 안 되면 토스 앱의 시세를 그대로 믿지 말고 조회가 될 때까지 기다리는 편이 안전해요."
+
+// preTradeInput 은 계산 한 번의 입력 전부임 — 읽은 값 · 사람이 넣은 값 · 편입 설정 · 장부의 최근 매도 · 지금 시각.
 type preTradeInput struct {
 	Market, Symbol string // Market 은 "KR" | "US"
 	Now            time.Time
 	Reading        PreTradeReading
-	// ReadErr 는 읽기 전체가 없는 사유임(배선 없음 · 브로커 실패 · 검증 중 보류). 비어 있지 않으면 Reading 은 보지 않음.
-	ReadErr string
+	// ReadErr 는 읽기 전체가 없는 사유(기술 정보)임(배선 없음 · 브로커 실패 · 검증 중 보류 · 오래된 시세).
+	// 비어 있지 않으면 Reading 은 보지 않음. ReadSay 는 그때 사람에게 보일 문장(비면 「오늘 시세를 읽지 못했어요.」).
+	ReadErr, ReadSay string
+	// ReadPermanent 는 다시 조회해도 풀리지 않는 읽기 없음(시세 읽기 미배선)임 — 「잠시 뒤 다시」 권고를 붙이지 않음.
+	ReadPermanent bool
+	// QuoteAt 은 시세를 읽은 시각임 — 주문표에 실음.
+	QuoteAt time.Time
 	// Price · Amount · Shares 는 사람이 넣은 문자열 그대로임(빈 값 허용).
 	Price, Amount, Shares string
 	// 편입 설정(콘솔이 이미 받는 AdoptionSettings.Load 결과).
@@ -97,6 +120,15 @@ type preTradeInput struct {
 	Adoption        config.Adoption
 	AdoptionVerdict string
 	AdoptionErr     string
+	// LastSell 은 장부의 30일 안 마지막 매도(없으면 nil), LastSellErr 는 장부를 읽지 못한 사유(기술 정보)임.
+	LastSell    *PreTradeSell
+	LastSellErr string
+}
+
+// PreTradeSell 은 장부에서 읽은 마지막 매도 한 건임 — 장부가 체결을 기록한 시각과 평균 체결가 원문.
+type PreTradeSell struct {
+	At    time.Time
+	Price string
 }
 
 // preTradeValue 는 화면 칸 하나임 — 값이 있으면 Text, 없으면 Note 가 「계산 불가」 사유.
@@ -111,42 +143,91 @@ func ptKnown(text, note string) preTradeValue {
 }
 func ptUnknown(why string) preTradeValue { return preTradeValue{Note: why} }
 
+// ptSeg 는 문장 조각임 — Strong 이면 굵게(숫자) 보임. 템플릿이 조각마다 이스케이프하므로 HTML 을 조립하지 않음.
+type ptSeg struct {
+	Text   string
+	Strong bool
+}
+
+// preTradeTicket 은 「주문표」 한 장임(D1-6 질문 1) — 상태 · 살 가격 · 손절 · 수량 · 총액 · 상한 · 시세 시각.
+// L3 확인 화면이 이 구조체를 그대로 받아 보이게 하려고 화면 문자열이 아니라 값으로 둠. nil = 모름.
+type preTradeTicket struct {
+	State          string
+	Market, Symbol string
+	// Price 는 살 가격(호가 단위)이고 PriceBasis 는 그 출처임: "limit"(추격 한도) · "last"(지금가) · "input"(넣은 값).
+	Price      *big.Rat
+	PriceBasis string
+	// Stop 은 그 가격에 샀다고 볼 때 엔진이 걸 처음 손절가임.
+	Stop *big.Rat
+	// Shares 는 주 수, Total 은 시장 통화 총액, TotalKRW 는 원화 총액(원 단위 올림 — 환율을 모르면 nil).
+	Shares   *big.Int
+	Total    *big.Rat
+	TotalKRW *big.Int
+	// CapOver 는 원화 총액이 1회 상한(300만 원)을 넘음.
+	CapOver bool
+	// QuoteAt 은 계산에 쓴 시세를 읽은 시각임.
+	QuoteAt time.Time
+}
+
+// ptResold 는 「최근 매도」 한 줄임 — Warn 이면 살 가격이 판 값보다 비쌈(주황 상자).
+type ptResold struct {
+	Date, Price string
+	Warn        bool
+}
+
 // preTradeResult 는 화면이 그대로 그리는 계산 결과임.
 type preTradeResult struct {
 	Market, Symbol string
-	// Caution 은 주의 사유가 하나라도 있음. Unjudged 는 판정 못 한 기준(주의로 세지 않음 — design D3).
+	// Caution 은 추격 사유가 하나라도 있음. Unjudged 는 판정 못 한 기준(사유로 세지 않음 — design D3).
+	// Reasons · Unjudged 문자열은 상태 판정 · 시험용 내부 기록임 — 화면에 싣지 않음(사람 문장은 Why).
 	Caution  bool
 	Reasons  []string
 	Unjudged []string
+	// State 는 상태 셋 중 하나, Why 는 그 아래 문장, Advice 는 판정 못 함일 때의 권고(다시 조회로 풀릴 사유일 때만).
+	State  string
+	Why    []ptSeg
+	Advice string
+	Ticket preTradeTicket
 
 	Last, FirstTrade, TodayLow, Rise, ATR, Usage, ChaseLimit, Session preTradeValue
-	// ChaseAdvice 는 지금가가 추격 한도보다 높을 때의 권고 한 줄임(막지 않음).
-	ChaseAdvice string
 
-	// Price 는 계산에 쓴 가격(입력이면 호가 단위로 내림, 비면 지금가)임.
-	Price                     preTradeValue
+	// Price 는 살 가격(Note 가 기준 한 줄)임. PriceSuffix 는 「이하 지정가」 · 「지정가」, PriceHint 는 가격 칸을 비울 때의 기준,
+	// PricePlaceholder 는 가격 칸 자리표시(기본 가격 — 없으면 빈 값), PriceWarn 은 지금가에서 ±10% 를 넘은 입력의 확인 문장.
+	Price                                               preTradeValue
+	PriceSuffix, PriceHint, PricePlaceholder, PriceWarn string
+
+	// Stop 은 처음 손절가, StopTag 는 「−3%」, StopNote 는 손절 폭의 ATR 배수 한 줄임.
 	Stop, BreakEven, Trailing preTradeValue
+	StopTag, StopNote         string
 	// BreakEvenRaw 는 비용 모형이 낸 본전 원문임(시험이 엔진 모형 값과 대조).
 	BreakEvenRaw string
 	Adoption     string
 	AdoptionWarn bool
 
 	Shares, Total, TotalKRW preTradeValue
-	CapOnce                 string
 	CapOver                 bool
-	CapDaily                string
+	CapTag, CapNote         string
 
-	FairValue string
+	// Resold 는 30일 안 마지막 매도 한 줄(없으면 nil), ResoldNote 는 장부를 못 읽었을 때 근거 접기에 넣는 한 줄임.
+	Resold     *ptResold
+	ResoldNote string
+
+	// Tech 는 오류 원문 · 설정 원문 같은 기술 정보임 — 본문이 아니라 근거 접기 안에만 보임.
+	Tech []string
 	// Errors 는 입력 칸별 오류임(symbol · price · amount · shares).
 	Errors map[string]string
 }
 
-// Verdict 는 화면 맨 위 판정 낱말임.
-func (r preTradeResult) Verdict() string {
-	if r.Caution {
-		return "주의"
+// StateLabel 은 상태 알약 낱말임.
+func (r preTradeResult) StateLabel() string {
+	switch r.State {
+	case ptStateChase:
+		return "추격 자리"
+	case ptStateNone:
+		return "추격 신호 없음"
+	default:
+		return "판정 못 함"
 	}
-	return "보통"
 }
 
 var (
@@ -165,9 +246,16 @@ func preTradeSymbol(raw string) (symbol, market string, ok bool) {
 	return symbol, verifylive.MarketUS, ptUSSymbolPattern.MatchString(symbol)
 }
 
-// computePreTrade 는 design D3 의 계산 전부임. 칸 하나를 못 구해도 다른 칸은 계속 셈(추정 · 0 채움 없음).
+// ptCause 는 「판정 못 함」 의 사람 문장 하나임 — transient 면 다시 조회로 풀릴 수 있는 사유.
+type ptCause struct {
+	say       string
+	transient bool
+}
+
+// computePreTrade 는 design D3 · D1-6 의 계산 전부임. 칸 하나를 못 구해도 다른 칸은 계속 셈(추정 · 0 채움 없음).
 func computePreTrade(in preTradeInput) preTradeResult {
-	out := preTradeResult{Market: in.Market, Symbol: in.Symbol, FairValue: preTradeFairValueText, Errors: map[string]string{}}
+	out := preTradeResult{Market: in.Market, Symbol: in.Symbol, State: ptStateUnknown, Errors: map[string]string{}}
+	out.Ticket = preTradeTicket{State: ptStateUnknown, Market: in.Market, Symbol: in.Symbol, QuoteAt: in.QuoteAt}
 	market, err := clock.ParseMarket(in.Market)
 	if err != nil {
 		out.Errors["symbol"] = "시장을 알 수 없음: " + in.Market
@@ -179,6 +267,25 @@ func computePreTrade(in preTradeInput) preTradeResult {
 		return out
 	}
 	r := in.Reading
+
+	// 판정 못 한 사유는 처음 것 하나만 본문 문장이 되고, 원문은 기술 정보로 감(같은 문장은 한 번).
+	var causes []ptCause
+	cause := func(say, tech string, transient bool) {
+		for _, c := range causes {
+			if c.say == say {
+				return
+			}
+		}
+		causes = append(causes, ptCause{say: say, transient: transient})
+		if tech != "" {
+			out.Tech = append(out.Tech, tech)
+		}
+	}
+	readSay := in.ReadSay
+	if readSay == "" {
+		readSay = "오늘 시세를 읽지 못했어요."
+	}
+	readTransient := !in.ReadPermanent
 
 	// --- 시세 · 일봉 -------------------------------------------------------------
 	last := ptRead(in.ReadErr, r.LastErr, "지금가 없음", r.Last)
@@ -196,6 +303,7 @@ func computePreTrade(in preTradeInput) preTradeResult {
 		note := ""
 		if in.Market != verifylive.MarketKR {
 			note = "US 일봉의 오늘 봉 구분(뉴욕 날짜)은 아직 실측 전"
+			out.Tech = append(out.Tech, note)
 		}
 		out.ATR = ptKnown(ptATRText(atr, in.Market), note)
 	} else {
@@ -247,25 +355,45 @@ func computePreTrade(in preTradeInput) preTradeResult {
 		limit = ptFloorTick(raw, in.Market)
 		out.ChaseLimit = ptKnown(ptPrice(limit, in.Market), "호가 단위로 내림")
 	}
-	if limit != nil && last.why == "" && last.v.Cmp(limit) > 0 {
-		out.ChaseAdvice = "지금가가 추격 한도보다 높음 — 한도 가격 " + ptPrice(limit, in.Market) + " 이하로 지정가 매수를 권함(막지는 않음)."
-	}
 
-	// ATR 사용 배수 = (지금가 − 오늘 저점) ÷ ATR14. 표시는 소수 한 자리 내림이라 주의 기준(≥ 2)과 어긋나지 않음.
+	// ATR 사용 배수 = (지금가 − 오늘 저점) ÷ ATR14. 표시는 소수 한 자리 내림이라 추격 기준(≥ 2)과 어긋나지 않음.
+	usageChase := false
 	switch {
 	case last.why != "":
 		out.Usage = ptUnknown(last.why)
+		if in.ReadErr != "" {
+			cause(readSay, in.ReadErr, readTransient)
+		} else {
+			cause("오늘 시세를 읽지 못했어요.", "지금가: "+last.why, true)
+		}
 	case low == nil:
 		out.Usage = ptUnknown(lowWhy)
+		switch {
+		case in.ReadErr != "":
+			cause(readSay, in.ReadErr, readTransient)
+		case r.DailyErr != "":
+			cause("일봉을 읽지 못했어요.", lowWhy, true)
+		case today == nil:
+			cause("오늘 거래가 아직 없어 오늘 저점을 알 수 없어요.", lowWhy, false)
+		default:
+			cause("오늘 저점을 읽지 못했어요.", lowWhy, true)
+		}
 	case atr == nil:
 		out.Usage = ptUnknown(atrWhy)
+		if len(completed) < preTradeATRDays+1 {
+			cause(fmt.Sprintf("거래한 날이 %d일보다 적어 하루 평균 움직임을 셀 수 없어요.", preTradeATRDays+1), atrWhy, false)
+		} else {
+			cause("일봉 값이 맞지 않아 하루 평균 움직임을 셀 수 없어요.", atrWhy, false)
+		}
 	case atr.Sign() <= 0:
 		out.Usage = ptUnknown("ATR14 가 0 — 나눌 수 없음")
+		cause("하루 평균 움직임이 0이라 셀 수 없어요.", out.Usage.Note, false)
 	default:
 		usage := new(big.Rat).Quo(new(big.Rat).Sub(last.v, low), atr)
 		text := ptFixed(usage, 1, true) + "배"
 		out.Usage = ptKnown(text, "")
 		if usage.Cmp(big.NewRat(preTradeChaseMultiple, 1)) >= 0 {
+			usageChase = true
 			out.Reasons = append(out.Reasons, "추격 매수: 하루 평균 폭의 "+text+"를 이미 씀(ATR14 기준)")
 		}
 	}
@@ -274,26 +402,118 @@ func computePreTrade(in preTradeInput) preTradeResult {
 	}
 
 	// --- 세션 -------------------------------------------------------------------
+	sessionSay := ""
 	label, caution, unjudged := preTradeSession(in.Market, in.Now, loc, in.ReadErr, r)
 	switch {
 	case unjudged != "":
 		out.Session = ptUnknown(unjudged)
 		out.Unjudged = append(out.Unjudged, unjudged)
+		switch {
+		case in.ReadErr != "":
+			cause(readSay, in.ReadErr, readTransient)
+		case r.CalendarErr != "":
+			cause("거래일 달력을 읽지 못해 장 시간을 알 수 없어요.", unjudged, true)
+		default:
+			cause("거래일 달력의 날짜가 오늘과 맞지 않아요.", unjudged, true)
+		}
 	default:
 		out.Session = ptKnown(label, "")
 		if caution != "" {
 			out.Reasons = append(out.Reasons, caution)
+			sessionSay = ptSessionSay(in.Market, label)
 		}
 	}
+
+	// --- 상태 셋: 사유가 하나라도 있으면 추격 자리, 아니면 판정 못 한 기준이 있으면 판정 못 함 ---------------------
 	out.Caution = len(out.Reasons) > 0
+	switch {
+	case out.Caution:
+		out.State = ptStateChase
+	case len(out.Unjudged) > 0:
+		out.State = ptStateUnknown
+	default:
+		out.State = ptStateNone
+	}
+	out.Ticket.State = out.State
+	out.Why, out.Advice = ptWhy(out.State, in.Market, last, limit, out.Usage.Text, usageChase, sessionSay, causes)
 
 	// --- 가격 · 수량 · 금액 -------------------------------------------------------
-	price := preTradePrice(&out, in, last)
+	price := preTradePrice(&out, in, last, limit)
 	preTradeQuantity(&out, in, price)
 
-	// --- 예상 손절선 -------------------------------------------------------------
-	preTradeStopLines(&out, in, market, price)
+	// --- 예상 손절선 · 최근 매도 ----------------------------------------------------
+	preTradeStopLines(&out, in, market, price, atr)
+	preTradeResoldLine(&out, in, price)
 	return out
+}
+
+// ptWhy 는 상태 알약 아래 문장임. 숫자는 굵게(시안 v3 그대로). 판정 못 함은 첫 사유 한 문장 + 고정 문장.
+func ptWhy(state, market string, last ptReading, limit *big.Rat, usage string, usageChase bool, sessionSay string, causes []ptCause) ([]ptSeg, string) {
+	b := func(s string) ptSeg { return ptSeg{Text: s, Strong: true} }
+	t := func(s string) ptSeg { return ptSeg{Text: s} }
+	switch state {
+	case ptStateChase:
+		var segs []ptSeg
+		if usageChase && limit != nil {
+			diff := new(big.Rat).Sub(last.v, limit)
+			if diff.Sign() > 0 {
+				segs = append(segs, t("지금가 "), b(ptPrice(last.v, market)), t(ptJosa(market, "이", "가")+" 추격 한도보다 "), b(ptPrice(diff, market)), t(" 위예요."))
+			} else {
+				segs = append(segs, t("지금가 "), b(ptPrice(last.v, market)), t(ptJosa(market, "이", "가")+" 추격 한도와 같아요."))
+			}
+			segs = append(segs, t(" 오늘 이미 하루 평균 움직임의 "), b(usage), t("를 올랐습니다."))
+		}
+		if sessionSay != "" {
+			if len(segs) > 0 {
+				segs = append(segs, t(" "))
+			}
+			segs = append(segs, t(sessionSay))
+		}
+		return segs, ""
+	case ptStateNone:
+		// 「추격 신호 없음」 은 지금가 · 한도를 다 알 때만 나옴(상태 판정의 불변식). 깨지면 패닉 대신 판정 못 함 문장으로 떨어짐.
+		if limit == nil || last.v == nil {
+			break
+		}
+		tail := "그 아래입니다."
+		switch last.v.Cmp(limit) {
+		case 0:
+			tail = "그 가격과 같아요."
+		case 1:
+			tail = "그 가격보다 조금 위예요."
+		}
+		return []ptSeg{b(ptPrice(limit, market)), t(ptJosa(market, "을", "를") + " 넘기면 추격이에요. 지금가 "),
+			b(ptPrice(last.v, market)), t(ptJosa(market, "은", "는") + " " + tail)}, ""
+	}
+	first := ptCause{say: "판정에 필요한 값을 읽지 못했어요."}
+	if len(causes) > 0 {
+		first = causes[0]
+	}
+	advice := ""
+	if first.transient {
+		advice = preTradeTransientAdvice
+	}
+	return []ptSeg{t(first.say + " 추격인지 알 수 없어서 살 가격과 손절선을 보여 주지 않습니다.")}, advice
+}
+
+// ptSessionSay 는 세션 사유의 사람 문장임.
+func ptSessionSay(market, label string) string {
+	switch {
+	case market == verifylive.MarketKR:
+		return "지금은 정규장 시작 전이에요."
+	case label == "프리마켓":
+		return "지금은 미국 정규장 시작 전이에요."
+	default:
+		return "지금은 미국 정규장이 끝난 뒤예요."
+	}
+}
+
+// ptJosa 는 금액 표기 뒤 조사를 고름 — KR 은 「…원」(받침 있음), US 는 「…달러」 로 읽혀 받침 없음.
+func ptJosa(market, withFinal, withoutFinal string) string {
+	if market == verifylive.MarketKR {
+		return withFinal
+	}
+	return withoutFinal
 }
 
 // ptReading 은 float64 로 받은 값 하나를 정확한 유리수로 옮긴 결과임 — why 가 비면 v 가 있음.
@@ -382,7 +602,7 @@ func preTradeATR(completed []domain.Candle) (*big.Rat, string) {
 	return sum.Quo(sum, big.NewRat(preTradeATRDays, 1)), ""
 }
 
-// preTradeSession 은 세션 이름과 주의 사유를 냄. 달력을 못 읽었거나 날짜가 어긋나면 unjudged 만 냄(주의로 세지 않음).
+// preTradeSession 은 세션 이름과 추격 사유를 냄. 달력을 못 읽었거나 날짜가 어긋나면 unjudged 만 냄(사유로 세지 않음).
 func preTradeSession(market string, now time.Time, loc *time.Location, readErr string, r PreTradeReading) (label, caution, unjudged string) {
 	today := now.In(loc).Format("2006-01-02")
 	switch {
@@ -393,62 +613,112 @@ func preTradeSession(market string, now time.Time, loc *time.Location, readErr s
 	case r.CalendarDate != today:
 		return "", "", fmt.Sprintf("세션 판정 불가 — 달력의 오늘(%s)이 거래소 날짜(%s)와 다름", r.CalendarDate, today)
 	case r.Regular == nil:
-		return "오늘 휴장(정규장 없음)", "", ""
+		return "휴장", "", ""
 	}
 	if market == verifylive.MarketKR {
 		switch {
-		// 09:00 상수 또는 달력의 정규장 시작 전(늦게 여는 날) — 둘 중 늦은 쪽까지 주의(보수 방향).
+		// 09:00 상수 또는 달력의 정규장 시작 전(늦게 여는 날) — 둘 중 늦은 쪽까지 사유(보수 방향).
 		case now.In(loc).Hour() < preTradeKRCautionHour || now.Before(r.Regular.Open):
-			return "정규장 전(NXT 프리마켓)", fmt.Sprintf("장 시작 전 매수: KR %02d:00 전", preTradeKRCautionHour), ""
+			return "정규장 전", fmt.Sprintf("장 시작 전 매수: KR %02d:00 전", preTradeKRCautionHour), ""
 		case now.Before(r.Regular.Close):
-			return "정규장 시간대", "", ""
+			return "정규장", "", ""
 		default:
-			return "정규장 뒤(NXT 애프터마켓)", "", ""
+			return "정규장 뒤", "", ""
 		}
 	}
 	switch {
 	case now.Before(r.Regular.Open):
 		return "프리마켓", "정규장 밖 매수: US 프리마켓", ""
 	case !now.Before(r.Regular.Close):
-		return "애프터마켓 · 장 마감 뒤", "정규장 밖 매수: US 애프터마켓", ""
+		return "애프터마켓", "정규장 밖 매수: US 애프터마켓", ""
 	default:
 		return "정규장", "", ""
 	}
 }
 
-// preTradePrice 는 계산에 쓸 가격을 정함 — 입력이 있으면 호가 단위로 내리고, 없으면 지금가.
-func preTradePrice(out *preTradeResult, in preTradeInput, last ptReading) *big.Rat {
+// preTradePrice 는 살 가격을 정함(사람 원문 P1-1). 입력이 있으면 호가 단위로 내린 그 값, 비면 기본 가격
+// min(지금가, 추격 한도). 둘 중 하나라도 모르면 기본 가격 없음 — 지금가로 채우지 않음(모른 채 주문 기본값이 잡히지 않게).
+func preTradePrice(out *preTradeResult, in preTradeInput, last ptReading, limit *big.Rat) *big.Rat {
+	var def *big.Rat
+	basis := ""
+	switch {
+	case limit == nil || last.why != "":
+		out.PriceHint = "추격 한도를 몰라 가격을 비우면 계산하지 않아요."
+	default:
+		lastTick := ptFloorTick(last.v, in.Market)
+		if lastTick.Cmp(limit) > 0 {
+			def, basis = limit, "limit"
+			out.PriceHint = "가격을 비우면 추격 한도로 계산해요."
+		} else {
+			def, basis = lastTick, "last"
+			out.PriceHint = "가격을 비우면 지금가로 계산해요."
+		}
+		out.PricePlaceholder = ptFixed(def, ptDecimals(def, in.Market), false)
+	}
+
 	if strings.TrimSpace(in.Price) == "" {
-		if last.why != "" {
-			out.Price = ptUnknown("가격을 넣거나 지금가가 있어야 함 — " + last.why)
+		if def == nil {
+			out.Price = ptUnknown("가격을 넣어 주세요")
 			return nil
 		}
-		out.Price = ptKnown(ptPrice(last.v, in.Market), "지금가")
-		return last.v
+		out.Ticket.Price, out.Ticket.PriceBasis = def, basis
+		if basis == "limit" {
+			out.PriceSuffix = "이하 지정가"
+			out.Price = ptKnown(ptPrice(def, in.Market), "추격 한도 가격이에요. 지금가로 사면 추격입니다.")
+		} else {
+			out.PriceSuffix = "지정가"
+			out.Price = ptKnown(ptPrice(def, in.Market), "지금가예요. 이 가격에 산다고 보고 계산했습니다.")
+		}
+		return def
 	}
 	raw, ok := hypotheticalNumber(strings.TrimSpace(in.Price))
 	if !ok {
 		out.Errors["price"] = "양의 숫자를 넣으세요(최대 32자, 소수 8자리)."
-		out.Price = ptUnknown("가격 입력 오류")
+		out.Price = ptUnknown("가격을 다시 넣어 주세요")
 		return nil
 	}
 	price := ptFloorTick(raw, in.Market)
 	if price.Sign() <= 0 {
 		out.Errors["price"] = "호가 단위보다 작은 가격입니다."
-		out.Price = ptUnknown("가격 입력 오류")
+		out.Price = ptUnknown("가격을 다시 넣어 주세요")
 		return nil
 	}
-	note := "넣은 가격"
+	note := "넣은 가격이에요."
 	if price.Cmp(raw) != 0 {
-		note = "호가 단위로 내림(넣은 값 " + hypotheticalText(raw) + ")"
+		note = "넣은 가격을 호가 단위로 내렸어요(넣은 값 " + hypotheticalText(raw) + ")."
 	}
+	out.Ticket.Price, out.Ticket.PriceBasis = price, "input"
+	out.PriceSuffix = "지정가"
 	out.Price = ptKnown(ptPrice(price, in.Market), note)
+
+	// 넣은 가격이 지금가에서 ±10% 를 넘으면 오타 확인 한 줄(막지 않음). 정확히 10% 는 넘지 않음.
+	if last.why == "" {
+		gap := new(big.Rat).Mul(new(big.Rat).Quo(new(big.Rat).Sub(price, last.v), last.v), big.NewRat(100, 1))
+		bound := big.NewRat(preTradePriceWarnPct, 1)
+		switch {
+		case gap.Cmp(bound) > 0:
+			out.PriceWarn = "지금가보다 " + ptFixed(gap, 1, false) + "% 높아요 — 오타인지 확인하세요"
+		case gap.Cmp(new(big.Rat).Neg(bound)) < 0:
+			out.PriceWarn = "지금가보다 " + ptFixed(new(big.Rat).Neg(gap), 1, false) + "% 낮아요 — 오타인지 확인하세요"
+		}
+	}
+	// 넣은 가격이 추격 한도보다 높으면 한 줄 더(막지 않음) — 상태는 시장만 보므로 넣은 가격의 추격은 여기서만 보임.
+	if limit != nil && price.Cmp(limit) > 0 {
+		over := "추격 한도 " + ptPrice(limit, in.Market) + "보다 높은 가격이에요"
+		if out.PriceWarn != "" {
+			over = out.PriceWarn + " · " + over
+		}
+		out.PriceWarn = over
+	}
 	return price
 }
 
+// preTradeDailyLine 은 하루 누적 상한 한 줄임 — L3 전에는 콘솔에 주문 경로가 없어 콘솔 주문은 늘 0원(시안 v3 문구).
+var preTradeDailyLine = "오늘 콘솔 주문 0원 / " + ptManWon(preTradeDailyCapKRW)
+
 // preTradeQuantity 는 주 수 ↔ 금액 환산과 1회 상한 비교를 함. 원화 환산은 원 단위 올림(상한을 넘는 쪽으로).
 func preTradeQuantity(out *preTradeResult, in preTradeInput, price *big.Rat) {
-	out.CapDaily = fmt.Sprintf("하루 누적 상한 %s원 — 콘솔 주문 기능이 생기면 그날 접수분으로 셈(지금은 셀 것 없음).", ptGroup(strconv.Itoa(preTradeDailyCapKRW)))
+	out.CapNote = preTradeDailyLine
 	amount, shares := strings.TrimSpace(in.Amount), strings.TrimSpace(in.Shares)
 	var count *big.Int
 	switch {
@@ -473,26 +743,26 @@ func preTradeQuantity(out *preTradeResult, in preTradeInput, price *big.Rat) {
 		q := new(big.Rat).Quo(a, price)
 		count = new(big.Int).Quo(q.Num(), q.Denom())
 		if count.Sign() == 0 {
-			out.Shares = ptUnknown("금액이 1주 가격보다 작음")
+			out.Shares = ptUnknown("금액이 1주 값보다 작아요")
 			count = nil
 		}
 	}
 	if count == nil {
 		if out.Shares.Note == "" {
-			out.Shares = ptUnknown("금액 또는 주 수를 넣으면 계산함")
+			out.Shares = ptUnknown("주 수나 금액을 넣어 주세요")
 		}
 		out.Total, out.TotalKRW = ptUnknown(out.Shares.Note), ptUnknown(out.Shares.Note)
-		out.CapOnce = fmt.Sprintf("1회 상한 %s원 — 총액이 있어야 비교함.", ptGroup(strconv.Itoa(preTradeOnceCapKRW)))
 		return
 	}
 	out.Shares = ptKnown(count.String()+"주", "")
+	out.Ticket.Shares = count
 	if price == nil {
 		out.Total, out.TotalKRW = ptUnknown(out.Price.Note), ptUnknown(out.Price.Note)
-		out.CapOnce = "1회 상한 — 가격이 없어 비교 못 함."
 		return
 	}
 	total := new(big.Rat).Mul(new(big.Rat).SetInt(count), price)
 	out.Total = ptKnown(ptPrice(total, in.Market), "")
+	out.Ticket.Total = total
 
 	won := total
 	if in.Market != verifylive.MarketKR {
@@ -501,21 +771,29 @@ func preTradeQuantity(out *preTradeResult, in preTradeInput, price *big.Rat) {
 			why := "환율 없음"
 			if in.Reading.FXErr != "" {
 				why += " — " + in.Reading.FXErr
+				out.Tech = append(out.Tech, "환율: "+in.Reading.FXErr)
 			}
 			out.TotalKRW = ptUnknown(why)
-			out.CapOnce = "1회 상한 " + ptGroup(strconv.Itoa(preTradeOnceCapKRW)) + "원 — 환율 없음이라 비교 못 함."
+			out.CapNote = "환율을 읽지 못해 " + ptManWon(preTradeOnceCapKRW) + "과 비교하지 못했어요 · " + preTradeDailyLine
 			return
 		}
 		won = new(big.Rat).Mul(total, rate)
 	}
 	wonCeil := ptCeilInt(won)
 	out.TotalKRW = ptKnown(ptGroup(wonCeil.String())+"원", ptWonNote(in.Market))
-	if wonCeil.Cmp(big.NewInt(preTradeOnceCapKRW)) > 0 {
-		out.CapOver = true
-		out.CapOnce = "1회 상한 " + ptGroup(strconv.Itoa(preTradeOnceCapKRW)) + "원 초과 — 콘솔 주문(다음 단계)은 이 총액을 받지 않음."
+	out.Ticket.TotalKRW = wonCeil
+	out.CapOver = wonCeil.Cmp(big.NewInt(preTradeOnceCapKRW)) > 0
+	out.Ticket.CapOver = out.CapOver
+	if out.CapOver {
+		out.CapTag = ptManWon(preTradeOnceCapKRW) + " 넘음"
 	} else {
-		out.CapOnce = "1회 상한 " + ptGroup(strconv.Itoa(preTradeOnceCapKRW)) + "원 이내."
+		out.CapTag = ptManWon(preTradeOnceCapKRW) + " 안"
 	}
+}
+
+// ptManWon 은 만 원 단위로 나누어 떨어지는 원 금액을 「300만 원」 처럼 보임(상한 안내 전용).
+func ptManWon(won int64) string {
+	return ptGroup(strconv.FormatInt(won/10_000, 10)) + "만 원"
 }
 
 func ptWonNote(market string) string {
@@ -529,8 +807,9 @@ func ptWonNote(market string) string {
 //
 //	처음 손절  exitpolicy.SyntheticStop(가격, engine.adoption.default_stop_pct) — 엔진 편입 경로의 그 함수.
 //	본전      costs.DefaultModel().BreakEvenSellPrice(가격, "1", 시장) — 엔진 ExitObserver 의 opts.Costs 와 같은 생성자.
-//	추적 하한  위 세 배율(엔진 상수 사본) · config 의 exit_trailing_floor.
-func preTradeStopLines(out *preTradeResult, in preTradeInput, market clock.Market, price *big.Rat) {
+//	추적 하한  위 세 배율(엔진 상수 사본) · 설정의 추적 하한 토글.
+//	손절 폭   (살 가격 − 손절가) ÷ ATR14 — 2.0 미만이면 「평범한 날에도 닿을 수 있어요」(ATR 을 모르면 줄 생략).
+func preTradeStopLines(out *preTradeResult, in preTradeInput, market clock.Market, price, atr *big.Rat) {
 	out.Adoption, out.AdoptionWarn = preTradeAdoptionScope(in)
 	if price == nil {
 		out.Stop, out.BreakEven, out.Trailing = ptUnknown(out.Price.Note), ptUnknown(out.Price.Note), ptUnknown(out.Price.Note)
@@ -540,46 +819,61 @@ func preTradeStopLines(out *preTradeResult, in preTradeInput, market clock.Marke
 	pct := in.Adoption.DefaultStopPct
 	switch {
 	case !in.AdoptionWired:
-		out.Stop = ptUnknown("편입 설정 seam 미배선")
+		out.Stop = ptUnknown("손절 % 설정을 읽지 못했어요")
+		out.Tech = append(out.Tech, "편입 설정 읽기가 이 콘솔에 연결되어 있지 않음")
 	case in.AdoptionErr != "":
-		out.Stop = ptUnknown("편입 설정을 읽지 못함 — " + in.AdoptionErr)
+		out.Stop = ptUnknown("손절 % 설정을 읽지 못했어요")
+		out.Tech = append(out.Tech, "편입 설정 읽기 실패 — "+in.AdoptionErr)
 	case in.AdoptionVerdict != "":
-		out.Stop = ptUnknown("편입 설정이 거부됨 — " + in.AdoptionVerdict)
+		out.Stop = ptUnknown("손절 % 설정이 거부된 상태예요")
+		out.Tech = append(out.Tech, "편입 설정 거부 — "+in.AdoptionVerdict)
 	case pct == 0:
-		out.Stop = ptUnknown("편입 손절 % 가 비어 있음")
+		out.Stop = ptUnknown("손절 % 설정이 비어 있어요")
 	default:
 		stop, err := exitpolicy.SyntheticStop(priceText, pct)
 		if err != nil {
-			out.Stop = ptUnknown(err.Error())
+			out.Stop = ptUnknown("손절선을 계산하지 못했어요")
+			out.Tech = append(out.Tech, "손절선 계산 — "+err.Error())
 			break
 		}
 		stopRat, _ := new(big.Rat).SetString(stop)
-		out.Stop = ptKnown(ptPrice(stopRat, in.Market)+" (−"+fractionPercentText(pct)+"%)", "엔진은 편입 때 본 시세로 정함 — 체결가와 다르면 그만큼 다름")
+		out.Stop = ptKnown(ptPrice(stopRat, in.Market), "")
+		out.StopTag = "−" + fractionPercentText(pct) + "%"
+		out.Ticket.Stop = stopRat
+		if atr != nil && atr.Sign() > 0 {
+			width := new(big.Rat).Quo(new(big.Rat).Sub(price, stopRat), atr)
+			out.StopNote = "하루 평균 움직임의 " + ptFixed(width, 1, true) + "배"
+			if width.Cmp(big.NewRat(preTradeStopNormalMultiple, 1)) < 0 {
+				out.StopNote += " — 평범한 날에도 닿을 수 있어요"
+			}
+		}
 	}
 
 	breakEven, err := costs.DefaultModel().BreakEvenSellPrice(priceText, "1", market)
 	if err != nil {
 		out.BreakEven = ptUnknown(err.Error())
 		out.Trailing = ptUnknown("본전이 없어 계산 못 함")
+		out.Tech = append(out.Tech, "본전 계산 — "+err.Error())
 		return
 	}
 	out.BreakEvenRaw = breakEven
 	beRat, _ := new(big.Rat).SetString(breakEven)
-	out.BreakEven = ptKnown(ptPriceUp(beRat, in.Market), "비용 포함(엔진 비용 모형) · 표시는 올림")
+	out.BreakEven = ptKnown(ptPriceUp(beRat, in.Market), "엔진과 같은 비용 계산 · 표시는 올림")
 
 	switch {
 	case in.ReadErr != "":
 		out.Trailing = ptUnknown(in.ReadErr)
 	case in.Reading.TrailingFloorErr != "":
-		out.Trailing = ptUnknown("추적 하한 설정을 읽지 못함 — " + in.Reading.TrailingFloorErr)
+		out.Trailing = ptUnknown("추적 하한 설정을 읽지 못함")
+		out.Tech = append(out.Tech, "추적 하한 설정 읽기 실패 — "+in.Reading.TrailingFloorErr)
 	case !in.Reading.TrailingFloor:
-		out.Trailing = ptKnown("추적 하한 꺼짐 — 처음 손절선만 지킴", "config exit_trailing_floor(다음 엔진 기동 값)")
+		out.Trailing = ptKnown("손절선이 따라 올라가지 않아요", "추적 하한이 꺼져 있어 처음 손절선만 지켜요")
 	default:
 		out.Trailing = preTradeTrailing(in.Market, price, priceText, breakEven)
 	}
 }
 
-// preTradeTrailing 은 추적 하한 설명 한 줄임 — 무장가(KR: 가격 × 1.012, US: 그것과 본전 × 1.007 중 큰 값)와 추적 폭.
+// preTradeTrailing 은 「오르면」 줄임 — 무장 상승률(KR: 가격 × 1.012, US: 그것과 본전 × 1.007 중 큰 값)과 추적 폭.
 func preTradeTrailing(marketText string, price *big.Rat, priceText, breakEven string) preTradeValue {
 	armText, err := exitpolicy.ScaledPrice(priceText, preTradeTrailTrigger)
 	if err != nil {
@@ -598,19 +892,47 @@ func preTradeTrailing(marketText string, price *big.Rat, priceText, breakEven st
 	armPct := new(big.Rat).Mul(new(big.Rat).Sub(new(big.Rat).Quo(arm, price), big.NewRat(1, 1)), big.NewRat(100, 1))
 	keep, _ := new(big.Rat).SetString(preTradeTrailKeep)
 	drop := new(big.Rat).Mul(new(big.Rat).Sub(big.NewRat(1, 1), keep), big.NewRat(100, 1))
-	beRat, _ := new(big.Rat).SetString(breakEven)
-	return ptKnown(fmt.Sprintf("고점이 %s(%s) 이상이 되면 손절선이 본전 %s 이상으로 올라가고, 그 뒤 고점에서 %s%% 밀리면 팖.",
-		ptPriceUp(arm, marketText), ptPercent(armPct, true), ptPriceUp(beRat, marketText), hypotheticalText(drop)),
-		"하한 = max(본전, 고점 × "+preTradeTrailKeep+") · config exit_trailing_floor(다음 엔진 기동 값)")
+	return ptKnown(ptPercent(armPct, true)+" 넘으면 손절선이 본전으로", "그 뒤 고점에서 "+hypotheticalText(drop)+"% 밀리면 팔아요")
 }
 
-// preTradeAdoptionScope 는 이 종목을 사면 엔진이 편입해 손절을 거는지 한 줄로 말함(경고면 warn).
+// preTradeResoldLine 은 장부의 30일 안 마지막 매도를 한 줄로 만듦. 살 가격 > 판 값이면 경고(주황 상자), 아니면 중립 한 줄.
+// 장부를 못 읽으면 줄은 생략하고 근거 접기에 한 줄만 둠(사람 원문 질문 3 — 이력이 없으면 생략).
+func preTradeResoldLine(out *preTradeResult, in preTradeInput, price *big.Rat) {
+	switch {
+	case in.LastSellErr != "":
+		out.ResoldNote = "최근 매도 기록을 읽지 못함"
+		out.Tech = append(out.Tech, "최근 매도 — "+in.LastSellErr)
+	case in.LastSell != nil:
+		sold, ok := new(big.Rat).SetString(strings.TrimSpace(in.LastSell.Price))
+		if !ok || sold.Sign() <= 0 {
+			out.ResoldNote = "최근 매도 기록을 읽지 못함"
+			out.Tech = append(out.Tech, fmt.Sprintf("최근 매도 평균가를 읽지 못함: %q", in.LastSell.Price))
+			return
+		}
+		out.Resold = &ptResold{
+			Date:  in.LastSell.At.In(ptKST).Format("01-02"),
+			Price: ptPrice(sold, in.Market),
+			Warn:  price != nil && price.Cmp(sold) > 0,
+		}
+	}
+}
+
+// ptKST 는 화면의 모든 날짜 · 시각을 읽는 시간대임(사람 원문 P1-4 — 한국 시간).
+var ptKST = func() *time.Location {
+	loc, err := clock.MarketKR.Location()
+	if err != nil {
+		return time.FixedZone("KST", 9*60*60)
+	}
+	return loc
+}()
+
+// preTradeAdoptionScope 는 이 종목을 사면 엔진이 손절을 거는지 한 줄로 말함(경고면 warn — 경고일 때만 화면에 보임).
 func preTradeAdoptionScope(in preTradeInput) (string, bool) {
 	if !in.AdoptionWired || in.AdoptionErr != "" {
-		return "편입 설정을 읽지 못해 엔진이 손절을 걸지 알 수 없음.", true
+		return "자동관리 설정을 읽지 못해 엔진이 손절을 걸지 알 수 없어요.", true
 	}
 	if in.AdoptionVerdict != "" {
-		return "편입 설정이 거부된 상태 — 엔진이 이 종목을 편입하지 않음(손절 없음).", true
+		return "자동관리 설정이 거부된 상태라 엔진이 손절을 걸지 않아요.", true
 	}
 	has := func(list []string) bool {
 		for _, s := range list {
@@ -622,11 +944,11 @@ func preTradeAdoptionScope(in preTradeInput) (string, bool) {
 	}
 	switch {
 	case has(in.Adoption.ExcludeSymbols):
-		return "편입 제외 목록에 있음 — 이 종목을 사도 엔진이 손절을 걸지 않음.", true
+		return "자동관리 제외 종목이라 사도 엔진이 손절을 걸지 않아요.", true
 	case in.Adoption.Enabled || has(in.Adoption.IncludeSymbols):
-		return "편입 대상 — 사면 엔진이 앱에서 산 종목과 같이 편입해 손절을 검.", false
+		return "사면 엔진이 앱에서 산 종목처럼 손절을 걸어요.", false
 	default:
-		return "편입 꺼짐 — 이 종목을 사도 엔진이 손절을 걸지 않음.", true
+		return "자동관리가 꺼져 있어 사도 엔진이 손절을 걸지 않아요.", true
 	}
 }
 
