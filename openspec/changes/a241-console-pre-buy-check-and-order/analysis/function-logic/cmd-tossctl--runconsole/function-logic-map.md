@@ -2,7 +2,7 @@
 
 - Source: `cmd/tossctl/console.go` (209-524)
 - Qualified: `runConsole`
-- Revision: `current`(a241 L3 편집 뒤 판, `source_sha256` 72b06aa2af39f9f3…). 편집 전 AST 분기 열 `iiiiiiiiiieieieieieieieiieiiiiiii` = 편집 뒤 `iiiiiiiiiieieieieieieieiieiiiiiii`(같음).
+- Revision: `current`(a241 L3 편집 뒤 판, `source_sha256` 1bab5d8607c9ae0f…). 편집 전 AST 분기 열 `iiiiiiiiiieieieieieieieiieiiiiiii` = 편집 뒤 `iiiiiiiiiieieieieieieieiieiiiiiii`(같음).
 - AST evidence: `ast.json` — AST branches 33 · returns 21
 - Risk scan: `risk-pattern-report.md`
 

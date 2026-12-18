@@ -1,6 +1,6 @@
 {
   "file": "cmd/tossctl/console.go",
-  "source_sha256": "72b06aa2af39f9f339b9f9adbf42278cc6b48f0635c2c21b35fc796bbd1d6997",
+  "source_sha256": "1bab5d8607c9ae0f3be1cbc1db60bcff105adc73eb27a3d03bb4778fb8643706",
   "package": "main",
   "function": "runConsole",
   "signature": "runConsole(params=3, results=1)",
