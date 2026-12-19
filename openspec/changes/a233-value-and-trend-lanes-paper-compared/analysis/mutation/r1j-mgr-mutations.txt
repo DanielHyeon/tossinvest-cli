@@ -1,0 +1,90 @@
+# a233 r1j · r1j2 Manager 독립 변이 — 하네스 analysis/harness/r1j_mgr_mutation/mutate.py(구현자 r1i 하네스 틀을 읽어 변이 목록만 바꿔 끼움:
+# 사본에서만 · 무변이 대조군 앞뒤 · 앵커 1회 · 원본 sha256 불변 · 디스크 문턱 · 판별 전용 go 캐시). 실호출 0. 사본 접두 a233-r1jmgr-mut-.
+# 실행: systemd-run --user --unit=<이름> --collect -p MemoryMax=6G -p MemorySwapMax=0 -p OOMPolicy=continue -p WorkingDirectory=<워크트리> --setenv=PATH=… python3 -I <하네스> <워크트리>
+#
+# 판 1 — 트리 20ba80eec(r1j 끝), 2026-12-19 23:23:04 ~ 2026-12-20 00:11 KST. 대조군 처음 · 끝 SURVIVED [](= GREEN), 원본 sha256 596ba91a… 불변, harness rc 0.
+#   합계 20: CAUGHT 16 · SURVIVED 4 — 그중 Q02 · Q08 · Q17 은 실제 생존(r1j2 가 시험 셋으로 닫음), Q04 는 동등(windowCall 의 capped() 사전 확인 때문에 닿지 않는 갈래 — review §73).
+# 판 2 — 트리 4e3a0ee5b(r1j2 끝 = 병합한 브랜치 끝), 2026-12-20 00:56:47 ~ 01:30 KST. 대조군 처음 · 끝 SURVIVED [], 원본 sha256 7bb814a6… 불변, harness rc 0, 판 앞뒤 HEAD 같음.
+#   합계 20: CAUGHT 19 · SURVIVED 1(Q04 — 위와 같은 동등). Q02 → TestR1jWindowStopsOnBrokenSession · Q08 → TestR1jDowngradeOtherBindingKeepsReason · Q17 → TestR1jWindowChainSkipsW0.
+# 채택하지 않은 것: ① 판 1 앞의 첫 실행 — Manager 가 시한 10분 백그라운드 셸로 띄워 곧 멈춤(결과 0). ② 판 2 앞의 첫 시도 — 서비스 단위에 PATH 가 없어
+#   「자식 go 가 전용 캐시를 안 씀 — stop」 으로 변이 0개에서 멈춤(harness rc 1). 둘 다 사본 · 캐시 잔여 없음을 확인함.
+# 아래는 두 판의 출력 전체(잘리지 않음).
+
+===== 판 1 (20ba80eec) =====
+start 2026-12-19 23:23:04 KST
+20ba80eec685e2bf5dcc58360df6eaed3b78ba0b
+DISK start gocache=332.8 tmp=178.3 root=332.8
+GOCACHE /mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/20ba80eec685-20261219T232304-2178421 (자식 go env GOCACHE=/mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/20ba80eec685-20261219T232304-2178421)
+SOURCE sha256 596ba91adbf6b2a67cd5e4a7acfea777b19fc296ae9c607a2e342fc6ede9e74a
+CONTROL (무변이) SURVIVED []
+Q01 CAUGHT | ①: 직전 영업일이 날짜가 아니어도 걸음(빈 값이면 X 가 빈 값이 되어 「검사 안 함」 으로 열림) | need  | 잡은 시험: TestR1jWindowStopsAndResumes
+Q02 SURVIVED | ①: 정규장 창이 깨진 달력 응답을 영업일로 받아들이고 걸음 | need  | 잡은 시험: -
+Q03 CAUGHT | ②: 창 확인 중 인증 실패를 실행 정지로 안 봄 | need TestR1jWindowAuthStopsTheRun | 잡은 시험: TestR1jWindowAuthStopsTheRun
+Q04 SURVIVED | ②: 호출 상한 응답을 일시 실패로 안 봄(달력 비정상으로 흘림) | need  | 잡은 시험: -
+Q05 CAUGHT | ③: 검증이 저장된 구멍을 공급자에 안 돌려줌(다음 실행에서 k 가 줄어듦) | need  | 잡은 시험: TestR1iChainHoleIsIndexBarMissingOnRun, TestR1jWindowFirstRunWalksToTheWindowEnd, TestR1jWindowGapsCloseWithoutCalls
+Q06 CAUGHT | ③: 공급자가 시작할 때 저장된 구멍을 버림 | need  | 잡은 시험: TestR1iChainHoleIsIndexBarMissingOnRun, TestR1jStartWindowCheck, TestR1jWindowFirstRunWalksToTheWindowEnd, TestR1jWindowGapsCloseWithoutCalls
+Q07 CAUGHT | ④: 하향이 신호 날이 아니라 체결 날 국면의 k 를 읽음 | need  | 잡은 시험: TestR1jDowngradeOnlyTheBuyCap, TestR1jDowngradeReducedBuyRecord
+Q08 SURVIVED | ④: 다른 제약이 묶었는데도 gap_regime_cap 으로 적음 | need  | 잡은 시험: -
+Q09 CAUGHT | ⑤: X 가 빈 값(검사 안 함)인데 창 확인 구멍을 읽음 | need  | 잡은 시험: TestR1jRegimeSameRuleWhoeverFound
+Q10 CAUGHT | ⑤: m 구간을 한 봉 넓힘(21봉) | need  | 잡은 시험: TestR1jRegimeGapMovesWithTheWindow
+DISK after-10 gocache=330.8 tmp=178.7 root=330.8
+Q11 CAUGHT | ⑤: 미완료 판정에 X · W0 를 안 남김(어디까지 확인했는지 기록 없음) | need  | 잡은 시험: TestR1jRegimeWindowUnverifiedOrder, TestR1jWindowEndQuestion
+Q12 CAUGHT | ⑤: 판정 불가 갈래에서 k · m 기록을 지움 | need  | 잡은 시험: TestR1jRegimeGapGrades, TestR1jRegimeGapMovesWithTheWindow, TestR1jRegimeSameRuleWhoeverFound
+Q13a CAUGHT | ⑥: 판정 불가 목록에서 index_window_unverified 뺌 | need  | 잡은 시험: TestR1jRegimeWindowUnverifiedOrder
+Q13b CAUGHT | ⑥: 판정 불가 목록에서 index_gaps_over_limit 뺌 | need  | 잡은 시험: TestR1jRegimeWindowUnverifiedOrder
+Q13c CAUGHT | ⑥: 판정 불가 목록에서 index_recent_gaps_over_limit 뺌 | need  | 잡은 시험: TestR1jRegimeWindowUnverifiedOrder
+Q14 CAUGHT | ⑦: 리포트 첫 줄이 마지막이 아니라 첫 단계의 창 끝 물음을 봄 | need  | 잡은 시험: TestR1jWindowEndQuestion, TestR1jWindowMarketsAreSeparate
+Q15 CAUGHT | ⑦: US 가 체결 단계에서 걸음(신호 단계의 호출 한도를 먼저 씀) | need TestR1jWindowUSWalksInTheSignalsStage | 잡은 시험: TestR1jWindowMarketsAreSeparate, TestR1jWindowUSWalksInTheSignalsStage
+Q17 SURVIVED | ⑦: 창 밖(W0 이하) 날까지 구멍으로 적음 | need  | 잡은 시험: -
+Q22 CAUGHT | ⑦: 리포트 등급별 날 수가 k 가 아니라 m 을 읽음 | need  | 잡은 시험: TestR1jReportLines
+Q23 CAUGHT | ⑤: 구멍 날짜를 기록에 안 남김(k 만 남음) | need  | 잡은 시험: TestR1iChainHoleIsIndexBarMissingOnRun, TestR1iRegimeIndexGuard, TestR1jRegimeGapGrades, TestR1jRegimeSameRuleWhoeverFound, TestR1jWindowFirstRunWalksToTheWindowEnd
+DISK after-20 gocache=330.6 tmp=178.6 root=330.6
+CONTROL-END (무변이) SURVIVED []
+DISK end gocache=330.4 tmp=178.4 root=330.4
+DISK min gocache=330.3 tmp=178.2 root=330.3
+SOURCE sha256 596ba91adbf6b2a67cd5e4a7acfea777b19fc296ae9c607a2e342fc6ede9e74a unchanged
+합계 CAUGHT 16 · SURVIVED 4
+GOCACHE size=1.01
+harness rc=0
+end 2026-12-20 00:11:26 KST
+20ba80eec685e2bf5dcc58360df6eaed3b78ba0b
+?? openspec/changes/a233-value-and-trend-lanes-paper-compared/analysis/harness/r1j_mgr_mutation/
+RUN-FINISHED
+
+===== 판 2 (4e3a0ee5b) =====
+RUN-START 2026-12-20 00:56:47 KST HEAD 4e3a0ee5b728f23cd7a95aaf339a439e3db46acb
+DISK start gocache=331.5 tmp=178.6 root=331.5
+GOCACHE /mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/4e3a0ee5b728-20261220T005647-2576470 (자식 go env GOCACHE=/mnt/D/Axipient/workspace/TossOS.worktrees/.a233-mut-gocache/4e3a0ee5b728-20261220T005647-2576470)
+SOURCE sha256 7bb814a65d6f1d172b82bba41914742b9592cd292d87c480d17ccdfd6a51178a
+CONTROL (무변이) SURVIVED []
+Q01 CAUGHT | ①: 직전 영업일이 날짜가 아니어도 걸음(빈 값이면 X 가 빈 값이 되어 「검사 안 함」 으로 열림) | need  | 잡은 시험: TestR1jWindowStopsAndResumes
+Q02 CAUGHT | ①: 정규장 창이 깨진 달력 응답을 영업일로 받아들이고 걸음 | need  | 잡은 시험: TestR1jWindowStopsOnBrokenSession
+Q03 CAUGHT | ②: 창 확인 중 인증 실패를 실행 정지로 안 봄 | need TestR1jWindowAuthStopsTheRun | 잡은 시험: TestR1jWindowAuthStopsTheRun
+Q04 SURVIVED | ②: 호출 상한 응답을 일시 실패로 안 봄(달력 비정상으로 흘림) | need  | 잡은 시험: -
+Q05 CAUGHT | ③: 검증이 저장된 구멍을 공급자에 안 돌려줌(다음 실행에서 k 가 줄어듦) | need  | 잡은 시험: TestR1iChainHoleIsIndexBarMissingOnRun, TestR1jWindowFirstRunWalksToTheWindowEnd, TestR1jWindowGapsCloseWithoutCalls
+Q06 CAUGHT | ③: 공급자가 시작할 때 저장된 구멍을 버림 | need  | 잡은 시험: TestR1iChainHoleIsIndexBarMissingOnRun, TestR1jStartWindowCheck, TestR1jWindowFirstRunWalksToTheWindowEnd, TestR1jWindowGapsCloseWithoutCalls
+Q07 CAUGHT | ④: 하향이 신호 날이 아니라 체결 날 국면의 k 를 읽음 | need  | 잡은 시험: TestR1jDowngradeOnlyTheBuyCap, TestR1jDowngradeOtherBindingKeepsReason, TestR1jDowngradeReducedBuyRecord
+Q08 CAUGHT | ④: 다른 제약이 묶었는데도 gap_regime_cap 으로 적음 | need  | 잡은 시험: TestR1jDowngradeOtherBindingKeepsReason
+Q09 CAUGHT | ⑤: X 가 빈 값(검사 안 함)인데 창 확인 구멍을 읽음 | need  | 잡은 시험: TestR1jRegimeSameRuleWhoeverFound
+Q10 CAUGHT | ⑤: m 구간을 한 봉 넓힘(21봉) | need  | 잡은 시험: TestR1jRegimeGapMovesWithTheWindow
+DISK after-10 gocache=330.8 tmp=178.6 root=330.8
+Q11 CAUGHT | ⑤: 미완료 판정에 X · W0 를 안 남김(어디까지 확인했는지 기록 없음) | need  | 잡은 시험: TestR1jRegimeWindowUnverifiedOrder, TestR1jWindowEndQuestion
+Q12 CAUGHT | ⑤: 판정 불가 갈래에서 k · m 기록을 지움 | need  | 잡은 시험: TestR1jRegimeGapGrades, TestR1jRegimeGapMovesWithTheWindow, TestR1jRegimeSameRuleWhoeverFound
+Q13a CAUGHT | ⑥: 판정 불가 목록에서 index_window_unverified 뺌 | need  | 잡은 시험: TestR1jRegimeWindowUnverifiedOrder
+Q13b CAUGHT | ⑥: 판정 불가 목록에서 index_gaps_over_limit 뺌 | need  | 잡은 시험: TestR1jRegimeWindowUnverifiedOrder, TestR1jReportLines
+Q13c CAUGHT | ⑥: 판정 불가 목록에서 index_recent_gaps_over_limit 뺌 | need  | 잡은 시험: TestR1jRegimeWindowUnverifiedOrder, TestR1jReportLines
+Q14 CAUGHT | ⑦: 리포트 첫 줄이 마지막이 아니라 첫 단계의 창 끝 물음을 봄 | need  | 잡은 시험: TestR1jWindowEndQuestion, TestR1jWindowMarketsAreSeparate
+Q15 CAUGHT | ⑦: US 가 체결 단계에서 걸음(신호 단계의 호출 한도를 먼저 씀) | need TestR1jWindowUSWalksInTheSignalsStage | 잡은 시험: TestR1jWindowMarketsAreSeparate, TestR1jWindowUSWalksInTheSignalsStage
+Q17 CAUGHT | ⑦: 창 밖(W0 이하) 날까지 구멍으로 적음 | need  | 잡은 시험: TestR1jWindowChainSkipsW0
+Q22 CAUGHT | ⑦: 리포트 등급별 날 수가 k 가 아니라 m 을 읽음 | need  | 잡은 시험: TestR1jReportLines
+Q23 CAUGHT | ⑤: 구멍 날짜를 기록에 안 남김(k 만 남음) | need  | 잡은 시험: TestR1iChainHoleIsIndexBarMissingOnRun, TestR1iRegimeIndexGuard, TestR1jRegimeGapGrades, TestR1jRegimeSameRuleWhoeverFound, TestR1jWindowFirstRunWalksToTheWindowEnd
+DISK after-20 gocache=330.4 tmp=178.7 root=330.4
+CONTROL-END (무변이) SURVIVED []
+DISK end gocache=330.4 tmp=178.7 root=330.4
+DISK min gocache=330.4 tmp=178.6 root=330.4
+SOURCE sha256 7bb814a65d6f1d172b82bba41914742b9592cd292d87c480d17ccdfd6a51178a unchanged
+합계 CAUGHT 19 · SURVIVED 1
+GOCACHE size=1.02
+harness rc=0
+HEAD-END 4e3a0ee5b728f23cd7a95aaf339a439e3db46acb
+RUN-FINISHED
